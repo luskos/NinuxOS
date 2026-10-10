@@ -502,10 +502,27 @@ sys_image:                              ; (x, y, name of a picture object): draw
         pop rdi
         test rax, rax
         jz ninux_nothing
+        push rdi
+        push rsi
+        push rax
+        mov rdi, rax                    ; v3.0.78: META "alpha:yes" - every dot's top byte says how solid it is
+        lea rsi, [rel ninux_alpha_key]
+        mov rax, [rel ninux_api]
+        call [rax + 0x70]
+        mov ecx, 1
+        test rax, rax
+        jz .plain
+        cmp byte [rax], 'y'
+        jne .plain
+        mov ecx, 2
+.plain:
+        pop rax
+        pop rsi
+        pop rdi
         mov rdx, rax
         add rdx, [rax + 0x10]
-        mov ecx, 1
         NINUX_API 0x20
+ninux_alpha_key: db 'alpha', 0
 sys_image_fit:                          ; (x, y, width, height, name): the picture made to fit that rectangle
         push rdi
         push rsi

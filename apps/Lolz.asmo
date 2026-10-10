@@ -636,6 +636,23 @@ def _bring_as(e, shown, source):
     if size < 0:
         return 0
     nk = _object_name(e[0])
+    if _upper(e[0])[-4:] == ".PNG":
+        base = nk[0]
+        if meta_of(base, "type") != "" and meta_of(base, "made") != "import":
+            print("import: an object named '" + base + "' is in the cabinet already and import did not make it - give the file another name.")
+            return 0
+        _png(size)
+        more = ""
+        if PNG_CLEAR:
+            more = "\nalpha:yes"
+        r = hw_text(18, base + "|type:image\nname:" + base + "\nkind:image\nfile:" + shown + "/" + e[0]
+                    + "\ndata:image " + str(PNG_W) + "x" + str(PNG_H) + ", from a PNG" + more + "\ndesktop:no\nmade:import")
+        if r == 0:
+            print("Imported as the picture '" + base + "', " + str(PNG_W) + "x" + str(PNG_H)
+                  + (" dots, see-through where the PNG is." if PNG_CLEAR else " dots."))
+            return 1
+        print("import: '" + e[0] + "' could not be kept - no room in the cabinet, or the disk cannot be written (maint).")
+        return 0
     if source and _upper(e[0])[-3:] == ".PY":
         base = nk[0]
         if meta_of(base, "type") != "" and meta_of(base, "made") != "import":
@@ -1038,6 +1055,322 @@ def _import(path):
         else:
             _bring_as(e, shown, 1)
         i = i + 1
+
+
+# ---- PNG -------------------------------------------------------------------------------------------
+# A PNG is rows of dots, each row passed through one of five filters, all of it packed by "deflate"
+# (codes of unequal length for the bytes, and "the same as N bytes back" for what repeats). Here it
+# is unpacked, the filters undone, and a picture of the system put together: width, height, dots of
+# blue, green, red and - when any dot is not solid - how solid it is. Read: 8 bits a colour, grey,
+# colour or a palette, with or without alpha, not interlaced.
+
+def _m(at):
+    return hw(5, at, 8, 0)
+
+
+def _be(at):
+    return (_m(at) << 24) | (_m(at + 1) << 16) | (_m(at + 2) << 8) | _m(at + 3)
+
+
+def _zbits(n):
+    global Z_AT, Z_BIT, Z_N
+    while Z_N < n:
+        if Z_AT >= Z_END:
+            _fail("the PNG ends before its picture does")
+        Z_BIT = Z_BIT | (hw(5, Z_AT, 8, 0) << Z_N)
+        Z_AT = Z_AT + 1
+        Z_N = Z_N + 8
+    v = Z_BIT & ((1 << n) - 1)
+    Z_BIT = Z_BIT >> n
+    Z_N = Z_N - n
+    return v
+
+
+def _zbuild(lens, start, n):
+    """a table of codes: how many of each length (16 numbers), then the n signs in the order of their codes"""
+    h = []
+    offs = []
+    for i in range(16):
+        h.append(0)
+        offs.append(0)
+    for i in range(n):
+        h[lens[start + i]] = h[lens[start + i]] + 1
+    i = 1
+    while i < 15:
+        offs[i + 1] = offs[i] + h[i]
+        i = i + 1
+    for i in range(n):
+        h.append(0)
+    for i in range(n):
+        ln = lens[start + i]
+        if ln != 0:
+            h[16 + offs[ln]] = i
+            offs[ln] = offs[ln] + 1
+    h[0] = 0
+    return h
+
+
+def _zsym(h):
+    code = 0
+    first = 0
+    index = 0
+    ln = 1
+    while ln < 16:
+        code = code | _zbits(1)
+        count = h[ln]
+        if code - count < first:
+            return h[16 + index + (code - first)]
+        index = index + count
+        first = (first + count) << 1
+        code = code << 1
+        ln = ln + 1
+    _fail("the PNG is damaged (a code that is in no table)")
+    return 0
+
+
+def _inflate(src, n, dst, cap):
+    global Z_AT, Z_END, Z_BIT, Z_N
+    Z_AT = src + 2
+    Z_END = src + n
+    Z_BIT = 0
+    Z_N = 0
+    lbase = [3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 19, 23, 27, 31, 35, 43, 51, 59, 67, 83, 99, 115, 131, 163, 195, 227, 258]
+    lext = [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 0]
+    dbase = [1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49, 65, 97, 129, 193, 257, 385, 513, 769, 1025, 1537, 2049, 3073, 4097,
+             6145, 8193, 12289, 16385, 24577]
+    dext = [0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12, 13, 13]
+    order = [16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15]
+    out = 0
+    last = 0
+    while last == 0:
+        last = _zbits(1)
+        kind = _zbits(2)
+        if kind == 0:
+            Z_BIT = 0
+            Z_N = 0
+            ln = _m(Z_AT) | (_m(Z_AT + 1) << 8)
+            Z_AT = Z_AT + 4
+            if Z_AT + ln > Z_END or out + ln > cap:
+                _fail("the PNG is damaged (a block longer than the file)")
+            for i in range(ln):
+                hw(6, dst + out, 8, _m(Z_AT))
+                out = out + 1
+                Z_AT = Z_AT + 1
+        elif kind == 3:
+            _fail("the PNG is damaged (a block of no kind)")
+        else:
+            lens = []
+            nl = 288
+            nd = 30
+            if kind == 1:
+                for i in range(288):
+                    if i < 144:
+                        lens.append(8)
+                    elif i < 256:
+                        lens.append(9)
+                    elif i < 280:
+                        lens.append(7)
+                    else:
+                        lens.append(8)
+                for i in range(30):
+                    lens.append(5)
+            else:
+                nl = _zbits(5) + 257
+                nd = _zbits(5) + 1
+                nc = _zbits(4) + 4
+                cl = []
+                for i in range(19):
+                    cl.append(0)
+                for i in range(nc):
+                    cl[order[i]] = _zbits(3)
+                hc = _zbuild(cl, 0, 19)
+                while len(lens) < nl + nd:
+                    s = _zsym(hc)
+                    if s < 16:
+                        lens.append(s)
+                    else:
+                        prev = 0
+                        rep = 0
+                        if s == 16:
+                            if len(lens) == 0:
+                                _fail("the PNG is damaged (a table that repeats nothing)")
+                            prev = lens[len(lens) - 1]
+                            rep = 3 + _zbits(2)
+                        elif s == 17:
+                            rep = 3 + _zbits(3)
+                        else:
+                            rep = 11 + _zbits(7)
+                        for i in range(rep):
+                            lens.append(prev)
+            hl = _zbuild(lens, 0, nl)
+            hd = _zbuild(lens, nl, nd)
+            while True:
+                s = _zsym(hl)
+                if s < 256:
+                    if out >= cap:
+                        _fail("the PNG holds more than its size says")
+                    hw(6, dst + out, 8, s)
+                    out = out + 1
+                elif s == 256:
+                    break
+                else:
+                    s = s - 257
+                    if s >= 29:
+                        _fail("the PNG is damaged (a length that is none)")
+                    ln = lbase[s] + _zbits(lext[s])
+                    d = _zsym(hd)
+                    if d >= 30:
+                        _fail("the PNG is damaged (a distance that is none)")
+                    dist = dbase[d] + _zbits(dext[d])
+                    if dist > out or out + ln > cap:
+                        _fail("the PNG is damaged (it points before its beginning, or past its end)")
+                    for i in range(ln):
+                        hw(6, dst + out, 8, _m(dst + out - dist))
+                        out = out + 1
+    return out
+
+
+def _dot(at, kind, pal):
+    """the dot at that place of an unpacked row: D_R, D_G, D_B, D_A"""
+    global D_R, D_G, D_B, D_A
+    D_A = 255
+    if kind == 2 or kind == 6:
+        D_R = _m(at)
+        D_G = _m(at + 1)
+        D_B = _m(at + 2)
+        if kind == 6:
+            D_A = _m(at + 3)
+    elif kind == 3:
+        p = _m(at) * 4
+        D_R = pal[p]
+        D_G = pal[p + 1]
+        D_B = pal[p + 2]
+        D_A = pal[p + 3]
+    else:
+        D_R = _m(at)
+        D_G = D_R
+        D_B = D_R
+        if kind == 4:
+            D_A = _m(at + 1)
+
+
+def _png(size):
+    """the file just put together is a PNG: in its place a picture is put together (PNG_W, PNG_H, PNG_CLEAR)"""
+    global PNG_W, PNG_H, PNG_CLEAR
+    src = hw(25, 0, 0, 0)
+    if src <= 0:
+        _fail("no memory to read the PNG in")
+    if size < 57 or _m(src) != 0x89 or _m(src + 1) != 80 or _m(src + 2) != 78 or _m(src + 3) != 71:
+        _fail("that is not a PNG, whatever its name says")
+    w = _be(src + 16)
+    h = _be(src + 20)
+    kind = _m(src + 25)
+    if _m(src + 24) != 8 or _m(src + 28) != 0 or kind == 1 or kind == 5 or kind > 6:
+        _fail("a PNG of a kind that is not read yet (8 bits a colour and not interlaced are)")
+    if w < 1 or h < 1 or w > 4096 or h > 4096:
+        _fail("a PNG larger than 4096 dots a side")
+    ch = [1, 0, 3, 1, 2, 0, 4][kind]
+    stride = w * ch
+    pal = []
+    for i in range(1024):
+        pal.append(255)
+    zn = 0                              # the packed bytes are moved down to the beginning of the file itself
+    at = src + 8
+    end = src + size
+    while at + 12 <= end:
+        n = _be(at)
+        k = _be(at + 4)
+        if at + 12 + n > end:
+            break
+        if k == 0x49444154:             # IDAT
+            for i in range(n):
+                hw(6, src + zn, 8, _m(at + 8 + i))
+                zn = zn + 1
+        elif k == 0x504C5445:           # PLTE
+            for i in range(n):
+                if i < 768:
+                    pal[(i // 3) * 4 + i % 3] = _m(at + 8 + i)
+        elif k == 0x74524E53:           # tRNS
+            if kind == 3:
+                for i in range(n):
+                    if i < 256:
+                        pal[i * 4 + 3] = _m(at + 8 + i)
+        elif k == 0x49454E44:           # IEND
+            break
+        at = at + 12 + n
+    total = (stride + 1) * h
+    raw = hw(23, total, 0, 0)
+    if raw <= 0:
+        _fail("no memory to unpack the PNG in")
+    if _inflate(src, zn, raw, total) != total:
+        _fail("the PNG holds less than its size says")
+    for y in range(h):
+        row = raw + y * (stride + 1) + 1
+        f = _m(row - 1)
+        up = row - stride - 1
+        if f != 0:
+            for x in range(stride):
+                a = 0
+                b = 0
+                c = 0
+                if x >= ch:
+                    a = _m(row + x - ch)
+                if y > 0:
+                    b = _m(up + x)
+                    if x >= ch:
+                        c = _m(up + x - ch)
+                v = _m(row + x)
+                if f == 1:
+                    v = v + a
+                elif f == 2:
+                    v = v + b
+                elif f == 3:
+                    v = v + ((a + b) >> 1)
+                else:
+                    pa = b - c
+                    pb = a - c
+                    pc = a + b - c - c
+                    if pa < 0:
+                        pa = 0 - pa
+                    if pb < 0:
+                        pb = 0 - pb
+                    if pc < 0:
+                        pc = 0 - pc
+                    if pa <= pb and pa <= pc:
+                        v = v + a
+                    elif pb <= pc:
+                        v = v + b
+                    else:
+                        v = v + c
+                hw(6, row + x, 8, v & 255)
+    clear = 0
+    if kind == 3 or kind == 4 or kind == 6:
+        for y in range(h):
+            row = raw + y * (stride + 1) + 1
+            for x in range(w):
+                _dot(row + x * ch, kind, pal)
+                if D_A != 255:
+                    clear = 1
+    if hw(15, 8 + w * h * 4, 0, 0) < 0:
+        _fail("no memory for the picture")
+    for i in range(4):
+        hw(19, (w >> (8 * i)) & 255, 0, 0)
+    for i in range(4):
+        hw(19, (h >> (8 * i)) & 255, 0, 0)
+    for y in range(h):
+        row = raw + y * (stride + 1) + 1
+        for x in range(w):
+            _dot(row + x * ch, kind, pal)
+            hw(19, D_B, 0, 0)
+            hw(19, D_G, 0, 0)
+            hw(19, D_R, 0, 0)
+            if clear:
+                hw(19, D_A, 0, 0)
+            else:
+                hw(19, 0, 0, 0)
+    PNG_W = w
+    PNG_H = h
+    PNG_CLEAR = clear
 
 
 # ---- FAT12 / FAT16 / FAT32 ---------------------------------------------------------------------------

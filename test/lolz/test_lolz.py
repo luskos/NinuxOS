@@ -319,9 +319,17 @@ def make_fat(size_mb=8):
     tool = ('# a tool\n' + 'x = 1\n' * 200).encode()
     note = b'not a program\n'
     root = (1 + 2 * fat_sectors) * 512
-    v[root:root + 32 * 6] = (short(b'SOURCES    ', 0x08, 0, 0) + short(b'DOCS       ', 0x10, 2, 0)
+    ball = open(os.path.join(ROOT, 'pictures', 'orb.png'), 'rb').read()
+    stripe = make_png()
+    nb, ns = (len(ball) + 511) // 512, (len(stripe) + 511) // 512
+    v[root:root + 32 * 8] = (short(b'SOURCES    ', 0x08, 0, 0) + short(b'DOCS       ', 0x10, 2, 0)
                               + long('my_program.py', b'MY_PRO~1PY ') + short(b'MY_PRO~1PY ', 0x20, 3, len(prog))
-                              + short(b'NOTE    TXT', 0x20, 4, len(note)))
+                              + short(b'NOTE    TXT', 0x20, 4, len(note)) + short(b'BALL    PNG', 0x20, 20, len(ball))
+                              + short(b'STRIPE  PNG', 0x20, 20 + nb, len(stripe)))
+    put(20, ball)
+    put(20 + nb, stripe)
+    chain(list(range(20, 20 + nb)))
+    chain(list(range(20 + nb, 20 + nb + ns)))
     put(2, short(b'.          ', 0x10, 2, 0) + short(b'..         ', 0x10, 0, 0) + short(b'TOOL    PY ', 0x20, 6, len(tool)))
     put(3, prog)
     put(4, note)
@@ -334,7 +342,51 @@ def make_fat(size_mb=8):
     disk = bytearray(2048 * 512) + v
     disk[0x1BE:0x1CE] = bytes([0, 0, 0, 0, 0x06, 0, 0, 0]) + struct.pack('<II', 2048, total)
     disk[510:512] = bytes([0x55, 0xAA])
-    return bytes(disk), {'prog': prog, 'tool': tool, 'note': note}
+    return bytes(disk), {'prog': prog, 'tool': tool, 'note': note, 'ball': ball, 'stripe': stripe}
+
+
+def make_png(w=41, h=23):
+    """a PNG without alpha whose rows pass through all five filters, packed lightly (other blocks than orb.png)"""
+    import zlib
+    rows = [bytes((x * 7 + y * 3 + c * 50 + (x * y) % 11) & 255 for x in range(w) for c in range(3)) for y in range(h)]
+    raw = b''
+    for y, row in enumerate(rows):
+        f = y % 5
+        prev = rows[y - 1] if y else bytes(w * 3)
+        line = bytearray()
+        for i, v in enumerate(row):
+            a = row[i - 3] if i >= 3 else 0
+            b = prev[i]
+            c = prev[i - 3] if i >= 3 else 0
+            p = a + b - c
+            pa, pb, pc = abs(p - a), abs(p - b), abs(p - c)
+            pred = [0, a, b, (a + b) // 2, a if pa <= pb and pa <= pc else (b if pb <= pc else c)][f]
+            line.append((v - pred) & 255)
+        raw += bytes([f]) + bytes(line)
+
+    def chunk(kind, body):
+        return struct.pack('>I', len(body)) + kind + body + struct.pack('>I', zlib.crc32(kind + body))
+    half = len(raw) // 2
+    packer = zlib.compressobj(1)
+    packed = packer.compress(raw[:half]) + packer.flush(zlib.Z_FULL_FLUSH) + packer.compress(raw[half:]) + packer.flush()
+    return (b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', w, h, 8, 2, 0, 0, 0))
+            + chunk(b'IDAT', packed[:100]) + chunk(b'IDAT', packed[100:]) + chunk(b'IEND', b''))
+
+
+def picture_of(png):
+    """what the system's picture of that PNG must be"""
+    sys.path.insert(0, os.path.join(ROOT, 'tools', 'qemu'))
+    import sheet
+    path = os.path.join(HERE, 'one.png')
+    open(path, 'wb').write(png)
+    w, h, bpp, rows = sheet.read(path)
+    os.remove(path)
+    clear = bpp == 4 and any(row[x * 4 + 3] != 255 for row in rows for x in range(w))
+    out = struct.pack('<II', w, h)
+    for row in rows:
+        for x in range(w):
+            out += bytes([row[x * bpp + 2], row[x * bpp + 1], row[x * bpp], row[x * bpp + 3] if clear else 0])
+    return out
 
 
 class Machine:
@@ -347,6 +399,7 @@ class Machine:
         self.saved = {}
         self.cwd = ''
         self.lines = []
+        self.mem = []                           # pieces of memory: [where it begins, its bytes]
 
     def say(self, words):
         self.lines = []
@@ -381,6 +434,21 @@ class Machine:
             if what == 24:
                 m.start = a
                 return 0
+            if what == 5 or what == 6:
+                for base, piece in m.mem:
+                    if base <= a < base + len(piece):
+                        if what == 5:
+                            return piece[a - base]
+                        piece[a - base] = c
+                        return 0
+                raise AssertionError('memory touched outside what was handed out: %x' % a)
+            if what == 23:
+                m.mem.append([0x1000000 * (len(m.mem) + 1), bytearray(a)])
+                return m.mem[-1][0]
+            if what == 25:
+                m.mem.append([0x1000000 * (len(m.mem) + 1), m.out])
+                m.out = None
+                return m.mem[-1][0]
             return 0
 
         def hw_text(what, text):
@@ -466,6 +534,12 @@ def main():
     check('import note.txt', ["object 'note' (type:text)"], ('note', files['note']))
     m = Machine(img, 0)
     check('import nothing.py', ["no 'nothing.py' in /"])
+    m = Machine(img, 0)
+    check('import ball.png', ["Imported as the picture 'ball', 96x96 dots, see-through"], ('ball', picture_of(files['ball'])))
+    assert 'type:image' in m.saved['ball'][1] and 'alpha:yes' in m.saved['ball'][1]
+    m = Machine(img, 0)
+    check('import stripe.png', ["Imported as the picture 'stripe', 41x23 dots."], ('stripe', picture_of(files['stripe'])))
+    assert 'alpha' not in m.saved['stripe'][1]
     m = Machine(img, 2048)                           # the same volume as `files` is handed it: the partition itself
     check('', ['the FAT volume', '[folder]      docs', 'my_program.py', 'note.txt'])
     check('cd docs', ['In /docs now.'])

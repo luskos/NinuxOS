@@ -22,3 +22,8 @@ wait 8
 type my_program
 wait 5
 snap i01_import
+type import ball.png
+wait 25
+type import stripe.png
+wait 12
+snap i02_png

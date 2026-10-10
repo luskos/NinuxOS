@@ -1,9 +1,9 @@
 # The conversation
 
-`2026-10-11_recovery_to_v3.0.77.zip` is the export of the Claude Code session in which NinuxOS
+`2026-10-11_recovery_to_v3.0.78.zip` is the export of the Claude Code session in which NinuxOS
 v2.9.59 was brought back and v3 was started: the whole transcript with every command that was
 run and its output. It is the record of how each file of this project was made. It ends shortly
-before v3.0.77 was committed. One file holds the whole conversation; a later export replaces it
+before v3.0.78 was committed. One file holds the whole conversation; a later export replaces it
 (the older ones stay in the history of git).
 
 In short, in the order it happened:
@@ -109,6 +109,7 @@ In short, in the order it happened:
 82. v3.0.75: the start by UEFI written anew (boot/Uefi.kasm -> BOOTX64.EFI in a FAT volume of the image); seen in QEMU with UEFI firmware
 83. v3.0.76: the UEFI start reads 64 sectors at a time, finds the extension by its mark too, and says what it read when it is not the kernel
 84. v3.0.77: import PATH - a source from another stick comes in as a script object and `build` compiles it; the object lolz reads FAT12/16/32 and finds the volume itself
+85. v3.0.78: pictures with see-through dots: the kernel mixes a dot with what is under it, PNG files become pictures at the build (pictures/) and inside the system (import pic.png), the program Layers shows it
 
 The transcript holds what was on the screen of this PC during the work (paths, the account name,
 the identity of the test machine). Keep the repository private.

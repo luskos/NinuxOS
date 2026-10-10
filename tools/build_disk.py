@@ -879,6 +879,31 @@ def main():
         said, line = add_object(img, tables, page, name)
         changed.append('a new page: ' + said)
         added.append(line)
+    sys.path.insert(0, os.path.join(ROOT, 'tools', 'qemu'))
+    import sheet                                # its reader of PNG (8 bits, RGB or RGBA)
+    for path in sorted(glob.glob(os.path.join(ROOT, 'pictures', '*.png'))):
+        # v3.0.78: a PNG of the folder pictures/ becomes a picture object; if any of its dots is
+        # not solid the object says alpha:yes and every dot keeps how solid it is in its top byte
+        name = os.path.splitext(os.path.basename(path))[0].lower()
+        w, h, bpp, rows = sheet.read(path)
+        dots = bytearray()
+        clear = False
+        for row in rows:
+            for x in range(w):
+                r, g, b_ = row[x * bpp], row[x * bpp + 1], row[x * bpp + 2]
+                a_ = row[x * bpp + 3] if bpp == 4 else 255
+                clear = clear or a_ != 255
+                dots += bytes([b_, g, r, a_])
+        if not clear:
+            for k in range(3, len(dots), 4):
+                dots[k] = 0
+        lines = ['type:image', 'name:' + name, 'kind:image', 'data:image %dx%d, from pictures/%s' % (w, h, os.path.basename(path))]
+        if clear:
+            lines.append('alpha:yes')
+        pic = make_object(struct.pack('<II', w, h) + bytes(dots), lines + ['desktop:no', 'made:build_disk.py'])
+        said, line = add_object(img, tables, pic, name)
+        changed.append('a picture: ' + said)
+        added.append(line)
     for path in sorted(glob.glob(os.path.join(ROOT, 'build', 'add', '*.asmo'))):
         said, line = add_object(img, tables, open(path, 'rb').read(), os.path.splitext(os.path.basename(path))[0])
         changed.append('added: ' + said)

@@ -2407,8 +2407,13 @@ L_09a75:
         jl short L_09ab0
         cmp rax,[rel d_11dd1]
         jnl short L_09ab5
+%ifdef PLAIN_KERNEL
         mov edx,[r11+rcx*4]
         test ebp,0x1
+%else
+        call image_dot                  ; v3.0.78: the dot, mixed with what is under it if the picture says how solid each dot is
+        times 5 nop
+%endif
         jz short L_09aac
         mov edi,edx
         and edi,0xffffff

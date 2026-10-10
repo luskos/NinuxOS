@@ -3053,7 +3053,7 @@ lolz_files_same:
         retq
 
 hw_service:
-        cmp rdi,24
+        cmp rdi,25
         ja hw_nothing
         lea rax,[rel hw_jumps]
         jmp [rax+rdi*8]
@@ -3269,7 +3269,7 @@ hw_jumps:
         dq hw_count, hw_length, hw_byte, hw_port_in, hw_port_out, hw_mem_in, hw_mem_out
         dq hw_pci_in, hw_pci_out, hw_ec_in, hw_ec_out, hw_wait, hw_letter
         dq hw_disk, hw_disk_byte, hw_out_begin, hw_out_add, hw_out_zero, hw_out_save
-        dq hw_out_byte, hw_cwd_byte, hw_cwd_set, hw_battery, hw_alloc, hw_base
+        dq hw_out_byte, hw_cwd_byte, hw_cwd_set, hw_battery, hw_alloc, hw_base, hw_out_take
 hw_table:
         times 44 dq 0
 hw_tabs:
@@ -3404,6 +3404,13 @@ hw_out_byte:                            ; 19: one byte (a) added to the file
         mov [rdi+rax+0x68],sil
         inc qword [rel hw_out_len]
         mov eax,0x1
+        retq
+hw_out_take:                            ; 25 (v3.0.78): the file put together so far is handed over - where its
+        mov rax,[rel hw_out]            ; bytes lie; another may be begun, this one stays (a PNG is read out of it)
+        test rax,rax
+        jz near hw_nothing
+        mov qword [rel hw_out],0x0
+        add rax,0x68
         retq
 hw_out_zero:
         mov rdi,[rel hw_out]
@@ -3548,4 +3555,82 @@ lolz_object:
         db 'lolz', 0
 lolz_cwd:
         times 256 db 0
+
+; ---- v3.0.78: pictures with see-through dots (alpha) -------------------------------------------
+; A picture is a width, a height and 32-bit dots. Until now a dot was solid, or - with bit 0 of
+; the way of drawing - the colour 0xFF00FF stood for "nothing here". With bit 1 the top byte of
+; every dot says how solid it is: 255 solid, 0 not there, between them mixed with what lies
+; under it. That is what PNG pictures carry, and what layers laid over one another need.
+; image_dot stands for two instructions of api_image (the dot fetched, bit 0 asked): it comes
+; back with the dot in edx and the flags as api_image goes on from them - "equal": put it there
+; as it is; else: the colour is compared with 0xFF00FF, as before.
+image_dot:
+        mov edx,[r11+rcx*4]
+        test ebp,0x2
+        jnz image_dot_alpha
+        test ebp,0x1
+        retq
+image_dot_alpha:
+        mov edi,edx
+        shr edi,24                      ; how solid
+        jz image_dot_clear
+        cmp edi,0xff
+        jz image_dot_solid
+        push rax
+        push rbx
+        push rsi
+        push r8
+        mov esi,[r10+rax*4]             ; what is there already
+        mov r8d,0xff
+        sub r8d,edi
+        inc edi
+        xor ebx,ebx
+        movzx eax,dl                    ; blue
+        imul eax,edi
+        push rax
+        movzx eax,sil
+        imul eax,r8d
+        add eax,[rsp]
+        add rsp,0x8
+        shr eax,8
+        or ebx,eax
+        shr edx,8
+        shr esi,8
+        movzx eax,dl                    ; green
+        imul eax,edi
+        push rax
+        movzx eax,sil
+        imul eax,r8d
+        add eax,[rsp]
+        add rsp,0x8
+        and eax,0xff00
+        or ebx,eax
+        shr edx,8
+        shr esi,8
+        movzx eax,dl                    ; red
+        imul eax,edi
+        push rax
+        movzx eax,sil
+        imul eax,r8d
+        add eax,[rsp]
+        add rsp,0x8
+        and eax,0xff00
+        shl eax,8
+        or ebx,eax
+        mov edx,ebx
+        pop r8
+        pop rsi
+        pop rbx
+        pop rax
+        cmp eax,eax                     ; "equal": put it there
+        retq
+image_dot_solid:
+        and edx,0xffffff
+        cmp eax,eax
+        retq
+image_dot_clear:
+        mov edx,0xff00ff                ; not there: the colour that is never drawn
+        mov edi,0x1
+        test edi,edi
+        retq
 

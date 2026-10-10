@@ -1,0 +1,11 @@
+# q_v3_layers.txt - v3.0.78: pictures with see-through dots (the program Layers and the picture orb)
+qemu -smp 2 -m 512M
+waitlog [chain] the system started 90
+wait 1
+type desk2
+wait 8
+snap y01_desk
+moveto 448 330
+click
+wait 8
+snap y02_layers

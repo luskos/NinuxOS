@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.0.78** (11 October 2026)
+  - Pictures with see-through dots (alpha): `image_dot` in the kernel, `alpha:yes` in META, PyTon `image` picks it. PNG -> picture at the build (`pictures/*.png`) and in the system (`import pic.png`, inflate written in PyTon in lolz; hw_service 25). The program Layers.
 - **v3.0.77** (11 October 2026)
   - `import PATH`: a source from another stick as a type:script object for `build`. The object lolz reads FAT12/16/32 and finds the volume itself (MBR, GPT, or none). hw_service 24.
 - **v3.0.76** (11 October 2026)
