@@ -203,6 +203,11 @@ shell_more:                             ; rbx = the word, r12 = what follows it
         call same_word_any_case
         test eax,eax
         jnz near link_command
+        lea rsi,[rel import_word]
+        mov rdi,rbx
+        call same_word_any_case
+        test eax,eax
+        jnz near import_command
         mov byte [rel desk_any],0x0     ; v3.0.46: a word that begins with "desk" (desk2 ...) names a
         mov eax,[rbx]                   ; desk: it is run the way `desktop` is, under the multiplexer
         or eax,0x20202020
@@ -2721,6 +2726,55 @@ aml_says_nl:
 battery_command:
         lea r12,[rel battery_word]
         jmp near acpi_command
+; v3.0.77: `import PATH` - a file of another stick or disk comes in ready to be built.
+; A source (NAME.py) becomes the object NAME of type:script, the kind `build NAME` compiles; any other
+; file comes in as `files get` brings it. The path is counted from the top of the volume
+; (docs/prog.py). The volume: the partition `lolz P` chose, else the USB stick - whatever it
+; holds (FAT, exFAT, NTFS, ext): the object lolz finds the volume and reads it.
+import_command:
+        add rsp,0x8
+        cmp byte [r12],0x0
+        jz near import_usage
+        lea rdi,[rel import_text]
+        mov rax,0x002074726f706d69      ; "import "
+        mov [rdi],rax
+        add rdi,0x7
+        mov rsi,r12
+        mov ecx,110
+import_letter:
+        mov al,[rsi]
+        mov [rdi],al
+        test al,al
+        jz import_ready
+        inc rsi
+        inc rdi
+        dec ecx
+        jnz import_letter
+        mov byte [rdi],0x0
+import_ready:
+        cmp qword [rel lolz_start],0x0  ; no partition chosen: the stick, which has to answer first
+        jnz import_go
+        cmp byte [rel d_6b130],0x0
+        jnz import_go
+        cmp byte [rel d_69588],0x0
+        jnz import_older
+        call usb_on
+import_older:
+        cmp byte [rel d_6b130],0x0
+        jnz import_go
+        call usb12_entry_0
+import_go:
+        mov rax,[rel lolz_start]
+        mov [rel lolz_fs_start],rax
+        mov byte [rel lolz_other],0x0
+        lea rdi,[rel lolz_object]
+        lea rsi,[rel import_text]
+        call hw_call
+        jmp near L_0b044
+import_usage:
+        lea rdi,[rel import_says]
+        call api_print
+        jmp near L_0b044
 link_command:                           ; v3.0.74: two machines joined by a USB cable - the object link is asked
         add rsp,0x8
         lea rdi,[rel link_word]
@@ -2861,6 +2915,10 @@ battery_refresh_done:
         mov cr3,rax
         pop rbx
         retq
+hw_base:                                ; 24: the volume begins at sector a of the disk (the object lolz found it itself)
+        mov [rel lolz_fs_start],rsi
+        xor eax,eax
+        retq
 hw_alloc:                               ; 23: a bytes of memory, emptied, beginning at a whole page (kept for good)
         push rbx
         mov rbx,rsi
@@ -2995,7 +3053,7 @@ lolz_files_same:
         retq
 
 hw_service:
-        cmp rdi,23
+        cmp rdi,24
         ja hw_nothing
         lea rax,[rel hw_jumps]
         jmp [rax+rdi*8]
@@ -3211,7 +3269,7 @@ hw_jumps:
         dq hw_count, hw_length, hw_byte, hw_port_in, hw_port_out, hw_mem_in, hw_mem_out
         dq hw_pci_in, hw_pci_out, hw_ec_in, hw_ec_out, hw_wait, hw_letter
         dq hw_disk, hw_disk_byte, hw_out_begin, hw_out_add, hw_out_zero, hw_out_save
-        dq hw_out_byte, hw_cwd_byte, hw_cwd_set, hw_battery, hw_alloc
+        dq hw_out_byte, hw_cwd_byte, hw_cwd_set, hw_battery, hw_alloc, hw_base
 hw_table:
         times 44 dq 0
 hw_tabs:
@@ -3245,6 +3303,14 @@ usbc_word:
         db 'usbc', 0
 link_word:
         db 'link', 0
+import_word:
+        db 'import', 0
+import_says:
+        db 'import PATH   a file of the other stick (or of the partition `lolz P` chose) comes in:', 10
+        db '              NAME.py as the object NAME (type:script), which `build NAME` compiles; any other file as it is.', 10
+        db '              The path is counted from the top: import docs/prog.py', 10, 0
+import_text:
+        times 128 db 0
 hw_says_none:
         db 'The object `', 0
 hw_says_none_2:

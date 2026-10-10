@@ -268,6 +268,75 @@ def make_ext(size_mb=8):
     return bytes(img), {'hello': hello, 'notes': notes, 'big': big, 'cyr': cyr, 'old': old}
 
 
+def make_fat(size_mb=8):
+    """a FAT16 volume behind a table of partitions, as a stick with sources on it: a long name, a folder"""
+    total = size_mb * 2048
+    fat_sectors, root_sectors = 33, 32
+    first = 1 + 2 * fat_sectors + root_sectors
+    v = bytearray(total * 512)
+    b = bytearray(512)
+    b[0:3] = bytes([0xEB, 0x3C, 0x90])
+    b[3:11] = b'MSDOS5.0'
+    struct.pack_into('<HBHBHHBHHHII', b, 11, 512, 1, 1, 2, 512, total, 0xF8, fat_sectors, 63, 255, 2048, 0)
+    b[38] = 0x29
+    b[54:62] = b'FAT16   '
+    b[510:512] = bytes([0x55, 0xAA])
+    v[0:512] = b
+    fat = bytearray(fat_sectors * 512)
+    struct.pack_into('<HH', fat, 0, 0xFFF8, 0xFFFF)
+
+    def chain(clusters):
+        for i, c in enumerate(clusters):
+            struct.pack_into('<H', fat, 2 * c, clusters[i + 1] if i + 1 < len(clusters) else 0xFFFF)
+
+    def short(name, attr, cluster, size):
+        e = bytearray(32)
+        e[0:11] = name
+        e[11] = attr
+        struct.pack_into('<HI', e, 26, cluster, size)
+        return bytes(e)
+
+    def long(name, short_name):
+        u = name.encode('utf-16-le') + b'\0\0'
+        u = u.ljust(((len(u) + 25) // 26) * 26, b'\xFF')
+        n = len(u) // 26
+        out = b''
+        for i in range(n, 0, -1):
+            part = u[(i - 1) * 26:i * 26]
+            e = bytearray(32)
+            e[0] = i | (0x40 if i == n else 0)
+            e[1:11] = part[0:10]
+            e[11] = 0x0F
+            e[14:26] = part[10:22]
+            e[28:32] = part[22:26]
+            out += bytes(e)
+        return out
+
+    def put(cluster, data):
+        at = (first + cluster - 2) * 512
+        v[at:at + len(data)] = data
+    prog = b'def main():\n    print("imported and built")\n    return 0\n'
+    tool = ('# a tool\n' + 'x = 1\n' * 200).encode()
+    note = b'not a program\n'
+    root = (1 + 2 * fat_sectors) * 512
+    v[root:root + 32 * 6] = (short(b'SOURCES    ', 0x08, 0, 0) + short(b'DOCS       ', 0x10, 2, 0)
+                              + long('my_program.py', b'MY_PRO~1PY ') + short(b'MY_PRO~1PY ', 0x20, 3, len(prog))
+                              + short(b'NOTE    TXT', 0x20, 4, len(note)))
+    put(2, short(b'.          ', 0x10, 2, 0) + short(b'..         ', 0x10, 0, 0) + short(b'TOOL    PY ', 0x20, 6, len(tool)))
+    put(3, prog)
+    put(4, note)
+    put(6, tool[:512])
+    put(9, tool[512:1024])                      # the file's clusters do not follow one another
+    put(7, tool[1024:])
+    chain([2]); chain([3]); chain([4]); chain([6, 9, 7])
+    v[512:512 + len(fat)] = fat
+    v[512 + len(fat):512 + 2 * len(fat)] = fat
+    disk = bytearray(2048 * 512) + v
+    disk[0x1BE:0x1CE] = bytes([0, 0, 0, 0, 0x06, 0, 0, 0]) + struct.pack('<II', 2048, total)
+    disk[510:512] = bytes([0x55, 0xAA])
+    return bytes(disk), {'prog': prog, 'tool': tool, 'note': note}
+
+
 class Machine:
     """what the kernel hands the object: the sectors of a volume, a file being put together, where we stand"""
 
@@ -309,6 +378,9 @@ class Machine:
                 return 1
             if what == 20:
                 return ord(m.cwd[a]) if a < len(m.cwd) else 0
+            if what == 24:
+                m.start = a
+                return 0
             return 0
 
         def hw_text(what, text):
@@ -321,7 +393,7 @@ class Machine:
                 m.saved[name] = (bytes(m.out), meta)
                 return 0
             return -1
-        g = {'hw': hw, 'hw_text': hw_text, 'log': lambda s: None,
+        g = {'hw': hw, 'hw_text': hw_text, 'log': lambda s: None, 'meta_of': lambda name, key: '',
              'print': lambda *a, end='\n': m.lines.append(' '.join(str(x) for x in a))}
         exec(compile(open(os.path.join(ROOT, 'apps', 'Lolz.asmo'), encoding='utf-8').read(), 'Lolz.asmo', 'exec'), g)
         g['main']()
@@ -382,6 +454,22 @@ def main():
             check('get old.bin', ["object 'old' (type:data), " + str(len(files['old']))], ('old', files['old']))
         check('get *', ['file(s) of this folder brought in.'], ('hello', files['hello']))
         assert m.saved['file'][0] == files['cyr'] and m.saved['big'][0] == files['big'], 'get * did not bring everything'
+    img, files = make_fat()
+    open(os.path.join(HERE, 'fat_sources.img'), 'wb').write(img)
+    print('---- import (a stick with a table of partitions and a FAT16 volume)')
+    m = Machine(img, 0)
+    check('import my_program.py', ["Imported as the object 'my_program' (type:script", '`build my_program`'], ('my_program', files['prog']))
+    assert 'type:script' in m.saved['my_program'][1]
+    m = Machine(img, 0)
+    check('import docs/tool.py', ["Imported as the object 'tool' (type:script, " + str(len(files['tool'])) + ' bytes)'], ('tool', files['tool']))
+    m = Machine(img, 0)
+    check('import note.txt', ["object 'note' (type:text)"], ('note', files['note']))
+    m = Machine(img, 0)
+    check('import nothing.py', ["no 'nothing.py' in /"])
+    m = Machine(img, 2048)                           # the same volume as `files` is handed it: the partition itself
+    check('', ['the FAT volume', '[folder]      docs', 'my_program.py', 'note.txt'])
+    check('cd docs', ['In /docs now.'])
+    check('get tool.py', ["object 'tool' (type:text)"], ('tool', files['tool']))
     print('%d wrong' % bad)
     return 1 if bad else 0
 

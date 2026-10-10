@@ -9,8 +9,9 @@
 #   files get NAME        the file comes into the cabinet as an object
 #
 #   files get *           every file of the folder we stand in (not the folders in it)
+#   import PATH           a file by its path from the top; NAME.py comes in as the object NAME of type:script, ready for `build NAME`
 #
-# Read: NTFS (Windows), exFAT (big sticks and cards), ext2 / ext3 / ext4 (Linux).
+# Read: NTFS (Windows), exFAT (big sticks and cards), ext2 / ext3 / ext4 (Linux), FAT12 / 16 / 32.
 # Reading only - nothing is ever written to such a disk.
 # Not read: files Windows keeps packed (compressed) or enciphered (EFS, BitLocker); LUKS, btrfs.
 #
@@ -25,6 +26,8 @@ def main():
     FS = 0
     what = _asked()
     try:
+        if what[0:6] == "import":
+            _volume_find()
         if _b(3) == 78 and _b(4) == 84 and _b(5) == 70 and _b(6) == 83:        # "NTFS"
             FS = 1
             ROOT_REF = 5
@@ -36,8 +39,13 @@ def main():
             FS = 3
             ROOT_REF = 2
             _ext_open()
+        if FS == 0 and _b(0x1FE) == 0x55 and _b(0x1FF) == 0xAA and (_b(0x0B) != 0 or _b(0x0C) != 0) and _b(0x0D) != 0:
+            FS = 4                                                             # a FAT volume
+            _fat_open()
         if FS == 0:
-            print("files: this volume is not FAT32, NTFS, exFAT or ext - it cannot be read.")
+            print("files: this volume is not FAT, NTFS, exFAT or ext - it cannot be read.")
+        elif what[0:6] == "import":
+            _import(what[6:].strip())
         else:
             _do(what)
     except ValueError:
@@ -526,7 +534,7 @@ def _do(what):
     if sp > 0:
         word = what[0:sp]
         rest = what[sp + 1:].strip()
-    label = ["", "the Windows volume (NTFS)", "the exFAT volume", "the Linux volume (ext)"][FS]
+    label = ["", "the Windows volume (NTFS)", "the exFAT volume", "the Linux volume (ext)", "the FAT volume"][FS]
     if what == "":
         items = _list(recs[len(recs) - 1])
         print("On " + label + ", the folder " + (shown if shown != "" else "/") + ":")
@@ -601,13 +609,19 @@ def _list(ref):
         out = _ntfs_list(ref)
     elif FS == 2:
         out = _exfat_list(ref)
+    elif FS == 4:
+        out = _fat_list(ref)
     else:
         out = _ext_list(ref)
     return out
 
 
 def _bring(e, shown):
-    """one file into the cabinet; 1: it is there"""
+    return _bring_as(e, shown, 0)
+
+
+def _bring_as(e, shown, source):
+    """one file into the cabinet; 1: it is there. source = 1: a .py comes in as a script, for `build NAME`"""
     if e[2]:
         print("files: that is a folder (files cd NAME goes into it).")
         return 0
@@ -615,11 +629,25 @@ def _bring(e, shown):
         size = _ntfs_get(e[1], e[0])
     elif FS == 2:
         size = _exfat_get(e[1], e[3])
+    elif FS == 4:
+        size = _fat_get(e[1], e[3])
     else:
         size = _ext_get(e[1])
     if size < 0:
         return 0
     nk = _object_name(e[0])
+    if source and _upper(e[0])[-3:] == ".PY":
+        base = nk[0]
+        if meta_of(base, "type") != "" and meta_of(base, "made") != "import":
+            print("import: an object named '" + base + "' is in the cabinet already and import did not make it - give the file another name.")
+            return 0
+        r = hw_text(18, base + "|type:script\nname:" + base + "\nlang:pyton\nfile:" + shown + "/" + e[0]
+                    + "\ndata:the source of a program, brought in by import\nmade:import")
+        if r == 0:
+            print("Imported as the object '" + base + "' (type:script, " + str(size) + " bytes).  `build " + base + "` compiles it (maint).")
+            return 1
+        print("import: '" + e[0] + "' could not be kept - no room in the cabinet, or the disk cannot be written (maint).")
+        return 0
     r = hw_text(18, nk[0] + "|type:" + nk[1] + "\nname:" + nk[0] + "\nfile:" + shown + "/" + e[0]
                 + "\ndata:a file brought in from another system's disk (files get)\nmade:files")
     if r == 0:
@@ -954,5 +982,199 @@ def _ext_get(inum):
         done = done + n
     if done < size:
         hw(17, size - done, 0, 0)
+    return size
+
+
+# ---- the volume found by this object itself (import) ----------------------------------------------
+
+def _volume_find():
+    """the first sector may be a volume's own, or a table of partitions: the first partition is taken"""
+    global BUF_AT
+    BUF_AT = -1
+    b = _bytes(0, 512)
+    if (b[3] == 78 and b[4] == 84) or (b[3] == 69 and b[4] == 88 and b[5] == 70):      # NTFS, exFAT
+        return
+    if b[0x1FE] == 0x55 and b[0x1FF] == 0xAA and b[0x0D] != 0 and (b[0x10] == 1 or b[0x10] == 2) and (b[0x0B] != 0 or b[0x0C] != 0):
+        return                                                                         # a FAT volume with no table
+    start = 0
+    if b[0x1FE] == 0x55 and b[0x1FF] == 0xAA:
+        for i in range(4):
+            e = 0x1BE + 16 * i
+            kind = b[e + 4]
+            if kind == 0xEE:
+                h = _bytes(512, 512)
+                first = _bytes(_q(h, 0x48) * 512, 128)
+                start = _q(first, 0x20)
+                break
+            if kind != 0 and kind != 0x7F and start == 0:
+                start = _d(b, e + 8)
+    if start != 0:
+        hw(24, start, 0, 0)
+        BUF_AT = -1
+
+
+def _import(path):
+    if path == "":
+        print("import PATH   for example  import docs/prog.py")
+        return
+    parts = []
+    for part in path.replace("\\", "/").split("/"):
+        if part != "":
+            parts.append(part)
+    ref = ROOT_REF
+    shown = ""
+    i = 0
+    while i < len(parts):
+        e = _pick(_list(ref), parts[i])
+        if e is None:
+            print("import: no '" + parts[i] + "' in " + (shown if shown != "" else "/") + " of that volume.")
+            return
+        if i < len(parts) - 1:
+            if e[2] == 0:
+                print("import: '" + parts[i] + "' is a file, not a folder.")
+                return
+            ref = e[1]
+            shown = shown + "/" + e[0]
+        else:
+            _bring_as(e, shown, 1)
+        i = i + 1
+
+
+# ---- FAT12 / FAT16 / FAT32 ---------------------------------------------------------------------------
+# A table links the clusters of each file. A folder is a row of 32-byte entries: a short name of
+# 8 + 3 letters, and before it - for a longer name - entries that carry it 13 letters at a time.
+# The top folder of FAT12 / 16 lies in a place of its own (here: folder number 0).
+
+def _fat_open():
+    global CLUSTER, FAT_AT, FAT_KIND, FAT_ROOT_AT, FAT_ROOT_N, FAT_DATA, ROOT_REF
+    b = _bytes(0, 64)
+    bps = _w(b, 0x0B)
+    spc = b[0x0D]
+    total = _w(b, 0x13)
+    if total == 0:
+        total = _d(b, 0x20)
+    size = _w(b, 0x16)
+    if size == 0:
+        size = _d(b, 0x24)
+    CLUSTER = bps * spc
+    FAT_AT = _w(b, 0x0E) * bps
+    FAT_ROOT_AT = FAT_AT + b[0x10] * size * bps
+    FAT_ROOT_N = _w(b, 0x11)
+    FAT_DATA = FAT_ROOT_AT + ((FAT_ROOT_N * 32 + bps - 1) // bps) * bps
+    clusters = (total * bps - FAT_DATA) // CLUSTER
+    FAT_KIND = 32
+    ROOT_REF = _d(b, 0x2C)
+    if clusters < 4085:
+        FAT_KIND = 12
+        ROOT_REF = 0
+    elif clusters < 65525:
+        FAT_KIND = 16
+        ROOT_REF = 0
+
+
+def _fat_next(c):
+    if FAT_KIND == 32:
+        v = _d(_bytes(FAT_AT + 4 * c, 4), 0) & 0x0FFFFFFF
+        if v >= 0x0FFFFFF8 or v < 2:
+            return 0
+        return v
+    if FAT_KIND == 16:
+        v = _w(_bytes(FAT_AT + 2 * c, 2), 0)
+        if v >= 0xFFF8 or v < 2:
+            return 0
+        return v
+    v = _w(_bytes(FAT_AT + c + c // 2, 2), 0)
+    if c & 1:
+        v = v >> 4
+    else:
+        v = v & 0xFFF
+    if v >= 0xFF8 or v < 2:
+        return 0
+    return v
+
+
+def _fat_chain(c):
+    out = []
+    while c >= 2 and len(out) < 1000000:
+        out.append(c)
+        c = _fat_next(c)
+    return out
+
+
+def _fat_list(ref):
+    pieces = []                         # [where the folder's bytes lie, how many]
+    if ref == 0:
+        pieces.append([FAT_ROOT_AT, FAT_ROOT_N * 32])
+    else:
+        for c in _fat_chain(ref):
+            pieces.append([FAT_DATA + (c - 2) * CLUSTER, CLUSTER])
+    out = []
+    long = ""
+    for piece in pieces:
+        p = 0
+        while p < piece[1]:
+            e = _bytes(piece[0] + p, 32)
+            p = p + 32
+            if e[0] == 0:
+                return _sort(out)
+            if e[0] == 0xE5:
+                long = ""
+                continue
+            if e[11] == 0x0F:
+                part = ""
+                for at in [1, 3, 5, 7, 9, 14, 16, 18, 20, 22, 24, 28, 30]:
+                    c = _w(e, at)
+                    if c != 0 and c != 0xFFFF:
+                        part = part + _letter(c)
+                long = part + long
+                continue
+            if e[11] & 8:
+                long = ""
+                continue
+            name = long
+            long = ""
+            if name == "":
+                base = ""
+                for i in range(8):
+                    if e[i] != 32:
+                        base = base + chr(e[i])
+                ext = ""
+                for i in range(8, 11):
+                    if e[i] != 32:
+                        ext = ext + chr(e[i])
+                name = base
+                if ext != "":
+                    name = base + "." + ext
+                low = ""
+                for ch in name:
+                    c = ord(ch)
+                    if c >= 65 and c <= 90:
+                        c = c + 32
+                    low = low + chr(c)
+                name = low
+            if name == "." or name == "..":
+                continue
+            folder = 0
+            if e[11] & 0x10:
+                folder = 1
+            out.append([name, _w(e, 26) | (_w(e, 20) << 16), folder, _d(e, 28)])
+    return _sort(out)
+
+
+def _fat_get(ref, size):
+    if hw(15, size, 0, 0) < 0:
+        print("files: not enough memory for it (" + str(size) + " bytes).")
+        return -1
+    left = size
+    for c in _fat_chain(ref):
+        if left <= 0:
+            break
+        n = CLUSTER
+        if n > left:
+            n = left
+        _emit(FAT_DATA + (c - 2) * CLUSTER, n)
+        left = left - n
+    if left > 0:
+        hw(17, left, 0, 0)
     return size
 

@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.0.77** (11 October 2026)
+  - `import PATH`: a source from another stick as a type:script object for `build`. The object lolz reads FAT12/16/32 and finds the volume itself (MBR, GPT, or none). hw_service 24.
 - **v3.0.76** (11 October 2026)
   - boot/Uefi.kasm: 64 sectors a reading; the extension found by its mark as well; on a stop it says what it read; thirty seconds to read it.
 - **v3.0.75** (11 October 2026)

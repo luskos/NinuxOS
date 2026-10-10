@@ -1,0 +1,24 @@
+# q_v3_import.txt - v3.0.77: `import` - a source from another stick (FAT16 behind a table of partitions,
+# test/lolz/fat_sources.img) comes in as NAME/script, `build` compiles it, and it runs
+qemu -smp 2 -m 512M -device qemu-xhci,id=xhci -drive if=none,id=st,file=test/lolz/fat_sources.img,format=raw -device usb-storage,bus=xhci.0,drive=st
+waitlog [chain] the system started 90
+wait 1
+type import
+wait 2
+type maint
+wait 2
+text ninux1
+enter
+wait 2
+text ninux1
+enter
+wait 2
+type import my_program.py
+wait 12
+type import docs/tool.py
+wait 10
+type build my_program
+wait 8
+type my_program
+wait 5
+snap i01_import
