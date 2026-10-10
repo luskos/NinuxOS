@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.0.80** (11 October 2026)
+  - `pyton/many/` - py2asm for many machines (low PyTon -> steps -> a back per processor, bytes packed by the backs themselves) and `kernel/seed/Seed.asmo`, the seed of the kernel: nine machines started in QEMU and compared byte for byte (x86-64, x86-32, RISC-V 64/32, ARM64, MIPS, LoongArch, PowerPC64, s390x). x86 text for NASM, YASM, FASM, MASM, GNU as Intel and AT&T.
 - **v3.0.79** (11 October 2026)
   - `install N FREE`: NinuxOS in the unallocated space after the partitions, no line in the table; the first sector's code becomes a loader (a key in three seconds starts the other system); `install winboot` puts the old sector back.
 - **v3.0.78** (11 October 2026)

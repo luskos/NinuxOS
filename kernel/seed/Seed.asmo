@@ -1,0 +1,354 @@
+# Seed.asmo - the seed of the kernel of NinuxOS for other machines (v3.0.80).
+#
+# The kernel of NinuxOS is 240 KB of x86-64 and runs on nothing else. This is where its versions
+# for other processors begin: one source, in low PyTon (pyton/many/front.py), compiled by py2asm
+# for many machines to each of them. It is small on purpose - what every version must have before
+# anything else can be laid on it: it starts on the bare machine, speaks through the machine's
+# serial line, keeps a cabinet of objects (DATA, META and a socket), and has a shell that lists
+# them, shows them and calls them. What differs between machines - how to start, how to send and
+# take a letter - is some forty instructions in each back of the compiler; all the rest is here.
+#
+# An object in the cabinet is five words: its name, its type, its META, its DATA, its socket
+# (where the function begins that is called with the text typed after the name; 0: none).
+
+FIELDS = 5
+MAXOBJ = 16
+CAB = bytes(MAXOBJ * FIELDS * WORD)
+LINE = bytes(80)
+WORK = bytes(32)
+COUNT = 0
+MOVES = 0
+
+
+def puts(s):
+    while peek8(s) != 0:
+        putc(peek8(s))
+        s += 1
+
+
+def nl():
+    putc(13)
+    putc(10)
+
+
+def say(s):
+    puts(s)
+    nl()
+
+
+def putn(n):
+    if n < 0:
+        putc(45)
+        n = -n
+    if n >= 10:
+        putn(n // 10)
+    putc(48 + n % 10)
+
+
+def same(a, b):
+    while peek8(a) != 0 and peek8(a) == peek8(b):
+        a += 1
+        b += 1
+    return peek8(a) == peek8(b)
+
+
+def length(s):
+    n = 0
+    while peek8(s + n) != 0:
+        n += 1
+    return n
+
+
+def pad(s, width):
+    puts(s)
+    for i in range(length(s), width):
+        putc(32)
+
+
+# ---- the cabinet
+
+def put(name, kind, meta, data, socket):
+    global COUNT
+    if COUNT >= MAXOBJ:
+        return 0
+    e = CAB + COUNT * FIELDS * WORD
+    poke(e, name)
+    poke(e + WORD, kind)
+    poke(e + 2 * WORD, meta)
+    poke(e + 3 * WORD, data)
+    poke(e + 4 * WORD, socket)
+    COUNT += 1
+    return 1
+
+
+def find(name):
+    for i in range(COUNT):
+        e = CAB + i * FIELDS * WORD
+        if same(peek(e), name):
+            return e
+    return 0
+
+
+def run(e, text):
+    socket = peek(e + 4 * WORD)
+    if socket == 0:
+        puts(peek(e))
+        say(": an object with no socket (show it, or read its meta).")
+        return 0
+    return call(socket, text)
+
+
+# ---- the objects that are programs: each a function taking the text typed after its name
+
+def hello(text):
+    puts("Hello from an object of NinuxOS on ")
+    puts(ARCH)
+    say(".")
+    return 0
+
+
+def primes(text):
+    puts("Primes below 100:")
+    for n in range(2, 100):
+        d = 2
+        prime = 1
+        while d * d <= n:
+            if n % d == 0:
+                prime = 0
+                break
+            d += 1
+        if prime:
+            putc(32)
+            putn(n)
+    nl()
+    return 0
+
+
+def fib(text):
+    puts("Fibonacci:")
+    a = 0
+    b = 1
+    for i in range(23):
+        putc(32)
+        putn(b)
+        c = a + b
+        a = b
+        b = c
+    nl()
+    return 0
+
+
+def total(text):
+    s = 0
+    for i in range(1, 101):
+        s += i
+    puts("1 + 2 + ... + 100 = ")
+    putn(s)
+    nl()
+    return 0
+
+
+def move(n, a, b, c):
+    global MOVES
+    if n == 0:
+        return 0
+    move(n - 1, a, c, b)
+    MOVES += 1
+    move(n - 1, c, b, a)
+    return 0
+
+
+def hanoi(text):
+    global MOVES
+    MOVES = 0
+    move(10, 1, 3, 2)
+    puts("Ten discs of Hanoi moved in ")
+    putn(MOVES)
+    say(" moves.")
+    return 0
+
+
+def sort(text):
+    if peek8(text) == 0:
+        text = "functional objects"
+    n = length(text)
+    if n > 31:
+        n = 31
+    for i in range(n):
+        poke8(WORK + i, peek8(text + i))
+    poke8(WORK + n, 0)
+    for i in range(n):
+        for j in range(n - 1 - i):
+            if peek8(WORK + j) > peek8(WORK + j + 1):
+                t = peek8(WORK + j)
+                poke8(WORK + j, peek8(WORK + j + 1))
+                poke8(WORK + j + 1, t)
+    puts("Its letters in order: [")
+    puts(WORK)
+    say("]")
+    return 0
+
+
+def bits(text):
+    a = 7
+    b = 0 - 6
+    c = 12
+    d = 30000
+    puts("A word of this machine: ")
+    putn(WORD * 8)
+    puts(" bits. 7 * -6 = ")
+    putn(a * b)
+    puts(", 1 << 12 = ")
+    putn(1 << c)
+    puts(", 30000 >> 3 = ")
+    putn(d >> (c - 9))
+    puts(", 30000 // 7 = ")
+    putn(d // a)
+    puts(", 30000 % 7 = ")
+    putn(d % a)
+    puts(", 12 ^ 7 = ")
+    putn(c ^ a)
+    puts(", ~12 = ")
+    putn(~c)
+    say(".")
+    return 0
+
+
+def echo(text):
+    say(text)
+    return 0
+
+
+# ---- the shell
+
+def listing():
+    for i in range(COUNT):
+        e = CAB + i * FIELDS * WORD
+        puts("  ")
+        pad(peek(e), 10)
+        pad(peek(e + WORD), 6)
+        say(peek(e + 2 * WORD))
+    return 0
+
+
+def selftest():
+    say("Self-test: every program of the cabinet is called.")
+    for i in range(COUNT):
+        e = CAB + i * FIELDS * WORD
+        if peek(e + 4 * WORD) != 0 and same(peek(e), "echo") == 0:
+            puts("  ")
+            pad(peek(e), 8)
+            run(e, "")
+    return 0
+
+
+def readline():
+    n = 0
+    while True:
+        c = getc()
+        if c < 0:
+            continue
+        if c == 13:
+            break
+        if c == 8 or c == 127:
+            if n > 0:
+                n -= 1
+                putc(8)
+                putc(32)
+                putc(8)
+            continue
+        if c >= 32 and n < 78:
+            poke8(LINE + n, c)
+            n += 1
+            putc(c)
+    poke8(LINE + n, 0)
+    nl()
+    return n
+
+
+def command():
+    """the line typed: a word, and what follows it; 0: the machine is to stop"""
+    rest = LINE
+    while peek8(rest) != 0 and peek8(rest) != 32:
+        rest += 1
+    if peek8(rest) == 32:
+        poke8(rest, 0)
+        rest += 1
+        while peek8(rest) == 32:
+            rest += 1
+    if peek8(LINE) == 0:
+        return 1
+    if same(LINE, "help"):
+        say("list            the objects of the cabinet")
+        say("show NAME       the DATA of an object, if it is a text")
+        say("meta NAME       its META")
+        say("NAME [text]     the object called through its socket (also: run NAME)")
+        say("selftest        every program called")
+        say("off             the machine stops")
+        return 1
+    if same(LINE, "list"):
+        listing()
+        return 1
+    if same(LINE, "selftest"):
+        selftest()
+        return 1
+    if same(LINE, "off"):
+        return 0
+    if same(LINE, "show") or same(LINE, "meta"):
+        e = find(rest)
+        if e == 0:
+            say("No such object in the cabinet.")
+        elif same(LINE, "meta"):
+            puts("name:")
+            puts(peek(e))
+            puts("  type:")
+            puts(peek(e + WORD))
+            puts("  what:")
+            say(peek(e + 2 * WORD))
+        elif peek(e + 3 * WORD) == 0:
+            say("That object has no text as DATA (it is a program: type its name).")
+        else:
+            say(peek(e + 3 * WORD))
+        return 1
+    name = LINE
+    if same(LINE, "run"):
+        name = rest
+        while peek8(rest) != 0 and peek8(rest) != 32:
+            rest += 1
+        if peek8(rest) == 32:
+            poke8(rest, 0)
+            rest += 1
+    e = find(name)
+    if e == 0:
+        say("Not a word of the shell and not an object of the cabinet ('help' lists the words).")
+        return 1
+    run(e, rest)
+    return 1
+
+
+def main():
+    put("readme", "text", "what this is", "The seed of NinuxOS: a cabinet of objects and a shell, from one source, on this machine.", 0)
+    put("rules", "text", "the rules of the system", "Objects, not files. Open by presumption. Nothing between the user and what the machine can do.", 0)
+    put("hello", "app", "a greeting", 0, hello)
+    put("primes", "app", "the primes below 100", 0, primes)
+    put("fib", "app", "23 numbers of Fibonacci", 0, fib)
+    put("total", "app", "1 + 2 + ... + 100", 0, total)
+    put("hanoi", "app", "ten discs moved, the moves counted", 0, hanoi)
+    put("sort", "app", "the letters of a text put in order", 0, sort)
+    put("bits", "app", "the word of this machine and its arithmetic", 0, bits)
+    put("echo", "app", "what was typed, said back", 0, echo)
+    nl()
+    puts("NinuxOS seed 0.1 - Functional Objects (DATA + META + SOCKETS) on ")
+    say(ARCH)
+    puts("Cabinet: ")
+    putn(COUNT)
+    say(" objects. Type 'help'.")
+    selftest()
+    while True:
+        puts("ninux> ")
+        readline()
+        if command() == 0:
+            break
+    say("The machine stops.")
+    halt()
+    return 0

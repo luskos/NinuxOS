@@ -1,0 +1,48 @@
+
+NinuxOS seed 0.1 - Functional Objects (DATA + META + SOCKETS) on MIPS32
+Cabinet: 10 objects. Type 'help'.
+Self-test: every program of the cabinet is called.
+  hello   Hello from an object of NinuxOS on MIPS32.
+  primes  Primes below 100: 2 3 5 7 11 13 17 19 23 29 31 37 41 43 47 53 59 61 67 71 73 79 83 89 97
+  fib     Fibonacci: 1 1 2 3 5 8 13 21 34 55 89 144 233 377 610 987 1597 2584 4181 6765 10946 17711 28657
+  total   1 + 2 + ... + 100 = 5050
+  hanoi   Ten discs of Hanoi moved in 1023 moves.
+  sort    Its letters in order: [ abccefijlnnoosttu]
+  bits    A word of this machine: 32 bits. 7 * -6 = -42, 1 << 12 = 4096, 30000 >> 3 = 3750, 30000 // 7 = 4285, 30000 % 7 = 5, 12 ^ 7 = 11, ~12 = -13.
+ninux> help
+list            the objects of the cabinet
+show NAME       the DATA of an object, if it is a text
+meta NAME       its META
+NAME [text]     the object called through its socket (also: run NAME)
+selftest        every program called
+off             the machine stops
+ninux> list
+  readme    text  what this is
+  rules     text  the rules of the system
+  hello     app   a greeting
+  primes    app   the primes below 100
+  fib       app   23 numbers of Fibonacci
+  total     app   1 + 2 + ... + 100
+  hanoi     app   ten discs moved, the moves counted
+  sort      app   the letters of a text put in order
+  bits      app   the word of this machine and its arithmetic
+  echo      app   what was typed, said back
+ninux> show readme
+The seed of NinuxOS: a cabinet of objects and a shell, from one source, on this machine.
+ninux> meta hanoi
+name:hanoi  type:app  what:ten discs moved, the moves counted
+ninux> fib
+Fibonacci: 1 1 2 3 5 8 13 21 34 55 89 144 233 377 610 987 1597 2584 4181 6765 10946 17711 28657
+ninux> run sort ninuxos
+Its letters in order: [innosux]
+ninux> echo one two  three
+one two  three
+ninux> show fib
+That object has no text as DATA (it is a program: type its name).
+ninux> nosuch
+Not a word of the shell and not an object of the cabinet ('help' lists the words).
+ninux> 
+ninux> bits
+A word of this machine: 32 bits. 7 * -6 = -42, 1 << 12 = 4096, 30000 >> 3 = 3750, 30000 // 7 = 4285, 30000 % 7 = 5, 12 ^ 7 = 11, ~12 = -13.
+ninux> off
+The machine stops.

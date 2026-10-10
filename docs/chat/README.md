@@ -1,9 +1,9 @@
 # The conversation
 
-`2026-10-11_recovery_to_v3.0.79.zip` is the export of the Claude Code session in which NinuxOS
+`2026-10-11_recovery_to_v3.0.80.zip` is the export of the Claude Code session in which NinuxOS
 v2.9.59 was brought back and v3 was started: the whole transcript with every command that was
 run and its output. It is the record of how each file of this project was made. It ends shortly
-before v3.0.79 was committed. One file holds the whole conversation; a later export replaces it
+before v3.0.80 was committed. One file holds the whole conversation; a later export replaces it
 (the older ones stay in the history of git).
 
 In short, in the order it happened:
@@ -111,6 +111,7 @@ In short, in the order it happened:
 84. v3.0.77: import PATH - a source from another stick comes in as a script object and `build` compiles it; the object lolz reads FAT12/16/32 and finds the volume itself
 85. v3.0.78: pictures with see-through dots: the kernel mixes a dot with what is under it, PNG files become pictures at the build (pictures/) and inside the system (import pic.png), the program Layers shows it
 86. v3.0.79: install N FREE - the system in the unallocated space of a disk, with no line in the table of partitions; a loader in the first sector starts it or, at a key, the other system
+87. v3.0.80: py2asm for many machines and the seed of the kernel: one source in low PyTon compiled for x86-64, x86-32, RISC-V 64/32, ARM64, MIPS, LoongArch, PowerPC64 and s390x, each started in QEMU; x86 written out for NASM, YASM, FASM, MASM and GNU as (Intel and AT&T)
 
 The transcript holds what was on the screen of this PC during the work (paths, the account name,
 the identity of the test machine). Keep the repository private.
