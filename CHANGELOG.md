@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.0.76** (11 October 2026)
+  - boot/Uefi.kasm: 64 sectors a reading; the extension found by its mark as well; on a stop it says what it read; thirty seconds to read it.
 - **v3.0.75** (11 October 2026)
   - The start by UEFI: boot/Uefi.kasm (BOOTX64.EFI, a PE32+ image by hand), put by the build into a FAT16 volume at sector 0x8000 with its line in the table of partitions. Seen in QEMU with OVMF; the BIOS start is unchanged.
 - **v3.0.74** (11 October 2026)

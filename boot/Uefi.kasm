@@ -152,6 +152,13 @@ disk_next:
         cmp dword [tablebuf],0x4e424143
         jnz disk_next
 disk_found:
+        mov [disk_index],rbx
+        lea rdx,[says_disk]
+        call say
+        mov rax,[disk_sectors]
+        call sayhex
+        lea rdx,[says_nl]
+        call say
 
         ; -- memory of our own, under 4 GB and above 16 MB
         mov r12d,(KERNEL_SECTORS * 512 + 0xfff) / 0x1000
@@ -176,14 +183,31 @@ disk_found:
         test rax,rax
         jnz near fail
         mov rsi,[kbuf]
+        mov rax,[rsi]
+        mov [seen_0],rax
         mov eax,[rsi+0x7dc]             ; where the kernel's extension begins in memory: after the core
+        mov [seen_1],rax
         sub eax,0x7e00
         mov [ext_off],rax
-        lea rdx,[says_kernel]
         cmp rax,KERNEL_SECTORS * 512 - 16
-        jnc near fail
+        jnc ext_look
         cmp dword [rsi+rax],0x5845584e  ; "NXEX"T1
-        jnz near fail
+        jz ext_have
+ext_look:                               ; not where that number says: looked for by its mark
+        xor ecx,ecx
+ext_look_at:
+        cmp dword [rsi+rcx],0x5845584e
+        jnz ext_look_on
+        cmp word [rsi+rcx+4],0x3154     ; "T1"
+        jz ext_look_found
+ext_look_on:
+        inc rcx
+        cmp rcx,KERNEL_SECTORS * 512 - 16
+        jc ext_look_at
+        jmp near fail_kernel
+ext_look_found:
+        mov [ext_off],rcx
+ext_have:
         xor ecx,ecx                     ; the door: the mark, then the address
 entry_look:
         mov rax,0x45552d58554e494e      ; "NINUX-UE"
@@ -196,7 +220,7 @@ entry_step:
         inc rcx
         cmp rcx,0x2000
         jc entry_look
-        jmp near fail
+        jmp near fail_kernel
 entry_have:
         mov rax,[rsi+rcx+16]
         mov [kernel_entry],rax
@@ -569,9 +593,9 @@ read_more:
         test r13,r13
         jz read_done
         mov r15,r13
-        cmp r15,0x800
+        cmp r15,0x40
         jna read_piece
-        mov r15d,0x800
+        mov r15d,0x40
 read_piece:
         mov rcx,[disk]
         mov edx,[media]
@@ -616,12 +640,56 @@ pages_done:
         add rsp,0x38
         ret
 
+sayhex:                                 ; rax = a number: said as sixteen hex digits and a space
+        sub rsp,0x28
+        lea rdx,[hexbuf]
+        mov ecx,16
+sayhex_digit:
+        rol rax,4
+        mov r8d,eax
+        and r8d,0xf
+        cmp r8d,10
+        jc sayhex_letter
+        add r8d,7
+sayhex_letter:
+        add r8d,0x30
+        mov [rdx],r8w
+        add rdx,2
+        dec ecx
+        jnz sayhex_digit
+        lea rdx,[hexbuf]
+        call say_inner
+        add rsp,0x28
+        ret
+say_inner:                              ; (say, called from a helper: the stack stands 8 other)
+        sub rsp,0x8
+        call say
+        add rsp,0x8
+        ret
+
+fail_kernel:                            ; what was read is not the kernel: said, with what was read
+        mov rsp,[rsp_at_fail]
+        lea rdx,[says_kernel]
+        call say
+        lea rdx,[says_seen]
+        call say
+        mov rax,[seen_0]
+        call sayhex
+        mov rax,[seen_1]
+        call sayhex
+        mov rax,[disk_index]
+        call sayhex
+        mov rax,[handles_n]
+        call sayhex
+        lea rdx,[says_nl]
+        jmp fail
+
 fail:                                   ; rdx = why: said, ten seconds to read it, back to the firmware
         mov rsp,[rsp_at_fail]
         call say
         lea rdx,[says_fail]
         call say
-        mov ecx,10000000
+        mov ecx,30000000
         mov rax,[bs]
         call [rax+0xf8]
         mov rax,0x8000000000000001
@@ -690,7 +758,15 @@ says_read:      dw __utf16__('NinuxOS: the disk could not be read.'), 13, 10, 0
 says_kernel:    dw __utf16__('NinuxOS: what lies after the first sector is not the kernel this start knows.'), 13, 10, 0
 says_memory:    dw __utf16__('NinuxOS: no memory under 4 GB and above 16 MB was given.'), 13, 10, 0
 says_map:       dw __utf16__('NinuxOS: the firmware did not let go.'), 13, 10, 0
-says_fail:      dw __utf16__('Not started. Back to the firmware in ten seconds.'), 13, 10, 0
+says_fail:      dw __utf16__('Not started. Back to the firmware in thirty seconds.'), 13, 10, 0
+says_disk:      dw __utf16__('NinuxOS: the disk, its sectors: '), 0
+says_seen:      dw __utf16__('  read there (first bytes, the place of the extension, which disk, of how many): '), 13, 10, '  ', 0
+says_nl:        dw 13, 10, 0
+hexbuf:         times 16 dw 0
+                dw ' ', 0
+seen_0:         dq 0
+seen_1:         dq 0
+disk_index:     dq 0
         times (0x1000 - (($ - text) % 0x1000)) % 0x1000 db 0     ; whole pages from here, counted from the start of the code
 tablebuf:       times 4096 db 0
 e820:           times 4096 db 0
