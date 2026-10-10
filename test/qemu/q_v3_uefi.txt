@@ -1,0 +1,9 @@
+# q_v3_uefi.txt - v3.0.75: the start by UEFI (QEMU with the OVMF firmware; no BIOS in the machine)
+qemu -smp 2 -m 512M -drive if=pflash,format=raw,readonly=on,file=test/qemu/out_all/ovmf.fd
+wait 40
+snap f01_start
+waitlog [chain] the system started 120
+wait 2
+type disk
+wait 4
+snap f02_shell

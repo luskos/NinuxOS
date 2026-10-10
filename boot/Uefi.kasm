@@ -1,0 +1,714 @@
+; Uefi.kasm - the start of NinuxOS on a machine that has UEFI only (v3.0.75).
+;
+; The build makes \EFI\BOOT\BOOTX64.EFI of this and puts it into a small FAT volume in the image
+; (sector 0x8000, marked NINUXEFI), which a UEFI firmware finds on the stick by itself.
+;
+; NinuxOS had such a start once (v2.9.42); it was lost with the disk. The kernel still holds the
+; door for it: the mark "NINUX-UEFI-ENT::" in its first sector is followed by the address of a
+; 64-bit entry, and the block at 0x500 has places only this start fills (+0x40 where ACPI's
+; root is, +0x48 = 1 "started by UEFI", +0x50 / +0x58 a screen that lies above 4 GB). This is
+; written anew from what the kernel and its BIOS loader (kernel/Kernel.kasm, core_start) show.
+;
+; What it does - the same things the boot sector and the 16-bit loader do, asked of the firmware:
+;   1. finds the disk that carries NinuxOS: the whole disk whose sector 481 begins "CABN"
+;   2. reads the kernel (sectors 1 - 480), the table of the cabinet, every object the table
+;      names (they go to 1 MB and up, 16 MB at most) and the first sectors of the disk the
+;      kernel wants kept in memory
+;   3. takes the screen the firmware has set (GOP), ACPI's root pointer, the map of memory
+;   4. leaves the firmware (ExitBootServices), puts everything where the kernel expects it -
+;      the block at 0x500, the letters at 0x600, the table at 0x1600, the map at 0x2400, the
+;      kernel at 0x7E00, its extension at 0x50000, the objects at 0x100000 - and jumps in.
+;
+; The file is a PE32+ image written by hand: headers, one section of code and data, and an
+; empty list of relocations (all the code finds its data relative to itself).
+
+bits 64
+default rel
+
+%ifndef KERNEL_SECTORS
+%define KERNEL_SECTORS 480
+%endif
+TEXT_RVA  equ 0x1000
+LOW_LIMIT equ 0x1000000                 ; everything of ours must lie above what we fill in later (16 MB)
+
+; ---- the headers ---------------------------------------------------------------------------------
+        db 'MZ'
+        times 0x3c - 2 db 0
+        dd 0x40
+        db 'PE', 0, 0
+        dw 0x8664                       ; x86-64
+        dw 2                            ; two sections
+        dd 0, 0, 0
+        dw 0xf0                         ; the size of what follows up to the sections
+        dw 0x0206
+        dw 0x20b                        ; PE32+
+        db 0, 0
+        dd text_raw
+        dd 0, 0
+        dd entry - text + TEXT_RVA
+        dd TEXT_RVA
+        dq 0x400000
+        dd 0x1000                       ; a section begins at a whole page
+        dd 0x200
+        dw 0, 0, 0, 0, 0, 0
+        dd 0
+        dd RELOC_RVA + 0x1000           ; the size of the whole image
+        dd 0x200
+        dd 0
+        dw 10                           ; an EFI application
+        dw 0
+        dq 0x10000, 0x1000, 0x10000, 0x1000
+        dd 0
+        dd 16
+        times 5 dq 0
+        dd RELOC_RVA, 12                ; the list of relocations
+        times 10 dq 0
+        db '.text', 0, 0, 0
+        dd text_raw, TEXT_RVA, text_raw, 0x200
+        dd 0, 0
+        dw 0, 0
+        dd 0xe0000060                   ; code and data, read, written, run
+        db '.reloc', 0, 0
+        dd 12, RELOC_RVA, 0x200, 0x200 + text_raw
+        dd 0, 0
+        dw 0, 0
+        dd 0x42000040
+        times 0x200 - ($ - $$) db 0
+
+; ---- the code ------------------------------------------------------------------------------------
+text:
+entry:                                  ; rcx = this image, rdx = the firmware's table
+        push rbx                        ; (the firmware wants these as they were, should we come back)
+        push rsi
+        push rdi
+        push r12
+        push r13
+        push r14
+        push r15
+        sub rsp,0x80
+        mov [rsp_at_fail],rsp
+        mov [image],rcx
+        mov [systab],rdx
+        mov rax,[rdx+0x60]
+        mov [bs],rax
+        lea rdx,[says_hello]
+        call say
+
+        ; -- 1. the disk
+        mov ecx,2                       ; every handle that has the protocol of a block device
+        lea rdx,[guid_block]
+        xor r8d,r8d
+        lea r9,[handles_n]
+        lea rax,[handles]
+        mov [rsp+0x20],rax
+        mov rax,[bs]
+        call [rax+0x138]
+        lea rdx,[says_no_disk]
+        test rax,rax
+        jnz near fail
+        xor ebx,ebx
+disk_next:
+        lea rdx,[says_no_disk]
+        cmp rbx,[handles_n]
+        jnc near fail
+        mov rax,[handles]
+        mov rcx,[rax+rbx*8]
+        inc rbx
+        lea rdx,[guid_block]
+        lea r8,[disk]
+        mov rax,[bs]
+        call [rax+0x98]
+        test rax,rax
+        jnz disk_next
+        mov rsi,[disk]
+        mov rdi,[rsi+0x8]               ; what the device says of itself
+        cmp byte [rdi+0x6],0x0          ; a partition: not the whole disk
+        jnz disk_next
+        cmp byte [rdi+0x5],0x0          ; nothing in it
+        jz disk_next
+        cmp dword [rdi+0xc],512
+        jnz disk_next
+        mov eax,[rdi]
+        mov [media],eax
+        mov rax,[rdi+0x18]
+        inc rax
+        mov [disk_sectors],rax
+        mov r12d,KERNEL_SECTORS + 1     ; the table of the cabinet, or its copy four sectors on
+        mov r13d,1
+        lea r14,[tablebuf]
+        call read
+        test rax,rax
+        jnz disk_next
+        mov qword [table_at],KERNEL_SECTORS + 1
+        cmp dword [tablebuf],0x4e424143 ; "CABN"
+        jz disk_found
+        mov r12d,KERNEL_SECTORS + 5
+        mov r13d,1
+        lea r14,[tablebuf]
+        call read
+        test rax,rax
+        jnz disk_next
+        mov qword [table_at],KERNEL_SECTORS + 5
+        cmp dword [tablebuf],0x4e424143
+        jnz disk_next
+disk_found:
+
+        ; -- memory of our own, under 4 GB and above 16 MB
+        mov r12d,(KERNEL_SECTORS * 512 + 0xfff) / 0x1000
+        call pages
+        mov [kbuf],rax
+        mov r12d,0xf00                  ; 15 MB: what will lie from 1 MB to 16 MB
+        call pages
+        mov [obuf],rax
+        mov r12d,16                     ; the firmware's map of memory
+        call pages
+        mov [mapbuf],rax
+        mov r12d,(text_end - text + 0xfff) / 0x1000
+        call pages                      ; a copy of ourselves to finish from
+        mov [lowimg],rax
+
+        ; -- 2. the kernel, the table, the objects
+        mov r12d,1
+        mov r13d,KERNEL_SECTORS
+        mov r14,[kbuf]
+        call read
+        lea rdx,[says_read]
+        test rax,rax
+        jnz near fail
+        mov rsi,[kbuf]
+        mov eax,[rsi+0x7dc]             ; where the kernel's extension begins in memory: after the core
+        sub eax,0x7e00
+        mov [ext_off],rax
+        lea rdx,[says_kernel]
+        cmp rax,KERNEL_SECTORS * 512 - 16
+        jnc near fail
+        cmp dword [rsi+rax],0x5845584e  ; "NXEX"T1
+        jnz near fail
+        xor ecx,ecx                     ; the door: the mark, then the address
+entry_look:
+        mov rax,0x45552d58554e494e      ; "NINUX-UE"
+        cmp [rsi+rcx],rax
+        jnz entry_step
+        mov rax,0x3a3a544e452d4946      ; "FI-ENT::"
+        cmp [rsi+rcx+8],rax
+        jz entry_have
+entry_step:
+        inc rcx
+        cmp rcx,0x2000
+        jc entry_look
+        jmp near fail
+entry_have:
+        mov rax,[rsi+rcx+16]
+        mov [kernel_entry],rax
+
+        movzx r13d,word [tablebuf+0x8]  ; the rest of the table (four sectors at most)
+        cmp r13d,4
+        jna table_rest
+        mov r13d,4
+table_rest:
+        dec r13d
+        jle table_whole
+        mov r12,[table_at]
+        inc r12
+        lea r14,[tablebuf+512]
+        call read
+        lea rdx,[says_read]
+        test rax,rax
+        jnz near fail
+table_whole:
+        movzx eax,word [tablebuf+0x6]
+        cmp eax,0x3f
+        jna table_count
+        mov eax,0x3f
+        mov [tablebuf+0x6],ax
+table_count:
+        mov [left],rax
+        lea rbx,[tablebuf+0x10]
+        mov qword [run],0x100000        ; where the next object will lie
+        mov qword [loaded],0x0
+object_next:
+        cmp qword [left],0x0
+        jz objects_done
+        dec qword [left]
+        mov dword [rbx+0x1c],0x0
+        mov r13d,[rbx+0x14]
+        test r13d,r13d
+        jz object_skip
+        mov rax,r13
+        shl rax,9
+        add rax,[run]
+        cmp rax,0x1000000
+        ja object_skip
+        mov rax,[run]
+        mov [rbx+0x1c],eax
+        mov r12d,[rbx+0x10]
+        mov r14,[obuf]
+        add r14,rax
+        sub r14,0x100000
+        mov rax,r13
+        shl rax,9
+        add [run],rax
+        call read
+        lea rdx,[says_read]
+        test rax,rax
+        jnz near fail
+        inc qword [loaded]
+object_skip:
+        add rbx,0x20
+        jmp object_next
+objects_done:
+        mov rsi,[kbuf]                  ; the first sectors of the disk the kernel wants kept in memory
+        mov r13d,[rsi+0x7f0]
+        test r13d,r13d
+        jz more_done
+        mov rax,[run]
+        add rax,0xfff
+        and rax,-4096
+        mov rcx,r13
+        shl rcx,9
+        add rcx,rax
+        cmp rcx,0x1000000
+        ja more_done
+        mov [more_at],rax
+        mov [more_n],r13
+        mov [run],rcx
+        xor r12d,r12d
+        mov r14,[obuf]
+        add r14,rax
+        sub r14,0x100000
+        call read
+        lea rdx,[says_read]
+        test rax,rax
+        jnz near fail
+more_done:
+
+        ; -- 3. the screen
+        lea rcx,[guid_gop]
+        xor edx,edx
+        lea r8,[gop]
+        mov rax,[bs]
+        call [rax+0x140]
+        test rax,rax
+        jnz screen_done
+        mov rax,[gop]
+        mov rax,[rax+0x18]              ; the mode it is in
+        mov rcx,[rax+0x8]
+        mov edx,[rcx+0x4]
+        mov [screen_w],rdx
+        mov edx,[rcx+0x8]
+        mov [screen_h],rdx
+        mov edx,[rcx+0x20]
+        shl edx,2
+        mov [screen_line],rdx
+        mov rdx,[rax+0x18]
+        mov [screen_at],rdx
+        mov byte [screen_on],0x1
+screen_done:
+
+        ; -- ACPI's root
+        mov rax,[systab]
+        mov rcx,[rax+0x68]
+        mov rsi,[rax+0x70]
+acpi_next:
+        test rcx,rcx
+        jz acpi_done
+        mov rax,[rsi]
+        mov rdx,[rsi+0x8]
+        cmp rax,[guid_acpi2]
+        jnz acpi_old
+        cmp rdx,[guid_acpi2+8]
+        jnz acpi_old
+        mov rax,[rsi+0x10]
+        mov [acpi],rax
+        jmp acpi_done                   ; the newer one is the one wanted
+acpi_old:
+        cmp rax,[guid_acpi1]
+        jnz acpi_step
+        cmp rdx,[guid_acpi1+8]
+        jnz acpi_step
+        mov rax,[rsi+0x10]
+        mov [acpi],rax
+acpi_step:
+        add rsi,0x18
+        dec rcx
+        jmp acpi_next
+acpi_done:
+        lea rdx,[says_go]
+        call say
+
+        ; -- 4. the map of memory, and out of the firmware (nothing may be asked of it in between)
+        mov qword [tries],0x3
+map_again:
+        mov qword [map_size],16 * 0x1000
+        lea rcx,[map_size]
+        mov rdx,[mapbuf]
+        lea r8,[map_key]
+        lea r9,[desc_size]
+        lea rax,[desc_version]
+        mov [rsp+0x20],rax
+        mov rax,[bs]
+        call [rax+0x38]
+        lea rdx,[says_map]
+        test rax,rax
+        jnz near fail
+        mov rcx,[image]
+        mov rdx,[map_key]
+        mov rax,[bs]
+        call [rax+0xe8]
+        test rax,rax
+        jz out_of_firmware
+        dec qword [tries]
+        jnz map_again
+        lea rdx,[says_map]
+        jmp near fail
+
+out_of_firmware:
+        cli
+        cld
+        lea rsi,[text]                  ; on in a copy of ourselves that lies under 4 GB
+        mov rdi,[lowimg]
+        mov rcx,text_end - text
+        rep movsb
+        mov rax,[lowimg]
+        add rax,finish - text
+        jmp rax
+
+finish:
+        lea rsp,[stack_top]
+        ; pages of our own: the first 4 GB as they are, so that nothing the firmware left closed stays closed
+        lea rdi,[tables]
+        lea rax,[rdi+0x1000]
+        or rax,0x3
+        mov [rdi],rax
+        lea rbx,[rdi+0x1000]
+        lea rax,[rdi+0x2000]
+        or rax,0x3
+        mov ecx,4
+finish_dirs:
+        mov [rbx],rax
+        add rax,0x1000
+        add rbx,0x8
+        dec ecx
+        jnz finish_dirs
+        lea rbx,[rdi+0x2000]
+        mov eax,0x83
+        mov ecx,0x800
+finish_pages:
+        mov [rbx],rax
+        add rax,0x200000
+        add rbx,0x8
+        dec ecx
+        jnz finish_pages
+        mov cr3,rdi
+
+        ; the map of memory, as the BIOS would have told it: only what can be used, joined up
+        lea rdi,[e820]
+        xor r8d,r8d                     ; how many lines
+        mov rsi,[mapbuf]
+        mov rcx,[map_size]
+        add rcx,rsi
+map_line:
+        cmp rsi,rcx
+        jnc map_done
+        mov eax,[rsi]
+        cmp eax,7                       ; free
+        jz map_use
+        cmp eax,1                       ; ours and the firmware's own that it gives up
+        jc map_step
+        cmp eax,4
+        ja map_step
+map_use:
+        mov rax,[rsi+0x8]
+        mov rdx,[rsi+0x18]
+        shl rdx,12
+        test r8,r8
+        jz map_new
+        mov r9,[rdi-0x18]               ; goes on where the last one ended: one line
+        add r9,[rdi-0x10]
+        cmp r9,rax
+        jnz map_new
+        add [rdi-0x10],rdx
+        jmp map_step
+map_new:
+        cmp r8,0x40
+        jnc map_step
+        mov [rdi],rax
+        mov [rdi+0x8],rdx
+        mov dword [rdi+0x10],0x1
+        mov dword [rdi+0x14],0x1
+        add rdi,0x18
+        inc r8
+map_step:
+        add rsi,[desc_size]
+        jmp map_line
+map_done:
+
+        ; the block at 0x500
+        mov edi,0x500
+        xor eax,eax
+        mov ecx,0x100
+        rep stosb
+        mov byte [abs 0x500],0x80
+        mov byte [abs 0x501],0x1
+        mov word [abs 0x506],KERNEL_SECTORS
+        mov al,[screen_on]
+        mov [abs 0x510],al
+        mov rax,[screen_at]
+        mov rdx,rax
+        shr rdx,32
+        jz finish_screen
+        ; A screen above 4 GB: the kernel maps 64 MB of it at an address below 4 GB that we choose.
+        ; So that nothing else lives there, the top 64 MB of a piece of free memory is given up:
+        ; that line of the map is made to end where the screen's window begins.
+        mov r10d,0xc0000000             ; (if no piece fits: 3 GB, where memory seldom reaches)
+        lea rsi,[e820]
+        mov rcx,r8
+        xor r11d,r11d
+window_look:
+        test rcx,rcx
+        jz window_done
+        mov rbx,[rsi]
+        mov rdx,[rsi+0x8]
+        add rdx,rbx
+        mov r9,0x100000000
+        cmp rdx,r9
+        ja window_step
+        mov r9,rdx
+        and r9,-0x200000
+        sub r9,0x4000000
+        jc window_step
+        cmp r9,rbx
+        jc window_step
+        cmp r9,0x2000000
+        jc window_step
+        mov r10,r9
+        mov r11,rsi
+window_step:
+        add rsi,0x18
+        dec rcx
+        jmp window_look
+window_done:
+        test r11,r11
+        jz window_set
+        mov rdx,r10
+        sub rdx,[r11]
+        mov [r11+0x8],rdx
+window_set:
+        mov rdx,rax
+        and rdx,-0x200000
+        mov [abs 0x550],rdx
+        mov [abs 0x558],r10
+        sub rax,rdx
+        add rax,r10
+finish_screen:
+        mov [abs 0x514],eax
+        mov rax,[screen_w]
+        mov [abs 0x518],ax
+        mov rax,[screen_h]
+        mov [abs 0x51a],ax
+        mov rax,[screen_line]
+        mov [abs 0x51c],ax
+        mov word [abs 0x51e],0x20
+        mov rax,[loaded]
+        mov [abs 0x520],ax
+        mov rax,[run]
+        mov [abs 0x524],eax
+        mov [abs 0x528],r8w
+        mov rax,[more_at]
+        mov [abs 0x52c],eax
+        mov rax,[more_n]
+        mov [abs 0x530],eax
+        mov rax,[disk_sectors]
+        mov [abs 0x538],eax
+        mov rax,[acpi]
+        mov [abs 0x540],rax
+        mov byte [abs 0x548],0x1
+
+        lea rsi,[font]                  ; the letters
+        mov edi,0x600
+        mov ecx,0x1000
+        rep movsb
+        lea rsi,[tablebuf]              ; the table of the cabinet
+        mov edi,0x1600
+        mov ecx,0x800
+        rep movsb
+        lea rsi,[e820]                  ; the map of memory
+        mov edi,0x2400
+        mov ecx,0x40 * 0x18
+        rep movsb
+        mov rsi,[kbuf]                  ; the kernel's core
+        mov edi,0x7e00
+        mov rcx,[ext_off]
+        rep movsb
+        mov rsi,[kbuf]                  ; its extension
+        add rsi,[ext_off]
+        mov ecx,[rsi+0x8]
+        mov edi,0x50000
+        rep movsb
+        mov rsi,[obuf]                  ; the objects, and the sectors kept
+        mov edi,0x100000
+        mov rcx,[run]
+        sub rcx,0x100000
+        rep movsb
+        mov rax,[kernel_entry]
+        jmp rax
+
+; ---- helpers -------------------------------------------------------------------------------------
+say:                                    ; rdx = a text of 16-bit letters
+        sub rsp,0x28
+        mov rcx,[systab]
+        mov rcx,[rcx+0x40]
+        call [rcx+0x8]
+        add rsp,0x28
+        ret
+
+read:                                   ; r12 = a sector, r13 = how many, r14 = where to; rax = 0: done
+        sub rsp,0x38
+read_more:
+        xor eax,eax
+        test r13,r13
+        jz read_done
+        mov r15,r13
+        cmp r15,0x800
+        jna read_piece
+        mov r15d,0x800
+read_piece:
+        mov rcx,[disk]
+        mov edx,[media]
+        mov r8,r12
+        mov r9,r15
+        shl r9,9
+        mov [rsp+0x20],r14
+        call [rcx+0x18]
+        test rax,rax
+        jnz read_done
+        add r12,r15
+        sub r13,r15
+        shl r15,9
+        add r14,r15
+        jmp read_more
+read_done:
+        add rsp,0x38
+        ret
+
+pages:                                  ; r12 = how many pages: rax = where, under 4 GB and above 16 MB
+        sub rsp,0x38
+        mov qword [tries],0x8
+pages_again:
+        mov qword [got],0xffffffff
+        mov ecx,1                       ; the highest there is under the address given
+        mov edx,2
+        mov r8,r12
+        lea r9,[got]
+        mov rax,[bs]
+        call [rax+0x28]
+        lea rdx,[says_memory]
+        test rax,rax
+        jnz near fail
+        mov rax,[got]
+        cmp rax,LOW_LIMIT
+        jnc pages_done
+        dec qword [tries]
+        jnz pages_again
+        lea rdx,[says_memory]
+        jmp near fail
+pages_done:
+        add rsp,0x38
+        ret
+
+fail:                                   ; rdx = why: said, ten seconds to read it, back to the firmware
+        mov rsp,[rsp_at_fail]
+        call say
+        lea rdx,[says_fail]
+        call say
+        mov ecx,10000000
+        mov rax,[bs]
+        call [rax+0xf8]
+        mov rax,0x8000000000000001
+        add rsp,0x80
+        pop r15
+        pop r14
+        pop r13
+        pop r12
+        pop rdi
+        pop rsi
+        pop rbx
+        ret
+
+; ---- data ----------------------------------------------------------------------------------------
+        align 8, db 0
+guid_block:     dd 0x964e5b21
+                dw 0x6459, 0x11d2
+                db 0x8e, 0x39, 0x00, 0xa0, 0xc9, 0x69, 0x72, 0x3b
+guid_gop:       dd 0x9042a9de
+                dw 0x23dc, 0x4a38
+                db 0x96, 0xfb, 0x7a, 0xde, 0xd0, 0x80, 0x51, 0x6a
+guid_acpi2:     dd 0x8868e871
+                dw 0xe4f1, 0x11d3
+                db 0xbc, 0x22, 0x00, 0x80, 0xc7, 0x3c, 0x88, 0x81
+guid_acpi1:     dd 0xeb9d2d30
+                dw 0x2d88, 0x11d3
+                db 0x9a, 0x16, 0x00, 0x90, 0x27, 0x3f, 0xc1, 0x4d
+image:          dq 0
+systab:         dq 0
+bs:             dq 0
+rsp_at_fail:    dq 0
+handles:        dq 0
+handles_n:      dq 0
+disk:           dq 0
+media:          dq 0
+disk_sectors:   dq 0
+table_at:       dq 0
+kbuf:           dq 0
+obuf:           dq 0
+mapbuf:         dq 0
+lowimg:         dq 0
+ext_off:        dq 0
+kernel_entry:   dq 0
+left:           dq 0
+run:            dq 0
+loaded:         dq 0
+more_at:        dq 0
+more_n:         dq 0
+gop:            dq 0
+screen_on:      dq 0
+screen_w:       dq 0
+screen_h:       dq 0
+screen_line:    dq 0
+screen_at:      dq 0
+acpi:           dq 0
+tries:          dq 0
+got:            dq 0
+map_size:       dq 0
+map_key:        dq 0
+desc_size:      dq 0
+desc_version:   dq 0
+says_hello:     dw __utf16__('NinuxOS: the start by UEFI'), 13, 10, 0
+says_go:        dw __utf16__('NinuxOS: read; leaving the firmware'), 13, 10, 0
+says_no_disk:   dw __utf16__('NinuxOS: no disk here carries the system (no table of the cabinet at sector 481).'), 13, 10, 0
+says_read:      dw __utf16__('NinuxOS: the disk could not be read.'), 13, 10, 0
+says_kernel:    dw __utf16__('NinuxOS: what lies after the first sector is not the kernel this start knows.'), 13, 10, 0
+says_memory:    dw __utf16__('NinuxOS: no memory under 4 GB and above 16 MB was given.'), 13, 10, 0
+says_map:       dw __utf16__('NinuxOS: the firmware did not let go.'), 13, 10, 0
+says_fail:      dw __utf16__('Not started. Back to the firmware in ten seconds.'), 13, 10, 0
+        times (0x1000 - (($ - text) % 0x1000)) % 0x1000 db 0     ; whole pages from here, counted from the start of the code
+tablebuf:       times 4096 db 0
+e820:           times 4096 db 0
+font:
+%ifdef FONT_FILE
+        incbin FONT_FILE, 0, 4096
+%else
+        times 4096 db 0
+%endif
+tables:         times 6 * 4096 db 0
+                times 4096 db 0
+stack_top:
+text_end:
+        align 0x200, db 0
+text_raw  equ $ - text
+RELOC_RVA equ TEXT_RVA + ((text_raw + 0xfff) / 0x1000) * 0x1000
+
+; ---- the list of relocations: one page, nothing in it -------------------------------------------
+        dd 0, 12
+        dw 0, 0
+        times 0x200 - 12 db 0
