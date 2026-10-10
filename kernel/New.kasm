@@ -3634,3 +3634,314 @@ image_dot_clear:
         test edi,edi
         retq
 
+; ---- v3.0.79: the system in unallocated space (`install N FREE`) --------------------------------
+; `install N BESIDE` puts the system after the last partition and writes a line for it in the
+; table of partitions. FREE puts it in the same free space and writes no line: no partition, no
+; volume, nothing another system lists. What starts it is the first sector of the disk: its
+; code (the first 0x1B8 bytes) becomes the loader below, its table and its disk mark stay as
+; they were. The first sector as it was is kept in the sector before the system; on a disk
+; that started another system the loader waits three seconds for a key and then starts that
+; one instead. `install winboot`, typed in the system so installed, puts the old code back.
+; The system itself counts every sector from where it begins (disk_base) - as with BESIDE.
+install_how:                            ; rbx = what follows `install`: "N BESIDE" or "N FREE"; eax = 0: neither
+        mov byte [rel install_free],0x0
+        lea rdi,[rbx+0x2]
+        lea rsi,[rel d_664e8]
+        call shell_same_word
+        test eax,eax
+        jnz install_how_yes
+        lea rdi,[rbx+0x2]
+        lea rsi,[rel install_free_word]
+        call shell_same_word
+        test eax,eax
+        jz install_how_no
+        mov byte [rel install_free],0x1
+install_how_yes:
+        mov byte [rel d_664c0],0x1
+        mov eax,0x1
+install_how_no:
+        retq
+
+install_place:                          ; where it goes: eax = 0 no room, 1 found, 2 said why not
+        call install_copy_system
+        test eax,eax
+        jz install_place_done
+        cmp byte [rel install_free],0x0
+        jz install_place_done
+        mov rax,[rel d_664b0]
+        cmp dword [rax+0x3],'NXFR'
+        jz install_place_twice
+        add qword [rel d_664a0],0x800   ; a megabyte further: the sector before the system keeps the old first sector
+        mov rdi,r14
+        call install_disk_sectors
+        sub rax,0x800                   ; and clear of what a GPT keeps at the end of the disk
+        jc install_place_none
+        mov rcx,[rel d_664a0]
+        mov rdx,rcx
+        shr rdx,32
+        jnz install_place_none          ; the loader keeps the place in 32 bits
+        add rcx,[rel d_664a8]
+        cmp rcx,rax
+        jna install_place_ok
+        mov qword [rel d_664a8],0x8000
+        mov rcx,[rel d_664a0]
+        add rcx,0x8000
+        cmp rcx,rax
+        ja install_place_none
+install_place_ok:
+        mov eax,0x1
+install_place_done:
+        retq
+install_place_none:
+        xor eax,eax
+        retq
+install_place_twice:
+        lea rdi,[rel install_free_twice]
+        call api_print
+        mov eax,0x2
+        retq
+
+install_line:                           ; after the system is written: the line of the partition, or - FREE - the loader
+        cmp byte [rel install_free],0x0
+        jz near install_efi_volume
+        push rbx
+        push r12
+        mov rbx,[rel d_664b0]           ; the first sector of the disk as it was
+        mov rdi,[rel d_664a0]
+        dec rdi
+        mov rsi,rbx
+        mov edx,0x1
+        call install_write_at
+        test eax,eax
+        jz install_line_no
+        lea r12,[rbx+0x10000]
+        mov rdi,r12
+        lea rsi,[rel free_mbr]
+        mov ecx,0x1b8
+        rep movsb
+        lea rsi,[rbx+0x1b8]             ; the disk's mark and its table: untouched
+        mov ecx,0x48
+        rep movsb
+        mov eax,[rel d_664a8]
+        mov [r12+0x1ac],eax
+        mov eax,[rel d_664a0]
+        mov [r12+0x1b0],eax
+        mov ax,[r13+0x1b4]
+        mov [r12+0x1b4],ax
+        mov byte [r12+0x1b6],0x0
+        cmp byte [rel d_664c1],0x0      ; a GPT disk: the other system starts by UEFI, not from this sector
+        jnz install_line_write
+        cmp dword [rbx],0x0
+        jz install_line_write
+        mov byte [r12+0x1b6],0x1        ; there was a start here: the loader offers it
+install_line_write:
+        mov word [r12+0x1fe],0xaa55
+        xor edi,edi
+        mov rsi,r12
+        mov edx,0x1
+        call install_write_at
+        test eax,eax
+        jz install_line_no
+        call install_flush
+        mov eax,0x1
+install_line_no:
+        pop r12
+        pop rbx
+        retq
+
+install_done_say:
+        cmp byte [rel d_664c0],0x0
+        jz near api_print
+        cmp byte [rel install_free],0x0
+        jz near api_print
+        lea rdi,[rel install_free_done]
+        jmp api_print
+
+winboot_free:                           ; rbx = the first sector of the disk (a page): eax = 1 if it was ours and is put back
+        cmp dword [rbx+0x3],'NXFR'
+        jnz winboot_free_no
+        mov rdi,-1                      ; the sector before the system
+        lea rsi,[rbx+0x200]
+        mov edx,0x1
+        call disk_read
+        test eax,eax
+        jz winboot_free_bad
+        cmp word [rbx+0x3fe],0xaa55
+        jnz winboot_free_bad
+        cmp dword [rbx+0x203],'NXFR'
+        jz winboot_free_bad
+        lea rsi,[rbx+0x200]
+        mov rdi,rbx
+        mov ecx,0x1b8
+        rep movsb
+        xor edi,edi
+        sub rdi,[rel disk_base]
+        mov rsi,rbx
+        mov edx,0x1
+        call disk_write
+        test eax,eax
+        jz winboot_free_bad
+        lea rdi,[rel install_free_back]
+        call api_print
+        mov eax,0x1
+        retq
+winboot_free_bad:
+        lea rdi,[rel install_free_lost]
+        call api_print
+        mov eax,0x1
+        retq
+winboot_free_no:
+        xor eax,eax
+        retq
+
+install_free:
+        db 0
+install_free_word:
+        db 'FREE', 0
+install_free_twice:
+        db 'That disk starts NinuxOS from its free space already (install N FREE was done on it).', 10
+        db 'Start it, type `install winboot` there, and then install anew.', 10, 0
+install_free_done:
+        db 10, 'Done, in the free space of the disk: no partition, no line in the table. The first', 10
+        db 'sector starts NinuxOS; on a disk that started another system a key pressed in the first', 10
+        db 'three seconds starts that one. (`install winboot`, typed here once it runs from that', 10
+        db 'disk, puts the old first sector back.)', 10, 0
+install_free_back:
+        db 'The first sector starts the other system again, as before `install N FREE`.', 10
+        db 'NinuxOS still lies in the free space; `install N FREE` from a stick starts it again.', 10, 0
+install_free_lost:
+        db 'The first sector is the loader of `install N FREE`, but the old one kept before the', 10
+        db 'system cannot be read or is not a first sector - nothing is changed.', 10, 0
+
+; The loader: 0x1B8 bytes, loaded by the BIOS at 0x7C00; it moves itself to 0x600 and runs there.
+; What it leaves for the kernel is what the boot sector of a stick leaves (boot/Boot.kasm).
+%define FM(x) (0x600 + ((x) - free_mbr))
+        align 16, db 0
+free_mbr:
+[bits 16]
+        jmp short fm_go
+        nop
+        db 'NXFREE'                     ; the mark: this first sector is ours
+fm_go:
+        cli
+        xor ax,ax
+        mov ds,ax
+        mov es,ax
+        mov ss,ax
+        mov sp,0x7c00
+        sti
+        cld
+        mov si,0x7c00
+        mov di,0x600
+        mov cx,0x100
+        rep movsw
+        jmp 0x0000:FM(fm_moved)
+fm_moved:
+        mov [0x500],dl
+        mov byte [0x501],0x1
+        mov word [0x502],18
+        mov word [0x504],2
+        mov ah,0x41                     ; the BIOS must read by sector number
+        mov bx,0x55aa
+        int 0x13
+        jc fm_error
+        cmp bx,0xaa55
+        jne fm_error
+        cmp byte [FM(fm_other)],0x0
+        jz fm_ninux
+        mov si,FM(fm_ask)
+        call fm_print
+        mov bx,[0x46c]                  ; the clock of the BIOS: 18.2 ticks a second
+        add bx,55
+fm_wait:
+        mov ah,0x1
+        int 0x16
+        jnz fm_key
+        cmp [0x46c],bx
+        jne fm_wait
+        jmp short fm_ninux
+fm_key:
+        xor ah,ah
+        int 0x16
+        mov eax,[FM(fm_start)]
+        dec eax                         ; the first sector as it was lies before the system
+        mov bx,0x07c0
+        call fm_read
+        cmp word [0x7dfe],0xaa55
+        jne fm_ninux
+        cmp dword [0x7c03],'NXFR'
+        je fm_ninux
+        mov dl,[0x500]
+        jmp 0x0000:0x7c00
+fm_ninux:
+        mov si,FM(fm_says)
+        call fm_print
+        mov cx,[FM(fm_ksectors)]
+        mov [0x506],cx
+        mov eax,[FM(fm_start)]
+        mov [0x534],eax
+        mov edx,[FM(fm_size)]
+        mov [0x538],edx
+        inc eax                         ; the kernel: the sectors after the system's first
+        mov bx,0x07e0
+fm_next:
+        call fm_read
+        add bx,0x20
+        inc eax
+        loop fm_next
+        xor ax,ax
+        mov es,ax
+        mov dl,[0x500]
+        jmp 0x0000:0x7e00
+fm_error:
+        mov si,FM(fm_err)
+        call fm_print
+fm_stop:
+        hlt
+        jmp short fm_stop
+fm_read:                                ; sector eax to bx:0000
+        pushad
+        mov [FM(fm_dap) + 6],bx
+        mov [FM(fm_dap) + 8],eax
+        mov si,FM(fm_dap)
+        mov dl,[0x500]
+        mov ah,0x42
+        int 0x13
+        jc fm_error
+        popad
+        ret
+fm_print:
+        pusha
+fm_letter:
+        lodsb
+        test al,al
+        jz fm_printed
+        mov ah,0x0e
+        mov bx,0x0007
+        int 0x10
+        jmp short fm_letter
+fm_printed:
+        popa
+        ret
+fm_dap:
+        db 0x10, 0
+        dw 1, 0, 0
+        dd 0, 0
+fm_ask:
+        db 'NinuxOS starts. A key now: the other system.', 13, 10, 0
+fm_says:
+        db 'NinuxOS boot', 13, 10, 0
+fm_err:
+        db 'Disk read error', 0
+        times 0x1ac - ($ - free_mbr) db 0
+fm_size:
+        dd 0                            ; how many sectors the system has
+fm_start:
+        dd 0                            ; where it begins
+fm_ksectors:
+        dw 480
+fm_other:
+        db 0                            ; 1: the disk started another system before
+        db 0
+[bits 64]
+

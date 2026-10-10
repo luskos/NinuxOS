@@ -1,0 +1,7 @@
+# q_v3_free_d.txt - v3.0.79: in the system started from the free space, `install winboot` puts the old first sector back
+qemu -smp 2 -m 512M
+waitlog [chain] the system started 90
+wait 1
+type install winboot
+wait 4
+snap f04_winboot

@@ -35,6 +35,22 @@ def image(kind):
         data[481 * 512:482 * 512] = bytes(512)
     elif kind == 'write':
         pass
+    elif kind in ('free_make', 'free'):
+        # a disk of 96 MB with "another system": one partition of 40 MB, and a first sector that says so
+        path = os.path.join(OUT, 'free.img')
+        if kind == 'free_make':
+            d = bytearray(96 * 1024 * 1024)
+            code = bytes([0x31, 0xC0, 0x8E, 0xD8, 0xBE, 0x1A, 0x7C, 0xAC, 0x84, 0xC0, 0x74, 0x0A, 0xBA, 0xF8, 0x03, 0xEE,
+                          0xB4, 0x0E, 0xCD, 0x10, 0xEB, 0xF1, 0xF4, 0xEB, 0xFD, 0x90])
+            text = b'THE OTHER SYSTEM STARTED\r\n\0'
+            d[0:len(code) + len(text)] = code + text
+            d[0x1B8:0x1BC] = b'DISK'
+            d[0x1BE:0x1CE] = bytes([0x80, 0, 0, 0, 0x0C, 0, 0, 0]) + (2048).to_bytes(4, 'little') + (40 * 2048).to_bytes(4, 'little')
+            d[510:512] = bytes([0x55, 0xAA])
+            d[2048 * 512:2048 * 512 + 16] = b'ANOTHER SYSTEM  '
+            open(path, 'wb').write(d)
+            return base
+        return path
     elif kind == 'unknown':
         subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'build_disk.py'), '--keep-version',
                         '--unknown-program', '--out', path], capture_output=True, text=True)
@@ -47,7 +63,9 @@ def image(kind):
     return path
 
 
-SPECIAL = {'q_v3_backup': ('big', True), 'q_v3_tablecopy': ('notable', False), 'q_v3_table': ('write', True),
+OTHER = {'q_v3_free_c': 'THE OTHER SYSTEM STARTED', 'q_v3_free_e': 'THE OTHER SYSTEM STARTED'}       # what these must say instead of "the system started"
+SPECIAL = {'q_v3_free_a': ('free_make', False), 'q_v3_free_b': ('free', True), 'q_v3_free_c': ('free', True), 'q_v3_free_d': ('free', True), 'q_v3_free_e': ('free', True),
+           'q_v3_backup': ('big', True), 'q_v3_tablecopy': ('notable', False), 'q_v3_table': ('write', True),
            'q_v3_compare': ('compare', False), 'q_v3_guard': ('unknown', False), 'q_v3_guard_window': ('unknown', False)}
 
 
@@ -69,7 +87,10 @@ def main():
         if os.path.exists(os.path.join(out, 'serial.log')):
             log = open(os.path.join(out, 'serial.log'), encoding='latin-1').read()
         notes = []
-        if '[chain] the system started' not in log:
+        if name in OTHER:
+            if OTHER[name] not in log:
+                notes.append('NOT IN THE LOG: ' + OTHER[name])
+        elif '[chain] the system started' not in log:
             notes.append('THE SYSTEM DID NOT START')
         for line in log.split('\n'):
             if any(b in line for b in BAD) and not any(q in line for q in QUIET.get(name, ())):

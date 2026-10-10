@@ -1,0 +1,19 @@
+# q_v3_free_c.txt - v3.0.79: the same disk, a key pressed in the first seconds: the other system starts
+qemu -smp 2 -m 512M
+key spc
+wait 0.5
+key spc
+wait 0.5
+key spc
+wait 0.5
+key spc
+wait 0.5
+key spc
+wait 0.5
+key spc
+wait 0.5
+key spc
+wait 0.5
+key spc
+wait 3
+snap f03_other

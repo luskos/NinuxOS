@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.0.79** (11 October 2026)
+  - `install N FREE`: NinuxOS in the unallocated space after the partitions, no line in the table; the first sector's code becomes a loader (a key in three seconds starts the other system); `install winboot` puts the old sector back.
 - **v3.0.78** (11 October 2026)
   - Pictures with see-through dots (alpha): `image_dot` in the kernel, `alpha:yes` in META, PyTon `image` picks it. PNG -> picture at the build (`pictures/*.png`) and in the system (`import pic.png`, inflate written in PyTon in lolz; hw_service 25). The program Layers.
 - **v3.0.77** (11 October 2026)

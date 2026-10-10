@@ -1,0 +1,4 @@
+# q_v3_free_e.txt - v3.0.79: after q_v3_free_d the disk starts the other system by itself, no key
+qemu -smp 2 -m 512M
+wait 8
+snap f05_other_again

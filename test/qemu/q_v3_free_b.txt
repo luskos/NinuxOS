@@ -1,0 +1,7 @@
+# q_v3_free_b.txt - v3.0.79: the disk of q_v3_free_a started: no key pressed, NinuxOS comes up from the free space
+qemu -smp 2 -m 512M
+waitlog [chain] the system started 90
+wait 1
+type install
+wait 3
+snap f02_started

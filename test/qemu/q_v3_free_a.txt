@@ -1,0 +1,12 @@
+# q_v3_free_a.txt - v3.0.79: `install 0 FREE` - the system into the free space of a disk that holds another
+# system (test/qemu/out_all/free.img, made by run_all.py), with no line in the table of partitions
+qemu -smp 2 -m 512M -device ahci,id=ahci -drive id=d1,file=test/qemu/out_all/free.img,if=none,format=raw -device ide-hd,drive=d1,bus=ahci.0
+waitlog [chain] the system started 90
+wait 1
+type install
+wait 3
+type install 0 FREE
+wait 60
+type parts 0
+wait 3
+snap f01_install

@@ -35195,12 +35195,18 @@ L_6592c:
         call shell_same_word
         test eax,eax
         jnz short L_6599f
+%ifdef PLAIN_KERNEL
         lea rdi,[rbx+0x2]
         lea rsi,[rel d_664e8]
         call shell_same_word
         test eax,eax
         jz near L_65c14
         mov byte [rel d_664c0],0x1
+%else
+        call install_how                ; v3.0.79: BESIDE (a partition) or FREE (the free space, no line in the table)
+        test eax,eax
+        jz near L_65c14
+%endif
         jmp short L_659a6
 
 L_6599f:
@@ -35230,9 +35236,16 @@ L_659a6:
 L_659f9:
         cmp byte [rel d_664c0],0x0
         jz short L_65a0f
+%ifdef PLAIN_KERNEL
         call install_copy_system
         test eax,eax
         jz near L_65cee
+%else
+        call install_place
+        cmp eax,0x1
+        jc near L_65cee
+        ja near L_65d1b
+%endif
 
 L_65a0f:
         call install_size_say
@@ -35353,11 +35366,19 @@ L_65b9b:
         call install_flush
         cmp byte [rel d_664c0],0x0
         jz short L_65bb6
+%ifdef PLAIN_KERNEL
         call install_efi_volume
         test eax,eax
         jz near L_65d0a
 
 L_65bb6:
+%else
+        call install_line
+        test eax,eax
+        jz near L_65d0a
+
+L_65bb6:
+%endif
         call install_read_start
         test eax,eax
         jz near L_65d0a
@@ -35377,9 +35398,15 @@ L_65bb6:
         jnz short L_65c0a
         lea rdi,[rel d_66709]
 
+%ifdef PLAIN_KERNEL
 L_65c0a:
         call api_print
         jmp near L_65d1b
+%else
+L_65c0a:
+        call install_done_say
+        jmp near L_65d1b
+%endif
 
 L_65c14:
         lea rdi,[rel d_66849]
@@ -36014,9 +36041,18 @@ install_beside:
         call disk_read
         test eax,eax
         jz near L_66419
+%ifdef PLAIN_KERNEL
         cmp byte [rbx+0x1c2],0xee
         jz short L_663fd
         mov r12,0xffffffffffffffff
+%else
+        call winboot_free               ; v3.0.79: the first sector is our loader of `install N FREE`: the old one back
+        test eax,eax
+        jnz near L_66425
+        cmp byte [rbx+0x1c2],0xee
+        jz near L_663fd
+        mov r12,0xffffffffffffffff
+%endif
         xor ecx,ecx
 
 L_6639c:
@@ -36210,7 +36246,13 @@ d_668af:
 d_668b1:
         db 'To install:  install N ERASE   (N = the disk number above)', 10
         db 'EVERYTHING on that disk is lost: Windows, files, partitions. Use a spare disk.', 10
+%ifdef PLAIN_KERNEL
         db 'Or:          install N BESIDE  (v2.0.5: a partition after the others; they stay)', 10, 0
+%else
+        db 'Or:          install N BESIDE  (v2.0.5: a partition after the others; they stay)', 10
+        db 'Or:          install N FREE    (the free space after the partitions, and no line in', 10
+        db '                                the table: nothing another system lists; they stay)', 10, 0
+%endif
 
 d_6698d:
         db 'Writing NinuxOS (16 MB) ', 0
