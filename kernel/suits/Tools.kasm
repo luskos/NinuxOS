@@ -56,7 +56,7 @@ suit_table_end:
 tools_300f8:
         pushfq
         cli
-        call core_0c099
+        call ps2_take
         popfq
         retq
 
@@ -87,7 +87,7 @@ kbd_settings_say:
         mov r12d,edi
         pushfq
         cli
-        call core_0c099
+        call ps2_take
         call ps2_wait_write
         mov al,0x20
         out byte 0x64,al
@@ -921,7 +921,7 @@ stick_answers:
 L_30eb5:
         cmp byte [rel suit_start + (d_6b130 - 0x30000)],0x0
         jnz short L_30ec3
-        call suit_6d930
+        call usb12_entry_0
 L_30ec3:
         movzx eax,byte [rel suit_start + (d_6b130 - 0x30000)]
         retq
@@ -2094,7 +2094,7 @@ L_32c06:
         cmp byte [rbx],0x0
         jz short L_32c4d
         mov rdi,rbx
-        call core_0d4cd
+        call word_split
         mov r12,rax
         mov rdi,rbx
         lea rsi,[rel d_3379f]
@@ -4061,7 +4061,7 @@ entry_08:
         jmp near L_35306
 L_35139:
         mov rdi,rbx
-        call core_0d4cd
+        call word_split
         mov r12,rax
         lea rsi,[rel d_36479]
         mov rdi,rbx
@@ -4093,7 +4093,7 @@ L_351c5:
         test r12,r12
         jz near L_352f5
         mov rdi,r12
-        call core_0e655
+        call number_read
         test rdx,rdx
         jz near L_352f5
         call tools_353f7
@@ -5661,7 +5661,7 @@ L_38720:
         jz short L_38769
         dec rbx
         mov rdi,rbx
-        call core_0fd30
+        call drawer_at
         test eax,eax
         jnz short L_38720
         mov rdi,rbx
@@ -5764,7 +5764,7 @@ L_38881:
         jz near L_38925
         dec rbx
         mov rdi,rbx
-        call core_0fd30
+        call drawer_at
         test eax,eax
         jnz short L_38881
         mov rdi,rbx
@@ -6200,7 +6200,7 @@ entry_17:
         cmp byte [r12],0x0
         jz near L_39c20
         mov rdi,r12
-        call core_0d4cd
+        call word_split
         mov r13,rax
         test r13,r13
         jz near L_39cba
@@ -6215,11 +6215,11 @@ entry_17:
         test eax,eax
         jz near L_39cba
         mov rdi,r13
-        call core_0d4cd
+        call word_split
         test rax,rax
         jz near L_39cba
         mov rdi,rax
-        call core_0e655
+        call number_read
         test rdx,rdx
         jz near L_39cba
         xor r14d,r14d

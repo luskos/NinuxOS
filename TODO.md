@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.0.56 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.0.57 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -97,7 +97,13 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
       **Not seen yet: the refusal itself inside a window** - the stranger has no icon on the
       desk (why: to find), so it was not started there. Until that is seen, 5 is open.
 - [ ] 9. Tuner and Puffer as suits of their own. Not begun.
-- [ ] 10. **Where it stands, v3.0.56: no function of the kernel or of the suits carries `fn_`
+- [ ] 10. **Where it stands, v3.0.57: the core of the kernel is read to the end** - every one
+      of its functions has a name for what it does (60 read in this step: the screen's start,
+      themes, letters big and small, PS/2, the interrupts and the clock, the map of memory,
+      the page tables for programs, the cabinet's lines and drawers, identities, `scan`), and
+      so have the gates of the core and the gates into the suits (41). **412 functions are
+      still placed and not read**, all in the extension and the suits: pt 53, net 45, tools 42, usb 41, ed25519 28, sysop 25, mux 25, photon 23, gpu 17, install 15, subgpu 13, sound 10, loader 9, usb1 9, ext 7, sentinel 7, mnet 6, files 6, smp 5, pci 4, ehci 4, machine 3, ahci 3, nvme 3, update 3, trace 2, shield 1, gate 1, crypto 1, lock 1.
+- [ ] 10. (as it stood in v3.0.56:) ** no function of the kernel or of the suits carries `fn_`
       any more.** About 400 are named by what they do (read, or - where the comment says "by
       its use" - told from what they call, what data they touch and who calls them:
       tools/kdis/digest.py prints that for every function). **513 are placed, not read**:

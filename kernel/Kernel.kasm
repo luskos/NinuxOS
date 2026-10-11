@@ -840,7 +840,8 @@ d_08657:
         db 'No cabinet found', 13, 10, 0
 
 ; a part of the core (named by where it lies; not read yet)
-core_0866c:
+; 0x5AB bytes of code copied to the place they run from (v_4ec38)
+start_code_copy:
         lea rsi,[rel d_11220]
         lea rdi,[rel core_start + (v_4ec38 - 0x7E00)]
         mov ecx,0x5ab
@@ -914,23 +915,23 @@ L_08754:
         mov ecx,0xec40
         xor eax,eax
         rep stosb
-        call core_0866c
+        call start_code_copy
         call serial_start
         lea rdi,[rel d_14c82]
         call api_log
-        call core_0893b
+        call screen_start
         lea rdi,[rel d_11f0b]
         call kernel_main
-        call core_0c714
+        call mem_start
         lea rdi,[rel d_11f11]
         call kernel_main
-        call core_0fb7f
+        call drawers_forget
         call relocate
         lea rdi,[rel d_11f18]
         call kernel_main
-        call core_0a4d1
+        call map_all_memory
         call ext_log
-        call gate_11003
+        call late_start_gate
         lea rdi,[rel d_11f23]
         call kernel_main
         call store_start
@@ -938,16 +939,16 @@ L_08754:
         call kernel_main
         call font_load
         call random_seed
-        call core_09fac
+        call ps2_start
         lea rdi,[rel d_11f5d]
         call kernel_main
-        call core_0beee
+        call interrupts_start
         lea rdi,[rel d_11f68]
         call kernel_main
         call shield_selftest
         lea rdi,[rel d_11f73]
         call kernel_main
-        call gate_1107d
+        call smp_start_gate
         lea rdi,[rel d_11f7a]
         call kernel_main
         call video_start
@@ -959,18 +960,18 @@ L_08754:
         call say_video
         call say_memory
         call say_kernel
-        call gate_1108b
-        call gate_10f82
+        call cores_say_gate
+        call usb_boot_gate
         lea rdi,[rel d_11f80]
         call kernel_main
-        call gate_1102f
+        call usb_disk_boot_gate
         lea rdi,[rel d_11f89]
         call kernel_main
         call font_load
         call ps2_mouse_start
         call kbd_start
-        call gate_10a47
-        call gate_10a2b
+        call sentinel_start_gate
+        call machine_gate
         lea rdi,[rel d_1203e]
         call api_print
         call api_ob_count
@@ -1005,7 +1006,8 @@ L_08914:
         jmp short L_088e9
 
 ; a part of the core (named by where it lies; not read yet)
-core_0893b:
+; the screen's facts taken from what the loader left (else VGA text, 80 x 25); the console's columns and rows; the pointer in the middle
+screen_start:
         mov rax,[rel d_110b0]
         movzx ecx,byte [rax+0x10]
         mov [rel screen_on],rcx
@@ -1067,7 +1069,8 @@ L_08a31:
         retq
 
 ; a part of the core (named by where it lies; not read yet)
-core_08a3e:
+; ecx = one of the console's three colours: the one of the chosen theme
+theme_colour:
         cmp ecx,0xececf5
         jnz short L_08a4d
         mov ecx,[rel d_08bc8]
@@ -1088,7 +1091,8 @@ L_08a6a:
         retq
 
 ; a part of the core (named by where it lies; not read yet)
-core_08a6b:
+; the console's theme (bits 13-14 of the table's flags): its colours taken, the screen cleared
+theme_set:
         mov rax,[rel cabinet_table]
         cmp dword [rax],0x4e424143
         jnz short L_08abc
@@ -1226,7 +1230,7 @@ console_letter_at:
         shl rdi,byte 0x3
         shl rsi,byte 0x4
         mov ecx,[rel d_11850]
-        call core_08a3e
+        call theme_colour
         mov r8d,[rel console_ground]
         jmp near draw_letter
 
@@ -1386,7 +1390,8 @@ L_08e8b:
         retq
 
 ; a part of the core (named by where it lies; not read yet)
-core_08eb1:
+; rdi = a text, rsi = a width: printed and filled with spaces to that width
+print_padded:
         push rbx
         push r12
         mov rbx,rdi
@@ -1430,7 +1435,7 @@ L_08ef4:
         call console_letter_at
 
 L_08f0c:
-        call gate_10efc
+        call net_turn_gate
         call api_poll
         cmp rax,0x1
         jnz short L_08f0c
@@ -1952,7 +1957,8 @@ clip_all:
         retq
 
 ; a part of the core (named by where it lies; not read yet)
-core_09675:
+; +0xF8 of the table: rdi, rsi = x, y, rdx = a text, rcx = its colour, r8 = how big (1 - 4; bit 8: bold, bit 9: each letter as wide as it is)
+api_text_big:
         cmp qword [rel screen_on],0x0
         jz near L_0971c
         push rbx
@@ -1983,14 +1989,14 @@ L_096b3:
         mov rdi,r12
         mov rsi,r13
         mov rcx,rbp
-        call core_0990f
+        call draw_letter_scaled
         test r15d,0x100
         jz short L_096e4
         lea rdi,[r12+0x1]
         mov rsi,r13
         movzx edx,byte [rbx]
         mov rcx,rbp
-        call core_0990f
+        call draw_letter_scaled
 
 L_096e4:
         lea rax,[rbp*8+0x0]
@@ -1999,7 +2005,7 @@ L_096e4:
         test r15d,0x200
         jz short L_0970a
         movzx edi,byte [rbx]
-        call core_0971d
+        call letter_width
         imul rax,rbp
 
 L_0970a:
@@ -2019,7 +2025,8 @@ L_0971c:
         retq
 
 ; a part of the core (named by where it lies; not read yet)
-core_0971d:
+; edi = a letter: eax = how wide it is (found once for each font)
+letter_width:
         push rcx
         push rdx
         push rsi
@@ -2239,7 +2246,7 @@ L_098d8:
         mov eax,0x8
         test r9d,0x200
         jz short L_098f7
-        call core_0971d
+        call letter_width
 L_098f7:
         imul rax,r13
         add r8,rax
@@ -2254,7 +2261,8 @@ L_09906:
         retq
 
 ; a part of the core (named by where it lies; not read yet)
-core_0990f:
+; rdi, rsi = x, y, rdx = a letter, rcx = how big, r14d = its colour: drawn inside the clip
+draw_letter_scaled:
         cmp rcx,0x1
         jnz short L_09950
         cmp rdi,[rel d_11dc1]
@@ -2791,7 +2799,8 @@ L_09f5b:
         retq
 
 ; a part of the core (named by where it lies; not read yet)
-core_09f5c:
+; edi = a byte: sent to the mouse (after 0xD4), up to three times; al = its answer, 0: none
+ps2_mouse_send:
         push rbx
         push r12
         mov ebx,edi
@@ -2841,7 +2850,8 @@ L_09fa8:
         retq
 
 ; a part of the core (named by where it lies; not read yet)
-core_09fac:
+; the PS/2 controller set up: both ports on, the mouse reset and started
+ps2_start:
         push rbx
         call ps2_wait_write
         mov al,0xad
@@ -2889,7 +2899,7 @@ L_09ffc:
         call ps2_read
         mov [rel d_0a083],al
         mov edi,0xff
-        call core_09f5c
+        call ps2_mouse_send
         cmp al,0xfa
         jnz short L_0a03a
         call ps2_read
@@ -2897,9 +2907,9 @@ L_09ffc:
 
 L_0a03a:
         mov edi,0xf6
-        call core_09f5c
+        call ps2_mouse_send
         mov edi,0xf4
-        call core_09f5c
+        call ps2_mouse_send
         cmp al,0xfa
         setz byte [rel d_119d5]
         pop rbx
@@ -2952,12 +2962,12 @@ L_0a142:
 
 api_poll:
         push rbx
-        call gate_10f90
+        call usb_poll_gate
         pushfq
         cli
-        call core_0c099
+        call ps2_take
         popfq
-        call gate_10bcf
+        call ext_poll_gate
         call gate_10bdd
         call key_next
         jc near L_0a4cd
@@ -3015,7 +3025,7 @@ L_0a1f1:
         jz short L_0a22d
         cmp eax,0x6c
         jnz short L_0a22d
-        call gate_10ba9
+        call lock_key
         jmp near L_0a4cd
 
 L_0a22d:
@@ -3114,7 +3124,7 @@ L_0a33d:
 L_0a357:
         cmp edx,0x9e
         jnz short L_0a369
-        call gate_10b81
+        call shot_key
         jmp near L_0a4cd
 
 L_0a369:
@@ -3240,7 +3250,8 @@ L_0a4cd:
         retq
 
 ; a part of the core (named by where it lies; not read yet)
-core_0a4d1:
+; if the processor has 1 GB pages: 512 GB of memory mapped
+map_all_memory:
         push rbx
         mov eax,0x80000001
         cpuid
@@ -3491,7 +3502,8 @@ L_0a7c3:
         retq
 
 ; a part of the core (named by where it lies; not read yet)
-core_0a7c6:
+; rdi, rsi = two names: eax = 1 if they are the same, whatever the case (16 letters)
+same_name:
         xor ecx,ecx
 
 L_0a7c8:
@@ -3568,7 +3580,7 @@ L_0a842:
         call cabinet_entry
         mov rdi,rax
         lea rsi,[rel d_11bef]
-        call core_0a7c6
+        call same_name
         test eax,eax
         jz short L_0a8a0
         test r14,r14
@@ -3621,7 +3633,7 @@ api_ob_by_number:
         call ob_load
 
 L_0a8c5:
-        call core_0a8ed
+        call ob_allowed
         test rax,rax
         jz short L_0a8ec
         test dword [rax+0x50],0x4
@@ -3637,7 +3649,8 @@ L_0a8ec:
         retq
 
 ; a part of the core (named by where it lies; not read yet)
-core_0a8ed:
+; rax = an object: kept if whoever is at the screen may open it (its rating against the level), else rax = 0
+ob_allowed:
         test rax,rax
         jz short L_0a958
         mov rcx,[rel cabinet_table]
@@ -3721,11 +3734,11 @@ cmd_rate:
         call maint_check
         jz near L_0aa44
         mov rdi,rbx
-        call core_0d4cd
+        call word_split
         test rax,rax
         jz near L_0aa38
         mov rdi,rax
-        call core_0e655
+        call number_read
         test rdx,rdx
         jz short L_0aa38
         cmp rax,0x12
@@ -3737,7 +3750,7 @@ cmd_rate:
         jz short L_0aa38
         mov rbx,rax
         mov rdi,rbx
-        call core_0d47e
+        call ob_is_plain
         test eax,eax
         jz short L_0aa2a
         and dword [rbx+0x50],0xffffe0ff
@@ -3826,7 +3839,7 @@ L_0ab31:
 
 L_0ab58:
         mov rdi,rbx
-        call core_0e655
+        call number_read
         test rdx,rdx
         jz short L_0aba3
         xor ecx,ecx
@@ -3949,7 +3962,8 @@ L_0ad72:
         retq
 
 ; a part of the core (named by where it lies; not read yet)
-core_0ad75:
+; rdi = an object: the lines of its META printed
+print_meta:
         push rbx
         mov rbx,[rdi+0x18]
         test rbx,rbx
@@ -4022,7 +4036,7 @@ L_0adfc:
         push rsi
         push rdx
         push rcx
-        call gate_10fe4
+        call mux_ob_call_gate
         mov rdi,rax
         pop rcx
         pop rdx
@@ -4441,7 +4455,7 @@ L_0b1bf:
         mov r13,rax
         mov rdi,r13
         mov esi,0xc
-        call core_08eb1
+        call print_padded
         mov edi,[r13+0x14]
         shl rdi,byte 0x9
         call print_number
@@ -4493,7 +4507,7 @@ L_0b28d:
 
 L_0b2a4:
         mov rdi,[rel d_11e4c]
-        call core_0ddc9
+        call state_say
         mov edi,0xa
         call api_put_letter
         inc rbx
@@ -4540,7 +4554,7 @@ cmd_meta:
         mov edi,0xa
         call api_put_letter
         pop rdi
-        call core_0ad75
+        call print_meta
         pop rbx
         retq
 
@@ -4714,7 +4728,7 @@ L_0b550:
 L_0b582:
         mov rdi,r13
         call desktop_run
-        call gate_10f1a
+        call photon_gate
         test eax,eax
         jnz short L_0b582
         mov byte [rel d_1243a],0x0
@@ -4823,7 +4837,7 @@ boot_desktop_mark:
         inc qword [rel d_12448]
         mov edi,0x1
         mov rsi,[rel d_12448]
-        call core_0b735
+        call boot_mark_draw
         cmp byte [rel d_1243a],0x0
         jz short L_0b734
         mov rax,[rel clock_ticks]
@@ -4850,7 +4864,8 @@ L_0b734:
         retq
 
 ; a part of the core (named by where it lies; not read yet)
-core_0b735:
+; a small square at the top right of the screen as the start goes on (if the table's flag 0x10 asks for it)
+boot_mark_draw:
         cmp qword [rel screen_on],0x0
         jz short L_0b7b4
         mov rax,[rel cabinet_table]
@@ -4889,11 +4904,12 @@ L_0b7b4:
         retq
 
 ; a part of the core (named by where it lies; not read yet)
-core_0b7b5:
+; the next small square of the start
+boot_mark_next:
         lock inc qword [rel d_12450]
         mov edi,0x2
         mov rsi,[rel d_12450]
-        jmp near core_0b735
+        jmp near boot_mark_draw
 
 ; says: 'Last time you were on the desktop - starting it (ESC: stay in the shell) ...'
 ; says: 'Staying in the shell.'
@@ -4979,7 +4995,7 @@ api_power:
         jnz near L_0b954
         lea rdi,[rel d_11e28]
         call api_log
-        call gate_11011
+        call acpi_power_gate
         mov ax,0x2000
         push rdx
         mov dx,0x604
@@ -5203,20 +5219,20 @@ L_0bb08:
         call api_ob_meta
         mov rdi,rax
         mov esi,0xe
-        call core_08eb1
+        call print_padded
         mov rdi,r13
         lea rsi,[rel d_11e59]
         call api_ob_meta
         mov rdi,rax
         mov esi,0xa
-        call core_08eb1
+        call print_padded
         mov rdi,r13
         lea rsi,[rel d_11e60]
         call api_ob_meta
         push rax
         mov rdi,rax
         mov esi,0xe
-        call core_08eb1
+        call print_padded
         mov rdi,r13
         lea rsi,[rel d_11e59]
         call api_ob_meta
@@ -5444,7 +5460,7 @@ L_0bde2:
 
 ; a letter to the serial port
 serial_put:
-        call gate_10fc8
+        call serial_put_gate
         cmp byte [rel d_14edc],0x0
         jz short L_0be2b
         push rcx
@@ -5560,7 +5576,8 @@ idt_set:
         retq
 
 ; a part of the core (named by where it lies; not read yet)
-core_0beee:
+; the IDT filled (the faults, the clock, the keyboard, the mouse), the 8259 and the clock set, interrupts on
+interrupts_start:
         push rbx
         xor ebx,ebx
 
@@ -5600,15 +5617,16 @@ L_0bf2c:
         lea rax,[rel core_start + (v_41390 - 0x7E00)]
         mov [rel d_14ee2],rax
         lidt qword [rel d_14ee0]
-        call core_0bf94
-        call core_0bfbd
+        call pic_start
+        call clock_start
         mov byte [rel d_14ef2],0x1
         sti
         pop rbx
         retq
 
 ; a part of the core (named by where it lies; not read yet)
-core_0bf94:
+; the two interrupt controllers (8259) set up: interrupts 0x20 - 0x2F
+pic_start:
         mov al,0x11
         out byte 0x20,al
         mov al,0x11
@@ -5632,7 +5650,8 @@ core_0bf94:
         retq
 
 ; a part of the core (named by where it lies; not read yet)
-core_0bfbd:
+; the clock set to 100 ticks a second (the code of its interrupt follows it)
+clock_start:
         mov al,0x36
         out byte 0x43,al
         mov eax,0x2e9b
@@ -5655,13 +5674,13 @@ d_0bfce:
         inc qword [rel clock_ticks]
         xor edi,edi
         mov rsi,[rel clock_ticks]
-        call core_0b735
-        call gate_10ff5
-        call core_0f3e1
+        call boot_mark_draw
+        call smp_tick_gate
+        call kernel_lock_try
         push rax
         test eax,eax
         jz short L_0c005
-        call core_0c032
+        call clock_work
 
 L_0c005:
         mov al,0x20
@@ -5669,7 +5688,7 @@ L_0c005:
         cmp qword [rsp],0x0
         jz short L_0c01f
         mov rdi,[rsp+0x58]
-        call gate_10fba
+        call mux_tick_gate
         call kernel_unlock
 
 L_0c01f:
@@ -5686,14 +5705,15 @@ L_0c01f:
         iretq
 
 ; a part of the core (named by where it lies; not read yet)
-core_0c032:
+; what every tick does through the gates of the extension (the interrupts of mouse and keyboard follow it)
+clock_work:
         cmp byte [rel d_69588],0x0
         jz short L_0c040
-        call gate_10f9e
+        call usb_tick_gate
 
 L_0c040:
-        call gate_10f64
-        call gate_10fac
+        call gpu_tick_gate
+        call suits_tick_gate
         retq
 
 d_0c04b:
@@ -5707,7 +5727,7 @@ d_0c04b:
         push r10
         push r11
         cld
-        call core_0c099
+        call ps2_take
         mov al,0x20
         out byte 0xa0,al
         out byte 0x20,al
@@ -5733,7 +5753,7 @@ d_0c073:
         push r10
         push r11
         cld
-        call core_0c099
+        call ps2_take
         mov al,0x20
         out byte 0x20,al
         pop r11
@@ -5748,7 +5768,8 @@ d_0c073:
         iretq
 
 ; a part of the core (named by where it lies; not read yet)
-core_0c099:
+; the bytes waiting in the PS/2 controller taken into the queue of keyboard and mouse
+ps2_take:
         mov r8d,0x10
 
 L_0c09f:
@@ -6271,7 +6292,8 @@ crash_line:
         jmp short crash_put
 
 ; a part of the core (named by where it lies; not read yet)
-core_0c714:
+; the map of free memory made from what the BIOS said the machine has
+mem_start:
         push rbx
         push r12
         push r13
@@ -6409,7 +6431,7 @@ L_0c89c:
         add rsi,0xfff
         shr rsi,byte 0xc
         call mem_lock
-        call core_0c938
+        call mem_free_pages
         mov [rel d_1536b],rax
         mov [rel d_15373],rax
         mov byte [rel d_15383],0x1
@@ -6457,7 +6479,8 @@ L_0c937:
         retq
 
 ; a part of the core (named by where it lies; not read yet)
-core_0c938:
+; rax = how many pages of memory are free
+mem_free_pages:
         mov rsi,[rel d_1534b]
         mov rcx,[rel d_1535b]
         xor eax,eax
@@ -7188,13 +7211,13 @@ table_read:
         mov rdi,[rel table_sector]
         add rdi,[rel disk_base]
         mov rsi,[rel cabinet_table]
-        call gate_1105d
+        call ahci_table_gate
         test eax,eax
         jnz short L_0d0d2
         mov rdi,[rel table_sector]
         add rdi,[rel disk_base]
         mov rsi,[rel cabinet_table]
-        call gate_1103d
+        call nvme_table_gate
         test eax,eax
 
 L_0d0d2:
@@ -7246,7 +7269,8 @@ ob_search_too:
         jmp near ob_search
 
 ; a part of the core (named by where it lies; not read yet)
-core_0d135:
+; rdi = an object: the addresses inside it set right for where it lies (its list at +0x60)
+ob_relocate:
         cmp dword [rdi],0x41534d4f
         jnz short L_0d172
         cmp dword [rdi+0x4],0x3
@@ -7333,7 +7357,7 @@ L_0d214:
         cmp rbx,0xffffffffffffffff
         jz short L_0d24e
         mov rdi,rbx
-        call core_0fd30
+        call drawer_at
         test eax,eax
         mov eax,0x7
         jnz near L_0d33d
@@ -7347,7 +7371,7 @@ L_0d214:
         jmp short L_0d281
 
 L_0d24e:
-        call core_0fc00
+        call cabinet_has_room
         test eax,eax
         mov eax,0x4
         jz near L_0d33d
@@ -7356,7 +7380,7 @@ L_0d260:
         mov rdi,r15
         call fib_at_least
         mov rdi,rax
-        call core_0dcbc
+        call disk_find_room
         mov rbp,rax
         test rax,rax
         mov eax,0x3
@@ -7378,7 +7402,7 @@ L_0d29c:
         mov rcx,r14
         rep movsb
         pop r13
-        call core_0d348
+        call ob_identity_give
         mov rdi,rbp
         mov rsi,r13
         mov rdx,r15
@@ -7388,7 +7412,7 @@ L_0d29c:
         jz short L_0d338
         cmp rbx,0xffffffffffffffff
         jnz short L_0d2da
-        call core_0fc16
+        call cabinet_line_new
         cmp rax,0xffffffffffffffff
         jz short L_0d338
         mov rbx,rax
@@ -7425,9 +7449,9 @@ L_0d306:
         test eax,eax
         jz short L_0d338
         mov rdi,r13
-        call core_0d135
+        call ob_relocate
         mov rdi,r13
-        call gate_10fd6
+        call sentinel_put_gate
         mov eax,0x0
         jmp short L_0d33d
 
@@ -7444,7 +7468,8 @@ L_0d33d:
         retq
 
 ; a part of the core (named by where it lies; not read yet)
-core_0d348:
+; the identity of an object being put: the one of its place, else its own if no other has it, else a new one
+ob_identity_give:
         cmp rbx,0xffffffffffffffff
         jz short L_0d35d
         mov rdi,rbx
@@ -7457,14 +7482,14 @@ L_0d35d:
         mov edi,[r13+0x4c]
         test edi,edi
         jz short L_0d374
-        call core_0fdb4
+        call identity_used
         test eax,eax
         jnz short L_0d374
         mov eax,[r13+0x4c]
         jmp short L_0d379
 
 L_0d374:
-        call core_0fdeb
+        call identity_new
 
 L_0d379:
         mov [r13+0x4c],eax
@@ -7496,7 +7521,7 @@ api_ob_save:
         test eax,eax
         jz near L_0d473
         mov rdi,r12
-        call core_0d47e
+        call ob_is_plain
         test eax,eax
         jz near L_0d473
         mov dword [r12+0x48],0x2
@@ -7528,7 +7553,7 @@ L_0d41a:
         jz short L_0d45c
         push rax
         mov rdi,rax
-        call core_0d47e
+        call ob_is_plain
         pop rdx
         test eax,eax
         jz short L_0d473
@@ -7559,10 +7584,11 @@ L_0d478:
         retq
 
 ; a part of the core (named by where it lies; not read yet)
-core_0d47e:
+; rdi = an object: eax = 1 if it is whole, has no sockets and nothing to set right (pure data)
+ob_is_plain:
         push rbx
         mov rbx,rdi
-        call core_0dd98
+        call ob_is_whole
         test eax,eax
         jz short L_0d4c9
         mov rax,[rbx+0x20]
@@ -7598,7 +7624,8 @@ L_0d4c9:
         retq
 
 ; a part of the core (named by where it lies; not read yet)
-core_0d4cd:
+; rdi = a text: its first word ended with a 0; rax = the next word, 0: none
+word_split:
         mov rax,rdi
 
 L_0d4d0:
@@ -7706,7 +7733,7 @@ L_0d5b9:
         lea rdi,[rel d_15b37]
         call api_log
         lea rdi,[rel d_10c6d]
-        call gate_10c5f
+        call chain_add_gate
         lea rdi,[rel d_157bd]
         call api_print
         cmp byte [rel disk_writable],0x0
@@ -7733,7 +7760,7 @@ cmd_copy:
         call maint_check
         jz near L_0d6d9
         mov rdi,rbx
-        call core_0d4cd
+        call word_split
         test rax,rax
         jz near L_0d6c3
         mov r12,rax
@@ -7809,7 +7836,7 @@ cmd_rename:
         cmp byte [rel disk_writable],0x0
         jz near L_0d789
         mov rdi,rbx
-        call core_0d4cd
+        call word_split
         test rax,rax
         jz near L_0d795
         mov r12,rax
@@ -7910,7 +7937,7 @@ cmd_delete:
         jz short L_0d846
         push rax
         mov rdi,rax
-        call core_0fd30
+        call drawer_at
         pop rdi
         test eax,eax
         jz short L_0d812
@@ -7983,7 +8010,7 @@ cmd_view:
         lea rdi,[rel d_15a5f]
         call api_print
         mov rdi,r12
-        call core_0ad75
+        call print_meta
         xor r14d,r14d
         cmp dword [r12+0x4],0x2
         jc short L_0d8bd
@@ -8393,7 +8420,8 @@ entry_room:
         retq
 
 ; a part of the core (named by where it lies; not read yet)
-core_0dcbc:
+; rdi = sectors: rax = the first place on the disk with that much free, 0: none
+disk_find_room:
         push rbx
         push r12
         push r13
@@ -8464,7 +8492,8 @@ L_0dd3e:
         retq
 
 ; a part of the core (named by where it lies; not read yet)
-core_0dd4b:
+; rax = the sectors the rooms of the objects take, rdx = the sector after the last
+disk_used:
         push rbx
         push r12
         push r13
@@ -8502,7 +8531,8 @@ L_0dd8a:
         retq
 
 ; a part of the core (named by where it lies; not read yet)
-core_0dd98:
+; rdi = an object: eax = 1 if it is an ASMO v4 with its size and the closing mark at its end
+ob_is_whole:
         xor eax,eax
         cmp dword [rdi],0x41534d4f
         jnz short L_0ddc8
@@ -8524,7 +8554,8 @@ L_0ddc8:
 ; says: '  (hidden)'
 ; says: '  (encrypted)'
 ; a part of the core (named by where it lies; not read yet)
-core_0ddc9:
+; rdi = an object: its state said
+state_say:
         test rdi,rdi
         jz short L_0ddf9
         mov rax,[rdi+0x38]
@@ -8577,7 +8608,7 @@ L_0de50:
         cmp dword [rbx+0x4],0x4
         jc short L_0de87
         mov rdi,rbx
-        call core_0dd98
+        call ob_is_whole
         lea rdi,[rel d_15ee6]
         test eax,eax
         jnz short L_0de87
@@ -8642,7 +8673,7 @@ L_0df39:
         call api_print
         cmp byte [rel disk_writable],0x0
         jz near L_0e04e
-        call core_0dd4b
+        call disk_used
         mov rbx,rax
         mov r12,rdx
         call objects_first_sector
@@ -8679,7 +8710,7 @@ L_0dfca:
         call print_number
         lea rdi,[rel d_15da7]
         call api_print
-        call core_0dd4b
+        call disk_used
         mov rdi,[rel ata_sectors]
         sub rdi,rdx
         shr rdi,1
@@ -8688,7 +8719,7 @@ L_0dfca:
         call api_print
         call api_ob_count
         push rax
-        call core_0fbc0
+        call cabinet_room
         pop rdx
         sub rax,rdx
         mov rdi,rax
@@ -8713,7 +8744,8 @@ L_0e04e:
         retq
 
 ; a part of the core (named by where it lies; not read yet)
-core_0e054:
+; `scan`: rdi = a sector: rax = where it is in memory (64 read at a time), 0: not read
+scan_sector:
         mov rax,rdi
         sub rax,[rel d_15cb5]
         jc short L_0e075
@@ -8794,7 +8826,7 @@ L_0e14d:
         cmp rbx,[rel ata_sectors]
         jnc near L_0e1eb
         mov rdi,rbx
-        call core_0e054
+        call scan_sector
         test rax,rax
         jz short L_0e1e1
         cmp dword [rax],0x41534d4f
@@ -8820,7 +8852,7 @@ L_0e14d:
         test eax,eax
         jz short L_0e1d1
         inc r15
-        call core_0e51f
+        call scan_line
         mov rdi,r14
         call mem_free
         add rbx,r13
@@ -8888,7 +8920,7 @@ L_0e287:
         cmp rbx,[rel ata_sectors]
         jnc near L_0e341
         mov rdi,rbx
-        call core_0e054
+        call scan_sector
         test rax,rax
         jz near L_0e3a9
         cmp dword [rax],0x41534d4f
@@ -8900,7 +8932,7 @@ L_0e287:
         ja short L_0e339
         lea r13,[r12+0x1ff]
         shr r13,byte 0x9
-        call core_0e3d6
+        call scan_known
         test eax,eax
         jnz short L_0e329
         mov rdi,r13
@@ -8917,14 +8949,14 @@ L_0e287:
         test eax,eax
         jz short L_0e331
         mov rdi,r14
-        call core_0dd98
+        call ob_is_whole
         test eax,eax
         jz short L_0e331
         mov rdi,r14
         call ob_is_drawer
         cmp eax,ebp
         jz short L_0e321
-        call core_0e402
+        call scan_adopt
 
 L_0e321:
         mov rdi,r14
@@ -8988,7 +9020,8 @@ L_0e3cb:
         retq
 
 ; a part of the core (named by where it lies; not read yet)
-core_0e3d6:
+; `scan`: is there an object of the table at sector ebx
+scan_known:
         push r12
         call api_ob_count
         mov r12,rax
@@ -9014,19 +9047,20 @@ L_0e3fd:
 ; says: ' back, LBA '
 ; says: '  the room is full - make a drawer ('
 ; a part of the core (named by where it lies; not read yet)
-core_0e402:
+; `recover`: an object found on the disk and not in the table given a line of it
+scan_adopt:
         push r12
         mov edi,[r14+0x4c]
         test edi,edi
         jz short L_0e421
-        call core_0fdb4
+        call identity_used
         test eax,eax
         jz short L_0e421
         inc qword [rel d_15b88]
         jmp near L_0e51c
 
 L_0e421:
-        call core_0fc16
+        call cabinet_line_new
         cmp rax,0xffffffffffffffff
         jz near L_0e510
         mov r12,rax
@@ -9076,7 +9110,7 @@ L_0e484:
         pop rdi
         push rdi
         mov esi,0x10
-        call core_08eb1
+        call print_padded
         lea rdi,[rel d_15c21]
         call api_print
         mov rdi,rbx
@@ -9117,14 +9151,15 @@ L_0e51c:
 ; says: 'no footer '
 ; says: ... and 3 more texts
 ; a part of the core (named by where it lies; not read yet)
-core_0e51f:
+; `scan`: the line about an object found on the disk
+scan_line:
         push rbp
         lea rdi,[rel d_14a7a]
         call api_print
         mov rdi,rbx
-        call core_0e60b
+        call print_number_wide
         mov rdi,r12
-        call core_0e60b
+        call print_number_wide
         mov rdi,r14
         lea rsi,[rel d_11e54]
         call api_ob_meta
@@ -9135,7 +9170,7 @@ core_0e51f:
 L_0e557:
         mov rdi,rax
         mov esi,0xc
-        call core_08eb1
+        call print_padded
         mov rdi,r14
         lea rsi,[rel d_11bea]
         call api_ob_meta
@@ -9146,12 +9181,12 @@ L_0e557:
 L_0e57f:
         mov rdi,rax
         mov esi,0xa
-        call core_08eb1
+        call print_padded
         lea rdi,[rel d_15efc]
         cmp dword [r14+0x4],0x4
         jc short L_0e5b4
         mov rdi,r14
-        call core_0dd98
+        call ob_is_whole
         lea rdi,[rel d_15ee6]
         test eax,eax
         jnz short L_0e5b4
@@ -9176,7 +9211,7 @@ L_0e5c1:
         call api_print
         pop rdi
         mov esi,0x10
-        call core_08eb1
+        call print_padded
         jmp short L_0e5ff
 
 L_0e5f3:
@@ -9190,7 +9225,8 @@ L_0e5ff:
         retq
 
 ; a part of the core (named by where it lies; not read yet)
-core_0e60b:
+; rdi = a number: printed to the right in seven places, then a space
+print_number_wide:
         mov rax,rdi
         lea rsi,[rel d_15cd4]
         mov byte [rsi],0x0
@@ -9220,7 +9256,8 @@ L_0e643:
         jmp near api_put_letter
 
 ; a part of the core (named by where it lies; not read yet)
-core_0e655:
+; rdi = a text: rax = the number written there, edx = 1 if it was a number and nothing more
+number_read:
         xor eax,eax
         xor edx,edx
 
@@ -9255,12 +9292,12 @@ cmd_recover:
         call maint_and_disk
         jz near L_0e7cf
         mov rdi,rbx
-        call core_0d4cd
+        call word_split
         test rax,rax
         jz near L_0e7c3
         mov r12,rax
         mov rdi,rbx
-        call core_0e655
+        call number_read
         test edx,edx
         jz near L_0e7c3
         mov rbx,rax
@@ -9298,7 +9335,7 @@ cmd_recover:
         test eax,eax
         jz short L_0e795
         mov rdi,r14
-        call core_0dd98
+        call ob_is_whole
         test eax,eax
         jz short L_0e77f
         mov rdi,r12
@@ -9453,7 +9490,7 @@ compact_run:
         lea rcx,[r12+r13]
         cmp rcx,rax
         jna short L_0e905
-        call core_0e996
+        call disk_end
         lea rcx,[rax+r13]
         cmp rcx,[rel ata_sectors]
         ja short L_0e905
@@ -9525,7 +9562,8 @@ L_0e98c:
         retq
 
 ; a part of the core (named by where it lies; not read yet)
-core_0e996:
+; rax = the sector after the last object's room
+disk_end:
         push rbx
         push r12
         push r13
@@ -9753,7 +9791,7 @@ d_0ebd1:
         shr rax,byte 0x20
         jnz near L_0ed08
         mov rax,rdi
-        call core_0ed3f
+        call memory_user_ok
         jz near L_0ed08
 
 L_0ec48:
@@ -9767,7 +9805,7 @@ L_0ec48:
         shr rax,byte 0x20
         jnz near L_0ed08
         mov rax,rsi
-        call core_0ed3f
+        call memory_user_ok
         jz near L_0ed08
 
 L_0ec7b:
@@ -9781,7 +9819,7 @@ L_0ec7b:
         shr rax,byte 0x20
         jnz short L_0ed08
         mov rax,rdx
-        call core_0ed3f
+        call memory_user_ok
         jz short L_0ed08
 
 L_0eca2:
@@ -9795,7 +9833,7 @@ L_0eca2:
         shr rax,byte 0x20
         jnz short L_0ed08
         mov rax,rcx
-        call core_0ed3f
+        call memory_user_ok
         jz short L_0ed08
 
 L_0ecc9:
@@ -9809,7 +9847,7 @@ L_0ecc9:
         shr rax,byte 0x20
         jnz short L_0ed08
         mov rax,r8
-        call core_0ed3f
+        call memory_user_ok
         jz short L_0ed08
 
 L_0ecf0:
@@ -9846,7 +9884,8 @@ L_0ed11:
         jmp short L_0ecfb
 
 ; a part of the core (named by where it lies; not read yet)
-core_0ed3f:
+; rax = an address: is it one a program may reach (asked of the page tables)
+memory_user_ok:
         push rcx
         push rdx
         mov rdx,rax
@@ -10217,7 +10256,7 @@ L_0f1c3:
         rep movsb
         lea rdi,[rel d_165e0]
         call api_log
-        call core_0f29c
+        call shield_map
         mov eax,0x1
         jmp short L_0f21b
 
@@ -10276,7 +10315,8 @@ idt_for_users:
         retq
 
 ; a part of the core (named by where it lies; not read yet)
-core_0f29c:
+; the page tables for programs: what ring 3 may reach
+shield_map:
         push rbx
         mov edi,0x40000
         xor ecx,ecx
@@ -10377,7 +10417,7 @@ L_0f3bb:
         cli
         mov [rel d_16760],rcx
         mov qword [rel d_16768],0x1
-        call core_0f483
+        call core_state_load
         jmp short L_0f3dc
 
 L_0f3d5:
@@ -10391,7 +10431,8 @@ L_0f3dc:
         retq
 
 ; a part of the core (named by where it lies; not read yet)
-core_0f3e1:
+; the kernel's lock taken if it is free (or this core has it); eax = 0: it was not
+kernel_lock_try:
         call core_id
         lea rcx,[rax+0x1]
         cmp [rel d_16760],rcx
@@ -10409,7 +10450,7 @@ core_0f3e1:
         mov [rel d_16760],rcx
         mov qword [rel d_16768],0x1
         lea rax,[rcx-0x1]
-        call core_0f483
+        call core_state_load
         mov eax,0x1
         retq
 
@@ -10433,7 +10474,7 @@ kernel_unlock:
         dec qword [rel d_16768]
         jnz short L_0f47e
         call core_id
-        call core_0f50e
+        call core_state_save
         mov qword [rel d_16760],0x0
         lock inc dword [rel d_16758]
 
@@ -10445,7 +10486,8 @@ L_0f47e:
         retq
 
 ; a part of the core (named by where it lies; not read yet)
-core_0f483:
+; rax = a core: what the kernel keeps for it put back (the object running, whose turn ...)
+core_state_load:
         cmp rax,0x10
         jnc near L_0f50d
         imul rcx,rax,0x60
@@ -10478,7 +10520,8 @@ L_0f50d:
         retq
 
 ; a part of the core (named by where it lies; not read yet)
-core_0f50e:
+; rax = a core: the same kept
+core_state_save:
         cmp rax,0x10
         jnc near L_0f5b4
         imul rcx,rax,0x70
@@ -10515,7 +10558,8 @@ L_0f5b4:
         retq
 
 ; a part of the core (named by where it lies; not read yet)
-core_0f5b5:
+; rax = a core: its kept state made empty
+core_state_new:
         imul rcx,rax,0x60
         lea rdx,[rel core_start + (v_43510 - 0x7E00)]
         add rcx,rdx
@@ -10829,7 +10873,8 @@ L_0f92d:
         retq
 
 ; a part of the core (named by where it lies; not read yet)
-core_0f930:
+; rdi = a number among the top objects: rax = its table if it is a drawer (DRWR), else 0
+drawer_of:
         mov rax,rdi
         shl rax,byte 0x5
         add rax,0x10
@@ -10869,7 +10914,7 @@ L_0f988:
         cmp rbx,r12
         jnc short L_0f9a6
         mov rdi,rbx
-        call core_0f930
+        call drawer_of
         inc rbx
         test rax,rax
         jz short L_0f988
@@ -10887,7 +10932,8 @@ L_0f9a6:
         retq
 
 ; a part of the core (named by where it lies; not read yet)
-core_0f9b0:
+; rdi = a number: rax = its line, rdx = the table of the drawer it is in (0: the top), rcx = that drawer's number
+cabinet_entry_find:
         push rbx
         push rdi
         push r12
@@ -10913,7 +10959,7 @@ L_0f9e8:
         cmp rbx,r12
         jnc short L_0fa1d
         mov rdi,rbx
-        call core_0f930
+        call drawer_of
         inc rbx
         test rax,rax
         jz short L_0f9e8
@@ -10946,7 +10992,7 @@ L_0fa28:
 cabinet_entry:
         push rcx
         push rdx
-        call core_0f9b0
+        call cabinet_entry_find
         pop rdx
         pop rcx
         retq
@@ -11044,20 +11090,20 @@ room_load:
 L_0faf5:
         mov qword [rdi+0x40],0x0
         push rdi
-        call core_0d135
+        call ob_relocate
         pop rax
         mov [rbx+0x1c],eax
         push rax
         mov rdi,rbx
         mov rsi,rax
-        call gate_10a39
+        call sentinel_room_gate
         pop rax
         inc qword [rel d_16a20]
         push rax
         lea rdi,[rel d_16aad]
         call api_log
         mov rdi,rbx
-        call core_0fb50
+        call log_name
         pop rax
         retq
 
@@ -11066,7 +11112,7 @@ L_0fb32:
         lea rdi,[rel d_16aca]
         call api_log
         mov rdi,rbx
-        call core_0fb50
+        call log_name
         pop rdi
 
 L_0fb48:
@@ -11077,7 +11123,8 @@ L_0fb4d:
         retq
 
 ; a part of the core (named by where it lies; not read yet)
-core_0fb50:
+; rdi = a name (16 letters at most): into the log, with a new line
+log_name:
         lea rsi,[rel d_16a2c]
         mov ecx,0x10
 
@@ -11097,7 +11144,8 @@ L_0fb6e:
         jmp near api_log
 
 ; a part of the core (named by where it lies; not read yet)
-core_0fb7f:
+; in every drawer: the addresses in memory of its objects emptied
+drawers_forget:
         push rbx
         push r12
         call cabinet_count
@@ -11108,7 +11156,7 @@ L_0fb8c:
         cmp rbx,r12
         jnc short L_0fbbc
         mov rdi,rbx
-        call core_0f930
+        call drawer_of
         inc rbx
         test rax,rax
         jz short L_0fb8c
@@ -11129,7 +11177,8 @@ L_0fbbc:
         retq
 
 ; a part of the core (named by where it lies; not read yet)
-core_0fbc0:
+; rax = how many objects the cabinet has room for: the table's lines and every drawer's
+cabinet_room:
         push rbx
         push rcx
         push rdx
@@ -11145,7 +11194,7 @@ L_0fbd8:
         cmp rbx,r12
         jnc short L_0fbf6
         mov rdi,rbx
-        call core_0f930
+        call drawer_of
         inc rbx
         test rax,rax
         jz short L_0fbd8
@@ -11163,10 +11212,11 @@ L_0fbf6:
         retq
 
 ; a part of the core (named by where it lies; not read yet)
-core_0fc00:
+; eax = 1 if one more object fits
+cabinet_has_room:
         call api_ob_count
         push rax
-        call core_0fbc0
+        call cabinet_room
         pop rdx
         cmp rdx,rax
         setc al
@@ -11174,7 +11224,8 @@ core_0fc00:
         retq
 
 ; a part of the core (named by where it lies; not read yet)
-core_0fc16:
+; rax = the number of a new line: in the table, else in the first drawer with room; -1: none
+cabinet_line_new:
         push rbx
         push r12
         push r13
@@ -11196,7 +11247,7 @@ L_0fc42:
         cmp rbx,r12
         jnc short L_0fc71
         mov rdi,rbx
-        call core_0f930
+        call drawer_of
         inc rbx
         test rax,rax
         jz short L_0fc42
@@ -11232,7 +11283,7 @@ L_0fc8b:
         cmp rbx,r12
         jnc short L_0fccb
         mov rdi,rbx
-        call core_0f930
+        call drawer_of
         test rax,rax
         jz short L_0fcc6
         mov rax,rbx
@@ -11265,7 +11316,7 @@ L_0fcd4:
 
 ; by its use: a line of the table emptied
 cabinet_entry_clear:
-        call core_0f9b0
+        call cabinet_entry_find
         test rax,rax
         jz short L_0fd2d
         mov rdi,rax
@@ -11299,13 +11350,14 @@ L_0fd2d:
         retq
 
 ; a part of the core (named by where it lies; not read yet)
-core_0fd30:
+; rdi = a number: eax = 1 and rdx = its table if it is a drawer
+drawer_at:
         push rdi
         call cabinet_count
         pop rdi
         cmp rdi,rax
         jnc short L_0fd4f
-        call core_0f930
+        call drawer_of
         test rax,rax
         jz short L_0fd4f
         mov rdx,rax
@@ -11333,7 +11385,8 @@ L_0fd73:
         retq
 
 ; a part of the core (named by where it lies; not read yet)
-core_0fd76:
+; rdi = an object in memory: rax = its number, -1: none
+ob_number_of:
         push rbx
         push r12
         push r13
@@ -11367,7 +11420,8 @@ L_0fdae:
         retq
 
 ; a part of the core (named by where it lies; not read yet)
-core_0fdb4:
+; edi = an identity: eax = 1 if an object of the cabinet has it
+identity_used:
         push rbx
         push r12
         push r13
@@ -11397,7 +11451,8 @@ L_0fde5:
         retq
 
 ; a part of the core (named by where it lies; not read yet)
-core_0fdeb:
+; eax = a new identity no object has (never 0: bit 6 is always set)
+identity_new:
         push rbx
 
 L_0fdec:
@@ -11416,7 +11471,7 @@ L_0fdec:
         mov [rel d_16a28],ebx
         or ebx,0x40
         mov edi,ebx
-        call core_0fdb4
+        call identity_used
         test eax,eax
         jnz short L_0fdec
         mov eax,ebx
@@ -11424,7 +11479,8 @@ L_0fdec:
         retq
 
 ; a part of the core (named by where it lies; not read yet)
-core_0fe23:
+; edi = an identity: rax = that object, loaded; 0: none
+ob_by_identity:
         push rbx
         push r12
         push r13
@@ -11495,7 +11551,7 @@ L_0febe:
         test eax,eax
         jz short L_0feff
         mov edi,ebx
-        call core_0fe23
+        call ob_by_identity
         test rax,rax
         jz short L_0feff
         mov rdi,rax
@@ -11517,7 +11573,7 @@ L_0feff:
 
 L_0ff0c:
         mov rdi,rsi
-        call core_10076
+        call ob_in_cabinet
         test eax,eax
         jz short L_0ff58
         mov rdi,rsi
@@ -11525,7 +11581,7 @@ L_0ff0c:
 
 L_0ff20:
         mov edi,esi
-        call core_0fe23
+        call ob_by_identity
         jmp near L_0a8c5
 
 L_0ff2c:
@@ -11534,7 +11590,7 @@ L_0ff2c:
 
 L_0ff34:
         mov rdi,rsi
-        call core_10076
+        call ob_in_cabinet
         test eax,eax
         jz short L_0ff58
         mov eax,[rsi+0x4c]
@@ -11542,7 +11598,7 @@ L_0ff34:
 
 L_0ff44:
         mov rdi,rsi
-        call core_10076
+        call ob_in_cabinet
         test eax,eax
         jz short L_0ff58
         mov rdi,rsi
@@ -11567,7 +11623,7 @@ L_0ff72:
         cmp rbx,r12
         jnc short L_0ff90
         mov rdi,rbx
-        call core_0f930
+        call drawer_of
         inc rbx
         test rax,rax
         jz short L_0ff72
@@ -11577,7 +11633,7 @@ L_0ff72:
 
 L_0ff90:
         mov rdi,r12
-        call core_0f930
+        call drawer_of
         test rax,rax
         jz short L_0ffa6
         movzx edx,word [rax+0x4]
@@ -11598,7 +11654,7 @@ L_0ffb5:
         push rbx
         push r12
         mov rbx,rdi
-        call core_0fd76
+        call ob_number_of
         cmp rax,0xffffffffffffffff
         jz near L_10070
         mov rdi,rax
@@ -11667,10 +11723,11 @@ L_10072:
         retq
 
 ; a part of the core (named by where it lies; not read yet)
-core_10076:
+; rsi = an object: eax = 1 if it is one of the cabinet
+ob_in_cabinet:
         push rsi
         mov rdi,rsi
-        call core_0fd76
+        call ob_number_of
         pop rsi
         cmp rax,0xffffffffffffffff
         jz short L_1008c
@@ -11682,7 +11739,8 @@ L_1008c:
         retq
 
 ; a part of the core (named by where it lies; not read yet)
-core_1008f:
+; the objects of drawers that nothing uses put out of memory; rax = how many
+room_unload:
         push rbx
         push r12
         push r13
@@ -11737,7 +11795,7 @@ cmd_room:
         call shell_same_word
         test eax,eax
         jz short L_10143
-        call core_1008f
+        call room_unload
         push rax
         lea rdi,[rel d_16bfb]
         call api_print
@@ -11773,7 +11831,7 @@ L_1019c:
         cmp rbx,r12
         jnc short L_10209
         mov rdi,rbx
-        call core_0f930
+        call drawer_of
         test rax,rax
         jz short L_10204
         push rax
@@ -11784,7 +11842,7 @@ L_1019c:
         add rdi,0x10
         add rdi,[rel cabinet_table]
         mov esi,0x10
-        call core_08eb1
+        call print_padded
         pop rax
         push rax
         movzx edi,word [rax+0x4]
@@ -11809,12 +11867,12 @@ L_10209:
         call print_number
         lea rdi,[rel d_16b42]
         call api_print
-        call core_0fbc0
+        call cabinet_room
         mov rdi,rax
         call print_number
         lea rdi,[rel d_16b4e]
         call api_print
-        call core_1027c
+        call drawers_loaded
         mov rdi,rax
         call print_number
         lea rdi,[rel d_16b6d]
@@ -11830,7 +11888,8 @@ L_10278:
         retq
 
 ; a part of the core (named by where it lies; not read yet)
-core_1027c:
+; rax = how many objects of drawers are in memory
+drawers_loaded:
         push rbx
         push r12
         push r13
@@ -11938,7 +11997,7 @@ cmd_stow:
         call maint_check
         jz near L_10510
         mov rdi,rbx
-        call core_0d4cd
+        call word_split
         test rax,rax
         jz near L_104a8
         mov r12,rax
@@ -11948,7 +12007,7 @@ cmd_stow:
         jz near L_104b6
         mov r13,rax
         mov rdi,rax
-        call core_0fd30
+        call drawer_at
         test eax,eax
         jnz near L_104c0
         call cabinet_count
@@ -11959,7 +12018,7 @@ cmd_stow:
         cmp rax,0xffffffffffffffff
         jz near L_104dc
         mov rdi,rax
-        call core_0fd30
+        call drawer_at
         test eax,eax
         jz near L_104dc
         mov r14,rdx
@@ -12119,7 +12178,7 @@ p_10605:
         lea rdi,[rel d_16db3]
         call api_print
         mov edi,ebx
-        call core_1066b
+        call print_colour
         test ebx,ebx
         jnz short L_10647
         lea rdi,[rel d_16dbe]
@@ -12145,7 +12204,8 @@ L_10669:
 
 ; says: '0123456789ABCDEF'
 ; a part of the core (named by where it lies; not read yet)
-core_1066b:
+; edi = a colour: printed as # and eight hex digits
+print_colour:
         push rbx
         mov ebx,edi
         mov edi,0x23
@@ -12260,12 +12320,12 @@ L_107d3:
         cmp byte [rel d_16250],0x0
         jz short L_107f7
         mov rax,rdi
-        call core_0ed3f
+        call memory_user_ok
         jz short L_107d0
         lea rax,[rdi+rsi-0x1]
         test rsi,rsi
         jz short L_107f7
-        call core_0ed3f
+        call memory_user_ok
         jz short L_107d0
 
 L_107f7:
@@ -12316,7 +12376,7 @@ ob_known:
 L_10864:
         push rdi
         mov rax,rdi
-        call core_0a8ed
+        call ob_allowed
         pop rdi
         test rax,rax
         jnz short L_10874
@@ -12444,19 +12504,22 @@ cmd_whoami:
         jmp near api_print
 
 ; a part of gate (named by where it lies; not read yet)
-gate_10a2b:
+; kernel_main: on to the machine's identity (L_5fcf8)
+machine_gate:
         cmp byte [rel ext_ok],0x0
         jnz near L_5fcf8
         retq
 
 ; a part of gate (named by where it lies; not read yet)
-gate_10a39:
+; room_load: on to the Sentinel (L_5e4b5)
+sentinel_room_gate:
         cmp byte [rel ext_ok],0x0
         jnz near L_5e4b5
         retq
 
 ; a part of gate (named by where it lies; not read yet)
-gate_10a47:
+; kernel_main: on to the Sentinel's check at the start (L_5e57f)
+sentinel_start_gate:
         cmp byte [rel ext_ok],0x0
         jnz near L_5e57f
         retq
@@ -12542,7 +12605,8 @@ cmd_root:
         jmp near api_print
 
 ; a part of gate (named by where it lies; not read yet)
-gate_10b81:
+; the key of the screen shot: cmd_shot_ext, one at a time
+shot_key:
         cmp byte [rel ext_ok],0x0
         jz short L_10ba8
         cmp byte [rel d_10ca3],0x0
@@ -12556,7 +12620,8 @@ L_10ba8:
         retq
 
 ; a part of gate (named by where it lies; not read yet)
-gate_10ba9:
+; the key that locks the screen: screen_lock, one at a time
+lock_key:
         cmp byte [rel ext_ok],0x0
         jz short L_10ba8
         cmp byte [rel d_10ca3],0x0
@@ -12567,7 +12632,8 @@ gate_10ba9:
         retq
 
 ; a part of gate (named by where it lies; not read yet)
-gate_10bcf:
+; api_poll: on to L_5b40d
+ext_poll_gate:
         cmp byte [rel ext_ok],0x0
         jnz near L_5b40d
         retq
@@ -12579,7 +12645,7 @@ gate_10bdd:
         cmp byte [rel d_10c5d],0x0
         jnz near L_6ddc7
         mov byte [rel d_10c5d],0x1
-        call core_08a6b
+        call theme_set
         mov rax,[rel cabinet_table]
         cmp dword [rax],0x4e424143
         jnz short L_10c24
@@ -12588,10 +12654,10 @@ gate_10bdd:
         call suits_command
         test eax,eax
         jnz short L_10c24
-        call gate_10ba9
+        call lock_key
 
 L_10c24:
-        call suit_6dea2
+        call tools_entry_16
         mov rax,[rel cabinet_table]
         cmp dword [rax],0x4e424143
         jnz short L_10c5c
@@ -12613,9 +12679,10 @@ d_10c5e:
         db 0x00
 
 ; a part of gate (named by where it lies; not read yet)
-gate_10c5f:
+; cmd_maint: on to the chain log (tools_entry_12)
+chain_add_gate:
         cmp byte [rel ext_ok],0x0
-        jnz near suit_6de02
+        jnz near tools_entry_12
         retq
 
 d_10c6d:
@@ -12790,9 +12857,10 @@ cmd_sgpu:
         jmp near api_print
 
 ; a part of gate (named by where it lies; not read yet)
-gate_10efc:
+; on to the network suit's entry 0, if it is on
+net_turn_gate:
         cmp byte [rel ext_ok],0x0
-        jnz near suit_6d9cc
+        jnz near net_entry_0
         retq
 
 ; +0x148: what the desk asks of the kernel (1 Photon, 3 Puffer, 4 META, 5 Tuner)
@@ -12803,7 +12871,8 @@ api_desk_asks:
         retq
 
 ; a part of gate (named by where it lies; not read yet)
-gate_10f1a:
+; ob_run_as_command: on to Photon (L_73872)
+photon_gate:
         cmp byte [rel ext_ok],0x0
         jnz near L_73872
         xor eax,eax
@@ -12828,7 +12897,8 @@ api_system_text:
         retq
 
 ; a part of gate (named by where it lies; not read yet)
-gate_10f64:
+; every tick: on to the GPU (L_6e9b1)
+gpu_tick_gate:
         cmp byte [rel ext_ok],0x0
         jnz near L_6e9b1
         retq
@@ -12840,68 +12910,79 @@ L_10f72:
         retq
 
 ; a part of gate (named by where it lies; not read yet)
-gate_10f82:
+; kernel_main: on to USB at the start (L_69320)
+usb_boot_gate:
         cmp byte [rel ext_ok],0x0
         jnz near L_69320
         retq
 
 ; a part of gate (named by where it lies; not read yet)
-gate_10f90:
+; api_poll: on to USB (L_68a44)
+usb_poll_gate:
         cmp byte [rel ext_ok],0x0
         jnz near L_68a44
         retq
 
 ; a part of gate (named by where it lies; not read yet)
-gate_10f9e:
+; every tick, if USB is on: on to L_6884d
+usb_tick_gate:
         cmp byte [rel ext_ok],0x0
         jnz near L_6884d
         retq
 
 ; a part of gate (named by where it lies; not read yet)
-gate_10fac:
+; every tick: on to L_6d8a5
+suits_tick_gate:
         cmp byte [rel ext_ok],0x0
         jnz near L_6d8a5
         retq
 
 ; a part of gate (named by where it lies; not read yet)
-gate_10fba:
+; the clock's interrupt: on to the multiplexer (L_56f3b) - a program's turn ends
+mux_tick_gate:
         cmp byte [rel ext_ok],0x0
         jnz near L_56f3b
         retq
 
 ; a part of gate (named by where it lies; not read yet)
-gate_10fc8:
+; serial_put: on to L_5b0d4
+serial_put_gate:
         cmp byte [rel ext_ok],0x0
         jnz near L_5b0d4
         retq
 
 ; a part of gate (named by where it lies; not read yet)
-gate_10fd6:
+; cabinet_put: on to the Sentinel (L_5e216)
+sentinel_put_gate:
         cmp byte [rel ext_ok],0x0
         jnz near L_5e216
         retq
 
 ; a part of gate (named by where it lies; not read yet)
-gate_10fe4:
+; ob_call: on to the multiplexer (L_56d21)
+mux_ob_call_gate:
         cmp byte [rel ext_ok],0x0
         jnz near L_56d21
         mov rax,rdi
         retq
 
 ; a part of gate (named by where it lies; not read yet)
-gate_10ff5:
+; every tick: on to the cores (L_61bfc)
+smp_tick_gate:
         cmp byte [rel ext_ok],0x0
         jnz near L_61bfc
         retq
 
 ; a part of gate (named by where it lies; not read yet)
-gate_11003:
+; kernel_main: on to L_76930
+late_start_gate:
         cmp byte [rel ext_ok],0x0
         jnz near L_76930
         retq
 
 ; a part of gate (named by where it lies; not read yet)
-gate_11011:
+; api_power: on to ACPI (L_60aa0)
+acpi_power_gate:
         cmp byte [rel ext_ok],0x0
         jnz near L_60aa0
         retq
@@ -12914,13 +12995,15 @@ usb_disk_io_gate:
         retq
 
 ; a part of gate (named by where it lies; not read yet)
-gate_1102f:
+; kernel_main: on to the USB stick as the boot disk (L_6b052)
+usb_disk_boot_gate:
         cmp byte [rel ext_ok],0x0
         jnz near L_6b052
         retq
 
 ; a part of gate (named by where it lies; not read yet)
-gate_1103d:
+; table_read: the table of the cabinet from the NVMe disk (L_6553c)
+nvme_table_gate:
         cmp byte [rel ext_ok],0x0
         jnz near L_6553c
         xor eax,eax
@@ -12933,7 +13016,8 @@ L_1104d:
         retq
 
 ; a part of gate (named by where it lies; not read yet)
-gate_1105d:
+; table_read: the table of the cabinet from the SATA disk (L_647d6)
+ahci_table_gate:
         cmp byte [rel ext_ok],0x0
         jnz near L_647d6
         xor eax,eax
@@ -12947,13 +13031,15 @@ ahci_io_gate:
         retq
 
 ; a part of gate (named by where it lies; not read yet)
-gate_1107d:
+; kernel_main: on to L_60d18 (the cores)
+smp_start_gate:
         cmp byte [rel ext_ok],0x0
         jnz near L_60d18
         retq
 
 ; a part of gate (named by where it lies; not read yet)
-gate_1108b:
+; kernel_main: on to L_61e6e (the line about the cores)
+cores_say_gate:
         cmp byte [rel ext_ok],0x0
         jnz near L_61e6e
         retq
@@ -13007,7 +13093,7 @@ api_table:
         dq api_ob_save
         dq api_power
         dq api_cabinet_changes
-        dq core_09675
+        dq api_text_big
         dq api_clip
         dq api_extension
         dq api_cabinet_facts
@@ -15308,7 +15394,7 @@ L_50098:
 L_500b3:
         mov [rel d_52128],rbx
         mov rdi,rbx
-        call core_0fd30
+        call drawer_at
         test eax,eax
         jz short L_50107
         cmp r13,0x2
@@ -15442,12 +15528,12 @@ sysop_5022f:
         mov rbx,rax
         mov rdi,rbx
         lea rsi,[rel d_11c1e]
-        call core_0a7c6
+        call same_name
         test eax,eax
         jnz short L_5025a
         mov rdi,rbx
         lea rsi,[rel d_523c7]
-        call core_0a7c6
+        call same_name
 
 L_5025a:
         pop rbx
@@ -15914,7 +16000,7 @@ L_507a3:
 
 p_507a4:
         mov rdi,r12
-        call core_0d47e
+        call ob_is_plain
         test eax,eax
         jz short L_507c2
         lea rdi,[rel d_52a9d]
@@ -16211,7 +16297,7 @@ L_50b39:
         mov rdi,rbx
         push rax
         push rcx
-        call core_0d47e
+        call ob_is_plain
         pop rcx
         test eax,eax
         pop rax
@@ -16297,7 +16383,7 @@ sysop_50baf:
         shl rcx,byte 0x9
         cmp rax,rcx
         ja short L_50c32
-        call core_0dd98
+        call ob_is_whole
         test eax,eax
         jz short L_50c32
         mov eax,0x1
@@ -16331,7 +16417,7 @@ sysop_50c57:
         test eax,eax
         jz short L_50cb4
         mov rdi,[rel d_52140]
-        call core_0d135
+        call ob_relocate
         mov rdi,[rel d_52128]
         call cabinet_entry
         mov rdx,[rel d_52140]
@@ -16459,7 +16545,7 @@ L_50dfb:
         lea rdi,[rel d_5240d]
         call api_log
         lea rdi,[rel d_525db]
-        call suit_6de02
+        call tools_entry_12
         mov edi,0x5dc
         call api_wait
         lea rdi,[rel d_52bf8]
@@ -16767,7 +16853,7 @@ sysop_51130:
         test eax,eax
         jz short L_51204
         mov rdi,[rel d_52140]
-        call core_0dd98
+        call ob_is_whole
         test eax,eax
         jz short L_51204
         mov eax,0x1
@@ -16846,7 +16932,7 @@ L_512bd:
         cmp r13,0x20
         jnc near L_51360
         mov rdi,rbx
-        call core_0e054
+        call scan_sector
         test rax,rax
         jz short L_51360
         cmp dword [rax],0x41534d4f
@@ -17067,10 +17153,10 @@ p_515e1:
         retq
 
 p_515e7:
-        call suit_6db97
+        call net_entry_12
         lea rdi,[rel d_521a0]
         mov esi,0x1
-        call suit_6dbbf
+        call net_entry_13
         test rax,rax
         jnz short L_51611
         lea rdi,[rel d_52d19]
@@ -17086,7 +17172,7 @@ L_51611:
 
 p_51623:
         lea rdi,[rel d_521a0]
-        call suit_6dbe7
+        call net_entry_14
         push rax
         lea rdi,[rel d_52da5]
         call sysop_5025c
@@ -17696,7 +17782,7 @@ L_51e31:
         lea rdi,[rel d_52540]
         call api_log
         lea rdi,[rel d_52604]
-        call suit_6de02
+        call tools_entry_12
         xor ebx,ebx
         cmp qword [rel screen_on],0x0
         jz short L_51ebb
@@ -17727,7 +17813,7 @@ L_51ebb:
         test eax,eax
         jnz short L_51ebb
         lea rdi,[rel d_5261a]
-        call suit_6de02
+        call tools_entry_12
         test rbx,rbx
         jz short L_51edf
         mov rdi,rbx
@@ -17766,7 +17852,7 @@ L_51f13:
         cmp byte [rbx],0x0
         jz short L_51f60
         mov rdi,rbx
-        call core_0d4cd
+        call word_split
         mov r13,rax
         mov rdi,rbx
         call ob_search
@@ -18625,7 +18711,7 @@ sysop_lock:
 p_5335c:
         push rbx
         mov rdi,r12
-        call core_0d47e
+        call ob_is_plain
         test eax,eax
         jz near L_535b3
         cmp qword [r12+0x38],0x3
@@ -19216,7 +19302,7 @@ mux_run:
 
 L_53e23:
         call boot_desktop_mark
-        call suit_6d9cc
+        call net_entry_0
         xor ebx,ebx
 
 L_53e2f:
@@ -20361,7 +20447,7 @@ L_54cda:
         pop rdx
         pop rsi
         pop rdi
-        call core_09675
+        call api_text_big
         jmp near L_54d77
 
 L_54cef:
@@ -20743,7 +20829,7 @@ p_550f3:
         call mux_this_task
         pop rdi
         test rax,rax
-        jz near core_09675
+        jz near api_text_big
         call mux_54f16
         mov eax,0x6
         jmp short L_550be
@@ -21622,7 +21708,7 @@ L_55cb2:
         push rcx
         push r8
         mov edi,esi
-        call core_0fe23
+        call ob_by_identity
         pop r8
         pop rcx
         pop rdx
@@ -22088,7 +22174,7 @@ L_561a4:
         mov r14,rcx
         mov r15,r8
         mov rdi,r12
-        call core_0fd76
+        call ob_number_of
         cmp rax,0xffffffffffffffff
         jz near L_56362
         mov rbp,rax
@@ -22251,7 +22337,7 @@ L_563bf:
         cmp rax,[r12+0x8]
         jnz short L_5640b
         mov rdi,rbx
-        call core_0d135
+        call ob_relocate
         jmp short L_56426
 
 L_5640b:
@@ -22924,7 +23010,7 @@ L_56e0f:
 
 L_56e15:
         mov rdi,r12
-        call core_0fd76
+        call ob_number_of
         cmp rax,0xffffffffffffffff
         jz short L_56e76
         push qword [rel d_56490]
@@ -23026,7 +23112,7 @@ mux_56f22:
         mov byte [rel d_16788],0x0
         pushfq
         cli
-        call core_0c032
+        call clock_work
         popfq
 
 L_56f3a:
@@ -27059,7 +27145,7 @@ L_59a44:
         jmp short L_59a44
 
 L_59a68:
-        call core_1008f
+        call room_unload
         jmp short L_59a7b
 
 L_59a6f:
@@ -27172,7 +27258,7 @@ L_59b6c:
         call api_print
         lea rdi,[rel d_5a128]
         mov esi,0xd
-        call core_08eb1
+        call print_padded
         mov rdi,r12
         add rdi,[r12+0x10]
         mov rsi,[r12+0x58]
@@ -28692,17 +28778,17 @@ cmd_screen_ext:
         test eax,eax
         jnz short L_5dad8
         mov rdi,rbx
-        call core_0d4cd
+        call word_split
         test rax,rax
         jz near L_5db07
         mov r12,rax
         mov rdi,rbx
-        call core_0e655
+        call number_read
         test edx,edx
         jz short L_5db07
         mov r13,rax
         mov rdi,r12
-        call core_0e655
+        call number_read
         test edx,edx
         jz short L_5db07
         mov r12,rax
@@ -29534,7 +29620,7 @@ cmd_sentinel_ext:
         cmp byte [rbx],0x0
         jz short L_5e60b
         mov rdi,rbx
-        call core_0d4cd
+        call word_split
         test rax,rax
         jz short L_5e60b
         push rax
@@ -30856,7 +30942,7 @@ d_60fc2:
         shl ecx,byte 0x4
         add ecx,0x30
         ltr ecx
-        call core_0f5b5
+        call core_state_new
         mov r13d,0x1
         lock inc qword [rel d_62c78]
 
@@ -32219,11 +32305,11 @@ d_61c5f:
         cld
         mov rax,[rel d_623e0]
         mov dword [rax+0xb0],0x0
-        call core_0b7b5
+        call boot_mark_next
         mov rdi,[rsp+0x50]
         test edi,0x3
         jz short L_61ca8
-        call core_0f3e1
+        call kernel_lock_try
         test eax,eax
         jz short L_61ca8
         mov rdi,[rsp+0x50]
@@ -36063,8 +36149,8 @@ L_66c54:
         jnz short L_66c7f
 
 L_66c72:
-        call suit_6d930
-        call suit_6d958
+        call usb12_entry_0
+        call usb12_entry_1
         mov r15,rax
 
 L_66c7f:
@@ -38249,7 +38335,7 @@ L_68850:
         jmp short L_68850
 
 L_68873:
-        call suit_6d980
+        call usb12_entry_2
         call usb_690e2
         pop rbx
         retq
@@ -38728,7 +38814,7 @@ L_68e51:
 L_68e66:
         cmp byte [rel d_6b130],0x0
         jnz short L_68e74
-        call suit_6d930
+        call usb12_entry_0
 
 L_68e74:
         cmp byte [rel d_6b130],0x0
@@ -39220,7 +39306,7 @@ L_6934e:
 
 L_69378:
         mov rdi,rbx
-        call core_0d4cd
+        call word_split
         test rax,rax
         jz short L_693ef
         push rax
@@ -39368,8 +39454,8 @@ L_69569:
         jmp near L_69498
 
 L_69571:
-        call suit_6d993
-        call suit_6d9a6
+        call usb12_entry_3
+        call usb12_entry_4
         mov byte [rel d_69588],0x1
         pop r13
         pop r12
@@ -40197,7 +40283,7 @@ L_6b052:
 L_6b06d:
         cmp byte [rel d_6b130],0x0
         jnz short L_6b07b
-        call suit_6d930
+        call usb12_entry_0
 
 L_6b07b:
         cmp byte [rel d_6b130],0x0
@@ -42066,7 +42152,8 @@ d_6d6b8:
         times 208 db 0x00
 
 ; a part of suit (named by where it lies; not read yet)
-suit_6d788:
+; edi = how long: that many thousand writes to port 0x80
+io_wait:
         imul ecx,edi,0x3e8
 
 L_6d78e:
@@ -42237,7 +42324,8 @@ L_6d92d:
         retq
 
 ; a part of suit (named by where it lies; not read yet)
-suit_6d930:
+; the suit k_usb12 put on if it is not, then its entry 0
+usb12_entry_0:
         push rdi
         push rsi
         push rdx
@@ -42261,7 +42349,8 @@ L_6d955:
         retq
 
 ; a part of suit (named by where it lies; not read yet)
-suit_6d958:
+; the same, entry 1
+usb12_entry_1:
         push rdi
         push rsi
         push rdx
@@ -42285,7 +42374,8 @@ L_6d97d:
         retq
 
 ; a part of suit (named by where it lies; not read yet)
-suit_6d980:
+; k_usb12's entry 2, only if the suit is on
+usb12_entry_2:
         cmp byte [rel d_6e059],0x0
         jz short L_6d990
         jmp qword near [abs 0x82030]
@@ -42295,7 +42385,8 @@ L_6d990:
         retq
 
 ; a part of suit (named by where it lies; not read yet)
-suit_6d993:
+; k_usb12's entry 3, only if the suit is on
+usb12_entry_3:
         cmp byte [rel d_6e059],0x0
         jz short L_6d9a3
         jmp qword near [abs 0x82038]
@@ -42305,7 +42396,8 @@ L_6d9a3:
         retq
 
 ; a part of suit (named by where it lies; not read yet)
-suit_6d9a6:
+; k_usb12's entry 4, only if the suit is on
+usb12_entry_4:
         cmp byte [rel d_6e059],0x0
         jz short L_6d9b6
         jmp qword near [abs 0x82040]
@@ -42324,7 +42416,8 @@ L_6d9c9:
         retq
 
 ; a part of suit (named by where it lies; not read yet)
-suit_6d9cc:
+; k_net's entry 0, only if the suit is on
+net_entry_0:
         cmp byte [rel d_6e05a],0x0
         jz short L_6d9dc
         jmp qword near [abs 0x86020]
@@ -42596,7 +42689,8 @@ L_6db94:
         retq
 
 ; a part of suit (named by where it lies; not read yet)
-suit_6db97:
+; the suit k_net put on if it is not, then its entry 12
+net_entry_12:
         push rdi
         push rsi
         push rdx
@@ -42620,7 +42714,8 @@ L_6dbbc:
         retq
 
 ; a part of suit (named by where it lies; not read yet)
-suit_6dbbf:
+; the same, entry 13
+net_entry_13:
         push rdi
         push rsi
         push rdx
@@ -42644,7 +42739,8 @@ L_6dbe4:
         retq
 
 ; a part of suit (named by where it lies; not read yet)
-suit_6dbe7:
+; the same, entry 14
+net_entry_14:
         push rdi
         push rsi
         push rdx
@@ -42740,7 +42836,8 @@ L_6dc84:
         retq
 
 ; a part of suit (named by where it lies; not read yet)
-suit_6dc87:
+; the suit k_tools put on if it is not, then its entry 2 (Puffer, asked by the desk)
+tools_entry_2:
         push rdi
         push rsi
         push rdx
@@ -42812,7 +42909,8 @@ L_6dcfc:
         retq
 
 ; a part of suit (named by where it lies; not read yet)
-suit_6dcff:
+; the same, entry 5 (META, asked by the desk)
+tools_entry_5:
         push rdi
         push rsi
         push rdx
@@ -42908,7 +43006,8 @@ L_6dd9c:
         retq
 
 ; a part of suit (named by where it lies; not read yet)
-suit_6dd9f:
+; the same, entry 9 (Tuner, asked by the desk)
+tools_entry_9:
         push rdi
         push rsi
         push rdx
@@ -42964,7 +43063,8 @@ L_6ddff:
         retq
 
 ; a part of suit (named by where it lies; not read yet)
-suit_6de02:
+; the same, entry 12 (a line into the chain log)
+tools_entry_12:
         push rdi
         push rsi
         push rdx
@@ -43060,7 +43160,8 @@ L_6de9f:
         retq
 
 ; a part of suit (named by where it lies; not read yet)
-suit_6dea2:
+; the same, entry 16
+tools_entry_16:
         push rdi
         push rsi
         push rdx
@@ -44096,7 +44197,7 @@ L_6ec90:
 
 L_6ecad:
         mov rdi,rbx
-        call core_0d4cd
+        call word_split
         test rax,rax
         jz near L_6ed60
         push rax
@@ -44271,7 +44372,7 @@ L_6ee95:
         call print_hex_word
         mov r12d,[r13+0x9400]
         mov edi,0x1
-        call suit_6d788
+        call io_wait
         mov eax,[r13+0x9400]
         sub eax,r12d
         mov r12d,eax
@@ -48636,7 +48737,7 @@ L_73872:
         cmp byte [rel desk_asks],0x3
         jnz short L_73896
         mov byte [rel desk_asks],0x0
-        call suit_6dcff
+        call tools_entry_5
         mov eax,0x1
         retq
 
@@ -48644,7 +48745,7 @@ L_73896:
         cmp byte [rel desk_asks],0x4
         jnz short L_738b1
         mov byte [rel desk_asks],0x0
-        call suit_6dd9f
+        call tools_entry_9
         mov eax,0x1
         retq
 
@@ -48652,7 +48753,7 @@ L_738b1:
         cmp byte [rel desk_asks],0x2
         jnz short L_738cc
         mov byte [rel desk_asks],0x0
-        call suit_6dc87
+        call tools_entry_2
         mov eax,0x1
         retq
 

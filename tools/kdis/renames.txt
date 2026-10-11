@@ -960,3 +960,109 @@ fn_10076   core_10076             ; a part of the core (named by where it lies; 
 fn_1008f   core_1008f             ; a part of the core (named by where it lies; not read yet)
 fn_1027c   core_1027c             ; a part of the core (named by where it lies; not read yet)
 fn_1066b   core_1066b             ; a part of the core (named by where it lies; not read yet)
+
+# ---- v3.0.57: the core, read function by function
+core_0893b screen_start       ; the screen's facts taken from what the loader left (else VGA text, 80 x 25); the console's columns and rows; the pointer in the middle
+core_08a3e theme_colour       ; ecx = one of the console's three colours: the one of the chosen theme
+core_08a6b theme_set          ; the console's theme (bits 13-14 of the table's flags): its colours taken, the screen cleared
+core_08eb1 print_padded       ; rdi = a text, rsi = a width: printed and filled with spaces to that width
+core_09f5c ps2_mouse_send     ; edi = a byte: sent to the mouse (after 0xD4), up to three times; al = its answer, 0: none
+core_0a4d1 map_all_memory     ; if the processor has 1 GB pages: 512 GB of memory mapped
+core_0a7c6 same_name          ; rdi, rsi = two names: eax = 1 if they are the same, whatever the case (16 letters)
+core_0ad75 print_meta         ; rdi = an object: the lines of its META printed
+core_0b735 boot_mark_draw     ; a small square at the top right of the screen as the start goes on (if the table's flag 0x10 asks for it)
+core_0bf94 pic_start          ; the two interrupt controllers (8259) set up: interrupts 0x20 - 0x2F
+core_0c938 mem_free_pages     ; rax = how many pages of memory are free
+core_0d135 ob_relocate        ; rdi = an object: the addresses inside it set right for where it lies (its list at +0x60)
+core_0d348 ob_identity_give   ; the identity of an object being put: the one of its place, else its own if no other has it, else a new one
+core_0d47e ob_is_plain        ; rdi = an object: eax = 1 if it is whole, has no sockets and nothing to set right (pure data)
+core_0d4cd word_split         ; rdi = a text: its first word ended with a 0; rax = the next word, 0: none
+core_0dd4b disk_used          ; rax = the sectors the rooms of the objects take, rdx = the sector after the last
+core_0dd98 ob_is_whole        ; rdi = an object: eax = 1 if it is an ASMO v4 with its size and the closing mark at its end
+core_0ddc9 state_say          ; rdi = an object: its state said
+core_0e054 scan_sector        ; `scan`: rdi = a sector: rax = where it is in memory (64 read at a time), 0: not read
+core_0e3d6 scan_known         ; `scan`: is there an object of the table at sector ebx
+core_0e60b print_number_wide  ; rdi = a number: printed to the right in seven places, then a space
+core_0e655 number_read        ; rdi = a text: rax = the number written there, edx = 1 if it was a number and nothing more
+core_0e996 disk_end           ; rax = the sector after the last object's room
+core_0f3e1 kernel_lock_try    ; the kernel's lock taken if it is free (or this core has it); eax = 0: it was not
+core_0f483 core_state_load    ; rax = a core: what the kernel keeps for it put back (the object running, whose turn ...)
+core_0f50e core_state_save    ; rax = a core: the same kept
+core_0f5b5 core_state_new     ; rax = a core: its kept state made empty
+core_0f930 drawer_of          ; rdi = a number among the top objects: rax = its table if it is a drawer (DRWR), else 0
+core_0fb50 log_name           ; rdi = a name (16 letters at most): into the log, with a new line
+core_0fb7f drawers_forget     ; in every drawer: the addresses in memory of its objects emptied
+core_0fbc0 cabinet_room       ; rax = how many objects the cabinet has room for: the table's lines and every drawer's
+core_0fd76 ob_number_of       ; rdi = an object in memory: rax = its number, -1: none
+core_0fdb4 identity_used      ; edi = an identity: eax = 1 if an object of the cabinet has it
+core_0fdeb identity_new       ; eax = a new identity no object has (never 0: bit 6 is always set)
+core_0fe23 ob_by_identity     ; edi = an identity: rax = that object, loaded; 0: none
+core_1027c drawers_loaded     ; rax = how many objects of drawers are in memory
+core_1066b print_colour       ; edi = a colour: printed as # and eight hex digits
+core_0866c start_code_copy    ; 0x5AB bytes of code copied to the place they run from (v_4ec38)
+core_09675 api_text_big       ; +0xF8 of the table: rdi, rsi = x, y, rdx = a text, rcx = its colour, r8 = how big (1 - 4; bit 8: bold, bit 9: each letter as wide as it is)
+core_0971d letter_width       ; edi = a letter: eax = how wide it is (found once for each font)
+core_0990f draw_letter_scaled ; rdi, rsi = x, y, rdx = a letter, rcx = how big, r14d = its colour: drawn inside the clip
+core_09fac ps2_start          ; the PS/2 controller set up: both ports on, the mouse reset and started
+core_0a8ed ob_allowed         ; rax = an object: kept if whoever is at the screen may open it (its rating against the level), else rax = 0
+core_0b7b5 boot_mark_next     ; the next small square of the start
+core_0beee interrupts_start   ; the IDT filled (the faults, the clock, the keyboard, the mouse), the 8259 and the clock set, interrupts on
+core_0bfbd clock_start        ; the clock set to 100 ticks a second (the code of its interrupt follows it)
+core_0c032 clock_work         ; what every tick does through the gates of the extension (the interrupts of mouse and keyboard follow it)
+core_0c099 ps2_take           ; the bytes waiting in the PS/2 controller taken into the queue of keyboard and mouse
+core_0c714 mem_start          ; the map of free memory made from what the BIOS said the machine has
+core_0dcbc disk_find_room     ; rdi = sectors: rax = the first place on the disk with that much free, 0: none
+core_0e402 scan_adopt         ; `recover`: an object found on the disk and not in the table given a line of it
+core_0e51f scan_line          ; `scan`: the line about an object found on the disk
+core_0ed3f memory_user_ok     ; rax = an address: is it one a program may reach (asked of the page tables)
+core_0f29c shield_map         ; the page tables for programs: what ring 3 may reach
+core_0f9b0 cabinet_entry_find ; rdi = a number: rax = its line, rdx = the table of the drawer it is in (0: the top), rcx = that drawer's number
+core_0fc00 cabinet_has_room   ; eax = 1 if one more object fits
+core_0fc16 cabinet_line_new   ; rax = the number of a new line: in the table, else in the first drawer with room; -1: none
+core_0fd30 drawer_at          ; rdi = a number: eax = 1 and rdx = its table if it is a drawer
+core_10076 ob_in_cabinet      ; rsi = an object: eax = 1 if it is one of the cabinet
+core_1008f room_unload        ; the objects of drawers that nothing uses put out of memory; rax = how many
+
+# ---- v3.0.57: the gates of the core (each read: a few bytes that go on into the extension if it
+# ---- passed its check) and the gates into the suits (the suit put on if need be, then its entry)
+gate_10a2b machine_gate         ; kernel_main: on to the machine's identity (L_5fcf8)
+gate_10a39 sentinel_room_gate   ; room_load: on to the Sentinel (L_5e4b5)
+gate_10a47 sentinel_start_gate  ; kernel_main: on to the Sentinel's check at the start (L_5e57f)
+gate_10b81 shot_key             ; the key of the screen shot: cmd_shot_ext, one at a time
+gate_10ba9 lock_key             ; the key that locks the screen: screen_lock, one at a time
+gate_10bcf ext_poll_gate        ; api_poll: on to L_5b40d
+gate_10c5f chain_add_gate       ; cmd_maint: on to the chain log (tools_entry_12)
+gate_10efc net_turn_gate        ; on to the network suit's entry 0, if it is on
+gate_10f1a photon_gate          ; ob_run_as_command: on to Photon (L_73872)
+gate_10f64 gpu_tick_gate        ; every tick: on to the GPU (L_6e9b1)
+gate_10f82 usb_boot_gate        ; kernel_main: on to USB at the start (L_69320)
+gate_10f90 usb_poll_gate        ; api_poll: on to USB (L_68a44)
+gate_10f9e usb_tick_gate        ; every tick, if USB is on: on to L_6884d
+gate_10fac suits_tick_gate      ; every tick: on to L_6d8a5
+gate_10fba mux_tick_gate        ; the clock's interrupt: on to the multiplexer (L_56f3b) - a program's turn ends
+gate_10fc8 serial_put_gate      ; serial_put: on to L_5b0d4
+gate_10fd6 sentinel_put_gate    ; cabinet_put: on to the Sentinel (L_5e216)
+gate_10fe4 mux_ob_call_gate     ; ob_call: on to the multiplexer (L_56d21)
+gate_10ff5 smp_tick_gate        ; every tick: on to the cores (L_61bfc)
+gate_11003 late_start_gate      ; kernel_main: on to L_76930
+gate_11011 acpi_power_gate      ; api_power: on to ACPI (L_60aa0)
+gate_1102f usb_disk_boot_gate   ; kernel_main: on to the USB stick as the boot disk (L_6b052)
+gate_1103d nvme_table_gate      ; table_read: the table of the cabinet from the NVMe disk (L_6553c)
+gate_1105d ahci_table_gate      ; table_read: the table of the cabinet from the SATA disk (L_647d6)
+gate_1107d smp_start_gate       ; kernel_main: on to L_60d18 (the cores)
+gate_1108b cores_say_gate       ; kernel_main: on to L_61e6e (the line about the cores)
+suit_6d788 io_wait              ; edi = how long: that many thousand writes to port 0x80
+suit_6d930 usb12_entry_0        ; the suit k_usb12 put on if it is not, then its entry 0
+suit_6d958 usb12_entry_1        ; the same, entry 1
+suit_6d980 usb12_entry_2        ; k_usb12's entry 2, only if the suit is on
+suit_6d993 usb12_entry_3        ; k_usb12's entry 3, only if the suit is on
+suit_6d9a6 usb12_entry_4        ; k_usb12's entry 4, only if the suit is on
+suit_6d9cc net_entry_0          ; k_net's entry 0, only if the suit is on
+suit_6db97 net_entry_12         ; the suit k_net put on if it is not, then its entry 12
+suit_6dbbf net_entry_13         ; the same, entry 13
+suit_6dbe7 net_entry_14         ; the same, entry 14
+suit_6dc87 tools_entry_2        ; the suit k_tools put on if it is not, then its entry 2 (Puffer, asked by the desk)
+suit_6dcff tools_entry_5        ; the same, entry 5 (META, asked by the desk)
+suit_6dd9f tools_entry_9        ; the same, entry 9 (Tuner, asked by the desk)
+suit_6de02 tools_entry_12       ; the same, entry 12 (a line into the chain log)
+suit_6dea2 tools_entry_16       ; the same, entry 16

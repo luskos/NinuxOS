@@ -93,7 +93,7 @@ L_82115:
         test eax,0x10000
         jz short L_82137
         mov edi,0xa
-        call suit_6d788
+        call io_wait
         dec r14d
         jnz short L_82115
 L_82137:
@@ -121,7 +121,7 @@ L_82182:
         test dword [r13+0x4],0x1000
         jnz short L_8219b
         mov edi,0x1
-        call suit_6d788
+        call io_wait
         dec r14d
         jnz short L_82182
 L_8219b:
@@ -131,7 +131,7 @@ L_821a6:
         test dword [r13+0x0],0x2
         jz short L_821c4
         mov edi,0x1
-        call suit_6d788
+        call io_wait
         dec r14d
         jnz short L_821a6
         jmp near L_8233d
@@ -160,7 +160,7 @@ L_821f4:
         mov dword [r13+0x0],0x80021
         mov dword [r13+0x40],0x1
         mov edi,0x14
-        call suit_6d788
+        call io_wait
         xor r15d,r15d
 L_82250:
         cmp r15,[rel d_82880]
@@ -170,7 +170,7 @@ L_82250:
         jz short L_8227f
         or dword [r14],0x1000
         mov edi,0x14
-        call suit_6d788
+        call io_wait
 L_8227f:
         mov eax,[r14]
         test eax,0x1
@@ -185,7 +185,7 @@ L_8227f:
         or eax,0x100
         mov [r14],eax
         mov edi,0x32
-        call suit_6d788
+        call io_wait
         mov eax,[r14]
         and eax,0xfffffed5
         mov [r14],eax
@@ -195,12 +195,12 @@ L_822c6:
         jz short L_822dd
         push rcx
         mov edi,0x1
-        call suit_6d788
+        call io_wait
         pop rcx
         loop L_822c6
 L_822dd:
         mov edi,0xa
-        call suit_6d788
+        call io_wait
         test dword [r14],0x4
         jz short L_82320
         lea rdi,[rel d_828c4]
@@ -292,7 +292,7 @@ L_823f1:
         push rcx
         push rdi
         mov edi,0x1
-        call suit_6d788
+        call io_wait
         pop rdi
         pop rcx
         dec ecx
@@ -401,7 +401,7 @@ ehci_stick_ready:
         test eax,eax
         jz near L_826dc
         mov edi,0x5
-        call suit_6d788
+        call io_wait
         mov dword [rbx+0x44],0x406001
         mov rax,0x9000002000680
         call usb1_826e2
@@ -707,12 +707,12 @@ uhci_start:
         lea edx,[r12d]
         out dx,ax
         mov edi,0x32
-        call suit_6d788
+        call io_wait
         xor eax,eax
         lea edx,[r12d]
         out dx,ax
         mov edi,0xa
-        call suit_6d788
+        call io_wait
         mov ax,0x2
         lea edx,[r12d]
         out dx,ax
@@ -720,7 +720,7 @@ uhci_start:
 L_82c78:
         push rcx
         mov edi,0x1
-        call suit_6d788
+        call io_wait
         pop rcx
         lea edx,[r12d]
         in ax,dx
@@ -787,19 +787,19 @@ L_82d6e:
         mov ax,0x200
         out dx,ax
         mov edi,0x32
-        call suit_6d788
+        call io_wait
         mov r8d,[rel d_83644]
         lea edx,[r12d+r8d]
         xor eax,eax
         out dx,ax
         mov edi,0x2
-        call suit_6d788
+        call io_wait
         mov r8d,[rel d_83644]
         lea edx,[r12d+r8d]
         mov ax,0xe
         out dx,ax
         mov edi,0x14
-        call suit_6d788
+        call io_wait
         mov r8d,[rel d_83644]
         lea edx,[r12d+r8d]
         in ax,dx
@@ -936,7 +936,7 @@ L_82f6a:
         jz short L_82f83
         push rcx
         mov edi,0x1
-        call suit_6d788
+        call io_wait
         pop rcx
         loop L_82f6a
         jmp short L_82fa5
@@ -1005,7 +1005,7 @@ usb1_hid_ready:
         test eax,eax
         jz near L_83276
         mov edi,0x5
-        call suit_6d788
+        call io_wait
         mov eax,[rel d_8363c]
         mov [rel d_83630],eax
         mov rax,0x9000002000680
@@ -1408,7 +1408,7 @@ ohci_start:
         mov r13d,0x64
 L_83c5b:
         mov edi,0xa
-        call suit_6d788
+        call io_wait
         test dword [rbx+0x4],0x100
         jz short L_83c73
         dec r13d
@@ -1426,7 +1426,7 @@ L_83c92:
         jz short L_83cae
         push rcx
         mov edi,0x1
-        call suit_6d788
+        call io_wait
         pop rcx
         loop L_83c92
         jmp near L_83e93
@@ -1473,7 +1473,7 @@ L_83cae:
         mov dword [rbx+0x4],0x97
         mov dword [rbx+0x50],0x10000
         mov edi,0x1e
-        call suit_6d788
+        call io_wait
         mov r15,[rel d_834e8]
         lea rcx,[rel d_834f8]
         mov [rcx+r15*8],rbx
@@ -1504,7 +1504,7 @@ L_83dec:
         lea r13,[rbx+r12*4+0x54]
         mov dword [r13+0x0],0x100
         mov edi,0x14
-        call suit_6d788
+        call io_wait
         test dword [r13+0x0],0x1
         jz short L_83e7d
         mov dword [r13+0x0],0x10
@@ -1514,13 +1514,13 @@ L_83e27:
         jnz short L_83e3f
         push rcx
         mov edi,0x1
-        call suit_6d788
+        call io_wait
         pop rcx
         loop L_83e27
 L_83e3f:
         mov dword [r13+0x0],0x130000
         mov edi,0x14
-        call suit_6d788
+        call io_wait
         test dword [r13+0x0],0x2
         jz short L_83e7d
         xor eax,eax
@@ -1632,7 +1632,7 @@ L_83fdf:
         jz short L_84003
         push rcx
         mov edi,0x1
-        call suit_6d788
+        call io_wait
         pop rcx
         loop L_83fdf
         jmp short L_84033

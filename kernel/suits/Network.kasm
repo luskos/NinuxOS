@@ -64,7 +64,7 @@ L_860b9:
         mov dword [rbx+0xd8],0xffffffff
         or dword [rbx],0x4000000
         mov edi,0x14
-        call suit_6d788
+        call io_wait
         mov dword [rbx+0xd8],0xffffffff
         mov eax,[rbx]
         or eax,0x60
@@ -193,7 +193,7 @@ L_862ee:
         mov r12d,0x1f4
 L_86344:
         mov edi,0x1
-        call suit_6d788
+        call io_wait
         test byte [rbx+0x37],0x10
         jz short L_8635e
         dec r12d
@@ -2091,7 +2091,7 @@ L_87cd3:
 net_87cdb:
         push rbx
         mov rbx,rdi
-        call core_0d47e
+        call ob_is_plain
         test eax,eax
         jz short L_87d57
         cmp qword [rbx+0x38],0x1
@@ -2363,7 +2363,7 @@ mnet_88102:
         mov rbx,rdi
         mov r12d,esi
         mov r13,rdx
-        call core_0dd98
+        call ob_is_whole
         test eax,eax
         jz short L_88165
         cmp [rbx+0x8],r12
@@ -2378,7 +2378,7 @@ mnet_88102:
         jz short L_8814c
         mov rdi,rax
         push rax
-        call core_0d47e
+        call ob_is_plain
         pop rdx
         test eax,eax
         jz short L_8815e
@@ -3110,7 +3110,7 @@ L_88a8d:
         mov esi,0x20
         call random_bytes
         mov edi,0x7
-        call suit_6d788
+        call io_wait
         lea rdi,[rel d_8aa60]
         mov esi,0x20
         call random_bytes
@@ -3236,7 +3236,7 @@ entry_01:
         cmp byte [rbx],0x0
         jz near L_88ce7
         mov rdi,rbx
-        call core_0d4cd
+        call word_split
         mov r12,rax
         mov rdi,rbx
         lea rsi,[rel suit_start + (d_162c7 - 0x86000)]
@@ -3270,7 +3270,7 @@ L_88c5f:
         test eax,eax
         jz short L_88cd6
         mov rdi,r12
-        call core_0d4cd
+        call word_split
         mov rbx,rax
         mov rdi,r12
         call net_88b08
@@ -3280,7 +3280,7 @@ L_88c5f:
         test rbx,rbx
         jz short L_88ce7
         mov rdi,rbx
-        call core_0d4cd
+        call word_split
         mov r12,rax
         mov rdi,rbx
         call net_88b08
@@ -3567,7 +3567,7 @@ entry_08:
         cmp byte [rel d_89489],0x0
         jz short L_890ca
         mov rbx,rdi
-        call core_0d4cd
+        call word_split
         test rax,rax
         jz short L_890bc
         push rax
@@ -3716,7 +3716,7 @@ entry_03:
         cmp byte [rel d_89489],0x0
         jz near L_8929c
         mov rdi,rbx
-        call core_0d4cd
+        call word_split
         push rax
         mov rdi,rbx
         lea rsi,[rel d_89517]
@@ -3766,12 +3766,12 @@ entry_04:
         cmp byte [rel d_89489],0x0
         jz short L_89333
         mov rbx,rdi
-        call core_0d4cd
+        call word_split
         test rax,rax
         jz short L_89325
         mov r12,rax
         mov rdi,r12
-        call core_0d4cd
+        call word_split
         mov r13,rax
         test r13,r13
         jnz short L_892db

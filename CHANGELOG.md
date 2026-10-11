@@ -3,6 +3,10 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.0.57** (11 October 2026) - names only; the same bytes. NOT pushed unsealed.
+  - The core of the kernel read to the end: 60 functions, the 26 gates of the core, the 15
+    gates into the suits - each named for what it does. 412 functions of the extension and
+    the suits are still only placed.
 - **v3.0.56** (11 October 2026) - names only; the same bytes. NOT pushed unsealed.
   - No `fn_` is left in the kernel and the suits: about 90 more functions named by what they
     do (the console, serial port, PS/2, ATA, SHA-256, Ed25519, the cabinet's put and remove,
