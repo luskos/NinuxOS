@@ -1,0 +1,9 @@
+# q_v3_tunewords.txt - v3.0.62: the words of tune are found again (their table held bare addresses)
+qemu -smp 2 -m 512M
+waitlog [chain] the system started 90
+wait 1
+type tune safe
+wait 3
+type tune nonsense
+wait 3
+snap w01_words

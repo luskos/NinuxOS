@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.0.61 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.0.62 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -96,7 +96,26 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
          question and keeps the answer for the object. Seen: a known program passes as before.
       **Not seen yet: the refusal itself inside a window** - the stranger has no icon on the
       desk (why: to find), so it was not started there. Until that is seen, 5 is open.
-- [ ] 9. Tuner and Puffer as suits of their own. Not begun.
+- [ ] 9. Tuner and Puffer as suits of their own. **v3.0.62, a first part:**
+      - **`tune volt N`** (the owner asked for it: a laptop's locked cores gain from less
+        voltage) - the cores and their cache N millivolts under, 0 to 150; `tune volt` alone
+        says what is set; not kept after the machine is switched off, so a value too low
+        costs one restart. Through MSR 0x150 (Intel, 4th generation on). Refused on a virtual
+        machine, on another processor, and where the firmware locked the voltage (MSR 0x194
+        bit 20). **Seen in QEMU only that it refuses; the writing itself is for the owner to
+        try on the Y520: `tune volt 50`, then on by 10 while `bench` and work stay steady.**
+      - **A fault of v3.0.49 found and mended**: the suit k_tools held 21 bare addresses in
+        three tables (the five words of `tune`, the texts of `keyboard test`) and one in the
+        code of `update`. Code put in before them (`lolz`, v3.0.49) moved what they aimed at:
+        `tune auto | max | safe | min | off` were not known from v3.0.49 to v3.0.61. They are
+        names now and move with the code (test/qemu/q_v3_tunewords.txt). With that the suit
+        can be cut.
+      - Still to do: the cut itself. Room: the slot of k_tools is 0x30000 - 0x3F000 and the
+        suit takes 42 KB of it; without Tuner and Puffer it is about 25 KB, so k_tuner can
+        stand at 0x38000 and k_puffer at 0x3C000 inside the same slot - no new memory. Needs:
+        what each of the three reaches from its entries (functions and data), the helpers
+        two of them share written into both, a loader for suits 4 and 5 (suit_load has
+        tables for four), the gates of `tune`, `puffer` and of the desk turned to them.
 - [x] 10. **Done in v3.0.61 - and to be kept true:** when a function named "by its use" or "by its text" is read to its end and turns out to be something else, its line in tools/kdis/renames.txt is set right (five were, on the way: guard_tables, pt_too_big, pt_break_continue, usb_boot_command, the first point_from_bytes).
 - [x] 10. **Where it stands, v3.0.61:** every function of the kernel and of the four suits has a name for what it does - the last 62 named from their bodies (Photon's tables, Tuner, the network's ARP, IP, TCP and DHCP, HD Audio, update's check of an image). Where a comment in renames.txt begins with 'by its use' or 'by its text' the body was not read to its end. **0 functions are still placed and not read**: none.
 - [ ] 10. (as it stood in v3.0.60:) **** the larger functions named from their beginning, what they call and who calls them (74): the loader, the multiplexer's windows, the old PyTon's statements, the network (ARP, IP, TCP, DHCP, Meta Net), update, sound, USB transfers. The project now goes to GitHub sealed (branch sealed). **62 functions are still placed and not read**: tools 15, net 13, photon 11, sysop 5, sound 5, subgpu 2, usb1 2, loader 1, pt 1, machine 1, smp 1, install 1, usb 1, update 1, files 1, ehci 1.

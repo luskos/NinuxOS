@@ -1241,12 +1241,12 @@ L_31293:
         jz short L_312ac
         cmp al,0x2f
         jz short L_312ac
-        mov [rcx+0x315e8],al
+        mov [rcx+d_315e8],al
         inc ecx
         cmp ecx,0x10
         jc short L_31293
 L_312ac:
-        mov byte [rcx+0x315e8],0x0
+        mov byte [rcx+d_315e8],0x0
         mov byte [rel d_31611],0x0
         cmp ecx,0x10
         jnc short L_312cd
@@ -3378,15 +3378,25 @@ d_34380:
 d_34388:
         db 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
 d_34390:
-        db 0x30, 0x44, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x43, 0x44, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00
-        db 0x56, 0x44, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x69, 0x44, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00
-        db 0x7C, 0x44, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x8F, 0x44, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00
-        db 0xA2, 0x44, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0xB5, 0x44, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00
+        ; v3.0.62: these were bare addresses; written as names so that they move with the code
+        dq d_34410 + 0x20
+        dq d_34410 + 0x33
+        dq d_34410 + 0x46
+        dq d_34410 + 0x59
+        dq d_34410 + 0x6c
+        dq d_34410 + 0x7f
+        dq d_34410 + 0x92
+        dq d_34410 + 0xa5
 d_343d0:
-        db 0xC8, 0x44, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0xDC, 0x44, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00
-        db 0xDC, 0x44, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0xE5, 0x44, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00
-        db 0xF2, 0x44, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0xDC, 0x44, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00
-        db 0xFE, 0x44, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0xFE, 0x44, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00
+        ; v3.0.62: these were bare addresses; written as names so that they move with the code
+        dq d_34410 + 0xb8
+        dq d_34410 + 0xcc
+        dq d_34410 + 0xcc
+        dq d_34410 + 0xd5
+        dq d_34410 + 0xe2
+        dq d_34410 + 0xcc
+        dq d_34410 + 0xee
+        dq d_34410 + 0xee
 d_34410:
         times 32 db 0x00
         db '  1 processor     ', 0
@@ -4107,6 +4117,11 @@ L_35139:
         call shell_same_word
         test eax,eax
         jnz short L_351e9
+        lea rsi,[rel tv_word]           ; v3.0.62: tune volt N
+        mov rdi,rbx
+        call shell_same_word
+        test eax,eax
+        jnz near tune_volt
         mov rdi,rbx
         call tune_word
         cmp eax,0xffffffffffffffff
@@ -5024,9 +5039,12 @@ d_35f30:
 d_35f38:
         db 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
 d_35f40:
-        db 0x63, 0x64, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x67, 0x64, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00
-        db 0x6C, 0x64, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x70, 0x64, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00
-        db 0x75, 0x64, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00
+        ; v3.0.62: these were bare addresses; written as names so that they move with the code
+        dq d_36417 + 0x4c
+        dq d_36417 + 0x50
+        dq d_36417 + 0x55
+        dq d_36417 + 0x59
+        dq d_36417 + 0x5e
 d_35f68:
         db 0x00, 0x00, 0x00, 0x00
 d_35f6c:
@@ -5268,6 +5286,7 @@ d_368ee:
         db 'tune                     the charts (in graphics)', 10
         db 'tune auto|max|safe|min|off   the mode: auto = the EMA cross, max = turbo, safe = no turbo', 10
         db 'tune limit N             the temperature limit, degrees C', 10
+        db 'tune volt [N]            the cores N millivolts under their voltage (0 - 150; 0 = as it was); alone: what is set', 10
         db 'tune boot auto|max|off   the mode at every start (maint)', 10
         db 'tune board ignore|obey   the board', 39, 's PROCHOT line (a laptop without battery is held down by it; maint)', 10, 0
         db 0x90, 0x90, 0x90
@@ -6584,3 +6603,141 @@ d_3a088:
 d_3a0a9:
         db 'user add NAME LEVEL   (maint; LEVEL = 18, 16, 12, 7 or 0)     user del NAME     login on | off', 10, 0
         db 0x90, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90
+
+; ---- v3.0.62: tune volt N - the cores run under their voltage (undervolting) --------------------
+; A processor whose speed cannot be raised (a laptop's, with its multiplier locked) still gains
+; from less voltage: less heat at the same work, so it holds its top speed longer before the
+; temperature takes it down. Intel processors from the fourth generation on take an offset to
+; their voltage through MSR 0x150: the planes 0 (the cores) and 2 (their cache) are given the
+; same one here. The offset counts in 1/1024 V; 11 bits with a sign, from bit 21.
+;       tune volt         what is set now
+;       tune volt N       N millivolts under (0 - 150); 0 puts it back
+; It is not kept: switching the machine off puts everything back, so a value that was too low
+; (the machine stops, or starts again by itself) costs one restart and nothing more. Nothing is
+; tried where it cannot be: not an Intel processor of that kind, a virtual machine, or a
+; firmware that has locked the voltage (bit 20 of MSR 0x194).
+tune_volt:                              ; r12 = what follows the word (0: nothing)
+        xor eax,eax
+        cpuid
+        cmp ebx,0x756e6547              ; "GenuineIntel"
+        jnz near tv_not_here
+        cmp edx,0x49656e69
+        jnz near tv_not_here
+        cmp ecx,0x6c65746e
+        jnz near tv_not_here
+        mov eax,0x1
+        cpuid
+        bt ecx,31                       ; a virtual machine
+        jc near tv_not_here
+        mov edx,eax
+        shr edx,0x8
+        and edx,0xf
+        cmp edx,0x6
+        jnz near tv_not_here
+        mov edx,eax
+        shr edx,0x4
+        and edx,0xf
+        shr eax,0xc
+        and eax,0xf0
+        or eax,edx
+        cmp eax,0x3c                    ; the fourth generation (Haswell) and on
+        jc near tv_not_here
+        mov ecx,0x194
+        rdmsr
+        bt eax,20                       ; the firmware has locked the voltage
+        jc near tv_locked
+        test r12,r12
+        jz near tv_show
+        cmp byte [r12],0x0
+        jz near tv_show
+        mov rdi,r12
+        cmp byte [rdi],'-'
+        jnz tv_number
+        inc rdi
+tv_number:
+        call number_read
+        test rdx,rdx
+        jz near tv_usage
+        cmp rax,150
+        ja near tv_usage
+        mov [rel tv_asked],rax
+        shl rax,10                      ; millivolts into 1/1024 V
+        xor edx,edx
+        mov ecx,1000
+        div rcx
+        neg eax
+        and eax,0x7ff
+        shl eax,21
+        mov ebx,eax
+        mov edx,0x80000011              ; write, plane 0: the cores
+        mov ecx,0x150
+        wrmsr
+        mov eax,ebx
+        mov edx,0x80000211              ; write, plane 2: their cache
+        mov ecx,0x150
+        wrmsr
+        call tv_read
+        mov rcx,[rel tv_asked]
+        sub rcx,rax
+        cmp rcx,0x2                     ; (the rounding may cost a millivolt)
+        jc tv_show
+        cmp rcx,-1
+        jz tv_show
+        lea rdi,[rel tv_says_refused]
+        call api_print
+tv_show:
+        lea rdi,[rel tv_says_now]
+        call api_print
+        call tv_read
+        mov rdi,rax
+        call print_number
+        lea rdi,[rel tv_says_now_2]
+        call api_print
+        jmp near L_35306
+tv_read:                                ; rax = how many millivolts under the cores are now
+        xor eax,eax
+        mov edx,0x80000010              ; read, plane 0
+        mov ecx,0x150
+        wrmsr
+        mov ecx,0x150
+        rdmsr
+        sar eax,21
+        neg eax
+        jns tv_read_scale
+        xor eax,eax                     ; (over, not under: said as 0)
+tv_read_scale:
+        imul eax,eax,1000
+        add eax,512
+        shr eax,10
+        retq
+tv_not_here:
+        lea rdi,[rel tv_says_not_here]
+        jmp tv_say
+tv_locked:
+        lea rdi,[rel tv_says_locked]
+        jmp tv_say
+tv_usage:
+        lea rdi,[rel tv_says_usage]
+tv_say:
+        call api_print
+        jmp near L_35306
+        align 8, db 0
+tv_asked:
+        dq 0
+tv_word:
+        db 'volt', 0
+tv_says_now:
+        db 'tune volt: the cores and their cache run ', 0
+tv_says_now_2:
+        db ' mV under their voltage. It lasts until the machine is switched off.', 10
+        db 'If the machine stops or starts again by itself, that was too low: use less.', 10, 0
+tv_says_refused:
+        db 'tune volt: the processor did not take that value (its firmware may forbid it).', 10, 0
+tv_says_not_here:
+        db 'tune volt: only on a real machine with an Intel processor of the 4th generation or newer.', 10, 0
+tv_says_locked:
+        db 'tune volt: the firmware of this machine has locked the voltage; it cannot be changed from here.', 10, 0
+tv_says_usage:
+        db 'tune volt N   N = millivolts under, 0 to 150 (0 = as it was). Begin with 50, go on by 10;', 10
+        db '              `tune volt` alone says what is set. Not kept after the machine is switched off.', 10, 0
+

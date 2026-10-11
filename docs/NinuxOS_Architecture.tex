@@ -1,4 +1,4 @@
-% NinuxOS_Architecture.tex - the system and the files of the project, as of v3.0.61.
+% NinuxOS_Architecture.tex - the system and the files of the project, as of v3.0.62.
 % Written anew on 10 October 2026 from the running system and its disk image; the old
 % document was lost with the disk.   pdflatex NinuxOS_Architecture.tex  (twice, for the contents)
 \documentclass[11pt,a4paper]{article}
@@ -16,7 +16,7 @@
 \setlist{itemsep=2pt,topsep=4pt}
 
 \title{NinuxOS\\[4pt]\large Architecture of the system and of the project\\[2pt]
-\normalsize project version 3.0.61 \quad (the system on the disk: the v2.9.59 kernel)}
+\normalsize project version 3.0.62 \quad (the system on the disk: the v2.9.59 kernel)}
 \author{}
 \date{10 October 2026}
 
@@ -940,6 +940,10 @@ brought back and carried on (October 2026). The conversations themselves are kep
 \item The tables of the shell's commands and of the functions programs are handed lie in the
       core. New commands are therefore asked of \texttt{shell\_more} (in the extension) when a
       word is not in the table; new services are new numbers of existing functions.
+\item A suit may hold bare addresses of its own data (tables of words). Code put in before
+      them moves what they aim at; such a table must be written as names first
+      (\texttt{dq d\_36417 + 0x4c}). Found in v3.0.62, after it had broken the words of
+      \cmd{tune} since v3.0.49.
 \item A name is given to a function when it is understood, one line in
       \file{tools/kdis/renames.txt}; the bytes must stay the same.
 \end{itemize}

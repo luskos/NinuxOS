@@ -1,0 +1,11 @@
+# q_v3_volt.txt - v3.0.62: `tune volt` where it cannot be done (a virtual machine): it must say so and touch nothing
+qemu -smp 2 -m 512M
+waitlog [chain] the system started 90
+wait 1
+type tune volt 50
+wait 3
+type tune volt
+wait 3
+type tune help
+wait 3
+snap t01_volt
