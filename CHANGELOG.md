@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.1.01** (11 October 2026)
+  - The system's own programs (copycat, calc, chronos, notepad, paint) stand in the drawer `system`; "System programs" in the taskbar's menu of Desk2 opens it. Not seen yet. Seen working: the desk first, the Windows key twice, Alt + E. The owner's conversations with DeepSeek catalogued beside the project (Ninux/deepseek).
 - **v3.1.00** (11 October 2026)
   - `apps/places.txt`: the build puts what need not stand at the top of the cabinet into a drawer - the top has 63 places and was full; 57 now. A list of 22 tasks of protection in TODO (T69 - T90).
 - **v3.0.99** (11 October 2026)

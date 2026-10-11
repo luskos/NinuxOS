@@ -609,6 +609,15 @@ def _do(act):
         drawer = -1
         _collect()
         _all()
+    elif act == "programs":             # v3.1.01 (T23): the system's own programs stand in the drawer `system`, not on the desk
+        n = cabinet_top()
+        i = 0
+        while i < n:
+            if ob_meta(i, "name") == "system" and ob_meta(i, "type") == "cabinet":
+                drawer = i
+            i = i + 1
+        _collect()
+        _all()
     elif act == "shell":
         return 1
     elif act == "english":              # v3.0.98: the way back from a language one cannot read; never translated
@@ -697,8 +706,8 @@ def _click(mx, my):
                 _turn(page + 1)
             return 0
         if mx < 40:
-            _menu(8, sh - TB - 214, ["Settings", "Files", "All at once: 4", "All at once: 9", "The shell", "English", "Restart", "Shut down"],
-                  ["settings", "files", "split4", "split9", "shell", "english", "restart", "off"], -1)
+            _menu(8, sh - TB - 238, ["System programs", "Settings", "Files", "All at once: 4", "All at once: 9", "The shell", "English", "Restart", "Shut down"],
+                  ["programs", "settings", "files", "split4", "split9", "shell", "english", "restart", "off"], -1)
             return 0
         if mx < 72:
             return 1
