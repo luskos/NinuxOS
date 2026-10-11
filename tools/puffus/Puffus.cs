@@ -257,10 +257,20 @@ class PuffusForm : Form
                     continue;
                 }
                 volumes.Add(v);
-                if (!Native.Control(v, Native.FSCTL_LOCK_VOLUME))
-                    throw new Exception("drive " + letter + " of the stick is in use - close what has it open and try again.");
-                Native.Control(v, Native.FSCTL_DISMOUNT_VOLUME);
-                worker.ReportProgress(0, "Drive " + letter + " locked and dismounted.");
+                // Windows itself often holds a drive of a stick for some seconds after it was put in (its
+                // search, its guard against viruses, a window of Explorer): asked again for five seconds;
+                // if it is still held the drive is taken away all the same - what holds it loses it, and
+                // the stick is to be written over anyway.
+                bool locked = false;
+                for (int attempt = 0; attempt < 10 && !locked; attempt++)
+                {
+                    locked = Native.Control(v, Native.FSCTL_LOCK_VOLUME);
+                    if (!locked) System.Threading.Thread.Sleep(500);
+                }
+                if (!Native.Control(v, Native.FSCTL_DISMOUNT_VOLUME) && !locked)
+                    throw new Exception("drive " + letter + " of the stick is in use and Windows does not let go of it - close what has it open and try again.");
+                worker.ReportProgress(0, locked ? "Drive " + letter + " locked and dismounted."
+                                                : "Drive " + letter + " was held by another program: taken away from it.");
             }
 
             SafeFileHandle h = Native.CreateFile("\\\\.\\PhysicalDrive" + u.Index, Native.GENERIC_READ | Native.GENERIC_WRITE,
