@@ -1238,6 +1238,7 @@ ff76e579	kernel/suits/Sound.kasm	2	yes	Intel HD Audio
 c0af8d08	kernel/suits/Sound.kasm	2	yes	Playing.\n
 5584053d	kernel/suits/Sound.kasm	2	yes	Sound: 
 4b9b4ae4	kernel/suits/Sound.kasm	2	yes	That WAV can't be played yet: it must be 48000 Hz, 16 bits, stereo, not compressed.\n
+af2a8874	kernel/suits/Tools.kasm	1	yes	    of that its cores:               
 9caa58cc	kernel/suits/Tools.kasm	1	yes	   (no object here says  meta:  in its META yet)\n
 ea19fce4	kernel/suits/Tools.kasm	1	yes	   <- a battery\n
 790d98f1	kernel/suits/Tools.kasm	1	yes	   <- a device on I2C that speaks HID (touchpad, touch screen)\n
@@ -1270,18 +1271,35 @@ d6261f8b	kernel/suits/Tools.kasm	1	yes	  Linux swap
 1ea0cddb	kernel/suits/Tools.kasm	1	yes	  Microsoft kept 
 3369ac6d	kernel/suits/Tools.kasm	1	yes	  Windows data   
 4efa15f8	kernel/suits/Tools.kasm	1	yes	  Windows rescue 
+78304571	kernel/suits/Tools.kasm	1	yes	  and carried out 
 7dc39916	kernel/suits/Tools.kasm	1	yes	  another kind        
 ade6db79	kernel/suits/Tools.kasm	1	yes	  changed  the kernel
 fa062276	kernel/suits/Tools.kasm	1	yes	  controller settings 
 f3a5a116	kernel/suits/Tools.kasm	1	yes	  from sector 
+64cb0100	kernel/suits/Tools.kasm	1	yes	  its execution units: 
+6f705cea	kernel/suits/Tools.kasm	1	yes	  its registers at 
+7fe5307f	kernel/suits/Tools.kasm	1	yes	  memory the firmware kept for it: 
 f3a18e15	kernel/suits/Tools.kasm	1	yes	  the controller did not give its settings\n
+d5c1df0c	kernel/suits/Tools.kasm	1	yes	  the core the shell runs on ran 
+1a71abb2	kernel/suits/Tools.kasm	1	yes	  the memory, counted by itself:     
+432ed8b5	kernel/suits/Tools.kasm	1	yes	  the processor, counted by itself:  
+f98ba109	kernel/suits/Tools.kasm	1	yes	  the screen, the disks and the board, taken as 12 W - an estimate, not measured: 
+8b29ffc9	kernel/suits/Tools.kasm	1	yes	  the whole machine, about: 
 ecf9b5bc	kernel/suits/Tools.kasm	1	yes	 (of those kept) does not fit the one before it - a line was changed or removed.\n
 3e3863d1	kernel/suits/Tools.kasm	1	yes	 (translate ON)\n
 cf3f71b2	kernel/suits/Tools.kasm	1	yes	 (translate off)\n
+e2543b39	kernel/suits/Tools.kasm	1	yes	 - AMD's\n
+5d602232	kernel/suits/Tools.kasm	1	yes	 - Intel's, built into the processor\n
+6b21d364	kernel/suits/Tools.kasm	1	yes	 - NVIDIA's: not to be reached without its maker's driver\n
 a3204cb3	kernel/suits/Tools.kasm	1	yes	 - its size differs from the place this disk keeps for it: that needs\n           one last 'install' (builds since v2.9.11 keep the same place).\n
+55cf2f6f	kernel/suits/Tools.kasm	1	yes	 - of a maker not known here\n
 49c0a5c1	kernel/suits/Tools.kasm	1	yes	 - what was made since that update will be gone ... 
+c4fbb416	kernel/suits/Tools.kasm	1	yes	 MHz on average)\n
+363d1413	kernel/suits/Tools.kasm	1	yes	 W on average\n
 b76b4430	kernel/suits/Tools.kasm	1	yes	 frames / s\n
 02fc614f	kernel/suits/Tools.kasm	1	yes	 lines / s\n
+e838aafc	kernel/suits/Tools.kasm	1	yes	 million cycles (
+db7392ec	kernel/suits/Tools.kasm	1	yes	 million instructions\n
 f0149b07	kernel/suits/Tools.kasm	1	yes	 million loops / s\n
 c32ba982	kernel/suits/Tools.kasm	1	yes	 ms (less is better)\n
 f6b709e2	kernel/suits/Tools.kasm	1	yes	 names said. (`acpi` alone: which of the ones NinuxOS has no driver for are there.)\n
@@ -1291,7 +1309,10 @@ b6a160af	kernel/suits/Tools.kasm	1	yes	 written since the first). The last ones:
 0afb5be1	kernel/suits/Tools.kasm	1	yes	'  Windows recovery    
 41ebe26b	kernel/suits/Tools.kasm	2	yes	' (type:
 97385b90	kernel/suits/Tools.kasm	1	yes	). It has an icon on the desktop.\n
+c36195b1	kernel/suits/Tools.kasm	1	yes	, its window of memory at 
+03c368bb	kernel/suits/Tools.kasm	1	yes	>the ninth generation (Coffee Lake) - the one kernels in PyTon are to be written for first\n
 a73914c7	kernel/suits/Tools.kasm	1	yes	A backup is kept on this disk: 
+1bbbbae0	kernel/suits/Tools.kasm	1	yes	A graphics chip, 
 9896018a	kernel/suits/Tools.kasm	1	yes	A number and Enter starts it - only Enter goes back: 
 d05287e0	kernel/suits/Tools.kasm	1	yes	A person's password
 c9b2917d	kernel/suits/Tools.kasm	1	yes	At the screen now: 
@@ -1309,6 +1330,7 @@ da644763	kernel/suits/Tools.kasm	1	yes	Done. Now: restart\n
 cc069309	kernel/suits/Tools.kasm	1	yes	FORCE
 442649a3	kernel/suits/Tools.kasm	1	yes	First a backup of the system as it is now (the last sectors of the disk) ... 
 8535bb87	kernel/suits/Tools.kasm	1	yes	Five people are known by now: `user del NAME` first.\n
+80fb5a63	kernel/suits/Tools.kasm	1	yes	Fthe twelfth generation (Alder Lake): other instructions than the ninth\n
 d0256c56	kernel/suits/Tools.kasm	1	yes	If the lines above say it was written: take the stick out and start from the disk.\nThen the stick is a second copy of the same machine: keep it put away, or `puffer GO` over it.\n
 f8edd9f7	kernel/suits/Tools.kasm	1	yes	Kept. With `login on` the start asks who it is.\n
 11e84eb0	kernel/suits/Tools.kasm	1	yes	Lines 7 and 8 alike = shared work is not shared (see 'cores'). Also: sgpu bench, sgpu ptest.\n
@@ -1326,6 +1348,7 @@ f2d9b550	kernel/suits/Tools.kasm	1	yes	Nothing was written. To update WITHOUT a 
 cbc1e6b9	kernel/suits/Tools.kasm	1	yes	Once more, to be sure:
 a405e5b9	kernel/suits/Tools.kasm	1	yes	Press keys on the BUILT-IN keyboard: every byte it sends is shown here.\nOn the USB keyboard: 1 reset it  2 tell it to send  3 flip 'translate'\n  4 code set 2  5 code set 1  ESC end (or a minute). Nothing shown = it is silent.\n
 207f925e	kernel/suits/Tools.kasm	1	yes	Refreshing: what you made and set is taken away ...\n
+4a3c2b9a	kernel/suits/Tools.kasm	1	yes	Since the start, 
 0b332c61	kernel/suits/Tools.kasm	1	yes	THIS SYSTEM WAS UPROOTED: it lives on from the stick (or where that was rooted).\nIt is sealed: the desktop and programs do not start here. Two ways on (after `maint`):\n  root here     the stick was lost - this is the living system again\n  uproot BURN   the move went well - everything of yours here is wiped, a fresh machine\n\n
 21cbcc53	kernel/suits/Tools.kasm	1	yes	That person is no longer known.\n
 adcd8c0e	kernel/suits/Tools.kasm	1	yes	The backup made before this update was started is kept as it is.\n
@@ -1352,6 +1375,7 @@ a988ae1c	kernel/suits/Tools.kasm	1	yes	The disk could not be read.\n
 a2513b65	kernel/suits/Tools.kasm	1	yes	Welcome, 
 35340d53	kernel/suits/Tools.kasm	2	yes	Your name:
 24b06c4e	kernel/suits/Tools.kasm	1	yes	Your password:
+73865805	kernel/suits/Tools.kasm	1	yes	Ythe ninth generation (Kaby Lake) - the one kernels in PyTon are to be written for first\n
 fabe93d3	kernel/suits/Tools.kasm	1	log	[bench] NinuxOS performance:\n
 39719c77	kernel/suits/Tools.kasm	1	log	[meta] a program's open socket, full screen\n
 77f6e196	kernel/suits/Tools.kasm	1	log	[meta] the Photon engine\n
@@ -1362,8 +1386,10 @@ fabe93d3	kernel/suits/Tools.kasm	1	log	[bench] NinuxOS performance:\n
 d022ab25	kernel/suits/Tools.kasm	1	log	[shot] there is no graphics screen to keep.\n
 3f96fca7	kernel/suits/Tools.kasm	1	yes	`root` is typed on the machine that was started from the uprooted stick.\n(Here: `root here` says the stick was lost and this is the living system again.)\n
 52450467	kernel/suits/Tools.kasm	1	yes	a WRONG password at the login
+264d8ce7	kernel/suits/Tools.kasm	1	yes	a generation not in the list here\n
 18eb9df8	kernel/suits/Tools.kasm	1	yes	build refresh keep media      back to a new build's state; your pictures, sounds, texts, pages stay\nbuild refresh discard media   the same, and they go too                     (both: maint)\n
 7b62ad52	kernel/suits/Tools.kasm	1	yes	build refresh: back to how a new build starts
+137e6457	kernel/suits/Tools.kasm	1	yes	chips: no graphics chip was found on the PCI bus.\n
 95203112	kernel/suits/Tools.kasm	1	yes	data:a file brought in from a USB stick (files get)
 c1bbc416	kernel/suits/Tools.kasm	1	yes	data:a picture of the screen (PrtSc)
 4caea012	kernel/suits/Tools.kasm	1	yes	data:the people this machine knows
@@ -1417,11 +1443,15 @@ e44c3fd2	kernel/suits/Tools.kasm	1	yes	update: this disk (or partition) has no r
 7f6a6fa9	kernel/suits/Tools.kasm	1	yes	uprooting failed: nothing moved
 c7ca636a	kernel/suits/Tools.kasm	1	yes	uprooting: this system goes onto a stick
 40d04c97	kernel/suits/Tools.kasm	1	yes	user add NAME LEVEL   (maint; LEVEL = 18, 16, 12, 7 or 0)     user del NAME     login on | off\n
+ee932280	kernel/suits/Tools.kasm	1	yes	work: this processor does not count its energy and its work (it is not an Intel Core of the fourth generation or newer, or this is a machine inside a machine).\n
 12c28a86	kernel/suits/Tools.kasm	1	yes	  NinuxOS             
+e8b4d293	kernel/suits/Tools.kasm	1	yes	Љthe eleventh generation (Ice Lake)\n
 c6e38f19	kernel/suits/Tools.kasm	1	yes	Ћ  Linux LVM           
 8f2e0bef	kernel/suits/Tools.kasm	1	yes	п  EFI system          
 632f38bf	kernel/suits/Tools.kasm	1	yes	ѓ  Linux               
+68f816b6	kernel/suits/Tools.kasm	1	yes	љthe twelfth generation (Tiger Lake): other instructions than the ninth\n
 7a28a3f3	kernel/suits/Tools.kasm	1	yes	‚  Linux swap          
+bc951d6e	kernel/suits/Tools.kasm	1	yes	›the ninth generation (Comet Lake) - the one kernels in PyTon are to be written for first\n
 f95c0e76	kernel/suits/Tuner.kasm	1	yes	   now x
 906a61e5	kernel/suits/Tuner.kasm	1	yes	  nothing the processor reports
 919d8b3d	kernel/suits/Tuner.kasm	1	yes	 C   limit 

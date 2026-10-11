@@ -1,4 +1,4 @@
-% NinuxOS_Architecture.tex - the system and the files of the project, as of v3.1.05.
+% NinuxOS_Architecture.tex - the system and the files of the project, as of v3.1.06.
 % Written anew on 10 October 2026 from the running system and its disk image; the old
 % document was lost with the disk.   pdflatex NinuxOS_Architecture.tex  (twice, for the contents)
 \documentclass[11pt,a4paper]{article}
@@ -16,7 +16,7 @@
 \setlist{itemsep=2pt,topsep=4pt}
 
 \title{NinuxOS\\[4pt]\large Architecture of the system and of the project\\[2pt]
-\normalsize project version 3.1.05 \quad (the system on the disk: the v2.9.59 kernel)}
+\normalsize project version 3.1.06 \quad (the system on the disk: the v2.9.59 kernel)}
 \author{}
 \date{10 October 2026}
 
@@ -1299,6 +1299,16 @@ through a latch, rows that are banks of the same owner) and then walks the row o
 tick, doing each element's work and writing the result into its nest. The elements of the kinds
 11 to 14 work whole banks of data, a word at a time, where they lie. The words \cmd{parts} and
 \cmd{acpi devices} are entries 22 and 21 of the suit \texttt{k\_tools} since v3.1.05 and v3.1.04.
+
+\subsection{Work and energy; the graphics chips (v3.1.06)}\label{sec:work}
+
+\texttt{work\_start} (called from \texttt{desk\_first}) looks whether the processor counts its own
+energy (RAPL, the registers \texttt{0x606}, \texttt{0x611}, \texttt{0x639}, \texttt{0x619}) and work
+(\texttt{0xE8}, the fixed counter \texttt{0x309}); \texttt{work\_sample}, called every round of the
+multiplexer and while the shell waits, adds what the 32-bit energy registers gained every ten
+seconds. The word \cmd{work} is entry 23 of \texttt{k\_tools}, \cmd{chips} entry 24: it goes through
+the display classes of the PCI bus with \texttt{pci\_find\_class} and reads only settings.
+\file{test/vatman/bench.py} measures rows and circuits the ways Vatman could work them.
 
 \section{What is not known yet}\label{sec:open}
 

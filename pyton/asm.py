@@ -1411,6 +1411,7 @@ def assemble(stmts, include=()):
                 S['moved'] = True
             s[2], s[3] = v, placed[i]
 
+    twice = set()
     for number in range(1, 200):
         S.update(bits=16, rel=False, sec=None, org=0, moved=False)
         S['pass'] = number
@@ -1428,6 +1429,10 @@ def assemble(stmts, include=()):
                     buf += b if b is not None else one(st, buf, base)
                 elif k == 'label':
                     v = (len(buf), S['sec'])
+                    if number == 1:             # a name that stands at two places would never come to rest
+                        if st[1] in twice:
+                            raise Wrong('the name %s stands at two places' % st[1])
+                        twice.add(st[1])
                     if sym.get(st[1]) != v:
                         sym[st[1]] = v
                         S['moved'] = True

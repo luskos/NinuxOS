@@ -36,6 +36,8 @@ suit_start:
         dq entry_20
         dq entry_21                     ; v3.1.04: `acpi devices` - the reader of AML, out of the kernel
         dq entry_22                     ; v3.1.05: `parts` - the partitions of a SATA disk, out of the kernel
+        dq entry_23                     ; v3.1.06: `work` - how much work was done, how much current it took
+        dq entry_24                     ; v3.1.06: `chips` - the graphics chips of this machine
 [bits 64]
 
 suit_table_end:
@@ -5229,3 +5231,382 @@ parts_guids:
         dd 0xE6D6D379
         db '  Linux LVM      ', 0
         dd 0
+
+; ---- v3.1.06: `work` - how much work was done and how much current it took (T94) -------------------
+; What the kernel has counted since the start (kernel/New.kasm: work_start, work_sample), said:
+; the energy of the processor in joules, watt-hours and watts on average; the cycles and the
+; instructions of the core the shell runs on; and, said as an estimate, the rest of the machine.
+WORK_REST equ 12                        ; watts the screen, the disks and the board are taken to use: an average, not measured
+
+entry_23:
+        add rsp,0x8
+        cmp byte [rel work_on],0x0
+        jnz short work_have
+        lea rdi,[rel work_says_none]
+        call api_print
+        jmp near L_0b044
+work_have:
+        call work_sample_now
+        mov rax,[rel clock_ticks]
+        xor edx,edx
+        mov ecx,100
+        div rcx
+        test rax,rax
+        jnz short work_seconds
+        inc rax
+work_seconds:
+        mov [rel work_secs],rax
+        lea rdi,[rel work_says_since]
+        call api_print
+        mov rdi,[rel work_secs]
+        call print_number
+        lea rdi,[rel work_says_seconds]
+        call api_print
+        lea rdi,[rel work_says_all]
+        call api_print
+        mov rdi,[rel work_total]
+        call work_energy
+        mov rax,[rel work_wh]
+        mov [rel work_sum],rax
+        cmp byte [rel work_more],0x0
+        jz short work_cycles
+        lea rdi,[rel work_says_cores]
+        call api_print
+        mov rdi,[rel work_total+8]
+        call work_energy
+        lea rdi,[rel work_says_memory]
+        call api_print
+        mov rdi,[rel work_total+16]
+        call work_energy
+work_cycles:
+        mov ecx,0xe8
+        rdmsr
+        shl rdx,32
+        or rax,rdx
+        sub rax,[rel work_aperf0]
+        xor edx,edx
+        mov ecx,1000000
+        div rcx
+        mov [rel work_j],rax            ; millions of cycles
+        lea rdi,[rel work_says_core]
+        call api_print
+        mov rdi,[rel work_j]
+        call print_number
+        lea rdi,[rel work_says_cycles]
+        call api_print
+        mov rax,[rel work_j]
+        xor edx,edx
+        div qword [rel work_secs]
+        mov rdi,rax
+        call print_number
+        lea rdi,[rel work_says_mhz]
+        call api_print
+        test byte [rel work_on],0x2
+        jz short work_estimate
+        mov ecx,0x309
+        rdmsr
+        shl rdx,32
+        or rax,rdx
+        sub rax,[rel work_inst0]
+        xor edx,edx
+        mov ecx,1000000
+        div rcx
+        mov [rel work_j],rax
+        lea rdi,[rel work_says_did]
+        call api_print
+        mov rdi,[rel work_j]
+        call print_number
+        lea rdi,[rel work_says_instructions]
+        call api_print
+work_estimate:
+        lea rdi,[rel work_says_rest]
+        call api_print
+        mov rax,[rel work_secs]         ; WORK_REST watts for that many seconds, in thousandths of a watt-hour
+        imul rax,rax,WORK_REST*5
+        xor edx,edx
+        mov ecx,18
+        div rcx
+        add [rel work_sum],rax
+        call work_fixed
+        lea rdi,[rel work_says_wh]
+        call api_print
+        lea rdi,[rel work_says_sum]
+        call api_print
+        mov rax,[rel work_sum]
+        call work_fixed
+        lea rdi,[rel work_says_wh]
+        call api_print
+        jmp near L_0b044
+
+work_digit:                             ; al = 0 .. 9, said
+        add al,'0'
+        movzx edi,al
+        jmp near api_put_letter
+
+work_fixed:                             ; rax = thousandths: said as N.NNN
+        xor edx,edx
+        mov ecx,1000
+        div rcx
+        mov [rel work_part],rdx
+        mov rdi,rax
+        call print_number
+        mov edi,'.'
+        call api_put_letter
+        mov rax,[rel work_part]
+        xor edx,edx
+        mov ecx,100
+        div rcx
+        mov [rel work_part],rdx
+        call work_digit
+        mov rax,[rel work_part]
+        xor edx,edx
+        mov ecx,10
+        div rcx
+        mov [rel work_part],rdx
+        call work_digit
+        mov rax,[rel work_part]
+        jmp short work_digit
+
+work_energy:                            ; rdi = what the processor counted, in its units: joules, watt-hours, watts
+        mov cl,[rel work_unit]
+        shr rdi,cl
+        mov [rel work_j],rdi
+        call print_number
+        lea rdi,[rel work_says_j]
+        call api_print
+        mov rax,[rel work_j]            ; joules * 1000 / 3600
+        lea rax,[rax+rax*4]
+        xor edx,edx
+        mov ecx,18
+        div rcx
+        mov [rel work_wh],rax
+        call work_fixed
+        lea rdi,[rel work_says_wh_and]
+        call api_print
+        mov rax,[rel work_j]            ; tenths of a watt
+        lea rax,[rax+rax*4]
+        add rax,rax
+        xor edx,edx
+        div qword [rel work_secs]
+        xor edx,edx
+        mov ecx,10
+        div rcx
+        mov [rel work_part],rdx
+        mov rdi,rax
+        call print_number
+        mov edi,'.'
+        call api_put_letter
+        mov rax,[rel work_part]
+        call work_digit
+        lea rdi,[rel work_says_w]
+        jmp near api_print
+
+        align 8, db 0
+work_secs:
+        dq 0
+work_j:
+        dq 0
+work_wh:
+        dq 0
+work_sum:
+        dq 0
+work_part:
+        dq 0
+work_says_none:
+        db 'work: this processor does not count its energy and its work (it is not an Intel Core of the fourth generation or newer, or this is a machine inside a machine).', 10, 0
+work_says_since:
+        db 'Since the start, ', 0
+work_says_seconds:
+        db ' seconds:', 10, 0
+work_says_all:
+        db '  the processor, counted by itself:  ', 0
+work_says_cores:
+        db '    of that its cores:               ', 0
+work_says_memory:
+        db '  the memory, counted by itself:     ', 0
+work_says_j:
+        db ' J = ', 0
+work_says_wh_and:
+        db ' Wh, ', 0
+work_says_w:
+        db ' W on average', 10, 0
+work_says_core:
+        db '  the core the shell runs on ran ', 0
+work_says_cycles:
+        db ' million cycles (', 0
+work_says_mhz:
+        db ' MHz on average)', 10, 0
+work_says_did:
+        db '  and carried out ', 0
+work_says_instructions:
+        db ' million instructions', 10, 0
+work_says_rest:
+        db '  the screen, the disks and the board, taken as 12 W - an estimate, not measured: ', 0
+work_says_wh:
+        db ' Wh', 10, 0
+work_says_sum:
+        db '  the whole machine, about: ', 0
+
+; ---- v3.1.06: `chips` - the graphics chips of this machine (T92, the first step) ---------------------
+; Kernels for the graphics chip written in PyTon begin with knowing the chip. This reads the
+; settings every device of the PCI bus keeps (nothing is written, no register of the chip itself
+; is touched): whose it is, which one, where its registers and its window of memory lie, and - for
+; Intel's - which generation its execution units are and how much memory the firmware kept for it.
+entry_24:
+        add rsp,0x8
+        mov qword [rel chips_found],0x0
+        mov qword [rel chips_class],0x0300ff
+        call chips_class_all
+        mov qword [rel chips_class],0x0302ff
+        call chips_class_all
+        mov qword [rel chips_class],0x0380ff
+        call chips_class_all
+        cmp qword [rel chips_found],0x0
+        jnz short chips_end
+        lea rdi,[rel chips_says_none]
+        call api_print
+chips_end:
+        jmp near L_0b044
+
+chips_class_all:                          ; every device of the class in chips_class
+        mov qword [rel chips_i],0x0
+chips_class_next:
+        mov edi,[rel chips_class]
+        mov esi,[rel chips_i]
+        call pci_find_class
+        test rax,rax
+        jz near chips_class_end
+        mov [rel chips_line],rax
+        inc qword [rel chips_i]
+        inc qword [rel chips_found]
+        mov edi,[rax]
+        xor esi,esi
+        call pci_read
+        mov [rel chips_id],eax
+        lea rdi,[rel chips_says_chip]
+        call api_print
+        mov edi,[rel chips_id]
+        and edi,0xffff
+        call print_hex_word
+        mov edi,':'
+        call api_put_letter
+        mov edi,[rel chips_id]
+        shr edi,0x10
+        call print_hex_word
+        mov eax,[rel chips_id]
+        lea rdi,[rel chips_says_intel]
+        cmp ax,0x8086
+        je short chips_whose
+        lea rdi,[rel chips_says_nvidia]
+        cmp ax,0x10de
+        je short chips_whose
+        lea rdi,[rel chips_says_amd]
+        cmp ax,0x1002
+        je short chips_whose
+        lea rdi,[rel chips_says_other]
+chips_whose:
+        call api_print
+        lea rdi,[rel chips_says_registers]
+        call api_print
+        mov rdi,[rel chips_line]
+        xor esi,esi
+        call pci_bar
+        mov rdi,rax
+        call print_hex
+        lea rdi,[rel chips_says_window]
+        call api_print
+        mov rdi,[rel chips_line]
+        mov esi,0x2
+        call pci_bar
+        mov rdi,rax
+        call print_hex
+        lea rdi,[rel chips_says_nl]
+        call api_print
+        cmp word [rel chips_id],0x8086
+        jne near chips_class_next
+        lea rdi,[rel chips_says_units]
+        call api_print
+        movzx eax,byte [rel chips_id+3]   ; the high half of the chip's number names its family
+        lea rsi,[rel chips_families]
+chips_family_look:
+        mov cl,[rsi]
+        test cl,cl
+        jz short chips_family_have
+        cmp cl,al
+        je short chips_family_have
+chips_family_skip:
+        inc rsi
+        cmp byte [rsi],0x0
+        jnz short chips_family_skip
+        inc rsi
+        jmp short chips_family_look
+chips_family_have:
+        lea rdi,[rsi+1]
+        call api_print
+        mov rax,[rel chips_line]          ; what the firmware kept for it: the setting 0x50, bits 8 - 15, in 32 MB
+        mov edi,[rax]
+        mov esi,0x50
+        call pci_read
+        shr eax,0x8
+        and eax,0xff
+        cmp eax,0xf0
+        jnc near chips_class_next
+        shl eax,0x5
+        mov [rel chips_kept],rax
+        lea rdi,[rel chips_says_kept]
+        call api_print
+        mov rdi,[rel chips_kept]
+        call print_number
+        lea rdi,[rel chips_says_mb]
+        call api_print
+        jmp near chips_class_next
+chips_class_end:
+        retq
+
+        align 8, db 0
+chips_found:
+        dq 0
+chips_class:
+        dq 0
+chips_i:
+        dq 0
+chips_line:
+        dq 0
+chips_kept:
+        dq 0
+chips_id:
+        dd 0
+chips_says_none:
+        db 'chips: no graphics chip was found on the PCI bus.', 10, 0
+chips_says_chip:
+        db 'A graphics chip, ', 0
+chips_says_intel:
+        db ' - Intel', 39, 's, built into the processor', 10, 0
+chips_says_nvidia:
+        db ' - NVIDIA', 39, 's: not to be reached without its maker', 39, 's driver', 10, 0
+chips_says_amd:
+        db ' - AMD', 39, 's', 10, 0
+chips_says_other:
+        db ' - of a maker not known here', 10, 0
+chips_says_registers:
+        db '  its registers at ', 0
+chips_says_window:
+        db ', its window of memory at ', 0
+chips_says_nl:
+        db 10, 0
+chips_says_units:
+        db '  its execution units: ', 0
+chips_says_kept:
+        db '  memory the firmware kept for it: ', 0
+chips_says_mb:
+        db ' MB', 10, 0
+chips_families:
+        db 0x19, 'the ninth generation (Skylake) - the one kernels in PyTon are to be written for first', 10, 0
+        db 0x59, 'the ninth generation (Kaby Lake) - the one kernels in PyTon are to be written for first', 10, 0
+        db 0x3e, 'the ninth generation (Coffee Lake) - the one kernels in PyTon are to be written for first', 10, 0
+        db 0x9b, 'the ninth generation (Comet Lake) - the one kernels in PyTon are to be written for first', 10, 0
+        db 0x16, 'the eighth generation (Broadwell)', 10, 0
+        db 0x8a, 'the eleventh generation (Ice Lake)', 10, 0
+        db 0x9a, 'the twelfth generation (Tiger Lake): other instructions than the ninth', 10, 0
+        db 0x46, 'the twelfth generation (Alder Lake): other instructions than the ninth', 10, 0
+        db 0, 'a generation not in the list here', 10, 0

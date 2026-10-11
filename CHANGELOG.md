@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.1.06** (11 October 2026)
+  - `work`: the processor's own count of its energy (joules, watt-hours, watts) and of its work (cycles, instructions) since the start. `chips`: the graphics chips of the machine. test/vatman/bench.py: what rows and circuits cost each way, measured. Not seen on a real machine yet.
 - **v3.1.05** (11 October 2026)
   - `kernel/seed/Vatman.asmo`: circuits written into banks of memory and driven by a controller - gates, a latch, whole rows worked where they lie; checked before they run. The seed's word `vatman`. `parts` moved from the kernel into the suit k_tools (6920 bytes of room in the kernel).
 - **v3.1.04** (11 October 2026)

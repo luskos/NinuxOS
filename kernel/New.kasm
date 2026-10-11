@@ -202,6 +202,16 @@ shell_more:                             ; rbx = the word, r12 = what follows it
         call same_word_any_case
         test eax,eax
         jnz near parts_command
+        lea rsi,[rel chips_word]          ; v3.1.06 (T92)
+        mov rdi,rbx
+        call same_word_any_case
+        test eax,eax
+        jnz near chips_command
+        lea rsi,[rel work_word]         ; v3.1.06 (T94)
+        mov rdi,rbx
+        call same_word_any_case
+        test eax,eax
+        jnz near work_command
         lea rsi,[rel lolz_word]
         mov rdi,rbx
         call same_word_any_case
@@ -890,6 +900,7 @@ split_step:                             ; stands for: call mux_input (keys and t
         jnz split_step_go
         call battery_refresh
 split_step_go:
+        call work_sample                ; v3.1.06 (T94): the processor's count of its energy, kept
         cmp byte [rel ask_now],0x1      ; v3.0.99: a program asked the shell for something
         jne short split_step_whole
         call ask_run
@@ -1570,6 +1581,174 @@ window_service_no:
         mov rax,0xffffffffffffffff
         retq
 
+; ---- v3.1.06: how much work was done and how much current it took (T94) ---------------------------
+; The owner: "how much current went through the machine while the instance works ... how many MHz
+; we have spent, so we know how much work was done". An Intel processor counts both by itself:
+; its energy (RAPL: the register 0x611 for the whole of it, 0x639 its cores, 0x619 the memory -
+; in units the register 0x606 names) and its work (0xE8: the cycles it truly ran; 0x309: the
+; instructions it carried out). Here is what must be in the kernel: the look at the start
+; (work_start), and the counting on (work_sample) - the energy registers are 32 bits and go round
+; in about an hour, so they are read every ten seconds and what was added is kept in 64.
+; The word `work` that says it all is in the suit k_tools (entry 23).
+; Not on a processor that is not Intel's, not older than the fourth Core generation, and not under
+; another system's machine (QEMU has no such registers): there `work` says so.
+work_start:
+        push rax
+        push rbx
+        push rcx
+        push rdx
+        xor eax,eax
+        cpuid
+        cmp ebx,0x756e6547              ; 'Genu'
+        jne near work_start_out
+        cmp ecx,0x6c65746e              ; 'ntel'
+        jne near work_start_out
+        mov eax,0x1
+        cpuid
+        bt ecx,31                       ; a machine inside a machine
+        jc near work_start_out
+        mov edx,eax
+        shr edx,0x8
+        and edx,0xf
+        cmp edx,0x6
+        jne near work_start_out
+        mov edx,eax
+        shr edx,0x4
+        and edx,0xf
+        shr eax,0xc
+        and eax,0xf0
+        or eax,edx
+        cmp eax,0x3c
+        jc near work_start_out
+        mov [rel work_model],al
+        mov ecx,0x606
+        rdmsr
+        shr eax,0x8
+        and eax,0x1f
+        mov [rel work_unit],al
+        mov ecx,0x611
+        rdmsr
+        mov [rel work_last],eax
+        mov al,[rel work_model]         ; cores and memory apart: only where it is known they are counted
+        cmp al,0x4e
+        je short work_start_more
+        cmp al,0x5e
+        je short work_start_more
+        cmp al,0x8e
+        je short work_start_more
+        cmp al,0x9e
+        jne short work_start_cycles
+work_start_more:
+        mov ecx,0x639
+        rdmsr
+        mov [rel work_last+4],eax
+        mov ecx,0x619
+        rdmsr
+        mov [rel work_last+8],eax
+        mov byte [rel work_more],0x1
+work_start_cycles:
+        mov ecx,0xe8
+        rdmsr
+        shl rdx,32
+        or rax,rdx
+        mov [rel work_aperf0],rax
+        mov byte [rel work_on],0x1
+        mov eax,0xa
+        cpuid
+        cmp al,0x2
+        jc near work_start_out
+        mov ecx,0x38d                   ; the counter of instructions: counts for the system and for programs
+        rdmsr
+        or eax,0x3
+        wrmsr
+        mov ecx,0x38f
+        rdmsr
+        or edx,0x1
+        wrmsr
+        mov ecx,0x309
+        rdmsr
+        shl rdx,32
+        or rax,rdx
+        mov [rel work_inst0],rax
+        mov byte [rel work_on],0x3
+work_start_out:
+        pop rdx
+        pop rcx
+        pop rbx
+        pop rax
+        retq
+
+work_sample_now:
+        mov qword [rel work_next],0x0
+work_sample:                            ; every round of the system: the energy counted on, every ten seconds
+        cmp byte [rel work_on],0x0
+        jz near work_sample_none
+        push rax
+        push rcx
+        push rdx
+        mov rax,[rel clock_ticks]
+        cmp rax,[rel work_next]
+        jc near work_sample_out
+        add rax,1000
+        mov [rel work_next],rax
+        mov ecx,0x611
+        rdmsr
+        mov edx,eax
+        sub eax,[rel work_last]
+        mov [rel work_last],edx
+        add [rel work_total],rax
+        cmp byte [rel work_more],0x0
+        jz near work_sample_out
+        mov ecx,0x639
+        rdmsr
+        mov edx,eax
+        sub eax,[rel work_last+4]
+        mov [rel work_last+4],edx
+        add [rel work_total+8],rax
+        mov ecx,0x619
+        rdmsr
+        mov edx,eax
+        sub eax,[rel work_last+8]
+        mov [rel work_last+8],edx
+        add [rel work_total+16],rax
+work_sample_out:
+        pop rdx
+        pop rcx
+        pop rax
+work_sample_none:
+        retq
+
+work_command:                           ; `work`: the suit put on, and into it
+        mov edi,0x3
+        call suit_load
+        test eax,eax
+        jz short work_command_no
+        jmp qword near [abs 0x300d8]
+work_command_no:
+        add rsp,0x8
+        jmp near L_0b044
+        align 8, db 0
+work_total:
+        dq 0, 0, 0                      ; the whole processor, its cores, the memory: in the processor's units
+work_next:
+        dq 0
+work_aperf0:
+        dq 0
+work_inst0:
+        dq 0
+work_last:
+        dd 0, 0, 0
+work_on:
+        db 0                            ; 1: energy and cycles are counted; 3: instructions too
+work_more:
+        db 0
+work_unit:
+        db 0
+work_model:
+        db 0
+work_word:
+        db 'work', 0
+
 ; ---- v3.0.99: a program asks the shell ----------------------------------------------------------
 ; NET is made of what the shell already does between two machines (look, get, send, share ...).
 ; A program of the desk could not ask for any of it. Now it can: it hands the system a line of
@@ -1936,6 +2115,20 @@ lang_says_none:
 lang_table:
         dq 0
 
+; ---- v3.1.06: `chips` - the graphics chips of this machine (T92, the first step) --------------------
+; (`gpu` is an older word of the kernel: the screen of a machine inside a machine.) The word itself is in the suit k_tools (entry 24); here the suit is put on.
+chips_command:
+        mov edi,0x3
+        call suit_load
+        test eax,eax
+        jz short chips_command_no
+        jmp qword near [abs 0x300e0]
+chips_command_no:
+        add rsp,0x8
+        jmp near L_0b044
+chips_word:
+        db 'chips', 0
+
 ; ---- v3.0.95: the desk first ---------------------------------------------------------------------
 ; The owner: "I am tired of typing desktop." The system now starts into the desk; who wants the
 ; shell leaves the desk (or presses ESC in the second the start waits); with no desk in the
@@ -1946,6 +2139,7 @@ lang_table:
 ; What v2.9.59 had is kept: if the desk did not get through its first 10 seconds the last time,
 ; the system says so and stays in the shell.
 desk_first:                             ; stands for: call boot_desktop_ask
+        call work_start                 ; v3.1.06 (T94): does this processor count its energy and its work?
         call lang_boot                  ; (v3.0.97: the language the cabinet says, before anything more is said)
         mov rcx,[rel cabinet_table]
         cmp dword [rcx],0x4e424143
@@ -2014,6 +2208,7 @@ shell_line_out:
         retq
 
 shell_poll:                             ; stands for: call api_poll (inside console_read_line)
+        call work_sample                ; v3.1.06 (T94)
         call api_poll
         cmp rax,0x1
         jne short shell_poll_out
