@@ -98,7 +98,7 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
       desk (why: to find), so it was not started there. Until that is seen, 5 is open.
 - [ ] 9. Tuner and Puffer as suits of their own. Not begun.
 - [ ] 10. **Where it stands, v3.0.55:** about 310 functions and data named by what they do;
-      **-3609 functions placed, not read** - they carry the part of the system they lie in and
+      **259 functions placed, not read** - they carry the part of the system they lie in and
       their address (`usb_67401`, `mux_55e87`, `tools_31519`): a reader sees where a call
       goes, not yet what it does; **350 still carry `fn_`** - mostly in the core, where the
       parts lie mixed. "Finished" is when each of both kinds has been read. They get real
