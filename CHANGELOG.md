@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.1.03** (11 October 2026)
+  - `pyton/formats.py`: JSON, CSV and XML read and written, in PyTon; `from formats import ...` and `isinstance()` in py2asm. The same output by PyTon and by Python; held against Python's json, csv and ElementTree.
 - **v3.1.02** (11 October 2026)
   - Alt + Tab goes from window to window. A window that is moved sticks to the edges of the screen and to other windows. A window whose program asks for its size (`window_w()`, `window_h()`) can be pulled by its lower right corner; Files can. An icon of the desk that is held goes with the mouse. Not seen yet.
 - **v3.1.01** (11 October 2026)

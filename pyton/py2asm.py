@@ -109,7 +109,13 @@ CMPOPS = {ast.Eq: 'rt_eq', ast.NotEq: 'rt_ne', ast.Lt: 'rt_lt', ast.LtE: 'rt_le'
 RUNTIME_NEEDS = ['_add', '_sub', '_mul', '_truediv', '_floordiv', '_mod', '_pow', '_neg', '_eq', '_lt',
                  '_le', '_contains', '_dict_get', '_dict_set', '_bitop']
 
-NOT_YET = {ast.Import: 'import', ast.ImportFrom: 'import', ast.With: 'with', ast.Yield: 'yield',
+# isinstance(x, KIND): the numbers _type() says for it (a bool is an int, as in Python)
+KINDS = {'int': [0, 7], 'bool': [7], 'str': [1], 'list': [2], 'dict': [3], 'float': [4], 'tuple': [5], 'set': [9]}
+# the libraries written in PyTon that a program may ask for: `from NAME import ...` (pyton/NAME.py).
+# Only the functions that are called get into the program.
+LIBRARIES = ('formats',)
+
+NOT_YET = {ast.Import: 'import', ast.With: 'with', ast.Yield: 'yield',
            ast.YieldFrom: 'yield', ast.AsyncFunctionDef: 'async', ast.Await: 'await',
            ast.Nonlocal: 'nonlocal', ast.NamedExpr: ':='}
 
@@ -666,6 +672,17 @@ class Compiler:
             self.call_function(node, 'p:_' + name, [arg], node.keywords)
         elif name == 'range':
             self.call_function(node, 'p:_range_list', self.range_args(node), [])
+        elif name == 'isinstance' and not self.fn.prelude:
+            if len(node.args) != 2:
+                fail(node, 'isinstance() takes two values')
+            asked = node.args[1].elts if isinstance(node.args[1], ast.Tuple) else [node.args[1]]
+            numbers = []
+            for k in asked:
+                if not isinstance(k, ast.Name) or k.id not in KINDS:
+                    fail(node, 'isinstance() knows %s' % ', '.join(sorted(KINDS)))
+                numbers += [n for n in KINDS[k.id] if n not in numbers]
+            self.call_function(node, 'p:_isinstance', [node.args[0], ast.List(elts=[ast.Constant(value=n) for n in numbers],
+                                                                              ctx=ast.Load())], [])
         elif name in BUILTINS:
             self.call_function(node, 'p:' + BUILTINS[name], node.args, node.keywords)
         else:
@@ -1058,12 +1075,14 @@ class Compiler:
         self.emit('ret')
         self.fn = None
 
-    def add_source(self, source, filename, prelude):
+    def add_source(self, source, filename, prelude, library=False):
         tree = ast.parse(source, filename)
         rest = []
         for st in tree.body:
             if isinstance(st, ast.FunctionDef) and not st.decorator_list:
                 key = 'p:' + st.name if prelude else st.name
+                if key in self.funcs and library:
+                    continue                    # the program has a function of that name itself: its own is the one
                 if key in self.funcs:
                     fail(st, 'the function %s is defined twice' % st.name)
                 self.funcs[key] = Function(key, ('p_' if prelude else 'f_') + st.name, st, st.body, prelude=prelude)
@@ -1077,6 +1096,15 @@ class Compiler:
         before = set(self.funcs)
         main_body = self.add_source(source, filename, False)
         user = [n for n in self.funcs if n not in before]
+        for st in main_body:                    # from formats import ...: a library written in PyTon (v3.1.03)
+            if isinstance(st, ast.ImportFrom):
+                if st.module not in LIBRARIES or st.level:
+                    fail(st, 'import is not compiled yet (only: from %s import ...)' % ', '.join(LIBRARIES))
+                self.add_source(open(os.path.join(HERE, st.module + '.py'), encoding='utf-8').read(), st.module + '.py', False, True)
+                for a in st.names:
+                    if a.asname or a.name not in self.funcs:
+                        fail(st, '%s.py has no function %s (and "as" is not compiled)' % (st.module, a.name))
+        main_body = [st for st in main_body if not isinstance(st, ast.ImportFrom)]
         for st in main_body:                    # META = {...} at the top describes the object
             if isinstance(st, ast.Assign) and len(st.targets) == 1 and isinstance(st.targets[0], ast.Name) \
                     and st.targets[0].id == 'META':

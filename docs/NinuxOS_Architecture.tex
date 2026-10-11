@@ -1,4 +1,4 @@
-% NinuxOS_Architecture.tex - the system and the files of the project, as of v3.1.02.
+% NinuxOS_Architecture.tex - the system and the files of the project, as of v3.1.03.
 % Written anew on 10 October 2026 from the running system and its disk image; the old
 % document was lost with the disk.   pdflatex NinuxOS_Architecture.tex  (twice, for the contents)
 \documentclass[11pt,a4paper]{article}
@@ -16,7 +16,7 @@
 \setlist{itemsep=2pt,topsep=4pt}
 
 \title{NinuxOS\\[4pt]\large Architecture of the system and of the project\\[2pt]
-\normalsize project version 3.1.02 \quad (the system on the disk: the v2.9.59 kernel)}
+\normalsize project version 3.1.03 \quad (the system on the disk: the v2.9.59 kernel)}
 \author{}
 \date{10 October 2026}
 
@@ -1275,6 +1275,16 @@ marked at \texttt{+0x1C0}; \texttt{window\_corner} lets such a window be held by
 corner and \texttt{window\_sizing} gives it, when the button is let go, a picture of the new size
 (\texttt{mux\_task\_surface}) and the event 3. The programs of the system are in the drawer
 \texttt{system} since v3.1.01 (\file{apps/places.txt}), opened by ``System programs'' in Desk2.
+
+\subsection{JSON, CSV and XML (v3.1.03)}\label{sec:formats}
+
+\file{pyton/formats.py} is a library written in PyTon: \texttt{json\_read}, \texttt{json\_write},
+\texttt{csv\_read}, \texttt{csv\_write}, \texttt{xml\_read}, \texttt{xml\_write}. A program asks
+for it with \texttt{from formats import ...}; \file{py2asm.py} adds the file as a source whose
+functions are compiled only when they are called. An XML element is a dict with \texttt{tag},
+\texttt{attrs}, \texttt{children} and \texttt{text}. \texttt{isinstance} is compiled as a call of
+\texttt{\_isinstance} in the prelude with the numbers \texttt{\_type} gives for the kinds named.
+The file is Python as well, so \file{pyton/test.py} runs its example by both and compares.
 
 \section{What is not known yet}\label{sec:open}
 

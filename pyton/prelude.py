@@ -354,6 +354,18 @@ def _find_text(s, sub, start):
     return -1
 
 
+def _isinstance(x, kinds):
+    # kinds: the numbers of _type() that will do (py2asm makes the list from the names: int, str ...)
+    t = _type(x)
+    n = len(kinds)
+    i = 0
+    while i < n:
+        if _lget(kinds, i) == t:
+            return True
+        i = i + 1
+    return False
+
+
 def _contains(c, x):
     t = _type(c)
     if t == 1:
