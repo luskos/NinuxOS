@@ -1,9 +1,9 @@
 # The conversation
 
-`2026-10-11_recovery_to_v3.0.67.zip` is the export of the Claude Code session in which NinuxOS
+`2026-10-11_recovery_to_v3.0.68.zip` is the export of the Claude Code session in which NinuxOS
 v2.9.59 was brought back and v3 was started: the whole transcript with every command that was
 run and its output. It is the record of how each file of this project was made. It ends shortly
-before v3.0.67 was committed. One file holds the whole conversation; a later export replaces it
+before v3.0.68 was committed. One file holds the whole conversation; a later export replaces it
 (the older ones stay in the history of git).
 
 In short, in the order it happened:
@@ -99,6 +99,7 @@ In short, in the order it happened:
 72. v3.0.65: `battery` - the reader of ACPI written in PyTon and run by the kernel in ring 0.
 73. v3.0.66: `acpi i2c`, `acpi touch`, `wifi` - the touchpad on I2C described and asked; the Wi-Fi card found.
 74. v3.0.67: files reads NTFS - the object lolz, written in PyTon, asked when the volume is not FAT32
+75. v3.0.68: files reads exFAT and ext2/3/4; files get *; kasm lists six suits
 
 The transcript holds what was on the screen of this PC during the work (paths, the account name,
 the identity of the test machine). Keep the repository private.

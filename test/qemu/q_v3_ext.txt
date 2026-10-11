@@ -1,0 +1,29 @@
+# q_v3_ext.txt - v3.0.68: `files` on an ext4 partition of a SATA disk (test/lolz/ext_disk.img)
+qemu -smp 2 -m 512M -device ahci,id=ahci -drive id=d1,file=test/lolz/ext_disk.img,if=none,format=raw -device ide-hd,drive=d1,bus=ahci.0
+waitlog [chain] the system started 90
+wait 1
+type parts
+wait 3
+type lolz 1
+wait 2
+type files
+wait 10
+type files cd docs
+wait 8
+type files
+wait 8
+type maint
+wait 2
+text ninux1
+enter
+wait 2
+text ninux1
+enter
+wait 2
+type files get notes.txt
+wait 10
+type files cd ..
+wait 6
+type files get old.bin
+wait 14
+snap e01_ext

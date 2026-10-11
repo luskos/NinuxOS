@@ -1,0 +1,23 @@
+# q_v3_exfat.txt - v3.0.68: `files` on a USB stick that is one exFAT volume, no table of partitions (test/lolz/exfat.img)
+qemu -smp 2 -m 512M -device qemu-xhci,id=xhci -drive if=none,id=st,file=test/lolz/exfat.img,format=raw -device usb-storage,bus=xhci.0,drive=st
+waitlog [chain] the system started 90
+wait 1
+type usb on
+wait 6
+type files
+wait 10
+type maint
+wait 2
+text ninux1
+enter
+wait 2
+text ninux1
+enter
+wait 2
+type files get *
+wait 16
+type files cd docs
+wait 8
+type files
+wait 8
+snap x01_exfat

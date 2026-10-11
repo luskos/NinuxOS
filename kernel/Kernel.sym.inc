@@ -6050,7 +6050,7 @@ v_4eb50 equ 0x4EB50
 v_4ec38 equ 0x4EC38
 lolz_io equ 0x78D01
 lolz_first equ 0x78CF9
-puffer_entry_0 equ 0x792B3
-puffer_done equ 0x792DB
-lolz_files equ 0x79C7B
-lolz_other_note equ 0x79C6C
+puffer_entry_0 equ 0x792C3
+puffer_done equ 0x792EB
+lolz_files equ 0x79C8B
+lolz_other_note equ 0x79C7C

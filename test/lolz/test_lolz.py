@@ -157,6 +157,117 @@ def make_ntfs(size_mb=16):
     return bytes(img), {'hello': hello, 'notes': notes, 'big': big, 'cyr': cyr, 'long': long}
 
 
+def make_exfat(size_mb=8):
+    """an exFAT volume: files whose clusters lie in a row, one linked through the table out of order"""
+    img = bytearray(size_mb * 1024 * 1024)
+    cl = 4096
+    fat_at, heap_at = 128, 256                      # in sectors
+    boot = bytearray(512)
+    boot[0:3] = b'\xEB\x76\x90'
+    boot[3:11] = b'EXFAT   '
+    struct.pack_into('<QQIIIII', boot, 0x40, 0, len(img) // 512, fat_at, 16, heap_at, (len(img) // 512 - heap_at) // 8, 5)
+    boot[0x6C], boot[0x6D], boot[0x6E] = 9, 3, 1
+    boot[510:512] = b'\x55\xAA'
+    img[0:512] = boot
+
+    def put(cluster, data):
+        at = heap_at * 512 + (cluster - 2) * cl
+        img[at:at + len(data)] = data
+
+    def fat(cluster, value):
+        struct.pack_into('<I', img, fat_at * 512 + 4 * cluster, value)
+
+    def fileset(name, cluster, size, folder=False, row=True):
+        n = name.encode('utf-16-le')
+        parts = [n[i:i + 30] for i in range(0, len(n), 30)]
+        e = bytearray(32)
+        e[0], e[1] = 0x85, 1 + len(parts)
+        struct.pack_into('<H', e, 4, 0x10 if folder else 0x20)
+        st = bytearray(32)
+        st[0], st[1], st[3] = 0xC0, 0x03 if row else 0x01, len(name)
+        struct.pack_into('<Q', st, 8, size)
+        struct.pack_into('<IQ', st, 0x14, cluster, size)
+        return bytes(e) + bytes(st) + b''.join(bytes([0xC1, 0]) + part.ljust(30, b'\0') for part in parts)
+    hello = b'Hello from exFAT\n'
+    notes = ('What was on the big stick. ' * 80).encode()[:1800]
+    big = bytes((i * 11 + 5) & 255 for i in range(2 * cl + 1500))
+    cyr = 'Здравей от exFAT\n'.encode('cp1251')
+    label = bytes([0x83, 5]) + 'STICK'.encode('utf-16-le').ljust(30, b'\0')
+    put(5, label + bytes([0x81]) + bytes(31) + bytes([0x82]) + bytes(31)
+        + fileset('DOCS', 6, cl, folder=True) + fileset('hello.txt', 7, len(hello))
+        + fileset('big.bin', 10, len(big), row=False) + fileset('Кирилица.txt', 9, len(cyr)))
+    fat(5, 0xFFFFFFFF)
+    put(6, fileset('notes.txt', 8, len(notes)) + fileset('A long file name with spaces and more.dat', 13, 5))
+    put(7, hello); put(8, notes); put(9, cyr); put(13, b'long\n')
+    put(10, big[:cl]); put(12, big[cl:2 * cl]); put(11, big[2 * cl:])       # 10 -> 12 -> 11, by the table
+    fat(10, 12); fat(12, 11); fat(11, 0xFFFFFFFF)
+    return bytes(img), {'hello': hello, 'notes': notes, 'big': big, 'cyr': cyr}
+
+
+def make_ext(size_mb=8):
+    """an ext4 volume: extents (with a hole), a folder, a name in UTF-8, and one file mapped the ext2 way"""
+    bs = 4096
+    img = bytearray(size_mb * 1024 * 1024)
+    sb = bytearray(1024)
+    struct.pack_into('<IIIIIIIIII', sb, 0, 128, len(img) // bs, 0, 0, 0, 0, 2, 2, 32768, 32768)       # ... first block 0, block size 4096
+    struct.pack_into('<I', sb, 0x28, 128)                    # inodes in a group
+    struct.pack_into('<H', sb, 0x38, 0xEF53)
+    struct.pack_into('<I', sb, 0x4C, 1)                      # revision 1: inodes of their own size
+    struct.pack_into('<H', sb, 0x58, 256)
+    struct.pack_into('<I', sb, 0x60, 0x2 | 0x40)             # folders say what each entry is; extents
+    img[1024:2048] = sb
+    gd = bytearray(32)
+    struct.pack_into('<III', gd, 0, 2, 3, 4)                 # the maps, then the table of inodes at block 4
+    img[bs:bs + 32] = gd
+
+    def put(block, data):
+        img[block * bs:block * bs + len(data)] = data
+
+    def inode(n, mode, size, extents=None, blocks=None):
+        d = bytearray(256)
+        struct.pack_into('<HHI', d, 0, mode, 0, size & 0xFFFFFFFF)
+        if extents is not None:
+            struct.pack_into('<I', d, 0x20, 0x80000)
+            struct.pack_into('<HHHHI', d, 0x28, 0xF30A, len(extents), 4, 0, 0)
+            for i, (fb, pb, count) in enumerate(extents):
+                struct.pack_into('<IHHI', d, 0x28 + 12 + 12 * i, fb, count, pb >> 32, pb & 0xFFFFFFFF)
+        else:
+            for i, b in enumerate(blocks):
+                struct.pack_into('<I', d, 0x28 + 4 * i, b)
+        img[4 * bs + (n - 1) * 256:4 * bs + n * 256] = d
+
+    def folder(entries):
+        out = b''
+        for i, (ino, name, kind) in enumerate(entries):
+            nm = name.encode('utf-8')
+            size = (8 + len(nm) + 3) & ~3
+            if i == len(entries) - 1:
+                size = bs - len(out)
+            out += struct.pack('<IHBB', ino, size, len(nm), kind) + nm.ljust(size - 8, b'\0')
+        return out
+    hello = b'Hello from ext4\n'
+    notes = ('What was on the crashed Linux. ' * 70).encode()[:1800]
+    big = bytes((i * 13 + 7) & 255 for i in range(2 * bs)) + bytes(bs) + bytes((i * 3 + 2) & 255 for i in range(bs + 500))
+    cyr = 'Здравей от ext4\n'.encode('cp1251')
+    old = bytes((i * 17 + 1) & 255 for i in range(12 * bs + 2 * bs + 700))
+    put(20, folder([(2, '.', 2), (2, '..', 2), (12, 'docs', 2), (13, 'hello.txt', 1), (14, 'big.bin', 1), (16, 'Кирилица.txt', 1), (17, 'old.bin', 1)]))
+    put(21, folder([(12, '.', 2), (2, '..', 2), (15, 'notes.txt', 1)]))
+    put(22, hello); put(23, notes); put(24, cyr)
+    put(30, big[:2 * bs]); put(25, big[3 * bs:])
+    inode(2, 0x41ED, bs, extents=[(0, 20, 1)])
+    inode(12, 0x41ED, bs, extents=[(0, 21, 1)])
+    inode(13, 0x81A4, len(hello), extents=[(0, 22, 1)])
+    inode(14, 0x81A4, len(big), extents=[(0, 30, 2), (3, 25, 2)])          # block 2 of the file is a hole
+    inode(15, 0x81A4, len(notes), extents=[(0, 23, 1)])
+    inode(16, 0x81A4, len(cyr), extents=[(0, 24, 1)])
+    direct = list(range(40, 52))                                                # twelve blocks named in the inode,
+    put(40, old[:12 * bs])
+    put(60, struct.pack('<III', 52, 53, 54))                                    # the rest in a block that lists blocks
+    put(52, old[12 * bs:])
+    inode(17, 0x81A4, len(old), blocks=direct + [60])
+    return bytes(img), {'hello': hello, 'notes': notes, 'big': big, 'cyr': cyr, 'old': old}
+
+
 class Machine:
     """what the kernel hands the object: the sectors of a volume, a file being put together, where we stand"""
 
@@ -225,9 +336,10 @@ def main():
     open(os.path.join(HERE, 'ntfs.img'), 'wb').write(disk)
     m = Machine(bytes(disk), 2048)
     bad = 0
+    print('---- ntfs')
 
     def check(words, want, saved=None):
-        nonlocal bad
+        nonlocal bad, m
         got = m.say(words)
         ok = all(any(w in line for line in got) for w in want)
         if saved:
@@ -253,6 +365,23 @@ def main():
     check('', ['hello.txt'])
     for line in m.say('') and m.lines:
         assert 'NOTES~1' not in line and '$MFT' not in line, line
+    for kind, make, word in (('exfat', make_exfat, 'exFAT'), ('ext', make_ext, 'ext')):
+        img, files = make()
+        open(os.path.join(HERE, kind + '.img'), 'wb').write(img)
+        m = Machine(img, 0)
+        print('---- ' + kind)
+        check('', ['volume', word, 'hello.txt', str(len(files['big'])) + '  big.bin', '.txt'])
+        check('', ['1  [folder]'])
+        check('get hello.txt', ["object 'hello' (type:text)"], ('hello', files['hello']))
+        check('get big.bin', ["object 'big' (type:data), " + str(len(files['big']))], ('big', files['big']))
+        check('cd docs', ['now.'])
+        check('get notes.txt', ["object 'notes' (type:text), 1800 bytes"], ('notes', files['notes']))
+        check('cd ..', ['In / now.'])
+        m.saved = {}
+        if kind == 'ext':
+            check('get old.bin', ["object 'old' (type:data), " + str(len(files['old']))], ('old', files['old']))
+        check('get *', ['file(s) of this folder brought in.'], ('hello', files['hello']))
+        assert m.saved['file'][0] == files['cyr'] and m.saved['big'][0] == files['big'], 'get * did not bring everything'
     print('%d wrong' % bad)
     return 1 if bad else 0
 

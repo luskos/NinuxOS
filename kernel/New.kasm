@@ -1988,7 +1988,7 @@ lolz_word:
 parts_says_gap:
         db ' ', 0
 lolz_says_on:
-        db '`files` reads that partition now (FAT32): files, files cd NAME, files get NAME.', 10
+        db '`files` reads that partition now (FAT32, NTFS, exFAT, ext): files, files cd NAME, files get NAME.', 10
         db '`lolz off` gives it the USB stick back.', 10, 0
 lolz_says_off:
         db '`files` reads the USB stick again.', 10, 0
@@ -2837,8 +2837,8 @@ lolz_other_note:                        ; rdi = the sector that volume begins at
 lolz_files:                             ; rdi = what was typed after `files`; eax = 1: the object was asked
         cmp byte [rel lolz_other],0x0
         jnz lolz_files_go
-        xor eax,eax
-        retq
+        mov rax,[rel lolz_start]        ; no partition was found: the volume begins where the stick does
+        mov [rel lolz_fs_start],rax     ; (or at the partition `lolz P` chose)
 lolz_files_go:
         mov byte [rel lolz_other],0x0
         mov rax,[rel lolz_fs_start]     ; another volume than last time: we stand at its top again

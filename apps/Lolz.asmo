@@ -8,24 +8,38 @@
 #   files cd NAME         into a folder ( .. = back, / = the top; #N = the N-th of the list )
 #   files get NAME        the file comes into the cabinet as an object
 #
-# Read: NTFS (Windows). Reading only - nothing is ever written to such a disk.
-# Not read: files Windows keeps packed (compressed) or enciphered (EFS, BitLocker).
+#   files get *           every file of the folder we stand in (not the folders in it)
+#
+# Read: NTFS (Windows), exFAT (big sticks and cards), ext2 / ext3 / ext4 (Linux).
+# Reading only - nothing is ever written to such a disk.
+# Not read: files Windows keeps packed (compressed) or enciphered (EFS, BitLocker); LUKS, btrfs.
 #
 # main comes first and the helpers begin with _ : the first function without one is the socket
 # the kernel calls.
 
 
 def main():
-    global G_ERR, BUF_AT
+    global G_ERR, BUF_AT, FS, ROOT_REF
     G_ERR = ""
     BUF_AT = -1
+    FS = 0
     what = _asked()
     try:
         if _b(3) == 78 and _b(4) == 84 and _b(5) == 70 and _b(6) == 83:        # "NTFS"
+            FS = 1
+            ROOT_REF = 5
             _ntfs_open()
-            _do(what)
+        elif _b(3) == 69 and _b(4) == 88 and _b(5) == 70 and _b(6) == 65:      # "EXFA"T
+            FS = 2
+            _exfat_open()
+        elif _b(1024 + 0x38) == 0x53 and _b(1024 + 0x39) == 0xEF:              # the mark of ext
+            FS = 3
+            ROOT_REF = 2
+            _ext_open()
+        if FS == 0:
+            print("files: this volume is not FAT32, NTFS, exFAT or ext - it cannot be read.")
         else:
-            print("files: this volume is not FAT32 and not NTFS - it cannot be read yet (exFAT and ext are next).")
+            _do(what)
     except ValueError:
         print("files: stopped - " + G_ERR)
     return 0
@@ -338,18 +352,7 @@ def _ntfs_list(recno):
                 _fixup(d)
                 _entries(d, 0x18 + _d(d, 0x18), 0x18 + _d(d, 0x1C), out)
             at = at + block
-    # folders first, then by name
-    i = 1
-    while i < len(out):
-        e = out[i]
-        key = str(1 - e[2]) + _upper(e[0])
-        j = i - 1
-        while j >= 0 and (str(1 - out[j][2]) + _upper(out[j][0])) > key:
-            out[j + 1] = out[j]
-            j = j - 1
-        out[j + 1] = e
-        i = i + 1
-    return out
+    return _sort(out)
 
 
 def _ntfs_get(recno, shown):
@@ -448,7 +451,7 @@ def _where():
         s = s + chr(c)
         i = i + 1
     if s == "":
-        return [[5], ""]
+        return [[ROOT_REF], ""]
     parts = s.split("|")
     recs = []
     for x in parts[0].split(","):
@@ -523,9 +526,10 @@ def _do(what):
     if sp > 0:
         word = what[0:sp]
         rest = what[sp + 1:].strip()
+    label = ["", "the Windows volume (NTFS)", "the exFAT volume", "the Linux volume (ext)"][FS]
     if what == "":
-        items = _ntfs_list(recs[len(recs) - 1])
-        print("On the Windows volume (NTFS), the folder " + (shown if shown != "" else "/") + ":")
+        items = _list(recs[len(recs) - 1])
+        print("On " + label + ", the folder " + (shown if shown != "" else "/") + ":")
         n = 0
         for e in items:
             n = n + 1
@@ -543,7 +547,7 @@ def _do(what):
         return
     if word == "cd":
         if rest == "/" or rest == "\\":
-            _stand([5], "")
+            _stand([ROOT_REF], "")
             print("At the top of the volume.")
             return
         if rest == "..":
@@ -557,7 +561,7 @@ def _do(what):
             _stand(recs, shown)
             print("In " + (shown if shown != "" else "/") + " now.")
             return
-        items = _ntfs_list(recs[len(recs) - 1])
+        items = _list(recs[len(recs) - 1])
         e = _pick(items, rest)
         if e is None:
             print("files: no such name in this folder (type it as the list shows it, or #N).")
@@ -571,22 +575,384 @@ def _do(what):
         print("In " + shown + " now.")
         return
     if word == "get":
-        items = _ntfs_list(recs[len(recs) - 1])
+        items = _list(recs[len(recs) - 1])
+        if rest == "*":
+            brought = 0
+            for e in items:
+                if e[2] == 0:
+                    if _bring(e, shown) == 0:
+                        break
+                    brought = brought + 1
+            print(str(brought) + " file(s) of this folder brought in.")
+            return
         e = _pick(items, rest)
         if e is None:
             print("files: no such name in this folder (type it as the list shows it, or #N).")
             return
-        size = _ntfs_get(e[1], e[0])
-        if size < 0:
-            return
-        nk = _object_name(e[0])
-        r = hw_text(18, nk[0] + "|type:" + nk[1] + "\nname:" + nk[0] + "\nfile:" + shown + "/" + e[0]
-                    + "\ndata:a file brought in from a Windows disk (files get)\nmade:files")
-        if r == 0:
-            print("Brought in as the object '" + nk[0] + "' (type:" + nk[1] + "), " + str(size) + " bytes.")
-        else:
-            print("files: it could not be kept - no room for it in the cabinet, or the disk cannot be written (maint).")
+        _bring(e, shown)
         return
     print("files                 what is in the folder")
     print("files cd NAME         into a folder (.. = back, / = the top)")
-    print("files get NAME        the file comes into the cabinet as an object")
+    print("files get NAME        the file comes into the cabinet as an object ( * = every file of the folder)")
+
+
+def _list(ref):
+    if FS == 1:
+        out = _ntfs_list(ref)
+    elif FS == 2:
+        out = _exfat_list(ref)
+    else:
+        out = _ext_list(ref)
+    return out
+
+
+def _bring(e, shown):
+    """one file into the cabinet; 1: it is there"""
+    if e[2]:
+        print("files: that is a folder (files cd NAME goes into it).")
+        return 0
+    if FS == 1:
+        size = _ntfs_get(e[1], e[0])
+    elif FS == 2:
+        size = _exfat_get(e[1], e[3])
+    else:
+        size = _ext_get(e[1])
+    if size < 0:
+        return 0
+    nk = _object_name(e[0])
+    r = hw_text(18, nk[0] + "|type:" + nk[1] + "\nname:" + nk[0] + "\nfile:" + shown + "/" + e[0]
+                + "\ndata:a file brought in from another system's disk (files get)\nmade:files")
+    if r == 0:
+        print("Brought in as the object '" + nk[0] + "' (type:" + nk[1] + "), " + str(size) + " bytes.")
+        return 1
+    print("files: '" + e[0] + "' could not be kept - no room for it in the cabinet, or the disk cannot be written (maint).")
+    return 0
+
+
+def _sort(out):
+    """folders first, then by name"""
+    i = 1
+    while i < len(out):
+        e = out[i]
+        key = str(1 - e[2]) + _upper(e[0])
+        j = i - 1
+        while j >= 0 and (str(1 - out[j][2]) + _upper(out[j][0])) > key:
+            out[j + 1] = out[j]
+            j = j - 1
+        out[j + 1] = e
+        i = i + 1
+    return out
+
+
+def _emit(off, n):
+    """n bytes of the volume from byte `off` (a whole sector's place) added to the file being put together"""
+    global BUF_AT
+    BUF_AT = -1
+    sector = off // 512
+    while n > 0:
+        count = (n + 511) // 512
+        if count > 8:
+            count = 8
+        if hw(13, sector, count, 0) < 0:
+            _fail("the disk could not be read (sector " + str(sector) + ")")
+        take = count * 512
+        if take > n:
+            take = n
+        hw(16, take, 0, 0)
+        n = n - take
+        sector = sector + count
+
+
+# ---- exFAT ---------------------------------------------------------------------------------------
+# A table (FAT) links the clusters of a file - unless the file says its clusters lie in a row.
+# A folder is a file of 32-byte entries: for each file a set of them - what it is, where its
+# data lies and how long it is, and its name in pieces of 15 letters.
+# A file or folder is known here by one number: its first cluster, a bit for "in a row", and
+# how many clusters.
+
+def _exfat_open():
+    global CLUSTER, EX_FAT, EX_HEAP, ROOT_REF
+    boot = _bytes(0, 0x78)
+    bps = 1 << boot[0x6C]
+    CLUSTER = bps << boot[0x6D]
+    EX_FAT = _d(boot, 0x50) * bps
+    EX_HEAP = _d(boot, 0x58) * bps
+    ROOT_REF = _d(boot, 0x60)
+
+
+def _exfat_clusters(ref):
+    first = ref & 0xFFFFFFFF
+    out = []
+    if (ref >> 32) & 1:
+        for i in range(ref >> 33):
+            out.append(first + i)
+        return out
+    c = first
+    while c >= 2 and c < 0xFFFFFFF7 and len(out) < 1000000:
+        out.append(c)
+        c = _d(_bytes(EX_FAT + 4 * c, 4), 0)
+    return out
+
+
+def _exfat_list(ref):
+    out = []
+    for c in _exfat_clusters(ref):
+        base = EX_HEAP + (c - 2) * CLUSTER
+        p = 0
+        while p < CLUSTER:
+            t = _b(base + p)
+            if t == 0:
+                return _sort(out)
+            if t == 0x85:
+                e = _bytes(base + p, 32)
+                st = _bytes(base + p + 32, 32)
+                if st[0] == 0xC0:
+                    n = st[3]
+                    name = ""
+                    k = 2
+                    while len(name) < n and k <= e[1]:
+                        ne = _bytes(base + p + 32 * k, 32)
+                        if ne[0] == 0xC1:
+                            i = 0
+                            while i < 15 and len(name) < n:
+                                name = name + _letter(_w(ne, 2 + 2 * i))
+                                i = i + 1
+                        k = k + 1
+                    size = _q(st, 0x18)
+                    folder = 0
+                    if _w(e, 4) & 0x10:
+                        folder = 1
+                    row = (st[1] >> 1) & 1
+                    r = _d(st, 0x14) | (row << 32) | (((size + CLUSTER - 1) // CLUSTER) << 33)
+                    out.append([name, r, folder, size])
+                p = p + 32 * (1 + e[1])
+            else:
+                p = p + 32
+    return _sort(out)
+
+
+def _exfat_get(ref, size):
+    if hw(15, size, 0, 0) < 0:
+        print("files: not enough memory for it (" + str(size) + " bytes).")
+        return -1
+    left = size
+    for c in _exfat_clusters(ref):
+        if left <= 0:
+            break
+        n = CLUSTER
+        if n > left:
+            n = left
+        _emit(EX_HEAP + (c - 2) * CLUSTER, n)
+        left = left - n
+    if left > 0:
+        hw(17, left, 0, 0)
+    return size
+
+
+# ---- ext2 / ext3 / ext4 ----------------------------------------------------------------------------
+# Everything is an inode, known by its number (the top folder is number 2). The inodes lie in
+# tables, one for each group of blocks. An inode says where its data lies: as extents (runs of
+# blocks, ext4) or as a list of blocks with lists of lists behind it (ext2 / ext3). A folder's
+# data is a row of entries: an inode's number and a name.
+
+def _ext_open():
+    global EXT_BLOCK, EXT_IPG, EXT_ISIZE, EXT_FIRST, EXT_DESC, EXT_TYPES
+    sb = _bytes(1024, 0x100)
+    EXT_BLOCK = 1024 << _d(sb, 0x18)
+    EXT_IPG = _d(sb, 0x28)
+    EXT_FIRST = _d(sb, 0x14)
+    EXT_ISIZE = 128
+    if _d(sb, 0x4C) >= 1:
+        EXT_ISIZE = _w(sb, 0x58)
+    features = _d(sb, 0x60)
+    EXT_DESC = 32
+    if features & 0x80:
+        EXT_DESC = _w(sb, 0xFE)
+        if EXT_DESC < 32:
+            EXT_DESC = 32
+    EXT_TYPES = features & 2
+    if features & 0x10000:
+        _fail("this Linux volume is enciphered")
+
+
+def _ext_inode(n):
+    group = (n - 1) // EXT_IPG
+    gd = _bytes((EXT_FIRST + 1) * EXT_BLOCK + group * EXT_DESC, EXT_DESC)
+    table = _d(gd, 8)
+    if EXT_DESC >= 64:
+        table = table | (_d(gd, 0x28) << 32)
+    size = EXT_ISIZE
+    if size > 160:
+        size = 160
+    return _bytes(table * EXT_BLOCK + ((n - 1) % EXT_IPG) * EXT_ISIZE, size)
+
+
+def _ext_size(ino):
+    return _d(ino, 4) | ((_d(ino, 0x6C) & 0x3FFFFFFF) << 32)
+
+
+def _ext_extents(d, at, out):
+    """the node of a tree of extents at `at` of d: its runs added to out as [block of the file, block on the disk, how many]"""
+    if _w(d, at) != 0xF30A:
+        _fail("an inode's map of blocks is damaged")
+    n = _w(d, at + 2)
+    depth = _w(d, at + 6)
+    for i in range(n):
+        e = at + 12 + 12 * i
+        if depth == 0:
+            count = _w(d, e + 4)
+            start = _d(d, e + 8) | (_w(d, e + 6) << 32)
+            if count > 32768:
+                out.append([_d(d, e), -1, count - 32768])       # room kept, nothing written: zeros
+            else:
+                out.append([_d(d, e), start, count])
+        else:
+            child = _d(d, e + 4) | (_w(d, e + 8) << 32)
+            _ext_extents(_bytes(child * EXT_BLOCK, EXT_BLOCK), 0, out)
+
+
+def _ext_list_blocks(block, depth, at, out):
+    """a block that lists blocks (or lists of lists): the runs added; the next block of the file comes back"""
+    per = EXT_BLOCK // 4
+    d = _bytes(block * EXT_BLOCK, EXT_BLOCK)
+    for i in range(per):
+        b = _d(d, 4 * i)
+        if depth == 0:
+            if b != 0:
+                out.append([at, b, 1])
+            at = at + 1
+        else:
+            if b != 0:
+                at = _ext_list_blocks(b, depth - 1, at, out)
+            else:
+                step = 1
+                for k in range(depth):
+                    step = step * per
+                at = at + step
+    return at
+
+
+def _ext_runs(ino):
+    out = []
+    if _d(ino, 0x20) & 0x80000:
+        _ext_extents(ino, 0x28, out)
+        return out
+    at = 0
+    for i in range(12):
+        b = _d(ino, 0x28 + 4 * i)
+        if b != 0:
+            out.append([i, b, 1])
+    at = 12
+    for depth in range(3):
+        b = _d(ino, 0x28 + 4 * (12 + depth))
+        if b != 0:
+            at = _ext_list_blocks(b, depth, at, out)
+        else:
+            step = EXT_BLOCK // 4
+            for k in range(depth):
+                step = step * (EXT_BLOCK // 4)
+            at = at + step
+    return out
+
+
+def _utf8_name(d, at, n):
+    s = ""
+    i = 0
+    while i < n:
+        c = d[at + i]
+        if c < 0x80:
+            s = s + _letter(c)
+            i = i + 1
+        elif c >= 0xC0 and c < 0xE0 and i + 1 < n:
+            s = s + _letter(((c & 31) << 6) | (d[at + i + 1] & 63))
+            i = i + 2
+        elif c >= 0xE0 and c < 0xF0:
+            s = s + "?"
+            i = i + 3
+        else:
+            s = s + "?"
+            i = i + 4 if c >= 0xF0 else i + 1
+    return s
+
+
+def _ext_list(inum):
+    ino = _ext_inode(inum)
+    if (_w(ino, 0) & 0xF000) != 0x4000:
+        _fail("that is a file, not a folder")
+    out = []
+    left = _ext_size(ino)
+    for run in _ext_runs(ino):
+        if run[1] < 0:
+            continue
+        for k in range(run[2]):
+            if left <= 0:
+                break
+            d = _bytes((run[1] + k) * EXT_BLOCK, EXT_BLOCK)
+            left = left - EXT_BLOCK
+            p = 0
+            while p + 8 <= EXT_BLOCK:
+                child = _d(d, p)
+                size = _w(d, p + 4)
+                if size < 8:
+                    break
+                n = d[p + 6]
+                if child != 0 and n > 0:
+                    name = _utf8_name(d, p + 8, n)
+                    if name != "." and name != "..":
+                        kind = d[p + 7]
+                        ci = None
+                        if EXT_TYPES == 0 or kind == 0:
+                            ci = _ext_inode(child)
+                            mode = _w(ci, 0) & 0xF000
+                            kind = 2 if mode == 0x4000 else (1 if mode == 0x8000 else 7)
+                        if kind == 2:
+                            out.append([name, child, 1, 0])
+                        elif kind == 1:
+                            if ci is None and len(out) < 300:
+                                ci = _ext_inode(child)
+                            fsize = 0
+                            if ci is not None:
+                                fsize = _ext_size(ci)
+                            out.append([name, child, 0, fsize])
+                p = p + size
+    return _sort(out)
+
+
+def _ext_get(inum):
+    ino = _ext_inode(inum)
+    mode = _w(ino, 0) & 0xF000
+    if mode == 0x4000:
+        print("files: that is a folder (files cd NAME goes into it).")
+        return -1
+    if mode != 0x8000:
+        print("files: that is not an ordinary file (a link or a device).")
+        return -1
+    size = _ext_size(ino)
+    if hw(15, size, 0, 0) < 0:
+        print("files: not enough memory for it (" + str(size) + " bytes).")
+        return -1
+    if _d(ino, 0x20) & 0x10000000:                      # so small that it lies in the inode itself
+        for i in range(size):
+            if i < 60:
+                hw(19, ino[0x28 + i], 0, 0)
+        return size
+    done = 0
+    for run in _ext_runs(ino):
+        start = run[0] * EXT_BLOCK
+        if start >= size:
+            break
+        if start > done:
+            hw(17, start - done, 0, 0)
+            done = start
+        n = run[2] * EXT_BLOCK
+        if done + n > size:
+            n = size - done
+        if run[1] < 0:
+            hw(17, n, 0, 0)
+        else:
+            _emit(run[1] * EXT_BLOCK, n)
+        done = done + n
+    if done < size:
+        hw(17, size - done, 0, 0)
+    return size
+

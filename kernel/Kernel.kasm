@@ -43589,7 +43589,11 @@ cmd_kasm_ext:
         xor ebx,ebx
 
 L_6dfb1:
+%ifdef PLAIN_KERNEL
         cmp ebx,0x4
+%else
+        cmp ebx,0x6                     ; v3.0.68: six suits (k_tuner and k_puffer came in v3.0.63)
+%endif
         jnc short L_6dff6
         lea rdi,[rel d_6e15b]
         call api_print

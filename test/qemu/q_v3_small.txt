@@ -1,0 +1,13 @@
+# q_v3_small.txt - v3.0.68: the list of suits knows six; the heading of iles on a FAT32 partition says partition
+qemu -smp 2 -m 512M -device ahci,id=ahci -drive id=d1,file=test/qemu/out_all/fat.img,if=none,format=raw -device ide-hd,drive=d1,bus=ahci.0
+waitlog [chain] the system started 90
+wait 1
+type kasm
+wait 3
+type parts
+wait 3
+type lolz 1
+wait 2
+type files
+wait 5
+snap s01_small

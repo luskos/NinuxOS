@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.0.68** (11 October 2026)
+  - The object lolz reads exFAT and ext2/3/4 too; `files get *`; `kasm` lists six suits; the heading of `files` on a partition.
 - **v3.0.67** (11 October 2026)
   - `files` reads NTFS: the object lolz (apps/Lolz.asmo, PyTon in ring 0), asked by `files` on any volume that is not FAT32; kernel services for it (sectors of the volume, a file put together and kept as an object, the folder we stand in). test/lolz/test_lolz.py makes an NTFS volume and tries the reader under Python.
 - **v3.0.66** (11 October 2026) - the object acpi; seen in QEMU as far as QEMU can show

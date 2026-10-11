@@ -1630,12 +1630,23 @@ entry_03:
         call files_mount
         test eax,eax
         jnz short L_32c06
-        push rdx                        ; v3.0.67: not FAT32 - the object lolz reads NTFS (and more, in time)
+        lea rax,[rel d_3393c]           ; v3.0.67: a volume is there and it is not FAT32 (one of the three
+        cmp rdx,rax                     ; texts that say so): the object lolz reads NTFS, exFAT, ext
+        jz short lolz_t3
+        lea rax,[rel d_339d9]
+        cmp rdx,rax
+        jz short lolz_t3
+        lea rax,[rel d_33a22]
+        cmp rdx,rax
+        jnz short lolz_t4
+lolz_t3:
+        push rdx
         mov rdi,rbx
         call lolz_files
         pop rdx
         test eax,eax
         jnz near L_32f61
+lolz_t4:
         mov rdi,rdx
         call api_print
         jmp near L_32f61
@@ -2255,7 +2266,12 @@ L_33433:
 files_list:
         push rbx
         push r12
+        call lolz_first                 ; v3.0.68: the heading says what is read - the stick, or a partition
         lea rdi,[rel d_33a64]
+        test rax,rax
+        jz short lolz_t5
+        lea rdi,[rel lolz_heading]
+lolz_t5:
         call api_print
         call files_folder_begin
         test eax,eax
@@ -4431,6 +4447,8 @@ tuner_moved:
 
 ; v3.0.63: Puffer moved into a suit of its own (kernel/suits/Puffer.kasm); its two places in the
 ; table above stay. What k_tools still says to it goes through the kernel (puffer_entry_0).
+lolz_heading:
+        db 'On that partition (FAT32), this folder:', 10, 0
 puffer_moved:
         xor eax,eax
         retq
