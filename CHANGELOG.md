@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.0.93** (11 October 2026)
+  - The screen split in 4 or 9: the parts are put together in memory and shown in one copy - no more painting dark on the screen under every picture 25 times a second (the stripes the owner saw). Not seen yet. The fault of large windows losing parts while moved is read (three possible causes, in TODO), not mended.
 - **v3.0.92** (11 October 2026)
   - Trainman begun: `kernel/seed/Trainman.asmo`, the conductor of memory in low PyTon - all the memory for what comes later taken at the start, a row of banks with head, seal and end, five words (give, take, hand, lock, whose), tickets, a share and a reserve; it finds a head or an end written over and writing into memory nobody has. The seed (0.3) loads objects into its banks; new words `banks`, `check`, `drop`, `trainman`. The same on all 27 targets.
 - **v3.0.91** (11 October 2026)
