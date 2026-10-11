@@ -2,12 +2,14 @@
 #
 # The steps of front.py become instructions kept as they are (a name and its operands), not as
 # text; the text is written from them at the end, once for each assembler:
-#   nasm       NASM                     (this one is assembled here and its bytes run in QEMU)
+#   nasm       NASM
 #   yasm       YASM                     (reads what NASM reads)
 #   fasm       flat assembler
 #   masm       Microsoft MASM / ml64    (Intel syntax, PTR and OFFSET)
 #   gas-intel  GNU as, .intel_syntax noprefix
 #   gas-att    GNU as, AT&T syntax      (source first, % and $, a letter for the size)
+# The image itself is packed here (encode, own_bytes) - no assembler is called; the texts are for
+# people and for those assemblers, and test/seed/run_seed.py tries each with its own where it is found.
 # The image starts by the multiboot rule (QEMU -kernel): a table at its beginning, 32-bit
 # protected mode at its entry. The 64-bit one carries 140 bytes that build the page tables and
 # switch to long mode; they are the same whatever the program, and stand in every text as bytes.
@@ -73,6 +75,129 @@ in_long: xor eax, eax
         mov ss, ax
         align 16, nop
 '''
+
+
+# What NASM makes of the lines above, kept here so that the back needs no assembler of anybody's:
+STUB64_BYTES = bytes.fromhex(
+    'fabf0000010031c0b9000c0000f3abc7050000010003100100c7050010010003200100bf00200100b883000000b9000200008907'
+    'c7470400000000050000200083c708e2edb8000001000f22d80f20e083c8200f22e0b9800000c00f320d000100000f300f20c00d'
+    '010000800f22c00f0115b8001000eabe0010000800909090000000000000000000000000009a2000000000000092000017'
+    '00a000100031c08ed88ec08ed090909090909090909090')
+NUM = {'rax': 0, 'rcx': 1, 'rdx': 2, 'rbx': 3, 'rsp': 4, 'rbp': 5, 'eax': 0, 'ecx': 1, 'edx': 2, 'ebx': 3, 'esp': 4, 'ebp': 5,
+       'al': 0, 'cl': 1, 'dx': 2, 'ax': 0}
+ALU = {'add': 0x01, 'or': 0x09, 'and': 0x21, 'sub': 0x29, 'xor': 0x31, 'cmp': 0x39, 'test': 0x85, 'xchg': 0x87, 'mov': 0x89}
+SET = {'sete': 0x94, 'setne': 0x95, 'setl': 0x9C, 'setge': 0x9D, 'setle': 0x9E, 'setg': 0x9F}
+
+
+def encode(m, ops, bits):
+    """the bytes of one instruction of those this back writes - and no others; a label's place is left as a
+    function of (the places, where the instruction lies). Returns (how long, bytes or that function)."""
+    import struct
+    kinds = [o[0] for o in ops]
+
+    def rex(*regs):
+        return b'\x48' if any(o[0] == 'r' and SIZE[o[1]] == 8 for o in regs) or any(o[0] == 'm' and o[3] == 8 for o in regs) else b''
+
+    def modrm(reg, o):
+        """the bytes that name a register (reg) and the other operand: a register or [base + distance]"""
+        if o[0] == 'r':
+            return bytes([0xC0 | reg << 3 | NUM[o[1]]])
+        base, disp = NUM[o[1]], o[2]
+        sib = b'\x24' if base == 4 else b''
+        if disp == 0 and base != 5:
+            return bytes([reg << 3 | base]) + sib
+        if -128 <= disp < 128:
+            return bytes([0x40 | reg << 3 | base]) + sib + struct.pack('<b', disp)
+        return bytes([0x80 | reg << 3 | base]) + sib + struct.pack('<i', disp)
+    if not ops:
+        return {'ret': b'\xC3', 'hlt': b'\xF4', 'cqo': b'\x48\x99', 'cdq': b'\x99'}[m]
+    if kinds == ['j']:
+        code = {'jmp': b'\xE9', 'call': b'\xE8', 'jz': b'\x0F\x84', 'jnz': b'\x0F\x85'}[m]
+        label = ops[0][1]
+        return len(code) + 4, lambda labels, pc: code + struct.pack('<i', labels[label] - (pc + len(code) + 4))
+    a = ops[0]
+    b = ops[1] if len(ops) > 1 else None
+    if m == 'push':
+        return bytes([0x50 + NUM[a[1]]])
+    if m == 'pop':
+        return bytes([0x58 + NUM[a[1]]])
+    if m == 'call':
+        return bytes([0xFF, 0xD0 + NUM[a[1]]])
+    if m in ('neg', 'not', 'idiv'):
+        return rex(a) + bytes([0xF7, {'not': 0xD0, 'neg': 0xD8, 'idiv': 0xF8}[m] + NUM[a[1]]])
+    if m in SET:
+        return bytes([0x0F, SET[m], 0xC0])
+    if m == 'in':
+        return b'\xEC'
+    if m == 'out':
+        return b'\xEE'
+    if m in ('shl', 'sar'):
+        return rex(a) + bytes([0xD3, (0xE0 if m == 'shl' else 0xF8) + NUM[a[1]]])
+    if m == 'movzx':
+        return rex(a) + b'\x0F\xB6' + modrm(NUM[a[1]], b)
+    if m == 'imul':
+        return rex(a) + b'\x0F\xAF' + modrm(NUM[a[1]], b)
+    if m == 'test' and b[0] == 'i':
+        return bytes([0xA8, b[1] & 255])
+    if m == 'mov' and b[0] == 'l':
+        label = b[1]
+        if SIZE[a[1]] == 8:
+            return 10, lambda labels, pc: bytes([0x48, 0xB8 + NUM[a[1]]]) + struct.pack('<Q', labels[label])
+        return 5, lambda labels, pc: bytes([0xB8 + NUM[a[1]]]) + struct.pack('<I', labels[label])
+    if m == 'mov' and b[0] == 'i':
+        v = b[1]
+        if SIZE[a[1]] == 8:
+            if -2 ** 31 <= v < 2 ** 31:
+                return bytes([0x48, 0xC7, 0xC0 + NUM[a[1]]]) + struct.pack('<i', v)
+            return bytes([0x48, 0xB8 + NUM[a[1]]]) + struct.pack('<Q', v & (2 ** 64 - 1))
+        return bytes([0xB8 + NUM[a[1]]]) + struct.pack('<I', v & 0xFFFFFFFF)
+    if m in ('add', 'sub') and b[0] == 'i':
+        ext = 0xC0 if m == 'add' else 0xE8
+        if -128 <= b[1] < 128:
+            return rex(a) + bytes([0x83, ext + NUM[a[1]]]) + struct.pack('<b', b[1])
+        return rex(a) + bytes([0x81, ext + NUM[a[1]]]) + struct.pack('<i', b[1])
+    if m == 'mov' and a[0] == 'r' and b[0] == 'm':
+        return rex(a) + b'\x8B' + modrm(NUM[a[1]], b)
+    if m == 'mov' and a[0] == 'm' and SIZE[b[1]] == 1:
+        return b'\x88' + modrm(NUM[b[1]], a)
+    if m in ALU and b[0] == 'r':
+        return rex(a, b) + bytes([ALU[m]]) + modrm(NUM[b[1]], a)
+    raise ValueError('an instruction this back does not pack: %s %r' % (m, ops))
+
+
+def own_bytes(items, bits):
+    """the image, packed here: what nasm -f bin makes of the NASM text, without NASM"""
+    import struct
+    from . import base
+    a = base.Asm(LOAD)
+    in_bss = False
+    for it in items:
+        k = it[0]
+        if k == 'label':
+            if in_bss:
+                a.bss.append((it[1], 0))
+            else:
+                a.label(it[1])
+        elif k == 'ins':
+            enc = encode(it[1], it[2], bits)
+            if isinstance(enc, tuple):
+                a.ins(it[1], enc[0], enc[1])
+            else:
+                a.ins(it[1], len(enc), enc)
+        elif k == 'dd':
+            a.label(it[2])
+            for v in it[1]:
+                a.ins('dd', 4, (lambda v: lambda labels, pc: struct.pack('<I', v if isinstance(v, int) else labels[v]))(v))
+        elif k == 'bytes':
+            a.data('', it[1])
+        elif k == 'ascii':
+            a.label(it[1])
+            a.data('', it[2])
+        elif k == 'bss':
+            in_bss = True
+        elif k == 'zero':
+            a.bss.append((it[1], it[2]))
+    return a.link(bss_align=4)
 
 
 def find_nasm():
@@ -146,7 +271,7 @@ class X86:
                            'load_end', 'bss_end', 'boot'], 'mb_header'))
         label('boot')
         if self.bits == 64:
-            out.append(('bytes', nasm_bytes(STUB64), 'to long mode: page tables for the first gigabyte, then 64 bits'))
+            out.append(('bytes', STUB64_BYTES, 'to long mode: page tables for the first gigabyte, then 64 bits'))
         ins('mov', sp, L('boot_stack_top'))
         ins('call', J('f___start'))
         label('halted')
@@ -448,5 +573,5 @@ class X86:
     def build(self, p, title):
         items = self.lines(p)
         texts = {s: self.text(items, s, title) for s in SYNTAXES}
-        return {'image': nasm_bytes(texts['nasm']), 'texts': {'seed.%s.%s' % (s, 's' if s.startswith('gas') else 'asm'): t
+        return {'image': own_bytes(items, self.bits), 'texts': {'seed.%s.%s' % (s, 's' if s.startswith('gas') else 'asm'): t
                                                                for s, t in texts.items()}}

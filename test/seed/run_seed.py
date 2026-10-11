@@ -120,13 +120,17 @@ def main():
         if name.startswith('x86'):
             # the same seed from its texts for the other assemblers, each assembled by its own and started
             import asm2many
-            for syntax in ('yasm', 'fasm', 'gas-intel', 'gas-att'):
+            for syntax in ('nasm', 'yasm', 'fasm', 'gas-intel', 'gas-att'):
                 text = os.path.join(out, name, 'seed.%s.%s' % (syntax, 's' if syntax.startswith('gas') else 'asm'))
                 if not asm2many.have(syntax):
                     said = 'its assembler is not on this machine'
                 else:
                     other = os.path.join(out, name, 'seed.%s.bin' % syntax)
-                    why = asm2many.other(syntax, text, other, t.bits, 0x100000, 'boot')
+                    if syntax == 'nasm':
+                        why = ''
+                        open(other, 'wb').write(asm2many.assemble(text, other))
+                    else:
+                        why = asm2many.other(syntax, text, other, t.bits, 0x100000, 'boot')
                     if why:
                         said = 'DOES NOT ASSEMBLE - ' + why[:200]
                         bad += 1

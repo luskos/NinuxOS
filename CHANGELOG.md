@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.0.87** (11 October 2026)
+  - The x86 back packs its own bytes: the seed for all twenty targets is built without any assembler. NASM's text is now tried like the other texts.
 - **v3.0.86** (11 October 2026)
   - Backs for PowerPC 32-bit (40p), SPARC V8 (LEON3) and OpenRISC: twenty targets pass in QEMU. The idea of waking old phones and devices recorded in TODO with what it takes.
 - **v3.0.85** (11 October 2026)
