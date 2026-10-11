@@ -1890,6 +1890,1050 @@ f_echo:
         l.addi r1, r1, 8
         l.jr r9
         l.nop
+f_free_place:
+        l.addi r1, r1, -8
+        l.ori r13, r9, 0
+        l.sw 4(r1), r13
+        l.sw 0(r1), r2
+        l.ori r2, r1, 0
+        l.movhi r11, hi(b_SLOTS)
+        l.ori r11, r11, lo(b_SLOTS)
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.movhi r13, hi(g_USED)
+        l.ori r13, r13, lo(g_USED)
+        l.lwz r11, 0(r13)
+        l.lwz r12, 0(r1)
+        l.addi r1, r1, 4
+        l.add r11, r12, r11
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.addi r11, r0, 15
+        l.lwz r12, 0(r1)
+        l.addi r1, r1, 4
+        l.add r11, r12, r11
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.addi r11, r0, -16
+        l.lwz r12, 0(r1)
+        l.addi r1, r1, 4
+        l.and r11, r12, r11
+        l.ori r1, r2, 0
+        l.lwz r2, 0(r1)
+        l.lwz r13, 4(r1)
+        l.ori r9, r13, 0
+        l.addi r1, r1, 8
+        l.jr r9
+        l.nop
+        l.addi r11, r0, 0
+        l.ori r1, r2, 0
+        l.lwz r2, 0(r1)
+        l.lwz r13, 4(r1)
+        l.ori r9, r13, 0
+        l.addi r1, r1, 8
+        l.jr r9
+        l.nop
+f_room:
+        l.addi r1, r1, -8
+        l.ori r13, r9, 0
+        l.sw 4(r1), r13
+        l.sw 0(r1), r2
+        l.ori r2, r1, 0
+        l.movhi r11, 0x4
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.addi r11, r0, 256
+        l.lwz r12, 0(r1)
+        l.addi r1, r1, 4
+        l.sflts r12, r11
+        l.addi r11, r0, 1
+        l.bf . + 12
+        l.nop
+        l.addi r11, r0, 0
+        l.sfeq r11, r0
+        l.bf L60
+        l.nop
+        l.movhi r11, hi(s_20)
+        l.ori r11, r11, lo(s_20)
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.jal f_say
+        l.nop
+        l.addi r1, r1, 4
+        l.addi r11, r0, 0
+        l.ori r1, r2, 0
+        l.lwz r2, 0(r1)
+        l.lwz r13, 4(r1)
+        l.ori r9, r13, 0
+        l.addi r1, r1, 8
+        l.jr r9
+        l.nop
+L60:
+        l.movhi r11, hi(s_21)
+        l.ori r11, r11, lo(s_21)
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.jal f_puts
+        l.nop
+        l.addi r1, r1, 4
+        l.jal f_free_place
+        l.nop
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.jal f_putn
+        l.nop
+        l.addi r1, r1, 4
+        l.movhi r11, hi(s_22)
+        l.ori r11, r11, lo(s_22)
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.jal f_puts
+        l.nop
+        l.addi r1, r1, 4
+        l.movhi r11, hi(b_SLOTS)
+        l.ori r11, r11, lo(b_SLOTS)
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.movhi r11, 0x4
+        l.lwz r12, 0(r1)
+        l.addi r1, r1, 4
+        l.add r11, r12, r11
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.jal f_free_place
+        l.nop
+        l.lwz r12, 0(r1)
+        l.addi r1, r1, 4
+        l.sub r11, r12, r11
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.jal f_putn
+        l.nop
+        l.addi r1, r1, 4
+        l.movhi r11, hi(s_23)
+        l.ori r11, r11, lo(s_23)
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.jal f_say
+        l.nop
+        l.addi r1, r1, 4
+        l.addi r11, r0, 0
+        l.ori r1, r2, 0
+        l.lwz r2, 0(r1)
+        l.lwz r13, 4(r1)
+        l.ori r9, r13, 0
+        l.addi r1, r1, 8
+        l.jr r9
+        l.nop
+        l.addi r11, r0, 0
+        l.ori r1, r2, 0
+        l.lwz r2, 0(r1)
+        l.lwz r13, 4(r1)
+        l.ori r9, r13, 0
+        l.addi r1, r1, 8
+        l.jr r9
+        l.nop
+f_hexin:
+        l.addi r1, r1, -8
+        l.ori r13, r9, 0
+        l.sw 4(r1), r13
+        l.sw 0(r1), r2
+        l.ori r2, r1, 0
+        l.addi r1, r1, -16
+        l.addi r11, r0, 0
+        l.sw -4(r2), r11
+        l.addi r11, r0, 0
+        l.sw -8(r2), r11
+L62:
+        l.lwz r11, -8(r2)
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.addi r11, r0, 2
+        l.lwz r12, 0(r1)
+        l.addi r1, r1, 4
+        l.sflts r12, r11
+        l.addi r11, r0, 1
+        l.bf . + 12
+        l.nop
+        l.addi r11, r0, 0
+        l.sfeq r11, r0
+        l.bf L63
+        l.nop
+        l.jal f___getc
+        l.nop
+        l.sw -12(r2), r11
+        l.lwz r11, -12(r2)
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.addi r11, r0, 0
+        l.lwz r12, 0(r1)
+        l.addi r1, r1, 4
+        l.sflts r12, r11
+        l.addi r11, r0, 1
+        l.bf . + 12
+        l.nop
+        l.addi r11, r0, 0
+        l.sfeq r11, r0
+        l.bf L64
+        l.nop
+        l.j L62
+        l.nop
+L64:
+        l.addi r11, r0, -1
+        l.sw -16(r2), r11
+        l.lwz r11, -12(r2)
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.addi r11, r0, 48
+        l.lwz r12, 0(r1)
+        l.addi r1, r1, 4
+        l.sfges r12, r11
+        l.addi r11, r0, 1
+        l.bf . + 12
+        l.nop
+        l.addi r11, r0, 0
+        l.sfeq r11, r0
+        l.bf L68
+        l.nop
+        l.lwz r11, -12(r2)
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.addi r11, r0, 57
+        l.lwz r12, 0(r1)
+        l.addi r1, r1, 4
+        l.sfles r12, r11
+        l.addi r11, r0, 1
+        l.bf . + 12
+        l.nop
+        l.addi r11, r0, 0
+L68:
+        l.sfeq r11, r0
+        l.bf L66
+        l.nop
+        l.lwz r11, -12(r2)
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.addi r11, r0, 48
+        l.lwz r12, 0(r1)
+        l.addi r1, r1, 4
+        l.sub r11, r12, r11
+        l.sw -16(r2), r11
+        l.j L67
+        l.nop
+L66:
+        l.lwz r11, -12(r2)
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.addi r11, r0, 97
+        l.lwz r12, 0(r1)
+        l.addi r1, r1, 4
+        l.sfges r12, r11
+        l.addi r11, r0, 1
+        l.bf . + 12
+        l.nop
+        l.addi r11, r0, 0
+        l.sfeq r11, r0
+        l.bf L71
+        l.nop
+        l.lwz r11, -12(r2)
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.addi r11, r0, 102
+        l.lwz r12, 0(r1)
+        l.addi r1, r1, 4
+        l.sfles r12, r11
+        l.addi r11, r0, 1
+        l.bf . + 12
+        l.nop
+        l.addi r11, r0, 0
+L71:
+        l.sfeq r11, r0
+        l.bf L69
+        l.nop
+        l.lwz r11, -12(r2)
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.addi r11, r0, 87
+        l.lwz r12, 0(r1)
+        l.addi r1, r1, 4
+        l.sub r11, r12, r11
+        l.sw -16(r2), r11
+        l.j L70
+        l.nop
+L69:
+        l.lwz r11, -12(r2)
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.addi r11, r0, 65
+        l.lwz r12, 0(r1)
+        l.addi r1, r1, 4
+        l.sfges r12, r11
+        l.addi r11, r0, 1
+        l.bf . + 12
+        l.nop
+        l.addi r11, r0, 0
+        l.sfeq r11, r0
+        l.bf L74
+        l.nop
+        l.lwz r11, -12(r2)
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.addi r11, r0, 70
+        l.lwz r12, 0(r1)
+        l.addi r1, r1, 4
+        l.sfles r12, r11
+        l.addi r11, r0, 1
+        l.bf . + 12
+        l.nop
+        l.addi r11, r0, 0
+L74:
+        l.sfeq r11, r0
+        l.bf L72
+        l.nop
+        l.lwz r11, -12(r2)
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.addi r11, r0, 55
+        l.lwz r12, 0(r1)
+        l.addi r1, r1, 4
+        l.sub r11, r12, r11
+        l.sw -16(r2), r11
+        l.j L73
+        l.nop
+L72:
+        l.lwz r11, -12(r2)
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.addi r11, r0, 46
+        l.lwz r12, 0(r1)
+        l.addi r1, r1, 4
+        l.sfeq r12, r11
+        l.addi r11, r0, 1
+        l.bf . + 12
+        l.nop
+        l.addi r11, r0, 0
+        l.sfeq r11, r0
+        l.bf L75
+        l.nop
+        l.addi r11, r0, -1
+        l.ori r1, r2, 0
+        l.lwz r2, 0(r1)
+        l.lwz r13, 4(r1)
+        l.ori r9, r13, 0
+        l.addi r1, r1, 8
+        l.jr r9
+        l.nop
+L75:
+L73:
+L70:
+L67:
+        l.lwz r11, -16(r2)
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.addi r11, r0, 0
+        l.lwz r12, 0(r1)
+        l.addi r1, r1, 4
+        l.sfges r12, r11
+        l.addi r11, r0, 1
+        l.bf . + 12
+        l.nop
+        l.addi r11, r0, 0
+        l.sfeq r11, r0
+        l.bf L77
+        l.nop
+        l.lwz r11, -4(r2)
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.addi r11, r0, 16
+        l.lwz r12, 0(r1)
+        l.addi r1, r1, 4
+        l.mul r11, r12, r11
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.lwz r11, -16(r2)
+        l.lwz r12, 0(r1)
+        l.addi r1, r1, 4
+        l.add r11, r12, r11
+        l.sw -4(r2), r11
+        l.lwz r11, -8(r2)
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.addi r11, r0, 1
+        l.lwz r12, 0(r1)
+        l.addi r1, r1, 4
+        l.add r11, r12, r11
+        l.sw -8(r2), r11
+L77:
+        l.j L62
+        l.nop
+L63:
+        l.lwz r11, -4(r2)
+        l.ori r1, r2, 0
+        l.lwz r2, 0(r1)
+        l.lwz r13, 4(r1)
+        l.ori r9, r13, 0
+        l.addi r1, r1, 8
+        l.jr r9
+        l.nop
+        l.addi r11, r0, 0
+        l.ori r1, r2, 0
+        l.lwz r2, 0(r1)
+        l.lwz r13, 4(r1)
+        l.ori r9, r13, 0
+        l.addi r1, r1, 8
+        l.jr r9
+        l.nop
+f_load:
+        l.addi r1, r1, -8
+        l.ori r13, r9, 0
+        l.sw 4(r1), r13
+        l.sw 0(r1), r2
+        l.ori r2, r1, 0
+        l.addi r1, r1, -28
+        l.movhi r11, 0x4
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.addi r11, r0, 256
+        l.lwz r12, 0(r1)
+        l.addi r1, r1, 4
+        l.sflts r12, r11
+        l.addi r11, r0, 1
+        l.bf . + 12
+        l.nop
+        l.addi r11, r0, 0
+        l.sfeq r11, r0
+        l.bf L79
+        l.nop
+        l.jal f_room
+        l.nop
+        l.ori r1, r2, 0
+        l.lwz r2, 0(r1)
+        l.lwz r13, 4(r1)
+        l.ori r9, r13, 0
+        l.addi r1, r1, 8
+        l.jr r9
+        l.nop
+L79:
+        l.jal f_free_place
+        l.nop
+        l.sw -4(r2), r11
+        l.addi r11, r0, 40
+        l.sw -8(r2), r11
+        l.movhi r11, hi(s_24)
+        l.ori r11, r11, lo(s_24)
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.jal f_say
+        l.nop
+        l.addi r1, r1, 4
+        l.addi r11, r0, 0
+        l.sw -12(r2), r11
+L81:
+        l.lwz r11, -12(r2)
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.lwz r11, -8(r2)
+        l.lwz r12, 0(r1)
+        l.addi r1, r1, 4
+        l.sflts r12, r11
+        l.addi r11, r0, 1
+        l.bf . + 12
+        l.nop
+        l.addi r11, r0, 0
+        l.sfeq r11, r0
+        l.bf L82
+        l.nop
+        l.jal f_hexin
+        l.nop
+        l.sw -28(r2), r11
+        l.lwz r11, -28(r2)
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.addi r11, r0, 0
+        l.lwz r12, 0(r1)
+        l.addi r1, r1, 4
+        l.sflts r12, r11
+        l.addi r11, r0, 1
+        l.bf . + 12
+        l.nop
+        l.addi r11, r0, 0
+        l.sfeq r11, r0
+        l.bf L83
+        l.nop
+        l.movhi r11, hi(s_25)
+        l.ori r11, r11, lo(s_25)
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.jal f_say
+        l.nop
+        l.addi r1, r1, 4
+        l.addi r11, r0, 0
+        l.ori r1, r2, 0
+        l.lwz r2, 0(r1)
+        l.lwz r13, 4(r1)
+        l.ori r9, r13, 0
+        l.addi r1, r1, 8
+        l.jr r9
+        l.nop
+L83:
+        l.lwz r11, -4(r2)
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.lwz r11, -12(r2)
+        l.lwz r12, 0(r1)
+        l.addi r1, r1, 4
+        l.add r11, r12, r11
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.lwz r11, -28(r2)
+        l.lwz r12, 0(r1)
+        l.addi r1, r1, 4
+        l.sb 0(r12), r11
+        l.lwz r11, -12(r2)
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.addi r11, r0, 1
+        l.lwz r12, 0(r1)
+        l.addi r1, r1, 4
+        l.add r11, r12, r11
+        l.sw -12(r2), r11
+        l.j L81
+        l.nop
+L82:
+        l.lwz r11, -4(r2)
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.addi r11, r0, 8
+        l.lwz r12, 0(r1)
+        l.addi r1, r1, 4
+        l.add r11, r12, r11
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.addi r11, r0, 4
+        l.lwz r12, 0(r1)
+        l.addi r1, r1, 4
+        l.add r11, r12, r11
+        l.lwz r11, 0(r11)
+        l.sw -16(r2), r11
+        l.lwz r11, -4(r2)
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.addi r11, r0, 8
+        l.lwz r12, 0(r1)
+        l.addi r1, r1, 4
+        l.add r11, r12, r11
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.addi r11, r0, 8
+        l.lwz r12, 0(r1)
+        l.addi r1, r1, 4
+        l.add r11, r12, r11
+        l.lwz r11, 0(r11)
+        l.sw -20(r2), r11
+        l.lwz r11, -4(r2)
+        l.lbz r11, 0(r11)
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.addi r11, r0, 79
+        l.lwz r12, 0(r1)
+        l.addi r1, r1, 4
+        l.sfeq r12, r11
+        l.addi r11, r0, 1
+        l.bf . + 12
+        l.nop
+        l.addi r11, r0, 0
+        l.sfeq r11, r0
+        l.bf L85
+        l.nop
+        l.lwz r11, -4(r2)
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.addi r11, r0, 1
+        l.lwz r12, 0(r1)
+        l.addi r1, r1, 4
+        l.add r11, r12, r11
+        l.lbz r11, 0(r11)
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.addi r11, r0, 77
+        l.lwz r12, 0(r1)
+        l.addi r1, r1, 4
+        l.sfeq r12, r11
+        l.addi r11, r0, 1
+        l.bf . + 12
+        l.nop
+        l.addi r11, r0, 0
+        l.sfeq r11, r0
+        l.bf L85
+        l.nop
+        l.lwz r11, -4(r2)
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.addi r11, r0, 2
+        l.lwz r12, 0(r1)
+        l.addi r1, r1, 4
+        l.add r11, r12, r11
+        l.lbz r11, 0(r11)
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.addi r11, r0, 83
+        l.lwz r12, 0(r1)
+        l.addi r1, r1, 4
+        l.sfeq r12, r11
+        l.addi r11, r0, 1
+        l.bf . + 12
+        l.nop
+        l.addi r11, r0, 0
+        l.sfeq r11, r0
+        l.bf L85
+        l.nop
+        l.lwz r11, -4(r2)
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.addi r11, r0, 3
+        l.lwz r12, 0(r1)
+        l.addi r1, r1, 4
+        l.add r11, r12, r11
+        l.lbz r11, 0(r11)
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.addi r11, r0, 65
+        l.lwz r12, 0(r1)
+        l.addi r1, r1, 4
+        l.sfeq r12, r11
+        l.addi r11, r0, 1
+        l.bf . + 12
+        l.nop
+        l.addi r11, r0, 0
+        l.sfeq r11, r0
+        l.bf L85
+        l.nop
+        l.lwz r11, -4(r2)
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.addi r11, r0, 4
+        l.lwz r12, 0(r1)
+        l.addi r1, r1, 4
+        l.add r11, r12, r11
+        l.lbz r11, 0(r11)
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.addi r11, r0, 4
+        l.lwz r12, 0(r1)
+        l.addi r1, r1, 4
+        l.sfeq r12, r11
+        l.addi r11, r0, 1
+        l.bf . + 12
+        l.nop
+        l.addi r11, r0, 0
+L85:
+        l.sw -24(r2), r11
+        l.lwz r11, -24(r2)
+        l.sfeq r11, r0
+        l.bf L86
+        l.nop
+        l.lwz r11, -4(r2)
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.addi r11, r0, 8
+        l.lwz r12, 0(r1)
+        l.addi r1, r1, 4
+        l.add r11, r12, r11
+        l.lwz r11, 0(r11)
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.lwz r11, -4(r2)
+        l.lwz r12, 0(r1)
+        l.addi r1, r1, 4
+        l.sfeq r12, r11
+        l.addi r11, r0, 1
+        l.bf . + 12
+        l.nop
+        l.addi r11, r0, 0
+        l.sfeq r11, r0
+        l.bf L86
+        l.nop
+        l.lwz r11, -16(r2)
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.lwz r11, -8(r2)
+        l.lwz r12, 0(r1)
+        l.addi r1, r1, 4
+        l.sfges r12, r11
+        l.addi r11, r0, 1
+        l.bf . + 12
+        l.nop
+        l.addi r11, r0, 0
+        l.sfeq r11, r0
+        l.bf L86
+        l.nop
+        l.lwz r11, -20(r2)
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.lwz r11, -16(r2)
+        l.lwz r12, 0(r1)
+        l.addi r1, r1, 4
+        l.sfges r12, r11
+        l.addi r11, r0, 1
+        l.bf . + 12
+        l.nop
+        l.addi r11, r0, 0
+        l.sfeq r11, r0
+        l.bf L86
+        l.nop
+        l.lwz r11, -20(r2)
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.movhi r11, hi(b_SLOTS)
+        l.ori r11, r11, lo(b_SLOTS)
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.movhi r11, 0x4
+        l.lwz r12, 0(r1)
+        l.addi r1, r1, 4
+        l.add r11, r12, r11
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.lwz r11, -4(r2)
+        l.lwz r12, 0(r1)
+        l.addi r1, r1, 4
+        l.sub r11, r12, r11
+        l.lwz r12, 0(r1)
+        l.addi r1, r1, 4
+        l.sfles r12, r11
+        l.addi r11, r0, 1
+        l.bf . + 12
+        l.nop
+        l.addi r11, r0, 0
+        l.sfeq r11, r0
+        l.bf L86
+        l.nop
+        l.movhi r13, hi(g_COUNT)
+        l.ori r13, r13, lo(g_COUNT)
+        l.lwz r11, 0(r13)
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.addi r11, r0, 16
+        l.lwz r12, 0(r1)
+        l.addi r1, r1, 4
+        l.sflts r12, r11
+        l.addi r11, r0, 1
+        l.bf . + 12
+        l.nop
+        l.addi r11, r0, 0
+L86:
+        l.sw -24(r2), r11
+L87:
+        l.jal f_hexin
+        l.nop
+        l.sw -28(r2), r11
+        l.lwz r11, -28(r2)
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.addi r11, r0, 0
+        l.lwz r12, 0(r1)
+        l.addi r1, r1, 4
+        l.sflts r12, r11
+        l.addi r11, r0, 1
+        l.bf . + 12
+        l.nop
+        l.addi r11, r0, 0
+        l.sfeq r11, r0
+        l.bf L89
+        l.nop
+        l.j L88
+        l.nop
+L89:
+        l.lwz r11, -24(r2)
+        l.sfeq r11, r0
+        l.bf L93
+        l.nop
+        l.lwz r11, -12(r2)
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.lwz r11, -16(r2)
+        l.lwz r12, 0(r1)
+        l.addi r1, r1, 4
+        l.sflts r12, r11
+        l.addi r11, r0, 1
+        l.bf . + 12
+        l.nop
+        l.addi r11, r0, 0
+L93:
+        l.sfeq r11, r0
+        l.bf L91
+        l.nop
+        l.lwz r11, -4(r2)
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.lwz r11, -12(r2)
+        l.lwz r12, 0(r1)
+        l.addi r1, r1, 4
+        l.add r11, r12, r11
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.lwz r11, -28(r2)
+        l.lwz r12, 0(r1)
+        l.addi r1, r1, 4
+        l.sb 0(r12), r11
+L91:
+        l.lwz r11, -12(r2)
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.addi r11, r0, 1
+        l.lwz r12, 0(r1)
+        l.addi r1, r1, 4
+        l.add r11, r12, r11
+        l.sw -12(r2), r11
+        l.j L87
+        l.nop
+L88:
+        l.lwz r11, -24(r2)
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.addi r11, r0, 0
+        l.lwz r12, 0(r1)
+        l.addi r1, r1, 4
+        l.sfeq r12, r11
+        l.addi r11, r0, 1
+        l.bf . + 12
+        l.nop
+        l.addi r11, r0, 0
+        l.sfne r11, r0
+        l.bf L96
+        l.nop
+        l.lwz r11, -12(r2)
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.lwz r11, -16(r2)
+        l.lwz r12, 0(r1)
+        l.addi r1, r1, 4
+        l.sfne r12, r11
+        l.addi r11, r0, 1
+        l.bf . + 12
+        l.nop
+        l.addi r11, r0, 0
+L96:
+        l.sfeq r11, r0
+        l.bf L94
+        l.nop
+        l.movhi r11, hi(s_26)
+        l.ori r11, r11, lo(s_26)
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.jal f_say
+        l.nop
+        l.addi r1, r1, 4
+        l.addi r11, r0, 0
+        l.ori r1, r2, 0
+        l.lwz r2, 0(r1)
+        l.lwz r13, 4(r1)
+        l.ori r9, r13, 0
+        l.addi r1, r1, 8
+        l.jr r9
+        l.nop
+L94:
+L97:
+        l.lwz r11, -12(r2)
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.lwz r11, -20(r2)
+        l.lwz r12, 0(r1)
+        l.addi r1, r1, 4
+        l.sflts r12, r11
+        l.addi r11, r0, 1
+        l.bf . + 12
+        l.nop
+        l.addi r11, r0, 0
+        l.sfeq r11, r0
+        l.bf L98
+        l.nop
+        l.lwz r11, -4(r2)
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.lwz r11, -12(r2)
+        l.lwz r12, 0(r1)
+        l.addi r1, r1, 4
+        l.add r11, r12, r11
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.addi r11, r0, 0
+        l.lwz r12, 0(r1)
+        l.addi r1, r1, 4
+        l.sb 0(r12), r11
+        l.lwz r11, -12(r2)
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.addi r11, r0, 1
+        l.lwz r12, 0(r1)
+        l.addi r1, r1, 4
+        l.add r11, r12, r11
+        l.sw -12(r2), r11
+        l.j L97
+        l.nop
+L98:
+        l.lwz r11, -4(r2)
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.addi r11, r0, 8
+        l.lwz r12, 0(r1)
+        l.addi r1, r1, 4
+        l.add r11, r12, r11
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.addi r11, r0, 16
+        l.lwz r12, 0(r1)
+        l.addi r1, r1, 4
+        l.add r11, r12, r11
+        l.lwz r11, 0(r11)
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.lwz r11, -4(r2)
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.addi r11, r0, 8
+        l.lwz r12, 0(r1)
+        l.addi r1, r1, 4
+        l.add r11, r12, r11
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.addi r11, r0, 20
+        l.lwz r12, 0(r1)
+        l.addi r1, r1, 4
+        l.add r11, r12, r11
+        l.lwz r11, 0(r11)
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.lwz r11, -4(r2)
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.addi r11, r0, 8
+        l.lwz r12, 0(r1)
+        l.addi r1, r1, 4
+        l.add r11, r12, r11
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.addi r11, r0, 24
+        l.lwz r12, 0(r1)
+        l.addi r1, r1, 4
+        l.add r11, r12, r11
+        l.lwz r11, 0(r11)
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.lwz r11, -4(r2)
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.addi r11, r0, 8
+        l.lwz r12, 0(r1)
+        l.addi r1, r1, 4
+        l.add r11, r12, r11
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.addi r11, r0, 28
+        l.lwz r12, 0(r1)
+        l.addi r1, r1, 4
+        l.add r11, r12, r11
+        l.lwz r11, 0(r11)
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.lwz r11, -4(r2)
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.addi r11, r0, 8
+        l.lwz r12, 0(r1)
+        l.addi r1, r1, 4
+        l.add r11, r12, r11
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.addi r11, r0, 12
+        l.lwz r12, 0(r1)
+        l.addi r1, r1, 4
+        l.add r11, r12, r11
+        l.lwz r11, 0(r11)
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.jal f_put
+        l.nop
+        l.addi r1, r1, 20
+        l.lwz r11, -4(r2)
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.lwz r11, -20(r2)
+        l.lwz r12, 0(r1)
+        l.addi r1, r1, 4
+        l.add r11, r12, r11
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.movhi r11, hi(b_SLOTS)
+        l.ori r11, r11, lo(b_SLOTS)
+        l.lwz r12, 0(r1)
+        l.addi r1, r1, 4
+        l.sub r11, r12, r11
+        l.movhi r13, hi(g_USED)
+        l.ori r13, r13, lo(g_USED)
+        l.sw 0(r13), r11
+        l.movhi r11, hi(s_27)
+        l.ori r11, r11, lo(s_27)
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.jal f_puts
+        l.nop
+        l.addi r1, r1, 4
+        l.lwz r11, -4(r2)
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.addi r11, r0, 8
+        l.lwz r12, 0(r1)
+        l.addi r1, r1, 4
+        l.add r11, r12, r11
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.addi r11, r0, 16
+        l.lwz r12, 0(r1)
+        l.addi r1, r1, 4
+        l.add r11, r12, r11
+        l.lwz r11, 0(r11)
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.jal f_puts
+        l.nop
+        l.addi r1, r1, 4
+        l.movhi r11, hi(s_28)
+        l.ori r11, r11, lo(s_28)
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.jal f_puts
+        l.nop
+        l.addi r1, r1, 4
+        l.lwz r11, -16(r2)
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.jal f_putn
+        l.nop
+        l.addi r1, r1, 4
+        l.movhi r11, hi(s_29)
+        l.ori r11, r11, lo(s_29)
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.jal f_say
+        l.nop
+        l.addi r1, r1, 4
+        l.addi r11, r0, 0
+        l.ori r1, r2, 0
+        l.lwz r2, 0(r1)
+        l.lwz r13, 4(r1)
+        l.ori r9, r13, 0
+        l.addi r1, r1, 8
+        l.jr r9
+        l.nop
+        l.addi r11, r0, 0
+        l.ori r1, r2, 0
+        l.lwz r2, 0(r1)
+        l.lwz r13, 4(r1)
+        l.ori r9, r13, 0
+        l.addi r1, r1, 8
+        l.jr r9
+        l.nop
 f_listing:
         l.addi r1, r1, -8
         l.ori r13, r9, 0
@@ -1903,7 +2947,7 @@ f_listing:
         l.ori r13, r13, lo(g_COUNT)
         l.lwz r11, 0(r13)
         l.sw -12(r2), r11
-L60:
+L99:
         l.lwz r11, -4(r2)
         l.addi r1, r1, -4
         l.sw 0(r1), r11
@@ -1916,7 +2960,7 @@ L60:
         l.nop
         l.addi r11, r0, 0
         l.sfeq r11, r0
-        l.bf L62
+        l.bf L101
         l.nop
         l.movhi r11, hi(b_CAB)
         l.ori r11, r11, lo(b_CAB)
@@ -1939,8 +2983,8 @@ L60:
         l.addi r1, r1, 4
         l.add r11, r12, r11
         l.sw -8(r2), r11
-        l.movhi r11, hi(s_20)
-        l.ori r11, r11, lo(s_20)
+        l.movhi r11, hi(s_30)
+        l.ori r11, r11, lo(s_30)
         l.addi r1, r1, -4
         l.sw 0(r1), r11
         l.jal f_puts
@@ -1985,7 +3029,7 @@ L60:
         l.jal f_say
         l.nop
         l.addi r1, r1, 4
-L61:
+L100:
         l.lwz r11, -4(r2)
         l.addi r1, r1, -4
         l.sw 0(r1), r11
@@ -1994,9 +3038,9 @@ L61:
         l.addi r1, r1, 4
         l.add r11, r12, r11
         l.sw -4(r2), r11
-        l.j L60
+        l.j L99
         l.nop
-L62:
+L101:
         l.addi r11, r0, 0
         l.ori r1, r2, 0
         l.lwz r2, 0(r1)
@@ -2020,8 +3064,8 @@ f_selftest:
         l.sw 0(r1), r2
         l.ori r2, r1, 0
         l.addi r1, r1, -12
-        l.movhi r11, hi(s_21)
-        l.ori r11, r11, lo(s_21)
+        l.movhi r11, hi(s_31)
+        l.ori r11, r11, lo(s_31)
         l.addi r1, r1, -4
         l.sw 0(r1), r11
         l.jal f_say
@@ -2033,7 +3077,7 @@ f_selftest:
         l.ori r13, r13, lo(g_COUNT)
         l.lwz r11, 0(r13)
         l.sw -12(r2), r11
-L63:
+L102:
         l.lwz r11, -4(r2)
         l.addi r1, r1, -4
         l.sw 0(r1), r11
@@ -2046,7 +3090,7 @@ L63:
         l.nop
         l.addi r11, r0, 0
         l.sfeq r11, r0
-        l.bf L65
+        l.bf L104
         l.nop
         l.movhi r11, hi(b_CAB)
         l.ori r11, r11, lo(b_CAB)
@@ -2088,14 +3132,14 @@ L63:
         l.nop
         l.addi r11, r0, 0
         l.sfeq r11, r0
-        l.bf L68
+        l.bf L107
         l.nop
         l.lwz r11, -8(r2)
         l.lwz r11, 0(r11)
         l.addi r1, r1, -4
         l.sw 0(r1), r11
-        l.movhi r11, hi(s_22)
-        l.ori r11, r11, lo(s_22)
+        l.movhi r11, hi(s_32)
+        l.ori r11, r11, lo(s_32)
         l.addi r1, r1, -4
         l.sw 0(r1), r11
         l.jal f_same
@@ -2111,12 +3155,12 @@ L63:
         l.bf . + 12
         l.nop
         l.addi r11, r0, 0
-L68:
+L107:
         l.sfeq r11, r0
-        l.bf L66
+        l.bf L105
         l.nop
-        l.movhi r11, hi(s_20)
-        l.ori r11, r11, lo(s_20)
+        l.movhi r11, hi(s_30)
+        l.ori r11, r11, lo(s_30)
         l.addi r1, r1, -4
         l.sw 0(r1), r11
         l.jal f_puts
@@ -2135,15 +3179,15 @@ L68:
         l.lwz r11, -8(r2)
         l.addi r1, r1, -4
         l.sw 0(r1), r11
-        l.movhi r11, hi(s_23)
-        l.ori r11, r11, lo(s_23)
+        l.movhi r11, hi(s_33)
+        l.ori r11, r11, lo(s_33)
         l.addi r1, r1, -4
         l.sw 0(r1), r11
         l.jal f_run
         l.nop
         l.addi r1, r1, 8
-L66:
-L64:
+L105:
+L103:
         l.lwz r11, -4(r2)
         l.addi r1, r1, -4
         l.sw 0(r1), r11
@@ -2152,9 +3196,9 @@ L64:
         l.addi r1, r1, 4
         l.add r11, r12, r11
         l.sw -4(r2), r11
-        l.j L63
+        l.j L102
         l.nop
-L65:
+L104:
         l.addi r11, r0, 0
         l.ori r1, r2, 0
         l.lwz r2, 0(r1)
@@ -2180,7 +3224,7 @@ f_readline:
         l.addi r1, r1, -8
         l.addi r11, r0, 0
         l.sw -4(r2), r11
-L69:
+L108:
         l.jal f___getc
         l.nop
         l.sw -8(r2), r11
@@ -2196,11 +3240,11 @@ L69:
         l.nop
         l.addi r11, r0, 0
         l.sfeq r11, r0
-        l.bf L71
+        l.bf L110
         l.nop
-        l.j L69
+        l.j L108
         l.nop
-L71:
+L110:
         l.lwz r11, -8(r2)
         l.addi r1, r1, -4
         l.sw 0(r1), r11
@@ -2213,11 +3257,11 @@ L71:
         l.nop
         l.addi r11, r0, 0
         l.sfeq r11, r0
-        l.bf L73
+        l.bf L112
         l.nop
-        l.j L70
+        l.j L109
         l.nop
-L73:
+L112:
         l.lwz r11, -8(r2)
         l.addi r1, r1, -4
         l.sw 0(r1), r11
@@ -2230,7 +3274,7 @@ L73:
         l.nop
         l.addi r11, r0, 0
         l.sfne r11, r0
-        l.bf L77
+        l.bf L116
         l.nop
         l.lwz r11, -8(r2)
         l.addi r1, r1, -4
@@ -2243,9 +3287,9 @@ L73:
         l.bf . + 12
         l.nop
         l.addi r11, r0, 0
-L77:
+L116:
         l.sfeq r11, r0
-        l.bf L75
+        l.bf L114
         l.nop
         l.lwz r11, -4(r2)
         l.addi r1, r1, -4
@@ -2259,7 +3303,7 @@ L77:
         l.nop
         l.addi r11, r0, 0
         l.sfeq r11, r0
-        l.bf L78
+        l.bf L117
         l.nop
         l.lwz r11, -4(r2)
         l.addi r1, r1, -4
@@ -2287,10 +3331,10 @@ L77:
         l.jal f___putc
         l.nop
         l.addi r1, r1, 4
-L78:
-        l.j L69
+L117:
+        l.j L108
         l.nop
-L75:
+L114:
         l.lwz r11, -8(r2)
         l.addi r1, r1, -4
         l.sw 0(r1), r11
@@ -2303,7 +3347,7 @@ L75:
         l.nop
         l.addi r11, r0, 0
         l.sfeq r11, r0
-        l.bf L82
+        l.bf L121
         l.nop
         l.lwz r11, -4(r2)
         l.addi r1, r1, -4
@@ -2316,9 +3360,9 @@ L75:
         l.bf . + 12
         l.nop
         l.addi r11, r0, 0
-L82:
+L121:
         l.sfeq r11, r0
-        l.bf L80
+        l.bf L119
         l.nop
         l.movhi r11, hi(b_LINE)
         l.ori r11, r11, lo(b_LINE)
@@ -2348,10 +3392,10 @@ L82:
         l.jal f___putc
         l.nop
         l.addi r1, r1, 4
-L80:
-        l.j L69
+L119:
+        l.j L108
         l.nop
-L70:
+L109:
         l.movhi r11, hi(b_LINE)
         l.ori r11, r11, lo(b_LINE)
         l.addi r1, r1, -4
@@ -2394,7 +3438,7 @@ f_command:
         l.movhi r11, hi(b_LINE)
         l.ori r11, r11, lo(b_LINE)
         l.sw -4(r2), r11
-L83:
+L122:
         l.lwz r11, -4(r2)
         l.lbz r11, 0(r11)
         l.addi r1, r1, -4
@@ -2408,7 +3452,7 @@ L83:
         l.nop
         l.addi r11, r0, 0
         l.sfeq r11, r0
-        l.bf L85
+        l.bf L124
         l.nop
         l.lwz r11, -4(r2)
         l.lbz r11, 0(r11)
@@ -2422,9 +3466,9 @@ L83:
         l.bf . + 12
         l.nop
         l.addi r11, r0, 0
-L85:
+L124:
         l.sfeq r11, r0
-        l.bf L84
+        l.bf L123
         l.nop
         l.lwz r11, -4(r2)
         l.addi r1, r1, -4
@@ -2434,9 +3478,9 @@ L85:
         l.addi r1, r1, 4
         l.add r11, r12, r11
         l.sw -4(r2), r11
-        l.j L83
+        l.j L122
         l.nop
-L84:
+L123:
         l.lwz r11, -4(r2)
         l.lbz r11, 0(r11)
         l.addi r1, r1, -4
@@ -2450,7 +3494,7 @@ L84:
         l.nop
         l.addi r11, r0, 0
         l.sfeq r11, r0
-        l.bf L86
+        l.bf L125
         l.nop
         l.lwz r11, -4(r2)
         l.addi r1, r1, -4
@@ -2467,7 +3511,7 @@ L84:
         l.addi r1, r1, 4
         l.add r11, r12, r11
         l.sw -4(r2), r11
-L88:
+L127:
         l.lwz r11, -4(r2)
         l.lbz r11, 0(r11)
         l.addi r1, r1, -4
@@ -2481,7 +3525,7 @@ L88:
         l.nop
         l.addi r11, r0, 0
         l.sfeq r11, r0
-        l.bf L89
+        l.bf L128
         l.nop
         l.lwz r11, -4(r2)
         l.addi r1, r1, -4
@@ -2491,10 +3535,10 @@ L88:
         l.addi r1, r1, 4
         l.add r11, r12, r11
         l.sw -4(r2), r11
-        l.j L88
+        l.j L127
         l.nop
-L89:
-L86:
+L128:
+L125:
         l.movhi r11, hi(b_LINE)
         l.ori r11, r11, lo(b_LINE)
         l.lbz r11, 0(r11)
@@ -2509,7 +3553,7 @@ L86:
         l.nop
         l.addi r11, r0, 0
         l.sfeq r11, r0
-        l.bf L90
+        l.bf L129
         l.nop
         l.addi r11, r0, 1
         l.ori r1, r2, 0
@@ -2519,145 +3563,7 @@ L86:
         l.addi r1, r1, 8
         l.jr r9
         l.nop
-L90:
-        l.movhi r11, hi(b_LINE)
-        l.ori r11, r11, lo(b_LINE)
-        l.addi r1, r1, -4
-        l.sw 0(r1), r11
-        l.movhi r11, hi(s_24)
-        l.ori r11, r11, lo(s_24)
-        l.addi r1, r1, -4
-        l.sw 0(r1), r11
-        l.jal f_same
-        l.nop
-        l.addi r1, r1, 8
-        l.sfeq r11, r0
-        l.bf L92
-        l.nop
-        l.movhi r11, hi(s_25)
-        l.ori r11, r11, lo(s_25)
-        l.addi r1, r1, -4
-        l.sw 0(r1), r11
-        l.jal f_say
-        l.nop
-        l.addi r1, r1, 4
-        l.movhi r11, hi(s_26)
-        l.ori r11, r11, lo(s_26)
-        l.addi r1, r1, -4
-        l.sw 0(r1), r11
-        l.jal f_say
-        l.nop
-        l.addi r1, r1, 4
-        l.movhi r11, hi(s_27)
-        l.ori r11, r11, lo(s_27)
-        l.addi r1, r1, -4
-        l.sw 0(r1), r11
-        l.jal f_say
-        l.nop
-        l.addi r1, r1, 4
-        l.movhi r11, hi(s_28)
-        l.ori r11, r11, lo(s_28)
-        l.addi r1, r1, -4
-        l.sw 0(r1), r11
-        l.jal f_say
-        l.nop
-        l.addi r1, r1, 4
-        l.movhi r11, hi(s_29)
-        l.ori r11, r11, lo(s_29)
-        l.addi r1, r1, -4
-        l.sw 0(r1), r11
-        l.jal f_say
-        l.nop
-        l.addi r1, r1, 4
-        l.movhi r11, hi(s_30)
-        l.ori r11, r11, lo(s_30)
-        l.addi r1, r1, -4
-        l.sw 0(r1), r11
-        l.jal f_say
-        l.nop
-        l.addi r1, r1, 4
-        l.addi r11, r0, 1
-        l.ori r1, r2, 0
-        l.lwz r2, 0(r1)
-        l.lwz r13, 4(r1)
-        l.ori r9, r13, 0
-        l.addi r1, r1, 8
-        l.jr r9
-        l.nop
-L92:
-        l.movhi r11, hi(b_LINE)
-        l.ori r11, r11, lo(b_LINE)
-        l.addi r1, r1, -4
-        l.sw 0(r1), r11
-        l.movhi r11, hi(s_31)
-        l.ori r11, r11, lo(s_31)
-        l.addi r1, r1, -4
-        l.sw 0(r1), r11
-        l.jal f_same
-        l.nop
-        l.addi r1, r1, 8
-        l.sfeq r11, r0
-        l.bf L94
-        l.nop
-        l.jal f_listing
-        l.nop
-        l.addi r11, r0, 1
-        l.ori r1, r2, 0
-        l.lwz r2, 0(r1)
-        l.lwz r13, 4(r1)
-        l.ori r9, r13, 0
-        l.addi r1, r1, 8
-        l.jr r9
-        l.nop
-L94:
-        l.movhi r11, hi(b_LINE)
-        l.ori r11, r11, lo(b_LINE)
-        l.addi r1, r1, -4
-        l.sw 0(r1), r11
-        l.movhi r11, hi(s_32)
-        l.ori r11, r11, lo(s_32)
-        l.addi r1, r1, -4
-        l.sw 0(r1), r11
-        l.jal f_same
-        l.nop
-        l.addi r1, r1, 8
-        l.sfeq r11, r0
-        l.bf L96
-        l.nop
-        l.jal f_selftest
-        l.nop
-        l.addi r11, r0, 1
-        l.ori r1, r2, 0
-        l.lwz r2, 0(r1)
-        l.lwz r13, 4(r1)
-        l.ori r9, r13, 0
-        l.addi r1, r1, 8
-        l.jr r9
-        l.nop
-L96:
-        l.movhi r11, hi(b_LINE)
-        l.ori r11, r11, lo(b_LINE)
-        l.addi r1, r1, -4
-        l.sw 0(r1), r11
-        l.movhi r11, hi(s_33)
-        l.ori r11, r11, lo(s_33)
-        l.addi r1, r1, -4
-        l.sw 0(r1), r11
-        l.jal f_same
-        l.nop
-        l.addi r1, r1, 8
-        l.sfeq r11, r0
-        l.bf L98
-        l.nop
-        l.addi r11, r0, 0
-        l.ori r1, r2, 0
-        l.lwz r2, 0(r1)
-        l.lwz r13, 4(r1)
-        l.ori r9, r13, 0
-        l.addi r1, r1, 8
-        l.jr r9
-        l.nop
-L98:
+L129:
         l.movhi r11, hi(b_LINE)
         l.ori r11, r11, lo(b_LINE)
         l.addi r1, r1, -4
@@ -2669,23 +3575,225 @@ L98:
         l.jal f_same
         l.nop
         l.addi r1, r1, 8
-        l.sfne r11, r0
-        l.bf L102
+        l.sfeq r11, r0
+        l.bf L131
         l.nop
+        l.movhi r11, hi(s_35)
+        l.ori r11, r11, lo(s_35)
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.jal f_say
+        l.nop
+        l.addi r1, r1, 4
+        l.movhi r11, hi(s_36)
+        l.ori r11, r11, lo(s_36)
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.jal f_say
+        l.nop
+        l.addi r1, r1, 4
+        l.movhi r11, hi(s_37)
+        l.ori r11, r11, lo(s_37)
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.jal f_say
+        l.nop
+        l.addi r1, r1, 4
+        l.movhi r11, hi(s_38)
+        l.ori r11, r11, lo(s_38)
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.jal f_say
+        l.nop
+        l.addi r1, r1, 4
+        l.movhi r11, hi(s_39)
+        l.ori r11, r11, lo(s_39)
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.jal f_say
+        l.nop
+        l.addi r1, r1, 4
+        l.movhi r11, hi(s_40)
+        l.ori r11, r11, lo(s_40)
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.jal f_say
+        l.nop
+        l.addi r1, r1, 4
+        l.movhi r11, hi(s_41)
+        l.ori r11, r11, lo(s_41)
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.jal f_say
+        l.nop
+        l.addi r1, r1, 4
+        l.movhi r11, hi(s_42)
+        l.ori r11, r11, lo(s_42)
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.jal f_say
+        l.nop
+        l.addi r1, r1, 4
+        l.addi r11, r0, 1
+        l.ori r1, r2, 0
+        l.lwz r2, 0(r1)
+        l.lwz r13, 4(r1)
+        l.ori r9, r13, 0
+        l.addi r1, r1, 8
+        l.jr r9
+        l.nop
+L131:
         l.movhi r11, hi(b_LINE)
         l.ori r11, r11, lo(b_LINE)
         l.addi r1, r1, -4
         l.sw 0(r1), r11
-        l.movhi r11, hi(s_35)
-        l.ori r11, r11, lo(s_35)
+        l.movhi r11, hi(s_43)
+        l.ori r11, r11, lo(s_43)
         l.addi r1, r1, -4
         l.sw 0(r1), r11
         l.jal f_same
         l.nop
         l.addi r1, r1, 8
-L102:
         l.sfeq r11, r0
-        l.bf L100
+        l.bf L133
+        l.nop
+        l.jal f_listing
+        l.nop
+        l.addi r11, r0, 1
+        l.ori r1, r2, 0
+        l.lwz r2, 0(r1)
+        l.lwz r13, 4(r1)
+        l.ori r9, r13, 0
+        l.addi r1, r1, 8
+        l.jr r9
+        l.nop
+L133:
+        l.movhi r11, hi(b_LINE)
+        l.ori r11, r11, lo(b_LINE)
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.movhi r11, hi(s_44)
+        l.ori r11, r11, lo(s_44)
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.jal f_same
+        l.nop
+        l.addi r1, r1, 8
+        l.sfeq r11, r0
+        l.bf L135
+        l.nop
+        l.jal f_selftest
+        l.nop
+        l.addi r11, r0, 1
+        l.ori r1, r2, 0
+        l.lwz r2, 0(r1)
+        l.lwz r13, 4(r1)
+        l.ori r9, r13, 0
+        l.addi r1, r1, 8
+        l.jr r9
+        l.nop
+L135:
+        l.movhi r11, hi(b_LINE)
+        l.ori r11, r11, lo(b_LINE)
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.movhi r11, hi(s_45)
+        l.ori r11, r11, lo(s_45)
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.jal f_same
+        l.nop
+        l.addi r1, r1, 8
+        l.sfeq r11, r0
+        l.bf L137
+        l.nop
+        l.addi r11, r0, 0
+        l.ori r1, r2, 0
+        l.lwz r2, 0(r1)
+        l.lwz r13, 4(r1)
+        l.ori r9, r13, 0
+        l.addi r1, r1, 8
+        l.jr r9
+        l.nop
+L137:
+        l.movhi r11, hi(b_LINE)
+        l.ori r11, r11, lo(b_LINE)
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.movhi r11, hi(s_46)
+        l.ori r11, r11, lo(s_46)
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.jal f_same
+        l.nop
+        l.addi r1, r1, 8
+        l.sfeq r11, r0
+        l.bf L139
+        l.nop
+        l.jal f_room
+        l.nop
+        l.addi r11, r0, 1
+        l.ori r1, r2, 0
+        l.lwz r2, 0(r1)
+        l.lwz r13, 4(r1)
+        l.ori r9, r13, 0
+        l.addi r1, r1, 8
+        l.jr r9
+        l.nop
+L139:
+        l.movhi r11, hi(b_LINE)
+        l.ori r11, r11, lo(b_LINE)
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.movhi r11, hi(s_47)
+        l.ori r11, r11, lo(s_47)
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.jal f_same
+        l.nop
+        l.addi r1, r1, 8
+        l.sfeq r11, r0
+        l.bf L141
+        l.nop
+        l.jal f_load
+        l.nop
+        l.addi r11, r0, 1
+        l.ori r1, r2, 0
+        l.lwz r2, 0(r1)
+        l.lwz r13, 4(r1)
+        l.ori r9, r13, 0
+        l.addi r1, r1, 8
+        l.jr r9
+        l.nop
+L141:
+        l.movhi r11, hi(b_LINE)
+        l.ori r11, r11, lo(b_LINE)
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.movhi r11, hi(s_48)
+        l.ori r11, r11, lo(s_48)
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.jal f_same
+        l.nop
+        l.addi r1, r1, 8
+        l.sfne r11, r0
+        l.bf L145
+        l.nop
+        l.movhi r11, hi(b_LINE)
+        l.ori r11, r11, lo(b_LINE)
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.movhi r11, hi(s_49)
+        l.ori r11, r11, lo(s_49)
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.jal f_same
+        l.nop
+        l.addi r1, r1, 8
+L145:
+        l.sfeq r11, r0
+        l.bf L143
         l.nop
         l.lwz r11, -4(r2)
         l.addi r1, r1, -4
@@ -2706,34 +3814,34 @@ L102:
         l.nop
         l.addi r11, r0, 0
         l.sfeq r11, r0
-        l.bf L103
+        l.bf L146
         l.nop
-        l.movhi r11, hi(s_36)
-        l.ori r11, r11, lo(s_36)
+        l.movhi r11, hi(s_50)
+        l.ori r11, r11, lo(s_50)
         l.addi r1, r1, -4
         l.sw 0(r1), r11
         l.jal f_say
         l.nop
         l.addi r1, r1, 4
-        l.j L104
+        l.j L147
         l.nop
-L103:
+L146:
         l.movhi r11, hi(b_LINE)
         l.ori r11, r11, lo(b_LINE)
         l.addi r1, r1, -4
         l.sw 0(r1), r11
-        l.movhi r11, hi(s_35)
-        l.ori r11, r11, lo(s_35)
+        l.movhi r11, hi(s_49)
+        l.ori r11, r11, lo(s_49)
         l.addi r1, r1, -4
         l.sw 0(r1), r11
         l.jal f_same
         l.nop
         l.addi r1, r1, 8
         l.sfeq r11, r0
-        l.bf L105
+        l.bf L148
         l.nop
-        l.movhi r11, hi(s_37)
-        l.ori r11, r11, lo(s_37)
+        l.movhi r11, hi(s_51)
+        l.ori r11, r11, lo(s_51)
         l.addi r1, r1, -4
         l.sw 0(r1), r11
         l.jal f_puts
@@ -2746,8 +3854,8 @@ L103:
         l.jal f_puts
         l.nop
         l.addi r1, r1, 4
-        l.movhi r11, hi(s_38)
-        l.ori r11, r11, lo(s_38)
+        l.movhi r11, hi(s_52)
+        l.ori r11, r11, lo(s_52)
         l.addi r1, r1, -4
         l.sw 0(r1), r11
         l.jal f_puts
@@ -2766,8 +3874,8 @@ L103:
         l.jal f_puts
         l.nop
         l.addi r1, r1, 4
-        l.movhi r11, hi(s_39)
-        l.ori r11, r11, lo(s_39)
+        l.movhi r11, hi(s_53)
+        l.ori r11, r11, lo(s_53)
         l.addi r1, r1, -4
         l.sw 0(r1), r11
         l.jal f_puts
@@ -2786,9 +3894,9 @@ L103:
         l.jal f_say
         l.nop
         l.addi r1, r1, 4
-        l.j L106
+        l.j L149
         l.nop
-L105:
+L148:
         l.lwz r11, -12(r2)
         l.addi r1, r1, -4
         l.sw 0(r1), r11
@@ -2808,18 +3916,18 @@ L105:
         l.nop
         l.addi r11, r0, 0
         l.sfeq r11, r0
-        l.bf L107
+        l.bf L150
         l.nop
-        l.movhi r11, hi(s_40)
-        l.ori r11, r11, lo(s_40)
+        l.movhi r11, hi(s_54)
+        l.ori r11, r11, lo(s_54)
         l.addi r1, r1, -4
         l.sw 0(r1), r11
         l.jal f_say
         l.nop
         l.addi r1, r1, 4
-        l.j L108
+        l.j L151
         l.nop
-L107:
+L150:
         l.lwz r11, -12(r2)
         l.addi r1, r1, -4
         l.sw 0(r1), r11
@@ -2833,9 +3941,9 @@ L107:
         l.jal f_say
         l.nop
         l.addi r1, r1, 4
-L108:
-L106:
-L104:
+L151:
+L149:
+L147:
         l.addi r11, r0, 1
         l.ori r1, r2, 0
         l.lwz r2, 0(r1)
@@ -2844,7 +3952,7 @@ L104:
         l.addi r1, r1, 8
         l.jr r9
         l.nop
-L100:
+L143:
         l.movhi r11, hi(b_LINE)
         l.ori r11, r11, lo(b_LINE)
         l.sw -8(r2), r11
@@ -2852,19 +3960,19 @@ L100:
         l.ori r11, r11, lo(b_LINE)
         l.addi r1, r1, -4
         l.sw 0(r1), r11
-        l.movhi r11, hi(s_41)
-        l.ori r11, r11, lo(s_41)
+        l.movhi r11, hi(s_55)
+        l.ori r11, r11, lo(s_55)
         l.addi r1, r1, -4
         l.sw 0(r1), r11
         l.jal f_same
         l.nop
         l.addi r1, r1, 8
         l.sfeq r11, r0
-        l.bf L109
+        l.bf L152
         l.nop
         l.lwz r11, -4(r2)
         l.sw -8(r2), r11
-L111:
+L154:
         l.lwz r11, -4(r2)
         l.lbz r11, 0(r11)
         l.addi r1, r1, -4
@@ -2878,7 +3986,7 @@ L111:
         l.nop
         l.addi r11, r0, 0
         l.sfeq r11, r0
-        l.bf L113
+        l.bf L156
         l.nop
         l.lwz r11, -4(r2)
         l.lbz r11, 0(r11)
@@ -2892,9 +4000,9 @@ L111:
         l.bf . + 12
         l.nop
         l.addi r11, r0, 0
-L113:
+L156:
         l.sfeq r11, r0
-        l.bf L112
+        l.bf L155
         l.nop
         l.lwz r11, -4(r2)
         l.addi r1, r1, -4
@@ -2904,9 +4012,9 @@ L113:
         l.addi r1, r1, 4
         l.add r11, r12, r11
         l.sw -4(r2), r11
-        l.j L111
+        l.j L154
         l.nop
-L112:
+L155:
         l.lwz r11, -4(r2)
         l.lbz r11, 0(r11)
         l.addi r1, r1, -4
@@ -2920,7 +4028,7 @@ L112:
         l.nop
         l.addi r11, r0, 0
         l.sfeq r11, r0
-        l.bf L114
+        l.bf L157
         l.nop
         l.lwz r11, -4(r2)
         l.addi r1, r1, -4
@@ -2937,8 +4045,8 @@ L112:
         l.addi r1, r1, 4
         l.add r11, r12, r11
         l.sw -4(r2), r11
-L114:
-L109:
+L157:
+L152:
         l.lwz r11, -8(r2)
         l.addi r1, r1, -4
         l.sw 0(r1), r11
@@ -2958,10 +4066,10 @@ L109:
         l.nop
         l.addi r11, r0, 0
         l.sfeq r11, r0
-        l.bf L116
+        l.bf L159
         l.nop
-        l.movhi r11, hi(s_42)
-        l.ori r11, r11, lo(s_42)
+        l.movhi r11, hi(s_56)
+        l.ori r11, r11, lo(s_56)
         l.addi r1, r1, -4
         l.sw 0(r1), r11
         l.jal f_say
@@ -2975,7 +4083,7 @@ L109:
         l.addi r1, r1, 8
         l.jr r9
         l.nop
-L116:
+L159:
         l.lwz r11, -12(r2)
         l.addi r1, r1, -4
         l.sw 0(r1), r11
@@ -3007,42 +4115,20 @@ f_main:
         l.sw 4(r1), r13
         l.sw 0(r1), r2
         l.ori r2, r1, 0
-        l.movhi r11, hi(s_43)
-        l.ori r11, r11, lo(s_43)
+        l.movhi r11, hi(s_57)
+        l.ori r11, r11, lo(s_57)
         l.addi r1, r1, -4
         l.sw 0(r1), r11
-        l.movhi r11, hi(s_44)
-        l.ori r11, r11, lo(s_44)
+        l.movhi r11, hi(s_58)
+        l.ori r11, r11, lo(s_58)
         l.addi r1, r1, -4
         l.sw 0(r1), r11
-        l.movhi r11, hi(s_45)
-        l.ori r11, r11, lo(s_45)
+        l.movhi r11, hi(s_59)
+        l.ori r11, r11, lo(s_59)
         l.addi r1, r1, -4
         l.sw 0(r1), r11
-        l.movhi r11, hi(s_46)
-        l.ori r11, r11, lo(s_46)
-        l.addi r1, r1, -4
-        l.sw 0(r1), r11
-        l.addi r11, r0, 0
-        l.addi r1, r1, -4
-        l.sw 0(r1), r11
-        l.jal f_put
-        l.nop
-        l.addi r1, r1, 20
-        l.movhi r11, hi(s_47)
-        l.ori r11, r11, lo(s_47)
-        l.addi r1, r1, -4
-        l.sw 0(r1), r11
-        l.movhi r11, hi(s_44)
-        l.ori r11, r11, lo(s_44)
-        l.addi r1, r1, -4
-        l.sw 0(r1), r11
-        l.movhi r11, hi(s_48)
-        l.ori r11, r11, lo(s_48)
-        l.addi r1, r1, -4
-        l.sw 0(r1), r11
-        l.movhi r11, hi(s_49)
-        l.ori r11, r11, lo(s_49)
+        l.movhi r11, hi(s_60)
+        l.ori r11, r11, lo(s_60)
         l.addi r1, r1, -4
         l.sw 0(r1), r11
         l.addi r11, r0, 0
@@ -3051,16 +4137,38 @@ f_main:
         l.jal f_put
         l.nop
         l.addi r1, r1, 20
-        l.movhi r11, hi(s_50)
-        l.ori r11, r11, lo(s_50)
+        l.movhi r11, hi(s_61)
+        l.ori r11, r11, lo(s_61)
         l.addi r1, r1, -4
         l.sw 0(r1), r11
-        l.movhi r11, hi(s_51)
-        l.ori r11, r11, lo(s_51)
+        l.movhi r11, hi(s_58)
+        l.ori r11, r11, lo(s_58)
         l.addi r1, r1, -4
         l.sw 0(r1), r11
-        l.movhi r11, hi(s_52)
-        l.ori r11, r11, lo(s_52)
+        l.movhi r11, hi(s_62)
+        l.ori r11, r11, lo(s_62)
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.movhi r11, hi(s_63)
+        l.ori r11, r11, lo(s_63)
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.addi r11, r0, 0
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.jal f_put
+        l.nop
+        l.addi r1, r1, 20
+        l.movhi r11, hi(s_64)
+        l.ori r11, r11, lo(s_64)
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.movhi r11, hi(s_65)
+        l.ori r11, r11, lo(s_65)
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.movhi r11, hi(s_66)
+        l.ori r11, r11, lo(s_66)
         l.addi r1, r1, -4
         l.sw 0(r1), r11
         l.addi r11, r0, 0
@@ -3073,16 +4181,16 @@ f_main:
         l.jal f_put
         l.nop
         l.addi r1, r1, 20
-        l.movhi r11, hi(s_53)
-        l.ori r11, r11, lo(s_53)
+        l.movhi r11, hi(s_67)
+        l.ori r11, r11, lo(s_67)
         l.addi r1, r1, -4
         l.sw 0(r1), r11
-        l.movhi r11, hi(s_51)
-        l.ori r11, r11, lo(s_51)
+        l.movhi r11, hi(s_65)
+        l.ori r11, r11, lo(s_65)
         l.addi r1, r1, -4
         l.sw 0(r1), r11
-        l.movhi r11, hi(s_54)
-        l.ori r11, r11, lo(s_54)
+        l.movhi r11, hi(s_68)
+        l.ori r11, r11, lo(s_68)
         l.addi r1, r1, -4
         l.sw 0(r1), r11
         l.addi r11, r0, 0
@@ -3095,16 +4203,16 @@ f_main:
         l.jal f_put
         l.nop
         l.addi r1, r1, 20
-        l.movhi r11, hi(s_55)
-        l.ori r11, r11, lo(s_55)
+        l.movhi r11, hi(s_69)
+        l.ori r11, r11, lo(s_69)
         l.addi r1, r1, -4
         l.sw 0(r1), r11
-        l.movhi r11, hi(s_51)
-        l.ori r11, r11, lo(s_51)
+        l.movhi r11, hi(s_65)
+        l.ori r11, r11, lo(s_65)
         l.addi r1, r1, -4
         l.sw 0(r1), r11
-        l.movhi r11, hi(s_56)
-        l.ori r11, r11, lo(s_56)
+        l.movhi r11, hi(s_70)
+        l.ori r11, r11, lo(s_70)
         l.addi r1, r1, -4
         l.sw 0(r1), r11
         l.addi r11, r0, 0
@@ -3117,16 +4225,16 @@ f_main:
         l.jal f_put
         l.nop
         l.addi r1, r1, 20
-        l.movhi r11, hi(s_57)
-        l.ori r11, r11, lo(s_57)
+        l.movhi r11, hi(s_71)
+        l.ori r11, r11, lo(s_71)
         l.addi r1, r1, -4
         l.sw 0(r1), r11
-        l.movhi r11, hi(s_51)
-        l.ori r11, r11, lo(s_51)
+        l.movhi r11, hi(s_65)
+        l.ori r11, r11, lo(s_65)
         l.addi r1, r1, -4
         l.sw 0(r1), r11
-        l.movhi r11, hi(s_58)
-        l.ori r11, r11, lo(s_58)
+        l.movhi r11, hi(s_72)
+        l.ori r11, r11, lo(s_72)
         l.addi r1, r1, -4
         l.sw 0(r1), r11
         l.addi r11, r0, 0
@@ -3139,16 +4247,16 @@ f_main:
         l.jal f_put
         l.nop
         l.addi r1, r1, 20
-        l.movhi r11, hi(s_59)
-        l.ori r11, r11, lo(s_59)
+        l.movhi r11, hi(s_73)
+        l.ori r11, r11, lo(s_73)
         l.addi r1, r1, -4
         l.sw 0(r1), r11
-        l.movhi r11, hi(s_51)
-        l.ori r11, r11, lo(s_51)
+        l.movhi r11, hi(s_65)
+        l.ori r11, r11, lo(s_65)
         l.addi r1, r1, -4
         l.sw 0(r1), r11
-        l.movhi r11, hi(s_60)
-        l.ori r11, r11, lo(s_60)
+        l.movhi r11, hi(s_74)
+        l.ori r11, r11, lo(s_74)
         l.addi r1, r1, -4
         l.sw 0(r1), r11
         l.addi r11, r0, 0
@@ -3161,16 +4269,16 @@ f_main:
         l.jal f_put
         l.nop
         l.addi r1, r1, 20
-        l.movhi r11, hi(s_61)
-        l.ori r11, r11, lo(s_61)
+        l.movhi r11, hi(s_75)
+        l.ori r11, r11, lo(s_75)
         l.addi r1, r1, -4
         l.sw 0(r1), r11
-        l.movhi r11, hi(s_51)
-        l.ori r11, r11, lo(s_51)
+        l.movhi r11, hi(s_65)
+        l.ori r11, r11, lo(s_65)
         l.addi r1, r1, -4
         l.sw 0(r1), r11
-        l.movhi r11, hi(s_62)
-        l.ori r11, r11, lo(s_62)
+        l.movhi r11, hi(s_76)
+        l.ori r11, r11, lo(s_76)
         l.addi r1, r1, -4
         l.sw 0(r1), r11
         l.addi r11, r0, 0
@@ -3183,16 +4291,16 @@ f_main:
         l.jal f_put
         l.nop
         l.addi r1, r1, 20
-        l.movhi r11, hi(s_63)
-        l.ori r11, r11, lo(s_63)
+        l.movhi r11, hi(s_77)
+        l.ori r11, r11, lo(s_77)
         l.addi r1, r1, -4
         l.sw 0(r1), r11
-        l.movhi r11, hi(s_51)
-        l.ori r11, r11, lo(s_51)
+        l.movhi r11, hi(s_65)
+        l.ori r11, r11, lo(s_65)
         l.addi r1, r1, -4
         l.sw 0(r1), r11
-        l.movhi r11, hi(s_64)
-        l.ori r11, r11, lo(s_64)
+        l.movhi r11, hi(s_78)
+        l.ori r11, r11, lo(s_78)
         l.addi r1, r1, -4
         l.sw 0(r1), r11
         l.addi r11, r0, 0
@@ -3205,16 +4313,16 @@ f_main:
         l.jal f_put
         l.nop
         l.addi r1, r1, 20
-        l.movhi r11, hi(s_22)
-        l.ori r11, r11, lo(s_22)
-        l.addi r1, r1, -4
-        l.sw 0(r1), r11
-        l.movhi r11, hi(s_51)
-        l.ori r11, r11, lo(s_51)
+        l.movhi r11, hi(s_32)
+        l.ori r11, r11, lo(s_32)
         l.addi r1, r1, -4
         l.sw 0(r1), r11
         l.movhi r11, hi(s_65)
         l.ori r11, r11, lo(s_65)
+        l.addi r1, r1, -4
+        l.sw 0(r1), r11
+        l.movhi r11, hi(s_79)
+        l.ori r11, r11, lo(s_79)
         l.addi r1, r1, -4
         l.sw 0(r1), r11
         l.addi r11, r0, 0
@@ -3229,8 +4337,8 @@ f_main:
         l.addi r1, r1, 20
         l.jal f_nl
         l.nop
-        l.movhi r11, hi(s_66)
-        l.ori r11, r11, lo(s_66)
+        l.movhi r11, hi(s_80)
+        l.ori r11, r11, lo(s_80)
         l.addi r1, r1, -4
         l.sw 0(r1), r11
         l.jal f_puts
@@ -3243,8 +4351,8 @@ f_main:
         l.jal f_say
         l.nop
         l.addi r1, r1, 4
-        l.movhi r11, hi(s_67)
-        l.ori r11, r11, lo(s_67)
+        l.movhi r11, hi(s_81)
+        l.ori r11, r11, lo(s_81)
         l.addi r1, r1, -4
         l.sw 0(r1), r11
         l.jal f_puts
@@ -3258,8 +4366,8 @@ f_main:
         l.jal f_putn
         l.nop
         l.addi r1, r1, 4
-        l.movhi r11, hi(s_68)
-        l.ori r11, r11, lo(s_68)
+        l.movhi r11, hi(s_82)
+        l.ori r11, r11, lo(s_82)
         l.addi r1, r1, -4
         l.sw 0(r1), r11
         l.jal f_say
@@ -3267,9 +4375,9 @@ f_main:
         l.addi r1, r1, 4
         l.jal f_selftest
         l.nop
-L118:
-        l.movhi r11, hi(s_69)
-        l.ori r11, r11, lo(s_69)
+L161:
+        l.movhi r11, hi(s_83)
+        l.ori r11, r11, lo(s_83)
         l.addi r1, r1, -4
         l.sw 0(r1), r11
         l.jal f_puts
@@ -3290,16 +4398,16 @@ L118:
         l.nop
         l.addi r11, r0, 0
         l.sfeq r11, r0
-        l.bf L120
+        l.bf L163
         l.nop
-        l.j L119
+        l.j L162
         l.nop
-L120:
-        l.j L118
+L163:
+        l.j L161
         l.nop
-L119:
-        l.movhi r11, hi(s_70)
-        l.ori r11, r11, lo(s_70)
+L162:
+        l.movhi r11, hi(s_84)
+        l.ori r11, r11, lo(s_84)
         l.addi r1, r1, -4
         l.sw 0(r1), r11
         l.jal f_say
@@ -3365,106 +4473,134 @@ s_18:
 s_19:
         .ascii ", ~12 = "; .byte 0
 s_20:
-        .ascii "  "; .byte 0
+        .ascii "This machine runs code only from where nothing can be written: no object can come later."; .byte 0
 s_21:
-        .ascii "Self-test: every program of the cabinet is called."; .byte 0
+        .ascii "An object that comes now is to lie at "; .byte 0
 s_22:
-        .ascii "echo"; .byte 0
+        .ascii "; "; .byte 0
 s_23:
-        .byte 0
+        .ascii " bytes are free."; .byte 0
 s_24:
-        .ascii "help"; .byte 0
+        .ascii "Send the object: two hex letters a byte, a full stop after the last."; .byte 0
 s_25:
-        .ascii "list            the objects of the cabinet"; .byte 0
+        .ascii "That was too short to be an object."; .byte 0
 s_26:
-        .ascii "show NAME       the DATA of an object, if it is a text"; .byte 0
+        .ascii "Not taken: not an object made for this machine and this place (ask `room`), or the cabinet is full."; .byte 0
 s_27:
-        .ascii "meta NAME       its META"; .byte 0
+        .ascii "Taken into the cabinet: "; .byte 0
 s_28:
-        .ascii "NAME [text]     the object called through its socket (also: run NAME)"; .byte 0
+        .ascii ", "; .byte 0
 s_29:
-        .ascii "selftest        every program called"; .byte 0
+        .ascii " bytes."; .byte 0
 s_30:
-        .ascii "off             the machine stops"; .byte 0
+        .ascii "  "; .byte 0
 s_31:
-        .ascii "list"; .byte 0
+        .ascii "Self-test: every program of the cabinet is called."; .byte 0
 s_32:
-        .ascii "selftest"; .byte 0
+        .ascii "echo"; .byte 0
 s_33:
-        .ascii "off"; .byte 0
+        .byte 0
 s_34:
-        .ascii "show"; .byte 0
+        .ascii "help"; .byte 0
 s_35:
-        .ascii "meta"; .byte 0
+        .ascii "list            the objects of the cabinet"; .byte 0
 s_36:
-        .ascii "No such object in the cabinet."; .byte 0
+        .ascii "show NAME       the DATA of an object, if it is a text"; .byte 0
 s_37:
-        .ascii "name:"; .byte 0
+        .ascii "meta NAME       its META"; .byte 0
 s_38:
-        .ascii "  type:"; .byte 0
+        .ascii "NAME [text]     the object called through its socket (also: run NAME)"; .byte 0
 s_39:
-        .ascii "  what:"; .byte 0
+        .ascii "selftest        every program called"; .byte 0
 s_40:
-        .ascii "That object has no text as DATA (it is a program: type its name)."; .byte 0
+        .ascii "room            where an object that comes later is to lie"; .byte 0
 s_41:
-        .ascii "run"; .byte 0
+        .ascii "load            an object taken from the serial line into the cabinet"; .byte 0
 s_42:
-        .ascii "Not a word of the shell and not an object of the cabinet ('help' lists the words)."; .byte 0
+        .ascii "off             the machine stops"; .byte 0
 s_43:
-        .ascii "readme"; .byte 0
+        .ascii "list"; .byte 0
 s_44:
-        .ascii "text"; .byte 0
+        .ascii "selftest"; .byte 0
 s_45:
-        .ascii "what this is"; .byte 0
+        .ascii "off"; .byte 0
 s_46:
-        .ascii "The seed of NinuxOS: a cabinet of objects and a shell, from one source, on this machine."; .byte 0
+        .ascii "room"; .byte 0
 s_47:
-        .ascii "rules"; .byte 0
+        .ascii "load"; .byte 0
 s_48:
-        .ascii "the rules of the system"; .byte 0
+        .ascii "show"; .byte 0
 s_49:
-        .ascii "Objects, not files. Open by presumption. Nothing between the user and what the machine can do."; .byte 0
+        .ascii "meta"; .byte 0
 s_50:
-        .ascii "hello"; .byte 0
+        .ascii "No such object in the cabinet."; .byte 0
 s_51:
-        .ascii "app"; .byte 0
+        .ascii "name:"; .byte 0
 s_52:
-        .ascii "a greeting"; .byte 0
+        .ascii "  type:"; .byte 0
 s_53:
-        .ascii "primes"; .byte 0
+        .ascii "  what:"; .byte 0
 s_54:
-        .ascii "the primes below 100"; .byte 0
+        .ascii "That object has no text as DATA (it is a program: type its name)."; .byte 0
 s_55:
-        .ascii "fib"; .byte 0
+        .ascii "run"; .byte 0
 s_56:
-        .ascii "23 numbers of Fibonacci"; .byte 0
+        .ascii "Not a word of the shell and not an object of the cabinet ('help' lists the words)."; .byte 0
 s_57:
-        .ascii "total"; .byte 0
+        .ascii "readme"; .byte 0
 s_58:
-        .ascii "1 + 2 + ... + 100"; .byte 0
+        .ascii "text"; .byte 0
 s_59:
-        .ascii "hanoi"; .byte 0
+        .ascii "what this is"; .byte 0
 s_60:
-        .ascii "ten discs moved, the moves counted"; .byte 0
+        .ascii "The seed of NinuxOS: a cabinet of objects and a shell, from one source, on this machine."; .byte 0
 s_61:
-        .ascii "sort"; .byte 0
+        .ascii "rules"; .byte 0
 s_62:
-        .ascii "the letters of a text put in order"; .byte 0
+        .ascii "the rules of the system"; .byte 0
 s_63:
-        .ascii "bits"; .byte 0
+        .ascii "Objects, not files. Open by presumption. Nothing between the user and what the machine can do."; .byte 0
 s_64:
-        .ascii "the word of this machine and its arithmetic"; .byte 0
+        .ascii "hello"; .byte 0
 s_65:
-        .ascii "what was typed, said back"; .byte 0
+        .ascii "app"; .byte 0
 s_66:
-        .ascii "NinuxOS seed 0.1 - Functional Objects (DATA + META + SOCKETS) on "; .byte 0
+        .ascii "a greeting"; .byte 0
 s_67:
-        .ascii "Cabinet: "; .byte 0
+        .ascii "primes"; .byte 0
 s_68:
-        .ascii " objects. Type 'help'."; .byte 0
+        .ascii "the primes below 100"; .byte 0
 s_69:
-        .ascii "ninux> "; .byte 0
+        .ascii "fib"; .byte 0
 s_70:
+        .ascii "23 numbers of Fibonacci"; .byte 0
+s_71:
+        .ascii "total"; .byte 0
+s_72:
+        .ascii "1 + 2 + ... + 100"; .byte 0
+s_73:
+        .ascii "hanoi"; .byte 0
+s_74:
+        .ascii "ten discs moved, the moves counted"; .byte 0
+s_75:
+        .ascii "sort"; .byte 0
+s_76:
+        .ascii "the letters of a text put in order"; .byte 0
+s_77:
+        .ascii "bits"; .byte 0
+s_78:
+        .ascii "the word of this machine and its arithmetic"; .byte 0
+s_79:
+        .ascii "what was typed, said back"; .byte 0
+s_80:
+        .ascii "NinuxOS seed 0.2 - Functional Objects (DATA + META + SOCKETS) on "; .byte 0
+s_81:
+        .ascii "Cabinet: "; .byte 0
+s_82:
+        .ascii " objects. Type 'help'."; .byte 0
+s_83:
+        .ascii "ninux> "; .byte 0
+s_84:
         .ascii "The machine stops."; .byte 0
         .balign 8
 load_end:
@@ -3473,7 +4609,9 @@ load_end:
 b_CAB: .skip 320
 b_LINE: .skip 80
 b_WORK: .skip 32
+b_SLOTS: .skip 262144
 g_COUNT: .skip 8
 g_MOVES: .skip 8
+g_USED: .skip 8
 boot_stack: .skip 65536
 boot_stack_top: .skip 0

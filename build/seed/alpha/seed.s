@@ -2027,6 +2027,922 @@ f_echo:
         mov $2, $26
         lda $30, 16($30)
         ret $31, ($26)
+f_free_place:
+        lda $30, -16($30)
+        mov $26, $2
+        stq $2, 8($30)
+        stq $15, 0($30)
+        mov $30, $15
+        lda $0, piece 3 of b_SLOTS
+        sll $0, 16, $0
+        lda $0, piece 2 of b_SLOTS
+        sll $0, 16, $0
+        lda $0, piece 1 of b_SLOTS
+        sll $0, 16, $0
+        lda $0, piece 0 of b_SLOTS
+        lda $30, -8($30)
+        stq $0, 0($30)
+        lda $2, piece 3 of g_USED
+        sll $2, 16, $2
+        lda $2, piece 2 of g_USED
+        sll $2, 16, $2
+        lda $2, piece 1 of g_USED
+        sll $2, 16, $2
+        lda $2, piece 0 of g_USED
+        ldq $0, 0($2)
+        ldq $1, 0($30)
+        lda $30, 8($30)
+        addq $1, $0, $0
+        lda $30, -8($30)
+        stq $0, 0($30)
+        lda $0, 15($31)
+        ldq $1, 0($30)
+        lda $30, 8($30)
+        addq $1, $0, $0
+        lda $30, -8($30)
+        stq $0, 0($30)
+        lda $0, -16($31)
+        ldq $1, 0($30)
+        lda $30, 8($30)
+        and $1, $0, $0
+        mov $15, $30
+        ldq $15, 0($30)
+        ldq $2, 8($30)
+        mov $2, $26
+        lda $30, 16($30)
+        ret $31, ($26)
+        lda $0, 0($31)
+        mov $15, $30
+        ldq $15, 0($30)
+        ldq $2, 8($30)
+        mov $2, $26
+        lda $30, 16($30)
+        ret $31, ($26)
+f_room:
+        lda $30, -16($30)
+        mov $26, $2
+        stq $2, 8($30)
+        stq $15, 0($30)
+        mov $30, $15
+        lda $0, 4($31)
+        sll $0, 16, $0
+        lda $30, -8($30)
+        stq $0, 0($30)
+        lda $0, 256($31)
+        ldq $1, 0($30)
+        lda $30, 8($30)
+        cmplt $1, $0, $0
+        beq $0, L68
+        lda $0, piece 3 of s_20
+        sll $0, 16, $0
+        lda $0, piece 2 of s_20
+        sll $0, 16, $0
+        lda $0, piece 1 of s_20
+        sll $0, 16, $0
+        lda $0, piece 0 of s_20
+        lda $30, -8($30)
+        stq $0, 0($30)
+        bsr $26, f_say
+        lda $30, 8($30)
+        lda $0, 0($31)
+        mov $15, $30
+        ldq $15, 0($30)
+        ldq $2, 8($30)
+        mov $2, $26
+        lda $30, 16($30)
+        ret $31, ($26)
+L68:
+        lda $0, piece 3 of s_21
+        sll $0, 16, $0
+        lda $0, piece 2 of s_21
+        sll $0, 16, $0
+        lda $0, piece 1 of s_21
+        sll $0, 16, $0
+        lda $0, piece 0 of s_21
+        lda $30, -8($30)
+        stq $0, 0($30)
+        bsr $26, f_puts
+        lda $30, 8($30)
+        bsr $26, f_free_place
+        lda $30, -8($30)
+        stq $0, 0($30)
+        bsr $26, f_putn
+        lda $30, 8($30)
+        lda $0, piece 3 of s_22
+        sll $0, 16, $0
+        lda $0, piece 2 of s_22
+        sll $0, 16, $0
+        lda $0, piece 1 of s_22
+        sll $0, 16, $0
+        lda $0, piece 0 of s_22
+        lda $30, -8($30)
+        stq $0, 0($30)
+        bsr $26, f_puts
+        lda $30, 8($30)
+        lda $0, piece 3 of b_SLOTS
+        sll $0, 16, $0
+        lda $0, piece 2 of b_SLOTS
+        sll $0, 16, $0
+        lda $0, piece 1 of b_SLOTS
+        sll $0, 16, $0
+        lda $0, piece 0 of b_SLOTS
+        lda $30, -8($30)
+        stq $0, 0($30)
+        lda $0, 4($31)
+        sll $0, 16, $0
+        ldq $1, 0($30)
+        lda $30, 8($30)
+        addq $1, $0, $0
+        lda $30, -8($30)
+        stq $0, 0($30)
+        bsr $26, f_free_place
+        ldq $1, 0($30)
+        lda $30, 8($30)
+        subq $1, $0, $0
+        lda $30, -8($30)
+        stq $0, 0($30)
+        bsr $26, f_putn
+        lda $30, 8($30)
+        lda $0, piece 3 of s_23
+        sll $0, 16, $0
+        lda $0, piece 2 of s_23
+        sll $0, 16, $0
+        lda $0, piece 1 of s_23
+        sll $0, 16, $0
+        lda $0, piece 0 of s_23
+        lda $30, -8($30)
+        stq $0, 0($30)
+        bsr $26, f_say
+        lda $30, 8($30)
+        lda $0, 0($31)
+        mov $15, $30
+        ldq $15, 0($30)
+        ldq $2, 8($30)
+        mov $2, $26
+        lda $30, 16($30)
+        ret $31, ($26)
+        lda $0, 0($31)
+        mov $15, $30
+        ldq $15, 0($30)
+        ldq $2, 8($30)
+        mov $2, $26
+        lda $30, 16($30)
+        ret $31, ($26)
+f_hexin:
+        lda $30, -16($30)
+        mov $26, $2
+        stq $2, 8($30)
+        stq $15, 0($30)
+        mov $30, $15
+        lda $30, -32($30)
+        lda $0, 0($31)
+        stq $0, -8($15)
+        lda $0, 0($31)
+        stq $0, -16($15)
+L70:
+        ldq $0, -16($15)
+        lda $30, -8($30)
+        stq $0, 0($30)
+        lda $0, 2($31)
+        ldq $1, 0($30)
+        lda $30, 8($30)
+        cmplt $1, $0, $0
+        beq $0, L71
+        bsr $26, f___getc
+        stq $0, -24($15)
+        ldq $0, -24($15)
+        lda $30, -8($30)
+        stq $0, 0($30)
+        lda $0, 0($31)
+        ldq $1, 0($30)
+        lda $30, 8($30)
+        cmplt $1, $0, $0
+        beq $0, L72
+        br L70
+L72:
+        lda $0, -1($31)
+        stq $0, -32($15)
+        ldq $0, -24($15)
+        lda $30, -8($30)
+        stq $0, 0($30)
+        lda $0, 48($31)
+        ldq $1, 0($30)
+        lda $30, 8($30)
+        cmple $0, $1, $0
+        beq $0, L76
+        ldq $0, -24($15)
+        lda $30, -8($30)
+        stq $0, 0($30)
+        lda $0, 57($31)
+        ldq $1, 0($30)
+        lda $30, 8($30)
+        cmple $1, $0, $0
+L76:
+        beq $0, L74
+        ldq $0, -24($15)
+        lda $30, -8($30)
+        stq $0, 0($30)
+        lda $0, 48($31)
+        ldq $1, 0($30)
+        lda $30, 8($30)
+        subq $1, $0, $0
+        stq $0, -32($15)
+        br L75
+L74:
+        ldq $0, -24($15)
+        lda $30, -8($30)
+        stq $0, 0($30)
+        lda $0, 97($31)
+        ldq $1, 0($30)
+        lda $30, 8($30)
+        cmple $0, $1, $0
+        beq $0, L79
+        ldq $0, -24($15)
+        lda $30, -8($30)
+        stq $0, 0($30)
+        lda $0, 102($31)
+        ldq $1, 0($30)
+        lda $30, 8($30)
+        cmple $1, $0, $0
+L79:
+        beq $0, L77
+        ldq $0, -24($15)
+        lda $30, -8($30)
+        stq $0, 0($30)
+        lda $0, 87($31)
+        ldq $1, 0($30)
+        lda $30, 8($30)
+        subq $1, $0, $0
+        stq $0, -32($15)
+        br L78
+L77:
+        ldq $0, -24($15)
+        lda $30, -8($30)
+        stq $0, 0($30)
+        lda $0, 65($31)
+        ldq $1, 0($30)
+        lda $30, 8($30)
+        cmple $0, $1, $0
+        beq $0, L82
+        ldq $0, -24($15)
+        lda $30, -8($30)
+        stq $0, 0($30)
+        lda $0, 70($31)
+        ldq $1, 0($30)
+        lda $30, 8($30)
+        cmple $1, $0, $0
+L82:
+        beq $0, L80
+        ldq $0, -24($15)
+        lda $30, -8($30)
+        stq $0, 0($30)
+        lda $0, 55($31)
+        ldq $1, 0($30)
+        lda $30, 8($30)
+        subq $1, $0, $0
+        stq $0, -32($15)
+        br L81
+L80:
+        ldq $0, -24($15)
+        lda $30, -8($30)
+        stq $0, 0($30)
+        lda $0, 46($31)
+        ldq $1, 0($30)
+        lda $30, 8($30)
+        cmpeq $1, $0, $0
+        beq $0, L83
+        lda $0, -1($31)
+        mov $15, $30
+        ldq $15, 0($30)
+        ldq $2, 8($30)
+        mov $2, $26
+        lda $30, 16($30)
+        ret $31, ($26)
+L83:
+L81:
+L78:
+L75:
+        ldq $0, -32($15)
+        lda $30, -8($30)
+        stq $0, 0($30)
+        lda $0, 0($31)
+        ldq $1, 0($30)
+        lda $30, 8($30)
+        cmple $0, $1, $0
+        beq $0, L85
+        ldq $0, -8($15)
+        lda $30, -8($30)
+        stq $0, 0($30)
+        lda $0, 16($31)
+        ldq $1, 0($30)
+        lda $30, 8($30)
+        mulq $1, $0, $0
+        lda $30, -8($30)
+        stq $0, 0($30)
+        ldq $0, -32($15)
+        ldq $1, 0($30)
+        lda $30, 8($30)
+        addq $1, $0, $0
+        stq $0, -8($15)
+        ldq $0, -16($15)
+        lda $30, -8($30)
+        stq $0, 0($30)
+        lda $0, 1($31)
+        ldq $1, 0($30)
+        lda $30, 8($30)
+        addq $1, $0, $0
+        stq $0, -16($15)
+L85:
+        br L70
+L71:
+        ldq $0, -8($15)
+        mov $15, $30
+        ldq $15, 0($30)
+        ldq $2, 8($30)
+        mov $2, $26
+        lda $30, 16($30)
+        ret $31, ($26)
+        lda $0, 0($31)
+        mov $15, $30
+        ldq $15, 0($30)
+        ldq $2, 8($30)
+        mov $2, $26
+        lda $30, 16($30)
+        ret $31, ($26)
+f_load:
+        lda $30, -16($30)
+        mov $26, $2
+        stq $2, 8($30)
+        stq $15, 0($30)
+        mov $30, $15
+        lda $30, -56($30)
+        lda $0, 4($31)
+        sll $0, 16, $0
+        lda $30, -8($30)
+        stq $0, 0($30)
+        lda $0, 256($31)
+        ldq $1, 0($30)
+        lda $30, 8($30)
+        cmplt $1, $0, $0
+        beq $0, L87
+        bsr $26, f_room
+        mov $15, $30
+        ldq $15, 0($30)
+        ldq $2, 8($30)
+        mov $2, $26
+        lda $30, 16($30)
+        ret $31, ($26)
+L87:
+        bsr $26, f_free_place
+        stq $0, -8($15)
+        lda $0, 72($31)
+        stq $0, -16($15)
+        lda $0, piece 3 of s_24
+        sll $0, 16, $0
+        lda $0, piece 2 of s_24
+        sll $0, 16, $0
+        lda $0, piece 1 of s_24
+        sll $0, 16, $0
+        lda $0, piece 0 of s_24
+        lda $30, -8($30)
+        stq $0, 0($30)
+        bsr $26, f_say
+        lda $30, 8($30)
+        lda $0, 0($31)
+        stq $0, -24($15)
+L89:
+        ldq $0, -24($15)
+        lda $30, -8($30)
+        stq $0, 0($30)
+        ldq $0, -16($15)
+        ldq $1, 0($30)
+        lda $30, 8($30)
+        cmplt $1, $0, $0
+        beq $0, L90
+        bsr $26, f_hexin
+        stq $0, -56($15)
+        ldq $0, -56($15)
+        lda $30, -8($30)
+        stq $0, 0($30)
+        lda $0, 0($31)
+        ldq $1, 0($30)
+        lda $30, 8($30)
+        cmplt $1, $0, $0
+        beq $0, L91
+        lda $0, piece 3 of s_25
+        sll $0, 16, $0
+        lda $0, piece 2 of s_25
+        sll $0, 16, $0
+        lda $0, piece 1 of s_25
+        sll $0, 16, $0
+        lda $0, piece 0 of s_25
+        lda $30, -8($30)
+        stq $0, 0($30)
+        bsr $26, f_say
+        lda $30, 8($30)
+        lda $0, 0($31)
+        mov $15, $30
+        ldq $15, 0($30)
+        ldq $2, 8($30)
+        mov $2, $26
+        lda $30, 16($30)
+        ret $31, ($26)
+L91:
+        ldq $0, -8($15)
+        lda $30, -8($30)
+        stq $0, 0($30)
+        ldq $0, -24($15)
+        ldq $1, 0($30)
+        lda $30, 8($30)
+        addq $1, $0, $0
+        lda $30, -8($30)
+        stq $0, 0($30)
+        ldq $0, -56($15)
+        ldq $1, 0($30)
+        lda $30, 8($30)
+        stb $0, 0($1)
+        ldq $0, -24($15)
+        lda $30, -8($30)
+        stq $0, 0($30)
+        lda $0, 1($31)
+        ldq $1, 0($30)
+        lda $30, 8($30)
+        addq $1, $0, $0
+        stq $0, -24($15)
+        br L89
+L90:
+        ldq $0, -8($15)
+        lda $30, -8($30)
+        stq $0, 0($30)
+        lda $0, 8($31)
+        ldq $1, 0($30)
+        lda $30, 8($30)
+        addq $1, $0, $0
+        lda $30, -8($30)
+        stq $0, 0($30)
+        lda $0, 8($31)
+        ldq $1, 0($30)
+        lda $30, 8($30)
+        addq $1, $0, $0
+        ldq $0, 0($0)
+        stq $0, -32($15)
+        ldq $0, -8($15)
+        lda $30, -8($30)
+        stq $0, 0($30)
+        lda $0, 8($31)
+        ldq $1, 0($30)
+        lda $30, 8($30)
+        addq $1, $0, $0
+        lda $30, -8($30)
+        stq $0, 0($30)
+        lda $0, 16($31)
+        ldq $1, 0($30)
+        lda $30, 8($30)
+        addq $1, $0, $0
+        ldq $0, 0($0)
+        stq $0, -40($15)
+        ldq $0, -8($15)
+        ldbu $0, 0($0)
+        lda $30, -8($30)
+        stq $0, 0($30)
+        lda $0, 79($31)
+        ldq $1, 0($30)
+        lda $30, 8($30)
+        cmpeq $1, $0, $0
+        beq $0, L93
+        ldq $0, -8($15)
+        lda $30, -8($30)
+        stq $0, 0($30)
+        lda $0, 1($31)
+        ldq $1, 0($30)
+        lda $30, 8($30)
+        addq $1, $0, $0
+        ldbu $0, 0($0)
+        lda $30, -8($30)
+        stq $0, 0($30)
+        lda $0, 77($31)
+        ldq $1, 0($30)
+        lda $30, 8($30)
+        cmpeq $1, $0, $0
+        beq $0, L93
+        ldq $0, -8($15)
+        lda $30, -8($30)
+        stq $0, 0($30)
+        lda $0, 2($31)
+        ldq $1, 0($30)
+        lda $30, 8($30)
+        addq $1, $0, $0
+        ldbu $0, 0($0)
+        lda $30, -8($30)
+        stq $0, 0($30)
+        lda $0, 83($31)
+        ldq $1, 0($30)
+        lda $30, 8($30)
+        cmpeq $1, $0, $0
+        beq $0, L93
+        ldq $0, -8($15)
+        lda $30, -8($30)
+        stq $0, 0($30)
+        lda $0, 3($31)
+        ldq $1, 0($30)
+        lda $30, 8($30)
+        addq $1, $0, $0
+        ldbu $0, 0($0)
+        lda $30, -8($30)
+        stq $0, 0($30)
+        lda $0, 65($31)
+        ldq $1, 0($30)
+        lda $30, 8($30)
+        cmpeq $1, $0, $0
+        beq $0, L93
+        ldq $0, -8($15)
+        lda $30, -8($30)
+        stq $0, 0($30)
+        lda $0, 4($31)
+        ldq $1, 0($30)
+        lda $30, 8($30)
+        addq $1, $0, $0
+        ldbu $0, 0($0)
+        lda $30, -8($30)
+        stq $0, 0($30)
+        lda $0, 8($31)
+        ldq $1, 0($30)
+        lda $30, 8($30)
+        cmpeq $1, $0, $0
+L93:
+        stq $0, -48($15)
+        ldq $0, -48($15)
+        beq $0, L94
+        ldq $0, -8($15)
+        lda $30, -8($30)
+        stq $0, 0($30)
+        lda $0, 8($31)
+        ldq $1, 0($30)
+        lda $30, 8($30)
+        addq $1, $0, $0
+        ldq $0, 0($0)
+        lda $30, -8($30)
+        stq $0, 0($30)
+        ldq $0, -8($15)
+        ldq $1, 0($30)
+        lda $30, 8($30)
+        cmpeq $1, $0, $0
+        beq $0, L94
+        ldq $0, -32($15)
+        lda $30, -8($30)
+        stq $0, 0($30)
+        ldq $0, -16($15)
+        ldq $1, 0($30)
+        lda $30, 8($30)
+        cmple $0, $1, $0
+        beq $0, L94
+        ldq $0, -40($15)
+        lda $30, -8($30)
+        stq $0, 0($30)
+        ldq $0, -32($15)
+        ldq $1, 0($30)
+        lda $30, 8($30)
+        cmple $0, $1, $0
+        beq $0, L94
+        ldq $0, -40($15)
+        lda $30, -8($30)
+        stq $0, 0($30)
+        lda $0, piece 3 of b_SLOTS
+        sll $0, 16, $0
+        lda $0, piece 2 of b_SLOTS
+        sll $0, 16, $0
+        lda $0, piece 1 of b_SLOTS
+        sll $0, 16, $0
+        lda $0, piece 0 of b_SLOTS
+        lda $30, -8($30)
+        stq $0, 0($30)
+        lda $0, 4($31)
+        sll $0, 16, $0
+        ldq $1, 0($30)
+        lda $30, 8($30)
+        addq $1, $0, $0
+        lda $30, -8($30)
+        stq $0, 0($30)
+        ldq $0, -8($15)
+        ldq $1, 0($30)
+        lda $30, 8($30)
+        subq $1, $0, $0
+        ldq $1, 0($30)
+        lda $30, 8($30)
+        cmple $1, $0, $0
+        beq $0, L94
+        lda $2, piece 3 of g_COUNT
+        sll $2, 16, $2
+        lda $2, piece 2 of g_COUNT
+        sll $2, 16, $2
+        lda $2, piece 1 of g_COUNT
+        sll $2, 16, $2
+        lda $2, piece 0 of g_COUNT
+        ldq $0, 0($2)
+        lda $30, -8($30)
+        stq $0, 0($30)
+        lda $0, 16($31)
+        ldq $1, 0($30)
+        lda $30, 8($30)
+        cmplt $1, $0, $0
+L94:
+        stq $0, -48($15)
+L95:
+        bsr $26, f_hexin
+        stq $0, -56($15)
+        ldq $0, -56($15)
+        lda $30, -8($30)
+        stq $0, 0($30)
+        lda $0, 0($31)
+        ldq $1, 0($30)
+        lda $30, 8($30)
+        cmplt $1, $0, $0
+        beq $0, L97
+        br L96
+L97:
+        ldq $0, -48($15)
+        beq $0, L101
+        ldq $0, -24($15)
+        lda $30, -8($30)
+        stq $0, 0($30)
+        ldq $0, -32($15)
+        ldq $1, 0($30)
+        lda $30, 8($30)
+        cmplt $1, $0, $0
+L101:
+        beq $0, L99
+        ldq $0, -8($15)
+        lda $30, -8($30)
+        stq $0, 0($30)
+        ldq $0, -24($15)
+        ldq $1, 0($30)
+        lda $30, 8($30)
+        addq $1, $0, $0
+        lda $30, -8($30)
+        stq $0, 0($30)
+        ldq $0, -56($15)
+        ldq $1, 0($30)
+        lda $30, 8($30)
+        stb $0, 0($1)
+L99:
+        ldq $0, -24($15)
+        lda $30, -8($30)
+        stq $0, 0($30)
+        lda $0, 1($31)
+        ldq $1, 0($30)
+        lda $30, 8($30)
+        addq $1, $0, $0
+        stq $0, -24($15)
+        br L95
+L96:
+        ldq $0, -48($15)
+        lda $30, -8($30)
+        stq $0, 0($30)
+        lda $0, 0($31)
+        ldq $1, 0($30)
+        lda $30, 8($30)
+        cmpeq $1, $0, $0
+        bne $0, L104
+        ldq $0, -24($15)
+        lda $30, -8($30)
+        stq $0, 0($30)
+        ldq $0, -32($15)
+        ldq $1, 0($30)
+        lda $30, 8($30)
+        cmpeq $1, $0, $0
+        xor $0, 1, $0
+L104:
+        beq $0, L102
+        lda $0, piece 3 of s_26
+        sll $0, 16, $0
+        lda $0, piece 2 of s_26
+        sll $0, 16, $0
+        lda $0, piece 1 of s_26
+        sll $0, 16, $0
+        lda $0, piece 0 of s_26
+        lda $30, -8($30)
+        stq $0, 0($30)
+        bsr $26, f_say
+        lda $30, 8($30)
+        lda $0, 0($31)
+        mov $15, $30
+        ldq $15, 0($30)
+        ldq $2, 8($30)
+        mov $2, $26
+        lda $30, 16($30)
+        ret $31, ($26)
+L102:
+L105:
+        ldq $0, -24($15)
+        lda $30, -8($30)
+        stq $0, 0($30)
+        ldq $0, -40($15)
+        ldq $1, 0($30)
+        lda $30, 8($30)
+        cmplt $1, $0, $0
+        beq $0, L106
+        ldq $0, -8($15)
+        lda $30, -8($30)
+        stq $0, 0($30)
+        ldq $0, -24($15)
+        ldq $1, 0($30)
+        lda $30, 8($30)
+        addq $1, $0, $0
+        lda $30, -8($30)
+        stq $0, 0($30)
+        lda $0, 0($31)
+        ldq $1, 0($30)
+        lda $30, 8($30)
+        stb $0, 0($1)
+        ldq $0, -24($15)
+        lda $30, -8($30)
+        stq $0, 0($30)
+        lda $0, 1($31)
+        ldq $1, 0($30)
+        lda $30, 8($30)
+        addq $1, $0, $0
+        stq $0, -24($15)
+        br L105
+L106:
+        ldq $0, -8($15)
+        lda $30, -8($30)
+        stq $0, 0($30)
+        lda $0, 8($31)
+        ldq $1, 0($30)
+        lda $30, 8($30)
+        addq $1, $0, $0
+        lda $30, -8($30)
+        stq $0, 0($30)
+        lda $0, 32($31)
+        ldq $1, 0($30)
+        lda $30, 8($30)
+        addq $1, $0, $0
+        ldq $0, 0($0)
+        lda $30, -8($30)
+        stq $0, 0($30)
+        ldq $0, -8($15)
+        lda $30, -8($30)
+        stq $0, 0($30)
+        lda $0, 8($31)
+        ldq $1, 0($30)
+        lda $30, 8($30)
+        addq $1, $0, $0
+        lda $30, -8($30)
+        stq $0, 0($30)
+        lda $0, 40($31)
+        ldq $1, 0($30)
+        lda $30, 8($30)
+        addq $1, $0, $0
+        ldq $0, 0($0)
+        lda $30, -8($30)
+        stq $0, 0($30)
+        ldq $0, -8($15)
+        lda $30, -8($30)
+        stq $0, 0($30)
+        lda $0, 8($31)
+        ldq $1, 0($30)
+        lda $30, 8($30)
+        addq $1, $0, $0
+        lda $30, -8($30)
+        stq $0, 0($30)
+        lda $0, 48($31)
+        ldq $1, 0($30)
+        lda $30, 8($30)
+        addq $1, $0, $0
+        ldq $0, 0($0)
+        lda $30, -8($30)
+        stq $0, 0($30)
+        ldq $0, -8($15)
+        lda $30, -8($30)
+        stq $0, 0($30)
+        lda $0, 8($31)
+        ldq $1, 0($30)
+        lda $30, 8($30)
+        addq $1, $0, $0
+        lda $30, -8($30)
+        stq $0, 0($30)
+        lda $0, 56($31)
+        ldq $1, 0($30)
+        lda $30, 8($30)
+        addq $1, $0, $0
+        ldq $0, 0($0)
+        lda $30, -8($30)
+        stq $0, 0($30)
+        ldq $0, -8($15)
+        lda $30, -8($30)
+        stq $0, 0($30)
+        lda $0, 8($31)
+        ldq $1, 0($30)
+        lda $30, 8($30)
+        addq $1, $0, $0
+        lda $30, -8($30)
+        stq $0, 0($30)
+        lda $0, 24($31)
+        ldq $1, 0($30)
+        lda $30, 8($30)
+        addq $1, $0, $0
+        ldq $0, 0($0)
+        lda $30, -8($30)
+        stq $0, 0($30)
+        bsr $26, f_put
+        lda $30, 40($30)
+        ldq $0, -8($15)
+        lda $30, -8($30)
+        stq $0, 0($30)
+        ldq $0, -40($15)
+        ldq $1, 0($30)
+        lda $30, 8($30)
+        addq $1, $0, $0
+        lda $30, -8($30)
+        stq $0, 0($30)
+        lda $0, piece 3 of b_SLOTS
+        sll $0, 16, $0
+        lda $0, piece 2 of b_SLOTS
+        sll $0, 16, $0
+        lda $0, piece 1 of b_SLOTS
+        sll $0, 16, $0
+        lda $0, piece 0 of b_SLOTS
+        ldq $1, 0($30)
+        lda $30, 8($30)
+        subq $1, $0, $0
+        lda $2, piece 3 of g_USED
+        sll $2, 16, $2
+        lda $2, piece 2 of g_USED
+        sll $2, 16, $2
+        lda $2, piece 1 of g_USED
+        sll $2, 16, $2
+        lda $2, piece 0 of g_USED
+        stq $0, 0($2)
+        lda $0, piece 3 of s_27
+        sll $0, 16, $0
+        lda $0, piece 2 of s_27
+        sll $0, 16, $0
+        lda $0, piece 1 of s_27
+        sll $0, 16, $0
+        lda $0, piece 0 of s_27
+        lda $30, -8($30)
+        stq $0, 0($30)
+        bsr $26, f_puts
+        lda $30, 8($30)
+        ldq $0, -8($15)
+        lda $30, -8($30)
+        stq $0, 0($30)
+        lda $0, 8($31)
+        ldq $1, 0($30)
+        lda $30, 8($30)
+        addq $1, $0, $0
+        lda $30, -8($30)
+        stq $0, 0($30)
+        lda $0, 32($31)
+        ldq $1, 0($30)
+        lda $30, 8($30)
+        addq $1, $0, $0
+        ldq $0, 0($0)
+        lda $30, -8($30)
+        stq $0, 0($30)
+        bsr $26, f_puts
+        lda $30, 8($30)
+        lda $0, piece 3 of s_28
+        sll $0, 16, $0
+        lda $0, piece 2 of s_28
+        sll $0, 16, $0
+        lda $0, piece 1 of s_28
+        sll $0, 16, $0
+        lda $0, piece 0 of s_28
+        lda $30, -8($30)
+        stq $0, 0($30)
+        bsr $26, f_puts
+        lda $30, 8($30)
+        ldq $0, -32($15)
+        lda $30, -8($30)
+        stq $0, 0($30)
+        bsr $26, f_putn
+        lda $30, 8($30)
+        lda $0, piece 3 of s_29
+        sll $0, 16, $0
+        lda $0, piece 2 of s_29
+        sll $0, 16, $0
+        lda $0, piece 1 of s_29
+        sll $0, 16, $0
+        lda $0, piece 0 of s_29
+        lda $30, -8($30)
+        stq $0, 0($30)
+        bsr $26, f_say
+        lda $30, 8($30)
+        lda $0, 0($31)
+        mov $15, $30
+        ldq $15, 0($30)
+        ldq $2, 8($30)
+        mov $2, $26
+        lda $30, 16($30)
+        ret $31, ($26)
+        lda $0, 0($31)
+        mov $15, $30
+        ldq $15, 0($30)
+        ldq $2, 8($30)
+        mov $2, $26
+        lda $30, 16($30)
+        ret $31, ($26)
 f_listing:
         lda $30, -16($30)
         mov $26, $2
@@ -2045,7 +2961,7 @@ f_listing:
         lda $2, piece 0 of g_COUNT
         ldq $0, 0($2)
         stq $0, -24($15)
-L68:
+L107:
         ldq $0, -8($15)
         lda $30, -8($30)
         stq $0, 0($30)
@@ -2053,7 +2969,7 @@ L68:
         ldq $1, 0($30)
         lda $30, 8($30)
         cmplt $1, $0, $0
-        beq $0, L70
+        beq $0, L109
         lda $0, piece 3 of b_CAB
         sll $0, 16, $0
         lda $0, piece 2 of b_CAB
@@ -2080,13 +2996,13 @@ L68:
         lda $30, 8($30)
         addq $1, $0, $0
         stq $0, -16($15)
-        lda $0, piece 3 of s_20
+        lda $0, piece 3 of s_30
         sll $0, 16, $0
-        lda $0, piece 2 of s_20
+        lda $0, piece 2 of s_30
         sll $0, 16, $0
-        lda $0, piece 1 of s_20
+        lda $0, piece 1 of s_30
         sll $0, 16, $0
-        lda $0, piece 0 of s_20
+        lda $0, piece 0 of s_30
         lda $30, -8($30)
         stq $0, 0($30)
         bsr $26, f_puts
@@ -2127,7 +3043,7 @@ L68:
         stq $0, 0($30)
         bsr $26, f_say
         lda $30, 8($30)
-L69:
+L108:
         ldq $0, -8($15)
         lda $30, -8($30)
         stq $0, 0($30)
@@ -2136,8 +3052,8 @@ L69:
         lda $30, 8($30)
         addq $1, $0, $0
         stq $0, -8($15)
-        br L68
-L70:
+        br L107
+L109:
         lda $0, 0($31)
         mov $15, $30
         ldq $15, 0($30)
@@ -2159,13 +3075,13 @@ f_selftest:
         stq $15, 0($30)
         mov $30, $15
         lda $30, -24($30)
-        lda $0, piece 3 of s_21
+        lda $0, piece 3 of s_31
         sll $0, 16, $0
-        lda $0, piece 2 of s_21
+        lda $0, piece 2 of s_31
         sll $0, 16, $0
-        lda $0, piece 1 of s_21
+        lda $0, piece 1 of s_31
         sll $0, 16, $0
-        lda $0, piece 0 of s_21
+        lda $0, piece 0 of s_31
         lda $30, -8($30)
         stq $0, 0($30)
         bsr $26, f_say
@@ -2181,7 +3097,7 @@ f_selftest:
         lda $2, piece 0 of g_COUNT
         ldq $0, 0($2)
         stq $0, -24($15)
-L71:
+L110:
         ldq $0, -8($15)
         lda $30, -8($30)
         stq $0, 0($30)
@@ -2189,7 +3105,7 @@ L71:
         ldq $1, 0($30)
         lda $30, 8($30)
         cmplt $1, $0, $0
-        beq $0, L73
+        beq $0, L112
         lda $0, piece 3 of b_CAB
         sll $0, 16, $0
         lda $0, piece 2 of b_CAB
@@ -2231,18 +3147,18 @@ L71:
         lda $30, 8($30)
         cmpeq $1, $0, $0
         xor $0, 1, $0
-        beq $0, L76
+        beq $0, L115
         ldq $0, -16($15)
         ldq $0, 0($0)
         lda $30, -8($30)
         stq $0, 0($30)
-        lda $0, piece 3 of s_22
+        lda $0, piece 3 of s_32
         sll $0, 16, $0
-        lda $0, piece 2 of s_22
+        lda $0, piece 2 of s_32
         sll $0, 16, $0
-        lda $0, piece 1 of s_22
+        lda $0, piece 1 of s_32
         sll $0, 16, $0
-        lda $0, piece 0 of s_22
+        lda $0, piece 0 of s_32
         lda $30, -8($30)
         stq $0, 0($30)
         bsr $26, f_same
@@ -2253,15 +3169,15 @@ L71:
         ldq $1, 0($30)
         lda $30, 8($30)
         cmpeq $1, $0, $0
-L76:
-        beq $0, L74
-        lda $0, piece 3 of s_20
+L115:
+        beq $0, L113
+        lda $0, piece 3 of s_30
         sll $0, 16, $0
-        lda $0, piece 2 of s_20
+        lda $0, piece 2 of s_30
         sll $0, 16, $0
-        lda $0, piece 1 of s_20
+        lda $0, piece 1 of s_30
         sll $0, 16, $0
-        lda $0, piece 0 of s_20
+        lda $0, piece 0 of s_30
         lda $30, -8($30)
         stq $0, 0($30)
         bsr $26, f_puts
@@ -2278,19 +3194,19 @@ L76:
         ldq $0, -16($15)
         lda $30, -8($30)
         stq $0, 0($30)
-        lda $0, piece 3 of s_23
+        lda $0, piece 3 of s_33
         sll $0, 16, $0
-        lda $0, piece 2 of s_23
+        lda $0, piece 2 of s_33
         sll $0, 16, $0
-        lda $0, piece 1 of s_23
+        lda $0, piece 1 of s_33
         sll $0, 16, $0
-        lda $0, piece 0 of s_23
+        lda $0, piece 0 of s_33
         lda $30, -8($30)
         stq $0, 0($30)
         bsr $26, f_run
         lda $30, 16($30)
-L74:
-L72:
+L113:
+L111:
         ldq $0, -8($15)
         lda $30, -8($30)
         stq $0, 0($30)
@@ -2299,8 +3215,8 @@ L72:
         lda $30, 8($30)
         addq $1, $0, $0
         stq $0, -8($15)
-        br L71
-L73:
+        br L110
+L112:
         lda $0, 0($31)
         mov $15, $30
         ldq $15, 0($30)
@@ -2324,7 +3240,7 @@ f_readline:
         lda $30, -16($30)
         lda $0, 0($31)
         stq $0, -8($15)
-L77:
+L116:
         bsr $26, f___getc
         stq $0, -16($15)
         ldq $0, -16($15)
@@ -2334,9 +3250,9 @@ L77:
         ldq $1, 0($30)
         lda $30, 8($30)
         cmplt $1, $0, $0
-        beq $0, L79
-        br L77
-L79:
+        beq $0, L118
+        br L116
+L118:
         ldq $0, -16($15)
         lda $30, -8($30)
         stq $0, 0($30)
@@ -2344,9 +3260,9 @@ L79:
         ldq $1, 0($30)
         lda $30, 8($30)
         cmpeq $1, $0, $0
-        beq $0, L81
-        br L78
-L81:
+        beq $0, L120
+        br L117
+L120:
         ldq $0, -16($15)
         lda $30, -8($30)
         stq $0, 0($30)
@@ -2354,7 +3270,7 @@ L81:
         ldq $1, 0($30)
         lda $30, 8($30)
         cmpeq $1, $0, $0
-        bne $0, L85
+        bne $0, L124
         ldq $0, -16($15)
         lda $30, -8($30)
         stq $0, 0($30)
@@ -2362,8 +3278,8 @@ L81:
         ldq $1, 0($30)
         lda $30, 8($30)
         cmpeq $1, $0, $0
-L85:
-        beq $0, L83
+L124:
+        beq $0, L122
         ldq $0, -8($15)
         lda $30, -8($30)
         stq $0, 0($30)
@@ -2371,7 +3287,7 @@ L85:
         ldq $1, 0($30)
         lda $30, 8($30)
         cmplt $0, $1, $0
-        beq $0, L86
+        beq $0, L125
         ldq $0, -8($15)
         lda $30, -8($30)
         stq $0, 0($30)
@@ -2395,9 +3311,9 @@ L85:
         stq $0, 0($30)
         bsr $26, f___putc
         lda $30, 8($30)
-L86:
-        br L77
-L83:
+L125:
+        br L116
+L122:
         ldq $0, -16($15)
         lda $30, -8($30)
         stq $0, 0($30)
@@ -2405,7 +3321,7 @@ L83:
         ldq $1, 0($30)
         lda $30, 8($30)
         cmple $0, $1, $0
-        beq $0, L90
+        beq $0, L129
         ldq $0, -8($15)
         lda $30, -8($30)
         stq $0, 0($30)
@@ -2413,8 +3329,8 @@ L83:
         ldq $1, 0($30)
         lda $30, 8($30)
         cmplt $1, $0, $0
-L90:
-        beq $0, L88
+L129:
+        beq $0, L127
         lda $0, piece 3 of b_LINE
         sll $0, 16, $0
         lda $0, piece 2 of b_LINE
@@ -2447,9 +3363,9 @@ L90:
         stq $0, 0($30)
         bsr $26, f___putc
         lda $30, 8($30)
-L88:
-        br L77
-L78:
+L127:
+        br L116
+L117:
         lda $0, piece 3 of b_LINE
         sll $0, 16, $0
         lda $0, piece 2 of b_LINE
@@ -2499,7 +3415,7 @@ f_command:
         sll $0, 16, $0
         lda $0, piece 0 of b_LINE
         stq $0, -8($15)
-L91:
+L130:
         ldq $0, -8($15)
         ldbu $0, 0($0)
         lda $30, -8($30)
@@ -2509,7 +3425,7 @@ L91:
         lda $30, 8($30)
         cmpeq $1, $0, $0
         xor $0, 1, $0
-        beq $0, L93
+        beq $0, L132
         ldq $0, -8($15)
         ldbu $0, 0($0)
         lda $30, -8($30)
@@ -2519,8 +3435,8 @@ L91:
         lda $30, 8($30)
         cmpeq $1, $0, $0
         xor $0, 1, $0
-L93:
-        beq $0, L92
+L132:
+        beq $0, L131
         ldq $0, -8($15)
         lda $30, -8($30)
         stq $0, 0($30)
@@ -2529,8 +3445,8 @@ L93:
         lda $30, 8($30)
         addq $1, $0, $0
         stq $0, -8($15)
-        br L91
-L92:
+        br L130
+L131:
         ldq $0, -8($15)
         ldbu $0, 0($0)
         lda $30, -8($30)
@@ -2539,7 +3455,7 @@ L92:
         ldq $1, 0($30)
         lda $30, 8($30)
         cmpeq $1, $0, $0
-        beq $0, L94
+        beq $0, L133
         ldq $0, -8($15)
         lda $30, -8($30)
         stq $0, 0($30)
@@ -2555,7 +3471,7 @@ L92:
         lda $30, 8($30)
         addq $1, $0, $0
         stq $0, -8($15)
-L96:
+L135:
         ldq $0, -8($15)
         ldbu $0, 0($0)
         lda $30, -8($30)
@@ -2564,7 +3480,7 @@ L96:
         ldq $1, 0($30)
         lda $30, 8($30)
         cmpeq $1, $0, $0
-        beq $0, L97
+        beq $0, L136
         ldq $0, -8($15)
         lda $30, -8($30)
         stq $0, 0($30)
@@ -2573,9 +3489,9 @@ L96:
         lda $30, 8($30)
         addq $1, $0, $0
         stq $0, -8($15)
-        br L96
-L97:
-L94:
+        br L135
+L136:
+L133:
         lda $0, piece 3 of b_LINE
         sll $0, 16, $0
         lda $0, piece 2 of b_LINE
@@ -2590,7 +3506,7 @@ L94:
         ldq $1, 0($30)
         lda $30, 8($30)
         cmpeq $1, $0, $0
-        beq $0, L98
+        beq $0, L137
         lda $0, 1($31)
         mov $15, $30
         ldq $15, 0($30)
@@ -2598,191 +3514,7 @@ L94:
         mov $2, $26
         lda $30, 16($30)
         ret $31, ($26)
-L98:
-        lda $0, piece 3 of b_LINE
-        sll $0, 16, $0
-        lda $0, piece 2 of b_LINE
-        sll $0, 16, $0
-        lda $0, piece 1 of b_LINE
-        sll $0, 16, $0
-        lda $0, piece 0 of b_LINE
-        lda $30, -8($30)
-        stq $0, 0($30)
-        lda $0, piece 3 of s_24
-        sll $0, 16, $0
-        lda $0, piece 2 of s_24
-        sll $0, 16, $0
-        lda $0, piece 1 of s_24
-        sll $0, 16, $0
-        lda $0, piece 0 of s_24
-        lda $30, -8($30)
-        stq $0, 0($30)
-        bsr $26, f_same
-        lda $30, 16($30)
-        beq $0, L100
-        lda $0, piece 3 of s_25
-        sll $0, 16, $0
-        lda $0, piece 2 of s_25
-        sll $0, 16, $0
-        lda $0, piece 1 of s_25
-        sll $0, 16, $0
-        lda $0, piece 0 of s_25
-        lda $30, -8($30)
-        stq $0, 0($30)
-        bsr $26, f_say
-        lda $30, 8($30)
-        lda $0, piece 3 of s_26
-        sll $0, 16, $0
-        lda $0, piece 2 of s_26
-        sll $0, 16, $0
-        lda $0, piece 1 of s_26
-        sll $0, 16, $0
-        lda $0, piece 0 of s_26
-        lda $30, -8($30)
-        stq $0, 0($30)
-        bsr $26, f_say
-        lda $30, 8($30)
-        lda $0, piece 3 of s_27
-        sll $0, 16, $0
-        lda $0, piece 2 of s_27
-        sll $0, 16, $0
-        lda $0, piece 1 of s_27
-        sll $0, 16, $0
-        lda $0, piece 0 of s_27
-        lda $30, -8($30)
-        stq $0, 0($30)
-        bsr $26, f_say
-        lda $30, 8($30)
-        lda $0, piece 3 of s_28
-        sll $0, 16, $0
-        lda $0, piece 2 of s_28
-        sll $0, 16, $0
-        lda $0, piece 1 of s_28
-        sll $0, 16, $0
-        lda $0, piece 0 of s_28
-        lda $30, -8($30)
-        stq $0, 0($30)
-        bsr $26, f_say
-        lda $30, 8($30)
-        lda $0, piece 3 of s_29
-        sll $0, 16, $0
-        lda $0, piece 2 of s_29
-        sll $0, 16, $0
-        lda $0, piece 1 of s_29
-        sll $0, 16, $0
-        lda $0, piece 0 of s_29
-        lda $30, -8($30)
-        stq $0, 0($30)
-        bsr $26, f_say
-        lda $30, 8($30)
-        lda $0, piece 3 of s_30
-        sll $0, 16, $0
-        lda $0, piece 2 of s_30
-        sll $0, 16, $0
-        lda $0, piece 1 of s_30
-        sll $0, 16, $0
-        lda $0, piece 0 of s_30
-        lda $30, -8($30)
-        stq $0, 0($30)
-        bsr $26, f_say
-        lda $30, 8($30)
-        lda $0, 1($31)
-        mov $15, $30
-        ldq $15, 0($30)
-        ldq $2, 8($30)
-        mov $2, $26
-        lda $30, 16($30)
-        ret $31, ($26)
-L100:
-        lda $0, piece 3 of b_LINE
-        sll $0, 16, $0
-        lda $0, piece 2 of b_LINE
-        sll $0, 16, $0
-        lda $0, piece 1 of b_LINE
-        sll $0, 16, $0
-        lda $0, piece 0 of b_LINE
-        lda $30, -8($30)
-        stq $0, 0($30)
-        lda $0, piece 3 of s_31
-        sll $0, 16, $0
-        lda $0, piece 2 of s_31
-        sll $0, 16, $0
-        lda $0, piece 1 of s_31
-        sll $0, 16, $0
-        lda $0, piece 0 of s_31
-        lda $30, -8($30)
-        stq $0, 0($30)
-        bsr $26, f_same
-        lda $30, 16($30)
-        beq $0, L102
-        bsr $26, f_listing
-        lda $0, 1($31)
-        mov $15, $30
-        ldq $15, 0($30)
-        ldq $2, 8($30)
-        mov $2, $26
-        lda $30, 16($30)
-        ret $31, ($26)
-L102:
-        lda $0, piece 3 of b_LINE
-        sll $0, 16, $0
-        lda $0, piece 2 of b_LINE
-        sll $0, 16, $0
-        lda $0, piece 1 of b_LINE
-        sll $0, 16, $0
-        lda $0, piece 0 of b_LINE
-        lda $30, -8($30)
-        stq $0, 0($30)
-        lda $0, piece 3 of s_32
-        sll $0, 16, $0
-        lda $0, piece 2 of s_32
-        sll $0, 16, $0
-        lda $0, piece 1 of s_32
-        sll $0, 16, $0
-        lda $0, piece 0 of s_32
-        lda $30, -8($30)
-        stq $0, 0($30)
-        bsr $26, f_same
-        lda $30, 16($30)
-        beq $0, L104
-        bsr $26, f_selftest
-        lda $0, 1($31)
-        mov $15, $30
-        ldq $15, 0($30)
-        ldq $2, 8($30)
-        mov $2, $26
-        lda $30, 16($30)
-        ret $31, ($26)
-L104:
-        lda $0, piece 3 of b_LINE
-        sll $0, 16, $0
-        lda $0, piece 2 of b_LINE
-        sll $0, 16, $0
-        lda $0, piece 1 of b_LINE
-        sll $0, 16, $0
-        lda $0, piece 0 of b_LINE
-        lda $30, -8($30)
-        stq $0, 0($30)
-        lda $0, piece 3 of s_33
-        sll $0, 16, $0
-        lda $0, piece 2 of s_33
-        sll $0, 16, $0
-        lda $0, piece 1 of s_33
-        sll $0, 16, $0
-        lda $0, piece 0 of s_33
-        lda $30, -8($30)
-        stq $0, 0($30)
-        bsr $26, f_same
-        lda $30, 16($30)
-        beq $0, L106
-        lda $0, 0($31)
-        mov $15, $30
-        ldq $15, 0($30)
-        ldq $2, 8($30)
-        mov $2, $26
-        lda $30, 16($30)
-        ret $31, ($26)
-L106:
+L137:
         lda $0, piece 3 of b_LINE
         sll $0, 16, $0
         lda $0, piece 2 of b_LINE
@@ -2803,16 +3535,7 @@ L106:
         stq $0, 0($30)
         bsr $26, f_same
         lda $30, 16($30)
-        bne $0, L110
-        lda $0, piece 3 of b_LINE
-        sll $0, 16, $0
-        lda $0, piece 2 of b_LINE
-        sll $0, 16, $0
-        lda $0, piece 1 of b_LINE
-        sll $0, 16, $0
-        lda $0, piece 0 of b_LINE
-        lda $30, -8($30)
-        stq $0, 0($30)
+        beq $0, L139
         lda $0, piece 3 of s_35
         sll $0, 16, $0
         lda $0, piece 2 of s_35
@@ -2822,24 +3545,8 @@ L106:
         lda $0, piece 0 of s_35
         lda $30, -8($30)
         stq $0, 0($30)
-        bsr $26, f_same
-        lda $30, 16($30)
-L110:
-        beq $0, L108
-        ldq $0, -8($15)
-        lda $30, -8($30)
-        stq $0, 0($30)
-        bsr $26, f_find
+        bsr $26, f_say
         lda $30, 8($30)
-        stq $0, -24($15)
-        ldq $0, -24($15)
-        lda $30, -8($30)
-        stq $0, 0($30)
-        lda $0, 0($31)
-        ldq $1, 0($30)
-        lda $30, 8($30)
-        cmpeq $1, $0, $0
-        beq $0, L111
         lda $0, piece 3 of s_36
         sll $0, 16, $0
         lda $0, piece 2 of s_36
@@ -2851,29 +3558,6 @@ L110:
         stq $0, 0($30)
         bsr $26, f_say
         lda $30, 8($30)
-        br L112
-L111:
-        lda $0, piece 3 of b_LINE
-        sll $0, 16, $0
-        lda $0, piece 2 of b_LINE
-        sll $0, 16, $0
-        lda $0, piece 1 of b_LINE
-        sll $0, 16, $0
-        lda $0, piece 0 of b_LINE
-        lda $30, -8($30)
-        stq $0, 0($30)
-        lda $0, piece 3 of s_35
-        sll $0, 16, $0
-        lda $0, piece 2 of s_35
-        sll $0, 16, $0
-        lda $0, piece 1 of s_35
-        sll $0, 16, $0
-        lda $0, piece 0 of s_35
-        lda $30, -8($30)
-        stq $0, 0($30)
-        bsr $26, f_same
-        lda $30, 16($30)
-        beq $0, L113
         lda $0, piece 3 of s_37
         sll $0, 16, $0
         lda $0, piece 2 of s_37
@@ -2883,13 +3567,7 @@ L111:
         lda $0, piece 0 of s_37
         lda $30, -8($30)
         stq $0, 0($30)
-        bsr $26, f_puts
-        lda $30, 8($30)
-        ldq $0, -24($15)
-        ldq $0, 0($0)
-        lda $30, -8($30)
-        stq $0, 0($30)
-        bsr $26, f_puts
+        bsr $26, f_say
         lda $30, 8($30)
         lda $0, piece 3 of s_38
         sll $0, 16, $0
@@ -2900,19 +3578,7 @@ L111:
         lda $0, piece 0 of s_38
         lda $30, -8($30)
         stq $0, 0($30)
-        bsr $26, f_puts
-        lda $30, 8($30)
-        ldq $0, -24($15)
-        lda $30, -8($30)
-        stq $0, 0($30)
-        lda $0, 8($31)
-        ldq $1, 0($30)
-        lda $30, 8($30)
-        addq $1, $0, $0
-        ldq $0, 0($0)
-        lda $30, -8($30)
-        stq $0, 0($30)
-        bsr $26, f_puts
+        bsr $26, f_say
         lda $30, 8($30)
         lda $0, piece 3 of s_39
         sll $0, 16, $0
@@ -2923,37 +3589,8 @@ L111:
         lda $0, piece 0 of s_39
         lda $30, -8($30)
         stq $0, 0($30)
-        bsr $26, f_puts
-        lda $30, 8($30)
-        ldq $0, -24($15)
-        lda $30, -8($30)
-        stq $0, 0($30)
-        lda $0, 16($31)
-        ldq $1, 0($30)
-        lda $30, 8($30)
-        addq $1, $0, $0
-        ldq $0, 0($0)
-        lda $30, -8($30)
-        stq $0, 0($30)
         bsr $26, f_say
         lda $30, 8($30)
-        br L114
-L113:
-        ldq $0, -24($15)
-        lda $30, -8($30)
-        stq $0, 0($30)
-        lda $0, 24($31)
-        ldq $1, 0($30)
-        lda $30, 8($30)
-        addq $1, $0, $0
-        ldq $0, 0($0)
-        lda $30, -8($30)
-        stq $0, 0($30)
-        lda $0, 0($31)
-        ldq $1, 0($30)
-        lda $30, 8($30)
-        cmpeq $1, $0, $0
-        beq $0, L115
         lda $0, piece 3 of s_40
         sll $0, 16, $0
         lda $0, piece 2 of s_40
@@ -2965,48 +3602,6 @@ L113:
         stq $0, 0($30)
         bsr $26, f_say
         lda $30, 8($30)
-        br L116
-L115:
-        ldq $0, -24($15)
-        lda $30, -8($30)
-        stq $0, 0($30)
-        lda $0, 24($31)
-        ldq $1, 0($30)
-        lda $30, 8($30)
-        addq $1, $0, $0
-        ldq $0, 0($0)
-        lda $30, -8($30)
-        stq $0, 0($30)
-        bsr $26, f_say
-        lda $30, 8($30)
-L116:
-L114:
-L112:
-        lda $0, 1($31)
-        mov $15, $30
-        ldq $15, 0($30)
-        ldq $2, 8($30)
-        mov $2, $26
-        lda $30, 16($30)
-        ret $31, ($26)
-L108:
-        lda $0, piece 3 of b_LINE
-        sll $0, 16, $0
-        lda $0, piece 2 of b_LINE
-        sll $0, 16, $0
-        lda $0, piece 1 of b_LINE
-        sll $0, 16, $0
-        lda $0, piece 0 of b_LINE
-        stq $0, -16($15)
-        lda $0, piece 3 of b_LINE
-        sll $0, 16, $0
-        lda $0, piece 2 of b_LINE
-        sll $0, 16, $0
-        lda $0, piece 1 of b_LINE
-        sll $0, 16, $0
-        lda $0, piece 0 of b_LINE
-        lda $30, -8($30)
-        stq $0, 0($30)
         lda $0, piece 3 of s_41
         sll $0, 16, $0
         lda $0, piece 2 of s_41
@@ -3016,83 +3611,8 @@ L108:
         lda $0, piece 0 of s_41
         lda $30, -8($30)
         stq $0, 0($30)
-        bsr $26, f_same
-        lda $30, 16($30)
-        beq $0, L117
-        ldq $0, -8($15)
-        stq $0, -16($15)
-L119:
-        ldq $0, -8($15)
-        ldbu $0, 0($0)
-        lda $30, -8($30)
-        stq $0, 0($30)
-        lda $0, 0($31)
-        ldq $1, 0($30)
+        bsr $26, f_say
         lda $30, 8($30)
-        cmpeq $1, $0, $0
-        xor $0, 1, $0
-        beq $0, L121
-        ldq $0, -8($15)
-        ldbu $0, 0($0)
-        lda $30, -8($30)
-        stq $0, 0($30)
-        lda $0, 32($31)
-        ldq $1, 0($30)
-        lda $30, 8($30)
-        cmpeq $1, $0, $0
-        xor $0, 1, $0
-L121:
-        beq $0, L120
-        ldq $0, -8($15)
-        lda $30, -8($30)
-        stq $0, 0($30)
-        lda $0, 1($31)
-        ldq $1, 0($30)
-        lda $30, 8($30)
-        addq $1, $0, $0
-        stq $0, -8($15)
-        br L119
-L120:
-        ldq $0, -8($15)
-        ldbu $0, 0($0)
-        lda $30, -8($30)
-        stq $0, 0($30)
-        lda $0, 32($31)
-        ldq $1, 0($30)
-        lda $30, 8($30)
-        cmpeq $1, $0, $0
-        beq $0, L122
-        ldq $0, -8($15)
-        lda $30, -8($30)
-        stq $0, 0($30)
-        lda $0, 0($31)
-        ldq $1, 0($30)
-        lda $30, 8($30)
-        stb $0, 0($1)
-        ldq $0, -8($15)
-        lda $30, -8($30)
-        stq $0, 0($30)
-        lda $0, 1($31)
-        ldq $1, 0($30)
-        lda $30, 8($30)
-        addq $1, $0, $0
-        stq $0, -8($15)
-L122:
-L117:
-        ldq $0, -16($15)
-        lda $30, -8($30)
-        stq $0, 0($30)
-        bsr $26, f_find
-        lda $30, 8($30)
-        stq $0, -24($15)
-        ldq $0, -24($15)
-        lda $30, -8($30)
-        stq $0, 0($30)
-        lda $0, 0($31)
-        ldq $1, 0($30)
-        lda $30, 8($30)
-        cmpeq $1, $0, $0
-        beq $0, L124
         lda $0, piece 3 of s_42
         sll $0, 16, $0
         lda $0, piece 2 of s_42
@@ -3111,7 +3631,485 @@ L117:
         mov $2, $26
         lda $30, 16($30)
         ret $31, ($26)
-L124:
+L139:
+        lda $0, piece 3 of b_LINE
+        sll $0, 16, $0
+        lda $0, piece 2 of b_LINE
+        sll $0, 16, $0
+        lda $0, piece 1 of b_LINE
+        sll $0, 16, $0
+        lda $0, piece 0 of b_LINE
+        lda $30, -8($30)
+        stq $0, 0($30)
+        lda $0, piece 3 of s_43
+        sll $0, 16, $0
+        lda $0, piece 2 of s_43
+        sll $0, 16, $0
+        lda $0, piece 1 of s_43
+        sll $0, 16, $0
+        lda $0, piece 0 of s_43
+        lda $30, -8($30)
+        stq $0, 0($30)
+        bsr $26, f_same
+        lda $30, 16($30)
+        beq $0, L141
+        bsr $26, f_listing
+        lda $0, 1($31)
+        mov $15, $30
+        ldq $15, 0($30)
+        ldq $2, 8($30)
+        mov $2, $26
+        lda $30, 16($30)
+        ret $31, ($26)
+L141:
+        lda $0, piece 3 of b_LINE
+        sll $0, 16, $0
+        lda $0, piece 2 of b_LINE
+        sll $0, 16, $0
+        lda $0, piece 1 of b_LINE
+        sll $0, 16, $0
+        lda $0, piece 0 of b_LINE
+        lda $30, -8($30)
+        stq $0, 0($30)
+        lda $0, piece 3 of s_44
+        sll $0, 16, $0
+        lda $0, piece 2 of s_44
+        sll $0, 16, $0
+        lda $0, piece 1 of s_44
+        sll $0, 16, $0
+        lda $0, piece 0 of s_44
+        lda $30, -8($30)
+        stq $0, 0($30)
+        bsr $26, f_same
+        lda $30, 16($30)
+        beq $0, L143
+        bsr $26, f_selftest
+        lda $0, 1($31)
+        mov $15, $30
+        ldq $15, 0($30)
+        ldq $2, 8($30)
+        mov $2, $26
+        lda $30, 16($30)
+        ret $31, ($26)
+L143:
+        lda $0, piece 3 of b_LINE
+        sll $0, 16, $0
+        lda $0, piece 2 of b_LINE
+        sll $0, 16, $0
+        lda $0, piece 1 of b_LINE
+        sll $0, 16, $0
+        lda $0, piece 0 of b_LINE
+        lda $30, -8($30)
+        stq $0, 0($30)
+        lda $0, piece 3 of s_45
+        sll $0, 16, $0
+        lda $0, piece 2 of s_45
+        sll $0, 16, $0
+        lda $0, piece 1 of s_45
+        sll $0, 16, $0
+        lda $0, piece 0 of s_45
+        lda $30, -8($30)
+        stq $0, 0($30)
+        bsr $26, f_same
+        lda $30, 16($30)
+        beq $0, L145
+        lda $0, 0($31)
+        mov $15, $30
+        ldq $15, 0($30)
+        ldq $2, 8($30)
+        mov $2, $26
+        lda $30, 16($30)
+        ret $31, ($26)
+L145:
+        lda $0, piece 3 of b_LINE
+        sll $0, 16, $0
+        lda $0, piece 2 of b_LINE
+        sll $0, 16, $0
+        lda $0, piece 1 of b_LINE
+        sll $0, 16, $0
+        lda $0, piece 0 of b_LINE
+        lda $30, -8($30)
+        stq $0, 0($30)
+        lda $0, piece 3 of s_46
+        sll $0, 16, $0
+        lda $0, piece 2 of s_46
+        sll $0, 16, $0
+        lda $0, piece 1 of s_46
+        sll $0, 16, $0
+        lda $0, piece 0 of s_46
+        lda $30, -8($30)
+        stq $0, 0($30)
+        bsr $26, f_same
+        lda $30, 16($30)
+        beq $0, L147
+        bsr $26, f_room
+        lda $0, 1($31)
+        mov $15, $30
+        ldq $15, 0($30)
+        ldq $2, 8($30)
+        mov $2, $26
+        lda $30, 16($30)
+        ret $31, ($26)
+L147:
+        lda $0, piece 3 of b_LINE
+        sll $0, 16, $0
+        lda $0, piece 2 of b_LINE
+        sll $0, 16, $0
+        lda $0, piece 1 of b_LINE
+        sll $0, 16, $0
+        lda $0, piece 0 of b_LINE
+        lda $30, -8($30)
+        stq $0, 0($30)
+        lda $0, piece 3 of s_47
+        sll $0, 16, $0
+        lda $0, piece 2 of s_47
+        sll $0, 16, $0
+        lda $0, piece 1 of s_47
+        sll $0, 16, $0
+        lda $0, piece 0 of s_47
+        lda $30, -8($30)
+        stq $0, 0($30)
+        bsr $26, f_same
+        lda $30, 16($30)
+        beq $0, L149
+        bsr $26, f_load
+        lda $0, 1($31)
+        mov $15, $30
+        ldq $15, 0($30)
+        ldq $2, 8($30)
+        mov $2, $26
+        lda $30, 16($30)
+        ret $31, ($26)
+L149:
+        lda $0, piece 3 of b_LINE
+        sll $0, 16, $0
+        lda $0, piece 2 of b_LINE
+        sll $0, 16, $0
+        lda $0, piece 1 of b_LINE
+        sll $0, 16, $0
+        lda $0, piece 0 of b_LINE
+        lda $30, -8($30)
+        stq $0, 0($30)
+        lda $0, piece 3 of s_48
+        sll $0, 16, $0
+        lda $0, piece 2 of s_48
+        sll $0, 16, $0
+        lda $0, piece 1 of s_48
+        sll $0, 16, $0
+        lda $0, piece 0 of s_48
+        lda $30, -8($30)
+        stq $0, 0($30)
+        bsr $26, f_same
+        lda $30, 16($30)
+        bne $0, L153
+        lda $0, piece 3 of b_LINE
+        sll $0, 16, $0
+        lda $0, piece 2 of b_LINE
+        sll $0, 16, $0
+        lda $0, piece 1 of b_LINE
+        sll $0, 16, $0
+        lda $0, piece 0 of b_LINE
+        lda $30, -8($30)
+        stq $0, 0($30)
+        lda $0, piece 3 of s_49
+        sll $0, 16, $0
+        lda $0, piece 2 of s_49
+        sll $0, 16, $0
+        lda $0, piece 1 of s_49
+        sll $0, 16, $0
+        lda $0, piece 0 of s_49
+        lda $30, -8($30)
+        stq $0, 0($30)
+        bsr $26, f_same
+        lda $30, 16($30)
+L153:
+        beq $0, L151
+        ldq $0, -8($15)
+        lda $30, -8($30)
+        stq $0, 0($30)
+        bsr $26, f_find
+        lda $30, 8($30)
+        stq $0, -24($15)
+        ldq $0, -24($15)
+        lda $30, -8($30)
+        stq $0, 0($30)
+        lda $0, 0($31)
+        ldq $1, 0($30)
+        lda $30, 8($30)
+        cmpeq $1, $0, $0
+        beq $0, L154
+        lda $0, piece 3 of s_50
+        sll $0, 16, $0
+        lda $0, piece 2 of s_50
+        sll $0, 16, $0
+        lda $0, piece 1 of s_50
+        sll $0, 16, $0
+        lda $0, piece 0 of s_50
+        lda $30, -8($30)
+        stq $0, 0($30)
+        bsr $26, f_say
+        lda $30, 8($30)
+        br L155
+L154:
+        lda $0, piece 3 of b_LINE
+        sll $0, 16, $0
+        lda $0, piece 2 of b_LINE
+        sll $0, 16, $0
+        lda $0, piece 1 of b_LINE
+        sll $0, 16, $0
+        lda $0, piece 0 of b_LINE
+        lda $30, -8($30)
+        stq $0, 0($30)
+        lda $0, piece 3 of s_49
+        sll $0, 16, $0
+        lda $0, piece 2 of s_49
+        sll $0, 16, $0
+        lda $0, piece 1 of s_49
+        sll $0, 16, $0
+        lda $0, piece 0 of s_49
+        lda $30, -8($30)
+        stq $0, 0($30)
+        bsr $26, f_same
+        lda $30, 16($30)
+        beq $0, L156
+        lda $0, piece 3 of s_51
+        sll $0, 16, $0
+        lda $0, piece 2 of s_51
+        sll $0, 16, $0
+        lda $0, piece 1 of s_51
+        sll $0, 16, $0
+        lda $0, piece 0 of s_51
+        lda $30, -8($30)
+        stq $0, 0($30)
+        bsr $26, f_puts
+        lda $30, 8($30)
+        ldq $0, -24($15)
+        ldq $0, 0($0)
+        lda $30, -8($30)
+        stq $0, 0($30)
+        bsr $26, f_puts
+        lda $30, 8($30)
+        lda $0, piece 3 of s_52
+        sll $0, 16, $0
+        lda $0, piece 2 of s_52
+        sll $0, 16, $0
+        lda $0, piece 1 of s_52
+        sll $0, 16, $0
+        lda $0, piece 0 of s_52
+        lda $30, -8($30)
+        stq $0, 0($30)
+        bsr $26, f_puts
+        lda $30, 8($30)
+        ldq $0, -24($15)
+        lda $30, -8($30)
+        stq $0, 0($30)
+        lda $0, 8($31)
+        ldq $1, 0($30)
+        lda $30, 8($30)
+        addq $1, $0, $0
+        ldq $0, 0($0)
+        lda $30, -8($30)
+        stq $0, 0($30)
+        bsr $26, f_puts
+        lda $30, 8($30)
+        lda $0, piece 3 of s_53
+        sll $0, 16, $0
+        lda $0, piece 2 of s_53
+        sll $0, 16, $0
+        lda $0, piece 1 of s_53
+        sll $0, 16, $0
+        lda $0, piece 0 of s_53
+        lda $30, -8($30)
+        stq $0, 0($30)
+        bsr $26, f_puts
+        lda $30, 8($30)
+        ldq $0, -24($15)
+        lda $30, -8($30)
+        stq $0, 0($30)
+        lda $0, 16($31)
+        ldq $1, 0($30)
+        lda $30, 8($30)
+        addq $1, $0, $0
+        ldq $0, 0($0)
+        lda $30, -8($30)
+        stq $0, 0($30)
+        bsr $26, f_say
+        lda $30, 8($30)
+        br L157
+L156:
+        ldq $0, -24($15)
+        lda $30, -8($30)
+        stq $0, 0($30)
+        lda $0, 24($31)
+        ldq $1, 0($30)
+        lda $30, 8($30)
+        addq $1, $0, $0
+        ldq $0, 0($0)
+        lda $30, -8($30)
+        stq $0, 0($30)
+        lda $0, 0($31)
+        ldq $1, 0($30)
+        lda $30, 8($30)
+        cmpeq $1, $0, $0
+        beq $0, L158
+        lda $0, piece 3 of s_54
+        sll $0, 16, $0
+        lda $0, piece 2 of s_54
+        sll $0, 16, $0
+        lda $0, piece 1 of s_54
+        sll $0, 16, $0
+        lda $0, piece 0 of s_54
+        lda $30, -8($30)
+        stq $0, 0($30)
+        bsr $26, f_say
+        lda $30, 8($30)
+        br L159
+L158:
+        ldq $0, -24($15)
+        lda $30, -8($30)
+        stq $0, 0($30)
+        lda $0, 24($31)
+        ldq $1, 0($30)
+        lda $30, 8($30)
+        addq $1, $0, $0
+        ldq $0, 0($0)
+        lda $30, -8($30)
+        stq $0, 0($30)
+        bsr $26, f_say
+        lda $30, 8($30)
+L159:
+L157:
+L155:
+        lda $0, 1($31)
+        mov $15, $30
+        ldq $15, 0($30)
+        ldq $2, 8($30)
+        mov $2, $26
+        lda $30, 16($30)
+        ret $31, ($26)
+L151:
+        lda $0, piece 3 of b_LINE
+        sll $0, 16, $0
+        lda $0, piece 2 of b_LINE
+        sll $0, 16, $0
+        lda $0, piece 1 of b_LINE
+        sll $0, 16, $0
+        lda $0, piece 0 of b_LINE
+        stq $0, -16($15)
+        lda $0, piece 3 of b_LINE
+        sll $0, 16, $0
+        lda $0, piece 2 of b_LINE
+        sll $0, 16, $0
+        lda $0, piece 1 of b_LINE
+        sll $0, 16, $0
+        lda $0, piece 0 of b_LINE
+        lda $30, -8($30)
+        stq $0, 0($30)
+        lda $0, piece 3 of s_55
+        sll $0, 16, $0
+        lda $0, piece 2 of s_55
+        sll $0, 16, $0
+        lda $0, piece 1 of s_55
+        sll $0, 16, $0
+        lda $0, piece 0 of s_55
+        lda $30, -8($30)
+        stq $0, 0($30)
+        bsr $26, f_same
+        lda $30, 16($30)
+        beq $0, L160
+        ldq $0, -8($15)
+        stq $0, -16($15)
+L162:
+        ldq $0, -8($15)
+        ldbu $0, 0($0)
+        lda $30, -8($30)
+        stq $0, 0($30)
+        lda $0, 0($31)
+        ldq $1, 0($30)
+        lda $30, 8($30)
+        cmpeq $1, $0, $0
+        xor $0, 1, $0
+        beq $0, L164
+        ldq $0, -8($15)
+        ldbu $0, 0($0)
+        lda $30, -8($30)
+        stq $0, 0($30)
+        lda $0, 32($31)
+        ldq $1, 0($30)
+        lda $30, 8($30)
+        cmpeq $1, $0, $0
+        xor $0, 1, $0
+L164:
+        beq $0, L163
+        ldq $0, -8($15)
+        lda $30, -8($30)
+        stq $0, 0($30)
+        lda $0, 1($31)
+        ldq $1, 0($30)
+        lda $30, 8($30)
+        addq $1, $0, $0
+        stq $0, -8($15)
+        br L162
+L163:
+        ldq $0, -8($15)
+        ldbu $0, 0($0)
+        lda $30, -8($30)
+        stq $0, 0($30)
+        lda $0, 32($31)
+        ldq $1, 0($30)
+        lda $30, 8($30)
+        cmpeq $1, $0, $0
+        beq $0, L165
+        ldq $0, -8($15)
+        lda $30, -8($30)
+        stq $0, 0($30)
+        lda $0, 0($31)
+        ldq $1, 0($30)
+        lda $30, 8($30)
+        stb $0, 0($1)
+        ldq $0, -8($15)
+        lda $30, -8($30)
+        stq $0, 0($30)
+        lda $0, 1($31)
+        ldq $1, 0($30)
+        lda $30, 8($30)
+        addq $1, $0, $0
+        stq $0, -8($15)
+L165:
+L160:
+        ldq $0, -16($15)
+        lda $30, -8($30)
+        stq $0, 0($30)
+        bsr $26, f_find
+        lda $30, 8($30)
+        stq $0, -24($15)
+        ldq $0, -24($15)
+        lda $30, -8($30)
+        stq $0, 0($30)
+        lda $0, 0($31)
+        ldq $1, 0($30)
+        lda $30, 8($30)
+        cmpeq $1, $0, $0
+        beq $0, L167
+        lda $0, piece 3 of s_56
+        sll $0, 16, $0
+        lda $0, piece 2 of s_56
+        sll $0, 16, $0
+        lda $0, piece 1 of s_56
+        sll $0, 16, $0
+        lda $0, piece 0 of s_56
+        lda $30, -8($30)
+        stq $0, 0($30)
+        bsr $26, f_say
+        lda $30, 8($30)
+        lda $0, 1($31)
+        mov $15, $30
+        ldq $15, 0($30)
+        ldq $2, 8($30)
+        mov $2, $26
+        lda $30, 16($30)
+        ret $31, ($26)
+L167:
         ldq $0, -24($15)
         lda $30, -8($30)
         stq $0, 0($30)
@@ -3140,81 +4138,40 @@ f_main:
         stq $2, 8($30)
         stq $15, 0($30)
         mov $30, $15
-        lda $0, piece 3 of s_43
+        lda $0, piece 3 of s_57
         sll $0, 16, $0
-        lda $0, piece 2 of s_43
+        lda $0, piece 2 of s_57
         sll $0, 16, $0
-        lda $0, piece 1 of s_43
+        lda $0, piece 1 of s_57
         sll $0, 16, $0
-        lda $0, piece 0 of s_43
+        lda $0, piece 0 of s_57
         lda $30, -8($30)
         stq $0, 0($30)
-        lda $0, piece 3 of s_44
+        lda $0, piece 3 of s_58
         sll $0, 16, $0
-        lda $0, piece 2 of s_44
+        lda $0, piece 2 of s_58
         sll $0, 16, $0
-        lda $0, piece 1 of s_44
+        lda $0, piece 1 of s_58
         sll $0, 16, $0
-        lda $0, piece 0 of s_44
+        lda $0, piece 0 of s_58
         lda $30, -8($30)
         stq $0, 0($30)
-        lda $0, piece 3 of s_45
+        lda $0, piece 3 of s_59
         sll $0, 16, $0
-        lda $0, piece 2 of s_45
+        lda $0, piece 2 of s_59
         sll $0, 16, $0
-        lda $0, piece 1 of s_45
+        lda $0, piece 1 of s_59
         sll $0, 16, $0
-        lda $0, piece 0 of s_45
+        lda $0, piece 0 of s_59
         lda $30, -8($30)
         stq $0, 0($30)
-        lda $0, piece 3 of s_46
+        lda $0, piece 3 of s_60
         sll $0, 16, $0
-        lda $0, piece 2 of s_46
+        lda $0, piece 2 of s_60
         sll $0, 16, $0
-        lda $0, piece 1 of s_46
+        lda $0, piece 1 of s_60
         sll $0, 16, $0
-        lda $0, piece 0 of s_46
-        lda $30, -8($30)
-        stq $0, 0($30)
-        lda $0, 0($31)
-        lda $30, -8($30)
-        stq $0, 0($30)
-        bsr $26, f_put
-        lda $30, 40($30)
-        lda $0, piece 3 of s_47
-        sll $0, 16, $0
-        lda $0, piece 2 of s_47
-        sll $0, 16, $0
-        lda $0, piece 1 of s_47
-        sll $0, 16, $0
-        lda $0, piece 0 of s_47
-        lda $30, -8($30)
-        stq $0, 0($30)
-        lda $0, piece 3 of s_44
-        sll $0, 16, $0
-        lda $0, piece 2 of s_44
-        sll $0, 16, $0
-        lda $0, piece 1 of s_44
-        sll $0, 16, $0
-        lda $0, piece 0 of s_44
-        lda $30, -8($30)
-        stq $0, 0($30)
-        lda $0, piece 3 of s_48
-        sll $0, 16, $0
-        lda $0, piece 2 of s_48
-        sll $0, 16, $0
-        lda $0, piece 1 of s_48
-        sll $0, 16, $0
-        lda $0, piece 0 of s_48
-        lda $30, -8($30)
-        stq $0, 0($30)
-        lda $0, piece 3 of s_49
-        sll $0, 16, $0
-        lda $0, piece 2 of s_49
-        sll $0, 16, $0
-        lda $0, piece 1 of s_49
-        sll $0, 16, $0
-        lda $0, piece 0 of s_49
+        lda $0, piece 0 of s_60
         lda $30, -8($30)
         stq $0, 0($30)
         lda $0, 0($31)
@@ -3222,31 +4179,72 @@ f_main:
         stq $0, 0($30)
         bsr $26, f_put
         lda $30, 40($30)
-        lda $0, piece 3 of s_50
+        lda $0, piece 3 of s_61
         sll $0, 16, $0
-        lda $0, piece 2 of s_50
+        lda $0, piece 2 of s_61
         sll $0, 16, $0
-        lda $0, piece 1 of s_50
+        lda $0, piece 1 of s_61
         sll $0, 16, $0
-        lda $0, piece 0 of s_50
+        lda $0, piece 0 of s_61
         lda $30, -8($30)
         stq $0, 0($30)
-        lda $0, piece 3 of s_51
+        lda $0, piece 3 of s_58
         sll $0, 16, $0
-        lda $0, piece 2 of s_51
+        lda $0, piece 2 of s_58
         sll $0, 16, $0
-        lda $0, piece 1 of s_51
+        lda $0, piece 1 of s_58
         sll $0, 16, $0
-        lda $0, piece 0 of s_51
+        lda $0, piece 0 of s_58
         lda $30, -8($30)
         stq $0, 0($30)
-        lda $0, piece 3 of s_52
+        lda $0, piece 3 of s_62
         sll $0, 16, $0
-        lda $0, piece 2 of s_52
+        lda $0, piece 2 of s_62
         sll $0, 16, $0
-        lda $0, piece 1 of s_52
+        lda $0, piece 1 of s_62
         sll $0, 16, $0
-        lda $0, piece 0 of s_52
+        lda $0, piece 0 of s_62
+        lda $30, -8($30)
+        stq $0, 0($30)
+        lda $0, piece 3 of s_63
+        sll $0, 16, $0
+        lda $0, piece 2 of s_63
+        sll $0, 16, $0
+        lda $0, piece 1 of s_63
+        sll $0, 16, $0
+        lda $0, piece 0 of s_63
+        lda $30, -8($30)
+        stq $0, 0($30)
+        lda $0, 0($31)
+        lda $30, -8($30)
+        stq $0, 0($30)
+        bsr $26, f_put
+        lda $30, 40($30)
+        lda $0, piece 3 of s_64
+        sll $0, 16, $0
+        lda $0, piece 2 of s_64
+        sll $0, 16, $0
+        lda $0, piece 1 of s_64
+        sll $0, 16, $0
+        lda $0, piece 0 of s_64
+        lda $30, -8($30)
+        stq $0, 0($30)
+        lda $0, piece 3 of s_65
+        sll $0, 16, $0
+        lda $0, piece 2 of s_65
+        sll $0, 16, $0
+        lda $0, piece 1 of s_65
+        sll $0, 16, $0
+        lda $0, piece 0 of s_65
+        lda $30, -8($30)
+        stq $0, 0($30)
+        lda $0, piece 3 of s_66
+        sll $0, 16, $0
+        lda $0, piece 2 of s_66
+        sll $0, 16, $0
+        lda $0, piece 1 of s_66
+        sll $0, 16, $0
+        lda $0, piece 0 of s_66
         lda $30, -8($30)
         stq $0, 0($30)
         lda $0, 0($31)
@@ -3263,31 +4261,31 @@ f_main:
         stq $0, 0($30)
         bsr $26, f_put
         lda $30, 40($30)
-        lda $0, piece 3 of s_53
+        lda $0, piece 3 of s_67
         sll $0, 16, $0
-        lda $0, piece 2 of s_53
+        lda $0, piece 2 of s_67
         sll $0, 16, $0
-        lda $0, piece 1 of s_53
+        lda $0, piece 1 of s_67
         sll $0, 16, $0
-        lda $0, piece 0 of s_53
+        lda $0, piece 0 of s_67
         lda $30, -8($30)
         stq $0, 0($30)
-        lda $0, piece 3 of s_51
+        lda $0, piece 3 of s_65
         sll $0, 16, $0
-        lda $0, piece 2 of s_51
+        lda $0, piece 2 of s_65
         sll $0, 16, $0
-        lda $0, piece 1 of s_51
+        lda $0, piece 1 of s_65
         sll $0, 16, $0
-        lda $0, piece 0 of s_51
+        lda $0, piece 0 of s_65
         lda $30, -8($30)
         stq $0, 0($30)
-        lda $0, piece 3 of s_54
+        lda $0, piece 3 of s_68
         sll $0, 16, $0
-        lda $0, piece 2 of s_54
+        lda $0, piece 2 of s_68
         sll $0, 16, $0
-        lda $0, piece 1 of s_54
+        lda $0, piece 1 of s_68
         sll $0, 16, $0
-        lda $0, piece 0 of s_54
+        lda $0, piece 0 of s_68
         lda $30, -8($30)
         stq $0, 0($30)
         lda $0, 0($31)
@@ -3304,31 +4302,31 @@ f_main:
         stq $0, 0($30)
         bsr $26, f_put
         lda $30, 40($30)
-        lda $0, piece 3 of s_55
+        lda $0, piece 3 of s_69
         sll $0, 16, $0
-        lda $0, piece 2 of s_55
+        lda $0, piece 2 of s_69
         sll $0, 16, $0
-        lda $0, piece 1 of s_55
+        lda $0, piece 1 of s_69
         sll $0, 16, $0
-        lda $0, piece 0 of s_55
+        lda $0, piece 0 of s_69
         lda $30, -8($30)
         stq $0, 0($30)
-        lda $0, piece 3 of s_51
+        lda $0, piece 3 of s_65
         sll $0, 16, $0
-        lda $0, piece 2 of s_51
+        lda $0, piece 2 of s_65
         sll $0, 16, $0
-        lda $0, piece 1 of s_51
+        lda $0, piece 1 of s_65
         sll $0, 16, $0
-        lda $0, piece 0 of s_51
+        lda $0, piece 0 of s_65
         lda $30, -8($30)
         stq $0, 0($30)
-        lda $0, piece 3 of s_56
+        lda $0, piece 3 of s_70
         sll $0, 16, $0
-        lda $0, piece 2 of s_56
+        lda $0, piece 2 of s_70
         sll $0, 16, $0
-        lda $0, piece 1 of s_56
+        lda $0, piece 1 of s_70
         sll $0, 16, $0
-        lda $0, piece 0 of s_56
+        lda $0, piece 0 of s_70
         lda $30, -8($30)
         stq $0, 0($30)
         lda $0, 0($31)
@@ -3345,31 +4343,31 @@ f_main:
         stq $0, 0($30)
         bsr $26, f_put
         lda $30, 40($30)
-        lda $0, piece 3 of s_57
+        lda $0, piece 3 of s_71
         sll $0, 16, $0
-        lda $0, piece 2 of s_57
+        lda $0, piece 2 of s_71
         sll $0, 16, $0
-        lda $0, piece 1 of s_57
+        lda $0, piece 1 of s_71
         sll $0, 16, $0
-        lda $0, piece 0 of s_57
+        lda $0, piece 0 of s_71
         lda $30, -8($30)
         stq $0, 0($30)
-        lda $0, piece 3 of s_51
+        lda $0, piece 3 of s_65
         sll $0, 16, $0
-        lda $0, piece 2 of s_51
+        lda $0, piece 2 of s_65
         sll $0, 16, $0
-        lda $0, piece 1 of s_51
+        lda $0, piece 1 of s_65
         sll $0, 16, $0
-        lda $0, piece 0 of s_51
+        lda $0, piece 0 of s_65
         lda $30, -8($30)
         stq $0, 0($30)
-        lda $0, piece 3 of s_58
+        lda $0, piece 3 of s_72
         sll $0, 16, $0
-        lda $0, piece 2 of s_58
+        lda $0, piece 2 of s_72
         sll $0, 16, $0
-        lda $0, piece 1 of s_58
+        lda $0, piece 1 of s_72
         sll $0, 16, $0
-        lda $0, piece 0 of s_58
+        lda $0, piece 0 of s_72
         lda $30, -8($30)
         stq $0, 0($30)
         lda $0, 0($31)
@@ -3386,31 +4384,31 @@ f_main:
         stq $0, 0($30)
         bsr $26, f_put
         lda $30, 40($30)
-        lda $0, piece 3 of s_59
+        lda $0, piece 3 of s_73
         sll $0, 16, $0
-        lda $0, piece 2 of s_59
+        lda $0, piece 2 of s_73
         sll $0, 16, $0
-        lda $0, piece 1 of s_59
+        lda $0, piece 1 of s_73
         sll $0, 16, $0
-        lda $0, piece 0 of s_59
+        lda $0, piece 0 of s_73
         lda $30, -8($30)
         stq $0, 0($30)
-        lda $0, piece 3 of s_51
+        lda $0, piece 3 of s_65
         sll $0, 16, $0
-        lda $0, piece 2 of s_51
+        lda $0, piece 2 of s_65
         sll $0, 16, $0
-        lda $0, piece 1 of s_51
+        lda $0, piece 1 of s_65
         sll $0, 16, $0
-        lda $0, piece 0 of s_51
+        lda $0, piece 0 of s_65
         lda $30, -8($30)
         stq $0, 0($30)
-        lda $0, piece 3 of s_60
+        lda $0, piece 3 of s_74
         sll $0, 16, $0
-        lda $0, piece 2 of s_60
+        lda $0, piece 2 of s_74
         sll $0, 16, $0
-        lda $0, piece 1 of s_60
+        lda $0, piece 1 of s_74
         sll $0, 16, $0
-        lda $0, piece 0 of s_60
+        lda $0, piece 0 of s_74
         lda $30, -8($30)
         stq $0, 0($30)
         lda $0, 0($31)
@@ -3427,31 +4425,31 @@ f_main:
         stq $0, 0($30)
         bsr $26, f_put
         lda $30, 40($30)
-        lda $0, piece 3 of s_61
+        lda $0, piece 3 of s_75
         sll $0, 16, $0
-        lda $0, piece 2 of s_61
+        lda $0, piece 2 of s_75
         sll $0, 16, $0
-        lda $0, piece 1 of s_61
+        lda $0, piece 1 of s_75
         sll $0, 16, $0
-        lda $0, piece 0 of s_61
+        lda $0, piece 0 of s_75
         lda $30, -8($30)
         stq $0, 0($30)
-        lda $0, piece 3 of s_51
+        lda $0, piece 3 of s_65
         sll $0, 16, $0
-        lda $0, piece 2 of s_51
+        lda $0, piece 2 of s_65
         sll $0, 16, $0
-        lda $0, piece 1 of s_51
+        lda $0, piece 1 of s_65
         sll $0, 16, $0
-        lda $0, piece 0 of s_51
+        lda $0, piece 0 of s_65
         lda $30, -8($30)
         stq $0, 0($30)
-        lda $0, piece 3 of s_62
+        lda $0, piece 3 of s_76
         sll $0, 16, $0
-        lda $0, piece 2 of s_62
+        lda $0, piece 2 of s_76
         sll $0, 16, $0
-        lda $0, piece 1 of s_62
+        lda $0, piece 1 of s_76
         sll $0, 16, $0
-        lda $0, piece 0 of s_62
+        lda $0, piece 0 of s_76
         lda $30, -8($30)
         stq $0, 0($30)
         lda $0, 0($31)
@@ -3468,31 +4466,31 @@ f_main:
         stq $0, 0($30)
         bsr $26, f_put
         lda $30, 40($30)
-        lda $0, piece 3 of s_63
+        lda $0, piece 3 of s_77
         sll $0, 16, $0
-        lda $0, piece 2 of s_63
+        lda $0, piece 2 of s_77
         sll $0, 16, $0
-        lda $0, piece 1 of s_63
+        lda $0, piece 1 of s_77
         sll $0, 16, $0
-        lda $0, piece 0 of s_63
+        lda $0, piece 0 of s_77
         lda $30, -8($30)
         stq $0, 0($30)
-        lda $0, piece 3 of s_51
+        lda $0, piece 3 of s_65
         sll $0, 16, $0
-        lda $0, piece 2 of s_51
+        lda $0, piece 2 of s_65
         sll $0, 16, $0
-        lda $0, piece 1 of s_51
+        lda $0, piece 1 of s_65
         sll $0, 16, $0
-        lda $0, piece 0 of s_51
+        lda $0, piece 0 of s_65
         lda $30, -8($30)
         stq $0, 0($30)
-        lda $0, piece 3 of s_64
+        lda $0, piece 3 of s_78
         sll $0, 16, $0
-        lda $0, piece 2 of s_64
+        lda $0, piece 2 of s_78
         sll $0, 16, $0
-        lda $0, piece 1 of s_64
+        lda $0, piece 1 of s_78
         sll $0, 16, $0
-        lda $0, piece 0 of s_64
+        lda $0, piece 0 of s_78
         lda $30, -8($30)
         stq $0, 0($30)
         lda $0, 0($31)
@@ -3509,22 +4507,13 @@ f_main:
         stq $0, 0($30)
         bsr $26, f_put
         lda $30, 40($30)
-        lda $0, piece 3 of s_22
+        lda $0, piece 3 of s_32
         sll $0, 16, $0
-        lda $0, piece 2 of s_22
+        lda $0, piece 2 of s_32
         sll $0, 16, $0
-        lda $0, piece 1 of s_22
+        lda $0, piece 1 of s_32
         sll $0, 16, $0
-        lda $0, piece 0 of s_22
-        lda $30, -8($30)
-        stq $0, 0($30)
-        lda $0, piece 3 of s_51
-        sll $0, 16, $0
-        lda $0, piece 2 of s_51
-        sll $0, 16, $0
-        lda $0, piece 1 of s_51
-        sll $0, 16, $0
-        lda $0, piece 0 of s_51
+        lda $0, piece 0 of s_32
         lda $30, -8($30)
         stq $0, 0($30)
         lda $0, piece 3 of s_65
@@ -3534,6 +4523,15 @@ f_main:
         lda $0, piece 1 of s_65
         sll $0, 16, $0
         lda $0, piece 0 of s_65
+        lda $30, -8($30)
+        stq $0, 0($30)
+        lda $0, piece 3 of s_79
+        sll $0, 16, $0
+        lda $0, piece 2 of s_79
+        sll $0, 16, $0
+        lda $0, piece 1 of s_79
+        sll $0, 16, $0
+        lda $0, piece 0 of s_79
         lda $30, -8($30)
         stq $0, 0($30)
         lda $0, 0($31)
@@ -3551,13 +4549,13 @@ f_main:
         bsr $26, f_put
         lda $30, 40($30)
         bsr $26, f_nl
-        lda $0, piece 3 of s_66
+        lda $0, piece 3 of s_80
         sll $0, 16, $0
-        lda $0, piece 2 of s_66
+        lda $0, piece 2 of s_80
         sll $0, 16, $0
-        lda $0, piece 1 of s_66
+        lda $0, piece 1 of s_80
         sll $0, 16, $0
-        lda $0, piece 0 of s_66
+        lda $0, piece 0 of s_80
         lda $30, -8($30)
         stq $0, 0($30)
         bsr $26, f_puts
@@ -3573,13 +4571,13 @@ f_main:
         stq $0, 0($30)
         bsr $26, f_say
         lda $30, 8($30)
-        lda $0, piece 3 of s_67
+        lda $0, piece 3 of s_81
         sll $0, 16, $0
-        lda $0, piece 2 of s_67
+        lda $0, piece 2 of s_81
         sll $0, 16, $0
-        lda $0, piece 1 of s_67
+        lda $0, piece 1 of s_81
         sll $0, 16, $0
-        lda $0, piece 0 of s_67
+        lda $0, piece 0 of s_81
         lda $30, -8($30)
         stq $0, 0($30)
         bsr $26, f_puts
@@ -3596,26 +4594,26 @@ f_main:
         stq $0, 0($30)
         bsr $26, f_putn
         lda $30, 8($30)
-        lda $0, piece 3 of s_68
+        lda $0, piece 3 of s_82
         sll $0, 16, $0
-        lda $0, piece 2 of s_68
+        lda $0, piece 2 of s_82
         sll $0, 16, $0
-        lda $0, piece 1 of s_68
+        lda $0, piece 1 of s_82
         sll $0, 16, $0
-        lda $0, piece 0 of s_68
+        lda $0, piece 0 of s_82
         lda $30, -8($30)
         stq $0, 0($30)
         bsr $26, f_say
         lda $30, 8($30)
         bsr $26, f_selftest
-L126:
-        lda $0, piece 3 of s_69
+L169:
+        lda $0, piece 3 of s_83
         sll $0, 16, $0
-        lda $0, piece 2 of s_69
+        lda $0, piece 2 of s_83
         sll $0, 16, $0
-        lda $0, piece 1 of s_69
+        lda $0, piece 1 of s_83
         sll $0, 16, $0
-        lda $0, piece 0 of s_69
+        lda $0, piece 0 of s_83
         lda $30, -8($30)
         stq $0, 0($30)
         bsr $26, f_puts
@@ -3628,18 +4626,18 @@ L126:
         ldq $1, 0($30)
         lda $30, 8($30)
         cmpeq $1, $0, $0
-        beq $0, L128
-        br L127
-L128:
-        br L126
-L127:
-        lda $0, piece 3 of s_70
+        beq $0, L171
+        br L170
+L171:
+        br L169
+L170:
+        lda $0, piece 3 of s_84
         sll $0, 16, $0
-        lda $0, piece 2 of s_70
+        lda $0, piece 2 of s_84
         sll $0, 16, $0
-        lda $0, piece 1 of s_70
+        lda $0, piece 1 of s_84
         sll $0, 16, $0
-        lda $0, piece 0 of s_70
+        lda $0, piece 0 of s_84
         lda $30, -8($30)
         stq $0, 0($30)
         bsr $26, f_say
@@ -3701,106 +4699,134 @@ s_18:
 s_19:
         .ascii ", ~12 = "; .byte 0
 s_20:
-        .ascii "  "; .byte 0
+        .ascii "This machine runs code only from where nothing can be written: no object can come later."; .byte 0
 s_21:
-        .ascii "Self-test: every program of the cabinet is called."; .byte 0
+        .ascii "An object that comes now is to lie at "; .byte 0
 s_22:
-        .ascii "echo"; .byte 0
+        .ascii "; "; .byte 0
 s_23:
-        .byte 0
+        .ascii " bytes are free."; .byte 0
 s_24:
-        .ascii "help"; .byte 0
+        .ascii "Send the object: two hex letters a byte, a full stop after the last."; .byte 0
 s_25:
-        .ascii "list            the objects of the cabinet"; .byte 0
+        .ascii "That was too short to be an object."; .byte 0
 s_26:
-        .ascii "show NAME       the DATA of an object, if it is a text"; .byte 0
+        .ascii "Not taken: not an object made for this machine and this place (ask `room`), or the cabinet is full."; .byte 0
 s_27:
-        .ascii "meta NAME       its META"; .byte 0
+        .ascii "Taken into the cabinet: "; .byte 0
 s_28:
-        .ascii "NAME [text]     the object called through its socket (also: run NAME)"; .byte 0
+        .ascii ", "; .byte 0
 s_29:
-        .ascii "selftest        every program called"; .byte 0
+        .ascii " bytes."; .byte 0
 s_30:
-        .ascii "off             the machine stops"; .byte 0
+        .ascii "  "; .byte 0
 s_31:
-        .ascii "list"; .byte 0
+        .ascii "Self-test: every program of the cabinet is called."; .byte 0
 s_32:
-        .ascii "selftest"; .byte 0
+        .ascii "echo"; .byte 0
 s_33:
-        .ascii "off"; .byte 0
+        .byte 0
 s_34:
-        .ascii "show"; .byte 0
+        .ascii "help"; .byte 0
 s_35:
-        .ascii "meta"; .byte 0
+        .ascii "list            the objects of the cabinet"; .byte 0
 s_36:
-        .ascii "No such object in the cabinet."; .byte 0
+        .ascii "show NAME       the DATA of an object, if it is a text"; .byte 0
 s_37:
-        .ascii "name:"; .byte 0
+        .ascii "meta NAME       its META"; .byte 0
 s_38:
-        .ascii "  type:"; .byte 0
+        .ascii "NAME [text]     the object called through its socket (also: run NAME)"; .byte 0
 s_39:
-        .ascii "  what:"; .byte 0
+        .ascii "selftest        every program called"; .byte 0
 s_40:
-        .ascii "That object has no text as DATA (it is a program: type its name)."; .byte 0
+        .ascii "room            where an object that comes later is to lie"; .byte 0
 s_41:
-        .ascii "run"; .byte 0
+        .ascii "load            an object taken from the serial line into the cabinet"; .byte 0
 s_42:
-        .ascii "Not a word of the shell and not an object of the cabinet ('help' lists the words)."; .byte 0
+        .ascii "off             the machine stops"; .byte 0
 s_43:
-        .ascii "readme"; .byte 0
+        .ascii "list"; .byte 0
 s_44:
-        .ascii "text"; .byte 0
+        .ascii "selftest"; .byte 0
 s_45:
-        .ascii "what this is"; .byte 0
+        .ascii "off"; .byte 0
 s_46:
-        .ascii "The seed of NinuxOS: a cabinet of objects and a shell, from one source, on this machine."; .byte 0
+        .ascii "room"; .byte 0
 s_47:
-        .ascii "rules"; .byte 0
+        .ascii "load"; .byte 0
 s_48:
-        .ascii "the rules of the system"; .byte 0
+        .ascii "show"; .byte 0
 s_49:
-        .ascii "Objects, not files. Open by presumption. Nothing between the user and what the machine can do."; .byte 0
+        .ascii "meta"; .byte 0
 s_50:
-        .ascii "hello"; .byte 0
+        .ascii "No such object in the cabinet."; .byte 0
 s_51:
-        .ascii "app"; .byte 0
+        .ascii "name:"; .byte 0
 s_52:
-        .ascii "a greeting"; .byte 0
+        .ascii "  type:"; .byte 0
 s_53:
-        .ascii "primes"; .byte 0
+        .ascii "  what:"; .byte 0
 s_54:
-        .ascii "the primes below 100"; .byte 0
+        .ascii "That object has no text as DATA (it is a program: type its name)."; .byte 0
 s_55:
-        .ascii "fib"; .byte 0
+        .ascii "run"; .byte 0
 s_56:
-        .ascii "23 numbers of Fibonacci"; .byte 0
+        .ascii "Not a word of the shell and not an object of the cabinet ('help' lists the words)."; .byte 0
 s_57:
-        .ascii "total"; .byte 0
+        .ascii "readme"; .byte 0
 s_58:
-        .ascii "1 + 2 + ... + 100"; .byte 0
+        .ascii "text"; .byte 0
 s_59:
-        .ascii "hanoi"; .byte 0
+        .ascii "what this is"; .byte 0
 s_60:
-        .ascii "ten discs moved, the moves counted"; .byte 0
+        .ascii "The seed of NinuxOS: a cabinet of objects and a shell, from one source, on this machine."; .byte 0
 s_61:
-        .ascii "sort"; .byte 0
+        .ascii "rules"; .byte 0
 s_62:
-        .ascii "the letters of a text put in order"; .byte 0
+        .ascii "the rules of the system"; .byte 0
 s_63:
-        .ascii "bits"; .byte 0
+        .ascii "Objects, not files. Open by presumption. Nothing between the user and what the machine can do."; .byte 0
 s_64:
-        .ascii "the word of this machine and its arithmetic"; .byte 0
+        .ascii "hello"; .byte 0
 s_65:
-        .ascii "what was typed, said back"; .byte 0
+        .ascii "app"; .byte 0
 s_66:
-        .ascii "NinuxOS seed 0.1 - Functional Objects (DATA + META + SOCKETS) on "; .byte 0
+        .ascii "a greeting"; .byte 0
 s_67:
-        .ascii "Cabinet: "; .byte 0
+        .ascii "primes"; .byte 0
 s_68:
-        .ascii " objects. Type 'help'."; .byte 0
+        .ascii "the primes below 100"; .byte 0
 s_69:
-        .ascii "ninux> "; .byte 0
+        .ascii "fib"; .byte 0
 s_70:
+        .ascii "23 numbers of Fibonacci"; .byte 0
+s_71:
+        .ascii "total"; .byte 0
+s_72:
+        .ascii "1 + 2 + ... + 100"; .byte 0
+s_73:
+        .ascii "hanoi"; .byte 0
+s_74:
+        .ascii "ten discs moved, the moves counted"; .byte 0
+s_75:
+        .ascii "sort"; .byte 0
+s_76:
+        .ascii "the letters of a text put in order"; .byte 0
+s_77:
+        .ascii "bits"; .byte 0
+s_78:
+        .ascii "the word of this machine and its arithmetic"; .byte 0
+s_79:
+        .ascii "what was typed, said back"; .byte 0
+s_80:
+        .ascii "NinuxOS seed 0.2 - Functional Objects (DATA + META + SOCKETS) on "; .byte 0
+s_81:
+        .ascii "Cabinet: "; .byte 0
+s_82:
+        .ascii " objects. Type 'help'."; .byte 0
+s_83:
+        .ascii "ninux> "; .byte 0
+s_84:
         .ascii "The machine stops."; .byte 0
         .balign 8
 load_end:
@@ -3809,7 +4835,9 @@ load_end:
 b_CAB: .skip 640
 b_LINE: .skip 80
 b_WORK: .skip 32
+b_SLOTS: .skip 262144
 g_COUNT: .skip 8
 g_MOVES: .skip 8
+g_USED: .skip 8
 boot_stack: .skip 65536
 boot_stack_top: .skip 0

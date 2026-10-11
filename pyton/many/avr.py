@@ -41,6 +41,7 @@ def __getc():
 class Avr:
     w = 2
     heap = 3500                         # of its 8 KB of memory, for the values of the full PyTon
+    room = 2                            # no object can come later: the code of an AVR lies in flash, apart from its memory
     image_name = 'seed.bin'
     prelude = PRELUDE
     builtins = {}
@@ -127,6 +128,9 @@ class Avr:
         self.ldi(25, 0)
         self.skip(name, set_, bit, 1)
         self.ldi(24, 0)
+
+    def made_object(self, p, at, name, kind, meta, data):
+        raise ValueError('an AVR runs code from its flash only: an object cannot be loaded into its memory')
 
     # ---- the program
     def gen(self, p):

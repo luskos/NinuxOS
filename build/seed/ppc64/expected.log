@@ -1,5 +1,5 @@
 
-NinuxOS seed 0.1 - Functional Objects (DATA + META + SOCKETS) on PowerPC64 (POWER)
+NinuxOS seed 0.2 - Functional Objects (DATA + META + SOCKETS) on PowerPC64 (POWER)
 Cabinet: 10 objects. Type 'help'.
 Self-test: every program of the cabinet is called.
   hello   Hello from an object of NinuxOS on PowerPC64 (POWER).
@@ -15,6 +15,8 @@ show NAME       the DATA of an object, if it is a text
 meta NAME       its META
 NAME [text]     the object called through its socket (also: run NAME)
 selftest        every program called
+room            where an object that comes later is to lie
+load            an object taken from the serial line into the cabinet
 off             the machine stops
 ninux> list
   readme    text  what this is

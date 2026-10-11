@@ -1601,6 +1601,844 @@ f_echo:
         mov x30, x9
         add x28, x28, #16
         ret
+f_free_place:
+        sub x28, x28, #16
+        mov x9, x30
+        str x9, [x28, #8]
+        str x29, [x28, #0]
+        mov x29, x28
+        adr x0, b_SLOTS
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        adr x9, g_USED
+        ldr x0, [x9, #0]
+        ldr x1, [x28, #0]
+        add x28, x28, #8
+        add x0, x1, x0
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        movz x0, #0xf, lsl #0
+        ldr x1, [x28, #0]
+        add x28, x28, #8
+        add x0, x1, x0
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        mov x0, #-16
+        ldr x1, [x28, #0]
+        add x28, x28, #8
+        and x0, x1, x0
+        mov x28, x29
+        ldr x29, [x28, #0]
+        ldr x9, [x28, #8]
+        mov x30, x9
+        add x28, x28, #16
+        ret
+        movz x0, #0x0, lsl #0
+        mov x28, x29
+        ldr x29, [x28, #0]
+        ldr x9, [x28, #8]
+        mov x30, x9
+        add x28, x28, #16
+        ret
+f_room:
+        sub x28, x28, #16
+        mov x9, x30
+        str x9, [x28, #8]
+        str x29, [x28, #0]
+        mov x29, x28
+        movz x0, #0x4, lsl #16
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        movz x0, #0x100, lsl #0
+        ldr x1, [x28, #0]
+        add x28, x28, #8
+        cmp x1, x0
+        cset x0, lt
+        cbz x0, L60
+        adr x0, s_20
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        bl f_say
+        add x28, x28, #8
+        movz x0, #0x0, lsl #0
+        mov x28, x29
+        ldr x29, [x28, #0]
+        ldr x9, [x28, #8]
+        mov x30, x9
+        add x28, x28, #16
+        ret
+L60:
+        adr x0, s_21
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        bl f_puts
+        add x28, x28, #8
+        bl f_free_place
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        bl f_putn
+        add x28, x28, #8
+        adr x0, s_22
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        bl f_puts
+        add x28, x28, #8
+        adr x0, b_SLOTS
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        movz x0, #0x4, lsl #16
+        ldr x1, [x28, #0]
+        add x28, x28, #8
+        add x0, x1, x0
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        bl f_free_place
+        ldr x1, [x28, #0]
+        add x28, x28, #8
+        sub x0, x1, x0
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        bl f_putn
+        add x28, x28, #8
+        adr x0, s_23
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        bl f_say
+        add x28, x28, #8
+        movz x0, #0x0, lsl #0
+        mov x28, x29
+        ldr x29, [x28, #0]
+        ldr x9, [x28, #8]
+        mov x30, x9
+        add x28, x28, #16
+        ret
+        movz x0, #0x0, lsl #0
+        mov x28, x29
+        ldr x29, [x28, #0]
+        ldr x9, [x28, #8]
+        mov x30, x9
+        add x28, x28, #16
+        ret
+f_hexin:
+        sub x28, x28, #16
+        mov x9, x30
+        str x9, [x28, #8]
+        str x29, [x28, #0]
+        mov x29, x28
+        sub x28, x28, #32
+        movz x0, #0x0, lsl #0
+        stur x0, [x29, #-8]
+        movz x0, #0x0, lsl #0
+        stur x0, [x29, #-16]
+L62:
+        ldur x0, [x29, #-16]
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        movz x0, #0x2, lsl #0
+        ldr x1, [x28, #0]
+        add x28, x28, #8
+        cmp x1, x0
+        cset x0, lt
+        cbz x0, L63
+        bl f___getc
+        stur x0, [x29, #-24]
+        ldur x0, [x29, #-24]
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        movz x0, #0x0, lsl #0
+        ldr x1, [x28, #0]
+        add x28, x28, #8
+        cmp x1, x0
+        cset x0, lt
+        cbz x0, L64
+        b L62
+L64:
+        mov x0, #-1
+        stur x0, [x29, #-32]
+        ldur x0, [x29, #-24]
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        movz x0, #0x30, lsl #0
+        ldr x1, [x28, #0]
+        add x28, x28, #8
+        cmp x1, x0
+        cset x0, ge
+        cbz x0, L68
+        ldur x0, [x29, #-24]
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        movz x0, #0x39, lsl #0
+        ldr x1, [x28, #0]
+        add x28, x28, #8
+        cmp x1, x0
+        cset x0, le
+L68:
+        cbz x0, L66
+        ldur x0, [x29, #-24]
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        movz x0, #0x30, lsl #0
+        ldr x1, [x28, #0]
+        add x28, x28, #8
+        sub x0, x1, x0
+        stur x0, [x29, #-32]
+        b L67
+L66:
+        ldur x0, [x29, #-24]
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        movz x0, #0x61, lsl #0
+        ldr x1, [x28, #0]
+        add x28, x28, #8
+        cmp x1, x0
+        cset x0, ge
+        cbz x0, L71
+        ldur x0, [x29, #-24]
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        movz x0, #0x66, lsl #0
+        ldr x1, [x28, #0]
+        add x28, x28, #8
+        cmp x1, x0
+        cset x0, le
+L71:
+        cbz x0, L69
+        ldur x0, [x29, #-24]
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        movz x0, #0x57, lsl #0
+        ldr x1, [x28, #0]
+        add x28, x28, #8
+        sub x0, x1, x0
+        stur x0, [x29, #-32]
+        b L70
+L69:
+        ldur x0, [x29, #-24]
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        movz x0, #0x41, lsl #0
+        ldr x1, [x28, #0]
+        add x28, x28, #8
+        cmp x1, x0
+        cset x0, ge
+        cbz x0, L74
+        ldur x0, [x29, #-24]
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        movz x0, #0x46, lsl #0
+        ldr x1, [x28, #0]
+        add x28, x28, #8
+        cmp x1, x0
+        cset x0, le
+L74:
+        cbz x0, L72
+        ldur x0, [x29, #-24]
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        movz x0, #0x37, lsl #0
+        ldr x1, [x28, #0]
+        add x28, x28, #8
+        sub x0, x1, x0
+        stur x0, [x29, #-32]
+        b L73
+L72:
+        ldur x0, [x29, #-24]
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        movz x0, #0x2e, lsl #0
+        ldr x1, [x28, #0]
+        add x28, x28, #8
+        cmp x1, x0
+        cset x0, eq
+        cbz x0, L75
+        mov x0, #-1
+        mov x28, x29
+        ldr x29, [x28, #0]
+        ldr x9, [x28, #8]
+        mov x30, x9
+        add x28, x28, #16
+        ret
+L75:
+L73:
+L70:
+L67:
+        ldur x0, [x29, #-32]
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        movz x0, #0x0, lsl #0
+        ldr x1, [x28, #0]
+        add x28, x28, #8
+        cmp x1, x0
+        cset x0, ge
+        cbz x0, L77
+        ldur x0, [x29, #-8]
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        movz x0, #0x10, lsl #0
+        ldr x1, [x28, #0]
+        add x28, x28, #8
+        mul x0, x1, x0
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        ldur x0, [x29, #-32]
+        ldr x1, [x28, #0]
+        add x28, x28, #8
+        add x0, x1, x0
+        stur x0, [x29, #-8]
+        ldur x0, [x29, #-16]
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        movz x0, #0x1, lsl #0
+        ldr x1, [x28, #0]
+        add x28, x28, #8
+        add x0, x1, x0
+        stur x0, [x29, #-16]
+L77:
+        b L62
+L63:
+        ldur x0, [x29, #-8]
+        mov x28, x29
+        ldr x29, [x28, #0]
+        ldr x9, [x28, #8]
+        mov x30, x9
+        add x28, x28, #16
+        ret
+        movz x0, #0x0, lsl #0
+        mov x28, x29
+        ldr x29, [x28, #0]
+        ldr x9, [x28, #8]
+        mov x30, x9
+        add x28, x28, #16
+        ret
+f_load:
+        sub x28, x28, #16
+        mov x9, x30
+        str x9, [x28, #8]
+        str x29, [x28, #0]
+        mov x29, x28
+        sub x28, x28, #56
+        movz x0, #0x4, lsl #16
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        movz x0, #0x100, lsl #0
+        ldr x1, [x28, #0]
+        add x28, x28, #8
+        cmp x1, x0
+        cset x0, lt
+        cbz x0, L79
+        bl f_room
+        mov x28, x29
+        ldr x29, [x28, #0]
+        ldr x9, [x28, #8]
+        mov x30, x9
+        add x28, x28, #16
+        ret
+L79:
+        bl f_free_place
+        stur x0, [x29, #-8]
+        movz x0, #0x48, lsl #0
+        stur x0, [x29, #-16]
+        adr x0, s_24
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        bl f_say
+        add x28, x28, #8
+        movz x0, #0x0, lsl #0
+        stur x0, [x29, #-24]
+L81:
+        ldur x0, [x29, #-24]
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        ldur x0, [x29, #-16]
+        ldr x1, [x28, #0]
+        add x28, x28, #8
+        cmp x1, x0
+        cset x0, lt
+        cbz x0, L82
+        bl f_hexin
+        stur x0, [x29, #-56]
+        ldur x0, [x29, #-56]
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        movz x0, #0x0, lsl #0
+        ldr x1, [x28, #0]
+        add x28, x28, #8
+        cmp x1, x0
+        cset x0, lt
+        cbz x0, L83
+        adr x0, s_25
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        bl f_say
+        add x28, x28, #8
+        movz x0, #0x0, lsl #0
+        mov x28, x29
+        ldr x29, [x28, #0]
+        ldr x9, [x28, #8]
+        mov x30, x9
+        add x28, x28, #16
+        ret
+L83:
+        ldur x0, [x29, #-8]
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        ldur x0, [x29, #-24]
+        ldr x1, [x28, #0]
+        add x28, x28, #8
+        add x0, x1, x0
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        ldur x0, [x29, #-56]
+        ldr x1, [x28, #0]
+        add x28, x28, #8
+        strb w0, [x1]
+        ldur x0, [x29, #-24]
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        movz x0, #0x1, lsl #0
+        ldr x1, [x28, #0]
+        add x28, x28, #8
+        add x0, x1, x0
+        stur x0, [x29, #-24]
+        b L81
+L82:
+        ldur x0, [x29, #-8]
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        movz x0, #0x8, lsl #0
+        ldr x1, [x28, #0]
+        add x28, x28, #8
+        add x0, x1, x0
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        movz x0, #0x8, lsl #0
+        ldr x1, [x28, #0]
+        add x28, x28, #8
+        add x0, x1, x0
+        ldr x0, [x0, #0]
+        stur x0, [x29, #-32]
+        ldur x0, [x29, #-8]
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        movz x0, #0x8, lsl #0
+        ldr x1, [x28, #0]
+        add x28, x28, #8
+        add x0, x1, x0
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        movz x0, #0x10, lsl #0
+        ldr x1, [x28, #0]
+        add x28, x28, #8
+        add x0, x1, x0
+        ldr x0, [x0, #0]
+        stur x0, [x29, #-40]
+        ldur x0, [x29, #-8]
+        ldrb w0, [x0]
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        movz x0, #0x4f, lsl #0
+        ldr x1, [x28, #0]
+        add x28, x28, #8
+        cmp x1, x0
+        cset x0, eq
+        cbz x0, L85
+        ldur x0, [x29, #-8]
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        movz x0, #0x1, lsl #0
+        ldr x1, [x28, #0]
+        add x28, x28, #8
+        add x0, x1, x0
+        ldrb w0, [x0]
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        movz x0, #0x4d, lsl #0
+        ldr x1, [x28, #0]
+        add x28, x28, #8
+        cmp x1, x0
+        cset x0, eq
+        cbz x0, L85
+        ldur x0, [x29, #-8]
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        movz x0, #0x2, lsl #0
+        ldr x1, [x28, #0]
+        add x28, x28, #8
+        add x0, x1, x0
+        ldrb w0, [x0]
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        movz x0, #0x53, lsl #0
+        ldr x1, [x28, #0]
+        add x28, x28, #8
+        cmp x1, x0
+        cset x0, eq
+        cbz x0, L85
+        ldur x0, [x29, #-8]
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        movz x0, #0x3, lsl #0
+        ldr x1, [x28, #0]
+        add x28, x28, #8
+        add x0, x1, x0
+        ldrb w0, [x0]
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        movz x0, #0x41, lsl #0
+        ldr x1, [x28, #0]
+        add x28, x28, #8
+        cmp x1, x0
+        cset x0, eq
+        cbz x0, L85
+        ldur x0, [x29, #-8]
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        movz x0, #0x4, lsl #0
+        ldr x1, [x28, #0]
+        add x28, x28, #8
+        add x0, x1, x0
+        ldrb w0, [x0]
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        movz x0, #0x8, lsl #0
+        ldr x1, [x28, #0]
+        add x28, x28, #8
+        cmp x1, x0
+        cset x0, eq
+L85:
+        stur x0, [x29, #-48]
+        ldur x0, [x29, #-48]
+        cbz x0, L86
+        ldur x0, [x29, #-8]
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        movz x0, #0x8, lsl #0
+        ldr x1, [x28, #0]
+        add x28, x28, #8
+        add x0, x1, x0
+        ldr x0, [x0, #0]
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        ldur x0, [x29, #-8]
+        ldr x1, [x28, #0]
+        add x28, x28, #8
+        cmp x1, x0
+        cset x0, eq
+        cbz x0, L86
+        ldur x0, [x29, #-32]
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        ldur x0, [x29, #-16]
+        ldr x1, [x28, #0]
+        add x28, x28, #8
+        cmp x1, x0
+        cset x0, ge
+        cbz x0, L86
+        ldur x0, [x29, #-40]
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        ldur x0, [x29, #-32]
+        ldr x1, [x28, #0]
+        add x28, x28, #8
+        cmp x1, x0
+        cset x0, ge
+        cbz x0, L86
+        ldur x0, [x29, #-40]
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        adr x0, b_SLOTS
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        movz x0, #0x4, lsl #16
+        ldr x1, [x28, #0]
+        add x28, x28, #8
+        add x0, x1, x0
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        ldur x0, [x29, #-8]
+        ldr x1, [x28, #0]
+        add x28, x28, #8
+        sub x0, x1, x0
+        ldr x1, [x28, #0]
+        add x28, x28, #8
+        cmp x1, x0
+        cset x0, le
+        cbz x0, L86
+        adr x9, g_COUNT
+        ldr x0, [x9, #0]
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        movz x0, #0x10, lsl #0
+        ldr x1, [x28, #0]
+        add x28, x28, #8
+        cmp x1, x0
+        cset x0, lt
+L86:
+        stur x0, [x29, #-48]
+L87:
+        bl f_hexin
+        stur x0, [x29, #-56]
+        ldur x0, [x29, #-56]
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        movz x0, #0x0, lsl #0
+        ldr x1, [x28, #0]
+        add x28, x28, #8
+        cmp x1, x0
+        cset x0, lt
+        cbz x0, L89
+        b L88
+L89:
+        ldur x0, [x29, #-48]
+        cbz x0, L93
+        ldur x0, [x29, #-24]
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        ldur x0, [x29, #-32]
+        ldr x1, [x28, #0]
+        add x28, x28, #8
+        cmp x1, x0
+        cset x0, lt
+L93:
+        cbz x0, L91
+        ldur x0, [x29, #-8]
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        ldur x0, [x29, #-24]
+        ldr x1, [x28, #0]
+        add x28, x28, #8
+        add x0, x1, x0
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        ldur x0, [x29, #-56]
+        ldr x1, [x28, #0]
+        add x28, x28, #8
+        strb w0, [x1]
+L91:
+        ldur x0, [x29, #-24]
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        movz x0, #0x1, lsl #0
+        ldr x1, [x28, #0]
+        add x28, x28, #8
+        add x0, x1, x0
+        stur x0, [x29, #-24]
+        b L87
+L88:
+        ldur x0, [x29, #-48]
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        movz x0, #0x0, lsl #0
+        ldr x1, [x28, #0]
+        add x28, x28, #8
+        cmp x1, x0
+        cset x0, eq
+        cbnz x0, L96
+        ldur x0, [x29, #-24]
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        ldur x0, [x29, #-32]
+        ldr x1, [x28, #0]
+        add x28, x28, #8
+        cmp x1, x0
+        cset x0, ne
+L96:
+        cbz x0, L94
+        adr x0, s_26
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        bl f_say
+        add x28, x28, #8
+        movz x0, #0x0, lsl #0
+        mov x28, x29
+        ldr x29, [x28, #0]
+        ldr x9, [x28, #8]
+        mov x30, x9
+        add x28, x28, #16
+        ret
+L94:
+L97:
+        ldur x0, [x29, #-24]
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        ldur x0, [x29, #-40]
+        ldr x1, [x28, #0]
+        add x28, x28, #8
+        cmp x1, x0
+        cset x0, lt
+        cbz x0, L98
+        ldur x0, [x29, #-8]
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        ldur x0, [x29, #-24]
+        ldr x1, [x28, #0]
+        add x28, x28, #8
+        add x0, x1, x0
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        movz x0, #0x0, lsl #0
+        ldr x1, [x28, #0]
+        add x28, x28, #8
+        strb w0, [x1]
+        ldur x0, [x29, #-24]
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        movz x0, #0x1, lsl #0
+        ldr x1, [x28, #0]
+        add x28, x28, #8
+        add x0, x1, x0
+        stur x0, [x29, #-24]
+        b L97
+L98:
+        ldur x0, [x29, #-8]
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        movz x0, #0x8, lsl #0
+        ldr x1, [x28, #0]
+        add x28, x28, #8
+        add x0, x1, x0
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        movz x0, #0x20, lsl #0
+        ldr x1, [x28, #0]
+        add x28, x28, #8
+        add x0, x1, x0
+        ldr x0, [x0, #0]
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        ldur x0, [x29, #-8]
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        movz x0, #0x8, lsl #0
+        ldr x1, [x28, #0]
+        add x28, x28, #8
+        add x0, x1, x0
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        movz x0, #0x28, lsl #0
+        ldr x1, [x28, #0]
+        add x28, x28, #8
+        add x0, x1, x0
+        ldr x0, [x0, #0]
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        ldur x0, [x29, #-8]
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        movz x0, #0x8, lsl #0
+        ldr x1, [x28, #0]
+        add x28, x28, #8
+        add x0, x1, x0
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        movz x0, #0x30, lsl #0
+        ldr x1, [x28, #0]
+        add x28, x28, #8
+        add x0, x1, x0
+        ldr x0, [x0, #0]
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        ldur x0, [x29, #-8]
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        movz x0, #0x8, lsl #0
+        ldr x1, [x28, #0]
+        add x28, x28, #8
+        add x0, x1, x0
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        movz x0, #0x38, lsl #0
+        ldr x1, [x28, #0]
+        add x28, x28, #8
+        add x0, x1, x0
+        ldr x0, [x0, #0]
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        ldur x0, [x29, #-8]
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        movz x0, #0x8, lsl #0
+        ldr x1, [x28, #0]
+        add x28, x28, #8
+        add x0, x1, x0
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        movz x0, #0x18, lsl #0
+        ldr x1, [x28, #0]
+        add x28, x28, #8
+        add x0, x1, x0
+        ldr x0, [x0, #0]
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        bl f_put
+        add x28, x28, #40
+        ldur x0, [x29, #-8]
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        ldur x0, [x29, #-40]
+        ldr x1, [x28, #0]
+        add x28, x28, #8
+        add x0, x1, x0
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        adr x0, b_SLOTS
+        ldr x1, [x28, #0]
+        add x28, x28, #8
+        sub x0, x1, x0
+        adr x9, g_USED
+        str x0, [x9, #0]
+        adr x0, s_27
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        bl f_puts
+        add x28, x28, #8
+        ldur x0, [x29, #-8]
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        movz x0, #0x8, lsl #0
+        ldr x1, [x28, #0]
+        add x28, x28, #8
+        add x0, x1, x0
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        movz x0, #0x20, lsl #0
+        ldr x1, [x28, #0]
+        add x28, x28, #8
+        add x0, x1, x0
+        ldr x0, [x0, #0]
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        bl f_puts
+        add x28, x28, #8
+        adr x0, s_28
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        bl f_puts
+        add x28, x28, #8
+        ldur x0, [x29, #-32]
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        bl f_putn
+        add x28, x28, #8
+        adr x0, s_29
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        bl f_say
+        add x28, x28, #8
+        movz x0, #0x0, lsl #0
+        mov x28, x29
+        ldr x29, [x28, #0]
+        ldr x9, [x28, #8]
+        mov x30, x9
+        add x28, x28, #16
+        ret
+        movz x0, #0x0, lsl #0
+        mov x28, x29
+        ldr x29, [x28, #0]
+        ldr x9, [x28, #8]
+        mov x30, x9
+        add x28, x28, #16
+        ret
 f_listing:
         sub x28, x28, #16
         mov x9, x30
@@ -1613,7 +2451,7 @@ f_listing:
         adr x9, g_COUNT
         ldr x0, [x9, #0]
         stur x0, [x29, #-24]
-L60:
+L99:
         ldur x0, [x29, #-8]
         sub x28, x28, #8
         str x0, [x28, #0]
@@ -1622,7 +2460,7 @@ L60:
         add x28, x28, #8
         cmp x1, x0
         cset x0, lt
-        cbz x0, L62
+        cbz x0, L101
         adr x0, b_CAB
         sub x28, x28, #8
         str x0, [x28, #0]
@@ -1643,7 +2481,7 @@ L60:
         add x28, x28, #8
         add x0, x1, x0
         stur x0, [x29, #-16]
-        adr x0, s_20
+        adr x0, s_30
         sub x28, x28, #8
         str x0, [x28, #0]
         bl f_puts
@@ -1684,7 +2522,7 @@ L60:
         str x0, [x28, #0]
         bl f_say
         add x28, x28, #8
-L61:
+L100:
         ldur x0, [x29, #-8]
         sub x28, x28, #8
         str x0, [x28, #0]
@@ -1693,8 +2531,8 @@ L61:
         add x28, x28, #8
         add x0, x1, x0
         stur x0, [x29, #-8]
-        b L60
-L62:
+        b L99
+L101:
         movz x0, #0x0, lsl #0
         mov x28, x29
         ldr x29, [x28, #0]
@@ -1716,7 +2554,7 @@ f_selftest:
         str x29, [x28, #0]
         mov x29, x28
         sub x28, x28, #24
-        adr x0, s_21
+        adr x0, s_31
         sub x28, x28, #8
         str x0, [x28, #0]
         bl f_say
@@ -1726,7 +2564,7 @@ f_selftest:
         adr x9, g_COUNT
         ldr x0, [x9, #0]
         stur x0, [x29, #-24]
-L63:
+L102:
         ldur x0, [x29, #-8]
         sub x28, x28, #8
         str x0, [x28, #0]
@@ -1735,7 +2573,7 @@ L63:
         add x28, x28, #8
         cmp x1, x0
         cset x0, lt
-        cbz x0, L65
+        cbz x0, L104
         adr x0, b_CAB
         sub x28, x28, #8
         str x0, [x28, #0]
@@ -1771,12 +2609,12 @@ L63:
         add x28, x28, #8
         cmp x1, x0
         cset x0, ne
-        cbz x0, L68
+        cbz x0, L107
         ldur x0, [x29, #-16]
         ldr x0, [x0, #0]
         sub x28, x28, #8
         str x0, [x28, #0]
-        adr x0, s_22
+        adr x0, s_32
         sub x28, x28, #8
         str x0, [x28, #0]
         bl f_same
@@ -1788,9 +2626,9 @@ L63:
         add x28, x28, #8
         cmp x1, x0
         cset x0, eq
-L68:
-        cbz x0, L66
-        adr x0, s_20
+L107:
+        cbz x0, L105
+        adr x0, s_30
         sub x28, x28, #8
         str x0, [x28, #0]
         bl f_puts
@@ -1807,13 +2645,13 @@ L68:
         ldur x0, [x29, #-16]
         sub x28, x28, #8
         str x0, [x28, #0]
-        adr x0, s_23
+        adr x0, s_33
         sub x28, x28, #8
         str x0, [x28, #0]
         bl f_run
         add x28, x28, #16
-L66:
-L64:
+L105:
+L103:
         ldur x0, [x29, #-8]
         sub x28, x28, #8
         str x0, [x28, #0]
@@ -1822,8 +2660,8 @@ L64:
         add x28, x28, #8
         add x0, x1, x0
         stur x0, [x29, #-8]
-        b L63
-L65:
+        b L102
+L104:
         movz x0, #0x0, lsl #0
         mov x28, x29
         ldr x29, [x28, #0]
@@ -1847,7 +2685,7 @@ f_readline:
         sub x28, x28, #16
         movz x0, #0x0, lsl #0
         stur x0, [x29, #-8]
-L69:
+L108:
         bl f___getc
         stur x0, [x29, #-16]
         ldur x0, [x29, #-16]
@@ -1858,9 +2696,9 @@ L69:
         add x28, x28, #8
         cmp x1, x0
         cset x0, lt
-        cbz x0, L71
-        b L69
-L71:
+        cbz x0, L110
+        b L108
+L110:
         ldur x0, [x29, #-16]
         sub x28, x28, #8
         str x0, [x28, #0]
@@ -1869,9 +2707,9 @@ L71:
         add x28, x28, #8
         cmp x1, x0
         cset x0, eq
-        cbz x0, L73
-        b L70
-L73:
+        cbz x0, L112
+        b L109
+L112:
         ldur x0, [x29, #-16]
         sub x28, x28, #8
         str x0, [x28, #0]
@@ -1880,7 +2718,7 @@ L73:
         add x28, x28, #8
         cmp x1, x0
         cset x0, eq
-        cbnz x0, L77
+        cbnz x0, L116
         ldur x0, [x29, #-16]
         sub x28, x28, #8
         str x0, [x28, #0]
@@ -1889,8 +2727,8 @@ L73:
         add x28, x28, #8
         cmp x1, x0
         cset x0, eq
-L77:
-        cbz x0, L75
+L116:
+        cbz x0, L114
         ldur x0, [x29, #-8]
         sub x28, x28, #8
         str x0, [x28, #0]
@@ -1899,7 +2737,7 @@ L77:
         add x28, x28, #8
         cmp x1, x0
         cset x0, gt
-        cbz x0, L78
+        cbz x0, L117
         ldur x0, [x29, #-8]
         sub x28, x28, #8
         str x0, [x28, #0]
@@ -1923,9 +2761,9 @@ L77:
         str x0, [x28, #0]
         bl f___putc
         add x28, x28, #8
-L78:
-        b L69
-L75:
+L117:
+        b L108
+L114:
         ldur x0, [x29, #-16]
         sub x28, x28, #8
         str x0, [x28, #0]
@@ -1934,7 +2772,7 @@ L75:
         add x28, x28, #8
         cmp x1, x0
         cset x0, ge
-        cbz x0, L82
+        cbz x0, L121
         ldur x0, [x29, #-8]
         sub x28, x28, #8
         str x0, [x28, #0]
@@ -1943,8 +2781,8 @@ L75:
         add x28, x28, #8
         cmp x1, x0
         cset x0, lt
-L82:
-        cbz x0, L80
+L121:
+        cbz x0, L119
         adr x0, b_LINE
         sub x28, x28, #8
         str x0, [x28, #0]
@@ -1971,9 +2809,9 @@ L82:
         str x0, [x28, #0]
         bl f___putc
         add x28, x28, #8
-L80:
-        b L69
-L70:
+L119:
+        b L108
+L109:
         adr x0, b_LINE
         sub x28, x28, #8
         str x0, [x28, #0]
@@ -2011,7 +2849,7 @@ f_command:
         sub x28, x28, #24
         adr x0, b_LINE
         stur x0, [x29, #-8]
-L83:
+L122:
         ldur x0, [x29, #-8]
         ldrb w0, [x0]
         sub x28, x28, #8
@@ -2021,7 +2859,7 @@ L83:
         add x28, x28, #8
         cmp x1, x0
         cset x0, ne
-        cbz x0, L85
+        cbz x0, L124
         ldur x0, [x29, #-8]
         ldrb w0, [x0]
         sub x28, x28, #8
@@ -2031,8 +2869,8 @@ L83:
         add x28, x28, #8
         cmp x1, x0
         cset x0, ne
-L85:
-        cbz x0, L84
+L124:
+        cbz x0, L123
         ldur x0, [x29, #-8]
         sub x28, x28, #8
         str x0, [x28, #0]
@@ -2041,8 +2879,8 @@ L85:
         add x28, x28, #8
         add x0, x1, x0
         stur x0, [x29, #-8]
-        b L83
-L84:
+        b L122
+L123:
         ldur x0, [x29, #-8]
         ldrb w0, [x0]
         sub x28, x28, #8
@@ -2052,7 +2890,7 @@ L84:
         add x28, x28, #8
         cmp x1, x0
         cset x0, eq
-        cbz x0, L86
+        cbz x0, L125
         ldur x0, [x29, #-8]
         sub x28, x28, #8
         str x0, [x28, #0]
@@ -2068,7 +2906,7 @@ L84:
         add x28, x28, #8
         add x0, x1, x0
         stur x0, [x29, #-8]
-L88:
+L127:
         ldur x0, [x29, #-8]
         ldrb w0, [x0]
         sub x28, x28, #8
@@ -2078,7 +2916,7 @@ L88:
         add x28, x28, #8
         cmp x1, x0
         cset x0, eq
-        cbz x0, L89
+        cbz x0, L128
         ldur x0, [x29, #-8]
         sub x28, x28, #8
         str x0, [x28, #0]
@@ -2087,9 +2925,9 @@ L88:
         add x28, x28, #8
         add x0, x1, x0
         stur x0, [x29, #-8]
-        b L88
-L89:
-L86:
+        b L127
+L128:
+L125:
         adr x0, b_LINE
         ldrb w0, [x0]
         sub x28, x28, #8
@@ -2099,7 +2937,7 @@ L86:
         add x28, x28, #8
         cmp x1, x0
         cset x0, eq
-        cbz x0, L90
+        cbz x0, L129
         movz x0, #0x1, lsl #0
         mov x28, x29
         ldr x29, [x28, #0]
@@ -2107,107 +2945,7 @@ L86:
         mov x30, x9
         add x28, x28, #16
         ret
-L90:
-        adr x0, b_LINE
-        sub x28, x28, #8
-        str x0, [x28, #0]
-        adr x0, s_24
-        sub x28, x28, #8
-        str x0, [x28, #0]
-        bl f_same
-        add x28, x28, #16
-        cbz x0, L92
-        adr x0, s_25
-        sub x28, x28, #8
-        str x0, [x28, #0]
-        bl f_say
-        add x28, x28, #8
-        adr x0, s_26
-        sub x28, x28, #8
-        str x0, [x28, #0]
-        bl f_say
-        add x28, x28, #8
-        adr x0, s_27
-        sub x28, x28, #8
-        str x0, [x28, #0]
-        bl f_say
-        add x28, x28, #8
-        adr x0, s_28
-        sub x28, x28, #8
-        str x0, [x28, #0]
-        bl f_say
-        add x28, x28, #8
-        adr x0, s_29
-        sub x28, x28, #8
-        str x0, [x28, #0]
-        bl f_say
-        add x28, x28, #8
-        adr x0, s_30
-        sub x28, x28, #8
-        str x0, [x28, #0]
-        bl f_say
-        add x28, x28, #8
-        movz x0, #0x1, lsl #0
-        mov x28, x29
-        ldr x29, [x28, #0]
-        ldr x9, [x28, #8]
-        mov x30, x9
-        add x28, x28, #16
-        ret
-L92:
-        adr x0, b_LINE
-        sub x28, x28, #8
-        str x0, [x28, #0]
-        adr x0, s_31
-        sub x28, x28, #8
-        str x0, [x28, #0]
-        bl f_same
-        add x28, x28, #16
-        cbz x0, L94
-        bl f_listing
-        movz x0, #0x1, lsl #0
-        mov x28, x29
-        ldr x29, [x28, #0]
-        ldr x9, [x28, #8]
-        mov x30, x9
-        add x28, x28, #16
-        ret
-L94:
-        adr x0, b_LINE
-        sub x28, x28, #8
-        str x0, [x28, #0]
-        adr x0, s_32
-        sub x28, x28, #8
-        str x0, [x28, #0]
-        bl f_same
-        add x28, x28, #16
-        cbz x0, L96
-        bl f_selftest
-        movz x0, #0x1, lsl #0
-        mov x28, x29
-        ldr x29, [x28, #0]
-        ldr x9, [x28, #8]
-        mov x30, x9
-        add x28, x28, #16
-        ret
-L96:
-        adr x0, b_LINE
-        sub x28, x28, #8
-        str x0, [x28, #0]
-        adr x0, s_33
-        sub x28, x28, #8
-        str x0, [x28, #0]
-        bl f_same
-        add x28, x28, #16
-        cbz x0, L98
-        movz x0, #0x0, lsl #0
-        mov x28, x29
-        ldr x29, [x28, #0]
-        ldr x9, [x28, #8]
-        mov x30, x9
-        add x28, x28, #16
-        ret
-L98:
+L129:
         adr x0, b_LINE
         sub x28, x28, #8
         str x0, [x28, #0]
@@ -2216,17 +2954,163 @@ L98:
         str x0, [x28, #0]
         bl f_same
         add x28, x28, #16
-        cbnz x0, L102
+        cbz x0, L131
+        adr x0, s_35
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        bl f_say
+        add x28, x28, #8
+        adr x0, s_36
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        bl f_say
+        add x28, x28, #8
+        adr x0, s_37
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        bl f_say
+        add x28, x28, #8
+        adr x0, s_38
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        bl f_say
+        add x28, x28, #8
+        adr x0, s_39
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        bl f_say
+        add x28, x28, #8
+        adr x0, s_40
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        bl f_say
+        add x28, x28, #8
+        adr x0, s_41
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        bl f_say
+        add x28, x28, #8
+        adr x0, s_42
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        bl f_say
+        add x28, x28, #8
+        movz x0, #0x1, lsl #0
+        mov x28, x29
+        ldr x29, [x28, #0]
+        ldr x9, [x28, #8]
+        mov x30, x9
+        add x28, x28, #16
+        ret
+L131:
         adr x0, b_LINE
         sub x28, x28, #8
         str x0, [x28, #0]
-        adr x0, s_35
+        adr x0, s_43
         sub x28, x28, #8
         str x0, [x28, #0]
         bl f_same
         add x28, x28, #16
-L102:
-        cbz x0, L100
+        cbz x0, L133
+        bl f_listing
+        movz x0, #0x1, lsl #0
+        mov x28, x29
+        ldr x29, [x28, #0]
+        ldr x9, [x28, #8]
+        mov x30, x9
+        add x28, x28, #16
+        ret
+L133:
+        adr x0, b_LINE
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        adr x0, s_44
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        bl f_same
+        add x28, x28, #16
+        cbz x0, L135
+        bl f_selftest
+        movz x0, #0x1, lsl #0
+        mov x28, x29
+        ldr x29, [x28, #0]
+        ldr x9, [x28, #8]
+        mov x30, x9
+        add x28, x28, #16
+        ret
+L135:
+        adr x0, b_LINE
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        adr x0, s_45
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        bl f_same
+        add x28, x28, #16
+        cbz x0, L137
+        movz x0, #0x0, lsl #0
+        mov x28, x29
+        ldr x29, [x28, #0]
+        ldr x9, [x28, #8]
+        mov x30, x9
+        add x28, x28, #16
+        ret
+L137:
+        adr x0, b_LINE
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        adr x0, s_46
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        bl f_same
+        add x28, x28, #16
+        cbz x0, L139
+        bl f_room
+        movz x0, #0x1, lsl #0
+        mov x28, x29
+        ldr x29, [x28, #0]
+        ldr x9, [x28, #8]
+        mov x30, x9
+        add x28, x28, #16
+        ret
+L139:
+        adr x0, b_LINE
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        adr x0, s_47
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        bl f_same
+        add x28, x28, #16
+        cbz x0, L141
+        bl f_load
+        movz x0, #0x1, lsl #0
+        mov x28, x29
+        ldr x29, [x28, #0]
+        ldr x9, [x28, #8]
+        mov x30, x9
+        add x28, x28, #16
+        ret
+L141:
+        adr x0, b_LINE
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        adr x0, s_48
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        bl f_same
+        add x28, x28, #16
+        cbnz x0, L145
+        adr x0, b_LINE
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        adr x0, s_49
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        bl f_same
+        add x28, x28, #16
+L145:
+        cbz x0, L143
         ldur x0, [x29, #-8]
         sub x28, x28, #8
         str x0, [x28, #0]
@@ -2241,24 +3125,24 @@ L102:
         add x28, x28, #8
         cmp x1, x0
         cset x0, eq
-        cbz x0, L103
-        adr x0, s_36
+        cbz x0, L146
+        adr x0, s_50
         sub x28, x28, #8
         str x0, [x28, #0]
         bl f_say
         add x28, x28, #8
-        b L104
-L103:
+        b L147
+L146:
         adr x0, b_LINE
         sub x28, x28, #8
         str x0, [x28, #0]
-        adr x0, s_35
+        adr x0, s_49
         sub x28, x28, #8
         str x0, [x28, #0]
         bl f_same
         add x28, x28, #16
-        cbz x0, L105
-        adr x0, s_37
+        cbz x0, L148
+        adr x0, s_51
         sub x28, x28, #8
         str x0, [x28, #0]
         bl f_puts
@@ -2269,7 +3153,7 @@ L103:
         str x0, [x28, #0]
         bl f_puts
         add x28, x28, #8
-        adr x0, s_38
+        adr x0, s_52
         sub x28, x28, #8
         str x0, [x28, #0]
         bl f_puts
@@ -2286,7 +3170,7 @@ L103:
         str x0, [x28, #0]
         bl f_puts
         add x28, x28, #8
-        adr x0, s_39
+        adr x0, s_53
         sub x28, x28, #8
         str x0, [x28, #0]
         bl f_puts
@@ -2303,8 +3187,8 @@ L103:
         str x0, [x28, #0]
         bl f_say
         add x28, x28, #8
-        b L106
-L105:
+        b L149
+L148:
         ldur x0, [x29, #-24]
         sub x28, x28, #8
         str x0, [x28, #0]
@@ -2320,14 +3204,14 @@ L105:
         add x28, x28, #8
         cmp x1, x0
         cset x0, eq
-        cbz x0, L107
-        adr x0, s_40
+        cbz x0, L150
+        adr x0, s_54
         sub x28, x28, #8
         str x0, [x28, #0]
         bl f_say
         add x28, x28, #8
-        b L108
-L107:
+        b L151
+L150:
         ldur x0, [x29, #-24]
         sub x28, x28, #8
         str x0, [x28, #0]
@@ -2340,9 +3224,9 @@ L107:
         str x0, [x28, #0]
         bl f_say
         add x28, x28, #8
-L108:
-L106:
-L104:
+L151:
+L149:
+L147:
         movz x0, #0x1, lsl #0
         mov x28, x29
         ldr x29, [x28, #0]
@@ -2350,21 +3234,21 @@ L104:
         mov x30, x9
         add x28, x28, #16
         ret
-L100:
+L143:
         adr x0, b_LINE
         stur x0, [x29, #-16]
         adr x0, b_LINE
         sub x28, x28, #8
         str x0, [x28, #0]
-        adr x0, s_41
+        adr x0, s_55
         sub x28, x28, #8
         str x0, [x28, #0]
         bl f_same
         add x28, x28, #16
-        cbz x0, L109
+        cbz x0, L152
         ldur x0, [x29, #-8]
         stur x0, [x29, #-16]
-L111:
+L154:
         ldur x0, [x29, #-8]
         ldrb w0, [x0]
         sub x28, x28, #8
@@ -2374,7 +3258,7 @@ L111:
         add x28, x28, #8
         cmp x1, x0
         cset x0, ne
-        cbz x0, L113
+        cbz x0, L156
         ldur x0, [x29, #-8]
         ldrb w0, [x0]
         sub x28, x28, #8
@@ -2384,8 +3268,8 @@ L111:
         add x28, x28, #8
         cmp x1, x0
         cset x0, ne
-L113:
-        cbz x0, L112
+L156:
+        cbz x0, L155
         ldur x0, [x29, #-8]
         sub x28, x28, #8
         str x0, [x28, #0]
@@ -2394,8 +3278,8 @@ L113:
         add x28, x28, #8
         add x0, x1, x0
         stur x0, [x29, #-8]
-        b L111
-L112:
+        b L154
+L155:
         ldur x0, [x29, #-8]
         ldrb w0, [x0]
         sub x28, x28, #8
@@ -2405,7 +3289,7 @@ L112:
         add x28, x28, #8
         cmp x1, x0
         cset x0, eq
-        cbz x0, L114
+        cbz x0, L157
         ldur x0, [x29, #-8]
         sub x28, x28, #8
         str x0, [x28, #0]
@@ -2421,8 +3305,8 @@ L112:
         add x28, x28, #8
         add x0, x1, x0
         stur x0, [x29, #-8]
-L114:
-L109:
+L157:
+L152:
         ldur x0, [x29, #-16]
         sub x28, x28, #8
         str x0, [x28, #0]
@@ -2437,8 +3321,8 @@ L109:
         add x28, x28, #8
         cmp x1, x0
         cset x0, eq
-        cbz x0, L116
-        adr x0, s_42
+        cbz x0, L159
+        adr x0, s_56
         sub x28, x28, #8
         str x0, [x28, #0]
         bl f_say
@@ -2450,7 +3334,7 @@ L109:
         mov x30, x9
         add x28, x28, #16
         ret
-L116:
+L159:
         ldur x0, [x29, #-24]
         sub x28, x28, #8
         str x0, [x28, #0]
@@ -2479,33 +3363,16 @@ f_main:
         str x9, [x28, #8]
         str x29, [x28, #0]
         mov x29, x28
-        adr x0, s_43
+        adr x0, s_57
         sub x28, x28, #8
         str x0, [x28, #0]
-        adr x0, s_44
+        adr x0, s_58
         sub x28, x28, #8
         str x0, [x28, #0]
-        adr x0, s_45
+        adr x0, s_59
         sub x28, x28, #8
         str x0, [x28, #0]
-        adr x0, s_46
-        sub x28, x28, #8
-        str x0, [x28, #0]
-        movz x0, #0x0, lsl #0
-        sub x28, x28, #8
-        str x0, [x28, #0]
-        bl f_put
-        add x28, x28, #40
-        adr x0, s_47
-        sub x28, x28, #8
-        str x0, [x28, #0]
-        adr x0, s_44
-        sub x28, x28, #8
-        str x0, [x28, #0]
-        adr x0, s_48
-        sub x28, x28, #8
-        str x0, [x28, #0]
-        adr x0, s_49
+        adr x0, s_60
         sub x28, x28, #8
         str x0, [x28, #0]
         movz x0, #0x0, lsl #0
@@ -2513,13 +3380,30 @@ f_main:
         str x0, [x28, #0]
         bl f_put
         add x28, x28, #40
-        adr x0, s_50
+        adr x0, s_61
         sub x28, x28, #8
         str x0, [x28, #0]
-        adr x0, s_51
+        adr x0, s_58
         sub x28, x28, #8
         str x0, [x28, #0]
-        adr x0, s_52
+        adr x0, s_62
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        adr x0, s_63
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        movz x0, #0x0, lsl #0
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        bl f_put
+        add x28, x28, #40
+        adr x0, s_64
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        adr x0, s_65
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        adr x0, s_66
         sub x28, x28, #8
         str x0, [x28, #0]
         movz x0, #0x0, lsl #0
@@ -2530,13 +3414,13 @@ f_main:
         str x0, [x28, #0]
         bl f_put
         add x28, x28, #40
-        adr x0, s_53
+        adr x0, s_67
         sub x28, x28, #8
         str x0, [x28, #0]
-        adr x0, s_51
+        adr x0, s_65
         sub x28, x28, #8
         str x0, [x28, #0]
-        adr x0, s_54
+        adr x0, s_68
         sub x28, x28, #8
         str x0, [x28, #0]
         movz x0, #0x0, lsl #0
@@ -2547,13 +3431,13 @@ f_main:
         str x0, [x28, #0]
         bl f_put
         add x28, x28, #40
-        adr x0, s_55
+        adr x0, s_69
         sub x28, x28, #8
         str x0, [x28, #0]
-        adr x0, s_51
+        adr x0, s_65
         sub x28, x28, #8
         str x0, [x28, #0]
-        adr x0, s_56
+        adr x0, s_70
         sub x28, x28, #8
         str x0, [x28, #0]
         movz x0, #0x0, lsl #0
@@ -2564,13 +3448,13 @@ f_main:
         str x0, [x28, #0]
         bl f_put
         add x28, x28, #40
-        adr x0, s_57
+        adr x0, s_71
         sub x28, x28, #8
         str x0, [x28, #0]
-        adr x0, s_51
+        adr x0, s_65
         sub x28, x28, #8
         str x0, [x28, #0]
-        adr x0, s_58
+        adr x0, s_72
         sub x28, x28, #8
         str x0, [x28, #0]
         movz x0, #0x0, lsl #0
@@ -2581,13 +3465,13 @@ f_main:
         str x0, [x28, #0]
         bl f_put
         add x28, x28, #40
-        adr x0, s_59
+        adr x0, s_73
         sub x28, x28, #8
         str x0, [x28, #0]
-        adr x0, s_51
+        adr x0, s_65
         sub x28, x28, #8
         str x0, [x28, #0]
-        adr x0, s_60
+        adr x0, s_74
         sub x28, x28, #8
         str x0, [x28, #0]
         movz x0, #0x0, lsl #0
@@ -2598,13 +3482,13 @@ f_main:
         str x0, [x28, #0]
         bl f_put
         add x28, x28, #40
-        adr x0, s_61
+        adr x0, s_75
         sub x28, x28, #8
         str x0, [x28, #0]
-        adr x0, s_51
+        adr x0, s_65
         sub x28, x28, #8
         str x0, [x28, #0]
-        adr x0, s_62
+        adr x0, s_76
         sub x28, x28, #8
         str x0, [x28, #0]
         movz x0, #0x0, lsl #0
@@ -2615,13 +3499,13 @@ f_main:
         str x0, [x28, #0]
         bl f_put
         add x28, x28, #40
-        adr x0, s_63
+        adr x0, s_77
         sub x28, x28, #8
         str x0, [x28, #0]
-        adr x0, s_51
+        adr x0, s_65
         sub x28, x28, #8
         str x0, [x28, #0]
-        adr x0, s_64
+        adr x0, s_78
         sub x28, x28, #8
         str x0, [x28, #0]
         movz x0, #0x0, lsl #0
@@ -2632,13 +3516,13 @@ f_main:
         str x0, [x28, #0]
         bl f_put
         add x28, x28, #40
-        adr x0, s_22
-        sub x28, x28, #8
-        str x0, [x28, #0]
-        adr x0, s_51
+        adr x0, s_32
         sub x28, x28, #8
         str x0, [x28, #0]
         adr x0, s_65
+        sub x28, x28, #8
+        str x0, [x28, #0]
+        adr x0, s_79
         sub x28, x28, #8
         str x0, [x28, #0]
         movz x0, #0x0, lsl #0
@@ -2650,7 +3534,7 @@ f_main:
         bl f_put
         add x28, x28, #40
         bl f_nl
-        adr x0, s_66
+        adr x0, s_80
         sub x28, x28, #8
         str x0, [x28, #0]
         bl f_puts
@@ -2660,7 +3544,7 @@ f_main:
         str x0, [x28, #0]
         bl f_say
         add x28, x28, #8
-        adr x0, s_67
+        adr x0, s_81
         sub x28, x28, #8
         str x0, [x28, #0]
         bl f_puts
@@ -2671,14 +3555,14 @@ f_main:
         str x0, [x28, #0]
         bl f_putn
         add x28, x28, #8
-        adr x0, s_68
+        adr x0, s_82
         sub x28, x28, #8
         str x0, [x28, #0]
         bl f_say
         add x28, x28, #8
         bl f_selftest
-L118:
-        adr x0, s_69
+L161:
+        adr x0, s_83
         sub x28, x28, #8
         str x0, [x28, #0]
         bl f_puts
@@ -2692,12 +3576,12 @@ L118:
         add x28, x28, #8
         cmp x1, x0
         cset x0, eq
-        cbz x0, L120
-        b L119
-L120:
-        b L118
-L119:
-        adr x0, s_70
+        cbz x0, L163
+        b L162
+L163:
+        b L161
+L162:
+        adr x0, s_84
         sub x28, x28, #8
         str x0, [x28, #0]
         bl f_say
@@ -2759,106 +3643,134 @@ s_18:
 s_19:
         .ascii ", ~12 = "; .byte 0
 s_20:
-        .ascii "  "; .byte 0
+        .ascii "This machine runs code only from where nothing can be written: no object can come later."; .byte 0
 s_21:
-        .ascii "Self-test: every program of the cabinet is called."; .byte 0
+        .ascii "An object that comes now is to lie at "; .byte 0
 s_22:
-        .ascii "echo"; .byte 0
+        .ascii "; "; .byte 0
 s_23:
-        .byte 0
+        .ascii " bytes are free."; .byte 0
 s_24:
-        .ascii "help"; .byte 0
+        .ascii "Send the object: two hex letters a byte, a full stop after the last."; .byte 0
 s_25:
-        .ascii "list            the objects of the cabinet"; .byte 0
+        .ascii "That was too short to be an object."; .byte 0
 s_26:
-        .ascii "show NAME       the DATA of an object, if it is a text"; .byte 0
+        .ascii "Not taken: not an object made for this machine and this place (ask `room`), or the cabinet is full."; .byte 0
 s_27:
-        .ascii "meta NAME       its META"; .byte 0
+        .ascii "Taken into the cabinet: "; .byte 0
 s_28:
-        .ascii "NAME [text]     the object called through its socket (also: run NAME)"; .byte 0
+        .ascii ", "; .byte 0
 s_29:
-        .ascii "selftest        every program called"; .byte 0
+        .ascii " bytes."; .byte 0
 s_30:
-        .ascii "off             the machine stops"; .byte 0
+        .ascii "  "; .byte 0
 s_31:
-        .ascii "list"; .byte 0
+        .ascii "Self-test: every program of the cabinet is called."; .byte 0
 s_32:
-        .ascii "selftest"; .byte 0
+        .ascii "echo"; .byte 0
 s_33:
-        .ascii "off"; .byte 0
+        .byte 0
 s_34:
-        .ascii "show"; .byte 0
+        .ascii "help"; .byte 0
 s_35:
-        .ascii "meta"; .byte 0
+        .ascii "list            the objects of the cabinet"; .byte 0
 s_36:
-        .ascii "No such object in the cabinet."; .byte 0
+        .ascii "show NAME       the DATA of an object, if it is a text"; .byte 0
 s_37:
-        .ascii "name:"; .byte 0
+        .ascii "meta NAME       its META"; .byte 0
 s_38:
-        .ascii "  type:"; .byte 0
+        .ascii "NAME [text]     the object called through its socket (also: run NAME)"; .byte 0
 s_39:
-        .ascii "  what:"; .byte 0
+        .ascii "selftest        every program called"; .byte 0
 s_40:
-        .ascii "That object has no text as DATA (it is a program: type its name)."; .byte 0
+        .ascii "room            where an object that comes later is to lie"; .byte 0
 s_41:
-        .ascii "run"; .byte 0
+        .ascii "load            an object taken from the serial line into the cabinet"; .byte 0
 s_42:
-        .ascii "Not a word of the shell and not an object of the cabinet ('help' lists the words)."; .byte 0
+        .ascii "off             the machine stops"; .byte 0
 s_43:
-        .ascii "readme"; .byte 0
+        .ascii "list"; .byte 0
 s_44:
-        .ascii "text"; .byte 0
+        .ascii "selftest"; .byte 0
 s_45:
-        .ascii "what this is"; .byte 0
+        .ascii "off"; .byte 0
 s_46:
-        .ascii "The seed of NinuxOS: a cabinet of objects and a shell, from one source, on this machine."; .byte 0
+        .ascii "room"; .byte 0
 s_47:
-        .ascii "rules"; .byte 0
+        .ascii "load"; .byte 0
 s_48:
-        .ascii "the rules of the system"; .byte 0
+        .ascii "show"; .byte 0
 s_49:
-        .ascii "Objects, not files. Open by presumption. Nothing between the user and what the machine can do."; .byte 0
+        .ascii "meta"; .byte 0
 s_50:
-        .ascii "hello"; .byte 0
+        .ascii "No such object in the cabinet."; .byte 0
 s_51:
-        .ascii "app"; .byte 0
+        .ascii "name:"; .byte 0
 s_52:
-        .ascii "a greeting"; .byte 0
+        .ascii "  type:"; .byte 0
 s_53:
-        .ascii "primes"; .byte 0
+        .ascii "  what:"; .byte 0
 s_54:
-        .ascii "the primes below 100"; .byte 0
+        .ascii "That object has no text as DATA (it is a program: type its name)."; .byte 0
 s_55:
-        .ascii "fib"; .byte 0
+        .ascii "run"; .byte 0
 s_56:
-        .ascii "23 numbers of Fibonacci"; .byte 0
+        .ascii "Not a word of the shell and not an object of the cabinet ('help' lists the words)."; .byte 0
 s_57:
-        .ascii "total"; .byte 0
+        .ascii "readme"; .byte 0
 s_58:
-        .ascii "1 + 2 + ... + 100"; .byte 0
+        .ascii "text"; .byte 0
 s_59:
-        .ascii "hanoi"; .byte 0
+        .ascii "what this is"; .byte 0
 s_60:
-        .ascii "ten discs moved, the moves counted"; .byte 0
+        .ascii "The seed of NinuxOS: a cabinet of objects and a shell, from one source, on this machine."; .byte 0
 s_61:
-        .ascii "sort"; .byte 0
+        .ascii "rules"; .byte 0
 s_62:
-        .ascii "the letters of a text put in order"; .byte 0
+        .ascii "the rules of the system"; .byte 0
 s_63:
-        .ascii "bits"; .byte 0
+        .ascii "Objects, not files. Open by presumption. Nothing between the user and what the machine can do."; .byte 0
 s_64:
-        .ascii "the word of this machine and its arithmetic"; .byte 0
+        .ascii "hello"; .byte 0
 s_65:
-        .ascii "what was typed, said back"; .byte 0
+        .ascii "app"; .byte 0
 s_66:
-        .ascii "NinuxOS seed 0.1 - Functional Objects (DATA + META + SOCKETS) on "; .byte 0
+        .ascii "a greeting"; .byte 0
 s_67:
-        .ascii "Cabinet: "; .byte 0
+        .ascii "primes"; .byte 0
 s_68:
-        .ascii " objects. Type 'help'."; .byte 0
+        .ascii "the primes below 100"; .byte 0
 s_69:
-        .ascii "ninux> "; .byte 0
+        .ascii "fib"; .byte 0
 s_70:
+        .ascii "23 numbers of Fibonacci"; .byte 0
+s_71:
+        .ascii "total"; .byte 0
+s_72:
+        .ascii "1 + 2 + ... + 100"; .byte 0
+s_73:
+        .ascii "hanoi"; .byte 0
+s_74:
+        .ascii "ten discs moved, the moves counted"; .byte 0
+s_75:
+        .ascii "sort"; .byte 0
+s_76:
+        .ascii "the letters of a text put in order"; .byte 0
+s_77:
+        .ascii "bits"; .byte 0
+s_78:
+        .ascii "the word of this machine and its arithmetic"; .byte 0
+s_79:
+        .ascii "what was typed, said back"; .byte 0
+s_80:
+        .ascii "NinuxOS seed 0.2 - Functional Objects (DATA + META + SOCKETS) on "; .byte 0
+s_81:
+        .ascii "Cabinet: "; .byte 0
+s_82:
+        .ascii " objects. Type 'help'."; .byte 0
+s_83:
+        .ascii "ninux> "; .byte 0
+s_84:
         .ascii "The machine stops."; .byte 0
         .balign 8
 load_end:
@@ -2867,7 +3779,9 @@ load_end:
 b_CAB: .skip 640
 b_LINE: .skip 80
 b_WORK: .skip 32
+b_SLOTS: .skip 262144
 g_COUNT: .skip 8
 g_MOVES: .skip 8
+g_USED: .skip 8
 boot_stack: .skip 65536
 boot_stack_top: .skip 0

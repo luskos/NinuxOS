@@ -2295,6 +2295,997 @@ f_echo:
         ldo 8(%r30), %r30
         bv %r0(%r2)
         nop
+f_free_place:
+        ldo -8(%r30), %r30
+        or %r2, %r0, %r1
+        stw %r1 -> 4(%r30)
+        stw %r3 -> 0(%r30)
+        or %r30, %r0, %r3
+        ldil L%b_SLOTS, %r28
+        ldo R%b_SLOTS(%r28), %r28
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        ldil L%g_USED, %r1
+        ldo R%g_USED(%r1), %r1
+        ldw -> %r28: 0(%r1)
+        ldw -> %r29: 0(%r30)
+        ldo 4(%r30), %r30
+        add %r29, %r28, %r28
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        ldo 15(%r0), %r28
+        ldw -> %r29: 0(%r30)
+        ldo 4(%r30), %r30
+        add %r29, %r28, %r28
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        ldo -16(%r0), %r28
+        ldw -> %r29: 0(%r30)
+        ldo 4(%r30), %r30
+        and %r29, %r28, %r28
+        or %r3, %r0, %r30
+        ldw -> %r3: 0(%r30)
+        ldw -> %r1: 4(%r30)
+        or %r1, %r0, %r2
+        ldo 8(%r30), %r30
+        bv %r0(%r2)
+        nop
+        ldo 0(%r0), %r28
+        or %r3, %r0, %r30
+        ldw -> %r3: 0(%r30)
+        ldw -> %r1: 4(%r30)
+        or %r1, %r0, %r2
+        ldo 8(%r30), %r30
+        bv %r0(%r2)
+        nop
+f_room:
+        ldo -8(%r30), %r30
+        or %r2, %r0, %r1
+        stw %r1 -> 4(%r30)
+        stw %r3 -> 0(%r30)
+        or %r30, %r0, %r3
+        ldil L%0x40000, %r28
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        ldo 256(%r0), %r28
+        ldw -> %r29: 0(%r30)
+        ldo 4(%r30), %r30
+        or %r28, %r0, %r1
+        comclr,>= %r29, %r1, %r28
+        ldo 1(%r0), %r28
+        comclr,<> %r28, %r0, %r0
+        b L77
+        nop
+        ldil L%s_20, %r28
+        ldo R%s_20(%r28), %r28
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        bl %r2, f_say
+        nop
+        ldo 4(%r30), %r30
+        ldo 0(%r0), %r28
+        or %r3, %r0, %r30
+        ldw -> %r3: 0(%r30)
+        ldw -> %r1: 4(%r30)
+        or %r1, %r0, %r2
+        ldo 8(%r30), %r30
+        bv %r0(%r2)
+        nop
+L77:
+        ldil L%s_21, %r28
+        ldo R%s_21(%r28), %r28
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        bl %r2, f_puts
+        nop
+        ldo 4(%r30), %r30
+        bl %r2, f_free_place
+        nop
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        bl %r2, f_putn
+        nop
+        ldo 4(%r30), %r30
+        ldil L%s_22, %r28
+        ldo R%s_22(%r28), %r28
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        bl %r2, f_puts
+        nop
+        ldo 4(%r30), %r30
+        ldil L%b_SLOTS, %r28
+        ldo R%b_SLOTS(%r28), %r28
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        ldil L%0x40000, %r28
+        ldw -> %r29: 0(%r30)
+        ldo 4(%r30), %r30
+        add %r29, %r28, %r28
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        bl %r2, f_free_place
+        nop
+        ldw -> %r29: 0(%r30)
+        ldo 4(%r30), %r30
+        sub %r29, %r28, %r28
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        bl %r2, f_putn
+        nop
+        ldo 4(%r30), %r30
+        ldil L%s_23, %r28
+        ldo R%s_23(%r28), %r28
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        bl %r2, f_say
+        nop
+        ldo 4(%r30), %r30
+        ldo 0(%r0), %r28
+        or %r3, %r0, %r30
+        ldw -> %r3: 0(%r30)
+        ldw -> %r1: 4(%r30)
+        or %r1, %r0, %r2
+        ldo 8(%r30), %r30
+        bv %r0(%r2)
+        nop
+        ldo 0(%r0), %r28
+        or %r3, %r0, %r30
+        ldw -> %r3: 0(%r30)
+        ldw -> %r1: 4(%r30)
+        or %r1, %r0, %r2
+        ldo 8(%r30), %r30
+        bv %r0(%r2)
+        nop
+f_hexin:
+        ldo -8(%r30), %r30
+        or %r2, %r0, %r1
+        stw %r1 -> 4(%r30)
+        stw %r3 -> 0(%r30)
+        or %r30, %r0, %r3
+        ldo -16(%r30), %r30
+        ldo 0(%r0), %r28
+        stw %r28 -> -4(%r3)
+        ldo 0(%r0), %r28
+        stw %r28 -> -8(%r3)
+L79:
+        ldw -> %r28: -8(%r3)
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        ldo 2(%r0), %r28
+        ldw -> %r29: 0(%r30)
+        ldo 4(%r30), %r30
+        or %r28, %r0, %r1
+        comclr,>= %r29, %r1, %r28
+        ldo 1(%r0), %r28
+        comclr,<> %r28, %r0, %r0
+        b L80
+        nop
+        bl %r2, f___getc
+        nop
+        stw %r28 -> -12(%r3)
+        ldw -> %r28: -12(%r3)
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        ldo 0(%r0), %r28
+        ldw -> %r29: 0(%r30)
+        ldo 4(%r30), %r30
+        or %r28, %r0, %r1
+        comclr,>= %r29, %r1, %r28
+        ldo 1(%r0), %r28
+        comclr,<> %r28, %r0, %r0
+        b L81
+        nop
+        b L79
+        nop
+L81:
+        ldo -1(%r0), %r28
+        stw %r28 -> -16(%r3)
+        ldw -> %r28: -12(%r3)
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        ldo 48(%r0), %r28
+        ldw -> %r29: 0(%r30)
+        ldo 4(%r30), %r30
+        or %r28, %r0, %r1
+        comclr,< %r29, %r1, %r28
+        ldo 1(%r0), %r28
+        comclr,<> %r28, %r0, %r0
+        b L85
+        nop
+        ldw -> %r28: -12(%r3)
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        ldo 57(%r0), %r28
+        ldw -> %r29: 0(%r30)
+        ldo 4(%r30), %r30
+        or %r28, %r0, %r1
+        comclr,> %r29, %r1, %r28
+        ldo 1(%r0), %r28
+L85:
+        comclr,<> %r28, %r0, %r0
+        b L83
+        nop
+        ldw -> %r28: -12(%r3)
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        ldo 48(%r0), %r28
+        ldw -> %r29: 0(%r30)
+        ldo 4(%r30), %r30
+        sub %r29, %r28, %r28
+        stw %r28 -> -16(%r3)
+        b L84
+        nop
+L83:
+        ldw -> %r28: -12(%r3)
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        ldo 97(%r0), %r28
+        ldw -> %r29: 0(%r30)
+        ldo 4(%r30), %r30
+        or %r28, %r0, %r1
+        comclr,< %r29, %r1, %r28
+        ldo 1(%r0), %r28
+        comclr,<> %r28, %r0, %r0
+        b L88
+        nop
+        ldw -> %r28: -12(%r3)
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        ldo 102(%r0), %r28
+        ldw -> %r29: 0(%r30)
+        ldo 4(%r30), %r30
+        or %r28, %r0, %r1
+        comclr,> %r29, %r1, %r28
+        ldo 1(%r0), %r28
+L88:
+        comclr,<> %r28, %r0, %r0
+        b L86
+        nop
+        ldw -> %r28: -12(%r3)
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        ldo 87(%r0), %r28
+        ldw -> %r29: 0(%r30)
+        ldo 4(%r30), %r30
+        sub %r29, %r28, %r28
+        stw %r28 -> -16(%r3)
+        b L87
+        nop
+L86:
+        ldw -> %r28: -12(%r3)
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        ldo 65(%r0), %r28
+        ldw -> %r29: 0(%r30)
+        ldo 4(%r30), %r30
+        or %r28, %r0, %r1
+        comclr,< %r29, %r1, %r28
+        ldo 1(%r0), %r28
+        comclr,<> %r28, %r0, %r0
+        b L91
+        nop
+        ldw -> %r28: -12(%r3)
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        ldo 70(%r0), %r28
+        ldw -> %r29: 0(%r30)
+        ldo 4(%r30), %r30
+        or %r28, %r0, %r1
+        comclr,> %r29, %r1, %r28
+        ldo 1(%r0), %r28
+L91:
+        comclr,<> %r28, %r0, %r0
+        b L89
+        nop
+        ldw -> %r28: -12(%r3)
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        ldo 55(%r0), %r28
+        ldw -> %r29: 0(%r30)
+        ldo 4(%r30), %r30
+        sub %r29, %r28, %r28
+        stw %r28 -> -16(%r3)
+        b L90
+        nop
+L89:
+        ldw -> %r28: -12(%r3)
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        ldo 46(%r0), %r28
+        ldw -> %r29: 0(%r30)
+        ldo 4(%r30), %r30
+        or %r28, %r0, %r1
+        comclr,<> %r29, %r1, %r28
+        ldo 1(%r0), %r28
+        comclr,<> %r28, %r0, %r0
+        b L92
+        nop
+        ldo -1(%r0), %r28
+        or %r3, %r0, %r30
+        ldw -> %r3: 0(%r30)
+        ldw -> %r1: 4(%r30)
+        or %r1, %r0, %r2
+        ldo 8(%r30), %r30
+        bv %r0(%r2)
+        nop
+L92:
+L90:
+L87:
+L84:
+        ldw -> %r28: -16(%r3)
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        ldo 0(%r0), %r28
+        ldw -> %r29: 0(%r30)
+        ldo 4(%r30), %r30
+        or %r28, %r0, %r1
+        comclr,< %r29, %r1, %r28
+        ldo 1(%r0), %r28
+        comclr,<> %r28, %r0, %r0
+        b L94
+        nop
+        ldw -> %r28: -4(%r3)
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        ldo 16(%r0), %r28
+        ldw -> %r29: 0(%r30)
+        ldo 4(%r30), %r30
+        ldo -8(%r30), %r30
+        stw %r29 -> 4(%r30)
+        stw %r28 -> 0(%r30)
+        bl %r2, f___mul
+        nop
+        ldo 8(%r30), %r30
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        ldw -> %r28: -16(%r3)
+        ldw -> %r29: 0(%r30)
+        ldo 4(%r30), %r30
+        add %r29, %r28, %r28
+        stw %r28 -> -4(%r3)
+        ldw -> %r28: -8(%r3)
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        ldo 1(%r0), %r28
+        ldw -> %r29: 0(%r30)
+        ldo 4(%r30), %r30
+        add %r29, %r28, %r28
+        stw %r28 -> -8(%r3)
+L94:
+        b L79
+        nop
+L80:
+        ldw -> %r28: -4(%r3)
+        or %r3, %r0, %r30
+        ldw -> %r3: 0(%r30)
+        ldw -> %r1: 4(%r30)
+        or %r1, %r0, %r2
+        ldo 8(%r30), %r30
+        bv %r0(%r2)
+        nop
+        ldo 0(%r0), %r28
+        or %r3, %r0, %r30
+        ldw -> %r3: 0(%r30)
+        ldw -> %r1: 4(%r30)
+        or %r1, %r0, %r2
+        ldo 8(%r30), %r30
+        bv %r0(%r2)
+        nop
+f_load:
+        ldo -8(%r30), %r30
+        or %r2, %r0, %r1
+        stw %r1 -> 4(%r30)
+        stw %r3 -> 0(%r30)
+        or %r30, %r0, %r3
+        ldo -28(%r30), %r30
+        ldil L%0x40000, %r28
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        ldo 256(%r0), %r28
+        ldw -> %r29: 0(%r30)
+        ldo 4(%r30), %r30
+        or %r28, %r0, %r1
+        comclr,>= %r29, %r1, %r28
+        ldo 1(%r0), %r28
+        comclr,<> %r28, %r0, %r0
+        b L96
+        nop
+        bl %r2, f_room
+        nop
+        or %r3, %r0, %r30
+        ldw -> %r3: 0(%r30)
+        ldw -> %r1: 4(%r30)
+        or %r1, %r0, %r2
+        ldo 8(%r30), %r30
+        bv %r0(%r2)
+        nop
+L96:
+        bl %r2, f_free_place
+        nop
+        stw %r28 -> -4(%r3)
+        ldo 40(%r0), %r28
+        stw %r28 -> -8(%r3)
+        ldil L%s_24, %r28
+        ldo R%s_24(%r28), %r28
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        bl %r2, f_say
+        nop
+        ldo 4(%r30), %r30
+        ldo 0(%r0), %r28
+        stw %r28 -> -12(%r3)
+L98:
+        ldw -> %r28: -12(%r3)
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        ldw -> %r28: -8(%r3)
+        ldw -> %r29: 0(%r30)
+        ldo 4(%r30), %r30
+        or %r28, %r0, %r1
+        comclr,>= %r29, %r1, %r28
+        ldo 1(%r0), %r28
+        comclr,<> %r28, %r0, %r0
+        b L99
+        nop
+        bl %r2, f_hexin
+        nop
+        stw %r28 -> -28(%r3)
+        ldw -> %r28: -28(%r3)
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        ldo 0(%r0), %r28
+        ldw -> %r29: 0(%r30)
+        ldo 4(%r30), %r30
+        or %r28, %r0, %r1
+        comclr,>= %r29, %r1, %r28
+        ldo 1(%r0), %r28
+        comclr,<> %r28, %r0, %r0
+        b L100
+        nop
+        ldil L%s_25, %r28
+        ldo R%s_25(%r28), %r28
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        bl %r2, f_say
+        nop
+        ldo 4(%r30), %r30
+        ldo 0(%r0), %r28
+        or %r3, %r0, %r30
+        ldw -> %r3: 0(%r30)
+        ldw -> %r1: 4(%r30)
+        or %r1, %r0, %r2
+        ldo 8(%r30), %r30
+        bv %r0(%r2)
+        nop
+L100:
+        ldw -> %r28: -4(%r3)
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        ldw -> %r28: -12(%r3)
+        ldw -> %r29: 0(%r30)
+        ldo 4(%r30), %r30
+        add %r29, %r28, %r28
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        ldw -> %r28: -28(%r3)
+        ldw -> %r29: 0(%r30)
+        ldo 4(%r30), %r30
+        stb %r28 -> 0(%r29)
+        ldw -> %r28: -12(%r3)
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        ldo 1(%r0), %r28
+        ldw -> %r29: 0(%r30)
+        ldo 4(%r30), %r30
+        add %r29, %r28, %r28
+        stw %r28 -> -12(%r3)
+        b L98
+        nop
+L99:
+        ldw -> %r28: -4(%r3)
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        ldo 8(%r0), %r28
+        ldw -> %r29: 0(%r30)
+        ldo 4(%r30), %r30
+        add %r29, %r28, %r28
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        ldo 4(%r0), %r28
+        ldw -> %r29: 0(%r30)
+        ldo 4(%r30), %r30
+        add %r29, %r28, %r28
+        ldw -> %r28: 0(%r28)
+        stw %r28 -> -16(%r3)
+        ldw -> %r28: -4(%r3)
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        ldo 8(%r0), %r28
+        ldw -> %r29: 0(%r30)
+        ldo 4(%r30), %r30
+        add %r29, %r28, %r28
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        ldo 8(%r0), %r28
+        ldw -> %r29: 0(%r30)
+        ldo 4(%r30), %r30
+        add %r29, %r28, %r28
+        ldw -> %r28: 0(%r28)
+        stw %r28 -> -20(%r3)
+        ldw -> %r28: -4(%r3)
+        ldb -> %r28: 0(%r28)
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        ldo 79(%r0), %r28
+        ldw -> %r29: 0(%r30)
+        ldo 4(%r30), %r30
+        or %r28, %r0, %r1
+        comclr,<> %r29, %r1, %r28
+        ldo 1(%r0), %r28
+        comclr,<> %r28, %r0, %r0
+        b L102
+        nop
+        ldw -> %r28: -4(%r3)
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        ldo 1(%r0), %r28
+        ldw -> %r29: 0(%r30)
+        ldo 4(%r30), %r30
+        add %r29, %r28, %r28
+        ldb -> %r28: 0(%r28)
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        ldo 77(%r0), %r28
+        ldw -> %r29: 0(%r30)
+        ldo 4(%r30), %r30
+        or %r28, %r0, %r1
+        comclr,<> %r29, %r1, %r28
+        ldo 1(%r0), %r28
+        comclr,<> %r28, %r0, %r0
+        b L102
+        nop
+        ldw -> %r28: -4(%r3)
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        ldo 2(%r0), %r28
+        ldw -> %r29: 0(%r30)
+        ldo 4(%r30), %r30
+        add %r29, %r28, %r28
+        ldb -> %r28: 0(%r28)
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        ldo 83(%r0), %r28
+        ldw -> %r29: 0(%r30)
+        ldo 4(%r30), %r30
+        or %r28, %r0, %r1
+        comclr,<> %r29, %r1, %r28
+        ldo 1(%r0), %r28
+        comclr,<> %r28, %r0, %r0
+        b L102
+        nop
+        ldw -> %r28: -4(%r3)
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        ldo 3(%r0), %r28
+        ldw -> %r29: 0(%r30)
+        ldo 4(%r30), %r30
+        add %r29, %r28, %r28
+        ldb -> %r28: 0(%r28)
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        ldo 65(%r0), %r28
+        ldw -> %r29: 0(%r30)
+        ldo 4(%r30), %r30
+        or %r28, %r0, %r1
+        comclr,<> %r29, %r1, %r28
+        ldo 1(%r0), %r28
+        comclr,<> %r28, %r0, %r0
+        b L102
+        nop
+        ldw -> %r28: -4(%r3)
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        ldo 4(%r0), %r28
+        ldw -> %r29: 0(%r30)
+        ldo 4(%r30), %r30
+        add %r29, %r28, %r28
+        ldb -> %r28: 0(%r28)
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        ldo 4(%r0), %r28
+        ldw -> %r29: 0(%r30)
+        ldo 4(%r30), %r30
+        or %r28, %r0, %r1
+        comclr,<> %r29, %r1, %r28
+        ldo 1(%r0), %r28
+L102:
+        stw %r28 -> -24(%r3)
+        ldw -> %r28: -24(%r3)
+        comclr,<> %r28, %r0, %r0
+        b L103
+        nop
+        ldw -> %r28: -4(%r3)
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        ldo 8(%r0), %r28
+        ldw -> %r29: 0(%r30)
+        ldo 4(%r30), %r30
+        add %r29, %r28, %r28
+        ldw -> %r28: 0(%r28)
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        ldw -> %r28: -4(%r3)
+        ldw -> %r29: 0(%r30)
+        ldo 4(%r30), %r30
+        or %r28, %r0, %r1
+        comclr,<> %r29, %r1, %r28
+        ldo 1(%r0), %r28
+        comclr,<> %r28, %r0, %r0
+        b L103
+        nop
+        ldw -> %r28: -16(%r3)
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        ldw -> %r28: -8(%r3)
+        ldw -> %r29: 0(%r30)
+        ldo 4(%r30), %r30
+        or %r28, %r0, %r1
+        comclr,< %r29, %r1, %r28
+        ldo 1(%r0), %r28
+        comclr,<> %r28, %r0, %r0
+        b L103
+        nop
+        ldw -> %r28: -20(%r3)
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        ldw -> %r28: -16(%r3)
+        ldw -> %r29: 0(%r30)
+        ldo 4(%r30), %r30
+        or %r28, %r0, %r1
+        comclr,< %r29, %r1, %r28
+        ldo 1(%r0), %r28
+        comclr,<> %r28, %r0, %r0
+        b L103
+        nop
+        ldw -> %r28: -20(%r3)
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        ldil L%b_SLOTS, %r28
+        ldo R%b_SLOTS(%r28), %r28
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        ldil L%0x40000, %r28
+        ldw -> %r29: 0(%r30)
+        ldo 4(%r30), %r30
+        add %r29, %r28, %r28
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        ldw -> %r28: -4(%r3)
+        ldw -> %r29: 0(%r30)
+        ldo 4(%r30), %r30
+        sub %r29, %r28, %r28
+        ldw -> %r29: 0(%r30)
+        ldo 4(%r30), %r30
+        or %r28, %r0, %r1
+        comclr,> %r29, %r1, %r28
+        ldo 1(%r0), %r28
+        comclr,<> %r28, %r0, %r0
+        b L103
+        nop
+        ldil L%g_COUNT, %r1
+        ldo R%g_COUNT(%r1), %r1
+        ldw -> %r28: 0(%r1)
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        ldo 16(%r0), %r28
+        ldw -> %r29: 0(%r30)
+        ldo 4(%r30), %r30
+        or %r28, %r0, %r1
+        comclr,>= %r29, %r1, %r28
+        ldo 1(%r0), %r28
+L103:
+        stw %r28 -> -24(%r3)
+L104:
+        bl %r2, f_hexin
+        nop
+        stw %r28 -> -28(%r3)
+        ldw -> %r28: -28(%r3)
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        ldo 0(%r0), %r28
+        ldw -> %r29: 0(%r30)
+        ldo 4(%r30), %r30
+        or %r28, %r0, %r1
+        comclr,>= %r29, %r1, %r28
+        ldo 1(%r0), %r28
+        comclr,<> %r28, %r0, %r0
+        b L106
+        nop
+        b L105
+        nop
+L106:
+        ldw -> %r28: -24(%r3)
+        comclr,<> %r28, %r0, %r0
+        b L110
+        nop
+        ldw -> %r28: -12(%r3)
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        ldw -> %r28: -16(%r3)
+        ldw -> %r29: 0(%r30)
+        ldo 4(%r30), %r30
+        or %r28, %r0, %r1
+        comclr,>= %r29, %r1, %r28
+        ldo 1(%r0), %r28
+L110:
+        comclr,<> %r28, %r0, %r0
+        b L108
+        nop
+        ldw -> %r28: -4(%r3)
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        ldw -> %r28: -12(%r3)
+        ldw -> %r29: 0(%r30)
+        ldo 4(%r30), %r30
+        add %r29, %r28, %r28
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        ldw -> %r28: -28(%r3)
+        ldw -> %r29: 0(%r30)
+        ldo 4(%r30), %r30
+        stb %r28 -> 0(%r29)
+L108:
+        ldw -> %r28: -12(%r3)
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        ldo 1(%r0), %r28
+        ldw -> %r29: 0(%r30)
+        ldo 4(%r30), %r30
+        add %r29, %r28, %r28
+        stw %r28 -> -12(%r3)
+        b L104
+        nop
+L105:
+        ldw -> %r28: -24(%r3)
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        ldo 0(%r0), %r28
+        ldw -> %r29: 0(%r30)
+        ldo 4(%r30), %r30
+        or %r28, %r0, %r1
+        comclr,<> %r29, %r1, %r28
+        ldo 1(%r0), %r28
+        comclr,= %r28, %r0, %r0
+        b L113
+        nop
+        ldw -> %r28: -12(%r3)
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        ldw -> %r28: -16(%r3)
+        ldw -> %r29: 0(%r30)
+        ldo 4(%r30), %r30
+        or %r28, %r0, %r1
+        comclr,= %r29, %r1, %r28
+        ldo 1(%r0), %r28
+L113:
+        comclr,<> %r28, %r0, %r0
+        b L111
+        nop
+        ldil L%s_26, %r28
+        ldo R%s_26(%r28), %r28
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        bl %r2, f_say
+        nop
+        ldo 4(%r30), %r30
+        ldo 0(%r0), %r28
+        or %r3, %r0, %r30
+        ldw -> %r3: 0(%r30)
+        ldw -> %r1: 4(%r30)
+        or %r1, %r0, %r2
+        ldo 8(%r30), %r30
+        bv %r0(%r2)
+        nop
+L111:
+L114:
+        ldw -> %r28: -12(%r3)
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        ldw -> %r28: -20(%r3)
+        ldw -> %r29: 0(%r30)
+        ldo 4(%r30), %r30
+        or %r28, %r0, %r1
+        comclr,>= %r29, %r1, %r28
+        ldo 1(%r0), %r28
+        comclr,<> %r28, %r0, %r0
+        b L115
+        nop
+        ldw -> %r28: -4(%r3)
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        ldw -> %r28: -12(%r3)
+        ldw -> %r29: 0(%r30)
+        ldo 4(%r30), %r30
+        add %r29, %r28, %r28
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        ldo 0(%r0), %r28
+        ldw -> %r29: 0(%r30)
+        ldo 4(%r30), %r30
+        stb %r28 -> 0(%r29)
+        ldw -> %r28: -12(%r3)
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        ldo 1(%r0), %r28
+        ldw -> %r29: 0(%r30)
+        ldo 4(%r30), %r30
+        add %r29, %r28, %r28
+        stw %r28 -> -12(%r3)
+        b L114
+        nop
+L115:
+        ldw -> %r28: -4(%r3)
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        ldo 8(%r0), %r28
+        ldw -> %r29: 0(%r30)
+        ldo 4(%r30), %r30
+        add %r29, %r28, %r28
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        ldo 16(%r0), %r28
+        ldw -> %r29: 0(%r30)
+        ldo 4(%r30), %r30
+        add %r29, %r28, %r28
+        ldw -> %r28: 0(%r28)
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        ldw -> %r28: -4(%r3)
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        ldo 8(%r0), %r28
+        ldw -> %r29: 0(%r30)
+        ldo 4(%r30), %r30
+        add %r29, %r28, %r28
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        ldo 20(%r0), %r28
+        ldw -> %r29: 0(%r30)
+        ldo 4(%r30), %r30
+        add %r29, %r28, %r28
+        ldw -> %r28: 0(%r28)
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        ldw -> %r28: -4(%r3)
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        ldo 8(%r0), %r28
+        ldw -> %r29: 0(%r30)
+        ldo 4(%r30), %r30
+        add %r29, %r28, %r28
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        ldo 24(%r0), %r28
+        ldw -> %r29: 0(%r30)
+        ldo 4(%r30), %r30
+        add %r29, %r28, %r28
+        ldw -> %r28: 0(%r28)
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        ldw -> %r28: -4(%r3)
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        ldo 8(%r0), %r28
+        ldw -> %r29: 0(%r30)
+        ldo 4(%r30), %r30
+        add %r29, %r28, %r28
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        ldo 28(%r0), %r28
+        ldw -> %r29: 0(%r30)
+        ldo 4(%r30), %r30
+        add %r29, %r28, %r28
+        ldw -> %r28: 0(%r28)
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        ldw -> %r28: -4(%r3)
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        ldo 8(%r0), %r28
+        ldw -> %r29: 0(%r30)
+        ldo 4(%r30), %r30
+        add %r29, %r28, %r28
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        ldo 12(%r0), %r28
+        ldw -> %r29: 0(%r30)
+        ldo 4(%r30), %r30
+        add %r29, %r28, %r28
+        ldw -> %r28: 0(%r28)
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        bl %r2, f_put
+        nop
+        ldo 20(%r30), %r30
+        ldw -> %r28: -4(%r3)
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        ldw -> %r28: -20(%r3)
+        ldw -> %r29: 0(%r30)
+        ldo 4(%r30), %r30
+        add %r29, %r28, %r28
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        ldil L%b_SLOTS, %r28
+        ldo R%b_SLOTS(%r28), %r28
+        ldw -> %r29: 0(%r30)
+        ldo 4(%r30), %r30
+        sub %r29, %r28, %r28
+        ldil L%g_USED, %r1
+        ldo R%g_USED(%r1), %r1
+        stw %r28 -> 0(%r1)
+        ldil L%s_27, %r28
+        ldo R%s_27(%r28), %r28
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        bl %r2, f_puts
+        nop
+        ldo 4(%r30), %r30
+        ldw -> %r28: -4(%r3)
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        ldo 8(%r0), %r28
+        ldw -> %r29: 0(%r30)
+        ldo 4(%r30), %r30
+        add %r29, %r28, %r28
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        ldo 16(%r0), %r28
+        ldw -> %r29: 0(%r30)
+        ldo 4(%r30), %r30
+        add %r29, %r28, %r28
+        ldw -> %r28: 0(%r28)
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        bl %r2, f_puts
+        nop
+        ldo 4(%r30), %r30
+        ldil L%s_28, %r28
+        ldo R%s_28(%r28), %r28
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        bl %r2, f_puts
+        nop
+        ldo 4(%r30), %r30
+        ldw -> %r28: -16(%r3)
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        bl %r2, f_putn
+        nop
+        ldo 4(%r30), %r30
+        ldil L%s_29, %r28
+        ldo R%s_29(%r28), %r28
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        bl %r2, f_say
+        nop
+        ldo 4(%r30), %r30
+        ldo 0(%r0), %r28
+        or %r3, %r0, %r30
+        ldw -> %r3: 0(%r30)
+        ldw -> %r1: 4(%r30)
+        or %r1, %r0, %r2
+        ldo 8(%r30), %r30
+        bv %r0(%r2)
+        nop
+        ldo 0(%r0), %r28
+        or %r3, %r0, %r30
+        ldw -> %r3: 0(%r30)
+        ldw -> %r1: 4(%r30)
+        or %r1, %r0, %r2
+        ldo 8(%r30), %r30
+        bv %r0(%r2)
+        nop
 f_listing:
         ldo -8(%r30), %r30
         or %r2, %r0, %r1
@@ -2308,7 +3299,7 @@ f_listing:
         ldo R%g_COUNT(%r1), %r1
         ldw -> %r28: 0(%r1)
         stw %r28 -> -12(%r3)
-L77:
+L116:
         ldw -> %r28: -4(%r3)
         ldo -4(%r30), %r30
         stw %r28 -> 0(%r30)
@@ -2319,7 +3310,7 @@ L77:
         comclr,>= %r29, %r1, %r28
         ldo 1(%r0), %r28
         comclr,<> %r28, %r0, %r0
-        b L79
+        b L118
         nop
         ldil L%b_CAB, %r28
         ldo R%b_CAB(%r28), %r28
@@ -2352,8 +3343,8 @@ L77:
         ldo 4(%r30), %r30
         add %r29, %r28, %r28
         stw %r28 -> -8(%r3)
-        ldil L%s_20, %r28
-        ldo R%s_20(%r28), %r28
+        ldil L%s_30, %r28
+        ldo R%s_30(%r28), %r28
         ldo -4(%r30), %r30
         stw %r28 -> 0(%r30)
         bl %r2, f_puts
@@ -2398,7 +3389,7 @@ L77:
         bl %r2, f_say
         nop
         ldo 4(%r30), %r30
-L78:
+L117:
         ldw -> %r28: -4(%r3)
         ldo -4(%r30), %r30
         stw %r28 -> 0(%r30)
@@ -2407,9 +3398,9 @@ L78:
         ldo 4(%r30), %r30
         add %r29, %r28, %r28
         stw %r28 -> -4(%r3)
-        b L77
+        b L116
         nop
-L79:
+L118:
         ldo 0(%r0), %r28
         or %r3, %r0, %r30
         ldw -> %r3: 0(%r30)
@@ -2433,8 +3424,8 @@ f_selftest:
         stw %r3 -> 0(%r30)
         or %r30, %r0, %r3
         ldo -12(%r30), %r30
-        ldil L%s_21, %r28
-        ldo R%s_21(%r28), %r28
+        ldil L%s_31, %r28
+        ldo R%s_31(%r28), %r28
         ldo -4(%r30), %r30
         stw %r28 -> 0(%r30)
         bl %r2, f_say
@@ -2446,7 +3437,7 @@ f_selftest:
         ldo R%g_COUNT(%r1), %r1
         ldw -> %r28: 0(%r1)
         stw %r28 -> -12(%r3)
-L80:
+L119:
         ldw -> %r28: -4(%r3)
         ldo -4(%r30), %r30
         stw %r28 -> 0(%r30)
@@ -2457,7 +3448,7 @@ L80:
         comclr,>= %r29, %r1, %r28
         ldo 1(%r0), %r28
         comclr,<> %r28, %r0, %r0
-        b L82
+        b L121
         nop
         ldil L%b_CAB, %r28
         ldo R%b_CAB(%r28), %r28
@@ -2507,14 +3498,14 @@ L80:
         comclr,= %r29, %r1, %r28
         ldo 1(%r0), %r28
         comclr,<> %r28, %r0, %r0
-        b L85
+        b L124
         nop
         ldw -> %r28: -8(%r3)
         ldw -> %r28: 0(%r28)
         ldo -4(%r30), %r30
         stw %r28 -> 0(%r30)
-        ldil L%s_22, %r28
-        ldo R%s_22(%r28), %r28
+        ldil L%s_32, %r28
+        ldo R%s_32(%r28), %r28
         ldo -4(%r30), %r30
         stw %r28 -> 0(%r30)
         bl %r2, f_same
@@ -2528,12 +3519,12 @@ L80:
         or %r28, %r0, %r1
         comclr,<> %r29, %r1, %r28
         ldo 1(%r0), %r28
-L85:
+L124:
         comclr,<> %r28, %r0, %r0
-        b L83
+        b L122
         nop
-        ldil L%s_20, %r28
-        ldo R%s_20(%r28), %r28
+        ldil L%s_30, %r28
+        ldo R%s_30(%r28), %r28
         ldo -4(%r30), %r30
         stw %r28 -> 0(%r30)
         bl %r2, f_puts
@@ -2552,15 +3543,15 @@ L85:
         ldw -> %r28: -8(%r3)
         ldo -4(%r30), %r30
         stw %r28 -> 0(%r30)
-        ldil L%s_23, %r28
-        ldo R%s_23(%r28), %r28
+        ldil L%s_33, %r28
+        ldo R%s_33(%r28), %r28
         ldo -4(%r30), %r30
         stw %r28 -> 0(%r30)
         bl %r2, f_run
         nop
         ldo 8(%r30), %r30
-L83:
-L81:
+L122:
+L120:
         ldw -> %r28: -4(%r3)
         ldo -4(%r30), %r30
         stw %r28 -> 0(%r30)
@@ -2569,9 +3560,9 @@ L81:
         ldo 4(%r30), %r30
         add %r29, %r28, %r28
         stw %r28 -> -4(%r3)
-        b L80
+        b L119
         nop
-L82:
+L121:
         ldo 0(%r0), %r28
         or %r3, %r0, %r30
         ldw -> %r3: 0(%r30)
@@ -2597,7 +3588,7 @@ f_readline:
         ldo -8(%r30), %r30
         ldo 0(%r0), %r28
         stw %r28 -> -4(%r3)
-L86:
+L125:
         bl %r2, f___getc
         nop
         stw %r28 -> -8(%r3)
@@ -2611,11 +3602,11 @@ L86:
         comclr,>= %r29, %r1, %r28
         ldo 1(%r0), %r28
         comclr,<> %r28, %r0, %r0
-        b L88
+        b L127
         nop
-        b L86
+        b L125
         nop
-L88:
+L127:
         ldw -> %r28: -8(%r3)
         ldo -4(%r30), %r30
         stw %r28 -> 0(%r30)
@@ -2626,11 +3617,11 @@ L88:
         comclr,<> %r29, %r1, %r28
         ldo 1(%r0), %r28
         comclr,<> %r28, %r0, %r0
-        b L90
+        b L129
         nop
-        b L87
+        b L126
         nop
-L90:
+L129:
         ldw -> %r28: -8(%r3)
         ldo -4(%r30), %r30
         stw %r28 -> 0(%r30)
@@ -2641,7 +3632,7 @@ L90:
         comclr,<> %r29, %r1, %r28
         ldo 1(%r0), %r28
         comclr,= %r28, %r0, %r0
-        b L94
+        b L133
         nop
         ldw -> %r28: -8(%r3)
         ldo -4(%r30), %r30
@@ -2652,9 +3643,9 @@ L90:
         or %r28, %r0, %r1
         comclr,<> %r29, %r1, %r28
         ldo 1(%r0), %r28
-L94:
+L133:
         comclr,<> %r28, %r0, %r0
-        b L92
+        b L131
         nop
         ldw -> %r28: -4(%r3)
         ldo -4(%r30), %r30
@@ -2666,7 +3657,7 @@ L94:
         comclr,<= %r29, %r1, %r28
         ldo 1(%r0), %r28
         comclr,<> %r28, %r0, %r0
-        b L95
+        b L134
         nop
         ldw -> %r28: -4(%r3)
         ldo -4(%r30), %r30
@@ -2694,10 +3685,10 @@ L94:
         bl %r2, f___putc
         nop
         ldo 4(%r30), %r30
-L95:
-        b L86
+L134:
+        b L125
         nop
-L92:
+L131:
         ldw -> %r28: -8(%r3)
         ldo -4(%r30), %r30
         stw %r28 -> 0(%r30)
@@ -2708,7 +3699,7 @@ L92:
         comclr,< %r29, %r1, %r28
         ldo 1(%r0), %r28
         comclr,<> %r28, %r0, %r0
-        b L99
+        b L138
         nop
         ldw -> %r28: -4(%r3)
         ldo -4(%r30), %r30
@@ -2719,9 +3710,9 @@ L92:
         or %r28, %r0, %r1
         comclr,>= %r29, %r1, %r28
         ldo 1(%r0), %r28
-L99:
+L138:
         comclr,<> %r28, %r0, %r0
-        b L97
+        b L136
         nop
         ldil L%b_LINE, %r28
         ldo R%b_LINE(%r28), %r28
@@ -2751,10 +3742,10 @@ L99:
         bl %r2, f___putc
         nop
         ldo 4(%r30), %r30
-L97:
-        b L86
+L136:
+        b L125
         nop
-L87:
+L126:
         ldil L%b_LINE, %r28
         ldo R%b_LINE(%r28), %r28
         ldo -4(%r30), %r30
@@ -2797,7 +3788,7 @@ f_command:
         ldil L%b_LINE, %r28
         ldo R%b_LINE(%r28), %r28
         stw %r28 -> -4(%r3)
-L100:
+L139:
         ldw -> %r28: -4(%r3)
         ldb -> %r28: 0(%r28)
         ldo -4(%r30), %r30
@@ -2809,7 +3800,7 @@ L100:
         comclr,= %r29, %r1, %r28
         ldo 1(%r0), %r28
         comclr,<> %r28, %r0, %r0
-        b L102
+        b L141
         nop
         ldw -> %r28: -4(%r3)
         ldb -> %r28: 0(%r28)
@@ -2821,9 +3812,9 @@ L100:
         or %r28, %r0, %r1
         comclr,= %r29, %r1, %r28
         ldo 1(%r0), %r28
-L102:
+L141:
         comclr,<> %r28, %r0, %r0
-        b L101
+        b L140
         nop
         ldw -> %r28: -4(%r3)
         ldo -4(%r30), %r30
@@ -2833,9 +3824,9 @@ L102:
         ldo 4(%r30), %r30
         add %r29, %r28, %r28
         stw %r28 -> -4(%r3)
-        b L100
+        b L139
         nop
-L101:
+L140:
         ldw -> %r28: -4(%r3)
         ldb -> %r28: 0(%r28)
         ldo -4(%r30), %r30
@@ -2847,7 +3838,7 @@ L101:
         comclr,<> %r29, %r1, %r28
         ldo 1(%r0), %r28
         comclr,<> %r28, %r0, %r0
-        b L103
+        b L142
         nop
         ldw -> %r28: -4(%r3)
         ldo -4(%r30), %r30
@@ -2864,7 +3855,7 @@ L101:
         ldo 4(%r30), %r30
         add %r29, %r28, %r28
         stw %r28 -> -4(%r3)
-L105:
+L144:
         ldw -> %r28: -4(%r3)
         ldb -> %r28: 0(%r28)
         ldo -4(%r30), %r30
@@ -2876,7 +3867,7 @@ L105:
         comclr,<> %r29, %r1, %r28
         ldo 1(%r0), %r28
         comclr,<> %r28, %r0, %r0
-        b L106
+        b L145
         nop
         ldw -> %r28: -4(%r3)
         ldo -4(%r30), %r30
@@ -2886,10 +3877,10 @@ L105:
         ldo 4(%r30), %r30
         add %r29, %r28, %r28
         stw %r28 -> -4(%r3)
-        b L105
+        b L144
         nop
-L106:
-L103:
+L145:
+L142:
         ldil L%b_LINE, %r28
         ldo R%b_LINE(%r28), %r28
         ldb -> %r28: 0(%r28)
@@ -2902,7 +3893,7 @@ L103:
         comclr,<> %r29, %r1, %r28
         ldo 1(%r0), %r28
         comclr,<> %r28, %r0, %r0
-        b L107
+        b L146
         nop
         ldo 1(%r0), %r28
         or %r3, %r0, %r30
@@ -2912,145 +3903,7 @@ L103:
         ldo 8(%r30), %r30
         bv %r0(%r2)
         nop
-L107:
-        ldil L%b_LINE, %r28
-        ldo R%b_LINE(%r28), %r28
-        ldo -4(%r30), %r30
-        stw %r28 -> 0(%r30)
-        ldil L%s_24, %r28
-        ldo R%s_24(%r28), %r28
-        ldo -4(%r30), %r30
-        stw %r28 -> 0(%r30)
-        bl %r2, f_same
-        nop
-        ldo 8(%r30), %r30
-        comclr,<> %r28, %r0, %r0
-        b L109
-        nop
-        ldil L%s_25, %r28
-        ldo R%s_25(%r28), %r28
-        ldo -4(%r30), %r30
-        stw %r28 -> 0(%r30)
-        bl %r2, f_say
-        nop
-        ldo 4(%r30), %r30
-        ldil L%s_26, %r28
-        ldo R%s_26(%r28), %r28
-        ldo -4(%r30), %r30
-        stw %r28 -> 0(%r30)
-        bl %r2, f_say
-        nop
-        ldo 4(%r30), %r30
-        ldil L%s_27, %r28
-        ldo R%s_27(%r28), %r28
-        ldo -4(%r30), %r30
-        stw %r28 -> 0(%r30)
-        bl %r2, f_say
-        nop
-        ldo 4(%r30), %r30
-        ldil L%s_28, %r28
-        ldo R%s_28(%r28), %r28
-        ldo -4(%r30), %r30
-        stw %r28 -> 0(%r30)
-        bl %r2, f_say
-        nop
-        ldo 4(%r30), %r30
-        ldil L%s_29, %r28
-        ldo R%s_29(%r28), %r28
-        ldo -4(%r30), %r30
-        stw %r28 -> 0(%r30)
-        bl %r2, f_say
-        nop
-        ldo 4(%r30), %r30
-        ldil L%s_30, %r28
-        ldo R%s_30(%r28), %r28
-        ldo -4(%r30), %r30
-        stw %r28 -> 0(%r30)
-        bl %r2, f_say
-        nop
-        ldo 4(%r30), %r30
-        ldo 1(%r0), %r28
-        or %r3, %r0, %r30
-        ldw -> %r3: 0(%r30)
-        ldw -> %r1: 4(%r30)
-        or %r1, %r0, %r2
-        ldo 8(%r30), %r30
-        bv %r0(%r2)
-        nop
-L109:
-        ldil L%b_LINE, %r28
-        ldo R%b_LINE(%r28), %r28
-        ldo -4(%r30), %r30
-        stw %r28 -> 0(%r30)
-        ldil L%s_31, %r28
-        ldo R%s_31(%r28), %r28
-        ldo -4(%r30), %r30
-        stw %r28 -> 0(%r30)
-        bl %r2, f_same
-        nop
-        ldo 8(%r30), %r30
-        comclr,<> %r28, %r0, %r0
-        b L111
-        nop
-        bl %r2, f_listing
-        nop
-        ldo 1(%r0), %r28
-        or %r3, %r0, %r30
-        ldw -> %r3: 0(%r30)
-        ldw -> %r1: 4(%r30)
-        or %r1, %r0, %r2
-        ldo 8(%r30), %r30
-        bv %r0(%r2)
-        nop
-L111:
-        ldil L%b_LINE, %r28
-        ldo R%b_LINE(%r28), %r28
-        ldo -4(%r30), %r30
-        stw %r28 -> 0(%r30)
-        ldil L%s_32, %r28
-        ldo R%s_32(%r28), %r28
-        ldo -4(%r30), %r30
-        stw %r28 -> 0(%r30)
-        bl %r2, f_same
-        nop
-        ldo 8(%r30), %r30
-        comclr,<> %r28, %r0, %r0
-        b L113
-        nop
-        bl %r2, f_selftest
-        nop
-        ldo 1(%r0), %r28
-        or %r3, %r0, %r30
-        ldw -> %r3: 0(%r30)
-        ldw -> %r1: 4(%r30)
-        or %r1, %r0, %r2
-        ldo 8(%r30), %r30
-        bv %r0(%r2)
-        nop
-L113:
-        ldil L%b_LINE, %r28
-        ldo R%b_LINE(%r28), %r28
-        ldo -4(%r30), %r30
-        stw %r28 -> 0(%r30)
-        ldil L%s_33, %r28
-        ldo R%s_33(%r28), %r28
-        ldo -4(%r30), %r30
-        stw %r28 -> 0(%r30)
-        bl %r2, f_same
-        nop
-        ldo 8(%r30), %r30
-        comclr,<> %r28, %r0, %r0
-        b L115
-        nop
-        ldo 0(%r0), %r28
-        or %r3, %r0, %r30
-        ldw -> %r3: 0(%r30)
-        ldw -> %r1: 4(%r30)
-        or %r1, %r0, %r2
-        ldo 8(%r30), %r30
-        bv %r0(%r2)
-        nop
-L115:
+L146:
         ldil L%b_LINE, %r28
         ldo R%b_LINE(%r28), %r28
         ldo -4(%r30), %r30
@@ -3062,23 +3915,225 @@ L115:
         bl %r2, f_same
         nop
         ldo 8(%r30), %r30
-        comclr,= %r28, %r0, %r0
-        b L119
+        comclr,<> %r28, %r0, %r0
+        b L148
         nop
+        ldil L%s_35, %r28
+        ldo R%s_35(%r28), %r28
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        bl %r2, f_say
+        nop
+        ldo 4(%r30), %r30
+        ldil L%s_36, %r28
+        ldo R%s_36(%r28), %r28
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        bl %r2, f_say
+        nop
+        ldo 4(%r30), %r30
+        ldil L%s_37, %r28
+        ldo R%s_37(%r28), %r28
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        bl %r2, f_say
+        nop
+        ldo 4(%r30), %r30
+        ldil L%s_38, %r28
+        ldo R%s_38(%r28), %r28
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        bl %r2, f_say
+        nop
+        ldo 4(%r30), %r30
+        ldil L%s_39, %r28
+        ldo R%s_39(%r28), %r28
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        bl %r2, f_say
+        nop
+        ldo 4(%r30), %r30
+        ldil L%s_40, %r28
+        ldo R%s_40(%r28), %r28
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        bl %r2, f_say
+        nop
+        ldo 4(%r30), %r30
+        ldil L%s_41, %r28
+        ldo R%s_41(%r28), %r28
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        bl %r2, f_say
+        nop
+        ldo 4(%r30), %r30
+        ldil L%s_42, %r28
+        ldo R%s_42(%r28), %r28
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        bl %r2, f_say
+        nop
+        ldo 4(%r30), %r30
+        ldo 1(%r0), %r28
+        or %r3, %r0, %r30
+        ldw -> %r3: 0(%r30)
+        ldw -> %r1: 4(%r30)
+        or %r1, %r0, %r2
+        ldo 8(%r30), %r30
+        bv %r0(%r2)
+        nop
+L148:
         ldil L%b_LINE, %r28
         ldo R%b_LINE(%r28), %r28
         ldo -4(%r30), %r30
         stw %r28 -> 0(%r30)
-        ldil L%s_35, %r28
-        ldo R%s_35(%r28), %r28
+        ldil L%s_43, %r28
+        ldo R%s_43(%r28), %r28
         ldo -4(%r30), %r30
         stw %r28 -> 0(%r30)
         bl %r2, f_same
         nop
         ldo 8(%r30), %r30
-L119:
         comclr,<> %r28, %r0, %r0
-        b L117
+        b L150
+        nop
+        bl %r2, f_listing
+        nop
+        ldo 1(%r0), %r28
+        or %r3, %r0, %r30
+        ldw -> %r3: 0(%r30)
+        ldw -> %r1: 4(%r30)
+        or %r1, %r0, %r2
+        ldo 8(%r30), %r30
+        bv %r0(%r2)
+        nop
+L150:
+        ldil L%b_LINE, %r28
+        ldo R%b_LINE(%r28), %r28
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        ldil L%s_44, %r28
+        ldo R%s_44(%r28), %r28
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        bl %r2, f_same
+        nop
+        ldo 8(%r30), %r30
+        comclr,<> %r28, %r0, %r0
+        b L152
+        nop
+        bl %r2, f_selftest
+        nop
+        ldo 1(%r0), %r28
+        or %r3, %r0, %r30
+        ldw -> %r3: 0(%r30)
+        ldw -> %r1: 4(%r30)
+        or %r1, %r0, %r2
+        ldo 8(%r30), %r30
+        bv %r0(%r2)
+        nop
+L152:
+        ldil L%b_LINE, %r28
+        ldo R%b_LINE(%r28), %r28
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        ldil L%s_45, %r28
+        ldo R%s_45(%r28), %r28
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        bl %r2, f_same
+        nop
+        ldo 8(%r30), %r30
+        comclr,<> %r28, %r0, %r0
+        b L154
+        nop
+        ldo 0(%r0), %r28
+        or %r3, %r0, %r30
+        ldw -> %r3: 0(%r30)
+        ldw -> %r1: 4(%r30)
+        or %r1, %r0, %r2
+        ldo 8(%r30), %r30
+        bv %r0(%r2)
+        nop
+L154:
+        ldil L%b_LINE, %r28
+        ldo R%b_LINE(%r28), %r28
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        ldil L%s_46, %r28
+        ldo R%s_46(%r28), %r28
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        bl %r2, f_same
+        nop
+        ldo 8(%r30), %r30
+        comclr,<> %r28, %r0, %r0
+        b L156
+        nop
+        bl %r2, f_room
+        nop
+        ldo 1(%r0), %r28
+        or %r3, %r0, %r30
+        ldw -> %r3: 0(%r30)
+        ldw -> %r1: 4(%r30)
+        or %r1, %r0, %r2
+        ldo 8(%r30), %r30
+        bv %r0(%r2)
+        nop
+L156:
+        ldil L%b_LINE, %r28
+        ldo R%b_LINE(%r28), %r28
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        ldil L%s_47, %r28
+        ldo R%s_47(%r28), %r28
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        bl %r2, f_same
+        nop
+        ldo 8(%r30), %r30
+        comclr,<> %r28, %r0, %r0
+        b L158
+        nop
+        bl %r2, f_load
+        nop
+        ldo 1(%r0), %r28
+        or %r3, %r0, %r30
+        ldw -> %r3: 0(%r30)
+        ldw -> %r1: 4(%r30)
+        or %r1, %r0, %r2
+        ldo 8(%r30), %r30
+        bv %r0(%r2)
+        nop
+L158:
+        ldil L%b_LINE, %r28
+        ldo R%b_LINE(%r28), %r28
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        ldil L%s_48, %r28
+        ldo R%s_48(%r28), %r28
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        bl %r2, f_same
+        nop
+        ldo 8(%r30), %r30
+        comclr,= %r28, %r0, %r0
+        b L162
+        nop
+        ldil L%b_LINE, %r28
+        ldo R%b_LINE(%r28), %r28
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        ldil L%s_49, %r28
+        ldo R%s_49(%r28), %r28
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        bl %r2, f_same
+        nop
+        ldo 8(%r30), %r30
+L162:
+        comclr,<> %r28, %r0, %r0
+        b L160
         nop
         ldw -> %r28: -4(%r3)
         ldo -4(%r30), %r30
@@ -3097,34 +4152,34 @@ L119:
         comclr,<> %r29, %r1, %r28
         ldo 1(%r0), %r28
         comclr,<> %r28, %r0, %r0
-        b L120
+        b L163
         nop
-        ldil L%s_36, %r28
-        ldo R%s_36(%r28), %r28
+        ldil L%s_50, %r28
+        ldo R%s_50(%r28), %r28
         ldo -4(%r30), %r30
         stw %r28 -> 0(%r30)
         bl %r2, f_say
         nop
         ldo 4(%r30), %r30
-        b L121
+        b L164
         nop
-L120:
+L163:
         ldil L%b_LINE, %r28
         ldo R%b_LINE(%r28), %r28
         ldo -4(%r30), %r30
         stw %r28 -> 0(%r30)
-        ldil L%s_35, %r28
-        ldo R%s_35(%r28), %r28
+        ldil L%s_49, %r28
+        ldo R%s_49(%r28), %r28
         ldo -4(%r30), %r30
         stw %r28 -> 0(%r30)
         bl %r2, f_same
         nop
         ldo 8(%r30), %r30
         comclr,<> %r28, %r0, %r0
-        b L122
+        b L165
         nop
-        ldil L%s_37, %r28
-        ldo R%s_37(%r28), %r28
+        ldil L%s_51, %r28
+        ldo R%s_51(%r28), %r28
         ldo -4(%r30), %r30
         stw %r28 -> 0(%r30)
         bl %r2, f_puts
@@ -3137,8 +4192,8 @@ L120:
         bl %r2, f_puts
         nop
         ldo 4(%r30), %r30
-        ldil L%s_38, %r28
-        ldo R%s_38(%r28), %r28
+        ldil L%s_52, %r28
+        ldo R%s_52(%r28), %r28
         ldo -4(%r30), %r30
         stw %r28 -> 0(%r30)
         bl %r2, f_puts
@@ -3157,8 +4212,8 @@ L120:
         bl %r2, f_puts
         nop
         ldo 4(%r30), %r30
-        ldil L%s_39, %r28
-        ldo R%s_39(%r28), %r28
+        ldil L%s_53, %r28
+        ldo R%s_53(%r28), %r28
         ldo -4(%r30), %r30
         stw %r28 -> 0(%r30)
         bl %r2, f_puts
@@ -3177,9 +4232,9 @@ L120:
         bl %r2, f_say
         nop
         ldo 4(%r30), %r30
-        b L123
+        b L166
         nop
-L122:
+L165:
         ldw -> %r28: -12(%r3)
         ldo -4(%r30), %r30
         stw %r28 -> 0(%r30)
@@ -3197,18 +4252,18 @@ L122:
         comclr,<> %r29, %r1, %r28
         ldo 1(%r0), %r28
         comclr,<> %r28, %r0, %r0
-        b L124
+        b L167
         nop
-        ldil L%s_40, %r28
-        ldo R%s_40(%r28), %r28
+        ldil L%s_54, %r28
+        ldo R%s_54(%r28), %r28
         ldo -4(%r30), %r30
         stw %r28 -> 0(%r30)
         bl %r2, f_say
         nop
         ldo 4(%r30), %r30
-        b L125
+        b L168
         nop
-L124:
+L167:
         ldw -> %r28: -12(%r3)
         ldo -4(%r30), %r30
         stw %r28 -> 0(%r30)
@@ -3222,9 +4277,9 @@ L124:
         bl %r2, f_say
         nop
         ldo 4(%r30), %r30
-L125:
-L123:
-L121:
+L168:
+L166:
+L164:
         ldo 1(%r0), %r28
         or %r3, %r0, %r30
         ldw -> %r3: 0(%r30)
@@ -3233,7 +4288,7 @@ L121:
         ldo 8(%r30), %r30
         bv %r0(%r2)
         nop
-L117:
+L160:
         ldil L%b_LINE, %r28
         ldo R%b_LINE(%r28), %r28
         stw %r28 -> -8(%r3)
@@ -3241,19 +4296,19 @@ L117:
         ldo R%b_LINE(%r28), %r28
         ldo -4(%r30), %r30
         stw %r28 -> 0(%r30)
-        ldil L%s_41, %r28
-        ldo R%s_41(%r28), %r28
+        ldil L%s_55, %r28
+        ldo R%s_55(%r28), %r28
         ldo -4(%r30), %r30
         stw %r28 -> 0(%r30)
         bl %r2, f_same
         nop
         ldo 8(%r30), %r30
         comclr,<> %r28, %r0, %r0
-        b L126
+        b L169
         nop
         ldw -> %r28: -4(%r3)
         stw %r28 -> -8(%r3)
-L128:
+L171:
         ldw -> %r28: -4(%r3)
         ldb -> %r28: 0(%r28)
         ldo -4(%r30), %r30
@@ -3265,7 +4320,7 @@ L128:
         comclr,= %r29, %r1, %r28
         ldo 1(%r0), %r28
         comclr,<> %r28, %r0, %r0
-        b L130
+        b L173
         nop
         ldw -> %r28: -4(%r3)
         ldb -> %r28: 0(%r28)
@@ -3277,9 +4332,9 @@ L128:
         or %r28, %r0, %r1
         comclr,= %r29, %r1, %r28
         ldo 1(%r0), %r28
-L130:
+L173:
         comclr,<> %r28, %r0, %r0
-        b L129
+        b L172
         nop
         ldw -> %r28: -4(%r3)
         ldo -4(%r30), %r30
@@ -3289,9 +4344,9 @@ L130:
         ldo 4(%r30), %r30
         add %r29, %r28, %r28
         stw %r28 -> -4(%r3)
-        b L128
+        b L171
         nop
-L129:
+L172:
         ldw -> %r28: -4(%r3)
         ldb -> %r28: 0(%r28)
         ldo -4(%r30), %r30
@@ -3303,7 +4358,7 @@ L129:
         comclr,<> %r29, %r1, %r28
         ldo 1(%r0), %r28
         comclr,<> %r28, %r0, %r0
-        b L131
+        b L174
         nop
         ldw -> %r28: -4(%r3)
         ldo -4(%r30), %r30
@@ -3320,8 +4375,8 @@ L129:
         ldo 4(%r30), %r30
         add %r29, %r28, %r28
         stw %r28 -> -4(%r3)
-L131:
-L126:
+L174:
+L169:
         ldw -> %r28: -8(%r3)
         ldo -4(%r30), %r30
         stw %r28 -> 0(%r30)
@@ -3339,10 +4394,10 @@ L126:
         comclr,<> %r29, %r1, %r28
         ldo 1(%r0), %r28
         comclr,<> %r28, %r0, %r0
-        b L133
+        b L176
         nop
-        ldil L%s_42, %r28
-        ldo R%s_42(%r28), %r28
+        ldil L%s_56, %r28
+        ldo R%s_56(%r28), %r28
         ldo -4(%r30), %r30
         stw %r28 -> 0(%r30)
         bl %r2, f_say
@@ -3356,7 +4411,7 @@ L126:
         ldo 8(%r30), %r30
         bv %r0(%r2)
         nop
-L133:
+L176:
         ldw -> %r28: -12(%r3)
         ldo -4(%r30), %r30
         stw %r28 -> 0(%r30)
@@ -3388,42 +4443,20 @@ f_main:
         stw %r1 -> 4(%r30)
         stw %r3 -> 0(%r30)
         or %r30, %r0, %r3
-        ldil L%s_43, %r28
-        ldo R%s_43(%r28), %r28
+        ldil L%s_57, %r28
+        ldo R%s_57(%r28), %r28
         ldo -4(%r30), %r30
         stw %r28 -> 0(%r30)
-        ldil L%s_44, %r28
-        ldo R%s_44(%r28), %r28
+        ldil L%s_58, %r28
+        ldo R%s_58(%r28), %r28
         ldo -4(%r30), %r30
         stw %r28 -> 0(%r30)
-        ldil L%s_45, %r28
-        ldo R%s_45(%r28), %r28
+        ldil L%s_59, %r28
+        ldo R%s_59(%r28), %r28
         ldo -4(%r30), %r30
         stw %r28 -> 0(%r30)
-        ldil L%s_46, %r28
-        ldo R%s_46(%r28), %r28
-        ldo -4(%r30), %r30
-        stw %r28 -> 0(%r30)
-        ldo 0(%r0), %r28
-        ldo -4(%r30), %r30
-        stw %r28 -> 0(%r30)
-        bl %r2, f_put
-        nop
-        ldo 20(%r30), %r30
-        ldil L%s_47, %r28
-        ldo R%s_47(%r28), %r28
-        ldo -4(%r30), %r30
-        stw %r28 -> 0(%r30)
-        ldil L%s_44, %r28
-        ldo R%s_44(%r28), %r28
-        ldo -4(%r30), %r30
-        stw %r28 -> 0(%r30)
-        ldil L%s_48, %r28
-        ldo R%s_48(%r28), %r28
-        ldo -4(%r30), %r30
-        stw %r28 -> 0(%r30)
-        ldil L%s_49, %r28
-        ldo R%s_49(%r28), %r28
+        ldil L%s_60, %r28
+        ldo R%s_60(%r28), %r28
         ldo -4(%r30), %r30
         stw %r28 -> 0(%r30)
         ldo 0(%r0), %r28
@@ -3432,16 +4465,38 @@ f_main:
         bl %r2, f_put
         nop
         ldo 20(%r30), %r30
-        ldil L%s_50, %r28
-        ldo R%s_50(%r28), %r28
+        ldil L%s_61, %r28
+        ldo R%s_61(%r28), %r28
         ldo -4(%r30), %r30
         stw %r28 -> 0(%r30)
-        ldil L%s_51, %r28
-        ldo R%s_51(%r28), %r28
+        ldil L%s_58, %r28
+        ldo R%s_58(%r28), %r28
         ldo -4(%r30), %r30
         stw %r28 -> 0(%r30)
-        ldil L%s_52, %r28
-        ldo R%s_52(%r28), %r28
+        ldil L%s_62, %r28
+        ldo R%s_62(%r28), %r28
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        ldil L%s_63, %r28
+        ldo R%s_63(%r28), %r28
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        ldo 0(%r0), %r28
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        bl %r2, f_put
+        nop
+        ldo 20(%r30), %r30
+        ldil L%s_64, %r28
+        ldo R%s_64(%r28), %r28
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        ldil L%s_65, %r28
+        ldo R%s_65(%r28), %r28
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        ldil L%s_66, %r28
+        ldo R%s_66(%r28), %r28
         ldo -4(%r30), %r30
         stw %r28 -> 0(%r30)
         ldo 0(%r0), %r28
@@ -3454,16 +4509,16 @@ f_main:
         bl %r2, f_put
         nop
         ldo 20(%r30), %r30
-        ldil L%s_53, %r28
-        ldo R%s_53(%r28), %r28
+        ldil L%s_67, %r28
+        ldo R%s_67(%r28), %r28
         ldo -4(%r30), %r30
         stw %r28 -> 0(%r30)
-        ldil L%s_51, %r28
-        ldo R%s_51(%r28), %r28
+        ldil L%s_65, %r28
+        ldo R%s_65(%r28), %r28
         ldo -4(%r30), %r30
         stw %r28 -> 0(%r30)
-        ldil L%s_54, %r28
-        ldo R%s_54(%r28), %r28
+        ldil L%s_68, %r28
+        ldo R%s_68(%r28), %r28
         ldo -4(%r30), %r30
         stw %r28 -> 0(%r30)
         ldo 0(%r0), %r28
@@ -3476,16 +4531,16 @@ f_main:
         bl %r2, f_put
         nop
         ldo 20(%r30), %r30
-        ldil L%s_55, %r28
-        ldo R%s_55(%r28), %r28
+        ldil L%s_69, %r28
+        ldo R%s_69(%r28), %r28
         ldo -4(%r30), %r30
         stw %r28 -> 0(%r30)
-        ldil L%s_51, %r28
-        ldo R%s_51(%r28), %r28
+        ldil L%s_65, %r28
+        ldo R%s_65(%r28), %r28
         ldo -4(%r30), %r30
         stw %r28 -> 0(%r30)
-        ldil L%s_56, %r28
-        ldo R%s_56(%r28), %r28
+        ldil L%s_70, %r28
+        ldo R%s_70(%r28), %r28
         ldo -4(%r30), %r30
         stw %r28 -> 0(%r30)
         ldo 0(%r0), %r28
@@ -3498,16 +4553,16 @@ f_main:
         bl %r2, f_put
         nop
         ldo 20(%r30), %r30
-        ldil L%s_57, %r28
-        ldo R%s_57(%r28), %r28
+        ldil L%s_71, %r28
+        ldo R%s_71(%r28), %r28
         ldo -4(%r30), %r30
         stw %r28 -> 0(%r30)
-        ldil L%s_51, %r28
-        ldo R%s_51(%r28), %r28
+        ldil L%s_65, %r28
+        ldo R%s_65(%r28), %r28
         ldo -4(%r30), %r30
         stw %r28 -> 0(%r30)
-        ldil L%s_58, %r28
-        ldo R%s_58(%r28), %r28
+        ldil L%s_72, %r28
+        ldo R%s_72(%r28), %r28
         ldo -4(%r30), %r30
         stw %r28 -> 0(%r30)
         ldo 0(%r0), %r28
@@ -3520,16 +4575,16 @@ f_main:
         bl %r2, f_put
         nop
         ldo 20(%r30), %r30
-        ldil L%s_59, %r28
-        ldo R%s_59(%r28), %r28
+        ldil L%s_73, %r28
+        ldo R%s_73(%r28), %r28
         ldo -4(%r30), %r30
         stw %r28 -> 0(%r30)
-        ldil L%s_51, %r28
-        ldo R%s_51(%r28), %r28
+        ldil L%s_65, %r28
+        ldo R%s_65(%r28), %r28
         ldo -4(%r30), %r30
         stw %r28 -> 0(%r30)
-        ldil L%s_60, %r28
-        ldo R%s_60(%r28), %r28
+        ldil L%s_74, %r28
+        ldo R%s_74(%r28), %r28
         ldo -4(%r30), %r30
         stw %r28 -> 0(%r30)
         ldo 0(%r0), %r28
@@ -3542,16 +4597,16 @@ f_main:
         bl %r2, f_put
         nop
         ldo 20(%r30), %r30
-        ldil L%s_61, %r28
-        ldo R%s_61(%r28), %r28
+        ldil L%s_75, %r28
+        ldo R%s_75(%r28), %r28
         ldo -4(%r30), %r30
         stw %r28 -> 0(%r30)
-        ldil L%s_51, %r28
-        ldo R%s_51(%r28), %r28
+        ldil L%s_65, %r28
+        ldo R%s_65(%r28), %r28
         ldo -4(%r30), %r30
         stw %r28 -> 0(%r30)
-        ldil L%s_62, %r28
-        ldo R%s_62(%r28), %r28
+        ldil L%s_76, %r28
+        ldo R%s_76(%r28), %r28
         ldo -4(%r30), %r30
         stw %r28 -> 0(%r30)
         ldo 0(%r0), %r28
@@ -3564,16 +4619,16 @@ f_main:
         bl %r2, f_put
         nop
         ldo 20(%r30), %r30
-        ldil L%s_63, %r28
-        ldo R%s_63(%r28), %r28
+        ldil L%s_77, %r28
+        ldo R%s_77(%r28), %r28
         ldo -4(%r30), %r30
         stw %r28 -> 0(%r30)
-        ldil L%s_51, %r28
-        ldo R%s_51(%r28), %r28
+        ldil L%s_65, %r28
+        ldo R%s_65(%r28), %r28
         ldo -4(%r30), %r30
         stw %r28 -> 0(%r30)
-        ldil L%s_64, %r28
-        ldo R%s_64(%r28), %r28
+        ldil L%s_78, %r28
+        ldo R%s_78(%r28), %r28
         ldo -4(%r30), %r30
         stw %r28 -> 0(%r30)
         ldo 0(%r0), %r28
@@ -3586,16 +4641,16 @@ f_main:
         bl %r2, f_put
         nop
         ldo 20(%r30), %r30
-        ldil L%s_22, %r28
-        ldo R%s_22(%r28), %r28
-        ldo -4(%r30), %r30
-        stw %r28 -> 0(%r30)
-        ldil L%s_51, %r28
-        ldo R%s_51(%r28), %r28
+        ldil L%s_32, %r28
+        ldo R%s_32(%r28), %r28
         ldo -4(%r30), %r30
         stw %r28 -> 0(%r30)
         ldil L%s_65, %r28
         ldo R%s_65(%r28), %r28
+        ldo -4(%r30), %r30
+        stw %r28 -> 0(%r30)
+        ldil L%s_79, %r28
+        ldo R%s_79(%r28), %r28
         ldo -4(%r30), %r30
         stw %r28 -> 0(%r30)
         ldo 0(%r0), %r28
@@ -3610,8 +4665,8 @@ f_main:
         ldo 20(%r30), %r30
         bl %r2, f_nl
         nop
-        ldil L%s_66, %r28
-        ldo R%s_66(%r28), %r28
+        ldil L%s_80, %r28
+        ldo R%s_80(%r28), %r28
         ldo -4(%r30), %r30
         stw %r28 -> 0(%r30)
         bl %r2, f_puts
@@ -3624,8 +4679,8 @@ f_main:
         bl %r2, f_say
         nop
         ldo 4(%r30), %r30
-        ldil L%s_67, %r28
-        ldo R%s_67(%r28), %r28
+        ldil L%s_81, %r28
+        ldo R%s_81(%r28), %r28
         ldo -4(%r30), %r30
         stw %r28 -> 0(%r30)
         bl %r2, f_puts
@@ -3639,8 +4694,8 @@ f_main:
         bl %r2, f_putn
         nop
         ldo 4(%r30), %r30
-        ldil L%s_68, %r28
-        ldo R%s_68(%r28), %r28
+        ldil L%s_82, %r28
+        ldo R%s_82(%r28), %r28
         ldo -4(%r30), %r30
         stw %r28 -> 0(%r30)
         bl %r2, f_say
@@ -3648,9 +4703,9 @@ f_main:
         ldo 4(%r30), %r30
         bl %r2, f_selftest
         nop
-L135:
-        ldil L%s_69, %r28
-        ldo R%s_69(%r28), %r28
+L178:
+        ldil L%s_83, %r28
+        ldo R%s_83(%r28), %r28
         ldo -4(%r30), %r30
         stw %r28 -> 0(%r30)
         bl %r2, f_puts
@@ -3669,16 +4724,16 @@ L135:
         comclr,<> %r29, %r1, %r28
         ldo 1(%r0), %r28
         comclr,<> %r28, %r0, %r0
-        b L137
+        b L180
         nop
-        b L136
+        b L179
         nop
-L137:
-        b L135
+L180:
+        b L178
         nop
-L136:
-        ldil L%s_70, %r28
-        ldo R%s_70(%r28), %r28
+L179:
+        ldil L%s_84, %r28
+        ldo R%s_84(%r28), %r28
         ldo -4(%r30), %r30
         stw %r28 -> 0(%r30)
         bl %r2, f_say
@@ -3744,106 +4799,134 @@ s_18:
 s_19:
         .ascii ", ~12 = "; .byte 0
 s_20:
-        .ascii "  "; .byte 0
+        .ascii "This machine runs code only from where nothing can be written: no object can come later."; .byte 0
 s_21:
-        .ascii "Self-test: every program of the cabinet is called."; .byte 0
+        .ascii "An object that comes now is to lie at "; .byte 0
 s_22:
-        .ascii "echo"; .byte 0
+        .ascii "; "; .byte 0
 s_23:
-        .byte 0
+        .ascii " bytes are free."; .byte 0
 s_24:
-        .ascii "help"; .byte 0
+        .ascii "Send the object: two hex letters a byte, a full stop after the last."; .byte 0
 s_25:
-        .ascii "list            the objects of the cabinet"; .byte 0
+        .ascii "That was too short to be an object."; .byte 0
 s_26:
-        .ascii "show NAME       the DATA of an object, if it is a text"; .byte 0
+        .ascii "Not taken: not an object made for this machine and this place (ask `room`), or the cabinet is full."; .byte 0
 s_27:
-        .ascii "meta NAME       its META"; .byte 0
+        .ascii "Taken into the cabinet: "; .byte 0
 s_28:
-        .ascii "NAME [text]     the object called through its socket (also: run NAME)"; .byte 0
+        .ascii ", "; .byte 0
 s_29:
-        .ascii "selftest        every program called"; .byte 0
+        .ascii " bytes."; .byte 0
 s_30:
-        .ascii "off             the machine stops"; .byte 0
+        .ascii "  "; .byte 0
 s_31:
-        .ascii "list"; .byte 0
+        .ascii "Self-test: every program of the cabinet is called."; .byte 0
 s_32:
-        .ascii "selftest"; .byte 0
+        .ascii "echo"; .byte 0
 s_33:
-        .ascii "off"; .byte 0
+        .byte 0
 s_34:
-        .ascii "show"; .byte 0
+        .ascii "help"; .byte 0
 s_35:
-        .ascii "meta"; .byte 0
+        .ascii "list            the objects of the cabinet"; .byte 0
 s_36:
-        .ascii "No such object in the cabinet."; .byte 0
+        .ascii "show NAME       the DATA of an object, if it is a text"; .byte 0
 s_37:
-        .ascii "name:"; .byte 0
+        .ascii "meta NAME       its META"; .byte 0
 s_38:
-        .ascii "  type:"; .byte 0
+        .ascii "NAME [text]     the object called through its socket (also: run NAME)"; .byte 0
 s_39:
-        .ascii "  what:"; .byte 0
+        .ascii "selftest        every program called"; .byte 0
 s_40:
-        .ascii "That object has no text as DATA (it is a program: type its name)."; .byte 0
+        .ascii "room            where an object that comes later is to lie"; .byte 0
 s_41:
-        .ascii "run"; .byte 0
+        .ascii "load            an object taken from the serial line into the cabinet"; .byte 0
 s_42:
-        .ascii "Not a word of the shell and not an object of the cabinet ('help' lists the words)."; .byte 0
+        .ascii "off             the machine stops"; .byte 0
 s_43:
-        .ascii "readme"; .byte 0
+        .ascii "list"; .byte 0
 s_44:
-        .ascii "text"; .byte 0
+        .ascii "selftest"; .byte 0
 s_45:
-        .ascii "what this is"; .byte 0
+        .ascii "off"; .byte 0
 s_46:
-        .ascii "The seed of NinuxOS: a cabinet of objects and a shell, from one source, on this machine."; .byte 0
+        .ascii "room"; .byte 0
 s_47:
-        .ascii "rules"; .byte 0
+        .ascii "load"; .byte 0
 s_48:
-        .ascii "the rules of the system"; .byte 0
+        .ascii "show"; .byte 0
 s_49:
-        .ascii "Objects, not files. Open by presumption. Nothing between the user and what the machine can do."; .byte 0
+        .ascii "meta"; .byte 0
 s_50:
-        .ascii "hello"; .byte 0
+        .ascii "No such object in the cabinet."; .byte 0
 s_51:
-        .ascii "app"; .byte 0
+        .ascii "name:"; .byte 0
 s_52:
-        .ascii "a greeting"; .byte 0
+        .ascii "  type:"; .byte 0
 s_53:
-        .ascii "primes"; .byte 0
+        .ascii "  what:"; .byte 0
 s_54:
-        .ascii "the primes below 100"; .byte 0
+        .ascii "That object has no text as DATA (it is a program: type its name)."; .byte 0
 s_55:
-        .ascii "fib"; .byte 0
+        .ascii "run"; .byte 0
 s_56:
-        .ascii "23 numbers of Fibonacci"; .byte 0
+        .ascii "Not a word of the shell and not an object of the cabinet ('help' lists the words)."; .byte 0
 s_57:
-        .ascii "total"; .byte 0
+        .ascii "readme"; .byte 0
 s_58:
-        .ascii "1 + 2 + ... + 100"; .byte 0
+        .ascii "text"; .byte 0
 s_59:
-        .ascii "hanoi"; .byte 0
+        .ascii "what this is"; .byte 0
 s_60:
-        .ascii "ten discs moved, the moves counted"; .byte 0
+        .ascii "The seed of NinuxOS: a cabinet of objects and a shell, from one source, on this machine."; .byte 0
 s_61:
-        .ascii "sort"; .byte 0
+        .ascii "rules"; .byte 0
 s_62:
-        .ascii "the letters of a text put in order"; .byte 0
+        .ascii "the rules of the system"; .byte 0
 s_63:
-        .ascii "bits"; .byte 0
+        .ascii "Objects, not files. Open by presumption. Nothing between the user and what the machine can do."; .byte 0
 s_64:
-        .ascii "the word of this machine and its arithmetic"; .byte 0
+        .ascii "hello"; .byte 0
 s_65:
-        .ascii "what was typed, said back"; .byte 0
+        .ascii "app"; .byte 0
 s_66:
-        .ascii "NinuxOS seed 0.1 - Functional Objects (DATA + META + SOCKETS) on "; .byte 0
+        .ascii "a greeting"; .byte 0
 s_67:
-        .ascii "Cabinet: "; .byte 0
+        .ascii "primes"; .byte 0
 s_68:
-        .ascii " objects. Type 'help'."; .byte 0
+        .ascii "the primes below 100"; .byte 0
 s_69:
-        .ascii "ninux> "; .byte 0
+        .ascii "fib"; .byte 0
 s_70:
+        .ascii "23 numbers of Fibonacci"; .byte 0
+s_71:
+        .ascii "total"; .byte 0
+s_72:
+        .ascii "1 + 2 + ... + 100"; .byte 0
+s_73:
+        .ascii "hanoi"; .byte 0
+s_74:
+        .ascii "ten discs moved, the moves counted"; .byte 0
+s_75:
+        .ascii "sort"; .byte 0
+s_76:
+        .ascii "the letters of a text put in order"; .byte 0
+s_77:
+        .ascii "bits"; .byte 0
+s_78:
+        .ascii "the word of this machine and its arithmetic"; .byte 0
+s_79:
+        .ascii "what was typed, said back"; .byte 0
+s_80:
+        .ascii "NinuxOS seed 0.2 - Functional Objects (DATA + META + SOCKETS) on "; .byte 0
+s_81:
+        .ascii "Cabinet: "; .byte 0
+s_82:
+        .ascii " objects. Type 'help'."; .byte 0
+s_83:
+        .ascii "ninux> "; .byte 0
+s_84:
         .ascii "The machine stops."; .byte 0
         .balign 8
 load_end:
@@ -3852,7 +4935,9 @@ load_end:
 b_CAB: .skip 320
 b_LINE: .skip 80
 b_WORK: .skip 32
+b_SLOTS: .skip 262144
 g_COUNT: .skip 8
 g_MOVES: .skip 8
+g_USED: .skip 8
 boot_stack: .skip 65536
 boot_stack_top: .skip 0

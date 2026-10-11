@@ -1656,6 +1656,880 @@ f_echo:
         mv ra, t0
         addi sp, sp, 8
         ret
+f_free_place:
+        addi sp, sp, -8
+        mv t0, ra
+        sw t0, 4(sp)
+        sw s0, 0(sp)
+        mv s0, sp
+        la a0, b_SLOTS
+        
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        la t0, g_USED
+        
+        lw a0, 0(t0)
+        lw a1, 0(sp)
+        addi sp, sp, 4
+        add a0, a1, a0
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        li a0, 15
+        lw a1, 0(sp)
+        addi sp, sp, 4
+        add a0, a1, a0
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        li a0, -16
+        lw a1, 0(sp)
+        addi sp, sp, 4
+        and a0, a1, a0
+        mv sp, s0
+        lw s0, 0(sp)
+        lw t0, 4(sp)
+        mv ra, t0
+        addi sp, sp, 8
+        ret
+        li a0, 0
+        mv sp, s0
+        lw s0, 0(sp)
+        lw t0, 4(sp)
+        mv ra, t0
+        addi sp, sp, 8
+        ret
+f_room:
+        addi sp, sp, -8
+        mv t0, ra
+        sw t0, 4(sp)
+        sw s0, 0(sp)
+        mv s0, sp
+        lui a0, 0x40
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        li a0, 256
+        lw a1, 0(sp)
+        addi sp, sp, 4
+        slt a0, a1, a0
+        bnez a0, . + 8
+        j L60
+        la a0, s_20
+        
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        call f_say
+        addi sp, sp, 4
+        li a0, 0
+        mv sp, s0
+        lw s0, 0(sp)
+        lw t0, 4(sp)
+        mv ra, t0
+        addi sp, sp, 8
+        ret
+L60:
+        la a0, s_21
+        
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        call f_puts
+        addi sp, sp, 4
+        call f_free_place
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        call f_putn
+        addi sp, sp, 4
+        la a0, s_22
+        
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        call f_puts
+        addi sp, sp, 4
+        la a0, b_SLOTS
+        
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        lui a0, 0x40
+        lw a1, 0(sp)
+        addi sp, sp, 4
+        add a0, a1, a0
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        call f_free_place
+        lw a1, 0(sp)
+        addi sp, sp, 4
+        sub a0, a1, a0
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        call f_putn
+        addi sp, sp, 4
+        la a0, s_23
+        
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        call f_say
+        addi sp, sp, 4
+        li a0, 0
+        mv sp, s0
+        lw s0, 0(sp)
+        lw t0, 4(sp)
+        mv ra, t0
+        addi sp, sp, 8
+        ret
+        li a0, 0
+        mv sp, s0
+        lw s0, 0(sp)
+        lw t0, 4(sp)
+        mv ra, t0
+        addi sp, sp, 8
+        ret
+f_hexin:
+        addi sp, sp, -8
+        mv t0, ra
+        sw t0, 4(sp)
+        sw s0, 0(sp)
+        mv s0, sp
+        addi sp, sp, -16
+        li a0, 0
+        sw a0, -4(s0)
+        li a0, 0
+        sw a0, -8(s0)
+L62:
+        lw a0, -8(s0)
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        li a0, 2
+        lw a1, 0(sp)
+        addi sp, sp, 4
+        slt a0, a1, a0
+        bnez a0, . + 8
+        j L63
+        call f___getc
+        sw a0, -12(s0)
+        lw a0, -12(s0)
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        li a0, 0
+        lw a1, 0(sp)
+        addi sp, sp, 4
+        slt a0, a1, a0
+        bnez a0, . + 8
+        j L64
+        j L62
+L64:
+        li a0, -1
+        sw a0, -16(s0)
+        lw a0, -12(s0)
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        li a0, 48
+        lw a1, 0(sp)
+        addi sp, sp, 4
+        slt a0, a1, a0
+        xori a0, a0, 1
+        bnez a0, . + 8
+        j L68
+        lw a0, -12(s0)
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        li a0, 57
+        lw a1, 0(sp)
+        addi sp, sp, 4
+        slt a0, a0, a1
+        xori a0, a0, 1
+L68:
+        bnez a0, . + 8
+        j L66
+        lw a0, -12(s0)
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        li a0, 48
+        lw a1, 0(sp)
+        addi sp, sp, 4
+        sub a0, a1, a0
+        sw a0, -16(s0)
+        j L67
+L66:
+        lw a0, -12(s0)
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        li a0, 97
+        lw a1, 0(sp)
+        addi sp, sp, 4
+        slt a0, a1, a0
+        xori a0, a0, 1
+        bnez a0, . + 8
+        j L71
+        lw a0, -12(s0)
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        li a0, 102
+        lw a1, 0(sp)
+        addi sp, sp, 4
+        slt a0, a0, a1
+        xori a0, a0, 1
+L71:
+        bnez a0, . + 8
+        j L69
+        lw a0, -12(s0)
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        li a0, 87
+        lw a1, 0(sp)
+        addi sp, sp, 4
+        sub a0, a1, a0
+        sw a0, -16(s0)
+        j L70
+L69:
+        lw a0, -12(s0)
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        li a0, 65
+        lw a1, 0(sp)
+        addi sp, sp, 4
+        slt a0, a1, a0
+        xori a0, a0, 1
+        bnez a0, . + 8
+        j L74
+        lw a0, -12(s0)
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        li a0, 70
+        lw a1, 0(sp)
+        addi sp, sp, 4
+        slt a0, a0, a1
+        xori a0, a0, 1
+L74:
+        bnez a0, . + 8
+        j L72
+        lw a0, -12(s0)
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        li a0, 55
+        lw a1, 0(sp)
+        addi sp, sp, 4
+        sub a0, a1, a0
+        sw a0, -16(s0)
+        j L73
+L72:
+        lw a0, -12(s0)
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        li a0, 46
+        lw a1, 0(sp)
+        addi sp, sp, 4
+        sub a0, a1, a0
+        seqz a0, a0
+        bnez a0, . + 8
+        j L75
+        li a0, -1
+        mv sp, s0
+        lw s0, 0(sp)
+        lw t0, 4(sp)
+        mv ra, t0
+        addi sp, sp, 8
+        ret
+L75:
+L73:
+L70:
+L67:
+        lw a0, -16(s0)
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        li a0, 0
+        lw a1, 0(sp)
+        addi sp, sp, 4
+        slt a0, a1, a0
+        xori a0, a0, 1
+        bnez a0, . + 8
+        j L77
+        lw a0, -4(s0)
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        li a0, 16
+        lw a1, 0(sp)
+        addi sp, sp, 4
+        mul a0, a1, a0
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        lw a0, -16(s0)
+        lw a1, 0(sp)
+        addi sp, sp, 4
+        add a0, a1, a0
+        sw a0, -4(s0)
+        lw a0, -8(s0)
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        li a0, 1
+        lw a1, 0(sp)
+        addi sp, sp, 4
+        add a0, a1, a0
+        sw a0, -8(s0)
+L77:
+        j L62
+L63:
+        lw a0, -4(s0)
+        mv sp, s0
+        lw s0, 0(sp)
+        lw t0, 4(sp)
+        mv ra, t0
+        addi sp, sp, 8
+        ret
+        li a0, 0
+        mv sp, s0
+        lw s0, 0(sp)
+        lw t0, 4(sp)
+        mv ra, t0
+        addi sp, sp, 8
+        ret
+f_load:
+        addi sp, sp, -8
+        mv t0, ra
+        sw t0, 4(sp)
+        sw s0, 0(sp)
+        mv s0, sp
+        addi sp, sp, -28
+        lui a0, 0x40
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        li a0, 256
+        lw a1, 0(sp)
+        addi sp, sp, 4
+        slt a0, a1, a0
+        bnez a0, . + 8
+        j L79
+        call f_room
+        mv sp, s0
+        lw s0, 0(sp)
+        lw t0, 4(sp)
+        mv ra, t0
+        addi sp, sp, 8
+        ret
+L79:
+        call f_free_place
+        sw a0, -4(s0)
+        li a0, 40
+        sw a0, -8(s0)
+        la a0, s_24
+        
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        call f_say
+        addi sp, sp, 4
+        li a0, 0
+        sw a0, -12(s0)
+L81:
+        lw a0, -12(s0)
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        lw a0, -8(s0)
+        lw a1, 0(sp)
+        addi sp, sp, 4
+        slt a0, a1, a0
+        bnez a0, . + 8
+        j L82
+        call f_hexin
+        sw a0, -28(s0)
+        lw a0, -28(s0)
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        li a0, 0
+        lw a1, 0(sp)
+        addi sp, sp, 4
+        slt a0, a1, a0
+        bnez a0, . + 8
+        j L83
+        la a0, s_25
+        
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        call f_say
+        addi sp, sp, 4
+        li a0, 0
+        mv sp, s0
+        lw s0, 0(sp)
+        lw t0, 4(sp)
+        mv ra, t0
+        addi sp, sp, 8
+        ret
+L83:
+        lw a0, -4(s0)
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        lw a0, -12(s0)
+        lw a1, 0(sp)
+        addi sp, sp, 4
+        add a0, a1, a0
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        lw a0, -28(s0)
+        lw a1, 0(sp)
+        addi sp, sp, 4
+        sb a0, 0(a1)
+        lw a0, -12(s0)
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        li a0, 1
+        lw a1, 0(sp)
+        addi sp, sp, 4
+        add a0, a1, a0
+        sw a0, -12(s0)
+        j L81
+L82:
+        lw a0, -4(s0)
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        li a0, 8
+        lw a1, 0(sp)
+        addi sp, sp, 4
+        add a0, a1, a0
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        li a0, 4
+        lw a1, 0(sp)
+        addi sp, sp, 4
+        add a0, a1, a0
+        lw a0, 0(a0)
+        sw a0, -16(s0)
+        lw a0, -4(s0)
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        li a0, 8
+        lw a1, 0(sp)
+        addi sp, sp, 4
+        add a0, a1, a0
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        li a0, 8
+        lw a1, 0(sp)
+        addi sp, sp, 4
+        add a0, a1, a0
+        lw a0, 0(a0)
+        sw a0, -20(s0)
+        lw a0, -4(s0)
+        lbu a0, 0(a0)
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        li a0, 79
+        lw a1, 0(sp)
+        addi sp, sp, 4
+        sub a0, a1, a0
+        seqz a0, a0
+        bnez a0, . + 8
+        j L85
+        lw a0, -4(s0)
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        li a0, 1
+        lw a1, 0(sp)
+        addi sp, sp, 4
+        add a0, a1, a0
+        lbu a0, 0(a0)
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        li a0, 77
+        lw a1, 0(sp)
+        addi sp, sp, 4
+        sub a0, a1, a0
+        seqz a0, a0
+        bnez a0, . + 8
+        j L85
+        lw a0, -4(s0)
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        li a0, 2
+        lw a1, 0(sp)
+        addi sp, sp, 4
+        add a0, a1, a0
+        lbu a0, 0(a0)
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        li a0, 83
+        lw a1, 0(sp)
+        addi sp, sp, 4
+        sub a0, a1, a0
+        seqz a0, a0
+        bnez a0, . + 8
+        j L85
+        lw a0, -4(s0)
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        li a0, 3
+        lw a1, 0(sp)
+        addi sp, sp, 4
+        add a0, a1, a0
+        lbu a0, 0(a0)
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        li a0, 65
+        lw a1, 0(sp)
+        addi sp, sp, 4
+        sub a0, a1, a0
+        seqz a0, a0
+        bnez a0, . + 8
+        j L85
+        lw a0, -4(s0)
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        li a0, 4
+        lw a1, 0(sp)
+        addi sp, sp, 4
+        add a0, a1, a0
+        lbu a0, 0(a0)
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        li a0, 4
+        lw a1, 0(sp)
+        addi sp, sp, 4
+        sub a0, a1, a0
+        seqz a0, a0
+L85:
+        sw a0, -24(s0)
+        lw a0, -24(s0)
+        bnez a0, . + 8
+        j L86
+        lw a0, -4(s0)
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        li a0, 8
+        lw a1, 0(sp)
+        addi sp, sp, 4
+        add a0, a1, a0
+        lw a0, 0(a0)
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        lw a0, -4(s0)
+        lw a1, 0(sp)
+        addi sp, sp, 4
+        sub a0, a1, a0
+        seqz a0, a0
+        bnez a0, . + 8
+        j L86
+        lw a0, -16(s0)
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        lw a0, -8(s0)
+        lw a1, 0(sp)
+        addi sp, sp, 4
+        slt a0, a1, a0
+        xori a0, a0, 1
+        bnez a0, . + 8
+        j L86
+        lw a0, -20(s0)
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        lw a0, -16(s0)
+        lw a1, 0(sp)
+        addi sp, sp, 4
+        slt a0, a1, a0
+        xori a0, a0, 1
+        bnez a0, . + 8
+        j L86
+        lw a0, -20(s0)
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        la a0, b_SLOTS
+        
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        lui a0, 0x40
+        lw a1, 0(sp)
+        addi sp, sp, 4
+        add a0, a1, a0
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        lw a0, -4(s0)
+        lw a1, 0(sp)
+        addi sp, sp, 4
+        sub a0, a1, a0
+        lw a1, 0(sp)
+        addi sp, sp, 4
+        slt a0, a0, a1
+        xori a0, a0, 1
+        bnez a0, . + 8
+        j L86
+        la t0, g_COUNT
+        
+        lw a0, 0(t0)
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        li a0, 16
+        lw a1, 0(sp)
+        addi sp, sp, 4
+        slt a0, a1, a0
+L86:
+        sw a0, -24(s0)
+L87:
+        call f_hexin
+        sw a0, -28(s0)
+        lw a0, -28(s0)
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        li a0, 0
+        lw a1, 0(sp)
+        addi sp, sp, 4
+        slt a0, a1, a0
+        bnez a0, . + 8
+        j L89
+        j L88
+L89:
+        lw a0, -24(s0)
+        bnez a0, . + 8
+        j L93
+        lw a0, -12(s0)
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        lw a0, -16(s0)
+        lw a1, 0(sp)
+        addi sp, sp, 4
+        slt a0, a1, a0
+L93:
+        bnez a0, . + 8
+        j L91
+        lw a0, -4(s0)
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        lw a0, -12(s0)
+        lw a1, 0(sp)
+        addi sp, sp, 4
+        add a0, a1, a0
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        lw a0, -28(s0)
+        lw a1, 0(sp)
+        addi sp, sp, 4
+        sb a0, 0(a1)
+L91:
+        lw a0, -12(s0)
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        li a0, 1
+        lw a1, 0(sp)
+        addi sp, sp, 4
+        add a0, a1, a0
+        sw a0, -12(s0)
+        j L87
+L88:
+        lw a0, -24(s0)
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        li a0, 0
+        lw a1, 0(sp)
+        addi sp, sp, 4
+        sub a0, a1, a0
+        seqz a0, a0
+        beqz a0, . + 8
+        j L96
+        lw a0, -12(s0)
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        lw a0, -16(s0)
+        lw a1, 0(sp)
+        addi sp, sp, 4
+        sub a0, a1, a0
+        snez a0, a0
+L96:
+        bnez a0, . + 8
+        j L94
+        la a0, s_26
+        
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        call f_say
+        addi sp, sp, 4
+        li a0, 0
+        mv sp, s0
+        lw s0, 0(sp)
+        lw t0, 4(sp)
+        mv ra, t0
+        addi sp, sp, 8
+        ret
+L94:
+L97:
+        lw a0, -12(s0)
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        lw a0, -20(s0)
+        lw a1, 0(sp)
+        addi sp, sp, 4
+        slt a0, a1, a0
+        bnez a0, . + 8
+        j L98
+        lw a0, -4(s0)
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        lw a0, -12(s0)
+        lw a1, 0(sp)
+        addi sp, sp, 4
+        add a0, a1, a0
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        li a0, 0
+        lw a1, 0(sp)
+        addi sp, sp, 4
+        sb a0, 0(a1)
+        lw a0, -12(s0)
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        li a0, 1
+        lw a1, 0(sp)
+        addi sp, sp, 4
+        add a0, a1, a0
+        sw a0, -12(s0)
+        j L97
+L98:
+        lw a0, -4(s0)
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        li a0, 8
+        lw a1, 0(sp)
+        addi sp, sp, 4
+        add a0, a1, a0
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        li a0, 16
+        lw a1, 0(sp)
+        addi sp, sp, 4
+        add a0, a1, a0
+        lw a0, 0(a0)
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        lw a0, -4(s0)
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        li a0, 8
+        lw a1, 0(sp)
+        addi sp, sp, 4
+        add a0, a1, a0
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        li a0, 20
+        lw a1, 0(sp)
+        addi sp, sp, 4
+        add a0, a1, a0
+        lw a0, 0(a0)
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        lw a0, -4(s0)
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        li a0, 8
+        lw a1, 0(sp)
+        addi sp, sp, 4
+        add a0, a1, a0
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        li a0, 24
+        lw a1, 0(sp)
+        addi sp, sp, 4
+        add a0, a1, a0
+        lw a0, 0(a0)
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        lw a0, -4(s0)
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        li a0, 8
+        lw a1, 0(sp)
+        addi sp, sp, 4
+        add a0, a1, a0
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        li a0, 28
+        lw a1, 0(sp)
+        addi sp, sp, 4
+        add a0, a1, a0
+        lw a0, 0(a0)
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        lw a0, -4(s0)
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        li a0, 8
+        lw a1, 0(sp)
+        addi sp, sp, 4
+        add a0, a1, a0
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        li a0, 12
+        lw a1, 0(sp)
+        addi sp, sp, 4
+        add a0, a1, a0
+        lw a0, 0(a0)
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        call f_put
+        addi sp, sp, 20
+        lw a0, -4(s0)
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        lw a0, -20(s0)
+        lw a1, 0(sp)
+        addi sp, sp, 4
+        add a0, a1, a0
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        la a0, b_SLOTS
+        
+        lw a1, 0(sp)
+        addi sp, sp, 4
+        sub a0, a1, a0
+        la t0, g_USED
+        
+        sw a0, 0(t0)
+        la a0, s_27
+        
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        call f_puts
+        addi sp, sp, 4
+        lw a0, -4(s0)
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        li a0, 8
+        lw a1, 0(sp)
+        addi sp, sp, 4
+        add a0, a1, a0
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        li a0, 16
+        lw a1, 0(sp)
+        addi sp, sp, 4
+        add a0, a1, a0
+        lw a0, 0(a0)
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        call f_puts
+        addi sp, sp, 4
+        la a0, s_28
+        
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        call f_puts
+        addi sp, sp, 4
+        lw a0, -16(s0)
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        call f_putn
+        addi sp, sp, 4
+        la a0, s_29
+        
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        call f_say
+        addi sp, sp, 4
+        li a0, 0
+        mv sp, s0
+        lw s0, 0(sp)
+        lw t0, 4(sp)
+        mv ra, t0
+        addi sp, sp, 8
+        ret
+        li a0, 0
+        mv sp, s0
+        lw s0, 0(sp)
+        lw t0, 4(sp)
+        mv ra, t0
+        addi sp, sp, 8
+        ret
 f_listing:
         addi sp, sp, -8
         mv t0, ra
@@ -1669,7 +2543,7 @@ f_listing:
         
         lw a0, 0(t0)
         sw a0, -12(s0)
-L60:
+L99:
         lw a0, -4(s0)
         addi sp, sp, -4
         sw a0, 0(sp)
@@ -1678,7 +2552,7 @@ L60:
         addi sp, sp, 4
         slt a0, a1, a0
         bnez a0, . + 8
-        j L62
+        j L101
         la a0, b_CAB
         
         addi sp, sp, -4
@@ -1700,7 +2574,7 @@ L60:
         addi sp, sp, 4
         add a0, a1, a0
         sw a0, -8(s0)
-        la a0, s_20
+        la a0, s_30
         
         addi sp, sp, -4
         sw a0, 0(sp)
@@ -1742,7 +2616,7 @@ L60:
         sw a0, 0(sp)
         call f_say
         addi sp, sp, 4
-L61:
+L100:
         lw a0, -4(s0)
         addi sp, sp, -4
         sw a0, 0(sp)
@@ -1751,8 +2625,8 @@ L61:
         addi sp, sp, 4
         add a0, a1, a0
         sw a0, -4(s0)
-        j L60
-L62:
+        j L99
+L101:
         li a0, 0
         mv sp, s0
         lw s0, 0(sp)
@@ -1774,7 +2648,7 @@ f_selftest:
         sw s0, 0(sp)
         mv s0, sp
         addi sp, sp, -12
-        la a0, s_21
+        la a0, s_31
         
         addi sp, sp, -4
         sw a0, 0(sp)
@@ -1786,7 +2660,7 @@ f_selftest:
         
         lw a0, 0(t0)
         sw a0, -12(s0)
-L63:
+L102:
         lw a0, -4(s0)
         addi sp, sp, -4
         sw a0, 0(sp)
@@ -1795,7 +2669,7 @@ L63:
         addi sp, sp, 4
         slt a0, a1, a0
         bnez a0, . + 8
-        j L65
+        j L104
         la a0, b_CAB
         
         addi sp, sp, -4
@@ -1833,12 +2707,12 @@ L63:
         sub a0, a1, a0
         snez a0, a0
         bnez a0, . + 8
-        j L68
+        j L107
         lw a0, -8(s0)
         lw a0, 0(a0)
         addi sp, sp, -4
         sw a0, 0(sp)
-        la a0, s_22
+        la a0, s_32
         
         addi sp, sp, -4
         sw a0, 0(sp)
@@ -1851,10 +2725,10 @@ L63:
         addi sp, sp, 4
         sub a0, a1, a0
         seqz a0, a0
-L68:
+L107:
         bnez a0, . + 8
-        j L66
-        la a0, s_20
+        j L105
+        la a0, s_30
         
         addi sp, sp, -4
         sw a0, 0(sp)
@@ -1872,14 +2746,14 @@ L68:
         lw a0, -8(s0)
         addi sp, sp, -4
         sw a0, 0(sp)
-        la a0, s_23
+        la a0, s_33
         
         addi sp, sp, -4
         sw a0, 0(sp)
         call f_run
         addi sp, sp, 8
-L66:
-L64:
+L105:
+L103:
         lw a0, -4(s0)
         addi sp, sp, -4
         sw a0, 0(sp)
@@ -1888,8 +2762,8 @@ L64:
         addi sp, sp, 4
         add a0, a1, a0
         sw a0, -4(s0)
-        j L63
-L65:
+        j L102
+L104:
         li a0, 0
         mv sp, s0
         lw s0, 0(sp)
@@ -1913,7 +2787,7 @@ f_readline:
         addi sp, sp, -8
         li a0, 0
         sw a0, -4(s0)
-L69:
+L108:
         call f___getc
         sw a0, -8(s0)
         lw a0, -8(s0)
@@ -1924,9 +2798,9 @@ L69:
         addi sp, sp, 4
         slt a0, a1, a0
         bnez a0, . + 8
-        j L71
-        j L69
-L71:
+        j L110
+        j L108
+L110:
         lw a0, -8(s0)
         addi sp, sp, -4
         sw a0, 0(sp)
@@ -1936,9 +2810,9 @@ L71:
         sub a0, a1, a0
         seqz a0, a0
         bnez a0, . + 8
-        j L73
-        j L70
-L73:
+        j L112
+        j L109
+L112:
         lw a0, -8(s0)
         addi sp, sp, -4
         sw a0, 0(sp)
@@ -1948,7 +2822,7 @@ L73:
         sub a0, a1, a0
         seqz a0, a0
         beqz a0, . + 8
-        j L77
+        j L116
         lw a0, -8(s0)
         addi sp, sp, -4
         sw a0, 0(sp)
@@ -1957,9 +2831,9 @@ L73:
         addi sp, sp, 4
         sub a0, a1, a0
         seqz a0, a0
-L77:
+L116:
         bnez a0, . + 8
-        j L75
+        j L114
         lw a0, -4(s0)
         addi sp, sp, -4
         sw a0, 0(sp)
@@ -1968,7 +2842,7 @@ L77:
         addi sp, sp, 4
         slt a0, a0, a1
         bnez a0, . + 8
-        j L78
+        j L117
         lw a0, -4(s0)
         addi sp, sp, -4
         sw a0, 0(sp)
@@ -1992,9 +2866,9 @@ L77:
         sw a0, 0(sp)
         call f___putc
         addi sp, sp, 4
-L78:
-        j L69
-L75:
+L117:
+        j L108
+L114:
         lw a0, -8(s0)
         addi sp, sp, -4
         sw a0, 0(sp)
@@ -2004,7 +2878,7 @@ L75:
         slt a0, a1, a0
         xori a0, a0, 1
         bnez a0, . + 8
-        j L82
+        j L121
         lw a0, -4(s0)
         addi sp, sp, -4
         sw a0, 0(sp)
@@ -2012,9 +2886,9 @@ L75:
         lw a1, 0(sp)
         addi sp, sp, 4
         slt a0, a1, a0
-L82:
+L121:
         bnez a0, . + 8
-        j L80
+        j L119
         la a0, b_LINE
         
         addi sp, sp, -4
@@ -2042,9 +2916,9 @@ L82:
         sw a0, 0(sp)
         call f___putc
         addi sp, sp, 4
-L80:
-        j L69
-L70:
+L119:
+        j L108
+L109:
         la a0, b_LINE
         
         addi sp, sp, -4
@@ -2084,7 +2958,7 @@ f_command:
         la a0, b_LINE
         
         sw a0, -4(s0)
-L83:
+L122:
         lw a0, -4(s0)
         lbu a0, 0(a0)
         addi sp, sp, -4
@@ -2095,7 +2969,7 @@ L83:
         sub a0, a1, a0
         snez a0, a0
         bnez a0, . + 8
-        j L85
+        j L124
         lw a0, -4(s0)
         lbu a0, 0(a0)
         addi sp, sp, -4
@@ -2105,9 +2979,9 @@ L83:
         addi sp, sp, 4
         sub a0, a1, a0
         snez a0, a0
-L85:
+L124:
         bnez a0, . + 8
-        j L84
+        j L123
         lw a0, -4(s0)
         addi sp, sp, -4
         sw a0, 0(sp)
@@ -2116,8 +2990,8 @@ L85:
         addi sp, sp, 4
         add a0, a1, a0
         sw a0, -4(s0)
-        j L83
-L84:
+        j L122
+L123:
         lw a0, -4(s0)
         lbu a0, 0(a0)
         addi sp, sp, -4
@@ -2128,7 +3002,7 @@ L84:
         sub a0, a1, a0
         seqz a0, a0
         bnez a0, . + 8
-        j L86
+        j L125
         lw a0, -4(s0)
         addi sp, sp, -4
         sw a0, 0(sp)
@@ -2144,7 +3018,7 @@ L84:
         addi sp, sp, 4
         add a0, a1, a0
         sw a0, -4(s0)
-L88:
+L127:
         lw a0, -4(s0)
         lbu a0, 0(a0)
         addi sp, sp, -4
@@ -2155,7 +3029,7 @@ L88:
         sub a0, a1, a0
         seqz a0, a0
         bnez a0, . + 8
-        j L89
+        j L128
         lw a0, -4(s0)
         addi sp, sp, -4
         sw a0, 0(sp)
@@ -2164,9 +3038,9 @@ L88:
         addi sp, sp, 4
         add a0, a1, a0
         sw a0, -4(s0)
-        j L88
-L89:
-L86:
+        j L127
+L128:
+L125:
         la a0, b_LINE
         
         lbu a0, 0(a0)
@@ -2178,7 +3052,7 @@ L86:
         sub a0, a1, a0
         seqz a0, a0
         bnez a0, . + 8
-        j L90
+        j L129
         li a0, 1
         mv sp, s0
         lw s0, 0(sp)
@@ -2186,125 +3060,7 @@ L86:
         mv ra, t0
         addi sp, sp, 8
         ret
-L90:
-        la a0, b_LINE
-        
-        addi sp, sp, -4
-        sw a0, 0(sp)
-        la a0, s_24
-        
-        addi sp, sp, -4
-        sw a0, 0(sp)
-        call f_same
-        addi sp, sp, 8
-        bnez a0, . + 8
-        j L92
-        la a0, s_25
-        
-        addi sp, sp, -4
-        sw a0, 0(sp)
-        call f_say
-        addi sp, sp, 4
-        la a0, s_26
-        
-        addi sp, sp, -4
-        sw a0, 0(sp)
-        call f_say
-        addi sp, sp, 4
-        la a0, s_27
-        
-        addi sp, sp, -4
-        sw a0, 0(sp)
-        call f_say
-        addi sp, sp, 4
-        la a0, s_28
-        
-        addi sp, sp, -4
-        sw a0, 0(sp)
-        call f_say
-        addi sp, sp, 4
-        la a0, s_29
-        
-        addi sp, sp, -4
-        sw a0, 0(sp)
-        call f_say
-        addi sp, sp, 4
-        la a0, s_30
-        
-        addi sp, sp, -4
-        sw a0, 0(sp)
-        call f_say
-        addi sp, sp, 4
-        li a0, 1
-        mv sp, s0
-        lw s0, 0(sp)
-        lw t0, 4(sp)
-        mv ra, t0
-        addi sp, sp, 8
-        ret
-L92:
-        la a0, b_LINE
-        
-        addi sp, sp, -4
-        sw a0, 0(sp)
-        la a0, s_31
-        
-        addi sp, sp, -4
-        sw a0, 0(sp)
-        call f_same
-        addi sp, sp, 8
-        bnez a0, . + 8
-        j L94
-        call f_listing
-        li a0, 1
-        mv sp, s0
-        lw s0, 0(sp)
-        lw t0, 4(sp)
-        mv ra, t0
-        addi sp, sp, 8
-        ret
-L94:
-        la a0, b_LINE
-        
-        addi sp, sp, -4
-        sw a0, 0(sp)
-        la a0, s_32
-        
-        addi sp, sp, -4
-        sw a0, 0(sp)
-        call f_same
-        addi sp, sp, 8
-        bnez a0, . + 8
-        j L96
-        call f_selftest
-        li a0, 1
-        mv sp, s0
-        lw s0, 0(sp)
-        lw t0, 4(sp)
-        mv ra, t0
-        addi sp, sp, 8
-        ret
-L96:
-        la a0, b_LINE
-        
-        addi sp, sp, -4
-        sw a0, 0(sp)
-        la a0, s_33
-        
-        addi sp, sp, -4
-        sw a0, 0(sp)
-        call f_same
-        addi sp, sp, 8
-        bnez a0, . + 8
-        j L98
-        li a0, 0
-        mv sp, s0
-        lw s0, 0(sp)
-        lw t0, 4(sp)
-        mv ra, t0
-        addi sp, sp, 8
-        ret
-L98:
+L129:
         la a0, b_LINE
         
         addi sp, sp, -4
@@ -2315,21 +3071,193 @@ L98:
         sw a0, 0(sp)
         call f_same
         addi sp, sp, 8
-        beqz a0, . + 8
-        j L102
+        bnez a0, . + 8
+        j L131
+        la a0, s_35
+        
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        call f_say
+        addi sp, sp, 4
+        la a0, s_36
+        
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        call f_say
+        addi sp, sp, 4
+        la a0, s_37
+        
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        call f_say
+        addi sp, sp, 4
+        la a0, s_38
+        
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        call f_say
+        addi sp, sp, 4
+        la a0, s_39
+        
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        call f_say
+        addi sp, sp, 4
+        la a0, s_40
+        
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        call f_say
+        addi sp, sp, 4
+        la a0, s_41
+        
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        call f_say
+        addi sp, sp, 4
+        la a0, s_42
+        
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        call f_say
+        addi sp, sp, 4
+        li a0, 1
+        mv sp, s0
+        lw s0, 0(sp)
+        lw t0, 4(sp)
+        mv ra, t0
+        addi sp, sp, 8
+        ret
+L131:
         la a0, b_LINE
         
         addi sp, sp, -4
         sw a0, 0(sp)
-        la a0, s_35
+        la a0, s_43
         
         addi sp, sp, -4
         sw a0, 0(sp)
         call f_same
         addi sp, sp, 8
-L102:
         bnez a0, . + 8
-        j L100
+        j L133
+        call f_listing
+        li a0, 1
+        mv sp, s0
+        lw s0, 0(sp)
+        lw t0, 4(sp)
+        mv ra, t0
+        addi sp, sp, 8
+        ret
+L133:
+        la a0, b_LINE
+        
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        la a0, s_44
+        
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        call f_same
+        addi sp, sp, 8
+        bnez a0, . + 8
+        j L135
+        call f_selftest
+        li a0, 1
+        mv sp, s0
+        lw s0, 0(sp)
+        lw t0, 4(sp)
+        mv ra, t0
+        addi sp, sp, 8
+        ret
+L135:
+        la a0, b_LINE
+        
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        la a0, s_45
+        
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        call f_same
+        addi sp, sp, 8
+        bnez a0, . + 8
+        j L137
+        li a0, 0
+        mv sp, s0
+        lw s0, 0(sp)
+        lw t0, 4(sp)
+        mv ra, t0
+        addi sp, sp, 8
+        ret
+L137:
+        la a0, b_LINE
+        
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        la a0, s_46
+        
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        call f_same
+        addi sp, sp, 8
+        bnez a0, . + 8
+        j L139
+        call f_room
+        li a0, 1
+        mv sp, s0
+        lw s0, 0(sp)
+        lw t0, 4(sp)
+        mv ra, t0
+        addi sp, sp, 8
+        ret
+L139:
+        la a0, b_LINE
+        
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        la a0, s_47
+        
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        call f_same
+        addi sp, sp, 8
+        bnez a0, . + 8
+        j L141
+        call f_load
+        li a0, 1
+        mv sp, s0
+        lw s0, 0(sp)
+        lw t0, 4(sp)
+        mv ra, t0
+        addi sp, sp, 8
+        ret
+L141:
+        la a0, b_LINE
+        
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        la a0, s_48
+        
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        call f_same
+        addi sp, sp, 8
+        beqz a0, . + 8
+        j L145
+        la a0, b_LINE
+        
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        la a0, s_49
+        
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        call f_same
+        addi sp, sp, 8
+L145:
+        bnez a0, . + 8
+        j L143
         lw a0, -4(s0)
         addi sp, sp, -4
         sw a0, 0(sp)
@@ -2345,28 +3273,28 @@ L102:
         sub a0, a1, a0
         seqz a0, a0
         bnez a0, . + 8
-        j L103
-        la a0, s_36
+        j L146
+        la a0, s_50
         
         addi sp, sp, -4
         sw a0, 0(sp)
         call f_say
         addi sp, sp, 4
-        j L104
-L103:
+        j L147
+L146:
         la a0, b_LINE
         
         addi sp, sp, -4
         sw a0, 0(sp)
-        la a0, s_35
+        la a0, s_49
         
         addi sp, sp, -4
         sw a0, 0(sp)
         call f_same
         addi sp, sp, 8
         bnez a0, . + 8
-        j L105
-        la a0, s_37
+        j L148
+        la a0, s_51
         
         addi sp, sp, -4
         sw a0, 0(sp)
@@ -2378,7 +3306,7 @@ L103:
         sw a0, 0(sp)
         call f_puts
         addi sp, sp, 4
-        la a0, s_38
+        la a0, s_52
         
         addi sp, sp, -4
         sw a0, 0(sp)
@@ -2396,7 +3324,7 @@ L103:
         sw a0, 0(sp)
         call f_puts
         addi sp, sp, 4
-        la a0, s_39
+        la a0, s_53
         
         addi sp, sp, -4
         sw a0, 0(sp)
@@ -2414,8 +3342,8 @@ L103:
         sw a0, 0(sp)
         call f_say
         addi sp, sp, 4
-        j L106
-L105:
+        j L149
+L148:
         lw a0, -12(s0)
         addi sp, sp, -4
         sw a0, 0(sp)
@@ -2432,15 +3360,15 @@ L105:
         sub a0, a1, a0
         seqz a0, a0
         bnez a0, . + 8
-        j L107
-        la a0, s_40
+        j L150
+        la a0, s_54
         
         addi sp, sp, -4
         sw a0, 0(sp)
         call f_say
         addi sp, sp, 4
-        j L108
-L107:
+        j L151
+L150:
         lw a0, -12(s0)
         addi sp, sp, -4
         sw a0, 0(sp)
@@ -2453,9 +3381,9 @@ L107:
         sw a0, 0(sp)
         call f_say
         addi sp, sp, 4
-L108:
-L106:
-L104:
+L151:
+L149:
+L147:
         li a0, 1
         mv sp, s0
         lw s0, 0(sp)
@@ -2463,7 +3391,7 @@ L104:
         mv ra, t0
         addi sp, sp, 8
         ret
-L100:
+L143:
         la a0, b_LINE
         
         sw a0, -8(s0)
@@ -2471,17 +3399,17 @@ L100:
         
         addi sp, sp, -4
         sw a0, 0(sp)
-        la a0, s_41
+        la a0, s_55
         
         addi sp, sp, -4
         sw a0, 0(sp)
         call f_same
         addi sp, sp, 8
         bnez a0, . + 8
-        j L109
+        j L152
         lw a0, -4(s0)
         sw a0, -8(s0)
-L111:
+L154:
         lw a0, -4(s0)
         lbu a0, 0(a0)
         addi sp, sp, -4
@@ -2492,7 +3420,7 @@ L111:
         sub a0, a1, a0
         snez a0, a0
         bnez a0, . + 8
-        j L113
+        j L156
         lw a0, -4(s0)
         lbu a0, 0(a0)
         addi sp, sp, -4
@@ -2502,9 +3430,9 @@ L111:
         addi sp, sp, 4
         sub a0, a1, a0
         snez a0, a0
-L113:
+L156:
         bnez a0, . + 8
-        j L112
+        j L155
         lw a0, -4(s0)
         addi sp, sp, -4
         sw a0, 0(sp)
@@ -2513,8 +3441,8 @@ L113:
         addi sp, sp, 4
         add a0, a1, a0
         sw a0, -4(s0)
-        j L111
-L112:
+        j L154
+L155:
         lw a0, -4(s0)
         lbu a0, 0(a0)
         addi sp, sp, -4
@@ -2525,7 +3453,7 @@ L112:
         sub a0, a1, a0
         seqz a0, a0
         bnez a0, . + 8
-        j L114
+        j L157
         lw a0, -4(s0)
         addi sp, sp, -4
         sw a0, 0(sp)
@@ -2541,8 +3469,8 @@ L112:
         addi sp, sp, 4
         add a0, a1, a0
         sw a0, -4(s0)
-L114:
-L109:
+L157:
+L152:
         lw a0, -8(s0)
         addi sp, sp, -4
         sw a0, 0(sp)
@@ -2558,8 +3486,8 @@ L109:
         sub a0, a1, a0
         seqz a0, a0
         bnez a0, . + 8
-        j L116
-        la a0, s_42
+        j L159
+        la a0, s_56
         
         addi sp, sp, -4
         sw a0, 0(sp)
@@ -2572,7 +3500,7 @@ L109:
         mv ra, t0
         addi sp, sp, 8
         ret
-L116:
+L159:
         lw a0, -12(s0)
         addi sp, sp, -4
         sw a0, 0(sp)
@@ -2601,40 +3529,19 @@ f_main:
         sw t0, 4(sp)
         sw s0, 0(sp)
         mv s0, sp
-        la a0, s_43
+        la a0, s_57
         
         addi sp, sp, -4
         sw a0, 0(sp)
-        la a0, s_44
+        la a0, s_58
         
         addi sp, sp, -4
         sw a0, 0(sp)
-        la a0, s_45
+        la a0, s_59
         
         addi sp, sp, -4
         sw a0, 0(sp)
-        la a0, s_46
-        
-        addi sp, sp, -4
-        sw a0, 0(sp)
-        li a0, 0
-        addi sp, sp, -4
-        sw a0, 0(sp)
-        call f_put
-        addi sp, sp, 20
-        la a0, s_47
-        
-        addi sp, sp, -4
-        sw a0, 0(sp)
-        la a0, s_44
-        
-        addi sp, sp, -4
-        sw a0, 0(sp)
-        la a0, s_48
-        
-        addi sp, sp, -4
-        sw a0, 0(sp)
-        la a0, s_49
+        la a0, s_60
         
         addi sp, sp, -4
         sw a0, 0(sp)
@@ -2643,15 +3550,36 @@ f_main:
         sw a0, 0(sp)
         call f_put
         addi sp, sp, 20
-        la a0, s_50
+        la a0, s_61
         
         addi sp, sp, -4
         sw a0, 0(sp)
-        la a0, s_51
+        la a0, s_58
         
         addi sp, sp, -4
         sw a0, 0(sp)
-        la a0, s_52
+        la a0, s_62
+        
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        la a0, s_63
+        
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        li a0, 0
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        call f_put
+        addi sp, sp, 20
+        la a0, s_64
+        
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        la a0, s_65
+        
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        la a0, s_66
         
         addi sp, sp, -4
         sw a0, 0(sp)
@@ -2664,15 +3592,15 @@ f_main:
         sw a0, 0(sp)
         call f_put
         addi sp, sp, 20
-        la a0, s_53
+        la a0, s_67
         
         addi sp, sp, -4
         sw a0, 0(sp)
-        la a0, s_51
+        la a0, s_65
         
         addi sp, sp, -4
         sw a0, 0(sp)
-        la a0, s_54
+        la a0, s_68
         
         addi sp, sp, -4
         sw a0, 0(sp)
@@ -2685,15 +3613,15 @@ f_main:
         sw a0, 0(sp)
         call f_put
         addi sp, sp, 20
-        la a0, s_55
+        la a0, s_69
         
         addi sp, sp, -4
         sw a0, 0(sp)
-        la a0, s_51
+        la a0, s_65
         
         addi sp, sp, -4
         sw a0, 0(sp)
-        la a0, s_56
+        la a0, s_70
         
         addi sp, sp, -4
         sw a0, 0(sp)
@@ -2706,15 +3634,15 @@ f_main:
         sw a0, 0(sp)
         call f_put
         addi sp, sp, 20
-        la a0, s_57
+        la a0, s_71
         
         addi sp, sp, -4
         sw a0, 0(sp)
-        la a0, s_51
+        la a0, s_65
         
         addi sp, sp, -4
         sw a0, 0(sp)
-        la a0, s_58
+        la a0, s_72
         
         addi sp, sp, -4
         sw a0, 0(sp)
@@ -2727,15 +3655,15 @@ f_main:
         sw a0, 0(sp)
         call f_put
         addi sp, sp, 20
-        la a0, s_59
+        la a0, s_73
         
         addi sp, sp, -4
         sw a0, 0(sp)
-        la a0, s_51
+        la a0, s_65
         
         addi sp, sp, -4
         sw a0, 0(sp)
-        la a0, s_60
+        la a0, s_74
         
         addi sp, sp, -4
         sw a0, 0(sp)
@@ -2748,15 +3676,15 @@ f_main:
         sw a0, 0(sp)
         call f_put
         addi sp, sp, 20
-        la a0, s_61
+        la a0, s_75
         
         addi sp, sp, -4
         sw a0, 0(sp)
-        la a0, s_51
+        la a0, s_65
         
         addi sp, sp, -4
         sw a0, 0(sp)
-        la a0, s_62
+        la a0, s_76
         
         addi sp, sp, -4
         sw a0, 0(sp)
@@ -2769,15 +3697,15 @@ f_main:
         sw a0, 0(sp)
         call f_put
         addi sp, sp, 20
-        la a0, s_63
+        la a0, s_77
         
         addi sp, sp, -4
         sw a0, 0(sp)
-        la a0, s_51
+        la a0, s_65
         
         addi sp, sp, -4
         sw a0, 0(sp)
-        la a0, s_64
+        la a0, s_78
         
         addi sp, sp, -4
         sw a0, 0(sp)
@@ -2790,15 +3718,15 @@ f_main:
         sw a0, 0(sp)
         call f_put
         addi sp, sp, 20
-        la a0, s_22
-        
-        addi sp, sp, -4
-        sw a0, 0(sp)
-        la a0, s_51
+        la a0, s_32
         
         addi sp, sp, -4
         sw a0, 0(sp)
         la a0, s_65
+        
+        addi sp, sp, -4
+        sw a0, 0(sp)
+        la a0, s_79
         
         addi sp, sp, -4
         sw a0, 0(sp)
@@ -2812,7 +3740,7 @@ f_main:
         call f_put
         addi sp, sp, 20
         call f_nl
-        la a0, s_66
+        la a0, s_80
         
         addi sp, sp, -4
         sw a0, 0(sp)
@@ -2824,7 +3752,7 @@ f_main:
         sw a0, 0(sp)
         call f_say
         addi sp, sp, 4
-        la a0, s_67
+        la a0, s_81
         
         addi sp, sp, -4
         sw a0, 0(sp)
@@ -2837,15 +3765,15 @@ f_main:
         sw a0, 0(sp)
         call f_putn
         addi sp, sp, 4
-        la a0, s_68
+        la a0, s_82
         
         addi sp, sp, -4
         sw a0, 0(sp)
         call f_say
         addi sp, sp, 4
         call f_selftest
-L118:
-        la a0, s_69
+L161:
+        la a0, s_83
         
         addi sp, sp, -4
         sw a0, 0(sp)
@@ -2861,12 +3789,12 @@ L118:
         sub a0, a1, a0
         seqz a0, a0
         bnez a0, . + 8
-        j L120
-        j L119
-L120:
-        j L118
-L119:
-        la a0, s_70
+        j L163
+        j L162
+L163:
+        j L161
+L162:
+        la a0, s_84
         
         addi sp, sp, -4
         sw a0, 0(sp)
@@ -2929,106 +3857,134 @@ s_18:
 s_19:
         .ascii ", ~12 = "; .byte 0
 s_20:
-        .ascii "  "; .byte 0
+        .ascii "This machine runs code only from where nothing can be written: no object can come later."; .byte 0
 s_21:
-        .ascii "Self-test: every program of the cabinet is called."; .byte 0
+        .ascii "An object that comes now is to lie at "; .byte 0
 s_22:
-        .ascii "echo"; .byte 0
+        .ascii "; "; .byte 0
 s_23:
-        .byte 0
+        .ascii " bytes are free."; .byte 0
 s_24:
-        .ascii "help"; .byte 0
+        .ascii "Send the object: two hex letters a byte, a full stop after the last."; .byte 0
 s_25:
-        .ascii "list            the objects of the cabinet"; .byte 0
+        .ascii "That was too short to be an object."; .byte 0
 s_26:
-        .ascii "show NAME       the DATA of an object, if it is a text"; .byte 0
+        .ascii "Not taken: not an object made for this machine and this place (ask `room`), or the cabinet is full."; .byte 0
 s_27:
-        .ascii "meta NAME       its META"; .byte 0
+        .ascii "Taken into the cabinet: "; .byte 0
 s_28:
-        .ascii "NAME [text]     the object called through its socket (also: run NAME)"; .byte 0
+        .ascii ", "; .byte 0
 s_29:
-        .ascii "selftest        every program called"; .byte 0
+        .ascii " bytes."; .byte 0
 s_30:
-        .ascii "off             the machine stops"; .byte 0
+        .ascii "  "; .byte 0
 s_31:
-        .ascii "list"; .byte 0
+        .ascii "Self-test: every program of the cabinet is called."; .byte 0
 s_32:
-        .ascii "selftest"; .byte 0
+        .ascii "echo"; .byte 0
 s_33:
-        .ascii "off"; .byte 0
+        .byte 0
 s_34:
-        .ascii "show"; .byte 0
+        .ascii "help"; .byte 0
 s_35:
-        .ascii "meta"; .byte 0
+        .ascii "list            the objects of the cabinet"; .byte 0
 s_36:
-        .ascii "No such object in the cabinet."; .byte 0
+        .ascii "show NAME       the DATA of an object, if it is a text"; .byte 0
 s_37:
-        .ascii "name:"; .byte 0
+        .ascii "meta NAME       its META"; .byte 0
 s_38:
-        .ascii "  type:"; .byte 0
+        .ascii "NAME [text]     the object called through its socket (also: run NAME)"; .byte 0
 s_39:
-        .ascii "  what:"; .byte 0
+        .ascii "selftest        every program called"; .byte 0
 s_40:
-        .ascii "That object has no text as DATA (it is a program: type its name)."; .byte 0
+        .ascii "room            where an object that comes later is to lie"; .byte 0
 s_41:
-        .ascii "run"; .byte 0
+        .ascii "load            an object taken from the serial line into the cabinet"; .byte 0
 s_42:
-        .ascii "Not a word of the shell and not an object of the cabinet ('help' lists the words)."; .byte 0
+        .ascii "off             the machine stops"; .byte 0
 s_43:
-        .ascii "readme"; .byte 0
+        .ascii "list"; .byte 0
 s_44:
-        .ascii "text"; .byte 0
+        .ascii "selftest"; .byte 0
 s_45:
-        .ascii "what this is"; .byte 0
+        .ascii "off"; .byte 0
 s_46:
-        .ascii "The seed of NinuxOS: a cabinet of objects and a shell, from one source, on this machine."; .byte 0
+        .ascii "room"; .byte 0
 s_47:
-        .ascii "rules"; .byte 0
+        .ascii "load"; .byte 0
 s_48:
-        .ascii "the rules of the system"; .byte 0
+        .ascii "show"; .byte 0
 s_49:
-        .ascii "Objects, not files. Open by presumption. Nothing between the user and what the machine can do."; .byte 0
+        .ascii "meta"; .byte 0
 s_50:
-        .ascii "hello"; .byte 0
+        .ascii "No such object in the cabinet."; .byte 0
 s_51:
-        .ascii "app"; .byte 0
+        .ascii "name:"; .byte 0
 s_52:
-        .ascii "a greeting"; .byte 0
+        .ascii "  type:"; .byte 0
 s_53:
-        .ascii "primes"; .byte 0
+        .ascii "  what:"; .byte 0
 s_54:
-        .ascii "the primes below 100"; .byte 0
+        .ascii "That object has no text as DATA (it is a program: type its name)."; .byte 0
 s_55:
-        .ascii "fib"; .byte 0
+        .ascii "run"; .byte 0
 s_56:
-        .ascii "23 numbers of Fibonacci"; .byte 0
+        .ascii "Not a word of the shell and not an object of the cabinet ('help' lists the words)."; .byte 0
 s_57:
-        .ascii "total"; .byte 0
+        .ascii "readme"; .byte 0
 s_58:
-        .ascii "1 + 2 + ... + 100"; .byte 0
+        .ascii "text"; .byte 0
 s_59:
-        .ascii "hanoi"; .byte 0
+        .ascii "what this is"; .byte 0
 s_60:
-        .ascii "ten discs moved, the moves counted"; .byte 0
+        .ascii "The seed of NinuxOS: a cabinet of objects and a shell, from one source, on this machine."; .byte 0
 s_61:
-        .ascii "sort"; .byte 0
+        .ascii "rules"; .byte 0
 s_62:
-        .ascii "the letters of a text put in order"; .byte 0
+        .ascii "the rules of the system"; .byte 0
 s_63:
-        .ascii "bits"; .byte 0
+        .ascii "Objects, not files. Open by presumption. Nothing between the user and what the machine can do."; .byte 0
 s_64:
-        .ascii "the word of this machine and its arithmetic"; .byte 0
+        .ascii "hello"; .byte 0
 s_65:
-        .ascii "what was typed, said back"; .byte 0
+        .ascii "app"; .byte 0
 s_66:
-        .ascii "NinuxOS seed 0.1 - Functional Objects (DATA + META + SOCKETS) on "; .byte 0
+        .ascii "a greeting"; .byte 0
 s_67:
-        .ascii "Cabinet: "; .byte 0
+        .ascii "primes"; .byte 0
 s_68:
-        .ascii " objects. Type 'help'."; .byte 0
+        .ascii "the primes below 100"; .byte 0
 s_69:
-        .ascii "ninux> "; .byte 0
+        .ascii "fib"; .byte 0
 s_70:
+        .ascii "23 numbers of Fibonacci"; .byte 0
+s_71:
+        .ascii "total"; .byte 0
+s_72:
+        .ascii "1 + 2 + ... + 100"; .byte 0
+s_73:
+        .ascii "hanoi"; .byte 0
+s_74:
+        .ascii "ten discs moved, the moves counted"; .byte 0
+s_75:
+        .ascii "sort"; .byte 0
+s_76:
+        .ascii "the letters of a text put in order"; .byte 0
+s_77:
+        .ascii "bits"; .byte 0
+s_78:
+        .ascii "the word of this machine and its arithmetic"; .byte 0
+s_79:
+        .ascii "what was typed, said back"; .byte 0
+s_80:
+        .ascii "NinuxOS seed 0.2 - Functional Objects (DATA + META + SOCKETS) on "; .byte 0
+s_81:
+        .ascii "Cabinet: "; .byte 0
+s_82:
+        .ascii " objects. Type 'help'."; .byte 0
+s_83:
+        .ascii "ninux> "; .byte 0
+s_84:
         .ascii "The machine stops."; .byte 0
         .balign 8
 load_end:
@@ -3037,7 +3993,9 @@ load_end:
 b_CAB: .skip 320
 b_LINE: .skip 80
 b_WORK: .skip 32
+b_SLOTS: .skip 262144
 g_COUNT: .skip 8
 g_MOVES: .skip 8
+g_USED: .skip 8
 boot_stack: .skip 65536
 boot_stack_top: .skip 0

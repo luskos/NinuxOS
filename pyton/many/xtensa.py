@@ -42,6 +42,7 @@ class Xtensa(base.Back):
     name = 'Xtensa'
     folder = 'xtensa'
     prelude = PRELUDE
+    serial_pace = (16, 0.003)           # much sent at once to its console in QEMU is lost or stalls: a little at a time
     builtins = {'simcall': 4}
 
     def qemu(self, image):
@@ -190,6 +191,9 @@ class Xtensa(base.Back):
         self.asm.align(4)
         self.pool_at = len(self.asm.items)
         self.asm.label('after_pool')
+
+    def start_object(self):             # an object has its pool of numbers too
+        self.start()
 
     def before_func(self):
         self.asm.align(4)               # call0 reaches places that divide by four only

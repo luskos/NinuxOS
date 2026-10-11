@@ -1185,6 +1185,690 @@ f_echo:
         movq %rbp, %rsp
         popq %rbp
         ret
+f_free_place:
+        pushq %rbp
+        movq %rsp, %rbp
+        movabsq $b_SLOTS, %rax
+        pushq %rax
+        movabsq $g_USED, %rbx
+        movq (%rbx), %rax
+        popq %rbx
+        addq %rbx, %rax
+        pushq %rax
+        movq $15, %rax
+        popq %rbx
+        addq %rbx, %rax
+        pushq %rax
+        movq $-16, %rax
+        popq %rbx
+        andq %rbx, %rax
+        movq %rbp, %rsp
+        popq %rbp
+        ret
+        movq $0, %rax
+        movq %rbp, %rsp
+        popq %rbp
+        ret
+f_room:
+        pushq %rbp
+        movq %rsp, %rbp
+        movq $0x40000, %rax
+        pushq %rax
+        movq $0x100, %rax
+        popq %rbx
+        cmpq %rax, %rbx
+        setl %al
+        movzbq %al, %rax
+        testq %rax, %rax
+        jz L56
+        movabsq $s_20, %rax
+        pushq %rax
+        call f_say
+        addq $8, %rsp
+        movq $0, %rax
+        movq %rbp, %rsp
+        popq %rbp
+        ret
+L56:
+        movabsq $s_21, %rax
+        pushq %rax
+        call f_puts
+        addq $8, %rsp
+        call f_free_place
+        pushq %rax
+        call f_putn
+        addq $8, %rsp
+        movabsq $s_22, %rax
+        pushq %rax
+        call f_puts
+        addq $8, %rsp
+        movabsq $b_SLOTS, %rax
+        pushq %rax
+        movq $0x40000, %rax
+        popq %rbx
+        addq %rbx, %rax
+        pushq %rax
+        call f_free_place
+        popq %rbx
+        subq %rax, %rbx
+        movq %rbx, %rax
+        pushq %rax
+        call f_putn
+        addq $8, %rsp
+        movabsq $s_23, %rax
+        pushq %rax
+        call f_say
+        addq $8, %rsp
+        movq $0, %rax
+        movq %rbp, %rsp
+        popq %rbp
+        ret
+        movq $0, %rax
+        movq %rbp, %rsp
+        popq %rbp
+        ret
+f_hexin:
+        pushq %rbp
+        movq %rsp, %rbp
+        subq $32, %rsp
+        movq $0, %rax
+        movq %rax, -8(%rbp)
+        movq $0, %rax
+        movq %rax, -16(%rbp)
+L58:
+        movq -16(%rbp), %rax
+        pushq %rax
+        movq $2, %rax
+        popq %rbx
+        cmpq %rax, %rbx
+        setl %al
+        movzbq %al, %rax
+        testq %rax, %rax
+        jz L59
+        call rt_getc
+        movq %rax, -24(%rbp)
+        movq -24(%rbp), %rax
+        pushq %rax
+        movq $0, %rax
+        popq %rbx
+        cmpq %rax, %rbx
+        setl %al
+        movzbq %al, %rax
+        testq %rax, %rax
+        jz L60
+        jmp L58
+L60:
+        movq $-1, %rax
+        movq %rax, -32(%rbp)
+        movq -24(%rbp), %rax
+        pushq %rax
+        movq $48, %rax
+        popq %rbx
+        cmpq %rax, %rbx
+        setge %al
+        movzbq %al, %rax
+        testq %rax, %rax
+        jz L64
+        movq -24(%rbp), %rax
+        pushq %rax
+        movq $57, %rax
+        popq %rbx
+        cmpq %rax, %rbx
+        setle %al
+        movzbq %al, %rax
+L64:
+        testq %rax, %rax
+        jz L62
+        movq -24(%rbp), %rax
+        pushq %rax
+        movq $48, %rax
+        popq %rbx
+        subq %rax, %rbx
+        movq %rbx, %rax
+        movq %rax, -32(%rbp)
+        jmp L63
+L62:
+        movq -24(%rbp), %rax
+        pushq %rax
+        movq $97, %rax
+        popq %rbx
+        cmpq %rax, %rbx
+        setge %al
+        movzbq %al, %rax
+        testq %rax, %rax
+        jz L67
+        movq -24(%rbp), %rax
+        pushq %rax
+        movq $102, %rax
+        popq %rbx
+        cmpq %rax, %rbx
+        setle %al
+        movzbq %al, %rax
+L67:
+        testq %rax, %rax
+        jz L65
+        movq -24(%rbp), %rax
+        pushq %rax
+        movq $87, %rax
+        popq %rbx
+        subq %rax, %rbx
+        movq %rbx, %rax
+        movq %rax, -32(%rbp)
+        jmp L66
+L65:
+        movq -24(%rbp), %rax
+        pushq %rax
+        movq $65, %rax
+        popq %rbx
+        cmpq %rax, %rbx
+        setge %al
+        movzbq %al, %rax
+        testq %rax, %rax
+        jz L70
+        movq -24(%rbp), %rax
+        pushq %rax
+        movq $70, %rax
+        popq %rbx
+        cmpq %rax, %rbx
+        setle %al
+        movzbq %al, %rax
+L70:
+        testq %rax, %rax
+        jz L68
+        movq -24(%rbp), %rax
+        pushq %rax
+        movq $55, %rax
+        popq %rbx
+        subq %rax, %rbx
+        movq %rbx, %rax
+        movq %rax, -32(%rbp)
+        jmp L69
+L68:
+        movq -24(%rbp), %rax
+        pushq %rax
+        movq $46, %rax
+        popq %rbx
+        cmpq %rax, %rbx
+        sete %al
+        movzbq %al, %rax
+        testq %rax, %rax
+        jz L71
+        movq $-1, %rax
+        movq %rbp, %rsp
+        popq %rbp
+        ret
+L71:
+L69:
+L66:
+L63:
+        movq -32(%rbp), %rax
+        pushq %rax
+        movq $0, %rax
+        popq %rbx
+        cmpq %rax, %rbx
+        setge %al
+        movzbq %al, %rax
+        testq %rax, %rax
+        jz L73
+        movq -8(%rbp), %rax
+        pushq %rax
+        movq $16, %rax
+        popq %rbx
+        imulq %rbx, %rax
+        pushq %rax
+        movq -32(%rbp), %rax
+        popq %rbx
+        addq %rbx, %rax
+        movq %rax, -8(%rbp)
+        movq -16(%rbp), %rax
+        pushq %rax
+        movq $1, %rax
+        popq %rbx
+        addq %rbx, %rax
+        movq %rax, -16(%rbp)
+L73:
+        jmp L58
+L59:
+        movq -8(%rbp), %rax
+        movq %rbp, %rsp
+        popq %rbp
+        ret
+        movq $0, %rax
+        movq %rbp, %rsp
+        popq %rbp
+        ret
+f_load:
+        pushq %rbp
+        movq %rsp, %rbp
+        subq $56, %rsp
+        movq $0x40000, %rax
+        pushq %rax
+        movq $0x100, %rax
+        popq %rbx
+        cmpq %rax, %rbx
+        setl %al
+        movzbq %al, %rax
+        testq %rax, %rax
+        jz L75
+        call f_room
+        movq %rbp, %rsp
+        popq %rbp
+        ret
+L75:
+        call f_free_place
+        movq %rax, -8(%rbp)
+        movq $72, %rax
+        movq %rax, -16(%rbp)
+        movabsq $s_24, %rax
+        pushq %rax
+        call f_say
+        addq $8, %rsp
+        movq $0, %rax
+        movq %rax, -24(%rbp)
+L77:
+        movq -24(%rbp), %rax
+        pushq %rax
+        movq -16(%rbp), %rax
+        popq %rbx
+        cmpq %rax, %rbx
+        setl %al
+        movzbq %al, %rax
+        testq %rax, %rax
+        jz L78
+        call f_hexin
+        movq %rax, -56(%rbp)
+        movq -56(%rbp), %rax
+        pushq %rax
+        movq $0, %rax
+        popq %rbx
+        cmpq %rax, %rbx
+        setl %al
+        movzbq %al, %rax
+        testq %rax, %rax
+        jz L79
+        movabsq $s_25, %rax
+        pushq %rax
+        call f_say
+        addq $8, %rsp
+        movq $0, %rax
+        movq %rbp, %rsp
+        popq %rbp
+        ret
+L79:
+        movq -8(%rbp), %rax
+        pushq %rax
+        movq -24(%rbp), %rax
+        popq %rbx
+        addq %rbx, %rax
+        pushq %rax
+        movq -56(%rbp), %rax
+        popq %rbx
+        movb %al, (%rbx)
+        movq -24(%rbp), %rax
+        pushq %rax
+        movq $1, %rax
+        popq %rbx
+        addq %rbx, %rax
+        movq %rax, -24(%rbp)
+        jmp L77
+L78:
+        movq -8(%rbp), %rax
+        pushq %rax
+        movq $8, %rax
+        popq %rbx
+        addq %rbx, %rax
+        pushq %rax
+        movq $8, %rax
+        popq %rbx
+        addq %rbx, %rax
+        movq (%rax), %rax
+        movq %rax, -32(%rbp)
+        movq -8(%rbp), %rax
+        pushq %rax
+        movq $8, %rax
+        popq %rbx
+        addq %rbx, %rax
+        pushq %rax
+        movq $16, %rax
+        popq %rbx
+        addq %rbx, %rax
+        movq (%rax), %rax
+        movq %rax, -40(%rbp)
+        movq -8(%rbp), %rax
+        movzbq (%rax), %rax
+        pushq %rax
+        movq $79, %rax
+        popq %rbx
+        cmpq %rax, %rbx
+        sete %al
+        movzbq %al, %rax
+        testq %rax, %rax
+        jz L81
+        movq -8(%rbp), %rax
+        pushq %rax
+        movq $1, %rax
+        popq %rbx
+        addq %rbx, %rax
+        movzbq (%rax), %rax
+        pushq %rax
+        movq $77, %rax
+        popq %rbx
+        cmpq %rax, %rbx
+        sete %al
+        movzbq %al, %rax
+        testq %rax, %rax
+        jz L81
+        movq -8(%rbp), %rax
+        pushq %rax
+        movq $2, %rax
+        popq %rbx
+        addq %rbx, %rax
+        movzbq (%rax), %rax
+        pushq %rax
+        movq $83, %rax
+        popq %rbx
+        cmpq %rax, %rbx
+        sete %al
+        movzbq %al, %rax
+        testq %rax, %rax
+        jz L81
+        movq -8(%rbp), %rax
+        pushq %rax
+        movq $3, %rax
+        popq %rbx
+        addq %rbx, %rax
+        movzbq (%rax), %rax
+        pushq %rax
+        movq $65, %rax
+        popq %rbx
+        cmpq %rax, %rbx
+        sete %al
+        movzbq %al, %rax
+        testq %rax, %rax
+        jz L81
+        movq -8(%rbp), %rax
+        pushq %rax
+        movq $4, %rax
+        popq %rbx
+        addq %rbx, %rax
+        movzbq (%rax), %rax
+        pushq %rax
+        movq $8, %rax
+        popq %rbx
+        cmpq %rax, %rbx
+        sete %al
+        movzbq %al, %rax
+L81:
+        movq %rax, -48(%rbp)
+        movq -48(%rbp), %rax
+        testq %rax, %rax
+        jz L82
+        movq -8(%rbp), %rax
+        pushq %rax
+        movq $8, %rax
+        popq %rbx
+        addq %rbx, %rax
+        movq (%rax), %rax
+        pushq %rax
+        movq -8(%rbp), %rax
+        popq %rbx
+        cmpq %rax, %rbx
+        sete %al
+        movzbq %al, %rax
+        testq %rax, %rax
+        jz L82
+        movq -32(%rbp), %rax
+        pushq %rax
+        movq -16(%rbp), %rax
+        popq %rbx
+        cmpq %rax, %rbx
+        setge %al
+        movzbq %al, %rax
+        testq %rax, %rax
+        jz L82
+        movq -40(%rbp), %rax
+        pushq %rax
+        movq -32(%rbp), %rax
+        popq %rbx
+        cmpq %rax, %rbx
+        setge %al
+        movzbq %al, %rax
+        testq %rax, %rax
+        jz L82
+        movq -40(%rbp), %rax
+        pushq %rax
+        movabsq $b_SLOTS, %rax
+        pushq %rax
+        movq $0x40000, %rax
+        popq %rbx
+        addq %rbx, %rax
+        pushq %rax
+        movq -8(%rbp), %rax
+        popq %rbx
+        subq %rax, %rbx
+        movq %rbx, %rax
+        popq %rbx
+        cmpq %rax, %rbx
+        setle %al
+        movzbq %al, %rax
+        testq %rax, %rax
+        jz L82
+        movabsq $g_COUNT, %rbx
+        movq (%rbx), %rax
+        pushq %rax
+        movq $16, %rax
+        popq %rbx
+        cmpq %rax, %rbx
+        setl %al
+        movzbq %al, %rax
+L82:
+        movq %rax, -48(%rbp)
+L83:
+        call f_hexin
+        movq %rax, -56(%rbp)
+        movq -56(%rbp), %rax
+        pushq %rax
+        movq $0, %rax
+        popq %rbx
+        cmpq %rax, %rbx
+        setl %al
+        movzbq %al, %rax
+        testq %rax, %rax
+        jz L85
+        jmp L84
+L85:
+        movq -48(%rbp), %rax
+        testq %rax, %rax
+        jz L89
+        movq -24(%rbp), %rax
+        pushq %rax
+        movq -32(%rbp), %rax
+        popq %rbx
+        cmpq %rax, %rbx
+        setl %al
+        movzbq %al, %rax
+L89:
+        testq %rax, %rax
+        jz L87
+        movq -8(%rbp), %rax
+        pushq %rax
+        movq -24(%rbp), %rax
+        popq %rbx
+        addq %rbx, %rax
+        pushq %rax
+        movq -56(%rbp), %rax
+        popq %rbx
+        movb %al, (%rbx)
+L87:
+        movq -24(%rbp), %rax
+        pushq %rax
+        movq $1, %rax
+        popq %rbx
+        addq %rbx, %rax
+        movq %rax, -24(%rbp)
+        jmp L83
+L84:
+        movq -48(%rbp), %rax
+        pushq %rax
+        movq $0, %rax
+        popq %rbx
+        cmpq %rax, %rbx
+        sete %al
+        movzbq %al, %rax
+        testq %rax, %rax
+        jnz L92
+        movq -24(%rbp), %rax
+        pushq %rax
+        movq -32(%rbp), %rax
+        popq %rbx
+        cmpq %rax, %rbx
+        setne %al
+        movzbq %al, %rax
+L92:
+        testq %rax, %rax
+        jz L90
+        movabsq $s_26, %rax
+        pushq %rax
+        call f_say
+        addq $8, %rsp
+        movq $0, %rax
+        movq %rbp, %rsp
+        popq %rbp
+        ret
+L90:
+L93:
+        movq -24(%rbp), %rax
+        pushq %rax
+        movq -40(%rbp), %rax
+        popq %rbx
+        cmpq %rax, %rbx
+        setl %al
+        movzbq %al, %rax
+        testq %rax, %rax
+        jz L94
+        movq -8(%rbp), %rax
+        pushq %rax
+        movq -24(%rbp), %rax
+        popq %rbx
+        addq %rbx, %rax
+        pushq %rax
+        movq $0, %rax
+        popq %rbx
+        movb %al, (%rbx)
+        movq -24(%rbp), %rax
+        pushq %rax
+        movq $1, %rax
+        popq %rbx
+        addq %rbx, %rax
+        movq %rax, -24(%rbp)
+        jmp L93
+L94:
+        movq -8(%rbp), %rax
+        pushq %rax
+        movq $8, %rax
+        popq %rbx
+        addq %rbx, %rax
+        pushq %rax
+        movq $32, %rax
+        popq %rbx
+        addq %rbx, %rax
+        movq (%rax), %rax
+        pushq %rax
+        movq -8(%rbp), %rax
+        pushq %rax
+        movq $8, %rax
+        popq %rbx
+        addq %rbx, %rax
+        pushq %rax
+        movq $40, %rax
+        popq %rbx
+        addq %rbx, %rax
+        movq (%rax), %rax
+        pushq %rax
+        movq -8(%rbp), %rax
+        pushq %rax
+        movq $8, %rax
+        popq %rbx
+        addq %rbx, %rax
+        pushq %rax
+        movq $48, %rax
+        popq %rbx
+        addq %rbx, %rax
+        movq (%rax), %rax
+        pushq %rax
+        movq -8(%rbp), %rax
+        pushq %rax
+        movq $8, %rax
+        popq %rbx
+        addq %rbx, %rax
+        pushq %rax
+        movq $56, %rax
+        popq %rbx
+        addq %rbx, %rax
+        movq (%rax), %rax
+        pushq %rax
+        movq -8(%rbp), %rax
+        pushq %rax
+        movq $8, %rax
+        popq %rbx
+        addq %rbx, %rax
+        pushq %rax
+        movq $24, %rax
+        popq %rbx
+        addq %rbx, %rax
+        movq (%rax), %rax
+        pushq %rax
+        call f_put
+        addq $40, %rsp
+        movq -8(%rbp), %rax
+        pushq %rax
+        movq -40(%rbp), %rax
+        popq %rbx
+        addq %rbx, %rax
+        pushq %rax
+        movabsq $b_SLOTS, %rax
+        popq %rbx
+        subq %rax, %rbx
+        movq %rbx, %rax
+        movabsq $g_USED, %rbx
+        movq %rax, (%rbx)
+        movabsq $s_27, %rax
+        pushq %rax
+        call f_puts
+        addq $8, %rsp
+        movq -8(%rbp), %rax
+        pushq %rax
+        movq $8, %rax
+        popq %rbx
+        addq %rbx, %rax
+        pushq %rax
+        movq $32, %rax
+        popq %rbx
+        addq %rbx, %rax
+        movq (%rax), %rax
+        pushq %rax
+        call f_puts
+        addq $8, %rsp
+        movabsq $s_28, %rax
+        pushq %rax
+        call f_puts
+        addq $8, %rsp
+        movq -32(%rbp), %rax
+        pushq %rax
+        call f_putn
+        addq $8, %rsp
+        movabsq $s_29, %rax
+        pushq %rax
+        call f_say
+        addq $8, %rsp
+        movq $0, %rax
+        movq %rbp, %rsp
+        popq %rbp
+        ret
+        movq $0, %rax
+        movq %rbp, %rsp
+        popq %rbp
+        ret
 f_listing:
         pushq %rbp
         movq %rsp, %rbp
@@ -1194,7 +1878,7 @@ f_listing:
         movabsq $g_COUNT, %rbx
         movq (%rbx), %rax
         movq %rax, -24(%rbp)
-L56:
+L95:
         movq -8(%rbp), %rax
         pushq %rax
         movq -24(%rbp), %rax
@@ -1203,7 +1887,7 @@ L56:
         setl %al
         movzbq %al, %rax
         testq %rax, %rax
-        jz L58
+        jz L97
         movabsq $b_CAB, %rax
         pushq %rax
         movq -8(%rbp), %rax
@@ -1218,7 +1902,7 @@ L56:
         popq %rbx
         addq %rbx, %rax
         movq %rax, -16(%rbp)
-        movabsq $s_20, %rax
+        movabsq $s_30, %rax
         pushq %rax
         call f_puts
         addq $8, %rsp
@@ -1249,15 +1933,15 @@ L56:
         pushq %rax
         call f_say
         addq $8, %rsp
-L57:
+L96:
         movq -8(%rbp), %rax
         pushq %rax
         movq $1, %rax
         popq %rbx
         addq %rbx, %rax
         movq %rax, -8(%rbp)
-        jmp L56
-L58:
+        jmp L95
+L97:
         movq $0, %rax
         movq %rbp, %rsp
         popq %rbp
@@ -1270,7 +1954,7 @@ f_selftest:
         pushq %rbp
         movq %rsp, %rbp
         subq $24, %rsp
-        movabsq $s_21, %rax
+        movabsq $s_31, %rax
         pushq %rax
         call f_say
         addq $8, %rsp
@@ -1279,7 +1963,7 @@ f_selftest:
         movabsq $g_COUNT, %rbx
         movq (%rbx), %rax
         movq %rax, -24(%rbp)
-L59:
+L98:
         movq -8(%rbp), %rax
         pushq %rax
         movq -24(%rbp), %rax
@@ -1288,7 +1972,7 @@ L59:
         setl %al
         movzbq %al, %rax
         testq %rax, %rax
-        jz L61
+        jz L100
         movabsq $b_CAB, %rax
         pushq %rax
         movq -8(%rbp), %rax
@@ -1316,11 +2000,11 @@ L59:
         setne %al
         movzbq %al, %rax
         testq %rax, %rax
-        jz L64
+        jz L103
         movq -16(%rbp), %rax
         movq (%rax), %rax
         pushq %rax
-        movabsq $s_22, %rax
+        movabsq $s_32, %rax
         pushq %rax
         call f_same
         addq $16, %rsp
@@ -1330,10 +2014,10 @@ L59:
         cmpq %rax, %rbx
         sete %al
         movzbq %al, %rax
-L64:
+L103:
         testq %rax, %rax
-        jz L62
-        movabsq $s_20, %rax
+        jz L101
+        movabsq $s_30, %rax
         pushq %rax
         call f_puts
         addq $8, %rsp
@@ -1346,20 +2030,20 @@ L64:
         addq $16, %rsp
         movq -16(%rbp), %rax
         pushq %rax
-        movabsq $s_23, %rax
+        movabsq $s_33, %rax
         pushq %rax
         call f_run
         addq $16, %rsp
-L62:
-L60:
+L101:
+L99:
         movq -8(%rbp), %rax
         pushq %rax
         movq $1, %rax
         popq %rbx
         addq %rbx, %rax
         movq %rax, -8(%rbp)
-        jmp L59
-L61:
+        jmp L98
+L100:
         movq $0, %rax
         movq %rbp, %rsp
         popq %rbp
@@ -1374,7 +2058,7 @@ f_readline:
         subq $16, %rsp
         movq $0, %rax
         movq %rax, -8(%rbp)
-L65:
+L104:
         call rt_getc
         movq %rax, -16(%rbp)
         movq -16(%rbp), %rax
@@ -1385,9 +2069,9 @@ L65:
         setl %al
         movzbq %al, %rax
         testq %rax, %rax
-        jz L67
-        jmp L65
-L67:
+        jz L106
+        jmp L104
+L106:
         movq -16(%rbp), %rax
         pushq %rax
         movq $13, %rax
@@ -1396,9 +2080,9 @@ L67:
         sete %al
         movzbq %al, %rax
         testq %rax, %rax
-        jz L69
-        jmp L66
-L69:
+        jz L108
+        jmp L105
+L108:
         movq -16(%rbp), %rax
         pushq %rax
         movq $8, %rax
@@ -1407,7 +2091,7 @@ L69:
         sete %al
         movzbq %al, %rax
         testq %rax, %rax
-        jnz L73
+        jnz L112
         movq -16(%rbp), %rax
         pushq %rax
         movq $127, %rax
@@ -1415,9 +2099,9 @@ L69:
         cmpq %rax, %rbx
         sete %al
         movzbq %al, %rax
-L73:
+L112:
         testq %rax, %rax
-        jz L71
+        jz L110
         movq -8(%rbp), %rax
         pushq %rax
         movq $0, %rax
@@ -1426,7 +2110,7 @@ L73:
         setg %al
         movzbq %al, %rax
         testq %rax, %rax
-        jz L74
+        jz L113
         movq -8(%rbp), %rax
         pushq %rax
         movq $1, %rax
@@ -1440,9 +2124,9 @@ L73:
         call rt_putc
         movq $8, %rax
         call rt_putc
-L74:
-        jmp L65
-L71:
+L113:
+        jmp L104
+L110:
         movq -16(%rbp), %rax
         pushq %rax
         movq $32, %rax
@@ -1451,7 +2135,7 @@ L71:
         setge %al
         movzbq %al, %rax
         testq %rax, %rax
-        jz L78
+        jz L117
         movq -8(%rbp), %rax
         pushq %rax
         movq $78, %rax
@@ -1459,9 +2143,9 @@ L71:
         cmpq %rax, %rbx
         setl %al
         movzbq %al, %rax
-L78:
+L117:
         testq %rax, %rax
-        jz L76
+        jz L115
         movabsq $b_LINE, %rax
         pushq %rax
         movq -8(%rbp), %rax
@@ -1479,9 +2163,9 @@ L78:
         movq %rax, -8(%rbp)
         movq -16(%rbp), %rax
         call rt_putc
-L76:
-        jmp L65
-L66:
+L115:
+        jmp L104
+L105:
         movabsq $b_LINE, %rax
         pushq %rax
         movq -8(%rbp), %rax
@@ -1506,7 +2190,7 @@ f_command:
         subq $24, %rsp
         movabsq $b_LINE, %rax
         movq %rax, -8(%rbp)
-L79:
+L118:
         movq -8(%rbp), %rax
         movzbq (%rax), %rax
         pushq %rax
@@ -1516,7 +2200,7 @@ L79:
         setne %al
         movzbq %al, %rax
         testq %rax, %rax
-        jz L81
+        jz L120
         movq -8(%rbp), %rax
         movzbq (%rax), %rax
         pushq %rax
@@ -1525,17 +2209,17 @@ L79:
         cmpq %rax, %rbx
         setne %al
         movzbq %al, %rax
-L81:
+L120:
         testq %rax, %rax
-        jz L80
+        jz L119
         movq -8(%rbp), %rax
         pushq %rax
         movq $1, %rax
         popq %rbx
         addq %rbx, %rax
         movq %rax, -8(%rbp)
-        jmp L79
-L80:
+        jmp L118
+L119:
         movq -8(%rbp), %rax
         movzbq (%rax), %rax
         pushq %rax
@@ -1545,7 +2229,7 @@ L80:
         sete %al
         movzbq %al, %rax
         testq %rax, %rax
-        jz L82
+        jz L121
         movq -8(%rbp), %rax
         pushq %rax
         movq $0, %rax
@@ -1557,7 +2241,7 @@ L80:
         popq %rbx
         addq %rbx, %rax
         movq %rax, -8(%rbp)
-L84:
+L123:
         movq -8(%rbp), %rax
         movzbq (%rax), %rax
         pushq %rax
@@ -1567,16 +2251,16 @@ L84:
         sete %al
         movzbq %al, %rax
         testq %rax, %rax
-        jz L85
+        jz L124
         movq -8(%rbp), %rax
         pushq %rax
         movq $1, %rax
         popq %rbx
         addq %rbx, %rax
         movq %rax, -8(%rbp)
-        jmp L84
-L85:
-L82:
+        jmp L123
+L124:
+L121:
         movabsq $b_LINE, %rax
         movzbq (%rax), %rax
         pushq %rax
@@ -1586,90 +2270,12 @@ L82:
         sete %al
         movzbq %al, %rax
         testq %rax, %rax
-        jz L86
+        jz L125
         movq $1, %rax
         movq %rbp, %rsp
         popq %rbp
         ret
-L86:
-        movabsq $b_LINE, %rax
-        pushq %rax
-        movabsq $s_24, %rax
-        pushq %rax
-        call f_same
-        addq $16, %rsp
-        testq %rax, %rax
-        jz L88
-        movabsq $s_25, %rax
-        pushq %rax
-        call f_say
-        addq $8, %rsp
-        movabsq $s_26, %rax
-        pushq %rax
-        call f_say
-        addq $8, %rsp
-        movabsq $s_27, %rax
-        pushq %rax
-        call f_say
-        addq $8, %rsp
-        movabsq $s_28, %rax
-        pushq %rax
-        call f_say
-        addq $8, %rsp
-        movabsq $s_29, %rax
-        pushq %rax
-        call f_say
-        addq $8, %rsp
-        movabsq $s_30, %rax
-        pushq %rax
-        call f_say
-        addq $8, %rsp
-        movq $1, %rax
-        movq %rbp, %rsp
-        popq %rbp
-        ret
-L88:
-        movabsq $b_LINE, %rax
-        pushq %rax
-        movabsq $s_31, %rax
-        pushq %rax
-        call f_same
-        addq $16, %rsp
-        testq %rax, %rax
-        jz L90
-        call f_listing
-        movq $1, %rax
-        movq %rbp, %rsp
-        popq %rbp
-        ret
-L90:
-        movabsq $b_LINE, %rax
-        pushq %rax
-        movabsq $s_32, %rax
-        pushq %rax
-        call f_same
-        addq $16, %rsp
-        testq %rax, %rax
-        jz L92
-        call f_selftest
-        movq $1, %rax
-        movq %rbp, %rsp
-        popq %rbp
-        ret
-L92:
-        movabsq $b_LINE, %rax
-        pushq %rax
-        movabsq $s_33, %rax
-        pushq %rax
-        call f_same
-        addq $16, %rsp
-        testq %rax, %rax
-        jz L94
-        movq $0, %rax
-        movq %rbp, %rsp
-        popq %rbp
-        ret
-L94:
+L125:
         movabsq $b_LINE, %rax
         pushq %rax
         movabsq $s_34, %rax
@@ -1677,16 +2283,130 @@ L94:
         call f_same
         addq $16, %rsp
         testq %rax, %rax
-        jnz L98
+        jz L127
+        movabsq $s_35, %rax
+        pushq %rax
+        call f_say
+        addq $8, %rsp
+        movabsq $s_36, %rax
+        pushq %rax
+        call f_say
+        addq $8, %rsp
+        movabsq $s_37, %rax
+        pushq %rax
+        call f_say
+        addq $8, %rsp
+        movabsq $s_38, %rax
+        pushq %rax
+        call f_say
+        addq $8, %rsp
+        movabsq $s_39, %rax
+        pushq %rax
+        call f_say
+        addq $8, %rsp
+        movabsq $s_40, %rax
+        pushq %rax
+        call f_say
+        addq $8, %rsp
+        movabsq $s_41, %rax
+        pushq %rax
+        call f_say
+        addq $8, %rsp
+        movabsq $s_42, %rax
+        pushq %rax
+        call f_say
+        addq $8, %rsp
+        movq $1, %rax
+        movq %rbp, %rsp
+        popq %rbp
+        ret
+L127:
         movabsq $b_LINE, %rax
         pushq %rax
-        movabsq $s_35, %rax
+        movabsq $s_43, %rax
         pushq %rax
         call f_same
         addq $16, %rsp
-L98:
         testq %rax, %rax
-        jz L96
+        jz L129
+        call f_listing
+        movq $1, %rax
+        movq %rbp, %rsp
+        popq %rbp
+        ret
+L129:
+        movabsq $b_LINE, %rax
+        pushq %rax
+        movabsq $s_44, %rax
+        pushq %rax
+        call f_same
+        addq $16, %rsp
+        testq %rax, %rax
+        jz L131
+        call f_selftest
+        movq $1, %rax
+        movq %rbp, %rsp
+        popq %rbp
+        ret
+L131:
+        movabsq $b_LINE, %rax
+        pushq %rax
+        movabsq $s_45, %rax
+        pushq %rax
+        call f_same
+        addq $16, %rsp
+        testq %rax, %rax
+        jz L133
+        movq $0, %rax
+        movq %rbp, %rsp
+        popq %rbp
+        ret
+L133:
+        movabsq $b_LINE, %rax
+        pushq %rax
+        movabsq $s_46, %rax
+        pushq %rax
+        call f_same
+        addq $16, %rsp
+        testq %rax, %rax
+        jz L135
+        call f_room
+        movq $1, %rax
+        movq %rbp, %rsp
+        popq %rbp
+        ret
+L135:
+        movabsq $b_LINE, %rax
+        pushq %rax
+        movabsq $s_47, %rax
+        pushq %rax
+        call f_same
+        addq $16, %rsp
+        testq %rax, %rax
+        jz L137
+        call f_load
+        movq $1, %rax
+        movq %rbp, %rsp
+        popq %rbp
+        ret
+L137:
+        movabsq $b_LINE, %rax
+        pushq %rax
+        movabsq $s_48, %rax
+        pushq %rax
+        call f_same
+        addq $16, %rsp
+        testq %rax, %rax
+        jnz L141
+        movabsq $b_LINE, %rax
+        pushq %rax
+        movabsq $s_49, %rax
+        pushq %rax
+        call f_same
+        addq $16, %rsp
+L141:
+        testq %rax, %rax
+        jz L139
         movq -8(%rbp), %rax
         pushq %rax
         call f_find
@@ -1700,22 +2420,22 @@ L98:
         sete %al
         movzbq %al, %rax
         testq %rax, %rax
-        jz L99
-        movabsq $s_36, %rax
+        jz L142
+        movabsq $s_50, %rax
         pushq %rax
         call f_say
         addq $8, %rsp
-        jmp L100
-L99:
+        jmp L143
+L142:
         movabsq $b_LINE, %rax
         pushq %rax
-        movabsq $s_35, %rax
+        movabsq $s_49, %rax
         pushq %rax
         call f_same
         addq $16, %rsp
         testq %rax, %rax
-        jz L101
-        movabsq $s_37, %rax
+        jz L144
+        movabsq $s_51, %rax
         pushq %rax
         call f_puts
         addq $8, %rsp
@@ -1724,7 +2444,7 @@ L99:
         pushq %rax
         call f_puts
         addq $8, %rsp
-        movabsq $s_38, %rax
+        movabsq $s_52, %rax
         pushq %rax
         call f_puts
         addq $8, %rsp
@@ -1737,7 +2457,7 @@ L99:
         pushq %rax
         call f_puts
         addq $8, %rsp
-        movabsq $s_39, %rax
+        movabsq $s_53, %rax
         pushq %rax
         call f_puts
         addq $8, %rsp
@@ -1750,8 +2470,8 @@ L99:
         pushq %rax
         call f_say
         addq $8, %rsp
-        jmp L102
-L101:
+        jmp L145
+L144:
         movq -24(%rbp), %rax
         pushq %rax
         movq $24, %rax
@@ -1765,13 +2485,13 @@ L101:
         sete %al
         movzbq %al, %rax
         testq %rax, %rax
-        jz L103
-        movabsq $s_40, %rax
+        jz L146
+        movabsq $s_54, %rax
         pushq %rax
         call f_say
         addq $8, %rsp
-        jmp L104
-L103:
+        jmp L147
+L146:
         movq -24(%rbp), %rax
         pushq %rax
         movq $24, %rax
@@ -1781,27 +2501,27 @@ L103:
         pushq %rax
         call f_say
         addq $8, %rsp
-L104:
-L102:
-L100:
+L147:
+L145:
+L143:
         movq $1, %rax
         movq %rbp, %rsp
         popq %rbp
         ret
-L96:
+L139:
         movabsq $b_LINE, %rax
         movq %rax, -16(%rbp)
         movabsq $b_LINE, %rax
         pushq %rax
-        movabsq $s_41, %rax
+        movabsq $s_55, %rax
         pushq %rax
         call f_same
         addq $16, %rsp
         testq %rax, %rax
-        jz L105
+        jz L148
         movq -8(%rbp), %rax
         movq %rax, -16(%rbp)
-L107:
+L150:
         movq -8(%rbp), %rax
         movzbq (%rax), %rax
         pushq %rax
@@ -1811,7 +2531,7 @@ L107:
         setne %al
         movzbq %al, %rax
         testq %rax, %rax
-        jz L109
+        jz L152
         movq -8(%rbp), %rax
         movzbq (%rax), %rax
         pushq %rax
@@ -1820,17 +2540,17 @@ L107:
         cmpq %rax, %rbx
         setne %al
         movzbq %al, %rax
-L109:
+L152:
         testq %rax, %rax
-        jz L108
+        jz L151
         movq -8(%rbp), %rax
         pushq %rax
         movq $1, %rax
         popq %rbx
         addq %rbx, %rax
         movq %rax, -8(%rbp)
-        jmp L107
-L108:
+        jmp L150
+L151:
         movq -8(%rbp), %rax
         movzbq (%rax), %rax
         pushq %rax
@@ -1840,7 +2560,7 @@ L108:
         sete %al
         movzbq %al, %rax
         testq %rax, %rax
-        jz L110
+        jz L153
         movq -8(%rbp), %rax
         pushq %rax
         movq $0, %rax
@@ -1852,8 +2572,8 @@ L108:
         popq %rbx
         addq %rbx, %rax
         movq %rax, -8(%rbp)
-L110:
-L105:
+L153:
+L148:
         movq -16(%rbp), %rax
         pushq %rax
         call f_find
@@ -1867,8 +2587,8 @@ L105:
         sete %al
         movzbq %al, %rax
         testq %rax, %rax
-        jz L112
-        movabsq $s_42, %rax
+        jz L155
+        movabsq $s_56, %rax
         pushq %rax
         call f_say
         addq $8, %rsp
@@ -1876,7 +2596,7 @@ L105:
         movq %rbp, %rsp
         popq %rbp
         ret
-L112:
+L155:
         movq -24(%rbp), %rax
         pushq %rax
         movq -8(%rbp), %rax
@@ -1894,35 +2614,35 @@ L112:
 f_main:
         pushq %rbp
         movq %rsp, %rbp
-        movabsq $s_43, %rax
+        movabsq $s_57, %rax
         pushq %rax
-        movabsq $s_44, %rax
+        movabsq $s_58, %rax
         pushq %rax
-        movabsq $s_45, %rax
+        movabsq $s_59, %rax
         pushq %rax
-        movabsq $s_46, %rax
-        pushq %rax
-        movq $0, %rax
-        pushq %rax
-        call f_put
-        addq $40, %rsp
-        movabsq $s_47, %rax
-        pushq %rax
-        movabsq $s_44, %rax
-        pushq %rax
-        movabsq $s_48, %rax
-        pushq %rax
-        movabsq $s_49, %rax
+        movabsq $s_60, %rax
         pushq %rax
         movq $0, %rax
         pushq %rax
         call f_put
         addq $40, %rsp
-        movabsq $s_50, %rax
+        movabsq $s_61, %rax
         pushq %rax
-        movabsq $s_51, %rax
+        movabsq $s_58, %rax
         pushq %rax
-        movabsq $s_52, %rax
+        movabsq $s_62, %rax
+        pushq %rax
+        movabsq $s_63, %rax
+        pushq %rax
+        movq $0, %rax
+        pushq %rax
+        call f_put
+        addq $40, %rsp
+        movabsq $s_64, %rax
+        pushq %rax
+        movabsq $s_65, %rax
+        pushq %rax
+        movabsq $s_66, %rax
         pushq %rax
         movq $0, %rax
         pushq %rax
@@ -1930,11 +2650,11 @@ f_main:
         pushq %rax
         call f_put
         addq $40, %rsp
-        movabsq $s_53, %rax
+        movabsq $s_67, %rax
         pushq %rax
-        movabsq $s_51, %rax
+        movabsq $s_65, %rax
         pushq %rax
-        movabsq $s_54, %rax
+        movabsq $s_68, %rax
         pushq %rax
         movq $0, %rax
         pushq %rax
@@ -1942,11 +2662,11 @@ f_main:
         pushq %rax
         call f_put
         addq $40, %rsp
-        movabsq $s_55, %rax
+        movabsq $s_69, %rax
         pushq %rax
-        movabsq $s_51, %rax
+        movabsq $s_65, %rax
         pushq %rax
-        movabsq $s_56, %rax
+        movabsq $s_70, %rax
         pushq %rax
         movq $0, %rax
         pushq %rax
@@ -1954,11 +2674,11 @@ f_main:
         pushq %rax
         call f_put
         addq $40, %rsp
-        movabsq $s_57, %rax
+        movabsq $s_71, %rax
         pushq %rax
-        movabsq $s_51, %rax
+        movabsq $s_65, %rax
         pushq %rax
-        movabsq $s_58, %rax
+        movabsq $s_72, %rax
         pushq %rax
         movq $0, %rax
         pushq %rax
@@ -1966,11 +2686,11 @@ f_main:
         pushq %rax
         call f_put
         addq $40, %rsp
-        movabsq $s_59, %rax
+        movabsq $s_73, %rax
         pushq %rax
-        movabsq $s_51, %rax
+        movabsq $s_65, %rax
         pushq %rax
-        movabsq $s_60, %rax
+        movabsq $s_74, %rax
         pushq %rax
         movq $0, %rax
         pushq %rax
@@ -1978,11 +2698,11 @@ f_main:
         pushq %rax
         call f_put
         addq $40, %rsp
-        movabsq $s_61, %rax
+        movabsq $s_75, %rax
         pushq %rax
-        movabsq $s_51, %rax
+        movabsq $s_65, %rax
         pushq %rax
-        movabsq $s_62, %rax
+        movabsq $s_76, %rax
         pushq %rax
         movq $0, %rax
         pushq %rax
@@ -1990,11 +2710,11 @@ f_main:
         pushq %rax
         call f_put
         addq $40, %rsp
-        movabsq $s_63, %rax
+        movabsq $s_77, %rax
         pushq %rax
-        movabsq $s_51, %rax
+        movabsq $s_65, %rax
         pushq %rax
-        movabsq $s_64, %rax
+        movabsq $s_78, %rax
         pushq %rax
         movq $0, %rax
         pushq %rax
@@ -2002,11 +2722,11 @@ f_main:
         pushq %rax
         call f_put
         addq $40, %rsp
-        movabsq $s_22, %rax
-        pushq %rax
-        movabsq $s_51, %rax
+        movabsq $s_32, %rax
         pushq %rax
         movabsq $s_65, %rax
+        pushq %rax
+        movabsq $s_79, %rax
         pushq %rax
         movq $0, %rax
         pushq %rax
@@ -2015,7 +2735,7 @@ f_main:
         call f_put
         addq $40, %rsp
         call f_nl
-        movabsq $s_66, %rax
+        movabsq $s_80, %rax
         pushq %rax
         call f_puts
         addq $8, %rsp
@@ -2023,7 +2743,7 @@ f_main:
         pushq %rax
         call f_say
         addq $8, %rsp
-        movabsq $s_67, %rax
+        movabsq $s_81, %rax
         pushq %rax
         call f_puts
         addq $8, %rsp
@@ -2032,13 +2752,13 @@ f_main:
         pushq %rax
         call f_putn
         addq $8, %rsp
-        movabsq $s_68, %rax
+        movabsq $s_82, %rax
         pushq %rax
         call f_say
         addq $8, %rsp
         call f_selftest
-L114:
-        movabsq $s_69, %rax
+L157:
+        movabsq $s_83, %rax
         pushq %rax
         call f_puts
         addq $8, %rsp
@@ -2051,12 +2771,12 @@ L114:
         sete %al
         movzbq %al, %rax
         testq %rax, %rax
-        jz L116
-        jmp L115
-L116:
-        jmp L114
-L115:
-        movabsq $s_70, %rax
+        jz L159
+        jmp L158
+L159:
+        jmp L157
+L158:
+        movabsq $s_84, %rax
         pushq %rax
         call f_say
         addq $8, %rsp
@@ -2130,163 +2850,205 @@ s_19:
         .ascii ", ~12 = "
         .byte 0
 s_20:
-        .ascii "  "
+        .ascii "This machine runs code only from where nothing can be written: no object can come later."
         .byte 0
 s_21:
-        .ascii "Self-test: every program of the cabinet is called."
+        .ascii "An object that comes now is to lie at "
         .byte 0
 s_22:
-        .ascii "echo"
+        .ascii "; "
         .byte 0
 s_23:
+        .ascii " bytes are free."
         .byte 0
 s_24:
-        .ascii "help"
+        .ascii "Send the object: two hex letters a byte, a full stop after the last."
         .byte 0
 s_25:
-        .ascii "list            the objects of the cabinet"
+        .ascii "That was too short to be an object."
         .byte 0
 s_26:
-        .ascii "show NAME       the DATA of an object, if it is a text"
+        .ascii "Not taken: not an object made for this machine and this place (ask `room`), or the cabinet is full."
         .byte 0
 s_27:
-        .ascii "meta NAME       its META"
+        .ascii "Taken into the cabinet: "
         .byte 0
 s_28:
-        .ascii "NAME [text]     the object called through its socket (also: run NAME)"
+        .ascii ", "
         .byte 0
 s_29:
-        .ascii "selftest        every program called"
+        .ascii " bytes."
         .byte 0
 s_30:
-        .ascii "off             the machine stops"
+        .ascii "  "
         .byte 0
 s_31:
-        .ascii "list"
+        .ascii "Self-test: every program of the cabinet is called."
         .byte 0
 s_32:
-        .ascii "selftest"
+        .ascii "echo"
         .byte 0
 s_33:
-        .ascii "off"
         .byte 0
 s_34:
-        .ascii "show"
+        .ascii "help"
         .byte 0
 s_35:
-        .ascii "meta"
+        .ascii "list            the objects of the cabinet"
         .byte 0
 s_36:
-        .ascii "No such object in the cabinet."
+        .ascii "show NAME       the DATA of an object, if it is a text"
         .byte 0
 s_37:
-        .ascii "name:"
+        .ascii "meta NAME       its META"
         .byte 0
 s_38:
-        .ascii "  type:"
+        .ascii "NAME [text]     the object called through its socket (also: run NAME)"
         .byte 0
 s_39:
-        .ascii "  what:"
+        .ascii "selftest        every program called"
         .byte 0
 s_40:
-        .ascii "That object has no text as DATA (it is a program: type its name)."
+        .ascii "room            where an object that comes later is to lie"
         .byte 0
 s_41:
-        .ascii "run"
+        .ascii "load            an object taken from the serial line into the cabinet"
         .byte 0
 s_42:
+        .ascii "off             the machine stops"
+        .byte 0
+s_43:
+        .ascii "list"
+        .byte 0
+s_44:
+        .ascii "selftest"
+        .byte 0
+s_45:
+        .ascii "off"
+        .byte 0
+s_46:
+        .ascii "room"
+        .byte 0
+s_47:
+        .ascii "load"
+        .byte 0
+s_48:
+        .ascii "show"
+        .byte 0
+s_49:
+        .ascii "meta"
+        .byte 0
+s_50:
+        .ascii "No such object in the cabinet."
+        .byte 0
+s_51:
+        .ascii "name:"
+        .byte 0
+s_52:
+        .ascii "  type:"
+        .byte 0
+s_53:
+        .ascii "  what:"
+        .byte 0
+s_54:
+        .ascii "That object has no text as DATA (it is a program: type its name)."
+        .byte 0
+s_55:
+        .ascii "run"
+        .byte 0
+s_56:
         .ascii "Not a word of the shell and not an object of the cabinet ("
         .byte 39
         .ascii "help"
         .byte 39
         .ascii " lists the words)."
         .byte 0
-s_43:
+s_57:
         .ascii "readme"
         .byte 0
-s_44:
+s_58:
         .ascii "text"
         .byte 0
-s_45:
+s_59:
         .ascii "what this is"
         .byte 0
-s_46:
+s_60:
         .ascii "The seed of NinuxOS: a cabinet of objects and a shell, from one source, on this machine."
         .byte 0
-s_47:
+s_61:
         .ascii "rules"
         .byte 0
-s_48:
+s_62:
         .ascii "the rules of the system"
         .byte 0
-s_49:
+s_63:
         .ascii "Objects, not files. Open by presumption. Nothing between the user and what the machine can do."
         .byte 0
-s_50:
+s_64:
         .ascii "hello"
         .byte 0
-s_51:
+s_65:
         .ascii "app"
         .byte 0
-s_52:
+s_66:
         .ascii "a greeting"
         .byte 0
-s_53:
+s_67:
         .ascii "primes"
         .byte 0
-s_54:
+s_68:
         .ascii "the primes below 100"
         .byte 0
-s_55:
+s_69:
         .ascii "fib"
         .byte 0
-s_56:
+s_70:
         .ascii "23 numbers of Fibonacci"
         .byte 0
-s_57:
+s_71:
         .ascii "total"
         .byte 0
-s_58:
+s_72:
         .ascii "1 + 2 + ... + 100"
         .byte 0
-s_59:
+s_73:
         .ascii "hanoi"
         .byte 0
-s_60:
+s_74:
         .ascii "ten discs moved, the moves counted"
         .byte 0
-s_61:
+s_75:
         .ascii "sort"
         .byte 0
-s_62:
+s_76:
         .ascii "the letters of a text put in order"
         .byte 0
-s_63:
+s_77:
         .ascii "bits"
         .byte 0
-s_64:
+s_78:
         .ascii "the word of this machine and its arithmetic"
         .byte 0
-s_65:
+s_79:
         .ascii "what was typed, said back"
         .byte 0
-s_66:
-        .ascii "NinuxOS seed 0.1 - Functional Objects (DATA + META + SOCKETS) on "
+s_80:
+        .ascii "NinuxOS seed 0.2 - Functional Objects (DATA + META + SOCKETS) on "
         .byte 0
-s_67:
+s_81:
         .ascii "Cabinet: "
         .byte 0
-s_68:
+s_82:
         .ascii " objects. Type "
         .byte 39
         .ascii "help"
         .byte 39
         .ascii "."
         .byte 0
-s_69:
+s_83:
         .ascii "ninux> "
         .byte 0
-s_70:
+s_84:
         .ascii "The machine stops."
         .byte 0
 load_end:
@@ -2295,8 +3057,10 @@ load_end:
 b_CAB: .skip 640
 b_LINE: .skip 80
 b_WORK: .skip 32
+b_SLOTS: .skip 262144
 g_COUNT: .skip 8
 g_MOVES: .skip 8
+g_USED: .skip 8
 boot_stack: .skip 65536
 boot_stack_top:
 bss_end:

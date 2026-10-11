@@ -23,6 +23,9 @@
 #   call(f, a, ...)          the function that begins at f called
 #   halt()                   the machine stops
 #   WORD, ARCH               the bytes of a word; the name of the machine (a text)
+#   ROOM                     the bytes this machine can give to objects that come later (py2many gives it)
+# A program has main(). An object - a program compiled by itself, to be loaded by the seed - has
+# socket(text) instead: it is called with what was typed after its name, and comes back.
 #
 # The code (a list of tuples), one value "at hand" (A) and a stack:
 #   ('func', name, params, locals) ... ('endfunc',)
@@ -67,7 +70,7 @@ class Program:
         self.arch = ''
 
 
-def compile_source(source, word, arch, name='<source>', prelude='', extra=None):
+def compile_source(source, word, arch, name='<source>', prelude='', extra=None, numbers=None):
     """prelude: low PyTon of the machine itself (its console), compiled before the program;
     extra: words only this machine has (a name -> how many values it takes), each a ('sys', name, n) step"""
     extra = extra or {}
@@ -77,6 +80,7 @@ def compile_source(source, word, arch, name='<source>', prelude='', extra=None):
     p = Program()
     p.word, p.arch = word, arch
     consts = {'WORD': word, 'True': 1, 'False': 0, 'None': 0}
+    consts.update(numbers or {})
     texts = {}                  # a name -> the label of a text
     buffers = {}                # a name -> the label of a buffer
     gvars = {}                  # a name -> the label of a variable
@@ -379,13 +383,17 @@ def compile_source(source, word, arch, name='<source>', prelude='', extra=None):
         p.code.extend(out)
         p.code.append(('endfunc',))
 
-    if 'main' not in funcs or funcs['main'] != 0:
-        raise Wrong('%s: a function main() is needed' % name)
-    p.code.append(('func', '__start', 0, 0))
+    is_object = funcs.get('socket') == 1 and 'main' not in funcs
+    if not is_object and funcs.get('main') != 0:
+        raise Wrong('%s: a function main() is needed (or, for an object, socket(text))' % name)
+    p.code.append(('func', '__start', 1 if is_object else 0, 0))
     for label, value in p.globals:
-        if value:
+        if value or is_object:          # an object begins anew every time it is called
             p.code.extend([('const', value), ('gset', label)])
-    p.code.extend([('call', 'main', 0), ('halt',), ('endfunc',)])
+    if is_object:
+        p.code.extend([('lget', 0), ('push',), ('call', 'socket', 1), ('ret',), ('endfunc',)])
+    else:
+        p.code.extend([('call', 'main', 0), ('halt',), ('endfunc',)])
     for node in tree.body:
         if isinstance(node, ast.FunctionDef):
             function(node)
@@ -396,7 +404,7 @@ class Halt(Exception):
     pass
 
 
-def run(p, keys=b'', limit=50_000_000):
+def run(p, keys=b'', limit=50_000_000, text=b''):
     """the code walked on this machine, as a machine of p.word bytes would: what it wrote to the console"""
     w = p.word
     bits = 8 * w
@@ -505,7 +513,11 @@ def run(p, keys=b'', limit=50_000_000):
             elif k == 'endfunc':
                 return a
     try:
-        call('__start', [])
+        if p.code[funcs['__start']][2]:          # an object: called with a text
+            mem[at:at + len(text) + 1] = text + b'\0'
+            call('__start', [at])
+        else:
+            call('__start', [])
     except Halt:
         pass
     return bytes(out)

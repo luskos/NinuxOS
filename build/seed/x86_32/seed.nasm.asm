@@ -1173,6 +1173,690 @@ f_echo:
         mov esp, ebp
         pop ebp
         ret
+f_free_place:
+        push ebp
+        mov ebp, esp
+        mov eax, b_SLOTS
+        push eax
+        mov ebx, g_USED
+        mov eax, dword [ebx]
+        pop ebx
+        add eax, ebx
+        push eax
+        mov eax, 15
+        pop ebx
+        add eax, ebx
+        push eax
+        mov eax, -16
+        pop ebx
+        and eax, ebx
+        mov esp, ebp
+        pop ebp
+        ret
+        mov eax, 0
+        mov esp, ebp
+        pop ebp
+        ret
+f_room:
+        push ebp
+        mov ebp, esp
+        mov eax, 0x40000
+        push eax
+        mov eax, 0x100
+        pop ebx
+        cmp ebx, eax
+        setl al
+        movzx eax, al
+        test eax, eax
+        jz L56
+        mov eax, s_20
+        push eax
+        call f_say
+        add esp, 4
+        mov eax, 0
+        mov esp, ebp
+        pop ebp
+        ret
+L56:
+        mov eax, s_21
+        push eax
+        call f_puts
+        add esp, 4
+        call f_free_place
+        push eax
+        call f_putn
+        add esp, 4
+        mov eax, s_22
+        push eax
+        call f_puts
+        add esp, 4
+        mov eax, b_SLOTS
+        push eax
+        mov eax, 0x40000
+        pop ebx
+        add eax, ebx
+        push eax
+        call f_free_place
+        pop ebx
+        sub ebx, eax
+        mov eax, ebx
+        push eax
+        call f_putn
+        add esp, 4
+        mov eax, s_23
+        push eax
+        call f_say
+        add esp, 4
+        mov eax, 0
+        mov esp, ebp
+        pop ebp
+        ret
+        mov eax, 0
+        mov esp, ebp
+        pop ebp
+        ret
+f_hexin:
+        push ebp
+        mov ebp, esp
+        sub esp, 16
+        mov eax, 0
+        mov dword [ebp-4], eax
+        mov eax, 0
+        mov dword [ebp-8], eax
+L58:
+        mov eax, dword [ebp-8]
+        push eax
+        mov eax, 2
+        pop ebx
+        cmp ebx, eax
+        setl al
+        movzx eax, al
+        test eax, eax
+        jz L59
+        call rt_getc
+        mov dword [ebp-12], eax
+        mov eax, dword [ebp-12]
+        push eax
+        mov eax, 0
+        pop ebx
+        cmp ebx, eax
+        setl al
+        movzx eax, al
+        test eax, eax
+        jz L60
+        jmp L58
+L60:
+        mov eax, -1
+        mov dword [ebp-16], eax
+        mov eax, dword [ebp-12]
+        push eax
+        mov eax, 48
+        pop ebx
+        cmp ebx, eax
+        setge al
+        movzx eax, al
+        test eax, eax
+        jz L64
+        mov eax, dword [ebp-12]
+        push eax
+        mov eax, 57
+        pop ebx
+        cmp ebx, eax
+        setle al
+        movzx eax, al
+L64:
+        test eax, eax
+        jz L62
+        mov eax, dword [ebp-12]
+        push eax
+        mov eax, 48
+        pop ebx
+        sub ebx, eax
+        mov eax, ebx
+        mov dword [ebp-16], eax
+        jmp L63
+L62:
+        mov eax, dword [ebp-12]
+        push eax
+        mov eax, 97
+        pop ebx
+        cmp ebx, eax
+        setge al
+        movzx eax, al
+        test eax, eax
+        jz L67
+        mov eax, dword [ebp-12]
+        push eax
+        mov eax, 102
+        pop ebx
+        cmp ebx, eax
+        setle al
+        movzx eax, al
+L67:
+        test eax, eax
+        jz L65
+        mov eax, dword [ebp-12]
+        push eax
+        mov eax, 87
+        pop ebx
+        sub ebx, eax
+        mov eax, ebx
+        mov dword [ebp-16], eax
+        jmp L66
+L65:
+        mov eax, dword [ebp-12]
+        push eax
+        mov eax, 65
+        pop ebx
+        cmp ebx, eax
+        setge al
+        movzx eax, al
+        test eax, eax
+        jz L70
+        mov eax, dword [ebp-12]
+        push eax
+        mov eax, 70
+        pop ebx
+        cmp ebx, eax
+        setle al
+        movzx eax, al
+L70:
+        test eax, eax
+        jz L68
+        mov eax, dword [ebp-12]
+        push eax
+        mov eax, 55
+        pop ebx
+        sub ebx, eax
+        mov eax, ebx
+        mov dword [ebp-16], eax
+        jmp L69
+L68:
+        mov eax, dword [ebp-12]
+        push eax
+        mov eax, 46
+        pop ebx
+        cmp ebx, eax
+        sete al
+        movzx eax, al
+        test eax, eax
+        jz L71
+        mov eax, -1
+        mov esp, ebp
+        pop ebp
+        ret
+L71:
+L69:
+L66:
+L63:
+        mov eax, dword [ebp-16]
+        push eax
+        mov eax, 0
+        pop ebx
+        cmp ebx, eax
+        setge al
+        movzx eax, al
+        test eax, eax
+        jz L73
+        mov eax, dword [ebp-4]
+        push eax
+        mov eax, 16
+        pop ebx
+        imul eax, ebx
+        push eax
+        mov eax, dword [ebp-16]
+        pop ebx
+        add eax, ebx
+        mov dword [ebp-4], eax
+        mov eax, dword [ebp-8]
+        push eax
+        mov eax, 1
+        pop ebx
+        add eax, ebx
+        mov dword [ebp-8], eax
+L73:
+        jmp L58
+L59:
+        mov eax, dword [ebp-4]
+        mov esp, ebp
+        pop ebp
+        ret
+        mov eax, 0
+        mov esp, ebp
+        pop ebp
+        ret
+f_load:
+        push ebp
+        mov ebp, esp
+        sub esp, 28
+        mov eax, 0x40000
+        push eax
+        mov eax, 0x100
+        pop ebx
+        cmp ebx, eax
+        setl al
+        movzx eax, al
+        test eax, eax
+        jz L75
+        call f_room
+        mov esp, ebp
+        pop ebp
+        ret
+L75:
+        call f_free_place
+        mov dword [ebp-4], eax
+        mov eax, 40
+        mov dword [ebp-8], eax
+        mov eax, s_24
+        push eax
+        call f_say
+        add esp, 4
+        mov eax, 0
+        mov dword [ebp-12], eax
+L77:
+        mov eax, dword [ebp-12]
+        push eax
+        mov eax, dword [ebp-8]
+        pop ebx
+        cmp ebx, eax
+        setl al
+        movzx eax, al
+        test eax, eax
+        jz L78
+        call f_hexin
+        mov dword [ebp-28], eax
+        mov eax, dword [ebp-28]
+        push eax
+        mov eax, 0
+        pop ebx
+        cmp ebx, eax
+        setl al
+        movzx eax, al
+        test eax, eax
+        jz L79
+        mov eax, s_25
+        push eax
+        call f_say
+        add esp, 4
+        mov eax, 0
+        mov esp, ebp
+        pop ebp
+        ret
+L79:
+        mov eax, dword [ebp-4]
+        push eax
+        mov eax, dword [ebp-12]
+        pop ebx
+        add eax, ebx
+        push eax
+        mov eax, dword [ebp-28]
+        pop ebx
+        mov byte [ebx], al
+        mov eax, dword [ebp-12]
+        push eax
+        mov eax, 1
+        pop ebx
+        add eax, ebx
+        mov dword [ebp-12], eax
+        jmp L77
+L78:
+        mov eax, dword [ebp-4]
+        push eax
+        mov eax, 8
+        pop ebx
+        add eax, ebx
+        push eax
+        mov eax, 4
+        pop ebx
+        add eax, ebx
+        mov eax, dword [eax]
+        mov dword [ebp-16], eax
+        mov eax, dword [ebp-4]
+        push eax
+        mov eax, 8
+        pop ebx
+        add eax, ebx
+        push eax
+        mov eax, 8
+        pop ebx
+        add eax, ebx
+        mov eax, dword [eax]
+        mov dword [ebp-20], eax
+        mov eax, dword [ebp-4]
+        movzx eax, byte [eax]
+        push eax
+        mov eax, 79
+        pop ebx
+        cmp ebx, eax
+        sete al
+        movzx eax, al
+        test eax, eax
+        jz L81
+        mov eax, dword [ebp-4]
+        push eax
+        mov eax, 1
+        pop ebx
+        add eax, ebx
+        movzx eax, byte [eax]
+        push eax
+        mov eax, 77
+        pop ebx
+        cmp ebx, eax
+        sete al
+        movzx eax, al
+        test eax, eax
+        jz L81
+        mov eax, dword [ebp-4]
+        push eax
+        mov eax, 2
+        pop ebx
+        add eax, ebx
+        movzx eax, byte [eax]
+        push eax
+        mov eax, 83
+        pop ebx
+        cmp ebx, eax
+        sete al
+        movzx eax, al
+        test eax, eax
+        jz L81
+        mov eax, dword [ebp-4]
+        push eax
+        mov eax, 3
+        pop ebx
+        add eax, ebx
+        movzx eax, byte [eax]
+        push eax
+        mov eax, 65
+        pop ebx
+        cmp ebx, eax
+        sete al
+        movzx eax, al
+        test eax, eax
+        jz L81
+        mov eax, dword [ebp-4]
+        push eax
+        mov eax, 4
+        pop ebx
+        add eax, ebx
+        movzx eax, byte [eax]
+        push eax
+        mov eax, 4
+        pop ebx
+        cmp ebx, eax
+        sete al
+        movzx eax, al
+L81:
+        mov dword [ebp-24], eax
+        mov eax, dword [ebp-24]
+        test eax, eax
+        jz L82
+        mov eax, dword [ebp-4]
+        push eax
+        mov eax, 8
+        pop ebx
+        add eax, ebx
+        mov eax, dword [eax]
+        push eax
+        mov eax, dword [ebp-4]
+        pop ebx
+        cmp ebx, eax
+        sete al
+        movzx eax, al
+        test eax, eax
+        jz L82
+        mov eax, dword [ebp-16]
+        push eax
+        mov eax, dword [ebp-8]
+        pop ebx
+        cmp ebx, eax
+        setge al
+        movzx eax, al
+        test eax, eax
+        jz L82
+        mov eax, dword [ebp-20]
+        push eax
+        mov eax, dword [ebp-16]
+        pop ebx
+        cmp ebx, eax
+        setge al
+        movzx eax, al
+        test eax, eax
+        jz L82
+        mov eax, dword [ebp-20]
+        push eax
+        mov eax, b_SLOTS
+        push eax
+        mov eax, 0x40000
+        pop ebx
+        add eax, ebx
+        push eax
+        mov eax, dword [ebp-4]
+        pop ebx
+        sub ebx, eax
+        mov eax, ebx
+        pop ebx
+        cmp ebx, eax
+        setle al
+        movzx eax, al
+        test eax, eax
+        jz L82
+        mov ebx, g_COUNT
+        mov eax, dword [ebx]
+        push eax
+        mov eax, 16
+        pop ebx
+        cmp ebx, eax
+        setl al
+        movzx eax, al
+L82:
+        mov dword [ebp-24], eax
+L83:
+        call f_hexin
+        mov dword [ebp-28], eax
+        mov eax, dword [ebp-28]
+        push eax
+        mov eax, 0
+        pop ebx
+        cmp ebx, eax
+        setl al
+        movzx eax, al
+        test eax, eax
+        jz L85
+        jmp L84
+L85:
+        mov eax, dword [ebp-24]
+        test eax, eax
+        jz L89
+        mov eax, dword [ebp-12]
+        push eax
+        mov eax, dword [ebp-16]
+        pop ebx
+        cmp ebx, eax
+        setl al
+        movzx eax, al
+L89:
+        test eax, eax
+        jz L87
+        mov eax, dword [ebp-4]
+        push eax
+        mov eax, dword [ebp-12]
+        pop ebx
+        add eax, ebx
+        push eax
+        mov eax, dword [ebp-28]
+        pop ebx
+        mov byte [ebx], al
+L87:
+        mov eax, dword [ebp-12]
+        push eax
+        mov eax, 1
+        pop ebx
+        add eax, ebx
+        mov dword [ebp-12], eax
+        jmp L83
+L84:
+        mov eax, dword [ebp-24]
+        push eax
+        mov eax, 0
+        pop ebx
+        cmp ebx, eax
+        sete al
+        movzx eax, al
+        test eax, eax
+        jnz L92
+        mov eax, dword [ebp-12]
+        push eax
+        mov eax, dword [ebp-16]
+        pop ebx
+        cmp ebx, eax
+        setne al
+        movzx eax, al
+L92:
+        test eax, eax
+        jz L90
+        mov eax, s_26
+        push eax
+        call f_say
+        add esp, 4
+        mov eax, 0
+        mov esp, ebp
+        pop ebp
+        ret
+L90:
+L93:
+        mov eax, dword [ebp-12]
+        push eax
+        mov eax, dword [ebp-20]
+        pop ebx
+        cmp ebx, eax
+        setl al
+        movzx eax, al
+        test eax, eax
+        jz L94
+        mov eax, dword [ebp-4]
+        push eax
+        mov eax, dword [ebp-12]
+        pop ebx
+        add eax, ebx
+        push eax
+        mov eax, 0
+        pop ebx
+        mov byte [ebx], al
+        mov eax, dword [ebp-12]
+        push eax
+        mov eax, 1
+        pop ebx
+        add eax, ebx
+        mov dword [ebp-12], eax
+        jmp L93
+L94:
+        mov eax, dword [ebp-4]
+        push eax
+        mov eax, 8
+        pop ebx
+        add eax, ebx
+        push eax
+        mov eax, 16
+        pop ebx
+        add eax, ebx
+        mov eax, dword [eax]
+        push eax
+        mov eax, dword [ebp-4]
+        push eax
+        mov eax, 8
+        pop ebx
+        add eax, ebx
+        push eax
+        mov eax, 20
+        pop ebx
+        add eax, ebx
+        mov eax, dword [eax]
+        push eax
+        mov eax, dword [ebp-4]
+        push eax
+        mov eax, 8
+        pop ebx
+        add eax, ebx
+        push eax
+        mov eax, 24
+        pop ebx
+        add eax, ebx
+        mov eax, dword [eax]
+        push eax
+        mov eax, dword [ebp-4]
+        push eax
+        mov eax, 8
+        pop ebx
+        add eax, ebx
+        push eax
+        mov eax, 28
+        pop ebx
+        add eax, ebx
+        mov eax, dword [eax]
+        push eax
+        mov eax, dword [ebp-4]
+        push eax
+        mov eax, 8
+        pop ebx
+        add eax, ebx
+        push eax
+        mov eax, 12
+        pop ebx
+        add eax, ebx
+        mov eax, dword [eax]
+        push eax
+        call f_put
+        add esp, 20
+        mov eax, dword [ebp-4]
+        push eax
+        mov eax, dword [ebp-20]
+        pop ebx
+        add eax, ebx
+        push eax
+        mov eax, b_SLOTS
+        pop ebx
+        sub ebx, eax
+        mov eax, ebx
+        mov ebx, g_USED
+        mov dword [ebx], eax
+        mov eax, s_27
+        push eax
+        call f_puts
+        add esp, 4
+        mov eax, dword [ebp-4]
+        push eax
+        mov eax, 8
+        pop ebx
+        add eax, ebx
+        push eax
+        mov eax, 16
+        pop ebx
+        add eax, ebx
+        mov eax, dword [eax]
+        push eax
+        call f_puts
+        add esp, 4
+        mov eax, s_28
+        push eax
+        call f_puts
+        add esp, 4
+        mov eax, dword [ebp-16]
+        push eax
+        call f_putn
+        add esp, 4
+        mov eax, s_29
+        push eax
+        call f_say
+        add esp, 4
+        mov eax, 0
+        mov esp, ebp
+        pop ebp
+        ret
+        mov eax, 0
+        mov esp, ebp
+        pop ebp
+        ret
 f_listing:
         push ebp
         mov ebp, esp
@@ -1182,7 +1866,7 @@ f_listing:
         mov ebx, g_COUNT
         mov eax, dword [ebx]
         mov dword [ebp-12], eax
-L56:
+L95:
         mov eax, dword [ebp-4]
         push eax
         mov eax, dword [ebp-12]
@@ -1191,7 +1875,7 @@ L56:
         setl al
         movzx eax, al
         test eax, eax
-        jz L58
+        jz L97
         mov eax, b_CAB
         push eax
         mov eax, dword [ebp-4]
@@ -1206,7 +1890,7 @@ L56:
         pop ebx
         add eax, ebx
         mov dword [ebp-8], eax
-        mov eax, s_20
+        mov eax, s_30
         push eax
         call f_puts
         add esp, 4
@@ -1237,15 +1921,15 @@ L56:
         push eax
         call f_say
         add esp, 4
-L57:
+L96:
         mov eax, dword [ebp-4]
         push eax
         mov eax, 1
         pop ebx
         add eax, ebx
         mov dword [ebp-4], eax
-        jmp L56
-L58:
+        jmp L95
+L97:
         mov eax, 0
         mov esp, ebp
         pop ebp
@@ -1258,7 +1942,7 @@ f_selftest:
         push ebp
         mov ebp, esp
         sub esp, 12
-        mov eax, s_21
+        mov eax, s_31
         push eax
         call f_say
         add esp, 4
@@ -1267,7 +1951,7 @@ f_selftest:
         mov ebx, g_COUNT
         mov eax, dword [ebx]
         mov dword [ebp-12], eax
-L59:
+L98:
         mov eax, dword [ebp-4]
         push eax
         mov eax, dword [ebp-12]
@@ -1276,7 +1960,7 @@ L59:
         setl al
         movzx eax, al
         test eax, eax
-        jz L61
+        jz L100
         mov eax, b_CAB
         push eax
         mov eax, dword [ebp-4]
@@ -1304,11 +1988,11 @@ L59:
         setne al
         movzx eax, al
         test eax, eax
-        jz L64
+        jz L103
         mov eax, dword [ebp-8]
         mov eax, dword [eax]
         push eax
-        mov eax, s_22
+        mov eax, s_32
         push eax
         call f_same
         add esp, 8
@@ -1318,10 +2002,10 @@ L59:
         cmp ebx, eax
         sete al
         movzx eax, al
-L64:
+L103:
         test eax, eax
-        jz L62
-        mov eax, s_20
+        jz L101
+        mov eax, s_30
         push eax
         call f_puts
         add esp, 4
@@ -1334,20 +2018,20 @@ L64:
         add esp, 8
         mov eax, dword [ebp-8]
         push eax
-        mov eax, s_23
+        mov eax, s_33
         push eax
         call f_run
         add esp, 8
-L62:
-L60:
+L101:
+L99:
         mov eax, dword [ebp-4]
         push eax
         mov eax, 1
         pop ebx
         add eax, ebx
         mov dword [ebp-4], eax
-        jmp L59
-L61:
+        jmp L98
+L100:
         mov eax, 0
         mov esp, ebp
         pop ebp
@@ -1362,7 +2046,7 @@ f_readline:
         sub esp, 8
         mov eax, 0
         mov dword [ebp-4], eax
-L65:
+L104:
         call rt_getc
         mov dword [ebp-8], eax
         mov eax, dword [ebp-8]
@@ -1373,9 +2057,9 @@ L65:
         setl al
         movzx eax, al
         test eax, eax
-        jz L67
-        jmp L65
-L67:
+        jz L106
+        jmp L104
+L106:
         mov eax, dword [ebp-8]
         push eax
         mov eax, 13
@@ -1384,9 +2068,9 @@ L67:
         sete al
         movzx eax, al
         test eax, eax
-        jz L69
-        jmp L66
-L69:
+        jz L108
+        jmp L105
+L108:
         mov eax, dword [ebp-8]
         push eax
         mov eax, 8
@@ -1395,7 +2079,7 @@ L69:
         sete al
         movzx eax, al
         test eax, eax
-        jnz L73
+        jnz L112
         mov eax, dword [ebp-8]
         push eax
         mov eax, 127
@@ -1403,9 +2087,9 @@ L69:
         cmp ebx, eax
         sete al
         movzx eax, al
-L73:
+L112:
         test eax, eax
-        jz L71
+        jz L110
         mov eax, dword [ebp-4]
         push eax
         mov eax, 0
@@ -1414,7 +2098,7 @@ L73:
         setg al
         movzx eax, al
         test eax, eax
-        jz L74
+        jz L113
         mov eax, dword [ebp-4]
         push eax
         mov eax, 1
@@ -1428,9 +2112,9 @@ L73:
         call rt_putc
         mov eax, 8
         call rt_putc
-L74:
-        jmp L65
-L71:
+L113:
+        jmp L104
+L110:
         mov eax, dword [ebp-8]
         push eax
         mov eax, 32
@@ -1439,7 +2123,7 @@ L71:
         setge al
         movzx eax, al
         test eax, eax
-        jz L78
+        jz L117
         mov eax, dword [ebp-4]
         push eax
         mov eax, 78
@@ -1447,9 +2131,9 @@ L71:
         cmp ebx, eax
         setl al
         movzx eax, al
-L78:
+L117:
         test eax, eax
-        jz L76
+        jz L115
         mov eax, b_LINE
         push eax
         mov eax, dword [ebp-4]
@@ -1467,9 +2151,9 @@ L78:
         mov dword [ebp-4], eax
         mov eax, dword [ebp-8]
         call rt_putc
-L76:
-        jmp L65
-L66:
+L115:
+        jmp L104
+L105:
         mov eax, b_LINE
         push eax
         mov eax, dword [ebp-4]
@@ -1494,7 +2178,7 @@ f_command:
         sub esp, 12
         mov eax, b_LINE
         mov dword [ebp-4], eax
-L79:
+L118:
         mov eax, dword [ebp-4]
         movzx eax, byte [eax]
         push eax
@@ -1504,7 +2188,7 @@ L79:
         setne al
         movzx eax, al
         test eax, eax
-        jz L81
+        jz L120
         mov eax, dword [ebp-4]
         movzx eax, byte [eax]
         push eax
@@ -1513,17 +2197,17 @@ L79:
         cmp ebx, eax
         setne al
         movzx eax, al
-L81:
+L120:
         test eax, eax
-        jz L80
+        jz L119
         mov eax, dword [ebp-4]
         push eax
         mov eax, 1
         pop ebx
         add eax, ebx
         mov dword [ebp-4], eax
-        jmp L79
-L80:
+        jmp L118
+L119:
         mov eax, dword [ebp-4]
         movzx eax, byte [eax]
         push eax
@@ -1533,7 +2217,7 @@ L80:
         sete al
         movzx eax, al
         test eax, eax
-        jz L82
+        jz L121
         mov eax, dword [ebp-4]
         push eax
         mov eax, 0
@@ -1545,7 +2229,7 @@ L80:
         pop ebx
         add eax, ebx
         mov dword [ebp-4], eax
-L84:
+L123:
         mov eax, dword [ebp-4]
         movzx eax, byte [eax]
         push eax
@@ -1555,16 +2239,16 @@ L84:
         sete al
         movzx eax, al
         test eax, eax
-        jz L85
+        jz L124
         mov eax, dword [ebp-4]
         push eax
         mov eax, 1
         pop ebx
         add eax, ebx
         mov dword [ebp-4], eax
-        jmp L84
-L85:
-L82:
+        jmp L123
+L124:
+L121:
         mov eax, b_LINE
         movzx eax, byte [eax]
         push eax
@@ -1574,90 +2258,12 @@ L82:
         sete al
         movzx eax, al
         test eax, eax
-        jz L86
+        jz L125
         mov eax, 1
         mov esp, ebp
         pop ebp
         ret
-L86:
-        mov eax, b_LINE
-        push eax
-        mov eax, s_24
-        push eax
-        call f_same
-        add esp, 8
-        test eax, eax
-        jz L88
-        mov eax, s_25
-        push eax
-        call f_say
-        add esp, 4
-        mov eax, s_26
-        push eax
-        call f_say
-        add esp, 4
-        mov eax, s_27
-        push eax
-        call f_say
-        add esp, 4
-        mov eax, s_28
-        push eax
-        call f_say
-        add esp, 4
-        mov eax, s_29
-        push eax
-        call f_say
-        add esp, 4
-        mov eax, s_30
-        push eax
-        call f_say
-        add esp, 4
-        mov eax, 1
-        mov esp, ebp
-        pop ebp
-        ret
-L88:
-        mov eax, b_LINE
-        push eax
-        mov eax, s_31
-        push eax
-        call f_same
-        add esp, 8
-        test eax, eax
-        jz L90
-        call f_listing
-        mov eax, 1
-        mov esp, ebp
-        pop ebp
-        ret
-L90:
-        mov eax, b_LINE
-        push eax
-        mov eax, s_32
-        push eax
-        call f_same
-        add esp, 8
-        test eax, eax
-        jz L92
-        call f_selftest
-        mov eax, 1
-        mov esp, ebp
-        pop ebp
-        ret
-L92:
-        mov eax, b_LINE
-        push eax
-        mov eax, s_33
-        push eax
-        call f_same
-        add esp, 8
-        test eax, eax
-        jz L94
-        mov eax, 0
-        mov esp, ebp
-        pop ebp
-        ret
-L94:
+L125:
         mov eax, b_LINE
         push eax
         mov eax, s_34
@@ -1665,16 +2271,130 @@ L94:
         call f_same
         add esp, 8
         test eax, eax
-        jnz L98
+        jz L127
+        mov eax, s_35
+        push eax
+        call f_say
+        add esp, 4
+        mov eax, s_36
+        push eax
+        call f_say
+        add esp, 4
+        mov eax, s_37
+        push eax
+        call f_say
+        add esp, 4
+        mov eax, s_38
+        push eax
+        call f_say
+        add esp, 4
+        mov eax, s_39
+        push eax
+        call f_say
+        add esp, 4
+        mov eax, s_40
+        push eax
+        call f_say
+        add esp, 4
+        mov eax, s_41
+        push eax
+        call f_say
+        add esp, 4
+        mov eax, s_42
+        push eax
+        call f_say
+        add esp, 4
+        mov eax, 1
+        mov esp, ebp
+        pop ebp
+        ret
+L127:
         mov eax, b_LINE
         push eax
-        mov eax, s_35
+        mov eax, s_43
         push eax
         call f_same
         add esp, 8
-L98:
         test eax, eax
-        jz L96
+        jz L129
+        call f_listing
+        mov eax, 1
+        mov esp, ebp
+        pop ebp
+        ret
+L129:
+        mov eax, b_LINE
+        push eax
+        mov eax, s_44
+        push eax
+        call f_same
+        add esp, 8
+        test eax, eax
+        jz L131
+        call f_selftest
+        mov eax, 1
+        mov esp, ebp
+        pop ebp
+        ret
+L131:
+        mov eax, b_LINE
+        push eax
+        mov eax, s_45
+        push eax
+        call f_same
+        add esp, 8
+        test eax, eax
+        jz L133
+        mov eax, 0
+        mov esp, ebp
+        pop ebp
+        ret
+L133:
+        mov eax, b_LINE
+        push eax
+        mov eax, s_46
+        push eax
+        call f_same
+        add esp, 8
+        test eax, eax
+        jz L135
+        call f_room
+        mov eax, 1
+        mov esp, ebp
+        pop ebp
+        ret
+L135:
+        mov eax, b_LINE
+        push eax
+        mov eax, s_47
+        push eax
+        call f_same
+        add esp, 8
+        test eax, eax
+        jz L137
+        call f_load
+        mov eax, 1
+        mov esp, ebp
+        pop ebp
+        ret
+L137:
+        mov eax, b_LINE
+        push eax
+        mov eax, s_48
+        push eax
+        call f_same
+        add esp, 8
+        test eax, eax
+        jnz L141
+        mov eax, b_LINE
+        push eax
+        mov eax, s_49
+        push eax
+        call f_same
+        add esp, 8
+L141:
+        test eax, eax
+        jz L139
         mov eax, dword [ebp-4]
         push eax
         call f_find
@@ -1688,22 +2408,22 @@ L98:
         sete al
         movzx eax, al
         test eax, eax
-        jz L99
-        mov eax, s_36
+        jz L142
+        mov eax, s_50
         push eax
         call f_say
         add esp, 4
-        jmp L100
-L99:
+        jmp L143
+L142:
         mov eax, b_LINE
         push eax
-        mov eax, s_35
+        mov eax, s_49
         push eax
         call f_same
         add esp, 8
         test eax, eax
-        jz L101
-        mov eax, s_37
+        jz L144
+        mov eax, s_51
         push eax
         call f_puts
         add esp, 4
@@ -1712,7 +2432,7 @@ L99:
         push eax
         call f_puts
         add esp, 4
-        mov eax, s_38
+        mov eax, s_52
         push eax
         call f_puts
         add esp, 4
@@ -1725,7 +2445,7 @@ L99:
         push eax
         call f_puts
         add esp, 4
-        mov eax, s_39
+        mov eax, s_53
         push eax
         call f_puts
         add esp, 4
@@ -1738,8 +2458,8 @@ L99:
         push eax
         call f_say
         add esp, 4
-        jmp L102
-L101:
+        jmp L145
+L144:
         mov eax, dword [ebp-12]
         push eax
         mov eax, 12
@@ -1753,13 +2473,13 @@ L101:
         sete al
         movzx eax, al
         test eax, eax
-        jz L103
-        mov eax, s_40
+        jz L146
+        mov eax, s_54
         push eax
         call f_say
         add esp, 4
-        jmp L104
-L103:
+        jmp L147
+L146:
         mov eax, dword [ebp-12]
         push eax
         mov eax, 12
@@ -1769,27 +2489,27 @@ L103:
         push eax
         call f_say
         add esp, 4
-L104:
-L102:
-L100:
+L147:
+L145:
+L143:
         mov eax, 1
         mov esp, ebp
         pop ebp
         ret
-L96:
+L139:
         mov eax, b_LINE
         mov dword [ebp-8], eax
         mov eax, b_LINE
         push eax
-        mov eax, s_41
+        mov eax, s_55
         push eax
         call f_same
         add esp, 8
         test eax, eax
-        jz L105
+        jz L148
         mov eax, dword [ebp-4]
         mov dword [ebp-8], eax
-L107:
+L150:
         mov eax, dword [ebp-4]
         movzx eax, byte [eax]
         push eax
@@ -1799,7 +2519,7 @@ L107:
         setne al
         movzx eax, al
         test eax, eax
-        jz L109
+        jz L152
         mov eax, dword [ebp-4]
         movzx eax, byte [eax]
         push eax
@@ -1808,17 +2528,17 @@ L107:
         cmp ebx, eax
         setne al
         movzx eax, al
-L109:
+L152:
         test eax, eax
-        jz L108
+        jz L151
         mov eax, dword [ebp-4]
         push eax
         mov eax, 1
         pop ebx
         add eax, ebx
         mov dword [ebp-4], eax
-        jmp L107
-L108:
+        jmp L150
+L151:
         mov eax, dword [ebp-4]
         movzx eax, byte [eax]
         push eax
@@ -1828,7 +2548,7 @@ L108:
         sete al
         movzx eax, al
         test eax, eax
-        jz L110
+        jz L153
         mov eax, dword [ebp-4]
         push eax
         mov eax, 0
@@ -1840,8 +2560,8 @@ L108:
         pop ebx
         add eax, ebx
         mov dword [ebp-4], eax
-L110:
-L105:
+L153:
+L148:
         mov eax, dword [ebp-8]
         push eax
         call f_find
@@ -1855,8 +2575,8 @@ L105:
         sete al
         movzx eax, al
         test eax, eax
-        jz L112
-        mov eax, s_42
+        jz L155
+        mov eax, s_56
         push eax
         call f_say
         add esp, 4
@@ -1864,7 +2584,7 @@ L105:
         mov esp, ebp
         pop ebp
         ret
-L112:
+L155:
         mov eax, dword [ebp-12]
         push eax
         mov eax, dword [ebp-4]
@@ -1882,35 +2602,35 @@ L112:
 f_main:
         push ebp
         mov ebp, esp
-        mov eax, s_43
+        mov eax, s_57
         push eax
-        mov eax, s_44
+        mov eax, s_58
         push eax
-        mov eax, s_45
+        mov eax, s_59
         push eax
-        mov eax, s_46
-        push eax
-        mov eax, 0
-        push eax
-        call f_put
-        add esp, 20
-        mov eax, s_47
-        push eax
-        mov eax, s_44
-        push eax
-        mov eax, s_48
-        push eax
-        mov eax, s_49
+        mov eax, s_60
         push eax
         mov eax, 0
         push eax
         call f_put
         add esp, 20
-        mov eax, s_50
+        mov eax, s_61
         push eax
-        mov eax, s_51
+        mov eax, s_58
         push eax
-        mov eax, s_52
+        mov eax, s_62
+        push eax
+        mov eax, s_63
+        push eax
+        mov eax, 0
+        push eax
+        call f_put
+        add esp, 20
+        mov eax, s_64
+        push eax
+        mov eax, s_65
+        push eax
+        mov eax, s_66
         push eax
         mov eax, 0
         push eax
@@ -1918,11 +2638,11 @@ f_main:
         push eax
         call f_put
         add esp, 20
-        mov eax, s_53
+        mov eax, s_67
         push eax
-        mov eax, s_51
+        mov eax, s_65
         push eax
-        mov eax, s_54
+        mov eax, s_68
         push eax
         mov eax, 0
         push eax
@@ -1930,11 +2650,11 @@ f_main:
         push eax
         call f_put
         add esp, 20
-        mov eax, s_55
+        mov eax, s_69
         push eax
-        mov eax, s_51
+        mov eax, s_65
         push eax
-        mov eax, s_56
+        mov eax, s_70
         push eax
         mov eax, 0
         push eax
@@ -1942,11 +2662,11 @@ f_main:
         push eax
         call f_put
         add esp, 20
-        mov eax, s_57
+        mov eax, s_71
         push eax
-        mov eax, s_51
+        mov eax, s_65
         push eax
-        mov eax, s_58
+        mov eax, s_72
         push eax
         mov eax, 0
         push eax
@@ -1954,11 +2674,11 @@ f_main:
         push eax
         call f_put
         add esp, 20
-        mov eax, s_59
+        mov eax, s_73
         push eax
-        mov eax, s_51
+        mov eax, s_65
         push eax
-        mov eax, s_60
+        mov eax, s_74
         push eax
         mov eax, 0
         push eax
@@ -1966,11 +2686,11 @@ f_main:
         push eax
         call f_put
         add esp, 20
-        mov eax, s_61
+        mov eax, s_75
         push eax
-        mov eax, s_51
+        mov eax, s_65
         push eax
-        mov eax, s_62
+        mov eax, s_76
         push eax
         mov eax, 0
         push eax
@@ -1978,11 +2698,11 @@ f_main:
         push eax
         call f_put
         add esp, 20
-        mov eax, s_63
+        mov eax, s_77
         push eax
-        mov eax, s_51
+        mov eax, s_65
         push eax
-        mov eax, s_64
+        mov eax, s_78
         push eax
         mov eax, 0
         push eax
@@ -1990,11 +2710,11 @@ f_main:
         push eax
         call f_put
         add esp, 20
-        mov eax, s_22
-        push eax
-        mov eax, s_51
+        mov eax, s_32
         push eax
         mov eax, s_65
+        push eax
+        mov eax, s_79
         push eax
         mov eax, 0
         push eax
@@ -2003,7 +2723,7 @@ f_main:
         call f_put
         add esp, 20
         call f_nl
-        mov eax, s_66
+        mov eax, s_80
         push eax
         call f_puts
         add esp, 4
@@ -2011,7 +2731,7 @@ f_main:
         push eax
         call f_say
         add esp, 4
-        mov eax, s_67
+        mov eax, s_81
         push eax
         call f_puts
         add esp, 4
@@ -2020,13 +2740,13 @@ f_main:
         push eax
         call f_putn
         add esp, 4
-        mov eax, s_68
+        mov eax, s_82
         push eax
         call f_say
         add esp, 4
         call f_selftest
-L114:
-        mov eax, s_69
+L157:
+        mov eax, s_83
         push eax
         call f_puts
         add esp, 4
@@ -2039,12 +2759,12 @@ L114:
         sete al
         movzx eax, al
         test eax, eax
-        jz L116
-        jmp L115
-L116:
-        jmp L114
-L115:
-        mov eax, s_70
+        jz L159
+        jmp L158
+L159:
+        jmp L157
+L158:
+        mov eax, s_84
         push eax
         call f_say
         add esp, 4
@@ -2077,65 +2797,81 @@ s_16: db ', 30000 // 7 = ', 0
 s_17: db ', 30000 % 7 = ', 0
 s_18: db ', 12 ^ 7 = ', 0
 s_19: db ', ~12 = ', 0
-s_20: db '  ', 0
-s_21: db 'Self-test: every program of the cabinet is called.', 0
-s_22: db 'echo', 0
-s_23: db 0
-s_24: db 'help', 0
-s_25: db 'list            the objects of the cabinet', 0
-s_26: db 'show NAME       the DATA of an object, if it is a text', 0
-s_27: db 'meta NAME       its META', 0
-s_28: db 'NAME [text]     the object called through its socket (also: run NAME)', 0
-s_29: db 'selftest        every program called', 0
-s_30: db 'off             the machine stops', 0
-s_31: db 'list', 0
-s_32: db 'selftest', 0
-s_33: db 'off', 0
-s_34: db 'show', 0
-s_35: db 'meta', 0
-s_36: db 'No such object in the cabinet.', 0
-s_37: db 'name:', 0
-s_38: db '  type:', 0
-s_39: db '  what:', 0
-s_40: db 'That object has no text as DATA (it is a program: type its name).', 0
-s_41: db 'run', 0
-s_42: db 'Not a word of the shell and not an object of the cabinet (', 39, 'help', 39, ' lists the words).', 0
-s_43: db 'readme', 0
-s_44: db 'text', 0
-s_45: db 'what this is', 0
-s_46: db 'The seed of NinuxOS: a cabinet of objects and a shell, from one source, on this machine.', 0
-s_47: db 'rules', 0
-s_48: db 'the rules of the system', 0
-s_49: db 'Objects, not files. Open by presumption. Nothing between the user and what the machine can do.', 0
-s_50: db 'hello', 0
-s_51: db 'app', 0
-s_52: db 'a greeting', 0
-s_53: db 'primes', 0
-s_54: db 'the primes below 100', 0
-s_55: db 'fib', 0
-s_56: db '23 numbers of Fibonacci', 0
-s_57: db 'total', 0
-s_58: db '1 + 2 + ... + 100', 0
-s_59: db 'hanoi', 0
-s_60: db 'ten discs moved, the moves counted', 0
-s_61: db 'sort', 0
-s_62: db 'the letters of a text put in order', 0
-s_63: db 'bits', 0
-s_64: db 'the word of this machine and its arithmetic', 0
-s_65: db 'what was typed, said back', 0
-s_66: db 'NinuxOS seed 0.1 - Functional Objects (DATA + META + SOCKETS) on ', 0
-s_67: db 'Cabinet: ', 0
-s_68: db ' objects. Type ', 39, 'help', 39, '.', 0
-s_69: db 'ninux> ', 0
-s_70: db 'The machine stops.', 0
+s_20: db 'This machine runs code only from where nothing can be written: no object can come later.', 0
+s_21: db 'An object that comes now is to lie at ', 0
+s_22: db '; ', 0
+s_23: db ' bytes are free.', 0
+s_24: db 'Send the object: two hex letters a byte, a full stop after the last.', 0
+s_25: db 'That was too short to be an object.', 0
+s_26: db 'Not taken: not an object made for this machine and this place (ask `room`), or the cabinet is full.', 0
+s_27: db 'Taken into the cabinet: ', 0
+s_28: db ', ', 0
+s_29: db ' bytes.', 0
+s_30: db '  ', 0
+s_31: db 'Self-test: every program of the cabinet is called.', 0
+s_32: db 'echo', 0
+s_33: db 0
+s_34: db 'help', 0
+s_35: db 'list            the objects of the cabinet', 0
+s_36: db 'show NAME       the DATA of an object, if it is a text', 0
+s_37: db 'meta NAME       its META', 0
+s_38: db 'NAME [text]     the object called through its socket (also: run NAME)', 0
+s_39: db 'selftest        every program called', 0
+s_40: db 'room            where an object that comes later is to lie', 0
+s_41: db 'load            an object taken from the serial line into the cabinet', 0
+s_42: db 'off             the machine stops', 0
+s_43: db 'list', 0
+s_44: db 'selftest', 0
+s_45: db 'off', 0
+s_46: db 'room', 0
+s_47: db 'load', 0
+s_48: db 'show', 0
+s_49: db 'meta', 0
+s_50: db 'No such object in the cabinet.', 0
+s_51: db 'name:', 0
+s_52: db '  type:', 0
+s_53: db '  what:', 0
+s_54: db 'That object has no text as DATA (it is a program: type its name).', 0
+s_55: db 'run', 0
+s_56: db 'Not a word of the shell and not an object of the cabinet (', 39, 'help', 39, ' lists the words).', 0
+s_57: db 'readme', 0
+s_58: db 'text', 0
+s_59: db 'what this is', 0
+s_60: db 'The seed of NinuxOS: a cabinet of objects and a shell, from one source, on this machine.', 0
+s_61: db 'rules', 0
+s_62: db 'the rules of the system', 0
+s_63: db 'Objects, not files. Open by presumption. Nothing between the user and what the machine can do.', 0
+s_64: db 'hello', 0
+s_65: db 'app', 0
+s_66: db 'a greeting', 0
+s_67: db 'primes', 0
+s_68: db 'the primes below 100', 0
+s_69: db 'fib', 0
+s_70: db '23 numbers of Fibonacci', 0
+s_71: db 'total', 0
+s_72: db '1 + 2 + ... + 100', 0
+s_73: db 'hanoi', 0
+s_74: db 'ten discs moved, the moves counted', 0
+s_75: db 'sort', 0
+s_76: db 'the letters of a text put in order', 0
+s_77: db 'bits', 0
+s_78: db 'the word of this machine and its arithmetic', 0
+s_79: db 'what was typed, said back', 0
+s_80: db 'NinuxOS seed 0.2 - Functional Objects (DATA + META + SOCKETS) on ', 0
+s_81: db 'Cabinet: ', 0
+s_82: db ' objects. Type ', 39, 'help', 39, '.', 0
+s_83: db 'ninux> ', 0
+s_84: db 'The machine stops.', 0
 load_end:
 
 section .bss
 b_CAB: resb 320
 b_LINE: resb 80
 b_WORK: resb 32
+b_SLOTS: resb 262144
 g_COUNT: resb 4
 g_MOVES: resb 4
+g_USED: resb 4
 boot_stack: resb 65536
 boot_stack_top:
 bss_end:

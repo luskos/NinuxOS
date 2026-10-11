@@ -10,14 +10,21 @@
 #
 # An object in the cabinet is five words: its name, its type, its META, its DATA, its socket
 # (where the function begins that is called with the text typed after the name; 0: none).
+#
+# From v3.0.91 an object need not be part of this source: one compiled by itself
+# (pyton/py2many.py --object) is sent through the serial line and joins the cabinet (`room`, `load`).
+# It carries all it needs - the machine's console, its own memory - and is made to lie at the place
+# `room` names; what it is, is in its head (pyton/many/base.py, pack_object).
 
 FIELDS = 5
 MAXOBJ = 16
 CAB = bytes(MAXOBJ * FIELDS * WORD)
 LINE = bytes(80)
 WORK = bytes(32)
+SLOTS = bytes(ROOM)
 COUNT = 0
 MOVES = 0
+USED = 0
 
 
 def puts(s):
@@ -219,6 +226,89 @@ def echo(text):
     return 0
 
 
+# ---- objects that come later
+
+def free_place():
+    return (SLOTS + USED + 15) & (0 - 16)
+
+
+def room():
+    if ROOM < 256:
+        say("This machine runs code only from where nothing can be written: no object can come later.")
+        return 0
+    puts("An object that comes now is to lie at ")
+    putn(free_place())
+    puts("; ")
+    putn(SLOTS + ROOM - free_place())
+    say(" bytes are free.")
+    return 0
+
+
+def hexin():
+    """a byte typed as two hex letters (what is not a hex letter is passed over); -1: a full stop came"""
+    v = 0
+    n = 0
+    while n < 2:
+        c = getc()
+        if c < 0:
+            continue
+        d = 0 - 1
+        if c >= 48 and c <= 57:
+            d = c - 48
+        elif c >= 97 and c <= 102:
+            d = c - 87
+        elif c >= 65 and c <= 70:
+            d = c - 55
+        elif c == 46:
+            return 0 - 1
+        if d >= 0:
+            v = v * 16 + d
+            n += 1
+    return v
+
+
+def load():
+    global USED
+    if ROOM < 256:
+        return room()
+    at = free_place()
+    head = 8 + 8 * WORD
+    say("Send the object: two hex letters a byte, a full stop after the last.")
+    got = 0
+    while got < head:
+        v = hexin()
+        if v < 0:
+            say("That was too short to be an object.")
+            return 0
+        poke8(at + got, v)
+        got += 1
+    size = peek(at + 8 + WORD)
+    whole = peek(at + 8 + 2 * WORD)
+    good = peek8(at) == 79 and peek8(at + 1) == 77 and peek8(at + 2) == 83 and peek8(at + 3) == 65 and peek8(at + 4) == WORD
+    good = good and peek(at + 8) == at and size >= head and whole >= size and whole <= SLOTS + ROOM - at and COUNT < MAXOBJ
+    while True:
+        v = hexin()
+        if v < 0:
+            break
+        if good and got < size:
+            poke8(at + got, v)
+        got += 1
+    if good == 0 or got != size:
+        say("Not taken: not an object made for this machine and this place (ask `room`), or the cabinet is full.")
+        return 0
+    while got < whole:
+        poke8(at + got, 0)
+        got += 1
+    put(peek(at + 8 + 4 * WORD), peek(at + 8 + 5 * WORD), peek(at + 8 + 6 * WORD), peek(at + 8 + 7 * WORD), peek(at + 8 + 3 * WORD))
+    USED = at + whole - SLOTS
+    puts("Taken into the cabinet: ")
+    puts(peek(at + 8 + 4 * WORD))
+    puts(", ")
+    putn(size)
+    say(" bytes.")
+    return 0
+
+
 # ---- the shell
 
 def listing():
@@ -284,6 +374,8 @@ def command():
         say("meta NAME       its META")
         say("NAME [text]     the object called through its socket (also: run NAME)")
         say("selftest        every program called")
+        say("room            where an object that comes later is to lie")
+        say("load            an object taken from the serial line into the cabinet")
         say("off             the machine stops")
         return 1
     if same(LINE, "list"):
@@ -294,6 +386,12 @@ def command():
         return 1
     if same(LINE, "off"):
         return 0
+    if same(LINE, "room"):
+        room()
+        return 1
+    if same(LINE, "load"):
+        load()
+        return 1
     if same(LINE, "show") or same(LINE, "meta"):
         e = find(rest)
         if e == 0:
@@ -338,7 +436,7 @@ def main():
     put("bits", "app", "the word of this machine and its arithmetic", 0, bits)
     put("echo", "app", "what was typed, said back", 0, echo)
     nl()
-    puts("NinuxOS seed 0.1 - Functional Objects (DATA + META + SOCKETS) on ")
+    puts("NinuxOS seed 0.2 - Functional Objects (DATA + META + SOCKETS) on ")
     say(ARCH)
     puts("Cabinet: ")
     putn(COUNT)

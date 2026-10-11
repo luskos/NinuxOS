@@ -46,6 +46,7 @@ class M68k(base.Back):
     name = 'Motorola 68040'
     folder = 'm68k'
     prelude = PRELUDE
+    serial_pace = (16, 0.003)           # much sent at once to its console in QEMU is lost or stalls: a little at a time
 
     def qemu(self, image):
         return ['qemu-system-m68k', '-M', 'virt', '-kernel', image, '-m', '64M']

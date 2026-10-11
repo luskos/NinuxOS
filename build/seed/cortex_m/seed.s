@@ -1755,6 +1755,980 @@ f_echo:
         mov lr, r2
         addw sp, sp, #8
         bx lr
+f_free_place:
+        subw sp, sp, #8
+        mov r2, lr
+        str r2, [sp, #4]
+        str r7, [sp, #0]
+        mov r7, sp
+        movw r0, #:lower16:b_SLOTS
+        movt r0, #:upper16:b_SLOTS
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        movw r2, #:lower16:g_USED
+        movt r2, #:upper16:g_USED
+        ldr r0, [r2, #0]
+        ldr r1, [sp, #0]
+        addw sp, sp, #4
+        add.w r0, r1, r0
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        movw r0, #0xf
+        ldr r1, [sp, #0]
+        addw sp, sp, #4
+        add.w r0, r1, r0
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        movw r0, #0xfff0
+        movt r0, #0xffff
+        ldr r1, [sp, #0]
+        addw sp, sp, #4
+        and.w r0, r1, r0
+        mov sp, r7
+        ldr r7, [sp, #0]
+        ldr r2, [sp, #4]
+        mov lr, r2
+        addw sp, sp, #8
+        bx lr
+        movw r0, #0x0
+        mov sp, r7
+        ldr r7, [sp, #0]
+        ldr r2, [sp, #4]
+        mov lr, r2
+        addw sp, sp, #8
+        bx lr
+f_room:
+        subw sp, sp, #8
+        mov r2, lr
+        str r2, [sp, #4]
+        str r7, [sp, #0]
+        mov r7, sp
+        movw r0, #0x8000
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        movw r0, #0x100
+        ldr r1, [sp, #0]
+        addw sp, sp, #4
+        cmp r1, r0
+        mov.w r0, #1
+        blt . + 6
+        mov.w r0, #0
+        cmp r0, #0
+        bne . + 6
+        b.w L60
+        movw r0, #:lower16:s_20
+        movt r0, #:upper16:s_20
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        bl f_say
+        addw sp, sp, #4
+        movw r0, #0x0
+        mov sp, r7
+        ldr r7, [sp, #0]
+        ldr r2, [sp, #4]
+        mov lr, r2
+        addw sp, sp, #8
+        bx lr
+L60:
+        movw r0, #:lower16:s_21
+        movt r0, #:upper16:s_21
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        bl f_puts
+        addw sp, sp, #4
+        bl f_free_place
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        bl f_putn
+        addw sp, sp, #4
+        movw r0, #:lower16:s_22
+        movt r0, #:upper16:s_22
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        bl f_puts
+        addw sp, sp, #4
+        movw r0, #:lower16:b_SLOTS
+        movt r0, #:upper16:b_SLOTS
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        movw r0, #0x8000
+        ldr r1, [sp, #0]
+        addw sp, sp, #4
+        add.w r0, r1, r0
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        bl f_free_place
+        ldr r1, [sp, #0]
+        addw sp, sp, #4
+        sub.w r0, r1, r0
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        bl f_putn
+        addw sp, sp, #4
+        movw r0, #:lower16:s_23
+        movt r0, #:upper16:s_23
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        bl f_say
+        addw sp, sp, #4
+        movw r0, #0x0
+        mov sp, r7
+        ldr r7, [sp, #0]
+        ldr r2, [sp, #4]
+        mov lr, r2
+        addw sp, sp, #8
+        bx lr
+        movw r0, #0x0
+        mov sp, r7
+        ldr r7, [sp, #0]
+        ldr r2, [sp, #4]
+        mov lr, r2
+        addw sp, sp, #8
+        bx lr
+f_hexin:
+        subw sp, sp, #8
+        mov r2, lr
+        str r2, [sp, #4]
+        str r7, [sp, #0]
+        mov r7, sp
+        subw sp, sp, #16
+        movw r0, #0x0
+        str r0, [r7, #-4]
+        movw r0, #0x0
+        str r0, [r7, #-8]
+L62:
+        ldr r0, [r7, #-8]
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        movw r0, #0x2
+        ldr r1, [sp, #0]
+        addw sp, sp, #4
+        cmp r1, r0
+        mov.w r0, #1
+        blt . + 6
+        mov.w r0, #0
+        cmp r0, #0
+        bne . + 6
+        b.w L63
+        bl f___getc
+        str r0, [r7, #-12]
+        ldr r0, [r7, #-12]
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        movw r0, #0x0
+        ldr r1, [sp, #0]
+        addw sp, sp, #4
+        cmp r1, r0
+        mov.w r0, #1
+        blt . + 6
+        mov.w r0, #0
+        cmp r0, #0
+        bne . + 6
+        b.w L64
+        b.w L62
+L64:
+        movw r0, #0xffff
+        movt r0, #0xffff
+        str r0, [r7, #-16]
+        ldr r0, [r7, #-12]
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        movw r0, #0x30
+        ldr r1, [sp, #0]
+        addw sp, sp, #4
+        cmp r1, r0
+        mov.w r0, #1
+        bge . + 6
+        mov.w r0, #0
+        cmp r0, #0
+        bne . + 6
+        b.w L68
+        ldr r0, [r7, #-12]
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        movw r0, #0x39
+        ldr r1, [sp, #0]
+        addw sp, sp, #4
+        cmp r1, r0
+        mov.w r0, #1
+        ble . + 6
+        mov.w r0, #0
+L68:
+        cmp r0, #0
+        bne . + 6
+        b.w L66
+        ldr r0, [r7, #-12]
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        movw r0, #0x30
+        ldr r1, [sp, #0]
+        addw sp, sp, #4
+        sub.w r0, r1, r0
+        str r0, [r7, #-16]
+        b.w L67
+L66:
+        ldr r0, [r7, #-12]
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        movw r0, #0x61
+        ldr r1, [sp, #0]
+        addw sp, sp, #4
+        cmp r1, r0
+        mov.w r0, #1
+        bge . + 6
+        mov.w r0, #0
+        cmp r0, #0
+        bne . + 6
+        b.w L71
+        ldr r0, [r7, #-12]
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        movw r0, #0x66
+        ldr r1, [sp, #0]
+        addw sp, sp, #4
+        cmp r1, r0
+        mov.w r0, #1
+        ble . + 6
+        mov.w r0, #0
+L71:
+        cmp r0, #0
+        bne . + 6
+        b.w L69
+        ldr r0, [r7, #-12]
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        movw r0, #0x57
+        ldr r1, [sp, #0]
+        addw sp, sp, #4
+        sub.w r0, r1, r0
+        str r0, [r7, #-16]
+        b.w L70
+L69:
+        ldr r0, [r7, #-12]
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        movw r0, #0x41
+        ldr r1, [sp, #0]
+        addw sp, sp, #4
+        cmp r1, r0
+        mov.w r0, #1
+        bge . + 6
+        mov.w r0, #0
+        cmp r0, #0
+        bne . + 6
+        b.w L74
+        ldr r0, [r7, #-12]
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        movw r0, #0x46
+        ldr r1, [sp, #0]
+        addw sp, sp, #4
+        cmp r1, r0
+        mov.w r0, #1
+        ble . + 6
+        mov.w r0, #0
+L74:
+        cmp r0, #0
+        bne . + 6
+        b.w L72
+        ldr r0, [r7, #-12]
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        movw r0, #0x37
+        ldr r1, [sp, #0]
+        addw sp, sp, #4
+        sub.w r0, r1, r0
+        str r0, [r7, #-16]
+        b.w L73
+L72:
+        ldr r0, [r7, #-12]
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        movw r0, #0x2e
+        ldr r1, [sp, #0]
+        addw sp, sp, #4
+        cmp r1, r0
+        mov.w r0, #1
+        beq . + 6
+        mov.w r0, #0
+        cmp r0, #0
+        bne . + 6
+        b.w L75
+        movw r0, #0xffff
+        movt r0, #0xffff
+        mov sp, r7
+        ldr r7, [sp, #0]
+        ldr r2, [sp, #4]
+        mov lr, r2
+        addw sp, sp, #8
+        bx lr
+L75:
+L73:
+L70:
+L67:
+        ldr r0, [r7, #-16]
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        movw r0, #0x0
+        ldr r1, [sp, #0]
+        addw sp, sp, #4
+        cmp r1, r0
+        mov.w r0, #1
+        bge . + 6
+        mov.w r0, #0
+        cmp r0, #0
+        bne . + 6
+        b.w L77
+        ldr r0, [r7, #-4]
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        movw r0, #0x10
+        ldr r1, [sp, #0]
+        addw sp, sp, #4
+        mul r0, r1, r0
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        ldr r0, [r7, #-16]
+        ldr r1, [sp, #0]
+        addw sp, sp, #4
+        add.w r0, r1, r0
+        str r0, [r7, #-4]
+        ldr r0, [r7, #-8]
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        movw r0, #0x1
+        ldr r1, [sp, #0]
+        addw sp, sp, #4
+        add.w r0, r1, r0
+        str r0, [r7, #-8]
+L77:
+        b.w L62
+L63:
+        ldr r0, [r7, #-4]
+        mov sp, r7
+        ldr r7, [sp, #0]
+        ldr r2, [sp, #4]
+        mov lr, r2
+        addw sp, sp, #8
+        bx lr
+        movw r0, #0x0
+        mov sp, r7
+        ldr r7, [sp, #0]
+        ldr r2, [sp, #4]
+        mov lr, r2
+        addw sp, sp, #8
+        bx lr
+f_load:
+        subw sp, sp, #8
+        mov r2, lr
+        str r2, [sp, #4]
+        str r7, [sp, #0]
+        mov r7, sp
+        subw sp, sp, #28
+        movw r0, #0x8000
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        movw r0, #0x100
+        ldr r1, [sp, #0]
+        addw sp, sp, #4
+        cmp r1, r0
+        mov.w r0, #1
+        blt . + 6
+        mov.w r0, #0
+        cmp r0, #0
+        bne . + 6
+        b.w L79
+        bl f_room
+        mov sp, r7
+        ldr r7, [sp, #0]
+        ldr r2, [sp, #4]
+        mov lr, r2
+        addw sp, sp, #8
+        bx lr
+L79:
+        bl f_free_place
+        str r0, [r7, #-4]
+        movw r0, #0x28
+        str r0, [r7, #-8]
+        movw r0, #:lower16:s_24
+        movt r0, #:upper16:s_24
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        bl f_say
+        addw sp, sp, #4
+        movw r0, #0x0
+        str r0, [r7, #-12]
+L81:
+        ldr r0, [r7, #-12]
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        ldr r0, [r7, #-8]
+        ldr r1, [sp, #0]
+        addw sp, sp, #4
+        cmp r1, r0
+        mov.w r0, #1
+        blt . + 6
+        mov.w r0, #0
+        cmp r0, #0
+        bne . + 6
+        b.w L82
+        bl f_hexin
+        str r0, [r7, #-28]
+        ldr r0, [r7, #-28]
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        movw r0, #0x0
+        ldr r1, [sp, #0]
+        addw sp, sp, #4
+        cmp r1, r0
+        mov.w r0, #1
+        blt . + 6
+        mov.w r0, #0
+        cmp r0, #0
+        bne . + 6
+        b.w L83
+        movw r0, #:lower16:s_25
+        movt r0, #:upper16:s_25
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        bl f_say
+        addw sp, sp, #4
+        movw r0, #0x0
+        mov sp, r7
+        ldr r7, [sp, #0]
+        ldr r2, [sp, #4]
+        mov lr, r2
+        addw sp, sp, #8
+        bx lr
+L83:
+        ldr r0, [r7, #-4]
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        ldr r0, [r7, #-12]
+        ldr r1, [sp, #0]
+        addw sp, sp, #4
+        add.w r0, r1, r0
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        ldr r0, [r7, #-28]
+        ldr r1, [sp, #0]
+        addw sp, sp, #4
+        strb r0, [r1]
+        ldr r0, [r7, #-12]
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        movw r0, #0x1
+        ldr r1, [sp, #0]
+        addw sp, sp, #4
+        add.w r0, r1, r0
+        str r0, [r7, #-12]
+        b.w L81
+L82:
+        ldr r0, [r7, #-4]
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        movw r0, #0x8
+        ldr r1, [sp, #0]
+        addw sp, sp, #4
+        add.w r0, r1, r0
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        movw r0, #0x4
+        ldr r1, [sp, #0]
+        addw sp, sp, #4
+        add.w r0, r1, r0
+        ldr r0, [r0, #0]
+        str r0, [r7, #-16]
+        ldr r0, [r7, #-4]
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        movw r0, #0x8
+        ldr r1, [sp, #0]
+        addw sp, sp, #4
+        add.w r0, r1, r0
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        movw r0, #0x8
+        ldr r1, [sp, #0]
+        addw sp, sp, #4
+        add.w r0, r1, r0
+        ldr r0, [r0, #0]
+        str r0, [r7, #-20]
+        ldr r0, [r7, #-4]
+        ldrb r0, [r0]
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        movw r0, #0x4f
+        ldr r1, [sp, #0]
+        addw sp, sp, #4
+        cmp r1, r0
+        mov.w r0, #1
+        beq . + 6
+        mov.w r0, #0
+        cmp r0, #0
+        bne . + 6
+        b.w L85
+        ldr r0, [r7, #-4]
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        movw r0, #0x1
+        ldr r1, [sp, #0]
+        addw sp, sp, #4
+        add.w r0, r1, r0
+        ldrb r0, [r0]
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        movw r0, #0x4d
+        ldr r1, [sp, #0]
+        addw sp, sp, #4
+        cmp r1, r0
+        mov.w r0, #1
+        beq . + 6
+        mov.w r0, #0
+        cmp r0, #0
+        bne . + 6
+        b.w L85
+        ldr r0, [r7, #-4]
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        movw r0, #0x2
+        ldr r1, [sp, #0]
+        addw sp, sp, #4
+        add.w r0, r1, r0
+        ldrb r0, [r0]
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        movw r0, #0x53
+        ldr r1, [sp, #0]
+        addw sp, sp, #4
+        cmp r1, r0
+        mov.w r0, #1
+        beq . + 6
+        mov.w r0, #0
+        cmp r0, #0
+        bne . + 6
+        b.w L85
+        ldr r0, [r7, #-4]
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        movw r0, #0x3
+        ldr r1, [sp, #0]
+        addw sp, sp, #4
+        add.w r0, r1, r0
+        ldrb r0, [r0]
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        movw r0, #0x41
+        ldr r1, [sp, #0]
+        addw sp, sp, #4
+        cmp r1, r0
+        mov.w r0, #1
+        beq . + 6
+        mov.w r0, #0
+        cmp r0, #0
+        bne . + 6
+        b.w L85
+        ldr r0, [r7, #-4]
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        movw r0, #0x4
+        ldr r1, [sp, #0]
+        addw sp, sp, #4
+        add.w r0, r1, r0
+        ldrb r0, [r0]
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        movw r0, #0x4
+        ldr r1, [sp, #0]
+        addw sp, sp, #4
+        cmp r1, r0
+        mov.w r0, #1
+        beq . + 6
+        mov.w r0, #0
+L85:
+        str r0, [r7, #-24]
+        ldr r0, [r7, #-24]
+        cmp r0, #0
+        bne . + 6
+        b.w L86
+        ldr r0, [r7, #-4]
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        movw r0, #0x8
+        ldr r1, [sp, #0]
+        addw sp, sp, #4
+        add.w r0, r1, r0
+        ldr r0, [r0, #0]
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        ldr r0, [r7, #-4]
+        ldr r1, [sp, #0]
+        addw sp, sp, #4
+        cmp r1, r0
+        mov.w r0, #1
+        beq . + 6
+        mov.w r0, #0
+        cmp r0, #0
+        bne . + 6
+        b.w L86
+        ldr r0, [r7, #-16]
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        ldr r0, [r7, #-8]
+        ldr r1, [sp, #0]
+        addw sp, sp, #4
+        cmp r1, r0
+        mov.w r0, #1
+        bge . + 6
+        mov.w r0, #0
+        cmp r0, #0
+        bne . + 6
+        b.w L86
+        ldr r0, [r7, #-20]
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        ldr r0, [r7, #-16]
+        ldr r1, [sp, #0]
+        addw sp, sp, #4
+        cmp r1, r0
+        mov.w r0, #1
+        bge . + 6
+        mov.w r0, #0
+        cmp r0, #0
+        bne . + 6
+        b.w L86
+        ldr r0, [r7, #-20]
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        movw r0, #:lower16:b_SLOTS
+        movt r0, #:upper16:b_SLOTS
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        movw r0, #0x8000
+        ldr r1, [sp, #0]
+        addw sp, sp, #4
+        add.w r0, r1, r0
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        ldr r0, [r7, #-4]
+        ldr r1, [sp, #0]
+        addw sp, sp, #4
+        sub.w r0, r1, r0
+        ldr r1, [sp, #0]
+        addw sp, sp, #4
+        cmp r1, r0
+        mov.w r0, #1
+        ble . + 6
+        mov.w r0, #0
+        cmp r0, #0
+        bne . + 6
+        b.w L86
+        movw r2, #:lower16:g_COUNT
+        movt r2, #:upper16:g_COUNT
+        ldr r0, [r2, #0]
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        movw r0, #0x10
+        ldr r1, [sp, #0]
+        addw sp, sp, #4
+        cmp r1, r0
+        mov.w r0, #1
+        blt . + 6
+        mov.w r0, #0
+L86:
+        str r0, [r7, #-24]
+L87:
+        bl f_hexin
+        str r0, [r7, #-28]
+        ldr r0, [r7, #-28]
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        movw r0, #0x0
+        ldr r1, [sp, #0]
+        addw sp, sp, #4
+        cmp r1, r0
+        mov.w r0, #1
+        blt . + 6
+        mov.w r0, #0
+        cmp r0, #0
+        bne . + 6
+        b.w L89
+        b.w L88
+L89:
+        ldr r0, [r7, #-24]
+        cmp r0, #0
+        bne . + 6
+        b.w L93
+        ldr r0, [r7, #-12]
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        ldr r0, [r7, #-16]
+        ldr r1, [sp, #0]
+        addw sp, sp, #4
+        cmp r1, r0
+        mov.w r0, #1
+        blt . + 6
+        mov.w r0, #0
+L93:
+        cmp r0, #0
+        bne . + 6
+        b.w L91
+        ldr r0, [r7, #-4]
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        ldr r0, [r7, #-12]
+        ldr r1, [sp, #0]
+        addw sp, sp, #4
+        add.w r0, r1, r0
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        ldr r0, [r7, #-28]
+        ldr r1, [sp, #0]
+        addw sp, sp, #4
+        strb r0, [r1]
+L91:
+        ldr r0, [r7, #-12]
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        movw r0, #0x1
+        ldr r1, [sp, #0]
+        addw sp, sp, #4
+        add.w r0, r1, r0
+        str r0, [r7, #-12]
+        b.w L87
+L88:
+        ldr r0, [r7, #-24]
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        movw r0, #0x0
+        ldr r1, [sp, #0]
+        addw sp, sp, #4
+        cmp r1, r0
+        mov.w r0, #1
+        beq . + 6
+        mov.w r0, #0
+        cmp r0, #0
+        beq . + 6
+        b.w L96
+        ldr r0, [r7, #-12]
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        ldr r0, [r7, #-16]
+        ldr r1, [sp, #0]
+        addw sp, sp, #4
+        cmp r1, r0
+        mov.w r0, #1
+        bne . + 6
+        mov.w r0, #0
+L96:
+        cmp r0, #0
+        bne . + 6
+        b.w L94
+        movw r0, #:lower16:s_26
+        movt r0, #:upper16:s_26
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        bl f_say
+        addw sp, sp, #4
+        movw r0, #0x0
+        mov sp, r7
+        ldr r7, [sp, #0]
+        ldr r2, [sp, #4]
+        mov lr, r2
+        addw sp, sp, #8
+        bx lr
+L94:
+L97:
+        ldr r0, [r7, #-12]
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        ldr r0, [r7, #-20]
+        ldr r1, [sp, #0]
+        addw sp, sp, #4
+        cmp r1, r0
+        mov.w r0, #1
+        blt . + 6
+        mov.w r0, #0
+        cmp r0, #0
+        bne . + 6
+        b.w L98
+        ldr r0, [r7, #-4]
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        ldr r0, [r7, #-12]
+        ldr r1, [sp, #0]
+        addw sp, sp, #4
+        add.w r0, r1, r0
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        movw r0, #0x0
+        ldr r1, [sp, #0]
+        addw sp, sp, #4
+        strb r0, [r1]
+        ldr r0, [r7, #-12]
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        movw r0, #0x1
+        ldr r1, [sp, #0]
+        addw sp, sp, #4
+        add.w r0, r1, r0
+        str r0, [r7, #-12]
+        b.w L97
+L98:
+        ldr r0, [r7, #-4]
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        movw r0, #0x8
+        ldr r1, [sp, #0]
+        addw sp, sp, #4
+        add.w r0, r1, r0
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        movw r0, #0x10
+        ldr r1, [sp, #0]
+        addw sp, sp, #4
+        add.w r0, r1, r0
+        ldr r0, [r0, #0]
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        ldr r0, [r7, #-4]
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        movw r0, #0x8
+        ldr r1, [sp, #0]
+        addw sp, sp, #4
+        add.w r0, r1, r0
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        movw r0, #0x14
+        ldr r1, [sp, #0]
+        addw sp, sp, #4
+        add.w r0, r1, r0
+        ldr r0, [r0, #0]
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        ldr r0, [r7, #-4]
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        movw r0, #0x8
+        ldr r1, [sp, #0]
+        addw sp, sp, #4
+        add.w r0, r1, r0
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        movw r0, #0x18
+        ldr r1, [sp, #0]
+        addw sp, sp, #4
+        add.w r0, r1, r0
+        ldr r0, [r0, #0]
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        ldr r0, [r7, #-4]
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        movw r0, #0x8
+        ldr r1, [sp, #0]
+        addw sp, sp, #4
+        add.w r0, r1, r0
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        movw r0, #0x1c
+        ldr r1, [sp, #0]
+        addw sp, sp, #4
+        add.w r0, r1, r0
+        ldr r0, [r0, #0]
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        ldr r0, [r7, #-4]
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        movw r0, #0x8
+        ldr r1, [sp, #0]
+        addw sp, sp, #4
+        add.w r0, r1, r0
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        movw r0, #0xc
+        ldr r1, [sp, #0]
+        addw sp, sp, #4
+        add.w r0, r1, r0
+        ldr r0, [r0, #0]
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        bl f_put
+        addw sp, sp, #20
+        ldr r0, [r7, #-4]
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        ldr r0, [r7, #-20]
+        ldr r1, [sp, #0]
+        addw sp, sp, #4
+        add.w r0, r1, r0
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        movw r0, #:lower16:b_SLOTS
+        movt r0, #:upper16:b_SLOTS
+        ldr r1, [sp, #0]
+        addw sp, sp, #4
+        sub.w r0, r1, r0
+        movw r2, #:lower16:g_USED
+        movt r2, #:upper16:g_USED
+        str r0, [r2, #0]
+        movw r0, #:lower16:s_27
+        movt r0, #:upper16:s_27
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        bl f_puts
+        addw sp, sp, #4
+        ldr r0, [r7, #-4]
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        movw r0, #0x8
+        ldr r1, [sp, #0]
+        addw sp, sp, #4
+        add.w r0, r1, r0
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        movw r0, #0x10
+        ldr r1, [sp, #0]
+        addw sp, sp, #4
+        add.w r0, r1, r0
+        ldr r0, [r0, #0]
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        bl f_puts
+        addw sp, sp, #4
+        movw r0, #:lower16:s_28
+        movt r0, #:upper16:s_28
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        bl f_puts
+        addw sp, sp, #4
+        ldr r0, [r7, #-16]
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        bl f_putn
+        addw sp, sp, #4
+        movw r0, #:lower16:s_29
+        movt r0, #:upper16:s_29
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        bl f_say
+        addw sp, sp, #4
+        movw r0, #0x0
+        mov sp, r7
+        ldr r7, [sp, #0]
+        ldr r2, [sp, #4]
+        mov lr, r2
+        addw sp, sp, #8
+        bx lr
+        movw r0, #0x0
+        mov sp, r7
+        ldr r7, [sp, #0]
+        ldr r2, [sp, #4]
+        mov lr, r2
+        addw sp, sp, #8
+        bx lr
 f_listing:
         subw sp, sp, #8
         mov r2, lr
@@ -1768,7 +2742,7 @@ f_listing:
         movt r2, #:upper16:g_COUNT
         ldr r0, [r2, #0]
         str r0, [r7, #-12]
-L60:
+L99:
         ldr r0, [r7, #-4]
         subw sp, sp, #4
         str r0, [sp, #0]
@@ -1781,7 +2755,7 @@ L60:
         mov.w r0, #0
         cmp r0, #0
         bne . + 6
-        b.w L62
+        b.w L101
         movw r0, #:lower16:b_CAB
         movt r0, #:upper16:b_CAB
         subw sp, sp, #4
@@ -1803,8 +2777,8 @@ L60:
         addw sp, sp, #4
         add.w r0, r1, r0
         str r0, [r7, #-8]
-        movw r0, #:lower16:s_20
-        movt r0, #:upper16:s_20
+        movw r0, #:lower16:s_30
+        movt r0, #:upper16:s_30
         subw sp, sp, #4
         str r0, [sp, #0]
         bl f_puts
@@ -1845,7 +2819,7 @@ L60:
         str r0, [sp, #0]
         bl f_say
         addw sp, sp, #4
-L61:
+L100:
         ldr r0, [r7, #-4]
         subw sp, sp, #4
         str r0, [sp, #0]
@@ -1854,8 +2828,8 @@ L61:
         addw sp, sp, #4
         add.w r0, r1, r0
         str r0, [r7, #-4]
-        b.w L60
-L62:
+        b.w L99
+L101:
         movw r0, #0x0
         mov sp, r7
         ldr r7, [sp, #0]
@@ -1877,8 +2851,8 @@ f_selftest:
         str r7, [sp, #0]
         mov r7, sp
         subw sp, sp, #12
-        movw r0, #:lower16:s_21
-        movt r0, #:upper16:s_21
+        movw r0, #:lower16:s_31
+        movt r0, #:upper16:s_31
         subw sp, sp, #4
         str r0, [sp, #0]
         bl f_say
@@ -1889,7 +2863,7 @@ f_selftest:
         movt r2, #:upper16:g_COUNT
         ldr r0, [r2, #0]
         str r0, [r7, #-12]
-L63:
+L102:
         ldr r0, [r7, #-4]
         subw sp, sp, #4
         str r0, [sp, #0]
@@ -1902,7 +2876,7 @@ L63:
         mov.w r0, #0
         cmp r0, #0
         bne . + 6
-        b.w L65
+        b.w L104
         movw r0, #:lower16:b_CAB
         movt r0, #:upper16:b_CAB
         subw sp, sp, #4
@@ -1943,13 +2917,13 @@ L63:
         mov.w r0, #0
         cmp r0, #0
         bne . + 6
-        b.w L68
+        b.w L107
         ldr r0, [r7, #-8]
         ldr r0, [r0, #0]
         subw sp, sp, #4
         str r0, [sp, #0]
-        movw r0, #:lower16:s_22
-        movt r0, #:upper16:s_22
+        movw r0, #:lower16:s_32
+        movt r0, #:upper16:s_32
         subw sp, sp, #4
         str r0, [sp, #0]
         bl f_same
@@ -1963,12 +2937,12 @@ L63:
         mov.w r0, #1
         beq . + 6
         mov.w r0, #0
-L68:
+L107:
         cmp r0, #0
         bne . + 6
-        b.w L66
-        movw r0, #:lower16:s_20
-        movt r0, #:upper16:s_20
+        b.w L105
+        movw r0, #:lower16:s_30
+        movt r0, #:upper16:s_30
         subw sp, sp, #4
         str r0, [sp, #0]
         bl f_puts
@@ -1985,14 +2959,14 @@ L68:
         ldr r0, [r7, #-8]
         subw sp, sp, #4
         str r0, [sp, #0]
-        movw r0, #:lower16:s_23
-        movt r0, #:upper16:s_23
+        movw r0, #:lower16:s_33
+        movt r0, #:upper16:s_33
         subw sp, sp, #4
         str r0, [sp, #0]
         bl f_run
         addw sp, sp, #8
-L66:
-L64:
+L105:
+L103:
         ldr r0, [r7, #-4]
         subw sp, sp, #4
         str r0, [sp, #0]
@@ -2001,8 +2975,8 @@ L64:
         addw sp, sp, #4
         add.w r0, r1, r0
         str r0, [r7, #-4]
-        b.w L63
-L65:
+        b.w L102
+L104:
         movw r0, #0x0
         mov sp, r7
         ldr r7, [sp, #0]
@@ -2026,7 +3000,7 @@ f_readline:
         subw sp, sp, #8
         movw r0, #0x0
         str r0, [r7, #-4]
-L69:
+L108:
         bl f___getc
         str r0, [r7, #-8]
         ldr r0, [r7, #-8]
@@ -2041,9 +3015,9 @@ L69:
         mov.w r0, #0
         cmp r0, #0
         bne . + 6
-        b.w L71
-        b.w L69
-L71:
+        b.w L110
+        b.w L108
+L110:
         ldr r0, [r7, #-8]
         subw sp, sp, #4
         str r0, [sp, #0]
@@ -2056,9 +3030,9 @@ L71:
         mov.w r0, #0
         cmp r0, #0
         bne . + 6
-        b.w L73
-        b.w L70
-L73:
+        b.w L112
+        b.w L109
+L112:
         ldr r0, [r7, #-8]
         subw sp, sp, #4
         str r0, [sp, #0]
@@ -2071,7 +3045,7 @@ L73:
         mov.w r0, #0
         cmp r0, #0
         beq . + 6
-        b.w L77
+        b.w L116
         ldr r0, [r7, #-8]
         subw sp, sp, #4
         str r0, [sp, #0]
@@ -2082,10 +3056,10 @@ L73:
         mov.w r0, #1
         beq . + 6
         mov.w r0, #0
-L77:
+L116:
         cmp r0, #0
         bne . + 6
-        b.w L75
+        b.w L114
         ldr r0, [r7, #-4]
         subw sp, sp, #4
         str r0, [sp, #0]
@@ -2098,7 +3072,7 @@ L77:
         mov.w r0, #0
         cmp r0, #0
         bne . + 6
-        b.w L78
+        b.w L117
         ldr r0, [r7, #-4]
         subw sp, sp, #4
         str r0, [sp, #0]
@@ -2122,9 +3096,9 @@ L77:
         str r0, [sp, #0]
         bl f___putc
         addw sp, sp, #4
-L78:
-        b.w L69
-L75:
+L117:
+        b.w L108
+L114:
         ldr r0, [r7, #-8]
         subw sp, sp, #4
         str r0, [sp, #0]
@@ -2137,7 +3111,7 @@ L75:
         mov.w r0, #0
         cmp r0, #0
         bne . + 6
-        b.w L82
+        b.w L121
         ldr r0, [r7, #-4]
         subw sp, sp, #4
         str r0, [sp, #0]
@@ -2148,10 +3122,10 @@ L75:
         mov.w r0, #1
         blt . + 6
         mov.w r0, #0
-L82:
+L121:
         cmp r0, #0
         bne . + 6
-        b.w L80
+        b.w L119
         movw r0, #:lower16:b_LINE
         movt r0, #:upper16:b_LINE
         subw sp, sp, #4
@@ -2179,9 +3153,9 @@ L82:
         str r0, [sp, #0]
         bl f___putc
         addw sp, sp, #4
-L80:
-        b.w L69
-L70:
+L119:
+        b.w L108
+L109:
         movw r0, #:lower16:b_LINE
         movt r0, #:upper16:b_LINE
         subw sp, sp, #4
@@ -2221,7 +3195,7 @@ f_command:
         movw r0, #:lower16:b_LINE
         movt r0, #:upper16:b_LINE
         str r0, [r7, #-4]
-L83:
+L122:
         ldr r0, [r7, #-4]
         ldrb r0, [r0]
         subw sp, sp, #4
@@ -2235,7 +3209,7 @@ L83:
         mov.w r0, #0
         cmp r0, #0
         bne . + 6
-        b.w L85
+        b.w L124
         ldr r0, [r7, #-4]
         ldrb r0, [r0]
         subw sp, sp, #4
@@ -2247,10 +3221,10 @@ L83:
         mov.w r0, #1
         bne . + 6
         mov.w r0, #0
-L85:
+L124:
         cmp r0, #0
         bne . + 6
-        b.w L84
+        b.w L123
         ldr r0, [r7, #-4]
         subw sp, sp, #4
         str r0, [sp, #0]
@@ -2259,8 +3233,8 @@ L85:
         addw sp, sp, #4
         add.w r0, r1, r0
         str r0, [r7, #-4]
-        b.w L83
-L84:
+        b.w L122
+L123:
         ldr r0, [r7, #-4]
         ldrb r0, [r0]
         subw sp, sp, #4
@@ -2274,7 +3248,7 @@ L84:
         mov.w r0, #0
         cmp r0, #0
         bne . + 6
-        b.w L86
+        b.w L125
         ldr r0, [r7, #-4]
         subw sp, sp, #4
         str r0, [sp, #0]
@@ -2290,7 +3264,7 @@ L84:
         addw sp, sp, #4
         add.w r0, r1, r0
         str r0, [r7, #-4]
-L88:
+L127:
         ldr r0, [r7, #-4]
         ldrb r0, [r0]
         subw sp, sp, #4
@@ -2304,7 +3278,7 @@ L88:
         mov.w r0, #0
         cmp r0, #0
         bne . + 6
-        b.w L89
+        b.w L128
         ldr r0, [r7, #-4]
         subw sp, sp, #4
         str r0, [sp, #0]
@@ -2313,9 +3287,9 @@ L88:
         addw sp, sp, #4
         add.w r0, r1, r0
         str r0, [r7, #-4]
-        b.w L88
-L89:
-L86:
+        b.w L127
+L128:
+L125:
         movw r0, #:lower16:b_LINE
         movt r0, #:upper16:b_LINE
         ldrb r0, [r0]
@@ -2330,7 +3304,7 @@ L86:
         mov.w r0, #0
         cmp r0, #0
         bne . + 6
-        b.w L90
+        b.w L129
         movw r0, #0x1
         mov sp, r7
         ldr r7, [sp, #0]
@@ -2338,129 +3312,7 @@ L86:
         mov lr, r2
         addw sp, sp, #8
         bx lr
-L90:
-        movw r0, #:lower16:b_LINE
-        movt r0, #:upper16:b_LINE
-        subw sp, sp, #4
-        str r0, [sp, #0]
-        movw r0, #:lower16:s_24
-        movt r0, #:upper16:s_24
-        subw sp, sp, #4
-        str r0, [sp, #0]
-        bl f_same
-        addw sp, sp, #8
-        cmp r0, #0
-        bne . + 6
-        b.w L92
-        movw r0, #:lower16:s_25
-        movt r0, #:upper16:s_25
-        subw sp, sp, #4
-        str r0, [sp, #0]
-        bl f_say
-        addw sp, sp, #4
-        movw r0, #:lower16:s_26
-        movt r0, #:upper16:s_26
-        subw sp, sp, #4
-        str r0, [sp, #0]
-        bl f_say
-        addw sp, sp, #4
-        movw r0, #:lower16:s_27
-        movt r0, #:upper16:s_27
-        subw sp, sp, #4
-        str r0, [sp, #0]
-        bl f_say
-        addw sp, sp, #4
-        movw r0, #:lower16:s_28
-        movt r0, #:upper16:s_28
-        subw sp, sp, #4
-        str r0, [sp, #0]
-        bl f_say
-        addw sp, sp, #4
-        movw r0, #:lower16:s_29
-        movt r0, #:upper16:s_29
-        subw sp, sp, #4
-        str r0, [sp, #0]
-        bl f_say
-        addw sp, sp, #4
-        movw r0, #:lower16:s_30
-        movt r0, #:upper16:s_30
-        subw sp, sp, #4
-        str r0, [sp, #0]
-        bl f_say
-        addw sp, sp, #4
-        movw r0, #0x1
-        mov sp, r7
-        ldr r7, [sp, #0]
-        ldr r2, [sp, #4]
-        mov lr, r2
-        addw sp, sp, #8
-        bx lr
-L92:
-        movw r0, #:lower16:b_LINE
-        movt r0, #:upper16:b_LINE
-        subw sp, sp, #4
-        str r0, [sp, #0]
-        movw r0, #:lower16:s_31
-        movt r0, #:upper16:s_31
-        subw sp, sp, #4
-        str r0, [sp, #0]
-        bl f_same
-        addw sp, sp, #8
-        cmp r0, #0
-        bne . + 6
-        b.w L94
-        bl f_listing
-        movw r0, #0x1
-        mov sp, r7
-        ldr r7, [sp, #0]
-        ldr r2, [sp, #4]
-        mov lr, r2
-        addw sp, sp, #8
-        bx lr
-L94:
-        movw r0, #:lower16:b_LINE
-        movt r0, #:upper16:b_LINE
-        subw sp, sp, #4
-        str r0, [sp, #0]
-        movw r0, #:lower16:s_32
-        movt r0, #:upper16:s_32
-        subw sp, sp, #4
-        str r0, [sp, #0]
-        bl f_same
-        addw sp, sp, #8
-        cmp r0, #0
-        bne . + 6
-        b.w L96
-        bl f_selftest
-        movw r0, #0x1
-        mov sp, r7
-        ldr r7, [sp, #0]
-        ldr r2, [sp, #4]
-        mov lr, r2
-        addw sp, sp, #8
-        bx lr
-L96:
-        movw r0, #:lower16:b_LINE
-        movt r0, #:upper16:b_LINE
-        subw sp, sp, #4
-        str r0, [sp, #0]
-        movw r0, #:lower16:s_33
-        movt r0, #:upper16:s_33
-        subw sp, sp, #4
-        str r0, [sp, #0]
-        bl f_same
-        addw sp, sp, #8
-        cmp r0, #0
-        bne . + 6
-        b.w L98
-        movw r0, #0x0
-        mov sp, r7
-        ldr r7, [sp, #0]
-        ldr r2, [sp, #4]
-        mov lr, r2
-        addw sp, sp, #8
-        bx lr
-L98:
+L129:
         movw r0, #:lower16:b_LINE
         movt r0, #:upper16:b_LINE
         subw sp, sp, #4
@@ -2472,22 +3324,200 @@ L98:
         bl f_same
         addw sp, sp, #8
         cmp r0, #0
-        beq . + 6
-        b.w L102
-        movw r0, #:lower16:b_LINE
-        movt r0, #:upper16:b_LINE
-        subw sp, sp, #4
-        str r0, [sp, #0]
+        bne . + 6
+        b.w L131
         movw r0, #:lower16:s_35
         movt r0, #:upper16:s_35
         subw sp, sp, #4
         str r0, [sp, #0]
+        bl f_say
+        addw sp, sp, #4
+        movw r0, #:lower16:s_36
+        movt r0, #:upper16:s_36
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        bl f_say
+        addw sp, sp, #4
+        movw r0, #:lower16:s_37
+        movt r0, #:upper16:s_37
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        bl f_say
+        addw sp, sp, #4
+        movw r0, #:lower16:s_38
+        movt r0, #:upper16:s_38
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        bl f_say
+        addw sp, sp, #4
+        movw r0, #:lower16:s_39
+        movt r0, #:upper16:s_39
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        bl f_say
+        addw sp, sp, #4
+        movw r0, #:lower16:s_40
+        movt r0, #:upper16:s_40
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        bl f_say
+        addw sp, sp, #4
+        movw r0, #:lower16:s_41
+        movt r0, #:upper16:s_41
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        bl f_say
+        addw sp, sp, #4
+        movw r0, #:lower16:s_42
+        movt r0, #:upper16:s_42
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        bl f_say
+        addw sp, sp, #4
+        movw r0, #0x1
+        mov sp, r7
+        ldr r7, [sp, #0]
+        ldr r2, [sp, #4]
+        mov lr, r2
+        addw sp, sp, #8
+        bx lr
+L131:
+        movw r0, #:lower16:b_LINE
+        movt r0, #:upper16:b_LINE
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        movw r0, #:lower16:s_43
+        movt r0, #:upper16:s_43
+        subw sp, sp, #4
+        str r0, [sp, #0]
         bl f_same
         addw sp, sp, #8
-L102:
         cmp r0, #0
         bne . + 6
-        b.w L100
+        b.w L133
+        bl f_listing
+        movw r0, #0x1
+        mov sp, r7
+        ldr r7, [sp, #0]
+        ldr r2, [sp, #4]
+        mov lr, r2
+        addw sp, sp, #8
+        bx lr
+L133:
+        movw r0, #:lower16:b_LINE
+        movt r0, #:upper16:b_LINE
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        movw r0, #:lower16:s_44
+        movt r0, #:upper16:s_44
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        bl f_same
+        addw sp, sp, #8
+        cmp r0, #0
+        bne . + 6
+        b.w L135
+        bl f_selftest
+        movw r0, #0x1
+        mov sp, r7
+        ldr r7, [sp, #0]
+        ldr r2, [sp, #4]
+        mov lr, r2
+        addw sp, sp, #8
+        bx lr
+L135:
+        movw r0, #:lower16:b_LINE
+        movt r0, #:upper16:b_LINE
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        movw r0, #:lower16:s_45
+        movt r0, #:upper16:s_45
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        bl f_same
+        addw sp, sp, #8
+        cmp r0, #0
+        bne . + 6
+        b.w L137
+        movw r0, #0x0
+        mov sp, r7
+        ldr r7, [sp, #0]
+        ldr r2, [sp, #4]
+        mov lr, r2
+        addw sp, sp, #8
+        bx lr
+L137:
+        movw r0, #:lower16:b_LINE
+        movt r0, #:upper16:b_LINE
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        movw r0, #:lower16:s_46
+        movt r0, #:upper16:s_46
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        bl f_same
+        addw sp, sp, #8
+        cmp r0, #0
+        bne . + 6
+        b.w L139
+        bl f_room
+        movw r0, #0x1
+        mov sp, r7
+        ldr r7, [sp, #0]
+        ldr r2, [sp, #4]
+        mov lr, r2
+        addw sp, sp, #8
+        bx lr
+L139:
+        movw r0, #:lower16:b_LINE
+        movt r0, #:upper16:b_LINE
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        movw r0, #:lower16:s_47
+        movt r0, #:upper16:s_47
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        bl f_same
+        addw sp, sp, #8
+        cmp r0, #0
+        bne . + 6
+        b.w L141
+        bl f_load
+        movw r0, #0x1
+        mov sp, r7
+        ldr r7, [sp, #0]
+        ldr r2, [sp, #4]
+        mov lr, r2
+        addw sp, sp, #8
+        bx lr
+L141:
+        movw r0, #:lower16:b_LINE
+        movt r0, #:upper16:b_LINE
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        movw r0, #:lower16:s_48
+        movt r0, #:upper16:s_48
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        bl f_same
+        addw sp, sp, #8
+        cmp r0, #0
+        beq . + 6
+        b.w L145
+        movw r0, #:lower16:b_LINE
+        movt r0, #:upper16:b_LINE
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        movw r0, #:lower16:s_49
+        movt r0, #:upper16:s_49
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        bl f_same
+        addw sp, sp, #8
+L145:
+        cmp r0, #0
+        bne . + 6
+        b.w L143
         ldr r0, [r7, #-4]
         subw sp, sp, #4
         str r0, [sp, #0]
@@ -2506,30 +3536,30 @@ L102:
         mov.w r0, #0
         cmp r0, #0
         bne . + 6
-        b.w L103
-        movw r0, #:lower16:s_36
-        movt r0, #:upper16:s_36
+        b.w L146
+        movw r0, #:lower16:s_50
+        movt r0, #:upper16:s_50
         subw sp, sp, #4
         str r0, [sp, #0]
         bl f_say
         addw sp, sp, #4
-        b.w L104
-L103:
+        b.w L147
+L146:
         movw r0, #:lower16:b_LINE
         movt r0, #:upper16:b_LINE
         subw sp, sp, #4
         str r0, [sp, #0]
-        movw r0, #:lower16:s_35
-        movt r0, #:upper16:s_35
+        movw r0, #:lower16:s_49
+        movt r0, #:upper16:s_49
         subw sp, sp, #4
         str r0, [sp, #0]
         bl f_same
         addw sp, sp, #8
         cmp r0, #0
         bne . + 6
-        b.w L105
-        movw r0, #:lower16:s_37
-        movt r0, #:upper16:s_37
+        b.w L148
+        movw r0, #:lower16:s_51
+        movt r0, #:upper16:s_51
         subw sp, sp, #4
         str r0, [sp, #0]
         bl f_puts
@@ -2540,8 +3570,8 @@ L103:
         str r0, [sp, #0]
         bl f_puts
         addw sp, sp, #4
-        movw r0, #:lower16:s_38
-        movt r0, #:upper16:s_38
+        movw r0, #:lower16:s_52
+        movt r0, #:upper16:s_52
         subw sp, sp, #4
         str r0, [sp, #0]
         bl f_puts
@@ -2558,8 +3588,8 @@ L103:
         str r0, [sp, #0]
         bl f_puts
         addw sp, sp, #4
-        movw r0, #:lower16:s_39
-        movt r0, #:upper16:s_39
+        movw r0, #:lower16:s_53
+        movt r0, #:upper16:s_53
         subw sp, sp, #4
         str r0, [sp, #0]
         bl f_puts
@@ -2576,8 +3606,8 @@ L103:
         str r0, [sp, #0]
         bl f_say
         addw sp, sp, #4
-        b.w L106
-L105:
+        b.w L149
+L148:
         ldr r0, [r7, #-12]
         subw sp, sp, #4
         str r0, [sp, #0]
@@ -2597,15 +3627,15 @@ L105:
         mov.w r0, #0
         cmp r0, #0
         bne . + 6
-        b.w L107
-        movw r0, #:lower16:s_40
-        movt r0, #:upper16:s_40
+        b.w L150
+        movw r0, #:lower16:s_54
+        movt r0, #:upper16:s_54
         subw sp, sp, #4
         str r0, [sp, #0]
         bl f_say
         addw sp, sp, #4
-        b.w L108
-L107:
+        b.w L151
+L150:
         ldr r0, [r7, #-12]
         subw sp, sp, #4
         str r0, [sp, #0]
@@ -2618,9 +3648,9 @@ L107:
         str r0, [sp, #0]
         bl f_say
         addw sp, sp, #4
-L108:
-L106:
-L104:
+L151:
+L149:
+L147:
         movw r0, #0x1
         mov sp, r7
         ldr r7, [sp, #0]
@@ -2628,7 +3658,7 @@ L104:
         mov lr, r2
         addw sp, sp, #8
         bx lr
-L100:
+L143:
         movw r0, #:lower16:b_LINE
         movt r0, #:upper16:b_LINE
         str r0, [r7, #-8]
@@ -2636,18 +3666,18 @@ L100:
         movt r0, #:upper16:b_LINE
         subw sp, sp, #4
         str r0, [sp, #0]
-        movw r0, #:lower16:s_41
-        movt r0, #:upper16:s_41
+        movw r0, #:lower16:s_55
+        movt r0, #:upper16:s_55
         subw sp, sp, #4
         str r0, [sp, #0]
         bl f_same
         addw sp, sp, #8
         cmp r0, #0
         bne . + 6
-        b.w L109
+        b.w L152
         ldr r0, [r7, #-4]
         str r0, [r7, #-8]
-L111:
+L154:
         ldr r0, [r7, #-4]
         ldrb r0, [r0]
         subw sp, sp, #4
@@ -2661,7 +3691,7 @@ L111:
         mov.w r0, #0
         cmp r0, #0
         bne . + 6
-        b.w L113
+        b.w L156
         ldr r0, [r7, #-4]
         ldrb r0, [r0]
         subw sp, sp, #4
@@ -2673,10 +3703,10 @@ L111:
         mov.w r0, #1
         bne . + 6
         mov.w r0, #0
-L113:
+L156:
         cmp r0, #0
         bne . + 6
-        b.w L112
+        b.w L155
         ldr r0, [r7, #-4]
         subw sp, sp, #4
         str r0, [sp, #0]
@@ -2685,8 +3715,8 @@ L113:
         addw sp, sp, #4
         add.w r0, r1, r0
         str r0, [r7, #-4]
-        b.w L111
-L112:
+        b.w L154
+L155:
         ldr r0, [r7, #-4]
         ldrb r0, [r0]
         subw sp, sp, #4
@@ -2700,7 +3730,7 @@ L112:
         mov.w r0, #0
         cmp r0, #0
         bne . + 6
-        b.w L114
+        b.w L157
         ldr r0, [r7, #-4]
         subw sp, sp, #4
         str r0, [sp, #0]
@@ -2716,8 +3746,8 @@ L112:
         addw sp, sp, #4
         add.w r0, r1, r0
         str r0, [r7, #-4]
-L114:
-L109:
+L157:
+L152:
         ldr r0, [r7, #-8]
         subw sp, sp, #4
         str r0, [sp, #0]
@@ -2736,9 +3766,9 @@ L109:
         mov.w r0, #0
         cmp r0, #0
         bne . + 6
-        b.w L116
-        movw r0, #:lower16:s_42
-        movt r0, #:upper16:s_42
+        b.w L159
+        movw r0, #:lower16:s_56
+        movt r0, #:upper16:s_56
         subw sp, sp, #4
         str r0, [sp, #0]
         bl f_say
@@ -2750,7 +3780,7 @@ L109:
         mov lr, r2
         addw sp, sp, #8
         bx lr
-L116:
+L159:
         ldr r0, [r7, #-12]
         subw sp, sp, #4
         str r0, [sp, #0]
@@ -2779,41 +3809,20 @@ f_main:
         str r2, [sp, #4]
         str r7, [sp, #0]
         mov r7, sp
-        movw r0, #:lower16:s_43
-        movt r0, #:upper16:s_43
+        movw r0, #:lower16:s_57
+        movt r0, #:upper16:s_57
         subw sp, sp, #4
         str r0, [sp, #0]
-        movw r0, #:lower16:s_44
-        movt r0, #:upper16:s_44
+        movw r0, #:lower16:s_58
+        movt r0, #:upper16:s_58
         subw sp, sp, #4
         str r0, [sp, #0]
-        movw r0, #:lower16:s_45
-        movt r0, #:upper16:s_45
+        movw r0, #:lower16:s_59
+        movt r0, #:upper16:s_59
         subw sp, sp, #4
         str r0, [sp, #0]
-        movw r0, #:lower16:s_46
-        movt r0, #:upper16:s_46
-        subw sp, sp, #4
-        str r0, [sp, #0]
-        movw r0, #0x0
-        subw sp, sp, #4
-        str r0, [sp, #0]
-        bl f_put
-        addw sp, sp, #20
-        movw r0, #:lower16:s_47
-        movt r0, #:upper16:s_47
-        subw sp, sp, #4
-        str r0, [sp, #0]
-        movw r0, #:lower16:s_44
-        movt r0, #:upper16:s_44
-        subw sp, sp, #4
-        str r0, [sp, #0]
-        movw r0, #:lower16:s_48
-        movt r0, #:upper16:s_48
-        subw sp, sp, #4
-        str r0, [sp, #0]
-        movw r0, #:lower16:s_49
-        movt r0, #:upper16:s_49
+        movw r0, #:lower16:s_60
+        movt r0, #:upper16:s_60
         subw sp, sp, #4
         str r0, [sp, #0]
         movw r0, #0x0
@@ -2821,16 +3830,37 @@ f_main:
         str r0, [sp, #0]
         bl f_put
         addw sp, sp, #20
-        movw r0, #:lower16:s_50
-        movt r0, #:upper16:s_50
+        movw r0, #:lower16:s_61
+        movt r0, #:upper16:s_61
         subw sp, sp, #4
         str r0, [sp, #0]
-        movw r0, #:lower16:s_51
-        movt r0, #:upper16:s_51
+        movw r0, #:lower16:s_58
+        movt r0, #:upper16:s_58
         subw sp, sp, #4
         str r0, [sp, #0]
-        movw r0, #:lower16:s_52
-        movt r0, #:upper16:s_52
+        movw r0, #:lower16:s_62
+        movt r0, #:upper16:s_62
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        movw r0, #:lower16:s_63
+        movt r0, #:upper16:s_63
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        movw r0, #0x0
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        bl f_put
+        addw sp, sp, #20
+        movw r0, #:lower16:s_64
+        movt r0, #:upper16:s_64
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        movw r0, #:lower16:s_65
+        movt r0, #:upper16:s_65
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        movw r0, #:lower16:s_66
+        movt r0, #:upper16:s_66
         subw sp, sp, #4
         str r0, [sp, #0]
         movw r0, #0x0
@@ -2842,16 +3872,16 @@ f_main:
         str r0, [sp, #0]
         bl f_put
         addw sp, sp, #20
-        movw r0, #:lower16:s_53
-        movt r0, #:upper16:s_53
+        movw r0, #:lower16:s_67
+        movt r0, #:upper16:s_67
         subw sp, sp, #4
         str r0, [sp, #0]
-        movw r0, #:lower16:s_51
-        movt r0, #:upper16:s_51
+        movw r0, #:lower16:s_65
+        movt r0, #:upper16:s_65
         subw sp, sp, #4
         str r0, [sp, #0]
-        movw r0, #:lower16:s_54
-        movt r0, #:upper16:s_54
+        movw r0, #:lower16:s_68
+        movt r0, #:upper16:s_68
         subw sp, sp, #4
         str r0, [sp, #0]
         movw r0, #0x0
@@ -2863,16 +3893,16 @@ f_main:
         str r0, [sp, #0]
         bl f_put
         addw sp, sp, #20
-        movw r0, #:lower16:s_55
-        movt r0, #:upper16:s_55
+        movw r0, #:lower16:s_69
+        movt r0, #:upper16:s_69
         subw sp, sp, #4
         str r0, [sp, #0]
-        movw r0, #:lower16:s_51
-        movt r0, #:upper16:s_51
+        movw r0, #:lower16:s_65
+        movt r0, #:upper16:s_65
         subw sp, sp, #4
         str r0, [sp, #0]
-        movw r0, #:lower16:s_56
-        movt r0, #:upper16:s_56
+        movw r0, #:lower16:s_70
+        movt r0, #:upper16:s_70
         subw sp, sp, #4
         str r0, [sp, #0]
         movw r0, #0x0
@@ -2884,16 +3914,16 @@ f_main:
         str r0, [sp, #0]
         bl f_put
         addw sp, sp, #20
-        movw r0, #:lower16:s_57
-        movt r0, #:upper16:s_57
+        movw r0, #:lower16:s_71
+        movt r0, #:upper16:s_71
         subw sp, sp, #4
         str r0, [sp, #0]
-        movw r0, #:lower16:s_51
-        movt r0, #:upper16:s_51
+        movw r0, #:lower16:s_65
+        movt r0, #:upper16:s_65
         subw sp, sp, #4
         str r0, [sp, #0]
-        movw r0, #:lower16:s_58
-        movt r0, #:upper16:s_58
+        movw r0, #:lower16:s_72
+        movt r0, #:upper16:s_72
         subw sp, sp, #4
         str r0, [sp, #0]
         movw r0, #0x0
@@ -2905,16 +3935,16 @@ f_main:
         str r0, [sp, #0]
         bl f_put
         addw sp, sp, #20
-        movw r0, #:lower16:s_59
-        movt r0, #:upper16:s_59
+        movw r0, #:lower16:s_73
+        movt r0, #:upper16:s_73
         subw sp, sp, #4
         str r0, [sp, #0]
-        movw r0, #:lower16:s_51
-        movt r0, #:upper16:s_51
+        movw r0, #:lower16:s_65
+        movt r0, #:upper16:s_65
         subw sp, sp, #4
         str r0, [sp, #0]
-        movw r0, #:lower16:s_60
-        movt r0, #:upper16:s_60
+        movw r0, #:lower16:s_74
+        movt r0, #:upper16:s_74
         subw sp, sp, #4
         str r0, [sp, #0]
         movw r0, #0x0
@@ -2926,16 +3956,16 @@ f_main:
         str r0, [sp, #0]
         bl f_put
         addw sp, sp, #20
-        movw r0, #:lower16:s_61
-        movt r0, #:upper16:s_61
+        movw r0, #:lower16:s_75
+        movt r0, #:upper16:s_75
         subw sp, sp, #4
         str r0, [sp, #0]
-        movw r0, #:lower16:s_51
-        movt r0, #:upper16:s_51
+        movw r0, #:lower16:s_65
+        movt r0, #:upper16:s_65
         subw sp, sp, #4
         str r0, [sp, #0]
-        movw r0, #:lower16:s_62
-        movt r0, #:upper16:s_62
+        movw r0, #:lower16:s_76
+        movt r0, #:upper16:s_76
         subw sp, sp, #4
         str r0, [sp, #0]
         movw r0, #0x0
@@ -2947,16 +3977,16 @@ f_main:
         str r0, [sp, #0]
         bl f_put
         addw sp, sp, #20
-        movw r0, #:lower16:s_63
-        movt r0, #:upper16:s_63
+        movw r0, #:lower16:s_77
+        movt r0, #:upper16:s_77
         subw sp, sp, #4
         str r0, [sp, #0]
-        movw r0, #:lower16:s_51
-        movt r0, #:upper16:s_51
+        movw r0, #:lower16:s_65
+        movt r0, #:upper16:s_65
         subw sp, sp, #4
         str r0, [sp, #0]
-        movw r0, #:lower16:s_64
-        movt r0, #:upper16:s_64
+        movw r0, #:lower16:s_78
+        movt r0, #:upper16:s_78
         subw sp, sp, #4
         str r0, [sp, #0]
         movw r0, #0x0
@@ -2968,16 +3998,16 @@ f_main:
         str r0, [sp, #0]
         bl f_put
         addw sp, sp, #20
-        movw r0, #:lower16:s_22
-        movt r0, #:upper16:s_22
-        subw sp, sp, #4
-        str r0, [sp, #0]
-        movw r0, #:lower16:s_51
-        movt r0, #:upper16:s_51
+        movw r0, #:lower16:s_32
+        movt r0, #:upper16:s_32
         subw sp, sp, #4
         str r0, [sp, #0]
         movw r0, #:lower16:s_65
         movt r0, #:upper16:s_65
+        subw sp, sp, #4
+        str r0, [sp, #0]
+        movw r0, #:lower16:s_79
+        movt r0, #:upper16:s_79
         subw sp, sp, #4
         str r0, [sp, #0]
         movw r0, #0x0
@@ -2990,8 +4020,8 @@ f_main:
         bl f_put
         addw sp, sp, #20
         bl f_nl
-        movw r0, #:lower16:s_66
-        movt r0, #:upper16:s_66
+        movw r0, #:lower16:s_80
+        movt r0, #:upper16:s_80
         subw sp, sp, #4
         str r0, [sp, #0]
         bl f_puts
@@ -3002,8 +4032,8 @@ f_main:
         str r0, [sp, #0]
         bl f_say
         addw sp, sp, #4
-        movw r0, #:lower16:s_67
-        movt r0, #:upper16:s_67
+        movw r0, #:lower16:s_81
+        movt r0, #:upper16:s_81
         subw sp, sp, #4
         str r0, [sp, #0]
         bl f_puts
@@ -3015,16 +4045,16 @@ f_main:
         str r0, [sp, #0]
         bl f_putn
         addw sp, sp, #4
-        movw r0, #:lower16:s_68
-        movt r0, #:upper16:s_68
+        movw r0, #:lower16:s_82
+        movt r0, #:upper16:s_82
         subw sp, sp, #4
         str r0, [sp, #0]
         bl f_say
         addw sp, sp, #4
         bl f_selftest
-L118:
-        movw r0, #:lower16:s_69
-        movt r0, #:upper16:s_69
+L161:
+        movw r0, #:lower16:s_83
+        movt r0, #:upper16:s_83
         subw sp, sp, #4
         str r0, [sp, #0]
         bl f_puts
@@ -3042,13 +4072,13 @@ L118:
         mov.w r0, #0
         cmp r0, #0
         bne . + 6
-        b.w L120
-        b.w L119
-L120:
-        b.w L118
-L119:
-        movw r0, #:lower16:s_70
-        movt r0, #:upper16:s_70
+        b.w L163
+        b.w L162
+L163:
+        b.w L161
+L162:
+        movw r0, #:lower16:s_84
+        movt r0, #:upper16:s_84
         subw sp, sp, #4
         str r0, [sp, #0]
         bl f_say
@@ -3110,106 +4140,134 @@ s_18:
 s_19:
         .ascii ", ~12 = "; .byte 0
 s_20:
-        .ascii "  "; .byte 0
+        .ascii "This machine runs code only from where nothing can be written: no object can come later."; .byte 0
 s_21:
-        .ascii "Self-test: every program of the cabinet is called."; .byte 0
+        .ascii "An object that comes now is to lie at "; .byte 0
 s_22:
-        .ascii "echo"; .byte 0
+        .ascii "; "; .byte 0
 s_23:
-        .byte 0
+        .ascii " bytes are free."; .byte 0
 s_24:
-        .ascii "help"; .byte 0
+        .ascii "Send the object: two hex letters a byte, a full stop after the last."; .byte 0
 s_25:
-        .ascii "list            the objects of the cabinet"; .byte 0
+        .ascii "That was too short to be an object."; .byte 0
 s_26:
-        .ascii "show NAME       the DATA of an object, if it is a text"; .byte 0
+        .ascii "Not taken: not an object made for this machine and this place (ask `room`), or the cabinet is full."; .byte 0
 s_27:
-        .ascii "meta NAME       its META"; .byte 0
+        .ascii "Taken into the cabinet: "; .byte 0
 s_28:
-        .ascii "NAME [text]     the object called through its socket (also: run NAME)"; .byte 0
+        .ascii ", "; .byte 0
 s_29:
-        .ascii "selftest        every program called"; .byte 0
+        .ascii " bytes."; .byte 0
 s_30:
-        .ascii "off             the machine stops"; .byte 0
+        .ascii "  "; .byte 0
 s_31:
-        .ascii "list"; .byte 0
+        .ascii "Self-test: every program of the cabinet is called."; .byte 0
 s_32:
-        .ascii "selftest"; .byte 0
+        .ascii "echo"; .byte 0
 s_33:
-        .ascii "off"; .byte 0
+        .byte 0
 s_34:
-        .ascii "show"; .byte 0
+        .ascii "help"; .byte 0
 s_35:
-        .ascii "meta"; .byte 0
+        .ascii "list            the objects of the cabinet"; .byte 0
 s_36:
-        .ascii "No such object in the cabinet."; .byte 0
+        .ascii "show NAME       the DATA of an object, if it is a text"; .byte 0
 s_37:
-        .ascii "name:"; .byte 0
+        .ascii "meta NAME       its META"; .byte 0
 s_38:
-        .ascii "  type:"; .byte 0
+        .ascii "NAME [text]     the object called through its socket (also: run NAME)"; .byte 0
 s_39:
-        .ascii "  what:"; .byte 0
+        .ascii "selftest        every program called"; .byte 0
 s_40:
-        .ascii "That object has no text as DATA (it is a program: type its name)."; .byte 0
+        .ascii "room            where an object that comes later is to lie"; .byte 0
 s_41:
-        .ascii "run"; .byte 0
+        .ascii "load            an object taken from the serial line into the cabinet"; .byte 0
 s_42:
-        .ascii "Not a word of the shell and not an object of the cabinet ('help' lists the words)."; .byte 0
+        .ascii "off             the machine stops"; .byte 0
 s_43:
-        .ascii "readme"; .byte 0
+        .ascii "list"; .byte 0
 s_44:
-        .ascii "text"; .byte 0
+        .ascii "selftest"; .byte 0
 s_45:
-        .ascii "what this is"; .byte 0
+        .ascii "off"; .byte 0
 s_46:
-        .ascii "The seed of NinuxOS: a cabinet of objects and a shell, from one source, on this machine."; .byte 0
+        .ascii "room"; .byte 0
 s_47:
-        .ascii "rules"; .byte 0
+        .ascii "load"; .byte 0
 s_48:
-        .ascii "the rules of the system"; .byte 0
+        .ascii "show"; .byte 0
 s_49:
-        .ascii "Objects, not files. Open by presumption. Nothing between the user and what the machine can do."; .byte 0
+        .ascii "meta"; .byte 0
 s_50:
-        .ascii "hello"; .byte 0
+        .ascii "No such object in the cabinet."; .byte 0
 s_51:
-        .ascii "app"; .byte 0
+        .ascii "name:"; .byte 0
 s_52:
-        .ascii "a greeting"; .byte 0
+        .ascii "  type:"; .byte 0
 s_53:
-        .ascii "primes"; .byte 0
+        .ascii "  what:"; .byte 0
 s_54:
-        .ascii "the primes below 100"; .byte 0
+        .ascii "That object has no text as DATA (it is a program: type its name)."; .byte 0
 s_55:
-        .ascii "fib"; .byte 0
+        .ascii "run"; .byte 0
 s_56:
-        .ascii "23 numbers of Fibonacci"; .byte 0
+        .ascii "Not a word of the shell and not an object of the cabinet ('help' lists the words)."; .byte 0
 s_57:
-        .ascii "total"; .byte 0
+        .ascii "readme"; .byte 0
 s_58:
-        .ascii "1 + 2 + ... + 100"; .byte 0
+        .ascii "text"; .byte 0
 s_59:
-        .ascii "hanoi"; .byte 0
+        .ascii "what this is"; .byte 0
 s_60:
-        .ascii "ten discs moved, the moves counted"; .byte 0
+        .ascii "The seed of NinuxOS: a cabinet of objects and a shell, from one source, on this machine."; .byte 0
 s_61:
-        .ascii "sort"; .byte 0
+        .ascii "rules"; .byte 0
 s_62:
-        .ascii "the letters of a text put in order"; .byte 0
+        .ascii "the rules of the system"; .byte 0
 s_63:
-        .ascii "bits"; .byte 0
+        .ascii "Objects, not files. Open by presumption. Nothing between the user and what the machine can do."; .byte 0
 s_64:
-        .ascii "the word of this machine and its arithmetic"; .byte 0
+        .ascii "hello"; .byte 0
 s_65:
-        .ascii "what was typed, said back"; .byte 0
+        .ascii "app"; .byte 0
 s_66:
-        .ascii "NinuxOS seed 0.1 - Functional Objects (DATA + META + SOCKETS) on "; .byte 0
+        .ascii "a greeting"; .byte 0
 s_67:
-        .ascii "Cabinet: "; .byte 0
+        .ascii "primes"; .byte 0
 s_68:
-        .ascii " objects. Type 'help'."; .byte 0
+        .ascii "the primes below 100"; .byte 0
 s_69:
-        .ascii "ninux> "; .byte 0
+        .ascii "fib"; .byte 0
 s_70:
+        .ascii "23 numbers of Fibonacci"; .byte 0
+s_71:
+        .ascii "total"; .byte 0
+s_72:
+        .ascii "1 + 2 + ... + 100"; .byte 0
+s_73:
+        .ascii "hanoi"; .byte 0
+s_74:
+        .ascii "ten discs moved, the moves counted"; .byte 0
+s_75:
+        .ascii "sort"; .byte 0
+s_76:
+        .ascii "the letters of a text put in order"; .byte 0
+s_77:
+        .ascii "bits"; .byte 0
+s_78:
+        .ascii "the word of this machine and its arithmetic"; .byte 0
+s_79:
+        .ascii "what was typed, said back"; .byte 0
+s_80:
+        .ascii "NinuxOS seed 0.2 - Functional Objects (DATA + META + SOCKETS) on "; .byte 0
+s_81:
+        .ascii "Cabinet: "; .byte 0
+s_82:
+        .ascii " objects. Type 'help'."; .byte 0
+s_83:
+        .ascii "ninux> "; .byte 0
+s_84:
         .ascii "The machine stops."; .byte 0
         .balign 8
 load_end:
@@ -3218,7 +4276,9 @@ load_end:
 b_CAB: .skip 320
 b_LINE: .skip 80
 b_WORK: .skip 32
+b_SLOTS: .skip 32768
 g_COUNT: .skip 8
 g_MOVES: .skip 8
+g_USED: .skip 8
 boot_stack: .skip 16384
 boot_stack_top: .skip 0

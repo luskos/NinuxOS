@@ -22,6 +22,7 @@ class Thumb(base.Back):
     folder = 'cortex_m'
     image_name = 'seed.bin'
     stack_size = 0x4000
+    room = 0x8000                       # of 64 KB of memory
     prelude = base.PL011 % {'uart': '0x4000C000'}
 
     def qemu(self, image):
@@ -163,6 +164,9 @@ class Thumb(base.Back):
     def stop(self):
         self.b('halted')
 
+    def code_address(self, a):
+        return a | 1
+
     def build(self, p, title):
         data = self.gen(p, 0x40, 0x20000000)
         lab = self.asm.labels
@@ -180,6 +184,7 @@ class ArmA(Thumb):
     folder = 'arm32'
     image_name = 'seed.elf'
     stack_size = 0x10000
+    room = 0x40000
     prelude = base.PL011 % {'uart': '0x09000000'}
 
     def qemu(self, image):

@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.0.91** (11 October 2026)
+  - Objects that come later: `py2many.py --object NAME --at PLACE [--full]` compiles a program by itself into an object; the seed (0.2) says where it is to lie (`room`) and takes it through the serial line (`load`). 25 of 27 targets take three objects - low PyTon, full PyTon with `arg`, and one of everything - and say what was walked (test/objects/run_objects.py); a Cortex-M3 takes the small one, an AVR none.
 - **v3.0.90** (11 October 2026)
   - The full PyTon over low PyTon: `pyton/many/full_rt.py` (values, texts, lists, tuples, dicts - in low PyTon) and `pyton/many/full.py` (PyTon -> low PyTon); `py2many.py --full`. One program of everything prints the same under real Python, walked here, and on all 27 targets in QEMU (test/full/run_full.py). No collector yet, no fractions.
 - **v3.0.89** (11 October 2026)

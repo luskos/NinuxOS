@@ -67,8 +67,10 @@ def let(name, value):
     return ast.Assign(targets=[ast.Name(id=name, ctx=ast.Store())], value=value)
 
 
-def translate(source, name='<source>', heap=24000):
-    """a program of PyTon as a text of low PyTon (full_rt.py before it)"""
+def translate(source, name='<source>', heap=24000, as_object=False):
+    """a program of PyTon as a text of low PyTon (full_rt.py before it). as_object: not main() but
+    socket(text) - the program runs anew, with all its memory, every time the seed calls it, and `arg`
+    is the text typed after its name"""
     tree = ast.parse(source, name)
     funcs = {}                  # a function of the program -> (its names, their defaults: trees)
     texts = {}                  # a text -> its number
@@ -110,6 +112,8 @@ def translate(source, name='<source>', heap=24000):
 
     top = [st for st in tree.body if not isinstance(st, ast.FunctionDef)]
     program_names = stored(top)
+    if as_object and 'arg' not in program_names:
+        program_names.append('arg')
     for st in tree.body:
         if isinstance(st, ast.FunctionDef):
             a = st.args
@@ -496,8 +500,13 @@ def translate(source, name='<source>', heap=24000):
     head = [let('u_' + n, K(0)) for n in program_names] + [let('K_%d' % i, K(0)) for i in range(len(texts))]
     said = [ast.Global(names=['K_%d' % i for i in range(len(texts))])] if texts else []
     out.append(function('rt_texts', [], said + [let('K_%d' % i, C('rt_text', K(s))) for s, i in texts.items()] + [ast.Return(value=K(0))]))
-    said = [ast.Global(names=['u_' + n for n in program_names])] if program_names else []
-    out.append(function('main', [], said + [ast.Expr(C('rt_texts'))] + main + [ast.Expr(C('halt'))]))
+    said = [ast.Global(names=['u_' + n for n in program_names] + (['HP', 'SINK'] if as_object else []))] if program_names or as_object else []
+    if as_object:
+        fresh = [let('HP', K(0)), let('SINK', K(0))] + [let('u_' + n, K(0)) for n in program_names]
+        out.append(function('socket', ['z'], said + fresh + [ast.Expr(C('rt_texts')), let('u_arg', C('rt_text', N('z')))] + main
+                            + [ast.Return(value=K(0))]))
+    else:
+        out.append(function('main', [], said + [ast.Expr(C('rt_texts'))] + main + [ast.Expr(C('halt'))]))
     module = ast.Module(body=head + out, type_ignores=[])
     ast.fix_missing_locations(module)
     rt = open(os.path.join(HERE, 'full_rt.py'), encoding='utf-8').read()

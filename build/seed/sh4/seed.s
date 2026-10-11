@@ -3257,6 +3257,1630 @@ f_echo:
         add #8, r15
         rts
         nop
+f_free_place:
+        add #-8, r15
+        sts pr, r3
+        mov.l r3, @(4, r15)
+        mov.l r14, @(0, r15)
+        mov r15, r14
+        mov #(b_SLOTS >> 24), r0
+        shll8 r0
+        or #(b_SLOTS >> 16 & 255), r0
+        shll8 r0
+        or #(b_SLOTS >> 8 & 255), r0
+        shll8 r0
+        or #(b_SLOTS >> 0 & 255), r0
+        mov r0, r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #(g_USED >> 24), r0
+        shll8 r0
+        or #(g_USED >> 16 & 255), r0
+        shll8 r0
+        or #(g_USED >> 8 & 255), r0
+        shll8 r0
+        or #(g_USED >> 0 & 255), r0
+        mov r0, r3
+        mov.l @(0, r3), r1
+        mov.l @(0, r15), r2
+        add #4, r15
+        add r2, r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #15, r1
+        mov.l @(0, r15), r2
+        add #4, r15
+        add r2, r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #-16, r1
+        mov.l @(0, r15), r2
+        add #4, r15
+        and r2, r1
+        mov r14, r15
+        mov.l @(0, r15), r14
+        mov.l @(4, r15), r3
+        lds r3, pr
+        add #8, r15
+        rts
+        nop
+        mov #0, r1
+        mov r14, r15
+        mov.l @(0, r15), r14
+        mov.l @(4, r15), r3
+        lds r3, pr
+        add #8, r15
+        rts
+        nop
+f_room:
+        add #-8, r15
+        sts pr, r3
+        mov.l r3, @(4, r15)
+        mov.l r14, @(0, r15)
+        mov r15, r14
+        mov #4, r0
+        shll8 r0
+        shll8 r0
+        mov r0, r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #1, r0
+        shll8 r0
+        mov r0, r1
+        mov.l @(0, r15), r2
+        add #4, r15
+        cmp/gt r2, r1
+        movt r1
+        tst r1, r1
+        bf . + 20
+        mov #(L66 >> 24), r0
+        shll8 r0
+        or #(L66 >> 16 & 255), r0
+        shll8 r0
+        or #(L66 >> 8 & 255), r0
+        shll8 r0
+        or #(L66 >> 0 & 255), r0
+        jmp @r0        ! L66
+        nop
+        mov #(s_20 >> 24), r0
+        shll8 r0
+        or #(s_20 >> 16 & 255), r0
+        shll8 r0
+        or #(s_20 >> 8 & 255), r0
+        shll8 r0
+        or #(s_20 >> 0 & 255), r0
+        mov r0, r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #(f_say >> 24), r0
+        shll8 r0
+        or #(f_say >> 16 & 255), r0
+        shll8 r0
+        or #(f_say >> 8 & 255), r0
+        shll8 r0
+        or #(f_say >> 0 & 255), r0
+        jsr @r0        ! f_say
+        nop
+        add #4, r15
+        mov #0, r1
+        mov r14, r15
+        mov.l @(0, r15), r14
+        mov.l @(4, r15), r3
+        lds r3, pr
+        add #8, r15
+        rts
+        nop
+L66:
+        mov #(s_21 >> 24), r0
+        shll8 r0
+        or #(s_21 >> 16 & 255), r0
+        shll8 r0
+        or #(s_21 >> 8 & 255), r0
+        shll8 r0
+        or #(s_21 >> 0 & 255), r0
+        mov r0, r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #(f_puts >> 24), r0
+        shll8 r0
+        or #(f_puts >> 16 & 255), r0
+        shll8 r0
+        or #(f_puts >> 8 & 255), r0
+        shll8 r0
+        or #(f_puts >> 0 & 255), r0
+        jsr @r0        ! f_puts
+        nop
+        add #4, r15
+        mov #(f_free_place >> 24), r0
+        shll8 r0
+        or #(f_free_place >> 16 & 255), r0
+        shll8 r0
+        or #(f_free_place >> 8 & 255), r0
+        shll8 r0
+        or #(f_free_place >> 0 & 255), r0
+        jsr @r0        ! f_free_place
+        nop
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #(f_putn >> 24), r0
+        shll8 r0
+        or #(f_putn >> 16 & 255), r0
+        shll8 r0
+        or #(f_putn >> 8 & 255), r0
+        shll8 r0
+        or #(f_putn >> 0 & 255), r0
+        jsr @r0        ! f_putn
+        nop
+        add #4, r15
+        mov #(s_22 >> 24), r0
+        shll8 r0
+        or #(s_22 >> 16 & 255), r0
+        shll8 r0
+        or #(s_22 >> 8 & 255), r0
+        shll8 r0
+        or #(s_22 >> 0 & 255), r0
+        mov r0, r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #(f_puts >> 24), r0
+        shll8 r0
+        or #(f_puts >> 16 & 255), r0
+        shll8 r0
+        or #(f_puts >> 8 & 255), r0
+        shll8 r0
+        or #(f_puts >> 0 & 255), r0
+        jsr @r0        ! f_puts
+        nop
+        add #4, r15
+        mov #(b_SLOTS >> 24), r0
+        shll8 r0
+        or #(b_SLOTS >> 16 & 255), r0
+        shll8 r0
+        or #(b_SLOTS >> 8 & 255), r0
+        shll8 r0
+        or #(b_SLOTS >> 0 & 255), r0
+        mov r0, r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #4, r0
+        shll8 r0
+        shll8 r0
+        mov r0, r1
+        mov.l @(0, r15), r2
+        add #4, r15
+        add r2, r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #(f_free_place >> 24), r0
+        shll8 r0
+        or #(f_free_place >> 16 & 255), r0
+        shll8 r0
+        or #(f_free_place >> 8 & 255), r0
+        shll8 r0
+        or #(f_free_place >> 0 & 255), r0
+        jsr @r0        ! f_free_place
+        nop
+        mov.l @(0, r15), r2
+        add #4, r15
+        sub r1, r2
+        mov r2, r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #(f_putn >> 24), r0
+        shll8 r0
+        or #(f_putn >> 16 & 255), r0
+        shll8 r0
+        or #(f_putn >> 8 & 255), r0
+        shll8 r0
+        or #(f_putn >> 0 & 255), r0
+        jsr @r0        ! f_putn
+        nop
+        add #4, r15
+        mov #(s_23 >> 24), r0
+        shll8 r0
+        or #(s_23 >> 16 & 255), r0
+        shll8 r0
+        or #(s_23 >> 8 & 255), r0
+        shll8 r0
+        or #(s_23 >> 0 & 255), r0
+        mov r0, r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #(f_say >> 24), r0
+        shll8 r0
+        or #(f_say >> 16 & 255), r0
+        shll8 r0
+        or #(f_say >> 8 & 255), r0
+        shll8 r0
+        or #(f_say >> 0 & 255), r0
+        jsr @r0        ! f_say
+        nop
+        add #4, r15
+        mov #0, r1
+        mov r14, r15
+        mov.l @(0, r15), r14
+        mov.l @(4, r15), r3
+        lds r3, pr
+        add #8, r15
+        rts
+        nop
+        mov #0, r1
+        mov r14, r15
+        mov.l @(0, r15), r14
+        mov.l @(4, r15), r3
+        lds r3, pr
+        add #8, r15
+        rts
+        nop
+f_hexin:
+        add #-8, r15
+        sts pr, r3
+        mov.l r3, @(4, r15)
+        mov.l r14, @(0, r15)
+        mov r15, r14
+        add #-16, r15
+        mov #0, r1
+        mov #-4, r0
+        mov.l r1, @(r0, r14)
+        mov #0, r1
+        mov #-8, r0
+        mov.l r1, @(r0, r14)
+L68:
+        mov #-8, r0
+        mov.l @(r0, r14), r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #2, r1
+        mov.l @(0, r15), r2
+        add #4, r15
+        cmp/gt r2, r1
+        movt r1
+        tst r1, r1
+        bf . + 20
+        mov #(L69 >> 24), r0
+        shll8 r0
+        or #(L69 >> 16 & 255), r0
+        shll8 r0
+        or #(L69 >> 8 & 255), r0
+        shll8 r0
+        or #(L69 >> 0 & 255), r0
+        jmp @r0        ! L69
+        nop
+        mov #(f___getc >> 24), r0
+        shll8 r0
+        or #(f___getc >> 16 & 255), r0
+        shll8 r0
+        or #(f___getc >> 8 & 255), r0
+        shll8 r0
+        or #(f___getc >> 0 & 255), r0
+        jsr @r0        ! f___getc
+        nop
+        mov #-12, r0
+        mov.l r1, @(r0, r14)
+        mov #-12, r0
+        mov.l @(r0, r14), r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #0, r1
+        mov.l @(0, r15), r2
+        add #4, r15
+        cmp/gt r2, r1
+        movt r1
+        tst r1, r1
+        bf . + 20
+        mov #(L70 >> 24), r0
+        shll8 r0
+        or #(L70 >> 16 & 255), r0
+        shll8 r0
+        or #(L70 >> 8 & 255), r0
+        shll8 r0
+        or #(L70 >> 0 & 255), r0
+        jmp @r0        ! L70
+        nop
+        mov #(L68 >> 24), r0
+        shll8 r0
+        or #(L68 >> 16 & 255), r0
+        shll8 r0
+        or #(L68 >> 8 & 255), r0
+        shll8 r0
+        or #(L68 >> 0 & 255), r0
+        jmp @r0        ! L68
+        nop
+L70:
+        mov #-1, r1
+        mov #-16, r0
+        mov.l r1, @(r0, r14)
+        mov #-12, r0
+        mov.l @(r0, r14), r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #48, r1
+        mov.l @(0, r15), r2
+        add #4, r15
+        cmp/ge r1, r2
+        movt r1
+        tst r1, r1
+        bf . + 20
+        mov #(L74 >> 24), r0
+        shll8 r0
+        or #(L74 >> 16 & 255), r0
+        shll8 r0
+        or #(L74 >> 8 & 255), r0
+        shll8 r0
+        or #(L74 >> 0 & 255), r0
+        jmp @r0        ! L74
+        nop
+        mov #-12, r0
+        mov.l @(r0, r14), r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #57, r1
+        mov.l @(0, r15), r2
+        add #4, r15
+        cmp/ge r2, r1
+        movt r1
+L74:
+        tst r1, r1
+        bf . + 20
+        mov #(L72 >> 24), r0
+        shll8 r0
+        or #(L72 >> 16 & 255), r0
+        shll8 r0
+        or #(L72 >> 8 & 255), r0
+        shll8 r0
+        or #(L72 >> 0 & 255), r0
+        jmp @r0        ! L72
+        nop
+        mov #-12, r0
+        mov.l @(r0, r14), r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #48, r1
+        mov.l @(0, r15), r2
+        add #4, r15
+        sub r1, r2
+        mov r2, r1
+        mov #-16, r0
+        mov.l r1, @(r0, r14)
+        mov #(L73 >> 24), r0
+        shll8 r0
+        or #(L73 >> 16 & 255), r0
+        shll8 r0
+        or #(L73 >> 8 & 255), r0
+        shll8 r0
+        or #(L73 >> 0 & 255), r0
+        jmp @r0        ! L73
+        nop
+L72:
+        mov #-12, r0
+        mov.l @(r0, r14), r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #97, r1
+        mov.l @(0, r15), r2
+        add #4, r15
+        cmp/ge r1, r2
+        movt r1
+        tst r1, r1
+        bf . + 20
+        mov #(L77 >> 24), r0
+        shll8 r0
+        or #(L77 >> 16 & 255), r0
+        shll8 r0
+        or #(L77 >> 8 & 255), r0
+        shll8 r0
+        or #(L77 >> 0 & 255), r0
+        jmp @r0        ! L77
+        nop
+        mov #-12, r0
+        mov.l @(r0, r14), r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #102, r1
+        mov.l @(0, r15), r2
+        add #4, r15
+        cmp/ge r2, r1
+        movt r1
+L77:
+        tst r1, r1
+        bf . + 20
+        mov #(L75 >> 24), r0
+        shll8 r0
+        or #(L75 >> 16 & 255), r0
+        shll8 r0
+        or #(L75 >> 8 & 255), r0
+        shll8 r0
+        or #(L75 >> 0 & 255), r0
+        jmp @r0        ! L75
+        nop
+        mov #-12, r0
+        mov.l @(r0, r14), r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #87, r1
+        mov.l @(0, r15), r2
+        add #4, r15
+        sub r1, r2
+        mov r2, r1
+        mov #-16, r0
+        mov.l r1, @(r0, r14)
+        mov #(L76 >> 24), r0
+        shll8 r0
+        or #(L76 >> 16 & 255), r0
+        shll8 r0
+        or #(L76 >> 8 & 255), r0
+        shll8 r0
+        or #(L76 >> 0 & 255), r0
+        jmp @r0        ! L76
+        nop
+L75:
+        mov #-12, r0
+        mov.l @(r0, r14), r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #65, r1
+        mov.l @(0, r15), r2
+        add #4, r15
+        cmp/ge r1, r2
+        movt r1
+        tst r1, r1
+        bf . + 20
+        mov #(L80 >> 24), r0
+        shll8 r0
+        or #(L80 >> 16 & 255), r0
+        shll8 r0
+        or #(L80 >> 8 & 255), r0
+        shll8 r0
+        or #(L80 >> 0 & 255), r0
+        jmp @r0        ! L80
+        nop
+        mov #-12, r0
+        mov.l @(r0, r14), r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #70, r1
+        mov.l @(0, r15), r2
+        add #4, r15
+        cmp/ge r2, r1
+        movt r1
+L80:
+        tst r1, r1
+        bf . + 20
+        mov #(L78 >> 24), r0
+        shll8 r0
+        or #(L78 >> 16 & 255), r0
+        shll8 r0
+        or #(L78 >> 8 & 255), r0
+        shll8 r0
+        or #(L78 >> 0 & 255), r0
+        jmp @r0        ! L78
+        nop
+        mov #-12, r0
+        mov.l @(r0, r14), r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #55, r1
+        mov.l @(0, r15), r2
+        add #4, r15
+        sub r1, r2
+        mov r2, r1
+        mov #-16, r0
+        mov.l r1, @(r0, r14)
+        mov #(L79 >> 24), r0
+        shll8 r0
+        or #(L79 >> 16 & 255), r0
+        shll8 r0
+        or #(L79 >> 8 & 255), r0
+        shll8 r0
+        or #(L79 >> 0 & 255), r0
+        jmp @r0        ! L79
+        nop
+L78:
+        mov #-12, r0
+        mov.l @(r0, r14), r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #46, r1
+        mov.l @(0, r15), r2
+        add #4, r15
+        cmp/eq r1, r2
+        movt r1
+        tst r1, r1
+        bf . + 20
+        mov #(L81 >> 24), r0
+        shll8 r0
+        or #(L81 >> 16 & 255), r0
+        shll8 r0
+        or #(L81 >> 8 & 255), r0
+        shll8 r0
+        or #(L81 >> 0 & 255), r0
+        jmp @r0        ! L81
+        nop
+        mov #-1, r1
+        mov r14, r15
+        mov.l @(0, r15), r14
+        mov.l @(4, r15), r3
+        lds r3, pr
+        add #8, r15
+        rts
+        nop
+L81:
+L79:
+L76:
+L73:
+        mov #-16, r0
+        mov.l @(r0, r14), r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #0, r1
+        mov.l @(0, r15), r2
+        add #4, r15
+        cmp/ge r1, r2
+        movt r1
+        tst r1, r1
+        bf . + 20
+        mov #(L83 >> 24), r0
+        shll8 r0
+        or #(L83 >> 16 & 255), r0
+        shll8 r0
+        or #(L83 >> 8 & 255), r0
+        shll8 r0
+        or #(L83 >> 0 & 255), r0
+        jmp @r0        ! L83
+        nop
+        mov #-4, r0
+        mov.l @(r0, r14), r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #16, r1
+        mov.l @(0, r15), r2
+        add #4, r15
+        mul.l r2, r1
+        sts macl, r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #-16, r0
+        mov.l @(r0, r14), r1
+        mov.l @(0, r15), r2
+        add #4, r15
+        add r2, r1
+        mov #-4, r0
+        mov.l r1, @(r0, r14)
+        mov #-8, r0
+        mov.l @(r0, r14), r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #1, r1
+        mov.l @(0, r15), r2
+        add #4, r15
+        add r2, r1
+        mov #-8, r0
+        mov.l r1, @(r0, r14)
+L83:
+        mov #(L68 >> 24), r0
+        shll8 r0
+        or #(L68 >> 16 & 255), r0
+        shll8 r0
+        or #(L68 >> 8 & 255), r0
+        shll8 r0
+        or #(L68 >> 0 & 255), r0
+        jmp @r0        ! L68
+        nop
+L69:
+        mov #-4, r0
+        mov.l @(r0, r14), r1
+        mov r14, r15
+        mov.l @(0, r15), r14
+        mov.l @(4, r15), r3
+        lds r3, pr
+        add #8, r15
+        rts
+        nop
+        mov #0, r1
+        mov r14, r15
+        mov.l @(0, r15), r14
+        mov.l @(4, r15), r3
+        lds r3, pr
+        add #8, r15
+        rts
+        nop
+f_load:
+        add #-8, r15
+        sts pr, r3
+        mov.l r3, @(4, r15)
+        mov.l r14, @(0, r15)
+        mov r15, r14
+        add #-28, r15
+        mov #4, r0
+        shll8 r0
+        shll8 r0
+        mov r0, r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #1, r0
+        shll8 r0
+        mov r0, r1
+        mov.l @(0, r15), r2
+        add #4, r15
+        cmp/gt r2, r1
+        movt r1
+        tst r1, r1
+        bf . + 20
+        mov #(L85 >> 24), r0
+        shll8 r0
+        or #(L85 >> 16 & 255), r0
+        shll8 r0
+        or #(L85 >> 8 & 255), r0
+        shll8 r0
+        or #(L85 >> 0 & 255), r0
+        jmp @r0        ! L85
+        nop
+        mov #(f_room >> 24), r0
+        shll8 r0
+        or #(f_room >> 16 & 255), r0
+        shll8 r0
+        or #(f_room >> 8 & 255), r0
+        shll8 r0
+        or #(f_room >> 0 & 255), r0
+        jsr @r0        ! f_room
+        nop
+        mov r14, r15
+        mov.l @(0, r15), r14
+        mov.l @(4, r15), r3
+        lds r3, pr
+        add #8, r15
+        rts
+        nop
+L85:
+        mov #(f_free_place >> 24), r0
+        shll8 r0
+        or #(f_free_place >> 16 & 255), r0
+        shll8 r0
+        or #(f_free_place >> 8 & 255), r0
+        shll8 r0
+        or #(f_free_place >> 0 & 255), r0
+        jsr @r0        ! f_free_place
+        nop
+        mov #-4, r0
+        mov.l r1, @(r0, r14)
+        mov #40, r1
+        mov #-8, r0
+        mov.l r1, @(r0, r14)
+        mov #(s_24 >> 24), r0
+        shll8 r0
+        or #(s_24 >> 16 & 255), r0
+        shll8 r0
+        or #(s_24 >> 8 & 255), r0
+        shll8 r0
+        or #(s_24 >> 0 & 255), r0
+        mov r0, r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #(f_say >> 24), r0
+        shll8 r0
+        or #(f_say >> 16 & 255), r0
+        shll8 r0
+        or #(f_say >> 8 & 255), r0
+        shll8 r0
+        or #(f_say >> 0 & 255), r0
+        jsr @r0        ! f_say
+        nop
+        add #4, r15
+        mov #0, r1
+        mov #-12, r0
+        mov.l r1, @(r0, r14)
+L87:
+        mov #-12, r0
+        mov.l @(r0, r14), r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #-8, r0
+        mov.l @(r0, r14), r1
+        mov.l @(0, r15), r2
+        add #4, r15
+        cmp/gt r2, r1
+        movt r1
+        tst r1, r1
+        bf . + 20
+        mov #(L88 >> 24), r0
+        shll8 r0
+        or #(L88 >> 16 & 255), r0
+        shll8 r0
+        or #(L88 >> 8 & 255), r0
+        shll8 r0
+        or #(L88 >> 0 & 255), r0
+        jmp @r0        ! L88
+        nop
+        mov #(f_hexin >> 24), r0
+        shll8 r0
+        or #(f_hexin >> 16 & 255), r0
+        shll8 r0
+        or #(f_hexin >> 8 & 255), r0
+        shll8 r0
+        or #(f_hexin >> 0 & 255), r0
+        jsr @r0        ! f_hexin
+        nop
+        mov #-28, r0
+        mov.l r1, @(r0, r14)
+        mov #-28, r0
+        mov.l @(r0, r14), r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #0, r1
+        mov.l @(0, r15), r2
+        add #4, r15
+        cmp/gt r2, r1
+        movt r1
+        tst r1, r1
+        bf . + 20
+        mov #(L89 >> 24), r0
+        shll8 r0
+        or #(L89 >> 16 & 255), r0
+        shll8 r0
+        or #(L89 >> 8 & 255), r0
+        shll8 r0
+        or #(L89 >> 0 & 255), r0
+        jmp @r0        ! L89
+        nop
+        mov #(s_25 >> 24), r0
+        shll8 r0
+        or #(s_25 >> 16 & 255), r0
+        shll8 r0
+        or #(s_25 >> 8 & 255), r0
+        shll8 r0
+        or #(s_25 >> 0 & 255), r0
+        mov r0, r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #(f_say >> 24), r0
+        shll8 r0
+        or #(f_say >> 16 & 255), r0
+        shll8 r0
+        or #(f_say >> 8 & 255), r0
+        shll8 r0
+        or #(f_say >> 0 & 255), r0
+        jsr @r0        ! f_say
+        nop
+        add #4, r15
+        mov #0, r1
+        mov r14, r15
+        mov.l @(0, r15), r14
+        mov.l @(4, r15), r3
+        lds r3, pr
+        add #8, r15
+        rts
+        nop
+L89:
+        mov #-4, r0
+        mov.l @(r0, r14), r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #-12, r0
+        mov.l @(r0, r14), r1
+        mov.l @(0, r15), r2
+        add #4, r15
+        add r2, r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #-28, r0
+        mov.l @(r0, r14), r1
+        mov.l @(0, r15), r2
+        add #4, r15
+        mov.b r1, @r2
+        mov #-12, r0
+        mov.l @(r0, r14), r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #1, r1
+        mov.l @(0, r15), r2
+        add #4, r15
+        add r2, r1
+        mov #-12, r0
+        mov.l r1, @(r0, r14)
+        mov #(L87 >> 24), r0
+        shll8 r0
+        or #(L87 >> 16 & 255), r0
+        shll8 r0
+        or #(L87 >> 8 & 255), r0
+        shll8 r0
+        or #(L87 >> 0 & 255), r0
+        jmp @r0        ! L87
+        nop
+L88:
+        mov #-4, r0
+        mov.l @(r0, r14), r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #8, r1
+        mov.l @(0, r15), r2
+        add #4, r15
+        add r2, r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #4, r1
+        mov.l @(0, r15), r2
+        add #4, r15
+        add r2, r1
+        mov.l @(0, r1), r1
+        mov #-16, r0
+        mov.l r1, @(r0, r14)
+        mov #-4, r0
+        mov.l @(r0, r14), r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #8, r1
+        mov.l @(0, r15), r2
+        add #4, r15
+        add r2, r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #8, r1
+        mov.l @(0, r15), r2
+        add #4, r15
+        add r2, r1
+        mov.l @(0, r1), r1
+        mov #-20, r0
+        mov.l r1, @(r0, r14)
+        mov #-4, r0
+        mov.l @(r0, r14), r1
+        mov.b @r1, r1
+        extu.b r1, r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #79, r1
+        mov.l @(0, r15), r2
+        add #4, r15
+        cmp/eq r1, r2
+        movt r1
+        tst r1, r1
+        bf . + 20
+        mov #(L91 >> 24), r0
+        shll8 r0
+        or #(L91 >> 16 & 255), r0
+        shll8 r0
+        or #(L91 >> 8 & 255), r0
+        shll8 r0
+        or #(L91 >> 0 & 255), r0
+        jmp @r0        ! L91
+        nop
+        mov #-4, r0
+        mov.l @(r0, r14), r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #1, r1
+        mov.l @(0, r15), r2
+        add #4, r15
+        add r2, r1
+        mov.b @r1, r1
+        extu.b r1, r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #77, r1
+        mov.l @(0, r15), r2
+        add #4, r15
+        cmp/eq r1, r2
+        movt r1
+        tst r1, r1
+        bf . + 20
+        mov #(L91 >> 24), r0
+        shll8 r0
+        or #(L91 >> 16 & 255), r0
+        shll8 r0
+        or #(L91 >> 8 & 255), r0
+        shll8 r0
+        or #(L91 >> 0 & 255), r0
+        jmp @r0        ! L91
+        nop
+        mov #-4, r0
+        mov.l @(r0, r14), r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #2, r1
+        mov.l @(0, r15), r2
+        add #4, r15
+        add r2, r1
+        mov.b @r1, r1
+        extu.b r1, r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #83, r1
+        mov.l @(0, r15), r2
+        add #4, r15
+        cmp/eq r1, r2
+        movt r1
+        tst r1, r1
+        bf . + 20
+        mov #(L91 >> 24), r0
+        shll8 r0
+        or #(L91 >> 16 & 255), r0
+        shll8 r0
+        or #(L91 >> 8 & 255), r0
+        shll8 r0
+        or #(L91 >> 0 & 255), r0
+        jmp @r0        ! L91
+        nop
+        mov #-4, r0
+        mov.l @(r0, r14), r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #3, r1
+        mov.l @(0, r15), r2
+        add #4, r15
+        add r2, r1
+        mov.b @r1, r1
+        extu.b r1, r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #65, r1
+        mov.l @(0, r15), r2
+        add #4, r15
+        cmp/eq r1, r2
+        movt r1
+        tst r1, r1
+        bf . + 20
+        mov #(L91 >> 24), r0
+        shll8 r0
+        or #(L91 >> 16 & 255), r0
+        shll8 r0
+        or #(L91 >> 8 & 255), r0
+        shll8 r0
+        or #(L91 >> 0 & 255), r0
+        jmp @r0        ! L91
+        nop
+        mov #-4, r0
+        mov.l @(r0, r14), r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #4, r1
+        mov.l @(0, r15), r2
+        add #4, r15
+        add r2, r1
+        mov.b @r1, r1
+        extu.b r1, r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #4, r1
+        mov.l @(0, r15), r2
+        add #4, r15
+        cmp/eq r1, r2
+        movt r1
+L91:
+        mov #-24, r0
+        mov.l r1, @(r0, r14)
+        mov #-24, r0
+        mov.l @(r0, r14), r1
+        tst r1, r1
+        bf . + 20
+        mov #(L92 >> 24), r0
+        shll8 r0
+        or #(L92 >> 16 & 255), r0
+        shll8 r0
+        or #(L92 >> 8 & 255), r0
+        shll8 r0
+        or #(L92 >> 0 & 255), r0
+        jmp @r0        ! L92
+        nop
+        mov #-4, r0
+        mov.l @(r0, r14), r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #8, r1
+        mov.l @(0, r15), r2
+        add #4, r15
+        add r2, r1
+        mov.l @(0, r1), r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #-4, r0
+        mov.l @(r0, r14), r1
+        mov.l @(0, r15), r2
+        add #4, r15
+        cmp/eq r1, r2
+        movt r1
+        tst r1, r1
+        bf . + 20
+        mov #(L92 >> 24), r0
+        shll8 r0
+        or #(L92 >> 16 & 255), r0
+        shll8 r0
+        or #(L92 >> 8 & 255), r0
+        shll8 r0
+        or #(L92 >> 0 & 255), r0
+        jmp @r0        ! L92
+        nop
+        mov #-16, r0
+        mov.l @(r0, r14), r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #-8, r0
+        mov.l @(r0, r14), r1
+        mov.l @(0, r15), r2
+        add #4, r15
+        cmp/ge r1, r2
+        movt r1
+        tst r1, r1
+        bf . + 20
+        mov #(L92 >> 24), r0
+        shll8 r0
+        or #(L92 >> 16 & 255), r0
+        shll8 r0
+        or #(L92 >> 8 & 255), r0
+        shll8 r0
+        or #(L92 >> 0 & 255), r0
+        jmp @r0        ! L92
+        nop
+        mov #-20, r0
+        mov.l @(r0, r14), r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #-16, r0
+        mov.l @(r0, r14), r1
+        mov.l @(0, r15), r2
+        add #4, r15
+        cmp/ge r1, r2
+        movt r1
+        tst r1, r1
+        bf . + 20
+        mov #(L92 >> 24), r0
+        shll8 r0
+        or #(L92 >> 16 & 255), r0
+        shll8 r0
+        or #(L92 >> 8 & 255), r0
+        shll8 r0
+        or #(L92 >> 0 & 255), r0
+        jmp @r0        ! L92
+        nop
+        mov #-20, r0
+        mov.l @(r0, r14), r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #(b_SLOTS >> 24), r0
+        shll8 r0
+        or #(b_SLOTS >> 16 & 255), r0
+        shll8 r0
+        or #(b_SLOTS >> 8 & 255), r0
+        shll8 r0
+        or #(b_SLOTS >> 0 & 255), r0
+        mov r0, r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #4, r0
+        shll8 r0
+        shll8 r0
+        mov r0, r1
+        mov.l @(0, r15), r2
+        add #4, r15
+        add r2, r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #-4, r0
+        mov.l @(r0, r14), r1
+        mov.l @(0, r15), r2
+        add #4, r15
+        sub r1, r2
+        mov r2, r1
+        mov.l @(0, r15), r2
+        add #4, r15
+        cmp/ge r2, r1
+        movt r1
+        tst r1, r1
+        bf . + 20
+        mov #(L92 >> 24), r0
+        shll8 r0
+        or #(L92 >> 16 & 255), r0
+        shll8 r0
+        or #(L92 >> 8 & 255), r0
+        shll8 r0
+        or #(L92 >> 0 & 255), r0
+        jmp @r0        ! L92
+        nop
+        mov #(g_COUNT >> 24), r0
+        shll8 r0
+        or #(g_COUNT >> 16 & 255), r0
+        shll8 r0
+        or #(g_COUNT >> 8 & 255), r0
+        shll8 r0
+        or #(g_COUNT >> 0 & 255), r0
+        mov r0, r3
+        mov.l @(0, r3), r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #16, r1
+        mov.l @(0, r15), r2
+        add #4, r15
+        cmp/gt r2, r1
+        movt r1
+L92:
+        mov #-24, r0
+        mov.l r1, @(r0, r14)
+L93:
+        mov #(f_hexin >> 24), r0
+        shll8 r0
+        or #(f_hexin >> 16 & 255), r0
+        shll8 r0
+        or #(f_hexin >> 8 & 255), r0
+        shll8 r0
+        or #(f_hexin >> 0 & 255), r0
+        jsr @r0        ! f_hexin
+        nop
+        mov #-28, r0
+        mov.l r1, @(r0, r14)
+        mov #-28, r0
+        mov.l @(r0, r14), r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #0, r1
+        mov.l @(0, r15), r2
+        add #4, r15
+        cmp/gt r2, r1
+        movt r1
+        tst r1, r1
+        bf . + 20
+        mov #(L95 >> 24), r0
+        shll8 r0
+        or #(L95 >> 16 & 255), r0
+        shll8 r0
+        or #(L95 >> 8 & 255), r0
+        shll8 r0
+        or #(L95 >> 0 & 255), r0
+        jmp @r0        ! L95
+        nop
+        mov #(L94 >> 24), r0
+        shll8 r0
+        or #(L94 >> 16 & 255), r0
+        shll8 r0
+        or #(L94 >> 8 & 255), r0
+        shll8 r0
+        or #(L94 >> 0 & 255), r0
+        jmp @r0        ! L94
+        nop
+L95:
+        mov #-24, r0
+        mov.l @(r0, r14), r1
+        tst r1, r1
+        bf . + 20
+        mov #(L99 >> 24), r0
+        shll8 r0
+        or #(L99 >> 16 & 255), r0
+        shll8 r0
+        or #(L99 >> 8 & 255), r0
+        shll8 r0
+        or #(L99 >> 0 & 255), r0
+        jmp @r0        ! L99
+        nop
+        mov #-12, r0
+        mov.l @(r0, r14), r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #-16, r0
+        mov.l @(r0, r14), r1
+        mov.l @(0, r15), r2
+        add #4, r15
+        cmp/gt r2, r1
+        movt r1
+L99:
+        tst r1, r1
+        bf . + 20
+        mov #(L97 >> 24), r0
+        shll8 r0
+        or #(L97 >> 16 & 255), r0
+        shll8 r0
+        or #(L97 >> 8 & 255), r0
+        shll8 r0
+        or #(L97 >> 0 & 255), r0
+        jmp @r0        ! L97
+        nop
+        mov #-4, r0
+        mov.l @(r0, r14), r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #-12, r0
+        mov.l @(r0, r14), r1
+        mov.l @(0, r15), r2
+        add #4, r15
+        add r2, r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #-28, r0
+        mov.l @(r0, r14), r1
+        mov.l @(0, r15), r2
+        add #4, r15
+        mov.b r1, @r2
+L97:
+        mov #-12, r0
+        mov.l @(r0, r14), r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #1, r1
+        mov.l @(0, r15), r2
+        add #4, r15
+        add r2, r1
+        mov #-12, r0
+        mov.l r1, @(r0, r14)
+        mov #(L93 >> 24), r0
+        shll8 r0
+        or #(L93 >> 16 & 255), r0
+        shll8 r0
+        or #(L93 >> 8 & 255), r0
+        shll8 r0
+        or #(L93 >> 0 & 255), r0
+        jmp @r0        ! L93
+        nop
+L94:
+        mov #-24, r0
+        mov.l @(r0, r14), r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #0, r1
+        mov.l @(0, r15), r2
+        add #4, r15
+        cmp/eq r1, r2
+        movt r1
+        tst r1, r1
+        bt . + 20
+        mov #(L102 >> 24), r0
+        shll8 r0
+        or #(L102 >> 16 & 255), r0
+        shll8 r0
+        or #(L102 >> 8 & 255), r0
+        shll8 r0
+        or #(L102 >> 0 & 255), r0
+        jmp @r0        ! L102
+        nop
+        mov #-12, r0
+        mov.l @(r0, r14), r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #-16, r0
+        mov.l @(r0, r14), r1
+        mov.l @(0, r15), r2
+        add #4, r15
+        cmp/eq r1, r2
+        movt r1
+        add #-1, r1
+        neg r1, r1
+L102:
+        tst r1, r1
+        bf . + 20
+        mov #(L100 >> 24), r0
+        shll8 r0
+        or #(L100 >> 16 & 255), r0
+        shll8 r0
+        or #(L100 >> 8 & 255), r0
+        shll8 r0
+        or #(L100 >> 0 & 255), r0
+        jmp @r0        ! L100
+        nop
+        mov #(s_26 >> 24), r0
+        shll8 r0
+        or #(s_26 >> 16 & 255), r0
+        shll8 r0
+        or #(s_26 >> 8 & 255), r0
+        shll8 r0
+        or #(s_26 >> 0 & 255), r0
+        mov r0, r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #(f_say >> 24), r0
+        shll8 r0
+        or #(f_say >> 16 & 255), r0
+        shll8 r0
+        or #(f_say >> 8 & 255), r0
+        shll8 r0
+        or #(f_say >> 0 & 255), r0
+        jsr @r0        ! f_say
+        nop
+        add #4, r15
+        mov #0, r1
+        mov r14, r15
+        mov.l @(0, r15), r14
+        mov.l @(4, r15), r3
+        lds r3, pr
+        add #8, r15
+        rts
+        nop
+L100:
+L103:
+        mov #-12, r0
+        mov.l @(r0, r14), r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #-20, r0
+        mov.l @(r0, r14), r1
+        mov.l @(0, r15), r2
+        add #4, r15
+        cmp/gt r2, r1
+        movt r1
+        tst r1, r1
+        bf . + 20
+        mov #(L104 >> 24), r0
+        shll8 r0
+        or #(L104 >> 16 & 255), r0
+        shll8 r0
+        or #(L104 >> 8 & 255), r0
+        shll8 r0
+        or #(L104 >> 0 & 255), r0
+        jmp @r0        ! L104
+        nop
+        mov #-4, r0
+        mov.l @(r0, r14), r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #-12, r0
+        mov.l @(r0, r14), r1
+        mov.l @(0, r15), r2
+        add #4, r15
+        add r2, r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #0, r1
+        mov.l @(0, r15), r2
+        add #4, r15
+        mov.b r1, @r2
+        mov #-12, r0
+        mov.l @(r0, r14), r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #1, r1
+        mov.l @(0, r15), r2
+        add #4, r15
+        add r2, r1
+        mov #-12, r0
+        mov.l r1, @(r0, r14)
+        mov #(L103 >> 24), r0
+        shll8 r0
+        or #(L103 >> 16 & 255), r0
+        shll8 r0
+        or #(L103 >> 8 & 255), r0
+        shll8 r0
+        or #(L103 >> 0 & 255), r0
+        jmp @r0        ! L103
+        nop
+L104:
+        mov #-4, r0
+        mov.l @(r0, r14), r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #8, r1
+        mov.l @(0, r15), r2
+        add #4, r15
+        add r2, r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #16, r1
+        mov.l @(0, r15), r2
+        add #4, r15
+        add r2, r1
+        mov.l @(0, r1), r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #-4, r0
+        mov.l @(r0, r14), r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #8, r1
+        mov.l @(0, r15), r2
+        add #4, r15
+        add r2, r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #20, r1
+        mov.l @(0, r15), r2
+        add #4, r15
+        add r2, r1
+        mov.l @(0, r1), r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #-4, r0
+        mov.l @(r0, r14), r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #8, r1
+        mov.l @(0, r15), r2
+        add #4, r15
+        add r2, r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #24, r1
+        mov.l @(0, r15), r2
+        add #4, r15
+        add r2, r1
+        mov.l @(0, r1), r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #-4, r0
+        mov.l @(r0, r14), r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #8, r1
+        mov.l @(0, r15), r2
+        add #4, r15
+        add r2, r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #28, r1
+        mov.l @(0, r15), r2
+        add #4, r15
+        add r2, r1
+        mov.l @(0, r1), r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #-4, r0
+        mov.l @(r0, r14), r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #8, r1
+        mov.l @(0, r15), r2
+        add #4, r15
+        add r2, r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #12, r1
+        mov.l @(0, r15), r2
+        add #4, r15
+        add r2, r1
+        mov.l @(0, r1), r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #(f_put >> 24), r0
+        shll8 r0
+        or #(f_put >> 16 & 255), r0
+        shll8 r0
+        or #(f_put >> 8 & 255), r0
+        shll8 r0
+        or #(f_put >> 0 & 255), r0
+        jsr @r0        ! f_put
+        nop
+        add #20, r15
+        mov #-4, r0
+        mov.l @(r0, r14), r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #-20, r0
+        mov.l @(r0, r14), r1
+        mov.l @(0, r15), r2
+        add #4, r15
+        add r2, r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #(b_SLOTS >> 24), r0
+        shll8 r0
+        or #(b_SLOTS >> 16 & 255), r0
+        shll8 r0
+        or #(b_SLOTS >> 8 & 255), r0
+        shll8 r0
+        or #(b_SLOTS >> 0 & 255), r0
+        mov r0, r1
+        mov.l @(0, r15), r2
+        add #4, r15
+        sub r1, r2
+        mov r2, r1
+        mov #(g_USED >> 24), r0
+        shll8 r0
+        or #(g_USED >> 16 & 255), r0
+        shll8 r0
+        or #(g_USED >> 8 & 255), r0
+        shll8 r0
+        or #(g_USED >> 0 & 255), r0
+        mov r0, r3
+        mov.l r1, @(0, r3)
+        mov #(s_27 >> 24), r0
+        shll8 r0
+        or #(s_27 >> 16 & 255), r0
+        shll8 r0
+        or #(s_27 >> 8 & 255), r0
+        shll8 r0
+        or #(s_27 >> 0 & 255), r0
+        mov r0, r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #(f_puts >> 24), r0
+        shll8 r0
+        or #(f_puts >> 16 & 255), r0
+        shll8 r0
+        or #(f_puts >> 8 & 255), r0
+        shll8 r0
+        or #(f_puts >> 0 & 255), r0
+        jsr @r0        ! f_puts
+        nop
+        add #4, r15
+        mov #-4, r0
+        mov.l @(r0, r14), r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #8, r1
+        mov.l @(0, r15), r2
+        add #4, r15
+        add r2, r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #16, r1
+        mov.l @(0, r15), r2
+        add #4, r15
+        add r2, r1
+        mov.l @(0, r1), r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #(f_puts >> 24), r0
+        shll8 r0
+        or #(f_puts >> 16 & 255), r0
+        shll8 r0
+        or #(f_puts >> 8 & 255), r0
+        shll8 r0
+        or #(f_puts >> 0 & 255), r0
+        jsr @r0        ! f_puts
+        nop
+        add #4, r15
+        mov #(s_28 >> 24), r0
+        shll8 r0
+        or #(s_28 >> 16 & 255), r0
+        shll8 r0
+        or #(s_28 >> 8 & 255), r0
+        shll8 r0
+        or #(s_28 >> 0 & 255), r0
+        mov r0, r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #(f_puts >> 24), r0
+        shll8 r0
+        or #(f_puts >> 16 & 255), r0
+        shll8 r0
+        or #(f_puts >> 8 & 255), r0
+        shll8 r0
+        or #(f_puts >> 0 & 255), r0
+        jsr @r0        ! f_puts
+        nop
+        add #4, r15
+        mov #-16, r0
+        mov.l @(r0, r14), r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #(f_putn >> 24), r0
+        shll8 r0
+        or #(f_putn >> 16 & 255), r0
+        shll8 r0
+        or #(f_putn >> 8 & 255), r0
+        shll8 r0
+        or #(f_putn >> 0 & 255), r0
+        jsr @r0        ! f_putn
+        nop
+        add #4, r15
+        mov #(s_29 >> 24), r0
+        shll8 r0
+        or #(s_29 >> 16 & 255), r0
+        shll8 r0
+        or #(s_29 >> 8 & 255), r0
+        shll8 r0
+        or #(s_29 >> 0 & 255), r0
+        mov r0, r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #(f_say >> 24), r0
+        shll8 r0
+        or #(f_say >> 16 & 255), r0
+        shll8 r0
+        or #(f_say >> 8 & 255), r0
+        shll8 r0
+        or #(f_say >> 0 & 255), r0
+        jsr @r0        ! f_say
+        nop
+        add #4, r15
+        mov #0, r1
+        mov r14, r15
+        mov.l @(0, r15), r14
+        mov.l @(4, r15), r3
+        lds r3, pr
+        add #8, r15
+        rts
+        nop
+        mov #0, r1
+        mov r14, r15
+        mov.l @(0, r15), r14
+        mov.l @(4, r15), r3
+        lds r3, pr
+        add #8, r15
+        rts
+        nop
 f_listing:
         add #-8, r15
         sts pr, r3
@@ -3278,7 +4902,7 @@ f_listing:
         mov.l @(0, r3), r1
         mov #-12, r0
         mov.l r1, @(r0, r14)
-L66:
+L105:
         mov #-4, r0
         mov.l @(r0, r14), r1
         add #-4, r15
@@ -3291,14 +4915,14 @@ L66:
         movt r1
         tst r1, r1
         bf . + 20
-        mov #(L68 >> 24), r0
+        mov #(L107 >> 24), r0
         shll8 r0
-        or #(L68 >> 16 & 255), r0
+        or #(L107 >> 16 & 255), r0
         shll8 r0
-        or #(L68 >> 8 & 255), r0
+        or #(L107 >> 8 & 255), r0
         shll8 r0
-        or #(L68 >> 0 & 255), r0
-        jmp @r0        ! L68
+        or #(L107 >> 0 & 255), r0
+        jmp @r0        ! L107
         nop
         mov #(b_CAB >> 24), r0
         shll8 r0
@@ -3331,13 +4955,13 @@ L66:
         add r2, r1
         mov #-8, r0
         mov.l r1, @(r0, r14)
-        mov #(s_20 >> 24), r0
+        mov #(s_30 >> 24), r0
         shll8 r0
-        or #(s_20 >> 16 & 255), r0
+        or #(s_30 >> 16 & 255), r0
         shll8 r0
-        or #(s_20 >> 8 & 255), r0
+        or #(s_30 >> 8 & 255), r0
         shll8 r0
-        or #(s_20 >> 0 & 255), r0
+        or #(s_30 >> 0 & 255), r0
         mov r0, r1
         add #-4, r15
         mov.l r1, @(0, r15)
@@ -3414,7 +5038,7 @@ L66:
         jsr @r0        ! f_say
         nop
         add #4, r15
-L67:
+L106:
         mov #-4, r0
         mov.l @(r0, r14), r1
         add #-4, r15
@@ -3425,16 +5049,16 @@ L67:
         add r2, r1
         mov #-4, r0
         mov.l r1, @(r0, r14)
-        mov #(L66 >> 24), r0
+        mov #(L105 >> 24), r0
         shll8 r0
-        or #(L66 >> 16 & 255), r0
+        or #(L105 >> 16 & 255), r0
         shll8 r0
-        or #(L66 >> 8 & 255), r0
+        or #(L105 >> 8 & 255), r0
         shll8 r0
-        or #(L66 >> 0 & 255), r0
-        jmp @r0        ! L66
+        or #(L105 >> 0 & 255), r0
+        jmp @r0        ! L105
         nop
-L68:
+L107:
         mov #0, r1
         mov r14, r15
         mov.l @(0, r15), r14
@@ -3458,13 +5082,13 @@ f_selftest:
         mov.l r14, @(0, r15)
         mov r15, r14
         add #-12, r15
-        mov #(s_21 >> 24), r0
+        mov #(s_31 >> 24), r0
         shll8 r0
-        or #(s_21 >> 16 & 255), r0
+        or #(s_31 >> 16 & 255), r0
         shll8 r0
-        or #(s_21 >> 8 & 255), r0
+        or #(s_31 >> 8 & 255), r0
         shll8 r0
-        or #(s_21 >> 0 & 255), r0
+        or #(s_31 >> 0 & 255), r0
         mov r0, r1
         add #-4, r15
         mov.l r1, @(0, r15)
@@ -3492,7 +5116,7 @@ f_selftest:
         mov.l @(0, r3), r1
         mov #-12, r0
         mov.l r1, @(r0, r14)
-L69:
+L108:
         mov #-4, r0
         mov.l @(r0, r14), r1
         add #-4, r15
@@ -3505,14 +5129,14 @@ L69:
         movt r1
         tst r1, r1
         bf . + 20
-        mov #(L71 >> 24), r0
+        mov #(L110 >> 24), r0
         shll8 r0
-        or #(L71 >> 16 & 255), r0
+        or #(L110 >> 16 & 255), r0
         shll8 r0
-        or #(L71 >> 8 & 255), r0
+        or #(L110 >> 8 & 255), r0
         shll8 r0
-        or #(L71 >> 0 & 255), r0
-        jmp @r0        ! L71
+        or #(L110 >> 0 & 255), r0
+        jmp @r0        ! L110
         nop
         mov #(b_CAB >> 24), r0
         shll8 r0
@@ -3565,27 +5189,27 @@ L69:
         neg r1, r1
         tst r1, r1
         bf . + 20
-        mov #(L74 >> 24), r0
+        mov #(L113 >> 24), r0
         shll8 r0
-        or #(L74 >> 16 & 255), r0
+        or #(L113 >> 16 & 255), r0
         shll8 r0
-        or #(L74 >> 8 & 255), r0
+        or #(L113 >> 8 & 255), r0
         shll8 r0
-        or #(L74 >> 0 & 255), r0
-        jmp @r0        ! L74
+        or #(L113 >> 0 & 255), r0
+        jmp @r0        ! L113
         nop
         mov #-8, r0
         mov.l @(r0, r14), r1
         mov.l @(0, r1), r1
         add #-4, r15
         mov.l r1, @(0, r15)
-        mov #(s_22 >> 24), r0
+        mov #(s_32 >> 24), r0
         shll8 r0
-        or #(s_22 >> 16 & 255), r0
+        or #(s_32 >> 16 & 255), r0
         shll8 r0
-        or #(s_22 >> 8 & 255), r0
+        or #(s_32 >> 8 & 255), r0
         shll8 r0
-        or #(s_22 >> 0 & 255), r0
+        or #(s_32 >> 0 & 255), r0
         mov r0, r1
         add #-4, r15
         mov.l r1, @(0, r15)
@@ -3606,25 +5230,25 @@ L69:
         add #4, r15
         cmp/eq r1, r2
         movt r1
-L74:
+L113:
         tst r1, r1
         bf . + 20
-        mov #(L72 >> 24), r0
+        mov #(L111 >> 24), r0
         shll8 r0
-        or #(L72 >> 16 & 255), r0
+        or #(L111 >> 16 & 255), r0
         shll8 r0
-        or #(L72 >> 8 & 255), r0
+        or #(L111 >> 8 & 255), r0
         shll8 r0
-        or #(L72 >> 0 & 255), r0
-        jmp @r0        ! L72
+        or #(L111 >> 0 & 255), r0
+        jmp @r0        ! L111
         nop
-        mov #(s_20 >> 24), r0
+        mov #(s_30 >> 24), r0
         shll8 r0
-        or #(s_20 >> 16 & 255), r0
+        or #(s_30 >> 16 & 255), r0
         shll8 r0
-        or #(s_20 >> 8 & 255), r0
+        or #(s_30 >> 8 & 255), r0
         shll8 r0
-        or #(s_20 >> 0 & 255), r0
+        or #(s_30 >> 0 & 255), r0
         mov r0, r1
         add #-4, r15
         mov.l r1, @(0, r15)
@@ -3660,13 +5284,13 @@ L74:
         mov.l @(r0, r14), r1
         add #-4, r15
         mov.l r1, @(0, r15)
-        mov #(s_23 >> 24), r0
+        mov #(s_33 >> 24), r0
         shll8 r0
-        or #(s_23 >> 16 & 255), r0
+        or #(s_33 >> 16 & 255), r0
         shll8 r0
-        or #(s_23 >> 8 & 255), r0
+        or #(s_33 >> 8 & 255), r0
         shll8 r0
-        or #(s_23 >> 0 & 255), r0
+        or #(s_33 >> 0 & 255), r0
         mov r0, r1
         add #-4, r15
         mov.l r1, @(0, r15)
@@ -3680,8 +5304,8 @@ L74:
         jsr @r0        ! f_run
         nop
         add #8, r15
-L72:
-L70:
+L111:
+L109:
         mov #-4, r0
         mov.l @(r0, r14), r1
         add #-4, r15
@@ -3692,16 +5316,16 @@ L70:
         add r2, r1
         mov #-4, r0
         mov.l r1, @(r0, r14)
-        mov #(L69 >> 24), r0
+        mov #(L108 >> 24), r0
         shll8 r0
-        or #(L69 >> 16 & 255), r0
+        or #(L108 >> 16 & 255), r0
         shll8 r0
-        or #(L69 >> 8 & 255), r0
+        or #(L108 >> 8 & 255), r0
         shll8 r0
-        or #(L69 >> 0 & 255), r0
-        jmp @r0        ! L69
+        or #(L108 >> 0 & 255), r0
+        jmp @r0        ! L108
         nop
-L71:
+L110:
         mov #0, r1
         mov r14, r15
         mov.l @(0, r15), r14
@@ -3728,7 +5352,7 @@ f_readline:
         mov #0, r1
         mov #-4, r0
         mov.l r1, @(r0, r14)
-L75:
+L114:
         mov #(f___getc >> 24), r0
         shll8 r0
         or #(f___getc >> 16 & 255), r0
@@ -3751,25 +5375,25 @@ L75:
         movt r1
         tst r1, r1
         bf . + 20
-        mov #(L77 >> 24), r0
+        mov #(L116 >> 24), r0
         shll8 r0
-        or #(L77 >> 16 & 255), r0
+        or #(L116 >> 16 & 255), r0
         shll8 r0
-        or #(L77 >> 8 & 255), r0
+        or #(L116 >> 8 & 255), r0
         shll8 r0
-        or #(L77 >> 0 & 255), r0
-        jmp @r0        ! L77
+        or #(L116 >> 0 & 255), r0
+        jmp @r0        ! L116
         nop
-        mov #(L75 >> 24), r0
+        mov #(L114 >> 24), r0
         shll8 r0
-        or #(L75 >> 16 & 255), r0
+        or #(L114 >> 16 & 255), r0
         shll8 r0
-        or #(L75 >> 8 & 255), r0
+        or #(L114 >> 8 & 255), r0
         shll8 r0
-        or #(L75 >> 0 & 255), r0
-        jmp @r0        ! L75
+        or #(L114 >> 0 & 255), r0
+        jmp @r0        ! L114
         nop
-L77:
+L116:
         mov #-8, r0
         mov.l @(r0, r14), r1
         add #-4, r15
@@ -3781,25 +5405,25 @@ L77:
         movt r1
         tst r1, r1
         bf . + 20
-        mov #(L79 >> 24), r0
+        mov #(L118 >> 24), r0
         shll8 r0
-        or #(L79 >> 16 & 255), r0
+        or #(L118 >> 16 & 255), r0
         shll8 r0
-        or #(L79 >> 8 & 255), r0
+        or #(L118 >> 8 & 255), r0
         shll8 r0
-        or #(L79 >> 0 & 255), r0
-        jmp @r0        ! L79
+        or #(L118 >> 0 & 255), r0
+        jmp @r0        ! L118
         nop
-        mov #(L76 >> 24), r0
+        mov #(L115 >> 24), r0
         shll8 r0
-        or #(L76 >> 16 & 255), r0
+        or #(L115 >> 16 & 255), r0
         shll8 r0
-        or #(L76 >> 8 & 255), r0
+        or #(L115 >> 8 & 255), r0
         shll8 r0
-        or #(L76 >> 0 & 255), r0
-        jmp @r0        ! L76
+        or #(L115 >> 0 & 255), r0
+        jmp @r0        ! L115
         nop
-L79:
+L118:
         mov #-8, r0
         mov.l @(r0, r14), r1
         add #-4, r15
@@ -3811,14 +5435,14 @@ L79:
         movt r1
         tst r1, r1
         bt . + 20
-        mov #(L83 >> 24), r0
+        mov #(L122 >> 24), r0
         shll8 r0
-        or #(L83 >> 16 & 255), r0
+        or #(L122 >> 16 & 255), r0
         shll8 r0
-        or #(L83 >> 8 & 255), r0
+        or #(L122 >> 8 & 255), r0
         shll8 r0
-        or #(L83 >> 0 & 255), r0
-        jmp @r0        ! L83
+        or #(L122 >> 0 & 255), r0
+        jmp @r0        ! L122
         nop
         mov #-8, r0
         mov.l @(r0, r14), r1
@@ -3829,17 +5453,17 @@ L79:
         add #4, r15
         cmp/eq r1, r2
         movt r1
-L83:
+L122:
         tst r1, r1
         bf . + 20
-        mov #(L81 >> 24), r0
+        mov #(L120 >> 24), r0
         shll8 r0
-        or #(L81 >> 16 & 255), r0
+        or #(L120 >> 16 & 255), r0
         shll8 r0
-        or #(L81 >> 8 & 255), r0
+        or #(L120 >> 8 & 255), r0
         shll8 r0
-        or #(L81 >> 0 & 255), r0
-        jmp @r0        ! L81
+        or #(L120 >> 0 & 255), r0
+        jmp @r0        ! L120
         nop
         mov #-4, r0
         mov.l @(r0, r14), r1
@@ -3852,14 +5476,14 @@ L83:
         movt r1
         tst r1, r1
         bf . + 20
-        mov #(L84 >> 24), r0
+        mov #(L123 >> 24), r0
         shll8 r0
-        or #(L84 >> 16 & 255), r0
+        or #(L123 >> 16 & 255), r0
         shll8 r0
-        or #(L84 >> 8 & 255), r0
+        or #(L123 >> 8 & 255), r0
         shll8 r0
-        or #(L84 >> 0 & 255), r0
-        jmp @r0        ! L84
+        or #(L123 >> 0 & 255), r0
+        jmp @r0        ! L123
         nop
         mov #-4, r0
         mov.l @(r0, r14), r1
@@ -3911,17 +5535,17 @@ L83:
         jsr @r0        ! f___putc
         nop
         add #4, r15
-L84:
-        mov #(L75 >> 24), r0
+L123:
+        mov #(L114 >> 24), r0
         shll8 r0
-        or #(L75 >> 16 & 255), r0
+        or #(L114 >> 16 & 255), r0
         shll8 r0
-        or #(L75 >> 8 & 255), r0
+        or #(L114 >> 8 & 255), r0
         shll8 r0
-        or #(L75 >> 0 & 255), r0
-        jmp @r0        ! L75
+        or #(L114 >> 0 & 255), r0
+        jmp @r0        ! L114
         nop
-L81:
+L120:
         mov #-8, r0
         mov.l @(r0, r14), r1
         add #-4, r15
@@ -3933,14 +5557,14 @@ L81:
         movt r1
         tst r1, r1
         bf . + 20
-        mov #(L88 >> 24), r0
+        mov #(L127 >> 24), r0
         shll8 r0
-        or #(L88 >> 16 & 255), r0
+        or #(L127 >> 16 & 255), r0
         shll8 r0
-        or #(L88 >> 8 & 255), r0
+        or #(L127 >> 8 & 255), r0
         shll8 r0
-        or #(L88 >> 0 & 255), r0
-        jmp @r0        ! L88
+        or #(L127 >> 0 & 255), r0
+        jmp @r0        ! L127
         nop
         mov #-4, r0
         mov.l @(r0, r14), r1
@@ -3951,17 +5575,17 @@ L81:
         add #4, r15
         cmp/gt r2, r1
         movt r1
-L88:
+L127:
         tst r1, r1
         bf . + 20
-        mov #(L86 >> 24), r0
+        mov #(L125 >> 24), r0
         shll8 r0
-        or #(L86 >> 16 & 255), r0
+        or #(L125 >> 16 & 255), r0
         shll8 r0
-        or #(L86 >> 8 & 255), r0
+        or #(L125 >> 8 & 255), r0
         shll8 r0
-        or #(L86 >> 0 & 255), r0
-        jmp @r0        ! L86
+        or #(L125 >> 0 & 255), r0
+        jmp @r0        ! L125
         nop
         mov #(b_LINE >> 24), r0
         shll8 r0
@@ -4009,17 +5633,17 @@ L88:
         jsr @r0        ! f___putc
         nop
         add #4, r15
-L86:
-        mov #(L75 >> 24), r0
+L125:
+        mov #(L114 >> 24), r0
         shll8 r0
-        or #(L75 >> 16 & 255), r0
+        or #(L114 >> 16 & 255), r0
         shll8 r0
-        or #(L75 >> 8 & 255), r0
+        or #(L114 >> 8 & 255), r0
         shll8 r0
-        or #(L75 >> 0 & 255), r0
-        jmp @r0        ! L75
+        or #(L114 >> 0 & 255), r0
+        jmp @r0        ! L114
         nop
-L76:
+L115:
         mov #(b_LINE >> 24), r0
         shll8 r0
         or #(b_LINE >> 16 & 255), r0
@@ -4084,7 +5708,7 @@ f_command:
         mov r0, r1
         mov #-4, r0
         mov.l r1, @(r0, r14)
-L89:
+L128:
         mov #-4, r0
         mov.l @(r0, r14), r1
         mov.b @r1, r1
@@ -4100,14 +5724,14 @@ L89:
         neg r1, r1
         tst r1, r1
         bf . + 20
-        mov #(L91 >> 24), r0
+        mov #(L130 >> 24), r0
         shll8 r0
-        or #(L91 >> 16 & 255), r0
+        or #(L130 >> 16 & 255), r0
         shll8 r0
-        or #(L91 >> 8 & 255), r0
+        or #(L130 >> 8 & 255), r0
         shll8 r0
-        or #(L91 >> 0 & 255), r0
-        jmp @r0        ! L91
+        or #(L130 >> 0 & 255), r0
+        jmp @r0        ! L130
         nop
         mov #-4, r0
         mov.l @(r0, r14), r1
@@ -4122,17 +5746,17 @@ L89:
         movt r1
         add #-1, r1
         neg r1, r1
-L91:
+L130:
         tst r1, r1
         bf . + 20
-        mov #(L90 >> 24), r0
+        mov #(L129 >> 24), r0
         shll8 r0
-        or #(L90 >> 16 & 255), r0
+        or #(L129 >> 16 & 255), r0
         shll8 r0
-        or #(L90 >> 8 & 255), r0
+        or #(L129 >> 8 & 255), r0
         shll8 r0
-        or #(L90 >> 0 & 255), r0
-        jmp @r0        ! L90
+        or #(L129 >> 0 & 255), r0
+        jmp @r0        ! L129
         nop
         mov #-4, r0
         mov.l @(r0, r14), r1
@@ -4144,16 +5768,16 @@ L91:
         add r2, r1
         mov #-4, r0
         mov.l r1, @(r0, r14)
-        mov #(L89 >> 24), r0
+        mov #(L128 >> 24), r0
         shll8 r0
-        or #(L89 >> 16 & 255), r0
+        or #(L128 >> 16 & 255), r0
         shll8 r0
-        or #(L89 >> 8 & 255), r0
+        or #(L128 >> 8 & 255), r0
         shll8 r0
-        or #(L89 >> 0 & 255), r0
-        jmp @r0        ! L89
+        or #(L128 >> 0 & 255), r0
+        jmp @r0        ! L128
         nop
-L90:
+L129:
         mov #-4, r0
         mov.l @(r0, r14), r1
         mov.b @r1, r1
@@ -4167,14 +5791,14 @@ L90:
         movt r1
         tst r1, r1
         bf . + 20
-        mov #(L92 >> 24), r0
+        mov #(L131 >> 24), r0
         shll8 r0
-        or #(L92 >> 16 & 255), r0
+        or #(L131 >> 16 & 255), r0
         shll8 r0
-        or #(L92 >> 8 & 255), r0
+        or #(L131 >> 8 & 255), r0
         shll8 r0
-        or #(L92 >> 0 & 255), r0
-        jmp @r0        ! L92
+        or #(L131 >> 0 & 255), r0
+        jmp @r0        ! L131
         nop
         mov #-4, r0
         mov.l @(r0, r14), r1
@@ -4194,7 +5818,7 @@ L90:
         add r2, r1
         mov #-4, r0
         mov.l r1, @(r0, r14)
-L94:
+L133:
         mov #-4, r0
         mov.l @(r0, r14), r1
         mov.b @r1, r1
@@ -4208,14 +5832,14 @@ L94:
         movt r1
         tst r1, r1
         bf . + 20
-        mov #(L95 >> 24), r0
+        mov #(L134 >> 24), r0
         shll8 r0
-        or #(L95 >> 16 & 255), r0
+        or #(L134 >> 16 & 255), r0
         shll8 r0
-        or #(L95 >> 8 & 255), r0
+        or #(L134 >> 8 & 255), r0
         shll8 r0
-        or #(L95 >> 0 & 255), r0
-        jmp @r0        ! L95
+        or #(L134 >> 0 & 255), r0
+        jmp @r0        ! L134
         nop
         mov #-4, r0
         mov.l @(r0, r14), r1
@@ -4227,17 +5851,17 @@ L94:
         add r2, r1
         mov #-4, r0
         mov.l r1, @(r0, r14)
-        mov #(L94 >> 24), r0
+        mov #(L133 >> 24), r0
         shll8 r0
-        or #(L94 >> 16 & 255), r0
+        or #(L133 >> 16 & 255), r0
         shll8 r0
-        or #(L94 >> 8 & 255), r0
+        or #(L133 >> 8 & 255), r0
         shll8 r0
-        or #(L94 >> 0 & 255), r0
-        jmp @r0        ! L94
+        or #(L133 >> 0 & 255), r0
+        jmp @r0        ! L133
         nop
-L95:
-L92:
+L134:
+L131:
         mov #(b_LINE >> 24), r0
         shll8 r0
         or #(b_LINE >> 16 & 255), r0
@@ -4257,14 +5881,14 @@ L92:
         movt r1
         tst r1, r1
         bf . + 20
-        mov #(L96 >> 24), r0
+        mov #(L135 >> 24), r0
         shll8 r0
-        or #(L96 >> 16 & 255), r0
+        or #(L135 >> 16 & 255), r0
         shll8 r0
-        or #(L96 >> 8 & 255), r0
+        or #(L135 >> 8 & 255), r0
         shll8 r0
-        or #(L96 >> 0 & 255), r0
-        jmp @r0        ! L96
+        or #(L135 >> 0 & 255), r0
+        jmp @r0        ! L135
         nop
         mov #1, r1
         mov r14, r15
@@ -4274,345 +5898,7 @@ L92:
         add #8, r15
         rts
         nop
-L96:
-        mov #(b_LINE >> 24), r0
-        shll8 r0
-        or #(b_LINE >> 16 & 255), r0
-        shll8 r0
-        or #(b_LINE >> 8 & 255), r0
-        shll8 r0
-        or #(b_LINE >> 0 & 255), r0
-        mov r0, r1
-        add #-4, r15
-        mov.l r1, @(0, r15)
-        mov #(s_24 >> 24), r0
-        shll8 r0
-        or #(s_24 >> 16 & 255), r0
-        shll8 r0
-        or #(s_24 >> 8 & 255), r0
-        shll8 r0
-        or #(s_24 >> 0 & 255), r0
-        mov r0, r1
-        add #-4, r15
-        mov.l r1, @(0, r15)
-        mov #(f_same >> 24), r0
-        shll8 r0
-        or #(f_same >> 16 & 255), r0
-        shll8 r0
-        or #(f_same >> 8 & 255), r0
-        shll8 r0
-        or #(f_same >> 0 & 255), r0
-        jsr @r0        ! f_same
-        nop
-        add #8, r15
-        tst r1, r1
-        bf . + 20
-        mov #(L98 >> 24), r0
-        shll8 r0
-        or #(L98 >> 16 & 255), r0
-        shll8 r0
-        or #(L98 >> 8 & 255), r0
-        shll8 r0
-        or #(L98 >> 0 & 255), r0
-        jmp @r0        ! L98
-        nop
-        mov #(s_25 >> 24), r0
-        shll8 r0
-        or #(s_25 >> 16 & 255), r0
-        shll8 r0
-        or #(s_25 >> 8 & 255), r0
-        shll8 r0
-        or #(s_25 >> 0 & 255), r0
-        mov r0, r1
-        add #-4, r15
-        mov.l r1, @(0, r15)
-        mov #(f_say >> 24), r0
-        shll8 r0
-        or #(f_say >> 16 & 255), r0
-        shll8 r0
-        or #(f_say >> 8 & 255), r0
-        shll8 r0
-        or #(f_say >> 0 & 255), r0
-        jsr @r0        ! f_say
-        nop
-        add #4, r15
-        mov #(s_26 >> 24), r0
-        shll8 r0
-        or #(s_26 >> 16 & 255), r0
-        shll8 r0
-        or #(s_26 >> 8 & 255), r0
-        shll8 r0
-        or #(s_26 >> 0 & 255), r0
-        mov r0, r1
-        add #-4, r15
-        mov.l r1, @(0, r15)
-        mov #(f_say >> 24), r0
-        shll8 r0
-        or #(f_say >> 16 & 255), r0
-        shll8 r0
-        or #(f_say >> 8 & 255), r0
-        shll8 r0
-        or #(f_say >> 0 & 255), r0
-        jsr @r0        ! f_say
-        nop
-        add #4, r15
-        mov #(s_27 >> 24), r0
-        shll8 r0
-        or #(s_27 >> 16 & 255), r0
-        shll8 r0
-        or #(s_27 >> 8 & 255), r0
-        shll8 r0
-        or #(s_27 >> 0 & 255), r0
-        mov r0, r1
-        add #-4, r15
-        mov.l r1, @(0, r15)
-        mov #(f_say >> 24), r0
-        shll8 r0
-        or #(f_say >> 16 & 255), r0
-        shll8 r0
-        or #(f_say >> 8 & 255), r0
-        shll8 r0
-        or #(f_say >> 0 & 255), r0
-        jsr @r0        ! f_say
-        nop
-        add #4, r15
-        mov #(s_28 >> 24), r0
-        shll8 r0
-        or #(s_28 >> 16 & 255), r0
-        shll8 r0
-        or #(s_28 >> 8 & 255), r0
-        shll8 r0
-        or #(s_28 >> 0 & 255), r0
-        mov r0, r1
-        add #-4, r15
-        mov.l r1, @(0, r15)
-        mov #(f_say >> 24), r0
-        shll8 r0
-        or #(f_say >> 16 & 255), r0
-        shll8 r0
-        or #(f_say >> 8 & 255), r0
-        shll8 r0
-        or #(f_say >> 0 & 255), r0
-        jsr @r0        ! f_say
-        nop
-        add #4, r15
-        mov #(s_29 >> 24), r0
-        shll8 r0
-        or #(s_29 >> 16 & 255), r0
-        shll8 r0
-        or #(s_29 >> 8 & 255), r0
-        shll8 r0
-        or #(s_29 >> 0 & 255), r0
-        mov r0, r1
-        add #-4, r15
-        mov.l r1, @(0, r15)
-        mov #(f_say >> 24), r0
-        shll8 r0
-        or #(f_say >> 16 & 255), r0
-        shll8 r0
-        or #(f_say >> 8 & 255), r0
-        shll8 r0
-        or #(f_say >> 0 & 255), r0
-        jsr @r0        ! f_say
-        nop
-        add #4, r15
-        mov #(s_30 >> 24), r0
-        shll8 r0
-        or #(s_30 >> 16 & 255), r0
-        shll8 r0
-        or #(s_30 >> 8 & 255), r0
-        shll8 r0
-        or #(s_30 >> 0 & 255), r0
-        mov r0, r1
-        add #-4, r15
-        mov.l r1, @(0, r15)
-        mov #(f_say >> 24), r0
-        shll8 r0
-        or #(f_say >> 16 & 255), r0
-        shll8 r0
-        or #(f_say >> 8 & 255), r0
-        shll8 r0
-        or #(f_say >> 0 & 255), r0
-        jsr @r0        ! f_say
-        nop
-        add #4, r15
-        mov #1, r1
-        mov r14, r15
-        mov.l @(0, r15), r14
-        mov.l @(4, r15), r3
-        lds r3, pr
-        add #8, r15
-        rts
-        nop
-L98:
-        mov #(b_LINE >> 24), r0
-        shll8 r0
-        or #(b_LINE >> 16 & 255), r0
-        shll8 r0
-        or #(b_LINE >> 8 & 255), r0
-        shll8 r0
-        or #(b_LINE >> 0 & 255), r0
-        mov r0, r1
-        add #-4, r15
-        mov.l r1, @(0, r15)
-        mov #(s_31 >> 24), r0
-        shll8 r0
-        or #(s_31 >> 16 & 255), r0
-        shll8 r0
-        or #(s_31 >> 8 & 255), r0
-        shll8 r0
-        or #(s_31 >> 0 & 255), r0
-        mov r0, r1
-        add #-4, r15
-        mov.l r1, @(0, r15)
-        mov #(f_same >> 24), r0
-        shll8 r0
-        or #(f_same >> 16 & 255), r0
-        shll8 r0
-        or #(f_same >> 8 & 255), r0
-        shll8 r0
-        or #(f_same >> 0 & 255), r0
-        jsr @r0        ! f_same
-        nop
-        add #8, r15
-        tst r1, r1
-        bf . + 20
-        mov #(L100 >> 24), r0
-        shll8 r0
-        or #(L100 >> 16 & 255), r0
-        shll8 r0
-        or #(L100 >> 8 & 255), r0
-        shll8 r0
-        or #(L100 >> 0 & 255), r0
-        jmp @r0        ! L100
-        nop
-        mov #(f_listing >> 24), r0
-        shll8 r0
-        or #(f_listing >> 16 & 255), r0
-        shll8 r0
-        or #(f_listing >> 8 & 255), r0
-        shll8 r0
-        or #(f_listing >> 0 & 255), r0
-        jsr @r0        ! f_listing
-        nop
-        mov #1, r1
-        mov r14, r15
-        mov.l @(0, r15), r14
-        mov.l @(4, r15), r3
-        lds r3, pr
-        add #8, r15
-        rts
-        nop
-L100:
-        mov #(b_LINE >> 24), r0
-        shll8 r0
-        or #(b_LINE >> 16 & 255), r0
-        shll8 r0
-        or #(b_LINE >> 8 & 255), r0
-        shll8 r0
-        or #(b_LINE >> 0 & 255), r0
-        mov r0, r1
-        add #-4, r15
-        mov.l r1, @(0, r15)
-        mov #(s_32 >> 24), r0
-        shll8 r0
-        or #(s_32 >> 16 & 255), r0
-        shll8 r0
-        or #(s_32 >> 8 & 255), r0
-        shll8 r0
-        or #(s_32 >> 0 & 255), r0
-        mov r0, r1
-        add #-4, r15
-        mov.l r1, @(0, r15)
-        mov #(f_same >> 24), r0
-        shll8 r0
-        or #(f_same >> 16 & 255), r0
-        shll8 r0
-        or #(f_same >> 8 & 255), r0
-        shll8 r0
-        or #(f_same >> 0 & 255), r0
-        jsr @r0        ! f_same
-        nop
-        add #8, r15
-        tst r1, r1
-        bf . + 20
-        mov #(L102 >> 24), r0
-        shll8 r0
-        or #(L102 >> 16 & 255), r0
-        shll8 r0
-        or #(L102 >> 8 & 255), r0
-        shll8 r0
-        or #(L102 >> 0 & 255), r0
-        jmp @r0        ! L102
-        nop
-        mov #(f_selftest >> 24), r0
-        shll8 r0
-        or #(f_selftest >> 16 & 255), r0
-        shll8 r0
-        or #(f_selftest >> 8 & 255), r0
-        shll8 r0
-        or #(f_selftest >> 0 & 255), r0
-        jsr @r0        ! f_selftest
-        nop
-        mov #1, r1
-        mov r14, r15
-        mov.l @(0, r15), r14
-        mov.l @(4, r15), r3
-        lds r3, pr
-        add #8, r15
-        rts
-        nop
-L102:
-        mov #(b_LINE >> 24), r0
-        shll8 r0
-        or #(b_LINE >> 16 & 255), r0
-        shll8 r0
-        or #(b_LINE >> 8 & 255), r0
-        shll8 r0
-        or #(b_LINE >> 0 & 255), r0
-        mov r0, r1
-        add #-4, r15
-        mov.l r1, @(0, r15)
-        mov #(s_33 >> 24), r0
-        shll8 r0
-        or #(s_33 >> 16 & 255), r0
-        shll8 r0
-        or #(s_33 >> 8 & 255), r0
-        shll8 r0
-        or #(s_33 >> 0 & 255), r0
-        mov r0, r1
-        add #-4, r15
-        mov.l r1, @(0, r15)
-        mov #(f_same >> 24), r0
-        shll8 r0
-        or #(f_same >> 16 & 255), r0
-        shll8 r0
-        or #(f_same >> 8 & 255), r0
-        shll8 r0
-        or #(f_same >> 0 & 255), r0
-        jsr @r0        ! f_same
-        nop
-        add #8, r15
-        tst r1, r1
-        bf . + 20
-        mov #(L104 >> 24), r0
-        shll8 r0
-        or #(L104 >> 16 & 255), r0
-        shll8 r0
-        or #(L104 >> 8 & 255), r0
-        shll8 r0
-        or #(L104 >> 0 & 255), r0
-        jmp @r0        ! L104
-        nop
-        mov #0, r1
-        mov r14, r15
-        mov.l @(0, r15), r14
-        mov.l @(4, r15), r3
-        lds r3, pr
-        add #8, r15
-        rts
-        nop
-L104:
+L135:
         mov #(b_LINE >> 24), r0
         shll8 r0
         or #(b_LINE >> 16 & 255), r0
@@ -4644,16 +5930,185 @@ L104:
         nop
         add #8, r15
         tst r1, r1
-        bt . + 20
-        mov #(L108 >> 24), r0
+        bf . + 20
+        mov #(L137 >> 24), r0
         shll8 r0
-        or #(L108 >> 16 & 255), r0
+        or #(L137 >> 16 & 255), r0
         shll8 r0
-        or #(L108 >> 8 & 255), r0
+        or #(L137 >> 8 & 255), r0
         shll8 r0
-        or #(L108 >> 0 & 255), r0
-        jmp @r0        ! L108
+        or #(L137 >> 0 & 255), r0
+        jmp @r0        ! L137
         nop
+        mov #(s_35 >> 24), r0
+        shll8 r0
+        or #(s_35 >> 16 & 255), r0
+        shll8 r0
+        or #(s_35 >> 8 & 255), r0
+        shll8 r0
+        or #(s_35 >> 0 & 255), r0
+        mov r0, r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #(f_say >> 24), r0
+        shll8 r0
+        or #(f_say >> 16 & 255), r0
+        shll8 r0
+        or #(f_say >> 8 & 255), r0
+        shll8 r0
+        or #(f_say >> 0 & 255), r0
+        jsr @r0        ! f_say
+        nop
+        add #4, r15
+        mov #(s_36 >> 24), r0
+        shll8 r0
+        or #(s_36 >> 16 & 255), r0
+        shll8 r0
+        or #(s_36 >> 8 & 255), r0
+        shll8 r0
+        or #(s_36 >> 0 & 255), r0
+        mov r0, r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #(f_say >> 24), r0
+        shll8 r0
+        or #(f_say >> 16 & 255), r0
+        shll8 r0
+        or #(f_say >> 8 & 255), r0
+        shll8 r0
+        or #(f_say >> 0 & 255), r0
+        jsr @r0        ! f_say
+        nop
+        add #4, r15
+        mov #(s_37 >> 24), r0
+        shll8 r0
+        or #(s_37 >> 16 & 255), r0
+        shll8 r0
+        or #(s_37 >> 8 & 255), r0
+        shll8 r0
+        or #(s_37 >> 0 & 255), r0
+        mov r0, r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #(f_say >> 24), r0
+        shll8 r0
+        or #(f_say >> 16 & 255), r0
+        shll8 r0
+        or #(f_say >> 8 & 255), r0
+        shll8 r0
+        or #(f_say >> 0 & 255), r0
+        jsr @r0        ! f_say
+        nop
+        add #4, r15
+        mov #(s_38 >> 24), r0
+        shll8 r0
+        or #(s_38 >> 16 & 255), r0
+        shll8 r0
+        or #(s_38 >> 8 & 255), r0
+        shll8 r0
+        or #(s_38 >> 0 & 255), r0
+        mov r0, r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #(f_say >> 24), r0
+        shll8 r0
+        or #(f_say >> 16 & 255), r0
+        shll8 r0
+        or #(f_say >> 8 & 255), r0
+        shll8 r0
+        or #(f_say >> 0 & 255), r0
+        jsr @r0        ! f_say
+        nop
+        add #4, r15
+        mov #(s_39 >> 24), r0
+        shll8 r0
+        or #(s_39 >> 16 & 255), r0
+        shll8 r0
+        or #(s_39 >> 8 & 255), r0
+        shll8 r0
+        or #(s_39 >> 0 & 255), r0
+        mov r0, r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #(f_say >> 24), r0
+        shll8 r0
+        or #(f_say >> 16 & 255), r0
+        shll8 r0
+        or #(f_say >> 8 & 255), r0
+        shll8 r0
+        or #(f_say >> 0 & 255), r0
+        jsr @r0        ! f_say
+        nop
+        add #4, r15
+        mov #(s_40 >> 24), r0
+        shll8 r0
+        or #(s_40 >> 16 & 255), r0
+        shll8 r0
+        or #(s_40 >> 8 & 255), r0
+        shll8 r0
+        or #(s_40 >> 0 & 255), r0
+        mov r0, r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #(f_say >> 24), r0
+        shll8 r0
+        or #(f_say >> 16 & 255), r0
+        shll8 r0
+        or #(f_say >> 8 & 255), r0
+        shll8 r0
+        or #(f_say >> 0 & 255), r0
+        jsr @r0        ! f_say
+        nop
+        add #4, r15
+        mov #(s_41 >> 24), r0
+        shll8 r0
+        or #(s_41 >> 16 & 255), r0
+        shll8 r0
+        or #(s_41 >> 8 & 255), r0
+        shll8 r0
+        or #(s_41 >> 0 & 255), r0
+        mov r0, r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #(f_say >> 24), r0
+        shll8 r0
+        or #(f_say >> 16 & 255), r0
+        shll8 r0
+        or #(f_say >> 8 & 255), r0
+        shll8 r0
+        or #(f_say >> 0 & 255), r0
+        jsr @r0        ! f_say
+        nop
+        add #4, r15
+        mov #(s_42 >> 24), r0
+        shll8 r0
+        or #(s_42 >> 16 & 255), r0
+        shll8 r0
+        or #(s_42 >> 8 & 255), r0
+        shll8 r0
+        or #(s_42 >> 0 & 255), r0
+        mov r0, r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #(f_say >> 24), r0
+        shll8 r0
+        or #(f_say >> 16 & 255), r0
+        shll8 r0
+        or #(f_say >> 8 & 255), r0
+        shll8 r0
+        or #(f_say >> 0 & 255), r0
+        jsr @r0        ! f_say
+        nop
+        add #4, r15
+        mov #1, r1
+        mov r14, r15
+        mov.l @(0, r15), r14
+        mov.l @(4, r15), r3
+        lds r3, pr
+        add #8, r15
+        rts
+        nop
+L137:
         mov #(b_LINE >> 24), r0
         shll8 r0
         or #(b_LINE >> 16 & 255), r0
@@ -4664,13 +6119,13 @@ L104:
         mov r0, r1
         add #-4, r15
         mov.l r1, @(0, r15)
-        mov #(s_35 >> 24), r0
+        mov #(s_43 >> 24), r0
         shll8 r0
-        or #(s_35 >> 16 & 255), r0
+        or #(s_43 >> 16 & 255), r0
         shll8 r0
-        or #(s_35 >> 8 & 255), r0
+        or #(s_43 >> 8 & 255), r0
         shll8 r0
-        or #(s_35 >> 0 & 255), r0
+        or #(s_43 >> 0 & 255), r0
         mov r0, r1
         add #-4, r15
         mov.l r1, @(0, r15)
@@ -4684,17 +6139,344 @@ L104:
         jsr @r0        ! f_same
         nop
         add #8, r15
-L108:
         tst r1, r1
         bf . + 20
-        mov #(L106 >> 24), r0
+        mov #(L139 >> 24), r0
         shll8 r0
-        or #(L106 >> 16 & 255), r0
+        or #(L139 >> 16 & 255), r0
         shll8 r0
-        or #(L106 >> 8 & 255), r0
+        or #(L139 >> 8 & 255), r0
         shll8 r0
-        or #(L106 >> 0 & 255), r0
-        jmp @r0        ! L106
+        or #(L139 >> 0 & 255), r0
+        jmp @r0        ! L139
+        nop
+        mov #(f_listing >> 24), r0
+        shll8 r0
+        or #(f_listing >> 16 & 255), r0
+        shll8 r0
+        or #(f_listing >> 8 & 255), r0
+        shll8 r0
+        or #(f_listing >> 0 & 255), r0
+        jsr @r0        ! f_listing
+        nop
+        mov #1, r1
+        mov r14, r15
+        mov.l @(0, r15), r14
+        mov.l @(4, r15), r3
+        lds r3, pr
+        add #8, r15
+        rts
+        nop
+L139:
+        mov #(b_LINE >> 24), r0
+        shll8 r0
+        or #(b_LINE >> 16 & 255), r0
+        shll8 r0
+        or #(b_LINE >> 8 & 255), r0
+        shll8 r0
+        or #(b_LINE >> 0 & 255), r0
+        mov r0, r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #(s_44 >> 24), r0
+        shll8 r0
+        or #(s_44 >> 16 & 255), r0
+        shll8 r0
+        or #(s_44 >> 8 & 255), r0
+        shll8 r0
+        or #(s_44 >> 0 & 255), r0
+        mov r0, r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #(f_same >> 24), r0
+        shll8 r0
+        or #(f_same >> 16 & 255), r0
+        shll8 r0
+        or #(f_same >> 8 & 255), r0
+        shll8 r0
+        or #(f_same >> 0 & 255), r0
+        jsr @r0        ! f_same
+        nop
+        add #8, r15
+        tst r1, r1
+        bf . + 20
+        mov #(L141 >> 24), r0
+        shll8 r0
+        or #(L141 >> 16 & 255), r0
+        shll8 r0
+        or #(L141 >> 8 & 255), r0
+        shll8 r0
+        or #(L141 >> 0 & 255), r0
+        jmp @r0        ! L141
+        nop
+        mov #(f_selftest >> 24), r0
+        shll8 r0
+        or #(f_selftest >> 16 & 255), r0
+        shll8 r0
+        or #(f_selftest >> 8 & 255), r0
+        shll8 r0
+        or #(f_selftest >> 0 & 255), r0
+        jsr @r0        ! f_selftest
+        nop
+        mov #1, r1
+        mov r14, r15
+        mov.l @(0, r15), r14
+        mov.l @(4, r15), r3
+        lds r3, pr
+        add #8, r15
+        rts
+        nop
+L141:
+        mov #(b_LINE >> 24), r0
+        shll8 r0
+        or #(b_LINE >> 16 & 255), r0
+        shll8 r0
+        or #(b_LINE >> 8 & 255), r0
+        shll8 r0
+        or #(b_LINE >> 0 & 255), r0
+        mov r0, r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #(s_45 >> 24), r0
+        shll8 r0
+        or #(s_45 >> 16 & 255), r0
+        shll8 r0
+        or #(s_45 >> 8 & 255), r0
+        shll8 r0
+        or #(s_45 >> 0 & 255), r0
+        mov r0, r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #(f_same >> 24), r0
+        shll8 r0
+        or #(f_same >> 16 & 255), r0
+        shll8 r0
+        or #(f_same >> 8 & 255), r0
+        shll8 r0
+        or #(f_same >> 0 & 255), r0
+        jsr @r0        ! f_same
+        nop
+        add #8, r15
+        tst r1, r1
+        bf . + 20
+        mov #(L143 >> 24), r0
+        shll8 r0
+        or #(L143 >> 16 & 255), r0
+        shll8 r0
+        or #(L143 >> 8 & 255), r0
+        shll8 r0
+        or #(L143 >> 0 & 255), r0
+        jmp @r0        ! L143
+        nop
+        mov #0, r1
+        mov r14, r15
+        mov.l @(0, r15), r14
+        mov.l @(4, r15), r3
+        lds r3, pr
+        add #8, r15
+        rts
+        nop
+L143:
+        mov #(b_LINE >> 24), r0
+        shll8 r0
+        or #(b_LINE >> 16 & 255), r0
+        shll8 r0
+        or #(b_LINE >> 8 & 255), r0
+        shll8 r0
+        or #(b_LINE >> 0 & 255), r0
+        mov r0, r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #(s_46 >> 24), r0
+        shll8 r0
+        or #(s_46 >> 16 & 255), r0
+        shll8 r0
+        or #(s_46 >> 8 & 255), r0
+        shll8 r0
+        or #(s_46 >> 0 & 255), r0
+        mov r0, r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #(f_same >> 24), r0
+        shll8 r0
+        or #(f_same >> 16 & 255), r0
+        shll8 r0
+        or #(f_same >> 8 & 255), r0
+        shll8 r0
+        or #(f_same >> 0 & 255), r0
+        jsr @r0        ! f_same
+        nop
+        add #8, r15
+        tst r1, r1
+        bf . + 20
+        mov #(L145 >> 24), r0
+        shll8 r0
+        or #(L145 >> 16 & 255), r0
+        shll8 r0
+        or #(L145 >> 8 & 255), r0
+        shll8 r0
+        or #(L145 >> 0 & 255), r0
+        jmp @r0        ! L145
+        nop
+        mov #(f_room >> 24), r0
+        shll8 r0
+        or #(f_room >> 16 & 255), r0
+        shll8 r0
+        or #(f_room >> 8 & 255), r0
+        shll8 r0
+        or #(f_room >> 0 & 255), r0
+        jsr @r0        ! f_room
+        nop
+        mov #1, r1
+        mov r14, r15
+        mov.l @(0, r15), r14
+        mov.l @(4, r15), r3
+        lds r3, pr
+        add #8, r15
+        rts
+        nop
+L145:
+        mov #(b_LINE >> 24), r0
+        shll8 r0
+        or #(b_LINE >> 16 & 255), r0
+        shll8 r0
+        or #(b_LINE >> 8 & 255), r0
+        shll8 r0
+        or #(b_LINE >> 0 & 255), r0
+        mov r0, r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #(s_47 >> 24), r0
+        shll8 r0
+        or #(s_47 >> 16 & 255), r0
+        shll8 r0
+        or #(s_47 >> 8 & 255), r0
+        shll8 r0
+        or #(s_47 >> 0 & 255), r0
+        mov r0, r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #(f_same >> 24), r0
+        shll8 r0
+        or #(f_same >> 16 & 255), r0
+        shll8 r0
+        or #(f_same >> 8 & 255), r0
+        shll8 r0
+        or #(f_same >> 0 & 255), r0
+        jsr @r0        ! f_same
+        nop
+        add #8, r15
+        tst r1, r1
+        bf . + 20
+        mov #(L147 >> 24), r0
+        shll8 r0
+        or #(L147 >> 16 & 255), r0
+        shll8 r0
+        or #(L147 >> 8 & 255), r0
+        shll8 r0
+        or #(L147 >> 0 & 255), r0
+        jmp @r0        ! L147
+        nop
+        mov #(f_load >> 24), r0
+        shll8 r0
+        or #(f_load >> 16 & 255), r0
+        shll8 r0
+        or #(f_load >> 8 & 255), r0
+        shll8 r0
+        or #(f_load >> 0 & 255), r0
+        jsr @r0        ! f_load
+        nop
+        mov #1, r1
+        mov r14, r15
+        mov.l @(0, r15), r14
+        mov.l @(4, r15), r3
+        lds r3, pr
+        add #8, r15
+        rts
+        nop
+L147:
+        mov #(b_LINE >> 24), r0
+        shll8 r0
+        or #(b_LINE >> 16 & 255), r0
+        shll8 r0
+        or #(b_LINE >> 8 & 255), r0
+        shll8 r0
+        or #(b_LINE >> 0 & 255), r0
+        mov r0, r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #(s_48 >> 24), r0
+        shll8 r0
+        or #(s_48 >> 16 & 255), r0
+        shll8 r0
+        or #(s_48 >> 8 & 255), r0
+        shll8 r0
+        or #(s_48 >> 0 & 255), r0
+        mov r0, r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #(f_same >> 24), r0
+        shll8 r0
+        or #(f_same >> 16 & 255), r0
+        shll8 r0
+        or #(f_same >> 8 & 255), r0
+        shll8 r0
+        or #(f_same >> 0 & 255), r0
+        jsr @r0        ! f_same
+        nop
+        add #8, r15
+        tst r1, r1
+        bt . + 20
+        mov #(L151 >> 24), r0
+        shll8 r0
+        or #(L151 >> 16 & 255), r0
+        shll8 r0
+        or #(L151 >> 8 & 255), r0
+        shll8 r0
+        or #(L151 >> 0 & 255), r0
+        jmp @r0        ! L151
+        nop
+        mov #(b_LINE >> 24), r0
+        shll8 r0
+        or #(b_LINE >> 16 & 255), r0
+        shll8 r0
+        or #(b_LINE >> 8 & 255), r0
+        shll8 r0
+        or #(b_LINE >> 0 & 255), r0
+        mov r0, r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #(s_49 >> 24), r0
+        shll8 r0
+        or #(s_49 >> 16 & 255), r0
+        shll8 r0
+        or #(s_49 >> 8 & 255), r0
+        shll8 r0
+        or #(s_49 >> 0 & 255), r0
+        mov r0, r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #(f_same >> 24), r0
+        shll8 r0
+        or #(f_same >> 16 & 255), r0
+        shll8 r0
+        or #(f_same >> 8 & 255), r0
+        shll8 r0
+        or #(f_same >> 0 & 255), r0
+        jsr @r0        ! f_same
+        nop
+        add #8, r15
+L151:
+        tst r1, r1
+        bf . + 20
+        mov #(L149 >> 24), r0
+        shll8 r0
+        or #(L149 >> 16 & 255), r0
+        shll8 r0
+        or #(L149 >> 8 & 255), r0
+        shll8 r0
+        or #(L149 >> 0 & 255), r0
+        jmp @r0        ! L149
         nop
         mov #-4, r0
         mov.l @(r0, r14), r1
@@ -4723,22 +6505,22 @@ L108:
         movt r1
         tst r1, r1
         bf . + 20
-        mov #(L109 >> 24), r0
+        mov #(L152 >> 24), r0
         shll8 r0
-        or #(L109 >> 16 & 255), r0
+        or #(L152 >> 16 & 255), r0
         shll8 r0
-        or #(L109 >> 8 & 255), r0
+        or #(L152 >> 8 & 255), r0
         shll8 r0
-        or #(L109 >> 0 & 255), r0
-        jmp @r0        ! L109
+        or #(L152 >> 0 & 255), r0
+        jmp @r0        ! L152
         nop
-        mov #(s_36 >> 24), r0
+        mov #(s_50 >> 24), r0
         shll8 r0
-        or #(s_36 >> 16 & 255), r0
+        or #(s_50 >> 16 & 255), r0
         shll8 r0
-        or #(s_36 >> 8 & 255), r0
+        or #(s_50 >> 8 & 255), r0
         shll8 r0
-        or #(s_36 >> 0 & 255), r0
+        or #(s_50 >> 0 & 255), r0
         mov r0, r1
         add #-4, r15
         mov.l r1, @(0, r15)
@@ -4752,16 +6534,16 @@ L108:
         jsr @r0        ! f_say
         nop
         add #4, r15
-        mov #(L110 >> 24), r0
+        mov #(L153 >> 24), r0
         shll8 r0
-        or #(L110 >> 16 & 255), r0
+        or #(L153 >> 16 & 255), r0
         shll8 r0
-        or #(L110 >> 8 & 255), r0
+        or #(L153 >> 8 & 255), r0
         shll8 r0
-        or #(L110 >> 0 & 255), r0
-        jmp @r0        ! L110
+        or #(L153 >> 0 & 255), r0
+        jmp @r0        ! L153
         nop
-L109:
+L152:
         mov #(b_LINE >> 24), r0
         shll8 r0
         or #(b_LINE >> 16 & 255), r0
@@ -4772,13 +6554,13 @@ L109:
         mov r0, r1
         add #-4, r15
         mov.l r1, @(0, r15)
-        mov #(s_35 >> 24), r0
+        mov #(s_49 >> 24), r0
         shll8 r0
-        or #(s_35 >> 16 & 255), r0
+        or #(s_49 >> 16 & 255), r0
         shll8 r0
-        or #(s_35 >> 8 & 255), r0
+        or #(s_49 >> 8 & 255), r0
         shll8 r0
-        or #(s_35 >> 0 & 255), r0
+        or #(s_49 >> 0 & 255), r0
         mov r0, r1
         add #-4, r15
         mov.l r1, @(0, r15)
@@ -4794,22 +6576,22 @@ L109:
         add #8, r15
         tst r1, r1
         bf . + 20
-        mov #(L111 >> 24), r0
+        mov #(L154 >> 24), r0
         shll8 r0
-        or #(L111 >> 16 & 255), r0
+        or #(L154 >> 16 & 255), r0
         shll8 r0
-        or #(L111 >> 8 & 255), r0
+        or #(L154 >> 8 & 255), r0
         shll8 r0
-        or #(L111 >> 0 & 255), r0
-        jmp @r0        ! L111
+        or #(L154 >> 0 & 255), r0
+        jmp @r0        ! L154
         nop
-        mov #(s_37 >> 24), r0
+        mov #(s_51 >> 24), r0
         shll8 r0
-        or #(s_37 >> 16 & 255), r0
+        or #(s_51 >> 16 & 255), r0
         shll8 r0
-        or #(s_37 >> 8 & 255), r0
+        or #(s_51 >> 8 & 255), r0
         shll8 r0
-        or #(s_37 >> 0 & 255), r0
+        or #(s_51 >> 0 & 255), r0
         mov r0, r1
         add #-4, r15
         mov.l r1, @(0, r15)
@@ -4838,13 +6620,13 @@ L109:
         jsr @r0        ! f_puts
         nop
         add #4, r15
-        mov #(s_38 >> 24), r0
+        mov #(s_52 >> 24), r0
         shll8 r0
-        or #(s_38 >> 16 & 255), r0
+        or #(s_52 >> 16 & 255), r0
         shll8 r0
-        or #(s_38 >> 8 & 255), r0
+        or #(s_52 >> 8 & 255), r0
         shll8 r0
-        or #(s_38 >> 0 & 255), r0
+        or #(s_52 >> 0 & 255), r0
         mov r0, r1
         add #-4, r15
         mov.l r1, @(0, r15)
@@ -4879,13 +6661,13 @@ L109:
         jsr @r0        ! f_puts
         nop
         add #4, r15
-        mov #(s_39 >> 24), r0
+        mov #(s_53 >> 24), r0
         shll8 r0
-        or #(s_39 >> 16 & 255), r0
+        or #(s_53 >> 16 & 255), r0
         shll8 r0
-        or #(s_39 >> 8 & 255), r0
+        or #(s_53 >> 8 & 255), r0
         shll8 r0
-        or #(s_39 >> 0 & 255), r0
+        or #(s_53 >> 0 & 255), r0
         mov r0, r1
         add #-4, r15
         mov.l r1, @(0, r15)
@@ -4920,16 +6702,16 @@ L109:
         jsr @r0        ! f_say
         nop
         add #4, r15
-        mov #(L112 >> 24), r0
+        mov #(L155 >> 24), r0
         shll8 r0
-        or #(L112 >> 16 & 255), r0
+        or #(L155 >> 16 & 255), r0
         shll8 r0
-        or #(L112 >> 8 & 255), r0
+        or #(L155 >> 8 & 255), r0
         shll8 r0
-        or #(L112 >> 0 & 255), r0
-        jmp @r0        ! L112
+        or #(L155 >> 0 & 255), r0
+        jmp @r0        ! L155
         nop
-L111:
+L154:
         mov #-12, r0
         mov.l @(r0, r14), r1
         add #-4, r15
@@ -4948,22 +6730,22 @@ L111:
         movt r1
         tst r1, r1
         bf . + 20
-        mov #(L113 >> 24), r0
+        mov #(L156 >> 24), r0
         shll8 r0
-        or #(L113 >> 16 & 255), r0
+        or #(L156 >> 16 & 255), r0
         shll8 r0
-        or #(L113 >> 8 & 255), r0
+        or #(L156 >> 8 & 255), r0
         shll8 r0
-        or #(L113 >> 0 & 255), r0
-        jmp @r0        ! L113
+        or #(L156 >> 0 & 255), r0
+        jmp @r0        ! L156
         nop
-        mov #(s_40 >> 24), r0
+        mov #(s_54 >> 24), r0
         shll8 r0
-        or #(s_40 >> 16 & 255), r0
+        or #(s_54 >> 16 & 255), r0
         shll8 r0
-        or #(s_40 >> 8 & 255), r0
+        or #(s_54 >> 8 & 255), r0
         shll8 r0
-        or #(s_40 >> 0 & 255), r0
+        or #(s_54 >> 0 & 255), r0
         mov r0, r1
         add #-4, r15
         mov.l r1, @(0, r15)
@@ -4977,16 +6759,16 @@ L111:
         jsr @r0        ! f_say
         nop
         add #4, r15
-        mov #(L114 >> 24), r0
+        mov #(L157 >> 24), r0
         shll8 r0
-        or #(L114 >> 16 & 255), r0
+        or #(L157 >> 16 & 255), r0
         shll8 r0
-        or #(L114 >> 8 & 255), r0
+        or #(L157 >> 8 & 255), r0
         shll8 r0
-        or #(L114 >> 0 & 255), r0
-        jmp @r0        ! L114
+        or #(L157 >> 0 & 255), r0
+        jmp @r0        ! L157
         nop
-L113:
+L156:
         mov #-12, r0
         mov.l @(r0, r14), r1
         add #-4, r15
@@ -5008,9 +6790,9 @@ L113:
         jsr @r0        ! f_say
         nop
         add #4, r15
-L114:
-L112:
-L110:
+L157:
+L155:
+L153:
         mov #1, r1
         mov r14, r15
         mov.l @(0, r15), r14
@@ -5019,7 +6801,7 @@ L110:
         add #8, r15
         rts
         nop
-L106:
+L149:
         mov #(b_LINE >> 24), r0
         shll8 r0
         or #(b_LINE >> 16 & 255), r0
@@ -5040,13 +6822,13 @@ L106:
         mov r0, r1
         add #-4, r15
         mov.l r1, @(0, r15)
-        mov #(s_41 >> 24), r0
+        mov #(s_55 >> 24), r0
         shll8 r0
-        or #(s_41 >> 16 & 255), r0
+        or #(s_55 >> 16 & 255), r0
         shll8 r0
-        or #(s_41 >> 8 & 255), r0
+        or #(s_55 >> 8 & 255), r0
         shll8 r0
-        or #(s_41 >> 0 & 255), r0
+        or #(s_55 >> 0 & 255), r0
         mov r0, r1
         add #-4, r15
         mov.l r1, @(0, r15)
@@ -5062,20 +6844,20 @@ L106:
         add #8, r15
         tst r1, r1
         bf . + 20
-        mov #(L115 >> 24), r0
+        mov #(L158 >> 24), r0
         shll8 r0
-        or #(L115 >> 16 & 255), r0
+        or #(L158 >> 16 & 255), r0
         shll8 r0
-        or #(L115 >> 8 & 255), r0
+        or #(L158 >> 8 & 255), r0
         shll8 r0
-        or #(L115 >> 0 & 255), r0
-        jmp @r0        ! L115
+        or #(L158 >> 0 & 255), r0
+        jmp @r0        ! L158
         nop
         mov #-4, r0
         mov.l @(r0, r14), r1
         mov #-8, r0
         mov.l r1, @(r0, r14)
-L117:
+L160:
         mov #-4, r0
         mov.l @(r0, r14), r1
         mov.b @r1, r1
@@ -5091,14 +6873,14 @@ L117:
         neg r1, r1
         tst r1, r1
         bf . + 20
-        mov #(L119 >> 24), r0
+        mov #(L162 >> 24), r0
         shll8 r0
-        or #(L119 >> 16 & 255), r0
+        or #(L162 >> 16 & 255), r0
         shll8 r0
-        or #(L119 >> 8 & 255), r0
+        or #(L162 >> 8 & 255), r0
         shll8 r0
-        or #(L119 >> 0 & 255), r0
-        jmp @r0        ! L119
+        or #(L162 >> 0 & 255), r0
+        jmp @r0        ! L162
         nop
         mov #-4, r0
         mov.l @(r0, r14), r1
@@ -5113,17 +6895,17 @@ L117:
         movt r1
         add #-1, r1
         neg r1, r1
-L119:
+L162:
         tst r1, r1
         bf . + 20
-        mov #(L118 >> 24), r0
+        mov #(L161 >> 24), r0
         shll8 r0
-        or #(L118 >> 16 & 255), r0
+        or #(L161 >> 16 & 255), r0
         shll8 r0
-        or #(L118 >> 8 & 255), r0
+        or #(L161 >> 8 & 255), r0
         shll8 r0
-        or #(L118 >> 0 & 255), r0
-        jmp @r0        ! L118
+        or #(L161 >> 0 & 255), r0
+        jmp @r0        ! L161
         nop
         mov #-4, r0
         mov.l @(r0, r14), r1
@@ -5135,16 +6917,16 @@ L119:
         add r2, r1
         mov #-4, r0
         mov.l r1, @(r0, r14)
-        mov #(L117 >> 24), r0
+        mov #(L160 >> 24), r0
         shll8 r0
-        or #(L117 >> 16 & 255), r0
+        or #(L160 >> 16 & 255), r0
         shll8 r0
-        or #(L117 >> 8 & 255), r0
+        or #(L160 >> 8 & 255), r0
         shll8 r0
-        or #(L117 >> 0 & 255), r0
-        jmp @r0        ! L117
+        or #(L160 >> 0 & 255), r0
+        jmp @r0        ! L160
         nop
-L118:
+L161:
         mov #-4, r0
         mov.l @(r0, r14), r1
         mov.b @r1, r1
@@ -5158,14 +6940,14 @@ L118:
         movt r1
         tst r1, r1
         bf . + 20
-        mov #(L120 >> 24), r0
+        mov #(L163 >> 24), r0
         shll8 r0
-        or #(L120 >> 16 & 255), r0
+        or #(L163 >> 16 & 255), r0
         shll8 r0
-        or #(L120 >> 8 & 255), r0
+        or #(L163 >> 8 & 255), r0
         shll8 r0
-        or #(L120 >> 0 & 255), r0
-        jmp @r0        ! L120
+        or #(L163 >> 0 & 255), r0
+        jmp @r0        ! L163
         nop
         mov #-4, r0
         mov.l @(r0, r14), r1
@@ -5185,8 +6967,8 @@ L118:
         add r2, r1
         mov #-4, r0
         mov.l r1, @(r0, r14)
-L120:
-L115:
+L163:
+L158:
         mov #-8, r0
         mov.l @(r0, r14), r1
         add #-4, r15
@@ -5214,22 +6996,22 @@ L115:
         movt r1
         tst r1, r1
         bf . + 20
-        mov #(L122 >> 24), r0
+        mov #(L165 >> 24), r0
         shll8 r0
-        or #(L122 >> 16 & 255), r0
+        or #(L165 >> 16 & 255), r0
         shll8 r0
-        or #(L122 >> 8 & 255), r0
+        or #(L165 >> 8 & 255), r0
         shll8 r0
-        or #(L122 >> 0 & 255), r0
-        jmp @r0        ! L122
+        or #(L165 >> 0 & 255), r0
+        jmp @r0        ! L165
         nop
-        mov #(s_42 >> 24), r0
+        mov #(s_56 >> 24), r0
         shll8 r0
-        or #(s_42 >> 16 & 255), r0
+        or #(s_56 >> 16 & 255), r0
         shll8 r0
-        or #(s_42 >> 8 & 255), r0
+        or #(s_56 >> 8 & 255), r0
         shll8 r0
-        or #(s_42 >> 0 & 255), r0
+        or #(s_56 >> 0 & 255), r0
         mov r0, r1
         add #-4, r15
         mov.l r1, @(0, r15)
@@ -5251,7 +7033,7 @@ L115:
         add #8, r15
         rts
         nop
-L122:
+L165:
         mov #-12, r0
         mov.l @(r0, r14), r1
         add #-4, r15
@@ -5292,96 +7074,43 @@ f_main:
         mov.l r3, @(4, r15)
         mov.l r14, @(0, r15)
         mov r15, r14
-        mov #(s_43 >> 24), r0
+        mov #(s_57 >> 24), r0
         shll8 r0
-        or #(s_43 >> 16 & 255), r0
+        or #(s_57 >> 16 & 255), r0
         shll8 r0
-        or #(s_43 >> 8 & 255), r0
+        or #(s_57 >> 8 & 255), r0
         shll8 r0
-        or #(s_43 >> 0 & 255), r0
+        or #(s_57 >> 0 & 255), r0
         mov r0, r1
         add #-4, r15
         mov.l r1, @(0, r15)
-        mov #(s_44 >> 24), r0
+        mov #(s_58 >> 24), r0
         shll8 r0
-        or #(s_44 >> 16 & 255), r0
+        or #(s_58 >> 16 & 255), r0
         shll8 r0
-        or #(s_44 >> 8 & 255), r0
+        or #(s_58 >> 8 & 255), r0
         shll8 r0
-        or #(s_44 >> 0 & 255), r0
+        or #(s_58 >> 0 & 255), r0
         mov r0, r1
         add #-4, r15
         mov.l r1, @(0, r15)
-        mov #(s_45 >> 24), r0
+        mov #(s_59 >> 24), r0
         shll8 r0
-        or #(s_45 >> 16 & 255), r0
+        or #(s_59 >> 16 & 255), r0
         shll8 r0
-        or #(s_45 >> 8 & 255), r0
+        or #(s_59 >> 8 & 255), r0
         shll8 r0
-        or #(s_45 >> 0 & 255), r0
+        or #(s_59 >> 0 & 255), r0
         mov r0, r1
         add #-4, r15
         mov.l r1, @(0, r15)
-        mov #(s_46 >> 24), r0
+        mov #(s_60 >> 24), r0
         shll8 r0
-        or #(s_46 >> 16 & 255), r0
+        or #(s_60 >> 16 & 255), r0
         shll8 r0
-        or #(s_46 >> 8 & 255), r0
+        or #(s_60 >> 8 & 255), r0
         shll8 r0
-        or #(s_46 >> 0 & 255), r0
-        mov r0, r1
-        add #-4, r15
-        mov.l r1, @(0, r15)
-        mov #0, r1
-        add #-4, r15
-        mov.l r1, @(0, r15)
-        mov #(f_put >> 24), r0
-        shll8 r0
-        or #(f_put >> 16 & 255), r0
-        shll8 r0
-        or #(f_put >> 8 & 255), r0
-        shll8 r0
-        or #(f_put >> 0 & 255), r0
-        jsr @r0        ! f_put
-        nop
-        add #20, r15
-        mov #(s_47 >> 24), r0
-        shll8 r0
-        or #(s_47 >> 16 & 255), r0
-        shll8 r0
-        or #(s_47 >> 8 & 255), r0
-        shll8 r0
-        or #(s_47 >> 0 & 255), r0
-        mov r0, r1
-        add #-4, r15
-        mov.l r1, @(0, r15)
-        mov #(s_44 >> 24), r0
-        shll8 r0
-        or #(s_44 >> 16 & 255), r0
-        shll8 r0
-        or #(s_44 >> 8 & 255), r0
-        shll8 r0
-        or #(s_44 >> 0 & 255), r0
-        mov r0, r1
-        add #-4, r15
-        mov.l r1, @(0, r15)
-        mov #(s_48 >> 24), r0
-        shll8 r0
-        or #(s_48 >> 16 & 255), r0
-        shll8 r0
-        or #(s_48 >> 8 & 255), r0
-        shll8 r0
-        or #(s_48 >> 0 & 255), r0
-        mov r0, r1
-        add #-4, r15
-        mov.l r1, @(0, r15)
-        mov #(s_49 >> 24), r0
-        shll8 r0
-        or #(s_49 >> 16 & 255), r0
-        shll8 r0
-        or #(s_49 >> 8 & 255), r0
-        shll8 r0
-        or #(s_49 >> 0 & 255), r0
+        or #(s_60 >> 0 & 255), r0
         mov r0, r1
         add #-4, r15
         mov.l r1, @(0, r15)
@@ -5398,33 +7127,86 @@ f_main:
         jsr @r0        ! f_put
         nop
         add #20, r15
-        mov #(s_50 >> 24), r0
+        mov #(s_61 >> 24), r0
         shll8 r0
-        or #(s_50 >> 16 & 255), r0
+        or #(s_61 >> 16 & 255), r0
         shll8 r0
-        or #(s_50 >> 8 & 255), r0
+        or #(s_61 >> 8 & 255), r0
         shll8 r0
-        or #(s_50 >> 0 & 255), r0
+        or #(s_61 >> 0 & 255), r0
         mov r0, r1
         add #-4, r15
         mov.l r1, @(0, r15)
-        mov #(s_51 >> 24), r0
+        mov #(s_58 >> 24), r0
         shll8 r0
-        or #(s_51 >> 16 & 255), r0
+        or #(s_58 >> 16 & 255), r0
         shll8 r0
-        or #(s_51 >> 8 & 255), r0
+        or #(s_58 >> 8 & 255), r0
         shll8 r0
-        or #(s_51 >> 0 & 255), r0
+        or #(s_58 >> 0 & 255), r0
         mov r0, r1
         add #-4, r15
         mov.l r1, @(0, r15)
-        mov #(s_52 >> 24), r0
+        mov #(s_62 >> 24), r0
         shll8 r0
-        or #(s_52 >> 16 & 255), r0
+        or #(s_62 >> 16 & 255), r0
         shll8 r0
-        or #(s_52 >> 8 & 255), r0
+        or #(s_62 >> 8 & 255), r0
         shll8 r0
-        or #(s_52 >> 0 & 255), r0
+        or #(s_62 >> 0 & 255), r0
+        mov r0, r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #(s_63 >> 24), r0
+        shll8 r0
+        or #(s_63 >> 16 & 255), r0
+        shll8 r0
+        or #(s_63 >> 8 & 255), r0
+        shll8 r0
+        or #(s_63 >> 0 & 255), r0
+        mov r0, r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #0, r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #(f_put >> 24), r0
+        shll8 r0
+        or #(f_put >> 16 & 255), r0
+        shll8 r0
+        or #(f_put >> 8 & 255), r0
+        shll8 r0
+        or #(f_put >> 0 & 255), r0
+        jsr @r0        ! f_put
+        nop
+        add #20, r15
+        mov #(s_64 >> 24), r0
+        shll8 r0
+        or #(s_64 >> 16 & 255), r0
+        shll8 r0
+        or #(s_64 >> 8 & 255), r0
+        shll8 r0
+        or #(s_64 >> 0 & 255), r0
+        mov r0, r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #(s_65 >> 24), r0
+        shll8 r0
+        or #(s_65 >> 16 & 255), r0
+        shll8 r0
+        or #(s_65 >> 8 & 255), r0
+        shll8 r0
+        or #(s_65 >> 0 & 255), r0
+        mov r0, r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #(s_66 >> 24), r0
+        shll8 r0
+        or #(s_66 >> 16 & 255), r0
+        shll8 r0
+        or #(s_66 >> 8 & 255), r0
+        shll8 r0
+        or #(s_66 >> 0 & 255), r0
         mov r0, r1
         add #-4, r15
         mov.l r1, @(0, r15)
@@ -5451,33 +7233,33 @@ f_main:
         jsr @r0        ! f_put
         nop
         add #20, r15
-        mov #(s_53 >> 24), r0
+        mov #(s_67 >> 24), r0
         shll8 r0
-        or #(s_53 >> 16 & 255), r0
+        or #(s_67 >> 16 & 255), r0
         shll8 r0
-        or #(s_53 >> 8 & 255), r0
+        or #(s_67 >> 8 & 255), r0
         shll8 r0
-        or #(s_53 >> 0 & 255), r0
+        or #(s_67 >> 0 & 255), r0
         mov r0, r1
         add #-4, r15
         mov.l r1, @(0, r15)
-        mov #(s_51 >> 24), r0
+        mov #(s_65 >> 24), r0
         shll8 r0
-        or #(s_51 >> 16 & 255), r0
+        or #(s_65 >> 16 & 255), r0
         shll8 r0
-        or #(s_51 >> 8 & 255), r0
+        or #(s_65 >> 8 & 255), r0
         shll8 r0
-        or #(s_51 >> 0 & 255), r0
+        or #(s_65 >> 0 & 255), r0
         mov r0, r1
         add #-4, r15
         mov.l r1, @(0, r15)
-        mov #(s_54 >> 24), r0
+        mov #(s_68 >> 24), r0
         shll8 r0
-        or #(s_54 >> 16 & 255), r0
+        or #(s_68 >> 16 & 255), r0
         shll8 r0
-        or #(s_54 >> 8 & 255), r0
+        or #(s_68 >> 8 & 255), r0
         shll8 r0
-        or #(s_54 >> 0 & 255), r0
+        or #(s_68 >> 0 & 255), r0
         mov r0, r1
         add #-4, r15
         mov.l r1, @(0, r15)
@@ -5504,33 +7286,33 @@ f_main:
         jsr @r0        ! f_put
         nop
         add #20, r15
-        mov #(s_55 >> 24), r0
+        mov #(s_69 >> 24), r0
         shll8 r0
-        or #(s_55 >> 16 & 255), r0
+        or #(s_69 >> 16 & 255), r0
         shll8 r0
-        or #(s_55 >> 8 & 255), r0
+        or #(s_69 >> 8 & 255), r0
         shll8 r0
-        or #(s_55 >> 0 & 255), r0
+        or #(s_69 >> 0 & 255), r0
         mov r0, r1
         add #-4, r15
         mov.l r1, @(0, r15)
-        mov #(s_51 >> 24), r0
+        mov #(s_65 >> 24), r0
         shll8 r0
-        or #(s_51 >> 16 & 255), r0
+        or #(s_65 >> 16 & 255), r0
         shll8 r0
-        or #(s_51 >> 8 & 255), r0
+        or #(s_65 >> 8 & 255), r0
         shll8 r0
-        or #(s_51 >> 0 & 255), r0
+        or #(s_65 >> 0 & 255), r0
         mov r0, r1
         add #-4, r15
         mov.l r1, @(0, r15)
-        mov #(s_56 >> 24), r0
+        mov #(s_70 >> 24), r0
         shll8 r0
-        or #(s_56 >> 16 & 255), r0
+        or #(s_70 >> 16 & 255), r0
         shll8 r0
-        or #(s_56 >> 8 & 255), r0
+        or #(s_70 >> 8 & 255), r0
         shll8 r0
-        or #(s_56 >> 0 & 255), r0
+        or #(s_70 >> 0 & 255), r0
         mov r0, r1
         add #-4, r15
         mov.l r1, @(0, r15)
@@ -5557,33 +7339,33 @@ f_main:
         jsr @r0        ! f_put
         nop
         add #20, r15
-        mov #(s_57 >> 24), r0
+        mov #(s_71 >> 24), r0
         shll8 r0
-        or #(s_57 >> 16 & 255), r0
+        or #(s_71 >> 16 & 255), r0
         shll8 r0
-        or #(s_57 >> 8 & 255), r0
+        or #(s_71 >> 8 & 255), r0
         shll8 r0
-        or #(s_57 >> 0 & 255), r0
+        or #(s_71 >> 0 & 255), r0
         mov r0, r1
         add #-4, r15
         mov.l r1, @(0, r15)
-        mov #(s_51 >> 24), r0
+        mov #(s_65 >> 24), r0
         shll8 r0
-        or #(s_51 >> 16 & 255), r0
+        or #(s_65 >> 16 & 255), r0
         shll8 r0
-        or #(s_51 >> 8 & 255), r0
+        or #(s_65 >> 8 & 255), r0
         shll8 r0
-        or #(s_51 >> 0 & 255), r0
+        or #(s_65 >> 0 & 255), r0
         mov r0, r1
         add #-4, r15
         mov.l r1, @(0, r15)
-        mov #(s_58 >> 24), r0
+        mov #(s_72 >> 24), r0
         shll8 r0
-        or #(s_58 >> 16 & 255), r0
+        or #(s_72 >> 16 & 255), r0
         shll8 r0
-        or #(s_58 >> 8 & 255), r0
+        or #(s_72 >> 8 & 255), r0
         shll8 r0
-        or #(s_58 >> 0 & 255), r0
+        or #(s_72 >> 0 & 255), r0
         mov r0, r1
         add #-4, r15
         mov.l r1, @(0, r15)
@@ -5610,33 +7392,33 @@ f_main:
         jsr @r0        ! f_put
         nop
         add #20, r15
-        mov #(s_59 >> 24), r0
+        mov #(s_73 >> 24), r0
         shll8 r0
-        or #(s_59 >> 16 & 255), r0
+        or #(s_73 >> 16 & 255), r0
         shll8 r0
-        or #(s_59 >> 8 & 255), r0
+        or #(s_73 >> 8 & 255), r0
         shll8 r0
-        or #(s_59 >> 0 & 255), r0
+        or #(s_73 >> 0 & 255), r0
         mov r0, r1
         add #-4, r15
         mov.l r1, @(0, r15)
-        mov #(s_51 >> 24), r0
+        mov #(s_65 >> 24), r0
         shll8 r0
-        or #(s_51 >> 16 & 255), r0
+        or #(s_65 >> 16 & 255), r0
         shll8 r0
-        or #(s_51 >> 8 & 255), r0
+        or #(s_65 >> 8 & 255), r0
         shll8 r0
-        or #(s_51 >> 0 & 255), r0
+        or #(s_65 >> 0 & 255), r0
         mov r0, r1
         add #-4, r15
         mov.l r1, @(0, r15)
-        mov #(s_60 >> 24), r0
+        mov #(s_74 >> 24), r0
         shll8 r0
-        or #(s_60 >> 16 & 255), r0
+        or #(s_74 >> 16 & 255), r0
         shll8 r0
-        or #(s_60 >> 8 & 255), r0
+        or #(s_74 >> 8 & 255), r0
         shll8 r0
-        or #(s_60 >> 0 & 255), r0
+        or #(s_74 >> 0 & 255), r0
         mov r0, r1
         add #-4, r15
         mov.l r1, @(0, r15)
@@ -5663,33 +7445,33 @@ f_main:
         jsr @r0        ! f_put
         nop
         add #20, r15
-        mov #(s_61 >> 24), r0
+        mov #(s_75 >> 24), r0
         shll8 r0
-        or #(s_61 >> 16 & 255), r0
+        or #(s_75 >> 16 & 255), r0
         shll8 r0
-        or #(s_61 >> 8 & 255), r0
+        or #(s_75 >> 8 & 255), r0
         shll8 r0
-        or #(s_61 >> 0 & 255), r0
+        or #(s_75 >> 0 & 255), r0
         mov r0, r1
         add #-4, r15
         mov.l r1, @(0, r15)
-        mov #(s_51 >> 24), r0
+        mov #(s_65 >> 24), r0
         shll8 r0
-        or #(s_51 >> 16 & 255), r0
+        or #(s_65 >> 16 & 255), r0
         shll8 r0
-        or #(s_51 >> 8 & 255), r0
+        or #(s_65 >> 8 & 255), r0
         shll8 r0
-        or #(s_51 >> 0 & 255), r0
+        or #(s_65 >> 0 & 255), r0
         mov r0, r1
         add #-4, r15
         mov.l r1, @(0, r15)
-        mov #(s_62 >> 24), r0
+        mov #(s_76 >> 24), r0
         shll8 r0
-        or #(s_62 >> 16 & 255), r0
+        or #(s_76 >> 16 & 255), r0
         shll8 r0
-        or #(s_62 >> 8 & 255), r0
+        or #(s_76 >> 8 & 255), r0
         shll8 r0
-        or #(s_62 >> 0 & 255), r0
+        or #(s_76 >> 0 & 255), r0
         mov r0, r1
         add #-4, r15
         mov.l r1, @(0, r15)
@@ -5716,33 +7498,33 @@ f_main:
         jsr @r0        ! f_put
         nop
         add #20, r15
-        mov #(s_63 >> 24), r0
+        mov #(s_77 >> 24), r0
         shll8 r0
-        or #(s_63 >> 16 & 255), r0
+        or #(s_77 >> 16 & 255), r0
         shll8 r0
-        or #(s_63 >> 8 & 255), r0
+        or #(s_77 >> 8 & 255), r0
         shll8 r0
-        or #(s_63 >> 0 & 255), r0
+        or #(s_77 >> 0 & 255), r0
         mov r0, r1
         add #-4, r15
         mov.l r1, @(0, r15)
-        mov #(s_51 >> 24), r0
+        mov #(s_65 >> 24), r0
         shll8 r0
-        or #(s_51 >> 16 & 255), r0
+        or #(s_65 >> 16 & 255), r0
         shll8 r0
-        or #(s_51 >> 8 & 255), r0
+        or #(s_65 >> 8 & 255), r0
         shll8 r0
-        or #(s_51 >> 0 & 255), r0
+        or #(s_65 >> 0 & 255), r0
         mov r0, r1
         add #-4, r15
         mov.l r1, @(0, r15)
-        mov #(s_64 >> 24), r0
+        mov #(s_78 >> 24), r0
         shll8 r0
-        or #(s_64 >> 16 & 255), r0
+        or #(s_78 >> 16 & 255), r0
         shll8 r0
-        or #(s_64 >> 8 & 255), r0
+        or #(s_78 >> 8 & 255), r0
         shll8 r0
-        or #(s_64 >> 0 & 255), r0
+        or #(s_78 >> 0 & 255), r0
         mov r0, r1
         add #-4, r15
         mov.l r1, @(0, r15)
@@ -5769,23 +7551,13 @@ f_main:
         jsr @r0        ! f_put
         nop
         add #20, r15
-        mov #(s_22 >> 24), r0
+        mov #(s_32 >> 24), r0
         shll8 r0
-        or #(s_22 >> 16 & 255), r0
+        or #(s_32 >> 16 & 255), r0
         shll8 r0
-        or #(s_22 >> 8 & 255), r0
+        or #(s_32 >> 8 & 255), r0
         shll8 r0
-        or #(s_22 >> 0 & 255), r0
-        mov r0, r1
-        add #-4, r15
-        mov.l r1, @(0, r15)
-        mov #(s_51 >> 24), r0
-        shll8 r0
-        or #(s_51 >> 16 & 255), r0
-        shll8 r0
-        or #(s_51 >> 8 & 255), r0
-        shll8 r0
-        or #(s_51 >> 0 & 255), r0
+        or #(s_32 >> 0 & 255), r0
         mov r0, r1
         add #-4, r15
         mov.l r1, @(0, r15)
@@ -5796,6 +7568,16 @@ f_main:
         or #(s_65 >> 8 & 255), r0
         shll8 r0
         or #(s_65 >> 0 & 255), r0
+        mov r0, r1
+        add #-4, r15
+        mov.l r1, @(0, r15)
+        mov #(s_79 >> 24), r0
+        shll8 r0
+        or #(s_79 >> 16 & 255), r0
+        shll8 r0
+        or #(s_79 >> 8 & 255), r0
+        shll8 r0
+        or #(s_79 >> 0 & 255), r0
         mov r0, r1
         add #-4, r15
         mov.l r1, @(0, r15)
@@ -5831,13 +7613,13 @@ f_main:
         or #(f_nl >> 0 & 255), r0
         jsr @r0        ! f_nl
         nop
-        mov #(s_66 >> 24), r0
+        mov #(s_80 >> 24), r0
         shll8 r0
-        or #(s_66 >> 16 & 255), r0
+        or #(s_80 >> 16 & 255), r0
         shll8 r0
-        or #(s_66 >> 8 & 255), r0
+        or #(s_80 >> 8 & 255), r0
         shll8 r0
-        or #(s_66 >> 0 & 255), r0
+        or #(s_80 >> 0 & 255), r0
         mov r0, r1
         add #-4, r15
         mov.l r1, @(0, r15)
@@ -5871,13 +7653,13 @@ f_main:
         jsr @r0        ! f_say
         nop
         add #4, r15
-        mov #(s_67 >> 24), r0
+        mov #(s_81 >> 24), r0
         shll8 r0
-        or #(s_67 >> 16 & 255), r0
+        or #(s_81 >> 16 & 255), r0
         shll8 r0
-        or #(s_67 >> 8 & 255), r0
+        or #(s_81 >> 8 & 255), r0
         shll8 r0
-        or #(s_67 >> 0 & 255), r0
+        or #(s_81 >> 0 & 255), r0
         mov r0, r1
         add #-4, r15
         mov.l r1, @(0, r15)
@@ -5912,13 +7694,13 @@ f_main:
         jsr @r0        ! f_putn
         nop
         add #4, r15
-        mov #(s_68 >> 24), r0
+        mov #(s_82 >> 24), r0
         shll8 r0
-        or #(s_68 >> 16 & 255), r0
+        or #(s_82 >> 16 & 255), r0
         shll8 r0
-        or #(s_68 >> 8 & 255), r0
+        or #(s_82 >> 8 & 255), r0
         shll8 r0
-        or #(s_68 >> 0 & 255), r0
+        or #(s_82 >> 0 & 255), r0
         mov r0, r1
         add #-4, r15
         mov.l r1, @(0, r15)
@@ -5941,14 +7723,14 @@ f_main:
         or #(f_selftest >> 0 & 255), r0
         jsr @r0        ! f_selftest
         nop
-L124:
-        mov #(s_69 >> 24), r0
+L167:
+        mov #(s_83 >> 24), r0
         shll8 r0
-        or #(s_69 >> 16 & 255), r0
+        or #(s_83 >> 16 & 255), r0
         shll8 r0
-        or #(s_69 >> 8 & 255), r0
+        or #(s_83 >> 8 & 255), r0
         shll8 r0
-        or #(s_69 >> 0 & 255), r0
+        or #(s_83 >> 0 & 255), r0
         mov r0, r1
         add #-4, r15
         mov.l r1, @(0, r15)
@@ -5989,42 +7771,42 @@ L124:
         movt r1
         tst r1, r1
         bf . + 20
-        mov #(L126 >> 24), r0
+        mov #(L169 >> 24), r0
         shll8 r0
-        or #(L126 >> 16 & 255), r0
+        or #(L169 >> 16 & 255), r0
         shll8 r0
-        or #(L126 >> 8 & 255), r0
+        or #(L169 >> 8 & 255), r0
         shll8 r0
-        or #(L126 >> 0 & 255), r0
-        jmp @r0        ! L126
+        or #(L169 >> 0 & 255), r0
+        jmp @r0        ! L169
         nop
-        mov #(L125 >> 24), r0
+        mov #(L168 >> 24), r0
         shll8 r0
-        or #(L125 >> 16 & 255), r0
+        or #(L168 >> 16 & 255), r0
         shll8 r0
-        or #(L125 >> 8 & 255), r0
+        or #(L168 >> 8 & 255), r0
         shll8 r0
-        or #(L125 >> 0 & 255), r0
-        jmp @r0        ! L125
+        or #(L168 >> 0 & 255), r0
+        jmp @r0        ! L168
         nop
-L126:
-        mov #(L124 >> 24), r0
+L169:
+        mov #(L167 >> 24), r0
         shll8 r0
-        or #(L124 >> 16 & 255), r0
+        or #(L167 >> 16 & 255), r0
         shll8 r0
-        or #(L124 >> 8 & 255), r0
+        or #(L167 >> 8 & 255), r0
         shll8 r0
-        or #(L124 >> 0 & 255), r0
-        jmp @r0        ! L124
+        or #(L167 >> 0 & 255), r0
+        jmp @r0        ! L167
         nop
-L125:
-        mov #(s_70 >> 24), r0
+L168:
+        mov #(s_84 >> 24), r0
         shll8 r0
-        or #(s_70 >> 16 & 255), r0
+        or #(s_84 >> 16 & 255), r0
         shll8 r0
-        or #(s_70 >> 8 & 255), r0
+        or #(s_84 >> 8 & 255), r0
         shll8 r0
-        or #(s_70 >> 0 & 255), r0
+        or #(s_84 >> 0 & 255), r0
         mov r0, r1
         add #-4, r15
         mov.l r1, @(0, r15)
@@ -6105,106 +7887,134 @@ s_18:
 s_19:
         .ascii ", ~12 = "; .byte 0
 s_20:
-        .ascii "  "; .byte 0
+        .ascii "This machine runs code only from where nothing can be written: no object can come later."; .byte 0
 s_21:
-        .ascii "Self-test: every program of the cabinet is called."; .byte 0
+        .ascii "An object that comes now is to lie at "; .byte 0
 s_22:
-        .ascii "echo"; .byte 0
+        .ascii "; "; .byte 0
 s_23:
-        .byte 0
+        .ascii " bytes are free."; .byte 0
 s_24:
-        .ascii "help"; .byte 0
+        .ascii "Send the object: two hex letters a byte, a full stop after the last."; .byte 0
 s_25:
-        .ascii "list            the objects of the cabinet"; .byte 0
+        .ascii "That was too short to be an object."; .byte 0
 s_26:
-        .ascii "show NAME       the DATA of an object, if it is a text"; .byte 0
+        .ascii "Not taken: not an object made for this machine and this place (ask `room`), or the cabinet is full."; .byte 0
 s_27:
-        .ascii "meta NAME       its META"; .byte 0
+        .ascii "Taken into the cabinet: "; .byte 0
 s_28:
-        .ascii "NAME [text]     the object called through its socket (also: run NAME)"; .byte 0
+        .ascii ", "; .byte 0
 s_29:
-        .ascii "selftest        every program called"; .byte 0
+        .ascii " bytes."; .byte 0
 s_30:
-        .ascii "off             the machine stops"; .byte 0
+        .ascii "  "; .byte 0
 s_31:
-        .ascii "list"; .byte 0
+        .ascii "Self-test: every program of the cabinet is called."; .byte 0
 s_32:
-        .ascii "selftest"; .byte 0
+        .ascii "echo"; .byte 0
 s_33:
-        .ascii "off"; .byte 0
+        .byte 0
 s_34:
-        .ascii "show"; .byte 0
+        .ascii "help"; .byte 0
 s_35:
-        .ascii "meta"; .byte 0
+        .ascii "list            the objects of the cabinet"; .byte 0
 s_36:
-        .ascii "No such object in the cabinet."; .byte 0
+        .ascii "show NAME       the DATA of an object, if it is a text"; .byte 0
 s_37:
-        .ascii "name:"; .byte 0
+        .ascii "meta NAME       its META"; .byte 0
 s_38:
-        .ascii "  type:"; .byte 0
+        .ascii "NAME [text]     the object called through its socket (also: run NAME)"; .byte 0
 s_39:
-        .ascii "  what:"; .byte 0
+        .ascii "selftest        every program called"; .byte 0
 s_40:
-        .ascii "That object has no text as DATA (it is a program: type its name)."; .byte 0
+        .ascii "room            where an object that comes later is to lie"; .byte 0
 s_41:
-        .ascii "run"; .byte 0
+        .ascii "load            an object taken from the serial line into the cabinet"; .byte 0
 s_42:
-        .ascii "Not a word of the shell and not an object of the cabinet ('help' lists the words)."; .byte 0
+        .ascii "off             the machine stops"; .byte 0
 s_43:
-        .ascii "readme"; .byte 0
+        .ascii "list"; .byte 0
 s_44:
-        .ascii "text"; .byte 0
+        .ascii "selftest"; .byte 0
 s_45:
-        .ascii "what this is"; .byte 0
+        .ascii "off"; .byte 0
 s_46:
-        .ascii "The seed of NinuxOS: a cabinet of objects and a shell, from one source, on this machine."; .byte 0
+        .ascii "room"; .byte 0
 s_47:
-        .ascii "rules"; .byte 0
+        .ascii "load"; .byte 0
 s_48:
-        .ascii "the rules of the system"; .byte 0
+        .ascii "show"; .byte 0
 s_49:
-        .ascii "Objects, not files. Open by presumption. Nothing between the user and what the machine can do."; .byte 0
+        .ascii "meta"; .byte 0
 s_50:
-        .ascii "hello"; .byte 0
+        .ascii "No such object in the cabinet."; .byte 0
 s_51:
-        .ascii "app"; .byte 0
+        .ascii "name:"; .byte 0
 s_52:
-        .ascii "a greeting"; .byte 0
+        .ascii "  type:"; .byte 0
 s_53:
-        .ascii "primes"; .byte 0
+        .ascii "  what:"; .byte 0
 s_54:
-        .ascii "the primes below 100"; .byte 0
+        .ascii "That object has no text as DATA (it is a program: type its name)."; .byte 0
 s_55:
-        .ascii "fib"; .byte 0
+        .ascii "run"; .byte 0
 s_56:
-        .ascii "23 numbers of Fibonacci"; .byte 0
+        .ascii "Not a word of the shell and not an object of the cabinet ('help' lists the words)."; .byte 0
 s_57:
-        .ascii "total"; .byte 0
+        .ascii "readme"; .byte 0
 s_58:
-        .ascii "1 + 2 + ... + 100"; .byte 0
+        .ascii "text"; .byte 0
 s_59:
-        .ascii "hanoi"; .byte 0
+        .ascii "what this is"; .byte 0
 s_60:
-        .ascii "ten discs moved, the moves counted"; .byte 0
+        .ascii "The seed of NinuxOS: a cabinet of objects and a shell, from one source, on this machine."; .byte 0
 s_61:
-        .ascii "sort"; .byte 0
+        .ascii "rules"; .byte 0
 s_62:
-        .ascii "the letters of a text put in order"; .byte 0
+        .ascii "the rules of the system"; .byte 0
 s_63:
-        .ascii "bits"; .byte 0
+        .ascii "Objects, not files. Open by presumption. Nothing between the user and what the machine can do."; .byte 0
 s_64:
-        .ascii "the word of this machine and its arithmetic"; .byte 0
+        .ascii "hello"; .byte 0
 s_65:
-        .ascii "what was typed, said back"; .byte 0
+        .ascii "app"; .byte 0
 s_66:
-        .ascii "NinuxOS seed 0.1 - Functional Objects (DATA + META + SOCKETS) on "; .byte 0
+        .ascii "a greeting"; .byte 0
 s_67:
-        .ascii "Cabinet: "; .byte 0
+        .ascii "primes"; .byte 0
 s_68:
-        .ascii " objects. Type 'help'."; .byte 0
+        .ascii "the primes below 100"; .byte 0
 s_69:
-        .ascii "ninux> "; .byte 0
+        .ascii "fib"; .byte 0
 s_70:
+        .ascii "23 numbers of Fibonacci"; .byte 0
+s_71:
+        .ascii "total"; .byte 0
+s_72:
+        .ascii "1 + 2 + ... + 100"; .byte 0
+s_73:
+        .ascii "hanoi"; .byte 0
+s_74:
+        .ascii "ten discs moved, the moves counted"; .byte 0
+s_75:
+        .ascii "sort"; .byte 0
+s_76:
+        .ascii "the letters of a text put in order"; .byte 0
+s_77:
+        .ascii "bits"; .byte 0
+s_78:
+        .ascii "the word of this machine and its arithmetic"; .byte 0
+s_79:
+        .ascii "what was typed, said back"; .byte 0
+s_80:
+        .ascii "NinuxOS seed 0.2 - Functional Objects (DATA + META + SOCKETS) on "; .byte 0
+s_81:
+        .ascii "Cabinet: "; .byte 0
+s_82:
+        .ascii " objects. Type 'help'."; .byte 0
+s_83:
+        .ascii "ninux> "; .byte 0
+s_84:
         .ascii "The machine stops."; .byte 0
         .balign 8
 load_end:
@@ -6213,7 +8023,9 @@ load_end:
 b_CAB: .skip 320
 b_LINE: .skip 80
 b_WORK: .skip 32
+b_SLOTS: .skip 262144
 g_COUNT: .skip 8
 g_MOVES: .skip 8
+g_USED: .skip 8
 boot_stack: .skip 65536
 boot_stack_top: .skip 0

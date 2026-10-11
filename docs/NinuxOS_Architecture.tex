@@ -1,4 +1,4 @@
-% NinuxOS_Architecture.tex - the system and the files of the project, as of v3.0.90.
+% NinuxOS_Architecture.tex - the system and the files of the project, as of v3.0.91.
 % Written anew on 10 October 2026 from the running system and its disk image; the old
 % document was lost with the disk.   pdflatex NinuxOS_Architecture.tex  (twice, for the contents)
 \documentclass[11pt,a4paper]{article}
@@ -16,7 +16,7 @@
 \setlist{itemsep=2pt,topsep=4pt}
 
 \title{NinuxOS\\[4pt]\large Architecture of the system and of the project\\[2pt]
-\normalsize project version 3.0.90 \quad (the system on the disk: the v2.9.59 kernel)}
+\normalsize project version 3.0.91 \quad (the system on the disk: the v2.9.59 kernel)}
 \author{}
 \date{10 October 2026}
 
@@ -1136,6 +1136,42 @@ leaves \file{prog.low.py} beside the image). \cmd{python test/full/run\_full.py}
 there yet: a collector (a program stops when its heap is full), fractions, a list made by a
 \texttt{for} in brackets, \texttt{try}; a whole number is the machine's word less one bit. The
 programs of NinuxOS itself still go through py2asm proper (x86-64), which has both.
+
+\subsection{Objects that come later (v3.0.91)}\label{sec:later}
+
+Until now an object of the seed was a function in the seed's own source. Now a program is compiled
+by itself and sent to a machine that is already running:
+
+\begin{enumerate}
+\item \cmd{room} on the machine: the seed says where an object that comes now is to lie (the next
+      free place of its \texttt{SLOTS}, \texttt{ROOM} bytes a back gives: 256 KB, 32 KB on a
+      Cortex-M3, none on an AVR) and how much is free.
+\item \cmd{python pyton/py2many.py prog.py --target NAME --object NAME --at PLACE [--full]}
+      compiles the program for that place.
+\item \cmd{load} on the machine: the object is sent through the serial line, two hex letters a
+      byte and a full stop; the seed checks its head, clears the memory it asks for, and puts it
+      into the cabinet. \cmd{list} shows it, its name calls it, \cmd{show} shows its DATA.
+\end{enumerate}
+
+\noindent The object (\texttt{pack\_object} in \file{pyton/many/base.py}):
+
+\begin{tabular}{@{}ll@{}}
+\toprule
+8 bytes & \texttt{OMSA}, the bytes of a word, 1 if the high byte comes first, the version (1), 0 \\
+8 words & where it lies; its bytes; its bytes with the memory after them; its socket; \\
+        & its name, type, META, DATA (each the place of a text) \\
+then & the code and the texts \\
+\bottomrule
+\end{tabular}
+
+\medskip\noindent It carries all it needs - the machine's console, \file{full\_rt.py} and a heap if
+it is full PyTon - and takes from the seed only the stack it is called on. It has
+\texttt{socket(text)} where a program has \texttt{main()}; a full-PyTon program made an object
+runs anew at every call, with \texttt{arg} the text typed after its name. Its DATA is its own
+source. \cmd{python test/objects/run\_objects.py} sends three objects to every machine and compares
+what each says with its steps walked here: 25 of 27 targets take all three, a Cortex-M3 the small
+one, an AVR none (its code lies in flash). An object is made for one place and is not moved; nothing
+yet checks who sent it; one that fails stops the machine.
 
 \section{What is not known yet}\label{sec:open}
 

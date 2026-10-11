@@ -1632,6 +1632,851 @@ f_echo:
         move $ra, $t0
         addi.d $sp, $sp, 16
         jr $ra
+f_free_place:
+        addi.d $sp, $sp, -16
+        move $t0, $ra
+        st.d $t0, $sp, 8
+        st.d $fp, $sp, 0
+        move $fp, $sp
+        la.pcrel $a0, b_SLOTS
+        
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        la.pcrel $t0, g_USED
+        
+        ld.d $a0, $t0, 0
+        ld.d $a1, $sp, 0
+        addi.d $sp, $sp, 8
+        add.d $a0, $a1, $a0
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        addi.d $a0, $zero, 15
+        ld.d $a1, $sp, 0
+        addi.d $sp, $sp, 8
+        add.d $a0, $a1, $a0
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        addi.d $a0, $zero, -16
+        ld.d $a1, $sp, 0
+        addi.d $sp, $sp, 8
+        and $a0, $a1, $a0
+        move $sp, $fp
+        ld.d $fp, $sp, 0
+        ld.d $t0, $sp, 8
+        move $ra, $t0
+        addi.d $sp, $sp, 16
+        jr $ra
+        addi.d $a0, $zero, 0
+        move $sp, $fp
+        ld.d $fp, $sp, 0
+        ld.d $t0, $sp, 8
+        move $ra, $t0
+        addi.d $sp, $sp, 16
+        jr $ra
+f_room:
+        addi.d $sp, $sp, -16
+        move $t0, $ra
+        st.d $t0, $sp, 8
+        st.d $fp, $sp, 0
+        move $fp, $sp
+        lu12i.w $a0, 0x40
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        addi.d $a0, $zero, 256
+        ld.d $a1, $sp, 0
+        addi.d $sp, $sp, 8
+        slt $a0, $a1, $a0
+        beqz $a0, L60
+        la.pcrel $a0, s_20
+        
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        bl f_say
+        addi.d $sp, $sp, 8
+        addi.d $a0, $zero, 0
+        move $sp, $fp
+        ld.d $fp, $sp, 0
+        ld.d $t0, $sp, 8
+        move $ra, $t0
+        addi.d $sp, $sp, 16
+        jr $ra
+L60:
+        la.pcrel $a0, s_21
+        
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        bl f_puts
+        addi.d $sp, $sp, 8
+        bl f_free_place
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        bl f_putn
+        addi.d $sp, $sp, 8
+        la.pcrel $a0, s_22
+        
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        bl f_puts
+        addi.d $sp, $sp, 8
+        la.pcrel $a0, b_SLOTS
+        
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        lu12i.w $a0, 0x40
+        ld.d $a1, $sp, 0
+        addi.d $sp, $sp, 8
+        add.d $a0, $a1, $a0
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        bl f_free_place
+        ld.d $a1, $sp, 0
+        addi.d $sp, $sp, 8
+        sub.d $a0, $a1, $a0
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        bl f_putn
+        addi.d $sp, $sp, 8
+        la.pcrel $a0, s_23
+        
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        bl f_say
+        addi.d $sp, $sp, 8
+        addi.d $a0, $zero, 0
+        move $sp, $fp
+        ld.d $fp, $sp, 0
+        ld.d $t0, $sp, 8
+        move $ra, $t0
+        addi.d $sp, $sp, 16
+        jr $ra
+        addi.d $a0, $zero, 0
+        move $sp, $fp
+        ld.d $fp, $sp, 0
+        ld.d $t0, $sp, 8
+        move $ra, $t0
+        addi.d $sp, $sp, 16
+        jr $ra
+f_hexin:
+        addi.d $sp, $sp, -16
+        move $t0, $ra
+        st.d $t0, $sp, 8
+        st.d $fp, $sp, 0
+        move $fp, $sp
+        addi.d $sp, $sp, -32
+        addi.d $a0, $zero, 0
+        st.d $a0, $fp, -8
+        addi.d $a0, $zero, 0
+        st.d $a0, $fp, -16
+L62:
+        ld.d $a0, $fp, -16
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        addi.d $a0, $zero, 2
+        ld.d $a1, $sp, 0
+        addi.d $sp, $sp, 8
+        slt $a0, $a1, $a0
+        beqz $a0, L63
+        bl f___getc
+        st.d $a0, $fp, -24
+        ld.d $a0, $fp, -24
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        addi.d $a0, $zero, 0
+        ld.d $a1, $sp, 0
+        addi.d $sp, $sp, 8
+        slt $a0, $a1, $a0
+        beqz $a0, L64
+        b L62
+L64:
+        addi.d $a0, $zero, -1
+        st.d $a0, $fp, -32
+        ld.d $a0, $fp, -24
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        addi.d $a0, $zero, 48
+        ld.d $a1, $sp, 0
+        addi.d $sp, $sp, 8
+        slt $a0, $a1, $a0
+        xori $a0, $a0, 1
+        beqz $a0, L68
+        ld.d $a0, $fp, -24
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        addi.d $a0, $zero, 57
+        ld.d $a1, $sp, 0
+        addi.d $sp, $sp, 8
+        slt $a0, $a0, $a1
+        xori $a0, $a0, 1
+L68:
+        beqz $a0, L66
+        ld.d $a0, $fp, -24
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        addi.d $a0, $zero, 48
+        ld.d $a1, $sp, 0
+        addi.d $sp, $sp, 8
+        sub.d $a0, $a1, $a0
+        st.d $a0, $fp, -32
+        b L67
+L66:
+        ld.d $a0, $fp, -24
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        addi.d $a0, $zero, 97
+        ld.d $a1, $sp, 0
+        addi.d $sp, $sp, 8
+        slt $a0, $a1, $a0
+        xori $a0, $a0, 1
+        beqz $a0, L71
+        ld.d $a0, $fp, -24
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        addi.d $a0, $zero, 102
+        ld.d $a1, $sp, 0
+        addi.d $sp, $sp, 8
+        slt $a0, $a0, $a1
+        xori $a0, $a0, 1
+L71:
+        beqz $a0, L69
+        ld.d $a0, $fp, -24
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        addi.d $a0, $zero, 87
+        ld.d $a1, $sp, 0
+        addi.d $sp, $sp, 8
+        sub.d $a0, $a1, $a0
+        st.d $a0, $fp, -32
+        b L70
+L69:
+        ld.d $a0, $fp, -24
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        addi.d $a0, $zero, 65
+        ld.d $a1, $sp, 0
+        addi.d $sp, $sp, 8
+        slt $a0, $a1, $a0
+        xori $a0, $a0, 1
+        beqz $a0, L74
+        ld.d $a0, $fp, -24
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        addi.d $a0, $zero, 70
+        ld.d $a1, $sp, 0
+        addi.d $sp, $sp, 8
+        slt $a0, $a0, $a1
+        xori $a0, $a0, 1
+L74:
+        beqz $a0, L72
+        ld.d $a0, $fp, -24
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        addi.d $a0, $zero, 55
+        ld.d $a1, $sp, 0
+        addi.d $sp, $sp, 8
+        sub.d $a0, $a1, $a0
+        st.d $a0, $fp, -32
+        b L73
+L72:
+        ld.d $a0, $fp, -24
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        addi.d $a0, $zero, 46
+        ld.d $a1, $sp, 0
+        addi.d $sp, $sp, 8
+        xor $a0, $a1, $a0
+        sltui $a0, $a0, 1
+        beqz $a0, L75
+        addi.d $a0, $zero, -1
+        move $sp, $fp
+        ld.d $fp, $sp, 0
+        ld.d $t0, $sp, 8
+        move $ra, $t0
+        addi.d $sp, $sp, 16
+        jr $ra
+L75:
+L73:
+L70:
+L67:
+        ld.d $a0, $fp, -32
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        addi.d $a0, $zero, 0
+        ld.d $a1, $sp, 0
+        addi.d $sp, $sp, 8
+        slt $a0, $a1, $a0
+        xori $a0, $a0, 1
+        beqz $a0, L77
+        ld.d $a0, $fp, -8
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        addi.d $a0, $zero, 16
+        ld.d $a1, $sp, 0
+        addi.d $sp, $sp, 8
+        mul.d $a0, $a1, $a0
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        ld.d $a0, $fp, -32
+        ld.d $a1, $sp, 0
+        addi.d $sp, $sp, 8
+        add.d $a0, $a1, $a0
+        st.d $a0, $fp, -8
+        ld.d $a0, $fp, -16
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        addi.d $a0, $zero, 1
+        ld.d $a1, $sp, 0
+        addi.d $sp, $sp, 8
+        add.d $a0, $a1, $a0
+        st.d $a0, $fp, -16
+L77:
+        b L62
+L63:
+        ld.d $a0, $fp, -8
+        move $sp, $fp
+        ld.d $fp, $sp, 0
+        ld.d $t0, $sp, 8
+        move $ra, $t0
+        addi.d $sp, $sp, 16
+        jr $ra
+        addi.d $a0, $zero, 0
+        move $sp, $fp
+        ld.d $fp, $sp, 0
+        ld.d $t0, $sp, 8
+        move $ra, $t0
+        addi.d $sp, $sp, 16
+        jr $ra
+f_load:
+        addi.d $sp, $sp, -16
+        move $t0, $ra
+        st.d $t0, $sp, 8
+        st.d $fp, $sp, 0
+        move $fp, $sp
+        addi.d $sp, $sp, -56
+        lu12i.w $a0, 0x40
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        addi.d $a0, $zero, 256
+        ld.d $a1, $sp, 0
+        addi.d $sp, $sp, 8
+        slt $a0, $a1, $a0
+        beqz $a0, L79
+        bl f_room
+        move $sp, $fp
+        ld.d $fp, $sp, 0
+        ld.d $t0, $sp, 8
+        move $ra, $t0
+        addi.d $sp, $sp, 16
+        jr $ra
+L79:
+        bl f_free_place
+        st.d $a0, $fp, -8
+        addi.d $a0, $zero, 72
+        st.d $a0, $fp, -16
+        la.pcrel $a0, s_24
+        
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        bl f_say
+        addi.d $sp, $sp, 8
+        addi.d $a0, $zero, 0
+        st.d $a0, $fp, -24
+L81:
+        ld.d $a0, $fp, -24
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        ld.d $a0, $fp, -16
+        ld.d $a1, $sp, 0
+        addi.d $sp, $sp, 8
+        slt $a0, $a1, $a0
+        beqz $a0, L82
+        bl f_hexin
+        st.d $a0, $fp, -56
+        ld.d $a0, $fp, -56
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        addi.d $a0, $zero, 0
+        ld.d $a1, $sp, 0
+        addi.d $sp, $sp, 8
+        slt $a0, $a1, $a0
+        beqz $a0, L83
+        la.pcrel $a0, s_25
+        
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        bl f_say
+        addi.d $sp, $sp, 8
+        addi.d $a0, $zero, 0
+        move $sp, $fp
+        ld.d $fp, $sp, 0
+        ld.d $t0, $sp, 8
+        move $ra, $t0
+        addi.d $sp, $sp, 16
+        jr $ra
+L83:
+        ld.d $a0, $fp, -8
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        ld.d $a0, $fp, -24
+        ld.d $a1, $sp, 0
+        addi.d $sp, $sp, 8
+        add.d $a0, $a1, $a0
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        ld.d $a0, $fp, -56
+        ld.d $a1, $sp, 0
+        addi.d $sp, $sp, 8
+        st.b $a0, $a1, 0
+        ld.d $a0, $fp, -24
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        addi.d $a0, $zero, 1
+        ld.d $a1, $sp, 0
+        addi.d $sp, $sp, 8
+        add.d $a0, $a1, $a0
+        st.d $a0, $fp, -24
+        b L81
+L82:
+        ld.d $a0, $fp, -8
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        addi.d $a0, $zero, 8
+        ld.d $a1, $sp, 0
+        addi.d $sp, $sp, 8
+        add.d $a0, $a1, $a0
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        addi.d $a0, $zero, 8
+        ld.d $a1, $sp, 0
+        addi.d $sp, $sp, 8
+        add.d $a0, $a1, $a0
+        ld.d $a0, $a0, 0
+        st.d $a0, $fp, -32
+        ld.d $a0, $fp, -8
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        addi.d $a0, $zero, 8
+        ld.d $a1, $sp, 0
+        addi.d $sp, $sp, 8
+        add.d $a0, $a1, $a0
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        addi.d $a0, $zero, 16
+        ld.d $a1, $sp, 0
+        addi.d $sp, $sp, 8
+        add.d $a0, $a1, $a0
+        ld.d $a0, $a0, 0
+        st.d $a0, $fp, -40
+        ld.d $a0, $fp, -8
+        ld.bu $a0, $a0, 0
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        addi.d $a0, $zero, 79
+        ld.d $a1, $sp, 0
+        addi.d $sp, $sp, 8
+        xor $a0, $a1, $a0
+        sltui $a0, $a0, 1
+        beqz $a0, L85
+        ld.d $a0, $fp, -8
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        addi.d $a0, $zero, 1
+        ld.d $a1, $sp, 0
+        addi.d $sp, $sp, 8
+        add.d $a0, $a1, $a0
+        ld.bu $a0, $a0, 0
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        addi.d $a0, $zero, 77
+        ld.d $a1, $sp, 0
+        addi.d $sp, $sp, 8
+        xor $a0, $a1, $a0
+        sltui $a0, $a0, 1
+        beqz $a0, L85
+        ld.d $a0, $fp, -8
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        addi.d $a0, $zero, 2
+        ld.d $a1, $sp, 0
+        addi.d $sp, $sp, 8
+        add.d $a0, $a1, $a0
+        ld.bu $a0, $a0, 0
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        addi.d $a0, $zero, 83
+        ld.d $a1, $sp, 0
+        addi.d $sp, $sp, 8
+        xor $a0, $a1, $a0
+        sltui $a0, $a0, 1
+        beqz $a0, L85
+        ld.d $a0, $fp, -8
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        addi.d $a0, $zero, 3
+        ld.d $a1, $sp, 0
+        addi.d $sp, $sp, 8
+        add.d $a0, $a1, $a0
+        ld.bu $a0, $a0, 0
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        addi.d $a0, $zero, 65
+        ld.d $a1, $sp, 0
+        addi.d $sp, $sp, 8
+        xor $a0, $a1, $a0
+        sltui $a0, $a0, 1
+        beqz $a0, L85
+        ld.d $a0, $fp, -8
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        addi.d $a0, $zero, 4
+        ld.d $a1, $sp, 0
+        addi.d $sp, $sp, 8
+        add.d $a0, $a1, $a0
+        ld.bu $a0, $a0, 0
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        addi.d $a0, $zero, 8
+        ld.d $a1, $sp, 0
+        addi.d $sp, $sp, 8
+        xor $a0, $a1, $a0
+        sltui $a0, $a0, 1
+L85:
+        st.d $a0, $fp, -48
+        ld.d $a0, $fp, -48
+        beqz $a0, L86
+        ld.d $a0, $fp, -8
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        addi.d $a0, $zero, 8
+        ld.d $a1, $sp, 0
+        addi.d $sp, $sp, 8
+        add.d $a0, $a1, $a0
+        ld.d $a0, $a0, 0
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        ld.d $a0, $fp, -8
+        ld.d $a1, $sp, 0
+        addi.d $sp, $sp, 8
+        xor $a0, $a1, $a0
+        sltui $a0, $a0, 1
+        beqz $a0, L86
+        ld.d $a0, $fp, -32
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        ld.d $a0, $fp, -16
+        ld.d $a1, $sp, 0
+        addi.d $sp, $sp, 8
+        slt $a0, $a1, $a0
+        xori $a0, $a0, 1
+        beqz $a0, L86
+        ld.d $a0, $fp, -40
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        ld.d $a0, $fp, -32
+        ld.d $a1, $sp, 0
+        addi.d $sp, $sp, 8
+        slt $a0, $a1, $a0
+        xori $a0, $a0, 1
+        beqz $a0, L86
+        ld.d $a0, $fp, -40
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        la.pcrel $a0, b_SLOTS
+        
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        lu12i.w $a0, 0x40
+        ld.d $a1, $sp, 0
+        addi.d $sp, $sp, 8
+        add.d $a0, $a1, $a0
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        ld.d $a0, $fp, -8
+        ld.d $a1, $sp, 0
+        addi.d $sp, $sp, 8
+        sub.d $a0, $a1, $a0
+        ld.d $a1, $sp, 0
+        addi.d $sp, $sp, 8
+        slt $a0, $a0, $a1
+        xori $a0, $a0, 1
+        beqz $a0, L86
+        la.pcrel $t0, g_COUNT
+        
+        ld.d $a0, $t0, 0
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        addi.d $a0, $zero, 16
+        ld.d $a1, $sp, 0
+        addi.d $sp, $sp, 8
+        slt $a0, $a1, $a0
+L86:
+        st.d $a0, $fp, -48
+L87:
+        bl f_hexin
+        st.d $a0, $fp, -56
+        ld.d $a0, $fp, -56
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        addi.d $a0, $zero, 0
+        ld.d $a1, $sp, 0
+        addi.d $sp, $sp, 8
+        slt $a0, $a1, $a0
+        beqz $a0, L89
+        b L88
+L89:
+        ld.d $a0, $fp, -48
+        beqz $a0, L93
+        ld.d $a0, $fp, -24
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        ld.d $a0, $fp, -32
+        ld.d $a1, $sp, 0
+        addi.d $sp, $sp, 8
+        slt $a0, $a1, $a0
+L93:
+        beqz $a0, L91
+        ld.d $a0, $fp, -8
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        ld.d $a0, $fp, -24
+        ld.d $a1, $sp, 0
+        addi.d $sp, $sp, 8
+        add.d $a0, $a1, $a0
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        ld.d $a0, $fp, -56
+        ld.d $a1, $sp, 0
+        addi.d $sp, $sp, 8
+        st.b $a0, $a1, 0
+L91:
+        ld.d $a0, $fp, -24
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        addi.d $a0, $zero, 1
+        ld.d $a1, $sp, 0
+        addi.d $sp, $sp, 8
+        add.d $a0, $a1, $a0
+        st.d $a0, $fp, -24
+        b L87
+L88:
+        ld.d $a0, $fp, -48
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        addi.d $a0, $zero, 0
+        ld.d $a1, $sp, 0
+        addi.d $sp, $sp, 8
+        xor $a0, $a1, $a0
+        sltui $a0, $a0, 1
+        bnez $a0, L96
+        ld.d $a0, $fp, -24
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        ld.d $a0, $fp, -32
+        ld.d $a1, $sp, 0
+        addi.d $sp, $sp, 8
+        xor $a0, $a1, $a0
+        sltu $a0, $zero, $a0
+L96:
+        beqz $a0, L94
+        la.pcrel $a0, s_26
+        
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        bl f_say
+        addi.d $sp, $sp, 8
+        addi.d $a0, $zero, 0
+        move $sp, $fp
+        ld.d $fp, $sp, 0
+        ld.d $t0, $sp, 8
+        move $ra, $t0
+        addi.d $sp, $sp, 16
+        jr $ra
+L94:
+L97:
+        ld.d $a0, $fp, -24
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        ld.d $a0, $fp, -40
+        ld.d $a1, $sp, 0
+        addi.d $sp, $sp, 8
+        slt $a0, $a1, $a0
+        beqz $a0, L98
+        ld.d $a0, $fp, -8
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        ld.d $a0, $fp, -24
+        ld.d $a1, $sp, 0
+        addi.d $sp, $sp, 8
+        add.d $a0, $a1, $a0
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        addi.d $a0, $zero, 0
+        ld.d $a1, $sp, 0
+        addi.d $sp, $sp, 8
+        st.b $a0, $a1, 0
+        ld.d $a0, $fp, -24
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        addi.d $a0, $zero, 1
+        ld.d $a1, $sp, 0
+        addi.d $sp, $sp, 8
+        add.d $a0, $a1, $a0
+        st.d $a0, $fp, -24
+        b L97
+L98:
+        ld.d $a0, $fp, -8
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        addi.d $a0, $zero, 8
+        ld.d $a1, $sp, 0
+        addi.d $sp, $sp, 8
+        add.d $a0, $a1, $a0
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        addi.d $a0, $zero, 32
+        ld.d $a1, $sp, 0
+        addi.d $sp, $sp, 8
+        add.d $a0, $a1, $a0
+        ld.d $a0, $a0, 0
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        ld.d $a0, $fp, -8
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        addi.d $a0, $zero, 8
+        ld.d $a1, $sp, 0
+        addi.d $sp, $sp, 8
+        add.d $a0, $a1, $a0
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        addi.d $a0, $zero, 40
+        ld.d $a1, $sp, 0
+        addi.d $sp, $sp, 8
+        add.d $a0, $a1, $a0
+        ld.d $a0, $a0, 0
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        ld.d $a0, $fp, -8
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        addi.d $a0, $zero, 8
+        ld.d $a1, $sp, 0
+        addi.d $sp, $sp, 8
+        add.d $a0, $a1, $a0
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        addi.d $a0, $zero, 48
+        ld.d $a1, $sp, 0
+        addi.d $sp, $sp, 8
+        add.d $a0, $a1, $a0
+        ld.d $a0, $a0, 0
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        ld.d $a0, $fp, -8
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        addi.d $a0, $zero, 8
+        ld.d $a1, $sp, 0
+        addi.d $sp, $sp, 8
+        add.d $a0, $a1, $a0
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        addi.d $a0, $zero, 56
+        ld.d $a1, $sp, 0
+        addi.d $sp, $sp, 8
+        add.d $a0, $a1, $a0
+        ld.d $a0, $a0, 0
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        ld.d $a0, $fp, -8
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        addi.d $a0, $zero, 8
+        ld.d $a1, $sp, 0
+        addi.d $sp, $sp, 8
+        add.d $a0, $a1, $a0
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        addi.d $a0, $zero, 24
+        ld.d $a1, $sp, 0
+        addi.d $sp, $sp, 8
+        add.d $a0, $a1, $a0
+        ld.d $a0, $a0, 0
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        bl f_put
+        addi.d $sp, $sp, 40
+        ld.d $a0, $fp, -8
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        ld.d $a0, $fp, -40
+        ld.d $a1, $sp, 0
+        addi.d $sp, $sp, 8
+        add.d $a0, $a1, $a0
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        la.pcrel $a0, b_SLOTS
+        
+        ld.d $a1, $sp, 0
+        addi.d $sp, $sp, 8
+        sub.d $a0, $a1, $a0
+        la.pcrel $t0, g_USED
+        
+        st.d $a0, $t0, 0
+        la.pcrel $a0, s_27
+        
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        bl f_puts
+        addi.d $sp, $sp, 8
+        ld.d $a0, $fp, -8
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        addi.d $a0, $zero, 8
+        ld.d $a1, $sp, 0
+        addi.d $sp, $sp, 8
+        add.d $a0, $a1, $a0
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        addi.d $a0, $zero, 32
+        ld.d $a1, $sp, 0
+        addi.d $sp, $sp, 8
+        add.d $a0, $a1, $a0
+        ld.d $a0, $a0, 0
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        bl f_puts
+        addi.d $sp, $sp, 8
+        la.pcrel $a0, s_28
+        
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        bl f_puts
+        addi.d $sp, $sp, 8
+        ld.d $a0, $fp, -32
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        bl f_putn
+        addi.d $sp, $sp, 8
+        la.pcrel $a0, s_29
+        
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        bl f_say
+        addi.d $sp, $sp, 8
+        addi.d $a0, $zero, 0
+        move $sp, $fp
+        ld.d $fp, $sp, 0
+        ld.d $t0, $sp, 8
+        move $ra, $t0
+        addi.d $sp, $sp, 16
+        jr $ra
+        addi.d $a0, $zero, 0
+        move $sp, $fp
+        ld.d $fp, $sp, 0
+        ld.d $t0, $sp, 8
+        move $ra, $t0
+        addi.d $sp, $sp, 16
+        jr $ra
 f_listing:
         addi.d $sp, $sp, -16
         move $t0, $ra
@@ -1645,7 +2490,7 @@ f_listing:
         
         ld.d $a0, $t0, 0
         st.d $a0, $fp, -24
-L60:
+L99:
         ld.d $a0, $fp, -8
         addi.d $sp, $sp, -8
         st.d $a0, $sp, 0
@@ -1653,7 +2498,7 @@ L60:
         ld.d $a1, $sp, 0
         addi.d $sp, $sp, 8
         slt $a0, $a1, $a0
-        beqz $a0, L62
+        beqz $a0, L101
         la.pcrel $a0, b_CAB
         
         addi.d $sp, $sp, -8
@@ -1675,7 +2520,7 @@ L60:
         addi.d $sp, $sp, 8
         add.d $a0, $a1, $a0
         st.d $a0, $fp, -16
-        la.pcrel $a0, s_20
+        la.pcrel $a0, s_30
         
         addi.d $sp, $sp, -8
         st.d $a0, $sp, 0
@@ -1717,7 +2562,7 @@ L60:
         st.d $a0, $sp, 0
         bl f_say
         addi.d $sp, $sp, 8
-L61:
+L100:
         ld.d $a0, $fp, -8
         addi.d $sp, $sp, -8
         st.d $a0, $sp, 0
@@ -1726,8 +2571,8 @@ L61:
         addi.d $sp, $sp, 8
         add.d $a0, $a1, $a0
         st.d $a0, $fp, -8
-        b L60
-L62:
+        b L99
+L101:
         addi.d $a0, $zero, 0
         move $sp, $fp
         ld.d $fp, $sp, 0
@@ -1749,7 +2594,7 @@ f_selftest:
         st.d $fp, $sp, 0
         move $fp, $sp
         addi.d $sp, $sp, -24
-        la.pcrel $a0, s_21
+        la.pcrel $a0, s_31
         
         addi.d $sp, $sp, -8
         st.d $a0, $sp, 0
@@ -1761,7 +2606,7 @@ f_selftest:
         
         ld.d $a0, $t0, 0
         st.d $a0, $fp, -24
-L63:
+L102:
         ld.d $a0, $fp, -8
         addi.d $sp, $sp, -8
         st.d $a0, $sp, 0
@@ -1769,7 +2614,7 @@ L63:
         ld.d $a1, $sp, 0
         addi.d $sp, $sp, 8
         slt $a0, $a1, $a0
-        beqz $a0, L65
+        beqz $a0, L104
         la.pcrel $a0, b_CAB
         
         addi.d $sp, $sp, -8
@@ -1806,12 +2651,12 @@ L63:
         addi.d $sp, $sp, 8
         xor $a0, $a1, $a0
         sltu $a0, $zero, $a0
-        beqz $a0, L68
+        beqz $a0, L107
         ld.d $a0, $fp, -16
         ld.d $a0, $a0, 0
         addi.d $sp, $sp, -8
         st.d $a0, $sp, 0
-        la.pcrel $a0, s_22
+        la.pcrel $a0, s_32
         
         addi.d $sp, $sp, -8
         st.d $a0, $sp, 0
@@ -1824,9 +2669,9 @@ L63:
         addi.d $sp, $sp, 8
         xor $a0, $a1, $a0
         sltui $a0, $a0, 1
-L68:
-        beqz $a0, L66
-        la.pcrel $a0, s_20
+L107:
+        beqz $a0, L105
+        la.pcrel $a0, s_30
         
         addi.d $sp, $sp, -8
         st.d $a0, $sp, 0
@@ -1844,14 +2689,14 @@ L68:
         ld.d $a0, $fp, -16
         addi.d $sp, $sp, -8
         st.d $a0, $sp, 0
-        la.pcrel $a0, s_23
+        la.pcrel $a0, s_33
         
         addi.d $sp, $sp, -8
         st.d $a0, $sp, 0
         bl f_run
         addi.d $sp, $sp, 16
-L66:
-L64:
+L105:
+L103:
         ld.d $a0, $fp, -8
         addi.d $sp, $sp, -8
         st.d $a0, $sp, 0
@@ -1860,8 +2705,8 @@ L64:
         addi.d $sp, $sp, 8
         add.d $a0, $a1, $a0
         st.d $a0, $fp, -8
-        b L63
-L65:
+        b L102
+L104:
         addi.d $a0, $zero, 0
         move $sp, $fp
         ld.d $fp, $sp, 0
@@ -1885,7 +2730,7 @@ f_readline:
         addi.d $sp, $sp, -16
         addi.d $a0, $zero, 0
         st.d $a0, $fp, -8
-L69:
+L108:
         bl f___getc
         st.d $a0, $fp, -16
         ld.d $a0, $fp, -16
@@ -1895,9 +2740,9 @@ L69:
         ld.d $a1, $sp, 0
         addi.d $sp, $sp, 8
         slt $a0, $a1, $a0
-        beqz $a0, L71
-        b L69
-L71:
+        beqz $a0, L110
+        b L108
+L110:
         ld.d $a0, $fp, -16
         addi.d $sp, $sp, -8
         st.d $a0, $sp, 0
@@ -1906,9 +2751,9 @@ L71:
         addi.d $sp, $sp, 8
         xor $a0, $a1, $a0
         sltui $a0, $a0, 1
-        beqz $a0, L73
-        b L70
-L73:
+        beqz $a0, L112
+        b L109
+L112:
         ld.d $a0, $fp, -16
         addi.d $sp, $sp, -8
         st.d $a0, $sp, 0
@@ -1917,7 +2762,7 @@ L73:
         addi.d $sp, $sp, 8
         xor $a0, $a1, $a0
         sltui $a0, $a0, 1
-        bnez $a0, L77
+        bnez $a0, L116
         ld.d $a0, $fp, -16
         addi.d $sp, $sp, -8
         st.d $a0, $sp, 0
@@ -1926,8 +2771,8 @@ L73:
         addi.d $sp, $sp, 8
         xor $a0, $a1, $a0
         sltui $a0, $a0, 1
-L77:
-        beqz $a0, L75
+L116:
+        beqz $a0, L114
         ld.d $a0, $fp, -8
         addi.d $sp, $sp, -8
         st.d $a0, $sp, 0
@@ -1935,7 +2780,7 @@ L77:
         ld.d $a1, $sp, 0
         addi.d $sp, $sp, 8
         slt $a0, $a0, $a1
-        beqz $a0, L78
+        beqz $a0, L117
         ld.d $a0, $fp, -8
         addi.d $sp, $sp, -8
         st.d $a0, $sp, 0
@@ -1959,9 +2804,9 @@ L77:
         st.d $a0, $sp, 0
         bl f___putc
         addi.d $sp, $sp, 8
-L78:
-        b L69
-L75:
+L117:
+        b L108
+L114:
         ld.d $a0, $fp, -16
         addi.d $sp, $sp, -8
         st.d $a0, $sp, 0
@@ -1970,7 +2815,7 @@ L75:
         addi.d $sp, $sp, 8
         slt $a0, $a1, $a0
         xori $a0, $a0, 1
-        beqz $a0, L82
+        beqz $a0, L121
         ld.d $a0, $fp, -8
         addi.d $sp, $sp, -8
         st.d $a0, $sp, 0
@@ -1978,8 +2823,8 @@ L75:
         ld.d $a1, $sp, 0
         addi.d $sp, $sp, 8
         slt $a0, $a1, $a0
-L82:
-        beqz $a0, L80
+L121:
+        beqz $a0, L119
         la.pcrel $a0, b_LINE
         
         addi.d $sp, $sp, -8
@@ -2007,9 +2852,9 @@ L82:
         st.d $a0, $sp, 0
         bl f___putc
         addi.d $sp, $sp, 8
-L80:
-        b L69
-L70:
+L119:
+        b L108
+L109:
         la.pcrel $a0, b_LINE
         
         addi.d $sp, $sp, -8
@@ -2049,7 +2894,7 @@ f_command:
         la.pcrel $a0, b_LINE
         
         st.d $a0, $fp, -8
-L83:
+L122:
         ld.d $a0, $fp, -8
         ld.bu $a0, $a0, 0
         addi.d $sp, $sp, -8
@@ -2059,7 +2904,7 @@ L83:
         addi.d $sp, $sp, 8
         xor $a0, $a1, $a0
         sltu $a0, $zero, $a0
-        beqz $a0, L85
+        beqz $a0, L124
         ld.d $a0, $fp, -8
         ld.bu $a0, $a0, 0
         addi.d $sp, $sp, -8
@@ -2069,8 +2914,8 @@ L83:
         addi.d $sp, $sp, 8
         xor $a0, $a1, $a0
         sltu $a0, $zero, $a0
-L85:
-        beqz $a0, L84
+L124:
+        beqz $a0, L123
         ld.d $a0, $fp, -8
         addi.d $sp, $sp, -8
         st.d $a0, $sp, 0
@@ -2079,8 +2924,8 @@ L85:
         addi.d $sp, $sp, 8
         add.d $a0, $a1, $a0
         st.d $a0, $fp, -8
-        b L83
-L84:
+        b L122
+L123:
         ld.d $a0, $fp, -8
         ld.bu $a0, $a0, 0
         addi.d $sp, $sp, -8
@@ -2090,7 +2935,7 @@ L84:
         addi.d $sp, $sp, 8
         xor $a0, $a1, $a0
         sltui $a0, $a0, 1
-        beqz $a0, L86
+        beqz $a0, L125
         ld.d $a0, $fp, -8
         addi.d $sp, $sp, -8
         st.d $a0, $sp, 0
@@ -2106,7 +2951,7 @@ L84:
         addi.d $sp, $sp, 8
         add.d $a0, $a1, $a0
         st.d $a0, $fp, -8
-L88:
+L127:
         ld.d $a0, $fp, -8
         ld.bu $a0, $a0, 0
         addi.d $sp, $sp, -8
@@ -2116,7 +2961,7 @@ L88:
         addi.d $sp, $sp, 8
         xor $a0, $a1, $a0
         sltui $a0, $a0, 1
-        beqz $a0, L89
+        beqz $a0, L128
         ld.d $a0, $fp, -8
         addi.d $sp, $sp, -8
         st.d $a0, $sp, 0
@@ -2125,9 +2970,9 @@ L88:
         addi.d $sp, $sp, 8
         add.d $a0, $a1, $a0
         st.d $a0, $fp, -8
-        b L88
-L89:
-L86:
+        b L127
+L128:
+L125:
         la.pcrel $a0, b_LINE
         
         ld.bu $a0, $a0, 0
@@ -2138,7 +2983,7 @@ L86:
         addi.d $sp, $sp, 8
         xor $a0, $a1, $a0
         sltui $a0, $a0, 1
-        beqz $a0, L90
+        beqz $a0, L129
         addi.d $a0, $zero, 1
         move $sp, $fp
         ld.d $fp, $sp, 0
@@ -2146,121 +2991,7 @@ L86:
         move $ra, $t0
         addi.d $sp, $sp, 16
         jr $ra
-L90:
-        la.pcrel $a0, b_LINE
-        
-        addi.d $sp, $sp, -8
-        st.d $a0, $sp, 0
-        la.pcrel $a0, s_24
-        
-        addi.d $sp, $sp, -8
-        st.d $a0, $sp, 0
-        bl f_same
-        addi.d $sp, $sp, 16
-        beqz $a0, L92
-        la.pcrel $a0, s_25
-        
-        addi.d $sp, $sp, -8
-        st.d $a0, $sp, 0
-        bl f_say
-        addi.d $sp, $sp, 8
-        la.pcrel $a0, s_26
-        
-        addi.d $sp, $sp, -8
-        st.d $a0, $sp, 0
-        bl f_say
-        addi.d $sp, $sp, 8
-        la.pcrel $a0, s_27
-        
-        addi.d $sp, $sp, -8
-        st.d $a0, $sp, 0
-        bl f_say
-        addi.d $sp, $sp, 8
-        la.pcrel $a0, s_28
-        
-        addi.d $sp, $sp, -8
-        st.d $a0, $sp, 0
-        bl f_say
-        addi.d $sp, $sp, 8
-        la.pcrel $a0, s_29
-        
-        addi.d $sp, $sp, -8
-        st.d $a0, $sp, 0
-        bl f_say
-        addi.d $sp, $sp, 8
-        la.pcrel $a0, s_30
-        
-        addi.d $sp, $sp, -8
-        st.d $a0, $sp, 0
-        bl f_say
-        addi.d $sp, $sp, 8
-        addi.d $a0, $zero, 1
-        move $sp, $fp
-        ld.d $fp, $sp, 0
-        ld.d $t0, $sp, 8
-        move $ra, $t0
-        addi.d $sp, $sp, 16
-        jr $ra
-L92:
-        la.pcrel $a0, b_LINE
-        
-        addi.d $sp, $sp, -8
-        st.d $a0, $sp, 0
-        la.pcrel $a0, s_31
-        
-        addi.d $sp, $sp, -8
-        st.d $a0, $sp, 0
-        bl f_same
-        addi.d $sp, $sp, 16
-        beqz $a0, L94
-        bl f_listing
-        addi.d $a0, $zero, 1
-        move $sp, $fp
-        ld.d $fp, $sp, 0
-        ld.d $t0, $sp, 8
-        move $ra, $t0
-        addi.d $sp, $sp, 16
-        jr $ra
-L94:
-        la.pcrel $a0, b_LINE
-        
-        addi.d $sp, $sp, -8
-        st.d $a0, $sp, 0
-        la.pcrel $a0, s_32
-        
-        addi.d $sp, $sp, -8
-        st.d $a0, $sp, 0
-        bl f_same
-        addi.d $sp, $sp, 16
-        beqz $a0, L96
-        bl f_selftest
-        addi.d $a0, $zero, 1
-        move $sp, $fp
-        ld.d $fp, $sp, 0
-        ld.d $t0, $sp, 8
-        move $ra, $t0
-        addi.d $sp, $sp, 16
-        jr $ra
-L96:
-        la.pcrel $a0, b_LINE
-        
-        addi.d $sp, $sp, -8
-        st.d $a0, $sp, 0
-        la.pcrel $a0, s_33
-        
-        addi.d $sp, $sp, -8
-        st.d $a0, $sp, 0
-        bl f_same
-        addi.d $sp, $sp, 16
-        beqz $a0, L98
-        addi.d $a0, $zero, 0
-        move $sp, $fp
-        ld.d $fp, $sp, 0
-        ld.d $t0, $sp, 8
-        move $ra, $t0
-        addi.d $sp, $sp, 16
-        jr $ra
-L98:
+L129:
         la.pcrel $a0, b_LINE
         
         addi.d $sp, $sp, -8
@@ -2271,19 +3002,185 @@ L98:
         st.d $a0, $sp, 0
         bl f_same
         addi.d $sp, $sp, 16
-        bnez $a0, L102
+        beqz $a0, L131
+        la.pcrel $a0, s_35
+        
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        bl f_say
+        addi.d $sp, $sp, 8
+        la.pcrel $a0, s_36
+        
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        bl f_say
+        addi.d $sp, $sp, 8
+        la.pcrel $a0, s_37
+        
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        bl f_say
+        addi.d $sp, $sp, 8
+        la.pcrel $a0, s_38
+        
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        bl f_say
+        addi.d $sp, $sp, 8
+        la.pcrel $a0, s_39
+        
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        bl f_say
+        addi.d $sp, $sp, 8
+        la.pcrel $a0, s_40
+        
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        bl f_say
+        addi.d $sp, $sp, 8
+        la.pcrel $a0, s_41
+        
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        bl f_say
+        addi.d $sp, $sp, 8
+        la.pcrel $a0, s_42
+        
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        bl f_say
+        addi.d $sp, $sp, 8
+        addi.d $a0, $zero, 1
+        move $sp, $fp
+        ld.d $fp, $sp, 0
+        ld.d $t0, $sp, 8
+        move $ra, $t0
+        addi.d $sp, $sp, 16
+        jr $ra
+L131:
         la.pcrel $a0, b_LINE
         
         addi.d $sp, $sp, -8
         st.d $a0, $sp, 0
-        la.pcrel $a0, s_35
+        la.pcrel $a0, s_43
         
         addi.d $sp, $sp, -8
         st.d $a0, $sp, 0
         bl f_same
         addi.d $sp, $sp, 16
-L102:
-        beqz $a0, L100
+        beqz $a0, L133
+        bl f_listing
+        addi.d $a0, $zero, 1
+        move $sp, $fp
+        ld.d $fp, $sp, 0
+        ld.d $t0, $sp, 8
+        move $ra, $t0
+        addi.d $sp, $sp, 16
+        jr $ra
+L133:
+        la.pcrel $a0, b_LINE
+        
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        la.pcrel $a0, s_44
+        
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        bl f_same
+        addi.d $sp, $sp, 16
+        beqz $a0, L135
+        bl f_selftest
+        addi.d $a0, $zero, 1
+        move $sp, $fp
+        ld.d $fp, $sp, 0
+        ld.d $t0, $sp, 8
+        move $ra, $t0
+        addi.d $sp, $sp, 16
+        jr $ra
+L135:
+        la.pcrel $a0, b_LINE
+        
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        la.pcrel $a0, s_45
+        
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        bl f_same
+        addi.d $sp, $sp, 16
+        beqz $a0, L137
+        addi.d $a0, $zero, 0
+        move $sp, $fp
+        ld.d $fp, $sp, 0
+        ld.d $t0, $sp, 8
+        move $ra, $t0
+        addi.d $sp, $sp, 16
+        jr $ra
+L137:
+        la.pcrel $a0, b_LINE
+        
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        la.pcrel $a0, s_46
+        
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        bl f_same
+        addi.d $sp, $sp, 16
+        beqz $a0, L139
+        bl f_room
+        addi.d $a0, $zero, 1
+        move $sp, $fp
+        ld.d $fp, $sp, 0
+        ld.d $t0, $sp, 8
+        move $ra, $t0
+        addi.d $sp, $sp, 16
+        jr $ra
+L139:
+        la.pcrel $a0, b_LINE
+        
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        la.pcrel $a0, s_47
+        
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        bl f_same
+        addi.d $sp, $sp, 16
+        beqz $a0, L141
+        bl f_load
+        addi.d $a0, $zero, 1
+        move $sp, $fp
+        ld.d $fp, $sp, 0
+        ld.d $t0, $sp, 8
+        move $ra, $t0
+        addi.d $sp, $sp, 16
+        jr $ra
+L141:
+        la.pcrel $a0, b_LINE
+        
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        la.pcrel $a0, s_48
+        
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        bl f_same
+        addi.d $sp, $sp, 16
+        bnez $a0, L145
+        la.pcrel $a0, b_LINE
+        
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        la.pcrel $a0, s_49
+        
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        bl f_same
+        addi.d $sp, $sp, 16
+L145:
+        beqz $a0, L143
         ld.d $a0, $fp, -8
         addi.d $sp, $sp, -8
         st.d $a0, $sp, 0
@@ -2298,27 +3195,27 @@ L102:
         addi.d $sp, $sp, 8
         xor $a0, $a1, $a0
         sltui $a0, $a0, 1
-        beqz $a0, L103
-        la.pcrel $a0, s_36
+        beqz $a0, L146
+        la.pcrel $a0, s_50
         
         addi.d $sp, $sp, -8
         st.d $a0, $sp, 0
         bl f_say
         addi.d $sp, $sp, 8
-        b L104
-L103:
+        b L147
+L146:
         la.pcrel $a0, b_LINE
         
         addi.d $sp, $sp, -8
         st.d $a0, $sp, 0
-        la.pcrel $a0, s_35
+        la.pcrel $a0, s_49
         
         addi.d $sp, $sp, -8
         st.d $a0, $sp, 0
         bl f_same
         addi.d $sp, $sp, 16
-        beqz $a0, L105
-        la.pcrel $a0, s_37
+        beqz $a0, L148
+        la.pcrel $a0, s_51
         
         addi.d $sp, $sp, -8
         st.d $a0, $sp, 0
@@ -2330,7 +3227,7 @@ L103:
         st.d $a0, $sp, 0
         bl f_puts
         addi.d $sp, $sp, 8
-        la.pcrel $a0, s_38
+        la.pcrel $a0, s_52
         
         addi.d $sp, $sp, -8
         st.d $a0, $sp, 0
@@ -2348,7 +3245,7 @@ L103:
         st.d $a0, $sp, 0
         bl f_puts
         addi.d $sp, $sp, 8
-        la.pcrel $a0, s_39
+        la.pcrel $a0, s_53
         
         addi.d $sp, $sp, -8
         st.d $a0, $sp, 0
@@ -2366,8 +3263,8 @@ L103:
         st.d $a0, $sp, 0
         bl f_say
         addi.d $sp, $sp, 8
-        b L106
-L105:
+        b L149
+L148:
         ld.d $a0, $fp, -24
         addi.d $sp, $sp, -8
         st.d $a0, $sp, 0
@@ -2383,15 +3280,15 @@ L105:
         addi.d $sp, $sp, 8
         xor $a0, $a1, $a0
         sltui $a0, $a0, 1
-        beqz $a0, L107
-        la.pcrel $a0, s_40
+        beqz $a0, L150
+        la.pcrel $a0, s_54
         
         addi.d $sp, $sp, -8
         st.d $a0, $sp, 0
         bl f_say
         addi.d $sp, $sp, 8
-        b L108
-L107:
+        b L151
+L150:
         ld.d $a0, $fp, -24
         addi.d $sp, $sp, -8
         st.d $a0, $sp, 0
@@ -2404,9 +3301,9 @@ L107:
         st.d $a0, $sp, 0
         bl f_say
         addi.d $sp, $sp, 8
-L108:
-L106:
-L104:
+L151:
+L149:
+L147:
         addi.d $a0, $zero, 1
         move $sp, $fp
         ld.d $fp, $sp, 0
@@ -2414,7 +3311,7 @@ L104:
         move $ra, $t0
         addi.d $sp, $sp, 16
         jr $ra
-L100:
+L143:
         la.pcrel $a0, b_LINE
         
         st.d $a0, $fp, -16
@@ -2422,16 +3319,16 @@ L100:
         
         addi.d $sp, $sp, -8
         st.d $a0, $sp, 0
-        la.pcrel $a0, s_41
+        la.pcrel $a0, s_55
         
         addi.d $sp, $sp, -8
         st.d $a0, $sp, 0
         bl f_same
         addi.d $sp, $sp, 16
-        beqz $a0, L109
+        beqz $a0, L152
         ld.d $a0, $fp, -8
         st.d $a0, $fp, -16
-L111:
+L154:
         ld.d $a0, $fp, -8
         ld.bu $a0, $a0, 0
         addi.d $sp, $sp, -8
@@ -2441,7 +3338,7 @@ L111:
         addi.d $sp, $sp, 8
         xor $a0, $a1, $a0
         sltu $a0, $zero, $a0
-        beqz $a0, L113
+        beqz $a0, L156
         ld.d $a0, $fp, -8
         ld.bu $a0, $a0, 0
         addi.d $sp, $sp, -8
@@ -2451,8 +3348,8 @@ L111:
         addi.d $sp, $sp, 8
         xor $a0, $a1, $a0
         sltu $a0, $zero, $a0
-L113:
-        beqz $a0, L112
+L156:
+        beqz $a0, L155
         ld.d $a0, $fp, -8
         addi.d $sp, $sp, -8
         st.d $a0, $sp, 0
@@ -2461,8 +3358,8 @@ L113:
         addi.d $sp, $sp, 8
         add.d $a0, $a1, $a0
         st.d $a0, $fp, -8
-        b L111
-L112:
+        b L154
+L155:
         ld.d $a0, $fp, -8
         ld.bu $a0, $a0, 0
         addi.d $sp, $sp, -8
@@ -2472,7 +3369,7 @@ L112:
         addi.d $sp, $sp, 8
         xor $a0, $a1, $a0
         sltui $a0, $a0, 1
-        beqz $a0, L114
+        beqz $a0, L157
         ld.d $a0, $fp, -8
         addi.d $sp, $sp, -8
         st.d $a0, $sp, 0
@@ -2488,8 +3385,8 @@ L112:
         addi.d $sp, $sp, 8
         add.d $a0, $a1, $a0
         st.d $a0, $fp, -8
-L114:
-L109:
+L157:
+L152:
         ld.d $a0, $fp, -16
         addi.d $sp, $sp, -8
         st.d $a0, $sp, 0
@@ -2504,8 +3401,8 @@ L109:
         addi.d $sp, $sp, 8
         xor $a0, $a1, $a0
         sltui $a0, $a0, 1
-        beqz $a0, L116
-        la.pcrel $a0, s_42
+        beqz $a0, L159
+        la.pcrel $a0, s_56
         
         addi.d $sp, $sp, -8
         st.d $a0, $sp, 0
@@ -2518,7 +3415,7 @@ L109:
         move $ra, $t0
         addi.d $sp, $sp, 16
         jr $ra
-L116:
+L159:
         ld.d $a0, $fp, -24
         addi.d $sp, $sp, -8
         st.d $a0, $sp, 0
@@ -2547,40 +3444,19 @@ f_main:
         st.d $t0, $sp, 8
         st.d $fp, $sp, 0
         move $fp, $sp
-        la.pcrel $a0, s_43
+        la.pcrel $a0, s_57
         
         addi.d $sp, $sp, -8
         st.d $a0, $sp, 0
-        la.pcrel $a0, s_44
+        la.pcrel $a0, s_58
         
         addi.d $sp, $sp, -8
         st.d $a0, $sp, 0
-        la.pcrel $a0, s_45
+        la.pcrel $a0, s_59
         
         addi.d $sp, $sp, -8
         st.d $a0, $sp, 0
-        la.pcrel $a0, s_46
-        
-        addi.d $sp, $sp, -8
-        st.d $a0, $sp, 0
-        addi.d $a0, $zero, 0
-        addi.d $sp, $sp, -8
-        st.d $a0, $sp, 0
-        bl f_put
-        addi.d $sp, $sp, 40
-        la.pcrel $a0, s_47
-        
-        addi.d $sp, $sp, -8
-        st.d $a0, $sp, 0
-        la.pcrel $a0, s_44
-        
-        addi.d $sp, $sp, -8
-        st.d $a0, $sp, 0
-        la.pcrel $a0, s_48
-        
-        addi.d $sp, $sp, -8
-        st.d $a0, $sp, 0
-        la.pcrel $a0, s_49
+        la.pcrel $a0, s_60
         
         addi.d $sp, $sp, -8
         st.d $a0, $sp, 0
@@ -2589,15 +3465,36 @@ f_main:
         st.d $a0, $sp, 0
         bl f_put
         addi.d $sp, $sp, 40
-        la.pcrel $a0, s_50
+        la.pcrel $a0, s_61
         
         addi.d $sp, $sp, -8
         st.d $a0, $sp, 0
-        la.pcrel $a0, s_51
+        la.pcrel $a0, s_58
         
         addi.d $sp, $sp, -8
         st.d $a0, $sp, 0
-        la.pcrel $a0, s_52
+        la.pcrel $a0, s_62
+        
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        la.pcrel $a0, s_63
+        
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        addi.d $a0, $zero, 0
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        bl f_put
+        addi.d $sp, $sp, 40
+        la.pcrel $a0, s_64
+        
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        la.pcrel $a0, s_65
+        
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        la.pcrel $a0, s_66
         
         addi.d $sp, $sp, -8
         st.d $a0, $sp, 0
@@ -2610,15 +3507,15 @@ f_main:
         st.d $a0, $sp, 0
         bl f_put
         addi.d $sp, $sp, 40
-        la.pcrel $a0, s_53
+        la.pcrel $a0, s_67
         
         addi.d $sp, $sp, -8
         st.d $a0, $sp, 0
-        la.pcrel $a0, s_51
+        la.pcrel $a0, s_65
         
         addi.d $sp, $sp, -8
         st.d $a0, $sp, 0
-        la.pcrel $a0, s_54
+        la.pcrel $a0, s_68
         
         addi.d $sp, $sp, -8
         st.d $a0, $sp, 0
@@ -2631,15 +3528,15 @@ f_main:
         st.d $a0, $sp, 0
         bl f_put
         addi.d $sp, $sp, 40
-        la.pcrel $a0, s_55
+        la.pcrel $a0, s_69
         
         addi.d $sp, $sp, -8
         st.d $a0, $sp, 0
-        la.pcrel $a0, s_51
+        la.pcrel $a0, s_65
         
         addi.d $sp, $sp, -8
         st.d $a0, $sp, 0
-        la.pcrel $a0, s_56
+        la.pcrel $a0, s_70
         
         addi.d $sp, $sp, -8
         st.d $a0, $sp, 0
@@ -2652,15 +3549,15 @@ f_main:
         st.d $a0, $sp, 0
         bl f_put
         addi.d $sp, $sp, 40
-        la.pcrel $a0, s_57
+        la.pcrel $a0, s_71
         
         addi.d $sp, $sp, -8
         st.d $a0, $sp, 0
-        la.pcrel $a0, s_51
+        la.pcrel $a0, s_65
         
         addi.d $sp, $sp, -8
         st.d $a0, $sp, 0
-        la.pcrel $a0, s_58
+        la.pcrel $a0, s_72
         
         addi.d $sp, $sp, -8
         st.d $a0, $sp, 0
@@ -2673,15 +3570,15 @@ f_main:
         st.d $a0, $sp, 0
         bl f_put
         addi.d $sp, $sp, 40
-        la.pcrel $a0, s_59
+        la.pcrel $a0, s_73
         
         addi.d $sp, $sp, -8
         st.d $a0, $sp, 0
-        la.pcrel $a0, s_51
+        la.pcrel $a0, s_65
         
         addi.d $sp, $sp, -8
         st.d $a0, $sp, 0
-        la.pcrel $a0, s_60
+        la.pcrel $a0, s_74
         
         addi.d $sp, $sp, -8
         st.d $a0, $sp, 0
@@ -2694,15 +3591,15 @@ f_main:
         st.d $a0, $sp, 0
         bl f_put
         addi.d $sp, $sp, 40
-        la.pcrel $a0, s_61
+        la.pcrel $a0, s_75
         
         addi.d $sp, $sp, -8
         st.d $a0, $sp, 0
-        la.pcrel $a0, s_51
+        la.pcrel $a0, s_65
         
         addi.d $sp, $sp, -8
         st.d $a0, $sp, 0
-        la.pcrel $a0, s_62
+        la.pcrel $a0, s_76
         
         addi.d $sp, $sp, -8
         st.d $a0, $sp, 0
@@ -2715,15 +3612,15 @@ f_main:
         st.d $a0, $sp, 0
         bl f_put
         addi.d $sp, $sp, 40
-        la.pcrel $a0, s_63
+        la.pcrel $a0, s_77
         
         addi.d $sp, $sp, -8
         st.d $a0, $sp, 0
-        la.pcrel $a0, s_51
+        la.pcrel $a0, s_65
         
         addi.d $sp, $sp, -8
         st.d $a0, $sp, 0
-        la.pcrel $a0, s_64
+        la.pcrel $a0, s_78
         
         addi.d $sp, $sp, -8
         st.d $a0, $sp, 0
@@ -2736,15 +3633,15 @@ f_main:
         st.d $a0, $sp, 0
         bl f_put
         addi.d $sp, $sp, 40
-        la.pcrel $a0, s_22
-        
-        addi.d $sp, $sp, -8
-        st.d $a0, $sp, 0
-        la.pcrel $a0, s_51
+        la.pcrel $a0, s_32
         
         addi.d $sp, $sp, -8
         st.d $a0, $sp, 0
         la.pcrel $a0, s_65
+        
+        addi.d $sp, $sp, -8
+        st.d $a0, $sp, 0
+        la.pcrel $a0, s_79
         
         addi.d $sp, $sp, -8
         st.d $a0, $sp, 0
@@ -2758,7 +3655,7 @@ f_main:
         bl f_put
         addi.d $sp, $sp, 40
         bl f_nl
-        la.pcrel $a0, s_66
+        la.pcrel $a0, s_80
         
         addi.d $sp, $sp, -8
         st.d $a0, $sp, 0
@@ -2770,7 +3667,7 @@ f_main:
         st.d $a0, $sp, 0
         bl f_say
         addi.d $sp, $sp, 8
-        la.pcrel $a0, s_67
+        la.pcrel $a0, s_81
         
         addi.d $sp, $sp, -8
         st.d $a0, $sp, 0
@@ -2783,15 +3680,15 @@ f_main:
         st.d $a0, $sp, 0
         bl f_putn
         addi.d $sp, $sp, 8
-        la.pcrel $a0, s_68
+        la.pcrel $a0, s_82
         
         addi.d $sp, $sp, -8
         st.d $a0, $sp, 0
         bl f_say
         addi.d $sp, $sp, 8
         bl f_selftest
-L118:
-        la.pcrel $a0, s_69
+L161:
+        la.pcrel $a0, s_83
         
         addi.d $sp, $sp, -8
         st.d $a0, $sp, 0
@@ -2806,12 +3703,12 @@ L118:
         addi.d $sp, $sp, 8
         xor $a0, $a1, $a0
         sltui $a0, $a0, 1
-        beqz $a0, L120
-        b L119
-L120:
-        b L118
-L119:
-        la.pcrel $a0, s_70
+        beqz $a0, L163
+        b L162
+L163:
+        b L161
+L162:
+        la.pcrel $a0, s_84
         
         addi.d $sp, $sp, -8
         st.d $a0, $sp, 0
@@ -2874,106 +3771,134 @@ s_18:
 s_19:
         .ascii ", ~12 = "; .byte 0
 s_20:
-        .ascii "  "; .byte 0
+        .ascii "This machine runs code only from where nothing can be written: no object can come later."; .byte 0
 s_21:
-        .ascii "Self-test: every program of the cabinet is called."; .byte 0
+        .ascii "An object that comes now is to lie at "; .byte 0
 s_22:
-        .ascii "echo"; .byte 0
+        .ascii "; "; .byte 0
 s_23:
-        .byte 0
+        .ascii " bytes are free."; .byte 0
 s_24:
-        .ascii "help"; .byte 0
+        .ascii "Send the object: two hex letters a byte, a full stop after the last."; .byte 0
 s_25:
-        .ascii "list            the objects of the cabinet"; .byte 0
+        .ascii "That was too short to be an object."; .byte 0
 s_26:
-        .ascii "show NAME       the DATA of an object, if it is a text"; .byte 0
+        .ascii "Not taken: not an object made for this machine and this place (ask `room`), or the cabinet is full."; .byte 0
 s_27:
-        .ascii "meta NAME       its META"; .byte 0
+        .ascii "Taken into the cabinet: "; .byte 0
 s_28:
-        .ascii "NAME [text]     the object called through its socket (also: run NAME)"; .byte 0
+        .ascii ", "; .byte 0
 s_29:
-        .ascii "selftest        every program called"; .byte 0
+        .ascii " bytes."; .byte 0
 s_30:
-        .ascii "off             the machine stops"; .byte 0
+        .ascii "  "; .byte 0
 s_31:
-        .ascii "list"; .byte 0
+        .ascii "Self-test: every program of the cabinet is called."; .byte 0
 s_32:
-        .ascii "selftest"; .byte 0
+        .ascii "echo"; .byte 0
 s_33:
-        .ascii "off"; .byte 0
+        .byte 0
 s_34:
-        .ascii "show"; .byte 0
+        .ascii "help"; .byte 0
 s_35:
-        .ascii "meta"; .byte 0
+        .ascii "list            the objects of the cabinet"; .byte 0
 s_36:
-        .ascii "No such object in the cabinet."; .byte 0
+        .ascii "show NAME       the DATA of an object, if it is a text"; .byte 0
 s_37:
-        .ascii "name:"; .byte 0
+        .ascii "meta NAME       its META"; .byte 0
 s_38:
-        .ascii "  type:"; .byte 0
+        .ascii "NAME [text]     the object called through its socket (also: run NAME)"; .byte 0
 s_39:
-        .ascii "  what:"; .byte 0
+        .ascii "selftest        every program called"; .byte 0
 s_40:
-        .ascii "That object has no text as DATA (it is a program: type its name)."; .byte 0
+        .ascii "room            where an object that comes later is to lie"; .byte 0
 s_41:
-        .ascii "run"; .byte 0
+        .ascii "load            an object taken from the serial line into the cabinet"; .byte 0
 s_42:
-        .ascii "Not a word of the shell and not an object of the cabinet ('help' lists the words)."; .byte 0
+        .ascii "off             the machine stops"; .byte 0
 s_43:
-        .ascii "readme"; .byte 0
+        .ascii "list"; .byte 0
 s_44:
-        .ascii "text"; .byte 0
+        .ascii "selftest"; .byte 0
 s_45:
-        .ascii "what this is"; .byte 0
+        .ascii "off"; .byte 0
 s_46:
-        .ascii "The seed of NinuxOS: a cabinet of objects and a shell, from one source, on this machine."; .byte 0
+        .ascii "room"; .byte 0
 s_47:
-        .ascii "rules"; .byte 0
+        .ascii "load"; .byte 0
 s_48:
-        .ascii "the rules of the system"; .byte 0
+        .ascii "show"; .byte 0
 s_49:
-        .ascii "Objects, not files. Open by presumption. Nothing between the user and what the machine can do."; .byte 0
+        .ascii "meta"; .byte 0
 s_50:
-        .ascii "hello"; .byte 0
+        .ascii "No such object in the cabinet."; .byte 0
 s_51:
-        .ascii "app"; .byte 0
+        .ascii "name:"; .byte 0
 s_52:
-        .ascii "a greeting"; .byte 0
+        .ascii "  type:"; .byte 0
 s_53:
-        .ascii "primes"; .byte 0
+        .ascii "  what:"; .byte 0
 s_54:
-        .ascii "the primes below 100"; .byte 0
+        .ascii "That object has no text as DATA (it is a program: type its name)."; .byte 0
 s_55:
-        .ascii "fib"; .byte 0
+        .ascii "run"; .byte 0
 s_56:
-        .ascii "23 numbers of Fibonacci"; .byte 0
+        .ascii "Not a word of the shell and not an object of the cabinet ('help' lists the words)."; .byte 0
 s_57:
-        .ascii "total"; .byte 0
+        .ascii "readme"; .byte 0
 s_58:
-        .ascii "1 + 2 + ... + 100"; .byte 0
+        .ascii "text"; .byte 0
 s_59:
-        .ascii "hanoi"; .byte 0
+        .ascii "what this is"; .byte 0
 s_60:
-        .ascii "ten discs moved, the moves counted"; .byte 0
+        .ascii "The seed of NinuxOS: a cabinet of objects and a shell, from one source, on this machine."; .byte 0
 s_61:
-        .ascii "sort"; .byte 0
+        .ascii "rules"; .byte 0
 s_62:
-        .ascii "the letters of a text put in order"; .byte 0
+        .ascii "the rules of the system"; .byte 0
 s_63:
-        .ascii "bits"; .byte 0
+        .ascii "Objects, not files. Open by presumption. Nothing between the user and what the machine can do."; .byte 0
 s_64:
-        .ascii "the word of this machine and its arithmetic"; .byte 0
+        .ascii "hello"; .byte 0
 s_65:
-        .ascii "what was typed, said back"; .byte 0
+        .ascii "app"; .byte 0
 s_66:
-        .ascii "NinuxOS seed 0.1 - Functional Objects (DATA + META + SOCKETS) on "; .byte 0
+        .ascii "a greeting"; .byte 0
 s_67:
-        .ascii "Cabinet: "; .byte 0
+        .ascii "primes"; .byte 0
 s_68:
-        .ascii " objects. Type 'help'."; .byte 0
+        .ascii "the primes below 100"; .byte 0
 s_69:
-        .ascii "ninux> "; .byte 0
+        .ascii "fib"; .byte 0
 s_70:
+        .ascii "23 numbers of Fibonacci"; .byte 0
+s_71:
+        .ascii "total"; .byte 0
+s_72:
+        .ascii "1 + 2 + ... + 100"; .byte 0
+s_73:
+        .ascii "hanoi"; .byte 0
+s_74:
+        .ascii "ten discs moved, the moves counted"; .byte 0
+s_75:
+        .ascii "sort"; .byte 0
+s_76:
+        .ascii "the letters of a text put in order"; .byte 0
+s_77:
+        .ascii "bits"; .byte 0
+s_78:
+        .ascii "the word of this machine and its arithmetic"; .byte 0
+s_79:
+        .ascii "what was typed, said back"; .byte 0
+s_80:
+        .ascii "NinuxOS seed 0.2 - Functional Objects (DATA + META + SOCKETS) on "; .byte 0
+s_81:
+        .ascii "Cabinet: "; .byte 0
+s_82:
+        .ascii " objects. Type 'help'."; .byte 0
+s_83:
+        .ascii "ninux> "; .byte 0
+s_84:
         .ascii "The machine stops."; .byte 0
         .balign 8
 load_end:
@@ -2982,7 +3907,9 @@ load_end:
 b_CAB: .skip 640
 b_LINE: .skip 80
 b_WORK: .skip 32
+b_SLOTS: .skip 262144
 g_COUNT: .skip 8
 g_MOVES: .skip 8
+g_USED: .skip 8
 boot_stack: .skip 65536
 boot_stack_top: .skip 0

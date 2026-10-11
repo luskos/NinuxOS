@@ -165,11 +165,14 @@ def encode(m, ops, bits):
     raise ValueError('an instruction this back does not pack: %s %r' % (m, ops))
 
 
-def own_bytes(items, bits):
-    """the image, packed here: what nasm -f bin makes of the NASM text, without NASM"""
+def own_bytes(items, bits, load=LOAD, asm=None):
+    """the image, packed here: what nasm -f bin makes of the NASM text, without NASM
+    (asm: a list that is given the places, for who wants them)"""
     import struct
     from . import base
-    a = base.Asm(LOAD)
+    a = base.Asm(load)
+    if asm is not None:
+        asm.append(a)
     in_bss = False
     for it in items:
         k = it[0]
@@ -251,12 +254,14 @@ class X86:
         self.image_name = 'seed.bin'
         self.syntaxes = SYNTAXES
         self.heap = 24000               # bytes the full PyTon may take for its values (base.Back says the same)
+        self.room = 0x40000             # bytes the seed keeps for objects that come later
+        self.big = False
 
     def qemu(self, image):
         return ['qemu-system-x86_64' if self.bits == 64 else 'qemu-system-i386', '-kernel', image, '-m', '64M']
 
     # ---- the steps to instructions
-    def lines(self, p):
+    def lines(self, p, as_object=False):
         w = self.w
         r = REG[w]
         a, b, c, d, sp, bp = R(r['a']), R(r['b']), R(r['c']), R(r['d']), R(r['sp']), R(r['bp'])
@@ -268,13 +273,14 @@ class X86:
 
         def label(n):
             out.append(('label', n))
-        out.append(('dd', [0x1BADB002, 0x00010000, (-(0x1BADB002 + 0x00010000)) & 0xFFFFFFFF, 'mb_header', 'mb_header',
-                           'load_end', 'bss_end', 'boot'], 'mb_header'))
-        label('boot')
-        if self.bits == 64:
-            out.append(('bytes', STUB64_BYTES, 'to long mode: page tables for the first gigabyte, then 64 bits'))
-        ins('mov', sp, L('boot_stack_top'))
-        ins('call', J('f___start'))
+        if not as_object:               # an object is called by the seed: no table, no start, no stack of its own
+            out.append(('dd', [0x1BADB002, 0x00010000, (-(0x1BADB002 + 0x00010000)) & 0xFFFFFFFF, 'mb_header', 'mb_header',
+                               'load_end', 'bss_end', 'boot'], 'mb_header'))
+            label('boot')
+            if self.bits == 64:
+                out.append(('bytes', STUB64_BYTES, 'to long mode: page tables for the first gigabyte, then 64 bits'))
+            ins('mov', sp, L('boot_stack_top'))
+            ins('call', J('f___start'))
         label('halted')
         ins('hlt')
         ins('jmp', J('halted'))
@@ -415,8 +421,9 @@ class X86:
             out.append(('zero', lab, (size + w - 1) & ~(w - 1)))
         for lab, _ in p.globals:
             out.append(('zero', lab, w))
-        out.append(('zero', 'boot_stack', 0x10000))
-        label('boot_stack_top')
+        if not as_object:
+            out.append(('zero', 'boot_stack', 0x10000))
+            label('boot_stack_top')
         label('bss_end')
         return out
 
@@ -570,6 +577,14 @@ class X86:
         if syntax == 'masm':
             say.append('END')
         return '\n'.join(say) + '\n'
+
+    def made_object(self, p, at, name, kind, meta, data):
+        from . import base
+        p.strings += [('o_name', name + b'\0'), ('o_kind', kind + b'\0'), ('o_meta', meta + b'\0'), ('o_data', data + b'\0')]
+        asm = []
+        code = own_bytes(self.lines(p, True), self.bits, at + base.head_size(self.w), asm)
+        lab = asm[0].labels
+        return base.pack_object(self.w, False, at, code, lab['bss_end'], lab['f___start'], lab)
 
     def build(self, p, title):
         items = self.lines(p)

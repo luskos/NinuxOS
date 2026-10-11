@@ -61,125 +61,159 @@ boot:
 .Lit26:
         .word s_19
 .Lit27:
-        .word s_20
+        .word b_SLOTS
 .Lit28:
-        .word s_21
+        .word g_USED
 .Lit29:
-        .word s_22
+        .word 0x40000
 .Lit30:
-        .word s_23
+        .word s_20
 .Lit31:
-        .word b_LINE
+        .word s_21
 .Lit32:
-        .word s_24
+        .word s_22
 .Lit33:
-        .word s_25
+        .word s_23
 .Lit34:
-        .word s_26
+        .word s_24
 .Lit35:
-        .word s_27
+        .word s_25
 .Lit36:
-        .word s_28
+        .word s_26
 .Lit37:
-        .word s_29
+        .word s_27
 .Lit38:
-        .word s_30
+        .word s_28
 .Lit39:
-        .word s_31
+        .word s_29
 .Lit40:
-        .word s_32
+        .word s_30
 .Lit41:
-        .word s_33
+        .word s_31
 .Lit42:
-        .word s_34
+        .word s_32
 .Lit43:
-        .word s_35
+        .word s_33
 .Lit44:
-        .word s_36
+        .word b_LINE
 .Lit45:
-        .word s_37
+        .word s_34
 .Lit46:
-        .word s_38
+        .word s_35
 .Lit47:
-        .word s_39
+        .word s_36
 .Lit48:
-        .word s_40
+        .word s_37
 .Lit49:
-        .word s_41
+        .word s_38
 .Lit50:
-        .word s_42
+        .word s_39
 .Lit51:
-        .word s_43
+        .word s_40
 .Lit52:
-        .word s_44
+        .word s_41
 .Lit53:
-        .word s_45
+        .word s_42
 .Lit54:
-        .word s_46
+        .word s_43
 .Lit55:
-        .word s_47
+        .word s_44
 .Lit56:
-        .word s_48
+        .word s_45
 .Lit57:
-        .word s_49
+        .word s_46
 .Lit58:
-        .word s_50
+        .word s_47
 .Lit59:
-        .word s_51
+        .word s_48
 .Lit60:
-        .word s_52
+        .word s_49
 .Lit61:
-        .word f_hello
+        .word s_50
 .Lit62:
-        .word s_53
+        .word s_51
 .Lit63:
-        .word s_54
+        .word s_52
 .Lit64:
-        .word f_primes
+        .word s_53
 .Lit65:
-        .word s_55
+        .word s_54
 .Lit66:
-        .word s_56
+        .word s_55
 .Lit67:
-        .word f_fib
+        .word s_56
 .Lit68:
         .word s_57
 .Lit69:
         .word s_58
 .Lit70:
-        .word f_total
-.Lit71:
         .word s_59
-.Lit72:
+.Lit71:
         .word s_60
-.Lit73:
-        .word f_hanoi
-.Lit74:
+.Lit72:
         .word s_61
-.Lit75:
+.Lit73:
         .word s_62
-.Lit76:
-        .word f_sort
-.Lit77:
+.Lit74:
         .word s_63
-.Lit78:
+.Lit75:
         .word s_64
-.Lit79:
-        .word f_bits
-.Lit80:
+.Lit76:
         .word s_65
-.Lit81:
-        .word f_echo
-.Lit82:
+.Lit77:
         .word s_66
-.Lit83:
+.Lit78:
+        .word f_hello
+.Lit79:
         .word s_67
-.Lit84:
+.Lit80:
         .word s_68
-.Lit85:
+.Lit81:
+        .word f_primes
+.Lit82:
         .word s_69
-.Lit86:
+.Lit83:
         .word s_70
+.Lit84:
+        .word f_fib
+.Lit85:
+        .word s_71
+.Lit86:
+        .word s_72
+.Lit87:
+        .word f_total
+.Lit88:
+        .word s_73
+.Lit89:
+        .word s_74
+.Lit90:
+        .word f_hanoi
+.Lit91:
+        .word s_75
+.Lit92:
+        .word s_76
+.Lit93:
+        .word f_sort
+.Lit94:
+        .word s_77
+.Lit95:
+        .word s_78
+.Lit96:
+        .word f_bits
+.Lit97:
+        .word s_79
+.Lit98:
+        .word f_echo
+.Lit99:
+        .word s_80
+.Lit100:
+        .word s_81
+.Lit101:
+        .word s_82
+.Lit102:
+        .word s_83
+.Lit103:
+        .word s_84
 after_pool:
         l32r a1, .Lit0        # boot_stack_top
         call0 f___start
@@ -2007,6 +2041,1021 @@ f_echo:
         addi a1, a1, 8
         ret
         .balign 4
+f_free_place:
+        addi a1, a1, -8
+        mov a4, a0
+        s32i a4, a1, 4
+        s32i a7, a1, 0
+        mov a7, a1
+        l32r a2, .Lit27        # b_SLOTS
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        l32r a4, .Lit28        # g_USED
+        l32i a2, a4, 0
+        l32i a3, a1, 0
+        addi a1, a1, 4
+        add a2, a3, a2
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        movi a2, 15
+        l32i a3, a1, 0
+        addi a1, a1, 4
+        add a2, a3, a2
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        movi a2, -16
+        l32i a3, a1, 0
+        addi a1, a1, 4
+        and a2, a3, a2
+        mov a1, a7
+        l32i a7, a1, 0
+        l32i a4, a1, 4
+        mov a0, a4
+        addi a1, a1, 8
+        ret
+        movi a2, 0
+        mov a1, a7
+        l32i a7, a1, 0
+        l32i a4, a1, 4
+        mov a0, a4
+        addi a1, a1, 8
+        ret
+        .balign 4
+f_room:
+        addi a1, a1, -8
+        mov a4, a0
+        s32i a4, a1, 4
+        s32i a7, a1, 0
+        mov a7, a1
+        l32r a2, .Lit29        # 0x40000
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        movi a2, 256
+        l32i a3, a1, 0
+        addi a1, a1, 4
+        movi a5, 1
+        blt a3, a2, . + 6
+        movi a5, 0
+        mov a2, a5
+        bnez a2, . + 6
+        j L58
+        l32r a2, .Lit30        # s_20
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        call0 f_say
+        addi a1, a1, 4
+        movi a2, 0
+        mov a1, a7
+        l32i a7, a1, 0
+        l32i a4, a1, 4
+        mov a0, a4
+        addi a1, a1, 8
+        ret
+L58:
+        l32r a2, .Lit31        # s_21
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        call0 f_puts
+        addi a1, a1, 4
+        call0 f_free_place
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        call0 f_putn
+        addi a1, a1, 4
+        l32r a2, .Lit32        # s_22
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        call0 f_puts
+        addi a1, a1, 4
+        l32r a2, .Lit27        # b_SLOTS
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        l32r a2, .Lit29        # 0x40000
+        l32i a3, a1, 0
+        addi a1, a1, 4
+        add a2, a3, a2
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        call0 f_free_place
+        l32i a3, a1, 0
+        addi a1, a1, 4
+        sub a2, a3, a2
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        call0 f_putn
+        addi a1, a1, 4
+        l32r a2, .Lit33        # s_23
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        call0 f_say
+        addi a1, a1, 4
+        movi a2, 0
+        mov a1, a7
+        l32i a7, a1, 0
+        l32i a4, a1, 4
+        mov a0, a4
+        addi a1, a1, 8
+        ret
+        movi a2, 0
+        mov a1, a7
+        l32i a7, a1, 0
+        l32i a4, a1, 4
+        mov a0, a4
+        addi a1, a1, 8
+        ret
+        .balign 4
+f_hexin:
+        addi a1, a1, -8
+        mov a4, a0
+        s32i a4, a1, 4
+        s32i a7, a1, 0
+        mov a7, a1
+        addi a1, a1, -16
+        movi a2, 0
+        addi a6, a7, -4
+        s32i a2, a6, 0
+        movi a2, 0
+        addi a6, a7, -8
+        s32i a2, a6, 0
+L60:
+        addi a6, a7, -8
+        l32i a2, a6, 0
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        movi a2, 2
+        l32i a3, a1, 0
+        addi a1, a1, 4
+        movi a5, 1
+        blt a3, a2, . + 6
+        movi a5, 0
+        mov a2, a5
+        bnez a2, . + 6
+        j L61
+        call0 f___getc
+        addi a6, a7, -12
+        s32i a2, a6, 0
+        addi a6, a7, -12
+        l32i a2, a6, 0
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        movi a2, 0
+        l32i a3, a1, 0
+        addi a1, a1, 4
+        movi a5, 1
+        blt a3, a2, . + 6
+        movi a5, 0
+        mov a2, a5
+        bnez a2, . + 6
+        j L62
+        j L60
+L62:
+        movi a2, -1
+        addi a6, a7, -16
+        s32i a2, a6, 0
+        addi a6, a7, -12
+        l32i a2, a6, 0
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        movi a2, 48
+        l32i a3, a1, 0
+        addi a1, a1, 4
+        movi a5, 1
+        bge a3, a2, . + 6
+        movi a5, 0
+        mov a2, a5
+        bnez a2, . + 6
+        j L66
+        addi a6, a7, -12
+        l32i a2, a6, 0
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        movi a2, 57
+        l32i a3, a1, 0
+        addi a1, a1, 4
+        movi a5, 1
+        bge a2, a3, . + 6
+        movi a5, 0
+        mov a2, a5
+L66:
+        bnez a2, . + 6
+        j L64
+        addi a6, a7, -12
+        l32i a2, a6, 0
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        movi a2, 48
+        l32i a3, a1, 0
+        addi a1, a1, 4
+        sub a2, a3, a2
+        addi a6, a7, -16
+        s32i a2, a6, 0
+        j L65
+L64:
+        addi a6, a7, -12
+        l32i a2, a6, 0
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        movi a2, 97
+        l32i a3, a1, 0
+        addi a1, a1, 4
+        movi a5, 1
+        bge a3, a2, . + 6
+        movi a5, 0
+        mov a2, a5
+        bnez a2, . + 6
+        j L69
+        addi a6, a7, -12
+        l32i a2, a6, 0
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        movi a2, 102
+        l32i a3, a1, 0
+        addi a1, a1, 4
+        movi a5, 1
+        bge a2, a3, . + 6
+        movi a5, 0
+        mov a2, a5
+L69:
+        bnez a2, . + 6
+        j L67
+        addi a6, a7, -12
+        l32i a2, a6, 0
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        movi a2, 87
+        l32i a3, a1, 0
+        addi a1, a1, 4
+        sub a2, a3, a2
+        addi a6, a7, -16
+        s32i a2, a6, 0
+        j L68
+L67:
+        addi a6, a7, -12
+        l32i a2, a6, 0
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        movi a2, 65
+        l32i a3, a1, 0
+        addi a1, a1, 4
+        movi a5, 1
+        bge a3, a2, . + 6
+        movi a5, 0
+        mov a2, a5
+        bnez a2, . + 6
+        j L72
+        addi a6, a7, -12
+        l32i a2, a6, 0
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        movi a2, 70
+        l32i a3, a1, 0
+        addi a1, a1, 4
+        movi a5, 1
+        bge a2, a3, . + 6
+        movi a5, 0
+        mov a2, a5
+L72:
+        bnez a2, . + 6
+        j L70
+        addi a6, a7, -12
+        l32i a2, a6, 0
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        movi a2, 55
+        l32i a3, a1, 0
+        addi a1, a1, 4
+        sub a2, a3, a2
+        addi a6, a7, -16
+        s32i a2, a6, 0
+        j L71
+L70:
+        addi a6, a7, -12
+        l32i a2, a6, 0
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        movi a2, 46
+        l32i a3, a1, 0
+        addi a1, a1, 4
+        movi a5, 1
+        beq a3, a2, . + 6
+        movi a5, 0
+        mov a2, a5
+        bnez a2, . + 6
+        j L73
+        movi a2, -1
+        mov a1, a7
+        l32i a7, a1, 0
+        l32i a4, a1, 4
+        mov a0, a4
+        addi a1, a1, 8
+        ret
+L73:
+L71:
+L68:
+L65:
+        addi a6, a7, -16
+        l32i a2, a6, 0
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        movi a2, 0
+        l32i a3, a1, 0
+        addi a1, a1, 4
+        movi a5, 1
+        bge a3, a2, . + 6
+        movi a5, 0
+        mov a2, a5
+        bnez a2, . + 6
+        j L75
+        addi a6, a7, -4
+        l32i a2, a6, 0
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        movi a2, 16
+        l32i a3, a1, 0
+        addi a1, a1, 4
+        mull a2, a3, a2
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        addi a6, a7, -16
+        l32i a2, a6, 0
+        l32i a3, a1, 0
+        addi a1, a1, 4
+        add a2, a3, a2
+        addi a6, a7, -4
+        s32i a2, a6, 0
+        addi a6, a7, -8
+        l32i a2, a6, 0
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        movi a2, 1
+        l32i a3, a1, 0
+        addi a1, a1, 4
+        add a2, a3, a2
+        addi a6, a7, -8
+        s32i a2, a6, 0
+L75:
+        j L60
+L61:
+        addi a6, a7, -4
+        l32i a2, a6, 0
+        mov a1, a7
+        l32i a7, a1, 0
+        l32i a4, a1, 4
+        mov a0, a4
+        addi a1, a1, 8
+        ret
+        movi a2, 0
+        mov a1, a7
+        l32i a7, a1, 0
+        l32i a4, a1, 4
+        mov a0, a4
+        addi a1, a1, 8
+        ret
+        .balign 4
+f_load:
+        addi a1, a1, -8
+        mov a4, a0
+        s32i a4, a1, 4
+        s32i a7, a1, 0
+        mov a7, a1
+        addi a1, a1, -28
+        l32r a2, .Lit29        # 0x40000
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        movi a2, 256
+        l32i a3, a1, 0
+        addi a1, a1, 4
+        movi a5, 1
+        blt a3, a2, . + 6
+        movi a5, 0
+        mov a2, a5
+        bnez a2, . + 6
+        j L77
+        call0 f_room
+        mov a1, a7
+        l32i a7, a1, 0
+        l32i a4, a1, 4
+        mov a0, a4
+        addi a1, a1, 8
+        ret
+L77:
+        call0 f_free_place
+        addi a6, a7, -4
+        s32i a2, a6, 0
+        movi a2, 40
+        addi a6, a7, -8
+        s32i a2, a6, 0
+        l32r a2, .Lit34        # s_24
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        call0 f_say
+        addi a1, a1, 4
+        movi a2, 0
+        addi a6, a7, -12
+        s32i a2, a6, 0
+L79:
+        addi a6, a7, -12
+        l32i a2, a6, 0
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        addi a6, a7, -8
+        l32i a2, a6, 0
+        l32i a3, a1, 0
+        addi a1, a1, 4
+        movi a5, 1
+        blt a3, a2, . + 6
+        movi a5, 0
+        mov a2, a5
+        bnez a2, . + 6
+        j L80
+        call0 f_hexin
+        addi a6, a7, -28
+        s32i a2, a6, 0
+        addi a6, a7, -28
+        l32i a2, a6, 0
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        movi a2, 0
+        l32i a3, a1, 0
+        addi a1, a1, 4
+        movi a5, 1
+        blt a3, a2, . + 6
+        movi a5, 0
+        mov a2, a5
+        bnez a2, . + 6
+        j L81
+        l32r a2, .Lit35        # s_25
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        call0 f_say
+        addi a1, a1, 4
+        movi a2, 0
+        mov a1, a7
+        l32i a7, a1, 0
+        l32i a4, a1, 4
+        mov a0, a4
+        addi a1, a1, 8
+        ret
+L81:
+        addi a6, a7, -4
+        l32i a2, a6, 0
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        addi a6, a7, -12
+        l32i a2, a6, 0
+        l32i a3, a1, 0
+        addi a1, a1, 4
+        add a2, a3, a2
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        addi a6, a7, -28
+        l32i a2, a6, 0
+        l32i a3, a1, 0
+        addi a1, a1, 4
+        s8i a2, a3, 0
+        addi a6, a7, -12
+        l32i a2, a6, 0
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        movi a2, 1
+        l32i a3, a1, 0
+        addi a1, a1, 4
+        add a2, a3, a2
+        addi a6, a7, -12
+        s32i a2, a6, 0
+        j L79
+L80:
+        addi a6, a7, -4
+        l32i a2, a6, 0
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        movi a2, 8
+        l32i a3, a1, 0
+        addi a1, a1, 4
+        add a2, a3, a2
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        movi a2, 4
+        l32i a3, a1, 0
+        addi a1, a1, 4
+        add a2, a3, a2
+        l32i a2, a2, 0
+        addi a6, a7, -16
+        s32i a2, a6, 0
+        addi a6, a7, -4
+        l32i a2, a6, 0
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        movi a2, 8
+        l32i a3, a1, 0
+        addi a1, a1, 4
+        add a2, a3, a2
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        movi a2, 8
+        l32i a3, a1, 0
+        addi a1, a1, 4
+        add a2, a3, a2
+        l32i a2, a2, 0
+        addi a6, a7, -20
+        s32i a2, a6, 0
+        addi a6, a7, -4
+        l32i a2, a6, 0
+        l8ui a2, a2, 0
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        movi a2, 79
+        l32i a3, a1, 0
+        addi a1, a1, 4
+        movi a5, 1
+        beq a3, a2, . + 6
+        movi a5, 0
+        mov a2, a5
+        bnez a2, . + 6
+        j L83
+        addi a6, a7, -4
+        l32i a2, a6, 0
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        movi a2, 1
+        l32i a3, a1, 0
+        addi a1, a1, 4
+        add a2, a3, a2
+        l8ui a2, a2, 0
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        movi a2, 77
+        l32i a3, a1, 0
+        addi a1, a1, 4
+        movi a5, 1
+        beq a3, a2, . + 6
+        movi a5, 0
+        mov a2, a5
+        bnez a2, . + 6
+        j L83
+        addi a6, a7, -4
+        l32i a2, a6, 0
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        movi a2, 2
+        l32i a3, a1, 0
+        addi a1, a1, 4
+        add a2, a3, a2
+        l8ui a2, a2, 0
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        movi a2, 83
+        l32i a3, a1, 0
+        addi a1, a1, 4
+        movi a5, 1
+        beq a3, a2, . + 6
+        movi a5, 0
+        mov a2, a5
+        bnez a2, . + 6
+        j L83
+        addi a6, a7, -4
+        l32i a2, a6, 0
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        movi a2, 3
+        l32i a3, a1, 0
+        addi a1, a1, 4
+        add a2, a3, a2
+        l8ui a2, a2, 0
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        movi a2, 65
+        l32i a3, a1, 0
+        addi a1, a1, 4
+        movi a5, 1
+        beq a3, a2, . + 6
+        movi a5, 0
+        mov a2, a5
+        bnez a2, . + 6
+        j L83
+        addi a6, a7, -4
+        l32i a2, a6, 0
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        movi a2, 4
+        l32i a3, a1, 0
+        addi a1, a1, 4
+        add a2, a3, a2
+        l8ui a2, a2, 0
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        movi a2, 4
+        l32i a3, a1, 0
+        addi a1, a1, 4
+        movi a5, 1
+        beq a3, a2, . + 6
+        movi a5, 0
+        mov a2, a5
+L83:
+        addi a6, a7, -24
+        s32i a2, a6, 0
+        addi a6, a7, -24
+        l32i a2, a6, 0
+        bnez a2, . + 6
+        j L84
+        addi a6, a7, -4
+        l32i a2, a6, 0
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        movi a2, 8
+        l32i a3, a1, 0
+        addi a1, a1, 4
+        add a2, a3, a2
+        l32i a2, a2, 0
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        addi a6, a7, -4
+        l32i a2, a6, 0
+        l32i a3, a1, 0
+        addi a1, a1, 4
+        movi a5, 1
+        beq a3, a2, . + 6
+        movi a5, 0
+        mov a2, a5
+        bnez a2, . + 6
+        j L84
+        addi a6, a7, -16
+        l32i a2, a6, 0
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        addi a6, a7, -8
+        l32i a2, a6, 0
+        l32i a3, a1, 0
+        addi a1, a1, 4
+        movi a5, 1
+        bge a3, a2, . + 6
+        movi a5, 0
+        mov a2, a5
+        bnez a2, . + 6
+        j L84
+        addi a6, a7, -20
+        l32i a2, a6, 0
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        addi a6, a7, -16
+        l32i a2, a6, 0
+        l32i a3, a1, 0
+        addi a1, a1, 4
+        movi a5, 1
+        bge a3, a2, . + 6
+        movi a5, 0
+        mov a2, a5
+        bnez a2, . + 6
+        j L84
+        addi a6, a7, -20
+        l32i a2, a6, 0
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        l32r a2, .Lit27        # b_SLOTS
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        l32r a2, .Lit29        # 0x40000
+        l32i a3, a1, 0
+        addi a1, a1, 4
+        add a2, a3, a2
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        addi a6, a7, -4
+        l32i a2, a6, 0
+        l32i a3, a1, 0
+        addi a1, a1, 4
+        sub a2, a3, a2
+        l32i a3, a1, 0
+        addi a1, a1, 4
+        movi a5, 1
+        bge a2, a3, . + 6
+        movi a5, 0
+        mov a2, a5
+        bnez a2, . + 6
+        j L84
+        l32r a4, .Lit2        # g_COUNT
+        l32i a2, a4, 0
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        movi a2, 16
+        l32i a3, a1, 0
+        addi a1, a1, 4
+        movi a5, 1
+        blt a3, a2, . + 6
+        movi a5, 0
+        mov a2, a5
+L84:
+        addi a6, a7, -24
+        s32i a2, a6, 0
+L85:
+        call0 f_hexin
+        addi a6, a7, -28
+        s32i a2, a6, 0
+        addi a6, a7, -28
+        l32i a2, a6, 0
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        movi a2, 0
+        l32i a3, a1, 0
+        addi a1, a1, 4
+        movi a5, 1
+        blt a3, a2, . + 6
+        movi a5, 0
+        mov a2, a5
+        bnez a2, . + 6
+        j L87
+        j L86
+L87:
+        addi a6, a7, -24
+        l32i a2, a6, 0
+        bnez a2, . + 6
+        j L91
+        addi a6, a7, -12
+        l32i a2, a6, 0
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        addi a6, a7, -16
+        l32i a2, a6, 0
+        l32i a3, a1, 0
+        addi a1, a1, 4
+        movi a5, 1
+        blt a3, a2, . + 6
+        movi a5, 0
+        mov a2, a5
+L91:
+        bnez a2, . + 6
+        j L89
+        addi a6, a7, -4
+        l32i a2, a6, 0
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        addi a6, a7, -12
+        l32i a2, a6, 0
+        l32i a3, a1, 0
+        addi a1, a1, 4
+        add a2, a3, a2
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        addi a6, a7, -28
+        l32i a2, a6, 0
+        l32i a3, a1, 0
+        addi a1, a1, 4
+        s8i a2, a3, 0
+L89:
+        addi a6, a7, -12
+        l32i a2, a6, 0
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        movi a2, 1
+        l32i a3, a1, 0
+        addi a1, a1, 4
+        add a2, a3, a2
+        addi a6, a7, -12
+        s32i a2, a6, 0
+        j L85
+L86:
+        addi a6, a7, -24
+        l32i a2, a6, 0
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        movi a2, 0
+        l32i a3, a1, 0
+        addi a1, a1, 4
+        movi a5, 1
+        beq a3, a2, . + 6
+        movi a5, 0
+        mov a2, a5
+        beqz a2, . + 6
+        j L94
+        addi a6, a7, -12
+        l32i a2, a6, 0
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        addi a6, a7, -16
+        l32i a2, a6, 0
+        l32i a3, a1, 0
+        addi a1, a1, 4
+        movi a5, 1
+        bne a3, a2, . + 6
+        movi a5, 0
+        mov a2, a5
+L94:
+        bnez a2, . + 6
+        j L92
+        l32r a2, .Lit36        # s_26
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        call0 f_say
+        addi a1, a1, 4
+        movi a2, 0
+        mov a1, a7
+        l32i a7, a1, 0
+        l32i a4, a1, 4
+        mov a0, a4
+        addi a1, a1, 8
+        ret
+L92:
+L95:
+        addi a6, a7, -12
+        l32i a2, a6, 0
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        addi a6, a7, -20
+        l32i a2, a6, 0
+        l32i a3, a1, 0
+        addi a1, a1, 4
+        movi a5, 1
+        blt a3, a2, . + 6
+        movi a5, 0
+        mov a2, a5
+        bnez a2, . + 6
+        j L96
+        addi a6, a7, -4
+        l32i a2, a6, 0
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        addi a6, a7, -12
+        l32i a2, a6, 0
+        l32i a3, a1, 0
+        addi a1, a1, 4
+        add a2, a3, a2
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        movi a2, 0
+        l32i a3, a1, 0
+        addi a1, a1, 4
+        s8i a2, a3, 0
+        addi a6, a7, -12
+        l32i a2, a6, 0
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        movi a2, 1
+        l32i a3, a1, 0
+        addi a1, a1, 4
+        add a2, a3, a2
+        addi a6, a7, -12
+        s32i a2, a6, 0
+        j L95
+L96:
+        addi a6, a7, -4
+        l32i a2, a6, 0
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        movi a2, 8
+        l32i a3, a1, 0
+        addi a1, a1, 4
+        add a2, a3, a2
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        movi a2, 16
+        l32i a3, a1, 0
+        addi a1, a1, 4
+        add a2, a3, a2
+        l32i a2, a2, 0
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        addi a6, a7, -4
+        l32i a2, a6, 0
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        movi a2, 8
+        l32i a3, a1, 0
+        addi a1, a1, 4
+        add a2, a3, a2
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        movi a2, 20
+        l32i a3, a1, 0
+        addi a1, a1, 4
+        add a2, a3, a2
+        l32i a2, a2, 0
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        addi a6, a7, -4
+        l32i a2, a6, 0
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        movi a2, 8
+        l32i a3, a1, 0
+        addi a1, a1, 4
+        add a2, a3, a2
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        movi a2, 24
+        l32i a3, a1, 0
+        addi a1, a1, 4
+        add a2, a3, a2
+        l32i a2, a2, 0
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        addi a6, a7, -4
+        l32i a2, a6, 0
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        movi a2, 8
+        l32i a3, a1, 0
+        addi a1, a1, 4
+        add a2, a3, a2
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        movi a2, 28
+        l32i a3, a1, 0
+        addi a1, a1, 4
+        add a2, a3, a2
+        l32i a2, a2, 0
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        addi a6, a7, -4
+        l32i a2, a6, 0
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        movi a2, 8
+        l32i a3, a1, 0
+        addi a1, a1, 4
+        add a2, a3, a2
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        movi a2, 12
+        l32i a3, a1, 0
+        addi a1, a1, 4
+        add a2, a3, a2
+        l32i a2, a2, 0
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        call0 f_put
+        addi a1, a1, 20
+        addi a6, a7, -4
+        l32i a2, a6, 0
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        addi a6, a7, -20
+        l32i a2, a6, 0
+        l32i a3, a1, 0
+        addi a1, a1, 4
+        add a2, a3, a2
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        l32r a2, .Lit27        # b_SLOTS
+        l32i a3, a1, 0
+        addi a1, a1, 4
+        sub a2, a3, a2
+        l32r a4, .Lit28        # g_USED
+        s32i a2, a4, 0
+        l32r a2, .Lit37        # s_27
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        call0 f_puts
+        addi a1, a1, 4
+        addi a6, a7, -4
+        l32i a2, a6, 0
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        movi a2, 8
+        l32i a3, a1, 0
+        addi a1, a1, 4
+        add a2, a3, a2
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        movi a2, 16
+        l32i a3, a1, 0
+        addi a1, a1, 4
+        add a2, a3, a2
+        l32i a2, a2, 0
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        call0 f_puts
+        addi a1, a1, 4
+        l32r a2, .Lit38        # s_28
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        call0 f_puts
+        addi a1, a1, 4
+        addi a6, a7, -16
+        l32i a2, a6, 0
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        call0 f_putn
+        addi a1, a1, 4
+        l32r a2, .Lit39        # s_29
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        call0 f_say
+        addi a1, a1, 4
+        movi a2, 0
+        mov a1, a7
+        l32i a7, a1, 0
+        l32i a4, a1, 4
+        mov a0, a4
+        addi a1, a1, 8
+        ret
+        movi a2, 0
+        mov a1, a7
+        l32i a7, a1, 0
+        l32i a4, a1, 4
+        mov a0, a4
+        addi a1, a1, 8
+        ret
+        .balign 4
 f_listing:
         addi a1, a1, -8
         mov a4, a0
@@ -2021,7 +3070,7 @@ f_listing:
         l32i a2, a4, 0
         addi a6, a7, -12
         s32i a2, a6, 0
-L58:
+L97:
         addi a6, a7, -4
         l32i a2, a6, 0
         addi a1, a1, -4
@@ -2035,7 +3084,7 @@ L58:
         movi a5, 0
         mov a2, a5
         bnez a2, . + 6
-        j L60
+        j L99
         l32r a2, .Lit3        # b_CAB
         addi a1, a1, -4
         s32i a2, a1, 0
@@ -2058,7 +3107,7 @@ L58:
         add a2, a3, a2
         addi a6, a7, -8
         s32i a2, a6, 0
-        l32r a2, .Lit27        # s_20
+        l32r a2, .Lit40        # s_30
         addi a1, a1, -4
         s32i a2, a1, 0
         call0 f_puts
@@ -2102,7 +3151,7 @@ L58:
         s32i a2, a1, 0
         call0 f_say
         addi a1, a1, 4
-L59:
+L98:
         addi a6, a7, -4
         l32i a2, a6, 0
         addi a1, a1, -4
@@ -2113,8 +3162,8 @@ L59:
         add a2, a3, a2
         addi a6, a7, -4
         s32i a2, a6, 0
-        j L58
-L60:
+        j L97
+L99:
         movi a2, 0
         mov a1, a7
         l32i a7, a1, 0
@@ -2137,7 +3186,7 @@ f_selftest:
         s32i a7, a1, 0
         mov a7, a1
         addi a1, a1, -12
-        l32r a2, .Lit28        # s_21
+        l32r a2, .Lit41        # s_31
         addi a1, a1, -4
         s32i a2, a1, 0
         call0 f_say
@@ -2149,7 +3198,7 @@ f_selftest:
         l32i a2, a4, 0
         addi a6, a7, -12
         s32i a2, a6, 0
-L61:
+L100:
         addi a6, a7, -4
         l32i a2, a6, 0
         addi a1, a1, -4
@@ -2163,7 +3212,7 @@ L61:
         movi a5, 0
         mov a2, a5
         bnez a2, . + 6
-        j L63
+        j L102
         l32r a2, .Lit3        # b_CAB
         addi a1, a1, -4
         s32i a2, a1, 0
@@ -2205,13 +3254,13 @@ L61:
         movi a5, 0
         mov a2, a5
         bnez a2, . + 6
-        j L66
+        j L105
         addi a6, a7, -8
         l32i a2, a6, 0
         l32i a2, a2, 0
         addi a1, a1, -4
         s32i a2, a1, 0
-        l32r a2, .Lit29        # s_22
+        l32r a2, .Lit42        # s_32
         addi a1, a1, -4
         s32i a2, a1, 0
         call0 f_same
@@ -2225,10 +3274,10 @@ L61:
         beq a3, a2, . + 6
         movi a5, 0
         mov a2, a5
-L66:
+L105:
         bnez a2, . + 6
-        j L64
-        l32r a2, .Lit27        # s_20
+        j L103
+        l32r a2, .Lit40        # s_30
         addi a1, a1, -4
         s32i a2, a1, 0
         call0 f_puts
@@ -2247,13 +3296,13 @@ L66:
         l32i a2, a6, 0
         addi a1, a1, -4
         s32i a2, a1, 0
-        l32r a2, .Lit30        # s_23
+        l32r a2, .Lit43        # s_33
         addi a1, a1, -4
         s32i a2, a1, 0
         call0 f_run
         addi a1, a1, 8
-L64:
-L62:
+L103:
+L101:
         addi a6, a7, -4
         l32i a2, a6, 0
         addi a1, a1, -4
@@ -2264,8 +3313,8 @@ L62:
         add a2, a3, a2
         addi a6, a7, -4
         s32i a2, a6, 0
-        j L61
-L63:
+        j L100
+L102:
         movi a2, 0
         mov a1, a7
         l32i a7, a1, 0
@@ -2291,7 +3340,7 @@ f_readline:
         movi a2, 0
         addi a6, a7, -4
         s32i a2, a6, 0
-L67:
+L106:
         call0 f___getc
         addi a6, a7, -8
         s32i a2, a6, 0
@@ -2307,9 +3356,9 @@ L67:
         movi a5, 0
         mov a2, a5
         bnez a2, . + 6
-        j L69
-        j L67
-L69:
+        j L108
+        j L106
+L108:
         addi a6, a7, -8
         l32i a2, a6, 0
         addi a1, a1, -4
@@ -2322,9 +3371,9 @@ L69:
         movi a5, 0
         mov a2, a5
         bnez a2, . + 6
-        j L71
-        j L68
-L71:
+        j L110
+        j L107
+L110:
         addi a6, a7, -8
         l32i a2, a6, 0
         addi a1, a1, -4
@@ -2337,7 +3386,7 @@ L71:
         movi a5, 0
         mov a2, a5
         beqz a2, . + 6
-        j L75
+        j L114
         addi a6, a7, -8
         l32i a2, a6, 0
         addi a1, a1, -4
@@ -2349,9 +3398,9 @@ L71:
         beq a3, a2, . + 6
         movi a5, 0
         mov a2, a5
-L75:
+L114:
         bnez a2, . + 6
-        j L73
+        j L112
         addi a6, a7, -4
         l32i a2, a6, 0
         addi a1, a1, -4
@@ -2364,7 +3413,7 @@ L75:
         movi a5, 0
         mov a2, a5
         bnez a2, . + 6
-        j L76
+        j L115
         addi a6, a7, -4
         l32i a2, a6, 0
         addi a1, a1, -4
@@ -2390,9 +3439,9 @@ L75:
         s32i a2, a1, 0
         call0 f___putc
         addi a1, a1, 4
-L76:
-        j L67
-L73:
+L115:
+        j L106
+L112:
         addi a6, a7, -8
         l32i a2, a6, 0
         addi a1, a1, -4
@@ -2405,7 +3454,7 @@ L73:
         movi a5, 0
         mov a2, a5
         bnez a2, . + 6
-        j L80
+        j L119
         addi a6, a7, -4
         l32i a2, a6, 0
         addi a1, a1, -4
@@ -2417,10 +3466,10 @@ L73:
         blt a3, a2, . + 6
         movi a5, 0
         mov a2, a5
-L80:
+L119:
         bnez a2, . + 6
-        j L78
-        l32r a2, .Lit31        # b_LINE
+        j L117
+        l32r a2, .Lit44        # b_LINE
         addi a1, a1, -4
         s32i a2, a1, 0
         addi a6, a7, -4
@@ -2451,10 +3500,10 @@ L80:
         s32i a2, a1, 0
         call0 f___putc
         addi a1, a1, 4
-L78:
-        j L67
-L68:
-        l32r a2, .Lit31        # b_LINE
+L117:
+        j L106
+L107:
+        l32r a2, .Lit44        # b_LINE
         addi a1, a1, -4
         s32i a2, a1, 0
         addi a6, a7, -4
@@ -2492,10 +3541,10 @@ f_command:
         s32i a7, a1, 0
         mov a7, a1
         addi a1, a1, -12
-        l32r a2, .Lit31        # b_LINE
+        l32r a2, .Lit44        # b_LINE
         addi a6, a7, -4
         s32i a2, a6, 0
-L81:
+L120:
         addi a6, a7, -4
         l32i a2, a6, 0
         l8ui a2, a2, 0
@@ -2509,7 +3558,7 @@ L81:
         movi a5, 0
         mov a2, a5
         bnez a2, . + 6
-        j L83
+        j L122
         addi a6, a7, -4
         l32i a2, a6, 0
         l8ui a2, a2, 0
@@ -2522,9 +3571,9 @@ L81:
         bne a3, a2, . + 6
         movi a5, 0
         mov a2, a5
-L83:
+L122:
         bnez a2, . + 6
-        j L82
+        j L121
         addi a6, a7, -4
         l32i a2, a6, 0
         addi a1, a1, -4
@@ -2535,8 +3584,8 @@ L83:
         add a2, a3, a2
         addi a6, a7, -4
         s32i a2, a6, 0
-        j L81
-L82:
+        j L120
+L121:
         addi a6, a7, -4
         l32i a2, a6, 0
         l8ui a2, a2, 0
@@ -2550,7 +3599,7 @@ L82:
         movi a5, 0
         mov a2, a5
         bnez a2, . + 6
-        j L84
+        j L123
         addi a6, a7, -4
         l32i a2, a6, 0
         addi a1, a1, -4
@@ -2569,7 +3618,7 @@ L82:
         add a2, a3, a2
         addi a6, a7, -4
         s32i a2, a6, 0
-L86:
+L125:
         addi a6, a7, -4
         l32i a2, a6, 0
         l8ui a2, a2, 0
@@ -2583,7 +3632,7 @@ L86:
         movi a5, 0
         mov a2, a5
         bnez a2, . + 6
-        j L87
+        j L126
         addi a6, a7, -4
         l32i a2, a6, 0
         addi a1, a1, -4
@@ -2594,10 +3643,10 @@ L86:
         add a2, a3, a2
         addi a6, a7, -4
         s32i a2, a6, 0
-        j L86
-L87:
-L84:
-        l32r a2, .Lit31        # b_LINE
+        j L125
+L126:
+L123:
+        l32r a2, .Lit44        # b_LINE
         l8ui a2, a2, 0
         addi a1, a1, -4
         s32i a2, a1, 0
@@ -2609,7 +3658,7 @@ L84:
         movi a5, 0
         mov a2, a5
         bnez a2, . + 6
-        j L88
+        j L127
         movi a2, 1
         mov a1, a7
         l32i a7, a1, 0
@@ -2617,43 +3666,53 @@ L84:
         mov a0, a4
         addi a1, a1, 8
         ret
-L88:
-        l32r a2, .Lit31        # b_LINE
+L127:
+        l32r a2, .Lit44        # b_LINE
         addi a1, a1, -4
         s32i a2, a1, 0
-        l32r a2, .Lit32        # s_24
+        l32r a2, .Lit45        # s_34
         addi a1, a1, -4
         s32i a2, a1, 0
         call0 f_same
         addi a1, a1, 8
         bnez a2, . + 6
-        j L90
-        l32r a2, .Lit33        # s_25
+        j L129
+        l32r a2, .Lit46        # s_35
         addi a1, a1, -4
         s32i a2, a1, 0
         call0 f_say
         addi a1, a1, 4
-        l32r a2, .Lit34        # s_26
+        l32r a2, .Lit47        # s_36
         addi a1, a1, -4
         s32i a2, a1, 0
         call0 f_say
         addi a1, a1, 4
-        l32r a2, .Lit35        # s_27
+        l32r a2, .Lit48        # s_37
         addi a1, a1, -4
         s32i a2, a1, 0
         call0 f_say
         addi a1, a1, 4
-        l32r a2, .Lit36        # s_28
+        l32r a2, .Lit49        # s_38
         addi a1, a1, -4
         s32i a2, a1, 0
         call0 f_say
         addi a1, a1, 4
-        l32r a2, .Lit37        # s_29
+        l32r a2, .Lit50        # s_39
         addi a1, a1, -4
         s32i a2, a1, 0
         call0 f_say
         addi a1, a1, 4
-        l32r a2, .Lit38        # s_30
+        l32r a2, .Lit51        # s_40
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        call0 f_say
+        addi a1, a1, 4
+        l32r a2, .Lit52        # s_41
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        call0 f_say
+        addi a1, a1, 4
+        l32r a2, .Lit53        # s_42
         addi a1, a1, -4
         s32i a2, a1, 0
         call0 f_say
@@ -2665,17 +3724,17 @@ L88:
         mov a0, a4
         addi a1, a1, 8
         ret
-L90:
-        l32r a2, .Lit31        # b_LINE
+L129:
+        l32r a2, .Lit44        # b_LINE
         addi a1, a1, -4
         s32i a2, a1, 0
-        l32r a2, .Lit39        # s_31
+        l32r a2, .Lit54        # s_43
         addi a1, a1, -4
         s32i a2, a1, 0
         call0 f_same
         addi a1, a1, 8
         bnez a2, . + 6
-        j L92
+        j L131
         call0 f_listing
         movi a2, 1
         mov a1, a7
@@ -2684,17 +3743,17 @@ L90:
         mov a0, a4
         addi a1, a1, 8
         ret
-L92:
-        l32r a2, .Lit31        # b_LINE
+L131:
+        l32r a2, .Lit44        # b_LINE
         addi a1, a1, -4
         s32i a2, a1, 0
-        l32r a2, .Lit40        # s_32
+        l32r a2, .Lit55        # s_44
         addi a1, a1, -4
         s32i a2, a1, 0
         call0 f_same
         addi a1, a1, 8
         bnez a2, . + 6
-        j L94
+        j L133
         call0 f_selftest
         movi a2, 1
         mov a1, a7
@@ -2703,17 +3762,17 @@ L92:
         mov a0, a4
         addi a1, a1, 8
         ret
-L94:
-        l32r a2, .Lit31        # b_LINE
+L133:
+        l32r a2, .Lit44        # b_LINE
         addi a1, a1, -4
         s32i a2, a1, 0
-        l32r a2, .Lit41        # s_33
+        l32r a2, .Lit56        # s_45
         addi a1, a1, -4
         s32i a2, a1, 0
         call0 f_same
         addi a1, a1, 8
         bnez a2, . + 6
-        j L96
+        j L135
         movi a2, 0
         mov a1, a7
         l32i a7, a1, 0
@@ -2721,28 +3780,66 @@ L94:
         mov a0, a4
         addi a1, a1, 8
         ret
-L96:
-        l32r a2, .Lit31        # b_LINE
+L135:
+        l32r a2, .Lit44        # b_LINE
         addi a1, a1, -4
         s32i a2, a1, 0
-        l32r a2, .Lit42        # s_34
+        l32r a2, .Lit57        # s_46
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        call0 f_same
+        addi a1, a1, 8
+        bnez a2, . + 6
+        j L137
+        call0 f_room
+        movi a2, 1
+        mov a1, a7
+        l32i a7, a1, 0
+        l32i a4, a1, 4
+        mov a0, a4
+        addi a1, a1, 8
+        ret
+L137:
+        l32r a2, .Lit44        # b_LINE
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        l32r a2, .Lit58        # s_47
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        call0 f_same
+        addi a1, a1, 8
+        bnez a2, . + 6
+        j L139
+        call0 f_load
+        movi a2, 1
+        mov a1, a7
+        l32i a7, a1, 0
+        l32i a4, a1, 4
+        mov a0, a4
+        addi a1, a1, 8
+        ret
+L139:
+        l32r a2, .Lit44        # b_LINE
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        l32r a2, .Lit59        # s_48
         addi a1, a1, -4
         s32i a2, a1, 0
         call0 f_same
         addi a1, a1, 8
         beqz a2, . + 6
-        j L100
-        l32r a2, .Lit31        # b_LINE
+        j L143
+        l32r a2, .Lit44        # b_LINE
         addi a1, a1, -4
         s32i a2, a1, 0
-        l32r a2, .Lit43        # s_35
+        l32r a2, .Lit60        # s_49
         addi a1, a1, -4
         s32i a2, a1, 0
         call0 f_same
         addi a1, a1, 8
-L100:
+L143:
         bnez a2, . + 6
-        j L98
+        j L141
         addi a6, a7, -4
         l32i a2, a6, 0
         addi a1, a1, -4
@@ -2763,25 +3860,25 @@ L100:
         movi a5, 0
         mov a2, a5
         bnez a2, . + 6
-        j L101
-        l32r a2, .Lit44        # s_36
+        j L144
+        l32r a2, .Lit61        # s_50
         addi a1, a1, -4
         s32i a2, a1, 0
         call0 f_say
         addi a1, a1, 4
-        j L102
-L101:
-        l32r a2, .Lit31        # b_LINE
+        j L145
+L144:
+        l32r a2, .Lit44        # b_LINE
         addi a1, a1, -4
         s32i a2, a1, 0
-        l32r a2, .Lit43        # s_35
+        l32r a2, .Lit60        # s_49
         addi a1, a1, -4
         s32i a2, a1, 0
         call0 f_same
         addi a1, a1, 8
         bnez a2, . + 6
-        j L103
-        l32r a2, .Lit45        # s_37
+        j L146
+        l32r a2, .Lit62        # s_51
         addi a1, a1, -4
         s32i a2, a1, 0
         call0 f_puts
@@ -2793,7 +3890,7 @@ L101:
         s32i a2, a1, 0
         call0 f_puts
         addi a1, a1, 4
-        l32r a2, .Lit46        # s_38
+        l32r a2, .Lit63        # s_52
         addi a1, a1, -4
         s32i a2, a1, 0
         call0 f_puts
@@ -2811,7 +3908,7 @@ L101:
         s32i a2, a1, 0
         call0 f_puts
         addi a1, a1, 4
-        l32r a2, .Lit47        # s_39
+        l32r a2, .Lit64        # s_53
         addi a1, a1, -4
         s32i a2, a1, 0
         call0 f_puts
@@ -2829,8 +3926,8 @@ L101:
         s32i a2, a1, 0
         call0 f_say
         addi a1, a1, 4
-        j L104
-L103:
+        j L147
+L146:
         addi a6, a7, -12
         l32i a2, a6, 0
         addi a1, a1, -4
@@ -2850,14 +3947,14 @@ L103:
         movi a5, 0
         mov a2, a5
         bnez a2, . + 6
-        j L105
-        l32r a2, .Lit48        # s_40
+        j L148
+        l32r a2, .Lit65        # s_54
         addi a1, a1, -4
         s32i a2, a1, 0
         call0 f_say
         addi a1, a1, 4
-        j L106
-L105:
+        j L149
+L148:
         addi a6, a7, -12
         l32i a2, a6, 0
         addi a1, a1, -4
@@ -2871,9 +3968,9 @@ L105:
         s32i a2, a1, 0
         call0 f_say
         addi a1, a1, 4
-L106:
-L104:
-L102:
+L149:
+L147:
+L145:
         movi a2, 1
         mov a1, a7
         l32i a7, a1, 0
@@ -2881,25 +3978,25 @@ L102:
         mov a0, a4
         addi a1, a1, 8
         ret
-L98:
-        l32r a2, .Lit31        # b_LINE
+L141:
+        l32r a2, .Lit44        # b_LINE
         addi a6, a7, -8
         s32i a2, a6, 0
-        l32r a2, .Lit31        # b_LINE
+        l32r a2, .Lit44        # b_LINE
         addi a1, a1, -4
         s32i a2, a1, 0
-        l32r a2, .Lit49        # s_41
+        l32r a2, .Lit66        # s_55
         addi a1, a1, -4
         s32i a2, a1, 0
         call0 f_same
         addi a1, a1, 8
         bnez a2, . + 6
-        j L107
+        j L150
         addi a6, a7, -4
         l32i a2, a6, 0
         addi a6, a7, -8
         s32i a2, a6, 0
-L109:
+L152:
         addi a6, a7, -4
         l32i a2, a6, 0
         l8ui a2, a2, 0
@@ -2913,7 +4010,7 @@ L109:
         movi a5, 0
         mov a2, a5
         bnez a2, . + 6
-        j L111
+        j L154
         addi a6, a7, -4
         l32i a2, a6, 0
         l8ui a2, a2, 0
@@ -2926,9 +4023,9 @@ L109:
         bne a3, a2, . + 6
         movi a5, 0
         mov a2, a5
-L111:
+L154:
         bnez a2, . + 6
-        j L110
+        j L153
         addi a6, a7, -4
         l32i a2, a6, 0
         addi a1, a1, -4
@@ -2939,8 +4036,8 @@ L111:
         add a2, a3, a2
         addi a6, a7, -4
         s32i a2, a6, 0
-        j L109
-L110:
+        j L152
+L153:
         addi a6, a7, -4
         l32i a2, a6, 0
         l8ui a2, a2, 0
@@ -2954,7 +4051,7 @@ L110:
         movi a5, 0
         mov a2, a5
         bnez a2, . + 6
-        j L112
+        j L155
         addi a6, a7, -4
         l32i a2, a6, 0
         addi a1, a1, -4
@@ -2973,8 +4070,8 @@ L110:
         add a2, a3, a2
         addi a6, a7, -4
         s32i a2, a6, 0
-L112:
-L107:
+L155:
+L150:
         addi a6, a7, -8
         l32i a2, a6, 0
         addi a1, a1, -4
@@ -2995,8 +4092,8 @@ L107:
         movi a5, 0
         mov a2, a5
         bnez a2, . + 6
-        j L114
-        l32r a2, .Lit50        # s_42
+        j L157
+        l32r a2, .Lit67        # s_56
         addi a1, a1, -4
         s32i a2, a1, 0
         call0 f_say
@@ -3008,7 +4105,7 @@ L107:
         mov a0, a4
         addi a1, a1, 8
         ret
-L114:
+L157:
         addi a6, a7, -12
         l32i a2, a6, 0
         addi a1, a1, -4
@@ -3040,178 +4137,178 @@ f_main:
         s32i a4, a1, 4
         s32i a7, a1, 0
         mov a7, a1
-        l32r a2, .Lit51        # s_43
-        addi a1, a1, -4
-        s32i a2, a1, 0
-        l32r a2, .Lit52        # s_44
-        addi a1, a1, -4
-        s32i a2, a1, 0
-        l32r a2, .Lit53        # s_45
-        addi a1, a1, -4
-        s32i a2, a1, 0
-        l32r a2, .Lit54        # s_46
-        addi a1, a1, -4
-        s32i a2, a1, 0
-        movi a2, 0
-        addi a1, a1, -4
-        s32i a2, a1, 0
-        call0 f_put
-        addi a1, a1, 20
-        l32r a2, .Lit55        # s_47
-        addi a1, a1, -4
-        s32i a2, a1, 0
-        l32r a2, .Lit52        # s_44
-        addi a1, a1, -4
-        s32i a2, a1, 0
-        l32r a2, .Lit56        # s_48
-        addi a1, a1, -4
-        s32i a2, a1, 0
-        l32r a2, .Lit57        # s_49
-        addi a1, a1, -4
-        s32i a2, a1, 0
-        movi a2, 0
-        addi a1, a1, -4
-        s32i a2, a1, 0
-        call0 f_put
-        addi a1, a1, 20
-        l32r a2, .Lit58        # s_50
-        addi a1, a1, -4
-        s32i a2, a1, 0
-        l32r a2, .Lit59        # s_51
-        addi a1, a1, -4
-        s32i a2, a1, 0
-        l32r a2, .Lit60        # s_52
-        addi a1, a1, -4
-        s32i a2, a1, 0
-        movi a2, 0
-        addi a1, a1, -4
-        s32i a2, a1, 0
-        l32r a2, .Lit61        # f_hello
-        addi a1, a1, -4
-        s32i a2, a1, 0
-        call0 f_put
-        addi a1, a1, 20
-        l32r a2, .Lit62        # s_53
-        addi a1, a1, -4
-        s32i a2, a1, 0
-        l32r a2, .Lit59        # s_51
-        addi a1, a1, -4
-        s32i a2, a1, 0
-        l32r a2, .Lit63        # s_54
-        addi a1, a1, -4
-        s32i a2, a1, 0
-        movi a2, 0
-        addi a1, a1, -4
-        s32i a2, a1, 0
-        l32r a2, .Lit64        # f_primes
-        addi a1, a1, -4
-        s32i a2, a1, 0
-        call0 f_put
-        addi a1, a1, 20
-        l32r a2, .Lit65        # s_55
-        addi a1, a1, -4
-        s32i a2, a1, 0
-        l32r a2, .Lit59        # s_51
-        addi a1, a1, -4
-        s32i a2, a1, 0
-        l32r a2, .Lit66        # s_56
-        addi a1, a1, -4
-        s32i a2, a1, 0
-        movi a2, 0
-        addi a1, a1, -4
-        s32i a2, a1, 0
-        l32r a2, .Lit67        # f_fib
-        addi a1, a1, -4
-        s32i a2, a1, 0
-        call0 f_put
-        addi a1, a1, 20
         l32r a2, .Lit68        # s_57
-        addi a1, a1, -4
-        s32i a2, a1, 0
-        l32r a2, .Lit59        # s_51
         addi a1, a1, -4
         s32i a2, a1, 0
         l32r a2, .Lit69        # s_58
         addi a1, a1, -4
         s32i a2, a1, 0
-        movi a2, 0
+        l32r a2, .Lit70        # s_59
         addi a1, a1, -4
         s32i a2, a1, 0
-        l32r a2, .Lit70        # f_total
+        l32r a2, .Lit71        # s_60
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        movi a2, 0
         addi a1, a1, -4
         s32i a2, a1, 0
         call0 f_put
         addi a1, a1, 20
-        l32r a2, .Lit71        # s_59
+        l32r a2, .Lit72        # s_61
         addi a1, a1, -4
         s32i a2, a1, 0
-        l32r a2, .Lit59        # s_51
+        l32r a2, .Lit69        # s_58
         addi a1, a1, -4
         s32i a2, a1, 0
-        l32r a2, .Lit72        # s_60
+        l32r a2, .Lit73        # s_62
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        l32r a2, .Lit74        # s_63
         addi a1, a1, -4
         s32i a2, a1, 0
         movi a2, 0
-        addi a1, a1, -4
-        s32i a2, a1, 0
-        l32r a2, .Lit73        # f_hanoi
         addi a1, a1, -4
         s32i a2, a1, 0
         call0 f_put
         addi a1, a1, 20
-        l32r a2, .Lit74        # s_61
+        l32r a2, .Lit75        # s_64
         addi a1, a1, -4
         s32i a2, a1, 0
-        l32r a2, .Lit59        # s_51
+        l32r a2, .Lit76        # s_65
         addi a1, a1, -4
         s32i a2, a1, 0
-        l32r a2, .Lit75        # s_62
+        l32r a2, .Lit77        # s_66
         addi a1, a1, -4
         s32i a2, a1, 0
         movi a2, 0
         addi a1, a1, -4
         s32i a2, a1, 0
-        l32r a2, .Lit76        # f_sort
+        l32r a2, .Lit78        # f_hello
         addi a1, a1, -4
         s32i a2, a1, 0
         call0 f_put
         addi a1, a1, 20
-        l32r a2, .Lit77        # s_63
+        l32r a2, .Lit79        # s_67
         addi a1, a1, -4
         s32i a2, a1, 0
-        l32r a2, .Lit59        # s_51
+        l32r a2, .Lit76        # s_65
         addi a1, a1, -4
         s32i a2, a1, 0
-        l32r a2, .Lit78        # s_64
+        l32r a2, .Lit80        # s_68
         addi a1, a1, -4
         s32i a2, a1, 0
         movi a2, 0
         addi a1, a1, -4
         s32i a2, a1, 0
-        l32r a2, .Lit79        # f_bits
+        l32r a2, .Lit81        # f_primes
         addi a1, a1, -4
         s32i a2, a1, 0
         call0 f_put
         addi a1, a1, 20
-        l32r a2, .Lit29        # s_22
+        l32r a2, .Lit82        # s_69
         addi a1, a1, -4
         s32i a2, a1, 0
-        l32r a2, .Lit59        # s_51
+        l32r a2, .Lit76        # s_65
         addi a1, a1, -4
         s32i a2, a1, 0
-        l32r a2, .Lit80        # s_65
+        l32r a2, .Lit83        # s_70
         addi a1, a1, -4
         s32i a2, a1, 0
         movi a2, 0
         addi a1, a1, -4
         s32i a2, a1, 0
-        l32r a2, .Lit81        # f_echo
+        l32r a2, .Lit84        # f_fib
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        call0 f_put
+        addi a1, a1, 20
+        l32r a2, .Lit85        # s_71
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        l32r a2, .Lit76        # s_65
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        l32r a2, .Lit86        # s_72
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        movi a2, 0
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        l32r a2, .Lit87        # f_total
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        call0 f_put
+        addi a1, a1, 20
+        l32r a2, .Lit88        # s_73
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        l32r a2, .Lit76        # s_65
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        l32r a2, .Lit89        # s_74
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        movi a2, 0
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        l32r a2, .Lit90        # f_hanoi
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        call0 f_put
+        addi a1, a1, 20
+        l32r a2, .Lit91        # s_75
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        l32r a2, .Lit76        # s_65
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        l32r a2, .Lit92        # s_76
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        movi a2, 0
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        l32r a2, .Lit93        # f_sort
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        call0 f_put
+        addi a1, a1, 20
+        l32r a2, .Lit94        # s_77
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        l32r a2, .Lit76        # s_65
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        l32r a2, .Lit95        # s_78
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        movi a2, 0
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        l32r a2, .Lit96        # f_bits
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        call0 f_put
+        addi a1, a1, 20
+        l32r a2, .Lit42        # s_32
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        l32r a2, .Lit76        # s_65
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        l32r a2, .Lit97        # s_79
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        movi a2, 0
+        addi a1, a1, -4
+        s32i a2, a1, 0
+        l32r a2, .Lit98        # f_echo
         addi a1, a1, -4
         s32i a2, a1, 0
         call0 f_put
         addi a1, a1, 20
         call0 f_nl
-        l32r a2, .Lit82        # s_66
+        l32r a2, .Lit99        # s_80
         addi a1, a1, -4
         s32i a2, a1, 0
         call0 f_puts
@@ -3221,7 +4318,7 @@ f_main:
         s32i a2, a1, 0
         call0 f_say
         addi a1, a1, 4
-        l32r a2, .Lit83        # s_67
+        l32r a2, .Lit100        # s_81
         addi a1, a1, -4
         s32i a2, a1, 0
         call0 f_puts
@@ -3232,14 +4329,14 @@ f_main:
         s32i a2, a1, 0
         call0 f_putn
         addi a1, a1, 4
-        l32r a2, .Lit84        # s_68
+        l32r a2, .Lit101        # s_82
         addi a1, a1, -4
         s32i a2, a1, 0
         call0 f_say
         addi a1, a1, 4
         call0 f_selftest
-L116:
-        l32r a2, .Lit85        # s_69
+L159:
+        l32r a2, .Lit102        # s_83
         addi a1, a1, -4
         s32i a2, a1, 0
         call0 f_puts
@@ -3256,12 +4353,12 @@ L116:
         movi a5, 0
         mov a2, a5
         bnez a2, . + 6
-        j L118
-        j L117
-L118:
-        j L116
-L117:
-        l32r a2, .Lit86        # s_70
+        j L161
+        j L160
+L161:
+        j L159
+L160:
+        l32r a2, .Lit103        # s_84
         addi a1, a1, -4
         s32i a2, a1, 0
         call0 f_say
@@ -3323,106 +4420,134 @@ s_18:
 s_19:
         .ascii ", ~12 = "; .byte 0
 s_20:
-        .ascii "  "; .byte 0
+        .ascii "This machine runs code only from where nothing can be written: no object can come later."; .byte 0
 s_21:
-        .ascii "Self-test: every program of the cabinet is called."; .byte 0
+        .ascii "An object that comes now is to lie at "; .byte 0
 s_22:
-        .ascii "echo"; .byte 0
+        .ascii "; "; .byte 0
 s_23:
-        .byte 0
+        .ascii " bytes are free."; .byte 0
 s_24:
-        .ascii "help"; .byte 0
+        .ascii "Send the object: two hex letters a byte, a full stop after the last."; .byte 0
 s_25:
-        .ascii "list            the objects of the cabinet"; .byte 0
+        .ascii "That was too short to be an object."; .byte 0
 s_26:
-        .ascii "show NAME       the DATA of an object, if it is a text"; .byte 0
+        .ascii "Not taken: not an object made for this machine and this place (ask `room`), or the cabinet is full."; .byte 0
 s_27:
-        .ascii "meta NAME       its META"; .byte 0
+        .ascii "Taken into the cabinet: "; .byte 0
 s_28:
-        .ascii "NAME [text]     the object called through its socket (also: run NAME)"; .byte 0
+        .ascii ", "; .byte 0
 s_29:
-        .ascii "selftest        every program called"; .byte 0
+        .ascii " bytes."; .byte 0
 s_30:
-        .ascii "off             the machine stops"; .byte 0
+        .ascii "  "; .byte 0
 s_31:
-        .ascii "list"; .byte 0
+        .ascii "Self-test: every program of the cabinet is called."; .byte 0
 s_32:
-        .ascii "selftest"; .byte 0
+        .ascii "echo"; .byte 0
 s_33:
-        .ascii "off"; .byte 0
+        .byte 0
 s_34:
-        .ascii "show"; .byte 0
+        .ascii "help"; .byte 0
 s_35:
-        .ascii "meta"; .byte 0
+        .ascii "list            the objects of the cabinet"; .byte 0
 s_36:
-        .ascii "No such object in the cabinet."; .byte 0
+        .ascii "show NAME       the DATA of an object, if it is a text"; .byte 0
 s_37:
-        .ascii "name:"; .byte 0
+        .ascii "meta NAME       its META"; .byte 0
 s_38:
-        .ascii "  type:"; .byte 0
+        .ascii "NAME [text]     the object called through its socket (also: run NAME)"; .byte 0
 s_39:
-        .ascii "  what:"; .byte 0
+        .ascii "selftest        every program called"; .byte 0
 s_40:
-        .ascii "That object has no text as DATA (it is a program: type its name)."; .byte 0
+        .ascii "room            where an object that comes later is to lie"; .byte 0
 s_41:
-        .ascii "run"; .byte 0
+        .ascii "load            an object taken from the serial line into the cabinet"; .byte 0
 s_42:
-        .ascii "Not a word of the shell and not an object of the cabinet ('help' lists the words)."; .byte 0
+        .ascii "off             the machine stops"; .byte 0
 s_43:
-        .ascii "readme"; .byte 0
+        .ascii "list"; .byte 0
 s_44:
-        .ascii "text"; .byte 0
+        .ascii "selftest"; .byte 0
 s_45:
-        .ascii "what this is"; .byte 0
+        .ascii "off"; .byte 0
 s_46:
-        .ascii "The seed of NinuxOS: a cabinet of objects and a shell, from one source, on this machine."; .byte 0
+        .ascii "room"; .byte 0
 s_47:
-        .ascii "rules"; .byte 0
+        .ascii "load"; .byte 0
 s_48:
-        .ascii "the rules of the system"; .byte 0
+        .ascii "show"; .byte 0
 s_49:
-        .ascii "Objects, not files. Open by presumption. Nothing between the user and what the machine can do."; .byte 0
+        .ascii "meta"; .byte 0
 s_50:
-        .ascii "hello"; .byte 0
+        .ascii "No such object in the cabinet."; .byte 0
 s_51:
-        .ascii "app"; .byte 0
+        .ascii "name:"; .byte 0
 s_52:
-        .ascii "a greeting"; .byte 0
+        .ascii "  type:"; .byte 0
 s_53:
-        .ascii "primes"; .byte 0
+        .ascii "  what:"; .byte 0
 s_54:
-        .ascii "the primes below 100"; .byte 0
+        .ascii "That object has no text as DATA (it is a program: type its name)."; .byte 0
 s_55:
-        .ascii "fib"; .byte 0
+        .ascii "run"; .byte 0
 s_56:
-        .ascii "23 numbers of Fibonacci"; .byte 0
+        .ascii "Not a word of the shell and not an object of the cabinet ('help' lists the words)."; .byte 0
 s_57:
-        .ascii "total"; .byte 0
+        .ascii "readme"; .byte 0
 s_58:
-        .ascii "1 + 2 + ... + 100"; .byte 0
+        .ascii "text"; .byte 0
 s_59:
-        .ascii "hanoi"; .byte 0
+        .ascii "what this is"; .byte 0
 s_60:
-        .ascii "ten discs moved, the moves counted"; .byte 0
+        .ascii "The seed of NinuxOS: a cabinet of objects and a shell, from one source, on this machine."; .byte 0
 s_61:
-        .ascii "sort"; .byte 0
+        .ascii "rules"; .byte 0
 s_62:
-        .ascii "the letters of a text put in order"; .byte 0
+        .ascii "the rules of the system"; .byte 0
 s_63:
-        .ascii "bits"; .byte 0
+        .ascii "Objects, not files. Open by presumption. Nothing between the user and what the machine can do."; .byte 0
 s_64:
-        .ascii "the word of this machine and its arithmetic"; .byte 0
+        .ascii "hello"; .byte 0
 s_65:
-        .ascii "what was typed, said back"; .byte 0
+        .ascii "app"; .byte 0
 s_66:
-        .ascii "NinuxOS seed 0.1 - Functional Objects (DATA + META + SOCKETS) on "; .byte 0
+        .ascii "a greeting"; .byte 0
 s_67:
-        .ascii "Cabinet: "; .byte 0
+        .ascii "primes"; .byte 0
 s_68:
-        .ascii " objects. Type 'help'."; .byte 0
+        .ascii "the primes below 100"; .byte 0
 s_69:
-        .ascii "ninux> "; .byte 0
+        .ascii "fib"; .byte 0
 s_70:
+        .ascii "23 numbers of Fibonacci"; .byte 0
+s_71:
+        .ascii "total"; .byte 0
+s_72:
+        .ascii "1 + 2 + ... + 100"; .byte 0
+s_73:
+        .ascii "hanoi"; .byte 0
+s_74:
+        .ascii "ten discs moved, the moves counted"; .byte 0
+s_75:
+        .ascii "sort"; .byte 0
+s_76:
+        .ascii "the letters of a text put in order"; .byte 0
+s_77:
+        .ascii "bits"; .byte 0
+s_78:
+        .ascii "the word of this machine and its arithmetic"; .byte 0
+s_79:
+        .ascii "what was typed, said back"; .byte 0
+s_80:
+        .ascii "NinuxOS seed 0.2 - Functional Objects (DATA + META + SOCKETS) on "; .byte 0
+s_81:
+        .ascii "Cabinet: "; .byte 0
+s_82:
+        .ascii " objects. Type 'help'."; .byte 0
+s_83:
+        .ascii "ninux> "; .byte 0
+s_84:
         .ascii "The machine stops."; .byte 0
         .balign 8
 load_end:
@@ -3432,7 +4557,9 @@ b_KEY: .skip 8
 b_CAB: .skip 320
 b_LINE: .skip 80
 b_WORK: .skip 32
+b_SLOTS: .skip 262144
 g_COUNT: .skip 8
 g_MOVES: .skip 8
+g_USED: .skip 8
 boot_stack: .skip 65536
 boot_stack_top: .skip 0

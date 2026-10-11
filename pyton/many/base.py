@@ -135,6 +135,21 @@ def elf(machine, bits, big, entry, addr, data, memsz, flags=0, more=()):
     return ident + head + ph + body
 
 
+# An object of the seed (pyton/py2many.py --object): a program compiled by itself, with all it needs inside
+# - the machine's console, its own memory - and made to lie at one place, the one the seed says is free.
+#   8 bytes   'OMSA', the bytes of a word, 1 if the high byte comes first, 1 (the version), 0
+#   8 words   where it lies; its bytes; its bytes with the memory it wants after them (begun as zeros);
+#             its socket (called with the text typed after its name); its name, type, META, DATA (texts)
+#   then the code and the texts.
+def head_size(w):
+    return 8 + 8 * w
+
+
+def pack_object(w, big, at, code, end, socket, lab):
+    words = [at, head_size(w) + len(code), end - at, socket, lab['o_name'], lab['o_kind'], lab['o_meta'], lab['o_data']]
+    return b'OMSA' + bytes([w, int(big), 1, 0]) + b''.join((v & ((1 << 8 * w) - 1)).to_bytes(w, 'big' if big else 'little') for v in words) + code
+
+
 def sext(v, bits):
     v &= (1 << bits) - 1
     return v - (1 << bits) if v >> (bits - 1) else v
@@ -149,21 +164,25 @@ class Back:
     big = False
     stack_size = 0x10000
     heap = 24000                        # bytes the full PyTon (full_rt.py) may take for its values
+    room = 0x40000                      # bytes the seed keeps on this machine for objects that come later
     prelude = ''
     builtins = {}                       # extra words of the language this machine gives: a name -> how many values
     image_name = 'seed.elf'
     text_align = 1                      # s390x reaches a place by halves of its distance: its texts lie at even addresses
 
-    def gen(self, p, base, bss_base=None):
+    def gen(self, p, base, bss_base=None, as_object=False):
         w = self.w
         a = self.asm = Asm(base, self.big)
         A, B, T, SP, FP = self.A, self.B, self.T, self.SP, self.FP
-        a.label('boot')
-        self.start()
-        self.la(SP, 'boot_stack_top')
-        self.bl('f___start')
-        a.label('halted')
-        self.stop()
+        if not as_object:               # an object is called by the seed: it has no start and no stack of its own
+            a.label('boot')
+            self.start()
+            self.la(SP, 'boot_stack_top')
+            self.bl('f___start')
+            a.label('halted')
+            self.stop()
+        else:
+            self.start_object()
         params = 0
 
         def off(i):
@@ -259,6 +278,9 @@ class Back:
                 self.sys(s[1], s[2])
             else:
                 raise ValueError(k)
+        if as_object:
+            a.label('halted')
+            self.stop()
         self.finish()
         a.align(8)
         for lab, data in p.strings:
@@ -272,12 +294,27 @@ class Back:
             a.bss.append((lab, (size + 7) & ~7))
         for lab, _ in p.globals:
             a.bss.append((lab, 8))
-        a.bss.append(('boot_stack', self.stack_size))
-        a.bss.append(('boot_stack_top', 0))
+        if not as_object:
+            a.bss.append(('boot_stack', self.stack_size))
+            a.bss.append(('boot_stack_top', 0))
         return a.link(bss_base)
+
+    def made_object(self, p, at, name, kind, meta, data):
+        """the program as an object for the seed, to lie at `at`: see pack_object"""
+        p.strings += [('o_name', name + b'\0'), ('o_kind', kind + b'\0'), ('o_meta', meta + b'\0'), ('o_data', data + b'\0')]
+        code = self.gen(p, at + head_size(self.w), None, True)
+        lab = self.asm.labels
+        return pack_object(self.w, self.big, at, code, self.asm.bss_end, self.code_address(lab['f___start']), lab)
+
+    def code_address(self, a):
+        """a place of code as a number that can be called (an ARM in Thumb state wants it odd)"""
+        return a
 
     # what a back may leave as it is
     def start(self):
+        pass
+
+    def start_object(self):
         pass
 
     def endfunc(self):

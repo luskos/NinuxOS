@@ -25,3 +25,4 @@ build/seed/**/*.pe
 build/asm/
 build/full/
 build/first.low.py
+build/objects/

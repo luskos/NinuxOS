@@ -1,0 +1,110 @@
+# Objects sent to a running seed (version 3.0.91)
+
+Made by `python test/objects/run_objects.py`: on each machine the seed is asked where an object is to lie,
+the object is compiled for that place, sent through the serial line, and called; what it says is
+compared with what its steps say when walked here.
+
+- **x86_64** (x86-64, a word of 64 bits):
+  - hi: ok - 1651 bytes sent to lie at 0x103180, called twice, said the 92 bytes walked here; `show` shows its source
+  - greet: ok - 23928 bytes sent to lie at 0x103800, called twice, said the 91 bytes walked here; `show` shows its source
+  - first: ok - 39536 bytes sent to lie at 0x10F3A0, called twice, said the 845 bytes walked here; `show` shows its source
+- **x86_32** (x86-32, a word of 32 bits):
+  - hi: ok - 1486 bytes sent to lie at 0x102670, called twice, said the 92 bytes walked here; `show` shows its source
+  - greet: ok - 19059 bytes sent to lie at 0x102C50, called twice, said the 91 bytes walked here; `show` shows its source
+  - first: ok - 31130 bytes sent to lie at 0x10D4C0, called twice, said the 845 bytes walked here; `show` shows its source
+- **riscv64** (RISC-V 64, a word of 64 bits):
+  - hi: ok - 2280 bytes sent to lie at 0x80004430, called twice, said the 95 bytes walked here; `show` shows its source
+  - greet: ok - 37824 bytes sent to lie at 0x80004D30, called twice, said the 91 bytes walked here; `show` shows its source
+  - first: ok - 56944 bytes sent to lie at 0x80013F20, called twice, said the 845 bytes walked here; `show` shows its source
+- **riscv32** (RISC-V 32, a word of 32 bits):
+  - hi: ok - 2248 bytes sent to lie at 0x800042F0, called twice, said the 95 bytes walked here; `show` shows its source
+  - greet: ok - 37792 bytes sent to lie at 0x80004BD0, called twice, said the 91 bytes walked here; `show` shows its source
+  - first: ok - 56912 bytes sent to lie at 0x80013DA0, called twice, said the 845 bytes walked here; `show` shows its source
+- **arm64** (ARM64, a word of 64 bits):
+  - hi: ok - 2224 bytes sent to lie at 0x401040D0, called twice, said the 91 bytes walked here; `show` shows its source
+  - greet: ok - 36792 bytes sent to lie at 0x40104990, called twice, said the 91 bytes walked here; `show` shows its source
+  - first: ok - 54240 bytes sent to lie at 0x40113780, called twice, said the 845 bytes walked here; `show` shows its source
+- **mips** (MIPS32, a word of 32 bits):
+  - hi: ok - 2368 bytes sent to lie at 0x80104720, called twice, said the 92 bytes walked here; `show` shows its source
+  - greet: ok - 40384 bytes sent to lie at 0x80105070, called twice, said the 91 bytes walked here; `show` shows its source
+  - first: ok - 61368 bytes sent to lie at 0x80114C60, called twice, said the 845 bytes walked here; `show` shows its source
+- **loongarch64** (LoongArch64, a word of 64 bits):
+  - hi: ok - 2272 bytes sent to lie at 0x2042E0, called twice, said the 97 bytes walked here; `show` shows its source
+  - greet: ok - 36968 bytes sent to lie at 0x204BD0, called twice, said the 91 bytes walked here; `show` shows its source
+  - first: ok - 56016 bytes sent to lie at 0x213A70, called twice, said the 845 bytes walked here; `show` shows its source
+- **ppc64** (PowerPC64 (POWER), a word of 64 bits):
+  - hi: ok - 2824 bytes sent to lie at 0x4B50, called twice, said the 103 bytes walked here; `show` shows its source
+  - greet: ok - 41160 bytes sent to lie at 0x5690, called twice, said the 91 bytes walked here; `show` shows its source
+  - first: ok - 60432 bytes sent to lie at 0x155B0, called twice, said the 845 bytes walked here; `show` shows its source
+- **s390x** (s390x (IBM Z), a word of 64 bits):
+  - hi: ok - 4632 bytes sent to lie at 0x289E0, called twice, said the 99 bytes walked here; `show` shows its source
+  - greet: ok - 49712 bytes sent to lie at 0x2CC20, called twice, said the 91 bytes walked here; `show` shows its source
+  - first: ok - 71328 bytes sent to lie at 0x41C90, called twice, said the 845 bytes walked here; `show` shows its source
+- **cortex_m** (ARM Cortex-M3, a word of 32 bits):
+  - hi: ok - 2176 bytes sent to lie at 0x200001B0, called twice, said the 99 bytes walked here; `show` shows its source
+  - greet: 61240 bytes with its memory, 30576 free - too large for this machine, passed over
+  - first: 80704 bytes with its memory, 30576 free - too large for this machine, passed over
+- **xtensa** (Xtensa, a word of 32 bits):
+  - hi: ok - 2000 bytes sent to lie at 0xD0103A50, called twice, said the 92 bytes walked here; `show` shows its source
+  - greet: ok - 32464 bytes sent to lie at 0xD0104230, called twice, said the 91 bytes walked here; `show` shows its source
+  - first: ok - 47032 bytes sent to lie at 0xD0111F30, called twice, said the 845 bytes walked here; `show` shows its source
+- **avr** (AVR (ATmega2560), a word of 16 bits):
+  - takes no objects: its code lies where nothing can be written
+- **mipsel** (MIPS32 (little-endian), a word of 32 bits):
+  - hi: ok - 2384 bytes sent to lie at 0x80104730, called twice, said the 108 bytes walked here; `show` shows its source
+  - greet: ok - 40400 bytes sent to lie at 0x80105090, called twice, said the 91 bytes walked here; `show` shows its source
+  - first: ok - 61384 bytes sent to lie at 0x80114C90, called twice, said the 845 bytes walked here; `show` shows its source
+- **mips64** (MIPS64, a word of 64 bits):
+  - hi: ok - 2400 bytes sent to lie at 0xFFFFFFFF80104890, called twice, said the 92 bytes walked here; `show` shows its source
+  - greet: ok - 40472 bytes sent to lie at 0xFFFFFFFF80105200, called twice, said the 91 bytes walked here; `show` shows its source
+  - first: ok - 61456 bytes sent to lie at 0xFFFFFFFF80114E50, called twice, said the 845 bytes walked here; `show` shows its source
+- **mips64el** (MIPS64 (little-endian), a word of 64 bits):
+  - hi: ok - 2416 bytes sent to lie at 0xFFFFFFFF801048A0, called twice, said the 108 bytes walked here; `show` shows its source
+  - greet: ok - 40488 bytes sent to lie at 0xFFFFFFFF80105220, called twice, said the 91 bytes walked here; `show` shows its source
+  - first: ok - 61472 bytes sent to lie at 0xFFFFFFFF80114E80, called twice, said the 845 bytes walked here; `show` shows its source
+- **arm32** (ARM 32-bit (Cortex-A15, Thumb-2), a word of 32 bits):
+  - hi: ok - 2200 bytes sent to lie at 0x40104290, called twice, said the 118 bytes walked here; `show` shows its source
+  - greet: ok - 37144 bytes sent to lie at 0x40104B40, called twice, said the 91 bytes walked here; `show` shows its source
+  - first: ok - 56208 bytes sent to lie at 0x40113A90, called twice, said the 845 bytes walked here; `show` shows its source
+- **avr_mega1280** (AVR (ATmega1280), a word of 16 bits):
+  - takes no objects: its code lies where nothing can be written
+- **ppc32** (PowerPC 32-bit, a word of 32 bits):
+  - hi: ok - 2312 bytes sent to lie at 0x1001B0, called twice, said the 100 bytes walked here; `show` shows its source
+  - greet: ok - 40648 bytes sent to lie at 0x100AD0, called twice, said the 91 bytes walked here; `show` shows its source
+  - first: ok - 59912 bytes sent to lie at 0x1107D0, called twice, said the 845 bytes walked here; `show` shows its source
+- **sparc** (SPARC V8 (LEON3), a word of 32 bits):
+  - hi: ok - 2464 bytes sent to lie at 0x40004CE0, called twice, said the 102 bytes walked here; `show` shows its source
+  - greet: ok - 44104 bytes sent to lie at 0x40005690, called twice, said the 91 bytes walked here; `show` shows its source
+  - first: ok - 65280 bytes sent to lie at 0x40016110, called twice, said the 845 bytes walked here; `show` shows its source
+- **or1k** (OpenRISC 1000, a word of 32 bits):
+  - hi: ok - 2424 bytes sent to lie at 0x14C90, called twice, said the 99 bytes walked here; `show` shows its source
+  - greet: ok - 44048 bytes sent to lie at 0x15620, called twice, said the 91 bytes walked here; `show` shows its source
+  - first: ok - 65216 bytes sent to lie at 0x26060, called twice, said the 845 bytes walked here; `show` shows its source
+- **arm9** (ARM 32-bit (ARM926, the older A32 instructions), a word of 32 bits):
+  - hi: ok - 3064 bytes sent to lie at 0x14A20, called twice, said the 133 bytes walked here; `show` shows its source
+  - greet: ok - 40208 bytes sent to lie at 0x15630, called twice, said the 91 bytes walked here; `show` shows its source
+  - first: ok - 61008 bytes sent to lie at 0x25170, called twice, said the 845 bytes walked here; `show` shows its source
+- **microblaze** (MicroBlaze, a word of 32 bits):
+  - hi: ok - 2480 bytes sent to lie at 0x90004C80, called twice, said the 96 bytes walked here; `show` shows its source
+  - greet: ok - 43728 bytes sent to lie at 0x90005640, called twice, said the 91 bytes walked here; `show` shows its source
+  - first: ok - 66560 bytes sent to lie at 0x90015F40, called twice, said the 845 bytes walked here; `show` shows its source
+- **m68k** (Motorola 68040, a word of 32 bits):
+  - hi: ok - 2192 bytes sent to lie at 0x14270, called twice, said the 100 bytes walked here; `show` shows its source
+  - greet: ok - 37216 bytes sent to lie at 0x14B10, called twice, said the 91 bytes walked here; `show` shows its source
+  - first: ok - 57464 bytes sent to lie at 0x23AA0, called twice, said the 845 bytes walked here; `show` shows its source
+- **sh4** (SuperH SH-4, a word of 32 bits):
+  - hi: ok - 2648 bytes sent to lie at 0xAC8045D0, called twice, said the 97 bytes walked here; `show` shows its source
+  - greet: ok - 34440 bytes sent to lie at 0xAC805040, called twice, said the 91 bytes walked here; `show` shows its source
+  - first: ok - 58144 bytes sent to lie at 0xAC813500, called twice, said the 845 bytes walked here; `show` shows its source
+- **sparc64** (SPARC V9 (UltraSPARC, sun4u), a word of 64 bits):
+  - hi: ok - 2672 bytes sent to lie at 0x4002F0, called twice, said the 114 bytes walked here; `show` shows its source
+  - greet: ok - 46064 bytes sent to lie at 0x400D70, called twice, said the 91 bytes walked here; `show` shows its source
+  - first: ok - 73728 bytes sent to lie at 0x411F90, called twice, said the 845 bytes walked here; `show` shows its source
+- **alpha** (DEC Alpha (EV67), a word of 64 bits):
+  - hi: ok - 3152 bytes sent to lie at 0xFFFFFC0000015140, called twice, said the 102 bytes walked here; `show` shows its source
+  - greet: ok - 39672 bytes sent to lie at 0xFFFFFC0000015DA0, called twice, said the 91 bytes walked here; `show` shows its source
+  - first: ok - 66840 bytes sent to lie at 0xFFFFFC00000256D0, called twice, said the 845 bytes walked here; `show` shows its source
+- **hppa** (PA-RISC (HP 9000 B160L), a word of 32 bits):
+  - hi: ok - 3936 bytes sent to lie at 0xF0005160, called twice, said the 109 bytes walked here; `show` shows its source
+  - greet: ok - 44336 bytes sent to lie at 0xF00060D0, called twice, said the 91 bytes walked here; `show` shows its source
+  - first: ok - 65456 bytes sent to lie at 0xF0016C30, called twice, said the 845 bytes walked here; `show` shows its source
