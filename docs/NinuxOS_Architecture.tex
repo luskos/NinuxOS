@@ -1,4 +1,4 @@
-% NinuxOS_Architecture.tex - the system and the files of the project, as of v3.0.88.
+% NinuxOS_Architecture.tex - the system and the files of the project, as of v3.0.89.
 % Written anew on 10 October 2026 from the running system and its disk image; the old
 % document was lost with the disk.   pdflatex NinuxOS_Architecture.tex  (twice, for the contents)
 \documentclass[11pt,a4paper]{article}
@@ -16,7 +16,7 @@
 \setlist{itemsep=2pt,topsep=4pt}
 
 \title{NinuxOS\\[4pt]\large Architecture of the system and of the project\\[2pt]
-\normalsize project version 3.0.88 \quad (the system on the disk: the v2.9.59 kernel)}
+\normalsize project version 3.0.89 \quad (the system on the disk: the v2.9.59 kernel)}
 \author{}
 \date{10 October 2026}
 
@@ -1085,6 +1085,30 @@ byte, with what the same steps write when walked on the PC with a word of the sa
 (\texttt{front.run}). All twelve pass (v3.0.81). For x86 the text is written for NASM, YASM,
 FASM, MASM and GNU as in Intel and in AT\&T syntax; only the NASM text is assembled here -
 none of the other assemblers is on this machine, so those five texts are unproved.
+
+\subsection{Seven more processors (v3.0.89)}
+
+\begin{tabular}{@{}lll@{}}
+\toprule
+back & machine of QEMU & what is its own \\
+\midrule
+\file{arm.py} & versatilepb (ARM926) & the older A32 instructions; a far number lies in the code \\
+\file{microblaze.py} & petalogix-s3adsp1800 & a pair \texttt{imm} + instruction for every far place \\
+\file{m68k.py} & virt (68040) & instructions of 1--5 words of 16 bits; the way back in \texttt{a5} \\
+\file{sh.py} & r2d (SH-4) & instructions of 16 bits; a number made in \texttt{r0}, 8 bits at a time \\
+\file{sparc64.py} & sun4u, as its firmware & places of 41 bits from two halves \\
+\file{alpha.py} & clipper, as its PALcode & no flags; a number from four pieces of 16 bits \\
+\file{hppa.py} & B160L, as its firmware & a comparison skips the next instruction \\
+\bottomrule
+\end{tabular}
+
+\medskip\noindent With them 27 targets pass \cmd{python test/seed/run\_seed.py}. A processor with no
+instruction that divides (ARM9, SuperH, Alpha, PA-RISC) calls a routine written in low PyTon
+(\texttt{base.SOFT\_DIV}: shifting and taking away, for numbers that are not negative - all the
+language promises); PA-RISC has multiplying and shifting by a count as such routines too, over
+adding and one word that machine gives the language, \texttt{half(x)}. Not made: TriCore (QEMU's
+boards for it have no serial port, so nothing could be proved), RX and Hexagon (to be written from
+their makers' manuals).
 
 \section{What is not known yet}\label{sec:open}
 

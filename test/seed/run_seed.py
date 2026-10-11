@@ -37,8 +37,9 @@ def find(exe):
     return None
 
 
-def talk(cmd, seconds=40):
-    """QEMU started with its serial line on a socket; the lines typed one by one; all it wrote"""
+def talk(cmd, seconds=40, slow=False):
+    """QEMU started with its serial line on a socket; the lines typed one by one; all it wrote.
+    slow: letter by letter - for a port that keeps few letters and drops the rest (SuperH's keeps 16)"""
     s = socket.socket()
     s.bind(('127.0.0.1', 0))
     port = s.getsockname()[1]
@@ -78,7 +79,13 @@ def talk(cmd, seconds=40):
                 break
             if got.count(b'ninux> ') > prompts and todo:
                 prompts += 1
-                c.sendall(todo.pop(0).encode() + b'\r')
+                line = todo.pop(0).encode() + b'\r'
+                if slow:
+                    for ch in line:
+                        c.sendall(bytes([ch]))
+                        time.sleep(0.02)
+                else:
+                    c.sendall(line)
             if proc.poll() is not None and not part:
                 break
         return got, ''
@@ -103,7 +110,7 @@ def main():
             print('%-12s QEMU for it is not on this machine (%s)' % (name, cmd[0]))
             bad += 1
             continue
-        got, why = talk([exe] + cmd[1:])
+        got, why = talk([exe] + cmd[1:], slow=getattr(t, 'slow_keys', False))
         open(os.path.join(out, name, 'serial.log'), 'wb').write(got)
         open(os.path.join(out, name, 'expected.log'), 'wb').write(expect)
         if got == expect:

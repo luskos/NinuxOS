@@ -291,6 +291,15 @@ class Back:
     def sys(self, name, n):
         raise ValueError('this machine has no ' + name)
 
+    def soft(self, op):
+        """A = B div A or B mod A by the routine of SOFT_DIV (the back's prelude must carry it)"""
+        w = self.w
+        self.addi(self.SP, self.SP, -2 * w)
+        self.st(self.B, self.SP, w)
+        self.st(self.A, self.SP, 0)
+        self.bl('f___' + op)
+        self.addi(self.SP, self.SP, 2 * w)
+
 
 UART16550 = '''
 def __putc(c):
@@ -319,3 +328,27 @@ def __getc():
         return 0 - 1
     return peek8(%(uart)s)
 '''
+
+# For a processor with no instruction that divides: division written in low PyTon itself (by
+# shifting and taking away), for numbers that are not negative - which is all the language promises.
+SOFT_DIV = """
+def __div(a, b):
+    q = 0
+    s = 1
+    if b == 0:
+        return 0
+    while b <= a - b:
+        b = b << 1
+        s = s << 1
+    while s != 0:
+        if a >= b:
+            a = a - b
+            q = q | s
+        b = b >> 1
+        s = s >> 1
+    return q
+
+
+def __mod(a, b):
+    return a - __div(a, b) * b
+"""

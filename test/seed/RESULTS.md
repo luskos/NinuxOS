@@ -1,4 +1,4 @@
-# The seed of the kernel on every machine (version 3.0.87)
+# The seed of the kernel on every machine (version 3.0.89)
 
 Made by `python test/seed/run_seed.py`: compiled, started in QEMU, typed to, and what it wrote compared
 with what the same steps write when walked on this machine.
@@ -33,3 +33,10 @@ with what the same steps write when walked on this machine.
 - **ppc32** (PowerPC 32-bit, a word of 32 bits): ok - 13568 bytes of image, 2249 bytes said, the same as expected
 - **sparc** (SPARC V8 (LEON3), a word of 32 bits): ok - 14516 bytes of image, 2253 bytes said, the same as expected
 - **or1k** (OpenRISC 1000, a word of 32 bits): ok - 14436 bytes of image, 2247 bytes said, the same as expected
+- **arm9** (ARM 32-bit (ARM926, the older A32 instructions), a word of 32 bits): ok - 14284 bytes of image, 2315 bytes said, the same as expected
+- **microblaze** (MicroBlaze, a word of 32 bits): ok - 14532 bytes of image, 2241 bytes said, the same as expected
+- **m68k** (Motorola 68040, a word of 32 bits): ok - 12564 bytes of image, 2249 bytes said, the same as expected
+- **sh4** (SuperH SH-4, a word of 32 bits): ok - 13424 bytes of image, 2243 bytes said, the same as expected
+- **sparc64** (SPARC V9 (UltraSPARC, sun4u), a word of 64 bits): ok - 16552 bytes of image, 2277 bytes said, the same as expected
+- **alpha** (DEC Alpha (EV67), a word of 64 bits): ok - 15784 bytes of image, 2253 bytes said, the same as expected
+- **hppa** (PA-RISC (HP 9000 B160L), a word of 32 bits): ok - 15884 bytes of image, 2267 bytes said, the same as expected

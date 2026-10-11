@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.0.89** (11 October 2026)
+  - Seven more backs of py2asm for many machines: ARM9 (the older A32 instructions), MicroBlaze, Motorola 68040, SuperH SH-4, SPARC V9, DEC Alpha, PA-RISC - the seed starts on 27 targets in QEMU, each compared byte for byte. Division (and for PA-RISC multiplying and shifting) in low PyTon for the processors without such instructions. Not made: TriCore (no console in QEMU), RX and Hexagon (their manuals are wanted).
 - **v3.0.88** (11 October 2026)
   - `pyton/asm.py`: the assembler of NinuxOS for x86 - NASM's syntax in, a flat image out, the bytes NASM makes (preprocessor, sections, some 480 instructions in 16 / 32 / 64 bits, SSE2, x87). 54 sources - boot sector, kernel, suits, UEFI start, objects, py2asm's programs - come out the same as from NASM 3.02 (test/asm/run_asm.py). tools/build_disk.py builds with it (`--nasm` is the old way); the image is the same file either way.
 - **v3.0.87** (11 October 2026)

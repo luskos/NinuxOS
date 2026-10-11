@@ -6,9 +6,10 @@ run and its output. It is the record of how each file of this project was made. 
 before v3.0.87 was committed. One file holds the whole conversation; a later export replaces it
 (the older ones stay in the history of git).
 
-`2026-10-11_v3.0.87_to_v3.0.88.zip` holds the two sessions that followed: the one in which v3.0.87
+`2026-10-11_v3.0.87_to_v3.0.89.zip` holds the two sessions that followed: the one in which v3.0.87
 was committed and the plan after it agreed (its replies kept being stopped, so the owner began anew),
-and the one in which the assembler of the project was written (v3.0.88).
+and the one in which the assembler of the project was written (v3.0.88) and seven more processors
+were given backs (v3.0.89).
 
 In short, in the order it happened:
 
@@ -122,6 +123,7 @@ In short, in the order it happened:
 91. v3.0.84: the text for FASM tried with flat assembler 1.73.35: the x86 seed starts from it, two Windows programs run and print the same, four objects assemble; of the five texts only MASM is left unproved
 92. v3.0.85: more kinds of the same processors: the seed on MIPS little-endian, MIPS64 (both ends), ARM of 32 bits (Cortex-A15) and a second AVR chip (ATmega1280) - seventeen targets start in QEMU
 93. v3.0.86: the seed on PowerPC of 32 bits, SPARC and OpenRISC: twenty targets start in QEMU; the owner's idea of old phones and devices written down with what it takes
+96. v3.0.89: seven more processors: ARM9 (A32), MicroBlaze, Motorola 68040, SuperH, SPARC V9, Alpha, PA-RISC - the seed starts on 27 targets in QEMU
 95. v3.0.88: an assembler of our own: pyton/asm.py reads NASM's syntax and makes NASM's bytes - 54 sources of the project the same, the build no longer calls NASM
 94. v3.0.87: standing on its own, a first step: the x86 back of py2asm for many machines packs its own bytes - the seed for all twenty targets is built with no assembler of anybody's
 
