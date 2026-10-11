@@ -58,6 +58,50 @@ From the owner's account of 11 October 2026, not in the list before:
 - [ ] **Every architecture**: a version for whatever metal it is to run on; py2asm with a back
       end a machine. And more dialects (ruby2asm ...).
 
+- [ ] **Trainman - the conductor of memory** (the owner, 11 October 2026; the name from the
+      Matrix: nobody gets in or out without him). The whole memory of the machine is taken at the
+      start; there is no free memory, only banks the conductor has given to somebody; every bank
+      begins and ends with a mark, so that memory is one format that can be walked from end to end.
+      The aim: nothing can be put into the machine from outside (no code injected). Worked out in
+      the conversation, Claude's notes:
+      - *A full bag does not stop it by itself*: who injects code does not look for an empty
+        place, he writes over what is already there, or the system itself lets him in (`load`).
+        What stops it is three rules of the conductor: (1) everyone writes only in his own bank;
+        (2) a bank is written to or carried out, never both; (3) only the conductor brings code in,
+        checks it, and locks its bank. Taking all the memory is what makes the rules keepable:
+        every byte has an owner and a kind, and nothing is nobody's.
+      - *The marks* do not stop an enemy (who can write, can write a mark); they catch mistakes
+        (a program that ran over its bank crushed its end) and make memory describe itself: a bank
+        in memory and an object in the cabinet one form, `view` of the whole machine, saving as
+        copying. One letter is too little for a mark; a head with kind, length, owner, seal.
+        Filling 32 GB at every start costs seconds: mark the heads, clear a bank when it is given.
+      - *When a passenger gets off*: by the ticket the bank was given with - to the end of the
+        call (as objects have now), to the end of the program, until the owner gives it back, for
+        good (an object of the cabinet). The owner leaves - all his banks leave. A bank is handed
+        over, not shared. A bank that left is cleared before the next takes it. So memory cannot
+        leak: no bank is nobody's.
+      - *The collector is the program's own* (the owner): inside its bank a program tidies as it
+        knows best - none, by pieces that die together, the general one, or its own - chosen when
+        it is compiled and carried by the object like the rest. The conductor knows nothing of
+        collectors; a fault in one stays in its bank.
+      - *The conductor made once and left alone* (the owner): a few words that never change (give
+        a bank, take it back, hand it over, lock it as code, say whose it is); what is decided -
+        how much one may take, the kinds of tickets, who may bring code - a table beside it. In
+        low PyTon, so the same on every machine and tried like the seed; small enough to be tried
+        in every combination.
+      - **Open, the owner is thinking**: the relay (the second way in: a program fooled through
+        what it is handed); who decides what code comes in (Claude: the conductor compiling from
+        the text of the full PyTon is the strongest and works on every machine, a signature for
+        what must come as bytes - both); what in the place of a plain ceiling for a passenger
+        (Claude: the conductor's own reserve that is never given, and a share of what is left
+        rather than a fixed number); drivers; machines with no protection in the processor (the
+        owner: a software patch for the AVR - Claude: an AVR cannot take code into its memory at
+        all, so only the walls between data are missing there, and those the language keeps);
+        what walls do not stop - timing, the cache, a hand on the machine (the owner: encryption
+        perhaps).
+      - Where things stand: the seed has none of this (one memory, `load` takes code from
+        anybody); the x86 kernel has page tables and the Sentinel.
+
 ## Asked on 11 October 2026, after the owner tried Desk2 on the test machine
 
 Desk2 works on the real machine when started as `desk desk2`. Typed alone (`desk2`) it runs
