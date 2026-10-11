@@ -23,11 +23,21 @@ display_key:                            ; al = the key that went down (its scan 
         call kb_arrow_off
 display_key_look:
         cmp al,0x12                     ; v3.0.98: Alt + E - the system speaks English again, wherever one is
-        jnz short display_key_star
+        jnz short display_key_tab
         cmp byte [rel key_alt],0x0
         jz short display_key_star
         call lang_english
         add rsp,0x8                     ; the key is used up
+        jmp near L_0a4cd
+display_key_tab:
+        cmp al,0x0f                     ; v3.1.02 (T07): Alt + Tab - the next window
+        jnz short display_key_star
+        cmp byte [rel key_alt],0x0
+        jz short display_key_star
+        cmp byte [rel mux_on],0x0
+        jz short display_key_star
+        call window_next
+        add rsp,0x8
         jmp near L_0a4cd
 display_key_star:
         cmp al,0x37                     ; the star of the number keys
@@ -762,6 +772,10 @@ api_guard_says:
 split_service:                          ; stands for the end of the programs function: "no such number: -1"
         cmp rdi,0x11                    ; v3.0.98: the language (rsi = 0: English again)
         je near lang_service
+        cmp rdi,0x15                    ; v3.1.02: how big the program's window is now
+        je near window_service
+        cmp rdi,0x16
+        je near window_service
         cmp rdi,0x12                    ; v3.0.99: a line for the shell, its state, its answer
         je near ask_service
         cmp rdi,0x13
@@ -1300,6 +1314,261 @@ paint_size:
         dq 0
 paint_to:
         dq 0
+
+; ---- v3.1.02: from window to window, windows that stick, windows of another size -----------------
+; Three things the owner asked of the desk (T07, T06, T05); all three stand on the multiplexer's
+; own records (a window: +0x80, +0x88 where it is, +0x70, +0x78 how big, +0x188 put away).
+;   Alt + Tab    the window that lies lowest comes to the top and gets the keys: pressed again and
+;                again it goes round them all. One that was put away comes back.
+;   sticking     a window that is moved and comes within SNAP dots of an edge of the screen or of
+;                another window's side goes right up to it.
+;   a new size   a program that asks how big its window is (the programs function, 0x15 its width,
+;                0x16 its height) says by that: I draw myself by what I am told. Such a window can be
+;                taken by its lower right corner (16 dots); when the button is let go the window has
+;                the size the mouse showed, and the program gets the event 3 (rdx, rcx = wide, tall)
+;                and draws itself anew. Other programs' windows keep the size they asked for.
+SNAP equ 12
+WINDOW_LEAST_W equ 320
+WINDOW_LEAST_H equ 240
+
+window_next:                            ; Alt + Tab
+        push rax
+        push rbx
+        push rcx
+        push rdx
+        push rsi
+        push rdi
+        push r8
+        push r9
+        push r10
+        push r11
+        xor ebx,ebx
+window_next_look:
+        cmp rbx,[rel mux_order_count]
+        jnc short window_next_done
+        lea rax,[rel mux_order_list]
+        mov rdi,[rax+rbx*8]
+        inc rbx
+        test rdi,rdi
+        jz short window_next_look
+        cmp rdi,[rel mux_focused]
+        je short window_next_look
+        call mux_task
+        cmp qword [rax],0x1
+        jne short window_next_look
+        cmp qword [rax+0xa0],0x2
+        jne short window_next_look
+        mov qword [rax+0x188],0x0
+        call mux_focus
+window_next_done:
+        pop r11
+        pop r10
+        pop r9
+        pop r8
+        pop rdi
+        pop rsi
+        pop rdx
+        pop rcx
+        pop rbx
+        pop rax
+        retq
+
+window_snap_by:                         ; rdx = how far a side is from where it would stick, rdi = the place of x or y
+        lea r8,[rdx+SNAP]
+        cmp r8,SNAP*2
+        ja short window_snap_far
+        add [rdi],rdx
+window_snap_far:
+        retq
+
+window_snap:                            ; rbx = the record of the window that is moved; stands for mux_keep_on_screen
+        push r12
+        xor r12d,r12d
+window_snap_next:
+        cmp r12,0x8
+        jnc near window_snap_edges
+        mov rdi,r12
+        inc r12
+        call mux_task
+        cmp rax,rbx
+        je short window_snap_next
+        cmp qword [rax],0x1
+        jne short window_snap_next
+        cmp qword [rax+0xa0],0x2
+        jne short window_snap_next
+        cmp qword [rax+0x188],0x0
+        jne short window_snap_next
+        mov rcx,[rax+0x88]              ; side by side only if one stands beside the other
+        add rcx,[rax+0x78]
+        cmp [rbx+0x88],rcx
+        jge short window_snap_under
+        mov rcx,[rbx+0x88]
+        add rcx,[rbx+0x78]
+        cmp [rax+0x88],rcx
+        jge short window_snap_under
+        lea rdi,[rbx+0x80]
+        mov rdx,[rax+0x80]              ; my left side to its right side
+        add rdx,[rax+0x70]
+        sub rdx,[rbx+0x80]
+        call window_snap_by
+        mov rdx,[rax+0x80]              ; my right side to its left side
+        sub rdx,[rbx+0x80]
+        sub rdx,[rbx+0x70]
+        call window_snap_by
+window_snap_under:
+        mov rcx,[rax+0x80]              ; one under the other only if one stands over the other
+        add rcx,[rax+0x70]
+        cmp [rbx+0x80],rcx
+        jge near window_snap_next
+        mov rcx,[rbx+0x80]
+        add rcx,[rbx+0x70]
+        cmp [rax+0x80],rcx
+        jge near window_snap_next
+        lea rdi,[rbx+0x88]
+        mov rdx,[rax+0x88]              ; my top to its bottom
+        add rdx,[rax+0x78]
+        sub rdx,[rbx+0x88]
+        call window_snap_by
+        mov rdx,[rax+0x88]              ; my bottom to its top
+        sub rdx,[rbx+0x88]
+        sub rdx,[rbx+0x78]
+        call window_snap_by
+        jmp near window_snap_next
+window_snap_edges:
+        lea rdi,[rbx+0x80]
+        mov rdx,[rbx+0x80]              ; the left edge of the screen
+        neg rdx
+        call window_snap_by
+        mov rdx,[rel mux_screen_width]  ; the right one
+        sub rdx,[rbx+0x70]
+        sub rdx,[rbx+0x80]
+        call window_snap_by
+        lea rdi,[rbx+0x88]
+        mov rdx,[rbx+0x88]              ; the top
+        neg rdx
+        call window_snap_by
+        mov rdx,[rel mux_screen_height] ; the taskbar
+        sub rdx,0x22
+        sub rdx,[rbx+0x78]
+        sub rdx,[rbx+0x88]
+        call window_snap_by
+        pop r12
+        jmp near mux_keep_on_screen
+
+window_corner:                          ; a click on a window: rbx = its record, rax = its task, r12, r13 = the mouse
+        cmp qword [rbx+0x1c0],0x0
+        jz short window_corner_no
+        mov rdx,[rbx+0x80]
+        add rdx,[rbx+0x70]
+        sub rdx,r12
+        cmp rdx,0x10
+        ja short window_corner_no
+        mov rdx,[rbx+0x88]
+        add rdx,[rbx+0x78]
+        sub rdx,r13
+        cmp rdx,0x10
+        ja short window_corner_no
+        mov [rel window_sized],rax      ; held by its corner from now on
+        add rsp,0x8
+        jmp near L_559a3
+window_corner_no:
+        mov rdx,r13                     ; what stood here
+        sub rdx,[rbx+0x88]
+        cmp rdx,0x1d
+        retq
+
+window_sizing:                          ; the mouse moved (r12, r13; r14 = its buttons)
+        call api_cursor_show
+        cmp qword [rel window_sized],0xffffffffffffffff
+        jne short window_sizing_on
+        retq
+window_sizing_on:
+        add rsp,0x8                     ; this move is used up
+        test r14b,0x1
+        jnz near L_559a3                ; still held
+        mov rdi,[rel window_sized]
+        mov qword [rel window_sized],0xffffffffffffffff
+        push rdi
+        call mux_task
+        mov rbx,rax
+        cmp qword [rbx],0x1
+        jne near window_sizing_gone
+        cmp qword [rbx+0x68],0x0
+        je near window_sizing_gone
+        mov rdi,rbx
+        call mux_clip_of                ; where it was
+        mov rsi,r12
+        sub rsi,[rbx+0x80]
+        mov rax,[rel mux_screen_width]
+        sub rax,[rbx+0x80]
+        cmp rsi,rax
+        jle short window_sizing_w
+        mov rsi,rax
+window_sizing_w:
+        cmp rsi,WINDOW_LEAST_W
+        jge short window_sizing_wide
+        mov esi,WINDOW_LEAST_W
+window_sizing_wide:
+        mov rdx,r13
+        sub rdx,[rbx+0x88]
+        mov rax,[rel mux_screen_height]
+        sub rax,0x22
+        sub rax,[rbx+0x88]
+        cmp rdx,rax
+        jle short window_sizing_h
+        mov rdx,rax
+window_sizing_h:
+        cmp rdx,WINDOW_LEAST_H
+        jge short window_sizing_tall
+        mov edx,WINDOW_LEAST_H
+window_sizing_tall:
+        mov rdi,rbx
+        call mux_task_surface           ; the old picture let go, one of the new size taken
+        mov rdi,[rbx+0x68]
+        test rdi,rdi
+        jz short window_sizing_said
+        mov rcx,[rbx+0x70]
+        imul rcx,[rbx+0x78]
+        mov eax,0x00181824              ; dark until the program has drawn itself
+        rep stosd
+window_sizing_said:
+        inc qword [rel mux_changes]
+        mov rdi,[rsp]
+        mov esi,0x3
+        mov rdx,[rbx+0x70]
+        mov rcx,[rbx+0x78]
+        xor r8d,r8d
+        call mux_event
+        mov rdi,[rel d_565b8]
+        mov rsi,[rel d_565c0]
+        mov rdx,[rel d_565c8]
+        mov rcx,[rel d_565d0]
+        call mux_repaint
+        mov rdi,[rsp]
+        call mux_repaint_task
+window_sizing_gone:
+        pop rdi
+        jmp near L_559a3
+window_sized:
+        dq 0xffffffffffffffff
+
+window_service:                         ; the programs function, 0x15: how wide, 0x16: how tall my window is
+        push rdi
+        call mux_this_task
+        pop rdi
+        test rax,rax
+        jz short window_service_no
+        mov qword [rax+0x1c0],0x1       ; a program that asks draws itself by the answer: its window can be pulled
+        mov rdx,rax
+        mov rax,[rdx+0x70]
+        cmp rdi,0x15
+        je short window_service_done
+        mov rax,[rdx+0x78]
+window_service_done:
+        retq
+window_service_no:
+        mov rax,0xffffffffffffffff
+        retq
 
 ; ---- v3.0.99: a program asks the shell ----------------------------------------------------------
 ; NET is made of what the shell already does between two machines (look, get, send, share ...).

@@ -782,6 +782,12 @@ sys_shell_ask:                          ; (a line of the shell): carried out whe
         mov rsi, rdi
         mov edi, 0x12
         NINUX_API 0x118
+sys_window_w:                           ; how wide my window is now; a program that asks can be pulled by its corner (v3.1.02)
+        mov edi, 0x15
+        NINUX_API 0x118
+sys_window_h:                           ; how tall
+        mov edi, 0x16
+        NINUX_API 0x118
 sys_shell_state:                        ; 0 nothing asked, 1 on its way, 2 the answer is there
         mov edi, 0x13
         NINUX_API 0x118

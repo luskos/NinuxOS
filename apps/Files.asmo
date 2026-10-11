@@ -100,11 +100,11 @@ def _line(y, what, value):
 
 def _about():
     # the chosen object says what it is
-    fill(WX + 12, WY + 344, WW - 24, 96, 0x1C1C2A)
+    fill(WX + 12, WY + 64 + ROWS * 20, WW - 24, 96, 0x1C1C2A)
     if sel >= len(IDX):
         return 0
     i = IDX[sel]
-    y = WY + 348
+    y = WY + 68 + ROWS * 20
     y = _line(y, "DATA", ob_meta(i, "data"))
     y = _line(y, "sockets", ob_meta(i, "sockets"))
     k = ob_meta(i, "kind")
@@ -139,6 +139,7 @@ def _frame():
     text(WX + 260, WY + 36, str(len(IDX)) + " objects, " + what, 0x9AA0B6)
     _list()
     _status(status)
+    fill(WX + WW - 11, WY + WH - 11, 8, 8, 0x5A6080)       # the corner the window is pulled by
 
 
 def _choose(r):
@@ -193,12 +194,26 @@ def _dump():
     return 1
 
 
+def _resized():
+    # v3.1.02 (T05): the window was pulled by its corner - everything is laid out by its new size
+    global WW, WH, ROWS, top
+    WW = window_w()
+    WH = window_h()
+    ROWS = (WH - 190) // 20
+    if ROWS < 1:
+        ROWS = 1
+    if sel >= top + ROWS:
+        top = sel - ROWS + 1
+    _frame()
+
+
 def open(sw, sh):
     global WX, WY, sel, top, only
     WX = (sw - WW) // 2
     WY = (sh - WH) // 2
     _collect()
     _frame()
+    asked = window_w()                  # a program that asks how big its window is can be pulled by its corner
     old_b = 0
     running = 1
     while running == 1:
@@ -240,5 +255,7 @@ def open(sw, sh):
                         else:
                             _choose(r)
             old_b = b
+        elif e == 3:
+            _resized()
     log("Files closed")
     return 1

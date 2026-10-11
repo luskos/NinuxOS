@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.1.02** (11 October 2026)
+  - Alt + Tab goes from window to window. A window that is moved sticks to the edges of the screen and to other windows. A window whose program asks for its size (`window_w()`, `window_h()`) can be pulled by its lower right corner; Files can. An icon of the desk that is held goes with the mouse. Not seen yet.
 - **v3.1.01** (11 October 2026)
   - The system's own programs (copycat, calc, chronos, notepad, paint) stand in the drawer `system`; "System programs" in the taskbar's menu of Desk2 opens it. Not seen yet. Seen working: the desk first, the Windows key twice, Alt + E. The owner's conversations with DeepSeek catalogued beside the project (Ninux/deepseek).
 - **v3.1.00** (11 October 2026)

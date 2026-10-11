@@ -84,6 +84,7 @@ SYSTEM = {
     'save_object': ('sss', 'i'), 'data_len': ('s', 'i'), 'data_code': ('si', 'i'),
     'hw': ('iiii', 'i'), 'hw_text': ('is', 'i'), 'battery': ('', 'i'),          # v3.0.65: the machine itself - only for a part of the system the kernel runs in ring 0
     'text_big': ('iisii', 'n'), 'split': ('i', 'i'), 'language': ('i', 'i'),
+    'window_w': ('', 'i'), 'window_h': ('', 'i'),          # v3.1.02: how big my window is now (poll() says 3 when it was pulled)
     'shell_ask': ('s', 'i'), 'shell_state': ('', 'i'), 'shell_answer': ('', 's'),      # v3.0.99: a line of the shell carried out for a program
     'ob_call_on': ('sssi', 'i'), 'ob_text': ('ss', 's'),
     'task_name': ('i', 's'), 'task_focus': ('i', 'n'), 'tasks_changes': ('', 'i'), 'task_focused': ('', 'i'),

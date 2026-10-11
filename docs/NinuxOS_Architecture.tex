@@ -1,4 +1,4 @@
-% NinuxOS_Architecture.tex - the system and the files of the project, as of v3.1.01.
+% NinuxOS_Architecture.tex - the system and the files of the project, as of v3.1.02.
 % Written anew on 10 October 2026 from the running system and its disk image; the old
 % document was lost with the disk.   pdflatex NinuxOS_Architecture.tex  (twice, for the contents)
 \documentclass[11pt,a4paper]{article}
@@ -16,7 +16,7 @@
 \setlist{itemsep=2pt,topsep=4pt}
 
 \title{NinuxOS\\[4pt]\large Architecture of the system and of the project\\[2pt]
-\normalsize project version 3.1.01 \quad (the system on the disk: the v2.9.59 kernel)}
+\normalsize project version 3.1.02 \quad (the system on the disk: the v2.9.59 kernel)}
 \author{}
 \date{10 October 2026}
 
@@ -1261,6 +1261,20 @@ an object of \texttt{type:link} with \texttt{what} (the thing's name), \texttt{a
 \texttt{machine}; Desk2 shows it and hands its name to the Dock through the object \texttt{go}.
 \file{docs/PROTOCOLS.md}, part 8, has the kinds: comments, video, sound, links, offers, packages,
 updates.
+
+\subsection{Windows: the next one, sticking, a new size (v3.1.02)}\label{sec:windows}
+
+Three things were added to the multiplexer, all on its own records (a window's place at
+\texttt{+0x80}, \texttt{+0x88}, its size at \texttt{+0x70}, \texttt{+0x78}, ``put away'' at
+\texttt{+0x188}). \texttt{window\_next} (Alt + Tab, taken in \texttt{display\_key}) brings the
+lowest window of the order to the top with \texttt{mux\_focus}. \texttt{window\_snap} stands for
+the call of \texttt{mux\_keep\_on\_screen} in \texttt{mux\_drag}: a side within 12 dots of an edge
+or of another window's side goes up to it. A program that asks for the size of its window (the
+programs function \texttt{0x15}, \texttt{0x16}; \texttt{window\_w}, \texttt{window\_h} in PyTon) is
+marked at \texttt{+0x1C0}; \texttt{window\_corner} lets such a window be held by its lower right
+corner and \texttt{window\_sizing} gives it, when the button is let go, a picture of the new size
+(\texttt{mux\_task\_surface}) and the event 3. The programs of the system are in the drawer
+\texttt{system} since v3.1.01 (\file{apps/places.txt}), opened by ``System programs'' in Desk2.
 
 \section{What is not known yet}\label{sec:open}
 

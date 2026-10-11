@@ -753,6 +753,8 @@ def run(a, b):
     held = -1           # the icon the left button went down on
     held_x = 0
     held_y = 0
+    carried = 0         # v3.1.02 (T04): 1 while the icon held goes with the mouse
+    carry_keep = 0      # what the screen showed under it (rect_save)
     rest_x = 0          # where the mouse rests, and since when
     rest_y = 0
     rest_t = ticks()
@@ -791,8 +793,39 @@ def run(a, b):
                     if _click(mx, my) == 1:
                         break
                 rest_done = 1
+            elif b2 == 1 and old_b == 1 and held >= 0 and held < len(ITEMS) and drawer < 0:
+                # v3.1.02 (T04): the icon taken hold of sticks to the mouse and goes with it
+                if carried == 1 or abs(mx - held_x) > 8 or abs(my - held_y) > 8:
+                    cursor_hide()
+                    if carried == 1 and carry_keep != 0:
+                        rect_restore(carry_keep)
+                    carried = 1
+                    cx = mx - 48
+                    cy = my - 30
+                    if cx < 0:
+                        cx = 0
+                    if cy < 0:
+                        cy = 0
+                    if cx > sw - CW:
+                        cx = sw - CW
+                    if cy > sh - TB - CH:
+                        cy = sh - TB - CH
+                    carry_keep = rect_save(cx, cy, CW, CH)
+                    was_x = PX[held]
+                    was_y = PY[held]
+                    PX[held] = cx
+                    PY[held] = cy
+                    _icon(held)
+                    PX[held] = was_x
+                    PY[held] = was_y
             elif b2 == 0 and old_b == 1 and held >= 0:
-                if abs(mx - held_x) > 8 or abs(my - held_y) > 8:
+                if carried == 1:
+                    cursor_hide()
+                    if carry_keep != 0:
+                        rect_restore(carry_keep)
+                    carried = 0
+                    _move(held, mx, my)
+                elif abs(mx - held_x) > 8 or abs(my - held_y) > 8:
                     if drawer < 0 and held < len(ITEMS):
                         _move(held, mx, my)
                 elif held < len(ITEMS):
