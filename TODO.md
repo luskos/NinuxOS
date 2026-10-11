@@ -102,6 +102,121 @@ From the owner's account of 11 October 2026, not in the list before:
       - Where things stand: the seed has none of this (one memory, `load` takes code from
         anybody); the x86 kernel has page tables and the Sentinel.
 
+## The owner's list of 11 October 2026 (evening) - written down, to be put in order before anything is begun
+
+The owner: "all this goes into TODO; first we talk over what comes first and how each is to be done."
+Nothing below is begun. Claude's notes stand in brackets.
+
+### A. The desk: so that it flows
+
+- [ ] **Faults seen by the owner** (these are faults, not wishes):
+      - the desk split in 4 or in 9 shows stripes and tears, as if lines of a refresh;
+      - Studio and Interfacer sometimes lose parts of their window while they are moved.
+- [ ] **Drag and drop as it should be**: an icon taken hold of sticks to the mouse and goes with it.
+- [ ] **Windows**: resizing; snapping to an edge and to one another; Alt + Tab.
+- [ ] **The desk slides**: Shift held, an empty place of the desk pressed, and the desk is slid as on a
+      phone, in any direction - freely or by a grid. The desk without an end, with layers that move
+      at different speeds (parallax, as in games). An option, off unless wanted.
+- [ ] **Sliding** as a thing the interface can do at all (lists, pages, panels).
+- [ ] **Formats that help the interface**: XML, JSON, CSV read and written by the system and by PyTon.
+- [ ] **The desk first**: the system starts into the desk; who wants the shell goes in from the menu;
+      with no desk in the cabinet - the shell. Or: from the shell, the Windows key tapped twice goes
+      to the desk (twice, so that it is not done by chance). ["I am tired of typing desktop."]
+- [ ] **A loading screen**, and a **login screen**: the picture of the person from Socials, under it a
+      few icons - new notifications, new mail, new messages, new updates.
+- [ ] **Notifications**: a way for a program to say something to the person, and a place they gather.
+- [ ] **Icons of the state of the machine**: battery, Wi-Fi, Bluetooth - and whether each is truly
+      driven. [Battery is read since v3.0.65, seen in QEMU only; Wi-Fi and Bluetooth have no driver.]
+- [ ] **System programs out of the desk, into the menu**: copycat, calc, chronos, notepad, paint,
+      zipper need not stand on the desk; a place for them in the start menu.
+
+### B. Languages
+
+- [ ] **Every language, as far as it can be done** - a list of them, and all kept.
+- [ ] **One file with everything the system writes on the screen**, so that the system is translated
+      by translating that file, not piece by piece. [Needs first: letters beyond ASCII and
+      Windows-1251 - the font object has 256 letters today; and every text of the kernel and of the
+      programs taken out of the code into that file, each with a name.]
+
+### C. The disks
+
+- [ ] **Governor mode** (the owner's idea, to be worked out): the system written on every disk of the
+      machine, one of them the governor - the leading one; each disk may carry its own version;
+      all share their space; when one disk fails there is always a NinuxOS on another, from which
+      the first is easily mended. [Beside it stand the backup pool of v3.0.25 and the table copy.]
+
+### D. Programs to make
+
+- [ ] **Ninazon** - shopping. **Nether** - second-hand things, as eBay.
+- [ ] **A video editor**; **a video player**.
+- [ ] **Games**: a sudoku for META; a clone of Airxonix; Chess; Solitaire.
+- [ ] **Asmodian Codex** - a place for ASMO objects and pieces of code, and for fetching packages,
+      as Python has packages. [The owner: a new function too - packages do not exist yet.]
+- [ ] **Holy Bible** as an ASMO program - "to hallow the space of the software"; who does not want it
+      hides it. [The owner thought of a question at installing whether to write it; the system has
+      no installing and no questions - to decide: there from the start and hidden by who wishes, or
+      fetched by its link-icon.]
+- [ ] **A cloud storage program.**
+- [ ] **A webcam**: is there a program, and can the camera be read at all? [No driver for USB video
+      today - to find out what it takes.]
+- [ ] **Blender ported**: the owner has the source of the oldest version there is; port it, then
+      climb version by version to the newest, so that the port is as sure as the original and the
+      old versions are kept. [The largest piece of the list by far: C and C++ with a windowing and
+      OpenGL layer under it. Wants: c2asm / c++2asm reading real C, not only the way of writing;
+      a 3D layer of META to stand where OpenGL stood; files where the cabinet is.]
+
+### E. Programs to mend or make anew
+
+- [ ] **Studio** and **Interfacer** - an update.
+- [ ] **PyNamp** - does not look like what was asked: the structure of Winamp. As it is, it is fine as
+      the built-in player; the menus, the whole interface and what Winamp does are to be carried
+      over so that it looks and works like it. [Its ways and layout, drawn anew - not its pictures.]
+- [ ] **Zipper** - today for the things of the system only (as the owner remembers it: system things
+      are kept packed and Zipper waits to unpack what is called for). Wanted beside it: a Zipper
+      that works on the person's own things. And among the system programs in the menu.
+- [ ] **Bags** - not as the owner pictured it: a menu at the right end of the taskbar, like the bags
+      of World of Warcraft - bags that open, can be sorted, things dropped into and out of them -
+      only here the things are programs and functional objects. To clear the desk with; to keep
+      programs under a password. As near to that system of bags as can be made.
+- [ ] **Notepad** - nearer to what Notepad++ does.
+- [ ] **An Explorer** that is walked forward and back with ease, as Windows Explorer is. [Over the
+      cabinet and its drawers, and over other systems' disks through lolz - there are no folders.]
+- [ ] **Mail** - an update.
+- [ ] **AIR - the AI relay** (Ask) - an update.
+
+### F. Formats
+
+- [ ] **PDF** read and shown.
+- [ ] **The file formats most in use** - a list to be made, each read (and which written).
+
+### G. NET, META and what goes between machines
+
+- [ ] **Protocols** for: messages, comments, pictures, video / short video / advertisement, sound,
+      links.
+- [ ] **The link-icon**: nobody remembers links. A thing that can be fetched has an icon; the icon
+      is an object that knows where its thing is in NET or META and begins to fetch it. To have
+      something is to have its icon.
+- [ ] **FTP**; a **virtual private server**.
+- [ ] **The architecture of NET with no search field**: no domains, no hosts - the others are
+      machines with NinuxOS. Pages made with ease, NET objects put together. They go into the
+      **Dock socket**, the one thing shown to the outside: nothing deeper in the machine can be
+      reached, only what stands there is shared. [Dock and pin are written down above.]
+- [ ] **A part of the system kept for the upkeep of the infrastructure** - spoken of before; to talk
+      over how it is best done. [See the supercluster and pow-spc above.]
+- [ ] **Updating by itself**: from a server set for it, from other NinuxOS machines it is joined to,
+      from a stick (that way is known); security and quality updates apart.
+
+### What Claude asks before an order is made (to be answered in the talk)
+
+1. The two faults of A first? They are what is broken today; all else is new.
+2. The desk first at the start - a small change with a large effect on every day: before the rest?
+3. Languages: which five to begin with, and is Unicode (a font of more than 256 letters) taken
+   on now - everything translated stands on it.
+4. Ninazon, Nether, cloud storage, updating, the link-icon, the Codex: all wait for NET to exist
+   between two machines. Is NET the next large piece, before the programs that live on it?
+5. Blender: after the full PyTon and the dialects can carry real C, or begun early as the thing
+   that drives them?
+
 ## Asked on 11 October 2026, after the owner tried Desk2 on the test machine
 
 Desk2 works on the real machine when started as `desk desk2`. Typed alone (`desk2`) it runs
