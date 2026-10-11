@@ -66,7 +66,7 @@ ehci_start:
         lea rdi,[rel d_828ae]
         call api_log
         mov rdi,rbx
-        call fn_0be43
+        call log_hex
         lea rdi,[rel suit_start + (d_153bf - 0x82000)]
         call api_log
         mov eax,[rbx+0x8]
@@ -77,30 +77,30 @@ L_820e5:
         jc short L_82152
         mov edi,[r12]
         mov esi,r13d
-        call fn_63815
+        call pci_read
         cmp al,0x1
         jnz short L_82149
         mov edx,eax
         or edx,0x1000000
         mov edi,[r12]
         mov esi,r13d
-        call fn_63831
+        call pci_write
         mov r14d,0x64
 L_82115:
         mov edi,[r12]
         mov esi,r13d
-        call fn_63815
+        call pci_read
         test eax,0x10000
         jz short L_82137
         mov edi,0xa
-        call fn_6d788
+        call suit_6d788
         dec r14d
         jnz short L_82115
 L_82137:
         mov edi,[r12]
         lea esi,[r13d+0x4]
         xor edx,edx
-        call fn_63831
+        call pci_write
         jmp short L_82152
 L_82149:
         shr eax,byte 0x8
@@ -121,7 +121,7 @@ L_82182:
         test dword [r13+0x4],0x1000
         jnz short L_8219b
         mov edi,0x1
-        call fn_6d788
+        call suit_6d788
         dec r14d
         jnz short L_82182
 L_8219b:
@@ -131,7 +131,7 @@ L_821a6:
         test dword [r13+0x0],0x2
         jz short L_821c4
         mov edi,0x1
-        call fn_6d788
+        call suit_6d788
         dec r14d
         jnz short L_821a6
         jmp near L_8233d
@@ -160,7 +160,7 @@ L_821f4:
         mov dword [r13+0x0],0x80021
         mov dword [r13+0x40],0x1
         mov edi,0x14
-        call fn_6d788
+        call suit_6d788
         xor r15d,r15d
 L_82250:
         cmp r15,[rel d_82880]
@@ -170,7 +170,7 @@ L_82250:
         jz short L_8227f
         or dword [r14],0x1000
         mov edi,0x14
-        call fn_6d788
+        call suit_6d788
 L_8227f:
         mov eax,[r14]
         test eax,0x1
@@ -185,7 +185,7 @@ L_8227f:
         or eax,0x100
         mov [r14],eax
         mov edi,0x32
-        call fn_6d788
+        call suit_6d788
         mov eax,[r14]
         and eax,0xfffffed5
         mov [r14],eax
@@ -195,18 +195,18 @@ L_822c6:
         jz short L_822dd
         push rcx
         mov edi,0x1
-        call fn_6d788
+        call suit_6d788
         pop rcx
         loop L_822c6
 L_822dd:
         mov edi,0xa
-        call fn_6d788
+        call suit_6d788
         test dword [r14],0x4
         jz short L_82320
         lea rdi,[rel d_828c4]
         call api_log
         mov rdi,r15
-        call fn_0be89
+        call log_number
         lea rdi,[rel suit_start + (d_153bf - 0x82000)]
         call api_log
         call ehci_stick_ready
@@ -292,7 +292,7 @@ L_823f1:
         push rcx
         push rdi
         mov edi,0x1
-        call fn_6d788
+        call suit_6d788
         pop rdi
         pop rcx
         dec ecx
@@ -401,7 +401,7 @@ ehci_stick_ready:
         test eax,eax
         jz near L_826dc
         mov edi,0x5
-        call fn_6d788
+        call suit_6d788
         mov dword [rbx+0x44],0x406001
         mov rax,0x9000002000680
         call usb1_826e2
@@ -468,7 +468,7 @@ L_8269c:
         lea rdi,[rel d_828e6]
         call api_log
         mov rdi,[rel suit_start + (d_6b1a1 - 0x82000)]
-        call fn_0be89
+        call log_number
         lea rdi,[rel suit_start + (d_153bf - 0x82000)]
         call api_log
 L_826dc:
@@ -673,16 +673,16 @@ uhci_start:
         mov rbx,rdi
         mov edi,[rbx]
         mov esi,0x4
-        call fn_63815
+        call pci_read
         or eax,0x5
         and eax,0xffff
         mov edx,eax
         mov edi,[rbx]
         mov esi,0x4
-        call fn_63831
+        call pci_write
         mov edi,[rbx]
         mov esi,0x20
-        call fn_63815
+        call pci_read
         test eax,0x1
         jz near L_82e0f
         and eax,0xfffc
@@ -691,11 +691,11 @@ uhci_start:
         mov edi,[rbx]
         mov esi,0xc0
         mov edx,0x8f00
-        call fn_63831
+        call pci_write
         mov edi,[rbx]
         mov esi,0xc0
         xor edx,edx
-        call fn_63831
+        call pci_write
         mov rax,[rel d_834e8]
         mov r15,rax
         lea rcx,[rel d_834f8]
@@ -707,12 +707,12 @@ uhci_start:
         lea edx,[r12d]
         out dx,ax
         mov edi,0x32
-        call fn_6d788
+        call suit_6d788
         xor eax,eax
         lea edx,[r12d]
         out dx,ax
         mov edi,0xa
-        call fn_6d788
+        call suit_6d788
         mov ax,0x2
         lea edx,[r12d]
         out dx,ax
@@ -720,7 +720,7 @@ uhci_start:
 L_82c78:
         push rcx
         mov edi,0x1
-        call fn_6d788
+        call suit_6d788
         pop rcx
         lea edx,[r12d]
         in ax,dx
@@ -771,7 +771,7 @@ L_82c98:
         lea rdi,[rel d_83648]
         call api_log
         mov rdi,r12
-        call fn_0be43
+        call log_hex
         lea rdi,[rel suit_start + (d_153bf - 0x82000)]
         call api_log
         xor ebx,ebx
@@ -787,19 +787,19 @@ L_82d6e:
         mov ax,0x200
         out dx,ax
         mov edi,0x32
-        call fn_6d788
+        call suit_6d788
         mov r8d,[rel d_83644]
         lea edx,[r12d+r8d]
         xor eax,eax
         out dx,ax
         mov edi,0x2
-        call fn_6d788
+        call suit_6d788
         mov r8d,[rel d_83644]
         lea edx,[r12d+r8d]
         mov ax,0xe
         out dx,ax
         mov edi,0x14
-        call fn_6d788
+        call suit_6d788
         mov r8d,[rel d_83644]
         lea edx,[r12d+r8d]
         in ax,dx
@@ -936,7 +936,7 @@ L_82f6a:
         jz short L_82f83
         push rcx
         mov edi,0x1
-        call fn_6d788
+        call suit_6d788
         pop rcx
         loop L_82f6a
         jmp short L_82fa5
@@ -1005,7 +1005,7 @@ usb1_hid_ready:
         test eax,eax
         jz near L_83276
         mov edi,0x5
-        call fn_6d788
+        call suit_6d788
         mov eax,[rel d_8363c]
         mov [rel d_83630],eax
         mov rax,0x9000002000680
@@ -1408,7 +1408,7 @@ ohci_start:
         mov r13d,0x64
 L_83c5b:
         mov edi,0xa
-        call fn_6d788
+        call suit_6d788
         test dword [rbx+0x4],0x100
         jz short L_83c73
         dec r13d
@@ -1426,7 +1426,7 @@ L_83c92:
         jz short L_83cae
         push rcx
         mov edi,0x1
-        call fn_6d788
+        call suit_6d788
         pop rcx
         loop L_83c92
         jmp near L_83e93
@@ -1473,7 +1473,7 @@ L_83cae:
         mov dword [rbx+0x4],0x97
         mov dword [rbx+0x50],0x10000
         mov edi,0x1e
-        call fn_6d788
+        call suit_6d788
         mov r15,[rel d_834e8]
         lea rcx,[rel d_834f8]
         mov [rcx+r15*8],rbx
@@ -1487,7 +1487,7 @@ L_83cae:
         lea rdi,[rel d_8418c]
         call api_log
         mov rdi,rbx
-        call fn_0be43
+        call log_hex
         lea rdi,[rel suit_start + (d_153bf - 0x82000)]
         call api_log
         mov eax,[rbx+0x48]
@@ -1504,7 +1504,7 @@ L_83dec:
         lea r13,[rbx+r12*4+0x54]
         mov dword [r13+0x0],0x100
         mov edi,0x14
-        call fn_6d788
+        call suit_6d788
         test dword [r13+0x0],0x1
         jz short L_83e7d
         mov dword [r13+0x0],0x10
@@ -1514,13 +1514,13 @@ L_83e27:
         jnz short L_83e3f
         push rcx
         mov edi,0x1
-        call fn_6d788
+        call suit_6d788
         pop rcx
         loop L_83e27
 L_83e3f:
         mov dword [r13+0x0],0x130000
         mov edi,0x14
-        call fn_6d788
+        call suit_6d788
         test dword [r13+0x0],0x2
         jz short L_83e7d
         xor eax,eax
@@ -1632,7 +1632,7 @@ L_83fdf:
         jz short L_84003
         push rcx
         mov edi,0x1
-        call fn_6d788
+        call suit_6d788
         pop rcx
         loop L_83fdf
         jmp short L_84033

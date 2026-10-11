@@ -95,7 +95,7 @@ mux_leave_next:
         retq
 mux_keep:
         add rsp,0x8                     ; not back to the old ending
-        call fn_56edf
+        call mux_56edf
         mov byte [rel mux_on],0x0
         call mux_hooks_off
         call mux_reap                   ; what was closing is closed
@@ -553,11 +553,11 @@ kb_mouse_out:
 kb_mouse_no:
         retq
 
-kb_packet:                              ; stands for: call fn_0a62f (one more packet of the mouse is taken)
+kb_packet:                              ; stands for: call mouse_move (one more packet of the mouse is taken)
         mov al,[rel mouse_packet]
         and al,0x1
         or [rel kb_any],al
-        jmp near fn_0a62f
+        jmp near mouse_move
 kb_any:
         db 0x00
 kb_on:

@@ -94,12 +94,12 @@ L_8012b:
         jz short L_80142
         push rcx
         mov edi,0x1
-        call fn_6d788
+        call suit_6d788
         pop rcx
         loop L_8012b
 L_80142:
         mov edi,0x1
-        call fn_6d788
+        call suit_6d788
         or dword [rbx+0x8],0x1
         mov ecx,0x64
 L_80155:
@@ -107,13 +107,13 @@ L_80155:
         jnz short L_80171
         push rcx
         mov edi,0x1
-        call fn_6d788
+        call suit_6d788
         pop rcx
         loop L_80155
         jmp near L_80334
 L_80171:
         mov edi,0xa
-        call fn_6d788
+        call suit_6d788
         movzx eax,word [rbx+0xe]
         test eax,eax
         jz near L_80334
@@ -122,7 +122,7 @@ L_80171:
         mov byte [rbx+0x4c],0x0
         mov byte [rbx+0x5c],0x0
         mov edi,0x14
-        call fn_6d788
+        call suit_6d788
         mov rax,[rel d_80bb8]
         lea rcx,[rax+0x400]
         mov [rbx+0x40],ecx
@@ -139,7 +139,7 @@ L_801de:
         jnz short L_801f4
         push rcx
         mov edi,0x1
-        call fn_6d788
+        call suit_6d788
         pop rcx
         loop L_801de
 L_801f4:
@@ -150,7 +150,7 @@ L_801ff:
         jz short L_80215
         push rcx
         mov edi,0x1
-        call fn_6d788
+        call suit_6d788
         pop rcx
         loop L_801ff
 L_80215:
@@ -162,7 +162,7 @@ L_80215:
         mov byte [rbx+0x5c],0x2
         mov byte [rbx+0x4c],0x2
         mov edi,0x5
-        call fn_6d788
+        call suit_6d788
         xor edi,edi
         mov esi,0xf0004
         call sound_80340
@@ -404,7 +404,7 @@ L_80581:
         jz short L_80597
         push rcx
         mov edi,0x1
-        call fn_6d788
+        call suit_6d788
         pop rcx
         loop L_80581
 L_80597:
@@ -422,7 +422,7 @@ L_805b7:
         jz short L_805cd
         push rcx
         mov edi,0x1
-        call fn_6d788
+        call suit_6d788
         pop rcx
         loop L_805b7
 L_805cd:
@@ -437,23 +437,23 @@ sound_805d3:
         mov r12,rdi
         mov edi,[r12]
         mov esi,0x4
-        call fn_63815
+        call pci_read
         or eax,0x5
         and eax,0xffff
         mov edx,eax
         mov edi,[r12]
         mov esi,0x4
-        call fn_63831
+        call pci_write
         mov edi,[r12]
         mov esi,0x10
-        call fn_63815
+        call pci_read
         test eax,0x1
         jz near L_806b5
         and eax,0xfffc
         mov [rel d_80bf8],rax
         mov edi,[r12]
         mov esi,0x14
-        call fn_63815
+        call pci_read
         test eax,0x1
         jz short L_806b5
         and eax,0xfffc
@@ -463,12 +463,12 @@ sound_805d3:
         mov eax,0x2
         out dx,eax
         mov edi,0x14
-        call fn_6d788
+        call suit_6d788
         mov edx,[rel d_80bf8]
         xor eax,eax
         out dx,ax
         mov edi,0xa
-        call fn_6d788
+        call suit_6d788
         mov edx,[rel d_80bf8]
         add edx,0x2
         xor eax,eax
@@ -734,16 +734,16 @@ entry_02:
         cmp al,0x39
         ja near L_809f7
         mov rdi,rbx
-        call fn_0d4cd
+        call core_0d4cd
         mov r12,rax
         mov rdi,rbx
-        call fn_0e655
+        call core_0e655
         mov r13,rax
         mov esi,0x1f4
         test r12,r12
         jz short L_8099c
         mov rdi,r12
-        call fn_0e655
+        call core_0e655
         mov rsi,rax
 L_8099c:
         cmp rsi,0x1388

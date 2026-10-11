@@ -3,6 +3,11 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.0.56** (11 October 2026) - names only; the same bytes. NOT pushed unsealed.
+  - No `fn_` is left in the kernel and the suits: about 90 more functions named by what they
+    do (the console, serial port, PS/2, ATA, SHA-256, Ed25519, the cabinet's put and remove,
+    passwords and locks, cores, PCI, AHCI, NVMe, install), the rest placed by the part of the
+    kernel they lie in. tools/kdis/digest.py: what each function calls, touches and is called by.
 - **v3.0.55** (11 October 2026) - names only; the same bytes. NOT pushed unsealed.
   - 259 functions that are not read yet carry the part of the system they lie in and their
     address instead of `fn_` (usb_, mux_, ahci_, nvme_, pt_, gpu_, tools_, net_ ...).

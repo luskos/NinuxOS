@@ -598,3 +598,365 @@ fn_8327e   usb1_8327e             ; a part of usb1 (named by where it lies; not 
 fn_83bf0   usb1_83bf0             ; a part of usb1 (named by where it lies; not read yet)
 fn_83e9f   usb1_83e9f             ; a part of usb1 (named by where it lies; not read yet)
 fn_8411c   usb1_8411c             ; a part of usb1 (named by where it lies; not read yet)
+
+# ---- v3.0.56: named from what each uses and who calls it (the digest of tools/kdis/digest.py),
+# ---- or read. Where the comment begins with "by its use:" the body itself was not read through.
+guard_tables kernel_main      ; the kernel's main function: everything started in turn, then the shell (the guard's text is in it too)
+fn_08c44   console_clear      ; the whole screen filled with the console's ground
+fn_08e64   print_hex          ; rdi = a number: printed in hex
+fn_08ee6   console_read_line  ; a line typed at the console
+fn_092eb   draw_letter        ; one letter drawn into the screen's memory
+fn_09642   clip_all           ; by its use: drawing allowed on the whole screen again (after the screen was changed)
+fn_09f39   ps2_wait_write     ; by its use: wait until the PS/2 controller takes a byte
+fn_09f49   ps2_wait_read      ; by its use: wait until the PS/2 controller has a byte
+fn_0a62f   mouse_move         ; a packet of the mouse turned into where the pointer is, kept inside the screen
+fn_0a6d3   mouse_byte         ; by its use: a byte of the mouse put into its packet
+fn_0a805   ob_search          ; the search behind ob_find: through the objects of the cabinet, by name and by META
+fn_0a959   ob_rating_read     ; the rating of an object taken from its META (rating:N)
+fn_0ae63   ob_socket_find     ; a socket of an object found by its name (META sockets)
+fn_0bc03   api_wait           ; by its use: +0xA8 of the table - wait rdi ticks of the clock
+fn_0bd90   serial_start       ; the serial port (0x3F8) set up
+fn_0bdea   serial_put         ; a letter to the serial port
+fn_0be43   log_hex            ; rdi = a number: into the log in hex
+fn_0be89   log_number         ; by its use: a number into the log
+fn_0c6ca   crash_put          ; the crash screen: a letter to the screen and the log
+fn_0c6d6   crash_say          ; the crash screen: a text to the screen and the log
+fn_0c6ee   crash_number       ; the crash screen: a number
+fn_0c8f4   mem_lock           ; by its use: the lock of the memory taken (api_memory)
+fn_0c916   mem_unlock         ; by its use: the lock of the memory given back (mem_free)
+fn_0cc99   ata_wait_ready     ; ATA: wait until the disk is ready (port 0x1F7)
+fn_0ccb1   ata_wait_data      ; ATA: wait until the disk has data (port 0x1F7)
+fn_0ccd1   ata_set_sector     ; ATA: the sector and the count given to the disk (ports 0x1F2 - 0x1F5)
+disk_0ceba ata_identify       ; ATA: the disk asked what it is (0xEC): its sectors into ata_sectors, its name kept
+fn_0d173   cabinet_put        ; rdi = a name, rsi = an object, rdx = its size: written to the disk and into the table (maint or a program's save); eax = 0: done, 3 / 4: no room
+fn_0d4f9   cabinet_put_say    ; by its use: says why cabinet_put did not keep the object
+fn_0da47   print_hex_byte     ; a byte printed as two hex digits
+fn_0dbfc   rect_check         ; by its use: is what api_rect_restore was handed a rectangle that was saved
+fn_0e8a9   compact_run        ; `compact`: the objects moved together on the disk, the gaps closed
+fn_0eade   shield_call        ; by its use: the code of an object run in ring 3 and brought back
+shield_0ef3b shield_fault_object ; which object of the cabinet the fault was in
+fn_0f370   core_id            ; by its use: the number of the core this runs on
+fn_0f454   kernel_unlock      ; by its use: the kernel's lock given back (before a core sleeps)
+fn_0f382   kernel_lock        ; by its use: the kernel's lock taken (after it wakes)
+fn_0f6ff   sha256             ; rdi = memory, rsi = bytes, rdx = 32 bytes: the SHA-256 of it there
+fn_0f7c5   sha256_block       ; SHA-256: one block of 64 bytes
+fn_0fa56   ob_load            ; rdi = a number: rax = that object, loaded from the storage room if it is not in memory
+fn_503bb   sysop_rename       ; the system's rename of an object: the new name asked for on the screen
+fn_50fc9   password_hash      ; by its use: the hash of the administrator's password ("ninux-admin:" and it, SHA-256)
+fn_50f32   password_type      ; by its use: a password typed, not shown
+fn_510c6   password_there     ; by its use: is an administrator's password kept in the table of the cabinet
+fn_53240   random_bytes       ; by its use: fresh bytes nobody can guess (the clock and more, hashed)
+fn_53299   lock_hash          ; the key of a locked object from its password ("ninux-lock:" and it, SHA-256)
+fn_5334b   sysop_lock         ; the system's lock and unlock of an object: its password asked, its data through ChaCha20
+fn_547a0   mux_paint          ; the windows drawn in their order into the screen
+fn_5fecb   machine_key_say    ; the machine's key said in hex
+fn_60109   machine_object     ; the object `machine` found
+fn_6012a   machine_identity_say ; the machine's identity said in hex
+fn_60a88   smp_start          ; the cores found in ACPI's table and started
+fn_60f95   delay              ; by its use: wait a while (the clock's ticks) - used by the cores' start and by USB
+fn_61cb7   cores_do           ; by its use: a piece of work handed to the other cores and waited for
+fn_6212a   cores_setting_command ; `cores beat|solo`: how programs are spread over the cores, kept in the table
+fn_6227b   cores_bench        ; `cores bench`
+fn_622c2   cores_bench_work   ; what each core does in the bench
+fn_63815   pci_read           ; a number read from a device's settings (ports 0xCF8, 0xCFC)
+fn_63831   pci_write          ; a number written to a device's settings
+fn_63b91   pci_screen_say     ; `pci`: "<- the screen is here"
+fn_643a4   ahci_port_start    ; by its use: memory and lists for a port of the SATA controller
+fn_644e8   ahci_identify      ; by its use: a SATA disk asked what it is
+fn_653ea   nvme_io            ; the NVMe disk: rdi = sector, rsi = memory, rdx = sectors, rcx = 0 read, else write
+fn_654dc   nvme_boot_check    ; is the boot disk the NVMe SSD ("the cabinet is writable there")
+fn_65788   install_size_say   ; install: "The disk as it is now (N MB), with everything made since the start."
+fn_66338   install_beside     ; `install N BESIDE`: a partition after the others ("The other system", "A GPT disk ...")
+fn_66b9b   usb_memory         ; by its use: memory for the USB driver
+fn_6c6b6   ed25519_verify     ; rdi = the signature, rsi = what was signed, edx = its length, rcx = the public key: eax = 1 if the signature is right
+
+# ---- v3.0.56: placed by the part of the kernel their address lies in (not read yet)
+fn_6e172   gpu_find           ; by its use: the graphics card looked for on the PCI bus
+fn_6ebb7   gpu_command        ; `gpu ...`: the words of the command
+fn_6fe78   subgpu_frame       ; by its use: one frame - the work handed to all the cores
+fn_7009d   subgpu_core_work   ; by its use: the part of a frame one core draws
+fn_6f02a   trace_save         ; the trace kept as an object of the cabinet (type:trace)
+fn_6c54a   ed25519_public     ; by its use: the public key that belongs to a private one
+fn_07e5b   loader_07e5b           ; a part of loader (named by where it lies; not read yet)
+fn_07eac   loader_07eac           ; a part of loader (named by where it lies; not read yet)
+fn_07ebd   loader_07ebd           ; a part of loader (named by where it lies; not read yet)
+fn_07f1d   loader_07f1d           ; a part of loader (named by where it lies; not read yet)
+fn_0800f   loader_0800f           ; a part of loader (named by where it lies; not read yet)
+fn_08052   loader_08052           ; a part of loader (named by where it lies; not read yet)
+fn_08184   loader_08184           ; a part of loader (named by where it lies; not read yet)
+fn_081df   loader_081df           ; a part of loader (named by where it lies; not read yet)
+fn_08352   loader_08352           ; a part of loader (named by where it lies; not read yet)
+fn_10a2b   gate_10a2b             ; a part of gate (named by where it lies; not read yet)
+fn_10a39   gate_10a39             ; a part of gate (named by where it lies; not read yet)
+fn_10a47   gate_10a47             ; a part of gate (named by where it lies; not read yet)
+fn_10b81   gate_10b81             ; a part of gate (named by where it lies; not read yet)
+fn_10ba9   gate_10ba9             ; a part of gate (named by where it lies; not read yet)
+fn_10bcf   gate_10bcf             ; a part of gate (named by where it lies; not read yet)
+fn_10bdd   gate_10bdd             ; a part of gate (named by where it lies; not read yet)
+fn_10c5f   gate_10c5f             ; a part of gate (named by where it lies; not read yet)
+fn_10efc   gate_10efc             ; a part of gate (named by where it lies; not read yet)
+fn_10f1a   gate_10f1a             ; a part of gate (named by where it lies; not read yet)
+fn_10f64   gate_10f64             ; a part of gate (named by where it lies; not read yet)
+fn_10f82   gate_10f82             ; a part of gate (named by where it lies; not read yet)
+fn_10f90   gate_10f90             ; a part of gate (named by where it lies; not read yet)
+fn_10f9e   gate_10f9e             ; a part of gate (named by where it lies; not read yet)
+fn_10fac   gate_10fac             ; a part of gate (named by where it lies; not read yet)
+fn_10fba   gate_10fba             ; a part of gate (named by where it lies; not read yet)
+fn_10fc8   gate_10fc8             ; a part of gate (named by where it lies; not read yet)
+fn_10fd6   gate_10fd6             ; a part of gate (named by where it lies; not read yet)
+fn_10fe4   gate_10fe4             ; a part of gate (named by where it lies; not read yet)
+fn_10ff5   gate_10ff5             ; a part of gate (named by where it lies; not read yet)
+fn_11003   gate_11003             ; a part of gate (named by where it lies; not read yet)
+fn_11011   gate_11011             ; a part of gate (named by where it lies; not read yet)
+fn_1102f   gate_1102f             ; a part of gate (named by where it lies; not read yet)
+fn_1103d   gate_1103d             ; a part of gate (named by where it lies; not read yet)
+fn_1105d   gate_1105d             ; a part of gate (named by where it lies; not read yet)
+fn_1107d   gate_1107d             ; a part of gate (named by where it lies; not read yet)
+fn_1108b   gate_1108b             ; a part of gate (named by where it lies; not read yet)
+fn_50019   sysop_50019            ; a part of sysop (named by where it lies; not read yet)
+fn_5022f   sysop_5022f            ; a part of sysop (named by where it lies; not read yet)
+fn_5025c   sysop_5025c            ; a part of sysop (named by where it lies; not read yet)
+fn_50263   sysop_50263            ; a part of sysop (named by where it lies; not read yet)
+fn_50293   sysop_50293            ; a part of sysop (named by where it lies; not read yet)
+fn_502b4   sysop_502b4            ; a part of sysop (named by where it lies; not read yet)
+fn_506dd   sysop_506dd            ; a part of sysop (named by where it lies; not read yet)
+fn_508df   sysop_508df            ; a part of sysop (named by where it lies; not read yet)
+fn_50b1b   sysop_50b1b            ; a part of sysop (named by where it lies; not read yet)
+fn_50b2e   sysop_50b2e            ; a part of sysop (named by where it lies; not read yet)
+fn_50b7e   sysop_50b7e            ; a part of sysop (named by where it lies; not read yet)
+fn_50baf   sysop_50baf            ; a part of sysop (named by where it lies; not read yet)
+fn_50c3a   sysop_50c3a            ; a part of sysop (named by where it lies; not read yet)
+fn_50c57   sysop_50c57            ; a part of sysop (named by where it lies; not read yet)
+fn_50cbc   sysop_50cbc            ; a part of sysop (named by where it lies; not read yet)
+fn_50f79   sysop_50f79            ; a part of sysop (named by where it lies; not read yet)
+fn_51091   sysop_51091            ; a part of sysop (named by where it lies; not read yet)
+fn_510b0   sysop_510b0            ; a part of sysop (named by where it lies; not read yet)
+fn_510e6   sysop_510e6            ; a part of sysop (named by where it lies; not read yet)
+fn_51130   sysop_51130            ; a part of sysop (named by where it lies; not read yet)
+fn_5120d   sysop_5120d            ; a part of sysop (named by where it lies; not read yet)
+fn_5166a   sysop_5166a            ; a part of sysop (named by where it lies; not read yet)
+fn_516ac   sysop_516ac            ; a part of sysop (named by where it lies; not read yet)
+fn_516f4   sysop_516f4            ; a part of sysop (named by where it lies; not read yet)
+fn_51f7c   sysop_51f7c            ; a part of sysop (named by where it lies; not read yet)
+fn_53783   lock_53783             ; a part of lock (named by where it lies; not read yet)
+fn_546ec   mux_546ec              ; a part of mux (named by where it lies; not read yet)
+fn_54a3f   mux_54a3f              ; a part of mux (named by where it lies; not read yet)
+fn_55dbe   mux_55dbe              ; a part of mux (named by where it lies; not read yet)
+fn_55e29   mux_55e29              ; a part of mux (named by where it lies; not read yet)
+fn_56374   mux_56374              ; a part of mux (named by where it lies; not read yet)
+fn_56439   mux_56439              ; a part of mux (named by where it lies; not read yet)
+fn_56edf   mux_56edf              ; a part of mux (named by where it lies; not read yet)
+fn_56f22   mux_56f22              ; a part of mux (named by where it lies; not read yet)
+fn_5715c   pt_5715c               ; a part of pt (named by where it lies; not read yet)
+fn_5b0fa   ext_5b0fa              ; a part of ext (named by where it lies; not read yet)
+fn_5b23b   ext_5b23b              ; a part of ext (named by where it lies; not read yet)
+fn_5b25d   ext_5b25d              ; a part of ext (named by where it lies; not read yet)
+fn_5b289   ext_5b289              ; a part of ext (named by where it lies; not read yet)
+fn_5b51f   ext_5b51f              ; a part of ext (named by where it lies; not read yet)
+fn_5b541   ext_5b541              ; a part of ext (named by where it lies; not read yet)
+fn_5b546   ext_5b546              ; a part of ext (named by where it lies; not read yet)
+fn_5ff3f   machine_5ff3f          ; a part of machine (named by where it lies; not read yet)
+fn_5ff8c   machine_5ff8c          ; a part of machine (named by where it lies; not read yet)
+fn_600ad   machine_600ad          ; a part of machine (named by where it lies; not read yet)
+fn_60f70   smp_60f70              ; a part of smp (named by where it lies; not read yet)
+fn_610cf   smp_610cf              ; a part of smp (named by where it lies; not read yet)
+fn_61960   smp_61960              ; a part of smp (named by where it lies; not read yet)
+fn_6199c   smp_6199c              ; a part of smp (named by where it lies; not read yet)
+fn_61df9   smp_61df9              ; a part of smp (named by where it lies; not read yet)
+fn_637bd   pci_637bd              ; a part of pci (named by where it lies; not read yet)
+fn_63cce   pci_63cce              ; a part of pci (named by where it lies; not read yet)
+fn_6449a   ahci_6449a             ; a part of ahci (named by where it lies; not read yet)
+fn_644cb   ahci_644cb             ; a part of ahci (named by where it lies; not read yet)
+fn_64bef   nvme_64bef             ; a part of nvme (named by where it lies; not read yet)
+fn_64c1a   nvme_64c1a             ; a part of nvme (named by where it lies; not read yet)
+fn_6587b   install_6587b          ; a part of install (named by where it lies; not read yet)
+fn_65d41   install_65d41          ; a part of install (named by where it lies; not read yet)
+fn_65d69   install_65d69          ; a part of install (named by where it lies; not read yet)
+fn_65d8a   install_65d8a          ; a part of install (named by where it lies; not read yet)
+fn_65dfa   install_65dfa          ; a part of install (named by where it lies; not read yet)
+fn_65e47   install_65e47          ; a part of install (named by where it lies; not read yet)
+fn_65e58   install_65e58          ; a part of install (named by where it lies; not read yet)
+fn_65e9d   install_65e9d          ; a part of install (named by where it lies; not read yet)
+fn_65eb7   install_65eb7          ; a part of install (named by where it lies; not read yet)
+fn_65ec8   install_65ec8          ; a part of install (named by where it lies; not read yet)
+fn_65f02   install_65f02          ; a part of install (named by where it lies; not read yet)
+fn_65f16   install_65f16          ; a part of install (named by where it lies; not read yet)
+fn_66114   install_66114          ; a part of install (named by where it lies; not read yet)
+fn_662b4   install_662b4          ; a part of install (named by where it lies; not read yet)
+fn_66429   install_66429          ; a part of install (named by where it lies; not read yet)
+fn_6b24e   ed25519_6b24e          ; a part of ed25519 (named by where it lies; not read yet)
+fn_6b52c   ed25519_6b52c          ; a part of ed25519 (named by where it lies; not read yet)
+fn_6b596   ed25519_6b596          ; a part of ed25519 (named by where it lies; not read yet)
+fn_6b5b0   ed25519_6b5b0          ; a part of ed25519 (named by where it lies; not read yet)
+fn_6b5ea   ed25519_6b5ea          ; a part of ed25519 (named by where it lies; not read yet)
+fn_6b5f3   ed25519_6b5f3          ; a part of ed25519 (named by where it lies; not read yet)
+fn_6b609   ed25519_6b609          ; a part of ed25519 (named by where it lies; not read yet)
+fn_6b658   ed25519_6b658          ; a part of ed25519 (named by where it lies; not read yet)
+fn_6b762   ed25519_6b762          ; a part of ed25519 (named by where it lies; not read yet)
+fn_6b798   ed25519_6b798          ; a part of ed25519 (named by where it lies; not read yet)
+fn_6b7af   ed25519_6b7af          ; a part of ed25519 (named by where it lies; not read yet)
+fn_6b842   ed25519_6b842          ; a part of ed25519 (named by where it lies; not read yet)
+fn_6b84e   ed25519_6b84e          ; a part of ed25519 (named by where it lies; not read yet)
+fn_6bbae   ed25519_6bbae          ; a part of ed25519 (named by where it lies; not read yet)
+fn_6bda3   ed25519_6bda3          ; a part of ed25519 (named by where it lies; not read yet)
+fn_6bdc0   ed25519_6bdc0          ; a part of ed25519 (named by where it lies; not read yet)
+fn_6be17   ed25519_6be17          ; a part of ed25519 (named by where it lies; not read yet)
+fn_6be86   ed25519_6be86          ; a part of ed25519 (named by where it lies; not read yet)
+fn_6c0ab   ed25519_6c0ab          ; a part of ed25519 (named by where it lies; not read yet)
+fn_6c154   ed25519_6c154          ; a part of ed25519 (named by where it lies; not read yet)
+fn_6c223   ed25519_6c223          ; a part of ed25519 (named by where it lies; not read yet)
+fn_6c265   ed25519_6c265          ; a part of ed25519 (named by where it lies; not read yet)
+fn_6c27f   ed25519_6c27f          ; a part of ed25519 (named by where it lies; not read yet)
+fn_6c2df   ed25519_6c2df          ; a part of ed25519 (named by where it lies; not read yet)
+fn_6c375   ed25519_6c375          ; a part of ed25519 (named by where it lies; not read yet)
+fn_6c4ec   ed25519_6c4ec          ; a part of ed25519 (named by where it lies; not read yet)
+fn_6c516   ed25519_6c516          ; a part of ed25519 (named by where it lies; not read yet)
+fn_6c580   ed25519_6c580          ; a part of ed25519 (named by where it lies; not read yet)
+fn_6d788   suit_6d788             ; a part of suit (named by where it lies; not read yet)
+fn_6d930   suit_6d930             ; a part of suit (named by where it lies; not read yet)
+fn_6d958   suit_6d958             ; a part of suit (named by where it lies; not read yet)
+fn_6d980   suit_6d980             ; a part of suit (named by where it lies; not read yet)
+fn_6d993   suit_6d993             ; a part of suit (named by where it lies; not read yet)
+fn_6d9a6   suit_6d9a6             ; a part of suit (named by where it lies; not read yet)
+fn_6d9cc   suit_6d9cc             ; a part of suit (named by where it lies; not read yet)
+fn_6db97   suit_6db97             ; a part of suit (named by where it lies; not read yet)
+fn_6dbbf   suit_6dbbf             ; a part of suit (named by where it lies; not read yet)
+fn_6dbe7   suit_6dbe7             ; a part of suit (named by where it lies; not read yet)
+fn_6dc87   suit_6dc87             ; a part of suit (named by where it lies; not read yet)
+fn_6dcff   suit_6dcff             ; a part of suit (named by where it lies; not read yet)
+fn_6dd9f   suit_6dd9f             ; a part of suit (named by where it lies; not read yet)
+fn_6de02   suit_6de02             ; a part of suit (named by where it lies; not read yet)
+fn_6dea2   suit_6dea2             ; a part of suit (named by where it lies; not read yet)
+fn_6e249   gpu_6e249              ; a part of gpu (named by where it lies; not read yet)
+fn_6e25b   gpu_6e25b              ; a part of gpu (named by where it lies; not read yet)
+fn_6e26d   gpu_6e26d              ; a part of gpu (named by where it lies; not read yet)
+fn_6e27e   gpu_6e27e              ; a part of gpu (named by where it lies; not read yet)
+fn_6e290   gpu_6e290              ; a part of gpu (named by where it lies; not read yet)
+fn_6e2a2   gpu_6e2a2              ; a part of gpu (named by where it lies; not read yet)
+fn_6e2b4   gpu_6e2b4              ; a part of gpu (named by where it lies; not read yet)
+fn_6e2cb   gpu_6e2cb              ; a part of gpu (named by where it lies; not read yet)
+fn_6e308   gpu_6e308              ; a part of gpu (named by where it lies; not read yet)
+fn_6e342   gpu_6e342              ; a part of gpu (named by where it lies; not read yet)
+fn_6e42e   gpu_6e42e              ; a part of gpu (named by where it lies; not read yet)
+fn_6e4d9   gpu_6e4d9              ; a part of gpu (named by where it lies; not read yet)
+fn_6e4ff   gpu_6e4ff              ; a part of gpu (named by where it lies; not read yet)
+fn_6eff9   gpu_6eff9              ; a part of gpu (named by where it lies; not read yet)
+fn_6f1ac   trace_6f1ac            ; a part of trace (named by where it lies; not read yet)
+fn_6f1b5   trace_6f1b5            ; a part of trace (named by where it lies; not read yet)
+fn_6fcd3   subgpu_6fcd3           ; a part of subgpu (named by where it lies; not read yet)
+fn_6fcff   subgpu_6fcff           ; a part of subgpu (named by where it lies; not read yet)
+fn_6fd75   subgpu_6fd75           ; a part of subgpu (named by where it lies; not read yet)
+fn_6fee3   subgpu_6fee3           ; a part of subgpu (named by where it lies; not read yet)
+fn_704e9   subgpu_704e9           ; a part of subgpu (named by where it lies; not read yet)
+fn_7051a   subgpu_7051a           ; a part of subgpu (named by where it lies; not read yet)
+fn_70935   subgpu_70935           ; a part of subgpu (named by where it lies; not read yet)
+fn_709fe   subgpu_709fe           ; a part of subgpu (named by where it lies; not read yet)
+fn_70a3b   subgpu_70a3b           ; a part of subgpu (named by where it lies; not read yet)
+fn_70a66   subgpu_70a66           ; a part of subgpu (named by where it lies; not read yet)
+fn_70e75   subgpu_70e75           ; a part of subgpu (named by where it lies; not read yet)
+fn_70eb5   subgpu_70eb5           ; a part of subgpu (named by where it lies; not read yet)
+fn_71118   subgpu_71118           ; a part of subgpu (named by where it lies; not read yet)
+fn_71889   photon_71889           ; a part of photon (named by where it lies; not read yet)
+fn_7189b   photon_7189b           ; a part of photon (named by where it lies; not read yet)
+fn_71cab   photon_71cab           ; a part of photon (named by where it lies; not read yet)
+fn_71cd7   photon_71cd7           ; a part of photon (named by where it lies; not read yet)
+fn_71eb0   photon_71eb0           ; a part of photon (named by where it lies; not read yet)
+fn_72061   photon_72061           ; a part of photon (named by where it lies; not read yet)
+fn_72254   photon_72254           ; a part of photon (named by where it lies; not read yet)
+fn_724c1   photon_724c1           ; a part of photon (named by where it lies; not read yet)
+fn_72591   photon_72591           ; a part of photon (named by where it lies; not read yet)
+fn_72626   photon_72626           ; a part of photon (named by where it lies; not read yet)
+fn_7273f   photon_7273f           ; a part of photon (named by where it lies; not read yet)
+fn_729b1   photon_729b1           ; a part of photon (named by where it lies; not read yet)
+fn_72b1d   photon_72b1d           ; a part of photon (named by where it lies; not read yet)
+fn_72b34   photon_72b34           ; a part of photon (named by where it lies; not read yet)
+fn_72c62   photon_72c62           ; a part of photon (named by where it lies; not read yet)
+fn_7308a   photon_7308a           ; a part of photon (named by where it lies; not read yet)
+fn_7320e   photon_7320e           ; a part of photon (named by where it lies; not read yet)
+
+# ---- v3.0.56: the small functions of the core, each read
+fn_09f93   ps2_read           ; a byte from the PS/2 controller; 0 if none comes in ten tries
+fn_0a76c   random_seed        ; the random numbers started from the processor's own clock
+fn_0b661   cabinet_mark_set   ; eax = bits 1 and 2 of the table's flags (+0x0A; "was on the desktop"): set and the table saved, if they differ
+fn_0b693   cabinet_flags      ; edi = a mask: eax = those bits of the table's flags
+fn_0b9a2   io_pause           ; a short wait (port 0x80, 20000 times)
+fn_0beb5   idt_set            ; rdi = an interrupt, rsi = its code: its line of the IDT written
+fn_0c6e2   crash_hex          ; the crash screen: a number in hex to the screen and the log
+fn_0c6fa   crash_line         ; the crash screen: a text, a number in hex, a new line
+fn_0d098   table_read         ; the table of the cabinet read from the boot disk
+fn_0d0d3   disk_sectors_boot  ; the size of the boot disk as the loader handed it on
+fn_0d0e9   table_room         ; how many lines the table has room for
+fn_0d130   ob_search_too      ; nothing but a jump to ob_search
+fn_0fcd8   cabinet_entry_clear ; by its use: a line of the table emptied
+fn_0d854   cabinet_remove     ; a line taken out of the table and the table saved; eax = 0: done, 6: not saved
+fn_0da79   print_hex_word     ; 16 bits printed as four hex digits
+fn_0dc6e   fib_at_least       ; rdi = a number: rax = the first Fibonacci number (1, 2, 3, 5, 8 ...) not less than it
+fn_0dc8a   objects_first_sector ; the sector after the table: where the objects begin
+fn_0dca0   entry_room         ; rdi = a number: eax = that object's first sector, rdx = the sector after its room - its sectors rounded up to a Fibonacci number
+fn_0dea6   maint_and_disk     ; is maintenance mode on and the disk writable (says why not)
+fn_0eac6   ob_code_call       ; the code of an object called: through the shield if it is on, else straight
+fn_0f28b   idt_for_users      ; rdi = an interrupt: its gate opened to ring 3
+fn_0fa39   entry_object       ; rdi = a number: rax = that object in memory, 0: not loaded
+fn_0fd52   ob_is_drawer       ; rdi = an object: eax = 1 if it is a drawer (its DATA begins with DRWR)
+
+# ---- v3.0.56: what is left of the core, placed (not read yet)
+fn_0866c   core_0866c             ; a part of the core (named by where it lies; not read yet)
+fn_0893b   core_0893b             ; a part of the core (named by where it lies; not read yet)
+fn_08a3e   core_08a3e             ; a part of the core (named by where it lies; not read yet)
+fn_08a6b   core_08a6b             ; a part of the core (named by where it lies; not read yet)
+fn_08eb1   core_08eb1             ; a part of the core (named by where it lies; not read yet)
+fn_09675   core_09675             ; a part of the core (named by where it lies; not read yet)
+fn_0971d   core_0971d             ; a part of the core (named by where it lies; not read yet)
+fn_0990f   core_0990f             ; a part of the core (named by where it lies; not read yet)
+fn_09f5c   core_09f5c             ; a part of the core (named by where it lies; not read yet)
+fn_09fac   core_09fac             ; a part of the core (named by where it lies; not read yet)
+fn_0a4d1   core_0a4d1             ; a part of the core (named by where it lies; not read yet)
+fn_0a7c6   core_0a7c6             ; a part of the core (named by where it lies; not read yet)
+fn_0a8ed   core_0a8ed             ; a part of the core (named by where it lies; not read yet)
+fn_0ad75   core_0ad75             ; a part of the core (named by where it lies; not read yet)
+fn_0b735   core_0b735             ; a part of the core (named by where it lies; not read yet)
+fn_0b7b5   core_0b7b5             ; a part of the core (named by where it lies; not read yet)
+fn_0beee   core_0beee             ; a part of the core (named by where it lies; not read yet)
+fn_0bf94   core_0bf94             ; a part of the core (named by where it lies; not read yet)
+fn_0bfbd   core_0bfbd             ; a part of the core (named by where it lies; not read yet)
+fn_0c032   core_0c032             ; a part of the core (named by where it lies; not read yet)
+fn_0c099   core_0c099             ; a part of the core (named by where it lies; not read yet)
+fn_0c714   core_0c714             ; a part of the core (named by where it lies; not read yet)
+fn_0c938   core_0c938             ; a part of the core (named by where it lies; not read yet)
+fn_0d135   core_0d135             ; a part of the core (named by where it lies; not read yet)
+fn_0d348   core_0d348             ; a part of the core (named by where it lies; not read yet)
+fn_0d47e   core_0d47e             ; a part of the core (named by where it lies; not read yet)
+fn_0d4cd   core_0d4cd             ; a part of the core (named by where it lies; not read yet)
+fn_0dcbc   core_0dcbc             ; a part of the core (named by where it lies; not read yet)
+fn_0dd4b   core_0dd4b             ; a part of the core (named by where it lies; not read yet)
+fn_0dd98   core_0dd98             ; a part of the core (named by where it lies; not read yet)
+fn_0ddc9   core_0ddc9             ; a part of the core (named by where it lies; not read yet)
+fn_0e054   core_0e054             ; a part of the core (named by where it lies; not read yet)
+fn_0e3d6   core_0e3d6             ; a part of the core (named by where it lies; not read yet)
+fn_0e402   core_0e402             ; a part of the core (named by where it lies; not read yet)
+fn_0e51f   core_0e51f             ; a part of the core (named by where it lies; not read yet)
+fn_0e60b   core_0e60b             ; a part of the core (named by where it lies; not read yet)
+fn_0e655   core_0e655             ; a part of the core (named by where it lies; not read yet)
+fn_0e996   core_0e996             ; a part of the core (named by where it lies; not read yet)
+fn_0ed3f   core_0ed3f             ; a part of the core (named by where it lies; not read yet)
+fn_0f29c   core_0f29c             ; a part of the core (named by where it lies; not read yet)
+fn_0f3e1   core_0f3e1             ; a part of the core (named by where it lies; not read yet)
+fn_0f483   core_0f483             ; a part of the core (named by where it lies; not read yet)
+fn_0f50e   core_0f50e             ; a part of the core (named by where it lies; not read yet)
+fn_0f5b5   core_0f5b5             ; a part of the core (named by where it lies; not read yet)
+fn_0f930   core_0f930             ; a part of the core (named by where it lies; not read yet)
+fn_0f9b0   core_0f9b0             ; a part of the core (named by where it lies; not read yet)
+fn_0fb50   core_0fb50             ; a part of the core (named by where it lies; not read yet)
+fn_0fb7f   core_0fb7f             ; a part of the core (named by where it lies; not read yet)
+fn_0fbc0   core_0fbc0             ; a part of the core (named by where it lies; not read yet)
+fn_0fc00   core_0fc00             ; a part of the core (named by where it lies; not read yet)
+fn_0fc16   core_0fc16             ; a part of the core (named by where it lies; not read yet)
+fn_0fd30   core_0fd30             ; a part of the core (named by where it lies; not read yet)
+fn_0fd76   core_0fd76             ; a part of the core (named by where it lies; not read yet)
+fn_0fdb4   core_0fdb4             ; a part of the core (named by where it lies; not read yet)
+fn_0fdeb   core_0fdeb             ; a part of the core (named by where it lies; not read yet)
+fn_0fe23   core_0fe23             ; a part of the core (named by where it lies; not read yet)
+fn_10076   core_10076             ; a part of the core (named by where it lies; not read yet)
+fn_1008f   core_1008f             ; a part of the core (named by where it lies; not read yet)
+fn_1027c   core_1027c             ; a part of the core (named by where it lies; not read yet)
+fn_1066b   core_1066b             ; a part of the core (named by where it lies; not read yet)

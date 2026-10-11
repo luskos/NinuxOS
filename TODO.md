@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.0.55 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.0.56 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -97,7 +97,18 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
       **Not seen yet: the refusal itself inside a window** - the stranger has no icon on the
       desk (why: to find), so it was not started there. Until that is seen, 5 is open.
 - [ ] 9. Tuner and Puffer as suits of their own. Not begun.
-- [ ] 10. **Where it stands, v3.0.55:** about 310 functions and data named by what they do;
+- [ ] 10. **Where it stands, v3.0.56: no function of the kernel or of the suits carries `fn_`
+      any more.** About 400 are named by what they do (read, or - where the comment says "by
+      its use" - told from what they call, what data they touch and who calls them:
+      tools/kdis/digest.py prints that for every function). **513 are placed, not read**:
+      they carry the part they lie in and their address (`usb_67401`, `ed25519_6b24e`,
+      `core_0fbc0`). To finish 10 is to read those 513; a line `usb_67401 new_name` in
+      renames.txt gives each its name when it is read.
+      Found while reading: **the cabinet already counts in Fibonacci numbers** - the room an
+      object gets on the disk is its sectors rounded up to the next of 1, 2, 3, 5, 8 ...
+      (fib_at_least, entry_room). And `guard_tables` was the kernel's main function: it is
+      kernel_main now.
+- [ ] 10. (as it stood in v3.0.55:) about 310 functions and data named by what they do;
       **259 functions placed, not read** - they carry the part of the system they lie in and
       their address (`usb_67401`, `mux_55e87`, `tools_31519`): a reader sees where a call
       goes, not yet what it does; **350 still carry `fn_`** - mostly in the core, where the
