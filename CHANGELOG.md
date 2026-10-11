@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.0.70** (11 October 2026)
+  - Seen in QEMU: the guard refuses a program the Sentinel does not know that asks for power from a window; All at once 9 with a click on a part. No code changed but the test program and the build's flag for it.
 - **v3.0.69** (11 October 2026)
   - The battery's per cent on Desk2's taskbar: battery() for programs, the kernel asks the object acpi once a minute; the object keeps its tables between calls.
 - **v3.0.68** (11 October 2026)

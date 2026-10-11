@@ -1,11 +1,26 @@
-# stranger.py - a program the Sentinel does not know, for the test of the guard (v3.0.51).
+# stranger.py - a program the Sentinel does not know, for the test of the guard (v3.0.70).
 # It is put into an image only by  tools/build_disk.py --unknown-program , and left out of the
-# Sentinel's list there. It asks for what such a program is refused: to switch the machine off.
-# If the guard works the machine stays on and the log says so.
+# Sentinel's list there. A program of the desk (an icon): started in a window it asks for what
+# such a program is refused - to switch the machine off. If the guard works the machine stays
+# on, the program goes on, and the log says so.
+
+META = {"type": "icon", "label": "Stranger", "kind": "app"}
 
 
-def main():
+def draw(x, y):
+    fill_round(x + 24, y + 12, 48, 48, 0xFF5C5C, 10)
+
+
+def open(sw, sh):
+    window(200, 150, 420, 160, "Stranger")
+    text(220, 200, "asking to switch the machine off ...", 0xFFFFFF)
     log("[stranger] asking the system to switch the machine off")
-    power(0)
+    r = power(0)
     log("[stranger] still here: it was refused")
+    text(220, 230, "refused: the machine is still on", 0x00D6B4)
+    while True:
+        e = poll()
+        if e == 1:
+            if key() == 27:
+                break
     return 0

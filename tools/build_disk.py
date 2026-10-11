@@ -809,6 +809,7 @@ def main():
         added.append(line)
     if a.unknown_program:                       # a program the Sentinel does not know (test/qemu/q_v3_guard.txt)
         code = compile_program(nasm, 'Stranger.asmo', 'stranger', os.path.join(WORK, 'stranger.asmo'))
+        code = code[:0x48] + struct.pack('<I', 2) + code[0x4C:]      # as a program made inside the system says it is: by the user
         said, line = add_object(img, tables, code, 'stranger')
         changed.append('added, and left out of the Sentinel list: ' + said)
 

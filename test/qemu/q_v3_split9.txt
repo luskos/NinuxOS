@@ -1,0 +1,30 @@
+# q_v3_split9.txt - v3.0.70: "All at once: 9" with two programs open; a click on a part picks that one
+qemu -smp 2 -m 512M
+waitlog [chain] the system started 90
+wait 1
+type desk2
+wait 8
+moveto 64 420
+click
+wait 5
+moveto 900 650
+click
+wait 2
+moveto 160 505
+click
+wait 5
+moveto 900 680
+click
+wait 2
+moveto 900 600
+rclick
+wait 3
+snap n01_menu
+moveto 893 640
+click
+wait 4
+snap n02_nine
+moveto 512 128
+click
+wait 4
+snap n03_picked

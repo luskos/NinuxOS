@@ -1,0 +1,12 @@
+# q_v3_guard_window.txt - v3.0.70: a program the Sentinel does not know, started in a window from its icon on the
+# desk, asks to switch the machine off: the guard must refuse and the machine stay on
+qemu -smp 2 -m 512M
+waitlog [chain] the system started 90
+wait 1
+type desk2
+wait 8
+snap w01_desk
+moveto 448 505
+click
+wait 8
+snap w02_stranger
