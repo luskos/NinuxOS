@@ -1345,6 +1345,7 @@ L_08df3:
         retq
 
 api_print:
+%ifdef PLAIN_KERNEL
         push rbx
         mov rbx,rdi
 
@@ -1359,6 +1360,10 @@ L_08e28:
 L_08e39:
         pop rbx
         retq
+%else
+        jmp near lang_print             ; v3.0.97: the text in the chosen language (the whole of it stands there;
+        times 18 nop                    ; the same 23 bytes)
+%endif
 
 ; rdi = a number: print it in tens
 print_number:
@@ -1903,10 +1908,15 @@ d_09490:
         times 16 db 0xFF
 
 api_text:
+%ifdef PLAIN_KERNEL
         push rbx
         push rbp
         push r12
         push r13
+%else
+        call near lang_text             ; v3.0.97: the text in the chosen language (the same 6 bytes)
+        nop
+%endif
         push r14
         push r15
         mov r12,rdi
@@ -1980,7 +1990,12 @@ clip_all:
 ; a part of the core (named by where it lies; not read yet)
 ; +0xF8 of the table: rdi, rsi = x, y, rdx = a text, rcx = its colour, r8 = how big (1 - 4; bit 8: bold, bit 9: each letter as wide as it is)
 api_text_big:
+%ifdef PLAIN_KERNEL
         cmp qword [rel screen_on],0x0
+%else
+        call near lang_text_big         ; v3.0.97: the text in the chosen language (the same 8 bytes)
+        times 3 nop
+%endif
         jz near L_0971c
         push rbx
         push rbp

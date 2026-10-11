@@ -160,44 +160,44 @@ a8323a2a	Web
 81cf1fc8	Bags	
 ab12e57d	Bags closed	
 cc7a0e4f	Bags: three wrong passwords	
-4082c40d	Click what goes in.	
+4082c40d	Click what goes in.	Щёлкните то, что кладёте.
 48ed113b	Click: start. +: put in. Right: out.	
-25a4b033	New password, Enter:	
+25a4b033	New password, Enter:	Новый пароль, Enter:
 4bcf7daf	No password given: nothing changed.	
-f0ea6066	Nothing put in.	
-b6940ae8	Password, Enter (ESC: leave):	
+f0ea6066	Nothing put in.	Ничего не положено.
+b6940ae8	Password, Enter (ESC: leave):	Пароль, Enter (ESC: выйти):
 b7c09646	Put in: 	
 5b693e71	Taken out. The object is still in the cabinet.	
 3663635a	The lock is off: an ordinary bag again.	
 8160c963	What goes in? PgUp / PgDn; ESC: nothing	
 e3abd1b6	Lap	
-c94f4798	May	
+c94f4798	May	Май
 e3de5ab0	Off	
 62919156	 bytes are now the object '	
 1e8cdafc	 of them DATA	
 ef5957a7	' has no DATA to take out.	
-a34e2a11	About it	
-2d4258fa	All at once: 4	
-377e13e4	All at once: 9	
+a34e2a11	About it	О нём
+2d4258fa	All at once: 4	Всё сразу: 4
+377e13e4	All at once: 9	Всё сразу: 9
 1357fe04	Alt + * : the display off and on	
-4a3e9ee0	Back to the cabinet	
-1948ca03	Data dump	
-0e19bf90	Desk2: the new desktop. Right button: a menu.	
+4a3e9ee0	Back to the cabinet	Назад в шкаф
+1948ca03	Data dump	Дамп данных
+0e19bf90	Desk2: the new desktop. Right button: a menu.	Desk2: новый рабочий стол. Правая кнопка: меню.
 6ce6c512	Files	
-568396ae	Files is not in the cabinet.	
+568396ae	Files is not in the cabinet.	Files нет в шкафу.
 839e0bf1	Inject by a click on another object is not in Desk2 yet: use the old desktop for it.	
 dcabdc1e	NET is not in the cabinet: the page cannot be shown.	
 73858e03	NET is not in the cabinet: the system's menu cannot be shown.	
-c7f73bb5	Settings	
-bdc1fd5d	Shell	
-25cd42f7	Studio is not in the cabinet.	
+c7f73bb5	Settings	Настройки
+bdc1fd5d	Shell	Консоль
+25cd42f7	Studio is not in the cabinet.	Studio нет в шкафу.
 8fc42add	Studio is not in the cabinet: the script cannot be run.	
 c685d29b	The page of the settings (curtain) is not in the cabinet.	
 2ad2ecdf	The screen could not be split (no memory, or the kernel is an older one).	
-28983e4c	The shell	
-70291105	The system's menu ...	
+28983e4c	The shell	Консоль
+70291105	The system's menu ...	Меню системы ...
 f48c911c	Tidy	
-cd9a07b1	Tidy the icons	
+cd9a07b1	Tidy the icons	Упорядочить значки
 49004fdd	[desk2] closed	
 c5039806	[desk2] started	
 4a370dee	data dump: 	
@@ -208,7 +208,7 @@ ed60c4ad	 are now the object '
 580393f5	DATA	
 68cf6f17	Enter: open.  D: data dump.  T: one type.  ESC: close.	
 90d60070	Files closed	
-d5204fe4	every type	
+d5204fe4	every type	все типы
 3fad5270	written in 	
 239ca576	Box	
 7ae48a00	body { background: #101820; color: #ececf5; padding: 0; margin: 0; }	
@@ -549,19 +549,19 @@ e583ff5f	Breakpoint
 80ad2479	Broadcast to subscribers: 	
 140929d3	Built-in keyboard: NO ANSWER - this PC's keyboard is not the old kind. Try a USB keyboard.\n	
 52acde9e	Built-in keyboard: it answered (the old kind, PS/2).\n	
-2fba3318	CPU cores: 	
+2fba3318	CPU cores: 	Ядер процессора: 
 4acbc559	Cabinet objects: 	
 f18beaec	Cabinet: 	
 c4bdc472	Can't read the disk	
-77dfd213	Cancel	
+77dfd213	Cancel	Отмена
 a1bf92ef	Cancelled	
 4e997e17	Clean data	
-576e8860	Clean sockets	
+576e8860	Clean sockets	Очистить сокеты
 96b174d0	Clean the DATA of %?\n\nEvery DATA byte becomes 0 (on disk too); the size stays.	
 c0cc0e4a	Clean the sockets of %?\n\nAll its code is zeroed; header, DATA and META stay.\nIt will not run any more. This cannot be undone.	
 e3c2e426	Cloned as 	
 388fe97f	Clones made: 	
-6b9d0b3e	Closed.\n	
+6b9d0b3e	Closed.\n	Закрыто.\n
 d3f88fc3	Code zeroed, data kept: 	
 8c6e0922	Compacted: 	
 c0d4159f	Compiling programs (type:script) to native objects (type:app):\n	
@@ -572,10 +572,10 @@ e7d4bfe0	DATA injected into
 909e4486	DATA zeroed: 	
 61a76ed9	DATA: 	
 bd604d99	Debug	
-532c67fe	Desktop	
+532c67fe	Desktop	Рабочий стол
 2d48ec34	Device not available	
 2dc8a97e	Disk error (see the serial log).\n	
-84c6150a	Disk read error	
+84c6150a	Disk read error	Ошибка чтения диска
 1ebad8ba	Disk: 	
 219f5766	Disks NinuxOS can be installed on (SATA, NVMe, IDE):\n	
 8b9fac2a	Display 	
@@ -586,13 +586,13 @@ bd604d99	Debug
 5d6c72af	Done. Switch off, remove the USB stick, and boot from that disk\n(BIOS boot menu, Legacy/CSM). Changes you make there are kept.\n	
 0adf7d4f	Double fault	
 7bcf0147	Drawers of the storage room: rename, hide, show; park or erase only when empty	
-6edeba34	Drop data	
+6edeba34	Drop data	Сбросить данные
 f7e276a1	Drop the DATA of %?\n\nCode and META stay; DATA is zeroed, its size becomes 0.\nInject data can fill the same room again.	
 491cd481	ERASE	
 272a7a08	Each core (speed = the time of one small loop: lower is faster, all should be alike):\n	
 e2bc536a	Enter = OK    ESC = cancel	
 e8942d53	Erase %?\n\nIts sectors are overwritten with zeros.\nThis cannot be undone.	
-78a21a4e	Erase for good	
+78a21a4e	Erase for good	Стереть навсегда
 087fa023	Erase the parked object %?\n\nIts sectors are overwritten with zeros.\nThis cannot be undone.	
 d0dbbd15	Erased 	
 d52892b8	Executing an invalid instruction...\n	
@@ -651,7 +651,7 @@ bcc1ad9a	Maintenance mode stays off (the administrator password is needed).\n
 2f272270	Maintenance mode: the cabinet can be changed (copy, rename, delete).\nType 'maint' again to leave.\n	
 ab7c9c97	Mandelbrot 512x320: one core 	
 d4463d0d	Memory copy error	
-a4702ed6	Memory: 	
+a4702ed6	Memory: 	Память: 
 4287562b	Memory: kernel core 0x7E00, zeroed buffers 0x41000, extension 0x48000, objects from 0x100000\nMode: 64-bit long mode, interrupts: timer 100 Hz, PS/2 keyboard + mouse\n	
 9c815dcc	Metadata of 	
 cd1436a4	Modes the BIOS offers (32-bit): 	
@@ -998,7 +998,7 @@ e9bce050	a list length can't be negative or huge
 8f64cd34	a name is longer than 23 letters	
 3a6e133b	a name is used before it gets a value	
 1d289275	a node (a NinuxOS machine)	
-a742d737	a number is needed here	
+a742d737	a number is needed here	здесь нужно число
 4752d723	a phone sharing its network (USB tethering): 'net on' uses it\n	
 7840a0ce	a retired MAINFRAME	
 1955642b	a system object - the administrator password is needed	
@@ -1021,7 +1021,7 @@ ebe704d3	data:x86-64 machine code, compiled inside NinuxOS by build
 db76d2a1	def only at the top of the program	
 c60a3325	dicts are not compiled - run it in Studio	
 e665ef1c	did not take an address\n	
-36588778	division by zero	
+36588778	division by zero	деление на ноль
 5442e8d5	elif / else without an if	
 fb1df28e	expand 32-byte k	
 1ec0842a	expected '	
@@ -1033,7 +1033,7 @@ db6501d7	functions return numbers when compiled
 097bea3f	functions take numbers when compiled	
 2288f55a	hardware (PCI, ACPI, NVMe, AHCI)	
 8a74fdf6	host bridge	
-b3dacbb6	index out of range	
+b3dacbb6	index out of range	индекс вне диапазона
 79dc9241	its clock stands still\n	
 cdfa91f9	its clock ticks: the GPU is awake and answers\n	
 3bd8b7d8	keyboard ready\n	
@@ -1123,16 +1123,18 @@ a599d9f0	Brought back as it was saved:
 e9f2f5a0	No kept program has that number.\n	
 ac7d9088	No programs are kept. Leave the desktop with programs open and they wait here.\n	
 1a701acd	No save has that number (or it could not be read).\n	
-1e4ba8a0	Starting the desk (ESC: the shell) ...\n	
-bb9ff213	Staying in the shell. The Windows key pressed twice goes to the desk.\n	
+1e4ba8a0	Starting the desk (ESC: the shell) ...\n	Запуск рабочего стола (ESC: консоль) ...\n
+bb9ff213	Staying in the shell. The Windows key pressed twice goes to the desk.\n	Остаёмся в консоли. Клавиша Windows, нажатая дважды, открывает рабочий стол.\n
 f4ab65cc	That disk starts NinuxOS from its free space already (install N FREE was done on it).\nStart it, type `install winboot` there, and then install anew.\n	
-55a9f6c0	The backup pool is empty.\n	
+55a9f6c0	The backup pool is empty.\n	Запас копий пуст.\n
+4a8d472c	The cabinet has no such language (an object lang_XX). `language en` is English.\n	В шкафу нет такого языка (объект lang_XX). `language en` - английский.\n
 d0efe111	The devices this machine describes in ACPI (their path, the name each gives itself):\n	
-a988ae1c	The disk could not be read.\n	
+a988ae1c	The disk could not be read.\n	Диск не удалось прочитать.\n
 cb7e5a9a	The first sector is the loader of `install N FREE`, but the old one kept before the\nsystem cannot be read or is not a first sector - nothing is changed.\n	
 15a0d631	The first sector starts the other system again, as before `install N FREE`.\nNinuxOS still lies in the free space; `install N FREE` from a stick starts it again.\n	
 db9dd267	The keyboard is off the screen.\n	
 8f8c6e31	The keyboard is on the screen: click the keys. 'keyboard' again takes it away.\n	
+42092edb	The language of the system: 	Язык системы: 
 7a2573af	The object `	
 6315a11f	The table of this disk is GPT:\n	
 1d769d07	The table of this disk is MBR:\n	
@@ -1231,8 +1233,8 @@ d4689210	Writing the stick (a dot per MB)
 58b5b7ee	password's fingerprint go onto the stick - only for yourself\n	
 ff76e579	Intel HD Audio	
 6b8e57b7	No sound device found (HD Audio or AC'97).\n	
-08b34048	No such object.\n	
-c0af8d08	Playing.\n	
+08b34048	No such object.\n	Нет такого объекта.\n
+c0af8d08	Playing.\n	Играет.\n
 5584053d	Sound: 	
 4b9b4ae4	That WAV can't be played yet: it must be 48000 Hz, 16 bits, stereo, not compressed.\n	
 9caa58cc	   (no object here says  meta:  in its META yet)\n	
@@ -1328,7 +1330,7 @@ adcd8c0e	The backup made before this update was started is kept as it is.\n
 3292048e	UPROOTED: this system lives on the stick now	
 2edf1077	Uprooted. The stick is this machine now. Start the other machine from it and type `root`.\nThis one is SEALED from now: no desktop, no programs. When the other machine runs:\n`uproot BURN` here wipes it to a fresh system. If the stick is lost: `root here`.\n	
 a2513b65	Welcome, 	
-35340d53	Your name:	
+35340d53	Your name:	Ваше имя:
 24b06c4e	Your password:	
 fabe93d3	[bench] NinuxOS performance:\n	
 39719c77	[meta] a program's open socket, full screen\n	
@@ -1480,7 +1482,7 @@ c8592646	data:text saved by a PyTon program
 4a489ac1	Calc	
 f1ca84dd	Calc closed, result 	
 cf8ec962	Calc opened	
-7f2f6a15	Error	
+7f2f6a15	Error	Ошибка
 4e4d55c5	 objects. (Drawers: ls cabinet)	
 f13d56f6	' (help lists the commands)	
 9cb90694	' (or no such object).	
@@ -1513,8 +1515,8 @@ bf9b0764	Inject cancelled
 effb61ea	Inject: click the object whose DATA to copy in (right-click or ESC cancels)	
 039883ca	Locked: right-click it and choose Unlock...	
 efcf97af	Not on the desk: 	
-b134bd55	Restart	
-e7503965	Shut down	
+b134bd55	Restart	Перезапуск
+e7503965	Shut down	Выключить
 8cb43039	The desktop needs a graphics mode (no 32-bit VESA mode was found).\n	
 665e4879	[desktop] closed\n	
 3c5a6918	[desktop] drawer opened\n	
@@ -1528,21 +1530,21 @@ f213180a	[desktop] running the native (compiled) version\n
 c8dafbdf	data:where the desktop's icons stand	
 e400e73b	   made by 	
 2353427f	' could not be started.	
-423b2982	Click an object to see more about it.	
+423b2982	Click an object to see more about it.	Щёлкните объект, чтобы узнать о нём больше.
 a5a74a6d	Device	
 8e03c95c	Device closed	
 5e219ee1	Disk:   	
-29a29350	Drawers	
+29a29350	Drawers	Ящики
 b37c356d	Find: 	
-cf9b7706	Open	
-6e6a6f20	Other	
-600584c2	Pages	
-935edbe9	Pictures	
-ab14d0a7	Programs	
-fb1c39e9	Sounds	
+cf9b7706	Open	Открыть
+6e6a6f20	Other	Прочее
+600584c2	Pages	Страницы
+935edbe9	Pictures	Картинки
+ab14d0a7	Programs	Программы
+fb1c39e9	Sounds	Звуки
 7c831cd5	Started '	
-045962c8	Texts	
-2b99a1e5	what it is	
+045962c8	Texts	Тексты
+2b99a1e5	what it is	что это
 c9b32767	) -> found\n	
 5266033e	) -> not there\n	
 762628a9	A test object of the user: may it see the system cabinet?	
@@ -1562,25 +1564,25 @@ a436f0d8	' (code
 a7070fcf	<div class="p	
 d2ccb9c3	Add a part with the buttons on top, then drag it into place.	
 ea76183f	Added. Drag it into place; type to change its text.	
-794145f0	Button	
-f28563a4	Colour	
+794145f0	Button	Кнопка
+f28563a4	Colour	Цвет
 f378066f	Could not save the page '	
-f6fdbe48	Delete	
+f6fdbe48	Delete	Удалить
 03e44cd6	Interfacer	
 472b2bf1	Interfacer closed	
-ddcb77ff	Load	
+ddcb77ff	Load	Загрузить
 fd3fb33f	Loaded '	
 a285add5	No design called '	
 c53d8d32	Page:	
-4f95342f	Pick a part first.	
-efc007a3	Save	
+4f95342f	Pick a part first.	Сначала выберите часть.
+efc007a3	Save	Сохранить
 93409978	Saved: the page '	
 02091ab9	Tab = type the page's name	
-89e011ba	Taken away.	
-c3328c39	Text	
+89e011ba	Taken away.	Убрано.
+c3328c39	Text	Текст
 417634ce	The page is full (	
 bff160bb	The picked part	
-768e0c1c	Title	
+768e0c1c	Title	Заголовок
 172d4462	Type a name for the page first (Tab).	
 a693da28	background: #	
 8fd01cc2	body { background: #101820; color: #ececf5; padding: 0; margin: 0; }\n	
@@ -1592,27 +1594,27 @@ a735bc48	px; height:
 a267d71c	px; margin-top: 	
 d78c714c	type = its text	
 375a792a	typing the name (Tab = back to the part)	
-49b20da0	(no subject)	
-51c48785	(nothing in this box)	
+49b20da0	(no subject)	(без темы)
+51c48785	(nothing in this box)	(в этом ящике пусто)
 938fff09	Copied: the letter's text (Ctrl+V pastes it).	
 48ea780f	Deleted.	
 b4f579b4	From: 	
 777663a6	In the Outbox: it leaves when this machine can reach '	
-44caf746	Inbox	
-92379cbb	Mail	
+44caf746	Inbox	Входящие
+92379cbb	Mail	Почта
 aa717017	Mail closed	
-3ddb6d9c	Outbox	
-9bc2575c	Send	
-35f49dcf	Sent	
+3ddb6d9c	Outbox	Исходящие
+9bc2575c	Send	Отправить
+35f49dcf	Sent	Отправленные
 a7d43ee9	Sent - and it arrived: it is in your Inbox.	
 cdcae857	Subject:	
 24876c08	Tab = the next field    (someone@ninux)	
 9888cffd	This is your Inbox. Write a letter to your own address to try the whole way: it arrives at once. Letters to others wait in the Outbox until NinuxOS machines can reach each other.	
 27f402e3	Type your name (letters, digits). Enter = done.	
 fe161c33	Waiting for the network: it leaves when this machine can reach the other one.	
-4b0552e4	Welcome to Mail	
+4b0552e4	Welcome to Mail	Добро пожаловать в Почту
 9eaa90a4	Who is it for? Type an address in To (name@ninux).	
-4a489327	Write	
+4a489327	Write	Написать
 d76dd020	Write = a new letter. A letter to yourself arrives at once.	
 137ffb0c	Your address: 	
 163fcb57	   room (DATA_CAP) 	
@@ -1720,7 +1722,7 @@ a84143e0	wrong number of arguments for '
 65ab0398	 and up (0 = everybody).	
 75182148	 characters. Ctrl+V pastes them - here or in another program.	
 4a030167	 characters. Ctrl+V pastes them.	
-4fbb9ebc	A new, empty text.	
+4fbb9ebc	A new, empty text.	Новый, пустой текст.
 dfaeb292	Copied: 	
 b7568a41	Copied: the whole text. Ctrl+V pastes it - here or in another program.	
 aa71553b	Could not save '	
@@ -1729,31 +1731,31 @@ aa71553b	Could not save '
 7013d0f6	Everything is marked: Ctrl+C copies, Ctrl+X cuts, typing replaces it.	
 65397310	No text called '	
 246f8641	Not saved! ESC again closes anyway; F2 saves.	
-c703b7ae	Notepad	
+c703b7ae	Notepad	Блокнот
 c7c4af2c	Notepad closed	
 c427048d	Opened '	
 dad12ee0	Pasted 	
 6b7309f6	Saved as '	
 e8eab8c7	Saved from now on as: for age 	
-f7f57b45	The clipboard is empty.	
-589cd3dc	Type a name first (click the name box or press Tab).	
+f7f57b45	The clipboard is empty.	Буфер обмена пуст.
+589cd3dc	Type a name first (click the name box or press Tab).	Сначала введите имя (щёлкните поле имени или нажмите Tab).
 63ba3219	Type the name of the text to open first.	
-92726ab8	Type to write. F2 saves, F3 opens, Tab: the name.	
+92726ab8	Type to write. F2 saves, F3 opens, Tab: the name.	Печатайте. F2 - сохранить, F3 - открыть, Tab: имя.
 71053cc1	(no contacts yet)	
 12841965	(nothing yet - type below)	
 37f327c1	A contact is a name and a number (put the number on the dial).	
-b52b36b7	Back	
-291a0a58	Call	
-b0dd615c	Contacts	
-646a9a5d	Dial	
+b52b36b7	Back	Назад
+291a0a58	Call	Вызов
+b0dd615c	Contacts	Контакты
+646a9a5d	Dial	Набор
 f14509f2	Kept (sending needs a modem or the network).	
 08f032fd	Kept.	
-f1702b46	Messages	
+f1702b46	Messages	Сообщения
 d93c536c	New: type a name, Enter keeps it with	
 277812b8	No SIM: calling needs a modem and its driver.	
 2d0f1a8a	No SIM: calls need a modem (not there yet).	
 9d79afcd	On the dial: 	
-77064d52	Phone	
+77064d52	Phone	Телефон
 3ccec0c7	Phone closed	
 6264a27c	The book holds 	
 924839bb	Type the contact's name, then Enter.	
@@ -1776,22 +1778,22 @@ f9bc0d21	A test object: it attacks the kernel API and reports.
 d91a0e72	    files get song.wav	
 fd9ccaaa	 sound objects.	
 1e000961	' can't be played (no sound device, or not 48 kHz 16-bit stereo).	
-cd3ea1ae	- stopped -	
+cd3ea1ae	- stopped -	- остановлено -
 cc9b688e	48 000 Hz, 16 bits, stereo, not compressed.	
 9b379a37	Bring a WAV from a FAT32 stick, in the shell:	
-bc981983	Next	
-0448cee8	No sound objects in the cabinet.	
-781961bc	Pause	
-5d12bd53	Play	
+bc981983	Next	След.
+0448cee8	No sound objects in the cabinet.	В шкафу нет звуковых объектов.
+781961bc	Pause	Пауза
+5d12bd53	Play	Играть
 5d88ca0d	Playing 	
-e96fea52	Prev	
+e96fea52	Prev	Пред.
 9f927966	PyNamp	
 b90f7633	PyNamp closed	
-56e3badc	Refresh	
+56e3badc	Refresh	Обновить
 37917c61	Space = play / pause, Enter = this song, N / P = next / previous.	
-9e253470	Stop	
+9e253470	Stop	Стоп
 8fcc7be3	Stopped.	
-be9a012a	The list is over.	
+be9a012a	The list is over.	Список закончился.
 2189c5bc	Click anywhere or press ESC to close	
 0446cddf	Readme	
 dc4a3c69	Welcome to NinuxOS v2.8\n\nEverything you see is a Functional Object (ASMO):\n  DATA      - the raw content (this text, a picture, a wallpaper)\n  META      - key:value facts (type, name, label, sockets)\n  SOCKETS   - its own functions (draw, open, run ...)\n  PROCKETS  - sockets that fire by chance\n\nEvery program is an ASMO object; the kernel's parts are\nKASM objects. Icons, menus and themes live in the system\ncabinet - a drawer only the system may read.\n\nNo file system: the cabinet is one table on the disk,\nevery object follows it directly.\n\nTry the shell:  ls   view readme   run greet   kasm\nHover an icon to see its META.\n	
@@ -1803,11 +1805,11 @@ e8f3ed4d	' - it is on the desktop now (right-click opens it here).
 1bd22b0c	, Col 	
 d59baa49	<html>\n<head>\n  <title>My page</title>\n  <link rel="stylesheet" href="theme">\n</head>\n<body>\n  <div class="top"><h1>My page</h1></div>\n  <div class="wrap">\n    <p>Written inside NinuxOS. F5 shows it, F2 saves it.</p>\n    <button onclick="colors">Run colors</button>\n    <a href="welcome">Home</a>\n  </div>\n</body>\n</html>\n	
 13a9a3c3	A CSS style sheet: save it (F2), then open a page that links it (F5 on that page).	
-bbfa773e	Close	
+bbfa773e	Close	Закрыть
 315fba5c	Draw: fill(x,y,w,h,color) text(x,y,s,color) window(x,y,w,h,s)  print(..) sleep(ms) log(s)	
 8d7a954d	Finished.	
 864b91c0	Functions: def add(a, b):  return a + b   - parameters are local, other variables shared	
-ef4f78df	Help F1	
+ef4f78df	Help F1	Справка F1
 d23ee933	Input: poll() key() mouse_x() mouse_y() mouse_buttons()  random(n) ticks() screen_w() screen_h()	
 9446ad0b	Keys: F5 run   F2 save   F3 open   F4 new   ESC close.  ESC also stops a running program.	
 1450be99	Language: x = 1   x += 1   while / if / elif / else:   break   continue   pass   # comment	
@@ -1828,7 +1830,7 @@ d3e66a7b	Not saved.
 6bc1ad39	Numbers: + - * // %  ( )  == != < > <= >=  and or not.  Text: "a" + str(x)	
 72a83add	Objects	
 386af9e8	Open - Enter or click; ESC cancels	
-ba98d34e	Open F3	
+ba98d34e	Open F3	Открыть F3
 8e7394d4	Opened. F5 runs it, F2 saves your changes.	
 000315c2	Page preview closed. F2 saves it - pages show up on the desktop.	
 b644ff06	PyTon - runs inside NinuxOS	
@@ -1837,7 +1839,7 @@ af5883ac	PyTon source of an app
 8370f5ff	PyTon source of an app (uses def - not yet runnable here). F2 saves a copy.	
 f88ef5ea	Run  F5	
 30f80722	Running - ESC stops the program...	
-ef88c5b8	Save F2	
+ef88c5b8	Save F2	Сохр. F2
 2fd26ff6	Save as: 	
 9d4af690	Saved.	
 ae458926	Stopped with ESC.	
@@ -1862,14 +1864,14 @@ e035c97d	style sheet (CSS)
 2c673102	Tuner	
 895c9654	Tuner: the processor's clock - temperature, frequency and power charted; turbo and an EMA-cross governor.	
 4874ede7	[tune] asked for by the desktop app\n	
-d166e844	Friday	
-932eeb10	Monday	
-69a0adbc	Next alarm	
-17063c50	Saturday	
-bc5dd045	Sunday	
-76031ddf	Thursday	
-42e43b61	Tuesday	
-5656b9b7	Wednesday	
+d166e844	Friday	Пятница
+932eeb10	Monday	Понедельник
+69a0adbc	Next alarm	След. будильник
+17063c50	Saturday	Суббота
+bc5dd045	Sunday	Воскресенье
+76031ddf	Thursday	Четверг
+42e43b61	Tuesday	Вторник
+5656b9b7	Wednesday	Среда
 bf8a6678	Widgets	
 5eb6b3e5	Widgets closed	
 b171222e	none set (Chronos)	
@@ -1885,13 +1887,13 @@ f60dab43	Claude
 2b893991	DeepSeek	
 74f847b9	Enter = ask   Shift+Enter = new line   Ctrl+V paste   Ctrl+C copy the answer   Ctrl+S keep it as 'answer'	
 1c370ad5	Kept: the last answer is the text object 'answer' (Notepad opens it).	
-53d1d2e9	No answer came.	
+53d1d2e9	No answer came.	Ответ не пришёл.
 db1c7d32	No relay answers at 	
 5ed186ea	Relay 	
-bce06414	Search	
+bce06414	Search	Поиск
 a60f7600	Search: type the words. The results come with their addresses.	
-bae5fdbe	Still waiting for the last answer.	
-624434e2	The network is off. In the shell: net on	
+bae5fdbe	Still waiting for the last answer.	Всё ещё ждём последний ответ.
+624434e2	The network is off. In the shell: net on	Сеть выключена. В консоли: net on
 99b064a9	The relay's address: digits and dots (in QEMU 10.0.2.2). Enter = done.	
 91f464c1	The relay: 	
 7acee24a	Type a question, Enter sends it. First: 'net on' in the shell, and the relay on your other PC.	
@@ -1905,54 +1907,54 @@ bd2280c2	[an empty answer]
 05553907	[no answer: the line was lost or the relay took more than 5 minutes]	
 260753ec	     Events today: 	
 9e086491	  - click to stop	
-c958b771	+ Add an event	
+c958b771	+ Add an event	+ Добавить событие
 64e4138b	Alarm 	
-131dd3d6	Alarms	
+131dd3d6	Alarms	Будильники
 ab57832b	Alarms on: 	
 4fc08ae7	Anchorage US	
-a0393902	April	
+a0393902	April	Апрель
 2b34911d	Athens GR	
 93e1bd3b	Auckland NZ	
-69d97c57	August	
+69d97c57	August	Август
 0d741b7d	Bangkok TH	
 32c5b144	Beijing CN	
 775bdab6	Berlin DE	
 25175978	Cairo EG	
-adab5090	Calendar	
+adab5090	Calendar	Календарь
 90f6138d	Chicago US	
 81a1c72d	Chronos	
 e2970ae6	Chronos closed	
-6a7b4909	Click a city:	
-04f6b3ea	Clock	
-65640c65	December	
+6a7b4909	Click a city:	Выберите город:
+04f6b3ea	Clock	Часы
+65640c65	December	Декабрь
 961e8f44	Denver US	
 36e1126f	Dhaka BD	
 71909ef9	Dubai AE	
-72cedbd9	Enter saves, ESC cancels	
+72cedbd9	Enter saves, ESC cancels	Enter - сохранить, ESC - отмена
 e03c51bb	Events, 	
-5c3a35ef	February	
+5c3a35ef	February	Февраль
 1ee4a566	GMT-	
 3598d89a	Honolulu US	
 2f6361af	Istanbul TR	
-7a22d73d	January	
-df97a425	July	
-a9db9067	June	
+7a22d73d	January	Январь
+df97a425	July	Июль
+a9db9067	June	Июнь
 2df8af69	Karachi PK	
 f513bf39	Lap 	
 ed11f4a7	London UK	
 e0e15ee9	Los Angeles US	
-433632ea	March	
+433632ea	March	Март
 6e11326e	Moscow RU	
 a0058069	New Delhi IN	
 0717364b	New York US	
-3c5bf776	November	
-87206ae2	October	
+3c5bf776	November	Ноябрь
+87206ae2	October	Октябрь
 b581e785	PC's clock zone.	
 d59b9f8e	Paris FR	
-44c57abd	Reset	
+44c57abd	Reset	Сброс
 891231f7	Reykjavik IS	
 15cdac71	Sao Paulo BR	
-1c542e79	September	
+1c542e79	September	Сентябрь
 9853621b	Set the time, then Start. It rings at 0.	
 f7fe4012	Sofia BG	
 952f3754	Start	

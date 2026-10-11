@@ -3,7 +3,7 @@
 #
 #   python tools/build_disk.py [--out disk.img] [--base build/base/disk_v2.9.59.img]
 #                              [--keep-version] [--no-seal] [--old-boot] [--plain-kernel]
-#                              [--nothing-inside] [--source-inside] [--compare] [--nasm]
+#                              [--nothing-inside] [--source-inside] [--compare] [--nasm] [--language XX]
 #
 # What it does:
 #   1. assembles boot/Boot.kasm (the boot sector) and kernel/Kernel.kasm (core + extension) - by the
@@ -797,6 +797,7 @@ def main():
     ap.add_argument('--nothing-inside', action='store_true', help='without the drawer project (the texts and sources of the project)')
     ap.add_argument('--source-inside', action='store_true', help='also the whole source container as the object nxsource (19 MB)')
     ap.add_argument('--old-boot', action='store_true', help='the boot sector of v2.9.59 (a FAT12 diskette to Windows)')
+    ap.add_argument('--language', help='the language the system starts in (es, ru ...): lang/XX.tsv as the object lang; without it, English')
     ap.add_argument('--nasm', action='store_true', help='assemble with NASM, as before v3.0.88, not with pyton/asm.py')
     a = ap.parse_args()
 
@@ -880,6 +881,10 @@ def main():
     suit_lines = new_suits(img, tables, changed)
     suit_sources(nasm, img, tables, changed)
     programs(nasm)
+    import lang as languages            # v3.0.97: lang/XX.tsv -> the objects lang_XX, and the letters they need
+    for tongue, texts_in_it in languages.make(a.language, lambda line: changed.append(line)):
+        changed.append('the language %s: %d texts (lang/%s.tsv)%s'
+                       % (tongue, texts_in_it, tongue, ', the language at the start' if tongue == a.language else ''))
     added = list(suit_lines)                    # what the build puts in: lines for the Sentinel's list
     # v3.0.47: the image begins with nobody. The stick of v2.9.59 came with a person in the
     # object `accounts` (slots of 0x40 bytes from 0x70 of the object); they are emptied.

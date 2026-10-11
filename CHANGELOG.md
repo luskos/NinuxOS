@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.0.97** (11 October 2026)
+  - The system speaks Spanish and Russian: every text passes a door where it is looked up in the object of the chosen language (`language es | ru | en`; `build_disk.py --language XX` for the start). `tools/lang.py` makes the objects from lang/XX.tsv and lays the Spanish accents over the font's own letters. 125 texts written in each. Not seen yet. Mandarin and Hindi wait for letters of more than one byte.
 - **v3.0.96** (11 October 2026)
   - `tools/texts.py`: everything the system writes on the screen gathered into `lang/texts.tsv` (2427 texts), with a file for Spanish, Russian, Mandarin and Hindi beside it, to be filled. The system does not show them yet.
 - **v3.0.95** (11 October 2026)

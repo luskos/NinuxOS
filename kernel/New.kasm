@@ -169,6 +169,11 @@ shell_more:                             ; rbx = the word, r12 = what follows it
         call same_word_any_case
         test eax,eax
         jnz near desk_command
+        lea rsi,[rel lang_word]
+        mov rdi,rbx
+        call same_word_any_case
+        test eax,eax
+        jnz near lang_command
         lea rsi,[rel parts_word]
         mov rdi,rbx
         call same_word_any_case
@@ -1269,6 +1274,209 @@ paint_size:
 paint_to:
         dq 0
 
+; ---- v3.0.97: the system speaks other languages ------------------------------------------------
+; The texts of the system lie all over it, and the core cannot grow: no text is changed where it
+; lies. Instead, every text on its way to the screen passes one of three doors - api_print (the
+; shell and the kernel's own lines), api_text and api_text_big (what programs and the desk draw) -
+; and at the door it is looked up in the table of the chosen language; if it is there, what is
+; shown is the translation. A text not in the table is shown as it is.
+; The table is the DATA of an object lang_XX (tools/lang.py makes it from lang/XX.tsv):
+;       'NXLG', how many, then for each text: the FNV-1a number of its English bytes, where its
+;       translation lies (from the start of the table) - in the order of the numbers; then the
+;       translations, each ended by a zero.
+;       language          which one is on
+;       language es       the object lang_es becomes the language (ru, ...)
+;       language en       English again: no table
+; At the start the object `lang`, if the cabinet has one, is the language (the build can put one).
+; Letters: one byte each still, in the order of Windows-1251 with the Spanish letters in the places
+; of the Serbian and Macedonian ones (tools/lang.py says which). Mandarin and Hindi wait for
+; letters of two bytes and more.
+lang_find:                              ; rax = a text -> rax = it in the chosen language, or itself. Keeps all else.
+        cmp qword [rel lang_table],0x0
+        jz short lang_find_out
+        push rcx
+        push rdx
+        push rsi
+        push rdi
+        push r8
+        mov rsi,rax
+        mov ecx,0x811c9dc5
+lang_find_hash:
+        movzx edx,byte [rsi]
+        test edx,edx
+        jz short lang_find_look
+        xor ecx,edx
+        imul ecx,ecx,0x01000193
+        inc rsi
+        jmp short lang_find_hash
+lang_find_look:
+        mov rdi,[rel lang_table]
+        mov r8d,[rdi+0x4]
+        xor esi,esi
+lang_find_step:
+        cmp esi,r8d
+        jae short lang_find_done
+        lea edx,[rsi+r8]
+        shr edx,1
+        cmp ecx,[rdi+rdx*8+0x8]
+        je short lang_find_hit
+        jb short lang_find_low
+        lea esi,[rdx+0x1]
+        jmp short lang_find_step
+lang_find_low:
+        mov r8d,edx
+        jmp short lang_find_step
+lang_find_hit:
+        mov eax,[rdi+rdx*8+0xc]
+        add rax,rdi
+lang_find_done:
+        pop r8
+        pop rdi
+        pop rsi
+        pop rdx
+        pop rcx
+lang_find_out:
+        retq
+
+lang_print:                             ; stands for the whole of api_print: rdi = a text
+        push rbx
+        mov rax,rdi
+        call lang_find
+        mov rbx,rax
+lang_print_next:
+        movzx edi,byte [rbx]
+        test edi,edi
+        jz short lang_print_out
+        call api_put_letter
+        inc rbx
+        jmp short lang_print_next
+lang_print_out:
+        pop rbx
+        retq
+
+lang_text:                              ; stands for the first lines of api_text: push rbx / rbp / r12 / r13
+        pop rax
+        push rbx
+        push rbp
+        push r12
+        push r13
+        push rax
+        mov rax,rdx
+        call lang_find
+        mov rdx,rax
+        retq
+
+lang_text_big:                          ; stands for the first line of api_text_big: cmp qword [screen_on],0
+        push rax
+        mov rax,rdx
+        call lang_find
+        mov rdx,rax
+        pop rax
+        cmp qword [rel screen_on],0x0
+        retq
+
+lang_load:                              ; rdi = the name of an object: its DATA becomes the language; eax = 1 if it is one
+        call ob_find
+        test rax,rax
+        jz short lang_load_no
+        push rbx
+        push r12
+        mov rbx,rax
+        mov r12,[rbx+0x58]
+        mov rsi,[rbx+0x10]
+        add rsi,rbx
+        cmp r12,0x8
+        jc short lang_load_bad
+        cmp dword [rsi],0x474c584e      ; 'NXLG'
+        jne short lang_load_bad
+        mov rdi,r12
+        call api_memory
+        test rax,rax
+        jz short lang_load_bad
+        mov rdi,rax
+        mov rsi,[rbx+0x10]
+        add rsi,rbx
+        mov rcx,r12
+        mov rdx,rax
+        cld
+        rep movsb
+        mov [rel lang_table],rdx        ; (the table before it is left where it is: a text may be on its way out of it)
+        pop r12
+        pop rbx
+        mov eax,0x1
+        retq
+lang_load_bad:
+        pop r12
+        pop rbx
+lang_load_no:
+        xor eax,eax
+        retq
+
+lang_boot:                              ; at the start: the object `lang`, if there is one
+        lea rdi,[rel lang_default]
+        jmp short lang_load
+
+lang_command:                           ; r12 = what was typed after `language`
+        add rsp,0x8
+        cmp byte [r12],0x0
+        jz short lang_which
+        cmp word [r12],0x6e65           ; en
+        jne short lang_other
+        cmp byte [r12+0x2],0x0
+        jne short lang_other
+        mov qword [rel lang_table],0x0
+        mov word [rel lang_now],0x6e65
+        jmp short lang_which
+lang_other:
+        lea rdi,[rel lang_name+0x5]
+        mov rsi,r12
+        mov ecx,0x8
+lang_copy:
+        mov al,[rsi]
+        cmp al,0x21
+        jc short lang_copied
+        mov [rdi],al
+        inc rsi
+        inc rdi
+        dec ecx
+        jnz short lang_copy
+lang_copied:
+        mov byte [rdi],0x0
+        lea rdi,[rel lang_name]
+        call lang_load
+        test eax,eax
+        jz short lang_none
+        mov ax,[rel lang_name+0x5]
+        mov [rel lang_now],ax
+lang_which:
+        lea rdi,[rel lang_says_now]
+        call api_print
+        lea rdi,[rel lang_now]
+        call api_print
+        mov edi,0xa
+        call api_put_letter
+        jmp near L_0b044
+lang_none:
+        lea rdi,[rel lang_says_none]
+        call api_print
+        jmp near L_0b044
+
+lang_word:
+        db 'language', 0
+lang_default:
+        db 'lang', 0
+lang_name:
+        db 'lang_', 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+lang_now:
+        db 'en', 0, 0
+lang_says_now:
+        db 'The language of the system: ', 0
+lang_says_none:
+        db 'The cabinet has no such language (an object lang_XX). `language en` is English.', 10, 0
+        align 8, db 0
+lang_table:
+        dq 0
+
 ; ---- v3.0.95: the desk first ---------------------------------------------------------------------
 ; The owner: "I am tired of typing desktop." The system now starts into the desk; who wants the
 ; shell leaves the desk (or presses ESC in the second the start waits); with no desk in the
@@ -1279,6 +1487,7 @@ paint_to:
 ; What v2.9.59 had is kept: if the desk did not get through its first 10 seconds the last time,
 ; the system says so and stays in the shell.
 desk_first:                             ; stands for: call boot_desktop_ask
+        call lang_boot                  ; (v3.0.97: the language the cabinet says, before anything more is said)
         mov rcx,[rel cabinet_table]
         cmp dword [rcx],0x4e424143
         jnz short desk_first_out

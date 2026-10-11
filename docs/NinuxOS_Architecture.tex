@@ -1,4 +1,4 @@
-% NinuxOS_Architecture.tex - the system and the files of the project, as of v3.0.96.
+% NinuxOS_Architecture.tex - the system and the files of the project, as of v3.0.97.
 % Written anew on 10 October 2026 from the running system and its disk image; the old
 % document was lost with the disk.   pdflatex NinuxOS_Architecture.tex  (twice, for the contents)
 \documentclass[11pt,a4paper]{article}
@@ -16,7 +16,7 @@
 \setlist{itemsep=2pt,topsep=4pt}
 
 \title{NinuxOS\\[4pt]\large Architecture of the system and of the project\\[2pt]
-\normalsize project version 3.0.96 \quad (the system on the disk: the v2.9.59 kernel)}
+\normalsize project version 3.0.97 \quad (the system on the disk: the v2.9.59 kernel)}
 \author{}
 \date{10 October 2026}
 
@@ -1226,9 +1226,20 @@ different texts. A line is: the mark of the text (the first eight letters of its
 was first met, in how many places, whether it is shown (\texttt{yes}, \texttt{maybe}, \texttt{log}),
 and the text. Beside it lies a file for a language - \file{lang/es.tsv}, \file{ru.tsv},
 \file{zh.tsv}, \file{hi.tsv}: mark, English, translation. The system is translated by filling such
-a file, not piece by piece. The system itself does not read them yet: that wants letters beyond
-the 256 of the font object, texts kept as UTF-8, and one place on the way to the screen that looks
-a text up.
+a file, not piece by piece.
+
+\medskip\noindent\textbf{How the system uses them (v3.0.97).} No text is changed where it lies. Every
+text on its way to the screen passes one of three doors - \texttt{api\_print}, \texttt{api\_text},
+\texttt{api\_text\_big} - and there \texttt{lang\_find} (\file{kernel/New.kasm}) looks it up in the
+table of the chosen language: the FNV-1a number of its bytes, searched by halving; found, the
+translation is what is drawn. The table is the DATA of an object \texttt{lang\_XX}:
+\texttt{NXLG}, how many, then (number, place of the translation) in the order of the numbers,
+then the translations. \cmd{python tools/lang.py} makes it from \file{lang/XX.tsv}; the build runs
+it, and \texttt{-{}-language XX} puts one in as the object \texttt{lang}, the language at the start.
+In the shell: \cmd{language es}, \cmd{language ru}, \cmd{language en}. A letter is still one byte:
+Windows-1251, with the sixteen letters of Spanish in the places of the Serbian and Macedonian
+ones - not drawn anew but made by laying an accent over the letter the font has. Mandarin and
+Hindi do not fit 256 letters and wait for letters of more than one byte.
 
 \section{What is not known yet}\label{sec:open}
 

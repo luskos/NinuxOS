@@ -1127,12 +1127,14 @@ ac7d9088	No programs are kept. Leave the desktop with programs open and they wai
 bb9ff213	Staying in the shell. The Windows key pressed twice goes to the desk.\n	
 f4ab65cc	That disk starts NinuxOS from its free space already (install N FREE was done on it).\nStart it, type `install winboot` there, and then install anew.\n	
 55a9f6c0	The backup pool is empty.\n	
+4a8d472c	The cabinet has no such language (an object lang_XX). `language en` is English.\n	
 d0efe111	The devices this machine describes in ACPI (their path, the name each gives itself):\n	
 a988ae1c	The disk could not be read.\n	
 cb7e5a9a	The first sector is the loader of `install N FREE`, but the old one kept before the\nsystem cannot be read or is not a first sector - nothing is changed.\n	
 15a0d631	The first sector starts the other system again, as before `install N FREE`.\nNinuxOS still lies in the free space; `install N FREE` from a stick starts it again.\n	
 db9dd267	The keyboard is off the screen.\n	
 8f8c6e31	The keyboard is on the screen: click the keys. 'keyboard' again takes it away.\n	
+42092edb	The language of the system: 	
 7a2573af	The object `	
 6315a11f	The table of this disk is GPT:\n	
 1d769d07	The table of this disk is MBR:\n	
