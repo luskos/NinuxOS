@@ -1,4 +1,4 @@
-% NinuxOS_Architecture.tex - the system and the files of the project, as of v3.1.03.
+% NinuxOS_Architecture.tex - the system and the files of the project, as of v3.1.04.
 % Written anew on 10 October 2026 from the running system and its disk image; the old
 % document was lost with the disk.   pdflatex NinuxOS_Architecture.tex  (twice, for the contents)
 \documentclass[11pt,a4paper]{article}
@@ -16,7 +16,7 @@
 \setlist{itemsep=2pt,topsep=4pt}
 
 \title{NinuxOS\\[4pt]\large Architecture of the system and of the project\\[2pt]
-\normalsize project version 3.1.03 \quad (the system on the disk: the v2.9.59 kernel)}
+\normalsize project version 3.1.04 \quad (the system on the disk: the v2.9.59 kernel)}
 \author{}
 \date{10 October 2026}
 
@@ -1285,6 +1285,9 @@ functions are compiled only when they are called. An XML element is a dict with 
 \texttt{attrs}, \texttt{children} and \texttt{text}. \texttt{isinstance} is compiled as a call of
 \texttt{\_isinstance} in the prelude with the numbers \texttt{\_type} gives for the kinds named.
 The file is Python as well, so \file{pyton/test.py} runs its example by both and compares.
+
+Since v3.1.04 the reader of AML (\cmd{acpi devices}) is entry 21 of the suit \texttt{k\_tools}, not a part of the
+kernel: the kernel has 480 sectors on the disk and words of the shell are moved out of it as room is needed.
 
 \section{What is not known yet}\label{sec:open}
 

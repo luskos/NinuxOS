@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.1.04** (11 October 2026)
+  - The reader of AML (`acpi devices`) moved from the kernel into the suit k_tools: the kernel has 5384 bytes of room again. Tasks T91 - T93 stand first in TODO.
 - **v3.1.03** (11 October 2026)
   - `pyton/formats.py`: JSON, CSV and XML read and written, in PyTon; `from formats import ...` and `isinstance()` in py2asm. The same output by PyTon and by Python; held against Python's json, csv and ElementTree.
 - **v3.1.02** (11 October 2026)

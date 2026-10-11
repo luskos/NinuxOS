@@ -1117,10 +1117,6 @@ c7f4b004	unexpected text at the end of the line
 3b313cb9	x86-64 processor	
 43cd92f6	x87 floating point	
 1795df34	\nDone, in the free space of the disk: no partition, no line in the table. The first\nsector starts NinuxOS; on a disk that started another system a key pressed in the first\nthree seconds starts that one. (`install winboot`, typed here once it runs from that\ndisk, puts the old first sector back.)\n	
-ea19fce4	   <- a battery\n	
-790d98f1	   <- a device on I2C that speaks HID (touchpad, touch screen)\n	
-619b7c33	   <- the embedded controller\n	
-94c4aa17	   <- the lid\n	
 163f88f0	  EFI system     	
 4f3feee2	  Linux LVM      	
 d6261f8b	  Linux swap     	
@@ -1137,7 +1133,6 @@ af715d2c	  a touchpad or screen on I2C (PNP0C50)
 7dc39916	  another kind        	
 f3a5a116	  from sector 	
 b79b39a1	 KB of the 32768 KB of the pool. backup get N brings one back.\n	
-f6b709e2	 names said. (`acpi` alone: which of the ones NinuxOS has no driver for are there.)\n	
 5d85bb53	 saves are kept, in 	
 0afb5be1	'  Windows recovery    	
 2f5586f3	(For this session. In maintenance mode - 'maint' - it is kept.)\n	
@@ -1154,7 +1149,6 @@ bb9ff213	Staying in the shell. The Windows key pressed twice goes to the desk.\n
 f4ab65cc	That disk starts NinuxOS from its free space already (install N FREE was done on it).\nStart it, type `install winboot` there, and then install anew.\n	
 55a9f6c0	The backup pool is empty.\n	El fondo de copias está vacío.\n
 4a8d472c	The cabinet has no such language (an object lang_XX). `language en` is English.\n	El armario no tiene ese idioma (un objeto lang_XX). `language en` es inglés.\n
-d0efe111	The devices this machine describes in ACPI (their path, the name each gives itself):\n	
 a988ae1c	The disk could not be read.\n	No se pudo leer el disco.\n
 cb7e5a9a	The first sector is the loader of `install N FREE`, but the old one kept before the\nsystem cannot be read or is not a first sector - nothing is changed.\n	
 15a0d631	The first sector starts the other system again, as before `install N FREE`.\nNinuxOS still lies in the free space; `install N FREE` from a stick starts it again.\n	
@@ -1264,6 +1258,10 @@ c0af8d08	Playing.\n	Sonando.\n
 5584053d	Sound: 	
 4b9b4ae4	That WAV can't be played yet: it must be 48000 Hz, 16 bits, stereo, not compressed.\n	
 9caa58cc	   (no object here says  meta:  in its META yet)\n	
+ea19fce4	   <- a battery\n	
+790d98f1	   <- a device on I2C that speaks HID (touchpad, touch screen)\n	
+619b7c33	   <- the embedded controller\n	
+94c4aa17	   <- the lid\n	
 34457046	   opens what is rated up to 	
 bab55809	  ('update back' in maintenance mode brings it back).\n	
 a46c1c74	  (nothing here)\n	
@@ -1297,6 +1295,7 @@ b76b4430	 frames / s\n
 02fc614f	 lines / s\n	
 f0149b07	 million loops / s\n	
 c32ba982	 ms (less is better)\n	
+f6b709e2	 names said. (`acpi` alone: which of the ones NinuxOS has no driver for are there.)\n	
 09a0542b	 records kept (	
 7499fa5f	 the same, 	
 b6a160af	 written since the first). The last ones:\n	
@@ -1341,6 +1340,7 @@ a405e5b9	Press keys on the BUILT-IN keyboard: every byte it sends is shown here.
 21cbcc53	That person is no longer known.\n	
 adcd8c0e	The backup made before this update was started is kept as it is.\n	
 3be97852	The chain: 	
+d0efe111	The devices this machine describes in ACPI (their path, the name each gives itself):\n	
 6bdf7ded	The kernel first (read from the stick, checked, written, read back) ... 	
 3604c489	The new Sentinel list could not be written.\n	
 3a05accc	The password for this person:	

@@ -6052,5 +6052,8 @@ lolz_io equ 0x79A71
 lolz_first equ 0x79A69
 puffer_entry_0 equ 0x7A033
 puffer_done equ 0x7A05B
-lolz_files equ 0x7AC1D
-lolz_other_note equ 0x7AC0E
+lolz_files equ 0x7A4A1
+lolz_other_note equ 0x7A492
+acpi_dsdt equ 0x79E48
+acpi_len equ 0x79E50
+aml_asked equ 0x7A076

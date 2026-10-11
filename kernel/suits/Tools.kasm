@@ -34,6 +34,7 @@ suit_start:
         dq entry_18
         dq entry_19
         dq entry_20
+        dq entry_21                     ; v3.1.04: `acpi devices` - the reader of AML, out of the kernel
 [bits 64]
 
 suit_table_end:
@@ -4454,3 +4455,518 @@ puffer_moved:
         retq
 clone_word:
         db 'CLONE', 0
+
+; ---- v3.1.04: the reader of ACPI's own code (AML), moved here from kernel/New.kasm (v3.0.64) ----
+; `acpi devices`: the devices of the DSDT and of every SSDT, their path and their id. The kernel
+; found the tables (acpi_dsdt, acpi_len are its own) and jumps here.
+entry_21:
+        lea rdi,[rel aml_says_head]
+        call api_print
+        mov qword [rel aml_depth],0x0
+        mov qword [rel aml_found],0x0
+        mov rsi,[rel acpi_dsdt]
+        mov rdx,rsi
+        add rdx,[rel acpi_len]
+        add rsi,36
+        call aml_walk
+        mov rbx,[rel d_60b38]           ; ACPI's root pointer, kept by acpi_table
+        test rbx,rbx
+        jz near aml_devices_end
+        mov edi,[rbx+0x10]              ; the table of tables: 4-byte places ...
+        mov r14d,0x4
+        cmp byte [rbx+0xf],0x2
+        jc aml_tables
+        mov rax,[rbx+0x18]
+        test rax,rax
+        jz aml_tables
+        mov rcx,0x100000000
+        cmp rax,rcx
+        jnc aml_tables
+        mov rdi,rax                     ; ... or the newer one with 8-byte places
+        mov r14d,0x8
+aml_tables:
+        test rdi,rdi
+        jz near aml_devices_end
+        mov ecx,[rdi+0x4]
+        lea r13,[rdi+rcx]
+        lea rbx,[rdi+36]
+aml_tables_next:
+        lea rax,[rbx+r14]
+        cmp rax,r13
+        ja near aml_devices_end
+        mov rax,[rbx]
+        cmp r14d,0x8
+        jz aml_tables_have
+        mov eax,eax
+aml_tables_have:
+        add rbx,r14
+        test rax,rax
+        jz aml_tables_next
+        mov rcx,0x100000000
+        cmp rax,rcx
+        jnc aml_tables_next
+        cmp dword [rax],0x54445353      ; 'SSDT'
+        jnz aml_tables_next
+        mov ecx,[rax+0x4]
+        lea rdx,[rax+rcx]
+        lea rsi,[rax+36]
+        mov qword [rel aml_depth],0x0
+        call aml_walk
+        jmp aml_tables_next
+aml_devices_end:
+        mov rdi,[rel aml_found]
+        call print_number
+        lea rdi,[rel aml_says_tail]
+        call api_print
+        jmp near L_0b044
+
+aml_walk:                               ; rsi = where declarations begin, rdx = where they end
+        push rbx
+        push r12
+        push r13
+        push r14
+        mov r12,rsi
+        mov r13,rdx
+aml_walk_next:
+        cmp r12,r13
+        jnc near aml_walk_end
+        movzx eax,byte [r12]
+        cmp al,0x10                     ; Scope
+        jz near aml_scope
+        cmp al,0x14                     ; Method: stepped over
+        jz near aml_over
+        cmp al,0xa0                     ; If, Else, While at the top: stepped over
+        jz near aml_over
+        cmp al,0xa1
+        jz near aml_over
+        cmp al,0xa2
+        jz near aml_over
+        cmp al,0x08                     ; Name
+        jz near aml_named
+        cmp al,0x06                     ; Alias: two names
+        jz near aml_alias
+        cmp al,0x15                     ; External: a name and two bytes
+        jz near aml_external
+        cmp al,0x5b
+        jz near aml_long
+        cmp al,0x8a                     ; CreateDWordField ... CreateQWordField
+        jc near aml_walk_end
+        cmp al,0x8f
+        ja near aml_walk_end
+        lea rsi,[r12+0x1]
+        call aml_data
+        test r11d,r11d
+        jz near aml_walk_end
+        call aml_data
+        test r11d,r11d
+        jz near aml_walk_end
+        call aml_name
+        mov r12,rsi
+        jmp aml_walk_next
+aml_over:
+        lea rsi,[r12+0x1]
+        call aml_pkg
+        mov r12,rax
+        jmp aml_walk_next
+aml_alias:
+        lea rsi,[r12+0x1]
+        call aml_name
+        call aml_name
+        mov r12,rsi
+        jmp aml_walk_next
+aml_external:
+        lea rsi,[r12+0x1]
+        call aml_name
+        lea r12,[rsi+0x2]
+        jmp aml_walk_next
+aml_long:
+        movzx eax,byte [r12+0x1]
+        lea rsi,[r12+0x2]
+        cmp al,0x82                     ; Device
+        jz aml_scope_in
+        cmp al,0x85                     ; ThermalZone
+        jz aml_scope_in
+        xor ebx,ebx
+        mov ebx,0x6
+        cmp al,0x83                     ; Processor: a name and six bytes, then its own
+        jz aml_scope_more
+        mov ebx,0x3
+        cmp al,0x84                     ; PowerResource: a name and three bytes
+        jz aml_scope_more
+        cmp al,0x81                     ; Field, IndexField, BankField: stepped over (the next part reads them)
+        jz aml_over_long
+        cmp al,0x86
+        jz aml_over_long
+        cmp al,0x87
+        jz aml_over_long
+        cmp al,0x80                     ; OperationRegion: a name, a byte, two numbers
+        jz aml_region
+        cmp al,0x01                     ; Mutex: a name and a byte
+        jz aml_mutex
+        cmp al,0x02                     ; Event: a name
+        jnz near aml_walk_end
+        call aml_name
+        mov r12,rsi
+        jmp aml_walk_next
+aml_mutex:
+        call aml_name
+        lea r12,[rsi+0x1]
+        jmp aml_walk_next
+aml_region:
+        call aml_name
+        inc rsi
+        call aml_data
+        cmp r11d,0x1
+        jnz near aml_walk_end
+        call aml_data
+        cmp r11d,0x1
+        jnz near aml_walk_end
+        mov r12,rsi
+        jmp aml_walk_next
+aml_over_long:
+        call aml_pkg
+        mov r12,rax
+        jmp aml_walk_next
+aml_scope:
+        lea rsi,[r12+0x1]
+aml_scope_in:
+        xor ebx,ebx
+aml_scope_more:                         ; rsi = at the length, rbx = bytes between the name and what is inside
+        call aml_pkg
+        mov r12,rax                     ; where this scope ends: gone on from there whatever happens inside
+        call aml_name
+        add rsi,rbx
+        push qword [rel aml_depth]
+        push rsi
+        call aml_path_in
+        pop rsi
+        mov rdx,r12
+        cmp rsi,rdx
+        jnc aml_scope_out
+        call aml_walk
+aml_scope_out:
+        pop qword [rel aml_depth]
+        jmp near aml_walk_next
+aml_named:
+        lea rsi,[r12+0x1]
+        call aml_name
+        xor ebx,ebx
+        cmp rcx,0x1
+        jnz aml_named_data
+        cmp dword [rdi],0x4449485f      ; "_HID"
+        jnz aml_named_cid
+        mov ebx,0x1
+aml_named_cid:
+        cmp dword [rdi],0x4449435f      ; "_CID"
+        jnz aml_named_data
+        mov ebx,0x2
+aml_named_data:
+        call aml_data
+        test r11d,r11d
+        jz near aml_walk_end
+        mov r12,rsi
+        test ebx,ebx
+        jz near aml_walk_next
+        cmp r11d,0x2
+        ja near aml_walk_next           ; (a package of ids: not said)
+        mov r14,rax
+        push r11
+        call aml_path_say
+        pop r11
+        cmp ebx,0x2
+        jnz aml_named_id
+        push r11
+        lea rdi,[rel aml_says_also]
+        call api_print
+        pop r11
+aml_named_id:
+        cmp r11d,0x2
+        jz aml_named_text
+        mov eax,r14d                    ; an id packed into 32 bits: three letters of five bits, four hex digits
+        bswap eax
+        mov r14d,eax
+        mov edi,eax
+        shr edi,26
+        and edi,0x1f
+        add edi,0x40
+        call api_put_letter
+        mov edi,r14d
+        shr edi,21
+        and edi,0x1f
+        add edi,0x40
+        call api_put_letter
+        mov edi,r14d
+        shr edi,16
+        and edi,0x1f
+        add edi,0x40
+        call api_put_letter
+        mov edi,r14d
+        and edi,0xffff
+        call print_hex_word
+        mov eax,r14d
+        lea rdi,[rel aml_says_battery]
+        cmp eax,0x41d00c0a
+        jz aml_named_what
+        lea rdi,[rel aml_says_ec]
+        cmp eax,0x41d00c09
+        jz aml_named_what
+        lea rdi,[rel aml_says_i2c]
+        cmp eax,0x41d00c50
+        jz aml_named_what
+        lea rdi,[rel aml_says_lid]
+        cmp eax,0x41d00c0d
+        jz aml_named_what
+        lea rdi,[rel aml_says_nl]
+        jmp aml_named_what
+aml_named_text:
+        mov rdi,r14
+        call api_print
+        lea rdi,[rel aml_says_nl]
+aml_named_what:
+        call api_print
+        inc qword [rel aml_found]
+        jmp near aml_walk_next
+aml_walk_end:
+        pop r14
+        pop r13
+        pop r12
+        pop rbx
+        retq
+
+aml_pkg:                                ; rsi = at a length: rax = where what it measures ends, rsi = after the length
+        movzx eax,byte [rsi]
+        mov ecx,eax
+        shr ecx,0x6
+        jnz aml_pkg_more
+        and eax,0x3f
+        add rax,rsi
+        inc rsi
+        retq
+aml_pkg_more:
+        and eax,0xf
+        mov r8,rsi
+        lea rdi,[rsi+0x1]
+        mov r10d,0x4
+aml_pkg_byte:
+        movzx r9d,byte [rdi]
+        xchg ecx,r10d
+        shl r9,cl
+        xchg ecx,r10d
+        or rax,r9
+        add r10d,0x8
+        inc rdi
+        dec ecx
+        jnz aml_pkg_byte
+        add rax,r8
+        mov rsi,rdi
+        retq
+
+aml_name:                               ; rsi = at a name: rdi = its first part, rcx = how many parts of four letters,
+        xor r8d,r8d                     ;   r8 = 1: from the root, r9 = how many steps up; rsi = after it
+        xor r9d,r9d
+        cmp byte [rsi],0x5c
+        jnz aml_name_up
+        inc r8d
+        inc rsi
+        jmp aml_name_parts
+aml_name_up:
+        cmp byte [rsi],0x5e
+        jnz aml_name_parts
+        inc r9d
+        inc rsi
+        jmp aml_name_up
+aml_name_parts:
+        movzx eax,byte [rsi]
+        test al,al
+        jnz aml_name_two
+        xor ecx,ecx
+        inc rsi
+        mov rdi,rsi
+        retq
+aml_name_two:
+        cmp al,0x2e
+        jnz aml_name_many
+        mov ecx,0x2
+        lea rdi,[rsi+0x1]
+        lea rsi,[rsi+0x9]
+        retq
+aml_name_many:
+        cmp al,0x2f
+        jnz aml_name_one
+        movzx ecx,byte [rsi+0x1]
+        lea rdi,[rsi+0x2]
+        lea rsi,[rdi+rcx*4]
+        retq
+aml_name_one:
+        mov ecx,0x1
+        mov rdi,rsi
+        add rsi,0x4
+        retq
+
+aml_data:                               ; rsi = at a value: stepped over. r11 = 1: a number (rax), 2: a text (rax),
+        movzx eax,byte [rsi]            ;   3: a buffer or a package, 4: a name, 0: something this cannot measure
+        mov r11d,0x1
+        cmp al,0x0a
+        jnz aml_data_word
+        movzx eax,byte [rsi+0x1]
+        add rsi,0x2
+        retq
+aml_data_word:
+        cmp al,0x0b
+        jnz aml_data_dword
+        movzx eax,word [rsi+0x1]
+        add rsi,0x3
+        retq
+aml_data_dword:
+        cmp al,0x0c
+        jnz aml_data_qword
+        mov eax,[rsi+0x1]
+        add rsi,0x5
+        retq
+aml_data_qword:
+        cmp al,0x0e
+        jnz aml_data_small
+        mov rax,[rsi+0x1]
+        add rsi,0x9
+        retq
+aml_data_small:
+        cmp al,0x1
+        ja aml_data_ones
+        inc rsi
+        retq
+aml_data_ones:
+        cmp al,0xff
+        jnz aml_data_text
+        mov rax,-1
+        inc rsi
+        retq
+aml_data_text:
+        cmp al,0x0d
+        jnz aml_data_pkg
+        mov r11d,0x2
+        lea rax,[rsi+0x1]
+        inc rsi
+aml_data_text_end:
+        cmp byte [rsi],0x0
+        lea rsi,[rsi+0x1]
+        jnz aml_data_text_end
+        retq
+aml_data_pkg:
+        cmp al,0x11
+        jc aml_data_name
+        cmp al,0x13
+        ja aml_data_name
+        mov r11d,0x3
+        inc rsi
+        call aml_pkg
+        mov rsi,rax
+        retq
+aml_data_name:
+        mov r11d,0x4
+        cmp al,0x5c
+        jz aml_data_is_name
+        cmp al,0x5e
+        jz aml_data_is_name
+        cmp al,0x5f
+        jz aml_data_is_name
+        cmp al,0x2e
+        jz aml_data_is_name
+        cmp al,0x2f
+        jz aml_data_is_name
+        cmp al,0x41
+        jc aml_data_no
+        cmp al,0x5a
+        ja aml_data_no
+aml_data_is_name:
+        push r11
+        call aml_name
+        pop r11
+        retq
+aml_data_no:
+        xor r11d,r11d
+        retq
+
+aml_path_in:                            ; the name just read (rdi, rcx, r8, r9) added to the path we stand on
+        test r8d,r8d
+        jz aml_path_ups
+        mov qword [rel aml_depth],0x0
+aml_path_ups:
+        test r9d,r9d
+        jz aml_path_add
+        cmp qword [rel aml_depth],0x0
+        jz aml_path_add
+        dec qword [rel aml_depth]
+        dec r9d
+        jmp aml_path_ups
+aml_path_add:
+        test rcx,rcx
+        jz aml_path_done
+        mov rax,[rel aml_depth]
+        cmp rax,0x10
+        jnc aml_path_done
+        mov edx,[rdi]
+        lea r10,[rel aml_path]
+        mov [r10+rax*4],edx
+        inc qword [rel aml_depth]
+        add rdi,0x4
+        dec rcx
+        jmp aml_path_add
+aml_path_done:
+        retq
+
+aml_path_say:                           ; the path we stand on, said: \_SB_.PCI0.LPCB.EC0_
+        push rbx
+        lea rdi,[rel aml_says_gap]
+        call api_print
+        mov edi,0x5c
+        call api_put_letter
+        xor ebx,ebx
+aml_path_part:
+        cmp rbx,[rel aml_depth]
+        jnc aml_path_said
+        test rbx,rbx
+        jz aml_path_letters
+        mov edi,0x2e
+        call api_put_letter
+aml_path_letters:
+        lea r10,[rel aml_path]
+        mov eax,[r10+rbx*4]
+        mov [rel aml_word],eax
+        lea rdi,[rel aml_word]
+        call api_print
+        inc rbx
+        jmp aml_path_part
+aml_path_said:
+        lea rdi,[rel aml_says_gap]
+        call api_print
+        pop rbx
+        retq
+
+        align 8, db 0
+aml_depth:
+        dq 0
+aml_found:
+        dq 0
+aml_path:
+        times 16 dd 0
+aml_word:
+        dd 0
+        db 0
+aml_says_head:
+        db 'The devices this machine describes in ACPI (their path, the name each gives itself):', 10, 0
+aml_says_tail:
+        db ' names said. (`acpi` alone: which of the ones NinuxOS has no driver for are there.)', 10, 0
+aml_says_gap:
+        db '  ', 0
+aml_says_also:
+        db 'also ', 0
+aml_says_battery:
+        db '   <- a battery', 10, 0
+aml_says_ec:
+        db '   <- the embedded controller', 10, 0
+aml_says_i2c:
+        db '   <- a device on I2C that speaks HID (touchpad, touch screen)', 10, 0
+aml_says_lid:
+        db '   <- the lid', 10, 0
+aml_says_nl:
+        db 10, 0
