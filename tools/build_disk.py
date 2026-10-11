@@ -415,6 +415,41 @@ INSIDE = [('changelog', 'CHANGELOG.md'), ('todo', 'TODO.md'), ('directive', 'DIR
           ('protocols', 'docs/PROTOCOLS.md'), ('tests', 'docs/TESTS.md'), ('opisanie', 'docs/OPISANIE.md')]
 
 
+def places(img, tables, changed):
+    """apps/places.txt: objects that need not stand at the top of the cabinet are put into a drawer.
+    The top has 63 places (a table is four sectors: a head of 16 bytes and 63 lines of 32), and every
+    drawer 63 more; an object is found by its name wherever it lies, so only its line moves."""
+    listing = os.path.join(ROOT, 'apps', 'places.txt')
+    if not os.path.exists(listing):
+        return
+    top = tables[0]
+    for row in open(listing, encoding='utf-8').read().splitlines():
+        parts = row.split('#')[0].split()
+        if len(parts) != 2:
+            continue
+        name, drawer = parts
+        line = to = None
+        for e, n, lba, sectors, ident in top.entries(img):
+            if n == name and type_at(img, lba) not in ('source', 'cabinet'):
+                line = e
+            if n == drawer and type_at(img, lba) == 'cabinet':
+                at = lba * SECTOR + struct.unpack_from('<Q', img, lba * SECTOR + 0x10)[0]
+                to = next((t for t in tables[1:] if t.at == at), None)
+        if line is None:
+            continue                            # not at the top (any more): nothing to do
+        if to is None:
+            sys.exit('build: apps/places.txt sends %s to the drawer %s, and there is no such drawer' % (name, drawer))
+        free = next((to.at + 16 + 32 * i for i in range(TABLE_PLACES) if not img[to.at + 16 + 32 * i]), None)
+        if free is None:
+            sys.exit('build: the drawer %s is full - %s cannot go there' % (drawer, name))
+        img[free:free + 32] = img[line:line + 32]
+        img[line:line + 32] = bytes(32)
+        for t, by in ((to, 1), (top, -1)):
+            t.count += by
+            struct.pack_into('<H', img, t.at + (6 if t.magic == b'CABN' else 4), t.count)
+        changed.append('%s: from the top of the cabinet into the drawer %s' % (name, drawer))
+
+
 def project_drawer(img, tables, called=b'project'):
     """a new, empty drawer, made as the empty drawer `samples` is (so: a name of 7 letters);
     returns its table"""
@@ -935,6 +970,7 @@ def main():
         said, line = add_object(img, tables, pic, name)
         changed.append('a picture: ' + said)
         added.append(line)
+    places(img, tables, changed)                # v3.1.00: room at the top of the cabinet
     later = []                                  # v3.0.99: the cabinet has 63 places; what is no program of the desk
     for path in sorted(glob.glob(os.path.join(ROOT, 'build', 'add', '*.asmo'))):      # (the languages) goes into the drawer project
         if os.path.basename(path).startswith('lang') and not a.nothing_inside:

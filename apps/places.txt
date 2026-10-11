@@ -1,0 +1,12 @@
+# The top of the cabinet has 63 places, and so has every drawer. What need not stand at the top -
+# what is no program a person starts from the desk - is sent into a drawer here:  NAME  DRAWER
+# An object is found by its name wherever it lies (the shell, the kernel, other programs), so
+# nothing else changes; on the desk it is seen inside its drawer. The build moves the line.
+# (The drawer `samples` must stay empty: new drawers are made after it.)
+hello      archive     # the demos and tests that came with v2.9.59
+greet      archive
+pyhello    archive
+probe      archive
+tasktest   archive
+coretest   archive
+pycalc     archive     # the old calc compiled by the new py2asm, to compare

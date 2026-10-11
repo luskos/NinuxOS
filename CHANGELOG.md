@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.1.00** (11 October 2026)
+  - `apps/places.txt`: the build puts what need not stand at the top of the cabinet into a drawer - the top has 63 places and was full; 57 now. A list of 22 tasks of protection in TODO (T69 - T90).
 - **v3.0.99** (11 October 2026)
   - NET begun: a program can ask the shell for a line and take what it said (`shell_ask`, `shell_state`, `shell_answer`); **Dock** shows what this machine gives out, the machines it knows and their Docks, and fetches; the link-icon (`type:link`) stands on the desk and fetches its thing; docs/PROTOCOLS.md has the rows for comments, video, sound, links, offers, packages, updates. Not seen yet. Ninazon is now Nizon.
 - **v3.0.98** (11 October 2026)
