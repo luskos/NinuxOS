@@ -1,13 +1,13 @@
 # the names kernel/Kernel.kasm uses, as of v3.0.17 (from Kernel.sym.inc): kdis keeps them
 7E00 core_start
-7E5B loader_07e5b
+7E5B loader_ext_place
 7E79 L_07e79
 7E90 L_07e90
 7EA7 L_07ea7
 7EAC loader_print
 7EAD L_07ead
 7EBB L_07ebb
-7EBD loader_07ebd
+7EBD loader_memory_map
 7ED0 L_07ed0
 7F14 L_07f14
 7F19 L_07f19
@@ -19,10 +19,10 @@
 7FEE L_07fee
 8003 L_08003
 8005 L_08005
-800F loader_0800f
+800F loader_copy_up
 8048 L_08048
 8050 L_08050
-8052 loader_08052
+8052 loader_load_high
 8066 L_08066
 80AB L_080ab
 80AC load_table
@@ -35,7 +35,7 @@
 816B L_0816b
 8184 loader_load_more
 81DE L_081de
-81DF loader_081df
+81DF loader_video
 822F L_0822f
 82A1 L_082a1
 82B0 L_082b0
@@ -1865,7 +1865,7 @@ FFEC L_0ffec
 16FDD d_16fdd
 50000 ext_start
 50010 api_extension_ext
-50019 sysop_50019
+50019 sysop_may_change
 50020 L_50020
 50060 L_50060
 50098 L_50098
@@ -1892,7 +1892,7 @@ FFEC L_0ffec
 5028E L_5028e
 50292 L_50292
 50293 message_add_name
-502B4 sysop_502b4
+502B4 sysop_rename_write
 502C6 L_502c6
 502DA p_502da
 502EA L_502ea
@@ -2288,7 +2288,7 @@ FFEC L_0ffec
 5376E L_5376e
 53775 L_53775
 5377F L_5377f
-53783 lock_53783
+53783 sysop_lock_write
 538C4 L_538c4
 538C9 L_538c9
 538D4 d_538d4
@@ -2475,7 +2475,7 @@ FFEC L_0ffec
 54F00 L_54f00
 54F01 mux_this_task
 54F13 L_54f13
-54F16 mux_54f16
+54F16 mux_window_frame
 54F80 L_54f80
 54FC7 L_54fc7
 54FDD L_54fdd
@@ -2498,7 +2498,7 @@ FFEC L_0ffec
 5535C L_5535c
 5537B L_5537b
 55390 L_55390
-55391 mux_55391
+55391 mux_task_end
 55398 L_55398
 553A9 L_553a9
 5550B L_5550b
@@ -2576,7 +2576,7 @@ FFEC L_0ffec
 55F08 L_55f08
 55F13 L_55f13
 55F18 d_55f18
-55F20 mux_55f20
+55F20 mux_title_button
 55F8C L_55f8c
 55FB3 L_55fb3
 55FE5 L_55fe5
@@ -2608,7 +2608,7 @@ FFEC L_0ffec
 5635A L_5635a
 56362 L_56362
 56369 L_56369
-56374 mux_56374
+56374 mux_object_fresh
 563BA L_563ba
 563BF L_563bf
 5640B L_5640b
@@ -2690,7 +2690,7 @@ FFEC L_0ffec
 56B14 L_56b14
 56B1A mux_memory_free
 56B34 L_56b34
-56B6C mux_56b6c
+56B6C mux_program_memory
 56B8C L_56b8c
 56BA2 L_56ba2
 56BAE L_56bae
@@ -2723,7 +2723,7 @@ FFEC L_0ffec
 56EF2 L_56ef2
 56F0F L_56f0f
 56F20 L_56f20
-56F22 mux_56f22
+56F22 mux_pause
 56F3A L_56f3a
 56F3B L_56f3b
 56F99 L_56f99
@@ -2757,7 +2757,7 @@ FFEC L_0ffec
 573F5 d_573f5
 573FD d_573fd
 5743F d_5743f
-57510 pt_57510
+57510 pt_compile
 57540 L_57540
 57555 L_57555
 5760C L_5760c
@@ -2914,7 +2914,7 @@ FFEC L_0ffec
 580C5 pt_loop_close
 580D0 L_580d0
 580E6 L_580e6
-580EF pt_580ef
+580EF pt_for
 5816D d_5816d
 5816E L_5816e
 58181 d_58181
@@ -2957,7 +2957,7 @@ FFEC L_0ffec
 584C9 L_584c9
 584D5 L_584d5
 584E1 L_584e1
-584ED pt_584ed
+584ED pt_def
 58556 d_58556
 5855A L_5855a
 5856D d_5856d
@@ -3010,7 +3010,7 @@ FFEC L_0ffec
 589BF L_589bf
 589CB pt_temp_new
 589EC L_589ec
-58A24 pt_58a24
+58A24 pt_assign
 58A8B L_58a8b
 58AAD L_58aad
 58AD6 d_58ad6
@@ -3087,7 +3087,7 @@ FFEC L_0ffec
 58F27 L_58f27
 58F3C L_58f3c
 58F40 L_58f40
-58F4C pt_58f4c
+58F4C pt_sum
 58F52 L_58f52
 58F72 L_58f72
 58F76 L_58f76
@@ -3181,7 +3181,7 @@ FFEC L_0ffec
 5955D L_5955d
 59573 L_59573
 5957F L_5957f
-5958B pt_5958b
+5958B pt_call
 59595 L_59595
 595AD L_595ad
 595D5 L_595d5
@@ -3209,7 +3209,7 @@ FFEC L_0ffec
 5976C L_5976c
 59774 d_59774
 59777 L_59777
-59794 pt_59794
+59794 pt_builtin_call
 597A8 p_597a8
 597AF p_597af
 597B6 p_597b6
@@ -3258,7 +3258,7 @@ FFEC L_0ffec
 59B2A L_59b2a
 59B34 L_59b34
 59B43 L_59b43
-59B46 pt_59b46
+59B46 pt_script_compile
 59B57 L_59b57
 59B6C L_59b6c
 59BBC L_59bbc
@@ -3409,7 +3409,7 @@ FFEC L_0ffec
 5B07B d_5b07b
 5B0AB d_5b0ab
 5B0D4 L_5b0d4
-5B0FA ext_5b0fa
+5B0FA system_text_get
 5B110 L_5b110
 5B137 L_5b137
 5B13A L_5b13a
@@ -3432,7 +3432,7 @@ FFEC L_0ffec
 5B252 L_5b252
 5B25D text_add_number
 5B26D L_5b26d
-5B289 ext_5b289
+5B289 system_text_make
 5B29B p_5b29b
 5B2BB L_5b2bb
 5B2E7 L_5b2e7
@@ -3457,7 +3457,7 @@ FFEC L_0ffec
 5B538 L_5b538
 5B540 L_5b540
 5B541 cmos_read
-5B546 ext_5b546
+5B546 clock_text
 5B54C L_5b54c
 5B55B L_5b55b
 5B564 L_5b564
@@ -3574,7 +3574,7 @@ FFEC L_0ffec
 5E210 L_5e210
 5E216 L_5e216
 5E23A L_5e23a
-5E23B sentinel_5e23b
+5E23B sentinel_local_add
 5E303 L_5e303
 5E335 L_5e335
 5E33D L_5e33d
@@ -4003,7 +4003,7 @@ FFEC L_0ffec
 63CA4 L_63ca4
 63CBF L_63cbf
 63CC6 L_63cc6
-63CCE pci_63cce
+63CCE pci_disks_find
 63CD5 L_63cd5
 63CEB L_63ceb
 63CEF L_63cef
@@ -4247,7 +4247,7 @@ FFEC L_0ffec
 65EF6 L_65ef6
 65EFD L_65efd
 65F02 install_write_at
-65F16 install_65f16
+65F16 install_copy_system
 65FFC L_65ffc
 66025 L_66025
 66031 L_66031
@@ -4262,7 +4262,7 @@ FFEC L_0ffec
 660FC L_660fc
 6610A L_6610a
 6610C L_6610c
-66114 install_66114
+66114 install_efi_volume
 66289 L_66289
 662B4 install_662b4
 662D0 L_662d0
@@ -4276,7 +4276,7 @@ FFEC L_0ffec
 6640B L_6640b
 66419 L_66419
 66425 L_66425
-66429 install_66429
+66429 install_read_any
 6642E L_6642e
 66439 L_66439
 66442 L_66442
@@ -4367,7 +4367,7 @@ FFEC L_0ffec
 67069 L_67069
 67086 L_67086
 6708D L_6708d
-67093 usb_67093
+67093 xhci_memory_start
 670AF L_670af
 67106 L_67106
 67123 L_67123
@@ -4376,7 +4376,7 @@ FFEC L_0ffec
 671CB xhci_ring_link
 671E4 xhci_ring_put
 67230 L_67230
-67232 usb_67232
+67232 xhci_command_send
 67267 xhci_wait_event
 67278 L_67278
 672B7 L_672b7
@@ -4392,7 +4392,7 @@ FFEC L_0ffec
 673BC L_673bc
 673D2 L_673d2
 673F7 L_673f7
-67401 usb_67401
+67401 usb_device_new
 6749E L_6749e
 674C3 L_674c3
 674F1 L_674f1
@@ -4589,7 +4589,7 @@ FFEC L_0ffec
 68F47 L_68f47
 68F6F L_68f6f
 68FA6 L_68fa6
-68FA7 usb_68fa7
+68FA7 usb_mouse_report
 68FC1 L_68fc1
 68FD5 L_68fd5
 6901C L_6901c
@@ -4607,7 +4607,7 @@ FFEC L_0ffec
 69187 L_69187
 69188 hid_field_signed
 6919B hid_field
-691BA usb_691ba
+691BA usb_keyboard_report
 691DE L_691de
 69205 L_69205
 6920A L_6920a
@@ -4886,7 +4886,7 @@ FFEC L_0ffec
 6C4EC sha512
 6C516 ed25519_secret
 6C54A ed25519_public
-6C580 ed25519_6c580
+6C580 ed25519_sign
 6C6B6 ed25519_verify
 6C809 L_6c809
 6C80B L_6c80b
@@ -5176,7 +5176,7 @@ FFEC L_0ffec
 6F1A6 L_6f1a6
 6F1AC copy_text_open
 6F1B4 L_6f1b4
-6F1B5 trace_6f1b5
+6F1B5 trace_hex
 6F1C5 L_6f1c5
 6F1D8 L_6f1d8
 6F200 d_6f200
@@ -5324,7 +5324,7 @@ FFEC L_0ffec
 70501 L_70501
 7050D L_7050d
 70519 L_70519
-7051A subgpu_7051a
+7051A subgpu_pixel
 705B2 L_705b2
 70612 L_70612
 70643 L_70643
@@ -5486,7 +5486,7 @@ FFEC L_0ffec
 71876 d_71876
 71889 photon_memory
 7189A L_7189a
-7189B photon_7189b
+7189B photon_start
 71927 L_71927
 71C9F L_71c9f
 71CA5 L_71ca5
@@ -5542,7 +5542,7 @@ FFEC L_0ffec
 72B1D photon_72b1d
 72B2E L_72b2e
 72B33 L_72b33
-72B34 photon_72b34
+72B34 photon_frame
 72B44 L_72b44
 72B51 L_72b51
 72B63 L_72b63
@@ -5560,7 +5560,7 @@ FFEC L_0ffec
 7313B L_7313b
 73144 L_73144
 7314A d_7314a
-7320E photon_7320e
+7320E photon_core_work
 732BD L_732bd
 73309 L_73309
 7331C L_7331c

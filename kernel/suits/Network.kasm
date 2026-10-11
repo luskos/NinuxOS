@@ -389,7 +389,7 @@ net_take:
         push rbx
         cmp byte [rel d_89480],0x2
         jnz short L_86638
-        call net_86bc3
+        call phone_take
         jmp near L_86710
 L_86638:
         cmp byte [rel d_89480],0x1
@@ -445,7 +445,7 @@ L_866ba:
         mov [rel d_89358],rax
         jmp short L_866ba
 L_86710:
-        call net_878bb
+        call tcp_timers
         pop rbx
         mov byte [rel d_8948a],0x0
 L_8671d:
@@ -470,7 +470,8 @@ net_usb_end:
         retq
 
 ; a part of net (named by where it lies; not read yet)
-net_86757:
+; by its use: the phone that shares its network asked to begin
+phone_setup:
         mov rsi,[rel suit_start + (d_69598 - 0x86000)]
         shl rsi,byte 0x20
         mov eax,ecx
@@ -600,7 +601,7 @@ L_8693f:
         mov r10,[rbx]
         shl r10d,byte 0x18
         or r10d,0x3000
-        call usb_67232
+        call xhci_command_send
         cmp eax,0x1
         jnz near L_86b39
         mov r13d,0x4
@@ -612,7 +613,7 @@ L_8693f:
         mov dword [rdi+0x10],0x0
         mov dword [rdi+0x14],0x4000
         mov ecx,0x18
-        call net_86757
+        call phone_setup
         test eax,eax
         jz near L_86b39
         mov r13d,0x5
@@ -625,7 +626,7 @@ L_8693f:
         mov dword [rdi+0x14],0x14
         mov dword [rdi+0x18],0x0
         mov ecx,0x1c
-        call net_86757
+        call phone_setup
         test eax,eax
         jz near L_86b39
         mov rdi,[rel d_893a0]
@@ -648,7 +649,7 @@ L_8693f:
         mov dword [rdi+0x18],0x0
         mov dword [rdi+0x1c],0xb
         mov ecx,0x20
-        call net_86757
+        call phone_setup
         test eax,eax
         jz short L_86b39
         mov byte [rel suit_start + (d_69594 - 0x86000)],0x0
@@ -716,7 +717,8 @@ net_86b68:
         retq
 
 ; a part of net (named by where it lies; not read yet)
-net_86bc3:
+; by its use: what the phone sent taken, each frame handed on
+phone_take:
         cmp byte [rel suit_start + (d_69590 - 0x86000)],0x2
         jz short L_86bd4
         mov byte [rel d_89489],0x0
@@ -1039,7 +1041,8 @@ L_86ff5:
         retq
 
 ; a part of net (named by where it lies; not read yet)
-net_86ff6:
+; by its use: the hardware address of a machine asked for and waited for
+arp_resolve:
         push rbx
         push r12
         call net_next_hop
@@ -1096,7 +1099,8 @@ L_87055:
         retq
 
 ; a part of net (named by where it lies; not read yet)
-net_87070:
+; by its use: an IP packet that came: on to UDP or TCP
+ip_take:
         push rbx
         push r12
         push r13
@@ -1186,7 +1190,7 @@ L_8717a:
         jz short L_871a4
         cmp al,0x6
         jnz short L_871b0
-        call net_87646
+        call tcp_take
         jmp short L_871b0
 L_871a4:
         call net_udp_to_dhcp
@@ -1232,7 +1236,7 @@ L_871dd:
         mov edi,r13d
         mov esi,0x1
         mov edx,r12d
-        call net_87070
+        call ip_take
 L_87232:
         pop r13
         pop r12
@@ -1292,7 +1296,7 @@ L_872eb:
         mov edi,0xffffffff
         mov esi,0x11
         mov edx,0x12c
-        call net_87070
+        call ip_take
         pop rbx
         retq
 L_8730f:
@@ -1369,7 +1373,8 @@ L_873f8:
         retq
 
 ; a part of net (named by where it lies; not read yet)
-net_873fa:
+; an address asked for (DHCP): the offer waited for, then the yes
+dhcp_run:
         push rbx
         rdtsc
         mov [rel d_89468],eax
@@ -1441,7 +1446,8 @@ net_connection:
         retq
 
 ; a part of net (named by where it lies; not read yet)
-net_874b6:
+; by its use: a new connection's record and its memory
+tcp_connection_new:
         push rbx
         xor ebx,ebx
 L_874b9:
@@ -1563,7 +1569,7 @@ L_875c3:
         mov edi,[rbx+0x10]
         mov esi,0x6
         mov edx,r13d
-        call net_87070
+        call ip_take
         mov rax,[rel suit_start + (clock_ticks - 0x86000)]
         mov [rbx+0x60],rax
         pop r14
@@ -1572,7 +1578,8 @@ L_875c3:
         retq
 
 ; a part of net (named by where it lies; not read yet)
-net_87646:
+; by its use: a TCP packet that came, for its connection
+tcp_take:
         push rbx
         push r12
         push r13
@@ -1631,7 +1638,7 @@ L_876e1:
         jmp near L_878b1
 L_876f7:
         push rax
-        call net_874b6
+        call tcp_connection_new
         mov edi,eax
         pop rcx
         cmp edi,0xffffffffffffffff
@@ -1765,7 +1772,7 @@ L_878a0:
         and eax,0x60
         cmp eax,0x20
         jnz short L_878b1
-        call mnet_88170
+        call mnet_page_keep
 L_878b1:
         pop r15
         pop r14
@@ -1775,7 +1782,8 @@ L_878b1:
         retq
 
 ; a part of net (named by where it lies; not read yet)
-net_878bb:
+; by its use: what every connection must send again or give up
+tcp_timers:
         push rbx
         push r12
         xor r12d,r12d
@@ -1901,13 +1909,14 @@ L_87a40:
         retq
 
 ; a part of net (named by where it lies; not read yet)
-net_87a43:
+; by its use: a connection opened to another machine and waited for
+tcp_connect:
         push rbx
         push r12
         push r13
         mov r12d,edi
         mov r13d,esi
-        call net_874b6
+        call tcp_connection_new
         cmp eax,0xffffffffffffffff
         jz near L_87adc
         push rax
@@ -2041,7 +2050,7 @@ L_87c03:
         jz near L_87cd1
         mov edi,r12d
         movzx esi,r13w
-        call net_87a43
+        call tcp_connect
         cmp eax,0xffffffffffffffff
         jz near L_87cd1
         mov [rel d_89464],eax
@@ -2099,7 +2108,8 @@ L_87cd3:
 ; says: 'public'
 ; says: 'type'
 ; a part of net (named by where it lies; not read yet)
-net_87cdb:
+; by its text: may this object be shared (public, and of a kind that travels)
+mnet_may_share:
         push rbx
         mov rbx,rdi
         call ob_is_plain
@@ -2147,7 +2157,8 @@ L_87d57:
         retq
 
 ; a part of net (named by where it lies; not read yet)
-net_87d5b:
+; by its use: the SHA-512 of what both machines said
+mnet_hash:
         push rsi
         push rdx
         lea rdi,[rel suit_start + (d_6d6b8 - 0x86000)]
@@ -2258,14 +2269,14 @@ L_87f06:
         mov edx,0x64
         lea rcx,[rel d_8a9e0]
         lea r8,[rel d_8aa00]
-        call ed25519_6c580
+        call ed25519_sign
         lea rdi,[rel d_8aa80]
         lea rsi,[rel d_8aa20]
         lea rdx,[r12+0x24]
         call 0x6b87a
         lea rsi,[r12+0x24]
         lea rdx,[r15+0x28]
-        call net_87d5b
+        call mnet_hash
         lea rdi,[r15+0x8c]
         mov rsi,r13
         mov rcx,r14
@@ -2340,7 +2351,8 @@ mnet_seal:
         retq
 
 ; a part of mnet (named by where it lies; not read yet)
-mnet_880ad:
+; the key of a session made (HMAC-SHA-256) and ChaCha20 set up with it
+mnet_session_key:
         push rbx
         push r12
         mov rbx,rdi
@@ -2369,7 +2381,8 @@ L_880fe:
         retq
 
 ; a part of mnet (named by where it lies; not read yet)
-mnet_88102:
+; by its use: what came is a whole object of a kind that may be kept
+mnet_object_check:
         push rbx
         push r12
         push r13
@@ -2382,7 +2395,7 @@ mnet_88102:
         cmp [rbx+0x8],r12
         jnz short L_88165
         mov rdi,rbx
-        call net_87cdb
+        call mnet_may_share
         test eax,eax
         jz short L_88165
         mov rdi,r13
@@ -2414,7 +2427,8 @@ L_8816a:
         retq
 
 ; a part of mnet (named by where it lies; not read yet)
-mnet_88170:
+; by its use: what came checked by its signature and kept in the cabinet
+mnet_page_keep:
         push r12
         push r13
         mov r12,[rbx+0x40]
@@ -2455,13 +2469,13 @@ mnet_88170:
         jz short L_88271
         lea rdi,[r12+0x48]
         mov rsi,r13
-        call mnet_880ad
+        call mnet_session_key
         test eax,eax
         jz short L_88271
         lea rdi,[r12+0x48]
         mov esi,r13d
         lea rdx,[r12+0x5]
-        call mnet_88102
+        call mnet_object_check
         test eax,eax
         jnz short L_8827b
         mov byte [rel suit_start + (d_1553e - 0x86000)],0x1
@@ -2503,12 +2517,12 @@ mnet_connect:
         mov [rel d_8bfdc],sil
         lea rax,[rel d_89b92]
         mov edi,r12d
-        call net_86ff6
+        call arp_resolve
         test eax,eax
         jz near L_884e8
         mov edi,r12d
         mov esi,0x1b9e
-        call net_87a43
+        call tcp_connect
         cmp eax,0xffffffffffffffff
         lea rcx,[rel d_89bb7]
         jz near L_884e5
@@ -2619,10 +2633,10 @@ L_88483:
         call 0x6b87a
         lea rsi,[rel d_8ab6c]
         lea rdx,[r15+0x28]
-        call net_87d5b
+        call mnet_hash
         lea rdi,[r15+0x8c]
         mov esi,[r15+0x88]
-        call mnet_880ad
+        call mnet_session_key
         test eax,eax
         lea rax,[rel d_89ce9]
         jz short L_884dc
@@ -2678,7 +2692,7 @@ mnet_keep:
         lea rdi,[r15+0x8c]
         mov esi,[r15+0x88]
         mov rdx,r14
-        call mnet_88102
+        call mnet_object_check
         lea rcx,[rel d_89783]
         mov rax,[rcx+rax*8]
         test rax,rax
@@ -2707,7 +2721,8 @@ L_88597:
 ; says: 'Too big for Meta Net (60 KB at most).'
 ; says: ... and 1 more texts
 ; a part of net (named by where it lies; not read yet)
-net_8859d:
+; by its text: an object sent to another machine ("Only pages, styles, images and texts can travel")
+mnet_send:
         push rbx
         push r12
         push r13
@@ -2722,7 +2737,7 @@ net_8859d:
         jz near L_886fc
         mov r12,rax
         mov rdi,r12
-        call net_87cdb
+        call mnet_may_share
         test eax,eax
         lea rcx,[rel d_897e1]
         jz near L_886fc
@@ -2766,7 +2781,7 @@ net_8859d:
         mov edx,0x43
         lea rcx,[rel d_8a9e0]
         lea r8,[rel d_8aa00]
-        call ed25519_6c580
+        call ed25519_sign
         pop rdi
         add rdi,0x40
         lea rsi,[rel d_8aa00]
@@ -2940,7 +2955,7 @@ entry_13:
         lea rcx,[rel d_897c3]
         jz near L_888ee
         mov rdi,rax
-        call net_87cdb
+        call mnet_may_share
         test eax,eax
         lea rcx,[rel d_897e1]
         jz near L_888ee
@@ -2983,7 +2998,7 @@ L_888c3:
         mov rdx,[rel d_8bfcc]
         lea rcx,[rel d_8973c]
         mov r8d,0x2
-        call net_88903
+        call netkey_save
 L_888ea:
         xor eax,eax
         jmp short L_888f1
@@ -3007,7 +3022,8 @@ L_88902:
         retq
 
 ; a part of net (named by where it lies; not read yet)
-net_88903:
+; by its use: the machine's key kept as the object netkey
+netkey_save:
         push rbx
         push r12
         push r13
@@ -3145,7 +3161,7 @@ L_88abb:
         mov edx,0x20
         lea rcx,[rel d_898af]
         mov r8d,0x1
-        call net_88903
+        call netkey_save
 L_88af3:
         lea rdi,[rel d_8aa00]
         lea rsi,[rel d_8a9e0]
@@ -3278,7 +3294,7 @@ L_88c28:
         jz near L_88cd6
         lea rdi,[rel d_8996a]
         call api_print
-        call net_873fa
+        call dhcp_run
         test eax,eax
         jnz near L_88ce7
         lea rdi,[rel d_8999c]
@@ -3423,7 +3439,7 @@ entry_02:
         jz near L_88f61
         mov r12d,eax
         mov edi,r12d
-        call net_86ff6
+        call arp_resolve
         test eax,eax
         jz near L_88f53
         mov r13d,0x3
@@ -3450,7 +3466,7 @@ L_88e6f:
         mov edi,r12d
         mov esi,0x1
         mov edx,0x28
-        call net_87070
+        call ip_take
         mov rcx,[rel suit_start + (clock_ticks - 0x86000)]
         add rcx,0xc8
 L_88ef3:
@@ -3599,7 +3615,7 @@ entry_08:
         test edx,edx
         jz short L_890bc
         mov edi,eax
-        call net_8859d
+        call mnet_send
         test rax,rax
         jnz short L_890b2
         lea rax,[rel d_895a7]
@@ -3690,7 +3706,7 @@ L_8918c:
         test edi,edi
         jz short L_891af
         mov rsi,r12
-        call net_8859d
+        call mnet_send
         test rax,rax
         jnz short L_891af
         inc r13d

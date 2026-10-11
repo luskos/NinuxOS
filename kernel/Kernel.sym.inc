@@ -1,13 +1,13 @@
 ; Kernel.sym.inc - where everything in kernel/Kernel.kasm is; made by tools/kdis/kdis.py.
 core_start equ 0x7E00
-loader_07e5b equ 0x7E5B
+loader_ext_place equ 0x7E5B
 L_07e79 equ 0x7E79
 L_07e90 equ 0x7E90
 L_07ea7 equ 0x7EA7
 loader_print equ 0x7EAC
 L_07ead equ 0x7EAD
 L_07ebb equ 0x7EBB
-loader_07ebd equ 0x7EBD
+loader_memory_map equ 0x7EBD
 L_07ed0 equ 0x7ED0
 L_07f14 equ 0x7F14
 L_07f19 equ 0x7F19
@@ -19,10 +19,10 @@ L_07f9e equ 0x7F9E
 L_07fee equ 0x7FEE
 L_08003 equ 0x8003
 L_08005 equ 0x8005
-loader_0800f equ 0x800F
+loader_copy_up equ 0x800F
 L_08048 equ 0x8048
 L_08050 equ 0x8050
-loader_08052 equ 0x8052
+loader_load_high equ 0x8052
 L_08066 equ 0x8066
 L_080ab equ 0x80AB
 load_table equ 0x80AC
@@ -35,7 +35,7 @@ L_0815f equ 0x815F
 L_0816b equ 0x816B
 loader_load_more equ 0x8184
 L_081de equ 0x81DE
-loader_081df equ 0x81DF
+loader_video equ 0x81DF
 L_0822f equ 0x822F
 L_082a1 equ 0x82A1
 L_082b0 equ 0x82B0
@@ -1874,7 +1874,7 @@ d_16fc9 equ 0x16FC9
 d_16fdd equ 0x16FDD
 ext_start equ 0x50000
 api_extension_ext equ 0x50010
-sysop_50019 equ 0x50019
+sysop_may_change equ 0x50019
 L_50020 equ 0x50020
 L_50060 equ 0x50060
 L_50098 equ 0x50098
@@ -1901,7 +1901,7 @@ L_50276 equ 0x50276
 L_5028e equ 0x5028E
 L_50292 equ 0x50292
 message_add_name equ 0x50293
-sysop_502b4 equ 0x502B4
+sysop_rename_write equ 0x502B4
 L_502c6 equ 0x502C6
 p_502da equ 0x502DA
 L_502ea equ 0x502EA
@@ -2299,7 +2299,7 @@ L_53765 equ 0x53765
 L_5376e equ 0x5376E
 L_53775 equ 0x53775
 L_5377f equ 0x5377F
-lock_53783 equ 0x53783
+sysop_lock_write equ 0x53783
 L_538c4 equ 0x538C4
 L_538c9 equ 0x538C9
 d_538d4 equ 0x538D4
@@ -2486,7 +2486,7 @@ L_54ee2 equ 0x54EE2
 L_54f00 equ 0x54F00
 mux_this_task equ 0x54F01
 L_54f13 equ 0x54F13
-mux_54f16 equ 0x54F16
+mux_window_frame equ 0x54F16
 L_54f80 equ 0x54F80
 p_54f81 equ 0x54F81
 L_54fc7 equ 0x54FC7
@@ -2517,7 +2517,7 @@ L_55347 equ 0x55347
 L_5535c equ 0x5535C
 L_5537b equ 0x5537B
 L_55390 equ 0x55390
-mux_55391 equ 0x55391
+mux_task_end equ 0x55391
 L_55398 equ 0x55398
 L_553a9 equ 0x553A9
 p_553ae equ 0x553AE
@@ -2606,7 +2606,7 @@ L_55efe equ 0x55EFE
 L_55f08 equ 0x55F08
 L_55f13 equ 0x55F13
 d_55f18 equ 0x55F18
-mux_55f20 equ 0x55F20
+mux_title_button equ 0x55F20
 L_55f8c equ 0x55F8C
 L_55fb3 equ 0x55FB3
 L_55fe5 equ 0x55FE5
@@ -2638,7 +2638,7 @@ L_5629f equ 0x5629F
 L_5635a equ 0x5635A
 L_56362 equ 0x56362
 L_56369 equ 0x56369
-mux_56374 equ 0x56374
+mux_object_fresh equ 0x56374
 L_563ba equ 0x563BA
 L_563bf equ 0x563BF
 L_5640b equ 0x5640B
@@ -2720,7 +2720,7 @@ L_56b0b equ 0x56B0B
 L_56b14 equ 0x56B14
 mux_memory_free equ 0x56B1A
 L_56b34 equ 0x56B34
-mux_56b6c equ 0x56B6C
+mux_program_memory equ 0x56B6C
 L_56b8c equ 0x56B8C
 L_56ba2 equ 0x56BA2
 L_56bae equ 0x56BAE
@@ -2755,7 +2755,7 @@ L_56ef0 equ 0x56EF0
 L_56ef2 equ 0x56EF2
 L_56f0f equ 0x56F0F
 L_56f20 equ 0x56F20
-mux_56f22 equ 0x56F22
+mux_pause equ 0x56F22
 L_56f3a equ 0x56F3A
 L_56f3b equ 0x56F3B
 L_56f99 equ 0x56F99
@@ -2845,7 +2845,7 @@ d_57499 equ 0x57499
 d_574aa equ 0x574AA
 d_574d2 equ 0x574D2
 d_574eb equ 0x574EB
-pt_57510 equ 0x57510
+pt_compile equ 0x57510
 L_57540 equ 0x57540
 L_57555 equ 0x57555
 L_5760c equ 0x5760C
@@ -3002,7 +3002,7 @@ L_580c1 equ 0x580C1
 pt_loop_close equ 0x580C5
 L_580d0 equ 0x580D0
 L_580e6 equ 0x580E6
-pt_580ef equ 0x580EF
+pt_for equ 0x580EF
 d_5816d equ 0x5816D
 L_5816e equ 0x5816E
 d_58181 equ 0x58181
@@ -3045,7 +3045,7 @@ L_584bd equ 0x584BD
 L_584c9 equ 0x584C9
 L_584d5 equ 0x584D5
 L_584e1 equ 0x584E1
-pt_584ed equ 0x584ED
+pt_def equ 0x584ED
 d_58556 equ 0x58556
 L_5855a equ 0x5855A
 d_5856d equ 0x5856D
@@ -3098,7 +3098,7 @@ L_589b7 equ 0x589B7
 L_589bf equ 0x589BF
 pt_temp_new equ 0x589CB
 L_589ec equ 0x589EC
-pt_58a24 equ 0x58A24
+pt_assign equ 0x58A24
 L_58a8b equ 0x58A8B
 L_58aad equ 0x58AAD
 d_58ad6 equ 0x58AD6
@@ -3175,7 +3175,7 @@ d_58f23 equ 0x58F23
 L_58f27 equ 0x58F27
 L_58f3c equ 0x58F3C
 L_58f40 equ 0x58F40
-pt_58f4c equ 0x58F4C
+pt_sum equ 0x58F4C
 L_58f52 equ 0x58F52
 L_58f72 equ 0x58F72
 L_58f76 equ 0x58F76
@@ -3269,7 +3269,7 @@ L_59548 equ 0x59548
 L_5955d equ 0x5955D
 L_59573 equ 0x59573
 L_5957f equ 0x5957F
-pt_5958b equ 0x5958B
+pt_call equ 0x5958B
 L_59595 equ 0x59595
 L_595ad equ 0x595AD
 L_595d5 equ 0x595D5
@@ -3297,7 +3297,7 @@ p_59767 equ 0x59767
 L_5976c equ 0x5976C
 d_59774 equ 0x59774
 L_59777 equ 0x59777
-pt_59794 equ 0x59794
+pt_builtin_call equ 0x59794
 p_597a8 equ 0x597A8
 p_597af equ 0x597AF
 p_597b6 equ 0x597B6
@@ -3346,7 +3346,7 @@ L_59b01 equ 0x59B01
 L_59b2a equ 0x59B2A
 L_59b34 equ 0x59B34
 L_59b43 equ 0x59B43
-pt_59b46 equ 0x59B46
+pt_script_compile equ 0x59B46
 L_59b57 equ 0x59B57
 L_59b6c equ 0x59B6C
 L_59bbc equ 0x59BBC
@@ -3497,7 +3497,7 @@ d_5b056 equ 0x5B056
 d_5b07b equ 0x5B07B
 d_5b0ab equ 0x5B0AB
 L_5b0d4 equ 0x5B0D4
-ext_5b0fa equ 0x5B0FA
+system_text_get equ 0x5B0FA
 L_5b110 equ 0x5B110
 L_5b137 equ 0x5B137
 L_5b13a equ 0x5B13A
@@ -3520,7 +3520,7 @@ L_5b242 equ 0x5B242
 L_5b252 equ 0x5B252
 text_add_number equ 0x5B25D
 L_5b26d equ 0x5B26D
-ext_5b289 equ 0x5B289
+system_text_make equ 0x5B289
 p_5b29b equ 0x5B29B
 L_5b2bb equ 0x5B2BB
 L_5b2e7 equ 0x5B2E7
@@ -3545,7 +3545,7 @@ L_5b521 equ 0x5B521
 L_5b538 equ 0x5B538
 L_5b540 equ 0x5B540
 cmos_read equ 0x5B541
-ext_5b546 equ 0x5B546
+clock_text equ 0x5B546
 L_5b54c equ 0x5B54C
 L_5b55b equ 0x5B55B
 L_5b564 equ 0x5B564
@@ -3662,7 +3662,7 @@ L_5e20e equ 0x5E20E
 L_5e210 equ 0x5E210
 L_5e216 equ 0x5E216
 L_5e23a equ 0x5E23A
-sentinel_5e23b equ 0x5E23B
+sentinel_local_add equ 0x5E23B
 L_5e303 equ 0x5E303
 L_5e335 equ 0x5E335
 L_5e33d equ 0x5E33D
@@ -4095,7 +4095,7 @@ L_63c40 equ 0x63C40
 L_63ca4 equ 0x63CA4
 L_63cbf equ 0x63CBF
 L_63cc6 equ 0x63CC6
-pci_63cce equ 0x63CCE
+pci_disks_find equ 0x63CCE
 L_63cd5 equ 0x63CD5
 L_63ceb equ 0x63CEB
 L_63cef equ 0x63CEF
@@ -4339,7 +4339,7 @@ install_read equ 0x65EC8
 L_65ef6 equ 0x65EF6
 L_65efd equ 0x65EFD
 install_write_at equ 0x65F02
-install_65f16 equ 0x65F16
+install_copy_system equ 0x65F16
 L_65ffc equ 0x65FFC
 L_66025 equ 0x66025
 L_66031 equ 0x66031
@@ -4354,7 +4354,7 @@ L_660d9 equ 0x660D9
 L_660fc equ 0x660FC
 L_6610a equ 0x6610A
 L_6610c equ 0x6610C
-install_66114 equ 0x66114
+install_efi_volume equ 0x66114
 L_66289 equ 0x66289
 install_662b4 equ 0x662B4
 L_662d0 equ 0x662D0
@@ -4368,7 +4368,7 @@ L_663fd equ 0x663FD
 L_6640b equ 0x6640B
 L_66419 equ 0x66419
 L_66425 equ 0x66425
-install_66429 equ 0x66429
+install_read_any equ 0x66429
 L_6642e equ 0x6642E
 L_66439 equ 0x66439
 L_66442 equ 0x66442
@@ -4461,7 +4461,7 @@ L_67061 equ 0x67061
 L_67069 equ 0x67069
 L_67086 equ 0x67086
 L_6708d equ 0x6708D
-usb_67093 equ 0x67093
+xhci_memory_start equ 0x67093
 L_670af equ 0x670AF
 L_67106 equ 0x67106
 L_67123 equ 0x67123
@@ -4470,7 +4470,7 @@ L_671c7 equ 0x671C7
 xhci_ring_link equ 0x671CB
 xhci_ring_put equ 0x671E4
 L_67230 equ 0x67230
-usb_67232 equ 0x67232
+xhci_command_send equ 0x67232
 xhci_wait_event equ 0x67267
 L_67278 equ 0x67278
 L_672b7 equ 0x672B7
@@ -4486,7 +4486,7 @@ L_673a2 equ 0x673A2
 L_673bc equ 0x673BC
 L_673d2 equ 0x673D2
 L_673f7 equ 0x673F7
-usb_67401 equ 0x67401
+usb_device_new equ 0x67401
 L_6749e equ 0x6749E
 L_674c3 equ 0x674C3
 L_674f1 equ 0x674F1
@@ -4683,7 +4683,7 @@ usb_unplugged equ 0x68F45
 L_68f47 equ 0x68F47
 L_68f6f equ 0x68F6F
 L_68fa6 equ 0x68FA6
-usb_68fa7 equ 0x68FA7
+usb_mouse_report equ 0x68FA7
 L_68fc1 equ 0x68FC1
 L_68fd5 equ 0x68FD5
 L_6901c equ 0x6901C
@@ -4701,7 +4701,7 @@ L_6916e equ 0x6916E
 L_69187 equ 0x69187
 hid_field_signed equ 0x69188
 hid_field equ 0x6919B
-usb_691ba equ 0x691BA
+usb_keyboard_report equ 0x691BA
 L_691de equ 0x691DE
 L_69205 equ 0x69205
 L_6920a equ 0x6920A
@@ -4943,7 +4943,7 @@ fe_power equ 0x6B7AF
 L_6b7de equ 0x6B7DE
 L_6b827 equ 0x6B827
 fe_power_fixed equ 0x6B842
-ed25519_6b84e equ 0x6B84E
+point_unpack equ 0x6B84E
 L_6b853 equ 0x6B853
 L_6b91c equ 0x6B91C
 point_add equ 0x6BBAE
@@ -4983,7 +4983,7 @@ L_6c414 equ 0x6C414
 sha512 equ 0x6C4EC
 ed25519_secret equ 0x6C516
 ed25519_public equ 0x6C54A
-ed25519_6c580 equ 0x6C580
+ed25519_sign equ 0x6C580
 ed25519_verify equ 0x6C6B6
 L_6c809 equ 0x6C809
 L_6c80b equ 0x6C80B
@@ -5293,7 +5293,7 @@ L_6f0fc equ 0x6F0FC
 L_6f1a6 equ 0x6F1A6
 copy_text_open equ 0x6F1AC
 L_6f1b4 equ 0x6F1B4
-trace_6f1b5 equ 0x6F1B5
+trace_hex equ 0x6F1B5
 L_6f1c5 equ 0x6F1C5
 L_6f1d8 equ 0x6F1D8
 d_6f200 equ 0x6F200
@@ -5441,7 +5441,7 @@ L_704f5 equ 0x704F5
 L_70501 equ 0x70501
 L_7050d equ 0x7050D
 L_70519 equ 0x70519
-subgpu_7051a equ 0x7051A
+subgpu_pixel equ 0x7051A
 L_705b2 equ 0x705B2
 L_70612 equ 0x70612
 L_70643 equ 0x70643
@@ -5603,7 +5603,7 @@ d_71872 equ 0x71872
 d_71876 equ 0x71876
 photon_memory equ 0x71889
 L_7189a equ 0x7189A
-photon_7189b equ 0x7189B
+photon_start equ 0x7189B
 L_71927 equ 0x71927
 L_71c9f equ 0x71C9F
 L_71ca5 equ 0x71CA5
@@ -5670,7 +5670,7 @@ L_72b1b equ 0x72B1B
 photon_72b1d equ 0x72B1D
 L_72b2e equ 0x72B2E
 L_72b33 equ 0x72B33
-photon_72b34 equ 0x72B34
+photon_frame equ 0x72B34
 L_72b44 equ 0x72B44
 L_72b51 equ 0x72B51
 L_72b63 equ 0x72B63
@@ -5710,7 +5710,7 @@ L_731d8 equ 0x731D8
 L_731f9 equ 0x731F9
 L_731fe equ 0x731FE
 L_73203 equ 0x73203
-photon_7320e equ 0x7320E
+photon_core_work equ 0x7320E
 L_732bd equ 0x732BD
 L_73309 equ 0x73309
 L_7331c equ 0x7331C

@@ -24,14 +24,14 @@ core_start:
         mov byte [0x548],0x0
         mov si,d_085f4
         call loader_print
-        call loader_07e5b
+        call loader_ext_place
         call loader_font_copy
         call load_table
         call loader_load_more
         mov si,d_08617
         call loader_print
-        call loader_07ebd
-        call loader_081df
+        call loader_memory_map
+        call loader_video
         call loader_08352
         cli
         lgdt word [d_08568]
@@ -41,7 +41,8 @@ core_start:
         jmp word 0x8:word L_08360
 
 ; a part of loader (named by where it lies; not read yet)
-loader_07e5b:
+; the loader: the extension copied up to 0x50000
+loader_ext_place:
         push ds
         push es
         pushad
@@ -98,7 +99,8 @@ L_07ebb:
         ret
 
 ; a part of loader (named by where it lies; not read yet)
-loader_07ebd:
+; the loader: the BIOS asked what memory the machine has (E820), 64 lines at most
+loader_memory_map:
         pushad
         push es
         xor ax,ax
@@ -244,7 +246,8 @@ L_08005:
         ret
 
 ; a part of loader (named by where it lies; not read yet)
-loader_0800f:
+; the loader: esi, edi, ecx = from, to, bytes: copied to memory above 1 MB by the BIOS
+loader_copy_up:
         pushad
         mov eax,esi
         mov [d_08590],ax
@@ -278,7 +281,8 @@ L_08050:
         jmp short L_08050
 
 ; a part of loader (named by where it lies; not read yet)
-loader_08052:
+; the loader: eax = a sector, ecx = how many, edi = where above 1 MB: loaded, 64 sectors at a time
+loader_load_high:
         test ecx,ecx
         jz short L_080ab
         mov edx,ecx
@@ -304,7 +308,7 @@ L_08066:
         mov ecx,edx
         shl ecx,byte 0x9
         mov esi,0x20000
-        call loader_0800f
+        call loader_copy_up
         pop edi
         pop edx
         pop ecx
@@ -313,7 +317,7 @@ L_08066:
         sub ecx,edx
         shl edx,byte 0x9
         add edi,edx
-        jmp short loader_08052
+        jmp short loader_load_high
 
 L_080ab:
         ret
@@ -380,7 +384,7 @@ L_08117:
         mov [si+0x1c],edi
         mov eax,[si+0x10]
         push si
-        call loader_08052
+        call loader_load_high
         pop si
         inc word [0x520]
         pusha
@@ -427,7 +431,7 @@ loader_load_more:
         mov [0x52c],edi
         push ecx
         xor eax,eax
-        call loader_08052
+        call loader_load_high
         pop ecx
         mov [0x530],ecx
         mov [0x524],edi
@@ -436,7 +440,8 @@ L_081de:
         ret
 
 ; a part of loader (named by where it lies; not read yet)
-loader_081df:
+; by its use: the loader: the picture mode of the screen chosen
+loader_video:
         mov byte [0x510],0x0
         mov ax,0x1e00
         mov es,ax
@@ -15346,7 +15351,8 @@ api_extension_ext:
 ; says: ' is protected'
 ; says: ... and 4 more texts
 ; a part of sysop (named by where it lies; not read yet)
-sysop_50019:
+; by its text: may the system's services change this object (a drawer of the storage room, a system object ...)
+sysop_may_change:
         mov byte [rel d_16e44],0x1
 
 L_50020:
@@ -15589,7 +15595,8 @@ message_add_name:
         jmp short message_add
 
 ; a part of sysop (named by where it lies; not read yet)
-sysop_502b4:
+; by its use: the renamed object written back
+sysop_rename_write:
         mov rax,rdi
         lea rdi,[rel d_52317]
         mov byte [rdi],0x0
@@ -15913,7 +15920,7 @@ p_5062f:
         lea rdi,[rel d_528ed]
         call message_add
         mov rdi,[rel d_52138]
-        call sysop_502b4
+        call sysop_rename_write
         lea rdi,[rel d_528f0]
         call message_add
         xor eax,eax
@@ -16249,7 +16256,7 @@ L_50a6b:
         lea rdi,[rel d_52b46]
         call message_add
         mov rdi,[rel d_52168]
-        call sysop_502b4
+        call sysop_rename_write
         lea rdi,[rel d_52b49]
         call message_add
 
@@ -16263,11 +16270,11 @@ L_50abd:
         lea rdi,[rel d_52b67]
         call message_clear
         mov rdi,[rel d_52168]
-        call sysop_502b4
+        call sysop_rename_write
         lea rdi,[rel d_52b71]
         call message_add
         mov rdi,[rel d_52160]
-        call sysop_502b4
+        call sysop_rename_write
         lea rdi,[rel d_52b83]
         call message_add
         mov eax,0x2
@@ -17003,7 +17010,7 @@ L_51360:
 L_51381:
         mov byte [rel d_52318],0x0
         mov rdi,r13
-        call sysop_502b4
+        call sysop_rename_write
         lea rdi,[rel d_52c8e]
         call message_add
         mov rax,r13
@@ -17143,7 +17150,7 @@ p_51526:
         lea rdi,[rel d_528ed]
         call message_add
         mov rdi,[rel d_52138]
-        call sysop_502b4
+        call sysop_rename_write
         lea rdi,[rel d_528f0]
         call message_add
         xor eax,eax
@@ -17909,7 +17916,7 @@ L_51f76:
 ; a part of sysop (named by where it lies; not read yet)
 sysop_51f7c:
         xor ecx,ecx
-        call sysop_50019
+        call sysop_may_change
         lea rdi,[rel d_52318]
         call api_print
         mov edi,0xa
@@ -18819,7 +18826,7 @@ p_5335c:
         mov rsi,[r12+0x58]
         add rsi,0x38
         mov edx,0x3
-        call lock_53783
+        call sysop_lock_write
         cmp eax,0x0
         jnz short L_53547
         push rax
@@ -18958,7 +18965,7 @@ p_535ea:
         mov rsi,[r12+0x58]
         sub rsi,0x38
         mov edx,0x1
-        call lock_53783
+        call sysop_lock_write
         push rax
         mov rdi,rbx
         call mem_free
@@ -19014,7 +19021,8 @@ L_5377f:
         retq
 
 ; a part of lock (named by where it lies; not read yet)
-lock_53783:
+; by its use: the locked or opened object written back
+sysop_lock_write:
         push rbx
         push r13
         push r14
@@ -19299,7 +19307,7 @@ mux_run:
         mov qword [r13+0x60],0x0
         lea rdi,[r13+0x120]
         lea rsi,[rel d_56790]
-        call mux_55391
+        call mux_task_end
         mov rdi,r13
         call mux_task_stacks
         test eax,eax
@@ -19482,7 +19490,7 @@ mux_task_stacks:
         test rdi,rdi
         jz short L_5405a
         mov esi,0x40000
-        call mux_56b6c
+        call mux_program_memory
         jmp short L_54064
 
 L_5405a:
@@ -20666,7 +20674,8 @@ L_54f13:
         retq
 
 ; a part of mux (named by where it lies; not read yet)
-mux_54f16:
+; by its use: the frame of a window drawn - its bar, its name, its buttons
+mux_window_frame:
         cmp qword [rax+0xa0],0x0
         jnz short L_54f80
         push rax
@@ -20700,7 +20709,7 @@ p_54f81:
         pop rdi
         test rax,rax
         jz near api_fill
-        call mux_54f16
+        call mux_window_frame
         push rdi
         push rsi
         push rdx
@@ -20735,7 +20744,7 @@ p_54fc8:
         jmp near api_fill_round
 
 L_54fdd:
-        call mux_54f16
+        call mux_window_frame
         pop r9
         push rdi
         push rsi
@@ -20769,7 +20778,7 @@ p_5501e:
         pop rdi
         test rax,rax
         jz near api_image
-        call mux_54f16
+        call mux_window_frame
         push rdi
         push rsi
         push rdx
@@ -20796,7 +20805,7 @@ p_5505d:
         pop rdi
         test rax,rax
         jz near api_image_fit
-        call mux_54f16
+        call mux_window_frame
         push rdi
         push rsi
         push rdx
@@ -20826,7 +20835,7 @@ p_550a4:
         pop rdi
         test rax,rax
         jz near api_text
-        call mux_54f16
+        call mux_window_frame
         mov eax,0x4
 
 L_550be:
@@ -20860,7 +20869,7 @@ p_550f3:
         pop rdi
         test rax,rax
         jz near api_text_big
-        call mux_54f16
+        call mux_window_frame
         mov eax,0x6
         jmp short L_550be
 p_5510f:
@@ -20869,7 +20878,7 @@ p_5510f:
         pop rdi
         test rax,rax
         jz near api_clip
-        call mux_54f16
+        call mux_window_frame
         push rdi
         push rsi
         push rdx
@@ -20920,7 +20929,7 @@ p_5514e:
         mov qword [rbx+0xa0],0x2
         lea rdi,[rbx+0x120]
         mov rsi,[rsp]
-        call mux_55391
+        call mux_task_end
         inc qword [rel mux_changes]
         mov rdi,[rel d_565b8]
         mov rsi,[rel d_565c0]
@@ -21060,7 +21069,8 @@ L_55390:
         retq
 
 ; a part of mux (named by where it lies; not read yet)
-mux_55391:
+; by its use: a program ends: its window gone, what lay under it put back
+mux_task_end:
         xor ecx,ecx
         test rsi,rsi
         jz short L_553a9
@@ -21085,7 +21095,7 @@ p_553ae:
         jz near api_rect_save
         push rbx
         mov rbx,rax
-        call mux_54f16
+        call mux_window_frame
         push rdi
         push rsi
         push rdx
@@ -21274,7 +21284,7 @@ mux_input:
         push r12
         push r13
         push r14
-        call mux_56f22
+        call mux_pause
         call api_poll
         test rax,rax
         jnz short L_55638
@@ -21419,7 +21429,7 @@ L_557ac:
         test qword [rbx+0x190],0x4
         jz short L_558b6
         mov rdi,rax
-        call mux_55f20
+        call mux_title_button
         jmp near L_559a3
 
 L_55846:
@@ -21830,7 +21840,7 @@ L_55d7c:
         test eax,eax
         jz short L_55dbb
         add rsi,0x120
-        call mux_55391
+        call mux_task_end
         mov eax,0x1
         retq
 
@@ -21975,7 +21985,8 @@ d_55f18:
         db 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
 
 ; a part of mux (named by where it lies; not read yet)
-mux_55f20:
+; by its use: a click on a button of a window's bar
+mux_title_button:
         push rbx
         push r12
         mov r12,rdi
@@ -22245,7 +22256,7 @@ L_56206:
         jz near L_5635a
         mov rdi,rbp
         mov rsi,r12
-        call mux_56374
+        call mux_object_fresh
         test rax,rax
         jz near L_5635a
         mov rdx,[rel d_56490]
@@ -22281,7 +22292,7 @@ L_5629f:
         mov rsi,rax
         mov rdi,[rel d_56490]
         add rdi,0x120
-        call mux_55391
+        call mux_task_end
         mov rdi,r12
         lea rsi,[rel d_5679e]
         call api_ob_meta
@@ -22329,7 +22340,8 @@ L_56369:
         retq
 
 ; a part of mux (named by where it lies; not read yet)
-mux_56374:
+; by its use: a fresh copy of an object read from the disk for a program
+mux_object_fresh:
         push rbx
         push r12
         push r13
@@ -22348,7 +22360,7 @@ mux_56374:
         test rsi,rsi
         jz short L_563ba
         xchg rdi,rsi
-        call mux_56b6c
+        call mux_program_memory
         jmp short L_563bf
 
 L_563ba:
@@ -22821,7 +22833,8 @@ L_56b34:
 
 ; says: 'mem: free() of an invalid address '
 ; a part of mux (named by where it lies; not read yet)
-mux_56b6c:
+; by its text: a program's own memory got and given back ("free() of an invalid address")
+mux_program_memory:
         push rbx
         push r12
         push r13
@@ -22934,7 +22947,7 @@ p_56c67:
         jnc near api_memory
         mov rsi,rdi
         mov rdi,rcx
-        jmp near mux_56b6c
+        jmp near mux_program_memory
 p_56cb2:
         test rdi,rdi
         jz short L_56d15
@@ -23021,7 +23034,7 @@ L_56d98:
         jnz short L_56dee
         mov rdi,[rbx+0x160]
         mov esi,0x100
-        call mux_56b6c
+        call mux_program_memory
         test rax,rax
         jz near L_56e76
         mov r13,rax
@@ -23059,7 +23072,7 @@ L_56e15:
         mov [rel d_56490],rbx
         mov rdi,rax
         mov rsi,r12
-        call mux_56374
+        call mux_object_fresh
         pop qword [rel d_56490]
         test rax,rax
         jz short L_56e76
@@ -23149,7 +23162,8 @@ L_56f20:
         retq
 
 ; a part of mux (named by where it lies; not read yet)
-mux_56f22:
+; by its use: nothing to do: the clock's work done, the turn given on
+mux_pause:
         cmp byte [rel d_16788],0x0
         jz short L_56f3a
         mov byte [rel d_16788],0x0
@@ -23236,7 +23250,7 @@ d_570c0:
         mov [r14+0x8],rsp
         mov qword [r14+0x30],0x0
         mov qword [r14+0x1260],0x0
-        call pt_57510
+        call pt_compile
         cmp qword [r14+0x1260],0x0
         jnz short L_57121
 L_570fa:
@@ -23629,7 +23643,8 @@ d_574eb:
         db 0x90, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90
 
 ; a part of pt (named by where it lies; not read yet)
-pt_57510:
+; the old PyTon: the whole of it - memory, lines, statements, the last checks
+pt_compile:
         push rbx
         push rbp
         push r12
@@ -24420,7 +24435,7 @@ pt_statement:
         call pt_word_is
         test eax,eax
         jnz near L_57f22
-        call pt_58a24
+        call pt_assign
         jmp near L_57fb1
 
 L_57c89:
@@ -24532,7 +24547,7 @@ L_57db2:
         jmp near L_57fb1
 
 L_57dfa:
-        call pt_580ef
+        call pt_for
         jmp near L_57fb1
 
 L_57e04:
@@ -24540,7 +24555,7 @@ L_57e04:
         jnz short L_57e1b
         cmp byte [rel d_5a088],0x0
         jnz short L_57e1b
-        call pt_584ed
+        call pt_def
         jmp near L_57fb1
 
 L_57e1b:
@@ -24823,7 +24838,8 @@ L_580e6:
 
 ; says: 'range'
 ; a part of pt (named by where it lies; not read yet)
-pt_580ef:
+; a `for ... in range(...)`
+pt_for:
         push r13
         push r14
         push r15
@@ -25159,7 +25175,8 @@ L_584e1:
         jmp near L_57652
 
 ; a part of pt (named by where it lies; not read yet)
-pt_584ed:
+; a `def`
+pt_def:
         push r13
         push r14
         call pt_name
@@ -25618,7 +25635,8 @@ L_589ec:
         jmp near L_58841
 
 ; a part of pt (named by where it lies; not read yet)
-pt_58a24:
+; a name given a value
+pt_assign:
         push rbx
         lea rsi,[rel d_5a0b0]
         lea rdi,[rel d_5a0d0]
@@ -25818,7 +25836,7 @@ L_58c61:
         lea rdi,[rel d_5a0b0]
         mov ecx,0x18
         rep movsb
-        call pt_5958b
+        call pt_call
         call pt_line_end
         pop rbx
         retq
@@ -25985,7 +26003,7 @@ L_58e0c:
 
 L_58e18:
         push rbx
-        call pt_58f4c
+        call pt_sum
         movzx ebx,al
         call pt_skip_spaces
         mov al,[r12]
@@ -26038,7 +26056,7 @@ L_58e7d:
         lea rsi,[rel d_58e7c]
         mov ecx,0x1
         call pt_emit_bytes
-        call pt_58f4c
+        call pt_sum
         pop rcx
         cmp al,bl
         jnz near L_58f40
@@ -26119,7 +26137,8 @@ L_58f40:
         jmp near L_57652
 
 ; a part of pt (named by where it lies; not read yet)
-pt_58f4c:
+; things added and taken away
+pt_sum:
         push rbx
         call pt_term
 
@@ -26459,7 +26478,7 @@ L_5926a:
         jz near L_59433
         call pt_skip_spaces
         cmp byte [r12],0x28
-        jz near pt_5958b
+        jz near pt_call
         lea rsi,[rel d_5a942]
         call pt_word_is
         test eax,eax
@@ -26756,7 +26775,8 @@ L_5957f:
         jmp near L_57652
 
 ; a part of pt (named by where it lies; not read yet)
-pt_5958b:
+; a call of a function of the program
+pt_call:
         push rbx
         push r13
         lea rbx,[rel d_5a3cc]
@@ -26948,7 +26968,7 @@ p_59767:
 
 L_5976c:
         push rax
-        call pt_59794
+        call pt_builtin_call
         jmp short L_59777
 
 d_59774:
@@ -26966,7 +26986,8 @@ L_59777:
         retq
 
 ; a part of pt (named by where it lies; not read yet)
-pt_59794:
+; a call of one of the built-in functions
+pt_builtin_call:
         mov edi,0x28
         call pt_expect
         mov edi,0x29
@@ -26985,7 +27006,7 @@ p_597b6:
         jmp short L_5976c
 
 p_597bd:
-        call pt_59794
+        call pt_builtin_call
         mov edi,0x10
         call pt_emit_op_number
         jmp short L_597d1
@@ -27308,7 +27329,7 @@ L_59b2a:
 
 L_59b34:
         mov byte [rdi+rcx],0x0
-        call pt_59b46
+        call pt_script_compile
         mov eax,0x1
         retq
 
@@ -27321,7 +27342,8 @@ L_59b43:
 ; says: 'source_hash'
 ; says: ... and 6 more texts
 ; a part of pt (named by where it lies; not read yet)
-pt_59b46:
+; by its use: a script compiled into an object of its own
+pt_script_compile:
         push rbx
         push r12
         push r13
@@ -27399,7 +27421,7 @@ L_59c58:
         add rdi,r12
         mov rsi,[r12+0x58]
         call pt_text_keep
-        call pt_57510
+        call pt_compile
         test eax,eax
         jz near L_59d33
         call pt_object_meta
@@ -28151,7 +28173,8 @@ L_5b0d4:
         retq
 
 ; a part of ext (named by where it lies; not read yet)
-ext_5b0fa:
+; by its use: one of the system's texts asked for (api_system_text)
+system_text_get:
         push rbx
         mov rbx,[rel d_5b958]
         mov rcx,rbx
@@ -28248,7 +28271,7 @@ api_system_text_ext:
         cmp r12,0x578
         jnc short L_5b22e
         lea rdi,[r12-0x3e8]
-        call ext_5b0fa
+        call system_text_get
         jmp short L_5b206
 
 L_5b1f5:
@@ -28326,14 +28349,15 @@ L_5b26d:
         retq
 
 ; a part of ext (named by where it lies; not read yet)
-ext_5b289:
+; by its use: a text about the machine put together (cores, screen, clock)
+system_text_make:
         lea rax,[rel d_5d960]
         mov [rel d_5b950],rax
         mov byte [rax],0x0
         retq
 
 p_5b29b:
-        call ext_5b289
+        call system_text_make
         mov eax,0x80000000
         cpuid
         cmp eax,0x80000004
@@ -28373,7 +28397,7 @@ L_5b2fb:
         jmp near text_add
 
 p_5b307:
-        call ext_5b289
+        call system_text_make
         xor edi,edi
         call say_cores
         call text_add_number
@@ -28384,7 +28408,7 @@ p_5b307:
         jmp near text_add_number
 
 p_5b333:
-        call ext_5b289
+        call system_text_make
         mov rax,[rel d_15373]
         shr rax,byte 0x8
         call text_add_number
@@ -28397,7 +28421,7 @@ p_5b333:
         jmp near text_add
 
 p_5b370:
-        call ext_5b289
+        call system_text_make
         mov rax,[rel screen_width]
         call text_add_number
         lea rsi,[rel d_5da19]
@@ -28406,7 +28430,7 @@ p_5b370:
         jmp near text_add_number
 
 p_5b399:
-        call ext_5b289
+        call system_text_make
         lea rsi,[rel d_5da1d]
         cmp byte [rel d_6f650],0x0
         jz short L_5b3b5
@@ -28416,7 +28440,7 @@ L_5b3b5:
         jmp near text_add
 
 p_5b3ba:
-        call ext_5b289
+        call system_text_make
         lea rsi,[rel d_154b8]
         cmp byte [rsi],0x0
         jnz short L_5b3d2
@@ -28426,12 +28450,12 @@ L_5b3d2:
         jmp near text_add
 
 p_5b3d7:
-        call ext_5b289
+        call system_text_make
         lea rsi,[rel d_5da40]
         jmp near text_add
 
 p_5b3e8:
-        call ext_5b289
+        call system_text_make
         lea rsi,[rel d_5b8bc]
         cmp byte [rel d_118db],0x0
         jz near text_add
@@ -28457,7 +28481,7 @@ L_5b41e:
         jz near L_5b517
         mov rbx,rax
         add rbx,[rax+0x10]
-        call ext_5b546
+        call clock_text
         xor r12d,r12d
 
 L_5b456:
@@ -28541,7 +28565,8 @@ cmos_read:
         retq
 
 ; a part of ext (named by where it lies; not read yet)
-ext_5b546:
+; the date and the time read from the clock chip and written as a text
+clock_text:
         push rbx
         mov ebx,0x7d0
 
@@ -28610,44 +28635,44 @@ L_5b604:
         retq
 
 p_5b611:
-        call ext_5b289
-        call ext_5b546
+        call system_text_make
+        call clock_text
         mov rax,[rel d_5b920]
         jmp near text_add_number
 
 p_5b627:
-        call ext_5b289
-        call ext_5b546
+        call system_text_make
+        call clock_text
         mov rax,[rel d_5b928]
         jmp near text_add_number
 
 p_5b63d:
-        call ext_5b289
-        call ext_5b546
+        call system_text_make
+        call clock_text
         mov rax,[rel d_5b930]
         jmp near text_add_number
 
 p_5b653:
-        call ext_5b289
-        call ext_5b546
+        call system_text_make
+        call clock_text
         mov rax,[rel d_5b938]
         jmp near text_add_number
 
 p_5b669:
-        call ext_5b289
-        call ext_5b546
+        call system_text_make
+        call clock_text
         mov rax,[rel d_5b940]
         jmp near text_add_number
 
 p_5b67f:
-        call ext_5b289
-        call ext_5b546
+        call system_text_make
+        call clock_text
         mov rax,[rel d_5b948]
         jmp near text_add_number
 
 p_5b695:
-        call ext_5b289
-        call ext_5b546
+        call system_text_make
+        call clock_text
         push rbx
         xor ebx,ebx
 
@@ -29424,7 +29449,8 @@ L_5e23a:
 
 ; says: 'sentinel_local'
 ; a part of sentinel (named by where it lies; not read yet)
-sentinel_5e23b:
+; by its use: `sentinel`: an object hashed and written into the machine's own list
+sentinel_local_add:
         push r12
         push r13
         push r14
@@ -29534,7 +29560,7 @@ L_5e362:
         add edx,0xc
         mov rcx,[rel d_5f57c]
         lea r8,[rel d_5f58c]
-        call ed25519_6c580
+        call ed25519_sign
         lea rdi,[rel d_5f565]
         lea rsi,[rel d_5f5b0]
         mov edx,0x748
@@ -29764,7 +29790,7 @@ L_5e61b:
         call admin_ask
         test eax,eax
         jnz short L_5e63c
-        call sentinel_5e23b
+        call sentinel_local_add
         test eax,eax
         jz short L_5e63c
         lea rdi,[rel d_5f4bf]
@@ -33557,7 +33583,7 @@ L_63a4f:
         call api_put_letter
         movzx edi,byte [r12+0x8]
         movzx esi,byte [r12+0x9]
-        call pci_63cce
+        call pci_disks_find
         mov rdi,rax
         call api_print
         cmp byte [r12+0x8],0x3
@@ -33690,7 +33716,8 @@ L_63cc6:
         retq
 
 ; a part of pci (named by where it lies; not read yet)
-pci_63cce:
+; by its use: the SATA controllers found and their ports started
+pci_disks_find:
         lea rdx,[rel d_64160]
 
 L_63cd5:
@@ -35189,7 +35216,7 @@ L_659a6:
 L_659f9:
         cmp byte [rel d_664c0],0x0
         jz short L_65a0f
-        call install_65f16
+        call install_copy_system
         test eax,eax
         jz near L_65cee
 
@@ -35312,7 +35339,7 @@ L_65b9b:
         call install_flush
         cmp byte [rel d_664c0],0x0
         jz short L_65bb6
-        call install_66114
+        call install_efi_volume
         test eax,eax
         jz near L_65d0a
 
@@ -35657,7 +35684,8 @@ install_write_at:
         retq
 
 ; a part of install (named by where it lies; not read yet)
-install_65f16:
+; by its use: install: the system read from where it runs
+install_copy_system:
         push rbx
         push r12
         push r13
@@ -35814,7 +35842,8 @@ L_6610c:
 
 ; says: 'NINUXOS'
 ; a part of install (named by where it lies; not read yet)
-install_66114:
+; by its text: install: the small volume named NINUXOS made
+install_efi_volume:
         push rbx
         push r12
         push r13
@@ -35847,7 +35876,7 @@ install_66114:
         lea rsi,[rbx+0x400]
         mov ecx,[rbx+0x250]
         shl ecx,byte 0x7
-        call install_66429
+        call install_read_any
         mov r13d,eax
         lea rdi,[rbx+0x200]
         call install_662b4
@@ -35907,7 +35936,7 @@ install_662b4:
         push rdi
         mov rsi,rdi
         mov ecx,[rdi+0xc]
-        call install_66429
+        call install_read_any
         pop rdi
         mov [rdi+0x10],eax
         retq
@@ -36026,7 +36055,8 @@ L_66425:
         retq
 
 ; a part of install (named by where it lies; not read yet)
-install_66429:
+; a read from the disk at r14, whatever kind it is
+install_read_any:
         mov eax,0xffffffff
 
 L_6642e:
@@ -36436,7 +36466,7 @@ L_66e46:
         call xhci_reset
         test eax,eax
         jz near L_66f26
-        call usb_67093
+        call xhci_memory_start
         test eax,eax
         jz near L_66f26
         mov rax,[rel d_697c0]
@@ -36643,7 +36673,8 @@ L_6708d:
         retq
 
 ; a part of usb (named by where it lies; not read yet)
-usb_67093:
+; by its use: the controller's rings and tables made
+xhci_memory_start:
         push rbx
         push r12
         mov rbx,[rel d_697c0]
@@ -36768,7 +36799,8 @@ L_67230:
         retq
 
 ; a part of usb (named by where it lies; not read yet)
-usb_67232:
+; a command put into the controller's ring and waited for
+xhci_command_send:
         mov rdi,[rel d_69800]
         lea rsi,[rel d_69808]
         lea rdx,[rel d_69810]
@@ -36928,7 +36960,7 @@ L_673d2:
         mov esi,r15d
         xor edx,edx
         xor ecx,ecx
-        call usb_67401
+        call usb_device_new
 
 L_673f7:
         pop r15
@@ -36942,7 +36974,8 @@ L_673f7:
 ; says: 'no slot from the controller'
 ; says: 'did not take an address'
 ; a part of usb (named by where it lies; not read yet)
-usb_67401:
+; a device just found: its address, its packets' size, then what it is - keyboard, mouse, stick, hub
+usb_device_new:
         push rbx
         push r12
         push r13
@@ -36959,7 +36992,7 @@ usb_67401:
         xor r8d,r8d
         xor r9d,r9d
         mov r10d,0x2400
-        call usb_67232
+        call xhci_command_send
         cmp eax,0x1
         jnz near L_6755c
         mov r13d,edx
@@ -37126,7 +37159,7 @@ usb_hub:
         mov r10,[rbx]
         shl r10d,byte 0x18
         or r10d,0x3000
-        call usb_67232
+        call xhci_command_send
         mov r15d,0x1
 
 L_676b0:
@@ -37244,7 +37277,7 @@ L_677ec:
 L_6780b:
         mov rdi,[rbx+0x58]
         mov esi,r14d
-        call usb_67401
+        call usb_device_new
 
 L_67817:
         inc r15d
@@ -37419,7 +37452,7 @@ usb_address:
         mov r10,[rbx]
         shl r10d,byte 0x18
         or r10d,0x2c00
-        call usb_67232
+        call xhci_command_send
         cmp eax,0x1
         jnz short L_67a27
         mov eax,0x1
@@ -37567,7 +37600,7 @@ usb_packet_size_fix:
         mov r10,[rbx]
         shl r10d,byte 0x18
         or r10d,0x3400
-        call usb_67232
+        call xhci_command_send
 
 L_67bbf:
         pop r12
@@ -38407,7 +38440,7 @@ L_6876e:
         mov r10,[rbx]
         shl r10d,byte 0x18
         or r10d,0x3000
-        call usb_67232
+        call xhci_command_send
         cmp eax,0x1
         jnz short L_687e3
         xor r12d,r12d
@@ -38616,11 +38649,11 @@ L_68a0c:
         mov rsi,[r12]
         cmp qword [rbx+0x8],0x2
         jnz short L_68a24
-        call usb_68fa7
+        call usb_mouse_report
         jmp short L_68a29
 
 L_68a24:
-        call usb_691ba
+        call usb_keyboard_report
 
 L_68a29:
         mov rax,[r12]
@@ -38781,7 +38814,7 @@ L_68c07:
         shl eax,byte 0x10
         or r10d,eax
         or r10d,r13d
-        call usb_67232
+        call xhci_command_send
 
 L_68c2c:
         mov rax,[rbx+0x20]
@@ -38798,7 +38831,7 @@ L_68c2c:
         shl eax,byte 0x10
         or r10d,eax
         or r10d,0x4000
-        call usb_67232
+        call xhci_command_send
         mov qword [rbx+0xc8],0x0
         xor r13d,r13d
 
@@ -39082,7 +39115,8 @@ L_68fa6:
         retq
 
 ; a part of usb (named by where it lies; not read yet)
-usb_68fa7:
+; a report of a USB mouse: the pointer moved, the buttons kept
+usb_mouse_report:
         cmp qword [rbx+0x80],0x0
         jnz short L_68fc1
         movzx eax,byte [rsi]
@@ -39266,7 +39300,8 @@ hid_field:
         retq
 
 ; a part of usb (named by where it lies; not read yet)
-usb_691ba:
+; a report of a USB keyboard: keys pressed and let go handed on
+usb_keyboard_report:
         push r12
         push r13
         push r14
@@ -40121,7 +40156,7 @@ L_6ac38:
         mov r10,[rbx]
         shl r10d,byte 0x18
         or r10d,0x3000
-        call usb_67232
+        call xhci_command_send
         cmp eax,0x1
         jnz short L_6ad0d
         mov rax,[rel d_69761]
@@ -41016,7 +41051,8 @@ fe_power_fixed:
         jmp near fe_power
 
 ; a part of ed25519 (named by where it lies; not read yet)
-ed25519_6b84e:
+; by its use: the point 32 bytes stand for, worked out in the field
+point_unpack:
         neg rdx
         xor ecx,ecx
 L_6b853:
@@ -41078,11 +41114,11 @@ L_6b91c:
         lea rdi,[rel d_6cd68]
         lea rsi,[rel d_6cdb8]
         mov edx,r13d
-        call ed25519_6b84e
+        call point_unpack
         lea rdi,[rel d_6cd90]
         lea rsi,[rel d_6cde0]
         mov edx,r13d
-        call ed25519_6b84e
+        call point_unpack
         pop r13
         lea rdi,[rel d_6ce08]
         lea rsi,[rel d_6cd68]
@@ -41161,11 +41197,11 @@ L_6b91c:
         lea rdi,[rel d_6cd68]
         lea rsi,[rel d_6cdb8]
         mov edx,r13d
-        call ed25519_6b84e
+        call point_unpack
         lea rdi,[rel d_6cd90]
         lea rsi,[rel d_6cde0]
         mov edx,r13d
-        call ed25519_6b84e
+        call point_unpack
         lea rdi,[rel d_6cd90]
         lea rsi,[rel d_6cd90]
         call fe_power_fixed
@@ -41889,7 +41925,8 @@ ed25519_public:
         retq
 
 ; a part of ed25519 (named by where it lies; not read yet)
-ed25519_6c580:
+; a signature made: the key's number, two hashes, a point
+ed25519_sign:
         push rbx
         push r12
         push r13
@@ -44699,7 +44736,7 @@ L_6f093:
         pop rsi
         mov eax,[rsi+0x4]
         and eax,0xffffff
-        call trace_6f1b5
+        call trace_hex
         mov al,0x20
         stosb
         movzx eax,byte [rsi+0x7]
@@ -44709,7 +44746,7 @@ L_6f093:
         mov al,0x20
         stosb
         mov rax,[rsi+0x8]
-        call trace_6f1b5
+        call trace_hex
         jmp short L_6f0f1
 
 L_6f0cd:
@@ -44718,15 +44755,15 @@ L_6f0cd:
         mov al,0x20
         stosb
         mov eax,[rsi+0x4]
-        call trace_6f1b5
+        call trace_hex
         mov al,0x20
         stosb
         mov eax,[rsi+0x8]
-        call trace_6f1b5
+        call trace_hex
         mov al,0x20
         stosb
         mov eax,[rsi+0xc]
-        call trace_6f1b5
+        call trace_hex
 
 L_6f0f1:
         mov al,0xa
@@ -44793,7 +44830,8 @@ L_6f1b4:
 
 ; says: '0123456789ABCDEF'
 ; a part of trace (named by where it lies; not read yet)
-trace_6f1b5:
+; by its text: a number written in hex into the trace
+trace_hex:
         push rbx
         push rcx
         mov rbx,rax
@@ -45415,7 +45453,7 @@ L_7012f:
         mov rsi,[rsp+0x8]
         mov rdx,[rsp+0x10]
         mov rcx,[rsp+0x18]
-        call photon_7320e
+        call photon_core_work
         jmp short L_70129
 
 L_70149:
@@ -45565,7 +45603,7 @@ L_702e6:
         jnc short L_70329
         mov edi,r13d
         mov esi,r12d
-        call subgpu_7051a
+        call subgpu_pixel
         mov rcx,r12
         imul rcx,[rel d_71148]
         add rcx,r13
@@ -45606,7 +45644,7 @@ L_70342:
         jnc near L_70460
         mov edi,r14d
         mov esi,ebp
-        call subgpu_7051a
+        call subgpu_pixel
         mov rcx,rbp
         imul rcx,[rel d_71148]
         add rcx,r14
@@ -45747,7 +45785,8 @@ L_70519:
         retq
 
 ; a part of subgpu (named by where it lies; not read yet)
-subgpu_7051a:
+; by its use: the colour one ray brings back
+subgpu_pixel:
         push rbx
         sub rsp,0x60
         cvtsi2sd xmm0,edi
@@ -46898,7 +46937,8 @@ L_7189a:
         retq
 
 ; a part of photon (named by where it lies; not read yet)
-photon_7189b:
+; by its use: Photon's memory got, its camera set
+photon_start:
         cmp byte [rel d_74140],0x0
         jnz near L_71c9f
         push rbx
@@ -47967,7 +48007,8 @@ L_72b33:
         retq
 
 ; a part of photon (named by where it lies; not read yet)
-photon_72b34:
+; by its use: a frame of Photon handed to the cores
+photon_frame:
         test byte [rel d_712a4],0x1
         jnz short L_72b44
         xor edx,edx
@@ -48037,13 +48078,13 @@ L_72be7:
         mov r12,rax
         lea rdi,[rel d_72cdc]
         mov esi,0x40
-        call photon_72b34
+        call photon_frame
         call photon_7308a
         test eax,eax
         jz short L_72c2c
         lea rdi,[rel d_7314a]
         mov esi,0x40
-        call photon_72b34
+        call photon_frame
         mov byte [rel d_74144],0x0
 
 L_72c2c:
@@ -48450,7 +48491,8 @@ L_73203:
         retq
 
 ; a part of photon (named by where it lies; not read yet)
-photon_7320e:
+; by its use: the part of Photon's frame one core works out
+photon_core_work:
         push rbx
         push rbp
         push r12
@@ -49102,7 +49144,7 @@ photon_say:
         push r13
         push r14
         push r15
-        call photon_7189b
+        call photon_start
         test eax,eax
         jz near L_73ce5
         xor r14d,r14d
@@ -49314,14 +49356,14 @@ photon_log:
 ; says: 'Photon demo ended (last second: '
 ; says: ' frames per second).'
 ; says: 'Photon: not enough memory (it needs about 40 MB).'
-; Photon, the game, on the whole screen - asked for by the desktop (it draws through the SUB-GPU: photon_7189b)
+; Photon, the game, on the whole screen - asked for by the desktop (it draws through the SUB-GPU: photon_start)
 photon_run:
         push rbx
         push r12
         push r13
         push r14
         push r15
-        call photon_7189b
+        call photon_start
         test eax,eax
         jz near L_73e81
         call photon_camera_back

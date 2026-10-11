@@ -404,7 +404,7 @@ L_30762:
         jz short L_307d0
         lea rdi,[rel d_31d52]
         call api_print
-        call tools_313d8
+        call update_kernel_write
         test eax,eax
         jz short L_307c4
         inc qword [rel d_315c0]
@@ -455,7 +455,7 @@ L_30827:
         call api_print
         cmp byte [rel d_31610],0x0
         jz short L_30855
-        call tools_3128a
+        call update_object_take
         call update_wrote_say
 L_30855:
         lea rdi,[rel d_3206a]
@@ -585,7 +585,8 @@ L_30a17:
         retq
 
 ; a part of tools (named by where it lies; not read yet)
-tools_30a1d:
+; by its use: update: the first sector of the kept backup read
+update_backup_head:
         cmp qword [rel d_31600],0x0
         jnz short L_30a3d
         mov edi,0x1000
@@ -624,7 +625,7 @@ L_30a96:
 ; says: 'A backup is kept on this disk: '
 ; update: is a backup of an earlier system kept on this disk
 update_backup_say:
-        call tools_30a1d
+        call update_backup_head
         lea rdi,[rel d_31621]
         test eax,eax
         jz short L_30ad0
@@ -648,7 +649,7 @@ update_backup_make:
         push r12
         push r13
         push r14
-        call tools_30a1d
+        call update_backup_head
         test eax,eax
         jz short L_30b14
         mov rsi,[rel d_31598]
@@ -785,7 +786,7 @@ update_backup_back:
         push r12
         push r13
         lea rdi,[rel d_31621]
-        call tools_30a1d
+        call update_backup_head
         test eax,eax
         lea rdi,[rel d_31621]
         jz near L_30e40
@@ -996,7 +997,7 @@ update_read:
         test rax,rax
         jz short L_3100e
         mov [rel d_31570],rax
-        call update_3101f
+        call update_table_read
         call update_check
         mov r12,rdx
         test eax,eax
@@ -1018,7 +1019,8 @@ L_31016:
         retq
 
 ; a part of update (named by where it lies; not read yet)
-update_3101f:
+; by its use: update: the table of the image on the stick read into the list
+update_table_read:
         push r12
         push r13
         push r14
@@ -1223,7 +1225,8 @@ L_31287:
         retq
 
 ; a part of tools (named by where it lies; not read yet)
-tools_3128a:
+; by its use: update: an object of the stick's image read, hashed and kept
+update_object_take:
         push rbx
         push r12
         push r13
@@ -1325,7 +1328,8 @@ L_313d0:
         retq
 
 ; a part of tools (named by where it lies; not read yet)
-tools_313d8:
+; by its use: update: sectors of the stick's image written to the disk
+update_kernel_write:
         push rbx
         push r12
         push r13
@@ -1376,7 +1380,7 @@ L_3146e:
         jmp short L_31422
 L_31473:
         mov rdi,rbx
-        call tools_31519
+        call update_hash
         jz short L_31489
         dec r14d
         jnz short L_3141f
@@ -1400,7 +1404,7 @@ L_3148f:
         test eax,eax
         jz short L_314e0
         mov rdi,r15
-        call tools_31519
+        call update_hash
         jnz short L_314e0
         xor eax,eax
         jmp short L_314ea
@@ -1435,7 +1439,8 @@ L_3150f:
         retq
 
 ; a part of tools (named by where it lies; not read yet)
-tools_31519:
+; the SHA-256 update compares with
+update_hash:
         mov rsi,[rel d_31568]
         shl rsi,byte 0x9
         lea rdx,[rel d_315c8]
@@ -2126,7 +2131,7 @@ L_32c57:
         jmp short L_32c4d
 L_32c74:
         mov rdi,r12
-        call files_333dd
+        call files_find
         test rax,rax
         jz near L_32f43
         test byte [rax+0xb],0x10
@@ -2144,7 +2149,7 @@ L_32cae:
         test r12,r12
         jz short L_32c3c
         mov rdi,r12
-        call files_333dd
+        call files_find
         test rax,rax
         jz near L_32f43
         test byte [rax+0xb],0x10
@@ -2505,7 +2510,8 @@ files_cluster:
         jmp near lolz_io                ; v3.0.49
 
 ; a part of files (named by where it lies; not read yet)
-files_3324c:
+; files: the next cluster of the folder read
+files_folder_more:
         push rbx
 L_3324d:
         mov rax,[rel fat_cluster_sectors]
@@ -2542,7 +2548,7 @@ L_332a8:
         jnz short L_332f0
         cmp byte [rel d_33790],0x0
         jnz short L_332e4
-        call files_3338f
+        call files_name_same
 L_332e4:
         mov byte [rel d_33790],0x0
         mov rax,rbx
@@ -2607,7 +2613,8 @@ L_3338e:
         retq
 
 ; a part of files (named by where it lies; not read yet)
-files_3338f:
+; by its use: files: two names the same, whatever the case
+files_name_same:
         lea rdi,[rel d_33670]
         xor ecx,ecx
 L_33398:
@@ -2650,7 +2657,8 @@ L_333dc:
         retq
 
 ; a part of files (named by where it lies; not read yet)
-files_333dd:
+; by its use: files: a name looked for in the folder
+files_find:
         push rbx
         push r12
         mov r12,rdi
@@ -2658,7 +2666,7 @@ files_333dd:
         test eax,eax
         jz short L_33433
 L_333ec:
-        call files_3324c
+        call files_folder_more
         test rax,rax
         jz short L_33433
         mov rbx,rax
@@ -2710,7 +2718,7 @@ files_list:
         jz near L_334e3
         xor r12d,r12d
 L_33458:
-        call files_3324c
+        call files_folder_more
         test rax,rax
         jz short L_334c7
         mov rbx,rax
@@ -4500,7 +4508,7 @@ L_35730:
         call tools_358bf
         lea rdx,[rel d_36603]
         call tune_label
-        call tools_35a34
+        call tune_panel
         pop r13
         pop r12
         pop rbx
@@ -4746,7 +4754,8 @@ tune_line_out:
 ; says: 'Mode: '
 ; says: ... and 34 more texts
 ; a part of tools (named by where it lies; not read yet)
-tools_35a34:
+; Tuner: the panel of numbers drawn (temperatures, frequencies)
+tune_panel:
         push rbx
         mov rax,[rel suit_start + (screen_width - 0x30000)]
         sub rax,0x1a4
@@ -5264,7 +5273,8 @@ d_380d8:
 ; says: 'type:log'
 ; says: 'chainlog'
 ; a part of tools (named by where it lies; not read yet)
-tools_38138:
+; the object of the chain log found, or made
+chainlog_open:
         cmp qword [rel d_38b28],0x0
         jnz near L_3821c
         mov edi,0x3108
@@ -5332,7 +5342,7 @@ entry_12:
         push r12
         push r13
         mov r12,rdi
-        call tools_38138
+        call chainlog_open
         test eax,eax
         jz near L_38364
         mov rbx,[rel d_38b28]
@@ -5359,7 +5369,7 @@ L_382af:
         xor eax,eax
         mov ecx,0x60
         rep stosb
-        call ext_5b546
+        call clock_text
         mov rax,[rel suit_start + (d_5b920 - 0x30000)]
         mov [r13+0x0],eax
         mov al,[rel suit_start + (d_5b928 - 0x30000)]
@@ -5444,7 +5454,7 @@ entry_13:
         push r12
         push r13
         push r14
-        call tools_38138
+        call chainlog_open
         test eax,eax
         jz near L_38566
         mov rbx,[rel d_38b28]
@@ -5554,7 +5564,7 @@ L_38566:
 entry_16:
         lea rdi,[rel d_38de0]
         call entry_12
-        call tools_38138
+        call chainlog_open
         test eax,eax
         jz short L_385b7
         mov rax,[rel d_38b28]
@@ -5660,7 +5670,7 @@ L_386c9:
         push rbx
         call maint_check
         jz near L_3880e
-        call tools_38138
+        call chainlog_open
         test eax,eax
         jz near L_3880e
         mov rax,[rel d_38b28]
@@ -5709,7 +5719,7 @@ L_38769:
         jna short L_38787
         call tools_385b8
 L_38787:
-        call tools_30a1d
+        call update_backup_head
         test eax,eax
         jz short L_387b8
         mov rsi,[rel d_31600]
@@ -5894,7 +5904,7 @@ L_389dd:
         call api_print
         jmp short L_38a63
 L_38a2d:
-        call tools_38138
+        call chainlog_open
         test eax,eax
         jz short L_38a57
         mov rax,[rel d_38b28]
@@ -5922,7 +5932,7 @@ entry_15:
         jz short L_38ac0
         call maint_check
         jz near L_38b20
-        call tools_38138
+        call chainlog_open
         test eax,eax
         jz near L_38b20
         mov rax,[rel d_38b28]
@@ -6151,7 +6161,8 @@ L_39936:
         retq
 
 ; a part of tools (named by where it lies; not read yet)
-tools_39937:
+; by its use: which word of `user` / `login` was typed
+user_word:
         push rbx
         push r12
         mov r12,rdi
@@ -6270,7 +6281,7 @@ L_39a7b:
         test ecx,ecx
         jz near L_39cba
         mov rdi,r13
-        call tools_39937
+        call user_word
         test rax,rax
         jnz short L_39abe
         mov rax,[rel d_39e20]
@@ -6359,7 +6370,7 @@ L_39be2:
         call maint_check
         jz near L_39cc6
         mov rdi,r13
-        call tools_39937
+        call user_word
         test rax,rax
         jz near L_39cba
         mov rdi,rax
@@ -6445,7 +6456,7 @@ L_39d15:
         test eax,eax
         jz short L_39d15
         lea rdi,[rel suit_start + (d_521d0 - 0x30000)]
-        call tools_39937
+        call user_word
         test rax,rax
         jz short L_39d15
         mov rbx,rax

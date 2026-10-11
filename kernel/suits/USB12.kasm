@@ -281,7 +281,8 @@ L_823d3:
         retq
 
 ; a part of ehci (named by where it lies; not read yet)
-ehci_823e5:
+; by its use: USB 2: a port reset
+ehci_port_reset:
         push rbx
         mov rbx,rdx
         mov [rdi+0x10],esi
@@ -314,7 +315,8 @@ L_8242f:
         retq
 
 ; a part of ehci (named by where it lies; not read yet)
-ehci_82431:
+; by its use: USB 2: a transfer made of its pieces and waited for
+ehci_transfer:
         push rbx
         push r12
         push r13
@@ -373,7 +375,7 @@ L_824f2:
         lea rdi,[r8+0x40]
         lea rsi,[r8+0x400]
         lea rdx,[r8+0x440]
-        call ehci_823e5
+        call ehci_port_reset
         pop r14
         pop r13
         pop r12
@@ -398,7 +400,7 @@ ehci_stick_ready:
         xor esi,esi
         xor edx,edx
         xor ecx,ecx
-        call ehci_82431
+        call ehci_transfer
         test eax,eax
         jz near L_826dc
         mov edi,0x5
@@ -430,7 +432,7 @@ L_825bc:
         xor esi,esi
         xor edx,edx
         xor ecx,ecx
-        call ehci_82431
+        call ehci_transfer
         test eax,eax
         jz near L_826dc
         movzx eax,byte [rel d_828ac]
@@ -487,7 +489,7 @@ ehci_request:
         mov rdx,rax
         shr rdx,byte 0x30
         mov ecx,0x1
-        jmp near ehci_82431
+        jmp near ehci_transfer
 
 ; a part of usb1 (named by where it lies; not read yet)
 usb1_82708:
@@ -574,7 +576,7 @@ L_827f4:
 L_82817:
         lea rsi,[r8+0x460]
         mov rdx,rsi
-        call ehci_823e5
+        call ehci_port_reset
         pop rbx
         retq
 
@@ -844,7 +846,8 @@ L_82e2f:
         retq
 
 ; a part of usb1 (named by where it lies; not read yet)
-usb1_82e39:
+; by its use: USB 1: a transfer made of its pieces and waited for
+uhci_transfer:
         shl edi,byte 0x8
         or eax,edi
         shl esi,byte 0xf
@@ -871,7 +874,7 @@ L_82e56:
         xor esi,esi
         xor edx,edx
         mov ecx,0x8
-        call usb1_82e39
+        call uhci_transfer
         mov esi,eax
         mov rdi,rbx
         lea edx,[r14d+0x400]
@@ -896,7 +899,7 @@ L_82ec8:
         mov edi,[rel d_83630]
         xor esi,esi
         mov edx,r8d
-        call usb1_82e39
+        call uhci_transfer
         mov esi,eax
         mov rdi,rbx
         mov edx,r15d
@@ -922,7 +925,7 @@ L_82f2a:
         xor esi,esi
         mov edx,0x1
         xor ecx,ecx
-        call usb1_82e39
+        call uhci_transfer
         mov esi,eax
         mov rdi,rbx
         xor edx,edx
@@ -1126,7 +1129,7 @@ L_83158:
         mov [rax+rbx*8],rcx
         inc qword [rel d_834f0]
         mov rdi,rbx
-        call usb1_8327e
+        call uhci_hid_ask
         cmp r13d,0x1
         jnz short L_8326a
         call ps2_off_for_usb
@@ -1144,7 +1147,8 @@ L_83276:
         retq
 
 ; a part of usb1 (named by where it lies; not read yet)
-usb1_8327e:
+; by its use: USB 1: a keyboard or mouse asked for its next report
+uhci_hid_ask:
         lea rax,[rel d_835a0]
         mov rax,[rax+rdi*8]
         lea rcx,[rel d_83578]
@@ -1171,7 +1175,7 @@ usb1_8327e:
         lea rcx,[rel d_835e0]
         mov rdx,[rcx+rbx*8]
         mov ecx,0x8
-        call usb1_82e39
+        call uhci_transfer
         mov esi,eax
         mov rdi,r12
         shl rdi,byte 0x4
@@ -1241,15 +1245,15 @@ L_833cf:
         lea rsi,[r12+rsi+0x800]
         cmp qword [rbx+0x8],0x1
         jnz short L_83408
-        call usb_691ba
+        call usb_keyboard_report
         jmp short L_8340d
 L_83408:
-        call usb_68fa7
+        call usb_mouse_report
 L_8340d:
         pop rbx
 L_8340e:
         mov rdi,rbx
-        call usb1_8327e
+        call uhci_hid_ask
 L_83416:
         imul rdx,rbx,0x140
         lea rax,[rel d_836f0]
@@ -1553,7 +1557,8 @@ L_83e95:
         retq
 
 ; a part of usb1 (named by where it lies; not read yet)
-usb1_83e9f:
+; by its use: USB 1 (OHCI): a transfer
+ohci_transfer:
         or esi,0xf0000000
         mov [rdi],esi
         mov [rdi+0x8],r8d
@@ -1586,7 +1591,7 @@ L_83eca:
         jnz short L_83f1c
         lea r8d,[r14d+0x120]
 L_83f1c:
-        call usb1_83e9f
+        call ohci_transfer
         test r13d,r13d
         jz short L_83f4a
         lea rdi,[r14+0x110]
@@ -1594,7 +1599,7 @@ L_83f1c:
         lea edx,[r14d+0x420]
         mov ecx,r13d
         lea r8d,[r14d+0x120]
-        call usb1_83e9f
+        call ohci_transfer
 L_83f4a:
         lea rdi,[r14+0x120]
         mov esi,0x3e80000
@@ -1605,7 +1610,7 @@ L_83f60:
         xor edx,edx
         xor ecx,ecx
         lea r8d,[r14d+0x130]
-        call usb1_83e9f
+        call ohci_transfer
         xor eax,eax
         mov [r14+0x130],rax
         mov [r14+0x138],rax
@@ -1691,7 +1696,7 @@ L_8404a:
         lea edx,[r13d+edx+0x800]
         mov ecx,0x8
         lea r8d,[edi+0x10]
-        call usb1_83e9f
+        call ohci_transfer
         pop r8
         xor eax,eax
         mov [rdi+0x10],rax

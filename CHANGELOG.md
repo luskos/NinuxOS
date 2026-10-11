@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.0.60** (11 October 2026) - names only; the same bytes. NOT pushed unsealed.
+  - the larger functions named from their beginning, what they call and who calls them (74): the loader, the multiplexer's windows, the old PyTon's statements, the network (ARP, IP, TCP, DHCP, Meta Net), update, sound, USB transfers. The project now goes to GitHub sealed (branch sealed). 62 functions are still only placed.
 - **v3.0.59** (11 October 2026) - names only; the same bytes. NOT pushed unsealed.
   - the suits' small functions and the extension's mid-size ones read and named (about 115): files and Tuner, the network, xHCI and USB sticks, HID, the old PyTon's expressions, Ed25519's points, the GPU's queues. 139 functions are still only placed.
 - **v3.0.58** (11 October 2026) - names only; the same bytes. NOT pushed unsealed.

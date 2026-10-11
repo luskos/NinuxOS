@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.0.59 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.0.60 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -97,7 +97,8 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
       **Not seen yet: the refusal itself inside a window** - the stranger has no icon on the
       desk (why: to find), so it was not started there. Until that is seen, 5 is open.
 - [ ] 9. Tuner and Puffer as suits of their own. Not begun.
-- [ ] 10. **Where it stands, v3.0.59:** the suits' small functions and the extension's mid-size ones read and named (about 115): files and Tuner, the network, xHCI and USB sticks, HID, the old PyTon's expressions, Ed25519's points, the GPU's queues. **139 functions are still placed and not read**: net 26, tools 22, photon 14, pt 9, sound 8, sysop 7, loader 6, mux 6, usb 6, usb1 5, install 4, files 4, ext 3, subgpu 3, mnet 3, ehci 3, ed25519 2, update 2, lock 1, sentinel 1, machine 1, smp 1, pci 1, trace 1.
+- [ ] 10. **Where it stands, v3.0.60:** the larger functions named from their beginning, what they call and who calls them (74): the loader, the multiplexer's windows, the old PyTon's statements, the network (ARP, IP, TCP, DHCP, Meta Net), update, sound, USB transfers. The project now goes to GitHub sealed (branch sealed). **62 functions are still placed and not read**: tools 15, net 13, photon 11, sysop 5, sound 5, subgpu 2, usb1 2, loader 1, pt 1, machine 1, smp 1, install 1, usb 1, update 1, files 1, ehci 1.
+- [ ] 10. (as it stood in v3.0.59:) **** the suits' small functions and the extension's mid-size ones read and named (about 115): files and Tuner, the network, xHCI and USB sticks, HID, the old PyTon's expressions, Ed25519's points, the GPU's queues. **139 functions are still placed and not read**: net 26, tools 22, photon 14, pt 9, sound 8, sysop 7, loader 6, mux 6, usb 6, usb1 5, install 4, files 4, ext 3, subgpu 3, mnet 3, ehci 3, ed25519 2, update 2, lock 1, sentinel 1, machine 1, smp 1, pci 1, trace 1.
 - [ ] 10. (as it stood in v3.0.58:) **** the small functions of the extension read and named (160): the multiplexer, the old PyTon's code writer, Ed25519 and SHA-512, USB, install, the GPU, Photon. **255 functions are still placed and not read**: net 45, tools 42, pt 25, usb 23, photon 16, sysop 15, sound 10, usb1 9, mux 8, ed25519 8, subgpu 7, loader 6, install 6, mnet 6, files 6, gpu 4, ehci 4, ext 3, update 3, sentinel 2, gate 1, crypto 1, lock 1, machine 1, smp 1, pci 1, trace 1.
 - [ ] 10. (as it stood in v3.0.57:) ** the core of the kernel is read to the end** - every one
       of its functions has a name for what it does (60 read in this step: the screen's start,

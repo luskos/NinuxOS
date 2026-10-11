@@ -1350,3 +1350,82 @@ subgpu_70935 subgpu_ray_hit    ; a ray tried against the spheres: the nearest on
 subgpu_70eb5 subgpu_bench_scene ; four frames of the scene drawn: rax = the time it took
 photon_72626 photon_view_set   ; edi = an angle: where the camera looks worked out (sine and cosine)
 photon_7395d photon_hundredths ; rsi = hundredths: written at rdi as N.NN
+
+# ---- v3.0.60: the larger functions, named from their beginning, from what they call and from who calls them
+loader_07e5b loader_ext_place   ; the loader: the extension copied up to 0x50000
+loader_07ebd loader_memory_map  ; the loader: the BIOS asked what memory the machine has (E820), 64 lines at most
+loader_0800f loader_copy_up     ; the loader: esi, edi, ecx = from, to, bytes: copied to memory above 1 MB by the BIOS
+loader_08052 loader_load_high   ; the loader: eax = a sector, ecx = how many, edi = where above 1 MB: loaded, 64 sectors at a time
+loader_081df loader_video       ; by its use: the loader: the picture mode of the screen chosen
+sysop_50019 sysop_may_change    ; by its text: may the system's services change this object (a drawer of the storage room, a system object ...)
+sysop_502b4 sysop_rename_write  ; by its use: the renamed object written back
+lock_53783 sysop_lock_write     ; by its use: the locked or opened object written back
+mux_54f16  mux_window_frame     ; by its use: the frame of a window drawn - its bar, its name, its buttons
+mux_55391  mux_task_end         ; by its use: a program ends: its window gone, what lay under it put back
+mux_55f20  mux_title_button     ; by its use: a click on a button of a window's bar
+mux_56374  mux_object_fresh     ; by its use: a fresh copy of an object read from the disk for a program
+mux_56b6c  mux_program_memory   ; by its text: a program's own memory got and given back ("free() of an invalid address")
+mux_56f22  mux_pause            ; by its use: nothing to do: the clock's work done, the turn given on
+pt_57510   pt_compile           ; the old PyTon: the whole of it - memory, lines, statements, the last checks
+pt_580ef   pt_for               ; a `for ... in range(...)`
+pt_584ed   pt_def               ; a `def`
+pt_58a24   pt_assign            ; a name given a value
+pt_58f4c   pt_sum               ; things added and taken away
+pt_5958b   pt_call              ; a call of a function of the program
+pt_59794   pt_builtin_call      ; a call of one of the built-in functions
+pt_59b46   pt_script_compile    ; by its use: a script compiled into an object of its own
+ext_5b0fa  system_text_get      ; by its use: one of the system's texts asked for (api_system_text)
+ext_5b289  system_text_make     ; by its use: a text about the machine put together (cores, screen, clock)
+ext_5b546  clock_text           ; the date and the time read from the clock chip and written as a text
+sentinel_5e23b sentinel_local_add ; by its use: `sentinel`: an object hashed and written into the machine's own list
+pci_63cce  pci_disks_find       ; by its use: the SATA controllers found and their ports started
+install_65f16 install_copy_system ; by its use: install: the system read from where it runs
+install_66114 install_efi_volume ; by its text: install: the small volume named NINUXOS made
+install_66429 install_read_any  ; a read from the disk at r14, whatever kind it is
+usb_67093  xhci_memory_start    ; by its use: the controller's rings and tables made
+usb_67232  xhci_command_send    ; a command put into the controller's ring and waited for
+usb_67401  usb_device_new       ; a device just found: its address, its packets' size, then what it is - keyboard, mouse, stick, hub
+usb_68fa7  usb_mouse_report     ; a report of a USB mouse: the pointer moved, the buttons kept
+usb_691ba  usb_keyboard_report  ; a report of a USB keyboard: keys pressed and let go handed on
+ed25519_6b84e point_unpack      ; by its use: the point 32 bytes stand for, worked out in the field
+ed25519_6c580 ed25519_sign      ; a signature made: the key's number, two hashes, a point
+trace_6f1b5 trace_hex           ; by its text: a number written in hex into the trace
+subgpu_7051a subgpu_pixel       ; by its use: the colour one ray brings back
+photon_7189b photon_start       ; by its use: Photon's memory got, its camera set
+photon_72b34 photon_frame       ; by its use: a frame of Photon handed to the cores
+photon_7320e photon_core_work   ; by its use: the part of Photon's frame one core works out
+net_86757  phone_setup          ; by its use: the phone that shares its network asked to begin
+net_86bc3  phone_take           ; by its use: what the phone sent taken, each frame handed on
+net_86ff6  arp_resolve          ; by its use: the hardware address of a machine asked for and waited for
+net_87070  ip_take              ; by its use: an IP packet that came: on to UDP or TCP
+net_873fa  dhcp_run             ; an address asked for (DHCP): the offer waited for, then the yes
+net_874b6  tcp_connection_new   ; by its use: a new connection's record and its memory
+net_87646  tcp_take             ; by its use: a TCP packet that came, for its connection
+net_878bb  tcp_timers           ; by its use: what every connection must send again or give up
+net_87a43  tcp_connect          ; by its use: a connection opened to another machine and waited for
+net_87cdb  mnet_may_share       ; by its text: may this object be shared (public, and of a kind that travels)
+net_87d5b  mnet_hash            ; by its use: the SHA-512 of what both machines said
+mnet_880ad mnet_session_key     ; the key of a session made (HMAC-SHA-256) and ChaCha20 set up with it
+mnet_88102 mnet_object_check    ; by its use: what came is a whole object of a kind that may be kept
+mnet_88170 mnet_page_keep       ; by its use: what came checked by its signature and kept in the cabinet
+net_8859d  mnet_send            ; by its text: an object sent to another machine ("Only pages, styles, images and texts can travel")
+net_88903  netkey_save          ; by its use: the machine's key kept as the object netkey
+sound_803d5 hda_codec_start     ; by its use: HD Audio: the codec found and set up
+sound_805d3 ac97_start          ; by its use: the older sound card found on the PCI bus and set up
+sound_806bb ac97_play           ; by its use: the older sound card: playing begun
+tools_30a1d update_backup_head  ; by its use: update: the first sector of the kept backup read
+update_3101f update_table_read  ; by its use: update: the table of the image on the stick read into the list
+tools_3128a update_object_take  ; by its use: update: an object of the stick's image read, hashed and kept
+tools_313d8 update_kernel_write ; by its use: update: sectors of the stick's image written to the disk
+tools_31519 update_hash         ; the SHA-256 update compares with
+files_3324c files_folder_more   ; files: the next cluster of the folder read
+files_3338f files_name_same     ; by its use: files: two names the same, whatever the case
+files_333dd files_find          ; by its use: files: a name looked for in the folder
+tools_35a34 tune_panel          ; Tuner: the panel of numbers drawn (temperatures, frequencies)
+tools_38138 chainlog_open       ; the object of the chain log found, or made
+tools_39937 user_word           ; by its use: which word of `user` / `login` was typed
+ehci_823e5 ehci_port_reset      ; by its use: USB 2: a port reset
+ehci_82431 ehci_transfer        ; by its use: USB 2: a transfer made of its pieces and waited for
+usb1_82e39 uhci_transfer        ; by its use: USB 1: a transfer made of its pieces and waited for
+usb1_8327e uhci_hid_ask         ; by its use: USB 1: a keyboard or mouse asked for its next report
+usb1_83e9f ohci_transfer        ; by its use: USB 1 (OHCI): a transfer

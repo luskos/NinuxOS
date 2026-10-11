@@ -51,7 +51,7 @@ L_800a3:
         test rax,rax
         jz short L_800e4
         mov rdi,rax
-        call sound_805d3
+        call ac97_start
         test eax,eax
         jz short L_800e4
 L_800c0:
@@ -202,7 +202,7 @@ L_802e5:
         cmp r14d,r15d
         jnc short L_802f7
         mov edi,r14d
-        call sound_803d5
+        call hda_codec_start
         inc r14d
         jmp short L_802e5
 L_802f7:
@@ -273,7 +273,8 @@ L_803ab:
         retq
 
 ; a part of sound (named by where it lies; not read yet)
-sound_803d5:
+; by its use: HD Audio: the codec found and set up
+hda_codec_start:
         push rbx
         push r12
         mov r12d,edi
@@ -431,7 +432,8 @@ L_805cd:
         retq
 
 ; a part of sound (named by where it lies; not read yet)
-sound_805d3:
+; by its use: the older sound card found on the PCI bus and set up
+ac97_start:
         push rbx
         push r12
         mov r12,rdi
@@ -493,7 +495,8 @@ L_806b7:
         retq
 
 ; a part of sound (named by where it lies; not read yet)
-sound_806bb:
+; by its use: the older sound card: playing begun
+ac97_play:
         push rbx
         mov rbx,rdi
         call ac97_stop
@@ -590,7 +593,7 @@ L_80797:
         call sound_804f8
         jmp short L_807dc
 L_807d7:
-        call sound_806bb
+        call ac97_play
 L_807dc:
         mov byte [rel d_80c16],0x1
         mov eax,0x1
