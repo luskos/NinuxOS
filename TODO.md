@@ -198,6 +198,11 @@ languages; NET; Blender. Claude's notes stand in square brackets.
 - [ ] **T64. The Dock socket** - NET objects go into it; it alone is exposed; nothing deeper in the machine can be entered; only what is there can be shared in NET.
 - [ ] **T65. A part of the system kept for the upkeep of the infrastructure** - spoken of before; to talk over how best.
 
+### H. Last of all (the owner, 11 October 2026: "leave Chinese and Hindi for later, at the end of the list - it loses priority now")
+
+- [ ] **T67. Mandarin and Hindi** - letters of more than one byte in the kernel's drawing (a letter is one byte today), a font of thousands of letters as an object (GNU Unifont is fetched: assets/fonts/unifont), Hindi's letters joined as they are written; and before it, room in the kernel (4.9 KB are left of what the boot sector reads). Then the 2431 texts written in both.
+- [ ] **T68. The rest of Spanish and Russian** - 125 of 2431 texts are written in each (lang/es.tsv, lang/ru.tsv); the others in batches. [Claude's: not the owner's words - it follows from T25.]
+
 ## Asked on 11 October 2026, after the owner tried Desk2 on the test machine
 
 Desk2 works on the real machine when started as `desk desk2`. Typed alone (`desk2`) it runs
