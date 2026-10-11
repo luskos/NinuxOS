@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.0.70 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.0.71 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -256,8 +256,64 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
         them), ext4; bigger files; a whole folder; then a suit of their own (`k_lolz`) and
         the two kinds of place in the program Files.
 
+## To make the project fly - asked by the owner on 11 October 2026 (v3.0.71: written down, not begun)
+
+- [ ] **Ask, tied to an intelligence** (the owner's priority). What is there: the program Ask
+      (apps/Ask.asmo, v2.9.56) - it sends "NX1 SERVICE LENGTH" and the question to a relay on
+      another machine, port 7080, and shows the answer; it keeps an answer as a text object.
+      What is lost: the relay itself (tools/relay/ninux_relay.py of the old tree is unreadable).
+      To do: the relay written anew in Python for this PC - it speaks Ask's protocol towards
+      NinuxOS and HTTPS towards the intelligence's API (the owner's own key, kept on this PC
+      beside build.key, never in git). That is the owner's own rule: the ordinary internet only
+      through a relay. Then: an answer that carries an object (a patch as a text object, kept
+      and built in the system by `build NAME`). And the way between the two machines: `net`
+      knows the Intel e1000 card only - the laptop's own wired card may want a driver; a phone
+      on USB (tethering) works.
+- [ ] **An importer: source onto the stick without the build.** Half is there since v3.0.68:
+      any other stick or disk (FAT32, exFAT, NTFS, ext) with the sources on it - `files get
+      NAME` or `files get *` brings them in as text objects. The other half: `build NAME`
+      compiles an object of type:script inside the system - with the PyTon the kernel carries
+      (the older, smaller dialect), not with py2asm, which is a Python program and runs on a
+      PC. To try in the system what py2asm takes, py2asm has to be written in PyTon itself
+      (it leans on Python's own reader of the language today) - the long way, and the right
+      one. To do first: `files get` giving a script the type the build wants; a word that
+      does both (`import NAME`); what `build` says when the dialect is too new for it.
+- [ ] **What a page can hold** - today HTML, CSS, pictures in the system's own form. What
+      pages elsewhere hold, by how much each would give the interfaces:
+      1. **PNG with see-through dots** (alpha) - pictures laid over one another; the ground
+         under the owner's layers of the desk. A reader of PNG wants inflate (the packing
+         PNG and zip share - it serves Zipper too).
+      2. **SVG** - drawings as lines and curves, sharp at any size: icons, signs, charts. A
+         part of it (paths, rectangles, circles, fills, strokes) is enough for most icons.
+      3. **Fonts as outlines** (TrueType) - letters of any size, smooth at the edges, instead
+         of one size of 8 x 16 dots.
+      4. **CSS that lays things out by itself**: flex and grid, rounded corners, gradients,
+         shadows, changes that take time (transitions).
+      5. **JSON** - data between programs and for the envelope of a parcel; CSV for tables;
+         XML where others send it. Markdown for texts people write.
+      6. Sound and moving pictures as files (WAV is played already).
+- [ ] **Two computers joined by a cable.** A USB-C cable alone between two computers carries
+      nothing: both ends are hosts, and a host only asks - there must be a device to answer.
+      It works only if (a) one machine's port can be a device (a controller of that kind,
+      xDCI, on PCI - `pci` shows whether the laptop has one), or (b) the cable has a chip in
+      the middle that is a device to both ends (a "transfer cable"), or (c) both ports are
+      USB4 / Thunderbolt, which join hosts but want a driver of their own. The owner's
+      ping-pong - two relays that wait for one another - is how (b) works. **What works
+      today between two machines is the network**: a network cable from one to the other and
+      Meta Net (`serve`, `send`, `get`, `look`) - if the card is one NinuxOS drives.
+- [ ] **A phone that is only a screen.** Two programs: on a computer that runs NinuxOS the
+      phone itself (its screen drawn there, everything worked out there); on an old Android
+      phone a small program that does three things - sends where the finger is, shows the
+      picture it is sent, plays the sound. A protocol, not a platform: touch one way, picture
+      and sound the other, over the network the phone already shares by USB. For the oldest
+      phones the program must ask nothing new of them: plain Java, Android 4, no libraries,
+      pictures as JPEG (every phone unpacks those itself). Not on this PC yet: the tools that
+      build an Android program. What the phone's own radio does (calls, SMS) stays in the
+      phone - the program there would have to pass those on; that is a later question.
+
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [x] **v3.0.71** Papers only: what the owner asked for to make the project fly is written at the head of this list - Ask tied to an intelligence through a relay, an importer of source, what a page can hold, two computers joined by a cable, a phone that is only a screen.
 - [x] **v3.0.70** **Points 5 and 3 seen.** *5, the guard's refusal in a window:* a program made as one from inside the system would be (not in the Sentinel's list, marked as the user's; apps/Stranger.asmo, put in by --unknown-program) was started from the desk in a window and asked to switch the machine off: the log says `[shield] a program the Sentinel does not know asked for power ...: refused`, the program went on, the machine stayed on (test/qemu/q_v3_guard_window.txt). With the hole of identity 0 closed in v3.0.51 the guard does what it was written for. Found on the way: such a program has **no picture and no name on the desk** - an empty place that can be clicked (the kernel calls no socket of an object it does not know, so its icon is not drawn): Desk2 should draw a plain icon and the object's name itself. And a program that says it is the build's but is not in the list is not shown at all. *3, All at once 9:* with two programs open the menu came at the first right click, the screen split in nine, a click on one part made the screen whole with that program in front (test/qemu/q_v3_split9.txt). The lost first click of v3.0.32 did not show itself anywhere; taken off the list.
 - [x] **v3.0.69** **How full the battery is, on the desk's taskbar** (Desk2: `73%+` between the desktops and the clock; + = charging, red under 15%). Once a minute, between two turns of the programs, the kernel asks the object acpi `battery brief`; the answer is kept in the kernel and any program reads it with the new system function battery(). The object acpi now reads the tables and builds its tree once and keeps them (a PyTon object's state lasts between calls), so the second `battery` is quick. A machine with no battery is asked once and never again. Seen in QEMU (test/qemu/q_v3_battery_desk.txt). The old desktop does not show it.
 - [x] **v3.0.68** **exFAT and ext2 / ext3 / ext4 are read; `files get *`; the three small things.** The object lolz reads exFAT (files in a row of clusters and files linked through the table) and ext (extents with holes, the older lists of blocks, names in UTF-8), on a partition of an inner disk or on a USB stick that is one volume with no table of partitions. `files get *` brings every file of the folder we stand in. No limit of 8 MB on this path (a file up to about 256 MB, if the cabinet has the room); the old FAT32 path of `files` keeps its 8 MB and has no `get *`. Seen in QEMU: test/qemu/q_v3_ext.txt (ext4 on SATA), q_v3_exfat.txt (exFAT stick), after 32 checks under Python (test/lolz/test_lolz.py). As with NTFS, the test volumes are made by hand: **a volume Linux or Windows made itself is the real test.** The small things: `kasm` lists six suits; the heading of `files` on a FAT32 partition says partition; **the first line of the screen never was wrong** - the build writes the version into the kernel's texts (5 places); the pictures said v2.9.59 because the builds for tests were made with --keep-version.

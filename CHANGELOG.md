@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.0.71** (11 October 2026)
+  - TODO: Ask through a relay, an importer, formats for pages, two computers by a cable, a phone as a screen - written down with what is there and what each needs.
 - **v3.0.70** (11 October 2026)
   - Seen in QEMU: the guard refuses a program the Sentinel does not know that asks for power from a window; All at once 9 with a click on a part. No code changed but the test program and the build's flag for it.
 - **v3.0.69** (11 October 2026)
