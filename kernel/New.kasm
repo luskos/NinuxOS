@@ -1269,6 +1269,120 @@ paint_size:
 paint_to:
         dq 0
 
+; ---- v3.0.95: the desk first ---------------------------------------------------------------------
+; The owner: "I am tired of typing desktop." The system now starts into the desk; who wants the
+; shell leaves the desk (or presses ESC in the second the start waits); with no desk in the
+; cabinet it is the shell, as before. And from the shell the Windows key pressed twice within
+; half a second goes to the desk - twice, so that it is not done by chance; once alone it is
+; nothing (before, it put a strange letter into the line).
+; The desk that is started: Desk2 if the cabinet has it, else the usual one (`desktop`).
+; What v2.9.59 had is kept: if the desk did not get through its first 10 seconds the last time,
+; the system says so and stays in the shell.
+desk_first:                             ; stands for: call boot_desktop_ask
+        mov rcx,[rel cabinet_table]
+        cmp dword [rcx],0x4e424143
+        jnz short desk_first_out
+        test word [rcx+0xa],0x4
+        jnz near L_0b834                ; "did not get through its first 10 seconds": said there, the mark cleared
+        cmp byte [rel maint_on],0x0
+        jnz short desk_first_out
+        lea rdi,[rel desk_says_first]
+        call api_print
+        push rbx
+        mov rbx,[rel clock_ticks]
+desk_first_wait:
+        call api_poll
+        cmp rax,0x1
+        jnz short desk_first_time
+        cmp edx,0x1b
+        jz short desk_first_stay
+desk_first_time:
+        mov rax,[rel clock_ticks]
+        sub rax,rbx
+        cmp rax,100
+        jc short desk_first_wait
+        pop rbx
+        jmp short desk_go
+desk_first_stay:
+        pop rbx
+        lea rdi,[rel desk_says_stay]
+        call api_print
+desk_first_out:
+        retq
+
+desk_go:                                ; the desk runs; this comes back when it is left
+        lea rdi,[rel d_11a70]           ; (the place the shell keeps the word `desktop` in when it runs it)
+        lea rsi,[rel desk_new_name]
+        mov ecx,0x6
+desk_go_copy:
+        mov al,[rsi]
+        mov [rdi],al
+        inc rsi
+        inc rdi
+        dec ecx
+        jnz short desk_go_copy
+        lea rdi,[rel d_11a70]
+        call ob_find
+        test rax,rax
+        jz near cmd_desktop             ; no Desk2: the usual desk (and with none, the shell says so)
+        mov byte [rel desk_any],0x1
+        lea rdi,[rel d_11a70]
+        call ob_run_as_command
+        mov byte [rel desk_any],0x0
+        retq
+
+shell_line:                             ; stands for: call console_read_line (the line of the shell itself)
+        mov byte [rel desk_wanted],0x0
+        mov byte [rel shell_reading],0x1
+        call console_read_line
+        mov byte [rel shell_reading],0x0
+        cmp byte [rel desk_wanted],0x0
+        jz short shell_line_out
+        mov byte [rel desk_wanted],0x0
+        mov byte [rel d_11a20],0x0      ; what was typed so far is not a command
+        call desk_go
+        xor eax,eax
+shell_line_out:
+        retq
+
+shell_poll:                             ; stands for: call api_poll (inside console_read_line)
+        call api_poll
+        cmp rax,0x1
+        jne short shell_poll_out
+        cmp edx,0x9d                    ; the Windows key, left or right (the keyboard's table gives 0x9D for both)
+        jne short shell_poll_out
+        cmp byte [rel shell_reading],0x0
+        jz short shell_poll_none        ; a line some program asked for: the key is nothing there
+        mov rax,[rel clock_ticks]
+        mov rcx,rax
+        sub rcx,[rel shell_tap]
+        mov [rel shell_tap],rax
+        cmp rcx,50                      ; twice within half a second
+        ja short shell_poll_none
+        mov qword [rel shell_tap],0x0
+        mov byte [rel desk_wanted],0x1
+        mov eax,0x1                     ; the line ends here, as if Enter
+        mov edx,0xa
+        retq
+shell_poll_none:
+        xor eax,eax
+shell_poll_out:
+        retq
+
+desk_wanted:
+        db 0x00
+shell_reading:
+        db 0x00
+desk_new_name:
+        db 'desk2', 0
+desk_says_first:
+        db 'Starting the desk (ESC: the shell) ...', 10, 0
+desk_says_stay:
+        db 'Staying in the shell. The Windows key pressed twice goes to the desk.', 10, 0
+        align 8, db 0
+shell_tap:
+        dq 0
+
 ; ---- v3.0.28: `desk NAME` - another object as the desktop -----------------------------------
 ; The shell runs an object under the multiplexer (as task 0, with programs in windows) only when
 ; the word typed is "desktop". So that a desktop written anew can be tried beside the old one:

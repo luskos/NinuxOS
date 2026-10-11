@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.0.95** (11 October 2026)
+  - The system starts into the desk (Desk2, else the usual one; ESC within a second: the shell); from the shell the Windows key pressed twice goes to the desk. Not seen yet. The tearing of moved windows is seen mended.
 - **v3.0.94** (11 October 2026)
   - Windows are put together in memory and shown band by band whole: large windows (Studio, Interfacer) no longer show bands of the desk through them while moved - written without QEMU, to be seen. The split screen's stripes are seen gone. The owner's list in TODO is one numbered task for each thing (T01 - T65).
 - **v3.0.93** (11 October 2026)

@@ -995,7 +995,11 @@ L_08754:
 
 L_088df:
         call api_print
+%ifdef PLAIN_KERNEL
         call boot_desktop_ask
+%else
+        call near desk_first            ; v3.0.95: the desk starts first (the same 5 bytes)
+%endif
 
 L_088e9:
         mov dword [rel d_11850],0x6fc3ff
@@ -1010,7 +1014,11 @@ L_08914:
         mov dword [rel d_11850],0xececf5
         lea rdi,[rel d_11a20]
         mov esi,0x4c
+%ifdef PLAIN_KERNEL
         call console_read_line
+%else
+        call near shell_line            ; v3.0.95: the shell's own line (the same 5 bytes)
+%endif
         call shell_command
         jmp short L_088e9
 
@@ -1445,7 +1453,11 @@ L_08ef4:
 
 L_08f0c:
         call net_turn_gate
+%ifdef PLAIN_KERNEL
         call api_poll
+%else
+        call near shell_poll            ; v3.0.95: the Windows key seen while a line is typed (the same 5 bytes)
+%endif
         cmp rax,0x1
         jnz short L_08f0c
         push rdx

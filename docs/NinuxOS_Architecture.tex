@@ -1,4 +1,4 @@
-% NinuxOS_Architecture.tex - the system and the files of the project, as of v3.0.94.
+% NinuxOS_Architecture.tex - the system and the files of the project, as of v3.0.95.
 % Written anew on 10 October 2026 from the running system and its disk image; the old
 % document was lost with the disk.   pdflatex NinuxOS_Architecture.tex  (twice, for the contents)
 \documentclass[11pt,a4paper]{article}
@@ -16,7 +16,7 @@
 \setlist{itemsep=2pt,topsep=4pt}
 
 \title{NinuxOS\\[4pt]\large Architecture of the system and of the project\\[2pt]
-\normalsize project version 3.0.94 \quad (the system on the disk: the v2.9.59 kernel)}
+\normalsize project version 3.0.95 \quad (the system on the disk: the v2.9.59 kernel)}
 \author{}
 \date{10 October 2026}
 
@@ -287,6 +287,12 @@ hashed for the list, then the list is signed.
 
 % ------------------------------------------------------------------------------------------
 \section{The kernel}
+
+\noindent\emph{From v3.0.95 the system starts into the desk}: after the start it waits one second
+(ESC: the shell) and runs Desk2 if the cabinet has it, else \texttt{desktop}; if the desk did not
+live ten seconds the last time, or in maintenance mode, it stays in the shell. In the shell the
+Windows key pressed twice within half a second goes to the desk (\texttt{desk\_first},
+\texttt{shell\_line}, \texttt{shell\_poll} in \file{kernel/New.kasm}).
 
 \subsection{The parts}
 
