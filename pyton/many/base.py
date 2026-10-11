@@ -148,6 +148,7 @@ class Back:
     w = 8
     big = False
     stack_size = 0x10000
+    heap = 24000                        # bytes the full PyTon (full_rt.py) may take for its values
     prelude = ''
     builtins = {}                       # extra words of the language this machine gives: a name -> how many values
     image_name = 'seed.elf'

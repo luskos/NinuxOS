@@ -250,6 +250,7 @@ class X86:
         self.folder = 'x86_64' if bits == 64 else 'x86_32'
         self.image_name = 'seed.bin'
         self.syntaxes = SYNTAXES
+        self.heap = 24000               # bytes the full PyTon may take for its values (base.Back says the same)
 
     def qemu(self, image):
         return ['qemu-system-x86_64' if self.bits == 64 else 'qemu-system-i386', '-kernel', image, '-m', '64M']

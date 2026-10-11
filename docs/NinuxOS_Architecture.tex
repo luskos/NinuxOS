@@ -1,4 +1,4 @@
-% NinuxOS_Architecture.tex - the system and the files of the project, as of v3.0.89.
+% NinuxOS_Architecture.tex - the system and the files of the project, as of v3.0.90.
 % Written anew on 10 October 2026 from the running system and its disk image; the old
 % document was lost with the disk.   pdflatex NinuxOS_Architecture.tex  (twice, for the contents)
 \documentclass[11pt,a4paper]{article}
@@ -16,7 +16,7 @@
 \setlist{itemsep=2pt,topsep=4pt}
 
 \title{NinuxOS\\[4pt]\large Architecture of the system and of the project\\[2pt]
-\normalsize project version 3.0.89 \quad (the system on the disk: the v2.9.59 kernel)}
+\normalsize project version 3.0.90 \quad (the system on the disk: the v2.9.59 kernel)}
 \author{}
 \date{10 October 2026}
 
@@ -1109,6 +1109,33 @@ language promises); PA-RISC has multiplying and shifting by a count as such rout
 adding and one word that machine gives the language, \texttt{half(x)}. Not made: TriCore (QEMU's
 boards for it have no serial port, so nothing could be proved), RX and Hexagon (to be written from
 their makers' manuals).
+
+\subsection{The full PyTon on every machine (v3.0.90)}\label{sec:full}
+
+Low PyTon has numbers and addresses only. The full language - texts, lists, tuples, dicts - is laid
+over it by two files that know no processor, so whatever a back exists for runs it:
+
+\begin{itemize}
+\item \file{pyton/many/full\_rt.py}, in low PyTon: what a value is and what is done with one. A value
+      is a word of the machine: an odd word is a whole number ($n$ kept as $2n+1$); 0, 2, 4 are
+      \texttt{None}, \texttt{False}, \texttt{True}; any other even word is where an object lies -
+      \texttt{[kind][length]} and then the bytes of a text (kind 1), or \texttt{[room][where the
+      values lie]} of a list (2) or tuple (5), or the list of keys and the list of values of a dict
+      (3). Memory comes from \texttt{HEAP}, a piece after a piece; nothing is given back yet.
+\item \file{pyton/many/full.py}: a program of PyTon turned into low PyTon over those functions:
+      \texttt{a + b} is \texttt{rt\_add(a, b)}, \texttt{x[i]} is \texttt{rt\_getitem(x, i)}, a text is
+      made once at the start and kept in a variable, \texttt{for x in l} is a \texttt{while} over the
+      places of \texttt{l}, \texttt{print} is \texttt{rt\_show} for each value; the names of the
+      program get \texttt{u\_} in front; what stands outside functions becomes \texttt{main}.
+\end{itemize}
+
+\noindent\cmd{python pyton/py2many.py prog.py --full --target NAME} compiles such a program (and
+leaves \file{prog.low.py} beside the image). \cmd{python test/full/run\_full.py} is the proof:
+\file{pyton/examples/full/first.py} is run by real Python, walked here as low PyTon with a word of
+64, 32 and 16 bits, and started in QEMU on all 27 targets - everywhere the same 826 bytes. Not
+there yet: a collector (a program stops when its heap is full), fractions, a list made by a
+\texttt{for} in brackets, \texttt{try}; a whole number is the machine's word less one bit. The
+programs of NinuxOS itself still go through py2asm proper (x86-64), which has both.
 
 \section{What is not known yet}\label{sec:open}
 

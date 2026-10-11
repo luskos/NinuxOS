@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.0.90** (11 October 2026)
+  - The full PyTon over low PyTon: `pyton/many/full_rt.py` (values, texts, lists, tuples, dicts - in low PyTon) and `pyton/many/full.py` (PyTon -> low PyTon); `py2many.py --full`. One program of everything prints the same under real Python, walked here, and on all 27 targets in QEMU (test/full/run_full.py). No collector yet, no fractions.
 - **v3.0.89** (11 October 2026)
   - Seven more backs of py2asm for many machines: ARM9 (the older A32 instructions), MicroBlaze, Motorola 68040, SuperH SH-4, SPARC V9, DEC Alpha, PA-RISC - the seed starts on 27 targets in QEMU, each compared byte for byte. Division (and for PA-RISC multiplying and shifting) in low PyTon for the processors without such instructions. Not made: TriCore (no console in QEMU), RX and Hexagon (their manuals are wanted).
 - **v3.0.88** (11 October 2026)

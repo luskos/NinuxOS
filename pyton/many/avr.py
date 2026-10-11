@@ -40,6 +40,7 @@ def __getc():
 
 class Avr:
     w = 2
+    heap = 3500                         # of its 8 KB of memory, for the values of the full PyTon
     image_name = 'seed.bin'
     prelude = PRELUDE
     builtins = {}

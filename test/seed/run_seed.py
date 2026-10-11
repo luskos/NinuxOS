@@ -37,7 +37,7 @@ def find(exe):
     return None
 
 
-def talk(cmd, seconds=40, slow=False):
+def talk(cmd, seconds=40, slow=False, typed=None, done=b'The machine stops.'):
     """QEMU started with its serial line on a socket; the lines typed one by one; all it wrote.
     slow: letter by letter - for a port that keeps few letters and drops the rest (SuperH's keeps 16)"""
     s = socket.socket()
@@ -60,7 +60,7 @@ def talk(cmd, seconds=40, slow=False):
             return got, 'QEMU did not open its serial line: ' + proc.stderr.read().decode('latin-1')[:300]
         c.settimeout(0.5)
         end = time.time() + seconds
-        todo = list(TYPED)
+        todo = list(TYPED if typed is None else typed)
         prompts = 0
         while time.time() < end:
             try:
@@ -70,7 +70,7 @@ def talk(cmd, seconds=40, slow=False):
             except OSError:
                 break
             got += part
-            if b'The machine stops.' in got:
+            if any(d in got for d in ((done,) if isinstance(done, bytes) else done)):
                 time.sleep(0.3)
                 try:
                     got += c.recv(4096)
