@@ -18,3 +18,5 @@ pyton/examples/dialects/out/
 *.pyton.py
 test/qemu/out_all/
 test/lolz/*.img
+
+build/syntax/

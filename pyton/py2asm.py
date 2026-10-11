@@ -3,6 +3,8 @@
 #
 #   python pyton/py2asm.py prog.py                       -> prog.asm, a Windows program (to try the language)
 #        nasm -f bin -I pyton/ prog.asm -o prog.exe
+#   python pyton/py2asm.py prog.py --syntax all          -> also prog.fasm.asm, prog.masm.asm, prog.gas-att.s ...
+#        the same program written for YASM, FASM, MASM and GNU as (Intel and AT&T): pyton/asm2many.py
 #   python pyton/py2asm.py prog.py --target ninux --name NAME
 #        nasm -f bin -I pyton/ prog.asm -o NAME.asmo     -> an ASMO v4 object (see platform_ninux.inc)
 #
@@ -1174,6 +1176,8 @@ def main():
     ap.add_argument('--target', choices=['win64', 'ninux'], default='win64')
     ap.add_argument('--name', help='the name of the object (ninux); default: the file name')
     ap.add_argument('--encoding', help='how texts are stored; default utf-8 (win64), cp1251 (ninux)')
+    ap.add_argument('--syntax', help='also write the program for another assembler: yasm, fasm, masm, gas-intel, gas-att, '
+                                     'or all (pyton/asm2many.py); NASM\'s text is always written, and is the one proved')
     a = ap.parse_args()
     c = Compiler(a.target, a.encoding or ('cp1251' if a.target == 'ninux' else 'utf-8'))
     c.object_name = a.name or os.path.splitext(os.path.basename(a.source))[0].lower()
@@ -1188,6 +1192,14 @@ def main():
     with open(out, 'w', newline='\n') as f:
         f.write(text)
     print('py2asm: %s -> %s (%d functions)' % (a.source, out, len(c.done)))
+    if a.syntax:
+        import asm2many
+        wanted = asm2many.SYNTAXES if a.syntax == 'all' else tuple(a.syntax.split(','))
+        try:
+            for syntax, name, doubts in asm2many.convert(out, wanted, check=True):
+                print('py2asm: %-10s %s' % (syntax, name))
+        except asm2many.Wrong as e:
+            sys.exit('py2asm: ' + str(e))
 
 
 if __name__ == '__main__':

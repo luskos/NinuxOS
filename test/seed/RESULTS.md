@@ -1,4 +1,4 @@
-# The seed of the kernel on every machine (version 3.0.81)
+# The seed of the kernel on every machine (version 3.0.82)
 
 Made by `python test/seed/run_seed.py`: compiled, started in QEMU, typed to, and what it wrote compared
 with what the same steps write when walked on this machine.

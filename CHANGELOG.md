@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.0.82** (11 October 2026)
+  - `pyton/asm2many.py` and `py2asm --syntax`: a compiled program written for YASM, FASM, MASM, GNU as Intel and GNU as AT&T. Six programs read and written back for NASM give the same bytes (test/syntax/run_syntax.py). The other assemblers are not on this machine: their texts are unproved.
 - **v3.0.81** (11 October 2026)
   - Backs for ARM Cortex-M3 (Thumb-2), Xtensa and AVR: the seed of the kernel now starts on all ten processors of the list (twelve targets), each compared byte for byte in QEMU. A section of the LaTeX document and of OPISANIE.md on the road to other processors.
 - **v3.0.80** (11 October 2026)
