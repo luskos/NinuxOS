@@ -20,3 +20,5 @@ test/qemu/out_all/
 test/lolz/*.img
 
 build/syntax/
+build/seed/**/*.o
+build/seed/**/*.pe
