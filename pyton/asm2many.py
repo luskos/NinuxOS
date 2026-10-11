@@ -425,7 +425,7 @@ class Writer:
             if o[0] == 'reg':
                 out.append(o[1])
             elif o[0] == 'mem':
-                if jump and o[1] is None and (self.masm or self.syntax == 'gas-intel'):
+                if jump and o[1] is None and (self.masm or self.syntax in ('gas-intel', 'fasm')):
                     o = (o[0], self.p.bits // 8) + o[2:]
                 out.append(self.mem_intel(o))
             else:
@@ -641,7 +641,8 @@ def tool(name):
     p = shutil.which(name)
     if p:
         return p
-    for d in (os.environ.get('MSYS_BIN', ''), r'C:\msys64\mingw64\bin', r'C:\msys64\ucrt64\bin', r'C:\fasm', r'C:\Program Files\fasm'):
+    for d in (os.environ.get('MSYS_BIN', ''), r'C:\msys64\mingw64\bin', r'C:\msys64\ucrt64\bin', r'C:\fasm', r'C:\Program Files\fasm',
+              os.environ.get('FASM_DIR', ''), os.path.join(HERE, '..', '..', 'FASM', 'win')):
         if d and os.path.exists(os.path.join(d, name + '.exe')):
             return os.path.join(d, name + '.exe')
     return None

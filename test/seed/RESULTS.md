@@ -1,16 +1,16 @@
-# The seed of the kernel on every machine (version 3.0.83)
+# The seed of the kernel on every machine (version 3.0.84)
 
 Made by `python test/seed/run_seed.py`: compiled, started in QEMU, typed to, and what it wrote compared
 with what the same steps write when walked on this machine.
 
 - **x86_64** (x86-64, a word of 64 bits): ok - 8336 bytes of image, 2233 bytes said, the same as expected
   - the text for yasm: ok - assembled by its own assembler, started, said the same
-  - the text for fasm: its assembler is not on this machine
+  - the text for fasm: ok - assembled by its own assembler, started, said the same
   - the text for gas-intel: ok - assembled by its own assembler, started, said the same
   - the text for gas-att: ok - assembled by its own assembler, started, said the same
 - **x86_32** (x86-32, a word of 32 bits): ok - 6738 bytes of image, 2233 bytes said, the same as expected
   - the text for yasm: ok - assembled by its own assembler, started, said the same
-  - the text for fasm: its assembler is not on this machine
+  - the text for fasm: ok - assembled by its own assembler, started, said the same
   - the text for gas-intel: ok - assembled by its own assembler, started, said the same
   - the text for gas-att: ok - assembled by its own assembler, started, said the same
 - **riscv64** (RISC-V 64, a word of 64 bits): ok - 12720 bytes of image, 2239 bytes said, the same as expected

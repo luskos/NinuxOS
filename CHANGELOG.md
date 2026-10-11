@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.0.84** (11 October 2026)
+  - The text for FASM assembled by flat assembler 1.73.35: the x86 seed starts, two Windows programs print the same, four objects assemble. A size on calls and jumps through memory for FASM. Only MASM's text is still unproved.
 - **v3.0.83** (11 October 2026)
   - The texts for YASM, GNU as Intel and GNU as AT&T assembled by those assemblers: the x86 seed (64 and 32 bits) starts from each and says the same; two Windows programs run and print the same; four NinuxOS objects assemble. `.fill` -> `.rept` where GNU as needs it. FASM and MASM not yet on the machine.
 - **v3.0.82** (11 October 2026)

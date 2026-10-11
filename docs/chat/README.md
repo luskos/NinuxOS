@@ -1,9 +1,9 @@
 # The conversation
 
-`2026-10-11_recovery_to_v3.0.83.zip` is the export of the Claude Code session in which NinuxOS
+`2026-10-11_recovery_to_v3.0.84.zip` is the export of the Claude Code session in which NinuxOS
 v2.9.59 was brought back and v3 was started: the whole transcript with every command that was
 run and its output. It is the record of how each file of this project was made. It ends shortly
-before v3.0.83 was committed. One file holds the whole conversation; a later export replaces it
+before v3.0.84 was committed. One file holds the whole conversation; a later export replaces it
 (the older ones stay in the history of git).
 
 In short, in the order it happened:
@@ -115,6 +115,7 @@ In short, in the order it happened:
 88. v3.0.81: the seed of the kernel on ARM Cortex-M, Xtensa and AVR too: all ten processors of the owner's list (twelve targets) compiled, started in QEMU and compared byte for byte
 89. v3.0.82: py2asm --syntax: a program of NinuxOS written for YASM, FASM, MASM and GNU as (Intel and AT&T) too - pyton/asm2many.py reads NASM's opened text and writes the others; the reading proved by assembling it back to the same bytes
 90. v3.0.83: the texts for YASM and GNU as (Intel and AT&T) tried with those assemblers: the x86 seed starts from each, two Windows programs run and print the same, four objects of NinuxOS assemble; FASM and MASM still not on this machine
+91. v3.0.84: the text for FASM tried with flat assembler 1.73.35: the x86 seed starts from it, two Windows programs run and print the same, four objects assemble; of the five texts only MASM is left unproved
 
 The transcript holds what was on the screen of this PC during the work (paths, the account name,
 the identity of the test machine). Keep the repository private.
