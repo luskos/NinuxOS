@@ -1992,6 +1992,7 @@ def _usbc():
     hosts = 0
     devices = 0
     usb4 = 0
+    debug = 0
     print("What could join this machine to another one:")
     for bus in range(16):
         for dev in range(32):
@@ -2022,6 +2023,10 @@ def _usbc():
                         if (prog >> 4) < 4:
                             n = names[prog >> 4]
                         print("  a host controller, " + n + " (" + where + ")")
+                        if (prog >> 4) == 3:
+                            if _xhci_debug(pci):
+                                debug = debug + 1
+                                print("    - it has the debug capability: on one port it can be a DEVICE to another host")
                 elif cls == 0x0880 and vendor == 0x8086:
                     usb4 = usb4 + 1
                     print("  a Thunderbolt controller (" + where + ")")
@@ -2039,9 +2044,35 @@ def _usbc():
     ucsi = _devices(0xA00CD041, "PNP0CA0")
     if len(ucsi) > 0:
         print("  the firmware manages the USB-C ports (UCSI, " + _path(ucsi[0]) + "): it can be asked to swap the roles")
-    if devices == 0 and usb4 == 0:
+    if devices == 0 and usb4 == 0 and debug > 0:
+        print("No controller made to be a device - but the host controller's debug capability can stand in for one:")
+        print("with it this machine answers as a plain device with one pipe each way (a USB 3 cable from A to A, or a")
+        print("USB-C cable where the ports allow it). The driver for that is not written yet.")
+    elif devices == 0 and usb4 == 0:
         print("No controller here can be a device: over a plain USB cable this machine can only ask, never answer.")
         print("Two such machines are joined by a network cable, or by a USB cable with a chip in its middle.")
     else:
         print("This machine can be the answering side of a USB cable - the driver for that is not written yet.")
+
+
+def _xhci_debug(pci):
+    """does this xHCI controller have the debug capability (number 10 in its list of extras)"""
+    base = hw(7, pci | 0x10, 32, 0)
+    where = base & 0xFFFFFFF0
+    if (base & 6) == 4:
+        where = where | (hw(7, pci | 0x14, 32, 0) << 32)
+    if where == 0 or (base & 1):
+        return 0
+    at = (hw(5, where + 0x10, 32, 0) >> 16) * 4
+    n = 0
+    while at != 0 and n < 64:
+        v = hw(5, where + at, 32, 0)
+        if (v & 255) == 10:
+            return 1
+        step = (v >> 8) & 255
+        if step == 0:
+            break
+        at = at + step * 4
+        n = n + 1
+    return 0
 

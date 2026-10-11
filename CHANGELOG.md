@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.0.73** (11 October 2026)
+  - `usbc` looks for the xHCI debug capability - the host controller's own way to be a device to another host.
 - **v3.0.72** (11 October 2026)
   - `usbc`: the USB controllers by kind, UCSI, the network cards - what could join this machine to another.
 - **v3.0.71** (11 October 2026)

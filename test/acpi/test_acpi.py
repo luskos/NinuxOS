@@ -170,7 +170,7 @@ def tables_from_log(log):
     return [bytes(t) for t in out]
 
 
-def say(words, tables, ec=None, pci=None):
+def say(words, tables, ec=None, pci=None, mem=None):
     """what `acpi WORDS` prints, as a list of lines"""
     lines = []
     ec = ec or {}
@@ -194,6 +194,8 @@ def say(words, tables, ec=None, pci=None):
             return 0
         if what == 7 and pci is not None:
             return pci.get(a, 0xFFFFFFFF if (a & 0xFF) == 0 else 0)
+        if what == 5 and mem is not None:
+            return mem.get(a, 0)
         if what in (3, 5, 7):
             return 0
         return 0
@@ -218,9 +220,9 @@ def main():
         return 0
     bad = 0
 
-    def check(words, want, ec=None, pci=None):
+    def check(words, want, ec=None, pci=None, mem=None):
         nonlocal bad
-        got = say(words, tables, ec, pci)
+        got = say(words, tables, ec, pci, mem)
         ok = all(any(w in line for line in got) for w in want)
         print('%-34s %s' % (words, 'ok' if ok else 'WRONG'))
         if not ok:
@@ -248,6 +250,9 @@ def main():
                (2 << 16): 0x816810EC, (2 << 16) | 8: 0x02000015, (2 << 16) | 12: 0})
     check('usbc', ['can be a DEVICE', 'can be the answering side'],
           pci={0: 0x12348086, 8: 0x06000000, 12: 0x00800000, (1 << 8): 0xA1308086, (1 << 8) | 8: 0x0C03FE31, (1 << 8) | 12: 0})
+    check('usbc', ['it has the debug capability', 'can stand in for one'],
+          pci={0: 0x12348086, 8: 0x06000000, 12: 0, (20 << 11): 0xA12F8086, (20 << 11) | 8: 0x0C033031, (20 << 11) | 12: 0, (20 << 11) | 0x10: 0xF0000004, (20 << 11) | 0x14: 0},
+          mem={0xF0000010: 0x02000000, 0xF0000800: 0x00000401, 0xF0000810: 0x0000000A})
     check('battery brief', ['brief 73 130'])                                 # 73 %, charging (2), on the mains (128)
     print('%d wrong' % bad)
     return 1 if bad else 0
