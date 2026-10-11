@@ -1,0 +1,11 @@
+# q_v3_i2c.txt - v3.0.66: `acpi i2c`, `acpi touch`, `wifi` in the system (the made table describes a touchpad on I2C)
+qemu -smp 2 -m 512M -acpitable file=test/acpi/battery.aml
+waitlog [chain] the system started 90
+wait 1
+type acpi i2c
+wait 12
+type acpi touch
+wait 12
+type wifi
+wait 12
+snap i01_i2c

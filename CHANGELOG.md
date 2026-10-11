@@ -3,6 +3,11 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.0.66** (11 October 2026) - the object acpi; seen in QEMU as far as QEMU can show
+  - `acpi i2c`: the touchpads on I2C the tables describe - address, controller, interrupt,
+    where each describes itself. `acpi touch`: the first one asked through its DesignWare
+    controller (never run against a real one). `wifi`: which Wi-Fi card, which firmware it
+    wants - no driver.
 - **v3.0.65** (11 October 2026) - a part of the kernel written in PyTon; seen in QEMU
   - **`battery`**: how full, charging or not, mAh / mWh, volts, the mains, the lid - by running
     the machine's own ACPI methods. The reader of ACPI's byte code is the object `acpi`

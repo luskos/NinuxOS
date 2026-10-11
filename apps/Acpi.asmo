@@ -6,6 +6,8 @@
 #   battery                 how full the battery is, charging or not, on mains or not, the lid
 #   acpi run PATH [N ...]   run a method (or read a name) and say what comes back
 #   acpi names [PART]       the names the tables declare (those that hold PART)
+#   acpi i2c                the touchpads and touch screens on I2C: where each stands
+#   acpi touch              the first of them asked, through its I2C controller, what it is
 #   acpi dump               the tables into the serial log, in hex
 #
 # What a laptop has beside the PCI bus is described by its firmware as a program in a byte code
@@ -37,8 +39,14 @@ def main():
             _names(what[5:].strip())
         elif what[0:3] == "run":
             _run(what[3:].strip())
+        elif what == "i2c":
+            _i2c(0)
+        elif what == "touch":
+            _i2c(1)
+        elif what == "wifi":
+            _wifi()
         else:
-            print("acpi devices | acpi run PATH [N ...] | acpi names [PART] | acpi dump | battery")
+            print("acpi devices | acpi i2c | acpi touch | acpi wifi | acpi run PATH [N ...] | acpi names [PART] | acpi dump | battery")
     except ValueError:
         print("acpi: stopped - " + G_ERR)
     return 0
@@ -1653,3 +1661,272 @@ def _battery():
                     print("The lid is closed.")
         except ValueError:
             print("The lid could not be asked - " + G_ERR)
+
+
+# ---- touchpads on I2C ----------------------------------------------------------------------------
+# A touchpad of the newer kind is a HID device (the same reports a USB mouse sends) on an I2C
+# bus. The tables say where: the device's _CRS names the I2C controller, the address on its bus
+# and the interrupt; its _DSM gives the register where the device describes itself. The
+# controller is a device on PCI (Intel's are of Synopsys DesignWare make) reached through
+# memory. `acpi i2c` says all that; `acpi touch` talks to the first device: it asks for the
+# 30 bytes in which it describes itself.
+# Written by the book (ACPI 6, "HID over I2C" 1.0, the DesignWare registers) and tried only on
+# tables made by hand: no machine with such a touchpad has been before it yet.
+
+def _word(b, i):
+    if i + 1 < len(b):
+        return b[i] | (b[i + 1] << 8)
+    return 0
+
+
+def _resources(buf):
+    """a device's _CRS read: [bus address, speed, the controller's name, interrupt, a GPIO pin, its chip]"""
+    out = [-1, 0, "", -1, -1, ""]
+    b = buf[1]
+    i = 0
+    while i < len(b):
+        tag = b[i]
+        if tag & 0x80:
+            n = _word(b, i + 1)
+            if tag == 0x8E and b[i + 5] == 1:
+                out[1] = _word(b, i + 12) | (_word(b, i + 14) << 16)
+                out[0] = _word(b, i + 16)
+                j = i + 12 + _word(b, i + 10)
+                name = ""
+                while j < i + 3 + n and b[j] != 0:
+                    name = name + chr(b[j])
+                    j = j + 1
+                out[2] = name
+            elif tag == 0x8C:
+                out[4] = _word(b, i + _word(b, i + 14))
+                j = i + _word(b, i + 17)
+                name = ""
+                while j < i + 3 + n and b[j] != 0:
+                    name = name + chr(b[j])
+                    j = j + 1
+                out[5] = name
+            elif tag == 0x89:
+                out[3] = _word(b, i + 5) | (_word(b, i + 7) << 16)
+            i = i + 3 + n
+        else:
+            if (tag >> 3) == 0x0F:
+                break
+            if (tag >> 3) == 4:
+                mask = _word(b, i + 1)
+                irq = 0
+                while irq < 16:
+                    if (mask >> irq) & 1:
+                        out[3] = irq
+                    irq = irq + 1
+            i = i + 1 + (tag & 7)
+    return out
+
+
+def _hid_register(dev):
+    """the device's _DSM asked where it describes itself (function 1 of HID over I2C); -1: it does not say"""
+    k = _child(dev, "_DSM")
+    if k < 0:
+        return -1
+    uuid = [3, [0xF7, 0xF6, 0xDF, 0x3C, 0x67, 0x42, 0x55, 0x45, 0xAD, 0x05, 0xB3, 0x0A, 0x3D, 0x89, 0x38, 0xDE]]
+    v = _call(k, [uuid, [1, 1], [1, 1], [4, []]])
+    if v[0] == 1:
+        return v[1]
+    return -1
+
+
+def _controller(name):
+    """the I2C controller named in the tables: [its node, its place on PCI, where its registers are]"""
+    k = _lookup(name)
+    if k < 0:
+        return [-1, 0, 0]
+    adr = 0
+    a = _child(k, "_ADR")
+    if a >= 0:
+        adr = _int(_read(a))
+    pci = (((adr >> 16) & 31) << 11) | ((adr & 7) << 8)
+    base = hw(7, pci | 0x10, 32, 0)
+    where = base & 0xFFFFFFF0
+    if (base & 6) == 4:
+        where = where | (hw(7, pci | 0x14, 32, 0) << 32)
+    return [k, pci, where]
+
+
+def _i2c_wait(base, bit, want):
+    """wait for a bit of the controller's state; 0: it did not come"""
+    n = 0
+    while n < 300:
+        s = hw(5, base + 0x70, 32, 0)
+        if ((s >> bit) & 1) == want:
+            return 1
+        if hw(5, base + 0x34, 32, 0) & 0x40:
+            return 0
+        hw(11, 1, 0, 0)
+        n = n + 1
+    return 0
+
+
+def _i2c_ask(base, addr, out, count):
+    """write the bytes `out` to the device at `addr`, then read `count` bytes from it; None: no answer"""
+    hw(6, base + 0x6C, 32, 0)
+    hw(11, 2, 0, 0)
+    hw(6, base + 0x00, 32, 0x65)
+    hw(6, base + 0x04, 32, addr)
+    hw(6, base + 0x30, 32, 0)
+    hw(6, base + 0x6C, 32, 1)
+    hw(5, base + 0x40, 32, 0)
+    i = 0
+    while i < len(out):
+        v = out[i]
+        if count == 0 and i == len(out) - 1:
+            v = v | 0x200
+        if _i2c_wait(base, 1, 1) == 0:
+            return None
+        hw(6, base + 0x10, 32, v)
+        i = i + 1
+    got = []
+    i = 0
+    while i < count:
+        v = 0x100
+        if i == 0 and len(out) > 0:
+            v = v | 0x400
+        if i == count - 1:
+            v = v | 0x200
+        if _i2c_wait(base, 1, 1) == 0:
+            return None
+        hw(6, base + 0x10, 32, v)
+        if _i2c_wait(base, 3, 1) == 0:
+            return None
+        got.append(hw(5, base + 0x10, 32, 0) & 255)
+        i = i + 1
+    _i2c_wait(base, 0, 0)
+    hw(6, base + 0x6C, 32, 0)
+    return got
+
+
+def _i2c(talk):
+    global G_ERR
+    devs = _devices(0x500CD041, "PNP0C50")
+    if len(devs) == 0:
+        print("This machine describes no touchpad or touch screen on I2C.")
+        return
+    for d in devs:
+        name = _path(d)
+        try:
+            hid = ""
+            h = _child(d, "_HID")
+            if h >= 0 and N_A[h][0] == 2:
+                hid = " (" + N_A[h][1] + ")"
+            sta = _method(d, "_STA", [])
+            there = "there"
+            if sta is not None and (_int(sta) & 1) == 0:
+                there = "NOT fitted, the firmware says"
+            crs = _method(d, "_CRS", [])
+            if crs is None or crs[0] != 3:
+                print(name + hid + ": " + there + "; it does not say where it stands.")
+                continue
+            r = _resources(crs)
+            reg = _hid_register(d)
+            print(name + hid + ": " + there)
+            print("  at address 0x" + _hex(r[0]) + " of the I2C controller " + r[2] + ", " + str(r[1] // 1000) + " kHz")
+            if reg >= 0:
+                print("  it describes itself at register 0x" + _hex(reg))
+            if r[4] >= 0:
+                print("  its interrupt: pin " + str(r[4]) + " of " + r[5])
+            elif r[3] >= 0:
+                print("  its interrupt: " + str(r[3]))
+            c = _controller(r[2])
+            if c[0] < 0:
+                print("  that controller is not in the tables.")
+                continue
+            ident = hw(7, c[1], 32, 0)
+            print("  the controller: PCI device " + str((c[1] >> 11) & 31) + "." + str((c[1] >> 8) & 7)
+                  + ", " + _hex(ident & 0xFFFF) + ":" + _hex((ident >> 16) & 0xFFFF) + ", its registers at 0x" + _hex(c[2]))
+            if talk == 0:
+                continue
+            if c[2] == 0 or (ident & 0xFFFF) == 0xFFFF or reg < 0 or r[0] < 0:
+                print("  it cannot be talked to: the controller is not there, or the place is not told.")
+                continue
+            kind = hw(5, c[2] + 0xFC, 32, 0)
+            if kind != 0x44570140:
+                hw(6, c[2] + 0x204, 32, 0)              # Intel's controllers: out of reset first
+                hw(6, c[2] + 0x204, 32, 3)
+                hw(11, 5, 0, 0)
+                kind = hw(5, c[2] + 0xFC, 32, 0)
+            if kind != 0x44570140:
+                print("  the controller is not of the kind this knows (it says 0x" + _hex(kind) + ").")
+                continue
+            got = _i2c_ask(c[2], r[0], [reg & 255, (reg >> 8) & 255], 30)
+            if got is None:
+                print("  the device does not answer on the bus.")
+                continue
+            print("  it answers: HID " + _hex(_word(got, 2)) + ", vendor " + _hex(_word(got, 20)) + ", product "
+                  + _hex(_word(got, 22)) + "; its reports are " + str(_word(got, 10)) + " bytes, described in "
+                  + str(_word(got, 4)) + " bytes")
+            cmd = _word(got, 16)
+            _i2c_ask(c[2], r[0], [cmd & 255, cmd >> 8, 0x00, 0x08], 0)        # power on
+            hw(11, 20, 0, 0)
+            rep = _i2c_ask(c[2], r[0], [], _word(got, 10))
+            if rep is not None:
+                line = "  a report:"
+                i = 0
+                while i < len(rep) and i < 16:
+                    line = line + " " + _hex(rep[i])
+                    i = i + 1
+                print(line)
+            return
+        except ValueError:
+            print(name + ": it could not be asked - " + G_ERR)
+
+
+# ---- which Wi-Fi card ----------------------------------------------------------------------------
+# No driver: this only finds the card on the PCI bus and says what a driver for it would need.
+
+def _wifi():
+    names = [[0x8086, 0x24FD, "Intel Wireless-AC 8265", "iwlwifi-8265"], [0x8086, 0x24F3, "Intel Wireless-AC 8260", "iwlwifi-8000C"],
+             [0x8086, 0x3165, "Intel Wireless-AC 3165", "iwlwifi-7265D"], [0x8086, 0x3166, "Intel Wireless-AC 3165", "iwlwifi-7265D"],
+             [0x8086, 0x24FB, "Intel Wireless-AC 3168", "iwlwifi-3168"], [0x8086, 0x095A, "Intel Wireless-AC 7265", "iwlwifi-7265D"],
+             [0x8086, 0x095B, "Intel Wireless-AC 7265", "iwlwifi-7265D"], [0x8086, 0x08B1, "Intel Wireless-AC 7260", "iwlwifi-7260"],
+             [0x8086, 0x2526, "Intel Wireless-AC 9260", "iwlwifi-9260"], [0x8086, 0x2723, "Intel Wi-Fi 6 AX200", "iwlwifi-cc-a0"],
+             [0x8086, 0x2725, "Intel Wi-Fi 6E AX210", "iwlwifi-ty-a0"], [0x8086, 0xA370, "Intel Wireless-AC 9560", "iwlwifi-9000"],
+             [0x8086, 0x9DF0, "Intel Wireless-AC 9560", "iwlwifi-9000"], [0x10EC, 0xC821, "Realtek RTL8821CE", "rtw8821c"],
+             [0x10EC, 0x8821, "Realtek RTL8821AE", "rtl8821ae"], [0x10EC, 0xB822, "Realtek RTL8822BE", "rtw8822b"],
+             [0x10EC, 0xC822, "Realtek RTL8822CE", "rtw8822c"], [0x10EC, 0xB723, "Realtek RTL8723BE", "rtl8723be"],
+             [0x10EC, 0xD723, "Realtek RTL8723DE", "rtw8723d"], [0x10EC, 0x8179, "Realtek RTL8188EE", "rtl8188ee"],
+             [0x10EC, 0x8852, "Realtek RTL8852AE", "rtw8852a"], [0x168C, 0x003E, "Qualcomm Atheros QCA6174", "ath10k QCA6174"],
+             [0x168C, 0x0042, "Qualcomm Atheros QCA9377", "ath10k QCA9377"], [0x168C, 0x0036, "Qualcomm Atheros AR9565", ""],
+             [0x168C, 0x0032, "Qualcomm Atheros AR9485", ""], [0x14E4, 0x43A0, "Broadcom BCM4360", ""],
+             [0x14E4, 0x4365, "Broadcom BCM43142", ""], [0x14E4, 0x43B1, "Broadcom BCM4352", ""],
+             [0x14C3, 0x7961, "MediaTek MT7921", "mt7961"]]
+    found = 0
+    for bus in range(16):
+        for dev in range(32):
+            for fn in range(8):
+                pci = (bus << 16) | (dev << 11) | (fn << 8)
+                ident = hw(7, pci, 32, 0)
+                if (ident & 0xFFFF) == 0xFFFF or ident == 0:
+                    if fn == 0:
+                        break
+                    continue
+                kind = hw(7, pci | 8, 32, 0) >> 16
+                if kind == 0x0280:
+                    found = found + 1
+                    vendor = ident & 0xFFFF
+                    device = (ident >> 16) & 0xFFFF
+                    what = "a card this does not know by name"
+                    files = ""
+                    for n in names:
+                        if n[0] == vendor and n[1] == device:
+                            what = n[2]
+                            files = n[3]
+                    print("Wi-Fi: " + what + " (" + _hex(vendor) + ":" + _hex(device) + ") at PCI " + str(bus) + "." + str(dev) + "." + str(fn))
+                    if files != "":
+                        print("  its maker's firmware: " + files + " (a file the card must be handed before it does anything)")
+                    else:
+                        print("  needs no firmware file, or it is not known here.")
+                if fn == 0 and ((hw(7, pci | 12, 32, 0) >> 16) & 0x80) == 0:
+                    break
+    if found == 0:
+        print("No Wi-Fi card answers on the PCI bus (one on USB would not be seen here).")
+    print("NinuxOS has no driver for Wi-Fi yet: it wants that firmware carried as an object, the card's own")
+    print("commands, the 802.11 frames, and joining a network (WPA2). The wired network and a phone on USB work.")
+

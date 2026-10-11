@@ -188,6 +188,11 @@ shell_more:                             ; rbx = the word, r12 = what follows it
         call same_word_any_case
         test eax,eax
         jnz near battery_command
+        lea rsi,[rel wifi_word]
+        mov rdi,rbx
+        call same_word_any_case
+        test eax,eax
+        jnz near wifi_command
         mov byte [rel desk_any],0x0     ; v3.0.46: a word that begins with "desk" (desk2 ...) names a
         mov eax,[rbx]                   ; desk: it is run the way `desktop` is, under the multiplexer
         or eax,0x20202020
@@ -2687,6 +2692,9 @@ aml_says_nl:
 battery_command:
         lea r12,[rel battery_word]
         jmp near acpi_command
+wifi_command:                           ; v3.0.66: which Wi-Fi card (the object acpi is asked "wifi")
+        lea r12,[rel wifi_word]
+        jmp near acpi_command
 
 hw_run:                                 ; r12 = what was asked; acpi_dsdt is found already
         mov [rel hw_text],r12
@@ -3020,6 +3028,8 @@ hw_object:
         db 'acpi', 0
 battery_word:
         db 'battery', 0
+wifi_word:
+        db 'wifi', 0
 hw_says_none:
         db 'The object `acpi` (the reader of ACPI) is not in the cabinet, or the Sentinel does not know it.', 10, 0
 

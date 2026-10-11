@@ -137,7 +137,23 @@ def battery_table():
     bat1 = bat1.replace(b'\x12', b'\x12', 1)
     ac = device('AC', name('_HID', text('ACPI0003')) + method('_PSR', 0, ret(num(1))))
     lid = device('LID0', name('_HID', eisa('PNP0C0D')) + method('_LID', 0, ret(b'\x01')))
-    body = scope(b'\\' + seg('_SB'), ec + bat0 + bat1 + ac + lid)
+    # a touchpad on I2C, the way a laptop's tables describe one
+    source = b'\\_SB.I2C1\0'
+    serial = bytes([2, 0, 1, 2, 0, 0, 1, 6, 0]) + struct.pack('<IH', 400000, 0x15) + source
+    gpio_src = b'\\_SB.GPO1\0'
+    gpio = bytes([1, 0, 0, 0, 0x18, 0, 0, 0, 0, 0, 0]) + struct.pack('<H', 23) + bytes([0]) + struct.pack('<H', 25) + struct.pack('<HH', 0, 0) + struct.pack('<H', 0x1B) + gpio_src
+    crs = bytes([0x8E]) + struct.pack('<H', len(serial)) + serial + bytes([0x8C]) + struct.pack('<H', len(gpio)) + gpio + bytes([0x79, 0])
+    uuid = bytes([0xF7, 0xF6, 0xDF, 0x3C, 0x67, 0x42, 0x55, 0x45, 0xAD, 0x05, 0xB3, 0x0A, 0x3D, 0x89, 0x38, 0xDE])
+    buffer = lambda data: b'\x11' + pkg(num(len(data)) + data)
+    tpd = device('TPD0', b''.join([
+        name('_HID', text('ELAN0611')),
+        name('_CID', eisa('PNP0C50')),
+        method('_STA', 0, ret(num(0x0F))),
+        name('_CRS', buffer(crs)),
+        method('_DSM', 4, if_(b'\x93' + ARG[0] + buffer(uuid), if_(b'\x93' + ARG[2] + num(1), ret(num(0x20)))) + ret(buffer(b'\0'))),
+    ]))
+    i2c = device('I2C1', name('_ADR', num(0x00150001)) + tpd)
+    body = scope(b'\\' + seg('_SB'), ec + bat0 + bat1 + ac + lid + i2c)
     head = bytearray(b'SSDT' + struct.pack('<I', 36 + len(body)) + bytes([2, 0]) + b'NINUX ' + b'BATTERY ' + struct.pack('<I', 1) + b'NNX ' + struct.pack('<I', 1))
     table = head + body
     table[9] = (-sum(table)) & 255
@@ -154,7 +170,7 @@ def tables_from_log(log):
     return [bytes(t) for t in out]
 
 
-def say(words, tables, ec=None):
+def say(words, tables, ec=None, pci=None):
     """what `acpi WORDS` prints, as a list of lines"""
     lines = []
     ec = ec or {}
@@ -173,6 +189,8 @@ def say(words, tables, ec=None):
         if what == 10:
             ec[a] = b
             return 0
+        if what == 7 and pci is not None:
+            return pci.get(a, 0xFFFFFFFF if (a & 0xFF) == 0 else 0)
         if what in (3, 5, 7):
             return 0
         return 0
@@ -197,9 +215,9 @@ def main():
         return 0
     bad = 0
 
-    def check(words, want, ec=None):
+    def check(words, want, ec=None, pci=None):
         nonlocal bad
-        got = say(words, tables, ec)
+        got = say(words, tables, ec, pci)
         ok = all(any(w in line for line in got) for w in want)
         print('%-34s %s' % (words, 'ok' if ok else 'WRONG'))
         if not ok:
@@ -217,6 +235,11 @@ def main():
     check('run \\_SB.HPET._STA', ['='])
     check('run \\_SB.LNKA._STA', ['='])
     check('run \\_SB.LNKA._CRS', ['Buffer('])
+    check('i2c', ['TPD0 (ELAN0611): there', 'at address 0x15 of the I2C controller \\_SB.I2C1, 400 kHz', 'at register 0x20', 'pin 27 of \\_SB.GPO1', 'PCI device 21.1'])
+    check('touch', ['it cannot be talked to'])
+    check('wifi', ['Intel Wireless-AC 8265 (8086:24FD) at PCI 3.0.0', 'iwlwifi-8265'],
+          pci={0: 0x12348086, 8: 0x06000000, 12: 0, (3 << 16): 0x24FD8086, (3 << 16) | 8: 0x02800078, (3 << 16) | 12: 0})
+    check('wifi', ['No Wi-Fi card answers'], pci={})
     print('%d wrong' % bad)
     return 1 if bad else 0
 

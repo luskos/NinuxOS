@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.0.65 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.0.66 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -306,7 +306,29 @@ code (AML), and nothing in NinuxOS ran that. So the order is:
       fields of its region are reached.
 - [ ] **5. The battery**: _STA, _BIF or _BIX (what it is), _BST (how full, charging or not);
       `battery` in the shell, a number on the taskbar of the desk; the lid.
-- [ ] **6. The touchpad on I2C**: where it is (_CRS: which controller, which address, which
+- [ ] **6, v3.0.66 - begun, NOT a working touchpad.** In the object acpi (PyTon):
+      - `acpi i2c` - every touchpad or touch screen on I2C the tables describe: is it fitted
+        (_STA), its address on the bus, the speed, which controller, its interrupt (a GPIO pin
+        or a number), the register where it describes itself (its _DSM is run), and the
+        controller's place on PCI, its maker and where its registers are. Tried under Python
+        and in QEMU against a table made by hand (an ELAN touchpad as laptops describe one).
+      - `acpi touch` - talks to the first one: takes the controller out of reset, checks it is
+        of DesignWare make, asks the device for the 30 bytes in which it describes itself,
+        switches it on, reads one report. **Written by the book and never run against a real
+        controller**: QEMU has none and the owner's Y520 has no touchpad fitted. On a machine
+        that has one, its answer says whether the talking works.
+      - Not written: the pointer following the reports (the object would have to be run at
+        every tick and keep what it knows between runs; the reports are a HID mouse's, which
+        the kernel reads already for USB), the interrupt instead of asking, more than one
+        controller kind.
+- [ ] **7, v3.0.66 - only the finding.** `wifi` says which card is on the PCI bus (30 known
+      by name: Intel, Realtek, Qualcomm, Broadcom, MediaTek) and which firmware file its maker
+      asks for. **No driver.** It is the biggest piece of all 13 and cannot be tried in QEMU
+      (it has no Wi-Fi card); it wants: the firmware carried as an object and loaded into the
+      card, the card's own commands (different for every maker), 802.11 frames, scanning,
+      joining with WPA2 (its four messages, AES-CCMP). First the owner's card must be known:
+      `wifi` on the laptop.
+- [ ] 6. (as planned) **The touchpad on I2C**: where it is (_CRS: which controller, which address, which
       interrupt), a driver for the I2C controller (Intel LPSS, DesignWare), HID over I2C -
       the reports are the same as a USB mouse's, and usb_mouse_report already reads those.
 - [ ] **7. Wi-Fi**: the biggest and the last. The card is on PCI; it wants the maker's
