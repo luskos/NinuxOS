@@ -1,0 +1,1655 @@
+# acpi.py - the reader of ACPI's own code (AML), in PyTon (NinuxOS v3.0.65).
+#
+# A part of the system: the kernel runs this object itself, in ring 0 (kernel/New.kasm, hw_run),
+# and hands it hw(what, a, b, c) - ports, memory, the embedded controller, the tables.
+#
+#   battery                 how full the battery is, charging or not, on mains or not, the lid
+#   acpi run PATH [N ...]   run a method (or read a name) and say what comes back
+#   acpi names [PART]       the names the tables declare (those that hold PART)
+#   acpi dump               the tables into the serial log, in hex
+#
+# What a laptop has beside the PCI bus is described by its firmware as a program in a byte code
+# (AML) in the tables DSDT and SSDT: a tree of names (devices, methods, values, and fields that
+# lie in memory, at ports, in a device's settings or in the embedded controller). To ask the
+# battery how full it is its method _BST has to be run. This reads the tables into a tree and
+# runs methods: numbers, texts, buffers, packages; locals and arguments; If / Else / While /
+# Return; arithmetic and comparing; Store to a name, a local or a field; calls of other methods.
+#
+# A value is always a list  [kind, what]:  [0] nothing, [1, number], [2, text], [3, bytes],
+# [4, elements] a package, [5, list, index] a place in a buffer or a package, [6, name] a name
+# kept unresolved inside a package, [7, node] a named thing itself.
+# Whole numbers are 62 bits here (PyTon's are 63), 32 when the DSDT says revision 1.
+#
+# main comes first and the helpers begin with _ : the first function without one is the socket
+# the kernel calls.
+
+
+def main():
+    global G_ERR
+    what = _asked()
+    _load()
+    try:
+        if what == "battery":
+            _battery()
+        elif what == "dump":
+            _dump()
+        elif what[0:5] == "names":
+            _names(what[5:].strip())
+        elif what[0:3] == "run":
+            _run(what[3:].strip())
+        else:
+            print("acpi devices | acpi run PATH [N ...] | acpi names [PART] | acpi dump | battery")
+    except ValueError:
+        print("acpi: stopped - " + G_ERR)
+    return 0
+
+
+# ---- the tables ---------------------------------------------------------------------------------
+
+def _asked():
+    s = ""
+    i = 0
+    while True:
+        c = hw(12, i, 0, 0)
+        if c == 0:
+            break
+        s = s + chr(c)
+        i = i + 1
+    return s.strip()
+
+
+def _load():
+    """every table's code into T, one after another; then the tree of names"""
+    global T, MASK, G_P, G_ERR, G_RET, G_BRK, G_DEPTH, G_LOCALS, G_ARGS, G_STEPS
+    global N_NAME, N_PARENT, N_KIND, N_A, N_B, N_C, N_D, N_KIDS
+    T = []
+    G_P = 0
+    G_ERR = ""
+    G_RET = None
+    G_BRK = 0
+    G_DEPTH = 0
+    G_STEPS = 0
+    G_LOCALS = [None, None, None, None, None, None, None, None]
+    G_ARGS = [None, None, None, None, None, None, None]
+    N_NAME = ["\\"]
+    N_PARENT = [0]
+    N_KIND = [0]
+    N_A = [0]
+    N_B = [0]
+    N_C = [0]
+    N_D = [0]
+    N_KIDS = [[]]
+    MASK = 0xFFFFFFFF
+    if hw(2, 0, 8, 0) >= 2:
+        MASK = (1 << 62) - 1
+    for s in ["_GPE", "_PR_", "_SB_", "_SI_", "_TZ_"]:
+        _new(0, s, 0)
+    k = _new(0, "_OS_", 2)
+    N_A[k] = [2, "Microsoft Windows NT"]
+    k = _new(0, "_REV", 2)
+    N_A[k] = [1, 2]
+    _new(0, "_GL_", 6)
+    n = hw(0, 0, 0, 0)
+    spans = []
+    for t in range(n):
+        size = hw(1, t, 0, 0)
+        start = len(T)
+        i = 36
+        while i < size:
+            T.append(hw(2, t, i, 0))
+            i = i + 1
+        spans.append([start, len(T)])
+    for sp in spans:
+        try:
+            _block(sp[0], sp[1], 0)
+        except ValueError:
+            print("acpi: a table was read only in part - " + G_ERR)
+        G_RET = None
+        G_BRK = 0
+
+
+def _dump():
+    n = hw(0, 0, 0, 0)
+    for t in range(n):
+        size = hw(1, t, 0, 0)
+        log("[acpi-table] " + str(t) + " " + str(size))
+        i = 0
+        while i < size:
+            line = ""
+            j = 0
+            while j < 48 and i + j < size:
+                b = hw(2, t, i + j, 0)
+                line = line + "0123456789abcdef"[b // 16] + "0123456789abcdef"[b % 16]
+                j = j + 1
+            log("[acpi-hex] " + line)
+            i = i + 48
+    print(str(n) + " table(s) written to the serial log.")
+
+
+# ---- the tree of names ---------------------------------------------------------------------------
+# kinds: 0 a scope or device, 1 a method (A, B = where its code begins and ends, C = arguments),
+# 2 a name (A = its value), 3 a region (A = which space, B = where, C = how long),
+# 4 a field (A = its region, B = bit, C = bits, D = how it is reached),
+# 5 a field behind an index (A = the index field, B = the data field, C = bit, D = bits),
+# 6 a mutex or an event, 7 a field of a buffer (A = the buffer's value, B = bit, C = bits),
+# 8 another name for a thing (A = the thing)
+
+def _new(parent, name, kind):
+    N_NAME.append(name)
+    N_PARENT.append(parent)
+    N_KIND.append(kind)
+    N_A.append(0)
+    N_B.append(0)
+    N_C.append(0)
+    N_D.append(0)
+    N_KIDS.append([])
+    k = len(N_NAME) - 1
+    N_KIDS[parent].append(k)
+    return k
+
+
+def _child(node, seg):
+    for k in N_KIDS[node]:
+        if N_NAME[k] == seg:
+            return k
+    return -1
+
+
+def _seg(p):
+    return chr(T[p]) + chr(T[p + 1]) + chr(T[p + 2]) + chr(T[p + 3])
+
+
+def _namestr(p):
+    """the name at p: [from the root, steps up, its parts]"""
+    global G_P
+    absolute = 0
+    ups = 0
+    while T[p] == 92 or T[p] == 94:
+        if T[p] == 92:
+            absolute = 1
+        else:
+            ups = ups + 1
+        p = p + 1
+    c = T[p]
+    segs = []
+    if c == 0:
+        p = p + 1
+    elif c == 0x2E:
+        segs = [_seg(p + 1), _seg(p + 5)]
+        p = p + 9
+    elif c == 0x2F:
+        n = T[p + 1]
+        for i in range(n):
+            segs.append(_seg(p + 2 + 4 * i))
+        p = p + 2 + 4 * n
+    else:
+        segs = [_seg(p)]
+        p = p + 4
+    G_P = p
+    return [absolute, ups, segs]
+
+
+def _start(scope, nm):
+    cur = scope
+    if nm[0] == 1:
+        cur = 0
+    for i in range(nm[1]):
+        if cur != 0:
+            cur = N_PARENT[cur]
+    return cur
+
+
+def _find(scope, nm):
+    """the node a name means, -1: none. One part alone is looked for upwards."""
+    cur = _start(scope, nm)
+    segs = nm[2]
+    if len(segs) == 0:
+        return cur
+    if nm[0] == 0 and nm[1] == 0 and len(segs) == 1:
+        while True:
+            k = _child(cur, segs[0])
+            if k >= 0:
+                return _real(k)
+            if cur == 0:
+                return -1
+            cur = N_PARENT[cur]
+    for s in segs:
+        k = _child(cur, s)
+        if k < 0:
+            return -1
+        cur = _real(k)
+    return cur
+
+
+def _real(k):
+    while N_KIND[k] == 8:
+        k = N_A[k]
+    return k
+
+
+def _declare(scope, nm, kind):
+    cur = _start(scope, nm)
+    segs = nm[2]
+    if len(segs) == 0:
+        return cur
+    for i in range(len(segs) - 1):
+        k = _child(cur, segs[i])
+        if k < 0:
+            k = _new(cur, segs[i], 0)
+        cur = _real(k)
+    k = _child(cur, segs[len(segs) - 1])
+    if k >= 0:
+        N_KIND[k] = kind
+        return k
+    return _new(cur, segs[len(segs) - 1], kind)
+
+
+def _path(k):
+    s = ""
+    while k != 0:
+        s = "." + N_NAME[k] + s
+        k = N_PARENT[k]
+    if s == "":
+        return "\\"
+    return "\\" + s[1:]
+
+
+def _names(part):
+    kinds = ["scope ", "method", "name  ", "region", "field ", "field ", "mutex ", "field ", "alias "]
+    shown = 0
+    for k in range(1, len(N_NAME)):
+        p = _path(k)
+        if part == "" or part in p:
+            if shown < 400:
+                print("  " + kinds[N_KIND[k]] + "  " + p)
+            shown = shown + 1
+    print(str(shown) + " of " + str(len(N_NAME) - 1) + " names.")
+
+
+# ---- lengths ------------------------------------------------------------------------------------
+
+def _pkglen(p):
+    """the length written at p: where what it measures ends; G_P = after the length itself"""
+    global G_P
+    b0 = T[p]
+    n = b0 >> 6
+    if n == 0:
+        G_P = p + 1
+        return p + (b0 & 63)
+    v = b0 & 15
+    sh = 4
+    for i in range(n):
+        v = v | (T[p + 1 + i] << sh)
+        sh = sh + 8
+    G_P = p + 1 + n
+    return p + v
+
+
+def _pkgval(p):
+    """a number written the way lengths are (the width of a field)"""
+    return _pkglen(p) - p
+
+
+# ---- values --------------------------------------------------------------------------------------
+
+def _fail(text):
+    global G_ERR
+    G_ERR = text
+    raise ValueError(text)
+
+
+def _int(v):
+    k = v[0]
+    if k == 1:
+        return v[1]
+    if k == 2:
+        return _text_int(v[1])
+    if k == 3:
+        n = 0
+        sh = 0
+        i = 0
+        b = v[1]
+        while i < len(b) and i < 7:
+            n = n | (b[i] << sh)
+            sh = sh + 8
+            i = i + 1
+        return n & MASK
+    if k == 5:
+        return _int(_deref(v))
+    return 0
+
+
+def _text_int(s):
+    s = s.strip()
+    base = 10
+    i = 0
+    if s[0:2] == "0x" or s[0:2] == "0X":
+        base = 16
+        i = 2
+    n = 0
+    while i < len(s):
+        c = ord(s[i])
+        d = -1
+        if c >= 48 and c <= 57:
+            d = c - 48
+        elif c >= 65 and c <= 70:
+            d = c - 55
+        elif c >= 97 and c <= 102:
+            d = c - 87
+        if d < 0 or d >= base:
+            break
+        n = (n * base + d) & MASK
+        i = i + 1
+    return n
+
+
+def _bytes_of(v):
+    k = v[0]
+    if k == 3:
+        return v[1]
+    if k == 2:
+        out = []
+        for ch in v[1]:
+            out.append(ord(ch))
+        out.append(0)
+        return out
+    n = _int(v)
+    out = []
+    width = 8
+    if MASK == 0xFFFFFFFF:
+        width = 4
+    for i in range(width):
+        out.append(n & 255)
+        n = n >> 8
+    return out
+
+
+def _text_of(v):
+    k = v[0]
+    if k == 2:
+        return v[1]
+    if k == 3:
+        s = ""
+        for b in v[1]:
+            if b == 0:
+                break
+            s = s + chr(b)
+        return s
+    return str(_int(v))
+
+
+def _hex(n):
+    s = ""
+    if n == 0:
+        return "0"
+    while n > 0:
+        s = "0123456789ABCDEF"[n & 15] + s
+        n = n >> 4
+    return s
+
+
+def _copy(v):
+    k = v[0]
+    if k == 3 or k == 4:
+        out = []
+        for x in v[1]:
+            out.append(x)
+        return [k, out]
+    return v
+
+
+def _deref(v):
+    if v[0] == 5:
+        box = v[1]
+        i = v[2]
+        if box[0] == 3:
+            if i < len(box[1]):
+                return [1, box[1][i]]
+            return [1, 0]
+        if box[0] == 2:
+            if i < len(box[1]):
+                return [1, ord(box[1][i])]
+            return [1, 0]
+        if i < len(box[1]):
+            e = box[1][i]
+            if e[0] == 6:
+                k = _find(e[2], e[1])
+                if k >= 0:
+                    return _read(k)
+            return e
+        return [0]
+    if v[0] == 7:
+        return _read(v[1])
+    return v
+
+
+def _show(v, depth):
+    k = v[0]
+    if k == 0:
+        return "(nothing)"
+    if k == 1:
+        return str(v[1]) + " (0x" + _hex(v[1]) + ")"
+    if k == 2:
+        return '"' + v[1] + '"'
+    if k == 3:
+        s = "Buffer(" + str(len(v[1])) + ")"
+        i = 0
+        while i < len(v[1]) and i < 24:
+            s = s + " " + _hex(v[1][i])
+            i = i + 1
+        return s
+    if k == 4:
+        if depth > 2:
+            return "Package(" + str(len(v[1])) + ")"
+        s = "Package(" + str(len(v[1])) + ") ["
+        i = 0
+        for e in v[1]:
+            if i > 0:
+                s = s + ", "
+            if e[0] == 6:
+                s = s + "name"
+            else:
+                s = s + _show(e, depth + 1)
+            i = i + 1
+        return s + "]"
+    if k == 7:
+        return "the thing " + _path(v[1])
+    return "(a place)"
+
+
+# ---- fields: memory, ports, a device's settings, the embedded controller -----------------------
+
+def _region_addr(region, byte):
+    return N_B[region] + byte
+
+
+def _pci_of(region):
+    """where on the PCI bus the device stands whose settings this region is"""
+    dev = N_PARENT[region]
+    adr = 0
+    k = _child(dev, "_ADR")
+    if k >= 0:
+        adr = _int(_read(k))
+    bus = 0
+    up = dev
+    while up != 0:
+        b = _child(up, "_BBN")
+        if b >= 0:
+            bus = _int(_read(b))
+            break
+        up = N_PARENT[up]
+    return (bus << 16) | (((adr >> 16) & 31) << 11) | ((adr & 7) << 8)
+
+
+def _unit_read(region, byte, w):
+    space = N_A[region]
+    if space == 3:
+        v = hw(9, _region_addr(region, byte), 0, 0)
+        if v < 0:
+            _fail("the embedded controller does not answer")
+        return v
+    if space == 1:
+        return hw(3, _region_addr(region, byte), w, 0)
+    if space == 0:
+        return hw(5, _region_addr(region, byte), w, 0)
+    if space == 2:
+        return hw(7, _pci_of(region) | _region_addr(region, byte), w, 0)
+    _fail("a field lies in a kind of place this cannot reach (space " + str(space) + ")")
+    return 0
+
+
+def _unit_write(region, byte, w, v):
+    space = N_A[region]
+    if space == 3:
+        if hw(10, _region_addr(region, byte), v & 255, 0) < 0:
+            _fail("the embedded controller does not answer")
+    elif space == 1:
+        hw(4, _region_addr(region, byte), w, v)
+    elif space == 0:
+        hw(6, _region_addr(region, byte), w, v)
+    elif space == 2:
+        hw(8, _pci_of(region) | _region_addr(region, byte), w, v)
+    else:
+        _fail("a field lies in a kind of place this cannot reach (space " + str(space) + ")")
+
+
+def _width(region, how):
+    if N_A[region] == 3:
+        return 8
+    a = how & 15
+    if a == 2:
+        return 16
+    if a == 3:
+        return 32
+    if a == 4:
+        return 32
+    return 8
+
+
+def _field_bytes(region, bit, bits, how):
+    """the bytes that hold a field, read unit by unit: [first byte's number, the bytes]"""
+    w = _width(region, how)
+    first = bit // w
+    last = (bit + bits - 1) // w
+    out = []
+    u = first
+    while u <= last:
+        x = _unit_read(region, u * w // 8, w)
+        for i in range(w // 8):
+            out.append(x & 255)
+            x = x >> 8
+        u = u + 1
+    return [first * w // 8, out]
+
+
+def _bits_get(data, bit, bits):
+    """`bits` bits from bit `bit` of a list of bytes: a number, or the bytes if it is too wide"""
+    if bits > 62 or (MASK == 0xFFFFFFFF and bits > 32):
+        out = []
+        n = (bits + 7) // 8
+        for i in range(n):
+            out.append(_bits_get(data, bit + 8 * i, 8)[1])
+        return [3, out]
+    v = 0
+    for i in range(bits):
+        b = bit + i
+        if (b >> 3) < len(data):
+            if (data[b >> 3] >> (b & 7)) & 1:
+                v = v | (1 << i)
+    return [1, v]
+
+
+def _bits_put(data, bit, bits, value):
+    src = None
+    n = 0
+    if value[0] == 3 or value[0] == 2:
+        src = _bytes_of(value)
+    else:
+        n = _int(value)
+    for i in range(bits):
+        one = 0
+        if src is None:
+            if i < 62:
+                one = (n >> i) & 1
+        elif (i >> 3) < len(src):
+            one = (src[i >> 3] >> (i & 7)) & 1
+        b = bit + i
+        if (b >> 3) < len(data):
+            if one:
+                data[b >> 3] = data[b >> 3] | (1 << (b & 7))
+            else:
+                data[b >> 3] = data[b >> 3] & (255 - (1 << (b & 7)))
+
+
+def _field_read(k):
+    region = N_A[k]
+    got = _field_bytes(region, N_B[k], N_C[k], N_D[k])
+    return _bits_get(got[1], N_B[k] - got[0] * 8, N_C[k])
+
+
+def _field_write(k, value):
+    region = N_A[k]
+    w = _width(region, N_D[k])
+    bit = N_B[k]
+    bits = N_C[k]
+    first = bit // w
+    last = (bit + bits - 1) // w
+    whole = (bit % w == 0) and (bits % w == 0)
+    data = []
+    if whole:
+        for i in range((last - first + 1) * w // 8):
+            data.append(0)
+    else:
+        data = _field_bytes(region, bit, bits, N_D[k])[1]
+    _bits_put(data, bit - first * w, bits, value)
+    u = first
+    i = 0
+    while u <= last:
+        x = 0
+        for j in range(w // 8):
+            x = x | (data[i + j] << (8 * j))
+        _unit_write(region, u * w // 8, w, x)
+        i = i + w // 8
+        u = u + 1
+
+
+def _read(k):
+    """the value of a named thing"""
+    k = _real(k)
+    kind = N_KIND[k]
+    if kind == 2:
+        return N_A[k]
+    if kind == 4:
+        return _field_read(k)
+    if kind == 5:
+        w = 8
+        byte = N_C[k] // 8
+        n = (N_C[k] % 8 + N_D[k] + 7) // 8
+        data = []
+        for i in range(n):
+            _write(N_A[k], [1, byte + i])
+            data.append(_int(_read(N_B[k])) & 255)
+        return _bits_get(data, N_C[k] % 8, N_D[k])
+    if kind == 7:
+        return _bits_get(N_A[k][1], N_B[k], N_C[k])
+    if kind == 1:
+        return _call(k, [])
+    return [7, k]
+
+
+def _write(k, value):
+    k = _real(k)
+    kind = N_KIND[k]
+    if kind == 2:
+        old = N_A[k]
+        if old[0] == 1 and value[0] != 1:
+            N_A[k] = [1, _int(value)]
+        elif old[0] == 3 and value[0] == 1:
+            _bits_put(old[1], 0, len(old[1]) * 8, value)
+        else:
+            N_A[k] = _copy(value)
+    elif kind == 4:
+        _field_write(k, value)
+    elif kind == 5:
+        byte = N_C[k] // 8
+        n = (N_C[k] % 8 + N_D[k] + 7) // 8
+        data = []
+        for i in range(n):
+            _write(N_A[k], [1, byte + i])
+            data.append(_int(_read(N_B[k])) & 255)
+        _bits_put(data, N_C[k] % 8, N_D[k], value)
+        for i in range(n):
+            _write(N_A[k], [1, byte + i])
+            _write(N_B[k], [1, data[i]])
+    elif kind == 7:
+        _bits_put(N_A[k][1], N_B[k], N_C[k], value)
+    elif kind == 0 or kind == 6 or kind == 3:
+        pass
+    else:
+        _fail("a value was stored into " + _path(k) + ", which holds none")
+
+
+# ---- running the code ----------------------------------------------------------------------------
+
+def _block(p, end, scope):
+    """the terms from p to end, one after another, in the scope `scope`"""
+    global G_P
+    while p < end and G_RET is None and G_BRK == 0:
+        _term(p, scope)
+        p = G_P
+    G_P = end
+
+
+def _call(k, args):
+    global G_LOCALS, G_ARGS, G_RET, G_BRK, G_DEPTH, G_P
+    if G_DEPTH > 48:
+        _fail("methods call one another too deep")
+    keep_l = G_LOCALS
+    keep_a = G_ARGS
+    keep_p = G_P
+    count = len(N_NAME)
+    G_LOCALS = [None, None, None, None, None, None, None, None]
+    G_ARGS = [None, None, None, None, None, None, None]
+    for i in range(len(args)):
+        if i < 7:
+            G_ARGS[i] = args[i]
+    G_DEPTH = G_DEPTH + 1
+    _block(N_A[k], N_B[k], k)
+    G_DEPTH = G_DEPTH - 1
+    out = G_RET
+    if out is None:
+        out = [0]
+    G_RET = None
+    G_BRK = 0
+    # what the method declared for itself is gone with it
+    while len(N_NAME) > count:
+        last = len(N_NAME) - 1
+        kids = N_KIDS[N_PARENT[last]]
+        if len(kids) > 0 and kids[len(kids) - 1] == last:
+            kids.pop()
+        N_NAME.pop()
+        N_PARENT.pop()
+        N_KIND.pop()
+        N_A.pop()
+        N_B.pop()
+        N_C.pop()
+        N_D.pop()
+        N_KIDS.pop()
+    G_LOCALS = keep_l
+    G_ARGS = keep_a
+    G_P = keep_p
+    return out
+
+
+def _is_name(c):
+    return c == 92 or c == 94 or c == 95 or c == 0x2E or c == 0x2F or (c >= 65 and c <= 90)
+
+
+def _value(p, scope):
+    """the term at p as a value that can be used (a place is looked into)"""
+    v = _term(p, scope)
+    if v is None:
+        return [0]
+    return v
+
+
+def _number(p, scope):
+    return _int(_value(p, scope))
+
+
+def _target(p, scope, value):
+    """store `value` into what stands at p (a name, a local, an argument, a place, nothing)"""
+    global G_P
+    c = T[p]
+    if c == 0:
+        G_P = p + 1
+        return
+    if c >= 0x60 and c <= 0x67:
+        G_LOCALS[c - 0x60] = _copy(value)
+        G_P = p + 1
+        return
+    if c >= 0x68 and c <= 0x6E:
+        old = G_ARGS[c - 0x68]
+        if old is not None and old[0] == 5:
+            _put(old, value)
+        else:
+            G_ARGS[c - 0x68] = _copy(value)
+        G_P = p + 1
+        return
+    if c == 0x5B and T[p + 1] == 0x31:
+        G_P = p + 2
+        return
+    if _is_name(c):
+        nm = _namestr(p)
+        k = _find(scope, nm)
+        if k < 0:
+            _fail("a value is stored into a name that is not there: " + ".".join(nm[2]))
+        _write(k, value)
+        return
+    ref = _term(p, scope)
+    if ref is not None:
+        _put(ref, value)
+
+
+def _put(ref, value):
+    if ref[0] == 5:
+        box = ref[1]
+        i = ref[2]
+        if i < len(box[1]):
+            if box[0] == 3:
+                box[1][i] = _int(value) & 255
+            elif box[0] == 4:
+                box[1][i] = _copy(value)
+    elif ref[0] == 7:
+        _write(ref[1], value)
+
+
+def _super(p, scope):
+    """what stands at p as a thing to act on: [what, which] - 1 a local, 2 an argument, 3 a node, 4 a place"""
+    global G_P
+    c = T[p]
+    if c >= 0x60 and c <= 0x67:
+        G_P = p + 1
+        return [1, c - 0x60]
+    if c >= 0x68 and c <= 0x6E:
+        G_P = p + 1
+        return [2, c - 0x68]
+    if _is_name(c):
+        nm = _namestr(p)
+        return [3, _find(scope, nm)]
+    return [4, _term(p, scope)]
+
+
+def _super_get(s):
+    if s[0] == 1:
+        v = G_LOCALS[s[1]]
+    elif s[0] == 2:
+        v = G_ARGS[s[1]]
+    elif s[0] == 3:
+        if s[1] < 0:
+            return [0]
+        return _read(s[1])
+    else:
+        v = s[1]
+        if v is not None:
+            v = _deref(v)
+    if v is None:
+        return [0]
+    return v
+
+
+def _super_set(s, value):
+    if s[0] == 1:
+        G_LOCALS[s[1]] = value
+    elif s[0] == 2:
+        G_ARGS[s[1]] = value
+    elif s[0] == 3:
+        if s[1] >= 0:
+            _write(s[1], value)
+    elif s[1] is not None:
+        _put(s[1], value)
+
+
+def _two(p, scope, op):
+    """an operation on two numbers with a place for the result"""
+    a = _number(p, scope)
+    b = _number(G_P, scope)
+    if op == 0x72:
+        r = a + b
+    elif op == 0x74:
+        r = a - b
+    elif op == 0x77:
+        r = a * b
+    elif op == 0x79:
+        r = 0
+        if b < 62:
+            r = a << b
+    elif op == 0x7A:
+        r = 0
+        if b < 62:
+            r = a >> b
+    elif op == 0x7B:
+        r = a & b
+    elif op == 0x7C:
+        r = MASK - (a & b)
+    elif op == 0x7D:
+        r = a | b
+    elif op == 0x7E:
+        r = MASK - (a | b)
+    elif op == 0x7F:
+        r = a ^ b
+    else:
+        if b == 0:
+            _fail("a number is divided by nothing")
+        r = a % b
+    v = [1, r & MASK]
+    _target(G_P, scope, v)
+    return v
+
+
+def _same(a, b, op):
+    """compare two values: 0x93 the same, 0x94 the first greater, 0x95 the first less"""
+    if a[0] == 2 or a[0] == 3:
+        x = _bytes_of(a)
+        y = _bytes_of(b)
+        if a[0] == 2:
+            x = x[0:len(x) - 1]
+            if b[0] == 2:
+                y = y[0:len(y) - 1]
+        i = 0
+        while i < len(x) and i < len(y):
+            if x[i] != y[i]:
+                if op == 0x93:
+                    return 0
+                if op == 0x94:
+                    return 1 if x[i] > y[i] else 0
+                return 1 if x[i] < y[i] else 0
+            i = i + 1
+        if op == 0x93:
+            return 1 if len(x) == len(y) else 0
+        if op == 0x94:
+            return 1 if len(x) > len(y) else 0
+        return 1 if len(x) < len(y) else 0
+    x = _int(a)
+    y = _int(b)
+    if op == 0x93:
+        return 1 if x == y else 0
+    if op == 0x94:
+        return 1 if x > y else 0
+    return 1 if x < y else 0
+
+
+def _fields(p, end, scope, region, how, index, data):
+    """the list of fields at p: each a name and a width, with gaps between"""
+    global G_P
+    bit = 0
+    while p < end:
+        c = T[p]
+        if c == 0:
+            bit = bit + _pkgval(p + 1)
+            p = G_P
+        elif c == 1:
+            how = (how & 0xF0) | (T[p + 1] & 15)
+            p = p + 3
+        elif c == 2:
+            if T[p + 1] == 0x11:
+                p = _pkglen(p + 2)
+            else:
+                _namestr(p + 1)
+                p = G_P
+        elif c == 3:
+            p = p + 4
+        else:
+            name = _seg(p)
+            bits = _pkgval(p + 4)
+            p = G_P
+            k = _child(scope, name)
+            if k < 0:
+                k = _new(scope, name, 4)
+            if index >= 0:
+                N_KIND[k] = 5
+                N_A[k] = index
+                N_B[k] = data
+                N_C[k] = bit
+                N_D[k] = bits
+            else:
+                N_KIND[k] = 4
+                N_A[k] = region
+                N_B[k] = bit
+                N_C[k] = bits
+                N_D[k] = how
+            bit = bit + bits
+    G_P = end
+
+
+def _buffer_field(p, scope, bits, in_bits):
+    """CreateByteField and its kin: a name for some bits of a buffer"""
+    global G_P
+    buf = _value(p, scope)
+    i = _number(G_P, scope)
+    nm = _namestr(G_P)
+    after = G_P
+    k = _declare(scope, nm, 7)
+    if buf[0] != 3:
+        buf = [3, _bytes_of(buf)]
+    N_A[k] = buf
+    N_B[k] = i if in_bits else i * 8
+    N_C[k] = bits
+    G_P = after
+    return None
+
+
+def _term(p, scope):
+    """run the term at p; G_P = after it. What it is worth comes back (None: nothing)."""
+    global G_P, G_RET, G_BRK, G_STEPS
+    G_STEPS = G_STEPS + 1
+    if G_STEPS > 400000:
+        _fail("the code ran too long (a loop that does not end?)")
+    c = T[p]
+    # ---- numbers, texts, buffers, packages
+    if c == 0x00:
+        G_P = p + 1
+        return [1, 0]
+    if c == 0x01:
+        G_P = p + 1
+        return [1, 1]
+    if c == 0xFF:
+        G_P = p + 1
+        return [1, MASK]
+    if c == 0x0A:
+        G_P = p + 2
+        return [1, T[p + 1]]
+    if c == 0x0B:
+        G_P = p + 3
+        return [1, T[p + 1] | (T[p + 2] << 8)]
+    if c == 0x0C:
+        G_P = p + 5
+        return [1, T[p + 1] | (T[p + 2] << 8) | (T[p + 3] << 16) | (T[p + 4] << 24)]
+    if c == 0x0E:
+        n = 0
+        for i in range(7):
+            n = n | (T[p + 1 + i] << (8 * i))
+        n = n | ((T[p + 8] & 63) << 56)
+        G_P = p + 9
+        return [1, n & MASK]
+    if c == 0x0D:
+        s = ""
+        p = p + 1
+        while T[p] != 0:
+            s = s + chr(T[p])
+            p = p + 1
+        G_P = p + 1
+        return [2, s]
+    if c == 0x11:
+        end = _pkglen(p + 1)
+        size = _number(G_P, scope)
+        out = []
+        q = G_P
+        for i in range(size):
+            if q < end:
+                out.append(T[q])
+                q = q + 1
+            else:
+                out.append(0)
+        G_P = end
+        return [3, out]
+    if c == 0x12 or c == 0x13:
+        end = _pkglen(p + 1)
+        if c == 0x12:
+            count = T[G_P]
+            q = G_P + 1
+        else:
+            count = _number(G_P, scope)
+            q = G_P
+        out = []
+        while q < end and len(out) < count:
+            if _is_name(T[q]):
+                nm = _namestr(q)
+                out.append([6, nm, scope])
+            else:
+                out.append(_value(q, scope))
+            q = G_P
+        while len(out) < count:
+            out.append([0])
+        G_P = end
+        return [4, out]
+    # ---- locals and arguments
+    if c >= 0x60 and c <= 0x67:
+        G_P = p + 1
+        v = G_LOCALS[c - 0x60]
+        if v is None:
+            return [0]
+        return v
+    if c >= 0x68 and c <= 0x6E:
+        G_P = p + 1
+        v = G_ARGS[c - 0x68]
+        if v is None:
+            return [0]
+        return v
+    # ---- names: a value, or a call
+    if _is_name(c):
+        nm = _namestr(p)
+        k = _find(scope, nm)
+        if k < 0:
+            segs = nm[2]
+            if len(segs) == 1 and segs[0] == "_OSI":
+                s = _text_of(_value(G_P, scope))
+                if s[0:7] == "Windows":
+                    return [1, MASK]
+                return [1, 0]
+            _fail("a name is used that is not there: " + ".".join(segs))
+        if N_KIND[k] == 1:
+            args = []
+            q = G_P
+            for i in range(N_C[k]):
+                args.append(_value(q, scope))
+                q = G_P
+            v = _call(k, args)
+            G_P = q
+            return v
+        return _read(k)
+    # ---- declarations
+    if c == 0x08:
+        nm = _namestr(p + 1)
+        v = _value(G_P, scope)
+        after = G_P
+        k = _declare(scope, nm, 2)
+        N_A[k] = v
+        G_P = after
+        return None
+    if c == 0x10:
+        end = _pkglen(p + 1)
+        nm = _namestr(G_P)
+        q = G_P
+        k = _find(scope, nm)
+        if k < 0:
+            k = _declare(scope, nm, 0)
+        _block(q, end, k)
+        G_P = end
+        return None
+    if c == 0x14:
+        end = _pkglen(p + 1)
+        nm = _namestr(G_P)
+        k = _declare(scope, nm, 1)
+        N_C[k] = T[G_P] & 7
+        N_A[k] = G_P + 1
+        N_B[k] = end
+        G_P = end
+        return None
+    if c == 0x06:
+        a = _namestr(p + 1)
+        b = _namestr(G_P)
+        after = G_P
+        src = _find(scope, a)
+        if src >= 0:
+            k = _declare(scope, b, 8)
+            N_A[k] = src
+        G_P = after
+        return None
+    if c == 0x15:
+        _namestr(p + 1)
+        G_P = G_P + 2
+        return None
+    if c == 0x5B:
+        return _long(p, scope)
+    # ---- storing and arithmetic
+    if c == 0x70:
+        v = _value(p + 1, scope)
+        if v[0] == 5:
+            v = _deref(v)
+        _target(G_P, scope, v)
+        return v
+    if c == 0x71:
+        s = _super(p + 1, scope)
+        if s[0] == 3:
+            return [7, s[1]]
+        return _super_get(s)
+    if c == 0x72 or c == 0x74 or c == 0x77 or (c >= 0x79 and c <= 0x7F) or c == 0x85:
+        return _two(p + 1, scope, c)
+    if c == 0x73:
+        a = _value(p + 1, scope)
+        b = _value(G_P, scope)
+        if a[0] == 2:
+            v = [2, a[1] + _text_of(b)]
+        else:
+            x = _bytes_of(a)
+            y = _bytes_of(b)
+            out = []
+            for e in x:
+                out.append(e)
+            for e in y:
+                out.append(e)
+            v = [3, out]
+        _target(G_P, scope, v)
+        return v
+    if c == 0x75 or c == 0x76:
+        s = _super(p + 1, scope)
+        after = G_P
+        n = _int(_super_get(s))
+        if c == 0x75:
+            n = (n + 1) & MASK
+        else:
+            n = (n - 1) & MASK
+        _super_set(s, [1, n])
+        G_P = after
+        return [1, n]
+    if c == 0x78:
+        a = _number(p + 1, scope)
+        b = _number(G_P, scope)
+        if b == 0:
+            _fail("a number is divided by nothing")
+        _target(G_P, scope, [1, a % b])
+        v = [1, a // b]
+        _target(G_P, scope, v)
+        return v
+    if c == 0x80:
+        v = [1, MASK - _number(p + 1, scope)]
+        _target(G_P, scope, v)
+        return v
+    if c == 0x81 or c == 0x82:
+        a = _number(p + 1, scope)
+        r = 0
+        if a != 0:
+            if c == 0x81:
+                while a > 0:
+                    r = r + 1
+                    a = a >> 1
+            else:
+                r = 1
+                while (a & 1) == 0:
+                    r = r + 1
+                    a = a >> 1
+        v = [1, r]
+        _target(G_P, scope, v)
+        return v
+    if c == 0x83:
+        v = _value(p + 1, scope)
+        if v[0] == 2:
+            k = _find(scope, [1 if v[1][0:1] == "\\" else 0, 0, _path_parts(v[1])])
+            if k >= 0:
+                return _read(k)
+            return [0]
+        return _deref(v)
+    if c == 0x86:
+        _super(p + 1, scope)
+        _number(G_P, scope)
+        return None
+    if c == 0x87:
+        v = _super_get(_super(p + 1, scope))
+        if v[0] == 2:
+            return [1, len(v[1])]
+        if v[0] == 3 or v[0] == 4:
+            return [1, len(v[1])]
+        return [1, 0]
+    if c == 0x88:
+        box = _value(p + 1, scope)
+        i = _number(G_P, scope)
+        v = [5, box, i]
+        _target(G_P, scope, v)
+        return v
+    if c == 0x8A:
+        return _buffer_field(p + 1, scope, 32, 0)
+    if c == 0x8B:
+        return _buffer_field(p + 1, scope, 16, 0)
+    if c == 0x8C:
+        return _buffer_field(p + 1, scope, 8, 0)
+    if c == 0x8D:
+        return _buffer_field(p + 1, scope, 1, 1)
+    if c == 0x8F:
+        return _buffer_field(p + 1, scope, 64, 0)
+    if c == 0x8E:
+        s = _super(p + 1, scope)
+        if s[0] == 3 and s[1] >= 0:
+            kind = N_KIND[_real(s[1])]
+            if kind == 1:
+                return [1, 8]
+            if kind == 0:
+                return [1, 6]
+            if kind == 3:
+                return [1, 10]
+            if kind == 4 or kind == 5:
+                return [1, 5]
+            if kind == 6:
+                return [1, 9]
+            if kind == 7:
+                return [1, 14]
+        v = _super_get(s)
+        return [1, [0, 1, 2, 3, 4, 0, 0, 6][v[0]]]
+    # ---- comparing
+    if c == 0x90 or c == 0x91:
+        a = _number(p + 1, scope)
+        b = _number(G_P, scope)
+        if c == 0x90:
+            return [1, MASK if (a != 0 and b != 0) else 0]
+        return [1, MASK if (a != 0 or b != 0) else 0]
+    if c == 0x92:
+        return [1, MASK if _number(p + 1, scope) == 0 else 0]
+    if c == 0x93 or c == 0x94 or c == 0x95:
+        a = _value(p + 1, scope)
+        b = _value(G_P, scope)
+        return [1, MASK if _same(a, b, c) else 0]
+    # ---- one kind of value made into another
+    if c == 0x96:
+        v = _value(p + 1, scope)
+        v = [3, _bytes_of(_copy(v))]
+        _target(G_P, scope, v)
+        return v
+    if c == 0x97 or c == 0x98:
+        a = _value(p + 1, scope)
+        if a[0] == 2:
+            v = a
+        elif c == 0x97:
+            v = [2, str(_int(a))]
+        else:
+            v = [2, "0x" + _hex(_int(a))]
+        _target(G_P, scope, v)
+        return v
+    if c == 0x99:
+        v = [1, _int(_value(p + 1, scope))]
+        _target(G_P, scope, v)
+        return v
+    if c == 0x9C:
+        a = _value(p + 1, scope)
+        n = _number(G_P, scope)
+        s = ""
+        i = 0
+        b = _bytes_of(a)
+        while i < len(b) and i < n and b[i] != 0:
+            s = s + chr(b[i])
+            i = i + 1
+        v = [2, s]
+        _target(G_P, scope, v)
+        return v
+    if c == 0x9D:
+        v = _copy(_value(p + 1, scope))
+        s = _super(G_P, scope)
+        after = G_P
+        _super_set(s, v)
+        G_P = after
+        return v
+    if c == 0x9E:
+        a = _value(p + 1, scope)
+        i = _number(G_P, scope)
+        n = _number(G_P, scope)
+        if a[0] == 2:
+            v = [2, a[1][i:i + n]]
+        else:
+            b = _bytes_of(a)
+            v = [3, b[i:i + n]]
+        _target(G_P, scope, v)
+        return v
+    # ---- the flow
+    if c == 0xA0:
+        end = _pkglen(p + 1)
+        yes = _number(G_P, scope)
+        if yes != 0:
+            _block(G_P, end, scope)
+        G_P = end
+        if end < len(T) and T[end] == 0xA1:
+            other = _pkglen(end + 1)
+            if yes == 0 and G_RET is None and G_BRK == 0:
+                _block(G_P, other, scope)
+            G_P = other
+        return None
+    if c == 0xA1:
+        G_P = _pkglen(p + 1)
+        return None
+    if c == 0xA2:
+        end = _pkglen(p + 1)
+        cond = G_P
+        while True:
+            if _number(cond, scope) == 0:
+                break
+            _block(G_P, end, scope)
+            if G_RET is not None:
+                break
+            if G_BRK == 1:
+                G_BRK = 0
+                break
+            G_BRK = 0
+        G_P = end
+        return None
+    if c == 0xA3 or c == 0xCC:
+        G_P = p + 1
+        return None
+    if c == 0xA4:
+        v = _value(p + 1, scope)
+        if v[0] == 5:
+            v = _deref(v)
+        G_RET = v
+        return None
+    if c == 0xA5:
+        G_BRK = 1
+        G_P = p + 1
+        return None
+    if c == 0x9F:
+        G_BRK = 2
+        G_P = p + 1
+        return None
+    _fail("a piece of code this does not know: 0x" + _hex(c) + " at " + str(p))
+    return None
+
+
+def _path_parts(s):
+    parts = []
+    for part in s.replace("\\", "").replace("^", "").split("."):
+        if part != "":
+            parts.append((part + "____")[0:4])
+    return parts
+
+
+def _long(p, scope):
+    """the terms that begin with 0x5B"""
+    global G_P
+    c = T[p + 1]
+    if c == 0x82 or c == 0x85 or c == 0x83 or c == 0x84:
+        end = _pkglen(p + 2)
+        nm = _namestr(G_P)
+        q = G_P
+        if c == 0x83:
+            q = q + 6
+        if c == 0x84:
+            q = q + 3
+        k = _declare(scope, nm, 0)
+        _block(q, end, k)
+        G_P = end
+        return None
+    if c == 0x80:
+        nm = _namestr(p + 2)
+        space = T[G_P]
+        where = _number(G_P + 1, scope)
+        size = _number(G_P, scope)
+        after = G_P
+        k = _declare(scope, nm, 3)
+        N_A[k] = space
+        N_B[k] = where
+        N_C[k] = size
+        G_P = after
+        return None
+    if c == 0x81:
+        end = _pkglen(p + 2)
+        nm = _namestr(G_P)
+        region = _find(scope, nm)
+        if region < 0:
+            _fail("fields of a region that is not there: " + ".".join(nm[2]))
+        _fields(G_P + 1, end, scope, region, T[G_P], -1, -1)
+        return None
+    if c == 0x86:
+        end = _pkglen(p + 2)
+        a = _find(scope, _namestr(G_P))
+        b = _find(scope, _namestr(G_P))
+        if a < 0 or b < 0:
+            _fail("fields behind an index that is not there")
+        _fields(G_P + 1, end, scope, -1, T[G_P], a, b)
+        return None
+    if c == 0x87:
+        end = _pkglen(p + 2)
+        region = _find(scope, _namestr(G_P))
+        _namestr(G_P)
+        _number(G_P, scope)
+        if region < 0:
+            _fail("fields of a region that is not there")
+        _fields(G_P + 1, end, scope, region, T[G_P], -1, -1)
+        return None
+    if c == 0x01:
+        nm = _namestr(p + 2)
+        after = G_P + 1
+        _declare(scope, nm, 6)
+        G_P = after
+        return None
+    if c == 0x02:
+        nm = _namestr(p + 2)
+        after = G_P
+        _declare(scope, nm, 6)
+        G_P = after
+        return None
+    if c == 0x12:
+        nm = _namestr(p + 2)
+        k = _find(scope, nm)
+        if k >= 0:
+            _target(G_P, scope, [7, k])
+            return [1, MASK]
+        _target(G_P, scope, [0])
+        return [1, 0]
+    if c == 0x13:
+        buf = _value(p + 2, scope)
+        bit = _number(G_P, scope)
+        bits = _number(G_P, scope)
+        nm = _namestr(G_P)
+        after = G_P
+        k = _declare(scope, nm, 7)
+        if buf[0] != 3:
+            buf = [3, _bytes_of(buf)]
+        N_A[k] = buf
+        N_B[k] = bit
+        N_C[k] = bits
+        G_P = after
+        return None
+    if c == 0x21 or c == 0x22:
+        n = _number(p + 2, scope)
+        if c == 0x21:
+            n = (n + 999) // 1000
+        if n > 200:
+            n = 200
+        hw(11, n, 0, 0)
+        return None
+    if c == 0x23:
+        _super(p + 2, scope)
+        G_P = G_P + 2
+        return [1, 0]
+    if c == 0x27 or c == 0x24 or c == 0x26:
+        _super(p + 2, scope)
+        return None
+    if c == 0x25:
+        _super(p + 2, scope)
+        _number(G_P, scope)
+        return [1, 0]
+    if c == 0x30:
+        G_P = p + 2
+        return [1, 2]
+    if c == 0x31:
+        G_P = p + 2
+        return [0]
+    if c == 0x33:
+        G_P = p + 2
+        return [1, 0]
+    if c == 0x28 or c == 0x29:
+        a = _number(p + 2, scope)
+        r = 0
+        if c == 0x28:
+            sh = 0
+            mul = 1
+            while a > 0:
+                r = r + (a & 15) * mul
+                mul = mul * 10
+                a = a >> 4
+        else:
+            sh = 0
+            while a > 0:
+                r = r | ((a % 10) << sh)
+                sh = sh + 4
+                a = a // 10
+        v = [1, r]
+        _target(G_P, scope, v)
+        return v
+    if c == 0x32:
+        G_P = p + 7
+        _number(G_P, scope)
+        _fail("the firmware's code said: fatal")
+    _fail("a piece of code this does not know: 0x5B 0x" + _hex(c) + " at " + str(p))
+    return None
+
+
+# ---- what is asked of it -------------------------------------------------------------------------
+
+def _lookup(text):
+    nm = [1, 0, _path_parts(text)]
+    return _find(0, nm)
+
+
+def _run(rest):
+    parts = rest.split(" ")
+    if rest == "" or len(parts) == 0:
+        print("acpi run PATH [N ...]   for example  acpi run \\_SB.PCI0._STA")
+        return
+    k = _lookup(parts[0])
+    if k < 0:
+        print("No such name in the tables: " + parts[0])
+        return
+    args = []
+    for a in parts[1:]:
+        if a != "":
+            args.append([1, _text_int(a)])
+    if N_KIND[k] == 1:
+        v = _call(k, args)
+    else:
+        v = _read(k)
+    print(_path(k) + " = " + _show(v, 0))
+
+
+def _method(dev, name, args):
+    """run the method (or read the name) `name` of a device; None if it has none"""
+    k = _child(dev, name)
+    if k < 0:
+        return None
+    if N_KIND[k] == 1:
+        return _call(k, args)
+    return _read(k)
+
+
+def _devices(hid_number, hid_text):
+    out = []
+    for k in range(1, len(N_NAME)):
+        if N_KIND[k] == 0:
+            for name in ["_HID", "_CID"]:
+                h = _child(k, name)
+                if h >= 0 and N_KIND[h] == 2:
+                    v = N_A[h]
+                    if (v[0] == 1 and v[1] == hid_number) or (v[0] == 2 and v[1] == hid_text):
+                        if not (k in out):
+                            out.append(k)
+    return out
+
+
+def _elem(pack, i):
+    if pack is None or pack[0] != 4 or i >= len(pack[1]):
+        return [0]
+    e = pack[1][i]
+    if e[0] == 6:
+        k = _find(e[2], e[1])
+        if k >= 0:
+            return _read(k)
+        return [0]
+    return e
+
+
+def _battery():
+    global G_ERR
+    # the embedded controller is told that its region may be used (the firmware's own methods ask for it)
+    for ec in _devices(0x090CD041, "PNP0C09"):
+        try:
+            _method(ec, "_REG", [[1, 3], [1, 1]])
+        except ValueError:
+            print("  (the controller's _REG stopped: " + G_ERR + ")")
+    found = 0
+    for b in _devices(0x0A0CD041, "PNP0C0A"):
+        found = found + 1
+        name = _path(b)
+        try:
+            sta = _method(b, "_STA", [])
+            if sta is not None and (_int(sta) & 16) == 0:
+                print("Battery " + name + ": not in the machine.")
+                continue
+            unit = 0
+            full = 0
+            design = 0
+            volts = 0
+            model = ""
+            info = _method(b, "_BIX", [])
+            if info is not None and info[0] == 4:
+                unit = _int(_elem(info, 1))
+                design = _int(_elem(info, 2))
+                full = _int(_elem(info, 3))
+                volts = _int(_elem(info, 5))
+                model = _text_of(_elem(info, 16))
+            else:
+                info = _method(b, "_BIF", [])
+                unit = _int(_elem(info, 0))
+                design = _int(_elem(info, 1))
+                full = _int(_elem(info, 2))
+                volts = _int(_elem(info, 4))
+                model = _text_of(_elem(info, 9))
+            now = _method(b, "_BST", [])
+            state = _int(_elem(now, 0))
+            rate = _int(_elem(now, 1))
+            left = _int(_elem(now, 2))
+            volts_now = _int(_elem(now, 3))
+            what = "mWh"
+            if unit == 1:
+                what = "mAh"
+            line = "Battery " + name
+            if model != "" and model != "0":
+                line = line + " (" + model + ")"
+            line = line + ": "
+            if full > 0 and full < 0x7FFFFFFF and left < 0x7FFFFFFF:
+                line = line + str(left * 100 // full) + "%"
+            else:
+                line = line + "how full is not told"
+            if state & 2:
+                line = line + ", charging"
+            elif state & 1:
+                line = line + ", in use"
+            else:
+                line = line + ", resting"
+            if state & 4:
+                line = line + ", NEARLY EMPTY"
+            print(line)
+            if left < 0x7FFFFFFF and full < 0x7FFFFFFF:
+                print("  " + str(left) + " of " + str(full) + " " + what + " (made for " + str(design) + ")")
+            if volts_now > 0 and volts_now < 0x7FFFFFFF:
+                print("  " + str(volts_now // 1000) + "." + str((volts_now % 1000) // 100) + " V now, made for "
+                      + str(volts // 1000) + "." + str((volts % 1000) // 100) + " V")
+        except ValueError:
+            print("Battery " + name + ": it could not be asked - " + G_ERR)
+    if found == 0:
+        print("This machine describes no battery.")
+    for a in _devices(-1, "ACPI0003"):
+        try:
+            v = _method(a, "_PSR", [])
+            if v is not None:
+                if _int(v) != 0:
+                    print("On the mains.")
+                else:
+                    print("Not on the mains.")
+        except ValueError:
+            print("The mains adapter could not be asked - " + G_ERR)
+    for l in _devices(0x0D0CD041, "PNP0C0D"):
+        try:
+            v = _method(l, "_LID", [])
+            if v is not None:
+                if _int(v) != 0:
+                    print("The lid is open.")
+                else:
+                    print("The lid is closed.")
+        except ValueError:
+            print("The lid could not be asked - " + G_ERR)

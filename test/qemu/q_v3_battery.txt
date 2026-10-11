@@ -1,0 +1,13 @@
+# q_v3_battery.txt - v3.0.65: `battery` in the system, on a machine given a battery by a table of our own
+# (test/acpi/battery.aml, made by test/acpi/test_acpi.py: a battery whose methods count, one that
+# asks an embedded controller the machine has not, a mains adapter, a lid)
+qemu -smp 2 -m 512M -acpitable file=test/acpi/battery.aml
+waitlog [chain] the system started 90
+wait 1
+type battery
+wait 12
+type acpi run \_SB.BAT0._BST
+wait 10
+type acpi names BAT
+wait 10
+snap b01_battery

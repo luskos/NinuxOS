@@ -1,0 +1,9 @@
+# q_v3_acpirun.txt - v3.0.65: the object acpi (PyTon) run by the kernel in ring 0; the tables into the log
+qemu -smp 2 -m 512M
+waitlog [chain] the system started 90
+wait 1
+type battery
+wait 4
+type acpi dump
+wait 25
+snap r01_run

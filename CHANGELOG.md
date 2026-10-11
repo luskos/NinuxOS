@@ -3,6 +3,14 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.0.65** (11 October 2026) - a part of the kernel written in PyTon; seen in QEMU
+  - **`battery`**: how full, charging or not, mAh / mWh, volts, the mains, the lid - by running
+    the machine's own ACPI methods. The reader of ACPI's byte code is the object `acpi`
+    (apps/Acpi.asmo, PyTon): a tree of names, fields in memory / ports / PCI settings / the
+    embedded controller, about 90 kinds of term. `acpi run PATH`, `acpi names`, `acpi dump`.
+  - The kernel runs that object itself in ring 0 and hands it hw() - the machine (New.kasm:
+    hw_run, hw_service). py2asm: the system function hw.
+  - test/acpi/test_acpi.py: the reader tried under Python against QEMU's DSDT and a made table.
 - **v3.0.64** (11 October 2026) - the kernel (New.kasm); seen in QEMU
   - `acpi devices`: the first part of a reader of ACPI's byte code - it walks the DSDT and the
     SSDTs and says every device by its path and its id. The ground under battery, touchpad on

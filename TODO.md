@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.0.64 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.0.65 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -267,7 +267,37 @@ code (AML), and nothing in NinuxOS ran that. So the order is:
       run on the Y520** - the paths it prints there (the battery's, the controller's) are what
       part 2 is aimed at. It runs nothing yet; what stands under an If at the top of a table
       is stepped over (devices declared there are not seen yet).
-- [ ] **2. The fields.** OperationRegion and Field kept in a list: each named field with its
+- [x] **2 - 5, v3.0.65: the fields, the running of methods, the embedded controller, the
+      battery - `battery` works.** How it is made:
+      - **The reader is written in PyTon** (apps/Acpi.asmo, 900 lines, the object `acpi`), not
+        in assembly: PyTon is the system's back end, and the same text runs under Python on
+        this PC, where it was tried first (test/acpi/test_acpi.py: 11 checks against the real
+        DSDT of QEMU's machine and a table made by hand).
+      - **The kernel runs that one object itself, in ring 0** (New.kasm, hw_run): only if the
+        Sentinel knows it, on a stack of its own, with a table of the system's functions that
+        has one place more than programs are handed - hw(what, a, b, c): the tables, ports,
+        memory, a device's settings, the embedded controller (ports 0x62 / 0x66, with a
+        time limit), a wait. A program in ring 3 cannot reach that place. This is a new kind
+        of thing: **a part of the kernel written in PyTon**.
+      - It reads all the tables into a tree of names (scopes, devices, methods, names,
+        regions, fields, fields behind an index, fields of buffers, aliases) and runs methods:
+        numbers, texts, buffers, packages, locals, arguments, If / Else / While / Return /
+        Break, arithmetic, comparing, Store, Index, calls, _OSI, about 90 kinds of term.
+      - `battery`: every battery (_STA, _BIX or _BIF, _BST) - per cent, charging or in use,
+        mWh, volts, its model; the mains adapter (_PSR); the lid (_LID). Before it the
+        controller's _REG(3, 1) is run, as the firmware expects.
+        `acpi run PATH [N ...]`, `acpi names [PART]`, `acpi dump` (the tables into the log).
+      - **Seen in QEMU** (test/qemu/q_v3_battery.txt, the machine given our table by
+        -acpitable): "Battery \_SB_.BAT0 (L16M3P24): 73%, charging / 30660 of 42000 mWh /
+        11.8 V now", a second battery that asks a controller the machine has not: "the
+        embedded controller does not answer", "On the mains.", "The lid is open."
+      - **Not seen: a real machine.** For the owner on the Y520: `battery`. If it stops with
+        "a piece of code this does not know: 0x..", that number says which term to add. The
+        talk with a real embedded controller is written by the book and has never met one.
+      - Left out on purpose: the firmware's _INI methods are not run (they are meant to run
+        once a start); whole numbers are 62 bits, not 64; no number on the desk's taskbar yet
+        (the desk cannot ask the kernel - it wants a text the kernel keeps for it).
+- [x] 2. (as planned) **The fields.** OperationRegion and Field kept in a list: each named field with its
       region (memory, ports, PCI settings, the embedded controller), its place and its width.
 - [ ] **3. Running methods**: numbers, texts, buffers, packages; the locals and arguments;
       If / Else / While / Return; arithmetic and comparing; Store to a name or a field; calls

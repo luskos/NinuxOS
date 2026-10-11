@@ -1,4 +1,4 @@
-% NinuxOS_Architecture.tex - the system and the files of the project, as of v3.0.64.
+% NinuxOS_Architecture.tex - the system and the files of the project, as of v3.0.65.
 % Written anew on 10 October 2026 from the running system and its disk image; the old
 % document was lost with the disk.   pdflatex NinuxOS_Architecture.tex  (twice, for the contents)
 \documentclass[11pt,a4paper]{article}
@@ -16,7 +16,7 @@
 \setlist{itemsep=2pt,topsep=4pt}
 
 \title{NinuxOS\\[4pt]\large Architecture of the system and of the project\\[2pt]
-\normalsize project version 3.0.64 \quad (the system on the disk: the v2.9.59 kernel)}
+\normalsize project version 3.0.65 \quad (the system on the disk: the v2.9.59 kernel)}
 \author{}
 \date{10 October 2026}
 
@@ -906,6 +906,11 @@ brought back and carried on (October 2026). The conversations themselves are kep
       power for space: space given earns processor time and the other way. Content lives in
       the caches of those who saw it, with a seed machine and a threshold under which the
       system seeds it elsewhere. Not begun.
+\item \textbf{A part of the kernel may be written in PyTon} (v3.0.65). The reader of ACPI's
+      byte code is an ordinary object compiled by py2asm; the kernel runs it itself in ring 0
+      --- only if the Sentinel knows it --- and hands it one function more than programs get,
+      \texttt{hw()}: ports, memory, the embedded controller. So what needs the machine need
+      not be assembly: \cmd{battery} is 900 lines of PyTon.
 \item \textbf{Everything stands by itself.} Photon, Puffer, Tuner and META are to be objects
       of their own. Decided on 11 October 2026: what needs the kernel's own functions (Tuner:
       the processor's clock; Puffer: sectors of a stick) becomes a \emph{kernel suit} of its

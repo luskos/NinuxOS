@@ -183,6 +183,11 @@ shell_more:                             ; rbx = the word, r12 = what follows it
         call same_word_any_case
         test eax,eax
         jnz near acpi_command
+        lea rsi,[rel battery_word]
+        mov rdi,rbx
+        call same_word_any_case
+        test eax,eax
+        jnz near battery_command
         mov byte [rel desk_any],0x0     ; v3.0.46: a word that begins with "desk" (desk2 ...) names a
         mov eax,[rbx]                   ; desk: it is run the way `desktop` is, under the multiplexer
         or eax,0x20202020
@@ -1995,6 +2000,7 @@ acpi_command:
         add rsp,0x8
         mov al,[r12]                    ; v3.0.64: `acpi devices`
         mov [rel aml_asked],al
+        mov [rel hw_text_now],r12
         mov edi,0x50434146              ; 'FACP'
         call acpi_table                   ; rax = that table of ACPI, 0: none
         test rax,rax
@@ -2017,8 +2023,14 @@ acpi_have:
         mov [rel acpi_dsdt],r8
         mov eax,[r8+0x4]
         mov [rel acpi_len],rax
-        cmp byte [rel aml_asked],'d'
+        cmp byte [rel aml_asked],'d'    ; `acpi devices`: the word begins with "de"
+        jnz aml_not_devices
+        mov rax,[rel hw_text_now]
+        cmp byte [rax+0x1],'e'
         jz near aml_devices
+aml_not_devices:
+        cmp byte [rel aml_asked],0x0
+        jnz near hw_run                 ; v3.0.65: anything else asked of `acpi` goes to the object acpi
         lea rdi,[rel acpi_says_1]
         call api_print
         mov rdi,[rel acpi_len]
@@ -2653,4 +2665,361 @@ aml_says_lid:
         db '   <- the lid', 10, 0
 aml_says_nl:
         db 10, 0
+
+; ---- v3.0.65: a part of the system written in PyTon and run by the kernel itself ----------------
+; The reader of ACPI's code is an object, `acpi` (apps/Acpi.asmo, compiled by py2asm) - but it
+; has to reach ports, memory and the embedded controller, which no object may. So the kernel
+; runs this one object itself, in ring 0, not through the shield: only if the Sentinel knows it,
+; on a stack of its own, and with a table of the system's functions that has one place more
+; than the one programs are handed - place 43 (+0x158), hw_service. A program in ring 3 cannot
+; reach that place: the gate takes no number the usual table has not.
+;       battery           how full, charging or not        (the object is asked "battery")
+;       acpi WORDS        whatever else is asked of it     (`acpi devices` and `acpi` alone stay here)
+; hw_service: rdi = what, rsi = a, rdx = b, rcx = c
+;       0  how many tables (the DSDT first, then the SSDTs)   1  the length of table a
+;       2  byte b of table a                                  12 letter a of what was asked
+;       3  a port read: a = the port, b = 8 / 16 / 32         4  a port written: c = the value
+;       5  memory read: a = where, b = 8 / 16 / 32 / 64       6  memory written: c = the value
+;       7  a device's settings read: a = bus<<16 | device<<11 | function<<8 | place, b = bits
+;       8  the same written: c = the value
+;       9  the embedded controller's byte a (-1: it did not answer)   10 that byte written: b = the value
+;       11 wait a thousandths of a second
+battery_command:
+        lea r12,[rel battery_word]
+        jmp near acpi_command
+
+hw_run:                                 ; r12 = what was asked; acpi_dsdt is found already
+        mov [rel hw_text],r12
+        mov rax,[rel acpi_dsdt]
+        mov [rel hw_tabs],rax
+        mov qword [rel hw_tabn],0x1
+        mov rbx,[rel d_60b38]
+        test rbx,rbx
+        jz near hw_run_have
+        mov edi,[rbx+0x10]
+        mov r14d,0x4
+        cmp byte [rbx+0xf],0x2
+        jc hw_run_tables
+        mov rax,[rbx+0x18]
+        test rax,rax
+        jz hw_run_tables
+        mov rcx,0x100000000
+        cmp rax,rcx
+        jnc hw_run_tables
+        mov rdi,rax
+        mov r14d,0x8
+hw_run_tables:
+        test rdi,rdi
+        jz near hw_run_have
+        mov ecx,[rdi+0x4]
+        lea r13,[rdi+rcx]
+        lea rbx,[rdi+36]
+hw_run_next:
+        lea rax,[rbx+r14]
+        cmp rax,r13
+        ja hw_run_have
+        mov rax,[rbx]
+        cmp r14d,0x8
+        jz hw_run_one
+        mov eax,eax
+hw_run_one:
+        add rbx,r14
+        test rax,rax
+        jz hw_run_next
+        mov rcx,0x100000000
+        cmp rax,rcx
+        jnc hw_run_next
+        cmp dword [rax],0x54445353      ; 'SSDT'
+        jnz hw_run_next
+        mov rcx,[rel hw_tabn]
+        cmp rcx,32
+        jnc hw_run_have
+        lea rdx,[rel hw_tabs]
+        mov [rdx+rcx*8],rax
+        inc qword [rel hw_tabn]
+        jmp hw_run_next
+hw_run_have:
+        lea rdi,[rel hw_table]          ; the table programs are handed, and one place more
+        lea rsi,[rel api_table]
+        mov ecx,43
+        rep movsq
+        lea rax,[rel hw_service]
+        stosq
+        lea rdi,[rel hw_object]
+        call ob_find
+        test rax,rax
+        jz near hw_run_none
+        mov rbx,rax
+        mov rdi,rbx
+        call ob_known                   ; only the build's own object is run this way
+        test eax,eax
+        jz near hw_run_none
+        mov rax,[rbx+0x28]
+        test rax,rax
+        jz near hw_run_none
+        mov r13,[rbx+rax]
+        test r13,r13
+        jz near hw_run_none
+        add r13,rbx
+        cmp qword [rel hw_stack],0x0
+        jnz hw_run_go
+        mov edi,0x80000                 ; a stack of its own: half a megabyte
+        call api_memory
+        test rax,rax
+        jz near hw_run_none
+        mov [rel hw_stack],rax
+hw_run_go:
+        inc qword [rbx+0x40]
+        mov [rel hw_rsp],rsp
+        mov rsp,[rel hw_stack]
+        add rsp,0x7fff0
+        mov rdi,rbx
+        lea rsi,[rel hw_table]
+        xor edx,edx
+        xor ecx,ecx
+        call r13
+        mov rsp,[rel hw_rsp]
+        dec qword [rbx+0x40]
+        jmp near L_0b044
+hw_run_none:
+        lea rdi,[rel hw_says_none]
+        call api_print
+        jmp near L_0b044
+
+hw_service:
+        cmp rdi,12
+        ja hw_nothing
+        lea rax,[rel hw_jumps]
+        jmp [rax+rdi*8]
+hw_nothing:
+        mov rax,-1
+        retq
+hw_count:
+        mov rax,[rel hw_tabn]
+        retq
+hw_length:
+        cmp rsi,[rel hw_tabn]
+        jnc hw_nothing
+        lea rax,[rel hw_tabs]
+        mov rax,[rax+rsi*8]
+        mov eax,[rax+0x4]
+        retq
+hw_byte:
+        cmp rsi,[rel hw_tabn]
+        jnc hw_nothing
+        lea rax,[rel hw_tabs]
+        mov rax,[rax+rsi*8]
+        mov ecx,[rax+0x4]
+        cmp rdx,rcx
+        jnc hw_nothing
+        movzx eax,byte [rax+rdx]
+        retq
+hw_letter:
+        mov rax,[rel hw_text]
+        movzx eax,byte [rax+rsi]
+        retq
+hw_port_in:
+        mov r8,rdx
+        mov edx,esi
+        xor eax,eax
+        cmp r8,16
+        jz hw_port_in16
+        ja hw_port_in32
+        in al,dx
+        retq
+hw_port_in16:
+        in ax,dx
+        retq
+hw_port_in32:
+        in eax,dx
+        retq
+hw_port_out:
+        mov r8,rdx
+        mov edx,esi
+        mov eax,ecx
+        cmp r8,16
+        jz hw_port_out16
+        ja hw_port_out32
+        out dx,al
+        xor eax,eax
+        retq
+hw_port_out16:
+        out dx,ax
+        xor eax,eax
+        retq
+hw_port_out32:
+        out dx,eax
+        xor eax,eax
+        retq
+hw_mem_in:
+        cmp rdx,8
+        jnz hw_mem_in16
+        movzx eax,byte [rsi]
+        retq
+hw_mem_in16:
+        cmp rdx,16
+        jnz hw_mem_in32
+        movzx eax,word [rsi]
+        retq
+hw_mem_in32:
+        cmp rdx,32
+        jnz hw_mem_in64
+        mov eax,[rsi]
+        retq
+hw_mem_in64:
+        mov rax,[rsi]
+        retq
+hw_mem_out:
+        cmp rdx,8
+        jnz hw_mem_out16
+        mov [rsi],cl
+        xor eax,eax
+        retq
+hw_mem_out16:
+        cmp rdx,16
+        jnz hw_mem_out32
+        mov [rsi],cx
+        xor eax,eax
+        retq
+hw_mem_out32:
+        cmp rdx,32
+        jnz hw_mem_out64
+        mov [rsi],ecx
+        xor eax,eax
+        retq
+hw_mem_out64:
+        mov [rsi],rcx
+        xor eax,eax
+        retq
+hw_pci_place:                           ; esi = bus<<16 | device<<11 | function<<8 | place: the address port set; edx = the data port
+        mov eax,esi
+        and eax,0x00fffffc
+        or eax,0x80000000
+        mov edx,0xcf8
+        out dx,eax
+        mov edx,esi
+        and edx,0x3
+        add edx,0xcfc
+        retq
+hw_pci_in:
+        mov r8,rdx
+        call hw_pci_place
+        xor eax,eax
+        cmp r8,16
+        jz hw_port_in16
+        ja hw_port_in32
+        in al,dx
+        retq
+hw_pci_out:
+        mov r8,rdx
+        push rcx
+        call hw_pci_place
+        pop rax
+        cmp r8,16
+        jz hw_port_out16
+        ja hw_port_out32
+        out dx,al
+        xor eax,eax
+        retq
+hw_ec_free:                             ; wait until the controller takes a byte; carry: it did not
+        mov ecx,200000
+hw_ec_free_wait:
+        in al,0x66
+        test al,0x2
+        jz hw_ec_ok
+        out 0x80,al
+        dec ecx
+        jnz hw_ec_free_wait
+        stc
+        retq
+hw_ec_full:                             ; wait until the controller has a byte for us; carry: it did not
+        mov ecx,200000
+hw_ec_full_wait:
+        in al,0x66
+        test al,0x1
+        jnz hw_ec_ok
+        out 0x80,al
+        dec ecx
+        jnz hw_ec_full_wait
+        stc
+        retq
+hw_ec_ok:
+        clc
+        retq
+hw_ec_in:
+        in al,0x66
+        cmp al,0xff                     ; nothing answers at that port: no such controller
+        jz near hw_nothing
+        call hw_ec_free
+        jc near hw_nothing
+        mov al,0x80
+        out 0x66,al
+        call hw_ec_free
+        jc near hw_nothing
+        mov eax,esi
+        out 0x62,al
+        call hw_ec_full
+        jc near hw_nothing
+        xor eax,eax
+        in al,0x62
+        retq
+hw_ec_out:
+        in al,0x66
+        cmp al,0xff
+        jz near hw_nothing
+        call hw_ec_free
+        jc near hw_nothing
+        mov al,0x81
+        out 0x66,al
+        call hw_ec_free
+        jc near hw_nothing
+        mov eax,esi
+        out 0x62,al
+        call hw_ec_free
+        jc near hw_nothing
+        mov eax,edx
+        out 0x62,al
+        call hw_ec_free
+        jc near hw_nothing
+        xor eax,eax
+        retq
+hw_wait:
+        push rbx
+        mov rbx,rsi
+hw_wait_more:
+        test rbx,rbx
+        jz hw_wait_done
+        mov edi,0x1
+        call io_wait
+        dec rbx
+        jmp hw_wait_more
+hw_wait_done:
+        pop rbx
+        xor eax,eax
+        retq
+
+        align 8, db 0
+hw_jumps:
+        dq hw_count, hw_length, hw_byte, hw_port_in, hw_port_out, hw_mem_in, hw_mem_out
+        dq hw_pci_in, hw_pci_out, hw_ec_in, hw_ec_out, hw_wait, hw_letter
+hw_table:
+        times 44 dq 0
+hw_tabs:
+        times 32 dq 0
+hw_tabn:
+        dq 0
+hw_text:
+        dq 0
+hw_text_now:
+        dq 0
+hw_stack:
+        dq 0
+hw_rsp:
+        dq 0
+hw_object:
+        db 'acpi', 0
+battery_word:
+        db 'battery', 0
+hw_says_none:
+        db 'The object `acpi` (the reader of ACPI) is not in the cabinet, or the Sentinel does not know it.', 10, 0
 
