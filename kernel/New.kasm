@@ -198,6 +198,11 @@ shell_more:                             ; rbx = the word, r12 = what follows it
         call same_word_any_case
         test eax,eax
         jnz near usbc_command
+        lea rsi,[rel link_word]
+        mov rdi,rbx
+        call same_word_any_case
+        test eax,eax
+        jnz near link_command
         mov byte [rel desk_any],0x0     ; v3.0.46: a word that begins with "desk" (desk2 ...) names a
         mov eax,[rbx]                   ; desk: it is run the way `desktop` is, under the multiplexer
         or eax,0x20202020
@@ -2716,6 +2721,12 @@ aml_says_nl:
 battery_command:
         lea r12,[rel battery_word]
         jmp near acpi_command
+link_command:                           ; v3.0.74: two machines joined by a USB cable - the object link is asked
+        add rsp,0x8
+        lea rdi,[rel link_word]
+        mov rsi,r12
+        call hw_call
+        jmp near L_0b044
 usbc_command:                           ; v3.0.72: what could join this machine to another (the object acpi is asked "usbc")
         lea r12,[rel usbc_word]
         jmp near acpi_command
@@ -2850,6 +2861,27 @@ battery_refresh_done:
         mov cr3,rax
         pop rbx
         retq
+hw_alloc:                               ; 23: a bytes of memory, emptied, beginning at a whole page (kept for good)
+        push rbx
+        mov rbx,rsi
+        lea rdi,[rsi+0x1000]
+        call api_memory
+        test rax,rax
+        jz hw_alloc_no
+        add rax,0xfff
+        and rax,-4096
+        mov rdi,rax
+        mov rcx,rbx
+        push rax
+        xor eax,eax
+        rep stosb
+        pop rax
+        pop rbx
+        retq
+hw_alloc_no:
+        pop rbx
+        mov rax,-1
+        retq
 hw_battery:                             ; 22: a = per cent (-1: no battery), b = its state
         mov rax,-1
         test rsi,rsi
@@ -2963,7 +2995,7 @@ lolz_files_same:
         retq
 
 hw_service:
-        cmp rdi,22
+        cmp rdi,23
         ja hw_nothing
         lea rax,[rel hw_jumps]
         jmp [rax+rdi*8]
@@ -3179,7 +3211,7 @@ hw_jumps:
         dq hw_count, hw_length, hw_byte, hw_port_in, hw_port_out, hw_mem_in, hw_mem_out
         dq hw_pci_in, hw_pci_out, hw_ec_in, hw_ec_out, hw_wait, hw_letter
         dq hw_disk, hw_disk_byte, hw_out_begin, hw_out_add, hw_out_zero, hw_out_save
-        dq hw_out_byte, hw_cwd_byte, hw_cwd_set, hw_battery
+        dq hw_out_byte, hw_cwd_byte, hw_cwd_set, hw_battery, hw_alloc
 hw_table:
         times 44 dq 0
 hw_tabs:
@@ -3211,6 +3243,8 @@ wifi_word:
         db 'wifi', 0
 usbc_word:
         db 'usbc', 0
+link_word:
+        db 'link', 0
 hw_says_none:
         db 'The object `', 0
 hw_says_none_2:

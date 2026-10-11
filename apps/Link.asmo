@@ -1,0 +1,320 @@
+# link.py - two machines joined by a USB cable, in PyTon (NinuxOS v3.0.74).
+#
+# A part of the system: the kernel runs this object itself, in ring 0 (kernel/New.kasm, hw_call).
+#
+#   link            how far the link is
+#   link on         this machine's USB 3 controller becomes, on one port, a device to another host
+#   link off        as it was
+#   link say TEXT   send a line to the other machine (when it has taken the device)
+#   link hear       wait two seconds for a line from it
+#
+# Two computers on one USB cable: one asks, one answers, and a computer's USB controller can only
+# ask. But the xHCI controllers of these years have a second, small face - the debug capability
+# (DbC): with it one port answers as a plain USB device with two pipes, one each way. This is
+# that face switched on and driven: its registers, a ring of events, a ring of transfers for
+# each pipe. Written by the xHCI specification (7.6.8) and never run before it met the owner's
+# machine: what `link` says after `link on` is the first thing to learn.
+#
+# The cable: USB 3 from A to A between two USB 3 ports is the sure one; USB-C to USB-C works
+# where the ports take the roles by themselves.
+
+BASE = 0            # where the registers of the debug capability are; 0: not looked for yet
+MEM = 0             # the memory of the rings and buffers
+EV_AT = 0           # which event is read next, and the turn bit it must carry
+EV_CY = 1
+RING_AT = [0, 0]    # for the pipe out (0: what the other machine sends us) and the pipe in (1: what we send it):
+RING_CY = [1, 1]    # where the next transfer is written, and its turn bit
+
+
+def main():
+    what = _asked()
+    if what == "" or what == "state":
+        _state()
+    elif what == "on":
+        _on()
+    elif what == "off":
+        _off()
+    elif what[0:3] == "say":
+        _say(what[3:].strip())
+    elif what == "hear":
+        _hear()
+    else:
+        print("link | link on | link off | link say TEXT | link hear")
+    return 0
+
+
+def _asked():
+    s = ""
+    i = 0
+    while True:
+        c = hw(12, i, 0, 0)
+        if c == 0:
+            break
+        s = s + chr(c)
+        i = i + 1
+    return s.strip()
+
+
+def _r(at):
+    return hw(5, BASE + at, 32, 0)
+
+
+def _w(at, v):
+    hw(6, BASE + at, 32, v)
+
+
+def _w64(addr, v):
+    hw(6, addr, 32, v & 0xFFFFFFFF)
+    hw(6, addr + 4, 32, v >> 32)
+
+
+def _find():
+    """the first USB 3 controller that has the debug capability: its registers into BASE"""
+    global BASE
+    for bus in range(16):
+        for dev in range(32):
+            for fn in range(8):
+                pci = (bus << 16) | (dev << 11) | (fn << 8)
+                ident = hw(7, pci, 32, 0)
+                if (ident & 0xFFFF) == 0xFFFF or ident == 0:
+                    if fn == 0:
+                        break
+                    continue
+                if (hw(7, pci | 8, 32, 0) >> 8) == 0x0C0330:
+                    bar = hw(7, pci | 0x10, 32, 0)
+                    where = bar & 0xFFFFFFF0
+                    if (bar & 6) == 4:
+                        where = where | (hw(7, pci | 0x14, 32, 0) << 32)
+                    if where != 0 and (bar & 1) == 0:
+                        hw(8, pci | 4, 16, hw(7, pci | 4, 16, 0) | 6)        # its memory and its own reaching out: on
+                        at = (hw(5, where + 0x10, 32, 0) >> 16) * 4
+                        n = 0
+                        while at != 0 and n < 64:
+                            v = hw(5, where + at, 32, 0)
+                            if (v & 255) == 10:
+                                BASE = where + at
+                                return 1
+                            step = (v >> 8) & 255
+                            if step == 0:
+                                break
+                            at = at + step * 4
+                            n = n + 1
+                if fn == 0 and ((hw(7, pci | 12, 32, 0) >> 16) & 0x80) == 0:
+                    break
+    return 0
+
+
+def _text16(addr, s):
+    """a text the way USB wants it: its length, the number 3, two bytes a letter; the length comes back"""
+    hw(6, addr, 8, 2 + 2 * len(s))
+    hw(6, addr + 1, 8, 3)
+    i = 0
+    for ch in s:
+        hw(6, addr + 2 + 2 * i, 8, ord(ch))
+        hw(6, addr + 3 + 2 * i, 8, 0)
+        i = i + 1
+    return 2 + 2 * len(s)
+
+
+def _ring_start(ring):
+    """a ring of 256 places: the last one leads back to the first"""
+    last = ring + 255 * 16
+    _w64(last, ring)
+    hw(6, last + 8, 32, 0)
+    hw(6, last + 12, 32, (6 << 10) | 2 | 1)
+
+
+def _on():
+    global MEM, EV_AT, EV_CY, RING_AT, RING_CY
+    if BASE == 0:
+        if _find() == 0:
+            print("link: no USB 3 controller of this machine has the debug capability (`usbc` says what it has).")
+            return
+    if MEM == 0:
+        MEM = hw(23, 0x6000, 0, 0)
+        if MEM < 0:
+            MEM = 0
+            print("link: no memory for it.")
+            return
+    _w(0x20, 0)                                         # off first, whatever it was
+    n = 0
+    while (_r(0x20) >> 31) & 1 and n < 100:
+        hw(11, 1, 0, 0)
+        n = n + 1
+    events = MEM + 0x1000
+    out_ring = MEM + 0x2000
+    in_ring = MEM + 0x3000
+    for i in range(0x3000 // 8):                        # the three rings emptied
+        hw(6, events + 8 * i, 64, 0)
+    _w64(MEM, events)                                   # the table of the ring of events: one piece of 256
+    hw(6, MEM + 8, 32, 256)
+    hw(6, MEM + 12, 32, 0)
+    _w(0x08, 1)
+    _w64(BASE + 0x10, MEM)
+    _w64(BASE + 0x18, events)
+    EV_AT = 0
+    EV_CY = 1
+    info = MEM + 0x40                                   # what the device says of itself
+    l0 = 4
+    hw(6, MEM + 0x200, 32, 0x04090304)                  # the list of languages: English
+    l1 = _text16(MEM + 0x240, "NinuxOS")
+    l2 = _text16(MEM + 0x280, "NinuxOS link")
+    l3 = _text16(MEM + 0x2C0, "0001")
+    _w64(info, MEM + 0x200)
+    _w64(info + 8, MEM + 0x240)
+    _w64(info + 16, MEM + 0x280)
+    _w64(info + 24, MEM + 0x2C0)
+    hw(6, info + 32, 32, l0 | (l1 << 8) | (l2 << 16) | (l3 << 24))
+    burst = (_r(0x20) >> 16) & 255
+    for pipe in range(2):
+        ctx = MEM + 0x80 + 0x40 * pipe
+        ring = out_ring + 0x1000 * pipe
+        _ring_start(ring)
+        kind = 2 if pipe == 0 else 6                    # bulk, out of the other machine or into it
+        hw(6, ctx, 32, 0)
+        hw(6, ctx + 4, 32, (1024 << 16) | (burst << 8) | (kind << 3) | (3 << 1))
+        _w64(ctx + 8, ring | 1)
+        hw(6, ctx + 16, 32, 1024)
+    RING_AT = [0, 0]
+    RING_CY = [1, 1]
+    _w64(BASE + 0x30, info)
+    _w(0x38, (0x1D6B << 16) | 0)                        # the maker's and the product's numbers it shows
+    _w(0x3C, (0x0001 << 16) | 0x0011)
+    _w(0x20, (1 << 31) | 2)                             # on
+    hw(11, 20, 0, 0)
+    if ((_r(0x20) >> 31) & 1) == 0:
+        print("link: the controller did not take it (its firmware may keep the debug capability for itself).")
+        return
+    print("The link is on: one USB 3 port of this machine now answers as a device (\"NinuxOS link\").")
+    print("Join the two machines - a USB 3 cable from A to A is the sure one - and type `link` to see how far it is.")
+
+
+def _off():
+    if BASE == 0:
+        print("link: it was not on.")
+        return
+    _w(0x20, 0)
+    print("The link is off.")
+
+
+def _settle():
+    """what changed at the port is taken note of, so that the next change shows"""
+    p = _r(0x28)
+    if p & 0x00FE0000:
+        _w(0x28, (p & 0x0E01C3E0) | (p & 0x00FE0000))
+    c = _r(0x20)
+    if c & 16:
+        _w(0x20, c | 16)
+
+
+def _state():
+    if BASE == 0 or ((_r(0x20) >> 31) & 1) == 0:
+        print("The link is off. `link on` switches it on (`usbc` says whether this machine can).")
+        return
+    ctrl = _r(0x20)
+    port = _r(0x28)
+    st = _r(0x24)
+    _settle()
+    if (port & 1) == 0:
+        print("The link is on; nothing is at the other end of the cable yet (or the cable is in a port that cannot do it).")
+        print("  (the port's state: " + str((port >> 5) & 15) + ")")
+        return
+    if (ctrl & 1) == 0:
+        print("The other machine sees this one on the cable (port " + str(st >> 24) + "), but has not taken the device yet -")
+        print("it needs a program or a driver there that opens \"NinuxOS link\" (USB 1D6B:0011).")
+        return
+    print("Joined: the other machine has taken the device (port " + str(st >> 24) + ", address " + str((ctrl >> 24) & 127) + "). `link say TEXT`, `link hear`.")
+
+
+def _event(wait):
+    """the next event of the ring: [its kind, how it ended, bytes not carried]; None if none comes in `wait` ms"""
+    global EV_AT, EV_CY
+    events = MEM + 0x1000
+    n = 0
+    while True:
+        at = events + 16 * EV_AT
+        ctl = hw(5, at + 12, 32, 0)
+        if (ctl & 1) == EV_CY:
+            status = hw(5, at + 8, 32, 0)
+            EV_AT = EV_AT + 1
+            if EV_AT == 256:
+                EV_AT = 0
+                EV_CY = 1 - EV_CY
+            _w64(BASE + 0x18, events + 16 * EV_AT)
+            return [(ctl >> 10) & 63, status >> 24, status & 0xFFFFFF]
+        if n >= wait:
+            return None
+        hw(11, 1, 0, 0)
+        n = n + 1
+
+
+def _transfer(pipe, buf, size, wait):
+    """one transfer on a pipe; [how it ended, bytes not carried], None: nothing came back"""
+    ring = MEM + 0x2000 + 0x1000 * pipe
+    at = ring + 16 * RING_AT[pipe]
+    _w64(at, buf)
+    hw(6, at + 8, 32, size)
+    hw(6, at + 12, 32, (1 << 10) | (1 << 5) | (1 << 2) | RING_CY[pipe])
+    RING_AT[pipe] = RING_AT[pipe] + 1
+    if RING_AT[pipe] == 255:                            # the place that leads back: handed over, the turn changes
+        last = ring + 255 * 16
+        hw(6, last + 12, 32, (6 << 10) | 2 | RING_CY[pipe])
+        RING_AT[pipe] = 0
+        RING_CY[pipe] = 1 - RING_CY[pipe]
+    _w(0x04, pipe << 8)
+    while True:
+        e = _event(wait)
+        if e is None:
+            return None
+        if e[0] == 32:
+            return [e[1], e[2]]
+        _settle()                                       # an event of the port: noted, the wait goes on
+
+
+def _joined():
+    if BASE == 0 or MEM == 0 or ((_r(0x20) >> 31) & 1) == 0:
+        print("link: it is off (`link on`).")
+        return 0
+    if (_r(0x20) & 1) == 0:
+        print("link: the other machine has not taken the device yet (`link` says how far it is).")
+        return 0
+    return 1
+
+
+def _say(text):
+    if _joined() == 0:
+        return
+    buf = MEM + 0x5000
+    n = 0
+    for ch in text:
+        if n < 1000:
+            hw(6, buf + n, 8, ord(ch))
+            n = n + 1
+    hw(6, buf + n, 8, 10)
+    r = _transfer(1, buf, n + 1, 3000)
+    if r is None:
+        print("link: the other machine did not take the line (nothing there is reading).")
+    elif r[0] == 1 or r[0] == 13:
+        print("Sent: " + str(n + 1 - r[1]) + " bytes.")
+    else:
+        print("link: the line did not go (the controller says " + str(r[0]) + ").")
+
+
+def _hear():
+    if _joined() == 0:
+        return
+    buf = MEM + 0x4000
+    r = _transfer(0, buf, 1024, 2000)
+    if r is None:
+        print("Nothing came in two seconds. (The place for it stays open: `link hear` again.)")
+        return
+    if r[0] != 1 and r[0] != 13:
+        print("link: nothing was taken (the controller says " + str(r[0]) + ").")
+        return
+    got = 1024 - r[1]
+    s = ""
+    for i in range(got):
+        c = hw(5, buf + i, 8, 0)
+        if c >= 32 and c < 127:
+            s = s + chr(c)
+    print("Heard (" + str(got) + " bytes): " + s)

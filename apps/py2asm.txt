@@ -8,3 +8,4 @@ Socials.asmo  socials
 Desk2.asmo    desk2
 Acpi.asmo     acpi
 Lolz.asmo     lolz
+Link.asmo     link

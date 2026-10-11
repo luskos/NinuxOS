@@ -1,0 +1,11 @@
+# q_v3_link.txt - v3.0.74: `link` where the controller has no debug capability (QEMU's has none): it must say so and touch nothing
+qemu -smp 2 -m 512M -device qemu-xhci,id=xhci
+waitlog [chain] the system started 90
+wait 1
+type link
+wait 5
+type link on
+wait 8
+type link say hello
+wait 5
+snap l01_link

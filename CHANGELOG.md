@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.0.74** (11 October 2026)
+  - `link`: the xHCI debug capability switched on and driven as a device with two pipes (apps/Link.asmo, PyTon in ring 0); hw_service 23, memory for its rings. Run nowhere real yet.
 - **v3.0.73** (11 October 2026)
   - `usbc` looks for the xHCI debug capability - the host controller's own way to be a device to another host.
 - **v3.0.72** (11 October 2026)

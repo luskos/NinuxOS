@@ -1,9 +1,9 @@
 # The conversation
 
-`2026-10-11_recovery_to_v3.0.73.zip` is the export of the Claude Code session in which NinuxOS
+`2026-10-11_recovery_to_v3.0.74.zip` is the export of the Claude Code session in which NinuxOS
 v2.9.59 was brought back and v3 was started: the whole transcript with every command that was
 run and its output. It is the record of how each file of this project was made. It ends shortly
-before v3.0.73 was committed. One file holds the whole conversation; a later export replaces it
+before v3.0.74 was committed. One file holds the whole conversation; a later export replaces it
 (the older ones stay in the history of git).
 
 In short, in the order it happened:
@@ -105,6 +105,7 @@ In short, in the order it happened:
 78. v3.0.71: TODO: Ask through a relay, an importer, formats for pages, the cable between two computers, a phone as a screen
 79. v3.0.72: usbc - what could join this machine to another (USB controllers by kind, UCSI, network cards)
 80. v3.0.73: usbc finds the xHCI debug capability - the way one host controller can answer another
+81. v3.0.74: link - one machine answers another over a USB cable through the xHCI debug capability (first step)
 
 The transcript holds what was on the screen of this PC during the work (paths, the account name,
 the identity of the test machine). Keep the repository private.
