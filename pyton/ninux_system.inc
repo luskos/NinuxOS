@@ -778,6 +778,10 @@ sys_split:                              ; (0, 4 or 9): the screen whole, or spli
         mov rsi, rdi
         mov edi, 0x0F
         NINUX_API 0x118
+sys_language:                           ; (0): the system speaks English again (v3.0.98)
+        mov rsi, rdi
+        mov edi, 0x11
+        NINUX_API 0x118
 sys_cabinet_top:                        ; how many objects the cabinet itself has (the drawers' ones follow them)
         xor edi, edi
         NINUX_API 0x110

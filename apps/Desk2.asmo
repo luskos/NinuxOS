@@ -602,6 +602,9 @@ def _do(act):
         _all()
     elif act == "shell":
         return 1
+    elif act == "english":              # v3.0.98: the way back from a language one cannot read; never translated
+        language(0)
+        _all()
     elif act == "restart":
         power(1)
     elif act == "off":
@@ -685,8 +688,8 @@ def _click(mx, my):
                 _turn(page + 1)
             return 0
         if mx < 40:
-            _menu(8, sh - TB - 190, ["Settings", "Files", "All at once: 4", "All at once: 9", "The shell", "Restart", "Shut down"],
-                  ["settings", "files", "split4", "split9", "shell", "restart", "off"], -1)
+            _menu(8, sh - TB - 214, ["Settings", "Files", "All at once: 4", "All at once: 9", "The shell", "English", "Restart", "Shut down"],
+                  ["settings", "files", "split4", "split9", "shell", "english", "restart", "off"], -1)
             return 0
         if mx < 72:
             return 1
@@ -711,8 +714,8 @@ def _right(mx, my):
         _menu(mx, my, ["Back to the cabinet", "Settings", "Files", "The shell"],
               ["root", "settings", "files", "shell"], -1)
     else:
-        _menu(mx, my, ["Settings", "Files", "All at once: 4", "All at once: 9", "Tidy the icons", "The shell", "The system's menu ..."],
-              ["settings", "files", "split4", "split9", "tidy", "shell", "system"], -1)
+        _menu(mx, my, ["Settings", "Files", "All at once: 4", "All at once: 9", "Tidy the icons", "The shell", "English", "The system's menu ..."],
+              ["settings", "files", "split4", "split9", "tidy", "shell", "english", "system"], -1)
     return 0
 
 

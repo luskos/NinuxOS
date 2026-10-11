@@ -22,6 +22,14 @@ display_key:                            ; al = the key that went down (its scan 
         jnz display_key_look
         call kb_arrow_off
 display_key_look:
+        cmp al,0x12                     ; v3.0.98: Alt + E - the system speaks English again, wherever one is
+        jnz short display_key_star
+        cmp byte [rel key_alt],0x0
+        jz short display_key_star
+        call lang_english
+        add rsp,0x8                     ; the key is used up
+        jmp near L_0a4cd
+display_key_star:
         cmp al,0x37                     ; the star of the number keys
         jz short display_key_alt
         cmp al,0x09                     ; the 8 of the top row: a star with Shift
@@ -174,6 +182,11 @@ shell_more:                             ; rbx = the word, r12 = what follows it
         call same_word_any_case
         test eax,eax
         jnz near lang_command
+        lea rsi,[rel lang_english_word]
+        mov rdi,rbx
+        call same_word_any_case
+        test eax,eax
+        jnz near lang_english_command
         lea rsi,[rel parts_word]
         mov rdi,rbx
         call same_word_any_case
@@ -745,6 +758,8 @@ api_guard_says:
 ; stripes and tears (the owner saw them). If there is no memory for it, it is drawn as before.
 ;   programs function, number 0x0F: rsi = 0 whole, 4 or 9 parts
 split_service:                          ; stands for the end of the programs function: "no such number: -1"
+        cmp rdi,0x11                    ; v3.0.98: the language (rsi = 0: English again)
+        je near lang_service
         cmp rdi,0x10                    ; v3.0.69: how full the battery is
         je near battery_service
         cmp rdi,0xf
@@ -1286,7 +1301,7 @@ paint_to:
 ;       translations, each ended by a zero.
 ;       language          which one is on
 ;       language es       the object lang_es becomes the language (ru, ...)
-;       language en       English again: no table
+;       language en       English again: no table (also: the word `english`, and Alt + E anywhere)
 ; At the start the object `lang`, if the cabinet has one, is the language (the build can put one).
 ; Letters: one byte each still, in the order of Windows-1251 with the Spanish letters in the places
 ; of the Serbian and Macedonian ones (tools/lang.py says which). Mandarin and Hindi wait for
@@ -1414,7 +1429,38 @@ lang_load_no:
 
 lang_boot:                              ; at the start: the object `lang`, if there is one
         lea rdi,[rel lang_default]
-        jmp short lang_load
+        call lang_load
+        test eax,eax
+        jz short lang_boot_out
+        lea rdi,[rel lang_says_way]     ; said in English whatever the language: the way back
+        call api_print
+lang_boot_out:
+        retq
+
+; v3.0.98: the way back. A person who finds the system in a language he cannot read must be able
+; to return without reading anything: Alt + E on any keyboard, anywhere (display_key); the word
+; `english` in the shell; "English" in the menus of the desk (the programs function, number 0x11).
+; These three are never translated.
+lang_english:                           ; keeps every register
+        mov qword [rel lang_table],0x0
+        mov word [rel lang_now],0x6e65
+        inc qword [rel mux_changes]     ; the desk looks at this number and draws itself again
+        retq
+
+lang_service:
+        test rsi,rsi
+        jnz short lang_service_no
+        call lang_english
+        xor eax,eax
+        retq
+lang_service_no:
+        mov rax,0xffffffffffffffff
+        retq
+
+lang_english_command:
+        add rsp,0x8
+        call lang_english
+        jmp near lang_which
 
 lang_command:                           ; r12 = what was typed after `language`
         add rsp,0x8
@@ -1463,6 +1509,10 @@ lang_none:
 
 lang_word:
         db 'language', 0
+lang_english_word:
+        db 'english', 0
+lang_says_way:
+        db 'Alt + E: English.', 10, 0
 lang_default:
         db 'lang', 0
 lang_name:

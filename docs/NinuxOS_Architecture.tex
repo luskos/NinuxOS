@@ -1,4 +1,4 @@
-% NinuxOS_Architecture.tex - the system and the files of the project, as of v3.0.97.
+% NinuxOS_Architecture.tex - the system and the files of the project, as of v3.0.98.
 % Written anew on 10 October 2026 from the running system and its disk image; the old
 % document was lost with the disk.   pdflatex NinuxOS_Architecture.tex  (twice, for the contents)
 \documentclass[11pt,a4paper]{article}
@@ -16,7 +16,7 @@
 \setlist{itemsep=2pt,topsep=4pt}
 
 \title{NinuxOS\\[4pt]\large Architecture of the system and of the project\\[2pt]
-\normalsize project version 3.0.97 \quad (the system on the disk: the v2.9.59 kernel)}
+\normalsize project version 3.0.98 \quad (the system on the disk: the v2.9.59 kernel)}
 \author{}
 \date{10 October 2026}
 
@@ -1239,7 +1239,10 @@ it, and \texttt{-{}-language XX} puts one in as the object \texttt{lang}, the la
 In the shell: \cmd{language es}, \cmd{language ru}, \cmd{language en}. A letter is still one byte:
 Windows-1251, with the sixteen letters of Spanish in the places of the Serbian and Macedonian
 ones - not drawn anew but made by laying an accent over the letter the font has. Mandarin and
-Hindi do not fit 256 letters and wait for letters of more than one byte.
+Hindi do not fit 256 letters and wait for letters of more than one byte (their letters are there:
+GNU Unifont, \file{assets/fonts/unifont}). \textbf{The way back} (v3.0.98) asks nobody to read
+anything and is never translated: Alt + E anywhere, the word \cmd{english} in the shell, the line
+\texttt{English} in the menus of Desk2 (the programs function, number \texttt{0x11}).
 
 \section{What is not known yet}\label{sec:open}
 
