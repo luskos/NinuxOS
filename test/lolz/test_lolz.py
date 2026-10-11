@@ -1,0 +1,261 @@
+﻿#!/usr/bin/env python3
+# test_lolz.py - apps/Lolz.asmo tried on this PC before it is tried in the system.
+#
+#   python test/lolz/test_lolz.py            the tests (and test/lolz/ntfs.img is made)
+#
+# PyTon is Python's syntax, so the reader runs under Python itself when it is handed a hw() that
+# reads an image file. The image is an NTFS volume written here byte by byte (no tool on this
+# PC makes one without the administrator): a table of files with fix-ups, a top folder with a
+# small index, a folder whose index lies outside its record (INDX), files small enough to lie
+# in their record and files in runs of clusters - with a gap, and with a run that lies before
+# the one in front of it - and a name in Cyrillic.
+
+import os
+import struct
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.normpath(os.path.join(HERE, '..', '..'))
+CL = 4096
+REC = 1024
+
+
+def filename_attr(parent, name, folder=False, size=0, space=1):
+    n = name.encode('utf-16-le')
+    c = struct.pack('<Q', parent | (1 << 48)) + bytes(32) + struct.pack('<QQ', (size + CL - 1) // CL * CL, size)
+    c += struct.pack('<II', 0x10000000 if folder else 0x20, 0) + bytes([len(name), space]) + n
+    return c
+
+
+def resident(kind, content, name=''):
+    nm = name.encode('utf-16-le')
+    off = (0x18 + len(nm) + 7) & ~7
+    total = (off + len(content) + 7) & ~7
+    h = struct.pack('<IIBBHHH', kind, total, 0, len(name), 0x18, 0, 0) + struct.pack('<IHBB', len(content), off, 0, 0)
+    return (h + nm).ljust(off, b'\0') + content.ljust(total - off, b'\0')
+
+
+def runlist(runs):
+    out, prev = b'', 0
+    for lcn, count in runs:
+        cb = count.to_bytes(2, 'little')
+        if lcn is None:
+            out += bytes([0x02]) + cb
+        else:
+            delta = lcn - prev
+            prev = lcn
+            db = delta.to_bytes(3, 'little', signed=True)
+            out += bytes([0x32]) + cb + db
+    return out + b'\0'
+
+
+def nonresident(kind, runs, size, name='', flags=0):
+    nm = name.encode('utf-16-le')
+    rl = runlist(runs)
+    off = (0x40 + len(nm) + 7) & ~7
+    total = (off + len(rl) + 7) & ~7
+    clusters = sum(c for _, c in runs)
+    h = struct.pack('<IIBBHHH', kind, total, 1, len(name), 0x40, flags, 0)
+    h += struct.pack('<QQHHI', 0, clusters - 1, off, 0, 0) + struct.pack('<QQQ', clusters * CL, size, size)
+    return (h + nm).ljust(off, b'\0') + rl.ljust(total - off, b'\0')
+
+
+def fix(block, usa_at):
+    """the last two bytes of every 512 go into the list at usa_at; the mark takes their place"""
+    b = bytearray(block)
+    n = len(b) // 512
+    struct.pack_into('<H', b, usa_at, 0x0001)
+    for i in range(n):
+        b[usa_at + 2 + 2 * i:usa_at + 4 + 2 * i] = b[(i + 1) * 512 - 2:(i + 1) * 512]
+        b[(i + 1) * 512 - 2:(i + 1) * 512] = struct.pack('<H', 0x0001)
+    return bytes(b)
+
+
+def record(number, attrs, folder=False):
+    body = b''.join(attrs) + struct.pack('<II', 0xFFFFFFFF, 0)
+    h = b'FILE' + struct.pack('<HH', 0x30, 3) + bytes(8) + struct.pack('<HHHH', 1, 1, 0x38, 3 if folder else 1)
+    h += struct.pack('<II', 0x38 + len(body), REC) + bytes(8) + struct.pack('<HHI', 9, 0, number)
+    h = h.ljust(0x38, b'\0')
+    assert len(h + body) <= REC - 2, (number, len(h + body))
+    return fix((h + body).ljust(REC, b'\0'), 0x30)
+
+
+def entry(ref, key, sub=None, last=False):
+    size = 0x10 + len(key) + (8 if sub is not None else 0)
+    size = (size + 7) & ~7
+    flags = (1 if sub is not None else 0) | (2 if last else 0)
+    e = struct.pack('<QHHI', ref | (1 << 48) if not last else 0, size, len(key), flags) + key
+    e = e.ljust(size - (8 if sub is not None else 0), b'\0')
+    if sub is not None:
+        e += struct.pack('<Q', sub)
+    return e
+
+
+def index_root(entries, large=False):
+    body = b''.join(entries)
+    node = struct.pack('<IIII', 0x10, 0x10 + len(body), 0x10 + len(body), 1 if large else 0)
+    return resident(0x90, struct.pack('<IIIBBBB', 0x30, 1, CL, 1, 0, 0, 0) + node + body, '$I30')
+
+
+def index_block(vcn, entries):
+    body = b''.join(entries)
+    first = 0x28                                 # the entries begin after the fix-up list (8 sectors: 9 words)
+    node = struct.pack('<IIII', first, first + len(body), CL - 0x18, 0)
+    b = b'INDX' + struct.pack('<HH', 0x28, 9) + bytes(8) + struct.pack('<Q', vcn) + node
+    b = b.ljust(0x18 + first, b'\0') + body
+    return fix(b.ljust(CL, b'\0'), 0x28)
+
+
+def make_ntfs(size_mb=16):
+    img = bytearray(size_mb * 1024 * 1024)
+    boot = bytearray(512)
+    boot[0:3] = b'\xEB\x52\x90'
+    boot[3:11] = b'NTFS    '
+    struct.pack_into('<HBH', boot, 0x0B, 512, CL // 512, 0)
+    boot[0x15] = 0xF8
+    struct.pack_into('<Q', boot, 0x28, len(img) // 512 - 1)
+    struct.pack_into('<QQ', boot, 0x30, 4, 2000)
+    boot[0x40] = 0xF6                            # a record of the table is 2^10 bytes
+    boot[0x44] = 1
+    struct.pack_into('<Q', boot, 0x48, 0x1234ABCD5678EF01)
+    boot[510:512] = b'\x55\xAA'
+    img[0:512] = boot
+
+    def put_record(n, data):
+        img[4 * CL + n * REC:4 * CL + (n + 1) * REC] = data
+
+    def put(cluster, data):
+        img[cluster * CL:cluster * CL + len(data)] = data
+    hello = b'Hello from NTFS\n'
+    notes = ('What was on the crashed Windows. ' * 60).encode()[:1800]
+    big = bytes((i * 7 + 3) & 255 for i in range(2 * CL)) + bytes(CL) + bytes((i * 5 + 1) & 255 for i in range(2 * CL - 1000))
+    cyr = 'Здравей от NTFS\n'.encode('cp1251')
+    long = b'a file with a long name\n'
+    put(200, big[:2 * CL])
+    put(150, big[3 * CL:])
+    put(300, notes)
+    k_docs = filename_attr(5, 'DOCS', folder=True)
+    k_hello = filename_attr(5, 'hello.txt', size=len(hello))
+    k_big = filename_attr(5, 'big.bin', size=len(big))
+    k_cyr = filename_attr(5, 'Кирилица.txt', size=len(cyr))
+    k_mft = filename_attr(5, '$MFT', size=256 * REC)
+    k_notes = filename_attr(64, 'notes.txt', size=len(notes))
+    k_notes_dos = filename_attr(64, 'NOTES~1.TXT', size=len(notes), space=2)
+    k_long = filename_attr(64, 'A long file name with spaces.dat', size=len(long))
+    put_record(0, record(0, [resident(0x30, k_mft), nonresident(0x80, [(4, 64)], 256 * REC)]))
+    put_record(5, record(5, [resident(0x30, filename_attr(5, '.', folder=True)),
+                             index_root([entry(0, k_mft), entry(64, k_docs), entry(66, k_big), entry(65, k_hello),
+                                         entry(68, k_cyr), entry(0, b'', last=True)])], folder=True))
+    put_record(64, record(64, [resident(0x30, k_docs), index_root([entry(0, b'', sub=0, last=True)], large=True),
+                               nonresident(0xA0, [(100, 1)], CL, '$I30')], folder=True))
+    put(100, index_block(0, [entry(69, k_long), entry(67, k_notes), entry(67, k_notes_dos), entry(0, b'', last=True)]))
+    put_record(65, record(65, [resident(0x30, k_hello), resident(0x80, hello)]))
+    put_record(66, record(66, [resident(0x30, k_big), nonresident(0x80, [(200, 2), (None, 1), (150, 2)], len(big))]))
+    put_record(67, record(67, [resident(0x30, k_notes), nonresident(0x80, [(300, 1)], len(notes))]))
+    put_record(68, record(68, [resident(0x30, k_cyr), resident(0x80, cyr)]))
+    put_record(69, record(69, [resident(0x30, k_long), resident(0x80, long)]))
+    return bytes(img), {'hello': hello, 'notes': notes, 'big': big, 'cyr': cyr, 'long': long}
+
+
+class Machine:
+    """what the kernel hands the object: the sectors of a volume, a file being put together, where we stand"""
+
+    def __init__(self, image, start=0):
+        self.image, self.start = image, start
+        self.buf = bytes(4096)
+        self.out = None
+        self.saved = {}
+        self.cwd = ''
+        self.lines = []
+
+    def say(self, words):
+        self.lines = []
+        m = self
+
+        def hw(what, a, b, c):
+            if what == 12:
+                return ord(words[a]) if a < len(words) else 0
+            if what == 13:
+                at = (m.start + a) * 512
+                if at + b * 512 > len(m.image):
+                    return -1
+                m.buf = m.image[at:at + b * 512].ljust(4096, b'\0')
+                return 1
+            if what == 14:
+                return m.buf[a]
+            if what == 15:
+                m.out = bytearray()
+                m.cap = a
+                return 1
+            if what == 16:
+                m.out += m.buf[:a]
+                return 1
+            if what == 17:
+                m.out += bytes(a)
+                return 1
+            if what == 19:
+                m.out.append(a)
+                return 1
+            if what == 20:
+                return ord(m.cwd[a]) if a < len(m.cwd) else 0
+            return 0
+
+        def hw_text(what, text):
+            if what == 21:
+                m.cwd = text
+                return 0
+            if what == 18:
+                name, meta = text.split('|', 1)
+                assert len(m.out) == m.cap, (len(m.out), m.cap)
+                m.saved[name] = (bytes(m.out), meta)
+                return 0
+            return -1
+        g = {'hw': hw, 'hw_text': hw_text, 'log': lambda s: None,
+             'print': lambda *a, end='\n': m.lines.append(' '.join(str(x) for x in a))}
+        exec(compile(open(os.path.join(ROOT, 'apps', 'Lolz.asmo'), encoding='utf-8').read(), 'Lolz.asmo', 'exec'), g)
+        g['main']()
+        return m.lines
+
+
+def main():
+    img, files = make_ntfs()
+    disk = bytearray(2048 * 512) + img                  # as a partition of a disk, the way QEMU is handed it
+    disk[0x1BE:0x1CE] = bytes([0, 0, 0, 0, 0x07, 0, 0, 0]) + struct.pack('<II', 2048, len(img) // 512)
+    disk[510:512] = b'\x55\xAA'
+    open(os.path.join(HERE, 'ntfs.img'), 'wb').write(disk)
+    m = Machine(bytes(disk), 2048)
+    bad = 0
+
+    def check(words, want, saved=None):
+        nonlocal bad
+        got = m.say(words)
+        ok = all(any(w in line for line in got) for w in want)
+        if saved:
+            name, data = saved
+            ok = ok and name in m.saved and m.saved[name][0] == data
+        print('%-40s %s' % ('files ' + words, 'ok' if ok else 'WRONG'))
+        if not ok:
+            bad += 1
+            print('    wanted: %s\n    said:   %s' % (want, got))
+    check('', ['[folder]      DOCS', '16  hello.txt', str(len(files['big'])) + '  big.bin', '.txt'])
+    check('', ['1  [folder]      DOCS'])
+    check('get hello.txt', ["object 'hello' (type:text), 16 bytes"], ('hello', files['hello']))
+    check('get BIG.BIN', ["object 'big' (type:data)"], ('big', files['big']))
+    check('get #4', ['(type:text)'], ('file', files['cyr']))
+    check('cd docs', ['In /DOCS now.'])
+    check('', ['the folder /DOCS:', '1800  notes.txt', 'A long file name with spaces.dat'])
+    check('get notes.txt', ["object 'notes' (type:text), 1800 bytes"], ('notes', files['notes']))
+    check('get a long file name with spaces.dat', ["object 'a_long_file_nam'"], ('a_long_file_nam', files['long']))
+    check('get nothing.txt', ['no such name'])
+    check('cd notes.txt', ['that is a file'])
+    check('cd ..', ['In / now.'])
+    check('get DOCS', ['that is a folder'])
+    check('', ['hello.txt'])
+    for line in m.say('') and m.lines:
+        assert 'NOTES~1' not in line and '$MFT' not in line, line
+    print('%d wrong' % bad)
+    return 1 if bad else 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

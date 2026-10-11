@@ -2689,6 +2689,14 @@ aml_says_nl:
 ;       8  the same written: c = the value
 ;       9  the embedded controller's byte a (-1: it did not answer)   10 that byte written: b = the value
 ;       11 wait a thousandths of a second
+; and for the object lolz (other systems' disks; v3.0.67):
+;       13 sectors read from the volume `files` stands on: a = which (counted from its start), b = how many
+;          (8 at most) - into a buffer of the kernel       14 byte a of that buffer
+;       15 a file begins: a = its size in bytes            16 the first a bytes of the buffer added to it
+;       17 a zeros added to it                             18 the file kept as an object: the text is
+;       19 one byte (a) added to it
+;          "NAME|a line of META<newline>another"; 0: kept
+;       20 letter a of the folder we stand in              21 the folder we stand in becomes the text
 battery_command:
         lea r12,[rel battery_word]
         jmp near acpi_command
@@ -2747,36 +2755,50 @@ hw_run_one:
         inc qword [rel hw_tabn]
         jmp hw_run_next
 hw_run_have:
+        lea rdi,[rel hw_object]
+        mov rsi,[rel hw_text]
+        call hw_call
+        jmp near L_0b044
+
+hw_call:                                ; rdi = the name of an object, rsi = what is asked of it: the kernel runs it
+        push rbx                        ;   itself, in ring 0, with the table that has hw_service. eax = 0: not run
+        push r12
+        push r13
+        push r14
+        push r15
+        push rbp
+        mov [rel hw_text],rsi
+        mov r12,rdi
         lea rdi,[rel hw_table]          ; the table programs are handed, and one place more
         lea rsi,[rel api_table]
         mov ecx,43
         rep movsq
         lea rax,[rel hw_service]
         stosq
-        lea rdi,[rel hw_object]
+        mov rdi,r12
         call ob_find
         test rax,rax
-        jz near hw_run_none
+        jz near hw_call_none
         mov rbx,rax
         mov rdi,rbx
         call ob_known                   ; only the build's own object is run this way
         test eax,eax
-        jz near hw_run_none
+        jz near hw_call_none
         mov rax,[rbx+0x28]
         test rax,rax
-        jz near hw_run_none
+        jz near hw_call_none
         mov r13,[rbx+rax]
         test r13,r13
-        jz near hw_run_none
+        jz near hw_call_none
         add r13,rbx
         cmp qword [rel hw_stack],0x0
-        jnz hw_run_go
+        jnz hw_call_go
         mov edi,0x80000                 ; a stack of its own: half a megabyte
         call api_memory
         test rax,rax
-        jz near hw_run_none
+        jz near hw_call_none
         mov [rel hw_stack],rax
-hw_run_go:
+hw_call_go:
         inc qword [rbx+0x40]
         mov [rel hw_rsp],rsp
         mov rsp,[rel hw_stack]
@@ -2788,14 +2810,51 @@ hw_run_go:
         call r13
         mov rsp,[rel hw_rsp]
         dec qword [rbx+0x40]
-        jmp near L_0b044
-hw_run_none:
+        mov eax,0x1
+hw_call_out:
+        pop rbp
+        pop r15
+        pop r14
+        pop r13
+        pop r12
+        pop rbx
+        retq
+hw_call_none:
         lea rdi,[rel hw_says_none]
         call api_print
-        jmp near L_0b044
+        mov rdi,r12
+        call api_print
+        lea rdi,[rel hw_says_none_2]
+        call api_print
+        xor eax,eax
+        jmp hw_call_out
+
+; v3.0.67: `files` on a volume that is not FAT32 - the object lolz is asked (it reads NTFS).
+lolz_other_note:                        ; rdi = the sector that volume begins at (said by files_mount)
+        mov [rel lolz_fs_start],rdi
+        mov byte [rel lolz_other],0x1
+        retq
+lolz_files:                             ; rdi = what was typed after `files`; eax = 1: the object was asked
+        cmp byte [rel lolz_other],0x0
+        jnz lolz_files_go
+        xor eax,eax
+        retq
+lolz_files_go:
+        mov byte [rel lolz_other],0x0
+        mov rax,[rel lolz_fs_start]     ; another volume than last time: we stand at its top again
+        cmp rax,[rel lolz_fs_was]
+        jz lolz_files_same
+        mov [rel lolz_fs_was],rax
+        mov byte [rel lolz_cwd],0x0
+lolz_files_same:
+        mov rsi,rdi
+        lea rdi,[rel lolz_object]
+        call hw_call
+        mov eax,0x1
+        retq
 
 hw_service:
-        cmp rdi,12
+        cmp rdi,21
         ja hw_nothing
         lea rax,[rel hw_jumps]
         jmp [rax+rdi*8]
@@ -3010,6 +3069,8 @@ hw_wait_done:
 hw_jumps:
         dq hw_count, hw_length, hw_byte, hw_port_in, hw_port_out, hw_mem_in, hw_mem_out
         dq hw_pci_in, hw_pci_out, hw_ec_in, hw_ec_out, hw_wait, hw_letter
+        dq hw_disk, hw_disk_byte, hw_out_begin, hw_out_add, hw_out_zero, hw_out_save
+        dq hw_out_byte, hw_cwd_byte, hw_cwd_set
 hw_table:
         times 44 dq 0
 hw_tabs:
@@ -3031,5 +3092,240 @@ battery_word:
 wifi_word:
         db 'wifi', 0
 hw_says_none:
-        db 'The object `acpi` (the reader of ACPI) is not in the cabinet, or the Sentinel does not know it.', 10, 0
+        db 'The object `', 0
+hw_says_none_2:
+        db '` (a part of the system written in PyTon) is not in the cabinet, or the Sentinel does not know it.', 10, 0
+
+; ---- v3.0.67: what the object lolz is handed (hw_service 13 - 21) ------------------------------
+hw_disk:
+        test rdx,rdx
+        jz near hw_nothing
+        cmp rdx,0x8
+        ja near hw_nothing
+        cmp qword [rel hw_buf],0x0
+        jnz hw_disk_read
+        push rsi
+        push rdx
+        mov edi,4096
+        call api_memory
+        pop rdx
+        pop rsi
+        test rax,rax
+        jz near hw_nothing
+        mov [rel hw_buf],rax
+hw_disk_read:
+        mov rdi,rsi
+        add rdi,[rel lolz_fs_start]
+        mov rsi,[rel hw_buf]
+        xor ecx,ecx
+        call lolz_io
+        test eax,eax
+        jz near hw_nothing
+        mov eax,0x1
+        retq
+hw_disk_byte:
+        cmp rsi,4096
+        jnc near hw_nothing
+        mov rax,[rel hw_buf]
+        test rax,rax
+        jz near hw_nothing
+        movzx eax,byte [rax+rsi]
+        retq
+hw_out_begin:
+        push rbx
+        mov rbx,rsi
+        mov rdi,[rel hw_out]
+        mov qword [rel hw_out],0x0
+        call mem_free
+        cmp rbx,0x10000000              ; 256 MB: more than that is not tried
+        ja hw_out_begin_no
+        lea rdi,[rbx+0x1100]
+        call api_memory
+        test rax,rax
+        jz hw_out_begin_no
+        mov [rel hw_out],rax
+        mov [rel hw_out_cap],rbx
+        mov qword [rel hw_out_len],0x0
+        mov rdi,rax
+        xor eax,eax
+        mov ecx,0x68
+        rep stosb
+        pop rbx
+        mov eax,0x1
+        retq
+hw_out_begin_no:
+        pop rbx
+        mov rax,-1
+        retq
+hw_out_add:
+        cmp rsi,4096
+        ja near hw_nothing
+        mov rdi,[rel hw_out]
+        test rdi,rdi
+        jz near hw_nothing
+        mov rax,[rel hw_out_len]
+        lea rcx,[rax+rsi]
+        cmp rcx,[rel hw_out_cap]
+        ja near hw_nothing
+        mov [rel hw_out_len],rcx
+        lea rdi,[rdi+rax+0x68]
+        mov rcx,rsi
+        mov rsi,[rel hw_buf]
+        rep movsb
+        mov eax,0x1
+        retq
+hw_out_byte:                            ; 19: one byte (a) added to the file
+        mov rdi,[rel hw_out]
+        test rdi,rdi
+        jz near hw_nothing
+        mov rax,[rel hw_out_len]
+        cmp rax,[rel hw_out_cap]
+        jnc near hw_nothing
+        mov [rdi+rax+0x68],sil
+        inc qword [rel hw_out_len]
+        mov eax,0x1
+        retq
+hw_out_zero:
+        mov rdi,[rel hw_out]
+        test rdi,rdi
+        jz near hw_nothing
+        mov rax,[rel hw_out_len]
+        lea rcx,[rax+rsi]
+        cmp rcx,[rel hw_out_cap]
+        ja near hw_nothing
+        mov [rel hw_out_len],rcx
+        lea rdi,[rdi+rax+0x68]
+        mov rcx,rsi
+        xor eax,eax
+        rep stosb
+        mov eax,0x1
+        retq
+hw_out_save:                            ; rsi = "NAME|META line<10>META line"
+        push rbx
+        push r12
+        mov rbx,[rel hw_out]
+        test rbx,rbx
+        jz near hw_out_save_no
+        lea rdi,[rel hw_name]           ; the name: up to the bar, 15 letters at most
+        mov ecx,15
+hw_out_name:
+        mov al,[rsi]
+        test al,al
+        jz hw_out_named
+        inc rsi
+        cmp al,'|'
+        jz hw_out_named
+        test ecx,ecx
+        jz hw_out_name
+        mov [rdi],al
+        inc rdi
+        dec ecx
+        jmp hw_out_name
+hw_out_named:
+        mov byte [rdi],0x0
+        mov r12,[rel hw_out_len]        ; the META: after the data, at a place that divides by eight
+        lea rdi,[rbx+r12+0x68]
+        lea rax,[r12+0x70]
+        and rax,-8
+        mov [rbx+0x18],rax
+        lea rdx,[rbx+rax]
+hw_out_gap:
+        cmp rdi,rdx
+        jnc hw_out_meta
+        mov byte [rdi],0x0
+        inc rdi
+        jmp hw_out_gap
+hw_out_meta:
+        mov ecx,0x800
+hw_out_meta_letter:
+        mov al,[rsi]
+        test al,al
+        jz hw_out_meta_end
+        inc rsi
+        cmp al,10
+        jnz hw_out_meta_put
+        xor eax,eax
+hw_out_meta_put:
+        mov [rdi],al
+        inc rdi
+        dec ecx
+        jnz hw_out_meta_letter
+hw_out_meta_end:
+        mov ecx,0x28                    ; the end of the META, and room for the object's closing mark
+        xor eax,eax
+        rep stosb
+        sub rdi,0x28
+        sub rdi,rbx                     ; where the META's letters end
+        lea rdx,[rdi+0x19]
+        and rdx,-8                      ; the whole object
+        mov dword [rbx],0x41534d4f      ; "OMSA", version 4
+        mov dword [rbx+0x4],0x4
+        mov [rbx+0x8],rdx
+        mov qword [rbx+0x10],0x68
+        mov qword [rbx+0x38],0x1
+        mov dword [rbx+0x48],0x2        ; made by the user, not by the build
+        mov [rbx+0x58],r12
+        mov [rbx+rdx-0x10],rdx
+        mov qword [rbx+rdx-0x8],0x4f4d5341
+        mov byte [rel d_1553e],0x1
+        lea rdi,[rel hw_name]
+        mov rsi,rbx
+        call cabinet_put
+        mov r12d,eax
+        mov rdi,[rel hw_out]
+        mov qword [rel hw_out],0x0
+        call mem_free
+        mov eax,r12d
+        pop r12
+        pop rbx
+        retq
+hw_out_save_no:
+        pop r12
+        pop rbx
+        mov rax,-1
+        retq
+hw_cwd_byte:
+        cmp rsi,255
+        jnc near hw_nothing
+        lea rax,[rel lolz_cwd]
+        movzx eax,byte [rax+rsi]
+        retq
+hw_cwd_set:
+        lea rdi,[rel lolz_cwd]
+        mov ecx,254
+hw_cwd_letter:
+        mov al,[rsi]
+        mov [rdi],al
+        test al,al
+        jz hw_cwd_done
+        inc rsi
+        inc rdi
+        dec ecx
+        jnz hw_cwd_letter
+        mov byte [rdi],0x0
+hw_cwd_done:
+        xor eax,eax
+        retq
+
+        align 8, db 0
+hw_buf:
+        dq 0
+hw_out:
+        dq 0
+hw_out_len:
+        dq 0
+hw_out_cap:
+        dq 0
+lolz_fs_start:
+        dq 0
+lolz_fs_was:
+        dq -1
+hw_name:
+        times 16 db 0
+lolz_other:
+        db 0
+lolz_object:
+        db 'lolz', 0
+lolz_cwd:
+        times 256 db 0
 

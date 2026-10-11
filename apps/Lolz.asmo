@@ -1,0 +1,592 @@
+# lolz.py - the disks of other systems read, in PyTon (NinuxOS v3.0.67): winlolz / linlolz.
+#
+# A part of the system: the kernel runs this object itself, in ring 0 (kernel/New.kasm, hw_call)
+# when `files` stands on a volume that is not FAT32, and hands it hw() - sectors of that volume,
+# a file being put together, the folder we stand in.
+#
+#   files                 what is in the folder we stand in
+#   files cd NAME         into a folder ( .. = back, / = the top; #N = the N-th of the list )
+#   files get NAME        the file comes into the cabinet as an object
+#
+# Read: NTFS (Windows). Reading only - nothing is ever written to such a disk.
+# Not read: files Windows keeps packed (compressed) or enciphered (EFS, BitLocker).
+#
+# main comes first and the helpers begin with _ : the first function without one is the socket
+# the kernel calls.
+
+
+def main():
+    global G_ERR, BUF_AT
+    G_ERR = ""
+    BUF_AT = -1
+    what = _asked()
+    try:
+        if _b(3) == 78 and _b(4) == 84 and _b(5) == 70 and _b(6) == 83:        # "NTFS"
+            _ntfs_open()
+            _do(what)
+        else:
+            print("files: this volume is not FAT32 and not NTFS - it cannot be read yet (exFAT and ext are next).")
+    except ValueError:
+        print("files: stopped - " + G_ERR)
+    return 0
+
+
+def _asked():
+    s = ""
+    i = 0
+    while True:
+        c = hw(12, i, 0, 0)
+        if c == 0:
+            break
+        s = s + chr(c)
+        i = i + 1
+    return s.strip()
+
+
+def _fail(text):
+    global G_ERR
+    G_ERR = text
+    raise ValueError(text)
+
+
+# ---- bytes of the volume --------------------------------------------------------------------------
+
+def _b(off):
+    """the byte at `off` of the volume"""
+    global BUF_AT
+    base = (off >> 12) << 3
+    if base != BUF_AT:
+        if hw(13, base, 8, 0) < 0:
+            _fail("the disk could not be read (sector " + str(base) + ")")
+        BUF_AT = base
+    return hw(14, off & 4095, 0, 0)
+
+
+def _bytes(off, n):
+    out = []
+    for i in range(n):
+        out.append(_b(off + i))
+    return out
+
+
+def _w(d, i):
+    return d[i] | (d[i + 1] << 8)
+
+
+def _d(d, i):
+    return d[i] | (d[i + 1] << 8) | (d[i + 2] << 16) | (d[i + 3] << 24)
+
+
+def _q(d, i):
+    return _d(d, i) | ((_d(d, i + 4) & 0x3FFFFFFF) << 32)
+
+
+def _letter(c):
+    """a letter of a name (16 bits) as the system's one byte: Latin as it is, Cyrillic as code page 1251"""
+    if c < 128:
+        return chr(c)
+    if c >= 0x410 and c <= 0x44F:
+        return chr(c - 0x350)
+    return "?"
+
+
+def _upper(s):
+    out = ""
+    for ch in s:
+        c = ord(ch)
+        if c >= 97 and c <= 122:
+            c = c - 32
+        elif c >= 0xE0 and c <= 0xFF:
+            c = c - 32
+        out = out + chr(c)
+    return out
+
+
+# ---- NTFS ----------------------------------------------------------------------------------------
+# The volume's first sector says how big a cluster is and where the table of files (MFT) lies.
+# Every file and folder is a record of that table: a list of attributes - its name, its data
+# (inside the record if it is small, else as runs of clusters), a folder's index of names.
+
+def _ntfs_open():
+    global CLUSTER, SPC, RECSIZE, MFT_RUNS
+    boot = _bytes(0, 0x50)
+    if _w(boot, 0x0B) != 512:
+        _fail("its sectors are not 512 bytes")
+    SPC = boot[0x0D]
+    CLUSTER = 512 * SPC
+    c = boot[0x40]
+    if c < 128:
+        RECSIZE = c * CLUSTER
+    else:
+        RECSIZE = 1 << (256 - c)
+    rec = _bytes(_q(boot, 0x30) * CLUSTER, RECSIZE)
+    _fixup(rec)
+    if rec[0] != 70 or rec[1] != 73:
+        _fail("the table of files is not where the volume says")
+    a = _attr(rec, 0x80)
+    if a < 0 or rec[a + 8] == 0:
+        _fail("the table of files does not say where it lies")
+    MFT_RUNS = _runs(rec, a)
+
+
+def _fixup(rec):
+    """the last two bytes of every 512 were set aside when the record was written: put back"""
+    at = _w(rec, 4)
+    n = _w(rec, 6)
+    for i in range(1, n):
+        pos = i * 512 - 2
+        if pos + 1 < len(rec):
+            rec[pos] = rec[at + 2 * i]
+            rec[pos + 1] = rec[at + 2 * i + 1]
+
+
+def _record(n):
+    """record n of the table of files"""
+    pieces = _stream(MFT_RUNS, n * RECSIZE, RECSIZE)
+    if len(pieces) != RECSIZE:
+        _fail("the table of files ends before record " + str(n))
+    _fixup(pieces)
+    if pieces[0] != 70 or pieces[1] != 73 or pieces[2] != 76 or pieces[3] != 69:
+        _fail("record " + str(n) + " of the table of files is not a record")
+    return pieces
+
+
+def _stream(runs, off, n):
+    """n bytes from `off` of what the runs hold (a gap in the runs reads as zeros)"""
+    out = []
+    at = 0
+    for r in runs:
+        size = r[1] * CLUSTER
+        if off < at + size and len(out) < n:
+            start = off - at
+            if start < 0:
+                start = 0
+            while start < size and len(out) < n:
+                if r[0] < 0:
+                    out.append(0)
+                else:
+                    out.append(_b(r[0] * CLUSTER + start))
+                start = start + 1
+        at = at + size
+    return out
+
+
+def _attr(rec, kind):
+    """where in the record the first attribute of that kind without a name is; -1: none"""
+    off = _w(rec, 0x14)
+    while off + 8 < len(rec):
+        t = _d(rec, off)
+        if t == 0xFFFFFFFF or t == 0:
+            break
+        if t == kind and (rec[off + 9] == 0 or kind == 0x90 or kind == 0xA0 or kind == 0xB0):
+            return off
+        size = _d(rec, off + 4)
+        if size == 0:
+            break
+        off = off + size
+    return -1
+
+
+def _runs(rec, off):
+    """the runs of clusters an attribute's data lies in: [first cluster (-1: a gap), how many]"""
+    p = off + _w(rec, off + 0x20)
+    out = []
+    lcn = 0
+    while p < len(rec) and rec[p] != 0:
+        nl = rec[p] & 15
+        no = rec[p] >> 4
+        p = p + 1
+        count = 0
+        for i in range(nl):
+            count = count | (rec[p + i] << (8 * i))
+        p = p + nl
+        if no == 0:
+            out.append([-1, count])
+        else:
+            delta = 0
+            for i in range(no):
+                delta = delta | (rec[p + i] << (8 * i))
+            if rec[p + no - 1] & 0x80:
+                delta = delta - (1 << (8 * no))
+            lcn = lcn + delta
+            out.append([lcn, count])
+        p = p + no
+    return out
+
+
+def _content(rec, off):
+    """what an attribute holds, as bytes (a list of other records is never long)"""
+    if rec[off + 8] == 0:
+        start = off + _w(rec, off + 0x14)
+        return rec[start:start + _d(rec, off + 0x10)]
+    size = _q(rec, off + 0x30)
+    if size > 262144:
+        size = 262144
+    return _stream(_runs(rec, off), 0, size)
+
+
+def _spread(recno, rec, kind):
+    """a big file's attribute may lie in several records: all its runs, in order, and its true size"""
+    a = _attr(rec, kind)
+    lst = _attr(rec, 0x20)
+    if lst < 0:
+        if a < 0:
+            return None
+        if rec[a + 8] == 0:
+            return [[], 0, a, rec]
+        return [_runs(rec, a), _q(rec, a + 0x30), a, rec]
+    data = _content(rec, lst)
+    runs = []
+    size = 0
+    first = None
+    first_at = -1
+    p = 0
+    seen = []
+    while p + 0x1A <= len(data):
+        t = _d(data, p)
+        n = _w(data, p + 4)
+        if n == 0:
+            break
+        if t == kind and (data[p + 6] == 0 or kind != 0x80):
+            ref = _q(data, p + 0x10) & 0xFFFFFFFFFFFF
+            if not (ref in seen):
+                seen.append(ref)
+                r = rec
+                if ref != recno:
+                    r = _record(ref)
+                off = _w(r, 0x14)
+                while off + 8 < len(r):
+                    t2 = _d(r, off)
+                    if t2 == 0xFFFFFFFF or t2 == 0:
+                        break
+                    if t2 == kind and (r[off + 9] == 0 or kind != 0x80):
+                        if first is None:
+                            first = r
+                            first_at = off
+                        if r[off + 8] != 0:
+                            if _q(r, off + 0x10) == 0:
+                                size = _q(r, off + 0x30)
+                            for x in _runs(r, off):
+                                runs.append(x)
+                    step = _d(r, off + 4)
+                    if step == 0:
+                        break
+                    off = off + step
+        p = p + n
+    if first is None:
+        return None
+    return [runs, size, first_at, first]
+
+
+def _name16(d, at, n):
+    s = ""
+    for i in range(n):
+        s = s + _letter(_w(d, at + 2 * i))
+    return s
+
+
+def _entries(d, start, end, out):
+    """the names in one node of a folder's index"""
+    p = start
+    while p + 0x10 <= end and p + 0x10 <= len(d):
+        size = _w(d, p + 8)
+        flags = _w(d, p + 0x0C)
+        if flags & 2:
+            break
+        if size < 0x52:
+            break
+        key = p + 0x10
+        space = d[key + 0x41]
+        if space != 2:
+            name = _name16(d, key + 0x42, d[key + 0x40])
+            ref = _q(d, p) & 0xFFFFFFFFFFFF
+            if name != "." and not (name[0:1] == "$" and ref < 24):
+                folder = 0
+                if _d(d, key + 0x38) & 0x10000000:
+                    folder = 1
+                same = 0
+                for e in out:
+                    if e[1] == ref and e[0] == name:
+                        same = 1
+                if same == 0:
+                    out.append([name, ref, folder, _q(d, key + 0x30)])
+        p = p + size
+
+
+def _ntfs_list(recno):
+    """what a folder holds: [name, record, 1 if a folder, size]"""
+    rec = _record(recno)
+    if (_w(rec, 0x16) & 2) == 0:
+        _fail("that is a file, not a folder")
+    out = []
+    root = _attr(rec, 0x90)
+    if root < 0:
+        _fail("the folder has no index")
+    c = _content(rec, root)
+    block = _d(c, 8)
+    _entries(c, 0x10 + _d(c, 0x10), 0x10 + _d(c, 0x14), out)
+    more = _spread(recno, rec, 0xA0)
+    if more is not None and block > 0:
+        runs = more[0]
+        total = 0
+        for r in runs:
+            total = total + r[1] * CLUSTER
+        at = 0
+        while at + block <= total:
+            d = _stream(runs, at, block)
+            if len(d) == block and d[0] == 73 and d[1] == 78 and d[2] == 68 and d[3] == 88:      # "INDX"
+                _fixup(d)
+                _entries(d, 0x18 + _d(d, 0x18), 0x18 + _d(d, 0x1C), out)
+            at = at + block
+    # folders first, then by name
+    i = 1
+    while i < len(out):
+        e = out[i]
+        key = str(1 - e[2]) + _upper(e[0])
+        j = i - 1
+        while j >= 0 and (str(1 - out[j][2]) + _upper(out[j][0])) > key:
+            out[j + 1] = out[j]
+            j = j - 1
+        out[j + 1] = e
+        i = i + 1
+    return out
+
+
+def _ntfs_get(recno, shown):
+    """the file's data handed to the kernel piece by piece; its size, or -1"""
+    global BUF_AT
+    rec = _record(recno)
+    if _w(rec, 0x16) & 2:
+        print("files: that is a folder (files cd NAME goes into it).")
+        return -1
+    got = _spread(recno, rec, 0x80)
+    if got is None:
+        print("files: that file has no data.")
+        return -1
+    a = got[2]
+    r = got[3]
+    flags = _w(r, a + 0x0C)
+    if flags & 0x0001:
+        print("files: Windows keeps that file packed (compressed) - it cannot be read yet.")
+        return -1
+    if flags & 0x4000:
+        print("files: that file is enciphered by Windows (EFS) - it cannot be read without its key.")
+        return -1
+    if r[a + 8] == 0:
+        data = _content(r, a)
+        if hw(15, len(data), 0, 0) < 0:
+            print("files: not enough memory for it.")
+            return -1
+        for x in data:
+            hw(19, x, 0, 0)
+        return len(data)
+    size = got[1]
+    valid = _q(r, a + 0x38)
+    if valid > size:
+        valid = size
+    if hw(15, size, 0, 0) < 0:
+        print("files: not enough memory for it (" + str(size) + " bytes).")
+        return -1
+    done = 0
+    marks = 0
+    for run in got[0]:
+        length = run[1] * CLUSTER
+        if done >= size:
+            break
+        if run[0] < 0:
+            n = length
+            if done + n > size:
+                n = size - done
+            hw(17, n, 0, 0)
+            done = done + n
+            continue
+        sector = run[0] * SPC
+        left = run[1] * SPC
+        while left > 0 and done < size:
+            count = 8
+            if left < 8:
+                count = left
+            n = count * 512
+            if done + n > size:
+                n = size - done
+            if done >= valid:
+                hw(17, n, 0, 0)
+            else:
+                if hw(13, sector, count, 0) < 0:
+                    _fail("the disk could not be read (sector " + str(sector) + ")")
+                good = n
+                if done + n > valid:
+                    good = valid - done
+                hw(16, good, 0, 0)
+                if good < n:
+                    hw(17, n - good, 0, 0)
+            done = done + n
+            sector = sector + count
+            left = left - count
+            if size > 2000000 and done // 1048576 > marks:
+                marks = done // 1048576
+                print(".", end="")
+    if marks > 0:
+        print("")
+    BUF_AT = -1
+    if done < size:
+        hw(17, size - done, 0, 0)
+    return size
+
+
+# ---- the folder we stand in, and what is asked -----------------------------------------------------
+# The kernel keeps one text between two runs of this object: "5,64|/DOCS" - the records of the
+# folders from the top down to where we stand, a bar, and the same as a path to show.
+
+def _where():
+    s = ""
+    i = 0
+    while True:
+        c = hw(20, i, 0, 0)
+        if c <= 0:
+            break
+        s = s + chr(c)
+        i = i + 1
+    if s == "":
+        return [[5], ""]
+    parts = s.split("|")
+    recs = []
+    for x in parts[0].split(","):
+        recs.append(int(x))
+    shown = ""
+    if len(parts) > 1:
+        shown = parts[1]
+    return [recs, shown]
+
+
+def _stand(recs, shown):
+    s = ""
+    for r in recs:
+        if s != "":
+            s = s + ","
+        s = s + str(r)
+    hw_text(21, s + "|" + shown)
+
+
+def _pick(items, name):
+    """the entry of a folder that was meant: by its name (in any case) or as #N of the list"""
+    if name[0:1] == "#":
+        n = 0
+        for ch in name[1:]:
+            if ord(ch) >= 48 and ord(ch) <= 57:
+                n = n * 10 + ord(ch) - 48
+        if n >= 1 and n <= len(items):
+            return items[n - 1]
+        return None
+    want = _upper(name)
+    for e in items:
+        if _upper(e[0]) == want:
+            return e
+    return None
+
+
+def _object_name(name):
+    base = name
+    dot = -1
+    for i in range(len(name)):
+        if name[i] == ".":
+            dot = i
+    ext = ""
+    if dot > 0:
+        base = name[0:dot]
+        ext = _upper(name[dot + 1:])
+    out = ""
+    for ch in base:
+        c = ord(ch)
+        if c >= 65 and c <= 90:
+            c = c + 32
+        if (c >= 97 and c <= 122) or (c >= 48 and c <= 57):
+            out = out + chr(c)
+        elif out != "" and out[len(out) - 1:] != "_":
+            out = out + "_"
+    out = out[0:15]
+    if out == "":
+        out = "file"
+    kind = "data"
+    if ext in ["TXT", "MD", "LOG", "INI", "CFG", "CSV", "JSON", "XML", "HTM", "HTML", "CSS", "PY", "C", "H", "BAT", "CMD", "PS1", "SH", "ASM", "KASM", "TEX"]:
+        kind = "text"
+    return [out, kind]
+
+
+def _do(what):
+    here = _where()
+    recs = here[0]
+    shown = here[1]
+    word = what
+    rest = ""
+    sp = what.find(" ")
+    if sp > 0:
+        word = what[0:sp]
+        rest = what[sp + 1:].strip()
+    if what == "":
+        items = _ntfs_list(recs[len(recs) - 1])
+        print("On the Windows volume (NTFS), the folder " + (shown if shown != "" else "/") + ":")
+        n = 0
+        for e in items:
+            n = n + 1
+            if n <= 300:
+                num = ("   " + str(n))[-4:]
+                if e[2]:
+                    print(num + "  [folder]      " + e[0])
+                else:
+                    print(num + "  " + ("            " + str(e[3]))[-12:] + "  " + e[0])
+        if n > 300:
+            print("  ... and " + str(n - 300) + " more (they can be named all the same).")
+        if n == 0:
+            print("  (empty)")
+        print("files cd NAME = into a folder, files get NAME = bring a file in; #N = the N-th of this list.")
+        return
+    if word == "cd":
+        if rest == "/" or rest == "\\":
+            _stand([5], "")
+            print("At the top of the volume.")
+            return
+        if rest == "..":
+            if len(recs) > 1:
+                recs.pop()
+                cut = -1
+                for i in range(len(shown)):
+                    if shown[i] == "/":
+                        cut = i
+                shown = shown[0:cut] if cut > 0 else ""
+            _stand(recs, shown)
+            print("In " + (shown if shown != "" else "/") + " now.")
+            return
+        items = _ntfs_list(recs[len(recs) - 1])
+        e = _pick(items, rest)
+        if e is None:
+            print("files: no such name in this folder (type it as the list shows it, or #N).")
+            return
+        if e[2] == 0:
+            print("files: that is a file, not a folder (files get NAME brings it in).")
+            return
+        recs.append(e[1])
+        shown = shown + "/" + e[0]
+        _stand(recs, shown)
+        print("In " + shown + " now.")
+        return
+    if word == "get":
+        items = _ntfs_list(recs[len(recs) - 1])
+        e = _pick(items, rest)
+        if e is None:
+            print("files: no such name in this folder (type it as the list shows it, or #N).")
+            return
+        size = _ntfs_get(e[1], e[0])
+        if size < 0:
+            return
+        nk = _object_name(e[0])
+        r = hw_text(18, nk[0] + "|type:" + nk[1] + "\nname:" + nk[0] + "\nfile:" + shown + "/" + e[0]
+                    + "\ndata:a file brought in from a Windows disk (files get)\nmade:files")
+        if r == 0:
+            print("Brought in as the object '" + nk[0] + "' (type:" + nk[1] + "), " + str(size) + " bytes.")
+        else:
+            print("files: it could not be kept - no room for it in the cabinet, or the disk cannot be written (maint).")
+        return
+    print("files                 what is in the folder")
+    print("files cd NAME         into a folder (.. = back, / = the top)")
+    print("files get NAME        the file comes into the cabinet as an object")

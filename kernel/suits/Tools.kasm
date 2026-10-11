@@ -1630,6 +1630,12 @@ entry_03:
         call files_mount
         test eax,eax
         jnz short L_32c06
+        push rdx                        ; v3.0.67: not FAT32 - the object lolz reads NTFS (and more, in time)
+        mov rdi,rbx
+        call lolz_files
+        pop rdx
+        test eax,eax
+        jnz near L_32f61
         mov rdi,rdx
         call api_print
         jmp near L_32f61
@@ -1931,6 +1937,8 @@ L_3309b:
         jz near L_3316c
         cmp dword [rbx+0x52],0x33544146
         jz short L_330e6
+        mov rdi,r12                     ; v3.0.67: where that volume begins, for the object lolz
+        call lolz_other_note
         lea rdx,[rel d_339d9]
         cmp dword [rbx+0x3],0x41465845
         jz near L_33173

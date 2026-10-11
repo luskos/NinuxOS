@@ -1,0 +1,31 @@
+# q_v3_ntfs.txt - v3.0.67: iles on an NTFS partition of a SATA disk (test/lolz/ntfs.img, made by test/lolz/test_lolz.py)
+qemu -smp 2 -m 512M -device ahci,id=ahci -drive id=d1,file=test/lolz/ntfs.img,if=none,format=raw -device ide-hd,drive=d1,bus=ahci.0
+waitlog [chain] the system started 90
+wait 1
+type parts
+wait 3
+type lolz 1
+wait 2
+type files
+wait 10
+type files cd docs
+wait 8
+type files
+wait 10
+type maint
+wait 2
+text ninux1
+enter
+wait 2
+text ninux1
+enter
+wait 2
+type files get notes.txt
+wait 10
+type files cd ..
+wait 6
+type files get big.bin
+wait 12
+type view notes
+wait 4
+snap n01_ntfs

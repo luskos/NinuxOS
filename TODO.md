@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.0.66 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.0.67 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -255,6 +255,10 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
       - Next: exFAT, then NTFS (both new readers - `files` says so itself when it meets
         them), ext4; bigger files; a whole folder; then a suit of their own (`k_lolz`) and
         the two kinds of place in the program Files.
+
+## Done since v3.0.66, in the order the owner gave (11 October 2026)
+
+- [x] **v3.0.67** **NTFS is read: `files` works on a Windows partition.** After `parts` and `lolz P`, `files` / `files cd NAME` / `files get NAME` (#N = the N-th of the list) - the same command as for a FAT32 stick: when `files` stands on a volume that is not FAT32 it asks the object `lolz` (apps/Lolz.asmo, PyTon, run by the kernel in ring 0 as `acpi` is). Read: the table of files with its fix-ups, runs of clusters with gaps and runs that lie before the one in front, attributes spread over several records, a folder's index inside its record and outside (INDX), long names, Cyrillic names (shown rightly), resident files. Seen in QEMU on an NTFS volume written by test/lolz/test_lolz.py (14 checks under Python first; test/qemu/q_v3_ntfs.txt): folders listed, a folder entered, two files brought in as whole objects. **Not read:** files Windows keeps compressed, EFS, BitLocker; a file over about 256 MB. **Not seen: a volume Windows itself made** - the test volume and the reader are by the same hand; the owner's 1 TB disk is the real test (`parts`, `lolz N` on a Windows data partition, `files`).
 
 ## 13, the drivers a laptop wants: battery, touchpad on I2C, Wi-Fi (the owner: "do 13")
 

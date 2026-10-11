@@ -34,6 +34,8 @@
 ;       net_state (Ask) - written after the runtime of those four programs.
 
 %macro NINUX_SYSTEM_CODE 0
+sys_hw_text:                            ; (what, a text): the same place, for the things that take a text
+        NINUX_API 0x158
 sys_hw:                                 ; (what, a, b, c): ports, memory, the embedded controller, ACPI's tables.
         NINUX_API 0x158                 ; A place the table has only when the kernel itself runs the object
 sys_ticks:                              ; 100 a second
