@@ -126,7 +126,13 @@ the formats and the rest we shall think of later." So these three stand before t
   ours already: the function is written in Python and compiled, not interpreted (py2asm does that for the processor).
   What it would take here: a back of pyton/many for a graphics chip's own instructions, and a way to hand the chip the
   code - which is the hard part, no maker says how. The open roads: Intel's and AMD's chips through what Mesa
-  documents; SPIR-V as the form to compile to. To be decided by the owner: which chip first.]
+  documents; SPIR-V as the form to compile to.] The owner, later that night: "the built-in one; the Y520" (his
+  machine for trying: a Lenovo Y520 - by its model an Intel HD Graphics 630, ninth generation, beside a GTX 1050 Ti;
+  not read from the machine itself). [So: Intel's ninth generation first. Steps: (1) the kernel finds the chip on the PCI
+  bus, maps its registers, wakes it and says what it is - a word of the shell, to be seen on the Y520; (2) a back of
+  pyton/many for the instructions of its execution units; (3) the chip handed a batch that runs such a function over a
+  row of memory (the path Intel calls GPGPU walker), and the result compared with the processor's. The NVIDIA chip: not
+  without its maker's driver.]
 - [ ] **T93. Processing in memory with virtual circuits (the owner's idea)** - real PIM builds circuits into the memory
   chips beside the cells. The owner: make the circuits virtual, straight in memory: a circuit is a sketch with elements
   on it; a bank holds an array with the links of the circuit; when an element at the end of a chain has to work, a
@@ -140,6 +146,36 @@ the formats and the rest we shall think of later." So these three stand before t
   cores, a graphics chip (T92), a real PIM or FPGA later), and whole rows worked at once with the processor's wide
   instructions. v3.1.05: the first step is made - kernel/seed/Vatman.asmo, the seed's word `vatman`, tried on the
   machines of the seed.]
+
+- [ ] **T94. How much work and how much current an instance has used (the owner, 11 October 2026)** - "a program that
+  follows how much current went through the machine while the instance works; or, with Tuner, how many MHz we have
+  spent - MHz per second for the processor - so we know how much work was done; roughly will do: how the processor
+  worked, and the average of the disks and the memory." [Claude: on Intel's processors it need not be a guess for the
+  processor - it counts its own energy (RAPL: the registers 0x606, 0x611 for the whole package, 0x639 cores, 0x641
+  graphics, 0x619 memory on some) and its own work (0xE7 / 0xE8: cycles at the speed it truly ran; the fixed counter
+  of instructions carried out). Read at the start and at intervals by the suit k_tuner (ring 0), kept per program by
+  the multiplexer at every turn. Disks, screen and the rest: an average from a small table, said as an estimate. A word
+  `work` and a panel of Tuner: joules and watt-hours since the start, cycles and instructions, per program. QEMU has no
+  such counters: to be seen on the Y520 only.]
+- [ ] **T95. Floors and a lift that only goes up (the owner, 11 October 2026)** - "the most needed of protection on floor
+  -1; an empty floor 0; secondary kernel functions we may expose on floor 1; and so on, the desk with its programs on
+  the last floor. If something gets on the lift from the desk downward it can never reach floor -1, because the lift
+  only runs from there upward. The task of floor 0 is protection: if something uses the lift to go down it goes off at
+  once with a RSOD - with random values, or with the test RSOD, so that what the trouble was cannot be learnt."
+  [Claude: it fits what the processor gives. Floor -1 (the keys, the Sentinel's list, the page tables, the conductor's
+  rules) is in no table of pages that is in force while a floor above runs, and has no door that can be called: it
+  runs only on its own beat - the clock's interrupt and the start - looks at the floors above and goes back. Floor 0
+  is memory that is mapped for nobody, on both sides of it: any reach into it, from above or by a wild pointer, is a
+  fault the processor itself raises, and the answer is the red screen. Floor 1 is the table of functions programs
+  call today; the top floor is ring 3. One thing to add: the true reason of the red screen is written by floor -1 into
+  the log that cannot be rewritten, for the owner alone - the screen lies to the one who caused it, not to the one who
+  owns the machine. Joins T69, T70, T74, T75.]
+- [ ] **T96. Vatman made fast (the owner: "the aim is to raise performance with it - will it? how much?")** [Claude,
+  said to the owner: not for elements worked one at a time - that is slower than compiled code, many times. It can
+  for whole rows: (1) rows worked with the processor's wide instructions (256 bits at once); (2) rows split among the
+  cores; (3) a circuit that passed the check turned into machine code by the controller, so its elements cost what
+  compiled code costs; (4) rows handed to the graphics chip (T92). What to expect is to be measured, not promised: a
+  word that drives the same row work by plain PyTon, by Vatman as it is and by each of these, and says the times.]
 
 
 ### A. The desk
