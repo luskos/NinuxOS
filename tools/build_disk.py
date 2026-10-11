@@ -3,10 +3,11 @@
 #
 #   python tools/build_disk.py [--out disk.img] [--base build/base/disk_v2.9.59.img]
 #                              [--keep-version] [--no-seal] [--old-boot] [--plain-kernel]
-#                              [--nothing-inside] [--source-inside] [--compare]
+#                              [--nothing-inside] [--source-inside] [--compare] [--nasm]
 #
 # What it does:
-#   1. assembles boot/Boot.kasm (the boot sector) and kernel/Kernel.kasm (core + extension) with nasm
+#   1. assembles boot/Boot.kasm (the boot sector) and kernel/Kernel.kasm (core + extension) - by the
+#      assembler of NinuxOS (pyton/asm.py, v3.0.88); with --nasm by NASM, as before, if it is on the machine
 #   2. writes the version of the project (the file VERSION) into the texts of the kernel
 #   3. takes the base image - the system as it came off the stick - and puts into it
 #        the boot sector, the kernel, every object of build/ at its place
@@ -55,6 +56,8 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, '..'))
+sys.path.insert(0, os.path.join(ROOT, 'pyton'))
+import asm as own                       # noqa: E402  the assembler of NinuxOS
 WORK = os.path.join(ROOT, 'build', 'work')
 KEY = os.path.join(ROOT, 'build', 'key', 'build.key')
 
@@ -82,9 +85,23 @@ def find_nasm():
     sys.exit('build: cannot find nasm (put it on the PATH or set NASM_DIR)')
 
 
+def by_own(path, out, include=(), define=()):
+    """a source made into a flat image by pyton/asm.py; returns (the bytes, {a name: its address})"""
+    try:
+        code, names = own.assemble_file(path, include, define)
+    except own.Wrong as e:
+        sys.exit('build: the assembler stopped on %s\n%s' % (os.path.relpath(path, ROOT), e))
+    with open(out, 'wb') as f:
+        f.write(code)
+    return code, names
+
+
 def assemble(nasm, src, name, define=()):
+    """nasm is where NASM is, or None: then the assembler of NinuxOS does it (so everywhere below)"""
     out = os.path.join(WORK, name)
     path = os.path.join(ROOT, src)
+    if nasm is None:
+        return by_own(path, out, (), define)[0]
     r = subprocess.run([nasm, '-f', 'bin', '-w-all'] + ['-D' + d for d in define]
                        + ['-I', os.path.dirname(path) + os.sep, '-o', out, path],
                        capture_output=True, text=True)
@@ -193,17 +210,20 @@ def kernel_and_symbols(nasm, define, changed):
     wrap = os.path.join(WORK, 'Kernel.map.asm')
     where = os.path.join(WORK, 'Kernel.map')
     out = os.path.join(WORK, 'Kernel.bin')
-    with open(wrap, 'w') as f:
-        f.write('[map symbols %s]\n%%include "Kernel.kasm"\n' % where.replace('\\', '/'))
-    r = subprocess.run([nasm, '-f', 'bin', '-w-all'] + ['-D' + d for d in define]
-                       + ['-I', os.path.join(ROOT, 'kernel') + os.sep, '-o', out, wrap], capture_output=True, text=True)
-    if r.returncode != 0:
-        sys.exit('build: nasm stopped on kernel/Kernel.kasm\n%s' % r.stderr[:4000])
     now = {}
-    for line in open(where):
-        parts = line.split()
-        if len(parts) in (2, 3) and all(re.fullmatch('[0-9A-Fa-f]{1,16}', p) for p in parts[:-1]):
-            now[parts[-1]] = int(parts[-2], 16)         # the address in memory
+    if nasm is None:
+        now = by_own(os.path.join(ROOT, 'kernel', 'Kernel.kasm'), out, (), define)[1]
+    else:
+        with open(wrap, 'w') as f:
+            f.write('[map symbols %s]\n%%include "Kernel.kasm"\n' % where.replace('\\', '/'))
+        r = subprocess.run([nasm, '-f', 'bin', '-w-all'] + ['-D' + d for d in define]
+                           + ['-I', os.path.join(ROOT, 'kernel') + os.sep, '-o', out, wrap], capture_output=True, text=True)
+        if r.returncode != 0:
+            sys.exit('build: nasm stopped on kernel/Kernel.kasm\n%s' % r.stderr[:4000])
+        for line in open(where):
+            parts = line.split()
+            if len(parts) in (2, 3) and all(re.fullmatch('[0-9A-Fa-f]{1,16}', p) for p in parts[:-1]):
+                now[parts[-1]] = int(parts[-2], 16)         # the address in memory
     sym = os.path.join(ROOT, 'kernel', 'Kernel.sym.inc')
     lines = open(sym).read().split('\n')
     moved = 0
@@ -489,12 +509,14 @@ def add_object(img, tables, data, name=None, into=None):
 
 
 def compile_program(nasm, source, name, out):
-    """a PyTon text of apps/ -> an ASMO object, by pyton/py2asm.py and nasm"""
+    """a PyTon text of apps/ -> an ASMO object, by pyton/py2asm.py and the assembler"""
     asm = os.path.join(WORK, name + '.asm')
     r = subprocess.run([sys.executable, os.path.join(ROOT, 'pyton', 'py2asm.py'), os.path.join(ROOT, 'apps', source),
                         '--target', 'ninux', '--name', name, '-o', asm], capture_output=True, text=True)
     if r.returncode != 0:
         sys.exit('build: py2asm stopped on apps/%s\n%s' % (source, (r.stderr or r.stdout)[:4000]))
+    if nasm is None:
+        return by_own(asm, out, [os.path.join(ROOT, 'pyton')])[0]
     r = subprocess.run([nasm, '-f', 'bin', '-w-all', '-I', os.path.join(ROOT, 'pyton') + os.sep, '-o', out, asm],
                        capture_output=True, text=True)
     if r.returncode != 0:
@@ -565,10 +587,13 @@ def uefi_volume(nasm, img, tables, changed):
         sys.exit('build: the object font (the letters) is not in the cabinet - the UEFI start needs it')
     open(os.path.join(WORK, 'uefi_font.bin'), 'wb').write(font)
     out = os.path.join(WORK, 'BOOTX64.EFI')
-    r = subprocess.run([nasm, '-f', 'bin', '-w-all', '-DFONT_FILE="uefi_font.bin"', '-I', WORK + os.sep, '-o', out,
-                        os.path.join(ROOT, 'boot', 'Uefi.kasm')], capture_output=True, text=True)
-    if r.returncode != 0:
-        sys.exit('build: nasm stopped on boot/Uefi.kasm' + chr(10) + r.stderr[:3000])
+    if nasm is None:
+        by_own(os.path.join(ROOT, 'boot', 'Uefi.kasm'), out, [WORK], ['FONT_FILE="uefi_font.bin"'])
+    else:
+        r = subprocess.run([nasm, '-f', 'bin', '-w-all', '-DFONT_FILE="uefi_font.bin"', '-I', WORK + os.sep, '-o', out,
+                            os.path.join(ROOT, 'boot', 'Uefi.kasm')], capture_output=True, text=True)
+        if r.returncode != 0:
+            sys.exit('build: nasm stopped on boot/Uefi.kasm' + chr(10) + r.stderr[:3000])
     efi = open(out, 'rb').read()
     last = max(lba + sectors for t in tables for e, n, lba, sectors, ident in t.entries(img))
     if last > EFI_AT:
@@ -772,6 +797,7 @@ def main():
     ap.add_argument('--nothing-inside', action='store_true', help='without the drawer project (the texts and sources of the project)')
     ap.add_argument('--source-inside', action='store_true', help='also the whole source container as the object nxsource (19 MB)')
     ap.add_argument('--old-boot', action='store_true', help='the boot sector of v2.9.59 (a FAT12 diskette to Windows)')
+    ap.add_argument('--nasm', action='store_true', help='assemble with NASM, as before v3.0.88, not with pyton/asm.py')
     a = ap.parse_args()
 
     if not os.path.exists(a.base):
@@ -779,7 +805,7 @@ def main():
     os.makedirs(WORK, exist_ok=True)
     base = open(a.base, 'rb').read()
     img = bytearray(base)
-    nasm = find_nasm()
+    nasm = find_nasm() if a.nasm else None
     changed = []
 
     boot = assemble(nasm, os.path.join('boot', 'Boot.kasm'), 'Boot.bin')

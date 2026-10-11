@@ -17,12 +17,12 @@ EX = os.path.join(HERE, 'examples', 'dialects')
 OUT = os.path.join(EX, 'out')
 sys.path.insert(0, HERE)
 import clike                                                        # noqa: E402
-import test as pytest_                                              # noqa: E402  (find_nasm)
+import test as pytest_                                              # noqa: E402  (assemble)
 
 
 def main():
     os.makedirs(OUT, exist_ok=True)
-    nasm = pytest_.find_nasm()
+    nasm = pytest_.find_nasm() if '--nasm' in sys.argv else None
     want = subprocess.run([sys.executable, os.path.join(EX, 'same.py')], capture_output=True, text=True).stdout.split('\n')
     failed = 0
     for name in ('same.c', 'same.cpp', 'same.cs', 'Same.java', 'same.js'):
@@ -41,9 +41,9 @@ def main():
             print('%-10s NOT COMPILED  %s' % (name, (r.stderr or r.stdout).strip()[:300]))
             failed += 1
             continue
-        r = subprocess.run([nasm, '-f', 'bin', '-I', HERE + os.sep, base + '.asm', '-o', base + '.exe'], capture_output=True, text=True)
-        if r.returncode != 0:
-            print('%-10s NASM STOPPED  %s' % (name, r.stderr[:300]))
+        why = pytest_.assemble(nasm, base + '.asm', base + '.exe')
+        if why:
+            print('%-10s THE ASSEMBLER STOPPED  %s' % (name, why[:300]))
             failed += 1
             continue
         got = subprocess.run([base + '.exe'], capture_output=True, timeout=30).stdout.decode('utf-8', 'replace').replace('\r', '').split('\n')

@@ -1,4 +1,4 @@
-% NinuxOS_Architecture.tex - the system and the files of the project, as of v3.0.87.
+% NinuxOS_Architecture.tex - the system and the files of the project, as of v3.0.88.
 % Written anew on 10 October 2026 from the running system and its disk image; the old
 % document was lost with the disk.   pdflatex NinuxOS_Architecture.tex  (twice, for the contents)
 \documentclass[11pt,a4paper]{article}
@@ -16,7 +16,7 @@
 \setlist{itemsep=2pt,topsep=4pt}
 
 \title{NinuxOS\\[4pt]\large Architecture of the system and of the project\\[2pt]
-\normalsize project version 3.0.87 \quad (the system on the disk: the v2.9.59 kernel)}
+\normalsize project version 3.0.88 \quad (the system on the disk: the v2.9.59 kernel)}
 \author{}
 \date{10 October 2026}
 
@@ -487,7 +487,8 @@ Studio (F5) & runs a program without compiling it; knows more than \cmd{build}. 
 \subsection{The new py2asm (v3)}
 
 \file{pyton/py2asm.py} was written anew. It reads the program with Python's own parser, so the
-syntax is exactly Python's, and writes NASM assembly.
+syntax is exactly Python's, and writes assembly in NASM's syntax, which the assembler of the project
+(\file{pyton/asm.py}, below) makes into bytes.
 
 \begin{itemize}
 \item \textbf{What it compiles:} whole numbers and fractions, texts, \texttt{True False None},
@@ -537,8 +538,8 @@ values in the frame of its function (the stack, the frame, where its \texttt{exc
 \texttt{try} around it); \texttt{raise} goes to the innermost one.
 
 \paragraph{Two targets.}
-\texttt{python pyton/py2asm.py prog.py} and \texttt{nasm -f bin -I pyton/ prog.asm -o prog.exe} give a
-Windows console program, written whole by NASM (\file{platform\_win64.inc}): the way to try the
+\texttt{python pyton/py2asm.py prog.py} and \texttt{python pyton/asm.py -I pyton prog.asm -o prog.exe} give a
+Windows console program, written whole in assembly (\file{platform\_win64.inc}): the way to try the
 language on the PC. \file{pyton/test.py} runs every program of \file{pyton/examples} under real
 Python and compiled, and compares the two outputs.
 With \texttt{--target ninux --name NAME} the result is an ASMO v4 object
@@ -593,6 +594,43 @@ these four wait. Nothing compiled by the new py2asm has run inside NinuxOS yet, 
 programs were written for the old PyTon: where the two differ will show only on the screen.
 
 % ------------------------------------------------------------------------------------------
+\subsection{The assembler of the project (v3.0.88)}\label{sec:asm}
+
+\file{pyton/asm.py} turns a text in NASM's syntax into a flat image - what \texttt{nasm -f bin} does -
+so that nothing of the system is made by an assembler fetched from somewhere. Everything written in
+assembly goes through it: what py2asm writes with its runtime, the kernel, its suits, the boot
+sector, the UEFI start, the objects kept as source.
+
+\begin{itemize}
+\item \textbf{The preprocessor} (\texttt{opened}): \texttt{\%include}, \texttt{\%define} with or without
+      arguments, \texttt{\%macro} with \texttt{\%1} and \texttt{\%\%names}, \texttt{\%ifdef},
+      \texttt{\%ifndef}, \texttt{\%else}, \texttt{\%endif}, names given from outside (\texttt{-D}).
+\item \textbf{The reader} (\texttt{parse}): a name of a place (one that begins with a dot belongs to
+      the place named before it), \texttt{equ}, \texttt{db dw dd dq} with texts and
+      \texttt{\_\_utf16\_\_}, \texttt{times}, \texttt{align}, \texttt{resb}, \texttt{incbin},
+      \texttt{bits}, \texttt{org}, \texttt{default rel}, sections with \texttt{start},
+      \texttt{vstart}, \texttt{follows}, \texttt{align}; an operand is a register, a number (an
+      expression of names), a far place, or an address with a segment, a base, a scaled register and
+      a distance.
+\item \textbf{The table} (\texttt{form}): each instruction is a list of forms - the kinds of its
+      operands and how the bytes are made (\texttt{'rmv,s8'}, \texttt{'83 /0 ib'}) - some 480
+      names: the general instructions in 16, 32 and 64 bits, the system ones, SSE and SSE2, the x87.
+      The forms stand in NASM's order and the first that fits is taken.
+\item \textbf{The passes} (\texttt{assemble}): the lines are walked until no place moves. A name not
+      yet seen is taken as fitting the shortest form, as NASM takes it; a place is kept as its
+      distance into its section, so a jump is measured the same whatever lies before the section.
+\end{itemize}
+
+\noindent The measure is NASM's bytes, not only a program that runs. Three of NASM's habits are kept
+to the letter because the bytes depend on them: of two registers in an address the first written is
+the base - but once two numbers were added inside the address they are taken in the order of their
+names (\texttt{[rdx + 16 + rax - 1]} has \texttt{rax} as its base); \texttt{[reg*2]} is written as
+\texttt{[reg + reg]}; a number counts as fitting one byte by its low 32 bits.
+\cmd{python test/asm/run\_asm.py} assembles every source of the project both ways and compares:
+54 sources, all the same as from NASM 3.02 (\file{test/asm/RESULTS.md}); the disk image built with
+either is the same file. What nothing of the project uses is refused with a line that says so:
+\texttt{\%if} with an expression, \texttt{\%rep}, \texttt{struc}, AVX, the object formats.
+
 \section{The shell}\label{sec:shell}
 
 The shell is part of the kernel (the core holds its loop and its help text; the tools of the
@@ -736,7 +774,7 @@ path & what it is \\ \midrule
 \subsection{From source to a stick}
 
 \begin{enumerate}
-\item \cmd{python tools/build\_disk.py} runs NASM on \file{boot/Boot.kasm} and
+\item \cmd{python tools/build\_disk.py} assembles (with \file{pyton/asm.py}; \texttt{-{}-nasm} asks for NASM) \file{boot/Boot.kasm} and
       \file{kernel/Kernel.kasm}, checks their sizes, puts them and every object of \file{build}
       into a copy of the base image and writes \file{disk.img}. It says what differs from v2.9.59.
       From v3.0.11 the sources count: the text of a page, a script or a program
@@ -754,7 +792,8 @@ path & what it is \\ \midrule
       opened so that nothing is written into it.
 \end{enumerate}
 
-\noindent Needed on the PC: Python 3, NASM, QEMU; for Puffus only the .NET Framework that
+\noindent Needed on the PC: Python 3, and QEMU to try the system (NASM only to prove the assembler
+against it, from v3.0.88); for Puffus only the .NET Framework that
 Windows has.
 
 \subsection{What was written after the recovery}

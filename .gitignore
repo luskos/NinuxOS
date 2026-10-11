@@ -22,3 +22,4 @@ test/lolz/*.img
 build/syntax/
 build/seed/**/*.o
 build/seed/**/*.pe
+build/asm/

@@ -4,7 +4,8 @@
 #
 #   python pyton/test.py [name ...]        all the examples, or only the named ones
 #
-# Needs nasm. The compiled programs are left in pyton/examples/out.
+# Assembled by the assembler of NinuxOS (pyton/asm.py); with --nasm by NASM. The compiled programs
+# are left in pyton/examples/out.
 
 import os
 import shutil
@@ -12,6 +13,8 @@ import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import asm as own                       # noqa: E402
 EX = os.path.join(HERE, 'examples')
 OUT = os.path.join(EX, 'out')
 
@@ -27,17 +30,31 @@ def find_nasm():
     sys.exit('test: cannot find nasm')
 
 
+def assemble(nasm, text, exe, define=()):
+    """a text of py2asm made into a program; nasm is where NASM is, or None for pyton/asm.py. Returns '' or what went wrong"""
+    if nasm is None:
+        try:
+            code = own.assemble_file(text, [HERE], define)[0]
+        except own.Wrong as e:
+            return str(e)
+        with open(exe, 'wb') as f:
+            f.write(code)
+        return ''
+    r = subprocess.run([nasm, '-f', 'bin'] + ['-D' + d for d in define] + ['-I', HERE + os.sep, text, '-o', exe], capture_output=True, text=True)
+    return r.stderr if r.returncode != 0 else ''
+
+
 def lines(text):
     return [l.rstrip() for l in text.replace('\r', '').split('\n')]
 
 
 def main():
     os.makedirs(OUT, exist_ok=True)
-    nasm = find_nasm()
+    nasm = find_nasm() if '--nasm' in sys.argv else None
     # --stress: memory is looked through before every block is given out (slow; finds what the
     # runtime forgot to keep hold of)
-    stress = ['-DRT_STRESS'] if '--stress' in sys.argv else []
-    args = [a for a in sys.argv[1:] if a != '--stress']
+    stress = ['RT_STRESS'] if '--stress' in sys.argv else []
+    args = [a for a in sys.argv[1:] if a not in ('--stress', '--nasm')]
     names = args or sorted(f[:-3] for f in os.listdir(EX) if f.endswith('.py') and not (stress and f == 'garbage.py'))
     failed = 0
     for name in names:
@@ -51,9 +68,9 @@ def main():
             print('%-12s NOT COMPILED  %s' % (name, (r.stderr or r.stdout).strip()))
             failed += 1
             continue
-        r = subprocess.run([nasm, '-f', 'bin'] + stress + ['-I', HERE + os.sep, asm, '-o', exe], capture_output=True, text=True)
-        if r.returncode != 0:
-            print('%-12s NASM STOPPED\n%s' % (name, r.stderr[:1500]))
+        why = assemble(nasm, asm, exe, stress)
+        if why:
+            print('%-12s THE ASSEMBLER STOPPED\n%s' % (name, why[:1500]))
             failed += 1
             continue
         try:

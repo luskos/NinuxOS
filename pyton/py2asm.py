@@ -2,11 +2,12 @@
 # py2asm.py - PyTon to x86-64 assembly (NinuxOS v3; written anew, the old one was lost).
 #
 #   python pyton/py2asm.py prog.py                       -> prog.asm, a Windows program (to try the language)
-#        nasm -f bin -I pyton/ prog.asm -o prog.exe
+#        python pyton/asm.py -I pyton prog.asm -o prog.exe      (the assembler of NinuxOS; NASM makes the same bytes:
+#        nasm -f bin -I pyton/ prog.asm -o prog.exe)
 #   python pyton/py2asm.py prog.py --syntax all          -> also prog.fasm.asm, prog.masm.asm, prog.gas-att.s ...
 #        the same program written for YASM, FASM, MASM and GNU as (Intel and AT&T): pyton/asm2many.py
 #   python pyton/py2asm.py prog.py --target ninux --name NAME
-#        nasm -f bin -I pyton/ prog.asm -o NAME.asmo     -> an ASMO v4 object (see platform_ninux.inc)
+#        python pyton/asm.py -I pyton prog.asm -o NAME.asmo     -> an ASMO v4 object (see platform_ninux.inc)
 #
 # The program is read with Python's own parser, so the syntax is exactly Python's. What is compiled:
 #   numbers (whole and fractions), texts, True False None, lists, tuples, dicts, sets

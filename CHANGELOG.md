@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.0.88** (11 October 2026)
+  - `pyton/asm.py`: the assembler of NinuxOS for x86 - NASM's syntax in, a flat image out, the bytes NASM makes (preprocessor, sections, some 480 instructions in 16 / 32 / 64 bits, SSE2, x87). 54 sources - boot sector, kernel, suits, UEFI start, objects, py2asm's programs - come out the same as from NASM 3.02 (test/asm/run_asm.py). tools/build_disk.py builds with it (`--nasm` is the old way); the image is the same file either way.
 - **v3.0.87** (11 October 2026)
   - The x86 back packs its own bytes: the seed for all twenty targets is built without any assembler. NASM's text is now tried like the other texts.
 - **v3.0.86** (11 October 2026)
