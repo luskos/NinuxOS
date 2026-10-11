@@ -496,7 +496,7 @@ L_806b7:
 sound_806bb:
         push rbx
         mov rbx,rdi
-        call sound_8073a
+        call ac97_stop
         mov rdi,[rel d_80bb8]
         mov rsi,[rel d_80bc0]
         shr rbx,1
@@ -537,7 +537,8 @@ L_8070b:
         retq
 
 ; a part of sound (named by where it lies; not read yet)
-sound_8073a:
+; the older sound card: its playing stopped and reset
+ac97_stop:
         mov edx,[rel d_80c00]
         add edx,0x1b
         xor eax,eax
@@ -601,12 +602,13 @@ L_807ea:
         retq
 
 ; a part of sound (named by where it lies; not read yet)
-sound_807ee:
+; playing stopped, whichever card plays
+sound_stop:
         mov byte [rel d_80c16],0x0
         cmp byte [rel d_80c14],0x1
         jz near sound_80567
         cmp byte [rel d_80c14],0x2
-        jz near sound_8073a
+        jz near ac97_stop
         retq
 
 entry_00:
@@ -905,7 +907,7 @@ L_80b94:
         call sound_80758
         jmp short L_80baa
 L_80ba5:
-        call sound_807ee
+        call sound_stop
 L_80baa:
         mov eax,0x1
         pop rbx

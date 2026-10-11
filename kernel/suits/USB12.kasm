@@ -262,7 +262,8 @@ L_82381:
         retq
 
 ; a part of ehci (named by where it lies; not read yet)
-ehci_823ac:
+; USB 2: a piece of a transfer written (rdi where, esi what, rdx its memory, five pages on)
+ehci_td_fill:
         mov dword [rdi],0x1
         mov dword [rdi+0x4],0x1
         or esi,0xc80
@@ -331,7 +332,7 @@ ehci_82431:
         mov esi,0x80200
         mov rdx,[rel d_82878]
         add rdx,0x3c0
-        call ehci_823ac
+        call ehci_td_fill
         mov r8,[rel d_82878]
         lea r9,[r8+0x400]
         test r14d,r14d
@@ -345,7 +346,7 @@ ehci_82431:
         or esi,0x100
 L_824ac:
         mov rdx,r13
-        call ehci_823ac
+        call ehci_td_fill
         mov r8,[rel d_82878]
         lea rax,[r8+0x420]
         mov [r8+0x400],eax
@@ -363,7 +364,7 @@ L_824ec:
 L_824f2:
         xor edx,edx
         push r9
-        call ehci_823ac
+        call ehci_td_fill
         pop r9
         mov r8,[rel d_82878]
         lea rax,[r8+0x440]
@@ -388,7 +389,7 @@ ehci_stick_ready:
         mov rbx,[rel d_82878]
         mov dword [rbx+0x44],0x406000
         mov rax,0x12000001000680
-        call usb1_826e2
+        call ehci_request
         test eax,eax
         jz near L_826dc
         mov eax,0x10500
@@ -404,7 +405,7 @@ ehci_stick_ready:
         call io_wait
         mov dword [rbx+0x44],0x406001
         mov rax,0x9000002000680
-        call usb1_826e2
+        call ehci_request
         test eax,eax
         jz near L_826dc
         movzx eax,word [rel d_82962]
@@ -415,7 +416,7 @@ L_825bc:
         shl rax,byte 0x30
         mov ecx,0x2000680
         or rax,rcx
-        call usb1_826e2
+        call ehci_request
         test eax,eax
         jz near L_826dc
         call usb1_82708
@@ -462,7 +463,7 @@ L_825bc:
 L_8269c:
         mov byte [rel suit_start + (d_6b131 - 0x82000)],0x2
         mov byte [rel suit_start + (d_6b130 - 0x82000)],0x1
-        call usb_6aea8
+        call usb_stick_size
         cmp byte [rel suit_start + (d_6b130 - 0x82000)],0x0
         jz short L_826dc
         lea rdi,[rel d_828e6]
@@ -478,7 +479,8 @@ L_826dc:
         retq
 
 ; a part of usb1 (named by where it lies; not read yet)
-usb1_826e2:
+; USB 2: rax = the eight bytes of a request: sent
+ehci_request:
         mov [rel d_828a0],rax
         lea rdi,[rel d_828a0]
         lea rsi,[rel d_82960]
@@ -563,7 +565,7 @@ entry_05:
 L_827f4:
         mov rdx,rsi
         mov esi,eax
-        call ehci_823ac
+        call ehci_td_fill
         mov r8,[rel d_82878]
         lea rdi,[r8+0xc0]
         test ebx,ebx
@@ -655,7 +657,7 @@ L_82b68:
         call uhci_start
         jmp short L_82b68
 L_82b91:
-        call usb1_83bf0
+        call ohci_find_all
         mov rax,[rel d_834f0]
         pop r13
         pop r12
@@ -828,7 +830,8 @@ L_82e11:
         retq
 
 ; a part of usb1 (named by where it lies; not read yet)
-usb1_82e1b:
+; USB 1: a piece of a transfer written
+uhci_td_fill:
         mov dword [rdi],0x1
         mov eax,0x18800000
         test ecx,ecx
@@ -873,7 +876,7 @@ L_82e56:
         mov rdi,rbx
         lea edx,[r14d+0x400]
         mov ecx,[rel d_83634]
-        call usb1_82e1b
+        call uhci_td_fill
         mov r12,rbx
         lea r15d,[r14d+0x420]
         mov r8d,0x1
@@ -898,7 +901,7 @@ L_82ec8:
         mov rdi,rbx
         mov edx,r15d
         mov ecx,[rel d_83634]
-        call usb1_82e1b
+        call uhci_td_fill
         pop r8
         pop rcx
         add r15d,ecx
@@ -924,7 +927,7 @@ L_82f2a:
         mov rdi,rbx
         xor edx,edx
         mov ecx,[rel d_83634]
-        call usb1_82e1b
+        call uhci_td_fill
         mov eax,ebx
         or eax,0x4
         mov [r12],eax
@@ -963,7 +966,8 @@ L_82faf:
         retq
 
 ; a part of usb1 (named by where it lies; not read yet)
-usb1_82fb7:
+; USB 1: rax = the eight bytes of a request: sent, by UHCI or by OHCI
+usb1_request:
         mov [rel d_83620],rax
         cmp byte [rel d_83598],0x1
         jz near L_83eca
@@ -990,7 +994,7 @@ usb1_hid_ready:
         mov dword [rel d_83630],0x0
         mov dword [rel d_83638],0x8
         mov rax,0x8000001000680
-        call usb1_82fb7
+        call usb1_request
         test eax,eax
         jz near L_83276
         movzx eax,byte [r14+0x427]
@@ -1001,7 +1005,7 @@ usb1_hid_ready:
         mov eax,[rel d_8363c]
         shl rax,byte 0x10
         or rax,0x500
-        call usb1_82fb7
+        call usb1_request
         test eax,eax
         jz near L_83276
         mov edi,0x5
@@ -1009,7 +1013,7 @@ usb1_hid_ready:
         mov eax,[rel d_8363c]
         mov [rel d_83630],eax
         mov rax,0x9000002000680
-        call usb1_82fb7
+        call usb1_request
         test eax,eax
         jz near L_83276
         movzx eax,word [r14+0x422]
@@ -1020,7 +1024,7 @@ L_830aa:
         shl rax,byte 0x30
         mov ecx,0x2000680
         or rax,rcx
-        call usb1_82fb7
+        call usb1_request
         test eax,eax
         jz near L_83276
         movzx r8d,word [r14+0x422]
@@ -1077,19 +1081,19 @@ L_83158:
         movzx eax,byte [r14+0x425]
         shl rax,byte 0x10
         or rax,0x900
-        call usb1_82fb7
+        call usb1_request
         test eax,eax
         jz near L_83276
         mov eax,[rel d_83640]
         shl rax,byte 0x20
         mov ecx,0xb21
         or rax,rcx
-        call usb1_82fb7
+        call usb1_request
         mov eax,[rel d_83640]
         shl rax,byte 0x20
         mov ecx,0xa21
         or rax,rcx
-        call usb1_82fb7
+        call usb1_request
         mov rbx,[rel d_834f0]
         imul rdi,rbx,0x140
         lea rax,[rel d_836f0]
@@ -1178,7 +1182,7 @@ usb1_8327e:
         mov ecx,r8d
         shr ecx,byte 0x10
         and ecx,0x1
-        call usb1_82e1b
+        call uhci_td_fill
         mov rax,r12
         shl rax,byte 0x4
         lea rcx,[r14+rax+0x10]
@@ -1367,7 +1371,8 @@ d_836f0:
         times 1280 db 0x00
 
 ; a part of usb1 (named by where it lies; not read yet)
-usb1_83bf0:
+; every OHCI controller on the PCI bus started (four at most)
+ohci_find_all:
         push r13
         xor r13d,r13d
 L_83bf5:

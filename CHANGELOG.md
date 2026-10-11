@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.0.59** (11 October 2026) - names only; the same bytes. NOT pushed unsealed.
+  - the suits' small functions and the extension's mid-size ones read and named (about 115): files and Tuner, the network, xHCI and USB sticks, HID, the old PyTon's expressions, Ed25519's points, the GPU's queues. 139 functions are still only placed.
 - **v3.0.58** (11 October 2026) - names only; the same bytes. NOT pushed unsealed.
   - the small functions of the extension read and named (160): the multiplexer, the old PyTon's code writer, Ed25519 and SHA-512, USB, install, the GPU, Photon. 255 functions are still only placed.
 - **v3.0.57** (11 October 2026) - names only; the same bytes. NOT pushed unsealed.

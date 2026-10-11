@@ -1230,3 +1230,123 @@ photon_73932 copy_text_3       ; the text at rsi copied to rdi, the 0 too
 photon_73943 photon_number     ; rsi = a number: its text added at rdi
 photon_7399c photon_on_off     ; the text "on" or "off" for the bit eax of Photon's settings
 photon_739b7 percent_of        ; rax of rcx, as hundredths of what d_742a8 holds
+
+# ---- v3.0.59: the small functions of the suits, read
+tools_300f8 ps2_take_safe      ; ps2_take with the interrupts held back
+tools_30101 kbd_send           ; edi = a byte: sent to the keyboard, a short wait, what came back taken
+update_310c8 update_list_add   ; rdi = a line of 32 bytes: added to update's list (500 at most)
+files_331f6 files_folder_begin ; files: the folder we are in, from its first cluster (goes on into files_cluster)
+files_333d2 lower_letter       ; al = a letter: made a small one
+tools_3430e tick_wait          ; wait for the clock's next tick; r13 = that tick
+tools_34328 second_gone        ; has a second gone since the tick in r13
+tools_34337 say_and_log        ; rdi = a text: to the screen and into the log
+tools_34343 number_say_and_log ; rdi = a number: to the screen and into the log
+tools_353c6 tune_word          ; rdi = a word: eax = which of Tuner's five words it is, -1: none
+tools_353f7 tune_target_set    ; eax = a temperature: kept as the target, not under 50 and not over the limit less 5
+tools_35417 busy_work          ; a small piece of work that loads a processor
+tools_359ac tune_label         ; Tuner: a text drawn at the place in hand
+tools_359ce copy_text_open_2   ; the text at rsi copied to rdi without its 0
+tools_359d7 number_to_digits   ; eax = a number: its digits written at rdi
+tools_359f4 tenths_to_digits   ; eax = tenths: written at rdi as N.N
+tools_35a0b tune_line_out      ; Tuner: the line in hand drawn; the next one comes 22 dots lower
+tools_38225 chain_hash         ; the chain log: the hash of a line - SHA-256 of the hash before it and the line
+tools_3836a chainlog_save      ; the chain log kept as its object, if the disk can be written
+tools_38393 print_two_digits   ; eax = a number under 100: printed as two digits
+tools_3990e accounts_save      ; the object `accounts` kept, if the disk can be written
+tools_39977 account_password_hash ; rbx = a person: the hash of the password typed, with that person's own salt
+tools_39991 accounts_count     ; eax = how many people the machine knows
+net_8671e  net_usb_begin       ; the controller the phone hangs on made the one in hand; USB's own work held back
+net_8673e  net_usb_end         ; that controller kept again; USB's own work goes on
+net_86603  net_take            ; by its use: what came from the network taken and handed on
+net_86db5  net_wait            ; rdi = ticks: wait, taking what comes from the network meanwhile
+net_86dd3  net_frame           ; a frame that came: on to ARP (0x0806) or to IP (0x0800)
+net_86fce  net_next_hop        ; edi = an address: eax = where to send for it - itself if it is on our network, else the gateway
+net_87238  net_udp_to_dhcp     ; a UDP packet for port 68: on to DHCP
+net_87469  dhcp_wait_offer     ; rdi = ticks: wait until an address was offered
+net_87470  dhcp_wait_ack       ; rdi = ticks: wait until the address is ours
+net_874a6  net_connection      ; edi = a number: rax = that connection's record
+net_87ae2  net_data_keep       ; rsi, edx = bytes that came: added to what the connection at rbx holds
+mnet_8803e mnet_bytes_join     ; the bytes a session's key is made from put together (two of 32, one of 31, a byte, a number)
+mnet_88069 mnet_seal           ; rdi = memory, rsi = bytes: enciphered with ChaCha20, the 32 bytes of its check put after it
+mnet_884ef mnet_close          ; the connection at rbx closed; waited for at most a second
+net_88709  list_has            ; edi = a number, rsi = eight numbers: eax = 1 if it is one of them
+net_88720  list_add            ; edi = a number: put into the eight at rsi, if it is not there
+net_88740  list_remove         ; edi = a number: taken out of the eight at rsi
+net_88756  shared_read         ; the object `shared` (what this machine shares) read into memory, 2047 bytes at most
+net_888f5  text_len            ; rdi = a text: rax = its length
+net_88b78  print_address       ; edi = a network address: printed as a.b.c.d
+net_88ba4  mnet_ready          ; Meta Net made ready, once: the network up, the machine's key made
+net_88e05  print_hex_byte_2    ; a byte printed as two hex digits (small letters)
+sound_8073a ac97_stop          ; the older sound card: its playing stopped and reset
+sound_807ee sound_stop         ; playing stopped, whichever card plays
+ehci_823ac ehci_td_fill        ; USB 2: a piece of a transfer written (rdi where, esi what, rdx its memory, five pages on)
+usb1_826e2 ehci_request        ; USB 2: rax = the eight bytes of a request: sent
+usb1_82e1b uhci_td_fill        ; USB 1: a piece of a transfer written
+usb1_82fb7 usb1_request        ; USB 1: rax = the eight bytes of a request: sent, by UHCI or by OHCI
+usb1_83bf0 ohci_find_all       ; every OHCI controller on the PCI bus started (four at most)
+
+# ---- v3.0.59: the mid-size functions of the extension, read
+gate_10bdd first_poll_work     ; once, the first time a key is asked for: the theme set, the screen locked or the login asked if the table says so
+sysop_50b2e ob_data_room       ; by its use: how many bytes the data of the object in hand may hold
+sysop_50b7e meta_end           ; rdi = an object: rax = where its META ends
+sysop_50baf sysop_object_read  ; the object in hand read from the disk into memory and checked; eax = 1: done
+sysop_50cbc sysop_error_message ; eax = what cabinet_put answered: its text made the system's message (the answers of the system's services follow it)
+sysop_510e6 disk_range_used    ; rdi = a sector, rsi = sectors: eax = 1 if an object of the table lies there
+sysop_51130 sysop_object_at    ; by its use: rdi = a sector: the object that begins there, if the table has none in that place
+sysop_516ac message_fill       ; rsi = a text with $ and %: copied to rdi, the two names in hand put in their places in quotes
+sysop_516f4 sysop_ask_filled   ; the same, and the question asked on the screen
+crypto_53188 hmac_sha256       ; rsi = memory, rdx = bytes, the key of 32 bytes at r12: its HMAC-SHA-256 left at d_53a88
+mux_54251  mux_turn_elsewhere  ; on another core: a program that waits for its turn given one
+mux_546ec  mux_blit_window     ; rbx = a task: what of its window lies in the changed part copied to the screen
+pt_5767b   pt_memory           ; the old PyTon's four pieces of memory got, once
+pt_576f1   pt_lines            ; the program's text cut into lines (the indent counted: a space 1, a tab 4)
+pt_5789b   pt_emit_load        ; rdi = a variable: the code that loads it, by where it lives and what kind it is
+pt_57915   pt_emit_store       ; rdi = a variable: the code that stores into it
+pt_58805   pt_function_known   ; rsi = a name: eax = 1 if a function has it (a new name of the program is made after it)
+pt_588b7   pt_local_new        ; a name of the function in hand made (dl = its kind); says "too many variables"
+pt_58cb2   pt_or               ; an expression: parts joined by `or`
+pt_58d43   pt_and              ; parts joined by `and`
+pt_58dd4   pt_compare          ; by its use: a part of an expression with `not` and the comparisons
+pt_59040   pt_term             ; things multiplied, divided, the remainder
+pt_59151   pt_factor           ; by its use: one thing of an expression - a number, a text, a name, a call, brackets
+pt_5910a   pt_number_factor    ; the next thing, which must be a number
+pt_596be   pt_arguments        ; the arguments of a call, each checked against the kinds at r13 (i a number, s a text, * any); rax = how many
+pt_5973b   pt_emit_pops        ; rcx = how many arguments: the code that takes them off the stack into the registers
+pt_59ae3   pt_script_find      ; rsi = a name: its object "NAME/script" found and handed on to be compiled
+pt_59d73   pt_text_keep        ; rdi, rsi = a text: copied into the old PyTon's own memory (64 KB at most)
+sentinel_5df85 sentinel_kernel_read ; by its use: the kernel as it lies on the boot disk read (its sectors counted in sector 0)
+install_6587b efi_volume_there ; is there a volume marked NINUXEFI at sector 0x8000 of the boot disk
+install_65dfa install_is_boot_disk ; rdi = a disk of the list: eax = 1 if the system runs from it
+usb_67039  xhci_reset          ; the controller stopped and reset; eax = 1 if it came back
+usb_671e4  xhci_ring_put       ; rdi = a ring, rsi = its place, rdx = its turn bit; rcx, r8, r9, r10 = an entry: written; rax = where
+usb_67267  xhci_wait_event     ; edi = a kind of event: waited for (a second at most); eax = its code
+usb_67357  xhci_port_start     ; edi = a port: reset if it must be, and the device on it set up
+usb_67a3b  usb_control         ; by its use: rdi = a device, rsi = the eight bytes of a request, rdx = memory, ecx = bytes, r8d = 1: towards us
+usb_67581  usb_control_rbx     ; the same for the device at rbx
+usb_67b38  usb_packet_size_fix ; a device asked its first eight bytes: the size of its packets set right
+usb_681cc  hid_report_read     ; a keyboard's or mouse's description of its reports read and understood
+usb_68242  hid_report_parse    ; by its use: that description understood: where the buttons and the movements lie
+usb_687f7  usb_endpoint_ask    ; a device asked for its next report
+usb_6887f  usb_turn            ; the events of the controller in hand handled; keys held down repeated
+usb_688e3  usb_event           ; by its use: one event of the controller handled
+usb_68eb7  xhci_port_reset     ; ebx = a port: reset
+usb_690e2  usb_mouse_flush     ; what a USB mouse moved handed on as PS/2 packets, when there is room for them
+usb_6ad1f  usb_stick_transfer  ; edi = 1: towards us; rsi = memory, edx = bytes: carried to or from the stick
+usb_6adc1  usb_stick_command   ; by its use: a command (SCSI) to the stick, with its data and its answer
+usb_6aea8  usb_stick_size      ; the stick asked its size; one whose sectors are not 512 bytes is not used
+ed25519_6bbae point_add        ; by its use: two points of the curve added
+ed25519_6bdc0 point_times      ; rdi = the point at rdx taken as many times as the 32 bytes at rsi say
+ed25519_6be17 point_to_bytes   ; a point written as its 32 bytes
+ed25519_6be86 point_from_bytes ; by its use: the point that 32 bytes stand for
+ed25519_6c0ab scalar_reduce    ; the 64 bytes at rsi brought under the order of the group
+ed25519_6c154 scalar_mul_add   ; rdi = rsi times rdx plus rcx, under the order of the group
+gpu_6e342  gpu_queue_start     ; edi = which of the device's two queues: set up
+gpu_6e42e  gpu_queue_put       ; rdi, esi = a command, rdx, ecx = room for its answer: put into the queue at rbx
+gpu_6e4ff  gpu_ask             ; rdi = a command, esi = its bytes: sent and its answer waited for; eax = what it answered
+gpu_6e953  gpu_show            ; the whole screen handed to the device and shown (what every tick does follows it)
+subgpu_6fcff screen_combined_set ; edi = 1 or 0: the pages of the screen's memory marked for combined writing or not
+subgpu_6fd75 subgpu_memory     ; the memory SUB-GPU draws into got, once
+subgpu_70935 subgpu_ray_hit    ; a ray tried against the spheres: the nearest one it meets
+subgpu_70eb5 subgpu_bench_scene ; four frames of the scene drawn: rax = the time it took
+photon_72626 photon_view_set   ; edi = an angle: where the camera looks worked out (sine and cosine)
+photon_7395d photon_hundredths ; rsi = hundredths: written at rdi as N.NN
