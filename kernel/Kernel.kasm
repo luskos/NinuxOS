@@ -43054,7 +43054,11 @@ cmd_puffer_ext:
         push rcx
         push r8
         push r9
+%ifdef PLAIN_KERNEL
         mov edi,0x3
+%else
+        mov edi,0x5   ; v3.0.63: Puffer is the suit k_puffer
+%endif
         call suit_load
         pop r9
         pop r8
@@ -43064,7 +43068,11 @@ cmd_puffer_ext:
         pop rdi
         test eax,eax
         jz short L_6dc84
+%ifdef PLAIN_KERNEL
         jmp qword near [abs 0x30028]
+%else
+        jmp qword near [abs 0x3c820]   ; v3.0.63: Puffer is the suit k_puffer
+%endif
 
 L_6dc84:
         xor eax,eax
@@ -43079,7 +43087,11 @@ tools_entry_2:
         push rcx
         push r8
         push r9
+%ifdef PLAIN_KERNEL
         mov edi,0x3
+%else
+        mov edi,0x5   ; v3.0.63: Puffer is the suit k_puffer
+%endif
         call suit_load
         pop r9
         pop r8
@@ -43089,7 +43101,11 @@ tools_entry_2:
         pop rdi
         test eax,eax
         jz short L_6dcac
+%ifdef PLAIN_KERNEL
         jmp qword near [abs 0x30030]
+%else
+        jmp qword near [abs 0x3c828]   ; v3.0.63: Puffer is the suit k_puffer
+%endif
 
 L_6dcac:
         xor eax,eax
@@ -43224,7 +43240,11 @@ cmd_tune_ext:
         push rcx
         push r8
         push r9
+%ifdef PLAIN_KERNEL
         mov edi,0x3
+%else
+        mov edi,0x4   ; v3.0.63: Tuner is the suit k_tuner
+%endif
         call suit_load
         pop r9
         pop r8
@@ -43234,7 +43254,11 @@ cmd_tune_ext:
         pop rdi
         test eax,eax
         jz short L_6dd9c
+%ifdef PLAIN_KERNEL
         jmp qword near [abs 0x30060]
+%else
+        jmp qword near [abs 0x38020]   ; v3.0.63: Tuner is the suit k_tuner
+%endif
 
 L_6dd9c:
         xor eax,eax
@@ -43249,7 +43273,11 @@ tools_entry_9:
         push rcx
         push r8
         push r9
+%ifdef PLAIN_KERNEL
         mov edi,0x3
+%else
+        mov edi,0x4   ; v3.0.63: Tuner is the suit k_tuner
+%endif
         call suit_load
         pop r9
         pop r8
@@ -43259,16 +43287,28 @@ tools_entry_9:
         pop rdi
         test eax,eax
         jz short L_6ddc4
+%ifdef PLAIN_KERNEL
         jmp qword near [abs 0x30068]
+%else
+        jmp qword near [abs 0x38028]   ; v3.0.63: Tuner is the suit k_tuner
+%endif
 
 L_6ddc4:
         xor eax,eax
         retq
 
 L_6ddc7:
+%ifdef PLAIN_KERNEL
         cmp byte [rel d_6e05b],0x0
+%else
+        cmp byte [rel d_6e05b + 1],0x0   ; v3.0.63: Tuner is the suit k_tuner
+%endif
         jz short L_6ddd7
+%ifdef PLAIN_KERNEL
         jmp qword near [abs 0x30070]
+%else
+        jmp qword near [abs 0x38030]   ; v3.0.63: Tuner is the suit k_tuner
+%endif
 
 L_6ddd7:
         xor eax,eax
@@ -43281,7 +43321,11 @@ L_6ddda:
         push rcx
         push r8
         push r9
+%ifdef PLAIN_KERNEL
         mov edi,0x3
+%else
+        mov edi,0x4   ; v3.0.63: Tuner is the suit k_tuner
+%endif
         call suit_load
         pop r9
         pop r8
@@ -43291,7 +43335,11 @@ L_6ddda:
         pop rdi
         test eax,eax
         jz short L_6ddff
+%ifdef PLAIN_KERNEL
         jmp qword near [abs 0x30078]
+%else
+        jmp qword near [abs 0x38038]   ; v3.0.63: Tuner is the suit k_tuner
+%endif
 
 L_6ddff:
         xor eax,eax
@@ -43568,14 +43616,26 @@ d_6dff8:
         dq p_6e098
         dq p_6e0a0
         dq p_6e0a6
+%ifndef PLAIN_KERNEL
+        dq suit_name_tuner              ; v3.0.63: suit 4, k_tuner
+        dq suit_name_puffer             ; suit 5, k_puffer
+%endif
 
 d_6e018:
         db 0x00, 0x00, 0x08, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x20, 0x08, 0x00, 0x00, 0x00, 0x00, 0x00
         db 0x00, 0x60, 0x08, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00
+%ifndef PLAIN_KERNEL
+        dq 0x38000                      ; where k_tuner stands: in the upper part of the room k_tools had
+        dq 0x3c800                      ; and k_puffer after it
+%endif
 
 d_6e038:
         db 0x00, 0x20, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
         db 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xF0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
+%ifndef PLAIN_KERNEL
+        dq 0x4800                       ; and how big it may be
+        dq 0x2800
+%endif
 
 d_6e058:
         db 0x00
@@ -43605,6 +43665,12 @@ p_6e0a0:
 
 p_6e0a6:
         db 'k_tools', 0
+%ifndef PLAIN_KERNEL
+suit_name_tuner:
+        db 'k_tuner', 0
+suit_name_puffer:
+        db 'k_puffer', 0
+%endif
 
 d_6e0ae:
         db '[kasm] on: ', 0

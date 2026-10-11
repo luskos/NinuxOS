@@ -1,0 +1,19 @@
+# q_v3_tuner.txt - v3.0.63: Tuner as the suit k_tuner: its words, its charts, the suits listed
+qemu -smp 2 -m 512M
+waitlog [chain] the system started 90
+wait 1
+type tune safe
+wait 3
+type tune volt 50
+wait 3
+type suits
+wait 3
+snap u01_words
+type tune
+wait 6
+snap u02_charts
+esc
+wait 3
+type files
+wait 3
+snap u03_after

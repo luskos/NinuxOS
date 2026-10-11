@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.0.62 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.0.63 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -96,7 +96,27 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
          question and keeps the answer for the object. Seen: a known program passes as before.
       **Not seen yet: the refusal itself inside a window** - the stranger has no icon on the
       desk (why: to find), so it was not started there. Until that is seen, 5 is open.
-- [ ] 9. Tuner and Puffer as suits of their own. **v3.0.62, a first part:**
+- [x] 9. **Done in v3.0.63: Tuner and Puffer are kernel suits of their own**, k_tuner and
+      k_puffer (kernel/suits/Tuner.kasm, Puffer.kasm), cut out of k_tools.
+      - Each was one unbroken piece of the suit. Tuner's one way out is a line into the chain
+        log (it stays in k_tools; reached through the kernel's gate tools_entry_12). Puffer's:
+        "does a stick answer" (those few lines stand in both suits) and the mark it leaves for
+        `uproot` when the copy is made - that mark stands in the kernel now (puffer_done).
+      - No new memory: k_tools had 0x30000 - 0x3F000 and took 42 KB; now k_tools is 24 KB
+        (room to 0x38000), k_tuner stands at 0x38000 (15.5 KB of 18), k_puffer at 0x3C800
+        (2.7 KB of 10). suit_load's four tables have six lines; the gates of `tune`, of
+        `puffer` and of the desk go to the new suits. The build makes their objects after
+        k_tools' and signs them (6 suits).
+      - Seen in QEMU: `tune safe`, `tune volt`, the charts; `puffer` with no stick and with
+        one; **`puffer GO` wrote a 20 MB stick whose boot sector and kernel are the system's
+        own, and that stick starts and its Sentinel finds everything genuine**; `update` and
+        `files` still work. test/qemu/q_v3_tuner.txt, q_v3_puffer.txt, q_v3_puffer_stick.txt,
+        q_v3_puffer_go.txt.
+      - Not seen: `puffer CLONE`, `uproot`, Puffer and Tuner asked for by the desk (their
+        icons), Tuner's modes on a real processor, `tune boot`. `suits` (the list of suits)
+        still knows four.
+      - META and Photon as ordinary programs (the other half of the owner's word): not begun.
+- [x] 9. (as it stood) Tuner and Puffer as suits of their own. **v3.0.62, a first part:**
       - **`tune volt N`** (the owner asked for it: a laptop's locked cores gain from less
         voltage) - the cores and their cache N millivolts under, 0 to 150; `tune volt` alone
         says what is set; not kept after the machine is switched off, so a value too low

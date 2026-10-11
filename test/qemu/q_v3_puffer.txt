@@ -1,0 +1,11 @@
+# q_v3_puffer.txt - v3.0.63: Puffer as the suit k_puffer (no stick here: it must load, run and say so)
+qemu -smp 2 -m 512M
+waitlog [chain] the system started 90
+wait 1
+type puffer
+wait 6
+type files
+wait 4
+type tune safe
+wait 3
+snap f01_puffer

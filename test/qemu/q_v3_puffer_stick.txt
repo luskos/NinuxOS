@@ -1,0 +1,12 @@
+# q_v3_puffer_stick.txt - v3.0.63: Puffer and update with a USB stick there (an empty 20 MB one, made by the test)
+qemu -smp 2 -m 512M -device qemu-xhci,id=xhci -drive if=none,id=st,file=test/qemu/out_all/stick.img,format=raw -device usb-storage,bus=xhci.0,drive=st
+waitlog [chain] the system started 90
+wait 1
+type usb on
+wait 6
+type puffer
+wait 8
+snap s01_puffer
+type update
+wait 6
+snap s02_update

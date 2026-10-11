@@ -1,0 +1,512 @@
+; Puffer.kasm - the kernel suit k_puffer: Puffer (v3.0.63).
+; Cut out of the suit k_tools, where it was entries 1 and 2, by the owner's word that Puffer is a
+; thing of its own (what needs the kernel's own functions - the sectors of a stick - is a kernel
+; suit). What it tells the one that called it (the mark "done") stands in the kernel now:
+; puffer_done, in kernel/New.kasm.
+;       entry 0   `puffer ...` - the command (rdi = what was typed after it)
+;       entry 1   Puffer asked for by the desk
+; The build puts the code into the object k_puffer and signs it.
+
+%include "../Kernel.sym.inc"
+
+
+org 0x3c800
+
+suit_start:
+db 'KASM'
+dd 0
+dq 0x3c800
+db 'k_puffe', 0
+dq 0
+dq entry_01
+dq entry_02
+[bits 64]
+
+
+; says: 'CLONE'
+; says: 'clone'
+; says: 'Puffer: NinuxOS was started from the USB stick itself, so the stick can'
+; says: ... and 7 more texts
+entry_01:
+        push rbx
+        push r12
+        push r13
+        push r14
+        push r15
+        mov rbx,rdi
+        mov qword [rel suit_start + (d_66a18 - 0x3c800)],0x0
+        xor r14d,r14d
+        mov rdi,rbx
+        lea rsi,[rel d_32738]
+        call shell_same_word
+        test eax,eax
+        jnz short L_321d4
+        mov rdi,rbx
+        lea rsi,[rel d_32741]
+        call shell_same_word
+        test eax,eax
+        jz short L_321dc
+L_321d4:
+        mov r14d,0x1
+        jmp short L_32208
+L_321dc:
+        mov rdi,rbx
+        lea rsi,[rel d_3273b]
+        call shell_same_word
+        test eax,eax
+        jnz short L_32202
+        mov rdi,rbx
+        lea rsi,[rel d_32744]
+        call shell_same_word
+        test eax,eax
+        jz short L_32208
+L_32202:
+        mov r14d,0x2
+L_32208:
+        lea rdi,[rel d_32788]
+        cmp byte [rel suit_start + (d_154a9 - 0x3c800)],0x0
+        jnz near L_3249b
+        call stick_answers
+        lea rdi,[rel d_32829]
+        test eax,eax
+        jz near L_3249b
+        lea rdi,[rel d_32873]
+        cmp qword [rel suit_start + (d_6b1a1 - 0x3c800)],0x8000
+        jc near L_3249b
+        test r14d,r14d
+        jnz short L_32275
+        lea rdi,[rel d_32941]
+        call api_print
+        mov rdi,[rel suit_start + (d_6b1a1 - 0x3c800)]
+        shr rdi,byte 0xb
+        call print_number
+        lea rdi,[rel d_32955]
+        jmp near L_3249b
+L_32275:
+        mov rax,[rel suit_start + (d_110b0 - 0x3c800)]
+        mov r13d,[rax+0x2c]
+        mov r12d,[rax+0x30]
+        call install_size_say
+        lea rdi,[rel d_3289e]
+        test r12,r12
+        jz near L_3249b
+        cmp r14d,0x1
+        jnz short L_322b4
+        lea rdi,[rel d_328e9]
+        cmp qword [rel suit_start + (d_66a18 - 0x3c800)],0x0
+        jz near L_3249b
+L_322b4:
+        mov dword [r13+0x1ac],0x0
+        mov dword [r13+0x1b0],0x0
+        call efi_volume_there
+        mov [rel suit_start + (d_658d4 - 0x3c800)],al
+        test eax,eax
+        jz short L_322e4
+        mov dword [r13+0x1ac],0x8000
+L_322e4:
+        mov rdi,r13
+        mov rsi,r12
+        call install_machine_strip
+        cmp r14d,0x1
+        jnz short L_32308
+        mov [rel d_32708],r13
+        mov [rel d_32710],r12
+        call image_table_check
+L_32308:
+        lea rdi,[rel d_32a64]
+        call api_print
+        xor r15d,r15d
+L_32317:
+        cmp r15,r12
+        jnc short L_32375
+        mov rdx,r12
+        sub rdx,r15
+        cmp rdx,0x80
+        jna short L_32330
+        mov edx,0x80
+L_32330:
+        push rdx
+        mov rdi,r15
+        mov rsi,r15
+        shl rsi,byte 0x9
+        add rsi,r13
+        mov ecx,0x1
+        call usb_disk_io
+        pop rdx
+        test eax,eax
+        jz near L_3248f
+        mov rax,r15
+        add r15,rdx
+        mov rcx,r15
+        shr rax,byte 0xb
+        shr rcx,byte 0xb
+        cmp rax,rcx
+        jz short L_32317
+        lea rdi,[rel suit_start + (d_669a6 - 0x3c800)]
+        call api_print
+        jmp short L_32317
+L_32375:
+        call machine_keys_back
+        mov edi,0x10000
+        call api_memory
+        test rax,rax
+        jz near L_32494
+        mov rbx,rax
+        mov rdi,rax
+        xor eax,eax
+        mov ecx,0x2000
+        rep stosq
+L_3239d:
+        cmp r15,0x8000
+        jnc short L_323fa
+        mov edx,0x8000
+        sub rdx,r15
+        cmp rdx,0x80
+        jna short L_323bc
+        mov edx,0x80
+L_323bc:
+        push rdx
+        mov rdi,r15
+        mov rsi,rbx
+        mov ecx,0x1
+        call usb_disk_io
+        pop rdx
+        test eax,eax
+        jz near L_32485
+        mov rax,r15
+        add r15,rdx
+        mov rcx,r15
+        shr rax,byte 0xb
+        shr rcx,byte 0xb
+        cmp rax,rcx
+        jz short L_3239d
+        lea rdi,[rel suit_start + (d_669a6 - 0x3c800)]
+        call api_print
+        jmp short L_3239d
+L_323fa:
+        cmp byte [rel suit_start + (d_658d4 - 0x3c800)],0x0
+        jz short L_32444
+L_32403:
+        cmp r15,0xc000
+        jnc short L_32444
+        mov rdi,r15
+        mov rsi,rbx
+        mov edx,0x80
+        xor ecx,ecx
+        call disk_io
+        test eax,eax
+        jz short L_32485
+        mov rdi,r15
+        mov rsi,rbx
+        mov edx,0x80
+        mov ecx,0x1
+        call usb_disk_io
+        test eax,eax
+        jz short L_32485
+        add r15,0x80
+        jmp short L_32403
+L_32444:
+        xor edi,edi
+        mov rsi,rbx
+        mov edx,0x1
+        xor ecx,ecx
+        call usb_disk_io
+        test eax,eax
+        jz short L_32485
+        mov rsi,rbx
+        mov rdi,r13
+        mov ecx,0x200
+        repe cmpsb
+        jnz short L_32485
+        mov rdi,rbx
+        call mem_free
+        mov byte [rel suit_start + (puffer_done - 0x3c800)],0x1
+        call machine_copies_up
+        lea rdi,[rel d_32a86]
+        jmp short L_3249b
+L_32485:
+        mov rdi,rbx
+        call mem_free
+        jmp short L_32494
+L_3248f:
+        call machine_keys_back
+L_32494:
+        lea rdi,[rel d_32b26]
+L_3249b:
+        call api_print
+        mov rdi,[rel suit_start + (d_66a18 - 0x3c800)]
+        mov qword [rel suit_start + (d_66a18 - 0x3c800)],0x0
+        test rdi,rdi
+        jz short L_324bc
+        call mem_free
+L_324bc:
+        pop r15
+        pop r14
+        pop r13
+        pop r12
+        pop rbx
+        retq
+
+; says: 'Puffer - a pen drive that starts NinuxOS'
+entry_02:
+        call api_cursor_hide
+        call console_clear
+        mov dword [rel suit_start + (d_11850 - 0x3c800)],0x6fc3ff
+        lea rdi,[rel d_3275d]
+        call api_print
+        mov dword [rel suit_start + (d_11850 - 0x3c800)],0xececf5
+        lea rdi,[rel d_32718]
+        mov byte [rdi],0x0
+        call entry_01
+        lea rdi,[rel d_32b7a]
+        call api_print
+        lea rdi,[rel d_32718]
+        mov esi,0x1e
+        call console_read_line
+        lea rdi,[rel d_32718]
+        mov byte [rdi+rax],0x0
+        cmp byte [rdi],0x0
+        jz short L_3254e
+        call entry_01
+        lea rdi,[rel d_32bc6]
+        call api_print
+        lea rdi,[rel d_32718]
+        mov esi,0x1
+        call console_read_line
+L_3254e:
+        retq
+
+; a part of tools (named by where it lies; not read yet)
+; an image held in memory: the table of its cabinet gone through
+image_table_check:
+        mov rax,[rel suit_start + (table_sector - 0x3c800)]
+        lea rdx,[rax+0x1]
+        cmp rdx,[rel d_32710]
+        ja short L_325b8
+        shl rax,byte 0x9
+        add rax,[rel d_32708]
+        cmp dword [rax],0x4e424143
+        jnz short L_325b8
+        push rbx
+        mov rbx,rax
+        lea rdi,[rbx+0x10]
+        lea rsi,[rbx+0x6]
+        call image_table_clean
+        movzx eax,word [rbx+0x8]
+        mov rdx,[rel suit_start + (table_sector - 0x3c800)]
+        add rdx,rax
+        cmp rdx,[rel d_32710]
+        ja short L_325b1
+        shl rax,byte 0x9
+        lea rdi,[rbx+rax-0x20]
+        xor eax,eax
+        mov ecx,0x4
+        rep stosq
+L_325b1:
+        mov word [rbx+0xa],0x0
+        pop rbx
+L_325b8:
+        retq
+
+; a part of tools (named by where it lies; not read yet)
+; the lines of a table whose objects are not whole taken out
+image_table_clean:
+        push rbx
+        push rbp
+        push r14
+        push r15
+        mov rbx,rdi
+        mov r14,rsi
+        xor ebp,ebp
+L_325c7:
+        movzx eax,word [r14]
+        cmp ebp,eax
+        jnc short L_32615
+        mov r15,rbp
+        shl r15,byte 0x5
+        add r15,rbx
+        mov rdi,r15
+        call image_entry_ok
+        test eax,eax
+        jz short L_325e9
+        inc ebp
+        jmp short L_325c7
+L_325e9:
+        mov rdi,r15
+        call image_entry_wipe
+        movzx ecx,word [r14]
+        sub ecx,ebp
+        dec ecx
+        shl ecx,byte 0x5
+        mov rdi,r15
+        lea rsi,[r15+0x20]
+        rep movsb
+        xor eax,eax
+        mov ecx,0x4
+        rep stosq
+        dec word [r14]
+        jmp short L_325c7
+L_32615:
+        pop r15
+        pop r14
+        pop rbp
+        pop rbx
+        retq
+
+; says: 'made:build_disk.py'
+; a part of tools (named by where it lies; not read yet)
+; is the object of this line whole (a drawer's own lines gone through too)
+image_entry_ok:
+        push rbx
+        mov eax,[rdi+0x10]
+        mov ecx,[rdi+0x14]
+        test ecx,ecx
+        jz near L_326cd
+        lea rdx,[rax+rcx]
+        cmp rdx,[rel d_32710]
+        ja near L_326cd
+        shl rax,byte 0x9
+        add rax,[rel d_32708]
+        mov rbx,rax
+        cmp dword [rbx],0x41534d4f
+        jnz short L_326cd
+        mov r8d,ecx
+        shl r8,byte 0x9
+        cmp ecx,0x5
+        jnz short L_3267d
+        cmp dword [rbx+0x68],0x52575244
+        jnz short L_3267d
+        cmp word [rbx+0x6c],0x3f
+        ja short L_326cd
+        lea rdi,[rbx+0x78]
+        lea rsi,[rbx+0x6c]
+        call image_table_clean
+        jmp short L_326cd
+L_3267d:
+        cmp dword [rbx+0x48],0x1
+        jz short L_326cd
+        mov rdx,[rbx+0x18]
+        cmp rdx,r8
+        jnc short L_326c9
+        lea r9,[rbx+r8]
+        add rdx,rbx
+L_32693:
+        cmp rdx,r9
+        jnc short L_326c9
+        cmp byte [rdx],0x0
+        jz short L_326c9
+        lea rsi,[rel d_3274a]
+        mov rdi,rdx
+L_326a7:
+        mov al,[rsi]
+        cmp al,[rdi]
+        jnz short L_326b9
+        test al,al
+        jz short L_326cd
+        inc rsi
+        inc rdi
+        jmp short L_326a7
+L_326b9:
+        cmp rdx,r9
+        jnc short L_326c9
+        cmp byte [rdx],0x0
+        lea rdx,[rdx+0x1]
+        jnz short L_326b9
+        jmp short L_32693
+L_326c9:
+        xor eax,eax
+        pop rbx
+        retq
+L_326cd:
+        mov eax,0x1
+        pop rbx
+        retq
+
+; a part of tools (named by where it lies; not read yet)
+; the sectors of a line's object emptied
+image_entry_wipe:
+        mov eax,[rdi+0x10]
+        mov ecx,[rdi+0x14]
+        test ecx,ecx
+        jz short L_32701
+        lea rdx,[rax+rcx]
+        cmp rdx,[rel d_32710]
+        ja short L_32701
+        shl rax,byte 0x9
+        add rax,[rel d_32708]
+        mov rdi,rax
+        shl rcx,byte 0x9
+        xor eax,eax
+        rep stosb
+L_32701:
+        retq
+        db 0x90, 0x90, 0x90, 0x90, 0x90, 0x90
+d_32708:
+        db 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
+d_32710:
+        db 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
+d_32718:
+        times 32 db 0x00
+d_32738:
+        db 0x47, 0x4F, 0x00
+d_3273b:
+        db 'CLONE', 0
+d_32741:
+        db 0x67, 0x6F, 0x00
+d_32744:
+        db 'clone', 0
+d_3274a:
+        db 'made:build_disk.py', 0
+d_3275d:
+        db 'Puffer - a pen drive that starts NinuxOS', 10
+        db 0x0A, 0x00
+d_32788:
+        db 'Puffer: NinuxOS was started from the USB stick itself, so the stick can', 39, 't be', 10
+        db 'rewritten. Start from the disk (', 39, 'install', 39, ' puts the system there), then run Puffer.', 10, 0
+d_32829:
+        db 'Puffer: no USB stick answers. Plug one in (16 MB or more) and try again.', 10, 0
+d_32873:
+        db 'Puffer: that stick is smaller than 16 MB.', 10, 0
+d_3289e:
+        db 'Puffer: this start kept no copy of the system and the disk can', 39, 't be read.', 10, 0
+d_328e9:
+        db 'Puffer: the disk can', 39, 't be read back, so a fresh copy can', 39, 't be made. CLONE still works.', 10, 0
+d_32941:
+        db 'A USB stick is in: ', 0
+d_32955:
+        db ' MB. EVERYTHING on it will be lost.', 10
+        db '  puffer GO     a fresh NinuxOS: the system only - nothing of yours goes along', 10
+        db '  puffer CLONE  this machine as it is: ALL YOUR OBJECTS and the administrator', 10
+        times 16 db 0x20
+        db 'password', 39, 's fingerprint go onto the stick - only for yourself', 10, 0
+d_32a64:
+        db 'Writing the stick (a dot per MB) ', 0
+d_32a86:
+        db 0x0A
+        db 'Done. The stick starts NinuxOS on another PC; there: ', 39, 'install', 39, ', or ', 39, 'update', 39, ' on a', 10
+        db 'PC that already has an older NinuxOS. It is this machine', 39, 's child (', 39, 'whoami', 39, ').', 10, 0
+d_32b26:
+        db 0x0A
+        db 'Puffer: the stick could not be written or read back. Try again, or another stick.', 10, 0
+d_32b7a:
+        db 0x0A
+        db 'Type GO or CLONE and Enter to write the stick - or only Enter to go back: ', 0
+d_32bc6:
+        db 0x0A
+        db 'Enter = back to the desktop ', 0
+
+; (the same few lines stand in k_tools: does a USB stick answer)
+
+stick_answers:
+        cmp byte [rel suit_start + (d_6b130 - 0x3c800)],0x0
+        jnz short L_30ec3
+        cmp byte [rel suit_start + (d_69588 - 0x3c800)],0x0
+        jnz short L_30eb5
+        call usb_on
+L_30eb5:
+        cmp byte [rel suit_start + (d_6b130 - 0x3c800)],0x0
+        jnz short L_30ec3
+        call usb12_entry_0
+L_30ec3:
+        movzx eax,byte [rel suit_start + (d_6b130 - 0x3c800)]
+        retq

@@ -1,9 +1,9 @@
 # The conversation
 
-`2026-10-11_recovery_to_v3.0.62.zip` is the export of the Claude Code session in which NinuxOS
+`2026-10-11_recovery_to_v3.0.63.zip` is the export of the Claude Code session in which NinuxOS
 v2.9.59 was brought back and v3 was started: the whole transcript with every command that was
 run and its output. It is the record of how each file of this project was made. It ends shortly
-before v3.0.62 was committed. One file holds the whole conversation; a later export replaces it
+before v3.0.63 was committed. One file holds the whole conversation; a later export replaces it
 (the older ones stay in the history of git).
 
 In short, in the order it happened:
@@ -94,6 +94,7 @@ In short, in the order it happened:
 67. v3.0.60: the larger functions named from their beginning, what they call and who calls them (74): the loader, the multiplexer's windows, the old PyTon's statements, the network (ARP, IP, TCP, DHCP, Meta Net), update, sound, USB transfers. The project now goes to GitHub sealed (branch sealed).
 68. v3.0.61: every function of the kernel and of the four suits has a name for what it does - the last 62 named from their bodies (Photon's tables, Tuner, the network's ARP, IP, TCP and DHCP, HD Audio, update's check of an image). Where a comment in renames.txt begins with 'by its use' or 'by its text' the body was not read to its end.
 69. v3.0.62: `tune volt N`; the bare addresses of k_tools mended (the words of tune were lost since v3.0.49).
+70. v3.0.63: Tuner and Puffer cut out of k_tools into suits of their own (k_tuner, k_puffer).
 
 The transcript holds what was on the screen of this PC during the work (paths, the account name,
 the identity of the test machine). Keep the repository private.

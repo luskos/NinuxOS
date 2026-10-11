@@ -3,6 +3,11 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.0.63** (11 October 2026) - two new kernel suits; seen in QEMU
+  - **k_tuner** and **k_puffer**: Tuner and Puffer cut out of k_tools into suits of their own
+    (kernel/suits/Tuner.kasm, Puffer.kasm), in the upper part of the room k_tools had. The
+    kernel's loader of suits knows six; the gates go to the new ones; the build makes and
+    signs their objects. `puffer GO` wrote a stick that starts.
 - **v3.0.62** (11 October 2026) - Tuner (suits/Tools.kasm)
   - `tune volt N`: the cores N millivolts under their voltage (undervolting). In QEMU only
     its refusal is seen; the real thing is to be tried on the laptop.

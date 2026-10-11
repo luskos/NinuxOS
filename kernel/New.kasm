@@ -2097,3 +2097,31 @@ acpi_ids:
         dd 0x0303D041
         db '  a PS/2 keyboard (PNP0303)                ', 0
         dd 0
+
+; ---- v3.0.63: Puffer is a suit of its own -----------------------------------------------------
+; k_tools still asks Puffer for one thing (to copy the system onto a stick); the mark Puffer
+; leaves when that was done stands here, where both suits reach it.
+puffer_entry_0:                         ; the suit k_puffer put on if it is not, then its entry 0
+        push rdi
+        push rsi
+        push rdx
+        push rcx
+        push r8
+        push r9
+        mov edi,0x5
+        call suit_load
+        pop r9
+        pop r8
+        pop rcx
+        pop rdx
+        pop rsi
+        pop rdi
+        test eax,eax
+        jz puffer_entry_no
+        jmp qword near [abs 0x3c820]
+puffer_entry_no:
+        xor eax,eax
+        retq
+puffer_done:
+        db 0x00
+

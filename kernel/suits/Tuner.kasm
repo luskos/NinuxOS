@@ -1,0 +1,1882 @@
+; Tuner.kasm - the kernel suit k_tuner: Tuner (v3.0.63).
+; Cut out of the suit k_tools, where it was entries 8 - 11, by the owner's word that Tuner is a
+; thing of its own (what needs the kernel's own functions - the processor's registers - is a
+; kernel suit). Its only way out of itself is a line into the chain log, which stays in
+; k_tools and is reached through the kernel's gate tools_entry_12.
+;       entry 0   `tune ...` - the words of the command (rdi = what was typed after it)
+;       entry 1   the charts
+;       entry 2   what every turn does while a mode is on (read, govern)
+;       entry 3   the mode at the start (edi)
+; The build puts the code into the object k_tuner and signs it.
+
+%include "../Kernel.sym.inc"
+
+
+org 0x38000
+
+suit_start:
+db 'KASM'
+dd 0
+dq 0x38000
+db 'k_tuner', 0
+dq 0
+dq entry_08
+dq entry_09
+dq entry_10
+dq entry_11
+[bits 64]
+
+
+; a part of tools (named by where it lies; not read yet)
+; Tuner: the processor asked what it is, once
+tune_cpu_start:
+        cmp byte [rel d_35fe8],0x0
+        jnz near L_34b80
+        mov byte [rel d_35fe8],0x1
+        push rbx
+        xor eax,eax
+        cpuid
+        cmp ebx,0x756e6547
+        jnz near L_34b21
+        cmp edx,0x49656e69
+        jnz near L_34b21
+        cmp ecx,0x6c65746e
+        jnz near L_34b21
+        mov eax,0x1
+        cpuid
+        bt ecx,byte 0x1f
+        jc near L_34b21
+        mov r8d,ecx
+        mov edx,eax
+        shr edx,byte 0x8
+        and edx,0xf
+        cmp edx,0x6
+        jnz near L_34b21
+        mov edx,eax
+        shr edx,byte 0x4
+        and edx,0xf
+        shr eax,byte 0xc
+        and eax,0xf0
+        or eax,edx
+        cmp eax,0x2a
+        jc near L_34b21
+        mov r9d,eax
+        xor r10d,r10d
+        bt r8d,byte 0x7
+        jnc short L_34a12
+        or r10d,0x2
+L_34a12:
+        mov eax,0x6
+        xor ecx,ecx
+        cpuid
+        bt eax,byte 0x0
+        jnc near L_34b21
+        or r10d,0x1
+        bt eax,byte 0x7
+        jnc short L_34a33
+        or r10d,0x10
+L_34a33:
+        bt ecx,byte 0x0
+        jnc short L_34a3d
+        or r10d,0x8
+L_34a3d:
+        cmp r9d,0x3c
+        jc short L_34a47
+        or r10d,0x4
+L_34a47:
+        lea rdx,[rel d_35ff8]
+L_34a4e:
+        movzx eax,byte [rdx]
+        test eax,eax
+        jz short L_34a63
+        cmp eax,r9d
+        jz short L_34a5f
+        inc rdx
+        jmp short L_34a4e
+L_34a5f:
+        or r10d,0x20
+L_34a63:
+        mov [rel d_35f68],r10d
+        mov ecx,0x1a2
+        rdmsr
+        shr eax,byte 0x10
+        and eax,0xff
+        jnz short L_34a80
+        mov eax,0x64
+L_34a80:
+        mov [rel d_35f6c],eax
+        mov ecx,0xce
+        rdmsr
+        shr eax,byte 0x8
+        and eax,0xff
+        jz near L_34b21
+        mov [rel d_35f70],eax
+        mov [rel d_35f78],eax
+        shr edx,byte 0x8
+        and edx,0xff
+        jz short L_34ab6
+        cmp edx,eax
+        jna short L_34ab8
+L_34ab6:
+        mov edx,eax
+L_34ab8:
+        mov [rel d_35f74],edx
+        mov ecx,0x1a0
+        rdmsr
+        bt edx,byte 0x6
+        jc short L_34ae5
+        mov ecx,0x1ad
+        rdmsr
+        and eax,0xff
+        cmp eax,[rel d_35f70]
+        jna short L_34ae5
+        mov [rel d_35f78],eax
+L_34ae5:
+        test dword [rel d_35f68],0x4
+        jz short L_34b64
+        mov ecx,0x606
+        rdmsr
+        mov edx,eax
+        and edx,0xf
+        mov [rel d_36004],edx
+        shr eax,byte 0x8
+        and eax,0x1f
+        mov [rel d_35fa0],eax
+        mov ecx,0x1ad
+        rdmsr
+        shr eax,byte 0x18
+        mov [rel d_36010],eax
+        jmp short L_34b64
+L_34b21:
+        mov dword [rel d_35f68],0x0
+        mov byte [rel d_35fe9],0x1
+        mov dword [rel d_35f6c],0x64
+        mov dword [rel d_35f70],0x19
+        mov dword [rel d_35f74],0x8
+        mov dword [rel d_35f78],0x23
+        mov dword [rel d_35f88],0x2d
+L_34b64:
+        mov eax,[rel d_35f6c]
+        sub eax,0xf
+        mov [rel d_35f7c],eax
+        mov eax,[rel d_35f70]
+        mov [rel d_35f80],eax
+        pop rbx
+L_34b80:
+        retq
+
+; a part of tools (named by where it lies; not read yet)
+; Tuner: temperature, frequency and limits read from the processor
+tune_read:
+        push rbx
+        cmp byte [rel d_35fe9],0x0
+        jnz near L_34d2b
+        mov ecx,0x19c
+        rdmsr
+        mov [rel d_36000],eax
+        shr eax,byte 0x10
+        and eax,0x7f
+        mov edx,[rel d_35f6c]
+        sub edx,eax
+        mov [rel d_35f88],edx
+        mov ecx,0x198
+        rdmsr
+        shr eax,byte 0x8
+        and eax,0xff
+        mov [rel d_35f84],eax
+        and edx,0xffff
+        imul edx,edx,0x3e8
+        shr edx,byte 0xd
+        mov [rel d_35f8c],edx
+        imul eax,eax,0x64
+        mov [rel d_35f90],eax
+        test dword [rel d_35f68],0x20
+        jz short L_34c0c
+        mov ecx,0x64f
+        rdmsr
+        mov [rel d_36044],eax
+        mov ecx,0x1fc
+        rdmsr
+        and eax,0x1
+        mov [rel d_35ff7],al
+L_34c0c:
+        test dword [rel d_35f68],0x8
+        jz short L_34c81
+        mov ecx,0xe8
+        rdmsr
+        shl rdx,byte 0x20
+        or rax,rdx
+        mov rbx,rax
+        mov ecx,0xe7
+        rdmsr
+        shl rdx,byte 0x20
+        or rax,rdx
+        mov rcx,rax
+        sub rcx,[rel d_35f30]
+        mov [rel d_35f30],rax
+        mov rax,rbx
+        sub rax,[rel d_35f28]
+        mov [rel d_35f28],rbx
+        test rcx,rcx
+        jz short L_34c81
+        mov ebx,[rel d_35f70]
+        imul rbx,rbx,0x64
+        mul rbx
+        cmp rdx,rcx
+        jnc short L_34c81
+        div rcx
+        cmp rax,0x4e20
+        ja short L_34c81
+        mov [rel d_35f90],eax
+L_34c81:
+        test dword [rel d_35f68],0x4
+        jz near L_34d8c
+        mov ecx,0x610
+        rdmsr
+        mov ecx,[rel d_36004]
+        and eax,0x7fff
+        shr eax,cl
+        mov [rel d_36008],eax
+        and edx,0x7fff
+        shr edx,cl
+        mov [rel d_3600c],edx
+        mov ecx,0x611
+        rdmsr
+        mov ebx,eax
+        sub eax,[rel d_35f9c]
+        mov [rel d_35f9c],ebx
+        mov rbx,[rel suit_start + (clock_ticks - 0x38000)]
+        mov rcx,rbx
+        sub rcx,[rel d_35f38]
+        mov [rel d_35f38],rbx
+        cmp byte [rel d_35fef],0x0
+        jnz short L_34cfb
+        mov byte [rel d_35fef],0x1
+        jmp near L_34d8c
+L_34cfb:
+        test rcx,rcx
+        jz near L_34d8c
+        mov eax,eax
+        imul rax,rax,0x3e8
+        xor edx,edx
+        div rcx
+        mov ecx,[rel d_35fa0]
+        shr rax,cl
+        cmp rax,0xbb8
+        ja short L_34d8c
+        mov [rel d_35f94],eax
+        jmp short L_34d8c
+L_34d2b:
+        mov eax,[rel d_35f80]
+        sub eax,[rel d_35f74]
+        imul eax,eax,0x3
+        add eax,0x28
+        sub eax,[rel d_35f88]
+        sar eax,byte 0x2
+        add [rel d_35f88],eax
+        mov edi,0x5
+        call api_random
+        sub eax,0x2
+        add [rel d_35f88],eax
+        mov eax,[rel d_35f80]
+        mov [rel d_35f84],eax
+        imul ecx,eax,0x64
+        mov [rel d_35f90],ecx
+        imul ecx,eax,0xa
+        add ecx,0x320
+        mov [rel d_35f8c],ecx
+        imul ecx,eax,0xc
+        mov [rel d_35f94],ecx
+L_34d8c:
+        mov ebx,[rel d_35f88]
+        shl ebx,byte 0x8
+        cmp qword [rel d_35f18],0x0
+        jnz short L_34dab
+        mov [rel d_35fa4],ebx
+        mov [rel d_35fa8],ebx
+L_34dab:
+        mov eax,[rel d_35fa4]
+        sub eax,[rel d_35fa8]
+        mov [rel d_35fac],eax
+        mov eax,ebx
+        sub eax,[rel d_35fa4]
+        add eax,eax
+        cdq
+        mov ecx,0xb
+        idiv ecx
+        add [rel d_35fa4],eax
+        mov eax,ebx
+        sub eax,[rel d_35fa8]
+        add eax,eax
+        cdq
+        mov ecx,0x1f
+        idiv ecx
+        add [rel d_35fa8],eax
+        mov byte [rel d_35fed],0x0
+        cmp qword [rel d_35f18],0x8
+        jc short L_34e38
+        mov eax,[rel d_35fa4]
+        sub eax,[rel d_35fa8]
+        mov ecx,[rel d_35fac]
+        test ecx,ecx
+        jg short L_34e27
+        test eax,eax
+        jng short L_34e38
+        mov byte [rel d_35fed],0x1
+        inc dword [rel d_35fb8]
+        jmp short L_34e38
+L_34e27:
+        test eax,eax
+        jnl short L_34e38
+        mov byte [rel d_35fed],0x2
+        inc dword [rel d_35fb4]
+L_34e38:
+        mov rax,[rel d_35f18]
+        xor edx,edx
+        mov ecx,0xf0
+        div rcx
+        lea rcx,[rel d_36a58]
+        mov eax,[rel d_35f88]
+        mov [rcx+rdx*4],eax
+        lea rcx,[rel d_36e18]
+        mov eax,[rel d_35fa4]
+        mov [rcx+rdx*4],eax
+        lea rcx,[rel d_371d8]
+        mov eax,[rel d_35fa8]
+        mov [rcx+rdx*4],eax
+        lea rcx,[rel d_37598]
+        mov eax,[rel d_35f90]
+        mov [rcx+rdx*4],eax
+        lea rcx,[rel d_37958]
+        mov eax,[rel d_35f80]
+        mov [rcx+rdx*4],eax
+        lea rcx,[rel d_37d18]
+        mov eax,[rel d_35f94]
+        mov [rcx+rdx*4],eax
+        cmp eax,[rel d_35f98]
+        jna short L_34eb7
+        mov [rel d_35f98],eax
+L_34eb7:
+        inc qword [rel d_35f18]
+        pop rbx
+        retq
+
+; a part of tools (named by where it lies; not read yet)
+; Tuner: the frequency taken down when the temperature reaches the target, up again 5 degrees under it
+tune_govern:
+        cmp byte [rel d_35fea],0x0
+        jz near L_35042
+        call tune_hwp_on
+        mov eax,[rel d_35f88]
+        cmp eax,[rel d_35f7c]
+        jl short L_34eec
+        mov byte [rel d_35fee],0x1
+        jmp near L_34fe1
+L_34eec:
+        cmp byte [rel d_35fee],0x0
+        jz short L_34f23
+        mov ecx,[rel d_35f7c]
+        sub ecx,0x5
+        cmp eax,ecx
+        jnl near L_34fe1
+        mov byte [rel d_35fee],0x0
+        mov eax,[rel d_35f70]
+        mov [rel d_35f80],eax
+        mov dword [rel d_35fb0],0x0
+L_34f23:
+        movzx ecx,byte [rel d_35fea]
+        mov eax,[rel d_35f78]
+        cmp ecx,0x2
+        jz near L_34fe7
+        mov eax,[rel d_35f70]
+        cmp ecx,0x3
+        jz near L_34fe7
+        cmp ecx,0x4
+        jz near L_34fe1
+        mov eax,[rel d_35f80]
+        cmp byte [rel d_35fed],0x1
+        jnz short L_34f80
+        mov dword [rel d_35fb0],0x0
+        mov ecx,[rel d_35f7c]
+        sub ecx,0xc
+        cmp [rel d_35f88],ecx
+        jl short L_34fc3
+        sub eax,0x2
+        jmp short L_34fc3
+L_34f80:
+        cmp byte [rel d_35fed],0x2
+        jnz short L_34f97
+        mov dword [rel d_35fb0],0x0
+        inc eax
+        jmp short L_34fc3
+L_34f97:
+        mov ecx,[rel d_35f7c]
+        sub ecx,0xf
+        cmp [rel d_35f88],ecx
+        jnl short L_34fc3
+        inc dword [rel d_35fb0]
+        cmp dword [rel d_35fb0],0x8
+        jc short L_34fc3
+        mov dword [rel d_35fb0],0x0
+        inc eax
+L_34fc3:
+        cmp eax,[rel d_35f74]
+        jnl short L_34fd1
+        mov eax,[rel d_35f74]
+L_34fd1:
+        cmp eax,[rel d_35f78]
+        jng short L_34fe7
+        mov eax,[rel d_35f78]
+        jmp short L_34fe7
+L_34fe1:
+        mov eax,[rel d_35f74]
+L_34fe7:
+        mov [rel d_35f80],eax
+        cmp byte [rel d_35fe9],0x0
+        jnz short L_35042
+        cmp byte [rel d_35ff5],0x0
+        jz short L_3500d
+        mov ecx,eax
+        shl ecx,byte 0x8
+        or eax,ecx
+        mov ecx,0x774
+        jmp short L_35021
+L_3500d:
+        test dword [rel d_35f68],0x2
+        jz short L_35042
+        shl eax,byte 0x8
+        mov ecx,0x199
+L_35021:
+        cmp ecx,[rel suit_start + (d_61158 - 0x38000)]
+        jnz short L_35031
+        cmp eax,[rel suit_start + (d_6115c - 0x38000)]
+        jz short L_35042
+L_35031:
+        mov [rel suit_start + (d_61158 - 0x38000)],ecx
+        mov [rel suit_start + (d_6115c - 0x38000)],eax
+        jmp 0x61105
+L_35042:
+        retq
+
+; a part of tools (named by where it lies; not read yet)
+; Tuner: the processor's own speed control switched on, its range read
+tune_hwp_on:
+        cmp byte [rel d_35ff5],0x0
+        jnz short L_350a2
+        cmp byte [rel d_35fe9],0x0
+        jnz short L_350a2
+        test dword [rel d_35f68],0x10
+        jz short L_350a2
+        mov ecx,0x770
+        rdmsr
+        test eax,0x1
+        jnz short L_35074
+        or eax,0x1
+        wrmsr
+L_35074:
+        mov byte [rel d_35ff5],0x1
+        mov ecx,0x771
+        rdmsr
+        movzx edx,al
+        test edx,edx
+        jz short L_350a2
+        mov [rel d_35f78],edx
+        shr eax,byte 0x18
+        jz short L_350a2
+        cmp eax,[rel d_35f70]
+        ja short L_350a2
+        mov [rel d_35f74],eax
+L_350a2:
+        retq
+
+entry_10:
+        cmp byte [rel d_35feb],0x0
+        jnz short L_350b6
+        cmp byte [rel d_35fea],0x0
+        jnz short L_350b6
+        retq
+L_350b6:
+        mov rax,[rel suit_start + (clock_ticks - 0x38000)]
+        cmp rax,[rel d_35f20]
+        jc short L_350e7
+        add rax,0x19
+        mov [rel d_35f20],rax
+        call tune_cpu_start
+        call tune_read
+        call tune_govern
+        mov byte [rel d_35fec],0x1
+L_350e7:
+        retq
+
+; says: '[tune] the mode kept for the start is on'
+entry_11:
+        push rdi
+        call tune_cpu_start
+        pop rdi
+        cmp byte [rel d_35fe9],0x0
+        jnz short L_3510b
+        mov [rel d_35fea],dil
+        lea rdi,[rel d_36484]
+        call api_log
+L_3510b:
+        retq
+
+; says: 'boot'
+; says: 'limit'
+; says: 'board'
+; says: ... and 14 more texts
+entry_08:
+        push rbx
+        push r12
+        mov rbx,rdi
+        call tune_cpu_start
+        cmp byte [rbx],0x0
+        jnz short L_35139
+        cmp qword [rel suit_start + (screen_on - 0x38000)],0x0
+        jz near L_35306
+        call entry_09
+        call console_clear
+        jmp near L_35306
+L_35139:
+        mov rdi,rbx
+        call word_split
+        mov r12,rax
+        lea rsi,[rel d_36479]
+        mov rdi,rbx
+        call shell_same_word
+        test eax,eax
+        jnz near L_35290
+        lea rsi,[rel d_3647e]
+        mov rdi,rbx
+        call shell_same_word
+        test eax,eax
+        jnz short L_351c5
+        lea rsi,[rel d_36048]
+        mov rdi,rbx
+        call shell_same_word
+        test eax,eax
+        jnz short L_351e9
+        lea rsi,[rel tv_word]           ; v3.0.62: tune volt N
+        mov rdi,rbx
+        call shell_same_word
+        test eax,eax
+        jnz near tune_volt
+        mov rdi,rbx
+        call tune_word
+        cmp eax,0xffffffffffffffff
+        jz near L_352f5
+        mov [rel d_35fea],al
+        mov eax,[rel d_35f70]
+        mov [rel d_35f80],eax
+        mov dword [rel d_35fb0],0x0
+        mov byte [rel d_35fee],0x0
+        mov qword [rel d_35f20],0x0
+        jmp near L_35306
+L_351c5:
+        test r12,r12
+        jz near L_352f5
+        mov rdi,r12
+        call number_read
+        test rdx,rdx
+        jz near L_352f5
+        call tune_target_set
+        jmp near L_35306
+L_351e9:
+        test r12,r12
+        jz near L_352f5
+        test dword [rel d_35f68],0x20
+        jz near L_3527f
+        mov rdi,r12
+        lea rsi,[rel d_360b0]
+        call shell_same_word
+        mov ebx,eax
+        test eax,eax
+        jnz short L_3522e
+        mov rdi,r12
+        lea rsi,[rel d_360b7]
+        call shell_same_word
+        test eax,eax
+        jz near L_352f5
+L_3522e:
+        call maint_check
+        jz near L_353c2
+        mov ecx,0x1fc
+        rdmsr
+        or eax,0x1
+        test ebx,ebx
+        jz short L_3524a
+        and eax,0xfffffffffffffffe
+L_3524a:
+        wrmsr
+        lea rdi,[rel d_36081]
+        test ebx,ebx
+        jz short L_3525e
+        lea rdi,[rel d_3604e]
+L_3525e:
+        call tools_entry_12               ; (the chain log lives in k_tools)
+        lea rdi,[rel d_363dd]
+        test ebx,ebx
+        jz short L_35275
+        lea rdi,[rel d_36282]
+L_35275:
+        call api_print
+        jmp near L_353c2
+L_3527f:
+        lea rdi,[rel d_36417]
+        call api_print
+        jmp near L_353c2
+L_35290:
+        test r12,r12
+        jz short L_352f5
+        mov rdi,r12
+        call tune_word
+        cmp eax,0x1
+        jz short L_352ab
+        cmp eax,0x2
+        jz short L_352ab
+        test eax,eax
+        jnz short L_352f5
+L_352ab:
+        push rax
+        call maint_check
+        pop rax
+        jz near L_353c2
+        mov rcx,[rel suit_start + (cabinet_table - 0x38000)]
+        and word [rcx+0xa],0xfcff
+        xor edx,edx
+        cmp eax,0x2
+        jnz short L_352d1
+        mov edx,0x100
+L_352d1:
+        cmp eax,0x1
+        jnz short L_352db
+        mov edx,0x200
+L_352db:
+        or [rcx+0xa],dx
+        call cabinet_save
+        lea rdi,[rel d_3689f]
+        call api_print
+        jmp near L_353c2
+L_352f5:
+        lea rdi,[rel d_368ee]
+        call api_print
+        jmp near L_353c2
+L_35306:
+        cmp byte [rel d_35fe9],0x0
+        jz short L_35320
+        lea rdi,[rel d_36721]
+        call api_print
+        jmp near L_353c2
+L_35320:
+        lea rdi,[rel d_367ca]
+        call api_print
+        movzx eax,byte [rel d_35fea]
+        lea rcx,[rel d_35f40]
+        mov rdi,[rcx+rax*8]
+        call api_print
+        lea rdi,[rel d_367e9]
+        call api_print
+        mov edi,[rel d_35f74]
+        call print_number
+        lea rdi,[rel d_36807]
+        call api_print
+        mov edi,[rel d_35f70]
+        call print_number
+        lea rdi,[rel d_36807]
+        call api_print
+        mov edi,[rel d_35f78]
+        call print_number
+        lea rdi,[rel d_3680a]
+        call api_print
+        mov edi,[rel d_35f7c]
+        call print_number
+        lea rdi,[rel d_3681e]
+        call api_print
+        mov edi,[rel d_35f6c]
+        call print_number
+        lea rdi,[rel d_36838]
+        call api_print
+L_353c2:
+        pop r12
+        pop rbx
+        retq
+
+; a part of tools (named by where it lies; not read yet)
+; rdi = a word: eax = which of Tuner's five words it is, -1: none
+tune_word:
+        push rbx
+        push r12
+        mov r12,rdi
+        xor ebx,ebx
+L_353ce:
+        lea rcx,[rel d_35f40]
+        mov rsi,[rcx+rbx*8]
+        mov rdi,r12
+        call shell_same_word
+        test eax,eax
+        jnz short L_353f1
+        inc ebx
+        cmp ebx,0x5
+        jc short L_353ce
+        mov ebx,0xffffffff
+L_353f1:
+        mov eax,ebx
+        pop r12
+        pop rbx
+        retq
+
+; a part of tools (named by where it lies; not read yet)
+; eax = a temperature: kept as the target, not under 50 and not over the limit less 5
+tune_target_set:
+        cmp eax,0x32
+        jnl short L_35401
+        mov eax,0x32
+L_35401:
+        mov ecx,[rel d_35f6c]
+        sub ecx,0x5
+        cmp eax,ecx
+        jng short L_35410
+        mov eax,ecx
+L_35410:
+        mov [rel d_35f7c],eax
+        retq
+
+; a part of tools (named by where it lies; not read yet)
+; a small piece of work that loads a processor
+busy_work:
+        mov ecx,0x30d40
+L_3541c:
+        lea rax,[rax+rcx*2]
+        xor rax,rcx
+        dec ecx
+        jnz short L_3541c
+        retq
+
+; says: 'TUNER  -  the processor'
+; says: 'A auto (EMA cross)  M max (turbo)  S safe  N min  O hands off    L load on / off    + / - '
+; says: 'oamsn'
+entry_09:
+        push rbx
+        push r12
+        push r13
+        push r14
+        push r15
+        push rbp
+        cmp qword [rel suit_start + (screen_on - 0x38000)],0x0
+        jz near L_3560a
+        call tune_cpu_start
+        mov byte [rel d_35feb],0x1
+        call api_cursor_hide
+        call clip_all
+        xor edi,edi
+        xor esi,esi
+        mov rdx,[rel suit_start + (screen_width - 0x38000)]
+        mov rcx,[rel suit_start + (screen_height - 0x38000)]
+        mov r8d,0xb0c12
+        call api_fill
+        mov edi,0x10
+        mov esi,0xa
+        lea rdx,[rel d_364ae]
+        mov ecx,0x5ff5dc
+        mov r8d,0xb0c12
+        call api_text
+        mov edi,0x10
+        mov rsi,[rel suit_start + (screen_height - 0x38000)]
+        sub rsi,0x18
+        lea rdx,[rel d_36503]
+        mov ecx,0x9aa0b6
+        mov r8d,0xb0c12
+        call api_text
+        mov qword [rel d_35f20],0x0
+        mov byte [rel d_35fec],0x1
+L_354cd:
+        call api_poll
+        cmp rax,0x1
+        jnz near L_35595
+        cmp edx,0x1b
+        jz near L_355fc
+        or edx,0x20
+        cmp edx,0x71
+        jz near L_355fc
+        cmp edx,0x6c
+        jnz short L_35509
+        xor byte [rel d_35ff6],0x1
+        mov byte [rel d_35fec],0x1
+        jmp near L_35595
+L_35509:
+        lea rcx,[rel d_35ff0]
+        xor eax,eax
+L_35512:
+        cmp dl,[rcx+rax]
+        jz short L_3556b
+        inc eax
+        cmp eax,0x5
+        jc short L_35512
+        cmp edx,0x2b
+        jz short L_3553f
+        cmp edx,0x3d
+        jz short L_3553f
+        cmp edx,0xa0
+        jz short L_3553f
+        cmp edx,0x2d
+        jz short L_35555
+        cmp edx,0xa1
+        jz short L_35555
+        jmp short L_35595
+L_3553f:
+        mov eax,[rel d_35f7c]
+        inc eax
+        call tune_target_set
+        mov byte [rel d_35fec],0x1
+        jmp short L_35595
+L_35555:
+        mov eax,[rel d_35f7c]
+        dec eax
+        call tune_target_set
+        mov byte [rel d_35fec],0x1
+        jmp short L_35595
+L_3556b:
+        mov [rel d_35fea],al
+        mov eax,[rel d_35f70]
+        mov [rel d_35f80],eax
+        mov dword [rel d_35fb0],0x0
+        mov byte [rel d_35fee],0x0
+        mov byte [rel d_35fec],0x1
+L_35595:
+        cmp byte [rel d_35fec],0x0
+        jz short L_355aa
+        mov byte [rel d_35fec],0x0
+        call tune_graph
+L_355aa:
+        cmp byte [rel d_35ff6],0x0
+        jnz short L_355ce
+        mov rax,[rel d_35f20]
+        sub rax,0x4
+        cmp [rel suit_start + (clock_ticks - 0x38000)],rax
+        jnc short L_355ce
+        sti
+        hlt
+        jmp near L_354cd
+L_355ce:
+        sti
+        cmp byte [rel d_35ff6],0x0
+        jz short L_355f0
+        lea rdi,[rel busy_work]
+        mov esi,0x10
+        xor edx,edx
+        call cores_do
+        jmp near L_354cd
+L_355f0:
+        xor edi,edi
+        call busy_work
+        jmp near L_354cd
+L_355fc:
+        mov byte [rel d_35feb],0x0
+        mov byte [rel d_35ff6],0x0
+L_3560a:
+        pop rbp
+        pop r15
+        pop r14
+        pop r13
+        pop r12
+        pop rbx
+        retq
+
+; says: 'Temperature C   white: now   red: EMA fast (10)   yellow: EMA slow (30)   dashes: the limi'
+; says: 'Frequency MHz   green: real   magenta: asked'
+; says: 'Package power W'
+; Tuner: the graphs of temperature and frequency
+tune_graph:
+        push rbx
+        push r12
+        push r13
+        mov rax,[rel suit_start + (screen_width - 0x38000)]
+        sub rax,0x1c4
+        cmp rax,0xf0
+        jnl short L_35634
+        mov eax,0xf0
+L_35634:
+        mov [rel d_35fc4],eax
+        mov dword [rel d_35fbc],0x10
+        mov rbx,[rel suit_start + (screen_height - 0x38000)]
+        sub rbx,0x5c
+        mov r12,rbx
+        shr r12,1
+        mov r13,rbx
+        shr r13,byte 0x2
+        mov esi,0x28
+        mov edx,r12d
+        call tune_graph_ground
+        mov eax,[rel d_35f6c]
+        add eax,0x5
+        mov [rel d_35fdc],eax
+        mov dword [rel d_35fd8],0x1e
+        mov eax,[rel d_35f6c]
+        mov esi,0x6b1f2a
+        call tune_graph_dashes
+        mov eax,[rel d_35f7c]
+        mov esi,0xff3d5a
+        call tune_graph_dashes
+        lea rdi,[rel d_36a58]
+        mov esi,0x5ff5dc
+        xor edx,edx
+        mov ecx,0x1
+        call tune_graph_curve
+        lea rdi,[rel d_371d8]
+        mov esi,0xe6d21a
+        mov edx,0x8
+        mov ecx,0x1
+        call tune_graph_curve
+        lea rdi,[rel d_36e18]
+        mov esi,0xff4040
+        mov edx,0x8
+        mov ecx,0x1
+        call tune_graph_curve
+        lea rdx,[rel d_36573]
+        call tune_label
+        lea esi,[r12d+0x30]
+        mov edx,r13d
+        call tune_graph_ground
+        mov eax,[rel d_35f78]
+        imul eax,eax,0x64
+        add eax,0xc8
+        mov [rel d_35fdc],eax
+        mov eax,[rel d_35f74]
+        imul eax,eax,0x64
+        sub eax,0xc8
+        jns short L_35730
+        xor eax,eax
+L_35730:
+        mov [rel d_35fd8],eax
+        lea rdi,[rel d_37958]
+        mov esi,0xd048e0
+        xor edx,edx
+        mov ecx,0x64
+        call tune_graph_curve
+        lea rdi,[rel d_37598]
+        mov esi,0x39ff6a
+        xor edx,edx
+        mov ecx,0x1
+        call tune_graph_curve
+        lea rdx,[rel d_365d6]
+        call tune_label
+        lea esi,[r12d+r13d+0x38]
+        mov edx,r13d
+        call tune_graph_ground
+        mov dword [rel d_35fd8],0x0
+        mov eax,[rel d_35f98]
+        add eax,0x32
+        mov [rel d_35fdc],eax
+        lea rdi,[rel d_37d18]
+        mov esi,0xffb020
+        xor edx,edx
+        mov ecx,0x1
+        call tune_graph_curve
+        lea rdx,[rel d_36603]
+        call tune_label
+        call tune_panel
+        pop r13
+        pop r12
+        pop rbx
+        retq
+
+; a part of tools (named by where it lies; not read yet)
+; Tuner: the ground of a graph and its three lines
+tune_graph_ground:
+        push rbx
+        push r12
+        mov [rel d_35fc0],esi
+        mov [rel d_35fc8],edx
+        mov edi,[rel d_35fbc]
+        mov ecx,edx
+        mov edx,[rel d_35fc4]
+        mov r8d,0x12131c
+        call api_fill
+        mov ebx,0x1
+L_357f5:
+        mov eax,[rel d_35fc8]
+        imul eax,ebx
+        shr eax,byte 0x2
+        add eax,[rel d_35fc0]
+        mov edi,[rel d_35fbc]
+        mov esi,eax
+        mov edx,[rel d_35fc4]
+        mov ecx,0x1
+        mov r8d,0x1e2030
+        call api_fill
+        inc ebx
+        cmp ebx,0x4
+        jc short L_357f5
+        pop r12
+        pop rbx
+        retq
+
+; a part of tools (named by where it lies; not read yet)
+; Tuner: eax = a value: the row it lies on in the graph
+tune_graph_y:
+        sub eax,[rel d_35fd8]
+        jns short L_3583a
+        xor eax,eax
+L_3583a:
+        mov ecx,[rel d_35fdc]
+        sub ecx,[rel d_35fd8]
+        cmp ecx,0x1
+        jnl short L_35850
+        mov ecx,0x1
+L_35850:
+        cmp eax,ecx
+        jna short L_35856
+        mov eax,ecx
+L_35856:
+        mov edx,[rel d_35fc8]
+        sub edx,0x6
+        imul eax,edx
+        xor edx,edx
+        div ecx
+        mov ecx,[rel d_35fc0]
+        add ecx,[rel d_35fc8]
+        sub ecx,0x3
+        sub ecx,eax
+        mov eax,ecx
+        retq
+
+; a part of tools (named by where it lies; not read yet)
+; Tuner: a dashed line at the value eax, in the colour esi
+tune_graph_dashes:
+        push rbx
+        push r12
+        push r13
+        mov r13d,esi
+        call tune_graph_y
+        mov r12d,eax
+        xor ebx,ebx
+L_3588c:
+        mov edi,[rel d_35fbc]
+        add edi,ebx
+        mov esi,r12d
+        mov edx,0x8
+        mov ecx,0x1
+        mov r8d,r13d
+        call api_fill
+        add ebx,0xe
+        mov eax,[rel d_35fc4]
+        sub eax,0x8
+        cmp ebx,eax
+        jc short L_3588c
+        pop r13
+        pop r12
+        pop rbx
+        retq
+
+; a part of tools (named by where it lies; not read yet)
+; Tuner: the last 240 values drawn as a curve
+tune_graph_curve:
+        push rbx
+        push r12
+        push r13
+        push r14
+        push r15
+        push rbp
+        mov r12,rdi
+        mov [rel d_35fcc],esi
+        mov [rel d_35fd0],edx
+        mov [rel d_35fd4],ecx
+        mov r13,[rel d_35f18]
+        xor r14d,r14d
+        cmp r13,0xf0
+        jna short L_35907
+        mov rax,r13
+        xor edx,edx
+        mov ecx,0xf0
+        div rcx
+        mov r14,rdx
+        mov r13d,0xf0
+L_35907:
+        xor ebx,ebx
+        mov ebp,0xffffffff
+L_3590e:
+        cmp rbx,r13
+        jnc near L_359a1
+        lea rax,[r14+rbx]
+        cmp rax,0xf0
+        jc short L_35929
+        sub rax,0xf0
+L_35929:
+        mov eax,[r12+rax*4]
+        mov ecx,[rel d_35fd0]
+        sar eax,cl
+        imul eax,[rel d_35fd4]
+        call tune_graph_y
+        mov r15d,eax
+        cmp ebp,0xffffffffffffffff
+        jnz short L_3594b
+        mov ebp,eax
+L_3594b:
+        mov eax,ebx
+        imul eax,[rel d_35fc4]
+        xor edx,edx
+        mov ecx,0xf0
+        div ecx
+        add eax,[rel d_35fbc]
+        mov edi,eax
+        mov esi,ebp
+        mov ecx,r15d
+        cmp esi,ecx
+        jng short L_35970
+        xchg esi,ecx
+L_35970:
+        sub ecx,esi
+        add ecx,0x2
+        mov eax,[rel d_35fc4]
+        xor edx,edx
+        push rcx
+        mov ecx,0xf0
+        div ecx
+        pop rcx
+        lea edx,[eax+0x1]
+        mov r8d,[rel d_35fcc]
+        call api_fill
+        mov ebp,r15d
+        inc rbx
+        jmp near L_3590e
+L_359a1:
+        pop rbp
+        pop r15
+        pop r14
+        pop r13
+        pop r12
+        pop rbx
+        retq
+
+; a part of tools (named by where it lies; not read yet)
+; Tuner: a text drawn at the place in hand
+tune_label:
+        mov edi,[rel d_35fbc]
+        add edi,0x8
+        mov esi,[rel d_35fc0]
+        add esi,0x4
+        mov ecx,0x9aa0b6
+        mov r8d,0x12131c
+        jmp near api_text
+
+; a part of tools (named by where it lies; not read yet)
+; the text at rsi copied to rdi without its 0
+copy_text_open_2:
+        lodsb
+        test al,al
+        jz short L_359d6
+        stosb
+        jmp short copy_text_open_2
+L_359d6:
+        retq
+
+; a part of tools (named by where it lies; not read yet)
+; eax = a number: its digits written at rdi
+number_to_digits:
+        push rbx
+        mov ebx,0xa
+        xor ecx,ecx
+L_359df:
+        xor edx,edx
+        div ebx
+        push rdx
+        inc ecx
+        test eax,eax
+        jnz short L_359df
+L_359ea:
+        pop rax
+        add al,0x30
+        stosb
+        dec ecx
+        jnz short L_359ea
+        pop rbx
+        retq
+
+; a part of tools (named by where it lies; not read yet)
+; eax = tenths: written at rdi as N.N
+tenths_to_digits:
+        xor edx,edx
+        mov ecx,0xa
+        div ecx
+        push rdx
+        call number_to_digits
+        mov al,0x2e
+        stosb
+        pop rax
+        add al,0x30
+        stosb
+        retq
+
+; a part of tools (named by where it lies; not read yet)
+; Tuner: the line in hand drawn; the next one comes 22 dots lower
+tune_line_out:
+        mov byte [rdi],0x0
+        mov edi,[rel d_35fe0]
+        mov esi,[rel d_35fe4]
+        lea rdx,[rel d_380d8]
+        mov r8d,0xb0c12
+        call api_text
+        add dword [rel d_35fe4],0x16
+        retq
+
+; says: 'DEMO - made-up numbers:'
+; says: 'no sensors on this machine'
+; says: 'Mode: '
+; says: ... and 34 more texts
+; a part of tools (named by where it lies; not read yet)
+; Tuner: the panel of numbers drawn (temperatures, frequencies)
+tune_panel:
+        push rbx
+        mov rax,[rel suit_start + (screen_width - 0x38000)]
+        sub rax,0x1a4
+        mov [rel d_35fe0],eax
+        mov dword [rel d_35fe4],0x2c
+        mov edi,eax
+        mov esi,0x28
+        mov edx,0x19c
+        mov ecx,0x1d6
+        mov r8d,0xb0c12
+        call api_fill
+        cmp byte [rel d_35fe9],0x0
+        jz short L_35ab1
+        lea rdi,[rel d_380d8]
+        lea rsi,[rel d_36613]
+        call copy_text_open_2
+        mov ecx,0xffb020
+        call tune_line_out
+        lea rdi,[rel d_380d8]
+        lea rsi,[rel d_3662b]
+        call copy_text_open_2
+        mov ecx,0xffb020
+        call tune_line_out
+L_35ab1:
+        lea rdi,[rel d_380d8]
+        lea rsi,[rel d_36646]
+        call copy_text_open_2
+        movzx eax,byte [rel d_35fea]
+        lea rcx,[rel d_35f40]
+        mov rsi,[rcx+rax*8]
+        call copy_text_open_2
+        mov ecx,0xf5f4ff
+        call tune_line_out
+        cmp byte [rel d_35fee],0x0
+        jz short L_35b0b
+        lea rdi,[rel d_380d8]
+        lea rsi,[rel d_3664d]
+        call copy_text_open_2
+        mov ecx,0xff3d5a
+        call tune_line_out
+L_35b0b:
+        lea rdi,[rel d_380d8]
+        lea rsi,[rel d_36669]
+        call copy_text_open_2
+        mov eax,[rel d_35f88]
+        call number_to_digits
+        lea rsi,[rel d_36676]
+        call copy_text_open_2
+        mov eax,[rel d_35f7c]
+        call number_to_digits
+        lea rsi,[rel d_36682]
+        call copy_text_open_2
+        mov ecx,0x5ff5dc
+        call tune_line_out
+        lea rdi,[rel d_380d8]
+        lea rsi,[rel d_36685]
+        call copy_text_open_2
+        mov eax,[rel d_35fa4]
+        imul eax,eax,0xa
+        shr eax,byte 0x8
+        call tenths_to_digits
+        mov ecx,0xff4040
+        call tune_line_out
+        lea rdi,[rel d_380d8]
+        lea rsi,[rel d_36690]
+        call copy_text_open_2
+        mov eax,[rel d_35fa8]
+        imul eax,eax,0xa
+        shr eax,byte 0x8
+        call tenths_to_digits
+        mov ecx,0xe6d21a
+        call tune_line_out
+        lea rdi,[rel d_380d8]
+        lea rsi,[rel d_3669b]
+        call copy_text_open_2
+        mov eax,[rel d_35fb4]
+        call number_to_digits
+        lea rsi,[rel d_366ab]
+        call copy_text_open_2
+        mov eax,[rel d_35fb8]
+        call number_to_digits
+        mov ecx,0xc9cede
+        call tune_line_out
+        add dword [rel d_35fe4],0xa
+        lea rdi,[rel d_380d8]
+        lea rsi,[rel d_366b3]
+        call copy_text_open_2
+        mov eax,[rel d_35f90]
+        call number_to_digits
+        lea rsi,[rel d_366be]
+        call copy_text_open_2
+        mov ecx,0x39ff6a
+        call tune_line_out
+        lea rdi,[rel d_380d8]
+        lea rsi,[rel d_366c3]
+        call copy_text_open_2
+        mov eax,[rel d_35f80]
+        call number_to_digits
+        lea rsi,[rel d_366d1]
+        call copy_text_open_2
+        mov eax,[rel d_35f84]
+        call number_to_digits
+        mov ecx,0xd048e0
+        call tune_line_out
+        lea rdi,[rel d_380d8]
+        lea rsi,[rel d_366da]
+        call copy_text_open_2
+        mov eax,[rel d_35f74]
+        call number_to_digits
+        lea rsi,[rel d_366f4]
+        call copy_text_open_2
+        mov eax,[rel d_35f70]
+        call number_to_digits
+        lea rsi,[rel d_366f4]
+        call copy_text_open_2
+        mov eax,[rel d_35f78]
+        call number_to_digits
+        mov ecx,0x9aa0b6
+        call tune_line_out
+        add dword [rel d_35fe4],0xa
+        lea rdi,[rel d_380d8]
+        lea rsi,[rel d_366f9]
+        call copy_text_open_2
+        mov eax,[rel d_35f94]
+        call tenths_to_digits
+        lea rsi,[rel d_36700]
+        call copy_text_open_2
+        mov ecx,0xffb020
+        call tune_line_out
+        lea rdi,[rel d_380d8]
+        lea rsi,[rel d_36703]
+        call copy_text_open_2
+        mov eax,[rel d_35f8c]
+        call number_to_digits
+        lea rsi,[rel d_36711]
+        call copy_text_open_2
+        mov ecx,0x9aa0b6
+        call tune_line_out
+        test dword [rel d_35f68],0x4
+        jz short L_35d92
+        lea rdi,[rel d_380d8]
+        lea rsi,[rel d_36014]
+        call copy_text_open_2
+        mov eax,[rel d_36008]
+        call number_to_digits
+        lea rsi,[rel d_36024]
+        call copy_text_open_2
+        mov eax,[rel d_3600c]
+        call number_to_digits
+        lea rsi,[rel d_3602e]
+        call copy_text_open_2
+        mov eax,[rel d_36010]
+        call number_to_digits
+        mov ecx,0x9aa0b6
+        call tune_line_out
+L_35d92:
+        add dword [rel d_35fe4],0xa
+        lea rdi,[rel d_380d8]
+        lea rsi,[rel d_360bc]
+        cmp byte [rel d_35fe9],0x0
+        jnz short L_35dda
+        lea rsi,[rel d_360d8]
+        cmp byte [rel d_35ff5],0x0
+        jnz short L_35dda
+        lea rsi,[rel d_360fa]
+        test dword [rel d_35f68],0x10
+        jnz short L_35dda
+        lea rsi,[rel d_36127]
+L_35dda:
+        call copy_text_open_2
+        mov ecx,0x9aa0b6
+        call tune_line_out
+        lea rdi,[rel d_380d8]
+        lea rsi,[rel d_36155]
+        cmp byte [rel d_35ff6],0x0
+        jz short L_35e07
+        lea rsi,[rel d_3618f]
+L_35e07:
+        call copy_text_open_2
+        mov ecx,0xf5f4ff
+        call tune_line_out
+        test dword [rel d_35f68],0x20
+        jz near L_35f15
+        lea rdi,[rel d_380d8]
+        lea rsi,[rel d_361bc]
+        call copy_text_open_2
+        mov ecx,0xffb020
+        call tune_line_out
+        lea rdi,[rel d_380d8]
+        mov ebx,[rel d_36044]
+        test ebx,0x1de7
+        jnz short L_35e66
+        lea rsi,[rel d_361d4]
+        call copy_text_open_2
+        jmp short L_35ede
+L_35e66:
+        test ebx,0x1
+        jz short L_35e7a
+        lea rsi,[rel d_361f4]
+        call copy_text_open_2
+L_35e7a:
+        test ebx,0x2
+        jz short L_35e8e
+        lea rsi,[rel d_36209]
+        call copy_text_open_2
+L_35e8e:
+        test ebx,0x60
+        jz short L_35ea2
+        lea rsi,[rel d_3620f]
+        call copy_text_open_2
+L_35ea2:
+        test ebx,0x180
+        jz short L_35eb6
+        lea rsi,[rel d_3621c]
+        call copy_text_open_2
+L_35eb6:
+        test ebx,0xc00
+        jz short L_35eca
+        lea rsi,[rel d_36225]
+        call copy_text_open_2
+L_35eca:
+        test ebx,0x1000
+        jz short L_35ede
+        lea rsi,[rel d_36232]
+        call copy_text_open_2
+L_35ede:
+        mov ecx,0xffb020
+        call tune_line_out
+        lea rdi,[rel d_380d8]
+        lea rsi,[rel d_3623f]
+        cmp byte [rel d_35ff7],0x0
+        jnz short L_35f06
+        lea rsi,[rel d_36260]
+L_35f06:
+        call copy_text_open_2
+        mov ecx,0x9aa0b6
+        call tune_line_out
+L_35f15:
+        pop rbx
+        retq
+        db 0x90
+d_35f18:
+        db 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
+d_35f20:
+        db 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
+d_35f28:
+        db 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
+d_35f30:
+        db 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
+d_35f38:
+        db 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
+d_35f40:
+        ; v3.0.62: these were bare addresses; written as names so that they move with the code
+        dq d_36417 + 0x4c
+        dq d_36417 + 0x50
+        dq d_36417 + 0x55
+        dq d_36417 + 0x59
+        dq d_36417 + 0x5e
+d_35f68:
+        db 0x00, 0x00, 0x00, 0x00
+d_35f6c:
+        db 0x64, 0x00, 0x00, 0x00
+d_35f70:
+        db 0x00, 0x00, 0x00, 0x00
+d_35f74:
+        db 0x00, 0x00, 0x00, 0x00
+d_35f78:
+        db 0x00, 0x00, 0x00, 0x00
+d_35f7c:
+        db 0x55, 0x00, 0x00, 0x00
+d_35f80:
+        db 0x00, 0x00, 0x00, 0x00
+d_35f84:
+        db 0x00, 0x00, 0x00, 0x00
+d_35f88:
+        db 0x00, 0x00, 0x00, 0x00
+d_35f8c:
+        db 0x00, 0x00, 0x00, 0x00
+d_35f90:
+        db 0x00, 0x00, 0x00, 0x00
+d_35f94:
+        db 0x00, 0x00, 0x00, 0x00
+d_35f98:
+        db 0x64, 0x00, 0x00, 0x00
+d_35f9c:
+        db 0x00, 0x00, 0x00, 0x00
+d_35fa0:
+        db 0x0E, 0x00, 0x00, 0x00
+d_35fa4:
+        db 0x00, 0x00, 0x00, 0x00
+d_35fa8:
+        db 0x00, 0x00, 0x00, 0x00
+d_35fac:
+        db 0x00, 0x00, 0x00, 0x00
+d_35fb0:
+        db 0x00, 0x00, 0x00, 0x00
+d_35fb4:
+        db 0x00, 0x00, 0x00, 0x00
+d_35fb8:
+        db 0x00, 0x00, 0x00, 0x00
+d_35fbc:
+        db 0x00, 0x00, 0x00, 0x00
+d_35fc0:
+        db 0x00, 0x00, 0x00, 0x00
+d_35fc4:
+        db 0x00, 0x00, 0x00, 0x00
+d_35fc8:
+        db 0x00, 0x00, 0x00, 0x00
+d_35fcc:
+        db 0x00, 0x00, 0x00, 0x00
+d_35fd0:
+        db 0x00, 0x00, 0x00, 0x00
+d_35fd4:
+        db 0x01, 0x00, 0x00, 0x00
+d_35fd8:
+        db 0x00, 0x00, 0x00, 0x00
+d_35fdc:
+        db 0x01, 0x00, 0x00, 0x00
+d_35fe0:
+        db 0x00, 0x00, 0x00, 0x00
+d_35fe4:
+        db 0x00, 0x00, 0x00, 0x00
+d_35fe8:
+        db 0x00
+d_35fe9:
+        db 0x00
+d_35fea:
+        db 0x00
+d_35feb:
+        db 0x00
+d_35fec:
+        db 0x00
+d_35fed:
+        db 0x00
+d_35fee:
+        db 0x00
+d_35fef:
+        db 0x00
+d_35ff0:
+        db 'oamsn'
+d_35ff5:
+        db 0x00
+d_35ff6:
+        db 0x00
+d_35ff7:
+        db 0x00
+d_35ff8:
+        db 0x4E, 0x5E, 0x8E, 0x9E, 0xA5, 0xA6, 0x00, 0x90
+d_36000:
+        db 0x00, 0x00, 0x00, 0x00
+d_36004:
+        db 0x03, 0x00, 0x00, 0x00
+d_36008:
+        db 0x00, 0x00, 0x00, 0x00
+d_3600c:
+        db 0x00, 0x00, 0x00, 0x00
+d_36010:
+        db 0x00, 0x00, 0x00, 0x00
+d_36014:
+        db 'Power allowed: ', 0
+d_36024:
+        db ' W long, ', 0
+d_3602e:
+        db ' W short.  4 cores: x', 0
+d_36044:
+        db 0x00, 0x00, 0x00, 0x00
+d_36048:
+        db 'board', 0
+d_3604e:
+        db 'tune: the board', 39, 's PROCHOT line is ignored from now', 0
+d_36081:
+        db 'tune: the board', 39, 's PROCHOT line is obeyed again', 0
+d_360b0:
+        db 'ignore', 0
+d_360b7:
+        db 'obey', 0
+d_360bc:
+        db 'Steered: nothing (the demo)', 0
+d_360d8:
+        db 'Steered through Speed Shift (HWP)', 0
+d_360fa:
+        db 'Speed Shift is there: used once a mode is on', 0
+d_36127:
+        db 'Steered by the ratio request (no Speed Shift)', 0
+d_36155:
+        db 'Load: a short burst before each sample (L = all the time)', 0
+d_3618f:
+        db 'Load: ON - every core works without rest (L)', 0
+d_361bc:
+        db 'Held back right now by:', 0
+d_361d4:
+        db '  nothing the processor reports', 0
+d_361f4:
+        db ' the BOARD (PROCHOT)', 0
+d_36209:
+        db ' heat', 0
+d_3620f:
+        db ' heat nearby', 0
+d_3621c:
+        db ' current', 0
+d_36225:
+        db ' power limit', 0
+d_36232:
+        db ' turbo limit', 0
+d_3623f:
+        db 'The board', 39, 's PROCHOT line: obeyed', 0
+d_36260:
+        db 'The board', 39, 's PROCHOT line: IGNORED', 0
+d_36282:
+        db 'The processor no longer listens to the board', 39, 's PROCHOT line (until the power goes off).', 10
+        db 'Its own protection against heat is untouched. What you give up: the board', 39, 's way of saying', 10
+        db 39, 'the adapter / the battery can', 39, 't give more', 39, '. If the machine switches off under load, that', 10
+        db 'was it: start again and leave it obeyed.  `tune board obey` puts it back now.', 10, 0
+d_363dd:
+        db 'The processor listens to the board', 39, 's PROCHOT line again.', 10, 0
+d_36417:
+        db 'This processor', 39, 's model is not one whose registers for that are known here.', 10, 0
+        db 0x6F, 0x66, 0x66, 0x00, 0x61, 0x75, 0x74, 0x6F, 0x00, 0x6D, 0x61, 0x78, 0x00, 0x73, 0x61, 0x66
+        db 0x65, 0x00, 0x6D, 0x69, 0x6E, 0x00
+d_36479:
+        db 'boot', 0
+d_3647e:
+        db 'limit', 0
+d_36484:
+        db '[tune] the mode kept for the start is on', 10, 0
+d_364ae:
+        db 'TUNER  -  the processor', 39, 's clock: temperature, frequency, power  (EMA cross governor)', 0
+d_36503:
+        db 'A auto (EMA cross)  M max (turbo)  S safe  N min  O hands off    L load on / off    + / - the limit    ESC back', 0
+d_36573:
+        db 'Temperature C   white: now   red: EMA fast (10)   yellow: EMA slow (30)   dashes: the limit, TjMax', 0
+d_365d6:
+        db 'Frequency MHz   green: real   magenta: asked', 0
+d_36603:
+        db 'Package power W', 0
+d_36613:
+        db 'DEMO - made-up numbers:', 0
+d_3662b:
+        db 'no sensors on this machine', 0
+d_36646:
+        db 'Mode: ', 0
+d_3664d:
+        db 'AT THE LIMIT - lowest ratio', 0
+d_36669:
+        db 'Temperature ', 0
+d_36676:
+        db ' C   limit ', 0
+d_36682:
+        db 0x20, 0x43, 0x00
+d_36685:
+        db 'EMA fast  ', 0
+d_36690:
+        db 'EMA slow  ', 0
+d_3669b:
+        db 'Golden crosses ', 0
+d_366ab:
+        db '   red ', 0
+d_366b3:
+        db 'Frequency ', 0
+d_366be:
+        db ' MHz', 0
+d_366c3:
+        db 'Ratio asked x', 0
+d_366d1:
+        db '   now x', 0
+d_366da:
+        db 'Lowest .. base .. turbo: ', 0
+d_366f4:
+        db ' .. ', 0
+d_366f9:
+        db 'Power ', 0
+d_36700:
+        db 0x20, 0x57, 0x00
+d_36703:
+        db 'Core voltage ', 0
+d_36711:
+        db ' mV (read only)', 0
+d_36721:
+        db 'This machine gives no processor sensors (a virtual machine, or not an Intel Core from 2011 on):', 10
+        db '`tune` shows a DEMO with made-up numbers, and no mode changes anything.', 10, 0
+d_367ca:
+        db 'The processor', 39, 's clock - mode: ', 0
+d_367e9:
+        db '. Ratios (x 100 MHz): lowest ', 0
+d_36807:
+        db 0x2C, 0x20, 0x00
+d_3680a:
+        db ' with turbo. Limit ', 0
+d_3681e:
+        db ' C (the processor', 39, 's own: ', 0
+d_36838:
+        db ' C).', 10
+        db '  tune = the charts;  tune auto | max | safe | min | off;  tune limit N;  tune boot auto|max|off', 10, 0
+d_3689f:
+        db 'Kept: the mode at every start. (`tune boot off` = as the firmware leaves it.)', 10, 0
+d_368ee:
+        db 'tune                     the charts (in graphics)', 10
+        db 'tune auto|max|safe|min|off   the mode: auto = the EMA cross, max = turbo, safe = no turbo', 10
+        db 'tune limit N             the temperature limit, degrees C', 10
+        db 'tune volt [N]            the cores N millivolts under their voltage (0 - 150; 0 = as it was); alone: what is set', 10
+        db 'tune boot auto|max|off   the mode at every start (maint)', 10
+        db 'tune board ignore|obey   the board', 39, 's PROCHOT line (a laptop without battery is held down by it; maint)', 10, 0
+        db 0x90, 0x90, 0x90
+d_36a58:
+        times 960 db 0x00
+d_36e18:
+        times 960 db 0x00
+d_371d8:
+        times 960 db 0x00
+d_37598:
+        times 960 db 0x00
+d_37958:
+        times 960 db 0x00
+d_37d18:
+        times 960 db 0x00
+d_380d8:
+        times 96 db 0x00
+
+; ---- v3.0.62: tune volt N - the cores run under their voltage (undervolting) --------------------
+; A processor whose speed cannot be raised (a laptop's, with its multiplier locked) still gains
+; from less voltage: less heat at the same work, so it holds its top speed longer before the
+; temperature takes it down. Intel processors from the fourth generation on take an offset to
+; their voltage through MSR 0x150: the planes 0 (the cores) and 2 (their cache) are given the
+; same one here. The offset counts in 1/1024 V; 11 bits with a sign, from bit 21.
+;       tune volt         what is set now
+;       tune volt N       N millivolts under (0 - 150); 0 puts it back
+; It is not kept: switching the machine off puts everything back, so a value that was too low
+; (the machine stops, or starts again by itself) costs one restart and nothing more. Nothing is
+; tried where it cannot be: not an Intel processor of that kind, a virtual machine, or a
+; firmware that has locked the voltage (bit 20 of MSR 0x194).
+tune_volt:                              ; r12 = what follows the word (0: nothing)
+        xor eax,eax
+        cpuid
+        cmp ebx,0x756e6547              ; "GenuineIntel"
+        jnz near tv_not_here
+        cmp edx,0x49656e69
+        jnz near tv_not_here
+        cmp ecx,0x6c65746e
+        jnz near tv_not_here
+        mov eax,0x1
+        cpuid
+        bt ecx,31                       ; a virtual machine
+        jc near tv_not_here
+        mov edx,eax
+        shr edx,0x8
+        and edx,0xf
+        cmp edx,0x6
+        jnz near tv_not_here
+        mov edx,eax
+        shr edx,0x4
+        and edx,0xf
+        shr eax,0xc
+        and eax,0xf0
+        or eax,edx
+        cmp eax,0x3c                    ; the fourth generation (Haswell) and on
+        jc near tv_not_here
+        mov ecx,0x194
+        rdmsr
+        bt eax,20                       ; the firmware has locked the voltage
+        jc near tv_locked
+        test r12,r12
+        jz near tv_show
+        cmp byte [r12],0x0
+        jz near tv_show
+        mov rdi,r12
+        cmp byte [rdi],'-'
+        jnz tv_number
+        inc rdi
+tv_number:
+        call number_read
+        test rdx,rdx
+        jz near tv_usage
+        cmp rax,150
+        ja near tv_usage
+        mov [rel tv_asked],rax
+        shl rax,10                      ; millivolts into 1/1024 V
+        xor edx,edx
+        mov ecx,1000
+        div rcx
+        neg eax
+        and eax,0x7ff
+        shl eax,21
+        mov ebx,eax
+        mov edx,0x80000011              ; write, plane 0: the cores
+        mov ecx,0x150
+        wrmsr
+        mov eax,ebx
+        mov edx,0x80000211              ; write, plane 2: their cache
+        mov ecx,0x150
+        wrmsr
+        call tv_read
+        mov rcx,[rel tv_asked]
+        sub rcx,rax
+        cmp rcx,0x2                     ; (the rounding may cost a millivolt)
+        jc tv_show
+        cmp rcx,-1
+        jz tv_show
+        lea rdi,[rel tv_says_refused]
+        call api_print
+tv_show:
+        lea rdi,[rel tv_says_now]
+        call api_print
+        call tv_read
+        mov rdi,rax
+        call print_number
+        lea rdi,[rel tv_says_now_2]
+        call api_print
+        jmp near L_35306
+tv_read:                                ; rax = how many millivolts under the cores are now
+        xor eax,eax
+        mov edx,0x80000010              ; read, plane 0
+        mov ecx,0x150
+        wrmsr
+        mov ecx,0x150
+        rdmsr
+        sar eax,21
+        neg eax
+        jns tv_read_scale
+        xor eax,eax                     ; (over, not under: said as 0)
+tv_read_scale:
+        imul eax,eax,1000
+        add eax,512
+        shr eax,10
+        retq
+tv_not_here:
+        lea rdi,[rel tv_says_not_here]
+        jmp tv_say
+tv_locked:
+        lea rdi,[rel tv_says_locked]
+        jmp tv_say
+tv_usage:
+        lea rdi,[rel tv_says_usage]
+tv_say:
+        call api_print
+        jmp near L_35306
+        align 8, db 0
+tv_asked:
+        dq 0
+tv_word:
+        db 'volt', 0
+tv_says_now:
+        db 'tune volt: the cores and their cache run ', 0
+tv_says_now_2:
+        db ' mV under their voltage. It lasts until the machine is switched off.', 10
+        db 'If the machine stops or starts again by itself, that was too low: use less.', 10, 0
+tv_says_refused:
+        db 'tune volt: the processor did not take that value (its firmware may forbid it).', 10, 0
+tv_says_not_here:
+        db 'tune volt: only on a real machine with an Intel processor of the 4th generation or newer.', 10, 0
+tv_says_locked:
+        db 'tune volt: the firmware of this machine has locked the voltage; it cannot be changed from here.', 10, 0
+tv_says_usage:
+        db 'tune volt N   N = millivolts under, 0 to 150 (0 = as it was). Begin with 50, go on by 10;', 10
+        db '              `tune volt` alone says what is set. Not kept after the machine is switched off.', 10, 0

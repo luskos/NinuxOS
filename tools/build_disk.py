@@ -530,10 +530,11 @@ def compare_programs(nasm, img, tables, drawer, changed):
     changed.append('the drawer compare: %d programs of v2.9.59 compiled by the new py2asm (%s)' % (len(names), ', '.join(names)))
 
 
-SUITS = {'k_tools': 'Tools', 'k_usb12': 'USB12', 'k_net': 'Network', 'k_sound': 'Sound'}
+SUITS = {'k_tools': 'Tools', 'k_usb12': 'USB12', 'k_net': 'Network', 'k_sound': 'Sound', 'k_tuner': 'Tuner', 'k_puffer': 'Puffer'}
+NEW_SUITS = (('k_tuner', 0x38000), ('k_puffer', 0x3C800))           # suits v2.9.59 did not have: made from k_tools' object (v3.0.63)
 
 
-SUIT_ROOM = {0x30000: 0x20000, 0x80000: 0x2000, 0x82000: 0x4000, 0x86000: 0x1A000}   # the slot: what fits
+SUIT_ROOM = {0x30000: 0x8000, 0x38000: 0x4800, 0x3C800: 0x2800, 0x80000: 0x2000, 0x82000: 0x4000, 0x86000: 0x1A000}   # the slot: what fits
 
 
 def suits(img, tables):
@@ -543,6 +544,38 @@ def suits(img, tables):
             off = lba * SECTOR
             if object_size(img, off) and meta(img[off:off + object_size(img, off)], 'type') == 'kernel':
                 yield name, off + q(img, off + 0x10), q(img, off + 0x58), e
+
+
+def new_suits(img, tables, changed):
+    """a suit the base image has no object for: one is made like k_tools' (its META, its form),
+    with its own name and slot; suit_sources puts the code in. Returns lines for the Sentinel."""
+    have = dict((name, (data, length, e)) for name, data, length, e in suits(img, tables))
+    lines = []
+    for name, slot in NEW_SUITS:
+        if name in have:
+            continue
+        data, length, e = have['k_tools']
+        off = struct.unpack_from('<I', img, e + 16)[0] * SECTOR
+        old = bytearray(img[off:off + object_size(img, off)])
+        if any(q(old, at) for at in (0x20, 0x28, 0x30)):
+            sys.exit('build: the object k_tools has sockets - a new suit cannot be made after it')
+        size, meta_at = q(old, 8), q(old, 0x18)         # the name in the META; the padding behind it pays for a longer one
+        m = bytes(old[meta_at:size - 16])
+        m2 = m.replace(b'k_tools', name.encode())
+        grow = len(m2) - len(m)
+        if grow > 0:
+            if not m2.endswith(bytes(grow + 2)):
+                sys.exit('build: no room in the META of k_tools for the name ' + name)
+            m2 = m2[:len(m2) - grow]
+        old[meta_at:size - 16] = m2.ljust(len(m), b'\0')
+        old = bytes(old)
+        old = old[:0x4C] + bytes(4) + old[0x50:]                # an identity of its own
+        code = b'\x90' * 16
+        new = bytes(64) + struct.pack('<QQ', slot, len(code)) + bytes(img[data + 80:data + 96]) + code
+        said, line = add_object(img, tables, rebuild_object(old, new, 'the suit ' + name), name)
+        changed.append('a new suit: ' + said)
+        lines.append(line)
+    return lines
 
 
 def suit_sources(nasm, img, tables, changed):
@@ -742,9 +775,10 @@ def main():
             continue
         put(img, tables, e, data)
 
+    suit_lines = new_suits(img, tables, changed)
     suit_sources(nasm, img, tables, changed)
     programs(nasm)
-    added = []                                  # what the build puts in: lines for the Sentinel's list
+    added = list(suit_lines)                    # what the build puts in: lines for the Sentinel's list
     # v3.0.47: the image begins with nobody. The stick of v2.9.59 came with a person in the
     # object `accounts` (slots of 0x40 bytes from 0x70 of the object); they are emptied.
     for t in tables:

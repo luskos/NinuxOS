@@ -1,4 +1,4 @@
-% NinuxOS_Architecture.tex - the system and the files of the project, as of v3.0.62.
+% NinuxOS_Architecture.tex - the system and the files of the project, as of v3.0.63.
 % Written anew on 10 October 2026 from the running system and its disk image; the old
 % document was lost with the disk.   pdflatex NinuxOS_Architecture.tex  (twice, for the contents)
 \documentclass[11pt,a4paper]{article}
@@ -16,7 +16,7 @@
 \setlist{itemsep=2pt,topsep=4pt}
 
 \title{NinuxOS\\[4pt]\large Architecture of the system and of the project\\[2pt]
-\normalsize project version 3.0.62 \quad (the system on the disk: the v2.9.59 kernel)}
+\normalsize project version 3.0.63 \quad (the system on the disk: the v2.9.59 kernel)}
 \author{}
 \date{10 October 2026}
 
@@ -910,7 +910,10 @@ brought back and carried on (October 2026). The conversations themselves are kep
       of their own. Decided on 11 October 2026: what needs the kernel's own functions (Tuner:
       the processor's clock; Puffer: sectors of a stick) becomes a \emph{kernel suit} of its
       own, since an ordinary program must not reach the kernel; META and Photon, which only
-      draw and take keys, may become ordinary programs. Not done yet.
+      draw and take keys, may become ordinary programs. The suits are there since v3.0.63:
+      \texttt{k\_tuner} at \texttt{0x38000} and \texttt{k\_puffer} at \texttt{0x3C800}, cut out of
+      \texttt{k\_tools} (which keeps \texttt{0x30000}--\texttt{0x38000}); six suits in all. META
+      and Photon as programs are not begun.
 \end{itemize}
 
 \subsection{How the work is done (the owner)}
