@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.0.96** (11 October 2026)
+  - `tools/texts.py`: everything the system writes on the screen gathered into `lang/texts.tsv` (2427 texts), with a file for Spanish, Russian, Mandarin and Hindi beside it, to be filled. The system does not show them yet.
 - **v3.0.95** (11 October 2026)
   - The system starts into the desk (Desk2, else the usual one; ESC within a second: the shell); from the shell the Windows key pressed twice goes to the desk. Not seen yet. The tearing of moved windows is seen mended.
 - **v3.0.94** (11 October 2026)

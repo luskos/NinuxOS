@@ -1,4 +1,4 @@
-% NinuxOS_Architecture.tex - the system and the files of the project, as of v3.0.95.
+% NinuxOS_Architecture.tex - the system and the files of the project, as of v3.0.96.
 % Written anew on 10 October 2026 from the running system and its disk image; the old
 % document was lost with the disk.   pdflatex NinuxOS_Architecture.tex  (twice, for the contents)
 \documentclass[11pt,a4paper]{article}
@@ -16,7 +16,7 @@
 \setlist{itemsep=2pt,topsep=4pt}
 
 \title{NinuxOS\\[4pt]\large Architecture of the system and of the project\\[2pt]
-\normalsize project version 3.0.95 \quad (the system on the disk: the v2.9.59 kernel)}
+\normalsize project version 3.0.96 \quad (the system on the disk: the v2.9.59 kernel)}
 \author{}
 \date{10 October 2026}
 
@@ -1216,6 +1216,19 @@ The seed's \cmd{load} takes a bank from Trainman and locks it; \cmd{banks} shows
 \cmd{drop NAME} gives an object's bank back; \cmd{trainman} tries the conductor, two faults made on
 purpose among it. All of that is said the same, byte for byte, on all 27 targets. It finds out; it
 does not yet prevent - that is the processor's page tables, or a language with no addresses.
+
+\subsection{The texts of the system in one file (v3.0.96)}\label{sec:lang}
+
+\cmd{python tools/texts.py} gathers every text the system can show into \file{lang/texts.tsv}: what
+stands between quotes in the \texttt{db} lines of the kernel, the suits and the compiled objects,
+the texts of the programs and scripts, and what stands between the tags of the pages - 2427
+different texts. A line is: the mark of the text (the first eight letters of its SHA-1), where it
+was first met, in how many places, whether it is shown (\texttt{yes}, \texttt{maybe}, \texttt{log}),
+and the text. Beside it lies a file for a language - \file{lang/es.tsv}, \file{ru.tsv},
+\file{zh.tsv}, \file{hi.tsv}: mark, English, translation. The system is translated by filling such
+a file, not piece by piece. The system itself does not read them yet: that wants letters beyond
+the 256 of the font object, texts kept as UTF-8, and one place on the way to the screen that looks
+a text up.
 
 \section{What is not known yet}\label{sec:open}
 

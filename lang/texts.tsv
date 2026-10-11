@@ -1,0 +1,2429 @@
+# everything the system writes on the screen - made by tools/texts.py, not by hand
+# mark	where	places	shown	text
+19193a47	apps/Acpi.asmo	1	yes	    - it has the debug capability: on one port it can be a DEVICE to another host
+f6cde2a8	apps/Acpi.asmo	1	yes	  (the controller's _REG stopped: 
+bc60378c	apps/Acpi.asmo	1	yes	  a Thunderbolt controller (
+ab32d1db	apps/Acpi.asmo	1	yes	  a USB controller that can be a DEVICE (
+55b2ffbc	apps/Acpi.asmo	1	yes	  a USB4 controller (
+f5275071	apps/Acpi.asmo	1	yes	  a host controller, 
+f6bc734f	apps/Acpi.asmo	1	yes	  a network card (
+7c5465e9	apps/Acpi.asmo	1	yes	  a network card NinuxOS drives: Intel e1000 (
+826b6bb4	apps/Acpi.asmo	1	yes	  a network card, Realtek RTL8111 / 8168 (
+5c76426e	apps/Acpi.asmo	1	yes	  a network card, Realtek RTL8139 (
+caadddbf	apps/Acpi.asmo	1	yes	  a report:
+3f80658e	apps/Acpi.asmo	1	yes	  at address 0x
+d0a080ac	apps/Acpi.asmo	1	yes	  it answers: HID 
+a50ae106	apps/Acpi.asmo	1	yes	  it cannot be talked to: the controller is not there, or the place is not told.
+0444495d	apps/Acpi.asmo	1	yes	  it describes itself at register 0x
+0b8d9605	apps/Acpi.asmo	1	yes	  its interrupt: 
+86e4a664	apps/Acpi.asmo	1	yes	  its interrupt: pin 
+befaeda9	apps/Acpi.asmo	1	yes	  its maker's firmware: 
+5a746edb	apps/Acpi.asmo	1	yes	  needs no firmware file, or it is not known here.
+209b5302	apps/Acpi.asmo	1	yes	  that controller is not in the tables.
+b340cb68	apps/Acpi.asmo	1	yes	  the controller is not of the kind this knows (it says 0x
+5b231c26	apps/Acpi.asmo	1	yes	  the controller: PCI device 
+93233e87	apps/Acpi.asmo	1	yes	  the device does not answer on the bus.
+494197fb	apps/Acpi.asmo	1	yes	  the firmware manages the USB-C ports (UCSI, 
+7d84dd03	apps/Acpi.asmo	1	yes	 (a file the card must be handed before it does anything)
+cdcbf953	apps/Acpi.asmo	1	yes	 (made for 
+44660bff	apps/Acpi.asmo	1	yes	 V now, made for 
+813ede64	apps/Acpi.asmo	1	yes	 bytes, described in 
+081e600c	apps/Acpi.asmo	1	yes	 of the I2C controller 
+90ade51f	apps/Acpi.asmo	1	yes	 table(s) written to the serial log.
+099694c9	apps/Acpi.asmo	1	yes	(a place)
+a091891d	apps/Acpi.asmo	1	yes	) - `net on`
+79968e58	apps/Acpi.asmo	1	yes	) - it can join two hosts, with a driver of its own
+dd8960a5	apps/Acpi.asmo	3	yes	) - no driver for it yet
+2e144acc	apps/Acpi.asmo	1	yes	) - this machine can be the answering side
+fcc9d871	apps/Acpi.asmo	1	yes	) at PCI 
+ffae5167	apps/Acpi.asmo	1	yes	): it can be asked to swap the roles
+a72de0a1	apps/Acpi.asmo	1	yes	, NEARLY EMPTY
+cc490b16	apps/Acpi.asmo	1	yes	, charging
+3c9a5a39	apps/Acpi.asmo	1	yes	, in use
+12239c08	apps/Acpi.asmo	1	yes	, its registers at 0x
+398d9c2d	apps/Acpi.asmo	1	yes	, product 
+a8ebb45f	apps/Acpi.asmo	1	yes	, resting
+2479dfc9	apps/Acpi.asmo	1	yes	, vendor 
+797b4205	apps/Acpi.asmo	1	yes	, which holds none
+8346d31a	apps/Acpi.asmo	2	yes	: it could not be asked - 
+ef2f1825	apps/Acpi.asmo	1	yes	: not in the machine.
+cac173b5	apps/Acpi.asmo	1	yes	; it does not say where it stands.
+56da933c	apps/Acpi.asmo	1	yes	; its reports are 
+920802cf	apps/Acpi.asmo	1	yes	Broadcom BCM43142
+8ee1f8b6	apps/Acpi.asmo	1	yes	Broadcom BCM4352
+fadc3848	apps/Acpi.asmo	1	yes	Broadcom BCM4360
+32c081f7	apps/Acpi.asmo	1	yes	CreateByteField and its kin: a name for some bits of a buffer
+d6b3f244	apps/Acpi.asmo	1	yes	Intel Wi-Fi 6 AX200
+df7e42eb	apps/Acpi.asmo	1	yes	Intel Wi-Fi 6E AX210
+28839b31	apps/Acpi.asmo	2	yes	Intel Wireless-AC 3165
+21855cf1	apps/Acpi.asmo	1	yes	Intel Wireless-AC 3168
+1f257797	apps/Acpi.asmo	1	yes	Intel Wireless-AC 7260
+4fed2813	apps/Acpi.asmo	2	yes	Intel Wireless-AC 7265
+343582fc	apps/Acpi.asmo	1	yes	Intel Wireless-AC 8260
+89b30f23	apps/Acpi.asmo	1	yes	Intel Wireless-AC 8265
+616ca177	apps/Acpi.asmo	1	yes	Intel Wireless-AC 9260
+ad799fc0	apps/Acpi.asmo	2	yes	Intel Wireless-AC 9560
+5487aa5f	apps/Acpi.asmo	1	yes	MediaTek MT7921
+084ffaaa	apps/Acpi.asmo	1	yes	Microsoft Windows NT
+cfa8a7b9	apps/Acpi.asmo	1	yes	NOT fitted, the firmware says
+d1cfdd87	apps/Acpi.asmo	1	yes	NinuxOS has no driver for Wi-Fi yet: it wants that firmware carried as an object, the card's own
+d1178ede	apps/Acpi.asmo	1	yes	No Wi-Fi card answers on the PCI bus (one on USB would not be seen here).
+38481921	apps/Acpi.asmo	1	yes	No controller here can be a device: over a plain USB cable this machine can only ask, never answer.
+8ca9c0c0	apps/Acpi.asmo	1	yes	No controller made to be a device - but the host controller's debug capability can stand in for one:
+1ff8f80f	apps/Acpi.asmo	1	yes	No such name in the tables: 
+2b1181e3	apps/Acpi.asmo	1	yes	Not on the mains.
+4a83c1a1	apps/Acpi.asmo	1	yes	On the mains.
+e3584b21	apps/Acpi.asmo	1	yes	Qualcomm Atheros AR9485
+a849eaf5	apps/Acpi.asmo	1	yes	Qualcomm Atheros AR9565
+a5ec0b40	apps/Acpi.asmo	1	yes	Qualcomm Atheros QCA6174
+98a6bf29	apps/Acpi.asmo	1	yes	Qualcomm Atheros QCA9377
+1710da5f	apps/Acpi.asmo	1	yes	Realtek RTL8188EE
+6e2443c1	apps/Acpi.asmo	1	yes	Realtek RTL8723BE
+9d28b8eb	apps/Acpi.asmo	1	yes	Realtek RTL8723DE
+f93e45f2	apps/Acpi.asmo	1	yes	Realtek RTL8821AE
+616a60e3	apps/Acpi.asmo	1	yes	Realtek RTL8821CE
+bf3545c0	apps/Acpi.asmo	1	yes	Realtek RTL8822BE
+f6c6e2c4	apps/Acpi.asmo	1	yes	Realtek RTL8822CE
+8d776106	apps/Acpi.asmo	1	yes	Realtek RTL8852AE
+6e97653b	apps/Acpi.asmo	1	yes	The lid could not be asked - 
+34cfa5c6	apps/Acpi.asmo	1	yes	The lid is closed.
+2761f42e	apps/Acpi.asmo	1	yes	The lid is open.
+5f81bfce	apps/Acpi.asmo	1	yes	The mains adapter could not be asked - 
+aa9d4990	apps/Acpi.asmo	1	yes	This machine can be the answering side of a USB cable - the driver for that is not written yet.
+7dd33bbd	apps/Acpi.asmo	1	yes	This machine describes no battery.
+a6f78134	apps/Acpi.asmo	1	yes	This machine describes no touchpad or touch screen on I2C.
+52638e5d	apps/Acpi.asmo	1	yes	Two such machines are joined by a network cable, or by a USB cable with a chip in its middle.
+09716c44	apps/Acpi.asmo	1	maybe	USB
+a4cf70e1	apps/Acpi.asmo	1	yes	USB 1 (OHCI)
+d21d7152	apps/Acpi.asmo	1	yes	USB 1 (UHCI)
+d5de4774	apps/Acpi.asmo	1	yes	USB 2 (EHCI)
+4bbd3cd8	apps/Acpi.asmo	1	yes	USB 3 (xHCI)
+a65bb0ea	apps/Acpi.asmo	1	yes	USB-C cable where the ports allow it). The driver for that is not written yet.
+8ec9d487	apps/Acpi.asmo	1	yes	What could join this machine to another one:
+26d9c28d	apps/Acpi.asmo	1	maybe	Windows
+37d75064	apps/Acpi.asmo	1	yes	`bits` bits from bit `bit` of a list of bytes: a number, or the bytes if it is too wide
+fefc49b2	apps/Acpi.asmo	1	yes	a card this does not know by name
+c19945f4	apps/Acpi.asmo	1	yes	a device's _CRS read: [bus address, speed, the controller's name, interrupt, a GPIO pin, its chip]
+fa614ac7	apps/Acpi.asmo	2	yes	a field lies in a kind of place this cannot reach (space 
+b4792b1d	apps/Acpi.asmo	1	yes	a name is used that is not there: 
+f7d0bc3c	apps/Acpi.asmo	2	yes	a number is divided by nothing
+3c692550	apps/Acpi.asmo	1	yes	a number written the way lengths are (the width of a field)
+a19ebb8a	apps/Acpi.asmo	1	yes	a piece of code this does not know: 0x
+b0e26896	apps/Acpi.asmo	1	yes	a piece of code this does not know: 0x5B 0x
+66412d5d	apps/Acpi.asmo	1	yes	a value is stored into a name that is not there: 
+b1422085	apps/Acpi.asmo	1	yes	a value was stored into 
+a01686bf	apps/Acpi.asmo	1	yes	acpi devices | acpi i2c | acpi touch | acpi wifi | acpi run PATH [N ...] | acpi names [PART] | acpi dump | battery
+f9c9d6d1	apps/Acpi.asmo	1	yes	acpi run PATH [N ...]   for example  acpi run \\_SB.PCI0._STA
+51707327	apps/Acpi.asmo	1	yes	acpi: a table was read only in part - 
+afb2eb25	apps/Acpi.asmo	1	yes	acpi: stopped - 
+27484af8	apps/Acpi.asmo	1	yes	an operation on two numbers with a place for the result
+2ef45254	apps/Acpi.asmo	1	yes	ath10k QCA6174
+352cb492	apps/Acpi.asmo	1	yes	ath10k QCA9377
+e6cf9fcd	apps/Acpi.asmo	1	yes	commands, the 802.11 frames, and joining a network (WPA2). The wired network and a phone on USB work.
+508c9ed7	apps/Acpi.asmo	1	yes	compare two values: 0x93 the same, 0x94 the first greater, 0x95 the first less
+6266b17f	apps/Acpi.asmo	1	yes	does this xHCI controller have the debug capability (number 10 in its list of extras)
+9d589a03	apps/Acpi.asmo	1	yes	every table's code into T, one after another; then the tree of names
+e4c46601	apps/Acpi.asmo	1	yes	fields behind an index that is not there
+7b5c0d80	apps/Acpi.asmo	1	yes	fields of a region that is not there
+63c0b7f2	apps/Acpi.asmo	1	yes	fields of a region that is not there: 
+74dd2018	apps/Acpi.asmo	1	yes	for the desk's taskbar: the first battery that is there - per cent and state - handed to the kernel
+818e0564	apps/Acpi.asmo	1	yes	how full is not told
+306498b3	apps/Acpi.asmo	1	yes	methods call one another too deep
+74e1442d	apps/Acpi.asmo	1	yes	run the method (or read the name) `name` of a device; None if it has none
+20c4a589	apps/Acpi.asmo	1	yes	run the term at p; G_P = after it. What it is worth comes back (None: nothing).
+fdb7978d	apps/Acpi.asmo	1	yes	store `value` into what stands at p (a name, a local, an argument, a place, nothing)
+97de71eb	apps/Acpi.asmo	1	yes	the I2C controller named in the tables: [its node, its place on PCI, where its registers are]
+ccc5b664	apps/Acpi.asmo	1	yes	the bytes that hold a field, read unit by unit: [first byte's number, the bytes]
+73524b40	apps/Acpi.asmo	1	yes	the code ran too long (a loop that does not end?)
+42d0d7ad	apps/Acpi.asmo	1	yes	the device's _DSM asked where it describes itself (function 1 of HID over I2C); -1: it does not say
+1cc10396	apps/Acpi.asmo	2	yes	the embedded controller does not answer
+876f05fb	apps/Acpi.asmo	1	yes	the firmware's code said: fatal
+84c975e2	apps/Acpi.asmo	1	yes	the length written at p: where what it measures ends; G_P = after the length itself
+5d1d930f	apps/Acpi.asmo	1	yes	the list of fields at p: each a name and a width, with gaps between
+ea3518b8	apps/Acpi.asmo	1	yes	the name at p: [from the root, steps up, its parts]
+9112f461	apps/Acpi.asmo	1	yes	the node a name means, -1: none. One part alone is looked for upwards.
+5611096b	apps/Acpi.asmo	1	yes	the term at p as a value that can be used (a place is looked into)
+db9f467e	apps/Acpi.asmo	1	yes	the terms from p to end, one after another, in the scope `scope`
+22fd3a84	apps/Acpi.asmo	1	yes	the terms that begin with 0x5B
+d60d1c1c	apps/Acpi.asmo	1	yes	the thing 
+8f34381f	apps/Acpi.asmo	1	yes	the value of a named thing
+d2eb28dc	apps/Acpi.asmo	1	yes	wait for a bit of the controller's state; 0: it did not come
+b4442c99	apps/Acpi.asmo	1	yes	what stands at p as a thing to act on: [what, which] - 1 a local, 2 an argument, 3 a node, 4 a place
+be439156	apps/Acpi.asmo	1	yes	where on the PCI bus the device stands whose settings this region is
+bf19d331	apps/Acpi.asmo	1	yes	with it this machine answers as a plain device with one pipe each way (a USB 3 cable from A to A, or a
+0bcebdaa	apps/Acpi.asmo	1	yes	write the bytes `out` to the device at `addr`, then read `count` bytes from it; None: no answer
+3562777b	apps/Ask.asmo	4	yes	Ask
+6403f2b7	apps/Ask.asmo	2	maybe	New
+a8323a2a	apps/Ask.asmo	1	maybe	Web
+9439c40f	apps/Bags.asmo	2	yes	' is not in the cabinet any more.
+87c94ff8	apps/Bags.asmo	1	yes	A vault now: it asks for the password.
+81cf1fc8	apps/Bags.asmo	2	yes	Bags
+ab12e57d	apps/Bags.asmo	1	yes	Bags closed
+cc7a0e4f	apps/Bags.asmo	1	yes	Bags: three wrong passwords
+4082c40d	apps/Bags.asmo	1	yes	Click what goes in.
+48ed113b	apps/Bags.asmo	1	yes	Click: start. +: put in. Right: out.
+25a4b033	apps/Bags.asmo	1	yes	New password, Enter:
+4bcf7daf	apps/Bags.asmo	1	yes	No password given: nothing changed.
+f0ea6066	apps/Bags.asmo	1	yes	Nothing put in.
+b6940ae8	apps/Bags.asmo	1	yes	Password, Enter (ESC: leave):
+b7c09646	apps/Bags.asmo	1	yes	Put in: 
+5b693e71	apps/Bags.asmo	1	yes	Taken out. The object is still in the cabinet.
+3663635a	apps/Bags.asmo	1	yes	The lock is off: an ordinary bag again.
+8160c963	apps/Bags.asmo	1	yes	What goes in? PgUp / PgDn; ESC: nothing
+e3abd1b6	apps/Chronos.asmo	1	maybe	Lap
+c94f4798	apps/Chronos.asmo	1	maybe	May
+e3de5ab0	apps/Chronos.asmo	2	maybe	Off
+62919156	apps/Desk2.asmo	1	yes	 bytes are now the object '
+1e8cdafc	apps/Desk2.asmo	1	yes	 of them DATA
+ef5957a7	apps/Desk2.asmo	2	yes	' has no DATA to take out.
+a34e2a11	apps/Desk2.asmo	1	yes	About it
+2d4258fa	apps/Desk2.asmo	2	yes	All at once: 4
+377e13e4	apps/Desk2.asmo	2	yes	All at once: 9
+1357fe04	apps/Desk2.asmo	1	yes	Alt + * : the display off and on
+4a3e9ee0	apps/Desk2.asmo	1	yes	Back to the cabinet
+1948ca03	apps/Desk2.asmo	1	yes	Data dump
+0e19bf90	apps/Desk2.asmo	1	yes	Desk2: the new desktop. Right button: a menu.
+6ce6c512	apps/Desk2.asmo	6	maybe	Files
+568396ae	apps/Desk2.asmo	1	yes	Files is not in the cabinet.
+839e0bf1	apps/Desk2.asmo	1	yes	Inject by a click on another object is not in Desk2 yet: use the old desktop for it.
+dcabdc1e	apps/Desk2.asmo	1	yes	NET is not in the cabinet: the page cannot be shown.
+73858e03	apps/Desk2.asmo	1	yes	NET is not in the cabinet: the system's menu cannot be shown.
+c7f73bb5	apps/Desk2.asmo	6	yes	Settings
+bdc1fd5d	apps/Desk2.asmo	4	yes	Shell
+25cd42f7	apps/Desk2.asmo	1	yes	Studio is not in the cabinet.
+8fc42add	apps/Desk2.asmo	1	yes	Studio is not in the cabinet: the script cannot be run.
+c685d29b	apps/Desk2.asmo	1	yes	The page of the settings (curtain) is not in the cabinet.
+2ad2ecdf	apps/Desk2.asmo	1	yes	The screen could not be split (no memory, or the kernel is an older one).
+28983e4c	apps/Desk2.asmo	3	yes	The shell
+70291105	apps/Desk2.asmo	2	yes	The system's menu ...
+f48c911c	apps/Desk2.asmo	1	maybe	Tidy
+cd9a07b1	apps/Desk2.asmo	1	yes	Tidy the icons
+49004fdd	apps/Desk2.asmo	1	log	[desk2] closed
+c5039806	apps/Desk2.asmo	1	log	[desk2] started
+4a370dee	apps/Desk2.asmo	2	yes	data dump: 
+6a720856	apps/Device.asmo	1	maybe	All
+ed60c4ad	apps/Files.asmo	1	yes	 are now the object '
+2ade8f0e	apps/Files.asmo	1	yes	 of DATA in 
+1311e410	apps/Files.asmo	1	yes	' cannot be opened from here.
+580393f5	apps/Files.asmo	1	maybe	DATA
+68cf6f17	apps/Files.asmo	1	yes	Enter: open.  D: data dump.  T: one type.  ESC: close.
+90d60070	apps/Files.asmo	1	yes	Files closed
+d5204fe4	apps/Files.asmo	1	yes	every type
+3fad5270	apps/Files.asmo	1	yes	written in 
+239ca576	apps/Interfacer.asmo	2	maybe	Box
+7ae48a00	apps/Interfacer.asmo	2	yes	body { background: #101820; color: #ececf5; padding: 0; margin: 0; }
+e30eff92	apps/Keys.asmo	1	maybe	Alt
+717e1e93	apps/Keys.asmo	1	maybe	Del
+1f7a4f9e	apps/Keys.asmo	1	maybe	Esc
+fe06eb64	apps/Keys.asmo	1	maybe	Tab
+f055f18a	apps/Layers.asmo	2	maybe	Layers
+55f2ccd4	apps/Layers.asmo	1	yes	What is under shows through.
+f7c420a6	apps/Link.asmo	1	yes	  (the port's state: 
+102a6b06	apps/Link.asmo	1	yes	), but has not taken the device yet -
+9831f169	apps/Link.asmo	1	yes	). `link say TEXT`, `link hear`.
+ca2e5b3b	apps/Link.asmo	1	yes	, address 
+caa47d1d	apps/Link.asmo	1	yes	Heard (
+f101de91	apps/Link.asmo	1	yes	Join the two machines - a USB 3 cable from A to A is the sure one - and type `link` to see how far it is.
+7c555f37	apps/Link.asmo	1	yes	Joined: the other machine has taken the device (port 
+7a856f11	apps/Link.asmo	3	yes	NinuxOS
+09d4554d	apps/Link.asmo	1	yes	NinuxOS link
+c0b6e938	apps/Link.asmo	1	yes	Nothing came in two seconds. (The place for it stays open: `link hear` again.)
+1d04dafc	apps/Link.asmo	1	yes	The link is off.
+e36fd114	apps/Link.asmo	1	yes	The link is off. `link on` switches it on (`usbc` says whether this machine can).
+777d2e1c	apps/Link.asmo	1	yes	The link is on: one USB 3 port of this machine now answers as a device ("NinuxOS link").
+3669a10c	apps/Link.asmo	1	yes	The link is on; nothing is at the other end of the cable yet (or the cable is in a port that cannot do it).
+858f89ba	apps/Link.asmo	1	yes	The other machine sees this one on the cable (port 
+631aca07	apps/Link.asmo	1	yes	a ring of 256 places: the last one leads back to the first
+520737f1	apps/Link.asmo	1	yes	a text the way USB wants it: its length, the number 3, two bytes a letter; the length comes back
+3c5801ab	apps/Link.asmo	1	yes	it needs a program or a driver there that opens "NinuxOS link" (USB 1D6B:0011).
+c14b2770	apps/Link.asmo	1	yes	link | link on | link off | link say TEXT | link hear
+25f5aebb	apps/Link.asmo	1	yes	link: it is off (`link on`).
+c1bcd596	apps/Link.asmo	1	yes	link: it was not on.
+184febc6	apps/Link.asmo	1	yes	link: no USB 3 controller of this machine has the debug capability (`usbc` says what it has).
+51308668	apps/Link.asmo	1	yes	link: no memory for it.
+da259945	apps/Link.asmo	1	yes	link: nothing was taken (the controller says 
+c5b86e5f	apps/Link.asmo	1	yes	link: the controller did not take it (its firmware may keep the debug capability for itself).
+64ec5e3a	apps/Link.asmo	1	yes	link: the line did not go (the controller says 
+d21f7726	apps/Link.asmo	1	yes	link: the other machine did not take the line (nothing there is reading).
+d5ad6342	apps/Link.asmo	1	yes	link: the other machine has not taken the device yet (`link` says how far it is).
+988e610a	apps/Link.asmo	1	yes	one transfer on a pipe; [how it ended, bytes not carried], None: nothing came back
+ef46fc0b	apps/Link.asmo	1	yes	the first USB 3 controller that has the debug capability: its registers into BASE
+9775d4f3	apps/Link.asmo	1	yes	the next event of the ring: [its kind, how it ended, bytes not carried]; None if none comes in `wait` ms
+a8984a2e	apps/Link.asmo	1	yes	what changed at the port is taken note of, so that the next change shows
+fbc993c9	apps/Lolz.asmo	1	yes	 bytes).  `build 
+ae107587	apps/Lolz.asmo	1	yes	 dots, see-through where the PNG is.
+42bf4899	apps/Lolz.asmo	1	yes	 file(s) of this folder brought in.
+2168e099	apps/Lolz.asmo	1	yes	 more (they can be named all the same).
+47c806cc	apps/Lolz.asmo	1	yes	 of that volume.
+88677718	apps/Lolz.asmo	1	yes	 of the table of files is not a record
+5d96074b	apps/Lolz.asmo	1	yes	' (type:script, 
+78b8dca1	apps/Lolz.asmo	1	yes	' could not be kept - no room for it in the cabinet, or the disk cannot be written (maint).
+0c6ea566	apps/Lolz.asmo	2	yes	' could not be kept - no room in the cabinet, or the disk cannot be written (maint).
+da6d0f75	apps/Lolz.asmo	1	yes	' is a file, not a folder.
+b933aaca	apps/Lolz.asmo	2	yes	' is in the cabinet already and import did not make it - give the file another name.
+c899ea80	apps/Lolz.asmo	1	yes	, from a PNG
+80039d69	apps/Lolz.asmo	1	yes	, the folder 
+dff50e26	apps/Lolz.asmo	1	maybe	ASM
+a3a68e65	apps/Lolz.asmo	1	yes	At the top of the volume.
+04f6cb58	apps/Lolz.asmo	1	maybe	BAT
+e51495f0	apps/Lolz.asmo	1	maybe	CFG
+08e4da4e	apps/Lolz.asmo	1	maybe	CMD
+194e13da	apps/Lolz.asmo	2	yes	CSS
+32811883	apps/Lolz.asmo	1	maybe	CSV
+a008a987	apps/Lolz.asmo	1	maybe	HTM
+9f738ce8	apps/Lolz.asmo	1	maybe	HTML
+e7eb1f3f	apps/Lolz.asmo	1	maybe	INI
+9953321e	apps/Lolz.asmo	1	yes	Imported as the object '
+54689d20	apps/Lolz.asmo	1	yes	Imported as the picture '
+031a4e76	apps/Lolz.asmo	1	maybe	JSON
+94b16081	apps/Lolz.asmo	1	maybe	LOG
+3c4ec083	apps/Lolz.asmo	1	maybe	TEX
+7475c2bd	apps/Lolz.asmo	1	maybe	TXT
+c0aa9ef7	apps/Lolz.asmo	1	maybe	XML
+d92e19f1	apps/Lolz.asmo	1	yes	` compiles it (maint).
+4b136fb1	apps/Lolz.asmo	1	yes	a PNG larger than 4096 dots a side
+84959e69	apps/Lolz.asmo	1	yes	a PNG of a kind that is not read yet (8 bits a colour and not interlaced are)
+6e6940a7	apps/Lolz.asmo	1	yes	a big file's attribute may lie in several records: all its runs, in order, and its true size
+82d9ac44	apps/Lolz.asmo	1	yes	a block that lists blocks (or lists of lists): the runs added; the next block of the file comes back
+3d9db369	apps/Lolz.asmo	1	yes	a letter of a name (16 bits) as the system's one byte: Latin as it is, Cyrillic as code page 1251
+85ee13a1	apps/Lolz.asmo	1	yes	a table of codes: how many of each length (16 numbers), then the n signs in the order of their codes
+e3d5ae29	apps/Lolz.asmo	1	yes	an inode's map of blocks is damaged
+bc972b26	apps/Lolz.asmo	1	yes	data:a file brought in from another system's disk (files get)\nmade:files
+3bcc73f4	apps/Lolz.asmo	1	yes	data:the source of a program, brought in by import\nmade:import
+e70761f3	apps/Lolz.asmo	1	yes	files                 what is in the folder
+4462b20a	apps/Lolz.asmo	1	yes	files cd NAME         into a folder (.. = back, / = the top)
+0f991e42	apps/Lolz.asmo	1	yes	files cd NAME = into a folder, files get NAME = bring a file in; #N = the N-th of this list.
+7d1a25d1	apps/Lolz.asmo	1	yes	files get NAME        the file comes into the cabinet as an object ( * = every file of the folder)
+6e9eda27	apps/Lolz.asmo	1	yes	files: '
+22b1288f	apps/Lolz.asmo	1	yes	files: Windows keeps that file packed (compressed) - it cannot be read yet.
+597bd89c	apps/Lolz.asmo	2	yes	files: no such name in this folder (type it as the list shows it, or #N).
+b6345899	apps/Lolz.asmo	4	yes	files: not enough memory for it (
+57ea0f96	apps/Lolz.asmo	1	yes	files: not enough memory for it.
+488e9814	apps/Lolz.asmo	1	yes	files: stopped - 
+f4db4338	apps/Lolz.asmo	1	yes	files: that file has no data.
+09ab90fe	apps/Lolz.asmo	1	yes	files: that file is enciphered by Windows (EFS) - it cannot be read without its key.
+b8d8b370	apps/Lolz.asmo	1	yes	files: that is a file, not a folder (files get NAME brings it in).
+e3504264	apps/Lolz.asmo	3	yes	files: that is a folder (files cd NAME goes into it).
+48fe4425	apps/Lolz.asmo	1	yes	files: that is not an ordinary file (a link or a device).
+c48df3cf	apps/Lolz.asmo	1	yes	files: this volume is not FAT, NTFS, exFAT or ext - it cannot be read.
+8c443cc6	apps/Lolz.asmo	1	yes	folders first, then by name
+87ef7d41	apps/Lolz.asmo	1	yes	import PATH   for example  import docs/prog.py
+206f2edc	apps/Lolz.asmo	3	yes	import: '
+f17c4b46	apps/Lolz.asmo	2	yes	import: an object named '
+99a78f60	apps/Lolz.asmo	1	yes	import: no '
+d0c06fb5	apps/Lolz.asmo	1	yes	its sectors are not 512 bytes
+9eacaf10	apps/Lolz.asmo	1	yes	n bytes from `off` of what the runs hold (a gap in the runs reads as zeros)
+bbe2b519	apps/Lolz.asmo	1	yes	n bytes of the volume from byte `off` (a whole sector's place) added to the file being put together
+15661c85	apps/Lolz.asmo	1	yes	no memory for the picture
+e8441dd1	apps/Lolz.asmo	1	yes	no memory to read the PNG in
+93b30cc1	apps/Lolz.asmo	1	yes	no memory to unpack the PNG in
+05384f50	apps/Lolz.asmo	1	yes	one file into the cabinet; 1: it is there. source = 1: a .py comes in as a script, for `build NAME`
+27b96b9c	apps/Lolz.asmo	1	yes	record n of the table of files
+549dbd4c	apps/Lolz.asmo	2	yes	that is a file, not a folder
+18e569b8	apps/Lolz.asmo	1	yes	that is not a PNG, whatever its name says
+84de65d5	apps/Lolz.asmo	1	yes	the FAT volume
+b5caae83	apps/Lolz.asmo	1	yes	the Linux volume (ext)
+d014d7a9	apps/Lolz.asmo	1	yes	the PNG ends before its picture does
+41d2041e	apps/Lolz.asmo	1	yes	the PNG holds less than its size says
+054acc49	apps/Lolz.asmo	1	yes	the PNG holds more than its size says
+4dfe6860	apps/Lolz.asmo	1	yes	the PNG is damaged (a block longer than the file)
+98cc1f94	apps/Lolz.asmo	1	yes	the PNG is damaged (a block of no kind)
+58c23e2e	apps/Lolz.asmo	1	yes	the PNG is damaged (a code that is in no table)
+634d4a1e	apps/Lolz.asmo	1	yes	the PNG is damaged (a distance that is none)
+d9d28947	apps/Lolz.asmo	1	yes	the PNG is damaged (a length that is none)
+eecd4797	apps/Lolz.asmo	1	yes	the PNG is damaged (a table that repeats nothing)
+8798bade	apps/Lolz.asmo	1	yes	the PNG is damaged (it points before its beginning, or past its end)
+ec956b6d	apps/Lolz.asmo	1	yes	the Windows volume (NTFS)
+6035916f	apps/Lolz.asmo	1	yes	the byte at `off` of the volume
+67291f22	apps/Lolz.asmo	3	yes	the disk could not be read (sector 
+dae350f5	apps/Lolz.asmo	1	yes	the dot at that place of an unpacked row: D_R, D_G, D_B, D_A
+f92821bb	apps/Lolz.asmo	1	yes	the entry of a folder that was meant: by its name (in any case) or as #N of the list
+c55b1875	apps/Lolz.asmo	1	yes	the exFAT volume
+6b3b9f26	apps/Lolz.asmo	1	yes	the file just put together is a PNG: in its place a picture is put together (PNG_W, PNG_H, PNG_CLEAR)
+5eecbba2	apps/Lolz.asmo	1	yes	the file's data handed to the kernel piece by piece; its size, or -1
+b8215626	apps/Lolz.asmo	1	yes	the first sector may be a volume's own, or a table of partitions: the first partition is taken
+b65e3b87	apps/Lolz.asmo	1	yes	the folder has no index
+bb6fb7cd	apps/Lolz.asmo	1	yes	the last two bytes of every 512 were set aside when the record was written: put back
+778c4179	apps/Lolz.asmo	1	yes	the names in one node of a folder's index
+5c10eeb0	apps/Lolz.asmo	1	yes	the node of a tree of extents at `at` of d: its runs added to out as [block of the file, block on the disk, how many]
+ff28ae3f	apps/Lolz.asmo	1	yes	the runs of clusters an attribute's data lies in: [first cluster (-1: a gap), how many]
+12c7079b	apps/Lolz.asmo	1	yes	the table of files does not say where it lies
+7c26a548	apps/Lolz.asmo	1	yes	the table of files ends before record 
+f02cba34	apps/Lolz.asmo	1	yes	the table of files is not where the volume says
+414452c6	apps/Lolz.asmo	1	yes	this Linux volume is enciphered
+d4ac9c7e	apps/Lolz.asmo	1	yes	what a folder holds: [name, record, 1 if a folder, size]
+6a17cce8	apps/Lolz.asmo	1	yes	what an attribute holds, as bytes (a list of other records is never long)
+070727b5	apps/Lolz.asmo	1	yes	where in the record the first attribute of that kind without a name is; -1: none
+cc9db3a7	apps/Nest.asmo	1	maybe	Red
+b1b39260	apps/Nest.asmo	1	maybe	Run
+cf6c07e7	apps/Paint.asmo	1	maybe	Pen
+0d95bf7c	apps/Socials.asmo	1	yes	 (or send) carries it.
+975c1d21	apps/Socials.asmo	1	yes	'to' wants a handle: name@machine.
+9816cb70	apps/Socials.asmo	1	yes	. In the shell: share p_
+d1c7f745	apps/Socials.asmo	1	yes	Made: the object p_
+92136975	apps/Socials.asmo	1	yes	No parcels from you or for you in the cabinet yet.
+671b89a4	apps/Socials.asmo	1	yes	Nothing to send.
+33310723	apps/Socials.asmo	3	maybe	Socials
+5debbc46	apps/Socials.asmo	1	yes	Tab: write. Enter in the message: make the parcel. ESC: close.
+40b05dac	apps/Socials.asmo	1	yes	charset:windows-1251\nlabel:parcel\ndata:a message (docs/PROTOCOLS.md)
+99ee57f8	apps/Socials.asmo	1	yes	you are  
+5d603318	apps/Stranger.asmo	2	maybe	Stranger
+10933aad	apps/Stranger.asmo	1	log	[stranger] asking the system to switch the machine off
+2c8ce0a8	apps/Stranger.asmo	1	log	[stranger] still here: it was refused
+0b0a58d9	apps/Stranger.asmo	1	yes	asking to switch the machine off ...
+4f23536c	apps/Stranger.asmo	1	yes	refused: the machine is still on
+04b0c0cd	kernel/Kernel.kasm	1	yes	      in object '
+1865b896	kernel/Kernel.kasm	1	yes	      in the kernel\n
+65b08039	kernel/Kernel.kasm	1	yes	      memory window BAR
+f7d88af4	kernel/Kernel.kasm	1	yes	  (NinuxOS runs from this one)
+683ada98	kernel/Kernel.kasm	1	yes	  (binary - first bytes)\n
+936a69b9	kernel/Kernel.kasm	1	yes	  (none yet - it gets one when it is saved)
+7024e98e	kernel/Kernel.kasm	1	yes	  (on disk - loads on first use)
+20512151	kernel/Kernel.kasm	1	yes	  (raw data)
+a90c8b4b	kernel/Kernel.kasm	1	yes	  - not on\n
+f725c254	kernel/Kernel.kasm	2	yes	  ... and 
+b38c493c	kernel/Kernel.kasm	1	yes	  2 MORT
+6e513094	kernel/Kernel.kasm	1	yes	  3 temporal
+f9fced1a	kernel/Kernel.kasm	1	yes	  4 depth
+c728c771	kernel/Kernel.kasm	1	yes	  5 plane
+5e7946a7	kernel/Kernel.kasm	1	yes	  <- the screen is here
+c5440db4	kernel/Kernel.kasm	1	yes	  A RAID controller is there (Intel VMD / RST): the disks are BEHIND it and can't be seen directly.\n  In the firmware's setup look for 'VMD', 'RST' or 'RAID' and switch it off - or tell me this line.\n
+c8d57084	kernel/Kernel.kasm	1	yes	  ALARM  -  Chronos, it is time  
+8d5a9668	kernel/Kernel.kasm	1	yes	  BAR0 is not mapped (above 4 GB or I/O)\n
+258c11f7	kernel/Kernel.kasm	1	yes	  NAME        SIZE\n
+2a2dcf3c	kernel/Kernel.kasm	1	yes	  NinuxOS stopped: 
+f9066a06	kernel/Kernel.kasm	1	yes	  One started, but its disk can't be used here (its sectors are not 512 bytes?).\n
+16b3339f	kernel/Kernel.kasm	1	yes	  PMC_ENABLE (engines on) 
+36129010	kernel/Kernel.kasm	1	yes	  PTIMER: +
+05c0b92f	kernel/Kernel.kasm	1	yes	  SOURCE        TARGET    HASH          STATE\n
+8c39fec0	kernel/Kernel.kasm	1	yes	  Stopped at step 1: its registers can't be reached (their address).\n
+bf88ebcd	kernel/Kernel.kasm	1	yes	  Stopped at step 2: the controller does not stop when told to.\n
+9a78a52b	kernel/Kernel.kasm	1	yes	  Stopped at step 3: the controller does not start.\n
+27533ae1	kernel/Kernel.kasm	1	yes	  Stopped at step 4: it does not say what it is.\n
+1700433a	kernel/Kernel.kasm	1	yes	  Stopped at step 5: its disk does not answer.\n
+08e5743a	kernel/Kernel.kasm	1	yes	  Stopped at step 6: the queues for reading and writing were refused.\n
+c6531596	kernel/Kernel.kasm	1	yes	  The details are also on the serial port (QEMU: -serial stdio).\n  Restart the computer.\n
+5ac0a3fd	kernel/Kernel.kasm	1	yes	  cores     : 
+5722775c	kernel/Kernel.kasm	1	yes	  disk      : 
+7376ce60	kernel/Kernel.kasm	1	yes	  graphics  : 
+e4256154	kernel/Kernel.kasm	1	yes	  help             this list, a page at a time\n  NAME             (v2.9) an object's name alone runs it; an app (NET, calc ...) opens\n  kill NAME        close a program in a window by its name (v2.9)\n  sentinel         check every system object against the build's signed list (v2.9)\n  sentinel trust NAME   run a CHANGED system object anyway, until the next start (admin)\n  whoami           this machine's identity: ID, role, generation, parent (v2.9.2)\n  ls [all|DRAWER]  objects in the cabinet / everything / one drawer\n  room [free]      the storage room: cabinet + drawers; free = unload idle ones\n  drawer NAME      a new drawer for 63 more objects (maint)\n  stow NAME DRAWER / unstow NAME   move an object into / out of a drawer (maint)\n  id NAME          the object's RGBA identity\n  cores [test]     the CPU cores; test = a picture drawn by one core, then all\n  update [GO]      what is new on a USB stick with a newer disk.img; GO = back up, then write it (maint)\n  update back      the system as it was before the last update (maint; then it restarts)\n  puffer [GO|CLONE]  make a USB stick that starts NinuxOS: GO = a fresh system, CLONE = this one\n  files [cd NAME|get NAME]  a Windows / Mac / Linux pen drive (FAT32): list, folder, bring a file in\n  spaces           META: the full-screen programs on this machine (Photon ...), pick one to start\n  bench            one performance test of everything: processor, memory, screen, disk, cores (8 s)\n  cores one|all    programs on the first core only (the default) / on every core\n  cores solo       shared drawing work on the first core alone, on / off\n  cores beat       three 'alive' squares at the top right, on / off\n  pci              the devices on the PCI bus\n  usb [on]         USB controllers; on = USB keyboard and mouse (xHCI)\n  usb boot on|off  start USB at every boot (maint)\n  mnt              look at the USB ports again: a stick put in after the start\n  shot             keep the screen as a picture object (the PrtSc key does it anywhere)\n  away             lock the screen until the administrator password (Ctrl + Alt + L anywhere)\n  login on|off     ask the password at every start\n  user [add NAME LEVEL | del NAME]  people: each a password and a level (maint)\n  tune [auto|max|safe|min|off]  the processor's clock: charts, turbo, a governor ('tune x' = help)\n  uproot / root    move this whole system to another machine by a stick ('uproot' explains)\n  build refresh keep media | discard media   back to a new build's state (maint)\n  colors [matrix|amber|paper|classic]  the shell's colour scheme\n  level [18|16|12|7|0]  ratings: the highest rating that opens on this machine (password)\n  rate NAME N      an object's rating: 0, 7, 12, 16, 18 (maint)\n  gpu [on|cursor]  virtio-gpu: the GPU shows the screen; cursor = hardware pointer\n  gpu trace on|off|save   record what the GPU driver does (the GPU lab)\n  gpu probe        read-only: each display device, NVIDIA chip ID, engines, clock\n  sgpu [test|bench|demo|photon|ptest|wc on|off]  the SUB-GPU: every core draws like a GPU\n  machine          the processor, cores, memory, screen, graphics and disk\n  sound / play [HZ MS | NAME]   the sound device / a tune, a tone, a sound object\n  screen [W H|auto] the screen modes; W H = use that size from the next start (maint)\n  net [on|ip A.B.C.D [MASK [GW]]]  the network (e1000; DHCP); ping A.B.C.D\n  serve [on|off] / get A.B.C.D NAME [AS]   Meta Net: give / fetch shared objects\n  share [NAME] / unshare NAME / look A.B.C.D   the public directory here / there\n  send A.B.C.D NAME / serve inbox on|off   transfer an object / accept transfers\n  subscribe / unsubscribe A.B.C.D / broadcast NAME   broadcasts to subscribers\n  install [N ERASE] put NinuxOS on SATA disk N (erases it) - boot from it after\n  meta NAME        show an object's metadata\n  view NAME        ASMO viewer: META, then DATA as text or hex\n  NAME/TYPE        same name, pick by META type: view calc/source\n  run NAME [SOCK]  call an object's socket (default: first)\n  desktop          the desktop; programs open side by side in windows (v1.14)\n  echo TEXT        print text\n  mem / memtest    memory map and allocator self-test\n  uptime           time since boot\n  log TEXT         write text to the serial log\n  crash            test the crash screen\n  sources          PyTon source objects and whether they are compiled\n  build [NAME]     compile programs (type:script) to native objects (maint)\n  maint            maintenance mode on/off (the cabinet can be changed)\n  copy / rename / delete NAME ...   change the cabinet (maint)\n  disk             boot disk, slots, gaps and free space\n  scan [fix]       find every object by reading the disk; fix = list them again (maint)\n  recover LBA NAME bring back a deleted object found by scan (maint)\n  compact          close the gaps between objects (maint)\n  hide / show NAME STATE 2: hidden from the desktop; show asks the admin password\n  erase NAME       zero the object on disk and remove it - for good (maint)\n  dropdata / cleandata / cleansockets NAME   empty or zero parts (maint)\n  inject NAME SRC  put the DATA of SRC into NAME (maint)\n  passwd           set or change the administrator password\n  lock / unlock NAME   encrypt the DATA with a passphrase / decrypt it (maint)\n  shutdown / restart  power off or restart (also the power button on the desktop)\n  shield on|off|test  run objects in ring 3, protected from the kernel (v1.8)\n  cls / info / version\n
+ee72df82	kernel/Kernel.kasm	1	yes	  memory    : 
+4441bc8d	kernel/Kernel.kasm	1	yes	  memory windows switched off (the BIOS did not wake it; left as it is)\n
+9413a772	kernel/Kernel.kasm	1	yes	  processor : 
+ab469907	kernel/Kernel.kasm	1	yes	  registers (BAR0) at 
+77fa35cb	kernel/Kernel.kasm	1	yes	  screen    : 
+ec808af3	kernel/Kernel.kasm	1	yes	  system    : 
+7f32e99d	kernel/Kernel.kasm	1	yes	  the room is full - make a drawer ('drawer NAME') and run 'scan fix' again\n
+de275ffd	kernel/Kernel.kasm	1	yes	 (ChaCha20 + HMAC-SHA256)
+c1a83f83	kernel/Kernel.kasm	1	yes	 (USB 3): 
+1f396f21	kernel/Kernel.kasm	1	yes	 (full speed): 
+b5c5cdc3	kernel/Kernel.kasm	1	yes	 (given up)\n
+e750749c	kernel/Kernel.kasm	1	yes	 (high speed): 
+a66d2f31	kernel/Kernel.kasm	1	yes	 (loaded on first use so far: 
+7931faf0	kernel/Kernel.kasm	1	yes	 (low speed): 
+cdaf4358	kernel/Kernel.kasm	1	yes	 (not in our list)
+839f9561	kernel/Kernel.kasm	1	yes	 (room for 
+7db9a4db	kernel/Kernel.kasm	1	yes	 (until restart: the disk is read-only)
+d464009a	kernel/Kernel.kasm	1	yes	 - recover it from Parked objects
+20c474bc	kernel/Kernel.kasm	1	yes	 = GM107 (Maxwell: GTX 750)
+66132357	kernel/Kernel.kasm	1	yes	 = GM204 (Maxwell: GTX 970 / 980)
+c8fafe06	kernel/Kernel.kasm	1	yes	 = GM206 (Maxwell: GTX 950 / 960)
+8a974b43	kernel/Kernel.kasm	1	yes	 = GP102 (Pascal: GTX 1080 Ti)
+0bbb35a2	kernel/Kernel.kasm	1	yes	 = GP104 (Pascal: GTX 1070 / 1080)
+4757bc83	kernel/Kernel.kasm	1	yes	 = GP106 (Pascal: GTX 1060)
+1fa0516a	kernel/Kernel.kasm	1	yes	 = GP107 (Pascal: GTX 1050 / 1050 Ti) - the lab has its map
+36c664cc	kernel/Kernel.kasm	1	yes	 = GP108 (Pascal: GT 1030 / MX150)
+5794f1b8	kernel/Kernel.kasm	1	yes	 = TU104 (Turing)
+c38a1260	kernel/Kernel.kasm	1	yes	 CHANGED or MISSING ('sentinel' lists them).\n
+2b093f6a	kernel/Kernel.kasm	1	yes	 KB used by 
+eee9ef14	kernel/Kernel.kasm	1	yes	 KB, free cabinet entries: 
+d97b7d20	kernel/Kernel.kasm	1	yes	 KB, free places in the storage room: 
+15c43815	kernel/Kernel.kasm	1	yes	 MB free
+144f5078	kernel/Kernel.kasm	1	yes	 MB free, 
+e872a7e7	kernel/Kernel.kasm	1	yes	 MB of RAM available to objects.\n
+a63574e2	kernel/Kernel.kasm	1	yes	 MB usable\n
+26a6f505	kernel/Kernel.kasm	1	yes	 MB usable, 
+c591f65a	kernel/Kernel.kasm	1	yes	 MB), with everything made since the start.\n
+acba5d7d	kernel/Kernel.kasm	1	yes	 MB. 'update' and 'files' can use it.\n
+9480d20d	kernel/Kernel.kasm	1	yes	 SATA disks\n
+6d7b7b3d	kernel/Kernel.kasm	1	yes	 allocations\nBIOS memory map:\n
+e461d894	kernel/Kernel.kasm	1	yes	 back, LBA 
+9f63aea3	kernel/Kernel.kasm	1	yes	 bytes (SHA-256 verified).\n
+1c191d38	kernel/Kernel.kasm	1	yes	 bytes + extension 
+9d62bede	kernel/Kernel.kasm	1	yes	 bytes - THE EXTENSION FAILED ITS SHA-256 CHECK: system operations are off.\n
+20f5b227	kernel/Kernel.kasm	1	yes	 bytes of machine code\n
+b4aa83d6	kernel/Kernel.kasm	1	yes	 bytes, STATE 
+b26573db	kernel/Kernel.kasm	1	yes	 bytes, extension 
+4ada6429	kernel/Kernel.kasm	1	yes	 bytes, room for 
+c0e47f12	kernel/Kernel.kasm	1	yes	 bytes: SHA-256 MISMATCH - system operations off\n
+a5dd6e13	kernel/Kernel.kasm	1	yes	 bytes: SHA-256 ok\n
+26e5070d	kernel/Kernel.kasm	1	yes	 core(s) at the same time (the desktop itself on the first).\n
+fecb6136	kernel/Kernel.kasm	1	yes	 cores (the floor as a plane).\n
+89c0a597	kernel/Kernel.kasm	1	yes	 cores = the same picture as one core: 
+b74b37e2	kernel/Kernel.kasm	1	yes	 cores running\n
+5eb8e04a	kernel/Kernel.kasm	1	yes	 cores, the same picture (3 moving frames): 
+af3c3aeb	kernel/Kernel.kasm	1	yes	 cores; write-combining 
+2c3f3ea8	kernel/Kernel.kasm	1	yes	 fps   1 PPCI
+4ac441d0	kernel/Kernel.kasm	2	yes	 frames per second).\n
+ed1e8fd3	kernel/Kernel.kasm	1	yes	 functions on the bus\n
+6b1f5a30	kernel/Kernel.kasm	1	yes	 in tiles. Tables 
+53e175f9	kernel/Kernel.kasm	1	yes	 is protected
+15e01cb1	kernel/Kernel.kasm	1	yes	 keyboards / mice\n
+b02fb79d	kernel/Kernel.kasm	1	yes	 keyboards / mice found ('usb' lists them).\n
+e2671154	kernel/Kernel.kasm	1	yes	 keyboards / mice:\n
+dbe38d07	kernel/Kernel.kasm	1	yes	 more core(s) take turns too\n
+ac3c094e	kernel/Kernel.kasm	1	yes	 more in the drawers ('room', 'ls all', 'ls DRAWER').\n
+d25fac85	kernel/Kernel.kasm	1	yes	 ms (points -> tiles 
+e7d99ba7	kernel/Kernel.kasm	1	yes	 ms a frame.\n
+078dc331	kernel/Kernel.kasm	1	yes	 ms, tiles -> screen 
+2a3cb4e1	kernel/Kernel.kasm	1	yes	 ms, without 
+062fa96a	kernel/Kernel.kasm	1	yes	 ms; quarter frames 
+bbd91e83	kernel/Kernel.kasm	1	yes	 needs networking - planned (Meta Net)
+d6f43029	kernel/Kernel.kasm	1	yes	 objects\nGaps between them: 
+3f4520d7	kernel/Kernel.kasm	1	yes	 objects (they load again on next use).\n
+edbf9a85	kernel/Kernel.kasm	1	yes	 objects found on the disk.\n
+4f53de4f	kernel/Kernel.kasm	1	yes	 objects moved down, the gaps are now at the end.\n
+5db56f79	kernel/Kernel.kasm	1	yes	 objects. Type 'help' or 'desktop'.\n\n
+359b2595	kernel/Kernel.kasm	1	yes	 parked objects
+86f6ea6e	kernel/Kernel.kasm	1	yes	 programs. The others still run in Studio.\n
+369602a6	kernel/Kernel.kasm	1	yes	 raw data
+ddf5d180	kernel/Kernel.kasm	1	yes	 running. APIC ids: 
+8e133cb2	kernel/Kernel.kasm	1	yes	 sectors zeroed
+a0ec3a16	kernel/Kernel.kasm	1	yes	 system objects checked - 
+74e9f398	kernel/Kernel.kasm	1	yes	 system objects checked - all genuine.\n
+6ea077a3	kernel/Kernel.kasm	1	yes	 the PC lists; left without a stack: 
+d9effab7	kernel/Kernel.kasm	1	yes	 tiles of 64x64 on 
+56057f34	kernel/Kernel.kasm	1	yes	 times faster.\n
+bba909bf	kernel/Kernel.kasm	1	yes	 x 32 bit framebuffer\n
+2d1690fb	kernel/Kernel.kasm	1	yes	 x 32 phases, baked in 
+3f5443b8	kernel/Kernel.kasm	1	yes	% of the used area)\nFree after the last object: 
+cd4f088b	kernel/Kernel.kasm	1	yes	' crashed (
+623e2490	kernel/Kernel.kasm	1	yes	' in the cabinet.\n
+e5f229ee	kernel/Kernel.kasm	1	yes	(This disk can't be written: the switch holds until power off.)\n
+6cf29dfc	kernel/Kernel.kasm	1	yes	(another maker)\n
+947ca06e	kernel/Kernel.kasm	1	yes	(gpu probe only reads; nothing was written)\n
+472ae088	kernel/Kernel.kasm	1	yes	(writing the image this start began with)\n
+a396f297	kernel/Kernel.kasm	1	yes	) and was stopped - NinuxOS keeps running.
+e32908a0	kernel/Kernel.kasm	1	yes	). Drawer objects in RAM now: 
+eff23c02	kernel/Kernel.kasm	1	yes	): cache OFF, 
+8ea15d47	kernel/Kernel.kasm	1	yes	): cache on, 
+520bae58	kernel/Kernel.kasm	1	yes	): did not start\n
+902933ca	kernel/Kernel.kasm	1	yes	** is not compiled
+53b3cfb2	kernel/Kernel.kasm	1	yes	, cores still inside: 
+84fc57a8	kernel/Kernel.kasm	1	yes	, described as: 
+1cf67e8e	kernel/Kernel.kasm	1	yes	, errors 
+d89888a3	kernel/Kernel.kasm	1	yes	, frame 
+637ff1cf	kernel/Kernel.kasm	1	yes	, frames sent: 
+cf5706b6	kernel/Kernel.kasm	1	yes	, pieces done 
+e2f6f410	kernel/Kernel.kasm	1	yes	, trace records: 
+fc576a5b	kernel/Kernel.kasm	1	yes	, wanted: 
+a3788ad5	kernel/Kernel.kasm	1	yes	-- more: any key (ESC = enough) --
+222d900b	kernel/Kernel.kasm	1	yes	. (level 18 | 16 | 12 | 7 | 0 changes it - with the administrator password;\nan object says its rating in its META:  rating:16 )\n
+4c5fca33	kernel/Kernel.kasm	1	yes	. Old copies of listed objects skipped: 
+3b72053d	kernel/Kernel.kasm	1	yes	1 core = 
+4475f059	kernel/Kernel.kasm	1	yes	4 quarter frames = 1 full frame: 
+26a7f907	kernel/Kernel.kasm	1	yes	: keyboard - reports 
+dc1dcb30	kernel/Kernel.kasm	1	yes	: mouse (boot) - reports 
+68d05835	kernel/Kernel.kasm	1	yes	: mouse (report) - reports 
+6f01ae33	kernel/Kernel.kasm	1	yes	; NinuxOS draws into RAM and the GPU shows it (30 times a second).\n
+1e8f45c2	kernel/Kernel.kasm	1	yes	A GPT disk: choose Windows (UEFI) or NinuxOS (Legacy) in the BIOS boot menu.\n
+8558ad34	kernel/Kernel.kasm	1	yes	A USB stick answers: 
+1d6e5edb	kernel/Kernel.kasm	1	yes	A drawer cannot go into a drawer.\n
+b208ac44	kernel/Kernel.kasm	1	yes	A frame: 
+0a3d90b3	kernel/Kernel.kasm	1	yes	A name is 1-16 characters, no spaces or '/'
+2ba26617	kernel/Kernel.kasm	1	yes	ASDFGHJKL:"~
+1703d919	kernel/Kernel.kasm	37	yes	ASMO
+d9594d7c	kernel/Kernel.kasm	1	yes	ASMO v
+6f29e2a7	kernel/Kernel.kasm	1	yes	Accepted: this machine counts the object's bytes as genuine now (signed with its key).\n
+1eda2375	kernel/Kernel.kasm	1	yes	Administrator
+713158b2	kernel/Kernel.kasm	1	yes	Administrator password set
+18fd123e	kernel/Kernel.kasm	1	yes	Administrator password:
+b7e23d9b	kernel/Kernel.kasm	1	yes	Alignment check
+42081827	kernel/Kernel.kasm	1	yes	BESIDE
+b37e878d	kernel/Kernel.kasm	1	yes	BROADCAST
+f750b424	kernel/Kernel.kasm	1	yes	BROKEN    
+e6a12430	kernel/Kernel.kasm	1	yes	Back in the shell.\n
+40421aea	kernel/Kernel.kasm	1	yes	Booted from a USB stick: the cabinet is writable there (v2.0.6).\n
+e85a336d	kernel/Kernel.kasm	1	yes	Bound range
+e583ff5f	kernel/Kernel.kasm	1	yes	Breakpoint
+80ad2479	kernel/Kernel.kasm	1	yes	Broadcast to subscribers: 
+140929d3	kernel/Kernel.kasm	1	yes	Built-in keyboard: NO ANSWER - this PC's keyboard is not the old kind. Try a USB keyboard.\n
+52acde9e	kernel/Kernel.kasm	1	yes	Built-in keyboard: it answered (the old kind, PS/2).\n
+2fba3318	kernel/Kernel.kasm	3	yes	CPU cores: 
+4acbc559	kernel/Kernel.kasm	1	yes	Cabinet objects: 
+f18beaec	kernel/Kernel.kasm	1	yes	Cabinet: 
+c4bdc472	kernel/Kernel.kasm	1	yes	Can't read the disk
+77dfd213	kernel/Kernel.kasm	3	yes	Cancel
+a1bf92ef	kernel/Kernel.kasm	1	yes	Cancelled
+4e997e17	kernel/Kernel.kasm	1	yes	Clean data
+576e8860	kernel/Kernel.kasm	2	yes	Clean sockets
+96b174d0	kernel/Kernel.kasm	1	yes	Clean the DATA of %?\n\nEvery DATA byte becomes 0 (on disk too); the size stays.
+c0cc0e4a	kernel/Kernel.kasm	1	yes	Clean the sockets of %?\n\nAll its code is zeroed; header, DATA and META stay.\nIt will not run any more. This cannot be undone.
+e3c2e426	kernel/Kernel.kasm	1	yes	Cloned as 
+388fe97f	kernel/Kernel.kasm	1	yes	Clones made: 
+6b9d0b3e	kernel/Kernel.kasm	2	yes	Closed.\n
+d3f88fc3	kernel/Kernel.kasm	1	yes	Code zeroed, data kept: 
+8c6e0922	kernel/Kernel.kasm	1	yes	Compacted: 
+c0d4159f	kernel/Kernel.kasm	1	yes	Compiling programs (type:script) to native objects (type:app):\n
+547b87bd	kernel/Kernel.kasm	1	yes	Control protection
+7291f30c	kernel/Kernel.kasm	1	yes	Coprocessor overrun
+61ec2666	kernel/Kernel.kasm	1	yes	DATA dropped: 
+e7d4bfe0	kernel/Kernel.kasm	1	yes	DATA injected into 
+909e4486	kernel/Kernel.kasm	1	yes	DATA zeroed: 
+61a76ed9	kernel/Kernel.kasm	1	yes	DATA: 
+bd604d99	kernel/Kernel.kasm	1	yes	Debug
+532c67fe	kernel/Kernel.kasm	3	yes	Desktop
+2d48ec34	kernel/Kernel.kasm	1	yes	Device not available
+2dc8a97e	kernel/Kernel.kasm	1	yes	Disk error (see the serial log).\n
+84c6150a	kernel/Kernel.kasm	2	yes	Disk read error
+1ebad8ba	kernel/Kernel.kasm	1	yes	Disk: 
+219f5766	kernel/Kernel.kasm	1	yes	Disks NinuxOS can be installed on (SATA, NVMe, IDE):\n
+8b9fac2a	kernel/Kernel.kasm	1	yes	Display 
+9d04d442	kernel/Kernel.kasm	1	yes	Divide error
+4cfdfeee	kernel/Kernel.kasm	1	yes	Done, next to the other systems. In the BIOS boot menu: this disk in Legacy/CSM\nmode = NinuxOS; the UEFI entry (Windows Boot Manager) = Windows, as before.\n
+3f3172c1	kernel/Kernel.kasm	1	yes	Done, next to the other systems: NinuxOS is the active partition now, the PC\nstarts it. ('install winboot' makes the first other partition active again.)\n
+27d1a7a9	kernel/Kernel.kasm	1	yes	Done.\n
+5d6c72af	kernel/Kernel.kasm	1	yes	Done. Switch off, remove the USB stick, and boot from that disk\n(BIOS boot menu, Legacy/CSM). Changes you make there are kept.\n
+0adf7d4f	kernel/Kernel.kasm	1	yes	Double fault
+7bcf0147	kernel/Kernel.kasm	1	yes	Drawers of the storage room: rename, hide, show; park or erase only when empty
+6edeba34	kernel/Kernel.kasm	2	yes	Drop data
+f7e276a1	kernel/Kernel.kasm	1	yes	Drop the DATA of %?\n\nCode and META stay; DATA is zeroed, its size becomes 0.\nInject data can fill the same room again.
+491cd481	kernel/Kernel.kasm	1	yes	ERASE
+272a7a08	kernel/Kernel.kasm	1	yes	Each core (speed = the time of one small loop: lower is faster, all should be alike):\n
+e2bc536a	kernel/Kernel.kasm	1	yes	Enter = OK    ESC = cancel
+e8942d53	kernel/Kernel.kasm	1	yes	Erase %?\n\nIts sectors are overwritten with zeros.\nThis cannot be undone.
+78a21a4e	kernel/Kernel.kasm	2	yes	Erase for good
+087fa023	kernel/Kernel.kasm	1	yes	Erase the parked object %?\n\nIts sectors are overwritten with zeros.\nThis cannot be undone.
+d0dbbd15	kernel/Kernel.kasm	1	yes	Erased 
+d52892b8	kernel/Kernel.kasm	1	yes	Executing an invalid instruction...\n
+0e180d40	kernel/Kernel.kasm	1	yes	FFFFFFFF - no answer (powered down?)\n
+97cdbdc7	kernel/Kernel.kasm	4	yes	False
+1c2b72e3	kernel/Kernel.kasm	1	yes	For now they take turns on the first core only - the safe default. 'cores all' lets\nthem run on every core (on the Legion Y520 that crashed: v2.9.10).\n
+fd3a82d9	kernel/Kernel.kasm	1	yes	Free after the last object: 
+1b6950b1	kernel/Kernel.kasm	1	yes	From the next start the password is asked before anything else (`login off` ends it).\n
+caf6c3d8	kernel/Kernel.kasm	1	yes	GPU: 
+20bbd40d	kernel/Kernel.kasm	1	yes	GPU: virtio-gpu on. Its display says 
+5fbb44fa	kernel/Kernel.kasm	1	yes	Gaps reached the golden ratio (38.2% of the used area): 'compact' closes them.\n
+df2bf490	kernel/Kernel.kasm	1	yes	General protection fault
+e2a90edc	kernel/Kernel.kasm	1	yes	Generation : 
+f07c0f8d	kernel/Kernel.kasm	1	yes	Hardware cursor on: the GPU draws the mouse pointer.\n
+bd81fa8f	kernel/Kernel.kasm	1	yes	Hidden objects are shown
+0117fa24	kernel/Kernel.kasm	1	yes	Hidden: 
+a77b36a9	kernel/Kernel.kasm	1	yes	Hypervisor injection
+3e8e2491	kernel/Kernel.kasm	1	yes	I don't understand this line
+9557f747	kernel/Kernel.kasm	1	yes	IDE disk
+595c4f03	kernel/Kernel.kasm	1	yes	IDE disk controller
+43c0c1e2	kernel/Kernel.kasm	1	yes	Identity: 
+a3076d0f	kernel/Kernel.kasm	1	yes	In v1.3 PyTon apps are compiled on the development machine:\nput the .py file in apps/ and run run.sh (or build_disk.py).\nCompiling inside NinuxOS comes with the self-hosted compiler.\n\n
+82548c2d	kernel/Kernel.kasm	1	yes	Inject data
+8f67fc5b	kernel/Kernel.kasm	1	yes	Intel graphics (its map: next in the lab)\n
+7b4654fe	kernel/Kernel.kasm	1	yes	Invalid TSS
+48cad75b	kernel/Kernel.kasm	1	yes	Invalid opcode
+92ee04c3	kernel/Kernel.kasm	1	yes	It has no DATA to lock
+1f0cf388	kernel/Kernel.kasm	1	yes	It has no code to clean
+1a614472	kernel/Kernel.kasm	1	yes	It is already in a drawer ('unstow' it first).\n
+1105d1de	kernel/Kernel.kasm	1	yes	It is already in the main cabinet.\n
+4e342265	kernel/Kernel.kasm	1	yes	It is already locked
+763039cb	kernel/Kernel.kasm	1	yes	It is locked - unlock it first
+ef9af145	kernel/Kernel.kasm	1	yes	It is not locked
+b3188740	kernel/Kernel.kasm	1	yes	Kept. Restart to use it ('screen' shows the modes; 'screen auto' = the best one).\n
+3d70b411	kernel/Kernel.kasm	1	yes	Kernel suit missing from the cabinet: 
+e97e2c00	kernel/Kernel.kasm	1	yes	Kernel suit refused (bad signature or built for another kernel): 
+c7297349	kernel/Kernel.kasm	1	yes	Kernel suits (KASM objects, put on when first needed):\n
+3160e27a	kernel/Kernel.kasm	1	yes	Kernel: core 
+66478849	kernel/Kernel.kasm	1	yes	Kernel: test build (core and extension linked together).\n
+75f63686	kernel/Kernel.kasm	1	yes	Key        : ed25519 
+66314b71	kernel/Kernel.kasm	1	yes	Last time you were on the desktop - starting it (ESC: stay in the shell) ...\n
+5a305607	kernel/Kernel.kasm	1	yes	Let go of 
+1e7ea670	kernel/Kernel.kasm	1	yes	Listed again: 
+891ebccd	kernel/Kernel.kasm	1	yes	Lock
+c2d07876	kernel/Kernel.kasm	1	yes	Lock %: choose a passphrase.\nIts DATA is encrypted until you unlock it again.
+01248ccd	kernel/Kernel.kasm	1	yes	Locked 
+e9d31c27	kernel/Kernel.kasm	1	yes	META\n
+53d6942c	kernel/Kernel.kasm	1	yes	MTRR ?, speed 
+77d2e0f7	kernel/Kernel.kasm	1	yes	MTRR OFF, speed 
+a160d820	kernel/Kernel.kasm	1	yes	MTRR on, speed 
+10ceca79	kernel/Kernel.kasm	1	yes	Machine ID : 
+89853218	kernel/Kernel.kasm	1	yes	Machine check
+809db76a	kernel/Kernel.kasm	1	yes	Maintenance mode ended by itself (10 minutes). Type maint again for more.\n
+109aec4b	kernel/Kernel.kasm	1	yes	Maintenance mode off: the cabinet is read-only again.\n
+bcc1ad9a	kernel/Kernel.kasm	1	yes	Maintenance mode stays off (the administrator password is needed).\n
+2f272270	kernel/Kernel.kasm	1	yes	Maintenance mode: the cabinet can be changed (copy, rename, delete).\nType 'maint' again to leave.\n
+ab7c9c97	kernel/Kernel.kasm	1	yes	Mandelbrot 512x320: one core 
+d4463d0d	kernel/Kernel.kasm	1	yes	Memory copy error
+a4702ed6	kernel/Kernel.kasm	2	yes	Memory: 
+4287562b	kernel/Kernel.kasm	1	yes	Memory: kernel core 0x7E00, zeroed buffers 0x41000, extension 0x48000, objects from 0x100000\nMode: 64-bit long mode, interrupts: timer 100 Hz, PS/2 keyboard + mouse\n
+9c815dcc	kernel/Kernel.kasm	1	yes	Metadata of 
+cd1436a4	kernel/Kernel.kasm	1	yes	Modes the BIOS offers (32-bit): 
+8d4dfe22	kernel/Kernel.kasm	1	yes	NINUX-EXT-HASH::
+e20fef5c	kernel/Kernel.kasm	1	yes	NINUX-EXT-LOAD::
+91437976	kernel/Kernel.kasm	1	yes	NINUX-IMG-SECT::
+3cd16a12	kernel/Kernel.kasm	1	yes	NINUX-KASM-KEY::
+86418571	kernel/Kernel.kasm	1	yes	NINUXOS
+30a445dd	kernel/Kernel.kasm	1	yes	NVIDIA\n
+2eb861f1	kernel/Kernel.kasm	1	yes	NVMe SSD
+aa2c9ca2	kernel/Kernel.kasm	1	yes	NVMe SSD 
+e24d4ebc	kernel/Kernel.kasm	1	yes	NVMe disk controllers on this PC: 
+4f32b5f9	kernel/Kernel.kasm	1	yes	NXEXT1
+709a2322	kernel/Kernel.kasm	1	yes	Name
+ed09025b	kernel/Kernel.kasm	1	yes	Name of the copy:
+63662898	kernel/Kernel.kasm	1	yes	Names are 1-16 characters, no spaces.\n
+1ac91938	kernel/Kernel.kasm	1	yes	Native: 
+52836c1d	kernel/Kernel.kasm	1	yes	Needs an address - in the shell: net on, then send A.B.C.D NAME / subscribe A.B.C.D
+896e5dc4	kernel/Kernel.kasm	1	yes	New name:
+5c582690	kernel/Kernel.kasm	1	yes	NinuxOS has stopped. It is now safe to turn off the computer.\n
+21ca24e9	kernel/Kernel.kasm	1	yes	NinuxOS is locked - the password
+efca0329	kernel/Kernel.kasm	1	yes	NinuxOS is not running from a partition (install ... BESIDE).\n
+a6a475f3	kernel/Kernel.kasm	1	yes	NinuxOS v2.9.59
+88b0fed7	kernel/Kernel.kasm	1	yes	NinuxOS v2.9.59 
+9fea07ed	kernel/Kernel.kasm	1	yes	NinuxOS v2.9.59 - loading cabinet 
+64d21232	kernel/Kernel.kasm	1	yes	NinuxOS v2.9.59 -Functional Objects (DATA + META + SOCKETS)\n
+f219847c	kernel/Kernel.kasm	1	yes	NinuxOS v2.9.59 with ASMO v4 objects (v2.9.50: Studio's panel and tabs, a program as wallpaper, people; v2.9.49: NET on the whole screen, login, Phone; v2.9.48: install for UEFI, the screen above 4 GB, level strict; v2.9.47: move mode (Alt+M); an uprooted system is sealed, uproot BURN; v2.9.45: Copycat, games on the whole screen; v2.9.44: the Realtek network card, ratings; v2.9.43: colors; the UEFI start takes the biggest screen; v2.9.42: the UEFI start; v2.9.41: tune asks every core; v2.9.40: mnt tries harder, games swap with the desktop, Shift marks text; v2.9.39: Alt + the Ngage key swaps a program and the desktop; a new look for Studio; v2.9.38: the chained record, uproot / root; v2.9.37: fastback - letters drawn from ready answers; v2.9.36: tune steers through Speed Shift, says who holds the processor back; v2.9.34: tune - the processor's clock: turbo, charts, the EMA governor; v2.9.33: PrtSc, Ctrl+Alt+L, Ctrl keys, alarms, PyNamp / Search / Projector / Bags / Widgets; v2.9.32: mnt - a USB stick put in after the start; v2.9.31: security - maint asks the password, only verified code runs on the kernel's page tables; v2.9.30:the tools are a kernel suit (k_tools) - the extension has room again; v2.9.29: bench - one performance test; v2.9.28: Mail (name@ninux), search in Device; v2.9.27: every core gets its own stack at the start, Nest, Device; v2.9.26: update keeps a backup - update back returns to it; v2.9.25: every start tries all cores again, cores says who does the shared work; v2.9.24: ASMONCRAFT, the first META game; v2.9.23: Interfacer - build a NET page with the mouse; v2.9.22: Paint - brush sizes and Undo; v2.9.21: META the launcher, a late core parks itself, labels centred; v2.9.20: menus over every window, Cyrillic in Notepad, a line a core in cores; v2.9.19: the letters are in every build now, EN / BG in the dock, the Windows key closes the menu; v2.9.18: files from FAT32 pen drives, WAV in play; v2.9.17: its own letters with Cyrillic, BG keyboard (Alt+Shift), the Windows key; v2.9.16: Puffer makes bootable USB sticks; v2.9.15: the mouse no longer lags behind the hand; v2.9.14: the build signs the kernel as it is on the disk - update can replace it; v2.9.13: shared work can't hang (solo after 5 s), update writes the kernel first and checks it; v2.9.12: the other cores get their caches on, help in pages, cores solo; v2.9.11: update from a USB stick, restart fixed, one core by default; v2.9.10: the safe start, 'cores one / all / beat'; v2.9.9: Photon from the desktop, the floor as a plane; v2.9.8: the Photon engine in the SUB-GPU; v2.9.7: the log ring; v2.9.6: Notepad, Console, summer time; v2.9.5: machine keys, the Sentinel checks the kernel; v2.9.4: Paint; v2.9.3: programs on every CPU core at once; v2.9.2: the Sentinel refuses changed objects, machine identity; v2.9: window buttons per app, minimise, DesktopStone, kill, NET, Chronos, the PC clock) (every program an .asmo, the kernel in .kasm parts, a system cabinet only the system reads, the stencil look: rounded see-through glass), a storage room of cabinets and drawers, RGBA identities, a split kernel, the Multiplexer (programs side by side in windows), system sockets, locked objects, PyTon (text, lists, dicts, floats, functions; compiled to native code inside NinuxOS), every CPU core, USB keyboards and mice (every xHCI controller, report-protocol mice; UHCI and OHCI too, v2.2), USB sticks on xHCI and EHCI, sound (HD Audio, AC97) and screen modes (v2.3), the network and Meta Net with signed, encrypted pages (v2.4) with share / transfer / broadcast / subscribe (v2.5); kernel suits (KASM objects) put on when needed (v2.6), SATA (AHCI) and NVMe disks and an installer onto them, ACPI power-off, a virtio-gpu driver and the GPU lab, a taskbar and Studio drawn as pages, memory and page tables per program with time slices (v2.1), apps, Studio, HTML + CSS pages with PyTon scripts, shield\n
+da6aff83	kernel/Kernel.kasm	1	yes	No ATA disk found (booted from USB?). The cabinet is read-only.\n
+9ca50a0a	kernel/Kernel.kasm	1	yes	No PS/2 mouse answered. A USB mouse: type  usb on  (maint + 'usb boot on' = every boot).\n
+df0ef869	kernel/Kernel.kasm	1	yes	No SATA (AHCI) or NVMe disk that can be used was found.\n
+c6de6ad9	kernel/Kernel.kasm	1	yes	No USB controller on the PCI bus.\n
+83df4ab1	kernel/Kernel.kasm	1	yes	No USB keyboard or mouse found on xHCI (USB 3) or UHCI (USB 1) ('pci' lists the devices).\n
+063417b1	kernel/Kernel.kasm	1	yes	No USB stick answers. Take it out, put it in again, wait two seconds, then 'mnt'.\n
+7ad4fcdc	kernel/Kernel.kasm	1	yes	No administrator password yet. Choose one:
+cb54a9b0	kernel/Kernel.kasm	1	yes	No complete ASMO v4 object at that LBA (see 'scan').\n
+c0aa82e3	kernel/Kernel.kasm	1	yes	No disk image in RAM (it did not fit below 16 MB at boot).\n
+226a3f03	kernel/Kernel.kasm	1	yes	No display device on the PCI bus.\n
+4ed15785	kernel/Kernel.kasm	1	yes	No identity yet (this disk can't be written, or it was never started).\n
+a04dd688	kernel/Kernel.kasm	1	yes	No memory map from the BIOS; alloc() is unavailable.\n
+ed79111c	kernel/Kernel.kasm	1	yes	No object '
+2d246c0d	kernel/Kernel.kasm	1	yes	No password is asked at the start.\n
+354ccbea	kernel/Kernel.kasm	1	yes	No room: BESIDE needs 16 MB free after the last partition and a free table entry.\n
+69ef9159	kernel/Kernel.kasm	1	yes	No running program has that name (programs run inside the desktop).\n
+70357340	kernel/Kernel.kasm	1	yes	No source objects in the cabinet.\n
+2b660b57	kernel/Kernel.kasm	1	yes	No such drawer (make one with 'drawer NAME').\n
+4a40ac80	kernel/Kernel.kasm	1	yes	No such source object
+38dd4669	kernel/Kernel.kasm	1	yes	No virtio-gpu (QEMU: -vga virtio). Other GPUs: the plain framebuffer.\n
+6eef6648	kernel/Kernel.kasm	4	yes	None
+c596fd94	kernel/Kernel.kasm	1	yes	Not accepted (no such object, no administrator password, or no machine key).\n
+eaf99c31	kernel/Kernel.kasm	1	yes	Not an object in the cabinet
+1049d7de	kernel/Kernel.kasm	1	yes	Not enough space.\n
+f63192cc	kernel/Kernel.kasm	1	yes	Not shared: only pages, styles, images and texts can travel.
+4e1a57a8	kernel/Kernel.kasm	1	yes	Not trusted (no such object, or no administrator password).\n
+2bfab416	kernel/Kernel.kasm	1	yes	Note: no writable boot disk was found, so changes will fail (see 'disk').\n
+ba559be5	kernel/Kernel.kasm	1	yes	OPQKLMGHIRS
+b120a9c4	kernel/Kernel.kasm	1	yes	Object '
+fa98daeb	kernel/Kernel.kasm	1	yes	Objects: 
+45e5d680	kernel/Kernel.kasm	1	yes	Only data objects (texts, pages, programs, pictures) can be locked
+12901258	kernel/Kernel.kasm	1	yes	Only in maintenance mode (type 'maint').\n
+fe0dc59c	kernel/Kernel.kasm	1	yes	Only programs (type:script) are compiled.\n
+db583d59	kernel/Kernel.kasm	1	yes	Only visible, active objects can be locked (unhide it first)
+e6881589	kernel/Kernel.kasm	1	yes	Or:          install N BESIDE  (v2.0.5: a partition after the others; they stay)\n
+021466d9	kernel/Kernel.kasm	1	yes	Or:          install N BESIDE  (v2.0.5: a partition after the others; they stay)\nOr:          install N FREE    (the free space after the partitions, and no line in\n                                the table: nothing another system lists; they stay)\n
+24abf392	kernel/Kernel.kasm	1	yes	Other cores that reached the start code: 
+4da7bc92	kernel/Kernel.kasm	1	yes	Overflow
+6a5c2b92	kernel/Kernel.kasm	1	yes	PCI  bus:dev.fn vendor:device class - what it is\n
+a1da30a7	kernel/Kernel.kasm	1	yes	PS/2 setup
+116736ad	kernel/Kernel.kasm	1	yes	Page fault
+52c82a8a	kernel/Kernel.kasm	1	yes	Parent     : 
+f92c24e8	kernel/Kernel.kasm	1	yes	Park
+ee52e029	kernel/Kernel.kasm	1	yes	Park %?\n\nIt leaves the desktop and its space counts as free.\nParked objects can bring it back until the space is reused.
+ae623173	kernel/Kernel.kasm	1	yes	Parked 
+f5108d4b	kernel/Kernel.kasm	1	yes	Passphrase for %:
+52339dff	kernel/Kernel.kasm	1	yes	Photon demo ended (last second: 
+85a5a49c	kernel/Kernel.kasm	1	yes	Photon: 
+de2e4020	kernel/Kernel.kasm	1	yes	Photon: not enough memory (it needs about 40 MB).\n
+d79ace2e	kernel/Kernel.kasm	1	yes	Present (copy the whole screen, 1 core): write-combining 
+d809fd76	kernel/Kernel.kasm	1	yes	Programs now run on every core (from the next 'desktop').\n
+2d4b7018	kernel/Kernel.kasm	1	yes	Programs now take turns on the first core only (from the next 'desktop').\n
+9f0543e9	kernel/Kernel.kasm	1	yes	Programs on the desktop run on 
+bb4095a2	kernel/Kernel.kasm	1	yes	Put the DATA of $ into %?\n\nThe DATA of % is replaced (it must fit in its room).
+3d11c108	kernel/Kernel.kasm	1	yes	QWERTYUIOP{}\n
+165cc8c1	kernel/Kernel.kasm	1	yes	Raw data (source text) has no desktop state
+62e14eaa	kernel/Kernel.kasm	1	yes	Rays, a full frame: 1 core 
+ed2b04cf	kernel/Kernel.kasm	1	yes	Rebooting...\n
+fe82b9b4	kernel/Kernel.kasm	1	yes	Rebuilding the room from the frames on the disk (drawers first):\n
+06533880	kernel/Kernel.kasm	1	yes	Recording stopped.\n
+696a5843	kernel/Kernel.kasm	1	yes	Recording the GPU driver (registers and commands). 'gpu trace save' (maint) stores it.\n
+529b0fb1	kernel/Kernel.kasm	1	yes	Recovered as 
+025db07e	kernel/Kernel.kasm	1	yes	Renamed 
+67a6ff10	kernel/Kernel.kasm	8	yes	Reserved
+9e7f76ad	kernel/Kernel.kasm	1	yes	Role       : 
+76923256	kernel/Kernel.kasm	1	yes	SATA disk (AHCI)
+dd19b86a	kernel/Kernel.kasm	1	yes	SHARE
+7d7b1e83	kernel/Kernel.kasm	1	yes	SIMD floating point
+c3a5c92a	kernel/Kernel.kasm	1	yes	STRICT: an object of yours that nobody rated does not open (`rate NAME N`; `level open` ends it).\n
+3e754d2e	kernel/Kernel.kasm	1	yes	SUB-GPU demo ended (last second: 
+e9784c37	kernel/Kernel.kasm	1	yes	SUB-GPU: screen 
+43a6e123	kernel/Kernel.kasm	1	yes	SUBSCRIBE
+956d94e3	kernel/Kernel.kasm	1	yes	Scanning the disk by object frames (the table is not used)...\n      LBA    BYTES NAME        TYPE      FRAME     CABINET\n
+966f713b	kernel/Kernel.kasm	1	yes	Screen now: 
+f25ce1b8	kernel/Kernel.kasm	1	yes	Security
+a19c73c6	kernel/Kernel.kasm	1	yes	Segment not present
+9dd3f994	kernel/Kernel.kasm	1	yes	Sentinel: 
+f0c43467	kernel/Kernel.kasm	1	yes	Sentinel: no manifest on this disk (built before v2.9?).\n
+79bdb9c7	kernel/Kernel.kasm	1	yes	Sentinel: the manifest's signature is WRONG - the system objects can't be trusted.\n
+408dbee7	kernel/Kernel.kasm	1	yes	Shared work (window drawing, SUB-GPU, Photon, cores test) goes to every core that started.\n
+b0357e30	kernel/Kernel.kasm	1	yes	Shared work goes to every core again.\n
+9f93aeb8	kernel/Kernel.kasm	1	yes	Shared work is done by the FIRST CORE ALONE until the next start: the others were too slow once\n(the reason is below). 'cores solo' twice makes them try again now.\n
+2a413681	kernel/Kernel.kasm	1	yes	Shared: in this machine's public directory (Meta Net 'serve on' gives it out).
+09eb9db1	kernel/Kernel.kasm	1	yes	Shield ON: self-test passed, objects now run in ring 3.\n
+4132708d	kernel/Kernel.kasm	1	yes	Shield could not be switched on (see the serial log).\n
+d916bf48	kernel/Kernel.kasm	1	yes	Shield is ON: objects run in ring 3 and cannot touch the kernel.\n
+485f5224	kernel/Kernel.kasm	1	yes	Shield is off. 'shield on' runs objects in ring 3.\n
+e617f187	kernel/Kernel.kasm	1	yes	Shield off: objects run with kernel rights again.\n
+b15711e7	kernel/Kernel.kasm	1	yes	Shield test FAILED: the object was not stopped.\n
+fe7cb0df	kernel/Kernel.kasm	1	yes	Shield test passed: an object that wrote into the kernel was stopped.\n
+5914c039	kernel/Kernel.kasm	1	yes	Shield: off (see the serial log). Objects run with kernel rights.\n
+a28cf604	kernel/Kernel.kasm	1	yes	Shield: on - objects run in ring 3, the kernel is protected.\n
+fb3c16c8	kernel/Kernel.kasm	1	yes	Slots: 
+4b2b627e	kernel/Kernel.kasm	1	yes	Solo came on in this session: a core held a piece and did not finish it. Then: done 
+61a94de2	kernel/Kernel.kasm	1	yes	Solo came on in this session: a core never left the job before. Then: done 
+15fc5e38	kernel/Kernel.kasm	1	yes	Solo came on in this session: all pieces were done, but a core never left. Then: done 
+00eeed75	kernel/Kernel.kasm	1	yes	Solo is ON: shared work (window drawing, SUB-GPU) is done by the first core alone.\n
+1397035b	kernel/Kernel.kasm	1	yes	Solo: the first core now does all shared work itself (drawing windows, 'cores test',\nthe SUB-GPU); the other cores sleep. 'cores solo' again shares the work.\n
+8d8682cb	kernel/Kernel.kasm	1	yes	Stack fault
+f991b412	kernel/Kernel.kasm	1	yes	Staying in the shell.\n
+7011acc7	kernel/Kernel.kasm	1	yes	Storage room - main cabinet: 
+cc28ed10	kernel/Kernel.kasm	1	yes	Switch the GPU on first ('gpu on').\n
+1c330fd5	kernel/Kernel.kasm	1	yes	Switch the shield on first: shield on\n
+826fdec8	kernel/Kernel.kasm	1	yes	System object 
+6a956fe5	kernel/Kernel.kasm	1	yes	THE MAINFRAME
+0bceb06c	kernel/Kernel.kasm	1	yes	TRANSFER
+ec219dfb	kernel/Kernel.kasm	1	yes	Take the DATA from which object?
+ac7280e3	kernel/Kernel.kasm	1	yes	That disk is smaller than 16 MB.\n
+589333d8	kernel/Kernel.kasm	1	yes	That drawer is empty.\n
+19826eda	kernel/Kernel.kasm	1	yes	That drawer is full.\n
+259a3da9	kernel/Kernel.kasm	1	yes	That is a drawer of the storage room: the kernel looks after it.\n
+e2217715	kernel/Kernel.kasm	1	yes	That is the disk NinuxOS is running from.\n
+88bb85af	kernel/Kernel.kasm	1	yes	That name is already used
+a97a694c	kernel/Kernel.kasm	1	yes	That name is already used in the cabinet.\n
+ffd25759	kernel/Kernel.kasm	1	yes	That name is taken.\n
+8e97cc49	kernel/Kernel.kasm	1	yes	That object is a program: its rating is the line  rating:N  in its source.\n
+9d6d1b6e	kernel/Kernel.kasm	1	yes	That object is raw data (STATE 0): it has nothing to run. Try 'view'.\n
+d40cecbc	kernel/Kernel.kasm	1	yes	That parked object is gone (its space was reused)
+5b5c44d8	kernel/Kernel.kasm	1	yes	The 'alive' squares (top right: other cores, Multiplexer, timer) switched.\n
+928d2d80	kernel/Kernel.kasm	1	yes	The GPU is on already.\n
+b23c7f5e	kernel/Kernel.kasm	1	yes	The GPU needs a graphics mode.\n
+bbf3babd	kernel/Kernel.kasm	1	yes	The SUB-GPU needs a graphics screen.\n
+a8fb194b	kernel/Kernel.kasm	1	yes	The Sentinel refuses: this system object was CHANGED since the build (see 'sentinel').\n
+37d81874	kernel/Kernel.kasm	1	yes	The boot disk is not writable from here (see 'disk').\n
+7d562f3a	kernel/Kernel.kasm	1	yes	The cabinet is empty.\n
+ff3adf24	kernel/Kernel.kasm	1	yes	The desktop did not get through its first 10 seconds last time - staying in the shell.\n'cores' shows whether programs run on one core (the safe default) or all; 'cores beat'\nshows three squares at the top right: the timer, the Multiplexer, the other cores.\n
+6d83711c	kernel/Kernel.kasm	1	yes	The desktop object cannot be deleted.\n
+37840230	kernel/Kernel.kasm	1	yes	The disk as it is now (
+501b68ff	kernel/Kernel.kasm	1	yes	The disk is read-only (booted from USB?)
+06cb8e8a	kernel/Kernel.kasm	1	yes	The locked DATA is damaged
+b451644c	kernel/Kernel.kasm	1	yes	The object has no socket with that name.\n
+dcb075d5	kernel/Kernel.kasm	1	yes	The other cores did not finish their pieces in 5 seconds (or solo was on already):\nthe first core did the work alone. The second time below is not a real measure.\n
+3a5735e5	kernel/Kernel.kasm	1	yes	The other system's partition is active again: it starts next time.\n(Back to NinuxOS from Windows: diskpart, select the NinuxOS partition, active.)\n
+5f308973	kernel/Kernel.kasm	1	yes	The screen (the BIOS's picture) is at 
+7dd12d41	kernel/Kernel.kasm	1	yes	The screen can't be locked: there is no administrator password yet ('passwd' sets one).\n
+65102495	kernel/Kernel.kasm	1	yes	The shield needs a real CPU or QEMU; the test harness cannot change rings.\n
+5bf9d63e	kernel/Kernel.kasm	1	yes	The storage room is full: make a drawer first ('drawer NAME', maint).\n
+8af35d71	kernel/Kernel.kasm	1	yes	The system itself runs from a USB stick: its ports are left alone.\n
+1054eb8e	kernel/Kernel.kasm	1	yes	The timer is not running.\n
+5ed8ec6b	kernel/Kernel.kasm	1	yes	The two passwords differ - nothing changed
+711f60b8	kernel/Kernel.kasm	1	yes	The virtio-gpu did not start (see the serial log).\n
+f49c7623	kernel/Kernel.kasm	1	yes	The xHCI controller did not start (see the serial log).\n
+09d4de31	kernel/Kernel.kasm	1	yes	The xHCI controller's registers are not mapped (above 4 GB?).\n
+89d5b3f0	kernel/Kernel.kasm	1	yes	This NVMe SSD has no 512-byte sector format (or the switch failed).\n
+3d3eee3b	kernel/Kernel.kasm	1	yes	This NVMe SSD uses 4 KB sectors: switching it to 512-byte sectors...\n
+57471bd0	kernel/Kernel.kasm	1	yes	This changes the cabinet: enter maintenance mode first ('maint').\n
+931b30ed	kernel/Kernel.kasm	1	yes	This command lives in the kernel extension, which failed its SHA-256 check.\n
+e17ecdab	kernel/Kernel.kasm	1	yes	This is not the disk NinuxOS booted from: read-only.\n
+b49763f4	kernel/Kernel.kasm	1	yes	This is the boot disk: the cabinet can be saved here.\n
+cbfa8740	kernel/Kernel.kasm	1	yes	This machine got its identity: 
+b4d575e8	kernel/Kernel.kasm	1	yes	This machine made its own key: ed25519 
+f095c58b	kernel/Kernel.kasm	1	yes	This machine opens what is rated up to 
+76794989	kernel/Kernel.kasm	1	yes	This object's code is not verified by the Sentinel: it runs only as a program in a window\n(start it from the desktop), never from the shell.\n
+487b5922	kernel/Kernel.kasm	1	yes	Tiles on 
+fa6936ab	kernel/Kernel.kasm	1	yes	To install:  install N ERASE   (N = the disk number above)\nEVERYTHING on that disk is lost: Windows, files, partitions. Use a spare disk.\n
+dc71373a	kernel/Kernel.kasm	1	yes	Too big to lock (over 1 MB)
+43863592	kernel/Kernel.kasm	1	yes	Too big: 
+88b33e4e	kernel/Kernel.kasm	4	yes	True
+51adad59	kernel/Kernel.kasm	1	yes	Trusted until the next start (the build's list still says CHANGED).\n
+d72398d2	kernel/Kernel.kasm	1	yes	Type the new password again:
+d5e92460	kernel/Kernel.kasm	1	yes	Type yes to go on: 
+3e542a5e	kernel/Kernel.kasm	1	yes	USB controller: EHCI (USB 2) - sticks (v2.2)\n
+e4b4885b	kernel/Kernel.kasm	1	yes	USB controller: OHCI (USB 1) - keyboards, mice (v2.2)\n
+226e2241	kernel/Kernel.kasm	1	yes	USB controller: UHCI (USB 1) - keyboards, mice (v2.2)\n
+45b7a7fb	kernel/Kernel.kasm	1	yes	USB controller: other\n
+383726f0	kernel/Kernel.kasm	1	yes	USB controller: xHCI (USB 3) - supported\n
+5220f5e9	kernel/Kernel.kasm	1	yes	USB is off: 'usb on' takes the xHCI controller over (keyboard and mouse);\n'usb boot on' (maint) starts it at every boot.\n
+ed5381da	kernel/Kernel.kasm	1	yes	USB is on already.\n
+93d6ee49	kernel/Kernel.kasm	1	yes	USB is on: 
+369aeb49	kernel/Kernel.kasm	1	yes	USB on: 
+7569cf20	kernel/Kernel.kasm	1	yes	USB on: keyboards / mice on USB 1 (UHCI) - 'usb' lists them.\n
+28356500	kernel/Kernel.kasm	1	yes	USB starts at every boot now ('usb boot off' to stop).\n
+dfbc0f2e	kernel/Kernel.kasm	1	yes	USB starts only with 'usb on'.\n
+cd5d3ef0	kernel/Kernel.kasm	1	yes	USB stick
+dbee1e73	kernel/Kernel.kasm	1	yes	USB stick ready (mass storage)\n
+42a01b33	kernel/Kernel.kasm	1	yes	Unknown command. Type 'help'.\n
+ac8e100b	kernel/Kernel.kasm	1	yes	Unknown system socket
+1526a17e	kernel/Kernel.kasm	1	yes	Unlock
+f47edc7e	kernel/Kernel.kasm	1	yes	Unlocked 
+bb964649	kernel/Kernel.kasm	1	yes	Uptime: 
+133694cf	kernel/Kernel.kasm	1	yes	Usage: copy NAME NEWNAME   (maintenance mode)\n
+3b99611a	kernel/Kernel.kasm	1	yes	Usage: delete NAME         (maintenance mode)\n
+52ced467	kernel/Kernel.kasm	1	yes	Usage: drawer NAME   (maintenance mode) - a new drawer for 63 more objects\n
+fe9de936	kernel/Kernel.kasm	1	yes	Usage: hide NAME / show NAME   (maintenance mode)\n
+f774371c	kernel/Kernel.kasm	1	yes	Usage: id NAME\n
+2d49e59f	kernel/Kernel.kasm	1	yes	Usage: kill NAME   closes a program in a window by its name\n
+8889c3c0	kernel/Kernel.kasm	1	yes	Usage: ls | ls all | ls DRAWER\n
+d8ecf913	kernel/Kernel.kasm	1	yes	Usage: meta NAME\n
+0041f767	kernel/Kernel.kasm	1	yes	Usage: recover LBA NAME   (maintenance mode; LBA from 'scan')\n
+20cec91d	kernel/Kernel.kasm	1	yes	Usage: rename NAME NEWNAME (maintenance mode)\n
+00f3e336	kernel/Kernel.kasm	1	yes	Usage: room        - the cabinet and its drawers\n       room free   - let go of drawer objects nobody uses\n
+f4855ff0	kernel/Kernel.kasm	1	yes	Usage: run NAME [SOCKET]\n
+2be724b8	kernel/Kernel.kasm	1	yes	Usage: scan | scan fix (maint: list again every object found on the disk)\n
+69dc846f	kernel/Kernel.kasm	1	yes	Usage: sgpu [test | bench | demo | photon | ptest | wc on | wc off]\n
+474b9fcb	kernel/Kernel.kasm	1	yes	Usage: stow NAME DRAWER   (maintenance mode)\n
+b770382b	kernel/Kernel.kasm	1	yes	Usage: unstow NAME   (maintenance mode)\n
+4203cd9d	kernel/Kernel.kasm	1	yes	Usage: view NAME\n
+01df876f	kernel/Kernel.kasm	1	yes	VGA display
+c4d97270	kernel/Kernel.kasm	1	yes	VMM communication
+ddddb186	kernel/Kernel.kasm	1	yes	Video: 
+ae89cac3	kernel/Kernel.kasm	1	yes	Video: VGA text mode (no 32-bit VESA mode)\n
+b4104f0c	kernel/Kernel.kasm	1	yes	Virtualization
+88c36f56	kernel/Kernel.kasm	1	yes	Visible again: 
+33c2b391	kernel/Kernel.kasm	1	yes	With the floor as 250,000 points: 
+dc602f4a	kernel/Kernel.kasm	1	yes	Writing NinuxOS (16 MB) 
+000a35d6	kernel/Kernel.kasm	1	yes	Writing failed - the disk may be only partly written.\n
+666f93a7	kernel/Kernel.kasm	1	yes	Written to the serial log.\n
+4b0ae8b0	kernel/Kernel.kasm	1	yes	Wrong passphrase
+fc2066fe	kernel/Kernel.kasm	1	yes	Wrong password
+69ba2b58	kernel/Kernel.kasm	1	yes	X...........XX..........XoX.........XooX........XoooX.......XooooX......XoooooX.....XooooooX....XoooooooX...XooooooooX..XoooooooooX.XooooooXXXXXXoooXooX....XooXXooX....XoX..XooX...XX...XooX...X.....XooX........XooX.........XX...
+1d965527	kernel/Kernel.kasm	1	yes	YAXAY
+96cb592e	kernel/Kernel.kasm	1	log	[acpi] no FADT / \\_S5_: power-off falls back to emulator ports\n
+dfc0ba26	kernel/Kernel.kasm	1	log	[acpi] power-off ready (FADT + \\_S5_)\n
+9909a48d	kernel/Kernel.kasm	1	log	[ahci] command failed\n
+9c3cc1ee	kernel/Kernel.kasm	1	log	[ahci] the boot disk is on AHCI: the cabinet is writable there\n
+478ca055	kernel/Kernel.kasm	1	log	[ahci] the controller's registers are not mapped\n
+db8cb199	kernel/Kernel.kasm	1	log	[ata] read error\n
+1cbb1732	kernel/Kernel.kasm	1	log	[ata] write error\n
+39bdae53	kernel/Kernel.kasm	1	log	[boot] the desktop ran 10 s: it starts by itself next time\n
+1e28f9e5	kernel/Kernel.kasm	1	log	[build] compiled to native code: 
+9a5367fb	kernel/Kernel.kasm	1	log	[caps] refused: the object has no capability for API #
+65371a6e	kernel/Kernel.kasm	1	log	[chronos] an alarm rings\n
+f6fafd6f	kernel/Kernel.kasm	1	log	[ext] core 
+451a89fc	kernel/Kernel.kasm	1	log	[font] letters from the object 'font' (Latin + Cyrillic)\n
+e6d5c636	kernel/Kernel.kasm	1	log	[gate] refused: code the Sentinel has not verified does not run on the kernel's page tables\n
+54d55218	kernel/Kernel.kasm	1	log	[gpu] virtio-gpu start failed\n
+9c5fb3e0	kernel/Kernel.kasm	1	log	[gpu] virtio-gpu: scanout 0 shows resource 1\n
+9bbe6007	kernel/Kernel.kasm	1	log	[guard] a kernel table changed during 
+59f82ec3	kernel/Kernel.kasm	1	log	[kasm] on: 
+ebd00d59	kernel/Kernel.kasm	1	log	[kbd] layout: BG phonetic\n
+c36beae7	kernel/Kernel.kasm	1	log	[kbd] layout: EN\n
+b16b566e	kernel/Kernel.kasm	1	log	[lock] the screen is locked\n
+92c5242c	kernel/Kernel.kasm	1	log	[mux] a private copy of a called object for 
+801e6478	kernel/Kernel.kasm	1	log	[mux] a program was closed by kill\n
+6dd1f203	kernel/Kernel.kasm	1	log	[mux] a window was closed by its close box\n
+4ed37783	kernel/Kernel.kasm	1	log	[mux] free refused: that memory belongs to another program\n
+5e97997a	kernel/Kernel.kasm	1	log	[mux] multiplexer off\n
+87ed4726	kernel/Kernel.kasm	1	log	[mux] multiplexer on: the desktop is task 0\n
+ac2f70d8	kernel/Kernel.kasm	1	log	[mux] new task: 
+a3327331	kernel/Kernel.kasm	1	log	[mux] not enough memory - the desktop runs alone\n
+129d585b	kernel/Kernel.kasm	1	log	[mux] own memory + page tables for the new program at 
+e35f7fa6	kernel/Kernel.kasm	1	log	[mux] programs run on every core: 
+ab368647	kernel/Kernel.kasm	1	log	[mux] programs take turns on the first core only ('cores all' = every core)\n
+3873a24b	kernel/Kernel.kasm	1	log	[ninux] NinuxOS v2.9.59 kernel started\n
+63a9e70d	kernel/Kernel.kasm	1	log	[ninux] cabinet objects: 
+98b59cf0	kernel/Kernel.kasm	1	log	[ninux] interrupts off (polling)\n
+b978f558	kernel/Kernel.kasm	1	log	[ninux] interrupts on (timer 100 Hz, PS/2 IRQ 1/12)\n
+1fd19aea	kernel/Kernel.kasm	1	log	[ninux] maintenance mode ON\n
+396beb3b	kernel/Kernel.kasm	1	log	[ninux] maintenance mode off\n
+14b1625b	kernel/Kernel.kasm	1	log	[ninux] memory: 
+b9b71b4f	kernel/Kernel.kasm	1	log	[ninux] power off\n
+86be43a7	kernel/Kernel.kasm	1	log	[ninux] relocated 
+73e4fc3b	kernel/Kernel.kasm	1	log	[ninux] restart\n
+87396f36	kernel/Kernel.kasm	1	log	[ninux] run 
+0aa08147	kernel/Kernel.kasm	1	log	[ninux] video 
+970c3ae0	kernel/Kernel.kasm	1	log	[ninux] video: VGA text mode\n
+20db8106	kernel/Kernel.kasm	1	log	[nvme] NVMe SSD ready\n
+3d4314b9	kernel/Kernel.kasm	1	log	[nvme] its registers are above 4 GB: not mapped\n
+acb0db2d	kernel/Kernel.kasm	1	log	[nvme] no answer\n
+3d5059dd	kernel/Kernel.kasm	1	log	[nvme] the boot disk is the NVMe SSD: the cabinet is writable there\n
+2cf3b358	kernel/Kernel.kasm	1	log	[nvme] the controller did not start\n
+9ac6bab4	kernel/Kernel.kasm	1	log	[photon] started from the desktop\n
+c52f8afb	kernel/Kernel.kasm	1	log	[photon] test done\n
+9fffa3ef	kernel/Kernel.kasm	1	log	[program] stopped: 
+16aa604a	kernel/Kernel.kasm	1	log	[room] REFUSED (identity does not match the table): 
+eadab174	kernel/Kernel.kasm	1	log	[room] loaded on first use: 
+5cccd989	kernel/Kernel.kasm	1	log	[sentinel] refused to run a CHANGED system object\n
+62c5eabe	kernel/Kernel.kasm	1	log	[sentinel] system objects checked\n
+b4db4022	kernel/Kernel.kasm	1	log	[sgpu] bench done\n
+0541fb0d	kernel/Kernel.kasm	1	log	[sgpu] quarters = full: 
+2ba48297	kernel/Kernel.kasm	1	log	[sgpu] tiles = one core: 
+938e3011	kernel/Kernel.kasm	1	log	[shield] 1/5 GDT with user segments + TSS\n
+b7d48c4c	kernel/Kernel.kasm	1	log	[shield] 2/5 IDT gates 0x80 (API) and 0x81 (return)\n
+a4160d49	kernel/Kernel.kasm	1	log	[shield] 3/5 trampolines and user stack\n
+b4027f72	kernel/Kernel.kasm	1	log	[shield] 4/5 page tables: kernel below 1 MB is supervisor-only\n
+9cb0839b	kernel/Kernel.kasm	1	log	[shield] 5/5 self-test in ring 3\n
+4ac7e212	kernel/Kernel.kasm	1	log	[shield] ON\n
+9e52e414	kernel/Kernel.kasm	1	log	[shield] hello from ring 3: the API works through int 0x80\n
+1213389d	kernel/Kernel.kasm	1	log	[shield] object fault: 
+47982659	kernel/Kernel.kasm	1	log	[shield] off\n
+b8966415	kernel/Kernel.kasm	1	log	[shield] self-test failed - the shield stays off\n
+849a4b76	kernel/Kernel.kasm	1	log	[shield] setup failed (no memory)\n
+d5980e0b	kernel/Kernel.kasm	1	log	[shield] test: an object writes into the kernel...\n
+54883cc2	kernel/Kernel.kasm	1	log	[smp] no ACPI MADT: one core\n
+edf65dec	kernel/Kernel.kasm	1	log	[smp] no answer from the core with APIC id 
+65043e83	kernel/Kernel.kasm	1	log	[smp] no local APIC: one core\n
+cbb8315b	kernel/Kernel.kasm	1	log	[smp] the other cores did not finish in time: solo from now on (cores solo)\n
+75441c02	kernel/Kernel.kasm	1	log	[store] boot disk found: cabinet is writable in maintenance mode\n
+08d90878	kernel/Kernel.kasm	1	log	[store] cabinet compacted\n
+d91907ea	kernel/Kernel.kasm	1	log	[store] no ATA disk: read-only\n
+bdf21d07	kernel/Kernel.kasm	1	log	[store] restore_rect: a bad buffer was refused\n
+8de63ee0	kernel/Kernel.kasm	1	log	[store] the ATA disk is not the boot disk: read-only\n
+26cd055c	kernel/Kernel.kasm	1	log	[sysop] asks: 
+a0882628	kernel/Kernel.kasm	1	log	[sysop] wrong admin password\n
+7a6efc91	kernel/Kernel.kasm	1	log	[sysop] wrong passphrase\n
+035657d5	kernel/Kernel.kasm	1	log	[usb] Intel: USB 2 / 3 ports switched to xHCI\n
+e9f63cc2	kernel/Kernel.kasm	1	log	[usb] a device did not take an address\n
+52ac4e3d	kernel/Kernel.kasm	1	log	[usb] an endpoint stopped on an error: restarted\n
+8cb0b598	kernel/Kernel.kasm	1	log	[usb] could not set up the device's endpoint\n
+30be9c9a	kernel/Kernel.kasm	1	log	[usb] keyboard ready (boot protocol)\n
+e5ce7746	kernel/Kernel.kasm	1	log	[usb] mouse ready (boot protocol)\n
+d223eeeb	kernel/Kernel.kasm	1	log	[usb] no answer from the controller\n
+1452688b	kernel/Kernel.kasm	1	log	[usb] plugged in: set up\n
+678d5ede	kernel/Kernel.kasm	1	log	[usb] taken over from the BIOS\n
+abc47b09	kernel/Kernel.kasm	1	log	[usb] too many errors: device left alone\n
+ba70471d	kernel/Kernel.kasm	1	log	[usb] unplugged\n
+e71ab822	kernel/Kernel.kasm	1	log	[usb] xHCI controller running\n
+61a1f887	kernel/Kernel.kasm	1	yes	a USB 3 hub (its USB 2 half carries keyboards and mice)\n
+2cc826fc	kernel/Kernel.kasm	1	yes	a USB hub - its ports:\n
+88621ba0	kernel/Kernel.kasm	1	yes	a USB stick that did not answer\n
+c0751163	kernel/Kernel.kasm	1	yes	a WRONG administrator password was typed
+1e3385d9	kernel/Kernel.kasm	1	yes	a built-in function got the wrong kind of value
+ec15f219	kernel/Kernel.kasm	1	yes	a condition must be a number (compare texts with == or !=)
+2e21535a	kernel/Kernel.kasm	1	yes	a function is called but never defined
+1f6c459d	kernel/Kernel.kasm	1	yes	a function is called with the wrong number of arguments
+e9bce050	kernel/Kernel.kasm	1	yes	a list length can't be negative or huge
+8f64cd34	kernel/Kernel.kasm	1	yes	a name is longer than 23 letters
+3a6e133b	kernel/Kernel.kasm	1	yes	a name is used before it gets a value
+1d289275	kernel/Kernel.kasm	1	yes	a node (a NinuxOS machine)
+a742d737	kernel/Kernel.kasm	5	yes	a number is needed here
+4752d723	kernel/Kernel.kasm	1	yes	a phone sharing its network (USB tethering): 'net on' uses it\n
+7840a0ce	kernel/Kernel.kasm	1	yes	a retired MAINFRAME
+1955642b	kernel/Kernel.kasm	1	yes	a system object - the administrator password is needed
+d2b53442	kernel/Kernel.kasm	3	yes	a text is missing its closing quote
+e7182eeb	kernel/Kernel.kasm	1	yes	a variable changes its kind (number / text / list) - not compiled
+c42ed123	kernel/Kernel.kasm	1	yes	an index must be a number
+6f45d99c	kernel/Kernel.kasm	3	yes	at most 6 parameters
+ddc19e45	kernel/Kernel.kasm	1	yes	blocks nested too deeply
+816b617e	kernel/Kernel.kasm	1	yes	break / continue outside a loop
+aaa13e71	kernel/Kernel.kasm	1	yes	colors matrix | amber | paper | classic   - the shell's colour scheme (kept)\n
+6f1c8840	kernel/Kernel.kasm	1	yes	compiled lists hold numbers only
+b6417228	kernel/Kernel.kasm	1	yes	compiled, OUT OF DATE\n
+76a422e4	kernel/Kernel.kasm	1	yes	compiled, up to date\n
+093a3a07	kernel/Kernel.kasm	1	yes	data:Ed25519 seed of this machine (its key; Meta Net signs with it)
+5d8e6231	kernel/Kernel.kasm	1	yes	data:a drawer of the storage room - 63 more objects
+84317704	kernel/Kernel.kasm	1	yes	data:changes the administrator accepted, signed with this machine's key
+c7ad2c8e	kernel/Kernel.kasm	1	yes	data:this machine's identity (ID, parent, generation, role)
+53e497dc	kernel/Kernel.kasm	1	yes	data:what the virtio-gpu driver did: W/R register size value, C command arg size
+ebe704d3	kernel/Kernel.kasm	1	yes	data:x86-64 machine code, compiled inside NinuxOS by build
+db76d2a1	kernel/Kernel.kasm	1	yes	def only at the top of the program
+c60a3325	kernel/Kernel.kasm	1	yes	dicts are not compiled - run it in Studio
+e665ef1c	kernel/Kernel.kasm	1	yes	did not take an address\n
+36588778	kernel/Kernel.kasm	3	yes	division by zero
+5442e8d5	kernel/Kernel.kasm	1	yes	elif / else without an if
+fb1df28e	kernel/Kernel.kasm	1	yes	expand 32-byte k
+1ec0842a	kernel/Kernel.kasm	1	yes	expected '
+6e92a63e	kernel/Kernel.kasm	3	yes	expected an indented block after ':'
+e8a7ad35	kernel/Kernel.kasm	1	yes	for ... in needs range() or a list of numbers
+7f868968	kernel/Kernel.kasm	1	yes	fractions (floats, /) are not compiled yet - use //
+77a1d847	kernel/Kernel.kasm	1	yes	framebuffer (VESA)
+db6501d7	kernel/Kernel.kasm	1	yes	functions return numbers when compiled
+097bea3f	kernel/Kernel.kasm	1	yes	functions take numbers when compiled
+2288f55a	kernel/Kernel.kasm	1	yes	hardware (PCI, ACPI, NVMe, AHCI)
+8a74fdf6	kernel/Kernel.kasm	1	yes	host bridge
+b3dacbb6	kernel/Kernel.kasm	3	yes	index out of range
+79dc9241	kernel/Kernel.kasm	1	yes	its clock stands still\n
+cdfa91f9	kernel/Kernel.kasm	1	yes	its clock ticks: the GPU is awake and answers\n
+3bd8b7d8	kernel/Kernel.kasm	1	yes	keyboard ready\n
+ce825e81	kernel/Kernel.kasm	1	yes	made:build (the kernel's PyTon compiler)
+06e4c2cd	kernel/Kernel.kasm	1	yes	made:gpu trace save
+9de37230	kernel/Kernel.kasm	1	yes	maintenance mode switched on (the password was right)
+d9949a02	kernel/Kernel.kasm	1	yes	mem: free() of an invalid address 
+0439e9d3	kernel/Kernel.kasm	1	yes	mem: out of memory\n
+56db7612	kernel/Kernel.kasm	1	yes	memtest: 64 allocations written, checked and freed - OK\n
+19281d20	kernel/Kernel.kasm	1	yes	memtest: FAILED\n
+e99b6dff	kernel/Kernel.kasm	1	yes	methods (.append, .upper ...) are not compiled - run it in Studio
+fcc08777	kernel/Kernel.kasm	1	yes	mouse ready (boot protocol)\n
+28e0c04e	kernel/Kernel.kasm	1	yes	mouse ready (report protocol)\n
+c3d2972e	kernel/Kernel.kasm	1	yes	no configuration (descriptor not read)\n
+49c2e9a8	kernel/Kernel.kasm	1	yes	no footer 
+285820f6	kernel/Kernel.kasm	1	yes	no slot from the controller\n
+258a5cc0	kernel/Kernel.kasm	1	yes	none known (the first of its line, or made before clones were recorded)\n
+fb4389f8	kernel/Kernel.kasm	1	yes	not a keyboard / mouse\n
+bb73af0d	kernel/Kernel.kasm	1	yes	not compiled\n
+a4a6699e	kernel/Kernel.kasm	1	yes	not compiled - line 
+83c25d3a	kernel/Kernel.kasm	1	yes	not enough memory for the compiler
+c6520b86	kernel/Kernel.kasm	1	yes	not in the cabinet (deleted): 'recover LBA NAME'
+7b7e1fa3	kernel/Kernel.kasm	1	yes	not possible (no PAT).\n
+2612d43d	kernel/Kernel.kasm	1	yes	not used (virtio-gpu shows a RAM picture).\n
+ff52c4f3	kernel/Kernel.kasm	1	yes	only lists of numbers can be changed with [i] =
+eb9d8795	kernel/Kernel.kasm	1	yes	out of memory for a list
+02576e98	kernel/Kernel.kasm	1	yes	plain framebuffer (VESA)
+2e9f634a	kernel/Kernel.kasm	1	yes	print() is a statement here, not a value
+cb8b354f	kernel/Kernel.kasm	1	yes	print() of a whole list is not compiled
+a7ce8171	kernel/Kernel.kasm	1	yes	range() needs numbers
+edbdcd78	kernel/Kernel.kasm	1	yes	rate NAME N  (maint) - the object's rating: 0 (everybody), 7, 12, 16 or 18\n
+fae70fdc	kernel/Kernel.kasm	1	yes	recorded (clone family: docs/MAINFRAME.md)\n
+6df0f0d0	kernel/Kernel.kasm	1	yes	return outside a function
+4516db8a	kernel/Kernel.kasm	1	yes	screen [WIDTH HEIGHT | auto]  e.g. screen 1280 1024 (maint)\n
+0fb771a0	kernel/Kernel.kasm	1	yes	store (finding the disk)
+f94f59da	kernel/Kernel.kasm	1	yes	test object
+af7044ee	kernel/Kernel.kasm	1	yes	the program is too big
+76f6f873	kernel/Kernel.kasm	1	yes	the range() step must be a number like 2 or -1
+396c894c	kernel/Kernel.kasm	1	yes	the screen was locked
+7c57e71b	kernel/Kernel.kasm	1	yes	the screen was unlocked (the password was right)
+102aab29	kernel/Kernel.kasm	1	yes	the shell (since the last command)
+275623b3	kernel/Kernel.kasm	1	yes	these values can't be combined
+e58877da	kernel/Kernel.kasm	1	yes	this function is defined twice
+801dd9d4	kernel/Kernel.kasm	1	yes	this list has no value yet
+326ece6d	kernel/Kernel.kasm	1	yes	too many functions
+5d035699	kernel/Kernel.kasm	1	yes	too many variables
+f27aedab	kernel/Kernel.kasm	1	yes	too much text in the program
+394281b5	kernel/Kernel.kasm	1	yes	unexpected indent
+c7f4b004	kernel/Kernel.kasm	3	yes	unexpected text at the end of the line
+5b583cb7	kernel/Kernel.kasm	1	yes	up to date\n
+861fd60c	kernel/Kernel.kasm	1	yes	usage: COMMAND NAME [ARG]  (maint)\n
+7484aa29	kernel/Kernel.kasm	1	yes	usb boot
+45a8847d	kernel/Kernel.kasm	1	yes	usb stick
+9c5a391a	kernel/Kernel.kasm	1	yes	wc off
+3b313cb9	kernel/Kernel.kasm	1	yes	x86-64 processor
+43cd92f6	kernel/Kernel.kasm	1	yes	x87 floating point
+1795df34	kernel/New.kasm	1	yes	\nDone, in the free space of the disk: no partition, no line in the table. The first\nsector starts NinuxOS; on a disk that started another system a key pressed in the first\nthree seconds starts that one. (`install winboot`, typed here once it runs from that\ndisk, puts the old first sector back.)\n
+ea19fce4	kernel/New.kasm	1	yes	   <- a battery\n
+790d98f1	kernel/New.kasm	1	yes	   <- a device on I2C that speaks HID (touchpad, touch screen)\n
+619b7c33	kernel/New.kasm	1	yes	   <- the embedded controller\n
+94c4aa17	kernel/New.kasm	1	yes	   <- the lid\n
+163f88f0	kernel/New.kasm	1	yes	  EFI system     
+4f3feee2	kernel/New.kasm	1	yes	  Linux LVM      
+d6261f8b	kernel/New.kasm	1	yes	  Linux swap     
+1ea0cddb	kernel/New.kasm	1	yes	  Microsoft kept 
+3369ac6d	kernel/New.kasm	1	yes	  Windows data   
+4efa15f8	kernel/New.kasm	1	yes	  Windows rescue 
+e695a0dc	kernel/New.kasm	1	yes	  a PS/2 keyboard (PNP0303)                
+3179f190	kernel/New.kasm	1	yes	  a PS/2 mouse or touchpad (PNP0F13)       
+5030cb51	kernel/New.kasm	1	yes	  a PS/2 mouse, the older name (PNP0F03)   
+dfeea3ce	kernel/New.kasm	1	yes	  a battery (PNP0C0A)                      
+6697fe17	kernel/New.kasm	1	yes	  a lid (PNP0C0D)                          
+af715d2c	kernel/New.kasm	1	yes	  a touchpad or screen on I2C (PNP0C50)    
+32b64898	kernel/New.kasm	1	yes	  an embedded controller (PNP0C09)         
+7dc39916	kernel/New.kasm	1	yes	  another kind        
+f3a5a116	kernel/New.kasm	1	yes	  from sector 
+b79b39a1	kernel/New.kasm	1	yes	 KB of the 32768 KB of the pool. backup get N brings one back.\n
+f6b709e2	kernel/New.kasm	1	yes	 names said. (`acpi` alone: which of the ones NinuxOS has no driver for are there.)\n
+5d85bb53	kernel/New.kasm	1	yes	 saves are kept, in 
+0afb5be1	kernel/New.kasm	1	yes	'  Windows recovery    
+2f5586f3	kernel/New.kasm	1	yes	(For this session. In maintenance mode - 'maint' - it is kept.)\n
+a599d9f0	kernel/New.kasm	1	yes	Brought back as it was saved: 
+4a9768fa	kernel/New.kasm	1	yes	FREE
+97dea652	kernel/New.kasm	1	yes	NXFREE
+37ac8edc	kernel/New.kasm	1	yes	No ACPI tables were found on this machine.\n
+1295a784	kernel/New.kasm	1	yes	No backup pool here: no disk that can be written, or it is smaller than 64 MB.\n
+e9f2f5a0	kernel/New.kasm	1	yes	No kept program has that number.\n
+ac7d9088	kernel/New.kasm	1	yes	No programs are kept. Leave the desktop with programs open and they wait here.\n
+1a701acd	kernel/New.kasm	1	yes	No save has that number (or it could not be read).\n
+1e4ba8a0	kernel/New.kasm	1	yes	Starting the desk (ESC: the shell) ...\n
+bb9ff213	kernel/New.kasm	1	yes	Staying in the shell. The Windows key pressed twice goes to the desk.\n
+f4ab65cc	kernel/New.kasm	1	yes	That disk starts NinuxOS from its free space already (install N FREE was done on it).\nStart it, type `install winboot` there, and then install anew.\n
+55a9f6c0	kernel/New.kasm	1	yes	The backup pool is empty.\n
+d0efe111	kernel/New.kasm	1	yes	The devices this machine describes in ACPI (their path, the name each gives itself):\n
+a988ae1c	kernel/New.kasm	1	yes	The disk could not be read.\n
+cb7e5a9a	kernel/New.kasm	1	yes	The first sector is the loader of `install N FREE`, but the old one kept before the\nsystem cannot be read or is not a first sector - nothing is changed.\n
+15a0d631	kernel/New.kasm	1	yes	The first sector starts the other system again, as before `install N FREE`.\nNinuxOS still lies in the free space; `install N FREE` from a stick starts it again.\n
+db9dd267	kernel/New.kasm	1	yes	The keyboard is off the screen.\n
+8f8c6e31	kernel/New.kasm	1	yes	The keyboard is on the screen: click the keys. 'keyboard' again takes it away.\n
+7a2573af	kernel/New.kasm	1	yes	The object `
+6315a11f	kernel/New.kasm	1	yes	The table of this disk is GPT:\n
+1d769d07	kernel/New.kasm	1	yes	The table of this disk is MBR:\n
+eced0a06	kernel/New.kasm	1	yes	They wait until the desktop is started again. tasks close N closes one.\n
+389f0b83	kernel/New.kasm	1	yes	This disk has no table of partitions.\n
+281d8319	kernel/New.kasm	1	yes	Usage: backup | backup get N | backup clear\n
+bee845e4	kernel/New.kasm	1	yes	Usage: desk NAME   runs the object NAME as the desktop ('desktop' runs the usual one)\n
+fdef83f0	kernel/New.kasm	1	yes	Usage: tasks | tasks close N   (N = the number tasks shows)\n
+2fb5294b	kernel/New.kasm	1	yes	What this machine says it has (ACPI, the DSDT of 
+32585b5e	kernel/New.kasm	1	log	[mux] the desktop was left: the programs that run are kept\n
+cf1f57b5	kernel/New.kasm	1	log	[mux] the kept programs are taken up again\n
+2ebdcfbd	kernel/New.kasm	1	log	[shield] a program the Sentinel does not know asked for power, a service of the extension or another program: refused\n
+dd4114a5	kernel/New.kasm	1	yes	` (a part of the system written in PyTon) is not in the cabinet, or the Sentinel does not know it.\n
+9e9bca92	kernel/New.kasm	1	yes	`files` reads that partition now (FAT32, NTFS, exFAT, ext): files, files cd NAME, files get NAME.\n`lolz off` gives it the USB stick back.\n
+93c29aa9	kernel/New.kasm	1	yes	`files` reads the USB stick again.\n
+b43555d0	kernel/New.kasm	2	yes	battery brief
+1d1f2ae9	kernel/New.kasm	1	yes	import PATH   a file of the other stick (or of the partition `lolz P` chose) comes in:\n              NAME.py as the object NAME (type:script), which `build NAME` compiles; any other file as it is.\n              The path is counted from the top: import docs/prog.py\n
+e0134ae4	kernel/New.kasm	1	yes	lolz P     partition P of the list `parts` showed last is what `files` reads\nlolz off   the USB stick again\n
+2a8dac07	kernel/New.kasm	1	yes	not named\n
+a33714e3	kernel/New.kasm	1	yes	parts [N]: no SATA disk N here (`install` alone says which there are; NVMe is not read yet).\n
+12c28a86	kernel/New.kasm	1	yes	  NinuxOS             
+c6e38f19	kernel/New.kasm	1	yes	Ћ  Linux LVM           
+8f2e0bef	kernel/New.kasm	1	yes	п  EFI system          
+632f38bf	kernel/New.kasm	1	yes	ѓ  Linux               
+7a28a3f3	kernel/New.kasm	1	yes	‚  Linux swap          
+64c939c6	kernel/suits/Network.kasm	1	yes	  Meta Net key 
+0e962537	kernel/suits/Network.kasm	1	yes	  answer in 
+713d918e	kernel/suits/Network.kasm	1	yes	  frames in 
+d781d8e3	kernel/suits/Network.kasm	1	yes	  no answer\n
+5f99c172	kernel/suits/Network.kasm	1	yes	). Is 'USB tethering' on in its settings?\n
+02ac4ab7	kernel/suits/Network.kasm	1	yes	, answers given 
+695fa6b5	kernel/suits/Network.kasm	1	yes	, gateway 
+4c2291f4	kernel/suits/Network.kasm	1	yes	, mask 
+6e10d91b	kernel/suits/Network.kasm	1	yes	, objects received 
+53f0e5aa	kernel/suits/Network.kasm	1	yes	, out 
+8445c051	kernel/suits/Network.kasm	1	yes	Broadcast to 
+fd701825	kernel/suits/Network.kasm	1	yes	Done. 'share' lists what this machine gives out.\n
+57d072d4	kernel/suits/Network.kasm	1	yes	Inbox closed: only machines we subscribed to may send here.\n
+5704993a	kernel/suits/Network.kasm	1	yes	Inbox open: anyone may send (transfer) public objects here.\n
+9cd52252	kernel/suits/Network.kasm	1	yes	Meta Net: not serving.\n
+aa097d50	kernel/suits/Network.kasm	1	yes	Meta Net: serving public objects (pages, styles, images, texts) on port 7070.\n
+3eb2fe94	kernel/suits/Network.kasm	1	yes	Network card on. Asking for an address (DHCP)...\n
+909b418a	kernel/suits/Network.kasm	1	yes	Network: e1000, MAC 
+7da2ba6c	kernel/suits/Network.kasm	1	yes	Network: through the phone (USB tethering).\n
+cdb2d250	kernel/suits/Network.kasm	1	yes	No DHCP answer. Set one: net ip A.B.C.D [MASK [GATEWAY]]\n
+d4a580c6	kernel/suits/Network.kasm	1	yes	No answer in time.\n
+4c047cb0	kernel/suits/Network.kasm	1	yes	No connection (is 'serve on' there?).\n
+163f8fa3	kernel/suits/Network.kasm	1	yes	No network card found (Intel e1000 family).\n
+851e6f7f	kernel/suits/Network.kasm	1	yes	No object of that name here.\n
+23d6c59d	kernel/suits/Network.kasm	1	yes	Not kept: an object of that name exists and is a program or the system's. Use: get IP NAME AS\n
+e4ca1b86	kernel/suits/Network.kasm	1	yes	Not kept: the disk could not be written.\n
+34ebc4c8	kernel/suits/Network.kasm	1	yes	Only pages, styles, images and texts can travel.\n
+f9c2d8c7	kernel/suits/Network.kasm	1	yes	REFUSED: not a public data object.\n
+ead45137	kernel/suits/Network.kasm	1	yes	REFUSED: that address has a different key than before.\n
+1610d770	kernel/suits/Network.kasm	1	yes	REFUSED: the data was changed on the way (HMAC).\n
+c712f2d1	kernel/suits/Network.kasm	1	yes	REFUSED: the signature does not match.\n
+651fa6e8	kernel/suits/Network.kasm	1	yes	Received, checked (signature, HMAC, a data object) and kept as '
+9c6ac0ee	kernel/suits/Network.kasm	1	yes	Refused there: they don't take objects from us (send: 'serve inbox'; broadcast: they subscribe).\n
+18c94fc7	kernel/suits/Network.kasm	1	yes	Sent, and kept there.\n
+5337a90e	kernel/suits/Network.kasm	1	yes	Shared (the public directory):\n
+758ef9d8	kernel/suits/Network.kasm	1	yes	Subscribed: what they broadcast comes here.\n
+5e3133fe	kernel/suits/Network.kasm	1	yes	That address does not answer (ARP).\n
+a00f8aa4	kernel/suits/Network.kasm	1	yes	That object is not shared there (only shared pages, styles, images, texts travel).\n
+474c561d	kernel/suits/Network.kasm	1	yes	The answer was cut short.\n
+f3232d81	kernel/suits/Network.kasm	1	yes	The network is off: net on\n
+9ed35961	kernel/suits/Network.kasm	1	yes	The phone is there but did not start (step 
+2643f779	kernel/suits/Network.kasm	1	yes	Their public directory:\n
+34fd3bd1	kernel/suits/Network.kasm	1	yes	There is no object of that name there.\n
+097be92d	kernel/suits/Network.kasm	1	yes	Too big for Meta Net (60 KB at most).\n
+82bea5dc	kernel/suits/Network.kasm	1	yes	Unsubscribed.\n
+91b4279b	kernel/suits/Network.kasm	1	log	[mnet] asked: 
+83f6e0f0	kernel/suits/Network.kasm	1	yes	broadcast NAME  - send it to everyone who subscribed here\n
+2cde3f08	kernel/suits/Network.kasm	1	yes	data:Ed25519 seed of this machine (Meta Net)
+ad7b6c9b	kernel/suits/Network.kasm	1	yes	data:the public directory (Meta Net)
+7f41f0d7	kernel/suits/Network.kasm	1	yes	get A.B.C.D NAME [AS]  - fetch a public object from another NinuxOS\n
+d06c032c	kernel/suits/Network.kasm	1	yes	look A.B.C.D\n
+bfa1881f	kernel/suits/Network.kasm	1	yes	net [on | ip A.B.C.D [MASK [GATEWAY]]]  - on = the card + DHCP\n
+f83db8fb	kernel/suits/Network.kasm	1	yes	ping A.B.C.D\n
+43a2e073	kernel/suits/Network.kasm	1	yes	send A.B.C.D NAME  - transfer a page / style / image / text there\n
+fd8e443d	kernel/suits/Network.kasm	1	yes	subscribe A.B.C.D  /  unsubscribe A.B.C.D\n
+aa8629d1	kernel/suits/Puffer.kasm	1	yes	 MB. EVERYTHING on it will be lost.\n  puffer GO     a fresh NinuxOS: the system only - nothing of yours goes along\n  puffer CLONE  this machine as it is: ALL YOUR OBJECTS and the administrator\n
+c1abeb77	kernel/suits/Puffer.kasm	1	yes	A USB stick is in: 
+1f893533	kernel/suits/Puffer.kasm	2	yes	CLONE
+c4b540a9	kernel/suits/Puffer.kasm	1	yes	Done. The stick starts NinuxOS on another PC; there: 'install', or 'update' on a\nPC that already has an older NinuxOS. It is this machine's child ('whoami').\n
+9593c930	kernel/suits/Puffer.kasm	1	yes	Enter = back to the desktop 
+3185c2ef	kernel/suits/Puffer.kasm	5	yes	KASM
+2724ed13	kernel/suits/Puffer.kasm	1	yes	Puffer - a pen drive that starts NinuxOS\n\n
+09e40d20	kernel/suits/Puffer.kasm	1	yes	Puffer: NinuxOS was started from the USB stick itself, so the stick can't be\nrewritten. Start from the disk ('install' puts the system there), then run Puffer.\n
+78a528f0	kernel/suits/Puffer.kasm	1	yes	Puffer: no USB stick answers. Plug one in (16 MB or more) and try again.\n
+2711d217	kernel/suits/Puffer.kasm	1	yes	Puffer: that stick is smaller than 16 MB.\n
+b6d6bc21	kernel/suits/Puffer.kasm	1	yes	Puffer: the disk can't be read back, so a fresh copy can't be made. CLONE still works.\n
+6ac19351	kernel/suits/Puffer.kasm	1	yes	Puffer: the stick could not be written or read back. Try again, or another stick.\n
+369229ea	kernel/suits/Puffer.kasm	1	yes	Puffer: this start kept no copy of the system and the disk can't be read.\n
+c1c115b7	kernel/suits/Puffer.kasm	1	yes	Type GO or CLONE and Enter to write the stick - or only Enter to go back: 
+d4689210	kernel/suits/Puffer.kasm	1	yes	Writing the stick (a dot per MB) 
+58b5b7ee	kernel/suits/Puffer.kasm	1	yes	password's fingerprint go onto the stick - only for yourself\n
+ff76e579	kernel/suits/Sound.kasm	2	yes	Intel HD Audio
+6b8e57b7	kernel/suits/Sound.kasm	2	yes	No sound device found (HD Audio or AC'97).\n
+08b34048	kernel/suits/Sound.kasm	2	yes	No such object.\n
+c0af8d08	kernel/suits/Sound.kasm	2	yes	Playing.\n
+5584053d	kernel/suits/Sound.kasm	2	yes	Sound: 
+4b9b4ae4	kernel/suits/Sound.kasm	2	yes	That WAV can't be played yet: it must be 48000 Hz, 16 bits, stereo, not compressed.\n
+9caa58cc	kernel/suits/Tools.kasm	1	yes	   (no object here says  meta:  in its META yet)\n
+34457046	kernel/suits/Tools.kasm	1	yes	   opens what is rated up to 
+bab55809	kernel/suits/Tools.kasm	1	yes	  ('update back' in maintenance mode brings it back).\n
+a46c1c74	kernel/suits/Tools.kasm	1	yes	  (nothing here)\n
+66952b39	kernel/suits/Tools.kasm	1	yes	  - NOT written (no intact copy on the stick)
+96dd2b7f	kernel/suits/Tools.kasm	1	yes	  - NOT written (no memory)
+ba1d71ac	kernel/suits/Tools.kasm	1	yes	  - NOT written (no room on the disk / in the cabinet)
+06da7dea	kernel/suits/Tools.kasm	1	yes	  - NOT written (the disk refused)
+28d6e93b	kernel/suits/Tools.kasm	1	yes	  - written
+a8b66cb3	kernel/suits/Tools.kasm	1	yes	  1 processor     
+12aa0b21	kernel/suits/Tools.kasm	1	yes	  1: reset (FA AA = it is well)\n
+c9aa39a1	kernel/suits/Tools.kasm	1	yes	  2 memory copy   
+dce433fb	kernel/suits/Tools.kasm	1	yes	  2: send (FA = heard)\n
+da80f062	kernel/suits/Tools.kasm	1	yes	  3 SHA-256       
+fcac0b8f	kernel/suits/Tools.kasm	1	yes	  4 screen fill   
+d3a1ad51	kernel/suits/Tools.kasm	1	yes	  4: code set 2\n
+198bd7f8	kernel/suits/Tools.kasm	1	yes	  5 text          
+f0a80b00	kernel/suits/Tools.kasm	1	yes	  5: code set 1\n
+a2fb5709	kernel/suits/Tools.kasm	1	yes	  6 disk read     
+8a33909f	kernel/suits/Tools.kasm	1	yes	  7 one core      
+2eb3fedf	kernel/suits/Tools.kasm	1	yes	  8 shared work   
+1ecc5c26	kernel/suits/Tools.kasm	1	yes	  MOUSE side\n
+ade6db79	kernel/suits/Tools.kasm	1	yes	  changed  the kernel
+fa062276	kernel/suits/Tools.kasm	1	yes	  controller settings 
+f3a18e15	kernel/suits/Tools.kasm	1	yes	  the controller did not give its settings\n
+ecf9b5bc	kernel/suits/Tools.kasm	1	yes	 (of those kept) does not fit the one before it - a line was changed or removed.\n
+3e3863d1	kernel/suits/Tools.kasm	1	yes	 (translate ON)\n
+cf3f71b2	kernel/suits/Tools.kasm	1	yes	 (translate off)\n
+a3204cb3	kernel/suits/Tools.kasm	1	yes	 - its size differs from the place this disk keeps for it: that needs\n           one last 'install' (builds since v2.9.11 keep the same place).\n
+49c0a5c1	kernel/suits/Tools.kasm	1	yes	 - what was made since that update will be gone ... 
+b76b4430	kernel/suits/Tools.kasm	1	yes	 frames / s\n
+02fc614f	kernel/suits/Tools.kasm	1	yes	 lines / s\n
+f0149b07	kernel/suits/Tools.kasm	1	yes	 million loops / s\n
+c32ba982	kernel/suits/Tools.kasm	1	yes	 ms (less is better)\n
+09a0542b	kernel/suits/Tools.kasm	1	yes	 records kept (
+7499fa5f	kernel/suits/Tools.kasm	1	yes	 the same, 
+b6a160af	kernel/suits/Tools.kasm	1	yes	 written since the first). The last ones:\n
+41ebe26b	kernel/suits/Tools.kasm	2	yes	' (type:
+97385b90	kernel/suits/Tools.kasm	1	yes	). It has an icon on the desktop.\n
+a73914c7	kernel/suits/Tools.kasm	1	yes	A backup is kept on this disk: 
+9896018a	kernel/suits/Tools.kasm	1	yes	A number and Enter starts it - only Enter goes back: 
+d05287e0	kernel/suits/Tools.kasm	1	yes	A person's password
+c9b2917d	kernel/suits/Tools.kasm	1	yes	At the screen now: 
+bc7f93e5	kernel/suits/Tools.kasm	1	yes	BROKEN: record 
+9bce6e43	kernel/suits/Tools.kasm	1	yes	BURN
+9eb707f4	kernel/suits/Tools.kasm	1	yes	BURN is only for a system that was uprooted (`uproot GO` first).\n
+21a92ae9	kernel/suits/Tools.kasm	1	yes	BURNED: the objects are gone, this is a fresh machine
+b7410816	kernel/suits/Tools.kasm	1	yes	Bringing back 
+b0254782	kernel/suits/Tools.kasm	2	yes	Brought in as the object '
+43ee2217	kernel/suits/Tools.kasm	1	yes	Burning: your objects are removed and written over with zeros ...\n
+da644763	kernel/suits/Tools.kasm	1	yes	Done. Now: restart\n
+1411579b	kernel/suits/Tools.kasm	1	yes	Done. This machine is a fresh one: a new identity at the next start, no password.\nIt restarts now.\n
+62c5c79b	kernel/suits/Tools.kasm	1	yes	Done: no password, every switch as new. It restarts now.\n
+58912a42	kernel/suits/Tools.kasm	1	yes	Every record fits the one before it: the chain is unbroken.\n
+cc069309	kernel/suits/Tools.kasm	1	yes	FORCE
+442649a3	kernel/suits/Tools.kasm	1	yes	First a backup of the system as it is now (the last sectors of the disk) ... 
+8535bb87	kernel/suits/Tools.kasm	1	yes	Five people are known by now: `user del NAME` first.\n
+d0256c56	kernel/suits/Tools.kasm	1	yes	If the lines above say it was written: take the stick out and start from the disk.\nThen the stick is a second copy of the same machine: keep it put away, or `puffer GO` over it.\n
+f8edd9f7	kernel/suits/Tools.kasm	1	yes	Kept. With `login on` the start asks who it is.\n
+11e84eb0	kernel/suits/Tools.kasm	1	yes	Lines 7 and 8 alike = shared work is not shared (see 'cores'). Also: sgpu bench, sgpu ptest.\n
+380d23f9	kernel/suits/Tools.kasm	1	yes	META - full-screen programs on this machine\n\n
+ff264770	kernel/suits/Tools.kasm	1	yes	META needs the graphics screen.\n
+fe5a92e1	kernel/suits/Tools.kasm	1	yes	Measuring - about 8 seconds, the screen will flicker ...\n
+8e48f1ca	kernel/suits/Tools.kasm	1	yes	NinuxOS - who is it?
+33fb5c54	kernel/suits/Tools.kasm	1	yes	No backup of an earlier system is kept on this disk.\n
+c3d7583d	kernel/suits/Tools.kasm	1	yes	Not everything could be written - the old Sentinel list stays, so 'update GO' can be\nrun again. 'sentinel' shows the state of every object.\n
+f2d9b550	kernel/suits/Tools.kasm	1	yes	Nothing was written. To update WITHOUT a backup:  update FORCE\n
+409266b3	kernel/suits/Tools.kasm	1	yes	Nothing was written. To update: maint, then  update GO\n
+65e3f6c2	kernel/suits/Tools.kasm	1	yes	On that partition (FAT32), this folder:\n
+36741184	kernel/suits/Tools.kasm	1	yes	On the USB stick (FAT32), this folder:\n
+6f3c13ea	kernel/suits/Tools.kasm	1	yes	On the stick, compared with this disk:\n
+cbc1e6b9	kernel/suits/Tools.kasm	1	yes	Once more, to be sure:
+a405e5b9	kernel/suits/Tools.kasm	1	yes	Press keys on the BUILT-IN keyboard: every byte it sends is shown here.\nOn the USB keyboard: 1 reset it  2 tell it to send  3 flip 'translate'\n  4 code set 2  5 code set 1  ESC end (or a minute). Nothing shown = it is silent.\n
+207f925e	kernel/suits/Tools.kasm	1	yes	Refreshing: what you made and set is taken away ...\n
+0b332c61	kernel/suits/Tools.kasm	1	yes	THIS SYSTEM WAS UPROOTED: it lives on from the stick (or where that was rooted).\nIt is sealed: the desktop and programs do not start here. Two ways on (after `maint`):\n  root here     the stick was lost - this is the living system again\n  uproot BURN   the move went well - everything of yours here is wiped, a fresh machine\n\n
+21cbcc53	kernel/suits/Tools.kasm	1	yes	That person is no longer known.\n
+adcd8c0e	kernel/suits/Tools.kasm	1	yes	The backup made before this update was started is kept as it is.\n
+3be97852	kernel/suits/Tools.kasm	1	yes	The chain: 
+6bdf7ded	kernel/suits/Tools.kasm	1	yes	The kernel first (read from the stick, checked, written, read back) ... 
+3604c489	kernel/suits/Tools.kasm	1	yes	The new Sentinel list could not be written.\n
+3a05accc	kernel/suits/Tools.kasm	1	yes	The password for this person:
+2c448596	kernel/suits/Tools.kasm	1	yes	The people this machine knows:\n
+77f10054	kernel/suits/Tools.kasm	1	yes	The quick brown fox jumps over the lazy dog - 0123456789 !?
+5e41fd92	kernel/suits/Tools.kasm	1	yes	The screen was kept as the picture 
+70e79a4f	kernel/suits/Tools.kasm	1	yes	The stick was not written (see above): nothing moved, this is still the living system.\n
+593f6e63	kernel/suits/Tools.kasm	1	yes	The two passwords were not the same: nothing was changed.\n
+2186bdd9	kernel/suits/Tools.kasm	1	yes	This disk already has everything that is on the stick.\n
+631eb57c	kernel/suits/Tools.kasm	1	yes	This is the living system again.\n
+9a7c98c2	kernel/suits/Tools.kasm	1	yes	This system runs from a stick: it is already uprooted - `root` puts it down on a disk.\n
+84509a18	kernel/suits/Tools.kasm	1	yes	This system was UPROOTED: it lives on from the stick (or where that was rooted).\nIf the stick was lost: `root here` (maint) makes this one the living system again.\n
+3292048e	kernel/suits/Tools.kasm	1	yes	UPROOTED: this system lives on the stick now
+2edf1077	kernel/suits/Tools.kasm	1	yes	Uprooted. The stick is this machine now. Start the other machine from it and type `root`.\nThis one is SEALED from now: no desktop, no programs. When the other machine runs:\n`uproot BURN` here wipes it to a fresh system. If the stick is lost: `root here`.\n
+a2513b65	kernel/suits/Tools.kasm	1	yes	Welcome, 
+35340d53	kernel/suits/Tools.kasm	2	yes	Your name:
+24b06c4e	kernel/suits/Tools.kasm	1	yes	Your password:
+fabe93d3	kernel/suits/Tools.kasm	1	log	[bench] NinuxOS performance:\n
+39719c77	kernel/suits/Tools.kasm	1	log	[meta] a program's open socket, full screen\n
+77f6e196	kernel/suits/Tools.kasm	1	log	[meta] the Photon engine\n
+43b42b15	kernel/suits/Tools.kasm	1	log	[shot] not enough memory for the picture.\n
+70e7c404	kernel/suits/Tools.kasm	1	log	[shot] the picture could not be written (the cabinet is full?).\n
+223f4a65	kernel/suits/Tools.kasm	1	log	[shot] the screen was kept as 
+7d995169	kernel/suits/Tools.kasm	1	log	[shot] there are 99 pictures already: delete some (shot1 ...).\n
+d022ab25	kernel/suits/Tools.kasm	1	log	[shot] there is no graphics screen to keep.\n
+3f96fca7	kernel/suits/Tools.kasm	1	yes	`root` is typed on the machine that was started from the uprooted stick.\n(Here: `root here` says the stick was lost and this is the living system again.)\n
+52450467	kernel/suits/Tools.kasm	1	yes	a WRONG password at the login
+18eb9df8	kernel/suits/Tools.kasm	1	yes	build refresh keep media      back to a new build's state; your pictures, sounds, texts, pages stay\nbuild refresh discard media   the same, and they go too                     (both: maint)\n
+7b62ad52	kernel/suits/Tools.kasm	1	yes	build refresh: back to how a new build starts
+95203112	kernel/suits/Tools.kasm	1	yes	data:a file brought in from a USB stick (files get)
+c1bbc416	kernel/suits/Tools.kasm	1	yes	data:a picture of the screen (PrtSc)
+4caea012	kernel/suits/Tools.kasm	1	yes	data:the people this machine knows
+7b7dff6b	kernel/suits/Tools.kasm	1	yes	data:the system's chained record (see `chain`)
+15b416c6	kernel/suits/Tools.kasm	1	yes	discard media
+9af8d914	kernel/suits/Tools.kasm	1	yes	done. Restarting.\n
+cd0044cf	kernel/suits/Tools.kasm	1	yes	files             what is in the stick's folder\nfiles cd NAME     into a folder (.. = back, / = the top)\nfiles get NAME    the file comes into the cabinet as an object\n
+f7e957b8	kernel/suits/Tools.kasm	1	yes	files cd NAME = into a folder, files get NAME = bring a file in.\n
+16619ddf	kernel/suits/Tools.kasm	1	yes	files: no USB stick answers. Plug one in and try again.\n
+9cc29746	kernel/suits/Tools.kasm	1	yes	files: no room for it on the disk or in the cabinet.\n
+a34c773f	kernel/suits/Tools.kasm	1	yes	files: no such name in this folder (type it as the list shows it).\n
+64058928	kernel/suits/Tools.kasm	1	yes	files: not enough memory.\n
+15be0638	kernel/suits/Tools.kasm	1	yes	files: that file is bigger than 8 MB - too big to become an object for now.\n
+562f1bb9	kernel/suits/Tools.kasm	1	yes	files: that file is empty.\n
+ce3555a6	kernel/suits/Tools.kasm	1	yes	files: that is a file, not a folder (files get NAME brings it in).\n
+a4b247b8	kernel/suits/Tools.kasm	1	yes	files: that is a folder (files cd NAME goes into it).\n
+ee25d336	kernel/suits/Tools.kasm	1	yes	files: the object could not be written.\n
+14938761	kernel/suits/Tools.kasm	1	yes	files: the stick could not be read.\n
+f27f28ec	kernel/suits/Tools.kasm	1	yes	files: this stick is NTFS (Windows). Only FAT32 is read for now.\n
+e80331f8	kernel/suits/Tools.kasm	1	yes	files: this stick is exFAT. Only FAT32 is read for now - exFAT is next.\n
+b899e004	kernel/suits/Tools.kasm	1	yes	files: this stick is not FAT32 (the usual format of pen drives). Linux (ext4) and\nMac (APFS / HFS+) formats, and a NinuxOS stick itself, can't be read yet.\n
+11661d3f	kernel/suits/Tools.kasm	1	yes	kbd: ended. If a number made the built-in keys type, tell which one.\n
+96bd5278	kernel/suits/Tools.kasm	1	yes	keep media
+ce0ccc53	kernel/suits/Tools.kasm	1	yes	root N ERASE  = this system down onto disk N, the whole disk (everything on it is lost)\nroot N BESIDE = next to what is there. It stays the same machine: identity, key, objects.\n
+61398266	kernel/suits/Tools.kasm	1	yes	rooted here again: this one is the living system
+5cbc3dbb	kernel/suits/Tools.kasm	1	yes	rooting down from the stick onto a disk
+a3e425ee	kernel/suits/Tools.kasm	1	yes	somebody logged in at the start
+d2f642f6	kernel/suits/Tools.kasm	1	yes	the system started
+f5b1ca51	kernel/suits/Tools.kasm	1	yes	update GO: the system is being replaced from a stick
+1df0f5c7	kernel/suits/Tools.kasm	1	yes	update: NinuxOS was started from the USB stick itself. Start it from its own disk,\nthen plug the stick in (or use 'install' for a fresh copy).\n
+315e259c	kernel/suits/Tools.kasm	1	yes	update: THE DISK DID NOT TAKE THE BACKUP. DO NOT RESTART: run 'update back' again.\n
+e835102a	kernel/suits/Tools.kasm	1	yes	update: THE DISK DID NOT TAKE THE KERNEL (written twice). The kernel on the disk may\nbe incomplete: DO NOT RESTART. Run 'update GO' again; if it fails again, 'install'.\n
+5f8a5c16	kernel/suits/Tools.kasm	1	yes	update: no USB stick answers. Plug in the stick with the new disk.img and try again.\n
+4bd3bd01	kernel/suits/Tools.kasm	1	yes	update: no disk here that can be written.\n
+70d99250	kernel/suits/Tools.kasm	1	yes	update: not enough memory for the backup.\n
+1b53880f	kernel/suits/Tools.kasm	1	yes	update: not enough memory for the kernel. Nothing was written.\n
+ee2ecbec	kernel/suits/Tools.kasm	1	yes	update: not enough memory.\n
+2c504f0a	kernel/suits/Tools.kasm	1	yes	update: that stick does not hold a NinuxOS image (write disk.img to it in DD mode).\n
+52099894	kernel/suits/Tools.kasm	1	yes	update: the backup could not be read or written.\n
+bdd9612d	kernel/suits/Tools.kasm	1	yes	update: the backup on this disk is damaged (its check does not match) - not used.\n
+ec04157e	kernel/suits/Tools.kasm	1	yes	update: the image on the stick has no Sentinel list - it is older than v2.9.1.\n
+6c1f32e1	kernel/suits/Tools.kasm	1	yes	update: the kernel could not be READ from the stick (3 tries a piece). Nothing was\nwritten. Try again, or another USB port.\n
+c868cdcd	kernel/suits/Tools.kasm	1	yes	update: the kernel on the stick does not fit the place this disk keeps for it, so\nnothing was written. This disk needs one last 'install' (from v2.9.11 on, it fits).\n
+dc2bd84d	kernel/suits/Tools.kasm	1	yes	update: the kernel read from the stick is not the one its list signs (read twice).\nNothing was written. Write disk.img to the stick again.\n
+c9fc7704	kernel/suits/Tools.kasm	1	yes	update: the list on the stick is not signed by this system's build key - refused.\n
+8a236f73	kernel/suits/Tools.kasm	1	yes	update: the stick could not be read.\n
+7f0946c9	kernel/suits/Tools.kasm	1	yes	update: the system on this disk is bigger than 32 MB - no backup can be made.\n
+e44c3fd2	kernel/suits/Tools.kasm	1	yes	update: this disk (or partition) has no room at its end for a backup.\n
+2fb0179a	kernel/suits/Tools.kasm	1	yes	uproot GO (maint) moves this system - the kernel, every object, the passwords, its identity\nand its key - onto the USB stick that is in. EVERYTHING on the stick is lost. Unlike\n`puffer CLONE` the stick is not a child: it IS this machine. Start the other machine from\nit and type `root` there. This machine stays as it was, marked as uprooted.\n
+7f6a6fa9	kernel/suits/Tools.kasm	1	yes	uprooting failed: nothing moved
+c7ca636a	kernel/suits/Tools.kasm	1	yes	uprooting: this system goes onto a stick
+40d04c97	kernel/suits/Tools.kasm	1	yes	user add NAME LEVEL   (maint; LEVEL = 18, 16, 12, 7 or 0)     user del NAME     login on | off\n
+f95c0e76	kernel/suits/Tuner.kasm	1	yes	   now x
+906a61e5	kernel/suits/Tuner.kasm	1	yes	  nothing the processor reports
+919d8b3d	kernel/suits/Tuner.kasm	1	yes	 C   limit 
+4edb2bce	kernel/suits/Tuner.kasm	1	yes	 C (the processor's own: 
+35f10756	kernel/suits/Tuner.kasm	1	yes	 C).\n  tune = the charts;  tune auto | max | safe | min | off;  tune limit N;  tune boot auto|max|off\n
+55235721	kernel/suits/Tuner.kasm	1	yes	 W long, 
+afaf0414	kernel/suits/Tuner.kasm	1	yes	 W short.  4 cores: x
+9070b489	kernel/suits/Tuner.kasm	1	yes	 heat nearby
+e62a9322	kernel/suits/Tuner.kasm	1	yes	 mV (read only)
+acecd75e	kernel/suits/Tuner.kasm	1	yes	 mV under their voltage. It lasts until the machine is switched off.\nIf the machine stops or starts again by itself, that was too low: use less.\n
+25b377c5	kernel/suits/Tuner.kasm	1	yes	 power limit
+eaafc793	kernel/suits/Tuner.kasm	1	yes	 the BOARD (PROCHOT)
+51d4382a	kernel/suits/Tuner.kasm	1	yes	 turbo limit
+3b0f6dfa	kernel/suits/Tuner.kasm	1	yes	 with turbo. Limit 
+cbd128a3	kernel/suits/Tuner.kasm	1	yes	. Ratios (x 100 MHz): lowest 
+87adcd47	kernel/suits/Tuner.kasm	1	yes	A auto (EMA cross)  M max (turbo)  S safe  N min  O hands off    L load on / off    + / - the limit    ESC back
+02208fb1	kernel/suits/Tuner.kasm	1	yes	AT THE LIMIT - lowest ratio
+6a87b8b2	kernel/suits/Tuner.kasm	1	yes	Core voltage 
+24b6af09	kernel/suits/Tuner.kasm	1	yes	DEMO - made-up numbers:
+a92f95de	kernel/suits/Tuner.kasm	1	yes	EMA fast  
+bf4d2f1a	kernel/suits/Tuner.kasm	1	yes	EMA slow  
+833961d8	kernel/suits/Tuner.kasm	1	yes	Frequency 
+22b59026	kernel/suits/Tuner.kasm	1	yes	Frequency MHz   green: real   magenta: asked
+1d0df6c9	kernel/suits/Tuner.kasm	1	yes	Golden crosses 
+6c7bbe1c	kernel/suits/Tuner.kasm	1	yes	Held back right now by:
+14da5855	kernel/suits/Tuner.kasm	1	yes	Kept: the mode at every start. (`tune boot off` = as the firmware leaves it.)\n
+80b29fc5	kernel/suits/Tuner.kasm	1	yes	Load: ON - every core works without rest (L)
+51d40671	kernel/suits/Tuner.kasm	1	yes	Load: a short burst before each sample (L = all the time)
+fd5a44e1	kernel/suits/Tuner.kasm	1	yes	Lowest .. base .. turbo: 
+fc04a468	kernel/suits/Tuner.kasm	1	yes	Mode: 
+6197eb56	kernel/suits/Tuner.kasm	1	yes	Package power W
+1a6f1d13	kernel/suits/Tuner.kasm	1	yes	Power 
+8c14ff82	kernel/suits/Tuner.kasm	1	yes	Power allowed: 
+713c90b0	kernel/suits/Tuner.kasm	1	yes	Ratio asked x
+e2512ca2	kernel/suits/Tuner.kasm	1	yes	Speed Shift is there: used once a mode is on
+46e9bb5a	kernel/suits/Tuner.kasm	1	yes	Steered by the ratio request (no Speed Shift)
+d7ea4739	kernel/suits/Tuner.kasm	1	yes	Steered through Speed Shift (HWP)
+de39a153	kernel/suits/Tuner.kasm	1	yes	Steered: nothing (the demo)
+3c372bf1	kernel/suits/Tuner.kasm	1	yes	TUNER  -  the processor's clock: temperature, frequency, power  (EMA cross governor)
+6518d171	kernel/suits/Tuner.kasm	1	yes	Temperature 
+120f55df	kernel/suits/Tuner.kasm	1	yes	Temperature C   white: now   red: EMA fast (10)   yellow: EMA slow (30)   dashes: the limit, TjMax
+d878d63e	kernel/suits/Tuner.kasm	1	yes	The board's PROCHOT line: IGNORED
+c4bd55f1	kernel/suits/Tuner.kasm	1	yes	The board's PROCHOT line: obeyed
+f9cf72ef	kernel/suits/Tuner.kasm	1	yes	The processor listens to the board's PROCHOT line again.\n
+76cc8755	kernel/suits/Tuner.kasm	1	yes	The processor no longer listens to the board's PROCHOT line (until the power goes off).\nIts own protection against heat is untouched. What you give up: the board's way of saying\n'the adapter / the battery can't give more'. If the machine switches off under load, that\nwas it: start again and leave it obeyed.  `tune board obey` puts it back now.\n
+d171ca20	kernel/suits/Tuner.kasm	1	yes	The processor's clock - mode: 
+4486da2e	kernel/suits/Tuner.kasm	1	yes	This machine gives no processor sensors (a virtual machine, or not an Intel Core from 2011 on):\n`tune` shows a DEMO with made-up numbers, and no mode changes anything.\n
+b997c4ab	kernel/suits/Tuner.kasm	1	yes	This processor's model is not one whose registers for that are known here.\n
+5fc71f74	kernel/suits/Tuner.kasm	1	log	[tune] the mode kept for the start is on\n
+9e9a5dbb	kernel/suits/Tuner.kasm	1	yes	no sensors on this machine
+837eaba2	kernel/suits/Tuner.kasm	1	yes	tune                     the charts (in graphics)\ntune auto|max|safe|min|off   the mode: auto = the EMA cross, max = turbo, safe = no turbo\ntune limit N             the temperature limit, degrees C\ntune volt [N]            the cores N millivolts under their voltage (0 - 150; 0 = as it was); alone: what is set\ntune boot auto|max|off   the mode at every start (maint)\ntune board ignore|obey   the board's PROCHOT line (a laptop without battery is held down by it; maint)\n
+2cd3e160	kernel/suits/Tuner.kasm	1	yes	tune volt N   N = millivolts under, 0 to 150 (0 = as it was). Begin with 50, go on by 10;\n              `tune volt` alone says what is set. Not kept after the machine is switched off.\n
+23054686	kernel/suits/Tuner.kasm	1	yes	tune volt: only on a real machine with an Intel processor of the 4th generation or newer.\n
+a515f4de	kernel/suits/Tuner.kasm	1	yes	tune volt: the cores and their cache run 
+a178329e	kernel/suits/Tuner.kasm	1	yes	tune volt: the firmware of this machine has locked the voltage; it cannot be changed from here.\n
+635f18b4	kernel/suits/Tuner.kasm	1	yes	tune volt: the processor did not take that value (its firmware may forbid it).\n
+865ee5ab	kernel/suits/Tuner.kasm	1	yes	tune: the board's PROCHOT line is ignored from now
+21f5b9f6	kernel/suits/Tuner.kasm	1	yes	tune: the board's PROCHOT line is obeyed again
+232c90c1	kernel/suits/USB12.kasm	1	yes	  USB 1 keyboard - reports 
+4998bfc2	kernel/suits/USB12.kasm	1	yes	  USB 1 mouse - reports 
+e2c37c59	kernel/suits/USB12.kasm	1	yes	 slower device(s) handed to the USB 1 controller\n
+27435504	kernel/suits/USB12.kasm	1	yes	USB 1 (UHCI / OHCI): 
+79ff9940	kernel/suits/USB12.kasm	1	yes	USB 2 (EHCI): 
+5d269ce7	kernel/suits/USB12.kasm	1	log	[ehci] USB stick ready, sectors: 
+8cf19f28	kernel/suits/USB12.kasm	1	log	[ehci] controller at 
+e1aa6423	kernel/suits/USB12.kasm	1	log	[ehci] high-speed device on port 
+e353f181	kernel/suits/USB12.kasm	1	log	[ohci] controller at 
+ed0f2ee7	kernel/suits/USB12.kasm	1	log	[uhci] controller at I/O 
+906a9a6f	kernel/suits/USB12.kasm	1	log	[usb1] keyboard ready\n
+81182172	kernel/suits/USB12.kasm	1	log	[usb1] mouse ready\n
+1a81b7f9	objects/Asmoncraft.asmo.kasm	19	yes	) in socket 
+729ccd0c	objects/Asmoncraft.asmo.kasm	4	yes	ASMONCRAFT
+61e29f94	objects/Asmoncraft.asmo.kasm	3	yes	ASMONCRAFT  W A S D  arrows  Space  F fly  Q dig  E put  1-6  Esc
+7e1ff936	objects/Asmoncraft.asmo.kasm	3	yes	ASMONCRAFT closed
+50381961	objects/Asmoncraft.asmo.kasm	19	yes	MemoryError: heap is full
+9b9d352a	objects/Asmoncraft.asmo.kasm	19	yes	Unhandled exception, code:
+9b8e24e6	objects/Asmoncraft.asmo.kasm	19	log	[pyton] fatal error in object\n
+6338695f	objects/Asmoncraft.asmo.kasm	19	log	[pyton] out of memory\n
+bbaf39c4	objects/Asmoncraft.asmo.kasm	19	log	[pyton] unhandled exception (code 
+9da70123	objects/Asmoncraft.asmo.kasm	19	yes	data:a page made inside NinuxOS (Interfacer)
+694c8a11	objects/Asmoncraft.asmo.kasm	19	yes	data:a picture saved by a PyTon program
+c8592646	objects/Asmoncraft.asmo.kasm	19	yes	data:text saved by a PyTon program
+70c9b978	objects/Calc.asmo.kasm	2	yes	0-9 + - * / Enter C   ESC: close
+4a489ac1	objects/Calc.asmo.kasm	7	yes	Calc
+f1ca84dd	objects/Calc.asmo.kasm	2	yes	Calc closed, result 
+cf8ec962	objects/Calc.asmo.kasm	2	yes	Calc opened
+7f2f6a15	objects/Calc.asmo.kasm	2	yes	Error
+4e4d55c5	objects/Console.asmo.kasm	2	yes	 objects. (Drawers: ls cabinet)
+f13d56f6	objects/Console.asmo.kasm	2	yes	' (help lists the commands)
+9cb90694	objects/Console.asmo.kasm	2	yes	' (or no such object).
+2a87435d	objects/Console.asmo.kasm	2	yes	' runs (program 
+7e6b782f	objects/Console.asmo.kasm	2	yes	' runs.
+f6660773	objects/Console.asmo.kasm	2	yes	' was closed.
+9f3341d3	objects/Console.asmo.kasm	4	yes	Console
+5bff7e0e	objects/Console.asmo.kasm	2	yes	Console closed
+8d2afe7d	objects/Console.asmo.kasm	2	yes	Could not run '
+7bc0b2e4	objects/Console.asmo.kasm	2	yes	NinuxOS console - your rights only. 'help' lists the commands.
+33c206e8	objects/Console.asmo.kasm	2	yes	No program called '
+f0763895	objects/Console.asmo.kasm	2	yes	This console has your rights only: system work is done in the shell.
+b20ec366	objects/Console.asmo.kasm	2	yes	Unknown: '
+e239b6a3	objects/Console.asmo.kasm	2	yes	help  ls [type]  meta NAME KEY  run NAME  kill NAME  log [N]
+ad5b704e	objects/Console.asmo.kasm	2	yes	time  cores  cpu  memory  version  clear  exit
+d3f1c106	objects/CoreTest.asmo.kasm	1	yes	 million steps/s\n
+3ea1e55d	objects/CoreTest.asmo.kasm	1	yes	 on core 
+5c3999a5	objects/CoreTest.asmo.kasm	1	yes	Core test
+0141214c	objects/CoreTest.asmo.kasm	1	yes	Runs pure work in ring 3 and shows the core it runs on.
+7acaa27c	objects/CoreTest.asmo.kasm	1	log	[coretest] program 
+481ef5a0	objects/CoreTest.asmo.kasm	1	yes	label:Core test
+c0bbb01e	objects/Desktop.asmo.kasm	1	yes	  MOVE MODE: carry an icon to its place - Alt + M when done  
+294c6082	objects/Desktop.asmo.kasm	1	yes	" onclick="task.
+7ce85133	objects/Desktop.asmo.kasm	1	yes	(no name)
+b112e763	objects/Desktop.asmo.kasm	1	yes	* procket: lucky start! (30%)
+4bf39c36	objects/Desktop.asmo.kasm	1	yes	<span class="task
+8010f77a	objects/Desktop.asmo.kasm	1	yes	ESC or >_ : the shell
+224d78a2	objects/Desktop.asmo.kasm	1	yes	Functional Objects desktop
+bf9b0764	objects/Desktop.asmo.kasm	1	yes	Inject cancelled
+effb61ea	objects/Desktop.asmo.kasm	1	yes	Inject: click the object whose DATA to copy in (right-click or ESC cancels)
+039883ca	objects/Desktop.asmo.kasm	1	yes	Locked: right-click it and choose Unlock...
+efcf97af	objects/Desktop.asmo.kasm	1	yes	Not on the desk: 
+b134bd55	objects/Desktop.asmo.kasm	5	yes	Restart
+e7503965	objects/Desktop.asmo.kasm	4	yes	Shut down
+8cb43039	objects/Desktop.asmo.kasm	1	yes	The desktop needs a graphics mode (no 32-bit VESA mode was found).\n
+665e4879	objects/Desktop.asmo.kasm	1	log	[desktop] closed\n
+3c5a6918	objects/Desktop.asmo.kasm	1	log	[desktop] drawer opened\n
+faee44d8	objects/Desktop.asmo.kasm	1	log	[desktop] no studio object in the cabinet\n
+dc69f618	objects/Desktop.asmo.kasm	1	log	[desktop] no taskbar page: the built-in taskbar\n
+38e6a081	objects/Desktop.asmo.kasm	1	log	[desktop] power button\n
+f389db49	objects/Desktop.asmo.kasm	1	log	[desktop] resumed from its saved state\n
+f213180a	objects/Desktop.asmo.kasm	1	log	[desktop] running the native (compiled) version\n
+68df66ec	objects/Desktop.asmo.kasm	1	log	[desktop] started\n
+8731d988	objects/Desktop.asmo.kasm	1	yes	data:wallpaper image 640x480, 32-bit pixels
+c8dafbdf	objects/Desktop.asmo.kasm	1	yes	data:where the desktop's icons stand
+e400e73b	objects/Device.asmo.kasm	2	yes	   made by 
+2353427f	objects/Device.asmo.kasm	3	yes	' could not be started.
+423b2982	objects/Device.asmo.kasm	2	yes	Click an object to see more about it.
+a5a74a6d	objects/Device.asmo.kasm	4	yes	Device
+8e03c95c	objects/Device.asmo.kasm	2	yes	Device closed
+5e219ee1	objects/Device.asmo.kasm	1	yes	Disk:   
+29a29350	objects/Device.asmo.kasm	2	yes	Drawers
+b37c356d	objects/Device.asmo.kasm	1	yes	Find: 
+cf9b7706	objects/Device.asmo.kasm	6	yes	Open
+6e6a6f20	objects/Device.asmo.kasm	2	yes	Other
+600584c2	objects/Device.asmo.kasm	2	yes	Pages
+935edbe9	objects/Device.asmo.kasm	3	yes	Pictures
+ab14d0a7	objects/Device.asmo.kasm	3	yes	Programs
+fb1c39e9	objects/Device.asmo.kasm	2	yes	Sounds
+7c831cd5	objects/Device.asmo.kasm	4	yes	Started '
+045962c8	objects/Device.asmo.kasm	2	yes	Texts
+2b99a1e5	objects/Device.asmo.kasm	2	yes	what it is
+c9b32767	objects/GuardTest.asmo.kasm	1	yes	) -> found\n
+5266033e	objects/GuardTest.asmo.kasm	1	yes	) -> not there\n
+762628a9	objects/GuardTest.asmo.kasm	1	yes	A test object of the user: may it see the system cabinet?
+6f35afce	objects/GuardTest.asmo.kasm	1	yes	guardtest: a user object asks for system parts (expected: not there; readme: found)\n
+a61d980a	objects/GuardTest.asmo.kasm	1	yes	guardtest: done\n
+dcb081bf	objects/Hello.asmo.kasm	1	yes	  my DATA: 
+8bd61826	objects/Hello.asmo.kasm	1	yes	  my META type: 
+e6080bd6	objects/Hello.asmo.kasm	1	yes	  procket fired: 50% lucky roll!\n
+3e494289	objects/Hello.asmo.kasm	1	yes	HELLO! (this is the second socket)\n
+f40f489a	objects/Hello.asmo.kasm	1	yes	Hello from an ASMO object!\n
+04b12bb0	objects/Hello.asmo.kasm	1	yes	I am the DATA of the hello object.
+efca6169	objects/Interfacer.asmo.kasm	3	yes	 { margin-left: 
+a436f0d8	objects/Interfacer.asmo.kasm	7	yes	' (code 
+4243f352	objects/Interfacer.asmo.kasm	3	yes	' is on the desktop - NET opens it.
+27ccc72f	objects/Interfacer.asmo.kasm	3	yes	; color: #ffffff; border-radius: 10px; text-align: center; 
+141fa157	objects/Interfacer.asmo.kasm	3	yes	; font-size: 24px; font-weight: bold; 
+a7070fcf	objects/Interfacer.asmo.kasm	3	yes	<div class="p
+d2ccb9c3	objects/Interfacer.asmo.kasm	3	yes	Add a part with the buttons on top, then drag it into place.
+ea76183f	objects/Interfacer.asmo.kasm	3	yes	Added. Drag it into place; type to change its text.
+794145f0	objects/Interfacer.asmo.kasm	5	yes	Button
+f28563a4	objects/Interfacer.asmo.kasm	3	yes	Colour
+f378066f	objects/Interfacer.asmo.kasm	3	yes	Could not save the page '
+f6fdbe48	objects/Interfacer.asmo.kasm	5	yes	Delete
+03e44cd6	objects/Interfacer.asmo.kasm	7	yes	Interfacer
+472b2bf1	objects/Interfacer.asmo.kasm	3	yes	Interfacer closed
+ddcb77ff	objects/Interfacer.asmo.kasm	5	yes	Load
+fd3fb33f	objects/Interfacer.asmo.kasm	5	yes	Loaded '
+a285add5	objects/Interfacer.asmo.kasm	3	yes	No design called '
+c53d8d32	objects/Interfacer.asmo.kasm	1	yes	Page:
+4f95342f	objects/Interfacer.asmo.kasm	3	yes	Pick a part first.
+efc007a3	objects/Interfacer.asmo.kasm	9	yes	Save
+93409978	objects/Interfacer.asmo.kasm	3	yes	Saved: the page '
+02091ab9	objects/Interfacer.asmo.kasm	3	yes	Tab = type the page's name
+89e011ba	objects/Interfacer.asmo.kasm	3	yes	Taken away.
+c3328c39	objects/Interfacer.asmo.kasm	3	yes	Text
+417634ce	objects/Interfacer.asmo.kasm	3	yes	The page is full (
+bff160bb	objects/Interfacer.asmo.kasm	3	yes	The picked part
+768e0c1c	objects/Interfacer.asmo.kasm	5	yes	Title
+172d4462	objects/Interfacer.asmo.kasm	3	yes	Type a name for the page first (Tab).
+a693da28	objects/Interfacer.asmo.kasm	5	yes	background: #
+8fd01cc2	objects/Interfacer.asmo.kasm	1	yes	body { background: #101820; color: #ececf5; padding: 0; margin: 0; }\n
+b2bb1333	objects/Interfacer.asmo.kasm	5	yes	color: #
+ef827556	objects/Interfacer.asmo.kasm	3	yes	corner = size
+e5bb3191	objects/Interfacer.asmo.kasm	3	yes	drag = move
+4fd2cce4	objects/Interfacer.asmo.kasm	3	yes	none - click one
+a735bc48	objects/Interfacer.asmo.kasm	3	yes	px; height: 
+a267d71c	objects/Interfacer.asmo.kasm	3	yes	px; margin-top: 
+d78c714c	objects/Interfacer.asmo.kasm	3	yes	type = its text
+375a792a	objects/Interfacer.asmo.kasm	3	yes	typing the name (Tab = back to the part)
+49b20da0	objects/Mail.asmo.kasm	2	yes	(no subject)
+51c48785	objects/Mail.asmo.kasm	2	yes	(nothing in this box)
+938fff09	objects/Mail.asmo.kasm	2	yes	Copied: the letter's text (Ctrl+V pastes it).
+48ea780f	objects/Mail.asmo.kasm	1	yes	Deleted.
+b4f579b4	objects/Mail.asmo.kasm	1	yes	From: 
+777663a6	objects/Mail.asmo.kasm	2	yes	In the Outbox: it leaves when this machine can reach '
+44caf746	objects/Mail.asmo.kasm	2	yes	Inbox
+92379cbb	objects/Mail.asmo.kasm	4	yes	Mail
+aa717017	objects/Mail.asmo.kasm	2	yes	Mail closed
+3ddb6d9c	objects/Mail.asmo.kasm	2	yes	Outbox
+9bc2575c	objects/Mail.asmo.kasm	2	yes	Send
+35f49dcf	objects/Mail.asmo.kasm	2	yes	Sent
+a7d43ee9	objects/Mail.asmo.kasm	2	yes	Sent - and it arrived: it is in your Inbox.
+cdcae857	objects/Mail.asmo.kasm	1	yes	Subject:
+24876c08	objects/Mail.asmo.kasm	2	yes	Tab = the next field    (someone@ninux)
+9888cffd	objects/Mail.asmo.kasm	2	yes	This is your Inbox. Write a letter to your own address to try the whole way: it arrives at once. Letters to others wait in the Outbox until NinuxOS machines can reach each other.
+27f402e3	objects/Mail.asmo.kasm	2	yes	Type your name (letters, digits). Enter = done.
+fe161c33	objects/Mail.asmo.kasm	2	yes	Waiting for the network: it leaves when this machine can reach the other one.
+4b0552e4	objects/Mail.asmo.kasm	2	yes	Welcome to Mail
+9eaa90a4	objects/Mail.asmo.kasm	2	yes	Who is it for? Type an address in To (name@ninux).
+4a489327	objects/Mail.asmo.kasm	2	yes	Write
+d76dd020	objects/Mail.asmo.kasm	2	yes	Write = a new letter. A letter to yourself arrives at once.
+137ffb0c	objects/Mail.asmo.kasm	2	yes	Your address: 
+163fcb57	objects/NET.asmo.kasm	1	yes	   room (DATA_CAP) 
+87890bfe	objects/NET.asmo.kasm	1	yes	 (1 = system, 2 = you)   REF_COUNT 
+df4efdc2	objects/NET.asmo.kasm	1	yes	 (locked - DATA encrypted)
+1422c87d	objects/NET.asmo.kasm	1	yes	 (raw data)
+3575bf6a	objects/NET.asmo.kasm	1	yes	 bytes at sector 
+58a1f495	objects/NET.asmo.kasm	1	yes	 pixels</p><img src="
+9119dd91	objects/NET.asmo.kasm	1	yes	" width="320">
+5f68066b	objects/NET.asmo.kasm	1	yes	">Erase for good</button></div>
+a919e5d7	objects/NET.asmo.kasm	1	yes	">Recover</button> <button class="danger" onclick="parked.erase:
+9c3b3859	objects/NET.asmo.kasm	2	yes	' (dicts: get, keys, values, items, pop)
+2fc9b246	objects/NET.asmo.kasm	2	yes	' (lists: append, pop; texts: upper, lower, split, strip, find, replace, join ...)
+3c3de667	objects/NET.asmo.kasm	1	yes	' in the cabinet.
+0489f287	objects/NET.asmo.kasm	2	yes	' is not defined (give it a value first)
+18a7923d	objects/NET.asmo.kasm	2	yes	' is not supported in Studio programs yet
+11cd2929	objects/NET.asmo.kasm	1	yes	' on this page
+1822948c	objects/NET.asmo.kasm	2	yes	'break' / 'continue' outside a loop
+a87f27ca	objects/NET.asmo.kasm	2	yes	'in' needs a list, a dict or a text (text in text)
+19f120a5	objects/NET.asmo.kasm	2	yes	'return' outside a function
+f81482dd	objects/NET.asmo.kasm	1	yes	(preview from Studio)
+f13dfaca	objects/NET.asmo.kasm	1	yes	< Back
+5fe40077	objects/NET.asmo.kasm	1	yes	</b> <span class="muted">
+5ec1ae34	objects/NET.asmo.kasm	1	yes	</h1><span class="muted">
+1d222138	objects/NET.asmo.kasm	1	yes	</p><p class="muted">System sockets from the OS: RUN, VIEW, CLONE, HIDE, PARK, ERASE, DROP DATA, CLEAN DATA, CLEAN SOCKETS, INJECT; SHARE, TRANSFER, BROADCAST, SUBSCRIBE need networking.</p>
+8bce6bfe	objects/NET.asmo.kasm	1	yes	</span> <button onclick="parked.recover:
+16156ebf	objects/NET.asmo.kasm	1	yes	</title><link rel="stylesheet" href="theme"><style>pre { background: #18212C; border: 1px solid #3E5468; padding: 8px; } .row { border-bottom: 1px solid #3E5468; padding: 6px 0; } .danger { background: #8A3020; border: 1px solid #E0604A; } .msg { border: 1px solid #C8A040; padding: 8px; margin: 8px 0; }</style></head><body><div class="top"><h1>
+befbdb63	objects/NET.asmo.kasm	1	yes	<div class="msg">
+aa8d71ee	objects/NET.asmo.kasm	1	yes	<h1>Browser</h1><p>There is no page called <b>welcome</b> yet. Write one in Studio: start the text with &lt;h1&gt; and save it as a page.</p>
+589e1615	objects/NET.asmo.kasm	1	yes	<h1>Locked</h1><p>This object is locked: its DATA is encrypted. Right-click it on the desktop and choose <b>Unlock...</b></p>
+c5cc60cd	objects/NET.asmo.kasm	1	yes	<img src="
+0fe041a5	objects/NET.asmo.kasm	1	yes	<p class="muted">Park an object from its menu (right-click it on the desktop).</p>
+80cfcfb5	objects/NET.asmo.kasm	1	yes	<p class="muted">binary - the first 512 bytes:</p>
+13a9dfd7	objects/NET.asmo.kasm	1	yes	<p class="muted">empty</p>
+27cb1021	objects/NET.asmo.kasm	1	yes	<p>Nothing is parked.</p>
+eb94eab2	objects/NET.asmo.kasm	1	yes	<p>a picture, 
+3eafd5a9	objects/NET.asmo.kasm	1	yes	ASMO inspector - the object as it is in memory. ESC closes, Backspace goes back.
+0978f24b	objects/NET.asmo.kasm	1	yes	DATA          
+d7fe1434	objects/NET.asmo.kasm	1	yes	DATA size 
+34d8b60f	objects/NET.asmo.kasm	1	yes	Hide
+70f8bb9a	objects/NET.asmo.kasm	1	yes	Home
+1e8bd127	objects/NET.asmo.kasm	2	yes	I don't understand this line (syntax error)
+ac0ae5b2	objects/NET.asmo.kasm	1	yes	Lock with a passphrase...
+e25feea1	objects/NET.asmo.kasm	1	yes	META          
+a795207d	objects/NET.asmo.kasm	1	yes	NET - 
+6e31be2c	objects/NET.asmo.kasm	1	yes	No object called '
+ca60b3d1	objects/NET.asmo.kasm	3	yes	Parked objects
+88916dfb	objects/NET.asmo.kasm	1	yes	STATE 
+5d14a4d8	objects/NET.asmo.kasm	1	yes	They left the cabinet and their space counts as free. Recover one while its space is unused.
+37f0297a	objects/NET.asmo.kasm	1	yes	Unhide
+e823546a	objects/NET.asmo.kasm	1	yes	Unlock...
+134eaed9	objects/NET.asmo.kasm	1	yes	VIEW - a picture object
+718330b4	objects/NET.asmo.kasm	1	yes	VIEW - the DATA as text
+fbd639b3	objects/NET.asmo.kasm	1	log	[browser] not enough memory\n
+43adc3ad	objects/NET.asmo.kasm	1	log	[browser] onclick\n
+877a0cb4	objects/NET.asmo.kasm	1	log	[browser] page function\n
+9c985a10	objects/NET.asmo.kasm	1	log	[browser] page shown\n
+bf4a5a8d	objects/NET.asmo.kasm	2	yes	a dict holds at most 12 pairs
+d63df871	objects/NET.asmo.kasm	2	yes	a list holds at most 24 items
+da8304b5	objects/NET.asmo.kasm	2	yes	a list is needed here
+44028e33	objects/NET.asmo.kasm	2	yes	a number can't be indexed
+214714f2	objects/NET.asmo.kasm	2	yes	a text is needed here
+bf85ae5f	objects/NET.asmo.kasm	2	yes	blocks or calls nested too deeply
+8740bc90	objects/NET.asmo.kasm	2	yes	data:icon image 48x48
+935d8ca0	objects/NET.asmo.kasm	2	yes	dict keys are numbers or texts
+fb6b7eca	objects/NET.asmo.kasm	2	yes	expected ' ' here
+bbc1ccd0	objects/NET.asmo.kasm	2	yes	float() needs a number like 3.5
+cb1ee1d3	objects/NET.asmo.kasm	2	yes	for needs range(...), a list, a dict or a text
+e36f601d	objects/NET.asmo.kasm	2	yes	int() needs a whole number like 42
+e7e66708	objects/NET.asmo.kasm	2	yes	len() needs a text, a list or a dict
+d8b0f012	objects/NET.asmo.kasm	1	yes	link to: 
+24496b5b	objects/NET.asmo.kasm	2	yes	list() needs a list, a dict or a text
+7fae1e10	objects/NET.asmo.kasm	1	yes	made:a page in Browser
+080abbb0	objects/NET.asmo.kasm	1	yes	magic OMSA (0x41534D4F)   version 
+c27197d6	objects/NET.asmo.kasm	2	yes	min() / max() of an empty list
+94a2303c	objects/NET.asmo.kasm	2	yes	name '
+e00645c7	objects/NET.asmo.kasm	1	yes	no element with id '
+9dd2005c	objects/NET.asmo.kasm	2	yes	no poll(), key() or sleep() for 5 seconds - stopped (endless loop?)
+83d334ea	objects/NET.asmo.kasm	1	yes	no such style object
+0d6930cf	objects/NET.asmo.kasm	1	yes	no user sockets (a data object)
+fd0ba854	objects/NET.asmo.kasm	2	yes	only list items can be changed (texts can't)
+5e0742ff	objects/NET.asmo.kasm	2	yes	out of memory for texts and lists (256 KB)
+cf10747e	objects/NET.asmo.kasm	2	yes	pop() from an empty list
+d9a6239f	objects/NET.asmo.kasm	2	yes	range() step can't be 0
+6c38030c	objects/NET.asmo.kasm	1	yes	raw data
+9cc269b6	objects/NET.asmo.kasm	1	yes	script line 
+c250f893	objects/NET.asmo.kasm	2	yes	sqrt() of a negative number
+fd5b5ae0	objects/NET.asmo.kasm	2	yes	sum() needs a list of numbers
+3c6d79e9	objects/NET.asmo.kasm	1	yes	system sockets
+9c271f69	objects/NET.asmo.kasm	2	yes	system() knows: cpu, cores, memory, screen, graphics, disk, version, year, month, day, hour, minute, second, time
+20a87aaa	objects/NET.asmo.kasm	2	yes	that key is not in the dict
+60b5f855	objects/NET.asmo.kasm	1	yes	the object was not saved (a name used by an app, or the disk is read-only)
+def6f5ea	objects/NET.asmo.kasm	1	yes	the page script used all its text memory (16 KB)
+e02643f4	objects/NET.asmo.kasm	2	yes	the program is too long (max 2048 lines)
+4eaa8e24	objects/NET.asmo.kasm	1	yes	there is no <input> with that id
+b27c6bf3	objects/NET.asmo.kasm	2	yes	these values can only be compared with == or !=
+88daedd8	objects/NET.asmo.kasm	2	yes	these values can't be combined (text + text, list + list, numbers with numbers)
+bb3b7349	objects/NET.asmo.kasm	2	yes	too many functions (max 48)
+cb0fecd6	objects/NET.asmo.kasm	2	yes	too many variables (max 96)
+d3ed35be	objects/NET.asmo.kasm	2	yes	unknown function '
+97ad3228	objects/NET.asmo.kasm	2	yes	unknown method '
+057bff24	objects/NET.asmo.kasm	2	yes	use // for whole-number division (no fractions here)
+f18cd7af	objects/NET.asmo.kasm	1	yes	user sockets  
+a84143e0	objects/NET.asmo.kasm	2	yes	wrong number of arguments for '
+65ab0398	objects/Notepad.asmo.kasm	2	yes	 and up (0 = everybody).
+75182148	objects/Notepad.asmo.kasm	2	yes	 characters. Ctrl+V pastes them - here or in another program.
+4a030167	objects/Notepad.asmo.kasm	2	yes	 characters. Ctrl+V pastes them.
+4fbb9ebc	objects/Notepad.asmo.kasm	2	yes	A new, empty text.
+dfaeb292	objects/Notepad.asmo.kasm	1	yes	Copied: 
+b7568a41	objects/Notepad.asmo.kasm	2	yes	Copied: the whole text. Ctrl+V pastes it - here or in another program.
+aa71553b	objects/Notepad.asmo.kasm	4	yes	Could not save '
+2b02ec15	objects/Notepad.asmo.kasm	1	yes	Cut: 
+7b0d4bfb	objects/Notepad.asmo.kasm	2	yes	Cut: this line. Ctrl+V pastes it.
+7013d0f6	objects/Notepad.asmo.kasm	2	yes	Everything is marked: Ctrl+C copies, Ctrl+X cuts, typing replaces it.
+65397310	objects/Notepad.asmo.kasm	2	yes	No text called '
+246f8641	objects/Notepad.asmo.kasm	2	yes	Not saved! ESC again closes anyway; F2 saves.
+c703b7ae	objects/Notepad.asmo.kasm	4	yes	Notepad
+c7c4af2c	objects/Notepad.asmo.kasm	2	yes	Notepad closed
+c427048d	objects/Notepad.asmo.kasm	3	yes	Opened '
+dad12ee0	objects/Notepad.asmo.kasm	1	yes	Pasted 
+6b7309f6	objects/Notepad.asmo.kasm	5	yes	Saved as '
+e8eab8c7	objects/Notepad.asmo.kasm	2	yes	Saved from now on as: for age 
+f7f57b45	objects/Notepad.asmo.kasm	2	yes	The clipboard is empty.
+589cd3dc	objects/Notepad.asmo.kasm	2	yes	Type a name first (click the name box or press Tab).
+63ba3219	objects/Notepad.asmo.kasm	2	yes	Type the name of the text to open first.
+92726ab8	objects/Notepad.asmo.kasm	2	yes	Type to write. F2 saves, F3 opens, Tab: the name.
+71053cc1	objects/Phone.asmo.kasm	2	yes	(no contacts yet)
+12841965	objects/Phone.asmo.kasm	2	yes	(nothing yet - type below)
+37f327c1	objects/Phone.asmo.kasm	2	yes	A contact is a name and a number (put the number on the dial).
+b52b36b7	objects/Phone.asmo.kasm	2	yes	Back
+291a0a58	objects/Phone.asmo.kasm	2	yes	Call
+b0dd615c	objects/Phone.asmo.kasm	2	yes	Contacts
+646a9a5d	objects/Phone.asmo.kasm	2	yes	Dial
+f14509f2	objects/Phone.asmo.kasm	2	yes	Kept (sending needs a modem or the network).
+08f032fd	objects/Phone.asmo.kasm	1	yes	Kept.
+f1702b46	objects/Phone.asmo.kasm	2	yes	Messages
+d93c536c	objects/Phone.asmo.kasm	2	yes	New: type a name, Enter keeps it with
+277812b8	objects/Phone.asmo.kasm	2	yes	No SIM: calling needs a modem and its driver.
+2d0f1a8a	objects/Phone.asmo.kasm	2	yes	No SIM: calls need a modem (not there yet).
+9d79afcd	objects/Phone.asmo.kasm	2	yes	On the dial: 
+77064d52	objects/Phone.asmo.kasm	4	yes	Phone
+3ccec0c7	objects/Phone.asmo.kasm	2	yes	Phone closed
+6264a27c	objects/Phone.asmo.kasm	4	yes	The book holds 
+924839bb	objects/Phone.asmo.kasm	2	yes	Type the contact's name, then Enter.
+339ad0a0	objects/Phone.asmo.kasm	2	yes	no SIM
+ce817e77	objects/Phone.asmo.kasm	2	yes	the number on the dial: 
+181bcd57	objects/Picture.asmo.kasm	1	yes	Sunset
+18041f63	objects/Picture.asmo.kasm	1	yes	data:icon image 48x48 + picture 320x240
+8b88911e	objects/Probe.asmo.kasm	1	yes	  1 print(a kernel address)          -> 
+6ecb7bd8	objects/Probe.asmo.kasm	1	yes	  2 str_eq(two kernel addresses)     -> 
+8e577354	objects/Probe.asmo.kasm	1	yes	  3 restore_rect(a forged box)       -> survived (serial log: refused?)\n
+02fb9004	objects/Probe.asmo.kasm	1	yes	  4 free(a forged block, 2^31 pages) -> memory BROKEN\n
+31cbb2d4	objects/Probe.asmo.kasm	1	yes	  4 free(a forged block, 2^31 pages) -> survived, memory still works\n
+719dbec1	objects/Probe.asmo.kasm	1	yes	  5 power(restart), no capability    -> 
+2e441c2c	objects/Probe.asmo.kasm	1	yes	  6 store(...), no capability        -> 
+f9bc0d21	objects/Probe.asmo.kasm	1	yes	A test object: it attacks the kernel API and reports.
+3edf14a3	objects/Probe.asmo.kasm	1	yes	NOT refused\n
+51e9bac6	objects/Probe.asmo.kasm	1	yes	probe: an object attacks the kernel API (the shield must stop it)\n
+1a041d7e	objects/Probe.asmo.kasm	1	yes	probe: done\n
+6758664f	objects/PyNamp.asmo.kasm	2	yes	    files            (what is on the stick)
+d91a0e72	objects/PyNamp.asmo.kasm	2	yes	    files get song.wav
+fd9ccaaa	objects/PyNamp.asmo.kasm	2	yes	 sound objects.
+1e000961	objects/PyNamp.asmo.kasm	2	yes	' can't be played (no sound device, or not 48 kHz 16-bit stereo).
+cd3ea1ae	objects/PyNamp.asmo.kasm	2	yes	- stopped -
+cc9b688e	objects/PyNamp.asmo.kasm	2	yes	48 000 Hz, 16 bits, stereo, not compressed.
+9b379a37	objects/PyNamp.asmo.kasm	2	yes	Bring a WAV from a FAT32 stick, in the shell:
+bc981983	objects/PyNamp.asmo.kasm	2	yes	Next
+0448cee8	objects/PyNamp.asmo.kasm	2	yes	No sound objects in the cabinet.
+781961bc	objects/PyNamp.asmo.kasm	4	yes	Pause
+5d12bd53	objects/PyNamp.asmo.kasm	3	yes	Play
+5d88ca0d	objects/PyNamp.asmo.kasm	1	yes	Playing 
+e96fea52	objects/PyNamp.asmo.kasm	2	yes	Prev
+9f927966	objects/PyNamp.asmo.kasm	5	yes	PyNamp
+b90f7633	objects/PyNamp.asmo.kasm	2	yes	PyNamp closed
+56e3badc	objects/PyNamp.asmo.kasm	2	yes	Refresh
+37917c61	objects/PyNamp.asmo.kasm	2	yes	Space = play / pause, Enter = this song, N / P = next / previous.
+9e253470	objects/PyNamp.asmo.kasm	4	yes	Stop
+8fcc7be3	objects/PyNamp.asmo.kasm	1	yes	Stopped.
+be9a012a	objects/PyNamp.asmo.kasm	2	yes	The list is over.
+2189c5bc	objects/Readme.asmo.kasm	1	yes	Click anywhere or press ESC to close
+0446cddf	objects/Readme.asmo.kasm	1	yes	Readme
+dc4a3c69	objects/Readme.asmo.kasm	1	yes	Welcome to NinuxOS v2.8\n\nEverything you see is a Functional Object (ASMO):\n  DATA      - the raw content (this text, a picture, a wallpaper)\n  META      - key:value facts (type, name, label, sockets)\n  SOCKETS   - its own functions (draw, open, run ...)\n  PROCKETS  - sockets that fire by chance\n\nEvery program is an ASMO object; the kernel's parts are\nKASM objects. Icons, menus and themes live in the system\ncabinet - a drawer only the system may read.\n\nNo file system: the cabinet is one table on the disk,\nevery object follows it directly.\n\nTry the shell:  ls   view readme   run greet   kasm\nHover an icon to see its META.\n
+8e139b2a	objects/Readme.asmo.kasm	1	yes	data:icon image 48x48 + plain text
+e0d13084	objects/Studio.asmo.kasm	1	yes	  - press any key or click
+1c73b61a	objects/Studio.asmo.kasm	1	yes	  - press any key or click to return to Studio
+ef52889b	objects/Studio.asmo.kasm	1	yes	# A new PyTon program. F5 runs it, F2 saves it to the desktop.\nwindow(260, 200, 440, 200, "Hello")\ntext(290, 260, "Hello from inside NinuxOS!", 0xECECF5)\nprint("hello")\n
+e8f3ed4d	objects/Studio.asmo.kasm	1	yes	' - it is on the desktop now (right-click opens it here).
+1bd22b0c	objects/Studio.asmo.kasm	1	yes	, Col 
+d59baa49	objects/Studio.asmo.kasm	1	yes	<html>\n<head>\n  <title>My page</title>\n  <link rel="stylesheet" href="theme">\n</head>\n<body>\n  <div class="top"><h1>My page</h1></div>\n  <div class="wrap">\n    <p>Written inside NinuxOS. F5 shows it, F2 saves it.</p>\n    <button onclick="colors">Run colors</button>\n    <a href="welcome">Home</a>\n  </div>\n</body>\n</html>\n
+13a9a3c3	objects/Studio.asmo.kasm	1	yes	A CSS style sheet: save it (F2), then open a page that links it (F5 on that page).
+bbfa773e	objects/Studio.asmo.kasm	2	yes	Close
+315fba5c	objects/Studio.asmo.kasm	1	yes	Draw: fill(x,y,w,h,color) text(x,y,s,color) window(x,y,w,h,s)  print(..) sleep(ms) log(s)
+8d7a954d	objects/Studio.asmo.kasm	1	yes	Finished.
+864b91c0	objects/Studio.asmo.kasm	1	yes	Functions: def add(a, b):  return a + b   - parameters are local, other variables shared
+ef4f78df	objects/Studio.asmo.kasm	2	yes	Help F1
+d23ee933	objects/Studio.asmo.kasm	1	yes	Input: poll() key() mouse_x() mouse_y() mouse_buttons()  random(n) ticks() screen_w() screen_h()
+9446ad0b	objects/Studio.asmo.kasm	1	yes	Keys: F5 run   F2 save   F3 open   F4 new   ESC close.  ESC also stops a running program.
+1450be99	objects/Studio.asmo.kasm	1	yes	Language: x = 1   x += 1   while / if / elif / else:   break   continue   pass   # comment
+2b754abe	objects/Studio.asmo.kasm	1	yes	Line 
+d9005d9e	objects/Studio.asmo.kasm	1	yes	Loops: for i in range(10):   for x in l:   for c in s:      int(s)  chr(65)  ord(c)
+f9f8a948	objects/Studio.asmo.kasm	1	yes	Names are 1-16 characters: letters, digits, - and _.
+26c11d4d	objects/Studio.asmo.kasm	1	yes	New  F4
+7af43ab5	objects/Studio.asmo.kasm	1	yes	New page (HTML + CSS). F5 shows it, F2 saves it. (F4 again: a new program)
+56ec6a6d	objects/Studio.asmo.kasm	1	yes	New program. F5 runs it, F2 saves it. (F4 again: a new page instead)
+61416446	objects/Studio.asmo.kasm	1	yes	No browser object in the cabinet.
+b615c8b1	objects/Studio.asmo.kasm	1	yes	No programs yet - write one and save it with F2.
+a7c4ec6f	objects/Studio.asmo.kasm	1	yes	Not enough memory to save.
+d3e66a7b	objects/Studio.asmo.kasm	1	yes	Not saved.
+43460934	objects/Studio.asmo.kasm	1	yes	Not saved: disk error (see the serial log).
+0fdad81c	objects/Studio.asmo.kasm	1	yes	Not saved: the boot disk can't be written here (see 'disk' in the shell).
+1ce3b1c4	objects/Studio.asmo.kasm	1	yes	Not saved: the cabinet table is full (63 objects).
+3f82fd8d	objects/Studio.asmo.kasm	1	yes	Not saved: the disk is full.
+6bc1ad39	objects/Studio.asmo.kasm	1	yes	Numbers: + - * // %  ( )  == != < > <= >=  and or not.  Text: "a" + str(x)
+72a83add	objects/Studio.asmo.kasm	1	yes	Objects
+386af9e8	objects/Studio.asmo.kasm	1	yes	Open - Enter or click; ESC cancels
+ba98d34e	objects/Studio.asmo.kasm	2	yes	Open F3
+8e7394d4	objects/Studio.asmo.kasm	1	yes	Opened. F5 runs it, F2 saves your changes.
+000315c2	objects/Studio.asmo.kasm	1	yes	Page preview closed. F2 saves it - pages show up on the desktop.
+b644ff06	objects/Studio.asmo.kasm	1	yes	PyTon - runs inside NinuxOS
+f6bf1164	objects/Studio.asmo.kasm	1	yes	PyTon program or HTML page (start with <) - F5 runs / shows it, F2 saves it, F1 help
+af5883ac	objects/Studio.asmo.kasm	1	yes	PyTon source of an app
+8370f5ff	objects/Studio.asmo.kasm	1	yes	PyTon source of an app (uses def - not yet runnable here). F2 saves a copy.
+f88ef5ea	objects/Studio.asmo.kasm	1	yes	Run  F5
+30f80722	objects/Studio.asmo.kasm	1	yes	Running - ESC stops the program...
+ef88c5b8	objects/Studio.asmo.kasm	2	yes	Save F2
+2fd26ff6	objects/Studio.asmo.kasm	1	yes	Save as: 
+9d4af690	objects/Studio.asmo.kasm	1	yes	Saved.
+ae458926	objects/Studio.asmo.kasm	1	yes	Stopped with ESC.
+5b23bd71	objects/Studio.asmo.kasm	3	yes	Studio
+7d14d604	objects/Studio.asmo.kasm	1	yes	Studio - 
+22baadca	objects/Studio.asmo.kasm	1	yes	Text and lists (v1.11): s = "hi"  s + t  s[0]  len(s)  s.upper()  l = [1, 2]  l.append(x)  l.pop()  l[i]
+64ff3fe8	objects/Studio.asmo.kasm	1	yes	That name belongs to an object with code - choose another name (or use maint mode).
+b68a2186	objects/Studio.asmo.kasm	1	yes	The text is full (32 KB).
+92154681	objects/Studio.asmo.kasm	1	yes	Unsaved changes - press ESC again to close without saving (F2 saves).
+76b68bb2	objects/Studio.asmo.kasm	1	yes	Unsaved changes - press F4 again to start a new program anyway.
+7ac1f6b1	objects/Studio.asmo.kasm	1	log	[studio] not enough memory\n
+fedd2cdf	objects/Studio.asmo.kasm	1	log	[studio] run\n
+a94d6ba1	objects/Studio.asmo.kasm	1	log	[studio] saved\n
+209a3d78	objects/Studio.asmo.kasm	1	yes	_    (letters, digits, - _ ; Enter saves, ESC cancels)
+9dffcb77	objects/Studio.asmo.kasm	1	yes	data:CSS style sheet
+4b31e53c	objects/Studio.asmo.kasm	1	yes	data:HTML page (CSS inside or linked)
+c0bb54ac	objects/Studio.asmo.kasm	1	yes	data:PyTon program text
+f9fcf85e	objects/Studio.asmo.kasm	1	yes	new program
+34b2940b	objects/Studio.asmo.kasm	1	yes	page (HTML + CSS)
+1794720a	objects/Studio.asmo.kasm	1	yes	print() output appears here
+e035c97d	objects/Studio.asmo.kasm	1	yes	style sheet (CSS)
+2c673102	objects/Tuner.asmo.kasm	1	yes	Tuner
+895c9654	objects/Tuner.asmo.kasm	1	yes	Tuner: the processor's clock - temperature, frequency and power charted; turbo and an EMA-cross governor.
+4874ede7	objects/Tuner.asmo.kasm	1	log	[tune] asked for by the desktop app\n
+d166e844	objects/Widgets.asmo.kasm	4	yes	Friday
+932eeb10	objects/Widgets.asmo.kasm	4	yes	Monday
+69a0adbc	objects/Widgets.asmo.kasm	2	yes	Next alarm
+17063c50	objects/Widgets.asmo.kasm	4	yes	Saturday
+bc5dd045	objects/Widgets.asmo.kasm	4	yes	Sunday
+76031ddf	objects/Widgets.asmo.kasm	4	yes	Thursday
+42e43b61	objects/Widgets.asmo.kasm	4	yes	Tuesday
+5656b9b7	objects/Widgets.asmo.kasm	4	yes	Wednesday
+bf8a6678	objects/Widgets.asmo.kasm	4	yes	Widgets
+5eb6b3e5	objects/Widgets.asmo.kasm	2	yes	Widgets closed
+b171222e	objects/Widgets.asmo.kasm	2	yes	none set (Chronos)
+eeadb6d1	objects/ask.asmo.kasm	2	yes	 port 7080 (remembered).
+2e4353e7	objects/ask.asmo.kasm	2	yes	 port 7080. Is ninux_relay.py running there?
+dc364aef	objects/ask.asmo.kasm	2	yes	 s.   PgDn / PgUp scroll.
+7ad73b0b	objects/ask.asmo.kasm	2	yes	: type a question. 'New' starts a fresh conversation.
+ca60795e	objects/ask.asmo.kasm	1	yes	Answered: 
+b061f76b	objects/ask.asmo.kasm	2	yes	Ask closed
+49526526	objects/ask.asmo.kasm	2	yes	ChatGPT
+f60dab43	objects/ask.asmo.kasm	2	yes	Claude
+0d32f288	objects/ask.asmo.kasm	2	yes	Copied: the last answer (Ctrl+V pastes it anywhere).
+2b893991	objects/ask.asmo.kasm	2	yes	DeepSeek
+74f847b9	objects/ask.asmo.kasm	2	yes	Enter = ask   Shift+Enter = new line   Ctrl+V paste   Ctrl+C copy the answer   Ctrl+S keep it as 'answer'
+1c370ad5	objects/ask.asmo.kasm	2	yes	Kept: the last answer is the text object 'answer' (Notepad opens it).
+53d1d2e9	objects/ask.asmo.kasm	2	yes	No answer came.
+db1c7d32	objects/ask.asmo.kasm	2	yes	No relay answers at 
+5ed186ea	objects/ask.asmo.kasm	1	yes	Relay 
+bce06414	objects/ask.asmo.kasm	7	yes	Search
+a60f7600	objects/ask.asmo.kasm	2	yes	Search: type the words. The results come with their addresses.
+bae5fdbe	objects/ask.asmo.kasm	3	yes	Still waiting for the last answer.
+624434e2	objects/ask.asmo.kasm	2	yes	The network is off. In the shell: net on
+99b064a9	objects/ask.asmo.kasm	2	yes	The relay's address: digits and dots (in QEMU 10.0.2.2). Enter = done.
+91f464c1	objects/ask.asmo.kasm	2	yes	The relay: 
+7acee24a	objects/ask.asmo.kasm	2	yes	Type a question, Enter sends it. First: 'net on' in the shell, and the relay on your other PC.
+f914411a	objects/ask.asmo.kasm	2	yes	Waiting for 
+45f971c0	objects/ask.asmo.kasm	2	yes	Web: type a page's address (example.com). It comes as plain text.
+82cf3cbd	objects/ask.asmo.kasm	2	log	[Ask] 1. On your other PC: python tools/relay/ninux_relay.py   (the keys stay there)
+a67a36e4	objects/ask.asmo.kasm	2	log	[Ask] 2. Here, in the shell: net on
+0d705b59	objects/ask.asmo.kasm	2	log	[Ask] 3. Click 'Relay' (top right) and type that PC's address.
+57a124b4	objects/ask.asmo.kasm	2	log	[Ask] This is not a browser: it asks the services themselves, through the relay.
+bd2280c2	objects/ask.asmo.kasm	2	log	[an empty answer]
+05553907	objects/ask.asmo.kasm	2	log	[no answer: the line was lost or the relay took more than 5 minutes]
+260753ec	objects/chronos.asmo.kasm	2	yes	     Events today: 
+9e086491	objects/chronos.asmo.kasm	2	yes	  - click to stop
+c958b771	objects/chronos.asmo.kasm	2	yes	+ Add an event
+64e4138b	objects/chronos.asmo.kasm	1	yes	Alarm 
+131dd3d6	objects/chronos.asmo.kasm	2	yes	Alarms
+ab57832b	objects/chronos.asmo.kasm	2	yes	Alarms on: 
+4fc08ae7	objects/chronos.asmo.kasm	2	yes	Anchorage US
+a0393902	objects/chronos.asmo.kasm	2	yes	April
+2b34911d	objects/chronos.asmo.kasm	2	yes	Athens GR
+93e1bd3b	objects/chronos.asmo.kasm	2	yes	Auckland NZ
+69d97c57	objects/chronos.asmo.kasm	2	yes	August
+0d741b7d	objects/chronos.asmo.kasm	2	yes	Bangkok TH
+32c5b144	objects/chronos.asmo.kasm	2	yes	Beijing CN
+775bdab6	objects/chronos.asmo.kasm	2	yes	Berlin DE
+25175978	objects/chronos.asmo.kasm	2	yes	Cairo EG
+adab5090	objects/chronos.asmo.kasm	2	yes	Calendar
+90f6138d	objects/chronos.asmo.kasm	2	yes	Chicago US
+81a1c72d	objects/chronos.asmo.kasm	5	yes	Chronos
+e2970ae6	objects/chronos.asmo.kasm	2	yes	Chronos closed
+6a7b4909	objects/chronos.asmo.kasm	2	yes	Click a city:
+04f6b3ea	objects/chronos.asmo.kasm	2	yes	Clock
+65640c65	objects/chronos.asmo.kasm	2	yes	December
+961e8f44	objects/chronos.asmo.kasm	2	yes	Denver US
+36e1126f	objects/chronos.asmo.kasm	2	yes	Dhaka BD
+71909ef9	objects/chronos.asmo.kasm	2	yes	Dubai AE
+72cedbd9	objects/chronos.asmo.kasm	2	yes	Enter saves, ESC cancels
+e03c51bb	objects/chronos.asmo.kasm	1	yes	Events, 
+5c3a35ef	objects/chronos.asmo.kasm	2	yes	February
+1ee4a566	objects/chronos.asmo.kasm	1	yes	GMT-
+3598d89a	objects/chronos.asmo.kasm	2	yes	Honolulu US
+2f6361af	objects/chronos.asmo.kasm	2	yes	Istanbul TR
+7a22d73d	objects/chronos.asmo.kasm	2	yes	January
+df97a425	objects/chronos.asmo.kasm	2	yes	July
+a9db9067	objects/chronos.asmo.kasm	2	yes	June
+2df8af69	objects/chronos.asmo.kasm	2	yes	Karachi PK
+f513bf39	objects/chronos.asmo.kasm	1	yes	Lap 
+ed11f4a7	objects/chronos.asmo.kasm	2	yes	London UK
+e0e15ee9	objects/chronos.asmo.kasm	2	yes	Los Angeles US
+433632ea	objects/chronos.asmo.kasm	2	yes	March
+6e11326e	objects/chronos.asmo.kasm	2	yes	Moscow RU
+a0058069	objects/chronos.asmo.kasm	2	yes	New Delhi IN
+0717364b	objects/chronos.asmo.kasm	2	yes	New York US
+3c5bf776	objects/chronos.asmo.kasm	2	yes	November
+87206ae2	objects/chronos.asmo.kasm	2	yes	October
+b581e785	objects/chronos.asmo.kasm	2	yes	PC's clock zone.
+d59b9f8e	objects/chronos.asmo.kasm	2	yes	Paris FR
+44c57abd	objects/chronos.asmo.kasm	4	yes	Reset
+891231f7	objects/chronos.asmo.kasm	2	yes	Reykjavik IS
+15cdac71	objects/chronos.asmo.kasm	2	yes	Sao Paulo BR
+1c542e79	objects/chronos.asmo.kasm	2	yes	September
+9853621b	objects/chronos.asmo.kasm	2	yes	Set the time, then Start. It rings at 0.
+f7fe4012	objects/chronos.asmo.kasm	2	yes	Sofia BG
+952f3754	objects/chronos.asmo.kasm	4	yes	Start
+15bd6cc6	objects/chronos.asmo.kasm	2	yes	Stopwatch
+9fdcc62e	objects/chronos.asmo.kasm	2	yes	Summer time counted (EU, US, AU, NZ rules).
+4517b9cf	objects/chronos.asmo.kasm	2	yes	Sydney AU
+7bb82ccb	objects/chronos.asmo.kasm	2	yes	They ring while Chronos runs (also minimised).
+cdeb67f6	objects/chronos.asmo.kasm	2	yes	This PC's clock shows the time in 
+9d9cec22	objects/chronos.asmo.kasm	2	yes	Timer
+5c5afe43	objects/chronos.asmo.kasm	2	yes	Timer: the time is up
+6960a199	objects/chronos.asmo.kasm	2	yes	Tokyo JP
+13cc1dd8	objects/chronos.asmo.kasm	1	yes	UTC 
+70c07ec1	objects/chronos.asmo.kasm	2	yes	World
+ed06e9fc	objects/chronos.asmo.kasm	2	yes	World tab: pick the zone of this PC's clock.   ESC closes.
+750a9f17	objects/chronos.asmo.kasm	2	yes	it becomes this
+89ad5948	objects/copycat.asmo.kasm	2	yes	(nothing copied yet)
+719ea396	objects/copycat.asmo.kasm	4	yes	Clear
+25f3882e	objects/copycat.asmo.kasm	2	yes	Copy something (Ctrl+C): it appears here.
+cea3fd86	objects/copycat.asmo.kasm	4	yes	Copycat
+c3cafa51	objects/copycat.asmo.kasm	2	yes	Copycat closed
+1f409dd8	objects/copycat.asmo.kasm	2	yes	In the clipboard again: Ctrl+V pastes it.
+90a9c43d	objects/copycat.asmo.kasm	1	yes	Kept: 
+1c290077	objects/copycat.asmo.kasm	2	yes	The list is empty.
+09dddc4f	objects/copycat.asmo.kasm	2	yes	a click = copy it again
+7498fd17	objects/greet.asmo.kasm	2	yes	 time(s) since boot.
+06b7df7c	objects/greet.asmo.kasm	2	yes	! I am a PyTon object.
+a2d963d3	objects/greet.asmo.kasm	2	yes	, hash 
+68b39de1	objects/greet.asmo.kasm	4	yes	, written in 
+5497a1c9	objects/greet.asmo.kasm	1	yes	CPU:      
+a421b846	objects/greet.asmo.kasm	2	yes	Compiled from 
+7766b52e	objects/greet.asmo.kasm	1	yes	Cores:    
+01de6653	objects/greet.asmo.kasm	1	yes	Disk:     
+27d619b7	objects/greet.asmo.kasm	1	yes	Graphics: 
+f52ab57f	objects/greet.asmo.kasm	1	yes	Hello, 
+04783e15	objects/greet.asmo.kasm	1	yes	Memory:   
+cfb032ab	objects/greet.asmo.kasm	2	yes	My sockets: 
+b406a021	objects/greet.asmo.kasm	2	yes	My type is 
+ca548f4a	objects/greet.asmo.kasm	1	yes	Screen:   
+96163501	objects/greet.asmo.kasm	2	yes	Sum of the first 10 squares: 
+0955cbe4	objects/greet.asmo.kasm	1	yes	Version:  
+b1e30dec	objects/greet.asmo.kasm	2	yes	What is your name? 
+4c6ca000	objects/greet.asmo.kasm	2	yes	You have run me 
+c2c1e065	objects/greet.asmo.kasm	2	yes	greet: said hello to 
+701049a5	objects/keys.asmo.kasm	1	yes	ASDFGHJKL:
+dfce3201	objects/keys.asmo.kasm	2	yes	Bksp
+fb6abc7b	objects/keys.asmo.kasm	2	yes	Caps
+dd6a02a5	objects/keys.asmo.kasm	2	yes	Ctrl
+2b9eceb7	objects/keys.asmo.kasm	2	yes	Enter
+e5651c68	objects/keys.asmo.kasm	3	yes	Keys
+924d5618	objects/keys.asmo.kasm	2	yes	Keys - a click types into the window under this one
+410129b3	objects/keys.asmo.kasm	2	yes	Keys closed
+8f8cb5ca	objects/keys.asmo.kasm	1	yes	QWERTYUIOP{}
+469d5b18	objects/keys.asmo.kasm	2	yes	Shift
+6d8c9b12	objects/keys.asmo.kasm	2	yes	Space
+de5e1b75	objects/keys.asmo.kasm	1	yes	ZXCVBNM<>?
+40bb78ac	objects/metaspace.asmo.kasm	1	yes	META
+901b123c	objects/metaspace.asmo.kasm	1	yes	META: the launcher of full-screen programs (spaces) - local ones now, spaces on other machines later.
+21182e28	objects/metaspace.asmo.kasm	1	log	[meta] asked for by the desktop app\n
+46c67fff	objects/nest.asmo.kasm	2	yes	 steps. Saved as '
+3e36aea7	objects/nest.asmo.kasm	2	yes	' (make one in Paint and Save it).
+4214d1fc	objects/nest.asmo.kasm	2	yes	A click on a step changes what it does. The source is never changed;
+7d44bc44	objects/nest.asmo.kasm	2	yes	Blue
+1741adab	objects/nest.asmo.kasm	2	yes	Darker
+77e7d677	objects/nest.asmo.kasm	2	yes	Done, but '
+235531fa	objects/nest.asmo.kasm	1	yes	Done: 
+dffa33ca	objects/nest.asmo.kasm	2	yes	Edges
+5836b271	objects/nest.asmo.kasm	2	yes	Flip
+933bf21a	objects/nest.asmo.kasm	2	yes	Green
+1ced325d	objects/nest.asmo.kasm	2	yes	Grey
+e844690a	objects/nest.asmo.kasm	2	yes	Invert
+f9a0b706	objects/nest.asmo.kasm	2	yes	Lighter
+74adc578	objects/nest.asmo.kasm	2	yes	Mirror
+b14de689	objects/nest.asmo.kasm	4	yes	Nest
+2656ebdf	objects/nest.asmo.kasm	2	yes	Nest closed
+3b9a823b	objects/nest.asmo.kasm	4	yes	No picture called '
+c8bdc50f	objects/nest.asmo.kasm	2	yes	No step is set: click the boxes of the chain.
+922acd28	objects/nest.asmo.kasm	1	yes	Source:
+37d11c81	objects/nest.asmo.kasm	1	yes	Step 
+69147402	objects/nest.asmo.kasm	2	yes	Type the name of a picture made in Paint, set the steps, press Run.
+1fbc87c8	objects/nest.asmo.kasm	2	yes	Type the source's name first.
+7f895836	objects/nest.asmo.kasm	2	yes	_n' - it is on the desktop.
+7087f1e2	objects/nest.asmo.kasm	2	yes	_n' could not be saved (code 
+8f9bb2e4	objects/nest.asmo.kasm	2	yes	the result is saved as a new picture: the source's name + _n.
+c1e1753c	objects/nest.asmo.kasm	2	yes	the source
+f3bf0d5d	objects/nest.asmo.kasm	2	yes	what comes out
+811d8170	objects/paint.asmo.kasm	2	yes	 (F6)  then Save
+4b1226ae	objects/paint.asmo.kasm	2	yes	' - it is on the desktop now.
+6bc9a95c	objects/paint.asmo.kasm	1	yes	Brush: 
+2b18a42a	objects/paint.asmo.kasm	2	yes	Cleared. (Undo brings it back.)
+c31dfe38	objects/paint.asmo.kasm	2	yes	Click a place to fill it with the colour.
+e59625b3	objects/paint.asmo.kasm	2	yes	Click the first corner, then the second.
+f9a5f9da	objects/paint.asmo.kasm	2	yes	Done. Click again for another one.
+fe35e436	objects/paint.asmo.kasm	2	yes	Draw with the mouse.
+057ef462	objects/paint.asmo.kasm	2	yes	Draw with the mouse. Type a name, then Save.
+3cef6b7d	objects/paint.asmo.kasm	2	yes	Erase
+7adb6736	objects/paint.asmo.kasm	2	yes	Fill
+ea967600	objects/paint.asmo.kasm	2	yes	Line
+71dd2eff	objects/paint.asmo.kasm	1	yes	Name:
+00ea6302	objects/paint.asmo.kasm	2	yes	Now the second point.
+56d7f824	objects/paint.asmo.kasm	4	yes	Paint
+099b21a3	objects/paint.asmo.kasm	2	yes	Paint closed
+d29a653d	objects/paint.asmo.kasm	2	yes	Rect
+39fc7212	objects/paint.asmo.kasm	2	yes	Undo
+b6ce06e8	objects/paint.asmo.kasm	2	yes	Undone. (Undo again puts it back.)
+b63d42e4	objects/photon.asmo.kasm	1	yes	Photon
+10c5db3a	objects/photon.asmo.kasm	1	yes	Starts the Photon engine full screen: points of light, every CPU core, no GPU driver.
+020d86c3	objects/photon.asmo.kasm	1	log	[photon] asked for by the desktop app\n
+bf3bdc81	objects/projector.asmo.kasm	2	yes	 lines. Its object is prj_
+01b5c09c	objects/projector.asmo.kasm	2	yes	(empty - the first line starts the diary)
+8eb3c9b8	objects/projector.asmo.kasm	2	yes	(no projects yet)
+fe2fe6aa	objects/projector.asmo.kasm	1	yes	Added.
+29c91457	objects/projector.asmo.kasm	2	yes	Choose a project on the left, or make a new one.
+6fa48095	objects/projector.asmo.kasm	2	yes	Could not be kept (code 
+1eea2e16	objects/projector.asmo.kasm	3	yes	Letters and digits, 10 at most. Enter = done.
+6d475413	objects/projector.asmo.kasm	2	yes	Make or choose a project first.
+ef12eeb1	objects/projector.asmo.kasm	2	yes	Name of the project: 
+f7a813e2	objects/projector.asmo.kasm	2	yes	New (F2)
+b402febe	objects/projector.asmo.kasm	2	yes	New = a project. Then type a line and press Enter.
+217591bc	objects/projector.asmo.kasm	4	yes	Projector
+9c6a7da5	objects/projector.asmo.kasm	2	yes	Projector closed
+cab8cadc	objects/puffer.asmo.kasm	1	yes	Makes a USB stick that starts NinuxOS on another PC: a fresh system, or a clone of this one.
+cff0285d	objects/puffer.asmo.kasm	1	yes	Puffer
+48ba94fb	objects/puffer.asmo.kasm	1	log	[puffer] asked for by the desktop app\n
+0bd61396	objects/search.asmo.kasm	2	yes	 found by name. Enter also looks inside texts.
+4f8c9ab8	objects/search.asmo.kasm	2	yes	 found, the texts looked into. Enter again starts the chosen one.
+b7782a18	objects/search.asmo.kasm	2	yes	' is not a program: its beginning is shown below.
+69103687	objects/search.asmo.kasm	2	yes	(inside its text)
+751ff8b7	objects/search.asmo.kasm	2	yes	Enter (or a second click) starts it, if it is a program.
+ab3215db	objects/search.asmo.kasm	2	yes	Nothing found. Enter also looks inside the texts.
+c1943104	objects/search.asmo.kasm	2	yes	Nothing typed yet.
+0efc74c0	objects/search.asmo.kasm	2	yes	Search closed
+5018c5a7	objects/search.asmo.kasm	2	yes	Type what you look for. Enter also looks inside texts.
+82a743cd	objects/tasktest.asmo.kasm	1	yes	A test program for v2.1: own memory, time slices, isolation.
+ac0e54a3	objects/tasktest.asmo.kasm	1	yes	Task test
+2a657bb7	objects/tasktest.asmo.kasm	1	log	[tasktest] 1 alloc: inside my own memory - yes\n
+d77635eb	objects/tasktest.asmo.kasm	1	log	[tasktest] 1 alloc: no own memory (shield off?)\n
+2956d66c	objects/tasktest.asmo.kasm	1	log	[tasktest] 2 busy 1.5 s, never polled: my turn was taken 
+25a5238a	objects/tasktest.asmo.kasm	1	log	[tasktest] 3 ... it WORKED: no isolation!\n
+51f9b573	objects/tasktest.asmo.kasm	1	log	[tasktest] 3 API with a pointer into another program: NOT refused\n
+d289ca46	objects/tasktest.asmo.kasm	1	log	[tasktest] 3 API with a pointer into another program: refused\n
+9cb24ed3	objects/tasktest.asmo.kasm	1	log	[tasktest] 3 no other program runs (open Calc first)\n
+35a4b50b	objects/tasktest.asmo.kasm	1	log	[tasktest] 3 reading another program's memory directly...\n
+b4ff2591	objects/tasktest.asmo.kasm	1	yes	label:Task test
+756c09ef	pages/About.asmo	1	yes	&lt;button onclick="colors"&gt;Run colors&lt;/button&gt; &lt;a href="welcome"&gt;back home&lt;/a&gt;
+65f57a00	pages/About.asmo	1	yes	; DATA is this HTML text
+46741249	pages/About.asmo	1	yes	Back to the welcome page
+e3bc8a53	pages/About.asmo	3	yes	How pages work
+34eb4c4e	pages/About.asmo	1	yes	action
+28d2c203	pages/About.asmo	1	yes	an ASMO object with
+3380629f	pages/About.asmo	1	yes	object; pages link it by name, no file endings
+bf83f581	pages/About.asmo	1	yes	onclick="name" runs a PyTon program; onclick="object.socket" calls a socket
+767013ce	pages/About.asmo	1	yes	page
+26ec8d00	pages/About.asmo	1	yes	style
+dc151a5a	pages/About.asmo	4	yes	theme
+27acc694	pages/About.asmo	2	yes	type:page
+ba1c5cf7	pages/About.asmo	2	yes	type:style
+77ca3fc6	pages/Context.asmo	1	yes	Broadcast
+8dd13d2a	pages/Context.asmo	1	yes	Clean data (zero)
+7cf7f195	pages/Context.asmo	1	yes	Clone...
+7ac524f0	pages/Context.asmo	1	yes	Edit in Studio
+3700ab61	pages/Context.asmo	1	yes	Inject data from...
+c68cda5b	pages/Context.asmo	1	yes	Inspect (ASMO)
+18b20982	pages/Context.asmo	1	yes	Object menu
+96a4c295	pages/Context.asmo	1	yes	Park (recoverable)
+6691687d	pages/Context.asmo	1	yes	Rename...
+09ca55ca	pages/Context.asmo	1	yes	Share
+d6981f74	pages/Context.asmo	1	yes	Subscribe
+cbb4cc49	pages/Context.asmo	1	yes	Transfer
+69bd4ef9	pages/Context.asmo	1	yes	View
+591668cb	pages/Counter.asmo	1	yes	A page with a PyTon script - no JavaScript.
+5c53da3e	pages/Counter.asmo	2	yes	Back home
+1ae90bb5	pages/Counter.asmo	1	yes	Count is 
+f4018045	pages/Counter.asmo	4	yes	Counter
+39ee3040	pages/Counter.asmo	1	yes	Functions in the script run when a button names them: onclick="inc()". set_text, set_style, show and hide change the page, then it is drawn again.
+7ff8ceb0	pages/Counter.asmo	4	yes	Page guide
+4b54082e	pages/Counter.asmo	1	yes	Press +1.
+01d9e2e6	pages/Counter.asmo	1	yes	Show / hide tip
+9c97d476	pages/Counter.asmo	1	yes	That is a lot: 
+cb7b52b2	pages/Curtain.asmo	2	yes	&nbsp;&nbsp;&nbsp; Graphics:
+66be1183	pages/Curtain.asmo	2	yes	&nbsp;&nbsp;&nbsp; Memory:
+8b611353	pages/Curtain.asmo	1	yes	(the star of the number keys), in the shell and on the desktop.
+73cc2ba1	pages/Curtain.asmo	1	yes	; picking a look copies it there.
+0fec2dec	pages/Curtain.asmo	1	yes	At most five people on one machine. In the shell: user add NAME, user del NAME, whoami.
+c750effd	pages/Curtain.asmo	2	yes	Cores:
+987b9ced	pages/Curtain.asmo	2	yes	Day
+c6997aeb	pages/Curtain.asmo	2	yes	Disk:
+bd5ba3b5	pages/Curtain.asmo	2	yes	Every page uses the style object
+466fc492	pages/Curtain.asmo	1	yes	Keep
+b0ec7b3f	pages/Curtain.asmo	1	yes	Look:
+962d7a63	pages/Curtain.asmo	1	yes	Loudness and the device that plays: no function for a page yet. In the shell: sound, sound test.
+65bb1b78	pages/Curtain.asmo	1	yes	Machine
+53ebc572	pages/Curtain.asmo	2	yes	Network
+1097b553	pages/Curtain.asmo	2	yes	Night
+76022a00	pages/Curtain.asmo	2	yes	Ocean
+b37554f6	pages/Curtain.asmo	2	yes	People
+7548ab52	pages/Curtain.asmo	2	yes	Power
+6ac8a0c3	pages/Curtain.asmo	2	yes	Processor:
+5cc847f9	pages/Curtain.asmo	2	yes	Screen
+cfc02688	pages/Curtain.asmo	2	yes	Screen:
+9fd9e385	pages/Curtain.asmo	1	yes	Set the administrator password...
+8655b8c0	pages/Curtain.asmo	1	yes	Sleep and the lid: not in the system yet (TODO.md).
+b4e3efeb	pages/Curtain.asmo	2	yes	Sound
+f7a0992a	pages/Curtain.asmo	1	yes	The battery: needs the machine's ACPI tables read (TODO.md).
+0bdb32a9	pages/Curtain.asmo	1	yes	The display off and on again:
+cc20d7f1	pages/Curtain.asmo	1	yes	The wired network is set by itself. In the shell: net, ping ADDRESS.
+2bb8c877	pages/Curtain.asmo	2	yes	This machine
+4b4e841a	pages/Curtain.asmo	1	yes	To the shell
+8e0001c3	pages/Curtain.asmo	1	yes	Type a name first.
+b15fa7ad	pages/Curtain.asmo	1	yes	Wallpaper, the size of the letters, brightness: no function for a page yet. In the shell: colors NAME.
+cd98df69	pages/Curtain.asmo	1	yes	Wi-Fi, Bluetooth, tether from another device: not in the system yet (TODO.md).
+2d329a9a	pages/Deskmenu.asmo	2	yes	Administrator password...
+f4f0df18	pages/Deskmenu.asmo	2	yes	Desktop menu
+2f0625a1	pages/Deskmenu.asmo	2	yes	Hide them again
+029bc2b0	pages/Deskmenu.asmo	3	yes	NET
+384c17fc	pages/Deskmenu.asmo	1	yes	New page (Interfacer)
+d131202a	pages/Deskmenu.asmo	1	yes	New picture (Paint)
+ee1a3793	pages/Deskmenu.asmo	1	yes	New project (Projector)
+8fb30024	pages/Deskmenu.asmo	1	yes	New text (Notepad)
+6b76ba78	pages/Deskmenu.asmo	2	yes	Setup (look, name)
+9a5c2f01	pages/Deskmenu.asmo	2	yes	Show hidden objects...
+c139a19d	pages/Deskmenu.asmo	2	yes	Studio (new program or page)
+1ada4378	pages/Donate.asmo	1	yes	An operating system of functional objects.
+63e7fc1c	pages/Donate.asmo	1	yes	If it is of use to you, you can support the work. The picture below is the address (the object
+ed625c02	pages/Donate.asmo	1	yes	NinuxOS is made by one person, with the help of an AI, for whoever wants a system that is theirs: every program an object that can be opened and read, nothing to install, nothing that asks for permissions.
+f32d5a3b	pages/Donate.asmo	1	yes	Support
+e32d8b3b	pages/Donate.asmo	1	yes	Support NinuxOS
+79663fdb	pages/Donate.asmo	1	yes	The project: github.com/luskos/NinuxOS (private for now).
+31fade33	pages/Donate.asmo	1	yes	qr_donate
+20f83112	pages/Guide.asmo	1	yes	&lt;a href="about"&gt;
+f3c7985c	pages/Guide.asmo	1	yes	&lt;img src="photo" width="200"&gt;
+0e1f4301	pages/Guide.asmo	1	yes	&lt;input id="name" value="" onenter="save()"&gt;
+1ae2b3e8	pages/Guide.asmo	1	yes	&lt;input type="password" id="pw"&gt;
+39c4bc67	pages/Guide.asmo	1	yes	&lt;link rel="stylesheet" href="theme"&gt;
+2ccddc07	pages/Guide.asmo	2	yes	&lt;script type="pyton"&gt;
+b743a6a8	pages/Guide.asmo	1	yes	(an object) and
+0841f896	pages/Guide.asmo	1	yes	(the desktop). In them
+5ca0a0e2	pages/Guide.asmo	1	yes	, and functions with parameters that return values: see the program
+9975c2fd	pages/Guide.asmo	1	yes	- click it and type; Enter runs onenter, Tab goes to the next field
+0d1d1abf	pages/Guide.asmo	1	yes	- new content for the element with that id
+f80acf73	pages/Guide.asmo	1	yes	- no .html endings anywhere
+a9801c8f	pages/Guide.asmo	1	yes	- one CSS property
+1678a404	pages/Guide.asmo	1	yes	. The Start menu (the power button) is a page too:
+626c3043	pages/Guide.asmo	1	yes	. The top runs once when the page opens;
+c00f9ddc	pages/Guide.asmo	1	yes	... - the system sockets
+4d062958	pages/Guide.asmo	1	yes	; its DATA is the HTML
+4677db0b	pages/Guide.asmo	1	yes	A page may carry PyTon in
+ebee4bfe	pages/Guide.asmo	1	yes	Actions are PyTon
+a563972e	pages/Guide.asmo	1	yes	Elements
+0cc8be7c	pages/Guide.asmo	1	yes	Not yet: border-radius, shadows, proportional fonts, position, tables, proportional fonts in fields, forms that send data to other machines. They come step by step.
+cd378817	pages/Guide.asmo	1	yes	Object menus (v1.10)
+77e72a42	pages/Guide.asmo	1	yes	Objects, not files
+027b98e9	pages/Guide.asmo	1	yes	Open Studio
+47802728	pages/Guide.asmo	1	yes	Open Studio, press F4 twice for a page template, F5 shows it here, F2 saves it to the desktop.
+466b9c08	pages/Guide.asmo	1	yes	Page scripts (v1.9)
+1dc19b77	pages/Guide.asmo	1	yes	PyTon in pages and in Studio now has text variables, lists,
+ce3df4d8	pages/Guide.asmo	1	yes	See
+d0d20aaa	pages/Guide.asmo	1	yes	Selectors: tag, .class, #id, tag.class, *, lists with commas, and :hover (.item:hover). In "a b" only the last part counts. Order: *, tags, classes, ids, then style="...".
+c31a8997	pages/Guide.asmo	1	yes	Text fields (v1.11)
+f76bdb23	pages/Guide.asmo	1	yes	The menus you get with a right-click are pages too:
+171c94e3	pages/Guide.asmo	1	yes	There is no JavaScript.
+7ddd66b6	pages/Guide.asmo	1	yes	Try it
+beec281f	pages/Guide.asmo	1	yes	What NinuxOS pages understand (v1.11). Scroll with the arrows, PgUp / PgDn, Space; Backspace goes back.
+c00462e2	pages/Guide.asmo	1	yes	a page is an object with
+c98cdda7	pages/Guide.asmo	1	yes	a picture is an object whose DATA is an image:
+88e634f8	pages/Guide.asmo	1	yes	a style sheet is an object with
+36fb3012	pages/Guide.asmo	1	yes	and the page
+9c490f67	pages/Guide.asmo	1	yes	anything that changes or removes an object is asked by the kernel in its own window - a page cannot answer for you
+b433c94d	pages/Guide.asmo	1	yes	become the object's data, and
+0f61fc28	pages/Guide.asmo	1	yes	calls a function from the page's own script
+aa729a00	pages/Guide.asmo	1	yes	calls one socket of an object
+c749686f	pages/Guide.asmo	1	yes	changes it
+882a5665	pages/Guide.asmo	1	yes	changes the look;
+1cb6b504	pages/Guide.asmo	1	yes	class="off"
+2553a9bd	pages/Guide.asmo	1	yes	close()
+52a10fc9	pages/Guide.asmo	1	yes	closes NET
+5ef8dd05	pages/Guide.asmo	1	yes	color, background, background-color: #rgb, #rrggbb, rgb(r, g, b), names
+ec2727b3	pages/Guide.asmo	2	yes	context
+77dc1ace	pages/Guide.asmo	1	yes	def name():
+579f207f	pages/Guide.asmo	1	yes	desk.passwd
+4d1d5901	pages/Guide.asmo	1	yes	desk.showhidden
+c5ab7851	pages/Guide.asmo	2	yes	deskmenu
+52258ceb	pages/Guide.asmo	1	yes	display: block, inline, inline-block, flex, none, list-item
+052014c0	pages/Guide.asmo	1	yes	div, p, span, a, b, strong, i, em, u, h1 - h4, br, hr, img, button, ul, ol, li, pre, code, section, header, footer, nav, main, article, aside, small, center, label, blockquote. head, title, style, link and meta work as usual; script runs only with type="pyton".
+10726002	pages/Guide.asmo	1	yes	flex-direction, gap, justify-content, align-items
+193da647	pages/Guide.asmo	1	yes	font-size (16px steps of the 8x16 font: 16, 32, 48, 64), font-weight, text-align, text-decoration, white-space: pre
+43eef9a6	pages/Guide.asmo	1	yes	for
+c7d727dd	pages/Guide.asmo	1	yes	functions run from onclick. They change the page with:
+c7d595ae	pages/Guide.asmo	1	yes	gives the text,
+31942a76	pages/Guide.asmo	1	yes	greys an item out.
+cdf64135	pages/Guide.asmo	1	yes	hide("id")
+98bc6a1f	pages/Guide.asmo	1	yes	in the script:
+cca080e2	pages/Guide.asmo	1	yes	keeps data as an object;
+b5e63e89	pages/Guide.asmo	1	yes	links name objects:
+d69605dd	pages/Guide.asmo	1	yes	margin, padding (1 to 4 values, margin: 0 auto centres), border, border-width, border-color
+85f3b323	pages/Guide.asmo	1	yes	names what to run:
+dacf8196	pages/Guide.asmo	1	yes	object.clone
+4cd40bec	pages/Guide.asmo	1	yes	object.erase
+e1897f8e	pages/Guide.asmo	1	yes	object.inspect
+72958ce5	pages/Guide.asmo	1	yes	object.park
+3f536968	pages/Guide.asmo	1	yes	onclick
+50f5c145	pages/Guide.asmo	1	yes	onclick="calc"
+cc17ec1c	pages/Guide.asmo	1	yes	onclick="colors"
+809886eb	pages/Guide.asmo	1	yes	onclick="desk.parked"
+3c9653eb	pages/Guide.asmo	1	yes	onclick="inc()"
+d842a533	pages/Guide.asmo	1	yes	onclick="object.view"
+caf63125	pages/Guide.asmo	1	yes	onclick="studio.open"
+88415898	pages/Guide.asmo	1	yes	onclick="system.shutdown"
+5fc7e38b	pages/Guide.asmo	1	yes	open
+1efd818f	pages/Guide.asmo	1	yes	opens an app (its
+2281c6f9	pages/Guide.asmo	1	yes	reload()
+2476294c	pages/Guide.asmo	1	yes	runs a PyTon program (made in Studio)
+6e068d9a	pages/Guide.asmo	1	yes	save_object("settings", "settings", "user=" + name)
+6a6d7ed3	pages/Guide.asmo	1	yes	set_style("id", "color", "#FF8A80")
+9e49171b	pages/Guide.asmo	1	yes	set_text("id", "text " + str(n))
+d3be95bc	pages/Guide.asmo	1	yes	set_value("name", "...")
+80437a44	pages/Guide.asmo	1	yes	setup
+1e5401a2	pages/Guide.asmo	1	yes	show("id")
+4aa5158d	pages/Guide.asmo	1	yes	shows stars
+a235510b	pages/Guide.asmo	1	yes	socket)
+2b020927	pages/Guide.asmo	2	yes	start
+c086269f	pages/Guide.asmo	1	yes	system.restart
+f9c21c83	pages/Guide.asmo	1	yes	system.shell
+6ae63be4	pages/Guide.asmo	1	yes	use_theme("theme_day")
+b10d3ded	pages/Guide.asmo	1	yes	value("name")
+1a6170da	pages/Guide.asmo	1	yes	width, height (px, %, auto) - they include padding and border
+efb89361	pages/Guide.asmo	1	yes	words
+642241e6	pages/Sample01.asmo	40	yes	. It lives in the drawer
+40a6ec67	pages/Sample01.asmo	40	yes	It was not in memory at boot: the kernel read it from the disk the first time it was used.
+d8ab028a	pages/Sample01.asmo	1	yes	Sample 1 of 40
+cf054c5c	pages/Sample01.asmo	40	yes	The main cabinet holds 62 entries; every drawer holds 63 more.
+0880fe5a	pages/Sample01.asmo	40	yes	This page is the object
+20477d6d	pages/Sample01.asmo	40	yes	of the storage room.
+a6d6f1ba	pages/Sample01.asmo	1	yes	sample01
+433cdfec	pages/Sample01.asmo	40	yes	samples
+a0cfc2a2	pages/Sample02.asmo	1	yes	Sample 2 of 40
+bfbc618a	pages/Sample02.asmo	1	yes	sample02
+79995331	pages/Sample03.asmo	1	yes	Sample 3 of 40
+9ff4ced2	pages/Sample03.asmo	1	yes	sample03
+d6e0c97a	pages/Sample04.asmo	1	yes	Sample 4 of 40
+47b8f306	pages/Sample04.asmo	1	yes	sample04
+58fcbb17	pages/Sample05.asmo	1	yes	Sample 5 of 40
+23d29441	pages/Sample05.asmo	1	yes	sample05
+35bdbf01	pages/Sample06.asmo	1	yes	Sample 6 of 40
+66f15947	pages/Sample06.asmo	1	yes	sample06
+96e2dda0	pages/Sample07.asmo	1	yes	Sample 7 of 40
+2c6353f3	pages/Sample07.asmo	1	yes	sample07
+9b138c8c	pages/Sample08.asmo	1	yes	Sample 8 of 40
+f13dd933	pages/Sample08.asmo	1	yes	sample08
+a343ded7	pages/Sample09.asmo	1	yes	Sample 9 of 40
+26c63537	pages/Sample09.asmo	1	yes	sample09
+c4a51fae	pages/Sample10.asmo	1	yes	Sample 10 of 40
+623251ff	pages/Sample10.asmo	1	yes	sample10
+a55723cd	pages/Sample11.asmo	1	yes	Sample 11 of 40
+33b5bb21	pages/Sample11.asmo	1	yes	sample11
+09aa101e	pages/Sample12.asmo	1	yes	Sample 12 of 40
+ebc019c4	pages/Sample12.asmo	1	yes	sample12
+37823b53	pages/Sample13.asmo	1	yes	Sample 13 of 40
+c1a0da86	pages/Sample13.asmo	1	yes	sample13
+d6b3cf60	pages/Sample14.asmo	1	yes	Sample 14 of 40
+1bc1c5a8	pages/Sample14.asmo	1	yes	sample14
+4f542701	pages/Sample15.asmo	1	yes	Sample 15 of 40
+6aebdff4	pages/Sample15.asmo	1	yes	sample15
+dde2e79f	pages/Sample16.asmo	1	yes	Sample 16 of 40
+3604c389	pages/Sample16.asmo	1	yes	sample16
+74794643	pages/Sample17.asmo	1	yes	Sample 17 of 40
+dcb06658	pages/Sample17.asmo	1	yes	sample17
+8416f6d0	pages/Sample18.asmo	1	yes	Sample 18 of 40
+2d91333f	pages/Sample18.asmo	1	yes	sample18
+96470892	pages/Sample19.asmo	1	yes	Sample 19 of 40
+b8a30b56	pages/Sample19.asmo	1	yes	sample19
+437e0e26	pages/Sample20.asmo	1	yes	Sample 20 of 40
+25aa0601	pages/Sample20.asmo	1	yes	sample20
+1d005e62	pages/Sample21.asmo	1	yes	Sample 21 of 40
+4d34606d	pages/Sample21.asmo	1	yes	sample21
+8523881e	pages/Sample22.asmo	1	yes	Sample 22 of 40
+352210e3	pages/Sample22.asmo	1	yes	sample22
+acf8a173	pages/Sample23.asmo	1	yes	Sample 23 of 40
+07fc7754	pages/Sample23.asmo	1	yes	sample23
+ea86cae5	pages/Sample24.asmo	1	yes	Sample 24 of 40
+6a490733	pages/Sample24.asmo	1	yes	sample24
+ad88c345	pages/Sample25.asmo	1	yes	Sample 25 of 40
+a3844de5	pages/Sample25.asmo	1	yes	sample25
+038e1d40	pages/Sample26.asmo	1	yes	Sample 26 of 40
+0752abac	pages/Sample26.asmo	1	yes	sample26
+f48de0ce	pages/Sample27.asmo	1	yes	Sample 27 of 40
+5db7a3d2	pages/Sample27.asmo	1	yes	sample27
+1e60369c	pages/Sample28.asmo	1	yes	Sample 28 of 40
+dfb8d8fb	pages/Sample28.asmo	1	yes	sample28
+7bb946e9	pages/Sample29.asmo	1	yes	Sample 29 of 40
+5864b266	pages/Sample29.asmo	1	yes	sample29
+0f77bfdf	pages/Sample30.asmo	1	yes	Sample 30 of 40
+9c33d12c	pages/Sample30.asmo	1	yes	sample30
+c674dd9f	pages/Sample31.asmo	1	yes	Sample 31 of 40
+843b1f83	pages/Sample31.asmo	1	yes	sample31
+1ec6d267	pages/Sample32.asmo	1	yes	Sample 32 of 40
+5297e115	pages/Sample32.asmo	1	yes	sample32
+7e5a2dce	pages/Sample33.asmo	1	yes	Sample 33 of 40
+ae59a0fe	pages/Sample33.asmo	1	yes	sample33
+1895da9d	pages/Sample34.asmo	1	yes	Sample 34 of 40
+234bd3be	pages/Sample34.asmo	1	yes	sample34
+2ee70429	pages/Sample35.asmo	1	yes	Sample 35 of 40
+de1b977b	pages/Sample35.asmo	1	yes	sample35
+8823a34e	pages/Sample36.asmo	1	yes	Sample 36 of 40
+1c7d5de4	pages/Sample36.asmo	1	yes	sample36
+8322336e	pages/Sample37.asmo	1	yes	Sample 37 of 40
+4597d597	pages/Sample37.asmo	1	yes	sample37
+8e54c9c0	pages/Sample38.asmo	1	yes	Sample 38 of 40
+72fcfd5f	pages/Sample38.asmo	1	yes	sample38
+cac9119a	pages/Sample39.asmo	1	yes	Sample 39 of 40
+567b3ce9	pages/Sample39.asmo	1	yes	sample39
+acce977b	pages/Sample40.asmo	1	yes	Sample 40 of 40
+bebd5f6f	pages/Sample40.asmo	1	yes	sample40
+abcd6f99	pages/Setup.asmo	1	yes	&nbsp;&nbsp;&nbsp;
+65d79802	pages/Setup.asmo	1	yes	. Picking one copies it there.
+9ebcdbb7	pages/Setup.asmo	1	yes	1. Pick a look
+8849d9c0	pages/Setup.asmo	1	yes	2. Your name
+d3d6d285	pages/Setup.asmo	1	yes	3. Administrator password
+e9b450d1	pages/Setup.asmo	1	yes	Done
+fe1b490d	pages/Setup.asmo	1	yes	First start: three small steps. You can open this page again from the desktop menu (right-click the desktop, Setup).
+41830702	pages/Setup.asmo	1	yes	It protects hidden objects. The kernel asks for it in its own window.
+9b2d7707	pages/Setup.asmo	1	yes	Please type your name first.
+e9b54a31	pages/Setup.asmo	1	yes	Set the password...
+cdd7bb28	pages/Setup.asmo	1	yes	Setup
+269848ef	pages/Setup.asmo	1	yes	Type, then Enter or Done.
+f8eab62a	pages/Setup.asmo	2	yes	Welcome to NinuxOS
+d2a32a8d	pages/Start.asmo	1	yes	Keys (on-screen keyboard)
+2dcbd660	pages/Start.asmo	1	yes	Welcome page
+3ef49a72	pages/Studiobar.asmo	1	yes	New F4
+29564ef1	pages/Studiobar.asmo	1	yes	PyTon - runs inside NinuxOS:
+9b4d7089	pages/Studiobar.asmo	1	yes	Run F5
+448fafba	pages/Studiobar.asmo	1	yes	Studio toolbar
+6c1d4e53	pages/Taskbar.asmo	1	yes	Taskbar
+6f8f98ee	pages/Theme.Day.asmo	1	yes	/* theme_day - a light look. The Setup page copies it to "theme". */ body { background: #F2F4F7; color: #1E2A36; margin: 0; } .top { background: #FFFFFF; padding: 14px 24px; border-bottom: 2px solid #2F6FB0; } .top h1 { color: #2F6FB0; margin: 0; } .muted { color: #5A6B7C; } .wrap { padding: 8px 24px; } .cards { display: flex; gap: 16px; } .card { background: #FFFFFF; border: 1px solid #C9D3DD; padding: 12px; width: 300px; } .card h3 { color: #2F6FB0; margin-top: 0; } button { background: #2F6FB0; color: #FFFFFF; border: 1px solid #1F5FA0; } a { color: #1F5FA0; } .gold { color: #B07800; } input { background: #FFFFFF; color: #1E2A36; border: 1px solid #2F6FB0; }
+f5faf09f	pages/Theme.Night.asmo	1	yes	/* theme_night - the dark NinuxOS look (the default). The Setup page copies it to "theme". */ body { background: #12131C; color: #ECECF5; margin: 0; } .top { background: #1D1D27; padding: 14px 24px; border-bottom: 2px solid #7B5CFF; } .top h1 { color: #FFB020; margin: 0; } .muted { color: #9B9DB2; } .wrap { padding: 8px 24px; } .cards { display: flex; gap: 16px; } .card { border-radius: 10px; background: #1D1D27; border: 1px solid #3A3550; padding: 12px; width: 300px; } .card h3 { color: #2FB7FF; margin-top: 0; } button { border-radius: 10px; background: #7B5CFF; color: #FFFFFF; border: 1px solid #2FB7FF; } a { color: #2FB7FF; } .gold { color: #FFB020; } input { border-radius: 8px; background: #1D1D27; color: #ECECF5; border: 1px solid #2FB7FF; }
+4ff5872a	pages/Theme.Ocean.asmo	1	yes	/* theme_ocean - deep sea blues and coral. The Setup page copies it to "theme". */ body { background: #062A35; color: #E4F4F7; margin: 0; } .top { background: #0A3D4D; padding: 14px 24px; border-bottom: 2px solid #FF8A65; } .top h1 { color: #FFB199; margin: 0; } .muted { color: #8CC4CF; } .wrap { padding: 8px 24px; } .cards { display: flex; gap: 16px; } .card { background: #0A3D4D; border: 1px solid #1F6B7D; padding: 12px; width: 300px; } .card h3 { color: #7FE0F0; margin-top: 0; } button { background: #127A8C; color: #FFFFFF; border: 1px solid #7FE0F0; } a { color: #7FE0F0; } .gold { color: #FFB199; } input { background: #0A3D4D; color: #E4F4F7; border: 1px solid #7FE0F0; }
+995c77cc	pages/Theme.asmo	1	yes	/* theme - the shared look of the NinuxOS pages. Edit it in Studio (right-click a page, then F3 > theme) and every page changes. */ body { background: #12131C; color: #ECECF5; margin: 0; } .top { background: #1D1D27; padding: 14px 24px; border-bottom: 2px solid #7B5CFF; } .top h1 { color: #FFB020; margin: 0; } .muted { color: #9B9DB2; } .wrap { padding: 8px 24px; } .cards { display: flex; gap: 16px; } .card { border-radius: 10px; background: #1D1D27; border: 1px solid #3A3550; padding: 12px; width: 300px; } .card h3 { color: #2FB7FF; margin-top: 0; } button { border-radius: 10px; background: #7B5CFF; color: #FFFFFF; border: 1px solid #2FB7FF; } a { color: #2FB7FF; } .gold { color: #FFB020; } input { border-radius: 8px; background: #1D1D27; color: #ECECF5; border: 1px solid #2FB7FF; }
+22f50ac4	pages/Welcome.asmo	1	yes	(a CSS object) and all pages follow
+4c7c3c1f	pages/Welcome.asmo	1	yes	, the format everybody knows. There is
+3bf98852	pages/Welcome.asmo	1	yes	- a page with a PyTon script: functions, set_text, hide / show
+046cdacb	pages/Welcome.asmo	1	yes	- links open other page objects
+1e5ba1c6	pages/Welcome.asmo	1	yes	- which HTML and CSS NinuxOS understands
+74cc96a0	pages/Welcome.asmo	1	yes	. One language everywhere.
+8cdfed88	pages/Welcome.asmo	1	yes	: buttons and links run
+d9a36850	pages/Welcome.asmo	1	yes	Apps
+64fbd995	pages/Welcome.asmo	1	yes	Change
+08ca890f	pages/Welcome.asmo	1	yes	Compiled PyTon objects with their own sockets.
+bd1ee30d	pages/Welcome.asmo	1	yes	Functional Objects: DATA + META + SOCKETS. This page is an ASMO object too.
+13d9628d	pages/Welcome.asmo	1	yes	HTML + CSS
+0455d6d9	pages/Welcome.asmo	1	yes	Pages are written in
+94bd1368	pages/Welcome.asmo	1	yes	PyTon
+adc1ac1c	pages/Welcome.asmo	1	yes	PyTon written inside NinuxOS, run without a compiler.
+ad086cf5	pages/Welcome.asmo	1	yes	Read more
+81b9c77b	pages/Welcome.asmo	1	yes	Right-click any object for its menu: View, Inspect, Clone, Hide, Park, Erase ... (the pages
+cc431b90	pages/Welcome.asmo	1	yes	Right-click the empty desktop: hidden objects, parked objects, the administrator password
+f2c43e32	pages/Welcome.asmo	1	yes	Run bounce
+41bcb32f	pages/Welcome.asmo	1	yes	Run colors
+cffa50a3	pages/Welcome.asmo	1	yes	and
+746565ba	pages/Welcome.asmo	1	yes	no JavaScript
+a9b333e2	pages/Welcome.asmo	1	yes	programs, object sockets and functions from the page's own
+67a1f560	scripts/Bounce.asmo	1	yes	Bouncing square - ESC stops it
+ad67d360	scripts/Bounce.asmo	1	yes	bounced for 
+eb4e9125	scripts/Colors.asmo	1	maybe	Colours
+2b961dea	scripts/Funcs.asmo	1	maybe	Functions
+48cf33b2	scripts/Stats.asmo	1	yes	 names, average 
+d6a8be51	scripts/Stats.asmo	1	yes	, best 
+170eeffd	scripts/Stats.asmo	1	yes	, sqrt(2) = 
+c96634ae	scripts/Stats.asmo	1	maybe	Ana
+41126fc0	scripts/Stats.asmo	1	maybe	Ben
+7a5714dc	scripts/Stats.asmo	1	maybe	Cid
+5458904e	scripts/Stats.asmo	1	maybe	Dea
+be763e9a	scripts/Stats.asmo	1	maybe	Stats
+7b8bdda5	scripts/Stats.asmo	1	yes	functional objects
+d26d55c7	scripts/Words.asmo	1	maybe	Words
+16312751	scripts/Words.asmo	1	yes	the quick brown fox jumps over the lazy dog
