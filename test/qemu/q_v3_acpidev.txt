@@ -1,0 +1,10 @@
+# q_v3_acpidev.txt - v3.0.64: `acpi devices` - the reader of AML walks the tables and says the devices
+qemu -smp 2 -m 512M
+waitlog [chain] the system started 90
+wait 1
+type acpi devices
+wait 4
+snap d01_devices
+type acpi
+wait 3
+snap d02_acpi

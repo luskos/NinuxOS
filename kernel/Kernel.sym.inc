@@ -6050,5 +6050,5 @@ v_4eb50 equ 0x4EB50
 v_4ec38 equ 0x4EC38
 lolz_io equ 0x78CE1
 lolz_first equ 0x78CD9
-puffer_entry_0 equ 0x7925B
-puffer_done equ 0x79283
+puffer_entry_0 equ 0x79273
+puffer_done equ 0x7929B

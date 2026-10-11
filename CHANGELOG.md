@@ -3,6 +3,10 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.0.64** (11 October 2026) - the kernel (New.kasm); seen in QEMU
+  - `acpi devices`: the first part of a reader of ACPI's byte code - it walks the DSDT and the
+    SSDTs and says every device by its path and its id. The ground under battery, touchpad on
+    I2C and the rest of 13 (laid out in TODO.md in seven parts).
 - **v3.0.63** (11 October 2026) - two new kernel suits; seen in QEMU
   - **k_tuner** and **k_puffer**: Tuner and Puffer cut out of k_tools into suits of their own
     (kernel/suits/Tuner.kasm, Puffer.kasm), in the upper part of the room k_tools had. The

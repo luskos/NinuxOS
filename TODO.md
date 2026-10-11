@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.0.63 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.0.64 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -255,6 +255,33 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
       - Next: exFAT, then NTFS (both new readers - `files` says so itself when it meets
         them), ext4; bigger files; a whole folder; then a suit of their own (`k_lolz`) and
         the two kinds of place in the program Files.
+
+## 13, the drivers a laptop wants: battery, touchpad on I2C, Wi-Fi (the owner: "do 13")
+
+All three begin with the same thing: the machine describes them in ACPI as a program in a byte
+code (AML), and nothing in NinuxOS ran that. So the order is:
+- [x] **1. The reader of AML, the names (v3.0.64).** `acpi devices` goes through the DSDT and
+      every SSDT - Scope, Device, Method, Name, OperationRegion, Field ... - and says each
+      device by its path and the id it gives itself or answers to, marking battery, embedded
+      controller, lid, HID on I2C. Seen in QEMU: its 20 devices, rightly. **For the owner to
+      run on the Y520** - the paths it prints there (the battery's, the controller's) are what
+      part 2 is aimed at. It runs nothing yet; what stands under an If at the top of a table
+      is stepped over (devices declared there are not seen yet).
+- [ ] **2. The fields.** OperationRegion and Field kept in a list: each named field with its
+      region (memory, ports, PCI settings, the embedded controller), its place and its width.
+- [ ] **3. Running methods**: numbers, texts, buffers, packages; the locals and arguments;
+      If / Else / While / Return; arithmetic and comparing; Store to a name or a field; calls
+      of other methods. As a kernel suit of its own (k_acpi) - it reaches ports and memory.
+- [ ] **4. The embedded controller** (ports 0x62 / 0x66): reading and writing a byte, the way
+      fields of its region are reached.
+- [ ] **5. The battery**: _STA, _BIF or _BIX (what it is), _BST (how full, charging or not);
+      `battery` in the shell, a number on the taskbar of the desk; the lid.
+- [ ] **6. The touchpad on I2C**: where it is (_CRS: which controller, which address, which
+      interrupt), a driver for the I2C controller (Intel LPSS, DesignWare), HID over I2C -
+      the reports are the same as a USB mouse's, and usb_mouse_report already reads those.
+- [ ] **7. Wi-Fi**: the biggest and the last. The card is on PCI; it wants the maker's
+      firmware (a file NinuxOS would have to carry), the 802.11 frames, joining a network,
+      WPA2. Which card: `pci` on the laptop.
 
 ## The project to git packed with a password (the owner, 11 October 2026)
 
