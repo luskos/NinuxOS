@@ -136,6 +136,8 @@ def _collect():
                 k = 3
             elif t == "page" and ob_meta(i, "desktop") != "no":
                 k = 2
+            elif t == "link":                   # v3.0.99: a link-icon - it knows where its thing is in NET
+                k = 5
             if k >= 0:
                 ITEMS.append(i)
                 KIND.append(k)
@@ -220,6 +222,8 @@ def _icon(n):
             colour = 0x00D6B4
         elif k == 1:
             colour = 0xA3E635
+        elif k == 5:
+            colour = 0xFF3D8B
         _tile(x, y, colour, char(c))
         _label(x, y, lab)
     return 1
@@ -516,6 +520,11 @@ def _open(n, itself):
     elif k == 1:
         if open_with("studio", "run", name) < 0:
             _say("Studio is not in the cabinet: the script cannot be run.")
+        return 0
+    elif k == 5:                                # the Dock fetches what the link-icon points at
+        save_text("go", name)
+        if spawn("dock") < 0:
+            _say("Dock is not in the cabinet: the link cannot be followed.")
         return 0
     else:
         kind = ob_meta(i, "kind")

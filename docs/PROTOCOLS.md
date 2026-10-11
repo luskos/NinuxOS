@@ -117,3 +117,56 @@ closed to others; a parcel travels by the system's own carrying of objects.
 | signing and checking from a program (the kernel has Ed25519 and SHA-256 for itself) | no place in the system's table for it yet |
 | the network functions for programs (`net_ask` ...) | TODO.md, order of work 11 |
 | X25519 and ChaCha20 | not written |
+
+## 8. Second writing (v3.0.99): the Dock, the link-icon, and the kinds the owner named
+
+The owner, 11 October 2026: NET has no field to search in - no domains, no hosts; the others are
+machines with NinuxOS. What a machine gives stands in its **Dock**, the one socket shown to the
+outside; nothing deeper can be entered. Nobody remembers links: a thing that can be had has an
+icon, and the icon knows where the thing is.
+
+**The Dock** is, today, what Meta Net calls the public directory: the objects a machine marked
+with `share`. `look ADDRESS` lists another machine's, `get ADDRESS NAME` fetches one, signed and
+checked. The program Dock (apps/Dock.asmo) shows both sides and the machines one knows. What can
+stand in a Dock today: pages, styles, images, texts, 60 KB each.
+
+**The link-icon** is a parcel of its own kind - an object of `type:link`:
+
+| key | what | example |
+|---|---|---|
+| `proto` | `nx.link/1` | |
+| `kind` | `link` | |
+| `what` | the name of the thing in the other machine's Dock | `guide` |
+| `at` | where that machine is now (an address, until a pin finds it) | `192.168.1.20` |
+| `machine` | the name the person gave that machine | `mira` |
+| `pin` | the print of that machine's key, when pins exist (not yet) | |
+
+It stands on the desk as an icon; opened, the Dock fetches `what` from `at`. A link-icon can be
+given to somebody like any object: to have a thing is to have its icon.
+
+**More rows for the table of part 3** (added, as the rule says, never changed):
+
+| proto | kind | DATA | notes |
+|---|---|---|---|
+| `nx.msg/1` | `comment` | the text | `re` = the `id` of what is commented: a message, a picture, a page, an offer |
+| `nx.pic/1` | `image` | as before | `re` may name the message or the offer it belongs to |
+| `nx.video/1` | `clip` | a short video whole (frames and sound, pieces if it must) | `seconds` = how long |
+| `nx.video/1` | `ad` | as `clip` | `for` = the `id` of the offer or the page it speaks for; a program may show or pass it over - it is marked, never hidden as something else |
+| `nx.sound/1` | `sound` | samples (48 000 Hz, 16 bits, as the system plays them) | `seconds` |
+| `nx.sound/1` | `voice` | as above | a spoken message; `re` as in `nx.msg/1` |
+| `nx.link/1` | `link` | a line for a person to read | the keys of the table above |
+| `nx.offer/1` | `new` | the page that shows the thing | `price`, `coin`, `seller` (a handle), `left` (how many): what Nizon lists |
+| `nx.offer/1` | `used` | as above | `state` (how worn): what Nether lists |
+| `nx.offer/1` | `taken` | empty | `re` = the offer; sent by the seller when it is gone |
+| `nx.pack/1` | `object` | a whole ASMO object | `needs` = the names of the objects it wants beside it: what the Asmodian Codex lists |
+| `nx.update/1` | `image` | a piece of a system image | `version`, `part`, `sha`; signed by the build's key - the only signature an update is taken by |
+| `nx.keep/1` | `object` | an object kept for its owner on another machine | closed to the keeper (part 5): what the cloud program sends |
+
+**What stands in the way of the last three** (`nx.pack`, `nx.update`, `nx.keep`) and of video:
+Meta Net carries only pages, styles, images and texts, and nothing over 60 KB. Programs,
+updates and anything large need Meta Net to carry any signed object, and pieces (`part`). That
+is work in the suit k_net, not in the programs.
+
+**How a program reaches NET** (v3.0.99): through the shell's own words. `shell_ask(line)` hands
+the system a line; it is carried out between the programs' turns; `shell_state()` says when it
+is done and `shell_answer()` gives what the shell said. Only a program the Sentinel knows may ask.

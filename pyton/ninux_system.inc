@@ -778,6 +778,29 @@ sys_split:                              ; (0, 4 or 9): the screen whole, or spli
         mov rsi, rdi
         mov edi, 0x0F
         NINUX_API 0x118
+sys_shell_ask:                          ; (a line of the shell): carried out when the system next goes round; 0, or -1: one is on its way (v3.0.99)
+        mov rsi, rdi
+        mov edi, 0x12
+        NINUX_API 0x118
+sys_shell_state:                        ; 0 nothing asked, 1 on its way, 2 the answer is there
+        mov edi, 0x13
+        NINUX_API 0x118
+sys_shell_answer:                       ; -> what the shell said, a text (16 KB of room, taken once)
+        mov rax, [rel ninux_shell_room]
+        test rax, rax
+        jnz ninux_shell_have
+        mov edi, 0x4000
+        call rt_alloc
+        mov [rel ninux_shell_room], rax
+ninux_shell_have:
+        mov byte [rax], 0
+        mov edi, 0x14
+        mov rsi, rax
+        mov edx, 0x4000
+        mov rax, [rel ninux_api]
+        call [rax + 0x118]
+        mov rax, [rel ninux_shell_room]
+        ret
 sys_language:                           ; (0): the system speaks English again (v3.0.98)
         mov rsi, rdi
         mov edi, 0x11
@@ -996,4 +1019,5 @@ ninux_system_names:                     ; system(name): the number of the name i
         align 8
 ninux_rating:   dq 0
 ninux_net_room: dq 0
+ninux_shell_room: dq 0
 %endmacro

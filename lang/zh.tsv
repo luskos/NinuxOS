@@ -183,6 +183,7 @@ a34e2a11	About it
 4a3e9ee0	Back to the cabinet	
 1948ca03	Data dump	
 0e19bf90	Desk2: the new desktop. Right button: a menu.	
+ce8c5b59	Dock is not in the cabinet: the link cannot be followed.	
 6ce6c512	Files	
 568396ae	Files is not in the cabinet.	
 839e0bf1	Inject by a click on another object is not in Desk2 yet: use the old desktop for it.	
@@ -202,6 +203,30 @@ cd9a07b1	Tidy the icons
 c5039806	[desk2] started	
 4a370dee	data dump: 	
 6a720856	All	
+d1958be4	 things stand in that Dock. Tab, then Enter fetches one.	
+ab66d26b	' from 	
+0e524f39	. Enter looks into its Dock.	
+ab2df12d	. It stands on the desk; opened, it fetches '	
+7f86767d	A link is kept to a thing of another machine: choose one under There first.	
+579383d9	A machine wants a name and an address: mira 192.168.1.20	
+da3ac37b	A name and the address (mira 192.168.1.20), Enter:	
+e8b5cbf9	Dock	
+0a59bf48	Dock closed	
+b3bab7c9	Fetching '	
+48bb7d5d	Here: what this machine gives out	
+64f77b31	Kept: the link-icon 	
+58d98927	Known from now on: 	
+014bcd65	Links	
+0dd84fcf	Looking into the Dock of 	
+2940ff1e	Machines	
+981061c2	Nothing typed: nothing done.	
+2639e930	Tab: the next list.  Enter: look / fetch.  S share  A add a machine  L link  ESC close	
+f513eb7c	The name of the object to put into the Dock, Enter:	
+02a81a8e	There	
+2bc2bcea	There: the Dock of 	
+a0c9fdac	Turning the network on ...	
+aca13c8d	data:a link-icon: it knows where its thing is and fetches it	
+2eeacdf9	net on	
 ed60c4ad	 are now the object '	
 2ade8f0e	 of DATA in 	
 1311e410	' cannot be opened from here.	

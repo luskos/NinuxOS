@@ -1,4 +1,4 @@
-% NinuxOS_Architecture.tex - the system and the files of the project, as of v3.0.98.
+% NinuxOS_Architecture.tex - the system and the files of the project, as of v3.0.99.
 % Written anew on 10 October 2026 from the running system and its disk image; the old
 % document was lost with the disk.   pdflatex NinuxOS_Architecture.tex  (twice, for the contents)
 \documentclass[11pt,a4paper]{article}
@@ -16,7 +16,7 @@
 \setlist{itemsep=2pt,topsep=4pt}
 
 \title{NinuxOS\\[4pt]\large Architecture of the system and of the project\\[2pt]
-\normalsize project version 3.0.98 \quad (the system on the disk: the v2.9.59 kernel)}
+\normalsize project version 3.0.99 \quad (the system on the disk: the v2.9.59 kernel)}
 \author{}
 \date{10 October 2026}
 
@@ -1243,6 +1243,24 @@ Hindi do not fit 256 letters and wait for letters of more than one byte (their l
 GNU Unifont, \file{assets/fonts/unifont}). \textbf{The way back} (v3.0.98) asks nobody to read
 anything and is never translated: Alt + E anywhere, the word \cmd{english} in the shell, the line
 \texttt{English} in the menus of Desk2 (the programs function, number \texttt{0x11}).
+
+\subsection{NET begun: a program asks the shell; the Dock (v3.0.99)}\label{sec:dock}
+
+What two machines can do with each other is in the shell (the suit \texttt{k\_net}: \cmd{share},
+\cmd{look}, \cmd{get}, \cmd{send}, \cmd{serve}). A program of the desk reaches it through three
+numbers of the programs function: \texttt{0x12} hands the system a line of the shell, \texttt{0x13}
+says how far it is, \texttt{0x14} copies what the shell said into the program's memory
+(\texttt{shell\_ask}, \texttt{shell\_state}, \texttt{shell\_answer} in PyTon). The line is carried
+out by \texttt{ask\_run} in the multiplexer's own round, between the programs' turns; while it
+runs, \texttt{capture\_letter} - which stands at the head of \texttt{api\_put\_letter} - takes
+every letter aside into memory instead of the console. Only a program the Sentinel knows may ask.
+
+\file{apps/Dock.asmo} is the first program on it: what this machine gives out, the machines it
+knows (the object \texttt{pins}), the Dock of a chosen machine, and the link-icons. A link-icon is
+an object of \texttt{type:link} with \texttt{what} (the thing's name), \texttt{at} and
+\texttt{machine}; Desk2 shows it and hands its name to the Dock through the object \texttt{go}.
+\file{docs/PROTOCOLS.md}, part 8, has the kinds: comments, video, sound, links, offers, packages,
+updates.
 
 \section{What is not known yet}\label{sec:open}
 

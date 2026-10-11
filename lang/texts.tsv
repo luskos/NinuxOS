@@ -183,6 +183,7 @@ a34e2a11	apps/Desk2.asmo	1	yes	About it
 4a3e9ee0	apps/Desk2.asmo	1	yes	Back to the cabinet
 1948ca03	apps/Desk2.asmo	1	yes	Data dump
 0e19bf90	apps/Desk2.asmo	1	yes	Desk2: the new desktop. Right button: a menu.
+ce8c5b59	apps/Desk2.asmo	1	yes	Dock is not in the cabinet: the link cannot be followed.
 6ce6c512	apps/Desk2.asmo	6	maybe	Files
 568396ae	apps/Desk2.asmo	1	yes	Files is not in the cabinet.
 839e0bf1	apps/Desk2.asmo	1	yes	Inject by a click on another object is not in Desk2 yet: use the old desktop for it.
@@ -202,6 +203,30 @@ cd9a07b1	apps/Desk2.asmo	1	yes	Tidy the icons
 c5039806	apps/Desk2.asmo	1	log	[desk2] started
 4a370dee	apps/Desk2.asmo	2	yes	data dump: 
 6a720856	apps/Device.asmo	1	maybe	All
+d1958be4	apps/Dock.asmo	1	yes	 things stand in that Dock. Tab, then Enter fetches one.
+ab66d26b	apps/Dock.asmo	1	yes	' from 
+0e524f39	apps/Dock.asmo	1	yes	. Enter looks into its Dock.
+ab2df12d	apps/Dock.asmo	1	yes	. It stands on the desk; opened, it fetches '
+7f86767d	apps/Dock.asmo	1	yes	A link is kept to a thing of another machine: choose one under There first.
+579383d9	apps/Dock.asmo	1	yes	A machine wants a name and an address: mira 192.168.1.20
+da3ac37b	apps/Dock.asmo	1	yes	A name and the address (mira 192.168.1.20), Enter:
+e8b5cbf9	apps/Dock.asmo	3	maybe	Dock
+0a59bf48	apps/Dock.asmo	1	yes	Dock closed
+b3bab7c9	apps/Dock.asmo	1	yes	Fetching '
+48bb7d5d	apps/Dock.asmo	1	yes	Here: what this machine gives out
+64f77b31	apps/Dock.asmo	1	yes	Kept: the link-icon 
+58d98927	apps/Dock.asmo	1	yes	Known from now on: 
+014bcd65	apps/Dock.asmo	1	maybe	Links
+0dd84fcf	apps/Dock.asmo	1	yes	Looking into the Dock of 
+2940ff1e	apps/Dock.asmo	1	maybe	Machines
+981061c2	apps/Dock.asmo	1	yes	Nothing typed: nothing done.
+2639e930	apps/Dock.asmo	1	yes	Tab: the next list.  Enter: look / fetch.  S share  A add a machine  L link  ESC close
+f513eb7c	apps/Dock.asmo	1	yes	The name of the object to put into the Dock, Enter:
+02a81a8e	apps/Dock.asmo	1	maybe	There
+2bc2bcea	apps/Dock.asmo	1	yes	There: the Dock of 
+a0c9fdac	apps/Dock.asmo	1	yes	Turning the network on ...
+aca13c8d	apps/Dock.asmo	1	yes	data:a link-icon: it knows where its thing is and fetches it
+2eeacdf9	apps/Dock.asmo	1	yes	net on
 ed60c4ad	apps/Files.asmo	1	yes	 are now the object '
 2ade8f0e	apps/Files.asmo	1	yes	 of DATA in 
 1311e410	apps/Files.asmo	1	yes	' cannot be opened from here.

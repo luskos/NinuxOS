@@ -666,6 +666,8 @@ api_guard:                              ; r11 = the number of the function asked
         je api_guard_ask
         cmp rdi,0xe
         je api_guard_ask
+        cmp rdi,0x12                    ; (v3.0.99: asking the shell)
+        je api_guard_ask
         cmp rdi,0xf
         jne api_guard_yes
 api_guard_ask:
@@ -760,6 +762,12 @@ api_guard_says:
 split_service:                          ; stands for the end of the programs function: "no such number: -1"
         cmp rdi,0x11                    ; v3.0.98: the language (rsi = 0: English again)
         je near lang_service
+        cmp rdi,0x12                    ; v3.0.99: a line for the shell, its state, its answer
+        je near ask_service
+        cmp rdi,0x13
+        je near ask_state
+        cmp rdi,0x14
+        je near ask_answer
         cmp rdi,0x10                    ; v3.0.69: how full the battery is
         je near battery_service
         cmp rdi,0xf
@@ -868,6 +876,10 @@ split_step:                             ; stands for: call mux_input (keys and t
         jnz split_step_go
         call battery_refresh
 split_step_go:
+        cmp byte [rel ask_now],0x1      ; v3.0.99: a program asked the shell for something
+        jne short split_step_whole
+        call ask_run
+split_step_whole:
         cmp byte [rel split_parts],0x0
         jz near mux_input
         push rbx
@@ -1287,6 +1299,134 @@ paint_back:
 paint_size:
         dq 0
 paint_to:
+        dq 0
+
+; ---- v3.0.99: a program asks the shell ----------------------------------------------------------
+; NET is made of what the shell already does between two machines (look, get, send, share ...).
+; A program of the desk could not ask for any of it. Now it can: it hands the system a line of
+; the shell, the system carries the line out when it next goes round (in its own place between
+; the programs' turns, where the shell's words are at home), and what the shell said is kept and
+; handed to the program.   The programs function (+0x118):
+;       0x12  rsi = a line            ask;   0, or -1: a line is still on its way
+;       0x13                          0 nothing asked, 1 on its way, 2 the answer is there
+;       0x14  rsi = room, rdx = how much      the answer copied there (a zero after it); rax = its length
+; Only a program the Sentinel knows may ask (api_guard). While the line is carried out the desk
+; stands still. What the shell draws past its letters (a chart) is not kept.
+ask_service:
+        cmp byte [rel ask_now],0x0
+        jnz short ask_no
+        lea rdi,[rel ask_line]
+        mov ecx,76
+ask_copy:
+        mov al,[rsi]
+        mov [rdi],al
+        test al,al
+        jz short ask_copied
+        inc rsi
+        inc rdi
+        dec ecx
+        jnz short ask_copy
+        mov byte [rdi],0x0
+ask_copied:
+        mov byte [rel ask_now],0x1
+        xor eax,eax
+        retq
+ask_no:
+        mov rax,0xffffffffffffffff
+        retq
+
+ask_state:
+        movzx eax,byte [rel ask_now]
+        retq
+
+ask_answer:
+        cmp byte [rel ask_now],0x2
+        jne short ask_no
+        test rdx,rdx
+        jz short ask_no
+        mov rdi,rsi
+        mov rsi,[rel ask_room]
+        mov rcx,[rel ask_length]
+        dec rdx
+        cmp rcx,rdx
+        jbe short ask_fits
+        mov rcx,rdx
+ask_fits:
+        mov rax,rcx
+        test rsi,rsi
+        jz short ask_none
+        cld
+        rep movsb
+ask_none:
+        mov byte [rdi],0x0
+        mov byte [rel ask_now],0x0
+        retq
+
+ask_run:                                ; in the system's own round: the line carried out, what is said kept
+        push rbx
+        push rbp
+        push r12
+        push r13
+        push r14
+        push r15
+        mov qword [rel ask_length],0x0
+        mov rax,[rel ask_room]
+        test rax,rax
+        jnz short ask_run_have
+        mov edi,0x4000
+        call api_memory
+        mov [rel ask_room],rax
+        test rax,rax
+        jz short ask_run_done
+ask_run_have:
+        lea rdi,[rel d_11a20]           ; the line of the shell
+        lea rsi,[rel ask_line]
+        mov ecx,77
+        cld
+        rep movsb
+        mov byte [rel capture_on],0x1
+        call shell_command
+        mov byte [rel capture_on],0x0
+ask_run_done:
+        mov byte [rel ask_now],0x2
+        pop r15
+        pop r14
+        pop r13
+        pop r12
+        pop rbp
+        pop rbx
+        retq
+
+capture_letter:                         ; stands for the first lines of api_put_letter: push rbx / movzx ebx,dil
+        cmp byte [rel capture_on],0x0
+        jnz short capture_take
+        pop rax
+        push rbx
+        movzx ebx,dil
+        jmp rax
+capture_take:
+        add rsp,0x8                     ; not on to the screen: back to who had a letter to say
+        mov rax,[rel ask_length]
+        cmp rax,0x3ffe
+        jae short capture_full
+        push rdx
+        mov rdx,[rel ask_room]
+        mov [rdx+rax],dil
+        pop rdx
+        inc qword [rel ask_length]
+capture_full:
+        retq
+
+capture_on:
+        db 0x00
+ask_now:
+        db 0x00
+ask_line:
+        times 78 db 0
+        align 8, db 0
+ask_room:
+        dq 0
+ask_length:
         dq 0
 
 ; ---- v3.0.97: the system speaks other languages ------------------------------------------------

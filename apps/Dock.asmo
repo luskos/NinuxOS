@@ -1,0 +1,421 @@
+# dock.py - Dock (NinuxOS v3.0.99): what this machine gives out, and what other machines give.
+#
+# NET is not a web: no domains, no hosts, no field to search in. The others are machines with
+# NinuxOS. Each has a Dock - the one place that is shown to the outside; nothing deeper in a
+# machine can be reached, and only what stands in its Dock can be had.
+#   Here       what this machine gives out (its Dock)
+#   Machines   the machines this one knows, each by a name the person gave it
+#   There      the Dock of the chosen machine
+#   Links      the link-icons of the cabinet: each knows where its thing is and fetches it
+#
+#   Tab                 from one list to the next
+#   Up / Down           choose
+#   Enter               Machines: look into its Dock.  There: fetch the thing.  Links: fetch it.
+#   S                   Here: put an object of the cabinet into the Dock (its name is asked)
+#   U                   Here: take the chosen one out of the Dock
+#   A                   Machines: add one - a name and its address (mira 192.168.1.20)
+#   D                   Machines: forget the chosen one
+#   L                   There: keep a link-icon to the chosen thing (it goes to the desk)
+#   N                   the network on (net on)      V   begin to give out (serve)
+#   R                   look again
+#   ESC                 close
+#
+# It is made of what the system already does in the shell - share, unshare, look, get, serve -
+# asked through shell_ask (v3.0.99). What travels today: pages, styles, images, texts, up to
+# 60 KB each, signed and checked. A machine is known by an address still; the pin - found without
+# an address - waits for the chain of machines.
+
+META = {"type": "icon", "label": "Dock", "kind": "app"}
+
+WX = 0
+WY = 0
+WW = 760
+WH = 480
+ROWS = 12
+HERE = []       # the names in this machine's Dock
+MN = []         # machines: their names
+MA = []         # and their addresses
+THERE = []      # the names in the chosen machine's Dock
+LINKS = []      # the names of the link-icons of the cabinet
+panel = 0       # 0 Here, 1 Machines, 2 There, 3 Links
+sel = [0, 0, 0, 0]
+looked = -1     # the machine whose Dock is shown
+asking = 0      # 0 nothing; 1 a name to share; 2 a machine to add
+typed = ""
+status = "Tab: the next list.  Enter: look / fetch.  S share  A add a machine  L link  ESC close"
+me = ""
+
+
+def draw(x, y):
+    # a quay with three things on it, and a way out
+    fill_round(x + 20, y + 40, 56, 10, 0x2FB7FF, 4)
+    fill_round(x + 26, y + 22, 12, 16, 0xFFB020, 3)
+    fill_round(x + 42, y + 16, 12, 22, 0x00D6B4, 3)
+    fill_round(x + 58, y + 26, 12, 12, 0xFF3D8B, 3)
+    fill(x + 46, y + 6, 4, 8, 0xECECF5)
+    text_meta(x + 48, y + 58, "label", 0xFFFFFF)
+
+
+def _trim(s):
+    a = 0
+    b = len(s)
+    while a < b and code(s, a) <= 32:
+        a = a + 1
+    while b > a and code(s, b - 1) <= 32:
+        b = b - 1
+    return s[a:b]
+
+
+def _word(s):
+    # the first word of a line
+    s = _trim(s)
+    i = 0
+    while i < len(s) and code(s, i) > 32:
+        i = i + 1
+    return s[:i]
+
+
+def _sh(line):
+    # a line of the shell carried out by the system; what the shell said
+    if shell_ask(line) < 0:
+        return ""
+    while shell_state() == 1:
+        poll()
+    return shell_answer()
+
+
+def _names(said):
+    # the names in what `share` or `look` said: a line a name, after the first line
+    out = []
+    first = 1
+    for line in said.split("\n"):
+        w = _word(line)
+        if first == 1:
+            first = 0
+        elif len(w) > 0 and len(w) <= 15 and len(out) < 64:
+            out.append(w)
+    return out
+
+
+def _last(said):
+    # the last line the shell said: what came of it
+    out = ""
+    for line in said.split("\n"):
+        t = _trim(line)
+        if len(t) > 0:
+            out = t
+    if len(out) > 88:
+        out = out[:88]
+    return out
+
+
+def _status(s):
+    global status
+    status = s
+    fill(WX + 12, WY + WH - 26, WW - 24, 18, 0x1C1C2A)
+    text(WX + 14, WY + WH - 25, status, 0xC9CEDE)
+
+
+def _machines_load():
+    while len(MN) > 0:
+        MN.pop()
+        MA.pop()
+    for line in load_text("pins").split("\n"):
+        n = _word(line)
+        a = _word(_trim(line)[len(n):])
+        if len(n) > 0 and len(a) > 0:
+            MN.append(n)
+            MA.append(a)
+
+
+def _machines_save():
+    d = ""
+    i = 0
+    while i < len(MN):
+        d = d + MN[i] + " " + MA[i] + "\n"
+        i = i + 1
+    save_text("pins", d)
+
+
+def _links_load():
+    while len(LINKS) > 0:
+        LINKS.pop()
+    n = ob_count()
+    i = 0
+    while i < n:
+        if ob_meta(i, "type") == "link":
+            LINKS.append(ob_meta(i, "name"))
+        i = i + 1
+
+
+def _here_load():
+    global HERE
+    HERE = _names(_sh("share"))
+
+
+def _count(p):
+    if p == 0:
+        return len(HERE)
+    if p == 1:
+        return len(MN)
+    if p == 2:
+        return len(THERE)
+    return len(LINKS)
+
+
+def _line(p, r):
+    if p == 0:
+        return HERE[r]
+    if p == 1:
+        return MN[r] + "   " + MA[r]
+    if p == 2:
+        return THERE[r]
+    return LINKS[r] + "   " + meta_of(LINKS[r], "what") + " at " + meta_of(LINKS[r], "machine")
+
+
+def _panel(p):
+    x = WX + 12 + (p % 2) * 370
+    y = WY + 62 + (p // 2) * 190
+    w = 366
+    h = 184
+    head = 0x24223A
+    if p == panel:
+        head = 0x443F7A
+    fill_round(x, y, w, h, 0x16161F, 8)
+    fill_round(x, y, w, 22, head, 8)
+    title = "Here: what this machine gives out"
+    if p == 1:
+        title = "Machines"
+    elif p == 2:
+        title = "There"
+        if looked >= 0 and looked < len(MN):
+            title = "There: the Dock of " + MN[looked]
+    elif p == 3:
+        title = "Links"
+    text(x + 8, y + 3, title, 0xECECF5)
+    n = _count(p)
+    if n == 0:
+        text(x + 10, y + 30, "(nothing)", 0x6E6A88)
+        return 0
+    top = 0
+    if sel[p] >= 8:
+        top = sel[p] - 7
+    r = top
+    while r < n and r < top + 8:
+        yy = y + 26 + (r - top) * 19
+        if r == sel[p] and p == panel:
+            fill_round(x + 4, yy - 1, w - 8, 19, 0x33305A, 5)
+        t = _line(p, r)
+        if len(t) > 43:
+            t = t[:43]
+        text(x + 10, yy + 1, t, 0xECECF5)
+        r = r + 1
+    return 1
+
+
+def _ask_line():
+    fill(WX + 12, WY + WH - 50, WW - 24, 22, 0x1C1C2A)
+    if asking == 0:
+        return 0
+    what = "The name of the object to put into the Dock, Enter:"
+    if asking == 2:
+        what = "A name and the address (mira 192.168.1.20), Enter:"
+    text(WX + 14, WY + WH - 47, what, 0xFFB020)
+    fill_round(WX + 440, WY + WH - 50, WW - 456, 22, 0x443F7A, 6)
+    text(WX + 448, WY + WH - 47, typed, 0xFFFFFF)
+    return 1
+
+
+def _frame():
+    cursor_hide()
+    window(WX, WY, WW, WH, "Dock")
+    text_big(WX + 20, WY + 28, "Dock", 0x2FB7FF, 2)
+    text(WX + 110, WY + 44, me, 0xC9CEDE)
+    p = 0
+    while p < 4:
+        _panel(p)
+        p = p + 1
+    _ask_line()
+    _status(status)
+
+
+def _fetch(address, what, machine):
+    _status("Fetching '" + what + "' from " + machine + " ...")
+    said = _last(_sh("get " + address + " " + what))
+    _status(said)
+    return said
+
+
+def _enter():
+    global looked, THERE
+    p = panel
+    if sel[p] >= _count(p):
+        return 0
+    if p == 1:
+        looked = sel[1]
+        _status("Looking into the Dock of " + MN[looked] + " ...")
+        said = _sh("look " + MA[looked])
+        THERE = _names(said)
+        sel[2] = 0
+        _panel(2)
+        if len(THERE) == 0:
+            _status(_last(said))
+        else:
+            _status(str(len(THERE)) + " things stand in that Dock. Tab, then Enter fetches one.")
+    elif p == 2 and looked >= 0:
+        _fetch(MA[looked], THERE[sel[2]], MN[looked])
+    elif p == 3:
+        n = LINKS[sel[3]]
+        _fetch(meta_of(n, "at"), meta_of(n, "what"), meta_of(n, "machine"))
+    return 1
+
+
+def _link():
+    if panel != 2 or looked < 0 or sel[2] >= len(THERE):
+        _status("A link is kept to a thing of another machine: choose one under There first.")
+        return 0
+    what = THERE[sel[2]]
+    name = what
+    if len(name) > 13:
+        name = name[:13]
+    name = "l_" + name
+    env = "type:link\nname:" + name + "\nlabel:" + what + "\nproto:nx.link/1\nkind:link\nwhat:" + what
+    env = env + "\nat:" + MA[looked] + "\nmachine:" + MN[looked] + "\ndata:a link-icon: it knows where its thing is and fetches it"
+    save_object(name, what + " at " + MN[looked], env)
+    _links_load()
+    _panel(3)
+    _status("Kept: the link-icon " + name + ". It stands on the desk; opened, it fetches '" + what + "'.")
+    return 1
+
+
+def _asked():
+    # the line typed is done
+    global asking, typed
+    t = _trim(typed)
+    was = asking
+    asking = 0
+    typed = ""
+    _ask_line()
+    if len(t) == 0:
+        _status("Nothing typed: nothing done.")
+        return 0
+    if was == 1:
+        _status(_last(_sh("share " + _word(t))))
+        _here_load()
+        _panel(0)
+    else:
+        n = _word(t)
+        a = _word(t[len(n):])
+        if len(a) == 0:
+            _status("A machine wants a name and an address: mira 192.168.1.20")
+            return 0
+        MN.append(n)
+        MA.append(a)
+        _machines_save()
+        _panel(1)
+        _status("Known from now on: " + n + " at " + a + ". Enter looks into its Dock.")
+    return 1
+
+
+def _go_first():
+    # a link-icon was opened on the desk: the desk left its name in the object `go`
+    n = _trim(load_text("go"))
+    if len(n) == 0 or len(meta_of(n, "what")) == 0:
+        return 0
+    save_text("go", "")
+    i = 0
+    while i < len(LINKS):
+        if LINKS[i] == n:
+            sel[3] = i
+        i = i + 1
+    _fetch(meta_of(n, "at"), meta_of(n, "what"), meta_of(n, "machine"))
+    return 1
+
+
+def open(sw, sh):
+    global WX, WY, panel, asking, typed, me, looked
+    WX = (sw - WW) // 2
+    WY = (sh - WH) // 2
+    me = _last(_sh("whoami"))
+    if len(me) > 76:
+        me = me[:76]
+    _machines_load()
+    _links_load()
+    _here_load()
+    panel = 0
+    if len(_trim(load_text("go"))) > 0:
+        panel = 3
+    _frame()
+    _go_first()
+    running = 1
+    while running == 1:
+        if poll() != 1:
+            continue
+        k = key()
+        if asking != 0:
+            if k == 27:
+                asking = 0
+                typed = ""
+                _ask_line()
+            elif k == 10 or k == 13:
+                _asked()
+            elif k == 8:
+                if len(typed) > 0:
+                    typed = typed[:len(typed) - 1]
+                _ask_line()
+            elif k >= 32 and k < 127 and len(typed) < 36:
+                typed = typed + char(k)
+                _ask_line()
+            continue
+        if k == 27:
+            running = 0
+        elif k == 9:
+            old = panel
+            panel = (panel + 1) % 4
+            _panel(old)
+            _panel(panel)
+        elif k == 0x80:
+            if sel[panel] > 0:
+                sel[panel] = sel[panel] - 1
+                _panel(panel)
+        elif k == 0x81:
+            if sel[panel] + 1 < _count(panel):
+                sel[panel] = sel[panel] + 1
+                _panel(panel)
+        elif k == 10 or k == 13:
+            _enter()
+        elif k == 115 or k == 83:
+            asking = 1
+            _ask_line()
+        elif k == 97 or k == 65:
+            asking = 2
+            _ask_line()
+        elif k == 117 or k == 85:
+            if panel == 0 and sel[0] < len(HERE):
+                _status(_last(_sh("unshare " + HERE[sel[0]])))
+                sel[0] = 0
+                _here_load()
+                _panel(0)
+        elif k == 100 or k == 68:
+            if panel == 1 and sel[1] < len(MN):
+                MN.pop(sel[1])
+                MA.pop(sel[1])
+                sel[1] = 0
+                looked = -1
+                _machines_save()
+                _panel(1)
+                _panel(2)
+                _status("Forgotten.")
+        elif k == 108 or k == 76:
+            _link()
+        elif k == 110 or k == 78:
+            _status("Turning the network on ...")
+            _status(_last(_sh("net on")))
+        elif k == 118 or k == 86:
+            _status(_last(_sh("serve")))
+        elif k == 114 or k == 82:
+            _here_load()
+            _links_load()
+            _frame()
+    log("Dock closed")
+    return 1

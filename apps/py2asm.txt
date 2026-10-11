@@ -10,3 +10,4 @@ Acpi.asmo     acpi
 Lolz.asmo     lolz
 Link.asmo     link
 Layers.asmo   layers
+Dock.asmo     dock

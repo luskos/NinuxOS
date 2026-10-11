@@ -1262,8 +1262,12 @@ L_08cc1:
         retq
 
 api_put_letter:
+%ifdef PLAIN_KERNEL
         push rbx
         movzx ebx,dil
+%else
+        call near capture_letter        ; v3.0.99: what the shell says may be kept for a program (the same 5 bytes)
+%endif
         cmp bl,0xa
         jz short L_08d1b
         cmp bl,0xd
