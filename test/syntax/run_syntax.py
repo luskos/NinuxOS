@@ -4,10 +4,13 @@
 #   python test/syntax/run_syntax.py
 #
 # For each program below: py2asm writes it for NASM, pyton/asm2many.py reads that text and
-# writes it for YASM, FASM, MASM and GNU as (Intel and AT&T) into build/syntax/. What is proved
-# here is the reading: the lines read are written back for NASM and must assemble to the very
-# bytes of the original. What the other assemblers make of their texts is not proved here -
-# none of them is on this machine - and a count is kept of the operands that deserve a look.
+# writes it for YASM, FASM, MASM and GNU as (Intel and AT&T) into build/syntax/. Proved:
+#   the reading - the lines read are written back for NASM and must assemble to the very bytes
+#       of the original;
+#   each text whose assembler is on this machine (YASM, GNU as; FASM if it is found) - it must
+#       assemble, and a program for Windows so made is run and must print what NASM's prints.
+#       (The bytes are not compared: assemblers choose different encodings of one instruction.)
+# An object of NinuxOS is assembled, not run, here. MASM is not tried.
 
 import os
 import subprocess
@@ -38,19 +41,40 @@ def main():
             continue
         try:
             made = asm2many.convert(asm, asm2many.SYNTAXES, check=True)
-            doubts = max(d for _, _, d in made)
-            said = 'ok - %s; written for %s%s' % (made[-1][1], ', '.join(s for s, _, _ in made[1:-1]),
-                                                 ('; %d operand(s) made of several places to look at (MASM, GNU as Intel)' % doubts) if doubts else '')
-        except asm2many.Wrong as e:
+            said = 'ok - read and written back for NASM: ' + made[-1][1]
+            want = None
+            if target == 'win64':
+                exe = os.path.join(out, name + '.nasm.exe')
+                open(exe, 'wb').write(asm2many.assemble(asm, exe + '.bin'))
+                want = subprocess.run([exe], capture_output=True, timeout=60).stdout
+            for syntax, text, _ in made[1:-1]:
+                if not asm2many.have(syntax):
+                    said += '; %s: not on this machine' % syntax
+                    continue
+                exe = os.path.join(out, '%s.%s.exe' % (name, syntax))
+                why = asm2many.other(syntax, text, exe)
+                if why:
+                    said += '; %s: DOES NOT ASSEMBLE - %s' % (syntax, why[:200])
+                    bad += 1
+                elif want is None:
+                    said += '; %s: assembles' % syntax
+                else:
+                    got = subprocess.run([exe], capture_output=True, timeout=60).stdout
+                    if got == want and want:
+                        said += '; %s: runs and prints the same %d bytes' % (syntax, len(want))
+                    else:
+                        said += '; %s: RUNS DIFFERENTLY' % syntax
+                        bad += 1
+        except (asm2many.Wrong, subprocess.TimeoutExpired, OSError) as e:
             said = 'WRONG - ' + str(e)[:300]
             bad += 1
         print('%-8s %s' % (name, said))
         lines.append('- **%s** (%s, %s): %s' % (name, source, target, said))
     with open(os.path.join(HERE, 'RESULTS.md'), 'w', encoding='utf-8', newline='\n') as f:
         f.write('# py2asm written for the other assemblers (version %s)\n\n' % open(os.path.join(ROOT, 'VERSION')).read().strip())
-        f.write('Made by `python test/syntax/run_syntax.py`. "ok" means: read from NASM\'s text and written back for NASM, the\n'
-                'program assembles to the same bytes. The texts for YASM, FASM, MASM and GNU as are in build/syntax/ and are\n'
-                'not proved here: none of those assemblers is on this machine.\n\n' + '\n'.join(lines) + '\n')
+        f.write('Made by `python test/syntax/run_syntax.py`. Each text is assembled by its own assembler where that one is on\n'
+                'this machine; a program for Windows so made is run and must print what NASM\'s prints. MASM is not tried.\n\n'
+                + '\n'.join(lines) + '\n')
     return 1 if bad else 0
 
 

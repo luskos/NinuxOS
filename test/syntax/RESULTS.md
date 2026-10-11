@@ -1,12 +1,11 @@
-# py2asm written for the other assemblers (version 3.0.81)
+# py2asm written for the other assemblers (version 3.0.82)
 
-Made by `python test/syntax/run_syntax.py`. "ok" means: read from NASM's text and written back for NASM, the
-program assembles to the same bytes. The texts for YASM, FASM, MASM and GNU as are in build/syntax/ and are
-not proved here: none of those assemblers is on this machine.
+Made by `python test/syntax/run_syntax.py`. Each text is assembled by its own assembler where that one is on
+this machine; a program for Windows so made is run and must print what NASM's prints. MASM is not tried.
 
-- **basics** (pyton/examples/basics.py, win64): ok - 61440 bytes, the same as from the original; written for yasm, fasm, masm, gas-intel, gas-att
-- **more** (pyton/examples/more.py, win64): ok - 49152 bytes, the same as from the original; written for yasm, fasm, masm, gas-intel, gas-att
-- **layers** (apps/Layers.asmo, ninux): ok - 31024 bytes, the same as from the original; written for yasm, fasm, masm, gas-intel, gas-att; 4 operand(s) made of several places to look at (MASM, GNU as Intel)
-- **lolz** (apps/Lolz.asmo, ninux): ok - 95000 bytes, the same as from the original; written for yasm, fasm, masm, gas-intel, gas-att; 4 operand(s) made of several places to look at (MASM, GNU as Intel)
-- **desk2** (apps/Desk2.asmo, ninux): ok - 63080 bytes, the same as from the original; written for yasm, fasm, masm, gas-intel, gas-att; 4 operand(s) made of several places to look at (MASM, GNU as Intel)
-- **acpi** (apps/Acpi.asmo, ninux): ok - 117488 bytes, the same as from the original; written for yasm, fasm, masm, gas-intel, gas-att; 4 operand(s) made of several places to look at (MASM, GNU as Intel)
+- **basics** (pyton/examples/basics.py, win64): ok - read and written back for NASM: 61440 bytes, the same as from the original; yasm: runs and prints the same 781 bytes; fasm: not on this machine; masm: not on this machine; gas-intel: runs and prints the same 781 bytes; gas-att: runs and prints the same 781 bytes
+- **more** (pyton/examples/more.py, win64): ok - read and written back for NASM: 49152 bytes, the same as from the original; yasm: runs and prints the same 723 bytes; fasm: not on this machine; masm: not on this machine; gas-intel: runs and prints the same 723 bytes; gas-att: runs and prints the same 723 bytes
+- **layers** (apps/Layers.asmo, ninux): ok - read and written back for NASM: 31024 bytes, the same as from the original; yasm: assembles; fasm: not on this machine; masm: not on this machine; gas-intel: assembles; gas-att: assembles
+- **lolz** (apps/Lolz.asmo, ninux): ok - read and written back for NASM: 95000 bytes, the same as from the original; yasm: assembles; fasm: not on this machine; masm: not on this machine; gas-intel: assembles; gas-att: assembles
+- **desk2** (apps/Desk2.asmo, ninux): ok - read and written back for NASM: 63080 bytes, the same as from the original; yasm: assembles; fasm: not on this machine; masm: not on this machine; gas-intel: assembles; gas-att: assembles
+- **acpi** (apps/Acpi.asmo, ninux): ok - read and written back for NASM: 117488 bytes, the same as from the original; yasm: assembles; fasm: not on this machine; masm: not on this machine; gas-intel: assembles; gas-att: assembles

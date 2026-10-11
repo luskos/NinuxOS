@@ -117,6 +117,25 @@ def main():
                 why + ' ' if why else '', n, len(expect), got[n:n + 40], expect[n:n + 40])
         print('%-12s %s' % (name, said))
         lines.append('- **%s** (%s, a word of %d bits): %s' % (name, t.name, 8 * t.w, said))
+        if name.startswith('x86'):
+            # the same seed from its texts for the other assemblers, each assembled by its own and started
+            import asm2many
+            for syntax in ('yasm', 'fasm', 'gas-intel', 'gas-att'):
+                text = os.path.join(out, name, 'seed.%s.%s' % (syntax, 's' if syntax.startswith('gas') else 'asm'))
+                if not asm2many.have(syntax):
+                    said = 'its assembler is not on this machine'
+                else:
+                    other = os.path.join(out, name, 'seed.%s.bin' % syntax)
+                    why = asm2many.other(syntax, text, other, t.bits, 0x100000, 'boot')
+                    if why:
+                        said = 'DOES NOT ASSEMBLE - ' + why[:200]
+                        bad += 1
+                    else:
+                        got, _ = talk([exe] + t.qemu(other)[1:])
+                        said = 'ok - assembled by its own assembler, started, said the same' if got == expect else 'WRONG - it starts differently'
+                        bad += got != expect
+                print('%-12s %s' % ('  ' + syntax, said))
+                lines.append('  - the text for %s: %s' % (syntax, said))
     if not want:
         with open(os.path.join(HERE, 'RESULTS.md'), 'w', encoding='utf-8', newline='\n') as f:
             f.write('# The seed of the kernel on every machine (version %s)\n\n' % open(os.path.join(ROOT, 'VERSION')).read().strip())

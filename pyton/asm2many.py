@@ -562,7 +562,9 @@ class Writer:
                 v = self.expr(inner[2][0][1])
                 if self.masm:
                     return ['        %s %s DUP (%s)' % ({1: 'DB', 2: 'DW', 4: 'DD', 8: 'DQ'}[inner[1]], count, v)]
-                return ['        .fill %s, %d, %s' % (count, inner[1], v)]
+                if v.lstrip('-').isdigit() or v.startswith('0x'):
+                    return ['        .fill %s, %d, %s' % (count, inner[1], v)]
+                return ['        .rept ' + count] + body + ['        .endr']      # .fill wants a number known at once
             if self.masm:
                 return ['        REPEAT ' + count] + body + ['        ENDM']
             return ['        .rept ' + count] + body + ['        .endr']
@@ -631,6 +633,52 @@ def assemble(path, out, include=()):
     if r.returncode != 0:
         raise Wrong('nasm: ' + r.stderr[:1500])
     return open(out, 'rb').read()
+
+
+def tool(name):
+    """where an assembler or a tool of GNU binutils is, or None"""
+    import shutil
+    p = shutil.which(name)
+    if p:
+        return p
+    for d in (os.environ.get('MSYS_BIN', ''), r'C:\msys64\mingw64\bin', r'C:\msys64\ucrt64\bin', r'C:\fasm', r'C:\Program Files\fasm'):
+        if d and os.path.exists(os.path.join(d, name + '.exe')):
+            return os.path.join(d, name + '.exe')
+    return None
+
+
+def have(syntax):
+    """is the assembler of that syntax on this machine (and, for GNU as, what makes a flat image of its work)"""
+    if syntax == 'nasm':
+        return True
+    if syntax == 'yasm':
+        return tool('yasm') is not None
+    if syntax == 'fasm':
+        return tool('fasm') is not None
+    if syntax == 'masm':
+        return False                    # ml64 makes objects for Microsoft's linker only; not tried
+    return all(tool(t) for t in ('as', 'ld', 'objcopy'))
+
+
+def other(syntax, src, out, bits=64, base=0, entry=None):
+    """a text assembled by its own assembler into a flat image at `out`; returns '' or what went wrong"""
+    def run(cmd):
+        r = subprocess.run(cmd, capture_output=True, text=True)
+        return '' if r.returncode == 0 else ' '.join(os.path.basename(c) for c in cmd[:1]) + ': ' + (r.stderr + r.stdout).strip()[:400]
+    if syntax == 'yasm':
+        return run([tool('yasm'), '-f', 'bin', src, '-o', out])
+    if syntax == 'fasm':
+        return run([tool('fasm'), src, out])
+    obj = out + '.o'
+    why = run([tool('as'), '--divide', '--64' if bits == 64 else '--32', src, '-o', obj])
+    if why:
+        return why
+    if base == 0:                       # one piece that begins at 0: the object holds it as it is
+        return run([tool('objcopy'), '-O', 'binary', '-j', '.text', obj, out])
+    pe = out + '.pe'
+    why = run([tool('ld'), '-m', 'i386pep' if bits == 64 else 'i386pe', '--image-base', '0', '-Ttext', hex(base)]
+              + (['-e', entry] if entry else []) + ['-o', pe, obj])
+    return why or run([tool('objcopy'), '-O', 'binary', '-j', '.text', pe, out])
 
 
 def convert(path, syntaxes, out_base=None, include=(), check=False):

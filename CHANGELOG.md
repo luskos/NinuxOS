@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.0.83** (11 October 2026)
+  - The texts for YASM, GNU as Intel and GNU as AT&T assembled by those assemblers: the x86 seed (64 and 32 bits) starts from each and says the same; two Windows programs run and print the same; four NinuxOS objects assemble. `.fill` -> `.rept` where GNU as needs it. FASM and MASM not yet on the machine.
 - **v3.0.82** (11 October 2026)
   - `pyton/asm2many.py` and `py2asm --syntax`: a compiled program written for YASM, FASM, MASM, GNU as Intel and GNU as AT&T. Six programs read and written back for NASM give the same bytes (test/syntax/run_syntax.py). The other assemblers are not on this machine: their texts are unproved.
 - **v3.0.81** (11 October 2026)
