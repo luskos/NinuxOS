@@ -4104,7 +4104,8 @@ L_0aef0:
         pop rbx
         retq
 
-p_0aef6:
+; +0x88 of the table programs are handed: a procket of an object
+api_procket:
         push rbx
         push r12
         push r13
@@ -6948,7 +6949,8 @@ L_0ceb2:
         pop rbx
         retq
 
-fn_0ceba:
+; a part of disk (named by where it lies; not read yet)
+disk_0ceba:
         push rbx
         push r12
         mov al,0x2
@@ -7076,7 +7078,7 @@ store_start:
         movzx eax,word [rax+0x6]
         inc eax
         mov [rel table_sector],rax
-        call fn_0ceba
+        call disk_0ceba
         test eax,eax
         jz short L_0d07c
         mov rax,[rel ata_sectors]
@@ -8082,7 +8084,8 @@ fn_0da79:
         pop rbx
         retq
 
-p_0da95:
+; +0xC8: the lines of an object's META
+api_meta_lines:
         mov rax,[rdi+0x18]
         test rax,rax
         jz short L_0dab9
@@ -9906,7 +9909,7 @@ L_0eed2:
         call api_log
         mov rdi,[rel d_14f0c]
         call fn_0be43
-        call fn_0ef3b
+        call shield_0ef3b
         lea rdi,[rel d_16750]
         call api_log
         lea rdi,[rel d_16252]
@@ -9918,12 +9921,13 @@ L_0eed2:
         jmp near L_0eba6
 
 ; says: 'test object'
-fn_0ef3b:
+; a part of shield (named by where it lies; not read yet)
+shield_0ef3b:
         push rbx
         push r12
         lea rdi,[rel d_16252]
         lea rsi,[rel d_162d3]
-        call fn_0f05a
+        call shield_0f05a
         call api_ob_count
         mov r12,rax
         xor ebx,ebx
@@ -9971,15 +9975,15 @@ L_0efac:
 shield_stopped:
         lea rdi,[rel core_start + (v_42d90 - 0x7E00)]
         lea rsi,[rel d_16517]
-        call fn_0f05a
+        call shield_0f05a
         lea rsi,[rel d_16252]
-        call fn_0f05a
+        call shield_0f05a
         lea rsi,[rel d_16520]
-        call fn_0f05a
+        call shield_0f05a
         mov rsi,[rel d_16248]
-        call fn_0f05a
+        call shield_0f05a
         lea rsi,[rel d_1652c]
-        call fn_0f05a
+        call shield_0f05a
         cmp qword [rel screen_on],0x0
         jz short L_0f044
         call fn_09642
@@ -10003,14 +10007,15 @@ L_0f044:
         mov edi,0xa
         jmp near api_put_letter
 
-fn_0f05a:
+; a part of shield (named by where it lies; not read yet)
+shield_0f05a:
         mov al,[rsi]
         mov [rdi],al
         test al,al
         jz short L_0f06a
         inc rsi
         inc rdi
-        jmp short fn_0f05a
+        jmp short shield_0f05a
 
 L_0f06a:
         retq
@@ -12649,7 +12654,8 @@ fn_10efc:
         jnz near fn_6d9cc
         retq
 
-p_10f0a:
+; +0x148: what the desk asks of the kernel (1 Photon, 3 Puffer, 4 META, 5 Tuner)
+api_desk_asks:
         cmp byte [rel ext_ok],0x0
         jnz near L_737de
         xor eax,eax
@@ -12828,7 +12834,7 @@ api_table:
         dq api_ob_meta
         dq ob_call
         dq api_ob_call
-        dq p_0aef6
+        dq api_procket
         dq api_random
         dq shell_same_word
         dq api_ticks
@@ -12836,7 +12842,7 @@ api_table:
         dq api_memory
         dq mem_free
         dq api_log
-        dq p_0da95
+        dq api_meta_lines
         dq api_rect_save
         dq api_rect_restore
         dq api_ob_save
@@ -12852,7 +12858,7 @@ api_table:
         dq p_098a0
         dq api_sound
         dq api_fill_round
-        dq p_10f0a
+        dq api_desk_asks
         dq api_network
 
 d_11220:
@@ -18288,7 +18294,8 @@ L_5316d:
         pop rbx
         retq
 
-fn_53188:
+; a part of crypto (named by where it lies; not read yet)
+crypto_53188:
         push rbx
         push r12
         push r13
@@ -18495,7 +18502,7 @@ p_5335c:
         lea rsi,[rbx+0x28]
         mov rdx,[r12+0x58]
         add rdx,0x10
-        call fn_53188
+        call crypto_53188
         lea rdi,[rbx+0x8]
         lea rsi,[rel d_53a88]
         mov ecx,0x20
@@ -18622,7 +18629,7 @@ p_535ea:
         lea rsi,[r13+0x28]
         mov rdx,[r12+0x58]
         sub rdx,0x28
-        call fn_53188
+        call crypto_53188
         lea rsi,[rel d_53a88]
         lea rdi,[r13+0x8]
         mov ecx,0x20
@@ -18990,7 +18997,7 @@ mux_run:
         mov qword [r13+0x60],0x0
         lea rdi,[r13+0x120]
         lea rsi,[rel d_56790]
-        call fn_55391
+        call mux_55391
         mov rdi,r13
         call mux_task_stacks
         test eax,eax
@@ -19173,7 +19180,7 @@ mux_task_stacks:
         test rdi,rdi
         jz short L_5405a
         mov esi,0x40000
-        call fn_56b6c
+        call mux_56b6c
         jmp short L_54064
 
 L_5405a:
@@ -19311,7 +19318,8 @@ L_5424d:
         pop rbx
         retq
 
-fn_54251:
+; a part of mux (named by where it lies; not read yet)
+mux_54251:
         cmp byte [rel d_564a8],0x0
         jz near L_542e9
         push rbx
@@ -19364,7 +19372,8 @@ L_542e9:
         xor eax,eax
         retq
 
-fn_542ec:
+; a part of mux (named by where it lies; not read yet)
+mux_542ec:
         push rbx
         mov rdi,[rel mux_turn_of]
         call mux_task
@@ -19475,7 +19484,7 @@ mux_free_task:
 
 L_5441e:
         mov rdi,rbx
-        call fn_56b1a
+        call mux_56b1a
 
 L_54426:
         mov rdi,rbx
@@ -20082,7 +20091,7 @@ L_54c13:
         mov rcx,[rbx+0x28]
         mov r8,[rbx+0x30]
         push r8
-        call fn_54dfa
+        call mux_54dfa
         pop r8
         mov r9,[rbx+0x38]
         call api_fill_round
@@ -20092,7 +20101,7 @@ L_54c36:
         mov rdx,[rbx+0x20]
         mov rcx,[rbx+0x28]
         mov r8,[rbx+0x30]
-        call fn_54dfa
+        call mux_54dfa
         call api_fill
         jmp near L_54d77
 
@@ -20103,7 +20112,7 @@ L_54c51:
         push rcx
         mov ecx,[rdx+0x4]
         mov edx,[rdx]
-        call fn_54dfa
+        call mux_54dfa
         pop rcx
         pop rdx
         call api_image
@@ -20113,7 +20122,7 @@ L_54c71:
         mov rdx,[rbx+0x20]
         mov rcx,[rbx+0x28]
         mov r8,[rbx+0x30]
-        call fn_54dfa
+        call mux_54dfa
         call api_image_fit
         jmp near L_54d77
 
@@ -20127,7 +20136,7 @@ L_54c8c:
         push rcx
         push r8
         mov r9d,0x1
-        call fn_54e59
+        call mux_54e59
         pop r8
         pop rcx
         pop rdx
@@ -20151,7 +20160,7 @@ L_54cb9:
         mov r9d,0x1
 
 L_54cda:
-        call fn_54e59
+        call mux_54e59
         pop r8
         pop rcx
         pop rdx
@@ -20165,7 +20174,7 @@ L_54cef:
         mov rcx,[rbx+0x28]
         lea r8,[rbx+0x40]
         push r8
-        call fn_54dfa
+        call mux_54dfa
         pop r8
         mov byte [rel d_117db],0x1
         mov rax,[r12+0x190]
@@ -20223,7 +20232,8 @@ mux_screen_back:
         mov [rel screen_height],rax
         jmp near fn_09642
 
-fn_54dfa:
+; a part of mux (named by where it lies; not read yet)
+mux_54dfa:
         push rdi
         push rsi
         push rdx
@@ -20258,7 +20268,8 @@ L_54e54:
         pop rdi
         retq
 
-fn_54e59:
+; a part of mux (named by where it lies; not read yet)
+mux_54e59:
         push rbx
         xor ecx,ecx
         xor eax,eax
@@ -20292,7 +20303,7 @@ L_54e8c:
         shl rcx,byte 0x4
         imul rcx,r9
         pop rbx
-        jmp near fn_54dfa
+        jmp near mux_54dfa
 
 ; put the multiplexer's own functions into the table programs call (d_565d8 lists them); the old ones are kept
 mux_hooks_on:
@@ -20343,7 +20354,8 @@ L_54f13:
         xor eax,eax
         retq
 
-fn_54f16:
+; a part of mux (named by where it lies; not read yet)
+mux_54f16:
         cmp qword [rax+0xa0],0x0
         jnz short L_54f80
         push rax
@@ -20377,7 +20389,7 @@ p_54f81:
         pop rdi
         test rax,rax
         jz near api_fill
-        call fn_54f16
+        call mux_54f16
         push rdi
         push rsi
         push rdx
@@ -20412,7 +20424,7 @@ p_54fc8:
         jmp near api_fill_round
 
 L_54fdd:
-        call fn_54f16
+        call mux_54f16
         pop r9
         push rdi
         push rsi
@@ -20446,7 +20458,7 @@ p_5501e:
         pop rdi
         test rax,rax
         jz near api_image
-        call fn_54f16
+        call mux_54f16
         push rdi
         push rsi
         push rdx
@@ -20473,7 +20485,7 @@ p_5505d:
         pop rdi
         test rax,rax
         jz near api_image_fit
-        call fn_54f16
+        call mux_54f16
         push rdi
         push rsi
         push rdx
@@ -20503,7 +20515,7 @@ p_550a4:
         pop rdi
         test rax,rax
         jz near api_text
-        call fn_54f16
+        call mux_54f16
         mov eax,0x4
 
 L_550be:
@@ -20537,7 +20549,7 @@ p_550f3:
         pop rdi
         test rax,rax
         jz near fn_09675
-        call fn_54f16
+        call mux_54f16
         mov eax,0x6
         jmp short L_550be
 p_5510f:
@@ -20546,7 +20558,7 @@ p_5510f:
         pop rdi
         test rax,rax
         jz near api_clip
-        call fn_54f16
+        call mux_54f16
         push rdi
         push rsi
         push rdx
@@ -20583,7 +20595,7 @@ p_5514e:
         push rcx
         push r8
         mov rdi,rbx
-        call fn_55235
+        call mux_55235
         mov rdi,rbx
         mov rsi,[rsp+0x10]
         mov rdx,[rsp+0x8]
@@ -20593,11 +20605,11 @@ p_5514e:
         mov rax,[rsp+0x18]
         mov [rbx+0x98],rax
         mov rdi,rbx
-        call fn_5529b
+        call mux_5529b
         mov qword [rbx+0xa0],0x2
         lea rdi,[rbx+0x120]
         mov rsi,[rsp]
-        call fn_55391
+        call mux_55391
         inc qword [rel mux_changes]
         mov rdi,[rel d_565b8]
         mov rsi,[rel d_565c0]
@@ -20638,7 +20650,8 @@ L_551f9:
 L_55234:
         retq
 
-fn_55235:
+; a part of mux (named by where it lies; not read yet)
+mux_55235:
         mov qword [rel d_565b8],0x0
         mov qword [rel d_565c0],0x0
         mov qword [rel d_565c8],0x0
@@ -20657,7 +20670,8 @@ fn_55235:
 L_5529a:
         retq
 
-fn_5529b:
+; a part of mux (named by where it lies; not read yet)
+mux_5529b:
         push rbx
         push r12
         mov rbx,rdi
@@ -20668,7 +20682,7 @@ fn_5529b:
         xor r12d,r12d
 
 L_552c0:
-        call fn_5532c
+        call mux_5532c
         xor ecx,ecx
 
 L_552c7:
@@ -20702,7 +20716,8 @@ L_55328:
         pop rbx
         retq
 
-fn_5532c:
+; a part of mux (named by where it lies; not read yet)
+mux_5532c:
         mov rax,[rel mux_screen_width]
         sub rax,[rbx+0x70]
         cmp [rbx+0x80],rax
@@ -20730,7 +20745,8 @@ L_5537b:
 L_55390:
         retq
 
-fn_55391:
+; a part of mux (named by where it lies; not read yet)
+mux_55391:
         xor ecx,ecx
         test rsi,rsi
         jz short L_553a9
@@ -20755,13 +20771,13 @@ p_553ae:
         jz near api_rect_save
         push rbx
         mov rbx,rax
-        call fn_54f16
+        call mux_54f16
         push rdi
         push rsi
         push rdx
         push rcx
         call mux_compose
-        call fn_55496
+        call mux_55496
         pop rcx
         pop rdx
         pop rsi
@@ -20787,7 +20803,7 @@ p_553f5:
         mov rbx,rax
         mov r12,rdi
         call mux_compose
-        call fn_55496
+        call mux_55496
         mov rax,[r12]
         mov [rel d_565b8],rax
         mov rax,[r12+0x8]
@@ -20813,7 +20829,8 @@ p_553f5:
 L_55495:
         retq
 
-fn_55496:
+; a part of mux (named by where it lies; not read yet)
+mux_55496:
         mov rax,[rbx+0x68]
         mov [rel screen_memory],rax
         mov rax,[rbx+0x70]
@@ -20836,20 +20853,21 @@ p_554d2:
         push rbx
         mov rbx,rax
         call mux_compose
-        call fn_5550d
+        call mux_5550d
         test eax,eax
         jnz short L_5550b
-        call fn_542ec
+        call mux_542ec
         mov rdi,[rel mux_turn_of]
         call mux_task
         mov rbx,rax
-        call fn_5550d
+        call mux_5550d
 
 L_5550b:
         pop rbx
         retq
 
-fn_5550d:
+; a part of mux (named by where it lies; not read yet)
+mux_5550d:
         mov rax,[rbx+0xc0]
         cmp rax,[rbx+0xb8]
         jz short L_55549
@@ -20923,13 +20941,13 @@ p_555b4:
         add rax,[rel clock_ticks]
         mov rbx,rax
 L_555ed:
-        call fn_542ec
+        call mux_542ec
         cmp [rel clock_ticks],rbx
         jc short L_555ed
         pop rbx
         retq
 L_555fd:
-        call fn_542ec
+        call mux_542ec
         pop rbx
         retq
 
@@ -20961,7 +20979,7 @@ L_55638:
         jnz short L_55658
 
 L_5564e:
-        call fn_55e87
+        call mux_55e87
         jmp near L_559a3
 
 L_55658:
@@ -20969,7 +20987,7 @@ L_55658:
         jnz short L_5568c
         cmp qword [rel mux_focused],0x0
         jz short L_5566f
-        call fn_55e87
+        call mux_55e87
 
 L_5566f:
         xor edi,edi
@@ -21085,7 +21103,7 @@ L_557ac:
         test qword [rbx+0x190],0x4
         jz short L_558b6
         mov rdi,rax
-        call fn_55f20
+        call mux_55f20
         jmp near L_559a3
 
 L_55846:
@@ -21233,14 +21251,14 @@ mux_drag:
         call mux_task
         mov rbx,rax
         mov rdi,rbx
-        call fn_55235
+        call mux_55235
         mov rax,[rel mux_mouse_x]
         sub rax,[rel d_56520]
         mov [rbx+0x80],rax
         mov rax,[rel mux_mouse_y]
         sub rax,[rel d_56528]
         mov [rbx+0x88],rax
-        call fn_5532c
+        call mux_5532c
         mov rdi,[rel d_565b8]
         mov rsi,[rel d_565c0]
         mov rdx,[rel d_565c8]
@@ -21496,7 +21514,7 @@ L_55d7c:
         test eax,eax
         jz short L_55dbb
         add rsi,0x120
-        call fn_55391
+        call mux_55391
         mov eax,0x1
         retq
 
@@ -21585,7 +21603,8 @@ L_55e76:
         pop rbx
         retq
 
-fn_55e87:
+; a part of mux (named by where it lies; not read yet)
+mux_55e87:
         push rbx
         mov rbx,[rel mux_focused]
         test rbx,rbx
@@ -21634,14 +21653,15 @@ L_55f13:
 d_55f18:
         db 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
 
-fn_55f20:
+; a part of mux (named by where it lies; not read yet)
+mux_55f20:
         push rbx
         push r12
         mov r12,rdi
         call mux_task
         mov rbx,rax
         mov rdi,rbx
-        call fn_55235
+        call mux_55235
         cmp qword [rbx+0x198],0xffffffffffffffff
         jnz short L_55f8c
         mov rax,[rbx+0x80]
@@ -21667,7 +21687,7 @@ L_55f8c:
         mov qword [rbx+0x198],0xffffffffffffffff
 
 L_55fb3:
-        call fn_5532c
+        call mux_5532c
         mov rdi,[rel d_565b8]
         mov rsi,[rel d_565c0]
         mov rdx,[rel d_565c8]
@@ -21940,7 +21960,7 @@ L_5629f:
         mov rsi,rax
         mov rdi,[rel d_56490]
         add rdi,0x120
-        call fn_55391
+        call mux_55391
         mov rdi,r12
         lea rsi,[rel d_5679e]
         call api_ob_meta
@@ -22006,7 +22026,7 @@ fn_56374:
         test rsi,rsi
         jz short L_563ba
         xchg rdi,rsi
-        call fn_56b6c
+        call mux_56b6c
         jmp short L_563bf
 
 L_563ba:
@@ -22308,7 +22328,8 @@ d_568f0:
 d_5692c:
         db '[mux] a window was closed by its close box', 10, 0
 
-fn_56958:
+; a part of mux (named by where it lies; not read yet)
+mux_56958:
         mov rax,rsi
         shr rax,byte 0x15
         mov ecx,0x4
@@ -22332,7 +22353,8 @@ L_5697c:
 L_56983:
         retq
 
-fn_56984:
+; a part of mux (named by where it lies; not read yet)
+mux_56984:
         push rbx
         push r12
         push r13
@@ -22341,7 +22363,7 @@ fn_56984:
         mov edi,0x1a000
         mov rsi,r12
         mov edx,r13d
-        call fn_56958
+        call mux_56958
         xor ebx,ebx
 
 L_569a1:
@@ -22357,7 +22379,7 @@ L_569a1:
         add rdi,0x2000
         mov rsi,r12
         mov edx,r13d
-        call fn_56958
+        call mux_56958
 
 L_569d6:
         inc rbx
@@ -22401,7 +22423,7 @@ mux_memory:
         mov r12,rax
         mov rdi,[rbx+0x160]
         xor esi,esi
-        call fn_56984
+        call mux_56984
         mov rdi,r12
         mov esi,0x18000
         mov ecx,0xc00
@@ -22427,7 +22449,7 @@ L_56aa0:
         lea rdi,[r12+0x2000]
         mov rsi,[rbx+0x160]
         mov edx,0x1
-        call fn_56958
+        call mux_56958
         lea rdi,[rel d_56f9a]
         call api_log
         mov rdi,[rbx+0x160]
@@ -22447,14 +22469,15 @@ L_56b14:
         pop rbx
         retq
 
-fn_56b1a:
+; a part of mux (named by where it lies; not read yet)
+mux_56b1a:
         push rbx
         mov rbx,rdi
         mov rdi,[rbx+0x160]
         test rdi,rdi
         jz short L_56b34
         mov esi,0x1
-        call fn_56984
+        call mux_56984
 
 L_56b34:
         mov rdi,[rbx+0x168]
@@ -22470,7 +22493,8 @@ L_56b34:
         retq
 
 ; says: 'mem: free() of an invalid address '
-fn_56b6c:
+; a part of mux (named by where it lies; not read yet)
+mux_56b6c:
         push rbx
         push r12
         push r13
@@ -22583,7 +22607,7 @@ p_56c67:
         jnc near api_memory
         mov rsi,rdi
         mov rdi,rcx
-        jmp near fn_56b6c
+        jmp near mux_56b6c
 p_56cb2:
         test rdi,rdi
         jz short L_56d15
@@ -22670,7 +22694,7 @@ L_56d98:
         jnz short L_56dee
         mov rdi,[rbx+0x160]
         mov esi,0x100
-        call fn_56b6c
+        call mux_56b6c
         test rax,rax
         jz near L_56e76
         mov r13,rax
@@ -22826,7 +22850,7 @@ L_56f3b:
         push rax
         fxsave [rax]
         pushfq
-        call fn_542ec
+        call mux_542ec
         popfq
         pop rax
         fxrstor [rax]
@@ -22882,7 +22906,7 @@ d_570c0:
         mov [r14+0x8],rsp
         mov qword [r14+0x30],0x0
         mov qword [r14+0x1260],0x0
-        call fn_57510
+        call pt_57510
         cmp qword [r14+0x1260],0x0
         jnz short L_57121
 L_570fa:
@@ -23273,7 +23297,8 @@ d_574eb:
         db 'this list has no value yet', 0
         db 0x90, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90
 
-fn_57510:
+; a part of pt (named by where it lies; not read yet)
+pt_57510:
         push rbx
         push rbp
         push r12
@@ -23282,7 +23307,7 @@ fn_57510:
         push r15
         mov [rel d_59fc0],rsp
         mov rbx,rdi
-        call fn_5767b
+        call pt_5767b
         test eax,eax
         jz near L_57637
         mov rdi,[rel d_59fc8]
@@ -23301,7 +23326,7 @@ L_57540:
         mov byte [rdi],0x0
 
 L_57555:
-        call fn_576f1
+        call pt_576f1
         xor eax,eax
         mov [rel d_5a000],rax
         mov [rel d_5a008],rax
@@ -23342,7 +23367,7 @@ d_5760e:
 L_57611:
         lea rsi,[rel d_5760e]
         mov ecx,0x3
-        call fn_577ea
+        call pt_577ea
         call pt_functions_check
         mov eax,0x1
         jmp short L_57647
@@ -23379,7 +23404,8 @@ L_57652:
         pop rbx
         retq
 
-fn_5767b:
+; a part of pt (named by where it lies; not read yet)
+pt_5767b:
         cmp qword [rel d_59fc8],0x0
         jnz short L_576dd
         mov edi,0x10000
@@ -23412,7 +23438,8 @@ L_576e3:
         xor eax,eax
         retq
 
-fn_576f1:
+; a part of pt (named by where it lies; not read yet)
+pt_576f1:
         mov rsi,[rel d_59fc8]
         mov rdi,[rel d_59fd0]
         xor r8d,r8d
@@ -23461,16 +23488,17 @@ L_57744:
         inc rsi
 
 L_5774a:
-        call fn_57761
+        call pt_57761
         inc r9d
         jmp short L_57708
 
 L_57754:
-        call fn_57761
+        call pt_57761
         mov [rel d_59fe8],r8
         retq
 
-fn_57761:
+; a part of pt (named by where it lies; not read yet)
+pt_57761:
         mov al,[rdx]
         test al,al
         jz short L_57785
@@ -23502,7 +23530,8 @@ L_577a8:
         lea rdi,[rel d_5b03f]
         jmp near L_57652
 
-fn_577b4:
+; a part of pt (named by where it lies; not read yet)
+pt_577b4:
         push rax
         call pt_too_big
         mov eax,[rsp]
@@ -23519,12 +23548,13 @@ fn_577b4:
 
 L_577dd:
         push rax
-        call fn_577b4
+        call pt_577b4
         pop rax
         shr rax,byte 0x20
-        jmp short fn_577b4
+        jmp short pt_577b4
 
-fn_577ea:
+; a part of pt (named by where it lies; not read yet)
+pt_577ea:
         test ecx,ecx
         jz short L_57800
         push rsi
@@ -23535,51 +23565,58 @@ fn_577ea:
         pop rsi
         inc rsi
         dec ecx
-        jmp short fn_577ea
+        jmp short pt_577ea
 
 L_57800:
         retq
 
-fn_57801:
+; a part of pt (named by where it lies; not read yet)
+pt_57801:
         push rax
         mov al,0xf
         call pt_too_big
         pop rax
         call pt_too_big
-        jmp short fn_57818
+        jmp short pt_57818
 
-fn_57811:
+; a part of pt (named by where it lies; not read yet)
+pt_57811:
         mov al,0xe9
         call pt_too_big
 
-fn_57818:
+; a part of pt (named by where it lies; not read yet)
+pt_57818:
         mov rax,[rel d_5a000]
         push rax
         xor eax,eax
-        call fn_577b4
+        call pt_577b4
         pop rax
         retq
 
-fn_57829:
+; a part of pt (named by where it lies; not read yet)
+pt_57829:
         mov rax,[rel d_5a000]
 
-fn_57830:
+; a part of pt (named by where it lies; not read yet)
+pt_57830:
         sub rax,rdi
         sub rax,0x4
         mov rcx,[rel d_59fd8]
         mov [rcx+rdi],eax
         retq
 
-fn_57842:
+; a part of pt (named by where it lies; not read yet)
+pt_57842:
         push rdi
         mov al,0xe9
         call pt_too_big
         pop rax
         sub rax,[rel d_5a000]
         sub rax,0x4
-        jmp near fn_577b4
+        jmp near pt_577b4
 
-fn_5785b:
+; a part of pt (named by where it lies; not read yet)
+pt_5785b:
         push rdi
         mov al,0xe8
         call pt_too_big
@@ -23588,9 +23625,10 @@ fn_5785b:
         sub rax,rcx
         sub rax,[rel d_5a000]
         sub rax,0x4
-        jmp near fn_577b4
+        jmp near pt_577b4
 
-fn_5787e:
+; a part of pt (named by where it lies; not read yet)
+pt_5787e:
         push rdi
         jmp short L_57884
 
@@ -23600,11 +23638,12 @@ d_57881:
 L_57884:
         lea rsi,[rel d_57881]
         mov ecx,0x3
-        call fn_577ea
+        call pt_577ea
         pop rax
-        jmp near fn_577b4
+        jmp near pt_577b4
 
-fn_5789b:
+; a part of pt (named by where it lies; not read yet)
+pt_5789b:
         push rdi
         cmp byte [rdi+0x18],0x1
         jz short L_578d8
@@ -23618,7 +23657,7 @@ d_578aa:
 L_578ad:
         lea rsi,[rel d_578aa]
         mov ecx,0x3
-        call fn_577ea
+        call pt_577ea
         jmp short L_5790c
 
 L_578c0:
@@ -23630,7 +23669,7 @@ d_578c2:
 L_578c5:
         lea rsi,[rel d_578c2]
         mov ecx,0x3
-        call fn_577ea
+        call pt_577ea
         jmp short L_5790c
 
 L_578d8:
@@ -23644,7 +23683,7 @@ d_578e0:
 L_578e3:
         lea rsi,[rel d_578e0]
         mov ecx,0x3
-        call fn_577ea
+        call pt_577ea
         jmp short L_5790c
 
 L_578f6:
@@ -23656,14 +23695,15 @@ d_578f8:
 L_578fb:
         lea rsi,[rel d_578f8]
         mov ecx,0x3
-        call fn_577ea
+        call pt_577ea
 
 L_5790c:
         pop rdi
         mov eax,[rdi+0x20]
-        jmp near fn_577b4
+        jmp near pt_577b4
 
-fn_57915:
+; a part of pt (named by where it lies; not read yet)
+pt_57915:
         push rdi
         cmp byte [rdi+0x18],0x1
         jz short L_57959
@@ -23677,7 +23717,7 @@ d_57924:
 L_57927:
         lea rsi,[rel d_57924]
         mov ecx,0x3
-        call fn_577ea
+        call pt_577ea
         jmp short L_57950
 
 L_5793a:
@@ -23689,12 +23729,12 @@ d_5793c:
 L_5793f:
         lea rsi,[rel d_5793c]
         mov ecx,0x3
-        call fn_577ea
+        call pt_577ea
 
 L_57950:
         pop rdi
         mov eax,[rdi+0x20]
-        jmp near fn_577b4
+        jmp near pt_577b4
 
 L_57959:
         jmp short L_5795e
@@ -23705,7 +23745,7 @@ d_5795b:
 L_5795e:
         lea rsi,[rel d_5795b]
         mov ecx,0x3
-        call fn_577ea
+        call pt_577ea
         mov rdi,[rsp]
         cmp byte [rdi+0x19],0x0
         jnz short L_57991
@@ -23717,7 +23757,7 @@ d_5797b:
 L_5797e:
         lea rsi,[rel d_5797b]
         mov ecx,0x3
-        call fn_577ea
+        call pt_577ea
         jmp short L_579a7
 
 L_57991:
@@ -23729,16 +23769,17 @@ d_57993:
 L_57996:
         lea rsi,[rel d_57993]
         mov ecx,0x3
-        call fn_577ea
+        call pt_577ea
 
 L_579a7:
         pop rdi
         mov eax,[rdi+0x20]
-        call fn_577b4
+        call pt_577b4
         lea rdi,[rel d_57207]
-        jmp near fn_5785b
+        jmp near pt_5785b
 
-fn_579bc:
+; a part of pt (named by where it lies; not read yet)
+pt_579bc:
         cmp byte [r12],0x20
         jz short L_579ca
         cmp byte [r12],0x9
@@ -23746,13 +23787,14 @@ fn_579bc:
 
 L_579ca:
         inc r12
-        jmp short fn_579bc
+        jmp short pt_579bc
 
 L_579cf:
         retq
 
-fn_579d0:
-        call fn_579bc
+; a part of pt (named by where it lies; not read yet)
+pt_579d0:
+        call pt_579bc
         cmp byte [r12],0x0
         jz short L_579e1
         cmp byte [r12],0x23
@@ -23763,7 +23805,7 @@ L_579e1:
 ; says: 'unexpected text at the end of the line'
 ; the old PyTon: "unexpected text at the end of the line"
 pt_line_end:
-        call fn_579d0
+        call pt_579d0
         jnz short L_579ea
         retq
 
@@ -23771,7 +23813,8 @@ L_579ea:
         lea rdi,[rel d_5ab89]
         jmp near L_57652
 
-fn_579f6:
+; a part of pt (named by where it lies; not read yet)
+pt_579f6:
         cmp al,0x5f
         jz short L_57a0c
         cmp al,0x30
@@ -23795,7 +23838,7 @@ L_57a0e:
 ; says: 'a name is longer than 23 letters'
 ; the old PyTon: "a name is longer than 23 letters"
 pt_name:
-        call fn_579bc
+        call pt_579bc
         mov al,[r12]
         cmp al,0x30
         jc short L_57a21
@@ -23807,7 +23850,7 @@ L_57a21:
 
 L_57a23:
         mov al,[r12]
-        call fn_579f6
+        call pt_579f6
         jnc short L_57a40
         cmp ecx,0x17
         jnc short L_57a54
@@ -23831,7 +23874,8 @@ L_57a54:
         lea rdi,[rel d_5abb0]
         jmp near L_57652
 
-fn_57a60:
+; a part of pt (named by where it lies; not read yet)
+pt_57a60:
         lea rdi,[rel d_5a0b0]
 
 L_57a67:
@@ -23852,14 +23896,15 @@ L_57a7f:
         xor eax,eax
         retq
 
-fn_57a82:
+; a part of pt (named by where it lies; not read yet)
+pt_57a82:
         push r12
         push rsi
         call pt_name
         pop rsi
         test eax,eax
         jz short L_57aa2
-        call fn_57a60
+        call pt_57a60
         test eax,eax
         jz short L_57aa2
         add rsp,0x8
@@ -23871,8 +23916,9 @@ L_57aa2:
         xor eax,eax
         retq
 
-fn_57aa7:
-        call fn_579bc
+; a part of pt (named by where it lies; not read yet)
+pt_57aa7:
+        call pt_579bc
         cmp [r12],dil
         jnz short L_57abb
         inc r12
@@ -23886,7 +23932,7 @@ L_57abb:
 ; says: 'expected '
 ; the old PyTon: "expected ..."
 pt_expect:
-        call fn_57aa7
+        call pt_57aa7
         test eax,eax
         jz short L_57ac8
         retq
@@ -23896,7 +23942,8 @@ L_57ac8:
         lea rdi,[rel d_5abd1]
         jmp near L_57652
 
-fn_57adb:
+; a part of pt (named by where it lies; not read yet)
+pt_57adb:
         mov rax,rdi
         shl rax,byte 0x4
         add rax,[rel d_59fd0]
@@ -23912,7 +23959,7 @@ L_57aed:
         mov rdi,[rel d_59ff0]
         cmp rdi,[rel d_59fe8]
         jnc short L_57b12
-        call fn_57adb
+        call pt_57adb
         mov ecx,[rax+0x8]
         cmp ecx,ebx
         jc short L_57b12
@@ -23938,7 +23985,7 @@ pt_block:
         jnc short L_57b4f
         push rdi
         mov rdi,rax
-        call fn_57adb
+        call pt_57adb
         pop rdi
         mov ecx,[rax+0x8]
         cmp ecx,edi
@@ -23959,7 +24006,7 @@ pt_statement:
         push rbx
         push rbp
         mov rdi,[rel d_59ff0]
-        call fn_57adb
+        call pt_57adb
         mov r12,[rax]
         mov ebx,[rax+0x8]
         mov ecx,[rax+0xc]
@@ -23972,54 +24019,54 @@ pt_statement:
         test eax,eax
         jz near L_57c89
         lea rsi,[rel d_5a8eb]
-        call fn_57a60
+        call pt_57a60
         test eax,eax
         jnz near L_57cab
         lea rsi,[rel d_5a8f8]
-        call fn_57a60
+        call pt_57a60
         test eax,eax
         jnz near L_57db2
         lea rsi,[rel d_5a8fe]
-        call fn_57a60
+        call pt_57a60
         test eax,eax
         jnz near L_57dfa
         lea rsi,[rel d_5a90b]
-        call fn_57a60
+        call pt_57a60
         test eax,eax
         jnz near L_57e04
         lea rsi,[rel d_5a90f]
-        call fn_57a60
+        call pt_57a60
         test eax,eax
         jnz near L_57e27
         lea rsi,[rel d_5a916]
-        call fn_57a60
+        call pt_57a60
         test eax,eax
         jnz near L_57e91
         lea rsi,[rel d_5a91c]
-        call fn_57a60
+        call pt_57a60
         test eax,eax
         jnz near L_57eaa
         lea rsi,[rel d_5a925]
-        call fn_57a60
+        call pt_57a60
         test eax,eax
         jnz short L_57ca1
         lea rsi,[rel d_5a92a]
-        call fn_57a60
+        call pt_57a60
         test eax,eax
         jnz near L_57ec6
         lea rsi,[rel d_5a8ee]
-        call fn_57a60
+        call pt_57a60
         test eax,eax
         jnz short L_57c95
         lea rsi,[rel d_5a8f3]
-        call fn_57a60
+        call pt_57a60
         test eax,eax
         jnz short L_57c95
         lea rsi,[rel d_5a931]
-        call fn_57a60
+        call pt_57a60
         test eax,eax
         jnz near L_57f22
-        call fn_58a24
+        call pt_58a24
         jmp near L_57fb1
 
 L_57c89:
@@ -24039,7 +24086,7 @@ L_57cab:
         mov qword [rsp],0x0
 
 L_57cba:
-        call fn_57fb4
+        call pt_57fb4
         push rax
         mov edi,0x3a
         call pt_expect
@@ -24050,7 +24097,7 @@ L_57cba:
         mov rdi,[rel d_59ff0]
         cmp rdi,[rel d_59fe8]
         jnc near L_57d79
-        call fn_57adb
+        call pt_57adb
         cmp [rax+0x8],ebx
         jnz near L_57d79
         mov r12,[rax]
@@ -24060,23 +24107,23 @@ L_57cba:
         test eax,eax
         jz short L_57d79
         lea rsi,[rel d_5a8ee]
-        call fn_57a60
+        call pt_57a60
         mov r8d,eax
         lea rsi,[rel d_5a8f3]
-        call fn_57a60
+        call pt_57a60
         or eax,r8d
         jz short L_57d79
         mov ecx,[rdx+0xc]
         mov [rel d_59ff8],rcx
         inc qword [rel d_59ff0]
-        call fn_57811
+        call pt_57811
         mov rcx,[rsp]
         cmp rcx,0x20
         jnc short L_57da6
         mov [rsp+rcx*8+0x8],rax
         inc qword [rsp]
         mov rdi,rbp
-        call fn_57829
+        call pt_57829
         test r8d,r8d
         jnz near L_57cba
         mov edi,0x3a
@@ -24088,7 +24135,7 @@ L_57cba:
 
 L_57d79:
         mov rdi,rbp
-        call fn_57829
+        call pt_57829
 
 L_57d81:
         xor ecx,ecx
@@ -24098,7 +24145,7 @@ L_57d83:
         jnc short L_57d9a
         mov rdi,[rsp+rcx*8+0x8]
         push rcx
-        call fn_57829
+        call pt_57829
         pop rcx
         inc rcx
         jmp short L_57d83
@@ -24113,8 +24160,8 @@ L_57da6:
 
 L_57db2:
         mov rbp,[rel d_5a000]
-        call fn_57fe6
-        call fn_57fb4
+        call pt_57fe6
+        call pt_57fb4
         push rax
         mov edi,0x3a
         call pt_expect
@@ -24122,16 +24169,16 @@ L_57db2:
         mov edi,ebx
         call pt_block
         mov rdi,rbp
-        call fn_58094
+        call pt_58094
         mov rdi,rbp
-        call fn_57842
+        call pt_57842
         pop rdi
-        call fn_57829
-        call fn_580c5
+        call pt_57829
+        call pt_580c5
         jmp near L_57fb1
 
 L_57dfa:
-        call fn_580ef
+        call pt_580ef
         jmp near L_57fb1
 
 L_57e04:
@@ -24139,7 +24186,7 @@ L_57e04:
         jnz short L_57e1b
         cmp byte [rel d_5a088],0x0
         jnz short L_57e1b
-        call fn_584ed
+        call pt_584ed
         jmp near L_57fb1
 
 L_57e1b:
@@ -24149,9 +24196,9 @@ L_57e1b:
 L_57e27:
         cmp byte [rel d_5a088],0x0
         jz short L_57e79
-        call fn_579d0
+        call pt_579d0
         jz short L_57e47
-        call fn_58cb2
+        call pt_58cb2
         cmp al,0x0
         jnz short L_57e85
         call pt_line_end
@@ -24166,7 +24213,7 @@ d_57e49:
 L_57e4b:
         lea rsi,[rel d_57e49]
         mov ecx,0x2
-        call fn_577ea
+        call pt_577ea
 
 L_57e5c:
         jmp short L_57e63
@@ -24177,7 +24224,7 @@ d_57e5e:
 L_57e63:
         lea rsi,[rel d_57e5e]
         mov ecx,0x5
-        call fn_577ea
+        call pt_577ea
         jmp near L_57fb1
 
 L_57e79:
@@ -24190,18 +24237,18 @@ L_57e85:
 
 L_57e91:
         call pt_line_end
-        call fn_57811
+        call pt_57811
         mov rdi,rax
         xor esi,esi
-        call fn_58054
+        call pt_58054
         jmp near L_57fb1
 
 L_57eaa:
         call pt_line_end
-        call fn_57811
+        call pt_57811
         mov rdi,rax
         mov esi,0x1
-        call fn_58054
+        call pt_58054
         jmp near L_57fb1
 
 L_57ec6:
@@ -24223,7 +24270,7 @@ L_57ecf:
         rep movsb
         inc qword [rel d_5a050]
         mov dil,0x2c
-        call fn_57aa7
+        call pt_57aa7
         test eax,eax
         jnz short L_57ecf
 
@@ -24235,14 +24282,14 @@ L_57f22:
         mov edi,0x28
         call pt_expect
         lea rdi,[rel d_573e7]
-        call fn_5785b
+        call pt_5785b
         mov dil,0x29
-        call fn_57aa7
+        call pt_57aa7
         test eax,eax
         jnz short L_57f92
 
 L_57f44:
-        call fn_58cb2
+        call pt_58cb2
         push rax
         jmp short L_57f4f
 
@@ -24252,7 +24299,7 @@ d_57f4c:
 L_57f4f:
         lea rsi,[rel d_57f4c]
         mov ecx,0x3
-        call fn_577ea
+        call pt_577ea
         pop rax
         lea rdi,[rel d_573f5]
         cmp al,0x0
@@ -24262,9 +24309,9 @@ L_57f4f:
         jnz short L_57fa5
 
 L_57f77:
-        call fn_5785b
+        call pt_5785b
         mov dil,0x2c
-        call fn_57aa7
+        call pt_57aa7
         test eax,eax
         jnz short L_57f44
         mov edi,0x29
@@ -24273,7 +24320,7 @@ L_57f77:
 L_57f92:
         call pt_line_end
         lea rdi,[rel d_5743f]
-        call fn_5785b
+        call pt_5785b
         jmp short L_57fb1
 
 L_57fa5:
@@ -24285,8 +24332,9 @@ L_57fb1:
         pop rbx
         retq
 
-fn_57fb4:
-        call fn_58cb2
+; a part of pt (named by where it lies; not read yet)
+pt_57fb4:
+        call pt_58cb2
         cmp al,0x0
         jnz short L_57fda
         jmp short L_57fc2
@@ -24297,16 +24345,17 @@ d_57fbf:
 L_57fc2:
         lea rsi,[rel d_57fbf]
         mov ecx,0x3
-        call fn_577ea
+        call pt_577ea
         mov al,0x84
-        jmp near fn_57801
+        jmp near pt_57801
 
 L_57fda:
         lea rdi,[rel d_5acb2]
         jmp near L_57652
 
 ; says: 'blocks nested too deeply'
-fn_57fe6:
+; a part of pt (named by where it lies; not read yet)
+pt_57fe6:
         mov rax,[rel d_5a028]
         cmp rax,0x10
         jnc short L_5801b
@@ -24339,7 +24388,8 @@ L_58048:
         jmp near L_57652
 
 ; says: 'blocks nested too deeply'
-fn_58054:
+; a part of pt (named by where it lies; not read yet)
+pt_58054:
         push rdi
         call pt_break_continue
         pop rdi
@@ -24364,7 +24414,8 @@ L_58088:
         lea rdi,[rel d_5ac15]
         jmp near L_57652
 
-fn_58094:
+; a part of pt (named by where it lies; not read yet)
+pt_58094:
         push rbx
         push r13
         mov r13,rdi
@@ -24378,7 +24429,7 @@ L_580a4:
         mov rdi,[rbx+rcx*8+0x110]
         mov rax,r13
         push rcx
-        call fn_57830
+        call pt_57830
         pop rcx
         inc rcx
         jmp short L_580a4
@@ -24388,7 +24439,8 @@ L_580c1:
         pop rbx
         retq
 
-fn_580c5:
+; a part of pt (named by where it lies; not read yet)
+pt_580c5:
         push rbx
         call pt_break_continue
         mov rbx,rax
@@ -24399,7 +24451,7 @@ L_580d0:
         jnc short L_580e6
         mov rdi,[rbx+rcx*8+0x10]
         push rcx
-        call fn_57829
+        call pt_57829
         pop rcx
         inc rcx
         jmp short L_580d0
@@ -24410,7 +24462,8 @@ L_580e6:
         retq
 
 ; says: 'range'
-fn_580ef:
+; a part of pt (named by where it lies; not read yet)
+pt_580ef:
         push r13
         push r14
         push r15
@@ -24422,23 +24475,23 @@ fn_580ef:
         mov ecx,0x18
         rep movsb
         lea rsi,[rel d_5a902]
-        call fn_57a82
+        call pt_57a82
         test eax,eax
         jz near L_584bd
         push r12
         lea rsi,[rel d_5a905]
-        call fn_57a82
+        call pt_57a82
         pop rcx
         test eax,eax
         jz near L_58332
         mov edi,0x28
         call pt_expect
-        call fn_58cb2
+        call pt_58cb2
         cmp al,0x0
         jnz near L_584c9
         mov r15d,0x1
         mov dil,0x2c
-        call fn_57aa7
+        call pt_57aa7
         test eax,eax
         jnz short L_58199
         jmp short L_5816e
@@ -24449,7 +24502,7 @@ d_5816d:
 L_5816e:
         lea rsi,[rel d_5816d]
         mov ecx,0x1
-        call fn_577ea
+        call pt_577ea
         jmp short L_58183
 
 d_58181:
@@ -24458,7 +24511,7 @@ d_58181:
 L_58183:
         lea rsi,[rel d_58181]
         mov ecx,0x2
-        call fn_577ea
+        call pt_577ea
         jmp near L_58221
 
 L_58199:
@@ -24470,8 +24523,8 @@ d_5819b:
 L_5819c:
         lea rsi,[rel d_5819b]
         mov ecx,0x1
-        call fn_577ea
-        call fn_58cb2
+        call pt_577ea
+        call pt_58cb2
         cmp al,0x0
         jnz near L_584c9
         jmp short L_581c1
@@ -24482,12 +24535,12 @@ d_581bc:
 L_581c1:
         lea rsi,[rel d_581bc]
         mov ecx,0x5
-        call fn_577ea
+        call pt_577ea
         mov dil,0x2c
-        call fn_57aa7
+        call pt_57aa7
         test eax,eax
         jz short L_58221
-        call fn_579bc
+        call pt_579bc
         xor r8d,r8d
         cmp byte [r12],0x2d
         jnz short L_581f3
@@ -24519,9 +24572,9 @@ L_58221:
         call pt_variable_kind
         mov r13,rax
         mov rdi,r13
-        call fn_57915
+        call pt_57915
         mov edx,0x0
-        call fn_589cb
+        call pt_589cb
         mov r14,rax
         jmp short L_58257
 
@@ -24531,16 +24584,16 @@ d_58256:
 L_58257:
         lea rsi,[rel d_58256]
         mov ecx,0x1
-        call fn_577ea
+        call pt_577ea
         mov rdi,r14
-        call fn_57915
+        call pt_57915
         call pt_range
-        call fn_57fe6
+        call pt_57fe6
         mov rax,[rel d_5a000]
         mov [rel d_5a070],rax
         push qword [rel d_5a070]
         mov rdi,r14
-        call fn_5789b
+        call pt_5789b
         jmp short L_5829b
 
 d_58298:
@@ -24549,9 +24602,9 @@ d_58298:
 L_5829b:
         lea rsi,[rel d_58298]
         mov ecx,0x3
-        call fn_577ea
+        call pt_577ea
         mov rdi,r13
-        call fn_5789b
+        call pt_5789b
         jmp short L_582b9
 
 d_582b6:
@@ -24560,21 +24613,21 @@ d_582b6:
 L_582b9:
         lea rsi,[rel d_582b6]
         mov ecx,0x3
-        call fn_577ea
+        call pt_577ea
         mov al,0x8d
         test r15,r15
         jg short L_582d3
         mov al,0x8e
 
 L_582d3:
-        call fn_57801
+        call pt_57801
         push rax
         mov edi,ebx
         call pt_block
         mov rdi,[rel d_5a000]
-        call fn_58094
+        call pt_58094
         mov rdi,r13
-        call fn_5789b
+        call pt_5789b
         jmp short L_582f8
 
 d_582f6:
@@ -24583,31 +24636,31 @@ d_582f6:
 L_582f8:
         lea rsi,[rel d_582f6]
         mov ecx,0x2
-        call fn_577ea
+        call pt_577ea
         mov eax,r15d
-        call fn_577b4
+        call pt_577b4
         mov rdi,r13
-        call fn_57915
+        call pt_57915
         pop rbp
         pop rdi
-        call fn_57842
+        call pt_57842
         mov rdi,rbp
-        call fn_57829
-        call fn_580c5
+        call pt_57829
+        call pt_580c5
         jmp near L_584a7
 
 L_58332:
         mov r12,rcx
-        call fn_58cb2
+        call pt_58cb2
         cmp al,0x2
         jnz near L_584e1
         mov edx,0x2
-        call fn_589cb
+        call pt_589cb
         mov r14,rax
         mov rdi,r14
-        call fn_57915
+        call pt_57915
         mov edx,0x0
-        call fn_589cb
+        call pt_589cb
         mov r15,rax
         jmp short L_58368
 
@@ -24617,18 +24670,18 @@ d_58366:
 L_58368:
         lea rsi,[rel d_58366]
         mov ecx,0x2
-        call fn_577ea
+        call pt_577ea
         mov rdi,r15
-        call fn_57915
+        call pt_57915
         lea rsi,[rel d_5a0f0]
         mov edx,0x0
         call pt_variable_kind
         mov r13,rax
         call pt_range
-        call fn_57fe6
+        call pt_57fe6
         push qword [rel d_5a000]
         mov rdi,r14
-        call fn_5789b
+        call pt_5789b
         jmp short L_583b2
 
 d_583af:
@@ -24637,9 +24690,9 @@ d_583af:
 L_583b2:
         lea rsi,[rel d_583af]
         mov ecx,0x3
-        call fn_577ea
+        call pt_577ea
         lea rdi,[rel d_573a5]
-        call fn_5785b
+        call pt_5785b
         jmp short L_583d4
 
 d_583d1:
@@ -24648,9 +24701,9 @@ d_583d1:
 L_583d4:
         lea rsi,[rel d_583d1]
         mov ecx,0x3
-        call fn_577ea
+        call pt_577ea
         mov rdi,r15
-        call fn_5789b
+        call pt_5789b
         jmp short L_583f2
 
 d_583ef:
@@ -24659,12 +24712,12 @@ d_583ef:
 L_583f2:
         lea rsi,[rel d_583ef]
         mov ecx,0x3
-        call fn_577ea
+        call pt_577ea
         mov al,0x8d
-        call fn_57801
+        call pt_57801
         push rax
         mov rdi,r14
-        call fn_5789b
+        call pt_5789b
         jmp short L_58416
 
 d_58415:
@@ -24673,9 +24726,9 @@ d_58415:
 L_58416:
         lea rsi,[rel d_58415]
         mov ecx,0x1
-        call fn_577ea
+        call pt_577ea
         mov rdi,r15
-        call fn_5789b
+        call pt_5789b
         jmp short L_58435
 
 d_58431:
@@ -24684,17 +24737,17 @@ d_58431:
 L_58435:
         lea rsi,[rel d_58431]
         mov ecx,0x4
-        call fn_577ea
+        call pt_577ea
         lea rdi,[rel d_5738f]
-        call fn_5785b
+        call pt_5785b
         mov rdi,r13
-        call fn_57915
+        call pt_57915
         mov edi,ebx
         call pt_block
         mov rdi,[rel d_5a000]
-        call fn_58094
+        call pt_58094
         mov rdi,r15
-        call fn_5789b
+        call pt_5789b
         jmp short L_5847a
 
 d_58477:
@@ -24703,15 +24756,15 @@ d_58477:
 L_5847a:
         lea rsi,[rel d_58477]
         mov ecx,0x3
-        call fn_577ea
+        call pt_577ea
         mov rdi,r15
-        call fn_57915
+        call pt_57915
         pop rbp
         pop rdi
-        call fn_57842
+        call pt_57842
         mov rdi,rbp
-        call fn_57829
-        call fn_580c5
+        call pt_57829
+        call pt_580c5
 
 L_584a7:
         pop r15
@@ -24745,7 +24798,8 @@ L_584e1:
         lea rdi,[rel d_5ad5a]
         jmp near L_57652
 
-fn_584ed:
+; a part of pt (named by where it lies; not read yet)
+pt_584ed:
         push r13
         push r14
         call pt_name
@@ -24755,7 +24809,7 @@ fn_584ed:
         mov r13,rax
         cmp qword [r13+0x28],0x0
         jnz near L_586a0
-        call fn_57811
+        call pt_57811
         mov r14,rax
         mov rax,[rel d_5a000]
         mov [r13+0x18],rax
@@ -24772,7 +24826,7 @@ d_58556:
 L_5855a:
         lea rsi,[rel d_58556]
         mov ecx,0x4
-        call fn_577ea
+        call pt_577ea
         jmp short L_58570
 
 d_5856d:
@@ -24781,17 +24835,17 @@ d_5856d:
 L_58570:
         lea rsi,[rel d_5856d]
         mov ecx,0x3
-        call fn_577ea
+        call pt_577ea
         mov rax,[rel d_5a000]
         mov [rel d_5a068],rax
         xor eax,eax
-        call fn_577b4
+        call pt_577b4
         mov edi,0x28
         call pt_expect
         xor ecx,ecx
         mov [rel d_5a058],rcx
         mov dil,0x29
-        call fn_57aa7
+        call pt_57aa7
         test eax,eax
         jnz short L_5861a
 
@@ -24802,18 +24856,18 @@ L_585b5:
         cmp qword [rel d_5a058],0x6
         jnc near L_586ac
         mov edx,0x0
-        call fn_588b7
+        call pt_588b7
         mov rcx,[rel d_5a058]
         lea rsi,[rcx*4+d_5a1a8+0x200]            ; (an address of the kernel, by its name)
         push rax
         mov ecx,0x3
-        call fn_577ea
+        call pt_577ea
         pop rax
         mov eax,[rax+0x20]
-        call fn_577b4
+        call pt_577b4
         inc qword [rel d_5a058]
         mov dil,0x2c
-        call fn_57aa7
+        call pt_57aa7
         test eax,eax
         jnz short L_585b5
         mov edi,0x29
@@ -24835,7 +24889,7 @@ d_5863d:
 L_58644:
         lea rsi,[rel d_5863d]
         mov ecx,0x7
-        call fn_577ea
+        call pt_577ea
         mov rax,[rel d_5a038]
         add rax,0xf
         and rax,0xfffffffffffffff0
@@ -24843,7 +24897,7 @@ L_58644:
         mov rcx,[rel d_59fd8]
         mov [rcx+rdx],eax
         mov rdi,r14
-        call fn_57829
+        call pt_57829
         mov byte [rel d_5a088],0x0
         mov qword [rel d_5a010],0x0
         pop r14
@@ -24876,7 +24930,7 @@ L_586ba:
         push rax
         push rcx
         mov rsi,rax
-        call fn_57a60
+        call pt_57a60
         pop rcx
         test eax,eax
         pop rax
@@ -24930,7 +24984,7 @@ L_5873a:
         cmp rcx,[rsi+0x20]
         jnz short L_587a1
         mov rax,[rsi+0x18]
-        call fn_57830
+        call pt_57830
         inc rbx
         jmp short L_5873a
 
@@ -24988,18 +25042,21 @@ L_587e1:
         pop rbx
         retq
 
-fn_587e5:
+; a part of pt (named by where it lies; not read yet)
+pt_587e5:
         lea rdi,[rel core_start + (v_45f60 - 0x7E00)]
         mov rcx,[rel d_5a008]
         jmp short L_587ad
 
-fn_587f5:
+; a part of pt (named by where it lies; not read yet)
+pt_587f5:
         lea rdi,[rel core_start + (v_47760 - 0x7E00)]
         mov rcx,[rel d_5a010]
         jmp short L_587ad
 
 ; says: 'too many variables'
-fn_58805:
+; a part of pt (named by where it lies; not read yet)
+pt_58805:
         xor ecx,ecx
 
 L_58807:
@@ -25068,7 +25125,8 @@ L_588ab:
         jmp near L_57652
 
 ; says: 'too many variables'
-fn_588b7:
+; a part of pt (named by where it lies; not read yet)
+pt_588b7:
         lea rsi,[rel d_5a0b0]
 
 L_588be:
@@ -25108,13 +25166,13 @@ pt_variable_use:
         lea rsi,[rel d_5a0b0]
         cmp byte [rel d_5a088],0x0
         jz short L_5893f
-        call fn_587f5
+        call pt_587f5
         test rax,rax
         jnz short L_5896a
 
 L_5893f:
         lea rsi,[rel d_5a0b0]
-        call fn_587e5
+        call pt_587e5
         test rax,rax
         jnz short L_5896a
         cmp byte [rel d_5a088],0x0
@@ -25137,11 +25195,11 @@ pt_variable_kind:
         push rdx
         cmp byte [rel d_5a088],0x0
         jz short L_589a1
-        call fn_58805
+        call pt_58805
         test eax,eax
         jnz short L_589a1
         mov rsi,[rsp+0x8]
-        call fn_587f5
+        call pt_587f5
         test rax,rax
         jnz short L_589b7
         pop rdx
@@ -25150,7 +25208,7 @@ pt_variable_kind:
 
 L_589a1:
         mov rsi,[rsp+0x8]
-        call fn_587e5
+        call pt_587e5
         test rax,rax
         jnz short L_589b7
         pop rdx
@@ -25168,7 +25226,8 @@ L_589bf:
         lea rdi,[rel d_5ae67]
         jmp near L_57652
 
-fn_589cb:
+; a part of pt (named by where it lies; not read yet)
+pt_589cb:
         inc qword [rel d_5a048]
         mov rax,[rel d_5a048]
         mov byte [rel d_5a110],0x24
@@ -25193,13 +25252,14 @@ L_589ec:
         jnz near L_588be
         jmp near L_58841
 
-fn_58a24:
+; a part of pt (named by where it lies; not read yet)
+pt_58a24:
         push rbx
         lea rsi,[rel d_5a0b0]
         lea rdi,[rel d_5a0d0]
         mov ecx,0x18
         rep movsb
-        call fn_579bc
+        call pt_579bc
         mov al,[r12]
         cmp al,0x28
         jz near L_58c61
@@ -25210,14 +25270,14 @@ fn_58a24:
         cmp byte [r12+0x1],0x3d
         jz near L_58c82
         inc r12
-        call fn_58cb2
+        call pt_58cb2
         movzx edx,al
         lea rsi,[rel d_5a0d0]
         push rdx
         call pt_variable_kind
         pop rdx
         mov rdi,rax
-        call fn_57915
+        call pt_57915
         call pt_line_end
         pop rbx
         retq
@@ -25242,7 +25302,7 @@ L_58aad:
         call pt_variable_use
         push rax
         mov rdi,rax
-        call fn_5789b
+        call pt_5789b
         jmp short L_58ad7
 
 d_58ad6:
@@ -25251,8 +25311,8 @@ d_58ad6:
 L_58ad7:
         lea rsi,[rel d_58ad6]
         mov ecx,0x1
-        call fn_577ea
-        call fn_58cb2
+        call pt_577ea
+        call pt_58cb2
         mov rdi,[rsp]
         cmp al,[rdi+0x18]
         jnz near L_58ba9
@@ -25268,7 +25328,7 @@ d_58b0c:
 L_58b10:
         lea rsi,[rel d_58b0c]
         mov ecx,0x4
-        call fn_577ea
+        call pt_577ea
         cmp bl,0x2b
         jnz short L_58b3e
         jmp short L_58b2b
@@ -25279,7 +25339,7 @@ d_58b28:
 L_58b2b:
         lea rsi,[rel d_58b28]
         mov ecx,0x3
-        call fn_577ea
+        call pt_577ea
         jmp short L_58b72
 
 L_58b3e:
@@ -25293,7 +25353,7 @@ d_58b45:
 L_58b48:
         lea rsi,[rel d_58b45]
         mov ecx,0x3
-        call fn_577ea
+        call pt_577ea
         jmp short L_58b72
 
 L_58b5b:
@@ -25305,11 +25365,11 @@ d_58b5d:
 L_58b61:
         lea rsi,[rel d_58b5d]
         mov ecx,0x4
-        call fn_577ea
+        call pt_577ea
 
 L_58b72:
         pop rdi
-        call fn_57915
+        call pt_57915
         call pt_line_end
         pop rbx
         retq
@@ -25325,9 +25385,9 @@ d_58b86:
 L_58b8a:
         lea rsi,[rel d_58b86]
         mov ecx,0x4
-        call fn_577ea
+        call pt_577ea
         lea rdi,[rel d_571c7]
-        call fn_5785b
+        call pt_5785b
         jmp short L_58b72
 
 L_58ba9:
@@ -25344,7 +25404,7 @@ L_58bb5:
         cmp byte [rax+0x18],0x2
         jnz near L_58c8e
         mov rdi,rax
-        call fn_5789b
+        call pt_5789b
         jmp short L_58be7
 
 d_58be6:
@@ -25353,8 +25413,8 @@ d_58be6:
 L_58be7:
         lea rsi,[rel d_58be6]
         mov ecx,0x1
-        call fn_577ea
-        call fn_58cb2
+        call pt_577ea
+        call pt_58cb2
         cmp al,0x0
         jnz near L_58c9a
         jmp short L_58c08
@@ -25365,12 +25425,12 @@ d_58c07:
 L_58c08:
         lea rsi,[rel d_58c07]
         mov ecx,0x1
-        call fn_577ea
+        call pt_577ea
         mov edi,0x5d
         call pt_expect
         mov edi,0x3d
         call pt_expect
-        call fn_58cb2
+        call pt_58cb2
         cmp al,0x0
         jnz short L_58ca6
         jmp short L_58c3d
@@ -25381,9 +25441,9 @@ d_58c38:
 L_58c3d:
         lea rsi,[rel d_58c38]
         mov ecx,0x5
-        call fn_577ea
+        call pt_577ea
         lea rdi,[rel d_5739a]
-        call fn_5785b
+        call pt_5785b
         call pt_line_end
         pop rbx
         retq
@@ -25393,7 +25453,7 @@ L_58c61:
         lea rdi,[rel d_5a0b0]
         mov ecx,0x18
         rep movsb
-        call fn_5958b
+        call pt_5958b
         call pt_line_end
         pop rbx
         retq
@@ -25414,13 +25474,14 @@ L_58ca6:
         lea rdi,[rel d_5af12]
         jmp near L_57652
 
-fn_58cb2:
-        call fn_58d43
+; a part of pt (named by where it lies; not read yet)
+pt_58cb2:
+        call pt_58d43
 
 L_58cb7:
         push rax
         lea rsi,[rel d_5a93b]
-        call fn_57a82
+        call pt_57a82
         test eax,eax
         pop rax
         jz short L_58d36
@@ -25434,7 +25495,7 @@ d_58ccf:
 L_58cd8:
         lea rsi,[rel d_58ccf]
         mov ecx,0x9
-        call fn_577ea
+        call pt_577ea
         jmp short L_58cee
 
 d_58ceb:
@@ -25443,11 +25504,11 @@ d_58ceb:
 L_58cee:
         lea rsi,[rel d_58ceb]
         mov ecx,0x3
-        call fn_577ea
+        call pt_577ea
         mov al,0x85
-        call fn_57801
+        call pt_57801
         push rax
-        call fn_58d43
+        call pt_58d43
         cmp al,0x0
         jnz short L_58d37
         jmp short L_58d1b
@@ -25458,9 +25519,9 @@ d_58d12:
 L_58d1b:
         lea rsi,[rel d_58d12]
         mov ecx,0x9
-        call fn_577ea
+        call pt_577ea
         pop rdi
-        call fn_57829
+        call pt_57829
         mov al,0x0
         jmp short L_58cb7
 
@@ -25471,13 +25532,14 @@ L_58d37:
         lea rdi,[rel d_5acb2]
         jmp near L_57652
 
-fn_58d43:
-        call fn_58dd4
+; a part of pt (named by where it lies; not read yet)
+pt_58d43:
+        call pt_58dd4
 
 L_58d48:
         push rax
         lea rsi,[rel d_5a937]
-        call fn_57a82
+        call pt_57a82
         test eax,eax
         pop rax
         jz short L_58dc7
@@ -25491,7 +25553,7 @@ d_58d60:
 L_58d69:
         lea rsi,[rel d_58d60]
         mov ecx,0x9
-        call fn_577ea
+        call pt_577ea
         jmp short L_58d7f
 
 d_58d7c:
@@ -25500,11 +25562,11 @@ d_58d7c:
 L_58d7f:
         lea rsi,[rel d_58d7c]
         mov ecx,0x3
-        call fn_577ea
+        call pt_577ea
         mov al,0x84
-        call fn_57801
+        call pt_57801
         push rax
-        call fn_58dd4
+        call pt_58dd4
         cmp al,0x0
         jnz short L_58dc8
         jmp short L_58dac
@@ -25515,9 +25577,9 @@ d_58da3:
 L_58dac:
         lea rsi,[rel d_58da3]
         mov ecx,0x9
-        call fn_577ea
+        call pt_577ea
         pop rdi
-        call fn_57829
+        call pt_57829
         mov al,0x0
         jmp short L_58d48
 
@@ -25528,12 +25590,13 @@ L_58dc8:
         lea rdi,[rel d_5acb2]
         jmp near L_57652
 
-fn_58dd4:
+; a part of pt (named by where it lies; not read yet)
+pt_58dd4:
         lea rsi,[rel d_5a93e]
-        call fn_57a82
+        call pt_57a82
         test eax,eax
         jz short L_58e18
-        call fn_58dd4
+        call pt_58dd4
         cmp al,0x0
         jnz short L_58e0c
         jmp short L_58df8
@@ -25544,7 +25607,7 @@ d_58def:
 L_58df8:
         lea rsi,[rel d_58def]
         mov ecx,0x9
-        call fn_577ea
+        call pt_577ea
         mov al,0x0
         retq
 
@@ -25554,9 +25617,9 @@ L_58e0c:
 
 L_58e18:
         push rbx
-        call fn_58f4c
+        call pt_58f4c
         movzx ebx,al
-        call fn_579bc
+        call pt_579bc
         mov al,[r12]
         mov dl,[r12+0x1]
         xor ecx,ecx
@@ -25606,8 +25669,8 @@ d_58e7c:
 L_58e7d:
         lea rsi,[rel d_58e7c]
         mov ecx,0x1
-        call fn_577ea
-        call fn_58f4c
+        call pt_577ea
+        call pt_58f4c
         pop rcx
         cmp al,bl
         jnz near L_58f40
@@ -25624,7 +25687,7 @@ d_58ead:
 L_58eb4:
         lea rsi,[rel d_58ead]
         mov ecx,0x7
-        call fn_577ea
+        call pt_577ea
 
 L_58ec5:
         mov al,0xf
@@ -25641,7 +25704,7 @@ d_58edb:
 L_58ede:
         lea rsi,[rel d_58edb]
         mov ecx,0x3
-        call fn_577ea
+        call pt_577ea
         mov al,0x0
         pop rbx
         retq
@@ -25662,9 +25725,9 @@ d_58f00:
 L_58f04:
         lea rsi,[rel d_58f00]
         mov ecx,0x4
-        call fn_577ea
+        call pt_577ea
         lea rdi,[rel d_57229]
-        call fn_5785b
+        call pt_5785b
         jmp short L_58f27
 
 d_58f23:
@@ -25673,7 +25736,7 @@ d_58f23:
 L_58f27:
         lea rsi,[rel d_58f23]
         mov ecx,0x4
-        call fn_577ea
+        call pt_577ea
         pop rcx
         push rcx
         jmp short L_58ec5
@@ -25687,13 +25750,14 @@ L_58f40:
         lea rdi,[rel d_5aea9]
         jmp near L_57652
 
-fn_58f4c:
+; a part of pt (named by where it lies; not read yet)
+pt_58f4c:
         push rbx
-        call fn_59040
+        call pt_59040
 
 L_58f52:
         movzx ebx,al
-        call fn_579bc
+        call pt_579bc
         mov al,[r12]
         cmp byte [r12+0x1],0x3d
         jz short L_58f72
@@ -25717,8 +25781,8 @@ d_58f7b:
 L_58f7c:
         lea rsi,[rel d_58f7b]
         mov ecx,0x1
-        call fn_577ea
-        call fn_59040
+        call pt_577ea
+        call pt_59040
         cmp al,bl
         jnz near L_59034
         cmp al,0x1
@@ -25733,7 +25797,7 @@ d_58fa8:
 L_58faf:
         lea rsi,[rel d_58fa8]
         mov ecx,0x7
-        call fn_577ea
+        call pt_577ea
         mov al,0x0
         jmp short L_58f52
 
@@ -25746,9 +25810,9 @@ d_58fc6:
 L_58fca:
         lea rsi,[rel d_58fc6]
         mov ecx,0x4
-        call fn_577ea
+        call pt_577ea
         lea rdi,[rel d_571c7]
-        call fn_5785b
+        call pt_5785b
         mov al,0x1
         jmp near L_58f52
 
@@ -25764,8 +25828,8 @@ d_58ff8:
 L_58ff9:
         lea rsi,[rel d_58ff8]
         mov ecx,0x1
-        call fn_577ea
-        call fn_59040
+        call pt_577ea
+        call pt_59040
         cmp al,0x0
         jnz short L_59034
         jmp short L_5901c
@@ -25776,7 +25840,7 @@ d_59015:
 L_5901c:
         lea rsi,[rel d_59015]
         mov ecx,0x7
-        call fn_577ea
+        call pt_577ea
         mov al,0x0
         jmp near L_58f52
 
@@ -25784,13 +25848,14 @@ L_59034:
         lea rdi,[rel d_5aea9]
         jmp near L_57652
 
-fn_59040:
+; a part of pt (named by where it lies; not read yet)
+pt_59040:
         push rbx
-        call fn_59151
+        call pt_59151
 
 L_59046:
         movzx ebx,al
-        call fn_579bc
+        call pt_579bc
         mov al,[r12]
         cmp byte [r12+0x1],0x3d
         jz short L_59066
@@ -25810,7 +25875,7 @@ L_5906a:
         cmp byte [r12+0x1],0x2a
         jz near L_59139
         inc r12
-        call fn_5910a
+        call pt_5910a
         jmp short L_59088
 
 d_59080:
@@ -25819,13 +25884,13 @@ d_59080:
 L_59088:
         lea rsi,[rel d_59080]
         mov ecx,0x8
-        call fn_577ea
+        call pt_577ea
         mov al,0x0
         jmp short L_59046
 
 L_5909d:
         inc r12
-        call fn_5910a
+        call pt_5910a
         jmp short L_590ab
 
 d_590a7:
@@ -25834,9 +25899,9 @@ d_590a7:
 L_590ab:
         lea rsi,[rel d_590a7]
         mov ecx,0x4
-        call fn_577ea
+        call pt_577ea
         lea rdi,[rel d_572c6]
-        call fn_5785b
+        call pt_5785b
         mov al,0x0
         jmp near L_59046
 
@@ -25844,7 +25909,7 @@ L_590cf:
         cmp byte [r12+0x1],0x2f
         jnz short L_5912d
         add r12,0x2
-        call fn_5910a
+        call pt_5910a
         jmp short L_590e6
 
 d_590e2:
@@ -25853,13 +25918,14 @@ d_590e2:
 L_590e6:
         lea rsi,[rel d_590e2]
         mov ecx,0x4
-        call fn_577ea
+        call pt_577ea
         lea rdi,[rel d_572c0]
-        call fn_5785b
+        call pt_5785b
         mov al,0x0
         jmp near L_59046
 
-fn_5910a:
+; a part of pt (named by where it lies; not read yet)
+pt_5910a:
         cmp bl,0x0
         jnz short L_59145
         jmp short L_59112
@@ -25870,8 +25936,8 @@ d_59111:
 L_59112:
         lea rsi,[rel d_59111]
         mov ecx,0x1
-        call fn_577ea
-        call fn_59151
+        call pt_577ea
+        call pt_59151
         cmp al,0x0
         jnz short L_59145
         retq
@@ -25888,12 +25954,13 @@ L_59145:
         lea rdi,[rel d_5aea9]
         jmp near L_57652
 
-fn_59151:
-        call fn_579bc
+; a part of pt (named by where it lies; not read yet)
+pt_59151:
+        call pt_579bc
         cmp byte [r12],0x2d
         jnz short L_59182
         inc r12
-        call fn_59151
+        call pt_59151
         cmp al,0x0
         jnz short L_5918e
         jmp short L_5916e
@@ -25904,7 +25971,7 @@ d_5916b:
 L_5916e:
         lea rsi,[rel d_5916b]
         mov ecx,0x3
-        call fn_577ea
+        call pt_577ea
         mov al,0x0
         retq
 
@@ -25912,7 +25979,7 @@ L_59182:
         cmp byte [r12],0x2b
         jnz short L_5919a
         inc r12
-        jmp short fn_59151
+        jmp short pt_59151
 
 L_5918e:
         lea rdi,[rel d_5af7a]
@@ -25944,8 +26011,8 @@ d_591bf:
 L_591c0:
         lea rsi,[rel d_591bf]
         mov ecx,0x1
-        call fn_577ea
-        call fn_58cb2
+        call pt_577ea
+        call pt_58cb2
         cmp al,0x0
         jnz short L_5921b
         mov edi,0x5d
@@ -25958,7 +26025,7 @@ d_591e6:
 L_591ea:
         lea rsi,[rel d_591e6]
         mov ecx,0x4
-        call fn_577ea
+        call pt_577ea
         lea rdi,[rel d_5738f]
         mov al,0x0
         cmp bl,0x2
@@ -25968,7 +26035,7 @@ L_591ea:
 
 L_59212:
         push rax
-        call fn_5785b
+        call pt_5785b
         pop rax
         jmp short L_591a0
 
@@ -25985,12 +26052,12 @@ L_59227:
 ; says: 'None'
 ; the old PyTon: True / False
 pt_true_false:
-        call fn_579bc
+        call pt_579bc
         mov al,[r12]
         cmp al,0x28
         jnz short L_59255
         inc r12
-        call fn_58cb2
+        call pt_58cb2
         push rax
         mov edi,0x29
         call pt_expect
@@ -26003,7 +26070,7 @@ L_59255:
         cmp al,0x39
         ja short L_5926a
         call pt_number
-        call fn_5943f
+        call pt_5943f
         mov al,0x0
         retq
 
@@ -26019,38 +26086,38 @@ L_5926a:
         call pt_name
         test eax,eax
         jz near L_59433
-        call fn_579bc
+        call pt_579bc
         cmp byte [r12],0x28
-        jz near fn_5958b
+        jz near pt_5958b
         lea rsi,[rel d_5a942]
-        call fn_57a60
+        call pt_57a60
         test eax,eax
         jnz short L_592ea
         lea rsi,[rel d_5a947]
-        call fn_57a60
+        call pt_57a60
         test eax,eax
         jnz short L_592f7
         lea rsi,[rel d_5a94d]
-        call fn_57a60
+        call pt_57a60
         test eax,eax
         jnz short L_592f7
         call pt_variable_use
         push rax
         mov rdi,rax
-        call fn_5789b
+        call pt_5789b
         pop rax
         mov al,[rax+0x18]
         retq
 
 L_592ea:
         mov eax,0x1
-        call fn_5943f
+        call pt_5943f
         mov al,0x0
         retq
 
 L_592f7:
         xor eax,eax
-        call fn_5943f
+        call pt_5943f
         mov al,0x0
         retq
 
@@ -26065,9 +26132,9 @@ d_59309:
 L_5930c:
         lea rsi,[rel d_59309]
         mov ecx,0x3
-        call fn_577ea
+        call pt_577ea
         pop rax
-        call fn_577b4
+        call pt_577b4
         mov al,0x1
         retq
 
@@ -26076,12 +26143,12 @@ L_59326:
         push rbx
         xor ebx,ebx
         mov dil,0x5d
-        call fn_57aa7
+        call pt_57aa7
         test eax,eax
         jnz near L_593bf
 
 L_5933c:
-        call fn_58cb2
+        call pt_58cb2
         cmp al,0x0
         jnz near L_5941b
         jmp short L_5934c
@@ -26092,21 +26159,21 @@ d_5934b:
 L_5934c:
         lea rsi,[rel d_5934b]
         mov ecx,0x1
-        call fn_577ea
+        call pt_577ea
         inc rbx
         mov dil,0x2c
-        call fn_57aa7
+        call pt_57aa7
         test eax,eax
         jnz short L_5933c
         mov edi,0x5d
         call pt_expect
         cmp rbx,0x1
         jnz short L_593bf
-        call fn_579bc
+        call pt_579bc
         cmp byte [r12],0x2a
         jnz short L_593bf
         inc r12
-        call fn_59151
+        call pt_59151
         cmp al,0x0
         jnz near L_5941b
         jmp short L_5939e
@@ -26117,9 +26184,9 @@ d_5939a:
 L_5939e:
         lea rsi,[rel d_5939a]
         mov ecx,0x4
-        call fn_577ea
+        call pt_577ea
         lea rdi,[rel d_57348]
-        call fn_5785b
+        call pt_5785b
         pop rbx
         mov al,0x2
         retq
@@ -26134,11 +26201,11 @@ d_593c3:
 L_593c6:
         lea rsi,[rel d_593c3]
         mov ecx,0x3
-        call fn_577ea
+        call pt_577ea
         mov eax,ebx
-        call fn_577b4
+        call pt_577b4
         lea rdi,[rel d_57308]
-        call fn_5785b
+        call pt_5785b
 
 L_593ea:
         test rbx,rbx
@@ -26152,9 +26219,9 @@ d_593f4:
 L_593f8:
         lea rsi,[rel d_593f4]
         mov ecx,0x4
-        call fn_577ea
+        call pt_577ea
         lea eax,[rbx*8+0x8]
-        call fn_577b4
+        call pt_577b4
         jmp short L_593ea
 
 L_59417:
@@ -26174,7 +26241,8 @@ L_59433:
         lea rdi,[rel d_5abde]
         jmp near L_57652
 
-fn_5943f:
+; a part of pt (named by where it lies; not read yet)
+pt_5943f:
         push rax
         movsxd rcx,eax
         cmp rcx,rax
@@ -26187,9 +26255,9 @@ d_5944a:
 L_5944d:
         lea rsi,[rel d_5944a]
         mov ecx,0x3
-        call fn_577ea
+        call pt_577ea
         pop rax
-        jmp near fn_577b4
+        jmp near pt_577b4
 
 L_59464:
         jmp short L_59468
@@ -26200,7 +26268,7 @@ d_59466:
 L_59468:
         lea rsi,[rel d_59466]
         mov ecx,0x2
-        call fn_577ea
+        call pt_577ea
         pop rax
         jmp near L_577dd
 
@@ -26315,7 +26383,8 @@ L_5957f:
         lea rdi,[rel d_5b022]
         jmp near L_57652
 
-fn_5958b:
+; a part of pt (named by where it lies; not read yet)
+pt_5958b:
         push rbx
         push r13
         lea rbx,[rel d_5a3cc]
@@ -26324,7 +26393,7 @@ L_59595:
         cmp byte [rbx],0x0
         jz short L_595f2
         lea rsi,[rbx+0x18]
-        call fn_57a60
+        call pt_57a60
         test eax,eax
         jnz short L_595ad
         add rbx,0x30
@@ -26335,18 +26404,18 @@ L_595ad:
         cmp eax,0x3
         jz short L_595e5
         lea r13,[rbx+0x8]
-        call fn_596be
+        call pt_596be
         mov rcx,rax
-        call fn_5973b
+        call pt_5973b
         cmp byte [rbx],0x1
         jnz short L_595d5
         mov edi,[rbx+0x4]
-        call fn_5787e
+        call pt_5787e
         jmp short L_595de
 
 L_595d5:
         mov rdi,[rbx+0x10]
-        call fn_5785b
+        call pt_5785b
 
 L_595de:
         mov al,[rbx+0x1]
@@ -26366,12 +26435,12 @@ L_595f2:
         call pt_expect
         xor ebx,ebx
         mov dil,0x29
-        call fn_57aa7
+        call pt_57aa7
         test eax,eax
         jnz short L_5964a
 
 L_59610:
-        call fn_58cb2
+        call pt_58cb2
         cmp al,0x0
         jnz near L_596a6
         jmp short L_59620
@@ -26382,10 +26451,10 @@ d_5961f:
 L_59620:
         lea rsi,[rel d_5961f]
         mov ecx,0x1
-        call fn_577ea
+        call pt_577ea
         inc rbx
         mov dil,0x2c
-        call fn_57aa7
+        call pt_57aa7
         test eax,eax
         jnz short L_59610
         mov edi,0x29
@@ -26395,10 +26464,10 @@ L_5964a:
         cmp rbx,0x6
         ja short L_596b2
         mov rcx,rbx
-        call fn_5973b
+        call pt_5973b
         mov al,0xe8
         call pt_too_big
-        call fn_57818
+        call pt_57818
         mov rcx,[rel d_5a020]
         cmp rcx,0x180
         jnc short L_596b2
@@ -26425,7 +26494,8 @@ L_596b2:
         lea rdi,[rel d_5ada7]
         jmp near L_57652
 
-fn_596be:
+; a part of pt (named by where it lies; not read yet)
+pt_596be:
         push rbx
         mov edi,0x28
         call pt_expect
@@ -26434,7 +26504,7 @@ fn_596be:
         jz short L_59720
 
 L_596d2:
-        call fn_58cb2
+        call pt_58cb2
         mov dl,[r13+rbx+0x0]
         cmp dl,0x2a
         jz short L_596f5
@@ -26459,7 +26529,7 @@ d_596f7:
 L_596f8:
         lea rsi,[rel d_596f7]
         mov ecx,0x1
-        call fn_577ea
+        call pt_577ea
         inc rbx
         cmp byte [r13+rbx+0x0],0x0
         jz short L_59720
@@ -26478,7 +26548,8 @@ L_5972f:
         lea rdi,[rel d_5b07b]
         jmp near L_57652
 
-fn_5973b:
+; a part of pt (named by where it lies; not read yet)
+pt_5973b:
         test rcx,rcx
         jz short L_59766
         dec rcx
@@ -26491,9 +26562,9 @@ fn_5973b:
         mov ecx,0x1
 
 L_5975e:
-        call fn_577ea
+        call pt_577ea
         pop rcx
-        jmp short fn_5973b
+        jmp short pt_5973b
 
 L_59766:
         retq
@@ -26503,7 +26574,7 @@ p_59767:
 
 L_5976c:
         push rax
-        call fn_59794
+        call pt_59794
         jmp short L_59777
 
 d_59774:
@@ -26512,15 +26583,16 @@ d_59774:
 L_59777:
         lea rsi,[rel d_59774]
         mov ecx,0x3
-        call fn_577ea
+        call pt_577ea
         pop rax
-        call fn_577b4
+        call pt_577b4
         mov al,0x0
         pop r13
         pop rbx
         retq
 
-fn_59794:
+; a part of pt (named by where it lies; not read yet)
+pt_59794:
         mov edi,0x28
         call pt_expect
         mov edi,0x29
@@ -26539,9 +26611,9 @@ p_597b6:
         jmp short L_5976c
 
 p_597bd:
-        call fn_59794
+        call pt_59794
         mov edi,0x10
-        call fn_5787e
+        call pt_5787e
         jmp short L_597d1
 
 d_597ce:
@@ -26550,7 +26622,7 @@ d_597ce:
 L_597d1:
         lea rsi,[rel d_597ce]
         mov ecx,0x3
-        call fn_577ea
+        call pt_577ea
         mov al,0x0
         pop r13
         pop rbx
@@ -26575,9 +26647,9 @@ d_5980a:
 L_5980d:
         lea rsi,[rel d_5980a]
         mov ecx,0x3
-        call fn_577ea
+        call pt_577ea
         pop rdi
-        call fn_5785b
+        call pt_5785b
         mov al,0x0
         pop r13
         pop rbx
@@ -26597,9 +26669,9 @@ d_5983d:
 L_59840:
         lea rsi,[rel d_5983d]
         mov ecx,0x3
-        call fn_577ea
+        call pt_577ea
         lea rdi,[rel d_57176]
-        call fn_5785b
+        call pt_5785b
 
 L_5985d:
         mov al,0x1
@@ -26621,9 +26693,9 @@ d_59876:
 L_59879:
         lea rsi,[rel d_59876]
         mov ecx,0x3
-        call fn_577ea
+        call pt_577ea
         lea rdi,[rel d_57289]
-        call fn_5785b
+        call pt_5785b
 
 L_59896:
         mov al,0x0
@@ -26643,7 +26715,7 @@ d_598ab:
 L_598ae:
         lea rsi,[rel d_598ab]
         mov ecx,0x3
-        call fn_577ea
+        call pt_577ea
         mov al,0x0
         pop r13
         pop rbx
@@ -26661,7 +26733,7 @@ d_598d4:
 L_598de:
         lea rsi,[rel d_598d4]
         mov ecx,0xa
-        call fn_577ea
+        call pt_577ea
         mov al,0x0
         pop r13
         pop rbx
@@ -26676,7 +26748,7 @@ p_598f9:
 
 L_598fb:
         lea r13,[rel d_5a8e8]
-        call fn_596be
+        call pt_596be
         jmp short L_59910
 
 d_59909:
@@ -26685,7 +26757,7 @@ d_59909:
 L_59910:
         lea rsi,[rel d_59909]
         mov ecx,0x7
-        call fn_577ea
+        call pt_577ea
         mov al,bl
         call pt_too_big
         mov al,0xc1
@@ -26700,7 +26772,7 @@ L_59910:
 pt_builtin:
         mov edi,0x28
         call pt_expect
-        call fn_58cb2
+        call pt_58cb2
         push rax
         mov edi,0x29
         call pt_expect
@@ -26781,7 +26853,7 @@ L_59a44:
         lea rax,[rel core_start + (v_4e060 - 0x7E00)]
         add rsi,rax
         inc r13
-        call fn_59ae3
+        call pt_59ae3
         jmp short L_59a44
 
 L_59a68:
@@ -26790,7 +26862,7 @@ L_59a68:
 
 L_59a6f:
         mov rsi,rbx
-        call fn_59ae3
+        call pt_59ae3
         test eax,eax
         jz short L_59ac3
 
@@ -26827,7 +26899,8 @@ L_59adb:
         retq
 
 ; says: '/script'
-fn_59ae3:
+; a part of pt (named by where it lies; not read yet)
+pt_59ae3:
         lea rdi,[rel d_5a140]
         mov ecx,0x10
 
@@ -26843,7 +26916,7 @@ L_59aef:
 
 L_59b01:
         lea rsi,[rel d_5a96a]
-        call fn_59dc2
+        call pt_59dc2
         lea rdi,[rel d_5a140]
         call ob_find
         test rax,rax
@@ -26860,7 +26933,7 @@ L_59b2a:
 
 L_59b34:
         mov byte [rdi+rcx],0x0
-        call fn_59b46
+        call pt_59b46
         mov eax,0x1
         retq
 
@@ -26872,7 +26945,8 @@ L_59b43:
 ; says: '/app'
 ; says: 'source_hash'
 ; says: ... and 6 more texts
-fn_59b46:
+; a part of pt (named by where it lies; not read yet)
+pt_59b46:
         push rbx
         push r12
         push r13
@@ -26923,9 +26997,9 @@ L_59bbc:
         mov byte [rdi],0x0
         lea rdi,[rel d_5a140]
         lea rsi,[rel d_5a128]
-        call fn_59dc2
+        call pt_59dc2
         lea rsi,[rel d_5a965]
-        call fn_59dc2
+        call pt_59dc2
         lea rdi,[rel d_5a140]
         call ob_find
         test rax,rax
@@ -26949,8 +27023,8 @@ L_59c58:
         mov rdi,[r12+0x10]
         add rdi,r12
         mov rsi,[r12+0x58]
-        call fn_59d73
-        call fn_57510
+        call pt_59d73
+        call pt_57510
         test eax,eax
         jz near L_59d33
         call pt_object_meta
@@ -27015,7 +27089,8 @@ L_59d6d:
         pop rbx
         retq
 
-fn_59d73:
+; a part of pt (named by where it lies; not read yet)
+pt_59d73:
         cmp qword [rel d_5a0a0],0x0
         jnz short L_59d97
         push rdi
@@ -27047,14 +27122,15 @@ L_59dba:
         lea rdi,[rel d_5a972]
         retq
 
-fn_59dc2:
+; a part of pt (named by where it lies; not read yet)
+pt_59dc2:
         mov al,[rsi]
         mov [rdi],al
         test al,al
         jz short L_59dd2
         inc rsi
         inc rdi
-        jmp short fn_59dc2
+        jmp short pt_59dc2
 
 L_59dd2:
         retq
@@ -27075,42 +27151,42 @@ pt_object_meta:
         and r12,0xfffffffffffffff8
         lea rdi,[rel d_5a1a8]
         lea rsi,[rel d_5a973]
-        call fn_59dc2
+        call pt_59dc2
         inc rdi
         lea rsi,[rel d_5a97c]
-        call fn_59dc2
+        call pt_59dc2
         lea rsi,[rel d_5a128]
-        call fn_59dc2
+        call pt_59dc2
         inc rdi
         lea rsi,[rel d_5a982]
-        call fn_59dc2
+        call pt_59dc2
         lea rsi,[rel d_5a128]
-        call fn_59dc2
+        call pt_59dc2
         inc rdi
         lea rsi,[rel d_5a989]
-        call fn_59dc2
+        call pt_59dc2
         inc rdi
         lea rsi,[rel d_5a992]
-        call fn_59dc2
+        call pt_59dc2
         inc rdi
         lea rsi,[rel d_5a99e]
-        call fn_59dc2
+        call pt_59dc2
         inc rdi
         lea rsi,[rel d_5a9aa]
-        call fn_59dc2
+        call pt_59dc2
         inc rdi
         lea rsi,[rel d_5a9e5]
-        call fn_59dc2
+        call pt_59dc2
         lea rsi,[rel d_5a128]
-        call fn_59dc2
+        call pt_59dc2
         inc rdi
         lea rsi,[rel d_5a9ed]
-        call fn_59dc2
+        call pt_59dc2
         lea rsi,[rel d_5a170]
-        call fn_59dc2
+        call pt_59dc2
         inc rdi
         lea rsi,[rel d_5a9fa]
-        call fn_59dc2
+        call pt_59dc2
         inc rdi
         mov byte [rdi],0x0
         inc rdi
@@ -28554,7 +28630,7 @@ sentinel_check:
         mov qword [rel sentinel_genuine_count],0x0
         mov rax,[rel cabinet_changes]
         mov [rel d_5ee88],rax
-        call fn_5e054
+        call sentinel_5e054
         lea rdi,[rel d_5f2c8]
         call ob_find
         test rax,rax
@@ -28586,7 +28662,7 @@ L_5ddb5:
         inc qword [rel d_5e658]
         cmp byte [r14],0x40
         jnz short L_5ddf3
-        call fn_5df85
+        call sentinel_5df85
         test eax,eax
         jz short L_5dde0
         lea rdi,[rel d_5f2d1]
@@ -28650,7 +28726,7 @@ L_5ddf3:
 
 L_5decb:
         mov rdi,r14
-        call fn_5e0f1
+        call sentinel_5e0f1
         test eax,eax
         jz short L_5def1
         mov rdi,[rel d_5e668]
@@ -28701,7 +28777,8 @@ L_5df74:
         pop rbx
         retq
 
-fn_5df85:
+; a part of sentinel (named by where it lies; not read yet)
+sentinel_5df85:
         push rbx
         mov edi,0x200
         call api_memory
@@ -28764,7 +28841,8 @@ L_5e050:
         retq
 
 ; says: 'sentinel_local'
-fn_5e054:
+; a part of sentinel (named by where it lies; not read yet)
+sentinel_5e054:
         mov qword [rel d_5f574],0x0
         lea rdi,[rel d_5f565]
         call ob_find
@@ -28778,7 +28856,7 @@ fn_5e054:
         cmp eax,0x20
         ja short L_5e0bc
         push rsi
-        call fn_5e0bd
+        call sentinel_5e0bd
         pop rsi
         test eax,eax
         jz short L_5e0bc
@@ -28799,7 +28877,8 @@ L_5e0bc:
         retq
 
 ; says: 'netkey'
-fn_5e0bd:
+; a part of sentinel (named by where it lies; not read yet)
+sentinel_5e0bd:
         lea rdi,[rel d_60689]
         call ob_find
         test rax,rax
@@ -28816,7 +28895,8 @@ L_5e0ee:
         xor eax,eax
         retq
 
-fn_5e0f1:
+; a part of sentinel (named by where it lies; not read yet)
+sentinel_5e0f1:
         mov rsi,[rel d_5f574]
         test rsi,rsi
         jz short L_5e142
@@ -28951,7 +29031,8 @@ L_5e23a:
         retq
 
 ; says: 'sentinel_local'
-fn_5e23b:
+; a part of sentinel (named by where it lies; not read yet)
+sentinel_5e23b:
         push r12
         push r13
         push r14
@@ -28986,10 +29067,10 @@ fn_5e23b:
         call fn_0f6ff
         mov rdi,[rel d_5e668]
         call mem_free
-        call fn_5e0bd
+        call sentinel_5e0bd
         test eax,eax
         jz near L_5e41d
-        call fn_5e054
+        call sentinel_5e054
         lea r13,[rel d_5f664]
         xor r14d,r14d
         mov rsi,[rel d_5f574]
@@ -29005,7 +29086,7 @@ L_5e303:
         push rsi
         mov rdi,rsi
         mov rsi,rbx
-        call fn_5e426
+        call sentinel_5e426
         pop rsi
         pop rcx
         test eax,eax
@@ -29079,7 +29160,7 @@ L_5e362:
 
 L_5e402:
         mov rdi,r12
-        call fn_5e44a
+        call sentinel_5e44a
         mov eax,0x1
         jmp short L_5e41f
 
@@ -29096,7 +29177,8 @@ L_5e41f:
         pop r12
         retq
 
-fn_5e426:
+; a part of sentinel (named by where it lies; not read yet)
+sentinel_5e426:
         xor ecx,ecx
 
 L_5e428:
@@ -29122,7 +29204,8 @@ L_5e444:
         mov eax,0x1
         retq
 
-fn_5e44a:
+; a part of sentinel (named by where it lies; not read yet)
+sentinel_5e44a:
         lea rcx,[rel d_5e680]
         xor edx,edx
 
@@ -29287,7 +29370,7 @@ L_5e61b:
         call admin_ask
         test eax,eax
         jnz short L_5e63c
-        call fn_5e23b
+        call sentinel_5e23b
         test eax,eax
         jz short L_5e63c
         lea rdi,[rel d_5f4bf]
@@ -30578,7 +30661,7 @@ L_6106e:
         jnz short L_6109b
         test r13d,r13d
         jz short L_61097
-        call fn_54251
+        call mux_54251
         test eax,eax
         jnz short L_61050
         cli
@@ -32882,7 +32965,8 @@ L_638f9:
         pop rbx
         retq
 
-fn_63921:
+; a part of pci (named by where it lies; not read yet)
+pci_63921:
         xor ecx,ecx
 
 L_63923:
@@ -32919,7 +33003,8 @@ L_63968:
 L_6396a:
         retq
 
-fn_6396b:
+; a part of pci (named by where it lies; not read yet)
+pci_6396b:
         push rbx
         push r12
         mov ebx,[rdi]
@@ -33290,7 +33375,7 @@ L_642f0:
         mov qword [rel d_648b0],0x0
         mov edi,0x10601
         xor esi,esi
-        call fn_63921
+        call pci_63921
         test rax,rax
         jz near L_6439e
         mov rbx,rax
@@ -33298,7 +33383,7 @@ L_642f0:
         call pci_command
         mov rdi,rbx
         mov esi,0x5
-        call fn_6396b
+        call pci_6396b
         test rax,rax
         jz short L_64390
         mov [rel d_648a8],rax
@@ -33650,7 +33735,7 @@ L_64727:
         xor ecx,ecx
         xor r8d,r8d
         xor r9d,r9d
-        call fn_64758
+        call ahci_64758
 
 L_64747:
         mov eax,0x1
@@ -33668,7 +33753,8 @@ L_64750:
 
 ; says: 'SATA disk (AHCI)'
 ; says: '[ahci] the boot disk is on AHCI: the cabinet is writable there'
-fn_64758:
+; a part of ahci (named by where it lies; not read yet)
+ahci_64758:
         push rbx
         push r12
         lea rax,[rel ahci_ports]
@@ -33873,7 +33959,7 @@ L_64c5a:
         jnz near L_64f86
         mov edi,0x10802
         mov esi,r13d
-        call fn_63921
+        call pci_63921
         test rax,rax
         jz near L_64f86
         inc r13d
@@ -33884,7 +33970,7 @@ L_64c5a:
         call pci_command
         mov rdi,r12
         xor esi,esi
-        call fn_6396b
+        call pci_6396b
         test rax,rax
         jz near L_64f64
         mov rbx,rax
@@ -33934,7 +34020,7 @@ L_64c5a:
         test eax,eax
         jz near L_64f75
         mov byte [rel d_65031],0x4
-        call fn_652d8
+        call nvme_652d8
         mov byte [rel d_65640],0x6
         mov rax,[rel d_655d0]
         mov [rel d_65658],rax
@@ -33961,7 +34047,7 @@ L_64e22:
 
 L_64e38:
         mov byte [rel d_65031],0x5
-        call fn_652d8
+        call nvme_652d8
         mov byte [rel d_65640],0x6
         mov dword [rel d_65644],0x1
         mov rax,[rel d_655d0]
@@ -33995,7 +34081,7 @@ L_64ebb:
 
 L_64ebf:
         mov byte [rel d_65031],0x6
-        call fn_652d8
+        call nvme_652d8
         mov byte [rel d_65640],0x5
         mov rax,[rel d_65618]
         mov [rel d_65658],rax
@@ -34005,7 +34091,7 @@ L_64ebf:
         call nvme_command
         test eax,eax
         jz short L_64f75
-        call fn_652d8
+        call nvme_652d8
         mov byte [rel d_65640],0x1
         mov rax,[rel d_65610]
         mov [rel d_65658],rax
@@ -34065,7 +34151,7 @@ nvme_say:
 L_64fd6:
         mov edi,0x104ff
         xor esi,esi
-        call fn_63921
+        call pci_63921
         test rax,rax
         jz short L_64ff3
         lea rdi,[rel d_6520f]
@@ -34122,7 +34208,8 @@ d_6520f:
         db '  A RAID controller is there (Intel VMD / RST): the disks are BEHIND it and can', 39, 't be seen directly.', 10
         db '  In the firmware', 39, 's setup look for ', 39, 'VMD', 39, ', ', 39, 'RST', 39, ' or ', 39, 'RAID', 39, ' and switch it off - or tell me this line.', 10, 0
 
-fn_652d8:
+; a part of nvme (named by where it lies; not read yet)
+nvme_652d8:
         lea rdi,[rel d_65640]
         xor eax,eax
         mov ecx,0x8
@@ -34231,7 +34318,7 @@ L_6540a:
 
 L_65422:
         push r9
-        call fn_652d8
+        call nvme_652d8
         pop r9
         mov byte [rel d_65640],0x2
         test rbx,rbx
@@ -34270,7 +34357,7 @@ L_65477:
 L_654ad:
         test rbx,rbx
         jz short L_654cb
-        call fn_652d8
+        call nvme_652d8
         mov dword [rel d_65644],0x1
         mov edi,0x1
         call nvme_command
@@ -34294,7 +34381,7 @@ L_654d4:
 fn_654dc:
         cmp byte [rel d_65683],0xff
         jz short L_65539
-        call fn_652d8
+        call nvme_652d8
         mov byte [rel d_65640],0x80
         mov dword [rel d_65644],0x1
         movzx eax,byte [rel d_65683]
@@ -35059,7 +35146,7 @@ fn_65e9d:
         jnz short L_65eb6
         mov rdi,r14
         mov esi,0xea
-        jmp near fn_64758
+        jmp near ahci_64758
 
 L_65eb6:
         retq
@@ -35694,7 +35781,7 @@ L_66c06:
         jnc short L_66c54
         mov edi,0xc0330
         mov esi,r14d
-        call fn_63921
+        call pci_63921
         test rax,rax
         jz short L_66c54
         inc r14d
@@ -35705,7 +35792,7 @@ L_66c06:
         test eax,eax
         jz short L_66c06
         mov rdi,[rel d_69759]
-        call fn_66d4f
+        call usb_66d4f
         inc qword [rel d_69759]
         jmp short L_66c06
 
@@ -35714,7 +35801,7 @@ L_66c54:
         xor r15d,r15d
         cmp qword [rel d_69759],0x0
         jz short L_66c72
-        call fn_66cff
+        call usb_66cff
         test rax,rax
         jnz short L_66c7f
 
@@ -35743,7 +35830,7 @@ L_66cad:
         mov byte [rel d_69588],0x1
         lea rdi,[rel d_6a5d2]
         call api_print
-        call fn_66cff
+        call usb_66cff
         mov rdi,rax
         call print_number
         lea rdi,[rel d_6a5db]
@@ -35767,7 +35854,8 @@ L_66cf5:
         pop rbx
         retq
 
-fn_66cff:
+; a part of usb (named by where it lies; not read yet)
+usb_66cff:
         push rbx
         push r12
         xor ebx,ebx
@@ -35777,7 +35865,7 @@ L_66d07:
         cmp rbx,[rel d_69759]
         jnc short L_66d24
         mov rdi,rbx
-        call fn_66d2b
+        call usb_66d2b
         add r12,[rel d_69840]
         inc rbx
         jmp short L_66d07
@@ -35788,7 +35876,8 @@ L_66d24:
         pop rbx
         retq
 
-fn_66d2b:
+; a part of usb (named by where it lies; not read yet)
+usb_66d2b:
         push rsi
         push rdi
         push rcx
@@ -35802,7 +35891,8 @@ fn_66d2b:
         pop rsi
         retq
 
-fn_66d4f:
+; a part of usb (named by where it lies; not read yet)
+usb_66d4f:
         push rsi
         push rdi
         push rcx
@@ -35837,7 +35927,7 @@ xhci_start:
         call pci_command
         mov rdi,rbx
         xor esi,esi
-        call fn_6396b
+        call pci_6396b
         test rax,rax
         jz near L_66f16
         mov [rel d_697b8],rax
@@ -35872,10 +35962,10 @@ L_66e38:
 L_66e46:
         mov rdi,rbx
         call xhci_intel_ports
-        call fn_67039
+        call usb_67039
         test eax,eax
         jz near L_66f26
-        call fn_67093
+        call usb_67093
         test eax,eax
         jz near L_66f26
         mov rax,[rel d_697c0]
@@ -35885,7 +35975,7 @@ L_66e46:
         mov byte [rel d_69589],0x1
         lea rdi,[rel d_6a72d]
         call api_log
-        call fn_66fa3
+        call usb_66fa3
         mov qword [rel d_69840],0x0
         mov r13d,0x1
 
@@ -35893,7 +35983,7 @@ L_66ea5:
         cmp r13,[rel d_697e0]
         ja short L_66ebb
         mov edi,r13d
-        call fn_67357
+        call usb_67357
         inc r13d
         jmp short L_66ea5
 
@@ -35973,7 +36063,8 @@ L_66f5e:
 L_66fa2:
         retq
 
-fn_66fa3:
+; a part of usb (named by where it lies; not read yet)
+usb_66fa3:
         mov rdx,[rel d_697c0]
         add rdx,0x400
         mov ecx,0x1
@@ -36038,7 +36129,8 @@ L_67025:
 L_67038:
         retq
 
-fn_67039:
+; a part of usb (named by where it lies; not read yet)
+usb_67039:
         mov rbx,[rel d_697c0]
         and dword [rbx],0xfffffffffffffffe
         mov ecx,0x32
@@ -36077,7 +36169,8 @@ L_6708d:
         mov eax,0x1
         retq
 
-fn_67093:
+; a part of usb (named by where it lies; not read yet)
+usb_67093:
         push rbx
         push r12
         mov rbx,[rel d_697c0]
@@ -36134,7 +36227,7 @@ L_67123:
         mov qword [rel d_69808],0x0
         mov qword [rel d_69810],0x1
         mov rdi,rax
-        call fn_671cb
+        call usb_671cb
         mov rax,[rel d_69800]
         or rax,0x1
         mov [rbx+0x18],rax
@@ -36163,14 +36256,16 @@ L_671c7:
         pop rbx
         retq
 
-fn_671cb:
+; a part of usb (named by where it lies; not read yet)
+usb_671cb:
         lea rax,[rdi+0x3f0]
         mov [rax],rdi
         mov dword [rax+0x8],0x0
         mov dword [rax+0xc],0x1802
         retq
 
-fn_671e4:
+; a part of usb (named by where it lies; not read yet)
+usb_671e4:
         push rbx
         mov rax,[rsi]
         shl rax,byte 0x4
@@ -36197,19 +36292,21 @@ L_67230:
         pop rbx
         retq
 
-fn_67232:
+; a part of usb (named by where it lies; not read yet)
+usb_67232:
         mov rdi,[rel d_69800]
         lea rsi,[rel d_69808]
         lea rdx,[rel d_69810]
-        call fn_671e4
+        call usb_671e4
         mov [rel d_69830],rax
         mov rax,[rel d_697d0]
         mov dword [rax],0x0
         mov edi,0x21
-        jmp short fn_67267
+        jmp short usb_67267
 
 ; says: '[usb] no answer from the controller'
-fn_67267:
+; a part of usb (named by where it lies; not read yet)
+usb_67267:
         push rbx
         push r12
         mov r12d,edi
@@ -36217,7 +36314,7 @@ fn_67267:
         add rbx,0x64
 
 L_67278:
-        call fn_672e4
+        call usb_672e4
         test rax,rax
         jz short L_672c5
         mov ecx,[rax+0xc]
@@ -36234,14 +36331,14 @@ L_67278:
         mov eax,ecx
         shr eax,byte 0x18
         and ecx,0xffffff
-        call fn_67308
+        call usb_67308
         jmp short L_672e0
 
 L_672b7:
         push rax
-        call fn_688e3
+        call usb_688e3
         pop rax
-        call fn_67308
+        call usb_67308
         jmp short L_67278
 
 L_672c5:
@@ -36260,7 +36357,8 @@ L_672e0:
         pop rbx
         retq
 
-fn_672e4:
+; a part of usb (named by where it lies; not read yet)
+usb_672e4:
         mov rax,[rel d_69820]
         shl rax,byte 0x4
         add rax,[rel d_69818]
@@ -36273,7 +36371,8 @@ fn_672e4:
 L_67307:
         retq
 
-fn_67308:
+; a part of usb (named by where it lies; not read yet)
+usb_67308:
         push rax
         push rcx
         push rdx
@@ -36295,7 +36394,8 @@ L_67332:
         pop rax
         retq
 
-fn_67357:
+; a part of usb (named by where it lies; not read yet)
+usb_67357:
         push rbx
         push r12
         push r13
@@ -36349,7 +36449,7 @@ L_673d2:
         mov esi,r15d
         xor edx,edx
         xor ecx,ecx
-        call fn_67401
+        call usb_67401
 
 L_673f7:
         pop r15
@@ -36362,7 +36462,8 @@ L_673f7:
 ; says: 'a phone sharing its network (USB tethering): '
 ; says: 'no slot from the controller'
 ; says: 'did not take an address'
-fn_67401:
+; a part of usb (named by where it lies; not read yet)
+usb_67401:
         push rbx
         push r12
         push r13
@@ -36379,7 +36480,7 @@ fn_67401:
         xor r8d,r8d
         xor r9d,r9d
         mov r10d,0x2400
-        call fn_67232
+        call usb_67232
         cmp eax,0x1
         jnz near L_6755c
         mov r13d,edx
@@ -36414,7 +36515,7 @@ L_6749e:
         cmp r15d,0x1
         jnz short L_674c3
         mov rdi,r14
-        call fn_67b38
+        call usb_67b38
 
 L_674c3:
         mov rdi,r14
@@ -36443,7 +36544,7 @@ L_674f1:
         mov [rel d_69591],al
         mov byte [rel d_69590],0x1
         lea rdi,[rel d_69718]
-        call fn_678b8
+        call usb_678b8
         jmp short L_67576
 
 L_67549:
@@ -36455,12 +36556,12 @@ L_67549:
 
 L_6755c:
         lea rdi,[rel d_6a97e]
-        call fn_678b8
+        call usb_678b8
         jmp short L_67576
 
 L_6756a:
         lea rdi,[rel d_6a99b]
-        call fn_678b8
+        call usb_678b8
 
 L_67576:
         pop rbp
@@ -36471,9 +36572,10 @@ L_67576:
         pop rbx
         retq
 
-fn_67581:
+; a part of usb (named by where it lies; not read yet)
+usb_67581:
         mov rdi,rbx
-        jmp near fn_67a3b
+        jmp near usb_67a3b
 
 ; says: 'a USB hub - its ports:'
 ; says: '  hub'
@@ -36500,7 +36602,7 @@ usb_hub:
         rep movsq
         inc qword [rel d_69771]
         lea rdi,[rel d_6a9dc]
-        call fn_678b8
+        call usb_678b8
         call fn_66b9b
         test rax,rax
         jz near L_6781f
@@ -36511,18 +36613,18 @@ usb_hub:
         xor edx,edx
         xor ecx,ecx
         xor r8d,r8d
-        call fn_67581
+        call usb_67581
         mov rsi,0x80000290006a0
         mov rdx,r12
         mov ecx,0x8
         mov r8d,0x1
-        call fn_67581
+        call usb_67581
         test eax,eax
         jz near L_6781f
         movzx r13d,byte [r12+0x2]
         movzx eax,byte [r12+0x5]
         mov [rel d_69779],rax
-        call fn_67916
+        call usb_67916
         mov r14,rax
         mov dword [r14+0x4],0x1
         mov rdx,[rel d_697f8]
@@ -36544,7 +36646,7 @@ usb_hub:
         mov r10,[rbx]
         shl r10d,byte 0x18
         or r10d,0x3000
-        call fn_67232
+        call usb_67232
         mov r15d,0x1
 
 L_676b0:
@@ -36556,7 +36658,7 @@ L_676b0:
         xor edx,edx
         xor ecx,ecx
         xor r8d,r8d
-        call fn_67581
+        call usb_67581
         inc r15d
         jmp short L_676b0
 
@@ -36570,7 +36672,7 @@ L_676d4:
 L_676ee:
         cmp r15d,r13d
         ja near L_6781f
-        call fn_6783f
+        call usb_6783f
         test eax,0x1
         jz near L_67817
         mov rsi,r15
@@ -36579,13 +36681,13 @@ L_676ee:
         xor edx,edx
         xor ecx,ecx
         xor r8d,r8d
-        call fn_67581
+        call usb_67581
         mov ebp,0x14
 
 L_67726:
         mov edi,0x2
         call fn_60f95
-        call fn_6783f
+        call usb_6783f
         test eax,0x10
         jnz short L_67743
         test eax,0x2
@@ -36604,14 +36706,14 @@ L_6774c:
         xor edx,edx
         xor ecx,ecx
         xor r8d,r8d
-        call fn_67581
+        call usb_67581
         mov rsi,r15
         shl rsi,byte 0x20
         or rsi,0x100123
         xor edx,edx
         xor ecx,ecx
         xor r8d,r8d
-        call fn_67581
+        call usb_67581
         mov edi,0x2
         call fn_60f95
         mov r14d,0x1
@@ -36626,7 +36728,7 @@ L_677a0:
 
 L_677ae:
         lea rdi,[rel d_6a9f4]
-        call fn_678b8
+        call usb_678b8
         mov edi,r15d
         mov esi,r14d
         call usb_port_say
@@ -36662,7 +36764,7 @@ L_677ec:
 L_6780b:
         mov rdi,[rbx+0x58]
         mov esi,r14d
-        call fn_67401
+        call usb_67401
 
 L_67817:
         inc r15d
@@ -36674,7 +36776,7 @@ L_6781f:
 
 L_67828:
         lea rdi,[rel d_6a9fa]
-        call fn_678b8
+        call usb_678b8
 
 L_67834:
         pop rbp
@@ -36685,7 +36787,8 @@ L_67834:
         pop rbx
         retq
 
-fn_6783f:
+; a part of usb (named by where it lies; not read yet)
+usb_6783f:
         mov rsi,r15
         shl rsi,byte 0x20
         mov rax,0x40000000000a3
@@ -36694,11 +36797,12 @@ fn_6783f:
         mov dword [r12],0x0
         mov ecx,0x4
         mov r8d,0x1
-        call fn_67581
+        call usb_67581
         movzx eax,word [r12]
         retq
 
-fn_67874:
+; a part of usb (named by where it lies; not read yet)
+usb_67874:
         cmp byte [rel d_119d6],0x0
         jnz short L_678b7
         mov rax,[rel d_110b0]
@@ -36719,7 +36823,8 @@ fn_67874:
 L_678b7:
         retq
 
-fn_678b8:
+; a part of usb (named by where it lies; not read yet)
+usb_678b8:
         push rdi
         call api_log
         pop rdi
@@ -36738,7 +36843,7 @@ usb_port_say:
         mov ebx,edi
         mov r12d,esi
         lea rdi,[rel d_6a90d]
-        call fn_678b8
+        call usb_678b8
         cmp byte [rel d_6958a],0x0
         jz short L_678f2
         mov edi,ebx
@@ -36754,12 +36859,13 @@ L_678f2:
 L_67902:
         lea rax,[rel d_6a915]
         mov rdi,[rax+r12*8]
-        call fn_678b8
+        call usb_678b8
         pop r12
         pop rbx
         retq
 
-fn_67916:
+; a part of usb (named by where it lies; not read yet)
+usb_67916:
         push rdi
         mov rdi,[rel d_69838]
         test rdi,rdi
@@ -36798,8 +36904,8 @@ usb_address:
         mov qword [rbx+0x40],0x0
         mov qword [rbx+0x48],0x1
         mov rdi,rax
-        call fn_671cb
-        call fn_67916
+        call usb_671cb
+        call usb_67916
         mov r13,rax
         mov dword [r13+0x4],0x3
         lea rdx,[r13+rcx+0x0]
@@ -36829,7 +36935,7 @@ usb_address:
         mov r10,[rbx]
         shl r10d,byte 0x18
         or r10d,0x2c00
-        call fn_67232
+        call usb_67232
         cmp eax,0x1
         jnz short L_67a27
         mov eax,0x1
@@ -36846,7 +36952,8 @@ L_67a35:
         pop rbx
         retq
 
-fn_67a3b:
+; a part of usb (named by where it lies; not read yet)
+usb_67a3b:
         push rbx
         push r12
         push r13
@@ -36877,7 +36984,7 @@ L_67a89:
         or r10d,eax
 
 L_67a8f:
-        call fn_671e4
+        call usb_671e4
         test r14d,r14d
         jz short L_67ac9
         mov rdi,[rbx+0x38]
@@ -36893,7 +37000,7 @@ L_67a8f:
         or r10d,0x10000
 
 L_67ac4:
-        call fn_671e4
+        call usb_671e4
 
 L_67ac9:
         mov rdi,[rbx+0x38]
@@ -36912,13 +37019,13 @@ L_67aed:
         or r10d,0x10000
 
 L_67af4:
-        call fn_671e4
+        call usb_671e4
         mov [rel d_69830],rax
         mov rax,[rbx]
         mov rdx,[rel d_697d0]
         mov dword [rdx+rax*4],0x1
         mov edi,0x20
-        call fn_67267
+        call usb_67267
         cmp eax,0x1
         jz short L_67b29
         cmp eax,0xd
@@ -36937,7 +37044,8 @@ L_67b2e:
         pop rbx
         retq
 
-fn_67b38:
+; a part of usb (named by where it lies; not read yet)
+usb_67b38:
         push rbx
         push r12
         mov rbx,rdi
@@ -36950,7 +37058,7 @@ fn_67b38:
         mov rdx,r12
         mov ecx,0x8
         mov r8d,0x1
-        call fn_67a3b
+        call usb_67a3b
         test eax,eax
         jz short L_67bbf
         movzx eax,byte [r12+0x7]
@@ -36959,7 +37067,7 @@ fn_67b38:
         cmp rax,[rbx+0x60]
         jz short L_67bbf
         mov [rbx+0x60],rax
-        call fn_67916
+        call usb_67916
         mov dword [rax+0x4],0x2
         lea rdx,[rax+rcx*2]
         mov ecx,[rbx+0x60]
@@ -36973,7 +37081,7 @@ fn_67b38:
         mov r10,[rbx]
         shl r10d,byte 0x18
         or r10d,0x3400
-        call fn_67232
+        call usb_67232
 
 L_67bbf:
         pop r12
@@ -37003,7 +37111,7 @@ usb_hid_ready:
         mov rdx,r12
         mov ecx,0xff
         mov r8d,0x1
-        call fn_67a3b
+        call usb_67a3b
         test eax,eax
         jz near L_681b2
         movzx r13d,word [r12+0x2]
@@ -37229,7 +37337,7 @@ L_67f82:
         xor edx,edx
         xor ecx,ecx
         xor r8d,r8d
-        call fn_67a3b
+        call usb_67a3b
         test eax,eax
         jz near L_681b2
         xor r14d,r14d
@@ -37283,7 +37391,7 @@ L_6801f:
         mov rsi,r13
         mov rdx,r15
         lea rcx,[r12+0x400]
-        call fn_681cc
+        call usb_681cc
         test eax,eax
         jnz short L_680b9
         cmp qword [r13+0x8],0x2
@@ -37310,7 +37418,7 @@ L_680e8:
         xor edx,edx
         xor ecx,ecx
         xor r8d,r8d
-        call fn_67a3b
+        call usb_67a3b
 
 L_680f4:
         mov rdi,rbx
@@ -37320,7 +37428,7 @@ L_680f4:
         xor edx,edx
         xor ecx,ecx
         xor r8d,r8d
-        call fn_67a3b
+        call usb_67a3b
         mov rdi,r13
         call usb_setup
         test eax,eax
@@ -37328,7 +37436,7 @@ L_680f4:
         lea rdi,[rel d_6aa4b]
         cmp qword [r13+0x8],0x1
         jnz short L_6813d
-        call fn_67874
+        call usb_67874
         lea rdi,[rel d_6aa4b]
         jmp short L_68155
 
@@ -37339,7 +37447,7 @@ L_6813d:
         lea rdi,[rel d_6aa78]
 
 L_68155:
-        call fn_678b8
+        call usb_678b8
         inc rbp
 
 L_6815d:
@@ -37371,12 +37479,12 @@ L_68192:
         cmp byte [rel d_69757],0x0
         jnz short L_681be
         lea rdi,[rel d_6aa33]
-        call fn_678b8
+        call usb_678b8
         jmp short L_681be
 
 L_681b2:
         lea rdi,[rel d_6a9b4]
-        call fn_678b8
+        call usb_678b8
 
 L_681be:
         mov rax,rbp
@@ -37388,7 +37496,8 @@ L_681be:
         pop rbx
         retq
 
-fn_681cc:
+; a part of usb (named by where it lies; not read yet)
+usb_681cc:
         push rbx
         push r12
         push r13
@@ -37417,13 +37526,13 @@ L_681fa:
         mov rdx,r13
         mov ecx,r14d
         mov r8d,0x1
-        call fn_67a3b
+        call usb_67a3b
         test eax,eax
         jz short L_68238
         mov rdi,r13
         mov esi,r14d
         mov rdx,r12
-        call fn_68242
+        call usb_68242
         jmp short L_6823a
 
 L_68238:
@@ -37436,7 +37545,8 @@ L_6823a:
         pop rbx
         retq
 
-fn_68242:
+; a part of usb (named by where it lies; not read yet)
+usb_68242:
         push rbx
         push r12
         push r13
@@ -37494,7 +37604,7 @@ L_682ba:
         jnz short L_68266
         cmp ebx,0x8
         jnz short L_682e9
-        call fn_684d0
+        call usb_684d0
 
 L_682e9:
         mov qword [rel core_start + (v_4e548 - 0x7E00)],0x0
@@ -37616,7 +37726,8 @@ L_684c6:
         pop rbx
         retq
 
-fn_684d0:
+; a part of usb (named by where it lies; not read yet)
+usb_684d0:
         push rbx
         test r15d,0x1
         jz short L_684f5
@@ -37733,12 +37844,12 @@ usb_setup:
         mov qword [rbx+0x20],0x0
         mov qword [rbx+0x28],0x1
         mov rdi,rax
-        call fn_671cb
+        call usb_671cb
         call fn_66b9b
         test rax,rax
         jz near L_687e3
         mov [rbx+0x30],rax
-        call fn_67916
+        call usb_67916
         mov r13,rax
         mov r8,[rbx+0x10]
         mov eax,0x1
@@ -37808,7 +37919,7 @@ L_6876e:
         mov r10,[rbx]
         shl r10d,byte 0x18
         or r10d,0x3000
-        call fn_67232
+        call usb_67232
         cmp eax,0x1
         jnz short L_687e3
         xor r12d,r12d
@@ -37816,7 +37927,7 @@ L_6876e:
 L_687c8:
         mov rdi,rbx
         mov esi,r12d
-        call fn_687f7
+        call usb_687f7
         inc r12d
         cmp r12d,0x8
         jc short L_687c8
@@ -37834,7 +37945,8 @@ L_687f1:
         pop rbx
         retq
 
-fn_687f7:
+; a part of usb (named by where it lies; not read yet)
+usb_687f7:
         push rbx
         mov rbx,rdi
         mov rcx,[rbx+0x30]
@@ -37856,7 +37968,7 @@ L_6882a:
 
 L_68830:
         mov r10d,0x424
-        call fn_671e4
+        call usb_671e4
         mov rax,[rbx]
         mov rdx,[rel d_697d0]
         mov ecx,[rbx+0x10]
@@ -37872,26 +37984,27 @@ L_68850:
         cmp rbx,[rel d_69759]
         jnc short L_68873
         mov rdi,rbx
-        call fn_66d2b
-        call fn_6887f
+        call usb_66d2b
+        call usb_6887f
         mov rdi,rbx
-        call fn_66d4f
+        call usb_66d4f
         inc rbx
         jmp short L_68850
 
 L_68873:
         call fn_6d980
-        call fn_690e2
+        call usb_690e2
         pop rbx
         retq
 
-fn_6887f:
-        call fn_672e4
+; a part of usb (named by where it lies; not read yet)
+usb_6887f:
+        call usb_672e4
         test rax,rax
         jz short L_68895
-        call fn_688e3
-        call fn_67308
-        jmp short fn_6887f
+        call usb_688e3
+        call usb_67308
+        jmp short usb_6887f
 
 L_68895:
         xor ecx,ecx
@@ -37914,7 +38027,7 @@ L_68897:
         push rcx
         push rdx
         xor esi,esi
-        call fn_692ca
+        call usb_692ca
         pop rdx
         pop rcx
 
@@ -37925,7 +38038,8 @@ L_688dd:
 L_688e2:
         retq
 
-fn_688e3:
+; a part of usb (named by where it lies; not read yet)
+usb_688e3:
         push rbx
         push r12
         push r13
@@ -38011,11 +38125,11 @@ L_68a0c:
         mov rsi,[r12]
         cmp qword [rbx+0x8],0x2
         jnz short L_68a24
-        call fn_68fa7
+        call usb_68fa7
         jmp short L_68a29
 
 L_68a24:
-        call fn_691ba
+        call usb_691ba
 
 L_68a29:
         mov rax,[r12]
@@ -38023,7 +38137,7 @@ L_68a29:
         shr eax,byte 0x6
         mov rdi,rbx
         mov esi,eax
-        call fn_687f7
+        call usb_687f7
 
 L_68a3e:
         pop r13
@@ -38046,11 +38160,11 @@ L_68a6a:
         cmp r12,[rel d_69759]
         jnc short L_68a94
         mov rdi,r12
-        call fn_66d2b
+        call usb_66d2b
         mov [rel d_69761],r12
         call usb_plugged
         mov rdi,r12
-        call fn_66d4f
+        call usb_66d4f
         inc r12
         jmp short L_68a6a
 
@@ -38092,13 +38206,13 @@ L_68acd:
         mov [rax],edx
         test ecx,0x1
         jz short L_68b3a
-        call fn_68f14
+        call usb_68f14
         test eax,eax
         jnz short L_68b6d
         mov edi,0xf
         call fn_60f95
         mov edi,ebx
-        call fn_67357
+        call usb_67357
         lea rdi,[rel d_6a830]
         call api_log
         jmp short L_68b6d
@@ -38176,7 +38290,7 @@ L_68c07:
         shl eax,byte 0x10
         or r10d,eax
         or r10d,r13d
-        call fn_67232
+        call usb_67232
 
 L_68c2c:
         mov rax,[rbx+0x20]
@@ -38193,14 +38307,14 @@ L_68c2c:
         shl eax,byte 0x10
         or r10d,eax
         or r10d,0x4000
-        call fn_67232
+        call usb_67232
         mov qword [rbx+0xc8],0x0
         xor r13d,r13d
 
 L_68c72:
         mov rdi,rbx
         mov esi,r13d
-        call fn_687f7
+        call usb_687f7
         inc r13d
         cmp r13d,0x8
         jc short L_68c72
@@ -38284,7 +38398,7 @@ L_68d62:
         cmp r12,[rel d_69759]
         jnc near L_68e30
         mov rdi,r12
-        call fn_66d2b
+        call usb_66d2b
         mov [rel d_69761],r12
         mov ebx,0x1
 
@@ -38304,12 +38418,12 @@ L_68d83:
         jz short L_68e19
         test ecx,0x1
         jz short L_68e19
-        call fn_68f14
+        call usb_68f14
         test eax,eax
         jnz short L_68e19
-        call fn_68eb7
+        call usb_68eb7
         mov edi,ebx
-        call fn_67357
+        call usb_67357
         jmp short L_68e19
 
 L_68de5:
@@ -38324,11 +38438,11 @@ L_68de5:
         jmp short L_68e19
 
 L_68e09:
-        call fn_68f14
+        call usb_68f14
         test eax,eax
         jnz short L_68e19
         mov edi,ebx
-        call fn_67357
+        call usb_67357
 
 L_68e19:
         inc ebx
@@ -38336,7 +38450,7 @@ L_68e19:
 
 L_68e20:
         mov rdi,r12
-        call fn_66d4f
+        call usb_66d4f
         inc r12
         jmp near L_68d62
 
@@ -38380,7 +38494,8 @@ L_68eb3:
         pop rbx
         retq
 
-fn_68eb7:
+; a part of usb (named by where it lies; not read yet)
+usb_68eb7:
         mov rax,[rel d_697c0]
         lea ecx,[ebx-0x1]
         shl ecx,byte 0x4
@@ -38417,7 +38532,8 @@ L_68ef8:
 d_68f13:
         db 0x00
 
-fn_68f14:
+; a part of usb (named by where it lies; not read yet)
+usb_68f14:
         xor ecx,ecx
 
 L_68f16:
@@ -38472,7 +38588,8 @@ L_68f6f:
 L_68fa6:
         retq
 
-fn_68fa7:
+; a part of usb (named by where it lies; not read yet)
+usb_68fa7:
         cmp qword [rbx+0x80],0x0
         jnz short L_68fc1
         movzx eax,byte [rsi]
@@ -38492,12 +38609,12 @@ L_68fd5:
         push rsi
         mov edi,[rbx+0x98]
         mov edx,[rbx+0xa0]
-        call fn_69188
+        call usb_69188
         push rax
         mov rsi,[rsp+0x8]
         mov edi,[rbx+0xa8]
         mov edx,[rbx+0xb0]
-        call fn_69188
+        call usb_69188
         push rax
         xor eax,eax
         mov edx,[rbx+0xd8]
@@ -38510,7 +38627,7 @@ L_68fd5:
 L_6901c:
         mov rsi,[rsp+0x10]
         mov edi,[rbx+0x90]
-        call fn_6919b
+        call usb_6919b
 
 L_6902c:
         pop rdx
@@ -38522,7 +38639,7 @@ L_6902c:
         mov rsi,[rel d_69789]
         mov edi,[rbx+0x98]
         mov edx,[rbx+0xa0]
-        call fn_6919b
+        call usb_6919b
         imul rax,[rel screen_width]
         mov r8,[rbx+0xf0]
         inc r8
@@ -38535,7 +38652,7 @@ L_6902c:
         mov rsi,[rel d_69789]
         mov edi,[rbx+0xa8]
         mov edx,[rbx+0xb0]
-        call fn_6919b
+        call usb_6919b
         imul rax,[rel screen_height]
         mov r8,[rbx+0xf8]
         inc r8
@@ -38554,12 +38671,13 @@ L_690c4:
         add [rel d_69795],edx
         mov [rel d_69799],al
         cmp al,[rel d_6979a]
-        jnz short fn_690e2
+        jnz short usb_690e2
 
 L_690e1:
         retq
 
-fn_690e2:
+; a part of usb (named by where it lies; not read yet)
+usb_690e2:
         movzx eax,byte [rel d_69799]
         cmp al,[rel d_6979a]
         jnz short L_69103
@@ -38628,15 +38746,17 @@ L_6916e:
 L_69187:
         retq
 
-fn_69188:
-        call fn_6919b
+; a part of usb (named by where it lies; not read yet)
+usb_69188:
+        call usb_6919b
         mov ecx,0x40
         sub ecx,edx
         shl rax,cl
         sar rax,cl
         retq
 
-fn_6919b:
+; a part of usb (named by where it lies; not read yet)
+usb_6919b:
         mov eax,edi
         shr eax,byte 0x3
         mov rax,[rsi+rax]
@@ -38649,7 +38769,8 @@ fn_6919b:
         shr rax,cl
         retq
 
-fn_691ba:
+; a part of usb (named by where it lies; not read yet)
+usb_691ba:
         push r12
         push r13
         push r14
@@ -38671,7 +38792,7 @@ L_691de:
         movzx edi,byte [rcx+r14]
         bt r13d,r14d
         setnc sil
-        call fn_692ca
+        call usb_692ca
         pop rax
 
 L_69205:
@@ -38688,17 +38809,17 @@ L_6920d:
         test edi,edi
         jz short L_69246
         lea rsi,[r12+0x2]
-        call fn_6929e
+        call usb_6929e
         test eax,eax
         jnz short L_69246
-        call fn_692b6
+        call usb_692b6
         cmp rdi,[rbx+0x70]
         jnz short L_6923e
         mov qword [rbx+0x70],0x0
 
 L_6923e:
         mov sil,0x1
-        call fn_692ca
+        call usb_692ca
 
 L_69246:
         inc r14d
@@ -38714,16 +38835,16 @@ L_6924e:
         test edi,edi
         jz short L_6928a
         lea rsi,[rbx+0x52]
-        call fn_6929e
+        call usb_6929e
         test eax,eax
         jnz short L_6928a
-        call fn_692b6
+        call usb_692b6
         mov [rbx+0x70],rdi
         mov rax,[rel clock_ticks]
         add rax,0x32
         mov [rbx+0x78],rax
         xor esi,esi
-        call fn_692ca
+        call usb_692ca
 
 L_6928a:
         inc r14d
@@ -38739,7 +38860,8 @@ L_69297:
         pop r12
         retq
 
-fn_6929e:
+; a part of usb (named by where it lies; not read yet)
+usb_6929e:
         xor ecx,ecx
 
 L_692a0:
@@ -38755,7 +38877,8 @@ L_692b0:
         mov eax,0x1
         retq
 
-fn_692b6:
+; a part of usb (named by where it lies; not read yet)
+usb_692b6:
         cmp edi,0x64
         jnc short L_692c7
         lea rax,[rel d_6a278]
@@ -38766,7 +38889,8 @@ L_692c7:
         xor edi,edi
         retq
 
-fn_692ca:
+; a part of usb (named by where it lies; not read yet)
+usb_692ca:
         test edi,edi
         jz short L_692f7
         push rsi
@@ -38873,7 +38997,7 @@ L_693e8:
 L_693ef:
         mov edi,0xc03ff
         xor esi,esi
-        call fn_63921
+        call pci_63921
         test rax,rax
         jnz short L_6940e
         lea rdi,[rel d_6a515]
@@ -38886,7 +39010,7 @@ L_6940e:
 L_69410:
         mov edi,0xc03ff
         mov esi,ebx
-        call fn_63921
+        call pci_63921
         test rax,rax
         jz short L_69446
         movzx eax,byte [rax+0xa]
@@ -38928,7 +39052,7 @@ usb_say:
         mov byte [rel d_69588],0x0
         lea rdi,[rel d_6a5b2]
         call api_print
-        call fn_66cff
+        call usb_66cff
         mov rdi,rax
         call print_number
         lea rdi,[rel d_6a5be]
@@ -38939,7 +39063,7 @@ L_69498:
         cmp r12,[rel d_69759]
         jnc near L_69571
         mov rdi,r12
-        call fn_66d2b
+        call usb_66d2b
         xor r13d,r13d
 
 L_694b0:
@@ -39428,7 +39552,7 @@ usb_stick_ready:
         xor edx,edx
         xor ecx,ecx
         xor r8d,r8d
-        call fn_67a3b
+        call usb_67a3b
         test eax,eax
         jz near L_6ad0d
         call fn_66b9b
@@ -39436,13 +39560,13 @@ usb_stick_ready:
         jz near L_6ad0d
         mov [rel d_6b169],rax
         mov rdi,rax
-        call fn_671cb
+        call usb_671cb
         call fn_66b9b
         test rax,rax
         jz near L_6ad0d
         mov [rel d_6b171],rax
         mov rdi,rax
-        call fn_671cb
+        call usb_671cb
         mov qword [rel d_6b179],0x0
         mov qword [rel d_6b181],0x1
         mov qword [rel d_6b189],0x0
@@ -39454,7 +39578,7 @@ usb_stick_ready:
         add rax,0xffff
         and rax,0xffffffffffff0000
         mov [rel d_6b199],rax
-        call fn_67916
+        call usb_67916
         mov r12,rax
         mov r13,rcx
         mov eax,0x1
@@ -39484,12 +39608,12 @@ L_6ac38:
         mov rsi,[rel d_6b159]
         mov edx,0x6
         mov rcx,[rel d_6b169]
-        call fn_6acdd
+        call usb_6acdd
         mov rdi,[rel d_6b151]
         mov rsi,[rel d_6b161]
         mov edx,0x2
         mov rcx,[rel d_6b171]
-        call fn_6acdd
+        call usb_6acdd
         mov ecx,r12d
         mov r8,r12
         shr r8,byte 0x20
@@ -39497,20 +39621,21 @@ L_6ac38:
         mov r10,[rbx]
         shl r10d,byte 0x18
         or r10d,0x3000
-        call fn_67232
+        call usb_67232
         cmp eax,0x1
         jnz short L_6ad0d
         mov rax,[rel d_69761]
         mov [rel d_6b139],rax
         mov byte [rel d_6b131],0x0
         mov byte [rel d_6b130],0x1
-        call fn_6aea8
+        call usb_6aea8
         lea rdi,[rel d_6b1c1]
-        call fn_678b8
+        call usb_678b8
         jmp short L_6ad19
 
 ; says: 'a USB stick that did not answer'
-fn_6acdd:
+; a part of usb (named by where it lies; not read yet)
+usb_6acdd:
         lea rax,[rdi+0x1]
         imul rax,r13
         lea rax,[r12+rax]
@@ -39527,7 +39652,7 @@ fn_6acdd:
 
 L_6ad0d:
         lea rdi,[rel d_6b1e1]
-        call fn_678b8
+        call usb_678b8
 
 L_6ad19:
         pop r13
@@ -39535,7 +39660,8 @@ L_6ad19:
         pop rbx
         retq
 
-fn_6ad1f:
+; a part of usb (named by where it lies; not read yet)
+usb_6ad1f:
         cmp byte [rel d_6b131],0x2
         jz near L_6d9b9
         push rbx
@@ -39561,13 +39687,13 @@ L_6ad66:
         mov r12,[rel d_6b151]
 
 L_6ad82:
-        call fn_671e4
+        call usb_671e4
         mov [rel d_69830],rax
         mov rax,[rel core_start + (v_4eaf8 - 0x7E00)]
         mov rdx,[rel d_697d0]
         mov [rdx+rax*4],r12d
         mov edi,0x20
-        call fn_67267
+        call usb_67267
         cmp eax,0x1
         jz short L_6adb8
         cmp eax,0xd
@@ -39583,7 +39709,8 @@ L_6adbd:
         pop rbx
         retq
 
-fn_6adc1:
+; a part of usb (named by where it lies; not read yet)
+usb_6adc1:
         push rbx
         push r12
         push r13
@@ -39617,7 +39744,7 @@ L_6ae0d:
         xor edi,edi
         mov rsi,[rel d_6b199]
         mov edx,0x1f
-        call fn_6ad1f
+        call usb_6ad1f
         test eax,eax
         jz short L_6aea0
         test r12d,r12d
@@ -39626,7 +39753,7 @@ L_6ae0d:
         mov rsi,[rel d_6b199]
         add rsi,0x200
         mov edx,r12d
-        call fn_6ad1f
+        call usb_6ad1f
         test eax,eax
         jz short L_6aea0
 
@@ -39635,7 +39762,7 @@ L_6ae5c:
         mov rsi,[rel d_6b199]
         add rsi,0x100
         mov edx,0xd
-        call fn_6ad1f
+        call usb_6ad1f
         test eax,eax
         jz short L_6aea0
         mov rsi,[rel d_6b199]
@@ -39655,7 +39782,8 @@ L_6aea2:
         pop rbx
         retq
 
-fn_6aea8:
+; a part of usb (named by where it lies; not read yet)
+usb_6aea8:
         lea rdi,[rel d_6b1b1]
         xor eax,eax
         mov [rdi],rax
@@ -39665,7 +39793,7 @@ fn_6aea8:
         lea rsi,[rel d_6b1b1]
         mov ecx,0xa
         mov edx,0x8
-        call fn_6adc1
+        call usb_6adc1
         test eax,eax
         jz short L_6af09
         mov rsi,[rel d_6b199]
@@ -39702,7 +39830,7 @@ usb_disk_io:
         cmp byte [rel d_6b131],0x2
         jz short L_6af4f
         mov rdi,[rel d_6b139]
-        call fn_66d2b
+        call usb_66d2b
 
 L_6af4f:
         test r14,r14
@@ -39750,7 +39878,7 @@ L_6afa2:
 L_6afc3:
         lea rsi,[rel d_6b1b1]
         mov ecx,0xa
-        call fn_6adc1
+        call usb_6adc1
         pop rcx
         test eax,eax
         jz short L_6b02b
@@ -39775,7 +39903,7 @@ L_6b009:
         cmp byte [rel d_6b131],0x2
         jz short L_6b01e
         mov rdi,[rel d_6b139]
-        call fn_66d4f
+        call usb_66d4f
 
 L_6b01e:
         mov [rel d_69588],bl
@@ -39786,7 +39914,7 @@ L_6b02b:
         cmp byte [rel d_6b131],0x2
         jz short L_6b040
         mov rdi,[rel d_6b139]
-        call fn_66d4f
+        call usb_66d4f
 
 L_6b040:
         mov [rel d_69588],bl
@@ -42889,7 +43017,7 @@ L_6e18e:
         call fn_63815
         movzx esi,al
         mov rdi,r12
-        call fn_6396b
+        call pci_6396b
         pop rcx
         test rax,rax
         jz short L_6e214
@@ -43281,7 +43409,7 @@ L_6e5a3:
         mov esi,0xf
         call fn_6e249
         lea rdi,[rel d_6f200]
-        call fn_6e919
+        call gpu_6e919
         mov dword [rel d_6f200],0x100
         mov esi,0x18
         call fn_6e4ff
@@ -43301,7 +43429,7 @@ L_6e5a3:
         jz near L_6e8fb
         mov [rel d_6f618],rax
         lea rdi,[rel d_6f200]
-        call fn_6e919
+        call gpu_6e919
         mov dword [rel d_6f200],0x101
         mov dword [rel d_6f218],0x1
         mov dword [rel d_6f21c],0x2
@@ -43314,7 +43442,7 @@ L_6e5a3:
         cmp eax,0x1100
         jnz near L_6e8fb
         lea rdi,[rel d_6f200]
-        call fn_6e919
+        call gpu_6e919
         mov dword [rel d_6f200],0x106
         mov dword [rel d_6f218],0x1
         mov dword [rel d_6f21c],0x1
@@ -43342,9 +43470,9 @@ L_6e7dc:
         dec rcx
         jnz short L_6e7dc
         lea rdi,[rel d_6f200]
-        call fn_6e919
+        call gpu_6e919
         mov dword [rel d_6f200],0x103
-        call fn_6e926
+        call gpu_6e926
         mov dword [rel d_6f228],0x0
         mov dword [rel d_6f22c],0x1
         mov esi,0x30
@@ -43362,7 +43490,7 @@ L_6e7dc:
         mov rax,[rel screen_width]
         shl rax,byte 0x2
         mov [rel screen_line_bytes],rax
-        call fn_6e953
+        call gpu_6e953
         mov byte [rel d_6f650],0x1
         lea rdi,[rel d_6fc86]
         call api_log
@@ -43405,7 +43533,8 @@ L_6e913:
         pop rbx
         retq
 
-fn_6e919:
+; a part of gpu (named by where it lies; not read yet)
+gpu_6e919:
         push rdi
         xor eax,eax
         mov ecx,0x8
@@ -43413,7 +43542,8 @@ fn_6e919:
         pop rdi
         retq
 
-fn_6e926:
+; a part of gpu (named by where it lies; not read yet)
+gpu_6e926:
         mov dword [rel d_6f218],0x0
         mov dword [rel d_6f21c],0x0
         mov eax,[rel screen_width]
@@ -43422,18 +43552,19 @@ fn_6e926:
         mov [rel d_6f224],eax
         retq
 
-fn_6e953:
+; a part of gpu (named by where it lies; not read yet)
+gpu_6e953:
         lea rdi,[rel d_6f200]
-        call fn_6e919
+        call gpu_6e919
         mov dword [rel d_6f200],0x105
-        call fn_6e926
+        call gpu_6e926
         mov dword [rel d_6f230],0x1
         mov esi,0x38
         call fn_6e4ff
         lea rdi,[rel d_6f200]
-        call fn_6e919
+        call gpu_6e919
         mov dword [rel d_6f200],0x104
-        call fn_6e926
+        call gpu_6e926
         mov dword [rel d_6f228],0x1
         mov esi,0x30
         jmp near fn_6e4ff
@@ -43526,7 +43657,7 @@ L_6ea9f:
 
 L_6eaaa:
         lea rdi,[rel d_6f200]
-        call fn_6e919
+        call gpu_6e919
         mov dword [rel d_6f200],0x101
         mov dword [rel d_6f218],0x2
         mov dword [rel d_6f21c],0x1
@@ -43535,7 +43666,7 @@ L_6eaaa:
         mov esi,0x28
         call fn_6e4ff
         lea rdi,[rel d_6f200]
-        call fn_6e919
+        call gpu_6e919
         mov dword [rel d_6f200],0x106
         mov dword [rel d_6f218],0x2
         mov dword [rel d_6f21c],0x1
@@ -43545,7 +43676,7 @@ L_6eaaa:
         mov esi,0x30
         call fn_6e4ff
         lea rdi,[rel d_6f200]
-        call fn_6e919
+        call gpu_6e919
         mov dword [rel d_6f200],0x105
         mov dword [rel d_6f220],0x40
         mov dword [rel d_6f224],0x40
@@ -43779,7 +43910,7 @@ L_6ee95:
         jnz near L_6efcc
         mov rdi,r12
         xor esi,esi
-        call fn_6396b
+        call pci_6396b
         test rax,rax
         jz near L_6efc0
         mov r13,rax
@@ -48185,7 +48316,8 @@ L_738ef:
         xor eax,eax
         retq
 
-fn_738f2:
+; a part of photon (named by where it lies; not read yet)
+photon_738f2:
         push rbx
         push r12
         mov ebx,esi
@@ -48207,28 +48339,31 @@ fn_738f2:
         pop rbx
         retq
 
-fn_73932:
+; a part of photon (named by where it lies; not read yet)
+photon_73932:
         mov al,[rsi]
         mov [rdi],al
         test al,al
         jz short L_73942
         inc rsi
         inc rdi
-        jmp short fn_73932
+        jmp short photon_73932
 
 L_73942:
         retq
 
-fn_73943:
+; a part of photon (named by where it lies; not read yet)
+photon_73943:
         push rdi
         mov rdi,rsi
         lea rsi,[rel d_744b0]
         call fn_5166a
         pop rdi
         lea rsi,[rel d_744b0]
-        jmp short fn_73932
+        jmp short photon_73932
 
-fn_7395d:
+; a part of photon (named by where it lies; not read yet)
+photon_7395d:
         push rbx
         push r12
         mov r12,rdi
@@ -48239,7 +48374,7 @@ fn_7395d:
         mov rbx,rdx
         mov rdi,r12
         mov rsi,rax
-        call fn_73943
+        call photon_73943
         mov byte [rdi],0x2e
         inc rdi
         cmp rbx,0xa
@@ -48249,20 +48384,22 @@ fn_7395d:
 
 L_73990:
         mov rsi,rbx
-        call fn_73943
+        call photon_73943
         pop r12
         pop rbx
         retq
 
 ; says: ' off'
-fn_7399c:
+; a part of photon (named by where it lies; not read yet)
+photon_7399c:
         lea rsi,[rel d_74568]
         test [rel d_742cc],eax
-        jnz short fn_73932
+        jnz short photon_73932
         lea rsi,[rel d_7456c]
-        jmp near fn_73932
+        jmp near photon_73932
 
-fn_739b7:
+; a part of photon (named by where it lies; not read yet)
+photon_739b7:
         xor edx,edx
         div rcx
         imul rax,rax,0x64
@@ -48306,7 +48443,7 @@ L_739f8:
         xor esi,esi
 
 L_73a0c:
-        call fn_738f2
+        call photon_738f2
         call fn_70a3b
         rol r12,byte 0x7
         xor r12,rax
@@ -48337,7 +48474,7 @@ L_73a66:
         imul edi,edi,0x21
         add edi,0x456
         xor esi,esi
-        call fn_738f2
+        call photon_738f2
         inc ebx
         cmp ebx,0xa
         jc short L_73a66
@@ -48360,83 +48497,83 @@ L_73aa8:
         call fn_08c44
         lea rdi,[rel d_744c8]
         lea rsi,[rel d_745c7]
-        call fn_73932
+        call photon_73932
         mov rsi,[rel d_74178]
-        call fn_73943
+        call photon_73943
         lea rsi,[rel d_745d0]
-        call fn_73932
+        call photon_73932
         mov rsi,[rel d_74288]
-        call fn_73943
+        call photon_73943
         lea rsi,[rel d_745dc]
-        call fn_73932
+        call photon_73932
         mov rsi,[rel d_74290]
-        call fn_73943
+        call photon_73943
         lea rsi,[rel d_745e6]
-        call fn_73932
+        call photon_73932
         mov esi,0x80
-        call fn_73943
+        call photon_73943
         mov byte [rdi],0x78
         inc rdi
         mov rsi,[rel d_74168]
-        call fn_73943
+        call photon_73943
         lea rsi,[rel d_745f9]
-        call fn_73932
+        call photon_73932
         mov rax,[rel d_742b0]
         mov ecx,0x1
-        call fn_739b7
+        call photon_739b7
         mov rsi,rax
-        call fn_7395d
+        call photon_7395d
         lea rsi,[rel d_74611]
-        call fn_73932
+        call photon_73932
         lea rsi,[rel d_744c8]
         call photon_log
         lea rdi,[rel d_744c8]
         lea rsi,[rel d_74617]
-        call fn_73932
+        call photon_73932
         mov rsi,[rel d_623d8]
-        call fn_73943
+        call photon_73943
         lea rsi,[rel d_74621]
-        call fn_73932
+        call photon_73932
         lea rsi,[rel d_7464e]
         test r15d,r15d
         jnz short L_73bab
         lea rsi,[rel d_74653]
 
 L_73bab:
-        call fn_73932
+        call photon_73932
         lea rsi,[rel d_744c8]
         call photon_log
         lea rdi,[rel d_744c8]
         lea rsi,[rel d_74657]
-        call fn_73932
+        call photon_73932
         mov rsi,[rel d_742a0]
         imul rsi,rsi,0x64
-        call fn_7395d
+        call photon_7395d
         lea rsi,[rel d_74661]
-        call fn_73932
+        call photon_73932
         push rdi
         mov rax,[rel d_742b8]
         mov ecx,0xa
-        call fn_739b7
+        call photon_739b7
         pop rdi
         mov rsi,rax
-        call fn_7395d
+        call photon_7395d
         lea rsi,[rel d_74677]
-        call fn_73932
+        call photon_73932
         push rdi
         mov rax,[rel d_742c0]
         sub rax,[rel d_742b8]
         mov ecx,0xa
-        call fn_739b7
+        call photon_739b7
         pop rdi
         mov rsi,rax
-        call fn_7395d
+        call photon_7395d
         lea rsi,[rel d_7468d]
-        call fn_73932
+        call photon_73932
         mov rsi,[rel d_623d8]
-        call fn_73943
+        call photon_73943
         lea rsi,[rel d_74696]
-        call fn_73932
+        call photon_73932
         lea rsi,[rel d_744c8]
         call photon_log
         and dword [rel d_742cc],0xffffffffffffffef
@@ -48448,7 +48585,7 @@ L_73c74:
         imul edi,edi,0x21
         add edi,0x456
         xor esi,esi
-        call fn_738f2
+        call photon_738f2
         inc ebx
         cmp ebx,0xa
         jc short L_73c74
@@ -48457,14 +48594,14 @@ L_73c74:
         or dword [rel d_742cc],0x10
         lea rdi,[rel d_744c8]
         lea rsi,[rel d_746b6]
-        call fn_73932
+        call photon_73932
         push rdi
         pop rdi
         mov rsi,rcx
         imul rsi,rsi,0x64
-        call fn_7395d
+        call photon_7395d
         lea rsi,[rel d_746d9]
-        call fn_73932
+        call photon_73932
         lea rsi,[rel d_744c8]
         call photon_log
         lea rdi,[rel d_7477f]
@@ -48528,7 +48665,7 @@ L_73d7b:
         imul eax,eax,0xa
         mov edi,eax
         xor esi,esi
-        call fn_738f2
+        call photon_738f2
         inc r14
         mov rax,[rel clock_ticks]
         sub rax,r13
@@ -48626,31 +48763,31 @@ L_73e8d:
 photon_bar:
         lea rdi,[rel d_744c8]
         lea rsi,[rel d_74571]
-        call fn_73932
+        call photon_73932
         mov rsi,[rel d_74298]
-        call fn_73943
+        call photon_73943
         lea rsi,[rel d_7457b]
-        call fn_73932
+        call photon_73932
         mov eax,0x2
-        call fn_7399c
+        call photon_7399c
         lea rsi,[rel d_74589]
-        call fn_73932
+        call photon_73932
         mov eax,0x4
-        call fn_7399c
+        call photon_7399c
         lea rsi,[rel d_74592]
-        call fn_73932
+        call photon_73932
         mov eax,0x8
-        call fn_7399c
+        call photon_7399c
         lea rsi,[rel d_7459f]
-        call fn_73932
+        call photon_73932
         mov eax,0x1
-        call fn_7399c
+        call photon_7399c
         lea rsi,[rel d_745bd]
-        call fn_73932
+        call photon_73932
         mov eax,0x10
-        call fn_7399c
+        call photon_7399c
         lea rsi,[rel d_745a9]
-        call fn_73932
+        call photon_73932
         mov edi,0x8
         mov esi,0x4
         lea rdx,[rel d_744c8]

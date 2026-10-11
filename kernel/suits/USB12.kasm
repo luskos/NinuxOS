@@ -31,7 +31,7 @@ entry_00:
 L_82061:
         mov edi,0xc0320
         mov esi,r12d
-        call fn_63921
+        call pci_63921
         test rax,rax
         jz short L_82087
         inc r12d
@@ -58,7 +58,7 @@ ehci_start:
         call pci_command
         mov rdi,r12
         xor esi,esi
-        call fn_6396b
+        call pci_6396b
         test rax,rax
         jz near L_8233d
         mov rbx,rax
@@ -151,7 +151,7 @@ L_821f4:
         mov ecx,0x200
         rep stosq
         mov rdi,[rel d_82878]
-        call fn_82349
+        call ehci_82349
         mov dword [r13+0x10],0x0
         mov dword [r13+0x8],0x0
         mov dword [r13+0x4],0x3f
@@ -232,7 +232,8 @@ L_8233f:
         pop rbx
         retq
 
-fn_82349:
+; a part of ehci (named by where it lies; not read yet)
+ehci_82349:
         mov rsi,rdi
         xor ecx,ecx
 L_8234e:
@@ -260,7 +261,8 @@ L_82381:
         jc short L_8234e
         retq
 
-fn_823ac:
+; a part of ehci (named by where it lies; not read yet)
+ehci_823ac:
         mov dword [rdi],0x1
         mov dword [rdi+0x4],0x1
         or esi,0xc80
@@ -277,7 +279,8 @@ L_823d3:
         jc short L_823d3
         retq
 
-fn_823e5:
+; a part of ehci (named by where it lies; not read yet)
+ehci_823e5:
         push rbx
         mov rbx,rdx
         mov [rdi+0x10],esi
@@ -309,7 +312,8 @@ L_8242f:
         pop rbx
         retq
 
-fn_82431:
+; a part of ehci (named by where it lies; not read yet)
+ehci_82431:
         push rbx
         push r12
         push r13
@@ -327,7 +331,7 @@ fn_82431:
         mov esi,0x80200
         mov rdx,[rel d_82878]
         add rdx,0x3c0
-        call fn_823ac
+        call ehci_823ac
         mov r8,[rel d_82878]
         lea r9,[r8+0x400]
         test r14d,r14d
@@ -341,7 +345,7 @@ fn_82431:
         or esi,0x100
 L_824ac:
         mov rdx,r13
-        call fn_823ac
+        call ehci_823ac
         mov r8,[rel d_82878]
         lea rax,[r8+0x420]
         mov [r8+0x400],eax
@@ -359,7 +363,7 @@ L_824ec:
 L_824f2:
         xor edx,edx
         push r9
-        call fn_823ac
+        call ehci_823ac
         pop r9
         mov r8,[rel d_82878]
         lea rax,[r8+0x440]
@@ -368,7 +372,7 @@ L_824f2:
         lea rdi,[r8+0x40]
         lea rsi,[r8+0x400]
         lea rdx,[r8+0x440]
-        call fn_823e5
+        call ehci_823e5
         pop r14
         pop r13
         pop r12
@@ -384,7 +388,7 @@ ehci_stick_ready:
         mov rbx,[rel d_82878]
         mov dword [rbx+0x44],0x406000
         mov rax,0x12000001000680
-        call fn_826e2
+        call usb1_826e2
         test eax,eax
         jz near L_826dc
         mov eax,0x10500
@@ -393,14 +397,14 @@ ehci_stick_ready:
         xor esi,esi
         xor edx,edx
         xor ecx,ecx
-        call fn_82431
+        call ehci_82431
         test eax,eax
         jz near L_826dc
         mov edi,0x5
         call fn_6d788
         mov dword [rbx+0x44],0x406001
         mov rax,0x9000002000680
-        call fn_826e2
+        call usb1_826e2
         test eax,eax
         jz near L_826dc
         movzx eax,word [rel d_82962]
@@ -411,10 +415,10 @@ L_825bc:
         shl rax,byte 0x30
         mov ecx,0x2000680
         or rax,rcx
-        call fn_826e2
+        call usb1_826e2
         test eax,eax
         jz near L_826dc
-        call fn_82708
+        call usb1_82708
         test eax,eax
         jz near L_826dc
         movzx eax,byte [rel d_82965]
@@ -425,7 +429,7 @@ L_825bc:
         xor esi,esi
         xor edx,edx
         xor ecx,ecx
-        call fn_82431
+        call ehci_82431
         test eax,eax
         jz near L_826dc
         movzx eax,byte [rel d_828ac]
@@ -458,7 +462,7 @@ L_825bc:
 L_8269c:
         mov byte [rel suit_start + (d_6b131 - 0x82000)],0x2
         mov byte [rel suit_start + (d_6b130 - 0x82000)],0x1
-        call fn_6aea8
+        call usb_6aea8
         cmp byte [rel suit_start + (d_6b130 - 0x82000)],0x0
         jz short L_826dc
         lea rdi,[rel d_828e6]
@@ -473,16 +477,18 @@ L_826dc:
         pop rbx
         retq
 
-fn_826e2:
+; a part of usb1 (named by where it lies; not read yet)
+usb1_826e2:
         mov [rel d_828a0],rax
         lea rdi,[rel d_828a0]
         lea rsi,[rel d_82960]
         mov rdx,rax
         shr rdx,byte 0x30
         mov ecx,0x1
-        jmp near fn_82431
+        jmp near ehci_82431
 
-fn_82708:
+; a part of usb1 (named by where it lies; not read yet)
+usb1_82708:
         movzx r8d,word [rel d_82962]
         cmp r8d,0x200
         jna short L_8271f
@@ -557,7 +563,7 @@ entry_05:
 L_827f4:
         mov rdx,rsi
         mov esi,eax
-        call fn_823ac
+        call ehci_823ac
         mov r8,[rel d_82878]
         lea rdi,[r8+0xc0]
         test ebx,ebx
@@ -566,7 +572,7 @@ L_827f4:
 L_82817:
         lea rsi,[r8+0x460]
         mov rdx,rsi
-        call fn_823e5
+        call ehci_823e5
         pop rbx
         retq
 
@@ -641,7 +647,7 @@ L_82b68:
         jnc short L_82b91
         mov edi,0xc0300
         mov esi,r13d
-        call fn_63921
+        call pci_63921
         test rax,rax
         jz short L_82b91
         inc r13d
@@ -649,7 +655,7 @@ L_82b68:
         call uhci_start
         jmp short L_82b68
 L_82b91:
-        call fn_83bf0
+        call usb1_83bf0
         mov rax,[rel d_834f0]
         pop r13
         pop r12
@@ -821,7 +827,8 @@ L_82e11:
         pop rbx
         retq
 
-fn_82e1b:
+; a part of usb1 (named by where it lies; not read yet)
+usb1_82e1b:
         mov dword [rdi],0x1
         mov eax,0x18800000
         test ecx,ecx
@@ -833,7 +840,8 @@ L_82e2f:
         mov [rdi+0xc],edx
         retq
 
-fn_82e39:
+; a part of usb1 (named by where it lies; not read yet)
+usb1_82e39:
         shl edi,byte 0x8
         or eax,edi
         shl esi,byte 0xf
@@ -860,12 +868,12 @@ L_82e56:
         xor esi,esi
         xor edx,edx
         mov ecx,0x8
-        call fn_82e39
+        call usb1_82e39
         mov esi,eax
         mov rdi,rbx
         lea edx,[r14d+0x400]
         mov ecx,[rel d_83634]
-        call fn_82e1b
+        call usb1_82e1b
         mov r12,rbx
         lea r15d,[r14d+0x420]
         mov r8d,0x1
@@ -885,12 +893,12 @@ L_82ec8:
         mov edi,[rel d_83630]
         xor esi,esi
         mov edx,r8d
-        call fn_82e39
+        call usb1_82e39
         mov esi,eax
         mov rdi,rbx
         mov edx,r15d
         mov ecx,[rel d_83634]
-        call fn_82e1b
+        call usb1_82e1b
         pop r8
         pop rcx
         add r15d,ecx
@@ -911,12 +919,12 @@ L_82f2a:
         xor esi,esi
         mov edx,0x1
         xor ecx,ecx
-        call fn_82e39
+        call usb1_82e39
         mov esi,eax
         mov rdi,rbx
         xor edx,edx
         mov ecx,[rel d_83634]
-        call fn_82e1b
+        call usb1_82e1b
         mov eax,ebx
         or eax,0x4
         mov [r12],eax
@@ -954,7 +962,8 @@ L_82faf:
         pop rbx
         retq
 
-fn_82fb7:
+; a part of usb1 (named by where it lies; not read yet)
+usb1_82fb7:
         mov [rel d_83620],rax
         cmp byte [rel d_83598],0x1
         jz near L_83eca
@@ -981,7 +990,7 @@ usb1_hid_ready:
         mov dword [rel d_83630],0x0
         mov dword [rel d_83638],0x8
         mov rax,0x8000001000680
-        call fn_82fb7
+        call usb1_82fb7
         test eax,eax
         jz near L_83276
         movzx eax,byte [r14+0x427]
@@ -992,7 +1001,7 @@ usb1_hid_ready:
         mov eax,[rel d_8363c]
         shl rax,byte 0x10
         or rax,0x500
-        call fn_82fb7
+        call usb1_82fb7
         test eax,eax
         jz near L_83276
         mov edi,0x5
@@ -1000,7 +1009,7 @@ usb1_hid_ready:
         mov eax,[rel d_8363c]
         mov [rel d_83630],eax
         mov rax,0x9000002000680
-        call fn_82fb7
+        call usb1_82fb7
         test eax,eax
         jz near L_83276
         movzx eax,word [r14+0x422]
@@ -1011,7 +1020,7 @@ L_830aa:
         shl rax,byte 0x30
         mov ecx,0x2000680
         or rax,rcx
-        call fn_82fb7
+        call usb1_82fb7
         test eax,eax
         jz near L_83276
         movzx r8d,word [r14+0x422]
@@ -1068,19 +1077,19 @@ L_83158:
         movzx eax,byte [r14+0x425]
         shl rax,byte 0x10
         or rax,0x900
-        call fn_82fb7
+        call usb1_82fb7
         test eax,eax
         jz near L_83276
         mov eax,[rel d_83640]
         shl rax,byte 0x20
         mov ecx,0xb21
         or rax,rcx
-        call fn_82fb7
+        call usb1_82fb7
         mov eax,[rel d_83640]
         shl rax,byte 0x20
         mov ecx,0xa21
         or rax,rcx
-        call fn_82fb7
+        call usb1_82fb7
         mov rbx,[rel d_834f0]
         imul rdi,rbx,0x140
         lea rax,[rel d_836f0]
@@ -1113,10 +1122,10 @@ L_83158:
         mov [rax+rbx*8],rcx
         inc qword [rel d_834f0]
         mov rdi,rbx
-        call fn_8327e
+        call usb1_8327e
         cmp r13d,0x1
         jnz short L_8326a
-        call fn_67874
+        call usb_67874
         lea rdi,[rel d_83662]
         jmp short L_83271
 L_8326a:
@@ -1130,7 +1139,8 @@ L_83276:
         pop rbx
         retq
 
-fn_8327e:
+; a part of usb1 (named by where it lies; not read yet)
+usb1_8327e:
         lea rax,[rel d_835a0]
         mov rax,[rax+rdi*8]
         lea rcx,[rel d_83578]
@@ -1157,7 +1167,7 @@ fn_8327e:
         lea rcx,[rel d_835e0]
         mov rdx,[rcx+rbx*8]
         mov ecx,0x8
-        call fn_82e39
+        call usb1_82e39
         mov esi,eax
         mov rdi,r12
         shl rdi,byte 0x4
@@ -1168,7 +1178,7 @@ fn_8327e:
         mov ecx,r8d
         shr ecx,byte 0x10
         and ecx,0x1
-        call fn_82e1b
+        call usb1_82e1b
         mov rax,r12
         shl rax,byte 0x4
         lea rcx,[r14+rax+0x10]
@@ -1199,7 +1209,7 @@ L_8334b:
         cmp qword [rcx+rax*8],0x1
         jnz short L_833a3
         mov rdi,rbx
-        call fn_8411c
+        call usb1_8411c
         cmp eax,0x1
         jc short L_83416
         ja short L_8340e
@@ -1227,15 +1237,15 @@ L_833cf:
         lea rsi,[r12+rsi+0x800]
         cmp qword [rbx+0x8],0x1
         jnz short L_83408
-        call fn_691ba
+        call usb_691ba
         jmp short L_8340d
 L_83408:
-        call fn_68fa7
+        call usb_68fa7
 L_8340d:
         pop rbx
 L_8340e:
         mov rdi,rbx
-        call fn_8327e
+        call usb1_8327e
 L_83416:
         imul rdx,rbx,0x140
         lea rax,[rel d_836f0]
@@ -1249,7 +1259,7 @@ L_83416:
         add rax,0x3
         mov [rdx+0x78],rax
         xor esi,esi
-        call fn_692ca
+        call usb_692ca
 L_8344c:
         inc rbx
         jmp near L_8334b
@@ -1356,7 +1366,8 @@ d_836cf:
 d_836f0:
         times 1280 db 0x00
 
-fn_83bf0:
+; a part of usb1 (named by where it lies; not read yet)
+usb1_83bf0:
         push r13
         xor r13d,r13d
 L_83bf5:
@@ -1364,7 +1375,7 @@ L_83bf5:
         jnc short L_83c1e
         mov edi,0xc0310
         mov esi,r13d
-        call fn_63921
+        call pci_63921
         test rax,rax
         jz short L_83c1e
         inc r13d
@@ -1387,7 +1398,7 @@ ohci_start:
         call pci_command
         mov rdi,r12
         xor esi,esi
-        call fn_6396b
+        call pci_6396b
         test rax,rax
         jz near L_83e93
         mov rbx,rax
@@ -1536,7 +1547,8 @@ L_83e95:
         pop rbx
         retq
 
-fn_83e9f:
+; a part of usb1 (named by where it lies; not read yet)
+usb1_83e9f:
         or esi,0xf0000000
         mov [rdi],esi
         mov [rdi+0x8],r8d
@@ -1569,7 +1581,7 @@ L_83eca:
         jnz short L_83f1c
         lea r8d,[r14d+0x120]
 L_83f1c:
-        call fn_83e9f
+        call usb1_83e9f
         test r13d,r13d
         jz short L_83f4a
         lea rdi,[r14+0x110]
@@ -1577,7 +1589,7 @@ L_83f1c:
         lea edx,[r14d+0x420]
         mov ecx,r13d
         lea r8d,[r14d+0x120]
-        call fn_83e9f
+        call usb1_83e9f
 L_83f4a:
         lea rdi,[r14+0x120]
         mov esi,0x3e80000
@@ -1588,7 +1600,7 @@ L_83f60:
         xor edx,edx
         xor ecx,ecx
         lea r8d,[r14d+0x130]
-        call fn_83e9f
+        call usb1_83e9f
         xor eax,eax
         mov [r14+0x130],rax
         mov [r14+0x138],rax
@@ -1674,7 +1686,7 @@ L_8404a:
         lea edx,[r13d+edx+0x800]
         mov ecx,0x8
         lea r8d,[edi+0x10]
-        call fn_83e9f
+        call usb1_83e9f
         pop r8
         xor eax,eax
         mov [rdi+0x10],rax
@@ -1707,7 +1719,8 @@ L_8404a:
         pop rbx
         retq
 
-fn_8411c:
+; a part of usb1 (named by where it lies; not read yet)
+usb1_8411c:
         lea rax,[rel d_835a0]
         mov rax,[rax+rdi*8]
         lea rcx,[rel d_83538]

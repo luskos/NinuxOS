@@ -3,6 +3,10 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.0.55** (11 October 2026) - names only; the same bytes. NOT pushed unsealed.
+  - -3609 functions that are not read yet carry the part of the system they lie in and their
+    address instead of `fn_` (usb_, mux_, ahci_, nvme_, pt_, gpu_, tools_, net_ ...).
+  - api_procket, api_meta_lines, api_desk_asks: three more places of the table programs are handed.
 - **v3.0.54** (11 October 2026) - a tool and names; the same bytes. NOT pushed unsealed.
   - `tools/pack_git.py`: the project to GitHub as one sealed file (git bundle + gpg AES-256,
     the branch `sealed`); the password in build/key/archive.pass, on this PC only.

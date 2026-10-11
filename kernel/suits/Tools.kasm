@@ -52,14 +52,16 @@ suit_table_end:
         pop rbx
         retq
 
-fn_300f8:
+; a part of tools (named by where it lies; not read yet)
+tools_300f8:
         pushfq
         cli
         call fn_0c099
         popfq
         retq
 
-fn_30101:
+; a part of tools (named by where it lies; not read yet)
+tools_30101:
         push rbx
         mov ebx,edi
         pushfq
@@ -70,7 +72,7 @@ fn_30101:
         popfq
         mov edi,0x3
         call fn_60f95
-        call fn_300f8
+        call tools_300f8
         pop rbx
         retq
 
@@ -140,7 +142,7 @@ entry_20:
         mov r12,[rel suit_start + (clock_ticks - 0x30000)]
         add r12,0x1770
 L_301c8:
-        call fn_300f8
+        call tools_300f8
 L_301cd:
         cmp ebx,[rel suit_start + (d_119d8 - 0x30000)]
         jz short L_30248
@@ -186,7 +188,7 @@ L_30248:
         lea rdi,[rel d_304b6]
         call api_print
         mov edi,0xff
-        call fn_30101
+        call tools_30101
         mov edi,0x3c
         call fn_60f95
         jmp near L_301c8
@@ -196,7 +198,7 @@ L_3029a:
         lea rdi,[rel d_304d7]
         call api_print
         mov edi,0xf4
-        call fn_30101
+        call tools_30101
         jmp near L_301c8
 L_302b9:
         cmp al,0x4
@@ -219,11 +221,11 @@ L_302e4:
         mov r13d,0x1
 L_302fe:
         mov edi,0xf0
-        call fn_30101
+        call tools_30101
         mov edi,r13d
-        call fn_30101
+        call tools_30101
         mov edi,0xf4
-        call fn_30101
+        call tools_30101
         jmp near L_301c8
 L_3031f:
         lea rdi,[rel d_30511]
@@ -358,7 +360,7 @@ L_306c6:
         cmp byte [r14],0x40
         jnz short L_306f7
         mov rdi,r14
-        call fn_31251
+        call tools_31251
         test rax,rax
         jz short L_306ee
         mov rsi,rax
@@ -400,7 +402,7 @@ L_30762:
         jz short L_307d0
         lea rdi,[rel d_31d52]
         call api_print
-        call fn_313d8
+        call tools_313d8
         test eax,eax
         jz short L_307c4
         inc qword [rel d_315c0]
@@ -428,7 +430,7 @@ L_307ed:
         test r13d,r13d
         jz short L_3086a
         mov rdi,r14
-        call fn_31251
+        call tools_31251
         test rax,rax
         jz short L_30818
         mov rsi,rax
@@ -451,7 +453,7 @@ L_30827:
         call api_print
         cmp byte [rel d_31610],0x0
         jz short L_30855
-        call fn_3128a
+        call tools_3128a
         call update_wrote_say
 L_30855:
         lea rdi,[rel d_3206a]
@@ -549,7 +551,8 @@ L_309ce:
         pop rbx
         retq
 
-fn_309d8:
+; a part of tools (named by where it lies; not read yet)
+tools_309d8:
         push rbx
         push rbp
         mov rbp,[rel suit_start + (table_sector - 0x30000)]
@@ -579,7 +582,8 @@ L_30a17:
         pop rbx
         retq
 
-fn_30a1d:
+; a part of tools (named by where it lies; not read yet)
+tools_30a1d:
         cmp qword [rel d_31600],0x0
         jnz short L_30a3d
         mov edi,0x1000
@@ -618,7 +622,7 @@ L_30a96:
 ; says: 'A backup is kept on this disk: '
 ; update: is a backup of an earlier system kept on this disk
 update_backup_say:
-        call fn_30a1d
+        call tools_30a1d
         lea rdi,[rel d_31621]
         test eax,eax
         jz short L_30ad0
@@ -642,7 +646,7 @@ update_backup_make:
         push r12
         push r13
         push r14
-        call fn_30a1d
+        call tools_30a1d
         test eax,eax
         jz short L_30b14
         mov rsi,[rel d_31598]
@@ -657,7 +661,7 @@ update_backup_make:
         xor eax,eax
         jmp near L_30cb3
 L_30b14:
-        call fn_309d8
+        call tools_309d8
         mov r12,rax
         lea rdi,[rel d_31745]
         cmp r12,0x10000
@@ -779,7 +783,7 @@ update_backup_back:
         push r12
         push r13
         lea rdi,[rel d_31621]
-        call fn_30a1d
+        call tools_30a1d
         test eax,eax
         lea rdi,[rel d_31621]
         jz near L_30e40
@@ -990,7 +994,7 @@ update_read:
         test rax,rax
         jz short L_3100e
         mov [rel d_31570],rax
-        call fn_3101f
+        call update_3101f
         call update_check
         mov r12,rdx
         test eax,eax
@@ -1011,7 +1015,8 @@ L_31016:
         pop rbx
         retq
 
-fn_3101f:
+; a part of update (named by where it lies; not read yet)
+update_3101f:
         push r12
         push r13
         push r14
@@ -1030,7 +1035,7 @@ L_31051:
         test r13,r13
         jz short L_310c1
         mov rdi,r12
-        call fn_310c8
+        call update_310c8
         cmp dword [r12+0x14],0x5
         jnz short L_310b8
         mov edi,[r12+0x10]
@@ -1053,7 +1058,7 @@ L_310a0:
         test r14d,r14d
         jz short L_310b6
         mov rdi,r12
-        call fn_310c8
+        call update_310c8
         add r12,0x20
         dec r14d
         jmp short L_310a0
@@ -1069,7 +1074,8 @@ L_310c1:
         pop r12
         retq
 
-fn_310c8:
+; a part of update (named by where it lies; not read yet)
+update_310c8:
         mov rax,[rel d_31578]
         cmp rax,0x1f4
         jnc short L_31107
@@ -1087,7 +1093,8 @@ fn_310c8:
 L_31107:
         retq
 
-fn_31108:
+; a part of update (named by where it lies; not read yet)
+update_31108:
         mov r9,[rel d_31578]
 L_3110f:
         cmp r8,r9
@@ -1121,7 +1128,7 @@ update_check:
         push rbx
         lea rdi,[rel suit_start + (d_5f2c8 - 0x30000)]
         xor r8d,r8d
-        call fn_31108
+        call update_31108
         lea rdx,[rel d_31b05]
         test rax,rax
         jz near L_3124d
@@ -1186,7 +1193,8 @@ L_3124d:
         pop rbx
         retq
 
-fn_31251:
+; a part of tools (named by where it lies; not read yet)
+tools_31251:
         mov rsi,[rel d_31598]
         test rsi,rsi
         jz short L_31287
@@ -1211,7 +1219,8 @@ L_31287:
         xor eax,eax
         retq
 
-fn_3128a:
+; a part of tools (named by where it lies; not read yet)
+tools_3128a:
         push rbx
         push r12
         push r13
@@ -1240,7 +1249,7 @@ L_312cd:
 L_312d0:
         lea rdi,[rel d_315e8]
         mov r8,r15
-        call fn_31108
+        call update_31108
         test rax,rax
         jz near L_313c4
         mov r15,r8
@@ -1312,7 +1321,8 @@ L_313d0:
         pop rbx
         retq
 
-fn_313d8:
+; a part of tools (named by where it lies; not read yet)
+tools_313d8:
         push rbx
         push r12
         push r13
@@ -1363,7 +1373,7 @@ L_3146e:
         jmp short L_31422
 L_31473:
         mov rdi,rbx
-        call fn_31519
+        call tools_31519
         jz short L_31489
         dec r14d
         jnz short L_3141f
@@ -1387,7 +1397,7 @@ L_3148f:
         test eax,eax
         jz short L_314e0
         mov rdi,r15
-        call fn_31519
+        call tools_31519
         jnz short L_314e0
         xor eax,eax
         jmp short L_314ea
@@ -1421,7 +1431,8 @@ L_3150f:
         pop rbx
         retq
 
-fn_31519:
+; a part of tools (named by where it lies; not read yet)
+tools_31519:
         mov rsi,[rel d_31568]
         shl rsi,byte 0x9
         lea rdx,[rel d_315c8]
@@ -1682,7 +1693,7 @@ L_322e4:
         jnz short L_32308
         mov [rel d_32708],r13
         mov [rel d_32710],r12
-        call fn_3254f
+        call tools_3254f
 L_32308:
         lea rdi,[rel d_32a64]
         call api_print
@@ -1847,7 +1858,8 @@ entry_02:
 L_3254e:
         retq
 
-fn_3254f:
+; a part of tools (named by where it lies; not read yet)
+tools_3254f:
         mov rax,[rel suit_start + (table_sector - 0x30000)]
         lea rdx,[rax+0x1]
         cmp rdx,[rel d_32710]
@@ -1860,7 +1872,7 @@ fn_3254f:
         mov rbx,rax
         lea rdi,[rbx+0x10]
         lea rsi,[rbx+0x6]
-        call fn_325b9
+        call tools_325b9
         movzx eax,word [rbx+0x8]
         mov rdx,[rel suit_start + (table_sector - 0x30000)]
         add rdx,rax
@@ -1877,7 +1889,8 @@ L_325b1:
 L_325b8:
         retq
 
-fn_325b9:
+; a part of tools (named by where it lies; not read yet)
+tools_325b9:
         push rbx
         push rbp
         push r14
@@ -1893,14 +1906,14 @@ L_325c7:
         shl r15,byte 0x5
         add r15,rbx
         mov rdi,r15
-        call fn_3261c
+        call tools_3261c
         test eax,eax
         jz short L_325e9
         inc ebp
         jmp short L_325c7
 L_325e9:
         mov rdi,r15
-        call fn_326d4
+        call tools_326d4
         movzx ecx,word [r14]
         sub ecx,ebp
         dec ecx
@@ -1921,7 +1934,8 @@ L_32615:
         retq
 
 ; says: 'made:build_disk.py'
-fn_3261c:
+; a part of tools (named by where it lies; not read yet)
+tools_3261c:
         push rbx
         mov eax,[rdi+0x10]
         mov ecx,[rdi+0x14]
@@ -1945,7 +1959,7 @@ fn_3261c:
         ja short L_326cd
         lea rdi,[rbx+0x78]
         lea rsi,[rbx+0x6c]
-        call fn_325b9
+        call tools_325b9
         jmp short L_326cd
 L_3267d:
         cmp dword [rbx+0x48],0x1
@@ -1987,7 +2001,8 @@ L_326cd:
         pop rbx
         retq
 
-fn_326d4:
+; a part of tools (named by where it lies; not read yet)
+tools_326d4:
         mov eax,[rdi+0x10]
         mov ecx,[rdi+0x14]
         test ecx,ecx
@@ -2108,7 +2123,7 @@ L_32c57:
         jmp short L_32c4d
 L_32c74:
         mov rdi,r12
-        call fn_333dd
+        call files_333dd
         test rax,rax
         jz near L_32f43
         test byte [rax+0xb],0x10
@@ -2126,7 +2141,7 @@ L_32cae:
         test r12,r12
         jz short L_32c3c
         mov rdi,r12
-        call fn_333dd
+        call files_333dd
         test rax,rax
         jz near L_32f43
         test byte [rax+0xb],0x10
@@ -2466,7 +2481,8 @@ L_331f4:
         pop rbx
         retq
 
-fn_331f6:
+; a part of files (named by where it lies; not read yet)
+files_331f6:
         mov rax,[rel fat_folder]
         mov [rel d_33640],rax
         mov qword [rel d_33648],0x0
@@ -2484,7 +2500,8 @@ files_cluster:
         xor ecx,ecx
         jmp near lolz_io                ; v3.0.49
 
-fn_3324c:
+; a part of files (named by where it lies; not read yet)
+files_3324c:
         push rbx
 L_3324d:
         mov rax,[rel fat_cluster_sectors]
@@ -2521,7 +2538,7 @@ L_332a8:
         jnz short L_332f0
         cmp byte [rel d_33790],0x0
         jnz short L_332e4
-        call fn_3338f
+        call files_3338f
 L_332e4:
         mov byte [rel d_33790],0x0
         mov rax,rbx
@@ -2531,14 +2548,15 @@ L_332f0:
         mov byte [rel d_33790],0x0
         jmp near L_3324d
 L_332fc:
-        call fn_3330a
+        call files_3330a
         jmp near L_3324d
 L_33306:
         xor eax,eax
         pop rbx
         retq
 
-fn_3330a:
+; a part of files (named by where it lies; not read yet)
+files_3330a:
         movzx eax,byte [rbx]
         test al,0x40
         jz short L_3332b
@@ -2584,14 +2602,15 @@ L_33372:
 L_3338e:
         retq
 
-fn_3338f:
+; a part of files (named by where it lies; not read yet)
+files_3338f:
         lea rdi,[rel d_33670]
         xor ecx,ecx
 L_33398:
         mov al,[rbx+rcx]
         cmp al,0x20
         jz short L_333ac
-        call fn_333d2
+        call files_333d2
         stosb
         inc ecx
         cmp ecx,0x8
@@ -2606,7 +2625,7 @@ L_333ba:
         mov al,[rbx+rcx]
         cmp al,0x20
         jz short L_333ce
-        call fn_333d2
+        call files_333d2
         stosb
         inc ecx
         cmp ecx,0xb
@@ -2615,7 +2634,8 @@ L_333ce:
         mov byte [rdi],0x0
         retq
 
-fn_333d2:
+; a part of files (named by where it lies; not read yet)
+files_333d2:
         cmp al,0x41
         jc short L_333dc
         cmp al,0x5a
@@ -2624,15 +2644,16 @@ fn_333d2:
 L_333dc:
         retq
 
-fn_333dd:
+; a part of files (named by where it lies; not read yet)
+files_333dd:
         push rbx
         push r12
         mov r12,rdi
-        call fn_331f6
+        call files_331f6
         test eax,eax
         jz short L_33433
 L_333ec:
-        call fn_3324c
+        call files_3324c
         test rax,rax
         jz short L_33433
         mov rbx,rax
@@ -2679,12 +2700,12 @@ files_list:
         push r12
         lea rdi,[rel d_33a64]
         call api_print
-        call fn_331f6
+        call files_331f6
         test eax,eax
         jz near L_334e3
         xor r12d,r12d
 L_33458:
-        call fn_3324c
+        call files_3324c
         test rax,rax
         jz short L_334c7
         mov rbx,rax
@@ -3128,7 +3149,7 @@ L_3408c:
         mov edi,0x800000
         call api_memory
         mov r14,rax
-        call fn_3430e
+        call tools_3430e
         xor r12d,r12d
 L_340a1:
         mov ecx,0x186a0
@@ -3139,7 +3160,7 @@ L_340a8:
         dec ecx
         jnz short L_340a8
         inc r12
-        call fn_34328
+        call tools_34328
         jc short L_340a1
         mov rax,r12
         xor edx,edx
@@ -3149,7 +3170,7 @@ L_340a8:
         mov qword [rel d_34358],0x0
         test r14,r14
         jz short L_3413d
-        call fn_3430e
+        call tools_3430e
         xor r12d,r12d
 L_340e9:
         mov rsi,r14
@@ -3157,11 +3178,11 @@ L_340e9:
         mov ecx,0x80000
         rep movsq
         inc r12
-        call fn_34328
+        call tools_34328
         jc short L_340e9
         shl r12,byte 0x2
         mov [rel d_34358],r12
-        call fn_3430e
+        call tools_3430e
         xor r12d,r12d
 L_34118:
         mov rdi,r14
@@ -3169,7 +3190,7 @@ L_34118:
         lea rdx,[rel d_34410]
         call fn_0f6ff
         inc r12
-        call fn_34328
+        call tools_34328
         jc short L_34118
         mov [rel d_34360],r12
 L_3413d:
@@ -3177,7 +3198,7 @@ L_3413d:
         mov qword [rel d_34370],0x0
         cmp qword [rel suit_start + (screen_on - 0x30000)],0x0
         jz near L_341e3
-        call fn_3430e
+        call tools_3430e
         xor r12d,r12d
 L_34169:
         xor edi,edi
@@ -3189,10 +3210,10 @@ L_34169:
         and r8d,0xffffff
         call api_fill
         inc r12
-        call fn_34328
+        call tools_34328
         jc short L_34169
         mov [rel d_34368],r12
-        call fn_3430e
+        call tools_3430e
         xor r12d,r12d
 L_341aa:
         mov edi,0x8
@@ -3205,7 +3226,7 @@ L_341aa:
         mov r8d,0x12131c
         call api_text
         inc r12
-        call fn_34328
+        call tools_34328
         jc short L_341aa
         mov [rel d_34370],r12
 L_341e3:
@@ -3214,7 +3235,7 @@ L_341e3:
         jz short L_34248
         cmp byte [rel suit_start + (disk_writable - 0x30000)],0x0
         jz short L_34248
-        call fn_3430e
+        call tools_3430e
         xor r12d,r12d
 L_34204:
         xor edi,edi
@@ -3225,7 +3246,7 @@ L_34204:
         test eax,eax
         jz short L_34223
         inc r12
-        call fn_34328
+        call tools_34328
         jc short L_34204
 L_34223:
         mov rax,[rel suit_start + (clock_ticks - 0x30000)]
@@ -3260,18 +3281,18 @@ L_342ab:
         mov rdi,r15
         call api_rect_restore
         lea rdi,[rel d_3454e]
-        call fn_34337
+        call tools_34337
         xor ebx,ebx
 L_342c1:
         lea rax,[rel d_34390]
         mov rdi,[rax+rbx*8]
-        call fn_34337
+        call tools_34337
         lea rax,[rel d_34350]
         mov rdi,[rax+rbx*8]
-        call fn_34343
+        call tools_34343
         lea rax,[rel d_343d0]
         mov rdi,[rax+rbx*8]
-        call fn_34337
+        call tools_34337
         inc ebx
         cmp ebx,0x8
         jc short L_342c1
@@ -3284,7 +3305,8 @@ L_342c1:
         pop rbx
         retq
 
-fn_3430e:
+; a part of tools (named by where it lies; not read yet)
+tools_3430e:
         mov rax,[rel suit_start + (clock_ticks - 0x30000)]
 L_34315:
         pause
@@ -3293,19 +3315,22 @@ L_34315:
         mov r13,[rel suit_start + (clock_ticks - 0x30000)]
         retq
 
-fn_34328:
+; a part of tools (named by where it lies; not read yet)
+tools_34328:
         mov rax,[rel suit_start + (clock_ticks - 0x30000)]
         sub rax,r13
         cmp rax,0x64
         retq
 
-fn_34337:
+; a part of tools (named by where it lies; not read yet)
+tools_34337:
         push rdi
         call api_print
         pop rdi
         jmp near api_log
 
-fn_34343:
+; a part of tools (named by where it lies; not read yet)
+tools_34343:
         push rdi
         call print_number
         pop rdi
@@ -3528,7 +3553,8 @@ d_3492c:
 d_34957:
         db '[shot] there is no graphics screen to keep.', 10, 0
 
-fn_34984:
+; a part of tools (named by where it lies; not read yet)
+tools_34984:
         cmp byte [rel d_35fe8],0x0
         jnz near L_34b80
         mov byte [rel d_35fe8],0x1
@@ -3664,7 +3690,8 @@ L_34b64:
 L_34b80:
         retq
 
-fn_34b81:
+; a part of tools (named by where it lies; not read yet)
+tools_34b81:
         push rbx
         cmp byte [rel d_35fe9],0x0
         jnz near L_34d2b
@@ -3858,10 +3885,11 @@ L_34eb7:
         pop rbx
         retq
 
-fn_34ec0:
+; a part of tools (named by where it lies; not read yet)
+tools_34ec0:
         cmp byte [rel d_35fea],0x0
         jz near L_35042
-        call fn_35043
+        call tools_35043
         mov eax,[rel d_35f88]
         cmp eax,[rel d_35f7c]
         jl short L_34eec
@@ -3953,7 +3981,8 @@ L_35031:
 L_35042:
         retq
 
-fn_35043:
+; a part of tools (named by where it lies; not read yet)
+tools_35043:
         cmp byte [rel d_35ff5],0x0
         jnz short L_350a2
         cmp byte [rel d_35fe9],0x0
@@ -3994,9 +4023,9 @@ L_350b6:
         jc short L_350e7
         add rax,0x19
         mov [rel d_35f20],rax
-        call fn_34984
-        call fn_34b81
-        call fn_34ec0
+        call tools_34984
+        call tools_34b81
+        call tools_34ec0
         mov byte [rel d_35fec],0x1
 L_350e7:
         retq
@@ -4004,7 +4033,7 @@ L_350e7:
 ; says: '[tune] the mode kept for the start is on'
 entry_11:
         push rdi
-        call fn_34984
+        call tools_34984
         pop rdi
         cmp byte [rel d_35fe9],0x0
         jnz short L_3510b
@@ -4022,7 +4051,7 @@ entry_08:
         push rbx
         push r12
         mov rbx,rdi
-        call fn_34984
+        call tools_34984
         cmp byte [rbx],0x0
         jnz short L_35139
         cmp qword [rel suit_start + (screen_on - 0x30000)],0x0
@@ -4050,7 +4079,7 @@ L_35139:
         test eax,eax
         jnz short L_351e9
         mov rdi,rbx
-        call fn_353c6
+        call tools_353c6
         cmp eax,0xffffffffffffffff
         jz near L_352f5
         mov [rel d_35fea],al
@@ -4067,7 +4096,7 @@ L_351c5:
         call fn_0e655
         test rdx,rdx
         jz near L_352f5
-        call fn_353f7
+        call tools_353f7
         jmp near L_35306
 L_351e9:
         test r12,r12
@@ -4117,7 +4146,7 @@ L_35290:
         test r12,r12
         jz short L_352f5
         mov rdi,r12
-        call fn_353c6
+        call tools_353c6
         cmp eax,0x1
         jz short L_352ab
         cmp eax,0x2
@@ -4189,7 +4218,8 @@ L_353c2:
         pop rbx
         retq
 
-fn_353c6:
+; a part of tools (named by where it lies; not read yet)
+tools_353c6:
         push rbx
         push r12
         mov r12,rdi
@@ -4211,7 +4241,8 @@ L_353f1:
         pop rbx
         retq
 
-fn_353f7:
+; a part of tools (named by where it lies; not read yet)
+tools_353f7:
         cmp eax,0x32
         jnl short L_35401
         mov eax,0x32
@@ -4225,7 +4256,8 @@ L_35410:
         mov [rel d_35f7c],eax
         retq
 
-fn_35417:
+; a part of tools (named by where it lies; not read yet)
+tools_35417:
         mov ecx,0x30d40
 L_3541c:
         lea rax,[rax+rcx*2]
@@ -4246,7 +4278,7 @@ entry_09:
         push rbp
         cmp qword [rel suit_start + (screen_on - 0x30000)],0x0
         jz near L_3560a
-        call fn_34984
+        call tools_34984
         mov byte [rel d_35feb],0x1
         call api_cursor_hide
         call fn_09642
@@ -4308,13 +4340,13 @@ L_35512:
 L_3553f:
         mov eax,[rel d_35f7c]
         inc eax
-        call fn_353f7
+        call tools_353f7
         mov byte [rel d_35fec],0x1
         jmp short L_35595
 L_35555:
         mov eax,[rel d_35f7c]
         dec eax
-        call fn_353f7
+        call tools_353f7
         mov byte [rel d_35fec],0x1
         jmp short L_35595
 L_3556b:
@@ -4343,14 +4375,14 @@ L_355ce:
         sti
         cmp byte [rel d_35ff6],0x0
         jz short L_355f0
-        lea rdi,[rel fn_35417]
+        lea rdi,[rel tools_35417]
         mov esi,0x10
         xor edx,edx
         call fn_61cb7
         jmp near L_354cd
 L_355f0:
         xor edi,edi
-        call fn_35417
+        call tools_35417
         jmp near L_354cd
 L_355fc:
         mov byte [rel d_35feb],0x0
@@ -4388,37 +4420,37 @@ L_35634:
         shr r13,byte 0x2
         mov esi,0x28
         mov edx,r12d
-        call fn_357c8
+        call tools_357c8
         mov eax,[rel d_35f6c]
         add eax,0x5
         mov [rel d_35fdc],eax
         mov dword [rel d_35fd8],0x1e
         mov eax,[rel d_35f6c]
         mov esi,0x6b1f2a
-        call fn_3587a
+        call tools_3587a
         mov eax,[rel d_35f7c]
         mov esi,0xff3d5a
-        call fn_3587a
+        call tools_3587a
         lea rdi,[rel d_36a58]
         mov esi,0x5ff5dc
         xor edx,edx
         mov ecx,0x1
-        call fn_358bf
+        call tools_358bf
         lea rdi,[rel d_371d8]
         mov esi,0xe6d21a
         mov edx,0x8
         mov ecx,0x1
-        call fn_358bf
+        call tools_358bf
         lea rdi,[rel d_36e18]
         mov esi,0xff4040
         mov edx,0x8
         mov ecx,0x1
-        call fn_358bf
+        call tools_358bf
         lea rdx,[rel d_36573]
-        call fn_359ac
+        call tools_359ac
         lea esi,[r12d+0x30]
         mov edx,r13d
-        call fn_357c8
+        call tools_357c8
         mov eax,[rel d_35f78]
         imul eax,eax,0x64
         add eax,0xc8
@@ -4434,17 +4466,17 @@ L_35730:
         mov esi,0xd048e0
         xor edx,edx
         mov ecx,0x64
-        call fn_358bf
+        call tools_358bf
         lea rdi,[rel d_37598]
         mov esi,0x39ff6a
         xor edx,edx
         mov ecx,0x1
-        call fn_358bf
+        call tools_358bf
         lea rdx,[rel d_365d6]
-        call fn_359ac
+        call tools_359ac
         lea esi,[r12d+r13d+0x38]
         mov edx,r13d
-        call fn_357c8
+        call tools_357c8
         mov dword [rel d_35fd8],0x0
         mov eax,[rel d_35f98]
         add eax,0x32
@@ -4453,16 +4485,17 @@ L_35730:
         mov esi,0xffb020
         xor edx,edx
         mov ecx,0x1
-        call fn_358bf
+        call tools_358bf
         lea rdx,[rel d_36603]
-        call fn_359ac
-        call fn_35a34
+        call tools_359ac
+        call tools_35a34
         pop r13
         pop r12
         pop rbx
         retq
 
-fn_357c8:
+; a part of tools (named by where it lies; not read yet)
+tools_357c8:
         push rbx
         push r12
         mov [rel d_35fc0],esi
@@ -4491,7 +4524,8 @@ L_357f5:
         pop rbx
         retq
 
-fn_35830:
+; a part of tools (named by where it lies; not read yet)
+tools_35830:
         sub eax,[rel d_35fd8]
         jns short L_3583a
         xor eax,eax
@@ -4518,12 +4552,13 @@ L_35856:
         mov eax,ecx
         retq
 
-fn_3587a:
+; a part of tools (named by where it lies; not read yet)
+tools_3587a:
         push rbx
         push r12
         push r13
         mov r13d,esi
-        call fn_35830
+        call tools_35830
         mov r12d,eax
         xor ebx,ebx
 L_3588c:
@@ -4544,7 +4579,8 @@ L_3588c:
         pop rbx
         retq
 
-fn_358bf:
+; a part of tools (named by where it lies; not read yet)
+tools_358bf:
         push rbx
         push r12
         push r13
@@ -4580,7 +4616,7 @@ L_35929:
         mov ecx,[rel d_35fd0]
         sar eax,cl
         imul eax,[rel d_35fd4]
-        call fn_35830
+        call tools_35830
         mov r15d,eax
         cmp ebp,0xffffffffffffffff
         jnz short L_3594b
@@ -4622,7 +4658,8 @@ L_359a1:
         pop rbx
         retq
 
-fn_359ac:
+; a part of tools (named by where it lies; not read yet)
+tools_359ac:
         mov edi,[rel d_35fbc]
         add edi,0x8
         mov esi,[rel d_35fc0]
@@ -4631,16 +4668,18 @@ fn_359ac:
         mov r8d,0x12131c
         jmp near api_text
 
-fn_359ce:
+; a part of tools (named by where it lies; not read yet)
+tools_359ce:
         lodsb
         test al,al
         jz short L_359d6
         stosb
-        jmp short fn_359ce
+        jmp short tools_359ce
 L_359d6:
         retq
 
-fn_359d7:
+; a part of tools (named by where it lies; not read yet)
+tools_359d7:
         push rbx
         mov ebx,0xa
         xor ecx,ecx
@@ -4660,12 +4699,13 @@ L_359ea:
         pop rbx
         retq
 
-fn_359f4:
+; a part of tools (named by where it lies; not read yet)
+tools_359f4:
         xor edx,edx
         mov ecx,0xa
         div ecx
         push rdx
-        call fn_359d7
+        call tools_359d7
         mov al,0x2e
         stosb
         pop rax
@@ -4673,7 +4713,8 @@ fn_359f4:
         stosb
         retq
 
-fn_35a0b:
+; a part of tools (named by where it lies; not read yet)
+tools_35a0b:
         mov byte [rdi],0x0
         mov edi,[rel d_35fe0]
         mov esi,[rel d_35fe4]
@@ -4687,7 +4728,8 @@ fn_35a0b:
 ; says: 'no sensors on this machine'
 ; says: 'Mode: '
 ; says: ... and 34 more texts
-fn_35a34:
+; a part of tools (named by where it lies; not read yet)
+tools_35a34:
         push rbx
         mov rax,[rel suit_start + (screen_width - 0x30000)]
         sub rax,0x1a4
@@ -4703,146 +4745,146 @@ fn_35a34:
         jz short L_35ab1
         lea rdi,[rel d_380d8]
         lea rsi,[rel d_36613]
-        call fn_359ce
+        call tools_359ce
         mov ecx,0xffb020
-        call fn_35a0b
+        call tools_35a0b
         lea rdi,[rel d_380d8]
         lea rsi,[rel d_3662b]
-        call fn_359ce
+        call tools_359ce
         mov ecx,0xffb020
-        call fn_35a0b
+        call tools_35a0b
 L_35ab1:
         lea rdi,[rel d_380d8]
         lea rsi,[rel d_36646]
-        call fn_359ce
+        call tools_359ce
         movzx eax,byte [rel d_35fea]
         lea rcx,[rel d_35f40]
         mov rsi,[rcx+rax*8]
-        call fn_359ce
+        call tools_359ce
         mov ecx,0xf5f4ff
-        call fn_35a0b
+        call tools_35a0b
         cmp byte [rel d_35fee],0x0
         jz short L_35b0b
         lea rdi,[rel d_380d8]
         lea rsi,[rel d_3664d]
-        call fn_359ce
+        call tools_359ce
         mov ecx,0xff3d5a
-        call fn_35a0b
+        call tools_35a0b
 L_35b0b:
         lea rdi,[rel d_380d8]
         lea rsi,[rel d_36669]
-        call fn_359ce
+        call tools_359ce
         mov eax,[rel d_35f88]
-        call fn_359d7
+        call tools_359d7
         lea rsi,[rel d_36676]
-        call fn_359ce
+        call tools_359ce
         mov eax,[rel d_35f7c]
-        call fn_359d7
+        call tools_359d7
         lea rsi,[rel d_36682]
-        call fn_359ce
+        call tools_359ce
         mov ecx,0x5ff5dc
-        call fn_35a0b
+        call tools_35a0b
         lea rdi,[rel d_380d8]
         lea rsi,[rel d_36685]
-        call fn_359ce
+        call tools_359ce
         mov eax,[rel d_35fa4]
         imul eax,eax,0xa
         shr eax,byte 0x8
-        call fn_359f4
+        call tools_359f4
         mov ecx,0xff4040
-        call fn_35a0b
+        call tools_35a0b
         lea rdi,[rel d_380d8]
         lea rsi,[rel d_36690]
-        call fn_359ce
+        call tools_359ce
         mov eax,[rel d_35fa8]
         imul eax,eax,0xa
         shr eax,byte 0x8
-        call fn_359f4
+        call tools_359f4
         mov ecx,0xe6d21a
-        call fn_35a0b
+        call tools_35a0b
         lea rdi,[rel d_380d8]
         lea rsi,[rel d_3669b]
-        call fn_359ce
+        call tools_359ce
         mov eax,[rel d_35fb4]
-        call fn_359d7
+        call tools_359d7
         lea rsi,[rel d_366ab]
-        call fn_359ce
+        call tools_359ce
         mov eax,[rel d_35fb8]
-        call fn_359d7
+        call tools_359d7
         mov ecx,0xc9cede
-        call fn_35a0b
+        call tools_35a0b
         add dword [rel d_35fe4],0xa
         lea rdi,[rel d_380d8]
         lea rsi,[rel d_366b3]
-        call fn_359ce
+        call tools_359ce
         mov eax,[rel d_35f90]
-        call fn_359d7
+        call tools_359d7
         lea rsi,[rel d_366be]
-        call fn_359ce
+        call tools_359ce
         mov ecx,0x39ff6a
-        call fn_35a0b
+        call tools_35a0b
         lea rdi,[rel d_380d8]
         lea rsi,[rel d_366c3]
-        call fn_359ce
+        call tools_359ce
         mov eax,[rel d_35f80]
-        call fn_359d7
+        call tools_359d7
         lea rsi,[rel d_366d1]
-        call fn_359ce
+        call tools_359ce
         mov eax,[rel d_35f84]
-        call fn_359d7
+        call tools_359d7
         mov ecx,0xd048e0
-        call fn_35a0b
+        call tools_35a0b
         lea rdi,[rel d_380d8]
         lea rsi,[rel d_366da]
-        call fn_359ce
+        call tools_359ce
         mov eax,[rel d_35f74]
-        call fn_359d7
+        call tools_359d7
         lea rsi,[rel d_366f4]
-        call fn_359ce
+        call tools_359ce
         mov eax,[rel d_35f70]
-        call fn_359d7
+        call tools_359d7
         lea rsi,[rel d_366f4]
-        call fn_359ce
+        call tools_359ce
         mov eax,[rel d_35f78]
-        call fn_359d7
+        call tools_359d7
         mov ecx,0x9aa0b6
-        call fn_35a0b
+        call tools_35a0b
         add dword [rel d_35fe4],0xa
         lea rdi,[rel d_380d8]
         lea rsi,[rel d_366f9]
-        call fn_359ce
+        call tools_359ce
         mov eax,[rel d_35f94]
-        call fn_359f4
+        call tools_359f4
         lea rsi,[rel d_36700]
-        call fn_359ce
+        call tools_359ce
         mov ecx,0xffb020
-        call fn_35a0b
+        call tools_35a0b
         lea rdi,[rel d_380d8]
         lea rsi,[rel d_36703]
-        call fn_359ce
+        call tools_359ce
         mov eax,[rel d_35f8c]
-        call fn_359d7
+        call tools_359d7
         lea rsi,[rel d_36711]
-        call fn_359ce
+        call tools_359ce
         mov ecx,0x9aa0b6
-        call fn_35a0b
+        call tools_35a0b
         test dword [rel d_35f68],0x4
         jz short L_35d92
         lea rdi,[rel d_380d8]
         lea rsi,[rel d_36014]
-        call fn_359ce
+        call tools_359ce
         mov eax,[rel d_36008]
-        call fn_359d7
+        call tools_359d7
         lea rsi,[rel d_36024]
-        call fn_359ce
+        call tools_359ce
         mov eax,[rel d_3600c]
-        call fn_359d7
+        call tools_359d7
         lea rsi,[rel d_3602e]
-        call fn_359ce
+        call tools_359ce
         mov eax,[rel d_36010]
-        call fn_359d7
+        call tools_359d7
         mov ecx,0x9aa0b6
-        call fn_35a0b
+        call tools_35a0b
 L_35d92:
         add dword [rel d_35fe4],0xa
         lea rdi,[rel d_380d8]
@@ -4857,74 +4899,74 @@ L_35d92:
         jnz short L_35dda
         lea rsi,[rel d_36127]
 L_35dda:
-        call fn_359ce
+        call tools_359ce
         mov ecx,0x9aa0b6
-        call fn_35a0b
+        call tools_35a0b
         lea rdi,[rel d_380d8]
         lea rsi,[rel d_36155]
         cmp byte [rel d_35ff6],0x0
         jz short L_35e07
         lea rsi,[rel d_3618f]
 L_35e07:
-        call fn_359ce
+        call tools_359ce
         mov ecx,0xf5f4ff
-        call fn_35a0b
+        call tools_35a0b
         test dword [rel d_35f68],0x20
         jz near L_35f15
         lea rdi,[rel d_380d8]
         lea rsi,[rel d_361bc]
-        call fn_359ce
+        call tools_359ce
         mov ecx,0xffb020
-        call fn_35a0b
+        call tools_35a0b
         lea rdi,[rel d_380d8]
         mov ebx,[rel d_36044]
         test ebx,0x1de7
         jnz short L_35e66
         lea rsi,[rel d_361d4]
-        call fn_359ce
+        call tools_359ce
         jmp short L_35ede
 L_35e66:
         test ebx,0x1
         jz short L_35e7a
         lea rsi,[rel d_361f4]
-        call fn_359ce
+        call tools_359ce
 L_35e7a:
         test ebx,0x2
         jz short L_35e8e
         lea rsi,[rel d_36209]
-        call fn_359ce
+        call tools_359ce
 L_35e8e:
         test ebx,0x60
         jz short L_35ea2
         lea rsi,[rel d_3620f]
-        call fn_359ce
+        call tools_359ce
 L_35ea2:
         test ebx,0x180
         jz short L_35eb6
         lea rsi,[rel d_3621c]
-        call fn_359ce
+        call tools_359ce
 L_35eb6:
         test ebx,0xc00
         jz short L_35eca
         lea rsi,[rel d_36225]
-        call fn_359ce
+        call tools_359ce
 L_35eca:
         test ebx,0x1000
         jz short L_35ede
         lea rsi,[rel d_36232]
-        call fn_359ce
+        call tools_359ce
 L_35ede:
         mov ecx,0xffb020
-        call fn_35a0b
+        call tools_35a0b
         lea rdi,[rel d_380d8]
         lea rsi,[rel d_3623f]
         cmp byte [rel d_35ff7],0x0
         jnz short L_35f06
         lea rsi,[rel d_36260]
 L_35f06:
-        call fn_359ce
+        call tools_359ce
         mov ecx,0x9aa0b6
-        call fn_35a0b
+        call tools_35a0b
 L_35f15:
         pop rbx
         retq
@@ -5204,7 +5246,8 @@ d_380d8:
 
 ; says: 'type:log'
 ; says: 'chainlog'
-fn_38138:
+; a part of tools (named by where it lies; not read yet)
+tools_38138:
         cmp qword [rel d_38b28],0x0
         jnz near L_3821c
         mov edi,0x3108
@@ -5252,7 +5295,8 @@ L_38222:
         xor eax,eax
         retq
 
-fn_38225:
+; a part of tools (named by where it lies; not read yet)
+tools_38225:
         lea rdi,[rel d_38b30]
         mov ecx,0x20
         rep movsb
@@ -5270,7 +5314,7 @@ entry_12:
         push r12
         push r13
         mov r12,rdi
-        call fn_38138
+        call tools_38138
         test eax,eax
         jz near L_38364
         mov rbx,[rel d_38b28]
@@ -5324,7 +5368,7 @@ L_38314:
         jz short L_38322
         lea rsi,[r13-0x20]
 L_38322:
-        call fn_38225
+        call tools_38225
         lea rsi,[rel d_38b90]
         lea rdi,[r13+0x40]
         mov ecx,0x20
@@ -5337,7 +5381,7 @@ L_38322:
         call api_log
         lea rdi,[rel suit_start + (d_153bf - 0x30000)]
         call api_log
-        call fn_3836a
+        call tools_3836a
 L_38364:
         pop r13
         pop r12
@@ -5345,7 +5389,8 @@ L_38364:
         retq
 
 ; says: 'chainlog'
-fn_3836a:
+; a part of tools (named by where it lies; not read yet)
+tools_3836a:
         cmp byte [rel suit_start + (disk_writable - 0x30000)],0x0
         jz short L_38392
         mov byte [rel suit_start + (d_1553e - 0x30000)],0x1
@@ -5356,7 +5401,8 @@ fn_3836a:
 L_38392:
         retq
 
-fn_38393:
+; a part of tools (named by where it lies; not read yet)
+tools_38393:
         push rbx
         xor edx,edx
         mov ecx,0xa
@@ -5378,7 +5424,7 @@ entry_13:
         push r12
         push r13
         push r14
-        call fn_38138
+        call tools_38138
         test eax,eax
         jz near L_38566
         mov rbx,[rel d_38b28]
@@ -5396,7 +5442,7 @@ L_383ed:
         imul eax,eax,0x60
         lea r13,[rbx+rax+0x30]
         lea rsi,[rel d_38bb0]
-        call fn_38225
+        call tools_38225
         lea rsi,[rel d_38b90]
         lea rdi,[r13+0x40]
         mov ecx,0x20
@@ -5441,19 +5487,19 @@ L_38482:
         mov edi,0x2d
         call api_put_letter
         movzx eax,byte [r13+0x4]
-        call fn_38393
+        call tools_38393
         mov edi,0x2d
         call api_put_letter
         movzx eax,byte [r13+0x5]
-        call fn_38393
+        call tools_38393
         mov edi,0x20
         call api_put_letter
         movzx eax,byte [r13+0x6]
-        call fn_38393
+        call tools_38393
         mov edi,0x3a
         call api_put_letter
         movzx eax,byte [r13+0x7]
-        call fn_38393
+        call tools_38393
         lea rdi,[rel d_391b7]
         call api_print
         lea rdi,[r13+0x8]
@@ -5488,7 +5534,7 @@ L_38566:
 entry_16:
         lea rdi,[rel d_38de0]
         call entry_12
-        call fn_38138
+        call tools_38138
         test eax,eax
         jz short L_385b7
         mov rax,[rel d_38b28]
@@ -5502,7 +5548,8 @@ entry_16:
 L_385b7:
         retq
 
-fn_385b8:
+; a part of tools (named by where it lies; not read yet)
+tools_385b8:
         push rbx
         push r12
         push r13
@@ -5593,7 +5640,7 @@ L_386c9:
         push rbx
         call maint_check
         jz near L_3880e
-        call fn_38138
+        call tools_38138
         test eax,eax
         jz near L_3880e
         mov rax,[rel d_38b28]
@@ -5605,7 +5652,7 @@ L_386c9:
 L_38700:
         lea rdi,[rel d_38ffa]
         call api_print
-        call fn_309d8
+        call tools_309d8
         mov [rel d_38e68],rax
         call api_ob_count
         mov rbx,rax
@@ -5629,30 +5676,30 @@ L_38720:
         jz short L_38720
         mov edi,[rax+0x10]
         mov esi,[rax+0x14]
-        call fn_385b8
+        call tools_385b8
         mov rdi,rbx
         call fn_0fcd8
         jmp short L_38720
 L_38769:
         call cabinet_save
-        call fn_309d8
+        call tools_309d8
         mov rdi,rax
         mov rsi,[rel d_38e68]
         sub rsi,rax
         jna short L_38787
-        call fn_385b8
+        call tools_385b8
 L_38787:
-        call fn_30a1d
+        call tools_30a1d
         test eax,eax
         jz short L_387b8
         mov rsi,[rel d_31600]
         mov rdi,[rsi+0x10]
         mov rsi,[rsi+0x8]
-        call fn_385b8
+        call tools_385b8
         mov rdi,[rel suit_start + (ata_sectors - 0x30000)]
         dec rdi
         mov esi,0x1
-        call fn_385b8
+        call tools_385b8
 L_387b8:
         call burn_command
         call fn_510c6
@@ -5827,7 +5874,7 @@ L_389dd:
         call api_print
         jmp short L_38a63
 L_38a2d:
-        call fn_38138
+        call tools_38138
         test eax,eax
         jz short L_38a57
         mov rax,[rel d_38b28]
@@ -5855,7 +5902,7 @@ entry_15:
         jz short L_38ac0
         call maint_check
         jz near L_38b20
-        call fn_38138
+        call tools_38138
         test eax,eax
         jz near L_38b20
         mov rax,[rel d_38b28]
@@ -6070,7 +6117,8 @@ L_3990b:
         retq
 
 ; says: 'accounts'
-fn_3990e:
+; a part of tools (named by where it lies; not read yet)
+tools_3990e:
         cmp byte [rel suit_start + (disk_writable - 0x30000)],0x0
         jz short L_39936
         mov byte [rel suit_start + (d_1553e - 0x30000)],0x1
@@ -6081,7 +6129,8 @@ fn_3990e:
 L_39936:
         retq
 
-fn_39937:
+; a part of tools (named by where it lies; not read yet)
+tools_39937:
         push rbx
         push r12
         mov r12,rdi
@@ -6111,14 +6160,16 @@ L_39973:
         pop rbx
         retq
 
-fn_39977:
+; a part of tools (named by where it lies; not read yet)
+tools_39977:
         mov eax,[rbx+0x10]
         mov [rel d_39e28],eax
         lea rsi,[rel d_39e28]
         mov edx,0x10
         jmp near fn_50fc9
 
-fn_39991:
+; a part of tools (named by where it lies; not read yet)
+tools_39991:
         mov rdx,[rel d_39e20]
         add rdx,0x70
         xor eax,eax
@@ -6196,7 +6247,7 @@ L_39a7b:
         test ecx,ecx
         jz near L_39cba
         mov rdi,r13
-        call fn_39937
+        call tools_39937
         test rax,rax
         jnz short L_39abe
         mov rax,[rel d_39e20]
@@ -6265,7 +6316,7 @@ L_39b7e:
         mov [rbx+0x10],eax
         mov [rbx+0x14],r14d
         lea rdi,[rel d_39e38]
-        call fn_39977
+        call tools_39977
         lea rsi,[rel suit_start + (d_52298 - 0x30000)]
         lea rdi,[rbx+0x18]
         mov ecx,0x20
@@ -6277,7 +6328,7 @@ L_39b7e:
         lea rdi,[rel suit_start + (d_521d0 - 0x30000)]
         mov ecx,0x28
         rep stosb
-        call fn_3990e
+        call tools_3990e
         lea rdi,[rel d_3a057]
         call api_print
         jmp near L_39cc6
@@ -6285,14 +6336,14 @@ L_39be2:
         call maint_check
         jz near L_39cc6
         mov rdi,r13
-        call fn_39937
+        call tools_39937
         test rax,rax
         jz near L_39cba
         mov rdi,rax
         xor eax,eax
         mov ecx,0x40
         rep stosb
-        call fn_3990e
+        call tools_3990e
         lea rdi,[rel d_3a088]
         call api_print
         jmp near L_39cc6
@@ -6349,7 +6400,7 @@ entry_18:
         call accounts_open
         test eax,eax
         jz near L_39e17
-        call fn_39991
+        call tools_39991
         test eax,eax
         jz near L_39e17
         cmp qword [rel suit_start + (screen_on - 0x30000)],0x0
@@ -6371,7 +6422,7 @@ L_39d15:
         test eax,eax
         jz short L_39d15
         lea rdi,[rel suit_start + (d_521d0 - 0x30000)]
-        call fn_39937
+        call tools_39937
         test rax,rax
         jz short L_39d15
         mov rbx,rax
@@ -6384,7 +6435,7 @@ L_39d15:
         test eax,eax
         jz short L_39d15
         lea rdi,[rel suit_start + (d_521d0 - 0x30000)]
-        call fn_39977
+        call tools_39977
         lea rdi,[rel suit_start + (d_521d0 - 0x30000)]
         xor eax,eax
         mov ecx,0x28

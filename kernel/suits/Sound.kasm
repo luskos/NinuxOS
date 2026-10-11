@@ -37,7 +37,7 @@ suit_table_end:
         mov [rel d_80bc0],rax
         mov edi,0x403ff
         xor esi,esi
-        call fn_63921
+        call pci_63921
         test rax,rax
         jz short L_800a3
         mov rdi,rax
@@ -47,11 +47,11 @@ suit_table_end:
 L_800a3:
         mov edi,0x401ff
         xor esi,esi
-        call fn_63921
+        call pci_63921
         test rax,rax
         jz short L_800e4
         mov rdi,rax
-        call fn_805d3
+        call sound_805d3
         test eax,eax
         jz short L_800e4
 L_800c0:
@@ -82,7 +82,7 @@ hda_start:
         call pci_command
         mov rdi,r12
         xor esi,esi
-        call fn_6396b
+        call pci_6396b
         test rax,rax
         jz near L_80334
         mov rbx,rax
@@ -165,7 +165,7 @@ L_80215:
         call fn_6d788
         xor edi,edi
         mov esi,0xf0004
-        call fn_80340
+        call sound_80340
         cmp eax,0xffffffffffffffff
         jz near L_80334
         mov r13d,eax
@@ -178,7 +178,7 @@ L_8027d:
         jnc near L_80334
         mov edi,r13d
         mov esi,0xf0005
-        call fn_80340
+        call sound_80340
         and eax,0xff
         cmp eax,0x1
         jz short L_802a2
@@ -188,10 +188,10 @@ L_802a2:
         mov [rel d_80c0c],r13d
         mov edi,r13d
         mov esi,0x70500
-        call fn_80340
+        call sound_80340
         mov edi,r13d
         mov esi,0xf0004
-        call fn_80340
+        call sound_80340
         mov r14d,eax
         shr r14d,byte 0x10
         and r14d,0xff
@@ -202,7 +202,7 @@ L_802e5:
         cmp r14d,r15d
         jnc short L_802f7
         mov edi,r14d
-        call fn_803d5
+        call sound_803d5
         inc r14d
         jmp short L_802e5
 L_802f7:
@@ -229,7 +229,8 @@ L_80336:
         pop rbx
         retq
 
-fn_80340:
+; a part of sound (named by where it lies; not read yet)
+sound_80340:
         push rbx
         mov rbx,[rel d_80bd8]
         mov eax,[rel d_80c08]
@@ -271,30 +272,31 @@ L_803ab:
         pop rbx
         retq
 
-fn_803d5:
+; a part of sound (named by where it lies; not read yet)
+sound_803d5:
         push rbx
         push r12
         mov r12d,edi
         mov esi,0xf0009
-        call fn_80340
+        call sound_80340
         cmp eax,0xffffffffffffffff
         jz near L_804f4
         mov ebx,eax
         mov edi,r12d
         mov esi,0x70500
-        call fn_80340
+        call sound_80340
         test ebx,0x4
         jz short L_8042d
         mov edi,r12d
         mov esi,0xf0012
-        call fn_80340
+        call sound_80340
         and eax,0x7f
         or eax,0xb000
         shl eax,byte 0x0
         mov esi,eax
         or esi,0x30000
         mov edi,r12d
-        call fn_80340
+        call sound_80340
 L_8042d:
         test ebx,0x2
         jz short L_8045b
@@ -308,7 +310,7 @@ L_80437:
         or esi,0x37040
         and esi,0xffffff7f
         mov edi,r12d
-        call fn_80340
+        call sound_80340
         pop rcx
         inc ecx
         jmp short L_80437
@@ -324,22 +326,22 @@ L_8045b:
 L_80472:
         mov edi,r12d
         mov esi,0x70610
-        call fn_80340
+        call sound_80340
         mov edi,r12d
         mov esi,0x20011
-        call fn_80340
+        call sound_80340
         inc dword [rel d_80c10]
         jmp short L_804f4
 L_80494:
         mov edi,r12d
         mov esi,0xf000c
-        call fn_80340
+        call sound_80340
         test eax,0x10
         jz short L_804f4
         mov ebx,eax
         mov edi,r12d
         mov esi,0xf1c00
-        call fn_80340
+        call sound_80340
         shr eax,byte 0x1e
         cmp eax,0x1
         jz short L_804f4
@@ -349,25 +351,26 @@ L_80494:
         or esi,0x80
 L_804d2:
         mov edi,r12d
-        call fn_80340
+        call sound_80340
         mov edi,r12d
         mov esi,0x70c02
-        call fn_80340
+        call sound_80340
         mov edi,r12d
         mov esi,0x70100
-        call fn_80340
+        call sound_80340
 L_804f4:
         pop r12
         pop rbx
         retq
 
-fn_804f8:
+; a part of sound (named by where it lies; not read yet)
+sound_804f8:
         push rbx
         push r12
         mov r12,rdi
         mov rbx,[rel d_80bd8]
         add rbx,[rel d_80be0]
-        call fn_80567
+        call sound_80567
         mov rax,[rel d_80bb8]
         mov rcx,[rel d_80bc0]
         mov [rax],rcx
@@ -389,7 +392,8 @@ fn_804f8:
         pop rbx
         retq
 
-fn_80567:
+; a part of sound (named by where it lies; not read yet)
+sound_80567:
         push rbx
         mov rbx,[rel d_80bd8]
         add rbx,[rel d_80be0]
@@ -426,7 +430,8 @@ L_805cd:
         pop rbx
         retq
 
-fn_805d3:
+; a part of sound (named by where it lies; not read yet)
+sound_805d3:
         push rbx
         push r12
         mov r12,rdi
@@ -487,10 +492,11 @@ L_806b7:
         pop rbx
         retq
 
-fn_806bb:
+; a part of sound (named by where it lies; not read yet)
+sound_806bb:
         push rbx
         mov rbx,rdi
-        call fn_8073a
+        call sound_8073a
         mov rdi,[rel d_80bb8]
         mov rsi,[rel d_80bc0]
         shr rbx,1
@@ -530,7 +536,8 @@ L_8070b:
         pop rbx
         retq
 
-fn_8073a:
+; a part of sound (named by where it lies; not read yet)
+sound_8073a:
         mov edx,[rel d_80c00]
         add edx,0x1b
         xor eax,eax
@@ -547,7 +554,8 @@ L_8074e:
 L_80757:
         retq
 
-fn_80758:
+; a part of sound (named by where it lies; not read yet)
+sound_80758:
         push rbx
         mov rbx,rdi
         call suit_table_end
@@ -578,10 +586,10 @@ L_80797:
         cmp byte [rel d_80c14],0x1
         jnz short L_807d7
         and rdi,0xffffffffffffff00
-        call fn_804f8
+        call sound_804f8
         jmp short L_807dc
 L_807d7:
-        call fn_806bb
+        call sound_806bb
 L_807dc:
         mov byte [rel d_80c16],0x1
         mov eax,0x1
@@ -592,12 +600,13 @@ L_807ea:
         pop rbx
         retq
 
-fn_807ee:
+; a part of sound (named by where it lies; not read yet)
+sound_807ee:
         mov byte [rel d_80c16],0x0
         cmp byte [rel d_80c14],0x1
-        jz near fn_80567
+        jz near sound_80567
         cmp byte [rel d_80c14],0x2
-        jz near fn_8073a
+        jz near sound_8073a
         retq
 
 entry_00:
@@ -615,7 +624,8 @@ entry_00:
 L_8084a:
         retq
 
-fn_8084b:
+; a part of sound (named by where it lies; not read yet)
+sound_8084b:
         push rbx
         push r12
         push r13
@@ -742,9 +752,9 @@ L_8099c:
 L_809aa:
         mov rdi,r13
         xor edx,edx
-        call fn_8084b
+        call sound_8084b
         mov rdi,rax
-        call fn_80758
+        call sound_80758
         jmp near L_80ae3
 L_809c1:
         xor r12d,r12d
@@ -755,13 +765,13 @@ L_809cb:
         jz short L_809ea
         movzx esi,word [r13+0x2]
         mov rdx,r12
-        call fn_8084b
+        call sound_8084b
         mov r12,rax
         add r13,0x4
         jmp short L_809cb
 L_809ea:
         mov rdi,r12
-        call fn_80758
+        call sound_80758
         jmp near L_80ae3
 L_809f7:
         mov rdi,rbx
@@ -828,7 +838,7 @@ L_80ad3:
         push rcx
         rep movsb
         pop rdi
-        call fn_80758
+        call sound_80758
 L_80ae3:
         lea rdi,[rel d_80e84]
         call api_print
@@ -880,7 +890,7 @@ L_80b59:
         mov rcx,rbx
         rep movsb
         mov rdi,rbx
-        call fn_80758
+        call sound_80758
         jmp short L_80baa
 L_80b80:
         mov rdi,rsi
@@ -890,12 +900,12 @@ L_80b80:
         mov esi,0x1388
 L_80b94:
         xor edx,edx
-        call fn_8084b
+        call sound_8084b
         mov rdi,rax
-        call fn_80758
+        call sound_80758
         jmp short L_80baa
 L_80ba5:
-        call fn_807ee
+        call sound_807ee
 L_80baa:
         mov eax,0x1
         pop rbx
