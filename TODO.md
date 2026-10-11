@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.0.93 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.0.94 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -102,122 +102,99 @@ From the owner's account of 11 October 2026, not in the list before:
       - Where things stand: the seed has none of this (one memory, `load` takes code from
         anybody); the x86 kernel has page tables and the Sentinel.
 
-## The owner's list of 11 October 2026 (evening) - written down, to be put in order before anything is begun
+## The owner's list of 11 October 2026 (evening) - one task for each thing he named
 
-The owner: "all this goes into TODO; first we talk over what comes first and how each is to be done."
-Nothing below is begun. Claude's notes stand in brackets.
+The owner: "all this goes into TODO"; and, after seeing it written short: "before we begin, for each of the things I
+explained I shall tell you what we do." So every thing is a task of its own here, with a number to call it by. None is
+begun unless it says so. The order of the large pieces: the two faults of the desk; the desk first at the start;
+languages; NET; Blender. Claude's notes stand in square brackets.
 
-### A. The desk: so that it flows
 
-- [ ] **Faults seen by the owner** (these are faults, not wishes):
-      - the desk split in 4 or in 9 shows stripes and tears, as if lines of a refresh; [v3.0.93: mended as
-        read, to be seen by the owner]
-      - Studio and Interfacer sometimes lose parts of their window while they are moved. [v3.0.93: read,
-        three possible causes written down below; not mended]
-- [ ] **Drag and drop as it should be**: an icon taken hold of sticks to the mouse and goes with it.
-- [ ] **Windows**: resizing; snapping to an edge and to one another; Alt + Tab.
-- [ ] **The desk slides**: Shift held, an empty place of the desk pressed, and the desk is slid as on a
-      phone, in any direction - freely or by a grid. The desk without an end, with layers that move
-      at different speeds (parallax, as in games). An option, off unless wanted.
-- [ ] **Sliding** as a thing the interface can do at all (lists, pages, panels).
-- [ ] **Formats that help the interface**: XML, JSON, CSV read and written by the system and by PyTon.
-- [ ] **The desk first**: the system starts into the desk; who wants the shell goes in from the menu;
-      with no desk in the cabinet - the shell. Or: from the shell, the Windows key tapped twice goes
-      to the desk (twice, so that it is not done by chance). ["I am tired of typing desktop."]
-- [ ] **A loading screen**, and a **login screen**: the picture of the person from Socials, under it a
-      few icons - new notifications, new mail, new messages, new updates.
-- [ ] **Notifications**: a way for a program to say something to the person, and a place they gather.
-- [ ] **Icons of the state of the machine**: battery, Wi-Fi, Bluetooth - and whether each is truly
-      driven. [Battery is read since v3.0.65, seen in QEMU only; Wi-Fi and Bluetooth have no driver.]
-- [ ] **System programs out of the desk, into the menu**: copycat, calc, chronos, notepad, paint,
-      zipper need not stand on the desk; a place for them in the start menu.
+### A. The desk
+
+- [x] **T01. Stripes and tears when the desk is split in 4 or in 9** - as if lines of a refresh. [Mended in v3.0.93; the owner: "works, no stripes any more".]
+- [ ] **T02. Studio and Interfacer lose parts of their window while they are moved** - horizontal bands of the window missing; they come back when the window is let go; only while moving. [v3.0.94: mended as read, without QEMU - to be seen by the owner.]
+- [ ] **T03. More desks when the screen is split (multibox)** - split in 4 or 9 the owner sees one desk only and does not know how to start more. Wanted: a function of the system that starts a multibox - several desks, each in its part. [Today a part shows a running program's window; there is one desk, task 0.]
+- [ ] **T04. Drag and drop** - not sure it works as wanted: an icon taken hold of sticks to the mouse and goes with it.
+- [ ] **T05. Resizing of windows**
+- [ ] **T06. Snapping of windows** - to an edge, to one another.
+- [ ] **T07. Alt + Tab** - from window to window.
+- [ ] **T08. The interface can slide** - the system cannot slide anything yet (lists, pages, panels).
+- [ ] **T09. The desk slides** - Shift held, an empty place of the desk pressed, and the desk is slid as on a phone, in any direction.
+- [ ] **T10. The desk slides freely or by a grid** - a choice.
+- [ ] **T11. The desk without an end, with parallax** - as in games; an option that is on only if one wants it so.
+- [ ] **T12. XML** - a format that helps make the interface fluid.
+- [ ] **T13. JSON** - the same.
+- [ ] **T14. CSV** - the same.
+- [ ] **T15. The desk starts first** - "I am tired of typing desktop": the system starts into the desk; who needs the shell goes in from the menu; with no desk - the shell.
+- [ ] **T16. From the shell into the desk by the Windows key** - the other way: tapped twice, so that it is not done by chance.
+- [ ] **T17. A loading screen**
+- [ ] **T18. A login screen** - with the picture of the person from Socials.asmo; under it a few icons: new notifications, new mail, new messages, new updates.
+- [ ] **T19. Notifications** - the system supports them.
+- [ ] **T20. An icon for the battery** - none is seen; and is the battery kept in full? [Read since v3.0.65, seen in QEMU only.]
+- [ ] **T21. An icon for Wi-Fi** - none is seen; and is Wi-Fi kept in full? [No driver.]
+- [ ] **T22. An icon for Bluetooth** - none is seen; and is Bluetooth kept in full? [No driver.]
+- [ ] **T23. System programs in the start menu, not on the desk** - copycat need not be on the desk; calc, chronos, notepad, paint - system programs somewhere in the start menu.
 
 ### B. Languages
 
-- [ ] **Every language, as far as it can be done** - a list of them, and all kept.
-- [ ] **One file with everything the system writes on the screen**, so that the system is translated
-      by translating that file, not piece by piece. [Needs first: letters beyond ASCII and
-      Windows-1251 - the font object has 256 letters today; and every text of the kernel and of the
-      programs taken out of the code into that file, each with a name.]
+- [ ] **T24. Support for more languages laid in** - a list is made and every language is kept, as far as can be.
+- [ ] **T25. The first languages** - those most people speak, to cover more of the world now: Spanish, Russian, Mandarin, Hindi (beside English and Bulgarian).
+- [ ] **T26. One file with everything the system writes on the screen** - so that the system is translated by translating that file, not piece by piece. [Needs letters beyond the 256 of the font object.]
 
 ### C. The disks
 
-- [ ] **Governor mode** (the owner's idea, to be worked out): the system written on every disk of the
-      machine, one of them the governor - the leading one; each disk may carry its own version;
-      all share their space; when one disk fails there is always a NinuxOS on another, from which
-      the first is easily mended. [Beside it stand the backup pool of v3.0.25 and the table copy.]
+- [ ] **T27. Governor mode** - the system written on every disk; one is the governor, the leading one; each disk may have its own version of NinuxOS; all share their space; when one disk fails there is always a NinuxOS on another to mend it from. An idea still, to be worked out.
 
 ### D. Programs to make
 
-- [ ] **Ninazon** - shopping. **Nether** - second-hand things, as eBay.
-- [ ] **A video editor**; **a video player**.
-- [ ] **Games**: a sudoku for META; a clone of Airxonix; Chess; Solitaire.
-- [ ] **Asmodian Codex** - a place for ASMO objects and pieces of code, and for fetching packages,
-      as Python has packages. [The owner: a new function too - packages do not exist yet.]
-- [ ] **Holy Bible** as an ASMO program - "to hallow the space of the software"; who does not want it
-      hides it. [The owner thought of a question at installing whether to write it; the system has
-      no installing and no questions - to decide: there from the start and hidden by who wishes, or
-      fetched by its link-icon.]
-- [ ] **A cloud storage program.**
-- [ ] **A webcam**: is there a program, and can the camera be read at all? [No driver for USB video
-      today - to find out what it takes.]
-- [ ] **Blender ported**: the owner has the source of the oldest version there is; port it, then
-      climb version by version to the newest, so that the port is as sure as the original and the
-      old versions are kept. [The largest piece of the list by far: C and C++ with a windowing and
-      OpenGL layer under it. Wants: c2asm / c++2asm reading real C, not only the way of writing;
-      a 3D layer of META to stand where OpenGL stood; files where the cabinet is.]
+- [ ] **T28. Ninazon** - a program for shopping.
+- [ ] **T29. Nether** - a program for second-hand things, like eBay.
+- [ ] **T30. A video editor**
+- [ ] **T31. A video player**
+- [ ] **T32. A sudoku game for META**
+- [ ] **T33. A clone of Airxonix** - a game.
+- [ ] **T34. Chess** - a game.
+- [ ] **T35. Solitaire** - a game.
+- [ ] **T36. Blender ported** - the owner has the source of the oldest version there is; it is ported, then version after version is climbed to the newest - so that the port is as sure as the original, and the old versions are there in any case.
+- [ ] **T37. Asmodian Codex** - a program for ASMO objects or pieces of code, and for fetching packages (not begun), as Python has packages. A new function too.
+- [ ] **T38. Holy Bible** - an ASMO program, "just to be there"; who does not want it hides it; to hallow the space of the software. Perhaps asked at installing whether to write it. [The system has no installing and no questions: to decide how.]
+- [ ] **T39. A cloud storage program**
+- [ ] **T40. A webcam program** - is there one, and can the camera be read at all?
+- [ ] **T41. FTP** - the function.
+- [ ] **T42. A virtual private server** - the function.
 
-### E. Programs to mend or make anew
+### E. Programs to update or make anew
 
-- [ ] **Studio** and **Interfacer** - an update.
-- [ ] **PyNamp** - does not look like what was asked: the structure of Winamp. As it is, it is fine as
-      the built-in player; the menus, the whole interface and what Winamp does are to be carried
-      over so that it looks and works like it. [Its ways and layout, drawn anew - not its pictures.]
-- [ ] **Zipper** - today for the things of the system only (as the owner remembers it: system things
-      are kept packed and Zipper waits to unpack what is called for). Wanted beside it: a Zipper
-      that works on the person's own things. And among the system programs in the menu.
-- [ ] **Bags** - not as the owner pictured it: a menu at the right end of the taskbar, like the bags
-      of World of Warcraft - bags that open, can be sorted, things dropped into and out of them -
-      only here the things are programs and functional objects. To clear the desk with; to keep
-      programs under a password. As near to that system of bags as can be made.
-- [ ] **Notepad** - nearer to what Notepad++ does.
-- [ ] **An Explorer** that is walked forward and back with ease, as Windows Explorer is. [Over the
-      cabinet and its drawers, and over other systems' disks through lolz - there are no folders.]
-- [ ] **Mail** - an update.
-- [ ] **AIR - the AI relay** (Ask) - an update.
+- [ ] **T43. Studio - an update**
+- [ ] **T44. Interfacer - an update**
+- [ ] **T45. PyNamp like Winamp** - it looks nothing like what was asked - the structure of Winamp. As made it is fine for a built-in player; the menus, the whole interface and what Winamp does are carried over so that it looks and works like it.
+- [ ] **T46. Zipper for the person's own things** - today it works on the things of the system only (kept packed, Zipper loaded and waiting for what to unpack and hand over). A working Zipper for the user's things beside it.
+- [ ] **T47. Zipper among the system programs of the menu**
+- [ ] **T48. Bags like the bags of World of Warcraft** - not as pictured: a menu at the right of the taskbar; bags that open, are sorted, things dropped - here programs and functional objects. For clearing the desk; for programs kept under a password. As near a copy of WoW's inventory as can be.
+- [ ] **T49. Notepad nearer to Notepad++** - in what it does.
+- [ ] **T50. An Explorer** - walked forward and back with ease, as Windows Explorer on other systems.
+- [ ] **T51. Mail - an update**
+- [ ] **T52. AIR, the AI relay - an update**
 
 ### F. Formats
 
-- [ ] **PDF** read and shown.
-- [ ] **The file formats most in use** - a list to be made, each read (and which written).
+- [ ] **T53. PDF** - loaded and shown.
+- [ ] **T54. The file formats most in use** - supported.
 
-### G. NET, META and what goes between machines
+### G. NET, META, between machines
 
-- [ ] **Protocols** for: messages, comments, pictures, video / short video / advertisement, sound,
-      links.
-- [ ] **The link-icon**: nobody remembers links. A thing that can be fetched has an icon; the icon
-      is an object that knows where its thing is in NET or META and begins to fetch it. To have
-      something is to have its icon.
-- [ ] **FTP**; a **virtual private server**.
-- [ ] **The architecture of NET with no search field**: no domains, no hosts - the others are
-      machines with NinuxOS. Pages made with ease, NET objects put together. They go into the
-      **Dock socket**, the one thing shown to the outside: nothing deeper in the machine can be
-      reached, only what stands there is shared. [Dock and pin are written down above.]
-- [ ] **A part of the system kept for the upkeep of the infrastructure** - spoken of before; to talk
-      over how it is best done. [See the supercluster and pow-spc above.]
-- [ ] **Updating by itself**: from a server set for it, from other NinuxOS machines it is joined to,
-      from a stick (that way is known); security and quality updates apart.
-
-### What Claude asks before an order is made (to be answered in the talk)
-
-1. The two faults of A first? They are what is broken today; all else is new.
-2. The desk first at the start - a small change with a large effect on every day: before the rest?
-3. Languages: which five to begin with, and is Unicode (a font of more than 256 letters) taken
-   on now - everything translated stands on it.
-4. Ninazon, Nether, cloud storage, updating, the link-icon, the Codex: all wait for NET to exist
-   between two machines. Is NET the next large piece, before the programs that live on it?
-5. Blender: after the full PyTon and the dialects can carry real C, or begun early as the thing
-   that drives them?
+- [ ] **T55. A protocol for messages**
+- [ ] **T56. A protocol for comments**
+- [ ] **T57. A protocol for pictures**
+- [ ] **T58. A protocol for video, short video, advertisement**
+- [ ] **T59. A protocol for sound**
+- [ ] **T60. A protocol for links**
+- [ ] **T61. The link-icon object** - fetching an ASMO object from NET or META by an icon: if something can be fetched, one need not remember links - only have its icon, which knows where it is and begins to fetch it.
+- [ ] **T62. Patching and updating by itself** - from a set server, from other NinuxOS machines, from a stick (known); security and quality updates.
+- [ ] **T63. The architecture of NET with no search field** - no domains and hosts - the others are machines with NinuxOS; pages made with ease, NET objects put together.
+- [ ] **T64. The Dock socket** - NET objects go into it; it alone is exposed; nothing deeper in the machine can be entered; only what is there can be shared in NET.
+- [ ] **T65. A part of the system kept for the upkeep of the infrastructure** - spoken of before; to talk over how best.
 
 ## Asked on 11 October 2026, after the owner tried Desk2 on the test machine
 
@@ -474,7 +451,8 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
-- [ ] **v3.0.93** **The first of the two faults of the desk: the stripes when the screen is split in 4 or 9.** *Written, not seen* - for the owner to try on the stick ("All at once: 4 / 9" in the menus of Desk2). The cause, read in kernel/New.kasm: 25 times a second `split_show` painted every part dark **on the screen itself** and then drew the program's picture over the dark; whenever the screen was shown between the two, the dark was seen - stripes and tears. Now the parts are put together in memory (`split_back`, as large as the screen, taken when the screen is split and given back when it is whole again) and the finished picture goes to the screen in one copy; with no memory for it, it draws as before. The kernel grew by 160 bytes, all in the code written after the recovery; it assembles to the same bytes with pyton/asm.py and with NASM. **The second fault - Studio and Interfacer losing parts of their window while they are moved - is read, not mended.** What was found: (1) the windows are painted straight onto the screen from the bottom up (the desk first, then every window over it: `mux_paint`), so while a large window is moved the desk shows through for a moment where the window is about to be drawn - the same kind of fault as the stripes, in the heart of the drawing of windows; (2) a repainting of more than 131072 dots is cut into bands of 32 lines handed to the other cores (`mux_repaint`, `cores_do`), and only large windows take that road - Studio and Interfacer are the large ones; (3) in the top and bottom 12 lines of a window a dot of the colour 0x010102 is not drawn (that is how the corners are rounded), so a program that paints that very colour there loses those dots. Which of the three the owner sees cannot be told by reading. **Asked of the owner**: do the lost parts come back when the window is let go, or stay lost until the program draws again? is it bands across the window, or its edges? and may Claude start the system in QEMU to see it (the mending of (1) puts a memory between the windows and the screen - in the middle of what draws everything, not to be done blind).
+- [ ] **v3.0.94** **The second fault of the desk: large windows losing bands while they are moved.** *Written without QEMU, as the owner asked; not seen* - for him to try (move Studio and Interfacer about). The owner's answer settled which cause it was: horizontal bands of the window missing, only while moving, back when it is let go. `mux_paint` drew straight onto the screen from the bottom up - the desk, then each window over it - and a repainting of more than 131072 dots is cut into bands of 32 lines done by several cores at once; while a large window was dragged the screen was shown again and again with some bands still holding only the desk. Now the windows are put together in memory as large as the screen (`paint_back`, taken once when the desk starts) and each band, when it is done, goes to the screen in one copy (`paint_done`): the screen never holds a half-made band. Four places of the recovered code changed, each for a piece of the same length (three that said "the screen" say `paint_to`; the end of `mux_paint` calls `paint_done`), so nothing moved - every name of the extension lies where it lay, and the plain kernel is still the 220000 bytes of v2.9.59. The new code is at the end, in kernel/New.kasm (288 bytes). With no memory for it everything draws as before. It assembles to the same bytes with pyton/asm.py and NASM. **The first fault (v3.0.93) the owner has seen mended**: the screen split in 4 and 9 has no stripes. **New from him**: split, he sees one desk only - wanted is a function that starts a multibox of several desks (T03 in his list). **And the list itself is written anew**: one task for each thing he named, numbered T01 to T69, since he will say for each what is to be done.
+- [x] **v3.0.93** **The first of the two faults of the desk: the stripes when the screen is split in 4 or 9.** *Written, not seen* - for the owner to try on the stick ("All at once: 4 / 9" in the menus of Desk2). The cause, read in kernel/New.kasm: 25 times a second `split_show` painted every part dark **on the screen itself** and then drew the program's picture over the dark; whenever the screen was shown between the two, the dark was seen - stripes and tears. Now the parts are put together in memory (`split_back`, as large as the screen, taken when the screen is split and given back when it is whole again) and the finished picture goes to the screen in one copy; with no memory for it, it draws as before. The kernel grew by 160 bytes, all in the code written after the recovery; it assembles to the same bytes with pyton/asm.py and with NASM. **The second fault - Studio and Interfacer losing parts of their window while they are moved - is read, not mended.** What was found: (1) the windows are painted straight onto the screen from the bottom up (the desk first, then every window over it: `mux_paint`), so while a large window is moved the desk shows through for a moment where the window is about to be drawn - the same kind of fault as the stripes, in the heart of the drawing of windows; (2) a repainting of more than 131072 dots is cut into bands of 32 lines handed to the other cores (`mux_repaint`, `cores_do`), and only large windows take that road - Studio and Interfacer are the large ones; (3) in the top and bottom 12 lines of a window a dot of the colour 0x010102 is not drawn (that is how the corners are rounded), so a program that paints that very colour there loses those dots. Which of the three the owner sees cannot be told by reading. **Asked of the owner**: do the lost parts come back when the window is let go, or stay lost until the program draws again? is it bands across the window, or its edges? and may Claude start the system in QEMU to see it (the mending of (1) puts a memory between the windows and the screen - in the middle of what draws everything, not to be done blind).
 - **The order the owner gave for his list of 11 October 2026** (the evening): the two faults of the desk; then the desk first at the start; then languages - beginning with those most people speak: Spanish, Russian, Mandarin, Hindi (beside English and Bulgarian); then NET; then Blender.
 - [x] **v3.0.92** **Trainman, begun** (the owner: "as you wrote it and as we spoke of it - we begin to write it"). **kernel/seed/Trainman.asmo** - the conductor of memory, in low PyTon, compiled with the seed (a source may now name others compiled with it: a line `# with: FILE`), so the same on every machine. At the start it takes all the memory the seed has for what comes later and fills it with one letter; from then on memory is a row of banks end to end - `[mark][length][owner][kind][ticket][seal]` ... `[length][end mark]` - and nothing gets a byte any other way. Its five words: `tm_give` (a bank: owner, bytes, kind, ticket, and the very place if one is wanted), `tm_take`, `tm_hand` (handed over, never shared), `tm_lock` (a bank of code closed), `tm_whose`; and `tm_leave` / `tm_end_call` - every bank of an owner, or those with a ticket to the end of the call, come back. What is decided stands in three numbers beside it (a reserve never given: 4096 bytes; a passenger's share: 3/4 of what is left). A bank given is cleared, a bank that comes back is filled with the letter again and joined to free neighbours. **What it finds out**: a head written over (the seal does not match), an end written over (the owner ran past his bank - it says which owner), and writing into memory nobody has (the letter is gone) - when the row is walked (`check`) and, for the last, before a bank is given. **The seed (0.3) stands on it**: `load` asks Trainman for the bank the object was made for and locks it as code; `room` says the largest bank and what the next passenger may take; new words `banks` (the whole memory, bank by bank: whose, what, until when), `check`, `drop NAME` (an object that came later leaves, its bank is nobody's again) and `trainman` - the conductor tried: three banks given, one handed over, a passenger asking for everything refused, a call ended, then two faults made on purpose (a write past the end of a bank, a write into memory nobody has) and both found and named. **Proved**: that trial and `banks` / `check` are part of what every machine must say byte for byte like the walk here - **all 27 targets** (`python test/seed/run_seed.py`; the two AVRs say Trainman has no memory to give there); and with real passengers (`python test/objects/run_objects.py`): on 25 targets the objects sent lie each in a locked bank of code with its own owner, `check` finds no fault, `drop` gives the bank back. The full PyTon still passes on all 27. **What it is not yet, said plainly**: it finds out, it does not prevent - on these machines nothing stops code from writing outside its bank, or over a head and its seal together if it knows how; preventing is the page tables of the processor (the next step, where there are any) or a language that cannot make an address. It holds the memory given for objects (256 KB; 32 KB on the Cortex-M3), not yet every byte of the machine - the seed's own memory and stack are outside it. The filling is done at the start, not in the background. A program cannot yet ask the conductor for a bank itself (objects carry their memory inside their one bank; a way from an object to the conductor is the relay, still to be thought out), so the tickets `to the end of the call` and `of the program` are tried by the trial only. The x86 kernel does not know Trainman.
 - [x] **v3.0.91** **Objects that come later** (the owner's order, point 3, its second half - with it point 3 is done). An object need no longer be a function inside the seed's source: a program is compiled **by itself** into an object, **sent to a running machine through its serial line**, joins the cabinet and is called like the others. `python pyton/py2many.py prog.py --target NAME --object NAME --at PLACE [--full]`. How: the seed (0.2) has two new words - **`room`** says where an object that comes now is to lie and how much is free, **`load`** takes it (two hex letters a byte, a full stop after the last), checks its head (made for this word, this place, fits), clears the memory it asks for and puts it into the cabinet. The object (pyton/many/base.py, `pack_object`): 8 bytes `OMSA`, the word, the order of bytes, the version; 8 words - where it lies, its bytes, its bytes with its memory, its socket, its name, type, META, DATA; then code and texts. **It carries all it needs** (the owner's rule: sent, it runs): the machine's console, the whole of full_rt.py if it is full PyTon, its own heap; it uses nothing of the seed but the stack it is called on. Its DATA is its own source - `show NAME` on the machine shows what it is made of (open by presumption). It has `socket(text)` where a program has `main()`; a program of the full PyTon made an object runs anew at every call, all its memory given back, and `arg` is the text typed after its name. **Proved** (`python test/objects/run_objects.py`, test/objects/RESULTS.md): on each machine the seed is asked `room`, three objects are compiled for the places it names - hi (low PyTon), greet (full PyTon, with `arg`) and first (one of everything, up to 73 KB) - sent, listed, called twice and shown; what each says is byte for byte what its steps say walked here. **25 of the 27 targets take all three**; the Cortex-M3 takes hi only (its board has 64 KB of memory, the seed keeps 32 KB for objects and a full-PyTon object wants 60); the two AVRs take none and say so - an AVR runs code from its flash only. The seed and the full PyTon still pass on all 27. **What it is not, said plainly**: an object is made for one place - it is not moved (so it is compiled after `room` is asked; a relay that asks and compiles is how a person would not notice); nothing checks who sent it (the Sentinel of the x86 kernel has no like here yet); an object that fails stops the machine instead of coming back to the shell; the cabinet holds 16; nothing is kept when the machine is switched off (no disk in the seed); a real processor wants its cache of instructions emptied after code is written (QEMU does not); two consoles of QEMU lose or stall on much sent at once (Xtensa's, m68k's Goldfish) and SuperH's keeps 16 letters, so the test sends to them a little at a time. And this object is not yet the ASMO v4 of the x86 system: the same idea and the same four letters, a smaller head.

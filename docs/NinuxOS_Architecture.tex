@@ -1,4 +1,4 @@
-% NinuxOS_Architecture.tex - the system and the files of the project, as of v3.0.93.
+% NinuxOS_Architecture.tex - the system and the files of the project, as of v3.0.94.
 % Written anew on 10 October 2026 from the running system and its disk image; the old
 % document was lost with the disk.   pdflatex NinuxOS_Architecture.tex  (twice, for the contents)
 \documentclass[11pt,a4paper]{article}
@@ -16,7 +16,7 @@
 \setlist{itemsep=2pt,topsep=4pt}
 
 \title{NinuxOS\\[4pt]\large Architecture of the system and of the project\\[2pt]
-\normalsize project version 3.0.93 \quad (the system on the disk: the v2.9.59 kernel)}
+\normalsize project version 3.0.94 \quad (the system on the disk: the v2.9.59 kernel)}
 \author{}
 \date{10 October 2026}
 
@@ -426,6 +426,12 @@ The \emph{multiplexer} runs the programs of the desktop in windows, each with it
 time slices; the desktop is task 0. By default the programs take turns on the first processor core
 (\cmd{cores all} lets them run on every core). Shared work --- drawing windows, the SUB-GPU,
 Photon --- is spread over all cores.
+
+From v3.0.94 the windows are not painted onto the screen itself. \texttt{mux\_paint} puts them
+together, from the desk up, in memory as large as the screen (\texttt{paint\_back}), and when a
+band of lines is done \texttt{paint\_done} copies it to the screen whole. Before, a large window
+that was dragged showed bands of the desk through it: the bands of 32 lines are painted by several
+cores, and the screen was shown while some held only the desk.
 
 \subsection{The screen split (v3.0.32)}
 

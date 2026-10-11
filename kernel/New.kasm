@@ -118,6 +118,7 @@ mux_begin:                              ; the desktop starts. Stands for: call m
         jmp near mux_begin_rest         ; the table of tasks is not wiped
 
 mux_order:                              ; the order of the windows, from the bottom. Stands for:
+        call paint_ready                ; (v3.0.94: and the memory the windows are put together in)
         cmp byte [rel mux_again],0x0    ;   one window, the desktop's
         jnz short mux_order_under
         mov qword [rel mux_order_count],0x1
@@ -764,6 +765,7 @@ split_service:                          ; stands for the end of the programs fun
         jne split_service_on
         mov [rel screen_memory],rax
 split_service_on:
+        call paint_aim                  ; (v3.0.94: if mux_paint draws on its screen, that is the memory now)
         mov eax,0x2
         cmp rbx,0x4
         je split_service_side
@@ -818,6 +820,7 @@ split_off_free:
         mov qword [rel split_back],0x0
         call mem_free
 split_off_whole:
+        call paint_aim                  ; (v3.0.94)
         xor edi,edi                     ; everything is drawn again
         xor esi,esi
         mov rdx,[rel mux_screen_width]
@@ -1176,6 +1179,94 @@ split_shown:
 split_back:                             ; v3.0.93: memory the parts are put together in (0: none)
         dq 0
 split_target:                           ; where split_fill and split_part draw now
+        dq 0
+
+; ---- v3.0.94: windows are put together in memory, then shown -----------------------------------
+; The owner saw Studio and Interfacer lose parts of their window while they were moved: horizontal
+; bands of the window missing, back again when the window was let go. The cause: mux_paint drew
+; straight onto the screen from the bottom up - the desk first, then every window over it - and a
+; large repainting is cut into bands of 32 lines done by several cores at once. While a large
+; window was dragged, the screen was shown again and again with some bands still holding only the
+; desk. Now mux_paint draws into memory as large as the screen (paint_back; its three places that
+; said "the screen" say paint_to) and when a band is done, paint_done copies it to the screen in one
+; go: the screen never holds a half-made band. With no memory for it, everything is as before.
+paint_ready:                            ; at the start of the desk: the memory, as large as the screen
+        mov rdi,[rel mux_screen_line_bytes]
+        imul rdi,[rel mux_screen_height]
+        cmp rdi,[rel paint_size]
+        je short paint_aim
+        push rdi
+        mov rdi,[rel paint_back]
+        test rdi,rdi
+        jz short paint_ready_new
+        mov qword [rel paint_back],0x0
+        mov qword [rel paint_size],0x0
+        call mem_free
+paint_ready_new:
+        mov rdi,[rsp]
+        call api_memory
+        pop rdi
+        mov [rel paint_back],rax
+        test rax,rax
+        jz short paint_aim
+        mov [rel paint_size],rdi
+        mov rcx,rdi
+        shr rcx,0x3
+        mov rdi,rax
+        xor eax,eax
+        cld
+        rep stosq
+paint_aim:                              ; where mux_paint draws: the memory, or the screen itself if there is none
+        mov rax,[rel paint_back]
+        test rax,rax
+        jnz short paint_aim_set
+        mov rax,[rel mux_screen]
+paint_aim_set:
+        mov [rel paint_to],rax
+        retq
+
+paint_done:                             ; the end of mux_paint. Stands for: add rsp,0x10 / pop r15
+        mov rsi,[rel paint_to]          ; on the stack: the way back, the first line, the line after the last
+        mov rdi,[rel mux_screen]
+        cmp rsi,rdi
+        je short paint_done_out
+        mov r8,[rsp+0x8]
+        mov r9,[rsp+0x10]
+        mov r10,[rel d_56578]           ; the left edge of what was painted, and its right edge
+        mov r11,[rel d_56588]
+        sub r11,r10
+        jle short paint_done_out
+        mov rax,[rel mux_screen_line_bytes]
+        imul rax,r8
+        lea rax,[rax+r10*4]
+        add rsi,rax
+        add rdi,rax
+        cld
+paint_done_line:
+        cmp r8,r9
+        jge short paint_done_out
+        mov rax,rsi
+        mov rdx,rdi
+        mov rcx,r11
+        rep movsd
+        mov rsi,rax
+        mov rdi,rdx
+        add rsi,[rel mux_screen_line_bytes]
+        add rdi,[rel mux_screen_line_bytes]
+        inc r8
+        jmp short paint_done_line
+paint_done_out:
+        pop rax
+        add rsp,0x10
+        pop r15
+        jmp rax
+
+        align 8, db 0
+paint_back:
+        dq 0
+paint_size:
+        dq 0
+paint_to:
         dq 0
 
 ; ---- v3.0.28: `desk NAME` - another object as the desktop -----------------------------------

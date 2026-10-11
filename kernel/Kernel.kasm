@@ -20076,7 +20076,11 @@ L_54741:
         mov rdi,r13
         imul rdi,[rel mux_screen_line_bytes]
         lea rdi,[rdi+r12*4]
+%ifdef PLAIN_KERNEL
         add rdi,[rel mux_screen]
+%else
+        add rdi,[rel paint_to]          ; v3.0.94: into memory first, not onto the screen (the same 7 bytes)
+%endif
         mov rcx,r14
         sub rcx,r12
         rep movsd
@@ -20169,7 +20173,11 @@ L_5488f:
         mov rdi,r13
         imul rdi,[rel mux_screen_line_bytes]
         lea rdi,[rdi+r12*4]
+%ifdef PLAIN_KERNEL
         add rdi,[rel mux_screen]
+%else
+        add rdi,[rel paint_to]          ; v3.0.94: into memory first, not onto the screen (the same 7 bytes)
+%endif
         cmp qword [rel d_54798],0xffffffffffffffff
         jz short L_54909
         cmp qword [rbx+0xa0],0x3
@@ -20270,7 +20278,11 @@ L_549f5:
         mov rdi,r13
         imul rdi,[rel mux_screen_line_bytes]
         lea rdi,[rdi+r12*4]
+%ifdef PLAIN_KERNEL
         add rdi,[rel mux_screen]
+%else
+        add rdi,[rel paint_to]          ; v3.0.94: into memory first, not onto the screen (the same 7 bytes)
+%endif
         mov rcx,r14
         sub rcx,r12
         rep movsd
@@ -20278,8 +20290,13 @@ L_549f5:
         jmp short L_549f5
 
 L_54a30:
+%ifdef PLAIN_KERNEL
         add rsp,0x10
         pop r15
+%else
+        call near paint_done            ; v3.0.94: what was put together goes to the screen (the same 6 bytes)
+        nop
+%endif
         pop r14
         pop r13
         pop r12

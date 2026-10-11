@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.0.94** (11 October 2026)
+  - Windows are put together in memory and shown band by band whole: large windows (Studio, Interfacer) no longer show bands of the desk through them while moved - written without QEMU, to be seen. The split screen's stripes are seen gone. The owner's list in TODO is one numbered task for each thing (T01 - T69).
 - **v3.0.93** (11 October 2026)
   - The screen split in 4 or 9: the parts are put together in memory and shown in one copy - no more painting dark on the screen under every picture 25 times a second (the stripes the owner saw). Not seen yet. The fault of large windows losing parts while moved is read (three possible causes, in TODO), not mended.
 - **v3.0.92** (11 October 2026)
