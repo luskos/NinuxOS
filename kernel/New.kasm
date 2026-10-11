@@ -720,6 +720,8 @@ api_guard_says:
 ; not reach the programs meanwhile: split_step takes them.
 ;   programs function, number 0x0F: rsi = 0 whole, 4 or 9 parts
 split_service:                          ; stands for the end of the programs function: "no such number: -1"
+        cmp rdi,0x10                    ; v3.0.69: how full the battery is
+        je near battery_service
         cmp rdi,0xf
         jne split_service_no
         cmp byte [rel mux_on],0x0
@@ -805,6 +807,15 @@ split_off_not:
         retq
 
 split_step:                             ; stands for: call mux_input (keys and the mouse, once round the loop)
+        mov rax,[rel clock_ticks]       ; v3.0.69: once a minute the battery is asked
+        cmp rax,[rel battery_next]
+        jc split_step_go
+        add rax,6000
+        mov [rel battery_next],rax
+        cmp byte [rel battery_off],0x0
+        jnz split_step_go
+        call battery_refresh
+split_step_go:
         cmp byte [rel split_parts],0x0
         jz near mux_input
         push rbx
@@ -2706,59 +2717,149 @@ wifi_command:                           ; v3.0.66: which Wi-Fi card (the object 
 
 hw_run:                                 ; r12 = what was asked; acpi_dsdt is found already
         mov [rel hw_text],r12
-        mov rax,[rel acpi_dsdt]
-        mov [rel hw_tabs],rax
-        mov qword [rel hw_tabn],0x1
-        mov rbx,[rel d_60b38]
-        test rbx,rbx
-        jz near hw_run_have
-        mov edi,[rbx+0x10]
-        mov r14d,0x4
-        cmp byte [rbx+0xf],0x2
-        jc hw_run_tables
-        mov rax,[rbx+0x18]
-        test rax,rax
-        jz hw_run_tables
-        mov rcx,0x100000000
-        cmp rax,rcx
-        jnc hw_run_tables
-        mov rdi,rax
-        mov r14d,0x8
-hw_run_tables:
-        test rdi,rdi
-        jz near hw_run_have
-        mov ecx,[rdi+0x4]
-        lea r13,[rdi+rcx]
-        lea rbx,[rdi+36]
-hw_run_next:
-        lea rax,[rbx+r14]
-        cmp rax,r13
-        ja hw_run_have
-        mov rax,[rbx]
-        cmp r14d,0x8
-        jz hw_run_one
-        mov eax,eax
-hw_run_one:
-        add rbx,r14
-        test rax,rax
-        jz hw_run_next
-        mov rcx,0x100000000
-        cmp rax,rcx
-        jnc hw_run_next
-        cmp dword [rax],0x54445353      ; 'SSDT'
-        jnz hw_run_next
-        mov rcx,[rel hw_tabn]
-        cmp rcx,32
-        jnc hw_run_have
-        lea rdx,[rel hw_tabs]
-        mov [rdx+rcx*8],rax
-        inc qword [rel hw_tabn]
-        jmp hw_run_next
-hw_run_have:
+        call hw_tables
         lea rdi,[rel hw_object]
         mov rsi,[rel hw_text]
         call hw_call
         jmp near L_0b044
+
+hw_tables:                              ; the list of tables the object acpi reads: the DSDT, then every SSDT. Made once.
+        cmp qword [rel hw_tabn],0x0
+        jnz near hw_tables_done
+        push rbx
+        push r13
+        push r14
+        mov rax,[rel acpi_dsdt]
+        test rax,rax
+        jnz hw_tables_first
+        call hw_dsdt
+        test rax,rax
+        jz near hw_tables_out
+        mov [rel acpi_dsdt],rax
+        mov ecx,[rax+0x4]
+        mov [rel acpi_len],rcx
+hw_tables_first:
+        mov [rel hw_tabs],rax
+        mov qword [rel hw_tabn],0x1
+        mov rbx,[rel d_60b38]
+        test rbx,rbx
+        jz near hw_tables_out
+        mov edi,[rbx+0x10]
+        mov r14d,0x4
+        cmp byte [rbx+0xf],0x2
+        jc hw_tables_list
+        mov rax,[rbx+0x18]
+        test rax,rax
+        jz hw_tables_list
+        mov rcx,0x100000000
+        cmp rax,rcx
+        jnc hw_tables_list
+        mov rdi,rax
+        mov r14d,0x8
+hw_tables_list:
+        test rdi,rdi
+        jz near hw_tables_out
+        mov ecx,[rdi+0x4]
+        lea r13,[rdi+rcx]
+        lea rbx,[rdi+36]
+hw_tables_next:
+        lea rax,[rbx+r14]
+        cmp rax,r13
+        ja hw_tables_out
+        mov rax,[rbx]
+        cmp r14d,0x8
+        jz hw_tables_one
+        mov eax,eax
+hw_tables_one:
+        add rbx,r14
+        test rax,rax
+        jz hw_tables_next
+        mov rcx,0x100000000
+        cmp rax,rcx
+        jnc hw_tables_next
+        cmp dword [rax],0x54445353      ; 'SSDT'
+        jnz hw_tables_next
+        mov rcx,[rel hw_tabn]
+        cmp rcx,32
+        jnc hw_tables_out
+        lea rdx,[rel hw_tabs]
+        mov [rdx+rcx*8],rax
+        inc qword [rel hw_tabn]
+        jmp hw_tables_next
+hw_tables_out:
+        pop r14
+        pop r13
+        pop rbx
+hw_tables_done:
+        retq
+hw_dsdt:                                ; rax = where the DSDT is, 0: none
+        mov edi,0x50434146              ; 'FACP' names it
+        call acpi_table
+        test rax,rax
+        jz hw_dsdt_no
+        mov r8d,[rax+0x28]
+        cmp dword [rax+0x4],0x94
+        jc hw_dsdt_have
+        mov rdx,[rax+0x8c]
+        test rdx,rdx
+        jz hw_dsdt_have
+        mov r9,0x100000000
+        cmp rdx,r9
+        jnc hw_dsdt_have
+        mov r8,rdx
+hw_dsdt_have:
+        test r8,r8
+        jz hw_dsdt_no
+        cmp dword [r8],0x54445344       ; 'DSDT'
+        jnz hw_dsdt_no
+        mov rax,r8
+        retq
+hw_dsdt_no:
+        xor eax,eax
+        retq
+
+; v3.0.69: how full the battery is, for the desk. Once a minute, between two turns of the
+; programs, the object acpi is asked "battery brief"; it hands the answer back through
+; hw_service 22, and a program reads it with the programs function, number 0x10.
+battery_refresh:
+        push rbx
+        mov rax,cr3
+        push rax
+        mov eax,0x18000                 ; (under the kernel's own page tables, as the shell would ask)
+        mov cr3,rax
+        call hw_tables
+        cmp qword [rel hw_tabn],0x0
+        jz battery_refresh_none
+        lea rdi,[rel hw_object]
+        lea rsi,[rel battery_brief]
+        call hw_call
+        test eax,eax
+        jnz battery_refresh_done
+battery_refresh_none:
+        mov byte [rel battery_off],0x1
+battery_refresh_done:
+        pop rax
+        mov cr3,rax
+        pop rbx
+        retq
+hw_battery:                             ; 22: a = per cent (-1: no battery), b = its state
+        mov rax,-1
+        test rsi,rsi
+        js hw_battery_none
+        movzx eax,sil
+        shl rdx,8
+        or rax,rdx
+        mov [rel battery_now],rax
+        xor eax,eax
+        retq
+hw_battery_none:
+        mov [rel battery_now],rax
+        mov byte [rel battery_off],0x1  ; a machine without one is not asked again
+        xor eax,eax
+        retq
+battery_service:                        ; the programs function, number 0x10
+        mov rax,[rel battery_now]
+        retq
 
 hw_call:                                ; rdi = the name of an object, rsi = what is asked of it: the kernel runs it
         push rbx                        ;   itself, in ring 0, with the table that has hw_service. eax = 0: not run
@@ -2854,7 +2955,7 @@ lolz_files_same:
         retq
 
 hw_service:
-        cmp rdi,21
+        cmp rdi,22
         ja hw_nothing
         lea rax,[rel hw_jumps]
         jmp [rax+rdi*8]
@@ -3070,7 +3171,7 @@ hw_jumps:
         dq hw_count, hw_length, hw_byte, hw_port_in, hw_port_out, hw_mem_in, hw_mem_out
         dq hw_pci_in, hw_pci_out, hw_ec_in, hw_ec_out, hw_wait, hw_letter
         dq hw_disk, hw_disk_byte, hw_out_begin, hw_out_add, hw_out_zero, hw_out_save
-        dq hw_out_byte, hw_cwd_byte, hw_cwd_set
+        dq hw_out_byte, hw_cwd_byte, hw_cwd_set, hw_battery
 hw_table:
         times 44 dq 0
 hw_tabs:
@@ -3087,6 +3188,15 @@ hw_rsp:
         dq 0
 hw_object:
         db 'acpi', 0
+battery_brief:
+        db 'battery brief', 0
+battery_off:
+        db 0
+        align 8, db 0
+battery_now:
+        dq -1
+battery_next:
+        dq 0
 battery_word:
         db 'battery', 0
 wifi_word:

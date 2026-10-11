@@ -79,7 +79,7 @@ SYSTEM = {
     'cabinet_top': ('', 'i'), 'drawer_first': ('i', 'i'), 'drawer_count': ('i', 'i'),
     'ob_flags': ('i', 'i'), 'ob_state': ('i', 'i'), 'open_with': ('sss', 'i'),
     'save_object': ('sss', 'i'), 'data_len': ('s', 'i'), 'data_code': ('si', 'i'),
-    'hw': ('iiii', 'i'), 'hw_text': ('is', 'i'),          # v3.0.65: the machine itself - only for a part of the system the kernel runs in ring 0
+    'hw': ('iiii', 'i'), 'hw_text': ('is', 'i'), 'battery': ('', 'i'),          # v3.0.65: the machine itself - only for a part of the system the kernel runs in ring 0
     'text_big': ('iisii', 'n'), 'split': ('i', 'i'), 'ob_call_on': ('sssi', 'i'), 'ob_text': ('ss', 's'),
     'task_name': ('i', 's'), 'task_focus': ('i', 'n'), 'tasks_changes': ('', 'i'), 'task_focused': ('', 'i'),
 }

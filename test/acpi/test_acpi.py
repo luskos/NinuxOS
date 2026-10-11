@@ -189,6 +189,9 @@ def say(words, tables, ec=None, pci=None):
         if what == 10:
             ec[a] = b
             return 0
+        if what == 22:
+            lines.append('brief %d %d' % (a, b))
+            return 0
         if what == 7 and pci is not None:
             return pci.get(a, 0xFFFFFFFF if (a & 0xFF) == 0 else 0)
         if what in (3, 5, 7):
@@ -240,6 +243,7 @@ def main():
     check('wifi', ['Intel Wireless-AC 8265 (8086:24FD) at PCI 3.0.0', 'iwlwifi-8265'],
           pci={0: 0x12348086, 8: 0x06000000, 12: 0, (3 << 16): 0x24FD8086, (3 << 16) | 8: 0x02800078, (3 << 16) | 12: 0})
     check('wifi', ['No Wi-Fi card answers'], pci={})
+    check('battery brief', ['brief 73 130'])                                 # 73 %, charging (2), on the mains (128)
     print('%d wrong' % bad)
     return 1 if bad else 0
 

@@ -1,0 +1,14 @@
+# q_v3_battery_desk.txt - v3.0.69: `battery` asked twice (the tables are read once), then the desk: the number on its taskbar
+qemu -smp 2 -m 512M -acpitable file=test/acpi/battery.aml
+waitlog [chain] the system started 90
+wait 1
+type battery
+wait 10
+type battery
+wait 6
+type acpi run \_SB.BAT0._BST
+wait 6
+snap k01_twice
+type desk2
+wait 14
+snap k02_desk

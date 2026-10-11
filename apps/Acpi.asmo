@@ -26,12 +26,23 @@
 # the kernel calls.
 
 
+READY = 0           # the tables are read and the tree of names is made only the first time: the object stays in memory
+
+
 def main():
-    global G_ERR
+    global G_ERR, READY, G_RET, G_BRK, G_DEPTH, G_STEPS
     what = _asked()
-    _load()
+    if READY == 0:
+        _load()
+        READY = 1
+    G_RET = None
+    G_BRK = 0
+    G_DEPTH = 0
+    G_STEPS = 0
     try:
-        if what == "battery":
+        if what == "battery brief":
+            _brief()
+        elif what == "battery":
             _battery()
         elif what == "dump":
             _dump()
@@ -1929,4 +1940,40 @@ def _wifi():
         print("No Wi-Fi card answers on the PCI bus (one on USB would not be seen here).")
     print("NinuxOS has no driver for Wi-Fi yet: it wants that firmware carried as an object, the card's own")
     print("commands, the 802.11 frames, and joining a network (WPA2). The wired network and a phone on USB work.")
+
+
+def _brief():
+    """for the desk's taskbar: the first battery that is there - per cent and state - handed to the kernel"""
+    global G_ERR
+    pct = -1
+    state = 0
+    try:
+        for ec in _devices(0x090CD041, "PNP0C09"):
+            _method(ec, "_REG", [[1, 3], [1, 1]])
+        for b in _devices(0x0A0CD041, "PNP0C0A"):
+            sta = _method(b, "_STA", [])
+            if sta is not None and (_int(sta) & 16) == 0:
+                continue
+            full = 0
+            info = _method(b, "_BIX", [])
+            if info is not None and info[0] == 4:
+                full = _int(_elem(info, 3))
+            else:
+                full = _int(_elem(_method(b, "_BIF", []), 2))
+            now = _method(b, "_BST", [])
+            left = _int(_elem(now, 2))
+            if full > 0 and full < 0x7FFFFFFF and left < 0x7FFFFFFF:
+                pct = left * 100 // full
+                if pct > 100:
+                    pct = 100
+                state = _int(_elem(now, 0)) & 7
+                break
+        if pct >= 0:
+            for a in _devices(-1, "ACPI0003"):
+                v = _method(a, "_PSR", [])
+                if v is not None and _int(v) != 0:
+                    state = state | 128
+    except ValueError:
+        pct = -1
+    hw(22, pct, state, 0)
 

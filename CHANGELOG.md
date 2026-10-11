@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.0.69** (11 October 2026)
+  - The battery's per cent on Desk2's taskbar: battery() for programs, the kernel asks the object acpi once a minute; the object keeps its tables between calls.
 - **v3.0.68** (11 October 2026)
   - The object lolz reads exFAT and ext2/3/4 too; `files get *`; `kasm` lists six suits; the heading of `files` on a partition.
 - **v3.0.67** (11 October 2026)

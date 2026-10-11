@@ -227,8 +227,20 @@ def _icon(n):
 
 def _clock():
     t = system("time")
-    fill_round(sw - 176, sh - TB + 5, 168, 24, 0x33305A, 8)
-    text(sw - 92 - len(t) * 4, sh - TB + 9, t, 0xFFFFFF)
+    fill_round(sw - 168, sh - TB + 5, 160, 24, 0x33305A, 8)
+    text(sw - 88 - len(t) * 4, sh - TB + 9, t, 0xFFFFFF)
+    b = battery()                               # v3.0.69: how full the battery is, between the desktops and the clock
+    if b >= 0:
+        pct = b & 255
+        st = b >> 8
+        s = str(pct) + "%"
+        c = 0x00D6B4
+        if st & 2:
+            s = s + "+"
+        elif pct < 15:
+            c = 0xFF5C5C
+        fill(sw - 214, sh - TB + 5, 42, 24, 0x1C1A32)
+        text(sw - 172 - len(s) * 8, sh - TB + 9, s, c)
 
 
 def _taskbar():

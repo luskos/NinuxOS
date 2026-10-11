@@ -34,6 +34,9 @@
 ;       net_state (Ask) - written after the runtime of those four programs.
 
 %macro NINUX_SYSTEM_CODE 0
+sys_battery:                            ; () -> per cent | state << 8 (1 in use, 2 charging, 128 on the mains); -1: no battery known
+        mov edi, 0x10
+        NINUX_API 0x118
 sys_hw_text:                            ; (what, a text): the same place, for the things that take a text
         NINUX_API 0x158
 sys_hw:                                 ; (what, a, b, c): ports, memory, the embedded controller, ACPI's tables.
