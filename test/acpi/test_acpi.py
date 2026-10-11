@@ -243,6 +243,11 @@ def main():
     check('wifi', ['Intel Wireless-AC 8265 (8086:24FD) at PCI 3.0.0', 'iwlwifi-8265'],
           pci={0: 0x12348086, 8: 0x06000000, 12: 0, (3 << 16): 0x24FD8086, (3 << 16) | 8: 0x02800078, (3 << 16) | 12: 0})
     check('wifi', ['No Wi-Fi card answers'], pci={})
+    check('usbc', ['a host controller, USB 3 (xHCI) (PCI 0.20.0, 8086:A12F)', 'Realtek RTL8111 / 8168', 'No controller here can be a device'],
+          pci={0: 0x12348086, 8: 0x06000000, 12: 0, (20 << 11): 0xA12F8086, (20 << 11) | 8: 0x0C033031, (20 << 11) | 12: 0,
+               (2 << 16): 0x816810EC, (2 << 16) | 8: 0x02000015, (2 << 16) | 12: 0})
+    check('usbc', ['can be a DEVICE', 'can be the answering side'],
+          pci={0: 0x12348086, 8: 0x06000000, 12: 0x00800000, (1 << 8): 0xA1308086, (1 << 8) | 8: 0x0C03FE31, (1 << 8) | 12: 0})
     check('battery brief', ['brief 73 130'])                                 # 73 %, charging (2), on the mains (128)
     print('%d wrong' % bad)
     return 1 if bad else 0

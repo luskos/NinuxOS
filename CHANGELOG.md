@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.0.72** (11 October 2026)
+  - `usbc`: the USB controllers by kind, UCSI, the network cards - what could join this machine to another.
 - **v3.0.71** (11 October 2026)
   - TODO: Ask through a relay, an importer, formats for pages, two computers by a cable, a phone as a screen - written down with what is there and what each needs.
 - **v3.0.70** (11 October 2026)

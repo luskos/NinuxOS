@@ -1,0 +1,7 @@
+# q_v3_usbc.txt - v3.0.72: `usbc` - what could join this machine to another
+qemu -smp 2 -m 512M -device qemu-xhci,id=xhci
+waitlog [chain] the system started 90
+wait 1
+type usbc
+wait 12
+snap u01_usbc

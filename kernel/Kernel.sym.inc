@@ -6048,9 +6048,9 @@ v_4e5f8 equ 0x4E5F8
 v_4eaf8 equ 0x4EAF8
 v_4eb50 equ 0x4EB50
 v_4ec38 equ 0x4EC38
-lolz_io equ 0x78D41
-lolz_first equ 0x78D39
-puffer_entry_0 equ 0x79303
-puffer_done equ 0x7932B
-lolz_files equ 0x79DD6
-lolz_other_note equ 0x79DC7
+lolz_io equ 0x78D51
+lolz_first equ 0x78D49
+puffer_entry_0 equ 0x79313
+puffer_done equ 0x7933B
+lolz_files equ 0x79DF2
+lolz_other_note equ 0x79DE3

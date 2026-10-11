@@ -56,6 +56,8 @@ def main():
             _i2c(1)
         elif what == "wifi":
             _wifi()
+        elif what == "usbc":
+            _usbc()
         else:
             print("acpi devices | acpi i2c | acpi touch | acpi wifi | acpi run PATH [N ...] | acpi names [PART] | acpi dump | battery")
     except ValueError:
@@ -1976,4 +1978,70 @@ def _brief():
     except ValueError:
         pct = -1
     hw(22, pct, state, 0)
+
+
+# ---- what could join this machine to another -------------------------------------------------------
+# Two computers joined by a USB cable: one must be the host (it asks) and the other a device (it
+# answers). Every computer has host controllers; few have a controller that can be a device.
+# Swapping the roles after every message, as the owner means it, is a real thing in USB-C - but
+# it needs that second kind of controller on at least one of the two. This says what the
+# machine has: its USB controllers by kind, whether the firmware manages the USB-C ports
+# (UCSI), and its network cards - which is the other cable two computers can be joined by.
+
+def _usbc():
+    hosts = 0
+    devices = 0
+    usb4 = 0
+    print("What could join this machine to another one:")
+    for bus in range(16):
+        for dev in range(32):
+            for fn in range(8):
+                pci = (bus << 16) | (dev << 11) | (fn << 8)
+                ident = hw(7, pci, 32, 0)
+                if (ident & 0xFFFF) == 0xFFFF or ident == 0:
+                    if fn == 0:
+                        break
+                    continue
+                kind = hw(7, pci | 8, 32, 0)
+                cls = kind >> 16
+                prog = (kind >> 8) & 255
+                vendor = ident & 0xFFFF
+                device = (ident >> 16) & 0xFFFF
+                where = "PCI " + str(bus) + "." + str(dev) + "." + str(fn) + ", " + _hex(vendor) + ":" + _hex(device)
+                if cls == 0x0C03:
+                    if prog == 0xFE:
+                        devices = devices + 1
+                        print("  a USB controller that can be a DEVICE (" + where + ") - this machine can be the answering side")
+                    elif prog == 0x40:
+                        usb4 = usb4 + 1
+                        print("  a USB4 controller (" + where + ") - it can join two hosts, with a driver of its own")
+                    else:
+                        hosts = hosts + 1
+                        names = ["USB 1 (UHCI)", "USB 1 (OHCI)", "USB 2 (EHCI)", "USB 3 (xHCI)"]
+                        n = "USB"
+                        if (prog >> 4) < 4:
+                            n = names[prog >> 4]
+                        print("  a host controller, " + n + " (" + where + ")")
+                elif cls == 0x0880 and vendor == 0x8086:
+                    usb4 = usb4 + 1
+                    print("  a Thunderbolt controller (" + where + ")")
+                elif cls == 0x0200:
+                    if vendor == 0x8086 and (device >> 8) == 0x10:
+                        print("  a network card NinuxOS drives: Intel e1000 (" + where + ") - `net on`")
+                    elif vendor == 0x10EC and (device == 0x8168 or device == 0x8169 or device == 0x8136 or device == 0x8161):
+                        print("  a network card, Realtek RTL8111 / 8168 (" + where + ") - no driver for it yet")
+                    elif vendor == 0x10EC and device == 0x8139:
+                        print("  a network card, Realtek RTL8139 (" + where + ") - no driver for it yet")
+                    else:
+                        print("  a network card (" + where + ") - no driver for it yet")
+                if fn == 0 and ((hw(7, pci | 12, 32, 0) >> 16) & 0x80) == 0:
+                    break
+    ucsi = _devices(0xA00CD041, "PNP0CA0")
+    if len(ucsi) > 0:
+        print("  the firmware manages the USB-C ports (UCSI, " + _path(ucsi[0]) + "): it can be asked to swap the roles")
+    if devices == 0 and usb4 == 0:
+        print("No controller here can be a device: over a plain USB cable this machine can only ask, never answer.")
+        print("Two such machines are joined by a network cable, or by a USB cable with a chip in its middle.")
+    else:
+        print("This machine can be the answering side of a USB cable - the driver for that is not written yet.")
 
