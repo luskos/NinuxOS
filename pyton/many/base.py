@@ -112,20 +112,27 @@ def ascii_text(data):
     return '; '.join(parts)
 
 
-def elf(machine, bits, big, entry, addr, data, memsz, flags=0, phys=None):
-    """an ELF file of one piece: `data` lies at `addr`, and memory up to addr + memsz is the program's"""
+def elf(machine, bits, big, entry, addr, data, memsz, flags=0, more=()):
+    """an ELF file: `data` lies at `addr`, and memory up to addr + memsz is the program's;
+    more: other pieces, each (where it lies, its bytes)"""
     e = '>' if big else '<'
-    ident = b'\x7fELF' + bytes([2 if bits == 64 else 1, 2 if big else 1, 1, 0]) + bytes(8)
-    phys = addr if phys is None else phys
+    ident = bytes([0x7F, 0x45, 0x4C, 0x46, 2 if bits == 64 else 1, 2 if big else 1, 1, 0]) + bytes(8)
+    pieces = [(addr, data, memsz)] + [(a, d, len(d)) for a, d in more]
+    n = len(pieces)
     if bits == 64:
-        off = 64 + 56
-        head = struct.pack(e + 'HHIQQQIHHHHHH', 2, machine, 1, entry, 64, 0, flags, 64, 56, 1, 0, 0, 0)
-        ph = struct.pack(e + 'IIQQQQQQ', 1, 7, off, addr, phys, len(data), memsz, 0x1000)
+        off = 64 + 56 * n
+        head = struct.pack(e + 'HHIQQQIHHHHHH', 2, machine, 1, entry, 64, 0, flags, 64, 56, n, 0, 0, 0)
     else:
-        off = 52 + 32
-        head = struct.pack(e + 'HHIIIIIHHHHHH', 2, machine, 1, entry, 52, 0, flags, 52, 32, 1, 0, 0, 0)
-        ph = struct.pack(e + 'IIIIIIII', 1, off, addr, phys, len(data), memsz, 7, 0x1000)
-    return ident + head + ph + data
+        off = 52 + 32 * n
+        head = struct.pack(e + 'HHIIIIIHHHHHH', 2, machine, 1, entry, 52, 0, flags, 52, 32, n, 0, 0, 0)
+    ph = body = b''
+    for a, d, size in pieces:
+        if bits == 64:
+            ph += struct.pack(e + 'IIQQQQQQ', 1, 7, off + len(body), a, a, len(d), size, 0x1000)
+        else:
+            ph += struct.pack(e + 'IIIIIIII', 1, off + len(body), a, a, len(d), size, 7, 0x1000)
+        body += d
+    return ident + head + ph + body
 
 
 def sext(v, bits):
@@ -172,6 +179,7 @@ class Back:
             k = s[0]
             if k == 'func':
                 params = s[2]
+                self.before_func()
                 a.label('f_' + s[1])
                 self.addi(SP, SP, -2 * w)
                 self.lr_get(T)
@@ -272,6 +280,9 @@ class Back:
         pass
 
     def endfunc(self):
+        pass
+
+    def before_func(self):
         pass
 
     def finish(self):

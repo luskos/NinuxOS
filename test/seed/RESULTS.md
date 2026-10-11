@@ -1,4 +1,4 @@
-# The seed of the kernel on every machine (version 3.0.80)
+# The seed of the kernel on every machine (version 3.0.81)
 
 Made by `python test/seed/run_seed.py`: compiled, started in QEMU, typed to, and what it wrote compared
 with what the same steps write when walked on this machine.
@@ -12,3 +12,6 @@ with what the same steps write when walked on this machine.
 - **loongarch64** (LoongArch64, a word of 64 bits): ok - 12504 bytes of image, 2243 bytes said, the same as expected
 - **ppc64** (PowerPC64 (POWER), a word of 64 bits): ok - 14016 bytes of image, 2255 bytes said, the same as expected
 - **s390x** (s390x (IBM Z), a word of 64 bits): ok - 17280 bytes of image, 2247 bytes said, the same as expected
+- **cortex_m** (ARM Cortex-M3, a word of 32 bits): ok - 12488 bytes of image, 2247 bytes said, the same as expected
+- **xtensa** (Xtensa, a word of 32 bits): ok - 10930 bytes of image, 2233 bytes said, the same as expected
+- **avr** (AVR (ATmega2560), a word of 16 bits): ok - 9925 bytes of image, 2253 bytes said, the same as expected

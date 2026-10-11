@@ -1,4 +1,4 @@
-% NinuxOS_Architecture.tex - the system and the files of the project, as of v3.0.80.
+% NinuxOS_Architecture.tex - the system and the files of the project, as of v3.0.81.
 % Written anew on 10 October 2026 from the running system and its disk image; the old
 % document was lost with the disk.   pdflatex NinuxOS_Architecture.tex  (twice, for the contents)
 \documentclass[11pt,a4paper]{article}
@@ -16,7 +16,7 @@
 \setlist{itemsep=2pt,topsep=4pt}
 
 \title{NinuxOS\\[4pt]\large Architecture of the system and of the project\\[2pt]
-\normalsize project version 3.0.80 \quad (the system on the disk: the v2.9.59 kernel)}
+\normalsize project version 3.0.81 \quad (the system on the disk: the v2.9.59 kernel)}
 \author{}
 \date{10 October 2026}
 
@@ -992,6 +992,61 @@ chain of machines, the vDNA constructor, winlolz and linlolz, touchpads, the bat
 \file{TODO.md} begins with the full test of 11 October 2026: what works and what does not.
 
 % ------------------------------------------------------------------------------------------
+\section{Other processors: py2asm for many machines and the seed of the kernel}\label{sec:many}
+
+The kernel of NinuxOS is x86-64 and \texttt{py2asm} writes x86-64 only. Since v3.0.80 a second
+road leads to other processors; it does not replace the first, it is laid beside it.
+
+\begin{itemize}
+\item \textbf{Low PyTon} (\texttt{pyton/many/front.py}) is the part of PyTon that needs no
+      runtime: whole numbers of the machine's word, functions, \texttt{if}, \texttt{while},
+      \texttt{for} over a range, memory read and written by address (\texttt{peek8},
+      \texttt{poke8}, \texttt{peek}, \texttt{poke}), texts as the addresses of their bytes,
+      \texttt{putc}, \texttt{getc}, \texttt{call}, \texttt{halt}. The front turns a program
+      into some thirty steps that name no processor (one value at hand, a stack of words).
+\item \textbf{A back for each processor} turns the steps into instructions. No assembler but
+      NASM is on the machine this was written on, so every back packs the bytes of its
+      instructions itself and writes the same instruction as text (the syntax of GNU as) beside
+      them. Most backs share one walk over the steps (\texttt{base.py}) and say only how
+      their processor loads a number, loads and stores a word, adds, compares, jumps and calls;
+      x86 keeps its instructions as they are and writes them out six ways; AVR, of 8 bits, has
+      a walk of its own.
+\item \textbf{The console is PyTon too}: each back names a prelude in low PyTon that gives
+      \texttt{\_\_putc} and \texttt{\_\_getc} for its machine. A 16550 or PL011 serial port is
+      two addresses; POWER, IBM Z and the Xtensa simulator ask what runs them, and get one word
+      of the language each for it (\texttt{hcall}, \texttt{servc}, \texttt{simcall}).
+\item \textbf{The seed of the kernel} (\texttt{kernel/seed/Seed.asmo}) is one source that
+      starts on the bare machine, speaks through its serial line, keeps a cabinet of objects
+      (name, type, META, DATA, a socket) and has a shell: \texttt{list}, \texttt{show},
+      \texttt{meta}, a name with a text to call an object through its socket,
+      \texttt{selftest}, \texttt{off}. It is the seed, not the kernel: the desktop, the
+      Sentinel, the drivers and the full PyTon are to be laid on it piece by piece.
+\end{itemize}
+
+\begin{center}
+\begin{tabular}{lll}
+\textbf{processor} & \textbf{word} & \textbf{machine of QEMU, how it starts, console} \ \hline
+x86-64 & 64 & pc, multiboot, own switch to long mode; port 0x3F8 \
+x86-32 & 32 & pc, multiboot; port 0x3F8 \
+RISC-V 64 and 32 & 64, 32 & virt, no firmware, ELF at 0x80000000; 16550 \
+ARM64 & 64 & virt (Cortex-A57), ELF; PL011 \
+ARM Cortex-M3 & 32 & lm3s6965evb, flash image with its table of vectors; PL011 \
+MIPS32 (big-endian) & 32 & malta, ELF in kseg0; 16550 \
+PowerPC64 (POWER) & 64 & pseries, in the place of the firmware; calls of the hypervisor \
+AVR (ATmega2560) & 16 & mega2560, flash image; USART0 \
+Xtensa (dc232b) & 32 & sim, ELF and a jump at the reset address; SIMCALL \
+LoongArch64 & 64 & virt, ELF; 16550 \
+s390x (IBM Z) & 64 & s390-ccw-virtio, ELF; SERVC (the SCLP console) \
+\end{tabular}
+\end{center}
+
+\texttt{python test/seed/run\_seed.py} compiles the seed for each, starts it in QEMU with the
+serial line on a socket, types a dozen lines into its shell and compares all it wrote, byte for
+byte, with what the same steps write when walked on the PC with a word of the same size
+(\texttt{front.run}). All twelve pass (v3.0.81). For x86 the text is written for NASM, YASM,
+FASM, MASM and GNU as in Intel and in AT\&T syntax; only the NASM text is assembled here -
+none of the other assemblers is on this machine, so those five texts are unproved.
+
 \section{What is not known yet}\label{sec:open}
 
 \begin{itemize}

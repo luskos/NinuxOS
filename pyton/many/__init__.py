@@ -2,8 +2,8 @@
 
 def targets():
     """every machine there is a back for: its name -> the back"""
-    from . import x86, riscv, arm64, mips, loong, ppc, s390
+    from . import x86, riscv, arm64, mips, loong, ppc, s390, thumb, xtensa, avr
     found = {}
-    for t in (x86.X86(64), x86.X86(32), riscv.RiscV(64), riscv.RiscV(32), arm64.Arm64(), mips.Mips(), loong.Loong(), ppc.Ppc64(), s390.S390()):
+    for t in (x86.X86(64), x86.X86(32), riscv.RiscV(64), riscv.RiscV(32), arm64.Arm64(), mips.Mips(), loong.Loong(), ppc.Ppc64(), s390.S390(), thumb.Thumb(), xtensa.Xtensa(), avr.Avr()):
         found[t.folder] = t
     return found

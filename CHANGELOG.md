@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.0.81** (11 October 2026)
+  - Backs for ARM Cortex-M3 (Thumb-2), Xtensa and AVR: the seed of the kernel now starts on all ten processors of the list (twelve targets), each compared byte for byte in QEMU. A section of the LaTeX document and of OPISANIE.md on the road to other processors.
 - **v3.0.80** (11 October 2026)
   - `pyton/many/` - py2asm for many machines (low PyTon -> steps -> a back per processor, bytes packed by the backs themselves) and `kernel/seed/Seed.asmo`, the seed of the kernel: nine machines started in QEMU and compared byte for byte (x86-64, x86-32, RISC-V 64/32, ARM64, MIPS, LoongArch, PowerPC64, s390x). x86 text for NASM, YASM, FASM, MASM, GNU as Intel and AT&T.
 - **v3.0.79** (11 October 2026)
