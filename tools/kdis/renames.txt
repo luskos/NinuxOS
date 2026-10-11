@@ -315,3 +315,20 @@ fn_692f8   usb_boot_command   ; `usb boot on|off`
 fn_6edc4   display_say        ; the place that says "Display ..." (the maker of the graphics card)
 fn_73d07   photon_log         ; Photon's lines in the log
 fn_51c7e   lock_setting       ; the place that says whether a password is asked at the start
+
+# ---- v3.0.54: the multiplexer's input (read in mux_input)
+fn_5554c   mux_event          ; rdi = a task, esi = the kind (1 a key, 2 the mouse), rdx, rcx, r8 = what: put into that task's queue
+fn_559ab   mux_task_at        ; rdi, rsi = x, y: rax = the task whose window is there (0: the desk)
+fn_55a20   mux_drag           ; the window that is dragged follows the mouse
+d_564e8    mux_mouse_x        ; where the mouse is
+d_564f0    mux_mouse_y        ;
+d_564f8    mux_buttons        ; its buttons now
+d_56510    mux_buttons_before ; its buttons the time before
+d_56500    mux_dragged        ; the task whose window is dragged, -1: none
+d_56508    mux_holder         ; the task the button went down in (it gets the mouse until the button is up), -1: none
+d_56518    mux_event_task     ; the task this turn's mouse goes to
+fn_53226   hmac_pad           ; rdi = 64 bytes: the 32 bytes of the key at r12, each xored with dl, then dl alone (the pad of HMAC)
+fn_545bc   mux_repaint_task   ; rdi = a task: the place of its window asked to be drawn again
+fn_54ab8   text_len_1k        ; rdi = a text: rax = its length (looked for in at most 0x400 bytes)
+fn_54dbd   mux_screen_back    ; the real screen given back to the drawing functions
+fn_55e4e   mux_park           ; rdi = a task: its window put away; if it had the keys the desk gets them

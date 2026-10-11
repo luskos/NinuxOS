@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.0.53 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.0.54 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -97,7 +97,7 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
       **Not seen yet: the refusal itself inside a window** - the stranger has no icon on the
       desk (why: to find), so it was not started there. Until that is seen, 5 is open.
 - [ ] 9. Tuner and Puffer as suits of their own. Not begun.
-- [ ] 10. Names for the kernel's functions. **v3.0.50: 92 more, v3.0.52: 51 more** (v3.0.53: 57 more - the suits, the Sentinel, ACPI, FAT32 of `files`; about 290 named now, 617 functions of kernel and suits still carry an address for a name; the 51 are the gates of the core and what stands behind them in the extension, named one from the other), by the
+- [ ] 10. Names for the kernel's functions. **v3.0.50: 92 more, v3.0.52: 51 more** (v3.0.54: 15 more, read in the multiplexer; v3.0.53: 57 more - the suits, the Sentinel, ACPI, FAT32 of `files`; about 290 named now, 617 functions of kernel and suits still carry an address for a name; the 51 are the gates of the core and what stands behind them in the extension, named one from the other), by the
       texts each function prints - the start of the machine (video, memory, keyboard, mouse,
       font, shield, crash screen), the old PyTon in the kernel, Sentinel, ACPI, the cores, PCI,
       AHCI, NVMe, USB, the GPU, SUB-GPU, Photon. Same bytes. Left: about 500 functions that
@@ -188,6 +188,19 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
       - Next: exFAT, then NTFS (both new readers - `files` says so itself when it meets
         them), ext4; bigger files; a whole folder; then a suit of their own (`k_lolz`) and
         the two kinds of place in the program Files.
+
+## The project to git packed with a password (the owner, 11 October 2026)
+
+"From now on put the project into git archived with a password - I do not trust them."
+- [x] `tools/pack_git.py` (v3.0.54): the whole history as a git bundle, sealed by gpg (AES-256),
+      pushed as the only file of the branch `sealed`. The password is one line in
+      `build/key/archive.pass`, written by the owner, never in git.
+- [ ] **Waits for the owner**: the password file; and the word on what GitHub already holds -
+      every version up to v3.0.53 lies there unsealed (the branch and 50 tags). To take it
+      away the branch and the tags have to be deleted there - not done without a clear yes.
+- From v3.0.54 nothing is pushed unsealed: commits and tags stay on this PC until packed.
+- The machine `acpi` was tried on: a Lenovo Y520 - battery, controller, lid, PS/2 there; a
+  touchpad on I2C is named too, though that machine has none fitted.
 
 ## Asked by the owner on 11 October 2026 - for later, not begun
 

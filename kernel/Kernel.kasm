@@ -18303,7 +18303,7 @@ fn_53188:
         mov rbx,rax
         mov rdi,rbx
         mov dl,0x36
-        call fn_53226
+        call hmac_pad
         lea rdi,[rbx+0x40]
         mov rsi,r13
         mov rcx,r14
@@ -18314,7 +18314,7 @@ fn_53188:
         call fn_0f6ff
         lea rdi,[rel d_53ac8]
         mov dl,0x5c
-        call fn_53226
+        call hmac_pad
         lea rdi,[rel d_53b08]
         lea rsi,[rel d_53aa8]
         mov ecx,0x20
@@ -18338,7 +18338,8 @@ L_5321e:
         pop rbx
         retq
 
-fn_53226:
+; rdi = 64 bytes: the 32 bytes of the key at r12, each xored with dl, then dl alone (the pad of HMAC)
+hmac_pad:
         xor ecx,ecx
 
 L_53228:
@@ -19129,11 +19130,11 @@ mux_begin_rest:                         ; (v3.0.16: mux_begin comes in here when
         mov rax,[rel screen_height]
         mov [rel mux_screen_height],rax
         mov rax,[rel mouse_at_x]
-        mov [rel d_564e8],rax
+        mov [rel mux_mouse_x],rax
         mov rax,[rel mouse_at_y]
-        mov [rel d_564f0],rax
-        mov qword [rel d_564f8],0x0
-        mov qword [rel d_56500],0xffffffffffffffff
+        mov [rel mux_mouse_y],rax
+        mov qword [rel mux_buttons],0x0
+        mov qword [rel mux_dragged],0xffffffffffffffff
         mov qword [rel mux_turn_of],0xffffffffffffffff
         inc qword [rel mux_changes]
         mov eax,0x1
@@ -19489,9 +19490,9 @@ L_54426:
         mov [rel mux_focused],rax
 
 L_5444f:
-        cmp [rel d_56500],r12
+        cmp [rel mux_dragged],r12
         jnz short L_54463
-        mov qword [rel d_56500],0xffffffffffffffff
+        mov qword [rel mux_dragged],0xffffffffffffffff
 
 L_54463:
         inc qword [rel mux_changes]
@@ -19580,7 +19581,7 @@ mux_focus:
         mov rdi,rbx
         call mux_order_front
         mov rdi,rbx
-        call fn_545bc
+        call mux_repaint_task
 
 L_54537:
         pop rbx
@@ -19624,7 +19625,8 @@ L_545b6:
         pop rbx
         retq
 
-fn_545bc:
+; rdi = a task: the place of its window asked to be drawn again
+mux_repaint_task:
         call mux_task
         mov rdi,[rax+0x80]
         mov rsi,[rax+0x88]
@@ -19683,8 +19685,8 @@ L_54698:
         call fn_547a0
 
 L_546ab:
-        mov rdi,[rel d_564e8]
-        mov rsi,[rel d_564f0]
+        mov rdi,[rel mux_mouse_x]
+        mov rsi,[rel mux_mouse_y]
         call api_cursor_show
 
 L_546be:
@@ -19994,7 +19996,8 @@ L_54ab2:
         pop rbx
         retq
 
-fn_54ab8:
+; rdi = a text: rax = its length (looked for in at most 0x400 bytes)
+text_len_1k:
         xor eax,eax
 
 L_54aba:
@@ -20192,7 +20195,7 @@ L_54d77:
 
 L_54d81:
         mov qword [rel d_564c0],0x0
-        call fn_54dbd
+        call mux_screen_back
         mov rdi,[rel d_56598]
         mov rsi,[rel d_565a0]
         mov rdx,[rel d_565a8]
@@ -20208,7 +20211,8 @@ L_54db2:
         pop rbx
         retq
 
-fn_54dbd:
+; the real screen given back to the drawing functions
+mux_screen_back:
         mov rax,[rel mux_screen]
         mov [rel screen_memory],rax
         mov rax,[rel mux_screen_line_bytes]
@@ -20509,7 +20513,7 @@ L_550be:
         push r8
         push rax
         mov rdi,rdx
-        call fn_54ab8
+        call text_len_1k
         mov rcx,rax
         mov rsi,rdx
         pop rax
@@ -20614,7 +20618,7 @@ L_551f9:
         push rcx
         push r8
         mov rdi,r8
-        call fn_54ab8
+        call text_len_1k
         mov rcx,rax
         mov rsi,[rsp]
         mov eax,0x5
@@ -20766,7 +20770,7 @@ p_553ae:
         sub rsi,[rbx+0x98]
         call api_rect_save
         push rax
-        call fn_54dbd
+        call mux_screen_back
         pop rax
         pop rbx
         retq
@@ -20794,7 +20798,7 @@ p_553f5:
         mov [rel d_565d0],rax
         mov rdi,r12
         call api_rect_restore
-        call fn_54dbd
+        call mux_screen_back
         mov rdi,[rel d_565b8]
         add rdi,[rbx+0x80]
         mov rsi,[rel d_565c0]
@@ -20865,7 +20869,8 @@ L_55549:
         xor eax,eax
         retq
 
-fn_5554c:
+; rdi = a task, esi = the kind (1 a key, 2 the mouse), rdx, rcx, r8 = what: put into that task's queue
+mux_event:
         push rbx
         push rsi
         push rdx
@@ -20972,7 +20977,7 @@ L_5566f:
         call key_modifiers
         mov esi,0x1
         xor ecx,ecx
-        call fn_5554c
+        call mux_event
         jmp near L_559a3
 
 L_5568c:
@@ -20985,30 +20990,30 @@ L_5569d:
         call key_modifiers
         mov esi,0x1
         xor ecx,ecx
-        call fn_5554c
+        call mux_event
         jmp near L_559a3
 
 L_556b3:
         mov r12,rdx
         mov r13,rcx
         mov r14,r8
-        mov rbx,[rel d_564f8]
-        mov [rel d_56510],rbx
-        mov [rel d_564f8],r14
-        mov [rel d_564e8],r12
-        mov [rel d_564f0],r13
+        mov rbx,[rel mux_buttons]
+        mov [rel mux_buttons_before],rbx
+        mov [rel mux_buttons],r14
+        mov [rel mux_mouse_x],r12
+        mov [rel mux_mouse_y],r13
         mov rdi,r12
         mov rsi,r13
         call api_cursor_show
-        cmp qword [rel d_56500],0xffffffffffffffff
+        cmp qword [rel mux_dragged],0xffffffffffffffff
         jz short L_55714
         test r14b,0x1
         jz short L_55704
-        call fn_55a20
+        call mux_drag
         jmp near L_559a3
 
 L_55704:
-        mov qword [rel d_56500],0xffffffffffffffff
+        mov qword [rel mux_dragged],0xffffffffffffffff
         jmp near L_559a3
 
 L_55714:
@@ -21021,7 +21026,7 @@ L_55714:
         jz near L_558e4
         mov rdi,r12
         mov rsi,r13
-        call fn_559ab
+        call mux_task_at
         cmp rax,[rel mux_focused]
         jz short L_557ac
         push rax
@@ -21030,7 +21035,7 @@ L_55714:
         mov rdx,0xfffffffffffffc18
         mov rcx,0xfffffffffffffc18
         xor r8d,r8d
-        call fn_5554c
+        call mux_event
         mov rdi,[rsp]
         call mux_task
         mov rdx,r12
@@ -21042,7 +21047,7 @@ L_55714:
         mov rdi,[rsp]
         mov esi,0x2
         xor r8d,r8d
-        call fn_5554c
+        call mux_event
         mov rdi,[rsp]
         call mux_focus
         pop rax
@@ -21087,7 +21092,7 @@ L_55846:
         test qword [rbx+0x190],0x2
         jz short L_558b6
         mov rdi,rax
-        call fn_55e4e
+        call mux_park
         jmp near L_559a3
 
 L_55860:
@@ -21101,7 +21106,7 @@ L_55860:
         mov edx,0x1b
         xor ecx,ecx
         xor r8d,r8d
-        call fn_5554c
+        call mux_event
         jmp near L_559a3
 
 L_5589e:
@@ -21111,7 +21116,7 @@ L_5589e:
         jmp near L_559a3
 
 L_558b6:
-        mov [rel d_56500],rax
+        mov [rel mux_dragged],rax
         mov rcx,r12
         sub rcx,[rbx+0x80]
         mov [rel d_56520],rcx
@@ -21122,11 +21127,11 @@ L_558b6:
 
 L_558e4:
         mov rdi,[rel mux_focused]
-        test qword [rel d_56510],0x3
+        test qword [rel mux_buttons_before],0x3
         jz short L_55914
-        cmp qword [rel d_56508],0xffffffffffffffff
+        cmp qword [rel mux_holder],0xffffffffffffffff
         jz short L_55914
-        mov rdi,[rel d_56508]
+        mov rdi,[rel mux_holder]
         call mux_task
         cmp qword [rax],0x1
         jz short L_5591b
@@ -21135,15 +21140,15 @@ L_55914:
         mov rdi,[rel mux_focused]
 
 L_5591b:
-        mov [rel d_56518],rdi
+        mov [rel mux_event_task],rdi
         mov rax,r14
         test al,0x3
         jz short L_55932
-        mov [rel d_56508],rdi
+        mov [rel mux_holder],rdi
         jmp short L_5593d
 
 L_55932:
-        mov qword [rel d_56508],0xffffffffffffffff
+        mov qword [rel mux_holder],0xffffffffffffffff
 
 L_5593d:
         call mux_task
@@ -21154,17 +21159,17 @@ L_5593d:
         sub rcx,[rax+0x88]
         add rcx,[rax+0x98]
         mov r8,r14
-        mov rdi,[rel d_56518]
+        mov rdi,[rel mux_event_task]
         mov esi,0x2
-        call fn_5554c
-        mov rdi,[rel d_56518]
+        call mux_event
+        mov rdi,[rel mux_event_task]
         cmp rdi,[rel mux_focused]
         jz short L_559a3
         mov esi,0x2
         mov rdx,0xfffffffffffffc18
         mov rcx,0xfffffffffffffc18
         xor r8d,r8d
-        call fn_5554c
+        call mux_event
 
 L_559a3:
         pop r14
@@ -21173,7 +21178,8 @@ L_559a3:
         pop rbx
         retq
 
-fn_559ab:
+; rdi, rsi = x, y: rax = the task whose window is there (0: the desk)
+mux_task_at:
         cmp byte [rel d_57068],0x0
         jz short L_559b7
         xor eax,eax
@@ -21220,17 +21226,18 @@ L_55a1d:
         xor eax,eax
         retq
 
-fn_55a20:
+; the window that is dragged follows the mouse
+mux_drag:
         push rbx
-        mov rdi,[rel d_56500]
+        mov rdi,[rel mux_dragged]
         call mux_task
         mov rbx,rax
         mov rdi,rbx
         call fn_55235
-        mov rax,[rel d_564e8]
+        mov rax,[rel mux_mouse_x]
         sub rax,[rel d_56520]
         mov [rbx+0x80],rax
-        mov rax,[rel d_564f0]
+        mov rax,[rel mux_mouse_y]
         sub rax,[rel d_56528]
         mov [rbx+0x88],rax
         call fn_5532c
@@ -21239,8 +21246,8 @@ fn_55a20:
         mov rdx,[rel d_565c8]
         mov rcx,[rel d_565d0]
         call mux_repaint
-        mov rdi,[rel d_56500]
-        call fn_545bc
+        mov rdi,[rel mux_dragged]
+        call mux_repaint_task
         pop rbx
         retq
 
@@ -21317,7 +21324,7 @@ L_55b7a:
         mov rdx,r12
         xor ecx,ecx
         mov r8,r13
-        call fn_5554c
+        call mux_event
         xor eax,eax
         pop r13
         pop r12
@@ -21450,7 +21457,7 @@ L_55d11:
         mov rdi,rsi
         call mux_order_front
         mov rdi,[rsp]
-        call fn_545bc
+        call mux_repaint_task
         pop rsi
 
 L_55d55:
@@ -21561,7 +21568,8 @@ L_55e4b:
         xor eax,eax
         retq
 
-fn_55e4e:
+; rdi = a task: its window put away; if it had the keys the desk gets them
+mux_park:
         push rbx
         mov rbx,rdi
         call mux_task
@@ -21573,7 +21581,7 @@ fn_55e4e:
 L_55e76:
         inc qword [rel mux_changes]
         mov rdi,rbx
-        call fn_545bc
+        call mux_repaint_task
         pop rbx
         retq
 
@@ -21584,7 +21592,7 @@ fn_55e87:
         jz short L_55ea5
         mov [rel d_55f18],rbx
         mov rdi,rbx
-        call fn_55e4e
+        call mux_park
         jmp short L_55f13
 
 L_55ea5:
@@ -21608,7 +21616,7 @@ L_55ed9:
         mov rdi,rbx
         call mux_order_front
         mov rdi,rbx
-        call fn_545bc
+        call mux_repaint_task
 
 L_55efe:
         mov rdi,rbx
@@ -21666,7 +21674,7 @@ L_55fb3:
         mov rcx,[rel d_565d0]
         call mux_repaint
         mov rdi,r12
-        call fn_545bc
+        call mux_repaint_task
         pop r12
         pop rbx
         retq
@@ -22130,25 +22138,31 @@ mux_screen_width:
 mux_screen_height:
         db 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
 
-d_564e8:
+; where the mouse is
+mux_mouse_x:
         db 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
 
-d_564f0:
+mux_mouse_y:
         db 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
 
-d_564f8:
+; its buttons now
+mux_buttons:
         db 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
 
-d_56500:
+; the task whose window is dragged, -1: none
+mux_dragged:
         db 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF
 
-d_56508:
+; the task the button went down in (it gets the mouse until the button is up), -1: none
+mux_holder:
         db 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF
 
-d_56510:
+; its buttons the time before
+mux_buttons_before:
         db 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
 
-d_56518:
+; the task this turn's mouse goes to
+mux_event_task:
         db 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
 
 d_56520:

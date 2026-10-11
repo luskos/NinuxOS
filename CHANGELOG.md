@@ -3,6 +3,10 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.0.54** (11 October 2026) - a tool and names; the same bytes. NOT pushed unsealed.
+  - `tools/pack_git.py`: the project to GitHub as one sealed file (git bundle + gpg AES-256,
+    the branch `sealed`); the password in build/key/archive.pass, on this PC only.
+  - 15 more names: the multiplexer's input (mux_event, mux_task_at, mux_drag, mux_park ...).
 - **v3.0.53** (11 October 2026) - names only; the same bytes
   - 57 more names: functions and data of the suits (update, files and its FAT32, Tuner, Meta
     Net, HD Audio, EHCI / UHCI / OHCI), the Sentinel's check and its list of genuine
