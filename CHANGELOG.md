@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.0.86** (11 October 2026)
+  - Backs for PowerPC 32-bit (40p), SPARC V8 (LEON3) and OpenRISC: twenty targets pass in QEMU. The idea of waking old phones and devices recorded in TODO with what it takes.
 - **v3.0.85** (11 October 2026)
   - The seed on MIPS little-endian, MIPS64 (both ends), ARM 32-bit (Cortex-A15, Thumb-2) and AVR ATmega1280: seventeen targets pass in QEMU.
 - **v3.0.84** (11 October 2026)

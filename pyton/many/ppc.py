@@ -188,3 +188,76 @@ class Ppc64(base.Back):
     def build(self, p, title):
         data = self.gen(p, 0x100)
         return {'image': bytes(0x100) + data, 'texts': {'seed.s': self.asm.text(title, ['        .org 0x100'])}}
+
+
+class Ppc32(Ppc64):
+    """PowerPC of 32 bits: the processor of the Macs before Intel, of game consoles and of many a router.
+    The machine: QEMU -M 40p (an IBM PReP board with a 604), the image in the place of its firmware - it lies
+    at 0xFFF00000 and the processor begins at 0xFFF00100 with addresses taken as they are. The 16550 serial
+    port of the board is at 0x800003F8. What is written to goes to memory (from 1 MB up); the code and the
+    texts stay in the ROM."""
+    w = 4
+    name = 'PowerPC 32-bit'
+    folder = 'ppc32'
+    prelude = base.UART16550 % {'uart': '0x800003F8', 'step': 1}
+    builtins = {}
+
+    def qemu(self, image):
+        return ['qemu-system-ppc', '-M', '40p', '-bios', image, '-m', '64M']
+
+    def li(self, r, v):
+        v = sext(v, 32)
+        if fits(v, 16):
+            self.d('li %d, %d' % (r, v), 14, r, 0, v)
+        else:
+            self.d('lis %d, 0x%x' % (r, (v >> 16) & 0xFFFF), 15, r, 0, v >> 16)
+            if v & 0xFFFF:
+                self.d('ori %d, %d, 0x%x' % (r, r, v & 0xFFFF), 24, r, r, v)
+
+    def ld(self, r, b, off):
+        self.d('lwz %d, %d(%d)' % (r, off, b), 32, r, b, off)
+
+    def st(self, r, b, off):
+        self.d('stw %d, %d(%d)' % (r, off, b), 36, r, b, off)
+
+    def binop(self, op):
+        A, B, T2 = self.A, self.B, self.T2
+        if op == 'mul':
+            self.x('mullw %d, %d, %d' % (A, B, A), A, B, A, 235)
+        elif op == 'div':
+            self.x('divw %d, %d, %d' % (A, B, A), A, B, A, 491)
+        elif op == 'mod':
+            self.x('divw %d, %d, %d' % (T2, B, A), T2, B, A, 491)
+            self.x('mullw %d, %d, %d' % (T2, T2, A), T2, T2, A, 235)
+            self.x('subf %d, %d, %d' % (A, T2, B), A, T2, B, 40)
+        elif op == 'shl':
+            self.x('slw %d, %d, %d' % (A, B, A), B, A, A, 24)
+        elif op == 'shr':
+            self.x('sraw %d, %d, %d' % (A, B, A), B, A, A, 792)
+        elif op in ('add', 'sub', 'and', 'or', 'xor'):
+            Ppc64.binop(self, op)
+        else:
+            self.asm.word('cmpw %d, %d' % (B, A), 31 << 26 | B << 16 | A << 11)
+            self.set_if(*BRANCH[op])
+
+    def unop(self, op):
+        if op == 'not':
+            self.asm.word('cmpwi %d, 0' % self.A, 11 << 26 | self.A << 16)
+            self.set_if(12, 2)
+        else:
+            Ppc64.unop(self, op)
+
+    def bz(self, label):
+        self.asm.word('cmpwi %d, 0' % self.A, 11 << 26 | self.A << 16)
+        self.asm.word('bne . + 8', 16 << 26 | 4 << 21 | 2 << 16 | 8)
+        self.b(label)
+
+    def bnz(self, label):
+        self.asm.word('cmpwi %d, 0' % self.A, 11 << 26 | self.A << 16)
+        self.asm.word('beq . + 8', 16 << 26 | 12 << 21 | 2 << 16 | 8)
+        self.b(label)
+
+    def build(self, p, title):
+        data = self.gen(p, 0xFFF00100, 0x100000)
+        return {'image': bytes(0x100) + data, 'texts': {'seed.s': self.asm.text(title, ['        .org 0x100'])}}
+
