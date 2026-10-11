@@ -15,7 +15,8 @@
 #       gpg -d -o NinuxOS.bundle NinuxOS.bundle.gpg        (asks for the password)
 #       git clone NinuxOS.bundle NinuxOS_v3
 #
-# The branch `sealed` holds one commit with one file; each push puts a new one in its place.
+# The sealed file is cut into parts of 90 MB (GitHub takes no file over 100 MB); joined again
+# they are the one file. The branch `sealed` holds one commit with those parts; each push puts a new one in its place.
 # The other branches and tags on GitHub are not touched by this.
 
 import os
@@ -59,15 +60,20 @@ def main():
     print('pack: %s, %d bytes (v%s, the whole history)' % (os.path.relpath(sealed, ROOT), size, version))
     if '--push' not in sys.argv:
         return 0
-    if size > 95 * 1024 * 1024:
-        sys.exit('pack: over 95 MB - GitHub takes no file that big. Not pushed.')
+    PART = 90 * 1024 * 1024                 # GitHub takes no file over 100 MB: the sealed file goes in parts
+    data = open(sealed, 'rb').read()
+    parts = [data[i:i + PART] for i in range(0, len(data), PART)]
     remote = run([GIT, 'remote', 'get-url', 'origin'])
     name = run([GIT, 'config', 'user.name'])
     mail = run([GIT, 'config', 'user.email'])
     with tempfile.TemporaryDirectory() as d:
-        shutil.copyfile(sealed, os.path.join(d, 'NinuxOS.bundle.gpg'))
+        for i, part in enumerate(parts):
+            open(os.path.join(d, 'NinuxOS.bundle.gpg.%03d' % (i + 1)), 'wb').write(part)
         with open(os.path.join(d, 'README.md'), 'w', newline='\n') as f:
-            f.write('NinuxOS v%s, sealed.\n\n    gpg -d -o NinuxOS.bundle NinuxOS.bundle.gpg\n    git clone NinuxOS.bundle NinuxOS_v3\n' % version)
+            f.write('NinuxOS v%s, sealed, in %d part(s).\n\n'
+                    '    copy /b NinuxOS.bundle.gpg.001 + NinuxOS.bundle.gpg.002 NinuxOS.bundle.gpg     (Windows; all the parts, in order)\n'
+                    '    cat NinuxOS.bundle.gpg.* > NinuxOS.bundle.gpg                                 (elsewhere)\n'
+                    '    gpg -d -o NinuxOS.bundle NinuxOS.bundle.gpg\n    git clone NinuxOS.bundle NinuxOS_v3\n' % (version, len(parts)))
         run([GIT, 'init', '-q'], d)
         run([GIT, 'add', '-A'], d)
         run([GIT, '-c', 'user.name=' + name, '-c', 'user.email=' + mail, 'commit', '-q', '-m', 'NinuxOS v%s, sealed' % version], d)
