@@ -37,8 +37,17 @@ def build_object(source_path, target, at, name, meta='', full=False, kind='app')
                               source.replace('\r', '').replace('\n', '\r\n').encode('utf-8'))
 
 
+def with_others(source, folder):
+    """a line `# with: FILE` at the top of a source: that file (beside it) is compiled before it"""
+    first = ''
+    for line in source.split('\n'):
+        if line.startswith('# with: '):
+            first += open(os.path.join(folder, line[8:].strip()), encoding='utf-8').read() + '\n\n'
+    return first + source
+
+
 def build(source_path, target, out, full=False):
-    source = open(source_path, encoding='utf-8').read()
+    source = with_others(open(source_path, encoding='utf-8').read(), os.path.dirname(os.path.abspath(source_path)))
     os.makedirs(out, exist_ok=True)
     if full:
         from many import full as full_pyton

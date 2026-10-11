@@ -1,0 +1,346 @@
+# Trainman.asmo - the conductor of memory (v3.0.92; the owner's idea of 11 October 2026).
+#
+# The whole memory the machine has to give is taken at the start. From then on there is no free
+# memory: there are banks, each given by the conductor to somebody, and nothing gets a byte any
+# other way. Memory is one row of banks, end to end, that can be walked like a file:
+#
+#   a bank:   [mark] [its whole length] [owner] [kind] [ticket] [seal]   - the head (TM_HEAD bytes)
+#             ... what the passenger has ...
+#             [its whole length] [end mark]                               - the end
+#
+#   owner     0 nobody   1 the conductor and the seed   2 and up: a passenger
+#   kind      0 nothing  1 code  2 data  3 code, locked (not to be written any more)
+#   ticket    how long the bank is kept:  1 to the end of the call   2 to the end of the program
+#             3 until its owner gives it back   4 for good
+#   seal      the other words of the head worked into one: a head somebody wrote over does not match
+#
+# The memory nobody has is filled with one letter (TM_FILL). Before a bank is given, the conductor
+# looks whether the letter still stands there: if not, somebody wrote where he had no bank. A bank
+# given is cleared; a bank that comes back is filled again - nobody sees what another left.
+#
+# The conductor has five words and they are not to change:
+#   tm_give(owner, bytes, kind, ticket, at)   a bank (at: 0, or the very place wanted); 0: refused
+#   tm_take(place)                            a bank comes back
+#   tm_hand(place, owner)                     a bank goes to another owner - handed over, never shared
+#   tm_lock(place)                            a bank of code is closed
+#   tm_whose(address)                         the owner of the bank an address lies in
+# and two that are those said many times:  tm_leave(owner)  tm_end_call(owner).
+# What is decided, not done, stands in the three numbers below - a change of the rules is a change
+# of these, not of the conductor.
+#
+# What this is not yet, said plainly: on these machines nothing stops a program from writing
+# outside its bank - the conductor finds it out (the seal, the end mark, the letter), it does not
+# prevent it. Preventing is the processor's page tables (where there are any) or a language that
+# cannot make an address (the full PyTon). The filling is done at the start, not in the background.
+
+TM_MARK = 23374                 # the letters '[N' as a number: a head begins so
+TM_STOP = 23886                 # ']N': a bank ends so
+TM_FILL = 229                   # the letter in memory nobody has
+TM_RESERVE = 4096               # bytes never given to a passenger: the machine must always be able to answer
+TM_SHARE = 3                    # a passenger may take at most TM_SHARE / TM_OF of what is left
+TM_OF = 4
+TM_FROM = 0
+TM_BYTES = 0
+TM_FAULTS = 0
+
+
+def tm_puts(s):
+    while peek8(s) != 0:
+        putc(peek8(s))
+        s += 1
+    return 0
+
+
+def tm_putn(n):
+    if n >= 10:
+        tm_putn(n // 10)
+    putc(48 + n % 10)
+    return 0
+
+
+def tm_nl():
+    putc(13)
+    putc(10)
+    return 0
+
+
+def tm_head():
+    return (6 * WORD + 15) & (0 - 16)
+
+
+def tm_seal(b):
+    return peek(b + WORD) ^ peek(b + 2 * WORD) ^ peek(b + 3 * WORD) ^ peek(b + 4 * WORD) ^ TM_MARK
+
+
+def tm_write(b, size, owner, kind, ticket):
+    poke(b, TM_MARK)
+    poke(b + WORD, size)
+    poke(b + 2 * WORD, owner)
+    poke(b + 3 * WORD, kind)
+    poke(b + 4 * WORD, ticket)
+    poke(b + 5 * WORD, tm_seal(b))
+    poke(b + size - 2 * WORD, size)
+    poke(b + size - WORD, TM_STOP)
+    return b
+
+
+def tm_fill(a, n, v):
+    for i in range(n):
+        poke8(a + i, v)
+    return 0
+
+
+def tm_start(at, n):
+    global TM_FROM, TM_BYTES, TM_FAULTS
+    TM_FROM = (at + 15) & (0 - 16)
+    TM_BYTES = (n - 16) & (0 - 16)       # the same count wherever the memory happens to begin
+    TM_FAULTS = 0
+    if TM_BYTES < 256:
+        TM_BYTES = 0
+        return 0
+    tm_fill(TM_FROM, TM_BYTES, TM_FILL)
+    tm_write(TM_FROM, TM_BYTES, 0, 0, 0)
+    return TM_BYTES
+
+
+def tm_inside(b):
+    return b + tm_head()
+
+
+def tm_holds(b):
+    return peek(b + WORD) - tm_head() - 2 * WORD
+
+
+def tm_sound(b):
+    """is the bank as the conductor wrote it: its head, its seal, its end"""
+    size = peek(b + WORD)
+    if peek(b) != TM_MARK or peek(b + 5 * WORD) != tm_seal(b):
+        return 0
+    if size < tm_head() + 2 * WORD or size > TM_BYTES - (b - TM_FROM):
+        return 0
+    return peek(b + size - 2 * WORD) == size and peek(b + size - WORD) == TM_STOP
+
+
+def tm_next(b):
+    """the bank after this one; 0: this was the last, or the row is broken here"""
+    if tm_sound(b) == 0 and peek(b + 5 * WORD) != tm_seal(b):
+        return 0
+    b = b + peek(b + WORD)
+    if b - TM_FROM >= TM_BYTES:
+        return 0
+    return b
+
+
+def tm_find(a):
+    if TM_BYTES == 0:
+        return 0
+    b = TM_FROM
+    while b != 0:
+        if a - b >= 0 and a - b < peek(b + WORD):
+            return b
+        b = tm_next(b)
+    return 0
+
+
+def tm_free():
+    n = 0
+    b = TM_FROM
+    while b != 0 and TM_BYTES != 0:
+        if peek(b + 2 * WORD) == 0:
+            n = n + tm_holds(b)
+        b = tm_next(b)
+    return n
+
+
+def tm_largest():
+    best = 0
+    b = TM_FROM
+    while b != 0 and TM_BYTES != 0:
+        if peek(b + 2 * WORD) == 0 and (best == 0 or tm_holds(b) > tm_holds(best)):
+            best = b
+        b = tm_next(b)
+    return best
+
+
+def tm_may(owner):
+    """how many bytes this owner may be given now"""
+    n = tm_free()
+    if owner == 1:
+        return n
+    n = n - TM_RESERVE
+    if n < 0:
+        return 0
+    return n // TM_OF * TM_SHARE
+
+
+def tm_give(owner, n, kind, ticket, at):
+    global TM_FAULTS
+    if TM_BYTES == 0 or n < 1 or owner < 1 or n > tm_may(owner):
+        return 0
+    need = (tm_head() + n + 2 * WORD + 15) & (0 - 16)
+    b = TM_FROM
+    while b != 0:
+        if peek(b + 2 * WORD) == 0 and peek(b + WORD) >= need and (at == 0 or tm_inside(b) == at):
+            break
+        b = tm_next(b)
+    if b == 0:
+        return 0
+    size = peek(b + WORD)
+    if size - need < tm_head() + 2 * WORD + 16:
+        need = size
+    inside = tm_inside(b)
+    span = need - tm_head() - 2 * WORD
+    touched = 0
+    for i in range(span):
+        if peek8(inside + i) != TM_FILL:
+            touched = 1
+    if touched:
+        TM_FAULTS += 1
+        tm_puts("Trainman: memory nobody had was written to; the bank is cleared and given.")
+        tm_nl()
+    if need < size:
+        tm_write(b + need, size - need, 0, 0, 0)
+    tm_write(b, need, owner, kind, ticket)
+    tm_fill(inside, need - tm_head() - 2 * WORD, 0)
+    return inside
+
+
+def tm_take(place):
+    b = tm_find(place)
+    if b == 0 or tm_inside(b) != place or peek(b + 2 * WORD) == 0:
+        return 0
+    first = b
+    size = peek(b + WORD)
+    after = b + size
+    if after - TM_FROM < TM_BYTES and peek(after + 2 * WORD) == 0 and tm_sound(after):
+        size = size + peek(after + WORD)
+    if b != TM_FROM and peek(b - WORD) == TM_STOP:
+        before = b - peek(b - 2 * WORD)
+        if before - TM_FROM >= 0 and tm_sound(before) and peek(before + 2 * WORD) == 0:
+            first = before
+            size = size + peek(before + WORD)
+    tm_fill(first, size, TM_FILL)
+    tm_write(first, size, 0, 0, 0)
+    return 1
+
+
+def tm_hand(place, owner):
+    b = tm_find(place)
+    if b == 0 or tm_inside(b) != place or peek(b + 2 * WORD) == 0 or owner < 1:
+        return 0
+    poke(b + 2 * WORD, owner)
+    poke(b + 5 * WORD, tm_seal(b))
+    return 1
+
+
+def tm_lock(place):
+    b = tm_find(place)
+    if b == 0 or tm_inside(b) != place or peek(b + 3 * WORD) != 1:
+        return 0
+    poke(b + 3 * WORD, 3)
+    poke(b + 5 * WORD, tm_seal(b))
+    return 1
+
+
+def tm_whose(a):
+    b = tm_find(a)
+    if b == 0:
+        return 0
+    return peek(b + 2 * WORD)
+
+
+def tm_off(owner, ticket):
+    """every bank of the owner comes back (ticket 0), or those of one ticket; how many came"""
+    n = 0
+    again = 1
+    while again and TM_BYTES != 0:
+        again = 0
+        b = TM_FROM
+        while b != 0:
+            if peek(b + 2 * WORD) == owner and (ticket == 0 or peek(b + 4 * WORD) == ticket):
+                tm_take(tm_inside(b))
+                n += 1
+                again = 1
+                break
+            b = tm_next(b)
+    return n
+
+
+def tm_leave(owner):
+    if owner < 2:
+        return 0
+    return tm_off(owner, 0)
+
+
+def tm_end_call(owner):
+    if owner < 2:
+        return 0
+    return tm_off(owner, 1)
+
+
+# ---- what the conductor says of his train
+
+def tm_list():
+    if TM_BYTES == 0:
+        tm_puts("  Trainman has no memory to give on this machine.")
+        tm_nl()
+        return 0
+    b = TM_FROM
+    while b != 0:
+        tm_puts("  at ")
+        tm_putn(b - TM_FROM)
+        tm_puts(": ")
+        tm_putn(peek(b + WORD))
+        tm_puts(" bytes, ")
+        if peek(b + 2 * WORD) == 0:
+            tm_puts("nobody's")
+        else:
+            tm_puts("owner ")
+            tm_putn(peek(b + 2 * WORD))
+            k = peek(b + 3 * WORD)
+            tm_puts(", code" if k == 1 else ", data" if k == 2 else ", code locked" if k == 3 else ", ?")
+            k = peek(b + 4 * WORD)
+            tm_puts(", to the end of the call" if k == 1 else ", to the end of the program" if k == 2
+                    else ", until given back" if k == 3 else ", for good" if k == 4 else ", no ticket")
+        tm_nl()
+        b = tm_next(b)
+    return 0
+
+
+def tm_check():
+    """the whole row walked: every head, seal and end, and the letter in what nobody has; how many faults"""
+    faults = 0
+    seen = 0
+    b = TM_FROM
+    while b != 0 and TM_BYTES != 0:
+        size = peek(b + WORD)
+        if tm_sound(b) == 0:
+            faults += 1
+            tm_puts("  the bank at ")
+            tm_putn(b - TM_FROM)
+            if peek(b) != TM_MARK or peek(b + 5 * WORD) != tm_seal(b):
+                tm_puts(": its head was written over - the row cannot be walked past it.")
+                tm_nl()
+                return faults
+            tm_puts(": its end was written over (owner ")
+            tm_putn(peek(b + 2 * WORD))
+            tm_puts(" ran past what he was given).")
+            tm_nl()
+        elif peek(b + 2 * WORD) == 0:
+            inside = tm_inside(b)
+            n = tm_holds(b)
+            for i in range(n):
+                if peek8(inside + i) != TM_FILL:
+                    faults += 1
+                    tm_puts("  memory nobody has was written to, at ")
+                    tm_putn(inside + i - TM_FROM)
+                    tm_puts(".")
+                    tm_nl()
+                    break
+        seen = seen + size
+        b = tm_next(b)
+    if seen != TM_BYTES:
+        faults += 1
+        tm_puts("  the banks do not add up to the memory taken.")
+        tm_nl()
+    return faults

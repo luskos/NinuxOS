@@ -10,6 +10,8 @@
 #   list            its name must stand in the cabinet
 #   NAME text       it is called: what it says must be, byte for byte, what the same program says
 #                   when its steps are walked on this machine (front.run)
+#   banks, check    Trainman must show a bank of locked code for each, and find no fault
+#   drop NAME       the first leaves: gone from the cabinet, its bank nobody's again, still no fault
 # Three objects: hi (low PyTon), greet (the full PyTon, with the text typed after its name) and first
 # (pyton/examples/full/first.py - one of everything). An object too large for a machine's room is
 # said so and passed over; an AVR takes none (its code lies in flash).
@@ -104,6 +106,7 @@ def one(tname, t, out):
     """the three objects on one machine: (how many went wrong, lines to say)"""
     said = []
     bad = 0
+    taken = []
     if t.room < 256:
         return 0, ['takes no objects: its code lies where nothing can be written']
     program, image = py2many.build(os.path.join(ROOT, 'kernel', 'seed', 'Seed.asmo'), t, os.path.join(ROOT, 'build', 'seed', tname))
@@ -136,11 +139,12 @@ def one(tname, t, out):
                 bad += 1
                 said.append('%s: NOT TAKEN - %r' % (name, answer[:100]))
                 continue
-            listed = name.encode() in m.ask('list')
+            listed = b'  ' + name.encode() + b' ' in m.ask('list')
             got = m.ask((name + ' ' + typed).strip(), 120)
             again = m.ask((name + ' ' + typed).strip(), 120) if name != 'hi' else got
             shown = m.ask('show ' + name, 120)
             first_line = open(path, encoding='utf-8').read().split('\n')[0].encode()
+            taken.append(name)
             if got == walked and again == walked and listed and first_line in shown:
                 said.append('%s: ok - %d bytes sent to lie at 0x%X, called twice, said the %d bytes walked here; `show` shows its source'
                             % (name, len(obj), at, len(got)))
@@ -151,6 +155,17 @@ def one(tname, t, out):
                     n += 1
                 said.append('%s: WRONG - listed %s, shown %s, the same for %d bytes of %d; then %r, expected %r'
                             % (name, listed, first_line in shown, n, len(walked), got[n:n + 50], walked[n:n + 50]))
+        if taken:
+            banks = m.ask('banks', 120)
+            faults = m.ask('check', 120)
+            gone = m.ask('drop ' + taken[0], 120)
+            after = m.ask('banks', 120)
+            good = (banks.count(b'code locked, for good') == len(taken) and faults.startswith(b'0 faults')
+                    and b'Gone from the cabinet' in gone and after.count(b'code locked, for good') == len(taken) - 1
+                    and b'  ' + taken[0].encode() + b' ' not in m.ask('list') and m.ask('check', 120).startswith(b'0 faults'))
+            bad += not good
+            said.append('Trainman: %s' % ('ok - a locked bank of code for each of the %d, no fault; `drop %s` gave its bank back'
+                                          % (len(taken), taken[0]) if good else 'WRONG - %r / %r / %r' % (banks[:200], faults[:80], gone[:80])))
     except (TimeoutError, OSError, AttributeError) as e:
         bad += 1
         said.append('STOPPED - %s' % str(e)[:200])

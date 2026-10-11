@@ -15,6 +15,9 @@ f___start:
         stg %r1, 8(%r15)
         stg %r11, 0(%r15)
         lgr %r11, %r15
+        lghi %r2, 2
+        larl %r1, g_OWNER
+        stg %r2, 0(%r1)
         brasl %r14, f_main
         jg halted
 f___block:
@@ -550,7 +553,7 @@ L8:
         lgr %r14, %r1
         aghi %r15, 16
         br %r14
-f_puts:
+f_tm_puts:
         aghi %r15, -16
         lgr %r1, %r14
         stg %r1, 8(%r15)
@@ -586,6 +589,3256 @@ L15:
         stg %r2, 16(%r11)
         jg L15
 L16:
+        lghi %r2, 0
+        lgr %r15, %r11
+        lg %r11, 0(%r15)
+        lg %r1, 8(%r15)
+        lgr %r14, %r1
+        aghi %r15, 16
+        br %r14
+        lghi %r2, 0
+        lgr %r15, %r11
+        lg %r11, 0(%r15)
+        lg %r1, 8(%r15)
+        lgr %r14, %r1
+        aghi %r15, 16
+        br %r14
+f_tm_putn:
+        aghi %r15, -16
+        lgr %r1, %r14
+        stg %r1, 8(%r15)
+        stg %r11, 0(%r15)
+        lgr %r11, %r15
+        lg %r2, 16(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 10
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        cgr %r3, %r2
+        lghi %r2, 1
+        brc 10, . + 8
+        lghi %r2, 0
+        ltgr %r2, %r2
+        jgz L17
+        lg %r2, 16(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 10
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        lgr %r5, %r3
+        dsgr %r4, %r2
+        lgr %r2, %r5
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_tm_putn
+        aghi %r15, 8
+L17:
+        lghi %r2, 48
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lg %r2, 16(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 10
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        lgr %r5, %r3
+        dsgr %r4, %r2
+        lgr %r2, %r4
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        agr %r2, %r3
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f___putc
+        aghi %r15, 8
+        lghi %r2, 0
+        lgr %r15, %r11
+        lg %r11, 0(%r15)
+        lg %r1, 8(%r15)
+        lgr %r14, %r1
+        aghi %r15, 16
+        br %r14
+        lghi %r2, 0
+        lgr %r15, %r11
+        lg %r11, 0(%r15)
+        lg %r1, 8(%r15)
+        lgr %r14, %r1
+        aghi %r15, 16
+        br %r14
+f_tm_nl:
+        aghi %r15, -16
+        lgr %r1, %r14
+        stg %r1, 8(%r15)
+        stg %r11, 0(%r15)
+        lgr %r11, %r15
+        lghi %r2, 13
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f___putc
+        aghi %r15, 8
+        lghi %r2, 10
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f___putc
+        aghi %r15, 8
+        lghi %r2, 0
+        lgr %r15, %r11
+        lg %r11, 0(%r15)
+        lg %r1, 8(%r15)
+        lgr %r14, %r1
+        aghi %r15, 16
+        br %r14
+        lghi %r2, 0
+        lgr %r15, %r11
+        lg %r11, 0(%r15)
+        lg %r1, 8(%r15)
+        lgr %r14, %r1
+        aghi %r15, 16
+        br %r14
+f_tm_head:
+        aghi %r15, -16
+        lgr %r1, %r14
+        stg %r1, 8(%r15)
+        stg %r11, 0(%r15)
+        lgr %r11, %r15
+        lghi %r2, 48
+        lgr %r15, %r11
+        lg %r11, 0(%r15)
+        lg %r1, 8(%r15)
+        lgr %r14, %r1
+        aghi %r15, 16
+        br %r14
+        lghi %r2, 0
+        lgr %r15, %r11
+        lg %r11, 0(%r15)
+        lg %r1, 8(%r15)
+        lgr %r14, %r1
+        aghi %r15, 16
+        br %r14
+f_tm_seal:
+        aghi %r15, -16
+        lgr %r1, %r14
+        stg %r1, 8(%r15)
+        stg %r11, 0(%r15)
+        lgr %r11, %r15
+        lg %r2, 16(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 8
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        agr %r2, %r3
+        lg %r2, 0(%r2)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lg %r2, 16(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 16
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        agr %r2, %r3
+        lg %r2, 0(%r2)
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        xgr %r2, %r3
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lg %r2, 16(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 24
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        agr %r2, %r3
+        lg %r2, 0(%r2)
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        xgr %r2, %r3
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lg %r2, 16(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 32
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        agr %r2, %r3
+        lg %r2, 0(%r2)
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        xgr %r2, %r3
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 23374
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        xgr %r2, %r3
+        lgr %r15, %r11
+        lg %r11, 0(%r15)
+        lg %r1, 8(%r15)
+        lgr %r14, %r1
+        aghi %r15, 16
+        br %r14
+        lghi %r2, 0
+        lgr %r15, %r11
+        lg %r11, 0(%r15)
+        lg %r1, 8(%r15)
+        lgr %r14, %r1
+        aghi %r15, 16
+        br %r14
+f_tm_write:
+        aghi %r15, -16
+        lgr %r1, %r14
+        stg %r1, 8(%r15)
+        stg %r11, 0(%r15)
+        lgr %r11, %r15
+        lg %r2, 48(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 23374
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        stg %r2, 0(%r3)
+        lg %r2, 48(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 8
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        agr %r2, %r3
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lg %r2, 40(%r11)
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        stg %r2, 0(%r3)
+        lg %r2, 48(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 16
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        agr %r2, %r3
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lg %r2, 32(%r11)
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        stg %r2, 0(%r3)
+        lg %r2, 48(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 24
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        agr %r2, %r3
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lg %r2, 24(%r11)
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        stg %r2, 0(%r3)
+        lg %r2, 48(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 32
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        agr %r2, %r3
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lg %r2, 16(%r11)
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        stg %r2, 0(%r3)
+        lg %r2, 48(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 40
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        agr %r2, %r3
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lg %r2, 48(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_tm_seal
+        aghi %r15, 8
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        stg %r2, 0(%r3)
+        lg %r2, 48(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lg %r2, 40(%r11)
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        agr %r2, %r3
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 16
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        sgr %r3, %r2
+        lgr %r2, %r3
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lg %r2, 40(%r11)
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        stg %r2, 0(%r3)
+        lg %r2, 48(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lg %r2, 40(%r11)
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        agr %r2, %r3
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 8
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        sgr %r3, %r2
+        lgr %r2, %r3
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 23886
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        stg %r2, 0(%r3)
+        lg %r2, 48(%r11)
+        lgr %r15, %r11
+        lg %r11, 0(%r15)
+        lg %r1, 8(%r15)
+        lgr %r14, %r1
+        aghi %r15, 16
+        br %r14
+        lghi %r2, 0
+        lgr %r15, %r11
+        lg %r11, 0(%r15)
+        lg %r1, 8(%r15)
+        lgr %r14, %r1
+        aghi %r15, 16
+        br %r14
+f_tm_fill:
+        aghi %r15, -16
+        lgr %r1, %r14
+        stg %r1, 8(%r15)
+        stg %r11, 0(%r15)
+        lgr %r11, %r15
+        aghi %r15, -16
+        lghi %r2, 0
+        stg %r2, -8(%r11)
+        lg %r2, 24(%r11)
+        stg %r2, -16(%r11)
+L19:
+        lg %r2, -8(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lg %r2, -16(%r11)
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        cgr %r3, %r2
+        lghi %r2, 1
+        brc 4, . + 8
+        lghi %r2, 0
+        ltgr %r2, %r2
+        jgz L21
+        lg %r2, 32(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lg %r2, -8(%r11)
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        agr %r2, %r3
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lg %r2, 16(%r11)
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        stc %r2, 0(%r3)
+L20:
+        lg %r2, -8(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 1
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        agr %r2, %r3
+        stg %r2, -8(%r11)
+        jg L19
+L21:
+        lghi %r2, 0
+        lgr %r15, %r11
+        lg %r11, 0(%r15)
+        lg %r1, 8(%r15)
+        lgr %r14, %r1
+        aghi %r15, 16
+        br %r14
+        lghi %r2, 0
+        lgr %r15, %r11
+        lg %r11, 0(%r15)
+        lg %r1, 8(%r15)
+        lgr %r14, %r1
+        aghi %r15, 16
+        br %r14
+f_tm_start:
+        aghi %r15, -16
+        lgr %r1, %r14
+        stg %r1, 8(%r15)
+        stg %r11, 0(%r15)
+        lgr %r11, %r15
+        lg %r2, 24(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 15
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        agr %r2, %r3
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, -16
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        ngr %r2, %r3
+        larl %r1, g_TM_FROM
+        stg %r2, 0(%r1)
+        lg %r2, 16(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 16
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        sgr %r3, %r2
+        lgr %r2, %r3
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, -16
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        ngr %r2, %r3
+        larl %r1, g_TM_BYTES
+        stg %r2, 0(%r1)
+        lghi %r2, 0
+        larl %r1, g_TM_FAULTS
+        stg %r2, 0(%r1)
+        larl %r1, g_TM_BYTES
+        lg %r2, 0(%r1)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 256
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        cgr %r3, %r2
+        lghi %r2, 1
+        brc 4, . + 8
+        lghi %r2, 0
+        ltgr %r2, %r2
+        jgz L22
+        lghi %r2, 0
+        larl %r1, g_TM_BYTES
+        stg %r2, 0(%r1)
+        lghi %r2, 0
+        lgr %r15, %r11
+        lg %r11, 0(%r15)
+        lg %r1, 8(%r15)
+        lgr %r14, %r1
+        aghi %r15, 16
+        br %r14
+L22:
+        larl %r1, g_TM_FROM
+        lg %r2, 0(%r1)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        larl %r1, g_TM_BYTES
+        lg %r2, 0(%r1)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 229
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_tm_fill
+        aghi %r15, 24
+        larl %r1, g_TM_FROM
+        lg %r2, 0(%r1)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        larl %r1, g_TM_BYTES
+        lg %r2, 0(%r1)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 0
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 0
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 0
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_tm_write
+        aghi %r15, 40
+        larl %r1, g_TM_BYTES
+        lg %r2, 0(%r1)
+        lgr %r15, %r11
+        lg %r11, 0(%r15)
+        lg %r1, 8(%r15)
+        lgr %r14, %r1
+        aghi %r15, 16
+        br %r14
+        lghi %r2, 0
+        lgr %r15, %r11
+        lg %r11, 0(%r15)
+        lg %r1, 8(%r15)
+        lgr %r14, %r1
+        aghi %r15, 16
+        br %r14
+f_tm_inside:
+        aghi %r15, -16
+        lgr %r1, %r14
+        stg %r1, 8(%r15)
+        stg %r11, 0(%r15)
+        lgr %r11, %r15
+        lg %r2, 16(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_tm_head
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        agr %r2, %r3
+        lgr %r15, %r11
+        lg %r11, 0(%r15)
+        lg %r1, 8(%r15)
+        lgr %r14, %r1
+        aghi %r15, 16
+        br %r14
+        lghi %r2, 0
+        lgr %r15, %r11
+        lg %r11, 0(%r15)
+        lg %r1, 8(%r15)
+        lgr %r14, %r1
+        aghi %r15, 16
+        br %r14
+f_tm_holds:
+        aghi %r15, -16
+        lgr %r1, %r14
+        stg %r1, 8(%r15)
+        stg %r11, 0(%r15)
+        lgr %r11, %r15
+        lg %r2, 16(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 8
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        agr %r2, %r3
+        lg %r2, 0(%r2)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_tm_head
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        sgr %r3, %r2
+        lgr %r2, %r3
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 16
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        sgr %r3, %r2
+        lgr %r2, %r3
+        lgr %r15, %r11
+        lg %r11, 0(%r15)
+        lg %r1, 8(%r15)
+        lgr %r14, %r1
+        aghi %r15, 16
+        br %r14
+        lghi %r2, 0
+        lgr %r15, %r11
+        lg %r11, 0(%r15)
+        lg %r1, 8(%r15)
+        lgr %r14, %r1
+        aghi %r15, 16
+        br %r14
+f_tm_sound:
+        aghi %r15, -16
+        lgr %r1, %r14
+        stg %r1, 8(%r15)
+        stg %r11, 0(%r15)
+        lgr %r11, %r15
+        aghi %r15, -8
+        lg %r2, 16(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 8
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        agr %r2, %r3
+        lg %r2, 0(%r2)
+        stg %r2, -8(%r11)
+        lg %r2, 16(%r11)
+        lg %r2, 0(%r2)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 23374
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        cgr %r3, %r2
+        lghi %r2, 1
+        brc 6, . + 8
+        lghi %r2, 0
+        ltgr %r2, %r2
+        jgnz L26
+        lg %r2, 16(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 40
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        agr %r2, %r3
+        lg %r2, 0(%r2)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lg %r2, 16(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_tm_seal
+        aghi %r15, 8
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        cgr %r3, %r2
+        lghi %r2, 1
+        brc 6, . + 8
+        lghi %r2, 0
+L26:
+        ltgr %r2, %r2
+        jgz L24
+        lghi %r2, 0
+        lgr %r15, %r11
+        lg %r11, 0(%r15)
+        lg %r1, 8(%r15)
+        lgr %r14, %r1
+        aghi %r15, 16
+        br %r14
+L24:
+        lg %r2, -8(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_tm_head
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 16
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        agr %r2, %r3
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        cgr %r3, %r2
+        lghi %r2, 1
+        brc 4, . + 8
+        lghi %r2, 0
+        ltgr %r2, %r2
+        jgnz L29
+        lg %r2, -8(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        larl %r1, g_TM_BYTES
+        lg %r2, 0(%r1)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lg %r2, 16(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        larl %r1, g_TM_FROM
+        lg %r2, 0(%r1)
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        sgr %r3, %r2
+        lgr %r2, %r3
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        sgr %r3, %r2
+        lgr %r2, %r3
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        cgr %r3, %r2
+        lghi %r2, 1
+        brc 2, . + 8
+        lghi %r2, 0
+L29:
+        ltgr %r2, %r2
+        jgz L27
+        lghi %r2, 0
+        lgr %r15, %r11
+        lg %r11, 0(%r15)
+        lg %r1, 8(%r15)
+        lgr %r14, %r1
+        aghi %r15, 16
+        br %r14
+L27:
+        lg %r2, 16(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lg %r2, -8(%r11)
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        agr %r2, %r3
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 16
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        sgr %r3, %r2
+        lgr %r2, %r3
+        lg %r2, 0(%r2)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lg %r2, -8(%r11)
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        cgr %r3, %r2
+        lghi %r2, 1
+        brc 8, . + 8
+        lghi %r2, 0
+        ltgr %r2, %r2
+        jgz L30
+        lg %r2, 16(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lg %r2, -8(%r11)
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        agr %r2, %r3
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 8
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        sgr %r3, %r2
+        lgr %r2, %r3
+        lg %r2, 0(%r2)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 23886
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        cgr %r3, %r2
+        lghi %r2, 1
+        brc 8, . + 8
+        lghi %r2, 0
+L30:
+        lgr %r15, %r11
+        lg %r11, 0(%r15)
+        lg %r1, 8(%r15)
+        lgr %r14, %r1
+        aghi %r15, 16
+        br %r14
+        lghi %r2, 0
+        lgr %r15, %r11
+        lg %r11, 0(%r15)
+        lg %r1, 8(%r15)
+        lgr %r14, %r1
+        aghi %r15, 16
+        br %r14
+f_tm_next:
+        aghi %r15, -16
+        lgr %r1, %r14
+        stg %r1, 8(%r15)
+        stg %r11, 0(%r15)
+        lgr %r11, %r15
+        lg %r2, 16(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_tm_sound
+        aghi %r15, 8
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 0
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        cgr %r3, %r2
+        lghi %r2, 1
+        brc 8, . + 8
+        lghi %r2, 0
+        ltgr %r2, %r2
+        jgz L33
+        lg %r2, 16(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 40
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        agr %r2, %r3
+        lg %r2, 0(%r2)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lg %r2, 16(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_tm_seal
+        aghi %r15, 8
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        cgr %r3, %r2
+        lghi %r2, 1
+        brc 6, . + 8
+        lghi %r2, 0
+L33:
+        ltgr %r2, %r2
+        jgz L31
+        lghi %r2, 0
+        lgr %r15, %r11
+        lg %r11, 0(%r15)
+        lg %r1, 8(%r15)
+        lgr %r14, %r1
+        aghi %r15, 16
+        br %r14
+L31:
+        lg %r2, 16(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lg %r2, 16(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 8
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        agr %r2, %r3
+        lg %r2, 0(%r2)
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        agr %r2, %r3
+        stg %r2, 16(%r11)
+        lg %r2, 16(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        larl %r1, g_TM_FROM
+        lg %r2, 0(%r1)
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        sgr %r3, %r2
+        lgr %r2, %r3
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        larl %r1, g_TM_BYTES
+        lg %r2, 0(%r1)
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        cgr %r3, %r2
+        lghi %r2, 1
+        brc 10, . + 8
+        lghi %r2, 0
+        ltgr %r2, %r2
+        jgz L34
+        lghi %r2, 0
+        lgr %r15, %r11
+        lg %r11, 0(%r15)
+        lg %r1, 8(%r15)
+        lgr %r14, %r1
+        aghi %r15, 16
+        br %r14
+L34:
+        lg %r2, 16(%r11)
+        lgr %r15, %r11
+        lg %r11, 0(%r15)
+        lg %r1, 8(%r15)
+        lgr %r14, %r1
+        aghi %r15, 16
+        br %r14
+        lghi %r2, 0
+        lgr %r15, %r11
+        lg %r11, 0(%r15)
+        lg %r1, 8(%r15)
+        lgr %r14, %r1
+        aghi %r15, 16
+        br %r14
+f_tm_find:
+        aghi %r15, -16
+        lgr %r1, %r14
+        stg %r1, 8(%r15)
+        stg %r11, 0(%r15)
+        lgr %r11, %r15
+        aghi %r15, -8
+        larl %r1, g_TM_BYTES
+        lg %r2, 0(%r1)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 0
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        cgr %r3, %r2
+        lghi %r2, 1
+        brc 8, . + 8
+        lghi %r2, 0
+        ltgr %r2, %r2
+        jgz L36
+        lghi %r2, 0
+        lgr %r15, %r11
+        lg %r11, 0(%r15)
+        lg %r1, 8(%r15)
+        lgr %r14, %r1
+        aghi %r15, 16
+        br %r14
+L36:
+        larl %r1, g_TM_FROM
+        lg %r2, 0(%r1)
+        stg %r2, -8(%r11)
+L38:
+        lg %r2, -8(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 0
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        cgr %r3, %r2
+        lghi %r2, 1
+        brc 6, . + 8
+        lghi %r2, 0
+        ltgr %r2, %r2
+        jgz L39
+        lg %r2, 16(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lg %r2, -8(%r11)
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        sgr %r3, %r2
+        lgr %r2, %r3
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 0
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        cgr %r3, %r2
+        lghi %r2, 1
+        brc 10, . + 8
+        lghi %r2, 0
+        ltgr %r2, %r2
+        jgz L42
+        lg %r2, 16(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lg %r2, -8(%r11)
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        sgr %r3, %r2
+        lgr %r2, %r3
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lg %r2, -8(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 8
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        agr %r2, %r3
+        lg %r2, 0(%r2)
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        cgr %r3, %r2
+        lghi %r2, 1
+        brc 4, . + 8
+        lghi %r2, 0
+L42:
+        ltgr %r2, %r2
+        jgz L40
+        lg %r2, -8(%r11)
+        lgr %r15, %r11
+        lg %r11, 0(%r15)
+        lg %r1, 8(%r15)
+        lgr %r14, %r1
+        aghi %r15, 16
+        br %r14
+L40:
+        lg %r2, -8(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_tm_next
+        aghi %r15, 8
+        stg %r2, -8(%r11)
+        jg L38
+L39:
+        lghi %r2, 0
+        lgr %r15, %r11
+        lg %r11, 0(%r15)
+        lg %r1, 8(%r15)
+        lgr %r14, %r1
+        aghi %r15, 16
+        br %r14
+        lghi %r2, 0
+        lgr %r15, %r11
+        lg %r11, 0(%r15)
+        lg %r1, 8(%r15)
+        lgr %r14, %r1
+        aghi %r15, 16
+        br %r14
+f_tm_free:
+        aghi %r15, -16
+        lgr %r1, %r14
+        stg %r1, 8(%r15)
+        stg %r11, 0(%r15)
+        lgr %r11, %r15
+        aghi %r15, -16
+        lghi %r2, 0
+        stg %r2, -8(%r11)
+        larl %r1, g_TM_FROM
+        lg %r2, 0(%r1)
+        stg %r2, -16(%r11)
+L43:
+        lg %r2, -16(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 0
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        cgr %r3, %r2
+        lghi %r2, 1
+        brc 6, . + 8
+        lghi %r2, 0
+        ltgr %r2, %r2
+        jgz L45
+        larl %r1, g_TM_BYTES
+        lg %r2, 0(%r1)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 0
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        cgr %r3, %r2
+        lghi %r2, 1
+        brc 6, . + 8
+        lghi %r2, 0
+L45:
+        ltgr %r2, %r2
+        jgz L44
+        lg %r2, -16(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 16
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        agr %r2, %r3
+        lg %r2, 0(%r2)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 0
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        cgr %r3, %r2
+        lghi %r2, 1
+        brc 8, . + 8
+        lghi %r2, 0
+        ltgr %r2, %r2
+        jgz L46
+        lg %r2, -8(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lg %r2, -16(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_tm_holds
+        aghi %r15, 8
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        agr %r2, %r3
+        stg %r2, -8(%r11)
+L46:
+        lg %r2, -16(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_tm_next
+        aghi %r15, 8
+        stg %r2, -16(%r11)
+        jg L43
+L44:
+        lg %r2, -8(%r11)
+        lgr %r15, %r11
+        lg %r11, 0(%r15)
+        lg %r1, 8(%r15)
+        lgr %r14, %r1
+        aghi %r15, 16
+        br %r14
+        lghi %r2, 0
+        lgr %r15, %r11
+        lg %r11, 0(%r15)
+        lg %r1, 8(%r15)
+        lgr %r14, %r1
+        aghi %r15, 16
+        br %r14
+f_tm_largest:
+        aghi %r15, -16
+        lgr %r1, %r14
+        stg %r1, 8(%r15)
+        stg %r11, 0(%r15)
+        lgr %r11, %r15
+        aghi %r15, -16
+        lghi %r2, 0
+        stg %r2, -8(%r11)
+        larl %r1, g_TM_FROM
+        lg %r2, 0(%r1)
+        stg %r2, -16(%r11)
+L48:
+        lg %r2, -16(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 0
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        cgr %r3, %r2
+        lghi %r2, 1
+        brc 6, . + 8
+        lghi %r2, 0
+        ltgr %r2, %r2
+        jgz L50
+        larl %r1, g_TM_BYTES
+        lg %r2, 0(%r1)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 0
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        cgr %r3, %r2
+        lghi %r2, 1
+        brc 6, . + 8
+        lghi %r2, 0
+L50:
+        ltgr %r2, %r2
+        jgz L49
+        lg %r2, -16(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 16
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        agr %r2, %r3
+        lg %r2, 0(%r2)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 0
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        cgr %r3, %r2
+        lghi %r2, 1
+        brc 8, . + 8
+        lghi %r2, 0
+        ltgr %r2, %r2
+        jgz L53
+        lg %r2, -8(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 0
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        cgr %r3, %r2
+        lghi %r2, 1
+        brc 8, . + 8
+        lghi %r2, 0
+        ltgr %r2, %r2
+        jgnz L54
+        lg %r2, -16(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_tm_holds
+        aghi %r15, 8
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lg %r2, -8(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_tm_holds
+        aghi %r15, 8
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        cgr %r3, %r2
+        lghi %r2, 1
+        brc 2, . + 8
+        lghi %r2, 0
+L54:
+L53:
+        ltgr %r2, %r2
+        jgz L51
+        lg %r2, -16(%r11)
+        stg %r2, -8(%r11)
+L51:
+        lg %r2, -16(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_tm_next
+        aghi %r15, 8
+        stg %r2, -16(%r11)
+        jg L48
+L49:
+        lg %r2, -8(%r11)
+        lgr %r15, %r11
+        lg %r11, 0(%r15)
+        lg %r1, 8(%r15)
+        lgr %r14, %r1
+        aghi %r15, 16
+        br %r14
+        lghi %r2, 0
+        lgr %r15, %r11
+        lg %r11, 0(%r15)
+        lg %r1, 8(%r15)
+        lgr %r14, %r1
+        aghi %r15, 16
+        br %r14
+f_tm_may:
+        aghi %r15, -16
+        lgr %r1, %r14
+        stg %r1, 8(%r15)
+        stg %r11, 0(%r15)
+        lgr %r11, %r15
+        aghi %r15, -8
+        brasl %r14, f_tm_free
+        stg %r2, -8(%r11)
+        lg %r2, 16(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 1
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        cgr %r3, %r2
+        lghi %r2, 1
+        brc 8, . + 8
+        lghi %r2, 0
+        ltgr %r2, %r2
+        jgz L55
+        lg %r2, -8(%r11)
+        lgr %r15, %r11
+        lg %r11, 0(%r15)
+        lg %r1, 8(%r15)
+        lgr %r14, %r1
+        aghi %r15, 16
+        br %r14
+L55:
+        lg %r2, -8(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 4096
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        sgr %r3, %r2
+        lgr %r2, %r3
+        stg %r2, -8(%r11)
+        lg %r2, -8(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 0
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        cgr %r3, %r2
+        lghi %r2, 1
+        brc 4, . + 8
+        lghi %r2, 0
+        ltgr %r2, %r2
+        jgz L57
+        lghi %r2, 0
+        lgr %r15, %r11
+        lg %r11, 0(%r15)
+        lg %r1, 8(%r15)
+        lgr %r14, %r1
+        aghi %r15, 16
+        br %r14
+L57:
+        lg %r2, -8(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 4
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        lgr %r5, %r3
+        dsgr %r4, %r2
+        lgr %r2, %r5
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 3
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        msgr %r2, %r3
+        lgr %r15, %r11
+        lg %r11, 0(%r15)
+        lg %r1, 8(%r15)
+        lgr %r14, %r1
+        aghi %r15, 16
+        br %r14
+        lghi %r2, 0
+        lgr %r15, %r11
+        lg %r11, 0(%r15)
+        lg %r1, 8(%r15)
+        lgr %r14, %r1
+        aghi %r15, 16
+        br %r14
+f_tm_give:
+        aghi %r15, -16
+        lgr %r1, %r14
+        stg %r1, 8(%r15)
+        stg %r11, 0(%r15)
+        lgr %r11, %r15
+        aghi %r15, -64
+        larl %r1, g_TM_BYTES
+        lg %r2, 0(%r1)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 0
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        cgr %r3, %r2
+        lghi %r2, 1
+        brc 8, . + 8
+        lghi %r2, 0
+        ltgr %r2, %r2
+        jgnz L61
+        lg %r2, 40(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 1
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        cgr %r3, %r2
+        lghi %r2, 1
+        brc 4, . + 8
+        lghi %r2, 0
+        ltgr %r2, %r2
+        jgnz L61
+        lg %r2, 48(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 1
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        cgr %r3, %r2
+        lghi %r2, 1
+        brc 4, . + 8
+        lghi %r2, 0
+        ltgr %r2, %r2
+        jgnz L61
+        lg %r2, 40(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lg %r2, 48(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_tm_may
+        aghi %r15, 8
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        cgr %r3, %r2
+        lghi %r2, 1
+        brc 2, . + 8
+        lghi %r2, 0
+L61:
+        ltgr %r2, %r2
+        jgz L59
+        lghi %r2, 0
+        lgr %r15, %r11
+        lg %r11, 0(%r15)
+        lg %r1, 8(%r15)
+        lgr %r14, %r1
+        aghi %r15, 16
+        br %r14
+L59:
+        brasl %r14, f_tm_head
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lg %r2, 40(%r11)
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        agr %r2, %r3
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 16
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        agr %r2, %r3
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 15
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        agr %r2, %r3
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, -16
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        ngr %r2, %r3
+        stg %r2, -8(%r11)
+        larl %r1, g_TM_FROM
+        lg %r2, 0(%r1)
+        stg %r2, -16(%r11)
+L62:
+        lg %r2, -16(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 0
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        cgr %r3, %r2
+        lghi %r2, 1
+        brc 6, . + 8
+        lghi %r2, 0
+        ltgr %r2, %r2
+        jgz L63
+        lg %r2, -16(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 16
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        agr %r2, %r3
+        lg %r2, 0(%r2)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 0
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        cgr %r3, %r2
+        lghi %r2, 1
+        brc 8, . + 8
+        lghi %r2, 0
+        ltgr %r2, %r2
+        jgz L66
+        lg %r2, -16(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 8
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        agr %r2, %r3
+        lg %r2, 0(%r2)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lg %r2, -8(%r11)
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        cgr %r3, %r2
+        lghi %r2, 1
+        brc 10, . + 8
+        lghi %r2, 0
+        ltgr %r2, %r2
+        jgz L66
+        lg %r2, 16(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 0
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        cgr %r3, %r2
+        lghi %r2, 1
+        brc 8, . + 8
+        lghi %r2, 0
+        ltgr %r2, %r2
+        jgnz L67
+        lg %r2, -16(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_tm_inside
+        aghi %r15, 8
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lg %r2, 16(%r11)
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        cgr %r3, %r2
+        lghi %r2, 1
+        brc 8, . + 8
+        lghi %r2, 0
+L67:
+L66:
+        ltgr %r2, %r2
+        jgz L64
+        jg L63
+L64:
+        lg %r2, -16(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_tm_next
+        aghi %r15, 8
+        stg %r2, -16(%r11)
+        jg L62
+L63:
+        lg %r2, -16(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 0
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        cgr %r3, %r2
+        lghi %r2, 1
+        brc 8, . + 8
+        lghi %r2, 0
+        ltgr %r2, %r2
+        jgz L68
+        lghi %r2, 0
+        lgr %r15, %r11
+        lg %r11, 0(%r15)
+        lg %r1, 8(%r15)
+        lgr %r14, %r1
+        aghi %r15, 16
+        br %r14
+L68:
+        lg %r2, -16(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 8
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        agr %r2, %r3
+        lg %r2, 0(%r2)
+        stg %r2, -24(%r11)
+        lg %r2, -24(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lg %r2, -8(%r11)
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        sgr %r3, %r2
+        lgr %r2, %r3
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_tm_head
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 16
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        agr %r2, %r3
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 16
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        agr %r2, %r3
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        cgr %r3, %r2
+        lghi %r2, 1
+        brc 4, . + 8
+        lghi %r2, 0
+        ltgr %r2, %r2
+        jgz L70
+        lg %r2, -24(%r11)
+        stg %r2, -8(%r11)
+L70:
+        lg %r2, -16(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_tm_inside
+        aghi %r15, 8
+        stg %r2, -32(%r11)
+        lg %r2, -8(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_tm_head
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        sgr %r3, %r2
+        lgr %r2, %r3
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 16
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        sgr %r3, %r2
+        lgr %r2, %r3
+        stg %r2, -40(%r11)
+        lghi %r2, 0
+        stg %r2, -48(%r11)
+        lghi %r2, 0
+        stg %r2, -56(%r11)
+        lg %r2, -40(%r11)
+        stg %r2, -64(%r11)
+L72:
+        lg %r2, -56(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lg %r2, -64(%r11)
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        cgr %r3, %r2
+        lghi %r2, 1
+        brc 4, . + 8
+        lghi %r2, 0
+        ltgr %r2, %r2
+        jgz L74
+        lg %r2, -32(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lg %r2, -56(%r11)
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        agr %r2, %r3
+        llgc %r2, 0(%r2)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 229
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        cgr %r3, %r2
+        lghi %r2, 1
+        brc 6, . + 8
+        lghi %r2, 0
+        ltgr %r2, %r2
+        jgz L75
+        lghi %r2, 1
+        stg %r2, -48(%r11)
+L75:
+L73:
+        lg %r2, -56(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 1
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        agr %r2, %r3
+        stg %r2, -56(%r11)
+        jg L72
+L74:
+        lg %r2, -48(%r11)
+        ltgr %r2, %r2
+        jgz L77
+        larl %r1, g_TM_FAULTS
+        lg %r2, 0(%r1)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 1
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        agr %r2, %r3
+        larl %r1, g_TM_FAULTS
+        stg %r2, 0(%r1)
+        larl %r2, s_1
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_tm_puts
+        aghi %r15, 8
+        brasl %r14, f_tm_nl
+L77:
+        lg %r2, -8(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lg %r2, -24(%r11)
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        cgr %r3, %r2
+        lghi %r2, 1
+        brc 4, . + 8
+        lghi %r2, 0
+        ltgr %r2, %r2
+        jgz L79
+        lg %r2, -16(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lg %r2, -8(%r11)
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        agr %r2, %r3
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lg %r2, -24(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lg %r2, -8(%r11)
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        sgr %r3, %r2
+        lgr %r2, %r3
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 0
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 0
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 0
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_tm_write
+        aghi %r15, 40
+L79:
+        lg %r2, -16(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lg %r2, -8(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lg %r2, 48(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lg %r2, 32(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lg %r2, 24(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_tm_write
+        aghi %r15, 40
+        lg %r2, -32(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lg %r2, -8(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_tm_head
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        sgr %r3, %r2
+        lgr %r2, %r3
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 16
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        sgr %r3, %r2
+        lgr %r2, %r3
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 0
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_tm_fill
+        aghi %r15, 24
+        lg %r2, -32(%r11)
+        lgr %r15, %r11
+        lg %r11, 0(%r15)
+        lg %r1, 8(%r15)
+        lgr %r14, %r1
+        aghi %r15, 16
+        br %r14
+        lghi %r2, 0
+        lgr %r15, %r11
+        lg %r11, 0(%r15)
+        lg %r1, 8(%r15)
+        lgr %r14, %r1
+        aghi %r15, 16
+        br %r14
+f_tm_take:
+        aghi %r15, -16
+        lgr %r1, %r14
+        stg %r1, 8(%r15)
+        stg %r11, 0(%r15)
+        lgr %r11, %r15
+        aghi %r15, -40
+        lg %r2, 16(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_tm_find
+        aghi %r15, 8
+        stg %r2, -8(%r11)
+        lg %r2, -8(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 0
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        cgr %r3, %r2
+        lghi %r2, 1
+        brc 8, . + 8
+        lghi %r2, 0
+        ltgr %r2, %r2
+        jgnz L83
+        lg %r2, -8(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_tm_inside
+        aghi %r15, 8
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lg %r2, 16(%r11)
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        cgr %r3, %r2
+        lghi %r2, 1
+        brc 6, . + 8
+        lghi %r2, 0
+        ltgr %r2, %r2
+        jgnz L83
+        lg %r2, -8(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 16
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        agr %r2, %r3
+        lg %r2, 0(%r2)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 0
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        cgr %r3, %r2
+        lghi %r2, 1
+        brc 8, . + 8
+        lghi %r2, 0
+L83:
+        ltgr %r2, %r2
+        jgz L81
+        lghi %r2, 0
+        lgr %r15, %r11
+        lg %r11, 0(%r15)
+        lg %r1, 8(%r15)
+        lgr %r14, %r1
+        aghi %r15, 16
+        br %r14
+L81:
+        lg %r2, -8(%r11)
+        stg %r2, -16(%r11)
+        lg %r2, -8(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 8
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        agr %r2, %r3
+        lg %r2, 0(%r2)
+        stg %r2, -24(%r11)
+        lg %r2, -8(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lg %r2, -24(%r11)
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        agr %r2, %r3
+        stg %r2, -32(%r11)
+        lg %r2, -32(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        larl %r1, g_TM_FROM
+        lg %r2, 0(%r1)
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        sgr %r3, %r2
+        lgr %r2, %r3
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        larl %r1, g_TM_BYTES
+        lg %r2, 0(%r1)
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        cgr %r3, %r2
+        lghi %r2, 1
+        brc 4, . + 8
+        lghi %r2, 0
+        ltgr %r2, %r2
+        jgz L86
+        lg %r2, -32(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 16
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        agr %r2, %r3
+        lg %r2, 0(%r2)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 0
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        cgr %r3, %r2
+        lghi %r2, 1
+        brc 8, . + 8
+        lghi %r2, 0
+        ltgr %r2, %r2
+        jgz L86
+        lg %r2, -32(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_tm_sound
+        aghi %r15, 8
+L86:
+        ltgr %r2, %r2
+        jgz L84
+        lg %r2, -24(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lg %r2, -32(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 8
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        agr %r2, %r3
+        lg %r2, 0(%r2)
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        agr %r2, %r3
+        stg %r2, -24(%r11)
+L84:
+        lg %r2, -8(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        larl %r1, g_TM_FROM
+        lg %r2, 0(%r1)
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        cgr %r3, %r2
+        lghi %r2, 1
+        brc 6, . + 8
+        lghi %r2, 0
+        ltgr %r2, %r2
+        jgz L89
+        lg %r2, -8(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 8
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        sgr %r3, %r2
+        lgr %r2, %r3
+        lg %r2, 0(%r2)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 23886
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        cgr %r3, %r2
+        lghi %r2, 1
+        brc 8, . + 8
+        lghi %r2, 0
+L89:
+        ltgr %r2, %r2
+        jgz L87
+        lg %r2, -8(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lg %r2, -8(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 16
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        sgr %r3, %r2
+        lgr %r2, %r3
+        lg %r2, 0(%r2)
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        sgr %r3, %r2
+        lgr %r2, %r3
+        stg %r2, -40(%r11)
+        lg %r2, -40(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        larl %r1, g_TM_FROM
+        lg %r2, 0(%r1)
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        sgr %r3, %r2
+        lgr %r2, %r3
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 0
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        cgr %r3, %r2
+        lghi %r2, 1
+        brc 10, . + 8
+        lghi %r2, 0
+        ltgr %r2, %r2
+        jgz L92
+        lg %r2, -40(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_tm_sound
+        aghi %r15, 8
+        ltgr %r2, %r2
+        jgz L92
+        lg %r2, -40(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 16
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        agr %r2, %r3
+        lg %r2, 0(%r2)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 0
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        cgr %r3, %r2
+        lghi %r2, 1
+        brc 8, . + 8
+        lghi %r2, 0
+L92:
+        ltgr %r2, %r2
+        jgz L90
+        lg %r2, -40(%r11)
+        stg %r2, -16(%r11)
+        lg %r2, -24(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lg %r2, -40(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 8
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        agr %r2, %r3
+        lg %r2, 0(%r2)
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        agr %r2, %r3
+        stg %r2, -24(%r11)
+L90:
+L87:
+        lg %r2, -16(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lg %r2, -24(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 229
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_tm_fill
+        aghi %r15, 24
+        lg %r2, -16(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lg %r2, -24(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 0
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 0
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 0
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_tm_write
+        aghi %r15, 40
+        lghi %r2, 1
+        lgr %r15, %r11
+        lg %r11, 0(%r15)
+        lg %r1, 8(%r15)
+        lgr %r14, %r1
+        aghi %r15, 16
+        br %r14
+        lghi %r2, 0
+        lgr %r15, %r11
+        lg %r11, 0(%r15)
+        lg %r1, 8(%r15)
+        lgr %r14, %r1
+        aghi %r15, 16
+        br %r14
+f_tm_hand:
+        aghi %r15, -16
+        lgr %r1, %r14
+        stg %r1, 8(%r15)
+        stg %r11, 0(%r15)
+        lgr %r11, %r15
+        aghi %r15, -8
+        lg %r2, 24(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_tm_find
+        aghi %r15, 8
+        stg %r2, -8(%r11)
+        lg %r2, -8(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 0
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        cgr %r3, %r2
+        lghi %r2, 1
+        brc 8, . + 8
+        lghi %r2, 0
+        ltgr %r2, %r2
+        jgnz L95
+        lg %r2, -8(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_tm_inside
+        aghi %r15, 8
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lg %r2, 24(%r11)
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        cgr %r3, %r2
+        lghi %r2, 1
+        brc 6, . + 8
+        lghi %r2, 0
+        ltgr %r2, %r2
+        jgnz L95
+        lg %r2, -8(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 16
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        agr %r2, %r3
+        lg %r2, 0(%r2)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 0
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        cgr %r3, %r2
+        lghi %r2, 1
+        brc 8, . + 8
+        lghi %r2, 0
+        ltgr %r2, %r2
+        jgnz L95
+        lg %r2, 16(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 1
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        cgr %r3, %r2
+        lghi %r2, 1
+        brc 4, . + 8
+        lghi %r2, 0
+L95:
+        ltgr %r2, %r2
+        jgz L93
+        lghi %r2, 0
+        lgr %r15, %r11
+        lg %r11, 0(%r15)
+        lg %r1, 8(%r15)
+        lgr %r14, %r1
+        aghi %r15, 16
+        br %r14
+L93:
+        lg %r2, -8(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 16
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        agr %r2, %r3
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lg %r2, 16(%r11)
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        stg %r2, 0(%r3)
+        lg %r2, -8(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 40
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        agr %r2, %r3
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lg %r2, -8(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_tm_seal
+        aghi %r15, 8
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        stg %r2, 0(%r3)
+        lghi %r2, 1
+        lgr %r15, %r11
+        lg %r11, 0(%r15)
+        lg %r1, 8(%r15)
+        lgr %r14, %r1
+        aghi %r15, 16
+        br %r14
+        lghi %r2, 0
+        lgr %r15, %r11
+        lg %r11, 0(%r15)
+        lg %r1, 8(%r15)
+        lgr %r14, %r1
+        aghi %r15, 16
+        br %r14
+f_tm_lock:
+        aghi %r15, -16
+        lgr %r1, %r14
+        stg %r1, 8(%r15)
+        stg %r11, 0(%r15)
+        lgr %r11, %r15
+        aghi %r15, -8
+        lg %r2, 16(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_tm_find
+        aghi %r15, 8
+        stg %r2, -8(%r11)
+        lg %r2, -8(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 0
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        cgr %r3, %r2
+        lghi %r2, 1
+        brc 8, . + 8
+        lghi %r2, 0
+        ltgr %r2, %r2
+        jgnz L98
+        lg %r2, -8(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_tm_inside
+        aghi %r15, 8
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lg %r2, 16(%r11)
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        cgr %r3, %r2
+        lghi %r2, 1
+        brc 6, . + 8
+        lghi %r2, 0
+        ltgr %r2, %r2
+        jgnz L98
+        lg %r2, -8(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 24
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        agr %r2, %r3
+        lg %r2, 0(%r2)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 1
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        cgr %r3, %r2
+        lghi %r2, 1
+        brc 6, . + 8
+        lghi %r2, 0
+L98:
+        ltgr %r2, %r2
+        jgz L96
+        lghi %r2, 0
+        lgr %r15, %r11
+        lg %r11, 0(%r15)
+        lg %r1, 8(%r15)
+        lgr %r14, %r1
+        aghi %r15, 16
+        br %r14
+L96:
+        lg %r2, -8(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 24
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        agr %r2, %r3
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 3
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        stg %r2, 0(%r3)
+        lg %r2, -8(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 40
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        agr %r2, %r3
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lg %r2, -8(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_tm_seal
+        aghi %r15, 8
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        stg %r2, 0(%r3)
+        lghi %r2, 1
+        lgr %r15, %r11
+        lg %r11, 0(%r15)
+        lg %r1, 8(%r15)
+        lgr %r14, %r1
+        aghi %r15, 16
+        br %r14
+        lghi %r2, 0
+        lgr %r15, %r11
+        lg %r11, 0(%r15)
+        lg %r1, 8(%r15)
+        lgr %r14, %r1
+        aghi %r15, 16
+        br %r14
+f_tm_whose:
+        aghi %r15, -16
+        lgr %r1, %r14
+        stg %r1, 8(%r15)
+        stg %r11, 0(%r15)
+        lgr %r11, %r15
+        aghi %r15, -8
+        lg %r2, 16(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_tm_find
+        aghi %r15, 8
+        stg %r2, -8(%r11)
+        lg %r2, -8(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 0
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        cgr %r3, %r2
+        lghi %r2, 1
+        brc 8, . + 8
+        lghi %r2, 0
+        ltgr %r2, %r2
+        jgz L99
+        lghi %r2, 0
+        lgr %r15, %r11
+        lg %r11, 0(%r15)
+        lg %r1, 8(%r15)
+        lgr %r14, %r1
+        aghi %r15, 16
+        br %r14
+L99:
+        lg %r2, -8(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 16
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        agr %r2, %r3
+        lg %r2, 0(%r2)
+        lgr %r15, %r11
+        lg %r11, 0(%r15)
+        lg %r1, 8(%r15)
+        lgr %r14, %r1
+        aghi %r15, 16
+        br %r14
+        lghi %r2, 0
+        lgr %r15, %r11
+        lg %r11, 0(%r15)
+        lg %r1, 8(%r15)
+        lgr %r14, %r1
+        aghi %r15, 16
+        br %r14
+f_tm_off:
+        aghi %r15, -16
+        lgr %r1, %r14
+        stg %r1, 8(%r15)
+        stg %r11, 0(%r15)
+        lgr %r11, %r15
+        aghi %r15, -24
+        lghi %r2, 0
+        stg %r2, -8(%r11)
+        lghi %r2, 1
+        stg %r2, -16(%r11)
+L101:
+        lg %r2, -16(%r11)
+        ltgr %r2, %r2
+        jgz L103
+        larl %r1, g_TM_BYTES
+        lg %r2, 0(%r1)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 0
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        cgr %r3, %r2
+        lghi %r2, 1
+        brc 6, . + 8
+        lghi %r2, 0
+L103:
+        ltgr %r2, %r2
+        jgz L102
+        lghi %r2, 0
+        stg %r2, -16(%r11)
+        larl %r1, g_TM_FROM
+        lg %r2, 0(%r1)
+        stg %r2, -24(%r11)
+L104:
+        lg %r2, -24(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 0
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        cgr %r3, %r2
+        lghi %r2, 1
+        brc 6, . + 8
+        lghi %r2, 0
+        ltgr %r2, %r2
+        jgz L105
+        lg %r2, -24(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 16
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        agr %r2, %r3
+        lg %r2, 0(%r2)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lg %r2, 24(%r11)
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        cgr %r3, %r2
+        lghi %r2, 1
+        brc 8, . + 8
+        lghi %r2, 0
+        ltgr %r2, %r2
+        jgz L108
+        lg %r2, 16(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 0
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        cgr %r3, %r2
+        lghi %r2, 1
+        brc 8, . + 8
+        lghi %r2, 0
+        ltgr %r2, %r2
+        jgnz L109
+        lg %r2, -24(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 32
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        agr %r2, %r3
+        lg %r2, 0(%r2)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lg %r2, 16(%r11)
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        cgr %r3, %r2
+        lghi %r2, 1
+        brc 8, . + 8
+        lghi %r2, 0
+L109:
+L108:
+        ltgr %r2, %r2
+        jgz L106
+        lg %r2, -24(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_tm_inside
+        aghi %r15, 8
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_tm_take
+        aghi %r15, 8
+        lg %r2, -8(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 1
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        agr %r2, %r3
+        stg %r2, -8(%r11)
+        lghi %r2, 1
+        stg %r2, -16(%r11)
+        jg L105
+L106:
+        lg %r2, -24(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_tm_next
+        aghi %r15, 8
+        stg %r2, -24(%r11)
+        jg L104
+L105:
+        jg L101
+L102:
+        lg %r2, -8(%r11)
+        lgr %r15, %r11
+        lg %r11, 0(%r15)
+        lg %r1, 8(%r15)
+        lgr %r14, %r1
+        aghi %r15, 16
+        br %r14
+        lghi %r2, 0
+        lgr %r15, %r11
+        lg %r11, 0(%r15)
+        lg %r1, 8(%r15)
+        lgr %r14, %r1
+        aghi %r15, 16
+        br %r14
+f_tm_leave:
+        aghi %r15, -16
+        lgr %r1, %r14
+        stg %r1, 8(%r15)
+        stg %r11, 0(%r15)
+        lgr %r11, %r15
+        lg %r2, 16(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 2
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        cgr %r3, %r2
+        lghi %r2, 1
+        brc 4, . + 8
+        lghi %r2, 0
+        ltgr %r2, %r2
+        jgz L110
+        lghi %r2, 0
+        lgr %r15, %r11
+        lg %r11, 0(%r15)
+        lg %r1, 8(%r15)
+        lgr %r14, %r1
+        aghi %r15, 16
+        br %r14
+L110:
+        lg %r2, 16(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 0
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_tm_off
+        aghi %r15, 16
+        lgr %r15, %r11
+        lg %r11, 0(%r15)
+        lg %r1, 8(%r15)
+        lgr %r14, %r1
+        aghi %r15, 16
+        br %r14
+        lghi %r2, 0
+        lgr %r15, %r11
+        lg %r11, 0(%r15)
+        lg %r1, 8(%r15)
+        lgr %r14, %r1
+        aghi %r15, 16
+        br %r14
+f_tm_end_call:
+        aghi %r15, -16
+        lgr %r1, %r14
+        stg %r1, 8(%r15)
+        stg %r11, 0(%r15)
+        lgr %r11, %r15
+        lg %r2, 16(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 2
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        cgr %r3, %r2
+        lghi %r2, 1
+        brc 4, . + 8
+        lghi %r2, 0
+        ltgr %r2, %r2
+        jgz L112
+        lghi %r2, 0
+        lgr %r15, %r11
+        lg %r11, 0(%r15)
+        lg %r1, 8(%r15)
+        lgr %r14, %r1
+        aghi %r15, 16
+        br %r14
+L112:
+        lg %r2, 16(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 1
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_tm_off
+        aghi %r15, 16
+        lgr %r15, %r11
+        lg %r11, 0(%r15)
+        lg %r1, 8(%r15)
+        lgr %r14, %r1
+        aghi %r15, 16
+        br %r14
+        lghi %r2, 0
+        lgr %r15, %r11
+        lg %r11, 0(%r15)
+        lg %r1, 8(%r15)
+        lgr %r14, %r1
+        aghi %r15, 16
+        br %r14
+f_tm_list:
+        aghi %r15, -16
+        lgr %r1, %r14
+        stg %r1, 8(%r15)
+        stg %r11, 0(%r15)
+        lgr %r11, %r15
+        aghi %r15, -16
+        larl %r1, g_TM_BYTES
+        lg %r2, 0(%r1)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 0
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        cgr %r3, %r2
+        lghi %r2, 1
+        brc 8, . + 8
+        lghi %r2, 0
+        ltgr %r2, %r2
+        jgz L114
+        larl %r2, s_2
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_tm_puts
+        aghi %r15, 8
+        brasl %r14, f_tm_nl
+        lghi %r2, 0
+        lgr %r15, %r11
+        lg %r11, 0(%r15)
+        lg %r1, 8(%r15)
+        lgr %r14, %r1
+        aghi %r15, 16
+        br %r14
+L114:
+        larl %r1, g_TM_FROM
+        lg %r2, 0(%r1)
+        stg %r2, -8(%r11)
+L116:
+        lg %r2, -8(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 0
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        cgr %r3, %r2
+        lghi %r2, 1
+        brc 6, . + 8
+        lghi %r2, 0
+        ltgr %r2, %r2
+        jgz L117
+        larl %r2, s_3
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_tm_puts
+        aghi %r15, 8
+        lg %r2, -8(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        larl %r1, g_TM_FROM
+        lg %r2, 0(%r1)
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        sgr %r3, %r2
+        lgr %r2, %r3
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_tm_putn
+        aghi %r15, 8
+        larl %r2, s_4
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_tm_puts
+        aghi %r15, 8
+        lg %r2, -8(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 8
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        agr %r2, %r3
+        lg %r2, 0(%r2)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_tm_putn
+        aghi %r15, 8
+        larl %r2, s_5
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_tm_puts
+        aghi %r15, 8
+        lg %r2, -8(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 16
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        agr %r2, %r3
+        lg %r2, 0(%r2)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 0
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        cgr %r3, %r2
+        lghi %r2, 1
+        brc 8, . + 8
+        lghi %r2, 0
+        ltgr %r2, %r2
+        jgz L118
+        larl %r2, s_6
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_tm_puts
+        aghi %r15, 8
+        jg L119
+L118:
+        larl %r2, s_7
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_tm_puts
+        aghi %r15, 8
+        lg %r2, -8(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 16
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        agr %r2, %r3
+        lg %r2, 0(%r2)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_tm_putn
+        aghi %r15, 8
+        lg %r2, -8(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 24
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        agr %r2, %r3
+        lg %r2, 0(%r2)
+        stg %r2, -16(%r11)
+        lg %r2, -16(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 1
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        cgr %r3, %r2
+        lghi %r2, 1
+        brc 8, . + 8
+        lghi %r2, 0
+        ltgr %r2, %r2
+        jgz L120
+        larl %r2, s_8
+        jg L121
+L120:
+        lg %r2, -16(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 2
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        cgr %r3, %r2
+        lghi %r2, 1
+        brc 8, . + 8
+        lghi %r2, 0
+        ltgr %r2, %r2
+        jgz L122
+        larl %r2, s_9
+        jg L123
+L122:
+        lg %r2, -16(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 3
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        cgr %r3, %r2
+        lghi %r2, 1
+        brc 8, . + 8
+        lghi %r2, 0
+        ltgr %r2, %r2
+        jgz L124
+        larl %r2, s_10
+        jg L125
+L124:
+        larl %r2, s_11
+L125:
+L123:
+L121:
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_tm_puts
+        aghi %r15, 8
+        lg %r2, -8(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 32
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        agr %r2, %r3
+        lg %r2, 0(%r2)
+        stg %r2, -16(%r11)
+        lg %r2, -16(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 1
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        cgr %r3, %r2
+        lghi %r2, 1
+        brc 8, . + 8
+        lghi %r2, 0
+        ltgr %r2, %r2
+        jgz L126
+        larl %r2, s_12
+        jg L127
+L126:
+        lg %r2, -16(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 2
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        cgr %r3, %r2
+        lghi %r2, 1
+        brc 8, . + 8
+        lghi %r2, 0
+        ltgr %r2, %r2
+        jgz L128
+        larl %r2, s_13
+        jg L129
+L128:
+        lg %r2, -16(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 3
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        cgr %r3, %r2
+        lghi %r2, 1
+        brc 8, . + 8
+        lghi %r2, 0
+        ltgr %r2, %r2
+        jgz L130
+        larl %r2, s_14
+        jg L131
+L130:
+        lg %r2, -16(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 4
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        cgr %r3, %r2
+        lghi %r2, 1
+        brc 8, . + 8
+        lghi %r2, 0
+        ltgr %r2, %r2
+        jgz L132
+        larl %r2, s_15
+        jg L133
+L132:
+        larl %r2, s_16
+L133:
+L131:
+L129:
+L127:
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_tm_puts
+        aghi %r15, 8
+L119:
+        brasl %r14, f_tm_nl
+        lg %r2, -8(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_tm_next
+        aghi %r15, 8
+        stg %r2, -8(%r11)
+        jg L116
+L117:
+        lghi %r2, 0
+        lgr %r15, %r11
+        lg %r11, 0(%r15)
+        lg %r1, 8(%r15)
+        lgr %r14, %r1
+        aghi %r15, 16
+        br %r14
+        lghi %r2, 0
+        lgr %r15, %r11
+        lg %r11, 0(%r15)
+        lg %r1, 8(%r15)
+        lgr %r14, %r1
+        aghi %r15, 16
+        br %r14
+f_tm_check:
+        aghi %r15, -16
+        lgr %r1, %r14
+        stg %r1, 8(%r15)
+        stg %r11, 0(%r15)
+        lgr %r11, %r15
+        aghi %r15, -64
+        lghi %r2, 0
+        stg %r2, -8(%r11)
+        lghi %r2, 0
+        stg %r2, -16(%r11)
+        larl %r1, g_TM_FROM
+        lg %r2, 0(%r1)
+        stg %r2, -24(%r11)
+L134:
+        lg %r2, -24(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 0
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        cgr %r3, %r2
+        lghi %r2, 1
+        brc 6, . + 8
+        lghi %r2, 0
+        ltgr %r2, %r2
+        jgz L136
+        larl %r1, g_TM_BYTES
+        lg %r2, 0(%r1)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 0
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        cgr %r3, %r2
+        lghi %r2, 1
+        brc 6, . + 8
+        lghi %r2, 0
+L136:
+        ltgr %r2, %r2
+        jgz L135
+        lg %r2, -24(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 8
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        agr %r2, %r3
+        lg %r2, 0(%r2)
+        stg %r2, -32(%r11)
+        lg %r2, -24(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_tm_sound
+        aghi %r15, 8
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 0
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        cgr %r3, %r2
+        lghi %r2, 1
+        brc 8, . + 8
+        lghi %r2, 0
+        ltgr %r2, %r2
+        jgz L137
+        lg %r2, -8(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 1
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        agr %r2, %r3
+        stg %r2, -8(%r11)
+        larl %r2, s_17
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_tm_puts
+        aghi %r15, 8
+        lg %r2, -24(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        larl %r1, g_TM_FROM
+        lg %r2, 0(%r1)
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        sgr %r3, %r2
+        lgr %r2, %r3
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_tm_putn
+        aghi %r15, 8
+        lg %r2, -24(%r11)
+        lg %r2, 0(%r2)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 23374
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        cgr %r3, %r2
+        lghi %r2, 1
+        brc 6, . + 8
+        lghi %r2, 0
+        ltgr %r2, %r2
+        jgnz L141
+        lg %r2, -24(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 40
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        agr %r2, %r3
+        lg %r2, 0(%r2)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lg %r2, -24(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_tm_seal
+        aghi %r15, 8
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        cgr %r3, %r2
+        lghi %r2, 1
+        brc 6, . + 8
+        lghi %r2, 0
+L141:
+        ltgr %r2, %r2
+        jgz L139
+        larl %r2, s_18
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_tm_puts
+        aghi %r15, 8
+        brasl %r14, f_tm_nl
+        lg %r2, -8(%r11)
+        lgr %r15, %r11
+        lg %r11, 0(%r15)
+        lg %r1, 8(%r15)
+        lgr %r14, %r1
+        aghi %r15, 16
+        br %r14
+L139:
+        larl %r2, s_19
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_tm_puts
+        aghi %r15, 8
+        lg %r2, -24(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 16
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        agr %r2, %r3
+        lg %r2, 0(%r2)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_tm_putn
+        aghi %r15, 8
+        larl %r2, s_20
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_tm_puts
+        aghi %r15, 8
+        brasl %r14, f_tm_nl
+        jg L138
+L137:
+        lg %r2, -24(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 16
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        agr %r2, %r3
+        lg %r2, 0(%r2)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 0
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        cgr %r3, %r2
+        lghi %r2, 1
+        brc 8, . + 8
+        lghi %r2, 0
+        ltgr %r2, %r2
+        jgz L142
+        lg %r2, -24(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_tm_inside
+        aghi %r15, 8
+        stg %r2, -40(%r11)
+        lg %r2, -24(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_tm_holds
+        aghi %r15, 8
+        stg %r2, -48(%r11)
+        lghi %r2, 0
+        stg %r2, -56(%r11)
+        lg %r2, -48(%r11)
+        stg %r2, -64(%r11)
+L144:
+        lg %r2, -56(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lg %r2, -64(%r11)
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        cgr %r3, %r2
+        lghi %r2, 1
+        brc 4, . + 8
+        lghi %r2, 0
+        ltgr %r2, %r2
+        jgz L146
+        lg %r2, -40(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lg %r2, -56(%r11)
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        agr %r2, %r3
+        llgc %r2, 0(%r2)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 229
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        cgr %r3, %r2
+        lghi %r2, 1
+        brc 6, . + 8
+        lghi %r2, 0
+        ltgr %r2, %r2
+        jgz L147
+        lg %r2, -8(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 1
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        agr %r2, %r3
+        stg %r2, -8(%r11)
+        larl %r2, s_21
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_tm_puts
+        aghi %r15, 8
+        lg %r2, -40(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lg %r2, -56(%r11)
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        agr %r2, %r3
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        larl %r1, g_TM_FROM
+        lg %r2, 0(%r1)
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        sgr %r3, %r2
+        lgr %r2, %r3
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_tm_putn
+        aghi %r15, 8
+        larl %r2, s_22
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_tm_puts
+        aghi %r15, 8
+        brasl %r14, f_tm_nl
+        jg L146
+L147:
+L145:
+        lg %r2, -56(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 1
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        agr %r2, %r3
+        stg %r2, -56(%r11)
+        jg L144
+L146:
+L142:
+L138:
+        lg %r2, -16(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lg %r2, -32(%r11)
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        agr %r2, %r3
+        stg %r2, -16(%r11)
+        lg %r2, -24(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_tm_next
+        aghi %r15, 8
+        stg %r2, -24(%r11)
+        jg L134
+L135:
+        lg %r2, -16(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        larl %r1, g_TM_BYTES
+        lg %r2, 0(%r1)
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        cgr %r3, %r2
+        lghi %r2, 1
+        brc 6, . + 8
+        lghi %r2, 0
+        ltgr %r2, %r2
+        jgz L149
+        lg %r2, -8(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 1
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        agr %r2, %r3
+        stg %r2, -8(%r11)
+        larl %r2, s_23
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_tm_puts
+        aghi %r15, 8
+        brasl %r14, f_tm_nl
+L149:
+        lg %r2, -8(%r11)
+        lgr %r15, %r11
+        lg %r11, 0(%r15)
+        lg %r1, 8(%r15)
+        lgr %r14, %r1
+        aghi %r15, 16
+        br %r14
+        lghi %r2, 0
+        lgr %r15, %r11
+        lg %r11, 0(%r15)
+        lg %r1, 8(%r15)
+        lgr %r14, %r1
+        aghi %r15, 16
+        br %r14
+f_puts:
+        aghi %r15, -16
+        lgr %r1, %r14
+        stg %r1, 8(%r15)
+        stg %r11, 0(%r15)
+        lgr %r11, %r15
+L151:
+        lg %r2, 16(%r11)
+        llgc %r2, 0(%r2)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 0
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        cgr %r3, %r2
+        lghi %r2, 1
+        brc 6, . + 8
+        lghi %r2, 0
+        ltgr %r2, %r2
+        jgz L152
+        lg %r2, 16(%r11)
+        llgc %r2, 0(%r2)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f___putc
+        aghi %r15, 8
+        lg %r2, 16(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 1
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        agr %r2, %r3
+        stg %r2, 16(%r11)
+        jg L151
+L152:
         lghi %r2, 0
         lgr %r15, %r11
         lg %r11, 0(%r15)
@@ -652,7 +3905,7 @@ f_putn:
         brc 4, . + 8
         lghi %r2, 0
         ltgr %r2, %r2
-        jgz L17
+        jgz L153
         lghi %r2, 45
         aghi %r15, -8
         stg %r2, 0(%r15)
@@ -661,7 +3914,7 @@ f_putn:
         lg %r2, 16(%r11)
         lcgr %r2, %r2
         stg %r2, 16(%r11)
-L17:
+L153:
         lg %r2, 16(%r11)
         aghi %r15, -8
         stg %r2, 0(%r15)
@@ -673,7 +3926,7 @@ L17:
         brc 10, . + 8
         lghi %r2, 0
         ltgr %r2, %r2
-        jgz L19
+        jgz L155
         lg %r2, 16(%r11)
         aghi %r15, -8
         stg %r2, 0(%r15)
@@ -687,7 +3940,7 @@ L17:
         stg %r2, 0(%r15)
         brasl %r14, f_putn
         aghi %r15, 8
-L19:
+L155:
         lghi %r2, 48
         aghi %r15, -8
         stg %r2, 0(%r15)
@@ -720,7 +3973,7 @@ f_same:
         stg %r1, 8(%r15)
         stg %r11, 0(%r15)
         lgr %r11, %r15
-L21:
+L157:
         lg %r2, 24(%r11)
         llgc %r2, 0(%r2)
         aghi %r15, -8
@@ -733,7 +3986,7 @@ L21:
         brc 6, . + 8
         lghi %r2, 0
         ltgr %r2, %r2
-        jgz L23
+        jgz L159
         lg %r2, 24(%r11)
         llgc %r2, 0(%r2)
         aghi %r15, -8
@@ -746,9 +3999,9 @@ L21:
         lghi %r2, 1
         brc 8, . + 8
         lghi %r2, 0
-L23:
+L159:
         ltgr %r2, %r2
-        jgz L22
+        jgz L158
         lg %r2, 24(%r11)
         aghi %r15, -8
         stg %r2, 0(%r15)
@@ -765,8 +4018,8 @@ L23:
         aghi %r15, 8
         agr %r2, %r3
         stg %r2, 16(%r11)
-        jg L21
-L22:
+        jg L157
+L158:
         lg %r2, 24(%r11)
         llgc %r2, 0(%r2)
         aghi %r15, -8
@@ -801,7 +4054,7 @@ f_length:
         aghi %r15, -8
         lghi %r2, 0
         stg %r2, -8(%r11)
-L24:
+L160:
         lg %r2, 16(%r11)
         aghi %r15, -8
         stg %r2, 0(%r15)
@@ -820,7 +4073,7 @@ L24:
         brc 6, . + 8
         lghi %r2, 0
         ltgr %r2, %r2
-        jgz L25
+        jgz L161
         lg %r2, -8(%r11)
         aghi %r15, -8
         stg %r2, 0(%r15)
@@ -829,8 +4082,8 @@ L24:
         aghi %r15, 8
         agr %r2, %r3
         stg %r2, -8(%r11)
-        jg L24
-L25:
+        jg L160
+L161:
         lg %r2, -8(%r11)
         lgr %r15, %r11
         lg %r11, 0(%r15)
@@ -865,7 +4118,7 @@ f_pad:
         stg %r2, -8(%r11)
         lg %r2, 16(%r11)
         stg %r2, -16(%r11)
-L26:
+L162:
         lg %r2, -8(%r11)
         aghi %r15, -8
         stg %r2, 0(%r15)
@@ -877,13 +4130,13 @@ L26:
         brc 4, . + 8
         lghi %r2, 0
         ltgr %r2, %r2
-        jgz L28
+        jgz L164
         lghi %r2, 32
         aghi %r15, -8
         stg %r2, 0(%r15)
         brasl %r14, f___putc
         aghi %r15, 8
-L27:
+L163:
         lg %r2, -8(%r11)
         aghi %r15, -8
         stg %r2, 0(%r15)
@@ -892,8 +4145,8 @@ L27:
         aghi %r15, 8
         agr %r2, %r3
         stg %r2, -8(%r11)
-        jg L26
-L28:
+        jg L162
+L164:
         lghi %r2, 0
         lgr %r15, %r11
         lg %r11, 0(%r15)
@@ -920,7 +4173,7 @@ f_put:
         brc 10, . + 8
         lghi %r2, 0
         ltgr %r2, %r2
-        jgz L29
+        jgz L165
         lghi %r2, 0
         lgr %r15, %r11
         lg %r11, 0(%r15)
@@ -928,7 +4181,7 @@ f_put:
         lgr %r14, %r1
         aghi %r15, 16
         br %r14
-L29:
+L165:
         larl %r2, b_CAB
         aghi %r15, -8
         stg %r2, 0(%r15)
@@ -1045,7 +4298,7 @@ f_find:
         larl %r1, g_COUNT
         lg %r2, 0(%r1)
         stg %r2, -24(%r11)
-L31:
+L167:
         lg %r2, -8(%r11)
         aghi %r15, -8
         stg %r2, 0(%r15)
@@ -1057,7 +4310,7 @@ L31:
         brc 4, . + 8
         lghi %r2, 0
         ltgr %r2, %r2
-        jgz L33
+        jgz L169
         larl %r2, b_CAB
         aghi %r15, -8
         stg %r2, 0(%r15)
@@ -1088,7 +4341,7 @@ L31:
         brasl %r14, f_same
         aghi %r15, 16
         ltgr %r2, %r2
-        jgz L34
+        jgz L170
         lg %r2, -16(%r11)
         lgr %r15, %r11
         lg %r11, 0(%r15)
@@ -1096,8 +4349,8 @@ L31:
         lgr %r14, %r1
         aghi %r15, 16
         br %r14
-L34:
-L32:
+L170:
+L168:
         lg %r2, -8(%r11)
         aghi %r15, -8
         stg %r2, 0(%r15)
@@ -1106,8 +4359,8 @@ L32:
         aghi %r15, 8
         agr %r2, %r3
         stg %r2, -8(%r11)
-        jg L31
-L33:
+        jg L167
+L169:
         lghi %r2, 0
         lgr %r15, %r11
         lg %r11, 0(%r15)
@@ -1149,14 +4402,14 @@ f_run:
         brc 8, . + 8
         lghi %r2, 0
         ltgr %r2, %r2
-        jgz L36
+        jgz L172
         lg %r2, 24(%r11)
         lg %r2, 0(%r2)
         aghi %r15, -8
         stg %r2, 0(%r15)
         brasl %r14, f_puts
         aghi %r15, 8
-        larl %r2, s_1
+        larl %r2, s_24
         aghi %r15, -8
         stg %r2, 0(%r15)
         brasl %r14, f_say
@@ -1168,7 +4421,7 @@ f_run:
         lgr %r14, %r1
         aghi %r15, 16
         br %r14
-L36:
+L172:
         lg %r2, 16(%r11)
         aghi %r15, -8
         stg %r2, 0(%r15)
@@ -1194,7 +4447,7 @@ f_hello:
         stg %r1, 8(%r15)
         stg %r11, 0(%r15)
         lgr %r11, %r15
-        larl %r2, s_2
+        larl %r2, s_25
         aghi %r15, -8
         stg %r2, 0(%r15)
         brasl %r14, f_puts
@@ -1204,7 +4457,7 @@ f_hello:
         stg %r2, 0(%r15)
         brasl %r14, f_puts
         aghi %r15, 8
-        larl %r2, s_3
+        larl %r2, s_22
         aghi %r15, -8
         stg %r2, 0(%r15)
         brasl %r14, f_say
@@ -1230,7 +4483,7 @@ f_primes:
         stg %r11, 0(%r15)
         lgr %r11, %r15
         aghi %r15, -32
-        larl %r2, s_4
+        larl %r2, s_26
         aghi %r15, -8
         stg %r2, 0(%r15)
         brasl %r14, f_puts
@@ -1239,7 +4492,7 @@ f_primes:
         stg %r2, -8(%r11)
         lghi %r2, 100
         stg %r2, -32(%r11)
-L38:
+L174:
         lg %r2, -8(%r11)
         aghi %r15, -8
         stg %r2, 0(%r15)
@@ -1251,12 +4504,12 @@ L38:
         brc 4, . + 8
         lghi %r2, 0
         ltgr %r2, %r2
-        jgz L40
+        jgz L176
         lghi %r2, 2
         stg %r2, -16(%r11)
         lghi %r2, 1
         stg %r2, -24(%r11)
-L41:
+L177:
         lg %r2, -16(%r11)
         aghi %r15, -8
         stg %r2, 0(%r15)
@@ -1274,7 +4527,7 @@ L41:
         brc 12, . + 8
         lghi %r2, 0
         ltgr %r2, %r2
-        jgz L42
+        jgz L178
         lg %r2, -8(%r11)
         aghi %r15, -8
         stg %r2, 0(%r15)
@@ -1294,11 +4547,11 @@ L41:
         brc 8, . + 8
         lghi %r2, 0
         ltgr %r2, %r2
-        jgz L43
+        jgz L179
         lghi %r2, 0
         stg %r2, -24(%r11)
-        jg L42
-L43:
+        jg L178
+L179:
         lg %r2, -16(%r11)
         aghi %r15, -8
         stg %r2, 0(%r15)
@@ -1307,11 +4560,11 @@ L43:
         aghi %r15, 8
         agr %r2, %r3
         stg %r2, -16(%r11)
-        jg L41
-L42:
+        jg L177
+L178:
         lg %r2, -24(%r11)
         ltgr %r2, %r2
-        jgz L45
+        jgz L181
         lghi %r2, 32
         aghi %r15, -8
         stg %r2, 0(%r15)
@@ -1322,8 +4575,8 @@ L42:
         stg %r2, 0(%r15)
         brasl %r14, f_putn
         aghi %r15, 8
-L45:
-L39:
+L181:
+L175:
         lg %r2, -8(%r11)
         aghi %r15, -8
         stg %r2, 0(%r15)
@@ -1332,8 +4585,8 @@ L39:
         aghi %r15, 8
         agr %r2, %r3
         stg %r2, -8(%r11)
-        jg L38
-L40:
+        jg L174
+L176:
         brasl %r14, f_nl
         lghi %r2, 0
         lgr %r15, %r11
@@ -1356,7 +4609,7 @@ f_fib:
         stg %r11, 0(%r15)
         lgr %r11, %r15
         aghi %r15, -40
-        larl %r2, s_5
+        larl %r2, s_27
         aghi %r15, -8
         stg %r2, 0(%r15)
         brasl %r14, f_puts
@@ -1369,7 +4622,7 @@ f_fib:
         stg %r2, -24(%r11)
         lghi %r2, 23
         stg %r2, -40(%r11)
-L47:
+L183:
         lg %r2, -24(%r11)
         aghi %r15, -8
         stg %r2, 0(%r15)
@@ -1381,7 +4634,7 @@ L47:
         brc 4, . + 8
         lghi %r2, 0
         ltgr %r2, %r2
-        jgz L49
+        jgz L185
         lghi %r2, 32
         aghi %r15, -8
         stg %r2, 0(%r15)
@@ -1404,7 +4657,7 @@ L47:
         stg %r2, -8(%r11)
         lg %r2, -32(%r11)
         stg %r2, -16(%r11)
-L48:
+L184:
         lg %r2, -24(%r11)
         aghi %r15, -8
         stg %r2, 0(%r15)
@@ -1413,8 +4666,8 @@ L48:
         aghi %r15, 8
         agr %r2, %r3
         stg %r2, -24(%r11)
-        jg L47
-L49:
+        jg L183
+L185:
         brasl %r14, f_nl
         lghi %r2, 0
         lgr %r15, %r11
@@ -1443,7 +4696,7 @@ f_total:
         stg %r2, -16(%r11)
         lghi %r2, 101
         stg %r2, -24(%r11)
-L50:
+L186:
         lg %r2, -16(%r11)
         aghi %r15, -8
         stg %r2, 0(%r15)
@@ -1455,7 +4708,7 @@ L50:
         brc 4, . + 8
         lghi %r2, 0
         ltgr %r2, %r2
-        jgz L52
+        jgz L188
         lg %r2, -8(%r11)
         aghi %r15, -8
         stg %r2, 0(%r15)
@@ -1464,7 +4717,7 @@ L50:
         aghi %r15, 8
         agr %r2, %r3
         stg %r2, -8(%r11)
-L51:
+L187:
         lg %r2, -16(%r11)
         aghi %r15, -8
         stg %r2, 0(%r15)
@@ -1473,9 +4726,9 @@ L51:
         aghi %r15, 8
         agr %r2, %r3
         stg %r2, -16(%r11)
-        jg L50
-L52:
-        larl %r2, s_6
+        jg L186
+L188:
+        larl %r2, s_28
         aghi %r15, -8
         stg %r2, 0(%r15)
         brasl %r14, f_puts
@@ -1517,7 +4770,7 @@ f_move:
         brc 8, . + 8
         lghi %r2, 0
         ltgr %r2, %r2
-        jgz L53
+        jgz L189
         lghi %r2, 0
         lgr %r15, %r11
         lg %r11, 0(%r15)
@@ -1525,7 +4778,7 @@ f_move:
         lgr %r14, %r1
         aghi %r15, 16
         br %r14
-L53:
+L189:
         lg %r2, 40(%r11)
         aghi %r15, -8
         stg %r2, 0(%r15)
@@ -1615,7 +4868,7 @@ f_hanoi:
         stg %r2, 0(%r15)
         brasl %r14, f_move
         aghi %r15, 32
-        larl %r2, s_7
+        larl %r2, s_29
         aghi %r15, -8
         stg %r2, 0(%r15)
         brasl %r14, f_puts
@@ -1626,7 +4879,7 @@ f_hanoi:
         stg %r2, 0(%r15)
         brasl %r14, f_putn
         aghi %r15, 8
-        larl %r2, s_8
+        larl %r2, s_30
         aghi %r15, -8
         stg %r2, 0(%r15)
         brasl %r14, f_say
@@ -1664,10 +4917,10 @@ f_sort:
         brc 8, . + 8
         lghi %r2, 0
         ltgr %r2, %r2
-        jgz L55
-        larl %r2, s_9
+        jgz L191
+        larl %r2, s_31
         stg %r2, 16(%r11)
-L55:
+L191:
         lg %r2, 16(%r11)
         aghi %r15, -8
         stg %r2, 0(%r15)
@@ -1685,15 +4938,15 @@ L55:
         brc 2, . + 8
         lghi %r2, 0
         ltgr %r2, %r2
-        jgz L57
+        jgz L193
         lghi %r2, 31
         stg %r2, -8(%r11)
-L57:
+L193:
         lghi %r2, 0
         stg %r2, -16(%r11)
         lg %r2, -8(%r11)
         stg %r2, -40(%r11)
-L59:
+L195:
         lg %r2, -16(%r11)
         aghi %r15, -8
         stg %r2, 0(%r15)
@@ -1705,7 +4958,7 @@ L59:
         brc 4, . + 8
         lghi %r2, 0
         ltgr %r2, %r2
-        jgz L61
+        jgz L197
         larl %r2, b_WORK
         aghi %r15, -8
         stg %r2, 0(%r15)
@@ -1726,7 +4979,7 @@ L59:
         lg %r3, 0(%r15)
         aghi %r15, 8
         stc %r2, 0(%r3)
-L60:
+L196:
         lg %r2, -16(%r11)
         aghi %r15, -8
         stg %r2, 0(%r15)
@@ -1735,8 +4988,8 @@ L60:
         aghi %r15, 8
         agr %r2, %r3
         stg %r2, -16(%r11)
-        jg L59
-L61:
+        jg L195
+L197:
         larl %r2, b_WORK
         aghi %r15, -8
         stg %r2, 0(%r15)
@@ -1754,7 +5007,7 @@ L61:
         stg %r2, -16(%r11)
         lg %r2, -8(%r11)
         stg %r2, -48(%r11)
-L62:
+L198:
         lg %r2, -16(%r11)
         aghi %r15, -8
         stg %r2, 0(%r15)
@@ -1766,7 +5019,7 @@ L62:
         brc 4, . + 8
         lghi %r2, 0
         ltgr %r2, %r2
-        jgz L64
+        jgz L200
         lghi %r2, 0
         stg %r2, -24(%r11)
         lg %r2, -8(%r11)
@@ -1785,7 +5038,7 @@ L62:
         sgr %r3, %r2
         lgr %r2, %r3
         stg %r2, -56(%r11)
-L65:
+L201:
         lg %r2, -24(%r11)
         aghi %r15, -8
         stg %r2, 0(%r15)
@@ -1797,7 +5050,7 @@ L65:
         brc 4, . + 8
         lghi %r2, 0
         ltgr %r2, %r2
-        jgz L67
+        jgz L203
         larl %r2, b_WORK
         aghi %r15, -8
         stg %r2, 0(%r15)
@@ -1829,7 +5082,7 @@ L65:
         brc 2, . + 8
         lghi %r2, 0
         ltgr %r2, %r2
-        jgz L68
+        jgz L204
         larl %r2, b_WORK
         aghi %r15, -8
         stg %r2, 0(%r15)
@@ -1884,8 +5137,8 @@ L65:
         lg %r3, 0(%r15)
         aghi %r15, 8
         stc %r2, 0(%r3)
-L68:
-L66:
+L204:
+L202:
         lg %r2, -24(%r11)
         aghi %r15, -8
         stg %r2, 0(%r15)
@@ -1894,9 +5147,9 @@ L66:
         aghi %r15, 8
         agr %r2, %r3
         stg %r2, -24(%r11)
-        jg L65
-L67:
-L63:
+        jg L201
+L203:
+L199:
         lg %r2, -16(%r11)
         aghi %r15, -8
         stg %r2, 0(%r15)
@@ -1905,9 +5158,9 @@ L63:
         aghi %r15, 8
         agr %r2, %r3
         stg %r2, -16(%r11)
-        jg L62
-L64:
-        larl %r2, s_10
+        jg L198
+L200:
+        larl %r2, s_32
         aghi %r15, -8
         stg %r2, 0(%r15)
         brasl %r14, f_puts
@@ -1917,7 +5170,7 @@ L64:
         stg %r2, 0(%r15)
         brasl %r14, f_puts
         aghi %r15, 8
-        larl %r2, s_11
+        larl %r2, s_33
         aghi %r15, -8
         stg %r2, 0(%r15)
         brasl %r14, f_say
@@ -1951,7 +5204,7 @@ f_bits:
         stg %r2, -24(%r11)
         lghi %r2, 30000
         stg %r2, -32(%r11)
-        larl %r2, s_12
+        larl %r2, s_34
         aghi %r15, -8
         stg %r2, 0(%r15)
         brasl %r14, f_puts
@@ -1961,7 +5214,7 @@ f_bits:
         stg %r2, 0(%r15)
         brasl %r14, f_putn
         aghi %r15, 8
-        larl %r2, s_13
+        larl %r2, s_35
         aghi %r15, -8
         stg %r2, 0(%r15)
         brasl %r14, f_puts
@@ -1977,7 +5230,7 @@ f_bits:
         stg %r2, 0(%r15)
         brasl %r14, f_putn
         aghi %r15, 8
-        larl %r2, s_14
+        larl %r2, s_36
         aghi %r15, -8
         stg %r2, 0(%r15)
         brasl %r14, f_puts
@@ -1993,7 +5246,7 @@ f_bits:
         stg %r2, 0(%r15)
         brasl %r14, f_putn
         aghi %r15, 8
-        larl %r2, s_15
+        larl %r2, s_37
         aghi %r15, -8
         stg %r2, 0(%r15)
         brasl %r14, f_puts
@@ -2016,7 +5269,7 @@ f_bits:
         stg %r2, 0(%r15)
         brasl %r14, f_putn
         aghi %r15, 8
-        larl %r2, s_16
+        larl %r2, s_38
         aghi %r15, -8
         stg %r2, 0(%r15)
         brasl %r14, f_puts
@@ -2034,7 +5287,7 @@ f_bits:
         stg %r2, 0(%r15)
         brasl %r14, f_putn
         aghi %r15, 8
-        larl %r2, s_17
+        larl %r2, s_39
         aghi %r15, -8
         stg %r2, 0(%r15)
         brasl %r14, f_puts
@@ -2052,7 +5305,7 @@ f_bits:
         stg %r2, 0(%r15)
         brasl %r14, f_putn
         aghi %r15, 8
-        larl %r2, s_18
+        larl %r2, s_40
         aghi %r15, -8
         stg %r2, 0(%r15)
         brasl %r14, f_puts
@@ -2068,7 +5321,7 @@ f_bits:
         stg %r2, 0(%r15)
         brasl %r14, f_putn
         aghi %r15, 8
-        larl %r2, s_19
+        larl %r2, s_41
         aghi %r15, -8
         stg %r2, 0(%r15)
         brasl %r14, f_puts
@@ -2080,7 +5333,7 @@ f_bits:
         stg %r2, 0(%r15)
         brasl %r14, f_putn
         aghi %r15, 8
-        larl %r2, s_3
+        larl %r2, s_22
         aghi %r15, -8
         stg %r2, 0(%r15)
         brasl %r14, f_say
@@ -2124,64 +5377,27 @@ f_echo:
         lgr %r14, %r1
         aghi %r15, 16
         br %r14
-f_free_place:
-        aghi %r15, -16
-        lgr %r1, %r14
-        stg %r1, 8(%r15)
-        stg %r11, 0(%r15)
-        lgr %r11, %r15
-        larl %r2, b_SLOTS
-        aghi %r15, -8
-        stg %r2, 0(%r15)
-        larl %r1, g_USED
-        lg %r2, 0(%r1)
-        lg %r3, 0(%r15)
-        aghi %r15, 8
-        agr %r2, %r3
-        aghi %r15, -8
-        stg %r2, 0(%r15)
-        lghi %r2, 15
-        lg %r3, 0(%r15)
-        aghi %r15, 8
-        agr %r2, %r3
-        aghi %r15, -8
-        stg %r2, 0(%r15)
-        lghi %r2, -16
-        lg %r3, 0(%r15)
-        aghi %r15, 8
-        ngr %r2, %r3
-        lgr %r15, %r11
-        lg %r11, 0(%r15)
-        lg %r1, 8(%r15)
-        lgr %r14, %r1
-        aghi %r15, 16
-        br %r14
-        lghi %r2, 0
-        lgr %r15, %r11
-        lg %r11, 0(%r15)
-        lg %r1, 8(%r15)
-        lgr %r14, %r1
-        aghi %r15, 16
-        br %r14
 f_room:
         aghi %r15, -16
         lgr %r1, %r14
         stg %r1, 8(%r15)
         stg %r11, 0(%r15)
         lgr %r11, %r15
-        lgfi %r2, 262144
+        aghi %r15, -16
+        larl %r1, g_TM_BYTES
+        lg %r2, 0(%r1)
         aghi %r15, -8
         stg %r2, 0(%r15)
-        lghi %r2, 256
+        lghi %r2, 0
         lg %r3, 0(%r15)
         aghi %r15, 8
         cgr %r3, %r2
         lghi %r2, 1
-        brc 4, . + 8
+        brc 8, . + 8
         lghi %r2, 0
         ltgr %r2, %r2
-        jgz L70
-        larl %r2, s_20
+        jgz L206
+        larl %r2, s_42
         aghi %r15, -8
         stg %r2, 0(%r15)
         brasl %r14, f_say
@@ -2193,41 +5409,105 @@ f_room:
         lgr %r14, %r1
         aghi %r15, 16
         br %r14
-L70:
-        larl %r2, s_21
+L206:
+        brasl %r14, f_tm_largest
+        stg %r2, -8(%r11)
+        lghi %r2, 0
+        stg %r2, -16(%r11)
+        lg %r2, -8(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 0
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        cgr %r3, %r2
+        lghi %r2, 1
+        brc 6, . + 8
+        lghi %r2, 0
+        ltgr %r2, %r2
+        jgz L208
+        lg %r2, -8(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_tm_holds
+        aghi %r15, 8
+        stg %r2, -16(%r11)
+        larl %r1, g_OWNER
+        lg %r2, 0(%r1)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_tm_may
+        aghi %r15, 8
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lg %r2, -16(%r11)
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        cgr %r3, %r2
+        lghi %r2, 1
+        brc 4, . + 8
+        lghi %r2, 0
+        ltgr %r2, %r2
+        jgz L210
+        larl %r1, g_OWNER
+        lg %r2, 0(%r1)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_tm_may
+        aghi %r15, 8
+        stg %r2, -16(%r11)
+L210:
+L208:
+        lg %r2, -16(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 64
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        cgr %r3, %r2
+        lghi %r2, 1
+        brc 4, . + 8
+        lghi %r2, 0
+        ltgr %r2, %r2
+        jgz L212
+        larl %r2, s_43
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_say
+        aghi %r15, 8
+        lghi %r2, 0
+        lgr %r15, %r11
+        lg %r11, 0(%r15)
+        lg %r1, 8(%r15)
+        lgr %r14, %r1
+        aghi %r15, 16
+        br %r14
+L212:
+        larl %r2, s_44
         aghi %r15, -8
         stg %r2, 0(%r15)
         brasl %r14, f_puts
         aghi %r15, 8
-        brasl %r14, f_free_place
+        lg %r2, -8(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_tm_inside
+        aghi %r15, 8
         aghi %r15, -8
         stg %r2, 0(%r15)
         brasl %r14, f_putn
         aghi %r15, 8
-        larl %r2, s_22
+        larl %r2, s_45
         aghi %r15, -8
         stg %r2, 0(%r15)
         brasl %r14, f_puts
         aghi %r15, 8
-        larl %r2, b_SLOTS
-        aghi %r15, -8
-        stg %r2, 0(%r15)
-        lgfi %r2, 262144
-        lg %r3, 0(%r15)
-        aghi %r15, 8
-        agr %r2, %r3
-        aghi %r15, -8
-        stg %r2, 0(%r15)
-        brasl %r14, f_free_place
-        lg %r3, 0(%r15)
-        aghi %r15, 8
-        sgr %r3, %r2
-        lgr %r2, %r3
+        lg %r2, -16(%r11)
         aghi %r15, -8
         stg %r2, 0(%r15)
         brasl %r14, f_putn
         aghi %r15, 8
-        larl %r2, s_23
+        larl %r2, s_46
         aghi %r15, -8
         stg %r2, 0(%r15)
         brasl %r14, f_say
@@ -2257,7 +5537,7 @@ f_hexin:
         stg %r2, -8(%r11)
         lghi %r2, 0
         stg %r2, -16(%r11)
-L72:
+L214:
         lg %r2, -16(%r11)
         aghi %r15, -8
         stg %r2, 0(%r15)
@@ -2269,7 +5549,7 @@ L72:
         brc 4, . + 8
         lghi %r2, 0
         ltgr %r2, %r2
-        jgz L73
+        jgz L215
         brasl %r14, f___getc
         stg %r2, -24(%r11)
         lg %r2, -24(%r11)
@@ -2283,9 +5563,9 @@ L72:
         brc 4, . + 8
         lghi %r2, 0
         ltgr %r2, %r2
-        jgz L74
-        jg L72
-L74:
+        jgz L216
+        jg L214
+L216:
         lghi %r2, -1
         stg %r2, -32(%r11)
         lg %r2, -24(%r11)
@@ -2299,7 +5579,7 @@ L74:
         brc 10, . + 8
         lghi %r2, 0
         ltgr %r2, %r2
-        jgz L78
+        jgz L220
         lg %r2, -24(%r11)
         aghi %r15, -8
         stg %r2, 0(%r15)
@@ -2310,9 +5590,9 @@ L74:
         lghi %r2, 1
         brc 12, . + 8
         lghi %r2, 0
-L78:
+L220:
         ltgr %r2, %r2
-        jgz L76
+        jgz L218
         lg %r2, -24(%r11)
         aghi %r15, -8
         stg %r2, 0(%r15)
@@ -2322,8 +5602,8 @@ L78:
         sgr %r3, %r2
         lgr %r2, %r3
         stg %r2, -32(%r11)
-        jg L77
-L76:
+        jg L219
+L218:
         lg %r2, -24(%r11)
         aghi %r15, -8
         stg %r2, 0(%r15)
@@ -2335,7 +5615,7 @@ L76:
         brc 10, . + 8
         lghi %r2, 0
         ltgr %r2, %r2
-        jgz L81
+        jgz L223
         lg %r2, -24(%r11)
         aghi %r15, -8
         stg %r2, 0(%r15)
@@ -2346,9 +5626,9 @@ L76:
         lghi %r2, 1
         brc 12, . + 8
         lghi %r2, 0
-L81:
+L223:
         ltgr %r2, %r2
-        jgz L79
+        jgz L221
         lg %r2, -24(%r11)
         aghi %r15, -8
         stg %r2, 0(%r15)
@@ -2358,8 +5638,8 @@ L81:
         sgr %r3, %r2
         lgr %r2, %r3
         stg %r2, -32(%r11)
-        jg L80
-L79:
+        jg L222
+L221:
         lg %r2, -24(%r11)
         aghi %r15, -8
         stg %r2, 0(%r15)
@@ -2371,7 +5651,7 @@ L79:
         brc 10, . + 8
         lghi %r2, 0
         ltgr %r2, %r2
-        jgz L84
+        jgz L226
         lg %r2, -24(%r11)
         aghi %r15, -8
         stg %r2, 0(%r15)
@@ -2382,9 +5662,9 @@ L79:
         lghi %r2, 1
         brc 12, . + 8
         lghi %r2, 0
-L84:
+L226:
         ltgr %r2, %r2
-        jgz L82
+        jgz L224
         lg %r2, -24(%r11)
         aghi %r15, -8
         stg %r2, 0(%r15)
@@ -2394,8 +5674,8 @@ L84:
         sgr %r3, %r2
         lgr %r2, %r3
         stg %r2, -32(%r11)
-        jg L83
-L82:
+        jg L225
+L224:
         lg %r2, -24(%r11)
         aghi %r15, -8
         stg %r2, 0(%r15)
@@ -2407,7 +5687,7 @@ L82:
         brc 8, . + 8
         lghi %r2, 0
         ltgr %r2, %r2
-        jgz L85
+        jgz L227
         lghi %r2, -1
         lgr %r15, %r11
         lg %r11, 0(%r15)
@@ -2415,10 +5695,10 @@ L82:
         lgr %r14, %r1
         aghi %r15, 16
         br %r14
-L85:
-L83:
-L80:
-L77:
+L227:
+L225:
+L222:
+L219:
         lg %r2, -32(%r11)
         aghi %r15, -8
         stg %r2, 0(%r15)
@@ -2430,7 +5710,7 @@ L77:
         brc 10, . + 8
         lghi %r2, 0
         ltgr %r2, %r2
-        jgz L87
+        jgz L229
         lg %r2, -8(%r11)
         aghi %r15, -8
         stg %r2, 0(%r15)
@@ -2453,9 +5733,9 @@ L77:
         aghi %r15, 8
         agr %r2, %r3
         stg %r2, -16(%r11)
-L87:
-        jg L72
-L73:
+L229:
+        jg L214
+L215:
         lg %r2, -8(%r11)
         lgr %r15, %r11
         lg %r11, 0(%r15)
@@ -2476,19 +5756,20 @@ f_load:
         stg %r1, 8(%r15)
         stg %r11, 0(%r15)
         lgr %r11, %r15
-        aghi %r15, -56
-        lgfi %r2, 262144
+        aghi %r15, -72
+        larl %r1, g_TM_BYTES
+        lg %r2, 0(%r1)
         aghi %r15, -8
         stg %r2, 0(%r15)
-        lghi %r2, 256
+        lghi %r2, 0
         lg %r3, 0(%r15)
         aghi %r15, 8
         cgr %r3, %r2
         lghi %r2, 1
-        brc 4, . + 8
+        brc 8, . + 8
         lghi %r2, 0
         ltgr %r2, %r2
-        jgz L89
+        jgz L231
         brasl %r14, f_room
         lgr %r15, %r11
         lg %r11, 0(%r15)
@@ -2496,23 +5777,21 @@ f_load:
         lgr %r14, %r1
         aghi %r15, 16
         br %r14
-L89:
-        brasl %r14, f_free_place
-        stg %r2, -8(%r11)
+L231:
         lghi %r2, 72
-        stg %r2, -16(%r11)
-        larl %r2, s_24
+        stg %r2, -8(%r11)
+        larl %r2, s_47
         aghi %r15, -8
         stg %r2, 0(%r15)
         brasl %r14, f_say
         aghi %r15, 8
         lghi %r2, 0
-        stg %r2, -24(%r11)
-L91:
-        lg %r2, -24(%r11)
+        stg %r2, -16(%r11)
+L233:
+        lg %r2, -16(%r11)
         aghi %r15, -8
         stg %r2, 0(%r15)
-        lg %r2, -16(%r11)
+        lg %r2, -8(%r11)
         lg %r3, 0(%r15)
         aghi %r15, 8
         cgr %r3, %r2
@@ -2520,7 +5799,7 @@ L91:
         brc 4, . + 8
         lghi %r2, 0
         ltgr %r2, %r2
-        jgz L92
+        jgz L234
         brasl %r14, f_hexin
         stg %r2, -56(%r11)
         lg %r2, -56(%r11)
@@ -2534,8 +5813,8 @@ L91:
         brc 4, . + 8
         lghi %r2, 0
         ltgr %r2, %r2
-        jgz L93
-        larl %r2, s_25
+        jgz L235
+        larl %r2, s_48
         aghi %r15, -8
         stg %r2, 0(%r15)
         brasl %r14, f_say
@@ -2547,11 +5826,11 @@ L91:
         lgr %r14, %r1
         aghi %r15, 16
         br %r14
-L93:
-        lg %r2, -8(%r11)
+L235:
+        larl %r2, b_HEADBUF
         aghi %r15, -8
         stg %r2, 0(%r15)
-        lg %r2, -24(%r11)
+        lg %r2, -16(%r11)
         lg %r3, 0(%r15)
         aghi %r15, 8
         agr %r2, %r3
@@ -2561,17 +5840,17 @@ L93:
         lg %r3, 0(%r15)
         aghi %r15, 8
         stc %r2, 0(%r3)
-        lg %r2, -24(%r11)
+        lg %r2, -16(%r11)
         aghi %r15, -8
         stg %r2, 0(%r15)
         lghi %r2, 1
         lg %r3, 0(%r15)
         aghi %r15, 8
         agr %r2, %r3
-        stg %r2, -24(%r11)
-        jg L91
-L92:
-        lg %r2, -8(%r11)
+        stg %r2, -16(%r11)
+        jg L233
+L234:
+        larl %r2, b_HEADBUF
         aghi %r15, -8
         stg %r2, 0(%r15)
         lghi %r2, 8
@@ -2585,8 +5864,8 @@ L92:
         aghi %r15, 8
         agr %r2, %r3
         lg %r2, 0(%r2)
-        stg %r2, -32(%r11)
-        lg %r2, -8(%r11)
+        stg %r2, -24(%r11)
+        larl %r2, b_HEADBUF
         aghi %r15, -8
         stg %r2, 0(%r15)
         lghi %r2, 8
@@ -2600,8 +5879,8 @@ L92:
         aghi %r15, 8
         agr %r2, %r3
         lg %r2, 0(%r2)
-        stg %r2, -40(%r11)
-        lg %r2, -8(%r11)
+        stg %r2, -32(%r11)
+        larl %r2, b_HEADBUF
         llgc %r2, 0(%r2)
         aghi %r15, -8
         stg %r2, 0(%r15)
@@ -2613,8 +5892,8 @@ L92:
         brc 8, . + 8
         lghi %r2, 0
         ltgr %r2, %r2
-        jgz L95
-        lg %r2, -8(%r11)
+        jgz L237
+        larl %r2, b_HEADBUF
         aghi %r15, -8
         stg %r2, 0(%r15)
         lghi %r2, 1
@@ -2632,8 +5911,8 @@ L92:
         brc 8, . + 8
         lghi %r2, 0
         ltgr %r2, %r2
-        jgz L95
-        lg %r2, -8(%r11)
+        jgz L237
+        larl %r2, b_HEADBUF
         aghi %r15, -8
         stg %r2, 0(%r15)
         lghi %r2, 2
@@ -2651,8 +5930,8 @@ L92:
         brc 8, . + 8
         lghi %r2, 0
         ltgr %r2, %r2
-        jgz L95
-        lg %r2, -8(%r11)
+        jgz L237
+        larl %r2, b_HEADBUF
         aghi %r15, -8
         stg %r2, 0(%r15)
         lghi %r2, 3
@@ -2669,9 +5948,12 @@ L92:
         lghi %r2, 1
         brc 8, . + 8
         lghi %r2, 0
+L237:
+        stg %r2, -40(%r11)
+        lg %r2, -40(%r11)
         ltgr %r2, %r2
-        jgz L95
-        lg %r2, -8(%r11)
+        jgz L238
+        larl %r2, b_HEADBUF
         aghi %r15, -8
         stg %r2, 0(%r15)
         lghi %r2, 4
@@ -2688,34 +5970,12 @@ L92:
         lghi %r2, 1
         brc 8, . + 8
         lghi %r2, 0
-L95:
-        stg %r2, -48(%r11)
-        lg %r2, -48(%r11)
         ltgr %r2, %r2
-        jgz L96
-        lg %r2, -8(%r11)
-        aghi %r15, -8
-        stg %r2, 0(%r15)
-        lghi %r2, 8
-        lg %r3, 0(%r15)
-        aghi %r15, 8
-        agr %r2, %r3
-        lg %r2, 0(%r2)
+        jgz L238
+        lg %r2, -24(%r11)
         aghi %r15, -8
         stg %r2, 0(%r15)
         lg %r2, -8(%r11)
-        lg %r3, 0(%r15)
-        aghi %r15, 8
-        cgr %r3, %r2
-        lghi %r2, 1
-        brc 8, . + 8
-        lghi %r2, 0
-        ltgr %r2, %r2
-        jgz L96
-        lg %r2, -32(%r11)
-        aghi %r15, -8
-        stg %r2, 0(%r15)
-        lg %r2, -16(%r11)
         lg %r3, 0(%r15)
         aghi %r15, 8
         cgr %r3, %r2
@@ -2723,11 +5983,11 @@ L95:
         brc 10, . + 8
         lghi %r2, 0
         ltgr %r2, %r2
-        jgz L96
-        lg %r2, -40(%r11)
+        jgz L238
+        lg %r2, -32(%r11)
         aghi %r15, -8
         stg %r2, 0(%r15)
-        lg %r2, -32(%r11)
+        lg %r2, -24(%r11)
         lg %r3, 0(%r15)
         aghi %r15, 8
         cgr %r3, %r2
@@ -2735,32 +5995,7 @@ L95:
         brc 10, . + 8
         lghi %r2, 0
         ltgr %r2, %r2
-        jgz L96
-        lg %r2, -40(%r11)
-        aghi %r15, -8
-        stg %r2, 0(%r15)
-        larl %r2, b_SLOTS
-        aghi %r15, -8
-        stg %r2, 0(%r15)
-        lgfi %r2, 262144
-        lg %r3, 0(%r15)
-        aghi %r15, 8
-        agr %r2, %r3
-        aghi %r15, -8
-        stg %r2, 0(%r15)
-        lg %r2, -8(%r11)
-        lg %r3, 0(%r15)
-        aghi %r15, 8
-        sgr %r3, %r2
-        lgr %r2, %r3
-        lg %r3, 0(%r15)
-        aghi %r15, 8
-        cgr %r3, %r2
-        lghi %r2, 1
-        brc 12, . + 8
-        lghi %r2, 0
-        ltgr %r2, %r2
-        jgz L96
+        jgz L238
         larl %r1, g_COUNT
         lg %r2, 0(%r1)
         aghi %r15, -8
@@ -2772,9 +6007,102 @@ L95:
         lghi %r2, 1
         brc 4, . + 8
         lghi %r2, 0
-L96:
+L238:
+        stg %r2, -40(%r11)
+        lghi %r2, 0
         stg %r2, -48(%r11)
-L97:
+        lg %r2, -40(%r11)
+        ltgr %r2, %r2
+        jgz L239
+        larl %r1, g_OWNER
+        lg %r2, 0(%r1)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lg %r2, -32(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 1
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 4
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        larl %r2, b_HEADBUF
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 8
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        agr %r2, %r3
+        lg %r2, 0(%r2)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_tm_give
+        aghi %r15, 40
+        stg %r2, -48(%r11)
+L239:
+        lg %r2, -48(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 0
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        cgr %r3, %r2
+        lghi %r2, 1
+        brc 6, . + 8
+        lghi %r2, 0
+        ltgr %r2, %r2
+        jgz L241
+        lghi %r2, 0
+        stg %r2, -64(%r11)
+        lg %r2, -8(%r11)
+        stg %r2, -72(%r11)
+L243:
+        lg %r2, -64(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lg %r2, -72(%r11)
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        cgr %r3, %r2
+        lghi %r2, 1
+        brc 4, . + 8
+        lghi %r2, 0
+        ltgr %r2, %r2
+        jgz L245
+        lg %r2, -48(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lg %r2, -64(%r11)
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        agr %r2, %r3
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        larl %r2, b_HEADBUF
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lg %r2, -64(%r11)
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        agr %r2, %r3
+        llgc %r2, 0(%r2)
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        stc %r2, 0(%r3)
+L244:
+        lg %r2, -64(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 1
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        agr %r2, %r3
+        stg %r2, -64(%r11)
+        jg L243
+L245:
+L241:
+L246:
         brasl %r14, f_hexin
         stg %r2, -56(%r11)
         lg %r2, -56(%r11)
@@ -2788,29 +6116,38 @@ L97:
         brc 4, . + 8
         lghi %r2, 0
         ltgr %r2, %r2
-        jgz L99
-        jg L98
-L99:
+        jgz L248
+        jg L247
+L248:
         lg %r2, -48(%r11)
-        ltgr %r2, %r2
-        jgz L103
-        lg %r2, -24(%r11)
         aghi %r15, -8
         stg %r2, 0(%r15)
-        lg %r2, -32(%r11)
+        lghi %r2, 0
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        cgr %r3, %r2
+        lghi %r2, 1
+        brc 6, . + 8
+        lghi %r2, 0
+        ltgr %r2, %r2
+        jgz L252
+        lg %r2, -16(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lg %r2, -24(%r11)
         lg %r3, 0(%r15)
         aghi %r15, 8
         cgr %r3, %r2
         lghi %r2, 1
         brc 4, . + 8
         lghi %r2, 0
-L103:
+L252:
         ltgr %r2, %r2
-        jgz L101
-        lg %r2, -8(%r11)
+        jgz L250
+        lg %r2, -48(%r11)
         aghi %r15, -8
         stg %r2, 0(%r15)
-        lg %r2, -24(%r11)
+        lg %r2, -16(%r11)
         lg %r3, 0(%r15)
         aghi %r15, 8
         agr %r2, %r3
@@ -2820,17 +6157,17 @@ L103:
         lg %r3, 0(%r15)
         aghi %r15, 8
         stc %r2, 0(%r3)
-L101:
-        lg %r2, -24(%r11)
+L250:
+        lg %r2, -16(%r11)
         aghi %r15, -8
         stg %r2, 0(%r15)
         lghi %r2, 1
         lg %r3, 0(%r15)
         aghi %r15, 8
         agr %r2, %r3
-        stg %r2, -24(%r11)
-        jg L97
-L98:
+        stg %r2, -16(%r11)
+        jg L246
+L247:
         lg %r2, -48(%r11)
         aghi %r15, -8
         stg %r2, 0(%r15)
@@ -2842,21 +6179,39 @@ L98:
         brc 8, . + 8
         lghi %r2, 0
         ltgr %r2, %r2
-        jgnz L106
-        lg %r2, -24(%r11)
+        jgnz L255
+        lg %r2, -16(%r11)
         aghi %r15, -8
         stg %r2, 0(%r15)
-        lg %r2, -32(%r11)
+        lg %r2, -24(%r11)
         lg %r3, 0(%r15)
         aghi %r15, 8
         cgr %r3, %r2
         lghi %r2, 1
         brc 6, . + 8
         lghi %r2, 0
-L106:
+L255:
         ltgr %r2, %r2
-        jgz L104
-        larl %r2, s_26
+        jgz L253
+        lg %r2, -48(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 0
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        cgr %r3, %r2
+        lghi %r2, 1
+        brc 6, . + 8
+        lghi %r2, 0
+        ltgr %r2, %r2
+        jgz L256
+        lg %r2, -48(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_tm_take
+        aghi %r15, 8
+L256:
+        larl %r2, s_49
         aghi %r15, -8
         stg %r2, 0(%r15)
         brasl %r14, f_say
@@ -2868,44 +6223,13 @@ L106:
         lgr %r14, %r1
         aghi %r15, 16
         br %r14
-L104:
-L107:
-        lg %r2, -24(%r11)
+L253:
+        lg %r2, -48(%r11)
         aghi %r15, -8
         stg %r2, 0(%r15)
-        lg %r2, -40(%r11)
-        lg %r3, 0(%r15)
+        brasl %r14, f_tm_lock
         aghi %r15, 8
-        cgr %r3, %r2
-        lghi %r2, 1
-        brc 4, . + 8
-        lghi %r2, 0
-        ltgr %r2, %r2
-        jgz L108
-        lg %r2, -8(%r11)
-        aghi %r15, -8
-        stg %r2, 0(%r15)
-        lg %r2, -24(%r11)
-        lg %r3, 0(%r15)
-        aghi %r15, 8
-        agr %r2, %r3
-        aghi %r15, -8
-        stg %r2, 0(%r15)
-        lghi %r2, 0
-        lg %r3, 0(%r15)
-        aghi %r15, 8
-        stc %r2, 0(%r3)
-        lg %r2, -24(%r11)
-        aghi %r15, -8
-        stg %r2, 0(%r15)
-        lghi %r2, 1
-        lg %r3, 0(%r15)
-        aghi %r15, 8
-        agr %r2, %r3
-        stg %r2, -24(%r11)
-        jg L107
-L108:
-        lg %r2, -8(%r11)
+        lg %r2, -48(%r11)
         aghi %r15, -8
         stg %r2, 0(%r15)
         lghi %r2, 8
@@ -2921,7 +6245,7 @@ L108:
         lg %r2, 0(%r2)
         aghi %r15, -8
         stg %r2, 0(%r15)
-        lg %r2, -8(%r11)
+        lg %r2, -48(%r11)
         aghi %r15, -8
         stg %r2, 0(%r15)
         lghi %r2, 8
@@ -2937,7 +6261,7 @@ L108:
         lg %r2, 0(%r2)
         aghi %r15, -8
         stg %r2, 0(%r15)
-        lg %r2, -8(%r11)
+        lg %r2, -48(%r11)
         aghi %r15, -8
         stg %r2, 0(%r15)
         lghi %r2, 8
@@ -2953,7 +6277,7 @@ L108:
         lg %r2, 0(%r2)
         aghi %r15, -8
         stg %r2, 0(%r15)
-        lg %r2, -8(%r11)
+        lg %r2, -48(%r11)
         aghi %r15, -8
         stg %r2, 0(%r15)
         lghi %r2, 8
@@ -2969,7 +6293,7 @@ L108:
         lg %r2, 0(%r2)
         aghi %r15, -8
         stg %r2, 0(%r15)
-        lg %r2, -8(%r11)
+        lg %r2, -48(%r11)
         aghi %r15, -8
         stg %r2, 0(%r15)
         lghi %r2, 8
@@ -2987,28 +6311,22 @@ L108:
         stg %r2, 0(%r15)
         brasl %r14, f_put
         aghi %r15, 40
-        lg %r2, -8(%r11)
+        larl %r1, g_OWNER
+        lg %r2, 0(%r1)
         aghi %r15, -8
         stg %r2, 0(%r15)
-        lg %r2, -40(%r11)
+        lghi %r2, 1
         lg %r3, 0(%r15)
         aghi %r15, 8
         agr %r2, %r3
-        aghi %r15, -8
-        stg %r2, 0(%r15)
-        larl %r2, b_SLOTS
-        lg %r3, 0(%r15)
-        aghi %r15, 8
-        sgr %r3, %r2
-        lgr %r2, %r3
-        larl %r1, g_USED
+        larl %r1, g_OWNER
         stg %r2, 0(%r1)
-        larl %r2, s_27
+        larl %r2, s_50
         aghi %r15, -8
         stg %r2, 0(%r15)
         brasl %r14, f_puts
         aghi %r15, 8
-        lg %r2, -8(%r11)
+        lg %r2, -48(%r11)
         aghi %r15, -8
         stg %r2, 0(%r15)
         lghi %r2, 8
@@ -3026,21 +6344,599 @@ L108:
         stg %r2, 0(%r15)
         brasl %r14, f_puts
         aghi %r15, 8
-        larl %r2, s_28
+        larl %r2, s_51
         aghi %r15, -8
         stg %r2, 0(%r15)
         brasl %r14, f_puts
         aghi %r15, 8
-        lg %r2, -32(%r11)
+        lg %r2, -24(%r11)
         aghi %r15, -8
         stg %r2, 0(%r15)
         brasl %r14, f_putn
         aghi %r15, 8
-        larl %r2, s_29
+        larl %r2, s_52
         aghi %r15, -8
         stg %r2, 0(%r15)
         brasl %r14, f_say
         aghi %r15, 8
+        lghi %r2, 0
+        lgr %r15, %r11
+        lg %r11, 0(%r15)
+        lg %r1, 8(%r15)
+        lgr %r14, %r1
+        aghi %r15, 16
+        br %r14
+        lghi %r2, 0
+        lgr %r15, %r11
+        lg %r11, 0(%r15)
+        lg %r1, 8(%r15)
+        lgr %r14, %r1
+        aghi %r15, 16
+        br %r14
+f_drop:
+        aghi %r15, -16
+        lgr %r1, %r14
+        stg %r1, 8(%r15)
+        stg %r11, 0(%r15)
+        lgr %r11, %r15
+        aghi %r15, -40
+        lg %r2, 16(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_find
+        aghi %r15, 8
+        stg %r2, -8(%r11)
+        lg %r2, -8(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 0
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        cgr %r3, %r2
+        lghi %r2, 1
+        brc 8, . + 8
+        lghi %r2, 0
+        ltgr %r2, %r2
+        jgz L258
+        larl %r2, s_53
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_say
+        aghi %r15, 8
+        lghi %r2, 0
+        lgr %r15, %r11
+        lg %r11, 0(%r15)
+        lg %r1, 8(%r15)
+        lgr %r14, %r1
+        aghi %r15, 16
+        br %r14
+L258:
+        lghi %r2, 0
+        stg %r2, -16(%r11)
+        lg %r2, -8(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 32
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        agr %r2, %r3
+        lg %r2, 0(%r2)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 0
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        cgr %r3, %r2
+        lghi %r2, 1
+        brc 6, . + 8
+        lghi %r2, 0
+        ltgr %r2, %r2
+        jgz L260
+        lg %r2, -8(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 32
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        agr %r2, %r3
+        lg %r2, 0(%r2)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_tm_whose
+        aghi %r15, 8
+        stg %r2, -16(%r11)
+L260:
+        lg %r2, -16(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 2
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        cgr %r3, %r2
+        lghi %r2, 1
+        brc 4, . + 8
+        lghi %r2, 0
+        ltgr %r2, %r2
+        jgz L262
+        larl %r2, s_54
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_say
+        aghi %r15, 8
+        lghi %r2, 0
+        lgr %r15, %r11
+        lg %r11, 0(%r15)
+        lg %r1, 8(%r15)
+        lgr %r14, %r1
+        aghi %r15, 16
+        br %r14
+L262:
+        lg %r2, -16(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_tm_leave
+        aghi %r15, 8
+        larl %r2, b_CAB
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        larl %r1, g_COUNT
+        lg %r2, 0(%r1)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 1
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        sgr %r3, %r2
+        lgr %r2, %r3
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 5
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        msgr %r2, %r3
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 8
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        msgr %r2, %r3
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        agr %r2, %r3
+        stg %r2, -24(%r11)
+L264:
+        lg %r2, -8(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lg %r2, -24(%r11)
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        cgr %r3, %r2
+        lghi %r2, 1
+        brc 6, . + 8
+        lghi %r2, 0
+        ltgr %r2, %r2
+        jgz L265
+        lghi %r2, 0
+        stg %r2, -32(%r11)
+        lghi %r2, 5
+        stg %r2, -40(%r11)
+L266:
+        lg %r2, -32(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lg %r2, -40(%r11)
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        cgr %r3, %r2
+        lghi %r2, 1
+        brc 4, . + 8
+        lghi %r2, 0
+        ltgr %r2, %r2
+        jgz L268
+        lg %r2, -8(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lg %r2, -32(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 8
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        msgr %r2, %r3
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        agr %r2, %r3
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lg %r2, -8(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 5
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lg %r2, -32(%r11)
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        agr %r2, %r3
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 8
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        msgr %r2, %r3
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        agr %r2, %r3
+        lg %r2, 0(%r2)
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        stg %r2, 0(%r3)
+L267:
+        lg %r2, -32(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 1
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        agr %r2, %r3
+        stg %r2, -32(%r11)
+        jg L266
+L268:
+        lg %r2, -8(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 40
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        agr %r2, %r3
+        stg %r2, -8(%r11)
+        jg L264
+L265:
+        larl %r1, g_COUNT
+        lg %r2, 0(%r1)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 1
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        sgr %r3, %r2
+        lgr %r2, %r3
+        larl %r1, g_COUNT
+        stg %r2, 0(%r1)
+        larl %r2, s_55
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_say
+        aghi %r15, 8
+        lghi %r2, 0
+        lgr %r15, %r11
+        lg %r11, 0(%r15)
+        lg %r1, 8(%r15)
+        lgr %r14, %r1
+        aghi %r15, 16
+        br %r14
+        lghi %r2, 0
+        lgr %r15, %r11
+        lg %r11, 0(%r15)
+        lg %r1, 8(%r15)
+        lgr %r14, %r1
+        aghi %r15, 16
+        br %r14
+f_trial:
+        aghi %r15, -16
+        lgr %r1, %r14
+        stg %r1, 8(%r15)
+        stg %r11, 0(%r15)
+        lgr %r11, %r15
+        aghi %r15, -48
+        larl %r1, g_TM_BYTES
+        lg %r2, 0(%r1)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 0
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        cgr %r3, %r2
+        lghi %r2, 1
+        brc 8, . + 8
+        lghi %r2, 0
+        ltgr %r2, %r2
+        jgz L269
+        larl %r2, s_56
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_say
+        aghi %r15, 8
+        lghi %r2, 0
+        lgr %r15, %r11
+        lg %r11, 0(%r15)
+        lg %r1, 8(%r15)
+        lgr %r14, %r1
+        aghi %r15, 16
+        br %r14
+L269:
+        lghi %r2, 7
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 100
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 2
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 1
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 0
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_tm_give
+        aghi %r15, 40
+        stg %r2, -8(%r11)
+        lghi %r2, 7
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 1000
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 2
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 2
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 0
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_tm_give
+        aghi %r15, 40
+        stg %r2, -16(%r11)
+        lghi %r2, 8
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 64
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 2
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 3
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 0
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_tm_give
+        aghi %r15, 40
+        stg %r2, -24(%r11)
+        larl %r2, s_57
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_say
+        aghi %r15, 8
+        brasl %r14, f_tm_list
+        larl %r2, s_58
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_puts
+        aghi %r15, 8
+        lg %r2, -16(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 10
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        agr %r2, %r3
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_tm_whose
+        aghi %r15, 8
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_putn
+        aghi %r15, 8
+        larl %r2, s_59
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_puts
+        aghi %r15, 8
+        lg %r2, -24(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 9
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_tm_hand
+        aghi %r15, 16
+        lg %r2, -24(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_tm_whose
+        aghi %r15, 8
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_putn
+        aghi %r15, 8
+        larl %r2, s_60
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_say
+        aghi %r15, 8
+        larl %r2, s_61
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_puts
+        aghi %r15, 8
+        lghi %r2, 7
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_tm_free
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 2
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 3
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 0
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_tm_give
+        aghi %r15, 40
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 0
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        cgr %r3, %r2
+        lghi %r2, 1
+        brc 8, . + 8
+        lghi %r2, 0
+        ltgr %r2, %r2
+        jgz L271
+        larl %r2, s_62
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_say
+        aghi %r15, 8
+        jg L272
+L271:
+        larl %r2, s_63
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_say
+        aghi %r15, 8
+L272:
+        larl %r2, s_64
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_puts
+        aghi %r15, 8
+        lghi %r2, 7
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_tm_end_call
+        aghi %r15, 8
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_putn
+        aghi %r15, 8
+        larl %r2, s_65
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_say
+        aghi %r15, 8
+        larl %r2, s_66
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_say
+        aghi %r15, 8
+        lg %r2, -16(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_tm_find
+        aghi %r15, 8
+        stg %r2, -32(%r11)
+        lg %r2, -32(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lg %r2, -32(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 8
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        agr %r2, %r3
+        lg %r2, 0(%r2)
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        agr %r2, %r3
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 8
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        sgr %r3, %r2
+        lgr %r2, %r3
+        stg %r2, -40(%r11)
+        brasl %r14, f_tm_largest
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_tm_inside
+        aghi %r15, 8
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 40
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        agr %r2, %r3
+        stg %r2, -48(%r11)
+        lg %r2, -40(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 0
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        stg %r2, 0(%r3)
+        lg %r2, -48(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 0
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        stc %r2, 0(%r3)
+        brasl %r14, f_tm_check
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_putn
+        aghi %r15, 8
+        larl %r2, s_67
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_say
+        aghi %r15, 8
+        lg %r2, -40(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 23886
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        stg %r2, 0(%r3)
+        lg %r2, -48(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 229
+        lg %r3, 0(%r15)
+        aghi %r15, 8
+        stc %r2, 0(%r3)
+        lghi %r2, 7
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_tm_leave
+        aghi %r15, 8
+        lghi %r2, 9
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_tm_leave
+        aghi %r15, 8
+        larl %r2, s_68
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_puts
+        aghi %r15, 8
+        brasl %r14, f_tm_check
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_putn
+        aghi %r15, 8
+        larl %r2, s_69
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_say
+        aghi %r15, 8
+        brasl %r14, f_tm_list
         lghi %r2, 0
         lgr %r15, %r11
         lg %r11, 0(%r15)
@@ -3067,7 +6963,7 @@ f_listing:
         larl %r1, g_COUNT
         lg %r2, 0(%r1)
         stg %r2, -24(%r11)
-L109:
+L273:
         lg %r2, -8(%r11)
         aghi %r15, -8
         stg %r2, 0(%r15)
@@ -3079,7 +6975,7 @@ L109:
         brc 4, . + 8
         lghi %r2, 0
         ltgr %r2, %r2
-        jgz L111
+        jgz L275
         larl %r2, b_CAB
         aghi %r15, -8
         stg %r2, 0(%r15)
@@ -3100,7 +6996,7 @@ L109:
         aghi %r15, 8
         agr %r2, %r3
         stg %r2, -16(%r11)
-        larl %r2, s_30
+        larl %r2, s_70
         aghi %r15, -8
         stg %r2, 0(%r15)
         brasl %r14, f_puts
@@ -3141,7 +7037,7 @@ L109:
         stg %r2, 0(%r15)
         brasl %r14, f_say
         aghi %r15, 8
-L110:
+L274:
         lg %r2, -8(%r11)
         aghi %r15, -8
         stg %r2, 0(%r15)
@@ -3150,8 +7046,8 @@ L110:
         aghi %r15, 8
         agr %r2, %r3
         stg %r2, -8(%r11)
-        jg L109
-L111:
+        jg L273
+L275:
         lghi %r2, 0
         lgr %r15, %r11
         lg %r11, 0(%r15)
@@ -3173,7 +7069,7 @@ f_selftest:
         stg %r11, 0(%r15)
         lgr %r11, %r15
         aghi %r15, -24
-        larl %r2, s_31
+        larl %r2, s_71
         aghi %r15, -8
         stg %r2, 0(%r15)
         brasl %r14, f_say
@@ -3183,7 +7079,7 @@ f_selftest:
         larl %r1, g_COUNT
         lg %r2, 0(%r1)
         stg %r2, -24(%r11)
-L112:
+L276:
         lg %r2, -8(%r11)
         aghi %r15, -8
         stg %r2, 0(%r15)
@@ -3195,7 +7091,7 @@ L112:
         brc 4, . + 8
         lghi %r2, 0
         ltgr %r2, %r2
-        jgz L114
+        jgz L278
         larl %r2, b_CAB
         aghi %r15, -8
         stg %r2, 0(%r15)
@@ -3234,12 +7130,12 @@ L112:
         brc 6, . + 8
         lghi %r2, 0
         ltgr %r2, %r2
-        jgz L117
+        jgz L281
         lg %r2, -16(%r11)
         lg %r2, 0(%r2)
         aghi %r15, -8
         stg %r2, 0(%r15)
-        larl %r2, s_32
+        larl %r2, s_72
         aghi %r15, -8
         stg %r2, 0(%r15)
         brasl %r14, f_same
@@ -3253,10 +7149,10 @@ L112:
         lghi %r2, 1
         brc 8, . + 8
         lghi %r2, 0
-L117:
+L281:
         ltgr %r2, %r2
-        jgz L115
-        larl %r2, s_30
+        jgz L279
+        larl %r2, s_70
         aghi %r15, -8
         stg %r2, 0(%r15)
         brasl %r14, f_puts
@@ -3273,13 +7169,13 @@ L117:
         lg %r2, -16(%r11)
         aghi %r15, -8
         stg %r2, 0(%r15)
-        larl %r2, s_33
+        larl %r2, s_73
         aghi %r15, -8
         stg %r2, 0(%r15)
         brasl %r14, f_run
         aghi %r15, 16
-L115:
-L113:
+L279:
+L277:
         lg %r2, -8(%r11)
         aghi %r15, -8
         stg %r2, 0(%r15)
@@ -3288,8 +7184,8 @@ L113:
         aghi %r15, 8
         agr %r2, %r3
         stg %r2, -8(%r11)
-        jg L112
-L114:
+        jg L276
+L278:
         lghi %r2, 0
         lgr %r15, %r11
         lg %r11, 0(%r15)
@@ -3313,7 +7209,7 @@ f_readline:
         aghi %r15, -16
         lghi %r2, 0
         stg %r2, -8(%r11)
-L118:
+L282:
         brasl %r14, f___getc
         stg %r2, -16(%r11)
         lg %r2, -16(%r11)
@@ -3327,9 +7223,9 @@ L118:
         brc 4, . + 8
         lghi %r2, 0
         ltgr %r2, %r2
-        jgz L120
-        jg L118
-L120:
+        jgz L284
+        jg L282
+L284:
         lg %r2, -16(%r11)
         aghi %r15, -8
         stg %r2, 0(%r15)
@@ -3341,9 +7237,9 @@ L120:
         brc 8, . + 8
         lghi %r2, 0
         ltgr %r2, %r2
-        jgz L122
-        jg L119
-L122:
+        jgz L286
+        jg L283
+L286:
         lg %r2, -16(%r11)
         aghi %r15, -8
         stg %r2, 0(%r15)
@@ -3355,7 +7251,7 @@ L122:
         brc 8, . + 8
         lghi %r2, 0
         ltgr %r2, %r2
-        jgnz L126
+        jgnz L290
         lg %r2, -16(%r11)
         aghi %r15, -8
         stg %r2, 0(%r15)
@@ -3366,9 +7262,9 @@ L122:
         lghi %r2, 1
         brc 8, . + 8
         lghi %r2, 0
-L126:
+L290:
         ltgr %r2, %r2
-        jgz L124
+        jgz L288
         lg %r2, -8(%r11)
         aghi %r15, -8
         stg %r2, 0(%r15)
@@ -3380,7 +7276,7 @@ L126:
         brc 2, . + 8
         lghi %r2, 0
         ltgr %r2, %r2
-        jgz L127
+        jgz L291
         lg %r2, -8(%r11)
         aghi %r15, -8
         stg %r2, 0(%r15)
@@ -3405,9 +7301,9 @@ L126:
         stg %r2, 0(%r15)
         brasl %r14, f___putc
         aghi %r15, 8
-L127:
-        jg L118
-L124:
+L291:
+        jg L282
+L288:
         lg %r2, -16(%r11)
         aghi %r15, -8
         stg %r2, 0(%r15)
@@ -3419,7 +7315,7 @@ L124:
         brc 10, . + 8
         lghi %r2, 0
         ltgr %r2, %r2
-        jgz L131
+        jgz L295
         lg %r2, -8(%r11)
         aghi %r15, -8
         stg %r2, 0(%r15)
@@ -3430,9 +7326,9 @@ L124:
         lghi %r2, 1
         brc 4, . + 8
         lghi %r2, 0
-L131:
+L295:
         ltgr %r2, %r2
-        jgz L129
+        jgz L293
         larl %r2, b_LINE
         aghi %r15, -8
         stg %r2, 0(%r15)
@@ -3459,9 +7355,9 @@ L131:
         stg %r2, 0(%r15)
         brasl %r14, f___putc
         aghi %r15, 8
-L129:
-        jg L118
-L119:
+L293:
+        jg L282
+L283:
         larl %r2, b_LINE
         aghi %r15, -8
         stg %r2, 0(%r15)
@@ -3499,7 +7395,7 @@ f_command:
         aghi %r15, -24
         larl %r2, b_LINE
         stg %r2, -8(%r11)
-L132:
+L296:
         lg %r2, -8(%r11)
         llgc %r2, 0(%r2)
         aghi %r15, -8
@@ -3512,7 +7408,7 @@ L132:
         brc 6, . + 8
         lghi %r2, 0
         ltgr %r2, %r2
-        jgz L134
+        jgz L298
         lg %r2, -8(%r11)
         llgc %r2, 0(%r2)
         aghi %r15, -8
@@ -3524,9 +7420,9 @@ L132:
         lghi %r2, 1
         brc 6, . + 8
         lghi %r2, 0
-L134:
+L298:
         ltgr %r2, %r2
-        jgz L133
+        jgz L297
         lg %r2, -8(%r11)
         aghi %r15, -8
         stg %r2, 0(%r15)
@@ -3535,8 +7431,8 @@ L134:
         aghi %r15, 8
         agr %r2, %r3
         stg %r2, -8(%r11)
-        jg L132
-L133:
+        jg L296
+L297:
         lg %r2, -8(%r11)
         llgc %r2, 0(%r2)
         aghi %r15, -8
@@ -3549,7 +7445,7 @@ L133:
         brc 8, . + 8
         lghi %r2, 0
         ltgr %r2, %r2
-        jgz L135
+        jgz L299
         lg %r2, -8(%r11)
         aghi %r15, -8
         stg %r2, 0(%r15)
@@ -3565,7 +7461,7 @@ L133:
         aghi %r15, 8
         agr %r2, %r3
         stg %r2, -8(%r11)
-L137:
+L301:
         lg %r2, -8(%r11)
         llgc %r2, 0(%r2)
         aghi %r15, -8
@@ -3578,7 +7474,7 @@ L137:
         brc 8, . + 8
         lghi %r2, 0
         ltgr %r2, %r2
-        jgz L138
+        jgz L302
         lg %r2, -8(%r11)
         aghi %r15, -8
         stg %r2, 0(%r15)
@@ -3587,9 +7483,9 @@ L137:
         aghi %r15, 8
         agr %r2, %r3
         stg %r2, -8(%r11)
-        jg L137
-L138:
-L135:
+        jg L301
+L302:
+L299:
         larl %r2, b_LINE
         llgc %r2, 0(%r2)
         aghi %r15, -8
@@ -3602,7 +7498,7 @@ L135:
         brc 8, . + 8
         lghi %r2, 0
         ltgr %r2, %r2
-        jgz L139
+        jgz L303
         lghi %r2, 1
         lgr %r15, %r11
         lg %r11, 0(%r15)
@@ -3610,53 +7506,73 @@ L135:
         lgr %r14, %r1
         aghi %r15, 16
         br %r14
-L139:
+L303:
         larl %r2, b_LINE
         aghi %r15, -8
         stg %r2, 0(%r15)
-        larl %r2, s_34
+        larl %r2, s_74
         aghi %r15, -8
         stg %r2, 0(%r15)
         brasl %r14, f_same
         aghi %r15, 16
         ltgr %r2, %r2
-        jgz L141
-        larl %r2, s_35
+        jgz L305
+        larl %r2, s_75
         aghi %r15, -8
         stg %r2, 0(%r15)
         brasl %r14, f_say
         aghi %r15, 8
-        larl %r2, s_36
+        larl %r2, s_76
         aghi %r15, -8
         stg %r2, 0(%r15)
         brasl %r14, f_say
         aghi %r15, 8
-        larl %r2, s_37
+        larl %r2, s_77
         aghi %r15, -8
         stg %r2, 0(%r15)
         brasl %r14, f_say
         aghi %r15, 8
-        larl %r2, s_38
+        larl %r2, s_78
         aghi %r15, -8
         stg %r2, 0(%r15)
         brasl %r14, f_say
         aghi %r15, 8
-        larl %r2, s_39
+        larl %r2, s_79
         aghi %r15, -8
         stg %r2, 0(%r15)
         brasl %r14, f_say
         aghi %r15, 8
-        larl %r2, s_40
+        larl %r2, s_80
         aghi %r15, -8
         stg %r2, 0(%r15)
         brasl %r14, f_say
         aghi %r15, 8
-        larl %r2, s_41
+        larl %r2, s_81
         aghi %r15, -8
         stg %r2, 0(%r15)
         brasl %r14, f_say
         aghi %r15, 8
-        larl %r2, s_42
+        larl %r2, s_82
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_say
+        aghi %r15, 8
+        larl %r2, s_83
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_say
+        aghi %r15, 8
+        larl %r2, s_84
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_say
+        aghi %r15, 8
+        larl %r2, s_85
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_say
+        aghi %r15, 8
+        larl %r2, s_86
         aghi %r15, -8
         stg %r2, 0(%r15)
         brasl %r14, f_say
@@ -3668,17 +7584,17 @@ L139:
         lgr %r14, %r1
         aghi %r15, 16
         br %r14
-L141:
+L305:
         larl %r2, b_LINE
         aghi %r15, -8
         stg %r2, 0(%r15)
-        larl %r2, s_43
+        larl %r2, s_87
         aghi %r15, -8
         stg %r2, 0(%r15)
         brasl %r14, f_same
         aghi %r15, 16
         ltgr %r2, %r2
-        jgz L143
+        jgz L307
         brasl %r14, f_listing
         lghi %r2, 1
         lgr %r15, %r11
@@ -3687,17 +7603,17 @@ L141:
         lgr %r14, %r1
         aghi %r15, 16
         br %r14
-L143:
+L307:
         larl %r2, b_LINE
         aghi %r15, -8
         stg %r2, 0(%r15)
-        larl %r2, s_44
+        larl %r2, s_88
         aghi %r15, -8
         stg %r2, 0(%r15)
         brasl %r14, f_same
         aghi %r15, 16
         ltgr %r2, %r2
-        jgz L145
+        jgz L309
         brasl %r14, f_selftest
         lghi %r2, 1
         lgr %r15, %r11
@@ -3706,17 +7622,17 @@ L143:
         lgr %r14, %r1
         aghi %r15, 16
         br %r14
-L145:
+L309:
         larl %r2, b_LINE
         aghi %r15, -8
         stg %r2, 0(%r15)
-        larl %r2, s_45
+        larl %r2, s_89
         aghi %r15, -8
         stg %r2, 0(%r15)
         brasl %r14, f_same
         aghi %r15, 16
         ltgr %r2, %r2
-        jgz L147
+        jgz L311
         lghi %r2, 0
         lgr %r15, %r11
         lg %r11, 0(%r15)
@@ -3724,17 +7640,17 @@ L145:
         lgr %r14, %r1
         aghi %r15, 16
         br %r14
-L147:
+L311:
         larl %r2, b_LINE
         aghi %r15, -8
         stg %r2, 0(%r15)
-        larl %r2, s_46
+        larl %r2, s_90
         aghi %r15, -8
         stg %r2, 0(%r15)
         brasl %r14, f_same
         aghi %r15, 16
         ltgr %r2, %r2
-        jgz L149
+        jgz L313
         brasl %r14, f_room
         lghi %r2, 1
         lgr %r15, %r11
@@ -3743,17 +7659,17 @@ L147:
         lgr %r14, %r1
         aghi %r15, 16
         br %r14
-L149:
+L313:
         larl %r2, b_LINE
         aghi %r15, -8
         stg %r2, 0(%r15)
-        larl %r2, s_47
+        larl %r2, s_91
         aghi %r15, -8
         stg %r2, 0(%r15)
         brasl %r14, f_same
         aghi %r15, 16
         ltgr %r2, %r2
-        jgz L151
+        jgz L315
         brasl %r14, f_load
         lghi %r2, 1
         lgr %r15, %r11
@@ -3762,28 +7678,117 @@ L149:
         lgr %r14, %r1
         aghi %r15, 16
         br %r14
-L151:
+L315:
         larl %r2, b_LINE
         aghi %r15, -8
         stg %r2, 0(%r15)
-        larl %r2, s_48
+        larl %r2, s_92
         aghi %r15, -8
         stg %r2, 0(%r15)
         brasl %r14, f_same
         aghi %r15, 16
         ltgr %r2, %r2
-        jgnz L155
+        jgz L317
+        lg %r2, -8(%r11)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_drop
+        aghi %r15, 8
+        lghi %r2, 1
+        lgr %r15, %r11
+        lg %r11, 0(%r15)
+        lg %r1, 8(%r15)
+        lgr %r14, %r1
+        aghi %r15, 16
+        br %r14
+L317:
         larl %r2, b_LINE
         aghi %r15, -8
         stg %r2, 0(%r15)
-        larl %r2, s_49
+        larl %r2, s_93
         aghi %r15, -8
         stg %r2, 0(%r15)
         brasl %r14, f_same
         aghi %r15, 16
-L155:
         ltgr %r2, %r2
-        jgz L153
+        jgz L319
+        brasl %r14, f_tm_list
+        lghi %r2, 1
+        lgr %r15, %r11
+        lg %r11, 0(%r15)
+        lg %r1, 8(%r15)
+        lgr %r14, %r1
+        aghi %r15, 16
+        br %r14
+L319:
+        larl %r2, b_LINE
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        larl %r2, s_94
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_same
+        aghi %r15, 16
+        ltgr %r2, %r2
+        jgz L321
+        brasl %r14, f_tm_check
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_putn
+        aghi %r15, 8
+        larl %r2, s_95
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_say
+        aghi %r15, 8
+        lghi %r2, 1
+        lgr %r15, %r11
+        lg %r11, 0(%r15)
+        lg %r1, 8(%r15)
+        lgr %r14, %r1
+        aghi %r15, 16
+        br %r14
+L321:
+        larl %r2, b_LINE
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        larl %r2, s_96
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_same
+        aghi %r15, 16
+        ltgr %r2, %r2
+        jgz L323
+        brasl %r14, f_trial
+        lghi %r2, 1
+        lgr %r15, %r11
+        lg %r11, 0(%r15)
+        lg %r1, 8(%r15)
+        lgr %r14, %r1
+        aghi %r15, 16
+        br %r14
+L323:
+        larl %r2, b_LINE
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        larl %r2, s_97
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_same
+        aghi %r15, 16
+        ltgr %r2, %r2
+        jgnz L327
+        larl %r2, b_LINE
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        larl %r2, s_98
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_same
+        aghi %r15, 16
+L327:
+        ltgr %r2, %r2
+        jgz L325
         lg %r2, -8(%r11)
         aghi %r15, -8
         stg %r2, 0(%r15)
@@ -3801,25 +7806,25 @@ L155:
         brc 8, . + 8
         lghi %r2, 0
         ltgr %r2, %r2
-        jgz L156
-        larl %r2, s_50
+        jgz L328
+        larl %r2, s_53
         aghi %r15, -8
         stg %r2, 0(%r15)
         brasl %r14, f_say
         aghi %r15, 8
-        jg L157
-L156:
+        jg L329
+L328:
         larl %r2, b_LINE
         aghi %r15, -8
         stg %r2, 0(%r15)
-        larl %r2, s_49
+        larl %r2, s_98
         aghi %r15, -8
         stg %r2, 0(%r15)
         brasl %r14, f_same
         aghi %r15, 16
         ltgr %r2, %r2
-        jgz L158
-        larl %r2, s_51
+        jgz L330
+        larl %r2, s_99
         aghi %r15, -8
         stg %r2, 0(%r15)
         brasl %r14, f_puts
@@ -3830,7 +7835,7 @@ L156:
         stg %r2, 0(%r15)
         brasl %r14, f_puts
         aghi %r15, 8
-        larl %r2, s_52
+        larl %r2, s_100
         aghi %r15, -8
         stg %r2, 0(%r15)
         brasl %r14, f_puts
@@ -3847,7 +7852,7 @@ L156:
         stg %r2, 0(%r15)
         brasl %r14, f_puts
         aghi %r15, 8
-        larl %r2, s_53
+        larl %r2, s_101
         aghi %r15, -8
         stg %r2, 0(%r15)
         brasl %r14, f_puts
@@ -3864,8 +7869,8 @@ L156:
         stg %r2, 0(%r15)
         brasl %r14, f_say
         aghi %r15, 8
-        jg L159
-L158:
+        jg L331
+L330:
         lg %r2, -24(%r11)
         aghi %r15, -8
         stg %r2, 0(%r15)
@@ -3884,14 +7889,14 @@ L158:
         brc 8, . + 8
         lghi %r2, 0
         ltgr %r2, %r2
-        jgz L160
-        larl %r2, s_54
+        jgz L332
+        larl %r2, s_102
         aghi %r15, -8
         stg %r2, 0(%r15)
         brasl %r14, f_say
         aghi %r15, 8
-        jg L161
-L160:
+        jg L333
+L332:
         lg %r2, -24(%r11)
         aghi %r15, -8
         stg %r2, 0(%r15)
@@ -3904,9 +7909,9 @@ L160:
         stg %r2, 0(%r15)
         brasl %r14, f_say
         aghi %r15, 8
-L161:
-L159:
-L157:
+L333:
+L331:
+L329:
         lghi %r2, 1
         lgr %r15, %r11
         lg %r11, 0(%r15)
@@ -3914,22 +7919,22 @@ L157:
         lgr %r14, %r1
         aghi %r15, 16
         br %r14
-L153:
+L325:
         larl %r2, b_LINE
         stg %r2, -16(%r11)
         larl %r2, b_LINE
         aghi %r15, -8
         stg %r2, 0(%r15)
-        larl %r2, s_55
+        larl %r2, s_103
         aghi %r15, -8
         stg %r2, 0(%r15)
         brasl %r14, f_same
         aghi %r15, 16
         ltgr %r2, %r2
-        jgz L162
+        jgz L334
         lg %r2, -8(%r11)
         stg %r2, -16(%r11)
-L164:
+L336:
         lg %r2, -8(%r11)
         llgc %r2, 0(%r2)
         aghi %r15, -8
@@ -3942,7 +7947,7 @@ L164:
         brc 6, . + 8
         lghi %r2, 0
         ltgr %r2, %r2
-        jgz L166
+        jgz L338
         lg %r2, -8(%r11)
         llgc %r2, 0(%r2)
         aghi %r15, -8
@@ -3954,9 +7959,9 @@ L164:
         lghi %r2, 1
         brc 6, . + 8
         lghi %r2, 0
-L166:
+L338:
         ltgr %r2, %r2
-        jgz L165
+        jgz L337
         lg %r2, -8(%r11)
         aghi %r15, -8
         stg %r2, 0(%r15)
@@ -3965,8 +7970,8 @@ L166:
         aghi %r15, 8
         agr %r2, %r3
         stg %r2, -8(%r11)
-        jg L164
-L165:
+        jg L336
+L337:
         lg %r2, -8(%r11)
         llgc %r2, 0(%r2)
         aghi %r15, -8
@@ -3979,7 +7984,7 @@ L165:
         brc 8, . + 8
         lghi %r2, 0
         ltgr %r2, %r2
-        jgz L167
+        jgz L339
         lg %r2, -8(%r11)
         aghi %r15, -8
         stg %r2, 0(%r15)
@@ -3995,8 +8000,8 @@ L165:
         aghi %r15, 8
         agr %r2, %r3
         stg %r2, -8(%r11)
-L167:
-L162:
+L339:
+L334:
         lg %r2, -16(%r11)
         aghi %r15, -8
         stg %r2, 0(%r15)
@@ -4014,8 +8019,8 @@ L162:
         brc 8, . + 8
         lghi %r2, 0
         ltgr %r2, %r2
-        jgz L169
-        larl %r2, s_56
+        jgz L341
+        larl %r2, s_104
         aghi %r15, -8
         stg %r2, 0(%r15)
         brasl %r14, f_say
@@ -4027,7 +8032,7 @@ L162:
         lgr %r14, %r1
         aghi %r15, 16
         br %r14
-L169:
+L341:
         lg %r2, -24(%r11)
         aghi %r15, -8
         stg %r2, 0(%r15)
@@ -4056,33 +8061,16 @@ f_main:
         stg %r1, 8(%r15)
         stg %r11, 0(%r15)
         lgr %r11, %r15
-        larl %r2, s_57
+        larl %r2, s_105
         aghi %r15, -8
         stg %r2, 0(%r15)
-        larl %r2, s_58
+        larl %r2, s_106
         aghi %r15, -8
         stg %r2, 0(%r15)
-        larl %r2, s_59
+        larl %r2, s_107
         aghi %r15, -8
         stg %r2, 0(%r15)
-        larl %r2, s_60
-        aghi %r15, -8
-        stg %r2, 0(%r15)
-        lghi %r2, 0
-        aghi %r15, -8
-        stg %r2, 0(%r15)
-        brasl %r14, f_put
-        aghi %r15, 40
-        larl %r2, s_61
-        aghi %r15, -8
-        stg %r2, 0(%r15)
-        larl %r2, s_58
-        aghi %r15, -8
-        stg %r2, 0(%r15)
-        larl %r2, s_62
-        aghi %r15, -8
-        stg %r2, 0(%r15)
-        larl %r2, s_63
+        larl %r2, s_108
         aghi %r15, -8
         stg %r2, 0(%r15)
         lghi %r2, 0
@@ -4090,13 +8078,30 @@ f_main:
         stg %r2, 0(%r15)
         brasl %r14, f_put
         aghi %r15, 40
-        larl %r2, s_64
+        larl %r2, s_109
         aghi %r15, -8
         stg %r2, 0(%r15)
-        larl %r2, s_65
+        larl %r2, s_106
         aghi %r15, -8
         stg %r2, 0(%r15)
-        larl %r2, s_66
+        larl %r2, s_110
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        larl %r2, s_111
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lghi %r2, 0
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_put
+        aghi %r15, 40
+        larl %r2, s_112
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        larl %r2, s_113
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        larl %r2, s_114
         aghi %r15, -8
         stg %r2, 0(%r15)
         lghi %r2, 0
@@ -4107,13 +8112,13 @@ f_main:
         stg %r2, 0(%r15)
         brasl %r14, f_put
         aghi %r15, 40
-        larl %r2, s_67
+        larl %r2, s_115
         aghi %r15, -8
         stg %r2, 0(%r15)
-        larl %r2, s_65
+        larl %r2, s_113
         aghi %r15, -8
         stg %r2, 0(%r15)
-        larl %r2, s_68
+        larl %r2, s_116
         aghi %r15, -8
         stg %r2, 0(%r15)
         lghi %r2, 0
@@ -4124,13 +8129,13 @@ f_main:
         stg %r2, 0(%r15)
         brasl %r14, f_put
         aghi %r15, 40
-        larl %r2, s_69
+        larl %r2, s_117
         aghi %r15, -8
         stg %r2, 0(%r15)
-        larl %r2, s_65
+        larl %r2, s_113
         aghi %r15, -8
         stg %r2, 0(%r15)
-        larl %r2, s_70
+        larl %r2, s_118
         aghi %r15, -8
         stg %r2, 0(%r15)
         lghi %r2, 0
@@ -4141,13 +8146,13 @@ f_main:
         stg %r2, 0(%r15)
         brasl %r14, f_put
         aghi %r15, 40
-        larl %r2, s_71
+        larl %r2, s_119
         aghi %r15, -8
         stg %r2, 0(%r15)
-        larl %r2, s_65
+        larl %r2, s_113
         aghi %r15, -8
         stg %r2, 0(%r15)
-        larl %r2, s_72
+        larl %r2, s_120
         aghi %r15, -8
         stg %r2, 0(%r15)
         lghi %r2, 0
@@ -4158,13 +8163,13 @@ f_main:
         stg %r2, 0(%r15)
         brasl %r14, f_put
         aghi %r15, 40
-        larl %r2, s_73
+        larl %r2, s_121
         aghi %r15, -8
         stg %r2, 0(%r15)
-        larl %r2, s_65
+        larl %r2, s_113
         aghi %r15, -8
         stg %r2, 0(%r15)
-        larl %r2, s_74
+        larl %r2, s_122
         aghi %r15, -8
         stg %r2, 0(%r15)
         lghi %r2, 0
@@ -4175,13 +8180,13 @@ f_main:
         stg %r2, 0(%r15)
         brasl %r14, f_put
         aghi %r15, 40
-        larl %r2, s_75
+        larl %r2, s_123
         aghi %r15, -8
         stg %r2, 0(%r15)
-        larl %r2, s_65
+        larl %r2, s_113
         aghi %r15, -8
         stg %r2, 0(%r15)
-        larl %r2, s_76
+        larl %r2, s_124
         aghi %r15, -8
         stg %r2, 0(%r15)
         lghi %r2, 0
@@ -4192,13 +8197,13 @@ f_main:
         stg %r2, 0(%r15)
         brasl %r14, f_put
         aghi %r15, 40
-        larl %r2, s_77
+        larl %r2, s_125
         aghi %r15, -8
         stg %r2, 0(%r15)
-        larl %r2, s_65
+        larl %r2, s_113
         aghi %r15, -8
         stg %r2, 0(%r15)
-        larl %r2, s_78
+        larl %r2, s_126
         aghi %r15, -8
         stg %r2, 0(%r15)
         lghi %r2, 0
@@ -4209,13 +8214,13 @@ f_main:
         stg %r2, 0(%r15)
         brasl %r14, f_put
         aghi %r15, 40
-        larl %r2, s_32
+        larl %r2, s_72
         aghi %r15, -8
         stg %r2, 0(%r15)
-        larl %r2, s_65
+        larl %r2, s_113
         aghi %r15, -8
         stg %r2, 0(%r15)
-        larl %r2, s_79
+        larl %r2, s_127
         aghi %r15, -8
         stg %r2, 0(%r15)
         lghi %r2, 0
@@ -4227,7 +8232,15 @@ f_main:
         brasl %r14, f_put
         aghi %r15, 40
         brasl %r14, f_nl
-        larl %r2, s_80
+        larl %r2, b_SLOTS
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        lgfi %r2, 262144
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_tm_start
+        aghi %r15, 16
+        larl %r2, s_128
         aghi %r15, -8
         stg %r2, 0(%r15)
         brasl %r14, f_puts
@@ -4237,7 +8250,7 @@ f_main:
         stg %r2, 0(%r15)
         brasl %r14, f_say
         aghi %r15, 8
-        larl %r2, s_81
+        larl %r2, s_129
         aghi %r15, -8
         stg %r2, 0(%r15)
         brasl %r14, f_puts
@@ -4248,14 +8261,30 @@ f_main:
         stg %r2, 0(%r15)
         brasl %r14, f_putn
         aghi %r15, 8
-        larl %r2, s_82
+        larl %r2, s_130
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_say
+        aghi %r15, 8
+        larl %r2, s_131
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_puts
+        aghi %r15, 8
+        larl %r1, g_TM_BYTES
+        lg %r2, 0(%r1)
+        aghi %r15, -8
+        stg %r2, 0(%r15)
+        brasl %r14, f_putn
+        aghi %r15, 8
+        larl %r2, s_132
         aghi %r15, -8
         stg %r2, 0(%r15)
         brasl %r14, f_say
         aghi %r15, 8
         brasl %r14, f_selftest
-L171:
-        larl %r2, s_83
+L343:
+        larl %r2, s_133
         aghi %r15, -8
         stg %r2, 0(%r15)
         brasl %r14, f_puts
@@ -4272,12 +8301,12 @@ L171:
         brc 8, . + 8
         lghi %r2, 0
         ltgr %r2, %r2
-        jgz L173
-        jg L172
-L173:
-        jg L171
-L172:
-        larl %r2, s_84
+        jgz L345
+        jg L344
+L345:
+        jg L343
+L344:
+        larl %r2, s_134
         aghi %r15, -8
         stg %r2, 0(%r15)
         brasl %r14, f_say
@@ -4303,255 +8332,405 @@ s_0:
         .ascii "s390x (IBM Z)"; .byte 0
         .balign 2
 s_1:
-        .ascii ": an object with no socket (show it, or read its meta)."; .byte 0
+        .ascii "Trainman: memory nobody had was written to; the bank is cleared and given."; .byte 0
         .balign 2
 s_2:
-        .ascii "Hello from an object of NinuxOS on "; .byte 0
+        .ascii "  Trainman has no memory to give on this machine."; .byte 0
         .balign 2
 s_3:
-        .ascii "."; .byte 0
+        .ascii "  at "; .byte 0
         .balign 2
 s_4:
-        .ascii "Primes below 100:"; .byte 0
+        .ascii ": "; .byte 0
         .balign 2
 s_5:
-        .ascii "Fibonacci:"; .byte 0
+        .ascii " bytes, "; .byte 0
         .balign 2
 s_6:
-        .ascii "1 + 2 + ... + 100 = "; .byte 0
+        .ascii "nobody's"; .byte 0
         .balign 2
 s_7:
-        .ascii "Ten discs of Hanoi moved in "; .byte 0
+        .ascii "owner "; .byte 0
         .balign 2
 s_8:
-        .ascii " moves."; .byte 0
+        .ascii ", code"; .byte 0
         .balign 2
 s_9:
-        .ascii "functional objects"; .byte 0
+        .ascii ", data"; .byte 0
         .balign 2
 s_10:
-        .ascii "Its letters in order: ["; .byte 0
+        .ascii ", code locked"; .byte 0
         .balign 2
 s_11:
-        .ascii "]"; .byte 0
+        .ascii ", ?"; .byte 0
         .balign 2
 s_12:
-        .ascii "A word of this machine: "; .byte 0
+        .ascii ", to the end of the call"; .byte 0
         .balign 2
 s_13:
-        .ascii " bits. 7 * -6 = "; .byte 0
+        .ascii ", to the end of the program"; .byte 0
         .balign 2
 s_14:
-        .ascii ", 1 << 12 = "; .byte 0
+        .ascii ", until given back"; .byte 0
         .balign 2
 s_15:
-        .ascii ", 30000 >> 3 = "; .byte 0
+        .ascii ", for good"; .byte 0
         .balign 2
 s_16:
-        .ascii ", 30000 // 7 = "; .byte 0
+        .ascii ", no ticket"; .byte 0
         .balign 2
 s_17:
-        .ascii ", 30000 % 7 = "; .byte 0
+        .ascii "  the bank at "; .byte 0
         .balign 2
 s_18:
-        .ascii ", 12 ^ 7 = "; .byte 0
+        .ascii ": its head was written over - the row cannot be walked past it."; .byte 0
         .balign 2
 s_19:
-        .ascii ", ~12 = "; .byte 0
+        .ascii ": its end was written over (owner "; .byte 0
         .balign 2
 s_20:
-        .ascii "This machine runs code only from where nothing can be written: no object can come later."; .byte 0
+        .ascii " ran past what he was given)."; .byte 0
         .balign 2
 s_21:
-        .ascii "An object that comes now is to lie at "; .byte 0
+        .ascii "  memory nobody has was written to, at "; .byte 0
         .balign 2
 s_22:
-        .ascii "; "; .byte 0
+        .ascii "."; .byte 0
         .balign 2
 s_23:
-        .ascii " bytes are free."; .byte 0
+        .ascii "  the banks do not add up to the memory taken."; .byte 0
         .balign 2
 s_24:
-        .ascii "Send the object: two hex letters a byte, a full stop after the last."; .byte 0
+        .ascii ": an object with no socket (show it, or read its meta)."; .byte 0
         .balign 2
 s_25:
-        .ascii "That was too short to be an object."; .byte 0
+        .ascii "Hello from an object of NinuxOS on "; .byte 0
         .balign 2
 s_26:
-        .ascii "Not taken: not an object made for this machine and this place (ask `room`), or the cabinet is full."; .byte 0
+        .ascii "Primes below 100:"; .byte 0
         .balign 2
 s_27:
-        .ascii "Taken into the cabinet: "; .byte 0
+        .ascii "Fibonacci:"; .byte 0
         .balign 2
 s_28:
-        .ascii ", "; .byte 0
+        .ascii "1 + 2 + ... + 100 = "; .byte 0
         .balign 2
 s_29:
-        .ascii " bytes."; .byte 0
+        .ascii "Ten discs of Hanoi moved in "; .byte 0
         .balign 2
 s_30:
-        .ascii "  "; .byte 0
+        .ascii " moves."; .byte 0
         .balign 2
 s_31:
-        .ascii "Self-test: every program of the cabinet is called."; .byte 0
+        .ascii "functional objects"; .byte 0
         .balign 2
 s_32:
-        .ascii "echo"; .byte 0
+        .ascii "Its letters in order: ["; .byte 0
         .balign 2
 s_33:
-        .byte 0
+        .ascii "]"; .byte 0
         .balign 2
 s_34:
-        .ascii "help"; .byte 0
+        .ascii "A word of this machine: "; .byte 0
         .balign 2
 s_35:
-        .ascii "list            the objects of the cabinet"; .byte 0
+        .ascii " bits. 7 * -6 = "; .byte 0
         .balign 2
 s_36:
-        .ascii "show NAME       the DATA of an object, if it is a text"; .byte 0
+        .ascii ", 1 << 12 = "; .byte 0
         .balign 2
 s_37:
-        .ascii "meta NAME       its META"; .byte 0
+        .ascii ", 30000 >> 3 = "; .byte 0
         .balign 2
 s_38:
-        .ascii "NAME [text]     the object called through its socket (also: run NAME)"; .byte 0
+        .ascii ", 30000 // 7 = "; .byte 0
         .balign 2
 s_39:
-        .ascii "selftest        every program called"; .byte 0
+        .ascii ", 30000 % 7 = "; .byte 0
         .balign 2
 s_40:
-        .ascii "room            where an object that comes later is to lie"; .byte 0
+        .ascii ", 12 ^ 7 = "; .byte 0
         .balign 2
 s_41:
-        .ascii "load            an object taken from the serial line into the cabinet"; .byte 0
+        .ascii ", ~12 = "; .byte 0
         .balign 2
 s_42:
-        .ascii "off             the machine stops"; .byte 0
+        .ascii "This machine runs code only from where nothing can be written: no object can come later."; .byte 0
         .balign 2
 s_43:
-        .ascii "list"; .byte 0
+        .ascii "Trainman has no bank to give now."; .byte 0
         .balign 2
 s_44:
-        .ascii "selftest"; .byte 0
+        .ascii "An object that comes now is to lie at "; .byte 0
         .balign 2
 s_45:
-        .ascii "off"; .byte 0
+        .ascii "; "; .byte 0
         .balign 2
 s_46:
-        .ascii "room"; .byte 0
+        .ascii " bytes are free."; .byte 0
         .balign 2
 s_47:
-        .ascii "load"; .byte 0
+        .ascii "Send the object: two hex letters a byte, a full stop after the last."; .byte 0
         .balign 2
 s_48:
-        .ascii "show"; .byte 0
+        .ascii "That was too short to be an object."; .byte 0
         .balign 2
 s_49:
-        .ascii "meta"; .byte 0
+        .ascii "Not taken: not an object made for this machine and the bank Trainman has for it (ask `room`), or the cabinet is full."; .byte 0
         .balign 2
 s_50:
-        .ascii "No such object in the cabinet."; .byte 0
+        .ascii "Taken into the cabinet: "; .byte 0
         .balign 2
 s_51:
-        .ascii "name:"; .byte 0
+        .ascii ", "; .byte 0
         .balign 2
 s_52:
-        .ascii "  type:"; .byte 0
+        .ascii " bytes."; .byte 0
         .balign 2
 s_53:
-        .ascii "  what:"; .byte 0
+        .ascii "No such object in the cabinet."; .byte 0
         .balign 2
 s_54:
-        .ascii "That object has no text as DATA (it is a program: type its name)."; .byte 0
+        .ascii "That object is part of the seed itself: it does not leave."; .byte 0
         .balign 2
 s_55:
-        .ascii "run"; .byte 0
+        .ascii "Gone from the cabinet; its bank is nobody's again."; .byte 0
         .balign 2
 s_56:
-        .ascii "Not a word of the shell and not an object of the cabinet ('help' lists the words)."; .byte 0
+        .ascii "Trainman has no memory to give on this machine."; .byte 0
         .balign 2
 s_57:
-        .ascii "readme"; .byte 0
+        .ascii "Three banks given: two to owner 7, one to owner 8."; .byte 0
         .balign 2
 s_58:
-        .ascii "text"; .byte 0
+        .ascii "An address inside the second is owner "; .byte 0
         .balign 2
 s_59:
-        .ascii "what this is"; .byte 0
+        .ascii "'s. The third is handed over: now owner "; .byte 0
         .balign 2
 s_60:
-        .ascii "The seed of NinuxOS: a cabinet of objects and a shell, from one source, on this machine."; .byte 0
+        .ascii "'s."; .byte 0
         .balign 2
 s_61:
-        .ascii "rules"; .byte 0
+        .ascii "Owner 7 asks for all there is: "; .byte 0
         .balign 2
 s_62:
-        .ascii "the rules of the system"; .byte 0
+        .ascii "refused - a passenger gets a share of what is left, not all."; .byte 0
         .balign 2
 s_63:
-        .ascii "Objects, not files. Open by presumption. Nothing between the user and what the machine can do."; .byte 0
+        .ascii "GIVEN - that is wrong."; .byte 0
         .balign 2
 s_64:
-        .ascii "hello"; .byte 0
+        .ascii "The call of owner 7 ends: "; .byte 0
         .balign 2
 s_65:
-        .ascii "app"; .byte 0
+        .ascii " bank comes back."; .byte 0
         .balign 2
 s_66:
-        .ascii "a greeting"; .byte 0
+        .ascii "Now owner 7 writes past the end of his bank, and somebody writes into memory nobody has:"; .byte 0
         .balign 2
 s_67:
-        .ascii "primes"; .byte 0
+        .ascii " faults found."; .byte 0
         .balign 2
 s_68:
-        .ascii "the primes below 100"; .byte 0
+        .ascii "Set right, and owners 7 and 9 leave: "; .byte 0
         .balign 2
 s_69:
-        .ascii "fib"; .byte 0
+        .ascii " faults. The row now:"; .byte 0
         .balign 2
 s_70:
-        .ascii "23 numbers of Fibonacci"; .byte 0
+        .ascii "  "; .byte 0
         .balign 2
 s_71:
-        .ascii "total"; .byte 0
+        .ascii "Self-test: every program of the cabinet is called."; .byte 0
         .balign 2
 s_72:
-        .ascii "1 + 2 + ... + 100"; .byte 0
+        .ascii "echo"; .byte 0
         .balign 2
 s_73:
-        .ascii "hanoi"; .byte 0
+        .byte 0
         .balign 2
 s_74:
-        .ascii "ten discs moved, the moves counted"; .byte 0
+        .ascii "help"; .byte 0
         .balign 2
 s_75:
-        .ascii "sort"; .byte 0
+        .ascii "list            the objects of the cabinet"; .byte 0
         .balign 2
 s_76:
-        .ascii "the letters of a text put in order"; .byte 0
+        .ascii "show NAME       the DATA of an object, if it is a text"; .byte 0
         .balign 2
 s_77:
-        .ascii "bits"; .byte 0
+        .ascii "meta NAME       its META"; .byte 0
         .balign 2
 s_78:
-        .ascii "the word of this machine and its arithmetic"; .byte 0
+        .ascii "NAME [text]     the object called through its socket (also: run NAME)"; .byte 0
         .balign 2
 s_79:
-        .ascii "what was typed, said back"; .byte 0
+        .ascii "selftest        every program called"; .byte 0
         .balign 2
 s_80:
-        .ascii "NinuxOS seed 0.2 - Functional Objects (DATA + META + SOCKETS) on "; .byte 0
+        .ascii "room            where an object that comes later is to lie"; .byte 0
         .balign 2
 s_81:
-        .ascii "Cabinet: "; .byte 0
+        .ascii "load            an object taken from the serial line into the cabinet"; .byte 0
         .balign 2
 s_82:
-        .ascii " objects. Type 'help'."; .byte 0
+        .ascii "drop NAME       an object that came later leaves; its bank is given back"; .byte 0
         .balign 2
 s_83:
-        .ascii "ninux> "; .byte 0
+        .ascii "banks           the whole memory, bank by bank: whose, what, until when"; .byte 0
         .balign 2
 s_84:
+        .ascii "check           every bank looked at: heads, ends, and what nobody has"; .byte 0
+        .balign 2
+s_85:
+        .ascii "trainman        the conductor tried"; .byte 0
+        .balign 2
+s_86:
+        .ascii "off             the machine stops"; .byte 0
+        .balign 2
+s_87:
+        .ascii "list"; .byte 0
+        .balign 2
+s_88:
+        .ascii "selftest"; .byte 0
+        .balign 2
+s_89:
+        .ascii "off"; .byte 0
+        .balign 2
+s_90:
+        .ascii "room"; .byte 0
+        .balign 2
+s_91:
+        .ascii "load"; .byte 0
+        .balign 2
+s_92:
+        .ascii "drop"; .byte 0
+        .balign 2
+s_93:
+        .ascii "banks"; .byte 0
+        .balign 2
+s_94:
+        .ascii "check"; .byte 0
+        .balign 2
+s_95:
+        .ascii " faults in the row of banks."; .byte 0
+        .balign 2
+s_96:
+        .ascii "trainman"; .byte 0
+        .balign 2
+s_97:
+        .ascii "show"; .byte 0
+        .balign 2
+s_98:
+        .ascii "meta"; .byte 0
+        .balign 2
+s_99:
+        .ascii "name:"; .byte 0
+        .balign 2
+s_100:
+        .ascii "  type:"; .byte 0
+        .balign 2
+s_101:
+        .ascii "  what:"; .byte 0
+        .balign 2
+s_102:
+        .ascii "That object has no text as DATA (it is a program: type its name)."; .byte 0
+        .balign 2
+s_103:
+        .ascii "run"; .byte 0
+        .balign 2
+s_104:
+        .ascii "Not a word of the shell and not an object of the cabinet ('help' lists the words)."; .byte 0
+        .balign 2
+s_105:
+        .ascii "readme"; .byte 0
+        .balign 2
+s_106:
+        .ascii "text"; .byte 0
+        .balign 2
+s_107:
+        .ascii "what this is"; .byte 0
+        .balign 2
+s_108:
+        .ascii "The seed of NinuxOS: a cabinet of objects and a shell, from one source, on this machine."; .byte 0
+        .balign 2
+s_109:
+        .ascii "rules"; .byte 0
+        .balign 2
+s_110:
+        .ascii "the rules of the system"; .byte 0
+        .balign 2
+s_111:
+        .ascii "Objects, not files. Open by presumption. Nothing between the user and what the machine can do."; .byte 0
+        .balign 2
+s_112:
+        .ascii "hello"; .byte 0
+        .balign 2
+s_113:
+        .ascii "app"; .byte 0
+        .balign 2
+s_114:
+        .ascii "a greeting"; .byte 0
+        .balign 2
+s_115:
+        .ascii "primes"; .byte 0
+        .balign 2
+s_116:
+        .ascii "the primes below 100"; .byte 0
+        .balign 2
+s_117:
+        .ascii "fib"; .byte 0
+        .balign 2
+s_118:
+        .ascii "23 numbers of Fibonacci"; .byte 0
+        .balign 2
+s_119:
+        .ascii "total"; .byte 0
+        .balign 2
+s_120:
+        .ascii "1 + 2 + ... + 100"; .byte 0
+        .balign 2
+s_121:
+        .ascii "hanoi"; .byte 0
+        .balign 2
+s_122:
+        .ascii "ten discs moved, the moves counted"; .byte 0
+        .balign 2
+s_123:
+        .ascii "sort"; .byte 0
+        .balign 2
+s_124:
+        .ascii "the letters of a text put in order"; .byte 0
+        .balign 2
+s_125:
+        .ascii "bits"; .byte 0
+        .balign 2
+s_126:
+        .ascii "the word of this machine and its arithmetic"; .byte 0
+        .balign 2
+s_127:
+        .ascii "what was typed, said back"; .byte 0
+        .balign 2
+s_128:
+        .ascii "NinuxOS seed 0.3 - Functional Objects (DATA + META + SOCKETS) on "; .byte 0
+        .balign 2
+s_129:
+        .ascii "Cabinet: "; .byte 0
+        .balign 2
+s_130:
+        .ascii " objects. Type 'help'."; .byte 0
+        .balign 2
+s_131:
+        .ascii "Trainman holds "; .byte 0
+        .balign 2
+s_132:
+        .ascii " bytes of memory: every one of them lies in a bank."; .byte 0
+        .balign 2
+s_133:
+        .ascii "ninux> "; .byte 0
+        .balign 2
+s_134:
         .ascii "The machine stops."; .byte 0
         .balign 8
 load_end:
@@ -4562,11 +8741,15 @@ b_CAB: .skip 640
 b_LINE: .skip 80
 b_WORK: .skip 32
 b_SLOTS: .skip 262144
+b_HEADBUF: .skip 80
 g_SCLP_ON: .skip 8
 g_KEYS: .skip 8
 g_KEY_AT: .skip 8
+g_TM_FROM: .skip 8
+g_TM_BYTES: .skip 8
+g_TM_FAULTS: .skip 8
 g_COUNT: .skip 8
 g_MOVES: .skip 8
-g_USED: .skip 8
+g_OWNER: .skip 8
 boot_stack: .skip 65536
 boot_stack_top: .skip 0

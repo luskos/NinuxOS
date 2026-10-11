@@ -1,6 +1,7 @@
 
-NinuxOS seed 0.2 - Functional Objects (DATA + META + SOCKETS) on MIPS32 (little-endian)
+NinuxOS seed 0.3 - Functional Objects (DATA + META + SOCKETS) on MIPS32 (little-endian)
 Cabinet: 10 objects. Type 'help'.
+Trainman holds 262128 bytes of memory: every one of them lies in a bank.
 Self-test: every program of the cabinet is called.
   hello   Hello from an object of NinuxOS on MIPS32 (little-endian).
   primes  Primes below 100: 2 3 5 7 11 13 17 19 23 29 31 37 41 43 47 53 59 61 67 71 73 79 83 89 97
@@ -17,6 +18,10 @@ NAME [text]     the object called through its socket (also: run NAME)
 selftest        every program called
 room            where an object that comes later is to lie
 load            an object taken from the serial line into the cabinet
+drop NAME       an object that came later leaves; its bank is given back
+banks           the whole memory, bank by bank: whose, what, until when
+check           every bank looked at: heads, ends, and what nobody has
+trainman        the conductor tried
 off             the machine stops
 ninux> list
   readme    text  what this is
@@ -46,5 +51,24 @@ Not a word of the shell and not an object of the cabinet ('help' lists the words
 ninux> 
 ninux> bits
 A word of this machine: 32 bits. 7 * -6 = -42, 1 << 12 = 4096, 30000 >> 3 = 3750, 30000 // 7 = 4285, 30000 % 7 = 5, 12 ^ 7 = 11, ~12 = -13.
+ninux> trainman
+Three banks given: two to owner 7, one to owner 8.
+  at 0: 144 bytes, owner 7, data, to the end of the call
+  at 144: 1040 bytes, owner 7, data, to the end of the program
+  at 1184: 112 bytes, owner 8, data, until given back
+  at 1296: 260832 bytes, nobody's
+An address inside the second is owner 7's. The third is handed over: now owner 9's.
+Owner 7 asks for all there is: refused - a passenger gets a share of what is left, not all.
+The call of owner 7 ends: 1 bank comes back.
+Now owner 7 writes past the end of his bank, and somebody writes into memory nobody has:
+  the bank at 144: its end was written over (owner 7 ran past what he was given).
+  memory nobody has was written to, at 1368.
+2 faults found.
+Set right, and owners 7 and 9 leave: 0 faults. The row now:
+  at 0: 262128 bytes, nobody's
+ninux> banks
+  at 0: 262128 bytes, nobody's
+ninux> check
+0 faults in the row of banks.
 ninux> off
 The machine stops.

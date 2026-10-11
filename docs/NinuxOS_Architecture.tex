@@ -1,4 +1,4 @@
-% NinuxOS_Architecture.tex - the system and the files of the project, as of v3.0.91.
+% NinuxOS_Architecture.tex - the system and the files of the project, as of v3.0.92.
 % Written anew on 10 October 2026 from the running system and its disk image; the old
 % document was lost with the disk.   pdflatex NinuxOS_Architecture.tex  (twice, for the contents)
 \documentclass[11pt,a4paper]{article}
@@ -16,7 +16,7 @@
 \setlist{itemsep=2pt,topsep=4pt}
 
 \title{NinuxOS\\[4pt]\large Architecture of the system and of the project\\[2pt]
-\normalsize project version 3.0.91 \quad (the system on the disk: the v2.9.59 kernel)}
+\normalsize project version 3.0.92 \quad (the system on the disk: the v2.9.59 kernel)}
 \author{}
 \date{10 October 2026}
 
@@ -1172,6 +1172,35 @@ source. \cmd{python test/objects/run\_objects.py} sends three objects to every m
 what each says with its steps walked here: 25 of 27 targets take all three, a Cortex-M3 the small
 one, an AVR none (its code lies in flash). An object is made for one place and is not moved; nothing
 yet checks who sent it; one that fails stops the machine.
+
+\subsection{Trainman, the conductor of memory (v3.0.92)}\label{sec:trainman}
+
+The owner's idea: all memory is taken at the start, so that there is no free memory - only banks,
+each given by one conductor, and no other way to a byte. \file{kernel/seed/Trainman.asmo} is its
+beginning, in low PyTon, compiled with the seed (\texttt{\# with: Trainman.asmo}).
+
+\begin{tabular}{@{}ll@{}}
+\toprule
+the head of a bank & mark, whole length, owner, kind, ticket, seal (words of the machine) \\
+its end & whole length, end mark \\
+owner & 0 nobody; 1 the conductor and the seed; 2 and up a passenger \\
+kind & 1 code; 2 data; 3 code, locked \\
+ticket & 1 to the end of the call; 2 of the program; 3 until given back; 4 for good \\
+\bottomrule
+\end{tabular}
+
+\medskip\noindent Five words that are not to change: \texttt{tm\_give(owner, bytes, kind, ticket, at)},
+\texttt{tm\_take(place)}, \texttt{tm\_hand(place, owner)}, \texttt{tm\_lock(place)},
+\texttt{tm\_whose(address)}; \texttt{tm\_leave} and \texttt{tm\_end\_call} are \texttt{tm\_take} for
+every bank of an owner or of a ticket. What is decided stands beside it as numbers: a reserve never
+given, and the share of what is left a passenger may take. Memory nobody has is filled with one
+letter; a bank given is cleared; a bank that comes back is filled again and joined to its free
+neighbours. Walking the row (\cmd{check}) finds a head written over (its seal), an end written
+over (and names the owner who ran past his bank), and a write into memory nobody has (the letter).
+The seed's \cmd{load} takes a bank from Trainman and locks it; \cmd{banks} shows the whole memory;
+\cmd{drop NAME} gives an object's bank back; \cmd{trainman} tries the conductor, two faults made on
+purpose among it. All of that is said the same, byte for byte, on all 27 targets. It finds out; it
+does not yet prevent - that is the processor's page tables, or a language with no addresses.
 
 \section{What is not known yet}\label{sec:open}
 
