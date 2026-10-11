@@ -935,7 +935,11 @@ def main():
         said, line = add_object(img, tables, pic, name)
         changed.append('a picture: ' + said)
         added.append(line)
-    for path in sorted(glob.glob(os.path.join(ROOT, 'build', 'add', '*.asmo'))):
+    later = []                                  # v3.0.99: the cabinet has 63 places; what is no program of the desk
+    for path in sorted(glob.glob(os.path.join(ROOT, 'build', 'add', '*.asmo'))):      # (the languages) goes into the drawer project
+        if os.path.basename(path).startswith('lang') and not a.nothing_inside:
+            later.append(path)
+            continue
         said, line = add_object(img, tables, open(path, 'rb').read(), os.path.splitext(os.path.basename(path))[0])
         changed.append('added: ' + said)
         added.append(line)
@@ -949,7 +953,11 @@ def main():
     # the two places the build fills in are found by what the source still holds there - the key
     # and the hash of v2.9.59 - so they are found wherever a changed kernel has them
     if not a.nothing_inside:
-        project_inside(img, tables, project_drawer(img, tables), changed, a.source_inside)
+        drawer = project_drawer(img, tables)
+        project_inside(img, tables, drawer, changed, a.source_inside)
+        for path in later:
+            said, line = add_object(img, tables, open(path, 'rb').read(), os.path.splitext(os.path.basename(path))[0], drawer)
+            changed.append('added, in the drawer project: ' + said)
     if a.compare:
         compare_programs(nasm, img, tables, project_drawer(img, tables, b'compare'), changed)
 
