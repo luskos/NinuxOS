@@ -40,14 +40,19 @@ def __getc():
 
 class Avr:
     w = 2
-    name = 'AVR (ATmega2560)'
-    folder = 'avr'
     image_name = 'seed.bin'
     prelude = PRELUDE
     builtins = {}
 
+    def __init__(self, chip='mega2560'):
+        # the ATmega2560 has more than 128 KB of flash, so a call leaves three bytes of the way back; the 1280 two
+        self.chip = chip
+        self.back_bytes = 3 if chip == 'mega2560' else 2
+        self.name = 'AVR (AT%s)' % chip
+        self.folder = 'avr' if chip == 'mega2560' else 'avr_' + chip
+
     def qemu(self, image):
-        return ['qemu-system-avr', '-M', 'mega2560', '-bios', image]
+        return ['qemu-system-avr', '-M', 'mega' if self.chip == 'mega1280' else self.chip, '-bios', image]
 
     # ---- the instructions
     def w16(self, text, word):
@@ -209,7 +214,7 @@ class Avr:
         params = slots = 0
 
         def q(i):
-            v = 2 * slots + 6 + 2 * (params - 1 - i) if i < params else 1 + 2 * (i - params)
+            v = 2 * slots + 3 + self.back_bytes + 2 * (params - 1 - i) if i < params else 1 + 2 * (i - params)
             if v + 1 > 63:
                 raise ValueError('a function with more slots and values than this back reaches (28)')
             return v

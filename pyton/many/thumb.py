@@ -170,3 +170,25 @@ class Thumb(base.Back):
         head = ['        .syntax unified', '        .thumb', '        .word boot_stack_top, boot + 1    @ the table a Cortex-M starts by',
                 '        .rept 14', '        .word halted + 1', '        .endr']
         return {'image': table + data, 'texts': {'seed.s': self.asm.text(title, head)}}
+
+
+class ArmA(Thumb):
+    """ARM of 32 bits as in phones and boards before ARM64 (ARMv7-A, here a Cortex-A15 on QEMU's virt): the
+    same Thumb-2 instructions - such a processor runs them as well as its older A32 ones - but the machine
+    is another: memory at 0x40000000, the image an ELF entered in Thumb state, a PL011 port at 0x09000000."""
+    name = 'ARM 32-bit (Cortex-A15, Thumb-2)'
+    folder = 'arm32'
+    image_name = 'seed.elf'
+    stack_size = 0x10000
+    prelude = base.PL011 % {'uart': '0x09000000'}
+
+    def qemu(self, image):
+        return ['qemu-system-arm', '-M', 'virt', '-cpu', 'cortex-a15', '-kernel', image, '-m', '64M']
+
+    def build(self, p, title):
+        load = 0x40100000
+        data = self.gen(p, load)
+        a = self.asm
+        return {'image': base.elf(40, 32, False, load | 1, load, data, a.bss_end - load, 0x05000000),
+                'texts': {'seed.s': a.text(title, ['        .syntax unified', '        .thumb'])}}
+

@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.0.85** (11 October 2026)
+  - The seed on MIPS little-endian, MIPS64 (both ends), ARM 32-bit (Cortex-A15, Thumb-2) and AVR ATmega1280: seventeen targets pass in QEMU.
 - **v3.0.84** (11 October 2026)
   - The text for FASM assembled by flat assembler 1.73.35: the x86 seed starts, two Windows programs print the same, four objects assemble. A size on calls and jumps through memory for FASM. Only MASM's text is still unproved.
 - **v3.0.83** (11 October 2026)
