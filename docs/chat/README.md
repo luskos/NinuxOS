@@ -1,9 +1,9 @@
 # The conversation
 
-`2026-10-11_recovery_to_v3.0.57.zip` is the export of the Claude Code session in which NinuxOS
+`2026-10-11_recovery_to_v3.0.58.zip` is the export of the Claude Code session in which NinuxOS
 v2.9.59 was brought back and v3 was started: the whole transcript with every command that was
 run and its output. It is the record of how each file of this project was made. It ends shortly
-before v3.0.57 was committed. One file holds the whole conversation; a later export replaces it
+before v3.0.58 was committed. One file holds the whole conversation; a later export replaces it
 (the older ones stay in the history of git).
 
 In short, in the order it happened:
@@ -89,6 +89,7 @@ In short, in the order it happened:
 62. v3.0.55: the unread functions placed by the part they lie in.
 63. v3.0.56: no fn_ left - about 400 named by what they do, 513 placed and waiting to be read.
 64. v3.0.57: the core of the kernel read to the end; the gates named.
+65. v3.0.58: the small functions of the extension read and named (160): the multiplexer, the old PyTon's code writer, Ed25519 and SHA-512, USB, install, the GPU, Photon.
 
 The transcript holds what was on the screen of this PC during the work (paths, the account name,
 the identity of the test machine). Keep the repository private.

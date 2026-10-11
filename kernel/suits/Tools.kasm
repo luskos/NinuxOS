@@ -1728,7 +1728,7 @@ L_32330:
         call api_print
         jmp short L_32317
 L_32375:
-        call machine_600ad
+        call machine_keys_back
         mov edi,0x10000
         call api_memory
         test rax,rax
@@ -1803,7 +1803,7 @@ L_32444:
         mov rdi,rbx
         call mem_free
         mov byte [rel d_38bd0],0x1
-        call machine_5ff3f
+        call machine_copies_up
         lea rdi,[rel d_32a86]
         jmp short L_3249b
 L_32485:
@@ -1811,7 +1811,7 @@ L_32485:
         call mem_free
         jmp short L_32494
 L_3248f:
-        call machine_600ad
+        call machine_keys_back
 L_32494:
         lea rdi,[rel d_32b26]
 L_3249b:

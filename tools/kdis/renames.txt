@@ -1066,3 +1066,167 @@ suit_6dcff tools_entry_5        ; the same, entry 5 (META, asked by the desk)
 suit_6dd9f tools_entry_9        ; the same, entry 9 (Tuner, asked by the desk)
 suit_6de02 tools_entry_12       ; the same, entry 12 (a line into the chain log)
 suit_6dea2 tools_entry_16       ; the same, entry 16
+
+# ---- v3.0.58: the multiplexer and the small groups, read
+shield_0f05a copy_text          ; the text at rsi copied to rdi, the 0 too
+mux_542ec  mux_yield            ; the program whose turn it is gives the turn back to the multiplexer (where a new program begins follows it)
+mux_54a3f  mux_draw_note        ; a thing a program drew added to the list (eax = what, rsi, rcx = its text); the list is composed first if it is full
+mux_54dfa  mux_dirty_add        ; rdi, rsi, rdx, rcx = x, y, width, height in the window of the task at r12: the changed part of the screen made to hold it
+mux_54e59  mux_dirty_text       ; rdx = a text, r9 = how big: the place it takes added to the changed part
+mux_55235  mux_clip_of          ; rdi = a task: the rectangle of its window kept
+mux_5529b  mux_place_window     ; a new window put where it asks to be, 32 dots further while another lies at that very place
+mux_5532c  mux_keep_on_screen   ; rbx = a task: its window kept inside the screen, above the taskbar
+mux_55496  mux_screen_of_task   ; rbx = a task: drawing goes into the picture of its window (the multiplexer's own api functions follow it)
+mux_5550d  mux_event_take       ; rbx = a task: the next event of its queue (rax = kind, rdx, rcx, r8), 0: none
+mux_55dbe  mux_buttons_read     ; rdi = the line "window" of an object's META: which of its three words are there (bits 1, 2, 4); 7 if there is no line
+mux_55e29  text_has             ; rdi = a text, rsi = a word: eax = 1 if the word is somewhere in it
+mux_55e87  mux_desk_key         ; the key of the desk: the program that has the keys is put away; pressed again, it comes back
+mux_56439  ob_relocate_by       ; rdi = an object, rsi = a number: added to every address of its list (+0x60)
+mux_56958  mux_pages_user       ; rdi = page tables, rsi = an address, edx: the 8 MB there opened to ring 3 (1) or closed (0)
+mux_56984  mux_memory_guard     ; rdi = a program's memory, esi = 1 / 0: opened or closed in the kernel's tables and in every other program's
+mux_56b1a  mux_memory_free      ; rdi = a task: its own memory and page tables given back
+mux_56edf  mux_wait_cores       ; wait until no program is in the middle of a turn on another core
+sentinel_5e054 sentinel_local_read ; the machine's own list (object sentinel_local, signed by this machine's key) checked and kept
+sentinel_5e0bd sentinel_machine_key ; the machine's key (object netkey): its public half made
+sentinel_5e0f1 sentinel_local_has  ; rdi = a line: eax = 1 if the machine's own list holds that name with the hash just made
+sentinel_5e426 same_name_16     ; rdi, rsi = two names of 16 letters at most: eax = 1 if they are the same
+sentinel_5e44a sentinel_forget  ; rdi = an entry: taken out of the list at d_5e680
+machine_5ff3f machine_copies_up ; install: the count kept in the object `machine` (+0x30) raised by one and the object saved
+machine_600ad machine_keys_back ; install: the machine's own keys put back where they were, the copies wiped
+smp_60f70  apic_send            ; edi = a core, esi = what: sent through the local APIC and waited for
+smp_61960  cores_take_work      ; this core takes pieces of the shared work until none is left; rax = how many it did
+smp_6199c  core_note            ; rdi = a core: its facts kept, and its speed measured by a small loop
+smp_61df9  smp_wait_step        ; one step of waiting for the other cores; carry set after five seconds
+pci_637bd  madt_cores           ; rax = ACPI's table of the cores (MADT): the ids of the ones that can be used kept (16 at most)
+pci_63921  pci_find_class       ; edi = a class, esi = which one: rax = that device's line in the list, 0: none
+pci_6396b  pci_bar              ; rdi = a device, esi = which: rax = that address of its registers (a 64-bit one too), 0: I/O ports or out of reach
+ahci_6449a ahci_port_stop       ; rbx = a port of the SATA controller: stopped
+ahci_644cb ahci_port_go         ; rbx = a port: started
+nvme_64bef memory_page          ; rax = a page of memory, emptied; 0: none
+nvme_64c1a nvme_wait_ready      ; rbx = the registers, esi = 0 or 1: wait until the controller says "ready" is that; eax = 0: it did not
+nvme_652d8 nvme_command_clear   ; the 64 bytes of the command emptied
+trace_6f1ac copy_text_open      ; the text at rsi copied to rdi without its 0
+
+# ---- v3.0.58: the small functions of the extension, read
+pt_too_big pt_emit_byte        ; the old PyTon: al = a byte of code written (says "the program is too big" when there is no room)
+pt_break_continue pt_loop_now  ; the old PyTon: rax = the record of the loop we are in (says "break / continue outside a loop" if in none)
+pt_57761   pt_line_note        ; a line of the program noted (its text, its indent, its number), unless it is empty or a comment
+pt_577b4   pt_emit_dword       ; eax written as four bytes of code (the 8-byte form follows it)
+pt_577ea   pt_emit_bytes       ; rsi, ecx = bytes of code: written
+pt_57801   pt_emit_jump_if     ; al = which condition: a far jump-if written, its target left open; rax = where the hole is
+pt_57811   pt_emit_jump        ; a jump written, its target left open; rax = where the hole is
+pt_57818   pt_emit_hole        ; four empty bytes written; rax = where they are
+pt_57829   pt_patch_here       ; rdi = a hole: filled so that the jump lands here
+pt_57830   pt_patch            ; rdi = a hole, rax = a place in the code: the hole filled so that the jump lands there
+pt_57842   pt_emit_jump_to     ; rdi = a place in the code: a jump there written
+pt_5785b   pt_emit_call_helper ; rdi = one of the kernel's helpers for programs: a call to it written
+pt_5787e   pt_emit_op_number   ; three bytes of an instruction and rdi as its number written
+pt_579bc   pt_skip_spaces      ; r12 moved over spaces and tabs
+pt_579d0   pt_at_end           ; is the rest of the line empty or a comment
+pt_579f6   pt_is_name_letter   ; al = a letter: carry set if a name may hold it
+pt_57a60   pt_word_is          ; rsi = a word: eax = 1 if it is the name just read
+pt_57a82   pt_keyword          ; rsi = a word: taken if the line goes on with it; eax = 1 if so
+pt_57aa7   pt_take             ; dil = a letter: taken if it is the next one; eax = 1 if so
+pt_57adb   pt_line             ; rdi = a line's number: rax = its record
+pt_57fb4   pt_condition        ; a number is wanted: the code that tests it and jumps if it is 0; rax = the hole
+pt_57fe6   pt_loop_open        ; a loop begins: a record for its breaks and continues (16 deep at most)
+pt_58054   pt_loop_jump_note   ; rdi = a hole: kept as a break (esi = 0) or a continue (1) of the loop we are in
+pt_58094   pt_loop_continues   ; rdi = a place: every continue of the loop lands there
+pt_580c5   pt_loop_close       ; every break of the loop lands here; its record given up
+pt_587e5   pt_find_global      ; by its use: the name looked for among the program's own names
+pt_587f5   pt_find_local       ; by its use: the name looked for among the function's names
+pt_589cb   pt_temp_new         ; a hidden variable made ($1, $2 ...)
+pt_5943f   pt_emit_number      ; rax = a number: the code that loads it (the short form if it fits 32 bits)
+pt_59dc2   copy_text_2         ; the text at rsi copied to rdi, the 0 too
+ext_5b23b  text_add            ; rsi = a text: added to the text being put together
+ext_5b25d  text_add_number     ; rax = a number: added to it in tens
+ext_5b51f  number_take         ; rbx = a text: rax = the number at its start; rbx moved past it and past a comma
+ext_5b541  cmos_read           ; al = a register of the clock chip: al = what it holds
+sysop_5025c message_clear      ; the system's message emptied
+sysop_50263 message_add        ; rdi = a text: added to the system's message (150 letters at most)
+sysop_50293 message_add_name   ; the name in hand added to the message, between its two marks
+sysop_50b1b sysop_data_clear   ; a part of the object in hand emptied
+sysop_50c3a sysop_object_drop  ; the object in hand given back to the memory
+sysop_50c57 sysop_object_write ; the object in hand written to its place on the disk, set right, made the one in memory; eax = 0: not written
+sysop_50f79 password_salt      ; by its use: the 16 bytes a password is hashed with (from the table of the cabinet)
+sysop_51091 password_wipe      ; what was typed as a password wiped
+sysop_510b0 password_wipe_all  ; that, and the third buffer
+sysop_5166a number_to_text     ; by its use: a number written as a text
+loader_07eac loader_print      ; the loader: si = a text: printed through the BIOS
+loader_07f1d loader_font_copy  ; the loader: the BIOS's own letters (8 x 16) copied to 0x600
+loader_08184 loader_load_more  ; by its use: the loader: what d_085f0 counts loaded after what is in memory already
+install_65d41 install_disk_kind ; rdi = a disk of the list: eax = 0 SATA, 1 NVMe, 2 IDE
+install_65d69 install_disks_count ; rax = how many disks the list has
+install_65d8a install_disk_sectors ; rdi = a disk of the list: rax = its sectors
+install_65e58 install_write    ; r14 = the disk, r15 = a sector, rsi = memory, r9 = sectors: written, whatever kind the disk is
+install_65e47 install_write_part ; the same, the sector counted from where the partition begins
+install_65e9d install_flush    ; a SATA disk told to write out what it still holds (0xEA)
+install_65eb7 install_read_start ; the first sector of the partition read
+install_65ec8 install_read     ; by its use: rdi = a sector, rsi = memory, rdx = sectors: read from the disk at r14
+install_65f02 install_write_at ; rdi = a sector, rdx = sectors, rsi = memory: written to the disk at r14
+ahci_64758 ahci_command_plain  ; a command with no data to a SATA disk (0xEA: write out)
+usb_66cff  usb_devices_all     ; rax = the devices on all the controllers
+usb_66d2b  usb_controller_load ; rdi = a controller: what is kept for it made the one in hand
+usb_66d4f  usb_controller_save ; rdi = a controller: the one in hand kept
+usb_66fa3  xhci_ports_power    ; every port given power, then a wait
+usb_671cb  xhci_ring_link      ; rdi = a ring: its last entry made the way back to its start
+usb_672e4  xhci_event_ready    ; rax = the next event if the controller wrote one, else 0
+usb_67308  xhci_event_done     ; the event taken: on to the next
+usb_6783f  usb_hub_port_status ; r15 = a port of a hub: ax = what it says of itself
+usb_67874  ps2_off_for_usb     ; a USB keyboard is on: the PS/2 keyboard's port closed and its queue emptied
+usb_678b8  usb_tell            ; rdi = a text: into the log, and to the screen if `usb on` asked
+usb_67916  xhci_input_clear    ; the memory a device is described in to the controller emptied (made if not there)
+usb_68f14  usb_device_known    ; eax = 1 if a device of the list has rbx at +0x58
+usb_69188  hid_field_signed    ; edi = where (bits), edx = how many bits, rsi = a report: rax = that field, with its sign
+usb_6919b  hid_field           ; the same, without a sign
+usb_6929e  hid_key_in          ; dil = a key, rsi = six keys: eax = 1 if it is one of them
+usb_692b6  hid_key_code        ; edi = a key as USB numbers it: edi = the code PS/2 has for it (0: none)
+usb_692ca  hid_key_send        ; edi = that code (bit 7: an E0 key), sil = 1: let go - handed on as a PS/2 keyboard would
+usb_boot_command usb_key_put   ; by its use: al = a PS/2 code from a USB keyboard put into the keyboard's queue (named wrongly by a text that lies after it)
+usb_6acdd  xhci_ring_entry     ; an entry of a transfer ring written
+ed25519_6b24e fe_mul           ; by its use: Ed25519: two numbers of the field multiplied
+ed25519_6b52c fe_carry         ; by its use: the five limbs of a number brought back into range
+ed25519_6b596 fe_add           ; rdi = rsi + rdx in the field
+ed25519_6b5b0 fe_sub           ; rdi = rsi - rdx in the field
+ed25519_6b5ea fe_copy          ; rdi = rsi (five limbs)
+ed25519_6b5f3 fe_set           ; rdi = the small number rsi
+ed25519_6b609 fe_from_bytes    ; rdi = the number written in the 32 bytes at rsi
+ed25519_6b658 fe_to_bytes      ; by its use: the 32 bytes of a number
+ed25519_6b762 fe_same          ; eax = 1 if two numbers of the field are the same
+ed25519_6b798 fe_is_odd        ; eax = the lowest bit of a number of the field
+ed25519_6b7af fe_power         ; by its use: a number raised to the power at rdx
+ed25519_6b842 fe_power_fixed   ; the same, to the power kept at d_6c9a8
+ed25519_6bda3 point_zero       ; rdi = the point that changes nothing when added
+ed25519_6c223 scalar_in_range  ; eax = 1 if the 32 bytes at rsi are below the order of the group
+ed25519_6c265 sha512_start     ; rdi = the state of SHA-512 at its beginning
+ed25519_6c27f sha512_add       ; by its use: bytes added to what is hashed
+ed25519_6c2df sha512_end       ; by its use: the hash written out (64 bytes)
+ed25519_6c375 sha512_block     ; by its use: SHA-512: one block
+ed25519_6c4ec sha512           ; rsi = memory, rdx = bytes, rdi = 64 bytes: the SHA-512 of it there
+ed25519_6c516 ed25519_secret   ; the number that belongs to a private key: its SHA-512, trimmed as Ed25519 asks
+gpu_6e249  gpu_put8            ; rdi = a place in the device's settings, sil: written (and noted in the trace)
+gpu_6e25b  gpu_put16           ; the same, 16 bits
+gpu_6e26d  gpu_put32           ; the same, 32 bits
+gpu_6e27e  gpu_put64           ; the same, 64 bits
+gpu_6e290  gpu_get8            ; rdi = a place in the device's settings: eax = the byte there (noted in the trace)
+gpu_6e2a2  gpu_get16           ; the same, 16 bits
+gpu_6e2b4  gpu_get32           ; the same, 32 bits
+gpu_6e2cb  trace_io            ; a read or a write of the device added to the trace, if one is being kept
+gpu_6e308  trace_note          ; edi, esi, edx: a note added to the trace
+gpu_6e4d9  gpu_wait_used       ; wait until the device has used what it was handed; eax = 0: it did not
+gpu_6e919  clear_64            ; 64 bytes at rdi emptied
+gpu_6e926  gpu_rect_whole      ; the rectangle in hand = the whole screen
+gpu_6eff9  display_maker       ; edi = a maker's number: rax = its name
+subgpu_6fcd3 screen_write_combined ; the processor told that the screen's memory may be written in one go (PAT)
+subgpu_704e9 rect_clip_to      ; r8 - r11 = a rectangle: kept inside the one on the stack
+subgpu_709fe colour_scale      ; eax = a colour: each of its three parts times xmm0 plus xmm1, not over 255
+subgpu_70a3b screen_hash       ; rax = a number made of the whole picture (to tell two pictures apart)
+subgpu_70a66 subgpu_set        ; edi kept for the cores' work
+subgpu_70e75 subgpu_bench      ; twenty frames drawn: rax = the time it took
+photon_71889 photon_memory     ; memory for Photon; a mark set if there is none
+photon_71cab photon_camera_back ; the camera put back where it began
+photon_738f2 photon_frame_timed ; a frame drawn, the processor's time for it added up
+photon_73932 copy_text_3       ; the text at rsi copied to rdi, the 0 too
+photon_73943 photon_number     ; rsi = a number: its text added at rdi
+photon_7399c photon_on_off     ; the text "on" or "off" for the bit eax of Photon's settings
+photon_739b7 percent_of        ; rax of rcx, as hundredths of what d_742a8 holds

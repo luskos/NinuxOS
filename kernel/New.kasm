@@ -95,7 +95,7 @@ mux_leave_next:
         retq
 mux_keep:
         add rsp,0x8                     ; not back to the old ending
-        call mux_56edf
+        call mux_wait_cores
         mov byte [rel mux_on],0x0
         call mux_hooks_off
         call mux_reap                   ; what was closing is closed

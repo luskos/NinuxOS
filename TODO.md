@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.0.57 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.0.58 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -97,7 +97,8 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
       **Not seen yet: the refusal itself inside a window** - the stranger has no icon on the
       desk (why: to find), so it was not started there. Until that is seen, 5 is open.
 - [ ] 9. Tuner and Puffer as suits of their own. Not begun.
-- [ ] 10. **Where it stands, v3.0.57: the core of the kernel is read to the end** - every one
+- [ ] 10. **Where it stands, v3.0.58:** the small functions of the extension read and named (160): the multiplexer, the old PyTon's code writer, Ed25519 and SHA-512, USB, install, the GPU, Photon. **255 functions are still placed and not read**: net 45, tools 42, pt 25, usb 23, photon 16, sysop 15, sound 10, usb1 9, mux 8, ed25519 8, subgpu 7, loader 6, install 6, mnet 6, files 6, gpu 4, ehci 4, ext 3, update 3, sentinel 2, gate 1, crypto 1, lock 1, machine 1, smp 1, pci 1, trace 1.
+- [ ] 10. (as it stood in v3.0.57:) ** the core of the kernel is read to the end** - every one
       of its functions has a name for what it does (60 read in this step: the screen's start,
       themes, letters big and small, PS/2, the interrupts and the clock, the map of memory,
       the page tables for programs, the cabinet's lines and drawers, identities, `scan`), and

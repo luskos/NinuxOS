@@ -45,7 +45,7 @@ L_860b3:
 L_860b9:
         mov edi,0x200ff
         mov esi,r12d
-        call pci_63921
+        call pci_find_class
         test rax,rax
         jz near L_862df
         inc r12d
@@ -56,7 +56,7 @@ L_860b9:
         call pci_command
         mov rdi,rbx
         xor esi,esi
-        call pci_6396b
+        call pci_bar
         test rax,rax
         jz near L_862df
         mov rbx,rax
@@ -173,7 +173,7 @@ L_862e8:
 L_862ee:
         mov edi,0x200ff
         mov esi,r12d
-        call pci_63921
+        call pci_find_class
         test rax,rax
         jz near L_86490
         inc r12d
@@ -184,7 +184,7 @@ L_862ee:
         call pci_command
         mov rdi,rbx
         mov esi,0x2
-        call pci_6396b
+        call pci_bar
         test rax,rax
         jz near L_86490
         mov rbx,rax
@@ -456,12 +456,12 @@ net_8671e:
         mov [rel d_893d8],al
         mov byte [rel suit_start + (d_69588 - 0x86000)],0x0
         mov rdi,[rel suit_start + (d_695c0 - 0x86000)]
-        jmp near usb_66d2b
+        jmp near usb_controller_load
 
 ; a part of net (named by where it lies; not read yet)
 net_8673e:
         mov rdi,[rel suit_start + (d_695c0 - 0x86000)]
-        call usb_66d4f
+        call usb_controller_save
         mov al,[rel d_893d8]
         mov [rel suit_start + (d_69588 - 0x86000)],al
         retq
@@ -544,18 +544,18 @@ L_86846:
         jz near L_86b39
         mov [rel d_893a8],rax
         mov rdi,rax
-        call usb_671cb
+        call xhci_ring_link
         call usb_memory
         test rax,rax
         jz near L_86b39
         mov [rel d_893b0],rax
         mov rdi,rax
-        call usb_671cb
+        call xhci_ring_link
         mov qword [rel d_893b8],0x0
         mov qword [rel d_893c0],0x0
         mov qword [rel d_893c8],0x1
         mov qword [rel d_893d0],0x1
-        call usb_67916
+        call xhci_input_clear
         mov r12,rax
         mov r15,rcx
         mov eax,0x1
@@ -2140,24 +2140,24 @@ net_87d5b:
         push rsi
         push rdx
         lea rdi,[rel suit_start + (d_6d6b8 - 0x86000)]
-        call ed25519_6c265
+        call sha512_start
         lea rdi,[rel suit_start + (d_6d6b8 - 0x86000)]
         lea rsi,[rel d_8aa80]
         mov edx,0x20
-        call ed25519_6c27f
+        call sha512_add
         pop rdx
         pop rsi
         push rdx
         lea rdi,[rel suit_start + (d_6d6b8 - 0x86000)]
         mov edx,0x20
-        call ed25519_6c27f
+        call sha512_add
         pop rsi
         lea rdi,[rel suit_start + (d_6d6b8 - 0x86000)]
         mov edx,0x20
-        call ed25519_6c27f
+        call sha512_add
         lea rdi,[rel suit_start + (d_6d6b8 - 0x86000)]
         lea rsi,[rel d_8aaa0]
-        jmp near ed25519_6c2df
+        jmp near sha512_end
 
 ; says: '[mnet] asked: '
 ; Meta Net: something was asked of this machine

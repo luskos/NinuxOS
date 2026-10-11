@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.0.58** (11 October 2026) - names only; the same bytes. NOT pushed unsealed.
+  - the small functions of the extension read and named (160): the multiplexer, the old PyTon's code writer, Ed25519 and SHA-512, USB, install, the GPU, Photon. 255 functions are still only placed.
 - **v3.0.57** (11 October 2026) - names only; the same bytes. NOT pushed unsealed.
   - The core of the kernel read to the end: 60 functions, the 26 gates of the core, the 15
     gates into the suits - each named for what it does. 412 functions of the extension and

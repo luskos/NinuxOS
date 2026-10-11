@@ -31,7 +31,7 @@ entry_00:
 L_82061:
         mov edi,0xc0320
         mov esi,r12d
-        call pci_63921
+        call pci_find_class
         test rax,rax
         jz short L_82087
         inc r12d
@@ -58,7 +58,7 @@ ehci_start:
         call pci_command
         mov rdi,r12
         xor esi,esi
-        call pci_6396b
+        call pci_bar
         test rax,rax
         jz near L_8233d
         mov rbx,rax
@@ -647,7 +647,7 @@ L_82b68:
         jnc short L_82b91
         mov edi,0xc0300
         mov esi,r13d
-        call pci_63921
+        call pci_find_class
         test rax,rax
         jz short L_82b91
         inc r13d
@@ -1125,7 +1125,7 @@ L_83158:
         call usb1_8327e
         cmp r13d,0x1
         jnz short L_8326a
-        call usb_67874
+        call ps2_off_for_usb
         lea rdi,[rel d_83662]
         jmp short L_83271
 L_8326a:
@@ -1259,7 +1259,7 @@ L_83416:
         add rax,0x3
         mov [rdx+0x78],rax
         xor esi,esi
-        call usb_692ca
+        call hid_key_send
 L_8344c:
         inc rbx
         jmp near L_8334b
@@ -1375,7 +1375,7 @@ L_83bf5:
         jnc short L_83c1e
         mov edi,0xc0310
         mov esi,r13d
-        call pci_63921
+        call pci_find_class
         test rax,rax
         jz short L_83c1e
         inc r13d
@@ -1398,7 +1398,7 @@ ohci_start:
         call pci_command
         mov rdi,r12
         xor esi,esi
-        call pci_6396b
+        call pci_bar
         test rax,rax
         jz near L_83e93
         mov rbx,rax

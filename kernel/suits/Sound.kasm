@@ -37,7 +37,7 @@ suit_table_end:
         mov [rel d_80bc0],rax
         mov edi,0x403ff
         xor esi,esi
-        call pci_63921
+        call pci_find_class
         test rax,rax
         jz short L_800a3
         mov rdi,rax
@@ -47,7 +47,7 @@ suit_table_end:
 L_800a3:
         mov edi,0x401ff
         xor esi,esi
-        call pci_63921
+        call pci_find_class
         test rax,rax
         jz short L_800e4
         mov rdi,rax
@@ -82,7 +82,7 @@ hda_start:
         call pci_command
         mov rdi,r12
         xor esi,esi
-        call pci_6396b
+        call pci_bar
         test rax,rax
         jz near L_80334
         mov rbx,rax
