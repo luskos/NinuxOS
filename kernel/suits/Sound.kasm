@@ -165,7 +165,7 @@ L_80215:
         call io_wait
         xor edi,edi
         mov esi,0xf0004
-        call sound_80340
+        call hda_verb
         cmp eax,0xffffffffffffffff
         jz near L_80334
         mov r13d,eax
@@ -178,7 +178,7 @@ L_8027d:
         jnc near L_80334
         mov edi,r13d
         mov esi,0xf0005
-        call sound_80340
+        call hda_verb
         and eax,0xff
         cmp eax,0x1
         jz short L_802a2
@@ -188,10 +188,10 @@ L_802a2:
         mov [rel d_80c0c],r13d
         mov edi,r13d
         mov esi,0x70500
-        call sound_80340
+        call hda_verb
         mov edi,r13d
         mov esi,0xf0004
-        call sound_80340
+        call hda_verb
         mov r14d,eax
         shr r14d,byte 0x10
         and r14d,0xff
@@ -230,7 +230,8 @@ L_80336:
         retq
 
 ; a part of sound (named by where it lies; not read yet)
-sound_80340:
+; HD Audio: edi = a node, esi = a command: sent to the codec, its answer waited for
+hda_verb:
         push rbx
         mov rbx,[rel d_80bd8]
         mov eax,[rel d_80c08]
@@ -279,25 +280,25 @@ hda_codec_start:
         push r12
         mov r12d,edi
         mov esi,0xf0009
-        call sound_80340
+        call hda_verb
         cmp eax,0xffffffffffffffff
         jz near L_804f4
         mov ebx,eax
         mov edi,r12d
         mov esi,0x70500
-        call sound_80340
+        call hda_verb
         test ebx,0x4
         jz short L_8042d
         mov edi,r12d
         mov esi,0xf0012
-        call sound_80340
+        call hda_verb
         and eax,0x7f
         or eax,0xb000
         shl eax,byte 0x0
         mov esi,eax
         or esi,0x30000
         mov edi,r12d
-        call sound_80340
+        call hda_verb
 L_8042d:
         test ebx,0x2
         jz short L_8045b
@@ -311,7 +312,7 @@ L_80437:
         or esi,0x37040
         and esi,0xffffff7f
         mov edi,r12d
-        call sound_80340
+        call hda_verb
         pop rcx
         inc ecx
         jmp short L_80437
@@ -327,22 +328,22 @@ L_8045b:
 L_80472:
         mov edi,r12d
         mov esi,0x70610
-        call sound_80340
+        call hda_verb
         mov edi,r12d
         mov esi,0x20011
-        call sound_80340
+        call hda_verb
         inc dword [rel d_80c10]
         jmp short L_804f4
 L_80494:
         mov edi,r12d
         mov esi,0xf000c
-        call sound_80340
+        call hda_verb
         test eax,0x10
         jz short L_804f4
         mov ebx,eax
         mov edi,r12d
         mov esi,0xf1c00
-        call sound_80340
+        call hda_verb
         shr eax,byte 0x1e
         cmp eax,0x1
         jz short L_804f4
@@ -352,26 +353,27 @@ L_80494:
         or esi,0x80
 L_804d2:
         mov edi,r12d
-        call sound_80340
+        call hda_verb
         mov edi,r12d
         mov esi,0x70c02
-        call sound_80340
+        call hda_verb
         mov edi,r12d
         mov esi,0x70100
-        call sound_80340
+        call hda_verb
 L_804f4:
         pop r12
         pop rbx
         retq
 
 ; a part of sound (named by where it lies; not read yet)
-sound_804f8:
+; HD Audio: rdi = bytes: playing begun
+hda_play:
         push rbx
         push r12
         mov r12,rdi
         mov rbx,[rel d_80bd8]
         add rbx,[rel d_80be0]
-        call sound_80567
+        call hda_stream_reset
         mov rax,[rel d_80bb8]
         mov rcx,[rel d_80bc0]
         mov [rax],rcx
@@ -394,7 +396,8 @@ sound_804f8:
         retq
 
 ; a part of sound (named by where it lies; not read yet)
-sound_80567:
+; HD Audio: the stream stopped and reset
+hda_stream_reset:
         push rbx
         mov rbx,[rel d_80bd8]
         add rbx,[rel d_80be0]
@@ -559,7 +562,8 @@ L_80757:
         retq
 
 ; a part of sound (named by where it lies; not read yet)
-sound_80758:
+; what lies after the sound in the buffer silenced; when it ends, kept
+sound_tail:
         push rbx
         mov rbx,rdi
         call suit_table_end
@@ -590,7 +594,7 @@ L_80797:
         cmp byte [rel d_80c14],0x1
         jnz short L_807d7
         and rdi,0xffffffffffffff00
-        call sound_804f8
+        call hda_play
         jmp short L_807dc
 L_807d7:
         call ac97_play
@@ -609,7 +613,7 @@ L_807ea:
 sound_stop:
         mov byte [rel d_80c16],0x0
         cmp byte [rel d_80c14],0x1
-        jz near sound_80567
+        jz near hda_stream_reset
         cmp byte [rel d_80c14],0x2
         jz near ac97_stop
         retq
@@ -630,7 +634,8 @@ L_8084a:
         retq
 
 ; a part of sound (named by where it lies; not read yet)
-sound_8084b:
+; samples at the rate rdi made into samples at 48000
+sound_resample:
         push rbx
         push r12
         push r13
@@ -757,9 +762,9 @@ L_8099c:
 L_809aa:
         mov rdi,r13
         xor edx,edx
-        call sound_8084b
+        call sound_resample
         mov rdi,rax
-        call sound_80758
+        call sound_tail
         jmp near L_80ae3
 L_809c1:
         xor r12d,r12d
@@ -770,13 +775,13 @@ L_809cb:
         jz short L_809ea
         movzx esi,word [r13+0x2]
         mov rdx,r12
-        call sound_8084b
+        call sound_resample
         mov r12,rax
         add r13,0x4
         jmp short L_809cb
 L_809ea:
         mov rdi,r12
-        call sound_80758
+        call sound_tail
         jmp near L_80ae3
 L_809f7:
         mov rdi,rbx
@@ -843,7 +848,7 @@ L_80ad3:
         push rcx
         rep movsb
         pop rdi
-        call sound_80758
+        call sound_tail
 L_80ae3:
         lea rdi,[rel d_80e84]
         call api_print
@@ -895,7 +900,7 @@ L_80b59:
         mov rcx,rbx
         rep movsb
         mov rdi,rbx
-        call sound_80758
+        call sound_tail
         jmp short L_80baa
 L_80b80:
         mov rdi,rsi
@@ -905,9 +910,9 @@ L_80b80:
         mov esi,0x1388
 L_80b94:
         xor edx,edx
-        call sound_8084b
+        call sound_resample
         mov rdi,rax
-        call sound_80758
+        call sound_tail
         jmp short L_80baa
 L_80ba5:
         call sound_stop

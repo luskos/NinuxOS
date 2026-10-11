@@ -362,7 +362,7 @@ L_306c6:
         cmp byte [r14],0x40
         jnz short L_306f7
         mov rdi,r14
-        call tools_31251
+        call update_sentinel_line
         test rax,rax
         jz short L_306ee
         mov rsi,rax
@@ -432,7 +432,7 @@ L_307ed:
         test r13d,r13d
         jz short L_3086a
         mov rdi,r14
-        call tools_31251
+        call update_sentinel_line
         test rax,rax
         jz short L_30818
         mov rsi,rax
@@ -554,7 +554,8 @@ L_309ce:
         retq
 
 ; a part of tools (named by where it lies; not read yet)
-tools_309d8:
+; rax = the sector after the last object of the cabinet
+objects_end_sector:
         push rbx
         push rbp
         mov rbp,[rel suit_start + (table_sector - 0x30000)]
@@ -664,7 +665,7 @@ update_backup_make:
         xor eax,eax
         jmp near L_30cb3
 L_30b14:
-        call tools_309d8
+        call objects_end_sector
         mov r12,rax
         lea rdi,[rel d_31745]
         cmp r12,0x10000
@@ -1099,7 +1100,8 @@ L_31107:
         retq
 
 ; a part of update (named by where it lies; not read yet)
-update_31108:
+; rdi = a name, r8 = from which line on: rax = its line in update's list, 0: none
+update_list_find:
         mov r9,[rel d_31578]
 L_3110f:
         cmp r8,r9
@@ -1133,7 +1135,7 @@ update_check:
         push rbx
         lea rdi,[rel suit_start + (d_5f2c8 - 0x30000)]
         xor r8d,r8d
-        call update_31108
+        call update_list_find
         lea rdx,[rel d_31b05]
         test rax,rax
         jz near L_3124d
@@ -1199,7 +1201,8 @@ L_3124d:
         retq
 
 ; a part of tools (named by where it lies; not read yet)
-tools_31251:
+; rdi = a name: rax = its hash in the Sentinel list of the stick's image, 0: none
+update_sentinel_line:
         mov rsi,[rel d_31598]
         test rsi,rsi
         jz short L_31287
@@ -1255,7 +1258,7 @@ L_312cd:
 L_312d0:
         lea rdi,[rel d_315e8]
         mov r8,r15
-        call update_31108
+        call update_list_find
         test rax,rax
         jz near L_313c4
         mov r15,r8
@@ -1696,12 +1699,12 @@ L_322b4:
 L_322e4:
         mov rdi,r13
         mov rsi,r12
-        call machine_5ff8c
+        call install_machine_strip
         cmp r14d,0x1
         jnz short L_32308
         mov [rel d_32708],r13
         mov [rel d_32710],r12
-        call tools_3254f
+        call image_table_check
 L_32308:
         lea rdi,[rel d_32a64]
         call api_print
@@ -1867,7 +1870,8 @@ L_3254e:
         retq
 
 ; a part of tools (named by where it lies; not read yet)
-tools_3254f:
+; an image held in memory: the table of its cabinet gone through
+image_table_check:
         mov rax,[rel suit_start + (table_sector - 0x30000)]
         lea rdx,[rax+0x1]
         cmp rdx,[rel d_32710]
@@ -1880,7 +1884,7 @@ tools_3254f:
         mov rbx,rax
         lea rdi,[rbx+0x10]
         lea rsi,[rbx+0x6]
-        call tools_325b9
+        call image_table_clean
         movzx eax,word [rbx+0x8]
         mov rdx,[rel suit_start + (table_sector - 0x30000)]
         add rdx,rax
@@ -1898,7 +1902,8 @@ L_325b8:
         retq
 
 ; a part of tools (named by where it lies; not read yet)
-tools_325b9:
+; the lines of a table whose objects are not whole taken out
+image_table_clean:
         push rbx
         push rbp
         push r14
@@ -1914,14 +1919,14 @@ L_325c7:
         shl r15,byte 0x5
         add r15,rbx
         mov rdi,r15
-        call tools_3261c
+        call image_entry_ok
         test eax,eax
         jz short L_325e9
         inc ebp
         jmp short L_325c7
 L_325e9:
         mov rdi,r15
-        call tools_326d4
+        call image_entry_wipe
         movzx ecx,word [r14]
         sub ecx,ebp
         dec ecx
@@ -1943,7 +1948,8 @@ L_32615:
 
 ; says: 'made:build_disk.py'
 ; a part of tools (named by where it lies; not read yet)
-tools_3261c:
+; is the object of this line whole (a drawer's own lines gone through too)
+image_entry_ok:
         push rbx
         mov eax,[rdi+0x10]
         mov ecx,[rdi+0x14]
@@ -1967,7 +1973,7 @@ tools_3261c:
         ja short L_326cd
         lea rdi,[rbx+0x78]
         lea rsi,[rbx+0x6c]
-        call tools_325b9
+        call image_table_clean
         jmp short L_326cd
 L_3267d:
         cmp dword [rbx+0x48],0x1
@@ -2010,7 +2016,8 @@ L_326cd:
         retq
 
 ; a part of tools (named by where it lies; not read yet)
-tools_326d4:
+; the sectors of a line's object emptied
+image_entry_wipe:
         mov eax,[rdi+0x10]
         mov ecx,[rdi+0x14]
         test ecx,ecx
@@ -2558,7 +2565,7 @@ L_332f0:
         mov byte [rel d_33790],0x0
         jmp near L_3324d
 L_332fc:
-        call files_3330a
+        call files_long_name
         jmp near L_3324d
 L_33306:
         xor eax,eax
@@ -2566,7 +2573,8 @@ L_33306:
         retq
 
 ; a part of files (named by where it lies; not read yet)
-files_3330a:
+; files: a piece of a long name put into the name being gathered
+files_long_name:
         movzx eax,byte [rbx]
         test al,0x40
         jz short L_3332b
@@ -3571,7 +3579,8 @@ d_34957:
         db '[shot] there is no graphics screen to keep.', 10, 0
 
 ; a part of tools (named by where it lies; not read yet)
-tools_34984:
+; Tuner: the processor asked what it is, once
+tune_cpu_start:
         cmp byte [rel d_35fe8],0x0
         jnz near L_34b80
         mov byte [rel d_35fe8],0x1
@@ -3708,7 +3717,8 @@ L_34b80:
         retq
 
 ; a part of tools (named by where it lies; not read yet)
-tools_34b81:
+; Tuner: temperature, frequency and limits read from the processor
+tune_read:
         push rbx
         cmp byte [rel d_35fe9],0x0
         jnz near L_34d2b
@@ -3903,10 +3913,11 @@ L_34eb7:
         retq
 
 ; a part of tools (named by where it lies; not read yet)
-tools_34ec0:
+; Tuner: the frequency taken down when the temperature reaches the target, up again 5 degrees under it
+tune_govern:
         cmp byte [rel d_35fea],0x0
         jz near L_35042
-        call tools_35043
+        call tune_hwp_on
         mov eax,[rel d_35f88]
         cmp eax,[rel d_35f7c]
         jl short L_34eec
@@ -3999,7 +4010,8 @@ L_35042:
         retq
 
 ; a part of tools (named by where it lies; not read yet)
-tools_35043:
+; Tuner: the processor's own speed control switched on, its range read
+tune_hwp_on:
         cmp byte [rel d_35ff5],0x0
         jnz short L_350a2
         cmp byte [rel d_35fe9],0x0
@@ -4040,9 +4052,9 @@ L_350b6:
         jc short L_350e7
         add rax,0x19
         mov [rel d_35f20],rax
-        call tools_34984
-        call tools_34b81
-        call tools_34ec0
+        call tune_cpu_start
+        call tune_read
+        call tune_govern
         mov byte [rel d_35fec],0x1
 L_350e7:
         retq
@@ -4050,7 +4062,7 @@ L_350e7:
 ; says: '[tune] the mode kept for the start is on'
 entry_11:
         push rdi
-        call tools_34984
+        call tune_cpu_start
         pop rdi
         cmp byte [rel d_35fe9],0x0
         jnz short L_3510b
@@ -4068,7 +4080,7 @@ entry_08:
         push rbx
         push r12
         mov rbx,rdi
-        call tools_34984
+        call tune_cpu_start
         cmp byte [rbx],0x0
         jnz short L_35139
         cmp qword [rel suit_start + (screen_on - 0x30000)],0x0
@@ -4298,7 +4310,7 @@ entry_09:
         push rbp
         cmp qword [rel suit_start + (screen_on - 0x30000)],0x0
         jz near L_3560a
-        call tools_34984
+        call tune_cpu_start
         mov byte [rel d_35feb],0x1
         call api_cursor_hide
         call clip_all
@@ -4440,37 +4452,37 @@ L_35634:
         shr r13,byte 0x2
         mov esi,0x28
         mov edx,r12d
-        call tools_357c8
+        call tune_graph_ground
         mov eax,[rel d_35f6c]
         add eax,0x5
         mov [rel d_35fdc],eax
         mov dword [rel d_35fd8],0x1e
         mov eax,[rel d_35f6c]
         mov esi,0x6b1f2a
-        call tools_3587a
+        call tune_graph_dashes
         mov eax,[rel d_35f7c]
         mov esi,0xff3d5a
-        call tools_3587a
+        call tune_graph_dashes
         lea rdi,[rel d_36a58]
         mov esi,0x5ff5dc
         xor edx,edx
         mov ecx,0x1
-        call tools_358bf
+        call tune_graph_curve
         lea rdi,[rel d_371d8]
         mov esi,0xe6d21a
         mov edx,0x8
         mov ecx,0x1
-        call tools_358bf
+        call tune_graph_curve
         lea rdi,[rel d_36e18]
         mov esi,0xff4040
         mov edx,0x8
         mov ecx,0x1
-        call tools_358bf
+        call tune_graph_curve
         lea rdx,[rel d_36573]
         call tune_label
         lea esi,[r12d+0x30]
         mov edx,r13d
-        call tools_357c8
+        call tune_graph_ground
         mov eax,[rel d_35f78]
         imul eax,eax,0x64
         add eax,0xc8
@@ -4486,17 +4498,17 @@ L_35730:
         mov esi,0xd048e0
         xor edx,edx
         mov ecx,0x64
-        call tools_358bf
+        call tune_graph_curve
         lea rdi,[rel d_37598]
         mov esi,0x39ff6a
         xor edx,edx
         mov ecx,0x1
-        call tools_358bf
+        call tune_graph_curve
         lea rdx,[rel d_365d6]
         call tune_label
         lea esi,[r12d+r13d+0x38]
         mov edx,r13d
-        call tools_357c8
+        call tune_graph_ground
         mov dword [rel d_35fd8],0x0
         mov eax,[rel d_35f98]
         add eax,0x32
@@ -4505,7 +4517,7 @@ L_35730:
         mov esi,0xffb020
         xor edx,edx
         mov ecx,0x1
-        call tools_358bf
+        call tune_graph_curve
         lea rdx,[rel d_36603]
         call tune_label
         call tune_panel
@@ -4515,7 +4527,8 @@ L_35730:
         retq
 
 ; a part of tools (named by where it lies; not read yet)
-tools_357c8:
+; Tuner: the ground of a graph and its three lines
+tune_graph_ground:
         push rbx
         push r12
         mov [rel d_35fc0],esi
@@ -4545,7 +4558,8 @@ L_357f5:
         retq
 
 ; a part of tools (named by where it lies; not read yet)
-tools_35830:
+; Tuner: eax = a value: the row it lies on in the graph
+tune_graph_y:
         sub eax,[rel d_35fd8]
         jns short L_3583a
         xor eax,eax
@@ -4573,12 +4587,13 @@ L_35856:
         retq
 
 ; a part of tools (named by where it lies; not read yet)
-tools_3587a:
+; Tuner: a dashed line at the value eax, in the colour esi
+tune_graph_dashes:
         push rbx
         push r12
         push r13
         mov r13d,esi
-        call tools_35830
+        call tune_graph_y
         mov r12d,eax
         xor ebx,ebx
 L_3588c:
@@ -4600,7 +4615,8 @@ L_3588c:
         retq
 
 ; a part of tools (named by where it lies; not read yet)
-tools_358bf:
+; Tuner: the last 240 values drawn as a curve
+tune_graph_curve:
         push rbx
         push r12
         push r13
@@ -4636,7 +4652,7 @@ L_35929:
         mov ecx,[rel d_35fd0]
         sar eax,cl
         imul eax,[rel d_35fd4]
-        call tools_35830
+        call tune_graph_y
         mov r15d,eax
         cmp ebp,0xffffffffffffffff
         jnz short L_3594b
@@ -5579,7 +5595,8 @@ L_385b7:
         retq
 
 ; a part of tools (named by where it lies; not read yet)
-tools_385b8:
+; rdi = a sector, rsi = sectors: written with zeros (`burn`)
+disk_zero:
         push rbx
         push r12
         push r13
@@ -5682,7 +5699,7 @@ L_386c9:
 L_38700:
         lea rdi,[rel d_38ffa]
         call api_print
-        call tools_309d8
+        call objects_end_sector
         mov [rel d_38e68],rax
         call api_ob_count
         mov rbx,rax
@@ -5706,18 +5723,18 @@ L_38720:
         jz short L_38720
         mov edi,[rax+0x10]
         mov esi,[rax+0x14]
-        call tools_385b8
+        call disk_zero
         mov rdi,rbx
         call cabinet_entry_clear
         jmp short L_38720
 L_38769:
         call cabinet_save
-        call tools_309d8
+        call objects_end_sector
         mov rdi,rax
         mov rsi,[rel d_38e68]
         sub rsi,rax
         jna short L_38787
-        call tools_385b8
+        call disk_zero
 L_38787:
         call update_backup_head
         test eax,eax
@@ -5725,11 +5742,11 @@ L_38787:
         mov rsi,[rel d_31600]
         mov rdi,[rsi+0x10]
         mov rsi,[rsi+0x8]
-        call tools_385b8
+        call disk_zero
         mov rdi,[rel suit_start + (ata_sectors - 0x30000)]
         dec rdi
         mov esi,0x1
-        call tools_385b8
+        call disk_zero
 L_387b8:
         call burn_command
         call password_there

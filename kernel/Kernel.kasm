@@ -32,7 +32,7 @@ core_start:
         call loader_print
         call loader_memory_map
         call loader_video
-        call loader_08352
+        call loader_a20_on
         cli
         lgdt word [d_08568]
         mov eax,cr0
@@ -572,7 +572,8 @@ L_0834d:
         ret
 
 ; a part of loader (named by where it lies; not read yet)
-loader_08352:
+; the loader: the A20 line opened (the 32-bit start of the kernel follows it)
+loader_a20_on:
         mov ax,0x2401
         int byte 0x15
         in al,byte 0x92
@@ -15449,7 +15450,7 @@ L_5012d:
         test byte [rel d_52120],0x2
         jz short L_5017d
         mov rdi,[rel d_52128]
-        call sysop_5022f
+        call sysop_kept_name
         test eax,eax
         jz short L_5016a
         lea rdi,[rel d_524bd]
@@ -15533,7 +15534,8 @@ L_50224:
 
 ; says: 'desktop'
 ; a part of sysop (named by where it lies; not read yet)
-sysop_5022f:
+; rdi = a number: eax = 1 if that object bears one of the two names the system keeps for itself
+sysop_kept_name:
         push rbx
         call cabinet_entry
         mov rbx,rax
@@ -15911,7 +15913,7 @@ p_5062f:
         jnz near sysop_error_message
         mov rdi,[rel d_52130]
         mov rsi,[rel d_52138]
-        call sysop_506dd
+        call disk_wipe
         test eax,eax
         jz short L_506d3
         lea rdi,[rel d_528e5]
@@ -15933,7 +15935,8 @@ L_506d3:
         jmp near sysop_error_message
 
 ; a part of sysop (named by where it lies; not read yet)
-sysop_506dd:
+; rdi = a sector, rsi = sectors: written over with zeros
+disk_wipe:
         push rbx
         push r12
         push r13
@@ -16065,7 +16068,7 @@ L_50819:
         pop rbx
         mov [rel d_52148],rax
         mov rdi,rax
-        call sysop_508df
+        call sysop_name_of
         lea rdi,[rel d_52ab5]
         lea rsi,[rel d_52ae2]
         xor ecx,ecx
@@ -16121,7 +16124,8 @@ L_508de:
 ; says: ' bytes, room for '
 ; says: ... and 1 more texts
 ; a part of sysop (named by where it lies; not read yet)
-sysop_508df:
+; rdi = an object in memory: its name in the table made the name in hand
+sysop_name_of:
         push rbx
         push rbp
         mov rbx,rdi
@@ -16898,7 +16902,8 @@ L_51209:
 ; says: 'name'
 ; says: 'parked'
 ; a part of sysop (named by where it lies; not read yet)
-sysop_5120d:
+; the name of the object in hand taken from its META (16 letters, up to a slash), else a kept word
+sysop_name_from_meta:
         mov rdi,[rel d_52140]
         lea rsi,[rel d_11e54]
         call api_ob_meta
@@ -16975,7 +16980,7 @@ L_512bd:
         call sysop_object_at
         test eax,eax
         jz short L_51350
-        call sysop_5120d
+        call sysop_name_from_meta
         mov rax,r13
         shl rax,byte 0x5
         lea rdi,[r14+rax]
@@ -17032,7 +17037,7 @@ p_513b9:
         call sysop_object_at
         test eax,eax
         jz near L_51514
-        call sysop_5120d
+        call sysop_name_from_meta
         mov byte [rel d_521af],0x0
         lea rsi,[rel d_521a0]
         lea rdi,[rel d_521d0]
@@ -17099,7 +17104,7 @@ L_51444:
 L_514bd:
         mov rdi,r14
         mov esi,0x1
-        call sysop_506dd
+        call disk_wipe
 
 L_514ca:
         lea rdi,[rel d_52cb2]
@@ -17131,7 +17136,7 @@ p_51526:
         call sysop_object_at
         test eax,eax
         jz short L_515ad
-        call sysop_5120d
+        call sysop_name_from_meta
         call sysop_object_drop
         lea rdi,[rel d_52832]
         lea rsi,[rel d_5288a]
@@ -17141,7 +17146,7 @@ p_51526:
         jnz short L_515a2
         mov rdi,r14
         mov rsi,[rel d_52138]
-        call sysop_506dd
+        call disk_wipe
         test eax,eax
         jz short L_515a3
         lea rdi,[rel d_528e5]
@@ -17869,7 +17874,7 @@ cmd_passwd_ext:
         xor edi,edi
         mov esi,0xc
         xor edx,edx
-        jmp short sysop_51f7c
+        jmp short sysop_may_change_say
 
 L_51f13:
         push rbx
@@ -17895,7 +17900,7 @@ L_51f13:
         mov rdi,rax
         mov esi,r12d
         mov rdx,r13
-        call sysop_51f7c
+        call sysop_may_change_say
         jmp short L_51f76
 
 L_51f60:
@@ -17914,7 +17919,8 @@ L_51f76:
         retq
 
 ; a part of sysop (named by where it lies; not read yet)
-sysop_51f7c:
+; what sysop_may_change answers, printed
+sysop_may_change_say:
         xor ecx,ecx
         call sysop_may_change
         lea rdi,[rel d_52318]
@@ -18839,7 +18845,7 @@ p_5335c:
         jz short L_53546
         mov rdi,[rel d_539b0]
         mov rsi,[rel d_539b8]
-        call sysop_506dd
+        call disk_wipe
 
 L_53546:
         pop rax
@@ -23286,7 +23292,8 @@ L_57135:
         jmp short L_57121
 
 ; a part of pt (named by where it lies; not read yet)
-pt_5715c:
+; the old PyTon when a program runs: one of 16 rooms for a text, given in turn (its helpers follow it)
+pt_run_scratch:
         mov rax,[r14+0x30]
         inc qword [r14+0x30]
         and eax,0xf
@@ -23297,7 +23304,7 @@ pt_5715c:
 
 d_57176:
         push rbx
-        call pt_5715c
+        call pt_run_scratch
         mov rbx,rax
         mov rax,rdi
         mov rdi,rbx
@@ -23332,7 +23339,7 @@ L_571b4:
 d_571c7:
         push rdi
         push rsi
-        call pt_5715c
+        call pt_run_scratch
         pop rsi
         pop rdi
         xor ecx,ecx
@@ -23424,7 +23431,7 @@ L_5726e:
         jmp near L_57135
 L_5727a:
         push rdi
-        call pt_5715c
+        call pt_run_scratch
         pop rdi
         mov [rax],dil
         mov byte [rax+0x1],0x0
@@ -30160,7 +30167,8 @@ L_5ff8a:
 ; says: 'machine'
 ; says: 'netkey'
 ; a part of machine (named by where it lies; not read yet)
-machine_5ff8c:
+; install: in the system about to be written the object `machine` found, so that the copy gets an identity of its own
+install_machine_strip:
         mov byte [rel d_604f8],0x0
         mov byte [rel d_60751],0x0
         mov [rel d_60749],rdi
@@ -31085,7 +31093,7 @@ L_61050:
         cmp rax,[rcx+rbx*8]
         jz short L_6106e
         mov [rcx+rbx*8],rax
-        call smp_610cf
+        call core_setting_apply
 
 L_6106e:
         mov rax,[rel d_62438]
@@ -31123,7 +31131,8 @@ L_610c5:
         jmp short L_61050
 
 ; a part of smp (named by where it lies; not read yet)
-smp_610cf:
+; a kept setting of the processor put on this core (what every other core does when it starts follows it)
+core_setting_apply:
         mov ecx,[rel d_61158]
         test ecx,ecx
         jz short L_61104
@@ -31144,7 +31153,7 @@ L_610f4:
 
 L_61104:
         retq
-        call smp_610cf
+        call core_setting_apply
         lock inc qword [rel d_61150]
         cmp qword [rel d_623d8],0x1
         jna short L_6114f
@@ -35238,7 +35247,7 @@ L_65a0f:
 L_65a58:
         mov rdi,r13
         mov rsi,r12
-        call machine_5ff8c
+        call install_machine_strip
         lea rdi,[rel d_6698d]
         call api_print
         xor r15d,r15d
@@ -35879,7 +35888,7 @@ install_efi_volume:
         call install_read_any
         mov r13d,eax
         lea rdi,[rbx+0x200]
-        call install_662b4
+        call install_request
         mov rdi,[rbx+0x248]
         lea rsi,[rbx+0x400]
         mov edx,0x20
@@ -35902,7 +35911,7 @@ install_efi_volume:
         cmp [rbx+0x200],rax
         jnz short L_66289
         lea rdi,[rbx+0x200]
-        call install_662b4
+        call install_request
         mov rdi,[rbx+0x248]
         lea rsi,[rbx+0x400]
         mov edx,0x20
@@ -35930,7 +35939,8 @@ L_66289:
         jmp near L_66332
 
 ; a part of install (named by where it lies; not read yet)
-install_662b4:
+; a kept request done through install_read_any, its answer kept (the writing of the partition's line follows it)
+install_request:
         mov [rdi+0x58],r13d
         mov dword [rdi+0x10],0x0
         push rdi
@@ -38125,7 +38135,7 @@ L_682ba:
         jnz short L_68266
         cmp ebx,0x8
         jnz short L_682e9
-        call usb_684d0
+        call hid_fields_note
 
 L_682e9:
         mov qword [rel core_start + (v_4e548 - 0x7E00)],0x0
@@ -38248,7 +38258,8 @@ L_684c6:
         retq
 
 ; a part of usb (named by where it lies; not read yet)
-usb_684d0:
+; one item of a report's description: where its fields lie, noted
+hid_fields_note:
         push rbx
         test r15d,0x1
         jz short L_684f5
@@ -45264,7 +45275,7 @@ subgpu_frame:
         mov r12,rdi
         mov ebx,esi
         mov [rel d_712a4],bl
-        call subgpu_6fee3
+        call subgpu_scene_set
         mov eax,ebx
         shr eax,1
         and eax,0x1
@@ -45297,9 +45308,10 @@ L_6fed6:
         retq
 
 ; a part of subgpu (named by where it lies; not read yet)
-subgpu_6fee3:
+; the scene's list gone through: its spheres placed for the time of the frame
+subgpu_scene_set:
         push rdi
-        call photon_72b1d
+        call scene_entry_5
         pop rdi
 
 L_6feea:
@@ -46545,34 +46557,34 @@ subgpu_bar:
         push rbx
         lea rdi,[rel d_71548]
         lea rsi,[rel d_715d2]
-        call subgpu_71118
+        call copy_text_4
         mov rbx,rdi
         mov rdi,[rel d_71170]
         lea rsi,[rel d_71530]
         call number_to_text
         mov rdi,rbx
         lea rsi,[rel d_71530]
-        call subgpu_71118
+        call copy_text_4
         lea rsi,[rel d_715dd]
-        call subgpu_71118
+        call copy_text_4
         lea rsi,[rel d_71605]
         test r15d,0x2
         jnz short L_710bc
         lea rsi,[rel d_7160d]
 
 L_710bc:
-        call subgpu_71118
+        call copy_text_4
         lea rsi,[rel d_715e4]
-        call subgpu_71118
+        call copy_text_4
         lea rsi,[rel d_71612]
         cmp byte [rel d_712a1],0x0
         jnz short L_710e4
         lea rsi,[rel d_71615]
 
 L_710e4:
-        call subgpu_71118
+        call copy_text_4
         lea rsi,[rel d_715f7]
-        call subgpu_71118
+        call copy_text_4
         mov edi,0x8
         mov esi,0x8
         lea rdx,[rel d_71548]
@@ -46583,14 +46595,15 @@ L_710e4:
         retq
 
 ; a part of subgpu (named by where it lies; not read yet)
-subgpu_71118:
+; the text at rsi copied to rdi, the 0 too
+copy_text_4:
         mov al,[rsi]
         mov [rdi],al
         test al,al
         jz short L_71128
         inc rsi
         inc rdi
-        jmp short subgpu_71118
+        jmp short copy_text_4
 
 L_71128:
         retq
@@ -47104,8 +47117,8 @@ L_71927:
         shl rdx,byte 0x20
         or rax,rdx
         mov r12,rax
-        call photon_71cd7
-        call photon_72061
+        call photon_map_make
+        call photon_rays_table
         rdtsc
         shl rdx,byte 0x20
         or rax,rdx
@@ -47115,8 +47128,8 @@ L_71927:
         call mem_free
         mov qword [rel d_74280],0x0
         mov dword [rel d_742cc],0x1f
-        call photon_724c1
-        call photon_72591
+        call photon_light_mix
+        call photon_gradient
         call photon_camera_back
         mov byte [rel d_74140],0x1
         pop r12
@@ -47145,7 +47158,8 @@ photon_camera_back:
         retq
 
 ; a part of photon (named by where it lies; not read yet)
-photon_71cd7:
+; Photon: a map of 500 by 500 worked out beforehand
+photon_map_make:
         push rbx
         push r12
         push r13
@@ -47218,22 +47232,22 @@ L_71e16:
         movss xmm0,dword [rel d_74320]
         lea rsi,[rel d_768f0]
         mov edx,0x1
-        call photon_71eb0
+        call photon_dome_table
         mov rdi,[rel d_741c0]
         movss xmm0,dword [rel d_7431c]
         lea rsi,[rel d_768fc]
         mov edx,0x2
-        call photon_71eb0
+        call photon_dome_table
         mov rdi,[rel d_741c0]
         movss xmm0,dword [rel d_7431c]
         lea rsi,[rel d_76908]
         mov edx,0x3
-        call photon_71eb0
+        call photon_dome_table
         mov rdi,[rel d_741c0]
         movss xmm0,dword [rel d_7431c]
         lea rsi,[rel d_76914]
         mov edx,0x4
-        call photon_71eb0
+        call photon_dome_table
         mov [rel d_74178],r12
         mov qword [rel d_74180],0x3d090
         pop r14
@@ -47243,7 +47257,8 @@ L_71e16:
         retq
 
 ; a part of photon (named by where it lies; not read yet)
-photon_71eb0:
+; Photon: a table over a dome, row by row
+photon_dome_table:
         push rbx
         push r13
         push r14
@@ -47345,7 +47360,8 @@ L_72055:
         retq
 
 ; a part of photon (named by where it lies; not read yet)
-photon_72061:
+; Photon: a table of directions, 128 to a row
+photon_rays_table:
         push rbx
         push r12
         push r13
@@ -47387,12 +47403,12 @@ L_72079:
         addss xmm0,dword [rel d_74320]
         mulss xmm0,dword [rel d_74350]
         cvttss2si eax,xmm0
-        call photon_72254
+        call clamp_63
         mov ebx,eax
         addss xmm2,dword [rel d_74320]
         mulss xmm2,dword [rel d_74350]
         cvttss2si eax,xmm2
-        call photon_72254
+        call clamp_63
         shl eax,byte 0x6
         add eax,ebx
         lea rdx,[rel d_747a0]
@@ -47463,7 +47479,8 @@ L_72214:
         retq
 
 ; a part of photon (named by where it lies; not read yet)
-photon_72254:
+; eax kept between 0 and 63 (what a core does for its rows of Photon follows it)
+clamp_63:
         test eax,eax
         jns short L_7225a
         xor eax,eax
@@ -47616,7 +47633,8 @@ L_724b2:
         retq
 
 ; a part of photon (named by where it lies; not read yet)
-photon_724c1:
+; Photon: the light of the 32 emitters summed for every column
+photon_light_mix:
         mov r8,[rel d_74170]
         mov rsi,[rel d_74270]
         mov rdi,[rel d_74278]
@@ -47674,7 +47692,8 @@ L_72590:
         retq
 
 ; a part of photon (named by where it lies; not read yet)
-photon_72591:
+; Photon: the colours between two ends, one for each row
+photon_gradient:
         mov r9,[rel d_74150]
         dec r9
         jnz short L_725a3
@@ -47790,7 +47809,8 @@ L_72671:
         retq
 
 ; a part of photon (named by where it lies; not read yet)
-photon_7273f:
+; Photon: from the camera's two angles - where it looks, where it stands
+photon_camera_axes:
         sub rsp,0x40
         fninit
         fld dword [rel d_742ec]
@@ -47908,7 +47928,8 @@ photon_7273f:
         retq
 
 ; a part of photon (named by where it lies; not read yet)
-photon_729b1:
+; Photon: for every column and every row of the screen its slope
+photon_screen_tables:
         push rax
         mov rdi,[rel d_741a0]
         xor ecx,ecx
@@ -47990,14 +48011,15 @@ L_72b1b:
         retq
 
 ; a part of photon (named by where it lies; not read yet)
-photon_72b1d:
+; the scene's entry of kind 5 found and handed on
+scene_entry_5:
         mov eax,[rdi]
         test eax,eax
         jz short L_72b33
         cmp eax,0x5
         jz short L_72b2e
         add rdi,0x20
-        jmp short photon_72b1d
+        jmp short scene_entry_5
 
 L_72b2e:
         mov edi,[rdi+0x1c]
@@ -48045,7 +48067,7 @@ L_72b69:
         jz near L_72c5e
         mov ebx,edi
         call photon_view_set
-        call photon_7273f
+        call photon_camera_axes
         mov eax,ebx
         xor edx,edx
         mov ecx,0x7d
@@ -48059,7 +48081,7 @@ L_72b69:
         test byte [rel d_742cc],0x10
         jz short L_72bca
         mov rax,[rel d_74180]
-        call photon_729b1
+        call photon_screen_tables
 
 L_72bca:
         mov [rel d_74188],rax
@@ -48079,7 +48101,7 @@ L_72be7:
         lea rdi,[rel d_72cdc]
         mov esi,0x40
         call photon_frame
-        call photon_7308a
+        call photon_bins
         test eax,eax
         jz short L_72c2c
         lea rdi,[rel d_7314a]
@@ -48111,7 +48133,8 @@ L_72c5e:
         retq
 
 ; a part of photon (named by where it lies; not read yet)
-photon_72c62:
+; r8, r9 = a place, r10 = a radius: a round spot, kept inside the picture
+photon_spot:
         mov eax,r8d
         sub eax,r10d
         mov ecx,r8d
@@ -48328,7 +48351,7 @@ L_72fd1:
         mov [rdi+0xe],r10b
         mov byte [rdi+0xf],0x0
         mov r9d,r11d
-        call photon_72c62
+        call photon_spot
         jc short L_7306c
 L_7303d:
         cmp r10,r11
@@ -48364,7 +48387,8 @@ L_73074:
         retq
 
 ; a part of photon (named by where it lies; not read yet)
-photon_7308a:
+; Photon: counts turned into where each bin begins
+photon_bins:
         push rbx
         push r12
         xor r8d,r8d
@@ -48455,7 +48479,7 @@ L_73197:
         movsx r8d,word [rdi]
         movsx r9d,word [rdi+0x2]
         movzx r10d,byte [rdi+0xe]
-        call photon_72c62
+        call photon_spot
         jc short L_731fe
         mov rsi,r10
 L_731c2:
@@ -49422,7 +49446,7 @@ L_73deb:
         xor [rel d_742cc],eax
         test eax,0x6
         jz short L_73dba
-        call photon_724c1
+        call photon_light_mix
         jmp short L_73dba
 
 L_73e03:

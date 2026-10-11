@@ -323,7 +323,8 @@ L_86540:
         retq
 
 ; a part of net (named by where it lies; not read yet)
-net_86549:
+; rdi, esi = a frame: sent through the card in use, filled up to 60 bytes
+net_frame_send:
         cmp byte [rel d_89480],0x1
         jz near L_86496
         cmp byte [rel d_89480],0x2
@@ -656,7 +657,7 @@ L_8693f:
         mov byte [rel d_893d9],0x0
         mov byte [rel suit_start + (d_69590 - 0x86000)],0x2
         mov byte [rel d_89480],0x2
-        call net_86b68
+        call phone_listen
         call net_usb_end
         lea rdi,[rel d_893da]
         call api_print
@@ -698,7 +699,8 @@ L_86b60:
         retq
 
 ; a part of net (named by where it lies; not read yet)
-net_86b68:
+; the phone asked for what it gets next (16 KB)
+phone_listen:
         mov byte [rel suit_start + (d_69592 - 0x86000)],0x1
         mov rcx,[rel d_893a0]
         add rcx,0x4000
@@ -768,7 +770,7 @@ L_86c66:
         jmp short L_86c12
 L_86c73:
         call net_usb_begin
-        call net_86b68
+        call phone_listen
         call net_usb_end
         pop r13
         pop r12
@@ -888,7 +890,8 @@ L_86df0:
         retq
 
 ; a part of net (named by where it lies; not read yet)
-net_86df1:
+; edi = an address, rsi = its hardware address: kept (eight at most)
+arp_note:
         xor ecx,ecx
 L_86df3:
         cmp ecx,0x8
@@ -917,7 +920,8 @@ L_86e2e:
         retq
 
 ; a part of net (named by where it lies; not read yet)
-net_86e4a:
+; edi = an address: rax = its hardware address, 0: not known (the answer to others' ARP follows it)
+arp_find:
         cmp edi,0xffffffffffffffff
         jz short L_86e7d
         xor ecx,ecx
@@ -951,12 +955,12 @@ L_86e85:
         jnz near L_86f50
         mov edi,[rbx+0x1c]
         lea rsi,[rbx+0x16]
-        call net_86df1
+        call arp_note
         jmp near L_86f50
 L_86eae:
         mov edi,[rbx+0x1c]
         lea rsi,[rbx+0x16]
-        call net_86df1
+        call arp_note
         mov eax,[rbx+0x26]
         cmp eax,[rel d_89390]
         jnz near L_86f50
@@ -987,13 +991,14 @@ L_86eae:
         mov [rel d_8a3f6],eax
         lea rdi,[rel d_8a3d0]
         mov esi,0x2a
-        call net_86549
+        call net_frame_send
 L_86f50:
         pop rbx
         retq
 
 ; a part of net (named by where it lies; not read yet)
-net_86f52:
+; edi = an address: everyone asked who has it
+arp_ask:
         push rbx
         mov ebx,edi
         lea rdi,[rel d_8a3d0]
@@ -1017,7 +1022,7 @@ net_86f52:
         mov word [rdi+0x24],0x0
         mov [rdi+0x26],ebx
         mov esi,0x2a
-        call net_86549
+        call net_frame_send
         pop rbx
         retq
 
@@ -1050,13 +1055,13 @@ arp_resolve:
         mov r12d,0x4
 L_87006:
         mov edi,ebx
-        call net_86e4a
+        call arp_find
         test rax,rax
         jnz short L_8702a
         dec r12d
         js short L_87031
         mov edi,ebx
-        call net_86f52
+        call arp_ask
         mov edi,0x32
         call net_wait
         jmp short L_87006
@@ -1071,7 +1076,8 @@ L_87033:
         retq
 
 ; a part of net (named by where it lies; not read yet)
-net_87037:
+; rdi, esi = bytes, edx = a start: eax = the checksum the internet uses
+ip_checksum:
         mov eax,edx
 L_87039:
         cmp esi,0x2
@@ -1109,7 +1115,7 @@ ip_take:
         mov r13d,edx
         call net_next_hop
         mov edi,eax
-        call net_86e4a
+        call arp_find
         test rax,rax
         jz near L_87138
         lea rdi,[rel d_89dd0]
@@ -1141,11 +1147,11 @@ ip_take:
         lea rdi,[rel d_89dde]
         mov esi,0x14
         xor edx,edx
-        call net_87037
+        call ip_checksum
         mov [rel d_89de8],ax
         lea rdi,[rel d_89dd0]
         lea esi,[r13d+0x22]
-        call net_86549
+        call net_frame_send
         mov eax,0x1
         jmp short L_8713a
 L_87138:
@@ -1175,7 +1181,7 @@ L_8716a:
         lea rsi,[rbx+0x6]
         test edi,edi
         jz short L_8717a
-        call net_86df1
+        call arp_note
 L_8717a:
         movzx esi,word [rbx+0x10]
         rol si,byte 0x8
@@ -1196,14 +1202,15 @@ L_871a4:
         call net_udp_to_dhcp
         jmp short L_871b0
 L_871ab:
-        call net_871b4
+        call icmp_take
 L_871b0:
         pop r12
         pop rbx
         retq
 
 ; a part of net (named by where it lies; not read yet)
-net_871b4:
+; a ping that came answered; an answer to ours noted
+icmp_take:
         push rbx
         push r12
         push r13
@@ -1231,7 +1238,7 @@ L_871dd:
         lea rdi,[rel d_89df2]
         mov esi,r12d
         xor edx,edx
-        call net_87037
+        call ip_checksum
         mov [rel d_89df4],ax
         mov edi,r13d
         mov esi,0x1
@@ -1255,7 +1262,8 @@ L_8724c:
         retq
 
 ; a part of net (named by where it lies; not read yet)
-net_8724d:
+; eax = which message: a DHCP message made and sent
+dhcp_send:
         push rbx
         mov ebx,eax
         lea rdi,[rel d_89df2]
@@ -1383,14 +1391,14 @@ dhcp_run:
 L_87412:
         mov byte [rel d_8948c],0x1
         mov eax,0x1
-        call net_8724d
+        call dhcp_send
         mov edi,0x96
         call dhcp_wait_offer
         cmp byte [rel d_8948c],0x2
         jnz short L_8745a
         mov byte [rel d_8948c],0x3
         mov eax,0x3
-        call net_8724d
+        call dhcp_send
         mov edi,0x96
         call dhcp_wait_ack
         cmp byte [rel d_8948c],0x4
@@ -1504,7 +1512,8 @@ L_8753c:
         retq
 
 ; a part of net (named by where it lies; not read yet)
-net_87543:
+; rbx = a connection, esi = its flags, rdi, edx = bytes: a TCP packet sent
+tcp_send:
         push r12
         push r13
         push r14
@@ -1558,13 +1567,13 @@ L_875c3:
         mov [rdi+0xa],ax
         mov esi,0xc
         xor edx,edx
-        call net_87037
+        call ip_checksum
         not eax
         and eax,0xffff
         mov edx,eax
         lea rdi,[rel d_89df2]
         mov esi,r13d
-        call net_87037
+        call ip_checksum
         mov [rel d_89e02],ax
         mov edi,[rbx+0x10]
         mov esi,0x6
@@ -1659,7 +1668,7 @@ L_876f7:
         mov esi,0x12
         xor edi,edi
         xor edx,edx
-        call net_87543
+        call tcp_send
         inc dword [rbx+0x28]
         jmp near L_878b1
 L_87750:
@@ -1689,7 +1698,7 @@ L_87764:
         mov esi,0x10
         xor edi,edi
         xor edx,edx
-        call net_87543
+        call tcp_send
         jmp near L_878b1
 L_877b6:
         test byte [r12+0xd],0x10
@@ -1757,7 +1766,7 @@ L_8786e:
         mov esi,0x10
         xor edi,edi
         xor edx,edx
-        call net_87543
+        call tcp_send
         cmp qword [rbx+0x70],0x0
         jz short L_878b1
         test qword [rbx+0x68],0x10
@@ -1830,7 +1839,7 @@ L_87931:
 L_8795e:
         xor edi,edi
         xor edx,edx
-        call net_87543
+        call tcp_send
         inc dword [rbx+0x28]
         jmp short L_879b7
 L_8796c:
@@ -1845,7 +1854,7 @@ L_8796c:
         mov [rbx+0x28],eax
         and qword [rbx+0x68],0xfffffffffffffffb
 L_87990:
-        call net_879c3
+        call tcp_push
         test qword [rbx+0x68],0x8
         jz short L_879b7
         cmp qword [rbx+0x70],0x0
@@ -1863,7 +1872,8 @@ L_879bf:
         retq
 
 ; a part of net (named by where it lies; not read yet)
-net_879c3:
+; what the connection has still to send, sent in pieces of 1400 while the other side takes them
+tcp_push:
         push r12
 L_879c5:
         mov eax,[rbx+0x28]
@@ -1888,7 +1898,7 @@ L_879fe:
         add rdi,r12
         mov edx,ecx
         mov esi,0x18
-        call net_87543
+        call tcp_send
         pop rcx
         add [rbx+0x28],ecx
         jmp short L_879c5
@@ -1901,7 +1911,7 @@ L_87a18:
         mov esi,0x11
         xor edi,edi
         xor edx,edx
-        call net_87543
+        call tcp_send
         inc dword [rbx+0x28]
         or qword [rbx+0x68],0x4
 L_87a40:
@@ -1934,7 +1944,7 @@ tcp_connect:
         mov esi,0x2
         xor edi,edi
         xor edx,edx
-        call net_87543
+        call tcp_send
         inc dword [rbx+0x28]
         mov r12,[rel suit_start + (clock_ticks - 0x86000)]
         add r12,0x1f4
@@ -2023,7 +2033,7 @@ L_87ba4:
         test eax,eax
         jz near L_87cd1
         mov rdi,r12
-        call net_88b08
+        call address_read
         test edx,edx
         jz near L_87cd1
         mov r12d,eax
@@ -2464,7 +2474,7 @@ mnet_page_keep:
         jz short L_88271
         mov edi,[rbx+0x10]
         lea rsi,[r12+r13+0xa8]
-        call net_889f5
+        call mnet_key_known
         test eax,eax
         jz short L_88271
         lea rdi,[r12+0x48]
@@ -2599,7 +2609,7 @@ L_883ab:
         jz near L_884dc
         mov edi,r12d
         lea rsi,[r15+0x8]
-        call net_889f5
+        call mnet_key_known
         test eax,eax
         lea rax,[rel d_89c35]
         jz near L_884dc
@@ -2902,7 +2912,8 @@ L_8879b:
         retq
 
 ; a part of net (named by where it lies; not read yet)
-net_8879c:
+; rdi = a name: rax = where it stands in the list of what is shared, -1: not there
+shared_has:
         xor ecx,ecx
 L_8879e:
         cmp rcx,[rel d_8bfcc]
@@ -2944,7 +2955,7 @@ entry_13:
         push r12
         mov rbx,rdi
         mov r12d,esi
-        call net_8879c
+        call shared_has
         test r12d,r12d
         jz near L_88885
         cmp rax,0xffffffffffffffff
@@ -3086,7 +3097,8 @@ L_889eb:
         retq
 
 ; a part of net (named by where it lies; not read yet)
-net_889f5:
+; edi = an address, rsi = a key: eax = 1 if that machine is kept with that key (a new one is remembered)
+mnet_key_known:
         push rbx
         xor ebx,ebx
 L_889f8:
@@ -3170,7 +3182,8 @@ L_88af3:
         retq
 
 ; a part of net (named by where it lies; not read yet)
-net_88b08:
+; rdi = a text a.b.c.d: eax = the address
+address_read:
         push rbx
         xor eax,eax
         xor ebx,ebx
@@ -3310,7 +3323,7 @@ L_88c5f:
         call word_split
         mov rbx,rax
         mov rdi,r12
-        call net_88b08
+        call address_read
         test edx,edx
         jz short L_88cc5
         mov [rel d_89390],eax
@@ -3320,14 +3333,14 @@ L_88c5f:
         call word_split
         mov r12,rax
         mov rdi,rbx
-        call net_88b08
+        call address_read
         test edx,edx
         jz short L_88cc5
         mov [rel d_89394],eax
         test r12,r12
         jz short L_88ce7
         mov rdi,r12
-        call net_88b08
+        call address_read
         test edx,edx
         jz short L_88cc5
         mov [rel d_89398],eax
@@ -3434,7 +3447,7 @@ entry_02:
         push r13
         cmp byte [rel d_89489],0x0
         jz near L_88f6f
-        call net_88b08
+        call address_read
         test edx,edx
         jz near L_88f61
         mov r12d,eax
@@ -3459,7 +3472,7 @@ L_88e6f:
         lea rdi,[rel d_89df2]
         mov esi,0x28
         xor edx,edx
-        call net_87037
+        call ip_checksum
         mov [rel d_89df4],ax
         mov byte [rel d_8948b],0x0
         mov rbx,[rel suit_start + (clock_ticks - 0x86000)]
@@ -3564,7 +3577,7 @@ entry_07:
         push r15
         cmp byte [rel d_89489],0x0
         jz short L_8906a
-        call net_88b08
+        call address_read
         test edx,edx
         jz short L_8905c
         mov edi,eax
@@ -3610,7 +3623,7 @@ entry_08:
         jz short L_890bc
         push rax
         mov rdi,rbx
-        call net_88b08
+        call address_read
         pop rsi
         test edx,edx
         jz short L_890bc
@@ -3650,7 +3663,7 @@ L_890e8:
         push r15
         cmp byte [rel d_89489],0x0
         jz short L_8916d
-        call net_88b08
+        call address_read
         test edx,edx
         jz short L_8915f
         mov r12d,eax
@@ -3816,7 +3829,7 @@ entry_04:
         mov r13,r12
 L_892db:
         mov rdi,rbx
-        call net_88b08
+        call address_read
         test edx,edx
         jz short L_89325
         mov edi,eax

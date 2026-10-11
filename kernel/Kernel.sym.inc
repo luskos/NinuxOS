@@ -46,7 +46,7 @@ L_082e8 equ 0x82E8
 L_082f8 equ 0x82F8
 L_082fb equ 0x82FB
 L_0834d equ 0x834D
-loader_08352 equ 0x8352
+loader_a20_on equ 0x8352
 L_08360 equ 0x8360
 L_083c2 equ 0x83C2
 L_0840b equ 0x840B
@@ -1892,7 +1892,7 @@ L_501d3 equ 0x501D3
 L_501fe equ 0x501FE
 L_5020d equ 0x5020D
 L_50224 equ 0x50224
-sysop_5022f equ 0x5022F
+sysop_kept_name equ 0x5022F
 L_5025a equ 0x5025A
 message_clear equ 0x5025C
 message_add equ 0x50263
@@ -1936,7 +1936,7 @@ L_5062e equ 0x5062E
 p_5062f equ 0x5062F
 L_506d2 equ 0x506D2
 L_506d3 equ 0x506D3
-sysop_506dd equ 0x506DD
+disk_wipe equ 0x506DD
 L_506fa equ 0x506FA
 L_5070d equ 0x5070D
 L_5072b equ 0x5072B
@@ -1959,7 +1959,7 @@ L_508a0 equ 0x508A0
 L_508ac equ 0x508AC
 L_508cd equ 0x508CD
 L_508de equ 0x508DE
-sysop_508df equ 0x508DF
+sysop_name_of equ 0x508DF
 L_508ec equ 0x508EC
 L_5091d equ 0x5091D
 L_50920 equ 0x50920
@@ -2034,7 +2034,7 @@ L_51129 equ 0x51129
 sysop_object_at equ 0x51130
 L_51204 equ 0x51204
 L_51209 equ 0x51209
-sysop_5120d equ 0x5120D
+sysop_name_from_meta equ 0x5120D
 L_5122e equ 0x5122E
 L_51245 equ 0x51245
 L_5124d equ 0x5124D
@@ -2129,7 +2129,7 @@ L_51f13 equ 0x51F13
 L_51f60 equ 0x51F60
 L_51f6e equ 0x51F6E
 L_51f76 equ 0x51F76
-sysop_51f7c equ 0x51F7C
+sysop_may_change_say equ 0x51F7C
 d_51f99 equ 0x51F99
 d_51fb0 equ 0x51FB0
 d_52068 equ 0x52068
@@ -2775,7 +2775,7 @@ L_570fa equ 0x570FA
 L_57113 equ 0x57113
 L_57121 equ 0x57121
 L_57135 equ 0x57135
-pt_5715c equ 0x5715C
+pt_run_scratch equ 0x5715C
 d_57176 equ 0x57176
 L_57193 equ 0x57193
 L_571a2 equ 0x571A2
@@ -3762,7 +3762,7 @@ L_5ff3b equ 0x5FF3B
 machine_copies_up equ 0x5FF3F
 L_5ff49 equ 0x5FF49
 L_5ff8a equ 0x5FF8A
-machine_5ff8c equ 0x5FF8C
+install_machine_strip equ 0x5FF8C
 L_5ffab equ 0x5FFAB
 L_600a9 equ 0x600A9
 machine_keys_back equ 0x600AD
@@ -3884,7 +3884,7 @@ L_6106e equ 0x6106E
 L_61097 equ 0x61097
 L_6109b equ 0x6109B
 L_610c5 equ 0x610C5
-smp_610cf equ 0x610CF
+core_setting_apply equ 0x610CF
 L_610f4 equ 0x610F4
 L_61104 equ 0x61104
 L_61128 equ 0x61128
@@ -4356,7 +4356,7 @@ L_6610a equ 0x6610A
 L_6610c equ 0x6610C
 install_efi_volume equ 0x66114
 L_66289 equ 0x66289
-install_662b4 equ 0x662B4
+install_request equ 0x662B4
 L_662d0 equ 0x662D0
 L_662d2 equ 0x662D2
 L_66330 equ 0x66330
@@ -4593,7 +4593,7 @@ L_683d4 equ 0x683D4
 L_68446 equ 0x68446
 L_684c1 equ 0x684C1
 L_684c6 equ 0x684C6
-usb_684d0 equ 0x684D0
+hid_fields_note equ 0x684D0
 L_684f5 equ 0x684F5
 L_684f7 equ 0x684F7
 L_6851c equ 0x6851C
@@ -5394,7 +5394,7 @@ subgpu_frame equ 0x6FE78
 L_6feba equ 0x6FEBA
 L_6febd equ 0x6FEBD
 L_6fed6 equ 0x6FED6
-subgpu_6fee3 equ 0x6FEE3
+subgpu_scene_set equ 0x6FEE3
 L_6feea equ 0x6FEEA
 L_6fefb equ 0x6FEFB
 L_6fefc equ 0x6FEFC
@@ -5496,7 +5496,7 @@ L_71027 equ 0x71027
 subgpu_bar equ 0x71060
 L_710bc equ 0x710BC
 L_710e4 equ 0x710E4
-subgpu_71118 equ 0x71118
+copy_text_4 equ 0x71118
 L_71128 equ 0x71128
 L_71129 equ 0x71129
 d_71138 equ 0x71138
@@ -5608,18 +5608,18 @@ L_71927 equ 0x71927
 L_71c9f equ 0x71C9F
 L_71ca5 equ 0x71CA5
 photon_camera_back equ 0x71CAB
-photon_71cd7 equ 0x71CD7
+photon_map_make equ 0x71CD7
 L_71ce4 equ 0x71CE4
 L_71cf4 equ 0x71CF4
 L_71d72 equ 0x71D72
 L_71e0e equ 0x71E0E
 L_71e16 equ 0x71E16
-photon_71eb0 equ 0x71EB0
+photon_dome_table equ 0x71EB0
 L_71ecb equ 0x71ECB
 L_72006 equ 0x72006
 L_72028 equ 0x72028
 L_72055 equ 0x72055
-photon_72061 equ 0x72061
+photon_rays_table equ 0x72061
 L_72069 equ 0x72069
 L_72079 equ 0x72079
 L_72180 equ 0x72180
@@ -5627,7 +5627,7 @@ L_72188 equ 0x72188
 L_721b7 equ 0x721B7
 L_721f4 equ 0x721F4
 L_72214 equ 0x72214
-photon_72254 equ 0x72254
+clamp_63 equ 0x72254
 L_7225a equ 0x7225A
 L_72264 equ 0x72264
 d_72265 equ 0x72265
@@ -5642,7 +5642,7 @@ L_72460 equ 0x72460
 L_72465 equ 0x72465
 L_724aa equ 0x724AA
 L_724b2 equ 0x724B2
-photon_724c1 equ 0x724C1
+photon_light_mix equ 0x724C1
 L_724df equ 0x724DF
 L_724ea equ 0x724EA
 L_7251b equ 0x7251B
@@ -5650,7 +5650,7 @@ L_72557 equ 0x72557
 L_72577 equ 0x72577
 L_72589 equ 0x72589
 L_72590 equ 0x72590
-photon_72591 equ 0x72591
+photon_gradient equ 0x72591
 L_725a3 equ 0x725A3
 L_725a5 equ 0x725A5
 L_725b1 equ 0x725B1
@@ -5659,15 +5659,15 @@ L_725f9 equ 0x725F9
 L_72625 equ 0x72625
 photon_view_set equ 0x72626
 L_72671 equ 0x72671
-photon_7273f equ 0x7273F
-photon_729b1 equ 0x729B1
+photon_camera_axes equ 0x7273F
+photon_screen_tables equ 0x729B1
 L_729bb equ 0x729BB
 L_729ff equ 0x729FF
 L_72a08 equ 0x72A08
 L_72a6a equ 0x72A6A
 L_72b0f equ 0x72B0F
 L_72b1b equ 0x72B1B
-photon_72b1d equ 0x72B1D
+scene_entry_5 equ 0x72B1D
 L_72b2e equ 0x72B2E
 L_72b33 equ 0x72B33
 photon_frame equ 0x72B34
@@ -5680,7 +5680,7 @@ L_72be7 equ 0x72BE7
 L_72c2c equ 0x72C2C
 L_72c4a equ 0x72C4A
 L_72c5e equ 0x72C5E
-photon_72c62 equ 0x72C62
+photon_spot equ 0x72C62
 L_72c99 equ 0x72C99
 L_72c9f equ 0x72C9F
 L_72caf equ 0x72CAF
@@ -5697,7 +5697,7 @@ L_73064 equ 0x73064
 L_73069 equ 0x73069
 L_7306c equ 0x7306C
 L_73074 equ 0x73074
-photon_7308a equ 0x7308A
+photon_bins equ 0x7308A
 L_730ae equ 0x730AE
 L_730bc equ 0x730BC
 L_730d3 equ 0x730D3

@@ -151,7 +151,7 @@ L_821f4:
         mov ecx,0x200
         rep stosq
         mov rdi,[rel d_82878]
-        call ehci_82349
+        call ehci_heads_ring
         mov dword [r13+0x10],0x0
         mov dword [r13+0x8],0x0
         mov dword [r13+0x4],0x3f
@@ -233,7 +233,8 @@ L_8233f:
         retq
 
 ; a part of ehci (named by where it lies; not read yet)
-ehci_82349:
+; USB 2: four heads of queues linked in a ring
+ehci_heads_ring:
         mov rsi,rdi
         xor ecx,ecx
 L_8234e:
@@ -421,7 +422,7 @@ L_825bc:
         call ehci_request
         test eax,eax
         jz near L_826dc
-        call usb1_82708
+        call ehci_config_scan
         test eax,eax
         jz near L_826dc
         movzx eax,byte [rel d_82965]
@@ -492,7 +493,8 @@ ehci_request:
         jmp near ehci_transfer
 
 ; a part of usb1 (named by where it lies; not read yet)
-usb1_82708:
+; USB 2: a device's description gone through for a mass-storage interface and its two endpoints
+ehci_config_scan:
         movzx r8d,word [rel d_82962]
         cmp r8d,0x200
         jna short L_8271f
@@ -1217,7 +1219,7 @@ L_8334b:
         cmp qword [rcx+rax*8],0x1
         jnz short L_833a3
         mov rdi,rbx
-        call usb1_8411c
+        call ohci_report_state
         cmp eax,0x1
         jc short L_83416
         ja short L_8340e
@@ -1730,7 +1732,8 @@ L_8404a:
         retq
 
 ; a part of usb1 (named by where it lies; not read yet)
-usb1_8411c:
+; USB 1 (OHCI): rdi = a keyboard or mouse: eax = 1 if its report has come, 0: not yet, 2: it stopped on an error (and is let go on)
+ohci_report_state:
         lea rax,[rel d_835a0]
         mov rax,[rax+rdi*8]
         lea rcx,[rel d_83538]

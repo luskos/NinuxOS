@@ -1,9 +1,9 @@
 # The conversation
 
-`2026-10-11_recovery_to_v3.0.60.zip` is the export of the Claude Code session in which NinuxOS
+`2026-10-11_recovery_to_v3.0.61.zip` is the export of the Claude Code session in which NinuxOS
 v2.9.59 was brought back and v3 was started: the whole transcript with every command that was
 run and its output. It is the record of how each file of this project was made. It ends shortly
-before v3.0.60 was committed. One file holds the whole conversation; a later export replaces it
+before v3.0.61 was committed. One file holds the whole conversation; a later export replaces it
 (the older ones stay in the history of git).
 
 In short, in the order it happened:
@@ -92,6 +92,7 @@ In short, in the order it happened:
 65. v3.0.58: the small functions of the extension read and named (160): the multiplexer, the old PyTon's code writer, Ed25519 and SHA-512, USB, install, the GPU, Photon.
 66. v3.0.59: the suits' small functions and the extension's mid-size ones read and named (about 115): files and Tuner, the network, xHCI and USB sticks, HID, the old PyTon's expressions, Ed25519's points, the GPU's queues.
 67. v3.0.60: the larger functions named from their beginning, what they call and who calls them (74): the loader, the multiplexer's windows, the old PyTon's statements, the network (ARP, IP, TCP, DHCP, Meta Net), update, sound, USB transfers. The project now goes to GitHub sealed (branch sealed).
+68. v3.0.61: every function of the kernel and of the four suits has a name for what it does - the last 62 named from their bodies (Photon's tables, Tuner, the network's ARP, IP, TCP and DHCP, HD Audio, update's check of an image). Where a comment in renames.txt begins with 'by its use' or 'by its text' the body was not read to its end.
 
 The transcript holds what was on the screen of this PC during the work (paths, the account name,
 the identity of the test machine). Keep the repository private.

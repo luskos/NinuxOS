@@ -1429,3 +1429,68 @@ ehci_82431 ehci_transfer        ; by its use: USB 2: a transfer made of its piec
 usb1_82e39 uhci_transfer        ; by its use: USB 1: a transfer made of its pieces and waited for
 usb1_8327e uhci_hid_ask         ; by its use: USB 1: a keyboard or mouse asked for its next report
 usb1_83e9f ohci_transfer        ; by its use: USB 1 (OHCI): a transfer
+
+# ---- v3.0.61: the last of them, each named from its body
+loader_08352 loader_a20_on      ; the loader: the A20 line opened (the 32-bit start of the kernel follows it)
+sysop_5022f sysop_kept_name     ; rdi = a number: eax = 1 if that object bears one of the two names the system keeps for itself
+sysop_506dd disk_wipe           ; rdi = a sector, rsi = sectors: written over with zeros
+sysop_508df sysop_name_of       ; rdi = an object in memory: its name in the table made the name in hand
+sysop_5120d sysop_name_from_meta ; the name of the object in hand taken from its META (16 letters, up to a slash), else a kept word
+sysop_51f7c sysop_may_change_say ; what sysop_may_change answers, printed
+pt_5715c   pt_run_scratch       ; the old PyTon when a program runs: one of 16 rooms for a text, given in turn (its helpers follow it)
+machine_5ff8c install_machine_strip ; install: in the system about to be written the object `machine` found, so that the copy gets an identity of its own
+smp_610cf  core_setting_apply   ; a kept setting of the processor put on this core (what every other core does when it starts follows it)
+install_662b4 install_request   ; a kept request done through install_read_any, its answer kept (the writing of the partition's line follows it)
+usb_684d0  hid_fields_note      ; one item of a report's description: where its fields lie, noted
+subgpu_6fee3 subgpu_scene_set   ; the scene's list gone through: its spheres placed for the time of the frame
+subgpu_71118 copy_text_4        ; the text at rsi copied to rdi, the 0 too
+photon_71cd7 photon_map_make    ; Photon: a map of 500 by 500 worked out beforehand
+photon_71eb0 photon_dome_table  ; Photon: a table over a dome, row by row
+photon_72061 photon_rays_table  ; Photon: a table of directions, 128 to a row
+photon_72254 clamp_63           ; eax kept between 0 and 63 (what a core does for its rows of Photon follows it)
+photon_724c1 photon_light_mix   ; Photon: the light of the 32 emitters summed for every column
+photon_72591 photon_gradient    ; Photon: the colours between two ends, one for each row
+photon_7273f photon_camera_axes ; Photon: from the camera's two angles - where it looks, where it stands
+photon_729b1 photon_screen_tables ; Photon: for every column and every row of the screen its slope
+photon_72b1d scene_entry_5      ; the scene's entry of kind 5 found and handed on
+photon_72c62 photon_spot        ; r8, r9 = a place, r10 = a radius: a round spot, kept inside the picture
+photon_7308a photon_bins        ; Photon: counts turned into where each bin begins
+tools_309d8 objects_end_sector  ; rax = the sector after the last object of the cabinet
+update_31108 update_list_find   ; rdi = a name, r8 = from which line on: rax = its line in update's list, 0: none
+tools_31251 update_sentinel_line ; rdi = a name: rax = its hash in the Sentinel list of the stick's image, 0: none
+tools_3254f image_table_check   ; an image held in memory: the table of its cabinet gone through
+tools_325b9 image_table_clean   ; the lines of a table whose objects are not whole taken out
+tools_3261c image_entry_ok      ; is the object of this line whole (a drawer's own lines gone through too)
+tools_326d4 image_entry_wipe    ; the sectors of a line's object emptied
+files_3330a files_long_name     ; files: a piece of a long name put into the name being gathered
+tools_34984 tune_cpu_start      ; Tuner: the processor asked what it is, once
+tools_34b81 tune_read           ; Tuner: temperature, frequency and limits read from the processor
+tools_34ec0 tune_govern         ; Tuner: the frequency taken down when the temperature reaches the target, up again 5 degrees under it
+tools_35043 tune_hwp_on         ; Tuner: the processor's own speed control switched on, its range read
+tools_357c8 tune_graph_ground   ; Tuner: the ground of a graph and its three lines
+tools_35830 tune_graph_y        ; Tuner: eax = a value: the row it lies on in the graph
+tools_3587a tune_graph_dashes   ; Tuner: a dashed line at the value eax, in the colour esi
+tools_358bf tune_graph_curve    ; Tuner: the last 240 values drawn as a curve
+tools_385b8 disk_zero           ; rdi = a sector, rsi = sectors: written with zeros (`burn`)
+net_86549  net_frame_send       ; rdi, esi = a frame: sent through the card in use, filled up to 60 bytes
+net_86b68  phone_listen         ; the phone asked for what it gets next (16 KB)
+net_86df1  arp_note             ; edi = an address, rsi = its hardware address: kept (eight at most)
+net_86e4a  arp_find             ; edi = an address: rax = its hardware address, 0: not known (the answer to others' ARP follows it)
+net_86f52  arp_ask              ; edi = an address: everyone asked who has it
+net_87037  ip_checksum          ; rdi, esi = bytes, edx = a start: eax = the checksum the internet uses
+net_871b4  icmp_take            ; a ping that came answered; an answer to ours noted
+net_8724d  dhcp_send            ; eax = which message: a DHCP message made and sent
+net_87543  tcp_send             ; rbx = a connection, esi = its flags, rdi, edx = bytes: a TCP packet sent
+net_879c3  tcp_push             ; what the connection has still to send, sent in pieces of 1400 while the other side takes them
+net_8879c  shared_has           ; rdi = a name: rax = where it stands in the list of what is shared, -1: not there
+net_889f5  mnet_key_known       ; edi = an address, rsi = a key: eax = 1 if that machine is kept with that key (a new one is remembered)
+net_88b08  address_read         ; rdi = a text a.b.c.d: eax = the address
+sound_80340 hda_verb            ; HD Audio: edi = a node, esi = a command: sent to the codec, its answer waited for
+sound_804f8 hda_play            ; HD Audio: rdi = bytes: playing begun
+sound_80567 hda_stream_reset    ; HD Audio: the stream stopped and reset
+sound_80758 sound_tail          ; what lies after the sound in the buffer silenced; when it ends, kept
+sound_8084b sound_resample      ; samples at the rate rdi made into samples at 48000
+ehci_82349 ehci_heads_ring      ; USB 2: four heads of queues linked in a ring
+usb1_82708 ehci_config_scan     ; USB 2: a device's description gone through for a mass-storage interface and its two endpoints
+usb1_8411c ohci_report_state  ; USB 1 (OHCI): rdi = a keyboard or mouse: eax = 1 if its report has come, 0: not yet, 2: it stopped on an error (and is let go on)
+

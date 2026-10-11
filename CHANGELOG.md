@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.0.61** (11 October 2026) - names only; the same bytes. NOT pushed unsealed.
+  - every function of the kernel and of the four suits has a name for what it does - the last 62 named from their bodies (Photon's tables, Tuner, the network's ARP, IP, TCP and DHCP, HD Audio, update's check of an image). Where a comment in renames.txt begins with 'by its use' or 'by its text' the body was not read to its end. 0 functions are still only placed.
 - **v3.0.60** (11 October 2026) - names only; the same bytes. NOT pushed unsealed.
   - the larger functions named from their beginning, what they call and who calls them (74): the loader, the multiplexer's windows, the old PyTon's statements, the network (ARP, IP, TCP, DHCP, Meta Net), update, sound, USB transfers. The project now goes to GitHub sealed (branch sealed). 62 functions are still only placed.
 - **v3.0.59** (11 October 2026) - names only; the same bytes. NOT pushed unsealed.
