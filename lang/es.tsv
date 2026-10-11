@@ -1117,12 +1117,6 @@ c7f4b004	unexpected text at the end of the line
 3b313cb9	x86-64 processor	
 43cd92f6	x87 floating point	
 1795df34	\nDone, in the free space of the disk: no partition, no line in the table. The first\nsector starts NinuxOS; on a disk that started another system a key pressed in the first\nthree seconds starts that one. (`install winboot`, typed here once it runs from that\ndisk, puts the old first sector back.)\n	
-163f88f0	  EFI system     	
-4f3feee2	  Linux LVM      	
-d6261f8b	  Linux swap     	
-1ea0cddb	  Microsoft kept 	
-3369ac6d	  Windows data   	
-4efa15f8	  Windows rescue 	
 e695a0dc	  a PS/2 keyboard (PNP0303)                	
 3179f190	  a PS/2 mouse or touchpad (PNP0F13)       	
 5030cb51	  a PS/2 mouse, the older name (PNP0F03)   	
@@ -1130,11 +1124,8 @@ dfeea3ce	  a battery (PNP0C0A)
 6697fe17	  a lid (PNP0C0D)                          	
 af715d2c	  a touchpad or screen on I2C (PNP0C50)    	
 32b64898	  an embedded controller (PNP0C09)         	
-7dc39916	  another kind        	
-f3a5a116	  from sector 	
 b79b39a1	 KB of the 32768 KB of the pool. backup get N brings one back.\n	
 5d85bb53	 saves are kept, in 	
-0afb5be1	'  Windows recovery    	
 2f5586f3	(For this session. In maintenance mode - 'maint' - it is kept.)\n	
 a599d9f0	Brought back as it was saved: 	
 4a9768fa	FREE	
@@ -1149,17 +1140,13 @@ bb9ff213	Staying in the shell. The Windows key pressed twice goes to the desk.\n
 f4ab65cc	That disk starts NinuxOS from its free space already (install N FREE was done on it).\nStart it, type `install winboot` there, and then install anew.\n	
 55a9f6c0	The backup pool is empty.\n	El fondo de copias está vacío.\n
 4a8d472c	The cabinet has no such language (an object lang_XX). `language en` is English.\n	El armario no tiene ese idioma (un objeto lang_XX). `language en` es inglés.\n
-a988ae1c	The disk could not be read.\n	No se pudo leer el disco.\n
 cb7e5a9a	The first sector is the loader of `install N FREE`, but the old one kept before the\nsystem cannot be read or is not a first sector - nothing is changed.\n	
 15a0d631	The first sector starts the other system again, as before `install N FREE`.\nNinuxOS still lies in the free space; `install N FREE` from a stick starts it again.\n	
 db9dd267	The keyboard is off the screen.\n	
 8f8c6e31	The keyboard is on the screen: click the keys. 'keyboard' again takes it away.\n	
 42092edb	The language of the system: 	El idioma del sistema: 
 7a2573af	The object `	
-6315a11f	The table of this disk is GPT:\n	
-1d769d07	The table of this disk is MBR:\n	
 eced0a06	They wait until the desktop is started again. tasks close N closes one.\n	
-389f0b83	This disk has no table of partitions.\n	
 281d8319	Usage: backup | backup get N | backup clear\n	
 bee845e4	Usage: desk NAME   runs the object NAME as the desktop ('desktop' runs the usual one)\n	
 fdef83f0	Usage: tasks | tasks close N   (N = the number tasks shows)\n	
@@ -1174,12 +1161,6 @@ b43555d0	battery brief
 1d1f2ae9	import PATH   a file of the other stick (or of the partition `lolz P` chose) comes in:\n              NAME.py as the object NAME (type:script), which `build NAME` compiles; any other file as it is.\n              The path is counted from the top: import docs/prog.py\n	
 e0134ae4	lolz P     partition P of the list `parts` showed last is what `files` reads\nlolz off   the USB stick again\n	
 2a8dac07	not named\n	
-a33714e3	parts [N]: no SATA disk N here (`install` alone says which there are; NVMe is not read yet).\n	
-12c28a86	  NinuxOS             	
-c6e38f19	Ћ  Linux LVM           	
-8f2e0bef	п  EFI system          	
-632f38bf	ѓ  Linux               	
-7a28a3f3	‚  Linux swap          	
 64c939c6	  Meta Net key 	
 0e962537	  answer in 	
 713d918e	  frames in 	
@@ -1282,9 +1263,17 @@ f0a80b00	  5: code set 1\n
 a2fb5709	  6 disk read     	
 8a33909f	  7 one core      	
 2eb3fedf	  8 shared work   	
+163f88f0	  EFI system     	
+4f3feee2	  Linux LVM      	
+d6261f8b	  Linux swap     	
 1ecc5c26	  MOUSE side\n	
+1ea0cddb	  Microsoft kept 	
+3369ac6d	  Windows data   	
+4efa15f8	  Windows rescue 	
+7dc39916	  another kind        	
 ade6db79	  changed  the kernel	
 fa062276	  controller settings 	
+f3a5a116	  from sector 	
 f3a18e15	  the controller did not give its settings\n	
 ecf9b5bc	 (of those kept) does not fit the one before it - a line was changed or removed.\n	
 3e3863d1	 (translate ON)\n	
@@ -1299,6 +1288,7 @@ f6b709e2	 names said. (`acpi` alone: which of the ones NinuxOS has no driver for
 09a0542b	 records kept (	
 7499fa5f	 the same, 	
 b6a160af	 written since the first). The last ones:\n	
+0afb5be1	'  Windows recovery    	
 41ebe26b	' (type:	
 97385b90	). It has an icon on the desktop.\n	
 a73914c7	A backup is kept on this disk: 	
@@ -1341,6 +1331,7 @@ a405e5b9	Press keys on the BUILT-IN keyboard: every byte it sends is shown here.
 adcd8c0e	The backup made before this update was started is kept as it is.\n	
 3be97852	The chain: 	
 d0efe111	The devices this machine describes in ACPI (their path, the name each gives itself):\n	
+a988ae1c	The disk could not be read.\n	No se pudo leer el disco.\n
 6bdf7ded	The kernel first (read from the stick, checked, written, read back) ... 	
 3604c489	The new Sentinel list could not be written.\n	
 3a05accc	The password for this person:	
@@ -1348,8 +1339,11 @@ d0efe111	The devices this machine describes in ACPI (their path, the name each g
 77f10054	The quick brown fox jumps over the lazy dog - 0123456789 !?	
 5e41fd92	The screen was kept as the picture 	
 70e79a4f	The stick was not written (see above): nothing moved, this is still the living system.\n	
+6315a11f	The table of this disk is GPT:\n	
+1d769d07	The table of this disk is MBR:\n	
 593f6e63	The two passwords were not the same: nothing was changed.\n	
 2186bdd9	This disk already has everything that is on the stick.\n	
+389f0b83	This disk has no table of partitions.\n	
 631eb57c	This is the living system again.\n	
 9a7c98c2	This system runs from a stick: it is already uprooted - `root` puts it down on a disk.\n	
 84509a18	This system was UPROOTED: it lives on from the stick (or where that was rooted).\nIf the stick was lost: `root here` (maint) makes this one the living system again.\n	
@@ -1393,6 +1387,7 @@ e80331f8	files: this stick is exFAT. Only FAT32 is read for now - exFAT is next.
 b899e004	files: this stick is not FAT32 (the usual format of pen drives). Linux (ext4) and\nMac (APFS / HFS+) formats, and a NinuxOS stick itself, can't be read yet.\n	
 11661d3f	kbd: ended. If a number made the built-in keys type, tell which one.\n	
 96bd5278	keep media	
+a33714e3	parts [N]: no SATA disk N here (`install` alone says which there are; NVMe is not read yet).\n	
 ce0ccc53	root N ERASE  = this system down onto disk N, the whole disk (everything on it is lost)\nroot N BESIDE = next to what is there. It stays the same machine: identity, key, objects.\n	
 61398266	rooted here again: this one is the living system	
 5cbc3dbb	rooting down from the stick onto a disk	
@@ -1422,6 +1417,11 @@ e44c3fd2	update: this disk (or partition) has no room at its end for a backup.\n
 7f6a6fa9	uprooting failed: nothing moved	
 c7ca636a	uprooting: this system goes onto a stick	
 40d04c97	user add NAME LEVEL   (maint; LEVEL = 18, 16, 12, 7 or 0)     user del NAME     login on | off\n	
+12c28a86	  NinuxOS             	
+c6e38f19	Ћ  Linux LVM           	
+8f2e0bef	п  EFI system          	
+632f38bf	ѓ  Linux               	
+7a28a3f3	‚  Linux swap          	
 f95c0e76	   now x	
 906a61e5	  nothing the processor reports	
 919d8b3d	 C   limit 	

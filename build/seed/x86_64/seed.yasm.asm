@@ -2406,10 +2406,1658 @@ L135:
         mov rsp, rbp
         pop rbp
         ret
+f_vt_at:
+        push rbp
+        mov rbp, rsp
+        mov rax, qword [rbp+24]
+        push rax
+        mov rax, 3
+        push rax
+        mov rax, qword [rbp+16]
+        push rax
+        mov rax, 5
+        pop rbx
+        imul rax, rbx
+        pop rbx
+        add rax, rbx
+        push rax
+        mov rax, 8
+        pop rbx
+        imul rax, rbx
+        pop rbx
+        add rax, rbx
+        mov rsp, rbp
+        pop rbp
+        ret
+        mov rax, 0
+        mov rsp, rbp
+        pop rbp
+        ret
+f_vt_new:
+        push rbp
+        mov rbp, rsp
+        sub rsp, 8
+        mov rax, qword [rbp+24]
+        push rax
+        mov rax, 3
+        push rax
+        mov rax, qword [rbp+16]
+        push rax
+        mov rax, 5
+        pop rbx
+        imul rax, rbx
+        pop rbx
+        add rax, rbx
+        push rax
+        mov rax, 8
+        pop rbx
+        imul rax, rbx
+        push rax
+        mov rax, 2
+        push rax
+        mov rax, 3
+        push rax
+        mov rax, 0
+        push rax
+        call f_tm_give
+        add rsp, 40
+        mov qword [rbp-8], rax
+        mov rax, qword [rbp-8]
+        push rax
+        mov rax, 0
+        pop rbx
+        cmp rbx, rax
+        sete al
+        movzx rax, al
+        test rax, rax
+        jz L137
+        mov rax, 0
+        mov rsp, rbp
+        pop rbp
+        ret
+L137:
+        mov rax, qword [rbp-8]
+        push rax
+        mov rax, 0x7B56
+        pop rbx
+        mov qword [rbx], rax
+        mov rax, qword [rbp-8]
+        push rax
+        mov rax, 8
+        pop rbx
+        add rax, rbx
+        push rax
+        mov rax, qword [rbp+16]
+        pop rbx
+        mov qword [rbx], rax
+        mov rax, qword [rbp-8]
+        push rax
+        mov rax, 16
+        pop rbx
+        add rax, rbx
+        push rax
+        mov rax, 0
+        pop rbx
+        mov qword [rbx], rax
+        mov rax, qword [rbp-8]
+        mov rsp, rbp
+        pop rbp
+        ret
+        mov rax, 0
+        mov rsp, rbp
+        pop rbp
+        ret
+f_vt_set:
+        push rbp
+        mov rbp, rsp
+        sub rsp, 8
+        mov rax, qword [rbp+48]
+        push rax
+        mov rax, qword [rbp+40]
+        push rax
+        call f_vt_at
+        add rsp, 16
+        mov qword [rbp-8], rax
+        mov rax, qword [rbp-8]
+        push rax
+        mov rax, qword [rbp+32]
+        pop rbx
+        mov qword [rbx], rax
+        mov rax, qword [rbp-8]
+        push rax
+        mov rax, 8
+        pop rbx
+        add rax, rbx
+        push rax
+        mov rax, qword [rbp+24]
+        pop rbx
+        mov qword [rbx], rax
+        mov rax, qword [rbp-8]
+        push rax
+        mov rax, 16
+        pop rbx
+        add rax, rbx
+        push rax
+        mov rax, qword [rbp+16]
+        pop rbx
+        mov qword [rbx], rax
+        mov rax, qword [rbp+40]
+        mov rsp, rbp
+        pop rbp
+        ret
+        mov rax, 0
+        mov rsp, rbp
+        pop rbp
+        ret
+f_vt_put:
+        push rbp
+        mov rbp, rsp
+        mov rax, qword [rbp+32]
+        push rax
+        mov rax, qword [rbp+24]
+        push rax
+        call f_vt_at
+        add rsp, 16
+        push rax
+        mov rax, 24
+        pop rbx
+        add rax, rbx
+        push rax
+        mov rax, qword [rbp+16]
+        pop rbx
+        mov qword [rbx], rax
+        mov rax, 0
+        mov rsp, rbp
+        pop rbp
+        ret
+        mov rax, 0
+        mov rsp, rbp
+        pop rbp
+        ret
+f_vt_get:
+        push rbp
+        mov rbp, rsp
+        mov rax, qword [rbp+24]
+        push rax
+        mov rax, qword [rbp+16]
+        push rax
+        call f_vt_at
+        add rsp, 16
+        push rax
+        mov rax, 24
+        pop rbx
+        add rax, rbx
+        mov rax, qword [rax]
+        mov rsp, rbp
+        pop rbp
+        ret
+        mov rax, 0
+        mov rsp, rbp
+        pop rbp
+        ret
+f_vt_row:
+        push rbp
+        mov rbp, rsp
+        sub rsp, 16
+        mov rax, qword [rbp+32]
+        push rax
+        mov rax, qword [rbp+24]
+        push rax
+        call f_vt_get
+        add rsp, 16
+        mov qword [rbp-8], rax
+        mov rax, qword [rbp-8]
+        push rax
+        mov rax, 0
+        pop rbx
+        cmp rbx, rax
+        sete al
+        movzx rax, al
+        test rax, rax
+        jnz L141
+        mov rax, qword [rbp-8]
+        push rax
+        call f_tm_whose
+        add rsp, 8
+        push rax
+        mov rax, qword [rbp+16]
+        pop rbx
+        cmp rbx, rax
+        setne al
+        movzx rax, al
+L141:
+        test rax, rax
+        jz L139
+        mov rax, 0
+        mov rsp, rbp
+        pop rbp
+        ret
+L139:
+        mov rax, qword [rbp-8]
+        push rax
+        call f_tm_find
+        add rsp, 8
+        mov qword [rbp-16], rax
+        mov rax, qword [rbp-16]
+        push rax
+        mov rax, 0
+        pop rbx
+        cmp rbx, rax
+        sete al
+        movzx rax, al
+        test rax, rax
+        jnz L144
+        mov rax, qword [rbp-16]
+        push rax
+        call f_tm_inside
+        add rsp, 8
+        push rax
+        mov rax, qword [rbp-8]
+        pop rbx
+        cmp rbx, rax
+        setne al
+        movzx rax, al
+L144:
+        test rax, rax
+        jz L142
+        mov rax, 0
+        mov rsp, rbp
+        pop rbp
+        ret
+L142:
+        mov rax, qword [rbp-16]
+        push rax
+        call f_tm_holds
+        add rsp, 8
+        push rax
+        mov rax, 8
+        pop rbx
+        xchg rax, rbx
+        cqo
+        idiv rbx
+        mov rsp, rbp
+        pop rbp
+        ret
+        mov rax, 0
+        mov rsp, rbp
+        pop rbp
+        ret
+f_vt_check:
+        push rbp
+        mov rbp, rsp
+        sub rsp, 80
+        mov rax, qword [rbp+16]
+        push rax
+        call f_tm_whose
+        add rsp, 8
+        mov qword [rbp-8], rax
+        mov rax, qword [rbp+16]
+        push rax
+        call f_tm_find
+        add rsp, 8
+        mov qword [rbp-16], rax
+        mov rax, qword [rbp-8]
+        push rax
+        mov rax, 1
+        pop rbx
+        cmp rbx, rax
+        setl al
+        movzx rax, al
+        test rax, rax
+        jnz L147
+        mov rax, qword [rbp-16]
+        push rax
+        mov rax, 0
+        pop rbx
+        cmp rbx, rax
+        sete al
+        movzx rax, al
+        test rax, rax
+        jnz L147
+        mov rax, qword [rbp-16]
+        push rax
+        call f_tm_inside
+        add rsp, 8
+        push rax
+        mov rax, qword [rbp+16]
+        pop rbx
+        cmp rbx, rax
+        setne al
+        movzx rax, al
+        test rax, rax
+        jnz L147
+        mov rax, qword [rbp+16]
+        mov rax, qword [rax]
+        push rax
+        mov rax, 0x7B56
+        pop rbx
+        cmp rbx, rax
+        setne al
+        movzx rax, al
+L147:
+        test rax, rax
+        jz L145
+        mov rax, -1
+        mov rsp, rbp
+        pop rbp
+        ret
+L145:
+        mov rax, qword [rbp+16]
+        push rax
+        mov rax, 8
+        pop rbx
+        add rax, rbx
+        mov rax, qword [rax]
+        mov qword [rbp-24], rax
+        mov rax, qword [rbp-24]
+        push rax
+        mov rax, 1
+        pop rbx
+        cmp rbx, rax
+        setl al
+        movzx rax, al
+        test rax, rax
+        jnz L150
+        mov rax, 3
+        push rax
+        mov rax, qword [rbp-24]
+        push rax
+        mov rax, 5
+        pop rbx
+        imul rax, rbx
+        pop rbx
+        add rax, rbx
+        push rax
+        mov rax, 8
+        pop rbx
+        imul rax, rbx
+        push rax
+        mov rax, qword [rbp-16]
+        push rax
+        call f_tm_holds
+        add rsp, 8
+        pop rbx
+        cmp rbx, rax
+        setg al
+        movzx rax, al
+L150:
+        test rax, rax
+        jz L148
+        mov rax, -1
+        mov rsp, rbp
+        pop rbp
+        ret
+L148:
+        mov rax, 0
+        mov qword [rbp-32], rax
+        mov rax, qword [rbp-24]
+        mov qword [rbp-80], rax
+L151:
+        mov rax, qword [rbp-32]
+        push rax
+        mov rax, qword [rbp-80]
+        pop rbx
+        cmp rbx, rax
+        setl al
+        movzx rax, al
+        test rax, rax
+        jz L153
+        mov rax, qword [rbp+16]
+        push rax
+        mov rax, qword [rbp-32]
+        push rax
+        call f_vt_at
+        add rsp, 16
+        mov qword [rbp-40], rax
+        mov rax, qword [rbp-40]
+        mov rax, qword [rax]
+        mov qword [rbp-48], rax
+        mov rax, qword [rbp-40]
+        push rax
+        mov rax, 8
+        pop rbx
+        add rax, rbx
+        mov rax, qword [rax]
+        mov qword [rbp-56], rax
+        mov rax, qword [rbp-40]
+        push rax
+        mov rax, 16
+        pop rbx
+        add rax, rbx
+        mov rax, qword [rax]
+        mov qword [rbp-64], rax
+        mov rax, qword [rbp-48]
+        push rax
+        mov rax, 0
+        pop rbx
+        cmp rbx, rax
+        setl al
+        movzx rax, al
+        test rax, rax
+        jnz L156
+        mov rax, qword [rbp-48]
+        push rax
+        mov rax, 15
+        pop rbx
+        cmp rbx, rax
+        setge al
+        movzx rax, al
+L156:
+        test rax, rax
+        jz L154
+        mov rax, qword [rbp-32]
+        push rax
+        mov rax, 1
+        pop rbx
+        add rax, rbx
+        mov rsp, rbp
+        pop rbp
+        ret
+L154:
+        mov rax, qword [rbp-48]
+        push rax
+        mov rax, 2
+        pop rbx
+        cmp rbx, rax
+        setge al
+        movzx rax, al
+        test rax, rax
+        jz L157
+        mov rax, qword [rbp-56]
+        push rax
+        mov rax, 0
+        pop rbx
+        cmp rbx, rax
+        setl al
+        movzx rax, al
+        test rax, rax
+        jnz L161
+        mov rax, qword [rbp-56]
+        push rax
+        mov rax, qword [rbp-24]
+        pop rbx
+        cmp rbx, rax
+        setge al
+        movzx rax, al
+        test rax, rax
+        jnz L161
+        mov rax, qword [rbp-64]
+        push rax
+        mov rax, 0
+        pop rbx
+        cmp rbx, rax
+        setl al
+        movzx rax, al
+        test rax, rax
+        jnz L161
+        mov rax, qword [rbp-64]
+        push rax
+        mov rax, qword [rbp-24]
+        pop rbx
+        cmp rbx, rax
+        setge al
+        movzx rax, al
+L161:
+        test rax, rax
+        jz L159
+        mov rax, qword [rbp-32]
+        push rax
+        mov rax, 1
+        pop rbx
+        add rax, rbx
+        mov rsp, rbp
+        pop rbp
+        ret
+L159:
+        mov rax, qword [rbp-48]
+        push rax
+        mov rax, 10
+        pop rbx
+        cmp rbx, rax
+        setne al
+        movzx rax, al
+        test rax, rax
+        jz L164
+        mov rax, qword [rbp-56]
+        push rax
+        mov rax, qword [rbp-32]
+        pop rbx
+        cmp rbx, rax
+        setge al
+        movzx rax, al
+        test rax, rax
+        jnz L165
+        mov rax, qword [rbp-64]
+        push rax
+        mov rax, qword [rbp-32]
+        pop rbx
+        cmp rbx, rax
+        setge al
+        movzx rax, al
+L165:
+L164:
+        test rax, rax
+        jz L162
+        mov rax, qword [rbp-32]
+        push rax
+        mov rax, 1
+        pop rbx
+        add rax, rbx
+        mov rsp, rbp
+        pop rbp
+        ret
+L162:
+L157:
+        mov rax, qword [rbp-48]
+        push rax
+        mov rax, 11
+        pop rbx
+        cmp rbx, rax
+        setge al
+        movzx rax, al
+        test rax, rax
+        jz L166
+        mov rax, qword [rbp+16]
+        push rax
+        mov rax, qword [rbp-32]
+        push rax
+        mov rax, qword [rbp-8]
+        push rax
+        call f_vt_row
+        add rsp, 24
+        mov qword [rbp-72], rax
+        mov rax, qword [rbp-72]
+        push rax
+        mov rax, 0
+        pop rbx
+        cmp rbx, rax
+        sete al
+        movzx rax, al
+        test rax, rax
+        jnz L170
+        mov rax, qword [rbp+16]
+        push rax
+        mov rax, qword [rbp-56]
+        push rax
+        mov rax, qword [rbp-8]
+        push rax
+        call f_vt_row
+        add rsp, 24
+        push rax
+        mov rax, qword [rbp-72]
+        pop rbx
+        cmp rbx, rax
+        setl al
+        movzx rax, al
+L170:
+        test rax, rax
+        jz L168
+        mov rax, qword [rbp-32]
+        push rax
+        mov rax, 1
+        pop rbx
+        add rax, rbx
+        mov rsp, rbp
+        pop rbp
+        ret
+L168:
+        mov rax, qword [rbp-48]
+        push rax
+        mov rax, 14
+        pop rbx
+        cmp rbx, rax
+        setne al
+        movzx rax, al
+        test rax, rax
+        jz L173
+        mov rax, qword [rbp+16]
+        push rax
+        mov rax, qword [rbp-64]
+        push rax
+        mov rax, qword [rbp-8]
+        push rax
+        call f_vt_row
+        add rsp, 24
+        push rax
+        mov rax, qword [rbp-72]
+        pop rbx
+        cmp rbx, rax
+        setl al
+        movzx rax, al
+L173:
+        test rax, rax
+        jz L171
+        mov rax, qword [rbp-32]
+        push rax
+        mov rax, 1
+        pop rbx
+        add rax, rbx
+        mov rsp, rbp
+        pop rbp
+        ret
+L171:
+L166:
+L152:
+        mov rax, qword [rbp-32]
+        push rax
+        mov rax, 1
+        pop rbx
+        add rax, rbx
+        mov qword [rbp-32], rax
+        jmp L151
+L153:
+        mov rax, 0
+        mov rsp, rbp
+        pop rbp
+        ret
+        mov rax, 0
+        mov rsp, rbp
+        pop rbp
+        ret
+f_vt_work:
+        push rbp
+        mov rbp, rsp
+        sub rsp, 80
+        mov rax, qword [rbp+32]
+        push rax
+        mov rax, qword [rbp+24]
+        push rax
+        call f_vt_at
+        add rsp, 16
+        mov qword [rbp-8], rax
+        mov rax, qword [rbp-8]
+        mov rax, qword [rax]
+        mov qword [rbp-16], rax
+        mov rax, qword [rbp-16]
+        push rax
+        mov rax, 2
+        pop rbx
+        cmp rbx, rax
+        setl al
+        movzx rax, al
+        test rax, rax
+        jz L174
+        mov rax, 0
+        mov rsp, rbp
+        pop rbp
+        ret
+L174:
+        mov rax, qword [rbp-16]
+        push rax
+        mov rax, 10
+        pop rbx
+        cmp rbx, rax
+        sete al
+        movzx rax, al
+        test rax, rax
+        jz L176
+        mov rax, 0
+        mov rsp, rbp
+        pop rbp
+        ret
+L176:
+        mov rax, qword [rbp+32]
+        push rax
+        mov rax, qword [rbp-8]
+        push rax
+        mov rax, 8
+        pop rbx
+        add rax, rbx
+        mov rax, qword [rax]
+        push rax
+        call f_vt_get
+        add rsp, 16
+        mov qword [rbp-24], rax
+        mov rax, qword [rbp+32]
+        push rax
+        mov rax, qword [rbp-8]
+        push rax
+        mov rax, 16
+        pop rbx
+        add rax, rbx
+        mov rax, qword [rax]
+        push rax
+        call f_vt_get
+        add rsp, 16
+        mov qword [rbp-32], rax
+        mov rax, qword [rbp-16]
+        push rax
+        mov rax, 11
+        pop rbx
+        cmp rbx, rax
+        setge al
+        movzx rax, al
+        test rax, rax
+        jz L178
+        mov rax, qword [rbp-8]
+        push rax
+        mov rax, 24
+        pop rbx
+        add rax, rbx
+        mov rax, qword [rax]
+        mov qword [rbp-48], rax
+        mov rax, 0
+        mov qword [rbp-56], rax
+        mov rax, qword [rbp+32]
+        push rax
+        mov rax, qword [rbp+24]
+        push rax
+        mov rax, qword [rbp+16]
+        push rax
+        call f_vt_row
+        add rsp, 24
+        mov qword [rbp-80], rax
+L180:
+        mov rax, qword [rbp-56]
+        push rax
+        mov rax, qword [rbp-80]
+        pop rbx
+        cmp rbx, rax
+        setl al
+        movzx rax, al
+        test rax, rax
+        jz L182
+        mov rax, qword [rbp-24]
+        push rax
+        mov rax, qword [rbp-56]
+        push rax
+        mov rax, 8
+        pop rbx
+        imul rax, rbx
+        pop rbx
+        add rax, rbx
+        mov rax, qword [rax]
+        mov qword [rbp-64], rax
+        mov rax, qword [rbp-16]
+        push rax
+        mov rax, 14
+        pop rbx
+        cmp rbx, rax
+        sete al
+        movzx rax, al
+        test rax, rax
+        jz L183
+        mov rax, qword [rbp-64]
+        push rax
+        mov rax, -1
+        pop rbx
+        xor rax, rbx
+        mov qword [rbp-64], rax
+        jmp L184
+L183:
+        mov rax, qword [rbp-32]
+        push rax
+        mov rax, qword [rbp-56]
+        push rax
+        mov rax, 8
+        pop rbx
+        imul rax, rbx
+        pop rbx
+        add rax, rbx
+        mov rax, qword [rax]
+        mov qword [rbp-72], rax
+        mov rax, qword [rbp-16]
+        push rax
+        mov rax, 11
+        pop rbx
+        cmp rbx, rax
+        sete al
+        movzx rax, al
+        test rax, rax
+        jz L185
+        mov rax, qword [rbp-64]
+        push rax
+        mov rax, qword [rbp-72]
+        pop rbx
+        and rax, rbx
+        mov qword [rbp-64], rax
+        jmp L186
+L185:
+        mov rax, qword [rbp-16]
+        push rax
+        mov rax, 12
+        pop rbx
+        cmp rbx, rax
+        sete al
+        movzx rax, al
+        test rax, rax
+        jz L187
+        mov rax, qword [rbp-64]
+        push rax
+        mov rax, qword [rbp-72]
+        pop rbx
+        or rax, rbx
+        mov qword [rbp-64], rax
+        jmp L188
+L187:
+        mov rax, qword [rbp-64]
+        push rax
+        mov rax, qword [rbp-72]
+        pop rbx
+        xor rax, rbx
+        mov qword [rbp-64], rax
+L188:
+L186:
+L184:
+        mov rax, qword [rbp-48]
+        push rax
+        mov rax, qword [rbp-56]
+        push rax
+        mov rax, 8
+        pop rbx
+        imul rax, rbx
+        pop rbx
+        add rax, rbx
+        push rax
+        mov rax, qword [rbp-64]
+        pop rbx
+        mov qword [rbx], rax
+L181:
+        mov rax, qword [rbp-56]
+        push rax
+        mov rax, 1
+        pop rbx
+        add rax, rbx
+        mov qword [rbp-56], rax
+        jmp L180
+L182:
+        mov rax, 0
+        mov rsp, rbp
+        pop rbp
+        ret
+L178:
+        mov rax, 0
+        mov qword [rbp-40], rax
+        mov rax, qword [rbp-16]
+        push rax
+        mov rax, 2
+        pop rbx
+        cmp rbx, rax
+        sete al
+        movzx rax, al
+        test rax, rax
+        jz L189
+        mov rax, qword [rbp-24]
+        push rax
+        mov rax, qword [rbp-32]
+        pop rbx
+        and rax, rbx
+        mov qword [rbp-40], rax
+        jmp L190
+L189:
+        mov rax, qword [rbp-16]
+        push rax
+        mov rax, 3
+        pop rbx
+        cmp rbx, rax
+        sete al
+        movzx rax, al
+        test rax, rax
+        jz L191
+        mov rax, qword [rbp-24]
+        push rax
+        mov rax, qword [rbp-32]
+        pop rbx
+        or rax, rbx
+        mov qword [rbp-40], rax
+        jmp L192
+L191:
+        mov rax, qword [rbp-16]
+        push rax
+        mov rax, 4
+        pop rbx
+        cmp rbx, rax
+        sete al
+        movzx rax, al
+        test rax, rax
+        jz L193
+        mov rax, qword [rbp-24]
+        push rax
+        mov rax, qword [rbp-32]
+        pop rbx
+        xor rax, rbx
+        mov qword [rbp-40], rax
+        jmp L194
+L193:
+        mov rax, qword [rbp-16]
+        push rax
+        mov rax, 5
+        pop rbx
+        cmp rbx, rax
+        sete al
+        movzx rax, al
+        test rax, rax
+        jz L195
+        mov rax, qword [rbp-24]
+        push rax
+        mov rax, -1
+        pop rbx
+        xor rax, rbx
+        mov qword [rbp-40], rax
+        jmp L196
+L195:
+        mov rax, qword [rbp-16]
+        push rax
+        mov rax, 6
+        pop rbx
+        cmp rbx, rax
+        sete al
+        movzx rax, al
+        test rax, rax
+        jz L197
+        mov rax, qword [rbp-24]
+        push rax
+        mov rax, qword [rbp-32]
+        pop rbx
+        add rax, rbx
+        mov qword [rbp-40], rax
+        jmp L198
+L197:
+        mov rax, qword [rbp-16]
+        push rax
+        mov rax, 7
+        pop rbx
+        cmp rbx, rax
+        sete al
+        movzx rax, al
+        test rax, rax
+        jz L199
+        mov rax, qword [rbp-24]
+        push rax
+        mov rax, qword [rbp-32]
+        pop rbx
+        sub rbx, rax
+        mov rax, rbx
+        mov qword [rbp-40], rax
+        jmp L200
+L199:
+        mov rax, qword [rbp-16]
+        push rax
+        mov rax, 8
+        pop rbx
+        cmp rbx, rax
+        sete al
+        movzx rax, al
+        test rax, rax
+        jz L201
+        mov rax, qword [rbp-24]
+        push rax
+        mov rax, qword [rbp-32]
+        pop rbx
+        cmp rbx, rax
+        setl al
+        movzx rax, al
+        test rax, rax
+        jz L203
+        mov rax, 1
+        mov qword [rbp-40], rax
+L203:
+        jmp L202
+L201:
+        mov rax, qword [rbp-8]
+        push rax
+        mov rax, 24
+        pop rbx
+        add rax, rbx
+        mov rax, qword [rax]
+        mov qword [rbp-40], rax
+        mov rax, qword [rbp-24]
+        push rax
+        mov rax, 0
+        pop rbx
+        cmp rbx, rax
+        setne al
+        movzx rax, al
+        test rax, rax
+        jz L205
+        mov rax, qword [rbp-32]
+        mov qword [rbp-40], rax
+L205:
+L202:
+L200:
+L198:
+L196:
+L194:
+L192:
+L190:
+        mov rax, qword [rbp-8]
+        push rax
+        mov rax, 24
+        pop rbx
+        add rax, rbx
+        push rax
+        mov rax, qword [rbp-40]
+        pop rbx
+        mov qword [rbx], rax
+        mov rax, 0
+        mov rsp, rbp
+        pop rbp
+        ret
+        mov rax, 0
+        mov rsp, rbp
+        pop rbp
+        ret
+f_vt_run:
+        push rbp
+        mov rbp, rsp
+        sub rsp, 72
+        mov rax, qword [rbp+24]
+        push rax
+        call f_vt_check
+        add rsp, 8
+        push rax
+        mov rax, 0
+        pop rbx
+        cmp rbx, rax
+        setne al
+        movzx rax, al
+        test rax, rax
+        jz L207
+        mov rbx, g_VT_REFUSED
+        mov rax, qword [rbx]
+        push rax
+        mov rax, 1
+        pop rbx
+        add rax, rbx
+        mov rbx, g_VT_REFUSED
+        mov qword [rbx], rax
+        mov rax, 0
+        mov rsp, rbp
+        pop rbp
+        ret
+L207:
+        mov rax, qword [rbp+24]
+        push rax
+        call f_tm_whose
+        add rsp, 8
+        mov qword [rbp-8], rax
+        mov rax, qword [rbp+24]
+        push rax
+        mov rax, 8
+        pop rbx
+        add rax, rbx
+        mov rax, qword [rax]
+        mov qword [rbp-16], rax
+        mov rax, 0
+        mov qword [rbp-24], rax
+        mov rax, qword [rbp+16]
+        mov qword [rbp-48], rax
+L209:
+        mov rax, qword [rbp-24]
+        push rax
+        mov rax, qword [rbp-48]
+        pop rbx
+        cmp rbx, rax
+        setl al
+        movzx rax, al
+        test rax, rax
+        jz L211
+        mov rax, 0
+        mov qword [rbp-32], rax
+        mov rax, qword [rbp-16]
+        mov qword [rbp-56], rax
+L212:
+        mov rax, qword [rbp-32]
+        push rax
+        mov rax, qword [rbp-56]
+        pop rbx
+        cmp rbx, rax
+        setl al
+        movzx rax, al
+        test rax, rax
+        jz L214
+        mov rax, qword [rbp+24]
+        push rax
+        mov rax, qword [rbp-32]
+        push rax
+        mov rax, qword [rbp-8]
+        push rax
+        call f_vt_work
+        add rsp, 24
+L213:
+        mov rax, qword [rbp-32]
+        push rax
+        mov rax, 1
+        pop rbx
+        add rax, rbx
+        mov qword [rbp-32], rax
+        jmp L212
+L214:
+        mov rax, 0
+        mov qword [rbp-32], rax
+        mov rax, qword [rbp-16]
+        mov qword [rbp-64], rax
+L215:
+        mov rax, qword [rbp-32]
+        push rax
+        mov rax, qword [rbp-64]
+        pop rbx
+        cmp rbx, rax
+        setl al
+        movzx rax, al
+        test rax, rax
+        jz L217
+        mov rax, qword [rbp+24]
+        push rax
+        mov rax, qword [rbp-32]
+        push rax
+        call f_vt_at
+        add rsp, 16
+        mov qword [rbp-40], rax
+        mov rax, qword [rbp-40]
+        mov rax, qword [rax]
+        push rax
+        mov rax, 10
+        pop rbx
+        cmp rbx, rax
+        sete al
+        movzx rax, al
+        test rax, rax
+        jz L218
+        mov rax, qword [rbp-40]
+        push rax
+        mov rax, 32
+        pop rbx
+        add rax, rbx
+        push rax
+        mov rax, qword [rbp+24]
+        push rax
+        mov rax, qword [rbp-40]
+        push rax
+        mov rax, 8
+        pop rbx
+        add rax, rbx
+        mov rax, qword [rax]
+        push rax
+        call f_vt_get
+        add rsp, 16
+        pop rbx
+        mov qword [rbx], rax
+L218:
+L216:
+        mov rax, qword [rbp-32]
+        push rax
+        mov rax, 1
+        pop rbx
+        add rax, rbx
+        mov qword [rbp-32], rax
+        jmp L215
+L217:
+        mov rax, 0
+        mov qword [rbp-32], rax
+        mov rax, qword [rbp-16]
+        mov qword [rbp-72], rax
+L220:
+        mov rax, qword [rbp-32]
+        push rax
+        mov rax, qword [rbp-72]
+        pop rbx
+        cmp rbx, rax
+        setl al
+        movzx rax, al
+        test rax, rax
+        jz L222
+        mov rax, qword [rbp+24]
+        push rax
+        mov rax, qword [rbp-32]
+        push rax
+        call f_vt_at
+        add rsp, 16
+        mov qword [rbp-40], rax
+        mov rax, qword [rbp-40]
+        mov rax, qword [rax]
+        push rax
+        mov rax, 10
+        pop rbx
+        cmp rbx, rax
+        sete al
+        movzx rax, al
+        test rax, rax
+        jz L223
+        mov rax, qword [rbp-40]
+        push rax
+        mov rax, 24
+        pop rbx
+        add rax, rbx
+        push rax
+        mov rax, qword [rbp-40]
+        push rax
+        mov rax, 32
+        pop rbx
+        add rax, rbx
+        mov rax, qword [rax]
+        pop rbx
+        mov qword [rbx], rax
+L223:
+L221:
+        mov rax, qword [rbp-32]
+        push rax
+        mov rax, 1
+        pop rbx
+        add rax, rbx
+        mov qword [rbp-32], rax
+        jmp L220
+L222:
+        mov rax, qword [rbp+24]
+        push rax
+        mov rax, 16
+        pop rbx
+        add rax, rbx
+        push rax
+        mov rax, qword [rbp+24]
+        push rax
+        mov rax, 16
+        pop rbx
+        add rax, rbx
+        mov rax, qword [rax]
+        push rax
+        mov rax, 1
+        pop rbx
+        add rax, rbx
+        pop rbx
+        mov qword [rbx], rax
+L210:
+        mov rax, qword [rbp-24]
+        push rax
+        mov rax, 1
+        pop rbx
+        add rax, rbx
+        mov qword [rbp-24], rax
+        jmp L209
+L211:
+        mov rax, 1
+        mov rsp, rbp
+        pop rbp
+        ret
+        mov rax, 0
+        mov rsp, rbp
+        pop rbp
+        ret
+f_vt_name:
+        push rbp
+        mov rbp, rsp
+        mov rax, qword [rbp+16]
+        push rax
+        mov rax, 0
+        pop rbx
+        cmp rbx, rax
+        sete al
+        movzx rax, al
+        test rax, rax
+        jz L225
+        mov rax, s_24
+        mov rsp, rbp
+        pop rbp
+        ret
+L225:
+        mov rax, qword [rbp+16]
+        push rax
+        mov rax, 1
+        pop rbx
+        cmp rbx, rax
+        sete al
+        movzx rax, al
+        test rax, rax
+        jz L227
+        mov rax, s_25
+        mov rsp, rbp
+        pop rbp
+        ret
+L227:
+        mov rax, qword [rbp+16]
+        push rax
+        mov rax, 2
+        pop rbx
+        cmp rbx, rax
+        sete al
+        movzx rax, al
+        test rax, rax
+        jz L229
+        mov rax, s_26
+        mov rsp, rbp
+        pop rbp
+        ret
+L229:
+        mov rax, qword [rbp+16]
+        push rax
+        mov rax, 3
+        pop rbx
+        cmp rbx, rax
+        sete al
+        movzx rax, al
+        test rax, rax
+        jz L231
+        mov rax, s_27
+        mov rsp, rbp
+        pop rbp
+        ret
+L231:
+        mov rax, qword [rbp+16]
+        push rax
+        mov rax, 4
+        pop rbx
+        cmp rbx, rax
+        sete al
+        movzx rax, al
+        test rax, rax
+        jz L233
+        mov rax, s_28
+        mov rsp, rbp
+        pop rbp
+        ret
+L233:
+        mov rax, qword [rbp+16]
+        push rax
+        mov rax, 5
+        pop rbx
+        cmp rbx, rax
+        sete al
+        movzx rax, al
+        test rax, rax
+        jz L235
+        mov rax, s_29
+        mov rsp, rbp
+        pop rbp
+        ret
+L235:
+        mov rax, qword [rbp+16]
+        push rax
+        mov rax, 6
+        pop rbx
+        cmp rbx, rax
+        sete al
+        movzx rax, al
+        test rax, rax
+        jz L237
+        mov rax, s_30
+        mov rsp, rbp
+        pop rbp
+        ret
+L237:
+        mov rax, qword [rbp+16]
+        push rax
+        mov rax, 7
+        pop rbx
+        cmp rbx, rax
+        sete al
+        movzx rax, al
+        test rax, rax
+        jz L239
+        mov rax, s_31
+        mov rsp, rbp
+        pop rbp
+        ret
+L239:
+        mov rax, qword [rbp+16]
+        push rax
+        mov rax, 8
+        pop rbx
+        cmp rbx, rax
+        sete al
+        movzx rax, al
+        test rax, rax
+        jz L241
+        mov rax, s_32
+        mov rsp, rbp
+        pop rbp
+        ret
+L241:
+        mov rax, qword [rbp+16]
+        push rax
+        mov rax, 9
+        pop rbx
+        cmp rbx, rax
+        sete al
+        movzx rax, al
+        test rax, rax
+        jz L243
+        mov rax, s_33
+        mov rsp, rbp
+        pop rbp
+        ret
+L243:
+        mov rax, qword [rbp+16]
+        push rax
+        mov rax, 10
+        pop rbx
+        cmp rbx, rax
+        sete al
+        movzx rax, al
+        test rax, rax
+        jz L245
+        mov rax, s_34
+        mov rsp, rbp
+        pop rbp
+        ret
+L245:
+        mov rax, qword [rbp+16]
+        push rax
+        mov rax, 11
+        pop rbx
+        cmp rbx, rax
+        sete al
+        movzx rax, al
+        test rax, rax
+        jz L247
+        mov rax, s_35
+        mov rsp, rbp
+        pop rbp
+        ret
+L247:
+        mov rax, qword [rbp+16]
+        push rax
+        mov rax, 12
+        pop rbx
+        cmp rbx, rax
+        sete al
+        movzx rax, al
+        test rax, rax
+        jz L249
+        mov rax, s_36
+        mov rsp, rbp
+        pop rbp
+        ret
+L249:
+        mov rax, qword [rbp+16]
+        push rax
+        mov rax, 13
+        pop rbx
+        cmp rbx, rax
+        sete al
+        movzx rax, al
+        test rax, rax
+        jz L251
+        mov rax, s_37
+        mov rsp, rbp
+        pop rbp
+        ret
+L251:
+        mov rax, qword [rbp+16]
+        push rax
+        mov rax, 14
+        pop rbx
+        cmp rbx, rax
+        sete al
+        movzx rax, al
+        test rax, rax
+        jz L253
+        mov rax, s_38
+        mov rsp, rbp
+        pop rbp
+        ret
+L253:
+        mov rax, s_39
+        mov rsp, rbp
+        pop rbp
+        ret
+        mov rax, 0
+        mov rsp, rbp
+        pop rbp
+        ret
+f_vt_list:
+        push rbp
+        mov rbp, rsp
+        sub rsp, 40
+        mov rax, qword [rbp+16]
+        push rax
+        mov rax, 8
+        pop rbx
+        add rax, rbx
+        mov rax, qword [rax]
+        mov qword [rbp-8], rax
+        mov rax, 0
+        mov qword [rbp-16], rax
+        mov rax, qword [rbp-8]
+        mov qword [rbp-40], rax
+L255:
+        mov rax, qword [rbp-16]
+        push rax
+        mov rax, qword [rbp-40]
+        pop rbx
+        cmp rbx, rax
+        setl al
+        movzx rax, al
+        test rax, rax
+        jz L257
+        mov rax, qword [rbp+16]
+        push rax
+        mov rax, qword [rbp-16]
+        push rax
+        call f_vt_at
+        add rsp, 16
+        mov qword [rbp-24], rax
+        mov rax, qword [rbp-24]
+        mov rax, qword [rax]
+        mov qword [rbp-32], rax
+        mov rax, s_40
+        push rax
+        call f_tm_puts
+        add rsp, 8
+        mov rax, qword [rbp-16]
+        push rax
+        call f_tm_putn
+        add rsp, 8
+        mov rax, s_4
+        push rax
+        call f_tm_puts
+        add rsp, 8
+        mov rax, qword [rbp-32]
+        push rax
+        call f_vt_name
+        add rsp, 8
+        push rax
+        call f_tm_puts
+        add rsp, 8
+        mov rax, qword [rbp-32]
+        push rax
+        mov rax, 2
+        pop rbx
+        cmp rbx, rax
+        setge al
+        movzx rax, al
+        test rax, rax
+        jz L258
+        mov rax, s_41
+        push rax
+        call f_tm_puts
+        add rsp, 8
+        mov rax, qword [rbp-24]
+        push rax
+        mov rax, 8
+        pop rbx
+        add rax, rbx
+        mov rax, qword [rax]
+        push rax
+        call f_tm_putn
+        add rsp, 8
+        mov rax, qword [rbp-32]
+        push rax
+        mov rax, 5
+        pop rbx
+        cmp rbx, rax
+        setne al
+        movzx rax, al
+        test rax, rax
+        jz L262
+        mov rax, qword [rbp-32]
+        push rax
+        mov rax, 10
+        pop rbx
+        cmp rbx, rax
+        setne al
+        movzx rax, al
+        test rax, rax
+        jz L262
+        mov rax, qword [rbp-32]
+        push rax
+        mov rax, 14
+        pop rbx
+        cmp rbx, rax
+        setne al
+        movzx rax, al
+L262:
+        test rax, rax
+        jz L260
+        mov rax, s_42
+        push rax
+        call f_tm_puts
+        add rsp, 8
+        mov rax, qword [rbp-24]
+        push rax
+        mov rax, 16
+        pop rbx
+        add rax, rbx
+        mov rax, qword [rax]
+        push rax
+        call f_tm_putn
+        add rsp, 8
+L260:
+L258:
+        mov rax, qword [rbp-32]
+        push rax
+        mov rax, 11
+        pop rbx
+        cmp rbx, rax
+        setl al
+        movzx rax, al
+        test rax, rax
+        jz L263
+        mov rax, s_43
+        push rax
+        call f_tm_puts
+        add rsp, 8
+        mov rax, qword [rbp-24]
+        push rax
+        mov rax, 24
+        pop rbx
+        add rax, rbx
+        mov rax, qword [rax]
+        push rax
+        call f_tm_putn
+        add rsp, 8
+L263:
+        call f_tm_nl
+L256:
+        mov rax, qword [rbp-16]
+        push rax
+        mov rax, 1
+        pop rbx
+        add rax, rbx
+        mov qword [rbp-16], rax
+        jmp L255
+L257:
+        mov rax, 0
+        mov rsp, rbp
+        pop rbp
+        ret
+        mov rax, 0
+        mov rsp, rbp
+        pop rbp
+        ret
 f_puts:
         push rbp
         mov rbp, rsp
-L137:
+L265:
         mov rax, qword [rbp+16]
         movzx rax, byte [rax]
         push rax
@@ -2419,7 +4067,7 @@ L137:
         setne al
         movzx rax, al
         test rax, rax
-        jz L138
+        jz L266
         mov rax, qword [rbp+16]
         movzx rax, byte [rax]
         call rt_putc
@@ -2429,8 +4077,8 @@ L137:
         pop rbx
         add rax, rbx
         mov qword [rbp+16], rax
-        jmp L137
-L138:
+        jmp L265
+L266:
         mov rax, 0
         mov rsp, rbp
         pop rbp
@@ -2469,13 +4117,13 @@ f_putn:
         setl al
         movzx rax, al
         test rax, rax
-        jz L139
+        jz L267
         mov rax, 45
         call rt_putc
         mov rax, qword [rbp+16]
         neg rax
         mov qword [rbp+16], rax
-L139:
+L267:
         mov rax, qword [rbp+16]
         push rax
         mov rax, 10
@@ -2484,7 +4132,7 @@ L139:
         setge al
         movzx rax, al
         test rax, rax
-        jz L141
+        jz L269
         mov rax, qword [rbp+16]
         push rax
         mov rax, 10
@@ -2495,7 +4143,7 @@ L139:
         push rax
         call f_putn
         add rsp, 8
-L141:
+L269:
         mov rax, 48
         push rax
         mov rax, qword [rbp+16]
@@ -2516,7 +4164,7 @@ L141:
 f_same:
         push rbp
         mov rbp, rsp
-L143:
+L271:
         mov rax, qword [rbp+24]
         movzx rax, byte [rax]
         push rax
@@ -2526,7 +4174,7 @@ L143:
         setne al
         movzx rax, al
         test rax, rax
-        jz L145
+        jz L273
         mov rax, qword [rbp+24]
         movzx rax, byte [rax]
         push rax
@@ -2536,9 +4184,9 @@ L143:
         cmp rbx, rax
         sete al
         movzx rax, al
-L145:
+L273:
         test rax, rax
-        jz L144
+        jz L272
         mov rax, qword [rbp+24]
         push rax
         mov rax, 1
@@ -2551,8 +4199,8 @@ L145:
         pop rbx
         add rax, rbx
         mov qword [rbp+16], rax
-        jmp L143
-L144:
+        jmp L271
+L272:
         mov rax, qword [rbp+24]
         movzx rax, byte [rax]
         push rax
@@ -2575,7 +4223,7 @@ f_length:
         sub rsp, 8
         mov rax, 0
         mov qword [rbp-8], rax
-L146:
+L274:
         mov rax, qword [rbp+16]
         push rax
         mov rax, qword [rbp-8]
@@ -2589,15 +4237,15 @@ L146:
         setne al
         movzx rax, al
         test rax, rax
-        jz L147
+        jz L275
         mov rax, qword [rbp-8]
         push rax
         mov rax, 1
         pop rbx
         add rax, rbx
         mov qword [rbp-8], rax
-        jmp L146
-L147:
+        jmp L274
+L275:
         mov rax, qword [rbp-8]
         mov rsp, rbp
         pop rbp
@@ -2621,7 +4269,7 @@ f_pad:
         mov qword [rbp-8], rax
         mov rax, qword [rbp+16]
         mov qword [rbp-16], rax
-L148:
+L276:
         mov rax, qword [rbp-8]
         push rax
         mov rax, qword [rbp-16]
@@ -2630,18 +4278,18 @@ L148:
         setl al
         movzx rax, al
         test rax, rax
-        jz L150
+        jz L278
         mov rax, 32
         call rt_putc
-L149:
+L277:
         mov rax, qword [rbp-8]
         push rax
         mov rax, 1
         pop rbx
         add rax, rbx
         mov qword [rbp-8], rax
-        jmp L148
-L150:
+        jmp L276
+L278:
         mov rax, 0
         mov rsp, rbp
         pop rbp
@@ -2659,12 +4307,12 @@ f_put:
         setge al
         movzx rax, al
         test rax, rax
-        jz L151
+        jz L279
         mov rax, 0
         mov rsp, rbp
         pop rbp
         ret
-L151:
+L279:
         mov rax, b_CAB
         push rax
         mov rbx, g_COUNT
@@ -2746,7 +4394,7 @@ f_find:
         mov rbx, g_COUNT
         mov rax, qword [rbx]
         mov qword [rbp-24], rax
-L153:
+L281:
         mov rax, qword [rbp-8]
         push rax
         mov rax, qword [rbp-24]
@@ -2755,7 +4403,7 @@ L153:
         setl al
         movzx rax, al
         test rax, rax
-        jz L155
+        jz L283
         mov rax, b_CAB
         push rax
         mov rax, qword [rbp-8]
@@ -2778,21 +4426,21 @@ L153:
         call f_same
         add rsp, 16
         test rax, rax
-        jz L156
+        jz L284
         mov rax, qword [rbp-16]
         mov rsp, rbp
         pop rbp
         ret
-L156:
-L154:
+L284:
+L282:
         mov rax, qword [rbp-8]
         push rax
         mov rax, 1
         pop rbx
         add rax, rbx
         mov qword [rbp-8], rax
-        jmp L153
-L155:
+        jmp L281
+L283:
         mov rax, 0
         mov rsp, rbp
         pop rbp
@@ -2820,13 +4468,13 @@ f_run:
         sete al
         movzx rax, al
         test rax, rax
-        jz L158
+        jz L286
         mov rax, qword [rbp+24]
         mov rax, qword [rax]
         push rax
         call f_puts
         add rsp, 8
-        mov rax, s_24
+        mov rax, s_44
         push rax
         call f_say
         add rsp, 8
@@ -2834,7 +4482,7 @@ f_run:
         mov rsp, rbp
         pop rbp
         ret
-L158:
+L286:
         mov rax, qword [rbp+16]
         push rax
         mov rax, qword [rbp-8]
@@ -2850,7 +4498,7 @@ L158:
 f_hello:
         push rbp
         mov rbp, rsp
-        mov rax, s_25
+        mov rax, s_45
         push rax
         call f_puts
         add rsp, 8
@@ -2874,7 +4522,7 @@ f_primes:
         push rbp
         mov rbp, rsp
         sub rsp, 32
-        mov rax, s_26
+        mov rax, s_46
         push rax
         call f_puts
         add rsp, 8
@@ -2882,7 +4530,7 @@ f_primes:
         mov qword [rbp-8], rax
         mov rax, 100
         mov qword [rbp-32], rax
-L160:
+L288:
         mov rax, qword [rbp-8]
         push rax
         mov rax, qword [rbp-32]
@@ -2891,12 +4539,12 @@ L160:
         setl al
         movzx rax, al
         test rax, rax
-        jz L162
+        jz L290
         mov rax, 2
         mov qword [rbp-16], rax
         mov rax, 1
         mov qword [rbp-24], rax
-L163:
+L291:
         mov rax, qword [rbp-16]
         push rax
         mov rax, qword [rbp-16]
@@ -2909,7 +4557,7 @@ L163:
         setle al
         movzx rax, al
         test rax, rax
-        jz L164
+        jz L292
         mov rax, qword [rbp-8]
         push rax
         mov rax, qword [rbp-16]
@@ -2925,38 +4573,38 @@ L163:
         sete al
         movzx rax, al
         test rax, rax
-        jz L165
+        jz L293
         mov rax, 0
         mov qword [rbp-24], rax
-        jmp L164
-L165:
+        jmp L292
+L293:
         mov rax, qword [rbp-16]
         push rax
         mov rax, 1
         pop rbx
         add rax, rbx
         mov qword [rbp-16], rax
-        jmp L163
-L164:
+        jmp L291
+L292:
         mov rax, qword [rbp-24]
         test rax, rax
-        jz L167
+        jz L295
         mov rax, 32
         call rt_putc
         mov rax, qword [rbp-8]
         push rax
         call f_putn
         add rsp, 8
-L167:
-L161:
+L295:
+L289:
         mov rax, qword [rbp-8]
         push rax
         mov rax, 1
         pop rbx
         add rax, rbx
         mov qword [rbp-8], rax
-        jmp L160
-L162:
+        jmp L288
+L290:
         call f_nl
         mov rax, 0
         mov rsp, rbp
@@ -2970,7 +4618,7 @@ f_fib:
         push rbp
         mov rbp, rsp
         sub rsp, 40
-        mov rax, s_27
+        mov rax, s_47
         push rax
         call f_puts
         add rsp, 8
@@ -2982,7 +4630,7 @@ f_fib:
         mov qword [rbp-24], rax
         mov rax, 23
         mov qword [rbp-40], rax
-L169:
+L297:
         mov rax, qword [rbp-24]
         push rax
         mov rax, qword [rbp-40]
@@ -2991,7 +4639,7 @@ L169:
         setl al
         movzx rax, al
         test rax, rax
-        jz L171
+        jz L299
         mov rax, 32
         call rt_putc
         mov rax, qword [rbp-16]
@@ -3008,15 +4656,15 @@ L169:
         mov qword [rbp-8], rax
         mov rax, qword [rbp-32]
         mov qword [rbp-16], rax
-L170:
+L298:
         mov rax, qword [rbp-24]
         push rax
         mov rax, 1
         pop rbx
         add rax, rbx
         mov qword [rbp-24], rax
-        jmp L169
-L171:
+        jmp L297
+L299:
         call f_nl
         mov rax, 0
         mov rsp, rbp
@@ -3036,7 +4684,7 @@ f_total:
         mov qword [rbp-16], rax
         mov rax, 101
         mov qword [rbp-24], rax
-L172:
+L300:
         mov rax, qword [rbp-16]
         push rax
         mov rax, qword [rbp-24]
@@ -3045,23 +4693,23 @@ L172:
         setl al
         movzx rax, al
         test rax, rax
-        jz L174
+        jz L302
         mov rax, qword [rbp-8]
         push rax
         mov rax, qword [rbp-16]
         pop rbx
         add rax, rbx
         mov qword [rbp-8], rax
-L173:
+L301:
         mov rax, qword [rbp-16]
         push rax
         mov rax, 1
         pop rbx
         add rax, rbx
         mov qword [rbp-16], rax
-        jmp L172
-L174:
-        mov rax, s_28
+        jmp L300
+L302:
+        mov rax, s_48
         push rax
         call f_puts
         add rsp, 8
@@ -3089,12 +4737,12 @@ f_move:
         sete al
         movzx rax, al
         test rax, rax
-        jz L175
+        jz L303
         mov rax, 0
         mov rsp, rbp
         pop rbp
         ret
-L175:
+L303:
         mov rax, qword [rbp+40]
         push rax
         mov rax, 1
@@ -3157,7 +4805,7 @@ f_hanoi:
         push rax
         call f_move
         add rsp, 32
-        mov rax, s_29
+        mov rax, s_49
         push rax
         call f_puts
         add rsp, 8
@@ -3166,7 +4814,7 @@ f_hanoi:
         push rax
         call f_putn
         add rsp, 8
-        mov rax, s_30
+        mov rax, s_50
         push rax
         call f_say
         add rsp, 8
@@ -3191,10 +4839,10 @@ f_sort:
         sete al
         movzx rax, al
         test rax, rax
-        jz L177
-        mov rax, s_31
+        jz L305
+        mov rax, s_51
         mov qword [rbp+16], rax
-L177:
+L305:
         mov rax, qword [rbp+16]
         push rax
         call f_length
@@ -3208,15 +4856,15 @@ L177:
         setg al
         movzx rax, al
         test rax, rax
-        jz L179
+        jz L307
         mov rax, 31
         mov qword [rbp-8], rax
-L179:
+L307:
         mov rax, 0
         mov qword [rbp-16], rax
         mov rax, qword [rbp-8]
         mov qword [rbp-40], rax
-L181:
+L309:
         mov rax, qword [rbp-16]
         push rax
         mov rax, qword [rbp-40]
@@ -3225,7 +4873,7 @@ L181:
         setl al
         movzx rax, al
         test rax, rax
-        jz L183
+        jz L311
         mov rax, b_WORK
         push rax
         mov rax, qword [rbp-16]
@@ -3240,15 +4888,15 @@ L181:
         movzx rax, byte [rax]
         pop rbx
         mov byte [rbx], al
-L182:
+L310:
         mov rax, qword [rbp-16]
         push rax
         mov rax, 1
         pop rbx
         add rax, rbx
         mov qword [rbp-16], rax
-        jmp L181
-L183:
+        jmp L309
+L311:
         mov rax, b_WORK
         push rax
         mov rax, qword [rbp-8]
@@ -3262,7 +4910,7 @@ L183:
         mov qword [rbp-16], rax
         mov rax, qword [rbp-8]
         mov qword [rbp-48], rax
-L184:
+L312:
         mov rax, qword [rbp-16]
         push rax
         mov rax, qword [rbp-48]
@@ -3271,7 +4919,7 @@ L184:
         setl al
         movzx rax, al
         test rax, rax
-        jz L186
+        jz L314
         mov rax, 0
         mov qword [rbp-24], rax
         mov rax, qword [rbp-8]
@@ -3286,7 +4934,7 @@ L184:
         sub rbx, rax
         mov rax, rbx
         mov qword [rbp-56], rax
-L187:
+L315:
         mov rax, qword [rbp-24]
         push rax
         mov rax, qword [rbp-56]
@@ -3295,7 +4943,7 @@ L187:
         setl al
         movzx rax, al
         test rax, rax
-        jz L189
+        jz L317
         mov rax, b_WORK
         push rax
         mov rax, qword [rbp-24]
@@ -3318,7 +4966,7 @@ L187:
         setg al
         movzx rax, al
         test rax, rax
-        jz L190
+        jz L318
         mov rax, b_WORK
         push rax
         mov rax, qword [rbp-24]
@@ -3357,26 +5005,26 @@ L187:
         mov rax, qword [rbp-32]
         pop rbx
         mov byte [rbx], al
-L190:
-L188:
+L318:
+L316:
         mov rax, qword [rbp-24]
         push rax
         mov rax, 1
         pop rbx
         add rax, rbx
         mov qword [rbp-24], rax
-        jmp L187
-L189:
-L185:
+        jmp L315
+L317:
+L313:
         mov rax, qword [rbp-16]
         push rax
         mov rax, 1
         pop rbx
         add rax, rbx
         mov qword [rbp-16], rax
-        jmp L184
-L186:
-        mov rax, s_32
+        jmp L312
+L314:
+        mov rax, s_52
         push rax
         call f_puts
         add rsp, 8
@@ -3384,7 +5032,7 @@ L186:
         push rax
         call f_puts
         add rsp, 8
-        mov rax, s_33
+        mov rax, s_53
         push rax
         call f_say
         add rsp, 8
@@ -3408,7 +5056,7 @@ f_bits:
         mov qword [rbp-24], rax
         mov rax, 0x7530
         mov qword [rbp-32], rax
-        mov rax, s_34
+        mov rax, s_54
         push rax
         call f_puts
         add rsp, 8
@@ -3416,7 +5064,7 @@ f_bits:
         push rax
         call f_putn
         add rsp, 8
-        mov rax, s_35
+        mov rax, s_55
         push rax
         call f_puts
         add rsp, 8
@@ -3428,7 +5076,7 @@ f_bits:
         push rax
         call f_putn
         add rsp, 8
-        mov rax, s_36
+        mov rax, s_56
         push rax
         call f_puts
         add rsp, 8
@@ -3442,7 +5090,7 @@ f_bits:
         push rax
         call f_putn
         add rsp, 8
-        mov rax, s_37
+        mov rax, s_57
         push rax
         call f_puts
         add rsp, 8
@@ -3461,7 +5109,7 @@ f_bits:
         push rax
         call f_putn
         add rsp, 8
-        mov rax, s_38
+        mov rax, s_58
         push rax
         call f_puts
         add rsp, 8
@@ -3475,7 +5123,7 @@ f_bits:
         push rax
         call f_putn
         add rsp, 8
-        mov rax, s_39
+        mov rax, s_59
         push rax
         call f_puts
         add rsp, 8
@@ -3490,7 +5138,7 @@ f_bits:
         push rax
         call f_putn
         add rsp, 8
-        mov rax, s_40
+        mov rax, s_60
         push rax
         call f_puts
         add rsp, 8
@@ -3502,7 +5150,7 @@ f_bits:
         push rax
         call f_putn
         add rsp, 8
-        mov rax, s_41
+        mov rax, s_61
         push rax
         call f_puts
         add rsp, 8
@@ -3551,8 +5199,8 @@ f_room:
         sete al
         movzx rax, al
         test rax, rax
-        jz L192
-        mov rax, s_42
+        jz L320
+        mov rax, s_62
         push rax
         call f_say
         add rsp, 8
@@ -3560,7 +5208,7 @@ f_room:
         mov rsp, rbp
         pop rbp
         ret
-L192:
+L320:
         call f_tm_largest
         mov qword [rbp-8], rax
         mov rax, 0
@@ -3573,7 +5221,7 @@ L192:
         setne al
         movzx rax, al
         test rax, rax
-        jz L194
+        jz L322
         mov rax, qword [rbp-8]
         push rax
         call f_tm_holds
@@ -3591,15 +5239,15 @@ L192:
         setl al
         movzx rax, al
         test rax, rax
-        jz L196
+        jz L324
         mov rbx, g_OWNER
         mov rax, qword [rbx]
         push rax
         call f_tm_may
         add rsp, 8
         mov qword [rbp-16], rax
-L196:
-L194:
+L324:
+L322:
         mov rax, qword [rbp-16]
         push rax
         mov rax, 64
@@ -3608,8 +5256,8 @@ L194:
         setl al
         movzx rax, al
         test rax, rax
-        jz L198
-        mov rax, s_43
+        jz L326
+        mov rax, s_63
         push rax
         call f_say
         add rsp, 8
@@ -3617,8 +5265,8 @@ L194:
         mov rsp, rbp
         pop rbp
         ret
-L198:
-        mov rax, s_44
+L326:
+        mov rax, s_64
         push rax
         call f_puts
         add rsp, 8
@@ -3629,7 +5277,7 @@ L198:
         push rax
         call f_putn
         add rsp, 8
-        mov rax, s_45
+        mov rax, s_65
         push rax
         call f_puts
         add rsp, 8
@@ -3637,7 +5285,7 @@ L198:
         push rax
         call f_putn
         add rsp, 8
-        mov rax, s_46
+        mov rax, s_66
         push rax
         call f_say
         add rsp, 8
@@ -3657,7 +5305,7 @@ f_hexin:
         mov qword [rbp-8], rax
         mov rax, 0
         mov qword [rbp-16], rax
-L200:
+L328:
         mov rax, qword [rbp-16]
         push rax
         mov rax, 2
@@ -3666,7 +5314,7 @@ L200:
         setl al
         movzx rax, al
         test rax, rax
-        jz L201
+        jz L329
         call rt_getc
         mov qword [rbp-24], rax
         mov rax, qword [rbp-24]
@@ -3677,9 +5325,9 @@ L200:
         setl al
         movzx rax, al
         test rax, rax
-        jz L202
-        jmp L200
-L202:
+        jz L330
+        jmp L328
+L330:
         mov rax, -1
         mov qword [rbp-32], rax
         mov rax, qword [rbp-24]
@@ -3690,7 +5338,7 @@ L202:
         setge al
         movzx rax, al
         test rax, rax
-        jz L206
+        jz L334
         mov rax, qword [rbp-24]
         push rax
         mov rax, 57
@@ -3698,9 +5346,9 @@ L202:
         cmp rbx, rax
         setle al
         movzx rax, al
-L206:
+L334:
         test rax, rax
-        jz L204
+        jz L332
         mov rax, qword [rbp-24]
         push rax
         mov rax, 48
@@ -3708,8 +5356,8 @@ L206:
         sub rbx, rax
         mov rax, rbx
         mov qword [rbp-32], rax
-        jmp L205
-L204:
+        jmp L333
+L332:
         mov rax, qword [rbp-24]
         push rax
         mov rax, 97
@@ -3718,7 +5366,7 @@ L204:
         setge al
         movzx rax, al
         test rax, rax
-        jz L209
+        jz L337
         mov rax, qword [rbp-24]
         push rax
         mov rax, 102
@@ -3726,9 +5374,9 @@ L204:
         cmp rbx, rax
         setle al
         movzx rax, al
-L209:
+L337:
         test rax, rax
-        jz L207
+        jz L335
         mov rax, qword [rbp-24]
         push rax
         mov rax, 87
@@ -3736,8 +5384,8 @@ L209:
         sub rbx, rax
         mov rax, rbx
         mov qword [rbp-32], rax
-        jmp L208
-L207:
+        jmp L336
+L335:
         mov rax, qword [rbp-24]
         push rax
         mov rax, 65
@@ -3746,7 +5394,7 @@ L207:
         setge al
         movzx rax, al
         test rax, rax
-        jz L212
+        jz L340
         mov rax, qword [rbp-24]
         push rax
         mov rax, 70
@@ -3754,9 +5402,9 @@ L207:
         cmp rbx, rax
         setle al
         movzx rax, al
-L212:
+L340:
         test rax, rax
-        jz L210
+        jz L338
         mov rax, qword [rbp-24]
         push rax
         mov rax, 55
@@ -3764,8 +5412,8 @@ L212:
         sub rbx, rax
         mov rax, rbx
         mov qword [rbp-32], rax
-        jmp L211
-L210:
+        jmp L339
+L338:
         mov rax, qword [rbp-24]
         push rax
         mov rax, 46
@@ -3774,15 +5422,15 @@ L210:
         sete al
         movzx rax, al
         test rax, rax
-        jz L213
+        jz L341
         mov rax, -1
         mov rsp, rbp
         pop rbp
         ret
-L213:
-L211:
-L208:
-L205:
+L341:
+L339:
+L336:
+L333:
         mov rax, qword [rbp-32]
         push rax
         mov rax, 0
@@ -3791,7 +5439,7 @@ L205:
         setge al
         movzx rax, al
         test rax, rax
-        jz L215
+        jz L343
         mov rax, qword [rbp-8]
         push rax
         mov rax, 16
@@ -3808,9 +5456,9 @@ L205:
         pop rbx
         add rax, rbx
         mov qword [rbp-16], rax
-L215:
-        jmp L200
-L201:
+L343:
+        jmp L328
+L329:
         mov rax, qword [rbp-8]
         mov rsp, rbp
         pop rbp
@@ -3832,21 +5480,21 @@ f_load:
         sete al
         movzx rax, al
         test rax, rax
-        jz L217
+        jz L345
         call f_room
         mov rsp, rbp
         pop rbp
         ret
-L217:
+L345:
         mov rax, 72
         mov qword [rbp-8], rax
-        mov rax, s_47
+        mov rax, s_67
         push rax
         call f_say
         add rsp, 8
         mov rax, 0
         mov qword [rbp-16], rax
-L219:
+L347:
         mov rax, qword [rbp-16]
         push rax
         mov rax, qword [rbp-8]
@@ -3855,7 +5503,7 @@ L219:
         setl al
         movzx rax, al
         test rax, rax
-        jz L220
+        jz L348
         call f_hexin
         mov qword [rbp-56], rax
         mov rax, qword [rbp-56]
@@ -3866,8 +5514,8 @@ L219:
         setl al
         movzx rax, al
         test rax, rax
-        jz L221
-        mov rax, s_48
+        jz L349
+        mov rax, s_68
         push rax
         call f_say
         add rsp, 8
@@ -3875,7 +5523,7 @@ L219:
         mov rsp, rbp
         pop rbp
         ret
-L221:
+L349:
         mov rax, b_HEADBUF
         push rax
         mov rax, qword [rbp-16]
@@ -3891,8 +5539,8 @@ L221:
         pop rbx
         add rax, rbx
         mov qword [rbp-16], rax
-        jmp L219
-L220:
+        jmp L347
+L348:
         mov rax, b_HEADBUF
         push rax
         mov rax, 8
@@ -3924,7 +5572,7 @@ L220:
         sete al
         movzx rax, al
         test rax, rax
-        jz L223
+        jz L351
         mov rax, b_HEADBUF
         push rax
         mov rax, 1
@@ -3938,7 +5586,7 @@ L220:
         sete al
         movzx rax, al
         test rax, rax
-        jz L223
+        jz L351
         mov rax, b_HEADBUF
         push rax
         mov rax, 2
@@ -3952,7 +5600,7 @@ L220:
         sete al
         movzx rax, al
         test rax, rax
-        jz L223
+        jz L351
         mov rax, b_HEADBUF
         push rax
         mov rax, 3
@@ -3965,11 +5613,11 @@ L220:
         cmp rbx, rax
         sete al
         movzx rax, al
-L223:
+L351:
         mov qword [rbp-40], rax
         mov rax, qword [rbp-40]
         test rax, rax
-        jz L224
+        jz L352
         mov rax, b_HEADBUF
         push rax
         mov rax, 4
@@ -3983,7 +5631,7 @@ L223:
         sete al
         movzx rax, al
         test rax, rax
-        jz L224
+        jz L352
         mov rax, qword [rbp-24]
         push rax
         mov rax, qword [rbp-8]
@@ -3992,7 +5640,7 @@ L223:
         setge al
         movzx rax, al
         test rax, rax
-        jz L224
+        jz L352
         mov rax, qword [rbp-32]
         push rax
         mov rax, qword [rbp-24]
@@ -4001,7 +5649,7 @@ L223:
         setge al
         movzx rax, al
         test rax, rax
-        jz L224
+        jz L352
         mov rbx, g_COUNT
         mov rax, qword [rbx]
         push rax
@@ -4010,13 +5658,13 @@ L223:
         cmp rbx, rax
         setl al
         movzx rax, al
-L224:
+L352:
         mov qword [rbp-40], rax
         mov rax, 0
         mov qword [rbp-48], rax
         mov rax, qword [rbp-40]
         test rax, rax
-        jz L225
+        jz L353
         mov rbx, g_OWNER
         mov rax, qword [rbx]
         push rax
@@ -4036,7 +5684,7 @@ L224:
         call f_tm_give
         add rsp, 40
         mov qword [rbp-48], rax
-L225:
+L353:
         mov rax, qword [rbp-48]
         push rax
         mov rax, 0
@@ -4045,12 +5693,12 @@ L225:
         setne al
         movzx rax, al
         test rax, rax
-        jz L227
+        jz L355
         mov rax, 0
         mov qword [rbp-64], rax
         mov rax, qword [rbp-8]
         mov qword [rbp-72], rax
-L229:
+L357:
         mov rax, qword [rbp-64]
         push rax
         mov rax, qword [rbp-72]
@@ -4059,7 +5707,7 @@ L229:
         setl al
         movzx rax, al
         test rax, rax
-        jz L231
+        jz L359
         mov rax, qword [rbp-48]
         push rax
         mov rax, qword [rbp-64]
@@ -4074,17 +5722,17 @@ L229:
         movzx rax, byte [rax]
         pop rbx
         mov byte [rbx], al
-L230:
+L358:
         mov rax, qword [rbp-64]
         push rax
         mov rax, 1
         pop rbx
         add rax, rbx
         mov qword [rbp-64], rax
-        jmp L229
-L231:
-L227:
-L232:
+        jmp L357
+L359:
+L355:
+L360:
         call f_hexin
         mov qword [rbp-56], rax
         mov rax, qword [rbp-56]
@@ -4095,9 +5743,9 @@ L232:
         setl al
         movzx rax, al
         test rax, rax
-        jz L234
-        jmp L233
-L234:
+        jz L362
+        jmp L361
+L362:
         mov rax, qword [rbp-48]
         push rax
         mov rax, 0
@@ -4106,7 +5754,7 @@ L234:
         setne al
         movzx rax, al
         test rax, rax
-        jz L238
+        jz L366
         mov rax, qword [rbp-16]
         push rax
         mov rax, qword [rbp-24]
@@ -4114,9 +5762,9 @@ L234:
         cmp rbx, rax
         setl al
         movzx rax, al
-L238:
+L366:
         test rax, rax
-        jz L236
+        jz L364
         mov rax, qword [rbp-48]
         push rax
         mov rax, qword [rbp-16]
@@ -4126,15 +5774,15 @@ L238:
         mov rax, qword [rbp-56]
         pop rbx
         mov byte [rbx], al
-L236:
+L364:
         mov rax, qword [rbp-16]
         push rax
         mov rax, 1
         pop rbx
         add rax, rbx
         mov qword [rbp-16], rax
-        jmp L232
-L233:
+        jmp L360
+L361:
         mov rax, qword [rbp-48]
         push rax
         mov rax, 0
@@ -4143,7 +5791,7 @@ L233:
         sete al
         movzx rax, al
         test rax, rax
-        jnz L241
+        jnz L369
         mov rax, qword [rbp-16]
         push rax
         mov rax, qword [rbp-24]
@@ -4151,9 +5799,9 @@ L233:
         cmp rbx, rax
         setne al
         movzx rax, al
-L241:
+L369:
         test rax, rax
-        jz L239
+        jz L367
         mov rax, qword [rbp-48]
         push rax
         mov rax, 0
@@ -4162,13 +5810,13 @@ L241:
         setne al
         movzx rax, al
         test rax, rax
-        jz L242
+        jz L370
         mov rax, qword [rbp-48]
         push rax
         call f_tm_take
         add rsp, 8
-L242:
-        mov rax, s_49
+L370:
+        mov rax, s_69
         push rax
         call f_say
         add rsp, 8
@@ -4176,7 +5824,7 @@ L242:
         mov rsp, rbp
         pop rbp
         ret
-L239:
+L367:
         mov rax, qword [rbp-48]
         push rax
         call f_tm_lock
@@ -4246,7 +5894,7 @@ L239:
         add rax, rbx
         mov rbx, g_OWNER
         mov qword [rbx], rax
-        mov rax, s_50
+        mov rax, s_70
         push rax
         call f_puts
         add rsp, 8
@@ -4263,7 +5911,7 @@ L239:
         push rax
         call f_puts
         add rsp, 8
-        mov rax, s_51
+        mov rax, s_71
         push rax
         call f_puts
         add rsp, 8
@@ -4271,7 +5919,7 @@ L239:
         push rax
         call f_putn
         add rsp, 8
-        mov rax, s_52
+        mov rax, s_72
         push rax
         call f_say
         add rsp, 8
@@ -4300,8 +5948,8 @@ f_drop:
         sete al
         movzx rax, al
         test rax, rax
-        jz L244
-        mov rax, s_53
+        jz L372
+        mov rax, s_73
         push rax
         call f_say
         add rsp, 8
@@ -4309,7 +5957,7 @@ f_drop:
         mov rsp, rbp
         pop rbp
         ret
-L244:
+L372:
         mov rax, 0
         mov qword [rbp-16], rax
         mov rax, qword [rbp-8]
@@ -4325,7 +5973,7 @@ L244:
         setne al
         movzx rax, al
         test rax, rax
-        jz L246
+        jz L374
         mov rax, qword [rbp-8]
         push rax
         mov rax, 32
@@ -4336,7 +5984,7 @@ L244:
         call f_tm_whose
         add rsp, 8
         mov qword [rbp-16], rax
-L246:
+L374:
         mov rax, qword [rbp-16]
         push rax
         mov rax, 2
@@ -4345,8 +5993,8 @@ L246:
         setl al
         movzx rax, al
         test rax, rax
-        jz L248
-        mov rax, s_54
+        jz L376
+        mov rax, s_74
         push rax
         call f_say
         add rsp, 8
@@ -4354,7 +6002,7 @@ L246:
         mov rsp, rbp
         pop rbp
         ret
-L248:
+L376:
         mov rax, qword [rbp-16]
         push rax
         call f_tm_leave
@@ -4379,7 +6027,7 @@ L248:
         pop rbx
         add rax, rbx
         mov qword [rbp-24], rax
-L250:
+L378:
         mov rax, qword [rbp-8]
         push rax
         mov rax, qword [rbp-24]
@@ -4388,12 +6036,12 @@ L250:
         setne al
         movzx rax, al
         test rax, rax
-        jz L251
+        jz L379
         mov rax, 0
         mov qword [rbp-32], rax
         mov rax, 5
         mov qword [rbp-40], rax
-L252:
+L380:
         mov rax, qword [rbp-32]
         push rax
         mov rax, qword [rbp-40]
@@ -4402,7 +6050,7 @@ L252:
         setl al
         movzx rax, al
         test rax, rax
-        jz L254
+        jz L382
         mov rax, qword [rbp-8]
         push rax
         mov rax, qword [rbp-32]
@@ -4429,23 +6077,23 @@ L252:
         mov rax, qword [rax]
         pop rbx
         mov qword [rbx], rax
-L253:
+L381:
         mov rax, qword [rbp-32]
         push rax
         mov rax, 1
         pop rbx
         add rax, rbx
         mov qword [rbp-32], rax
-        jmp L252
-L254:
+        jmp L380
+L382:
         mov rax, qword [rbp-8]
         push rax
         mov rax, 40
         pop rbx
         add rax, rbx
         mov qword [rbp-8], rax
-        jmp L250
-L251:
+        jmp L378
+L379:
         mov rbx, g_COUNT
         mov rax, qword [rbx]
         push rax
@@ -4455,7 +6103,7 @@ L251:
         mov rax, rbx
         mov rbx, g_COUNT
         mov qword [rbx], rax
-        mov rax, s_55
+        mov rax, s_75
         push rax
         call f_say
         add rsp, 8
@@ -4480,8 +6128,8 @@ f_trial:
         sete al
         movzx rax, al
         test rax, rax
-        jz L255
-        mov rax, s_56
+        jz L383
+        mov rax, s_76
         push rax
         call f_say
         add rsp, 8
@@ -4489,7 +6137,7 @@ f_trial:
         mov rsp, rbp
         pop rbp
         ret
-L255:
+L383:
         mov rax, 7
         push rax
         mov rax, 100
@@ -4529,12 +6177,12 @@ L255:
         call f_tm_give
         add rsp, 40
         mov qword [rbp-24], rax
-        mov rax, s_57
+        mov rax, s_77
         push rax
         call f_say
         add rsp, 8
         call f_tm_list
-        mov rax, s_58
+        mov rax, s_78
         push rax
         call f_puts
         add rsp, 8
@@ -4549,7 +6197,7 @@ L255:
         push rax
         call f_putn
         add rsp, 8
-        mov rax, s_59
+        mov rax, s_79
         push rax
         call f_puts
         add rsp, 8
@@ -4566,11 +6214,11 @@ L255:
         push rax
         call f_putn
         add rsp, 8
-        mov rax, s_60
+        mov rax, s_80
         push rax
         call f_say
         add rsp, 8
-        mov rax, s_61
+        mov rax, s_81
         push rax
         call f_puts
         add rsp, 8
@@ -4593,19 +6241,19 @@ L255:
         sete al
         movzx rax, al
         test rax, rax
-        jz L257
-        mov rax, s_62
+        jz L385
+        mov rax, s_82
         push rax
         call f_say
         add rsp, 8
-        jmp L258
-L257:
-        mov rax, s_63
+        jmp L386
+L385:
+        mov rax, s_83
         push rax
         call f_say
         add rsp, 8
-L258:
-        mov rax, s_64
+L386:
+        mov rax, s_84
         push rax
         call f_puts
         add rsp, 8
@@ -4616,11 +6264,11 @@ L258:
         push rax
         call f_putn
         add rsp, 8
-        mov rax, s_65
+        mov rax, s_85
         push rax
         call f_say
         add rsp, 8
-        mov rax, s_66
+        mov rax, s_86
         push rax
         call f_say
         add rsp, 8
@@ -4668,7 +6316,7 @@ L258:
         push rax
         call f_putn
         add rsp, 8
-        mov rax, s_67
+        mov rax, s_87
         push rax
         call f_say
         add rsp, 8
@@ -4690,7 +6338,7 @@ L258:
         push rax
         call f_tm_leave
         add rsp, 8
-        mov rax, s_68
+        mov rax, s_88
         push rax
         call f_puts
         add rsp, 8
@@ -4698,11 +6346,738 @@ L258:
         push rax
         call f_putn
         add rsp, 8
-        mov rax, s_69
+        mov rax, s_89
         push rax
         call f_say
         add rsp, 8
         call f_tm_list
+        mov rax, 0
+        mov rsp, rbp
+        pop rbp
+        ret
+        mov rax, 0
+        mov rsp, rbp
+        pop rbp
+        ret
+f_circuits:
+        push rbp
+        mov rbp, rsp
+        sub rsp, 88
+        mov rbx, g_TM_BYTES
+        mov rax, qword [rbx]
+        push rax
+        mov rax, 0
+        pop rbx
+        cmp rbx, rax
+        sete al
+        movzx rax, al
+        test rax, rax
+        jz L387
+        mov rax, s_90
+        push rax
+        call f_say
+        add rsp, 8
+        mov rax, 0
+        mov rsp, rbp
+        pop rbp
+        ret
+L387:
+        mov rax, s_91
+        push rax
+        call f_say
+        add rsp, 8
+        mov rax, 7
+        push rax
+        mov rax, 8
+        push rax
+        call f_vt_new
+        add rsp, 16
+        mov qword [rbp-8], rax
+        mov rax, qword [rbp-8]
+        push rax
+        mov rax, 0
+        push rax
+        mov rax, 1
+        push rax
+        mov rax, 0
+        push rax
+        mov rax, 0
+        push rax
+        call f_vt_set
+        add rsp, 40
+        mov rax, qword [rbp-8]
+        push rax
+        mov rax, 1
+        push rax
+        mov rax, 1
+        push rax
+        mov rax, 0
+        push rax
+        mov rax, 0
+        push rax
+        call f_vt_set
+        add rsp, 40
+        mov rax, qword [rbp-8]
+        push rax
+        mov rax, 2
+        push rax
+        mov rax, 1
+        push rax
+        mov rax, 0
+        push rax
+        mov rax, 0
+        push rax
+        call f_vt_set
+        add rsp, 40
+        mov rax, qword [rbp-8]
+        push rax
+        mov rax, 3
+        push rax
+        mov rax, 4
+        push rax
+        mov rax, 0
+        push rax
+        mov rax, 1
+        push rax
+        call f_vt_set
+        add rsp, 40
+        mov rax, qword [rbp-8]
+        push rax
+        mov rax, 4
+        push rax
+        mov rax, 4
+        push rax
+        mov rax, 3
+        push rax
+        mov rax, 2
+        push rax
+        call f_vt_set
+        add rsp, 40
+        mov rax, qword [rbp-8]
+        push rax
+        mov rax, 5
+        push rax
+        mov rax, 2
+        push rax
+        mov rax, 0
+        push rax
+        mov rax, 1
+        push rax
+        call f_vt_set
+        add rsp, 40
+        mov rax, qword [rbp-8]
+        push rax
+        mov rax, 6
+        push rax
+        mov rax, 2
+        push rax
+        mov rax, 3
+        push rax
+        mov rax, 2
+        push rax
+        call f_vt_set
+        add rsp, 40
+        mov rax, qword [rbp-8]
+        push rax
+        mov rax, 7
+        push rax
+        mov rax, 3
+        push rax
+        mov rax, 5
+        push rax
+        mov rax, 6
+        push rax
+        call f_vt_set
+        add rsp, 40
+        mov rax, qword [rbp-8]
+        push rax
+        mov rax, 0
+        push rax
+        mov rax, 1
+        push rax
+        call f_vt_put
+        add rsp, 24
+        mov rax, qword [rbp-8]
+        push rax
+        mov rax, 1
+        push rax
+        mov rax, 1
+        push rax
+        call f_vt_put
+        add rsp, 24
+        mov rax, qword [rbp-8]
+        push rax
+        mov rax, 2
+        push rax
+        mov rax, 1
+        push rax
+        call f_vt_put
+        add rsp, 24
+        mov rax, qword [rbp-8]
+        push rax
+        mov rax, 1
+        push rax
+        call f_vt_run
+        add rsp, 16
+        mov rax, qword [rbp-8]
+        push rax
+        call f_vt_list
+        add rsp, 8
+        mov rax, s_92
+        push rax
+        call f_puts
+        add rsp, 8
+        mov rax, qword [rbp-8]
+        push rax
+        mov rax, 4
+        push rax
+        call f_vt_get
+        add rsp, 16
+        push rax
+        call f_putn
+        add rsp, 8
+        mov rax, s_93
+        push rax
+        call f_puts
+        add rsp, 8
+        mov rax, qword [rbp-8]
+        push rax
+        mov rax, 7
+        push rax
+        call f_vt_get
+        add rsp, 16
+        push rax
+        call f_putn
+        add rsp, 8
+        mov rax, s_22
+        push rax
+        call f_say
+        add rsp, 8
+        mov rax, qword [rbp-8]
+        push rax
+        mov rax, 0
+        push rax
+        mov rax, 12
+        push rax
+        call f_vt_put
+        add rsp, 24
+        mov rax, qword [rbp-8]
+        push rax
+        mov rax, 1
+        push rax
+        mov rax, 10
+        push rax
+        call f_vt_put
+        add rsp, 24
+        mov rax, qword [rbp-8]
+        push rax
+        mov rax, 2
+        push rax
+        mov rax, 0
+        push rax
+        call f_vt_put
+        add rsp, 24
+        mov rax, qword [rbp-8]
+        push rax
+        mov rax, 1
+        push rax
+        call f_vt_run
+        add rsp, 16
+        mov rax, s_94
+        push rax
+        call f_puts
+        add rsp, 8
+        mov rax, qword [rbp-8]
+        push rax
+        mov rax, 4
+        push rax
+        call f_vt_get
+        add rsp, 16
+        push rax
+        call f_putn
+        add rsp, 8
+        mov rax, s_95
+        push rax
+        call f_puts
+        add rsp, 8
+        mov rax, qword [rbp-8]
+        push rax
+        mov rax, 7
+        push rax
+        call f_vt_get
+        add rsp, 16
+        push rax
+        call f_putn
+        add rsp, 8
+        mov rax, s_22
+        push rax
+        call f_say
+        add rsp, 8
+        mov rax, 7
+        push rax
+        mov rax, 3
+        push rax
+        call f_vt_new
+        add rsp, 16
+        mov qword [rbp-16], rax
+        mov rax, qword [rbp-16]
+        push rax
+        mov rax, 0
+        push rax
+        mov rax, 3
+        push rax
+        call f_vt_put
+        add rsp, 24
+        mov rax, qword [rbp-16]
+        push rax
+        mov rax, 1
+        push rax
+        mov rax, 10
+        push rax
+        mov rax, 2
+        push rax
+        mov rax, 0
+        push rax
+        call f_vt_set
+        add rsp, 40
+        mov rax, qword [rbp-16]
+        push rax
+        mov rax, 2
+        push rax
+        mov rax, 6
+        push rax
+        mov rax, 1
+        push rax
+        mov rax, 0
+        push rax
+        call f_vt_set
+        add rsp, 40
+        mov rax, qword [rbp-16]
+        push rax
+        mov rax, 10
+        push rax
+        call f_vt_run
+        add rsp, 16
+        mov rax, s_96
+        push rax
+        call f_puts
+        add rsp, 8
+        mov rax, qword [rbp-16]
+        push rax
+        mov rax, 1
+        push rax
+        call f_vt_get
+        add rsp, 16
+        push rax
+        call f_putn
+        add rsp, 8
+        mov rax, s_22
+        push rax
+        call f_say
+        add rsp, 8
+        mov rax, 7
+        push rax
+        mov rax, 64
+        push rax
+        mov rax, 2
+        push rax
+        mov rax, 3
+        push rax
+        mov rax, 0
+        push rax
+        call f_tm_give
+        add rsp, 40
+        mov qword [rbp-24], rax
+        mov rax, 7
+        push rax
+        mov rax, 64
+        push rax
+        mov rax, 2
+        push rax
+        mov rax, 3
+        push rax
+        mov rax, 0
+        push rax
+        call f_tm_give
+        add rsp, 40
+        mov qword [rbp-32], rax
+        mov rax, 7
+        push rax
+        mov rax, 64
+        push rax
+        mov rax, 2
+        push rax
+        mov rax, 3
+        push rax
+        mov rax, 0
+        push rax
+        call f_tm_give
+        add rsp, 40
+        mov qword [rbp-40], rax
+        mov rax, 0
+        mov qword [rbp-48], rax
+        mov rax, 8
+        mov qword [rbp-80], rax
+L389:
+        mov rax, qword [rbp-48]
+        push rax
+        mov rax, qword [rbp-80]
+        pop rbx
+        cmp rbx, rax
+        setl al
+        movzx rax, al
+        test rax, rax
+        jz L391
+        mov rax, qword [rbp-24]
+        push rax
+        mov rax, qword [rbp-48]
+        push rax
+        mov rax, 8
+        pop rbx
+        imul rax, rbx
+        pop rbx
+        add rax, rbx
+        push rax
+        mov rax, qword [rbp-48]
+        push rax
+        mov rax, 5
+        pop rbx
+        imul rax, rbx
+        push rax
+        mov rax, 1
+        pop rbx
+        add rax, rbx
+        pop rbx
+        mov qword [rbx], rax
+        mov rax, qword [rbp-32]
+        push rax
+        mov rax, qword [rbp-48]
+        push rax
+        mov rax, 8
+        pop rbx
+        imul rax, rbx
+        pop rbx
+        add rax, rbx
+        push rax
+        mov rax, 255
+        push rax
+        mov rax, qword [rbp-48]
+        pop rbx
+        sub rbx, rax
+        mov rax, rbx
+        pop rbx
+        mov qword [rbx], rax
+L390:
+        mov rax, qword [rbp-48]
+        push rax
+        mov rax, 1
+        pop rbx
+        add rax, rbx
+        mov qword [rbp-48], rax
+        jmp L389
+L391:
+        mov rax, 7
+        push rax
+        mov rax, 3
+        push rax
+        call f_vt_new
+        add rsp, 16
+        mov qword [rbp-56], rax
+        mov rax, qword [rbp-56]
+        push rax
+        mov rax, 0
+        push rax
+        mov rax, qword [rbp-24]
+        push rax
+        call f_vt_put
+        add rsp, 24
+        mov rax, qword [rbp-56]
+        push rax
+        mov rax, 1
+        push rax
+        mov rax, qword [rbp-32]
+        push rax
+        call f_vt_put
+        add rsp, 24
+        mov rax, qword [rbp-56]
+        push rax
+        mov rax, 2
+        push rax
+        mov rax, 13
+        push rax
+        mov rax, 0
+        push rax
+        mov rax, 1
+        push rax
+        call f_vt_set
+        add rsp, 40
+        mov rax, qword [rbp-56]
+        push rax
+        mov rax, 2
+        push rax
+        mov rax, qword [rbp-40]
+        push rax
+        call f_vt_put
+        add rsp, 24
+        mov rax, qword [rbp-56]
+        push rax
+        mov rax, 1
+        push rax
+        call f_vt_run
+        add rsp, 16
+        mov rax, 0
+        mov qword [rbp-64], rax
+        mov rax, 0
+        mov qword [rbp-48], rax
+        mov rax, 8
+        mov qword [rbp-88], rax
+L392:
+        mov rax, qword [rbp-48]
+        push rax
+        mov rax, qword [rbp-88]
+        pop rbx
+        cmp rbx, rax
+        setl al
+        movzx rax, al
+        test rax, rax
+        jz L394
+        mov rax, qword [rbp-40]
+        push rax
+        mov rax, qword [rbp-48]
+        push rax
+        mov rax, 8
+        pop rbx
+        imul rax, rbx
+        pop rbx
+        add rax, rbx
+        mov rax, qword [rax]
+        push rax
+        mov rax, qword [rbp-24]
+        push rax
+        mov rax, qword [rbp-48]
+        push rax
+        mov rax, 8
+        pop rbx
+        imul rax, rbx
+        pop rbx
+        add rax, rbx
+        mov rax, qword [rax]
+        push rax
+        mov rax, qword [rbp-32]
+        push rax
+        mov rax, qword [rbp-48]
+        push rax
+        mov rax, 8
+        pop rbx
+        imul rax, rbx
+        pop rbx
+        add rax, rbx
+        mov rax, qword [rax]
+        pop rbx
+        xor rax, rbx
+        pop rbx
+        cmp rbx, rax
+        sete al
+        movzx rax, al
+        test rax, rax
+        jz L395
+        mov rax, qword [rbp-64]
+        push rax
+        mov rax, 1
+        pop rbx
+        add rax, rbx
+        mov qword [rbp-64], rax
+L395:
+L393:
+        mov rax, qword [rbp-48]
+        push rax
+        mov rax, 1
+        pop rbx
+        add rax, rbx
+        mov qword [rbp-48], rax
+        jmp L392
+L394:
+        mov rax, s_97
+        push rax
+        call f_puts
+        add rsp, 8
+        mov rax, qword [rbp-64]
+        push rax
+        call f_putn
+        add rsp, 8
+        mov rax, s_98
+        push rax
+        call f_puts
+        add rsp, 8
+        mov rax, qword [rbp-40]
+        mov rax, qword [rax]
+        push rax
+        call f_putn
+        add rsp, 8
+        mov rax, s_99
+        push rax
+        call f_puts
+        add rsp, 8
+        mov rax, qword [rbp-40]
+        push rax
+        mov rax, 56
+        pop rbx
+        add rax, rbx
+        mov rax, qword [rax]
+        push rax
+        call f_putn
+        add rsp, 8
+        mov rax, s_22
+        push rax
+        call f_say
+        add rsp, 8
+        mov rax, s_100
+        push rax
+        call f_say
+        add rsp, 8
+        mov rax, qword [rbp-8]
+        push rax
+        mov rax, 3
+        push rax
+        mov rax, 4
+        push rax
+        mov rax, 0
+        push rax
+        mov rax, 9
+        push rax
+        call f_vt_set
+        add rsp, 40
+        mov rax, s_101
+        push rax
+        call f_puts
+        add rsp, 8
+        mov rax, qword [rbp-8]
+        push rax
+        mov rax, 1
+        push rax
+        call f_vt_run
+        add rsp, 16
+        push rax
+        mov rax, 0
+        pop rbx
+        cmp rbx, rax
+        sete al
+        movzx rax, al
+        test rax, rax
+        jz L397
+        mov rax, s_102
+        jmp L398
+L397:
+        mov rax, s_103
+L398:
+        push rax
+        call f_say
+        add rsp, 8
+        mov rax, qword [rbp-8]
+        push rax
+        mov rax, 3
+        push rax
+        mov rax, 4
+        push rax
+        mov rax, 0
+        push rax
+        mov rax, 6
+        push rax
+        call f_vt_set
+        add rsp, 40
+        mov rax, s_104
+        push rax
+        call f_puts
+        add rsp, 8
+        mov rax, qword [rbp-8]
+        push rax
+        mov rax, 1
+        push rax
+        call f_vt_run
+        add rsp, 16
+        push rax
+        mov rax, 0
+        pop rbx
+        cmp rbx, rax
+        sete al
+        movzx rax, al
+        test rax, rax
+        jz L399
+        mov rax, s_102
+        jmp L400
+L399:
+        mov rax, s_103
+L400:
+        push rax
+        call f_say
+        add rsp, 8
+        mov rax, 8
+        push rax
+        mov rax, 64
+        push rax
+        mov rax, 2
+        push rax
+        mov rax, 3
+        push rax
+        mov rax, 0
+        push rax
+        call f_tm_give
+        add rsp, 40
+        mov qword [rbp-72], rax
+        mov rax, qword [rbp-56]
+        push rax
+        mov rax, 1
+        push rax
+        mov rax, qword [rbp-72]
+        push rax
+        call f_vt_put
+        add rsp, 24
+        mov rax, s_105
+        push rax
+        call f_puts
+        add rsp, 8
+        mov rax, qword [rbp-56]
+        push rax
+        mov rax, 1
+        push rax
+        call f_vt_run
+        add rsp, 16
+        push rax
+        mov rax, 0
+        pop rbx
+        cmp rbx, rax
+        sete al
+        movzx rax, al
+        test rax, rax
+        jz L401
+        mov rax, s_102
+        jmp L402
+L401:
+        mov rax, s_103
+L402:
+        push rax
+        call f_say
+        add rsp, 8
+        mov rax, 7
+        push rax
+        call f_tm_leave
+        add rsp, 8
+        mov rax, 8
+        push rax
+        call f_tm_leave
+        add rsp, 8
+        mov rax, s_106
+        push rax
+        call f_puts
+        add rsp, 8
+        call f_tm_check
+        push rax
+        call f_putn
+        add rsp, 8
+        mov rax, s_107
+        push rax
+        call f_say
+        add rsp, 8
         mov rax, 0
         mov rsp, rbp
         pop rbp
@@ -4720,7 +7095,7 @@ f_listing:
         mov rbx, g_COUNT
         mov rax, qword [rbx]
         mov qword [rbp-24], rax
-L259:
+L403:
         mov rax, qword [rbp-8]
         push rax
         mov rax, qword [rbp-24]
@@ -4729,7 +7104,7 @@ L259:
         setl al
         movzx rax, al
         test rax, rax
-        jz L261
+        jz L405
         mov rax, b_CAB
         push rax
         mov rax, qword [rbp-8]
@@ -4744,7 +7119,7 @@ L259:
         pop rbx
         add rax, rbx
         mov qword [rbp-16], rax
-        mov rax, s_70
+        mov rax, s_40
         push rax
         call f_puts
         add rsp, 8
@@ -4775,15 +7150,15 @@ L259:
         push rax
         call f_say
         add rsp, 8
-L260:
+L404:
         mov rax, qword [rbp-8]
         push rax
         mov rax, 1
         pop rbx
         add rax, rbx
         mov qword [rbp-8], rax
-        jmp L259
-L261:
+        jmp L403
+L405:
         mov rax, 0
         mov rsp, rbp
         pop rbp
@@ -4796,7 +7171,7 @@ f_selftest:
         push rbp
         mov rbp, rsp
         sub rsp, 24
-        mov rax, s_71
+        mov rax, s_108
         push rax
         call f_say
         add rsp, 8
@@ -4805,7 +7180,7 @@ f_selftest:
         mov rbx, g_COUNT
         mov rax, qword [rbx]
         mov qword [rbp-24], rax
-L262:
+L406:
         mov rax, qword [rbp-8]
         push rax
         mov rax, qword [rbp-24]
@@ -4814,7 +7189,7 @@ L262:
         setl al
         movzx rax, al
         test rax, rax
-        jz L264
+        jz L408
         mov rax, b_CAB
         push rax
         mov rax, qword [rbp-8]
@@ -4842,11 +7217,11 @@ L262:
         setne al
         movzx rax, al
         test rax, rax
-        jz L267
+        jz L411
         mov rax, qword [rbp-16]
         mov rax, qword [rax]
         push rax
-        mov rax, s_72
+        mov rax, s_109
         push rax
         call f_same
         add rsp, 16
@@ -4856,10 +7231,10 @@ L262:
         cmp rbx, rax
         sete al
         movzx rax, al
-L267:
+L411:
         test rax, rax
-        jz L265
-        mov rax, s_70
+        jz L409
+        mov rax, s_40
         push rax
         call f_puts
         add rsp, 8
@@ -4872,20 +7247,20 @@ L267:
         add rsp, 16
         mov rax, qword [rbp-16]
         push rax
-        mov rax, s_73
+        mov rax, s_110
         push rax
         call f_run
         add rsp, 16
-L265:
-L263:
+L409:
+L407:
         mov rax, qword [rbp-8]
         push rax
         mov rax, 1
         pop rbx
         add rax, rbx
         mov qword [rbp-8], rax
-        jmp L262
-L264:
+        jmp L406
+L408:
         mov rax, 0
         mov rsp, rbp
         pop rbp
@@ -4900,7 +7275,7 @@ f_readline:
         sub rsp, 16
         mov rax, 0
         mov qword [rbp-8], rax
-L268:
+L412:
         call rt_getc
         mov qword [rbp-16], rax
         mov rax, qword [rbp-16]
@@ -4911,9 +7286,9 @@ L268:
         setl al
         movzx rax, al
         test rax, rax
-        jz L270
-        jmp L268
-L270:
+        jz L414
+        jmp L412
+L414:
         mov rax, qword [rbp-16]
         push rax
         mov rax, 13
@@ -4922,9 +7297,9 @@ L270:
         sete al
         movzx rax, al
         test rax, rax
-        jz L272
-        jmp L269
-L272:
+        jz L416
+        jmp L413
+L416:
         mov rax, qword [rbp-16]
         push rax
         mov rax, 8
@@ -4933,7 +7308,7 @@ L272:
         sete al
         movzx rax, al
         test rax, rax
-        jnz L276
+        jnz L420
         mov rax, qword [rbp-16]
         push rax
         mov rax, 127
@@ -4941,9 +7316,9 @@ L272:
         cmp rbx, rax
         sete al
         movzx rax, al
-L276:
+L420:
         test rax, rax
-        jz L274
+        jz L418
         mov rax, qword [rbp-8]
         push rax
         mov rax, 0
@@ -4952,7 +7327,7 @@ L276:
         setg al
         movzx rax, al
         test rax, rax
-        jz L277
+        jz L421
         mov rax, qword [rbp-8]
         push rax
         mov rax, 1
@@ -4966,9 +7341,9 @@ L276:
         call rt_putc
         mov rax, 8
         call rt_putc
-L277:
-        jmp L268
-L274:
+L421:
+        jmp L412
+L418:
         mov rax, qword [rbp-16]
         push rax
         mov rax, 32
@@ -4977,7 +7352,7 @@ L274:
         setge al
         movzx rax, al
         test rax, rax
-        jz L281
+        jz L425
         mov rax, qword [rbp-8]
         push rax
         mov rax, 78
@@ -4985,9 +7360,9 @@ L274:
         cmp rbx, rax
         setl al
         movzx rax, al
-L281:
+L425:
         test rax, rax
-        jz L279
+        jz L423
         mov rax, b_LINE
         push rax
         mov rax, qword [rbp-8]
@@ -5005,9 +7380,9 @@ L281:
         mov qword [rbp-8], rax
         mov rax, qword [rbp-16]
         call rt_putc
-L279:
-        jmp L268
-L269:
+L423:
+        jmp L412
+L413:
         mov rax, b_LINE
         push rax
         mov rax, qword [rbp-8]
@@ -5032,7 +7407,7 @@ f_command:
         sub rsp, 24
         mov rax, b_LINE
         mov qword [rbp-8], rax
-L282:
+L426:
         mov rax, qword [rbp-8]
         movzx rax, byte [rax]
         push rax
@@ -5042,7 +7417,7 @@ L282:
         setne al
         movzx rax, al
         test rax, rax
-        jz L284
+        jz L428
         mov rax, qword [rbp-8]
         movzx rax, byte [rax]
         push rax
@@ -5051,17 +7426,17 @@ L282:
         cmp rbx, rax
         setne al
         movzx rax, al
-L284:
+L428:
         test rax, rax
-        jz L283
+        jz L427
         mov rax, qword [rbp-8]
         push rax
         mov rax, 1
         pop rbx
         add rax, rbx
         mov qword [rbp-8], rax
-        jmp L282
-L283:
+        jmp L426
+L427:
         mov rax, qword [rbp-8]
         movzx rax, byte [rax]
         push rax
@@ -5071,7 +7446,7 @@ L283:
         sete al
         movzx rax, al
         test rax, rax
-        jz L285
+        jz L429
         mov rax, qword [rbp-8]
         push rax
         mov rax, 0
@@ -5083,7 +7458,7 @@ L283:
         pop rbx
         add rax, rbx
         mov qword [rbp-8], rax
-L287:
+L431:
         mov rax, qword [rbp-8]
         movzx rax, byte [rax]
         push rax
@@ -5093,16 +7468,16 @@ L287:
         sete al
         movzx rax, al
         test rax, rax
-        jz L288
+        jz L432
         mov rax, qword [rbp-8]
         push rax
         mov rax, 1
         pop rbx
         add rax, rbx
         mov qword [rbp-8], rax
-        jmp L287
-L288:
-L285:
+        jmp L431
+L432:
+L429:
         mov rax, b_LINE
         movzx rax, byte [rax]
         push rax
@@ -5112,65 +7487,69 @@ L285:
         sete al
         movzx rax, al
         test rax, rax
-        jz L289
+        jz L433
         mov rax, 1
         mov rsp, rbp
         pop rbp
         ret
-L289:
+L433:
         mov rax, b_LINE
         push rax
-        mov rax, s_74
+        mov rax, s_111
         push rax
         call f_same
         add rsp, 16
         test rax, rax
-        jz L291
-        mov rax, s_75
+        jz L435
+        mov rax, s_112
         push rax
         call f_say
         add rsp, 8
-        mov rax, s_76
+        mov rax, s_113
         push rax
         call f_say
         add rsp, 8
-        mov rax, s_77
+        mov rax, s_114
         push rax
         call f_say
         add rsp, 8
-        mov rax, s_78
+        mov rax, s_115
         push rax
         call f_say
         add rsp, 8
-        mov rax, s_79
+        mov rax, s_116
         push rax
         call f_say
         add rsp, 8
-        mov rax, s_80
+        mov rax, s_117
         push rax
         call f_say
         add rsp, 8
-        mov rax, s_81
+        mov rax, s_118
         push rax
         call f_say
         add rsp, 8
-        mov rax, s_82
+        mov rax, s_119
         push rax
         call f_say
         add rsp, 8
-        mov rax, s_83
+        mov rax, s_120
         push rax
         call f_say
         add rsp, 8
-        mov rax, s_84
+        mov rax, s_121
         push rax
         call f_say
         add rsp, 8
-        mov rax, s_85
+        mov rax, s_122
         push rax
         call f_say
         add rsp, 8
-        mov rax, s_86
+        mov rax, s_123
+        push rax
+        call f_say
+        add rsp, 8
+        mov rax, s_124
         push rax
         call f_say
         add rsp, 8
@@ -5178,84 +7557,84 @@ L289:
         mov rsp, rbp
         pop rbp
         ret
-L291:
+L435:
         mov rax, b_LINE
         push rax
-        mov rax, s_87
+        mov rax, s_125
         push rax
         call f_same
         add rsp, 16
         test rax, rax
-        jz L293
+        jz L437
         call f_listing
         mov rax, 1
         mov rsp, rbp
         pop rbp
         ret
-L293:
+L437:
         mov rax, b_LINE
         push rax
-        mov rax, s_88
+        mov rax, s_126
         push rax
         call f_same
         add rsp, 16
         test rax, rax
-        jz L295
+        jz L439
         call f_selftest
         mov rax, 1
         mov rsp, rbp
         pop rbp
         ret
-L295:
+L439:
         mov rax, b_LINE
         push rax
-        mov rax, s_89
+        mov rax, s_127
         push rax
         call f_same
         add rsp, 16
         test rax, rax
-        jz L297
+        jz L441
         mov rax, 0
         mov rsp, rbp
         pop rbp
         ret
-L297:
+L441:
         mov rax, b_LINE
         push rax
-        mov rax, s_90
+        mov rax, s_128
         push rax
         call f_same
         add rsp, 16
         test rax, rax
-        jz L299
+        jz L443
         call f_room
         mov rax, 1
         mov rsp, rbp
         pop rbp
         ret
-L299:
+L443:
         mov rax, b_LINE
         push rax
-        mov rax, s_91
+        mov rax, s_129
         push rax
         call f_same
         add rsp, 16
         test rax, rax
-        jz L301
+        jz L445
         call f_load
         mov rax, 1
         mov rsp, rbp
         pop rbp
         ret
-L301:
+L445:
         mov rax, b_LINE
         push rax
-        mov rax, s_92
+        mov rax, s_130
         push rax
         call f_same
         add rsp, 16
         test rax, rax
-        jz L303
+        jz L447
         mov rax, qword [rbp-8]
         push rax
         call f_drop
@@ -5264,34 +7643,34 @@ L301:
         mov rsp, rbp
         pop rbp
         ret
-L303:
+L447:
         mov rax, b_LINE
         push rax
-        mov rax, s_93
+        mov rax, s_131
         push rax
         call f_same
         add rsp, 16
         test rax, rax
-        jz L305
+        jz L449
         call f_tm_list
         mov rax, 1
         mov rsp, rbp
         pop rbp
         ret
-L305:
+L449:
         mov rax, b_LINE
         push rax
-        mov rax, s_94
+        mov rax, s_132
         push rax
         call f_same
         add rsp, 16
         test rax, rax
-        jz L307
+        jz L451
         call f_tm_check
         push rax
         call f_putn
         add rsp, 8
-        mov rax, s_95
+        mov rax, s_107
         push rax
         call f_say
         add rsp, 8
@@ -5299,38 +7678,52 @@ L305:
         mov rsp, rbp
         pop rbp
         ret
-L307:
+L451:
         mov rax, b_LINE
         push rax
-        mov rax, s_96
+        mov rax, s_133
         push rax
         call f_same
         add rsp, 16
         test rax, rax
-        jz L309
+        jz L453
         call f_trial
         mov rax, 1
         mov rsp, rbp
         pop rbp
         ret
-L309:
+L453:
         mov rax, b_LINE
         push rax
-        mov rax, s_97
+        mov rax, s_134
         push rax
         call f_same
         add rsp, 16
         test rax, rax
-        jnz L313
+        jz L455
+        call f_circuits
+        mov rax, 1
+        mov rsp, rbp
+        pop rbp
+        ret
+L455:
         mov rax, b_LINE
         push rax
-        mov rax, s_98
+        mov rax, s_135
         push rax
         call f_same
         add rsp, 16
-L313:
         test rax, rax
-        jz L311
+        jnz L459
+        mov rax, b_LINE
+        push rax
+        mov rax, s_136
+        push rax
+        call f_same
+        add rsp, 16
+L459:
+        test rax, rax
+        jz L457
         mov rax, qword [rbp-8]
         push rax
         call f_find
@@ -5344,22 +7737,22 @@ L313:
         sete al
         movzx rax, al
         test rax, rax
-        jz L314
-        mov rax, s_53
+        jz L460
+        mov rax, s_73
         push rax
         call f_say
         add rsp, 8
-        jmp L315
-L314:
+        jmp L461
+L460:
         mov rax, b_LINE
         push rax
-        mov rax, s_98
+        mov rax, s_136
         push rax
         call f_same
         add rsp, 16
         test rax, rax
-        jz L316
-        mov rax, s_99
+        jz L462
+        mov rax, s_137
         push rax
         call f_puts
         add rsp, 8
@@ -5368,7 +7761,7 @@ L314:
         push rax
         call f_puts
         add rsp, 8
-        mov rax, s_100
+        mov rax, s_138
         push rax
         call f_puts
         add rsp, 8
@@ -5381,7 +7774,7 @@ L314:
         push rax
         call f_puts
         add rsp, 8
-        mov rax, s_101
+        mov rax, s_139
         push rax
         call f_puts
         add rsp, 8
@@ -5394,8 +7787,8 @@ L314:
         push rax
         call f_say
         add rsp, 8
-        jmp L317
-L316:
+        jmp L463
+L462:
         mov rax, qword [rbp-24]
         push rax
         mov rax, 24
@@ -5409,13 +7802,13 @@ L316:
         sete al
         movzx rax, al
         test rax, rax
-        jz L318
-        mov rax, s_102
+        jz L464
+        mov rax, s_140
         push rax
         call f_say
         add rsp, 8
-        jmp L319
-L318:
+        jmp L465
+L464:
         mov rax, qword [rbp-24]
         push rax
         mov rax, 24
@@ -5425,27 +7818,27 @@ L318:
         push rax
         call f_say
         add rsp, 8
-L319:
-L317:
-L315:
+L465:
+L463:
+L461:
         mov rax, 1
         mov rsp, rbp
         pop rbp
         ret
-L311:
+L457:
         mov rax, b_LINE
         mov qword [rbp-16], rax
         mov rax, b_LINE
         push rax
-        mov rax, s_103
+        mov rax, s_141
         push rax
         call f_same
         add rsp, 16
         test rax, rax
-        jz L320
+        jz L466
         mov rax, qword [rbp-8]
         mov qword [rbp-16], rax
-L322:
+L468:
         mov rax, qword [rbp-8]
         movzx rax, byte [rax]
         push rax
@@ -5455,7 +7848,7 @@ L322:
         setne al
         movzx rax, al
         test rax, rax
-        jz L324
+        jz L470
         mov rax, qword [rbp-8]
         movzx rax, byte [rax]
         push rax
@@ -5464,17 +7857,17 @@ L322:
         cmp rbx, rax
         setne al
         movzx rax, al
-L324:
+L470:
         test rax, rax
-        jz L323
+        jz L469
         mov rax, qword [rbp-8]
         push rax
         mov rax, 1
         pop rbx
         add rax, rbx
         mov qword [rbp-8], rax
-        jmp L322
-L323:
+        jmp L468
+L469:
         mov rax, qword [rbp-8]
         movzx rax, byte [rax]
         push rax
@@ -5484,7 +7877,7 @@ L323:
         sete al
         movzx rax, al
         test rax, rax
-        jz L325
+        jz L471
         mov rax, qword [rbp-8]
         push rax
         mov rax, 0
@@ -5496,8 +7889,8 @@ L323:
         pop rbx
         add rax, rbx
         mov qword [rbp-8], rax
-L325:
-L320:
+L471:
+L466:
         mov rax, qword [rbp-16]
         push rax
         call f_find
@@ -5511,8 +7904,8 @@ L320:
         sete al
         movzx rax, al
         test rax, rax
-        jz L327
-        mov rax, s_104
+        jz L473
+        mov rax, s_142
         push rax
         call f_say
         add rsp, 8
@@ -5520,7 +7913,7 @@ L320:
         mov rsp, rbp
         pop rbp
         ret
-L327:
+L473:
         mov rax, qword [rbp-24]
         push rax
         mov rax, qword [rbp-8]
@@ -5538,35 +7931,35 @@ L327:
 f_main:
         push rbp
         mov rbp, rsp
-        mov rax, s_105
+        mov rax, s_143
         push rax
-        mov rax, s_106
+        mov rax, s_144
         push rax
-        mov rax, s_107
+        mov rax, s_145
         push rax
-        mov rax, s_108
-        push rax
-        mov rax, 0
-        push rax
-        call f_put
-        add rsp, 40
-        mov rax, s_109
-        push rax
-        mov rax, s_106
-        push rax
-        mov rax, s_110
-        push rax
-        mov rax, s_111
+        mov rax, s_146
         push rax
         mov rax, 0
         push rax
         call f_put
         add rsp, 40
-        mov rax, s_112
+        mov rax, s_147
         push rax
-        mov rax, s_113
+        mov rax, s_144
         push rax
-        mov rax, s_114
+        mov rax, s_148
+        push rax
+        mov rax, s_149
+        push rax
+        mov rax, 0
+        push rax
+        call f_put
+        add rsp, 40
+        mov rax, s_150
+        push rax
+        mov rax, s_151
+        push rax
+        mov rax, s_152
         push rax
         mov rax, 0
         push rax
@@ -5574,11 +7967,11 @@ f_main:
         push rax
         call f_put
         add rsp, 40
-        mov rax, s_115
+        mov rax, s_153
         push rax
-        mov rax, s_113
+        mov rax, s_151
         push rax
-        mov rax, s_116
+        mov rax, s_154
         push rax
         mov rax, 0
         push rax
@@ -5586,11 +7979,11 @@ f_main:
         push rax
         call f_put
         add rsp, 40
-        mov rax, s_117
+        mov rax, s_155
         push rax
-        mov rax, s_113
+        mov rax, s_151
         push rax
-        mov rax, s_118
+        mov rax, s_156
         push rax
         mov rax, 0
         push rax
@@ -5598,11 +7991,11 @@ f_main:
         push rax
         call f_put
         add rsp, 40
-        mov rax, s_119
+        mov rax, s_157
         push rax
-        mov rax, s_113
+        mov rax, s_151
         push rax
-        mov rax, s_120
+        mov rax, s_158
         push rax
         mov rax, 0
         push rax
@@ -5610,11 +8003,11 @@ f_main:
         push rax
         call f_put
         add rsp, 40
-        mov rax, s_121
+        mov rax, s_159
         push rax
-        mov rax, s_113
+        mov rax, s_151
         push rax
-        mov rax, s_122
+        mov rax, s_160
         push rax
         mov rax, 0
         push rax
@@ -5622,11 +8015,11 @@ f_main:
         push rax
         call f_put
         add rsp, 40
-        mov rax, s_123
+        mov rax, s_161
         push rax
-        mov rax, s_113
+        mov rax, s_151
         push rax
-        mov rax, s_124
+        mov rax, s_162
         push rax
         mov rax, 0
         push rax
@@ -5634,11 +8027,11 @@ f_main:
         push rax
         call f_put
         add rsp, 40
-        mov rax, s_125
+        mov rax, s_163
         push rax
-        mov rax, s_113
+        mov rax, s_151
         push rax
-        mov rax, s_126
+        mov rax, s_164
         push rax
         mov rax, 0
         push rax
@@ -5646,11 +8039,11 @@ f_main:
         push rax
         call f_put
         add rsp, 40
-        mov rax, s_72
+        mov rax, s_109
         push rax
-        mov rax, s_113
+        mov rax, s_151
         push rax
-        mov rax, s_127
+        mov rax, s_165
         push rax
         mov rax, 0
         push rax
@@ -5665,7 +8058,7 @@ f_main:
         push rax
         call f_tm_start
         add rsp, 16
-        mov rax, s_128
+        mov rax, s_166
         push rax
         call f_puts
         add rsp, 8
@@ -5673,7 +8066,7 @@ f_main:
         push rax
         call f_say
         add rsp, 8
-        mov rax, s_129
+        mov rax, s_167
         push rax
         call f_puts
         add rsp, 8
@@ -5682,11 +8075,11 @@ f_main:
         push rax
         call f_putn
         add rsp, 8
-        mov rax, s_130
+        mov rax, s_168
         push rax
         call f_say
         add rsp, 8
-        mov rax, s_131
+        mov rax, s_169
         push rax
         call f_puts
         add rsp, 8
@@ -5695,13 +8088,13 @@ f_main:
         push rax
         call f_putn
         add rsp, 8
-        mov rax, s_132
+        mov rax, s_170
         push rax
         call f_say
         add rsp, 8
         call f_selftest
-L329:
-        mov rax, s_133
+L475:
+        mov rax, s_171
         push rax
         call f_puts
         add rsp, 8
@@ -5714,12 +8107,12 @@ L329:
         sete al
         movzx rax, al
         test rax, rax
-        jz L331
-        jmp L330
-L331:
-        jmp L329
-L330:
-        mov rax, s_134
+        jz L477
+        jmp L476
+L477:
+        jmp L475
+L476:
+        mov rax, s_172
         push rax
         call f_say
         add rsp, 8
@@ -5756,117 +8149,155 @@ s_20: db ' ran past what he was given).', 0
 s_21: db '  memory nobody has was written to, at ', 0
 s_22: db '.', 0
 s_23: db '  the banks do not add up to the memory taken.', 0
-s_24: db ': an object with no socket (show it, or read its meta).', 0
-s_25: db 'Hello from an object of NinuxOS on ', 0
-s_26: db 'Primes below 100:', 0
-s_27: db 'Fibonacci:', 0
-s_28: db '1 + 2 + ... + 100 = ', 0
-s_29: db 'Ten discs of Hanoi moved in ', 0
-s_30: db ' moves.', 0
-s_31: db 'functional objects', 0
-s_32: db 'Its letters in order: [', 0
-s_33: db ']', 0
-s_34: db 'A word of this machine: ', 0
-s_35: db ' bits. 7 * -6 = ', 0
-s_36: db ', 1 << 12 = ', 0
-s_37: db ', 30000 >> 3 = ', 0
-s_38: db ', 30000 // 7 = ', 0
-s_39: db ', 30000 % 7 = ', 0
-s_40: db ', 12 ^ 7 = ', 0
-s_41: db ', ~12 = ', 0
-s_42: db 'This machine runs code only from where nothing can be written: no object can come later.', 0
-s_43: db 'Trainman has no bank to give now.', 0
-s_44: db 'An object that comes now is to lie at ', 0
-s_45: db '; ', 0
-s_46: db ' bytes are free.', 0
-s_47: db 'Send the object: two hex letters a byte, a full stop after the last.', 0
-s_48: db 'That was too short to be an object.', 0
-s_49: db 'Not taken: not an object made for this machine and the bank Trainman has for it (ask `room`), or the cabinet is full.', 0
-s_50: db 'Taken into the cabinet: ', 0
-s_51: db ', ', 0
-s_52: db ' bytes.', 0
-s_53: db 'No such object in the cabinet.', 0
-s_54: db 'That object is part of the seed itself: it does not leave.', 0
-s_55: db 'Gone from the cabinet; its bank is nobody', 39, 's again.', 0
-s_56: db 'Trainman has no memory to give on this machine.', 0
-s_57: db 'Three banks given: two to owner 7, one to owner 8.', 0
-s_58: db 'An address inside the second is owner ', 0
-s_59: db 39, 's. The third is handed over: now owner ', 0
-s_60: db 39, 's.', 0
-s_61: db 'Owner 7 asks for all there is: ', 0
-s_62: db 'refused - a passenger gets a share of what is left, not all.', 0
-s_63: db 'GIVEN - that is wrong.', 0
-s_64: db 'The call of owner 7 ends: ', 0
-s_65: db ' bank comes back.', 0
-s_66: db 'Now owner 7 writes past the end of his bank, and somebody writes into memory nobody has:', 0
-s_67: db ' faults found.', 0
-s_68: db 'Set right, and owners 7 and 9 leave: ', 0
-s_69: db ' faults. The row now:', 0
-s_70: db '  ', 0
-s_71: db 'Self-test: every program of the cabinet is called.', 0
-s_72: db 'echo', 0
-s_73: db 0
-s_74: db 'help', 0
-s_75: db 'list            the objects of the cabinet', 0
-s_76: db 'show NAME       the DATA of an object, if it is a text', 0
-s_77: db 'meta NAME       its META', 0
-s_78: db 'NAME [text]     the object called through its socket (also: run NAME)', 0
-s_79: db 'selftest        every program called', 0
-s_80: db 'room            where an object that comes later is to lie', 0
-s_81: db 'load            an object taken from the serial line into the cabinet', 0
-s_82: db 'drop NAME       an object that came later leaves; its bank is given back', 0
-s_83: db 'banks           the whole memory, bank by bank: whose, what, until when', 0
-s_84: db 'check           every bank looked at: heads, ends, and what nobody has', 0
-s_85: db 'trainman        the conductor tried', 0
-s_86: db 'off             the machine stops', 0
-s_87: db 'list', 0
-s_88: db 'selftest', 0
-s_89: db 'off', 0
-s_90: db 'room', 0
-s_91: db 'load', 0
-s_92: db 'drop', 0
-s_93: db 'banks', 0
-s_94: db 'check', 0
-s_95: db ' faults in the row of banks.', 0
-s_96: db 'trainman', 0
-s_97: db 'show', 0
-s_98: db 'meta', 0
-s_99: db 'name:', 0
-s_100: db '  type:', 0
-s_101: db '  what:', 0
-s_102: db 'That object has no text as DATA (it is a program: type its name).', 0
-s_103: db 'run', 0
-s_104: db 'Not a word of the shell and not an object of the cabinet (', 39, 'help', 39, ' lists the words).', 0
-s_105: db 'readme', 0
-s_106: db 'text', 0
-s_107: db 'what this is', 0
-s_108: db 'The seed of NinuxOS: a cabinet of objects and a shell, from one source, on this machine.', 0
-s_109: db 'rules', 0
-s_110: db 'the rules of the system', 0
-s_111: db 'Objects, not files. Open by presumption. Nothing between the user and what the machine can do.', 0
-s_112: db 'hello', 0
-s_113: db 'app', 0
-s_114: db 'a greeting', 0
-s_115: db 'primes', 0
-s_116: db 'the primes below 100', 0
-s_117: db 'fib', 0
-s_118: db '23 numbers of Fibonacci', 0
-s_119: db 'total', 0
-s_120: db '1 + 2 + ... + 100', 0
-s_121: db 'hanoi', 0
-s_122: db 'ten discs moved, the moves counted', 0
-s_123: db 'sort', 0
-s_124: db 'the letters of a text put in order', 0
-s_125: db 'bits', 0
-s_126: db 'the word of this machine and its arithmetic', 0
-s_127: db 'what was typed, said back', 0
-s_128: db 'NinuxOS seed 0.3 - Functional Objects (DATA + META + SOCKETS) on ', 0
-s_129: db 'Cabinet: ', 0
-s_130: db ' objects. Type ', 39, 'help', 39, '.', 0
-s_131: db 'Trainman holds ', 0
-s_132: db ' bytes of memory: every one of them lies in a bank.', 0
-s_133: db 'ninux> ', 0
-s_134: db 'The machine stops.', 0
+s_24: db 'constant', 0
+s_25: db 'input', 0
+s_26: db 'and', 0
+s_27: db 'or', 0
+s_28: db 'xor', 0
+s_29: db 'not', 0
+s_30: db 'add', 0
+s_31: db 'sub', 0
+s_32: db 'less', 0
+s_33: db 'choose', 0
+s_34: db 'latch', 0
+s_35: db 'row and', 0
+s_36: db 'row or', 0
+s_37: db 'row xor', 0
+s_38: db 'row not', 0
+s_39: db '?', 0
+s_40: db '  ', 0
+s_41: db ' of ', 0
+s_42: db ' and ', 0
+s_43: db ' = ', 0
+s_44: db ': an object with no socket (show it, or read its meta).', 0
+s_45: db 'Hello from an object of NinuxOS on ', 0
+s_46: db 'Primes below 100:', 0
+s_47: db 'Fibonacci:', 0
+s_48: db '1 + 2 + ... + 100 = ', 0
+s_49: db 'Ten discs of Hanoi moved in ', 0
+s_50: db ' moves.', 0
+s_51: db 'functional objects', 0
+s_52: db 'Its letters in order: [', 0
+s_53: db ']', 0
+s_54: db 'A word of this machine: ', 0
+s_55: db ' bits. 7 * -6 = ', 0
+s_56: db ', 1 << 12 = ', 0
+s_57: db ', 30000 >> 3 = ', 0
+s_58: db ', 30000 // 7 = ', 0
+s_59: db ', 30000 % 7 = ', 0
+s_60: db ', 12 ^ 7 = ', 0
+s_61: db ', ~12 = ', 0
+s_62: db 'This machine runs code only from where nothing can be written: no object can come later.', 0
+s_63: db 'Trainman has no bank to give now.', 0
+s_64: db 'An object that comes now is to lie at ', 0
+s_65: db '; ', 0
+s_66: db ' bytes are free.', 0
+s_67: db 'Send the object: two hex letters a byte, a full stop after the last.', 0
+s_68: db 'That was too short to be an object.', 0
+s_69: db 'Not taken: not an object made for this machine and the bank Trainman has for it (ask `room`), or the cabinet is full.', 0
+s_70: db 'Taken into the cabinet: ', 0
+s_71: db ', ', 0
+s_72: db ' bytes.', 0
+s_73: db 'No such object in the cabinet.', 0
+s_74: db 'That object is part of the seed itself: it does not leave.', 0
+s_75: db 'Gone from the cabinet; its bank is nobody', 39, 's again.', 0
+s_76: db 'Trainman has no memory to give on this machine.', 0
+s_77: db 'Three banks given: two to owner 7, one to owner 8.', 0
+s_78: db 'An address inside the second is owner ', 0
+s_79: db 39, 's. The third is handed over: now owner ', 0
+s_80: db 39, 's.', 0
+s_81: db 'Owner 7 asks for all there is: ', 0
+s_82: db 'refused - a passenger gets a share of what is left, not all.', 0
+s_83: db 'GIVEN - that is wrong.', 0
+s_84: db 'The call of owner 7 ends: ', 0
+s_85: db ' bank comes back.', 0
+s_86: db 'Now owner 7 writes past the end of his bank, and somebody writes into memory nobody has:', 0
+s_87: db ' faults found.', 0
+s_88: db 'Set right, and owners 7 and 9 leave: ', 0
+s_89: db ' faults. The row now:', 0
+s_90: db 'Vatman has no memory to drive in on this machine.', 0
+s_91: db 'A full adder written as a circuit - three inputs, five gates:', 0
+s_92: db '1 + 1 + 1: sum ', 0
+s_93: db ', carry ', 0
+s_94: db 'The same circuit with words in its inputs is as many adders as a word has bits: 12 and 10 give sums ', 0
+s_95: db ', carries ', 0
+s_96: db 'A latch and an adder in a loop, driven ten ticks, count by 3: ', 0
+s_97: db 'Two rows of memory XORed into a third where they lie, by one element: ', 0
+s_98: db ' of 8 words right; the first is ', 0
+s_99: db ', the last ', 0
+s_100: db 'Three circuits that must not run:', 0
+s_101: db '  a link that points past the row: ', 0
+s_102: db 'refused.', 0
+s_103: db 'DRIVEN - that is wrong.', 0
+s_104: db '  a loop that goes through no latch: ', 0
+s_105: db '  a row that is another owner', 39, 's bank: ', 0
+s_106: db 'Owners 7 and 8 leave; the conductor finds ', 0
+s_107: db ' faults in the row of banks.', 0
+s_108: db 'Self-test: every program of the cabinet is called.', 0
+s_109: db 'echo', 0
+s_110: db 0
+s_111: db 'help', 0
+s_112: db 'list            the objects of the cabinet', 0
+s_113: db 'show NAME       the DATA of an object, if it is a text', 0
+s_114: db 'meta NAME       its META', 0
+s_115: db 'NAME [text]     the object called through its socket (also: run NAME)', 0
+s_116: db 'selftest        every program called', 0
+s_117: db 'room            where an object that comes later is to lie', 0
+s_118: db 'load            an object taken from the serial line into the cabinet', 0
+s_119: db 'drop NAME       an object that came later leaves; its bank is given back', 0
+s_120: db 'banks           the whole memory, bank by bank: whose, what, until when', 0
+s_121: db 'check           every bank looked at: heads, ends, and what nobody has', 0
+s_122: db 'trainman        the conductor tried', 0
+s_123: db 'vatman          the driver of circuits in memory tried', 0
+s_124: db 'off             the machine stops', 0
+s_125: db 'list', 0
+s_126: db 'selftest', 0
+s_127: db 'off', 0
+s_128: db 'room', 0
+s_129: db 'load', 0
+s_130: db 'drop', 0
+s_131: db 'banks', 0
+s_132: db 'check', 0
+s_133: db 'trainman', 0
+s_134: db 'vatman', 0
+s_135: db 'show', 0
+s_136: db 'meta', 0
+s_137: db 'name:', 0
+s_138: db '  type:', 0
+s_139: db '  what:', 0
+s_140: db 'That object has no text as DATA (it is a program: type its name).', 0
+s_141: db 'run', 0
+s_142: db 'Not a word of the shell and not an object of the cabinet (', 39, 'help', 39, ' lists the words).', 0
+s_143: db 'readme', 0
+s_144: db 'text', 0
+s_145: db 'what this is', 0
+s_146: db 'The seed of NinuxOS: a cabinet of objects and a shell, from one source, on this machine.', 0
+s_147: db 'rules', 0
+s_148: db 'the rules of the system', 0
+s_149: db 'Objects, not files. Open by presumption. Nothing between the user and what the machine can do.', 0
+s_150: db 'hello', 0
+s_151: db 'app', 0
+s_152: db 'a greeting', 0
+s_153: db 'primes', 0
+s_154: db 'the primes below 100', 0
+s_155: db 'fib', 0
+s_156: db '23 numbers of Fibonacci', 0
+s_157: db 'total', 0
+s_158: db '1 + 2 + ... + 100', 0
+s_159: db 'hanoi', 0
+s_160: db 'ten discs moved, the moves counted', 0
+s_161: db 'sort', 0
+s_162: db 'the letters of a text put in order', 0
+s_163: db 'bits', 0
+s_164: db 'the word of this machine and its arithmetic', 0
+s_165: db 'what was typed, said back', 0
+s_166: db 'NinuxOS seed 0.4 - Functional Objects (DATA + META + SOCKETS) on ', 0
+s_167: db 'Cabinet: ', 0
+s_168: db ' objects. Type ', 39, 'help', 39, '.', 0
+s_169: db 'Trainman holds ', 0
+s_170: db ' bytes of memory: every one of them lies in a bank.', 0
+s_171: db 'ninux> ', 0
+s_172: db 'The machine stops.', 0
 load_end:
 
 section .bss
@@ -5878,6 +8309,7 @@ b_HEADBUF: resb 80
 g_TM_FROM: resb 8
 g_TM_BYTES: resb 8
 g_TM_FAULTS: resb 8
+g_VT_REFUSED: resb 8
 g_COUNT: resb 8
 g_MOVES: resb 8
 g_OWNER: resb 8

@@ -4038,13 +4038,2645 @@ L139:
         add %g3, 16, %g3
         retl
         nop
+f_vt_at:
+        add %g3, -16, %g3
+        mov %o7, %g1
+        stx %g1, [%g3 + 8]
+        stx %g4, [%g3 + 0]
+        mov %g3, %g4
+        ldx [%g4 + 24], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 3, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        ldx [%g4 + 16], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 5, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        mulx %o1, %o0, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        add %o1, %o0, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 8, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        mulx %o1, %o0, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        add %o1, %o0, %o0
+        mov %g4, %g3
+        ldx [%g3 + 0], %g4
+        ldx [%g3 + 8], %g1
+        mov %g1, %o7
+        add %g3, 16, %g3
+        retl
+        nop
+        mov 0, %o0
+        mov %g4, %g3
+        ldx [%g3 + 0], %g4
+        ldx [%g3 + 8], %g1
+        mov %g1, %o7
+        add %g3, 16, %g3
+        retl
+        nop
+f_vt_new:
+        add %g3, -16, %g3
+        mov %o7, %g1
+        stx %g1, [%g3 + 8]
+        stx %g4, [%g3 + 0]
+        mov %g3, %g4
+        add %g3, -8, %g3
+        ldx [%g4 + 24], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 3, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        ldx [%g4 + 16], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 5, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        mulx %o1, %o0, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        add %o1, %o0, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 8, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        mulx %o1, %o0, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 2, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 3, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 0, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_tm_give
+        nop
+        add %g3, 40, %g3
+        stx %o0, [%g4 + -8]
+        ldx [%g4 + -8], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 0, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        cmp %o1, %o0
+        mov 1, %o0
+        be %xcc, . + 12
+        nop
+        mov 0, %o0
+        cmp %o0, 0
+        be %xcc, L141
+        nop
+        mov 0, %o0
+        mov %g4, %g3
+        ldx [%g3 + 0], %g4
+        ldx [%g3 + 8], %g1
+        mov %g1, %o7
+        add %g3, 16, %g3
+        retl
+        nop
+L141:
+        ldx [%g4 + -8], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        sethi %hi(0x7b56), %o0
+        or %o0, 0x356, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        stx %o0, [%o1 + 0]
+        ldx [%g4 + -8], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 8, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        add %o1, %o0, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        ldx [%g4 + 16], %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        stx %o0, [%o1 + 0]
+        ldx [%g4 + -8], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 16, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        add %o1, %o0, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 0, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        stx %o0, [%o1 + 0]
+        ldx [%g4 + -8], %o0
+        mov %g4, %g3
+        ldx [%g3 + 0], %g4
+        ldx [%g3 + 8], %g1
+        mov %g1, %o7
+        add %g3, 16, %g3
+        retl
+        nop
+        mov 0, %o0
+        mov %g4, %g3
+        ldx [%g3 + 0], %g4
+        ldx [%g3 + 8], %g1
+        mov %g1, %o7
+        add %g3, 16, %g3
+        retl
+        nop
+f_vt_set:
+        add %g3, -16, %g3
+        mov %o7, %g1
+        stx %g1, [%g3 + 8]
+        stx %g4, [%g3 + 0]
+        mov %g3, %g4
+        add %g3, -8, %g3
+        ldx [%g4 + 48], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        ldx [%g4 + 40], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_vt_at
+        nop
+        add %g3, 16, %g3
+        stx %o0, [%g4 + -8]
+        ldx [%g4 + -8], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        ldx [%g4 + 32], %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        stx %o0, [%o1 + 0]
+        ldx [%g4 + -8], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 8, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        add %o1, %o0, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        ldx [%g4 + 24], %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        stx %o0, [%o1 + 0]
+        ldx [%g4 + -8], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 16, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        add %o1, %o0, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        ldx [%g4 + 16], %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        stx %o0, [%o1 + 0]
+        ldx [%g4 + 40], %o0
+        mov %g4, %g3
+        ldx [%g3 + 0], %g4
+        ldx [%g3 + 8], %g1
+        mov %g1, %o7
+        add %g3, 16, %g3
+        retl
+        nop
+        mov 0, %o0
+        mov %g4, %g3
+        ldx [%g3 + 0], %g4
+        ldx [%g3 + 8], %g1
+        mov %g1, %o7
+        add %g3, 16, %g3
+        retl
+        nop
+f_vt_put:
+        add %g3, -16, %g3
+        mov %o7, %g1
+        stx %g1, [%g3 + 8]
+        stx %g4, [%g3 + 0]
+        mov %g3, %g4
+        ldx [%g4 + 32], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        ldx [%g4 + 24], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_vt_at
+        nop
+        add %g3, 16, %g3
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 24, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        add %o1, %o0, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        ldx [%g4 + 16], %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        stx %o0, [%o1 + 0]
+        mov 0, %o0
+        mov %g4, %g3
+        ldx [%g3 + 0], %g4
+        ldx [%g3 + 8], %g1
+        mov %g1, %o7
+        add %g3, 16, %g3
+        retl
+        nop
+        mov 0, %o0
+        mov %g4, %g3
+        ldx [%g3 + 0], %g4
+        ldx [%g3 + 8], %g1
+        mov %g1, %o7
+        add %g3, 16, %g3
+        retl
+        nop
+f_vt_get:
+        add %g3, -16, %g3
+        mov %o7, %g1
+        stx %g1, [%g3 + 8]
+        stx %g4, [%g3 + 0]
+        mov %g3, %g4
+        ldx [%g4 + 24], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        ldx [%g4 + 16], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_vt_at
+        nop
+        add %g3, 16, %g3
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 24, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        add %o1, %o0, %o0
+        ldx [%o0 + 0], %o0
+        mov %g4, %g3
+        ldx [%g3 + 0], %g4
+        ldx [%g3 + 8], %g1
+        mov %g1, %o7
+        add %g3, 16, %g3
+        retl
+        nop
+        mov 0, %o0
+        mov %g4, %g3
+        ldx [%g3 + 0], %g4
+        ldx [%g3 + 8], %g1
+        mov %g1, %o7
+        add %g3, 16, %g3
+        retl
+        nop
+f_vt_row:
+        add %g3, -16, %g3
+        mov %o7, %g1
+        stx %g1, [%g3 + 8]
+        stx %g4, [%g3 + 0]
+        mov %g3, %g4
+        add %g3, -16, %g3
+        ldx [%g4 + 32], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        ldx [%g4 + 24], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_vt_get
+        nop
+        add %g3, 16, %g3
+        stx %o0, [%g4 + -8]
+        ldx [%g4 + -8], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 0, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        cmp %o1, %o0
+        mov 1, %o0
+        be %xcc, . + 12
+        nop
+        mov 0, %o0
+        cmp %o0, 0
+        bne %xcc, L145
+        nop
+        ldx [%g4 + -8], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_tm_whose
+        nop
+        add %g3, 8, %g3
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        ldx [%g4 + 16], %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        cmp %o1, %o0
+        mov 1, %o0
+        bne %xcc, . + 12
+        nop
+        mov 0, %o0
+L145:
+        cmp %o0, 0
+        be %xcc, L143
+        nop
+        mov 0, %o0
+        mov %g4, %g3
+        ldx [%g3 + 0], %g4
+        ldx [%g3 + 8], %g1
+        mov %g1, %o7
+        add %g3, 16, %g3
+        retl
+        nop
+L143:
+        ldx [%g4 + -8], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_tm_find
+        nop
+        add %g3, 8, %g3
+        stx %o0, [%g4 + -16]
+        ldx [%g4 + -16], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 0, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        cmp %o1, %o0
+        mov 1, %o0
+        be %xcc, . + 12
+        nop
+        mov 0, %o0
+        cmp %o0, 0
+        bne %xcc, L148
+        nop
+        ldx [%g4 + -16], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_tm_inside
+        nop
+        add %g3, 8, %g3
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        ldx [%g4 + -8], %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        cmp %o1, %o0
+        mov 1, %o0
+        bne %xcc, . + 12
+        nop
+        mov 0, %o0
+L148:
+        cmp %o0, 0
+        be %xcc, L146
+        nop
+        mov 0, %o0
+        mov %g4, %g3
+        ldx [%g3 + 0], %g4
+        ldx [%g3 + 8], %g1
+        mov %g1, %o7
+        add %g3, 16, %g3
+        retl
+        nop
+L146:
+        ldx [%g4 + -16], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_tm_holds
+        nop
+        add %g3, 8, %g3
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 8, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        sdivx %o1, %o0, %o0
+        mov %g4, %g3
+        ldx [%g3 + 0], %g4
+        ldx [%g3 + 8], %g1
+        mov %g1, %o7
+        add %g3, 16, %g3
+        retl
+        nop
+        mov 0, %o0
+        mov %g4, %g3
+        ldx [%g3 + 0], %g4
+        ldx [%g3 + 8], %g1
+        mov %g1, %o7
+        add %g3, 16, %g3
+        retl
+        nop
+f_vt_check:
+        add %g3, -16, %g3
+        mov %o7, %g1
+        stx %g1, [%g3 + 8]
+        stx %g4, [%g3 + 0]
+        mov %g3, %g4
+        add %g3, -80, %g3
+        ldx [%g4 + 16], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_tm_whose
+        nop
+        add %g3, 8, %g3
+        stx %o0, [%g4 + -8]
+        ldx [%g4 + 16], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_tm_find
+        nop
+        add %g3, 8, %g3
+        stx %o0, [%g4 + -16]
+        ldx [%g4 + -8], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 1, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        cmp %o1, %o0
+        mov 1, %o0
+        bl %xcc, . + 12
+        nop
+        mov 0, %o0
+        cmp %o0, 0
+        bne %xcc, L151
+        nop
+        ldx [%g4 + -16], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 0, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        cmp %o1, %o0
+        mov 1, %o0
+        be %xcc, . + 12
+        nop
+        mov 0, %o0
+        cmp %o0, 0
+        bne %xcc, L151
+        nop
+        ldx [%g4 + -16], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_tm_inside
+        nop
+        add %g3, 8, %g3
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        ldx [%g4 + 16], %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        cmp %o1, %o0
+        mov 1, %o0
+        bne %xcc, . + 12
+        nop
+        mov 0, %o0
+        cmp %o0, 0
+        bne %xcc, L151
+        nop
+        ldx [%g4 + 16], %o0
+        ldx [%o0 + 0], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        sethi %hi(0x7b56), %o0
+        or %o0, 0x356, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        cmp %o1, %o0
+        mov 1, %o0
+        bne %xcc, . + 12
+        nop
+        mov 0, %o0
+L151:
+        cmp %o0, 0
+        be %xcc, L149
+        nop
+        mov -1, %o0
+        mov %g4, %g3
+        ldx [%g3 + 0], %g4
+        ldx [%g3 + 8], %g1
+        mov %g1, %o7
+        add %g3, 16, %g3
+        retl
+        nop
+L149:
+        ldx [%g4 + 16], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 8, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        add %o1, %o0, %o0
+        ldx [%o0 + 0], %o0
+        stx %o0, [%g4 + -24]
+        ldx [%g4 + -24], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 1, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        cmp %o1, %o0
+        mov 1, %o0
+        bl %xcc, . + 12
+        nop
+        mov 0, %o0
+        cmp %o0, 0
+        bne %xcc, L154
+        nop
+        mov 3, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        ldx [%g4 + -24], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 5, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        mulx %o1, %o0, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        add %o1, %o0, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 8, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        mulx %o1, %o0, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        ldx [%g4 + -16], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_tm_holds
+        nop
+        add %g3, 8, %g3
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        cmp %o1, %o0
+        mov 1, %o0
+        bg %xcc, . + 12
+        nop
+        mov 0, %o0
+L154:
+        cmp %o0, 0
+        be %xcc, L152
+        nop
+        mov -1, %o0
+        mov %g4, %g3
+        ldx [%g3 + 0], %g4
+        ldx [%g3 + 8], %g1
+        mov %g1, %o7
+        add %g3, 16, %g3
+        retl
+        nop
+L152:
+        mov 0, %o0
+        stx %o0, [%g4 + -32]
+        ldx [%g4 + -24], %o0
+        stx %o0, [%g4 + -80]
+L155:
+        ldx [%g4 + -32], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        ldx [%g4 + -80], %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        cmp %o1, %o0
+        mov 1, %o0
+        bl %xcc, . + 12
+        nop
+        mov 0, %o0
+        cmp %o0, 0
+        be %xcc, L157
+        nop
+        ldx [%g4 + 16], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        ldx [%g4 + -32], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_vt_at
+        nop
+        add %g3, 16, %g3
+        stx %o0, [%g4 + -40]
+        ldx [%g4 + -40], %o0
+        ldx [%o0 + 0], %o0
+        stx %o0, [%g4 + -48]
+        ldx [%g4 + -40], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 8, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        add %o1, %o0, %o0
+        ldx [%o0 + 0], %o0
+        stx %o0, [%g4 + -56]
+        ldx [%g4 + -40], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 16, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        add %o1, %o0, %o0
+        ldx [%o0 + 0], %o0
+        stx %o0, [%g4 + -64]
+        ldx [%g4 + -48], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 0, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        cmp %o1, %o0
+        mov 1, %o0
+        bl %xcc, . + 12
+        nop
+        mov 0, %o0
+        cmp %o0, 0
+        bne %xcc, L160
+        nop
+        ldx [%g4 + -48], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 15, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        cmp %o1, %o0
+        mov 1, %o0
+        bge %xcc, . + 12
+        nop
+        mov 0, %o0
+L160:
+        cmp %o0, 0
+        be %xcc, L158
+        nop
+        ldx [%g4 + -32], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 1, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        add %o1, %o0, %o0
+        mov %g4, %g3
+        ldx [%g3 + 0], %g4
+        ldx [%g3 + 8], %g1
+        mov %g1, %o7
+        add %g3, 16, %g3
+        retl
+        nop
+L158:
+        ldx [%g4 + -48], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 2, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        cmp %o1, %o0
+        mov 1, %o0
+        bge %xcc, . + 12
+        nop
+        mov 0, %o0
+        cmp %o0, 0
+        be %xcc, L161
+        nop
+        ldx [%g4 + -56], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 0, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        cmp %o1, %o0
+        mov 1, %o0
+        bl %xcc, . + 12
+        nop
+        mov 0, %o0
+        cmp %o0, 0
+        bne %xcc, L165
+        nop
+        ldx [%g4 + -56], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        ldx [%g4 + -24], %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        cmp %o1, %o0
+        mov 1, %o0
+        bge %xcc, . + 12
+        nop
+        mov 0, %o0
+        cmp %o0, 0
+        bne %xcc, L165
+        nop
+        ldx [%g4 + -64], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 0, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        cmp %o1, %o0
+        mov 1, %o0
+        bl %xcc, . + 12
+        nop
+        mov 0, %o0
+        cmp %o0, 0
+        bne %xcc, L165
+        nop
+        ldx [%g4 + -64], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        ldx [%g4 + -24], %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        cmp %o1, %o0
+        mov 1, %o0
+        bge %xcc, . + 12
+        nop
+        mov 0, %o0
+L165:
+        cmp %o0, 0
+        be %xcc, L163
+        nop
+        ldx [%g4 + -32], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 1, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        add %o1, %o0, %o0
+        mov %g4, %g3
+        ldx [%g3 + 0], %g4
+        ldx [%g3 + 8], %g1
+        mov %g1, %o7
+        add %g3, 16, %g3
+        retl
+        nop
+L163:
+        ldx [%g4 + -48], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 10, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        cmp %o1, %o0
+        mov 1, %o0
+        bne %xcc, . + 12
+        nop
+        mov 0, %o0
+        cmp %o0, 0
+        be %xcc, L168
+        nop
+        ldx [%g4 + -56], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        ldx [%g4 + -32], %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        cmp %o1, %o0
+        mov 1, %o0
+        bge %xcc, . + 12
+        nop
+        mov 0, %o0
+        cmp %o0, 0
+        bne %xcc, L169
+        nop
+        ldx [%g4 + -64], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        ldx [%g4 + -32], %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        cmp %o1, %o0
+        mov 1, %o0
+        bge %xcc, . + 12
+        nop
+        mov 0, %o0
+L169:
+L168:
+        cmp %o0, 0
+        be %xcc, L166
+        nop
+        ldx [%g4 + -32], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 1, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        add %o1, %o0, %o0
+        mov %g4, %g3
+        ldx [%g3 + 0], %g4
+        ldx [%g3 + 8], %g1
+        mov %g1, %o7
+        add %g3, 16, %g3
+        retl
+        nop
+L166:
+L161:
+        ldx [%g4 + -48], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 11, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        cmp %o1, %o0
+        mov 1, %o0
+        bge %xcc, . + 12
+        nop
+        mov 0, %o0
+        cmp %o0, 0
+        be %xcc, L170
+        nop
+        ldx [%g4 + 16], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        ldx [%g4 + -32], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        ldx [%g4 + -8], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_vt_row
+        nop
+        add %g3, 24, %g3
+        stx %o0, [%g4 + -72]
+        ldx [%g4 + -72], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 0, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        cmp %o1, %o0
+        mov 1, %o0
+        be %xcc, . + 12
+        nop
+        mov 0, %o0
+        cmp %o0, 0
+        bne %xcc, L174
+        nop
+        ldx [%g4 + 16], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        ldx [%g4 + -56], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        ldx [%g4 + -8], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_vt_row
+        nop
+        add %g3, 24, %g3
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        ldx [%g4 + -72], %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        cmp %o1, %o0
+        mov 1, %o0
+        bl %xcc, . + 12
+        nop
+        mov 0, %o0
+L174:
+        cmp %o0, 0
+        be %xcc, L172
+        nop
+        ldx [%g4 + -32], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 1, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        add %o1, %o0, %o0
+        mov %g4, %g3
+        ldx [%g3 + 0], %g4
+        ldx [%g3 + 8], %g1
+        mov %g1, %o7
+        add %g3, 16, %g3
+        retl
+        nop
+L172:
+        ldx [%g4 + -48], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 14, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        cmp %o1, %o0
+        mov 1, %o0
+        bne %xcc, . + 12
+        nop
+        mov 0, %o0
+        cmp %o0, 0
+        be %xcc, L177
+        nop
+        ldx [%g4 + 16], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        ldx [%g4 + -64], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        ldx [%g4 + -8], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_vt_row
+        nop
+        add %g3, 24, %g3
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        ldx [%g4 + -72], %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        cmp %o1, %o0
+        mov 1, %o0
+        bl %xcc, . + 12
+        nop
+        mov 0, %o0
+L177:
+        cmp %o0, 0
+        be %xcc, L175
+        nop
+        ldx [%g4 + -32], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 1, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        add %o1, %o0, %o0
+        mov %g4, %g3
+        ldx [%g3 + 0], %g4
+        ldx [%g3 + 8], %g1
+        mov %g1, %o7
+        add %g3, 16, %g3
+        retl
+        nop
+L175:
+L170:
+L156:
+        ldx [%g4 + -32], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 1, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        add %o1, %o0, %o0
+        stx %o0, [%g4 + -32]
+        ba %xcc, L155
+        nop
+L157:
+        mov 0, %o0
+        mov %g4, %g3
+        ldx [%g3 + 0], %g4
+        ldx [%g3 + 8], %g1
+        mov %g1, %o7
+        add %g3, 16, %g3
+        retl
+        nop
+        mov 0, %o0
+        mov %g4, %g3
+        ldx [%g3 + 0], %g4
+        ldx [%g3 + 8], %g1
+        mov %g1, %o7
+        add %g3, 16, %g3
+        retl
+        nop
+f_vt_work:
+        add %g3, -16, %g3
+        mov %o7, %g1
+        stx %g1, [%g3 + 8]
+        stx %g4, [%g3 + 0]
+        mov %g3, %g4
+        add %g3, -80, %g3
+        ldx [%g4 + 32], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        ldx [%g4 + 24], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_vt_at
+        nop
+        add %g3, 16, %g3
+        stx %o0, [%g4 + -8]
+        ldx [%g4 + -8], %o0
+        ldx [%o0 + 0], %o0
+        stx %o0, [%g4 + -16]
+        ldx [%g4 + -16], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 2, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        cmp %o1, %o0
+        mov 1, %o0
+        bl %xcc, . + 12
+        nop
+        mov 0, %o0
+        cmp %o0, 0
+        be %xcc, L178
+        nop
+        mov 0, %o0
+        mov %g4, %g3
+        ldx [%g3 + 0], %g4
+        ldx [%g3 + 8], %g1
+        mov %g1, %o7
+        add %g3, 16, %g3
+        retl
+        nop
+L178:
+        ldx [%g4 + -16], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 10, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        cmp %o1, %o0
+        mov 1, %o0
+        be %xcc, . + 12
+        nop
+        mov 0, %o0
+        cmp %o0, 0
+        be %xcc, L180
+        nop
+        mov 0, %o0
+        mov %g4, %g3
+        ldx [%g3 + 0], %g4
+        ldx [%g3 + 8], %g1
+        mov %g1, %o7
+        add %g3, 16, %g3
+        retl
+        nop
+L180:
+        ldx [%g4 + 32], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        ldx [%g4 + -8], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 8, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        add %o1, %o0, %o0
+        ldx [%o0 + 0], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_vt_get
+        nop
+        add %g3, 16, %g3
+        stx %o0, [%g4 + -24]
+        ldx [%g4 + 32], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        ldx [%g4 + -8], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 16, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        add %o1, %o0, %o0
+        ldx [%o0 + 0], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_vt_get
+        nop
+        add %g3, 16, %g3
+        stx %o0, [%g4 + -32]
+        ldx [%g4 + -16], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 11, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        cmp %o1, %o0
+        mov 1, %o0
+        bge %xcc, . + 12
+        nop
+        mov 0, %o0
+        cmp %o0, 0
+        be %xcc, L182
+        nop
+        ldx [%g4 + -8], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 24, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        add %o1, %o0, %o0
+        ldx [%o0 + 0], %o0
+        stx %o0, [%g4 + -48]
+        mov 0, %o0
+        stx %o0, [%g4 + -56]
+        ldx [%g4 + 32], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        ldx [%g4 + 24], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        ldx [%g4 + 16], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_vt_row
+        nop
+        add %g3, 24, %g3
+        stx %o0, [%g4 + -80]
+L184:
+        ldx [%g4 + -56], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        ldx [%g4 + -80], %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        cmp %o1, %o0
+        mov 1, %o0
+        bl %xcc, . + 12
+        nop
+        mov 0, %o0
+        cmp %o0, 0
+        be %xcc, L186
+        nop
+        ldx [%g4 + -24], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        ldx [%g4 + -56], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 8, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        mulx %o1, %o0, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        add %o1, %o0, %o0
+        ldx [%o0 + 0], %o0
+        stx %o0, [%g4 + -64]
+        ldx [%g4 + -16], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 14, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        cmp %o1, %o0
+        mov 1, %o0
+        be %xcc, . + 12
+        nop
+        mov 0, %o0
+        cmp %o0, 0
+        be %xcc, L187
+        nop
+        ldx [%g4 + -64], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov -1, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        xor %o1, %o0, %o0
+        stx %o0, [%g4 + -64]
+        ba %xcc, L188
+        nop
+L187:
+        ldx [%g4 + -32], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        ldx [%g4 + -56], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 8, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        mulx %o1, %o0, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        add %o1, %o0, %o0
+        ldx [%o0 + 0], %o0
+        stx %o0, [%g4 + -72]
+        ldx [%g4 + -16], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 11, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        cmp %o1, %o0
+        mov 1, %o0
+        be %xcc, . + 12
+        nop
+        mov 0, %o0
+        cmp %o0, 0
+        be %xcc, L189
+        nop
+        ldx [%g4 + -64], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        ldx [%g4 + -72], %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        and %o1, %o0, %o0
+        stx %o0, [%g4 + -64]
+        ba %xcc, L190
+        nop
+L189:
+        ldx [%g4 + -16], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 12, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        cmp %o1, %o0
+        mov 1, %o0
+        be %xcc, . + 12
+        nop
+        mov 0, %o0
+        cmp %o0, 0
+        be %xcc, L191
+        nop
+        ldx [%g4 + -64], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        ldx [%g4 + -72], %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        or %o1, %o0, %o0
+        stx %o0, [%g4 + -64]
+        ba %xcc, L192
+        nop
+L191:
+        ldx [%g4 + -64], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        ldx [%g4 + -72], %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        xor %o1, %o0, %o0
+        stx %o0, [%g4 + -64]
+L192:
+L190:
+L188:
+        ldx [%g4 + -48], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        ldx [%g4 + -56], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 8, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        mulx %o1, %o0, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        add %o1, %o0, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        ldx [%g4 + -64], %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        stx %o0, [%o1 + 0]
+L185:
+        ldx [%g4 + -56], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 1, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        add %o1, %o0, %o0
+        stx %o0, [%g4 + -56]
+        ba %xcc, L184
+        nop
+L186:
+        mov 0, %o0
+        mov %g4, %g3
+        ldx [%g3 + 0], %g4
+        ldx [%g3 + 8], %g1
+        mov %g1, %o7
+        add %g3, 16, %g3
+        retl
+        nop
+L182:
+        mov 0, %o0
+        stx %o0, [%g4 + -40]
+        ldx [%g4 + -16], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 2, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        cmp %o1, %o0
+        mov 1, %o0
+        be %xcc, . + 12
+        nop
+        mov 0, %o0
+        cmp %o0, 0
+        be %xcc, L193
+        nop
+        ldx [%g4 + -24], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        ldx [%g4 + -32], %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        and %o1, %o0, %o0
+        stx %o0, [%g4 + -40]
+        ba %xcc, L194
+        nop
+L193:
+        ldx [%g4 + -16], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 3, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        cmp %o1, %o0
+        mov 1, %o0
+        be %xcc, . + 12
+        nop
+        mov 0, %o0
+        cmp %o0, 0
+        be %xcc, L195
+        nop
+        ldx [%g4 + -24], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        ldx [%g4 + -32], %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        or %o1, %o0, %o0
+        stx %o0, [%g4 + -40]
+        ba %xcc, L196
+        nop
+L195:
+        ldx [%g4 + -16], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 4, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        cmp %o1, %o0
+        mov 1, %o0
+        be %xcc, . + 12
+        nop
+        mov 0, %o0
+        cmp %o0, 0
+        be %xcc, L197
+        nop
+        ldx [%g4 + -24], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        ldx [%g4 + -32], %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        xor %o1, %o0, %o0
+        stx %o0, [%g4 + -40]
+        ba %xcc, L198
+        nop
+L197:
+        ldx [%g4 + -16], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 5, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        cmp %o1, %o0
+        mov 1, %o0
+        be %xcc, . + 12
+        nop
+        mov 0, %o0
+        cmp %o0, 0
+        be %xcc, L199
+        nop
+        ldx [%g4 + -24], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov -1, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        xor %o1, %o0, %o0
+        stx %o0, [%g4 + -40]
+        ba %xcc, L200
+        nop
+L199:
+        ldx [%g4 + -16], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 6, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        cmp %o1, %o0
+        mov 1, %o0
+        be %xcc, . + 12
+        nop
+        mov 0, %o0
+        cmp %o0, 0
+        be %xcc, L201
+        nop
+        ldx [%g4 + -24], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        ldx [%g4 + -32], %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        add %o1, %o0, %o0
+        stx %o0, [%g4 + -40]
+        ba %xcc, L202
+        nop
+L201:
+        ldx [%g4 + -16], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 7, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        cmp %o1, %o0
+        mov 1, %o0
+        be %xcc, . + 12
+        nop
+        mov 0, %o0
+        cmp %o0, 0
+        be %xcc, L203
+        nop
+        ldx [%g4 + -24], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        ldx [%g4 + -32], %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        sub %o1, %o0, %o0
+        stx %o0, [%g4 + -40]
+        ba %xcc, L204
+        nop
+L203:
+        ldx [%g4 + -16], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 8, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        cmp %o1, %o0
+        mov 1, %o0
+        be %xcc, . + 12
+        nop
+        mov 0, %o0
+        cmp %o0, 0
+        be %xcc, L205
+        nop
+        ldx [%g4 + -24], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        ldx [%g4 + -32], %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        cmp %o1, %o0
+        mov 1, %o0
+        bl %xcc, . + 12
+        nop
+        mov 0, %o0
+        cmp %o0, 0
+        be %xcc, L207
+        nop
+        mov 1, %o0
+        stx %o0, [%g4 + -40]
+L207:
+        ba %xcc, L206
+        nop
+L205:
+        ldx [%g4 + -8], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 24, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        add %o1, %o0, %o0
+        ldx [%o0 + 0], %o0
+        stx %o0, [%g4 + -40]
+        ldx [%g4 + -24], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 0, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        cmp %o1, %o0
+        mov 1, %o0
+        bne %xcc, . + 12
+        nop
+        mov 0, %o0
+        cmp %o0, 0
+        be %xcc, L209
+        nop
+        ldx [%g4 + -32], %o0
+        stx %o0, [%g4 + -40]
+L209:
+L206:
+L204:
+L202:
+L200:
+L198:
+L196:
+L194:
+        ldx [%g4 + -8], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 24, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        add %o1, %o0, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        ldx [%g4 + -40], %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        stx %o0, [%o1 + 0]
+        mov 0, %o0
+        mov %g4, %g3
+        ldx [%g3 + 0], %g4
+        ldx [%g3 + 8], %g1
+        mov %g1, %o7
+        add %g3, 16, %g3
+        retl
+        nop
+        mov 0, %o0
+        mov %g4, %g3
+        ldx [%g3 + 0], %g4
+        ldx [%g3 + 8], %g1
+        mov %g1, %o7
+        add %g3, 16, %g3
+        retl
+        nop
+f_vt_run:
+        add %g3, -16, %g3
+        mov %o7, %g1
+        stx %g1, [%g3 + 8]
+        stx %g4, [%g3 + 0]
+        mov %g3, %g4
+        add %g3, -72, %g3
+        ldx [%g4 + 24], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_vt_check
+        nop
+        add %g3, 8, %g3
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 0, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        cmp %o1, %o0
+        mov 1, %o0
+        bne %xcc, . + 12
+        nop
+        mov 0, %o0
+        cmp %o0, 0
+        be %xcc, L211
+        nop
+        sethi %hh(g_VT_REFUSED), %g1
+        or %g1, %hm(g_VT_REFUSED), %g1
+        sllx %g1, 32, %g1
+        sethi %lm(g_VT_REFUSED), %g5
+        or %g5, %lo(g_VT_REFUSED), %g5
+        or %g1, %g5, %g1
+        ldx [%g1 + 0], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 1, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        add %o1, %o0, %o0
+        sethi %hh(g_VT_REFUSED), %g1
+        or %g1, %hm(g_VT_REFUSED), %g1
+        sllx %g1, 32, %g1
+        sethi %lm(g_VT_REFUSED), %g5
+        or %g5, %lo(g_VT_REFUSED), %g5
+        or %g1, %g5, %g1
+        stx %o0, [%g1 + 0]
+        mov 0, %o0
+        mov %g4, %g3
+        ldx [%g3 + 0], %g4
+        ldx [%g3 + 8], %g1
+        mov %g1, %o7
+        add %g3, 16, %g3
+        retl
+        nop
+L211:
+        ldx [%g4 + 24], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_tm_whose
+        nop
+        add %g3, 8, %g3
+        stx %o0, [%g4 + -8]
+        ldx [%g4 + 24], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 8, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        add %o1, %o0, %o0
+        ldx [%o0 + 0], %o0
+        stx %o0, [%g4 + -16]
+        mov 0, %o0
+        stx %o0, [%g4 + -24]
+        ldx [%g4 + 16], %o0
+        stx %o0, [%g4 + -48]
+L213:
+        ldx [%g4 + -24], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        ldx [%g4 + -48], %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        cmp %o1, %o0
+        mov 1, %o0
+        bl %xcc, . + 12
+        nop
+        mov 0, %o0
+        cmp %o0, 0
+        be %xcc, L215
+        nop
+        mov 0, %o0
+        stx %o0, [%g4 + -32]
+        ldx [%g4 + -16], %o0
+        stx %o0, [%g4 + -56]
+L216:
+        ldx [%g4 + -32], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        ldx [%g4 + -56], %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        cmp %o1, %o0
+        mov 1, %o0
+        bl %xcc, . + 12
+        nop
+        mov 0, %o0
+        cmp %o0, 0
+        be %xcc, L218
+        nop
+        ldx [%g4 + 24], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        ldx [%g4 + -32], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        ldx [%g4 + -8], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_vt_work
+        nop
+        add %g3, 24, %g3
+L217:
+        ldx [%g4 + -32], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 1, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        add %o1, %o0, %o0
+        stx %o0, [%g4 + -32]
+        ba %xcc, L216
+        nop
+L218:
+        mov 0, %o0
+        stx %o0, [%g4 + -32]
+        ldx [%g4 + -16], %o0
+        stx %o0, [%g4 + -64]
+L219:
+        ldx [%g4 + -32], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        ldx [%g4 + -64], %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        cmp %o1, %o0
+        mov 1, %o0
+        bl %xcc, . + 12
+        nop
+        mov 0, %o0
+        cmp %o0, 0
+        be %xcc, L221
+        nop
+        ldx [%g4 + 24], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        ldx [%g4 + -32], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_vt_at
+        nop
+        add %g3, 16, %g3
+        stx %o0, [%g4 + -40]
+        ldx [%g4 + -40], %o0
+        ldx [%o0 + 0], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 10, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        cmp %o1, %o0
+        mov 1, %o0
+        be %xcc, . + 12
+        nop
+        mov 0, %o0
+        cmp %o0, 0
+        be %xcc, L222
+        nop
+        ldx [%g4 + -40], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 32, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        add %o1, %o0, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        ldx [%g4 + 24], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        ldx [%g4 + -40], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 8, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        add %o1, %o0, %o0
+        ldx [%o0 + 0], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_vt_get
+        nop
+        add %g3, 16, %g3
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        stx %o0, [%o1 + 0]
+L222:
+L220:
+        ldx [%g4 + -32], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 1, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        add %o1, %o0, %o0
+        stx %o0, [%g4 + -32]
+        ba %xcc, L219
+        nop
+L221:
+        mov 0, %o0
+        stx %o0, [%g4 + -32]
+        ldx [%g4 + -16], %o0
+        stx %o0, [%g4 + -72]
+L224:
+        ldx [%g4 + -32], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        ldx [%g4 + -72], %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        cmp %o1, %o0
+        mov 1, %o0
+        bl %xcc, . + 12
+        nop
+        mov 0, %o0
+        cmp %o0, 0
+        be %xcc, L226
+        nop
+        ldx [%g4 + 24], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        ldx [%g4 + -32], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_vt_at
+        nop
+        add %g3, 16, %g3
+        stx %o0, [%g4 + -40]
+        ldx [%g4 + -40], %o0
+        ldx [%o0 + 0], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 10, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        cmp %o1, %o0
+        mov 1, %o0
+        be %xcc, . + 12
+        nop
+        mov 0, %o0
+        cmp %o0, 0
+        be %xcc, L227
+        nop
+        ldx [%g4 + -40], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 24, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        add %o1, %o0, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        ldx [%g4 + -40], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 32, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        add %o1, %o0, %o0
+        ldx [%o0 + 0], %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        stx %o0, [%o1 + 0]
+L227:
+L225:
+        ldx [%g4 + -32], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 1, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        add %o1, %o0, %o0
+        stx %o0, [%g4 + -32]
+        ba %xcc, L224
+        nop
+L226:
+        ldx [%g4 + 24], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 16, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        add %o1, %o0, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        ldx [%g4 + 24], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 16, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        add %o1, %o0, %o0
+        ldx [%o0 + 0], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 1, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        add %o1, %o0, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        stx %o0, [%o1 + 0]
+L214:
+        ldx [%g4 + -24], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 1, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        add %o1, %o0, %o0
+        stx %o0, [%g4 + -24]
+        ba %xcc, L213
+        nop
+L215:
+        mov 1, %o0
+        mov %g4, %g3
+        ldx [%g3 + 0], %g4
+        ldx [%g3 + 8], %g1
+        mov %g1, %o7
+        add %g3, 16, %g3
+        retl
+        nop
+        mov 0, %o0
+        mov %g4, %g3
+        ldx [%g3 + 0], %g4
+        ldx [%g3 + 8], %g1
+        mov %g1, %o7
+        add %g3, 16, %g3
+        retl
+        nop
+f_vt_name:
+        add %g3, -16, %g3
+        mov %o7, %g1
+        stx %g1, [%g3 + 8]
+        stx %g4, [%g3 + 0]
+        mov %g3, %g4
+        ldx [%g4 + 16], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 0, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        cmp %o1, %o0
+        mov 1, %o0
+        be %xcc, . + 12
+        nop
+        mov 0, %o0
+        cmp %o0, 0
+        be %xcc, L229
+        nop
+        sethi %hh(s_24), %o0
+        or %o0, %hm(s_24), %o0
+        sllx %o0, 32, %o0
+        sethi %lm(s_24), %g5
+        or %g5, %lo(s_24), %g5
+        or %o0, %g5, %o0
+        mov %g4, %g3
+        ldx [%g3 + 0], %g4
+        ldx [%g3 + 8], %g1
+        mov %g1, %o7
+        add %g3, 16, %g3
+        retl
+        nop
+L229:
+        ldx [%g4 + 16], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 1, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        cmp %o1, %o0
+        mov 1, %o0
+        be %xcc, . + 12
+        nop
+        mov 0, %o0
+        cmp %o0, 0
+        be %xcc, L231
+        nop
+        sethi %hh(s_25), %o0
+        or %o0, %hm(s_25), %o0
+        sllx %o0, 32, %o0
+        sethi %lm(s_25), %g5
+        or %g5, %lo(s_25), %g5
+        or %o0, %g5, %o0
+        mov %g4, %g3
+        ldx [%g3 + 0], %g4
+        ldx [%g3 + 8], %g1
+        mov %g1, %o7
+        add %g3, 16, %g3
+        retl
+        nop
+L231:
+        ldx [%g4 + 16], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 2, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        cmp %o1, %o0
+        mov 1, %o0
+        be %xcc, . + 12
+        nop
+        mov 0, %o0
+        cmp %o0, 0
+        be %xcc, L233
+        nop
+        sethi %hh(s_26), %o0
+        or %o0, %hm(s_26), %o0
+        sllx %o0, 32, %o0
+        sethi %lm(s_26), %g5
+        or %g5, %lo(s_26), %g5
+        or %o0, %g5, %o0
+        mov %g4, %g3
+        ldx [%g3 + 0], %g4
+        ldx [%g3 + 8], %g1
+        mov %g1, %o7
+        add %g3, 16, %g3
+        retl
+        nop
+L233:
+        ldx [%g4 + 16], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 3, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        cmp %o1, %o0
+        mov 1, %o0
+        be %xcc, . + 12
+        nop
+        mov 0, %o0
+        cmp %o0, 0
+        be %xcc, L235
+        nop
+        sethi %hh(s_27), %o0
+        or %o0, %hm(s_27), %o0
+        sllx %o0, 32, %o0
+        sethi %lm(s_27), %g5
+        or %g5, %lo(s_27), %g5
+        or %o0, %g5, %o0
+        mov %g4, %g3
+        ldx [%g3 + 0], %g4
+        ldx [%g3 + 8], %g1
+        mov %g1, %o7
+        add %g3, 16, %g3
+        retl
+        nop
+L235:
+        ldx [%g4 + 16], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 4, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        cmp %o1, %o0
+        mov 1, %o0
+        be %xcc, . + 12
+        nop
+        mov 0, %o0
+        cmp %o0, 0
+        be %xcc, L237
+        nop
+        sethi %hh(s_28), %o0
+        or %o0, %hm(s_28), %o0
+        sllx %o0, 32, %o0
+        sethi %lm(s_28), %g5
+        or %g5, %lo(s_28), %g5
+        or %o0, %g5, %o0
+        mov %g4, %g3
+        ldx [%g3 + 0], %g4
+        ldx [%g3 + 8], %g1
+        mov %g1, %o7
+        add %g3, 16, %g3
+        retl
+        nop
+L237:
+        ldx [%g4 + 16], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 5, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        cmp %o1, %o0
+        mov 1, %o0
+        be %xcc, . + 12
+        nop
+        mov 0, %o0
+        cmp %o0, 0
+        be %xcc, L239
+        nop
+        sethi %hh(s_29), %o0
+        or %o0, %hm(s_29), %o0
+        sllx %o0, 32, %o0
+        sethi %lm(s_29), %g5
+        or %g5, %lo(s_29), %g5
+        or %o0, %g5, %o0
+        mov %g4, %g3
+        ldx [%g3 + 0], %g4
+        ldx [%g3 + 8], %g1
+        mov %g1, %o7
+        add %g3, 16, %g3
+        retl
+        nop
+L239:
+        ldx [%g4 + 16], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 6, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        cmp %o1, %o0
+        mov 1, %o0
+        be %xcc, . + 12
+        nop
+        mov 0, %o0
+        cmp %o0, 0
+        be %xcc, L241
+        nop
+        sethi %hh(s_30), %o0
+        or %o0, %hm(s_30), %o0
+        sllx %o0, 32, %o0
+        sethi %lm(s_30), %g5
+        or %g5, %lo(s_30), %g5
+        or %o0, %g5, %o0
+        mov %g4, %g3
+        ldx [%g3 + 0], %g4
+        ldx [%g3 + 8], %g1
+        mov %g1, %o7
+        add %g3, 16, %g3
+        retl
+        nop
+L241:
+        ldx [%g4 + 16], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 7, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        cmp %o1, %o0
+        mov 1, %o0
+        be %xcc, . + 12
+        nop
+        mov 0, %o0
+        cmp %o0, 0
+        be %xcc, L243
+        nop
+        sethi %hh(s_31), %o0
+        or %o0, %hm(s_31), %o0
+        sllx %o0, 32, %o0
+        sethi %lm(s_31), %g5
+        or %g5, %lo(s_31), %g5
+        or %o0, %g5, %o0
+        mov %g4, %g3
+        ldx [%g3 + 0], %g4
+        ldx [%g3 + 8], %g1
+        mov %g1, %o7
+        add %g3, 16, %g3
+        retl
+        nop
+L243:
+        ldx [%g4 + 16], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 8, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        cmp %o1, %o0
+        mov 1, %o0
+        be %xcc, . + 12
+        nop
+        mov 0, %o0
+        cmp %o0, 0
+        be %xcc, L245
+        nop
+        sethi %hh(s_32), %o0
+        or %o0, %hm(s_32), %o0
+        sllx %o0, 32, %o0
+        sethi %lm(s_32), %g5
+        or %g5, %lo(s_32), %g5
+        or %o0, %g5, %o0
+        mov %g4, %g3
+        ldx [%g3 + 0], %g4
+        ldx [%g3 + 8], %g1
+        mov %g1, %o7
+        add %g3, 16, %g3
+        retl
+        nop
+L245:
+        ldx [%g4 + 16], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 9, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        cmp %o1, %o0
+        mov 1, %o0
+        be %xcc, . + 12
+        nop
+        mov 0, %o0
+        cmp %o0, 0
+        be %xcc, L247
+        nop
+        sethi %hh(s_33), %o0
+        or %o0, %hm(s_33), %o0
+        sllx %o0, 32, %o0
+        sethi %lm(s_33), %g5
+        or %g5, %lo(s_33), %g5
+        or %o0, %g5, %o0
+        mov %g4, %g3
+        ldx [%g3 + 0], %g4
+        ldx [%g3 + 8], %g1
+        mov %g1, %o7
+        add %g3, 16, %g3
+        retl
+        nop
+L247:
+        ldx [%g4 + 16], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 10, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        cmp %o1, %o0
+        mov 1, %o0
+        be %xcc, . + 12
+        nop
+        mov 0, %o0
+        cmp %o0, 0
+        be %xcc, L249
+        nop
+        sethi %hh(s_34), %o0
+        or %o0, %hm(s_34), %o0
+        sllx %o0, 32, %o0
+        sethi %lm(s_34), %g5
+        or %g5, %lo(s_34), %g5
+        or %o0, %g5, %o0
+        mov %g4, %g3
+        ldx [%g3 + 0], %g4
+        ldx [%g3 + 8], %g1
+        mov %g1, %o7
+        add %g3, 16, %g3
+        retl
+        nop
+L249:
+        ldx [%g4 + 16], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 11, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        cmp %o1, %o0
+        mov 1, %o0
+        be %xcc, . + 12
+        nop
+        mov 0, %o0
+        cmp %o0, 0
+        be %xcc, L251
+        nop
+        sethi %hh(s_35), %o0
+        or %o0, %hm(s_35), %o0
+        sllx %o0, 32, %o0
+        sethi %lm(s_35), %g5
+        or %g5, %lo(s_35), %g5
+        or %o0, %g5, %o0
+        mov %g4, %g3
+        ldx [%g3 + 0], %g4
+        ldx [%g3 + 8], %g1
+        mov %g1, %o7
+        add %g3, 16, %g3
+        retl
+        nop
+L251:
+        ldx [%g4 + 16], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 12, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        cmp %o1, %o0
+        mov 1, %o0
+        be %xcc, . + 12
+        nop
+        mov 0, %o0
+        cmp %o0, 0
+        be %xcc, L253
+        nop
+        sethi %hh(s_36), %o0
+        or %o0, %hm(s_36), %o0
+        sllx %o0, 32, %o0
+        sethi %lm(s_36), %g5
+        or %g5, %lo(s_36), %g5
+        or %o0, %g5, %o0
+        mov %g4, %g3
+        ldx [%g3 + 0], %g4
+        ldx [%g3 + 8], %g1
+        mov %g1, %o7
+        add %g3, 16, %g3
+        retl
+        nop
+L253:
+        ldx [%g4 + 16], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 13, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        cmp %o1, %o0
+        mov 1, %o0
+        be %xcc, . + 12
+        nop
+        mov 0, %o0
+        cmp %o0, 0
+        be %xcc, L255
+        nop
+        sethi %hh(s_37), %o0
+        or %o0, %hm(s_37), %o0
+        sllx %o0, 32, %o0
+        sethi %lm(s_37), %g5
+        or %g5, %lo(s_37), %g5
+        or %o0, %g5, %o0
+        mov %g4, %g3
+        ldx [%g3 + 0], %g4
+        ldx [%g3 + 8], %g1
+        mov %g1, %o7
+        add %g3, 16, %g3
+        retl
+        nop
+L255:
+        ldx [%g4 + 16], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 14, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        cmp %o1, %o0
+        mov 1, %o0
+        be %xcc, . + 12
+        nop
+        mov 0, %o0
+        cmp %o0, 0
+        be %xcc, L257
+        nop
+        sethi %hh(s_38), %o0
+        or %o0, %hm(s_38), %o0
+        sllx %o0, 32, %o0
+        sethi %lm(s_38), %g5
+        or %g5, %lo(s_38), %g5
+        or %o0, %g5, %o0
+        mov %g4, %g3
+        ldx [%g3 + 0], %g4
+        ldx [%g3 + 8], %g1
+        mov %g1, %o7
+        add %g3, 16, %g3
+        retl
+        nop
+L257:
+        sethi %hh(s_39), %o0
+        or %o0, %hm(s_39), %o0
+        sllx %o0, 32, %o0
+        sethi %lm(s_39), %g5
+        or %g5, %lo(s_39), %g5
+        or %o0, %g5, %o0
+        mov %g4, %g3
+        ldx [%g3 + 0], %g4
+        ldx [%g3 + 8], %g1
+        mov %g1, %o7
+        add %g3, 16, %g3
+        retl
+        nop
+        mov 0, %o0
+        mov %g4, %g3
+        ldx [%g3 + 0], %g4
+        ldx [%g3 + 8], %g1
+        mov %g1, %o7
+        add %g3, 16, %g3
+        retl
+        nop
+f_vt_list:
+        add %g3, -16, %g3
+        mov %o7, %g1
+        stx %g1, [%g3 + 8]
+        stx %g4, [%g3 + 0]
+        mov %g3, %g4
+        add %g3, -40, %g3
+        ldx [%g4 + 16], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 8, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        add %o1, %o0, %o0
+        ldx [%o0 + 0], %o0
+        stx %o0, [%g4 + -8]
+        mov 0, %o0
+        stx %o0, [%g4 + -16]
+        ldx [%g4 + -8], %o0
+        stx %o0, [%g4 + -40]
+L259:
+        ldx [%g4 + -16], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        ldx [%g4 + -40], %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        cmp %o1, %o0
+        mov 1, %o0
+        bl %xcc, . + 12
+        nop
+        mov 0, %o0
+        cmp %o0, 0
+        be %xcc, L261
+        nop
+        ldx [%g4 + 16], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        ldx [%g4 + -16], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_vt_at
+        nop
+        add %g3, 16, %g3
+        stx %o0, [%g4 + -24]
+        ldx [%g4 + -24], %o0
+        ldx [%o0 + 0], %o0
+        stx %o0, [%g4 + -32]
+        sethi %hh(s_40), %o0
+        or %o0, %hm(s_40), %o0
+        sllx %o0, 32, %o0
+        sethi %lm(s_40), %g5
+        or %g5, %lo(s_40), %g5
+        or %o0, %g5, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_tm_puts
+        nop
+        add %g3, 8, %g3
+        ldx [%g4 + -16], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_tm_putn
+        nop
+        add %g3, 8, %g3
+        sethi %hh(s_4), %o0
+        or %o0, %hm(s_4), %o0
+        sllx %o0, 32, %o0
+        sethi %lm(s_4), %g5
+        or %g5, %lo(s_4), %g5
+        or %o0, %g5, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_tm_puts
+        nop
+        add %g3, 8, %g3
+        ldx [%g4 + -32], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_vt_name
+        nop
+        add %g3, 8, %g3
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_tm_puts
+        nop
+        add %g3, 8, %g3
+        ldx [%g4 + -32], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 2, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        cmp %o1, %o0
+        mov 1, %o0
+        bge %xcc, . + 12
+        nop
+        mov 0, %o0
+        cmp %o0, 0
+        be %xcc, L262
+        nop
+        sethi %hh(s_41), %o0
+        or %o0, %hm(s_41), %o0
+        sllx %o0, 32, %o0
+        sethi %lm(s_41), %g5
+        or %g5, %lo(s_41), %g5
+        or %o0, %g5, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_tm_puts
+        nop
+        add %g3, 8, %g3
+        ldx [%g4 + -24], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 8, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        add %o1, %o0, %o0
+        ldx [%o0 + 0], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_tm_putn
+        nop
+        add %g3, 8, %g3
+        ldx [%g4 + -32], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 5, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        cmp %o1, %o0
+        mov 1, %o0
+        bne %xcc, . + 12
+        nop
+        mov 0, %o0
+        cmp %o0, 0
+        be %xcc, L266
+        nop
+        ldx [%g4 + -32], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 10, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        cmp %o1, %o0
+        mov 1, %o0
+        bne %xcc, . + 12
+        nop
+        mov 0, %o0
+        cmp %o0, 0
+        be %xcc, L266
+        nop
+        ldx [%g4 + -32], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 14, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        cmp %o1, %o0
+        mov 1, %o0
+        bne %xcc, . + 12
+        nop
+        mov 0, %o0
+L266:
+        cmp %o0, 0
+        be %xcc, L264
+        nop
+        sethi %hh(s_42), %o0
+        or %o0, %hm(s_42), %o0
+        sllx %o0, 32, %o0
+        sethi %lm(s_42), %g5
+        or %g5, %lo(s_42), %g5
+        or %o0, %g5, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_tm_puts
+        nop
+        add %g3, 8, %g3
+        ldx [%g4 + -24], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 16, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        add %o1, %o0, %o0
+        ldx [%o0 + 0], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_tm_putn
+        nop
+        add %g3, 8, %g3
+L264:
+L262:
+        ldx [%g4 + -32], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 11, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        cmp %o1, %o0
+        mov 1, %o0
+        bl %xcc, . + 12
+        nop
+        mov 0, %o0
+        cmp %o0, 0
+        be %xcc, L267
+        nop
+        sethi %hh(s_43), %o0
+        or %o0, %hm(s_43), %o0
+        sllx %o0, 32, %o0
+        sethi %lm(s_43), %g5
+        or %g5, %lo(s_43), %g5
+        or %o0, %g5, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_tm_puts
+        nop
+        add %g3, 8, %g3
+        ldx [%g4 + -24], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 24, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        add %o1, %o0, %o0
+        ldx [%o0 + 0], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_tm_putn
+        nop
+        add %g3, 8, %g3
+L267:
+        call f_tm_nl
+        nop
+L260:
+        ldx [%g4 + -16], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 1, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        add %o1, %o0, %o0
+        stx %o0, [%g4 + -16]
+        ba %xcc, L259
+        nop
+L261:
+        mov 0, %o0
+        mov %g4, %g3
+        ldx [%g3 + 0], %g4
+        ldx [%g3 + 8], %g1
+        mov %g1, %o7
+        add %g3, 16, %g3
+        retl
+        nop
+        mov 0, %o0
+        mov %g4, %g3
+        ldx [%g3 + 0], %g4
+        ldx [%g3 + 8], %g1
+        mov %g1, %o7
+        add %g3, 16, %g3
+        retl
+        nop
 f_puts:
         add %g3, -16, %g3
         mov %o7, %g1
         stx %g1, [%g3 + 8]
         stx %g4, [%g3 + 0]
         mov %g3, %g4
-L141:
+L269:
         ldx [%g4 + 16], %o0
         ldub [%o0], %o0
         add %g3, -8, %g3
@@ -4058,7 +6690,7 @@ L141:
         nop
         mov 0, %o0
         cmp %o0, 0
-        be %xcc, L142
+        be %xcc, L270
         nop
         ldx [%g4 + 16], %o0
         ldub [%o0], %o0
@@ -4075,9 +6707,9 @@ L141:
         add %g3, 8, %g3
         add %o1, %o0, %o0
         stx %o0, [%g4 + 16]
-        ba %xcc, L141
+        ba %xcc, L269
         nop
-L142:
+L270:
         mov 0, %o0
         mov %g4, %g3
         ldx [%g3 + 0], %g4
@@ -4152,7 +6784,7 @@ f_putn:
         nop
         mov 0, %o0
         cmp %o0, 0
-        be %xcc, L143
+        be %xcc, L271
         nop
         mov 45, %o0
         add %g3, -8, %g3
@@ -4163,7 +6795,7 @@ f_putn:
         ldx [%g4 + 16], %o0
         neg %o0
         stx %o0, [%g4 + 16]
-L143:
+L271:
         ldx [%g4 + 16], %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -4176,7 +6808,7 @@ L143:
         nop
         mov 0, %o0
         cmp %o0, 0
-        be %xcc, L145
+        be %xcc, L273
         nop
         ldx [%g4 + 16], %o0
         add %g3, -8, %g3
@@ -4190,7 +6822,7 @@ L143:
         call f_putn
         nop
         add %g3, 8, %g3
-L145:
+L273:
         mov 48, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -4225,7 +6857,7 @@ f_same:
         stx %g1, [%g3 + 8]
         stx %g4, [%g3 + 0]
         mov %g3, %g4
-L147:
+L275:
         ldx [%g4 + 24], %o0
         ldub [%o0], %o0
         add %g3, -8, %g3
@@ -4239,7 +6871,7 @@ L147:
         nop
         mov 0, %o0
         cmp %o0, 0
-        be %xcc, L149
+        be %xcc, L277
         nop
         ldx [%g4 + 24], %o0
         ldub [%o0], %o0
@@ -4254,9 +6886,9 @@ L147:
         be %xcc, . + 12
         nop
         mov 0, %o0
-L149:
+L277:
         cmp %o0, 0
-        be %xcc, L148
+        be %xcc, L276
         nop
         ldx [%g4 + 24], %o0
         add %g3, -8, %g3
@@ -4274,9 +6906,9 @@ L149:
         add %g3, 8, %g3
         add %o1, %o0, %o0
         stx %o0, [%g4 + 16]
-        ba %xcc, L147
+        ba %xcc, L275
         nop
-L148:
+L276:
         ldx [%g4 + 24], %o0
         ldub [%o0], %o0
         add %g3, -8, %g3
@@ -4314,7 +6946,7 @@ f_length:
         add %g3, -8, %g3
         mov 0, %o0
         stx %o0, [%g4 + -8]
-L150:
+L278:
         ldx [%g4 + 16], %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -4334,7 +6966,7 @@ L150:
         nop
         mov 0, %o0
         cmp %o0, 0
-        be %xcc, L151
+        be %xcc, L279
         nop
         ldx [%g4 + -8], %o0
         add %g3, -8, %g3
@@ -4344,9 +6976,9 @@ L150:
         add %g3, 8, %g3
         add %o1, %o0, %o0
         stx %o0, [%g4 + -8]
-        ba %xcc, L150
+        ba %xcc, L278
         nop
-L151:
+L279:
         ldx [%g4 + -8], %o0
         mov %g4, %g3
         ldx [%g3 + 0], %g4
@@ -4385,7 +7017,7 @@ f_pad:
         stx %o0, [%g4 + -8]
         ldx [%g4 + 16], %o0
         stx %o0, [%g4 + -16]
-L152:
+L280:
         ldx [%g4 + -8], %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -4398,7 +7030,7 @@ L152:
         nop
         mov 0, %o0
         cmp %o0, 0
-        be %xcc, L154
+        be %xcc, L282
         nop
         mov 32, %o0
         add %g3, -8, %g3
@@ -4406,7 +7038,7 @@ L152:
         call f___putc
         nop
         add %g3, 8, %g3
-L153:
+L281:
         ldx [%g4 + -8], %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -4415,9 +7047,9 @@ L153:
         add %g3, 8, %g3
         add %o1, %o0, %o0
         stx %o0, [%g4 + -8]
-        ba %xcc, L152
+        ba %xcc, L280
         nop
-L154:
+L282:
         mov 0, %o0
         mov %g4, %g3
         ldx [%g3 + 0], %g4
@@ -4451,7 +7083,7 @@ f_put:
         nop
         mov 0, %o0
         cmp %o0, 0
-        be %xcc, L155
+        be %xcc, L283
         nop
         mov 0, %o0
         mov %g4, %g3
@@ -4461,7 +7093,7 @@ f_put:
         add %g3, 16, %g3
         retl
         nop
-L155:
+L283:
         sethi %hh(b_CAB), %o0
         or %o0, %hm(b_CAB), %o0
         sllx %o0, 32, %o0
@@ -4605,7 +7237,7 @@ f_find:
         or %g1, %g5, %g1
         ldx [%g1 + 0], %o0
         stx %o0, [%g4 + -24]
-L157:
+L285:
         ldx [%g4 + -8], %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -4618,7 +7250,7 @@ L157:
         nop
         mov 0, %o0
         cmp %o0, 0
-        be %xcc, L159
+        be %xcc, L287
         nop
         sethi %hh(b_CAB), %o0
         or %o0, %hm(b_CAB), %o0
@@ -4656,7 +7288,7 @@ L157:
         nop
         add %g3, 16, %g3
         cmp %o0, 0
-        be %xcc, L160
+        be %xcc, L288
         nop
         ldx [%g4 + -16], %o0
         mov %g4, %g3
@@ -4666,8 +7298,8 @@ L157:
         add %g3, 16, %g3
         retl
         nop
-L160:
-L158:
+L288:
+L286:
         ldx [%g4 + -8], %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -4676,9 +7308,9 @@ L158:
         add %g3, 8, %g3
         add %o1, %o0, %o0
         stx %o0, [%g4 + -8]
-        ba %xcc, L157
+        ba %xcc, L285
         nop
-L159:
+L287:
         mov 0, %o0
         mov %g4, %g3
         ldx [%g3 + 0], %g4
@@ -4723,7 +7355,7 @@ f_run:
         nop
         mov 0, %o0
         cmp %o0, 0
-        be %xcc, L162
+        be %xcc, L290
         nop
         ldx [%g4 + 24], %o0
         ldx [%o0 + 0], %o0
@@ -4732,11 +7364,11 @@ f_run:
         call f_puts
         nop
         add %g3, 8, %g3
-        sethi %hh(s_24), %o0
-        or %o0, %hm(s_24), %o0
+        sethi %hh(s_44), %o0
+        or %o0, %hm(s_44), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_24), %g5
-        or %g5, %lo(s_24), %g5
+        sethi %lm(s_44), %g5
+        or %g5, %lo(s_44), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -4751,7 +7383,7 @@ f_run:
         add %g3, 16, %g3
         retl
         nop
-L162:
+L290:
         ldx [%g4 + 16], %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -4780,11 +7412,11 @@ f_hello:
         stx %g1, [%g3 + 8]
         stx %g4, [%g3 + 0]
         mov %g3, %g4
-        sethi %hh(s_25), %o0
-        or %o0, %hm(s_25), %o0
+        sethi %hh(s_45), %o0
+        or %o0, %hm(s_45), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_25), %g5
-        or %g5, %lo(s_25), %g5
+        sethi %lm(s_45), %g5
+        or %g5, %lo(s_45), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -4836,11 +7468,11 @@ f_primes:
         stx %g4, [%g3 + 0]
         mov %g3, %g4
         add %g3, -32, %g3
-        sethi %hh(s_26), %o0
-        or %o0, %hm(s_26), %o0
+        sethi %hh(s_46), %o0
+        or %o0, %hm(s_46), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_26), %g5
-        or %g5, %lo(s_26), %g5
+        sethi %lm(s_46), %g5
+        or %g5, %lo(s_46), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -4851,7 +7483,7 @@ f_primes:
         stx %o0, [%g4 + -8]
         mov 100, %o0
         stx %o0, [%g4 + -32]
-L164:
+L292:
         ldx [%g4 + -8], %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -4864,13 +7496,13 @@ L164:
         nop
         mov 0, %o0
         cmp %o0, 0
-        be %xcc, L166
+        be %xcc, L294
         nop
         mov 2, %o0
         stx %o0, [%g4 + -16]
         mov 1, %o0
         stx %o0, [%g4 + -24]
-L167:
+L295:
         ldx [%g4 + -16], %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -4889,7 +7521,7 @@ L167:
         nop
         mov 0, %o0
         cmp %o0, 0
-        be %xcc, L168
+        be %xcc, L296
         nop
         ldx [%g4 + -8], %o0
         add %g3, -8, %g3
@@ -4911,13 +7543,13 @@ L167:
         nop
         mov 0, %o0
         cmp %o0, 0
-        be %xcc, L169
+        be %xcc, L297
         nop
         mov 0, %o0
         stx %o0, [%g4 + -24]
-        ba %xcc, L168
+        ba %xcc, L296
         nop
-L169:
+L297:
         ldx [%g4 + -16], %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -4926,12 +7558,12 @@ L169:
         add %g3, 8, %g3
         add %o1, %o0, %o0
         stx %o0, [%g4 + -16]
-        ba %xcc, L167
+        ba %xcc, L295
         nop
-L168:
+L296:
         ldx [%g4 + -24], %o0
         cmp %o0, 0
-        be %xcc, L171
+        be %xcc, L299
         nop
         mov 32, %o0
         add %g3, -8, %g3
@@ -4945,8 +7577,8 @@ L168:
         call f_putn
         nop
         add %g3, 8, %g3
-L171:
-L165:
+L299:
+L293:
         ldx [%g4 + -8], %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -4955,9 +7587,9 @@ L165:
         add %g3, 8, %g3
         add %o1, %o0, %o0
         stx %o0, [%g4 + -8]
-        ba %xcc, L164
+        ba %xcc, L292
         nop
-L166:
+L294:
         call f_nl
         nop
         mov 0, %o0
@@ -4983,11 +7615,11 @@ f_fib:
         stx %g4, [%g3 + 0]
         mov %g3, %g4
         add %g3, -40, %g3
-        sethi %hh(s_27), %o0
-        or %o0, %hm(s_27), %o0
+        sethi %hh(s_47), %o0
+        or %o0, %hm(s_47), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_27), %g5
-        or %g5, %lo(s_27), %g5
+        sethi %lm(s_47), %g5
+        or %g5, %lo(s_47), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -5002,7 +7634,7 @@ f_fib:
         stx %o0, [%g4 + -24]
         mov 23, %o0
         stx %o0, [%g4 + -40]
-L173:
+L301:
         ldx [%g4 + -24], %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -5015,7 +7647,7 @@ L173:
         nop
         mov 0, %o0
         cmp %o0, 0
-        be %xcc, L175
+        be %xcc, L303
         nop
         mov 32, %o0
         add %g3, -8, %g3
@@ -5041,7 +7673,7 @@ L173:
         stx %o0, [%g4 + -8]
         ldx [%g4 + -32], %o0
         stx %o0, [%g4 + -16]
-L174:
+L302:
         ldx [%g4 + -24], %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -5050,9 +7682,9 @@ L174:
         add %g3, 8, %g3
         add %o1, %o0, %o0
         stx %o0, [%g4 + -24]
-        ba %xcc, L173
+        ba %xcc, L301
         nop
-L175:
+L303:
         call f_nl
         nop
         mov 0, %o0
@@ -5084,7 +7716,7 @@ f_total:
         stx %o0, [%g4 + -16]
         mov 101, %o0
         stx %o0, [%g4 + -24]
-L176:
+L304:
         ldx [%g4 + -16], %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -5097,7 +7729,7 @@ L176:
         nop
         mov 0, %o0
         cmp %o0, 0
-        be %xcc, L178
+        be %xcc, L306
         nop
         ldx [%g4 + -8], %o0
         add %g3, -8, %g3
@@ -5107,7 +7739,7 @@ L176:
         add %g3, 8, %g3
         add %o1, %o0, %o0
         stx %o0, [%g4 + -8]
-L177:
+L305:
         ldx [%g4 + -16], %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -5116,14 +7748,14 @@ L177:
         add %g3, 8, %g3
         add %o1, %o0, %o0
         stx %o0, [%g4 + -16]
-        ba %xcc, L176
+        ba %xcc, L304
         nop
-L178:
-        sethi %hh(s_28), %o0
-        or %o0, %hm(s_28), %o0
+L306:
+        sethi %hh(s_48), %o0
+        or %o0, %hm(s_48), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_28), %g5
-        or %g5, %lo(s_28), %g5
+        sethi %lm(s_48), %g5
+        or %g5, %lo(s_48), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -5172,7 +7804,7 @@ f_move:
         nop
         mov 0, %o0
         cmp %o0, 0
-        be %xcc, L179
+        be %xcc, L307
         nop
         mov 0, %o0
         mov %g4, %g3
@@ -5182,7 +7814,7 @@ f_move:
         add %g3, 16, %g3
         retl
         nop
-L179:
+L307:
         ldx [%g4 + 40], %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -5290,11 +7922,11 @@ f_hanoi:
         call f_move
         nop
         add %g3, 32, %g3
-        sethi %hh(s_29), %o0
-        or %o0, %hm(s_29), %o0
+        sethi %hh(s_49), %o0
+        or %o0, %hm(s_49), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_29), %g5
-        or %g5, %lo(s_29), %g5
+        sethi %lm(s_49), %g5
+        or %g5, %lo(s_49), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -5313,11 +7945,11 @@ f_hanoi:
         call f_putn
         nop
         add %g3, 8, %g3
-        sethi %hh(s_30), %o0
-        or %o0, %hm(s_30), %o0
+        sethi %hh(s_50), %o0
+        or %o0, %hm(s_50), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_30), %g5
-        or %g5, %lo(s_30), %g5
+        sethi %lm(s_50), %g5
+        or %g5, %lo(s_50), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -5360,16 +7992,16 @@ f_sort:
         nop
         mov 0, %o0
         cmp %o0, 0
-        be %xcc, L181
+        be %xcc, L309
         nop
-        sethi %hh(s_31), %o0
-        or %o0, %hm(s_31), %o0
+        sethi %hh(s_51), %o0
+        or %o0, %hm(s_51), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_31), %g5
-        or %g5, %lo(s_31), %g5
+        sethi %lm(s_51), %g5
+        or %g5, %lo(s_51), %g5
         or %o0, %g5, %o0
         stx %o0, [%g4 + 16]
-L181:
+L309:
         ldx [%g4 + 16], %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -5389,16 +8021,16 @@ L181:
         nop
         mov 0, %o0
         cmp %o0, 0
-        be %xcc, L183
+        be %xcc, L311
         nop
         mov 31, %o0
         stx %o0, [%g4 + -8]
-L183:
+L311:
         mov 0, %o0
         stx %o0, [%g4 + -16]
         ldx [%g4 + -8], %o0
         stx %o0, [%g4 + -40]
-L185:
+L313:
         ldx [%g4 + -16], %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -5411,7 +8043,7 @@ L185:
         nop
         mov 0, %o0
         cmp %o0, 0
-        be %xcc, L187
+        be %xcc, L315
         nop
         sethi %hh(b_WORK), %o0
         or %o0, %hm(b_WORK), %o0
@@ -5438,7 +8070,7 @@ L185:
         ldx [%g3 + 0], %o1
         add %g3, 8, %g3
         stb %o0, [%o1]
-L186:
+L314:
         ldx [%g4 + -16], %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -5447,9 +8079,9 @@ L186:
         add %g3, 8, %g3
         add %o1, %o0, %o0
         stx %o0, [%g4 + -16]
-        ba %xcc, L185
+        ba %xcc, L313
         nop
-L187:
+L315:
         sethi %hh(b_WORK), %o0
         or %o0, %hm(b_WORK), %o0
         sllx %o0, 32, %o0
@@ -5472,7 +8104,7 @@ L187:
         stx %o0, [%g4 + -16]
         ldx [%g4 + -8], %o0
         stx %o0, [%g4 + -48]
-L188:
+L316:
         ldx [%g4 + -16], %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -5485,7 +8117,7 @@ L188:
         nop
         mov 0, %o0
         cmp %o0, 0
-        be %xcc, L190
+        be %xcc, L318
         nop
         mov 0, %o0
         stx %o0, [%g4 + -24]
@@ -5503,7 +8135,7 @@ L188:
         add %g3, 8, %g3
         sub %o1, %o0, %o0
         stx %o0, [%g4 + -56]
-L191:
+L319:
         ldx [%g4 + -24], %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -5516,7 +8148,7 @@ L191:
         nop
         mov 0, %o0
         cmp %o0, 0
-        be %xcc, L193
+        be %xcc, L321
         nop
         sethi %hh(b_WORK), %o0
         or %o0, %hm(b_WORK), %o0
@@ -5560,7 +8192,7 @@ L191:
         nop
         mov 0, %o0
         cmp %o0, 0
-        be %xcc, L194
+        be %xcc, L322
         nop
         sethi %hh(b_WORK), %o0
         or %o0, %hm(b_WORK), %o0
@@ -5636,8 +8268,8 @@ L191:
         ldx [%g3 + 0], %o1
         add %g3, 8, %g3
         stb %o0, [%o1]
-L194:
-L192:
+L322:
+L320:
         ldx [%g4 + -24], %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -5646,10 +8278,10 @@ L192:
         add %g3, 8, %g3
         add %o1, %o0, %o0
         stx %o0, [%g4 + -24]
-        ba %xcc, L191
+        ba %xcc, L319
         nop
-L193:
-L189:
+L321:
+L317:
         ldx [%g4 + -16], %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -5658,14 +8290,14 @@ L189:
         add %g3, 8, %g3
         add %o1, %o0, %o0
         stx %o0, [%g4 + -16]
-        ba %xcc, L188
+        ba %xcc, L316
         nop
-L190:
-        sethi %hh(s_32), %o0
-        or %o0, %hm(s_32), %o0
+L318:
+        sethi %hh(s_52), %o0
+        or %o0, %hm(s_52), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_32), %g5
-        or %g5, %lo(s_32), %g5
+        sethi %lm(s_52), %g5
+        or %g5, %lo(s_52), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -5683,11 +8315,11 @@ L190:
         call f_puts
         nop
         add %g3, 8, %g3
-        sethi %hh(s_33), %o0
-        or %o0, %hm(s_33), %o0
+        sethi %hh(s_53), %o0
+        or %o0, %hm(s_53), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_33), %g5
-        or %g5, %lo(s_33), %g5
+        sethi %lm(s_53), %g5
+        or %g5, %lo(s_53), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -5726,11 +8358,11 @@ f_bits:
         sethi %hi(0x7530), %o0
         or %o0, 0x130, %o0
         stx %o0, [%g4 + -32]
-        sethi %hh(s_34), %o0
-        or %o0, %hm(s_34), %o0
+        sethi %hh(s_54), %o0
+        or %o0, %hm(s_54), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_34), %g5
-        or %g5, %lo(s_34), %g5
+        sethi %lm(s_54), %g5
+        or %g5, %lo(s_54), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -5743,11 +8375,11 @@ f_bits:
         call f_putn
         nop
         add %g3, 8, %g3
-        sethi %hh(s_35), %o0
-        or %o0, %hm(s_35), %o0
+        sethi %hh(s_55), %o0
+        or %o0, %hm(s_55), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_35), %g5
-        or %g5, %lo(s_35), %g5
+        sethi %lm(s_55), %g5
+        or %g5, %lo(s_55), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -5766,11 +8398,11 @@ f_bits:
         call f_putn
         nop
         add %g3, 8, %g3
-        sethi %hh(s_36), %o0
-        or %o0, %hm(s_36), %o0
+        sethi %hh(s_56), %o0
+        or %o0, %hm(s_56), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_36), %g5
-        or %g5, %lo(s_36), %g5
+        sethi %lm(s_56), %g5
+        or %g5, %lo(s_56), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -5789,11 +8421,11 @@ f_bits:
         call f_putn
         nop
         add %g3, 8, %g3
-        sethi %hh(s_37), %o0
-        or %o0, %hm(s_37), %o0
+        sethi %hh(s_57), %o0
+        or %o0, %hm(s_57), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_37), %g5
-        or %g5, %lo(s_37), %g5
+        sethi %lm(s_57), %g5
+        or %g5, %lo(s_57), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -5818,11 +8450,11 @@ f_bits:
         call f_putn
         nop
         add %g3, 8, %g3
-        sethi %hh(s_38), %o0
-        or %o0, %hm(s_38), %o0
+        sethi %hh(s_58), %o0
+        or %o0, %hm(s_58), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_38), %g5
-        or %g5, %lo(s_38), %g5
+        sethi %lm(s_58), %g5
+        or %g5, %lo(s_58), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -5841,11 +8473,11 @@ f_bits:
         call f_putn
         nop
         add %g3, 8, %g3
-        sethi %hh(s_39), %o0
-        or %o0, %hm(s_39), %o0
+        sethi %hh(s_59), %o0
+        or %o0, %hm(s_59), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_39), %g5
-        or %g5, %lo(s_39), %g5
+        sethi %lm(s_59), %g5
+        or %g5, %lo(s_59), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -5866,11 +8498,11 @@ f_bits:
         call f_putn
         nop
         add %g3, 8, %g3
-        sethi %hh(s_40), %o0
-        or %o0, %hm(s_40), %o0
+        sethi %hh(s_60), %o0
+        or %o0, %hm(s_60), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_40), %g5
-        or %g5, %lo(s_40), %g5
+        sethi %lm(s_60), %g5
+        or %g5, %lo(s_60), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -5889,11 +8521,11 @@ f_bits:
         call f_putn
         nop
         add %g3, 8, %g3
-        sethi %hh(s_41), %o0
-        or %o0, %hm(s_41), %o0
+        sethi %hh(s_61), %o0
+        or %o0, %hm(s_61), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_41), %g5
-        or %g5, %lo(s_41), %g5
+        sethi %lm(s_61), %g5
+        or %g5, %lo(s_61), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -5987,13 +8619,13 @@ f_room:
         nop
         mov 0, %o0
         cmp %o0, 0
-        be %xcc, L196
+        be %xcc, L324
         nop
-        sethi %hh(s_42), %o0
-        or %o0, %hm(s_42), %o0
+        sethi %hh(s_62), %o0
+        or %o0, %hm(s_62), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_42), %g5
-        or %g5, %lo(s_42), %g5
+        sethi %lm(s_62), %g5
+        or %g5, %lo(s_62), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -6008,7 +8640,7 @@ f_room:
         add %g3, 16, %g3
         retl
         nop
-L196:
+L324:
         call f_tm_largest
         nop
         stx %o0, [%g4 + -8]
@@ -6026,7 +8658,7 @@ L196:
         nop
         mov 0, %o0
         cmp %o0, 0
-        be %xcc, L198
+        be %xcc, L326
         nop
         ldx [%g4 + -8], %o0
         add %g3, -8, %g3
@@ -6058,7 +8690,7 @@ L196:
         nop
         mov 0, %o0
         cmp %o0, 0
-        be %xcc, L200
+        be %xcc, L328
         nop
         sethi %hh(g_OWNER), %g1
         or %g1, %hm(g_OWNER), %g1
@@ -6073,8 +8705,8 @@ L196:
         nop
         add %g3, 8, %g3
         stx %o0, [%g4 + -16]
-L200:
-L198:
+L328:
+L326:
         ldx [%g4 + -16], %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -6087,13 +8719,13 @@ L198:
         nop
         mov 0, %o0
         cmp %o0, 0
-        be %xcc, L202
+        be %xcc, L330
         nop
-        sethi %hh(s_43), %o0
-        or %o0, %hm(s_43), %o0
+        sethi %hh(s_63), %o0
+        or %o0, %hm(s_63), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_43), %g5
-        or %g5, %lo(s_43), %g5
+        sethi %lm(s_63), %g5
+        or %g5, %lo(s_63), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -6108,12 +8740,12 @@ L198:
         add %g3, 16, %g3
         retl
         nop
-L202:
-        sethi %hh(s_44), %o0
-        or %o0, %hm(s_44), %o0
+L330:
+        sethi %hh(s_64), %o0
+        or %o0, %hm(s_64), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_44), %g5
-        or %g5, %lo(s_44), %g5
+        sethi %lm(s_64), %g5
+        or %g5, %lo(s_64), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -6131,11 +8763,11 @@ L202:
         call f_putn
         nop
         add %g3, 8, %g3
-        sethi %hh(s_45), %o0
-        or %o0, %hm(s_45), %o0
+        sethi %hh(s_65), %o0
+        or %o0, %hm(s_65), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_45), %g5
-        or %g5, %lo(s_45), %g5
+        sethi %lm(s_65), %g5
+        or %g5, %lo(s_65), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -6148,11 +8780,11 @@ L202:
         call f_putn
         nop
         add %g3, 8, %g3
-        sethi %hh(s_46), %o0
-        or %o0, %hm(s_46), %o0
+        sethi %hh(s_66), %o0
+        or %o0, %hm(s_66), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_46), %g5
-        or %g5, %lo(s_46), %g5
+        sethi %lm(s_66), %g5
+        or %g5, %lo(s_66), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -6186,7 +8818,7 @@ f_hexin:
         stx %o0, [%g4 + -8]
         mov 0, %o0
         stx %o0, [%g4 + -16]
-L204:
+L332:
         ldx [%g4 + -16], %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -6199,7 +8831,7 @@ L204:
         nop
         mov 0, %o0
         cmp %o0, 0
-        be %xcc, L205
+        be %xcc, L333
         nop
         call f___getc
         nop
@@ -6216,11 +8848,11 @@ L204:
         nop
         mov 0, %o0
         cmp %o0, 0
-        be %xcc, L206
+        be %xcc, L334
         nop
-        ba %xcc, L204
+        ba %xcc, L332
         nop
-L206:
+L334:
         mov -1, %o0
         stx %o0, [%g4 + -32]
         ldx [%g4 + -24], %o0
@@ -6235,7 +8867,7 @@ L206:
         nop
         mov 0, %o0
         cmp %o0, 0
-        be %xcc, L210
+        be %xcc, L338
         nop
         ldx [%g4 + -24], %o0
         add %g3, -8, %g3
@@ -6248,9 +8880,9 @@ L206:
         ble %xcc, . + 12
         nop
         mov 0, %o0
-L210:
+L338:
         cmp %o0, 0
-        be %xcc, L208
+        be %xcc, L336
         nop
         ldx [%g4 + -24], %o0
         add %g3, -8, %g3
@@ -6260,9 +8892,9 @@ L210:
         add %g3, 8, %g3
         sub %o1, %o0, %o0
         stx %o0, [%g4 + -32]
-        ba %xcc, L209
+        ba %xcc, L337
         nop
-L208:
+L336:
         ldx [%g4 + -24], %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -6275,7 +8907,7 @@ L208:
         nop
         mov 0, %o0
         cmp %o0, 0
-        be %xcc, L213
+        be %xcc, L341
         nop
         ldx [%g4 + -24], %o0
         add %g3, -8, %g3
@@ -6288,9 +8920,9 @@ L208:
         ble %xcc, . + 12
         nop
         mov 0, %o0
-L213:
+L341:
         cmp %o0, 0
-        be %xcc, L211
+        be %xcc, L339
         nop
         ldx [%g4 + -24], %o0
         add %g3, -8, %g3
@@ -6300,9 +8932,9 @@ L213:
         add %g3, 8, %g3
         sub %o1, %o0, %o0
         stx %o0, [%g4 + -32]
-        ba %xcc, L212
+        ba %xcc, L340
         nop
-L211:
+L339:
         ldx [%g4 + -24], %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -6315,7 +8947,7 @@ L211:
         nop
         mov 0, %o0
         cmp %o0, 0
-        be %xcc, L216
+        be %xcc, L344
         nop
         ldx [%g4 + -24], %o0
         add %g3, -8, %g3
@@ -6328,9 +8960,9 @@ L211:
         ble %xcc, . + 12
         nop
         mov 0, %o0
-L216:
+L344:
         cmp %o0, 0
-        be %xcc, L214
+        be %xcc, L342
         nop
         ldx [%g4 + -24], %o0
         add %g3, -8, %g3
@@ -6340,9 +8972,9 @@ L216:
         add %g3, 8, %g3
         sub %o1, %o0, %o0
         stx %o0, [%g4 + -32]
-        ba %xcc, L215
+        ba %xcc, L343
         nop
-L214:
+L342:
         ldx [%g4 + -24], %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -6355,7 +8987,7 @@ L214:
         nop
         mov 0, %o0
         cmp %o0, 0
-        be %xcc, L217
+        be %xcc, L345
         nop
         mov -1, %o0
         mov %g4, %g3
@@ -6365,10 +8997,10 @@ L214:
         add %g3, 16, %g3
         retl
         nop
-L217:
-L215:
-L212:
-L209:
+L345:
+L343:
+L340:
+L337:
         ldx [%g4 + -32], %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -6381,7 +9013,7 @@ L209:
         nop
         mov 0, %o0
         cmp %o0, 0
-        be %xcc, L219
+        be %xcc, L347
         nop
         ldx [%g4 + -8], %o0
         add %g3, -8, %g3
@@ -6405,10 +9037,10 @@ L209:
         add %g3, 8, %g3
         add %o1, %o0, %o0
         stx %o0, [%g4 + -16]
-L219:
-        ba %xcc, L204
+L347:
+        ba %xcc, L332
         nop
-L205:
+L333:
         ldx [%g4 + -8], %o0
         mov %g4, %g3
         ldx [%g3 + 0], %g4
@@ -6450,7 +9082,7 @@ f_load:
         nop
         mov 0, %o0
         cmp %o0, 0
-        be %xcc, L221
+        be %xcc, L349
         nop
         call f_room
         nop
@@ -6461,14 +9093,14 @@ f_load:
         add %g3, 16, %g3
         retl
         nop
-L221:
+L349:
         mov 72, %o0
         stx %o0, [%g4 + -8]
-        sethi %hh(s_47), %o0
-        or %o0, %hm(s_47), %o0
+        sethi %hh(s_67), %o0
+        or %o0, %hm(s_67), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_47), %g5
-        or %g5, %lo(s_47), %g5
+        sethi %lm(s_67), %g5
+        or %g5, %lo(s_67), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -6477,7 +9109,7 @@ L221:
         add %g3, 8, %g3
         mov 0, %o0
         stx %o0, [%g4 + -16]
-L223:
+L351:
         ldx [%g4 + -16], %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -6490,7 +9122,7 @@ L223:
         nop
         mov 0, %o0
         cmp %o0, 0
-        be %xcc, L224
+        be %xcc, L352
         nop
         call f_hexin
         nop
@@ -6507,13 +9139,13 @@ L223:
         nop
         mov 0, %o0
         cmp %o0, 0
-        be %xcc, L225
+        be %xcc, L353
         nop
-        sethi %hh(s_48), %o0
-        or %o0, %hm(s_48), %o0
+        sethi %hh(s_68), %o0
+        or %o0, %hm(s_68), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_48), %g5
-        or %g5, %lo(s_48), %g5
+        sethi %lm(s_68), %g5
+        or %g5, %lo(s_68), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -6528,7 +9160,7 @@ L223:
         add %g3, 16, %g3
         retl
         nop
-L225:
+L353:
         sethi %hh(b_HEADBUF), %o0
         or %o0, %hm(b_HEADBUF), %o0
         sllx %o0, 32, %o0
@@ -6555,9 +9187,9 @@ L225:
         add %g3, 8, %g3
         add %o1, %o0, %o0
         stx %o0, [%g4 + -16]
-        ba %xcc, L223
+        ba %xcc, L351
         nop
-L224:
+L352:
         sethi %hh(b_HEADBUF), %o0
         or %o0, %hm(b_HEADBUF), %o0
         sllx %o0, 32, %o0
@@ -6616,7 +9248,7 @@ L224:
         nop
         mov 0, %o0
         cmp %o0, 0
-        be %xcc, L227
+        be %xcc, L355
         nop
         sethi %hh(b_HEADBUF), %o0
         or %o0, %hm(b_HEADBUF), %o0
@@ -6642,7 +9274,7 @@ L224:
         nop
         mov 0, %o0
         cmp %o0, 0
-        be %xcc, L227
+        be %xcc, L355
         nop
         sethi %hh(b_HEADBUF), %o0
         or %o0, %hm(b_HEADBUF), %o0
@@ -6668,7 +9300,7 @@ L224:
         nop
         mov 0, %o0
         cmp %o0, 0
-        be %xcc, L227
+        be %xcc, L355
         nop
         sethi %hh(b_HEADBUF), %o0
         or %o0, %hm(b_HEADBUF), %o0
@@ -6693,11 +9325,11 @@ L224:
         be %xcc, . + 12
         nop
         mov 0, %o0
-L227:
+L355:
         stx %o0, [%g4 + -40]
         ldx [%g4 + -40], %o0
         cmp %o0, 0
-        be %xcc, L228
+        be %xcc, L356
         nop
         sethi %hh(b_HEADBUF), %o0
         or %o0, %hm(b_HEADBUF), %o0
@@ -6723,7 +9355,7 @@ L227:
         nop
         mov 0, %o0
         cmp %o0, 0
-        be %xcc, L228
+        be %xcc, L356
         nop
         ldx [%g4 + -24], %o0
         add %g3, -8, %g3
@@ -6737,7 +9369,7 @@ L227:
         nop
         mov 0, %o0
         cmp %o0, 0
-        be %xcc, L228
+        be %xcc, L356
         nop
         ldx [%g4 + -32], %o0
         add %g3, -8, %g3
@@ -6751,7 +9383,7 @@ L227:
         nop
         mov 0, %o0
         cmp %o0, 0
-        be %xcc, L228
+        be %xcc, L356
         nop
         sethi %hh(g_COUNT), %g1
         or %g1, %hm(g_COUNT), %g1
@@ -6770,13 +9402,13 @@ L227:
         bl %xcc, . + 12
         nop
         mov 0, %o0
-L228:
+L356:
         stx %o0, [%g4 + -40]
         mov 0, %o0
         stx %o0, [%g4 + -48]
         ldx [%g4 + -40], %o0
         cmp %o0, 0
-        be %xcc, L229
+        be %xcc, L357
         nop
         sethi %hh(g_OWNER), %g1
         or %g1, %hm(g_OWNER), %g1
@@ -6815,7 +9447,7 @@ L228:
         nop
         add %g3, 40, %g3
         stx %o0, [%g4 + -48]
-L229:
+L357:
         ldx [%g4 + -48], %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -6828,13 +9460,13 @@ L229:
         nop
         mov 0, %o0
         cmp %o0, 0
-        be %xcc, L231
+        be %xcc, L359
         nop
         mov 0, %o0
         stx %o0, [%g4 + -64]
         ldx [%g4 + -8], %o0
         stx %o0, [%g4 + -72]
-L233:
+L361:
         ldx [%g4 + -64], %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -6847,7 +9479,7 @@ L233:
         nop
         mov 0, %o0
         cmp %o0, 0
-        be %xcc, L235
+        be %xcc, L363
         nop
         ldx [%g4 + -48], %o0
         add %g3, -8, %g3
@@ -6874,7 +9506,7 @@ L233:
         ldx [%g3 + 0], %o1
         add %g3, 8, %g3
         stb %o0, [%o1]
-L234:
+L362:
         ldx [%g4 + -64], %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -6883,11 +9515,11 @@ L234:
         add %g3, 8, %g3
         add %o1, %o0, %o0
         stx %o0, [%g4 + -64]
-        ba %xcc, L233
+        ba %xcc, L361
         nop
-L235:
-L231:
-L236:
+L363:
+L359:
+L364:
         call f_hexin
         nop
         stx %o0, [%g4 + -56]
@@ -6903,11 +9535,11 @@ L236:
         nop
         mov 0, %o0
         cmp %o0, 0
-        be %xcc, L238
+        be %xcc, L366
         nop
-        ba %xcc, L237
+        ba %xcc, L365
         nop
-L238:
+L366:
         ldx [%g4 + -48], %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -6920,7 +9552,7 @@ L238:
         nop
         mov 0, %o0
         cmp %o0, 0
-        be %xcc, L242
+        be %xcc, L370
         nop
         ldx [%g4 + -16], %o0
         add %g3, -8, %g3
@@ -6933,9 +9565,9 @@ L238:
         bl %xcc, . + 12
         nop
         mov 0, %o0
-L242:
+L370:
         cmp %o0, 0
-        be %xcc, L240
+        be %xcc, L368
         nop
         ldx [%g4 + -48], %o0
         add %g3, -8, %g3
@@ -6950,7 +9582,7 @@ L242:
         ldx [%g3 + 0], %o1
         add %g3, 8, %g3
         stb %o0, [%o1]
-L240:
+L368:
         ldx [%g4 + -16], %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -6959,9 +9591,9 @@ L240:
         add %g3, 8, %g3
         add %o1, %o0, %o0
         stx %o0, [%g4 + -16]
-        ba %xcc, L236
+        ba %xcc, L364
         nop
-L237:
+L365:
         ldx [%g4 + -48], %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -6974,7 +9606,7 @@ L237:
         nop
         mov 0, %o0
         cmp %o0, 0
-        bne %xcc, L245
+        bne %xcc, L373
         nop
         ldx [%g4 + -16], %o0
         add %g3, -8, %g3
@@ -6987,9 +9619,9 @@ L237:
         bne %xcc, . + 12
         nop
         mov 0, %o0
-L245:
+L373:
         cmp %o0, 0
-        be %xcc, L243
+        be %xcc, L371
         nop
         ldx [%g4 + -48], %o0
         add %g3, -8, %g3
@@ -7003,7 +9635,7 @@ L245:
         nop
         mov 0, %o0
         cmp %o0, 0
-        be %xcc, L246
+        be %xcc, L374
         nop
         ldx [%g4 + -48], %o0
         add %g3, -8, %g3
@@ -7011,12 +9643,12 @@ L245:
         call f_tm_take
         nop
         add %g3, 8, %g3
-L246:
-        sethi %hh(s_49), %o0
-        or %o0, %hm(s_49), %o0
+L374:
+        sethi %hh(s_69), %o0
+        or %o0, %hm(s_69), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_49), %g5
-        or %g5, %lo(s_49), %g5
+        sethi %lm(s_69), %g5
+        or %g5, %lo(s_69), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -7031,7 +9663,7 @@ L246:
         add %g3, 16, %g3
         retl
         nop
-L243:
+L371:
         ldx [%g4 + -48], %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -7141,11 +9773,11 @@ L243:
         or %g5, %lo(g_OWNER), %g5
         or %g1, %g5, %g1
         stx %o0, [%g1 + 0]
-        sethi %hh(s_50), %o0
-        or %o0, %hm(s_50), %o0
+        sethi %hh(s_70), %o0
+        or %o0, %hm(s_70), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_50), %g5
-        or %g5, %lo(s_50), %g5
+        sethi %lm(s_70), %g5
+        or %g5, %lo(s_70), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -7171,11 +9803,11 @@ L243:
         call f_puts
         nop
         add %g3, 8, %g3
-        sethi %hh(s_51), %o0
-        or %o0, %hm(s_51), %o0
+        sethi %hh(s_71), %o0
+        or %o0, %hm(s_71), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_51), %g5
-        or %g5, %lo(s_51), %g5
+        sethi %lm(s_71), %g5
+        or %g5, %lo(s_71), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -7188,11 +9820,11 @@ L243:
         call f_putn
         nop
         add %g3, 8, %g3
-        sethi %hh(s_52), %o0
-        or %o0, %hm(s_52), %o0
+        sethi %hh(s_72), %o0
+        or %o0, %hm(s_72), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_52), %g5
-        or %g5, %lo(s_52), %g5
+        sethi %lm(s_72), %g5
+        or %g5, %lo(s_72), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -7241,13 +9873,13 @@ f_drop:
         nop
         mov 0, %o0
         cmp %o0, 0
-        be %xcc, L248
+        be %xcc, L376
         nop
-        sethi %hh(s_53), %o0
-        or %o0, %hm(s_53), %o0
+        sethi %hh(s_73), %o0
+        or %o0, %hm(s_73), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_53), %g5
-        or %g5, %lo(s_53), %g5
+        sethi %lm(s_73), %g5
+        or %g5, %lo(s_73), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -7262,7 +9894,7 @@ f_drop:
         add %g3, 16, %g3
         retl
         nop
-L248:
+L376:
         mov 0, %o0
         stx %o0, [%g4 + -16]
         ldx [%g4 + -8], %o0
@@ -7284,7 +9916,7 @@ L248:
         nop
         mov 0, %o0
         cmp %o0, 0
-        be %xcc, L250
+        be %xcc, L378
         nop
         ldx [%g4 + -8], %o0
         add %g3, -8, %g3
@@ -7300,7 +9932,7 @@ L248:
         nop
         add %g3, 8, %g3
         stx %o0, [%g4 + -16]
-L250:
+L378:
         ldx [%g4 + -16], %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -7313,13 +9945,13 @@ L250:
         nop
         mov 0, %o0
         cmp %o0, 0
-        be %xcc, L252
+        be %xcc, L380
         nop
-        sethi %hh(s_54), %o0
-        or %o0, %hm(s_54), %o0
+        sethi %hh(s_74), %o0
+        or %o0, %hm(s_74), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_54), %g5
-        or %g5, %lo(s_54), %g5
+        sethi %lm(s_74), %g5
+        or %g5, %lo(s_74), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -7334,7 +9966,7 @@ L250:
         add %g3, 16, %g3
         retl
         nop
-L252:
+L380:
         ldx [%g4 + -16], %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -7378,7 +10010,7 @@ L252:
         add %g3, 8, %g3
         add %o1, %o0, %o0
         stx %o0, [%g4 + -24]
-L254:
+L382:
         ldx [%g4 + -8], %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -7391,13 +10023,13 @@ L254:
         nop
         mov 0, %o0
         cmp %o0, 0
-        be %xcc, L255
+        be %xcc, L383
         nop
         mov 0, %o0
         stx %o0, [%g4 + -32]
         mov 5, %o0
         stx %o0, [%g4 + -40]
-L256:
+L384:
         ldx [%g4 + -32], %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -7410,7 +10042,7 @@ L256:
         nop
         mov 0, %o0
         cmp %o0, 0
-        be %xcc, L258
+        be %xcc, L386
         nop
         ldx [%g4 + -8], %o0
         add %g3, -8, %g3
@@ -7450,7 +10082,7 @@ L256:
         ldx [%g3 + 0], %o1
         add %g3, 8, %g3
         stx %o0, [%o1 + 0]
-L257:
+L385:
         ldx [%g4 + -32], %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -7459,9 +10091,9 @@ L257:
         add %g3, 8, %g3
         add %o1, %o0, %o0
         stx %o0, [%g4 + -32]
-        ba %xcc, L256
+        ba %xcc, L384
         nop
-L258:
+L386:
         ldx [%g4 + -8], %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -7470,9 +10102,9 @@ L258:
         add %g3, 8, %g3
         add %o1, %o0, %o0
         stx %o0, [%g4 + -8]
-        ba %xcc, L254
+        ba %xcc, L382
         nop
-L255:
+L383:
         sethi %hh(g_COUNT), %g1
         or %g1, %hm(g_COUNT), %g1
         sllx %g1, 32, %g1
@@ -7493,11 +10125,11 @@ L255:
         or %g5, %lo(g_COUNT), %g5
         or %g1, %g5, %g1
         stx %o0, [%g1 + 0]
-        sethi %hh(s_55), %o0
-        or %o0, %hm(s_55), %o0
+        sethi %hh(s_75), %o0
+        or %o0, %hm(s_75), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_55), %g5
-        or %g5, %lo(s_55), %g5
+        sethi %lm(s_75), %g5
+        or %g5, %lo(s_75), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -7545,13 +10177,13 @@ f_trial:
         nop
         mov 0, %o0
         cmp %o0, 0
-        be %xcc, L259
+        be %xcc, L387
         nop
-        sethi %hh(s_56), %o0
-        or %o0, %hm(s_56), %o0
+        sethi %hh(s_76), %o0
+        or %o0, %hm(s_76), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_56), %g5
-        or %g5, %lo(s_56), %g5
+        sethi %lm(s_76), %g5
+        or %g5, %lo(s_76), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -7566,7 +10198,7 @@ f_trial:
         add %g3, 16, %g3
         retl
         nop
-L259:
+L387:
         mov 7, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -7624,11 +10256,11 @@ L259:
         nop
         add %g3, 40, %g3
         stx %o0, [%g4 + -24]
-        sethi %hh(s_57), %o0
-        or %o0, %hm(s_57), %o0
+        sethi %hh(s_77), %o0
+        or %o0, %hm(s_77), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_57), %g5
-        or %g5, %lo(s_57), %g5
+        sethi %lm(s_77), %g5
+        or %g5, %lo(s_77), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -7637,11 +10269,11 @@ L259:
         add %g3, 8, %g3
         call f_tm_list
         nop
-        sethi %hh(s_58), %o0
-        or %o0, %hm(s_58), %o0
+        sethi %hh(s_78), %o0
+        or %o0, %hm(s_78), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_58), %g5
-        or %g5, %lo(s_58), %g5
+        sethi %lm(s_78), %g5
+        or %g5, %lo(s_78), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -7665,11 +10297,11 @@ L259:
         call f_putn
         nop
         add %g3, 8, %g3
-        sethi %hh(s_59), %o0
-        or %o0, %hm(s_59), %o0
+        sethi %hh(s_79), %o0
+        or %o0, %hm(s_79), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_59), %g5
-        or %g5, %lo(s_59), %g5
+        sethi %lm(s_79), %g5
+        or %g5, %lo(s_79), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -7696,22 +10328,22 @@ L259:
         call f_putn
         nop
         add %g3, 8, %g3
-        sethi %hh(s_60), %o0
-        or %o0, %hm(s_60), %o0
+        sethi %hh(s_80), %o0
+        or %o0, %hm(s_80), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_60), %g5
-        or %g5, %lo(s_60), %g5
+        sethi %lm(s_80), %g5
+        or %g5, %lo(s_80), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
         call f_say
         nop
         add %g3, 8, %g3
-        sethi %hh(s_61), %o0
-        or %o0, %hm(s_61), %o0
+        sethi %hh(s_81), %o0
+        or %o0, %hm(s_81), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_61), %g5
-        or %g5, %lo(s_61), %g5
+        sethi %lm(s_81), %g5
+        or %g5, %lo(s_81), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -7748,39 +10380,39 @@ L259:
         nop
         mov 0, %o0
         cmp %o0, 0
-        be %xcc, L261
+        be %xcc, L389
         nop
-        sethi %hh(s_62), %o0
-        or %o0, %hm(s_62), %o0
+        sethi %hh(s_82), %o0
+        or %o0, %hm(s_82), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_62), %g5
-        or %g5, %lo(s_62), %g5
+        sethi %lm(s_82), %g5
+        or %g5, %lo(s_82), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
         call f_say
         nop
         add %g3, 8, %g3
-        ba %xcc, L262
+        ba %xcc, L390
         nop
-L261:
-        sethi %hh(s_63), %o0
-        or %o0, %hm(s_63), %o0
+L389:
+        sethi %hh(s_83), %o0
+        or %o0, %hm(s_83), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_63), %g5
-        or %g5, %lo(s_63), %g5
+        sethi %lm(s_83), %g5
+        or %g5, %lo(s_83), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
         call f_say
         nop
         add %g3, 8, %g3
-L262:
-        sethi %hh(s_64), %o0
-        or %o0, %hm(s_64), %o0
+L390:
+        sethi %hh(s_84), %o0
+        or %o0, %hm(s_84), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_64), %g5
-        or %g5, %lo(s_64), %g5
+        sethi %lm(s_84), %g5
+        or %g5, %lo(s_84), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -7798,22 +10430,22 @@ L262:
         call f_putn
         nop
         add %g3, 8, %g3
-        sethi %hh(s_65), %o0
-        or %o0, %hm(s_65), %o0
+        sethi %hh(s_85), %o0
+        or %o0, %hm(s_85), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_65), %g5
-        or %g5, %lo(s_65), %g5
+        sethi %lm(s_85), %g5
+        or %g5, %lo(s_85), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
         call f_say
         nop
         add %g3, 8, %g3
-        sethi %hh(s_66), %o0
-        or %o0, %hm(s_66), %o0
+        sethi %hh(s_86), %o0
+        or %o0, %hm(s_86), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_66), %g5
-        or %g5, %lo(s_66), %g5
+        sethi %lm(s_86), %g5
+        or %g5, %lo(s_86), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -7883,11 +10515,11 @@ L262:
         call f_putn
         nop
         add %g3, 8, %g3
-        sethi %hh(s_67), %o0
-        or %o0, %hm(s_67), %o0
+        sethi %hh(s_87), %o0
+        or %o0, %hm(s_87), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_67), %g5
-        or %g5, %lo(s_67), %g5
+        sethi %lm(s_87), %g5
+        or %g5, %lo(s_87), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -7921,11 +10553,11 @@ L262:
         call f_tm_leave
         nop
         add %g3, 8, %g3
-        sethi %hh(s_68), %o0
-        or %o0, %hm(s_68), %o0
+        sethi %hh(s_88), %o0
+        or %o0, %hm(s_88), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_68), %g5
-        or %g5, %lo(s_68), %g5
+        sethi %lm(s_88), %g5
+        or %g5, %lo(s_88), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -7939,11 +10571,11 @@ L262:
         call f_putn
         nop
         add %g3, 8, %g3
-        sethi %hh(s_69), %o0
-        or %o0, %hm(s_69), %o0
+        sethi %hh(s_89), %o0
+        or %o0, %hm(s_89), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_69), %g5
-        or %g5, %lo(s_69), %g5
+        sethi %lm(s_89), %g5
+        or %g5, %lo(s_89), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -7952,6 +10584,1224 @@ L262:
         add %g3, 8, %g3
         call f_tm_list
         nop
+        mov 0, %o0
+        mov %g4, %g3
+        ldx [%g3 + 0], %g4
+        ldx [%g3 + 8], %g1
+        mov %g1, %o7
+        add %g3, 16, %g3
+        retl
+        nop
+        mov 0, %o0
+        mov %g4, %g3
+        ldx [%g3 + 0], %g4
+        ldx [%g3 + 8], %g1
+        mov %g1, %o7
+        add %g3, 16, %g3
+        retl
+        nop
+f_circuits:
+        add %g3, -16, %g3
+        mov %o7, %g1
+        stx %g1, [%g3 + 8]
+        stx %g4, [%g3 + 0]
+        mov %g3, %g4
+        add %g3, -88, %g3
+        sethi %hh(g_TM_BYTES), %g1
+        or %g1, %hm(g_TM_BYTES), %g1
+        sllx %g1, 32, %g1
+        sethi %lm(g_TM_BYTES), %g5
+        or %g5, %lo(g_TM_BYTES), %g5
+        or %g1, %g5, %g1
+        ldx [%g1 + 0], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 0, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        cmp %o1, %o0
+        mov 1, %o0
+        be %xcc, . + 12
+        nop
+        mov 0, %o0
+        cmp %o0, 0
+        be %xcc, L391
+        nop
+        sethi %hh(s_90), %o0
+        or %o0, %hm(s_90), %o0
+        sllx %o0, 32, %o0
+        sethi %lm(s_90), %g5
+        or %g5, %lo(s_90), %g5
+        or %o0, %g5, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_say
+        nop
+        add %g3, 8, %g3
+        mov 0, %o0
+        mov %g4, %g3
+        ldx [%g3 + 0], %g4
+        ldx [%g3 + 8], %g1
+        mov %g1, %o7
+        add %g3, 16, %g3
+        retl
+        nop
+L391:
+        sethi %hh(s_91), %o0
+        or %o0, %hm(s_91), %o0
+        sllx %o0, 32, %o0
+        sethi %lm(s_91), %g5
+        or %g5, %lo(s_91), %g5
+        or %o0, %g5, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_say
+        nop
+        add %g3, 8, %g3
+        mov 7, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 8, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_vt_new
+        nop
+        add %g3, 16, %g3
+        stx %o0, [%g4 + -8]
+        ldx [%g4 + -8], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 0, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 1, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 0, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 0, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_vt_set
+        nop
+        add %g3, 40, %g3
+        ldx [%g4 + -8], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 1, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 1, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 0, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 0, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_vt_set
+        nop
+        add %g3, 40, %g3
+        ldx [%g4 + -8], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 2, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 1, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 0, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 0, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_vt_set
+        nop
+        add %g3, 40, %g3
+        ldx [%g4 + -8], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 3, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 4, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 0, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 1, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_vt_set
+        nop
+        add %g3, 40, %g3
+        ldx [%g4 + -8], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 4, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 4, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 3, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 2, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_vt_set
+        nop
+        add %g3, 40, %g3
+        ldx [%g4 + -8], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 5, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 2, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 0, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 1, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_vt_set
+        nop
+        add %g3, 40, %g3
+        ldx [%g4 + -8], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 6, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 2, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 3, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 2, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_vt_set
+        nop
+        add %g3, 40, %g3
+        ldx [%g4 + -8], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 7, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 3, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 5, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 6, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_vt_set
+        nop
+        add %g3, 40, %g3
+        ldx [%g4 + -8], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 0, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 1, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_vt_put
+        nop
+        add %g3, 24, %g3
+        ldx [%g4 + -8], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 1, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 1, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_vt_put
+        nop
+        add %g3, 24, %g3
+        ldx [%g4 + -8], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 2, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 1, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_vt_put
+        nop
+        add %g3, 24, %g3
+        ldx [%g4 + -8], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 1, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_vt_run
+        nop
+        add %g3, 16, %g3
+        ldx [%g4 + -8], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_vt_list
+        nop
+        add %g3, 8, %g3
+        sethi %hh(s_92), %o0
+        or %o0, %hm(s_92), %o0
+        sllx %o0, 32, %o0
+        sethi %lm(s_92), %g5
+        or %g5, %lo(s_92), %g5
+        or %o0, %g5, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_puts
+        nop
+        add %g3, 8, %g3
+        ldx [%g4 + -8], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 4, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_vt_get
+        nop
+        add %g3, 16, %g3
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_putn
+        nop
+        add %g3, 8, %g3
+        sethi %hh(s_93), %o0
+        or %o0, %hm(s_93), %o0
+        sllx %o0, 32, %o0
+        sethi %lm(s_93), %g5
+        or %g5, %lo(s_93), %g5
+        or %o0, %g5, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_puts
+        nop
+        add %g3, 8, %g3
+        ldx [%g4 + -8], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 7, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_vt_get
+        nop
+        add %g3, 16, %g3
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_putn
+        nop
+        add %g3, 8, %g3
+        sethi %hh(s_22), %o0
+        or %o0, %hm(s_22), %o0
+        sllx %o0, 32, %o0
+        sethi %lm(s_22), %g5
+        or %g5, %lo(s_22), %g5
+        or %o0, %g5, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_say
+        nop
+        add %g3, 8, %g3
+        ldx [%g4 + -8], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 0, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 12, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_vt_put
+        nop
+        add %g3, 24, %g3
+        ldx [%g4 + -8], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 1, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 10, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_vt_put
+        nop
+        add %g3, 24, %g3
+        ldx [%g4 + -8], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 2, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 0, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_vt_put
+        nop
+        add %g3, 24, %g3
+        ldx [%g4 + -8], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 1, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_vt_run
+        nop
+        add %g3, 16, %g3
+        sethi %hh(s_94), %o0
+        or %o0, %hm(s_94), %o0
+        sllx %o0, 32, %o0
+        sethi %lm(s_94), %g5
+        or %g5, %lo(s_94), %g5
+        or %o0, %g5, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_puts
+        nop
+        add %g3, 8, %g3
+        ldx [%g4 + -8], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 4, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_vt_get
+        nop
+        add %g3, 16, %g3
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_putn
+        nop
+        add %g3, 8, %g3
+        sethi %hh(s_95), %o0
+        or %o0, %hm(s_95), %o0
+        sllx %o0, 32, %o0
+        sethi %lm(s_95), %g5
+        or %g5, %lo(s_95), %g5
+        or %o0, %g5, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_puts
+        nop
+        add %g3, 8, %g3
+        ldx [%g4 + -8], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 7, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_vt_get
+        nop
+        add %g3, 16, %g3
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_putn
+        nop
+        add %g3, 8, %g3
+        sethi %hh(s_22), %o0
+        or %o0, %hm(s_22), %o0
+        sllx %o0, 32, %o0
+        sethi %lm(s_22), %g5
+        or %g5, %lo(s_22), %g5
+        or %o0, %g5, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_say
+        nop
+        add %g3, 8, %g3
+        mov 7, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 3, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_vt_new
+        nop
+        add %g3, 16, %g3
+        stx %o0, [%g4 + -16]
+        ldx [%g4 + -16], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 0, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 3, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_vt_put
+        nop
+        add %g3, 24, %g3
+        ldx [%g4 + -16], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 1, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 10, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 2, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 0, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_vt_set
+        nop
+        add %g3, 40, %g3
+        ldx [%g4 + -16], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 2, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 6, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 1, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 0, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_vt_set
+        nop
+        add %g3, 40, %g3
+        ldx [%g4 + -16], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 10, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_vt_run
+        nop
+        add %g3, 16, %g3
+        sethi %hh(s_96), %o0
+        or %o0, %hm(s_96), %o0
+        sllx %o0, 32, %o0
+        sethi %lm(s_96), %g5
+        or %g5, %lo(s_96), %g5
+        or %o0, %g5, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_puts
+        nop
+        add %g3, 8, %g3
+        ldx [%g4 + -16], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 1, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_vt_get
+        nop
+        add %g3, 16, %g3
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_putn
+        nop
+        add %g3, 8, %g3
+        sethi %hh(s_22), %o0
+        or %o0, %hm(s_22), %o0
+        sllx %o0, 32, %o0
+        sethi %lm(s_22), %g5
+        or %g5, %lo(s_22), %g5
+        or %o0, %g5, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_say
+        nop
+        add %g3, 8, %g3
+        mov 7, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 64, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 2, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 3, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 0, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_tm_give
+        nop
+        add %g3, 40, %g3
+        stx %o0, [%g4 + -24]
+        mov 7, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 64, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 2, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 3, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 0, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_tm_give
+        nop
+        add %g3, 40, %g3
+        stx %o0, [%g4 + -32]
+        mov 7, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 64, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 2, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 3, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 0, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_tm_give
+        nop
+        add %g3, 40, %g3
+        stx %o0, [%g4 + -40]
+        mov 0, %o0
+        stx %o0, [%g4 + -48]
+        mov 8, %o0
+        stx %o0, [%g4 + -80]
+L393:
+        ldx [%g4 + -48], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        ldx [%g4 + -80], %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        cmp %o1, %o0
+        mov 1, %o0
+        bl %xcc, . + 12
+        nop
+        mov 0, %o0
+        cmp %o0, 0
+        be %xcc, L395
+        nop
+        ldx [%g4 + -24], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        ldx [%g4 + -48], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 8, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        mulx %o1, %o0, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        add %o1, %o0, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        ldx [%g4 + -48], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 5, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        mulx %o1, %o0, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 1, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        add %o1, %o0, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        stx %o0, [%o1 + 0]
+        ldx [%g4 + -32], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        ldx [%g4 + -48], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 8, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        mulx %o1, %o0, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        add %o1, %o0, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 255, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        ldx [%g4 + -48], %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        sub %o1, %o0, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        stx %o0, [%o1 + 0]
+L394:
+        ldx [%g4 + -48], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 1, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        add %o1, %o0, %o0
+        stx %o0, [%g4 + -48]
+        ba %xcc, L393
+        nop
+L395:
+        mov 7, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 3, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_vt_new
+        nop
+        add %g3, 16, %g3
+        stx %o0, [%g4 + -56]
+        ldx [%g4 + -56], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 0, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        ldx [%g4 + -24], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_vt_put
+        nop
+        add %g3, 24, %g3
+        ldx [%g4 + -56], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 1, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        ldx [%g4 + -32], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_vt_put
+        nop
+        add %g3, 24, %g3
+        ldx [%g4 + -56], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 2, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 13, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 0, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 1, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_vt_set
+        nop
+        add %g3, 40, %g3
+        ldx [%g4 + -56], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 2, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        ldx [%g4 + -40], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_vt_put
+        nop
+        add %g3, 24, %g3
+        ldx [%g4 + -56], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 1, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_vt_run
+        nop
+        add %g3, 16, %g3
+        mov 0, %o0
+        stx %o0, [%g4 + -64]
+        mov 0, %o0
+        stx %o0, [%g4 + -48]
+        mov 8, %o0
+        stx %o0, [%g4 + -88]
+L396:
+        ldx [%g4 + -48], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        ldx [%g4 + -88], %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        cmp %o1, %o0
+        mov 1, %o0
+        bl %xcc, . + 12
+        nop
+        mov 0, %o0
+        cmp %o0, 0
+        be %xcc, L398
+        nop
+        ldx [%g4 + -40], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        ldx [%g4 + -48], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 8, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        mulx %o1, %o0, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        add %o1, %o0, %o0
+        ldx [%o0 + 0], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        ldx [%g4 + -24], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        ldx [%g4 + -48], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 8, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        mulx %o1, %o0, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        add %o1, %o0, %o0
+        ldx [%o0 + 0], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        ldx [%g4 + -32], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        ldx [%g4 + -48], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 8, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        mulx %o1, %o0, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        add %o1, %o0, %o0
+        ldx [%o0 + 0], %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        xor %o1, %o0, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        cmp %o1, %o0
+        mov 1, %o0
+        be %xcc, . + 12
+        nop
+        mov 0, %o0
+        cmp %o0, 0
+        be %xcc, L399
+        nop
+        ldx [%g4 + -64], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 1, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        add %o1, %o0, %o0
+        stx %o0, [%g4 + -64]
+L399:
+L397:
+        ldx [%g4 + -48], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 1, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        add %o1, %o0, %o0
+        stx %o0, [%g4 + -48]
+        ba %xcc, L396
+        nop
+L398:
+        sethi %hh(s_97), %o0
+        or %o0, %hm(s_97), %o0
+        sllx %o0, 32, %o0
+        sethi %lm(s_97), %g5
+        or %g5, %lo(s_97), %g5
+        or %o0, %g5, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_puts
+        nop
+        add %g3, 8, %g3
+        ldx [%g4 + -64], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_putn
+        nop
+        add %g3, 8, %g3
+        sethi %hh(s_98), %o0
+        or %o0, %hm(s_98), %o0
+        sllx %o0, 32, %o0
+        sethi %lm(s_98), %g5
+        or %g5, %lo(s_98), %g5
+        or %o0, %g5, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_puts
+        nop
+        add %g3, 8, %g3
+        ldx [%g4 + -40], %o0
+        ldx [%o0 + 0], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_putn
+        nop
+        add %g3, 8, %g3
+        sethi %hh(s_99), %o0
+        or %o0, %hm(s_99), %o0
+        sllx %o0, 32, %o0
+        sethi %lm(s_99), %g5
+        or %g5, %lo(s_99), %g5
+        or %o0, %g5, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_puts
+        nop
+        add %g3, 8, %g3
+        ldx [%g4 + -40], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 56, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        add %o1, %o0, %o0
+        ldx [%o0 + 0], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_putn
+        nop
+        add %g3, 8, %g3
+        sethi %hh(s_22), %o0
+        or %o0, %hm(s_22), %o0
+        sllx %o0, 32, %o0
+        sethi %lm(s_22), %g5
+        or %g5, %lo(s_22), %g5
+        or %o0, %g5, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_say
+        nop
+        add %g3, 8, %g3
+        sethi %hh(s_100), %o0
+        or %o0, %hm(s_100), %o0
+        sllx %o0, 32, %o0
+        sethi %lm(s_100), %g5
+        or %g5, %lo(s_100), %g5
+        or %o0, %g5, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_say
+        nop
+        add %g3, 8, %g3
+        ldx [%g4 + -8], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 3, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 4, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 0, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 9, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_vt_set
+        nop
+        add %g3, 40, %g3
+        sethi %hh(s_101), %o0
+        or %o0, %hm(s_101), %o0
+        sllx %o0, 32, %o0
+        sethi %lm(s_101), %g5
+        or %g5, %lo(s_101), %g5
+        or %o0, %g5, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_puts
+        nop
+        add %g3, 8, %g3
+        ldx [%g4 + -8], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 1, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_vt_run
+        nop
+        add %g3, 16, %g3
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 0, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        cmp %o1, %o0
+        mov 1, %o0
+        be %xcc, . + 12
+        nop
+        mov 0, %o0
+        cmp %o0, 0
+        be %xcc, L401
+        nop
+        sethi %hh(s_102), %o0
+        or %o0, %hm(s_102), %o0
+        sllx %o0, 32, %o0
+        sethi %lm(s_102), %g5
+        or %g5, %lo(s_102), %g5
+        or %o0, %g5, %o0
+        ba %xcc, L402
+        nop
+L401:
+        sethi %hh(s_103), %o0
+        or %o0, %hm(s_103), %o0
+        sllx %o0, 32, %o0
+        sethi %lm(s_103), %g5
+        or %g5, %lo(s_103), %g5
+        or %o0, %g5, %o0
+L402:
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_say
+        nop
+        add %g3, 8, %g3
+        ldx [%g4 + -8], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 3, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 4, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 0, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 6, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_vt_set
+        nop
+        add %g3, 40, %g3
+        sethi %hh(s_104), %o0
+        or %o0, %hm(s_104), %o0
+        sllx %o0, 32, %o0
+        sethi %lm(s_104), %g5
+        or %g5, %lo(s_104), %g5
+        or %o0, %g5, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_puts
+        nop
+        add %g3, 8, %g3
+        ldx [%g4 + -8], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 1, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_vt_run
+        nop
+        add %g3, 16, %g3
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 0, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        cmp %o1, %o0
+        mov 1, %o0
+        be %xcc, . + 12
+        nop
+        mov 0, %o0
+        cmp %o0, 0
+        be %xcc, L403
+        nop
+        sethi %hh(s_102), %o0
+        or %o0, %hm(s_102), %o0
+        sllx %o0, 32, %o0
+        sethi %lm(s_102), %g5
+        or %g5, %lo(s_102), %g5
+        or %o0, %g5, %o0
+        ba %xcc, L404
+        nop
+L403:
+        sethi %hh(s_103), %o0
+        or %o0, %hm(s_103), %o0
+        sllx %o0, 32, %o0
+        sethi %lm(s_103), %g5
+        or %g5, %lo(s_103), %g5
+        or %o0, %g5, %o0
+L404:
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_say
+        nop
+        add %g3, 8, %g3
+        mov 8, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 64, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 2, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 3, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 0, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_tm_give
+        nop
+        add %g3, 40, %g3
+        stx %o0, [%g4 + -72]
+        ldx [%g4 + -56], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 1, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        ldx [%g4 + -72], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_vt_put
+        nop
+        add %g3, 24, %g3
+        sethi %hh(s_105), %o0
+        or %o0, %hm(s_105), %o0
+        sllx %o0, 32, %o0
+        sethi %lm(s_105), %g5
+        or %g5, %lo(s_105), %g5
+        or %o0, %g5, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_puts
+        nop
+        add %g3, 8, %g3
+        ldx [%g4 + -56], %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 1, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_vt_run
+        nop
+        add %g3, 16, %g3
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 0, %o0
+        ldx [%g3 + 0], %o1
+        add %g3, 8, %g3
+        cmp %o1, %o0
+        mov 1, %o0
+        be %xcc, . + 12
+        nop
+        mov 0, %o0
+        cmp %o0, 0
+        be %xcc, L405
+        nop
+        sethi %hh(s_102), %o0
+        or %o0, %hm(s_102), %o0
+        sllx %o0, 32, %o0
+        sethi %lm(s_102), %g5
+        or %g5, %lo(s_102), %g5
+        or %o0, %g5, %o0
+        ba %xcc, L406
+        nop
+L405:
+        sethi %hh(s_103), %o0
+        or %o0, %hm(s_103), %o0
+        sllx %o0, 32, %o0
+        sethi %lm(s_103), %g5
+        or %g5, %lo(s_103), %g5
+        or %o0, %g5, %o0
+L406:
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_say
+        nop
+        add %g3, 8, %g3
+        mov 7, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_tm_leave
+        nop
+        add %g3, 8, %g3
+        mov 8, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_tm_leave
+        nop
+        add %g3, 8, %g3
+        sethi %hh(s_106), %o0
+        or %o0, %hm(s_106), %o0
+        sllx %o0, 32, %o0
+        sethi %lm(s_106), %g5
+        or %g5, %lo(s_106), %g5
+        or %o0, %g5, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_puts
+        nop
+        add %g3, 8, %g3
+        call f_tm_check
+        nop
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_putn
+        nop
+        add %g3, 8, %g3
+        sethi %hh(s_107), %o0
+        or %o0, %hm(s_107), %o0
+        sllx %o0, 32, %o0
+        sethi %lm(s_107), %g5
+        or %g5, %lo(s_107), %g5
+        or %o0, %g5, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_say
+        nop
+        add %g3, 8, %g3
         mov 0, %o0
         mov %g4, %g3
         ldx [%g3 + 0], %g4
@@ -7985,7 +11835,7 @@ f_listing:
         or %g1, %g5, %g1
         ldx [%g1 + 0], %o0
         stx %o0, [%g4 + -24]
-L263:
+L407:
         ldx [%g4 + -8], %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -7998,7 +11848,7 @@ L263:
         nop
         mov 0, %o0
         cmp %o0, 0
-        be %xcc, L265
+        be %xcc, L409
         nop
         sethi %hh(b_CAB), %o0
         or %o0, %hm(b_CAB), %o0
@@ -8025,11 +11875,11 @@ L263:
         add %g3, 8, %g3
         add %o1, %o0, %o0
         stx %o0, [%g4 + -16]
-        sethi %hh(s_70), %o0
-        or %o0, %hm(s_70), %o0
+        sethi %hh(s_40), %o0
+        or %o0, %hm(s_40), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_70), %g5
-        or %g5, %lo(s_70), %g5
+        sethi %lm(s_40), %g5
+        or %g5, %lo(s_40), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -8075,7 +11925,7 @@ L263:
         call f_say
         nop
         add %g3, 8, %g3
-L264:
+L408:
         ldx [%g4 + -8], %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -8084,9 +11934,9 @@ L264:
         add %g3, 8, %g3
         add %o1, %o0, %o0
         stx %o0, [%g4 + -8]
-        ba %xcc, L263
+        ba %xcc, L407
         nop
-L265:
+L409:
         mov 0, %o0
         mov %g4, %g3
         ldx [%g3 + 0], %g4
@@ -8110,11 +11960,11 @@ f_selftest:
         stx %g4, [%g3 + 0]
         mov %g3, %g4
         add %g3, -24, %g3
-        sethi %hh(s_71), %o0
-        or %o0, %hm(s_71), %o0
+        sethi %hh(s_108), %o0
+        or %o0, %hm(s_108), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_71), %g5
-        or %g5, %lo(s_71), %g5
+        sethi %lm(s_108), %g5
+        or %g5, %lo(s_108), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -8131,7 +11981,7 @@ f_selftest:
         or %g1, %g5, %g1
         ldx [%g1 + 0], %o0
         stx %o0, [%g4 + -24]
-L266:
+L410:
         ldx [%g4 + -8], %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -8144,7 +11994,7 @@ L266:
         nop
         mov 0, %o0
         cmp %o0, 0
-        be %xcc, L268
+        be %xcc, L412
         nop
         sethi %hh(b_CAB), %o0
         or %o0, %hm(b_CAB), %o0
@@ -8190,17 +12040,17 @@ L266:
         nop
         mov 0, %o0
         cmp %o0, 0
-        be %xcc, L271
+        be %xcc, L415
         nop
         ldx [%g4 + -16], %o0
         ldx [%o0 + 0], %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
-        sethi %hh(s_72), %o0
-        or %o0, %hm(s_72), %o0
+        sethi %hh(s_109), %o0
+        or %o0, %hm(s_109), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_72), %g5
-        or %g5, %lo(s_72), %g5
+        sethi %lm(s_109), %g5
+        or %g5, %lo(s_109), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -8217,15 +12067,15 @@ L266:
         be %xcc, . + 12
         nop
         mov 0, %o0
-L271:
+L415:
         cmp %o0, 0
-        be %xcc, L269
+        be %xcc, L413
         nop
-        sethi %hh(s_70), %o0
-        or %o0, %hm(s_70), %o0
+        sethi %hh(s_40), %o0
+        or %o0, %hm(s_40), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_70), %g5
-        or %g5, %lo(s_70), %g5
+        sethi %lm(s_40), %g5
+        or %g5, %lo(s_40), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -8245,19 +12095,19 @@ L271:
         ldx [%g4 + -16], %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
-        sethi %hh(s_73), %o0
-        or %o0, %hm(s_73), %o0
+        sethi %hh(s_110), %o0
+        or %o0, %hm(s_110), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_73), %g5
-        or %g5, %lo(s_73), %g5
+        sethi %lm(s_110), %g5
+        or %g5, %lo(s_110), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
         call f_run
         nop
         add %g3, 16, %g3
-L269:
-L267:
+L413:
+L411:
         ldx [%g4 + -8], %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -8266,9 +12116,9 @@ L267:
         add %g3, 8, %g3
         add %o1, %o0, %o0
         stx %o0, [%g4 + -8]
-        ba %xcc, L266
+        ba %xcc, L410
         nop
-L268:
+L412:
         mov 0, %o0
         mov %g4, %g3
         ldx [%g3 + 0], %g4
@@ -8294,7 +12144,7 @@ f_readline:
         add %g3, -16, %g3
         mov 0, %o0
         stx %o0, [%g4 + -8]
-L272:
+L416:
         call f___getc
         nop
         stx %o0, [%g4 + -16]
@@ -8310,11 +12160,11 @@ L272:
         nop
         mov 0, %o0
         cmp %o0, 0
-        be %xcc, L274
+        be %xcc, L418
         nop
-        ba %xcc, L272
+        ba %xcc, L416
         nop
-L274:
+L418:
         ldx [%g4 + -16], %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -8327,11 +12177,11 @@ L274:
         nop
         mov 0, %o0
         cmp %o0, 0
-        be %xcc, L276
+        be %xcc, L420
         nop
-        ba %xcc, L273
+        ba %xcc, L417
         nop
-L276:
+L420:
         ldx [%g4 + -16], %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -8344,7 +12194,7 @@ L276:
         nop
         mov 0, %o0
         cmp %o0, 0
-        bne %xcc, L280
+        bne %xcc, L424
         nop
         ldx [%g4 + -16], %o0
         add %g3, -8, %g3
@@ -8357,9 +12207,9 @@ L276:
         be %xcc, . + 12
         nop
         mov 0, %o0
-L280:
+L424:
         cmp %o0, 0
-        be %xcc, L278
+        be %xcc, L422
         nop
         ldx [%g4 + -8], %o0
         add %g3, -8, %g3
@@ -8373,7 +12223,7 @@ L280:
         nop
         mov 0, %o0
         cmp %o0, 0
-        be %xcc, L281
+        be %xcc, L425
         nop
         ldx [%g4 + -8], %o0
         add %g3, -8, %g3
@@ -8401,10 +12251,10 @@ L280:
         call f___putc
         nop
         add %g3, 8, %g3
-L281:
-        ba %xcc, L272
+L425:
+        ba %xcc, L416
         nop
-L278:
+L422:
         ldx [%g4 + -16], %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -8417,7 +12267,7 @@ L278:
         nop
         mov 0, %o0
         cmp %o0, 0
-        be %xcc, L285
+        be %xcc, L429
         nop
         ldx [%g4 + -8], %o0
         add %g3, -8, %g3
@@ -8430,9 +12280,9 @@ L278:
         bl %xcc, . + 12
         nop
         mov 0, %o0
-L285:
+L429:
         cmp %o0, 0
-        be %xcc, L283
+        be %xcc, L427
         nop
         sethi %hh(b_LINE), %o0
         or %o0, %hm(b_LINE), %o0
@@ -8466,10 +12316,10 @@ L285:
         call f___putc
         nop
         add %g3, 8, %g3
-L283:
-        ba %xcc, L272
+L427:
+        ba %xcc, L416
         nop
-L273:
+L417:
         sethi %hh(b_LINE), %o0
         or %o0, %hm(b_LINE), %o0
         sllx %o0, 32, %o0
@@ -8520,7 +12370,7 @@ f_command:
         or %g5, %lo(b_LINE), %g5
         or %o0, %g5, %o0
         stx %o0, [%g4 + -8]
-L286:
+L430:
         ldx [%g4 + -8], %o0
         ldub [%o0], %o0
         add %g3, -8, %g3
@@ -8534,7 +12384,7 @@ L286:
         nop
         mov 0, %o0
         cmp %o0, 0
-        be %xcc, L288
+        be %xcc, L432
         nop
         ldx [%g4 + -8], %o0
         ldub [%o0], %o0
@@ -8548,9 +12398,9 @@ L286:
         bne %xcc, . + 12
         nop
         mov 0, %o0
-L288:
+L432:
         cmp %o0, 0
-        be %xcc, L287
+        be %xcc, L431
         nop
         ldx [%g4 + -8], %o0
         add %g3, -8, %g3
@@ -8560,9 +12410,9 @@ L288:
         add %g3, 8, %g3
         add %o1, %o0, %o0
         stx %o0, [%g4 + -8]
-        ba %xcc, L286
+        ba %xcc, L430
         nop
-L287:
+L431:
         ldx [%g4 + -8], %o0
         ldub [%o0], %o0
         add %g3, -8, %g3
@@ -8576,7 +12426,7 @@ L287:
         nop
         mov 0, %o0
         cmp %o0, 0
-        be %xcc, L289
+        be %xcc, L433
         nop
         ldx [%g4 + -8], %o0
         add %g3, -8, %g3
@@ -8593,7 +12443,7 @@ L287:
         add %g3, 8, %g3
         add %o1, %o0, %o0
         stx %o0, [%g4 + -8]
-L291:
+L435:
         ldx [%g4 + -8], %o0
         ldub [%o0], %o0
         add %g3, -8, %g3
@@ -8607,7 +12457,7 @@ L291:
         nop
         mov 0, %o0
         cmp %o0, 0
-        be %xcc, L292
+        be %xcc, L436
         nop
         ldx [%g4 + -8], %o0
         add %g3, -8, %g3
@@ -8617,10 +12467,10 @@ L291:
         add %g3, 8, %g3
         add %o1, %o0, %o0
         stx %o0, [%g4 + -8]
-        ba %xcc, L291
+        ba %xcc, L435
         nop
-L292:
-L289:
+L436:
+L433:
         sethi %hh(b_LINE), %o0
         or %o0, %hm(b_LINE), %o0
         sllx %o0, 32, %o0
@@ -8639,7 +12489,7 @@ L289:
         nop
         mov 0, %o0
         cmp %o0, 0
-        be %xcc, L293
+        be %xcc, L437
         nop
         mov 1, %o0
         mov %g4, %g3
@@ -8649,7 +12499,7 @@ L289:
         add %g3, 16, %g3
         retl
         nop
-L293:
+L437:
         sethi %hh(b_LINE), %o0
         or %o0, %hm(b_LINE), %o0
         sllx %o0, 32, %o0
@@ -8658,11 +12508,11 @@ L293:
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
-        sethi %hh(s_74), %o0
-        or %o0, %hm(s_74), %o0
+        sethi %hh(s_111), %o0
+        or %o0, %hm(s_111), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_74), %g5
-        or %g5, %lo(s_74), %g5
+        sethi %lm(s_111), %g5
+        or %g5, %lo(s_111), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -8670,134 +12520,145 @@ L293:
         nop
         add %g3, 16, %g3
         cmp %o0, 0
-        be %xcc, L295
+        be %xcc, L439
         nop
-        sethi %hh(s_75), %o0
-        or %o0, %hm(s_75), %o0
+        sethi %hh(s_112), %o0
+        or %o0, %hm(s_112), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_75), %g5
-        or %g5, %lo(s_75), %g5
+        sethi %lm(s_112), %g5
+        or %g5, %lo(s_112), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
         call f_say
         nop
         add %g3, 8, %g3
-        sethi %hh(s_76), %o0
-        or %o0, %hm(s_76), %o0
+        sethi %hh(s_113), %o0
+        or %o0, %hm(s_113), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_76), %g5
-        or %g5, %lo(s_76), %g5
+        sethi %lm(s_113), %g5
+        or %g5, %lo(s_113), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
         call f_say
         nop
         add %g3, 8, %g3
-        sethi %hh(s_77), %o0
-        or %o0, %hm(s_77), %o0
+        sethi %hh(s_114), %o0
+        or %o0, %hm(s_114), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_77), %g5
-        or %g5, %lo(s_77), %g5
+        sethi %lm(s_114), %g5
+        or %g5, %lo(s_114), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
         call f_say
         nop
         add %g3, 8, %g3
-        sethi %hh(s_78), %o0
-        or %o0, %hm(s_78), %o0
+        sethi %hh(s_115), %o0
+        or %o0, %hm(s_115), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_78), %g5
-        or %g5, %lo(s_78), %g5
+        sethi %lm(s_115), %g5
+        or %g5, %lo(s_115), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
         call f_say
         nop
         add %g3, 8, %g3
-        sethi %hh(s_79), %o0
-        or %o0, %hm(s_79), %o0
+        sethi %hh(s_116), %o0
+        or %o0, %hm(s_116), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_79), %g5
-        or %g5, %lo(s_79), %g5
+        sethi %lm(s_116), %g5
+        or %g5, %lo(s_116), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
         call f_say
         nop
         add %g3, 8, %g3
-        sethi %hh(s_80), %o0
-        or %o0, %hm(s_80), %o0
+        sethi %hh(s_117), %o0
+        or %o0, %hm(s_117), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_80), %g5
-        or %g5, %lo(s_80), %g5
+        sethi %lm(s_117), %g5
+        or %g5, %lo(s_117), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
         call f_say
         nop
         add %g3, 8, %g3
-        sethi %hh(s_81), %o0
-        or %o0, %hm(s_81), %o0
+        sethi %hh(s_118), %o0
+        or %o0, %hm(s_118), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_81), %g5
-        or %g5, %lo(s_81), %g5
+        sethi %lm(s_118), %g5
+        or %g5, %lo(s_118), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
         call f_say
         nop
         add %g3, 8, %g3
-        sethi %hh(s_82), %o0
-        or %o0, %hm(s_82), %o0
+        sethi %hh(s_119), %o0
+        or %o0, %hm(s_119), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_82), %g5
-        or %g5, %lo(s_82), %g5
+        sethi %lm(s_119), %g5
+        or %g5, %lo(s_119), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
         call f_say
         nop
         add %g3, 8, %g3
-        sethi %hh(s_83), %o0
-        or %o0, %hm(s_83), %o0
+        sethi %hh(s_120), %o0
+        or %o0, %hm(s_120), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_83), %g5
-        or %g5, %lo(s_83), %g5
+        sethi %lm(s_120), %g5
+        or %g5, %lo(s_120), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
         call f_say
         nop
         add %g3, 8, %g3
-        sethi %hh(s_84), %o0
-        or %o0, %hm(s_84), %o0
+        sethi %hh(s_121), %o0
+        or %o0, %hm(s_121), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_84), %g5
-        or %g5, %lo(s_84), %g5
+        sethi %lm(s_121), %g5
+        or %g5, %lo(s_121), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
         call f_say
         nop
         add %g3, 8, %g3
-        sethi %hh(s_85), %o0
-        or %o0, %hm(s_85), %o0
+        sethi %hh(s_122), %o0
+        or %o0, %hm(s_122), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_85), %g5
-        or %g5, %lo(s_85), %g5
+        sethi %lm(s_122), %g5
+        or %g5, %lo(s_122), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
         call f_say
         nop
         add %g3, 8, %g3
-        sethi %hh(s_86), %o0
-        or %o0, %hm(s_86), %o0
+        sethi %hh(s_123), %o0
+        or %o0, %hm(s_123), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_86), %g5
-        or %g5, %lo(s_86), %g5
+        sethi %lm(s_123), %g5
+        or %g5, %lo(s_123), %g5
+        or %o0, %g5, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_say
+        nop
+        add %g3, 8, %g3
+        sethi %hh(s_124), %o0
+        or %o0, %hm(s_124), %o0
+        sllx %o0, 32, %o0
+        sethi %lm(s_124), %g5
+        or %g5, %lo(s_124), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -8812,7 +12673,7 @@ L293:
         add %g3, 16, %g3
         retl
         nop
-L295:
+L439:
         sethi %hh(b_LINE), %o0
         or %o0, %hm(b_LINE), %o0
         sllx %o0, 32, %o0
@@ -8821,11 +12682,11 @@ L295:
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
-        sethi %hh(s_87), %o0
-        or %o0, %hm(s_87), %o0
+        sethi %hh(s_125), %o0
+        or %o0, %hm(s_125), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_87), %g5
-        or %g5, %lo(s_87), %g5
+        sethi %lm(s_125), %g5
+        or %g5, %lo(s_125), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -8833,7 +12694,7 @@ L295:
         nop
         add %g3, 16, %g3
         cmp %o0, 0
-        be %xcc, L297
+        be %xcc, L441
         nop
         call f_listing
         nop
@@ -8845,7 +12706,7 @@ L295:
         add %g3, 16, %g3
         retl
         nop
-L297:
+L441:
         sethi %hh(b_LINE), %o0
         or %o0, %hm(b_LINE), %o0
         sllx %o0, 32, %o0
@@ -8854,11 +12715,11 @@ L297:
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
-        sethi %hh(s_88), %o0
-        or %o0, %hm(s_88), %o0
+        sethi %hh(s_126), %o0
+        or %o0, %hm(s_126), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_88), %g5
-        or %g5, %lo(s_88), %g5
+        sethi %lm(s_126), %g5
+        or %g5, %lo(s_126), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -8866,7 +12727,7 @@ L297:
         nop
         add %g3, 16, %g3
         cmp %o0, 0
-        be %xcc, L299
+        be %xcc, L443
         nop
         call f_selftest
         nop
@@ -8878,7 +12739,7 @@ L297:
         add %g3, 16, %g3
         retl
         nop
-L299:
+L443:
         sethi %hh(b_LINE), %o0
         or %o0, %hm(b_LINE), %o0
         sllx %o0, 32, %o0
@@ -8887,11 +12748,11 @@ L299:
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
-        sethi %hh(s_89), %o0
-        or %o0, %hm(s_89), %o0
+        sethi %hh(s_127), %o0
+        or %o0, %hm(s_127), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_89), %g5
-        or %g5, %lo(s_89), %g5
+        sethi %lm(s_127), %g5
+        or %g5, %lo(s_127), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -8899,7 +12760,7 @@ L299:
         nop
         add %g3, 16, %g3
         cmp %o0, 0
-        be %xcc, L301
+        be %xcc, L445
         nop
         mov 0, %o0
         mov %g4, %g3
@@ -8909,7 +12770,7 @@ L299:
         add %g3, 16, %g3
         retl
         nop
-L301:
+L445:
         sethi %hh(b_LINE), %o0
         or %o0, %hm(b_LINE), %o0
         sllx %o0, 32, %o0
@@ -8918,11 +12779,11 @@ L301:
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
-        sethi %hh(s_90), %o0
-        or %o0, %hm(s_90), %o0
+        sethi %hh(s_128), %o0
+        or %o0, %hm(s_128), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_90), %g5
-        or %g5, %lo(s_90), %g5
+        sethi %lm(s_128), %g5
+        or %g5, %lo(s_128), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -8930,7 +12791,7 @@ L301:
         nop
         add %g3, 16, %g3
         cmp %o0, 0
-        be %xcc, L303
+        be %xcc, L447
         nop
         call f_room
         nop
@@ -8942,7 +12803,7 @@ L301:
         add %g3, 16, %g3
         retl
         nop
-L303:
+L447:
         sethi %hh(b_LINE), %o0
         or %o0, %hm(b_LINE), %o0
         sllx %o0, 32, %o0
@@ -8951,11 +12812,11 @@ L303:
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
-        sethi %hh(s_91), %o0
-        or %o0, %hm(s_91), %o0
+        sethi %hh(s_129), %o0
+        or %o0, %hm(s_129), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_91), %g5
-        or %g5, %lo(s_91), %g5
+        sethi %lm(s_129), %g5
+        or %g5, %lo(s_129), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -8963,7 +12824,7 @@ L303:
         nop
         add %g3, 16, %g3
         cmp %o0, 0
-        be %xcc, L305
+        be %xcc, L449
         nop
         call f_load
         nop
@@ -8975,7 +12836,7 @@ L303:
         add %g3, 16, %g3
         retl
         nop
-L305:
+L449:
         sethi %hh(b_LINE), %o0
         or %o0, %hm(b_LINE), %o0
         sllx %o0, 32, %o0
@@ -8984,11 +12845,11 @@ L305:
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
-        sethi %hh(s_92), %o0
-        or %o0, %hm(s_92), %o0
+        sethi %hh(s_130), %o0
+        or %o0, %hm(s_130), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_92), %g5
-        or %g5, %lo(s_92), %g5
+        sethi %lm(s_130), %g5
+        or %g5, %lo(s_130), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -8996,7 +12857,7 @@ L305:
         nop
         add %g3, 16, %g3
         cmp %o0, 0
-        be %xcc, L307
+        be %xcc, L451
         nop
         ldx [%g4 + -8], %o0
         add %g3, -8, %g3
@@ -9012,7 +12873,7 @@ L305:
         add %g3, 16, %g3
         retl
         nop
-L307:
+L451:
         sethi %hh(b_LINE), %o0
         or %o0, %hm(b_LINE), %o0
         sllx %o0, 32, %o0
@@ -9021,11 +12882,11 @@ L307:
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
-        sethi %hh(s_93), %o0
-        or %o0, %hm(s_93), %o0
+        sethi %hh(s_131), %o0
+        or %o0, %hm(s_131), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_93), %g5
-        or %g5, %lo(s_93), %g5
+        sethi %lm(s_131), %g5
+        or %g5, %lo(s_131), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -9033,7 +12894,7 @@ L307:
         nop
         add %g3, 16, %g3
         cmp %o0, 0
-        be %xcc, L309
+        be %xcc, L453
         nop
         call f_tm_list
         nop
@@ -9045,7 +12906,7 @@ L307:
         add %g3, 16, %g3
         retl
         nop
-L309:
+L453:
         sethi %hh(b_LINE), %o0
         or %o0, %hm(b_LINE), %o0
         sllx %o0, 32, %o0
@@ -9054,11 +12915,11 @@ L309:
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
-        sethi %hh(s_94), %o0
-        or %o0, %hm(s_94), %o0
+        sethi %hh(s_132), %o0
+        or %o0, %hm(s_132), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_94), %g5
-        or %g5, %lo(s_94), %g5
+        sethi %lm(s_132), %g5
+        or %g5, %lo(s_132), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -9066,7 +12927,7 @@ L309:
         nop
         add %g3, 16, %g3
         cmp %o0, 0
-        be %xcc, L311
+        be %xcc, L455
         nop
         call f_tm_check
         nop
@@ -9075,11 +12936,11 @@ L309:
         call f_putn
         nop
         add %g3, 8, %g3
-        sethi %hh(s_95), %o0
-        or %o0, %hm(s_95), %o0
+        sethi %hh(s_107), %o0
+        or %o0, %hm(s_107), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_95), %g5
-        or %g5, %lo(s_95), %g5
+        sethi %lm(s_107), %g5
+        or %g5, %lo(s_107), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -9094,7 +12955,7 @@ L309:
         add %g3, 16, %g3
         retl
         nop
-L311:
+L455:
         sethi %hh(b_LINE), %o0
         or %o0, %hm(b_LINE), %o0
         sllx %o0, 32, %o0
@@ -9103,11 +12964,11 @@ L311:
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
-        sethi %hh(s_96), %o0
-        or %o0, %hm(s_96), %o0
+        sethi %hh(s_133), %o0
+        or %o0, %hm(s_133), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_96), %g5
-        or %g5, %lo(s_96), %g5
+        sethi %lm(s_133), %g5
+        or %g5, %lo(s_133), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -9115,7 +12976,7 @@ L311:
         nop
         add %g3, 16, %g3
         cmp %o0, 0
-        be %xcc, L313
+        be %xcc, L457
         nop
         call f_trial
         nop
@@ -9127,7 +12988,7 @@ L311:
         add %g3, 16, %g3
         retl
         nop
-L313:
+L457:
         sethi %hh(b_LINE), %o0
         or %o0, %hm(b_LINE), %o0
         sllx %o0, 32, %o0
@@ -9136,11 +12997,11 @@ L313:
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
-        sethi %hh(s_97), %o0
-        or %o0, %hm(s_97), %o0
+        sethi %hh(s_134), %o0
+        or %o0, %hm(s_134), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_97), %g5
-        or %g5, %lo(s_97), %g5
+        sethi %lm(s_134), %g5
+        or %g5, %lo(s_134), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -9148,7 +13009,40 @@ L313:
         nop
         add %g3, 16, %g3
         cmp %o0, 0
-        bne %xcc, L317
+        be %xcc, L459
+        nop
+        call f_circuits
+        nop
+        mov 1, %o0
+        mov %g4, %g3
+        ldx [%g3 + 0], %g4
+        ldx [%g3 + 8], %g1
+        mov %g1, %o7
+        add %g3, 16, %g3
+        retl
+        nop
+L459:
+        sethi %hh(b_LINE), %o0
+        or %o0, %hm(b_LINE), %o0
+        sllx %o0, 32, %o0
+        sethi %lm(b_LINE), %g5
+        or %g5, %lo(b_LINE), %g5
+        or %o0, %g5, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        sethi %hh(s_135), %o0
+        or %o0, %hm(s_135), %o0
+        sllx %o0, 32, %o0
+        sethi %lm(s_135), %g5
+        or %g5, %lo(s_135), %g5
+        or %o0, %g5, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_same
+        nop
+        add %g3, 16, %g3
+        cmp %o0, 0
+        bne %xcc, L463
         nop
         sethi %hh(b_LINE), %o0
         or %o0, %hm(b_LINE), %o0
@@ -9158,20 +13052,20 @@ L313:
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
-        sethi %hh(s_98), %o0
-        or %o0, %hm(s_98), %o0
+        sethi %hh(s_136), %o0
+        or %o0, %hm(s_136), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_98), %g5
-        or %g5, %lo(s_98), %g5
+        sethi %lm(s_136), %g5
+        or %g5, %lo(s_136), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
         call f_same
         nop
         add %g3, 16, %g3
-L317:
+L463:
         cmp %o0, 0
-        be %xcc, L315
+        be %xcc, L461
         nop
         ldx [%g4 + -8], %o0
         add %g3, -8, %g3
@@ -9192,22 +13086,22 @@ L317:
         nop
         mov 0, %o0
         cmp %o0, 0
-        be %xcc, L318
+        be %xcc, L464
         nop
-        sethi %hh(s_53), %o0
-        or %o0, %hm(s_53), %o0
+        sethi %hh(s_73), %o0
+        or %o0, %hm(s_73), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_53), %g5
-        or %g5, %lo(s_53), %g5
+        sethi %lm(s_73), %g5
+        or %g5, %lo(s_73), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
         call f_say
         nop
         add %g3, 8, %g3
-        ba %xcc, L319
+        ba %xcc, L465
         nop
-L318:
+L464:
         sethi %hh(b_LINE), %o0
         or %o0, %hm(b_LINE), %o0
         sllx %o0, 32, %o0
@@ -9216,11 +13110,11 @@ L318:
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
-        sethi %hh(s_98), %o0
-        or %o0, %hm(s_98), %o0
+        sethi %hh(s_136), %o0
+        or %o0, %hm(s_136), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_98), %g5
-        or %g5, %lo(s_98), %g5
+        sethi %lm(s_136), %g5
+        or %g5, %lo(s_136), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -9228,13 +13122,13 @@ L318:
         nop
         add %g3, 16, %g3
         cmp %o0, 0
-        be %xcc, L320
+        be %xcc, L466
         nop
-        sethi %hh(s_99), %o0
-        or %o0, %hm(s_99), %o0
+        sethi %hh(s_137), %o0
+        or %o0, %hm(s_137), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_99), %g5
-        or %g5, %lo(s_99), %g5
+        sethi %lm(s_137), %g5
+        or %g5, %lo(s_137), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -9248,11 +13142,11 @@ L318:
         call f_puts
         nop
         add %g3, 8, %g3
-        sethi %hh(s_100), %o0
-        or %o0, %hm(s_100), %o0
+        sethi %hh(s_138), %o0
+        or %o0, %hm(s_138), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_100), %g5
-        or %g5, %lo(s_100), %g5
+        sethi %lm(s_138), %g5
+        or %g5, %lo(s_138), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -9272,11 +13166,11 @@ L318:
         call f_puts
         nop
         add %g3, 8, %g3
-        sethi %hh(s_101), %o0
-        or %o0, %hm(s_101), %o0
+        sethi %hh(s_139), %o0
+        or %o0, %hm(s_139), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_101), %g5
-        or %g5, %lo(s_101), %g5
+        sethi %lm(s_139), %g5
+        or %g5, %lo(s_139), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -9296,9 +13190,9 @@ L318:
         call f_say
         nop
         add %g3, 8, %g3
-        ba %xcc, L321
+        ba %xcc, L467
         nop
-L320:
+L466:
         ldx [%g4 + -24], %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -9318,22 +13212,22 @@ L320:
         nop
         mov 0, %o0
         cmp %o0, 0
-        be %xcc, L322
+        be %xcc, L468
         nop
-        sethi %hh(s_102), %o0
-        or %o0, %hm(s_102), %o0
+        sethi %hh(s_140), %o0
+        or %o0, %hm(s_140), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_102), %g5
-        or %g5, %lo(s_102), %g5
+        sethi %lm(s_140), %g5
+        or %g5, %lo(s_140), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
         call f_say
         nop
         add %g3, 8, %g3
-        ba %xcc, L323
+        ba %xcc, L469
         nop
-L322:
+L468:
         ldx [%g4 + -24], %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -9347,9 +13241,9 @@ L322:
         call f_say
         nop
         add %g3, 8, %g3
-L323:
-L321:
-L319:
+L469:
+L467:
+L465:
         mov 1, %o0
         mov %g4, %g3
         ldx [%g3 + 0], %g4
@@ -9358,7 +13252,7 @@ L319:
         add %g3, 16, %g3
         retl
         nop
-L315:
+L461:
         sethi %hh(b_LINE), %o0
         or %o0, %hm(b_LINE), %o0
         sllx %o0, 32, %o0
@@ -9374,11 +13268,11 @@ L315:
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
-        sethi %hh(s_103), %o0
-        or %o0, %hm(s_103), %o0
+        sethi %hh(s_141), %o0
+        or %o0, %hm(s_141), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_103), %g5
-        or %g5, %lo(s_103), %g5
+        sethi %lm(s_141), %g5
+        or %g5, %lo(s_141), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -9386,11 +13280,11 @@ L315:
         nop
         add %g3, 16, %g3
         cmp %o0, 0
-        be %xcc, L324
+        be %xcc, L470
         nop
         ldx [%g4 + -8], %o0
         stx %o0, [%g4 + -16]
-L326:
+L472:
         ldx [%g4 + -8], %o0
         ldub [%o0], %o0
         add %g3, -8, %g3
@@ -9404,7 +13298,7 @@ L326:
         nop
         mov 0, %o0
         cmp %o0, 0
-        be %xcc, L328
+        be %xcc, L474
         nop
         ldx [%g4 + -8], %o0
         ldub [%o0], %o0
@@ -9418,9 +13312,9 @@ L326:
         bne %xcc, . + 12
         nop
         mov 0, %o0
-L328:
+L474:
         cmp %o0, 0
-        be %xcc, L327
+        be %xcc, L473
         nop
         ldx [%g4 + -8], %o0
         add %g3, -8, %g3
@@ -9430,9 +13324,9 @@ L328:
         add %g3, 8, %g3
         add %o1, %o0, %o0
         stx %o0, [%g4 + -8]
-        ba %xcc, L326
+        ba %xcc, L472
         nop
-L327:
+L473:
         ldx [%g4 + -8], %o0
         ldub [%o0], %o0
         add %g3, -8, %g3
@@ -9446,7 +13340,7 @@ L327:
         nop
         mov 0, %o0
         cmp %o0, 0
-        be %xcc, L329
+        be %xcc, L475
         nop
         ldx [%g4 + -8], %o0
         add %g3, -8, %g3
@@ -9463,8 +13357,8 @@ L327:
         add %g3, 8, %g3
         add %o1, %o0, %o0
         stx %o0, [%g4 + -8]
-L329:
-L324:
+L475:
+L470:
         ldx [%g4 + -16], %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -9484,13 +13378,13 @@ L324:
         nop
         mov 0, %o0
         cmp %o0, 0
-        be %xcc, L331
+        be %xcc, L477
         nop
-        sethi %hh(s_104), %o0
-        or %o0, %hm(s_104), %o0
+        sethi %hh(s_142), %o0
+        or %o0, %hm(s_142), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_104), %g5
-        or %g5, %lo(s_104), %g5
+        sethi %lm(s_142), %g5
+        or %g5, %lo(s_142), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -9505,7 +13399,7 @@ L324:
         add %g3, 16, %g3
         retl
         nop
-L331:
+L477:
         ldx [%g4 + -24], %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -9537,73 +13431,35 @@ f_main:
         stx %g1, [%g3 + 8]
         stx %g4, [%g3 + 0]
         mov %g3, %g4
-        sethi %hh(s_105), %o0
-        or %o0, %hm(s_105), %o0
+        sethi %hh(s_143), %o0
+        or %o0, %hm(s_143), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_105), %g5
-        or %g5, %lo(s_105), %g5
+        sethi %lm(s_143), %g5
+        or %g5, %lo(s_143), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
-        sethi %hh(s_106), %o0
-        or %o0, %hm(s_106), %o0
+        sethi %hh(s_144), %o0
+        or %o0, %hm(s_144), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_106), %g5
-        or %g5, %lo(s_106), %g5
+        sethi %lm(s_144), %g5
+        or %g5, %lo(s_144), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
-        sethi %hh(s_107), %o0
-        or %o0, %hm(s_107), %o0
+        sethi %hh(s_145), %o0
+        or %o0, %hm(s_145), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_107), %g5
-        or %g5, %lo(s_107), %g5
+        sethi %lm(s_145), %g5
+        or %g5, %lo(s_145), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
-        sethi %hh(s_108), %o0
-        or %o0, %hm(s_108), %o0
+        sethi %hh(s_146), %o0
+        or %o0, %hm(s_146), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_108), %g5
-        or %g5, %lo(s_108), %g5
-        or %o0, %g5, %o0
-        add %g3, -8, %g3
-        stx %o0, [%g3 + 0]
-        mov 0, %o0
-        add %g3, -8, %g3
-        stx %o0, [%g3 + 0]
-        call f_put
-        nop
-        add %g3, 40, %g3
-        sethi %hh(s_109), %o0
-        or %o0, %hm(s_109), %o0
-        sllx %o0, 32, %o0
-        sethi %lm(s_109), %g5
-        or %g5, %lo(s_109), %g5
-        or %o0, %g5, %o0
-        add %g3, -8, %g3
-        stx %o0, [%g3 + 0]
-        sethi %hh(s_106), %o0
-        or %o0, %hm(s_106), %o0
-        sllx %o0, 32, %o0
-        sethi %lm(s_106), %g5
-        or %g5, %lo(s_106), %g5
-        or %o0, %g5, %o0
-        add %g3, -8, %g3
-        stx %o0, [%g3 + 0]
-        sethi %hh(s_110), %o0
-        or %o0, %hm(s_110), %o0
-        sllx %o0, 32, %o0
-        sethi %lm(s_110), %g5
-        or %g5, %lo(s_110), %g5
-        or %o0, %g5, %o0
-        add %g3, -8, %g3
-        stx %o0, [%g3 + 0]
-        sethi %hh(s_111), %o0
-        or %o0, %hm(s_111), %o0
-        sllx %o0, 32, %o0
-        sethi %lm(s_111), %g5
-        or %g5, %lo(s_111), %g5
+        sethi %lm(s_146), %g5
+        or %g5, %lo(s_146), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -9613,27 +13469,65 @@ f_main:
         call f_put
         nop
         add %g3, 40, %g3
-        sethi %hh(s_112), %o0
-        or %o0, %hm(s_112), %o0
+        sethi %hh(s_147), %o0
+        or %o0, %hm(s_147), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_112), %g5
-        or %g5, %lo(s_112), %g5
+        sethi %lm(s_147), %g5
+        or %g5, %lo(s_147), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
-        sethi %hh(s_113), %o0
-        or %o0, %hm(s_113), %o0
+        sethi %hh(s_144), %o0
+        or %o0, %hm(s_144), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_113), %g5
-        or %g5, %lo(s_113), %g5
+        sethi %lm(s_144), %g5
+        or %g5, %lo(s_144), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
-        sethi %hh(s_114), %o0
-        or %o0, %hm(s_114), %o0
+        sethi %hh(s_148), %o0
+        or %o0, %hm(s_148), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_114), %g5
-        or %g5, %lo(s_114), %g5
+        sethi %lm(s_148), %g5
+        or %g5, %lo(s_148), %g5
+        or %o0, %g5, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        sethi %hh(s_149), %o0
+        or %o0, %hm(s_149), %o0
+        sllx %o0, 32, %o0
+        sethi %lm(s_149), %g5
+        or %g5, %lo(s_149), %g5
+        or %o0, %g5, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        mov 0, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        call f_put
+        nop
+        add %g3, 40, %g3
+        sethi %hh(s_150), %o0
+        or %o0, %hm(s_150), %o0
+        sllx %o0, 32, %o0
+        sethi %lm(s_150), %g5
+        or %g5, %lo(s_150), %g5
+        or %o0, %g5, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        sethi %hh(s_151), %o0
+        or %o0, %hm(s_151), %o0
+        sllx %o0, 32, %o0
+        sethi %lm(s_151), %g5
+        or %g5, %lo(s_151), %g5
+        or %o0, %g5, %o0
+        add %g3, -8, %g3
+        stx %o0, [%g3 + 0]
+        sethi %hh(s_152), %o0
+        or %o0, %hm(s_152), %o0
+        sllx %o0, 32, %o0
+        sethi %lm(s_152), %g5
+        or %g5, %lo(s_152), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -9651,27 +13545,27 @@ f_main:
         call f_put
         nop
         add %g3, 40, %g3
-        sethi %hh(s_115), %o0
-        or %o0, %hm(s_115), %o0
+        sethi %hh(s_153), %o0
+        or %o0, %hm(s_153), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_115), %g5
-        or %g5, %lo(s_115), %g5
+        sethi %lm(s_153), %g5
+        or %g5, %lo(s_153), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
-        sethi %hh(s_113), %o0
-        or %o0, %hm(s_113), %o0
+        sethi %hh(s_151), %o0
+        or %o0, %hm(s_151), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_113), %g5
-        or %g5, %lo(s_113), %g5
+        sethi %lm(s_151), %g5
+        or %g5, %lo(s_151), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
-        sethi %hh(s_116), %o0
-        or %o0, %hm(s_116), %o0
+        sethi %hh(s_154), %o0
+        or %o0, %hm(s_154), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_116), %g5
-        or %g5, %lo(s_116), %g5
+        sethi %lm(s_154), %g5
+        or %g5, %lo(s_154), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -9689,27 +13583,27 @@ f_main:
         call f_put
         nop
         add %g3, 40, %g3
-        sethi %hh(s_117), %o0
-        or %o0, %hm(s_117), %o0
+        sethi %hh(s_155), %o0
+        or %o0, %hm(s_155), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_117), %g5
-        or %g5, %lo(s_117), %g5
+        sethi %lm(s_155), %g5
+        or %g5, %lo(s_155), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
-        sethi %hh(s_113), %o0
-        or %o0, %hm(s_113), %o0
+        sethi %hh(s_151), %o0
+        or %o0, %hm(s_151), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_113), %g5
-        or %g5, %lo(s_113), %g5
+        sethi %lm(s_151), %g5
+        or %g5, %lo(s_151), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
-        sethi %hh(s_118), %o0
-        or %o0, %hm(s_118), %o0
+        sethi %hh(s_156), %o0
+        or %o0, %hm(s_156), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_118), %g5
-        or %g5, %lo(s_118), %g5
+        sethi %lm(s_156), %g5
+        or %g5, %lo(s_156), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -9727,27 +13621,27 @@ f_main:
         call f_put
         nop
         add %g3, 40, %g3
-        sethi %hh(s_119), %o0
-        or %o0, %hm(s_119), %o0
+        sethi %hh(s_157), %o0
+        or %o0, %hm(s_157), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_119), %g5
-        or %g5, %lo(s_119), %g5
+        sethi %lm(s_157), %g5
+        or %g5, %lo(s_157), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
-        sethi %hh(s_113), %o0
-        or %o0, %hm(s_113), %o0
+        sethi %hh(s_151), %o0
+        or %o0, %hm(s_151), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_113), %g5
-        or %g5, %lo(s_113), %g5
+        sethi %lm(s_151), %g5
+        or %g5, %lo(s_151), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
-        sethi %hh(s_120), %o0
-        or %o0, %hm(s_120), %o0
+        sethi %hh(s_158), %o0
+        or %o0, %hm(s_158), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_120), %g5
-        or %g5, %lo(s_120), %g5
+        sethi %lm(s_158), %g5
+        or %g5, %lo(s_158), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -9765,27 +13659,27 @@ f_main:
         call f_put
         nop
         add %g3, 40, %g3
-        sethi %hh(s_121), %o0
-        or %o0, %hm(s_121), %o0
+        sethi %hh(s_159), %o0
+        or %o0, %hm(s_159), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_121), %g5
-        or %g5, %lo(s_121), %g5
+        sethi %lm(s_159), %g5
+        or %g5, %lo(s_159), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
-        sethi %hh(s_113), %o0
-        or %o0, %hm(s_113), %o0
+        sethi %hh(s_151), %o0
+        or %o0, %hm(s_151), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_113), %g5
-        or %g5, %lo(s_113), %g5
+        sethi %lm(s_151), %g5
+        or %g5, %lo(s_151), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
-        sethi %hh(s_122), %o0
-        or %o0, %hm(s_122), %o0
+        sethi %hh(s_160), %o0
+        or %o0, %hm(s_160), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_122), %g5
-        or %g5, %lo(s_122), %g5
+        sethi %lm(s_160), %g5
+        or %g5, %lo(s_160), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -9803,27 +13697,27 @@ f_main:
         call f_put
         nop
         add %g3, 40, %g3
-        sethi %hh(s_123), %o0
-        or %o0, %hm(s_123), %o0
+        sethi %hh(s_161), %o0
+        or %o0, %hm(s_161), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_123), %g5
-        or %g5, %lo(s_123), %g5
+        sethi %lm(s_161), %g5
+        or %g5, %lo(s_161), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
-        sethi %hh(s_113), %o0
-        or %o0, %hm(s_113), %o0
+        sethi %hh(s_151), %o0
+        or %o0, %hm(s_151), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_113), %g5
-        or %g5, %lo(s_113), %g5
+        sethi %lm(s_151), %g5
+        or %g5, %lo(s_151), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
-        sethi %hh(s_124), %o0
-        or %o0, %hm(s_124), %o0
+        sethi %hh(s_162), %o0
+        or %o0, %hm(s_162), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_124), %g5
-        or %g5, %lo(s_124), %g5
+        sethi %lm(s_162), %g5
+        or %g5, %lo(s_162), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -9841,27 +13735,27 @@ f_main:
         call f_put
         nop
         add %g3, 40, %g3
-        sethi %hh(s_125), %o0
-        or %o0, %hm(s_125), %o0
+        sethi %hh(s_163), %o0
+        or %o0, %hm(s_163), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_125), %g5
-        or %g5, %lo(s_125), %g5
+        sethi %lm(s_163), %g5
+        or %g5, %lo(s_163), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
-        sethi %hh(s_113), %o0
-        or %o0, %hm(s_113), %o0
+        sethi %hh(s_151), %o0
+        or %o0, %hm(s_151), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_113), %g5
-        or %g5, %lo(s_113), %g5
+        sethi %lm(s_151), %g5
+        or %g5, %lo(s_151), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
-        sethi %hh(s_126), %o0
-        or %o0, %hm(s_126), %o0
+        sethi %hh(s_164), %o0
+        or %o0, %hm(s_164), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_126), %g5
-        or %g5, %lo(s_126), %g5
+        sethi %lm(s_164), %g5
+        or %g5, %lo(s_164), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -9879,27 +13773,27 @@ f_main:
         call f_put
         nop
         add %g3, 40, %g3
-        sethi %hh(s_72), %o0
-        or %o0, %hm(s_72), %o0
+        sethi %hh(s_109), %o0
+        or %o0, %hm(s_109), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_72), %g5
-        or %g5, %lo(s_72), %g5
+        sethi %lm(s_109), %g5
+        or %g5, %lo(s_109), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
-        sethi %hh(s_113), %o0
-        or %o0, %hm(s_113), %o0
+        sethi %hh(s_151), %o0
+        or %o0, %hm(s_151), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_113), %g5
-        or %g5, %lo(s_113), %g5
+        sethi %lm(s_151), %g5
+        or %g5, %lo(s_151), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
-        sethi %hh(s_127), %o0
-        or %o0, %hm(s_127), %o0
+        sethi %hh(s_165), %o0
+        or %o0, %hm(s_165), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_127), %g5
-        or %g5, %lo(s_127), %g5
+        sethi %lm(s_165), %g5
+        or %g5, %lo(s_165), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -9933,11 +13827,11 @@ f_main:
         call f_tm_start
         nop
         add %g3, 16, %g3
-        sethi %hh(s_128), %o0
-        or %o0, %hm(s_128), %o0
+        sethi %hh(s_166), %o0
+        or %o0, %hm(s_166), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_128), %g5
-        or %g5, %lo(s_128), %g5
+        sethi %lm(s_166), %g5
+        or %g5, %lo(s_166), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -9955,11 +13849,11 @@ f_main:
         call f_say
         nop
         add %g3, 8, %g3
-        sethi %hh(s_129), %o0
-        or %o0, %hm(s_129), %o0
+        sethi %hh(s_167), %o0
+        or %o0, %hm(s_167), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_129), %g5
-        or %g5, %lo(s_129), %g5
+        sethi %lm(s_167), %g5
+        or %g5, %lo(s_167), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -9978,22 +13872,22 @@ f_main:
         call f_putn
         nop
         add %g3, 8, %g3
-        sethi %hh(s_130), %o0
-        or %o0, %hm(s_130), %o0
+        sethi %hh(s_168), %o0
+        or %o0, %hm(s_168), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_130), %g5
-        or %g5, %lo(s_130), %g5
+        sethi %lm(s_168), %g5
+        or %g5, %lo(s_168), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
         call f_say
         nop
         add %g3, 8, %g3
-        sethi %hh(s_131), %o0
-        or %o0, %hm(s_131), %o0
+        sethi %hh(s_169), %o0
+        or %o0, %hm(s_169), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_131), %g5
-        or %g5, %lo(s_131), %g5
+        sethi %lm(s_169), %g5
+        or %g5, %lo(s_169), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -10012,11 +13906,11 @@ f_main:
         call f_putn
         nop
         add %g3, 8, %g3
-        sethi %hh(s_132), %o0
-        or %o0, %hm(s_132), %o0
+        sethi %hh(s_170), %o0
+        or %o0, %hm(s_170), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_132), %g5
-        or %g5, %lo(s_132), %g5
+        sethi %lm(s_170), %g5
+        or %g5, %lo(s_170), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -10025,12 +13919,12 @@ f_main:
         add %g3, 8, %g3
         call f_selftest
         nop
-L333:
-        sethi %hh(s_133), %o0
-        or %o0, %hm(s_133), %o0
+L479:
+        sethi %hh(s_171), %o0
+        or %o0, %hm(s_171), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_133), %g5
-        or %g5, %lo(s_133), %g5
+        sethi %lm(s_171), %g5
+        or %g5, %lo(s_171), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -10052,19 +13946,19 @@ L333:
         nop
         mov 0, %o0
         cmp %o0, 0
-        be %xcc, L335
+        be %xcc, L481
         nop
-        ba %xcc, L334
+        ba %xcc, L480
         nop
-L335:
-        ba %xcc, L333
+L481:
+        ba %xcc, L479
         nop
-L334:
-        sethi %hh(s_134), %o0
-        or %o0, %hm(s_134), %o0
+L480:
+        sethi %hh(s_172), %o0
+        or %o0, %hm(s_172), %o0
         sllx %o0, 32, %o0
-        sethi %lm(s_134), %g5
-        or %g5, %lo(s_134), %g5
+        sethi %lm(s_172), %g5
+        or %g5, %lo(s_172), %g5
         or %o0, %g5, %o0
         add %g3, -8, %g3
         stx %o0, [%g3 + 0]
@@ -10139,226 +14033,302 @@ s_22:
 s_23:
         .ascii "  the banks do not add up to the memory taken."; .byte 0
 s_24:
-        .ascii ": an object with no socket (show it, or read its meta)."; .byte 0
+        .ascii "constant"; .byte 0
 s_25:
-        .ascii "Hello from an object of NinuxOS on "; .byte 0
+        .ascii "input"; .byte 0
 s_26:
-        .ascii "Primes below 100:"; .byte 0
+        .ascii "and"; .byte 0
 s_27:
-        .ascii "Fibonacci:"; .byte 0
+        .ascii "or"; .byte 0
 s_28:
-        .ascii "1 + 2 + ... + 100 = "; .byte 0
+        .ascii "xor"; .byte 0
 s_29:
-        .ascii "Ten discs of Hanoi moved in "; .byte 0
+        .ascii "not"; .byte 0
 s_30:
-        .ascii " moves."; .byte 0
+        .ascii "add"; .byte 0
 s_31:
-        .ascii "functional objects"; .byte 0
+        .ascii "sub"; .byte 0
 s_32:
-        .ascii "Its letters in order: ["; .byte 0
+        .ascii "less"; .byte 0
 s_33:
-        .ascii "]"; .byte 0
+        .ascii "choose"; .byte 0
 s_34:
-        .ascii "A word of this machine: "; .byte 0
+        .ascii "latch"; .byte 0
 s_35:
-        .ascii " bits. 7 * -6 = "; .byte 0
+        .ascii "row and"; .byte 0
 s_36:
-        .ascii ", 1 << 12 = "; .byte 0
+        .ascii "row or"; .byte 0
 s_37:
-        .ascii ", 30000 >> 3 = "; .byte 0
+        .ascii "row xor"; .byte 0
 s_38:
-        .ascii ", 30000 // 7 = "; .byte 0
+        .ascii "row not"; .byte 0
 s_39:
-        .ascii ", 30000 % 7 = "; .byte 0
+        .ascii "?"; .byte 0
 s_40:
-        .ascii ", 12 ^ 7 = "; .byte 0
-s_41:
-        .ascii ", ~12 = "; .byte 0
-s_42:
-        .ascii "This machine runs code only from where nothing can be written: no object can come later."; .byte 0
-s_43:
-        .ascii "Trainman has no bank to give now."; .byte 0
-s_44:
-        .ascii "An object that comes now is to lie at "; .byte 0
-s_45:
-        .ascii "; "; .byte 0
-s_46:
-        .ascii " bytes are free."; .byte 0
-s_47:
-        .ascii "Send the object: two hex letters a byte, a full stop after the last."; .byte 0
-s_48:
-        .ascii "That was too short to be an object."; .byte 0
-s_49:
-        .ascii "Not taken: not an object made for this machine and the bank Trainman has for it (ask `room`), or the cabinet is full."; .byte 0
-s_50:
-        .ascii "Taken into the cabinet: "; .byte 0
-s_51:
-        .ascii ", "; .byte 0
-s_52:
-        .ascii " bytes."; .byte 0
-s_53:
-        .ascii "No such object in the cabinet."; .byte 0
-s_54:
-        .ascii "That object is part of the seed itself: it does not leave."; .byte 0
-s_55:
-        .ascii "Gone from the cabinet; its bank is nobody's again."; .byte 0
-s_56:
-        .ascii "Trainman has no memory to give on this machine."; .byte 0
-s_57:
-        .ascii "Three banks given: two to owner 7, one to owner 8."; .byte 0
-s_58:
-        .ascii "An address inside the second is owner "; .byte 0
-s_59:
-        .ascii "'s. The third is handed over: now owner "; .byte 0
-s_60:
-        .ascii "'s."; .byte 0
-s_61:
-        .ascii "Owner 7 asks for all there is: "; .byte 0
-s_62:
-        .ascii "refused - a passenger gets a share of what is left, not all."; .byte 0
-s_63:
-        .ascii "GIVEN - that is wrong."; .byte 0
-s_64:
-        .ascii "The call of owner 7 ends: "; .byte 0
-s_65:
-        .ascii " bank comes back."; .byte 0
-s_66:
-        .ascii "Now owner 7 writes past the end of his bank, and somebody writes into memory nobody has:"; .byte 0
-s_67:
-        .ascii " faults found."; .byte 0
-s_68:
-        .ascii "Set right, and owners 7 and 9 leave: "; .byte 0
-s_69:
-        .ascii " faults. The row now:"; .byte 0
-s_70:
         .ascii "  "; .byte 0
+s_41:
+        .ascii " of "; .byte 0
+s_42:
+        .ascii " and "; .byte 0
+s_43:
+        .ascii " = "; .byte 0
+s_44:
+        .ascii ": an object with no socket (show it, or read its meta)."; .byte 0
+s_45:
+        .ascii "Hello from an object of NinuxOS on "; .byte 0
+s_46:
+        .ascii "Primes below 100:"; .byte 0
+s_47:
+        .ascii "Fibonacci:"; .byte 0
+s_48:
+        .ascii "1 + 2 + ... + 100 = "; .byte 0
+s_49:
+        .ascii "Ten discs of Hanoi moved in "; .byte 0
+s_50:
+        .ascii " moves."; .byte 0
+s_51:
+        .ascii "functional objects"; .byte 0
+s_52:
+        .ascii "Its letters in order: ["; .byte 0
+s_53:
+        .ascii "]"; .byte 0
+s_54:
+        .ascii "A word of this machine: "; .byte 0
+s_55:
+        .ascii " bits. 7 * -6 = "; .byte 0
+s_56:
+        .ascii ", 1 << 12 = "; .byte 0
+s_57:
+        .ascii ", 30000 >> 3 = "; .byte 0
+s_58:
+        .ascii ", 30000 // 7 = "; .byte 0
+s_59:
+        .ascii ", 30000 % 7 = "; .byte 0
+s_60:
+        .ascii ", 12 ^ 7 = "; .byte 0
+s_61:
+        .ascii ", ~12 = "; .byte 0
+s_62:
+        .ascii "This machine runs code only from where nothing can be written: no object can come later."; .byte 0
+s_63:
+        .ascii "Trainman has no bank to give now."; .byte 0
+s_64:
+        .ascii "An object that comes now is to lie at "; .byte 0
+s_65:
+        .ascii "; "; .byte 0
+s_66:
+        .ascii " bytes are free."; .byte 0
+s_67:
+        .ascii "Send the object: two hex letters a byte, a full stop after the last."; .byte 0
+s_68:
+        .ascii "That was too short to be an object."; .byte 0
+s_69:
+        .ascii "Not taken: not an object made for this machine and the bank Trainman has for it (ask `room`), or the cabinet is full."; .byte 0
+s_70:
+        .ascii "Taken into the cabinet: "; .byte 0
 s_71:
-        .ascii "Self-test: every program of the cabinet is called."; .byte 0
+        .ascii ", "; .byte 0
 s_72:
-        .ascii "echo"; .byte 0
+        .ascii " bytes."; .byte 0
 s_73:
-        .byte 0
+        .ascii "No such object in the cabinet."; .byte 0
 s_74:
-        .ascii "help"; .byte 0
+        .ascii "That object is part of the seed itself: it does not leave."; .byte 0
 s_75:
-        .ascii "list            the objects of the cabinet"; .byte 0
+        .ascii "Gone from the cabinet; its bank is nobody's again."; .byte 0
 s_76:
-        .ascii "show NAME       the DATA of an object, if it is a text"; .byte 0
+        .ascii "Trainman has no memory to give on this machine."; .byte 0
 s_77:
-        .ascii "meta NAME       its META"; .byte 0
+        .ascii "Three banks given: two to owner 7, one to owner 8."; .byte 0
 s_78:
-        .ascii "NAME [text]     the object called through its socket (also: run NAME)"; .byte 0
+        .ascii "An address inside the second is owner "; .byte 0
 s_79:
-        .ascii "selftest        every program called"; .byte 0
+        .ascii "'s. The third is handed over: now owner "; .byte 0
 s_80:
-        .ascii "room            where an object that comes later is to lie"; .byte 0
+        .ascii "'s."; .byte 0
 s_81:
-        .ascii "load            an object taken from the serial line into the cabinet"; .byte 0
+        .ascii "Owner 7 asks for all there is: "; .byte 0
 s_82:
-        .ascii "drop NAME       an object that came later leaves; its bank is given back"; .byte 0
+        .ascii "refused - a passenger gets a share of what is left, not all."; .byte 0
 s_83:
-        .ascii "banks           the whole memory, bank by bank: whose, what, until when"; .byte 0
+        .ascii "GIVEN - that is wrong."; .byte 0
 s_84:
-        .ascii "check           every bank looked at: heads, ends, and what nobody has"; .byte 0
+        .ascii "The call of owner 7 ends: "; .byte 0
 s_85:
-        .ascii "trainman        the conductor tried"; .byte 0
+        .ascii " bank comes back."; .byte 0
 s_86:
-        .ascii "off             the machine stops"; .byte 0
+        .ascii "Now owner 7 writes past the end of his bank, and somebody writes into memory nobody has:"; .byte 0
 s_87:
-        .ascii "list"; .byte 0
+        .ascii " faults found."; .byte 0
 s_88:
-        .ascii "selftest"; .byte 0
+        .ascii "Set right, and owners 7 and 9 leave: "; .byte 0
 s_89:
-        .ascii "off"; .byte 0
+        .ascii " faults. The row now:"; .byte 0
 s_90:
-        .ascii "room"; .byte 0
+        .ascii "Vatman has no memory to drive in on this machine."; .byte 0
 s_91:
-        .ascii "load"; .byte 0
+        .ascii "A full adder written as a circuit - three inputs, five gates:"; .byte 0
 s_92:
-        .ascii "drop"; .byte 0
+        .ascii "1 + 1 + 1: sum "; .byte 0
 s_93:
-        .ascii "banks"; .byte 0
+        .ascii ", carry "; .byte 0
 s_94:
-        .ascii "check"; .byte 0
+        .ascii "The same circuit with words in its inputs is as many adders as a word has bits: 12 and 10 give sums "; .byte 0
 s_95:
-        .ascii " faults in the row of banks."; .byte 0
+        .ascii ", carries "; .byte 0
 s_96:
-        .ascii "trainman"; .byte 0
+        .ascii "A latch and an adder in a loop, driven ten ticks, count by 3: "; .byte 0
 s_97:
-        .ascii "show"; .byte 0
+        .ascii "Two rows of memory XORed into a third where they lie, by one element: "; .byte 0
 s_98:
-        .ascii "meta"; .byte 0
+        .ascii " of 8 words right; the first is "; .byte 0
 s_99:
-        .ascii "name:"; .byte 0
+        .ascii ", the last "; .byte 0
 s_100:
-        .ascii "  type:"; .byte 0
+        .ascii "Three circuits that must not run:"; .byte 0
 s_101:
-        .ascii "  what:"; .byte 0
+        .ascii "  a link that points past the row: "; .byte 0
 s_102:
-        .ascii "That object has no text as DATA (it is a program: type its name)."; .byte 0
+        .ascii "refused."; .byte 0
 s_103:
-        .ascii "run"; .byte 0
+        .ascii "DRIVEN - that is wrong."; .byte 0
 s_104:
-        .ascii "Not a word of the shell and not an object of the cabinet ('help' lists the words)."; .byte 0
+        .ascii "  a loop that goes through no latch: "; .byte 0
 s_105:
-        .ascii "readme"; .byte 0
+        .ascii "  a row that is another owner's bank: "; .byte 0
 s_106:
-        .ascii "text"; .byte 0
+        .ascii "Owners 7 and 8 leave; the conductor finds "; .byte 0
 s_107:
-        .ascii "what this is"; .byte 0
+        .ascii " faults in the row of banks."; .byte 0
 s_108:
-        .ascii "The seed of NinuxOS: a cabinet of objects and a shell, from one source, on this machine."; .byte 0
+        .ascii "Self-test: every program of the cabinet is called."; .byte 0
 s_109:
-        .ascii "rules"; .byte 0
+        .ascii "echo"; .byte 0
 s_110:
-        .ascii "the rules of the system"; .byte 0
+        .byte 0
 s_111:
-        .ascii "Objects, not files. Open by presumption. Nothing between the user and what the machine can do."; .byte 0
+        .ascii "help"; .byte 0
 s_112:
-        .ascii "hello"; .byte 0
+        .ascii "list            the objects of the cabinet"; .byte 0
 s_113:
-        .ascii "app"; .byte 0
+        .ascii "show NAME       the DATA of an object, if it is a text"; .byte 0
 s_114:
-        .ascii "a greeting"; .byte 0
+        .ascii "meta NAME       its META"; .byte 0
 s_115:
-        .ascii "primes"; .byte 0
+        .ascii "NAME [text]     the object called through its socket (also: run NAME)"; .byte 0
 s_116:
-        .ascii "the primes below 100"; .byte 0
+        .ascii "selftest        every program called"; .byte 0
 s_117:
-        .ascii "fib"; .byte 0
+        .ascii "room            where an object that comes later is to lie"; .byte 0
 s_118:
-        .ascii "23 numbers of Fibonacci"; .byte 0
+        .ascii "load            an object taken from the serial line into the cabinet"; .byte 0
 s_119:
-        .ascii "total"; .byte 0
+        .ascii "drop NAME       an object that came later leaves; its bank is given back"; .byte 0
 s_120:
-        .ascii "1 + 2 + ... + 100"; .byte 0
+        .ascii "banks           the whole memory, bank by bank: whose, what, until when"; .byte 0
 s_121:
-        .ascii "hanoi"; .byte 0
+        .ascii "check           every bank looked at: heads, ends, and what nobody has"; .byte 0
 s_122:
-        .ascii "ten discs moved, the moves counted"; .byte 0
+        .ascii "trainman        the conductor tried"; .byte 0
 s_123:
-        .ascii "sort"; .byte 0
+        .ascii "vatman          the driver of circuits in memory tried"; .byte 0
 s_124:
-        .ascii "the letters of a text put in order"; .byte 0
+        .ascii "off             the machine stops"; .byte 0
 s_125:
-        .ascii "bits"; .byte 0
+        .ascii "list"; .byte 0
 s_126:
-        .ascii "the word of this machine and its arithmetic"; .byte 0
+        .ascii "selftest"; .byte 0
 s_127:
-        .ascii "what was typed, said back"; .byte 0
+        .ascii "off"; .byte 0
 s_128:
-        .ascii "NinuxOS seed 0.3 - Functional Objects (DATA + META + SOCKETS) on "; .byte 0
+        .ascii "room"; .byte 0
 s_129:
-        .ascii "Cabinet: "; .byte 0
+        .ascii "load"; .byte 0
 s_130:
-        .ascii " objects. Type 'help'."; .byte 0
+        .ascii "drop"; .byte 0
 s_131:
-        .ascii "Trainman holds "; .byte 0
+        .ascii "banks"; .byte 0
 s_132:
-        .ascii " bytes of memory: every one of them lies in a bank."; .byte 0
+        .ascii "check"; .byte 0
 s_133:
-        .ascii "ninux> "; .byte 0
+        .ascii "trainman"; .byte 0
 s_134:
+        .ascii "vatman"; .byte 0
+s_135:
+        .ascii "show"; .byte 0
+s_136:
+        .ascii "meta"; .byte 0
+s_137:
+        .ascii "name:"; .byte 0
+s_138:
+        .ascii "  type:"; .byte 0
+s_139:
+        .ascii "  what:"; .byte 0
+s_140:
+        .ascii "That object has no text as DATA (it is a program: type its name)."; .byte 0
+s_141:
+        .ascii "run"; .byte 0
+s_142:
+        .ascii "Not a word of the shell and not an object of the cabinet ('help' lists the words)."; .byte 0
+s_143:
+        .ascii "readme"; .byte 0
+s_144:
+        .ascii "text"; .byte 0
+s_145:
+        .ascii "what this is"; .byte 0
+s_146:
+        .ascii "The seed of NinuxOS: a cabinet of objects and a shell, from one source, on this machine."; .byte 0
+s_147:
+        .ascii "rules"; .byte 0
+s_148:
+        .ascii "the rules of the system"; .byte 0
+s_149:
+        .ascii "Objects, not files. Open by presumption. Nothing between the user and what the machine can do."; .byte 0
+s_150:
+        .ascii "hello"; .byte 0
+s_151:
+        .ascii "app"; .byte 0
+s_152:
+        .ascii "a greeting"; .byte 0
+s_153:
+        .ascii "primes"; .byte 0
+s_154:
+        .ascii "the primes below 100"; .byte 0
+s_155:
+        .ascii "fib"; .byte 0
+s_156:
+        .ascii "23 numbers of Fibonacci"; .byte 0
+s_157:
+        .ascii "total"; .byte 0
+s_158:
+        .ascii "1 + 2 + ... + 100"; .byte 0
+s_159:
+        .ascii "hanoi"; .byte 0
+s_160:
+        .ascii "ten discs moved, the moves counted"; .byte 0
+s_161:
+        .ascii "sort"; .byte 0
+s_162:
+        .ascii "the letters of a text put in order"; .byte 0
+s_163:
+        .ascii "bits"; .byte 0
+s_164:
+        .ascii "the word of this machine and its arithmetic"; .byte 0
+s_165:
+        .ascii "what was typed, said back"; .byte 0
+s_166:
+        .ascii "NinuxOS seed 0.4 - Functional Objects (DATA + META + SOCKETS) on "; .byte 0
+s_167:
+        .ascii "Cabinet: "; .byte 0
+s_168:
+        .ascii " objects. Type 'help'."; .byte 0
+s_169:
+        .ascii "Trainman holds "; .byte 0
+s_170:
+        .ascii " bytes of memory: every one of them lies in a bank."; .byte 0
+s_171:
+        .ascii "ninux> "; .byte 0
+s_172:
         .ascii "The machine stops."; .byte 0
         .balign 8
 load_end:
@@ -10372,6 +14342,7 @@ b_HEADBUF: .skip 80
 g_TM_FROM: .skip 8
 g_TM_BYTES: .skip 8
 g_TM_FAULTS: .skip 8
+g_VT_REFUSED: .skip 8
 g_COUNT: .skip 8
 g_MOVES: .skip 8
 g_OWNER: .skip 8

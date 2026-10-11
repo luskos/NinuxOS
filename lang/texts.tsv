@@ -1117,12 +1117,6 @@ c7f4b004	kernel/Kernel.kasm	3	yes	unexpected text at the end of the line
 3b313cb9	kernel/Kernel.kasm	1	yes	x86-64 processor
 43cd92f6	kernel/Kernel.kasm	1	yes	x87 floating point
 1795df34	kernel/New.kasm	1	yes	\nDone, in the free space of the disk: no partition, no line in the table. The first\nsector starts NinuxOS; on a disk that started another system a key pressed in the first\nthree seconds starts that one. (`install winboot`, typed here once it runs from that\ndisk, puts the old first sector back.)\n
-163f88f0	kernel/New.kasm	1	yes	  EFI system     
-4f3feee2	kernel/New.kasm	1	yes	  Linux LVM      
-d6261f8b	kernel/New.kasm	1	yes	  Linux swap     
-1ea0cddb	kernel/New.kasm	1	yes	  Microsoft kept 
-3369ac6d	kernel/New.kasm	1	yes	  Windows data   
-4efa15f8	kernel/New.kasm	1	yes	  Windows rescue 
 e695a0dc	kernel/New.kasm	1	yes	  a PS/2 keyboard (PNP0303)                
 3179f190	kernel/New.kasm	1	yes	  a PS/2 mouse or touchpad (PNP0F13)       
 5030cb51	kernel/New.kasm	1	yes	  a PS/2 mouse, the older name (PNP0F03)   
@@ -1130,11 +1124,8 @@ dfeea3ce	kernel/New.kasm	1	yes	  a battery (PNP0C0A)
 6697fe17	kernel/New.kasm	1	yes	  a lid (PNP0C0D)                          
 af715d2c	kernel/New.kasm	1	yes	  a touchpad or screen on I2C (PNP0C50)    
 32b64898	kernel/New.kasm	1	yes	  an embedded controller (PNP0C09)         
-7dc39916	kernel/New.kasm	1	yes	  another kind        
-f3a5a116	kernel/New.kasm	1	yes	  from sector 
 b79b39a1	kernel/New.kasm	1	yes	 KB of the 32768 KB of the pool. backup get N brings one back.\n
 5d85bb53	kernel/New.kasm	1	yes	 saves are kept, in 
-0afb5be1	kernel/New.kasm	1	yes	'  Windows recovery    
 2f5586f3	kernel/New.kasm	1	yes	(For this session. In maintenance mode - 'maint' - it is kept.)\n
 a599d9f0	kernel/New.kasm	1	yes	Brought back as it was saved: 
 4a9768fa	kernel/New.kasm	1	yes	FREE
@@ -1149,17 +1140,13 @@ bb9ff213	kernel/New.kasm	1	yes	Staying in the shell. The Windows key pressed twi
 f4ab65cc	kernel/New.kasm	1	yes	That disk starts NinuxOS from its free space already (install N FREE was done on it).\nStart it, type `install winboot` there, and then install anew.\n
 55a9f6c0	kernel/New.kasm	1	yes	The backup pool is empty.\n
 4a8d472c	kernel/New.kasm	1	yes	The cabinet has no such language (an object lang_XX). `language en` is English.\n
-a988ae1c	kernel/New.kasm	1	yes	The disk could not be read.\n
 cb7e5a9a	kernel/New.kasm	1	yes	The first sector is the loader of `install N FREE`, but the old one kept before the\nsystem cannot be read or is not a first sector - nothing is changed.\n
 15a0d631	kernel/New.kasm	1	yes	The first sector starts the other system again, as before `install N FREE`.\nNinuxOS still lies in the free space; `install N FREE` from a stick starts it again.\n
 db9dd267	kernel/New.kasm	1	yes	The keyboard is off the screen.\n
 8f8c6e31	kernel/New.kasm	1	yes	The keyboard is on the screen: click the keys. 'keyboard' again takes it away.\n
 42092edb	kernel/New.kasm	1	yes	The language of the system: 
 7a2573af	kernel/New.kasm	1	yes	The object `
-6315a11f	kernel/New.kasm	1	yes	The table of this disk is GPT:\n
-1d769d07	kernel/New.kasm	1	yes	The table of this disk is MBR:\n
 eced0a06	kernel/New.kasm	1	yes	They wait until the desktop is started again. tasks close N closes one.\n
-389f0b83	kernel/New.kasm	1	yes	This disk has no table of partitions.\n
 281d8319	kernel/New.kasm	1	yes	Usage: backup | backup get N | backup clear\n
 bee845e4	kernel/New.kasm	1	yes	Usage: desk NAME   runs the object NAME as the desktop ('desktop' runs the usual one)\n
 fdef83f0	kernel/New.kasm	1	yes	Usage: tasks | tasks close N   (N = the number tasks shows)\n
@@ -1174,12 +1161,6 @@ b43555d0	kernel/New.kasm	2	yes	battery brief
 1d1f2ae9	kernel/New.kasm	1	yes	import PATH   a file of the other stick (or of the partition `lolz P` chose) comes in:\n              NAME.py as the object NAME (type:script), which `build NAME` compiles; any other file as it is.\n              The path is counted from the top: import docs/prog.py\n
 e0134ae4	kernel/New.kasm	1	yes	lolz P     partition P of the list `parts` showed last is what `files` reads\nlolz off   the USB stick again\n
 2a8dac07	kernel/New.kasm	1	yes	not named\n
-a33714e3	kernel/New.kasm	1	yes	parts [N]: no SATA disk N here (`install` alone says which there are; NVMe is not read yet).\n
-12c28a86	kernel/New.kasm	1	yes	  NinuxOS             
-c6e38f19	kernel/New.kasm	1	yes	Ћ  Linux LVM           
-8f2e0bef	kernel/New.kasm	1	yes	п  EFI system          
-632f38bf	kernel/New.kasm	1	yes	ѓ  Linux               
-7a28a3f3	kernel/New.kasm	1	yes	‚  Linux swap          
 64c939c6	kernel/suits/Network.kasm	1	yes	  Meta Net key 
 0e962537	kernel/suits/Network.kasm	1	yes	  answer in 
 713d918e	kernel/suits/Network.kasm	1	yes	  frames in 
@@ -1282,9 +1263,17 @@ f0a80b00	kernel/suits/Tools.kasm	1	yes	  5: code set 1\n
 a2fb5709	kernel/suits/Tools.kasm	1	yes	  6 disk read     
 8a33909f	kernel/suits/Tools.kasm	1	yes	  7 one core      
 2eb3fedf	kernel/suits/Tools.kasm	1	yes	  8 shared work   
+163f88f0	kernel/suits/Tools.kasm	1	yes	  EFI system     
+4f3feee2	kernel/suits/Tools.kasm	1	yes	  Linux LVM      
+d6261f8b	kernel/suits/Tools.kasm	1	yes	  Linux swap     
 1ecc5c26	kernel/suits/Tools.kasm	1	yes	  MOUSE side\n
+1ea0cddb	kernel/suits/Tools.kasm	1	yes	  Microsoft kept 
+3369ac6d	kernel/suits/Tools.kasm	1	yes	  Windows data   
+4efa15f8	kernel/suits/Tools.kasm	1	yes	  Windows rescue 
+7dc39916	kernel/suits/Tools.kasm	1	yes	  another kind        
 ade6db79	kernel/suits/Tools.kasm	1	yes	  changed  the kernel
 fa062276	kernel/suits/Tools.kasm	1	yes	  controller settings 
+f3a5a116	kernel/suits/Tools.kasm	1	yes	  from sector 
 f3a18e15	kernel/suits/Tools.kasm	1	yes	  the controller did not give its settings\n
 ecf9b5bc	kernel/suits/Tools.kasm	1	yes	 (of those kept) does not fit the one before it - a line was changed or removed.\n
 3e3863d1	kernel/suits/Tools.kasm	1	yes	 (translate ON)\n
@@ -1299,6 +1288,7 @@ f6b709e2	kernel/suits/Tools.kasm	1	yes	 names said. (`acpi` alone: which of the 
 09a0542b	kernel/suits/Tools.kasm	1	yes	 records kept (
 7499fa5f	kernel/suits/Tools.kasm	1	yes	 the same, 
 b6a160af	kernel/suits/Tools.kasm	1	yes	 written since the first). The last ones:\n
+0afb5be1	kernel/suits/Tools.kasm	1	yes	'  Windows recovery    
 41ebe26b	kernel/suits/Tools.kasm	2	yes	' (type:
 97385b90	kernel/suits/Tools.kasm	1	yes	). It has an icon on the desktop.\n
 a73914c7	kernel/suits/Tools.kasm	1	yes	A backup is kept on this disk: 
@@ -1341,6 +1331,7 @@ a405e5b9	kernel/suits/Tools.kasm	1	yes	Press keys on the BUILT-IN keyboard: ever
 adcd8c0e	kernel/suits/Tools.kasm	1	yes	The backup made before this update was started is kept as it is.\n
 3be97852	kernel/suits/Tools.kasm	1	yes	The chain: 
 d0efe111	kernel/suits/Tools.kasm	1	yes	The devices this machine describes in ACPI (their path, the name each gives itself):\n
+a988ae1c	kernel/suits/Tools.kasm	1	yes	The disk could not be read.\n
 6bdf7ded	kernel/suits/Tools.kasm	1	yes	The kernel first (read from the stick, checked, written, read back) ... 
 3604c489	kernel/suits/Tools.kasm	1	yes	The new Sentinel list could not be written.\n
 3a05accc	kernel/suits/Tools.kasm	1	yes	The password for this person:
@@ -1348,8 +1339,11 @@ d0efe111	kernel/suits/Tools.kasm	1	yes	The devices this machine describes in ACP
 77f10054	kernel/suits/Tools.kasm	1	yes	The quick brown fox jumps over the lazy dog - 0123456789 !?
 5e41fd92	kernel/suits/Tools.kasm	1	yes	The screen was kept as the picture 
 70e79a4f	kernel/suits/Tools.kasm	1	yes	The stick was not written (see above): nothing moved, this is still the living system.\n
+6315a11f	kernel/suits/Tools.kasm	1	yes	The table of this disk is GPT:\n
+1d769d07	kernel/suits/Tools.kasm	1	yes	The table of this disk is MBR:\n
 593f6e63	kernel/suits/Tools.kasm	1	yes	The two passwords were not the same: nothing was changed.\n
 2186bdd9	kernel/suits/Tools.kasm	1	yes	This disk already has everything that is on the stick.\n
+389f0b83	kernel/suits/Tools.kasm	1	yes	This disk has no table of partitions.\n
 631eb57c	kernel/suits/Tools.kasm	1	yes	This is the living system again.\n
 9a7c98c2	kernel/suits/Tools.kasm	1	yes	This system runs from a stick: it is already uprooted - `root` puts it down on a disk.\n
 84509a18	kernel/suits/Tools.kasm	1	yes	This system was UPROOTED: it lives on from the stick (or where that was rooted).\nIf the stick was lost: `root here` (maint) makes this one the living system again.\n
@@ -1393,6 +1387,7 @@ e80331f8	kernel/suits/Tools.kasm	1	yes	files: this stick is exFAT. Only FAT32 is
 b899e004	kernel/suits/Tools.kasm	1	yes	files: this stick is not FAT32 (the usual format of pen drives). Linux (ext4) and\nMac (APFS / HFS+) formats, and a NinuxOS stick itself, can't be read yet.\n
 11661d3f	kernel/suits/Tools.kasm	1	yes	kbd: ended. If a number made the built-in keys type, tell which one.\n
 96bd5278	kernel/suits/Tools.kasm	1	yes	keep media
+a33714e3	kernel/suits/Tools.kasm	1	yes	parts [N]: no SATA disk N here (`install` alone says which there are; NVMe is not read yet).\n
 ce0ccc53	kernel/suits/Tools.kasm	1	yes	root N ERASE  = this system down onto disk N, the whole disk (everything on it is lost)\nroot N BESIDE = next to what is there. It stays the same machine: identity, key, objects.\n
 61398266	kernel/suits/Tools.kasm	1	yes	rooted here again: this one is the living system
 5cbc3dbb	kernel/suits/Tools.kasm	1	yes	rooting down from the stick onto a disk
@@ -1422,6 +1417,11 @@ e44c3fd2	kernel/suits/Tools.kasm	1	yes	update: this disk (or partition) has no r
 7f6a6fa9	kernel/suits/Tools.kasm	1	yes	uprooting failed: nothing moved
 c7ca636a	kernel/suits/Tools.kasm	1	yes	uprooting: this system goes onto a stick
 40d04c97	kernel/suits/Tools.kasm	1	yes	user add NAME LEVEL   (maint; LEVEL = 18, 16, 12, 7 or 0)     user del NAME     login on | off\n
+12c28a86	kernel/suits/Tools.kasm	1	yes	  NinuxOS             
+c6e38f19	kernel/suits/Tools.kasm	1	yes	Ћ  Linux LVM           
+8f2e0bef	kernel/suits/Tools.kasm	1	yes	п  EFI system          
+632f38bf	kernel/suits/Tools.kasm	1	yes	ѓ  Linux               
+7a28a3f3	kernel/suits/Tools.kasm	1	yes	‚  Linux swap          
 f95c0e76	kernel/suits/Tuner.kasm	1	yes	   now x
 906a61e5	kernel/suits/Tuner.kasm	1	yes	  nothing the processor reports
 919d8b3d	kernel/suits/Tuner.kasm	1	yes	 C   limit 

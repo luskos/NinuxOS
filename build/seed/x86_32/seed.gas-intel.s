@@ -2395,10 +2395,1658 @@ L135:
         mov esp, ebp
         pop ebp
         ret
+f_vt_at:
+        push ebp
+        mov ebp, esp
+        mov eax, DWORD PTR [ebp+12]
+        push eax
+        mov eax, 3
+        push eax
+        mov eax, DWORD PTR [ebp+8]
+        push eax
+        mov eax, 5
+        pop ebx
+        imul eax, ebx
+        pop ebx
+        add eax, ebx
+        push eax
+        mov eax, 4
+        pop ebx
+        imul eax, ebx
+        pop ebx
+        add eax, ebx
+        mov esp, ebp
+        pop ebp
+        ret
+        mov eax, 0
+        mov esp, ebp
+        pop ebp
+        ret
+f_vt_new:
+        push ebp
+        mov ebp, esp
+        sub esp, 4
+        mov eax, DWORD PTR [ebp+12]
+        push eax
+        mov eax, 3
+        push eax
+        mov eax, DWORD PTR [ebp+8]
+        push eax
+        mov eax, 5
+        pop ebx
+        imul eax, ebx
+        pop ebx
+        add eax, ebx
+        push eax
+        mov eax, 4
+        pop ebx
+        imul eax, ebx
+        push eax
+        mov eax, 2
+        push eax
+        mov eax, 3
+        push eax
+        mov eax, 0
+        push eax
+        call f_tm_give
+        add esp, 20
+        mov DWORD PTR [ebp-4], eax
+        mov eax, DWORD PTR [ebp-4]
+        push eax
+        mov eax, 0
+        pop ebx
+        cmp ebx, eax
+        sete al
+        movzx eax, al
+        test eax, eax
+        jz L137
+        mov eax, 0
+        mov esp, ebp
+        pop ebp
+        ret
+L137:
+        mov eax, DWORD PTR [ebp-4]
+        push eax
+        mov eax, 0x7B56
+        pop ebx
+        mov DWORD PTR [ebx], eax
+        mov eax, DWORD PTR [ebp-4]
+        push eax
+        mov eax, 4
+        pop ebx
+        add eax, ebx
+        push eax
+        mov eax, DWORD PTR [ebp+8]
+        pop ebx
+        mov DWORD PTR [ebx], eax
+        mov eax, DWORD PTR [ebp-4]
+        push eax
+        mov eax, 8
+        pop ebx
+        add eax, ebx
+        push eax
+        mov eax, 0
+        pop ebx
+        mov DWORD PTR [ebx], eax
+        mov eax, DWORD PTR [ebp-4]
+        mov esp, ebp
+        pop ebp
+        ret
+        mov eax, 0
+        mov esp, ebp
+        pop ebp
+        ret
+f_vt_set:
+        push ebp
+        mov ebp, esp
+        sub esp, 4
+        mov eax, DWORD PTR [ebp+24]
+        push eax
+        mov eax, DWORD PTR [ebp+20]
+        push eax
+        call f_vt_at
+        add esp, 8
+        mov DWORD PTR [ebp-4], eax
+        mov eax, DWORD PTR [ebp-4]
+        push eax
+        mov eax, DWORD PTR [ebp+16]
+        pop ebx
+        mov DWORD PTR [ebx], eax
+        mov eax, DWORD PTR [ebp-4]
+        push eax
+        mov eax, 4
+        pop ebx
+        add eax, ebx
+        push eax
+        mov eax, DWORD PTR [ebp+12]
+        pop ebx
+        mov DWORD PTR [ebx], eax
+        mov eax, DWORD PTR [ebp-4]
+        push eax
+        mov eax, 8
+        pop ebx
+        add eax, ebx
+        push eax
+        mov eax, DWORD PTR [ebp+8]
+        pop ebx
+        mov DWORD PTR [ebx], eax
+        mov eax, DWORD PTR [ebp+20]
+        mov esp, ebp
+        pop ebp
+        ret
+        mov eax, 0
+        mov esp, ebp
+        pop ebp
+        ret
+f_vt_put:
+        push ebp
+        mov ebp, esp
+        mov eax, DWORD PTR [ebp+16]
+        push eax
+        mov eax, DWORD PTR [ebp+12]
+        push eax
+        call f_vt_at
+        add esp, 8
+        push eax
+        mov eax, 12
+        pop ebx
+        add eax, ebx
+        push eax
+        mov eax, DWORD PTR [ebp+8]
+        pop ebx
+        mov DWORD PTR [ebx], eax
+        mov eax, 0
+        mov esp, ebp
+        pop ebp
+        ret
+        mov eax, 0
+        mov esp, ebp
+        pop ebp
+        ret
+f_vt_get:
+        push ebp
+        mov ebp, esp
+        mov eax, DWORD PTR [ebp+12]
+        push eax
+        mov eax, DWORD PTR [ebp+8]
+        push eax
+        call f_vt_at
+        add esp, 8
+        push eax
+        mov eax, 12
+        pop ebx
+        add eax, ebx
+        mov eax, DWORD PTR [eax]
+        mov esp, ebp
+        pop ebp
+        ret
+        mov eax, 0
+        mov esp, ebp
+        pop ebp
+        ret
+f_vt_row:
+        push ebp
+        mov ebp, esp
+        sub esp, 8
+        mov eax, DWORD PTR [ebp+16]
+        push eax
+        mov eax, DWORD PTR [ebp+12]
+        push eax
+        call f_vt_get
+        add esp, 8
+        mov DWORD PTR [ebp-4], eax
+        mov eax, DWORD PTR [ebp-4]
+        push eax
+        mov eax, 0
+        pop ebx
+        cmp ebx, eax
+        sete al
+        movzx eax, al
+        test eax, eax
+        jnz L141
+        mov eax, DWORD PTR [ebp-4]
+        push eax
+        call f_tm_whose
+        add esp, 4
+        push eax
+        mov eax, DWORD PTR [ebp+8]
+        pop ebx
+        cmp ebx, eax
+        setne al
+        movzx eax, al
+L141:
+        test eax, eax
+        jz L139
+        mov eax, 0
+        mov esp, ebp
+        pop ebp
+        ret
+L139:
+        mov eax, DWORD PTR [ebp-4]
+        push eax
+        call f_tm_find
+        add esp, 4
+        mov DWORD PTR [ebp-8], eax
+        mov eax, DWORD PTR [ebp-8]
+        push eax
+        mov eax, 0
+        pop ebx
+        cmp ebx, eax
+        sete al
+        movzx eax, al
+        test eax, eax
+        jnz L144
+        mov eax, DWORD PTR [ebp-8]
+        push eax
+        call f_tm_inside
+        add esp, 4
+        push eax
+        mov eax, DWORD PTR [ebp-4]
+        pop ebx
+        cmp ebx, eax
+        setne al
+        movzx eax, al
+L144:
+        test eax, eax
+        jz L142
+        mov eax, 0
+        mov esp, ebp
+        pop ebp
+        ret
+L142:
+        mov eax, DWORD PTR [ebp-8]
+        push eax
+        call f_tm_holds
+        add esp, 4
+        push eax
+        mov eax, 4
+        pop ebx
+        xchg eax, ebx
+        cdq
+        idiv ebx
+        mov esp, ebp
+        pop ebp
+        ret
+        mov eax, 0
+        mov esp, ebp
+        pop ebp
+        ret
+f_vt_check:
+        push ebp
+        mov ebp, esp
+        sub esp, 40
+        mov eax, DWORD PTR [ebp+8]
+        push eax
+        call f_tm_whose
+        add esp, 4
+        mov DWORD PTR [ebp-4], eax
+        mov eax, DWORD PTR [ebp+8]
+        push eax
+        call f_tm_find
+        add esp, 4
+        mov DWORD PTR [ebp-8], eax
+        mov eax, DWORD PTR [ebp-4]
+        push eax
+        mov eax, 1
+        pop ebx
+        cmp ebx, eax
+        setl al
+        movzx eax, al
+        test eax, eax
+        jnz L147
+        mov eax, DWORD PTR [ebp-8]
+        push eax
+        mov eax, 0
+        pop ebx
+        cmp ebx, eax
+        sete al
+        movzx eax, al
+        test eax, eax
+        jnz L147
+        mov eax, DWORD PTR [ebp-8]
+        push eax
+        call f_tm_inside
+        add esp, 4
+        push eax
+        mov eax, DWORD PTR [ebp+8]
+        pop ebx
+        cmp ebx, eax
+        setne al
+        movzx eax, al
+        test eax, eax
+        jnz L147
+        mov eax, DWORD PTR [ebp+8]
+        mov eax, DWORD PTR [eax]
+        push eax
+        mov eax, 0x7B56
+        pop ebx
+        cmp ebx, eax
+        setne al
+        movzx eax, al
+L147:
+        test eax, eax
+        jz L145
+        mov eax, -1
+        mov esp, ebp
+        pop ebp
+        ret
+L145:
+        mov eax, DWORD PTR [ebp+8]
+        push eax
+        mov eax, 4
+        pop ebx
+        add eax, ebx
+        mov eax, DWORD PTR [eax]
+        mov DWORD PTR [ebp-12], eax
+        mov eax, DWORD PTR [ebp-12]
+        push eax
+        mov eax, 1
+        pop ebx
+        cmp ebx, eax
+        setl al
+        movzx eax, al
+        test eax, eax
+        jnz L150
+        mov eax, 3
+        push eax
+        mov eax, DWORD PTR [ebp-12]
+        push eax
+        mov eax, 5
+        pop ebx
+        imul eax, ebx
+        pop ebx
+        add eax, ebx
+        push eax
+        mov eax, 4
+        pop ebx
+        imul eax, ebx
+        push eax
+        mov eax, DWORD PTR [ebp-8]
+        push eax
+        call f_tm_holds
+        add esp, 4
+        pop ebx
+        cmp ebx, eax
+        setg al
+        movzx eax, al
+L150:
+        test eax, eax
+        jz L148
+        mov eax, -1
+        mov esp, ebp
+        pop ebp
+        ret
+L148:
+        mov eax, 0
+        mov DWORD PTR [ebp-16], eax
+        mov eax, DWORD PTR [ebp-12]
+        mov DWORD PTR [ebp-40], eax
+L151:
+        mov eax, DWORD PTR [ebp-16]
+        push eax
+        mov eax, DWORD PTR [ebp-40]
+        pop ebx
+        cmp ebx, eax
+        setl al
+        movzx eax, al
+        test eax, eax
+        jz L153
+        mov eax, DWORD PTR [ebp+8]
+        push eax
+        mov eax, DWORD PTR [ebp-16]
+        push eax
+        call f_vt_at
+        add esp, 8
+        mov DWORD PTR [ebp-20], eax
+        mov eax, DWORD PTR [ebp-20]
+        mov eax, DWORD PTR [eax]
+        mov DWORD PTR [ebp-24], eax
+        mov eax, DWORD PTR [ebp-20]
+        push eax
+        mov eax, 4
+        pop ebx
+        add eax, ebx
+        mov eax, DWORD PTR [eax]
+        mov DWORD PTR [ebp-28], eax
+        mov eax, DWORD PTR [ebp-20]
+        push eax
+        mov eax, 8
+        pop ebx
+        add eax, ebx
+        mov eax, DWORD PTR [eax]
+        mov DWORD PTR [ebp-32], eax
+        mov eax, DWORD PTR [ebp-24]
+        push eax
+        mov eax, 0
+        pop ebx
+        cmp ebx, eax
+        setl al
+        movzx eax, al
+        test eax, eax
+        jnz L156
+        mov eax, DWORD PTR [ebp-24]
+        push eax
+        mov eax, 15
+        pop ebx
+        cmp ebx, eax
+        setge al
+        movzx eax, al
+L156:
+        test eax, eax
+        jz L154
+        mov eax, DWORD PTR [ebp-16]
+        push eax
+        mov eax, 1
+        pop ebx
+        add eax, ebx
+        mov esp, ebp
+        pop ebp
+        ret
+L154:
+        mov eax, DWORD PTR [ebp-24]
+        push eax
+        mov eax, 2
+        pop ebx
+        cmp ebx, eax
+        setge al
+        movzx eax, al
+        test eax, eax
+        jz L157
+        mov eax, DWORD PTR [ebp-28]
+        push eax
+        mov eax, 0
+        pop ebx
+        cmp ebx, eax
+        setl al
+        movzx eax, al
+        test eax, eax
+        jnz L161
+        mov eax, DWORD PTR [ebp-28]
+        push eax
+        mov eax, DWORD PTR [ebp-12]
+        pop ebx
+        cmp ebx, eax
+        setge al
+        movzx eax, al
+        test eax, eax
+        jnz L161
+        mov eax, DWORD PTR [ebp-32]
+        push eax
+        mov eax, 0
+        pop ebx
+        cmp ebx, eax
+        setl al
+        movzx eax, al
+        test eax, eax
+        jnz L161
+        mov eax, DWORD PTR [ebp-32]
+        push eax
+        mov eax, DWORD PTR [ebp-12]
+        pop ebx
+        cmp ebx, eax
+        setge al
+        movzx eax, al
+L161:
+        test eax, eax
+        jz L159
+        mov eax, DWORD PTR [ebp-16]
+        push eax
+        mov eax, 1
+        pop ebx
+        add eax, ebx
+        mov esp, ebp
+        pop ebp
+        ret
+L159:
+        mov eax, DWORD PTR [ebp-24]
+        push eax
+        mov eax, 10
+        pop ebx
+        cmp ebx, eax
+        setne al
+        movzx eax, al
+        test eax, eax
+        jz L164
+        mov eax, DWORD PTR [ebp-28]
+        push eax
+        mov eax, DWORD PTR [ebp-16]
+        pop ebx
+        cmp ebx, eax
+        setge al
+        movzx eax, al
+        test eax, eax
+        jnz L165
+        mov eax, DWORD PTR [ebp-32]
+        push eax
+        mov eax, DWORD PTR [ebp-16]
+        pop ebx
+        cmp ebx, eax
+        setge al
+        movzx eax, al
+L165:
+L164:
+        test eax, eax
+        jz L162
+        mov eax, DWORD PTR [ebp-16]
+        push eax
+        mov eax, 1
+        pop ebx
+        add eax, ebx
+        mov esp, ebp
+        pop ebp
+        ret
+L162:
+L157:
+        mov eax, DWORD PTR [ebp-24]
+        push eax
+        mov eax, 11
+        pop ebx
+        cmp ebx, eax
+        setge al
+        movzx eax, al
+        test eax, eax
+        jz L166
+        mov eax, DWORD PTR [ebp+8]
+        push eax
+        mov eax, DWORD PTR [ebp-16]
+        push eax
+        mov eax, DWORD PTR [ebp-4]
+        push eax
+        call f_vt_row
+        add esp, 12
+        mov DWORD PTR [ebp-36], eax
+        mov eax, DWORD PTR [ebp-36]
+        push eax
+        mov eax, 0
+        pop ebx
+        cmp ebx, eax
+        sete al
+        movzx eax, al
+        test eax, eax
+        jnz L170
+        mov eax, DWORD PTR [ebp+8]
+        push eax
+        mov eax, DWORD PTR [ebp-28]
+        push eax
+        mov eax, DWORD PTR [ebp-4]
+        push eax
+        call f_vt_row
+        add esp, 12
+        push eax
+        mov eax, DWORD PTR [ebp-36]
+        pop ebx
+        cmp ebx, eax
+        setl al
+        movzx eax, al
+L170:
+        test eax, eax
+        jz L168
+        mov eax, DWORD PTR [ebp-16]
+        push eax
+        mov eax, 1
+        pop ebx
+        add eax, ebx
+        mov esp, ebp
+        pop ebp
+        ret
+L168:
+        mov eax, DWORD PTR [ebp-24]
+        push eax
+        mov eax, 14
+        pop ebx
+        cmp ebx, eax
+        setne al
+        movzx eax, al
+        test eax, eax
+        jz L173
+        mov eax, DWORD PTR [ebp+8]
+        push eax
+        mov eax, DWORD PTR [ebp-32]
+        push eax
+        mov eax, DWORD PTR [ebp-4]
+        push eax
+        call f_vt_row
+        add esp, 12
+        push eax
+        mov eax, DWORD PTR [ebp-36]
+        pop ebx
+        cmp ebx, eax
+        setl al
+        movzx eax, al
+L173:
+        test eax, eax
+        jz L171
+        mov eax, DWORD PTR [ebp-16]
+        push eax
+        mov eax, 1
+        pop ebx
+        add eax, ebx
+        mov esp, ebp
+        pop ebp
+        ret
+L171:
+L166:
+L152:
+        mov eax, DWORD PTR [ebp-16]
+        push eax
+        mov eax, 1
+        pop ebx
+        add eax, ebx
+        mov DWORD PTR [ebp-16], eax
+        jmp L151
+L153:
+        mov eax, 0
+        mov esp, ebp
+        pop ebp
+        ret
+        mov eax, 0
+        mov esp, ebp
+        pop ebp
+        ret
+f_vt_work:
+        push ebp
+        mov ebp, esp
+        sub esp, 40
+        mov eax, DWORD PTR [ebp+16]
+        push eax
+        mov eax, DWORD PTR [ebp+12]
+        push eax
+        call f_vt_at
+        add esp, 8
+        mov DWORD PTR [ebp-4], eax
+        mov eax, DWORD PTR [ebp-4]
+        mov eax, DWORD PTR [eax]
+        mov DWORD PTR [ebp-8], eax
+        mov eax, DWORD PTR [ebp-8]
+        push eax
+        mov eax, 2
+        pop ebx
+        cmp ebx, eax
+        setl al
+        movzx eax, al
+        test eax, eax
+        jz L174
+        mov eax, 0
+        mov esp, ebp
+        pop ebp
+        ret
+L174:
+        mov eax, DWORD PTR [ebp-8]
+        push eax
+        mov eax, 10
+        pop ebx
+        cmp ebx, eax
+        sete al
+        movzx eax, al
+        test eax, eax
+        jz L176
+        mov eax, 0
+        mov esp, ebp
+        pop ebp
+        ret
+L176:
+        mov eax, DWORD PTR [ebp+16]
+        push eax
+        mov eax, DWORD PTR [ebp-4]
+        push eax
+        mov eax, 4
+        pop ebx
+        add eax, ebx
+        mov eax, DWORD PTR [eax]
+        push eax
+        call f_vt_get
+        add esp, 8
+        mov DWORD PTR [ebp-12], eax
+        mov eax, DWORD PTR [ebp+16]
+        push eax
+        mov eax, DWORD PTR [ebp-4]
+        push eax
+        mov eax, 8
+        pop ebx
+        add eax, ebx
+        mov eax, DWORD PTR [eax]
+        push eax
+        call f_vt_get
+        add esp, 8
+        mov DWORD PTR [ebp-16], eax
+        mov eax, DWORD PTR [ebp-8]
+        push eax
+        mov eax, 11
+        pop ebx
+        cmp ebx, eax
+        setge al
+        movzx eax, al
+        test eax, eax
+        jz L178
+        mov eax, DWORD PTR [ebp-4]
+        push eax
+        mov eax, 12
+        pop ebx
+        add eax, ebx
+        mov eax, DWORD PTR [eax]
+        mov DWORD PTR [ebp-24], eax
+        mov eax, 0
+        mov DWORD PTR [ebp-28], eax
+        mov eax, DWORD PTR [ebp+16]
+        push eax
+        mov eax, DWORD PTR [ebp+12]
+        push eax
+        mov eax, DWORD PTR [ebp+8]
+        push eax
+        call f_vt_row
+        add esp, 12
+        mov DWORD PTR [ebp-40], eax
+L180:
+        mov eax, DWORD PTR [ebp-28]
+        push eax
+        mov eax, DWORD PTR [ebp-40]
+        pop ebx
+        cmp ebx, eax
+        setl al
+        movzx eax, al
+        test eax, eax
+        jz L182
+        mov eax, DWORD PTR [ebp-12]
+        push eax
+        mov eax, DWORD PTR [ebp-28]
+        push eax
+        mov eax, 4
+        pop ebx
+        imul eax, ebx
+        pop ebx
+        add eax, ebx
+        mov eax, DWORD PTR [eax]
+        mov DWORD PTR [ebp-32], eax
+        mov eax, DWORD PTR [ebp-8]
+        push eax
+        mov eax, 14
+        pop ebx
+        cmp ebx, eax
+        sete al
+        movzx eax, al
+        test eax, eax
+        jz L183
+        mov eax, DWORD PTR [ebp-32]
+        push eax
+        mov eax, -1
+        pop ebx
+        xor eax, ebx
+        mov DWORD PTR [ebp-32], eax
+        jmp L184
+L183:
+        mov eax, DWORD PTR [ebp-16]
+        push eax
+        mov eax, DWORD PTR [ebp-28]
+        push eax
+        mov eax, 4
+        pop ebx
+        imul eax, ebx
+        pop ebx
+        add eax, ebx
+        mov eax, DWORD PTR [eax]
+        mov DWORD PTR [ebp-36], eax
+        mov eax, DWORD PTR [ebp-8]
+        push eax
+        mov eax, 11
+        pop ebx
+        cmp ebx, eax
+        sete al
+        movzx eax, al
+        test eax, eax
+        jz L185
+        mov eax, DWORD PTR [ebp-32]
+        push eax
+        mov eax, DWORD PTR [ebp-36]
+        pop ebx
+        and eax, ebx
+        mov DWORD PTR [ebp-32], eax
+        jmp L186
+L185:
+        mov eax, DWORD PTR [ebp-8]
+        push eax
+        mov eax, 12
+        pop ebx
+        cmp ebx, eax
+        sete al
+        movzx eax, al
+        test eax, eax
+        jz L187
+        mov eax, DWORD PTR [ebp-32]
+        push eax
+        mov eax, DWORD PTR [ebp-36]
+        pop ebx
+        or eax, ebx
+        mov DWORD PTR [ebp-32], eax
+        jmp L188
+L187:
+        mov eax, DWORD PTR [ebp-32]
+        push eax
+        mov eax, DWORD PTR [ebp-36]
+        pop ebx
+        xor eax, ebx
+        mov DWORD PTR [ebp-32], eax
+L188:
+L186:
+L184:
+        mov eax, DWORD PTR [ebp-24]
+        push eax
+        mov eax, DWORD PTR [ebp-28]
+        push eax
+        mov eax, 4
+        pop ebx
+        imul eax, ebx
+        pop ebx
+        add eax, ebx
+        push eax
+        mov eax, DWORD PTR [ebp-32]
+        pop ebx
+        mov DWORD PTR [ebx], eax
+L181:
+        mov eax, DWORD PTR [ebp-28]
+        push eax
+        mov eax, 1
+        pop ebx
+        add eax, ebx
+        mov DWORD PTR [ebp-28], eax
+        jmp L180
+L182:
+        mov eax, 0
+        mov esp, ebp
+        pop ebp
+        ret
+L178:
+        mov eax, 0
+        mov DWORD PTR [ebp-20], eax
+        mov eax, DWORD PTR [ebp-8]
+        push eax
+        mov eax, 2
+        pop ebx
+        cmp ebx, eax
+        sete al
+        movzx eax, al
+        test eax, eax
+        jz L189
+        mov eax, DWORD PTR [ebp-12]
+        push eax
+        mov eax, DWORD PTR [ebp-16]
+        pop ebx
+        and eax, ebx
+        mov DWORD PTR [ebp-20], eax
+        jmp L190
+L189:
+        mov eax, DWORD PTR [ebp-8]
+        push eax
+        mov eax, 3
+        pop ebx
+        cmp ebx, eax
+        sete al
+        movzx eax, al
+        test eax, eax
+        jz L191
+        mov eax, DWORD PTR [ebp-12]
+        push eax
+        mov eax, DWORD PTR [ebp-16]
+        pop ebx
+        or eax, ebx
+        mov DWORD PTR [ebp-20], eax
+        jmp L192
+L191:
+        mov eax, DWORD PTR [ebp-8]
+        push eax
+        mov eax, 4
+        pop ebx
+        cmp ebx, eax
+        sete al
+        movzx eax, al
+        test eax, eax
+        jz L193
+        mov eax, DWORD PTR [ebp-12]
+        push eax
+        mov eax, DWORD PTR [ebp-16]
+        pop ebx
+        xor eax, ebx
+        mov DWORD PTR [ebp-20], eax
+        jmp L194
+L193:
+        mov eax, DWORD PTR [ebp-8]
+        push eax
+        mov eax, 5
+        pop ebx
+        cmp ebx, eax
+        sete al
+        movzx eax, al
+        test eax, eax
+        jz L195
+        mov eax, DWORD PTR [ebp-12]
+        push eax
+        mov eax, -1
+        pop ebx
+        xor eax, ebx
+        mov DWORD PTR [ebp-20], eax
+        jmp L196
+L195:
+        mov eax, DWORD PTR [ebp-8]
+        push eax
+        mov eax, 6
+        pop ebx
+        cmp ebx, eax
+        sete al
+        movzx eax, al
+        test eax, eax
+        jz L197
+        mov eax, DWORD PTR [ebp-12]
+        push eax
+        mov eax, DWORD PTR [ebp-16]
+        pop ebx
+        add eax, ebx
+        mov DWORD PTR [ebp-20], eax
+        jmp L198
+L197:
+        mov eax, DWORD PTR [ebp-8]
+        push eax
+        mov eax, 7
+        pop ebx
+        cmp ebx, eax
+        sete al
+        movzx eax, al
+        test eax, eax
+        jz L199
+        mov eax, DWORD PTR [ebp-12]
+        push eax
+        mov eax, DWORD PTR [ebp-16]
+        pop ebx
+        sub ebx, eax
+        mov eax, ebx
+        mov DWORD PTR [ebp-20], eax
+        jmp L200
+L199:
+        mov eax, DWORD PTR [ebp-8]
+        push eax
+        mov eax, 8
+        pop ebx
+        cmp ebx, eax
+        sete al
+        movzx eax, al
+        test eax, eax
+        jz L201
+        mov eax, DWORD PTR [ebp-12]
+        push eax
+        mov eax, DWORD PTR [ebp-16]
+        pop ebx
+        cmp ebx, eax
+        setl al
+        movzx eax, al
+        test eax, eax
+        jz L203
+        mov eax, 1
+        mov DWORD PTR [ebp-20], eax
+L203:
+        jmp L202
+L201:
+        mov eax, DWORD PTR [ebp-4]
+        push eax
+        mov eax, 12
+        pop ebx
+        add eax, ebx
+        mov eax, DWORD PTR [eax]
+        mov DWORD PTR [ebp-20], eax
+        mov eax, DWORD PTR [ebp-12]
+        push eax
+        mov eax, 0
+        pop ebx
+        cmp ebx, eax
+        setne al
+        movzx eax, al
+        test eax, eax
+        jz L205
+        mov eax, DWORD PTR [ebp-16]
+        mov DWORD PTR [ebp-20], eax
+L205:
+L202:
+L200:
+L198:
+L196:
+L194:
+L192:
+L190:
+        mov eax, DWORD PTR [ebp-4]
+        push eax
+        mov eax, 12
+        pop ebx
+        add eax, ebx
+        push eax
+        mov eax, DWORD PTR [ebp-20]
+        pop ebx
+        mov DWORD PTR [ebx], eax
+        mov eax, 0
+        mov esp, ebp
+        pop ebp
+        ret
+        mov eax, 0
+        mov esp, ebp
+        pop ebp
+        ret
+f_vt_run:
+        push ebp
+        mov ebp, esp
+        sub esp, 36
+        mov eax, DWORD PTR [ebp+12]
+        push eax
+        call f_vt_check
+        add esp, 4
+        push eax
+        mov eax, 0
+        pop ebx
+        cmp ebx, eax
+        setne al
+        movzx eax, al
+        test eax, eax
+        jz L207
+        mov ebx, OFFSET g_VT_REFUSED
+        mov eax, DWORD PTR [ebx]
+        push eax
+        mov eax, 1
+        pop ebx
+        add eax, ebx
+        mov ebx, OFFSET g_VT_REFUSED
+        mov DWORD PTR [ebx], eax
+        mov eax, 0
+        mov esp, ebp
+        pop ebp
+        ret
+L207:
+        mov eax, DWORD PTR [ebp+12]
+        push eax
+        call f_tm_whose
+        add esp, 4
+        mov DWORD PTR [ebp-4], eax
+        mov eax, DWORD PTR [ebp+12]
+        push eax
+        mov eax, 4
+        pop ebx
+        add eax, ebx
+        mov eax, DWORD PTR [eax]
+        mov DWORD PTR [ebp-8], eax
+        mov eax, 0
+        mov DWORD PTR [ebp-12], eax
+        mov eax, DWORD PTR [ebp+8]
+        mov DWORD PTR [ebp-24], eax
+L209:
+        mov eax, DWORD PTR [ebp-12]
+        push eax
+        mov eax, DWORD PTR [ebp-24]
+        pop ebx
+        cmp ebx, eax
+        setl al
+        movzx eax, al
+        test eax, eax
+        jz L211
+        mov eax, 0
+        mov DWORD PTR [ebp-16], eax
+        mov eax, DWORD PTR [ebp-8]
+        mov DWORD PTR [ebp-28], eax
+L212:
+        mov eax, DWORD PTR [ebp-16]
+        push eax
+        mov eax, DWORD PTR [ebp-28]
+        pop ebx
+        cmp ebx, eax
+        setl al
+        movzx eax, al
+        test eax, eax
+        jz L214
+        mov eax, DWORD PTR [ebp+12]
+        push eax
+        mov eax, DWORD PTR [ebp-16]
+        push eax
+        mov eax, DWORD PTR [ebp-4]
+        push eax
+        call f_vt_work
+        add esp, 12
+L213:
+        mov eax, DWORD PTR [ebp-16]
+        push eax
+        mov eax, 1
+        pop ebx
+        add eax, ebx
+        mov DWORD PTR [ebp-16], eax
+        jmp L212
+L214:
+        mov eax, 0
+        mov DWORD PTR [ebp-16], eax
+        mov eax, DWORD PTR [ebp-8]
+        mov DWORD PTR [ebp-32], eax
+L215:
+        mov eax, DWORD PTR [ebp-16]
+        push eax
+        mov eax, DWORD PTR [ebp-32]
+        pop ebx
+        cmp ebx, eax
+        setl al
+        movzx eax, al
+        test eax, eax
+        jz L217
+        mov eax, DWORD PTR [ebp+12]
+        push eax
+        mov eax, DWORD PTR [ebp-16]
+        push eax
+        call f_vt_at
+        add esp, 8
+        mov DWORD PTR [ebp-20], eax
+        mov eax, DWORD PTR [ebp-20]
+        mov eax, DWORD PTR [eax]
+        push eax
+        mov eax, 10
+        pop ebx
+        cmp ebx, eax
+        sete al
+        movzx eax, al
+        test eax, eax
+        jz L218
+        mov eax, DWORD PTR [ebp-20]
+        push eax
+        mov eax, 16
+        pop ebx
+        add eax, ebx
+        push eax
+        mov eax, DWORD PTR [ebp+12]
+        push eax
+        mov eax, DWORD PTR [ebp-20]
+        push eax
+        mov eax, 4
+        pop ebx
+        add eax, ebx
+        mov eax, DWORD PTR [eax]
+        push eax
+        call f_vt_get
+        add esp, 8
+        pop ebx
+        mov DWORD PTR [ebx], eax
+L218:
+L216:
+        mov eax, DWORD PTR [ebp-16]
+        push eax
+        mov eax, 1
+        pop ebx
+        add eax, ebx
+        mov DWORD PTR [ebp-16], eax
+        jmp L215
+L217:
+        mov eax, 0
+        mov DWORD PTR [ebp-16], eax
+        mov eax, DWORD PTR [ebp-8]
+        mov DWORD PTR [ebp-36], eax
+L220:
+        mov eax, DWORD PTR [ebp-16]
+        push eax
+        mov eax, DWORD PTR [ebp-36]
+        pop ebx
+        cmp ebx, eax
+        setl al
+        movzx eax, al
+        test eax, eax
+        jz L222
+        mov eax, DWORD PTR [ebp+12]
+        push eax
+        mov eax, DWORD PTR [ebp-16]
+        push eax
+        call f_vt_at
+        add esp, 8
+        mov DWORD PTR [ebp-20], eax
+        mov eax, DWORD PTR [ebp-20]
+        mov eax, DWORD PTR [eax]
+        push eax
+        mov eax, 10
+        pop ebx
+        cmp ebx, eax
+        sete al
+        movzx eax, al
+        test eax, eax
+        jz L223
+        mov eax, DWORD PTR [ebp-20]
+        push eax
+        mov eax, 12
+        pop ebx
+        add eax, ebx
+        push eax
+        mov eax, DWORD PTR [ebp-20]
+        push eax
+        mov eax, 16
+        pop ebx
+        add eax, ebx
+        mov eax, DWORD PTR [eax]
+        pop ebx
+        mov DWORD PTR [ebx], eax
+L223:
+L221:
+        mov eax, DWORD PTR [ebp-16]
+        push eax
+        mov eax, 1
+        pop ebx
+        add eax, ebx
+        mov DWORD PTR [ebp-16], eax
+        jmp L220
+L222:
+        mov eax, DWORD PTR [ebp+12]
+        push eax
+        mov eax, 8
+        pop ebx
+        add eax, ebx
+        push eax
+        mov eax, DWORD PTR [ebp+12]
+        push eax
+        mov eax, 8
+        pop ebx
+        add eax, ebx
+        mov eax, DWORD PTR [eax]
+        push eax
+        mov eax, 1
+        pop ebx
+        add eax, ebx
+        pop ebx
+        mov DWORD PTR [ebx], eax
+L210:
+        mov eax, DWORD PTR [ebp-12]
+        push eax
+        mov eax, 1
+        pop ebx
+        add eax, ebx
+        mov DWORD PTR [ebp-12], eax
+        jmp L209
+L211:
+        mov eax, 1
+        mov esp, ebp
+        pop ebp
+        ret
+        mov eax, 0
+        mov esp, ebp
+        pop ebp
+        ret
+f_vt_name:
+        push ebp
+        mov ebp, esp
+        mov eax, DWORD PTR [ebp+8]
+        push eax
+        mov eax, 0
+        pop ebx
+        cmp ebx, eax
+        sete al
+        movzx eax, al
+        test eax, eax
+        jz L225
+        mov eax, OFFSET s_24
+        mov esp, ebp
+        pop ebp
+        ret
+L225:
+        mov eax, DWORD PTR [ebp+8]
+        push eax
+        mov eax, 1
+        pop ebx
+        cmp ebx, eax
+        sete al
+        movzx eax, al
+        test eax, eax
+        jz L227
+        mov eax, OFFSET s_25
+        mov esp, ebp
+        pop ebp
+        ret
+L227:
+        mov eax, DWORD PTR [ebp+8]
+        push eax
+        mov eax, 2
+        pop ebx
+        cmp ebx, eax
+        sete al
+        movzx eax, al
+        test eax, eax
+        jz L229
+        mov eax, OFFSET s_26
+        mov esp, ebp
+        pop ebp
+        ret
+L229:
+        mov eax, DWORD PTR [ebp+8]
+        push eax
+        mov eax, 3
+        pop ebx
+        cmp ebx, eax
+        sete al
+        movzx eax, al
+        test eax, eax
+        jz L231
+        mov eax, OFFSET s_27
+        mov esp, ebp
+        pop ebp
+        ret
+L231:
+        mov eax, DWORD PTR [ebp+8]
+        push eax
+        mov eax, 4
+        pop ebx
+        cmp ebx, eax
+        sete al
+        movzx eax, al
+        test eax, eax
+        jz L233
+        mov eax, OFFSET s_28
+        mov esp, ebp
+        pop ebp
+        ret
+L233:
+        mov eax, DWORD PTR [ebp+8]
+        push eax
+        mov eax, 5
+        pop ebx
+        cmp ebx, eax
+        sete al
+        movzx eax, al
+        test eax, eax
+        jz L235
+        mov eax, OFFSET s_29
+        mov esp, ebp
+        pop ebp
+        ret
+L235:
+        mov eax, DWORD PTR [ebp+8]
+        push eax
+        mov eax, 6
+        pop ebx
+        cmp ebx, eax
+        sete al
+        movzx eax, al
+        test eax, eax
+        jz L237
+        mov eax, OFFSET s_30
+        mov esp, ebp
+        pop ebp
+        ret
+L237:
+        mov eax, DWORD PTR [ebp+8]
+        push eax
+        mov eax, 7
+        pop ebx
+        cmp ebx, eax
+        sete al
+        movzx eax, al
+        test eax, eax
+        jz L239
+        mov eax, OFFSET s_31
+        mov esp, ebp
+        pop ebp
+        ret
+L239:
+        mov eax, DWORD PTR [ebp+8]
+        push eax
+        mov eax, 8
+        pop ebx
+        cmp ebx, eax
+        sete al
+        movzx eax, al
+        test eax, eax
+        jz L241
+        mov eax, OFFSET s_32
+        mov esp, ebp
+        pop ebp
+        ret
+L241:
+        mov eax, DWORD PTR [ebp+8]
+        push eax
+        mov eax, 9
+        pop ebx
+        cmp ebx, eax
+        sete al
+        movzx eax, al
+        test eax, eax
+        jz L243
+        mov eax, OFFSET s_33
+        mov esp, ebp
+        pop ebp
+        ret
+L243:
+        mov eax, DWORD PTR [ebp+8]
+        push eax
+        mov eax, 10
+        pop ebx
+        cmp ebx, eax
+        sete al
+        movzx eax, al
+        test eax, eax
+        jz L245
+        mov eax, OFFSET s_34
+        mov esp, ebp
+        pop ebp
+        ret
+L245:
+        mov eax, DWORD PTR [ebp+8]
+        push eax
+        mov eax, 11
+        pop ebx
+        cmp ebx, eax
+        sete al
+        movzx eax, al
+        test eax, eax
+        jz L247
+        mov eax, OFFSET s_35
+        mov esp, ebp
+        pop ebp
+        ret
+L247:
+        mov eax, DWORD PTR [ebp+8]
+        push eax
+        mov eax, 12
+        pop ebx
+        cmp ebx, eax
+        sete al
+        movzx eax, al
+        test eax, eax
+        jz L249
+        mov eax, OFFSET s_36
+        mov esp, ebp
+        pop ebp
+        ret
+L249:
+        mov eax, DWORD PTR [ebp+8]
+        push eax
+        mov eax, 13
+        pop ebx
+        cmp ebx, eax
+        sete al
+        movzx eax, al
+        test eax, eax
+        jz L251
+        mov eax, OFFSET s_37
+        mov esp, ebp
+        pop ebp
+        ret
+L251:
+        mov eax, DWORD PTR [ebp+8]
+        push eax
+        mov eax, 14
+        pop ebx
+        cmp ebx, eax
+        sete al
+        movzx eax, al
+        test eax, eax
+        jz L253
+        mov eax, OFFSET s_38
+        mov esp, ebp
+        pop ebp
+        ret
+L253:
+        mov eax, OFFSET s_39
+        mov esp, ebp
+        pop ebp
+        ret
+        mov eax, 0
+        mov esp, ebp
+        pop ebp
+        ret
+f_vt_list:
+        push ebp
+        mov ebp, esp
+        sub esp, 20
+        mov eax, DWORD PTR [ebp+8]
+        push eax
+        mov eax, 4
+        pop ebx
+        add eax, ebx
+        mov eax, DWORD PTR [eax]
+        mov DWORD PTR [ebp-4], eax
+        mov eax, 0
+        mov DWORD PTR [ebp-8], eax
+        mov eax, DWORD PTR [ebp-4]
+        mov DWORD PTR [ebp-20], eax
+L255:
+        mov eax, DWORD PTR [ebp-8]
+        push eax
+        mov eax, DWORD PTR [ebp-20]
+        pop ebx
+        cmp ebx, eax
+        setl al
+        movzx eax, al
+        test eax, eax
+        jz L257
+        mov eax, DWORD PTR [ebp+8]
+        push eax
+        mov eax, DWORD PTR [ebp-8]
+        push eax
+        call f_vt_at
+        add esp, 8
+        mov DWORD PTR [ebp-12], eax
+        mov eax, DWORD PTR [ebp-12]
+        mov eax, DWORD PTR [eax]
+        mov DWORD PTR [ebp-16], eax
+        mov eax, OFFSET s_40
+        push eax
+        call f_tm_puts
+        add esp, 4
+        mov eax, DWORD PTR [ebp-8]
+        push eax
+        call f_tm_putn
+        add esp, 4
+        mov eax, OFFSET s_4
+        push eax
+        call f_tm_puts
+        add esp, 4
+        mov eax, DWORD PTR [ebp-16]
+        push eax
+        call f_vt_name
+        add esp, 4
+        push eax
+        call f_tm_puts
+        add esp, 4
+        mov eax, DWORD PTR [ebp-16]
+        push eax
+        mov eax, 2
+        pop ebx
+        cmp ebx, eax
+        setge al
+        movzx eax, al
+        test eax, eax
+        jz L258
+        mov eax, OFFSET s_41
+        push eax
+        call f_tm_puts
+        add esp, 4
+        mov eax, DWORD PTR [ebp-12]
+        push eax
+        mov eax, 4
+        pop ebx
+        add eax, ebx
+        mov eax, DWORD PTR [eax]
+        push eax
+        call f_tm_putn
+        add esp, 4
+        mov eax, DWORD PTR [ebp-16]
+        push eax
+        mov eax, 5
+        pop ebx
+        cmp ebx, eax
+        setne al
+        movzx eax, al
+        test eax, eax
+        jz L262
+        mov eax, DWORD PTR [ebp-16]
+        push eax
+        mov eax, 10
+        pop ebx
+        cmp ebx, eax
+        setne al
+        movzx eax, al
+        test eax, eax
+        jz L262
+        mov eax, DWORD PTR [ebp-16]
+        push eax
+        mov eax, 14
+        pop ebx
+        cmp ebx, eax
+        setne al
+        movzx eax, al
+L262:
+        test eax, eax
+        jz L260
+        mov eax, OFFSET s_42
+        push eax
+        call f_tm_puts
+        add esp, 4
+        mov eax, DWORD PTR [ebp-12]
+        push eax
+        mov eax, 8
+        pop ebx
+        add eax, ebx
+        mov eax, DWORD PTR [eax]
+        push eax
+        call f_tm_putn
+        add esp, 4
+L260:
+L258:
+        mov eax, DWORD PTR [ebp-16]
+        push eax
+        mov eax, 11
+        pop ebx
+        cmp ebx, eax
+        setl al
+        movzx eax, al
+        test eax, eax
+        jz L263
+        mov eax, OFFSET s_43
+        push eax
+        call f_tm_puts
+        add esp, 4
+        mov eax, DWORD PTR [ebp-12]
+        push eax
+        mov eax, 12
+        pop ebx
+        add eax, ebx
+        mov eax, DWORD PTR [eax]
+        push eax
+        call f_tm_putn
+        add esp, 4
+L263:
+        call f_tm_nl
+L256:
+        mov eax, DWORD PTR [ebp-8]
+        push eax
+        mov eax, 1
+        pop ebx
+        add eax, ebx
+        mov DWORD PTR [ebp-8], eax
+        jmp L255
+L257:
+        mov eax, 0
+        mov esp, ebp
+        pop ebp
+        ret
+        mov eax, 0
+        mov esp, ebp
+        pop ebp
+        ret
 f_puts:
         push ebp
         mov ebp, esp
-L137:
+L265:
         mov eax, DWORD PTR [ebp+8]
         movzx eax, BYTE PTR [eax]
         push eax
@@ -2408,7 +4056,7 @@ L137:
         setne al
         movzx eax, al
         test eax, eax
-        jz L138
+        jz L266
         mov eax, DWORD PTR [ebp+8]
         movzx eax, BYTE PTR [eax]
         call rt_putc
@@ -2418,8 +4066,8 @@ L137:
         pop ebx
         add eax, ebx
         mov DWORD PTR [ebp+8], eax
-        jmp L137
-L138:
+        jmp L265
+L266:
         mov eax, 0
         mov esp, ebp
         pop ebp
@@ -2458,13 +4106,13 @@ f_putn:
         setl al
         movzx eax, al
         test eax, eax
-        jz L139
+        jz L267
         mov eax, 45
         call rt_putc
         mov eax, DWORD PTR [ebp+8]
         neg eax
         mov DWORD PTR [ebp+8], eax
-L139:
+L267:
         mov eax, DWORD PTR [ebp+8]
         push eax
         mov eax, 10
@@ -2473,7 +4121,7 @@ L139:
         setge al
         movzx eax, al
         test eax, eax
-        jz L141
+        jz L269
         mov eax, DWORD PTR [ebp+8]
         push eax
         mov eax, 10
@@ -2484,7 +4132,7 @@ L139:
         push eax
         call f_putn
         add esp, 4
-L141:
+L269:
         mov eax, 48
         push eax
         mov eax, DWORD PTR [ebp+8]
@@ -2505,7 +4153,7 @@ L141:
 f_same:
         push ebp
         mov ebp, esp
-L143:
+L271:
         mov eax, DWORD PTR [ebp+12]
         movzx eax, BYTE PTR [eax]
         push eax
@@ -2515,7 +4163,7 @@ L143:
         setne al
         movzx eax, al
         test eax, eax
-        jz L145
+        jz L273
         mov eax, DWORD PTR [ebp+12]
         movzx eax, BYTE PTR [eax]
         push eax
@@ -2525,9 +4173,9 @@ L143:
         cmp ebx, eax
         sete al
         movzx eax, al
-L145:
+L273:
         test eax, eax
-        jz L144
+        jz L272
         mov eax, DWORD PTR [ebp+12]
         push eax
         mov eax, 1
@@ -2540,8 +4188,8 @@ L145:
         pop ebx
         add eax, ebx
         mov DWORD PTR [ebp+8], eax
-        jmp L143
-L144:
+        jmp L271
+L272:
         mov eax, DWORD PTR [ebp+12]
         movzx eax, BYTE PTR [eax]
         push eax
@@ -2564,7 +4212,7 @@ f_length:
         sub esp, 4
         mov eax, 0
         mov DWORD PTR [ebp-4], eax
-L146:
+L274:
         mov eax, DWORD PTR [ebp+8]
         push eax
         mov eax, DWORD PTR [ebp-4]
@@ -2578,15 +4226,15 @@ L146:
         setne al
         movzx eax, al
         test eax, eax
-        jz L147
+        jz L275
         mov eax, DWORD PTR [ebp-4]
         push eax
         mov eax, 1
         pop ebx
         add eax, ebx
         mov DWORD PTR [ebp-4], eax
-        jmp L146
-L147:
+        jmp L274
+L275:
         mov eax, DWORD PTR [ebp-4]
         mov esp, ebp
         pop ebp
@@ -2610,7 +4258,7 @@ f_pad:
         mov DWORD PTR [ebp-4], eax
         mov eax, DWORD PTR [ebp+8]
         mov DWORD PTR [ebp-8], eax
-L148:
+L276:
         mov eax, DWORD PTR [ebp-4]
         push eax
         mov eax, DWORD PTR [ebp-8]
@@ -2619,18 +4267,18 @@ L148:
         setl al
         movzx eax, al
         test eax, eax
-        jz L150
+        jz L278
         mov eax, 32
         call rt_putc
-L149:
+L277:
         mov eax, DWORD PTR [ebp-4]
         push eax
         mov eax, 1
         pop ebx
         add eax, ebx
         mov DWORD PTR [ebp-4], eax
-        jmp L148
-L150:
+        jmp L276
+L278:
         mov eax, 0
         mov esp, ebp
         pop ebp
@@ -2648,12 +4296,12 @@ f_put:
         setge al
         movzx eax, al
         test eax, eax
-        jz L151
+        jz L279
         mov eax, 0
         mov esp, ebp
         pop ebp
         ret
-L151:
+L279:
         mov eax, OFFSET b_CAB
         push eax
         mov ebx, OFFSET g_COUNT
@@ -2735,7 +4383,7 @@ f_find:
         mov ebx, OFFSET g_COUNT
         mov eax, DWORD PTR [ebx]
         mov DWORD PTR [ebp-12], eax
-L153:
+L281:
         mov eax, DWORD PTR [ebp-4]
         push eax
         mov eax, DWORD PTR [ebp-12]
@@ -2744,7 +4392,7 @@ L153:
         setl al
         movzx eax, al
         test eax, eax
-        jz L155
+        jz L283
         mov eax, OFFSET b_CAB
         push eax
         mov eax, DWORD PTR [ebp-4]
@@ -2767,21 +4415,21 @@ L153:
         call f_same
         add esp, 8
         test eax, eax
-        jz L156
+        jz L284
         mov eax, DWORD PTR [ebp-8]
         mov esp, ebp
         pop ebp
         ret
-L156:
-L154:
+L284:
+L282:
         mov eax, DWORD PTR [ebp-4]
         push eax
         mov eax, 1
         pop ebx
         add eax, ebx
         mov DWORD PTR [ebp-4], eax
-        jmp L153
-L155:
+        jmp L281
+L283:
         mov eax, 0
         mov esp, ebp
         pop ebp
@@ -2809,13 +4457,13 @@ f_run:
         sete al
         movzx eax, al
         test eax, eax
-        jz L158
+        jz L286
         mov eax, DWORD PTR [ebp+12]
         mov eax, DWORD PTR [eax]
         push eax
         call f_puts
         add esp, 4
-        mov eax, OFFSET s_24
+        mov eax, OFFSET s_44
         push eax
         call f_say
         add esp, 4
@@ -2823,7 +4471,7 @@ f_run:
         mov esp, ebp
         pop ebp
         ret
-L158:
+L286:
         mov eax, DWORD PTR [ebp+8]
         push eax
         mov eax, DWORD PTR [ebp-4]
@@ -2839,7 +4487,7 @@ L158:
 f_hello:
         push ebp
         mov ebp, esp
-        mov eax, OFFSET s_25
+        mov eax, OFFSET s_45
         push eax
         call f_puts
         add esp, 4
@@ -2863,7 +4511,7 @@ f_primes:
         push ebp
         mov ebp, esp
         sub esp, 16
-        mov eax, OFFSET s_26
+        mov eax, OFFSET s_46
         push eax
         call f_puts
         add esp, 4
@@ -2871,7 +4519,7 @@ f_primes:
         mov DWORD PTR [ebp-4], eax
         mov eax, 100
         mov DWORD PTR [ebp-16], eax
-L160:
+L288:
         mov eax, DWORD PTR [ebp-4]
         push eax
         mov eax, DWORD PTR [ebp-16]
@@ -2880,12 +4528,12 @@ L160:
         setl al
         movzx eax, al
         test eax, eax
-        jz L162
+        jz L290
         mov eax, 2
         mov DWORD PTR [ebp-8], eax
         mov eax, 1
         mov DWORD PTR [ebp-12], eax
-L163:
+L291:
         mov eax, DWORD PTR [ebp-8]
         push eax
         mov eax, DWORD PTR [ebp-8]
@@ -2898,7 +4546,7 @@ L163:
         setle al
         movzx eax, al
         test eax, eax
-        jz L164
+        jz L292
         mov eax, DWORD PTR [ebp-4]
         push eax
         mov eax, DWORD PTR [ebp-8]
@@ -2914,38 +4562,38 @@ L163:
         sete al
         movzx eax, al
         test eax, eax
-        jz L165
+        jz L293
         mov eax, 0
         mov DWORD PTR [ebp-12], eax
-        jmp L164
-L165:
+        jmp L292
+L293:
         mov eax, DWORD PTR [ebp-8]
         push eax
         mov eax, 1
         pop ebx
         add eax, ebx
         mov DWORD PTR [ebp-8], eax
-        jmp L163
-L164:
+        jmp L291
+L292:
         mov eax, DWORD PTR [ebp-12]
         test eax, eax
-        jz L167
+        jz L295
         mov eax, 32
         call rt_putc
         mov eax, DWORD PTR [ebp-4]
         push eax
         call f_putn
         add esp, 4
-L167:
-L161:
+L295:
+L289:
         mov eax, DWORD PTR [ebp-4]
         push eax
         mov eax, 1
         pop ebx
         add eax, ebx
         mov DWORD PTR [ebp-4], eax
-        jmp L160
-L162:
+        jmp L288
+L290:
         call f_nl
         mov eax, 0
         mov esp, ebp
@@ -2959,7 +4607,7 @@ f_fib:
         push ebp
         mov ebp, esp
         sub esp, 20
-        mov eax, OFFSET s_27
+        mov eax, OFFSET s_47
         push eax
         call f_puts
         add esp, 4
@@ -2971,7 +4619,7 @@ f_fib:
         mov DWORD PTR [ebp-12], eax
         mov eax, 23
         mov DWORD PTR [ebp-20], eax
-L169:
+L297:
         mov eax, DWORD PTR [ebp-12]
         push eax
         mov eax, DWORD PTR [ebp-20]
@@ -2980,7 +4628,7 @@ L169:
         setl al
         movzx eax, al
         test eax, eax
-        jz L171
+        jz L299
         mov eax, 32
         call rt_putc
         mov eax, DWORD PTR [ebp-8]
@@ -2997,15 +4645,15 @@ L169:
         mov DWORD PTR [ebp-4], eax
         mov eax, DWORD PTR [ebp-16]
         mov DWORD PTR [ebp-8], eax
-L170:
+L298:
         mov eax, DWORD PTR [ebp-12]
         push eax
         mov eax, 1
         pop ebx
         add eax, ebx
         mov DWORD PTR [ebp-12], eax
-        jmp L169
-L171:
+        jmp L297
+L299:
         call f_nl
         mov eax, 0
         mov esp, ebp
@@ -3025,7 +4673,7 @@ f_total:
         mov DWORD PTR [ebp-8], eax
         mov eax, 101
         mov DWORD PTR [ebp-12], eax
-L172:
+L300:
         mov eax, DWORD PTR [ebp-8]
         push eax
         mov eax, DWORD PTR [ebp-12]
@@ -3034,23 +4682,23 @@ L172:
         setl al
         movzx eax, al
         test eax, eax
-        jz L174
+        jz L302
         mov eax, DWORD PTR [ebp-4]
         push eax
         mov eax, DWORD PTR [ebp-8]
         pop ebx
         add eax, ebx
         mov DWORD PTR [ebp-4], eax
-L173:
+L301:
         mov eax, DWORD PTR [ebp-8]
         push eax
         mov eax, 1
         pop ebx
         add eax, ebx
         mov DWORD PTR [ebp-8], eax
-        jmp L172
-L174:
-        mov eax, OFFSET s_28
+        jmp L300
+L302:
+        mov eax, OFFSET s_48
         push eax
         call f_puts
         add esp, 4
@@ -3078,12 +4726,12 @@ f_move:
         sete al
         movzx eax, al
         test eax, eax
-        jz L175
+        jz L303
         mov eax, 0
         mov esp, ebp
         pop ebp
         ret
-L175:
+L303:
         mov eax, DWORD PTR [ebp+20]
         push eax
         mov eax, 1
@@ -3146,7 +4794,7 @@ f_hanoi:
         push eax
         call f_move
         add esp, 16
-        mov eax, OFFSET s_29
+        mov eax, OFFSET s_49
         push eax
         call f_puts
         add esp, 4
@@ -3155,7 +4803,7 @@ f_hanoi:
         push eax
         call f_putn
         add esp, 4
-        mov eax, OFFSET s_30
+        mov eax, OFFSET s_50
         push eax
         call f_say
         add esp, 4
@@ -3180,10 +4828,10 @@ f_sort:
         sete al
         movzx eax, al
         test eax, eax
-        jz L177
-        mov eax, OFFSET s_31
+        jz L305
+        mov eax, OFFSET s_51
         mov DWORD PTR [ebp+8], eax
-L177:
+L305:
         mov eax, DWORD PTR [ebp+8]
         push eax
         call f_length
@@ -3197,15 +4845,15 @@ L177:
         setg al
         movzx eax, al
         test eax, eax
-        jz L179
+        jz L307
         mov eax, 31
         mov DWORD PTR [ebp-4], eax
-L179:
+L307:
         mov eax, 0
         mov DWORD PTR [ebp-8], eax
         mov eax, DWORD PTR [ebp-4]
         mov DWORD PTR [ebp-20], eax
-L181:
+L309:
         mov eax, DWORD PTR [ebp-8]
         push eax
         mov eax, DWORD PTR [ebp-20]
@@ -3214,7 +4862,7 @@ L181:
         setl al
         movzx eax, al
         test eax, eax
-        jz L183
+        jz L311
         mov eax, OFFSET b_WORK
         push eax
         mov eax, DWORD PTR [ebp-8]
@@ -3229,15 +4877,15 @@ L181:
         movzx eax, BYTE PTR [eax]
         pop ebx
         mov BYTE PTR [ebx], al
-L182:
+L310:
         mov eax, DWORD PTR [ebp-8]
         push eax
         mov eax, 1
         pop ebx
         add eax, ebx
         mov DWORD PTR [ebp-8], eax
-        jmp L181
-L183:
+        jmp L309
+L311:
         mov eax, OFFSET b_WORK
         push eax
         mov eax, DWORD PTR [ebp-4]
@@ -3251,7 +4899,7 @@ L183:
         mov DWORD PTR [ebp-8], eax
         mov eax, DWORD PTR [ebp-4]
         mov DWORD PTR [ebp-24], eax
-L184:
+L312:
         mov eax, DWORD PTR [ebp-8]
         push eax
         mov eax, DWORD PTR [ebp-24]
@@ -3260,7 +4908,7 @@ L184:
         setl al
         movzx eax, al
         test eax, eax
-        jz L186
+        jz L314
         mov eax, 0
         mov DWORD PTR [ebp-12], eax
         mov eax, DWORD PTR [ebp-4]
@@ -3275,7 +4923,7 @@ L184:
         sub ebx, eax
         mov eax, ebx
         mov DWORD PTR [ebp-28], eax
-L187:
+L315:
         mov eax, DWORD PTR [ebp-12]
         push eax
         mov eax, DWORD PTR [ebp-28]
@@ -3284,7 +4932,7 @@ L187:
         setl al
         movzx eax, al
         test eax, eax
-        jz L189
+        jz L317
         mov eax, OFFSET b_WORK
         push eax
         mov eax, DWORD PTR [ebp-12]
@@ -3307,7 +4955,7 @@ L187:
         setg al
         movzx eax, al
         test eax, eax
-        jz L190
+        jz L318
         mov eax, OFFSET b_WORK
         push eax
         mov eax, DWORD PTR [ebp-12]
@@ -3346,26 +4994,26 @@ L187:
         mov eax, DWORD PTR [ebp-16]
         pop ebx
         mov BYTE PTR [ebx], al
-L190:
-L188:
+L318:
+L316:
         mov eax, DWORD PTR [ebp-12]
         push eax
         mov eax, 1
         pop ebx
         add eax, ebx
         mov DWORD PTR [ebp-12], eax
-        jmp L187
-L189:
-L185:
+        jmp L315
+L317:
+L313:
         mov eax, DWORD PTR [ebp-8]
         push eax
         mov eax, 1
         pop ebx
         add eax, ebx
         mov DWORD PTR [ebp-8], eax
-        jmp L184
-L186:
-        mov eax, OFFSET s_32
+        jmp L312
+L314:
+        mov eax, OFFSET s_52
         push eax
         call f_puts
         add esp, 4
@@ -3373,7 +5021,7 @@ L186:
         push eax
         call f_puts
         add esp, 4
-        mov eax, OFFSET s_33
+        mov eax, OFFSET s_53
         push eax
         call f_say
         add esp, 4
@@ -3397,7 +5045,7 @@ f_bits:
         mov DWORD PTR [ebp-12], eax
         mov eax, 0x7530
         mov DWORD PTR [ebp-16], eax
-        mov eax, OFFSET s_34
+        mov eax, OFFSET s_54
         push eax
         call f_puts
         add esp, 4
@@ -3405,7 +5053,7 @@ f_bits:
         push eax
         call f_putn
         add esp, 4
-        mov eax, OFFSET s_35
+        mov eax, OFFSET s_55
         push eax
         call f_puts
         add esp, 4
@@ -3417,7 +5065,7 @@ f_bits:
         push eax
         call f_putn
         add esp, 4
-        mov eax, OFFSET s_36
+        mov eax, OFFSET s_56
         push eax
         call f_puts
         add esp, 4
@@ -3431,7 +5079,7 @@ f_bits:
         push eax
         call f_putn
         add esp, 4
-        mov eax, OFFSET s_37
+        mov eax, OFFSET s_57
         push eax
         call f_puts
         add esp, 4
@@ -3450,7 +5098,7 @@ f_bits:
         push eax
         call f_putn
         add esp, 4
-        mov eax, OFFSET s_38
+        mov eax, OFFSET s_58
         push eax
         call f_puts
         add esp, 4
@@ -3464,7 +5112,7 @@ f_bits:
         push eax
         call f_putn
         add esp, 4
-        mov eax, OFFSET s_39
+        mov eax, OFFSET s_59
         push eax
         call f_puts
         add esp, 4
@@ -3479,7 +5127,7 @@ f_bits:
         push eax
         call f_putn
         add esp, 4
-        mov eax, OFFSET s_40
+        mov eax, OFFSET s_60
         push eax
         call f_puts
         add esp, 4
@@ -3491,7 +5139,7 @@ f_bits:
         push eax
         call f_putn
         add esp, 4
-        mov eax, OFFSET s_41
+        mov eax, OFFSET s_61
         push eax
         call f_puts
         add esp, 4
@@ -3540,8 +5188,8 @@ f_room:
         sete al
         movzx eax, al
         test eax, eax
-        jz L192
-        mov eax, OFFSET s_42
+        jz L320
+        mov eax, OFFSET s_62
         push eax
         call f_say
         add esp, 4
@@ -3549,7 +5197,7 @@ f_room:
         mov esp, ebp
         pop ebp
         ret
-L192:
+L320:
         call f_tm_largest
         mov DWORD PTR [ebp-4], eax
         mov eax, 0
@@ -3562,7 +5210,7 @@ L192:
         setne al
         movzx eax, al
         test eax, eax
-        jz L194
+        jz L322
         mov eax, DWORD PTR [ebp-4]
         push eax
         call f_tm_holds
@@ -3580,15 +5228,15 @@ L192:
         setl al
         movzx eax, al
         test eax, eax
-        jz L196
+        jz L324
         mov ebx, OFFSET g_OWNER
         mov eax, DWORD PTR [ebx]
         push eax
         call f_tm_may
         add esp, 4
         mov DWORD PTR [ebp-8], eax
-L196:
-L194:
+L324:
+L322:
         mov eax, DWORD PTR [ebp-8]
         push eax
         mov eax, 64
@@ -3597,8 +5245,8 @@ L194:
         setl al
         movzx eax, al
         test eax, eax
-        jz L198
-        mov eax, OFFSET s_43
+        jz L326
+        mov eax, OFFSET s_63
         push eax
         call f_say
         add esp, 4
@@ -3606,8 +5254,8 @@ L194:
         mov esp, ebp
         pop ebp
         ret
-L198:
-        mov eax, OFFSET s_44
+L326:
+        mov eax, OFFSET s_64
         push eax
         call f_puts
         add esp, 4
@@ -3618,7 +5266,7 @@ L198:
         push eax
         call f_putn
         add esp, 4
-        mov eax, OFFSET s_45
+        mov eax, OFFSET s_65
         push eax
         call f_puts
         add esp, 4
@@ -3626,7 +5274,7 @@ L198:
         push eax
         call f_putn
         add esp, 4
-        mov eax, OFFSET s_46
+        mov eax, OFFSET s_66
         push eax
         call f_say
         add esp, 4
@@ -3646,7 +5294,7 @@ f_hexin:
         mov DWORD PTR [ebp-4], eax
         mov eax, 0
         mov DWORD PTR [ebp-8], eax
-L200:
+L328:
         mov eax, DWORD PTR [ebp-8]
         push eax
         mov eax, 2
@@ -3655,7 +5303,7 @@ L200:
         setl al
         movzx eax, al
         test eax, eax
-        jz L201
+        jz L329
         call rt_getc
         mov DWORD PTR [ebp-12], eax
         mov eax, DWORD PTR [ebp-12]
@@ -3666,9 +5314,9 @@ L200:
         setl al
         movzx eax, al
         test eax, eax
-        jz L202
-        jmp L200
-L202:
+        jz L330
+        jmp L328
+L330:
         mov eax, -1
         mov DWORD PTR [ebp-16], eax
         mov eax, DWORD PTR [ebp-12]
@@ -3679,7 +5327,7 @@ L202:
         setge al
         movzx eax, al
         test eax, eax
-        jz L206
+        jz L334
         mov eax, DWORD PTR [ebp-12]
         push eax
         mov eax, 57
@@ -3687,9 +5335,9 @@ L202:
         cmp ebx, eax
         setle al
         movzx eax, al
-L206:
+L334:
         test eax, eax
-        jz L204
+        jz L332
         mov eax, DWORD PTR [ebp-12]
         push eax
         mov eax, 48
@@ -3697,8 +5345,8 @@ L206:
         sub ebx, eax
         mov eax, ebx
         mov DWORD PTR [ebp-16], eax
-        jmp L205
-L204:
+        jmp L333
+L332:
         mov eax, DWORD PTR [ebp-12]
         push eax
         mov eax, 97
@@ -3707,7 +5355,7 @@ L204:
         setge al
         movzx eax, al
         test eax, eax
-        jz L209
+        jz L337
         mov eax, DWORD PTR [ebp-12]
         push eax
         mov eax, 102
@@ -3715,9 +5363,9 @@ L204:
         cmp ebx, eax
         setle al
         movzx eax, al
-L209:
+L337:
         test eax, eax
-        jz L207
+        jz L335
         mov eax, DWORD PTR [ebp-12]
         push eax
         mov eax, 87
@@ -3725,8 +5373,8 @@ L209:
         sub ebx, eax
         mov eax, ebx
         mov DWORD PTR [ebp-16], eax
-        jmp L208
-L207:
+        jmp L336
+L335:
         mov eax, DWORD PTR [ebp-12]
         push eax
         mov eax, 65
@@ -3735,7 +5383,7 @@ L207:
         setge al
         movzx eax, al
         test eax, eax
-        jz L212
+        jz L340
         mov eax, DWORD PTR [ebp-12]
         push eax
         mov eax, 70
@@ -3743,9 +5391,9 @@ L207:
         cmp ebx, eax
         setle al
         movzx eax, al
-L212:
+L340:
         test eax, eax
-        jz L210
+        jz L338
         mov eax, DWORD PTR [ebp-12]
         push eax
         mov eax, 55
@@ -3753,8 +5401,8 @@ L212:
         sub ebx, eax
         mov eax, ebx
         mov DWORD PTR [ebp-16], eax
-        jmp L211
-L210:
+        jmp L339
+L338:
         mov eax, DWORD PTR [ebp-12]
         push eax
         mov eax, 46
@@ -3763,15 +5411,15 @@ L210:
         sete al
         movzx eax, al
         test eax, eax
-        jz L213
+        jz L341
         mov eax, -1
         mov esp, ebp
         pop ebp
         ret
-L213:
-L211:
-L208:
-L205:
+L341:
+L339:
+L336:
+L333:
         mov eax, DWORD PTR [ebp-16]
         push eax
         mov eax, 0
@@ -3780,7 +5428,7 @@ L205:
         setge al
         movzx eax, al
         test eax, eax
-        jz L215
+        jz L343
         mov eax, DWORD PTR [ebp-4]
         push eax
         mov eax, 16
@@ -3797,9 +5445,9 @@ L205:
         pop ebx
         add eax, ebx
         mov DWORD PTR [ebp-8], eax
-L215:
-        jmp L200
-L201:
+L343:
+        jmp L328
+L329:
         mov eax, DWORD PTR [ebp-4]
         mov esp, ebp
         pop ebp
@@ -3821,21 +5469,21 @@ f_load:
         sete al
         movzx eax, al
         test eax, eax
-        jz L217
+        jz L345
         call f_room
         mov esp, ebp
         pop ebp
         ret
-L217:
+L345:
         mov eax, 40
         mov DWORD PTR [ebp-4], eax
-        mov eax, OFFSET s_47
+        mov eax, OFFSET s_67
         push eax
         call f_say
         add esp, 4
         mov eax, 0
         mov DWORD PTR [ebp-8], eax
-L219:
+L347:
         mov eax, DWORD PTR [ebp-8]
         push eax
         mov eax, DWORD PTR [ebp-4]
@@ -3844,7 +5492,7 @@ L219:
         setl al
         movzx eax, al
         test eax, eax
-        jz L220
+        jz L348
         call f_hexin
         mov DWORD PTR [ebp-28], eax
         mov eax, DWORD PTR [ebp-28]
@@ -3855,8 +5503,8 @@ L219:
         setl al
         movzx eax, al
         test eax, eax
-        jz L221
-        mov eax, OFFSET s_48
+        jz L349
+        mov eax, OFFSET s_68
         push eax
         call f_say
         add esp, 4
@@ -3864,7 +5512,7 @@ L219:
         mov esp, ebp
         pop ebp
         ret
-L221:
+L349:
         mov eax, OFFSET b_HEADBUF
         push eax
         mov eax, DWORD PTR [ebp-8]
@@ -3880,8 +5528,8 @@ L221:
         pop ebx
         add eax, ebx
         mov DWORD PTR [ebp-8], eax
-        jmp L219
-L220:
+        jmp L347
+L348:
         mov eax, OFFSET b_HEADBUF
         push eax
         mov eax, 8
@@ -3913,7 +5561,7 @@ L220:
         sete al
         movzx eax, al
         test eax, eax
-        jz L223
+        jz L351
         mov eax, OFFSET b_HEADBUF
         push eax
         mov eax, 1
@@ -3927,7 +5575,7 @@ L220:
         sete al
         movzx eax, al
         test eax, eax
-        jz L223
+        jz L351
         mov eax, OFFSET b_HEADBUF
         push eax
         mov eax, 2
@@ -3941,7 +5589,7 @@ L220:
         sete al
         movzx eax, al
         test eax, eax
-        jz L223
+        jz L351
         mov eax, OFFSET b_HEADBUF
         push eax
         mov eax, 3
@@ -3954,11 +5602,11 @@ L220:
         cmp ebx, eax
         sete al
         movzx eax, al
-L223:
+L351:
         mov DWORD PTR [ebp-20], eax
         mov eax, DWORD PTR [ebp-20]
         test eax, eax
-        jz L224
+        jz L352
         mov eax, OFFSET b_HEADBUF
         push eax
         mov eax, 4
@@ -3972,7 +5620,7 @@ L223:
         sete al
         movzx eax, al
         test eax, eax
-        jz L224
+        jz L352
         mov eax, DWORD PTR [ebp-12]
         push eax
         mov eax, DWORD PTR [ebp-4]
@@ -3981,7 +5629,7 @@ L223:
         setge al
         movzx eax, al
         test eax, eax
-        jz L224
+        jz L352
         mov eax, DWORD PTR [ebp-16]
         push eax
         mov eax, DWORD PTR [ebp-12]
@@ -3990,7 +5638,7 @@ L223:
         setge al
         movzx eax, al
         test eax, eax
-        jz L224
+        jz L352
         mov ebx, OFFSET g_COUNT
         mov eax, DWORD PTR [ebx]
         push eax
@@ -3999,13 +5647,13 @@ L223:
         cmp ebx, eax
         setl al
         movzx eax, al
-L224:
+L352:
         mov DWORD PTR [ebp-20], eax
         mov eax, 0
         mov DWORD PTR [ebp-24], eax
         mov eax, DWORD PTR [ebp-20]
         test eax, eax
-        jz L225
+        jz L353
         mov ebx, OFFSET g_OWNER
         mov eax, DWORD PTR [ebx]
         push eax
@@ -4025,7 +5673,7 @@ L224:
         call f_tm_give
         add esp, 20
         mov DWORD PTR [ebp-24], eax
-L225:
+L353:
         mov eax, DWORD PTR [ebp-24]
         push eax
         mov eax, 0
@@ -4034,12 +5682,12 @@ L225:
         setne al
         movzx eax, al
         test eax, eax
-        jz L227
+        jz L355
         mov eax, 0
         mov DWORD PTR [ebp-32], eax
         mov eax, DWORD PTR [ebp-4]
         mov DWORD PTR [ebp-36], eax
-L229:
+L357:
         mov eax, DWORD PTR [ebp-32]
         push eax
         mov eax, DWORD PTR [ebp-36]
@@ -4048,7 +5696,7 @@ L229:
         setl al
         movzx eax, al
         test eax, eax
-        jz L231
+        jz L359
         mov eax, DWORD PTR [ebp-24]
         push eax
         mov eax, DWORD PTR [ebp-32]
@@ -4063,17 +5711,17 @@ L229:
         movzx eax, BYTE PTR [eax]
         pop ebx
         mov BYTE PTR [ebx], al
-L230:
+L358:
         mov eax, DWORD PTR [ebp-32]
         push eax
         mov eax, 1
         pop ebx
         add eax, ebx
         mov DWORD PTR [ebp-32], eax
-        jmp L229
-L231:
-L227:
-L232:
+        jmp L357
+L359:
+L355:
+L360:
         call f_hexin
         mov DWORD PTR [ebp-28], eax
         mov eax, DWORD PTR [ebp-28]
@@ -4084,9 +5732,9 @@ L232:
         setl al
         movzx eax, al
         test eax, eax
-        jz L234
-        jmp L233
-L234:
+        jz L362
+        jmp L361
+L362:
         mov eax, DWORD PTR [ebp-24]
         push eax
         mov eax, 0
@@ -4095,7 +5743,7 @@ L234:
         setne al
         movzx eax, al
         test eax, eax
-        jz L238
+        jz L366
         mov eax, DWORD PTR [ebp-8]
         push eax
         mov eax, DWORD PTR [ebp-12]
@@ -4103,9 +5751,9 @@ L234:
         cmp ebx, eax
         setl al
         movzx eax, al
-L238:
+L366:
         test eax, eax
-        jz L236
+        jz L364
         mov eax, DWORD PTR [ebp-24]
         push eax
         mov eax, DWORD PTR [ebp-8]
@@ -4115,15 +5763,15 @@ L238:
         mov eax, DWORD PTR [ebp-28]
         pop ebx
         mov BYTE PTR [ebx], al
-L236:
+L364:
         mov eax, DWORD PTR [ebp-8]
         push eax
         mov eax, 1
         pop ebx
         add eax, ebx
         mov DWORD PTR [ebp-8], eax
-        jmp L232
-L233:
+        jmp L360
+L361:
         mov eax, DWORD PTR [ebp-24]
         push eax
         mov eax, 0
@@ -4132,7 +5780,7 @@ L233:
         sete al
         movzx eax, al
         test eax, eax
-        jnz L241
+        jnz L369
         mov eax, DWORD PTR [ebp-8]
         push eax
         mov eax, DWORD PTR [ebp-12]
@@ -4140,9 +5788,9 @@ L233:
         cmp ebx, eax
         setne al
         movzx eax, al
-L241:
+L369:
         test eax, eax
-        jz L239
+        jz L367
         mov eax, DWORD PTR [ebp-24]
         push eax
         mov eax, 0
@@ -4151,13 +5799,13 @@ L241:
         setne al
         movzx eax, al
         test eax, eax
-        jz L242
+        jz L370
         mov eax, DWORD PTR [ebp-24]
         push eax
         call f_tm_take
         add esp, 4
-L242:
-        mov eax, OFFSET s_49
+L370:
+        mov eax, OFFSET s_69
         push eax
         call f_say
         add esp, 4
@@ -4165,7 +5813,7 @@ L242:
         mov esp, ebp
         pop ebp
         ret
-L239:
+L367:
         mov eax, DWORD PTR [ebp-24]
         push eax
         call f_tm_lock
@@ -4235,7 +5883,7 @@ L239:
         add eax, ebx
         mov ebx, OFFSET g_OWNER
         mov DWORD PTR [ebx], eax
-        mov eax, OFFSET s_50
+        mov eax, OFFSET s_70
         push eax
         call f_puts
         add esp, 4
@@ -4252,7 +5900,7 @@ L239:
         push eax
         call f_puts
         add esp, 4
-        mov eax, OFFSET s_51
+        mov eax, OFFSET s_71
         push eax
         call f_puts
         add esp, 4
@@ -4260,7 +5908,7 @@ L239:
         push eax
         call f_putn
         add esp, 4
-        mov eax, OFFSET s_52
+        mov eax, OFFSET s_72
         push eax
         call f_say
         add esp, 4
@@ -4289,8 +5937,8 @@ f_drop:
         sete al
         movzx eax, al
         test eax, eax
-        jz L244
-        mov eax, OFFSET s_53
+        jz L372
+        mov eax, OFFSET s_73
         push eax
         call f_say
         add esp, 4
@@ -4298,7 +5946,7 @@ f_drop:
         mov esp, ebp
         pop ebp
         ret
-L244:
+L372:
         mov eax, 0
         mov DWORD PTR [ebp-8], eax
         mov eax, DWORD PTR [ebp-4]
@@ -4314,7 +5962,7 @@ L244:
         setne al
         movzx eax, al
         test eax, eax
-        jz L246
+        jz L374
         mov eax, DWORD PTR [ebp-4]
         push eax
         mov eax, 16
@@ -4325,7 +5973,7 @@ L244:
         call f_tm_whose
         add esp, 4
         mov DWORD PTR [ebp-8], eax
-L246:
+L374:
         mov eax, DWORD PTR [ebp-8]
         push eax
         mov eax, 2
@@ -4334,8 +5982,8 @@ L246:
         setl al
         movzx eax, al
         test eax, eax
-        jz L248
-        mov eax, OFFSET s_54
+        jz L376
+        mov eax, OFFSET s_74
         push eax
         call f_say
         add esp, 4
@@ -4343,7 +5991,7 @@ L246:
         mov esp, ebp
         pop ebp
         ret
-L248:
+L376:
         mov eax, DWORD PTR [ebp-8]
         push eax
         call f_tm_leave
@@ -4368,7 +6016,7 @@ L248:
         pop ebx
         add eax, ebx
         mov DWORD PTR [ebp-12], eax
-L250:
+L378:
         mov eax, DWORD PTR [ebp-4]
         push eax
         mov eax, DWORD PTR [ebp-12]
@@ -4377,12 +6025,12 @@ L250:
         setne al
         movzx eax, al
         test eax, eax
-        jz L251
+        jz L379
         mov eax, 0
         mov DWORD PTR [ebp-16], eax
         mov eax, 5
         mov DWORD PTR [ebp-20], eax
-L252:
+L380:
         mov eax, DWORD PTR [ebp-16]
         push eax
         mov eax, DWORD PTR [ebp-20]
@@ -4391,7 +6039,7 @@ L252:
         setl al
         movzx eax, al
         test eax, eax
-        jz L254
+        jz L382
         mov eax, DWORD PTR [ebp-4]
         push eax
         mov eax, DWORD PTR [ebp-16]
@@ -4418,23 +6066,23 @@ L252:
         mov eax, DWORD PTR [eax]
         pop ebx
         mov DWORD PTR [ebx], eax
-L253:
+L381:
         mov eax, DWORD PTR [ebp-16]
         push eax
         mov eax, 1
         pop ebx
         add eax, ebx
         mov DWORD PTR [ebp-16], eax
-        jmp L252
-L254:
+        jmp L380
+L382:
         mov eax, DWORD PTR [ebp-4]
         push eax
         mov eax, 20
         pop ebx
         add eax, ebx
         mov DWORD PTR [ebp-4], eax
-        jmp L250
-L251:
+        jmp L378
+L379:
         mov ebx, OFFSET g_COUNT
         mov eax, DWORD PTR [ebx]
         push eax
@@ -4444,7 +6092,7 @@ L251:
         mov eax, ebx
         mov ebx, OFFSET g_COUNT
         mov DWORD PTR [ebx], eax
-        mov eax, OFFSET s_55
+        mov eax, OFFSET s_75
         push eax
         call f_say
         add esp, 4
@@ -4469,8 +6117,8 @@ f_trial:
         sete al
         movzx eax, al
         test eax, eax
-        jz L255
-        mov eax, OFFSET s_56
+        jz L383
+        mov eax, OFFSET s_76
         push eax
         call f_say
         add esp, 4
@@ -4478,7 +6126,7 @@ f_trial:
         mov esp, ebp
         pop ebp
         ret
-L255:
+L383:
         mov eax, 7
         push eax
         mov eax, 100
@@ -4518,12 +6166,12 @@ L255:
         call f_tm_give
         add esp, 20
         mov DWORD PTR [ebp-12], eax
-        mov eax, OFFSET s_57
+        mov eax, OFFSET s_77
         push eax
         call f_say
         add esp, 4
         call f_tm_list
-        mov eax, OFFSET s_58
+        mov eax, OFFSET s_78
         push eax
         call f_puts
         add esp, 4
@@ -4538,7 +6186,7 @@ L255:
         push eax
         call f_putn
         add esp, 4
-        mov eax, OFFSET s_59
+        mov eax, OFFSET s_79
         push eax
         call f_puts
         add esp, 4
@@ -4555,11 +6203,11 @@ L255:
         push eax
         call f_putn
         add esp, 4
-        mov eax, OFFSET s_60
+        mov eax, OFFSET s_80
         push eax
         call f_say
         add esp, 4
-        mov eax, OFFSET s_61
+        mov eax, OFFSET s_81
         push eax
         call f_puts
         add esp, 4
@@ -4582,19 +6230,19 @@ L255:
         sete al
         movzx eax, al
         test eax, eax
-        jz L257
-        mov eax, OFFSET s_62
+        jz L385
+        mov eax, OFFSET s_82
         push eax
         call f_say
         add esp, 4
-        jmp L258
-L257:
-        mov eax, OFFSET s_63
+        jmp L386
+L385:
+        mov eax, OFFSET s_83
         push eax
         call f_say
         add esp, 4
-L258:
-        mov eax, OFFSET s_64
+L386:
+        mov eax, OFFSET s_84
         push eax
         call f_puts
         add esp, 4
@@ -4605,11 +6253,11 @@ L258:
         push eax
         call f_putn
         add esp, 4
-        mov eax, OFFSET s_65
+        mov eax, OFFSET s_85
         push eax
         call f_say
         add esp, 4
-        mov eax, OFFSET s_66
+        mov eax, OFFSET s_86
         push eax
         call f_say
         add esp, 4
@@ -4657,7 +6305,7 @@ L258:
         push eax
         call f_putn
         add esp, 4
-        mov eax, OFFSET s_67
+        mov eax, OFFSET s_87
         push eax
         call f_say
         add esp, 4
@@ -4679,7 +6327,7 @@ L258:
         push eax
         call f_tm_leave
         add esp, 4
-        mov eax, OFFSET s_68
+        mov eax, OFFSET s_88
         push eax
         call f_puts
         add esp, 4
@@ -4687,11 +6335,738 @@ L258:
         push eax
         call f_putn
         add esp, 4
-        mov eax, OFFSET s_69
+        mov eax, OFFSET s_89
         push eax
         call f_say
         add esp, 4
         call f_tm_list
+        mov eax, 0
+        mov esp, ebp
+        pop ebp
+        ret
+        mov eax, 0
+        mov esp, ebp
+        pop ebp
+        ret
+f_circuits:
+        push ebp
+        mov ebp, esp
+        sub esp, 44
+        mov ebx, OFFSET g_TM_BYTES
+        mov eax, DWORD PTR [ebx]
+        push eax
+        mov eax, 0
+        pop ebx
+        cmp ebx, eax
+        sete al
+        movzx eax, al
+        test eax, eax
+        jz L387
+        mov eax, OFFSET s_90
+        push eax
+        call f_say
+        add esp, 4
+        mov eax, 0
+        mov esp, ebp
+        pop ebp
+        ret
+L387:
+        mov eax, OFFSET s_91
+        push eax
+        call f_say
+        add esp, 4
+        mov eax, 7
+        push eax
+        mov eax, 8
+        push eax
+        call f_vt_new
+        add esp, 8
+        mov DWORD PTR [ebp-4], eax
+        mov eax, DWORD PTR [ebp-4]
+        push eax
+        mov eax, 0
+        push eax
+        mov eax, 1
+        push eax
+        mov eax, 0
+        push eax
+        mov eax, 0
+        push eax
+        call f_vt_set
+        add esp, 20
+        mov eax, DWORD PTR [ebp-4]
+        push eax
+        mov eax, 1
+        push eax
+        mov eax, 1
+        push eax
+        mov eax, 0
+        push eax
+        mov eax, 0
+        push eax
+        call f_vt_set
+        add esp, 20
+        mov eax, DWORD PTR [ebp-4]
+        push eax
+        mov eax, 2
+        push eax
+        mov eax, 1
+        push eax
+        mov eax, 0
+        push eax
+        mov eax, 0
+        push eax
+        call f_vt_set
+        add esp, 20
+        mov eax, DWORD PTR [ebp-4]
+        push eax
+        mov eax, 3
+        push eax
+        mov eax, 4
+        push eax
+        mov eax, 0
+        push eax
+        mov eax, 1
+        push eax
+        call f_vt_set
+        add esp, 20
+        mov eax, DWORD PTR [ebp-4]
+        push eax
+        mov eax, 4
+        push eax
+        mov eax, 4
+        push eax
+        mov eax, 3
+        push eax
+        mov eax, 2
+        push eax
+        call f_vt_set
+        add esp, 20
+        mov eax, DWORD PTR [ebp-4]
+        push eax
+        mov eax, 5
+        push eax
+        mov eax, 2
+        push eax
+        mov eax, 0
+        push eax
+        mov eax, 1
+        push eax
+        call f_vt_set
+        add esp, 20
+        mov eax, DWORD PTR [ebp-4]
+        push eax
+        mov eax, 6
+        push eax
+        mov eax, 2
+        push eax
+        mov eax, 3
+        push eax
+        mov eax, 2
+        push eax
+        call f_vt_set
+        add esp, 20
+        mov eax, DWORD PTR [ebp-4]
+        push eax
+        mov eax, 7
+        push eax
+        mov eax, 3
+        push eax
+        mov eax, 5
+        push eax
+        mov eax, 6
+        push eax
+        call f_vt_set
+        add esp, 20
+        mov eax, DWORD PTR [ebp-4]
+        push eax
+        mov eax, 0
+        push eax
+        mov eax, 1
+        push eax
+        call f_vt_put
+        add esp, 12
+        mov eax, DWORD PTR [ebp-4]
+        push eax
+        mov eax, 1
+        push eax
+        mov eax, 1
+        push eax
+        call f_vt_put
+        add esp, 12
+        mov eax, DWORD PTR [ebp-4]
+        push eax
+        mov eax, 2
+        push eax
+        mov eax, 1
+        push eax
+        call f_vt_put
+        add esp, 12
+        mov eax, DWORD PTR [ebp-4]
+        push eax
+        mov eax, 1
+        push eax
+        call f_vt_run
+        add esp, 8
+        mov eax, DWORD PTR [ebp-4]
+        push eax
+        call f_vt_list
+        add esp, 4
+        mov eax, OFFSET s_92
+        push eax
+        call f_puts
+        add esp, 4
+        mov eax, DWORD PTR [ebp-4]
+        push eax
+        mov eax, 4
+        push eax
+        call f_vt_get
+        add esp, 8
+        push eax
+        call f_putn
+        add esp, 4
+        mov eax, OFFSET s_93
+        push eax
+        call f_puts
+        add esp, 4
+        mov eax, DWORD PTR [ebp-4]
+        push eax
+        mov eax, 7
+        push eax
+        call f_vt_get
+        add esp, 8
+        push eax
+        call f_putn
+        add esp, 4
+        mov eax, OFFSET s_22
+        push eax
+        call f_say
+        add esp, 4
+        mov eax, DWORD PTR [ebp-4]
+        push eax
+        mov eax, 0
+        push eax
+        mov eax, 12
+        push eax
+        call f_vt_put
+        add esp, 12
+        mov eax, DWORD PTR [ebp-4]
+        push eax
+        mov eax, 1
+        push eax
+        mov eax, 10
+        push eax
+        call f_vt_put
+        add esp, 12
+        mov eax, DWORD PTR [ebp-4]
+        push eax
+        mov eax, 2
+        push eax
+        mov eax, 0
+        push eax
+        call f_vt_put
+        add esp, 12
+        mov eax, DWORD PTR [ebp-4]
+        push eax
+        mov eax, 1
+        push eax
+        call f_vt_run
+        add esp, 8
+        mov eax, OFFSET s_94
+        push eax
+        call f_puts
+        add esp, 4
+        mov eax, DWORD PTR [ebp-4]
+        push eax
+        mov eax, 4
+        push eax
+        call f_vt_get
+        add esp, 8
+        push eax
+        call f_putn
+        add esp, 4
+        mov eax, OFFSET s_95
+        push eax
+        call f_puts
+        add esp, 4
+        mov eax, DWORD PTR [ebp-4]
+        push eax
+        mov eax, 7
+        push eax
+        call f_vt_get
+        add esp, 8
+        push eax
+        call f_putn
+        add esp, 4
+        mov eax, OFFSET s_22
+        push eax
+        call f_say
+        add esp, 4
+        mov eax, 7
+        push eax
+        mov eax, 3
+        push eax
+        call f_vt_new
+        add esp, 8
+        mov DWORD PTR [ebp-8], eax
+        mov eax, DWORD PTR [ebp-8]
+        push eax
+        mov eax, 0
+        push eax
+        mov eax, 3
+        push eax
+        call f_vt_put
+        add esp, 12
+        mov eax, DWORD PTR [ebp-8]
+        push eax
+        mov eax, 1
+        push eax
+        mov eax, 10
+        push eax
+        mov eax, 2
+        push eax
+        mov eax, 0
+        push eax
+        call f_vt_set
+        add esp, 20
+        mov eax, DWORD PTR [ebp-8]
+        push eax
+        mov eax, 2
+        push eax
+        mov eax, 6
+        push eax
+        mov eax, 1
+        push eax
+        mov eax, 0
+        push eax
+        call f_vt_set
+        add esp, 20
+        mov eax, DWORD PTR [ebp-8]
+        push eax
+        mov eax, 10
+        push eax
+        call f_vt_run
+        add esp, 8
+        mov eax, OFFSET s_96
+        push eax
+        call f_puts
+        add esp, 4
+        mov eax, DWORD PTR [ebp-8]
+        push eax
+        mov eax, 1
+        push eax
+        call f_vt_get
+        add esp, 8
+        push eax
+        call f_putn
+        add esp, 4
+        mov eax, OFFSET s_22
+        push eax
+        call f_say
+        add esp, 4
+        mov eax, 7
+        push eax
+        mov eax, 32
+        push eax
+        mov eax, 2
+        push eax
+        mov eax, 3
+        push eax
+        mov eax, 0
+        push eax
+        call f_tm_give
+        add esp, 20
+        mov DWORD PTR [ebp-12], eax
+        mov eax, 7
+        push eax
+        mov eax, 32
+        push eax
+        mov eax, 2
+        push eax
+        mov eax, 3
+        push eax
+        mov eax, 0
+        push eax
+        call f_tm_give
+        add esp, 20
+        mov DWORD PTR [ebp-16], eax
+        mov eax, 7
+        push eax
+        mov eax, 32
+        push eax
+        mov eax, 2
+        push eax
+        mov eax, 3
+        push eax
+        mov eax, 0
+        push eax
+        call f_tm_give
+        add esp, 20
+        mov DWORD PTR [ebp-20], eax
+        mov eax, 0
+        mov DWORD PTR [ebp-24], eax
+        mov eax, 8
+        mov DWORD PTR [ebp-40], eax
+L389:
+        mov eax, DWORD PTR [ebp-24]
+        push eax
+        mov eax, DWORD PTR [ebp-40]
+        pop ebx
+        cmp ebx, eax
+        setl al
+        movzx eax, al
+        test eax, eax
+        jz L391
+        mov eax, DWORD PTR [ebp-12]
+        push eax
+        mov eax, DWORD PTR [ebp-24]
+        push eax
+        mov eax, 4
+        pop ebx
+        imul eax, ebx
+        pop ebx
+        add eax, ebx
+        push eax
+        mov eax, DWORD PTR [ebp-24]
+        push eax
+        mov eax, 5
+        pop ebx
+        imul eax, ebx
+        push eax
+        mov eax, 1
+        pop ebx
+        add eax, ebx
+        pop ebx
+        mov DWORD PTR [ebx], eax
+        mov eax, DWORD PTR [ebp-16]
+        push eax
+        mov eax, DWORD PTR [ebp-24]
+        push eax
+        mov eax, 4
+        pop ebx
+        imul eax, ebx
+        pop ebx
+        add eax, ebx
+        push eax
+        mov eax, 255
+        push eax
+        mov eax, DWORD PTR [ebp-24]
+        pop ebx
+        sub ebx, eax
+        mov eax, ebx
+        pop ebx
+        mov DWORD PTR [ebx], eax
+L390:
+        mov eax, DWORD PTR [ebp-24]
+        push eax
+        mov eax, 1
+        pop ebx
+        add eax, ebx
+        mov DWORD PTR [ebp-24], eax
+        jmp L389
+L391:
+        mov eax, 7
+        push eax
+        mov eax, 3
+        push eax
+        call f_vt_new
+        add esp, 8
+        mov DWORD PTR [ebp-28], eax
+        mov eax, DWORD PTR [ebp-28]
+        push eax
+        mov eax, 0
+        push eax
+        mov eax, DWORD PTR [ebp-12]
+        push eax
+        call f_vt_put
+        add esp, 12
+        mov eax, DWORD PTR [ebp-28]
+        push eax
+        mov eax, 1
+        push eax
+        mov eax, DWORD PTR [ebp-16]
+        push eax
+        call f_vt_put
+        add esp, 12
+        mov eax, DWORD PTR [ebp-28]
+        push eax
+        mov eax, 2
+        push eax
+        mov eax, 13
+        push eax
+        mov eax, 0
+        push eax
+        mov eax, 1
+        push eax
+        call f_vt_set
+        add esp, 20
+        mov eax, DWORD PTR [ebp-28]
+        push eax
+        mov eax, 2
+        push eax
+        mov eax, DWORD PTR [ebp-20]
+        push eax
+        call f_vt_put
+        add esp, 12
+        mov eax, DWORD PTR [ebp-28]
+        push eax
+        mov eax, 1
+        push eax
+        call f_vt_run
+        add esp, 8
+        mov eax, 0
+        mov DWORD PTR [ebp-32], eax
+        mov eax, 0
+        mov DWORD PTR [ebp-24], eax
+        mov eax, 8
+        mov DWORD PTR [ebp-44], eax
+L392:
+        mov eax, DWORD PTR [ebp-24]
+        push eax
+        mov eax, DWORD PTR [ebp-44]
+        pop ebx
+        cmp ebx, eax
+        setl al
+        movzx eax, al
+        test eax, eax
+        jz L394
+        mov eax, DWORD PTR [ebp-20]
+        push eax
+        mov eax, DWORD PTR [ebp-24]
+        push eax
+        mov eax, 4
+        pop ebx
+        imul eax, ebx
+        pop ebx
+        add eax, ebx
+        mov eax, DWORD PTR [eax]
+        push eax
+        mov eax, DWORD PTR [ebp-12]
+        push eax
+        mov eax, DWORD PTR [ebp-24]
+        push eax
+        mov eax, 4
+        pop ebx
+        imul eax, ebx
+        pop ebx
+        add eax, ebx
+        mov eax, DWORD PTR [eax]
+        push eax
+        mov eax, DWORD PTR [ebp-16]
+        push eax
+        mov eax, DWORD PTR [ebp-24]
+        push eax
+        mov eax, 4
+        pop ebx
+        imul eax, ebx
+        pop ebx
+        add eax, ebx
+        mov eax, DWORD PTR [eax]
+        pop ebx
+        xor eax, ebx
+        pop ebx
+        cmp ebx, eax
+        sete al
+        movzx eax, al
+        test eax, eax
+        jz L395
+        mov eax, DWORD PTR [ebp-32]
+        push eax
+        mov eax, 1
+        pop ebx
+        add eax, ebx
+        mov DWORD PTR [ebp-32], eax
+L395:
+L393:
+        mov eax, DWORD PTR [ebp-24]
+        push eax
+        mov eax, 1
+        pop ebx
+        add eax, ebx
+        mov DWORD PTR [ebp-24], eax
+        jmp L392
+L394:
+        mov eax, OFFSET s_97
+        push eax
+        call f_puts
+        add esp, 4
+        mov eax, DWORD PTR [ebp-32]
+        push eax
+        call f_putn
+        add esp, 4
+        mov eax, OFFSET s_98
+        push eax
+        call f_puts
+        add esp, 4
+        mov eax, DWORD PTR [ebp-20]
+        mov eax, DWORD PTR [eax]
+        push eax
+        call f_putn
+        add esp, 4
+        mov eax, OFFSET s_99
+        push eax
+        call f_puts
+        add esp, 4
+        mov eax, DWORD PTR [ebp-20]
+        push eax
+        mov eax, 28
+        pop ebx
+        add eax, ebx
+        mov eax, DWORD PTR [eax]
+        push eax
+        call f_putn
+        add esp, 4
+        mov eax, OFFSET s_22
+        push eax
+        call f_say
+        add esp, 4
+        mov eax, OFFSET s_100
+        push eax
+        call f_say
+        add esp, 4
+        mov eax, DWORD PTR [ebp-4]
+        push eax
+        mov eax, 3
+        push eax
+        mov eax, 4
+        push eax
+        mov eax, 0
+        push eax
+        mov eax, 9
+        push eax
+        call f_vt_set
+        add esp, 20
+        mov eax, OFFSET s_101
+        push eax
+        call f_puts
+        add esp, 4
+        mov eax, DWORD PTR [ebp-4]
+        push eax
+        mov eax, 1
+        push eax
+        call f_vt_run
+        add esp, 8
+        push eax
+        mov eax, 0
+        pop ebx
+        cmp ebx, eax
+        sete al
+        movzx eax, al
+        test eax, eax
+        jz L397
+        mov eax, OFFSET s_102
+        jmp L398
+L397:
+        mov eax, OFFSET s_103
+L398:
+        push eax
+        call f_say
+        add esp, 4
+        mov eax, DWORD PTR [ebp-4]
+        push eax
+        mov eax, 3
+        push eax
+        mov eax, 4
+        push eax
+        mov eax, 0
+        push eax
+        mov eax, 6
+        push eax
+        call f_vt_set
+        add esp, 20
+        mov eax, OFFSET s_104
+        push eax
+        call f_puts
+        add esp, 4
+        mov eax, DWORD PTR [ebp-4]
+        push eax
+        mov eax, 1
+        push eax
+        call f_vt_run
+        add esp, 8
+        push eax
+        mov eax, 0
+        pop ebx
+        cmp ebx, eax
+        sete al
+        movzx eax, al
+        test eax, eax
+        jz L399
+        mov eax, OFFSET s_102
+        jmp L400
+L399:
+        mov eax, OFFSET s_103
+L400:
+        push eax
+        call f_say
+        add esp, 4
+        mov eax, 8
+        push eax
+        mov eax, 32
+        push eax
+        mov eax, 2
+        push eax
+        mov eax, 3
+        push eax
+        mov eax, 0
+        push eax
+        call f_tm_give
+        add esp, 20
+        mov DWORD PTR [ebp-36], eax
+        mov eax, DWORD PTR [ebp-28]
+        push eax
+        mov eax, 1
+        push eax
+        mov eax, DWORD PTR [ebp-36]
+        push eax
+        call f_vt_put
+        add esp, 12
+        mov eax, OFFSET s_105
+        push eax
+        call f_puts
+        add esp, 4
+        mov eax, DWORD PTR [ebp-28]
+        push eax
+        mov eax, 1
+        push eax
+        call f_vt_run
+        add esp, 8
+        push eax
+        mov eax, 0
+        pop ebx
+        cmp ebx, eax
+        sete al
+        movzx eax, al
+        test eax, eax
+        jz L401
+        mov eax, OFFSET s_102
+        jmp L402
+L401:
+        mov eax, OFFSET s_103
+L402:
+        push eax
+        call f_say
+        add esp, 4
+        mov eax, 7
+        push eax
+        call f_tm_leave
+        add esp, 4
+        mov eax, 8
+        push eax
+        call f_tm_leave
+        add esp, 4
+        mov eax, OFFSET s_106
+        push eax
+        call f_puts
+        add esp, 4
+        call f_tm_check
+        push eax
+        call f_putn
+        add esp, 4
+        mov eax, OFFSET s_107
+        push eax
+        call f_say
+        add esp, 4
         mov eax, 0
         mov esp, ebp
         pop ebp
@@ -4709,7 +7084,7 @@ f_listing:
         mov ebx, OFFSET g_COUNT
         mov eax, DWORD PTR [ebx]
         mov DWORD PTR [ebp-12], eax
-L259:
+L403:
         mov eax, DWORD PTR [ebp-4]
         push eax
         mov eax, DWORD PTR [ebp-12]
@@ -4718,7 +7093,7 @@ L259:
         setl al
         movzx eax, al
         test eax, eax
-        jz L261
+        jz L405
         mov eax, OFFSET b_CAB
         push eax
         mov eax, DWORD PTR [ebp-4]
@@ -4733,7 +7108,7 @@ L259:
         pop ebx
         add eax, ebx
         mov DWORD PTR [ebp-8], eax
-        mov eax, OFFSET s_70
+        mov eax, OFFSET s_40
         push eax
         call f_puts
         add esp, 4
@@ -4764,15 +7139,15 @@ L259:
         push eax
         call f_say
         add esp, 4
-L260:
+L404:
         mov eax, DWORD PTR [ebp-4]
         push eax
         mov eax, 1
         pop ebx
         add eax, ebx
         mov DWORD PTR [ebp-4], eax
-        jmp L259
-L261:
+        jmp L403
+L405:
         mov eax, 0
         mov esp, ebp
         pop ebp
@@ -4785,7 +7160,7 @@ f_selftest:
         push ebp
         mov ebp, esp
         sub esp, 12
-        mov eax, OFFSET s_71
+        mov eax, OFFSET s_108
         push eax
         call f_say
         add esp, 4
@@ -4794,7 +7169,7 @@ f_selftest:
         mov ebx, OFFSET g_COUNT
         mov eax, DWORD PTR [ebx]
         mov DWORD PTR [ebp-12], eax
-L262:
+L406:
         mov eax, DWORD PTR [ebp-4]
         push eax
         mov eax, DWORD PTR [ebp-12]
@@ -4803,7 +7178,7 @@ L262:
         setl al
         movzx eax, al
         test eax, eax
-        jz L264
+        jz L408
         mov eax, OFFSET b_CAB
         push eax
         mov eax, DWORD PTR [ebp-4]
@@ -4831,11 +7206,11 @@ L262:
         setne al
         movzx eax, al
         test eax, eax
-        jz L267
+        jz L411
         mov eax, DWORD PTR [ebp-8]
         mov eax, DWORD PTR [eax]
         push eax
-        mov eax, OFFSET s_72
+        mov eax, OFFSET s_109
         push eax
         call f_same
         add esp, 8
@@ -4845,10 +7220,10 @@ L262:
         cmp ebx, eax
         sete al
         movzx eax, al
-L267:
+L411:
         test eax, eax
-        jz L265
-        mov eax, OFFSET s_70
+        jz L409
+        mov eax, OFFSET s_40
         push eax
         call f_puts
         add esp, 4
@@ -4861,20 +7236,20 @@ L267:
         add esp, 8
         mov eax, DWORD PTR [ebp-8]
         push eax
-        mov eax, OFFSET s_73
+        mov eax, OFFSET s_110
         push eax
         call f_run
         add esp, 8
-L265:
-L263:
+L409:
+L407:
         mov eax, DWORD PTR [ebp-4]
         push eax
         mov eax, 1
         pop ebx
         add eax, ebx
         mov DWORD PTR [ebp-4], eax
-        jmp L262
-L264:
+        jmp L406
+L408:
         mov eax, 0
         mov esp, ebp
         pop ebp
@@ -4889,7 +7264,7 @@ f_readline:
         sub esp, 8
         mov eax, 0
         mov DWORD PTR [ebp-4], eax
-L268:
+L412:
         call rt_getc
         mov DWORD PTR [ebp-8], eax
         mov eax, DWORD PTR [ebp-8]
@@ -4900,9 +7275,9 @@ L268:
         setl al
         movzx eax, al
         test eax, eax
-        jz L270
-        jmp L268
-L270:
+        jz L414
+        jmp L412
+L414:
         mov eax, DWORD PTR [ebp-8]
         push eax
         mov eax, 13
@@ -4911,9 +7286,9 @@ L270:
         sete al
         movzx eax, al
         test eax, eax
-        jz L272
-        jmp L269
-L272:
+        jz L416
+        jmp L413
+L416:
         mov eax, DWORD PTR [ebp-8]
         push eax
         mov eax, 8
@@ -4922,7 +7297,7 @@ L272:
         sete al
         movzx eax, al
         test eax, eax
-        jnz L276
+        jnz L420
         mov eax, DWORD PTR [ebp-8]
         push eax
         mov eax, 127
@@ -4930,9 +7305,9 @@ L272:
         cmp ebx, eax
         sete al
         movzx eax, al
-L276:
+L420:
         test eax, eax
-        jz L274
+        jz L418
         mov eax, DWORD PTR [ebp-4]
         push eax
         mov eax, 0
@@ -4941,7 +7316,7 @@ L276:
         setg al
         movzx eax, al
         test eax, eax
-        jz L277
+        jz L421
         mov eax, DWORD PTR [ebp-4]
         push eax
         mov eax, 1
@@ -4955,9 +7330,9 @@ L276:
         call rt_putc
         mov eax, 8
         call rt_putc
-L277:
-        jmp L268
-L274:
+L421:
+        jmp L412
+L418:
         mov eax, DWORD PTR [ebp-8]
         push eax
         mov eax, 32
@@ -4966,7 +7341,7 @@ L274:
         setge al
         movzx eax, al
         test eax, eax
-        jz L281
+        jz L425
         mov eax, DWORD PTR [ebp-4]
         push eax
         mov eax, 78
@@ -4974,9 +7349,9 @@ L274:
         cmp ebx, eax
         setl al
         movzx eax, al
-L281:
+L425:
         test eax, eax
-        jz L279
+        jz L423
         mov eax, OFFSET b_LINE
         push eax
         mov eax, DWORD PTR [ebp-4]
@@ -4994,9 +7369,9 @@ L281:
         mov DWORD PTR [ebp-4], eax
         mov eax, DWORD PTR [ebp-8]
         call rt_putc
-L279:
-        jmp L268
-L269:
+L423:
+        jmp L412
+L413:
         mov eax, OFFSET b_LINE
         push eax
         mov eax, DWORD PTR [ebp-4]
@@ -5021,7 +7396,7 @@ f_command:
         sub esp, 12
         mov eax, OFFSET b_LINE
         mov DWORD PTR [ebp-4], eax
-L282:
+L426:
         mov eax, DWORD PTR [ebp-4]
         movzx eax, BYTE PTR [eax]
         push eax
@@ -5031,7 +7406,7 @@ L282:
         setne al
         movzx eax, al
         test eax, eax
-        jz L284
+        jz L428
         mov eax, DWORD PTR [ebp-4]
         movzx eax, BYTE PTR [eax]
         push eax
@@ -5040,17 +7415,17 @@ L282:
         cmp ebx, eax
         setne al
         movzx eax, al
-L284:
+L428:
         test eax, eax
-        jz L283
+        jz L427
         mov eax, DWORD PTR [ebp-4]
         push eax
         mov eax, 1
         pop ebx
         add eax, ebx
         mov DWORD PTR [ebp-4], eax
-        jmp L282
-L283:
+        jmp L426
+L427:
         mov eax, DWORD PTR [ebp-4]
         movzx eax, BYTE PTR [eax]
         push eax
@@ -5060,7 +7435,7 @@ L283:
         sete al
         movzx eax, al
         test eax, eax
-        jz L285
+        jz L429
         mov eax, DWORD PTR [ebp-4]
         push eax
         mov eax, 0
@@ -5072,7 +7447,7 @@ L283:
         pop ebx
         add eax, ebx
         mov DWORD PTR [ebp-4], eax
-L287:
+L431:
         mov eax, DWORD PTR [ebp-4]
         movzx eax, BYTE PTR [eax]
         push eax
@@ -5082,16 +7457,16 @@ L287:
         sete al
         movzx eax, al
         test eax, eax
-        jz L288
+        jz L432
         mov eax, DWORD PTR [ebp-4]
         push eax
         mov eax, 1
         pop ebx
         add eax, ebx
         mov DWORD PTR [ebp-4], eax
-        jmp L287
-L288:
-L285:
+        jmp L431
+L432:
+L429:
         mov eax, OFFSET b_LINE
         movzx eax, BYTE PTR [eax]
         push eax
@@ -5101,65 +7476,69 @@ L285:
         sete al
         movzx eax, al
         test eax, eax
-        jz L289
+        jz L433
         mov eax, 1
         mov esp, ebp
         pop ebp
         ret
-L289:
+L433:
         mov eax, OFFSET b_LINE
         push eax
-        mov eax, OFFSET s_74
+        mov eax, OFFSET s_111
         push eax
         call f_same
         add esp, 8
         test eax, eax
-        jz L291
-        mov eax, OFFSET s_75
+        jz L435
+        mov eax, OFFSET s_112
         push eax
         call f_say
         add esp, 4
-        mov eax, OFFSET s_76
+        mov eax, OFFSET s_113
         push eax
         call f_say
         add esp, 4
-        mov eax, OFFSET s_77
+        mov eax, OFFSET s_114
         push eax
         call f_say
         add esp, 4
-        mov eax, OFFSET s_78
+        mov eax, OFFSET s_115
         push eax
         call f_say
         add esp, 4
-        mov eax, OFFSET s_79
+        mov eax, OFFSET s_116
         push eax
         call f_say
         add esp, 4
-        mov eax, OFFSET s_80
+        mov eax, OFFSET s_117
         push eax
         call f_say
         add esp, 4
-        mov eax, OFFSET s_81
+        mov eax, OFFSET s_118
         push eax
         call f_say
         add esp, 4
-        mov eax, OFFSET s_82
+        mov eax, OFFSET s_119
         push eax
         call f_say
         add esp, 4
-        mov eax, OFFSET s_83
+        mov eax, OFFSET s_120
         push eax
         call f_say
         add esp, 4
-        mov eax, OFFSET s_84
+        mov eax, OFFSET s_121
         push eax
         call f_say
         add esp, 4
-        mov eax, OFFSET s_85
+        mov eax, OFFSET s_122
         push eax
         call f_say
         add esp, 4
-        mov eax, OFFSET s_86
+        mov eax, OFFSET s_123
+        push eax
+        call f_say
+        add esp, 4
+        mov eax, OFFSET s_124
         push eax
         call f_say
         add esp, 4
@@ -5167,84 +7546,84 @@ L289:
         mov esp, ebp
         pop ebp
         ret
-L291:
+L435:
         mov eax, OFFSET b_LINE
         push eax
-        mov eax, OFFSET s_87
+        mov eax, OFFSET s_125
         push eax
         call f_same
         add esp, 8
         test eax, eax
-        jz L293
+        jz L437
         call f_listing
         mov eax, 1
         mov esp, ebp
         pop ebp
         ret
-L293:
+L437:
         mov eax, OFFSET b_LINE
         push eax
-        mov eax, OFFSET s_88
+        mov eax, OFFSET s_126
         push eax
         call f_same
         add esp, 8
         test eax, eax
-        jz L295
+        jz L439
         call f_selftest
         mov eax, 1
         mov esp, ebp
         pop ebp
         ret
-L295:
+L439:
         mov eax, OFFSET b_LINE
         push eax
-        mov eax, OFFSET s_89
+        mov eax, OFFSET s_127
         push eax
         call f_same
         add esp, 8
         test eax, eax
-        jz L297
+        jz L441
         mov eax, 0
         mov esp, ebp
         pop ebp
         ret
-L297:
+L441:
         mov eax, OFFSET b_LINE
         push eax
-        mov eax, OFFSET s_90
+        mov eax, OFFSET s_128
         push eax
         call f_same
         add esp, 8
         test eax, eax
-        jz L299
+        jz L443
         call f_room
         mov eax, 1
         mov esp, ebp
         pop ebp
         ret
-L299:
+L443:
         mov eax, OFFSET b_LINE
         push eax
-        mov eax, OFFSET s_91
+        mov eax, OFFSET s_129
         push eax
         call f_same
         add esp, 8
         test eax, eax
-        jz L301
+        jz L445
         call f_load
         mov eax, 1
         mov esp, ebp
         pop ebp
         ret
-L301:
+L445:
         mov eax, OFFSET b_LINE
         push eax
-        mov eax, OFFSET s_92
+        mov eax, OFFSET s_130
         push eax
         call f_same
         add esp, 8
         test eax, eax
-        jz L303
+        jz L447
         mov eax, DWORD PTR [ebp-4]
         push eax
         call f_drop
@@ -5253,34 +7632,34 @@ L301:
         mov esp, ebp
         pop ebp
         ret
-L303:
+L447:
         mov eax, OFFSET b_LINE
         push eax
-        mov eax, OFFSET s_93
+        mov eax, OFFSET s_131
         push eax
         call f_same
         add esp, 8
         test eax, eax
-        jz L305
+        jz L449
         call f_tm_list
         mov eax, 1
         mov esp, ebp
         pop ebp
         ret
-L305:
+L449:
         mov eax, OFFSET b_LINE
         push eax
-        mov eax, OFFSET s_94
+        mov eax, OFFSET s_132
         push eax
         call f_same
         add esp, 8
         test eax, eax
-        jz L307
+        jz L451
         call f_tm_check
         push eax
         call f_putn
         add esp, 4
-        mov eax, OFFSET s_95
+        mov eax, OFFSET s_107
         push eax
         call f_say
         add esp, 4
@@ -5288,38 +7667,52 @@ L305:
         mov esp, ebp
         pop ebp
         ret
-L307:
+L451:
         mov eax, OFFSET b_LINE
         push eax
-        mov eax, OFFSET s_96
+        mov eax, OFFSET s_133
         push eax
         call f_same
         add esp, 8
         test eax, eax
-        jz L309
+        jz L453
         call f_trial
         mov eax, 1
         mov esp, ebp
         pop ebp
         ret
-L309:
+L453:
         mov eax, OFFSET b_LINE
         push eax
-        mov eax, OFFSET s_97
+        mov eax, OFFSET s_134
         push eax
         call f_same
         add esp, 8
         test eax, eax
-        jnz L313
+        jz L455
+        call f_circuits
+        mov eax, 1
+        mov esp, ebp
+        pop ebp
+        ret
+L455:
         mov eax, OFFSET b_LINE
         push eax
-        mov eax, OFFSET s_98
+        mov eax, OFFSET s_135
         push eax
         call f_same
         add esp, 8
-L313:
         test eax, eax
-        jz L311
+        jnz L459
+        mov eax, OFFSET b_LINE
+        push eax
+        mov eax, OFFSET s_136
+        push eax
+        call f_same
+        add esp, 8
+L459:
+        test eax, eax
+        jz L457
         mov eax, DWORD PTR [ebp-4]
         push eax
         call f_find
@@ -5333,22 +7726,22 @@ L313:
         sete al
         movzx eax, al
         test eax, eax
-        jz L314
-        mov eax, OFFSET s_53
+        jz L460
+        mov eax, OFFSET s_73
         push eax
         call f_say
         add esp, 4
-        jmp L315
-L314:
+        jmp L461
+L460:
         mov eax, OFFSET b_LINE
         push eax
-        mov eax, OFFSET s_98
+        mov eax, OFFSET s_136
         push eax
         call f_same
         add esp, 8
         test eax, eax
-        jz L316
-        mov eax, OFFSET s_99
+        jz L462
+        mov eax, OFFSET s_137
         push eax
         call f_puts
         add esp, 4
@@ -5357,7 +7750,7 @@ L314:
         push eax
         call f_puts
         add esp, 4
-        mov eax, OFFSET s_100
+        mov eax, OFFSET s_138
         push eax
         call f_puts
         add esp, 4
@@ -5370,7 +7763,7 @@ L314:
         push eax
         call f_puts
         add esp, 4
-        mov eax, OFFSET s_101
+        mov eax, OFFSET s_139
         push eax
         call f_puts
         add esp, 4
@@ -5383,8 +7776,8 @@ L314:
         push eax
         call f_say
         add esp, 4
-        jmp L317
-L316:
+        jmp L463
+L462:
         mov eax, DWORD PTR [ebp-12]
         push eax
         mov eax, 12
@@ -5398,13 +7791,13 @@ L316:
         sete al
         movzx eax, al
         test eax, eax
-        jz L318
-        mov eax, OFFSET s_102
+        jz L464
+        mov eax, OFFSET s_140
         push eax
         call f_say
         add esp, 4
-        jmp L319
-L318:
+        jmp L465
+L464:
         mov eax, DWORD PTR [ebp-12]
         push eax
         mov eax, 12
@@ -5414,27 +7807,27 @@ L318:
         push eax
         call f_say
         add esp, 4
-L319:
-L317:
-L315:
+L465:
+L463:
+L461:
         mov eax, 1
         mov esp, ebp
         pop ebp
         ret
-L311:
+L457:
         mov eax, OFFSET b_LINE
         mov DWORD PTR [ebp-8], eax
         mov eax, OFFSET b_LINE
         push eax
-        mov eax, OFFSET s_103
+        mov eax, OFFSET s_141
         push eax
         call f_same
         add esp, 8
         test eax, eax
-        jz L320
+        jz L466
         mov eax, DWORD PTR [ebp-4]
         mov DWORD PTR [ebp-8], eax
-L322:
+L468:
         mov eax, DWORD PTR [ebp-4]
         movzx eax, BYTE PTR [eax]
         push eax
@@ -5444,7 +7837,7 @@ L322:
         setne al
         movzx eax, al
         test eax, eax
-        jz L324
+        jz L470
         mov eax, DWORD PTR [ebp-4]
         movzx eax, BYTE PTR [eax]
         push eax
@@ -5453,17 +7846,17 @@ L322:
         cmp ebx, eax
         setne al
         movzx eax, al
-L324:
+L470:
         test eax, eax
-        jz L323
+        jz L469
         mov eax, DWORD PTR [ebp-4]
         push eax
         mov eax, 1
         pop ebx
         add eax, ebx
         mov DWORD PTR [ebp-4], eax
-        jmp L322
-L323:
+        jmp L468
+L469:
         mov eax, DWORD PTR [ebp-4]
         movzx eax, BYTE PTR [eax]
         push eax
@@ -5473,7 +7866,7 @@ L323:
         sete al
         movzx eax, al
         test eax, eax
-        jz L325
+        jz L471
         mov eax, DWORD PTR [ebp-4]
         push eax
         mov eax, 0
@@ -5485,8 +7878,8 @@ L323:
         pop ebx
         add eax, ebx
         mov DWORD PTR [ebp-4], eax
-L325:
-L320:
+L471:
+L466:
         mov eax, DWORD PTR [ebp-8]
         push eax
         call f_find
@@ -5500,8 +7893,8 @@ L320:
         sete al
         movzx eax, al
         test eax, eax
-        jz L327
-        mov eax, OFFSET s_104
+        jz L473
+        mov eax, OFFSET s_142
         push eax
         call f_say
         add esp, 4
@@ -5509,7 +7902,7 @@ L320:
         mov esp, ebp
         pop ebp
         ret
-L327:
+L473:
         mov eax, DWORD PTR [ebp-12]
         push eax
         mov eax, DWORD PTR [ebp-4]
@@ -5527,35 +7920,35 @@ L327:
 f_main:
         push ebp
         mov ebp, esp
-        mov eax, OFFSET s_105
+        mov eax, OFFSET s_143
         push eax
-        mov eax, OFFSET s_106
+        mov eax, OFFSET s_144
         push eax
-        mov eax, OFFSET s_107
+        mov eax, OFFSET s_145
         push eax
-        mov eax, OFFSET s_108
-        push eax
-        mov eax, 0
-        push eax
-        call f_put
-        add esp, 20
-        mov eax, OFFSET s_109
-        push eax
-        mov eax, OFFSET s_106
-        push eax
-        mov eax, OFFSET s_110
-        push eax
-        mov eax, OFFSET s_111
+        mov eax, OFFSET s_146
         push eax
         mov eax, 0
         push eax
         call f_put
         add esp, 20
-        mov eax, OFFSET s_112
+        mov eax, OFFSET s_147
         push eax
-        mov eax, OFFSET s_113
+        mov eax, OFFSET s_144
         push eax
-        mov eax, OFFSET s_114
+        mov eax, OFFSET s_148
+        push eax
+        mov eax, OFFSET s_149
+        push eax
+        mov eax, 0
+        push eax
+        call f_put
+        add esp, 20
+        mov eax, OFFSET s_150
+        push eax
+        mov eax, OFFSET s_151
+        push eax
+        mov eax, OFFSET s_152
         push eax
         mov eax, 0
         push eax
@@ -5563,11 +7956,11 @@ f_main:
         push eax
         call f_put
         add esp, 20
-        mov eax, OFFSET s_115
+        mov eax, OFFSET s_153
         push eax
-        mov eax, OFFSET s_113
+        mov eax, OFFSET s_151
         push eax
-        mov eax, OFFSET s_116
+        mov eax, OFFSET s_154
         push eax
         mov eax, 0
         push eax
@@ -5575,11 +7968,11 @@ f_main:
         push eax
         call f_put
         add esp, 20
-        mov eax, OFFSET s_117
+        mov eax, OFFSET s_155
         push eax
-        mov eax, OFFSET s_113
+        mov eax, OFFSET s_151
         push eax
-        mov eax, OFFSET s_118
+        mov eax, OFFSET s_156
         push eax
         mov eax, 0
         push eax
@@ -5587,11 +7980,11 @@ f_main:
         push eax
         call f_put
         add esp, 20
-        mov eax, OFFSET s_119
+        mov eax, OFFSET s_157
         push eax
-        mov eax, OFFSET s_113
+        mov eax, OFFSET s_151
         push eax
-        mov eax, OFFSET s_120
+        mov eax, OFFSET s_158
         push eax
         mov eax, 0
         push eax
@@ -5599,11 +7992,11 @@ f_main:
         push eax
         call f_put
         add esp, 20
-        mov eax, OFFSET s_121
+        mov eax, OFFSET s_159
         push eax
-        mov eax, OFFSET s_113
+        mov eax, OFFSET s_151
         push eax
-        mov eax, OFFSET s_122
+        mov eax, OFFSET s_160
         push eax
         mov eax, 0
         push eax
@@ -5611,11 +8004,11 @@ f_main:
         push eax
         call f_put
         add esp, 20
-        mov eax, OFFSET s_123
+        mov eax, OFFSET s_161
         push eax
-        mov eax, OFFSET s_113
+        mov eax, OFFSET s_151
         push eax
-        mov eax, OFFSET s_124
+        mov eax, OFFSET s_162
         push eax
         mov eax, 0
         push eax
@@ -5623,11 +8016,11 @@ f_main:
         push eax
         call f_put
         add esp, 20
-        mov eax, OFFSET s_125
+        mov eax, OFFSET s_163
         push eax
-        mov eax, OFFSET s_113
+        mov eax, OFFSET s_151
         push eax
-        mov eax, OFFSET s_126
+        mov eax, OFFSET s_164
         push eax
         mov eax, 0
         push eax
@@ -5635,11 +8028,11 @@ f_main:
         push eax
         call f_put
         add esp, 20
-        mov eax, OFFSET s_72
+        mov eax, OFFSET s_109
         push eax
-        mov eax, OFFSET s_113
+        mov eax, OFFSET s_151
         push eax
-        mov eax, OFFSET s_127
+        mov eax, OFFSET s_165
         push eax
         mov eax, 0
         push eax
@@ -5654,7 +8047,7 @@ f_main:
         push eax
         call f_tm_start
         add esp, 8
-        mov eax, OFFSET s_128
+        mov eax, OFFSET s_166
         push eax
         call f_puts
         add esp, 4
@@ -5662,7 +8055,7 @@ f_main:
         push eax
         call f_say
         add esp, 4
-        mov eax, OFFSET s_129
+        mov eax, OFFSET s_167
         push eax
         call f_puts
         add esp, 4
@@ -5671,11 +8064,11 @@ f_main:
         push eax
         call f_putn
         add esp, 4
-        mov eax, OFFSET s_130
+        mov eax, OFFSET s_168
         push eax
         call f_say
         add esp, 4
-        mov eax, OFFSET s_131
+        mov eax, OFFSET s_169
         push eax
         call f_puts
         add esp, 4
@@ -5684,13 +8077,13 @@ f_main:
         push eax
         call f_putn
         add esp, 4
-        mov eax, OFFSET s_132
+        mov eax, OFFSET s_170
         push eax
         call f_say
         add esp, 4
         call f_selftest
-L329:
-        mov eax, OFFSET s_133
+L475:
+        mov eax, OFFSET s_171
         push eax
         call f_puts
         add esp, 4
@@ -5703,12 +8096,12 @@ L329:
         sete al
         movzx eax, al
         test eax, eax
-        jz L331
-        jmp L330
-L331:
-        jmp L329
-L330:
-        mov eax, OFFSET s_134
+        jz L477
+        jmp L476
+L477:
+        jmp L475
+L476:
+        mov eax, OFFSET s_172
         push eax
         call f_say
         add esp, 4
@@ -5796,347 +8189,463 @@ s_23:
         .ascii "  the banks do not add up to the memory taken."
         .byte 0
 s_24:
-        .ascii ": an object with no socket (show it, or read its meta)."
+        .ascii "constant"
         .byte 0
 s_25:
-        .ascii "Hello from an object of NinuxOS on "
+        .ascii "input"
         .byte 0
 s_26:
-        .ascii "Primes below 100:"
+        .ascii "and"
         .byte 0
 s_27:
-        .ascii "Fibonacci:"
+        .ascii "or"
         .byte 0
 s_28:
-        .ascii "1 + 2 + ... + 100 = "
+        .ascii "xor"
         .byte 0
 s_29:
-        .ascii "Ten discs of Hanoi moved in "
+        .ascii "not"
         .byte 0
 s_30:
-        .ascii " moves."
+        .ascii "add"
         .byte 0
 s_31:
-        .ascii "functional objects"
+        .ascii "sub"
         .byte 0
 s_32:
-        .ascii "Its letters in order: ["
+        .ascii "less"
         .byte 0
 s_33:
-        .ascii "]"
+        .ascii "choose"
         .byte 0
 s_34:
-        .ascii "A word of this machine: "
+        .ascii "latch"
         .byte 0
 s_35:
-        .ascii " bits. 7 * -6 = "
+        .ascii "row and"
         .byte 0
 s_36:
-        .ascii ", 1 << 12 = "
+        .ascii "row or"
         .byte 0
 s_37:
-        .ascii ", 30000 >> 3 = "
+        .ascii "row xor"
         .byte 0
 s_38:
-        .ascii ", 30000 // 7 = "
+        .ascii "row not"
         .byte 0
 s_39:
-        .ascii ", 30000 % 7 = "
+        .ascii "?"
         .byte 0
 s_40:
-        .ascii ", 12 ^ 7 = "
+        .ascii "  "
         .byte 0
 s_41:
-        .ascii ", ~12 = "
+        .ascii " of "
         .byte 0
 s_42:
-        .ascii "This machine runs code only from where nothing can be written: no object can come later."
+        .ascii " and "
         .byte 0
 s_43:
-        .ascii "Trainman has no bank to give now."
+        .ascii " = "
         .byte 0
 s_44:
-        .ascii "An object that comes now is to lie at "
+        .ascii ": an object with no socket (show it, or read its meta)."
         .byte 0
 s_45:
-        .ascii "; "
+        .ascii "Hello from an object of NinuxOS on "
         .byte 0
 s_46:
-        .ascii " bytes are free."
+        .ascii "Primes below 100:"
         .byte 0
 s_47:
-        .ascii "Send the object: two hex letters a byte, a full stop after the last."
+        .ascii "Fibonacci:"
         .byte 0
 s_48:
-        .ascii "That was too short to be an object."
+        .ascii "1 + 2 + ... + 100 = "
         .byte 0
 s_49:
-        .ascii "Not taken: not an object made for this machine and the bank Trainman has for it (ask `room`), or the cabinet is full."
+        .ascii "Ten discs of Hanoi moved in "
         .byte 0
 s_50:
-        .ascii "Taken into the cabinet: "
+        .ascii " moves."
         .byte 0
 s_51:
-        .ascii ", "
+        .ascii "functional objects"
         .byte 0
 s_52:
-        .ascii " bytes."
+        .ascii "Its letters in order: ["
         .byte 0
 s_53:
-        .ascii "No such object in the cabinet."
+        .ascii "]"
         .byte 0
 s_54:
-        .ascii "That object is part of the seed itself: it does not leave."
+        .ascii "A word of this machine: "
         .byte 0
 s_55:
+        .ascii " bits. 7 * -6 = "
+        .byte 0
+s_56:
+        .ascii ", 1 << 12 = "
+        .byte 0
+s_57:
+        .ascii ", 30000 >> 3 = "
+        .byte 0
+s_58:
+        .ascii ", 30000 // 7 = "
+        .byte 0
+s_59:
+        .ascii ", 30000 % 7 = "
+        .byte 0
+s_60:
+        .ascii ", 12 ^ 7 = "
+        .byte 0
+s_61:
+        .ascii ", ~12 = "
+        .byte 0
+s_62:
+        .ascii "This machine runs code only from where nothing can be written: no object can come later."
+        .byte 0
+s_63:
+        .ascii "Trainman has no bank to give now."
+        .byte 0
+s_64:
+        .ascii "An object that comes now is to lie at "
+        .byte 0
+s_65:
+        .ascii "; "
+        .byte 0
+s_66:
+        .ascii " bytes are free."
+        .byte 0
+s_67:
+        .ascii "Send the object: two hex letters a byte, a full stop after the last."
+        .byte 0
+s_68:
+        .ascii "That was too short to be an object."
+        .byte 0
+s_69:
+        .ascii "Not taken: not an object made for this machine and the bank Trainman has for it (ask `room`), or the cabinet is full."
+        .byte 0
+s_70:
+        .ascii "Taken into the cabinet: "
+        .byte 0
+s_71:
+        .ascii ", "
+        .byte 0
+s_72:
+        .ascii " bytes."
+        .byte 0
+s_73:
+        .ascii "No such object in the cabinet."
+        .byte 0
+s_74:
+        .ascii "That object is part of the seed itself: it does not leave."
+        .byte 0
+s_75:
         .ascii "Gone from the cabinet; its bank is nobody"
         .byte 39
         .ascii "s again."
         .byte 0
-s_56:
+s_76:
         .ascii "Trainman has no memory to give on this machine."
         .byte 0
-s_57:
+s_77:
         .ascii "Three banks given: two to owner 7, one to owner 8."
         .byte 0
-s_58:
+s_78:
         .ascii "An address inside the second is owner "
         .byte 0
-s_59:
+s_79:
         .byte 39
         .ascii "s. The third is handed over: now owner "
         .byte 0
-s_60:
+s_80:
         .byte 39
         .ascii "s."
         .byte 0
-s_61:
+s_81:
         .ascii "Owner 7 asks for all there is: "
         .byte 0
-s_62:
+s_82:
         .ascii "refused - a passenger gets a share of what is left, not all."
         .byte 0
-s_63:
+s_83:
         .ascii "GIVEN - that is wrong."
         .byte 0
-s_64:
+s_84:
         .ascii "The call of owner 7 ends: "
         .byte 0
-s_65:
+s_85:
         .ascii " bank comes back."
         .byte 0
-s_66:
+s_86:
         .ascii "Now owner 7 writes past the end of his bank, and somebody writes into memory nobody has:"
         .byte 0
-s_67:
+s_87:
         .ascii " faults found."
         .byte 0
-s_68:
+s_88:
         .ascii "Set right, and owners 7 and 9 leave: "
         .byte 0
-s_69:
+s_89:
         .ascii " faults. The row now:"
         .byte 0
-s_70:
-        .ascii "  "
-        .byte 0
-s_71:
-        .ascii "Self-test: every program of the cabinet is called."
-        .byte 0
-s_72:
-        .ascii "echo"
-        .byte 0
-s_73:
-        .byte 0
-s_74:
-        .ascii "help"
-        .byte 0
-s_75:
-        .ascii "list            the objects of the cabinet"
-        .byte 0
-s_76:
-        .ascii "show NAME       the DATA of an object, if it is a text"
-        .byte 0
-s_77:
-        .ascii "meta NAME       its META"
-        .byte 0
-s_78:
-        .ascii "NAME [text]     the object called through its socket (also: run NAME)"
-        .byte 0
-s_79:
-        .ascii "selftest        every program called"
-        .byte 0
-s_80:
-        .ascii "room            where an object that comes later is to lie"
-        .byte 0
-s_81:
-        .ascii "load            an object taken from the serial line into the cabinet"
-        .byte 0
-s_82:
-        .ascii "drop NAME       an object that came later leaves; its bank is given back"
-        .byte 0
-s_83:
-        .ascii "banks           the whole memory, bank by bank: whose, what, until when"
-        .byte 0
-s_84:
-        .ascii "check           every bank looked at: heads, ends, and what nobody has"
-        .byte 0
-s_85:
-        .ascii "trainman        the conductor tried"
-        .byte 0
-s_86:
-        .ascii "off             the machine stops"
-        .byte 0
-s_87:
-        .ascii "list"
-        .byte 0
-s_88:
-        .ascii "selftest"
-        .byte 0
-s_89:
-        .ascii "off"
-        .byte 0
 s_90:
-        .ascii "room"
+        .ascii "Vatman has no memory to drive in on this machine."
         .byte 0
 s_91:
-        .ascii "load"
+        .ascii "A full adder written as a circuit - three inputs, five gates:"
         .byte 0
 s_92:
-        .ascii "drop"
+        .ascii "1 + 1 + 1: sum "
         .byte 0
 s_93:
-        .ascii "banks"
+        .ascii ", carry "
         .byte 0
 s_94:
-        .ascii "check"
+        .ascii "The same circuit with words in its inputs is as many adders as a word has bits: 12 and 10 give sums "
         .byte 0
 s_95:
-        .ascii " faults in the row of banks."
+        .ascii ", carries "
         .byte 0
 s_96:
-        .ascii "trainman"
+        .ascii "A latch and an adder in a loop, driven ten ticks, count by 3: "
         .byte 0
 s_97:
-        .ascii "show"
+        .ascii "Two rows of memory XORed into a third where they lie, by one element: "
         .byte 0
 s_98:
-        .ascii "meta"
+        .ascii " of 8 words right; the first is "
         .byte 0
 s_99:
-        .ascii "name:"
+        .ascii ", the last "
         .byte 0
 s_100:
-        .ascii "  type:"
+        .ascii "Three circuits that must not run:"
         .byte 0
 s_101:
-        .ascii "  what:"
+        .ascii "  a link that points past the row: "
         .byte 0
 s_102:
-        .ascii "That object has no text as DATA (it is a program: type its name)."
+        .ascii "refused."
         .byte 0
 s_103:
-        .ascii "run"
+        .ascii "DRIVEN - that is wrong."
         .byte 0
 s_104:
+        .ascii "  a loop that goes through no latch: "
+        .byte 0
+s_105:
+        .ascii "  a row that is another owner"
+        .byte 39
+        .ascii "s bank: "
+        .byte 0
+s_106:
+        .ascii "Owners 7 and 8 leave; the conductor finds "
+        .byte 0
+s_107:
+        .ascii " faults in the row of banks."
+        .byte 0
+s_108:
+        .ascii "Self-test: every program of the cabinet is called."
+        .byte 0
+s_109:
+        .ascii "echo"
+        .byte 0
+s_110:
+        .byte 0
+s_111:
+        .ascii "help"
+        .byte 0
+s_112:
+        .ascii "list            the objects of the cabinet"
+        .byte 0
+s_113:
+        .ascii "show NAME       the DATA of an object, if it is a text"
+        .byte 0
+s_114:
+        .ascii "meta NAME       its META"
+        .byte 0
+s_115:
+        .ascii "NAME [text]     the object called through its socket (also: run NAME)"
+        .byte 0
+s_116:
+        .ascii "selftest        every program called"
+        .byte 0
+s_117:
+        .ascii "room            where an object that comes later is to lie"
+        .byte 0
+s_118:
+        .ascii "load            an object taken from the serial line into the cabinet"
+        .byte 0
+s_119:
+        .ascii "drop NAME       an object that came later leaves; its bank is given back"
+        .byte 0
+s_120:
+        .ascii "banks           the whole memory, bank by bank: whose, what, until when"
+        .byte 0
+s_121:
+        .ascii "check           every bank looked at: heads, ends, and what nobody has"
+        .byte 0
+s_122:
+        .ascii "trainman        the conductor tried"
+        .byte 0
+s_123:
+        .ascii "vatman          the driver of circuits in memory tried"
+        .byte 0
+s_124:
+        .ascii "off             the machine stops"
+        .byte 0
+s_125:
+        .ascii "list"
+        .byte 0
+s_126:
+        .ascii "selftest"
+        .byte 0
+s_127:
+        .ascii "off"
+        .byte 0
+s_128:
+        .ascii "room"
+        .byte 0
+s_129:
+        .ascii "load"
+        .byte 0
+s_130:
+        .ascii "drop"
+        .byte 0
+s_131:
+        .ascii "banks"
+        .byte 0
+s_132:
+        .ascii "check"
+        .byte 0
+s_133:
+        .ascii "trainman"
+        .byte 0
+s_134:
+        .ascii "vatman"
+        .byte 0
+s_135:
+        .ascii "show"
+        .byte 0
+s_136:
+        .ascii "meta"
+        .byte 0
+s_137:
+        .ascii "name:"
+        .byte 0
+s_138:
+        .ascii "  type:"
+        .byte 0
+s_139:
+        .ascii "  what:"
+        .byte 0
+s_140:
+        .ascii "That object has no text as DATA (it is a program: type its name)."
+        .byte 0
+s_141:
+        .ascii "run"
+        .byte 0
+s_142:
         .ascii "Not a word of the shell and not an object of the cabinet ("
         .byte 39
         .ascii "help"
         .byte 39
         .ascii " lists the words)."
         .byte 0
-s_105:
+s_143:
         .ascii "readme"
         .byte 0
-s_106:
+s_144:
         .ascii "text"
         .byte 0
-s_107:
+s_145:
         .ascii "what this is"
         .byte 0
-s_108:
+s_146:
         .ascii "The seed of NinuxOS: a cabinet of objects and a shell, from one source, on this machine."
         .byte 0
-s_109:
+s_147:
         .ascii "rules"
         .byte 0
-s_110:
+s_148:
         .ascii "the rules of the system"
         .byte 0
-s_111:
+s_149:
         .ascii "Objects, not files. Open by presumption. Nothing between the user and what the machine can do."
         .byte 0
-s_112:
+s_150:
         .ascii "hello"
         .byte 0
-s_113:
+s_151:
         .ascii "app"
         .byte 0
-s_114:
+s_152:
         .ascii "a greeting"
         .byte 0
-s_115:
+s_153:
         .ascii "primes"
         .byte 0
-s_116:
+s_154:
         .ascii "the primes below 100"
         .byte 0
-s_117:
+s_155:
         .ascii "fib"
         .byte 0
-s_118:
+s_156:
         .ascii "23 numbers of Fibonacci"
         .byte 0
-s_119:
+s_157:
         .ascii "total"
         .byte 0
-s_120:
+s_158:
         .ascii "1 + 2 + ... + 100"
         .byte 0
-s_121:
+s_159:
         .ascii "hanoi"
         .byte 0
-s_122:
+s_160:
         .ascii "ten discs moved, the moves counted"
         .byte 0
-s_123:
+s_161:
         .ascii "sort"
         .byte 0
-s_124:
+s_162:
         .ascii "the letters of a text put in order"
         .byte 0
-s_125:
+s_163:
         .ascii "bits"
         .byte 0
-s_126:
+s_164:
         .ascii "the word of this machine and its arithmetic"
         .byte 0
-s_127:
+s_165:
         .ascii "what was typed, said back"
         .byte 0
-s_128:
-        .ascii "NinuxOS seed 0.3 - Functional Objects (DATA + META + SOCKETS) on "
+s_166:
+        .ascii "NinuxOS seed 0.4 - Functional Objects (DATA + META + SOCKETS) on "
         .byte 0
-s_129:
+s_167:
         .ascii "Cabinet: "
         .byte 0
-s_130:
+s_168:
         .ascii " objects. Type "
         .byte 39
         .ascii "help"
         .byte 39
         .ascii "."
         .byte 0
-s_131:
+s_169:
         .ascii "Trainman holds "
         .byte 0
-s_132:
+s_170:
         .ascii " bytes of memory: every one of them lies in a bank."
         .byte 0
-s_133:
+s_171:
         .ascii "ninux> "
         .byte 0
-s_134:
+s_172:
         .ascii "The machine stops."
         .byte 0
 load_end:
@@ -6150,6 +8659,7 @@ b_HEADBUF: .skip 80
 g_TM_FROM: .skip 4
 g_TM_BYTES: .skip 4
 g_TM_FAULTS: .skip 4
+g_VT_REFUSED: .skip 4
 g_COUNT: .skip 4
 g_MOVES: .skip 4
 g_OWNER: .skip 4

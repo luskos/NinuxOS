@@ -22,7 +22,7 @@ import py2many                          # noqa: E402
 from many import front, targets         # noqa: E402
 
 TYPED = ['help', 'list', 'show readme', 'meta hanoi', 'fib', 'run sort ninuxos', 'echo one two  three', 'show fib',
-         'nosuch', '', 'bits', 'trainman', 'banks', 'check', 'off']
+         'nosuch', '', 'bits', 'trainman', 'vatman', 'banks', 'check', 'off']
 QEMU_DIRS = (os.environ.get('QEMU_DIR', ''), r'C:\Program Files\qemu', r'C:\msys64\mingw64\bin')
 
 

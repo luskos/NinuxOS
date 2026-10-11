@@ -3406,13 +3406,2259 @@ L139:
         daddiu $sp, $sp, 16
         jr $ra
         nop
+f_vt_at:
+        daddiu $sp, $sp, -16
+        move $t0, $ra
+        sd $t0, 8($sp)
+        sd $fp, 0($sp)
+        move $fp, $sp
+        ld $v0, 24($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 3
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        ld $v0, 16($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 5
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        dmult $v1, $v0
+        mflo $v0
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        daddu $v0, $v1, $v0
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 8
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        dmult $v1, $v0
+        mflo $v0
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        daddu $v0, $v1, $v0
+        move $sp, $fp
+        ld $fp, 0($sp)
+        ld $t0, 8($sp)
+        move $ra, $t0
+        daddiu $sp, $sp, 16
+        jr $ra
+        nop
+        li $v0, 0
+        move $sp, $fp
+        ld $fp, 0($sp)
+        ld $t0, 8($sp)
+        move $ra, $t0
+        daddiu $sp, $sp, 16
+        jr $ra
+        nop
+f_vt_new:
+        daddiu $sp, $sp, -16
+        move $t0, $ra
+        sd $t0, 8($sp)
+        sd $fp, 0($sp)
+        move $fp, $sp
+        daddiu $sp, $sp, -8
+        ld $v0, 24($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 3
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        ld $v0, 16($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 5
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        dmult $v1, $v0
+        mflo $v0
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        daddu $v0, $v1, $v0
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 8
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        dmult $v1, $v0
+        mflo $v0
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 2
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 3
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 0
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_tm_give
+        nop
+        daddiu $sp, $sp, 40
+        sd $v0, -8($fp)
+        ld $v0, -8($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 0
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        xor $v0, $v1, $v0
+        sltiu $v0, $v0, 1
+        beqz $v0, L141
+        nop
+        li $v0, 0
+        move $sp, $fp
+        ld $fp, 0($sp)
+        ld $t0, 8($sp)
+        move $ra, $t0
+        daddiu $sp, $sp, 16
+        jr $ra
+        nop
+L141:
+        ld $v0, -8($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 31574
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        sd $v0, 0($v1)
+        ld $v0, -8($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 8
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        daddu $v0, $v1, $v0
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        ld $v0, 16($fp)
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        sd $v0, 0($v1)
+        ld $v0, -8($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 16
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        daddu $v0, $v1, $v0
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 0
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        sd $v0, 0($v1)
+        ld $v0, -8($fp)
+        move $sp, $fp
+        ld $fp, 0($sp)
+        ld $t0, 8($sp)
+        move $ra, $t0
+        daddiu $sp, $sp, 16
+        jr $ra
+        nop
+        li $v0, 0
+        move $sp, $fp
+        ld $fp, 0($sp)
+        ld $t0, 8($sp)
+        move $ra, $t0
+        daddiu $sp, $sp, 16
+        jr $ra
+        nop
+f_vt_set:
+        daddiu $sp, $sp, -16
+        move $t0, $ra
+        sd $t0, 8($sp)
+        sd $fp, 0($sp)
+        move $fp, $sp
+        daddiu $sp, $sp, -8
+        ld $v0, 48($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        ld $v0, 40($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_vt_at
+        nop
+        daddiu $sp, $sp, 16
+        sd $v0, -8($fp)
+        ld $v0, -8($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        ld $v0, 32($fp)
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        sd $v0, 0($v1)
+        ld $v0, -8($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 8
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        daddu $v0, $v1, $v0
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        ld $v0, 24($fp)
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        sd $v0, 0($v1)
+        ld $v0, -8($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 16
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        daddu $v0, $v1, $v0
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        ld $v0, 16($fp)
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        sd $v0, 0($v1)
+        ld $v0, 40($fp)
+        move $sp, $fp
+        ld $fp, 0($sp)
+        ld $t0, 8($sp)
+        move $ra, $t0
+        daddiu $sp, $sp, 16
+        jr $ra
+        nop
+        li $v0, 0
+        move $sp, $fp
+        ld $fp, 0($sp)
+        ld $t0, 8($sp)
+        move $ra, $t0
+        daddiu $sp, $sp, 16
+        jr $ra
+        nop
+f_vt_put:
+        daddiu $sp, $sp, -16
+        move $t0, $ra
+        sd $t0, 8($sp)
+        sd $fp, 0($sp)
+        move $fp, $sp
+        ld $v0, 32($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        ld $v0, 24($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_vt_at
+        nop
+        daddiu $sp, $sp, 16
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 24
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        daddu $v0, $v1, $v0
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        ld $v0, 16($fp)
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        sd $v0, 0($v1)
+        li $v0, 0
+        move $sp, $fp
+        ld $fp, 0($sp)
+        ld $t0, 8($sp)
+        move $ra, $t0
+        daddiu $sp, $sp, 16
+        jr $ra
+        nop
+        li $v0, 0
+        move $sp, $fp
+        ld $fp, 0($sp)
+        ld $t0, 8($sp)
+        move $ra, $t0
+        daddiu $sp, $sp, 16
+        jr $ra
+        nop
+f_vt_get:
+        daddiu $sp, $sp, -16
+        move $t0, $ra
+        sd $t0, 8($sp)
+        sd $fp, 0($sp)
+        move $fp, $sp
+        ld $v0, 24($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        ld $v0, 16($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_vt_at
+        nop
+        daddiu $sp, $sp, 16
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 24
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        daddu $v0, $v1, $v0
+        ld $v0, 0($v0)
+        move $sp, $fp
+        ld $fp, 0($sp)
+        ld $t0, 8($sp)
+        move $ra, $t0
+        daddiu $sp, $sp, 16
+        jr $ra
+        nop
+        li $v0, 0
+        move $sp, $fp
+        ld $fp, 0($sp)
+        ld $t0, 8($sp)
+        move $ra, $t0
+        daddiu $sp, $sp, 16
+        jr $ra
+        nop
+f_vt_row:
+        daddiu $sp, $sp, -16
+        move $t0, $ra
+        sd $t0, 8($sp)
+        sd $fp, 0($sp)
+        move $fp, $sp
+        daddiu $sp, $sp, -16
+        ld $v0, 32($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        ld $v0, 24($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_vt_get
+        nop
+        daddiu $sp, $sp, 16
+        sd $v0, -8($fp)
+        ld $v0, -8($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 0
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        xor $v0, $v1, $v0
+        sltiu $v0, $v0, 1
+        bnez $v0, L145
+        nop
+        ld $v0, -8($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_tm_whose
+        nop
+        daddiu $sp, $sp, 8
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        ld $v0, 16($fp)
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        xor $v0, $v1, $v0
+        sltu $v0, $zero, $v0
+L145:
+        beqz $v0, L143
+        nop
+        li $v0, 0
+        move $sp, $fp
+        ld $fp, 0($sp)
+        ld $t0, 8($sp)
+        move $ra, $t0
+        daddiu $sp, $sp, 16
+        jr $ra
+        nop
+L143:
+        ld $v0, -8($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_tm_find
+        nop
+        daddiu $sp, $sp, 8
+        sd $v0, -16($fp)
+        ld $v0, -16($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 0
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        xor $v0, $v1, $v0
+        sltiu $v0, $v0, 1
+        bnez $v0, L148
+        nop
+        ld $v0, -16($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_tm_inside
+        nop
+        daddiu $sp, $sp, 8
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        ld $v0, -8($fp)
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        xor $v0, $v1, $v0
+        sltu $v0, $zero, $v0
+L148:
+        beqz $v0, L146
+        nop
+        li $v0, 0
+        move $sp, $fp
+        ld $fp, 0($sp)
+        ld $t0, 8($sp)
+        move $ra, $t0
+        daddiu $sp, $sp, 16
+        jr $ra
+        nop
+L146:
+        ld $v0, -16($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_tm_holds
+        nop
+        daddiu $sp, $sp, 8
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 8
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        ddiv $zero, $v1, $v0
+        mflo $v0
+        move $sp, $fp
+        ld $fp, 0($sp)
+        ld $t0, 8($sp)
+        move $ra, $t0
+        daddiu $sp, $sp, 16
+        jr $ra
+        nop
+        li $v0, 0
+        move $sp, $fp
+        ld $fp, 0($sp)
+        ld $t0, 8($sp)
+        move $ra, $t0
+        daddiu $sp, $sp, 16
+        jr $ra
+        nop
+f_vt_check:
+        daddiu $sp, $sp, -16
+        move $t0, $ra
+        sd $t0, 8($sp)
+        sd $fp, 0($sp)
+        move $fp, $sp
+        daddiu $sp, $sp, -80
+        ld $v0, 16($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_tm_whose
+        nop
+        daddiu $sp, $sp, 8
+        sd $v0, -8($fp)
+        ld $v0, 16($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_tm_find
+        nop
+        daddiu $sp, $sp, 8
+        sd $v0, -16($fp)
+        ld $v0, -8($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 1
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        slt $v0, $v1, $v0
+        bnez $v0, L151
+        nop
+        ld $v0, -16($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 0
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        xor $v0, $v1, $v0
+        sltiu $v0, $v0, 1
+        bnez $v0, L151
+        nop
+        ld $v0, -16($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_tm_inside
+        nop
+        daddiu $sp, $sp, 8
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        ld $v0, 16($fp)
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        xor $v0, $v1, $v0
+        sltu $v0, $zero, $v0
+        bnez $v0, L151
+        nop
+        ld $v0, 16($fp)
+        ld $v0, 0($v0)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 31574
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        xor $v0, $v1, $v0
+        sltu $v0, $zero, $v0
+L151:
+        beqz $v0, L149
+        nop
+        li $v0, -1
+        move $sp, $fp
+        ld $fp, 0($sp)
+        ld $t0, 8($sp)
+        move $ra, $t0
+        daddiu $sp, $sp, 16
+        jr $ra
+        nop
+L149:
+        ld $v0, 16($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 8
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        daddu $v0, $v1, $v0
+        ld $v0, 0($v0)
+        sd $v0, -24($fp)
+        ld $v0, -24($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 1
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        slt $v0, $v1, $v0
+        bnez $v0, L154
+        nop
+        li $v0, 3
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        ld $v0, -24($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 5
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        dmult $v1, $v0
+        mflo $v0
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        daddu $v0, $v1, $v0
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 8
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        dmult $v1, $v0
+        mflo $v0
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        ld $v0, -16($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_tm_holds
+        nop
+        daddiu $sp, $sp, 8
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        slt $v0, $v0, $v1
+L154:
+        beqz $v0, L152
+        nop
+        li $v0, -1
+        move $sp, $fp
+        ld $fp, 0($sp)
+        ld $t0, 8($sp)
+        move $ra, $t0
+        daddiu $sp, $sp, 16
+        jr $ra
+        nop
+L152:
+        li $v0, 0
+        sd $v0, -32($fp)
+        ld $v0, -24($fp)
+        sd $v0, -80($fp)
+L155:
+        ld $v0, -32($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        ld $v0, -80($fp)
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        slt $v0, $v1, $v0
+        beqz $v0, L157
+        nop
+        ld $v0, 16($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        ld $v0, -32($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_vt_at
+        nop
+        daddiu $sp, $sp, 16
+        sd $v0, -40($fp)
+        ld $v0, -40($fp)
+        ld $v0, 0($v0)
+        sd $v0, -48($fp)
+        ld $v0, -40($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 8
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        daddu $v0, $v1, $v0
+        ld $v0, 0($v0)
+        sd $v0, -56($fp)
+        ld $v0, -40($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 16
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        daddu $v0, $v1, $v0
+        ld $v0, 0($v0)
+        sd $v0, -64($fp)
+        ld $v0, -48($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 0
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        slt $v0, $v1, $v0
+        bnez $v0, L160
+        nop
+        ld $v0, -48($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 15
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        slt $v0, $v1, $v0
+        xori $v0, $v0, 1
+L160:
+        beqz $v0, L158
+        nop
+        ld $v0, -32($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 1
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        daddu $v0, $v1, $v0
+        move $sp, $fp
+        ld $fp, 0($sp)
+        ld $t0, 8($sp)
+        move $ra, $t0
+        daddiu $sp, $sp, 16
+        jr $ra
+        nop
+L158:
+        ld $v0, -48($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 2
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        slt $v0, $v1, $v0
+        xori $v0, $v0, 1
+        beqz $v0, L161
+        nop
+        ld $v0, -56($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 0
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        slt $v0, $v1, $v0
+        bnez $v0, L165
+        nop
+        ld $v0, -56($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        ld $v0, -24($fp)
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        slt $v0, $v1, $v0
+        xori $v0, $v0, 1
+        bnez $v0, L165
+        nop
+        ld $v0, -64($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 0
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        slt $v0, $v1, $v0
+        bnez $v0, L165
+        nop
+        ld $v0, -64($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        ld $v0, -24($fp)
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        slt $v0, $v1, $v0
+        xori $v0, $v0, 1
+L165:
+        beqz $v0, L163
+        nop
+        ld $v0, -32($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 1
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        daddu $v0, $v1, $v0
+        move $sp, $fp
+        ld $fp, 0($sp)
+        ld $t0, 8($sp)
+        move $ra, $t0
+        daddiu $sp, $sp, 16
+        jr $ra
+        nop
+L163:
+        ld $v0, -48($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 10
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        xor $v0, $v1, $v0
+        sltu $v0, $zero, $v0
+        beqz $v0, L168
+        nop
+        ld $v0, -56($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        ld $v0, -32($fp)
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        slt $v0, $v1, $v0
+        xori $v0, $v0, 1
+        bnez $v0, L169
+        nop
+        ld $v0, -64($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        ld $v0, -32($fp)
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        slt $v0, $v1, $v0
+        xori $v0, $v0, 1
+L169:
+L168:
+        beqz $v0, L166
+        nop
+        ld $v0, -32($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 1
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        daddu $v0, $v1, $v0
+        move $sp, $fp
+        ld $fp, 0($sp)
+        ld $t0, 8($sp)
+        move $ra, $t0
+        daddiu $sp, $sp, 16
+        jr $ra
+        nop
+L166:
+L161:
+        ld $v0, -48($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 11
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        slt $v0, $v1, $v0
+        xori $v0, $v0, 1
+        beqz $v0, L170
+        nop
+        ld $v0, 16($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        ld $v0, -32($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        ld $v0, -8($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_vt_row
+        nop
+        daddiu $sp, $sp, 24
+        sd $v0, -72($fp)
+        ld $v0, -72($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 0
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        xor $v0, $v1, $v0
+        sltiu $v0, $v0, 1
+        bnez $v0, L174
+        nop
+        ld $v0, 16($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        ld $v0, -56($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        ld $v0, -8($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_vt_row
+        nop
+        daddiu $sp, $sp, 24
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        ld $v0, -72($fp)
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        slt $v0, $v1, $v0
+L174:
+        beqz $v0, L172
+        nop
+        ld $v0, -32($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 1
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        daddu $v0, $v1, $v0
+        move $sp, $fp
+        ld $fp, 0($sp)
+        ld $t0, 8($sp)
+        move $ra, $t0
+        daddiu $sp, $sp, 16
+        jr $ra
+        nop
+L172:
+        ld $v0, -48($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 14
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        xor $v0, $v1, $v0
+        sltu $v0, $zero, $v0
+        beqz $v0, L177
+        nop
+        ld $v0, 16($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        ld $v0, -64($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        ld $v0, -8($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_vt_row
+        nop
+        daddiu $sp, $sp, 24
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        ld $v0, -72($fp)
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        slt $v0, $v1, $v0
+L177:
+        beqz $v0, L175
+        nop
+        ld $v0, -32($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 1
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        daddu $v0, $v1, $v0
+        move $sp, $fp
+        ld $fp, 0($sp)
+        ld $t0, 8($sp)
+        move $ra, $t0
+        daddiu $sp, $sp, 16
+        jr $ra
+        nop
+L175:
+L170:
+L156:
+        ld $v0, -32($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 1
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        daddu $v0, $v1, $v0
+        sd $v0, -32($fp)
+        j L155
+        nop
+L157:
+        li $v0, 0
+        move $sp, $fp
+        ld $fp, 0($sp)
+        ld $t0, 8($sp)
+        move $ra, $t0
+        daddiu $sp, $sp, 16
+        jr $ra
+        nop
+        li $v0, 0
+        move $sp, $fp
+        ld $fp, 0($sp)
+        ld $t0, 8($sp)
+        move $ra, $t0
+        daddiu $sp, $sp, 16
+        jr $ra
+        nop
+f_vt_work:
+        daddiu $sp, $sp, -16
+        move $t0, $ra
+        sd $t0, 8($sp)
+        sd $fp, 0($sp)
+        move $fp, $sp
+        daddiu $sp, $sp, -80
+        ld $v0, 32($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        ld $v0, 24($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_vt_at
+        nop
+        daddiu $sp, $sp, 16
+        sd $v0, -8($fp)
+        ld $v0, -8($fp)
+        ld $v0, 0($v0)
+        sd $v0, -16($fp)
+        ld $v0, -16($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 2
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        slt $v0, $v1, $v0
+        beqz $v0, L178
+        nop
+        li $v0, 0
+        move $sp, $fp
+        ld $fp, 0($sp)
+        ld $t0, 8($sp)
+        move $ra, $t0
+        daddiu $sp, $sp, 16
+        jr $ra
+        nop
+L178:
+        ld $v0, -16($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 10
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        xor $v0, $v1, $v0
+        sltiu $v0, $v0, 1
+        beqz $v0, L180
+        nop
+        li $v0, 0
+        move $sp, $fp
+        ld $fp, 0($sp)
+        ld $t0, 8($sp)
+        move $ra, $t0
+        daddiu $sp, $sp, 16
+        jr $ra
+        nop
+L180:
+        ld $v0, 32($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        ld $v0, -8($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 8
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        daddu $v0, $v1, $v0
+        ld $v0, 0($v0)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_vt_get
+        nop
+        daddiu $sp, $sp, 16
+        sd $v0, -24($fp)
+        ld $v0, 32($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        ld $v0, -8($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 16
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        daddu $v0, $v1, $v0
+        ld $v0, 0($v0)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_vt_get
+        nop
+        daddiu $sp, $sp, 16
+        sd $v0, -32($fp)
+        ld $v0, -16($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 11
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        slt $v0, $v1, $v0
+        xori $v0, $v0, 1
+        beqz $v0, L182
+        nop
+        ld $v0, -8($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 24
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        daddu $v0, $v1, $v0
+        ld $v0, 0($v0)
+        sd $v0, -48($fp)
+        li $v0, 0
+        sd $v0, -56($fp)
+        ld $v0, 32($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        ld $v0, 24($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        ld $v0, 16($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_vt_row
+        nop
+        daddiu $sp, $sp, 24
+        sd $v0, -80($fp)
+L184:
+        ld $v0, -56($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        ld $v0, -80($fp)
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        slt $v0, $v1, $v0
+        beqz $v0, L186
+        nop
+        ld $v0, -24($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        ld $v0, -56($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 8
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        dmult $v1, $v0
+        mflo $v0
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        daddu $v0, $v1, $v0
+        ld $v0, 0($v0)
+        sd $v0, -64($fp)
+        ld $v0, -16($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 14
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        xor $v0, $v1, $v0
+        sltiu $v0, $v0, 1
+        beqz $v0, L187
+        nop
+        ld $v0, -64($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, -1
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        xor $v0, $v1, $v0
+        sd $v0, -64($fp)
+        j L188
+        nop
+L187:
+        ld $v0, -32($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        ld $v0, -56($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 8
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        dmult $v1, $v0
+        mflo $v0
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        daddu $v0, $v1, $v0
+        ld $v0, 0($v0)
+        sd $v0, -72($fp)
+        ld $v0, -16($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 11
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        xor $v0, $v1, $v0
+        sltiu $v0, $v0, 1
+        beqz $v0, L189
+        nop
+        ld $v0, -64($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        ld $v0, -72($fp)
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        and $v0, $v1, $v0
+        sd $v0, -64($fp)
+        j L190
+        nop
+L189:
+        ld $v0, -16($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 12
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        xor $v0, $v1, $v0
+        sltiu $v0, $v0, 1
+        beqz $v0, L191
+        nop
+        ld $v0, -64($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        ld $v0, -72($fp)
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        or $v0, $v1, $v0
+        sd $v0, -64($fp)
+        j L192
+        nop
+L191:
+        ld $v0, -64($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        ld $v0, -72($fp)
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        xor $v0, $v1, $v0
+        sd $v0, -64($fp)
+L192:
+L190:
+L188:
+        ld $v0, -48($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        ld $v0, -56($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 8
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        dmult $v1, $v0
+        mflo $v0
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        daddu $v0, $v1, $v0
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        ld $v0, -64($fp)
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        sd $v0, 0($v1)
+L185:
+        ld $v0, -56($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 1
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        daddu $v0, $v1, $v0
+        sd $v0, -56($fp)
+        j L184
+        nop
+L186:
+        li $v0, 0
+        move $sp, $fp
+        ld $fp, 0($sp)
+        ld $t0, 8($sp)
+        move $ra, $t0
+        daddiu $sp, $sp, 16
+        jr $ra
+        nop
+L182:
+        li $v0, 0
+        sd $v0, -40($fp)
+        ld $v0, -16($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 2
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        xor $v0, $v1, $v0
+        sltiu $v0, $v0, 1
+        beqz $v0, L193
+        nop
+        ld $v0, -24($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        ld $v0, -32($fp)
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        and $v0, $v1, $v0
+        sd $v0, -40($fp)
+        j L194
+        nop
+L193:
+        ld $v0, -16($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 3
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        xor $v0, $v1, $v0
+        sltiu $v0, $v0, 1
+        beqz $v0, L195
+        nop
+        ld $v0, -24($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        ld $v0, -32($fp)
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        or $v0, $v1, $v0
+        sd $v0, -40($fp)
+        j L196
+        nop
+L195:
+        ld $v0, -16($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 4
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        xor $v0, $v1, $v0
+        sltiu $v0, $v0, 1
+        beqz $v0, L197
+        nop
+        ld $v0, -24($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        ld $v0, -32($fp)
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        xor $v0, $v1, $v0
+        sd $v0, -40($fp)
+        j L198
+        nop
+L197:
+        ld $v0, -16($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 5
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        xor $v0, $v1, $v0
+        sltiu $v0, $v0, 1
+        beqz $v0, L199
+        nop
+        ld $v0, -24($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, -1
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        xor $v0, $v1, $v0
+        sd $v0, -40($fp)
+        j L200
+        nop
+L199:
+        ld $v0, -16($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 6
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        xor $v0, $v1, $v0
+        sltiu $v0, $v0, 1
+        beqz $v0, L201
+        nop
+        ld $v0, -24($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        ld $v0, -32($fp)
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        daddu $v0, $v1, $v0
+        sd $v0, -40($fp)
+        j L202
+        nop
+L201:
+        ld $v0, -16($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 7
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        xor $v0, $v1, $v0
+        sltiu $v0, $v0, 1
+        beqz $v0, L203
+        nop
+        ld $v0, -24($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        ld $v0, -32($fp)
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        dsubu $v0, $v1, $v0
+        sd $v0, -40($fp)
+        j L204
+        nop
+L203:
+        ld $v0, -16($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 8
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        xor $v0, $v1, $v0
+        sltiu $v0, $v0, 1
+        beqz $v0, L205
+        nop
+        ld $v0, -24($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        ld $v0, -32($fp)
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        slt $v0, $v1, $v0
+        beqz $v0, L207
+        nop
+        li $v0, 1
+        sd $v0, -40($fp)
+L207:
+        j L206
+        nop
+L205:
+        ld $v0, -8($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 24
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        daddu $v0, $v1, $v0
+        ld $v0, 0($v0)
+        sd $v0, -40($fp)
+        ld $v0, -24($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 0
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        xor $v0, $v1, $v0
+        sltu $v0, $zero, $v0
+        beqz $v0, L209
+        nop
+        ld $v0, -32($fp)
+        sd $v0, -40($fp)
+L209:
+L206:
+L204:
+L202:
+L200:
+L198:
+L196:
+L194:
+        ld $v0, -8($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 24
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        daddu $v0, $v1, $v0
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        ld $v0, -40($fp)
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        sd $v0, 0($v1)
+        li $v0, 0
+        move $sp, $fp
+        ld $fp, 0($sp)
+        ld $t0, 8($sp)
+        move $ra, $t0
+        daddiu $sp, $sp, 16
+        jr $ra
+        nop
+        li $v0, 0
+        move $sp, $fp
+        ld $fp, 0($sp)
+        ld $t0, 8($sp)
+        move $ra, $t0
+        daddiu $sp, $sp, 16
+        jr $ra
+        nop
+f_vt_run:
+        daddiu $sp, $sp, -16
+        move $t0, $ra
+        sd $t0, 8($sp)
+        sd $fp, 0($sp)
+        move $fp, $sp
+        daddiu $sp, $sp, -72
+        ld $v0, 24($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_vt_check
+        nop
+        daddiu $sp, $sp, 8
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 0
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        xor $v0, $v1, $v0
+        sltu $v0, $zero, $v0
+        beqz $v0, L211
+        nop
+        la $t0, g_VT_REFUSED
+        
+        ld $v0, 0($t0)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 1
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        daddu $v0, $v1, $v0
+        la $t0, g_VT_REFUSED
+        
+        sd $v0, 0($t0)
+        li $v0, 0
+        move $sp, $fp
+        ld $fp, 0($sp)
+        ld $t0, 8($sp)
+        move $ra, $t0
+        daddiu $sp, $sp, 16
+        jr $ra
+        nop
+L211:
+        ld $v0, 24($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_tm_whose
+        nop
+        daddiu $sp, $sp, 8
+        sd $v0, -8($fp)
+        ld $v0, 24($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 8
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        daddu $v0, $v1, $v0
+        ld $v0, 0($v0)
+        sd $v0, -16($fp)
+        li $v0, 0
+        sd $v0, -24($fp)
+        ld $v0, 16($fp)
+        sd $v0, -48($fp)
+L213:
+        ld $v0, -24($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        ld $v0, -48($fp)
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        slt $v0, $v1, $v0
+        beqz $v0, L215
+        nop
+        li $v0, 0
+        sd $v0, -32($fp)
+        ld $v0, -16($fp)
+        sd $v0, -56($fp)
+L216:
+        ld $v0, -32($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        ld $v0, -56($fp)
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        slt $v0, $v1, $v0
+        beqz $v0, L218
+        nop
+        ld $v0, 24($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        ld $v0, -32($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        ld $v0, -8($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_vt_work
+        nop
+        daddiu $sp, $sp, 24
+L217:
+        ld $v0, -32($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 1
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        daddu $v0, $v1, $v0
+        sd $v0, -32($fp)
+        j L216
+        nop
+L218:
+        li $v0, 0
+        sd $v0, -32($fp)
+        ld $v0, -16($fp)
+        sd $v0, -64($fp)
+L219:
+        ld $v0, -32($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        ld $v0, -64($fp)
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        slt $v0, $v1, $v0
+        beqz $v0, L221
+        nop
+        ld $v0, 24($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        ld $v0, -32($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_vt_at
+        nop
+        daddiu $sp, $sp, 16
+        sd $v0, -40($fp)
+        ld $v0, -40($fp)
+        ld $v0, 0($v0)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 10
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        xor $v0, $v1, $v0
+        sltiu $v0, $v0, 1
+        beqz $v0, L222
+        nop
+        ld $v0, -40($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 32
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        daddu $v0, $v1, $v0
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        ld $v0, 24($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        ld $v0, -40($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 8
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        daddu $v0, $v1, $v0
+        ld $v0, 0($v0)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_vt_get
+        nop
+        daddiu $sp, $sp, 16
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        sd $v0, 0($v1)
+L222:
+L220:
+        ld $v0, -32($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 1
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        daddu $v0, $v1, $v0
+        sd $v0, -32($fp)
+        j L219
+        nop
+L221:
+        li $v0, 0
+        sd $v0, -32($fp)
+        ld $v0, -16($fp)
+        sd $v0, -72($fp)
+L224:
+        ld $v0, -32($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        ld $v0, -72($fp)
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        slt $v0, $v1, $v0
+        beqz $v0, L226
+        nop
+        ld $v0, 24($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        ld $v0, -32($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_vt_at
+        nop
+        daddiu $sp, $sp, 16
+        sd $v0, -40($fp)
+        ld $v0, -40($fp)
+        ld $v0, 0($v0)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 10
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        xor $v0, $v1, $v0
+        sltiu $v0, $v0, 1
+        beqz $v0, L227
+        nop
+        ld $v0, -40($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 24
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        daddu $v0, $v1, $v0
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        ld $v0, -40($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 32
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        daddu $v0, $v1, $v0
+        ld $v0, 0($v0)
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        sd $v0, 0($v1)
+L227:
+L225:
+        ld $v0, -32($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 1
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        daddu $v0, $v1, $v0
+        sd $v0, -32($fp)
+        j L224
+        nop
+L226:
+        ld $v0, 24($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 16
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        daddu $v0, $v1, $v0
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        ld $v0, 24($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 16
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        daddu $v0, $v1, $v0
+        ld $v0, 0($v0)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 1
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        daddu $v0, $v1, $v0
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        sd $v0, 0($v1)
+L214:
+        ld $v0, -24($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 1
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        daddu $v0, $v1, $v0
+        sd $v0, -24($fp)
+        j L213
+        nop
+L215:
+        li $v0, 1
+        move $sp, $fp
+        ld $fp, 0($sp)
+        ld $t0, 8($sp)
+        move $ra, $t0
+        daddiu $sp, $sp, 16
+        jr $ra
+        nop
+        li $v0, 0
+        move $sp, $fp
+        ld $fp, 0($sp)
+        ld $t0, 8($sp)
+        move $ra, $t0
+        daddiu $sp, $sp, 16
+        jr $ra
+        nop
+f_vt_name:
+        daddiu $sp, $sp, -16
+        move $t0, $ra
+        sd $t0, 8($sp)
+        sd $fp, 0($sp)
+        move $fp, $sp
+        ld $v0, 16($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 0
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        xor $v0, $v1, $v0
+        sltiu $v0, $v0, 1
+        beqz $v0, L229
+        nop
+        la $v0, s_24
+        
+        move $sp, $fp
+        ld $fp, 0($sp)
+        ld $t0, 8($sp)
+        move $ra, $t0
+        daddiu $sp, $sp, 16
+        jr $ra
+        nop
+L229:
+        ld $v0, 16($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 1
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        xor $v0, $v1, $v0
+        sltiu $v0, $v0, 1
+        beqz $v0, L231
+        nop
+        la $v0, s_25
+        
+        move $sp, $fp
+        ld $fp, 0($sp)
+        ld $t0, 8($sp)
+        move $ra, $t0
+        daddiu $sp, $sp, 16
+        jr $ra
+        nop
+L231:
+        ld $v0, 16($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 2
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        xor $v0, $v1, $v0
+        sltiu $v0, $v0, 1
+        beqz $v0, L233
+        nop
+        la $v0, s_26
+        
+        move $sp, $fp
+        ld $fp, 0($sp)
+        ld $t0, 8($sp)
+        move $ra, $t0
+        daddiu $sp, $sp, 16
+        jr $ra
+        nop
+L233:
+        ld $v0, 16($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 3
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        xor $v0, $v1, $v0
+        sltiu $v0, $v0, 1
+        beqz $v0, L235
+        nop
+        la $v0, s_27
+        
+        move $sp, $fp
+        ld $fp, 0($sp)
+        ld $t0, 8($sp)
+        move $ra, $t0
+        daddiu $sp, $sp, 16
+        jr $ra
+        nop
+L235:
+        ld $v0, 16($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 4
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        xor $v0, $v1, $v0
+        sltiu $v0, $v0, 1
+        beqz $v0, L237
+        nop
+        la $v0, s_28
+        
+        move $sp, $fp
+        ld $fp, 0($sp)
+        ld $t0, 8($sp)
+        move $ra, $t0
+        daddiu $sp, $sp, 16
+        jr $ra
+        nop
+L237:
+        ld $v0, 16($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 5
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        xor $v0, $v1, $v0
+        sltiu $v0, $v0, 1
+        beqz $v0, L239
+        nop
+        la $v0, s_29
+        
+        move $sp, $fp
+        ld $fp, 0($sp)
+        ld $t0, 8($sp)
+        move $ra, $t0
+        daddiu $sp, $sp, 16
+        jr $ra
+        nop
+L239:
+        ld $v0, 16($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 6
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        xor $v0, $v1, $v0
+        sltiu $v0, $v0, 1
+        beqz $v0, L241
+        nop
+        la $v0, s_30
+        
+        move $sp, $fp
+        ld $fp, 0($sp)
+        ld $t0, 8($sp)
+        move $ra, $t0
+        daddiu $sp, $sp, 16
+        jr $ra
+        nop
+L241:
+        ld $v0, 16($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 7
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        xor $v0, $v1, $v0
+        sltiu $v0, $v0, 1
+        beqz $v0, L243
+        nop
+        la $v0, s_31
+        
+        move $sp, $fp
+        ld $fp, 0($sp)
+        ld $t0, 8($sp)
+        move $ra, $t0
+        daddiu $sp, $sp, 16
+        jr $ra
+        nop
+L243:
+        ld $v0, 16($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 8
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        xor $v0, $v1, $v0
+        sltiu $v0, $v0, 1
+        beqz $v0, L245
+        nop
+        la $v0, s_32
+        
+        move $sp, $fp
+        ld $fp, 0($sp)
+        ld $t0, 8($sp)
+        move $ra, $t0
+        daddiu $sp, $sp, 16
+        jr $ra
+        nop
+L245:
+        ld $v0, 16($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 9
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        xor $v0, $v1, $v0
+        sltiu $v0, $v0, 1
+        beqz $v0, L247
+        nop
+        la $v0, s_33
+        
+        move $sp, $fp
+        ld $fp, 0($sp)
+        ld $t0, 8($sp)
+        move $ra, $t0
+        daddiu $sp, $sp, 16
+        jr $ra
+        nop
+L247:
+        ld $v0, 16($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 10
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        xor $v0, $v1, $v0
+        sltiu $v0, $v0, 1
+        beqz $v0, L249
+        nop
+        la $v0, s_34
+        
+        move $sp, $fp
+        ld $fp, 0($sp)
+        ld $t0, 8($sp)
+        move $ra, $t0
+        daddiu $sp, $sp, 16
+        jr $ra
+        nop
+L249:
+        ld $v0, 16($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 11
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        xor $v0, $v1, $v0
+        sltiu $v0, $v0, 1
+        beqz $v0, L251
+        nop
+        la $v0, s_35
+        
+        move $sp, $fp
+        ld $fp, 0($sp)
+        ld $t0, 8($sp)
+        move $ra, $t0
+        daddiu $sp, $sp, 16
+        jr $ra
+        nop
+L251:
+        ld $v0, 16($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 12
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        xor $v0, $v1, $v0
+        sltiu $v0, $v0, 1
+        beqz $v0, L253
+        nop
+        la $v0, s_36
+        
+        move $sp, $fp
+        ld $fp, 0($sp)
+        ld $t0, 8($sp)
+        move $ra, $t0
+        daddiu $sp, $sp, 16
+        jr $ra
+        nop
+L253:
+        ld $v0, 16($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 13
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        xor $v0, $v1, $v0
+        sltiu $v0, $v0, 1
+        beqz $v0, L255
+        nop
+        la $v0, s_37
+        
+        move $sp, $fp
+        ld $fp, 0($sp)
+        ld $t0, 8($sp)
+        move $ra, $t0
+        daddiu $sp, $sp, 16
+        jr $ra
+        nop
+L255:
+        ld $v0, 16($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 14
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        xor $v0, $v1, $v0
+        sltiu $v0, $v0, 1
+        beqz $v0, L257
+        nop
+        la $v0, s_38
+        
+        move $sp, $fp
+        ld $fp, 0($sp)
+        ld $t0, 8($sp)
+        move $ra, $t0
+        daddiu $sp, $sp, 16
+        jr $ra
+        nop
+L257:
+        la $v0, s_39
+        
+        move $sp, $fp
+        ld $fp, 0($sp)
+        ld $t0, 8($sp)
+        move $ra, $t0
+        daddiu $sp, $sp, 16
+        jr $ra
+        nop
+        li $v0, 0
+        move $sp, $fp
+        ld $fp, 0($sp)
+        ld $t0, 8($sp)
+        move $ra, $t0
+        daddiu $sp, $sp, 16
+        jr $ra
+        nop
+f_vt_list:
+        daddiu $sp, $sp, -16
+        move $t0, $ra
+        sd $t0, 8($sp)
+        sd $fp, 0($sp)
+        move $fp, $sp
+        daddiu $sp, $sp, -40
+        ld $v0, 16($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 8
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        daddu $v0, $v1, $v0
+        ld $v0, 0($v0)
+        sd $v0, -8($fp)
+        li $v0, 0
+        sd $v0, -16($fp)
+        ld $v0, -8($fp)
+        sd $v0, -40($fp)
+L259:
+        ld $v0, -16($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        ld $v0, -40($fp)
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        slt $v0, $v1, $v0
+        beqz $v0, L261
+        nop
+        ld $v0, 16($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        ld $v0, -16($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_vt_at
+        nop
+        daddiu $sp, $sp, 16
+        sd $v0, -24($fp)
+        ld $v0, -24($fp)
+        ld $v0, 0($v0)
+        sd $v0, -32($fp)
+        la $v0, s_40
+        
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_tm_puts
+        nop
+        daddiu $sp, $sp, 8
+        ld $v0, -16($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_tm_putn
+        nop
+        daddiu $sp, $sp, 8
+        la $v0, s_4
+        
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_tm_puts
+        nop
+        daddiu $sp, $sp, 8
+        ld $v0, -32($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_vt_name
+        nop
+        daddiu $sp, $sp, 8
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_tm_puts
+        nop
+        daddiu $sp, $sp, 8
+        ld $v0, -32($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 2
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        slt $v0, $v1, $v0
+        xori $v0, $v0, 1
+        beqz $v0, L262
+        nop
+        la $v0, s_41
+        
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_tm_puts
+        nop
+        daddiu $sp, $sp, 8
+        ld $v0, -24($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 8
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        daddu $v0, $v1, $v0
+        ld $v0, 0($v0)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_tm_putn
+        nop
+        daddiu $sp, $sp, 8
+        ld $v0, -32($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 5
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        xor $v0, $v1, $v0
+        sltu $v0, $zero, $v0
+        beqz $v0, L266
+        nop
+        ld $v0, -32($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 10
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        xor $v0, $v1, $v0
+        sltu $v0, $zero, $v0
+        beqz $v0, L266
+        nop
+        ld $v0, -32($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 14
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        xor $v0, $v1, $v0
+        sltu $v0, $zero, $v0
+L266:
+        beqz $v0, L264
+        nop
+        la $v0, s_42
+        
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_tm_puts
+        nop
+        daddiu $sp, $sp, 8
+        ld $v0, -24($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 16
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        daddu $v0, $v1, $v0
+        ld $v0, 0($v0)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_tm_putn
+        nop
+        daddiu $sp, $sp, 8
+L264:
+L262:
+        ld $v0, -32($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 11
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        slt $v0, $v1, $v0
+        beqz $v0, L267
+        nop
+        la $v0, s_43
+        
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_tm_puts
+        nop
+        daddiu $sp, $sp, 8
+        ld $v0, -24($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 24
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        daddu $v0, $v1, $v0
+        ld $v0, 0($v0)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_tm_putn
+        nop
+        daddiu $sp, $sp, 8
+L267:
+        jal f_tm_nl
+        nop
+L260:
+        ld $v0, -16($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 1
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        daddu $v0, $v1, $v0
+        sd $v0, -16($fp)
+        j L259
+        nop
+L261:
+        li $v0, 0
+        move $sp, $fp
+        ld $fp, 0($sp)
+        ld $t0, 8($sp)
+        move $ra, $t0
+        daddiu $sp, $sp, 16
+        jr $ra
+        nop
+        li $v0, 0
+        move $sp, $fp
+        ld $fp, 0($sp)
+        ld $t0, 8($sp)
+        move $ra, $t0
+        daddiu $sp, $sp, 16
+        jr $ra
+        nop
 f_puts:
         daddiu $sp, $sp, -16
         move $t0, $ra
         sd $t0, 8($sp)
         sd $fp, 0($sp)
         move $fp, $sp
-L141:
+L269:
         ld $v0, 16($fp)
         lbu $v0, 0($v0)
         daddiu $sp, $sp, -8
@@ -3422,7 +5668,7 @@ L141:
         daddiu $sp, $sp, 8
         xor $v0, $v1, $v0
         sltu $v0, $zero, $v0
-        beqz $v0, L142
+        beqz $v0, L270
         nop
         ld $v0, 16($fp)
         lbu $v0, 0($v0)
@@ -3439,9 +5685,9 @@ L141:
         daddiu $sp, $sp, 8
         daddu $v0, $v1, $v0
         sd $v0, 16($fp)
-        j L141
+        j L269
         nop
-L142:
+L270:
         li $v0, 0
         move $sp, $fp
         ld $fp, 0($sp)
@@ -3511,7 +5757,7 @@ f_putn:
         ld $v1, 0($sp)
         daddiu $sp, $sp, 8
         slt $v0, $v1, $v0
-        beqz $v0, L143
+        beqz $v0, L271
         nop
         li $v0, 45
         daddiu $sp, $sp, -8
@@ -3522,7 +5768,7 @@ f_putn:
         ld $v0, 16($fp)
         negu $v0, $v0
         sd $v0, 16($fp)
-L143:
+L271:
         ld $v0, 16($fp)
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -3531,7 +5777,7 @@ L143:
         daddiu $sp, $sp, 8
         slt $v0, $v1, $v0
         xori $v0, $v0, 1
-        beqz $v0, L145
+        beqz $v0, L273
         nop
         ld $v0, 16($fp)
         daddiu $sp, $sp, -8
@@ -3546,7 +5792,7 @@ L143:
         jal f_putn
         nop
         daddiu $sp, $sp, 8
-L145:
+L273:
         li $v0, 48
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -3580,7 +5826,7 @@ f_same:
         sd $t0, 8($sp)
         sd $fp, 0($sp)
         move $fp, $sp
-L147:
+L275:
         ld $v0, 24($fp)
         lbu $v0, 0($v0)
         daddiu $sp, $sp, -8
@@ -3590,7 +5836,7 @@ L147:
         daddiu $sp, $sp, 8
         xor $v0, $v1, $v0
         sltu $v0, $zero, $v0
-        beqz $v0, L149
+        beqz $v0, L277
         nop
         ld $v0, 24($fp)
         lbu $v0, 0($v0)
@@ -3602,8 +5848,8 @@ L147:
         daddiu $sp, $sp, 8
         xor $v0, $v1, $v0
         sltiu $v0, $v0, 1
-L149:
-        beqz $v0, L148
+L277:
+        beqz $v0, L276
         nop
         ld $v0, 24($fp)
         daddiu $sp, $sp, -8
@@ -3621,9 +5867,9 @@ L149:
         daddiu $sp, $sp, 8
         daddu $v0, $v1, $v0
         sd $v0, 16($fp)
-        j L147
+        j L275
         nop
-L148:
+L276:
         ld $v0, 24($fp)
         lbu $v0, 0($v0)
         daddiu $sp, $sp, -8
@@ -3658,7 +5904,7 @@ f_length:
         daddiu $sp, $sp, -8
         li $v0, 0
         sd $v0, -8($fp)
-L150:
+L278:
         ld $v0, 16($fp)
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -3674,7 +5920,7 @@ L150:
         daddiu $sp, $sp, 8
         xor $v0, $v1, $v0
         sltu $v0, $zero, $v0
-        beqz $v0, L151
+        beqz $v0, L279
         nop
         ld $v0, -8($fp)
         daddiu $sp, $sp, -8
@@ -3684,9 +5930,9 @@ L150:
         daddiu $sp, $sp, 8
         daddu $v0, $v1, $v0
         sd $v0, -8($fp)
-        j L150
+        j L278
         nop
-L151:
+L279:
         ld $v0, -8($fp)
         move $sp, $fp
         ld $fp, 0($sp)
@@ -3725,7 +5971,7 @@ f_pad:
         sd $v0, -8($fp)
         ld $v0, 16($fp)
         sd $v0, -16($fp)
-L152:
+L280:
         ld $v0, -8($fp)
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -3733,7 +5979,7 @@ L152:
         ld $v1, 0($sp)
         daddiu $sp, $sp, 8
         slt $v0, $v1, $v0
-        beqz $v0, L154
+        beqz $v0, L282
         nop
         li $v0, 32
         daddiu $sp, $sp, -8
@@ -3741,7 +5987,7 @@ L152:
         jal f___putc
         nop
         daddiu $sp, $sp, 8
-L153:
+L281:
         ld $v0, -8($fp)
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -3750,9 +5996,9 @@ L153:
         daddiu $sp, $sp, 8
         daddu $v0, $v1, $v0
         sd $v0, -8($fp)
-        j L152
+        j L280
         nop
-L154:
+L282:
         li $v0, 0
         move $sp, $fp
         ld $fp, 0($sp)
@@ -3778,7 +6024,7 @@ f_put:
         daddiu $sp, $sp, 8
         slt $v0, $v1, $v0
         xori $v0, $v0, 1
-        beqz $v0, L155
+        beqz $v0, L283
         nop
         li $v0, 0
         move $sp, $fp
@@ -3788,7 +6034,7 @@ f_put:
         daddiu $sp, $sp, 16
         jr $ra
         nop
-L155:
+L283:
         la $v0, b_CAB
         
         daddiu $sp, $sp, -8
@@ -3914,7 +6160,7 @@ f_find:
         
         ld $v0, 0($t0)
         sd $v0, -24($fp)
-L157:
+L285:
         ld $v0, -8($fp)
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -3922,7 +6168,7 @@ L157:
         ld $v1, 0($sp)
         daddiu $sp, $sp, 8
         slt $v0, $v1, $v0
-        beqz $v0, L159
+        beqz $v0, L287
         nop
         la $v0, b_CAB
         
@@ -3957,7 +6203,7 @@ L157:
         jal f_same
         nop
         daddiu $sp, $sp, 16
-        beqz $v0, L160
+        beqz $v0, L288
         nop
         ld $v0, -16($fp)
         move $sp, $fp
@@ -3967,8 +6213,8 @@ L157:
         daddiu $sp, $sp, 16
         jr $ra
         nop
-L160:
-L158:
+L288:
+L286:
         ld $v0, -8($fp)
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -3977,9 +6223,9 @@ L158:
         daddiu $sp, $sp, 8
         daddu $v0, $v1, $v0
         sd $v0, -8($fp)
-        j L157
+        j L285
         nop
-L159:
+L287:
         li $v0, 0
         move $sp, $fp
         ld $fp, 0($sp)
@@ -4020,7 +6266,7 @@ f_run:
         daddiu $sp, $sp, 8
         xor $v0, $v1, $v0
         sltiu $v0, $v0, 1
-        beqz $v0, L162
+        beqz $v0, L290
         nop
         ld $v0, 24($fp)
         ld $v0, 0($v0)
@@ -4029,7 +6275,7 @@ f_run:
         jal f_puts
         nop
         daddiu $sp, $sp, 8
-        la $v0, s_24
+        la $v0, s_44
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -4044,7 +6290,7 @@ f_run:
         daddiu $sp, $sp, 16
         jr $ra
         nop
-L162:
+L290:
         ld $v0, 16($fp)
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -4073,7 +6319,7 @@ f_hello:
         sd $t0, 8($sp)
         sd $fp, 0($sp)
         move $fp, $sp
-        la $v0, s_25
+        la $v0, s_45
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -4117,7 +6363,7 @@ f_primes:
         sd $fp, 0($sp)
         move $fp, $sp
         daddiu $sp, $sp, -32
-        la $v0, s_26
+        la $v0, s_46
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -4128,7 +6374,7 @@ f_primes:
         sd $v0, -8($fp)
         li $v0, 100
         sd $v0, -32($fp)
-L164:
+L292:
         ld $v0, -8($fp)
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -4136,13 +6382,13 @@ L164:
         ld $v1, 0($sp)
         daddiu $sp, $sp, 8
         slt $v0, $v1, $v0
-        beqz $v0, L166
+        beqz $v0, L294
         nop
         li $v0, 2
         sd $v0, -16($fp)
         li $v0, 1
         sd $v0, -24($fp)
-L167:
+L295:
         ld $v0, -16($fp)
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -4158,7 +6404,7 @@ L167:
         daddiu $sp, $sp, 8
         slt $v0, $v0, $v1
         xori $v0, $v0, 1
-        beqz $v0, L168
+        beqz $v0, L296
         nop
         ld $v0, -8($fp)
         daddiu $sp, $sp, -8
@@ -4175,13 +6421,13 @@ L167:
         daddiu $sp, $sp, 8
         xor $v0, $v1, $v0
         sltiu $v0, $v0, 1
-        beqz $v0, L169
+        beqz $v0, L297
         nop
         li $v0, 0
         sd $v0, -24($fp)
-        j L168
+        j L296
         nop
-L169:
+L297:
         ld $v0, -16($fp)
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -4190,11 +6436,11 @@ L169:
         daddiu $sp, $sp, 8
         daddu $v0, $v1, $v0
         sd $v0, -16($fp)
-        j L167
+        j L295
         nop
-L168:
+L296:
         ld $v0, -24($fp)
-        beqz $v0, L171
+        beqz $v0, L299
         nop
         li $v0, 32
         daddiu $sp, $sp, -8
@@ -4208,8 +6454,8 @@ L168:
         jal f_putn
         nop
         daddiu $sp, $sp, 8
-L171:
-L165:
+L299:
+L293:
         ld $v0, -8($fp)
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -4218,9 +6464,9 @@ L165:
         daddiu $sp, $sp, 8
         daddu $v0, $v1, $v0
         sd $v0, -8($fp)
-        j L164
+        j L292
         nop
-L166:
+L294:
         jal f_nl
         nop
         li $v0, 0
@@ -4246,7 +6492,7 @@ f_fib:
         sd $fp, 0($sp)
         move $fp, $sp
         daddiu $sp, $sp, -40
-        la $v0, s_27
+        la $v0, s_47
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -4261,7 +6507,7 @@ f_fib:
         sd $v0, -24($fp)
         li $v0, 23
         sd $v0, -40($fp)
-L173:
+L301:
         ld $v0, -24($fp)
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -4269,7 +6515,7 @@ L173:
         ld $v1, 0($sp)
         daddiu $sp, $sp, 8
         slt $v0, $v1, $v0
-        beqz $v0, L175
+        beqz $v0, L303
         nop
         li $v0, 32
         daddiu $sp, $sp, -8
@@ -4295,7 +6541,7 @@ L173:
         sd $v0, -8($fp)
         ld $v0, -32($fp)
         sd $v0, -16($fp)
-L174:
+L302:
         ld $v0, -24($fp)
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -4304,9 +6550,9 @@ L174:
         daddiu $sp, $sp, 8
         daddu $v0, $v1, $v0
         sd $v0, -24($fp)
-        j L173
+        j L301
         nop
-L175:
+L303:
         jal f_nl
         nop
         li $v0, 0
@@ -4338,7 +6584,7 @@ f_total:
         sd $v0, -16($fp)
         li $v0, 101
         sd $v0, -24($fp)
-L176:
+L304:
         ld $v0, -16($fp)
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -4346,7 +6592,7 @@ L176:
         ld $v1, 0($sp)
         daddiu $sp, $sp, 8
         slt $v0, $v1, $v0
-        beqz $v0, L178
+        beqz $v0, L306
         nop
         ld $v0, -8($fp)
         daddiu $sp, $sp, -8
@@ -4356,7 +6602,7 @@ L176:
         daddiu $sp, $sp, 8
         daddu $v0, $v1, $v0
         sd $v0, -8($fp)
-L177:
+L305:
         ld $v0, -16($fp)
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -4365,10 +6611,10 @@ L177:
         daddiu $sp, $sp, 8
         daddu $v0, $v1, $v0
         sd $v0, -16($fp)
-        j L176
+        j L304
         nop
-L178:
-        la $v0, s_28
+L306:
+        la $v0, s_48
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -4413,7 +6659,7 @@ f_move:
         daddiu $sp, $sp, 8
         xor $v0, $v1, $v0
         sltiu $v0, $v0, 1
-        beqz $v0, L179
+        beqz $v0, L307
         nop
         li $v0, 0
         move $sp, $fp
@@ -4423,7 +6669,7 @@ f_move:
         daddiu $sp, $sp, 16
         jr $ra
         nop
-L179:
+L307:
         ld $v0, 40($fp)
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -4519,7 +6765,7 @@ f_hanoi:
         jal f_move
         nop
         daddiu $sp, $sp, 32
-        la $v0, s_29
+        la $v0, s_49
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -4534,7 +6780,7 @@ f_hanoi:
         jal f_putn
         nop
         daddiu $sp, $sp, 8
-        la $v0, s_30
+        la $v0, s_50
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -4573,12 +6819,12 @@ f_sort:
         daddiu $sp, $sp, 8
         xor $v0, $v1, $v0
         sltiu $v0, $v0, 1
-        beqz $v0, L181
+        beqz $v0, L309
         nop
-        la $v0, s_31
+        la $v0, s_51
         
         sd $v0, 16($fp)
-L181:
+L309:
         ld $v0, 16($fp)
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -4593,16 +6839,16 @@ L181:
         ld $v1, 0($sp)
         daddiu $sp, $sp, 8
         slt $v0, $v0, $v1
-        beqz $v0, L183
+        beqz $v0, L311
         nop
         li $v0, 31
         sd $v0, -8($fp)
-L183:
+L311:
         li $v0, 0
         sd $v0, -16($fp)
         ld $v0, -8($fp)
         sd $v0, -40($fp)
-L185:
+L313:
         ld $v0, -16($fp)
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -4610,7 +6856,7 @@ L185:
         ld $v1, 0($sp)
         daddiu $sp, $sp, 8
         slt $v0, $v1, $v0
-        beqz $v0, L187
+        beqz $v0, L315
         nop
         la $v0, b_WORK
         
@@ -4633,7 +6879,7 @@ L185:
         ld $v1, 0($sp)
         daddiu $sp, $sp, 8
         sb $v0, 0($v1)
-L186:
+L314:
         ld $v0, -16($fp)
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -4642,9 +6888,9 @@ L186:
         daddiu $sp, $sp, 8
         daddu $v0, $v1, $v0
         sd $v0, -16($fp)
-        j L185
+        j L313
         nop
-L187:
+L315:
         la $v0, b_WORK
         
         daddiu $sp, $sp, -8
@@ -4663,7 +6909,7 @@ L187:
         sd $v0, -16($fp)
         ld $v0, -8($fp)
         sd $v0, -48($fp)
-L188:
+L316:
         ld $v0, -16($fp)
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -4671,7 +6917,7 @@ L188:
         ld $v1, 0($sp)
         daddiu $sp, $sp, 8
         slt $v0, $v1, $v0
-        beqz $v0, L190
+        beqz $v0, L318
         nop
         li $v0, 0
         sd $v0, -24($fp)
@@ -4689,7 +6935,7 @@ L188:
         daddiu $sp, $sp, 8
         dsubu $v0, $v1, $v0
         sd $v0, -56($fp)
-L191:
+L319:
         ld $v0, -24($fp)
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -4697,7 +6943,7 @@ L191:
         ld $v1, 0($sp)
         daddiu $sp, $sp, 8
         slt $v0, $v1, $v0
-        beqz $v0, L193
+        beqz $v0, L321
         nop
         la $v0, b_WORK
         
@@ -4728,7 +6974,7 @@ L191:
         ld $v1, 0($sp)
         daddiu $sp, $sp, 8
         slt $v0, $v0, $v1
-        beqz $v0, L194
+        beqz $v0, L322
         nop
         la $v0, b_WORK
         
@@ -4788,8 +7034,8 @@ L191:
         ld $v1, 0($sp)
         daddiu $sp, $sp, 8
         sb $v0, 0($v1)
-L194:
-L192:
+L322:
+L320:
         ld $v0, -24($fp)
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -4798,10 +7044,10 @@ L192:
         daddiu $sp, $sp, 8
         daddu $v0, $v1, $v0
         sd $v0, -24($fp)
-        j L191
+        j L319
         nop
-L193:
-L189:
+L321:
+L317:
         ld $v0, -16($fp)
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -4810,10 +7056,10 @@ L189:
         daddiu $sp, $sp, 8
         daddu $v0, $v1, $v0
         sd $v0, -16($fp)
-        j L188
+        j L316
         nop
-L190:
-        la $v0, s_32
+L318:
+        la $v0, s_52
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -4827,7 +7073,7 @@ L190:
         jal f_puts
         nop
         daddiu $sp, $sp, 8
-        la $v0, s_33
+        la $v0, s_53
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -4865,7 +7111,7 @@ f_bits:
         sd $v0, -24($fp)
         li $v0, 30000
         sd $v0, -32($fp)
-        la $v0, s_34
+        la $v0, s_54
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -4878,7 +7124,7 @@ f_bits:
         jal f_putn
         nop
         daddiu $sp, $sp, 8
-        la $v0, s_35
+        la $v0, s_55
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -4898,7 +7144,7 @@ f_bits:
         jal f_putn
         nop
         daddiu $sp, $sp, 8
-        la $v0, s_36
+        la $v0, s_56
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -4917,7 +7163,7 @@ f_bits:
         jal f_putn
         nop
         daddiu $sp, $sp, 8
-        la $v0, s_37
+        la $v0, s_57
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -4942,7 +7188,7 @@ f_bits:
         jal f_putn
         nop
         daddiu $sp, $sp, 8
-        la $v0, s_38
+        la $v0, s_58
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -4962,7 +7208,7 @@ f_bits:
         jal f_putn
         nop
         daddiu $sp, $sp, 8
-        la $v0, s_39
+        la $v0, s_59
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -4982,7 +7228,7 @@ f_bits:
         jal f_putn
         nop
         daddiu $sp, $sp, 8
-        la $v0, s_40
+        la $v0, s_60
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -5001,7 +7247,7 @@ f_bits:
         jal f_putn
         nop
         daddiu $sp, $sp, 8
-        la $v0, s_41
+        la $v0, s_61
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -5083,9 +7329,9 @@ f_room:
         daddiu $sp, $sp, 8
         xor $v0, $v1, $v0
         sltiu $v0, $v0, 1
-        beqz $v0, L196
+        beqz $v0, L324
         nop
-        la $v0, s_42
+        la $v0, s_62
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -5100,7 +7346,7 @@ f_room:
         daddiu $sp, $sp, 16
         jr $ra
         nop
-L196:
+L324:
         jal f_tm_largest
         nop
         sd $v0, -8($fp)
@@ -5114,7 +7360,7 @@ L196:
         daddiu $sp, $sp, 8
         xor $v0, $v1, $v0
         sltu $v0, $zero, $v0
-        beqz $v0, L198
+        beqz $v0, L326
         nop
         ld $v0, -8($fp)
         daddiu $sp, $sp, -8
@@ -5137,7 +7383,7 @@ L196:
         ld $v1, 0($sp)
         daddiu $sp, $sp, 8
         slt $v0, $v1, $v0
-        beqz $v0, L200
+        beqz $v0, L328
         nop
         la $t0, g_OWNER
         
@@ -5148,8 +7394,8 @@ L196:
         nop
         daddiu $sp, $sp, 8
         sd $v0, -16($fp)
-L200:
-L198:
+L328:
+L326:
         ld $v0, -16($fp)
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -5157,9 +7403,9 @@ L198:
         ld $v1, 0($sp)
         daddiu $sp, $sp, 8
         slt $v0, $v1, $v0
-        beqz $v0, L202
+        beqz $v0, L330
         nop
-        la $v0, s_43
+        la $v0, s_63
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -5174,8 +7420,8 @@ L198:
         daddiu $sp, $sp, 16
         jr $ra
         nop
-L202:
-        la $v0, s_44
+L330:
+        la $v0, s_64
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -5193,7 +7439,7 @@ L202:
         jal f_putn
         nop
         daddiu $sp, $sp, 8
-        la $v0, s_45
+        la $v0, s_65
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -5206,7 +7452,7 @@ L202:
         jal f_putn
         nop
         daddiu $sp, $sp, 8
-        la $v0, s_46
+        la $v0, s_66
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -5240,7 +7486,7 @@ f_hexin:
         sd $v0, -8($fp)
         li $v0, 0
         sd $v0, -16($fp)
-L204:
+L332:
         ld $v0, -16($fp)
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -5248,7 +7494,7 @@ L204:
         ld $v1, 0($sp)
         daddiu $sp, $sp, 8
         slt $v0, $v1, $v0
-        beqz $v0, L205
+        beqz $v0, L333
         nop
         jal f___getc
         nop
@@ -5260,11 +7506,11 @@ L204:
         ld $v1, 0($sp)
         daddiu $sp, $sp, 8
         slt $v0, $v1, $v0
-        beqz $v0, L206
+        beqz $v0, L334
         nop
-        j L204
+        j L332
         nop
-L206:
+L334:
         li $v0, -1
         sd $v0, -32($fp)
         ld $v0, -24($fp)
@@ -5275,7 +7521,7 @@ L206:
         daddiu $sp, $sp, 8
         slt $v0, $v1, $v0
         xori $v0, $v0, 1
-        beqz $v0, L210
+        beqz $v0, L338
         nop
         ld $v0, -24($fp)
         daddiu $sp, $sp, -8
@@ -5285,8 +7531,8 @@ L206:
         daddiu $sp, $sp, 8
         slt $v0, $v0, $v1
         xori $v0, $v0, 1
-L210:
-        beqz $v0, L208
+L338:
+        beqz $v0, L336
         nop
         ld $v0, -24($fp)
         daddiu $sp, $sp, -8
@@ -5296,9 +7542,9 @@ L210:
         daddiu $sp, $sp, 8
         dsubu $v0, $v1, $v0
         sd $v0, -32($fp)
-        j L209
+        j L337
         nop
-L208:
+L336:
         ld $v0, -24($fp)
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -5307,7 +7553,7 @@ L208:
         daddiu $sp, $sp, 8
         slt $v0, $v1, $v0
         xori $v0, $v0, 1
-        beqz $v0, L213
+        beqz $v0, L341
         nop
         ld $v0, -24($fp)
         daddiu $sp, $sp, -8
@@ -5317,8 +7563,8 @@ L208:
         daddiu $sp, $sp, 8
         slt $v0, $v0, $v1
         xori $v0, $v0, 1
-L213:
-        beqz $v0, L211
+L341:
+        beqz $v0, L339
         nop
         ld $v0, -24($fp)
         daddiu $sp, $sp, -8
@@ -5328,9 +7574,9 @@ L213:
         daddiu $sp, $sp, 8
         dsubu $v0, $v1, $v0
         sd $v0, -32($fp)
-        j L212
+        j L340
         nop
-L211:
+L339:
         ld $v0, -24($fp)
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -5339,7 +7585,7 @@ L211:
         daddiu $sp, $sp, 8
         slt $v0, $v1, $v0
         xori $v0, $v0, 1
-        beqz $v0, L216
+        beqz $v0, L344
         nop
         ld $v0, -24($fp)
         daddiu $sp, $sp, -8
@@ -5349,8 +7595,8 @@ L211:
         daddiu $sp, $sp, 8
         slt $v0, $v0, $v1
         xori $v0, $v0, 1
-L216:
-        beqz $v0, L214
+L344:
+        beqz $v0, L342
         nop
         ld $v0, -24($fp)
         daddiu $sp, $sp, -8
@@ -5360,9 +7606,9 @@ L216:
         daddiu $sp, $sp, 8
         dsubu $v0, $v1, $v0
         sd $v0, -32($fp)
-        j L215
+        j L343
         nop
-L214:
+L342:
         ld $v0, -24($fp)
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -5371,7 +7617,7 @@ L214:
         daddiu $sp, $sp, 8
         xor $v0, $v1, $v0
         sltiu $v0, $v0, 1
-        beqz $v0, L217
+        beqz $v0, L345
         nop
         li $v0, -1
         move $sp, $fp
@@ -5381,10 +7627,10 @@ L214:
         daddiu $sp, $sp, 16
         jr $ra
         nop
-L217:
-L215:
-L212:
-L209:
+L345:
+L343:
+L340:
+L337:
         ld $v0, -32($fp)
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -5393,7 +7639,7 @@ L209:
         daddiu $sp, $sp, 8
         slt $v0, $v1, $v0
         xori $v0, $v0, 1
-        beqz $v0, L219
+        beqz $v0, L347
         nop
         ld $v0, -8($fp)
         daddiu $sp, $sp, -8
@@ -5418,10 +7664,10 @@ L209:
         daddiu $sp, $sp, 8
         daddu $v0, $v1, $v0
         sd $v0, -16($fp)
-L219:
-        j L204
+L347:
+        j L332
         nop
-L205:
+L333:
         ld $v0, -8($fp)
         move $sp, $fp
         ld $fp, 0($sp)
@@ -5455,7 +7701,7 @@ f_load:
         daddiu $sp, $sp, 8
         xor $v0, $v1, $v0
         sltiu $v0, $v0, 1
-        beqz $v0, L221
+        beqz $v0, L349
         nop
         jal f_room
         nop
@@ -5466,10 +7712,10 @@ f_load:
         daddiu $sp, $sp, 16
         jr $ra
         nop
-L221:
+L349:
         li $v0, 72
         sd $v0, -8($fp)
-        la $v0, s_47
+        la $v0, s_67
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -5478,7 +7724,7 @@ L221:
         daddiu $sp, $sp, 8
         li $v0, 0
         sd $v0, -16($fp)
-L223:
+L351:
         ld $v0, -16($fp)
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -5486,7 +7732,7 @@ L223:
         ld $v1, 0($sp)
         daddiu $sp, $sp, 8
         slt $v0, $v1, $v0
-        beqz $v0, L224
+        beqz $v0, L352
         nop
         jal f_hexin
         nop
@@ -5498,9 +7744,9 @@ L223:
         ld $v1, 0($sp)
         daddiu $sp, $sp, 8
         slt $v0, $v1, $v0
-        beqz $v0, L225
+        beqz $v0, L353
         nop
-        la $v0, s_48
+        la $v0, s_68
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -5515,7 +7761,7 @@ L223:
         daddiu $sp, $sp, 16
         jr $ra
         nop
-L225:
+L353:
         la $v0, b_HEADBUF
         
         daddiu $sp, $sp, -8
@@ -5538,9 +7784,9 @@ L225:
         daddiu $sp, $sp, 8
         daddu $v0, $v1, $v0
         sd $v0, -16($fp)
-        j L223
+        j L351
         nop
-L224:
+L352:
         la $v0, b_HEADBUF
         
         daddiu $sp, $sp, -8
@@ -5583,7 +7829,7 @@ L224:
         daddiu $sp, $sp, 8
         xor $v0, $v1, $v0
         sltiu $v0, $v0, 1
-        beqz $v0, L227
+        beqz $v0, L355
         nop
         la $v0, b_HEADBUF
         
@@ -5601,7 +7847,7 @@ L224:
         daddiu $sp, $sp, 8
         xor $v0, $v1, $v0
         sltiu $v0, $v0, 1
-        beqz $v0, L227
+        beqz $v0, L355
         nop
         la $v0, b_HEADBUF
         
@@ -5619,7 +7865,7 @@ L224:
         daddiu $sp, $sp, 8
         xor $v0, $v1, $v0
         sltiu $v0, $v0, 1
-        beqz $v0, L227
+        beqz $v0, L355
         nop
         la $v0, b_HEADBUF
         
@@ -5637,10 +7883,10 @@ L224:
         daddiu $sp, $sp, 8
         xor $v0, $v1, $v0
         sltiu $v0, $v0, 1
-L227:
+L355:
         sd $v0, -40($fp)
         ld $v0, -40($fp)
-        beqz $v0, L228
+        beqz $v0, L356
         nop
         la $v0, b_HEADBUF
         
@@ -5658,7 +7904,7 @@ L227:
         daddiu $sp, $sp, 8
         xor $v0, $v1, $v0
         sltiu $v0, $v0, 1
-        beqz $v0, L228
+        beqz $v0, L356
         nop
         ld $v0, -24($fp)
         daddiu $sp, $sp, -8
@@ -5668,7 +7914,7 @@ L227:
         daddiu $sp, $sp, 8
         slt $v0, $v1, $v0
         xori $v0, $v0, 1
-        beqz $v0, L228
+        beqz $v0, L356
         nop
         ld $v0, -32($fp)
         daddiu $sp, $sp, -8
@@ -5678,7 +7924,7 @@ L227:
         daddiu $sp, $sp, 8
         slt $v0, $v1, $v0
         xori $v0, $v0, 1
-        beqz $v0, L228
+        beqz $v0, L356
         nop
         la $t0, g_COUNT
         
@@ -5689,12 +7935,12 @@ L227:
         ld $v1, 0($sp)
         daddiu $sp, $sp, 8
         slt $v0, $v1, $v0
-L228:
+L356:
         sd $v0, -40($fp)
         li $v0, 0
         sd $v0, -48($fp)
         ld $v0, -40($fp)
-        beqz $v0, L229
+        beqz $v0, L357
         nop
         la $t0, g_OWNER
         
@@ -5725,7 +7971,7 @@ L228:
         nop
         daddiu $sp, $sp, 40
         sd $v0, -48($fp)
-L229:
+L357:
         ld $v0, -48($fp)
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -5734,13 +7980,13 @@ L229:
         daddiu $sp, $sp, 8
         xor $v0, $v1, $v0
         sltu $v0, $zero, $v0
-        beqz $v0, L231
+        beqz $v0, L359
         nop
         li $v0, 0
         sd $v0, -64($fp)
         ld $v0, -8($fp)
         sd $v0, -72($fp)
-L233:
+L361:
         ld $v0, -64($fp)
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -5748,7 +7994,7 @@ L233:
         ld $v1, 0($sp)
         daddiu $sp, $sp, 8
         slt $v0, $v1, $v0
-        beqz $v0, L235
+        beqz $v0, L363
         nop
         ld $v0, -48($fp)
         daddiu $sp, $sp, -8
@@ -5771,7 +8017,7 @@ L233:
         ld $v1, 0($sp)
         daddiu $sp, $sp, 8
         sb $v0, 0($v1)
-L234:
+L362:
         ld $v0, -64($fp)
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -5780,11 +8026,11 @@ L234:
         daddiu $sp, $sp, 8
         daddu $v0, $v1, $v0
         sd $v0, -64($fp)
-        j L233
+        j L361
         nop
-L235:
-L231:
-L236:
+L363:
+L359:
+L364:
         jal f_hexin
         nop
         sd $v0, -56($fp)
@@ -5795,11 +8041,11 @@ L236:
         ld $v1, 0($sp)
         daddiu $sp, $sp, 8
         slt $v0, $v1, $v0
-        beqz $v0, L238
+        beqz $v0, L366
         nop
-        j L237
+        j L365
         nop
-L238:
+L366:
         ld $v0, -48($fp)
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -5808,7 +8054,7 @@ L238:
         daddiu $sp, $sp, 8
         xor $v0, $v1, $v0
         sltu $v0, $zero, $v0
-        beqz $v0, L242
+        beqz $v0, L370
         nop
         ld $v0, -16($fp)
         daddiu $sp, $sp, -8
@@ -5817,8 +8063,8 @@ L238:
         ld $v1, 0($sp)
         daddiu $sp, $sp, 8
         slt $v0, $v1, $v0
-L242:
-        beqz $v0, L240
+L370:
+        beqz $v0, L368
         nop
         ld $v0, -48($fp)
         daddiu $sp, $sp, -8
@@ -5833,7 +8079,7 @@ L242:
         ld $v1, 0($sp)
         daddiu $sp, $sp, 8
         sb $v0, 0($v1)
-L240:
+L368:
         ld $v0, -16($fp)
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -5842,9 +8088,9 @@ L240:
         daddiu $sp, $sp, 8
         daddu $v0, $v1, $v0
         sd $v0, -16($fp)
-        j L236
+        j L364
         nop
-L237:
+L365:
         ld $v0, -48($fp)
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -5853,7 +8099,7 @@ L237:
         daddiu $sp, $sp, 8
         xor $v0, $v1, $v0
         sltiu $v0, $v0, 1
-        bnez $v0, L245
+        bnez $v0, L373
         nop
         ld $v0, -16($fp)
         daddiu $sp, $sp, -8
@@ -5863,8 +8109,8 @@ L237:
         daddiu $sp, $sp, 8
         xor $v0, $v1, $v0
         sltu $v0, $zero, $v0
-L245:
-        beqz $v0, L243
+L373:
+        beqz $v0, L371
         nop
         ld $v0, -48($fp)
         daddiu $sp, $sp, -8
@@ -5874,7 +8120,7 @@ L245:
         daddiu $sp, $sp, 8
         xor $v0, $v1, $v0
         sltu $v0, $zero, $v0
-        beqz $v0, L246
+        beqz $v0, L374
         nop
         ld $v0, -48($fp)
         daddiu $sp, $sp, -8
@@ -5882,8 +8128,8 @@ L245:
         jal f_tm_take
         nop
         daddiu $sp, $sp, 8
-L246:
-        la $v0, s_49
+L374:
+        la $v0, s_69
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -5898,7 +8144,7 @@ L246:
         daddiu $sp, $sp, 16
         jr $ra
         nop
-L243:
+L371:
         ld $v0, -48($fp)
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -6000,7 +8246,7 @@ L243:
         la $t0, g_OWNER
         
         sd $v0, 0($t0)
-        la $v0, s_50
+        la $v0, s_70
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -6026,7 +8272,7 @@ L243:
         jal f_puts
         nop
         daddiu $sp, $sp, 8
-        la $v0, s_51
+        la $v0, s_71
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -6039,7 +8285,7 @@ L243:
         jal f_putn
         nop
         daddiu $sp, $sp, 8
-        la $v0, s_52
+        la $v0, s_72
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -6084,9 +8330,9 @@ f_drop:
         daddiu $sp, $sp, 8
         xor $v0, $v1, $v0
         sltiu $v0, $v0, 1
-        beqz $v0, L248
+        beqz $v0, L376
         nop
-        la $v0, s_53
+        la $v0, s_73
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -6101,7 +8347,7 @@ f_drop:
         daddiu $sp, $sp, 16
         jr $ra
         nop
-L248:
+L376:
         li $v0, 0
         sd $v0, -16($fp)
         ld $v0, -8($fp)
@@ -6119,7 +8365,7 @@ L248:
         daddiu $sp, $sp, 8
         xor $v0, $v1, $v0
         sltu $v0, $zero, $v0
-        beqz $v0, L250
+        beqz $v0, L378
         nop
         ld $v0, -8($fp)
         daddiu $sp, $sp, -8
@@ -6135,7 +8381,7 @@ L248:
         nop
         daddiu $sp, $sp, 8
         sd $v0, -16($fp)
-L250:
+L378:
         ld $v0, -16($fp)
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -6143,9 +8389,9 @@ L250:
         ld $v1, 0($sp)
         daddiu $sp, $sp, 8
         slt $v0, $v1, $v0
-        beqz $v0, L252
+        beqz $v0, L380
         nop
-        la $v0, s_54
+        la $v0, s_74
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -6160,7 +8406,7 @@ L250:
         daddiu $sp, $sp, 16
         jr $ra
         nop
-L252:
+L380:
         ld $v0, -16($fp)
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -6198,7 +8444,7 @@ L252:
         daddiu $sp, $sp, 8
         daddu $v0, $v1, $v0
         sd $v0, -24($fp)
-L254:
+L382:
         ld $v0, -8($fp)
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -6207,13 +8453,13 @@ L254:
         daddiu $sp, $sp, 8
         xor $v0, $v1, $v0
         sltu $v0, $zero, $v0
-        beqz $v0, L255
+        beqz $v0, L383
         nop
         li $v0, 0
         sd $v0, -32($fp)
         li $v0, 5
         sd $v0, -40($fp)
-L256:
+L384:
         ld $v0, -32($fp)
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -6221,7 +8467,7 @@ L256:
         ld $v1, 0($sp)
         daddiu $sp, $sp, 8
         slt $v0, $v1, $v0
-        beqz $v0, L258
+        beqz $v0, L386
         nop
         ld $v0, -8($fp)
         daddiu $sp, $sp, -8
@@ -6263,7 +8509,7 @@ L256:
         ld $v1, 0($sp)
         daddiu $sp, $sp, 8
         sd $v0, 0($v1)
-L257:
+L385:
         ld $v0, -32($fp)
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -6272,9 +8518,9 @@ L257:
         daddiu $sp, $sp, 8
         daddu $v0, $v1, $v0
         sd $v0, -32($fp)
-        j L256
+        j L384
         nop
-L258:
+L386:
         ld $v0, -8($fp)
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -6283,9 +8529,9 @@ L258:
         daddiu $sp, $sp, 8
         daddu $v0, $v1, $v0
         sd $v0, -8($fp)
-        j L254
+        j L382
         nop
-L255:
+L383:
         la $t0, g_COUNT
         
         ld $v0, 0($t0)
@@ -6298,7 +8544,7 @@ L255:
         la $t0, g_COUNT
         
         sd $v0, 0($t0)
-        la $v0, s_55
+        la $v0, s_75
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -6338,9 +8584,9 @@ f_trial:
         daddiu $sp, $sp, 8
         xor $v0, $v1, $v0
         sltiu $v0, $v0, 1
-        beqz $v0, L259
+        beqz $v0, L387
         nop
-        la $v0, s_56
+        la $v0, s_76
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -6355,7 +8601,7 @@ f_trial:
         daddiu $sp, $sp, 16
         jr $ra
         nop
-L259:
+L387:
         li $v0, 7
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -6413,7 +8659,7 @@ L259:
         nop
         daddiu $sp, $sp, 40
         sd $v0, -24($fp)
-        la $v0, s_57
+        la $v0, s_77
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -6422,7 +8668,7 @@ L259:
         daddiu $sp, $sp, 8
         jal f_tm_list
         nop
-        la $v0, s_58
+        la $v0, s_78
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -6446,7 +8692,7 @@ L259:
         jal f_putn
         nop
         daddiu $sp, $sp, 8
-        la $v0, s_59
+        la $v0, s_79
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -6473,14 +8719,14 @@ L259:
         jal f_putn
         nop
         daddiu $sp, $sp, 8
-        la $v0, s_60
+        la $v0, s_80
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
         jal f_say
         nop
         daddiu $sp, $sp, 8
-        la $v0, s_61
+        la $v0, s_81
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -6513,27 +8759,27 @@ L259:
         daddiu $sp, $sp, 8
         xor $v0, $v1, $v0
         sltiu $v0, $v0, 1
-        beqz $v0, L261
+        beqz $v0, L389
         nop
-        la $v0, s_62
+        la $v0, s_82
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
         jal f_say
         nop
         daddiu $sp, $sp, 8
-        j L262
+        j L390
         nop
-L261:
-        la $v0, s_63
+L389:
+        la $v0, s_83
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
         jal f_say
         nop
         daddiu $sp, $sp, 8
-L262:
-        la $v0, s_64
+L390:
+        la $v0, s_84
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -6551,14 +8797,14 @@ L262:
         jal f_putn
         nop
         daddiu $sp, $sp, 8
-        la $v0, s_65
+        la $v0, s_85
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
         jal f_say
         nop
         daddiu $sp, $sp, 8
-        la $v0, s_66
+        la $v0, s_86
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -6628,7 +8874,7 @@ L262:
         jal f_putn
         nop
         daddiu $sp, $sp, 8
-        la $v0, s_67
+        la $v0, s_87
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -6661,7 +8907,7 @@ L262:
         jal f_tm_leave
         nop
         daddiu $sp, $sp, 8
-        la $v0, s_68
+        la $v0, s_88
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -6675,7 +8921,7 @@ L262:
         jal f_putn
         nop
         daddiu $sp, $sp, 8
-        la $v0, s_69
+        la $v0, s_89
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -6684,6 +8930,1092 @@ L262:
         daddiu $sp, $sp, 8
         jal f_tm_list
         nop
+        li $v0, 0
+        move $sp, $fp
+        ld $fp, 0($sp)
+        ld $t0, 8($sp)
+        move $ra, $t0
+        daddiu $sp, $sp, 16
+        jr $ra
+        nop
+        li $v0, 0
+        move $sp, $fp
+        ld $fp, 0($sp)
+        ld $t0, 8($sp)
+        move $ra, $t0
+        daddiu $sp, $sp, 16
+        jr $ra
+        nop
+f_circuits:
+        daddiu $sp, $sp, -16
+        move $t0, $ra
+        sd $t0, 8($sp)
+        sd $fp, 0($sp)
+        move $fp, $sp
+        daddiu $sp, $sp, -88
+        la $t0, g_TM_BYTES
+        
+        ld $v0, 0($t0)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 0
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        xor $v0, $v1, $v0
+        sltiu $v0, $v0, 1
+        beqz $v0, L391
+        nop
+        la $v0, s_90
+        
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_say
+        nop
+        daddiu $sp, $sp, 8
+        li $v0, 0
+        move $sp, $fp
+        ld $fp, 0($sp)
+        ld $t0, 8($sp)
+        move $ra, $t0
+        daddiu $sp, $sp, 16
+        jr $ra
+        nop
+L391:
+        la $v0, s_91
+        
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_say
+        nop
+        daddiu $sp, $sp, 8
+        li $v0, 7
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 8
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_vt_new
+        nop
+        daddiu $sp, $sp, 16
+        sd $v0, -8($fp)
+        ld $v0, -8($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 0
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 1
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 0
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 0
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_vt_set
+        nop
+        daddiu $sp, $sp, 40
+        ld $v0, -8($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 1
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 1
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 0
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 0
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_vt_set
+        nop
+        daddiu $sp, $sp, 40
+        ld $v0, -8($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 2
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 1
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 0
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 0
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_vt_set
+        nop
+        daddiu $sp, $sp, 40
+        ld $v0, -8($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 3
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 4
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 0
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 1
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_vt_set
+        nop
+        daddiu $sp, $sp, 40
+        ld $v0, -8($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 4
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 4
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 3
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 2
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_vt_set
+        nop
+        daddiu $sp, $sp, 40
+        ld $v0, -8($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 5
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 2
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 0
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 1
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_vt_set
+        nop
+        daddiu $sp, $sp, 40
+        ld $v0, -8($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 6
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 2
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 3
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 2
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_vt_set
+        nop
+        daddiu $sp, $sp, 40
+        ld $v0, -8($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 7
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 3
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 5
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 6
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_vt_set
+        nop
+        daddiu $sp, $sp, 40
+        ld $v0, -8($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 0
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 1
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_vt_put
+        nop
+        daddiu $sp, $sp, 24
+        ld $v0, -8($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 1
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 1
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_vt_put
+        nop
+        daddiu $sp, $sp, 24
+        ld $v0, -8($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 2
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 1
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_vt_put
+        nop
+        daddiu $sp, $sp, 24
+        ld $v0, -8($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 1
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_vt_run
+        nop
+        daddiu $sp, $sp, 16
+        ld $v0, -8($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_vt_list
+        nop
+        daddiu $sp, $sp, 8
+        la $v0, s_92
+        
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_puts
+        nop
+        daddiu $sp, $sp, 8
+        ld $v0, -8($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 4
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_vt_get
+        nop
+        daddiu $sp, $sp, 16
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_putn
+        nop
+        daddiu $sp, $sp, 8
+        la $v0, s_93
+        
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_puts
+        nop
+        daddiu $sp, $sp, 8
+        ld $v0, -8($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 7
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_vt_get
+        nop
+        daddiu $sp, $sp, 16
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_putn
+        nop
+        daddiu $sp, $sp, 8
+        la $v0, s_22
+        
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_say
+        nop
+        daddiu $sp, $sp, 8
+        ld $v0, -8($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 0
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 12
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_vt_put
+        nop
+        daddiu $sp, $sp, 24
+        ld $v0, -8($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 1
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 10
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_vt_put
+        nop
+        daddiu $sp, $sp, 24
+        ld $v0, -8($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 2
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 0
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_vt_put
+        nop
+        daddiu $sp, $sp, 24
+        ld $v0, -8($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 1
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_vt_run
+        nop
+        daddiu $sp, $sp, 16
+        la $v0, s_94
+        
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_puts
+        nop
+        daddiu $sp, $sp, 8
+        ld $v0, -8($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 4
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_vt_get
+        nop
+        daddiu $sp, $sp, 16
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_putn
+        nop
+        daddiu $sp, $sp, 8
+        la $v0, s_95
+        
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_puts
+        nop
+        daddiu $sp, $sp, 8
+        ld $v0, -8($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 7
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_vt_get
+        nop
+        daddiu $sp, $sp, 16
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_putn
+        nop
+        daddiu $sp, $sp, 8
+        la $v0, s_22
+        
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_say
+        nop
+        daddiu $sp, $sp, 8
+        li $v0, 7
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 3
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_vt_new
+        nop
+        daddiu $sp, $sp, 16
+        sd $v0, -16($fp)
+        ld $v0, -16($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 0
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 3
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_vt_put
+        nop
+        daddiu $sp, $sp, 24
+        ld $v0, -16($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 1
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 10
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 2
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 0
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_vt_set
+        nop
+        daddiu $sp, $sp, 40
+        ld $v0, -16($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 2
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 6
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 1
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 0
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_vt_set
+        nop
+        daddiu $sp, $sp, 40
+        ld $v0, -16($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 10
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_vt_run
+        nop
+        daddiu $sp, $sp, 16
+        la $v0, s_96
+        
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_puts
+        nop
+        daddiu $sp, $sp, 8
+        ld $v0, -16($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 1
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_vt_get
+        nop
+        daddiu $sp, $sp, 16
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_putn
+        nop
+        daddiu $sp, $sp, 8
+        la $v0, s_22
+        
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_say
+        nop
+        daddiu $sp, $sp, 8
+        li $v0, 7
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 64
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 2
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 3
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 0
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_tm_give
+        nop
+        daddiu $sp, $sp, 40
+        sd $v0, -24($fp)
+        li $v0, 7
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 64
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 2
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 3
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 0
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_tm_give
+        nop
+        daddiu $sp, $sp, 40
+        sd $v0, -32($fp)
+        li $v0, 7
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 64
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 2
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 3
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 0
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_tm_give
+        nop
+        daddiu $sp, $sp, 40
+        sd $v0, -40($fp)
+        li $v0, 0
+        sd $v0, -48($fp)
+        li $v0, 8
+        sd $v0, -80($fp)
+L393:
+        ld $v0, -48($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        ld $v0, -80($fp)
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        slt $v0, $v1, $v0
+        beqz $v0, L395
+        nop
+        ld $v0, -24($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        ld $v0, -48($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 8
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        dmult $v1, $v0
+        mflo $v0
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        daddu $v0, $v1, $v0
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        ld $v0, -48($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 5
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        dmult $v1, $v0
+        mflo $v0
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 1
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        daddu $v0, $v1, $v0
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        sd $v0, 0($v1)
+        ld $v0, -32($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        ld $v0, -48($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 8
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        dmult $v1, $v0
+        mflo $v0
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        daddu $v0, $v1, $v0
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 255
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        ld $v0, -48($fp)
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        dsubu $v0, $v1, $v0
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        sd $v0, 0($v1)
+L394:
+        ld $v0, -48($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 1
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        daddu $v0, $v1, $v0
+        sd $v0, -48($fp)
+        j L393
+        nop
+L395:
+        li $v0, 7
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 3
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_vt_new
+        nop
+        daddiu $sp, $sp, 16
+        sd $v0, -56($fp)
+        ld $v0, -56($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 0
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        ld $v0, -24($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_vt_put
+        nop
+        daddiu $sp, $sp, 24
+        ld $v0, -56($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 1
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        ld $v0, -32($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_vt_put
+        nop
+        daddiu $sp, $sp, 24
+        ld $v0, -56($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 2
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 13
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 0
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 1
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_vt_set
+        nop
+        daddiu $sp, $sp, 40
+        ld $v0, -56($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 2
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        ld $v0, -40($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_vt_put
+        nop
+        daddiu $sp, $sp, 24
+        ld $v0, -56($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 1
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_vt_run
+        nop
+        daddiu $sp, $sp, 16
+        li $v0, 0
+        sd $v0, -64($fp)
+        li $v0, 0
+        sd $v0, -48($fp)
+        li $v0, 8
+        sd $v0, -88($fp)
+L396:
+        ld $v0, -48($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        ld $v0, -88($fp)
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        slt $v0, $v1, $v0
+        beqz $v0, L398
+        nop
+        ld $v0, -40($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        ld $v0, -48($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 8
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        dmult $v1, $v0
+        mflo $v0
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        daddu $v0, $v1, $v0
+        ld $v0, 0($v0)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        ld $v0, -24($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        ld $v0, -48($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 8
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        dmult $v1, $v0
+        mflo $v0
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        daddu $v0, $v1, $v0
+        ld $v0, 0($v0)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        ld $v0, -32($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        ld $v0, -48($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 8
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        dmult $v1, $v0
+        mflo $v0
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        daddu $v0, $v1, $v0
+        ld $v0, 0($v0)
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        xor $v0, $v1, $v0
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        xor $v0, $v1, $v0
+        sltiu $v0, $v0, 1
+        beqz $v0, L399
+        nop
+        ld $v0, -64($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 1
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        daddu $v0, $v1, $v0
+        sd $v0, -64($fp)
+L399:
+L397:
+        ld $v0, -48($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 1
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        daddu $v0, $v1, $v0
+        sd $v0, -48($fp)
+        j L396
+        nop
+L398:
+        la $v0, s_97
+        
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_puts
+        nop
+        daddiu $sp, $sp, 8
+        ld $v0, -64($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_putn
+        nop
+        daddiu $sp, $sp, 8
+        la $v0, s_98
+        
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_puts
+        nop
+        daddiu $sp, $sp, 8
+        ld $v0, -40($fp)
+        ld $v0, 0($v0)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_putn
+        nop
+        daddiu $sp, $sp, 8
+        la $v0, s_99
+        
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_puts
+        nop
+        daddiu $sp, $sp, 8
+        ld $v0, -40($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 56
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        daddu $v0, $v1, $v0
+        ld $v0, 0($v0)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_putn
+        nop
+        daddiu $sp, $sp, 8
+        la $v0, s_22
+        
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_say
+        nop
+        daddiu $sp, $sp, 8
+        la $v0, s_100
+        
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_say
+        nop
+        daddiu $sp, $sp, 8
+        ld $v0, -8($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 3
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 4
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 0
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 9
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_vt_set
+        nop
+        daddiu $sp, $sp, 40
+        la $v0, s_101
+        
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_puts
+        nop
+        daddiu $sp, $sp, 8
+        ld $v0, -8($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 1
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_vt_run
+        nop
+        daddiu $sp, $sp, 16
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 0
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        xor $v0, $v1, $v0
+        sltiu $v0, $v0, 1
+        beqz $v0, L401
+        nop
+        la $v0, s_102
+        
+        j L402
+        nop
+L401:
+        la $v0, s_103
+        
+L402:
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_say
+        nop
+        daddiu $sp, $sp, 8
+        ld $v0, -8($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 3
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 4
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 0
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 6
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_vt_set
+        nop
+        daddiu $sp, $sp, 40
+        la $v0, s_104
+        
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_puts
+        nop
+        daddiu $sp, $sp, 8
+        ld $v0, -8($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 1
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_vt_run
+        nop
+        daddiu $sp, $sp, 16
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 0
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        xor $v0, $v1, $v0
+        sltiu $v0, $v0, 1
+        beqz $v0, L403
+        nop
+        la $v0, s_102
+        
+        j L404
+        nop
+L403:
+        la $v0, s_103
+        
+L404:
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_say
+        nop
+        daddiu $sp, $sp, 8
+        li $v0, 8
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 64
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 2
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 3
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 0
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_tm_give
+        nop
+        daddiu $sp, $sp, 40
+        sd $v0, -72($fp)
+        ld $v0, -56($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 1
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        ld $v0, -72($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_vt_put
+        nop
+        daddiu $sp, $sp, 24
+        la $v0, s_105
+        
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_puts
+        nop
+        daddiu $sp, $sp, 8
+        ld $v0, -56($fp)
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 1
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_vt_run
+        nop
+        daddiu $sp, $sp, 16
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 0
+        ld $v1, 0($sp)
+        daddiu $sp, $sp, 8
+        xor $v0, $v1, $v0
+        sltiu $v0, $v0, 1
+        beqz $v0, L405
+        nop
+        la $v0, s_102
+        
+        j L406
+        nop
+L405:
+        la $v0, s_103
+        
+L406:
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_say
+        nop
+        daddiu $sp, $sp, 8
+        li $v0, 7
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_tm_leave
+        nop
+        daddiu $sp, $sp, 8
+        li $v0, 8
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_tm_leave
+        nop
+        daddiu $sp, $sp, 8
+        la $v0, s_106
+        
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_puts
+        nop
+        daddiu $sp, $sp, 8
+        jal f_tm_check
+        nop
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_putn
+        nop
+        daddiu $sp, $sp, 8
+        la $v0, s_107
+        
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_say
+        nop
+        daddiu $sp, $sp, 8
         li $v0, 0
         move $sp, $fp
         ld $fp, 0($sp)
@@ -6713,7 +10045,7 @@ f_listing:
         
         ld $v0, 0($t0)
         sd $v0, -24($fp)
-L263:
+L407:
         ld $v0, -8($fp)
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -6721,7 +10053,7 @@ L263:
         ld $v1, 0($sp)
         daddiu $sp, $sp, 8
         slt $v0, $v1, $v0
-        beqz $v0, L265
+        beqz $v0, L409
         nop
         la $v0, b_CAB
         
@@ -6746,7 +10078,7 @@ L263:
         daddiu $sp, $sp, 8
         daddu $v0, $v1, $v0
         sd $v0, -16($fp)
-        la $v0, s_70
+        la $v0, s_40
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -6792,7 +10124,7 @@ L263:
         jal f_say
         nop
         daddiu $sp, $sp, 8
-L264:
+L408:
         ld $v0, -8($fp)
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -6801,9 +10133,9 @@ L264:
         daddiu $sp, $sp, 8
         daddu $v0, $v1, $v0
         sd $v0, -8($fp)
-        j L263
+        j L407
         nop
-L265:
+L409:
         li $v0, 0
         move $sp, $fp
         ld $fp, 0($sp)
@@ -6827,7 +10159,7 @@ f_selftest:
         sd $fp, 0($sp)
         move $fp, $sp
         daddiu $sp, $sp, -24
-        la $v0, s_71
+        la $v0, s_108
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -6840,7 +10172,7 @@ f_selftest:
         
         ld $v0, 0($t0)
         sd $v0, -24($fp)
-L266:
+L410:
         ld $v0, -8($fp)
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -6848,7 +10180,7 @@ L266:
         ld $v1, 0($sp)
         daddiu $sp, $sp, 8
         slt $v0, $v1, $v0
-        beqz $v0, L268
+        beqz $v0, L412
         nop
         la $v0, b_CAB
         
@@ -6888,13 +10220,13 @@ L266:
         daddiu $sp, $sp, 8
         xor $v0, $v1, $v0
         sltu $v0, $zero, $v0
-        beqz $v0, L271
+        beqz $v0, L415
         nop
         ld $v0, -16($fp)
         ld $v0, 0($v0)
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
-        la $v0, s_72
+        la $v0, s_109
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -6908,10 +10240,10 @@ L266:
         daddiu $sp, $sp, 8
         xor $v0, $v1, $v0
         sltiu $v0, $v0, 1
-L271:
-        beqz $v0, L269
+L415:
+        beqz $v0, L413
         nop
-        la $v0, s_70
+        la $v0, s_40
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -6931,15 +10263,15 @@ L271:
         ld $v0, -16($fp)
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
-        la $v0, s_73
+        la $v0, s_110
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
         jal f_run
         nop
         daddiu $sp, $sp, 16
-L269:
-L267:
+L413:
+L411:
         ld $v0, -8($fp)
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -6948,9 +10280,9 @@ L267:
         daddiu $sp, $sp, 8
         daddu $v0, $v1, $v0
         sd $v0, -8($fp)
-        j L266
+        j L410
         nop
-L268:
+L412:
         li $v0, 0
         move $sp, $fp
         ld $fp, 0($sp)
@@ -6976,7 +10308,7 @@ f_readline:
         daddiu $sp, $sp, -16
         li $v0, 0
         sd $v0, -8($fp)
-L272:
+L416:
         jal f___getc
         nop
         sd $v0, -16($fp)
@@ -6987,11 +10319,11 @@ L272:
         ld $v1, 0($sp)
         daddiu $sp, $sp, 8
         slt $v0, $v1, $v0
-        beqz $v0, L274
+        beqz $v0, L418
         nop
-        j L272
+        j L416
         nop
-L274:
+L418:
         ld $v0, -16($fp)
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -7000,11 +10332,11 @@ L274:
         daddiu $sp, $sp, 8
         xor $v0, $v1, $v0
         sltiu $v0, $v0, 1
-        beqz $v0, L276
+        beqz $v0, L420
         nop
-        j L273
+        j L417
         nop
-L276:
+L420:
         ld $v0, -16($fp)
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -7013,7 +10345,7 @@ L276:
         daddiu $sp, $sp, 8
         xor $v0, $v1, $v0
         sltiu $v0, $v0, 1
-        bnez $v0, L280
+        bnez $v0, L424
         nop
         ld $v0, -16($fp)
         daddiu $sp, $sp, -8
@@ -7023,8 +10355,8 @@ L276:
         daddiu $sp, $sp, 8
         xor $v0, $v1, $v0
         sltiu $v0, $v0, 1
-L280:
-        beqz $v0, L278
+L424:
+        beqz $v0, L422
         nop
         ld $v0, -8($fp)
         daddiu $sp, $sp, -8
@@ -7033,7 +10365,7 @@ L280:
         ld $v1, 0($sp)
         daddiu $sp, $sp, 8
         slt $v0, $v0, $v1
-        beqz $v0, L281
+        beqz $v0, L425
         nop
         ld $v0, -8($fp)
         daddiu $sp, $sp, -8
@@ -7061,10 +10393,10 @@ L280:
         jal f___putc
         nop
         daddiu $sp, $sp, 8
-L281:
-        j L272
+L425:
+        j L416
         nop
-L278:
+L422:
         ld $v0, -16($fp)
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -7073,7 +10405,7 @@ L278:
         daddiu $sp, $sp, 8
         slt $v0, $v1, $v0
         xori $v0, $v0, 1
-        beqz $v0, L285
+        beqz $v0, L429
         nop
         ld $v0, -8($fp)
         daddiu $sp, $sp, -8
@@ -7082,8 +10414,8 @@ L278:
         ld $v1, 0($sp)
         daddiu $sp, $sp, 8
         slt $v0, $v1, $v0
-L285:
-        beqz $v0, L283
+L429:
+        beqz $v0, L427
         nop
         la $v0, b_LINE
         
@@ -7113,10 +10445,10 @@ L285:
         jal f___putc
         nop
         daddiu $sp, $sp, 8
-L283:
-        j L272
+L427:
+        j L416
         nop
-L273:
+L417:
         la $v0, b_LINE
         
         daddiu $sp, $sp, -8
@@ -7159,7 +10491,7 @@ f_command:
         la $v0, b_LINE
         
         sd $v0, -8($fp)
-L286:
+L430:
         ld $v0, -8($fp)
         lbu $v0, 0($v0)
         daddiu $sp, $sp, -8
@@ -7169,7 +10501,7 @@ L286:
         daddiu $sp, $sp, 8
         xor $v0, $v1, $v0
         sltu $v0, $zero, $v0
-        beqz $v0, L288
+        beqz $v0, L432
         nop
         ld $v0, -8($fp)
         lbu $v0, 0($v0)
@@ -7180,8 +10512,8 @@ L286:
         daddiu $sp, $sp, 8
         xor $v0, $v1, $v0
         sltu $v0, $zero, $v0
-L288:
-        beqz $v0, L287
+L432:
+        beqz $v0, L431
         nop
         ld $v0, -8($fp)
         daddiu $sp, $sp, -8
@@ -7191,9 +10523,9 @@ L288:
         daddiu $sp, $sp, 8
         daddu $v0, $v1, $v0
         sd $v0, -8($fp)
-        j L286
+        j L430
         nop
-L287:
+L431:
         ld $v0, -8($fp)
         lbu $v0, 0($v0)
         daddiu $sp, $sp, -8
@@ -7203,7 +10535,7 @@ L287:
         daddiu $sp, $sp, 8
         xor $v0, $v1, $v0
         sltiu $v0, $v0, 1
-        beqz $v0, L289
+        beqz $v0, L433
         nop
         ld $v0, -8($fp)
         daddiu $sp, $sp, -8
@@ -7220,7 +10552,7 @@ L287:
         daddiu $sp, $sp, 8
         daddu $v0, $v1, $v0
         sd $v0, -8($fp)
-L291:
+L435:
         ld $v0, -8($fp)
         lbu $v0, 0($v0)
         daddiu $sp, $sp, -8
@@ -7230,7 +10562,7 @@ L291:
         daddiu $sp, $sp, 8
         xor $v0, $v1, $v0
         sltiu $v0, $v0, 1
-        beqz $v0, L292
+        beqz $v0, L436
         nop
         ld $v0, -8($fp)
         daddiu $sp, $sp, -8
@@ -7240,10 +10572,10 @@ L291:
         daddiu $sp, $sp, 8
         daddu $v0, $v1, $v0
         sd $v0, -8($fp)
-        j L291
+        j L435
         nop
-L292:
-L289:
+L436:
+L433:
         la $v0, b_LINE
         
         lbu $v0, 0($v0)
@@ -7254,7 +10586,7 @@ L289:
         daddiu $sp, $sp, 8
         xor $v0, $v1, $v0
         sltiu $v0, $v0, 1
-        beqz $v0, L293
+        beqz $v0, L437
         nop
         li $v0, 1
         move $sp, $fp
@@ -7264,98 +10596,105 @@ L289:
         daddiu $sp, $sp, 16
         jr $ra
         nop
-L293:
+L437:
         la $v0, b_LINE
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
-        la $v0, s_74
+        la $v0, s_111
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
         jal f_same
         nop
         daddiu $sp, $sp, 16
-        beqz $v0, L295
+        beqz $v0, L439
         nop
-        la $v0, s_75
+        la $v0, s_112
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
         jal f_say
         nop
         daddiu $sp, $sp, 8
-        la $v0, s_76
+        la $v0, s_113
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
         jal f_say
         nop
         daddiu $sp, $sp, 8
-        la $v0, s_77
+        la $v0, s_114
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
         jal f_say
         nop
         daddiu $sp, $sp, 8
-        la $v0, s_78
+        la $v0, s_115
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
         jal f_say
         nop
         daddiu $sp, $sp, 8
-        la $v0, s_79
+        la $v0, s_116
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
         jal f_say
         nop
         daddiu $sp, $sp, 8
-        la $v0, s_80
+        la $v0, s_117
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
         jal f_say
         nop
         daddiu $sp, $sp, 8
-        la $v0, s_81
+        la $v0, s_118
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
         jal f_say
         nop
         daddiu $sp, $sp, 8
-        la $v0, s_82
+        la $v0, s_119
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
         jal f_say
         nop
         daddiu $sp, $sp, 8
-        la $v0, s_83
+        la $v0, s_120
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
         jal f_say
         nop
         daddiu $sp, $sp, 8
-        la $v0, s_84
+        la $v0, s_121
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
         jal f_say
         nop
         daddiu $sp, $sp, 8
-        la $v0, s_85
+        la $v0, s_122
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
         jal f_say
         nop
         daddiu $sp, $sp, 8
-        la $v0, s_86
+        la $v0, s_123
+        
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_say
+        nop
+        daddiu $sp, $sp, 8
+        la $v0, s_124
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -7370,19 +10709,19 @@ L293:
         daddiu $sp, $sp, 16
         jr $ra
         nop
-L295:
+L439:
         la $v0, b_LINE
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
-        la $v0, s_87
+        la $v0, s_125
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
         jal f_same
         nop
         daddiu $sp, $sp, 16
-        beqz $v0, L297
+        beqz $v0, L441
         nop
         jal f_listing
         nop
@@ -7394,19 +10733,19 @@ L295:
         daddiu $sp, $sp, 16
         jr $ra
         nop
-L297:
+L441:
         la $v0, b_LINE
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
-        la $v0, s_88
+        la $v0, s_126
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
         jal f_same
         nop
         daddiu $sp, $sp, 16
-        beqz $v0, L299
+        beqz $v0, L443
         nop
         jal f_selftest
         nop
@@ -7418,19 +10757,19 @@ L297:
         daddiu $sp, $sp, 16
         jr $ra
         nop
-L299:
+L443:
         la $v0, b_LINE
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
-        la $v0, s_89
+        la $v0, s_127
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
         jal f_same
         nop
         daddiu $sp, $sp, 16
-        beqz $v0, L301
+        beqz $v0, L445
         nop
         li $v0, 0
         move $sp, $fp
@@ -7440,19 +10779,19 @@ L299:
         daddiu $sp, $sp, 16
         jr $ra
         nop
-L301:
+L445:
         la $v0, b_LINE
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
-        la $v0, s_90
+        la $v0, s_128
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
         jal f_same
         nop
         daddiu $sp, $sp, 16
-        beqz $v0, L303
+        beqz $v0, L447
         nop
         jal f_room
         nop
@@ -7464,19 +10803,19 @@ L301:
         daddiu $sp, $sp, 16
         jr $ra
         nop
-L303:
+L447:
         la $v0, b_LINE
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
-        la $v0, s_91
+        la $v0, s_129
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
         jal f_same
         nop
         daddiu $sp, $sp, 16
-        beqz $v0, L305
+        beqz $v0, L449
         nop
         jal f_load
         nop
@@ -7488,19 +10827,19 @@ L303:
         daddiu $sp, $sp, 16
         jr $ra
         nop
-L305:
+L449:
         la $v0, b_LINE
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
-        la $v0, s_92
+        la $v0, s_130
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
         jal f_same
         nop
         daddiu $sp, $sp, 16
-        beqz $v0, L307
+        beqz $v0, L451
         nop
         ld $v0, -8($fp)
         daddiu $sp, $sp, -8
@@ -7516,19 +10855,19 @@ L305:
         daddiu $sp, $sp, 16
         jr $ra
         nop
-L307:
+L451:
         la $v0, b_LINE
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
-        la $v0, s_93
+        la $v0, s_131
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
         jal f_same
         nop
         daddiu $sp, $sp, 16
-        beqz $v0, L309
+        beqz $v0, L453
         nop
         jal f_tm_list
         nop
@@ -7540,19 +10879,19 @@ L307:
         daddiu $sp, $sp, 16
         jr $ra
         nop
-L309:
+L453:
         la $v0, b_LINE
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
-        la $v0, s_94
+        la $v0, s_132
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
         jal f_same
         nop
         daddiu $sp, $sp, 16
-        beqz $v0, L311
+        beqz $v0, L455
         nop
         jal f_tm_check
         nop
@@ -7561,7 +10900,7 @@ L309:
         jal f_putn
         nop
         daddiu $sp, $sp, 8
-        la $v0, s_95
+        la $v0, s_107
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -7576,19 +10915,19 @@ L309:
         daddiu $sp, $sp, 16
         jr $ra
         nop
-L311:
+L455:
         la $v0, b_LINE
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
-        la $v0, s_96
+        la $v0, s_133
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
         jal f_same
         nop
         daddiu $sp, $sp, 16
-        beqz $v0, L313
+        beqz $v0, L457
         nop
         jal f_trial
         nop
@@ -7600,33 +10939,57 @@ L311:
         daddiu $sp, $sp, 16
         jr $ra
         nop
-L313:
+L457:
         la $v0, b_LINE
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
-        la $v0, s_97
+        la $v0, s_134
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
         jal f_same
         nop
         daddiu $sp, $sp, 16
-        bnez $v0, L317
+        beqz $v0, L459
         nop
+        jal f_circuits
+        nop
+        li $v0, 1
+        move $sp, $fp
+        ld $fp, 0($sp)
+        ld $t0, 8($sp)
+        move $ra, $t0
+        daddiu $sp, $sp, 16
+        jr $ra
+        nop
+L459:
         la $v0, b_LINE
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
-        la $v0, s_98
+        la $v0, s_135
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
         jal f_same
         nop
         daddiu $sp, $sp, 16
-L317:
-        beqz $v0, L315
+        bnez $v0, L463
+        nop
+        la $v0, b_LINE
+        
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        la $v0, s_136
+        
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_same
+        nop
+        daddiu $sp, $sp, 16
+L463:
+        beqz $v0, L461
         nop
         ld $v0, -8($fp)
         daddiu $sp, $sp, -8
@@ -7643,32 +11006,32 @@ L317:
         daddiu $sp, $sp, 8
         xor $v0, $v1, $v0
         sltiu $v0, $v0, 1
-        beqz $v0, L318
+        beqz $v0, L464
         nop
-        la $v0, s_53
+        la $v0, s_73
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
         jal f_say
         nop
         daddiu $sp, $sp, 8
-        j L319
+        j L465
         nop
-L318:
+L464:
         la $v0, b_LINE
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
-        la $v0, s_98
+        la $v0, s_136
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
         jal f_same
         nop
         daddiu $sp, $sp, 16
-        beqz $v0, L320
+        beqz $v0, L466
         nop
-        la $v0, s_99
+        la $v0, s_137
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -7682,7 +11045,7 @@ L318:
         jal f_puts
         nop
         daddiu $sp, $sp, 8
-        la $v0, s_100
+        la $v0, s_138
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -7702,7 +11065,7 @@ L318:
         jal f_puts
         nop
         daddiu $sp, $sp, 8
-        la $v0, s_101
+        la $v0, s_139
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -7722,9 +11085,9 @@ L318:
         jal f_say
         nop
         daddiu $sp, $sp, 8
-        j L321
+        j L467
         nop
-L320:
+L466:
         ld $v0, -24($fp)
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -7740,18 +11103,18 @@ L320:
         daddiu $sp, $sp, 8
         xor $v0, $v1, $v0
         sltiu $v0, $v0, 1
-        beqz $v0, L322
+        beqz $v0, L468
         nop
-        la $v0, s_102
+        la $v0, s_140
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
         jal f_say
         nop
         daddiu $sp, $sp, 8
-        j L323
+        j L469
         nop
-L322:
+L468:
         ld $v0, -24($fp)
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -7765,9 +11128,9 @@ L322:
         jal f_say
         nop
         daddiu $sp, $sp, 8
-L323:
-L321:
-L319:
+L469:
+L467:
+L465:
         li $v0, 1
         move $sp, $fp
         ld $fp, 0($sp)
@@ -7776,7 +11139,7 @@ L319:
         daddiu $sp, $sp, 16
         jr $ra
         nop
-L315:
+L461:
         la $v0, b_LINE
         
         sd $v0, -16($fp)
@@ -7784,18 +11147,18 @@ L315:
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
-        la $v0, s_103
+        la $v0, s_141
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
         jal f_same
         nop
         daddiu $sp, $sp, 16
-        beqz $v0, L324
+        beqz $v0, L470
         nop
         ld $v0, -8($fp)
         sd $v0, -16($fp)
-L326:
+L472:
         ld $v0, -8($fp)
         lbu $v0, 0($v0)
         daddiu $sp, $sp, -8
@@ -7805,7 +11168,7 @@ L326:
         daddiu $sp, $sp, 8
         xor $v0, $v1, $v0
         sltu $v0, $zero, $v0
-        beqz $v0, L328
+        beqz $v0, L474
         nop
         ld $v0, -8($fp)
         lbu $v0, 0($v0)
@@ -7816,8 +11179,8 @@ L326:
         daddiu $sp, $sp, 8
         xor $v0, $v1, $v0
         sltu $v0, $zero, $v0
-L328:
-        beqz $v0, L327
+L474:
+        beqz $v0, L473
         nop
         ld $v0, -8($fp)
         daddiu $sp, $sp, -8
@@ -7827,9 +11190,9 @@ L328:
         daddiu $sp, $sp, 8
         daddu $v0, $v1, $v0
         sd $v0, -8($fp)
-        j L326
+        j L472
         nop
-L327:
+L473:
         ld $v0, -8($fp)
         lbu $v0, 0($v0)
         daddiu $sp, $sp, -8
@@ -7839,7 +11202,7 @@ L327:
         daddiu $sp, $sp, 8
         xor $v0, $v1, $v0
         sltiu $v0, $v0, 1
-        beqz $v0, L329
+        beqz $v0, L475
         nop
         ld $v0, -8($fp)
         daddiu $sp, $sp, -8
@@ -7856,8 +11219,8 @@ L327:
         daddiu $sp, $sp, 8
         daddu $v0, $v1, $v0
         sd $v0, -8($fp)
-L329:
-L324:
+L475:
+L470:
         ld $v0, -16($fp)
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -7873,9 +11236,9 @@ L324:
         daddiu $sp, $sp, 8
         xor $v0, $v1, $v0
         sltiu $v0, $v0, 1
-        beqz $v0, L331
+        beqz $v0, L477
         nop
-        la $v0, s_104
+        la $v0, s_142
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -7890,7 +11253,7 @@ L324:
         daddiu $sp, $sp, 16
         jr $ra
         nop
-L331:
+L477:
         ld $v0, -24($fp)
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -7922,41 +11285,19 @@ f_main:
         sd $t0, 8($sp)
         sd $fp, 0($sp)
         move $fp, $sp
-        la $v0, s_105
+        la $v0, s_143
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
-        la $v0, s_106
+        la $v0, s_144
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
-        la $v0, s_107
+        la $v0, s_145
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
-        la $v0, s_108
-        
-        daddiu $sp, $sp, -8
-        sd $v0, 0($sp)
-        li $v0, 0
-        daddiu $sp, $sp, -8
-        sd $v0, 0($sp)
-        jal f_put
-        nop
-        daddiu $sp, $sp, 40
-        la $v0, s_109
-        
-        daddiu $sp, $sp, -8
-        sd $v0, 0($sp)
-        la $v0, s_106
-        
-        daddiu $sp, $sp, -8
-        sd $v0, 0($sp)
-        la $v0, s_110
-        
-        daddiu $sp, $sp, -8
-        sd $v0, 0($sp)
-        la $v0, s_111
+        la $v0, s_146
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -7966,15 +11307,37 @@ f_main:
         jal f_put
         nop
         daddiu $sp, $sp, 40
-        la $v0, s_112
+        la $v0, s_147
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
-        la $v0, s_113
+        la $v0, s_144
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
-        la $v0, s_114
+        la $v0, s_148
+        
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        la $v0, s_149
+        
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        li $v0, 0
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        jal f_put
+        nop
+        daddiu $sp, $sp, 40
+        la $v0, s_150
+        
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        la $v0, s_151
+        
+        daddiu $sp, $sp, -8
+        sd $v0, 0($sp)
+        la $v0, s_152
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -7988,15 +11351,15 @@ f_main:
         jal f_put
         nop
         daddiu $sp, $sp, 40
-        la $v0, s_115
+        la $v0, s_153
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
-        la $v0, s_113
+        la $v0, s_151
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
-        la $v0, s_116
+        la $v0, s_154
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -8010,15 +11373,15 @@ f_main:
         jal f_put
         nop
         daddiu $sp, $sp, 40
-        la $v0, s_117
+        la $v0, s_155
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
-        la $v0, s_113
+        la $v0, s_151
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
-        la $v0, s_118
+        la $v0, s_156
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -8032,15 +11395,15 @@ f_main:
         jal f_put
         nop
         daddiu $sp, $sp, 40
-        la $v0, s_119
+        la $v0, s_157
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
-        la $v0, s_113
+        la $v0, s_151
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
-        la $v0, s_120
+        la $v0, s_158
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -8054,15 +11417,15 @@ f_main:
         jal f_put
         nop
         daddiu $sp, $sp, 40
-        la $v0, s_121
+        la $v0, s_159
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
-        la $v0, s_113
+        la $v0, s_151
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
-        la $v0, s_122
+        la $v0, s_160
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -8076,15 +11439,15 @@ f_main:
         jal f_put
         nop
         daddiu $sp, $sp, 40
-        la $v0, s_123
+        la $v0, s_161
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
-        la $v0, s_113
+        la $v0, s_151
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
-        la $v0, s_124
+        la $v0, s_162
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -8098,15 +11461,15 @@ f_main:
         jal f_put
         nop
         daddiu $sp, $sp, 40
-        la $v0, s_125
+        la $v0, s_163
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
-        la $v0, s_113
+        la $v0, s_151
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
-        la $v0, s_126
+        la $v0, s_164
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -8120,15 +11483,15 @@ f_main:
         jal f_put
         nop
         daddiu $sp, $sp, 40
-        la $v0, s_72
+        la $v0, s_109
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
-        la $v0, s_113
+        la $v0, s_151
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
-        la $v0, s_127
+        la $v0, s_165
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -8154,7 +11517,7 @@ f_main:
         jal f_tm_start
         nop
         daddiu $sp, $sp, 16
-        la $v0, s_128
+        la $v0, s_166
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -8168,7 +11531,7 @@ f_main:
         jal f_say
         nop
         daddiu $sp, $sp, 8
-        la $v0, s_129
+        la $v0, s_167
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -8183,14 +11546,14 @@ f_main:
         jal f_putn
         nop
         daddiu $sp, $sp, 8
-        la $v0, s_130
+        la $v0, s_168
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
         jal f_say
         nop
         daddiu $sp, $sp, 8
-        la $v0, s_131
+        la $v0, s_169
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -8205,7 +11568,7 @@ f_main:
         jal f_putn
         nop
         daddiu $sp, $sp, 8
-        la $v0, s_132
+        la $v0, s_170
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -8214,8 +11577,8 @@ f_main:
         daddiu $sp, $sp, 8
         jal f_selftest
         nop
-L333:
-        la $v0, s_133
+L479:
+        la $v0, s_171
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -8233,15 +11596,15 @@ L333:
         daddiu $sp, $sp, 8
         xor $v0, $v1, $v0
         sltiu $v0, $v0, 1
-        beqz $v0, L335
+        beqz $v0, L481
         nop
-        j L334
+        j L480
         nop
-L335:
-        j L333
+L481:
+        j L479
         nop
-L334:
-        la $v0, s_134
+L480:
+        la $v0, s_172
         
         daddiu $sp, $sp, -8
         sd $v0, 0($sp)
@@ -8316,226 +11679,302 @@ s_22:
 s_23:
         .ascii "  the banks do not add up to the memory taken."; .byte 0
 s_24:
-        .ascii ": an object with no socket (show it, or read its meta)."; .byte 0
+        .ascii "constant"; .byte 0
 s_25:
-        .ascii "Hello from an object of NinuxOS on "; .byte 0
+        .ascii "input"; .byte 0
 s_26:
-        .ascii "Primes below 100:"; .byte 0
+        .ascii "and"; .byte 0
 s_27:
-        .ascii "Fibonacci:"; .byte 0
+        .ascii "or"; .byte 0
 s_28:
-        .ascii "1 + 2 + ... + 100 = "; .byte 0
+        .ascii "xor"; .byte 0
 s_29:
-        .ascii "Ten discs of Hanoi moved in "; .byte 0
+        .ascii "not"; .byte 0
 s_30:
-        .ascii " moves."; .byte 0
+        .ascii "add"; .byte 0
 s_31:
-        .ascii "functional objects"; .byte 0
+        .ascii "sub"; .byte 0
 s_32:
-        .ascii "Its letters in order: ["; .byte 0
+        .ascii "less"; .byte 0
 s_33:
-        .ascii "]"; .byte 0
+        .ascii "choose"; .byte 0
 s_34:
-        .ascii "A word of this machine: "; .byte 0
+        .ascii "latch"; .byte 0
 s_35:
-        .ascii " bits. 7 * -6 = "; .byte 0
+        .ascii "row and"; .byte 0
 s_36:
-        .ascii ", 1 << 12 = "; .byte 0
+        .ascii "row or"; .byte 0
 s_37:
-        .ascii ", 30000 >> 3 = "; .byte 0
+        .ascii "row xor"; .byte 0
 s_38:
-        .ascii ", 30000 // 7 = "; .byte 0
+        .ascii "row not"; .byte 0
 s_39:
-        .ascii ", 30000 % 7 = "; .byte 0
+        .ascii "?"; .byte 0
 s_40:
-        .ascii ", 12 ^ 7 = "; .byte 0
-s_41:
-        .ascii ", ~12 = "; .byte 0
-s_42:
-        .ascii "This machine runs code only from where nothing can be written: no object can come later."; .byte 0
-s_43:
-        .ascii "Trainman has no bank to give now."; .byte 0
-s_44:
-        .ascii "An object that comes now is to lie at "; .byte 0
-s_45:
-        .ascii "; "; .byte 0
-s_46:
-        .ascii " bytes are free."; .byte 0
-s_47:
-        .ascii "Send the object: two hex letters a byte, a full stop after the last."; .byte 0
-s_48:
-        .ascii "That was too short to be an object."; .byte 0
-s_49:
-        .ascii "Not taken: not an object made for this machine and the bank Trainman has for it (ask `room`), or the cabinet is full."; .byte 0
-s_50:
-        .ascii "Taken into the cabinet: "; .byte 0
-s_51:
-        .ascii ", "; .byte 0
-s_52:
-        .ascii " bytes."; .byte 0
-s_53:
-        .ascii "No such object in the cabinet."; .byte 0
-s_54:
-        .ascii "That object is part of the seed itself: it does not leave."; .byte 0
-s_55:
-        .ascii "Gone from the cabinet; its bank is nobody's again."; .byte 0
-s_56:
-        .ascii "Trainman has no memory to give on this machine."; .byte 0
-s_57:
-        .ascii "Three banks given: two to owner 7, one to owner 8."; .byte 0
-s_58:
-        .ascii "An address inside the second is owner "; .byte 0
-s_59:
-        .ascii "'s. The third is handed over: now owner "; .byte 0
-s_60:
-        .ascii "'s."; .byte 0
-s_61:
-        .ascii "Owner 7 asks for all there is: "; .byte 0
-s_62:
-        .ascii "refused - a passenger gets a share of what is left, not all."; .byte 0
-s_63:
-        .ascii "GIVEN - that is wrong."; .byte 0
-s_64:
-        .ascii "The call of owner 7 ends: "; .byte 0
-s_65:
-        .ascii " bank comes back."; .byte 0
-s_66:
-        .ascii "Now owner 7 writes past the end of his bank, and somebody writes into memory nobody has:"; .byte 0
-s_67:
-        .ascii " faults found."; .byte 0
-s_68:
-        .ascii "Set right, and owners 7 and 9 leave: "; .byte 0
-s_69:
-        .ascii " faults. The row now:"; .byte 0
-s_70:
         .ascii "  "; .byte 0
+s_41:
+        .ascii " of "; .byte 0
+s_42:
+        .ascii " and "; .byte 0
+s_43:
+        .ascii " = "; .byte 0
+s_44:
+        .ascii ": an object with no socket (show it, or read its meta)."; .byte 0
+s_45:
+        .ascii "Hello from an object of NinuxOS on "; .byte 0
+s_46:
+        .ascii "Primes below 100:"; .byte 0
+s_47:
+        .ascii "Fibonacci:"; .byte 0
+s_48:
+        .ascii "1 + 2 + ... + 100 = "; .byte 0
+s_49:
+        .ascii "Ten discs of Hanoi moved in "; .byte 0
+s_50:
+        .ascii " moves."; .byte 0
+s_51:
+        .ascii "functional objects"; .byte 0
+s_52:
+        .ascii "Its letters in order: ["; .byte 0
+s_53:
+        .ascii "]"; .byte 0
+s_54:
+        .ascii "A word of this machine: "; .byte 0
+s_55:
+        .ascii " bits. 7 * -6 = "; .byte 0
+s_56:
+        .ascii ", 1 << 12 = "; .byte 0
+s_57:
+        .ascii ", 30000 >> 3 = "; .byte 0
+s_58:
+        .ascii ", 30000 // 7 = "; .byte 0
+s_59:
+        .ascii ", 30000 % 7 = "; .byte 0
+s_60:
+        .ascii ", 12 ^ 7 = "; .byte 0
+s_61:
+        .ascii ", ~12 = "; .byte 0
+s_62:
+        .ascii "This machine runs code only from where nothing can be written: no object can come later."; .byte 0
+s_63:
+        .ascii "Trainman has no bank to give now."; .byte 0
+s_64:
+        .ascii "An object that comes now is to lie at "; .byte 0
+s_65:
+        .ascii "; "; .byte 0
+s_66:
+        .ascii " bytes are free."; .byte 0
+s_67:
+        .ascii "Send the object: two hex letters a byte, a full stop after the last."; .byte 0
+s_68:
+        .ascii "That was too short to be an object."; .byte 0
+s_69:
+        .ascii "Not taken: not an object made for this machine and the bank Trainman has for it (ask `room`), or the cabinet is full."; .byte 0
+s_70:
+        .ascii "Taken into the cabinet: "; .byte 0
 s_71:
-        .ascii "Self-test: every program of the cabinet is called."; .byte 0
+        .ascii ", "; .byte 0
 s_72:
-        .ascii "echo"; .byte 0
+        .ascii " bytes."; .byte 0
 s_73:
-        .byte 0
+        .ascii "No such object in the cabinet."; .byte 0
 s_74:
-        .ascii "help"; .byte 0
+        .ascii "That object is part of the seed itself: it does not leave."; .byte 0
 s_75:
-        .ascii "list            the objects of the cabinet"; .byte 0
+        .ascii "Gone from the cabinet; its bank is nobody's again."; .byte 0
 s_76:
-        .ascii "show NAME       the DATA of an object, if it is a text"; .byte 0
+        .ascii "Trainman has no memory to give on this machine."; .byte 0
 s_77:
-        .ascii "meta NAME       its META"; .byte 0
+        .ascii "Three banks given: two to owner 7, one to owner 8."; .byte 0
 s_78:
-        .ascii "NAME [text]     the object called through its socket (also: run NAME)"; .byte 0
+        .ascii "An address inside the second is owner "; .byte 0
 s_79:
-        .ascii "selftest        every program called"; .byte 0
+        .ascii "'s. The third is handed over: now owner "; .byte 0
 s_80:
-        .ascii "room            where an object that comes later is to lie"; .byte 0
+        .ascii "'s."; .byte 0
 s_81:
-        .ascii "load            an object taken from the serial line into the cabinet"; .byte 0
+        .ascii "Owner 7 asks for all there is: "; .byte 0
 s_82:
-        .ascii "drop NAME       an object that came later leaves; its bank is given back"; .byte 0
+        .ascii "refused - a passenger gets a share of what is left, not all."; .byte 0
 s_83:
-        .ascii "banks           the whole memory, bank by bank: whose, what, until when"; .byte 0
+        .ascii "GIVEN - that is wrong."; .byte 0
 s_84:
-        .ascii "check           every bank looked at: heads, ends, and what nobody has"; .byte 0
+        .ascii "The call of owner 7 ends: "; .byte 0
 s_85:
-        .ascii "trainman        the conductor tried"; .byte 0
+        .ascii " bank comes back."; .byte 0
 s_86:
-        .ascii "off             the machine stops"; .byte 0
+        .ascii "Now owner 7 writes past the end of his bank, and somebody writes into memory nobody has:"; .byte 0
 s_87:
-        .ascii "list"; .byte 0
+        .ascii " faults found."; .byte 0
 s_88:
-        .ascii "selftest"; .byte 0
+        .ascii "Set right, and owners 7 and 9 leave: "; .byte 0
 s_89:
-        .ascii "off"; .byte 0
+        .ascii " faults. The row now:"; .byte 0
 s_90:
-        .ascii "room"; .byte 0
+        .ascii "Vatman has no memory to drive in on this machine."; .byte 0
 s_91:
-        .ascii "load"; .byte 0
+        .ascii "A full adder written as a circuit - three inputs, five gates:"; .byte 0
 s_92:
-        .ascii "drop"; .byte 0
+        .ascii "1 + 1 + 1: sum "; .byte 0
 s_93:
-        .ascii "banks"; .byte 0
+        .ascii ", carry "; .byte 0
 s_94:
-        .ascii "check"; .byte 0
+        .ascii "The same circuit with words in its inputs is as many adders as a word has bits: 12 and 10 give sums "; .byte 0
 s_95:
-        .ascii " faults in the row of banks."; .byte 0
+        .ascii ", carries "; .byte 0
 s_96:
-        .ascii "trainman"; .byte 0
+        .ascii "A latch and an adder in a loop, driven ten ticks, count by 3: "; .byte 0
 s_97:
-        .ascii "show"; .byte 0
+        .ascii "Two rows of memory XORed into a third where they lie, by one element: "; .byte 0
 s_98:
-        .ascii "meta"; .byte 0
+        .ascii " of 8 words right; the first is "; .byte 0
 s_99:
-        .ascii "name:"; .byte 0
+        .ascii ", the last "; .byte 0
 s_100:
-        .ascii "  type:"; .byte 0
+        .ascii "Three circuits that must not run:"; .byte 0
 s_101:
-        .ascii "  what:"; .byte 0
+        .ascii "  a link that points past the row: "; .byte 0
 s_102:
-        .ascii "That object has no text as DATA (it is a program: type its name)."; .byte 0
+        .ascii "refused."; .byte 0
 s_103:
-        .ascii "run"; .byte 0
+        .ascii "DRIVEN - that is wrong."; .byte 0
 s_104:
-        .ascii "Not a word of the shell and not an object of the cabinet ('help' lists the words)."; .byte 0
+        .ascii "  a loop that goes through no latch: "; .byte 0
 s_105:
-        .ascii "readme"; .byte 0
+        .ascii "  a row that is another owner's bank: "; .byte 0
 s_106:
-        .ascii "text"; .byte 0
+        .ascii "Owners 7 and 8 leave; the conductor finds "; .byte 0
 s_107:
-        .ascii "what this is"; .byte 0
+        .ascii " faults in the row of banks."; .byte 0
 s_108:
-        .ascii "The seed of NinuxOS: a cabinet of objects and a shell, from one source, on this machine."; .byte 0
+        .ascii "Self-test: every program of the cabinet is called."; .byte 0
 s_109:
-        .ascii "rules"; .byte 0
+        .ascii "echo"; .byte 0
 s_110:
-        .ascii "the rules of the system"; .byte 0
+        .byte 0
 s_111:
-        .ascii "Objects, not files. Open by presumption. Nothing between the user and what the machine can do."; .byte 0
+        .ascii "help"; .byte 0
 s_112:
-        .ascii "hello"; .byte 0
+        .ascii "list            the objects of the cabinet"; .byte 0
 s_113:
-        .ascii "app"; .byte 0
+        .ascii "show NAME       the DATA of an object, if it is a text"; .byte 0
 s_114:
-        .ascii "a greeting"; .byte 0
+        .ascii "meta NAME       its META"; .byte 0
 s_115:
-        .ascii "primes"; .byte 0
+        .ascii "NAME [text]     the object called through its socket (also: run NAME)"; .byte 0
 s_116:
-        .ascii "the primes below 100"; .byte 0
+        .ascii "selftest        every program called"; .byte 0
 s_117:
-        .ascii "fib"; .byte 0
+        .ascii "room            where an object that comes later is to lie"; .byte 0
 s_118:
-        .ascii "23 numbers of Fibonacci"; .byte 0
+        .ascii "load            an object taken from the serial line into the cabinet"; .byte 0
 s_119:
-        .ascii "total"; .byte 0
+        .ascii "drop NAME       an object that came later leaves; its bank is given back"; .byte 0
 s_120:
-        .ascii "1 + 2 + ... + 100"; .byte 0
+        .ascii "banks           the whole memory, bank by bank: whose, what, until when"; .byte 0
 s_121:
-        .ascii "hanoi"; .byte 0
+        .ascii "check           every bank looked at: heads, ends, and what nobody has"; .byte 0
 s_122:
-        .ascii "ten discs moved, the moves counted"; .byte 0
+        .ascii "trainman        the conductor tried"; .byte 0
 s_123:
-        .ascii "sort"; .byte 0
+        .ascii "vatman          the driver of circuits in memory tried"; .byte 0
 s_124:
-        .ascii "the letters of a text put in order"; .byte 0
+        .ascii "off             the machine stops"; .byte 0
 s_125:
-        .ascii "bits"; .byte 0
+        .ascii "list"; .byte 0
 s_126:
-        .ascii "the word of this machine and its arithmetic"; .byte 0
+        .ascii "selftest"; .byte 0
 s_127:
-        .ascii "what was typed, said back"; .byte 0
+        .ascii "off"; .byte 0
 s_128:
-        .ascii "NinuxOS seed 0.3 - Functional Objects (DATA + META + SOCKETS) on "; .byte 0
+        .ascii "room"; .byte 0
 s_129:
-        .ascii "Cabinet: "; .byte 0
+        .ascii "load"; .byte 0
 s_130:
-        .ascii " objects. Type 'help'."; .byte 0
+        .ascii "drop"; .byte 0
 s_131:
-        .ascii "Trainman holds "; .byte 0
+        .ascii "banks"; .byte 0
 s_132:
-        .ascii " bytes of memory: every one of them lies in a bank."; .byte 0
+        .ascii "check"; .byte 0
 s_133:
-        .ascii "ninux> "; .byte 0
+        .ascii "trainman"; .byte 0
 s_134:
+        .ascii "vatman"; .byte 0
+s_135:
+        .ascii "show"; .byte 0
+s_136:
+        .ascii "meta"; .byte 0
+s_137:
+        .ascii "name:"; .byte 0
+s_138:
+        .ascii "  type:"; .byte 0
+s_139:
+        .ascii "  what:"; .byte 0
+s_140:
+        .ascii "That object has no text as DATA (it is a program: type its name)."; .byte 0
+s_141:
+        .ascii "run"; .byte 0
+s_142:
+        .ascii "Not a word of the shell and not an object of the cabinet ('help' lists the words)."; .byte 0
+s_143:
+        .ascii "readme"; .byte 0
+s_144:
+        .ascii "text"; .byte 0
+s_145:
+        .ascii "what this is"; .byte 0
+s_146:
+        .ascii "The seed of NinuxOS: a cabinet of objects and a shell, from one source, on this machine."; .byte 0
+s_147:
+        .ascii "rules"; .byte 0
+s_148:
+        .ascii "the rules of the system"; .byte 0
+s_149:
+        .ascii "Objects, not files. Open by presumption. Nothing between the user and what the machine can do."; .byte 0
+s_150:
+        .ascii "hello"; .byte 0
+s_151:
+        .ascii "app"; .byte 0
+s_152:
+        .ascii "a greeting"; .byte 0
+s_153:
+        .ascii "primes"; .byte 0
+s_154:
+        .ascii "the primes below 100"; .byte 0
+s_155:
+        .ascii "fib"; .byte 0
+s_156:
+        .ascii "23 numbers of Fibonacci"; .byte 0
+s_157:
+        .ascii "total"; .byte 0
+s_158:
+        .ascii "1 + 2 + ... + 100"; .byte 0
+s_159:
+        .ascii "hanoi"; .byte 0
+s_160:
+        .ascii "ten discs moved, the moves counted"; .byte 0
+s_161:
+        .ascii "sort"; .byte 0
+s_162:
+        .ascii "the letters of a text put in order"; .byte 0
+s_163:
+        .ascii "bits"; .byte 0
+s_164:
+        .ascii "the word of this machine and its arithmetic"; .byte 0
+s_165:
+        .ascii "what was typed, said back"; .byte 0
+s_166:
+        .ascii "NinuxOS seed 0.4 - Functional Objects (DATA + META + SOCKETS) on "; .byte 0
+s_167:
+        .ascii "Cabinet: "; .byte 0
+s_168:
+        .ascii " objects. Type 'help'."; .byte 0
+s_169:
+        .ascii "Trainman holds "; .byte 0
+s_170:
+        .ascii " bytes of memory: every one of them lies in a bank."; .byte 0
+s_171:
+        .ascii "ninux> "; .byte 0
+s_172:
         .ascii "The machine stops."; .byte 0
         .balign 8
 load_end:
@@ -8549,6 +11988,7 @@ b_HEADBUF: .skip 80
 g_TM_FROM: .skip 8
 g_TM_BYTES: .skip 8
 g_TM_FAULTS: .skip 8
+g_VT_REFUSED: .skip 8
 g_COUNT: .skip 8
 g_MOVES: .skip 8
 g_OWNER: .skip 8

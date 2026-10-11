@@ -12,6 +12,7 @@
 # (where the function begins that is called with the text typed after the name; 0: none).
 #
 # with: Trainman.asmo
+# with: Vatman.asmo
 #
 # From v3.0.92 the memory objects come into is not the seed's to hand out: Trainman (the file named
 # above, compiled with this one) holds all of it and gives banks. From v3.0.91 an object need not be part of this source: one compiled by itself
@@ -389,6 +390,90 @@ def trial():
     return 0
 
 
+def circuits():
+    """the driver tried: an adder of gates, a counter with a latch, rows worked where they lie, three circuits refused"""
+    if TM_BYTES == 0:
+        say("Vatman has no memory to drive in on this machine.")
+        return 0
+    say("A full adder written as a circuit - three inputs, five gates:")
+    c = vt_new(7, 8)
+    vt_set(c, 0, 1, 0, 0)
+    vt_set(c, 1, 1, 0, 0)
+    vt_set(c, 2, 1, 0, 0)
+    vt_set(c, 3, 4, 0, 1)
+    vt_set(c, 4, 4, 3, 2)
+    vt_set(c, 5, 2, 0, 1)
+    vt_set(c, 6, 2, 3, 2)
+    vt_set(c, 7, 3, 5, 6)
+    vt_put(c, 0, 1)
+    vt_put(c, 1, 1)
+    vt_put(c, 2, 1)
+    vt_run(c, 1)
+    vt_list(c)
+    puts("1 + 1 + 1: sum ")
+    putn(vt_get(c, 4))
+    puts(", carry ")
+    putn(vt_get(c, 7))
+    say(".")
+    vt_put(c, 0, 12)
+    vt_put(c, 1, 10)
+    vt_put(c, 2, 0)
+    vt_run(c, 1)
+    puts("The same circuit with words in its inputs is as many adders as a word has bits: 12 and 10 give sums ")
+    putn(vt_get(c, 4))
+    puts(", carries ")
+    putn(vt_get(c, 7))
+    say(".")
+    d = vt_new(7, 3)
+    vt_put(d, 0, 3)
+    vt_set(d, 1, 10, 2, 0)
+    vt_set(d, 2, 6, 1, 0)
+    vt_run(d, 10)
+    puts("A latch and an adder in a loop, driven ten ticks, count by 3: ")
+    putn(vt_get(d, 1))
+    say(".")
+    ra = tm_give(7, 8 * WORD, 2, 3, 0)
+    rb = tm_give(7, 8 * WORD, 2, 3, 0)
+    rc = tm_give(7, 8 * WORD, 2, 3, 0)
+    for k in range(8):
+        poke(ra + k * WORD, k * 5 + 1)
+        poke(rb + k * WORD, 255 - k)
+    r = vt_new(7, 3)
+    vt_put(r, 0, ra)
+    vt_put(r, 1, rb)
+    vt_set(r, 2, 13, 0, 1)
+    vt_put(r, 2, rc)
+    vt_run(r, 1)
+    good = 0
+    for k in range(8):
+        if peek(rc + k * WORD) == (peek(ra + k * WORD) ^ peek(rb + k * WORD)):
+            good += 1
+    puts("Two rows of memory XORed into a third where they lie, by one element: ")
+    putn(good)
+    puts(" of 8 words right; the first is ")
+    putn(peek(rc))
+    puts(", the last ")
+    putn(peek(rc + 7 * WORD))
+    say(".")
+    say("Three circuits that must not run:")
+    vt_set(c, 3, 4, 0, 9)
+    puts("  a link that points past the row: ")
+    say("refused." if vt_run(c, 1) == 0 else "DRIVEN - that is wrong.")
+    vt_set(c, 3, 4, 0, 6)
+    puts("  a loop that goes through no latch: ")
+    say("refused." if vt_run(c, 1) == 0 else "DRIVEN - that is wrong.")
+    other = tm_give(8, 8 * WORD, 2, 3, 0)
+    vt_put(r, 1, other)
+    puts("  a row that is another owner's bank: ")
+    say("refused." if vt_run(r, 1) == 0 else "DRIVEN - that is wrong.")
+    tm_leave(7)
+    tm_leave(8)
+    puts("Owners 7 and 8 leave; the conductor finds ")
+    putn(tm_check())
+    say(" faults in the row of banks.")
+    return 0
+
+
 # ---- the shell
 
 def listing():
@@ -460,6 +545,7 @@ def command():
         say("banks           the whole memory, bank by bank: whose, what, until when")
         say("check           every bank looked at: heads, ends, and what nobody has")
         say("trainman        the conductor tried")
+        say("vatman          the driver of circuits in memory tried")
         say("off             the machine stops")
         return 1
     if same(LINE, "list"):
@@ -488,6 +574,9 @@ def command():
         return 1
     if same(LINE, "trainman"):
         trial()
+        return 1
+    if same(LINE, "vatman"):
+        circuits()
         return 1
     if same(LINE, "show") or same(LINE, "meta"):
         e = find(rest)
@@ -534,7 +623,7 @@ def main():
     put("echo", "app", "what was typed, said back", 0, echo)
     nl()
     tm_start(SLOTS, ROOM)
-    puts("NinuxOS seed 0.3 - Functional Objects (DATA + META + SOCKETS) on ")
+    puts("NinuxOS seed 0.4 - Functional Objects (DATA + META + SOCKETS) on ")
     say(ARCH)
     puts("Cabinet: ")
     putn(COUNT)

@@ -3606,13 +3606,2372 @@ L142:
         mtlr 9
         addi 1, 1, 16
         blr
+f_vt_at:
+        addi 1, 1, -16
+        mflr 9
+        std 9, 8(1)
+        std 31, 0(1)
+        mr 31, 1
+        ld 3, 24(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 3
+        addi 1, 1, -8
+        std 3, 0(1)
+        ld 3, 16(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 5
+        ld 4, 0(1)
+        addi 1, 1, 8
+        mulld 3, 4, 3
+        ld 4, 0(1)
+        addi 1, 1, 8
+        add 3, 4, 3
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 8
+        ld 4, 0(1)
+        addi 1, 1, 8
+        mulld 3, 4, 3
+        ld 4, 0(1)
+        addi 1, 1, 8
+        add 3, 4, 3
+        mr 1, 31
+        ld 31, 0(1)
+        ld 9, 8(1)
+        mtlr 9
+        addi 1, 1, 16
+        blr
+        li 3, 0
+        mr 1, 31
+        ld 31, 0(1)
+        ld 9, 8(1)
+        mtlr 9
+        addi 1, 1, 16
+        blr
+f_vt_new:
+        addi 1, 1, -16
+        mflr 9
+        std 9, 8(1)
+        std 31, 0(1)
+        mr 31, 1
+        addi 1, 1, -8
+        ld 3, 24(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 3
+        addi 1, 1, -8
+        std 3, 0(1)
+        ld 3, 16(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 5
+        ld 4, 0(1)
+        addi 1, 1, 8
+        mulld 3, 4, 3
+        ld 4, 0(1)
+        addi 1, 1, 8
+        add 3, 4, 3
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 8
+        ld 4, 0(1)
+        addi 1, 1, 8
+        mulld 3, 4, 3
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 2
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 3
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 0
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_tm_give
+        addi 1, 1, 40
+        std 3, -8(31)
+        ld 3, -8(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 0
+        ld 4, 0(1)
+        addi 1, 1, 8
+        cmpd 4, 3
+        li 3, 1
+        bc 12, 2, . + 8
+        li 3, 0
+        cmpdi 3, 0
+        bne . + 8
+        b L144
+        li 3, 0
+        mr 1, 31
+        ld 31, 0(1)
+        ld 9, 8(1)
+        mtlr 9
+        addi 1, 1, 16
+        blr
+L144:
+        ld 3, -8(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 31574
+        ld 4, 0(1)
+        addi 1, 1, 8
+        std 3, 0(4)
+        ld 3, -8(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 8
+        ld 4, 0(1)
+        addi 1, 1, 8
+        add 3, 4, 3
+        addi 1, 1, -8
+        std 3, 0(1)
+        ld 3, 16(31)
+        ld 4, 0(1)
+        addi 1, 1, 8
+        std 3, 0(4)
+        ld 3, -8(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 16
+        ld 4, 0(1)
+        addi 1, 1, 8
+        add 3, 4, 3
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 0
+        ld 4, 0(1)
+        addi 1, 1, 8
+        std 3, 0(4)
+        ld 3, -8(31)
+        mr 1, 31
+        ld 31, 0(1)
+        ld 9, 8(1)
+        mtlr 9
+        addi 1, 1, 16
+        blr
+        li 3, 0
+        mr 1, 31
+        ld 31, 0(1)
+        ld 9, 8(1)
+        mtlr 9
+        addi 1, 1, 16
+        blr
+f_vt_set:
+        addi 1, 1, -16
+        mflr 9
+        std 9, 8(1)
+        std 31, 0(1)
+        mr 31, 1
+        addi 1, 1, -8
+        ld 3, 48(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        ld 3, 40(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_vt_at
+        addi 1, 1, 16
+        std 3, -8(31)
+        ld 3, -8(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        ld 3, 32(31)
+        ld 4, 0(1)
+        addi 1, 1, 8
+        std 3, 0(4)
+        ld 3, -8(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 8
+        ld 4, 0(1)
+        addi 1, 1, 8
+        add 3, 4, 3
+        addi 1, 1, -8
+        std 3, 0(1)
+        ld 3, 24(31)
+        ld 4, 0(1)
+        addi 1, 1, 8
+        std 3, 0(4)
+        ld 3, -8(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 16
+        ld 4, 0(1)
+        addi 1, 1, 8
+        add 3, 4, 3
+        addi 1, 1, -8
+        std 3, 0(1)
+        ld 3, 16(31)
+        ld 4, 0(1)
+        addi 1, 1, 8
+        std 3, 0(4)
+        ld 3, 40(31)
+        mr 1, 31
+        ld 31, 0(1)
+        ld 9, 8(1)
+        mtlr 9
+        addi 1, 1, 16
+        blr
+        li 3, 0
+        mr 1, 31
+        ld 31, 0(1)
+        ld 9, 8(1)
+        mtlr 9
+        addi 1, 1, 16
+        blr
+f_vt_put:
+        addi 1, 1, -16
+        mflr 9
+        std 9, 8(1)
+        std 31, 0(1)
+        mr 31, 1
+        ld 3, 32(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        ld 3, 24(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_vt_at
+        addi 1, 1, 16
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 24
+        ld 4, 0(1)
+        addi 1, 1, 8
+        add 3, 4, 3
+        addi 1, 1, -8
+        std 3, 0(1)
+        ld 3, 16(31)
+        ld 4, 0(1)
+        addi 1, 1, 8
+        std 3, 0(4)
+        li 3, 0
+        mr 1, 31
+        ld 31, 0(1)
+        ld 9, 8(1)
+        mtlr 9
+        addi 1, 1, 16
+        blr
+        li 3, 0
+        mr 1, 31
+        ld 31, 0(1)
+        ld 9, 8(1)
+        mtlr 9
+        addi 1, 1, 16
+        blr
+f_vt_get:
+        addi 1, 1, -16
+        mflr 9
+        std 9, 8(1)
+        std 31, 0(1)
+        mr 31, 1
+        ld 3, 24(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        ld 3, 16(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_vt_at
+        addi 1, 1, 16
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 24
+        ld 4, 0(1)
+        addi 1, 1, 8
+        add 3, 4, 3
+        ld 3, 0(3)
+        mr 1, 31
+        ld 31, 0(1)
+        ld 9, 8(1)
+        mtlr 9
+        addi 1, 1, 16
+        blr
+        li 3, 0
+        mr 1, 31
+        ld 31, 0(1)
+        ld 9, 8(1)
+        mtlr 9
+        addi 1, 1, 16
+        blr
+f_vt_row:
+        addi 1, 1, -16
+        mflr 9
+        std 9, 8(1)
+        std 31, 0(1)
+        mr 31, 1
+        addi 1, 1, -16
+        ld 3, 32(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        ld 3, 24(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_vt_get
+        addi 1, 1, 16
+        std 3, -8(31)
+        ld 3, -8(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 0
+        ld 4, 0(1)
+        addi 1, 1, 8
+        cmpd 4, 3
+        li 3, 1
+        bc 12, 2, . + 8
+        li 3, 0
+        cmpdi 3, 0
+        beq . + 8
+        b L148
+        ld 3, -8(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_tm_whose
+        addi 1, 1, 8
+        addi 1, 1, -8
+        std 3, 0(1)
+        ld 3, 16(31)
+        ld 4, 0(1)
+        addi 1, 1, 8
+        cmpd 4, 3
+        li 3, 1
+        bc 4, 2, . + 8
+        li 3, 0
+L148:
+        cmpdi 3, 0
+        bne . + 8
+        b L146
+        li 3, 0
+        mr 1, 31
+        ld 31, 0(1)
+        ld 9, 8(1)
+        mtlr 9
+        addi 1, 1, 16
+        blr
+L146:
+        ld 3, -8(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_tm_find
+        addi 1, 1, 8
+        std 3, -16(31)
+        ld 3, -16(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 0
+        ld 4, 0(1)
+        addi 1, 1, 8
+        cmpd 4, 3
+        li 3, 1
+        bc 12, 2, . + 8
+        li 3, 0
+        cmpdi 3, 0
+        beq . + 8
+        b L151
+        ld 3, -16(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_tm_inside
+        addi 1, 1, 8
+        addi 1, 1, -8
+        std 3, 0(1)
+        ld 3, -8(31)
+        ld 4, 0(1)
+        addi 1, 1, 8
+        cmpd 4, 3
+        li 3, 1
+        bc 4, 2, . + 8
+        li 3, 0
+L151:
+        cmpdi 3, 0
+        bne . + 8
+        b L149
+        li 3, 0
+        mr 1, 31
+        ld 31, 0(1)
+        ld 9, 8(1)
+        mtlr 9
+        addi 1, 1, 16
+        blr
+L149:
+        ld 3, -16(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_tm_holds
+        addi 1, 1, 8
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 8
+        ld 4, 0(1)
+        addi 1, 1, 8
+        divd 3, 4, 3
+        mr 1, 31
+        ld 31, 0(1)
+        ld 9, 8(1)
+        mtlr 9
+        addi 1, 1, 16
+        blr
+        li 3, 0
+        mr 1, 31
+        ld 31, 0(1)
+        ld 9, 8(1)
+        mtlr 9
+        addi 1, 1, 16
+        blr
+f_vt_check:
+        addi 1, 1, -16
+        mflr 9
+        std 9, 8(1)
+        std 31, 0(1)
+        mr 31, 1
+        addi 1, 1, -80
+        ld 3, 16(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_tm_whose
+        addi 1, 1, 8
+        std 3, -8(31)
+        ld 3, 16(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_tm_find
+        addi 1, 1, 8
+        std 3, -16(31)
+        ld 3, -8(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 1
+        ld 4, 0(1)
+        addi 1, 1, 8
+        cmpd 4, 3
+        li 3, 1
+        bc 12, 0, . + 8
+        li 3, 0
+        cmpdi 3, 0
+        beq . + 8
+        b L154
+        ld 3, -16(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 0
+        ld 4, 0(1)
+        addi 1, 1, 8
+        cmpd 4, 3
+        li 3, 1
+        bc 12, 2, . + 8
+        li 3, 0
+        cmpdi 3, 0
+        beq . + 8
+        b L154
+        ld 3, -16(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_tm_inside
+        addi 1, 1, 8
+        addi 1, 1, -8
+        std 3, 0(1)
+        ld 3, 16(31)
+        ld 4, 0(1)
+        addi 1, 1, 8
+        cmpd 4, 3
+        li 3, 1
+        bc 4, 2, . + 8
+        li 3, 0
+        cmpdi 3, 0
+        beq . + 8
+        b L154
+        ld 3, 16(31)
+        ld 3, 0(3)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 31574
+        ld 4, 0(1)
+        addi 1, 1, 8
+        cmpd 4, 3
+        li 3, 1
+        bc 4, 2, . + 8
+        li 3, 0
+L154:
+        cmpdi 3, 0
+        bne . + 8
+        b L152
+        li 3, -1
+        mr 1, 31
+        ld 31, 0(1)
+        ld 9, 8(1)
+        mtlr 9
+        addi 1, 1, 16
+        blr
+L152:
+        ld 3, 16(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 8
+        ld 4, 0(1)
+        addi 1, 1, 8
+        add 3, 4, 3
+        ld 3, 0(3)
+        std 3, -24(31)
+        ld 3, -24(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 1
+        ld 4, 0(1)
+        addi 1, 1, 8
+        cmpd 4, 3
+        li 3, 1
+        bc 12, 0, . + 8
+        li 3, 0
+        cmpdi 3, 0
+        beq . + 8
+        b L157
+        li 3, 3
+        addi 1, 1, -8
+        std 3, 0(1)
+        ld 3, -24(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 5
+        ld 4, 0(1)
+        addi 1, 1, 8
+        mulld 3, 4, 3
+        ld 4, 0(1)
+        addi 1, 1, 8
+        add 3, 4, 3
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 8
+        ld 4, 0(1)
+        addi 1, 1, 8
+        mulld 3, 4, 3
+        addi 1, 1, -8
+        std 3, 0(1)
+        ld 3, -16(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_tm_holds
+        addi 1, 1, 8
+        ld 4, 0(1)
+        addi 1, 1, 8
+        cmpd 4, 3
+        li 3, 1
+        bc 12, 1, . + 8
+        li 3, 0
+L157:
+        cmpdi 3, 0
+        bne . + 8
+        b L155
+        li 3, -1
+        mr 1, 31
+        ld 31, 0(1)
+        ld 9, 8(1)
+        mtlr 9
+        addi 1, 1, 16
+        blr
+L155:
+        li 3, 0
+        std 3, -32(31)
+        ld 3, -24(31)
+        std 3, -80(31)
+L158:
+        ld 3, -32(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        ld 3, -80(31)
+        ld 4, 0(1)
+        addi 1, 1, 8
+        cmpd 4, 3
+        li 3, 1
+        bc 12, 0, . + 8
+        li 3, 0
+        cmpdi 3, 0
+        bne . + 8
+        b L160
+        ld 3, 16(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        ld 3, -32(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_vt_at
+        addi 1, 1, 16
+        std 3, -40(31)
+        ld 3, -40(31)
+        ld 3, 0(3)
+        std 3, -48(31)
+        ld 3, -40(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 8
+        ld 4, 0(1)
+        addi 1, 1, 8
+        add 3, 4, 3
+        ld 3, 0(3)
+        std 3, -56(31)
+        ld 3, -40(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 16
+        ld 4, 0(1)
+        addi 1, 1, 8
+        add 3, 4, 3
+        ld 3, 0(3)
+        std 3, -64(31)
+        ld 3, -48(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 0
+        ld 4, 0(1)
+        addi 1, 1, 8
+        cmpd 4, 3
+        li 3, 1
+        bc 12, 0, . + 8
+        li 3, 0
+        cmpdi 3, 0
+        beq . + 8
+        b L163
+        ld 3, -48(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 15
+        ld 4, 0(1)
+        addi 1, 1, 8
+        cmpd 4, 3
+        li 3, 1
+        bc 4, 0, . + 8
+        li 3, 0
+L163:
+        cmpdi 3, 0
+        bne . + 8
+        b L161
+        ld 3, -32(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 1
+        ld 4, 0(1)
+        addi 1, 1, 8
+        add 3, 4, 3
+        mr 1, 31
+        ld 31, 0(1)
+        ld 9, 8(1)
+        mtlr 9
+        addi 1, 1, 16
+        blr
+L161:
+        ld 3, -48(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 2
+        ld 4, 0(1)
+        addi 1, 1, 8
+        cmpd 4, 3
+        li 3, 1
+        bc 4, 0, . + 8
+        li 3, 0
+        cmpdi 3, 0
+        bne . + 8
+        b L164
+        ld 3, -56(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 0
+        ld 4, 0(1)
+        addi 1, 1, 8
+        cmpd 4, 3
+        li 3, 1
+        bc 12, 0, . + 8
+        li 3, 0
+        cmpdi 3, 0
+        beq . + 8
+        b L168
+        ld 3, -56(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        ld 3, -24(31)
+        ld 4, 0(1)
+        addi 1, 1, 8
+        cmpd 4, 3
+        li 3, 1
+        bc 4, 0, . + 8
+        li 3, 0
+        cmpdi 3, 0
+        beq . + 8
+        b L168
+        ld 3, -64(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 0
+        ld 4, 0(1)
+        addi 1, 1, 8
+        cmpd 4, 3
+        li 3, 1
+        bc 12, 0, . + 8
+        li 3, 0
+        cmpdi 3, 0
+        beq . + 8
+        b L168
+        ld 3, -64(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        ld 3, -24(31)
+        ld 4, 0(1)
+        addi 1, 1, 8
+        cmpd 4, 3
+        li 3, 1
+        bc 4, 0, . + 8
+        li 3, 0
+L168:
+        cmpdi 3, 0
+        bne . + 8
+        b L166
+        ld 3, -32(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 1
+        ld 4, 0(1)
+        addi 1, 1, 8
+        add 3, 4, 3
+        mr 1, 31
+        ld 31, 0(1)
+        ld 9, 8(1)
+        mtlr 9
+        addi 1, 1, 16
+        blr
+L166:
+        ld 3, -48(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 10
+        ld 4, 0(1)
+        addi 1, 1, 8
+        cmpd 4, 3
+        li 3, 1
+        bc 4, 2, . + 8
+        li 3, 0
+        cmpdi 3, 0
+        bne . + 8
+        b L171
+        ld 3, -56(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        ld 3, -32(31)
+        ld 4, 0(1)
+        addi 1, 1, 8
+        cmpd 4, 3
+        li 3, 1
+        bc 4, 0, . + 8
+        li 3, 0
+        cmpdi 3, 0
+        beq . + 8
+        b L172
+        ld 3, -64(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        ld 3, -32(31)
+        ld 4, 0(1)
+        addi 1, 1, 8
+        cmpd 4, 3
+        li 3, 1
+        bc 4, 0, . + 8
+        li 3, 0
+L172:
+L171:
+        cmpdi 3, 0
+        bne . + 8
+        b L169
+        ld 3, -32(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 1
+        ld 4, 0(1)
+        addi 1, 1, 8
+        add 3, 4, 3
+        mr 1, 31
+        ld 31, 0(1)
+        ld 9, 8(1)
+        mtlr 9
+        addi 1, 1, 16
+        blr
+L169:
+L164:
+        ld 3, -48(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 11
+        ld 4, 0(1)
+        addi 1, 1, 8
+        cmpd 4, 3
+        li 3, 1
+        bc 4, 0, . + 8
+        li 3, 0
+        cmpdi 3, 0
+        bne . + 8
+        b L173
+        ld 3, 16(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        ld 3, -32(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        ld 3, -8(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_vt_row
+        addi 1, 1, 24
+        std 3, -72(31)
+        ld 3, -72(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 0
+        ld 4, 0(1)
+        addi 1, 1, 8
+        cmpd 4, 3
+        li 3, 1
+        bc 12, 2, . + 8
+        li 3, 0
+        cmpdi 3, 0
+        beq . + 8
+        b L177
+        ld 3, 16(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        ld 3, -56(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        ld 3, -8(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_vt_row
+        addi 1, 1, 24
+        addi 1, 1, -8
+        std 3, 0(1)
+        ld 3, -72(31)
+        ld 4, 0(1)
+        addi 1, 1, 8
+        cmpd 4, 3
+        li 3, 1
+        bc 12, 0, . + 8
+        li 3, 0
+L177:
+        cmpdi 3, 0
+        bne . + 8
+        b L175
+        ld 3, -32(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 1
+        ld 4, 0(1)
+        addi 1, 1, 8
+        add 3, 4, 3
+        mr 1, 31
+        ld 31, 0(1)
+        ld 9, 8(1)
+        mtlr 9
+        addi 1, 1, 16
+        blr
+L175:
+        ld 3, -48(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 14
+        ld 4, 0(1)
+        addi 1, 1, 8
+        cmpd 4, 3
+        li 3, 1
+        bc 4, 2, . + 8
+        li 3, 0
+        cmpdi 3, 0
+        bne . + 8
+        b L180
+        ld 3, 16(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        ld 3, -64(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        ld 3, -8(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_vt_row
+        addi 1, 1, 24
+        addi 1, 1, -8
+        std 3, 0(1)
+        ld 3, -72(31)
+        ld 4, 0(1)
+        addi 1, 1, 8
+        cmpd 4, 3
+        li 3, 1
+        bc 12, 0, . + 8
+        li 3, 0
+L180:
+        cmpdi 3, 0
+        bne . + 8
+        b L178
+        ld 3, -32(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 1
+        ld 4, 0(1)
+        addi 1, 1, 8
+        add 3, 4, 3
+        mr 1, 31
+        ld 31, 0(1)
+        ld 9, 8(1)
+        mtlr 9
+        addi 1, 1, 16
+        blr
+L178:
+L173:
+L159:
+        ld 3, -32(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 1
+        ld 4, 0(1)
+        addi 1, 1, 8
+        add 3, 4, 3
+        std 3, -32(31)
+        b L158
+L160:
+        li 3, 0
+        mr 1, 31
+        ld 31, 0(1)
+        ld 9, 8(1)
+        mtlr 9
+        addi 1, 1, 16
+        blr
+        li 3, 0
+        mr 1, 31
+        ld 31, 0(1)
+        ld 9, 8(1)
+        mtlr 9
+        addi 1, 1, 16
+        blr
+f_vt_work:
+        addi 1, 1, -16
+        mflr 9
+        std 9, 8(1)
+        std 31, 0(1)
+        mr 31, 1
+        addi 1, 1, -80
+        ld 3, 32(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        ld 3, 24(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_vt_at
+        addi 1, 1, 16
+        std 3, -8(31)
+        ld 3, -8(31)
+        ld 3, 0(3)
+        std 3, -16(31)
+        ld 3, -16(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 2
+        ld 4, 0(1)
+        addi 1, 1, 8
+        cmpd 4, 3
+        li 3, 1
+        bc 12, 0, . + 8
+        li 3, 0
+        cmpdi 3, 0
+        bne . + 8
+        b L181
+        li 3, 0
+        mr 1, 31
+        ld 31, 0(1)
+        ld 9, 8(1)
+        mtlr 9
+        addi 1, 1, 16
+        blr
+L181:
+        ld 3, -16(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 10
+        ld 4, 0(1)
+        addi 1, 1, 8
+        cmpd 4, 3
+        li 3, 1
+        bc 12, 2, . + 8
+        li 3, 0
+        cmpdi 3, 0
+        bne . + 8
+        b L183
+        li 3, 0
+        mr 1, 31
+        ld 31, 0(1)
+        ld 9, 8(1)
+        mtlr 9
+        addi 1, 1, 16
+        blr
+L183:
+        ld 3, 32(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        ld 3, -8(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 8
+        ld 4, 0(1)
+        addi 1, 1, 8
+        add 3, 4, 3
+        ld 3, 0(3)
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_vt_get
+        addi 1, 1, 16
+        std 3, -24(31)
+        ld 3, 32(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        ld 3, -8(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 16
+        ld 4, 0(1)
+        addi 1, 1, 8
+        add 3, 4, 3
+        ld 3, 0(3)
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_vt_get
+        addi 1, 1, 16
+        std 3, -32(31)
+        ld 3, -16(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 11
+        ld 4, 0(1)
+        addi 1, 1, 8
+        cmpd 4, 3
+        li 3, 1
+        bc 4, 0, . + 8
+        li 3, 0
+        cmpdi 3, 0
+        bne . + 8
+        b L185
+        ld 3, -8(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 24
+        ld 4, 0(1)
+        addi 1, 1, 8
+        add 3, 4, 3
+        ld 3, 0(3)
+        std 3, -48(31)
+        li 3, 0
+        std 3, -56(31)
+        ld 3, 32(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        ld 3, 24(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        ld 3, 16(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_vt_row
+        addi 1, 1, 24
+        std 3, -80(31)
+L187:
+        ld 3, -56(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        ld 3, -80(31)
+        ld 4, 0(1)
+        addi 1, 1, 8
+        cmpd 4, 3
+        li 3, 1
+        bc 12, 0, . + 8
+        li 3, 0
+        cmpdi 3, 0
+        bne . + 8
+        b L189
+        ld 3, -24(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        ld 3, -56(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 8
+        ld 4, 0(1)
+        addi 1, 1, 8
+        mulld 3, 4, 3
+        ld 4, 0(1)
+        addi 1, 1, 8
+        add 3, 4, 3
+        ld 3, 0(3)
+        std 3, -64(31)
+        ld 3, -16(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 14
+        ld 4, 0(1)
+        addi 1, 1, 8
+        cmpd 4, 3
+        li 3, 1
+        bc 12, 2, . + 8
+        li 3, 0
+        cmpdi 3, 0
+        bne . + 8
+        b L190
+        ld 3, -64(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, -1
+        ld 4, 0(1)
+        addi 1, 1, 8
+        xor 3, 4, 3
+        std 3, -64(31)
+        b L191
+L190:
+        ld 3, -32(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        ld 3, -56(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 8
+        ld 4, 0(1)
+        addi 1, 1, 8
+        mulld 3, 4, 3
+        ld 4, 0(1)
+        addi 1, 1, 8
+        add 3, 4, 3
+        ld 3, 0(3)
+        std 3, -72(31)
+        ld 3, -16(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 11
+        ld 4, 0(1)
+        addi 1, 1, 8
+        cmpd 4, 3
+        li 3, 1
+        bc 12, 2, . + 8
+        li 3, 0
+        cmpdi 3, 0
+        bne . + 8
+        b L192
+        ld 3, -64(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        ld 3, -72(31)
+        ld 4, 0(1)
+        addi 1, 1, 8
+        and 3, 4, 3
+        std 3, -64(31)
+        b L193
+L192:
+        ld 3, -16(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 12
+        ld 4, 0(1)
+        addi 1, 1, 8
+        cmpd 4, 3
+        li 3, 1
+        bc 12, 2, . + 8
+        li 3, 0
+        cmpdi 3, 0
+        bne . + 8
+        b L194
+        ld 3, -64(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        ld 3, -72(31)
+        ld 4, 0(1)
+        addi 1, 1, 8
+        or 3, 4, 3
+        std 3, -64(31)
+        b L195
+L194:
+        ld 3, -64(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        ld 3, -72(31)
+        ld 4, 0(1)
+        addi 1, 1, 8
+        xor 3, 4, 3
+        std 3, -64(31)
+L195:
+L193:
+L191:
+        ld 3, -48(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        ld 3, -56(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 8
+        ld 4, 0(1)
+        addi 1, 1, 8
+        mulld 3, 4, 3
+        ld 4, 0(1)
+        addi 1, 1, 8
+        add 3, 4, 3
+        addi 1, 1, -8
+        std 3, 0(1)
+        ld 3, -64(31)
+        ld 4, 0(1)
+        addi 1, 1, 8
+        std 3, 0(4)
+L188:
+        ld 3, -56(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 1
+        ld 4, 0(1)
+        addi 1, 1, 8
+        add 3, 4, 3
+        std 3, -56(31)
+        b L187
+L189:
+        li 3, 0
+        mr 1, 31
+        ld 31, 0(1)
+        ld 9, 8(1)
+        mtlr 9
+        addi 1, 1, 16
+        blr
+L185:
+        li 3, 0
+        std 3, -40(31)
+        ld 3, -16(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 2
+        ld 4, 0(1)
+        addi 1, 1, 8
+        cmpd 4, 3
+        li 3, 1
+        bc 12, 2, . + 8
+        li 3, 0
+        cmpdi 3, 0
+        bne . + 8
+        b L196
+        ld 3, -24(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        ld 3, -32(31)
+        ld 4, 0(1)
+        addi 1, 1, 8
+        and 3, 4, 3
+        std 3, -40(31)
+        b L197
+L196:
+        ld 3, -16(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 3
+        ld 4, 0(1)
+        addi 1, 1, 8
+        cmpd 4, 3
+        li 3, 1
+        bc 12, 2, . + 8
+        li 3, 0
+        cmpdi 3, 0
+        bne . + 8
+        b L198
+        ld 3, -24(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        ld 3, -32(31)
+        ld 4, 0(1)
+        addi 1, 1, 8
+        or 3, 4, 3
+        std 3, -40(31)
+        b L199
+L198:
+        ld 3, -16(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 4
+        ld 4, 0(1)
+        addi 1, 1, 8
+        cmpd 4, 3
+        li 3, 1
+        bc 12, 2, . + 8
+        li 3, 0
+        cmpdi 3, 0
+        bne . + 8
+        b L200
+        ld 3, -24(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        ld 3, -32(31)
+        ld 4, 0(1)
+        addi 1, 1, 8
+        xor 3, 4, 3
+        std 3, -40(31)
+        b L201
+L200:
+        ld 3, -16(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 5
+        ld 4, 0(1)
+        addi 1, 1, 8
+        cmpd 4, 3
+        li 3, 1
+        bc 12, 2, . + 8
+        li 3, 0
+        cmpdi 3, 0
+        bne . + 8
+        b L202
+        ld 3, -24(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, -1
+        ld 4, 0(1)
+        addi 1, 1, 8
+        xor 3, 4, 3
+        std 3, -40(31)
+        b L203
+L202:
+        ld 3, -16(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 6
+        ld 4, 0(1)
+        addi 1, 1, 8
+        cmpd 4, 3
+        li 3, 1
+        bc 12, 2, . + 8
+        li 3, 0
+        cmpdi 3, 0
+        bne . + 8
+        b L204
+        ld 3, -24(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        ld 3, -32(31)
+        ld 4, 0(1)
+        addi 1, 1, 8
+        add 3, 4, 3
+        std 3, -40(31)
+        b L205
+L204:
+        ld 3, -16(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 7
+        ld 4, 0(1)
+        addi 1, 1, 8
+        cmpd 4, 3
+        li 3, 1
+        bc 12, 2, . + 8
+        li 3, 0
+        cmpdi 3, 0
+        bne . + 8
+        b L206
+        ld 3, -24(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        ld 3, -32(31)
+        ld 4, 0(1)
+        addi 1, 1, 8
+        subf 3, 3, 4
+        std 3, -40(31)
+        b L207
+L206:
+        ld 3, -16(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 8
+        ld 4, 0(1)
+        addi 1, 1, 8
+        cmpd 4, 3
+        li 3, 1
+        bc 12, 2, . + 8
+        li 3, 0
+        cmpdi 3, 0
+        bne . + 8
+        b L208
+        ld 3, -24(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        ld 3, -32(31)
+        ld 4, 0(1)
+        addi 1, 1, 8
+        cmpd 4, 3
+        li 3, 1
+        bc 12, 0, . + 8
+        li 3, 0
+        cmpdi 3, 0
+        bne . + 8
+        b L210
+        li 3, 1
+        std 3, -40(31)
+L210:
+        b L209
+L208:
+        ld 3, -8(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 24
+        ld 4, 0(1)
+        addi 1, 1, 8
+        add 3, 4, 3
+        ld 3, 0(3)
+        std 3, -40(31)
+        ld 3, -24(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 0
+        ld 4, 0(1)
+        addi 1, 1, 8
+        cmpd 4, 3
+        li 3, 1
+        bc 4, 2, . + 8
+        li 3, 0
+        cmpdi 3, 0
+        bne . + 8
+        b L212
+        ld 3, -32(31)
+        std 3, -40(31)
+L212:
+L209:
+L207:
+L205:
+L203:
+L201:
+L199:
+L197:
+        ld 3, -8(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 24
+        ld 4, 0(1)
+        addi 1, 1, 8
+        add 3, 4, 3
+        addi 1, 1, -8
+        std 3, 0(1)
+        ld 3, -40(31)
+        ld 4, 0(1)
+        addi 1, 1, 8
+        std 3, 0(4)
+        li 3, 0
+        mr 1, 31
+        ld 31, 0(1)
+        ld 9, 8(1)
+        mtlr 9
+        addi 1, 1, 16
+        blr
+        li 3, 0
+        mr 1, 31
+        ld 31, 0(1)
+        ld 9, 8(1)
+        mtlr 9
+        addi 1, 1, 16
+        blr
+f_vt_run:
+        addi 1, 1, -16
+        mflr 9
+        std 9, 8(1)
+        std 31, 0(1)
+        mr 31, 1
+        addi 1, 1, -72
+        ld 3, 24(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_vt_check
+        addi 1, 1, 8
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 0
+        ld 4, 0(1)
+        addi 1, 1, 8
+        cmpd 4, 3
+        li 3, 1
+        bc 4, 2, . + 8
+        li 3, 0
+        cmpdi 3, 0
+        bne . + 8
+        b L214
+        lis 9, g_VT_REFUSED@h
+        ori 9, 9, g_VT_REFUSED@l
+        ld 3, 0(9)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 1
+        ld 4, 0(1)
+        addi 1, 1, 8
+        add 3, 4, 3
+        lis 9, g_VT_REFUSED@h
+        ori 9, 9, g_VT_REFUSED@l
+        std 3, 0(9)
+        li 3, 0
+        mr 1, 31
+        ld 31, 0(1)
+        ld 9, 8(1)
+        mtlr 9
+        addi 1, 1, 16
+        blr
+L214:
+        ld 3, 24(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_tm_whose
+        addi 1, 1, 8
+        std 3, -8(31)
+        ld 3, 24(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 8
+        ld 4, 0(1)
+        addi 1, 1, 8
+        add 3, 4, 3
+        ld 3, 0(3)
+        std 3, -16(31)
+        li 3, 0
+        std 3, -24(31)
+        ld 3, 16(31)
+        std 3, -48(31)
+L216:
+        ld 3, -24(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        ld 3, -48(31)
+        ld 4, 0(1)
+        addi 1, 1, 8
+        cmpd 4, 3
+        li 3, 1
+        bc 12, 0, . + 8
+        li 3, 0
+        cmpdi 3, 0
+        bne . + 8
+        b L218
+        li 3, 0
+        std 3, -32(31)
+        ld 3, -16(31)
+        std 3, -56(31)
+L219:
+        ld 3, -32(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        ld 3, -56(31)
+        ld 4, 0(1)
+        addi 1, 1, 8
+        cmpd 4, 3
+        li 3, 1
+        bc 12, 0, . + 8
+        li 3, 0
+        cmpdi 3, 0
+        bne . + 8
+        b L221
+        ld 3, 24(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        ld 3, -32(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        ld 3, -8(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_vt_work
+        addi 1, 1, 24
+L220:
+        ld 3, -32(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 1
+        ld 4, 0(1)
+        addi 1, 1, 8
+        add 3, 4, 3
+        std 3, -32(31)
+        b L219
+L221:
+        li 3, 0
+        std 3, -32(31)
+        ld 3, -16(31)
+        std 3, -64(31)
+L222:
+        ld 3, -32(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        ld 3, -64(31)
+        ld 4, 0(1)
+        addi 1, 1, 8
+        cmpd 4, 3
+        li 3, 1
+        bc 12, 0, . + 8
+        li 3, 0
+        cmpdi 3, 0
+        bne . + 8
+        b L224
+        ld 3, 24(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        ld 3, -32(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_vt_at
+        addi 1, 1, 16
+        std 3, -40(31)
+        ld 3, -40(31)
+        ld 3, 0(3)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 10
+        ld 4, 0(1)
+        addi 1, 1, 8
+        cmpd 4, 3
+        li 3, 1
+        bc 12, 2, . + 8
+        li 3, 0
+        cmpdi 3, 0
+        bne . + 8
+        b L225
+        ld 3, -40(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 32
+        ld 4, 0(1)
+        addi 1, 1, 8
+        add 3, 4, 3
+        addi 1, 1, -8
+        std 3, 0(1)
+        ld 3, 24(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        ld 3, -40(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 8
+        ld 4, 0(1)
+        addi 1, 1, 8
+        add 3, 4, 3
+        ld 3, 0(3)
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_vt_get
+        addi 1, 1, 16
+        ld 4, 0(1)
+        addi 1, 1, 8
+        std 3, 0(4)
+L225:
+L223:
+        ld 3, -32(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 1
+        ld 4, 0(1)
+        addi 1, 1, 8
+        add 3, 4, 3
+        std 3, -32(31)
+        b L222
+L224:
+        li 3, 0
+        std 3, -32(31)
+        ld 3, -16(31)
+        std 3, -72(31)
+L227:
+        ld 3, -32(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        ld 3, -72(31)
+        ld 4, 0(1)
+        addi 1, 1, 8
+        cmpd 4, 3
+        li 3, 1
+        bc 12, 0, . + 8
+        li 3, 0
+        cmpdi 3, 0
+        bne . + 8
+        b L229
+        ld 3, 24(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        ld 3, -32(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_vt_at
+        addi 1, 1, 16
+        std 3, -40(31)
+        ld 3, -40(31)
+        ld 3, 0(3)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 10
+        ld 4, 0(1)
+        addi 1, 1, 8
+        cmpd 4, 3
+        li 3, 1
+        bc 12, 2, . + 8
+        li 3, 0
+        cmpdi 3, 0
+        bne . + 8
+        b L230
+        ld 3, -40(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 24
+        ld 4, 0(1)
+        addi 1, 1, 8
+        add 3, 4, 3
+        addi 1, 1, -8
+        std 3, 0(1)
+        ld 3, -40(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 32
+        ld 4, 0(1)
+        addi 1, 1, 8
+        add 3, 4, 3
+        ld 3, 0(3)
+        ld 4, 0(1)
+        addi 1, 1, 8
+        std 3, 0(4)
+L230:
+L228:
+        ld 3, -32(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 1
+        ld 4, 0(1)
+        addi 1, 1, 8
+        add 3, 4, 3
+        std 3, -32(31)
+        b L227
+L229:
+        ld 3, 24(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 16
+        ld 4, 0(1)
+        addi 1, 1, 8
+        add 3, 4, 3
+        addi 1, 1, -8
+        std 3, 0(1)
+        ld 3, 24(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 16
+        ld 4, 0(1)
+        addi 1, 1, 8
+        add 3, 4, 3
+        ld 3, 0(3)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 1
+        ld 4, 0(1)
+        addi 1, 1, 8
+        add 3, 4, 3
+        ld 4, 0(1)
+        addi 1, 1, 8
+        std 3, 0(4)
+L217:
+        ld 3, -24(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 1
+        ld 4, 0(1)
+        addi 1, 1, 8
+        add 3, 4, 3
+        std 3, -24(31)
+        b L216
+L218:
+        li 3, 1
+        mr 1, 31
+        ld 31, 0(1)
+        ld 9, 8(1)
+        mtlr 9
+        addi 1, 1, 16
+        blr
+        li 3, 0
+        mr 1, 31
+        ld 31, 0(1)
+        ld 9, 8(1)
+        mtlr 9
+        addi 1, 1, 16
+        blr
+f_vt_name:
+        addi 1, 1, -16
+        mflr 9
+        std 9, 8(1)
+        std 31, 0(1)
+        mr 31, 1
+        ld 3, 16(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 0
+        ld 4, 0(1)
+        addi 1, 1, 8
+        cmpd 4, 3
+        li 3, 1
+        bc 12, 2, . + 8
+        li 3, 0
+        cmpdi 3, 0
+        bne . + 8
+        b L232
+        lis 3, s_24@h
+        ori 3, 3, s_24@l
+        mr 1, 31
+        ld 31, 0(1)
+        ld 9, 8(1)
+        mtlr 9
+        addi 1, 1, 16
+        blr
+L232:
+        ld 3, 16(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 1
+        ld 4, 0(1)
+        addi 1, 1, 8
+        cmpd 4, 3
+        li 3, 1
+        bc 12, 2, . + 8
+        li 3, 0
+        cmpdi 3, 0
+        bne . + 8
+        b L234
+        lis 3, s_25@h
+        ori 3, 3, s_25@l
+        mr 1, 31
+        ld 31, 0(1)
+        ld 9, 8(1)
+        mtlr 9
+        addi 1, 1, 16
+        blr
+L234:
+        ld 3, 16(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 2
+        ld 4, 0(1)
+        addi 1, 1, 8
+        cmpd 4, 3
+        li 3, 1
+        bc 12, 2, . + 8
+        li 3, 0
+        cmpdi 3, 0
+        bne . + 8
+        b L236
+        lis 3, s_26@h
+        ori 3, 3, s_26@l
+        mr 1, 31
+        ld 31, 0(1)
+        ld 9, 8(1)
+        mtlr 9
+        addi 1, 1, 16
+        blr
+L236:
+        ld 3, 16(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 3
+        ld 4, 0(1)
+        addi 1, 1, 8
+        cmpd 4, 3
+        li 3, 1
+        bc 12, 2, . + 8
+        li 3, 0
+        cmpdi 3, 0
+        bne . + 8
+        b L238
+        lis 3, s_27@h
+        ori 3, 3, s_27@l
+        mr 1, 31
+        ld 31, 0(1)
+        ld 9, 8(1)
+        mtlr 9
+        addi 1, 1, 16
+        blr
+L238:
+        ld 3, 16(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 4
+        ld 4, 0(1)
+        addi 1, 1, 8
+        cmpd 4, 3
+        li 3, 1
+        bc 12, 2, . + 8
+        li 3, 0
+        cmpdi 3, 0
+        bne . + 8
+        b L240
+        lis 3, s_28@h
+        ori 3, 3, s_28@l
+        mr 1, 31
+        ld 31, 0(1)
+        ld 9, 8(1)
+        mtlr 9
+        addi 1, 1, 16
+        blr
+L240:
+        ld 3, 16(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 5
+        ld 4, 0(1)
+        addi 1, 1, 8
+        cmpd 4, 3
+        li 3, 1
+        bc 12, 2, . + 8
+        li 3, 0
+        cmpdi 3, 0
+        bne . + 8
+        b L242
+        lis 3, s_29@h
+        ori 3, 3, s_29@l
+        mr 1, 31
+        ld 31, 0(1)
+        ld 9, 8(1)
+        mtlr 9
+        addi 1, 1, 16
+        blr
+L242:
+        ld 3, 16(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 6
+        ld 4, 0(1)
+        addi 1, 1, 8
+        cmpd 4, 3
+        li 3, 1
+        bc 12, 2, . + 8
+        li 3, 0
+        cmpdi 3, 0
+        bne . + 8
+        b L244
+        lis 3, s_30@h
+        ori 3, 3, s_30@l
+        mr 1, 31
+        ld 31, 0(1)
+        ld 9, 8(1)
+        mtlr 9
+        addi 1, 1, 16
+        blr
+L244:
+        ld 3, 16(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 7
+        ld 4, 0(1)
+        addi 1, 1, 8
+        cmpd 4, 3
+        li 3, 1
+        bc 12, 2, . + 8
+        li 3, 0
+        cmpdi 3, 0
+        bne . + 8
+        b L246
+        lis 3, s_31@h
+        ori 3, 3, s_31@l
+        mr 1, 31
+        ld 31, 0(1)
+        ld 9, 8(1)
+        mtlr 9
+        addi 1, 1, 16
+        blr
+L246:
+        ld 3, 16(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 8
+        ld 4, 0(1)
+        addi 1, 1, 8
+        cmpd 4, 3
+        li 3, 1
+        bc 12, 2, . + 8
+        li 3, 0
+        cmpdi 3, 0
+        bne . + 8
+        b L248
+        lis 3, s_32@h
+        ori 3, 3, s_32@l
+        mr 1, 31
+        ld 31, 0(1)
+        ld 9, 8(1)
+        mtlr 9
+        addi 1, 1, 16
+        blr
+L248:
+        ld 3, 16(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 9
+        ld 4, 0(1)
+        addi 1, 1, 8
+        cmpd 4, 3
+        li 3, 1
+        bc 12, 2, . + 8
+        li 3, 0
+        cmpdi 3, 0
+        bne . + 8
+        b L250
+        lis 3, s_33@h
+        ori 3, 3, s_33@l
+        mr 1, 31
+        ld 31, 0(1)
+        ld 9, 8(1)
+        mtlr 9
+        addi 1, 1, 16
+        blr
+L250:
+        ld 3, 16(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 10
+        ld 4, 0(1)
+        addi 1, 1, 8
+        cmpd 4, 3
+        li 3, 1
+        bc 12, 2, . + 8
+        li 3, 0
+        cmpdi 3, 0
+        bne . + 8
+        b L252
+        lis 3, s_34@h
+        ori 3, 3, s_34@l
+        mr 1, 31
+        ld 31, 0(1)
+        ld 9, 8(1)
+        mtlr 9
+        addi 1, 1, 16
+        blr
+L252:
+        ld 3, 16(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 11
+        ld 4, 0(1)
+        addi 1, 1, 8
+        cmpd 4, 3
+        li 3, 1
+        bc 12, 2, . + 8
+        li 3, 0
+        cmpdi 3, 0
+        bne . + 8
+        b L254
+        lis 3, s_35@h
+        ori 3, 3, s_35@l
+        mr 1, 31
+        ld 31, 0(1)
+        ld 9, 8(1)
+        mtlr 9
+        addi 1, 1, 16
+        blr
+L254:
+        ld 3, 16(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 12
+        ld 4, 0(1)
+        addi 1, 1, 8
+        cmpd 4, 3
+        li 3, 1
+        bc 12, 2, . + 8
+        li 3, 0
+        cmpdi 3, 0
+        bne . + 8
+        b L256
+        lis 3, s_36@h
+        ori 3, 3, s_36@l
+        mr 1, 31
+        ld 31, 0(1)
+        ld 9, 8(1)
+        mtlr 9
+        addi 1, 1, 16
+        blr
+L256:
+        ld 3, 16(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 13
+        ld 4, 0(1)
+        addi 1, 1, 8
+        cmpd 4, 3
+        li 3, 1
+        bc 12, 2, . + 8
+        li 3, 0
+        cmpdi 3, 0
+        bne . + 8
+        b L258
+        lis 3, s_37@h
+        ori 3, 3, s_37@l
+        mr 1, 31
+        ld 31, 0(1)
+        ld 9, 8(1)
+        mtlr 9
+        addi 1, 1, 16
+        blr
+L258:
+        ld 3, 16(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 14
+        ld 4, 0(1)
+        addi 1, 1, 8
+        cmpd 4, 3
+        li 3, 1
+        bc 12, 2, . + 8
+        li 3, 0
+        cmpdi 3, 0
+        bne . + 8
+        b L260
+        lis 3, s_38@h
+        ori 3, 3, s_38@l
+        mr 1, 31
+        ld 31, 0(1)
+        ld 9, 8(1)
+        mtlr 9
+        addi 1, 1, 16
+        blr
+L260:
+        lis 3, s_39@h
+        ori 3, 3, s_39@l
+        mr 1, 31
+        ld 31, 0(1)
+        ld 9, 8(1)
+        mtlr 9
+        addi 1, 1, 16
+        blr
+        li 3, 0
+        mr 1, 31
+        ld 31, 0(1)
+        ld 9, 8(1)
+        mtlr 9
+        addi 1, 1, 16
+        blr
+f_vt_list:
+        addi 1, 1, -16
+        mflr 9
+        std 9, 8(1)
+        std 31, 0(1)
+        mr 31, 1
+        addi 1, 1, -40
+        ld 3, 16(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 8
+        ld 4, 0(1)
+        addi 1, 1, 8
+        add 3, 4, 3
+        ld 3, 0(3)
+        std 3, -8(31)
+        li 3, 0
+        std 3, -16(31)
+        ld 3, -8(31)
+        std 3, -40(31)
+L262:
+        ld 3, -16(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        ld 3, -40(31)
+        ld 4, 0(1)
+        addi 1, 1, 8
+        cmpd 4, 3
+        li 3, 1
+        bc 12, 0, . + 8
+        li 3, 0
+        cmpdi 3, 0
+        bne . + 8
+        b L264
+        ld 3, 16(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        ld 3, -16(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_vt_at
+        addi 1, 1, 16
+        std 3, -24(31)
+        ld 3, -24(31)
+        ld 3, 0(3)
+        std 3, -32(31)
+        lis 3, s_40@h
+        ori 3, 3, s_40@l
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_tm_puts
+        addi 1, 1, 8
+        ld 3, -16(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_tm_putn
+        addi 1, 1, 8
+        lis 3, s_4@h
+        ori 3, 3, s_4@l
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_tm_puts
+        addi 1, 1, 8
+        ld 3, -32(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_vt_name
+        addi 1, 1, 8
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_tm_puts
+        addi 1, 1, 8
+        ld 3, -32(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 2
+        ld 4, 0(1)
+        addi 1, 1, 8
+        cmpd 4, 3
+        li 3, 1
+        bc 4, 0, . + 8
+        li 3, 0
+        cmpdi 3, 0
+        bne . + 8
+        b L265
+        lis 3, s_41@h
+        ori 3, 3, s_41@l
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_tm_puts
+        addi 1, 1, 8
+        ld 3, -24(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 8
+        ld 4, 0(1)
+        addi 1, 1, 8
+        add 3, 4, 3
+        ld 3, 0(3)
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_tm_putn
+        addi 1, 1, 8
+        ld 3, -32(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 5
+        ld 4, 0(1)
+        addi 1, 1, 8
+        cmpd 4, 3
+        li 3, 1
+        bc 4, 2, . + 8
+        li 3, 0
+        cmpdi 3, 0
+        bne . + 8
+        b L269
+        ld 3, -32(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 10
+        ld 4, 0(1)
+        addi 1, 1, 8
+        cmpd 4, 3
+        li 3, 1
+        bc 4, 2, . + 8
+        li 3, 0
+        cmpdi 3, 0
+        bne . + 8
+        b L269
+        ld 3, -32(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 14
+        ld 4, 0(1)
+        addi 1, 1, 8
+        cmpd 4, 3
+        li 3, 1
+        bc 4, 2, . + 8
+        li 3, 0
+L269:
+        cmpdi 3, 0
+        bne . + 8
+        b L267
+        lis 3, s_42@h
+        ori 3, 3, s_42@l
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_tm_puts
+        addi 1, 1, 8
+        ld 3, -24(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 16
+        ld 4, 0(1)
+        addi 1, 1, 8
+        add 3, 4, 3
+        ld 3, 0(3)
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_tm_putn
+        addi 1, 1, 8
+L267:
+L265:
+        ld 3, -32(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 11
+        ld 4, 0(1)
+        addi 1, 1, 8
+        cmpd 4, 3
+        li 3, 1
+        bc 12, 0, . + 8
+        li 3, 0
+        cmpdi 3, 0
+        bne . + 8
+        b L270
+        lis 3, s_43@h
+        ori 3, 3, s_43@l
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_tm_puts
+        addi 1, 1, 8
+        ld 3, -24(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 24
+        ld 4, 0(1)
+        addi 1, 1, 8
+        add 3, 4, 3
+        ld 3, 0(3)
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_tm_putn
+        addi 1, 1, 8
+L270:
+        bl f_tm_nl
+L263:
+        ld 3, -16(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 1
+        ld 4, 0(1)
+        addi 1, 1, 8
+        add 3, 4, 3
+        std 3, -16(31)
+        b L262
+L264:
+        li 3, 0
+        mr 1, 31
+        ld 31, 0(1)
+        ld 9, 8(1)
+        mtlr 9
+        addi 1, 1, 16
+        blr
+        li 3, 0
+        mr 1, 31
+        ld 31, 0(1)
+        ld 9, 8(1)
+        mtlr 9
+        addi 1, 1, 16
+        blr
 f_puts:
         addi 1, 1, -16
         mflr 9
         std 9, 8(1)
         std 31, 0(1)
         mr 31, 1
-L144:
+L272:
         ld 3, 16(31)
         lbz 3, 0(3)
         addi 1, 1, -8
@@ -3626,7 +5985,7 @@ L144:
         li 3, 0
         cmpdi 3, 0
         bne . + 8
-        b L145
+        b L273
         ld 3, 16(31)
         lbz 3, 0(3)
         addi 1, 1, -8
@@ -3641,8 +6000,8 @@ L144:
         addi 1, 1, 8
         add 3, 4, 3
         std 3, 16(31)
-        b L144
-L145:
+        b L272
+L273:
         li 3, 0
         mr 1, 31
         ld 31, 0(1)
@@ -3710,7 +6069,7 @@ f_putn:
         li 3, 0
         cmpdi 3, 0
         bne . + 8
-        b L146
+        b L274
         li 3, 45
         addi 1, 1, -8
         std 3, 0(1)
@@ -3719,7 +6078,7 @@ f_putn:
         ld 3, 16(31)
         neg 3, 3
         std 3, 16(31)
-L146:
+L274:
         ld 3, 16(31)
         addi 1, 1, -8
         std 3, 0(1)
@@ -3732,7 +6091,7 @@ L146:
         li 3, 0
         cmpdi 3, 0
         bne . + 8
-        b L148
+        b L276
         ld 3, 16(31)
         addi 1, 1, -8
         std 3, 0(1)
@@ -3744,7 +6103,7 @@ L146:
         std 3, 0(1)
         bl f_putn
         addi 1, 1, 8
-L148:
+L276:
         li 3, 48
         addi 1, 1, -8
         std 3, 0(1)
@@ -3777,7 +6136,7 @@ f_same:
         std 9, 8(1)
         std 31, 0(1)
         mr 31, 1
-L150:
+L278:
         ld 3, 24(31)
         lbz 3, 0(3)
         addi 1, 1, -8
@@ -3791,7 +6150,7 @@ L150:
         li 3, 0
         cmpdi 3, 0
         bne . + 8
-        b L152
+        b L280
         ld 3, 24(31)
         lbz 3, 0(3)
         addi 1, 1, -8
@@ -3804,10 +6163,10 @@ L150:
         li 3, 1
         bc 12, 2, . + 8
         li 3, 0
-L152:
+L280:
         cmpdi 3, 0
         bne . + 8
-        b L151
+        b L279
         ld 3, 24(31)
         addi 1, 1, -8
         std 3, 0(1)
@@ -3824,8 +6183,8 @@ L152:
         addi 1, 1, 8
         add 3, 4, 3
         std 3, 16(31)
-        b L150
-L151:
+        b L278
+L279:
         ld 3, 24(31)
         lbz 3, 0(3)
         addi 1, 1, -8
@@ -3860,7 +6219,7 @@ f_length:
         addi 1, 1, -8
         li 3, 0
         std 3, -8(31)
-L153:
+L281:
         ld 3, 16(31)
         addi 1, 1, -8
         std 3, 0(1)
@@ -3880,7 +6239,7 @@ L153:
         li 3, 0
         cmpdi 3, 0
         bne . + 8
-        b L154
+        b L282
         ld 3, -8(31)
         addi 1, 1, -8
         std 3, 0(1)
@@ -3889,8 +6248,8 @@ L153:
         addi 1, 1, 8
         add 3, 4, 3
         std 3, -8(31)
-        b L153
-L154:
+        b L281
+L282:
         ld 3, -8(31)
         mr 1, 31
         ld 31, 0(1)
@@ -3925,7 +6284,7 @@ f_pad:
         std 3, -8(31)
         ld 3, 16(31)
         std 3, -16(31)
-L155:
+L283:
         ld 3, -8(31)
         addi 1, 1, -8
         std 3, 0(1)
@@ -3938,13 +6297,13 @@ L155:
         li 3, 0
         cmpdi 3, 0
         bne . + 8
-        b L157
+        b L285
         li 3, 32
         addi 1, 1, -8
         std 3, 0(1)
         bl f___putc
         addi 1, 1, 8
-L156:
+L284:
         ld 3, -8(31)
         addi 1, 1, -8
         std 3, 0(1)
@@ -3953,8 +6312,8 @@ L156:
         addi 1, 1, 8
         add 3, 4, 3
         std 3, -8(31)
-        b L155
-L157:
+        b L283
+L285:
         li 3, 0
         mr 1, 31
         ld 31, 0(1)
@@ -3983,7 +6342,7 @@ f_put:
         li 3, 0
         cmpdi 3, 0
         bne . + 8
-        b L158
+        b L286
         li 3, 0
         mr 1, 31
         ld 31, 0(1)
@@ -3991,7 +6350,7 @@ f_put:
         mtlr 9
         addi 1, 1, 16
         blr
-L158:
+L286:
         lis 3, b_CAB@h
         ori 3, 3, b_CAB@l
         addi 1, 1, -8
@@ -4113,7 +6472,7 @@ f_find:
         ori 9, 9, g_COUNT@l
         ld 3, 0(9)
         std 3, -24(31)
-L160:
+L288:
         ld 3, -8(31)
         addi 1, 1, -8
         std 3, 0(1)
@@ -4126,7 +6485,7 @@ L160:
         li 3, 0
         cmpdi 3, 0
         bne . + 8
-        b L162
+        b L290
         lis 3, b_CAB@h
         ori 3, 3, b_CAB@l
         addi 1, 1, -8
@@ -4159,7 +6518,7 @@ L160:
         addi 1, 1, 16
         cmpdi 3, 0
         bne . + 8
-        b L163
+        b L291
         ld 3, -16(31)
         mr 1, 31
         ld 31, 0(1)
@@ -4167,8 +6526,8 @@ L160:
         mtlr 9
         addi 1, 1, 16
         blr
-L163:
-L161:
+L291:
+L289:
         ld 3, -8(31)
         addi 1, 1, -8
         std 3, 0(1)
@@ -4177,8 +6536,8 @@ L161:
         addi 1, 1, 8
         add 3, 4, 3
         std 3, -8(31)
-        b L160
-L162:
+        b L288
+L290:
         li 3, 0
         mr 1, 31
         ld 31, 0(1)
@@ -4221,15 +6580,15 @@ f_run:
         li 3, 0
         cmpdi 3, 0
         bne . + 8
-        b L165
+        b L293
         ld 3, 24(31)
         ld 3, 0(3)
         addi 1, 1, -8
         std 3, 0(1)
         bl f_puts
         addi 1, 1, 8
-        lis 3, s_24@h
-        ori 3, 3, s_24@l
+        lis 3, s_44@h
+        ori 3, 3, s_44@l
         addi 1, 1, -8
         std 3, 0(1)
         bl f_say
@@ -4241,7 +6600,7 @@ f_run:
         mtlr 9
         addi 1, 1, 16
         blr
-L165:
+L293:
         ld 3, 16(31)
         addi 1, 1, -8
         std 3, 0(1)
@@ -4268,8 +6627,8 @@ f_hello:
         std 9, 8(1)
         std 31, 0(1)
         mr 31, 1
-        lis 3, s_25@h
-        ori 3, 3, s_25@l
+        lis 3, s_45@h
+        ori 3, 3, s_45@l
         addi 1, 1, -8
         std 3, 0(1)
         bl f_puts
@@ -4307,8 +6666,8 @@ f_primes:
         std 31, 0(1)
         mr 31, 1
         addi 1, 1, -32
-        lis 3, s_26@h
-        ori 3, 3, s_26@l
+        lis 3, s_46@h
+        ori 3, 3, s_46@l
         addi 1, 1, -8
         std 3, 0(1)
         bl f_puts
@@ -4317,7 +6676,7 @@ f_primes:
         std 3, -8(31)
         li 3, 100
         std 3, -32(31)
-L167:
+L295:
         ld 3, -8(31)
         addi 1, 1, -8
         std 3, 0(1)
@@ -4330,12 +6689,12 @@ L167:
         li 3, 0
         cmpdi 3, 0
         bne . + 8
-        b L169
+        b L297
         li 3, 2
         std 3, -16(31)
         li 3, 1
         std 3, -24(31)
-L170:
+L298:
         ld 3, -16(31)
         addi 1, 1, -8
         std 3, 0(1)
@@ -4354,7 +6713,7 @@ L170:
         li 3, 0
         cmpdi 3, 0
         bne . + 8
-        b L171
+        b L299
         ld 3, -8(31)
         addi 1, 1, -8
         std 3, 0(1)
@@ -4375,11 +6734,11 @@ L170:
         li 3, 0
         cmpdi 3, 0
         bne . + 8
-        b L172
+        b L300
         li 3, 0
         std 3, -24(31)
-        b L171
-L172:
+        b L299
+L300:
         ld 3, -16(31)
         addi 1, 1, -8
         std 3, 0(1)
@@ -4388,12 +6747,12 @@ L172:
         addi 1, 1, 8
         add 3, 4, 3
         std 3, -16(31)
-        b L170
-L171:
+        b L298
+L299:
         ld 3, -24(31)
         cmpdi 3, 0
         bne . + 8
-        b L174
+        b L302
         li 3, 32
         addi 1, 1, -8
         std 3, 0(1)
@@ -4404,8 +6763,8 @@ L171:
         std 3, 0(1)
         bl f_putn
         addi 1, 1, 8
-L174:
-L168:
+L302:
+L296:
         ld 3, -8(31)
         addi 1, 1, -8
         std 3, 0(1)
@@ -4414,8 +6773,8 @@ L168:
         addi 1, 1, 8
         add 3, 4, 3
         std 3, -8(31)
-        b L167
-L169:
+        b L295
+L297:
         bl f_nl
         li 3, 0
         mr 1, 31
@@ -4438,8 +6797,8 @@ f_fib:
         std 31, 0(1)
         mr 31, 1
         addi 1, 1, -40
-        lis 3, s_27@h
-        ori 3, 3, s_27@l
+        lis 3, s_47@h
+        ori 3, 3, s_47@l
         addi 1, 1, -8
         std 3, 0(1)
         bl f_puts
@@ -4452,7 +6811,7 @@ f_fib:
         std 3, -24(31)
         li 3, 23
         std 3, -40(31)
-L176:
+L304:
         ld 3, -24(31)
         addi 1, 1, -8
         std 3, 0(1)
@@ -4465,7 +6824,7 @@ L176:
         li 3, 0
         cmpdi 3, 0
         bne . + 8
-        b L178
+        b L306
         li 3, 32
         addi 1, 1, -8
         std 3, 0(1)
@@ -4488,7 +6847,7 @@ L176:
         std 3, -8(31)
         ld 3, -32(31)
         std 3, -16(31)
-L177:
+L305:
         ld 3, -24(31)
         addi 1, 1, -8
         std 3, 0(1)
@@ -4497,8 +6856,8 @@ L177:
         addi 1, 1, 8
         add 3, 4, 3
         std 3, -24(31)
-        b L176
-L178:
+        b L304
+L306:
         bl f_nl
         li 3, 0
         mr 1, 31
@@ -4527,7 +6886,7 @@ f_total:
         std 3, -16(31)
         li 3, 101
         std 3, -24(31)
-L179:
+L307:
         ld 3, -16(31)
         addi 1, 1, -8
         std 3, 0(1)
@@ -4540,7 +6899,7 @@ L179:
         li 3, 0
         cmpdi 3, 0
         bne . + 8
-        b L181
+        b L309
         ld 3, -8(31)
         addi 1, 1, -8
         std 3, 0(1)
@@ -4549,7 +6908,7 @@ L179:
         addi 1, 1, 8
         add 3, 4, 3
         std 3, -8(31)
-L180:
+L308:
         ld 3, -16(31)
         addi 1, 1, -8
         std 3, 0(1)
@@ -4558,10 +6917,10 @@ L180:
         addi 1, 1, 8
         add 3, 4, 3
         std 3, -16(31)
-        b L179
-L181:
-        lis 3, s_28@h
-        ori 3, 3, s_28@l
+        b L307
+L309:
+        lis 3, s_48@h
+        ori 3, 3, s_48@l
         addi 1, 1, -8
         std 3, 0(1)
         bl f_puts
@@ -4604,7 +6963,7 @@ f_move:
         li 3, 0
         cmpdi 3, 0
         bne . + 8
-        b L182
+        b L310
         li 3, 0
         mr 1, 31
         ld 31, 0(1)
@@ -4612,7 +6971,7 @@ f_move:
         mtlr 9
         addi 1, 1, 16
         blr
-L182:
+L310:
         ld 3, 40(31)
         addi 1, 1, -8
         std 3, 0(1)
@@ -4703,8 +7062,8 @@ f_hanoi:
         std 3, 0(1)
         bl f_move
         addi 1, 1, 32
-        lis 3, s_29@h
-        ori 3, 3, s_29@l
+        lis 3, s_49@h
+        ori 3, 3, s_49@l
         addi 1, 1, -8
         std 3, 0(1)
         bl f_puts
@@ -4716,8 +7075,8 @@ f_hanoi:
         std 3, 0(1)
         bl f_putn
         addi 1, 1, 8
-        lis 3, s_30@h
-        ori 3, 3, s_30@l
+        lis 3, s_50@h
+        ori 3, 3, s_50@l
         addi 1, 1, -8
         std 3, 0(1)
         bl f_say
@@ -4756,11 +7115,11 @@ f_sort:
         li 3, 0
         cmpdi 3, 0
         bne . + 8
-        b L184
-        lis 3, s_31@h
-        ori 3, 3, s_31@l
+        b L312
+        lis 3, s_51@h
+        ori 3, 3, s_51@l
         std 3, 16(31)
-L184:
+L312:
         ld 3, 16(31)
         addi 1, 1, -8
         std 3, 0(1)
@@ -4779,15 +7138,15 @@ L184:
         li 3, 0
         cmpdi 3, 0
         bne . + 8
-        b L186
+        b L314
         li 3, 31
         std 3, -8(31)
-L186:
+L314:
         li 3, 0
         std 3, -16(31)
         ld 3, -8(31)
         std 3, -40(31)
-L188:
+L316:
         ld 3, -16(31)
         addi 1, 1, -8
         std 3, 0(1)
@@ -4800,7 +7159,7 @@ L188:
         li 3, 0
         cmpdi 3, 0
         bne . + 8
-        b L190
+        b L318
         lis 3, b_WORK@h
         ori 3, 3, b_WORK@l
         addi 1, 1, -8
@@ -4822,7 +7181,7 @@ L188:
         ld 4, 0(1)
         addi 1, 1, 8
         stb 3, 0(4)
-L189:
+L317:
         ld 3, -16(31)
         addi 1, 1, -8
         std 3, 0(1)
@@ -4831,8 +7190,8 @@ L189:
         addi 1, 1, 8
         add 3, 4, 3
         std 3, -16(31)
-        b L188
-L190:
+        b L316
+L318:
         lis 3, b_WORK@h
         ori 3, 3, b_WORK@l
         addi 1, 1, -8
@@ -4851,7 +7210,7 @@ L190:
         std 3, -16(31)
         ld 3, -8(31)
         std 3, -48(31)
-L191:
+L319:
         ld 3, -16(31)
         addi 1, 1, -8
         std 3, 0(1)
@@ -4864,7 +7223,7 @@ L191:
         li 3, 0
         cmpdi 3, 0
         bne . + 8
-        b L193
+        b L321
         li 3, 0
         std 3, -24(31)
         ld 3, -8(31)
@@ -4881,7 +7240,7 @@ L191:
         addi 1, 1, 8
         subf 3, 3, 4
         std 3, -56(31)
-L194:
+L322:
         ld 3, -24(31)
         addi 1, 1, -8
         std 3, 0(1)
@@ -4894,7 +7253,7 @@ L194:
         li 3, 0
         cmpdi 3, 0
         bne . + 8
-        b L196
+        b L324
         lis 3, b_WORK@h
         ori 3, 3, b_WORK@l
         addi 1, 1, -8
@@ -4929,7 +7288,7 @@ L194:
         li 3, 0
         cmpdi 3, 0
         bne . + 8
-        b L197
+        b L325
         lis 3, b_WORK@h
         ori 3, 3, b_WORK@l
         addi 1, 1, -8
@@ -4988,8 +7347,8 @@ L194:
         ld 4, 0(1)
         addi 1, 1, 8
         stb 3, 0(4)
-L197:
-L195:
+L325:
+L323:
         ld 3, -24(31)
         addi 1, 1, -8
         std 3, 0(1)
@@ -4998,9 +7357,9 @@ L195:
         addi 1, 1, 8
         add 3, 4, 3
         std 3, -24(31)
-        b L194
-L196:
-L192:
+        b L322
+L324:
+L320:
         ld 3, -16(31)
         addi 1, 1, -8
         std 3, 0(1)
@@ -5009,10 +7368,10 @@ L192:
         addi 1, 1, 8
         add 3, 4, 3
         std 3, -16(31)
-        b L191
-L193:
-        lis 3, s_32@h
-        ori 3, 3, s_32@l
+        b L319
+L321:
+        lis 3, s_52@h
+        ori 3, 3, s_52@l
         addi 1, 1, -8
         std 3, 0(1)
         bl f_puts
@@ -5023,8 +7382,8 @@ L193:
         std 3, 0(1)
         bl f_puts
         addi 1, 1, 8
-        lis 3, s_33@h
-        ori 3, 3, s_33@l
+        lis 3, s_53@h
+        ori 3, 3, s_53@l
         addi 1, 1, -8
         std 3, 0(1)
         bl f_say
@@ -5058,8 +7417,8 @@ f_bits:
         std 3, -24(31)
         li 3, 30000
         std 3, -32(31)
-        lis 3, s_34@h
-        ori 3, 3, s_34@l
+        lis 3, s_54@h
+        ori 3, 3, s_54@l
         addi 1, 1, -8
         std 3, 0(1)
         bl f_puts
@@ -5069,8 +7428,8 @@ f_bits:
         std 3, 0(1)
         bl f_putn
         addi 1, 1, 8
-        lis 3, s_35@h
-        ori 3, 3, s_35@l
+        lis 3, s_55@h
+        ori 3, 3, s_55@l
         addi 1, 1, -8
         std 3, 0(1)
         bl f_puts
@@ -5086,8 +7445,8 @@ f_bits:
         std 3, 0(1)
         bl f_putn
         addi 1, 1, 8
-        lis 3, s_36@h
-        ori 3, 3, s_36@l
+        lis 3, s_56@h
+        ori 3, 3, s_56@l
         addi 1, 1, -8
         std 3, 0(1)
         bl f_puts
@@ -5103,8 +7462,8 @@ f_bits:
         std 3, 0(1)
         bl f_putn
         addi 1, 1, 8
-        lis 3, s_37@h
-        ori 3, 3, s_37@l
+        lis 3, s_57@h
+        ori 3, 3, s_57@l
         addi 1, 1, -8
         std 3, 0(1)
         bl f_puts
@@ -5126,8 +7485,8 @@ f_bits:
         std 3, 0(1)
         bl f_putn
         addi 1, 1, 8
-        lis 3, s_38@h
-        ori 3, 3, s_38@l
+        lis 3, s_58@h
+        ori 3, 3, s_58@l
         addi 1, 1, -8
         std 3, 0(1)
         bl f_puts
@@ -5143,8 +7502,8 @@ f_bits:
         std 3, 0(1)
         bl f_putn
         addi 1, 1, 8
-        lis 3, s_39@h
-        ori 3, 3, s_39@l
+        lis 3, s_59@h
+        ori 3, 3, s_59@l
         addi 1, 1, -8
         std 3, 0(1)
         bl f_puts
@@ -5162,8 +7521,8 @@ f_bits:
         std 3, 0(1)
         bl f_putn
         addi 1, 1, 8
-        lis 3, s_40@h
-        ori 3, 3, s_40@l
+        lis 3, s_60@h
+        ori 3, 3, s_60@l
         addi 1, 1, -8
         std 3, 0(1)
         bl f_puts
@@ -5179,8 +7538,8 @@ f_bits:
         std 3, 0(1)
         bl f_putn
         addi 1, 1, 8
-        lis 3, s_41@h
-        ori 3, 3, s_41@l
+        lis 3, s_61@h
+        ori 3, 3, s_61@l
         addi 1, 1, -8
         std 3, 0(1)
         bl f_puts
@@ -5257,9 +7616,9 @@ f_room:
         li 3, 0
         cmpdi 3, 0
         bne . + 8
-        b L199
-        lis 3, s_42@h
-        ori 3, 3, s_42@l
+        b L327
+        lis 3, s_62@h
+        ori 3, 3, s_62@l
         addi 1, 1, -8
         std 3, 0(1)
         bl f_say
@@ -5271,7 +7630,7 @@ f_room:
         mtlr 9
         addi 1, 1, 16
         blr
-L199:
+L327:
         bl f_tm_largest
         std 3, -8(31)
         li 3, 0
@@ -5288,7 +7647,7 @@ L199:
         li 3, 0
         cmpdi 3, 0
         bne . + 8
-        b L201
+        b L329
         ld 3, -8(31)
         addi 1, 1, -8
         std 3, 0(1)
@@ -5313,7 +7672,7 @@ L199:
         li 3, 0
         cmpdi 3, 0
         bne . + 8
-        b L203
+        b L331
         lis 9, g_OWNER@h
         ori 9, 9, g_OWNER@l
         ld 3, 0(9)
@@ -5322,8 +7681,8 @@ L199:
         bl f_tm_may
         addi 1, 1, 8
         std 3, -16(31)
-L203:
-L201:
+L331:
+L329:
         ld 3, -16(31)
         addi 1, 1, -8
         std 3, 0(1)
@@ -5336,9 +7695,9 @@ L201:
         li 3, 0
         cmpdi 3, 0
         bne . + 8
-        b L205
-        lis 3, s_43@h
-        ori 3, 3, s_43@l
+        b L333
+        lis 3, s_63@h
+        ori 3, 3, s_63@l
         addi 1, 1, -8
         std 3, 0(1)
         bl f_say
@@ -5350,9 +7709,9 @@ L201:
         mtlr 9
         addi 1, 1, 16
         blr
-L205:
-        lis 3, s_44@h
-        ori 3, 3, s_44@l
+L333:
+        lis 3, s_64@h
+        ori 3, 3, s_64@l
         addi 1, 1, -8
         std 3, 0(1)
         bl f_puts
@@ -5366,8 +7725,8 @@ L205:
         std 3, 0(1)
         bl f_putn
         addi 1, 1, 8
-        lis 3, s_45@h
-        ori 3, 3, s_45@l
+        lis 3, s_65@h
+        ori 3, 3, s_65@l
         addi 1, 1, -8
         std 3, 0(1)
         bl f_puts
@@ -5377,8 +7736,8 @@ L205:
         std 3, 0(1)
         bl f_putn
         addi 1, 1, 8
-        lis 3, s_46@h
-        ori 3, 3, s_46@l
+        lis 3, s_66@h
+        ori 3, 3, s_66@l
         addi 1, 1, -8
         std 3, 0(1)
         bl f_say
@@ -5408,7 +7767,7 @@ f_hexin:
         std 3, -8(31)
         li 3, 0
         std 3, -16(31)
-L207:
+L335:
         ld 3, -16(31)
         addi 1, 1, -8
         std 3, 0(1)
@@ -5421,7 +7780,7 @@ L207:
         li 3, 0
         cmpdi 3, 0
         bne . + 8
-        b L208
+        b L336
         bl f___getc
         std 3, -24(31)
         ld 3, -24(31)
@@ -5436,9 +7795,9 @@ L207:
         li 3, 0
         cmpdi 3, 0
         bne . + 8
-        b L209
-        b L207
-L209:
+        b L337
+        b L335
+L337:
         li 3, -1
         std 3, -32(31)
         ld 3, -24(31)
@@ -5453,7 +7812,7 @@ L209:
         li 3, 0
         cmpdi 3, 0
         bne . + 8
-        b L213
+        b L341
         ld 3, -24(31)
         addi 1, 1, -8
         std 3, 0(1)
@@ -5464,10 +7823,10 @@ L209:
         li 3, 1
         bc 4, 1, . + 8
         li 3, 0
-L213:
+L341:
         cmpdi 3, 0
         bne . + 8
-        b L211
+        b L339
         ld 3, -24(31)
         addi 1, 1, -8
         std 3, 0(1)
@@ -5476,8 +7835,8 @@ L213:
         addi 1, 1, 8
         subf 3, 3, 4
         std 3, -32(31)
-        b L212
-L211:
+        b L340
+L339:
         ld 3, -24(31)
         addi 1, 1, -8
         std 3, 0(1)
@@ -5490,7 +7849,7 @@ L211:
         li 3, 0
         cmpdi 3, 0
         bne . + 8
-        b L216
+        b L344
         ld 3, -24(31)
         addi 1, 1, -8
         std 3, 0(1)
@@ -5501,10 +7860,10 @@ L211:
         li 3, 1
         bc 4, 1, . + 8
         li 3, 0
-L216:
+L344:
         cmpdi 3, 0
         bne . + 8
-        b L214
+        b L342
         ld 3, -24(31)
         addi 1, 1, -8
         std 3, 0(1)
@@ -5513,8 +7872,8 @@ L216:
         addi 1, 1, 8
         subf 3, 3, 4
         std 3, -32(31)
-        b L215
-L214:
+        b L343
+L342:
         ld 3, -24(31)
         addi 1, 1, -8
         std 3, 0(1)
@@ -5527,7 +7886,7 @@ L214:
         li 3, 0
         cmpdi 3, 0
         bne . + 8
-        b L219
+        b L347
         ld 3, -24(31)
         addi 1, 1, -8
         std 3, 0(1)
@@ -5538,10 +7897,10 @@ L214:
         li 3, 1
         bc 4, 1, . + 8
         li 3, 0
-L219:
+L347:
         cmpdi 3, 0
         bne . + 8
-        b L217
+        b L345
         ld 3, -24(31)
         addi 1, 1, -8
         std 3, 0(1)
@@ -5550,8 +7909,8 @@ L219:
         addi 1, 1, 8
         subf 3, 3, 4
         std 3, -32(31)
-        b L218
-L217:
+        b L346
+L345:
         ld 3, -24(31)
         addi 1, 1, -8
         std 3, 0(1)
@@ -5564,7 +7923,7 @@ L217:
         li 3, 0
         cmpdi 3, 0
         bne . + 8
-        b L220
+        b L348
         li 3, -1
         mr 1, 31
         ld 31, 0(1)
@@ -5572,10 +7931,10 @@ L217:
         mtlr 9
         addi 1, 1, 16
         blr
-L220:
-L218:
-L215:
-L212:
+L348:
+L346:
+L343:
+L340:
         ld 3, -32(31)
         addi 1, 1, -8
         std 3, 0(1)
@@ -5588,7 +7947,7 @@ L212:
         li 3, 0
         cmpdi 3, 0
         bne . + 8
-        b L222
+        b L350
         ld 3, -8(31)
         addi 1, 1, -8
         std 3, 0(1)
@@ -5611,9 +7970,9 @@ L212:
         addi 1, 1, 8
         add 3, 4, 3
         std 3, -16(31)
-L222:
-        b L207
-L208:
+L350:
+        b L335
+L336:
         ld 3, -8(31)
         mr 1, 31
         ld 31, 0(1)
@@ -5649,7 +8008,7 @@ f_load:
         li 3, 0
         cmpdi 3, 0
         bne . + 8
-        b L224
+        b L352
         bl f_room
         mr 1, 31
         ld 31, 0(1)
@@ -5657,18 +8016,18 @@ f_load:
         mtlr 9
         addi 1, 1, 16
         blr
-L224:
+L352:
         li 3, 72
         std 3, -8(31)
-        lis 3, s_47@h
-        ori 3, 3, s_47@l
+        lis 3, s_67@h
+        ori 3, 3, s_67@l
         addi 1, 1, -8
         std 3, 0(1)
         bl f_say
         addi 1, 1, 8
         li 3, 0
         std 3, -16(31)
-L226:
+L354:
         ld 3, -16(31)
         addi 1, 1, -8
         std 3, 0(1)
@@ -5681,7 +8040,7 @@ L226:
         li 3, 0
         cmpdi 3, 0
         bne . + 8
-        b L227
+        b L355
         bl f_hexin
         std 3, -56(31)
         ld 3, -56(31)
@@ -5696,9 +8055,9 @@ L226:
         li 3, 0
         cmpdi 3, 0
         bne . + 8
-        b L228
-        lis 3, s_48@h
-        ori 3, 3, s_48@l
+        b L356
+        lis 3, s_68@h
+        ori 3, 3, s_68@l
         addi 1, 1, -8
         std 3, 0(1)
         bl f_say
@@ -5710,7 +8069,7 @@ L226:
         mtlr 9
         addi 1, 1, 16
         blr
-L228:
+L356:
         lis 3, b_HEADBUF@h
         ori 3, 3, b_HEADBUF@l
         addi 1, 1, -8
@@ -5733,8 +8092,8 @@ L228:
         addi 1, 1, 8
         add 3, 4, 3
         std 3, -16(31)
-        b L226
-L227:
+        b L354
+L355:
         lis 3, b_HEADBUF@h
         ori 3, 3, b_HEADBUF@l
         addi 1, 1, -8
@@ -5781,7 +8140,7 @@ L227:
         li 3, 0
         cmpdi 3, 0
         bne . + 8
-        b L230
+        b L358
         lis 3, b_HEADBUF@h
         ori 3, 3, b_HEADBUF@l
         addi 1, 1, -8
@@ -5802,7 +8161,7 @@ L227:
         li 3, 0
         cmpdi 3, 0
         bne . + 8
-        b L230
+        b L358
         lis 3, b_HEADBUF@h
         ori 3, 3, b_HEADBUF@l
         addi 1, 1, -8
@@ -5823,7 +8182,7 @@ L227:
         li 3, 0
         cmpdi 3, 0
         bne . + 8
-        b L230
+        b L358
         lis 3, b_HEADBUF@h
         ori 3, 3, b_HEADBUF@l
         addi 1, 1, -8
@@ -5842,12 +8201,12 @@ L227:
         li 3, 1
         bc 12, 2, . + 8
         li 3, 0
-L230:
+L358:
         std 3, -40(31)
         ld 3, -40(31)
         cmpdi 3, 0
         bne . + 8
-        b L231
+        b L359
         lis 3, b_HEADBUF@h
         ori 3, 3, b_HEADBUF@l
         addi 1, 1, -8
@@ -5868,7 +8227,7 @@ L230:
         li 3, 0
         cmpdi 3, 0
         bne . + 8
-        b L231
+        b L359
         ld 3, -24(31)
         addi 1, 1, -8
         std 3, 0(1)
@@ -5881,7 +8240,7 @@ L230:
         li 3, 0
         cmpdi 3, 0
         bne . + 8
-        b L231
+        b L359
         ld 3, -32(31)
         addi 1, 1, -8
         std 3, 0(1)
@@ -5894,7 +8253,7 @@ L230:
         li 3, 0
         cmpdi 3, 0
         bne . + 8
-        b L231
+        b L359
         lis 9, g_COUNT@h
         ori 9, 9, g_COUNT@l
         ld 3, 0(9)
@@ -5907,14 +8266,14 @@ L230:
         li 3, 1
         bc 12, 0, . + 8
         li 3, 0
-L231:
+L359:
         std 3, -40(31)
         li 3, 0
         std 3, -48(31)
         ld 3, -40(31)
         cmpdi 3, 0
         bne . + 8
-        b L232
+        b L360
         lis 9, g_OWNER@h
         ori 9, 9, g_OWNER@l
         ld 3, 0(9)
@@ -5943,7 +8302,7 @@ L231:
         bl f_tm_give
         addi 1, 1, 40
         std 3, -48(31)
-L232:
+L360:
         ld 3, -48(31)
         addi 1, 1, -8
         std 3, 0(1)
@@ -5956,12 +8315,12 @@ L232:
         li 3, 0
         cmpdi 3, 0
         bne . + 8
-        b L234
+        b L362
         li 3, 0
         std 3, -64(31)
         ld 3, -8(31)
         std 3, -72(31)
-L236:
+L364:
         ld 3, -64(31)
         addi 1, 1, -8
         std 3, 0(1)
@@ -5974,7 +8333,7 @@ L236:
         li 3, 0
         cmpdi 3, 0
         bne . + 8
-        b L238
+        b L366
         ld 3, -48(31)
         addi 1, 1, -8
         std 3, 0(1)
@@ -5996,7 +8355,7 @@ L236:
         ld 4, 0(1)
         addi 1, 1, 8
         stb 3, 0(4)
-L237:
+L365:
         ld 3, -64(31)
         addi 1, 1, -8
         std 3, 0(1)
@@ -6005,10 +8364,10 @@ L237:
         addi 1, 1, 8
         add 3, 4, 3
         std 3, -64(31)
-        b L236
-L238:
-L234:
-L239:
+        b L364
+L366:
+L362:
+L367:
         bl f_hexin
         std 3, -56(31)
         ld 3, -56(31)
@@ -6023,9 +8382,9 @@ L239:
         li 3, 0
         cmpdi 3, 0
         bne . + 8
-        b L241
-        b L240
-L241:
+        b L369
+        b L368
+L369:
         ld 3, -48(31)
         addi 1, 1, -8
         std 3, 0(1)
@@ -6038,7 +8397,7 @@ L241:
         li 3, 0
         cmpdi 3, 0
         bne . + 8
-        b L245
+        b L373
         ld 3, -16(31)
         addi 1, 1, -8
         std 3, 0(1)
@@ -6049,10 +8408,10 @@ L241:
         li 3, 1
         bc 12, 0, . + 8
         li 3, 0
-L245:
+L373:
         cmpdi 3, 0
         bne . + 8
-        b L243
+        b L371
         ld 3, -48(31)
         addi 1, 1, -8
         std 3, 0(1)
@@ -6066,7 +8425,7 @@ L245:
         ld 4, 0(1)
         addi 1, 1, 8
         stb 3, 0(4)
-L243:
+L371:
         ld 3, -16(31)
         addi 1, 1, -8
         std 3, 0(1)
@@ -6075,8 +8434,8 @@ L243:
         addi 1, 1, 8
         add 3, 4, 3
         std 3, -16(31)
-        b L239
-L240:
+        b L367
+L368:
         ld 3, -48(31)
         addi 1, 1, -8
         std 3, 0(1)
@@ -6089,7 +8448,7 @@ L240:
         li 3, 0
         cmpdi 3, 0
         beq . + 8
-        b L248
+        b L376
         ld 3, -16(31)
         addi 1, 1, -8
         std 3, 0(1)
@@ -6100,10 +8459,10 @@ L240:
         li 3, 1
         bc 4, 2, . + 8
         li 3, 0
-L248:
+L376:
         cmpdi 3, 0
         bne . + 8
-        b L246
+        b L374
         ld 3, -48(31)
         addi 1, 1, -8
         std 3, 0(1)
@@ -6116,15 +8475,15 @@ L248:
         li 3, 0
         cmpdi 3, 0
         bne . + 8
-        b L249
+        b L377
         ld 3, -48(31)
         addi 1, 1, -8
         std 3, 0(1)
         bl f_tm_take
         addi 1, 1, 8
-L249:
-        lis 3, s_49@h
-        ori 3, 3, s_49@l
+L377:
+        lis 3, s_69@h
+        ori 3, 3, s_69@l
         addi 1, 1, -8
         std 3, 0(1)
         bl f_say
@@ -6136,7 +8495,7 @@ L249:
         mtlr 9
         addi 1, 1, 16
         blr
-L246:
+L374:
         ld 3, -48(31)
         addi 1, 1, -8
         std 3, 0(1)
@@ -6236,8 +8595,8 @@ L246:
         lis 9, g_OWNER@h
         ori 9, 9, g_OWNER@l
         std 3, 0(9)
-        lis 3, s_50@h
-        ori 3, 3, s_50@l
+        lis 3, s_70@h
+        ori 3, 3, s_70@l
         addi 1, 1, -8
         std 3, 0(1)
         bl f_puts
@@ -6260,8 +8619,8 @@ L246:
         std 3, 0(1)
         bl f_puts
         addi 1, 1, 8
-        lis 3, s_51@h
-        ori 3, 3, s_51@l
+        lis 3, s_71@h
+        ori 3, 3, s_71@l
         addi 1, 1, -8
         std 3, 0(1)
         bl f_puts
@@ -6271,8 +8630,8 @@ L246:
         std 3, 0(1)
         bl f_putn
         addi 1, 1, 8
-        lis 3, s_52@h
-        ori 3, 3, s_52@l
+        lis 3, s_72@h
+        ori 3, 3, s_72@l
         addi 1, 1, -8
         std 3, 0(1)
         bl f_say
@@ -6316,9 +8675,9 @@ f_drop:
         li 3, 0
         cmpdi 3, 0
         bne . + 8
-        b L251
-        lis 3, s_53@h
-        ori 3, 3, s_53@l
+        b L379
+        lis 3, s_73@h
+        ori 3, 3, s_73@l
         addi 1, 1, -8
         std 3, 0(1)
         bl f_say
@@ -6330,7 +8689,7 @@ f_drop:
         mtlr 9
         addi 1, 1, 16
         blr
-L251:
+L379:
         li 3, 0
         std 3, -16(31)
         ld 3, -8(31)
@@ -6352,7 +8711,7 @@ L251:
         li 3, 0
         cmpdi 3, 0
         bne . + 8
-        b L253
+        b L381
         ld 3, -8(31)
         addi 1, 1, -8
         std 3, 0(1)
@@ -6366,7 +8725,7 @@ L251:
         bl f_tm_whose
         addi 1, 1, 8
         std 3, -16(31)
-L253:
+L381:
         ld 3, -16(31)
         addi 1, 1, -8
         std 3, 0(1)
@@ -6379,9 +8738,9 @@ L253:
         li 3, 0
         cmpdi 3, 0
         bne . + 8
-        b L255
-        lis 3, s_54@h
-        ori 3, 3, s_54@l
+        b L383
+        lis 3, s_74@h
+        ori 3, 3, s_74@l
         addi 1, 1, -8
         std 3, 0(1)
         bl f_say
@@ -6393,7 +8752,7 @@ L253:
         mtlr 9
         addi 1, 1, 16
         blr
-L255:
+L383:
         ld 3, -16(31)
         addi 1, 1, -8
         std 3, 0(1)
@@ -6428,7 +8787,7 @@ L255:
         addi 1, 1, 8
         add 3, 4, 3
         std 3, -24(31)
-L257:
+L385:
         ld 3, -8(31)
         addi 1, 1, -8
         std 3, 0(1)
@@ -6441,12 +8800,12 @@ L257:
         li 3, 0
         cmpdi 3, 0
         bne . + 8
-        b L258
+        b L386
         li 3, 0
         std 3, -32(31)
         li 3, 5
         std 3, -40(31)
-L259:
+L387:
         ld 3, -32(31)
         addi 1, 1, -8
         std 3, 0(1)
@@ -6459,7 +8818,7 @@ L259:
         li 3, 0
         cmpdi 3, 0
         bne . + 8
-        b L261
+        b L389
         ld 3, -8(31)
         addi 1, 1, -8
         std 3, 0(1)
@@ -6498,7 +8857,7 @@ L259:
         ld 4, 0(1)
         addi 1, 1, 8
         std 3, 0(4)
-L260:
+L388:
         ld 3, -32(31)
         addi 1, 1, -8
         std 3, 0(1)
@@ -6507,8 +8866,8 @@ L260:
         addi 1, 1, 8
         add 3, 4, 3
         std 3, -32(31)
-        b L259
-L261:
+        b L387
+L389:
         ld 3, -8(31)
         addi 1, 1, -8
         std 3, 0(1)
@@ -6517,8 +8876,8 @@ L261:
         addi 1, 1, 8
         add 3, 4, 3
         std 3, -8(31)
-        b L257
-L258:
+        b L385
+L386:
         lis 9, g_COUNT@h
         ori 9, 9, g_COUNT@l
         ld 3, 0(9)
@@ -6531,8 +8890,8 @@ L258:
         lis 9, g_COUNT@h
         ori 9, 9, g_COUNT@l
         std 3, 0(9)
-        lis 3, s_55@h
-        ori 3, 3, s_55@l
+        lis 3, s_75@h
+        ori 3, 3, s_75@l
         addi 1, 1, -8
         std 3, 0(1)
         bl f_say
@@ -6572,9 +8931,9 @@ f_trial:
         li 3, 0
         cmpdi 3, 0
         bne . + 8
-        b L262
-        lis 3, s_56@h
-        ori 3, 3, s_56@l
+        b L390
+        lis 3, s_76@h
+        ori 3, 3, s_76@l
         addi 1, 1, -8
         std 3, 0(1)
         bl f_say
@@ -6586,7 +8945,7 @@ f_trial:
         mtlr 9
         addi 1, 1, 16
         blr
-L262:
+L390:
         li 3, 7
         addi 1, 1, -8
         std 3, 0(1)
@@ -6641,15 +9000,15 @@ L262:
         bl f_tm_give
         addi 1, 1, 40
         std 3, -24(31)
-        lis 3, s_57@h
-        ori 3, 3, s_57@l
+        lis 3, s_77@h
+        ori 3, 3, s_77@l
         addi 1, 1, -8
         std 3, 0(1)
         bl f_say
         addi 1, 1, 8
         bl f_tm_list
-        lis 3, s_58@h
-        ori 3, 3, s_58@l
+        lis 3, s_78@h
+        ori 3, 3, s_78@l
         addi 1, 1, -8
         std 3, 0(1)
         bl f_puts
@@ -6669,8 +9028,8 @@ L262:
         std 3, 0(1)
         bl f_putn
         addi 1, 1, 8
-        lis 3, s_59@h
-        ori 3, 3, s_59@l
+        lis 3, s_79@h
+        ori 3, 3, s_79@l
         addi 1, 1, -8
         std 3, 0(1)
         bl f_puts
@@ -6692,14 +9051,14 @@ L262:
         std 3, 0(1)
         bl f_putn
         addi 1, 1, 8
-        lis 3, s_60@h
-        ori 3, 3, s_60@l
+        lis 3, s_80@h
+        ori 3, 3, s_80@l
         addi 1, 1, -8
         std 3, 0(1)
         bl f_say
         addi 1, 1, 8
-        lis 3, s_61@h
-        ori 3, 3, s_61@l
+        lis 3, s_81@h
+        ori 3, 3, s_81@l
         addi 1, 1, -8
         std 3, 0(1)
         bl f_puts
@@ -6732,24 +9091,24 @@ L262:
         li 3, 0
         cmpdi 3, 0
         bne . + 8
-        b L264
-        lis 3, s_62@h
-        ori 3, 3, s_62@l
+        b L392
+        lis 3, s_82@h
+        ori 3, 3, s_82@l
         addi 1, 1, -8
         std 3, 0(1)
         bl f_say
         addi 1, 1, 8
-        b L265
-L264:
-        lis 3, s_63@h
-        ori 3, 3, s_63@l
+        b L393
+L392:
+        lis 3, s_83@h
+        ori 3, 3, s_83@l
         addi 1, 1, -8
         std 3, 0(1)
         bl f_say
         addi 1, 1, 8
-L265:
-        lis 3, s_64@h
-        ori 3, 3, s_64@l
+L393:
+        lis 3, s_84@h
+        ori 3, 3, s_84@l
         addi 1, 1, -8
         std 3, 0(1)
         bl f_puts
@@ -6763,14 +9122,14 @@ L265:
         std 3, 0(1)
         bl f_putn
         addi 1, 1, 8
-        lis 3, s_65@h
-        ori 3, 3, s_65@l
+        lis 3, s_85@h
+        ori 3, 3, s_85@l
         addi 1, 1, -8
         std 3, 0(1)
         bl f_say
         addi 1, 1, 8
-        lis 3, s_66@h
-        ori 3, 3, s_66@l
+        lis 3, s_86@h
+        ori 3, 3, s_86@l
         addi 1, 1, -8
         std 3, 0(1)
         bl f_say
@@ -6833,8 +9192,8 @@ L265:
         std 3, 0(1)
         bl f_putn
         addi 1, 1, 8
-        lis 3, s_67@h
-        ori 3, 3, s_67@l
+        lis 3, s_87@h
+        ori 3, 3, s_87@l
         addi 1, 1, -8
         std 3, 0(1)
         bl f_say
@@ -6863,8 +9222,8 @@ L265:
         std 3, 0(1)
         bl f_tm_leave
         addi 1, 1, 8
-        lis 3, s_68@h
-        ori 3, 3, s_68@l
+        lis 3, s_88@h
+        ori 3, 3, s_88@l
         addi 1, 1, -8
         std 3, 0(1)
         bl f_puts
@@ -6874,13 +9233,1029 @@ L265:
         std 3, 0(1)
         bl f_putn
         addi 1, 1, 8
-        lis 3, s_69@h
-        ori 3, 3, s_69@l
+        lis 3, s_89@h
+        ori 3, 3, s_89@l
         addi 1, 1, -8
         std 3, 0(1)
         bl f_say
         addi 1, 1, 8
         bl f_tm_list
+        li 3, 0
+        mr 1, 31
+        ld 31, 0(1)
+        ld 9, 8(1)
+        mtlr 9
+        addi 1, 1, 16
+        blr
+        li 3, 0
+        mr 1, 31
+        ld 31, 0(1)
+        ld 9, 8(1)
+        mtlr 9
+        addi 1, 1, 16
+        blr
+f_circuits:
+        addi 1, 1, -16
+        mflr 9
+        std 9, 8(1)
+        std 31, 0(1)
+        mr 31, 1
+        addi 1, 1, -88
+        lis 9, g_TM_BYTES@h
+        ori 9, 9, g_TM_BYTES@l
+        ld 3, 0(9)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 0
+        ld 4, 0(1)
+        addi 1, 1, 8
+        cmpd 4, 3
+        li 3, 1
+        bc 12, 2, . + 8
+        li 3, 0
+        cmpdi 3, 0
+        bne . + 8
+        b L394
+        lis 3, s_90@h
+        ori 3, 3, s_90@l
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_say
+        addi 1, 1, 8
+        li 3, 0
+        mr 1, 31
+        ld 31, 0(1)
+        ld 9, 8(1)
+        mtlr 9
+        addi 1, 1, 16
+        blr
+L394:
+        lis 3, s_91@h
+        ori 3, 3, s_91@l
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_say
+        addi 1, 1, 8
+        li 3, 7
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 8
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_vt_new
+        addi 1, 1, 16
+        std 3, -8(31)
+        ld 3, -8(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 0
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 1
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 0
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 0
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_vt_set
+        addi 1, 1, 40
+        ld 3, -8(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 1
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 1
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 0
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 0
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_vt_set
+        addi 1, 1, 40
+        ld 3, -8(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 2
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 1
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 0
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 0
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_vt_set
+        addi 1, 1, 40
+        ld 3, -8(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 3
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 4
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 0
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 1
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_vt_set
+        addi 1, 1, 40
+        ld 3, -8(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 4
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 4
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 3
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 2
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_vt_set
+        addi 1, 1, 40
+        ld 3, -8(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 5
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 2
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 0
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 1
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_vt_set
+        addi 1, 1, 40
+        ld 3, -8(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 6
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 2
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 3
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 2
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_vt_set
+        addi 1, 1, 40
+        ld 3, -8(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 7
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 3
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 5
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 6
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_vt_set
+        addi 1, 1, 40
+        ld 3, -8(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 0
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 1
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_vt_put
+        addi 1, 1, 24
+        ld 3, -8(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 1
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 1
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_vt_put
+        addi 1, 1, 24
+        ld 3, -8(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 2
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 1
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_vt_put
+        addi 1, 1, 24
+        ld 3, -8(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 1
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_vt_run
+        addi 1, 1, 16
+        ld 3, -8(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_vt_list
+        addi 1, 1, 8
+        lis 3, s_92@h
+        ori 3, 3, s_92@l
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_puts
+        addi 1, 1, 8
+        ld 3, -8(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 4
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_vt_get
+        addi 1, 1, 16
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_putn
+        addi 1, 1, 8
+        lis 3, s_93@h
+        ori 3, 3, s_93@l
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_puts
+        addi 1, 1, 8
+        ld 3, -8(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 7
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_vt_get
+        addi 1, 1, 16
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_putn
+        addi 1, 1, 8
+        lis 3, s_22@h
+        ori 3, 3, s_22@l
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_say
+        addi 1, 1, 8
+        ld 3, -8(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 0
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 12
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_vt_put
+        addi 1, 1, 24
+        ld 3, -8(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 1
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 10
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_vt_put
+        addi 1, 1, 24
+        ld 3, -8(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 2
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 0
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_vt_put
+        addi 1, 1, 24
+        ld 3, -8(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 1
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_vt_run
+        addi 1, 1, 16
+        lis 3, s_94@h
+        ori 3, 3, s_94@l
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_puts
+        addi 1, 1, 8
+        ld 3, -8(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 4
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_vt_get
+        addi 1, 1, 16
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_putn
+        addi 1, 1, 8
+        lis 3, s_95@h
+        ori 3, 3, s_95@l
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_puts
+        addi 1, 1, 8
+        ld 3, -8(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 7
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_vt_get
+        addi 1, 1, 16
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_putn
+        addi 1, 1, 8
+        lis 3, s_22@h
+        ori 3, 3, s_22@l
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_say
+        addi 1, 1, 8
+        li 3, 7
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 3
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_vt_new
+        addi 1, 1, 16
+        std 3, -16(31)
+        ld 3, -16(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 0
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 3
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_vt_put
+        addi 1, 1, 24
+        ld 3, -16(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 1
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 10
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 2
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 0
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_vt_set
+        addi 1, 1, 40
+        ld 3, -16(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 2
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 6
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 1
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 0
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_vt_set
+        addi 1, 1, 40
+        ld 3, -16(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 10
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_vt_run
+        addi 1, 1, 16
+        lis 3, s_96@h
+        ori 3, 3, s_96@l
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_puts
+        addi 1, 1, 8
+        ld 3, -16(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 1
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_vt_get
+        addi 1, 1, 16
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_putn
+        addi 1, 1, 8
+        lis 3, s_22@h
+        ori 3, 3, s_22@l
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_say
+        addi 1, 1, 8
+        li 3, 7
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 64
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 2
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 3
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 0
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_tm_give
+        addi 1, 1, 40
+        std 3, -24(31)
+        li 3, 7
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 64
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 2
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 3
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 0
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_tm_give
+        addi 1, 1, 40
+        std 3, -32(31)
+        li 3, 7
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 64
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 2
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 3
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 0
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_tm_give
+        addi 1, 1, 40
+        std 3, -40(31)
+        li 3, 0
+        std 3, -48(31)
+        li 3, 8
+        std 3, -80(31)
+L396:
+        ld 3, -48(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        ld 3, -80(31)
+        ld 4, 0(1)
+        addi 1, 1, 8
+        cmpd 4, 3
+        li 3, 1
+        bc 12, 0, . + 8
+        li 3, 0
+        cmpdi 3, 0
+        bne . + 8
+        b L398
+        ld 3, -24(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        ld 3, -48(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 8
+        ld 4, 0(1)
+        addi 1, 1, 8
+        mulld 3, 4, 3
+        ld 4, 0(1)
+        addi 1, 1, 8
+        add 3, 4, 3
+        addi 1, 1, -8
+        std 3, 0(1)
+        ld 3, -48(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 5
+        ld 4, 0(1)
+        addi 1, 1, 8
+        mulld 3, 4, 3
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 1
+        ld 4, 0(1)
+        addi 1, 1, 8
+        add 3, 4, 3
+        ld 4, 0(1)
+        addi 1, 1, 8
+        std 3, 0(4)
+        ld 3, -32(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        ld 3, -48(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 8
+        ld 4, 0(1)
+        addi 1, 1, 8
+        mulld 3, 4, 3
+        ld 4, 0(1)
+        addi 1, 1, 8
+        add 3, 4, 3
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 255
+        addi 1, 1, -8
+        std 3, 0(1)
+        ld 3, -48(31)
+        ld 4, 0(1)
+        addi 1, 1, 8
+        subf 3, 3, 4
+        ld 4, 0(1)
+        addi 1, 1, 8
+        std 3, 0(4)
+L397:
+        ld 3, -48(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 1
+        ld 4, 0(1)
+        addi 1, 1, 8
+        add 3, 4, 3
+        std 3, -48(31)
+        b L396
+L398:
+        li 3, 7
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 3
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_vt_new
+        addi 1, 1, 16
+        std 3, -56(31)
+        ld 3, -56(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 0
+        addi 1, 1, -8
+        std 3, 0(1)
+        ld 3, -24(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_vt_put
+        addi 1, 1, 24
+        ld 3, -56(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 1
+        addi 1, 1, -8
+        std 3, 0(1)
+        ld 3, -32(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_vt_put
+        addi 1, 1, 24
+        ld 3, -56(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 2
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 13
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 0
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 1
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_vt_set
+        addi 1, 1, 40
+        ld 3, -56(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 2
+        addi 1, 1, -8
+        std 3, 0(1)
+        ld 3, -40(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_vt_put
+        addi 1, 1, 24
+        ld 3, -56(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 1
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_vt_run
+        addi 1, 1, 16
+        li 3, 0
+        std 3, -64(31)
+        li 3, 0
+        std 3, -48(31)
+        li 3, 8
+        std 3, -88(31)
+L399:
+        ld 3, -48(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        ld 3, -88(31)
+        ld 4, 0(1)
+        addi 1, 1, 8
+        cmpd 4, 3
+        li 3, 1
+        bc 12, 0, . + 8
+        li 3, 0
+        cmpdi 3, 0
+        bne . + 8
+        b L401
+        ld 3, -40(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        ld 3, -48(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 8
+        ld 4, 0(1)
+        addi 1, 1, 8
+        mulld 3, 4, 3
+        ld 4, 0(1)
+        addi 1, 1, 8
+        add 3, 4, 3
+        ld 3, 0(3)
+        addi 1, 1, -8
+        std 3, 0(1)
+        ld 3, -24(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        ld 3, -48(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 8
+        ld 4, 0(1)
+        addi 1, 1, 8
+        mulld 3, 4, 3
+        ld 4, 0(1)
+        addi 1, 1, 8
+        add 3, 4, 3
+        ld 3, 0(3)
+        addi 1, 1, -8
+        std 3, 0(1)
+        ld 3, -32(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        ld 3, -48(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 8
+        ld 4, 0(1)
+        addi 1, 1, 8
+        mulld 3, 4, 3
+        ld 4, 0(1)
+        addi 1, 1, 8
+        add 3, 4, 3
+        ld 3, 0(3)
+        ld 4, 0(1)
+        addi 1, 1, 8
+        xor 3, 4, 3
+        ld 4, 0(1)
+        addi 1, 1, 8
+        cmpd 4, 3
+        li 3, 1
+        bc 12, 2, . + 8
+        li 3, 0
+        cmpdi 3, 0
+        bne . + 8
+        b L402
+        ld 3, -64(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 1
+        ld 4, 0(1)
+        addi 1, 1, 8
+        add 3, 4, 3
+        std 3, -64(31)
+L402:
+L400:
+        ld 3, -48(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 1
+        ld 4, 0(1)
+        addi 1, 1, 8
+        add 3, 4, 3
+        std 3, -48(31)
+        b L399
+L401:
+        lis 3, s_97@h
+        ori 3, 3, s_97@l
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_puts
+        addi 1, 1, 8
+        ld 3, -64(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_putn
+        addi 1, 1, 8
+        lis 3, s_98@h
+        ori 3, 3, s_98@l
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_puts
+        addi 1, 1, 8
+        ld 3, -40(31)
+        ld 3, 0(3)
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_putn
+        addi 1, 1, 8
+        lis 3, s_99@h
+        ori 3, 3, s_99@l
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_puts
+        addi 1, 1, 8
+        ld 3, -40(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 56
+        ld 4, 0(1)
+        addi 1, 1, 8
+        add 3, 4, 3
+        ld 3, 0(3)
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_putn
+        addi 1, 1, 8
+        lis 3, s_22@h
+        ori 3, 3, s_22@l
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_say
+        addi 1, 1, 8
+        lis 3, s_100@h
+        ori 3, 3, s_100@l
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_say
+        addi 1, 1, 8
+        ld 3, -8(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 3
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 4
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 0
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 9
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_vt_set
+        addi 1, 1, 40
+        lis 3, s_101@h
+        ori 3, 3, s_101@l
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_puts
+        addi 1, 1, 8
+        ld 3, -8(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 1
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_vt_run
+        addi 1, 1, 16
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 0
+        ld 4, 0(1)
+        addi 1, 1, 8
+        cmpd 4, 3
+        li 3, 1
+        bc 12, 2, . + 8
+        li 3, 0
+        cmpdi 3, 0
+        bne . + 8
+        b L404
+        lis 3, s_102@h
+        ori 3, 3, s_102@l
+        b L405
+L404:
+        lis 3, s_103@h
+        ori 3, 3, s_103@l
+L405:
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_say
+        addi 1, 1, 8
+        ld 3, -8(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 3
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 4
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 0
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 6
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_vt_set
+        addi 1, 1, 40
+        lis 3, s_104@h
+        ori 3, 3, s_104@l
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_puts
+        addi 1, 1, 8
+        ld 3, -8(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 1
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_vt_run
+        addi 1, 1, 16
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 0
+        ld 4, 0(1)
+        addi 1, 1, 8
+        cmpd 4, 3
+        li 3, 1
+        bc 12, 2, . + 8
+        li 3, 0
+        cmpdi 3, 0
+        bne . + 8
+        b L406
+        lis 3, s_102@h
+        ori 3, 3, s_102@l
+        b L407
+L406:
+        lis 3, s_103@h
+        ori 3, 3, s_103@l
+L407:
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_say
+        addi 1, 1, 8
+        li 3, 8
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 64
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 2
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 3
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 0
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_tm_give
+        addi 1, 1, 40
+        std 3, -72(31)
+        ld 3, -56(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 1
+        addi 1, 1, -8
+        std 3, 0(1)
+        ld 3, -72(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_vt_put
+        addi 1, 1, 24
+        lis 3, s_105@h
+        ori 3, 3, s_105@l
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_puts
+        addi 1, 1, 8
+        ld 3, -56(31)
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 1
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_vt_run
+        addi 1, 1, 16
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 0
+        ld 4, 0(1)
+        addi 1, 1, 8
+        cmpd 4, 3
+        li 3, 1
+        bc 12, 2, . + 8
+        li 3, 0
+        cmpdi 3, 0
+        bne . + 8
+        b L408
+        lis 3, s_102@h
+        ori 3, 3, s_102@l
+        b L409
+L408:
+        lis 3, s_103@h
+        ori 3, 3, s_103@l
+L409:
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_say
+        addi 1, 1, 8
+        li 3, 7
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_tm_leave
+        addi 1, 1, 8
+        li 3, 8
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_tm_leave
+        addi 1, 1, 8
+        lis 3, s_106@h
+        ori 3, 3, s_106@l
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_puts
+        addi 1, 1, 8
+        bl f_tm_check
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_putn
+        addi 1, 1, 8
+        lis 3, s_107@h
+        ori 3, 3, s_107@l
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_say
+        addi 1, 1, 8
         li 3, 0
         mr 1, 31
         ld 31, 0(1)
@@ -6908,7 +10283,7 @@ f_listing:
         ori 9, 9, g_COUNT@l
         ld 3, 0(9)
         std 3, -24(31)
-L266:
+L410:
         ld 3, -8(31)
         addi 1, 1, -8
         std 3, 0(1)
@@ -6921,7 +10296,7 @@ L266:
         li 3, 0
         cmpdi 3, 0
         bne . + 8
-        b L268
+        b L412
         lis 3, b_CAB@h
         ori 3, 3, b_CAB@l
         addi 1, 1, -8
@@ -6943,8 +10318,8 @@ L266:
         addi 1, 1, 8
         add 3, 4, 3
         std 3, -16(31)
-        lis 3, s_70@h
-        ori 3, 3, s_70@l
+        lis 3, s_40@h
+        ori 3, 3, s_40@l
         addi 1, 1, -8
         std 3, 0(1)
         bl f_puts
@@ -6985,7 +10360,7 @@ L266:
         std 3, 0(1)
         bl f_say
         addi 1, 1, 8
-L267:
+L411:
         ld 3, -8(31)
         addi 1, 1, -8
         std 3, 0(1)
@@ -6994,8 +10369,8 @@ L267:
         addi 1, 1, 8
         add 3, 4, 3
         std 3, -8(31)
-        b L266
-L268:
+        b L410
+L412:
         li 3, 0
         mr 1, 31
         ld 31, 0(1)
@@ -7017,8 +10392,8 @@ f_selftest:
         std 31, 0(1)
         mr 31, 1
         addi 1, 1, -24
-        lis 3, s_71@h
-        ori 3, 3, s_71@l
+        lis 3, s_108@h
+        ori 3, 3, s_108@l
         addi 1, 1, -8
         std 3, 0(1)
         bl f_say
@@ -7029,7 +10404,7 @@ f_selftest:
         ori 9, 9, g_COUNT@l
         ld 3, 0(9)
         std 3, -24(31)
-L269:
+L413:
         ld 3, -8(31)
         addi 1, 1, -8
         std 3, 0(1)
@@ -7042,7 +10417,7 @@ L269:
         li 3, 0
         cmpdi 3, 0
         bne . + 8
-        b L271
+        b L415
         lis 3, b_CAB@h
         ori 3, 3, b_CAB@l
         addi 1, 1, -8
@@ -7083,13 +10458,13 @@ L269:
         li 3, 0
         cmpdi 3, 0
         bne . + 8
-        b L274
+        b L418
         ld 3, -16(31)
         ld 3, 0(3)
         addi 1, 1, -8
         std 3, 0(1)
-        lis 3, s_72@h
-        ori 3, 3, s_72@l
+        lis 3, s_109@h
+        ori 3, 3, s_109@l
         addi 1, 1, -8
         std 3, 0(1)
         bl f_same
@@ -7103,12 +10478,12 @@ L269:
         li 3, 1
         bc 12, 2, . + 8
         li 3, 0
-L274:
+L418:
         cmpdi 3, 0
         bne . + 8
-        b L272
-        lis 3, s_70@h
-        ori 3, 3, s_70@l
+        b L416
+        lis 3, s_40@h
+        ori 3, 3, s_40@l
         addi 1, 1, -8
         std 3, 0(1)
         bl f_puts
@@ -7125,14 +10500,14 @@ L274:
         ld 3, -16(31)
         addi 1, 1, -8
         std 3, 0(1)
-        lis 3, s_73@h
-        ori 3, 3, s_73@l
+        lis 3, s_110@h
+        ori 3, 3, s_110@l
         addi 1, 1, -8
         std 3, 0(1)
         bl f_run
         addi 1, 1, 16
-L272:
-L270:
+L416:
+L414:
         ld 3, -8(31)
         addi 1, 1, -8
         std 3, 0(1)
@@ -7141,8 +10516,8 @@ L270:
         addi 1, 1, 8
         add 3, 4, 3
         std 3, -8(31)
-        b L269
-L271:
+        b L413
+L415:
         li 3, 0
         mr 1, 31
         ld 31, 0(1)
@@ -7166,7 +10541,7 @@ f_readline:
         addi 1, 1, -16
         li 3, 0
         std 3, -8(31)
-L275:
+L419:
         bl f___getc
         std 3, -16(31)
         ld 3, -16(31)
@@ -7181,9 +10556,9 @@ L275:
         li 3, 0
         cmpdi 3, 0
         bne . + 8
-        b L277
-        b L275
-L277:
+        b L421
+        b L419
+L421:
         ld 3, -16(31)
         addi 1, 1, -8
         std 3, 0(1)
@@ -7196,9 +10571,9 @@ L277:
         li 3, 0
         cmpdi 3, 0
         bne . + 8
-        b L279
-        b L276
-L279:
+        b L423
+        b L420
+L423:
         ld 3, -16(31)
         addi 1, 1, -8
         std 3, 0(1)
@@ -7211,7 +10586,7 @@ L279:
         li 3, 0
         cmpdi 3, 0
         beq . + 8
-        b L283
+        b L427
         ld 3, -16(31)
         addi 1, 1, -8
         std 3, 0(1)
@@ -7222,10 +10597,10 @@ L279:
         li 3, 1
         bc 12, 2, . + 8
         li 3, 0
-L283:
+L427:
         cmpdi 3, 0
         bne . + 8
-        b L281
+        b L425
         ld 3, -8(31)
         addi 1, 1, -8
         std 3, 0(1)
@@ -7238,7 +10613,7 @@ L283:
         li 3, 0
         cmpdi 3, 0
         bne . + 8
-        b L284
+        b L428
         ld 3, -8(31)
         addi 1, 1, -8
         std 3, 0(1)
@@ -7262,9 +10637,9 @@ L283:
         std 3, 0(1)
         bl f___putc
         addi 1, 1, 8
-L284:
-        b L275
-L281:
+L428:
+        b L419
+L425:
         ld 3, -16(31)
         addi 1, 1, -8
         std 3, 0(1)
@@ -7277,7 +10652,7 @@ L281:
         li 3, 0
         cmpdi 3, 0
         bne . + 8
-        b L288
+        b L432
         ld 3, -8(31)
         addi 1, 1, -8
         std 3, 0(1)
@@ -7288,10 +10663,10 @@ L281:
         li 3, 1
         bc 12, 0, . + 8
         li 3, 0
-L288:
+L432:
         cmpdi 3, 0
         bne . + 8
-        b L286
+        b L430
         lis 3, b_LINE@h
         ori 3, 3, b_LINE@l
         addi 1, 1, -8
@@ -7319,9 +10694,9 @@ L288:
         std 3, 0(1)
         bl f___putc
         addi 1, 1, 8
-L286:
-        b L275
-L276:
+L430:
+        b L419
+L420:
         lis 3, b_LINE@h
         ori 3, 3, b_LINE@l
         addi 1, 1, -8
@@ -7361,7 +10736,7 @@ f_command:
         lis 3, b_LINE@h
         ori 3, 3, b_LINE@l
         std 3, -8(31)
-L289:
+L433:
         ld 3, -8(31)
         lbz 3, 0(3)
         addi 1, 1, -8
@@ -7375,7 +10750,7 @@ L289:
         li 3, 0
         cmpdi 3, 0
         bne . + 8
-        b L291
+        b L435
         ld 3, -8(31)
         lbz 3, 0(3)
         addi 1, 1, -8
@@ -7387,10 +10762,10 @@ L289:
         li 3, 1
         bc 4, 2, . + 8
         li 3, 0
-L291:
+L435:
         cmpdi 3, 0
         bne . + 8
-        b L290
+        b L434
         ld 3, -8(31)
         addi 1, 1, -8
         std 3, 0(1)
@@ -7399,8 +10774,8 @@ L291:
         addi 1, 1, 8
         add 3, 4, 3
         std 3, -8(31)
-        b L289
-L290:
+        b L433
+L434:
         ld 3, -8(31)
         lbz 3, 0(3)
         addi 1, 1, -8
@@ -7414,7 +10789,7 @@ L290:
         li 3, 0
         cmpdi 3, 0
         bne . + 8
-        b L292
+        b L436
         ld 3, -8(31)
         addi 1, 1, -8
         std 3, 0(1)
@@ -7430,7 +10805,7 @@ L290:
         addi 1, 1, 8
         add 3, 4, 3
         std 3, -8(31)
-L294:
+L438:
         ld 3, -8(31)
         lbz 3, 0(3)
         addi 1, 1, -8
@@ -7444,7 +10819,7 @@ L294:
         li 3, 0
         cmpdi 3, 0
         bne . + 8
-        b L295
+        b L439
         ld 3, -8(31)
         addi 1, 1, -8
         std 3, 0(1)
@@ -7453,9 +10828,9 @@ L294:
         addi 1, 1, 8
         add 3, 4, 3
         std 3, -8(31)
-        b L294
-L295:
-L292:
+        b L438
+L439:
+L436:
         lis 3, b_LINE@h
         ori 3, 3, b_LINE@l
         lbz 3, 0(3)
@@ -7470,7 +10845,7 @@ L292:
         li 3, 0
         cmpdi 3, 0
         bne . + 8
-        b L296
+        b L440
         li 3, 1
         mr 1, 31
         ld 31, 0(1)
@@ -7478,88 +10853,94 @@ L292:
         mtlr 9
         addi 1, 1, 16
         blr
-L296:
+L440:
         lis 3, b_LINE@h
         ori 3, 3, b_LINE@l
         addi 1, 1, -8
         std 3, 0(1)
-        lis 3, s_74@h
-        ori 3, 3, s_74@l
+        lis 3, s_111@h
+        ori 3, 3, s_111@l
         addi 1, 1, -8
         std 3, 0(1)
         bl f_same
         addi 1, 1, 16
         cmpdi 3, 0
         bne . + 8
-        b L298
-        lis 3, s_75@h
-        ori 3, 3, s_75@l
+        b L442
+        lis 3, s_112@h
+        ori 3, 3, s_112@l
         addi 1, 1, -8
         std 3, 0(1)
         bl f_say
         addi 1, 1, 8
-        lis 3, s_76@h
-        ori 3, 3, s_76@l
+        lis 3, s_113@h
+        ori 3, 3, s_113@l
         addi 1, 1, -8
         std 3, 0(1)
         bl f_say
         addi 1, 1, 8
-        lis 3, s_77@h
-        ori 3, 3, s_77@l
+        lis 3, s_114@h
+        ori 3, 3, s_114@l
         addi 1, 1, -8
         std 3, 0(1)
         bl f_say
         addi 1, 1, 8
-        lis 3, s_78@h
-        ori 3, 3, s_78@l
+        lis 3, s_115@h
+        ori 3, 3, s_115@l
         addi 1, 1, -8
         std 3, 0(1)
         bl f_say
         addi 1, 1, 8
-        lis 3, s_79@h
-        ori 3, 3, s_79@l
+        lis 3, s_116@h
+        ori 3, 3, s_116@l
         addi 1, 1, -8
         std 3, 0(1)
         bl f_say
         addi 1, 1, 8
-        lis 3, s_80@h
-        ori 3, 3, s_80@l
+        lis 3, s_117@h
+        ori 3, 3, s_117@l
         addi 1, 1, -8
         std 3, 0(1)
         bl f_say
         addi 1, 1, 8
-        lis 3, s_81@h
-        ori 3, 3, s_81@l
+        lis 3, s_118@h
+        ori 3, 3, s_118@l
         addi 1, 1, -8
         std 3, 0(1)
         bl f_say
         addi 1, 1, 8
-        lis 3, s_82@h
-        ori 3, 3, s_82@l
+        lis 3, s_119@h
+        ori 3, 3, s_119@l
         addi 1, 1, -8
         std 3, 0(1)
         bl f_say
         addi 1, 1, 8
-        lis 3, s_83@h
-        ori 3, 3, s_83@l
+        lis 3, s_120@h
+        ori 3, 3, s_120@l
         addi 1, 1, -8
         std 3, 0(1)
         bl f_say
         addi 1, 1, 8
-        lis 3, s_84@h
-        ori 3, 3, s_84@l
+        lis 3, s_121@h
+        ori 3, 3, s_121@l
         addi 1, 1, -8
         std 3, 0(1)
         bl f_say
         addi 1, 1, 8
-        lis 3, s_85@h
-        ori 3, 3, s_85@l
+        lis 3, s_122@h
+        ori 3, 3, s_122@l
         addi 1, 1, -8
         std 3, 0(1)
         bl f_say
         addi 1, 1, 8
-        lis 3, s_86@h
-        ori 3, 3, s_86@l
+        lis 3, s_123@h
+        ori 3, 3, s_123@l
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_say
+        addi 1, 1, 8
+        lis 3, s_124@h
+        ori 3, 3, s_124@l
         addi 1, 1, -8
         std 3, 0(1)
         bl f_say
@@ -7571,20 +10952,20 @@ L296:
         mtlr 9
         addi 1, 1, 16
         blr
-L298:
+L442:
         lis 3, b_LINE@h
         ori 3, 3, b_LINE@l
         addi 1, 1, -8
         std 3, 0(1)
-        lis 3, s_87@h
-        ori 3, 3, s_87@l
+        lis 3, s_125@h
+        ori 3, 3, s_125@l
         addi 1, 1, -8
         std 3, 0(1)
         bl f_same
         addi 1, 1, 16
         cmpdi 3, 0
         bne . + 8
-        b L300
+        b L444
         bl f_listing
         li 3, 1
         mr 1, 31
@@ -7593,20 +10974,20 @@ L298:
         mtlr 9
         addi 1, 1, 16
         blr
-L300:
+L444:
         lis 3, b_LINE@h
         ori 3, 3, b_LINE@l
         addi 1, 1, -8
         std 3, 0(1)
-        lis 3, s_88@h
-        ori 3, 3, s_88@l
+        lis 3, s_126@h
+        ori 3, 3, s_126@l
         addi 1, 1, -8
         std 3, 0(1)
         bl f_same
         addi 1, 1, 16
         cmpdi 3, 0
         bne . + 8
-        b L302
+        b L446
         bl f_selftest
         li 3, 1
         mr 1, 31
@@ -7615,20 +10996,20 @@ L300:
         mtlr 9
         addi 1, 1, 16
         blr
-L302:
+L446:
         lis 3, b_LINE@h
         ori 3, 3, b_LINE@l
         addi 1, 1, -8
         std 3, 0(1)
-        lis 3, s_89@h
-        ori 3, 3, s_89@l
+        lis 3, s_127@h
+        ori 3, 3, s_127@l
         addi 1, 1, -8
         std 3, 0(1)
         bl f_same
         addi 1, 1, 16
         cmpdi 3, 0
         bne . + 8
-        b L304
+        b L448
         li 3, 0
         mr 1, 31
         ld 31, 0(1)
@@ -7636,20 +11017,20 @@ L302:
         mtlr 9
         addi 1, 1, 16
         blr
-L304:
+L448:
         lis 3, b_LINE@h
         ori 3, 3, b_LINE@l
         addi 1, 1, -8
         std 3, 0(1)
-        lis 3, s_90@h
-        ori 3, 3, s_90@l
+        lis 3, s_128@h
+        ori 3, 3, s_128@l
         addi 1, 1, -8
         std 3, 0(1)
         bl f_same
         addi 1, 1, 16
         cmpdi 3, 0
         bne . + 8
-        b L306
+        b L450
         bl f_room
         li 3, 1
         mr 1, 31
@@ -7658,20 +11039,20 @@ L304:
         mtlr 9
         addi 1, 1, 16
         blr
-L306:
+L450:
         lis 3, b_LINE@h
         ori 3, 3, b_LINE@l
         addi 1, 1, -8
         std 3, 0(1)
-        lis 3, s_91@h
-        ori 3, 3, s_91@l
+        lis 3, s_129@h
+        ori 3, 3, s_129@l
         addi 1, 1, -8
         std 3, 0(1)
         bl f_same
         addi 1, 1, 16
         cmpdi 3, 0
         bne . + 8
-        b L308
+        b L452
         bl f_load
         li 3, 1
         mr 1, 31
@@ -7680,20 +11061,20 @@ L306:
         mtlr 9
         addi 1, 1, 16
         blr
-L308:
+L452:
         lis 3, b_LINE@h
         ori 3, 3, b_LINE@l
         addi 1, 1, -8
         std 3, 0(1)
-        lis 3, s_92@h
-        ori 3, 3, s_92@l
+        lis 3, s_130@h
+        ori 3, 3, s_130@l
         addi 1, 1, -8
         std 3, 0(1)
         bl f_same
         addi 1, 1, 16
         cmpdi 3, 0
         bne . + 8
-        b L310
+        b L454
         ld 3, -8(31)
         addi 1, 1, -8
         std 3, 0(1)
@@ -7706,20 +11087,20 @@ L308:
         mtlr 9
         addi 1, 1, 16
         blr
-L310:
+L454:
         lis 3, b_LINE@h
         ori 3, 3, b_LINE@l
         addi 1, 1, -8
         std 3, 0(1)
-        lis 3, s_93@h
-        ori 3, 3, s_93@l
+        lis 3, s_131@h
+        ori 3, 3, s_131@l
         addi 1, 1, -8
         std 3, 0(1)
         bl f_same
         addi 1, 1, 16
         cmpdi 3, 0
         bne . + 8
-        b L312
+        b L456
         bl f_tm_list
         li 3, 1
         mr 1, 31
@@ -7728,27 +11109,27 @@ L310:
         mtlr 9
         addi 1, 1, 16
         blr
-L312:
+L456:
         lis 3, b_LINE@h
         ori 3, 3, b_LINE@l
         addi 1, 1, -8
         std 3, 0(1)
-        lis 3, s_94@h
-        ori 3, 3, s_94@l
+        lis 3, s_132@h
+        ori 3, 3, s_132@l
         addi 1, 1, -8
         std 3, 0(1)
         bl f_same
         addi 1, 1, 16
         cmpdi 3, 0
         bne . + 8
-        b L314
+        b L458
         bl f_tm_check
         addi 1, 1, -8
         std 3, 0(1)
         bl f_putn
         addi 1, 1, 8
-        lis 3, s_95@h
-        ori 3, 3, s_95@l
+        lis 3, s_107@h
+        ori 3, 3, s_107@l
         addi 1, 1, -8
         std 3, 0(1)
         bl f_say
@@ -7760,20 +11141,20 @@ L312:
         mtlr 9
         addi 1, 1, 16
         blr
-L314:
+L458:
         lis 3, b_LINE@h
         ori 3, 3, b_LINE@l
         addi 1, 1, -8
         std 3, 0(1)
-        lis 3, s_96@h
-        ori 3, 3, s_96@l
+        lis 3, s_133@h
+        ori 3, 3, s_133@l
         addi 1, 1, -8
         std 3, 0(1)
         bl f_same
         addi 1, 1, 16
         cmpdi 3, 0
         bne . + 8
-        b L316
+        b L460
         bl f_trial
         li 3, 1
         mr 1, 31
@@ -7782,34 +11163,56 @@ L314:
         mtlr 9
         addi 1, 1, 16
         blr
-L316:
+L460:
         lis 3, b_LINE@h
         ori 3, 3, b_LINE@l
         addi 1, 1, -8
         std 3, 0(1)
-        lis 3, s_97@h
-        ori 3, 3, s_97@l
+        lis 3, s_134@h
+        ori 3, 3, s_134@l
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_same
+        addi 1, 1, 16
+        cmpdi 3, 0
+        bne . + 8
+        b L462
+        bl f_circuits
+        li 3, 1
+        mr 1, 31
+        ld 31, 0(1)
+        ld 9, 8(1)
+        mtlr 9
+        addi 1, 1, 16
+        blr
+L462:
+        lis 3, b_LINE@h
+        ori 3, 3, b_LINE@l
+        addi 1, 1, -8
+        std 3, 0(1)
+        lis 3, s_135@h
+        ori 3, 3, s_135@l
         addi 1, 1, -8
         std 3, 0(1)
         bl f_same
         addi 1, 1, 16
         cmpdi 3, 0
         beq . + 8
-        b L320
+        b L466
         lis 3, b_LINE@h
         ori 3, 3, b_LINE@l
         addi 1, 1, -8
         std 3, 0(1)
-        lis 3, s_98@h
-        ori 3, 3, s_98@l
+        lis 3, s_136@h
+        ori 3, 3, s_136@l
         addi 1, 1, -8
         std 3, 0(1)
         bl f_same
         addi 1, 1, 16
-L320:
+L466:
         cmpdi 3, 0
         bne . + 8
-        b L318
+        b L464
         ld 3, -8(31)
         addi 1, 1, -8
         std 3, 0(1)
@@ -7828,30 +11231,30 @@ L320:
         li 3, 0
         cmpdi 3, 0
         bne . + 8
-        b L321
-        lis 3, s_53@h
-        ori 3, 3, s_53@l
+        b L467
+        lis 3, s_73@h
+        ori 3, 3, s_73@l
         addi 1, 1, -8
         std 3, 0(1)
         bl f_say
         addi 1, 1, 8
-        b L322
-L321:
+        b L468
+L467:
         lis 3, b_LINE@h
         ori 3, 3, b_LINE@l
         addi 1, 1, -8
         std 3, 0(1)
-        lis 3, s_98@h
-        ori 3, 3, s_98@l
+        lis 3, s_136@h
+        ori 3, 3, s_136@l
         addi 1, 1, -8
         std 3, 0(1)
         bl f_same
         addi 1, 1, 16
         cmpdi 3, 0
         bne . + 8
-        b L323
-        lis 3, s_99@h
-        ori 3, 3, s_99@l
+        b L469
+        lis 3, s_137@h
+        ori 3, 3, s_137@l
         addi 1, 1, -8
         std 3, 0(1)
         bl f_puts
@@ -7862,8 +11265,8 @@ L321:
         std 3, 0(1)
         bl f_puts
         addi 1, 1, 8
-        lis 3, s_100@h
-        ori 3, 3, s_100@l
+        lis 3, s_138@h
+        ori 3, 3, s_138@l
         addi 1, 1, -8
         std 3, 0(1)
         bl f_puts
@@ -7880,8 +11283,8 @@ L321:
         std 3, 0(1)
         bl f_puts
         addi 1, 1, 8
-        lis 3, s_101@h
-        ori 3, 3, s_101@l
+        lis 3, s_139@h
+        ori 3, 3, s_139@l
         addi 1, 1, -8
         std 3, 0(1)
         bl f_puts
@@ -7898,8 +11301,8 @@ L321:
         std 3, 0(1)
         bl f_say
         addi 1, 1, 8
-        b L324
-L323:
+        b L470
+L469:
         ld 3, -24(31)
         addi 1, 1, -8
         std 3, 0(1)
@@ -7919,15 +11322,15 @@ L323:
         li 3, 0
         cmpdi 3, 0
         bne . + 8
-        b L325
-        lis 3, s_102@h
-        ori 3, 3, s_102@l
+        b L471
+        lis 3, s_140@h
+        ori 3, 3, s_140@l
         addi 1, 1, -8
         std 3, 0(1)
         bl f_say
         addi 1, 1, 8
-        b L326
-L325:
+        b L472
+L471:
         ld 3, -24(31)
         addi 1, 1, -8
         std 3, 0(1)
@@ -7940,9 +11343,9 @@ L325:
         std 3, 0(1)
         bl f_say
         addi 1, 1, 8
-L326:
-L324:
-L322:
+L472:
+L470:
+L468:
         li 3, 1
         mr 1, 31
         ld 31, 0(1)
@@ -7950,7 +11353,7 @@ L322:
         mtlr 9
         addi 1, 1, 16
         blr
-L318:
+L464:
         lis 3, b_LINE@h
         ori 3, 3, b_LINE@l
         std 3, -16(31)
@@ -7958,18 +11361,18 @@ L318:
         ori 3, 3, b_LINE@l
         addi 1, 1, -8
         std 3, 0(1)
-        lis 3, s_103@h
-        ori 3, 3, s_103@l
+        lis 3, s_141@h
+        ori 3, 3, s_141@l
         addi 1, 1, -8
         std 3, 0(1)
         bl f_same
         addi 1, 1, 16
         cmpdi 3, 0
         bne . + 8
-        b L327
+        b L473
         ld 3, -8(31)
         std 3, -16(31)
-L329:
+L475:
         ld 3, -8(31)
         lbz 3, 0(3)
         addi 1, 1, -8
@@ -7983,7 +11386,7 @@ L329:
         li 3, 0
         cmpdi 3, 0
         bne . + 8
-        b L331
+        b L477
         ld 3, -8(31)
         lbz 3, 0(3)
         addi 1, 1, -8
@@ -7995,10 +11398,10 @@ L329:
         li 3, 1
         bc 4, 2, . + 8
         li 3, 0
-L331:
+L477:
         cmpdi 3, 0
         bne . + 8
-        b L330
+        b L476
         ld 3, -8(31)
         addi 1, 1, -8
         std 3, 0(1)
@@ -8007,8 +11410,8 @@ L331:
         addi 1, 1, 8
         add 3, 4, 3
         std 3, -8(31)
-        b L329
-L330:
+        b L475
+L476:
         ld 3, -8(31)
         lbz 3, 0(3)
         addi 1, 1, -8
@@ -8022,7 +11425,7 @@ L330:
         li 3, 0
         cmpdi 3, 0
         bne . + 8
-        b L332
+        b L478
         ld 3, -8(31)
         addi 1, 1, -8
         std 3, 0(1)
@@ -8038,8 +11441,8 @@ L330:
         addi 1, 1, 8
         add 3, 4, 3
         std 3, -8(31)
-L332:
-L327:
+L478:
+L473:
         ld 3, -16(31)
         addi 1, 1, -8
         std 3, 0(1)
@@ -8058,9 +11461,9 @@ L327:
         li 3, 0
         cmpdi 3, 0
         bne . + 8
-        b L334
-        lis 3, s_104@h
-        ori 3, 3, s_104@l
+        b L480
+        lis 3, s_142@h
+        ori 3, 3, s_142@l
         addi 1, 1, -8
         std 3, 0(1)
         bl f_say
@@ -8072,7 +11475,7 @@ L327:
         mtlr 9
         addi 1, 1, 16
         blr
-L334:
+L480:
         ld 3, -24(31)
         addi 1, 1, -8
         std 3, 0(1)
@@ -8101,41 +11504,20 @@ f_main:
         std 9, 8(1)
         std 31, 0(1)
         mr 31, 1
-        lis 3, s_105@h
-        ori 3, 3, s_105@l
+        lis 3, s_143@h
+        ori 3, 3, s_143@l
         addi 1, 1, -8
         std 3, 0(1)
-        lis 3, s_106@h
-        ori 3, 3, s_106@l
+        lis 3, s_144@h
+        ori 3, 3, s_144@l
         addi 1, 1, -8
         std 3, 0(1)
-        lis 3, s_107@h
-        ori 3, 3, s_107@l
+        lis 3, s_145@h
+        ori 3, 3, s_145@l
         addi 1, 1, -8
         std 3, 0(1)
-        lis 3, s_108@h
-        ori 3, 3, s_108@l
-        addi 1, 1, -8
-        std 3, 0(1)
-        li 3, 0
-        addi 1, 1, -8
-        std 3, 0(1)
-        bl f_put
-        addi 1, 1, 40
-        lis 3, s_109@h
-        ori 3, 3, s_109@l
-        addi 1, 1, -8
-        std 3, 0(1)
-        lis 3, s_106@h
-        ori 3, 3, s_106@l
-        addi 1, 1, -8
-        std 3, 0(1)
-        lis 3, s_110@h
-        ori 3, 3, s_110@l
-        addi 1, 1, -8
-        std 3, 0(1)
-        lis 3, s_111@h
-        ori 3, 3, s_111@l
+        lis 3, s_146@h
+        ori 3, 3, s_146@l
         addi 1, 1, -8
         std 3, 0(1)
         li 3, 0
@@ -8143,16 +11525,37 @@ f_main:
         std 3, 0(1)
         bl f_put
         addi 1, 1, 40
-        lis 3, s_112@h
-        ori 3, 3, s_112@l
+        lis 3, s_147@h
+        ori 3, 3, s_147@l
         addi 1, 1, -8
         std 3, 0(1)
-        lis 3, s_113@h
-        ori 3, 3, s_113@l
+        lis 3, s_144@h
+        ori 3, 3, s_144@l
         addi 1, 1, -8
         std 3, 0(1)
-        lis 3, s_114@h
-        ori 3, 3, s_114@l
+        lis 3, s_148@h
+        ori 3, 3, s_148@l
+        addi 1, 1, -8
+        std 3, 0(1)
+        lis 3, s_149@h
+        ori 3, 3, s_149@l
+        addi 1, 1, -8
+        std 3, 0(1)
+        li 3, 0
+        addi 1, 1, -8
+        std 3, 0(1)
+        bl f_put
+        addi 1, 1, 40
+        lis 3, s_150@h
+        ori 3, 3, s_150@l
+        addi 1, 1, -8
+        std 3, 0(1)
+        lis 3, s_151@h
+        ori 3, 3, s_151@l
+        addi 1, 1, -8
+        std 3, 0(1)
+        lis 3, s_152@h
+        ori 3, 3, s_152@l
         addi 1, 1, -8
         std 3, 0(1)
         li 3, 0
@@ -8164,16 +11567,16 @@ f_main:
         std 3, 0(1)
         bl f_put
         addi 1, 1, 40
-        lis 3, s_115@h
-        ori 3, 3, s_115@l
+        lis 3, s_153@h
+        ori 3, 3, s_153@l
         addi 1, 1, -8
         std 3, 0(1)
-        lis 3, s_113@h
-        ori 3, 3, s_113@l
+        lis 3, s_151@h
+        ori 3, 3, s_151@l
         addi 1, 1, -8
         std 3, 0(1)
-        lis 3, s_116@h
-        ori 3, 3, s_116@l
+        lis 3, s_154@h
+        ori 3, 3, s_154@l
         addi 1, 1, -8
         std 3, 0(1)
         li 3, 0
@@ -8185,16 +11588,16 @@ f_main:
         std 3, 0(1)
         bl f_put
         addi 1, 1, 40
-        lis 3, s_117@h
-        ori 3, 3, s_117@l
+        lis 3, s_155@h
+        ori 3, 3, s_155@l
         addi 1, 1, -8
         std 3, 0(1)
-        lis 3, s_113@h
-        ori 3, 3, s_113@l
+        lis 3, s_151@h
+        ori 3, 3, s_151@l
         addi 1, 1, -8
         std 3, 0(1)
-        lis 3, s_118@h
-        ori 3, 3, s_118@l
+        lis 3, s_156@h
+        ori 3, 3, s_156@l
         addi 1, 1, -8
         std 3, 0(1)
         li 3, 0
@@ -8206,16 +11609,16 @@ f_main:
         std 3, 0(1)
         bl f_put
         addi 1, 1, 40
-        lis 3, s_119@h
-        ori 3, 3, s_119@l
+        lis 3, s_157@h
+        ori 3, 3, s_157@l
         addi 1, 1, -8
         std 3, 0(1)
-        lis 3, s_113@h
-        ori 3, 3, s_113@l
+        lis 3, s_151@h
+        ori 3, 3, s_151@l
         addi 1, 1, -8
         std 3, 0(1)
-        lis 3, s_120@h
-        ori 3, 3, s_120@l
+        lis 3, s_158@h
+        ori 3, 3, s_158@l
         addi 1, 1, -8
         std 3, 0(1)
         li 3, 0
@@ -8227,16 +11630,16 @@ f_main:
         std 3, 0(1)
         bl f_put
         addi 1, 1, 40
-        lis 3, s_121@h
-        ori 3, 3, s_121@l
+        lis 3, s_159@h
+        ori 3, 3, s_159@l
         addi 1, 1, -8
         std 3, 0(1)
-        lis 3, s_113@h
-        ori 3, 3, s_113@l
+        lis 3, s_151@h
+        ori 3, 3, s_151@l
         addi 1, 1, -8
         std 3, 0(1)
-        lis 3, s_122@h
-        ori 3, 3, s_122@l
+        lis 3, s_160@h
+        ori 3, 3, s_160@l
         addi 1, 1, -8
         std 3, 0(1)
         li 3, 0
@@ -8248,16 +11651,16 @@ f_main:
         std 3, 0(1)
         bl f_put
         addi 1, 1, 40
-        lis 3, s_123@h
-        ori 3, 3, s_123@l
+        lis 3, s_161@h
+        ori 3, 3, s_161@l
         addi 1, 1, -8
         std 3, 0(1)
-        lis 3, s_113@h
-        ori 3, 3, s_113@l
+        lis 3, s_151@h
+        ori 3, 3, s_151@l
         addi 1, 1, -8
         std 3, 0(1)
-        lis 3, s_124@h
-        ori 3, 3, s_124@l
+        lis 3, s_162@h
+        ori 3, 3, s_162@l
         addi 1, 1, -8
         std 3, 0(1)
         li 3, 0
@@ -8269,16 +11672,16 @@ f_main:
         std 3, 0(1)
         bl f_put
         addi 1, 1, 40
-        lis 3, s_125@h
-        ori 3, 3, s_125@l
+        lis 3, s_163@h
+        ori 3, 3, s_163@l
         addi 1, 1, -8
         std 3, 0(1)
-        lis 3, s_113@h
-        ori 3, 3, s_113@l
+        lis 3, s_151@h
+        ori 3, 3, s_151@l
         addi 1, 1, -8
         std 3, 0(1)
-        lis 3, s_126@h
-        ori 3, 3, s_126@l
+        lis 3, s_164@h
+        ori 3, 3, s_164@l
         addi 1, 1, -8
         std 3, 0(1)
         li 3, 0
@@ -8290,16 +11693,16 @@ f_main:
         std 3, 0(1)
         bl f_put
         addi 1, 1, 40
-        lis 3, s_72@h
-        ori 3, 3, s_72@l
+        lis 3, s_109@h
+        ori 3, 3, s_109@l
         addi 1, 1, -8
         std 3, 0(1)
-        lis 3, s_113@h
-        ori 3, 3, s_113@l
+        lis 3, s_151@h
+        ori 3, 3, s_151@l
         addi 1, 1, -8
         std 3, 0(1)
-        lis 3, s_127@h
-        ori 3, 3, s_127@l
+        lis 3, s_165@h
+        ori 3, 3, s_165@l
         addi 1, 1, -8
         std 3, 0(1)
         li 3, 0
@@ -8321,8 +11724,8 @@ f_main:
         std 3, 0(1)
         bl f_tm_start
         addi 1, 1, 16
-        lis 3, s_128@h
-        ori 3, 3, s_128@l
+        lis 3, s_166@h
+        ori 3, 3, s_166@l
         addi 1, 1, -8
         std 3, 0(1)
         bl f_puts
@@ -8333,8 +11736,8 @@ f_main:
         std 3, 0(1)
         bl f_say
         addi 1, 1, 8
-        lis 3, s_129@h
-        ori 3, 3, s_129@l
+        lis 3, s_167@h
+        ori 3, 3, s_167@l
         addi 1, 1, -8
         std 3, 0(1)
         bl f_puts
@@ -8346,14 +11749,14 @@ f_main:
         std 3, 0(1)
         bl f_putn
         addi 1, 1, 8
-        lis 3, s_130@h
-        ori 3, 3, s_130@l
+        lis 3, s_168@h
+        ori 3, 3, s_168@l
         addi 1, 1, -8
         std 3, 0(1)
         bl f_say
         addi 1, 1, 8
-        lis 3, s_131@h
-        ori 3, 3, s_131@l
+        lis 3, s_169@h
+        ori 3, 3, s_169@l
         addi 1, 1, -8
         std 3, 0(1)
         bl f_puts
@@ -8365,16 +11768,16 @@ f_main:
         std 3, 0(1)
         bl f_putn
         addi 1, 1, 8
-        lis 3, s_132@h
-        ori 3, 3, s_132@l
+        lis 3, s_170@h
+        ori 3, 3, s_170@l
         addi 1, 1, -8
         std 3, 0(1)
         bl f_say
         addi 1, 1, 8
         bl f_selftest
-L336:
-        lis 3, s_133@h
-        ori 3, 3, s_133@l
+L482:
+        lis 3, s_171@h
+        ori 3, 3, s_171@l
         addi 1, 1, -8
         std 3, 0(1)
         bl f_puts
@@ -8392,13 +11795,13 @@ L336:
         li 3, 0
         cmpdi 3, 0
         bne . + 8
-        b L338
-        b L337
-L338:
-        b L336
-L337:
-        lis 3, s_134@h
-        ori 3, 3, s_134@l
+        b L484
+        b L483
+L484:
+        b L482
+L483:
+        lis 3, s_172@h
+        ori 3, 3, s_172@l
         addi 1, 1, -8
         std 3, 0(1)
         bl f_say
@@ -8468,226 +11871,302 @@ s_22:
 s_23:
         .ascii "  the banks do not add up to the memory taken."; .byte 0
 s_24:
-        .ascii ": an object with no socket (show it, or read its meta)."; .byte 0
+        .ascii "constant"; .byte 0
 s_25:
-        .ascii "Hello from an object of NinuxOS on "; .byte 0
+        .ascii "input"; .byte 0
 s_26:
-        .ascii "Primes below 100:"; .byte 0
+        .ascii "and"; .byte 0
 s_27:
-        .ascii "Fibonacci:"; .byte 0
+        .ascii "or"; .byte 0
 s_28:
-        .ascii "1 + 2 + ... + 100 = "; .byte 0
+        .ascii "xor"; .byte 0
 s_29:
-        .ascii "Ten discs of Hanoi moved in "; .byte 0
+        .ascii "not"; .byte 0
 s_30:
-        .ascii " moves."; .byte 0
+        .ascii "add"; .byte 0
 s_31:
-        .ascii "functional objects"; .byte 0
+        .ascii "sub"; .byte 0
 s_32:
-        .ascii "Its letters in order: ["; .byte 0
+        .ascii "less"; .byte 0
 s_33:
-        .ascii "]"; .byte 0
+        .ascii "choose"; .byte 0
 s_34:
-        .ascii "A word of this machine: "; .byte 0
+        .ascii "latch"; .byte 0
 s_35:
-        .ascii " bits. 7 * -6 = "; .byte 0
+        .ascii "row and"; .byte 0
 s_36:
-        .ascii ", 1 << 12 = "; .byte 0
+        .ascii "row or"; .byte 0
 s_37:
-        .ascii ", 30000 >> 3 = "; .byte 0
+        .ascii "row xor"; .byte 0
 s_38:
-        .ascii ", 30000 // 7 = "; .byte 0
+        .ascii "row not"; .byte 0
 s_39:
-        .ascii ", 30000 % 7 = "; .byte 0
+        .ascii "?"; .byte 0
 s_40:
-        .ascii ", 12 ^ 7 = "; .byte 0
-s_41:
-        .ascii ", ~12 = "; .byte 0
-s_42:
-        .ascii "This machine runs code only from where nothing can be written: no object can come later."; .byte 0
-s_43:
-        .ascii "Trainman has no bank to give now."; .byte 0
-s_44:
-        .ascii "An object that comes now is to lie at "; .byte 0
-s_45:
-        .ascii "; "; .byte 0
-s_46:
-        .ascii " bytes are free."; .byte 0
-s_47:
-        .ascii "Send the object: two hex letters a byte, a full stop after the last."; .byte 0
-s_48:
-        .ascii "That was too short to be an object."; .byte 0
-s_49:
-        .ascii "Not taken: not an object made for this machine and the bank Trainman has for it (ask `room`), or the cabinet is full."; .byte 0
-s_50:
-        .ascii "Taken into the cabinet: "; .byte 0
-s_51:
-        .ascii ", "; .byte 0
-s_52:
-        .ascii " bytes."; .byte 0
-s_53:
-        .ascii "No such object in the cabinet."; .byte 0
-s_54:
-        .ascii "That object is part of the seed itself: it does not leave."; .byte 0
-s_55:
-        .ascii "Gone from the cabinet; its bank is nobody's again."; .byte 0
-s_56:
-        .ascii "Trainman has no memory to give on this machine."; .byte 0
-s_57:
-        .ascii "Three banks given: two to owner 7, one to owner 8."; .byte 0
-s_58:
-        .ascii "An address inside the second is owner "; .byte 0
-s_59:
-        .ascii "'s. The third is handed over: now owner "; .byte 0
-s_60:
-        .ascii "'s."; .byte 0
-s_61:
-        .ascii "Owner 7 asks for all there is: "; .byte 0
-s_62:
-        .ascii "refused - a passenger gets a share of what is left, not all."; .byte 0
-s_63:
-        .ascii "GIVEN - that is wrong."; .byte 0
-s_64:
-        .ascii "The call of owner 7 ends: "; .byte 0
-s_65:
-        .ascii " bank comes back."; .byte 0
-s_66:
-        .ascii "Now owner 7 writes past the end of his bank, and somebody writes into memory nobody has:"; .byte 0
-s_67:
-        .ascii " faults found."; .byte 0
-s_68:
-        .ascii "Set right, and owners 7 and 9 leave: "; .byte 0
-s_69:
-        .ascii " faults. The row now:"; .byte 0
-s_70:
         .ascii "  "; .byte 0
+s_41:
+        .ascii " of "; .byte 0
+s_42:
+        .ascii " and "; .byte 0
+s_43:
+        .ascii " = "; .byte 0
+s_44:
+        .ascii ": an object with no socket (show it, or read its meta)."; .byte 0
+s_45:
+        .ascii "Hello from an object of NinuxOS on "; .byte 0
+s_46:
+        .ascii "Primes below 100:"; .byte 0
+s_47:
+        .ascii "Fibonacci:"; .byte 0
+s_48:
+        .ascii "1 + 2 + ... + 100 = "; .byte 0
+s_49:
+        .ascii "Ten discs of Hanoi moved in "; .byte 0
+s_50:
+        .ascii " moves."; .byte 0
+s_51:
+        .ascii "functional objects"; .byte 0
+s_52:
+        .ascii "Its letters in order: ["; .byte 0
+s_53:
+        .ascii "]"; .byte 0
+s_54:
+        .ascii "A word of this machine: "; .byte 0
+s_55:
+        .ascii " bits. 7 * -6 = "; .byte 0
+s_56:
+        .ascii ", 1 << 12 = "; .byte 0
+s_57:
+        .ascii ", 30000 >> 3 = "; .byte 0
+s_58:
+        .ascii ", 30000 // 7 = "; .byte 0
+s_59:
+        .ascii ", 30000 % 7 = "; .byte 0
+s_60:
+        .ascii ", 12 ^ 7 = "; .byte 0
+s_61:
+        .ascii ", ~12 = "; .byte 0
+s_62:
+        .ascii "This machine runs code only from where nothing can be written: no object can come later."; .byte 0
+s_63:
+        .ascii "Trainman has no bank to give now."; .byte 0
+s_64:
+        .ascii "An object that comes now is to lie at "; .byte 0
+s_65:
+        .ascii "; "; .byte 0
+s_66:
+        .ascii " bytes are free."; .byte 0
+s_67:
+        .ascii "Send the object: two hex letters a byte, a full stop after the last."; .byte 0
+s_68:
+        .ascii "That was too short to be an object."; .byte 0
+s_69:
+        .ascii "Not taken: not an object made for this machine and the bank Trainman has for it (ask `room`), or the cabinet is full."; .byte 0
+s_70:
+        .ascii "Taken into the cabinet: "; .byte 0
 s_71:
-        .ascii "Self-test: every program of the cabinet is called."; .byte 0
+        .ascii ", "; .byte 0
 s_72:
-        .ascii "echo"; .byte 0
+        .ascii " bytes."; .byte 0
 s_73:
-        .byte 0
+        .ascii "No such object in the cabinet."; .byte 0
 s_74:
-        .ascii "help"; .byte 0
+        .ascii "That object is part of the seed itself: it does not leave."; .byte 0
 s_75:
-        .ascii "list            the objects of the cabinet"; .byte 0
+        .ascii "Gone from the cabinet; its bank is nobody's again."; .byte 0
 s_76:
-        .ascii "show NAME       the DATA of an object, if it is a text"; .byte 0
+        .ascii "Trainman has no memory to give on this machine."; .byte 0
 s_77:
-        .ascii "meta NAME       its META"; .byte 0
+        .ascii "Three banks given: two to owner 7, one to owner 8."; .byte 0
 s_78:
-        .ascii "NAME [text]     the object called through its socket (also: run NAME)"; .byte 0
+        .ascii "An address inside the second is owner "; .byte 0
 s_79:
-        .ascii "selftest        every program called"; .byte 0
+        .ascii "'s. The third is handed over: now owner "; .byte 0
 s_80:
-        .ascii "room            where an object that comes later is to lie"; .byte 0
+        .ascii "'s."; .byte 0
 s_81:
-        .ascii "load            an object taken from the serial line into the cabinet"; .byte 0
+        .ascii "Owner 7 asks for all there is: "; .byte 0
 s_82:
-        .ascii "drop NAME       an object that came later leaves; its bank is given back"; .byte 0
+        .ascii "refused - a passenger gets a share of what is left, not all."; .byte 0
 s_83:
-        .ascii "banks           the whole memory, bank by bank: whose, what, until when"; .byte 0
+        .ascii "GIVEN - that is wrong."; .byte 0
 s_84:
-        .ascii "check           every bank looked at: heads, ends, and what nobody has"; .byte 0
+        .ascii "The call of owner 7 ends: "; .byte 0
 s_85:
-        .ascii "trainman        the conductor tried"; .byte 0
+        .ascii " bank comes back."; .byte 0
 s_86:
-        .ascii "off             the machine stops"; .byte 0
+        .ascii "Now owner 7 writes past the end of his bank, and somebody writes into memory nobody has:"; .byte 0
 s_87:
-        .ascii "list"; .byte 0
+        .ascii " faults found."; .byte 0
 s_88:
-        .ascii "selftest"; .byte 0
+        .ascii "Set right, and owners 7 and 9 leave: "; .byte 0
 s_89:
-        .ascii "off"; .byte 0
+        .ascii " faults. The row now:"; .byte 0
 s_90:
-        .ascii "room"; .byte 0
+        .ascii "Vatman has no memory to drive in on this machine."; .byte 0
 s_91:
-        .ascii "load"; .byte 0
+        .ascii "A full adder written as a circuit - three inputs, five gates:"; .byte 0
 s_92:
-        .ascii "drop"; .byte 0
+        .ascii "1 + 1 + 1: sum "; .byte 0
 s_93:
-        .ascii "banks"; .byte 0
+        .ascii ", carry "; .byte 0
 s_94:
-        .ascii "check"; .byte 0
+        .ascii "The same circuit with words in its inputs is as many adders as a word has bits: 12 and 10 give sums "; .byte 0
 s_95:
-        .ascii " faults in the row of banks."; .byte 0
+        .ascii ", carries "; .byte 0
 s_96:
-        .ascii "trainman"; .byte 0
+        .ascii "A latch and an adder in a loop, driven ten ticks, count by 3: "; .byte 0
 s_97:
-        .ascii "show"; .byte 0
+        .ascii "Two rows of memory XORed into a third where they lie, by one element: "; .byte 0
 s_98:
-        .ascii "meta"; .byte 0
+        .ascii " of 8 words right; the first is "; .byte 0
 s_99:
-        .ascii "name:"; .byte 0
+        .ascii ", the last "; .byte 0
 s_100:
-        .ascii "  type:"; .byte 0
+        .ascii "Three circuits that must not run:"; .byte 0
 s_101:
-        .ascii "  what:"; .byte 0
+        .ascii "  a link that points past the row: "; .byte 0
 s_102:
-        .ascii "That object has no text as DATA (it is a program: type its name)."; .byte 0
+        .ascii "refused."; .byte 0
 s_103:
-        .ascii "run"; .byte 0
+        .ascii "DRIVEN - that is wrong."; .byte 0
 s_104:
-        .ascii "Not a word of the shell and not an object of the cabinet ('help' lists the words)."; .byte 0
+        .ascii "  a loop that goes through no latch: "; .byte 0
 s_105:
-        .ascii "readme"; .byte 0
+        .ascii "  a row that is another owner's bank: "; .byte 0
 s_106:
-        .ascii "text"; .byte 0
+        .ascii "Owners 7 and 8 leave; the conductor finds "; .byte 0
 s_107:
-        .ascii "what this is"; .byte 0
+        .ascii " faults in the row of banks."; .byte 0
 s_108:
-        .ascii "The seed of NinuxOS: a cabinet of objects and a shell, from one source, on this machine."; .byte 0
+        .ascii "Self-test: every program of the cabinet is called."; .byte 0
 s_109:
-        .ascii "rules"; .byte 0
+        .ascii "echo"; .byte 0
 s_110:
-        .ascii "the rules of the system"; .byte 0
+        .byte 0
 s_111:
-        .ascii "Objects, not files. Open by presumption. Nothing between the user and what the machine can do."; .byte 0
+        .ascii "help"; .byte 0
 s_112:
-        .ascii "hello"; .byte 0
+        .ascii "list            the objects of the cabinet"; .byte 0
 s_113:
-        .ascii "app"; .byte 0
+        .ascii "show NAME       the DATA of an object, if it is a text"; .byte 0
 s_114:
-        .ascii "a greeting"; .byte 0
+        .ascii "meta NAME       its META"; .byte 0
 s_115:
-        .ascii "primes"; .byte 0
+        .ascii "NAME [text]     the object called through its socket (also: run NAME)"; .byte 0
 s_116:
-        .ascii "the primes below 100"; .byte 0
+        .ascii "selftest        every program called"; .byte 0
 s_117:
-        .ascii "fib"; .byte 0
+        .ascii "room            where an object that comes later is to lie"; .byte 0
 s_118:
-        .ascii "23 numbers of Fibonacci"; .byte 0
+        .ascii "load            an object taken from the serial line into the cabinet"; .byte 0
 s_119:
-        .ascii "total"; .byte 0
+        .ascii "drop NAME       an object that came later leaves; its bank is given back"; .byte 0
 s_120:
-        .ascii "1 + 2 + ... + 100"; .byte 0
+        .ascii "banks           the whole memory, bank by bank: whose, what, until when"; .byte 0
 s_121:
-        .ascii "hanoi"; .byte 0
+        .ascii "check           every bank looked at: heads, ends, and what nobody has"; .byte 0
 s_122:
-        .ascii "ten discs moved, the moves counted"; .byte 0
+        .ascii "trainman        the conductor tried"; .byte 0
 s_123:
-        .ascii "sort"; .byte 0
+        .ascii "vatman          the driver of circuits in memory tried"; .byte 0
 s_124:
-        .ascii "the letters of a text put in order"; .byte 0
+        .ascii "off             the machine stops"; .byte 0
 s_125:
-        .ascii "bits"; .byte 0
+        .ascii "list"; .byte 0
 s_126:
-        .ascii "the word of this machine and its arithmetic"; .byte 0
+        .ascii "selftest"; .byte 0
 s_127:
-        .ascii "what was typed, said back"; .byte 0
+        .ascii "off"; .byte 0
 s_128:
-        .ascii "NinuxOS seed 0.3 - Functional Objects (DATA + META + SOCKETS) on "; .byte 0
+        .ascii "room"; .byte 0
 s_129:
-        .ascii "Cabinet: "; .byte 0
+        .ascii "load"; .byte 0
 s_130:
-        .ascii " objects. Type 'help'."; .byte 0
+        .ascii "drop"; .byte 0
 s_131:
-        .ascii "Trainman holds "; .byte 0
+        .ascii "banks"; .byte 0
 s_132:
-        .ascii " bytes of memory: every one of them lies in a bank."; .byte 0
+        .ascii "check"; .byte 0
 s_133:
-        .ascii "ninux> "; .byte 0
+        .ascii "trainman"; .byte 0
 s_134:
+        .ascii "vatman"; .byte 0
+s_135:
+        .ascii "show"; .byte 0
+s_136:
+        .ascii "meta"; .byte 0
+s_137:
+        .ascii "name:"; .byte 0
+s_138:
+        .ascii "  type:"; .byte 0
+s_139:
+        .ascii "  what:"; .byte 0
+s_140:
+        .ascii "That object has no text as DATA (it is a program: type its name)."; .byte 0
+s_141:
+        .ascii "run"; .byte 0
+s_142:
+        .ascii "Not a word of the shell and not an object of the cabinet ('help' lists the words)."; .byte 0
+s_143:
+        .ascii "readme"; .byte 0
+s_144:
+        .ascii "text"; .byte 0
+s_145:
+        .ascii "what this is"; .byte 0
+s_146:
+        .ascii "The seed of NinuxOS: a cabinet of objects and a shell, from one source, on this machine."; .byte 0
+s_147:
+        .ascii "rules"; .byte 0
+s_148:
+        .ascii "the rules of the system"; .byte 0
+s_149:
+        .ascii "Objects, not files. Open by presumption. Nothing between the user and what the machine can do."; .byte 0
+s_150:
+        .ascii "hello"; .byte 0
+s_151:
+        .ascii "app"; .byte 0
+s_152:
+        .ascii "a greeting"; .byte 0
+s_153:
+        .ascii "primes"; .byte 0
+s_154:
+        .ascii "the primes below 100"; .byte 0
+s_155:
+        .ascii "fib"; .byte 0
+s_156:
+        .ascii "23 numbers of Fibonacci"; .byte 0
+s_157:
+        .ascii "total"; .byte 0
+s_158:
+        .ascii "1 + 2 + ... + 100"; .byte 0
+s_159:
+        .ascii "hanoi"; .byte 0
+s_160:
+        .ascii "ten discs moved, the moves counted"; .byte 0
+s_161:
+        .ascii "sort"; .byte 0
+s_162:
+        .ascii "the letters of a text put in order"; .byte 0
+s_163:
+        .ascii "bits"; .byte 0
+s_164:
+        .ascii "the word of this machine and its arithmetic"; .byte 0
+s_165:
+        .ascii "what was typed, said back"; .byte 0
+s_166:
+        .ascii "NinuxOS seed 0.4 - Functional Objects (DATA + META + SOCKETS) on "; .byte 0
+s_167:
+        .ascii "Cabinet: "; .byte 0
+s_168:
+        .ascii " objects. Type 'help'."; .byte 0
+s_169:
+        .ascii "Trainman holds "; .byte 0
+s_170:
+        .ascii " bytes of memory: every one of them lies in a bank."; .byte 0
+s_171:
+        .ascii "ninux> "; .byte 0
+s_172:
         .ascii "The machine stops."; .byte 0
         .balign 8
 load_end:
@@ -8704,6 +12183,7 @@ g_KEY_AT: .skip 8
 g_TM_FROM: .skip 8
 g_TM_BYTES: .skip 8
 g_TM_FAULTS: .skip 8
+g_VT_REFUSED: .skip 8
 g_COUNT: .skip 8
 g_MOVES: .skip 8
 g_OWNER: .skip 8

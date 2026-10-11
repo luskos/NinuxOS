@@ -1,4 +1,4 @@
-# The full PyTon on every machine (version 3.0.92)
+# The full PyTon on every machine (version 3.1.04)
 
 Made by `python test/full/run_full.py`: each program run by real Python, walked here as low PyTon, and
 started in QEMU on every target; what each printed is compared.

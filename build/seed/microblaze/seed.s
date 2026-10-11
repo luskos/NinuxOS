@@ -3685,13 +3685,2449 @@ L139:
         addik r1, r1, 8
         rtsd r15, 8
         nop
+f_vt_at:
+        addik r1, r1, -8
+        or r5, r15, r0
+        swi r5, r1, 4
+        swi r19, r1, 0
+        or r19, r1, r0
+        lwi r3, r19, 12
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 3
+        addik r1, r1, -4
+        swi r3, r1, 0
+        lwi r3, r19, 8
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 5
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        mul r3, r4, r3
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        addk r3, r4, r3
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 4
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        mul r3, r4, r3
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        addk r3, r4, r3
+        or r1, r19, r0
+        lwi r19, r1, 0
+        lwi r5, r1, 4
+        or r15, r5, r0
+        addik r1, r1, 8
+        rtsd r15, 8
+        nop
+        addik r3, r0, 0
+        or r1, r19, r0
+        lwi r19, r1, 0
+        lwi r5, r1, 4
+        or r15, r5, r0
+        addik r1, r1, 8
+        rtsd r15, 8
+        nop
+f_vt_new:
+        addik r1, r1, -8
+        or r5, r15, r0
+        swi r5, r1, 4
+        swi r19, r1, 0
+        or r19, r1, r0
+        addik r1, r1, -4
+        lwi r3, r19, 12
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 3
+        addik r1, r1, -4
+        swi r3, r1, 0
+        lwi r3, r19, 8
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 5
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        mul r3, r4, r3
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        addk r3, r4, r3
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 4
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        mul r3, r4, r3
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 2
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 3
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 0
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_tm_give@h
+        brlid r15, f_tm_give
+        nop
+        addik r1, r1, 20
+        swi r3, r19, -4
+        lwi r3, r19, -4
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 0
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        xor r5, r4, r3
+        addik r3, r0, 1
+        beqi r5, . + 8
+        addik r3, r0, 0
+        imm L141@h
+        beqi r3, L141
+        addik r3, r0, 0
+        or r1, r19, r0
+        lwi r19, r1, 0
+        lwi r5, r1, 4
+        or r15, r5, r0
+        addik r1, r1, 8
+        rtsd r15, 8
+        nop
+L141:
+        lwi r3, r19, -4
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 31574
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        swi r3, r4, 0
+        lwi r3, r19, -4
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 4
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        addk r3, r4, r3
+        addik r1, r1, -4
+        swi r3, r1, 0
+        lwi r3, r19, 8
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        swi r3, r4, 0
+        lwi r3, r19, -4
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 8
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        addk r3, r4, r3
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 0
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        swi r3, r4, 0
+        lwi r3, r19, -4
+        or r1, r19, r0
+        lwi r19, r1, 0
+        lwi r5, r1, 4
+        or r15, r5, r0
+        addik r1, r1, 8
+        rtsd r15, 8
+        nop
+        addik r3, r0, 0
+        or r1, r19, r0
+        lwi r19, r1, 0
+        lwi r5, r1, 4
+        or r15, r5, r0
+        addik r1, r1, 8
+        rtsd r15, 8
+        nop
+f_vt_set:
+        addik r1, r1, -8
+        or r5, r15, r0
+        swi r5, r1, 4
+        swi r19, r1, 0
+        or r19, r1, r0
+        addik r1, r1, -4
+        lwi r3, r19, 24
+        addik r1, r1, -4
+        swi r3, r1, 0
+        lwi r3, r19, 20
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_vt_at@h
+        brlid r15, f_vt_at
+        nop
+        addik r1, r1, 8
+        swi r3, r19, -4
+        lwi r3, r19, -4
+        addik r1, r1, -4
+        swi r3, r1, 0
+        lwi r3, r19, 16
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        swi r3, r4, 0
+        lwi r3, r19, -4
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 4
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        addk r3, r4, r3
+        addik r1, r1, -4
+        swi r3, r1, 0
+        lwi r3, r19, 12
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        swi r3, r4, 0
+        lwi r3, r19, -4
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 8
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        addk r3, r4, r3
+        addik r1, r1, -4
+        swi r3, r1, 0
+        lwi r3, r19, 8
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        swi r3, r4, 0
+        lwi r3, r19, 20
+        or r1, r19, r0
+        lwi r19, r1, 0
+        lwi r5, r1, 4
+        or r15, r5, r0
+        addik r1, r1, 8
+        rtsd r15, 8
+        nop
+        addik r3, r0, 0
+        or r1, r19, r0
+        lwi r19, r1, 0
+        lwi r5, r1, 4
+        or r15, r5, r0
+        addik r1, r1, 8
+        rtsd r15, 8
+        nop
+f_vt_put:
+        addik r1, r1, -8
+        or r5, r15, r0
+        swi r5, r1, 4
+        swi r19, r1, 0
+        or r19, r1, r0
+        lwi r3, r19, 16
+        addik r1, r1, -4
+        swi r3, r1, 0
+        lwi r3, r19, 12
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_vt_at@h
+        brlid r15, f_vt_at
+        nop
+        addik r1, r1, 8
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 12
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        addk r3, r4, r3
+        addik r1, r1, -4
+        swi r3, r1, 0
+        lwi r3, r19, 8
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        swi r3, r4, 0
+        addik r3, r0, 0
+        or r1, r19, r0
+        lwi r19, r1, 0
+        lwi r5, r1, 4
+        or r15, r5, r0
+        addik r1, r1, 8
+        rtsd r15, 8
+        nop
+        addik r3, r0, 0
+        or r1, r19, r0
+        lwi r19, r1, 0
+        lwi r5, r1, 4
+        or r15, r5, r0
+        addik r1, r1, 8
+        rtsd r15, 8
+        nop
+f_vt_get:
+        addik r1, r1, -8
+        or r5, r15, r0
+        swi r5, r1, 4
+        swi r19, r1, 0
+        or r19, r1, r0
+        lwi r3, r19, 12
+        addik r1, r1, -4
+        swi r3, r1, 0
+        lwi r3, r19, 8
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_vt_at@h
+        brlid r15, f_vt_at
+        nop
+        addik r1, r1, 8
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 12
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        addk r3, r4, r3
+        lwi r3, r3, 0
+        or r1, r19, r0
+        lwi r19, r1, 0
+        lwi r5, r1, 4
+        or r15, r5, r0
+        addik r1, r1, 8
+        rtsd r15, 8
+        nop
+        addik r3, r0, 0
+        or r1, r19, r0
+        lwi r19, r1, 0
+        lwi r5, r1, 4
+        or r15, r5, r0
+        addik r1, r1, 8
+        rtsd r15, 8
+        nop
+f_vt_row:
+        addik r1, r1, -8
+        or r5, r15, r0
+        swi r5, r1, 4
+        swi r19, r1, 0
+        or r19, r1, r0
+        addik r1, r1, -8
+        lwi r3, r19, 16
+        addik r1, r1, -4
+        swi r3, r1, 0
+        lwi r3, r19, 12
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_vt_get@h
+        brlid r15, f_vt_get
+        nop
+        addik r1, r1, 8
+        swi r3, r19, -4
+        lwi r3, r19, -4
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 0
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        xor r5, r4, r3
+        addik r3, r0, 1
+        beqi r5, . + 8
+        addik r3, r0, 0
+        imm L145@h
+        bnei r3, L145
+        lwi r3, r19, -4
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_tm_whose@h
+        brlid r15, f_tm_whose
+        nop
+        addik r1, r1, 4
+        addik r1, r1, -4
+        swi r3, r1, 0
+        lwi r3, r19, 8
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        xor r5, r4, r3
+        addik r3, r0, 1
+        bnei r5, . + 8
+        addik r3, r0, 0
+L145:
+        imm L143@h
+        beqi r3, L143
+        addik r3, r0, 0
+        or r1, r19, r0
+        lwi r19, r1, 0
+        lwi r5, r1, 4
+        or r15, r5, r0
+        addik r1, r1, 8
+        rtsd r15, 8
+        nop
+L143:
+        lwi r3, r19, -4
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_tm_find@h
+        brlid r15, f_tm_find
+        nop
+        addik r1, r1, 4
+        swi r3, r19, -8
+        lwi r3, r19, -8
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 0
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        xor r5, r4, r3
+        addik r3, r0, 1
+        beqi r5, . + 8
+        addik r3, r0, 0
+        imm L148@h
+        bnei r3, L148
+        lwi r3, r19, -8
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_tm_inside@h
+        brlid r15, f_tm_inside
+        nop
+        addik r1, r1, 4
+        addik r1, r1, -4
+        swi r3, r1, 0
+        lwi r3, r19, -4
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        xor r5, r4, r3
+        addik r3, r0, 1
+        bnei r5, . + 8
+        addik r3, r0, 0
+L148:
+        imm L146@h
+        beqi r3, L146
+        addik r3, r0, 0
+        or r1, r19, r0
+        lwi r19, r1, 0
+        lwi r5, r1, 4
+        or r15, r5, r0
+        addik r1, r1, 8
+        rtsd r15, 8
+        nop
+L146:
+        lwi r3, r19, -8
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_tm_holds@h
+        brlid r15, f_tm_holds
+        nop
+        addik r1, r1, 4
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 4
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        idiv r3, r3, r4
+        or r1, r19, r0
+        lwi r19, r1, 0
+        lwi r5, r1, 4
+        or r15, r5, r0
+        addik r1, r1, 8
+        rtsd r15, 8
+        nop
+        addik r3, r0, 0
+        or r1, r19, r0
+        lwi r19, r1, 0
+        lwi r5, r1, 4
+        or r15, r5, r0
+        addik r1, r1, 8
+        rtsd r15, 8
+        nop
+f_vt_check:
+        addik r1, r1, -8
+        or r5, r15, r0
+        swi r5, r1, 4
+        swi r19, r1, 0
+        or r19, r1, r0
+        addik r1, r1, -40
+        lwi r3, r19, 8
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_tm_whose@h
+        brlid r15, f_tm_whose
+        nop
+        addik r1, r1, 4
+        swi r3, r19, -4
+        lwi r3, r19, 8
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_tm_find@h
+        brlid r15, f_tm_find
+        nop
+        addik r1, r1, 4
+        swi r3, r19, -8
+        lwi r3, r19, -4
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 1
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        cmp r5, r3, r4
+        addik r3, r0, 1
+        blti r5, . + 8
+        addik r3, r0, 0
+        imm L151@h
+        bnei r3, L151
+        lwi r3, r19, -8
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 0
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        xor r5, r4, r3
+        addik r3, r0, 1
+        beqi r5, . + 8
+        addik r3, r0, 0
+        imm L151@h
+        bnei r3, L151
+        lwi r3, r19, -8
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_tm_inside@h
+        brlid r15, f_tm_inside
+        nop
+        addik r1, r1, 4
+        addik r1, r1, -4
+        swi r3, r1, 0
+        lwi r3, r19, 8
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        xor r5, r4, r3
+        addik r3, r0, 1
+        bnei r5, . + 8
+        addik r3, r0, 0
+        imm L151@h
+        bnei r3, L151
+        lwi r3, r19, 8
+        lwi r3, r3, 0
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 31574
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        xor r5, r4, r3
+        addik r3, r0, 1
+        bnei r5, . + 8
+        addik r3, r0, 0
+L151:
+        imm L149@h
+        beqi r3, L149
+        addik r3, r0, -1
+        or r1, r19, r0
+        lwi r19, r1, 0
+        lwi r5, r1, 4
+        or r15, r5, r0
+        addik r1, r1, 8
+        rtsd r15, 8
+        nop
+L149:
+        lwi r3, r19, 8
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 4
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        addk r3, r4, r3
+        lwi r3, r3, 0
+        swi r3, r19, -12
+        lwi r3, r19, -12
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 1
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        cmp r5, r3, r4
+        addik r3, r0, 1
+        blti r5, . + 8
+        addik r3, r0, 0
+        imm L154@h
+        bnei r3, L154
+        addik r3, r0, 3
+        addik r1, r1, -4
+        swi r3, r1, 0
+        lwi r3, r19, -12
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 5
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        mul r3, r4, r3
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        addk r3, r4, r3
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 4
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        mul r3, r4, r3
+        addik r1, r1, -4
+        swi r3, r1, 0
+        lwi r3, r19, -8
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_tm_holds@h
+        brlid r15, f_tm_holds
+        nop
+        addik r1, r1, 4
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        cmp r5, r4, r3
+        addik r3, r0, 1
+        blti r5, . + 8
+        addik r3, r0, 0
+L154:
+        imm L152@h
+        beqi r3, L152
+        addik r3, r0, -1
+        or r1, r19, r0
+        lwi r19, r1, 0
+        lwi r5, r1, 4
+        or r15, r5, r0
+        addik r1, r1, 8
+        rtsd r15, 8
+        nop
+L152:
+        addik r3, r0, 0
+        swi r3, r19, -16
+        lwi r3, r19, -12
+        swi r3, r19, -40
+L155:
+        lwi r3, r19, -16
+        addik r1, r1, -4
+        swi r3, r1, 0
+        lwi r3, r19, -40
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        cmp r5, r3, r4
+        addik r3, r0, 1
+        blti r5, . + 8
+        addik r3, r0, 0
+        imm L157@h
+        beqi r3, L157
+        lwi r3, r19, 8
+        addik r1, r1, -4
+        swi r3, r1, 0
+        lwi r3, r19, -16
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_vt_at@h
+        brlid r15, f_vt_at
+        nop
+        addik r1, r1, 8
+        swi r3, r19, -20
+        lwi r3, r19, -20
+        lwi r3, r3, 0
+        swi r3, r19, -24
+        lwi r3, r19, -20
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 4
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        addk r3, r4, r3
+        lwi r3, r3, 0
+        swi r3, r19, -28
+        lwi r3, r19, -20
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 8
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        addk r3, r4, r3
+        lwi r3, r3, 0
+        swi r3, r19, -32
+        lwi r3, r19, -24
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 0
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        cmp r5, r3, r4
+        addik r3, r0, 1
+        blti r5, . + 8
+        addik r3, r0, 0
+        imm L160@h
+        bnei r3, L160
+        lwi r3, r19, -24
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 15
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        cmp r5, r3, r4
+        addik r3, r0, 1
+        bgei r5, . + 8
+        addik r3, r0, 0
+L160:
+        imm L158@h
+        beqi r3, L158
+        lwi r3, r19, -16
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 1
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        addk r3, r4, r3
+        or r1, r19, r0
+        lwi r19, r1, 0
+        lwi r5, r1, 4
+        or r15, r5, r0
+        addik r1, r1, 8
+        rtsd r15, 8
+        nop
+L158:
+        lwi r3, r19, -24
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 2
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        cmp r5, r3, r4
+        addik r3, r0, 1
+        bgei r5, . + 8
+        addik r3, r0, 0
+        imm L161@h
+        beqi r3, L161
+        lwi r3, r19, -28
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 0
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        cmp r5, r3, r4
+        addik r3, r0, 1
+        blti r5, . + 8
+        addik r3, r0, 0
+        imm L165@h
+        bnei r3, L165
+        lwi r3, r19, -28
+        addik r1, r1, -4
+        swi r3, r1, 0
+        lwi r3, r19, -12
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        cmp r5, r3, r4
+        addik r3, r0, 1
+        bgei r5, . + 8
+        addik r3, r0, 0
+        imm L165@h
+        bnei r3, L165
+        lwi r3, r19, -32
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 0
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        cmp r5, r3, r4
+        addik r3, r0, 1
+        blti r5, . + 8
+        addik r3, r0, 0
+        imm L165@h
+        bnei r3, L165
+        lwi r3, r19, -32
+        addik r1, r1, -4
+        swi r3, r1, 0
+        lwi r3, r19, -12
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        cmp r5, r3, r4
+        addik r3, r0, 1
+        bgei r5, . + 8
+        addik r3, r0, 0
+L165:
+        imm L163@h
+        beqi r3, L163
+        lwi r3, r19, -16
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 1
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        addk r3, r4, r3
+        or r1, r19, r0
+        lwi r19, r1, 0
+        lwi r5, r1, 4
+        or r15, r5, r0
+        addik r1, r1, 8
+        rtsd r15, 8
+        nop
+L163:
+        lwi r3, r19, -24
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 10
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        xor r5, r4, r3
+        addik r3, r0, 1
+        bnei r5, . + 8
+        addik r3, r0, 0
+        imm L168@h
+        beqi r3, L168
+        lwi r3, r19, -28
+        addik r1, r1, -4
+        swi r3, r1, 0
+        lwi r3, r19, -16
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        cmp r5, r3, r4
+        addik r3, r0, 1
+        bgei r5, . + 8
+        addik r3, r0, 0
+        imm L169@h
+        bnei r3, L169
+        lwi r3, r19, -32
+        addik r1, r1, -4
+        swi r3, r1, 0
+        lwi r3, r19, -16
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        cmp r5, r3, r4
+        addik r3, r0, 1
+        bgei r5, . + 8
+        addik r3, r0, 0
+L169:
+L168:
+        imm L166@h
+        beqi r3, L166
+        lwi r3, r19, -16
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 1
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        addk r3, r4, r3
+        or r1, r19, r0
+        lwi r19, r1, 0
+        lwi r5, r1, 4
+        or r15, r5, r0
+        addik r1, r1, 8
+        rtsd r15, 8
+        nop
+L166:
+L161:
+        lwi r3, r19, -24
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 11
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        cmp r5, r3, r4
+        addik r3, r0, 1
+        bgei r5, . + 8
+        addik r3, r0, 0
+        imm L170@h
+        beqi r3, L170
+        lwi r3, r19, 8
+        addik r1, r1, -4
+        swi r3, r1, 0
+        lwi r3, r19, -16
+        addik r1, r1, -4
+        swi r3, r1, 0
+        lwi r3, r19, -4
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_vt_row@h
+        brlid r15, f_vt_row
+        nop
+        addik r1, r1, 12
+        swi r3, r19, -36
+        lwi r3, r19, -36
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 0
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        xor r5, r4, r3
+        addik r3, r0, 1
+        beqi r5, . + 8
+        addik r3, r0, 0
+        imm L174@h
+        bnei r3, L174
+        lwi r3, r19, 8
+        addik r1, r1, -4
+        swi r3, r1, 0
+        lwi r3, r19, -28
+        addik r1, r1, -4
+        swi r3, r1, 0
+        lwi r3, r19, -4
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_vt_row@h
+        brlid r15, f_vt_row
+        nop
+        addik r1, r1, 12
+        addik r1, r1, -4
+        swi r3, r1, 0
+        lwi r3, r19, -36
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        cmp r5, r3, r4
+        addik r3, r0, 1
+        blti r5, . + 8
+        addik r3, r0, 0
+L174:
+        imm L172@h
+        beqi r3, L172
+        lwi r3, r19, -16
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 1
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        addk r3, r4, r3
+        or r1, r19, r0
+        lwi r19, r1, 0
+        lwi r5, r1, 4
+        or r15, r5, r0
+        addik r1, r1, 8
+        rtsd r15, 8
+        nop
+L172:
+        lwi r3, r19, -24
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 14
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        xor r5, r4, r3
+        addik r3, r0, 1
+        bnei r5, . + 8
+        addik r3, r0, 0
+        imm L177@h
+        beqi r3, L177
+        lwi r3, r19, 8
+        addik r1, r1, -4
+        swi r3, r1, 0
+        lwi r3, r19, -32
+        addik r1, r1, -4
+        swi r3, r1, 0
+        lwi r3, r19, -4
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_vt_row@h
+        brlid r15, f_vt_row
+        nop
+        addik r1, r1, 12
+        addik r1, r1, -4
+        swi r3, r1, 0
+        lwi r3, r19, -36
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        cmp r5, r3, r4
+        addik r3, r0, 1
+        blti r5, . + 8
+        addik r3, r0, 0
+L177:
+        imm L175@h
+        beqi r3, L175
+        lwi r3, r19, -16
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 1
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        addk r3, r4, r3
+        or r1, r19, r0
+        lwi r19, r1, 0
+        lwi r5, r1, 4
+        or r15, r5, r0
+        addik r1, r1, 8
+        rtsd r15, 8
+        nop
+L175:
+L170:
+L156:
+        lwi r3, r19, -16
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 1
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        addk r3, r4, r3
+        swi r3, r19, -16
+        imm L155@h
+        bri L155
+L157:
+        addik r3, r0, 0
+        or r1, r19, r0
+        lwi r19, r1, 0
+        lwi r5, r1, 4
+        or r15, r5, r0
+        addik r1, r1, 8
+        rtsd r15, 8
+        nop
+        addik r3, r0, 0
+        or r1, r19, r0
+        lwi r19, r1, 0
+        lwi r5, r1, 4
+        or r15, r5, r0
+        addik r1, r1, 8
+        rtsd r15, 8
+        nop
+f_vt_work:
+        addik r1, r1, -8
+        or r5, r15, r0
+        swi r5, r1, 4
+        swi r19, r1, 0
+        or r19, r1, r0
+        addik r1, r1, -40
+        lwi r3, r19, 16
+        addik r1, r1, -4
+        swi r3, r1, 0
+        lwi r3, r19, 12
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_vt_at@h
+        brlid r15, f_vt_at
+        nop
+        addik r1, r1, 8
+        swi r3, r19, -4
+        lwi r3, r19, -4
+        lwi r3, r3, 0
+        swi r3, r19, -8
+        lwi r3, r19, -8
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 2
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        cmp r5, r3, r4
+        addik r3, r0, 1
+        blti r5, . + 8
+        addik r3, r0, 0
+        imm L178@h
+        beqi r3, L178
+        addik r3, r0, 0
+        or r1, r19, r0
+        lwi r19, r1, 0
+        lwi r5, r1, 4
+        or r15, r5, r0
+        addik r1, r1, 8
+        rtsd r15, 8
+        nop
+L178:
+        lwi r3, r19, -8
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 10
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        xor r5, r4, r3
+        addik r3, r0, 1
+        beqi r5, . + 8
+        addik r3, r0, 0
+        imm L180@h
+        beqi r3, L180
+        addik r3, r0, 0
+        or r1, r19, r0
+        lwi r19, r1, 0
+        lwi r5, r1, 4
+        or r15, r5, r0
+        addik r1, r1, 8
+        rtsd r15, 8
+        nop
+L180:
+        lwi r3, r19, 16
+        addik r1, r1, -4
+        swi r3, r1, 0
+        lwi r3, r19, -4
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 4
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        addk r3, r4, r3
+        lwi r3, r3, 0
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_vt_get@h
+        brlid r15, f_vt_get
+        nop
+        addik r1, r1, 8
+        swi r3, r19, -12
+        lwi r3, r19, 16
+        addik r1, r1, -4
+        swi r3, r1, 0
+        lwi r3, r19, -4
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 8
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        addk r3, r4, r3
+        lwi r3, r3, 0
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_vt_get@h
+        brlid r15, f_vt_get
+        nop
+        addik r1, r1, 8
+        swi r3, r19, -16
+        lwi r3, r19, -8
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 11
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        cmp r5, r3, r4
+        addik r3, r0, 1
+        bgei r5, . + 8
+        addik r3, r0, 0
+        imm L182@h
+        beqi r3, L182
+        lwi r3, r19, -4
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 12
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        addk r3, r4, r3
+        lwi r3, r3, 0
+        swi r3, r19, -24
+        addik r3, r0, 0
+        swi r3, r19, -28
+        lwi r3, r19, 16
+        addik r1, r1, -4
+        swi r3, r1, 0
+        lwi r3, r19, 12
+        addik r1, r1, -4
+        swi r3, r1, 0
+        lwi r3, r19, 8
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_vt_row@h
+        brlid r15, f_vt_row
+        nop
+        addik r1, r1, 12
+        swi r3, r19, -40
+L184:
+        lwi r3, r19, -28
+        addik r1, r1, -4
+        swi r3, r1, 0
+        lwi r3, r19, -40
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        cmp r5, r3, r4
+        addik r3, r0, 1
+        blti r5, . + 8
+        addik r3, r0, 0
+        imm L186@h
+        beqi r3, L186
+        lwi r3, r19, -12
+        addik r1, r1, -4
+        swi r3, r1, 0
+        lwi r3, r19, -28
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 4
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        mul r3, r4, r3
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        addk r3, r4, r3
+        lwi r3, r3, 0
+        swi r3, r19, -32
+        lwi r3, r19, -8
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 14
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        xor r5, r4, r3
+        addik r3, r0, 1
+        beqi r5, . + 8
+        addik r3, r0, 0
+        imm L187@h
+        beqi r3, L187
+        lwi r3, r19, -32
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, -1
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        xor r3, r4, r3
+        swi r3, r19, -32
+        imm L188@h
+        bri L188
+L187:
+        lwi r3, r19, -16
+        addik r1, r1, -4
+        swi r3, r1, 0
+        lwi r3, r19, -28
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 4
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        mul r3, r4, r3
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        addk r3, r4, r3
+        lwi r3, r3, 0
+        swi r3, r19, -36
+        lwi r3, r19, -8
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 11
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        xor r5, r4, r3
+        addik r3, r0, 1
+        beqi r5, . + 8
+        addik r3, r0, 0
+        imm L189@h
+        beqi r3, L189
+        lwi r3, r19, -32
+        addik r1, r1, -4
+        swi r3, r1, 0
+        lwi r3, r19, -36
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        and r3, r4, r3
+        swi r3, r19, -32
+        imm L190@h
+        bri L190
+L189:
+        lwi r3, r19, -8
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 12
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        xor r5, r4, r3
+        addik r3, r0, 1
+        beqi r5, . + 8
+        addik r3, r0, 0
+        imm L191@h
+        beqi r3, L191
+        lwi r3, r19, -32
+        addik r1, r1, -4
+        swi r3, r1, 0
+        lwi r3, r19, -36
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        or r3, r4, r3
+        swi r3, r19, -32
+        imm L192@h
+        bri L192
+L191:
+        lwi r3, r19, -32
+        addik r1, r1, -4
+        swi r3, r1, 0
+        lwi r3, r19, -36
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        xor r3, r4, r3
+        swi r3, r19, -32
+L192:
+L190:
+L188:
+        lwi r3, r19, -24
+        addik r1, r1, -4
+        swi r3, r1, 0
+        lwi r3, r19, -28
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 4
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        mul r3, r4, r3
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        addk r3, r4, r3
+        addik r1, r1, -4
+        swi r3, r1, 0
+        lwi r3, r19, -32
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        swi r3, r4, 0
+L185:
+        lwi r3, r19, -28
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 1
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        addk r3, r4, r3
+        swi r3, r19, -28
+        imm L184@h
+        bri L184
+L186:
+        addik r3, r0, 0
+        or r1, r19, r0
+        lwi r19, r1, 0
+        lwi r5, r1, 4
+        or r15, r5, r0
+        addik r1, r1, 8
+        rtsd r15, 8
+        nop
+L182:
+        addik r3, r0, 0
+        swi r3, r19, -20
+        lwi r3, r19, -8
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 2
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        xor r5, r4, r3
+        addik r3, r0, 1
+        beqi r5, . + 8
+        addik r3, r0, 0
+        imm L193@h
+        beqi r3, L193
+        lwi r3, r19, -12
+        addik r1, r1, -4
+        swi r3, r1, 0
+        lwi r3, r19, -16
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        and r3, r4, r3
+        swi r3, r19, -20
+        imm L194@h
+        bri L194
+L193:
+        lwi r3, r19, -8
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 3
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        xor r5, r4, r3
+        addik r3, r0, 1
+        beqi r5, . + 8
+        addik r3, r0, 0
+        imm L195@h
+        beqi r3, L195
+        lwi r3, r19, -12
+        addik r1, r1, -4
+        swi r3, r1, 0
+        lwi r3, r19, -16
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        or r3, r4, r3
+        swi r3, r19, -20
+        imm L196@h
+        bri L196
+L195:
+        lwi r3, r19, -8
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 4
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        xor r5, r4, r3
+        addik r3, r0, 1
+        beqi r5, . + 8
+        addik r3, r0, 0
+        imm L197@h
+        beqi r3, L197
+        lwi r3, r19, -12
+        addik r1, r1, -4
+        swi r3, r1, 0
+        lwi r3, r19, -16
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        xor r3, r4, r3
+        swi r3, r19, -20
+        imm L198@h
+        bri L198
+L197:
+        lwi r3, r19, -8
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 5
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        xor r5, r4, r3
+        addik r3, r0, 1
+        beqi r5, . + 8
+        addik r3, r0, 0
+        imm L199@h
+        beqi r3, L199
+        lwi r3, r19, -12
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, -1
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        xor r3, r4, r3
+        swi r3, r19, -20
+        imm L200@h
+        bri L200
+L199:
+        lwi r3, r19, -8
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 6
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        xor r5, r4, r3
+        addik r3, r0, 1
+        beqi r5, . + 8
+        addik r3, r0, 0
+        imm L201@h
+        beqi r3, L201
+        lwi r3, r19, -12
+        addik r1, r1, -4
+        swi r3, r1, 0
+        lwi r3, r19, -16
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        addk r3, r4, r3
+        swi r3, r19, -20
+        imm L202@h
+        bri L202
+L201:
+        lwi r3, r19, -8
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 7
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        xor r5, r4, r3
+        addik r3, r0, 1
+        beqi r5, . + 8
+        addik r3, r0, 0
+        imm L203@h
+        beqi r3, L203
+        lwi r3, r19, -12
+        addik r1, r1, -4
+        swi r3, r1, 0
+        lwi r3, r19, -16
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        rsubk r3, r3, r4
+        swi r3, r19, -20
+        imm L204@h
+        bri L204
+L203:
+        lwi r3, r19, -8
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 8
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        xor r5, r4, r3
+        addik r3, r0, 1
+        beqi r5, . + 8
+        addik r3, r0, 0
+        imm L205@h
+        beqi r3, L205
+        lwi r3, r19, -12
+        addik r1, r1, -4
+        swi r3, r1, 0
+        lwi r3, r19, -16
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        cmp r5, r3, r4
+        addik r3, r0, 1
+        blti r5, . + 8
+        addik r3, r0, 0
+        imm L207@h
+        beqi r3, L207
+        addik r3, r0, 1
+        swi r3, r19, -20
+L207:
+        imm L206@h
+        bri L206
+L205:
+        lwi r3, r19, -4
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 12
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        addk r3, r4, r3
+        lwi r3, r3, 0
+        swi r3, r19, -20
+        lwi r3, r19, -12
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 0
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        xor r5, r4, r3
+        addik r3, r0, 1
+        bnei r5, . + 8
+        addik r3, r0, 0
+        imm L209@h
+        beqi r3, L209
+        lwi r3, r19, -16
+        swi r3, r19, -20
+L209:
+L206:
+L204:
+L202:
+L200:
+L198:
+L196:
+L194:
+        lwi r3, r19, -4
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 12
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        addk r3, r4, r3
+        addik r1, r1, -4
+        swi r3, r1, 0
+        lwi r3, r19, -20
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        swi r3, r4, 0
+        addik r3, r0, 0
+        or r1, r19, r0
+        lwi r19, r1, 0
+        lwi r5, r1, 4
+        or r15, r5, r0
+        addik r1, r1, 8
+        rtsd r15, 8
+        nop
+        addik r3, r0, 0
+        or r1, r19, r0
+        lwi r19, r1, 0
+        lwi r5, r1, 4
+        or r15, r5, r0
+        addik r1, r1, 8
+        rtsd r15, 8
+        nop
+f_vt_run:
+        addik r1, r1, -8
+        or r5, r15, r0
+        swi r5, r1, 4
+        swi r19, r1, 0
+        or r19, r1, r0
+        addik r1, r1, -36
+        lwi r3, r19, 12
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_vt_check@h
+        brlid r15, f_vt_check
+        nop
+        addik r1, r1, 4
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 0
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        xor r5, r4, r3
+        addik r3, r0, 1
+        bnei r5, . + 8
+        addik r3, r0, 0
+        imm L211@h
+        beqi r3, L211
+        imm g_VT_REFUSED@h
+        addik r5, r0, g_VT_REFUSED@l
+        lwi r3, r5, 0
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 1
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        addk r3, r4, r3
+        imm g_VT_REFUSED@h
+        addik r5, r0, g_VT_REFUSED@l
+        swi r3, r5, 0
+        addik r3, r0, 0
+        or r1, r19, r0
+        lwi r19, r1, 0
+        lwi r5, r1, 4
+        or r15, r5, r0
+        addik r1, r1, 8
+        rtsd r15, 8
+        nop
+L211:
+        lwi r3, r19, 12
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_tm_whose@h
+        brlid r15, f_tm_whose
+        nop
+        addik r1, r1, 4
+        swi r3, r19, -4
+        lwi r3, r19, 12
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 4
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        addk r3, r4, r3
+        lwi r3, r3, 0
+        swi r3, r19, -8
+        addik r3, r0, 0
+        swi r3, r19, -12
+        lwi r3, r19, 8
+        swi r3, r19, -24
+L213:
+        lwi r3, r19, -12
+        addik r1, r1, -4
+        swi r3, r1, 0
+        lwi r3, r19, -24
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        cmp r5, r3, r4
+        addik r3, r0, 1
+        blti r5, . + 8
+        addik r3, r0, 0
+        imm L215@h
+        beqi r3, L215
+        addik r3, r0, 0
+        swi r3, r19, -16
+        lwi r3, r19, -8
+        swi r3, r19, -28
+L216:
+        lwi r3, r19, -16
+        addik r1, r1, -4
+        swi r3, r1, 0
+        lwi r3, r19, -28
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        cmp r5, r3, r4
+        addik r3, r0, 1
+        blti r5, . + 8
+        addik r3, r0, 0
+        imm L218@h
+        beqi r3, L218
+        lwi r3, r19, 12
+        addik r1, r1, -4
+        swi r3, r1, 0
+        lwi r3, r19, -16
+        addik r1, r1, -4
+        swi r3, r1, 0
+        lwi r3, r19, -4
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_vt_work@h
+        brlid r15, f_vt_work
+        nop
+        addik r1, r1, 12
+L217:
+        lwi r3, r19, -16
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 1
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        addk r3, r4, r3
+        swi r3, r19, -16
+        imm L216@h
+        bri L216
+L218:
+        addik r3, r0, 0
+        swi r3, r19, -16
+        lwi r3, r19, -8
+        swi r3, r19, -32
+L219:
+        lwi r3, r19, -16
+        addik r1, r1, -4
+        swi r3, r1, 0
+        lwi r3, r19, -32
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        cmp r5, r3, r4
+        addik r3, r0, 1
+        blti r5, . + 8
+        addik r3, r0, 0
+        imm L221@h
+        beqi r3, L221
+        lwi r3, r19, 12
+        addik r1, r1, -4
+        swi r3, r1, 0
+        lwi r3, r19, -16
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_vt_at@h
+        brlid r15, f_vt_at
+        nop
+        addik r1, r1, 8
+        swi r3, r19, -20
+        lwi r3, r19, -20
+        lwi r3, r3, 0
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 10
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        xor r5, r4, r3
+        addik r3, r0, 1
+        beqi r5, . + 8
+        addik r3, r0, 0
+        imm L222@h
+        beqi r3, L222
+        lwi r3, r19, -20
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 16
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        addk r3, r4, r3
+        addik r1, r1, -4
+        swi r3, r1, 0
+        lwi r3, r19, 12
+        addik r1, r1, -4
+        swi r3, r1, 0
+        lwi r3, r19, -20
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 4
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        addk r3, r4, r3
+        lwi r3, r3, 0
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_vt_get@h
+        brlid r15, f_vt_get
+        nop
+        addik r1, r1, 8
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        swi r3, r4, 0
+L222:
+L220:
+        lwi r3, r19, -16
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 1
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        addk r3, r4, r3
+        swi r3, r19, -16
+        imm L219@h
+        bri L219
+L221:
+        addik r3, r0, 0
+        swi r3, r19, -16
+        lwi r3, r19, -8
+        swi r3, r19, -36
+L224:
+        lwi r3, r19, -16
+        addik r1, r1, -4
+        swi r3, r1, 0
+        lwi r3, r19, -36
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        cmp r5, r3, r4
+        addik r3, r0, 1
+        blti r5, . + 8
+        addik r3, r0, 0
+        imm L226@h
+        beqi r3, L226
+        lwi r3, r19, 12
+        addik r1, r1, -4
+        swi r3, r1, 0
+        lwi r3, r19, -16
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_vt_at@h
+        brlid r15, f_vt_at
+        nop
+        addik r1, r1, 8
+        swi r3, r19, -20
+        lwi r3, r19, -20
+        lwi r3, r3, 0
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 10
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        xor r5, r4, r3
+        addik r3, r0, 1
+        beqi r5, . + 8
+        addik r3, r0, 0
+        imm L227@h
+        beqi r3, L227
+        lwi r3, r19, -20
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 12
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        addk r3, r4, r3
+        addik r1, r1, -4
+        swi r3, r1, 0
+        lwi r3, r19, -20
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 16
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        addk r3, r4, r3
+        lwi r3, r3, 0
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        swi r3, r4, 0
+L227:
+L225:
+        lwi r3, r19, -16
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 1
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        addk r3, r4, r3
+        swi r3, r19, -16
+        imm L224@h
+        bri L224
+L226:
+        lwi r3, r19, 12
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 8
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        addk r3, r4, r3
+        addik r1, r1, -4
+        swi r3, r1, 0
+        lwi r3, r19, 12
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 8
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        addk r3, r4, r3
+        lwi r3, r3, 0
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 1
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        addk r3, r4, r3
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        swi r3, r4, 0
+L214:
+        lwi r3, r19, -12
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 1
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        addk r3, r4, r3
+        swi r3, r19, -12
+        imm L213@h
+        bri L213
+L215:
+        addik r3, r0, 1
+        or r1, r19, r0
+        lwi r19, r1, 0
+        lwi r5, r1, 4
+        or r15, r5, r0
+        addik r1, r1, 8
+        rtsd r15, 8
+        nop
+        addik r3, r0, 0
+        or r1, r19, r0
+        lwi r19, r1, 0
+        lwi r5, r1, 4
+        or r15, r5, r0
+        addik r1, r1, 8
+        rtsd r15, 8
+        nop
+f_vt_name:
+        addik r1, r1, -8
+        or r5, r15, r0
+        swi r5, r1, 4
+        swi r19, r1, 0
+        or r19, r1, r0
+        lwi r3, r19, 8
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 0
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        xor r5, r4, r3
+        addik r3, r0, 1
+        beqi r5, . + 8
+        addik r3, r0, 0
+        imm L229@h
+        beqi r3, L229
+        imm s_24@h
+        addik r3, r0, s_24@l
+        or r1, r19, r0
+        lwi r19, r1, 0
+        lwi r5, r1, 4
+        or r15, r5, r0
+        addik r1, r1, 8
+        rtsd r15, 8
+        nop
+L229:
+        lwi r3, r19, 8
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 1
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        xor r5, r4, r3
+        addik r3, r0, 1
+        beqi r5, . + 8
+        addik r3, r0, 0
+        imm L231@h
+        beqi r3, L231
+        imm s_25@h
+        addik r3, r0, s_25@l
+        or r1, r19, r0
+        lwi r19, r1, 0
+        lwi r5, r1, 4
+        or r15, r5, r0
+        addik r1, r1, 8
+        rtsd r15, 8
+        nop
+L231:
+        lwi r3, r19, 8
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 2
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        xor r5, r4, r3
+        addik r3, r0, 1
+        beqi r5, . + 8
+        addik r3, r0, 0
+        imm L233@h
+        beqi r3, L233
+        imm s_26@h
+        addik r3, r0, s_26@l
+        or r1, r19, r0
+        lwi r19, r1, 0
+        lwi r5, r1, 4
+        or r15, r5, r0
+        addik r1, r1, 8
+        rtsd r15, 8
+        nop
+L233:
+        lwi r3, r19, 8
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 3
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        xor r5, r4, r3
+        addik r3, r0, 1
+        beqi r5, . + 8
+        addik r3, r0, 0
+        imm L235@h
+        beqi r3, L235
+        imm s_27@h
+        addik r3, r0, s_27@l
+        or r1, r19, r0
+        lwi r19, r1, 0
+        lwi r5, r1, 4
+        or r15, r5, r0
+        addik r1, r1, 8
+        rtsd r15, 8
+        nop
+L235:
+        lwi r3, r19, 8
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 4
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        xor r5, r4, r3
+        addik r3, r0, 1
+        beqi r5, . + 8
+        addik r3, r0, 0
+        imm L237@h
+        beqi r3, L237
+        imm s_28@h
+        addik r3, r0, s_28@l
+        or r1, r19, r0
+        lwi r19, r1, 0
+        lwi r5, r1, 4
+        or r15, r5, r0
+        addik r1, r1, 8
+        rtsd r15, 8
+        nop
+L237:
+        lwi r3, r19, 8
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 5
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        xor r5, r4, r3
+        addik r3, r0, 1
+        beqi r5, . + 8
+        addik r3, r0, 0
+        imm L239@h
+        beqi r3, L239
+        imm s_29@h
+        addik r3, r0, s_29@l
+        or r1, r19, r0
+        lwi r19, r1, 0
+        lwi r5, r1, 4
+        or r15, r5, r0
+        addik r1, r1, 8
+        rtsd r15, 8
+        nop
+L239:
+        lwi r3, r19, 8
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 6
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        xor r5, r4, r3
+        addik r3, r0, 1
+        beqi r5, . + 8
+        addik r3, r0, 0
+        imm L241@h
+        beqi r3, L241
+        imm s_30@h
+        addik r3, r0, s_30@l
+        or r1, r19, r0
+        lwi r19, r1, 0
+        lwi r5, r1, 4
+        or r15, r5, r0
+        addik r1, r1, 8
+        rtsd r15, 8
+        nop
+L241:
+        lwi r3, r19, 8
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 7
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        xor r5, r4, r3
+        addik r3, r0, 1
+        beqi r5, . + 8
+        addik r3, r0, 0
+        imm L243@h
+        beqi r3, L243
+        imm s_31@h
+        addik r3, r0, s_31@l
+        or r1, r19, r0
+        lwi r19, r1, 0
+        lwi r5, r1, 4
+        or r15, r5, r0
+        addik r1, r1, 8
+        rtsd r15, 8
+        nop
+L243:
+        lwi r3, r19, 8
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 8
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        xor r5, r4, r3
+        addik r3, r0, 1
+        beqi r5, . + 8
+        addik r3, r0, 0
+        imm L245@h
+        beqi r3, L245
+        imm s_32@h
+        addik r3, r0, s_32@l
+        or r1, r19, r0
+        lwi r19, r1, 0
+        lwi r5, r1, 4
+        or r15, r5, r0
+        addik r1, r1, 8
+        rtsd r15, 8
+        nop
+L245:
+        lwi r3, r19, 8
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 9
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        xor r5, r4, r3
+        addik r3, r0, 1
+        beqi r5, . + 8
+        addik r3, r0, 0
+        imm L247@h
+        beqi r3, L247
+        imm s_33@h
+        addik r3, r0, s_33@l
+        or r1, r19, r0
+        lwi r19, r1, 0
+        lwi r5, r1, 4
+        or r15, r5, r0
+        addik r1, r1, 8
+        rtsd r15, 8
+        nop
+L247:
+        lwi r3, r19, 8
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 10
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        xor r5, r4, r3
+        addik r3, r0, 1
+        beqi r5, . + 8
+        addik r3, r0, 0
+        imm L249@h
+        beqi r3, L249
+        imm s_34@h
+        addik r3, r0, s_34@l
+        or r1, r19, r0
+        lwi r19, r1, 0
+        lwi r5, r1, 4
+        or r15, r5, r0
+        addik r1, r1, 8
+        rtsd r15, 8
+        nop
+L249:
+        lwi r3, r19, 8
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 11
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        xor r5, r4, r3
+        addik r3, r0, 1
+        beqi r5, . + 8
+        addik r3, r0, 0
+        imm L251@h
+        beqi r3, L251
+        imm s_35@h
+        addik r3, r0, s_35@l
+        or r1, r19, r0
+        lwi r19, r1, 0
+        lwi r5, r1, 4
+        or r15, r5, r0
+        addik r1, r1, 8
+        rtsd r15, 8
+        nop
+L251:
+        lwi r3, r19, 8
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 12
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        xor r5, r4, r3
+        addik r3, r0, 1
+        beqi r5, . + 8
+        addik r3, r0, 0
+        imm L253@h
+        beqi r3, L253
+        imm s_36@h
+        addik r3, r0, s_36@l
+        or r1, r19, r0
+        lwi r19, r1, 0
+        lwi r5, r1, 4
+        or r15, r5, r0
+        addik r1, r1, 8
+        rtsd r15, 8
+        nop
+L253:
+        lwi r3, r19, 8
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 13
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        xor r5, r4, r3
+        addik r3, r0, 1
+        beqi r5, . + 8
+        addik r3, r0, 0
+        imm L255@h
+        beqi r3, L255
+        imm s_37@h
+        addik r3, r0, s_37@l
+        or r1, r19, r0
+        lwi r19, r1, 0
+        lwi r5, r1, 4
+        or r15, r5, r0
+        addik r1, r1, 8
+        rtsd r15, 8
+        nop
+L255:
+        lwi r3, r19, 8
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 14
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        xor r5, r4, r3
+        addik r3, r0, 1
+        beqi r5, . + 8
+        addik r3, r0, 0
+        imm L257@h
+        beqi r3, L257
+        imm s_38@h
+        addik r3, r0, s_38@l
+        or r1, r19, r0
+        lwi r19, r1, 0
+        lwi r5, r1, 4
+        or r15, r5, r0
+        addik r1, r1, 8
+        rtsd r15, 8
+        nop
+L257:
+        imm s_39@h
+        addik r3, r0, s_39@l
+        or r1, r19, r0
+        lwi r19, r1, 0
+        lwi r5, r1, 4
+        or r15, r5, r0
+        addik r1, r1, 8
+        rtsd r15, 8
+        nop
+        addik r3, r0, 0
+        or r1, r19, r0
+        lwi r19, r1, 0
+        lwi r5, r1, 4
+        or r15, r5, r0
+        addik r1, r1, 8
+        rtsd r15, 8
+        nop
+f_vt_list:
+        addik r1, r1, -8
+        or r5, r15, r0
+        swi r5, r1, 4
+        swi r19, r1, 0
+        or r19, r1, r0
+        addik r1, r1, -20
+        lwi r3, r19, 8
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 4
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        addk r3, r4, r3
+        lwi r3, r3, 0
+        swi r3, r19, -4
+        addik r3, r0, 0
+        swi r3, r19, -8
+        lwi r3, r19, -4
+        swi r3, r19, -20
+L259:
+        lwi r3, r19, -8
+        addik r1, r1, -4
+        swi r3, r1, 0
+        lwi r3, r19, -20
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        cmp r5, r3, r4
+        addik r3, r0, 1
+        blti r5, . + 8
+        addik r3, r0, 0
+        imm L261@h
+        beqi r3, L261
+        lwi r3, r19, 8
+        addik r1, r1, -4
+        swi r3, r1, 0
+        lwi r3, r19, -8
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_vt_at@h
+        brlid r15, f_vt_at
+        nop
+        addik r1, r1, 8
+        swi r3, r19, -12
+        lwi r3, r19, -12
+        lwi r3, r3, 0
+        swi r3, r19, -16
+        imm s_40@h
+        addik r3, r0, s_40@l
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_tm_puts@h
+        brlid r15, f_tm_puts
+        nop
+        addik r1, r1, 4
+        lwi r3, r19, -8
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_tm_putn@h
+        brlid r15, f_tm_putn
+        nop
+        addik r1, r1, 4
+        imm s_4@h
+        addik r3, r0, s_4@l
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_tm_puts@h
+        brlid r15, f_tm_puts
+        nop
+        addik r1, r1, 4
+        lwi r3, r19, -16
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_vt_name@h
+        brlid r15, f_vt_name
+        nop
+        addik r1, r1, 4
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_tm_puts@h
+        brlid r15, f_tm_puts
+        nop
+        addik r1, r1, 4
+        lwi r3, r19, -16
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 2
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        cmp r5, r3, r4
+        addik r3, r0, 1
+        bgei r5, . + 8
+        addik r3, r0, 0
+        imm L262@h
+        beqi r3, L262
+        imm s_41@h
+        addik r3, r0, s_41@l
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_tm_puts@h
+        brlid r15, f_tm_puts
+        nop
+        addik r1, r1, 4
+        lwi r3, r19, -12
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 4
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        addk r3, r4, r3
+        lwi r3, r3, 0
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_tm_putn@h
+        brlid r15, f_tm_putn
+        nop
+        addik r1, r1, 4
+        lwi r3, r19, -16
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 5
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        xor r5, r4, r3
+        addik r3, r0, 1
+        bnei r5, . + 8
+        addik r3, r0, 0
+        imm L266@h
+        beqi r3, L266
+        lwi r3, r19, -16
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 10
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        xor r5, r4, r3
+        addik r3, r0, 1
+        bnei r5, . + 8
+        addik r3, r0, 0
+        imm L266@h
+        beqi r3, L266
+        lwi r3, r19, -16
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 14
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        xor r5, r4, r3
+        addik r3, r0, 1
+        bnei r5, . + 8
+        addik r3, r0, 0
+L266:
+        imm L264@h
+        beqi r3, L264
+        imm s_42@h
+        addik r3, r0, s_42@l
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_tm_puts@h
+        brlid r15, f_tm_puts
+        nop
+        addik r1, r1, 4
+        lwi r3, r19, -12
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 8
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        addk r3, r4, r3
+        lwi r3, r3, 0
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_tm_putn@h
+        brlid r15, f_tm_putn
+        nop
+        addik r1, r1, 4
+L264:
+L262:
+        lwi r3, r19, -16
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 11
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        cmp r5, r3, r4
+        addik r3, r0, 1
+        blti r5, . + 8
+        addik r3, r0, 0
+        imm L267@h
+        beqi r3, L267
+        imm s_43@h
+        addik r3, r0, s_43@l
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_tm_puts@h
+        brlid r15, f_tm_puts
+        nop
+        addik r1, r1, 4
+        lwi r3, r19, -12
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 12
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        addk r3, r4, r3
+        lwi r3, r3, 0
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_tm_putn@h
+        brlid r15, f_tm_putn
+        nop
+        addik r1, r1, 4
+L267:
+        imm f_tm_nl@h
+        brlid r15, f_tm_nl
+        nop
+L260:
+        lwi r3, r19, -8
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 1
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        addk r3, r4, r3
+        swi r3, r19, -8
+        imm L259@h
+        bri L259
+L261:
+        addik r3, r0, 0
+        or r1, r19, r0
+        lwi r19, r1, 0
+        lwi r5, r1, 4
+        or r15, r5, r0
+        addik r1, r1, 8
+        rtsd r15, 8
+        nop
+        addik r3, r0, 0
+        or r1, r19, r0
+        lwi r19, r1, 0
+        lwi r5, r1, 4
+        or r15, r5, r0
+        addik r1, r1, 8
+        rtsd r15, 8
+        nop
 f_puts:
         addik r1, r1, -8
         or r5, r15, r0
         swi r5, r1, 4
         swi r19, r1, 0
         or r19, r1, r0
-L141:
+L269:
         lwi r3, r19, 8
         lbui r3, r3, 0
         addik r1, r1, -4
@@ -3703,8 +6139,8 @@ L141:
         addik r3, r0, 1
         bnei r5, . + 8
         addik r3, r0, 0
-        imm L142@h
-        beqi r3, L142
+        imm L270@h
+        beqi r3, L270
         lwi r3, r19, 8
         lbui r3, r3, 0
         addik r1, r1, -4
@@ -3721,9 +6157,9 @@ L141:
         addik r1, r1, 4
         addk r3, r4, r3
         swi r3, r19, 8
-        imm L141@h
-        bri L141
-L142:
+        imm L269@h
+        bri L269
+L270:
         addik r3, r0, 0
         or r1, r19, r0
         lwi r19, r1, 0
@@ -3800,8 +6236,8 @@ f_putn:
         addik r3, r0, 1
         blti r5, . + 8
         addik r3, r0, 0
-        imm L143@h
-        beqi r3, L143
+        imm L271@h
+        beqi r3, L271
         addik r3, r0, 45
         addik r1, r1, -4
         swi r3, r1, 0
@@ -3812,7 +6248,7 @@ f_putn:
         lwi r3, r19, 8
         rsubk r3, r3, r0
         swi r3, r19, 8
-L143:
+L271:
         lwi r3, r19, 8
         addik r1, r1, -4
         swi r3, r1, 0
@@ -3823,8 +6259,8 @@ L143:
         addik r3, r0, 1
         bgei r5, . + 8
         addik r3, r0, 0
-        imm L145@h
-        beqi r3, L145
+        imm L273@h
+        beqi r3, L273
         lwi r3, r19, 8
         addik r1, r1, -4
         swi r3, r1, 0
@@ -3838,7 +6274,7 @@ L143:
         brlid r15, f_putn
         nop
         addik r1, r1, 4
-L145:
+L273:
         addik r3, r0, 48
         addik r1, r1, -4
         swi r3, r1, 0
@@ -3874,7 +6310,7 @@ f_same:
         swi r5, r1, 4
         swi r19, r1, 0
         or r19, r1, r0
-L147:
+L275:
         lwi r3, r19, 12
         lbui r3, r3, 0
         addik r1, r1, -4
@@ -3886,8 +6322,8 @@ L147:
         addik r3, r0, 1
         bnei r5, . + 8
         addik r3, r0, 0
-        imm L149@h
-        beqi r3, L149
+        imm L277@h
+        beqi r3, L277
         lwi r3, r19, 12
         lbui r3, r3, 0
         addik r1, r1, -4
@@ -3900,9 +6336,9 @@ L147:
         addik r3, r0, 1
         beqi r5, . + 8
         addik r3, r0, 0
-L149:
-        imm L148@h
-        beqi r3, L148
+L277:
+        imm L276@h
+        beqi r3, L276
         lwi r3, r19, 12
         addik r1, r1, -4
         swi r3, r1, 0
@@ -3919,9 +6355,9 @@ L149:
         addik r1, r1, 4
         addk r3, r4, r3
         swi r3, r19, 8
-        imm L147@h
-        bri L147
-L148:
+        imm L275@h
+        bri L275
+L276:
         lwi r3, r19, 12
         lbui r3, r3, 0
         addik r1, r1, -4
@@ -3958,7 +6394,7 @@ f_length:
         addik r1, r1, -4
         addik r3, r0, 0
         swi r3, r19, -4
-L150:
+L278:
         lwi r3, r19, 8
         addik r1, r1, -4
         swi r3, r1, 0
@@ -3976,8 +6412,8 @@ L150:
         addik r3, r0, 1
         bnei r5, . + 8
         addik r3, r0, 0
-        imm L151@h
-        beqi r3, L151
+        imm L279@h
+        beqi r3, L279
         lwi r3, r19, -4
         addik r1, r1, -4
         swi r3, r1, 0
@@ -3986,9 +6422,9 @@ L150:
         addik r1, r1, 4
         addk r3, r4, r3
         swi r3, r19, -4
-        imm L150@h
-        bri L150
-L151:
+        imm L278@h
+        bri L278
+L279:
         lwi r3, r19, -4
         or r1, r19, r0
         lwi r19, r1, 0
@@ -4029,7 +6465,7 @@ f_pad:
         swi r3, r19, -4
         lwi r3, r19, 8
         swi r3, r19, -8
-L152:
+L280:
         lwi r3, r19, -4
         addik r1, r1, -4
         swi r3, r1, 0
@@ -4040,8 +6476,8 @@ L152:
         addik r3, r0, 1
         blti r5, . + 8
         addik r3, r0, 0
-        imm L154@h
-        beqi r3, L154
+        imm L282@h
+        beqi r3, L282
         addik r3, r0, 32
         addik r1, r1, -4
         swi r3, r1, 0
@@ -4049,7 +6485,7 @@ L152:
         brlid r15, f___putc
         nop
         addik r1, r1, 4
-L153:
+L281:
         lwi r3, r19, -4
         addik r1, r1, -4
         swi r3, r1, 0
@@ -4058,9 +6494,9 @@ L153:
         addik r1, r1, 4
         addk r3, r4, r3
         swi r3, r19, -4
-        imm L152@h
-        bri L152
-L154:
+        imm L280@h
+        bri L280
+L282:
         addik r3, r0, 0
         or r1, r19, r0
         lwi r19, r1, 0
@@ -4088,8 +6524,8 @@ f_put:
         addik r3, r0, 1
         bgei r5, . + 8
         addik r3, r0, 0
-        imm L155@h
-        beqi r3, L155
+        imm L283@h
+        beqi r3, L283
         addik r3, r0, 0
         or r1, r19, r0
         lwi r19, r1, 0
@@ -4098,7 +6534,7 @@ f_put:
         addik r1, r1, 8
         rtsd r15, 8
         nop
-L155:
+L283:
         imm b_CAB@h
         addik r3, r0, b_CAB@l
         addik r1, r1, -4
@@ -4222,7 +6658,7 @@ f_find:
         addik r5, r0, g_COUNT@l
         lwi r3, r5, 0
         swi r3, r19, -12
-L157:
+L285:
         lwi r3, r19, -4
         addik r1, r1, -4
         swi r3, r1, 0
@@ -4233,8 +6669,8 @@ L157:
         addik r3, r0, 1
         blti r5, . + 8
         addik r3, r0, 0
-        imm L159@h
-        beqi r3, L159
+        imm L287@h
+        beqi r3, L287
         imm b_CAB@h
         addik r3, r0, b_CAB@l
         addik r1, r1, -4
@@ -4267,8 +6703,8 @@ L157:
         brlid r15, f_same
         nop
         addik r1, r1, 8
-        imm L160@h
-        beqi r3, L160
+        imm L288@h
+        beqi r3, L288
         lwi r3, r19, -8
         or r1, r19, r0
         lwi r19, r1, 0
@@ -4277,8 +6713,8 @@ L157:
         addik r1, r1, 8
         rtsd r15, 8
         nop
-L160:
-L158:
+L288:
+L286:
         lwi r3, r19, -4
         addik r1, r1, -4
         swi r3, r1, 0
@@ -4287,9 +6723,9 @@ L158:
         addik r1, r1, 4
         addk r3, r4, r3
         swi r3, r19, -4
-        imm L157@h
-        bri L157
-L159:
+        imm L285@h
+        bri L285
+L287:
         addik r3, r0, 0
         or r1, r19, r0
         lwi r19, r1, 0
@@ -4332,8 +6768,8 @@ f_run:
         addik r3, r0, 1
         beqi r5, . + 8
         addik r3, r0, 0
-        imm L162@h
-        beqi r3, L162
+        imm L290@h
+        beqi r3, L290
         lwi r3, r19, 12
         lwi r3, r3, 0
         addik r1, r1, -4
@@ -4342,8 +6778,8 @@ f_run:
         brlid r15, f_puts
         nop
         addik r1, r1, 4
-        imm s_24@h
-        addik r3, r0, s_24@l
+        imm s_44@h
+        addik r3, r0, s_44@l
         addik r1, r1, -4
         swi r3, r1, 0
         imm f_say@h
@@ -4358,7 +6794,7 @@ f_run:
         addik r1, r1, 8
         rtsd r15, 8
         nop
-L162:
+L290:
         lwi r3, r19, 8
         addik r1, r1, -4
         swi r3, r1, 0
@@ -4387,8 +6823,8 @@ f_hello:
         swi r5, r1, 4
         swi r19, r1, 0
         or r19, r1, r0
-        imm s_25@h
-        addik r3, r0, s_25@l
+        imm s_45@h
+        addik r3, r0, s_45@l
         addik r1, r1, -4
         swi r3, r1, 0
         imm f_puts@h
@@ -4434,8 +6870,8 @@ f_primes:
         swi r19, r1, 0
         or r19, r1, r0
         addik r1, r1, -16
-        imm s_26@h
-        addik r3, r0, s_26@l
+        imm s_46@h
+        addik r3, r0, s_46@l
         addik r1, r1, -4
         swi r3, r1, 0
         imm f_puts@h
@@ -4446,7 +6882,7 @@ f_primes:
         swi r3, r19, -4
         addik r3, r0, 100
         swi r3, r19, -16
-L164:
+L292:
         lwi r3, r19, -4
         addik r1, r1, -4
         swi r3, r1, 0
@@ -4457,13 +6893,13 @@ L164:
         addik r3, r0, 1
         blti r5, . + 8
         addik r3, r0, 0
-        imm L166@h
-        beqi r3, L166
+        imm L294@h
+        beqi r3, L294
         addik r3, r0, 2
         swi r3, r19, -8
         addik r3, r0, 1
         swi r3, r19, -12
-L167:
+L295:
         lwi r3, r19, -8
         addik r1, r1, -4
         swi r3, r1, 0
@@ -4480,8 +6916,8 @@ L167:
         addik r3, r0, 1
         bgei r5, . + 8
         addik r3, r0, 0
-        imm L168@h
-        beqi r3, L168
+        imm L296@h
+        beqi r3, L296
         lwi r3, r19, -4
         addik r1, r1, -4
         swi r3, r1, 0
@@ -4500,13 +6936,13 @@ L167:
         addik r3, r0, 1
         beqi r5, . + 8
         addik r3, r0, 0
-        imm L169@h
-        beqi r3, L169
+        imm L297@h
+        beqi r3, L297
         addik r3, r0, 0
         swi r3, r19, -12
-        imm L168@h
-        bri L168
-L169:
+        imm L296@h
+        bri L296
+L297:
         lwi r3, r19, -8
         addik r1, r1, -4
         swi r3, r1, 0
@@ -4515,12 +6951,12 @@ L169:
         addik r1, r1, 4
         addk r3, r4, r3
         swi r3, r19, -8
-        imm L167@h
-        bri L167
-L168:
+        imm L295@h
+        bri L295
+L296:
         lwi r3, r19, -12
-        imm L171@h
-        beqi r3, L171
+        imm L299@h
+        beqi r3, L299
         addik r3, r0, 32
         addik r1, r1, -4
         swi r3, r1, 0
@@ -4535,8 +6971,8 @@ L168:
         brlid r15, f_putn
         nop
         addik r1, r1, 4
-L171:
-L165:
+L299:
+L293:
         lwi r3, r19, -4
         addik r1, r1, -4
         swi r3, r1, 0
@@ -4545,9 +6981,9 @@ L165:
         addik r1, r1, 4
         addk r3, r4, r3
         swi r3, r19, -4
-        imm L164@h
-        bri L164
-L166:
+        imm L292@h
+        bri L292
+L294:
         imm f_nl@h
         brlid r15, f_nl
         nop
@@ -4574,8 +7010,8 @@ f_fib:
         swi r19, r1, 0
         or r19, r1, r0
         addik r1, r1, -20
-        imm s_27@h
-        addik r3, r0, s_27@l
+        imm s_47@h
+        addik r3, r0, s_47@l
         addik r1, r1, -4
         swi r3, r1, 0
         imm f_puts@h
@@ -4590,7 +7026,7 @@ f_fib:
         swi r3, r19, -12
         addik r3, r0, 23
         swi r3, r19, -20
-L173:
+L301:
         lwi r3, r19, -12
         addik r1, r1, -4
         swi r3, r1, 0
@@ -4601,8 +7037,8 @@ L173:
         addik r3, r0, 1
         blti r5, . + 8
         addik r3, r0, 0
-        imm L175@h
-        beqi r3, L175
+        imm L303@h
+        beqi r3, L303
         addik r3, r0, 32
         addik r1, r1, -4
         swi r3, r1, 0
@@ -4629,7 +7065,7 @@ L173:
         swi r3, r19, -4
         lwi r3, r19, -16
         swi r3, r19, -8
-L174:
+L302:
         lwi r3, r19, -12
         addik r1, r1, -4
         swi r3, r1, 0
@@ -4638,9 +7074,9 @@ L174:
         addik r1, r1, 4
         addk r3, r4, r3
         swi r3, r19, -12
-        imm L173@h
-        bri L173
-L175:
+        imm L301@h
+        bri L301
+L303:
         imm f_nl@h
         brlid r15, f_nl
         nop
@@ -4673,7 +7109,7 @@ f_total:
         swi r3, r19, -8
         addik r3, r0, 101
         swi r3, r19, -12
-L176:
+L304:
         lwi r3, r19, -8
         addik r1, r1, -4
         swi r3, r1, 0
@@ -4684,8 +7120,8 @@ L176:
         addik r3, r0, 1
         blti r5, . + 8
         addik r3, r0, 0
-        imm L178@h
-        beqi r3, L178
+        imm L306@h
+        beqi r3, L306
         lwi r3, r19, -4
         addik r1, r1, -4
         swi r3, r1, 0
@@ -4694,7 +7130,7 @@ L176:
         addik r1, r1, 4
         addk r3, r4, r3
         swi r3, r19, -4
-L177:
+L305:
         lwi r3, r19, -8
         addik r1, r1, -4
         swi r3, r1, 0
@@ -4703,11 +7139,11 @@ L177:
         addik r1, r1, 4
         addk r3, r4, r3
         swi r3, r19, -8
-        imm L176@h
-        bri L176
-L178:
-        imm s_28@h
-        addik r3, r0, s_28@l
+        imm L304@h
+        bri L304
+L306:
+        imm s_48@h
+        addik r3, r0, s_48@l
         addik r1, r1, -4
         swi r3, r1, 0
         imm f_puts@h
@@ -4756,8 +7192,8 @@ f_move:
         addik r3, r0, 1
         beqi r5, . + 8
         addik r3, r0, 0
-        imm L179@h
-        beqi r3, L179
+        imm L307@h
+        beqi r3, L307
         addik r3, r0, 0
         or r1, r19, r0
         lwi r19, r1, 0
@@ -4766,7 +7202,7 @@ f_move:
         addik r1, r1, 8
         rtsd r15, 8
         nop
-L179:
+L307:
         lwi r3, r19, 20
         addik r1, r1, -4
         swi r3, r1, 0
@@ -4865,8 +7301,8 @@ f_hanoi:
         brlid r15, f_move
         nop
         addik r1, r1, 16
-        imm s_29@h
-        addik r3, r0, s_29@l
+        imm s_49@h
+        addik r3, r0, s_49@l
         addik r1, r1, -4
         swi r3, r1, 0
         imm f_puts@h
@@ -4882,8 +7318,8 @@ f_hanoi:
         brlid r15, f_putn
         nop
         addik r1, r1, 4
-        imm s_30@h
-        addik r3, r0, s_30@l
+        imm s_50@h
+        addik r3, r0, s_50@l
         addik r1, r1, -4
         swi r3, r1, 0
         imm f_say@h
@@ -4924,12 +7360,12 @@ f_sort:
         addik r3, r0, 1
         beqi r5, . + 8
         addik r3, r0, 0
-        imm L181@h
-        beqi r3, L181
-        imm s_31@h
-        addik r3, r0, s_31@l
+        imm L309@h
+        beqi r3, L309
+        imm s_51@h
+        addik r3, r0, s_51@l
         swi r3, r19, 8
-L181:
+L309:
         lwi r3, r19, 8
         addik r1, r1, -4
         swi r3, r1, 0
@@ -4948,16 +7384,16 @@ L181:
         addik r3, r0, 1
         blti r5, . + 8
         addik r3, r0, 0
-        imm L183@h
-        beqi r3, L183
+        imm L311@h
+        beqi r3, L311
         addik r3, r0, 31
         swi r3, r19, -4
-L183:
+L311:
         addik r3, r0, 0
         swi r3, r19, -8
         lwi r3, r19, -4
         swi r3, r19, -20
-L185:
+L313:
         lwi r3, r19, -8
         addik r1, r1, -4
         swi r3, r1, 0
@@ -4968,8 +7404,8 @@ L185:
         addik r3, r0, 1
         blti r5, . + 8
         addik r3, r0, 0
-        imm L187@h
-        beqi r3, L187
+        imm L315@h
+        beqi r3, L315
         imm b_WORK@h
         addik r3, r0, b_WORK@l
         addik r1, r1, -4
@@ -4991,7 +7427,7 @@ L185:
         lwi r4, r1, 0
         addik r1, r1, 4
         sbi r3, r4, 0
-L186:
+L314:
         lwi r3, r19, -8
         addik r1, r1, -4
         swi r3, r1, 0
@@ -5000,9 +7436,9 @@ L186:
         addik r1, r1, 4
         addk r3, r4, r3
         swi r3, r19, -8
-        imm L185@h
-        bri L185
-L187:
+        imm L313@h
+        bri L313
+L315:
         imm b_WORK@h
         addik r3, r0, b_WORK@l
         addik r1, r1, -4
@@ -5021,7 +7457,7 @@ L187:
         swi r3, r19, -8
         lwi r3, r19, -4
         swi r3, r19, -24
-L188:
+L316:
         lwi r3, r19, -8
         addik r1, r1, -4
         swi r3, r1, 0
@@ -5032,8 +7468,8 @@ L188:
         addik r3, r0, 1
         blti r5, . + 8
         addik r3, r0, 0
-        imm L190@h
-        beqi r3, L190
+        imm L318@h
+        beqi r3, L318
         addik r3, r0, 0
         swi r3, r19, -12
         lwi r3, r19, -4
@@ -5050,7 +7486,7 @@ L188:
         addik r1, r1, 4
         rsubk r3, r3, r4
         swi r3, r19, -28
-L191:
+L319:
         lwi r3, r19, -12
         addik r1, r1, -4
         swi r3, r1, 0
@@ -5061,8 +7497,8 @@ L191:
         addik r3, r0, 1
         blti r5, . + 8
         addik r3, r0, 0
-        imm L193@h
-        beqi r3, L193
+        imm L321@h
+        beqi r3, L321
         imm b_WORK@h
         addik r3, r0, b_WORK@l
         addik r1, r1, -4
@@ -5095,8 +7531,8 @@ L191:
         addik r3, r0, 1
         blti r5, . + 8
         addik r3, r0, 0
-        imm L194@h
-        beqi r3, L194
+        imm L322@h
+        beqi r3, L322
         imm b_WORK@h
         addik r3, r0, b_WORK@l
         addik r1, r1, -4
@@ -5155,8 +7591,8 @@ L191:
         lwi r4, r1, 0
         addik r1, r1, 4
         sbi r3, r4, 0
-L194:
-L192:
+L322:
+L320:
         lwi r3, r19, -12
         addik r1, r1, -4
         swi r3, r1, 0
@@ -5165,10 +7601,10 @@ L192:
         addik r1, r1, 4
         addk r3, r4, r3
         swi r3, r19, -12
-        imm L191@h
-        bri L191
-L193:
-L189:
+        imm L319@h
+        bri L319
+L321:
+L317:
         lwi r3, r19, -8
         addik r1, r1, -4
         swi r3, r1, 0
@@ -5177,11 +7613,11 @@ L189:
         addik r1, r1, 4
         addk r3, r4, r3
         swi r3, r19, -8
-        imm L188@h
-        bri L188
-L190:
-        imm s_32@h
-        addik r3, r0, s_32@l
+        imm L316@h
+        bri L316
+L318:
+        imm s_52@h
+        addik r3, r0, s_52@l
         addik r1, r1, -4
         swi r3, r1, 0
         imm f_puts@h
@@ -5196,8 +7632,8 @@ L190:
         brlid r15, f_puts
         nop
         addik r1, r1, 4
-        imm s_33@h
-        addik r3, r0, s_33@l
+        imm s_53@h
+        addik r3, r0, s_53@l
         addik r1, r1, -4
         swi r3, r1, 0
         imm f_say@h
@@ -5235,8 +7671,8 @@ f_bits:
         swi r3, r19, -12
         addik r3, r0, 30000
         swi r3, r19, -16
-        imm s_34@h
-        addik r3, r0, s_34@l
+        imm s_54@h
+        addik r3, r0, s_54@l
         addik r1, r1, -4
         swi r3, r1, 0
         imm f_puts@h
@@ -5250,8 +7686,8 @@ f_bits:
         brlid r15, f_putn
         nop
         addik r1, r1, 4
-        imm s_35@h
-        addik r3, r0, s_35@l
+        imm s_55@h
+        addik r3, r0, s_55@l
         addik r1, r1, -4
         swi r3, r1, 0
         imm f_puts@h
@@ -5271,8 +7707,8 @@ f_bits:
         brlid r15, f_putn
         nop
         addik r1, r1, 4
-        imm s_36@h
-        addik r3, r0, s_36@l
+        imm s_56@h
+        addik r3, r0, s_56@l
         addik r1, r1, -4
         swi r3, r1, 0
         imm f_puts@h
@@ -5292,8 +7728,8 @@ f_bits:
         brlid r15, f_putn
         nop
         addik r1, r1, 4
-        imm s_37@h
-        addik r3, r0, s_37@l
+        imm s_57@h
+        addik r3, r0, s_57@l
         addik r1, r1, -4
         swi r3, r1, 0
         imm f_puts@h
@@ -5319,8 +7755,8 @@ f_bits:
         brlid r15, f_putn
         nop
         addik r1, r1, 4
-        imm s_38@h
-        addik r3, r0, s_38@l
+        imm s_58@h
+        addik r3, r0, s_58@l
         addik r1, r1, -4
         swi r3, r1, 0
         imm f_puts@h
@@ -5340,8 +7776,8 @@ f_bits:
         brlid r15, f_putn
         nop
         addik r1, r1, 4
-        imm s_39@h
-        addik r3, r0, s_39@l
+        imm s_59@h
+        addik r3, r0, s_59@l
         addik r1, r1, -4
         swi r3, r1, 0
         imm f_puts@h
@@ -5363,8 +7799,8 @@ f_bits:
         brlid r15, f_putn
         nop
         addik r1, r1, 4
-        imm s_40@h
-        addik r3, r0, s_40@l
+        imm s_60@h
+        addik r3, r0, s_60@l
         addik r1, r1, -4
         swi r3, r1, 0
         imm f_puts@h
@@ -5384,8 +7820,8 @@ f_bits:
         brlid r15, f_putn
         nop
         addik r1, r1, 4
-        imm s_41@h
-        addik r3, r0, s_41@l
+        imm s_61@h
+        addik r3, r0, s_61@l
         addik r1, r1, -4
         swi r3, r1, 0
         imm f_puts@h
@@ -5472,10 +7908,10 @@ f_room:
         addik r3, r0, 1
         beqi r5, . + 8
         addik r3, r0, 0
-        imm L196@h
-        beqi r3, L196
-        imm s_42@h
-        addik r3, r0, s_42@l
+        imm L324@h
+        beqi r3, L324
+        imm s_62@h
+        addik r3, r0, s_62@l
         addik r1, r1, -4
         swi r3, r1, 0
         imm f_say@h
@@ -5490,7 +7926,7 @@ f_room:
         addik r1, r1, 8
         rtsd r15, 8
         nop
-L196:
+L324:
         imm f_tm_largest@h
         brlid r15, f_tm_largest
         nop
@@ -5507,8 +7943,8 @@ L196:
         addik r3, r0, 1
         bnei r5, . + 8
         addik r3, r0, 0
-        imm L198@h
-        beqi r3, L198
+        imm L326@h
+        beqi r3, L326
         lwi r3, r19, -4
         addik r1, r1, -4
         swi r3, r1, 0
@@ -5535,8 +7971,8 @@ L196:
         addik r3, r0, 1
         blti r5, . + 8
         addik r3, r0, 0
-        imm L200@h
-        beqi r3, L200
+        imm L328@h
+        beqi r3, L328
         imm g_OWNER@h
         addik r5, r0, g_OWNER@l
         lwi r3, r5, 0
@@ -5547,8 +7983,8 @@ L196:
         nop
         addik r1, r1, 4
         swi r3, r19, -8
-L200:
-L198:
+L328:
+L326:
         lwi r3, r19, -8
         addik r1, r1, -4
         swi r3, r1, 0
@@ -5559,10 +7995,10 @@ L198:
         addik r3, r0, 1
         blti r5, . + 8
         addik r3, r0, 0
-        imm L202@h
-        beqi r3, L202
-        imm s_43@h
-        addik r3, r0, s_43@l
+        imm L330@h
+        beqi r3, L330
+        imm s_63@h
+        addik r3, r0, s_63@l
         addik r1, r1, -4
         swi r3, r1, 0
         imm f_say@h
@@ -5577,9 +8013,9 @@ L198:
         addik r1, r1, 8
         rtsd r15, 8
         nop
-L202:
-        imm s_44@h
-        addik r3, r0, s_44@l
+L330:
+        imm s_64@h
+        addik r3, r0, s_64@l
         addik r1, r1, -4
         swi r3, r1, 0
         imm f_puts@h
@@ -5599,8 +8035,8 @@ L202:
         brlid r15, f_putn
         nop
         addik r1, r1, 4
-        imm s_45@h
-        addik r3, r0, s_45@l
+        imm s_65@h
+        addik r3, r0, s_65@l
         addik r1, r1, -4
         swi r3, r1, 0
         imm f_puts@h
@@ -5614,8 +8050,8 @@ L202:
         brlid r15, f_putn
         nop
         addik r1, r1, 4
-        imm s_46@h
-        addik r3, r0, s_46@l
+        imm s_66@h
+        addik r3, r0, s_66@l
         addik r1, r1, -4
         swi r3, r1, 0
         imm f_say@h
@@ -5649,7 +8085,7 @@ f_hexin:
         swi r3, r19, -4
         addik r3, r0, 0
         swi r3, r19, -8
-L204:
+L332:
         lwi r3, r19, -8
         addik r1, r1, -4
         swi r3, r1, 0
@@ -5660,8 +8096,8 @@ L204:
         addik r3, r0, 1
         blti r5, . + 8
         addik r3, r0, 0
-        imm L205@h
-        beqi r3, L205
+        imm L333@h
+        beqi r3, L333
         imm f___getc@h
         brlid r15, f___getc
         nop
@@ -5676,11 +8112,11 @@ L204:
         addik r3, r0, 1
         blti r5, . + 8
         addik r3, r0, 0
-        imm L206@h
-        beqi r3, L206
-        imm L204@h
-        bri L204
-L206:
+        imm L334@h
+        beqi r3, L334
+        imm L332@h
+        bri L332
+L334:
         addik r3, r0, -1
         swi r3, r19, -16
         lwi r3, r19, -12
@@ -5693,8 +8129,8 @@ L206:
         addik r3, r0, 1
         bgei r5, . + 8
         addik r3, r0, 0
-        imm L210@h
-        beqi r3, L210
+        imm L338@h
+        beqi r3, L338
         lwi r3, r19, -12
         addik r1, r1, -4
         swi r3, r1, 0
@@ -5705,9 +8141,9 @@ L206:
         addik r3, r0, 1
         bgei r5, . + 8
         addik r3, r0, 0
-L210:
-        imm L208@h
-        beqi r3, L208
+L338:
+        imm L336@h
+        beqi r3, L336
         lwi r3, r19, -12
         addik r1, r1, -4
         swi r3, r1, 0
@@ -5716,9 +8152,9 @@ L210:
         addik r1, r1, 4
         rsubk r3, r3, r4
         swi r3, r19, -16
-        imm L209@h
-        bri L209
-L208:
+        imm L337@h
+        bri L337
+L336:
         lwi r3, r19, -12
         addik r1, r1, -4
         swi r3, r1, 0
@@ -5729,8 +8165,8 @@ L208:
         addik r3, r0, 1
         bgei r5, . + 8
         addik r3, r0, 0
-        imm L213@h
-        beqi r3, L213
+        imm L341@h
+        beqi r3, L341
         lwi r3, r19, -12
         addik r1, r1, -4
         swi r3, r1, 0
@@ -5741,9 +8177,9 @@ L208:
         addik r3, r0, 1
         bgei r5, . + 8
         addik r3, r0, 0
-L213:
-        imm L211@h
-        beqi r3, L211
+L341:
+        imm L339@h
+        beqi r3, L339
         lwi r3, r19, -12
         addik r1, r1, -4
         swi r3, r1, 0
@@ -5752,9 +8188,9 @@ L213:
         addik r1, r1, 4
         rsubk r3, r3, r4
         swi r3, r19, -16
-        imm L212@h
-        bri L212
-L211:
+        imm L340@h
+        bri L340
+L339:
         lwi r3, r19, -12
         addik r1, r1, -4
         swi r3, r1, 0
@@ -5765,8 +8201,8 @@ L211:
         addik r3, r0, 1
         bgei r5, . + 8
         addik r3, r0, 0
-        imm L216@h
-        beqi r3, L216
+        imm L344@h
+        beqi r3, L344
         lwi r3, r19, -12
         addik r1, r1, -4
         swi r3, r1, 0
@@ -5777,9 +8213,9 @@ L211:
         addik r3, r0, 1
         bgei r5, . + 8
         addik r3, r0, 0
-L216:
-        imm L214@h
-        beqi r3, L214
+L344:
+        imm L342@h
+        beqi r3, L342
         lwi r3, r19, -12
         addik r1, r1, -4
         swi r3, r1, 0
@@ -5788,9 +8224,9 @@ L216:
         addik r1, r1, 4
         rsubk r3, r3, r4
         swi r3, r19, -16
-        imm L215@h
-        bri L215
-L214:
+        imm L343@h
+        bri L343
+L342:
         lwi r3, r19, -12
         addik r1, r1, -4
         swi r3, r1, 0
@@ -5801,8 +8237,8 @@ L214:
         addik r3, r0, 1
         beqi r5, . + 8
         addik r3, r0, 0
-        imm L217@h
-        beqi r3, L217
+        imm L345@h
+        beqi r3, L345
         addik r3, r0, -1
         or r1, r19, r0
         lwi r19, r1, 0
@@ -5811,10 +8247,10 @@ L214:
         addik r1, r1, 8
         rtsd r15, 8
         nop
-L217:
-L215:
-L212:
-L209:
+L345:
+L343:
+L340:
+L337:
         lwi r3, r19, -16
         addik r1, r1, -4
         swi r3, r1, 0
@@ -5825,8 +8261,8 @@ L209:
         addik r3, r0, 1
         bgei r5, . + 8
         addik r3, r0, 0
-        imm L219@h
-        beqi r3, L219
+        imm L347@h
+        beqi r3, L347
         lwi r3, r19, -4
         addik r1, r1, -4
         swi r3, r1, 0
@@ -5849,10 +8285,10 @@ L209:
         addik r1, r1, 4
         addk r3, r4, r3
         swi r3, r19, -8
-L219:
-        imm L204@h
-        bri L204
-L205:
+L347:
+        imm L332@h
+        bri L332
+L333:
         lwi r3, r19, -4
         or r1, r19, r0
         lwi r19, r1, 0
@@ -5888,8 +8324,8 @@ f_load:
         addik r3, r0, 1
         beqi r5, . + 8
         addik r3, r0, 0
-        imm L221@h
-        beqi r3, L221
+        imm L349@h
+        beqi r3, L349
         imm f_room@h
         brlid r15, f_room
         nop
@@ -5900,11 +8336,11 @@ f_load:
         addik r1, r1, 8
         rtsd r15, 8
         nop
-L221:
+L349:
         addik r3, r0, 40
         swi r3, r19, -4
-        imm s_47@h
-        addik r3, r0, s_47@l
+        imm s_67@h
+        addik r3, r0, s_67@l
         addik r1, r1, -4
         swi r3, r1, 0
         imm f_say@h
@@ -5913,7 +8349,7 @@ L221:
         addik r1, r1, 4
         addik r3, r0, 0
         swi r3, r19, -8
-L223:
+L351:
         lwi r3, r19, -8
         addik r1, r1, -4
         swi r3, r1, 0
@@ -5924,8 +8360,8 @@ L223:
         addik r3, r0, 1
         blti r5, . + 8
         addik r3, r0, 0
-        imm L224@h
-        beqi r3, L224
+        imm L352@h
+        beqi r3, L352
         imm f_hexin@h
         brlid r15, f_hexin
         nop
@@ -5940,10 +8376,10 @@ L223:
         addik r3, r0, 1
         blti r5, . + 8
         addik r3, r0, 0
-        imm L225@h
-        beqi r3, L225
-        imm s_48@h
-        addik r3, r0, s_48@l
+        imm L353@h
+        beqi r3, L353
+        imm s_68@h
+        addik r3, r0, s_68@l
         addik r1, r1, -4
         swi r3, r1, 0
         imm f_say@h
@@ -5958,7 +8394,7 @@ L223:
         addik r1, r1, 8
         rtsd r15, 8
         nop
-L225:
+L353:
         imm b_HEADBUF@h
         addik r3, r0, b_HEADBUF@l
         addik r1, r1, -4
@@ -5981,9 +8417,9 @@ L225:
         addik r1, r1, 4
         addk r3, r4, r3
         swi r3, r19, -8
-        imm L223@h
-        bri L223
-L224:
+        imm L351@h
+        bri L351
+L352:
         imm b_HEADBUF@h
         addik r3, r0, b_HEADBUF@l
         addik r1, r1, -4
@@ -6028,8 +8464,8 @@ L224:
         addik r3, r0, 1
         beqi r5, . + 8
         addik r3, r0, 0
-        imm L227@h
-        beqi r3, L227
+        imm L355@h
+        beqi r3, L355
         imm b_HEADBUF@h
         addik r3, r0, b_HEADBUF@l
         addik r1, r1, -4
@@ -6048,8 +8484,8 @@ L224:
         addik r3, r0, 1
         beqi r5, . + 8
         addik r3, r0, 0
-        imm L227@h
-        beqi r3, L227
+        imm L355@h
+        beqi r3, L355
         imm b_HEADBUF@h
         addik r3, r0, b_HEADBUF@l
         addik r1, r1, -4
@@ -6068,8 +8504,8 @@ L224:
         addik r3, r0, 1
         beqi r5, . + 8
         addik r3, r0, 0
-        imm L227@h
-        beqi r3, L227
+        imm L355@h
+        beqi r3, L355
         imm b_HEADBUF@h
         addik r3, r0, b_HEADBUF@l
         addik r1, r1, -4
@@ -6088,11 +8524,11 @@ L224:
         addik r3, r0, 1
         beqi r5, . + 8
         addik r3, r0, 0
-L227:
+L355:
         swi r3, r19, -20
         lwi r3, r19, -20
-        imm L228@h
-        beqi r3, L228
+        imm L356@h
+        beqi r3, L356
         imm b_HEADBUF@h
         addik r3, r0, b_HEADBUF@l
         addik r1, r1, -4
@@ -6111,8 +8547,8 @@ L227:
         addik r3, r0, 1
         beqi r5, . + 8
         addik r3, r0, 0
-        imm L228@h
-        beqi r3, L228
+        imm L356@h
+        beqi r3, L356
         lwi r3, r19, -12
         addik r1, r1, -4
         swi r3, r1, 0
@@ -6123,8 +8559,8 @@ L227:
         addik r3, r0, 1
         bgei r5, . + 8
         addik r3, r0, 0
-        imm L228@h
-        beqi r3, L228
+        imm L356@h
+        beqi r3, L356
         lwi r3, r19, -16
         addik r1, r1, -4
         swi r3, r1, 0
@@ -6135,8 +8571,8 @@ L227:
         addik r3, r0, 1
         bgei r5, . + 8
         addik r3, r0, 0
-        imm L228@h
-        beqi r3, L228
+        imm L356@h
+        beqi r3, L356
         imm g_COUNT@h
         addik r5, r0, g_COUNT@l
         lwi r3, r5, 0
@@ -6149,13 +8585,13 @@ L227:
         addik r3, r0, 1
         blti r5, . + 8
         addik r3, r0, 0
-L228:
+L356:
         swi r3, r19, -20
         addik r3, r0, 0
         swi r3, r19, -24
         lwi r3, r19, -20
-        imm L229@h
-        beqi r3, L229
+        imm L357@h
+        beqi r3, L357
         imm g_OWNER@h
         addik r5, r0, g_OWNER@l
         lwi r3, r5, 0
@@ -6186,7 +8622,7 @@ L228:
         nop
         addik r1, r1, 20
         swi r3, r19, -24
-L229:
+L357:
         lwi r3, r19, -24
         addik r1, r1, -4
         swi r3, r1, 0
@@ -6197,13 +8633,13 @@ L229:
         addik r3, r0, 1
         bnei r5, . + 8
         addik r3, r0, 0
-        imm L231@h
-        beqi r3, L231
+        imm L359@h
+        beqi r3, L359
         addik r3, r0, 0
         swi r3, r19, -32
         lwi r3, r19, -4
         swi r3, r19, -36
-L233:
+L361:
         lwi r3, r19, -32
         addik r1, r1, -4
         swi r3, r1, 0
@@ -6214,8 +8650,8 @@ L233:
         addik r3, r0, 1
         blti r5, . + 8
         addik r3, r0, 0
-        imm L235@h
-        beqi r3, L235
+        imm L363@h
+        beqi r3, L363
         lwi r3, r19, -24
         addik r1, r1, -4
         swi r3, r1, 0
@@ -6237,7 +8673,7 @@ L233:
         lwi r4, r1, 0
         addik r1, r1, 4
         sbi r3, r4, 0
-L234:
+L362:
         lwi r3, r19, -32
         addik r1, r1, -4
         swi r3, r1, 0
@@ -6246,11 +8682,11 @@ L234:
         addik r1, r1, 4
         addk r3, r4, r3
         swi r3, r19, -32
-        imm L233@h
-        bri L233
-L235:
-L231:
-L236:
+        imm L361@h
+        bri L361
+L363:
+L359:
+L364:
         imm f_hexin@h
         brlid r15, f_hexin
         nop
@@ -6265,11 +8701,11 @@ L236:
         addik r3, r0, 1
         blti r5, . + 8
         addik r3, r0, 0
-        imm L238@h
-        beqi r3, L238
-        imm L237@h
-        bri L237
-L238:
+        imm L366@h
+        beqi r3, L366
+        imm L365@h
+        bri L365
+L366:
         lwi r3, r19, -24
         addik r1, r1, -4
         swi r3, r1, 0
@@ -6280,8 +8716,8 @@ L238:
         addik r3, r0, 1
         bnei r5, . + 8
         addik r3, r0, 0
-        imm L242@h
-        beqi r3, L242
+        imm L370@h
+        beqi r3, L370
         lwi r3, r19, -8
         addik r1, r1, -4
         swi r3, r1, 0
@@ -6292,9 +8728,9 @@ L238:
         addik r3, r0, 1
         blti r5, . + 8
         addik r3, r0, 0
-L242:
-        imm L240@h
-        beqi r3, L240
+L370:
+        imm L368@h
+        beqi r3, L368
         lwi r3, r19, -24
         addik r1, r1, -4
         swi r3, r1, 0
@@ -6308,7 +8744,7 @@ L242:
         lwi r4, r1, 0
         addik r1, r1, 4
         sbi r3, r4, 0
-L240:
+L368:
         lwi r3, r19, -8
         addik r1, r1, -4
         swi r3, r1, 0
@@ -6317,9 +8753,9 @@ L240:
         addik r1, r1, 4
         addk r3, r4, r3
         swi r3, r19, -8
-        imm L236@h
-        bri L236
-L237:
+        imm L364@h
+        bri L364
+L365:
         lwi r3, r19, -24
         addik r1, r1, -4
         swi r3, r1, 0
@@ -6330,8 +8766,8 @@ L237:
         addik r3, r0, 1
         beqi r5, . + 8
         addik r3, r0, 0
-        imm L245@h
-        bnei r3, L245
+        imm L373@h
+        bnei r3, L373
         lwi r3, r19, -8
         addik r1, r1, -4
         swi r3, r1, 0
@@ -6342,9 +8778,9 @@ L237:
         addik r3, r0, 1
         bnei r5, . + 8
         addik r3, r0, 0
-L245:
-        imm L243@h
-        beqi r3, L243
+L373:
+        imm L371@h
+        beqi r3, L371
         lwi r3, r19, -24
         addik r1, r1, -4
         swi r3, r1, 0
@@ -6355,8 +8791,8 @@ L245:
         addik r3, r0, 1
         bnei r5, . + 8
         addik r3, r0, 0
-        imm L246@h
-        beqi r3, L246
+        imm L374@h
+        beqi r3, L374
         lwi r3, r19, -24
         addik r1, r1, -4
         swi r3, r1, 0
@@ -6364,9 +8800,9 @@ L245:
         brlid r15, f_tm_take
         nop
         addik r1, r1, 4
-L246:
-        imm s_49@h
-        addik r3, r0, s_49@l
+L374:
+        imm s_69@h
+        addik r3, r0, s_69@l
         addik r1, r1, -4
         swi r3, r1, 0
         imm f_say@h
@@ -6381,7 +8817,7 @@ L246:
         addik r1, r1, 8
         rtsd r15, 8
         nop
-L243:
+L371:
         lwi r3, r19, -24
         addik r1, r1, -4
         swi r3, r1, 0
@@ -6485,8 +8921,8 @@ L243:
         imm g_OWNER@h
         addik r5, r0, g_OWNER@l
         swi r3, r5, 0
-        imm s_50@h
-        addik r3, r0, s_50@l
+        imm s_70@h
+        addik r3, r0, s_70@l
         addik r1, r1, -4
         swi r3, r1, 0
         imm f_puts@h
@@ -6513,8 +8949,8 @@ L243:
         brlid r15, f_puts
         nop
         addik r1, r1, 4
-        imm s_51@h
-        addik r3, r0, s_51@l
+        imm s_71@h
+        addik r3, r0, s_71@l
         addik r1, r1, -4
         swi r3, r1, 0
         imm f_puts@h
@@ -6528,8 +8964,8 @@ L243:
         brlid r15, f_putn
         nop
         addik r1, r1, 4
-        imm s_52@h
-        addik r3, r0, s_52@l
+        imm s_72@h
+        addik r3, r0, s_72@l
         addik r1, r1, -4
         swi r3, r1, 0
         imm f_say@h
@@ -6577,10 +9013,10 @@ f_drop:
         addik r3, r0, 1
         beqi r5, . + 8
         addik r3, r0, 0
-        imm L248@h
-        beqi r3, L248
-        imm s_53@h
-        addik r3, r0, s_53@l
+        imm L376@h
+        beqi r3, L376
+        imm s_73@h
+        addik r3, r0, s_73@l
         addik r1, r1, -4
         swi r3, r1, 0
         imm f_say@h
@@ -6595,7 +9031,7 @@ f_drop:
         addik r1, r1, 8
         rtsd r15, 8
         nop
-L248:
+L376:
         addik r3, r0, 0
         swi r3, r19, -8
         lwi r3, r19, -4
@@ -6615,8 +9051,8 @@ L248:
         addik r3, r0, 1
         bnei r5, . + 8
         addik r3, r0, 0
-        imm L250@h
-        beqi r3, L250
+        imm L378@h
+        beqi r3, L378
         lwi r3, r19, -4
         addik r1, r1, -4
         swi r3, r1, 0
@@ -6632,7 +9068,7 @@ L248:
         nop
         addik r1, r1, 4
         swi r3, r19, -8
-L250:
+L378:
         lwi r3, r19, -8
         addik r1, r1, -4
         swi r3, r1, 0
@@ -6643,10 +9079,10 @@ L250:
         addik r3, r0, 1
         blti r5, . + 8
         addik r3, r0, 0
-        imm L252@h
-        beqi r3, L252
-        imm s_54@h
-        addik r3, r0, s_54@l
+        imm L380@h
+        beqi r3, L380
+        imm s_74@h
+        addik r3, r0, s_74@l
         addik r1, r1, -4
         swi r3, r1, 0
         imm f_say@h
@@ -6661,7 +9097,7 @@ L250:
         addik r1, r1, 8
         rtsd r15, 8
         nop
-L252:
+L380:
         lwi r3, r19, -8
         addik r1, r1, -4
         swi r3, r1, 0
@@ -6698,7 +9134,7 @@ L252:
         addik r1, r1, 4
         addk r3, r4, r3
         swi r3, r19, -12
-L254:
+L382:
         lwi r3, r19, -4
         addik r1, r1, -4
         swi r3, r1, 0
@@ -6709,13 +9145,13 @@ L254:
         addik r3, r0, 1
         bnei r5, . + 8
         addik r3, r0, 0
-        imm L255@h
-        beqi r3, L255
+        imm L383@h
+        beqi r3, L383
         addik r3, r0, 0
         swi r3, r19, -16
         addik r3, r0, 5
         swi r3, r19, -20
-L256:
+L384:
         lwi r3, r19, -16
         addik r1, r1, -4
         swi r3, r1, 0
@@ -6726,8 +9162,8 @@ L256:
         addik r3, r0, 1
         blti r5, . + 8
         addik r3, r0, 0
-        imm L258@h
-        beqi r3, L258
+        imm L386@h
+        beqi r3, L386
         lwi r3, r19, -4
         addik r1, r1, -4
         swi r3, r1, 0
@@ -6766,7 +9202,7 @@ L256:
         lwi r4, r1, 0
         addik r1, r1, 4
         swi r3, r4, 0
-L257:
+L385:
         lwi r3, r19, -16
         addik r1, r1, -4
         swi r3, r1, 0
@@ -6775,9 +9211,9 @@ L257:
         addik r1, r1, 4
         addk r3, r4, r3
         swi r3, r19, -16
-        imm L256@h
-        bri L256
-L258:
+        imm L384@h
+        bri L384
+L386:
         lwi r3, r19, -4
         addik r1, r1, -4
         swi r3, r1, 0
@@ -6786,9 +9222,9 @@ L258:
         addik r1, r1, 4
         addk r3, r4, r3
         swi r3, r19, -4
-        imm L254@h
-        bri L254
-L255:
+        imm L382@h
+        bri L382
+L383:
         imm g_COUNT@h
         addik r5, r0, g_COUNT@l
         lwi r3, r5, 0
@@ -6801,8 +9237,8 @@ L255:
         imm g_COUNT@h
         addik r5, r0, g_COUNT@l
         swi r3, r5, 0
-        imm s_55@h
-        addik r3, r0, s_55@l
+        imm s_75@h
+        addik r3, r0, s_75@l
         addik r1, r1, -4
         swi r3, r1, 0
         imm f_say@h
@@ -6844,10 +9280,10 @@ f_trial:
         addik r3, r0, 1
         beqi r5, . + 8
         addik r3, r0, 0
-        imm L259@h
-        beqi r3, L259
-        imm s_56@h
-        addik r3, r0, s_56@l
+        imm L387@h
+        beqi r3, L387
+        imm s_76@h
+        addik r3, r0, s_76@l
         addik r1, r1, -4
         swi r3, r1, 0
         imm f_say@h
@@ -6862,7 +9298,7 @@ f_trial:
         addik r1, r1, 8
         rtsd r15, 8
         nop
-L259:
+L387:
         addik r3, r0, 7
         addik r1, r1, -4
         swi r3, r1, 0
@@ -6923,8 +9359,8 @@ L259:
         nop
         addik r1, r1, 20
         swi r3, r19, -12
-        imm s_57@h
-        addik r3, r0, s_57@l
+        imm s_77@h
+        addik r3, r0, s_77@l
         addik r1, r1, -4
         swi r3, r1, 0
         imm f_say@h
@@ -6934,8 +9370,8 @@ L259:
         imm f_tm_list@h
         brlid r15, f_tm_list
         nop
-        imm s_58@h
-        addik r3, r0, s_58@l
+        imm s_78@h
+        addik r3, r0, s_78@l
         addik r1, r1, -4
         swi r3, r1, 0
         imm f_puts@h
@@ -6961,8 +9397,8 @@ L259:
         brlid r15, f_putn
         nop
         addik r1, r1, 4
-        imm s_59@h
-        addik r3, r0, s_59@l
+        imm s_79@h
+        addik r3, r0, s_79@l
         addik r1, r1, -4
         swi r3, r1, 0
         imm f_puts@h
@@ -6992,16 +9428,16 @@ L259:
         brlid r15, f_putn
         nop
         addik r1, r1, 4
-        imm s_60@h
-        addik r3, r0, s_60@l
+        imm s_80@h
+        addik r3, r0, s_80@l
         addik r1, r1, -4
         swi r3, r1, 0
         imm f_say@h
         brlid r15, f_say
         nop
         addik r1, r1, 4
-        imm s_61@h
-        addik r3, r0, s_61@l
+        imm s_81@h
+        addik r3, r0, s_81@l
         addik r1, r1, -4
         swi r3, r1, 0
         imm f_puts@h
@@ -7038,30 +9474,30 @@ L259:
         addik r3, r0, 1
         beqi r5, . + 8
         addik r3, r0, 0
-        imm L261@h
-        beqi r3, L261
-        imm s_62@h
-        addik r3, r0, s_62@l
+        imm L389@h
+        beqi r3, L389
+        imm s_82@h
+        addik r3, r0, s_82@l
         addik r1, r1, -4
         swi r3, r1, 0
         imm f_say@h
         brlid r15, f_say
         nop
         addik r1, r1, 4
-        imm L262@h
-        bri L262
-L261:
-        imm s_63@h
-        addik r3, r0, s_63@l
+        imm L390@h
+        bri L390
+L389:
+        imm s_83@h
+        addik r3, r0, s_83@l
         addik r1, r1, -4
         swi r3, r1, 0
         imm f_say@h
         brlid r15, f_say
         nop
         addik r1, r1, 4
-L262:
-        imm s_64@h
-        addik r3, r0, s_64@l
+L390:
+        imm s_84@h
+        addik r3, r0, s_84@l
         addik r1, r1, -4
         swi r3, r1, 0
         imm f_puts@h
@@ -7081,16 +9517,16 @@ L262:
         brlid r15, f_putn
         nop
         addik r1, r1, 4
-        imm s_65@h
-        addik r3, r0, s_65@l
+        imm s_85@h
+        addik r3, r0, s_85@l
         addik r1, r1, -4
         swi r3, r1, 0
         imm f_say@h
         brlid r15, f_say
         nop
         addik r1, r1, 4
-        imm s_66@h
-        addik r3, r0, s_66@l
+        imm s_86@h
+        addik r3, r0, s_86@l
         addik r1, r1, -4
         swi r3, r1, 0
         imm f_say@h
@@ -7165,8 +9601,8 @@ L262:
         brlid r15, f_putn
         nop
         addik r1, r1, 4
-        imm s_67@h
-        addik r3, r0, s_67@l
+        imm s_87@h
+        addik r3, r0, s_87@l
         addik r1, r1, -4
         swi r3, r1, 0
         imm f_say@h
@@ -7201,8 +9637,8 @@ L262:
         brlid r15, f_tm_leave
         nop
         addik r1, r1, 4
-        imm s_68@h
-        addik r3, r0, s_68@l
+        imm s_88@h
+        addik r3, r0, s_88@l
         addik r1, r1, -4
         swi r3, r1, 0
         imm f_puts@h
@@ -7218,8 +9654,8 @@ L262:
         brlid r15, f_putn
         nop
         addik r1, r1, 4
-        imm s_69@h
-        addik r3, r0, s_69@l
+        imm s_89@h
+        addik r3, r0, s_89@l
         addik r1, r1, -4
         swi r3, r1, 0
         imm f_say@h
@@ -7229,6 +9665,1181 @@ L262:
         imm f_tm_list@h
         brlid r15, f_tm_list
         nop
+        addik r3, r0, 0
+        or r1, r19, r0
+        lwi r19, r1, 0
+        lwi r5, r1, 4
+        or r15, r5, r0
+        addik r1, r1, 8
+        rtsd r15, 8
+        nop
+        addik r3, r0, 0
+        or r1, r19, r0
+        lwi r19, r1, 0
+        lwi r5, r1, 4
+        or r15, r5, r0
+        addik r1, r1, 8
+        rtsd r15, 8
+        nop
+f_circuits:
+        addik r1, r1, -8
+        or r5, r15, r0
+        swi r5, r1, 4
+        swi r19, r1, 0
+        or r19, r1, r0
+        addik r1, r1, -44
+        imm g_TM_BYTES@h
+        addik r5, r0, g_TM_BYTES@l
+        lwi r3, r5, 0
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 0
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        xor r5, r4, r3
+        addik r3, r0, 1
+        beqi r5, . + 8
+        addik r3, r0, 0
+        imm L391@h
+        beqi r3, L391
+        imm s_90@h
+        addik r3, r0, s_90@l
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_say@h
+        brlid r15, f_say
+        nop
+        addik r1, r1, 4
+        addik r3, r0, 0
+        or r1, r19, r0
+        lwi r19, r1, 0
+        lwi r5, r1, 4
+        or r15, r5, r0
+        addik r1, r1, 8
+        rtsd r15, 8
+        nop
+L391:
+        imm s_91@h
+        addik r3, r0, s_91@l
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_say@h
+        brlid r15, f_say
+        nop
+        addik r1, r1, 4
+        addik r3, r0, 7
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 8
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_vt_new@h
+        brlid r15, f_vt_new
+        nop
+        addik r1, r1, 8
+        swi r3, r19, -4
+        lwi r3, r19, -4
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 0
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 1
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 0
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 0
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_vt_set@h
+        brlid r15, f_vt_set
+        nop
+        addik r1, r1, 20
+        lwi r3, r19, -4
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 1
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 1
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 0
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 0
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_vt_set@h
+        brlid r15, f_vt_set
+        nop
+        addik r1, r1, 20
+        lwi r3, r19, -4
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 2
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 1
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 0
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 0
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_vt_set@h
+        brlid r15, f_vt_set
+        nop
+        addik r1, r1, 20
+        lwi r3, r19, -4
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 3
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 4
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 0
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 1
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_vt_set@h
+        brlid r15, f_vt_set
+        nop
+        addik r1, r1, 20
+        lwi r3, r19, -4
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 4
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 4
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 3
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 2
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_vt_set@h
+        brlid r15, f_vt_set
+        nop
+        addik r1, r1, 20
+        lwi r3, r19, -4
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 5
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 2
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 0
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 1
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_vt_set@h
+        brlid r15, f_vt_set
+        nop
+        addik r1, r1, 20
+        lwi r3, r19, -4
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 6
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 2
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 3
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 2
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_vt_set@h
+        brlid r15, f_vt_set
+        nop
+        addik r1, r1, 20
+        lwi r3, r19, -4
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 7
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 3
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 5
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 6
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_vt_set@h
+        brlid r15, f_vt_set
+        nop
+        addik r1, r1, 20
+        lwi r3, r19, -4
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 0
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 1
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_vt_put@h
+        brlid r15, f_vt_put
+        nop
+        addik r1, r1, 12
+        lwi r3, r19, -4
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 1
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 1
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_vt_put@h
+        brlid r15, f_vt_put
+        nop
+        addik r1, r1, 12
+        lwi r3, r19, -4
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 2
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 1
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_vt_put@h
+        brlid r15, f_vt_put
+        nop
+        addik r1, r1, 12
+        lwi r3, r19, -4
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 1
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_vt_run@h
+        brlid r15, f_vt_run
+        nop
+        addik r1, r1, 8
+        lwi r3, r19, -4
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_vt_list@h
+        brlid r15, f_vt_list
+        nop
+        addik r1, r1, 4
+        imm s_92@h
+        addik r3, r0, s_92@l
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_puts@h
+        brlid r15, f_puts
+        nop
+        addik r1, r1, 4
+        lwi r3, r19, -4
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 4
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_vt_get@h
+        brlid r15, f_vt_get
+        nop
+        addik r1, r1, 8
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_putn@h
+        brlid r15, f_putn
+        nop
+        addik r1, r1, 4
+        imm s_93@h
+        addik r3, r0, s_93@l
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_puts@h
+        brlid r15, f_puts
+        nop
+        addik r1, r1, 4
+        lwi r3, r19, -4
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 7
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_vt_get@h
+        brlid r15, f_vt_get
+        nop
+        addik r1, r1, 8
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_putn@h
+        brlid r15, f_putn
+        nop
+        addik r1, r1, 4
+        imm s_22@h
+        addik r3, r0, s_22@l
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_say@h
+        brlid r15, f_say
+        nop
+        addik r1, r1, 4
+        lwi r3, r19, -4
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 0
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 12
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_vt_put@h
+        brlid r15, f_vt_put
+        nop
+        addik r1, r1, 12
+        lwi r3, r19, -4
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 1
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 10
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_vt_put@h
+        brlid r15, f_vt_put
+        nop
+        addik r1, r1, 12
+        lwi r3, r19, -4
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 2
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 0
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_vt_put@h
+        brlid r15, f_vt_put
+        nop
+        addik r1, r1, 12
+        lwi r3, r19, -4
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 1
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_vt_run@h
+        brlid r15, f_vt_run
+        nop
+        addik r1, r1, 8
+        imm s_94@h
+        addik r3, r0, s_94@l
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_puts@h
+        brlid r15, f_puts
+        nop
+        addik r1, r1, 4
+        lwi r3, r19, -4
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 4
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_vt_get@h
+        brlid r15, f_vt_get
+        nop
+        addik r1, r1, 8
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_putn@h
+        brlid r15, f_putn
+        nop
+        addik r1, r1, 4
+        imm s_95@h
+        addik r3, r0, s_95@l
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_puts@h
+        brlid r15, f_puts
+        nop
+        addik r1, r1, 4
+        lwi r3, r19, -4
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 7
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_vt_get@h
+        brlid r15, f_vt_get
+        nop
+        addik r1, r1, 8
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_putn@h
+        brlid r15, f_putn
+        nop
+        addik r1, r1, 4
+        imm s_22@h
+        addik r3, r0, s_22@l
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_say@h
+        brlid r15, f_say
+        nop
+        addik r1, r1, 4
+        addik r3, r0, 7
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 3
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_vt_new@h
+        brlid r15, f_vt_new
+        nop
+        addik r1, r1, 8
+        swi r3, r19, -8
+        lwi r3, r19, -8
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 0
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 3
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_vt_put@h
+        brlid r15, f_vt_put
+        nop
+        addik r1, r1, 12
+        lwi r3, r19, -8
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 1
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 10
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 2
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 0
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_vt_set@h
+        brlid r15, f_vt_set
+        nop
+        addik r1, r1, 20
+        lwi r3, r19, -8
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 2
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 6
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 1
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 0
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_vt_set@h
+        brlid r15, f_vt_set
+        nop
+        addik r1, r1, 20
+        lwi r3, r19, -8
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 10
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_vt_run@h
+        brlid r15, f_vt_run
+        nop
+        addik r1, r1, 8
+        imm s_96@h
+        addik r3, r0, s_96@l
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_puts@h
+        brlid r15, f_puts
+        nop
+        addik r1, r1, 4
+        lwi r3, r19, -8
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 1
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_vt_get@h
+        brlid r15, f_vt_get
+        nop
+        addik r1, r1, 8
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_putn@h
+        brlid r15, f_putn
+        nop
+        addik r1, r1, 4
+        imm s_22@h
+        addik r3, r0, s_22@l
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_say@h
+        brlid r15, f_say
+        nop
+        addik r1, r1, 4
+        addik r3, r0, 7
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 32
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 2
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 3
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 0
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_tm_give@h
+        brlid r15, f_tm_give
+        nop
+        addik r1, r1, 20
+        swi r3, r19, -12
+        addik r3, r0, 7
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 32
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 2
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 3
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 0
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_tm_give@h
+        brlid r15, f_tm_give
+        nop
+        addik r1, r1, 20
+        swi r3, r19, -16
+        addik r3, r0, 7
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 32
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 2
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 3
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 0
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_tm_give@h
+        brlid r15, f_tm_give
+        nop
+        addik r1, r1, 20
+        swi r3, r19, -20
+        addik r3, r0, 0
+        swi r3, r19, -24
+        addik r3, r0, 8
+        swi r3, r19, -40
+L393:
+        lwi r3, r19, -24
+        addik r1, r1, -4
+        swi r3, r1, 0
+        lwi r3, r19, -40
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        cmp r5, r3, r4
+        addik r3, r0, 1
+        blti r5, . + 8
+        addik r3, r0, 0
+        imm L395@h
+        beqi r3, L395
+        lwi r3, r19, -12
+        addik r1, r1, -4
+        swi r3, r1, 0
+        lwi r3, r19, -24
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 4
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        mul r3, r4, r3
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        addk r3, r4, r3
+        addik r1, r1, -4
+        swi r3, r1, 0
+        lwi r3, r19, -24
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 5
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        mul r3, r4, r3
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 1
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        addk r3, r4, r3
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        swi r3, r4, 0
+        lwi r3, r19, -16
+        addik r1, r1, -4
+        swi r3, r1, 0
+        lwi r3, r19, -24
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 4
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        mul r3, r4, r3
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        addk r3, r4, r3
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 255
+        addik r1, r1, -4
+        swi r3, r1, 0
+        lwi r3, r19, -24
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        rsubk r3, r3, r4
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        swi r3, r4, 0
+L394:
+        lwi r3, r19, -24
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 1
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        addk r3, r4, r3
+        swi r3, r19, -24
+        imm L393@h
+        bri L393
+L395:
+        addik r3, r0, 7
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 3
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_vt_new@h
+        brlid r15, f_vt_new
+        nop
+        addik r1, r1, 8
+        swi r3, r19, -28
+        lwi r3, r19, -28
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 0
+        addik r1, r1, -4
+        swi r3, r1, 0
+        lwi r3, r19, -12
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_vt_put@h
+        brlid r15, f_vt_put
+        nop
+        addik r1, r1, 12
+        lwi r3, r19, -28
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 1
+        addik r1, r1, -4
+        swi r3, r1, 0
+        lwi r3, r19, -16
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_vt_put@h
+        brlid r15, f_vt_put
+        nop
+        addik r1, r1, 12
+        lwi r3, r19, -28
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 2
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 13
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 0
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 1
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_vt_set@h
+        brlid r15, f_vt_set
+        nop
+        addik r1, r1, 20
+        lwi r3, r19, -28
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 2
+        addik r1, r1, -4
+        swi r3, r1, 0
+        lwi r3, r19, -20
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_vt_put@h
+        brlid r15, f_vt_put
+        nop
+        addik r1, r1, 12
+        lwi r3, r19, -28
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 1
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_vt_run@h
+        brlid r15, f_vt_run
+        nop
+        addik r1, r1, 8
+        addik r3, r0, 0
+        swi r3, r19, -32
+        addik r3, r0, 0
+        swi r3, r19, -24
+        addik r3, r0, 8
+        swi r3, r19, -44
+L396:
+        lwi r3, r19, -24
+        addik r1, r1, -4
+        swi r3, r1, 0
+        lwi r3, r19, -44
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        cmp r5, r3, r4
+        addik r3, r0, 1
+        blti r5, . + 8
+        addik r3, r0, 0
+        imm L398@h
+        beqi r3, L398
+        lwi r3, r19, -20
+        addik r1, r1, -4
+        swi r3, r1, 0
+        lwi r3, r19, -24
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 4
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        mul r3, r4, r3
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        addk r3, r4, r3
+        lwi r3, r3, 0
+        addik r1, r1, -4
+        swi r3, r1, 0
+        lwi r3, r19, -12
+        addik r1, r1, -4
+        swi r3, r1, 0
+        lwi r3, r19, -24
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 4
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        mul r3, r4, r3
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        addk r3, r4, r3
+        lwi r3, r3, 0
+        addik r1, r1, -4
+        swi r3, r1, 0
+        lwi r3, r19, -16
+        addik r1, r1, -4
+        swi r3, r1, 0
+        lwi r3, r19, -24
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 4
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        mul r3, r4, r3
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        addk r3, r4, r3
+        lwi r3, r3, 0
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        xor r3, r4, r3
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        xor r5, r4, r3
+        addik r3, r0, 1
+        beqi r5, . + 8
+        addik r3, r0, 0
+        imm L399@h
+        beqi r3, L399
+        lwi r3, r19, -32
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 1
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        addk r3, r4, r3
+        swi r3, r19, -32
+L399:
+L397:
+        lwi r3, r19, -24
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 1
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        addk r3, r4, r3
+        swi r3, r19, -24
+        imm L396@h
+        bri L396
+L398:
+        imm s_97@h
+        addik r3, r0, s_97@l
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_puts@h
+        brlid r15, f_puts
+        nop
+        addik r1, r1, 4
+        lwi r3, r19, -32
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_putn@h
+        brlid r15, f_putn
+        nop
+        addik r1, r1, 4
+        imm s_98@h
+        addik r3, r0, s_98@l
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_puts@h
+        brlid r15, f_puts
+        nop
+        addik r1, r1, 4
+        lwi r3, r19, -20
+        lwi r3, r3, 0
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_putn@h
+        brlid r15, f_putn
+        nop
+        addik r1, r1, 4
+        imm s_99@h
+        addik r3, r0, s_99@l
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_puts@h
+        brlid r15, f_puts
+        nop
+        addik r1, r1, 4
+        lwi r3, r19, -20
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 28
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        addk r3, r4, r3
+        lwi r3, r3, 0
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_putn@h
+        brlid r15, f_putn
+        nop
+        addik r1, r1, 4
+        imm s_22@h
+        addik r3, r0, s_22@l
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_say@h
+        brlid r15, f_say
+        nop
+        addik r1, r1, 4
+        imm s_100@h
+        addik r3, r0, s_100@l
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_say@h
+        brlid r15, f_say
+        nop
+        addik r1, r1, 4
+        lwi r3, r19, -4
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 3
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 4
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 0
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 9
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_vt_set@h
+        brlid r15, f_vt_set
+        nop
+        addik r1, r1, 20
+        imm s_101@h
+        addik r3, r0, s_101@l
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_puts@h
+        brlid r15, f_puts
+        nop
+        addik r1, r1, 4
+        lwi r3, r19, -4
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 1
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_vt_run@h
+        brlid r15, f_vt_run
+        nop
+        addik r1, r1, 8
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 0
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        xor r5, r4, r3
+        addik r3, r0, 1
+        beqi r5, . + 8
+        addik r3, r0, 0
+        imm L401@h
+        beqi r3, L401
+        imm s_102@h
+        addik r3, r0, s_102@l
+        imm L402@h
+        bri L402
+L401:
+        imm s_103@h
+        addik r3, r0, s_103@l
+L402:
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_say@h
+        brlid r15, f_say
+        nop
+        addik r1, r1, 4
+        lwi r3, r19, -4
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 3
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 4
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 0
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 6
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_vt_set@h
+        brlid r15, f_vt_set
+        nop
+        addik r1, r1, 20
+        imm s_104@h
+        addik r3, r0, s_104@l
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_puts@h
+        brlid r15, f_puts
+        nop
+        addik r1, r1, 4
+        lwi r3, r19, -4
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 1
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_vt_run@h
+        brlid r15, f_vt_run
+        nop
+        addik r1, r1, 8
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 0
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        xor r5, r4, r3
+        addik r3, r0, 1
+        beqi r5, . + 8
+        addik r3, r0, 0
+        imm L403@h
+        beqi r3, L403
+        imm s_102@h
+        addik r3, r0, s_102@l
+        imm L404@h
+        bri L404
+L403:
+        imm s_103@h
+        addik r3, r0, s_103@l
+L404:
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_say@h
+        brlid r15, f_say
+        nop
+        addik r1, r1, 4
+        addik r3, r0, 8
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 32
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 2
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 3
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 0
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_tm_give@h
+        brlid r15, f_tm_give
+        nop
+        addik r1, r1, 20
+        swi r3, r19, -36
+        lwi r3, r19, -28
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 1
+        addik r1, r1, -4
+        swi r3, r1, 0
+        lwi r3, r19, -36
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_vt_put@h
+        brlid r15, f_vt_put
+        nop
+        addik r1, r1, 12
+        imm s_105@h
+        addik r3, r0, s_105@l
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_puts@h
+        brlid r15, f_puts
+        nop
+        addik r1, r1, 4
+        lwi r3, r19, -28
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 1
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_vt_run@h
+        brlid r15, f_vt_run
+        nop
+        addik r1, r1, 8
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 0
+        lwi r4, r1, 0
+        addik r1, r1, 4
+        xor r5, r4, r3
+        addik r3, r0, 1
+        beqi r5, . + 8
+        addik r3, r0, 0
+        imm L405@h
+        beqi r3, L405
+        imm s_102@h
+        addik r3, r0, s_102@l
+        imm L406@h
+        bri L406
+L405:
+        imm s_103@h
+        addik r3, r0, s_103@l
+L406:
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_say@h
+        brlid r15, f_say
+        nop
+        addik r1, r1, 4
+        addik r3, r0, 7
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_tm_leave@h
+        brlid r15, f_tm_leave
+        nop
+        addik r1, r1, 4
+        addik r3, r0, 8
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_tm_leave@h
+        brlid r15, f_tm_leave
+        nop
+        addik r1, r1, 4
+        imm s_106@h
+        addik r3, r0, s_106@l
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_puts@h
+        brlid r15, f_puts
+        nop
+        addik r1, r1, 4
+        imm f_tm_check@h
+        brlid r15, f_tm_check
+        nop
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_putn@h
+        brlid r15, f_putn
+        nop
+        addik r1, r1, 4
+        imm s_107@h
+        addik r3, r0, s_107@l
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_say@h
+        brlid r15, f_say
+        nop
+        addik r1, r1, 4
         addik r3, r0, 0
         or r1, r19, r0
         lwi r19, r1, 0
@@ -7258,7 +10869,7 @@ f_listing:
         addik r5, r0, g_COUNT@l
         lwi r3, r5, 0
         swi r3, r19, -12
-L263:
+L407:
         lwi r3, r19, -4
         addik r1, r1, -4
         swi r3, r1, 0
@@ -7269,8 +10880,8 @@ L263:
         addik r3, r0, 1
         blti r5, . + 8
         addik r3, r0, 0
-        imm L265@h
-        beqi r3, L265
+        imm L409@h
+        beqi r3, L409
         imm b_CAB@h
         addik r3, r0, b_CAB@l
         addik r1, r1, -4
@@ -7292,8 +10903,8 @@ L263:
         addik r1, r1, 4
         addk r3, r4, r3
         swi r3, r19, -8
-        imm s_70@h
-        addik r3, r0, s_70@l
+        imm s_40@h
+        addik r3, r0, s_40@l
         addik r1, r1, -4
         swi r3, r1, 0
         imm f_puts@h
@@ -7342,7 +10953,7 @@ L263:
         brlid r15, f_say
         nop
         addik r1, r1, 4
-L264:
+L408:
         lwi r3, r19, -4
         addik r1, r1, -4
         swi r3, r1, 0
@@ -7351,9 +10962,9 @@ L264:
         addik r1, r1, 4
         addk r3, r4, r3
         swi r3, r19, -4
-        imm L263@h
-        bri L263
-L265:
+        imm L407@h
+        bri L407
+L409:
         addik r3, r0, 0
         or r1, r19, r0
         lwi r19, r1, 0
@@ -7377,8 +10988,8 @@ f_selftest:
         swi r19, r1, 0
         or r19, r1, r0
         addik r1, r1, -12
-        imm s_71@h
-        addik r3, r0, s_71@l
+        imm s_108@h
+        addik r3, r0, s_108@l
         addik r1, r1, -4
         swi r3, r1, 0
         imm f_say@h
@@ -7391,7 +11002,7 @@ f_selftest:
         addik r5, r0, g_COUNT@l
         lwi r3, r5, 0
         swi r3, r19, -12
-L266:
+L410:
         lwi r3, r19, -4
         addik r1, r1, -4
         swi r3, r1, 0
@@ -7402,8 +11013,8 @@ L266:
         addik r3, r0, 1
         blti r5, . + 8
         addik r3, r0, 0
-        imm L268@h
-        beqi r3, L268
+        imm L412@h
+        beqi r3, L412
         imm b_CAB@h
         addik r3, r0, b_CAB@l
         addik r1, r1, -4
@@ -7442,14 +11053,14 @@ L266:
         addik r3, r0, 1
         bnei r5, . + 8
         addik r3, r0, 0
-        imm L271@h
-        beqi r3, L271
+        imm L415@h
+        beqi r3, L415
         lwi r3, r19, -8
         lwi r3, r3, 0
         addik r1, r1, -4
         swi r3, r1, 0
-        imm s_72@h
-        addik r3, r0, s_72@l
+        imm s_109@h
+        addik r3, r0, s_109@l
         addik r1, r1, -4
         swi r3, r1, 0
         imm f_same@h
@@ -7465,11 +11076,11 @@ L266:
         addik r3, r0, 1
         beqi r5, . + 8
         addik r3, r0, 0
-L271:
-        imm L269@h
-        beqi r3, L269
-        imm s_70@h
-        addik r3, r0, s_70@l
+L415:
+        imm L413@h
+        beqi r3, L413
+        imm s_40@h
+        addik r3, r0, s_40@l
         addik r1, r1, -4
         swi r3, r1, 0
         imm f_puts@h
@@ -7490,16 +11101,16 @@ L271:
         lwi r3, r19, -8
         addik r1, r1, -4
         swi r3, r1, 0
-        imm s_73@h
-        addik r3, r0, s_73@l
+        imm s_110@h
+        addik r3, r0, s_110@l
         addik r1, r1, -4
         swi r3, r1, 0
         imm f_run@h
         brlid r15, f_run
         nop
         addik r1, r1, 8
-L269:
-L267:
+L413:
+L411:
         lwi r3, r19, -4
         addik r1, r1, -4
         swi r3, r1, 0
@@ -7508,9 +11119,9 @@ L267:
         addik r1, r1, 4
         addk r3, r4, r3
         swi r3, r19, -4
-        imm L266@h
-        bri L266
-L268:
+        imm L410@h
+        bri L410
+L412:
         addik r3, r0, 0
         or r1, r19, r0
         lwi r19, r1, 0
@@ -7536,7 +11147,7 @@ f_readline:
         addik r1, r1, -8
         addik r3, r0, 0
         swi r3, r19, -4
-L272:
+L416:
         imm f___getc@h
         brlid r15, f___getc
         nop
@@ -7551,11 +11162,11 @@ L272:
         addik r3, r0, 1
         blti r5, . + 8
         addik r3, r0, 0
-        imm L274@h
-        beqi r3, L274
-        imm L272@h
-        bri L272
-L274:
+        imm L418@h
+        beqi r3, L418
+        imm L416@h
+        bri L416
+L418:
         lwi r3, r19, -8
         addik r1, r1, -4
         swi r3, r1, 0
@@ -7566,11 +11177,11 @@ L274:
         addik r3, r0, 1
         beqi r5, . + 8
         addik r3, r0, 0
-        imm L276@h
-        beqi r3, L276
-        imm L273@h
-        bri L273
-L276:
+        imm L420@h
+        beqi r3, L420
+        imm L417@h
+        bri L417
+L420:
         lwi r3, r19, -8
         addik r1, r1, -4
         swi r3, r1, 0
@@ -7581,8 +11192,8 @@ L276:
         addik r3, r0, 1
         beqi r5, . + 8
         addik r3, r0, 0
-        imm L280@h
-        bnei r3, L280
+        imm L424@h
+        bnei r3, L424
         lwi r3, r19, -8
         addik r1, r1, -4
         swi r3, r1, 0
@@ -7593,9 +11204,9 @@ L276:
         addik r3, r0, 1
         beqi r5, . + 8
         addik r3, r0, 0
-L280:
-        imm L278@h
-        beqi r3, L278
+L424:
+        imm L422@h
+        beqi r3, L422
         lwi r3, r19, -4
         addik r1, r1, -4
         swi r3, r1, 0
@@ -7606,8 +11217,8 @@ L280:
         addik r3, r0, 1
         blti r5, . + 8
         addik r3, r0, 0
-        imm L281@h
-        beqi r3, L281
+        imm L425@h
+        beqi r3, L425
         lwi r3, r19, -4
         addik r1, r1, -4
         swi r3, r1, 0
@@ -7637,10 +11248,10 @@ L280:
         brlid r15, f___putc
         nop
         addik r1, r1, 4
-L281:
-        imm L272@h
-        bri L272
-L278:
+L425:
+        imm L416@h
+        bri L416
+L422:
         lwi r3, r19, -8
         addik r1, r1, -4
         swi r3, r1, 0
@@ -7651,8 +11262,8 @@ L278:
         addik r3, r0, 1
         bgei r5, . + 8
         addik r3, r0, 0
-        imm L285@h
-        beqi r3, L285
+        imm L429@h
+        beqi r3, L429
         lwi r3, r19, -4
         addik r1, r1, -4
         swi r3, r1, 0
@@ -7663,9 +11274,9 @@ L278:
         addik r3, r0, 1
         blti r5, . + 8
         addik r3, r0, 0
-L285:
-        imm L283@h
-        beqi r3, L283
+L429:
+        imm L427@h
+        beqi r3, L427
         imm b_LINE@h
         addik r3, r0, b_LINE@l
         addik r1, r1, -4
@@ -7695,10 +11306,10 @@ L285:
         brlid r15, f___putc
         nop
         addik r1, r1, 4
-L283:
-        imm L272@h
-        bri L272
-L273:
+L427:
+        imm L416@h
+        bri L416
+L417:
         imm b_LINE@h
         addik r3, r0, b_LINE@l
         addik r1, r1, -4
@@ -7742,7 +11353,7 @@ f_command:
         imm b_LINE@h
         addik r3, r0, b_LINE@l
         swi r3, r19, -4
-L286:
+L430:
         lwi r3, r19, -4
         lbui r3, r3, 0
         addik r1, r1, -4
@@ -7754,8 +11365,8 @@ L286:
         addik r3, r0, 1
         bnei r5, . + 8
         addik r3, r0, 0
-        imm L288@h
-        beqi r3, L288
+        imm L432@h
+        beqi r3, L432
         lwi r3, r19, -4
         lbui r3, r3, 0
         addik r1, r1, -4
@@ -7767,9 +11378,9 @@ L286:
         addik r3, r0, 1
         bnei r5, . + 8
         addik r3, r0, 0
-L288:
-        imm L287@h
-        beqi r3, L287
+L432:
+        imm L431@h
+        beqi r3, L431
         lwi r3, r19, -4
         addik r1, r1, -4
         swi r3, r1, 0
@@ -7778,9 +11389,9 @@ L288:
         addik r1, r1, 4
         addk r3, r4, r3
         swi r3, r19, -4
-        imm L286@h
-        bri L286
-L287:
+        imm L430@h
+        bri L430
+L431:
         lwi r3, r19, -4
         lbui r3, r3, 0
         addik r1, r1, -4
@@ -7792,8 +11403,8 @@ L287:
         addik r3, r0, 1
         beqi r5, . + 8
         addik r3, r0, 0
-        imm L289@h
-        beqi r3, L289
+        imm L433@h
+        beqi r3, L433
         lwi r3, r19, -4
         addik r1, r1, -4
         swi r3, r1, 0
@@ -7809,7 +11420,7 @@ L287:
         addik r1, r1, 4
         addk r3, r4, r3
         swi r3, r19, -4
-L291:
+L435:
         lwi r3, r19, -4
         lbui r3, r3, 0
         addik r1, r1, -4
@@ -7821,8 +11432,8 @@ L291:
         addik r3, r0, 1
         beqi r5, . + 8
         addik r3, r0, 0
-        imm L292@h
-        beqi r3, L292
+        imm L436@h
+        beqi r3, L436
         lwi r3, r19, -4
         addik r1, r1, -4
         swi r3, r1, 0
@@ -7831,10 +11442,10 @@ L291:
         addik r1, r1, 4
         addk r3, r4, r3
         swi r3, r19, -4
-        imm L291@h
-        bri L291
-L292:
-L289:
+        imm L435@h
+        bri L435
+L436:
+L433:
         imm b_LINE@h
         addik r3, r0, b_LINE@l
         lbui r3, r3, 0
@@ -7847,8 +11458,8 @@ L289:
         addik r3, r0, 1
         beqi r5, . + 8
         addik r3, r0, 0
-        imm L293@h
-        beqi r3, L293
+        imm L437@h
+        beqi r3, L437
         addik r3, r0, 1
         or r1, r19, r0
         lwi r19, r1, 0
@@ -7857,111 +11468,119 @@ L289:
         addik r1, r1, 8
         rtsd r15, 8
         nop
-L293:
+L437:
         imm b_LINE@h
         addik r3, r0, b_LINE@l
         addik r1, r1, -4
         swi r3, r1, 0
-        imm s_74@h
-        addik r3, r0, s_74@l
+        imm s_111@h
+        addik r3, r0, s_111@l
         addik r1, r1, -4
         swi r3, r1, 0
         imm f_same@h
         brlid r15, f_same
         nop
         addik r1, r1, 8
-        imm L295@h
-        beqi r3, L295
-        imm s_75@h
-        addik r3, r0, s_75@l
+        imm L439@h
+        beqi r3, L439
+        imm s_112@h
+        addik r3, r0, s_112@l
         addik r1, r1, -4
         swi r3, r1, 0
         imm f_say@h
         brlid r15, f_say
         nop
         addik r1, r1, 4
-        imm s_76@h
-        addik r3, r0, s_76@l
+        imm s_113@h
+        addik r3, r0, s_113@l
         addik r1, r1, -4
         swi r3, r1, 0
         imm f_say@h
         brlid r15, f_say
         nop
         addik r1, r1, 4
-        imm s_77@h
-        addik r3, r0, s_77@l
+        imm s_114@h
+        addik r3, r0, s_114@l
         addik r1, r1, -4
         swi r3, r1, 0
         imm f_say@h
         brlid r15, f_say
         nop
         addik r1, r1, 4
-        imm s_78@h
-        addik r3, r0, s_78@l
+        imm s_115@h
+        addik r3, r0, s_115@l
         addik r1, r1, -4
         swi r3, r1, 0
         imm f_say@h
         brlid r15, f_say
         nop
         addik r1, r1, 4
-        imm s_79@h
-        addik r3, r0, s_79@l
+        imm s_116@h
+        addik r3, r0, s_116@l
         addik r1, r1, -4
         swi r3, r1, 0
         imm f_say@h
         brlid r15, f_say
         nop
         addik r1, r1, 4
-        imm s_80@h
-        addik r3, r0, s_80@l
+        imm s_117@h
+        addik r3, r0, s_117@l
         addik r1, r1, -4
         swi r3, r1, 0
         imm f_say@h
         brlid r15, f_say
         nop
         addik r1, r1, 4
-        imm s_81@h
-        addik r3, r0, s_81@l
+        imm s_118@h
+        addik r3, r0, s_118@l
         addik r1, r1, -4
         swi r3, r1, 0
         imm f_say@h
         brlid r15, f_say
         nop
         addik r1, r1, 4
-        imm s_82@h
-        addik r3, r0, s_82@l
+        imm s_119@h
+        addik r3, r0, s_119@l
         addik r1, r1, -4
         swi r3, r1, 0
         imm f_say@h
         brlid r15, f_say
         nop
         addik r1, r1, 4
-        imm s_83@h
-        addik r3, r0, s_83@l
+        imm s_120@h
+        addik r3, r0, s_120@l
         addik r1, r1, -4
         swi r3, r1, 0
         imm f_say@h
         brlid r15, f_say
         nop
         addik r1, r1, 4
-        imm s_84@h
-        addik r3, r0, s_84@l
+        imm s_121@h
+        addik r3, r0, s_121@l
         addik r1, r1, -4
         swi r3, r1, 0
         imm f_say@h
         brlid r15, f_say
         nop
         addik r1, r1, 4
-        imm s_85@h
-        addik r3, r0, s_85@l
+        imm s_122@h
+        addik r3, r0, s_122@l
         addik r1, r1, -4
         swi r3, r1, 0
         imm f_say@h
         brlid r15, f_say
         nop
         addik r1, r1, 4
-        imm s_86@h
-        addik r3, r0, s_86@l
+        imm s_123@h
+        addik r3, r0, s_123@l
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_say@h
+        brlid r15, f_say
+        nop
+        addik r1, r1, 4
+        imm s_124@h
+        addik r3, r0, s_124@l
         addik r1, r1, -4
         swi r3, r1, 0
         imm f_say@h
@@ -7976,21 +11595,21 @@ L293:
         addik r1, r1, 8
         rtsd r15, 8
         nop
-L295:
+L439:
         imm b_LINE@h
         addik r3, r0, b_LINE@l
         addik r1, r1, -4
         swi r3, r1, 0
-        imm s_87@h
-        addik r3, r0, s_87@l
+        imm s_125@h
+        addik r3, r0, s_125@l
         addik r1, r1, -4
         swi r3, r1, 0
         imm f_same@h
         brlid r15, f_same
         nop
         addik r1, r1, 8
-        imm L297@h
-        beqi r3, L297
+        imm L441@h
+        beqi r3, L441
         imm f_listing@h
         brlid r15, f_listing
         nop
@@ -8002,21 +11621,21 @@ L295:
         addik r1, r1, 8
         rtsd r15, 8
         nop
-L297:
+L441:
         imm b_LINE@h
         addik r3, r0, b_LINE@l
         addik r1, r1, -4
         swi r3, r1, 0
-        imm s_88@h
-        addik r3, r0, s_88@l
+        imm s_126@h
+        addik r3, r0, s_126@l
         addik r1, r1, -4
         swi r3, r1, 0
         imm f_same@h
         brlid r15, f_same
         nop
         addik r1, r1, 8
-        imm L299@h
-        beqi r3, L299
+        imm L443@h
+        beqi r3, L443
         imm f_selftest@h
         brlid r15, f_selftest
         nop
@@ -8028,21 +11647,21 @@ L297:
         addik r1, r1, 8
         rtsd r15, 8
         nop
-L299:
+L443:
         imm b_LINE@h
         addik r3, r0, b_LINE@l
         addik r1, r1, -4
         swi r3, r1, 0
-        imm s_89@h
-        addik r3, r0, s_89@l
+        imm s_127@h
+        addik r3, r0, s_127@l
         addik r1, r1, -4
         swi r3, r1, 0
         imm f_same@h
         brlid r15, f_same
         nop
         addik r1, r1, 8
-        imm L301@h
-        beqi r3, L301
+        imm L445@h
+        beqi r3, L445
         addik r3, r0, 0
         or r1, r19, r0
         lwi r19, r1, 0
@@ -8051,21 +11670,21 @@ L299:
         addik r1, r1, 8
         rtsd r15, 8
         nop
-L301:
+L445:
         imm b_LINE@h
         addik r3, r0, b_LINE@l
         addik r1, r1, -4
         swi r3, r1, 0
-        imm s_90@h
-        addik r3, r0, s_90@l
+        imm s_128@h
+        addik r3, r0, s_128@l
         addik r1, r1, -4
         swi r3, r1, 0
         imm f_same@h
         brlid r15, f_same
         nop
         addik r1, r1, 8
-        imm L303@h
-        beqi r3, L303
+        imm L447@h
+        beqi r3, L447
         imm f_room@h
         brlid r15, f_room
         nop
@@ -8077,21 +11696,21 @@ L301:
         addik r1, r1, 8
         rtsd r15, 8
         nop
-L303:
+L447:
         imm b_LINE@h
         addik r3, r0, b_LINE@l
         addik r1, r1, -4
         swi r3, r1, 0
-        imm s_91@h
-        addik r3, r0, s_91@l
+        imm s_129@h
+        addik r3, r0, s_129@l
         addik r1, r1, -4
         swi r3, r1, 0
         imm f_same@h
         brlid r15, f_same
         nop
         addik r1, r1, 8
-        imm L305@h
-        beqi r3, L305
+        imm L449@h
+        beqi r3, L449
         imm f_load@h
         brlid r15, f_load
         nop
@@ -8103,21 +11722,21 @@ L303:
         addik r1, r1, 8
         rtsd r15, 8
         nop
-L305:
+L449:
         imm b_LINE@h
         addik r3, r0, b_LINE@l
         addik r1, r1, -4
         swi r3, r1, 0
-        imm s_92@h
-        addik r3, r0, s_92@l
+        imm s_130@h
+        addik r3, r0, s_130@l
         addik r1, r1, -4
         swi r3, r1, 0
         imm f_same@h
         brlid r15, f_same
         nop
         addik r1, r1, 8
-        imm L307@h
-        beqi r3, L307
+        imm L451@h
+        beqi r3, L451
         lwi r3, r19, -4
         addik r1, r1, -4
         swi r3, r1, 0
@@ -8133,21 +11752,21 @@ L305:
         addik r1, r1, 8
         rtsd r15, 8
         nop
-L307:
+L451:
         imm b_LINE@h
         addik r3, r0, b_LINE@l
         addik r1, r1, -4
         swi r3, r1, 0
-        imm s_93@h
-        addik r3, r0, s_93@l
+        imm s_131@h
+        addik r3, r0, s_131@l
         addik r1, r1, -4
         swi r3, r1, 0
         imm f_same@h
         brlid r15, f_same
         nop
         addik r1, r1, 8
-        imm L309@h
-        beqi r3, L309
+        imm L453@h
+        beqi r3, L453
         imm f_tm_list@h
         brlid r15, f_tm_list
         nop
@@ -8159,21 +11778,21 @@ L307:
         addik r1, r1, 8
         rtsd r15, 8
         nop
-L309:
+L453:
         imm b_LINE@h
         addik r3, r0, b_LINE@l
         addik r1, r1, -4
         swi r3, r1, 0
-        imm s_94@h
-        addik r3, r0, s_94@l
+        imm s_132@h
+        addik r3, r0, s_132@l
         addik r1, r1, -4
         swi r3, r1, 0
         imm f_same@h
         brlid r15, f_same
         nop
         addik r1, r1, 8
-        imm L311@h
-        beqi r3, L311
+        imm L455@h
+        beqi r3, L455
         imm f_tm_check@h
         brlid r15, f_tm_check
         nop
@@ -8183,8 +11802,8 @@ L309:
         brlid r15, f_putn
         nop
         addik r1, r1, 4
-        imm s_95@h
-        addik r3, r0, s_95@l
+        imm s_107@h
+        addik r3, r0, s_107@l
         addik r1, r1, -4
         swi r3, r1, 0
         imm f_say@h
@@ -8199,21 +11818,21 @@ L309:
         addik r1, r1, 8
         rtsd r15, 8
         nop
-L311:
+L455:
         imm b_LINE@h
         addik r3, r0, b_LINE@l
         addik r1, r1, -4
         swi r3, r1, 0
-        imm s_96@h
-        addik r3, r0, s_96@l
+        imm s_133@h
+        addik r3, r0, s_133@l
         addik r1, r1, -4
         swi r3, r1, 0
         imm f_same@h
         brlid r15, f_same
         nop
         addik r1, r1, 8
-        imm L313@h
-        beqi r3, L313
+        imm L457@h
+        beqi r3, L457
         imm f_trial@h
         brlid r15, f_trial
         nop
@@ -8225,36 +11844,62 @@ L311:
         addik r1, r1, 8
         rtsd r15, 8
         nop
-L313:
+L457:
         imm b_LINE@h
         addik r3, r0, b_LINE@l
         addik r1, r1, -4
         swi r3, r1, 0
-        imm s_97@h
-        addik r3, r0, s_97@l
+        imm s_134@h
+        addik r3, r0, s_134@l
         addik r1, r1, -4
         swi r3, r1, 0
         imm f_same@h
         brlid r15, f_same
         nop
         addik r1, r1, 8
-        imm L317@h
-        bnei r3, L317
+        imm L459@h
+        beqi r3, L459
+        imm f_circuits@h
+        brlid r15, f_circuits
+        nop
+        addik r3, r0, 1
+        or r1, r19, r0
+        lwi r19, r1, 0
+        lwi r5, r1, 4
+        or r15, r5, r0
+        addik r1, r1, 8
+        rtsd r15, 8
+        nop
+L459:
         imm b_LINE@h
         addik r3, r0, b_LINE@l
         addik r1, r1, -4
         swi r3, r1, 0
-        imm s_98@h
-        addik r3, r0, s_98@l
+        imm s_135@h
+        addik r3, r0, s_135@l
         addik r1, r1, -4
         swi r3, r1, 0
         imm f_same@h
         brlid r15, f_same
         nop
         addik r1, r1, 8
-L317:
-        imm L315@h
-        beqi r3, L315
+        imm L463@h
+        bnei r3, L463
+        imm b_LINE@h
+        addik r3, r0, b_LINE@l
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm s_136@h
+        addik r3, r0, s_136@l
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_same@h
+        brlid r15, f_same
+        nop
+        addik r1, r1, 8
+L463:
+        imm L461@h
+        beqi r3, L461
         lwi r3, r19, -4
         addik r1, r1, -4
         swi r3, r1, 0
@@ -8273,35 +11918,35 @@ L317:
         addik r3, r0, 1
         beqi r5, . + 8
         addik r3, r0, 0
-        imm L318@h
-        beqi r3, L318
-        imm s_53@h
-        addik r3, r0, s_53@l
+        imm L464@h
+        beqi r3, L464
+        imm s_73@h
+        addik r3, r0, s_73@l
         addik r1, r1, -4
         swi r3, r1, 0
         imm f_say@h
         brlid r15, f_say
         nop
         addik r1, r1, 4
-        imm L319@h
-        bri L319
-L318:
+        imm L465@h
+        bri L465
+L464:
         imm b_LINE@h
         addik r3, r0, b_LINE@l
         addik r1, r1, -4
         swi r3, r1, 0
-        imm s_98@h
-        addik r3, r0, s_98@l
+        imm s_136@h
+        addik r3, r0, s_136@l
         addik r1, r1, -4
         swi r3, r1, 0
         imm f_same@h
         brlid r15, f_same
         nop
         addik r1, r1, 8
-        imm L320@h
-        beqi r3, L320
-        imm s_99@h
-        addik r3, r0, s_99@l
+        imm L466@h
+        beqi r3, L466
+        imm s_137@h
+        addik r3, r0, s_137@l
         addik r1, r1, -4
         swi r3, r1, 0
         imm f_puts@h
@@ -8316,8 +11961,8 @@ L318:
         brlid r15, f_puts
         nop
         addik r1, r1, 4
-        imm s_100@h
-        addik r3, r0, s_100@l
+        imm s_138@h
+        addik r3, r0, s_138@l
         addik r1, r1, -4
         swi r3, r1, 0
         imm f_puts@h
@@ -8338,8 +11983,8 @@ L318:
         brlid r15, f_puts
         nop
         addik r1, r1, 4
-        imm s_101@h
-        addik r3, r0, s_101@l
+        imm s_139@h
+        addik r3, r0, s_139@l
         addik r1, r1, -4
         swi r3, r1, 0
         imm f_puts@h
@@ -8360,9 +12005,9 @@ L318:
         brlid r15, f_say
         nop
         addik r1, r1, 4
-        imm L321@h
-        bri L321
-L320:
+        imm L467@h
+        bri L467
+L466:
         lwi r3, r19, -12
         addik r1, r1, -4
         swi r3, r1, 0
@@ -8380,19 +12025,19 @@ L320:
         addik r3, r0, 1
         beqi r5, . + 8
         addik r3, r0, 0
-        imm L322@h
-        beqi r3, L322
-        imm s_102@h
-        addik r3, r0, s_102@l
+        imm L468@h
+        beqi r3, L468
+        imm s_140@h
+        addik r3, r0, s_140@l
         addik r1, r1, -4
         swi r3, r1, 0
         imm f_say@h
         brlid r15, f_say
         nop
         addik r1, r1, 4
-        imm L323@h
-        bri L323
-L322:
+        imm L469@h
+        bri L469
+L468:
         lwi r3, r19, -12
         addik r1, r1, -4
         swi r3, r1, 0
@@ -8407,9 +12052,9 @@ L322:
         brlid r15, f_say
         nop
         addik r1, r1, 4
-L323:
-L321:
-L319:
+L469:
+L467:
+L465:
         addik r3, r0, 1
         or r1, r19, r0
         lwi r19, r1, 0
@@ -8418,7 +12063,7 @@ L319:
         addik r1, r1, 8
         rtsd r15, 8
         nop
-L315:
+L461:
         imm b_LINE@h
         addik r3, r0, b_LINE@l
         swi r3, r19, -8
@@ -8426,19 +12071,19 @@ L315:
         addik r3, r0, b_LINE@l
         addik r1, r1, -4
         swi r3, r1, 0
-        imm s_103@h
-        addik r3, r0, s_103@l
+        imm s_141@h
+        addik r3, r0, s_141@l
         addik r1, r1, -4
         swi r3, r1, 0
         imm f_same@h
         brlid r15, f_same
         nop
         addik r1, r1, 8
-        imm L324@h
-        beqi r3, L324
+        imm L470@h
+        beqi r3, L470
         lwi r3, r19, -4
         swi r3, r19, -8
-L326:
+L472:
         lwi r3, r19, -4
         lbui r3, r3, 0
         addik r1, r1, -4
@@ -8450,8 +12095,8 @@ L326:
         addik r3, r0, 1
         bnei r5, . + 8
         addik r3, r0, 0
-        imm L328@h
-        beqi r3, L328
+        imm L474@h
+        beqi r3, L474
         lwi r3, r19, -4
         lbui r3, r3, 0
         addik r1, r1, -4
@@ -8463,9 +12108,9 @@ L326:
         addik r3, r0, 1
         bnei r5, . + 8
         addik r3, r0, 0
-L328:
-        imm L327@h
-        beqi r3, L327
+L474:
+        imm L473@h
+        beqi r3, L473
         lwi r3, r19, -4
         addik r1, r1, -4
         swi r3, r1, 0
@@ -8474,9 +12119,9 @@ L328:
         addik r1, r1, 4
         addk r3, r4, r3
         swi r3, r19, -4
-        imm L326@h
-        bri L326
-L327:
+        imm L472@h
+        bri L472
+L473:
         lwi r3, r19, -4
         lbui r3, r3, 0
         addik r1, r1, -4
@@ -8488,8 +12133,8 @@ L327:
         addik r3, r0, 1
         beqi r5, . + 8
         addik r3, r0, 0
-        imm L329@h
-        beqi r3, L329
+        imm L475@h
+        beqi r3, L475
         lwi r3, r19, -4
         addik r1, r1, -4
         swi r3, r1, 0
@@ -8505,8 +12150,8 @@ L327:
         addik r1, r1, 4
         addk r3, r4, r3
         swi r3, r19, -4
-L329:
-L324:
+L475:
+L470:
         lwi r3, r19, -8
         addik r1, r1, -4
         swi r3, r1, 0
@@ -8525,10 +12170,10 @@ L324:
         addik r3, r0, 1
         beqi r5, . + 8
         addik r3, r0, 0
-        imm L331@h
-        beqi r3, L331
-        imm s_104@h
-        addik r3, r0, s_104@l
+        imm L477@h
+        beqi r3, L477
+        imm s_142@h
+        addik r3, r0, s_142@l
         addik r1, r1, -4
         swi r3, r1, 0
         imm f_say@h
@@ -8543,7 +12188,7 @@ L324:
         addik r1, r1, 8
         rtsd r15, 8
         nop
-L331:
+L477:
         lwi r3, r19, -12
         addik r1, r1, -4
         swi r3, r1, 0
@@ -8576,43 +12221,20 @@ f_main:
         swi r5, r1, 4
         swi r19, r1, 0
         or r19, r1, r0
-        imm s_105@h
-        addik r3, r0, s_105@l
+        imm s_143@h
+        addik r3, r0, s_143@l
         addik r1, r1, -4
         swi r3, r1, 0
-        imm s_106@h
-        addik r3, r0, s_106@l
+        imm s_144@h
+        addik r3, r0, s_144@l
         addik r1, r1, -4
         swi r3, r1, 0
-        imm s_107@h
-        addik r3, r0, s_107@l
+        imm s_145@h
+        addik r3, r0, s_145@l
         addik r1, r1, -4
         swi r3, r1, 0
-        imm s_108@h
-        addik r3, r0, s_108@l
-        addik r1, r1, -4
-        swi r3, r1, 0
-        addik r3, r0, 0
-        addik r1, r1, -4
-        swi r3, r1, 0
-        imm f_put@h
-        brlid r15, f_put
-        nop
-        addik r1, r1, 20
-        imm s_109@h
-        addik r3, r0, s_109@l
-        addik r1, r1, -4
-        swi r3, r1, 0
-        imm s_106@h
-        addik r3, r0, s_106@l
-        addik r1, r1, -4
-        swi r3, r1, 0
-        imm s_110@h
-        addik r3, r0, s_110@l
-        addik r1, r1, -4
-        swi r3, r1, 0
-        imm s_111@h
-        addik r3, r0, s_111@l
+        imm s_146@h
+        addik r3, r0, s_146@l
         addik r1, r1, -4
         swi r3, r1, 0
         addik r3, r0, 0
@@ -8622,16 +12244,39 @@ f_main:
         brlid r15, f_put
         nop
         addik r1, r1, 20
-        imm s_112@h
-        addik r3, r0, s_112@l
+        imm s_147@h
+        addik r3, r0, s_147@l
         addik r1, r1, -4
         swi r3, r1, 0
-        imm s_113@h
-        addik r3, r0, s_113@l
+        imm s_144@h
+        addik r3, r0, s_144@l
         addik r1, r1, -4
         swi r3, r1, 0
-        imm s_114@h
-        addik r3, r0, s_114@l
+        imm s_148@h
+        addik r3, r0, s_148@l
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm s_149@h
+        addik r3, r0, s_149@l
+        addik r1, r1, -4
+        swi r3, r1, 0
+        addik r3, r0, 0
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm f_put@h
+        brlid r15, f_put
+        nop
+        addik r1, r1, 20
+        imm s_150@h
+        addik r3, r0, s_150@l
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm s_151@h
+        addik r3, r0, s_151@l
+        addik r1, r1, -4
+        swi r3, r1, 0
+        imm s_152@h
+        addik r3, r0, s_152@l
         addik r1, r1, -4
         swi r3, r1, 0
         addik r3, r0, 0
@@ -8645,16 +12290,16 @@ f_main:
         brlid r15, f_put
         nop
         addik r1, r1, 20
-        imm s_115@h
-        addik r3, r0, s_115@l
+        imm s_153@h
+        addik r3, r0, s_153@l
         addik r1, r1, -4
         swi r3, r1, 0
-        imm s_113@h
-        addik r3, r0, s_113@l
+        imm s_151@h
+        addik r3, r0, s_151@l
         addik r1, r1, -4
         swi r3, r1, 0
-        imm s_116@h
-        addik r3, r0, s_116@l
+        imm s_154@h
+        addik r3, r0, s_154@l
         addik r1, r1, -4
         swi r3, r1, 0
         addik r3, r0, 0
@@ -8668,16 +12313,16 @@ f_main:
         brlid r15, f_put
         nop
         addik r1, r1, 20
-        imm s_117@h
-        addik r3, r0, s_117@l
+        imm s_155@h
+        addik r3, r0, s_155@l
         addik r1, r1, -4
         swi r3, r1, 0
-        imm s_113@h
-        addik r3, r0, s_113@l
+        imm s_151@h
+        addik r3, r0, s_151@l
         addik r1, r1, -4
         swi r3, r1, 0
-        imm s_118@h
-        addik r3, r0, s_118@l
+        imm s_156@h
+        addik r3, r0, s_156@l
         addik r1, r1, -4
         swi r3, r1, 0
         addik r3, r0, 0
@@ -8691,16 +12336,16 @@ f_main:
         brlid r15, f_put
         nop
         addik r1, r1, 20
-        imm s_119@h
-        addik r3, r0, s_119@l
+        imm s_157@h
+        addik r3, r0, s_157@l
         addik r1, r1, -4
         swi r3, r1, 0
-        imm s_113@h
-        addik r3, r0, s_113@l
+        imm s_151@h
+        addik r3, r0, s_151@l
         addik r1, r1, -4
         swi r3, r1, 0
-        imm s_120@h
-        addik r3, r0, s_120@l
+        imm s_158@h
+        addik r3, r0, s_158@l
         addik r1, r1, -4
         swi r3, r1, 0
         addik r3, r0, 0
@@ -8714,16 +12359,16 @@ f_main:
         brlid r15, f_put
         nop
         addik r1, r1, 20
-        imm s_121@h
-        addik r3, r0, s_121@l
+        imm s_159@h
+        addik r3, r0, s_159@l
         addik r1, r1, -4
         swi r3, r1, 0
-        imm s_113@h
-        addik r3, r0, s_113@l
+        imm s_151@h
+        addik r3, r0, s_151@l
         addik r1, r1, -4
         swi r3, r1, 0
-        imm s_122@h
-        addik r3, r0, s_122@l
+        imm s_160@h
+        addik r3, r0, s_160@l
         addik r1, r1, -4
         swi r3, r1, 0
         addik r3, r0, 0
@@ -8737,16 +12382,16 @@ f_main:
         brlid r15, f_put
         nop
         addik r1, r1, 20
-        imm s_123@h
-        addik r3, r0, s_123@l
+        imm s_161@h
+        addik r3, r0, s_161@l
         addik r1, r1, -4
         swi r3, r1, 0
-        imm s_113@h
-        addik r3, r0, s_113@l
+        imm s_151@h
+        addik r3, r0, s_151@l
         addik r1, r1, -4
         swi r3, r1, 0
-        imm s_124@h
-        addik r3, r0, s_124@l
+        imm s_162@h
+        addik r3, r0, s_162@l
         addik r1, r1, -4
         swi r3, r1, 0
         addik r3, r0, 0
@@ -8760,16 +12405,16 @@ f_main:
         brlid r15, f_put
         nop
         addik r1, r1, 20
-        imm s_125@h
-        addik r3, r0, s_125@l
+        imm s_163@h
+        addik r3, r0, s_163@l
         addik r1, r1, -4
         swi r3, r1, 0
-        imm s_113@h
-        addik r3, r0, s_113@l
+        imm s_151@h
+        addik r3, r0, s_151@l
         addik r1, r1, -4
         swi r3, r1, 0
-        imm s_126@h
-        addik r3, r0, s_126@l
+        imm s_164@h
+        addik r3, r0, s_164@l
         addik r1, r1, -4
         swi r3, r1, 0
         addik r3, r0, 0
@@ -8783,16 +12428,16 @@ f_main:
         brlid r15, f_put
         nop
         addik r1, r1, 20
-        imm s_72@h
-        addik r3, r0, s_72@l
+        imm s_109@h
+        addik r3, r0, s_109@l
         addik r1, r1, -4
         swi r3, r1, 0
-        imm s_113@h
-        addik r3, r0, s_113@l
+        imm s_151@h
+        addik r3, r0, s_151@l
         addik r1, r1, -4
         swi r3, r1, 0
-        imm s_127@h
-        addik r3, r0, s_127@l
+        imm s_165@h
+        addik r3, r0, s_165@l
         addik r1, r1, -4
         swi r3, r1, 0
         addik r3, r0, 0
@@ -8821,8 +12466,8 @@ f_main:
         brlid r15, f_tm_start
         nop
         addik r1, r1, 8
-        imm s_128@h
-        addik r3, r0, s_128@l
+        imm s_166@h
+        addik r3, r0, s_166@l
         addik r1, r1, -4
         swi r3, r1, 0
         imm f_puts@h
@@ -8837,8 +12482,8 @@ f_main:
         brlid r15, f_say
         nop
         addik r1, r1, 4
-        imm s_129@h
-        addik r3, r0, s_129@l
+        imm s_167@h
+        addik r3, r0, s_167@l
         addik r1, r1, -4
         swi r3, r1, 0
         imm f_puts@h
@@ -8854,16 +12499,16 @@ f_main:
         brlid r15, f_putn
         nop
         addik r1, r1, 4
-        imm s_130@h
-        addik r3, r0, s_130@l
+        imm s_168@h
+        addik r3, r0, s_168@l
         addik r1, r1, -4
         swi r3, r1, 0
         imm f_say@h
         brlid r15, f_say
         nop
         addik r1, r1, 4
-        imm s_131@h
-        addik r3, r0, s_131@l
+        imm s_169@h
+        addik r3, r0, s_169@l
         addik r1, r1, -4
         swi r3, r1, 0
         imm f_puts@h
@@ -8879,8 +12524,8 @@ f_main:
         brlid r15, f_putn
         nop
         addik r1, r1, 4
-        imm s_132@h
-        addik r3, r0, s_132@l
+        imm s_170@h
+        addik r3, r0, s_170@l
         addik r1, r1, -4
         swi r3, r1, 0
         imm f_say@h
@@ -8890,9 +12535,9 @@ f_main:
         imm f_selftest@h
         brlid r15, f_selftest
         nop
-L333:
-        imm s_133@h
-        addik r3, r0, s_133@l
+L479:
+        imm s_171@h
+        addik r3, r0, s_171@l
         addik r1, r1, -4
         swi r3, r1, 0
         imm f_puts@h
@@ -8914,16 +12559,16 @@ L333:
         addik r3, r0, 1
         beqi r5, . + 8
         addik r3, r0, 0
-        imm L335@h
-        beqi r3, L335
-        imm L334@h
-        bri L334
-L335:
-        imm L333@h
-        bri L333
-L334:
-        imm s_134@h
-        addik r3, r0, s_134@l
+        imm L481@h
+        beqi r3, L481
+        imm L480@h
+        bri L480
+L481:
+        imm L479@h
+        bri L479
+L480:
+        imm s_172@h
+        addik r3, r0, s_172@l
         addik r1, r1, -4
         swi r3, r1, 0
         imm f_say@h
@@ -8998,226 +12643,302 @@ s_22:
 s_23:
         .ascii "  the banks do not add up to the memory taken."; .byte 0
 s_24:
-        .ascii ": an object with no socket (show it, or read its meta)."; .byte 0
+        .ascii "constant"; .byte 0
 s_25:
-        .ascii "Hello from an object of NinuxOS on "; .byte 0
+        .ascii "input"; .byte 0
 s_26:
-        .ascii "Primes below 100:"; .byte 0
+        .ascii "and"; .byte 0
 s_27:
-        .ascii "Fibonacci:"; .byte 0
+        .ascii "or"; .byte 0
 s_28:
-        .ascii "1 + 2 + ... + 100 = "; .byte 0
+        .ascii "xor"; .byte 0
 s_29:
-        .ascii "Ten discs of Hanoi moved in "; .byte 0
+        .ascii "not"; .byte 0
 s_30:
-        .ascii " moves."; .byte 0
+        .ascii "add"; .byte 0
 s_31:
-        .ascii "functional objects"; .byte 0
+        .ascii "sub"; .byte 0
 s_32:
-        .ascii "Its letters in order: ["; .byte 0
+        .ascii "less"; .byte 0
 s_33:
-        .ascii "]"; .byte 0
+        .ascii "choose"; .byte 0
 s_34:
-        .ascii "A word of this machine: "; .byte 0
+        .ascii "latch"; .byte 0
 s_35:
-        .ascii " bits. 7 * -6 = "; .byte 0
+        .ascii "row and"; .byte 0
 s_36:
-        .ascii ", 1 << 12 = "; .byte 0
+        .ascii "row or"; .byte 0
 s_37:
-        .ascii ", 30000 >> 3 = "; .byte 0
+        .ascii "row xor"; .byte 0
 s_38:
-        .ascii ", 30000 // 7 = "; .byte 0
+        .ascii "row not"; .byte 0
 s_39:
-        .ascii ", 30000 % 7 = "; .byte 0
+        .ascii "?"; .byte 0
 s_40:
-        .ascii ", 12 ^ 7 = "; .byte 0
-s_41:
-        .ascii ", ~12 = "; .byte 0
-s_42:
-        .ascii "This machine runs code only from where nothing can be written: no object can come later."; .byte 0
-s_43:
-        .ascii "Trainman has no bank to give now."; .byte 0
-s_44:
-        .ascii "An object that comes now is to lie at "; .byte 0
-s_45:
-        .ascii "; "; .byte 0
-s_46:
-        .ascii " bytes are free."; .byte 0
-s_47:
-        .ascii "Send the object: two hex letters a byte, a full stop after the last."; .byte 0
-s_48:
-        .ascii "That was too short to be an object."; .byte 0
-s_49:
-        .ascii "Not taken: not an object made for this machine and the bank Trainman has for it (ask `room`), or the cabinet is full."; .byte 0
-s_50:
-        .ascii "Taken into the cabinet: "; .byte 0
-s_51:
-        .ascii ", "; .byte 0
-s_52:
-        .ascii " bytes."; .byte 0
-s_53:
-        .ascii "No such object in the cabinet."; .byte 0
-s_54:
-        .ascii "That object is part of the seed itself: it does not leave."; .byte 0
-s_55:
-        .ascii "Gone from the cabinet; its bank is nobody's again."; .byte 0
-s_56:
-        .ascii "Trainman has no memory to give on this machine."; .byte 0
-s_57:
-        .ascii "Three banks given: two to owner 7, one to owner 8."; .byte 0
-s_58:
-        .ascii "An address inside the second is owner "; .byte 0
-s_59:
-        .ascii "'s. The third is handed over: now owner "; .byte 0
-s_60:
-        .ascii "'s."; .byte 0
-s_61:
-        .ascii "Owner 7 asks for all there is: "; .byte 0
-s_62:
-        .ascii "refused - a passenger gets a share of what is left, not all."; .byte 0
-s_63:
-        .ascii "GIVEN - that is wrong."; .byte 0
-s_64:
-        .ascii "The call of owner 7 ends: "; .byte 0
-s_65:
-        .ascii " bank comes back."; .byte 0
-s_66:
-        .ascii "Now owner 7 writes past the end of his bank, and somebody writes into memory nobody has:"; .byte 0
-s_67:
-        .ascii " faults found."; .byte 0
-s_68:
-        .ascii "Set right, and owners 7 and 9 leave: "; .byte 0
-s_69:
-        .ascii " faults. The row now:"; .byte 0
-s_70:
         .ascii "  "; .byte 0
+s_41:
+        .ascii " of "; .byte 0
+s_42:
+        .ascii " and "; .byte 0
+s_43:
+        .ascii " = "; .byte 0
+s_44:
+        .ascii ": an object with no socket (show it, or read its meta)."; .byte 0
+s_45:
+        .ascii "Hello from an object of NinuxOS on "; .byte 0
+s_46:
+        .ascii "Primes below 100:"; .byte 0
+s_47:
+        .ascii "Fibonacci:"; .byte 0
+s_48:
+        .ascii "1 + 2 + ... + 100 = "; .byte 0
+s_49:
+        .ascii "Ten discs of Hanoi moved in "; .byte 0
+s_50:
+        .ascii " moves."; .byte 0
+s_51:
+        .ascii "functional objects"; .byte 0
+s_52:
+        .ascii "Its letters in order: ["; .byte 0
+s_53:
+        .ascii "]"; .byte 0
+s_54:
+        .ascii "A word of this machine: "; .byte 0
+s_55:
+        .ascii " bits. 7 * -6 = "; .byte 0
+s_56:
+        .ascii ", 1 << 12 = "; .byte 0
+s_57:
+        .ascii ", 30000 >> 3 = "; .byte 0
+s_58:
+        .ascii ", 30000 // 7 = "; .byte 0
+s_59:
+        .ascii ", 30000 % 7 = "; .byte 0
+s_60:
+        .ascii ", 12 ^ 7 = "; .byte 0
+s_61:
+        .ascii ", ~12 = "; .byte 0
+s_62:
+        .ascii "This machine runs code only from where nothing can be written: no object can come later."; .byte 0
+s_63:
+        .ascii "Trainman has no bank to give now."; .byte 0
+s_64:
+        .ascii "An object that comes now is to lie at "; .byte 0
+s_65:
+        .ascii "; "; .byte 0
+s_66:
+        .ascii " bytes are free."; .byte 0
+s_67:
+        .ascii "Send the object: two hex letters a byte, a full stop after the last."; .byte 0
+s_68:
+        .ascii "That was too short to be an object."; .byte 0
+s_69:
+        .ascii "Not taken: not an object made for this machine and the bank Trainman has for it (ask `room`), or the cabinet is full."; .byte 0
+s_70:
+        .ascii "Taken into the cabinet: "; .byte 0
 s_71:
-        .ascii "Self-test: every program of the cabinet is called."; .byte 0
+        .ascii ", "; .byte 0
 s_72:
-        .ascii "echo"; .byte 0
+        .ascii " bytes."; .byte 0
 s_73:
-        .byte 0
+        .ascii "No such object in the cabinet."; .byte 0
 s_74:
-        .ascii "help"; .byte 0
+        .ascii "That object is part of the seed itself: it does not leave."; .byte 0
 s_75:
-        .ascii "list            the objects of the cabinet"; .byte 0
+        .ascii "Gone from the cabinet; its bank is nobody's again."; .byte 0
 s_76:
-        .ascii "show NAME       the DATA of an object, if it is a text"; .byte 0
+        .ascii "Trainman has no memory to give on this machine."; .byte 0
 s_77:
-        .ascii "meta NAME       its META"; .byte 0
+        .ascii "Three banks given: two to owner 7, one to owner 8."; .byte 0
 s_78:
-        .ascii "NAME [text]     the object called through its socket (also: run NAME)"; .byte 0
+        .ascii "An address inside the second is owner "; .byte 0
 s_79:
-        .ascii "selftest        every program called"; .byte 0
+        .ascii "'s. The third is handed over: now owner "; .byte 0
 s_80:
-        .ascii "room            where an object that comes later is to lie"; .byte 0
+        .ascii "'s."; .byte 0
 s_81:
-        .ascii "load            an object taken from the serial line into the cabinet"; .byte 0
+        .ascii "Owner 7 asks for all there is: "; .byte 0
 s_82:
-        .ascii "drop NAME       an object that came later leaves; its bank is given back"; .byte 0
+        .ascii "refused - a passenger gets a share of what is left, not all."; .byte 0
 s_83:
-        .ascii "banks           the whole memory, bank by bank: whose, what, until when"; .byte 0
+        .ascii "GIVEN - that is wrong."; .byte 0
 s_84:
-        .ascii "check           every bank looked at: heads, ends, and what nobody has"; .byte 0
+        .ascii "The call of owner 7 ends: "; .byte 0
 s_85:
-        .ascii "trainman        the conductor tried"; .byte 0
+        .ascii " bank comes back."; .byte 0
 s_86:
-        .ascii "off             the machine stops"; .byte 0
+        .ascii "Now owner 7 writes past the end of his bank, and somebody writes into memory nobody has:"; .byte 0
 s_87:
-        .ascii "list"; .byte 0
+        .ascii " faults found."; .byte 0
 s_88:
-        .ascii "selftest"; .byte 0
+        .ascii "Set right, and owners 7 and 9 leave: "; .byte 0
 s_89:
-        .ascii "off"; .byte 0
+        .ascii " faults. The row now:"; .byte 0
 s_90:
-        .ascii "room"; .byte 0
+        .ascii "Vatman has no memory to drive in on this machine."; .byte 0
 s_91:
-        .ascii "load"; .byte 0
+        .ascii "A full adder written as a circuit - three inputs, five gates:"; .byte 0
 s_92:
-        .ascii "drop"; .byte 0
+        .ascii "1 + 1 + 1: sum "; .byte 0
 s_93:
-        .ascii "banks"; .byte 0
+        .ascii ", carry "; .byte 0
 s_94:
-        .ascii "check"; .byte 0
+        .ascii "The same circuit with words in its inputs is as many adders as a word has bits: 12 and 10 give sums "; .byte 0
 s_95:
-        .ascii " faults in the row of banks."; .byte 0
+        .ascii ", carries "; .byte 0
 s_96:
-        .ascii "trainman"; .byte 0
+        .ascii "A latch and an adder in a loop, driven ten ticks, count by 3: "; .byte 0
 s_97:
-        .ascii "show"; .byte 0
+        .ascii "Two rows of memory XORed into a third where they lie, by one element: "; .byte 0
 s_98:
-        .ascii "meta"; .byte 0
+        .ascii " of 8 words right; the first is "; .byte 0
 s_99:
-        .ascii "name:"; .byte 0
+        .ascii ", the last "; .byte 0
 s_100:
-        .ascii "  type:"; .byte 0
+        .ascii "Three circuits that must not run:"; .byte 0
 s_101:
-        .ascii "  what:"; .byte 0
+        .ascii "  a link that points past the row: "; .byte 0
 s_102:
-        .ascii "That object has no text as DATA (it is a program: type its name)."; .byte 0
+        .ascii "refused."; .byte 0
 s_103:
-        .ascii "run"; .byte 0
+        .ascii "DRIVEN - that is wrong."; .byte 0
 s_104:
-        .ascii "Not a word of the shell and not an object of the cabinet ('help' lists the words)."; .byte 0
+        .ascii "  a loop that goes through no latch: "; .byte 0
 s_105:
-        .ascii "readme"; .byte 0
+        .ascii "  a row that is another owner's bank: "; .byte 0
 s_106:
-        .ascii "text"; .byte 0
+        .ascii "Owners 7 and 8 leave; the conductor finds "; .byte 0
 s_107:
-        .ascii "what this is"; .byte 0
+        .ascii " faults in the row of banks."; .byte 0
 s_108:
-        .ascii "The seed of NinuxOS: a cabinet of objects and a shell, from one source, on this machine."; .byte 0
+        .ascii "Self-test: every program of the cabinet is called."; .byte 0
 s_109:
-        .ascii "rules"; .byte 0
+        .ascii "echo"; .byte 0
 s_110:
-        .ascii "the rules of the system"; .byte 0
+        .byte 0
 s_111:
-        .ascii "Objects, not files. Open by presumption. Nothing between the user and what the machine can do."; .byte 0
+        .ascii "help"; .byte 0
 s_112:
-        .ascii "hello"; .byte 0
+        .ascii "list            the objects of the cabinet"; .byte 0
 s_113:
-        .ascii "app"; .byte 0
+        .ascii "show NAME       the DATA of an object, if it is a text"; .byte 0
 s_114:
-        .ascii "a greeting"; .byte 0
+        .ascii "meta NAME       its META"; .byte 0
 s_115:
-        .ascii "primes"; .byte 0
+        .ascii "NAME [text]     the object called through its socket (also: run NAME)"; .byte 0
 s_116:
-        .ascii "the primes below 100"; .byte 0
+        .ascii "selftest        every program called"; .byte 0
 s_117:
-        .ascii "fib"; .byte 0
+        .ascii "room            where an object that comes later is to lie"; .byte 0
 s_118:
-        .ascii "23 numbers of Fibonacci"; .byte 0
+        .ascii "load            an object taken from the serial line into the cabinet"; .byte 0
 s_119:
-        .ascii "total"; .byte 0
+        .ascii "drop NAME       an object that came later leaves; its bank is given back"; .byte 0
 s_120:
-        .ascii "1 + 2 + ... + 100"; .byte 0
+        .ascii "banks           the whole memory, bank by bank: whose, what, until when"; .byte 0
 s_121:
-        .ascii "hanoi"; .byte 0
+        .ascii "check           every bank looked at: heads, ends, and what nobody has"; .byte 0
 s_122:
-        .ascii "ten discs moved, the moves counted"; .byte 0
+        .ascii "trainman        the conductor tried"; .byte 0
 s_123:
-        .ascii "sort"; .byte 0
+        .ascii "vatman          the driver of circuits in memory tried"; .byte 0
 s_124:
-        .ascii "the letters of a text put in order"; .byte 0
+        .ascii "off             the machine stops"; .byte 0
 s_125:
-        .ascii "bits"; .byte 0
+        .ascii "list"; .byte 0
 s_126:
-        .ascii "the word of this machine and its arithmetic"; .byte 0
+        .ascii "selftest"; .byte 0
 s_127:
-        .ascii "what was typed, said back"; .byte 0
+        .ascii "off"; .byte 0
 s_128:
-        .ascii "NinuxOS seed 0.3 - Functional Objects (DATA + META + SOCKETS) on "; .byte 0
+        .ascii "room"; .byte 0
 s_129:
-        .ascii "Cabinet: "; .byte 0
+        .ascii "load"; .byte 0
 s_130:
-        .ascii " objects. Type 'help'."; .byte 0
+        .ascii "drop"; .byte 0
 s_131:
-        .ascii "Trainman holds "; .byte 0
+        .ascii "banks"; .byte 0
 s_132:
-        .ascii " bytes of memory: every one of them lies in a bank."; .byte 0
+        .ascii "check"; .byte 0
 s_133:
-        .ascii "ninux> "; .byte 0
+        .ascii "trainman"; .byte 0
 s_134:
+        .ascii "vatman"; .byte 0
+s_135:
+        .ascii "show"; .byte 0
+s_136:
+        .ascii "meta"; .byte 0
+s_137:
+        .ascii "name:"; .byte 0
+s_138:
+        .ascii "  type:"; .byte 0
+s_139:
+        .ascii "  what:"; .byte 0
+s_140:
+        .ascii "That object has no text as DATA (it is a program: type its name)."; .byte 0
+s_141:
+        .ascii "run"; .byte 0
+s_142:
+        .ascii "Not a word of the shell and not an object of the cabinet ('help' lists the words)."; .byte 0
+s_143:
+        .ascii "readme"; .byte 0
+s_144:
+        .ascii "text"; .byte 0
+s_145:
+        .ascii "what this is"; .byte 0
+s_146:
+        .ascii "The seed of NinuxOS: a cabinet of objects and a shell, from one source, on this machine."; .byte 0
+s_147:
+        .ascii "rules"; .byte 0
+s_148:
+        .ascii "the rules of the system"; .byte 0
+s_149:
+        .ascii "Objects, not files. Open by presumption. Nothing between the user and what the machine can do."; .byte 0
+s_150:
+        .ascii "hello"; .byte 0
+s_151:
+        .ascii "app"; .byte 0
+s_152:
+        .ascii "a greeting"; .byte 0
+s_153:
+        .ascii "primes"; .byte 0
+s_154:
+        .ascii "the primes below 100"; .byte 0
+s_155:
+        .ascii "fib"; .byte 0
+s_156:
+        .ascii "23 numbers of Fibonacci"; .byte 0
+s_157:
+        .ascii "total"; .byte 0
+s_158:
+        .ascii "1 + 2 + ... + 100"; .byte 0
+s_159:
+        .ascii "hanoi"; .byte 0
+s_160:
+        .ascii "ten discs moved, the moves counted"; .byte 0
+s_161:
+        .ascii "sort"; .byte 0
+s_162:
+        .ascii "the letters of a text put in order"; .byte 0
+s_163:
+        .ascii "bits"; .byte 0
+s_164:
+        .ascii "the word of this machine and its arithmetic"; .byte 0
+s_165:
+        .ascii "what was typed, said back"; .byte 0
+s_166:
+        .ascii "NinuxOS seed 0.4 - Functional Objects (DATA + META + SOCKETS) on "; .byte 0
+s_167:
+        .ascii "Cabinet: "; .byte 0
+s_168:
+        .ascii " objects. Type 'help'."; .byte 0
+s_169:
+        .ascii "Trainman holds "; .byte 0
+s_170:
+        .ascii " bytes of memory: every one of them lies in a bank."; .byte 0
+s_171:
+        .ascii "ninux> "; .byte 0
+s_172:
         .ascii "The machine stops."; .byte 0
         .balign 8
 load_end:
@@ -9231,6 +12952,7 @@ b_HEADBUF: .skip 80
 g_TM_FROM: .skip 8
 g_TM_BYTES: .skip 8
 g_TM_FAULTS: .skip 8
+g_VT_REFUSED: .skip 8
 g_COUNT: .skip 8
 g_MOVES: .skip 8
 g_OWNER: .skip 8

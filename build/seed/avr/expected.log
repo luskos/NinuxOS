@@ -1,5 +1,5 @@
 
-NinuxOS seed 0.3 - Functional Objects (DATA + META + SOCKETS) on AVR (ATmega2560)
+NinuxOS seed 0.4 - Functional Objects (DATA + META + SOCKETS) on AVR (ATmega2560)
 Cabinet: 10 objects. Type 'help'.
 Trainman holds 0 bytes of memory: every one of them lies in a bank.
 Self-test: every program of the cabinet is called.
@@ -22,6 +22,7 @@ drop NAME       an object that came later leaves; its bank is given back
 banks           the whole memory, bank by bank: whose, what, until when
 check           every bank looked at: heads, ends, and what nobody has
 trainman        the conductor tried
+vatman          the driver of circuits in memory tried
 off             the machine stops
 ninux> list
   readme    text  what this is
@@ -53,6 +54,8 @@ ninux> bits
 A word of this machine: 16 bits. 7 * -6 = -42, 1 << 12 = 4096, 30000 >> 3 = 3750, 30000 // 7 = 4285, 30000 % 7 = 5, 12 ^ 7 = 11, ~12 = -13.
 ninux> trainman
 Trainman has no memory to give on this machine.
+ninux> vatman
+Vatman has no memory to drive in on this machine.
 ninux> banks
   Trainman has no memory to give on this machine.
 ninux> check

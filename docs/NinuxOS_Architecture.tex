@@ -1,4 +1,4 @@
-% NinuxOS_Architecture.tex - the system and the files of the project, as of v3.1.04.
+% NinuxOS_Architecture.tex - the system and the files of the project, as of v3.1.05.
 % Written anew on 10 October 2026 from the running system and its disk image; the old
 % document was lost with the disk.   pdflatex NinuxOS_Architecture.tex  (twice, for the contents)
 \documentclass[11pt,a4paper]{article}
@@ -16,7 +16,7 @@
 \setlist{itemsep=2pt,topsep=4pt}
 
 \title{NinuxOS\\[4pt]\large Architecture of the system and of the project\\[2pt]
-\normalsize project version 3.1.04 \quad (the system on the disk: the v2.9.59 kernel)}
+\normalsize project version 3.1.05 \quad (the system on the disk: the v2.9.59 kernel)}
 \author{}
 \date{10 October 2026}
 
@@ -1288,6 +1288,17 @@ The file is Python as well, so \file{pyton/test.py} runs its example by both and
 
 Since v3.1.04 the reader of AML (\cmd{acpi devices}) is entry 21 of the suit \texttt{k\_tools}, not a part of the
 kernel: the kernel has 480 sectors on the disk and words of the shell are moved out of it as room is needed.
+
+\subsection{Vatman: circuits in memory (v3.1.05)}\label{sec:vatman}
+
+\file{kernel/seed/Vatman.asmo} stands beside Trainman in the seed. A circuit is a bank that holds
+a mark, a count and a row of elements of five words: what the element does, two links (numbers of
+other elements), its nest (the value it holds) and what a latch takes at the end of a tick.
+\texttt{vt\_run} first reads the circuit through (\texttt{vt\_check}: kinds, links, no loop but
+through a latch, rows that are banks of the same owner) and then walks the row once for every
+tick, doing each element's work and writing the result into its nest. The elements of the kinds
+11 to 14 work whole banks of data, a word at a time, where they lie. The words \cmd{parts} and
+\cmd{acpi devices} are entries 22 and 21 of the suit \texttt{k\_tools} since v3.1.05 and v3.1.04.
 
 \section{What is not known yet}\label{sec:open}
 

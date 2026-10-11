@@ -3427,13 +3427,2285 @@ L137:
         move.l %a0, %a5
         lea 8(%a7), %a7
         jmp (%a5)
+f_vt_at:
+        lea -8(%a7), %a7
+        move.l %a5, %a0
+        move.l %a0, 4(%a7)
+        move.l %a6, 0(%a7)
+        move.l %a7, %a6
+        move.l 12(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #3, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        move.l 8(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #5, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        muls.l %d1, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        add.l %d1, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #4, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        muls.l %d1, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        add.l %d1, %d0
+        move.l %a6, %a7
+        move.l 0(%a7), %a6
+        move.l 4(%a7), %a0
+        move.l %a0, %a5
+        lea 8(%a7), %a7
+        jmp (%a5)
+        moveq #0, %d0
+        move.l %a6, %a7
+        move.l 0(%a7), %a6
+        move.l 4(%a7), %a0
+        move.l %a0, %a5
+        lea 8(%a7), %a7
+        jmp (%a5)
+f_vt_new:
+        lea -8(%a7), %a7
+        move.l %a5, %a0
+        move.l %a0, 4(%a7)
+        move.l %a6, 0(%a7)
+        move.l %a7, %a6
+        lea -4(%a7), %a7
+        move.l 12(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #3, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        move.l 8(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #5, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        muls.l %d1, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        add.l %d1, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #4, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        muls.l %d1, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #2, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #3, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #0, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_tm_give
+        lea 20(%a7), %a7
+        move.l %d0, -4(%a6)
+        move.l -4(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #0, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        cmp.l %d0, %d1
+        seq %d0
+        andi.l #1, %d0
+        tst.l %d0
+        beq.l L139
+        moveq #0, %d0
+        move.l %a6, %a7
+        move.l 0(%a7), %a6
+        move.l 4(%a7), %a0
+        move.l %a0, %a5
+        lea 8(%a7), %a7
+        jmp (%a5)
+L139:
+        move.l -4(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        move.l #0x7b56, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        movea.l %d1, %a1
+        move.l %d0, 0(%a1)
+        move.l -4(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #4, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        add.l %d1, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        move.l 8(%a6), %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        movea.l %d1, %a1
+        move.l %d0, 0(%a1)
+        move.l -4(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #8, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        add.l %d1, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #0, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        movea.l %d1, %a1
+        move.l %d0, 0(%a1)
+        move.l -4(%a6), %d0
+        move.l %a6, %a7
+        move.l 0(%a7), %a6
+        move.l 4(%a7), %a0
+        move.l %a0, %a5
+        lea 8(%a7), %a7
+        jmp (%a5)
+        moveq #0, %d0
+        move.l %a6, %a7
+        move.l 0(%a7), %a6
+        move.l 4(%a7), %a0
+        move.l %a0, %a5
+        lea 8(%a7), %a7
+        jmp (%a5)
+f_vt_set:
+        lea -8(%a7), %a7
+        move.l %a5, %a0
+        move.l %a0, 4(%a7)
+        move.l %a6, 0(%a7)
+        move.l %a7, %a6
+        lea -4(%a7), %a7
+        move.l 24(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        move.l 20(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_vt_at
+        lea 8(%a7), %a7
+        move.l %d0, -4(%a6)
+        move.l -4(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        move.l 16(%a6), %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        movea.l %d1, %a1
+        move.l %d0, 0(%a1)
+        move.l -4(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #4, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        add.l %d1, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        move.l 12(%a6), %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        movea.l %d1, %a1
+        move.l %d0, 0(%a1)
+        move.l -4(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #8, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        add.l %d1, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        move.l 8(%a6), %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        movea.l %d1, %a1
+        move.l %d0, 0(%a1)
+        move.l 20(%a6), %d0
+        move.l %a6, %a7
+        move.l 0(%a7), %a6
+        move.l 4(%a7), %a0
+        move.l %a0, %a5
+        lea 8(%a7), %a7
+        jmp (%a5)
+        moveq #0, %d0
+        move.l %a6, %a7
+        move.l 0(%a7), %a6
+        move.l 4(%a7), %a0
+        move.l %a0, %a5
+        lea 8(%a7), %a7
+        jmp (%a5)
+f_vt_put:
+        lea -8(%a7), %a7
+        move.l %a5, %a0
+        move.l %a0, 4(%a7)
+        move.l %a6, 0(%a7)
+        move.l %a7, %a6
+        move.l 16(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        move.l 12(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_vt_at
+        lea 8(%a7), %a7
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #12, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        add.l %d1, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        move.l 8(%a6), %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        movea.l %d1, %a1
+        move.l %d0, 0(%a1)
+        moveq #0, %d0
+        move.l %a6, %a7
+        move.l 0(%a7), %a6
+        move.l 4(%a7), %a0
+        move.l %a0, %a5
+        lea 8(%a7), %a7
+        jmp (%a5)
+        moveq #0, %d0
+        move.l %a6, %a7
+        move.l 0(%a7), %a6
+        move.l 4(%a7), %a0
+        move.l %a0, %a5
+        lea 8(%a7), %a7
+        jmp (%a5)
+f_vt_get:
+        lea -8(%a7), %a7
+        move.l %a5, %a0
+        move.l %a0, 4(%a7)
+        move.l %a6, 0(%a7)
+        move.l %a7, %a6
+        move.l 12(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        move.l 8(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_vt_at
+        lea 8(%a7), %a7
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #12, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        add.l %d1, %d0
+        movea.l %d0, %a1
+        move.l 0(%a1), %d0
+        move.l %a6, %a7
+        move.l 0(%a7), %a6
+        move.l 4(%a7), %a0
+        move.l %a0, %a5
+        lea 8(%a7), %a7
+        jmp (%a5)
+        moveq #0, %d0
+        move.l %a6, %a7
+        move.l 0(%a7), %a6
+        move.l 4(%a7), %a0
+        move.l %a0, %a5
+        lea 8(%a7), %a7
+        jmp (%a5)
+f_vt_row:
+        lea -8(%a7), %a7
+        move.l %a5, %a0
+        move.l %a0, 4(%a7)
+        move.l %a6, 0(%a7)
+        move.l %a7, %a6
+        lea -8(%a7), %a7
+        move.l 16(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        move.l 12(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_vt_get
+        lea 8(%a7), %a7
+        move.l %d0, -4(%a6)
+        move.l -4(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #0, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        cmp.l %d0, %d1
+        seq %d0
+        andi.l #1, %d0
+        tst.l %d0
+        bne.l L143
+        move.l -4(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_tm_whose
+        lea 4(%a7), %a7
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        move.l 8(%a6), %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        cmp.l %d0, %d1
+        sne %d0
+        andi.l #1, %d0
+L143:
+        tst.l %d0
+        beq.l L141
+        moveq #0, %d0
+        move.l %a6, %a7
+        move.l 0(%a7), %a6
+        move.l 4(%a7), %a0
+        move.l %a0, %a5
+        lea 8(%a7), %a7
+        jmp (%a5)
+L141:
+        move.l -4(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_tm_find
+        lea 4(%a7), %a7
+        move.l %d0, -8(%a6)
+        move.l -8(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #0, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        cmp.l %d0, %d1
+        seq %d0
+        andi.l #1, %d0
+        tst.l %d0
+        bne.l L146
+        move.l -8(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_tm_inside
+        lea 4(%a7), %a7
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        move.l -4(%a6), %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        cmp.l %d0, %d1
+        sne %d0
+        andi.l #1, %d0
+L146:
+        tst.l %d0
+        beq.l L144
+        moveq #0, %d0
+        move.l %a6, %a7
+        move.l 0(%a7), %a6
+        move.l 4(%a7), %a0
+        move.l %a0, %a5
+        lea 8(%a7), %a7
+        jmp (%a5)
+L144:
+        move.l -8(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_tm_holds
+        lea 4(%a7), %a7
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #4, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        divs.l %d0, %d1
+        move.l %d1, %d0
+        move.l %a6, %a7
+        move.l 0(%a7), %a6
+        move.l 4(%a7), %a0
+        move.l %a0, %a5
+        lea 8(%a7), %a7
+        jmp (%a5)
+        moveq #0, %d0
+        move.l %a6, %a7
+        move.l 0(%a7), %a6
+        move.l 4(%a7), %a0
+        move.l %a0, %a5
+        lea 8(%a7), %a7
+        jmp (%a5)
+f_vt_check:
+        lea -8(%a7), %a7
+        move.l %a5, %a0
+        move.l %a0, 4(%a7)
+        move.l %a6, 0(%a7)
+        move.l %a7, %a6
+        lea -40(%a7), %a7
+        move.l 8(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_tm_whose
+        lea 4(%a7), %a7
+        move.l %d0, -4(%a6)
+        move.l 8(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_tm_find
+        lea 4(%a7), %a7
+        move.l %d0, -8(%a6)
+        move.l -4(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #1, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        cmp.l %d0, %d1
+        slt %d0
+        andi.l #1, %d0
+        tst.l %d0
+        bne.l L149
+        move.l -8(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #0, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        cmp.l %d0, %d1
+        seq %d0
+        andi.l #1, %d0
+        tst.l %d0
+        bne.l L149
+        move.l -8(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_tm_inside
+        lea 4(%a7), %a7
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        move.l 8(%a6), %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        cmp.l %d0, %d1
+        sne %d0
+        andi.l #1, %d0
+        tst.l %d0
+        bne.l L149
+        move.l 8(%a6), %d0
+        movea.l %d0, %a1
+        move.l 0(%a1), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        move.l #0x7b56, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        cmp.l %d0, %d1
+        sne %d0
+        andi.l #1, %d0
+L149:
+        tst.l %d0
+        beq.l L147
+        moveq #-1, %d0
+        move.l %a6, %a7
+        move.l 0(%a7), %a6
+        move.l 4(%a7), %a0
+        move.l %a0, %a5
+        lea 8(%a7), %a7
+        jmp (%a5)
+L147:
+        move.l 8(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #4, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        add.l %d1, %d0
+        movea.l %d0, %a1
+        move.l 0(%a1), %d0
+        move.l %d0, -12(%a6)
+        move.l -12(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #1, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        cmp.l %d0, %d1
+        slt %d0
+        andi.l #1, %d0
+        tst.l %d0
+        bne.l L152
+        moveq #3, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        move.l -12(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #5, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        muls.l %d1, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        add.l %d1, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #4, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        muls.l %d1, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        move.l -8(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_tm_holds
+        lea 4(%a7), %a7
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        cmp.l %d0, %d1
+        sgt %d0
+        andi.l #1, %d0
+L152:
+        tst.l %d0
+        beq.l L150
+        moveq #-1, %d0
+        move.l %a6, %a7
+        move.l 0(%a7), %a6
+        move.l 4(%a7), %a0
+        move.l %a0, %a5
+        lea 8(%a7), %a7
+        jmp (%a5)
+L150:
+        moveq #0, %d0
+        move.l %d0, -16(%a6)
+        move.l -12(%a6), %d0
+        move.l %d0, -40(%a6)
+L153:
+        move.l -16(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        move.l -40(%a6), %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        cmp.l %d0, %d1
+        slt %d0
+        andi.l #1, %d0
+        tst.l %d0
+        beq.l L155
+        move.l 8(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        move.l -16(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_vt_at
+        lea 8(%a7), %a7
+        move.l %d0, -20(%a6)
+        move.l -20(%a6), %d0
+        movea.l %d0, %a1
+        move.l 0(%a1), %d0
+        move.l %d0, -24(%a6)
+        move.l -20(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #4, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        add.l %d1, %d0
+        movea.l %d0, %a1
+        move.l 0(%a1), %d0
+        move.l %d0, -28(%a6)
+        move.l -20(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #8, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        add.l %d1, %d0
+        movea.l %d0, %a1
+        move.l 0(%a1), %d0
+        move.l %d0, -32(%a6)
+        move.l -24(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #0, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        cmp.l %d0, %d1
+        slt %d0
+        andi.l #1, %d0
+        tst.l %d0
+        bne.l L158
+        move.l -24(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #15, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        cmp.l %d0, %d1
+        sge %d0
+        andi.l #1, %d0
+L158:
+        tst.l %d0
+        beq.l L156
+        move.l -16(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #1, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        add.l %d1, %d0
+        move.l %a6, %a7
+        move.l 0(%a7), %a6
+        move.l 4(%a7), %a0
+        move.l %a0, %a5
+        lea 8(%a7), %a7
+        jmp (%a5)
+L156:
+        move.l -24(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #2, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        cmp.l %d0, %d1
+        sge %d0
+        andi.l #1, %d0
+        tst.l %d0
+        beq.l L159
+        move.l -28(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #0, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        cmp.l %d0, %d1
+        slt %d0
+        andi.l #1, %d0
+        tst.l %d0
+        bne.l L163
+        move.l -28(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        move.l -12(%a6), %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        cmp.l %d0, %d1
+        sge %d0
+        andi.l #1, %d0
+        tst.l %d0
+        bne.l L163
+        move.l -32(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #0, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        cmp.l %d0, %d1
+        slt %d0
+        andi.l #1, %d0
+        tst.l %d0
+        bne.l L163
+        move.l -32(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        move.l -12(%a6), %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        cmp.l %d0, %d1
+        sge %d0
+        andi.l #1, %d0
+L163:
+        tst.l %d0
+        beq.l L161
+        move.l -16(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #1, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        add.l %d1, %d0
+        move.l %a6, %a7
+        move.l 0(%a7), %a6
+        move.l 4(%a7), %a0
+        move.l %a0, %a5
+        lea 8(%a7), %a7
+        jmp (%a5)
+L161:
+        move.l -24(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #10, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        cmp.l %d0, %d1
+        sne %d0
+        andi.l #1, %d0
+        tst.l %d0
+        beq.l L166
+        move.l -28(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        move.l -16(%a6), %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        cmp.l %d0, %d1
+        sge %d0
+        andi.l #1, %d0
+        tst.l %d0
+        bne.l L167
+        move.l -32(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        move.l -16(%a6), %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        cmp.l %d0, %d1
+        sge %d0
+        andi.l #1, %d0
+L167:
+L166:
+        tst.l %d0
+        beq.l L164
+        move.l -16(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #1, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        add.l %d1, %d0
+        move.l %a6, %a7
+        move.l 0(%a7), %a6
+        move.l 4(%a7), %a0
+        move.l %a0, %a5
+        lea 8(%a7), %a7
+        jmp (%a5)
+L164:
+L159:
+        move.l -24(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #11, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        cmp.l %d0, %d1
+        sge %d0
+        andi.l #1, %d0
+        tst.l %d0
+        beq.l L168
+        move.l 8(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        move.l -16(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        move.l -4(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_vt_row
+        lea 12(%a7), %a7
+        move.l %d0, -36(%a6)
+        move.l -36(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #0, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        cmp.l %d0, %d1
+        seq %d0
+        andi.l #1, %d0
+        tst.l %d0
+        bne.l L172
+        move.l 8(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        move.l -28(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        move.l -4(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_vt_row
+        lea 12(%a7), %a7
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        move.l -36(%a6), %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        cmp.l %d0, %d1
+        slt %d0
+        andi.l #1, %d0
+L172:
+        tst.l %d0
+        beq.l L170
+        move.l -16(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #1, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        add.l %d1, %d0
+        move.l %a6, %a7
+        move.l 0(%a7), %a6
+        move.l 4(%a7), %a0
+        move.l %a0, %a5
+        lea 8(%a7), %a7
+        jmp (%a5)
+L170:
+        move.l -24(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #14, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        cmp.l %d0, %d1
+        sne %d0
+        andi.l #1, %d0
+        tst.l %d0
+        beq.l L175
+        move.l 8(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        move.l -32(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        move.l -4(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_vt_row
+        lea 12(%a7), %a7
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        move.l -36(%a6), %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        cmp.l %d0, %d1
+        slt %d0
+        andi.l #1, %d0
+L175:
+        tst.l %d0
+        beq.l L173
+        move.l -16(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #1, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        add.l %d1, %d0
+        move.l %a6, %a7
+        move.l 0(%a7), %a6
+        move.l 4(%a7), %a0
+        move.l %a0, %a5
+        lea 8(%a7), %a7
+        jmp (%a5)
+L173:
+L168:
+L154:
+        move.l -16(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #1, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        add.l %d1, %d0
+        move.l %d0, -16(%a6)
+        bra.l L153
+L155:
+        moveq #0, %d0
+        move.l %a6, %a7
+        move.l 0(%a7), %a6
+        move.l 4(%a7), %a0
+        move.l %a0, %a5
+        lea 8(%a7), %a7
+        jmp (%a5)
+        moveq #0, %d0
+        move.l %a6, %a7
+        move.l 0(%a7), %a6
+        move.l 4(%a7), %a0
+        move.l %a0, %a5
+        lea 8(%a7), %a7
+        jmp (%a5)
+f_vt_work:
+        lea -8(%a7), %a7
+        move.l %a5, %a0
+        move.l %a0, 4(%a7)
+        move.l %a6, 0(%a7)
+        move.l %a7, %a6
+        lea -40(%a7), %a7
+        move.l 16(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        move.l 12(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_vt_at
+        lea 8(%a7), %a7
+        move.l %d0, -4(%a6)
+        move.l -4(%a6), %d0
+        movea.l %d0, %a1
+        move.l 0(%a1), %d0
+        move.l %d0, -8(%a6)
+        move.l -8(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #2, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        cmp.l %d0, %d1
+        slt %d0
+        andi.l #1, %d0
+        tst.l %d0
+        beq.l L176
+        moveq #0, %d0
+        move.l %a6, %a7
+        move.l 0(%a7), %a6
+        move.l 4(%a7), %a0
+        move.l %a0, %a5
+        lea 8(%a7), %a7
+        jmp (%a5)
+L176:
+        move.l -8(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #10, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        cmp.l %d0, %d1
+        seq %d0
+        andi.l #1, %d0
+        tst.l %d0
+        beq.l L178
+        moveq #0, %d0
+        move.l %a6, %a7
+        move.l 0(%a7), %a6
+        move.l 4(%a7), %a0
+        move.l %a0, %a5
+        lea 8(%a7), %a7
+        jmp (%a5)
+L178:
+        move.l 16(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        move.l -4(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #4, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        add.l %d1, %d0
+        movea.l %d0, %a1
+        move.l 0(%a1), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_vt_get
+        lea 8(%a7), %a7
+        move.l %d0, -12(%a6)
+        move.l 16(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        move.l -4(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #8, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        add.l %d1, %d0
+        movea.l %d0, %a1
+        move.l 0(%a1), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_vt_get
+        lea 8(%a7), %a7
+        move.l %d0, -16(%a6)
+        move.l -8(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #11, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        cmp.l %d0, %d1
+        sge %d0
+        andi.l #1, %d0
+        tst.l %d0
+        beq.l L180
+        move.l -4(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #12, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        add.l %d1, %d0
+        movea.l %d0, %a1
+        move.l 0(%a1), %d0
+        move.l %d0, -24(%a6)
+        moveq #0, %d0
+        move.l %d0, -28(%a6)
+        move.l 16(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        move.l 12(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        move.l 8(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_vt_row
+        lea 12(%a7), %a7
+        move.l %d0, -40(%a6)
+L182:
+        move.l -28(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        move.l -40(%a6), %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        cmp.l %d0, %d1
+        slt %d0
+        andi.l #1, %d0
+        tst.l %d0
+        beq.l L184
+        move.l -12(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        move.l -28(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #4, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        muls.l %d1, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        add.l %d1, %d0
+        movea.l %d0, %a1
+        move.l 0(%a1), %d0
+        move.l %d0, -32(%a6)
+        move.l -8(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #14, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        cmp.l %d0, %d1
+        seq %d0
+        andi.l #1, %d0
+        tst.l %d0
+        beq.l L185
+        move.l -32(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #-1, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        eor.l %d1, %d0
+        move.l %d0, -32(%a6)
+        bra.l L186
+L185:
+        move.l -16(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        move.l -28(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #4, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        muls.l %d1, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        add.l %d1, %d0
+        movea.l %d0, %a1
+        move.l 0(%a1), %d0
+        move.l %d0, -36(%a6)
+        move.l -8(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #11, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        cmp.l %d0, %d1
+        seq %d0
+        andi.l #1, %d0
+        tst.l %d0
+        beq.l L187
+        move.l -32(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        move.l -36(%a6), %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        and.l %d1, %d0
+        move.l %d0, -32(%a6)
+        bra.l L188
+L187:
+        move.l -8(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #12, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        cmp.l %d0, %d1
+        seq %d0
+        andi.l #1, %d0
+        tst.l %d0
+        beq.l L189
+        move.l -32(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        move.l -36(%a6), %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        or.l %d1, %d0
+        move.l %d0, -32(%a6)
+        bra.l L190
+L189:
+        move.l -32(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        move.l -36(%a6), %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        eor.l %d1, %d0
+        move.l %d0, -32(%a6)
+L190:
+L188:
+L186:
+        move.l -24(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        move.l -28(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #4, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        muls.l %d1, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        add.l %d1, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        move.l -32(%a6), %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        movea.l %d1, %a1
+        move.l %d0, 0(%a1)
+L183:
+        move.l -28(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #1, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        add.l %d1, %d0
+        move.l %d0, -28(%a6)
+        bra.l L182
+L184:
+        moveq #0, %d0
+        move.l %a6, %a7
+        move.l 0(%a7), %a6
+        move.l 4(%a7), %a0
+        move.l %a0, %a5
+        lea 8(%a7), %a7
+        jmp (%a5)
+L180:
+        moveq #0, %d0
+        move.l %d0, -20(%a6)
+        move.l -8(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #2, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        cmp.l %d0, %d1
+        seq %d0
+        andi.l #1, %d0
+        tst.l %d0
+        beq.l L191
+        move.l -12(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        move.l -16(%a6), %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        and.l %d1, %d0
+        move.l %d0, -20(%a6)
+        bra.l L192
+L191:
+        move.l -8(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #3, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        cmp.l %d0, %d1
+        seq %d0
+        andi.l #1, %d0
+        tst.l %d0
+        beq.l L193
+        move.l -12(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        move.l -16(%a6), %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        or.l %d1, %d0
+        move.l %d0, -20(%a6)
+        bra.l L194
+L193:
+        move.l -8(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #4, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        cmp.l %d0, %d1
+        seq %d0
+        andi.l #1, %d0
+        tst.l %d0
+        beq.l L195
+        move.l -12(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        move.l -16(%a6), %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        eor.l %d1, %d0
+        move.l %d0, -20(%a6)
+        bra.l L196
+L195:
+        move.l -8(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #5, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        cmp.l %d0, %d1
+        seq %d0
+        andi.l #1, %d0
+        tst.l %d0
+        beq.l L197
+        move.l -12(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #-1, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        eor.l %d1, %d0
+        move.l %d0, -20(%a6)
+        bra.l L198
+L197:
+        move.l -8(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #6, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        cmp.l %d0, %d1
+        seq %d0
+        andi.l #1, %d0
+        tst.l %d0
+        beq.l L199
+        move.l -12(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        move.l -16(%a6), %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        add.l %d1, %d0
+        move.l %d0, -20(%a6)
+        bra.l L200
+L199:
+        move.l -8(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #7, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        cmp.l %d0, %d1
+        seq %d0
+        andi.l #1, %d0
+        tst.l %d0
+        beq.l L201
+        move.l -12(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        move.l -16(%a6), %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        sub.l %d0, %d1
+        move.l %d1, %d0
+        move.l %d0, -20(%a6)
+        bra.l L202
+L201:
+        move.l -8(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #8, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        cmp.l %d0, %d1
+        seq %d0
+        andi.l #1, %d0
+        tst.l %d0
+        beq.l L203
+        move.l -12(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        move.l -16(%a6), %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        cmp.l %d0, %d1
+        slt %d0
+        andi.l #1, %d0
+        tst.l %d0
+        beq.l L205
+        moveq #1, %d0
+        move.l %d0, -20(%a6)
+L205:
+        bra.l L204
+L203:
+        move.l -4(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #12, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        add.l %d1, %d0
+        movea.l %d0, %a1
+        move.l 0(%a1), %d0
+        move.l %d0, -20(%a6)
+        move.l -12(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #0, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        cmp.l %d0, %d1
+        sne %d0
+        andi.l #1, %d0
+        tst.l %d0
+        beq.l L207
+        move.l -16(%a6), %d0
+        move.l %d0, -20(%a6)
+L207:
+L204:
+L202:
+L200:
+L198:
+L196:
+L194:
+L192:
+        move.l -4(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #12, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        add.l %d1, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        move.l -20(%a6), %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        movea.l %d1, %a1
+        move.l %d0, 0(%a1)
+        moveq #0, %d0
+        move.l %a6, %a7
+        move.l 0(%a7), %a6
+        move.l 4(%a7), %a0
+        move.l %a0, %a5
+        lea 8(%a7), %a7
+        jmp (%a5)
+        moveq #0, %d0
+        move.l %a6, %a7
+        move.l 0(%a7), %a6
+        move.l 4(%a7), %a0
+        move.l %a0, %a5
+        lea 8(%a7), %a7
+        jmp (%a5)
+f_vt_run:
+        lea -8(%a7), %a7
+        move.l %a5, %a0
+        move.l %a0, 4(%a7)
+        move.l %a6, 0(%a7)
+        move.l %a7, %a6
+        lea -36(%a7), %a7
+        move.l 12(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_vt_check
+        lea 4(%a7), %a7
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #0, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        cmp.l %d0, %d1
+        sne %d0
+        andi.l #1, %d0
+        tst.l %d0
+        beq.l L209
+        move.l #g_VT_REFUSED, %a0
+        move.l 0(%a0), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #1, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        add.l %d1, %d0
+        move.l #g_VT_REFUSED, %a0
+        move.l %d0, 0(%a0)
+        moveq #0, %d0
+        move.l %a6, %a7
+        move.l 0(%a7), %a6
+        move.l 4(%a7), %a0
+        move.l %a0, %a5
+        lea 8(%a7), %a7
+        jmp (%a5)
+L209:
+        move.l 12(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_tm_whose
+        lea 4(%a7), %a7
+        move.l %d0, -4(%a6)
+        move.l 12(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #4, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        add.l %d1, %d0
+        movea.l %d0, %a1
+        move.l 0(%a1), %d0
+        move.l %d0, -8(%a6)
+        moveq #0, %d0
+        move.l %d0, -12(%a6)
+        move.l 8(%a6), %d0
+        move.l %d0, -24(%a6)
+L211:
+        move.l -12(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        move.l -24(%a6), %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        cmp.l %d0, %d1
+        slt %d0
+        andi.l #1, %d0
+        tst.l %d0
+        beq.l L213
+        moveq #0, %d0
+        move.l %d0, -16(%a6)
+        move.l -8(%a6), %d0
+        move.l %d0, -28(%a6)
+L214:
+        move.l -16(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        move.l -28(%a6), %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        cmp.l %d0, %d1
+        slt %d0
+        andi.l #1, %d0
+        tst.l %d0
+        beq.l L216
+        move.l 12(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        move.l -16(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        move.l -4(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_vt_work
+        lea 12(%a7), %a7
+L215:
+        move.l -16(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #1, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        add.l %d1, %d0
+        move.l %d0, -16(%a6)
+        bra.l L214
+L216:
+        moveq #0, %d0
+        move.l %d0, -16(%a6)
+        move.l -8(%a6), %d0
+        move.l %d0, -32(%a6)
+L217:
+        move.l -16(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        move.l -32(%a6), %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        cmp.l %d0, %d1
+        slt %d0
+        andi.l #1, %d0
+        tst.l %d0
+        beq.l L219
+        move.l 12(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        move.l -16(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_vt_at
+        lea 8(%a7), %a7
+        move.l %d0, -20(%a6)
+        move.l -20(%a6), %d0
+        movea.l %d0, %a1
+        move.l 0(%a1), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #10, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        cmp.l %d0, %d1
+        seq %d0
+        andi.l #1, %d0
+        tst.l %d0
+        beq.l L220
+        move.l -20(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #16, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        add.l %d1, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        move.l 12(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        move.l -20(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #4, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        add.l %d1, %d0
+        movea.l %d0, %a1
+        move.l 0(%a1), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_vt_get
+        lea 8(%a7), %a7
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        movea.l %d1, %a1
+        move.l %d0, 0(%a1)
+L220:
+L218:
+        move.l -16(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #1, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        add.l %d1, %d0
+        move.l %d0, -16(%a6)
+        bra.l L217
+L219:
+        moveq #0, %d0
+        move.l %d0, -16(%a6)
+        move.l -8(%a6), %d0
+        move.l %d0, -36(%a6)
+L222:
+        move.l -16(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        move.l -36(%a6), %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        cmp.l %d0, %d1
+        slt %d0
+        andi.l #1, %d0
+        tst.l %d0
+        beq.l L224
+        move.l 12(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        move.l -16(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_vt_at
+        lea 8(%a7), %a7
+        move.l %d0, -20(%a6)
+        move.l -20(%a6), %d0
+        movea.l %d0, %a1
+        move.l 0(%a1), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #10, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        cmp.l %d0, %d1
+        seq %d0
+        andi.l #1, %d0
+        tst.l %d0
+        beq.l L225
+        move.l -20(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #12, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        add.l %d1, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        move.l -20(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #16, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        add.l %d1, %d0
+        movea.l %d0, %a1
+        move.l 0(%a1), %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        movea.l %d1, %a1
+        move.l %d0, 0(%a1)
+L225:
+L223:
+        move.l -16(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #1, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        add.l %d1, %d0
+        move.l %d0, -16(%a6)
+        bra.l L222
+L224:
+        move.l 12(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #8, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        add.l %d1, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        move.l 12(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #8, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        add.l %d1, %d0
+        movea.l %d0, %a1
+        move.l 0(%a1), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #1, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        add.l %d1, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        movea.l %d1, %a1
+        move.l %d0, 0(%a1)
+L212:
+        move.l -12(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #1, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        add.l %d1, %d0
+        move.l %d0, -12(%a6)
+        bra.l L211
+L213:
+        moveq #1, %d0
+        move.l %a6, %a7
+        move.l 0(%a7), %a6
+        move.l 4(%a7), %a0
+        move.l %a0, %a5
+        lea 8(%a7), %a7
+        jmp (%a5)
+        moveq #0, %d0
+        move.l %a6, %a7
+        move.l 0(%a7), %a6
+        move.l 4(%a7), %a0
+        move.l %a0, %a5
+        lea 8(%a7), %a7
+        jmp (%a5)
+f_vt_name:
+        lea -8(%a7), %a7
+        move.l %a5, %a0
+        move.l %a0, 4(%a7)
+        move.l %a6, 0(%a7)
+        move.l %a7, %a6
+        move.l 8(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #0, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        cmp.l %d0, %d1
+        seq %d0
+        andi.l #1, %d0
+        tst.l %d0
+        beq.l L227
+        move.l #s_24, %d0
+        move.l %a6, %a7
+        move.l 0(%a7), %a6
+        move.l 4(%a7), %a0
+        move.l %a0, %a5
+        lea 8(%a7), %a7
+        jmp (%a5)
+L227:
+        move.l 8(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #1, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        cmp.l %d0, %d1
+        seq %d0
+        andi.l #1, %d0
+        tst.l %d0
+        beq.l L229
+        move.l #s_25, %d0
+        move.l %a6, %a7
+        move.l 0(%a7), %a6
+        move.l 4(%a7), %a0
+        move.l %a0, %a5
+        lea 8(%a7), %a7
+        jmp (%a5)
+L229:
+        move.l 8(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #2, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        cmp.l %d0, %d1
+        seq %d0
+        andi.l #1, %d0
+        tst.l %d0
+        beq.l L231
+        move.l #s_26, %d0
+        move.l %a6, %a7
+        move.l 0(%a7), %a6
+        move.l 4(%a7), %a0
+        move.l %a0, %a5
+        lea 8(%a7), %a7
+        jmp (%a5)
+L231:
+        move.l 8(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #3, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        cmp.l %d0, %d1
+        seq %d0
+        andi.l #1, %d0
+        tst.l %d0
+        beq.l L233
+        move.l #s_27, %d0
+        move.l %a6, %a7
+        move.l 0(%a7), %a6
+        move.l 4(%a7), %a0
+        move.l %a0, %a5
+        lea 8(%a7), %a7
+        jmp (%a5)
+L233:
+        move.l 8(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #4, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        cmp.l %d0, %d1
+        seq %d0
+        andi.l #1, %d0
+        tst.l %d0
+        beq.l L235
+        move.l #s_28, %d0
+        move.l %a6, %a7
+        move.l 0(%a7), %a6
+        move.l 4(%a7), %a0
+        move.l %a0, %a5
+        lea 8(%a7), %a7
+        jmp (%a5)
+L235:
+        move.l 8(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #5, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        cmp.l %d0, %d1
+        seq %d0
+        andi.l #1, %d0
+        tst.l %d0
+        beq.l L237
+        move.l #s_29, %d0
+        move.l %a6, %a7
+        move.l 0(%a7), %a6
+        move.l 4(%a7), %a0
+        move.l %a0, %a5
+        lea 8(%a7), %a7
+        jmp (%a5)
+L237:
+        move.l 8(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #6, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        cmp.l %d0, %d1
+        seq %d0
+        andi.l #1, %d0
+        tst.l %d0
+        beq.l L239
+        move.l #s_30, %d0
+        move.l %a6, %a7
+        move.l 0(%a7), %a6
+        move.l 4(%a7), %a0
+        move.l %a0, %a5
+        lea 8(%a7), %a7
+        jmp (%a5)
+L239:
+        move.l 8(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #7, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        cmp.l %d0, %d1
+        seq %d0
+        andi.l #1, %d0
+        tst.l %d0
+        beq.l L241
+        move.l #s_31, %d0
+        move.l %a6, %a7
+        move.l 0(%a7), %a6
+        move.l 4(%a7), %a0
+        move.l %a0, %a5
+        lea 8(%a7), %a7
+        jmp (%a5)
+L241:
+        move.l 8(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #8, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        cmp.l %d0, %d1
+        seq %d0
+        andi.l #1, %d0
+        tst.l %d0
+        beq.l L243
+        move.l #s_32, %d0
+        move.l %a6, %a7
+        move.l 0(%a7), %a6
+        move.l 4(%a7), %a0
+        move.l %a0, %a5
+        lea 8(%a7), %a7
+        jmp (%a5)
+L243:
+        move.l 8(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #9, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        cmp.l %d0, %d1
+        seq %d0
+        andi.l #1, %d0
+        tst.l %d0
+        beq.l L245
+        move.l #s_33, %d0
+        move.l %a6, %a7
+        move.l 0(%a7), %a6
+        move.l 4(%a7), %a0
+        move.l %a0, %a5
+        lea 8(%a7), %a7
+        jmp (%a5)
+L245:
+        move.l 8(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #10, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        cmp.l %d0, %d1
+        seq %d0
+        andi.l #1, %d0
+        tst.l %d0
+        beq.l L247
+        move.l #s_34, %d0
+        move.l %a6, %a7
+        move.l 0(%a7), %a6
+        move.l 4(%a7), %a0
+        move.l %a0, %a5
+        lea 8(%a7), %a7
+        jmp (%a5)
+L247:
+        move.l 8(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #11, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        cmp.l %d0, %d1
+        seq %d0
+        andi.l #1, %d0
+        tst.l %d0
+        beq.l L249
+        move.l #s_35, %d0
+        move.l %a6, %a7
+        move.l 0(%a7), %a6
+        move.l 4(%a7), %a0
+        move.l %a0, %a5
+        lea 8(%a7), %a7
+        jmp (%a5)
+L249:
+        move.l 8(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #12, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        cmp.l %d0, %d1
+        seq %d0
+        andi.l #1, %d0
+        tst.l %d0
+        beq.l L251
+        move.l #s_36, %d0
+        move.l %a6, %a7
+        move.l 0(%a7), %a6
+        move.l 4(%a7), %a0
+        move.l %a0, %a5
+        lea 8(%a7), %a7
+        jmp (%a5)
+L251:
+        move.l 8(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #13, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        cmp.l %d0, %d1
+        seq %d0
+        andi.l #1, %d0
+        tst.l %d0
+        beq.l L253
+        move.l #s_37, %d0
+        move.l %a6, %a7
+        move.l 0(%a7), %a6
+        move.l 4(%a7), %a0
+        move.l %a0, %a5
+        lea 8(%a7), %a7
+        jmp (%a5)
+L253:
+        move.l 8(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #14, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        cmp.l %d0, %d1
+        seq %d0
+        andi.l #1, %d0
+        tst.l %d0
+        beq.l L255
+        move.l #s_38, %d0
+        move.l %a6, %a7
+        move.l 0(%a7), %a6
+        move.l 4(%a7), %a0
+        move.l %a0, %a5
+        lea 8(%a7), %a7
+        jmp (%a5)
+L255:
+        move.l #s_39, %d0
+        move.l %a6, %a7
+        move.l 0(%a7), %a6
+        move.l 4(%a7), %a0
+        move.l %a0, %a5
+        lea 8(%a7), %a7
+        jmp (%a5)
+        moveq #0, %d0
+        move.l %a6, %a7
+        move.l 0(%a7), %a6
+        move.l 4(%a7), %a0
+        move.l %a0, %a5
+        lea 8(%a7), %a7
+        jmp (%a5)
+f_vt_list:
+        lea -8(%a7), %a7
+        move.l %a5, %a0
+        move.l %a0, 4(%a7)
+        move.l %a6, 0(%a7)
+        move.l %a7, %a6
+        lea -20(%a7), %a7
+        move.l 8(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #4, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        add.l %d1, %d0
+        movea.l %d0, %a1
+        move.l 0(%a1), %d0
+        move.l %d0, -4(%a6)
+        moveq #0, %d0
+        move.l %d0, -8(%a6)
+        move.l -4(%a6), %d0
+        move.l %d0, -20(%a6)
+L257:
+        move.l -8(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        move.l -20(%a6), %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        cmp.l %d0, %d1
+        slt %d0
+        andi.l #1, %d0
+        tst.l %d0
+        beq.l L259
+        move.l 8(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        move.l -8(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_vt_at
+        lea 8(%a7), %a7
+        move.l %d0, -12(%a6)
+        move.l -12(%a6), %d0
+        movea.l %d0, %a1
+        move.l 0(%a1), %d0
+        move.l %d0, -16(%a6)
+        move.l #s_40, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_tm_puts
+        lea 4(%a7), %a7
+        move.l -8(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_tm_putn
+        lea 4(%a7), %a7
+        move.l #s_4, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_tm_puts
+        lea 4(%a7), %a7
+        move.l -16(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_vt_name
+        lea 4(%a7), %a7
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_tm_puts
+        lea 4(%a7), %a7
+        move.l -16(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #2, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        cmp.l %d0, %d1
+        sge %d0
+        andi.l #1, %d0
+        tst.l %d0
+        beq.l L260
+        move.l #s_41, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_tm_puts
+        lea 4(%a7), %a7
+        move.l -12(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #4, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        add.l %d1, %d0
+        movea.l %d0, %a1
+        move.l 0(%a1), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_tm_putn
+        lea 4(%a7), %a7
+        move.l -16(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #5, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        cmp.l %d0, %d1
+        sne %d0
+        andi.l #1, %d0
+        tst.l %d0
+        beq.l L264
+        move.l -16(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #10, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        cmp.l %d0, %d1
+        sne %d0
+        andi.l #1, %d0
+        tst.l %d0
+        beq.l L264
+        move.l -16(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #14, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        cmp.l %d0, %d1
+        sne %d0
+        andi.l #1, %d0
+L264:
+        tst.l %d0
+        beq.l L262
+        move.l #s_42, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_tm_puts
+        lea 4(%a7), %a7
+        move.l -12(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #8, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        add.l %d1, %d0
+        movea.l %d0, %a1
+        move.l 0(%a1), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_tm_putn
+        lea 4(%a7), %a7
+L262:
+L260:
+        move.l -16(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #11, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        cmp.l %d0, %d1
+        slt %d0
+        andi.l #1, %d0
+        tst.l %d0
+        beq.l L265
+        move.l #s_43, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_tm_puts
+        lea 4(%a7), %a7
+        move.l -12(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #12, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        add.l %d1, %d0
+        movea.l %d0, %a1
+        move.l 0(%a1), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_tm_putn
+        lea 4(%a7), %a7
+L265:
+        lea 8(%pc), %a5
+        bra.l f_tm_nl
+L258:
+        move.l -8(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #1, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        add.l %d1, %d0
+        move.l %d0, -8(%a6)
+        bra.l L257
+L259:
+        moveq #0, %d0
+        move.l %a6, %a7
+        move.l 0(%a7), %a6
+        move.l 4(%a7), %a0
+        move.l %a0, %a5
+        lea 8(%a7), %a7
+        jmp (%a5)
+        moveq #0, %d0
+        move.l %a6, %a7
+        move.l 0(%a7), %a6
+        move.l 4(%a7), %a0
+        move.l %a0, %a5
+        lea 8(%a7), %a7
+        jmp (%a5)
 f_puts:
         lea -8(%a7), %a7
         move.l %a5, %a0
         move.l %a0, 4(%a7)
         move.l %a6, 0(%a7)
         move.l %a7, %a6
-L139:
+L267:
         move.l 8(%a6), %d0
         movea.l %d0, %a1
         moveq #0, %d0
@@ -3447,7 +5719,7 @@ L139:
         sne %d0
         andi.l #1, %d0
         tst.l %d0
-        beq.l L140
+        beq.l L268
         move.l 8(%a6), %d0
         movea.l %d0, %a1
         moveq #0, %d0
@@ -3465,8 +5737,8 @@ L139:
         lea 4(%a7), %a7
         add.l %d1, %d0
         move.l %d0, 8(%a6)
-        bra.l L139
-L140:
+        bra.l L267
+L268:
         moveq #0, %d0
         move.l %a6, %a7
         move.l 0(%a7), %a6
@@ -3536,7 +5808,7 @@ f_putn:
         slt %d0
         andi.l #1, %d0
         tst.l %d0
-        beq.l L141
+        beq.l L269
         moveq #45, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
@@ -3546,7 +5818,7 @@ f_putn:
         move.l 8(%a6), %d0
         neg.l %d0
         move.l %d0, 8(%a6)
-L141:
+L269:
         move.l 8(%a6), %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
@@ -3557,7 +5829,7 @@ L141:
         sge %d0
         andi.l #1, %d0
         tst.l %d0
-        beq.l L143
+        beq.l L271
         move.l 8(%a6), %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
@@ -3571,7 +5843,7 @@ L141:
         lea 8(%pc), %a5
         bra.l f_putn
         lea 4(%a7), %a7
-L143:
+L271:
         moveq #48, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
@@ -3604,7 +5876,7 @@ f_same:
         move.l %a0, 4(%a7)
         move.l %a6, 0(%a7)
         move.l %a7, %a6
-L145:
+L273:
         move.l 12(%a6), %d0
         movea.l %d0, %a1
         moveq #0, %d0
@@ -3618,7 +5890,7 @@ L145:
         sne %d0
         andi.l #1, %d0
         tst.l %d0
-        beq.l L147
+        beq.l L275
         move.l 12(%a6), %d0
         movea.l %d0, %a1
         moveq #0, %d0
@@ -3634,9 +5906,9 @@ L145:
         cmp.l %d0, %d1
         seq %d0
         andi.l #1, %d0
-L147:
+L275:
         tst.l %d0
-        beq.l L146
+        beq.l L274
         move.l 12(%a6), %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
@@ -3653,8 +5925,8 @@ L147:
         lea 4(%a7), %a7
         add.l %d1, %d0
         move.l %d0, 8(%a6)
-        bra.l L145
-L146:
+        bra.l L273
+L274:
         move.l 12(%a6), %d0
         movea.l %d0, %a1
         moveq #0, %d0
@@ -3692,7 +5964,7 @@ f_length:
         lea -4(%a7), %a7
         moveq #0, %d0
         move.l %d0, -4(%a6)
-L148:
+L276:
         move.l 8(%a6), %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
@@ -3712,7 +5984,7 @@ L148:
         sne %d0
         andi.l #1, %d0
         tst.l %d0
-        beq.l L149
+        beq.l L277
         move.l -4(%a6), %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
@@ -3721,8 +5993,8 @@ L148:
         lea 4(%a7), %a7
         add.l %d1, %d0
         move.l %d0, -4(%a6)
-        bra.l L148
-L149:
+        bra.l L276
+L277:
         move.l -4(%a6), %d0
         move.l %a6, %a7
         move.l 0(%a7), %a6
@@ -3759,7 +6031,7 @@ f_pad:
         move.l %d0, -4(%a6)
         move.l 8(%a6), %d0
         move.l %d0, -8(%a6)
-L150:
+L278:
         move.l -4(%a6), %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
@@ -3770,14 +6042,14 @@ L150:
         slt %d0
         andi.l #1, %d0
         tst.l %d0
-        beq.l L152
+        beq.l L280
         moveq #32, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
         lea 8(%pc), %a5
         bra.l f___putc
         lea 4(%a7), %a7
-L151:
+L279:
         move.l -4(%a6), %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
@@ -3786,8 +6058,8 @@ L151:
         lea 4(%a7), %a7
         add.l %d1, %d0
         move.l %d0, -4(%a6)
-        bra.l L150
-L152:
+        bra.l L278
+L280:
         moveq #0, %d0
         move.l %a6, %a7
         move.l 0(%a7), %a6
@@ -3813,7 +6085,7 @@ f_put:
         sge %d0
         andi.l #1, %d0
         tst.l %d0
-        beq.l L153
+        beq.l L281
         moveq #0, %d0
         move.l %a6, %a7
         move.l 0(%a7), %a6
@@ -3821,7 +6093,7 @@ f_put:
         move.l %a0, %a5
         lea 8(%a7), %a7
         jmp (%a5)
-L153:
+L281:
         move.l #b_CAB, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
@@ -3943,7 +6215,7 @@ f_find:
         move.l #g_COUNT, %a0
         move.l 0(%a0), %d0
         move.l %d0, -12(%a6)
-L155:
+L283:
         move.l -4(%a6), %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
@@ -3954,7 +6226,7 @@ L155:
         slt %d0
         andi.l #1, %d0
         tst.l %d0
-        beq.l L157
+        beq.l L285
         move.l #b_CAB, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
@@ -3987,7 +6259,7 @@ L155:
         bra.l f_same
         lea 8(%a7), %a7
         tst.l %d0
-        beq.l L158
+        beq.l L286
         move.l -8(%a6), %d0
         move.l %a6, %a7
         move.l 0(%a7), %a6
@@ -3995,8 +6267,8 @@ L155:
         move.l %a0, %a5
         lea 8(%a7), %a7
         jmp (%a5)
-L158:
-L156:
+L286:
+L284:
         move.l -4(%a6), %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
@@ -4005,8 +6277,8 @@ L156:
         lea 4(%a7), %a7
         add.l %d1, %d0
         move.l %d0, -4(%a6)
-        bra.l L155
-L157:
+        bra.l L283
+L285:
         moveq #0, %d0
         move.l %a6, %a7
         move.l 0(%a7), %a6
@@ -4048,7 +6320,7 @@ f_run:
         seq %d0
         andi.l #1, %d0
         tst.l %d0
-        beq.l L160
+        beq.l L288
         move.l 12(%a6), %d0
         movea.l %d0, %a1
         move.l 0(%a1), %d0
@@ -4057,7 +6329,7 @@ f_run:
         lea 8(%pc), %a5
         bra.l f_puts
         lea 4(%a7), %a7
-        move.l #s_24, %d0
+        move.l #s_44, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
         lea 8(%pc), %a5
@@ -4070,7 +6342,7 @@ f_run:
         move.l %a0, %a5
         lea 8(%a7), %a7
         jmp (%a5)
-L160:
+L288:
         move.l 8(%a6), %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
@@ -4098,7 +6370,7 @@ f_hello:
         move.l %a0, 4(%a7)
         move.l %a6, 0(%a7)
         move.l %a7, %a6
-        move.l #s_25, %d0
+        move.l #s_45, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
         lea 8(%pc), %a5
@@ -4137,7 +6409,7 @@ f_primes:
         move.l %a6, 0(%a7)
         move.l %a7, %a6
         lea -16(%a7), %a7
-        move.l #s_26, %d0
+        move.l #s_46, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
         lea 8(%pc), %a5
@@ -4147,7 +6419,7 @@ f_primes:
         move.l %d0, -4(%a6)
         moveq #100, %d0
         move.l %d0, -16(%a6)
-L162:
+L290:
         move.l -4(%a6), %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
@@ -4158,12 +6430,12 @@ L162:
         slt %d0
         andi.l #1, %d0
         tst.l %d0
-        beq.l L164
+        beq.l L292
         moveq #2, %d0
         move.l %d0, -8(%a6)
         moveq #1, %d0
         move.l %d0, -12(%a6)
-L165:
+L293:
         move.l -8(%a6), %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
@@ -4180,7 +6452,7 @@ L165:
         sle %d0
         andi.l #1, %d0
         tst.l %d0
-        beq.l L166
+        beq.l L294
         move.l -4(%a6), %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
@@ -4198,11 +6470,11 @@ L165:
         seq %d0
         andi.l #1, %d0
         tst.l %d0
-        beq.l L167
+        beq.l L295
         moveq #0, %d0
         move.l %d0, -12(%a6)
-        bra.l L166
-L167:
+        bra.l L294
+L295:
         move.l -8(%a6), %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
@@ -4211,11 +6483,11 @@ L167:
         lea 4(%a7), %a7
         add.l %d1, %d0
         move.l %d0, -8(%a6)
-        bra.l L165
-L166:
+        bra.l L293
+L294:
         move.l -12(%a6), %d0
         tst.l %d0
-        beq.l L169
+        beq.l L297
         moveq #32, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
@@ -4228,8 +6500,8 @@ L166:
         lea 8(%pc), %a5
         bra.l f_putn
         lea 4(%a7), %a7
-L169:
-L163:
+L297:
+L291:
         move.l -4(%a6), %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
@@ -4238,8 +6510,8 @@ L163:
         lea 4(%a7), %a7
         add.l %d1, %d0
         move.l %d0, -4(%a6)
-        bra.l L162
-L164:
+        bra.l L290
+L292:
         lea 8(%pc), %a5
         bra.l f_nl
         moveq #0, %d0
@@ -4263,7 +6535,7 @@ f_fib:
         move.l %a6, 0(%a7)
         move.l %a7, %a6
         lea -20(%a7), %a7
-        move.l #s_27, %d0
+        move.l #s_47, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
         lea 8(%pc), %a5
@@ -4277,7 +6549,7 @@ f_fib:
         move.l %d0, -12(%a6)
         moveq #23, %d0
         move.l %d0, -20(%a6)
-L171:
+L299:
         move.l -12(%a6), %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
@@ -4288,7 +6560,7 @@ L171:
         slt %d0
         andi.l #1, %d0
         tst.l %d0
-        beq.l L173
+        beq.l L301
         moveq #32, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
@@ -4313,7 +6585,7 @@ L171:
         move.l %d0, -4(%a6)
         move.l -16(%a6), %d0
         move.l %d0, -8(%a6)
-L172:
+L300:
         move.l -12(%a6), %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
@@ -4322,8 +6594,8 @@ L172:
         lea 4(%a7), %a7
         add.l %d1, %d0
         move.l %d0, -12(%a6)
-        bra.l L171
-L173:
+        bra.l L299
+L301:
         lea 8(%pc), %a5
         bra.l f_nl
         moveq #0, %d0
@@ -4353,7 +6625,7 @@ f_total:
         move.l %d0, -8(%a6)
         moveq #101, %d0
         move.l %d0, -12(%a6)
-L174:
+L302:
         move.l -8(%a6), %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
@@ -4364,7 +6636,7 @@ L174:
         slt %d0
         andi.l #1, %d0
         tst.l %d0
-        beq.l L176
+        beq.l L304
         move.l -4(%a6), %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
@@ -4373,7 +6645,7 @@ L174:
         lea 4(%a7), %a7
         add.l %d1, %d0
         move.l %d0, -4(%a6)
-L175:
+L303:
         move.l -8(%a6), %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
@@ -4382,9 +6654,9 @@ L175:
         lea 4(%a7), %a7
         add.l %d1, %d0
         move.l %d0, -8(%a6)
-        bra.l L174
-L176:
-        move.l #s_28, %d0
+        bra.l L302
+L304:
+        move.l #s_48, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
         lea 8(%pc), %a5
@@ -4428,7 +6700,7 @@ f_move:
         seq %d0
         andi.l #1, %d0
         tst.l %d0
-        beq.l L177
+        beq.l L305
         moveq #0, %d0
         move.l %a6, %a7
         move.l 0(%a7), %a6
@@ -4436,7 +6708,7 @@ f_move:
         move.l %a0, %a5
         lea 8(%a7), %a7
         jmp (%a5)
-L177:
+L305:
         move.l 20(%a6), %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
@@ -4529,7 +6801,7 @@ f_hanoi:
         lea 8(%pc), %a5
         bra.l f_move
         lea 16(%a7), %a7
-        move.l #s_29, %d0
+        move.l #s_49, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
         lea 8(%pc), %a5
@@ -4542,7 +6814,7 @@ f_hanoi:
         lea 8(%pc), %a5
         bra.l f_putn
         lea 4(%a7), %a7
-        move.l #s_30, %d0
+        move.l #s_50, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
         lea 8(%pc), %a5
@@ -4582,10 +6854,10 @@ f_sort:
         seq %d0
         andi.l #1, %d0
         tst.l %d0
-        beq.l L179
-        move.l #s_31, %d0
+        beq.l L307
+        move.l #s_51, %d0
         move.l %d0, 8(%a6)
-L179:
+L307:
         move.l 8(%a6), %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
@@ -4603,15 +6875,15 @@ L179:
         sgt %d0
         andi.l #1, %d0
         tst.l %d0
-        beq.l L181
+        beq.l L309
         moveq #31, %d0
         move.l %d0, -4(%a6)
-L181:
+L309:
         moveq #0, %d0
         move.l %d0, -8(%a6)
         move.l -4(%a6), %d0
         move.l %d0, -20(%a6)
-L183:
+L311:
         move.l -8(%a6), %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
@@ -4622,7 +6894,7 @@ L183:
         slt %d0
         andi.l #1, %d0
         tst.l %d0
-        beq.l L185
+        beq.l L313
         move.l #b_WORK, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
@@ -4646,7 +6918,7 @@ L183:
         lea 4(%a7), %a7
         movea.l %d1, %a1
         move.b %d0, 0(%a1)
-L184:
+L312:
         move.l -8(%a6), %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
@@ -4655,8 +6927,8 @@ L184:
         lea 4(%a7), %a7
         add.l %d1, %d0
         move.l %d0, -8(%a6)
-        bra.l L183
-L185:
+        bra.l L311
+L313:
         move.l #b_WORK, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
@@ -4675,7 +6947,7 @@ L185:
         move.l %d0, -8(%a6)
         move.l -4(%a6), %d0
         move.l %d0, -24(%a6)
-L186:
+L314:
         move.l -8(%a6), %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
@@ -4686,7 +6958,7 @@ L186:
         slt %d0
         andi.l #1, %d0
         tst.l %d0
-        beq.l L188
+        beq.l L316
         moveq #0, %d0
         move.l %d0, -12(%a6)
         move.l -4(%a6), %d0
@@ -4705,7 +6977,7 @@ L186:
         sub.l %d0, %d1
         move.l %d1, %d0
         move.l %d0, -28(%a6)
-L189:
+L317:
         move.l -12(%a6), %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
@@ -4716,7 +6988,7 @@ L189:
         slt %d0
         andi.l #1, %d0
         tst.l %d0
-        beq.l L191
+        beq.l L319
         move.l #b_WORK, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
@@ -4751,7 +7023,7 @@ L189:
         sgt %d0
         andi.l #1, %d0
         tst.l %d0
-        beq.l L192
+        beq.l L320
         move.l #b_WORK, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
@@ -4812,8 +7084,8 @@ L189:
         lea 4(%a7), %a7
         movea.l %d1, %a1
         move.b %d0, 0(%a1)
-L192:
-L190:
+L320:
+L318:
         move.l -12(%a6), %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
@@ -4822,9 +7094,9 @@ L190:
         lea 4(%a7), %a7
         add.l %d1, %d0
         move.l %d0, -12(%a6)
-        bra.l L189
-L191:
-L187:
+        bra.l L317
+L319:
+L315:
         move.l -8(%a6), %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
@@ -4833,9 +7105,9 @@ L187:
         lea 4(%a7), %a7
         add.l %d1, %d0
         move.l %d0, -8(%a6)
-        bra.l L186
-L188:
-        move.l #s_32, %d0
+        bra.l L314
+L316:
+        move.l #s_52, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
         lea 8(%pc), %a5
@@ -4847,7 +7119,7 @@ L188:
         lea 8(%pc), %a5
         bra.l f_puts
         lea 4(%a7), %a7
-        move.l #s_33, %d0
+        move.l #s_53, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
         lea 8(%pc), %a5
@@ -4882,7 +7154,7 @@ f_bits:
         move.l %d0, -12(%a6)
         move.l #0x7530, %d0
         move.l %d0, -16(%a6)
-        move.l #s_34, %d0
+        move.l #s_54, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
         lea 8(%pc), %a5
@@ -4894,7 +7166,7 @@ f_bits:
         lea 8(%pc), %a5
         bra.l f_putn
         lea 4(%a7), %a7
-        move.l #s_35, %d0
+        move.l #s_55, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
         lea 8(%pc), %a5
@@ -4912,7 +7184,7 @@ f_bits:
         lea 8(%pc), %a5
         bra.l f_putn
         lea 4(%a7), %a7
-        move.l #s_36, %d0
+        move.l #s_56, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
         lea 8(%pc), %a5
@@ -4931,7 +7203,7 @@ f_bits:
         lea 8(%pc), %a5
         bra.l f_putn
         lea 4(%a7), %a7
-        move.l #s_37, %d0
+        move.l #s_57, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
         lea 8(%pc), %a5
@@ -4957,7 +7229,7 @@ f_bits:
         lea 8(%pc), %a5
         bra.l f_putn
         lea 4(%a7), %a7
-        move.l #s_38, %d0
+        move.l #s_58, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
         lea 8(%pc), %a5
@@ -4976,7 +7248,7 @@ f_bits:
         lea 8(%pc), %a5
         bra.l f_putn
         lea 4(%a7), %a7
-        move.l #s_39, %d0
+        move.l #s_59, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
         lea 8(%pc), %a5
@@ -4995,7 +7267,7 @@ f_bits:
         lea 8(%pc), %a5
         bra.l f_putn
         lea 4(%a7), %a7
-        move.l #s_40, %d0
+        move.l #s_60, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
         lea 8(%pc), %a5
@@ -5013,7 +7285,7 @@ f_bits:
         lea 8(%pc), %a5
         bra.l f_putn
         lea 4(%a7), %a7
-        move.l #s_41, %d0
+        move.l #s_61, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
         lea 8(%pc), %a5
@@ -5090,8 +7362,8 @@ f_room:
         seq %d0
         andi.l #1, %d0
         tst.l %d0
-        beq.l L194
-        move.l #s_42, %d0
+        beq.l L322
+        move.l #s_62, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
         lea 8(%pc), %a5
@@ -5104,7 +7376,7 @@ f_room:
         move.l %a0, %a5
         lea 8(%a7), %a7
         jmp (%a5)
-L194:
+L322:
         lea 8(%pc), %a5
         bra.l f_tm_largest
         move.l %d0, -4(%a6)
@@ -5120,7 +7392,7 @@ L194:
         sne %d0
         andi.l #1, %d0
         tst.l %d0
-        beq.l L196
+        beq.l L324
         move.l -4(%a6), %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
@@ -5144,7 +7416,7 @@ L194:
         slt %d0
         andi.l #1, %d0
         tst.l %d0
-        beq.l L198
+        beq.l L326
         move.l #g_OWNER, %a0
         move.l 0(%a0), %d0
         lea -4(%a7), %a7
@@ -5153,8 +7425,8 @@ L194:
         bra.l f_tm_may
         lea 4(%a7), %a7
         move.l %d0, -8(%a6)
-L198:
-L196:
+L326:
+L324:
         move.l -8(%a6), %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
@@ -5165,8 +7437,8 @@ L196:
         slt %d0
         andi.l #1, %d0
         tst.l %d0
-        beq.l L200
-        move.l #s_43, %d0
+        beq.l L328
+        move.l #s_63, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
         lea 8(%pc), %a5
@@ -5179,8 +7451,8 @@ L196:
         move.l %a0, %a5
         lea 8(%a7), %a7
         jmp (%a5)
-L200:
-        move.l #s_44, %d0
+L328:
+        move.l #s_64, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
         lea 8(%pc), %a5
@@ -5197,7 +7469,7 @@ L200:
         lea 8(%pc), %a5
         bra.l f_putn
         lea 4(%a7), %a7
-        move.l #s_45, %d0
+        move.l #s_65, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
         lea 8(%pc), %a5
@@ -5209,7 +7481,7 @@ L200:
         lea 8(%pc), %a5
         bra.l f_putn
         lea 4(%a7), %a7
-        move.l #s_46, %d0
+        move.l #s_66, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
         lea 8(%pc), %a5
@@ -5240,7 +7512,7 @@ f_hexin:
         move.l %d0, -4(%a6)
         moveq #0, %d0
         move.l %d0, -8(%a6)
-L202:
+L330:
         move.l -8(%a6), %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
@@ -5251,7 +7523,7 @@ L202:
         slt %d0
         andi.l #1, %d0
         tst.l %d0
-        beq.l L203
+        beq.l L331
         lea 8(%pc), %a5
         bra.l f___getc
         move.l %d0, -12(%a6)
@@ -5265,9 +7537,9 @@ L202:
         slt %d0
         andi.l #1, %d0
         tst.l %d0
-        beq.l L204
-        bra.l L202
-L204:
+        beq.l L332
+        bra.l L330
+L332:
         moveq #-1, %d0
         move.l %d0, -16(%a6)
         move.l -12(%a6), %d0
@@ -5280,7 +7552,7 @@ L204:
         sge %d0
         andi.l #1, %d0
         tst.l %d0
-        beq.l L208
+        beq.l L336
         move.l -12(%a6), %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
@@ -5290,9 +7562,9 @@ L204:
         cmp.l %d0, %d1
         sle %d0
         andi.l #1, %d0
-L208:
+L336:
         tst.l %d0
-        beq.l L206
+        beq.l L334
         move.l -12(%a6), %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
@@ -5302,8 +7574,8 @@ L208:
         sub.l %d0, %d1
         move.l %d1, %d0
         move.l %d0, -16(%a6)
-        bra.l L207
-L206:
+        bra.l L335
+L334:
         move.l -12(%a6), %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
@@ -5314,7 +7586,7 @@ L206:
         sge %d0
         andi.l #1, %d0
         tst.l %d0
-        beq.l L211
+        beq.l L339
         move.l -12(%a6), %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
@@ -5324,9 +7596,9 @@ L206:
         cmp.l %d0, %d1
         sle %d0
         andi.l #1, %d0
-L211:
+L339:
         tst.l %d0
-        beq.l L209
+        beq.l L337
         move.l -12(%a6), %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
@@ -5336,8 +7608,8 @@ L211:
         sub.l %d0, %d1
         move.l %d1, %d0
         move.l %d0, -16(%a6)
-        bra.l L210
-L209:
+        bra.l L338
+L337:
         move.l -12(%a6), %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
@@ -5348,7 +7620,7 @@ L209:
         sge %d0
         andi.l #1, %d0
         tst.l %d0
-        beq.l L214
+        beq.l L342
         move.l -12(%a6), %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
@@ -5358,9 +7630,9 @@ L209:
         cmp.l %d0, %d1
         sle %d0
         andi.l #1, %d0
-L214:
+L342:
         tst.l %d0
-        beq.l L212
+        beq.l L340
         move.l -12(%a6), %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
@@ -5370,8 +7642,8 @@ L214:
         sub.l %d0, %d1
         move.l %d1, %d0
         move.l %d0, -16(%a6)
-        bra.l L213
-L212:
+        bra.l L341
+L340:
         move.l -12(%a6), %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
@@ -5382,7 +7654,7 @@ L212:
         seq %d0
         andi.l #1, %d0
         tst.l %d0
-        beq.l L215
+        beq.l L343
         moveq #-1, %d0
         move.l %a6, %a7
         move.l 0(%a7), %a6
@@ -5390,10 +7662,10 @@ L212:
         move.l %a0, %a5
         lea 8(%a7), %a7
         jmp (%a5)
-L215:
-L213:
-L210:
-L207:
+L343:
+L341:
+L338:
+L335:
         move.l -16(%a6), %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
@@ -5404,7 +7676,7 @@ L207:
         sge %d0
         andi.l #1, %d0
         tst.l %d0
-        beq.l L217
+        beq.l L345
         move.l -4(%a6), %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
@@ -5427,9 +7699,9 @@ L207:
         lea 4(%a7), %a7
         add.l %d1, %d0
         move.l %d0, -8(%a6)
-L217:
-        bra.l L202
-L203:
+L345:
+        bra.l L330
+L331:
         move.l -4(%a6), %d0
         move.l %a6, %a7
         move.l 0(%a7), %a6
@@ -5462,7 +7734,7 @@ f_load:
         seq %d0
         andi.l #1, %d0
         tst.l %d0
-        beq.l L219
+        beq.l L347
         lea 8(%pc), %a5
         bra.l f_room
         move.l %a6, %a7
@@ -5471,10 +7743,10 @@ f_load:
         move.l %a0, %a5
         lea 8(%a7), %a7
         jmp (%a5)
-L219:
+L347:
         moveq #40, %d0
         move.l %d0, -4(%a6)
-        move.l #s_47, %d0
+        move.l #s_67, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
         lea 8(%pc), %a5
@@ -5482,7 +7754,7 @@ L219:
         lea 4(%a7), %a7
         moveq #0, %d0
         move.l %d0, -8(%a6)
-L221:
+L349:
         move.l -8(%a6), %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
@@ -5493,7 +7765,7 @@ L221:
         slt %d0
         andi.l #1, %d0
         tst.l %d0
-        beq.l L222
+        beq.l L350
         lea 8(%pc), %a5
         bra.l f_hexin
         move.l %d0, -28(%a6)
@@ -5507,8 +7779,8 @@ L221:
         slt %d0
         andi.l #1, %d0
         tst.l %d0
-        beq.l L223
-        move.l #s_48, %d0
+        beq.l L351
+        move.l #s_68, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
         lea 8(%pc), %a5
@@ -5521,7 +7793,7 @@ L221:
         move.l %a0, %a5
         lea 8(%a7), %a7
         jmp (%a5)
-L223:
+L351:
         move.l #b_HEADBUF, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
@@ -5544,8 +7816,8 @@ L223:
         lea 4(%a7), %a7
         add.l %d1, %d0
         move.l %d0, -8(%a6)
-        bra.l L221
-L222:
+        bra.l L349
+L350:
         move.l #b_HEADBUF, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
@@ -5591,7 +7863,7 @@ L222:
         seq %d0
         andi.l #1, %d0
         tst.l %d0
-        beq.l L225
+        beq.l L353
         move.l #b_HEADBUF, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
@@ -5611,7 +7883,7 @@ L222:
         seq %d0
         andi.l #1, %d0
         tst.l %d0
-        beq.l L225
+        beq.l L353
         move.l #b_HEADBUF, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
@@ -5631,7 +7903,7 @@ L222:
         seq %d0
         andi.l #1, %d0
         tst.l %d0
-        beq.l L225
+        beq.l L353
         move.l #b_HEADBUF, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
@@ -5650,11 +7922,11 @@ L222:
         cmp.l %d0, %d1
         seq %d0
         andi.l #1, %d0
-L225:
+L353:
         move.l %d0, -20(%a6)
         move.l -20(%a6), %d0
         tst.l %d0
-        beq.l L226
+        beq.l L354
         move.l #b_HEADBUF, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
@@ -5674,7 +7946,7 @@ L225:
         seq %d0
         andi.l #1, %d0
         tst.l %d0
-        beq.l L226
+        beq.l L354
         move.l -12(%a6), %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
@@ -5685,7 +7957,7 @@ L225:
         sge %d0
         andi.l #1, %d0
         tst.l %d0
-        beq.l L226
+        beq.l L354
         move.l -16(%a6), %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
@@ -5696,7 +7968,7 @@ L225:
         sge %d0
         andi.l #1, %d0
         tst.l %d0
-        beq.l L226
+        beq.l L354
         move.l #g_COUNT, %a0
         move.l 0(%a0), %d0
         lea -4(%a7), %a7
@@ -5707,13 +7979,13 @@ L225:
         cmp.l %d0, %d1
         slt %d0
         andi.l #1, %d0
-L226:
+L354:
         move.l %d0, -20(%a6)
         moveq #0, %d0
         move.l %d0, -24(%a6)
         move.l -20(%a6), %d0
         tst.l %d0
-        beq.l L227
+        beq.l L355
         move.l #g_OWNER, %a0
         move.l 0(%a0), %d0
         lea -4(%a7), %a7
@@ -5742,7 +8014,7 @@ L226:
         bra.l f_tm_give
         lea 20(%a7), %a7
         move.l %d0, -24(%a6)
-L227:
+L355:
         move.l -24(%a6), %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
@@ -5753,12 +8025,12 @@ L227:
         sne %d0
         andi.l #1, %d0
         tst.l %d0
-        beq.l L229
+        beq.l L357
         moveq #0, %d0
         move.l %d0, -32(%a6)
         move.l -4(%a6), %d0
         move.l %d0, -36(%a6)
-L231:
+L359:
         move.l -32(%a6), %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
@@ -5769,7 +8041,7 @@ L231:
         slt %d0
         andi.l #1, %d0
         tst.l %d0
-        beq.l L233
+        beq.l L361
         move.l -24(%a6), %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
@@ -5793,7 +8065,7 @@ L231:
         lea 4(%a7), %a7
         movea.l %d1, %a1
         move.b %d0, 0(%a1)
-L232:
+L360:
         move.l -32(%a6), %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
@@ -5802,10 +8074,10 @@ L232:
         lea 4(%a7), %a7
         add.l %d1, %d0
         move.l %d0, -32(%a6)
-        bra.l L231
-L233:
-L229:
-L234:
+        bra.l L359
+L361:
+L357:
+L362:
         lea 8(%pc), %a5
         bra.l f_hexin
         move.l %d0, -28(%a6)
@@ -5819,9 +8091,9 @@ L234:
         slt %d0
         andi.l #1, %d0
         tst.l %d0
-        beq.l L236
-        bra.l L235
-L236:
+        beq.l L364
+        bra.l L363
+L364:
         move.l -24(%a6), %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
@@ -5832,7 +8104,7 @@ L236:
         sne %d0
         andi.l #1, %d0
         tst.l %d0
-        beq.l L240
+        beq.l L368
         move.l -8(%a6), %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
@@ -5842,9 +8114,9 @@ L236:
         cmp.l %d0, %d1
         slt %d0
         andi.l #1, %d0
-L240:
+L368:
         tst.l %d0
-        beq.l L238
+        beq.l L366
         move.l -24(%a6), %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
@@ -5859,7 +8131,7 @@ L240:
         lea 4(%a7), %a7
         movea.l %d1, %a1
         move.b %d0, 0(%a1)
-L238:
+L366:
         move.l -8(%a6), %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
@@ -5868,8 +8140,8 @@ L238:
         lea 4(%a7), %a7
         add.l %d1, %d0
         move.l %d0, -8(%a6)
-        bra.l L234
-L235:
+        bra.l L362
+L363:
         move.l -24(%a6), %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
@@ -5880,7 +8152,7 @@ L235:
         seq %d0
         andi.l #1, %d0
         tst.l %d0
-        bne.l L243
+        bne.l L371
         move.l -8(%a6), %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
@@ -5890,9 +8162,9 @@ L235:
         cmp.l %d0, %d1
         sne %d0
         andi.l #1, %d0
-L243:
+L371:
         tst.l %d0
-        beq.l L241
+        beq.l L369
         move.l -24(%a6), %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
@@ -5903,15 +8175,15 @@ L243:
         sne %d0
         andi.l #1, %d0
         tst.l %d0
-        beq.l L244
+        beq.l L372
         move.l -24(%a6), %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
         lea 8(%pc), %a5
         bra.l f_tm_take
         lea 4(%a7), %a7
-L244:
-        move.l #s_49, %d0
+L372:
+        move.l #s_69, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
         lea 8(%pc), %a5
@@ -5924,7 +8196,7 @@ L244:
         move.l %a0, %a5
         lea 8(%a7), %a7
         jmp (%a5)
-L241:
+L369:
         move.l -24(%a6), %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
@@ -6029,7 +8301,7 @@ L241:
         add.l %d1, %d0
         move.l #g_OWNER, %a0
         move.l %d0, 0(%a0)
-        move.l #s_50, %d0
+        move.l #s_70, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
         lea 8(%pc), %a5
@@ -6055,7 +8327,7 @@ L241:
         lea 8(%pc), %a5
         bra.l f_puts
         lea 4(%a7), %a7
-        move.l #s_51, %d0
+        move.l #s_71, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
         lea 8(%pc), %a5
@@ -6067,7 +8339,7 @@ L241:
         lea 8(%pc), %a5
         bra.l f_putn
         lea 4(%a7), %a7
-        move.l #s_52, %d0
+        move.l #s_72, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
         lea 8(%pc), %a5
@@ -6111,8 +8383,8 @@ f_drop:
         seq %d0
         andi.l #1, %d0
         tst.l %d0
-        beq.l L246
-        move.l #s_53, %d0
+        beq.l L374
+        move.l #s_73, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
         lea 8(%pc), %a5
@@ -6125,7 +8397,7 @@ f_drop:
         move.l %a0, %a5
         lea 8(%a7), %a7
         jmp (%a5)
-L246:
+L374:
         moveq #0, %d0
         move.l %d0, -8(%a6)
         move.l -4(%a6), %d0
@@ -6146,7 +8418,7 @@ L246:
         sne %d0
         andi.l #1, %d0
         tst.l %d0
-        beq.l L248
+        beq.l L376
         move.l -4(%a6), %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
@@ -6162,7 +8434,7 @@ L246:
         bra.l f_tm_whose
         lea 4(%a7), %a7
         move.l %d0, -8(%a6)
-L248:
+L376:
         move.l -8(%a6), %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
@@ -6173,8 +8445,8 @@ L248:
         slt %d0
         andi.l #1, %d0
         tst.l %d0
-        beq.l L250
-        move.l #s_54, %d0
+        beq.l L378
+        move.l #s_74, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
         lea 8(%pc), %a5
@@ -6187,7 +8459,7 @@ L248:
         move.l %a0, %a5
         lea 8(%a7), %a7
         jmp (%a5)
-L250:
+L378:
         move.l -8(%a6), %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
@@ -6222,7 +8494,7 @@ L250:
         lea 4(%a7), %a7
         add.l %d1, %d0
         move.l %d0, -12(%a6)
-L252:
+L380:
         move.l -4(%a6), %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
@@ -6233,12 +8505,12 @@ L252:
         sne %d0
         andi.l #1, %d0
         tst.l %d0
-        beq.l L253
+        beq.l L381
         moveq #0, %d0
         move.l %d0, -16(%a6)
         moveq #5, %d0
         move.l %d0, -20(%a6)
-L254:
+L382:
         move.l -16(%a6), %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
@@ -6249,7 +8521,7 @@ L254:
         slt %d0
         andi.l #1, %d0
         tst.l %d0
-        beq.l L256
+        beq.l L384
         move.l -4(%a6), %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
@@ -6290,7 +8562,7 @@ L254:
         lea 4(%a7), %a7
         movea.l %d1, %a1
         move.l %d0, 0(%a1)
-L255:
+L383:
         move.l -16(%a6), %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
@@ -6299,8 +8571,8 @@ L255:
         lea 4(%a7), %a7
         add.l %d1, %d0
         move.l %d0, -16(%a6)
-        bra.l L254
-L256:
+        bra.l L382
+L384:
         move.l -4(%a6), %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
@@ -6309,8 +8581,8 @@ L256:
         lea 4(%a7), %a7
         add.l %d1, %d0
         move.l %d0, -4(%a6)
-        bra.l L252
-L253:
+        bra.l L380
+L381:
         move.l #g_COUNT, %a0
         move.l 0(%a0), %d0
         lea -4(%a7), %a7
@@ -6322,7 +8594,7 @@ L253:
         move.l %d1, %d0
         move.l #g_COUNT, %a0
         move.l %d0, 0(%a0)
-        move.l #s_55, %d0
+        move.l #s_75, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
         lea 8(%pc), %a5
@@ -6360,8 +8632,8 @@ f_trial:
         seq %d0
         andi.l #1, %d0
         tst.l %d0
-        beq.l L257
-        move.l #s_56, %d0
+        beq.l L385
+        move.l #s_76, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
         lea 8(%pc), %a5
@@ -6374,7 +8646,7 @@ f_trial:
         move.l %a0, %a5
         lea 8(%a7), %a7
         jmp (%a5)
-L257:
+L385:
         moveq #7, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
@@ -6432,7 +8704,7 @@ L257:
         bra.l f_tm_give
         lea 20(%a7), %a7
         move.l %d0, -12(%a6)
-        move.l #s_57, %d0
+        move.l #s_77, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
         lea 8(%pc), %a5
@@ -6440,7 +8712,7 @@ L257:
         lea 4(%a7), %a7
         lea 8(%pc), %a5
         bra.l f_tm_list
-        move.l #s_58, %d0
+        move.l #s_78, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
         lea 8(%pc), %a5
@@ -6463,7 +8735,7 @@ L257:
         lea 8(%pc), %a5
         bra.l f_putn
         lea 4(%a7), %a7
-        move.l #s_59, %d0
+        move.l #s_79, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
         lea 8(%pc), %a5
@@ -6489,13 +8761,13 @@ L257:
         lea 8(%pc), %a5
         bra.l f_putn
         lea 4(%a7), %a7
-        move.l #s_60, %d0
+        move.l #s_80, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
         lea 8(%pc), %a5
         bra.l f_say
         lea 4(%a7), %a7
-        move.l #s_61, %d0
+        move.l #s_81, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
         lea 8(%pc), %a5
@@ -6529,23 +8801,23 @@ L257:
         seq %d0
         andi.l #1, %d0
         tst.l %d0
-        beq.l L259
-        move.l #s_62, %d0
+        beq.l L387
+        move.l #s_82, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
         lea 8(%pc), %a5
         bra.l f_say
         lea 4(%a7), %a7
-        bra.l L260
-L259:
-        move.l #s_63, %d0
+        bra.l L388
+L387:
+        move.l #s_83, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
         lea 8(%pc), %a5
         bra.l f_say
         lea 4(%a7), %a7
-L260:
-        move.l #s_64, %d0
+L388:
+        move.l #s_84, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
         lea 8(%pc), %a5
@@ -6562,13 +8834,13 @@ L260:
         lea 8(%pc), %a5
         bra.l f_putn
         lea 4(%a7), %a7
-        move.l #s_65, %d0
+        move.l #s_85, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
         lea 8(%pc), %a5
         bra.l f_say
         lea 4(%a7), %a7
-        move.l #s_66, %d0
+        move.l #s_86, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
         lea 8(%pc), %a5
@@ -6641,7 +8913,7 @@ L260:
         lea 8(%pc), %a5
         bra.l f_putn
         lea 4(%a7), %a7
-        move.l #s_67, %d0
+        move.l #s_87, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
         lea 8(%pc), %a5
@@ -6675,7 +8947,7 @@ L260:
         lea 8(%pc), %a5
         bra.l f_tm_leave
         lea 4(%a7), %a7
-        move.l #s_68, %d0
+        move.l #s_88, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
         lea 8(%pc), %a5
@@ -6688,7 +8960,7 @@ L260:
         lea 8(%pc), %a5
         bra.l f_putn
         lea 4(%a7), %a7
-        move.l #s_69, %d0
+        move.l #s_89, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
         lea 8(%pc), %a5
@@ -6696,6 +8968,1068 @@ L260:
         lea 4(%a7), %a7
         lea 8(%pc), %a5
         bra.l f_tm_list
+        moveq #0, %d0
+        move.l %a6, %a7
+        move.l 0(%a7), %a6
+        move.l 4(%a7), %a0
+        move.l %a0, %a5
+        lea 8(%a7), %a7
+        jmp (%a5)
+        moveq #0, %d0
+        move.l %a6, %a7
+        move.l 0(%a7), %a6
+        move.l 4(%a7), %a0
+        move.l %a0, %a5
+        lea 8(%a7), %a7
+        jmp (%a5)
+f_circuits:
+        lea -8(%a7), %a7
+        move.l %a5, %a0
+        move.l %a0, 4(%a7)
+        move.l %a6, 0(%a7)
+        move.l %a7, %a6
+        lea -44(%a7), %a7
+        move.l #g_TM_BYTES, %a0
+        move.l 0(%a0), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #0, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        cmp.l %d0, %d1
+        seq %d0
+        andi.l #1, %d0
+        tst.l %d0
+        beq.l L389
+        move.l #s_90, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_say
+        lea 4(%a7), %a7
+        moveq #0, %d0
+        move.l %a6, %a7
+        move.l 0(%a7), %a6
+        move.l 4(%a7), %a0
+        move.l %a0, %a5
+        lea 8(%a7), %a7
+        jmp (%a5)
+L389:
+        move.l #s_91, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_say
+        lea 4(%a7), %a7
+        moveq #7, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #8, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_vt_new
+        lea 8(%a7), %a7
+        move.l %d0, -4(%a6)
+        move.l -4(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #0, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #1, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #0, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #0, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_vt_set
+        lea 20(%a7), %a7
+        move.l -4(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #1, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #1, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #0, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #0, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_vt_set
+        lea 20(%a7), %a7
+        move.l -4(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #2, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #1, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #0, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #0, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_vt_set
+        lea 20(%a7), %a7
+        move.l -4(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #3, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #4, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #0, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #1, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_vt_set
+        lea 20(%a7), %a7
+        move.l -4(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #4, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #4, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #3, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #2, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_vt_set
+        lea 20(%a7), %a7
+        move.l -4(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #5, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #2, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #0, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #1, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_vt_set
+        lea 20(%a7), %a7
+        move.l -4(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #6, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #2, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #3, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #2, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_vt_set
+        lea 20(%a7), %a7
+        move.l -4(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #7, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #3, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #5, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #6, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_vt_set
+        lea 20(%a7), %a7
+        move.l -4(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #0, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #1, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_vt_put
+        lea 12(%a7), %a7
+        move.l -4(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #1, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #1, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_vt_put
+        lea 12(%a7), %a7
+        move.l -4(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #2, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #1, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_vt_put
+        lea 12(%a7), %a7
+        move.l -4(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #1, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_vt_run
+        lea 8(%a7), %a7
+        move.l -4(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_vt_list
+        lea 4(%a7), %a7
+        move.l #s_92, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_puts
+        lea 4(%a7), %a7
+        move.l -4(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #4, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_vt_get
+        lea 8(%a7), %a7
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_putn
+        lea 4(%a7), %a7
+        move.l #s_93, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_puts
+        lea 4(%a7), %a7
+        move.l -4(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #7, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_vt_get
+        lea 8(%a7), %a7
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_putn
+        lea 4(%a7), %a7
+        move.l #s_22, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_say
+        lea 4(%a7), %a7
+        move.l -4(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #0, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #12, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_vt_put
+        lea 12(%a7), %a7
+        move.l -4(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #1, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #10, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_vt_put
+        lea 12(%a7), %a7
+        move.l -4(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #2, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #0, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_vt_put
+        lea 12(%a7), %a7
+        move.l -4(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #1, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_vt_run
+        lea 8(%a7), %a7
+        move.l #s_94, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_puts
+        lea 4(%a7), %a7
+        move.l -4(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #4, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_vt_get
+        lea 8(%a7), %a7
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_putn
+        lea 4(%a7), %a7
+        move.l #s_95, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_puts
+        lea 4(%a7), %a7
+        move.l -4(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #7, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_vt_get
+        lea 8(%a7), %a7
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_putn
+        lea 4(%a7), %a7
+        move.l #s_22, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_say
+        lea 4(%a7), %a7
+        moveq #7, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #3, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_vt_new
+        lea 8(%a7), %a7
+        move.l %d0, -8(%a6)
+        move.l -8(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #0, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #3, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_vt_put
+        lea 12(%a7), %a7
+        move.l -8(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #1, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #10, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #2, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #0, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_vt_set
+        lea 20(%a7), %a7
+        move.l -8(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #2, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #6, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #1, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #0, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_vt_set
+        lea 20(%a7), %a7
+        move.l -8(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #10, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_vt_run
+        lea 8(%a7), %a7
+        move.l #s_96, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_puts
+        lea 4(%a7), %a7
+        move.l -8(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #1, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_vt_get
+        lea 8(%a7), %a7
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_putn
+        lea 4(%a7), %a7
+        move.l #s_22, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_say
+        lea 4(%a7), %a7
+        moveq #7, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #32, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #2, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #3, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #0, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_tm_give
+        lea 20(%a7), %a7
+        move.l %d0, -12(%a6)
+        moveq #7, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #32, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #2, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #3, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #0, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_tm_give
+        lea 20(%a7), %a7
+        move.l %d0, -16(%a6)
+        moveq #7, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #32, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #2, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #3, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #0, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_tm_give
+        lea 20(%a7), %a7
+        move.l %d0, -20(%a6)
+        moveq #0, %d0
+        move.l %d0, -24(%a6)
+        moveq #8, %d0
+        move.l %d0, -40(%a6)
+L391:
+        move.l -24(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        move.l -40(%a6), %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        cmp.l %d0, %d1
+        slt %d0
+        andi.l #1, %d0
+        tst.l %d0
+        beq.l L393
+        move.l -12(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        move.l -24(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #4, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        muls.l %d1, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        add.l %d1, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        move.l -24(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #5, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        muls.l %d1, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #1, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        add.l %d1, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        movea.l %d1, %a1
+        move.l %d0, 0(%a1)
+        move.l -16(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        move.l -24(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #4, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        muls.l %d1, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        add.l %d1, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        move.l #0xff, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        move.l -24(%a6), %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        sub.l %d0, %d1
+        move.l %d1, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        movea.l %d1, %a1
+        move.l %d0, 0(%a1)
+L392:
+        move.l -24(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #1, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        add.l %d1, %d0
+        move.l %d0, -24(%a6)
+        bra.l L391
+L393:
+        moveq #7, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #3, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_vt_new
+        lea 8(%a7), %a7
+        move.l %d0, -28(%a6)
+        move.l -28(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #0, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        move.l -12(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_vt_put
+        lea 12(%a7), %a7
+        move.l -28(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #1, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        move.l -16(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_vt_put
+        lea 12(%a7), %a7
+        move.l -28(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #2, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #13, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #0, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #1, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_vt_set
+        lea 20(%a7), %a7
+        move.l -28(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #2, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        move.l -20(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_vt_put
+        lea 12(%a7), %a7
+        move.l -28(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #1, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_vt_run
+        lea 8(%a7), %a7
+        moveq #0, %d0
+        move.l %d0, -32(%a6)
+        moveq #0, %d0
+        move.l %d0, -24(%a6)
+        moveq #8, %d0
+        move.l %d0, -44(%a6)
+L394:
+        move.l -24(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        move.l -44(%a6), %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        cmp.l %d0, %d1
+        slt %d0
+        andi.l #1, %d0
+        tst.l %d0
+        beq.l L396
+        move.l -20(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        move.l -24(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #4, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        muls.l %d1, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        add.l %d1, %d0
+        movea.l %d0, %a1
+        move.l 0(%a1), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        move.l -12(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        move.l -24(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #4, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        muls.l %d1, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        add.l %d1, %d0
+        movea.l %d0, %a1
+        move.l 0(%a1), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        move.l -16(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        move.l -24(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #4, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        muls.l %d1, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        add.l %d1, %d0
+        movea.l %d0, %a1
+        move.l 0(%a1), %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        eor.l %d1, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        cmp.l %d0, %d1
+        seq %d0
+        andi.l #1, %d0
+        tst.l %d0
+        beq.l L397
+        move.l -32(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #1, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        add.l %d1, %d0
+        move.l %d0, -32(%a6)
+L397:
+L395:
+        move.l -24(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #1, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        add.l %d1, %d0
+        move.l %d0, -24(%a6)
+        bra.l L394
+L396:
+        move.l #s_97, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_puts
+        lea 4(%a7), %a7
+        move.l -32(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_putn
+        lea 4(%a7), %a7
+        move.l #s_98, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_puts
+        lea 4(%a7), %a7
+        move.l -20(%a6), %d0
+        movea.l %d0, %a1
+        move.l 0(%a1), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_putn
+        lea 4(%a7), %a7
+        move.l #s_99, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_puts
+        lea 4(%a7), %a7
+        move.l -20(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #28, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        add.l %d1, %d0
+        movea.l %d0, %a1
+        move.l 0(%a1), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_putn
+        lea 4(%a7), %a7
+        move.l #s_22, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_say
+        lea 4(%a7), %a7
+        move.l #s_100, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_say
+        lea 4(%a7), %a7
+        move.l -4(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #3, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #4, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #0, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #9, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_vt_set
+        lea 20(%a7), %a7
+        move.l #s_101, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_puts
+        lea 4(%a7), %a7
+        move.l -4(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #1, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_vt_run
+        lea 8(%a7), %a7
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #0, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        cmp.l %d0, %d1
+        seq %d0
+        andi.l #1, %d0
+        tst.l %d0
+        beq.l L399
+        move.l #s_102, %d0
+        bra.l L400
+L399:
+        move.l #s_103, %d0
+L400:
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_say
+        lea 4(%a7), %a7
+        move.l -4(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #3, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #4, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #0, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #6, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_vt_set
+        lea 20(%a7), %a7
+        move.l #s_104, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_puts
+        lea 4(%a7), %a7
+        move.l -4(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #1, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_vt_run
+        lea 8(%a7), %a7
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #0, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        cmp.l %d0, %d1
+        seq %d0
+        andi.l #1, %d0
+        tst.l %d0
+        beq.l L401
+        move.l #s_102, %d0
+        bra.l L402
+L401:
+        move.l #s_103, %d0
+L402:
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_say
+        lea 4(%a7), %a7
+        moveq #8, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #32, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #2, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #3, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #0, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_tm_give
+        lea 20(%a7), %a7
+        move.l %d0, -36(%a6)
+        move.l -28(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #1, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        move.l -36(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_vt_put
+        lea 12(%a7), %a7
+        move.l #s_105, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_puts
+        lea 4(%a7), %a7
+        move.l -28(%a6), %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #1, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_vt_run
+        lea 8(%a7), %a7
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #0, %d0
+        move.l 0(%a7), %d1
+        lea 4(%a7), %a7
+        cmp.l %d0, %d1
+        seq %d0
+        andi.l #1, %d0
+        tst.l %d0
+        beq.l L403
+        move.l #s_102, %d0
+        bra.l L404
+L403:
+        move.l #s_103, %d0
+L404:
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_say
+        lea 4(%a7), %a7
+        moveq #7, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_tm_leave
+        lea 4(%a7), %a7
+        moveq #8, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_tm_leave
+        lea 4(%a7), %a7
+        move.l #s_106, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_puts
+        lea 4(%a7), %a7
+        lea 8(%pc), %a5
+        bra.l f_tm_check
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_putn
+        lea 4(%a7), %a7
+        move.l #s_107, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_say
+        lea 4(%a7), %a7
         moveq #0, %d0
         move.l %a6, %a7
         move.l 0(%a7), %a6
@@ -6722,7 +10056,7 @@ f_listing:
         move.l #g_COUNT, %a0
         move.l 0(%a0), %d0
         move.l %d0, -12(%a6)
-L261:
+L405:
         move.l -4(%a6), %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
@@ -6733,7 +10067,7 @@ L261:
         slt %d0
         andi.l #1, %d0
         tst.l %d0
-        beq.l L263
+        beq.l L407
         move.l #b_CAB, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
@@ -6754,7 +10088,7 @@ L261:
         lea 4(%a7), %a7
         add.l %d1, %d0
         move.l %d0, -8(%a6)
-        move.l #s_70, %d0
+        move.l #s_40, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
         lea 8(%pc), %a5
@@ -6802,7 +10136,7 @@ L261:
         lea 8(%pc), %a5
         bra.l f_say
         lea 4(%a7), %a7
-L262:
+L406:
         move.l -4(%a6), %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
@@ -6811,8 +10145,8 @@ L262:
         lea 4(%a7), %a7
         add.l %d1, %d0
         move.l %d0, -4(%a6)
-        bra.l L261
-L263:
+        bra.l L405
+L407:
         moveq #0, %d0
         move.l %a6, %a7
         move.l 0(%a7), %a6
@@ -6834,7 +10168,7 @@ f_selftest:
         move.l %a6, 0(%a7)
         move.l %a7, %a6
         lea -12(%a7), %a7
-        move.l #s_71, %d0
+        move.l #s_108, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
         lea 8(%pc), %a5
@@ -6845,7 +10179,7 @@ f_selftest:
         move.l #g_COUNT, %a0
         move.l 0(%a0), %d0
         move.l %d0, -12(%a6)
-L264:
+L408:
         move.l -4(%a6), %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
@@ -6856,7 +10190,7 @@ L264:
         slt %d0
         andi.l #1, %d0
         tst.l %d0
-        beq.l L266
+        beq.l L410
         move.l #b_CAB, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
@@ -6895,13 +10229,13 @@ L264:
         sne %d0
         andi.l #1, %d0
         tst.l %d0
-        beq.l L269
+        beq.l L413
         move.l -8(%a6), %d0
         movea.l %d0, %a1
         move.l 0(%a1), %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
-        move.l #s_72, %d0
+        move.l #s_109, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
         lea 8(%pc), %a5
@@ -6915,10 +10249,10 @@ L264:
         cmp.l %d0, %d1
         seq %d0
         andi.l #1, %d0
-L269:
+L413:
         tst.l %d0
-        beq.l L267
-        move.l #s_70, %d0
+        beq.l L411
+        move.l #s_40, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
         lea 8(%pc), %a5
@@ -6938,14 +10272,14 @@ L269:
         move.l -8(%a6), %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
-        move.l #s_73, %d0
+        move.l #s_110, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
         lea 8(%pc), %a5
         bra.l f_run
         lea 8(%a7), %a7
-L267:
-L265:
+L411:
+L409:
         move.l -4(%a6), %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
@@ -6954,8 +10288,8 @@ L265:
         lea 4(%a7), %a7
         add.l %d1, %d0
         move.l %d0, -4(%a6)
-        bra.l L264
-L266:
+        bra.l L408
+L410:
         moveq #0, %d0
         move.l %a6, %a7
         move.l 0(%a7), %a6
@@ -6979,7 +10313,7 @@ f_readline:
         lea -8(%a7), %a7
         moveq #0, %d0
         move.l %d0, -4(%a6)
-L270:
+L414:
         lea 8(%pc), %a5
         bra.l f___getc
         move.l %d0, -8(%a6)
@@ -6993,9 +10327,9 @@ L270:
         slt %d0
         andi.l #1, %d0
         tst.l %d0
-        beq.l L272
-        bra.l L270
-L272:
+        beq.l L416
+        bra.l L414
+L416:
         move.l -8(%a6), %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
@@ -7006,9 +10340,9 @@ L272:
         seq %d0
         andi.l #1, %d0
         tst.l %d0
-        beq.l L274
-        bra.l L271
-L274:
+        beq.l L418
+        bra.l L415
+L418:
         move.l -8(%a6), %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
@@ -7019,7 +10353,7 @@ L274:
         seq %d0
         andi.l #1, %d0
         tst.l %d0
-        bne.l L278
+        bne.l L422
         move.l -8(%a6), %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
@@ -7029,9 +10363,9 @@ L274:
         cmp.l %d0, %d1
         seq %d0
         andi.l #1, %d0
-L278:
+L422:
         tst.l %d0
-        beq.l L276
+        beq.l L420
         move.l -4(%a6), %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
@@ -7042,7 +10376,7 @@ L278:
         sgt %d0
         andi.l #1, %d0
         tst.l %d0
-        beq.l L279
+        beq.l L423
         move.l -4(%a6), %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
@@ -7070,9 +10404,9 @@ L278:
         lea 8(%pc), %a5
         bra.l f___putc
         lea 4(%a7), %a7
-L279:
-        bra.l L270
-L276:
+L423:
+        bra.l L414
+L420:
         move.l -8(%a6), %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
@@ -7083,7 +10417,7 @@ L276:
         sge %d0
         andi.l #1, %d0
         tst.l %d0
-        beq.l L283
+        beq.l L427
         move.l -4(%a6), %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
@@ -7093,9 +10427,9 @@ L276:
         cmp.l %d0, %d1
         slt %d0
         andi.l #1, %d0
-L283:
+L427:
         tst.l %d0
-        beq.l L281
+        beq.l L425
         move.l #b_LINE, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
@@ -7124,9 +10458,9 @@ L283:
         lea 8(%pc), %a5
         bra.l f___putc
         lea 4(%a7), %a7
-L281:
-        bra.l L270
-L271:
+L425:
+        bra.l L414
+L415:
         move.l #b_LINE, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
@@ -7166,7 +10500,7 @@ f_command:
         lea -12(%a7), %a7
         move.l #b_LINE, %d0
         move.l %d0, -4(%a6)
-L284:
+L428:
         move.l -4(%a6), %d0
         movea.l %d0, %a1
         moveq #0, %d0
@@ -7180,7 +10514,7 @@ L284:
         sne %d0
         andi.l #1, %d0
         tst.l %d0
-        beq.l L286
+        beq.l L430
         move.l -4(%a6), %d0
         movea.l %d0, %a1
         moveq #0, %d0
@@ -7193,9 +10527,9 @@ L284:
         cmp.l %d0, %d1
         sne %d0
         andi.l #1, %d0
-L286:
+L430:
         tst.l %d0
-        beq.l L285
+        beq.l L429
         move.l -4(%a6), %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
@@ -7204,8 +10538,8 @@ L286:
         lea 4(%a7), %a7
         add.l %d1, %d0
         move.l %d0, -4(%a6)
-        bra.l L284
-L285:
+        bra.l L428
+L429:
         move.l -4(%a6), %d0
         movea.l %d0, %a1
         moveq #0, %d0
@@ -7219,7 +10553,7 @@ L285:
         seq %d0
         andi.l #1, %d0
         tst.l %d0
-        beq.l L287
+        beq.l L431
         move.l -4(%a6), %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
@@ -7236,7 +10570,7 @@ L285:
         lea 4(%a7), %a7
         add.l %d1, %d0
         move.l %d0, -4(%a6)
-L289:
+L433:
         move.l -4(%a6), %d0
         movea.l %d0, %a1
         moveq #0, %d0
@@ -7250,7 +10584,7 @@ L289:
         seq %d0
         andi.l #1, %d0
         tst.l %d0
-        beq.l L290
+        beq.l L434
         move.l -4(%a6), %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
@@ -7259,9 +10593,9 @@ L289:
         lea 4(%a7), %a7
         add.l %d1, %d0
         move.l %d0, -4(%a6)
-        bra.l L289
-L290:
-L287:
+        bra.l L433
+L434:
+L431:
         move.l #b_LINE, %d0
         movea.l %d0, %a1
         moveq #0, %d0
@@ -7275,7 +10609,7 @@ L287:
         seq %d0
         andi.l #1, %d0
         tst.l %d0
-        beq.l L291
+        beq.l L435
         moveq #1, %d0
         move.l %a6, %a7
         move.l 0(%a7), %a6
@@ -7283,85 +10617,91 @@ L287:
         move.l %a0, %a5
         lea 8(%a7), %a7
         jmp (%a5)
-L291:
+L435:
         move.l #b_LINE, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
-        move.l #s_74, %d0
+        move.l #s_111, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
         lea 8(%pc), %a5
         bra.l f_same
         lea 8(%a7), %a7
         tst.l %d0
-        beq.l L293
-        move.l #s_75, %d0
+        beq.l L437
+        move.l #s_112, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
         lea 8(%pc), %a5
         bra.l f_say
         lea 4(%a7), %a7
-        move.l #s_76, %d0
+        move.l #s_113, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
         lea 8(%pc), %a5
         bra.l f_say
         lea 4(%a7), %a7
-        move.l #s_77, %d0
+        move.l #s_114, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
         lea 8(%pc), %a5
         bra.l f_say
         lea 4(%a7), %a7
-        move.l #s_78, %d0
+        move.l #s_115, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
         lea 8(%pc), %a5
         bra.l f_say
         lea 4(%a7), %a7
-        move.l #s_79, %d0
+        move.l #s_116, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
         lea 8(%pc), %a5
         bra.l f_say
         lea 4(%a7), %a7
-        move.l #s_80, %d0
+        move.l #s_117, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
         lea 8(%pc), %a5
         bra.l f_say
         lea 4(%a7), %a7
-        move.l #s_81, %d0
+        move.l #s_118, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
         lea 8(%pc), %a5
         bra.l f_say
         lea 4(%a7), %a7
-        move.l #s_82, %d0
+        move.l #s_119, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
         lea 8(%pc), %a5
         bra.l f_say
         lea 4(%a7), %a7
-        move.l #s_83, %d0
+        move.l #s_120, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
         lea 8(%pc), %a5
         bra.l f_say
         lea 4(%a7), %a7
-        move.l #s_84, %d0
+        move.l #s_121, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
         lea 8(%pc), %a5
         bra.l f_say
         lea 4(%a7), %a7
-        move.l #s_85, %d0
+        move.l #s_122, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
         lea 8(%pc), %a5
         bra.l f_say
         lea 4(%a7), %a7
-        move.l #s_86, %d0
+        move.l #s_123, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_say
+        lea 4(%a7), %a7
+        move.l #s_124, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
         lea 8(%pc), %a5
@@ -7374,18 +10714,18 @@ L291:
         move.l %a0, %a5
         lea 8(%a7), %a7
         jmp (%a5)
-L293:
+L437:
         move.l #b_LINE, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
-        move.l #s_87, %d0
+        move.l #s_125, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
         lea 8(%pc), %a5
         bra.l f_same
         lea 8(%a7), %a7
         tst.l %d0
-        beq.l L295
+        beq.l L439
         lea 8(%pc), %a5
         bra.l f_listing
         moveq #1, %d0
@@ -7395,18 +10735,18 @@ L293:
         move.l %a0, %a5
         lea 8(%a7), %a7
         jmp (%a5)
-L295:
+L439:
         move.l #b_LINE, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
-        move.l #s_88, %d0
+        move.l #s_126, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
         lea 8(%pc), %a5
         bra.l f_same
         lea 8(%a7), %a7
         tst.l %d0
-        beq.l L297
+        beq.l L441
         lea 8(%pc), %a5
         bra.l f_selftest
         moveq #1, %d0
@@ -7416,18 +10756,18 @@ L295:
         move.l %a0, %a5
         lea 8(%a7), %a7
         jmp (%a5)
-L297:
+L441:
         move.l #b_LINE, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
-        move.l #s_89, %d0
+        move.l #s_127, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
         lea 8(%pc), %a5
         bra.l f_same
         lea 8(%a7), %a7
         tst.l %d0
-        beq.l L299
+        beq.l L443
         moveq #0, %d0
         move.l %a6, %a7
         move.l 0(%a7), %a6
@@ -7435,18 +10775,18 @@ L297:
         move.l %a0, %a5
         lea 8(%a7), %a7
         jmp (%a5)
-L299:
+L443:
         move.l #b_LINE, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
-        move.l #s_90, %d0
+        move.l #s_128, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
         lea 8(%pc), %a5
         bra.l f_same
         lea 8(%a7), %a7
         tst.l %d0
-        beq.l L301
+        beq.l L445
         lea 8(%pc), %a5
         bra.l f_room
         moveq #1, %d0
@@ -7456,18 +10796,18 @@ L299:
         move.l %a0, %a5
         lea 8(%a7), %a7
         jmp (%a5)
-L301:
+L445:
         move.l #b_LINE, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
-        move.l #s_91, %d0
+        move.l #s_129, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
         lea 8(%pc), %a5
         bra.l f_same
         lea 8(%a7), %a7
         tst.l %d0
-        beq.l L303
+        beq.l L447
         lea 8(%pc), %a5
         bra.l f_load
         moveq #1, %d0
@@ -7477,18 +10817,18 @@ L301:
         move.l %a0, %a5
         lea 8(%a7), %a7
         jmp (%a5)
-L303:
+L447:
         move.l #b_LINE, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
-        move.l #s_92, %d0
+        move.l #s_130, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
         lea 8(%pc), %a5
         bra.l f_same
         lea 8(%a7), %a7
         tst.l %d0
-        beq.l L305
+        beq.l L449
         move.l -4(%a6), %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
@@ -7502,18 +10842,18 @@ L303:
         move.l %a0, %a5
         lea 8(%a7), %a7
         jmp (%a5)
-L305:
+L449:
         move.l #b_LINE, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
-        move.l #s_93, %d0
+        move.l #s_131, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
         lea 8(%pc), %a5
         bra.l f_same
         lea 8(%a7), %a7
         tst.l %d0
-        beq.l L307
+        beq.l L451
         lea 8(%pc), %a5
         bra.l f_tm_list
         moveq #1, %d0
@@ -7523,18 +10863,18 @@ L305:
         move.l %a0, %a5
         lea 8(%a7), %a7
         jmp (%a5)
-L307:
+L451:
         move.l #b_LINE, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
-        move.l #s_94, %d0
+        move.l #s_132, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
         lea 8(%pc), %a5
         bra.l f_same
         lea 8(%a7), %a7
         tst.l %d0
-        beq.l L309
+        beq.l L453
         lea 8(%pc), %a5
         bra.l f_tm_check
         lea -4(%a7), %a7
@@ -7542,7 +10882,7 @@ L307:
         lea 8(%pc), %a5
         bra.l f_putn
         lea 4(%a7), %a7
-        move.l #s_95, %d0
+        move.l #s_107, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
         lea 8(%pc), %a5
@@ -7555,18 +10895,18 @@ L307:
         move.l %a0, %a5
         lea 8(%a7), %a7
         jmp (%a5)
-L309:
+L453:
         move.l #b_LINE, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
-        move.l #s_96, %d0
+        move.l #s_133, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
         lea 8(%pc), %a5
         bra.l f_same
         lea 8(%a7), %a7
         tst.l %d0
-        beq.l L311
+        beq.l L455
         lea 8(%pc), %a5
         bra.l f_trial
         moveq #1, %d0
@@ -7576,30 +10916,51 @@ L309:
         move.l %a0, %a5
         lea 8(%a7), %a7
         jmp (%a5)
-L311:
+L455:
         move.l #b_LINE, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
-        move.l #s_97, %d0
+        move.l #s_134, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
         lea 8(%pc), %a5
         bra.l f_same
         lea 8(%a7), %a7
         tst.l %d0
-        bne.l L315
+        beq.l L457
+        lea 8(%pc), %a5
+        bra.l f_circuits
+        moveq #1, %d0
+        move.l %a6, %a7
+        move.l 0(%a7), %a6
+        move.l 4(%a7), %a0
+        move.l %a0, %a5
+        lea 8(%a7), %a7
+        jmp (%a5)
+L457:
         move.l #b_LINE, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
-        move.l #s_98, %d0
+        move.l #s_135, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
         lea 8(%pc), %a5
         bra.l f_same
         lea 8(%a7), %a7
-L315:
         tst.l %d0
-        beq.l L313
+        bne.l L461
+        move.l #b_LINE, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        move.l #s_136, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_same
+        lea 8(%a7), %a7
+L461:
+        tst.l %d0
+        beq.l L459
         move.l -4(%a6), %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
@@ -7617,27 +10978,27 @@ L315:
         seq %d0
         andi.l #1, %d0
         tst.l %d0
-        beq.l L316
-        move.l #s_53, %d0
+        beq.l L462
+        move.l #s_73, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
         lea 8(%pc), %a5
         bra.l f_say
         lea 4(%a7), %a7
-        bra.l L317
-L316:
+        bra.l L463
+L462:
         move.l #b_LINE, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
-        move.l #s_98, %d0
+        move.l #s_136, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
         lea 8(%pc), %a5
         bra.l f_same
         lea 8(%a7), %a7
         tst.l %d0
-        beq.l L318
-        move.l #s_99, %d0
+        beq.l L464
+        move.l #s_137, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
         lea 8(%pc), %a5
@@ -7651,7 +11012,7 @@ L316:
         lea 8(%pc), %a5
         bra.l f_puts
         lea 4(%a7), %a7
-        move.l #s_100, %d0
+        move.l #s_138, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
         lea 8(%pc), %a5
@@ -7671,7 +11032,7 @@ L316:
         lea 8(%pc), %a5
         bra.l f_puts
         lea 4(%a7), %a7
-        move.l #s_101, %d0
+        move.l #s_139, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
         lea 8(%pc), %a5
@@ -7691,8 +11052,8 @@ L316:
         lea 8(%pc), %a5
         bra.l f_say
         lea 4(%a7), %a7
-        bra.l L319
-L318:
+        bra.l L465
+L464:
         move.l -12(%a6), %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
@@ -7711,15 +11072,15 @@ L318:
         seq %d0
         andi.l #1, %d0
         tst.l %d0
-        beq.l L320
-        move.l #s_102, %d0
+        beq.l L466
+        move.l #s_140, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
         lea 8(%pc), %a5
         bra.l f_say
         lea 4(%a7), %a7
-        bra.l L321
-L320:
+        bra.l L467
+L466:
         move.l -12(%a6), %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
@@ -7734,9 +11095,9 @@ L320:
         lea 8(%pc), %a5
         bra.l f_say
         lea 4(%a7), %a7
-L321:
-L319:
-L317:
+L467:
+L465:
+L463:
         moveq #1, %d0
         move.l %a6, %a7
         move.l 0(%a7), %a6
@@ -7744,23 +11105,23 @@ L317:
         move.l %a0, %a5
         lea 8(%a7), %a7
         jmp (%a5)
-L313:
+L459:
         move.l #b_LINE, %d0
         move.l %d0, -8(%a6)
         move.l #b_LINE, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
-        move.l #s_103, %d0
+        move.l #s_141, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
         lea 8(%pc), %a5
         bra.l f_same
         lea 8(%a7), %a7
         tst.l %d0
-        beq.l L322
+        beq.l L468
         move.l -4(%a6), %d0
         move.l %d0, -8(%a6)
-L324:
+L470:
         move.l -4(%a6), %d0
         movea.l %d0, %a1
         moveq #0, %d0
@@ -7774,7 +11135,7 @@ L324:
         sne %d0
         andi.l #1, %d0
         tst.l %d0
-        beq.l L326
+        beq.l L472
         move.l -4(%a6), %d0
         movea.l %d0, %a1
         moveq #0, %d0
@@ -7787,9 +11148,9 @@ L324:
         cmp.l %d0, %d1
         sne %d0
         andi.l #1, %d0
-L326:
+L472:
         tst.l %d0
-        beq.l L325
+        beq.l L471
         move.l -4(%a6), %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
@@ -7798,8 +11159,8 @@ L326:
         lea 4(%a7), %a7
         add.l %d1, %d0
         move.l %d0, -4(%a6)
-        bra.l L324
-L325:
+        bra.l L470
+L471:
         move.l -4(%a6), %d0
         movea.l %d0, %a1
         moveq #0, %d0
@@ -7813,7 +11174,7 @@ L325:
         seq %d0
         andi.l #1, %d0
         tst.l %d0
-        beq.l L327
+        beq.l L473
         move.l -4(%a6), %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
@@ -7830,8 +11191,8 @@ L325:
         lea 4(%a7), %a7
         add.l %d1, %d0
         move.l %d0, -4(%a6)
-L327:
-L322:
+L473:
+L468:
         move.l -8(%a6), %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
@@ -7849,8 +11210,8 @@ L322:
         seq %d0
         andi.l #1, %d0
         tst.l %d0
-        beq.l L329
-        move.l #s_104, %d0
+        beq.l L475
+        move.l #s_142, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
         lea 8(%pc), %a5
@@ -7863,7 +11224,7 @@ L322:
         move.l %a0, %a5
         lea 8(%a7), %a7
         jmp (%a5)
-L329:
+L475:
         move.l -12(%a6), %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
@@ -7893,34 +11254,16 @@ f_main:
         move.l %a0, 4(%a7)
         move.l %a6, 0(%a7)
         move.l %a7, %a6
-        move.l #s_105, %d0
+        move.l #s_143, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
-        move.l #s_106, %d0
+        move.l #s_144, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
-        move.l #s_107, %d0
+        move.l #s_145, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
-        move.l #s_108, %d0
-        lea -4(%a7), %a7
-        move.l %d0, 0(%a7)
-        moveq #0, %d0
-        lea -4(%a7), %a7
-        move.l %d0, 0(%a7)
-        lea 8(%pc), %a5
-        bra.l f_put
-        lea 20(%a7), %a7
-        move.l #s_109, %d0
-        lea -4(%a7), %a7
-        move.l %d0, 0(%a7)
-        move.l #s_106, %d0
-        lea -4(%a7), %a7
-        move.l %d0, 0(%a7)
-        move.l #s_110, %d0
-        lea -4(%a7), %a7
-        move.l %d0, 0(%a7)
-        move.l #s_111, %d0
+        move.l #s_146, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
         moveq #0, %d0
@@ -7929,13 +11272,31 @@ f_main:
         lea 8(%pc), %a5
         bra.l f_put
         lea 20(%a7), %a7
-        move.l #s_112, %d0
+        move.l #s_147, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
-        move.l #s_113, %d0
+        move.l #s_144, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
-        move.l #s_114, %d0
+        move.l #s_148, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        move.l #s_149, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        moveq #0, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        lea 8(%pc), %a5
+        bra.l f_put
+        lea 20(%a7), %a7
+        move.l #s_150, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        move.l #s_151, %d0
+        lea -4(%a7), %a7
+        move.l %d0, 0(%a7)
+        move.l #s_152, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
         moveq #0, %d0
@@ -7947,13 +11308,13 @@ f_main:
         lea 8(%pc), %a5
         bra.l f_put
         lea 20(%a7), %a7
-        move.l #s_115, %d0
+        move.l #s_153, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
-        move.l #s_113, %d0
+        move.l #s_151, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
-        move.l #s_116, %d0
+        move.l #s_154, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
         moveq #0, %d0
@@ -7965,13 +11326,13 @@ f_main:
         lea 8(%pc), %a5
         bra.l f_put
         lea 20(%a7), %a7
-        move.l #s_117, %d0
+        move.l #s_155, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
-        move.l #s_113, %d0
+        move.l #s_151, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
-        move.l #s_118, %d0
+        move.l #s_156, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
         moveq #0, %d0
@@ -7983,13 +11344,13 @@ f_main:
         lea 8(%pc), %a5
         bra.l f_put
         lea 20(%a7), %a7
-        move.l #s_119, %d0
+        move.l #s_157, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
-        move.l #s_113, %d0
+        move.l #s_151, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
-        move.l #s_120, %d0
+        move.l #s_158, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
         moveq #0, %d0
@@ -8001,13 +11362,13 @@ f_main:
         lea 8(%pc), %a5
         bra.l f_put
         lea 20(%a7), %a7
-        move.l #s_121, %d0
+        move.l #s_159, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
-        move.l #s_113, %d0
+        move.l #s_151, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
-        move.l #s_122, %d0
+        move.l #s_160, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
         moveq #0, %d0
@@ -8019,13 +11380,13 @@ f_main:
         lea 8(%pc), %a5
         bra.l f_put
         lea 20(%a7), %a7
-        move.l #s_123, %d0
+        move.l #s_161, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
-        move.l #s_113, %d0
+        move.l #s_151, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
-        move.l #s_124, %d0
+        move.l #s_162, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
         moveq #0, %d0
@@ -8037,13 +11398,13 @@ f_main:
         lea 8(%pc), %a5
         bra.l f_put
         lea 20(%a7), %a7
-        move.l #s_125, %d0
+        move.l #s_163, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
-        move.l #s_113, %d0
+        move.l #s_151, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
-        move.l #s_126, %d0
+        move.l #s_164, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
         moveq #0, %d0
@@ -8055,13 +11416,13 @@ f_main:
         lea 8(%pc), %a5
         bra.l f_put
         lea 20(%a7), %a7
-        move.l #s_72, %d0
+        move.l #s_109, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
-        move.l #s_113, %d0
+        move.l #s_151, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
-        move.l #s_127, %d0
+        move.l #s_165, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
         moveq #0, %d0
@@ -8084,7 +11445,7 @@ f_main:
         lea 8(%pc), %a5
         bra.l f_tm_start
         lea 8(%a7), %a7
-        move.l #s_128, %d0
+        move.l #s_166, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
         lea 8(%pc), %a5
@@ -8096,7 +11457,7 @@ f_main:
         lea 8(%pc), %a5
         bra.l f_say
         lea 4(%a7), %a7
-        move.l #s_129, %d0
+        move.l #s_167, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
         lea 8(%pc), %a5
@@ -8109,13 +11470,13 @@ f_main:
         lea 8(%pc), %a5
         bra.l f_putn
         lea 4(%a7), %a7
-        move.l #s_130, %d0
+        move.l #s_168, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
         lea 8(%pc), %a5
         bra.l f_say
         lea 4(%a7), %a7
-        move.l #s_131, %d0
+        move.l #s_169, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
         lea 8(%pc), %a5
@@ -8128,7 +11489,7 @@ f_main:
         lea 8(%pc), %a5
         bra.l f_putn
         lea 4(%a7), %a7
-        move.l #s_132, %d0
+        move.l #s_170, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
         lea 8(%pc), %a5
@@ -8136,8 +11497,8 @@ f_main:
         lea 4(%a7), %a7
         lea 8(%pc), %a5
         bra.l f_selftest
-L331:
-        move.l #s_133, %d0
+L477:
+        move.l #s_171, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
         lea 8(%pc), %a5
@@ -8156,12 +11517,12 @@ L331:
         seq %d0
         andi.l #1, %d0
         tst.l %d0
-        beq.l L333
-        bra.l L332
-L333:
-        bra.l L331
-L332:
-        move.l #s_134, %d0
+        beq.l L479
+        bra.l L478
+L479:
+        bra.l L477
+L478:
+        move.l #s_172, %d0
         lea -4(%a7), %a7
         move.l %d0, 0(%a7)
         lea 8(%pc), %a5
@@ -8232,226 +11593,302 @@ s_22:
 s_23:
         .ascii "  the banks do not add up to the memory taken."; .byte 0
 s_24:
-        .ascii ": an object with no socket (show it, or read its meta)."; .byte 0
+        .ascii "constant"; .byte 0
 s_25:
-        .ascii "Hello from an object of NinuxOS on "; .byte 0
+        .ascii "input"; .byte 0
 s_26:
-        .ascii "Primes below 100:"; .byte 0
+        .ascii "and"; .byte 0
 s_27:
-        .ascii "Fibonacci:"; .byte 0
+        .ascii "or"; .byte 0
 s_28:
-        .ascii "1 + 2 + ... + 100 = "; .byte 0
+        .ascii "xor"; .byte 0
 s_29:
-        .ascii "Ten discs of Hanoi moved in "; .byte 0
+        .ascii "not"; .byte 0
 s_30:
-        .ascii " moves."; .byte 0
+        .ascii "add"; .byte 0
 s_31:
-        .ascii "functional objects"; .byte 0
+        .ascii "sub"; .byte 0
 s_32:
-        .ascii "Its letters in order: ["; .byte 0
+        .ascii "less"; .byte 0
 s_33:
-        .ascii "]"; .byte 0
+        .ascii "choose"; .byte 0
 s_34:
-        .ascii "A word of this machine: "; .byte 0
+        .ascii "latch"; .byte 0
 s_35:
-        .ascii " bits. 7 * -6 = "; .byte 0
+        .ascii "row and"; .byte 0
 s_36:
-        .ascii ", 1 << 12 = "; .byte 0
+        .ascii "row or"; .byte 0
 s_37:
-        .ascii ", 30000 >> 3 = "; .byte 0
+        .ascii "row xor"; .byte 0
 s_38:
-        .ascii ", 30000 // 7 = "; .byte 0
+        .ascii "row not"; .byte 0
 s_39:
-        .ascii ", 30000 % 7 = "; .byte 0
+        .ascii "?"; .byte 0
 s_40:
-        .ascii ", 12 ^ 7 = "; .byte 0
-s_41:
-        .ascii ", ~12 = "; .byte 0
-s_42:
-        .ascii "This machine runs code only from where nothing can be written: no object can come later."; .byte 0
-s_43:
-        .ascii "Trainman has no bank to give now."; .byte 0
-s_44:
-        .ascii "An object that comes now is to lie at "; .byte 0
-s_45:
-        .ascii "; "; .byte 0
-s_46:
-        .ascii " bytes are free."; .byte 0
-s_47:
-        .ascii "Send the object: two hex letters a byte, a full stop after the last."; .byte 0
-s_48:
-        .ascii "That was too short to be an object."; .byte 0
-s_49:
-        .ascii "Not taken: not an object made for this machine and the bank Trainman has for it (ask `room`), or the cabinet is full."; .byte 0
-s_50:
-        .ascii "Taken into the cabinet: "; .byte 0
-s_51:
-        .ascii ", "; .byte 0
-s_52:
-        .ascii " bytes."; .byte 0
-s_53:
-        .ascii "No such object in the cabinet."; .byte 0
-s_54:
-        .ascii "That object is part of the seed itself: it does not leave."; .byte 0
-s_55:
-        .ascii "Gone from the cabinet; its bank is nobody's again."; .byte 0
-s_56:
-        .ascii "Trainman has no memory to give on this machine."; .byte 0
-s_57:
-        .ascii "Three banks given: two to owner 7, one to owner 8."; .byte 0
-s_58:
-        .ascii "An address inside the second is owner "; .byte 0
-s_59:
-        .ascii "'s. The third is handed over: now owner "; .byte 0
-s_60:
-        .ascii "'s."; .byte 0
-s_61:
-        .ascii "Owner 7 asks for all there is: "; .byte 0
-s_62:
-        .ascii "refused - a passenger gets a share of what is left, not all."; .byte 0
-s_63:
-        .ascii "GIVEN - that is wrong."; .byte 0
-s_64:
-        .ascii "The call of owner 7 ends: "; .byte 0
-s_65:
-        .ascii " bank comes back."; .byte 0
-s_66:
-        .ascii "Now owner 7 writes past the end of his bank, and somebody writes into memory nobody has:"; .byte 0
-s_67:
-        .ascii " faults found."; .byte 0
-s_68:
-        .ascii "Set right, and owners 7 and 9 leave: "; .byte 0
-s_69:
-        .ascii " faults. The row now:"; .byte 0
-s_70:
         .ascii "  "; .byte 0
+s_41:
+        .ascii " of "; .byte 0
+s_42:
+        .ascii " and "; .byte 0
+s_43:
+        .ascii " = "; .byte 0
+s_44:
+        .ascii ": an object with no socket (show it, or read its meta)."; .byte 0
+s_45:
+        .ascii "Hello from an object of NinuxOS on "; .byte 0
+s_46:
+        .ascii "Primes below 100:"; .byte 0
+s_47:
+        .ascii "Fibonacci:"; .byte 0
+s_48:
+        .ascii "1 + 2 + ... + 100 = "; .byte 0
+s_49:
+        .ascii "Ten discs of Hanoi moved in "; .byte 0
+s_50:
+        .ascii " moves."; .byte 0
+s_51:
+        .ascii "functional objects"; .byte 0
+s_52:
+        .ascii "Its letters in order: ["; .byte 0
+s_53:
+        .ascii "]"; .byte 0
+s_54:
+        .ascii "A word of this machine: "; .byte 0
+s_55:
+        .ascii " bits. 7 * -6 = "; .byte 0
+s_56:
+        .ascii ", 1 << 12 = "; .byte 0
+s_57:
+        .ascii ", 30000 >> 3 = "; .byte 0
+s_58:
+        .ascii ", 30000 // 7 = "; .byte 0
+s_59:
+        .ascii ", 30000 % 7 = "; .byte 0
+s_60:
+        .ascii ", 12 ^ 7 = "; .byte 0
+s_61:
+        .ascii ", ~12 = "; .byte 0
+s_62:
+        .ascii "This machine runs code only from where nothing can be written: no object can come later."; .byte 0
+s_63:
+        .ascii "Trainman has no bank to give now."; .byte 0
+s_64:
+        .ascii "An object that comes now is to lie at "; .byte 0
+s_65:
+        .ascii "; "; .byte 0
+s_66:
+        .ascii " bytes are free."; .byte 0
+s_67:
+        .ascii "Send the object: two hex letters a byte, a full stop after the last."; .byte 0
+s_68:
+        .ascii "That was too short to be an object."; .byte 0
+s_69:
+        .ascii "Not taken: not an object made for this machine and the bank Trainman has for it (ask `room`), or the cabinet is full."; .byte 0
+s_70:
+        .ascii "Taken into the cabinet: "; .byte 0
 s_71:
-        .ascii "Self-test: every program of the cabinet is called."; .byte 0
+        .ascii ", "; .byte 0
 s_72:
-        .ascii "echo"; .byte 0
+        .ascii " bytes."; .byte 0
 s_73:
-        .byte 0
+        .ascii "No such object in the cabinet."; .byte 0
 s_74:
-        .ascii "help"; .byte 0
+        .ascii "That object is part of the seed itself: it does not leave."; .byte 0
 s_75:
-        .ascii "list            the objects of the cabinet"; .byte 0
+        .ascii "Gone from the cabinet; its bank is nobody's again."; .byte 0
 s_76:
-        .ascii "show NAME       the DATA of an object, if it is a text"; .byte 0
+        .ascii "Trainman has no memory to give on this machine."; .byte 0
 s_77:
-        .ascii "meta NAME       its META"; .byte 0
+        .ascii "Three banks given: two to owner 7, one to owner 8."; .byte 0
 s_78:
-        .ascii "NAME [text]     the object called through its socket (also: run NAME)"; .byte 0
+        .ascii "An address inside the second is owner "; .byte 0
 s_79:
-        .ascii "selftest        every program called"; .byte 0
+        .ascii "'s. The third is handed over: now owner "; .byte 0
 s_80:
-        .ascii "room            where an object that comes later is to lie"; .byte 0
+        .ascii "'s."; .byte 0
 s_81:
-        .ascii "load            an object taken from the serial line into the cabinet"; .byte 0
+        .ascii "Owner 7 asks for all there is: "; .byte 0
 s_82:
-        .ascii "drop NAME       an object that came later leaves; its bank is given back"; .byte 0
+        .ascii "refused - a passenger gets a share of what is left, not all."; .byte 0
 s_83:
-        .ascii "banks           the whole memory, bank by bank: whose, what, until when"; .byte 0
+        .ascii "GIVEN - that is wrong."; .byte 0
 s_84:
-        .ascii "check           every bank looked at: heads, ends, and what nobody has"; .byte 0
+        .ascii "The call of owner 7 ends: "; .byte 0
 s_85:
-        .ascii "trainman        the conductor tried"; .byte 0
+        .ascii " bank comes back."; .byte 0
 s_86:
-        .ascii "off             the machine stops"; .byte 0
+        .ascii "Now owner 7 writes past the end of his bank, and somebody writes into memory nobody has:"; .byte 0
 s_87:
-        .ascii "list"; .byte 0
+        .ascii " faults found."; .byte 0
 s_88:
-        .ascii "selftest"; .byte 0
+        .ascii "Set right, and owners 7 and 9 leave: "; .byte 0
 s_89:
-        .ascii "off"; .byte 0
+        .ascii " faults. The row now:"; .byte 0
 s_90:
-        .ascii "room"; .byte 0
+        .ascii "Vatman has no memory to drive in on this machine."; .byte 0
 s_91:
-        .ascii "load"; .byte 0
+        .ascii "A full adder written as a circuit - three inputs, five gates:"; .byte 0
 s_92:
-        .ascii "drop"; .byte 0
+        .ascii "1 + 1 + 1: sum "; .byte 0
 s_93:
-        .ascii "banks"; .byte 0
+        .ascii ", carry "; .byte 0
 s_94:
-        .ascii "check"; .byte 0
+        .ascii "The same circuit with words in its inputs is as many adders as a word has bits: 12 and 10 give sums "; .byte 0
 s_95:
-        .ascii " faults in the row of banks."; .byte 0
+        .ascii ", carries "; .byte 0
 s_96:
-        .ascii "trainman"; .byte 0
+        .ascii "A latch and an adder in a loop, driven ten ticks, count by 3: "; .byte 0
 s_97:
-        .ascii "show"; .byte 0
+        .ascii "Two rows of memory XORed into a third where they lie, by one element: "; .byte 0
 s_98:
-        .ascii "meta"; .byte 0
+        .ascii " of 8 words right; the first is "; .byte 0
 s_99:
-        .ascii "name:"; .byte 0
+        .ascii ", the last "; .byte 0
 s_100:
-        .ascii "  type:"; .byte 0
+        .ascii "Three circuits that must not run:"; .byte 0
 s_101:
-        .ascii "  what:"; .byte 0
+        .ascii "  a link that points past the row: "; .byte 0
 s_102:
-        .ascii "That object has no text as DATA (it is a program: type its name)."; .byte 0
+        .ascii "refused."; .byte 0
 s_103:
-        .ascii "run"; .byte 0
+        .ascii "DRIVEN - that is wrong."; .byte 0
 s_104:
-        .ascii "Not a word of the shell and not an object of the cabinet ('help' lists the words)."; .byte 0
+        .ascii "  a loop that goes through no latch: "; .byte 0
 s_105:
-        .ascii "readme"; .byte 0
+        .ascii "  a row that is another owner's bank: "; .byte 0
 s_106:
-        .ascii "text"; .byte 0
+        .ascii "Owners 7 and 8 leave; the conductor finds "; .byte 0
 s_107:
-        .ascii "what this is"; .byte 0
+        .ascii " faults in the row of banks."; .byte 0
 s_108:
-        .ascii "The seed of NinuxOS: a cabinet of objects and a shell, from one source, on this machine."; .byte 0
+        .ascii "Self-test: every program of the cabinet is called."; .byte 0
 s_109:
-        .ascii "rules"; .byte 0
+        .ascii "echo"; .byte 0
 s_110:
-        .ascii "the rules of the system"; .byte 0
+        .byte 0
 s_111:
-        .ascii "Objects, not files. Open by presumption. Nothing between the user and what the machine can do."; .byte 0
+        .ascii "help"; .byte 0
 s_112:
-        .ascii "hello"; .byte 0
+        .ascii "list            the objects of the cabinet"; .byte 0
 s_113:
-        .ascii "app"; .byte 0
+        .ascii "show NAME       the DATA of an object, if it is a text"; .byte 0
 s_114:
-        .ascii "a greeting"; .byte 0
+        .ascii "meta NAME       its META"; .byte 0
 s_115:
-        .ascii "primes"; .byte 0
+        .ascii "NAME [text]     the object called through its socket (also: run NAME)"; .byte 0
 s_116:
-        .ascii "the primes below 100"; .byte 0
+        .ascii "selftest        every program called"; .byte 0
 s_117:
-        .ascii "fib"; .byte 0
+        .ascii "room            where an object that comes later is to lie"; .byte 0
 s_118:
-        .ascii "23 numbers of Fibonacci"; .byte 0
+        .ascii "load            an object taken from the serial line into the cabinet"; .byte 0
 s_119:
-        .ascii "total"; .byte 0
+        .ascii "drop NAME       an object that came later leaves; its bank is given back"; .byte 0
 s_120:
-        .ascii "1 + 2 + ... + 100"; .byte 0
+        .ascii "banks           the whole memory, bank by bank: whose, what, until when"; .byte 0
 s_121:
-        .ascii "hanoi"; .byte 0
+        .ascii "check           every bank looked at: heads, ends, and what nobody has"; .byte 0
 s_122:
-        .ascii "ten discs moved, the moves counted"; .byte 0
+        .ascii "trainman        the conductor tried"; .byte 0
 s_123:
-        .ascii "sort"; .byte 0
+        .ascii "vatman          the driver of circuits in memory tried"; .byte 0
 s_124:
-        .ascii "the letters of a text put in order"; .byte 0
+        .ascii "off             the machine stops"; .byte 0
 s_125:
-        .ascii "bits"; .byte 0
+        .ascii "list"; .byte 0
 s_126:
-        .ascii "the word of this machine and its arithmetic"; .byte 0
+        .ascii "selftest"; .byte 0
 s_127:
-        .ascii "what was typed, said back"; .byte 0
+        .ascii "off"; .byte 0
 s_128:
-        .ascii "NinuxOS seed 0.3 - Functional Objects (DATA + META + SOCKETS) on "; .byte 0
+        .ascii "room"; .byte 0
 s_129:
-        .ascii "Cabinet: "; .byte 0
+        .ascii "load"; .byte 0
 s_130:
-        .ascii " objects. Type 'help'."; .byte 0
+        .ascii "drop"; .byte 0
 s_131:
-        .ascii "Trainman holds "; .byte 0
+        .ascii "banks"; .byte 0
 s_132:
-        .ascii " bytes of memory: every one of them lies in a bank."; .byte 0
+        .ascii "check"; .byte 0
 s_133:
-        .ascii "ninux> "; .byte 0
+        .ascii "trainman"; .byte 0
 s_134:
+        .ascii "vatman"; .byte 0
+s_135:
+        .ascii "show"; .byte 0
+s_136:
+        .ascii "meta"; .byte 0
+s_137:
+        .ascii "name:"; .byte 0
+s_138:
+        .ascii "  type:"; .byte 0
+s_139:
+        .ascii "  what:"; .byte 0
+s_140:
+        .ascii "That object has no text as DATA (it is a program: type its name)."; .byte 0
+s_141:
+        .ascii "run"; .byte 0
+s_142:
+        .ascii "Not a word of the shell and not an object of the cabinet ('help' lists the words)."; .byte 0
+s_143:
+        .ascii "readme"; .byte 0
+s_144:
+        .ascii "text"; .byte 0
+s_145:
+        .ascii "what this is"; .byte 0
+s_146:
+        .ascii "The seed of NinuxOS: a cabinet of objects and a shell, from one source, on this machine."; .byte 0
+s_147:
+        .ascii "rules"; .byte 0
+s_148:
+        .ascii "the rules of the system"; .byte 0
+s_149:
+        .ascii "Objects, not files. Open by presumption. Nothing between the user and what the machine can do."; .byte 0
+s_150:
+        .ascii "hello"; .byte 0
+s_151:
+        .ascii "app"; .byte 0
+s_152:
+        .ascii "a greeting"; .byte 0
+s_153:
+        .ascii "primes"; .byte 0
+s_154:
+        .ascii "the primes below 100"; .byte 0
+s_155:
+        .ascii "fib"; .byte 0
+s_156:
+        .ascii "23 numbers of Fibonacci"; .byte 0
+s_157:
+        .ascii "total"; .byte 0
+s_158:
+        .ascii "1 + 2 + ... + 100"; .byte 0
+s_159:
+        .ascii "hanoi"; .byte 0
+s_160:
+        .ascii "ten discs moved, the moves counted"; .byte 0
+s_161:
+        .ascii "sort"; .byte 0
+s_162:
+        .ascii "the letters of a text put in order"; .byte 0
+s_163:
+        .ascii "bits"; .byte 0
+s_164:
+        .ascii "the word of this machine and its arithmetic"; .byte 0
+s_165:
+        .ascii "what was typed, said back"; .byte 0
+s_166:
+        .ascii "NinuxOS seed 0.4 - Functional Objects (DATA + META + SOCKETS) on "; .byte 0
+s_167:
+        .ascii "Cabinet: "; .byte 0
+s_168:
+        .ascii " objects. Type 'help'."; .byte 0
+s_169:
+        .ascii "Trainman holds "; .byte 0
+s_170:
+        .ascii " bytes of memory: every one of them lies in a bank."; .byte 0
+s_171:
+        .ascii "ninux> "; .byte 0
+s_172:
         .ascii "The machine stops."; .byte 0
         .balign 8
 load_end:
@@ -8466,6 +11903,7 @@ b_HEADBUF: .skip 80
 g_TM_FROM: .skip 8
 g_TM_BYTES: .skip 8
 g_TM_FAULTS: .skip 8
+g_VT_REFUSED: .skip 8
 g_COUNT: .skip 8
 g_MOVES: .skip 8
 g_OWNER: .skip 8

@@ -1,5 +1,5 @@
 
-NinuxOS seed 0.3 - Functional Objects (DATA + META + SOCKETS) on x86-32
+NinuxOS seed 0.4 - Functional Objects (DATA + META + SOCKETS) on x86-32
 Cabinet: 10 objects. Type 'help'.
 Trainman holds 262128 bytes of memory: every one of them lies in a bank.
 Self-test: every program of the cabinet is called.
@@ -22,6 +22,7 @@ drop NAME       an object that came later leaves; its bank is given back
 banks           the whole memory, bank by bank: whose, what, until when
 check           every bank looked at: heads, ends, and what nobody has
 trainman        the conductor tried
+vatman          the driver of circuits in memory tried
 off             the machine stops
 ninux> list
   readme    text  what this is
@@ -66,6 +67,25 @@ Now owner 7 writes past the end of his bank, and somebody writes into memory nob
 2 faults found.
 Set right, and owners 7 and 9 leave: 0 faults. The row now:
   at 0: 262128 bytes, nobody's
+ninux> vatman
+A full adder written as a circuit - three inputs, five gates:
+  0: input = 1
+  1: input = 1
+  2: input = 1
+  3: xor of 0 and 1 = 0
+  4: xor of 3 and 2 = 1
+  5: and of 0 and 1 = 1
+  6: and of 3 and 2 = 0
+  7: or of 5 and 6 = 1
+1 + 1 + 1: sum 1, carry 1.
+The same circuit with words in its inputs is as many adders as a word has bits: 12 and 10 give sums 6, carries 8.
+A latch and an adder in a loop, driven ten ticks, count by 3: 30.
+Two rows of memory XORed into a third where they lie, by one element: 8 of 8 words right; the first is 254, the last 220.
+Three circuits that must not run:
+  a link that points past the row: refused.
+  a loop that goes through no latch: refused.
+  a row that is another owner's bank: refused.
+Owners 7 and 8 leave; the conductor finds 0 faults in the row of banks.
 ninux> banks
   at 0: 262128 bytes, nobody's
 ninux> check
