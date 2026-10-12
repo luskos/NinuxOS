@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.1.36** (12 October 2026)
+  - `autotest`: runs the looking and measuring words one after another and keeps all they say as the object `report`; `tools/report.py` takes it out of a stick or an image. Seen on the Y520: `chips sixteen` right, 2.4 times a core (it was 4.4). T115 (television and radio from the air) written down.
 - **v3.1.35** (12 October 2026)
   - Seen on the Y520: k_chips works; `chips circuit` with 168 threads at once 4673 thousand ticks against 5002 with 64 (4.4 times a core). New: `chips sixteen` - the same circuit with sixteen numbers at a time (`pyton/eu.py sixteen`, 87 instructions). For the Y520.
 - **v3.1.34** (12 October 2026)

@@ -207,6 +207,11 @@ shell_more:                             ; rbx = the word, r12 = what follows it
         call same_word_any_case
         test eax,eax
         jnz near chips_command
+        lea rsi,[rel autotest_word]     ; v3.1.36 (T116)
+        mov rdi,rbx
+        call same_word_any_case
+        test eax,eax
+        jnz near autotest_command
         lea rsi,[rel vatman_word]       ; v3.1.08 (T93, T96)
         mov rdi,rbx
         call same_word_any_case
@@ -2173,6 +2178,20 @@ vatman_command_no:
         jmp near L_0b044
 vatman_word:
         db 'vatman', 0
+
+; ---- v3.1.36: `autotest` - the words of the system run one after another, what they say kept (T116) --
+; The word itself is in the suit k_words (entry 5); here the suit is put on.
+autotest_command:
+        mov edi,0x6
+        call suit_load
+        test eax,eax
+        jz short autotest_command_no
+        jmp qword near [abs 0x8e048]
+autotest_command_no:
+        add rsp,0x8
+        jmp near L_0b044
+autotest_word:
+        db 'autotest', 0
 
 ; ---- v3.1.09: the bar | between a name and its part ------------------------------------------------
 ; The owner: elsewhere a path is written with / in one place, \ in another, \\ or // in a third.

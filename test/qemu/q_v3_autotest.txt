@@ -1,0 +1,19 @@
+# q_v3_autotest.txt - v3.1.36: `autotest` runs its words, keeps what they said as the object `report`.
+# Run with --write on a copy of the image, then: python tools/report.py COPY
+qemu -smp 2 -m 2G
+waitlog [chain] the system started 90
+wait 4
+esc
+wait 2
+type cls
+type autotest
+wait 60
+snap a_01_autotest
+type cls
+type autotest
+wait 60
+snap a_02_again
+type cls
+type view report
+wait 3
+snap a_03_view

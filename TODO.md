@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.1.35 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.1.36 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -341,6 +341,27 @@ the formats and the rest we shall think of later." So these three stand before t
   "the middle") is just a configuration object that can be sent to another machine. To be decided by the owner before
   it is begun: do elements run inside the desk (fast, but a faulty one takes the desk with it) or each as a program
   of its own behind a relay; what of today's Desk2 is taken apart first; where the flags live. Not begun.]
+- [ ] **T115. Television and radio from the air (the owner, 12 October 2026; a question, for the list)** - "can the
+  laptop, with what it has as an adapter, catch BNT, which is broadcast over the air? It would be great to watch BNT
+  on the laptop straight from the air - decode the signal and show it in an application ... maybe not with the
+  wireless adapter, but with some kind of antenna, say a USB cable - cables catch the waves ... and radio is a
+  way too." [Claude, the answer given: **not with what the laptop has.** Its Wi-Fi adapter listens only at 2.4 and
+  5 thousand million a second and hands over only finished Wi-Fi packets - it cannot be tuned to television (in
+  Bulgaria 470 - 694 million, DVB-T) or to radio (87.5 - 108 million), and it gives no raw signal. A cable does
+  catch the waves, but a wire is only the antenna: what is missing is the receiver that turns the wave into
+  numbers. **With a part for some 20 leva it can be done**: a USB stick sold as "DVB-T / RTL-SDR" (chip RTL2832U).
+  It works two ways. (1) As a radio of numbers: it hands the raw signal, 2 million samples a second, and the
+  program does the rest - FM radio is then a small sum per sample (a good first work for Vatman and the chip's
+  kernels), and aeroplanes, weather satellites and the like come with it. (2) As a television receiver: it hands
+  the stream of the channel; BNT is broadcast unencrypted in Bulgaria, but the picture is H.264 and the sound AAC
+  or MPEG - a decoder for H.264 is a large piece of work of its own (it is the same one the video player, T31,
+  wants). What it takes here: USB for that stick (bulk transfers; the system has xHCI), its few commands, then FM
+  first, the television after the video decoder. Not begun; wants the stick bought.]
+- [ ] **T116. `autotest`: all the tests into one file on the stick (the owner, 12 October 2026)** - "an autotest goes
+  through all the functions and makes a dump in one file ... on the stick, so that I can easily hand it to you."
+  [v3.1.36: made - the word `autotest`, the object `report`, tools/report.py; seen in QEMU. Left: seen on the Y520
+  from the stick; more words in the list as they are written; words that draw (shapes, the desk) cannot be read
+  this way - a picture of the screen kept as an object would be the way for those.]
 
 
 ### A. The desk
@@ -720,6 +741,28 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.1.36** **`autotest`: the words run one after another, what they say kept as the object `report`; `tools/report.py` takes it out of the stick (T116, the owner's wish). Seen on the Y520: sixteen numbers at a time halve the chip's time. T115 written down.**
+**The owner's photograph of v3.1.35**: `chips sixteen` - right, 262144 of 262144; **2521 thousand ticks where eight
+at a time took 4673: 2.4 times the processor's time** (1048 thousand) instead of 4.4. So instructions and messages
+sixteen wide and the walker's width hold on the HD 630, and the measure says what holds the chip: the time went
+with the number of messages to the data port, almost one for one. (11.4 -> 4.8 -> 4.4 -> 2.4 in one day.)
+**The owner, the same hour**: "it would be great if it could spit out a dump of all the tests - an autotest goes
+through all the functions and makes a dump in one file ... on the stick somehow, so that I can easily hand it to
+you; the test machine is cut off." **Made** (k_words, entry 5; the word in kernel/New.kasm): `autotest` runs a list
+of words that only look and measure - info, mem, work, parts, sentinel, floors, tasks, usb, chips and its seven
+steps, vatman - each as if typed (the shell's own `shell_command`, called again from inside the word); what each
+says goes not to the screen but into memory, through the gate at api_put_letter that the bridge program -> shell
+already had (v3.0.99); the screen shows only which word runs. At the end all of it is one object of the cabinet,
+the text `report` (made as `files get` makes its objects; written by `cabinet_put`; a second run replaces it). The
+word says how many words ran, how many bytes, and whether the cabinet took it (if not: the number it answered).
+**On the other machine**: `python tools/report.py --disk N` (an Administrator's console; N from `Get-Disk`) reads
+the stick's cabinet, nothing written, and puts the text into docs/reports/report_vX.Y.ZZ.txt; `python
+tools/report.py IMAGE` does the same from an image. *Seen in QEMU* (test/qemu/q_v3_autotest.txt, on a copy of the
+image with --write): 17 words run, 4211 bytes, "kept"; run twice; report.py took the text out of the copy - all
+the words' lines are in it. *Not tried*: on the Y520 - whether the cabinet of the **stick** takes the object there
+(the kernel says a stick's cabinet is writable; the owner's own was "usb boot on"), and report.py's `--disk` on
+a real stick. A word's own output is cut at 16 KB; the whole report at 250 KB. Names from New.kasm that a suit
+uses (capture_on, ask_room, ask_length) are now in Kernel.sym.inc.
 - [ ] **v3.1.35** **Seen on the Y520: k_chips works there; 168 threads at once give 7 in a hundred. `chips sixteen`: the circuit with sixteen numbers at a time (T92).**
 **The owner's photographs of v3.1.34** (the stick had not been written the time before - "something was open"):
 `chips circuit` from the new suit k_chips, at 0x96000 - right, 262144 of 262144; **with up to 168 threads at once the
@@ -1386,7 +1429,12 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.35):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.36):
+      28. *`autotest` on the Y520, started from the stick (v3.1.36)*: type `autotest`, wait until it says "It is kept as the
+object `report`" (about half a minute; photograph only if it says it could NOT be kept). Then the stick into the
+other machine and, in an Administrator's console in NinuxOS_v3: `powershell Get-Disk` for the stick's number N,
+`python tools\report.py --disk N`. From then on a report instead of photographs. (`chips sixteen`: seen, right,
+2.4 times - 12 October 2026.)
       27. *`chips sixteen` on the Y520 (v3.1.35)*: photograph its last six lines. Wanted: "Right: 262144 of 262144" and a time
 to set beside 4673 thousand. (`chips circuit` with 168 threads and the suit k_chips: seen, right - 12 October 2026.)
       26. *The stick written anew - the start must say v3.1.34*. Then `chips circuit`: its lines must say "up to 168 at once (it

@@ -5,6 +5,7 @@
 ;       entry 0   `work`  - how much work was done and how much current it took (T94)
 ;       entry 1   (`chips` lived here; it is the suit k_chips since v3.1.34)
 ;       entry 4   `floors` - how the floors stand; `floors test` (T95)
+;       entry 5   `autotest` - the words of the system one after another, what they say kept in `report` (T116)
 ;       entry 3   `shapes` - three spheres joined smoothly, drawn by rays (T97)
 ;       entry 2   `vatman` - a circuit checked, driven, made into code; rows of memory (T93, T96)
 ; The build makes the object k_words, puts the code in and signs it.
@@ -25,6 +26,7 @@ dq entry_01
 dq entry_02
 dq entry_03
 dq entry_04
+dq entry_05
 [bits 64]
 
 ; ---- v3.1.06: `work` - how much work was done and how much current it took (T94) -------------------
@@ -1898,3 +1900,232 @@ floors_says_test:
         db 'Going down to the cellar in one second.', 10, 0
 floors_says_wrong:
         db 'THE CELLAR WAS REACHED AND THE MACHINE STILL RUNS - the floors do not hold.', 10, 0
+
+; ---- v3.1.36: `autotest` - the words of the system one after another, what they say kept (T116) ----------
+; The owner's test machine stands apart: what it shows reaches the one who writes the system as
+; photographs of the screen. This word runs a list of words that only look and measure, each as if it
+; were typed; what each says does not go to the screen but into memory (the gate at api_put_letter that
+; the bridge program -> shell uses, v3.0.99), and at the end all of it is one object of the cabinet,
+; the text `report`. On the stick the system started from, the stick then carries the report to the
+; other machine, where tools/report.py takes it out of the stick (or of an image).
+AUTO_ROOM equ 0x40000
+
+entry_05:
+        add rsp,0x8
+        mov edi,AUTO_ROOM
+        call api_memory
+        test rax,rax
+        jz near auto_no_memory
+        mov [rel auto_room],rax
+        add rax,0x68
+        mov [rel auto_at],rax
+        mov qword [rel auto_words],0x0
+        cmp qword [rel ask_room],0x0
+        jne short auto_ask_have
+        mov edi,0x4000
+        call api_memory
+        test rax,rax
+        jz near auto_no_memory
+        mov [rel ask_room],rax
+auto_ask_have:
+        lea rsi,[rel auto_says_head]
+        call auto_add
+        lea rbx,[rel auto_list]
+auto_next:
+        cmp byte [rbx],0x0
+        je near auto_done
+        lea rdi,[rel auto_says_runs]
+        call api_print
+        mov rdi,rbx
+        call api_print
+        lea rdi,[rel auto_says_nl]
+        call api_print
+        lea rsi,[rel auto_says_prompt]
+        call auto_add
+        mov rsi,rbx
+        call auto_add
+        lea rsi,[rel auto_says_nl]
+        call auto_add
+        lea rdi,[rel d_11a20]           ; the line of the shell
+auto_copy:
+        mov al,[rbx]
+        mov [rdi],al
+        inc rbx
+        inc rdi
+        test al,al
+        jnz short auto_copy
+        mov qword [rel ask_length],0x0
+        mov byte [rel capture_on],0x1
+        call shell_command
+        mov byte [rel capture_on],0x0
+        mov rsi,[rel ask_room]
+        mov rcx,[rel ask_length]
+        call auto_add_n
+        inc qword [rel auto_words]
+        jmp near auto_next
+auto_done:
+        lea rsi,[rel auto_says_tail]
+        call auto_add
+        mov rbx,[rel auto_room]         ; the object: a head of 0x68 bytes, the text, what it is, the end
+        mov r12,[rel auto_at]
+        mov rax,r12
+        sub rax,rbx
+        sub rax,0x68
+        mov [rel auto_bytes],rax
+        mov rdi,rbx
+        mov ecx,0x68
+        xor eax,eax
+        rep stosb
+        mov rdi,r12
+        mov ecx,0x200
+        xor eax,eax
+        rep stosb
+        lea rdi,[r12+0x7]
+        and rdi,0xfffffffffffffff8
+        mov rax,rdi
+        sub rax,rbx
+        mov [rbx+0x18],rax
+        lea rsi,[rel auto_meta]
+        mov ecx,auto_meta_end - auto_meta
+        rep movsb
+        add rdi,0x8
+        and rdi,0xfffffffffffffff8
+        lea rax,[rdi+0x10]
+        sub rax,rbx
+        mov [rdi],rax
+        mov dword [rdi+0x8],0x4f4d5341
+        mov dword [rdi+0xc],0x0
+        mov dword [rbx],0x41534d4f
+        mov dword [rbx+0x4],0x4
+        mov [rbx+0x8],rax
+        mov qword [rbx+0x10],0x68
+        mov qword [rbx+0x38],0x1
+        mov dword [rbx+0x48],0x2
+        mov rcx,[rel auto_bytes]
+        mov [rbx+0x58],rcx
+        lea rdi,[rel auto_name]
+        mov rsi,rbx
+        mov rdx,rax
+        mov byte [rel d_1553e],0x1
+        call cabinet_put
+        mov [rel auto_kept],rax
+        mov rdi,[rel auto_room]
+        call mem_free
+        lea rdi,[rel auto_says_done]
+        call api_print
+        mov rdi,[rel auto_words]
+        call print_number
+        lea rdi,[rel auto_says_done_2]
+        call api_print
+        mov rdi,[rel auto_bytes]
+        call print_number
+        lea rdi,[rel auto_says_kept]
+        cmp dword [rel auto_kept],0x0   ; the cabinet: 0 done, 2 the disk is not writable here, 3 / 4 no room
+        je short auto_said
+        lea rdi,[rel auto_says_not_kept]
+        call api_print
+        mov edi,[rel auto_kept]
+        call print_number
+        lea rdi,[rel auto_says_not_kept_2]
+auto_said:
+        call api_print
+        jmp near L_0b044
+auto_no_memory:
+        lea rdi,[rel auto_says_no_memory]
+        call api_print
+        jmp near L_0b044
+
+auto_add:                               ; rsi = a text: put after what is gathered
+        mov rdi,[rel auto_at]
+auto_add_next:
+        mov al,[rsi]
+        test al,al
+        jz short auto_add_end
+        mov rdx,rdi
+        sub rdx,[rel auto_room]
+        cmp rdx,AUTO_ROOM-0x1000
+        jae short auto_add_end
+        mov [rdi],al
+        inc rsi
+        inc rdi
+        jmp short auto_add_next
+auto_add_end:
+        mov [rel auto_at],rdi
+        retq
+
+auto_add_n:                             ; rsi = letters, rcx = how many
+        mov rdi,[rel auto_at]
+auto_add_n_next:
+        test rcx,rcx
+        jz short auto_add_end
+        mov rdx,rdi
+        sub rdx,[rel auto_room]
+        cmp rdx,AUTO_ROOM-0x1000
+        jae short auto_add_end
+        mov al,[rsi]
+        mov [rdi],al
+        inc rsi
+        inc rdi
+        dec rcx
+        jmp short auto_add_n_next
+
+        align 8, db 0
+auto_room:
+        dq 0
+auto_at:
+        dq 0
+auto_words:
+        dq 0
+auto_bytes:
+        dq 0
+auto_kept:
+        dq 0
+auto_name:
+        db 'report', 0
+auto_meta:
+        db 'type:text', 0, 'name:report', 0, 'label:report', 0, 'kind:text', 0
+        db 'data:what the words of the system said, gathered by autotest', 0, 'made:autotest', 0, 0
+auto_meta_end:
+auto_list:                              ; words that look and measure; none waits for a key, none leaves the shell
+        db 'info', 0
+        db 'mem', 0
+        db 'work', 0
+        db 'parts', 0
+        db 'sentinel', 0
+        db 'floors', 0
+        db 'tasks', 0
+        db 'usb', 0
+        db 'chips', 0
+        db 'chips ring', 0
+        db 'chips kernel', 0
+        db 'chips memory', 0
+        db 'chips xor', 0
+        db 'chips time', 0
+        db 'chips circuit', 0
+        db 'chips sixteen', 0
+        db 'vatman', 0
+        db 0
+auto_says_head:
+        db 'NINUX-AUTOTEST-REPORT', 10, 0
+auto_says_tail:
+        db 10, 'NINUX-AUTOTEST-END', 10, 0
+auto_says_prompt:
+        db 10, 'ninux> ', 0
+auto_says_nl:
+        db 10, 0
+auto_says_runs:
+        db '  autotest: ', 0
+auto_says_done:
+        db 'autotest: ', 0
+auto_says_done_2:
+        db ' words run; what they said, in bytes: ', 0
+auto_says_kept:
+        db 10, 'It is kept as the object `report` (view report). On the stick the system started from, tools/report.py', 10
+        db 'takes it out on the other machine.', 10, 0
+auto_says_not_kept:
+        db 10, 'It could NOT be kept: the cabinet did not take the object `report` - it answered ', 0
+auto_says_not_kept_2:
+        db ' (2: the disk is not writable here; 3, 4: no room).', 10, 0
+auto_says_no_memory:
+        db 'autotest: no memory.', 10, 0
+
