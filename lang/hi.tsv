@@ -1496,13 +1496,18 @@ bfbf57f7	    its ring, control (0x203C):
 1dac4ba6	    its ring, head (0x2034):   	
 7821ec4c	    its ring, tail (0x2030):   	
 af2a8874	    of that its cores:               	
+f055b15b	    the engine's errors (0x20B0):	
 17dd1003	    the engine's mode (0x229C): 	
-f6c39d16	  (`chips wake` asks the render part to wake, reads its ring and lets it sleep again.)\n	
+95e3ac90	  (`chips wake` asks the render part to wake, reads its ring and lets it sleep again;\n   `chips ring` gives the chip pages of ours, sets a ring up and hands it one command.)\n	
 ec8693a4	  16 KB (fits the first cache): 	
 276fd38d	  16 MB (larger than the caches): 	
+822f772b	  THE CHIP CARRIED OUT A COMMAND OF OURS (it put 0x4E494E55 there).\n	
+4657aea6	  a number written through the chip's window appears in our page: the table works.\n	
+b18efcab	  a number written through the chip's window does NOT appear in our page.\n	
 78304571	  and carried out 	
 d7abe8a9	  blitter awake (0x130044):    	
 ee4f3162	  driven element by element:     	
+c663147b	  in our third page stands: 	
 64cb0100	  its execution units: 	
 838411d6	  its picture at (0x7019C):    	
 7fc86d83	  its plane 1 (0x70180):       	
@@ -1511,13 +1516,16 @@ a412f140	  its registers lie where the system does not reach.\n
 838de460	  made into machine code (	
 5cb04f1b	  media part awake (0x0D88):   	
 7fe5307f	  memory the firmware kept for it: 	
+4a17fa48	  no memory for three pages.\n	
 6810e4a8	  pipe A (0x70008):            	
 0ef3b948	  points turned by a 4 x 4 matrix: one number at a time 	
 e3dd30cb	  read through: REFUSED - it may not run.\n	
 78ffad33	  read through: every kind known, every link to an element before it - it may run.\n	
 e9287d1a	  render part awake (0x0D84):  	
 e067ccf8	  the code is 	
+5a089ee3	  the command was not carried out: the old ring is not taken - the next step is the newer way (lists of contexts).\n	
 d5c1df0c	  the core the shell runs on ran 	
+6127e948	  the engine's mode before:      	
 1a71abb2	  the memory, counted by itself:     	
 e704f113	  the picture it shows now: 	
 cf31bc47	  the plane's line (0x70188):  	
@@ -1526,6 +1534,7 @@ cf31bc47	  the plane's line (0x70188):
 6e567d84	  the render part was asked to wake and did not answer in half a second.\n	
 f98ba109	  the screen, the disks and the board, taken as 12 W - an estimate, not measured: 	
 8b29ffc9	  the whole machine, about: 	
+5780839b	  three pages of ours written into the chip's table at 128 MB; the first place reads back 	
 97032bb4	  what the code left in the nests: sums 	
 9c30d522	 (6 and 8 are right). A tick is 64 adders, a bit each: 	
 e2543b39	 - AMD's\n	

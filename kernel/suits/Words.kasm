@@ -484,6 +484,8 @@ chips_registers_have:
         lea rdi,[rel chips_says_blitter]
         mov esi,0x130044
         call chips_say
+        cmp byte [rel chips_asked],'r'
+        je near chips_ring
         cmp byte [rel chips_asked],'w'
         je short chips_wake
         lea rdi,[rel chips_says_how]
@@ -551,7 +553,8 @@ chips_says_media:
 chips_says_blitter:
         db '  blitter awake (0x130044):    ', 0
 chips_says_how:
-        db '  (`chips wake` asks the render part to wake, reads its ring and lets it sleep again.)', 10, 0
+        db '  (`chips wake` asks the render part to wake, reads its ring and lets it sleep again;', 10
+        db '   `chips ring` gives the chip pages of ours, sets a ring up and hands it one command.)', 10, 0
 chips_says_asleep:
         db '  the render part was asked to wake and did not answer in half a second.', 10, 0
 chips_says_awake:
@@ -1410,3 +1413,225 @@ vat_matrix:                             ; column 0, 1, 2, 3: twice as big, moved
         dd 0, 0x40000000, 0, 0
         dd 0, 0, 0x40000000, 0
         dd 0x3f800000, 0x40000000, 0x40400000, 0x3f800000
+
+; ---- v3.1.11: `chips ring` - memory of ours for the chip, a ring, the first command (T92) -------------
+; The chip reaches memory through a table of its own (64 bits a page, in its registers from 8 MB
+; on): place N of the table says which page of the machine stands at N * 4096 of the chip's space.
+; The firmware's picture lies at 0. We take three places 128 MB further (CHIPS_AT), far from it:
+;   page 0  a ring - where commands for the render engine are written
+;   page 1  the page the engine keeps its state in
+;   page 2  where the command is to put a number
+; 1. three pages of ours are written into the table (what stood there is kept and put back);
+; 2. a number written through the chip's window of memory must appear in our page: the table works;
+; 3. the render part is woken, the ring is set up in the old way (start, head, tail, control), and
+;    one command is written into it - "put the number 0x4E494E55 at page 2" (MI_STORE_DATA_IMM) -
+;    and the tail moved past it. If the number appears, the chip has carried out a command of ours.
+; This generation is meant to be driven by lists of contexts, a newer way; whether it still takes
+; the old ring is what this finds out. Everything is put back at the end. The picture is not touched.
+CHIPS_AT equ 0x08000000
+CHIPS_NUMBER equ 0x4e494e55
+
+chips_put:                              ; esi = a register, edx = what to write
+        mov rax,[rel chips_base]
+        mov [rax+rsi],edx
+        retq
+
+chips_ring:
+        mov edi,0x5000
+        call api_memory
+        test rax,rax
+        jnz short chips_ring_have
+        lea rdi,[rel chips_says_no_memory]
+        jmp near api_print
+chips_ring_have:
+        mov [rel chips_taken],rax
+        add rax,0xfff
+        and rax,0xfffffffffffff000
+        mov [rel chips_pages],rax
+        mov rdi,rax                     ; the three pages cleared
+        mov ecx,0x3000
+        xor eax,eax
+        rep stosb
+        mov rax,[rel chips_base]        ; 1. the table: three places from CHIPS_AT on
+        lea rax,[rax+0x840000]              ; 8 MB + (CHIPS_AT / 4096) * 8
+        mov [rel chips_table],rax
+        mov rdx,[rel chips_pages]
+        xor ecx,ecx
+chips_ring_table:
+        mov r8,[rax+rcx*8]
+        lea r9,[rel chips_before]
+        mov [r9+rcx*8],r8
+        mov r8,rdx
+        or r8,0x1
+        mov [rax+rcx*8],r8
+        add rdx,0x1000
+        inc ecx
+        cmp ecx,0x3
+        jb short chips_ring_table
+        mov esi,0x101008                ; the chip told its table has changed
+        mov edx,0x1
+        call chips_put
+        lea rdi,[rel chips_says_table]
+        call api_print
+        mov rax,[rel chips_table]
+        mov rdi,[rax]
+        call print_hex
+        lea rdi,[rel chips_says_nl]
+        call api_print
+        mov rdi,[rel chips_line]        ; 2. through the window
+        mov esi,0x2
+        call pci_bar
+        test rax,rax
+        jz near chips_ring_window_no
+        mov dword [rax+CHIPS_AT+0x2000+8],0x12345678
+        mov rdx,[rel chips_pages]
+        mov edi,[rdx+0x2000+8]
+        lea rdi,[rel chips_says_window_yes]
+        cmp dword [rdx+0x2000+8],0x12345678
+        je short chips_ring_window_said
+chips_ring_window_no:
+        lea rdi,[rel chips_says_window_no]
+chips_ring_window_said:
+        call api_print
+        mov esi,0xa278                  ; 3. the render part woken
+        mov edx,0x00010001
+        call chips_put
+        mov qword [rel chips_i],0x0
+chips_ring_wake:
+        mov esi,0x0d84
+        call chips_get
+        test eax,0x1
+        jnz short chips_ring_awake
+        mov edi,0x1
+        call api_wait
+        inc qword [rel chips_i]
+        cmp qword [rel chips_i],50
+        jc short chips_ring_wake
+        lea rdi,[rel chips_says_asleep]
+        call api_print
+        jmp near chips_ring_back
+chips_ring_awake:
+        lea rdi,[rel chips_says_mode_was]
+        mov esi,0x229c
+        call chips_say
+        mov esi,0x229c                  ; the old way of handing commands: lists of contexts off
+        mov edx,0x80000000
+        call chips_put
+        mov esi,0x209c                  ; the ring not held
+        mov edx,0x01000000
+        call chips_put
+        mov esi,0x203c                  ; the ring off while it is set
+        xor edx,edx
+        call chips_put
+        mov esi,0x2080                  ; the engine's page of state
+        mov edx,CHIPS_AT+0x1000
+        call chips_put
+        mov esi,0x2034
+        xor edx,edx
+        call chips_put
+        mov esi,0x2030
+        xor edx,edx
+        call chips_put
+        mov esi,0x2038                  ; where the ring begins, in the chip's space
+        mov edx,CHIPS_AT
+        call chips_put
+        mov rax,[rel chips_pages]       ; the command
+        mov dword [rax],0x10400002      ; put a number into memory (three more words follow)
+        mov dword [rax+4],CHIPS_AT+0x2000
+        mov dword [rax+8],0x0
+        mov dword [rax+12],CHIPS_NUMBER
+        mov esi,0x203c                  ; the ring on: one page long
+        mov edx,0x1
+        call chips_put
+        mov esi,0x2030                  ; the tail past the command: go
+        mov edx,0x10
+        call chips_put
+        mov qword [rel chips_i],0x0
+chips_ring_wait:
+        mov rax,[rel chips_pages]
+        cmp dword [rax+0x2000],CHIPS_NUMBER
+        je short chips_ring_done
+        mov edi,0x1
+        call api_wait
+        inc qword [rel chips_i]
+        cmp qword [rel chips_i],50
+        jc short chips_ring_wait
+chips_ring_done:
+        lea rdi,[rel chips_says_head]
+        mov esi,0x2034
+        call chips_say
+        lea rdi,[rel chips_says_tail]
+        mov esi,0x2030
+        call chips_say
+        lea rdi,[rel chips_says_ctl]
+        mov esi,0x203c
+        call chips_say
+        lea rdi,[rel chips_says_mode]
+        mov esi,0x229c
+        call chips_say
+        lea rdi,[rel chips_says_errors]
+        mov esi,0x20b0
+        call chips_say
+        lea rdi,[rel chips_says_stood]
+        call api_print
+        mov rax,[rel chips_pages]
+        mov edi,[rax+0x2000]
+        call print_hex
+        lea rdi,[rel chips_says_nl]
+        call api_print
+        mov rax,[rel chips_pages]
+        lea rdi,[rel chips_says_carried]
+        cmp dword [rax+0x2000],CHIPS_NUMBER
+        je short chips_ring_verdict
+        lea rdi,[rel chips_says_not_carried]
+chips_ring_verdict:
+        call api_print
+        mov esi,0x203c                  ; the ring off again
+        xor edx,edx
+        call chips_put
+chips_ring_back:
+        mov esi,0xa278
+        mov edx,0x00010000
+        call chips_put
+        mov rax,[rel chips_table]       ; the table as it was
+        xor ecx,ecx
+chips_ring_restore:
+        lea r9,[rel chips_before]
+        mov r8,[r9+rcx*8]
+        mov [rax+rcx*8],r8
+        inc ecx
+        cmp ecx,0x3
+        jb short chips_ring_restore
+        mov esi,0x101008
+        mov edx,0x1
+        call chips_put
+        mov rdi,[rel chips_taken]
+        jmp near mem_free
+
+        align 8, db 0
+chips_taken:
+        dq 0
+chips_pages:
+        dq 0
+chips_table:
+        dq 0
+chips_before:
+        dq 0, 0, 0
+chips_says_no_memory:
+        db '  no memory for three pages.', 10, 0
+chips_says_table:
+        db '  three pages of ours written into the chip', 39, 's table at 128 MB; the first place reads back ', 0
+chips_says_window_yes:
+        db '  a number written through the chip', 39, 's window appears in our page: the table works.', 10, 0
+chips_says_window_no:
+        db '  a number written through the chip', 39, 's window does NOT appear in our page.', 10, 0
+chips_says_mode_was:
+        db '  the engine', 39, 's mode before:      ', 0
+chips_says_errors:
+        db '    the engine', 39, 's errors (0x20B0):', 0
+chips_says_stood:
+        db '  in our third page stands: ', 0
+chips_says_carried:
+        db '  THE CHIP CARRIED OUT A COMMAND OF OURS (it put 0x4E494E55 there).', 10, 0
+chips_says_not_carried:
+        db '  the command was not carried out: the old ring is not taken - the next step is the newer way (lists of contexts).', 10, 0

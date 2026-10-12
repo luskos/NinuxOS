@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.1.10 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.1.11 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -619,6 +619,18 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.1.11** **`chips ring`: pages of ours in the graphics chip's table of memory, a ring, the first command (T92).** *Written from
+the maker's papers as remembered; nothing of it can be tried here - it is an experiment for the Y520, and it says what
+happened.* (1) Three pages of the system's memory are written into the chip's table (64 bits a page, in its registers
+from 8 MB on) at 128 MB of the chip's space - far from the firmware's picture at 0; what stood there is kept and put
+back at the end. (2) A number written through the chip's window of memory (0xA0000000 + 128 MB) must appear in our
+page: then the table works. (3) The render part is woken; lists of contexts are switched off in the engine's mode
+(0x229C), the ring is set up in the old way - start 0x2038, head 0x2034, tail 0x2030, control 0x203C, the page of
+state 0x2080 - and one command is written into it: MI_STORE_DATA_IMM, "put 0x4E494E55 at our third page"; the tail is
+moved past it and half a second waited. It says the ring's registers, the engine's errors, what stands in the page,
+and the verdict: **the chip carried out a command of ours**, or not. This generation is meant to be driven by lists of
+contexts; whether it still takes the old ring is what the word finds out - if not, that newer way is the next step.
+The picture on the screen is not touched; if it freezes all the same, a restart mends it - nothing is written to a disk.
 - [ ] **v3.1.10** **Vatman: rows cut among the cores; two new kinds - fractions and points (T96).** `vatman` in the shell now also:
 (1) says how many cores run, and for rows of 1 MB and 16 MB works them **cut among the cores** in pieces of 64 KB - by
 the kernel's own `cores_do`, which v2.9.59 had for its `cores bench`: every core takes the next piece until none is
@@ -874,7 +886,11 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.10):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.11):
+      3. *`chips ring` on the Y520 (v3.1.11)*: photograph all it says. Wanted: "the first place reads back" a number ending
+in 1; "the table works"; then the ring's four numbers, the errors, what stands in our third page, and the last line -
+"THE CHIP CARRIED OUT A COMMAND OF OURS" or "not carried out". Then `chips` once more: the picture must still be 1366 x
+768 and the screen as it was.
       2. *Vatman on the Y520 (v3.1.10)*: `vatman` again (now about 25 seconds). New: "(N cores run)" - N should be 4; the
 rows of 1 MB and 16 MB have a fourth number, "cut among the cores"; then two lines, fractions and points, each ending
 in "right". If the machine stops where the cores come in, say so (`cores` in the shell says how they are set).
