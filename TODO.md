@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.1.32 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.1.33 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -720,6 +720,20 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.1.33** **Seen on the Y520: Vatman's adder, made into the chip's code from the circuit, gave what the processor gives. `chips circuit` now lets all 168 threads of the chip run at once (T92).**
+**The owner's photograph of v3.1.32**: `chips circuit` - "Right: 262144 of 262144"; the chip 5002 thousand ticks, the
+processor 1038 thousand: "the chip took 4.8 times the processor's time"; "THE CIRCUIT RAN ON THE EXECUTION UNITS AND
+GAVE WHAT THE PROCESSOR GIVES". So `pyton/eu.py`'s road from a circuit to the chip's code is right (and, or, a mov
+between registers, a buffer of 5 MB, 4096 threads), and the measure moves as was said: with five gates a number
+instead of one the chip is 4.8 times slower where with one it was 11.4 - the work per number grows, the cost of
+handing it over does not. **Now, the first of the steps for speed, one at a time so that each is seen by itself**:
+`chips circuit` tells the chip that 168 threads may run at once (MEDIA_VFE_STATE, "maximum number of threads" less
+one: 24 units of 7 threads; the maker's driver reckons the same - 56 for each of the three parts of this chip -
+*remembered, not read again*), where all the words before allowed 64. Nothing else is changed, so the new time
+stands beside 5002 thousand. `chips time` is left at 64. **Room - asked of the owner**: k_words has 3.4 KB left;
+a suit of its own for the chip (k_chips) wants 24 KB of low memory, and the only free piece is 0x96000 - 0x9C000,
+just under where a machine's firmware may keep a piece for itself. Before it is taken: the word `mem` on the Y520,
+photographed - its list says what the firmware keeps below 0xA0000.
 - [ ] **v3.1.32** **Seen on the Y520: a row of 1 MB worked right by 2048 threads; the chip 11.4 times slower than the processor on XOR. `chips circuit`: Vatman's adder made into the chip's code from the circuit (T92).**
 **The owner's photograph of v3.1.31**: `chips time` - "Right: 262144 of 262144"; the chip 3467 thousand ticks of
 the processor's clock from the go to the whole row right, the processor itself 302 thousand: "the chip took 11.4
@@ -1342,7 +1356,10 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.32):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.33):
+      25. *`chips circuit` with 168 threads at once (v3.1.33)*: photograph its last five lines. The chip's time stood at 5002
+thousand with 64. *And the word `mem`*: photograph its list of memory (the lines below 0x100000 matter) - it decides
+where a suit for the chip may stand. (`chips circuit`: seen, right, 4.8 times - 12 October 2026.)
       24. *`chips circuit` on the Y520 (v3.1.32)*: photograph all of it. Wanted: "Right: 262144 of 262144", the two times
 and "THE CIRCUIT RAN ON THE EXECUTION UNITS AND GAVE WHAT THE PROCESSOR GIVES". (`chips time`: seen, right, 11.4
 times the processor's time - 12 October 2026.)
