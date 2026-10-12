@@ -2331,6 +2331,27 @@ tether_command_no:
 tether_word:
         db 'tether', 0
 
+; ---- v3.1.56: a USB device the system has no use for is still told it is in use ---------------------
+; The owner's phone (a Samsung A35) kept "USB tethering" grey: a phone lets that be switched on only when
+; the machine at the other end of the cable has not just found it but taken it into use - the step called
+; "set configuration". The kernel did that step for keyboards, mice and sticks only; a phone, before its
+; tethering is on, is none of those, so it was found and then left - and to the phone that is a charger.
+; Now every device that is not a hub and not something the kernel drives is told "configuration 1": the
+; phone then sees a computer, the switch can be turned, the phone comes back as a network card and
+; `usb on` / `mnt` finds it. r14 = the device. Leaves the flags as the instruction it stands for did.
+usb_plain_device:
+        cmp byte [rel d_6958c],0x0
+        jnz short usb_plain_done
+        mov rdi,r14
+        mov rsi,0x0000000000010900      ; to the device: set configuration, number 1; no data
+        xor edx,edx
+        xor ecx,ecx
+        xor r8d,r8d
+        call usb_control
+usb_plain_done:
+        cmp byte [rel d_6958c],0x0
+        retq
+
 ; ---- v3.1.09: the bar | between a name and its part ------------------------------------------------
 ; The owner: elsewhere a path is written with / in one place, \ in another, \\ or // in a third.
 ; "We can use | - the straight bar." In NinuxOS the only such sign stands between the name of an

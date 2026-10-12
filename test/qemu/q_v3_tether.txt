@@ -1,5 +1,5 @@
 # q_v3_tether.txt - v3.1.51: a phone that shares its network over USB (QEMU plays one: usb-net) - usb on, net on, ping
-qemu -smp 2 -m 2G -device qemu-xhci -netdev user,id=n0 -device usb-net,netdev=n0
+qemu -smp 2 -m 2G -device qemu-xhci -netdev user,id=n0 -device usb-net,netdev=n0 -device usb-audio
 waitlog [chain] the system started 90
 wait 4
 esc

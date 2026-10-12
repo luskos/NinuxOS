@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.1.56** (12 October 2026)
+  - A USB device the kernel does not drive is now told it is in use ("set configuration") - so a phone sees a computer on the cable and lets "USB tethering" be switched on (it stayed grey on the owner's A35). T118 written down: the system's own network without IP addresses.
 - **v3.1.55** (12 October 2026)
   - DHCP asks ten times (fifteen seconds) instead of three: the owner's Samsung A35 started over USB but gave no address in the first four and a half seconds. Still works in QEMU.
 - **v3.1.54** (12 October 2026)

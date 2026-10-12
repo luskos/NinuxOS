@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.1.55 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.1.56 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -383,6 +383,25 @@ the formats and the rest we shall think of later." So these three stand before t
   piece at a time, never for what is reckoned again and again in a loop. Steps: a bank "on the disk" in the seed's
   Trainman first (QEMU, one machine); then in the kernel beside the floors; then Vatman's rows through it. Not
   begun. Joins T105.]
+- [ ] **T118. NET / META with no IP addresses (the owner, 12 October 2026)** - "for the inner net-meta network I
+  propose that there be no IPs: the infrastructure for joining is used, but instead of IPs the devices are
+  registered, on the principle of a blockchain, in a tree structure, and are found by the system identifier they
+  were written into the chain with - that will be like an IP; it can be done!" [Claude: it can, and it is where
+  the project already points - "found by a pin, not by an address" (OPISANIE 2.4), the pin being the print of the
+  machine's key; Meta Net already knows a machine by its key and signs what it sends. What it takes: (1) *the
+  name* - a machine's identifier is the print of its public key: nobody hands it out, nobody can take another's,
+  and what a machine sends proves it is that machine; (2) *the register* - who is known: a chain of signed
+  entries ("this key joined, vouched for by that one"), which is the tree the owner speaks of - each machine hangs
+  under the one that let it in; every machine can check the chain by itself; (3) *the finding* - the part a chain
+  does not do: where a machine IS right now changes with every network it joins, and a chain is too slow and too
+  public for that; machines keep a small table of neighbours by nearness of identifier and pass a question on (a
+  distributed table), or ask the machine above them in the tree; (4) *the carrying* - between two machines the
+  parcels still travel over what there is (today IP, a cable, a phone's network): the IP becomes a thing under
+  the floor that no program and no person sees or types, as a network card's own number is today. To be decided
+  by the owner: who may let a machine in (anyone already in? only the one above?), what is written into the chain
+  and what is never (where a machine is must not be public), and what a machine does that knows nobody yet (the
+  first meeting wants one known place or a neighbour on the same cable). Joins the pin, the Dock (T64) and the
+  protocols (T55 - T60). Not begun.]
 
 
 ### A. The desk
@@ -762,6 +781,24 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.1.56** **The phone kept "USB tethering" grey: a device the system has no use for is now told it is in use, so the phone sees a computer (T21). T118 written down: NET / META without IP addresses.**
+**The owner**: "I give `usb on`, `net on`, but the phone's tether does not want to switch on - USB tethering on
+the phone is grey, it cannot be turned on"; and: "where should that address 8.8.8.8 come from, when the phone is
+not joined to the internet?" **Why grey - found**: a phone lets USB tethering be switched on only when the machine
+at the other end of the cable has not just found it but *taken it into use* (the step USB calls "set
+configuration"). The kernel did that step for keyboards, mice and sticks only. A phone whose tethering is still
+off is none of those: it was found, asked what it is, and left - to the phone that is a charger, so the switch
+stays grey. **Mended** (`usb_plain_device` in kernel/New.kasm, in the place of one instruction of the old code):
+every device that is not a hub and not something the kernel drives is told "configuration 1". The phone then sees
+a computer; the switch can be turned; the phone leaves the cable and comes back as a network card, and `mnt` (or
+`usb on` again) finds it as "a phone sharing its network". *Seen in QEMU*: a device of a kind the kernel does not
+know (a sound card on USB) beside the network card - no stop, the network through the "phone" as before. *Not
+known*: that this is all the A35 wants - it is what Android asks for, said from knowledge, not from the phone.
+So the report of v3.1.55 is read anew: with tethering never on, what `net on` talked to and why it said "No DHCP
+answer" is not clear - the photographs will say. **8.8.8.8** is only a machine on the internet that answers a
+ping (Google's); it answers only when the phone itself has the internet (mobile data or Wi-Fi) and passes it on.
+Without that, the thing to ping is the phone itself: `net` shows the gateway - that is the phone.
+**T118 (the owner, new)**: NET / META with no IP addresses - written into section P.
 - [ ] **v3.1.55** **The Samsung A35 on the Y520: the phone starts, but "No DHCP answer". DHCP is given fifteen seconds instead of four and a half (T21).**
 **The owner, with the real phone**: "at `net on` it writes: No DHCP answer. Set one: net ip A.B.C.D ... - and then
 `tether` finds the device, but that is as far as it goes." **What that says**: the phone was seen and all three
@@ -1810,7 +1847,11 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.55):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.56):
+      42. *The A35 once more (v3.1.56)*: 1. the cable in, then `usb on`. 2. On the phone: is "USB tethering" no longer grey?
+Switch it on (the phone needs mobile data or Wi-Fi of its own for the internet). 3. `mnt` - it should say "a phone
+sharing its network". 4. `net on` - an address should come. 5. `net` (the gateway it shows is the phone), `ping`
+that gateway, then `ping 8.8.8.8`. 6. `tether`. Photograph the screen at the end, whatever it says.
       41. *The A35 again (v3.1.55)*: `usb on`, `net on` (it may take up to fifteen seconds now). If an address comes: `ping
 8.8.8.8`. If it says "No DHCP answer" again: `net`, then `tether`, and photograph the screen; then `net ip
 192.168.42.100 255.255.255.0 192.168.42.129` and `ping 192.168.42.129`, and photograph that too.

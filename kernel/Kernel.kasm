@@ -37253,7 +37253,8 @@ L_674f1:
         jmp short L_67576
 
 L_67549:
-        cmp byte [rel d_6958c],0x0
+        call near usb_plain_device      ; v3.1.56: stands for cmp byte [rel d_6958c],0x0 - the same, and a device
+        db 0x66, 0x90                   ; that is nothing we know is told it is in use (seven bytes)
         jz short L_67576
         mov rdi,r14
         call usb_hub

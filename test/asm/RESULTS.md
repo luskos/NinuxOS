@@ -1,13 +1,13 @@
-# The assembler of NinuxOS against NASM (version 3.1.55)
+# The assembler of NinuxOS against NASM (version 3.1.56)
 
 Made by `python test/asm/run_asm.py`: every source assembled by pyton/asm.py and by NASM, the images compared
 byte for byte.
 
-**79 sources the same as NASM's, 0 different or refused, 1 NASM does not take either.** pyton/asm.py took 20.2 s for all of them, NASM 18.0 s.
+**78 sources the same as NASM's, 0 different or refused, 2 NASM does not take either.** pyton/asm.py took 18.4 s for all of them, NASM 18.0 s.
 
 - the boot sector, `boot/Boot.kasm`: the same 512 bytes
-- the kernel, `kernel/Kernel.kasm`: the same 242664 bytes
-- the kernel, plain, `kernel/Kernel.kasm`: the same 220000 bytes
+- the kernel, `kernel/Kernel.kasm`: the same 242696 bytes
+- the kernel, plain, `kernel/Kernel.kasm`: NASM refuses it too (C:\Users\Vatlot\Desktop\Claude\Ninux\NinuxOS_v3\kernel/Kernel.kasm:37256: error: symbol `usb_plain_device' not defined) - not compared
 - a suit, `kernel/suits/Chips.kasm`: the same 20084 bytes
 - a suit, `kernel/suits/Network.kasm`: the same 24544 bytes
 - a suit, `kernel/suits/Puffer.kasm`: the same 2733 bytes
