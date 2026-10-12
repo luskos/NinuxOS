@@ -249,7 +249,7 @@ the formats and the rest we shall think of later." So these three stand before t
   36000 lines of C. Two roads. (a) The road everybody takes: the code as it is, compiled by a C compiler, with five
   small functions of ours under it (put a picture on the screen, give a key, say the time, wait, start) - days of
   work, but it brings a C compiler into the making of one object [the owner chose (b), the port of our own: v3.1.16 is
-  its first piece], against "nothing downloaded to build with". (b) Our
+  its first piece. The owner, 12 October 2026: "Doom is not a priority now - leave what we have; we tried it, it works! We shall polish it later." Seen working by the owner. Next for it when taken up again: the walls with their textures.], against "nothing downloaded to build with". (b) Our
   road: the game written anew in PyTon - its map reader, its walls drawn column by column, its things - much longer,
   and then it runs on every processor the seed runs on, which is what the owner asks for. To be decided by the owner;
   either needs his leave to fetch the code and the data file. This machine has no C compiler.]
