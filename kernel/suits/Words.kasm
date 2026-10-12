@@ -4,6 +4,7 @@
 ; 32 KB), which k_net never used: k_net is 24 KB and may now grow to 32.
 ;       entry 0   `work`  - how much work was done and how much current it took (T94)
 ;       entry 1   `chips` - the graphics chips of this machine (T92)
+;       entry 2   `vatman` - a circuit checked, driven, made into code; rows of memory (T93, T96)
 ; The build makes the object k_words, puts the code in and signs it.
 
 %include "../Kernel.sym.inc"
@@ -19,6 +20,7 @@ db 'k_words', 0
 dq 0
 dq entry_00
 dq entry_01
+dq entry_02
 [bits 64]
 
 ; ---- v3.1.06: `work` - how much work was done and how much current it took (T94) -------------------
@@ -562,3 +564,531 @@ chips_says_ctl:
         db '    its ring, control (0x203C):', 0
 chips_says_mode:
         db '    the engine', 39, 's mode (0x229C): ', 0
+
+; ---- v3.1.08: `vatman` - Vatman on this machine: what a circuit costs each way (T93, T96) -----------
+; The circuit is the one of the seed's `vatman` (kernel/seed/Vatman.asmo): the full adder, eight
+; elements of five words - what it does, link a, link b, its nest, what a latch takes next.
+;   1  it is read through (kinds known, every link to an element before it)
+;   2  it is driven element by element, as the seed's Vatman does, for one second
+;   3  it is made into machine code here, at vat_code - for every element: the nest of a taken,
+;      joined with the nest of b, put into its own nest - and that code is run for one second
+;   4  rows of memory are XORed where they lie: a word at a time, 128 bits at once, and - if the
+;      processor has them - 256 bits at once; a row that fits the first cache, one of 1 MB, one of 16 MB
+; Everything is on the one core the shell runs on. A second is 100 ticks of the clock.
+VAT_BATCH equ 100000                    ; ticks of the circuit between two looks at the clock
+
+entry_02:
+        add rsp,0x8
+        mov [rel vat_keep],r15
+        lea rdi,[rel vat_says_head]
+        call api_print
+        mov qword [rel vat_circuit+0*40+24],12
+        mov qword [rel vat_circuit+1*40+24],10
+        mov qword [rel vat_circuit+2*40+24],0
+        call vat_make
+        mov [rel vat_bytes],rax
+        test rax,rax
+        jnz short vat_checked
+        lea rdi,[rel vat_says_refused]
+        call api_print
+        mov r15,[rel vat_keep]
+        jmp near L_0b044
+vat_checked:
+        lea rdi,[rel vat_says_checked]
+        call api_print
+        lea rdi,[rel vat_says_driven]
+        call api_print
+        lea r15,[rel vat_work_driven]
+        call vat_time
+        mov [rel vat_slow],rax
+        call vat_say_ticks
+        lea rdi,[rel vat_says_code_1]
+        call api_print
+        mov rdi,[rel vat_bytes]
+        call print_number
+        lea rdi,[rel vat_says_code_2]
+        call api_print
+        mov qword [rel vat_circuit+4*40+24],0
+        mov qword [rel vat_circuit+7*40+24],0
+        lea r15,[rel vat_work_code]
+        call vat_time
+        mov [rel vat_fast],rax
+        call vat_say_ticks
+        lea rdi,[rel vat_says_gain]
+        call api_print
+        mov rax,[rel vat_fast]          ; how many times faster, with one place after the point
+        lea rax,[rax+rax*4]
+        add rax,rax
+        xor edx,edx
+        mov rcx,[rel vat_slow]
+        test rcx,rcx
+        jnz short vat_gain_have
+        inc rcx
+vat_gain_have:
+        div rcx
+        call vat_say_tenths
+        lea rdi,[rel vat_says_times]
+        call api_print
+        lea rdi,[rel vat_says_result]
+        call api_print
+        mov rdi,[rel vat_circuit+4*40+24]
+        call print_number
+        lea rdi,[rel vat_says_carry]
+        call api_print
+        mov rdi,[rel vat_circuit+7*40+24]
+        call print_number
+        lea rdi,[rel vat_says_many]
+        call api_print
+        mov rax,[rel vat_fast]          ; every tick is 64 adders: batches * VAT_BATCH * 64 / a million
+        imul rax,rax,VAT_BATCH/1000*64
+        xor edx,edx
+        mov ecx,1000
+        div rcx
+        mov rdi,rax
+        call print_number
+        lea rdi,[rel vat_says_adds]
+        call api_print
+        call vat_wide_on
+        mov [rel vat_wide],al
+        lea rdi,[rel vat_says_rows]
+        call api_print
+        mov qword [rel vat_size],0x4000
+        lea rdi,[rel vat_says_row_1]
+        call vat_rows
+        mov qword [rel vat_size],0x100000
+        lea rdi,[rel vat_says_row_2]
+        call vat_rows
+        mov qword [rel vat_size],0x1000000
+        lea rdi,[rel vat_says_row_3]
+        call vat_rows
+        lea rdi,[rel vat_says_end]
+        call api_print
+        mov r15,[rel vat_keep]
+        jmp near L_0b044
+
+vat_say_ticks:                          ; rax = batches done in a second: said in millions of ticks
+        xor edx,edx
+        mov ecx,1000000/VAT_BATCH
+        div rcx
+        mov rdi,rax
+        call print_number
+        lea rdi,[rel vat_says_mticks]
+        jmp near api_print
+
+vat_say_tenths:                         ; rax = tenths: said as N.N
+        xor edx,edx
+        mov ecx,10
+        div rcx
+        mov [rel vat_part],rdx
+        mov rdi,rax
+        call print_number
+        mov edi,'.'
+        call api_put_letter
+        mov rdi,[rel vat_part]
+        add edi,'0'
+        jmp near api_put_letter
+
+vat_time:                               ; r15 = a piece of work: rax = how many times it was done in a second
+        push r13
+        push r14
+        mov rax,[rel clock_ticks]
+vat_time_edge:
+        pause
+        cmp rax,[rel clock_ticks]
+        je short vat_time_edge
+        mov r14,[rel clock_ticks]
+        add r14,100
+        xor r13d,r13d
+vat_time_go:
+        call r15
+        inc r13
+        cmp [rel clock_ticks],r14
+        jb short vat_time_go
+        mov rax,r13
+        pop r14
+        pop r13
+        retq
+
+; the circuit read through and made into code. rax = how many bytes of code; 0: the circuit may not run
+vat_make:
+        push rbx
+        lea rdi,[rel vat_code]
+        lea rsi,[rel vat_circuit]
+        xor ecx,ecx
+vat_make_next:
+        cmp rcx,[rel vat_n]
+        jae near vat_make_loop
+        mov rax,[rsi]
+        cmp rax,0x2
+        jb near vat_make_skip           ; a constant, an input: its nest is what it is
+        cmp rax,0x7
+        ja near vat_make_no             ; a kind this maker does not know
+        cmp rax,0x5
+        je short vat_make_link_a        ; "not" has one link
+        mov r9,[rsi+0x10]
+        cmp r9,rcx
+        jae near vat_make_no            ; a link that does not point to an element before this one
+vat_make_link_a:
+        mov r8,[rsi+0x8]
+        cmp r8,rcx
+        jae near vat_make_no
+        mov byte [rdi],0x48             ; mov rax,[rbx + the nest of a]
+        mov word [rdi+1],0x838b
+        imul r8,r8,40
+        add r8,24
+        mov [rdi+3],r8d
+        add rdi,7
+        cmp rax,0x5
+        jne short vat_make_two
+        mov byte [rdi],0x48             ; not rax
+        mov word [rdi+1],0xd0f7
+        add rdi,3
+        jmp short vat_make_store
+vat_make_two:
+        lea rbx,[rel vat_ops]           ; and / or / xor / add / sub rax,[rbx + the nest of b]
+        mov bl,[rbx+rax]
+        mov byte [rdi],0x48
+        mov [rdi+1],bl
+        mov byte [rdi+2],0x83
+        imul r9,r9,40
+        add r9,24
+        mov [rdi+3],r9d
+        add rdi,7
+vat_make_store:
+        mov byte [rdi],0x48             ; mov [rbx + its own nest],rax
+        mov word [rdi+1],0x8389
+        mov r8,rcx
+        imul r8,r8,40
+        add r8,24
+        mov [rdi+3],r8d
+        add rdi,7
+vat_make_skip:
+        add rsi,40
+        inc rcx
+        jmp near vat_make_next
+vat_make_loop:
+        mov byte [rdi],0x49             ; dec r12
+        mov word [rdi+1],0xccff
+        mov word [rdi+3],0x850f         ; jnz the first byte of the code
+        lea rax,[rel vat_code]
+        lea rdx,[rdi+9]
+        sub rax,rdx
+        mov [rdi+5],eax
+        mov byte [rdi+9],0xc3           ; ret
+        add rdi,10
+        lea rax,[rel vat_code]
+        sub rdi,rax
+        mov rax,rdi
+        pop rbx
+        retq
+vat_make_no:
+        xor eax,eax
+        pop rbx
+        retq
+
+vat_work_code:                          ; the made code driven VAT_BATCH ticks
+        push rbx
+        push r12
+        lea rbx,[rel vat_circuit]
+        mov r12d,VAT_BATCH
+        call vat_code
+        pop r12
+        pop rbx
+        retq
+
+vat_work_driven:                        ; the circuit driven element by element, VAT_BATCH ticks
+        push rbx
+        mov r8d,VAT_BATCH
+        lea rcx,[rel vat_circuit]
+vat_driven_tick:
+        xor r9d,r9d
+        mov r10,rcx
+vat_driven_next:
+        cmp r9,[rel vat_n]
+        jae short vat_driven_done
+        mov rax,[r10]
+        cmp rax,0x2
+        jb short vat_driven_skip
+        mov r11,[r10+0x8]
+        lea r11,[r11+r11*4]
+        mov r11,[rcx+r11*8+24]
+        mov rbx,[r10+0x10]
+        lea rbx,[rbx+rbx*4]
+        mov rbx,[rcx+rbx*8+24]
+        cmp rax,0x2
+        jne short vat_driven_or
+        and r11,rbx
+        jmp short vat_driven_put
+vat_driven_or:
+        cmp rax,0x3
+        jne short vat_driven_xor
+        or r11,rbx
+        jmp short vat_driven_put
+vat_driven_xor:
+        cmp rax,0x4
+        jne short vat_driven_not
+        xor r11,rbx
+        jmp short vat_driven_put
+vat_driven_not:
+        cmp rax,0x5
+        jne short vat_driven_add
+        not r11
+        jmp short vat_driven_put
+vat_driven_add:
+        cmp rax,0x6
+        jne short vat_driven_sub
+        add r11,rbx
+        jmp short vat_driven_put
+vat_driven_sub:
+        sub r11,rbx
+vat_driven_put:
+        mov [r10+24],r11
+vat_driven_skip:
+        add r10,40
+        inc r9
+        jmp short vat_driven_next
+vat_driven_done:
+        dec r8
+        jnz short vat_driven_tick
+        pop rbx
+        retq
+
+; is the processor's 256-bit work to be had? al = 1 yes. The system has not turned it on: it is
+; turned on here, for this core (the registers it brings are used by nothing else in the system).
+vat_wide_on:
+        push rbx
+        mov eax,0x1
+        cpuid
+        test ecx,0x04000000             ; the processor can keep such registers
+        jz short vat_wide_no
+        test ecx,0x10000000             ; and has the 256-bit instructions
+        jz short vat_wide_no
+        mov eax,0x7
+        xor ecx,ecx
+        cpuid
+        test ebx,0x20                   ; and those for whole numbers
+        jz short vat_wide_no
+        mov rax,cr4
+        bts rax,18
+        mov cr4,rax
+        xor ecx,ecx
+        xgetbv
+        or eax,0x7
+        xsetbv
+        mov eax,0x1
+        pop rbx
+        retq
+vat_wide_no:
+        xor eax,eax
+        pop rbx
+        retq
+
+vat_rows:                               ; rdi = what this row is called; vat_size = its bytes: three rows taken, worked, given back
+        call api_print
+        mov qword [rel vat_a],0x0
+        mov qword [rel vat_b],0x0
+        mov qword [rel vat_c],0x0
+        mov rdi,[rel vat_size]
+        call api_memory
+        mov [rel vat_a],rax
+        mov rdi,[rel vat_size]
+        call api_memory
+        mov [rel vat_b],rax
+        mov rdi,[rel vat_size]
+        call api_memory
+        mov [rel vat_c],rax
+        cmp qword [rel vat_a],0x0
+        jz near vat_rows_none
+        cmp qword [rel vat_b],0x0
+        jz near vat_rows_none
+        test rax,rax
+        jz near vat_rows_none
+        mov rdi,[rel vat_a]
+        mov rcx,[rel vat_size]
+        mov al,0x5a
+        rep stosb
+        mov rdi,[rel vat_b]
+        mov rcx,[rel vat_size]
+        mov al,0xc3
+        rep stosb
+        lea rdi,[rel vat_says_word]
+        call api_print
+        lea r15,[rel vat_row_word]
+        call vat_time
+        call vat_say_mb
+        lea rdi,[rel vat_says_128]
+        call api_print
+        lea r15,[rel vat_row_128]
+        call vat_time
+        call vat_say_mb
+        cmp byte [rel vat_wide],0x0
+        jz short vat_rows_said
+        lea rdi,[rel vat_says_256]
+        call api_print
+        lea r15,[rel vat_row_256]
+        call vat_time
+        call vat_say_mb
+vat_rows_said:
+        mov rax,[rel vat_c]             ; is the row right? 0x5A xor 0xC3 = 0x99 in its last byte
+        add rax,[rel vat_size]
+        lea rdi,[rel vat_says_right]
+        cmp byte [rax-1],0x99
+        je short vat_rows_end
+        lea rdi,[rel vat_says_wrong]
+        jmp short vat_rows_end
+vat_rows_none:
+        lea rdi,[rel vat_says_no_memory]
+vat_rows_end:
+        call api_print
+        mov rdi,[rel vat_a]
+        call mem_free
+        mov rdi,[rel vat_b]
+        call mem_free
+        mov rdi,[rel vat_c]
+        jmp near mem_free
+
+vat_say_mb:                             ; rax = how many times the row was worked in a second: MB a second
+        mov rcx,[rel vat_size]
+        shr rcx,10
+        mul rcx
+        shr rax,10
+        mov rdi,rax
+        call print_number
+        lea rdi,[rel vat_says_mb]
+        jmp near api_print
+
+vat_row_word:                           ; the third row = the first XOR the second, a word at a time
+        mov rsi,[rel vat_a]
+        mov rdx,[rel vat_b]
+        mov rdi,[rel vat_c]
+        mov rcx,[rel vat_size]
+        shr rcx,3
+        xor eax,eax
+vat_row_word_next:
+        mov r8,[rsi+rax*8]
+        xor r8,[rdx+rax*8]
+        mov [rdi+rax*8],r8
+        inc rax
+        cmp rax,rcx
+        jb short vat_row_word_next
+        retq
+
+vat_row_128:                            ; 128 bits at once
+        mov rsi,[rel vat_a]
+        mov rdx,[rel vat_b]
+        mov rdi,[rel vat_c]
+        mov rcx,[rel vat_size]
+        xor eax,eax
+vat_row_128_next:
+        movdqu xmm0,[rsi+rax]
+        movdqu xmm1,[rdx+rax]
+        pxor xmm0,xmm1
+        movdqu [rdi+rax],xmm0
+        add rax,16
+        cmp rax,rcx
+        jb short vat_row_128_next
+        retq
+
+vat_row_256:                            ; 256 bits at once (the bytes are written out: the assembler of the system has no names for them yet)
+        mov rsi,[rel vat_a]
+        mov rdx,[rel vat_b]
+        mov rdi,[rel vat_c]
+        mov rcx,[rel vat_size]
+        xor eax,eax
+vat_row_256_next:
+        db 0xc5, 0xfe, 0x6f, 0x04, 0x06 ; vmovdqu ymm0,[rsi+rax]
+        db 0xc5, 0xfd, 0xef, 0x04, 0x02 ; vpxor ymm0,ymm0,[rdx+rax]
+        db 0xc5, 0xfe, 0x7f, 0x04, 0x07 ; vmovdqu [rdi+rax],ymm0
+        add rax,32
+        cmp rax,rcx
+        jb short vat_row_256_next
+        db 0xc5, 0xf8, 0x77             ; vzeroupper
+        retq
+
+        align 8, db 0
+vat_n:
+        dq 8
+vat_circuit:                            ; what, link a, link b, nest, next
+        dq 1, 0, 0, 0, 0
+        dq 1, 0, 0, 0, 0
+        dq 1, 0, 0, 0, 0
+        dq 4, 0, 1, 0, 0
+        dq 4, 3, 2, 0, 0
+        dq 2, 0, 1, 0, 0
+        dq 2, 3, 2, 0, 0
+        dq 3, 5, 6, 0, 0
+vat_bytes:
+        dq 0
+vat_keep:
+        dq 0
+vat_slow:
+        dq 0
+vat_fast:
+        dq 0
+vat_part:
+        dq 0
+vat_size:
+        dq 0
+vat_a:
+        dq 0
+vat_b:
+        dq 0
+vat_c:
+        dq 0
+vat_wide:
+        db 0
+vat_ops:                                ; the byte of the instruction for a kind: 2 and, 3 or, 4 xor, 6 add, 7 sub
+        db 0, 0, 0x23, 0x0b, 0x33, 0, 0x03, 0x2b
+vat_code:
+        times 256 db 0xcc               ; where the code made from the circuit stands
+vat_says_head:
+        db 'Vatman on this machine - each way worked for one second, on one core.', 10
+        db 'A circuit, the full adder of five gates (inputs 12, 10 and 0):', 10, 0
+vat_says_refused:
+        db '  read through: REFUSED - it may not run.', 10, 0
+vat_says_checked:
+        db '  read through: every kind known, every link to an element before it - it may run.', 10, 0
+vat_says_driven:
+        db '  driven element by element:     ', 0
+vat_says_code_1:
+        db '  made into machine code (', 0
+vat_says_code_2:
+        db ' bytes): ', 0
+vat_says_mticks:
+        db ' million ticks a second', 10, 0
+vat_says_gain:
+        db '  the code is ', 0
+vat_says_times:
+        db ' times faster.', 10, 0
+vat_says_result:
+        db '  what the code left in the nests: sums ', 0
+vat_says_carry:
+        db ', carries ', 0
+vat_says_many:
+        db ' (6 and 8 are right). A tick is 64 adders, a bit each: ', 0
+vat_says_adds:
+        db ' million additions a second.', 10, 0
+vat_says_rows:
+        db 'Rows of memory, one XORed with another into a third where they lie:', 10, 0
+vat_says_row_1:
+        db '  16 KB (fits the first cache): ', 0
+vat_says_row_2:
+        db '  1 MB:                         ', 0
+vat_says_row_3:
+        db '  16 MB (larger than the caches): ', 0
+vat_says_word:
+        db 'a word at a time ', 0
+vat_says_128:
+        db ', 128 bits ', 0
+vat_says_256:
+        db ', 256 bits ', 0
+vat_says_mb:
+        db ' MB/s', 0
+vat_says_right:
+        db ' - right', 10, 0
+vat_says_wrong:
+        db ' - THE ROW IS WRONG', 10, 0
+vat_says_no_memory:
+        db 'no memory for three such rows', 10, 0
+vat_says_end:
+        db 'Not yet: the rows cut among the cores; kinds for fractions, points and matrices.', 10, 0
