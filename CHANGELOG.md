@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.1.47** (12 October 2026)
+  - Thirteen planned programs have their places - Nizon, Nether, Vedit, Vplay, Airxonix, Blender, Codex, Bible, Cloud, Webcam, Ftp, Vps, MarsCraft: named, with an icon and META that says what each is to be, in the drawer `planned`. tools/planned.py makes them.
 - **v3.1.46** (12 October 2026)
   - Notices: `from notices import notify` - a program adds a line to the object `notices`, and the desk shows it at the upper right for five seconds. Base, Sudoku, Solitaire and Chess give them.
 - **v3.1.45** (12 October 2026)

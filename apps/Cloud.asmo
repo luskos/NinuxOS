@@ -1,0 +1,46 @@
+# Cloud.asmo - Cloud (T39): a place kept for it. A cloud storage program.
+#
+# The program is not written yet. The owner (12 October 2026): the new programs are to be inside, named,
+# with META that says what they are; each is worked on when its time comes. So this is the program's
+# place: its name, its icon, what it is to be - and nothing else. When it is begun, this file is where.
+# (Made by tools/planned.py; once the first line no longer says "a place kept", that tool leaves it alone.)
+
+META = {"type": "icon", "label": "Cloud", "kind": "app", "state": "planned", "task": "T39", "about": "A cloud storage program."}
+
+
+def draw(x, y):
+    fill_round(x + 24, y + 8, 48, 48, 0x1C1A32, 10)
+    fill_round(x + 28, y + 12, 40, 40, 0x5FC8FF, 8)
+    fill_round(x + 32, y + 16, 32, 32, 0x1C1A32, 6)
+    text_big(x + 40, y + 16, "C", 0x5FC8FF, 2)
+    text(x + 28 + 1, y + 59, "Cloud", 0x000000)
+    text(x + 28, y + 58, "Cloud", 0xFFFFFF)
+
+
+def open(sw, sh):
+    wx = (sw - 480) // 2
+    wy = (sh - 34 - 220) // 2
+    window(wx, wy, 480, 220, "Cloud")
+    fill(wx + 12, wy + 40, 456, 168, 0x0C0B16)
+    text_big(wx + 24, wy + 48, "Cloud", 0x5FC8FF, 2)
+    text(wx + 24, wy + 92, "A cloud storage program.", 0xECECF5)
+    text(wx + 24, wy + 114, "Stands on NET: objects kept on other machines.", 0xC9CEDE)
+    text(wx + 24, wy + 148, "Planned (T39 of the list): the program is not written yet.", 0xFFB020)
+    text(wx + 24, wy + 180, "ESC closes", 0x7A8794)
+    prev = 0
+    while True:
+        e = poll()
+        if e == 1:
+            if key() == 27:
+                break
+        elif e == 2:
+            mx = mouse_x()
+            my = mouse_y()
+            cursor_show(mx, my)
+            b = mouse_buttons()
+            if b == 1 and prev == 0:
+                if mx >= wx + 454 and mx < wx + 472 and my >= wy + 6 and my < wy + 24:
+                    break
+            prev = b
+    cursor_hide()
+    return 0

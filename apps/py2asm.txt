@@ -19,3 +19,16 @@ Solitaire.asmo solitaire
 Chess.asmo    chess
 QR.asmo       qr
 Base.asmo     base
+Nizon.asmo     nizon
+Nether.asmo    nether
+Vedit.asmo     vedit
+Vplay.asmo     vplay
+Airxonix.asmo  airxonix
+Blender.asmo   blender
+Codex.asmo     codex
+Bible.asmo     bible
+Cloud.asmo     cloud
+Webcam.asmo    webcam
+Ftp.asmo       ftp
+Vps.asmo       vps
+MarsCraft.asmo marscraft

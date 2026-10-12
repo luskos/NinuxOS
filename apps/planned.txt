@@ -1,0 +1,14 @@
+# The programs that are only planned (tools/planned.py): the build puts them into the drawer `planned`.
+nizon
+nether
+vedit
+vplay
+airxonix
+blender
+codex
+bible
+cloud
+webcam
+ftp
+vps
+marscraft

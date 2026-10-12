@@ -1,0 +1,15 @@
+# q_v3_planned.txt - v3.1.47: the programs that are only planned - in the drawer `planned`, each with META that says what it is
+qemu -smp 2 -m 2G
+waitlog [chain] the system started 90
+wait 4
+esc
+wait 2
+type cls
+type ls planned
+type meta nizon
+type meta marscraft
+wait 2
+snap p_01_meta
+type sentinel
+wait 3
+snap p_02_sentinel

@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.1.46 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.1.47 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -762,6 +762,17 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.1.47** **The programs that are only planned have their places: thirteen of them, named, with META that says what they are, in the drawer `planned` (T28 - T31, T33, T36 - T42, T102).**
+The owner (12 October 2026): "the new programs you make empty, without data - just named and there; I shall work
+on them when their time comes; for now only let them be inside and have META that shows what they are." **Made**:
+`tools/planned.py` writes `apps/NAME.asmo` for each of Nizon, Nether, Vedit (the video editor), Vplay (the video
+player), Airxonix, Blender, Codex, Bible, Cloud, Webcam, Ftp, Vps and MarsCraft - a program with its name, its
+icon, a window that says what it is to be, and META `state:planned`, `task:T..`, `about:...`; nothing else. The
+build puts them into a drawer of their own, `planned` (apps/planned.txt), not on the desk - 13 more icons there
+would bury it. The tool leaves alone any file whose first line no longer says "a place kept": when one of them is
+begun, it is begun in its own file. *Seen in QEMU*: `ls planned` lists the thirteen; `meta nizon` says
+state:planned, task:T28, about:A program for shopping.; the Sentinel: 137 system objects, all genuine. These
+tasks stay open in the list: a place is not the program.
 - [ ] **v3.1.46** **Notices: a program tells the person something, the desk shows it (T19). The battery in the bar (T20) was there already.**
 **How**: no call of the system was added. A notice is a line "who: what" added to the text object `notices` of the
 cabinet (the last twenty kept) - `pyton/notices.py`: `from notices import notify`, `notify("Chess", "mate - you
@@ -1644,7 +1655,7 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.46):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.47):
       37. *A notice (v3.1.46)*: open Base, type a new name and its columns - "Base: the table ... was made" must stand at the
 upper right of the desk for five seconds. On the laptop itself: is the battery's per cent in the bar, left of the
 clock?

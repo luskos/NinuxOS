@@ -1,9 +1,9 @@
-# The assembler of NinuxOS against NASM (version 3.1.46)
+# The assembler of NinuxOS against NASM (version 3.1.47)
 
 Made by `python test/asm/run_asm.py`: every source assembled by pyton/asm.py and by NASM, the images compared
 byte for byte.
 
-**66 sources the same as NASM's, 0 different or refused, 1 NASM does not take either.** pyton/asm.py took 16.3 s for all of them, NASM 15.1 s.
+**79 sources the same as NASM's, 0 different or refused, 1 NASM does not take either.** pyton/asm.py took 20.2 s for all of them, NASM 18.0 s.
 
 - the boot sector, `boot/Boot.kasm`: the same 512 bytes
 - the kernel, `kernel/Kernel.kasm`: the same 242472 bytes
@@ -72,3 +72,16 @@ byte for byte.
 - a program for NinuxOS (apps/Chess.asmo), `build/asm/chess.asm`: the same 49832 bytes
 - a program for NinuxOS (apps/QR.asmo), `build/asm/qr.asm`: the same 46864 bytes
 - a program for NinuxOS (apps/Base.asmo), `build/asm/base.asm`: the same 54104 bytes
+- a program for NinuxOS (apps/Nizon.asmo), `build/asm/nizon.asm`: the same 32432 bytes
+- a program for NinuxOS (apps/Nether.asmo), `build/asm/nether.asm`: the same 32448 bytes
+- a program for NinuxOS (apps/Vedit.asmo), `build/asm/vedit.asm`: the same 32400 bytes
+- a program for NinuxOS (apps/Vplay.asmo), `build/asm/vplay.asm`: the same 32416 bytes
+- a program for NinuxOS (apps/Airxonix.asmo), `build/asm/airxonix.asm`: the same 32432 bytes
+- a program for NinuxOS (apps/Blender.asmo), `build/asm/blender.asm`: the same 32504 bytes
+- a program for NinuxOS (apps/Codex.asmo), `build/asm/codex.asm`: the same 32488 bytes
+- a program for NinuxOS (apps/Bible.asmo), `build/asm/bible.asm`: the same 32448 bytes
+- a program for NinuxOS (apps/Cloud.asmo), `build/asm/cloud.asm`: the same 32432 bytes
+- a program for NinuxOS (apps/Webcam.asmo), `build/asm/webcam.asm`: the same 32424 bytes
+- a program for NinuxOS (apps/Ftp.asmo), `build/asm/ftp.asm`: the same 32456 bytes
+- a program for NinuxOS (apps/Vps.asmo), `build/asm/vps.asm`: the same 32432 bytes
+- a program for NinuxOS (apps/MarsCraft.asmo), `build/asm/marscraft.asm`: the same 32424 bytes

@@ -152,6 +152,11 @@ b4442c99	what stands at p as a thing to act on: [what, which] - 1 a local, 2 an 
 be439156	where on the PCI bus the device stands whose settings this region is	
 bf19d331	with it this machine answers as a plain device with one pipe each way (a USB 3 cable from A to A, or a	
 0bcebdaa	write the bytes `out` to the device at `addr`, then read `count` bytes from it; None: no answer	
+0f82a773	A game for META.	
+cf18fbf3	A game: a clone of Airxonix.	
+d69b21b5	Airxonix	
+794bfe03	ESC closes	
+d51cea30	Planned (T33 of the list): the program is not written yet.	
 3562777b	Ask	
 6403f2b7	New	
 a8323a2a	Web	
@@ -195,6 +200,14 @@ ea235f73	arrows move   ESC closes
 7a417c1f	new row - 	
 2beabec4	table `	
 7e45756e	the table `	
+ae7a4a81	Bible	
+60685a05	Holy Bible - an ASMO program, just to be there.	
+2aaf6424	Planned (T38 of the list): the program is not written yet.	
+0bae509e	Who does not want it hides it.	
+e1ed43f5	Blender	
+685ffdca	Blender, ported from its oldest version upward.	
+412bd883	Planned (T36 of the list): the program is not written yet.	
+1f4cb529	Version after version, so that the port is as sure as the original.	
 4dc952c1	Check - your king is attacked.	
 f95715a8	Chess	
 de08c06f	Mate. The machine has won.	
@@ -209,6 +222,14 @@ ae98caaa	stalemate - nobody wins
 e3abd1b6	Lap	
 c94f4798	May	Mayo
 e3de5ab0	Off	
+55eced50	A cloud storage program.	
+b2efeaa1	Cloud	
+51a17703	Planned (T39 of the list): the program is not written yet.	
+bab112ae	Stands on NET: objects kept on other machines.	
+4b099b34	As Python has packages; fetched over NET.	
+7797c2fd	Asmodian Codex: ASMO objects, pieces of code, packages.	
+2c5d5b88	Codex	
+d22bbf77	Planned (T37 of the list): the program is not written yet.	
 62919156	 bytes are now the object '	
 1e8cdafc	 of them DATA	
 ef5957a7	' has no DATA to take out.	
@@ -287,6 +308,10 @@ ed60c4ad	 are now the object '
 90d60070	Files closed	
 d5204fe4	every type	todos los tipos
 3fad5270	written in 	
+5da51ed1	A relay to the old internet.	
+69f3e681	FTP: files to and from the machines of the world.	
+4175ffff	Ftp	
+4ac50691	Planned (T41 of the list): the program is not written yet.	
 239ca576	Box	
 7ae48a00	body { background: #101820; color: #ececf5; padding: 0; margin: 0; }	
 e30eff92	Alt	
@@ -431,8 +456,20 @@ f02cba34	the table of files is not where the volume says
 d4ac9c7e	what a folder holds: [name, record, 1 if a folder, size]	
 6a17cce8	what an attribute holds, as bytes (a list of other records is never long)	
 070727b5	where in the record the first attribute of that kind without a name is; -1: none	
+c332709a	A game: MarsCraft.	
+bbb31936	MarsCraft	
+edda32e2	Planned (T102 of the list): the program is not written yet.	
+42f99b3c	The owner has not yet said what it is.	
 cc9db3a7	Red	
 b1b39260	Run	
+0a41dac4	A program for second-hand things, like eBay.	
+6f606f32	Nether	
+995dd862	Planned (T29 of the list): the program is not written yet.	
+fd4ccdee	Stands on NET, beside Nizon.	
+e366229f	A program for shopping.	
+d6a25cdc	Nizon	
+07a5a024	Planned (T28 of the list): the program is not written yet.	
+4de63af9	Stands on NET: offers, messages, the Authenticator.	
 1f55ce7d	 - STOPPED (Space goes on)	
 dc4d72f6	 - Space stops, arrows: speed and back, ESC: the text	
 294e276e	 - Space, arrows, Tab: by words, ESC	
@@ -475,6 +512,22 @@ ef983452	Solved. N: a new puzzle.
 bc3caaac	Sudoku	
 47f2d791	arrows, 1-9, 0 empties, N new, ESC closes	
 31d9f6eb	the puzzle is solved	
+0d6393a1	A video editor.	
+42cd5306	Planned (T30 of the list): the program is not written yet.	
+8fe4b2fb	Vedit	
+9a062937	Wants the video player and its formats first.	
+9053788a	A video player.	
+3ab4448e	Planned (T31 of the list): the program is not written yet.	
+fc690b47	Vplay	
+5869755d	Wants a decoder for pictures in motion (H.264) and sound.	
+28c179da	A machine of one's own, reached over NET.	
+b4c8db53	A virtual private server.	
+e446b536	Planned (T42 of the list): the program is not written yet.	
+dd23b998	Vps	
+9be3cd17	A webcam program.	
+848c2d62	Planned (T40 of the list): the program is not written yet.	
+d216db01	Wants a driver for cameras on USB first.	
+6f5d3190	Webcam	
 04b0c0cd	      in object '	
 1865b896	      in the kernel\n	
 65b08039	      memory window BAR	

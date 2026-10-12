@@ -1030,9 +1030,17 @@ def main():
         added.append(line)
     places(img, tables, changed)                # v3.1.00: room at the top of the cabinet
     later = []                                  # v3.0.99: the cabinet has 63 places; what is no program of the desk
+    planned = os.path.join(ROOT, 'apps', 'planned.txt')         # v3.1.47: programs that are only planned - a drawer of their own
+    planned = [r.strip() for r in open(planned).read().splitlines() if r.strip() and not r.startswith('#')] if os.path.exists(planned) else []
+    kept = project_drawer(img, tables, b'planned') if planned else None
     for path in sorted(glob.glob(os.path.join(ROOT, 'build', 'add', '*.asmo'))):      # (the languages) goes into the drawer project
         if os.path.basename(path).startswith('lang') and not a.nothing_inside:
             later.append(path)
+            continue
+        if os.path.splitext(os.path.basename(path))[0] in planned:
+            said, line = add_object(img, tables, open(path, 'rb').read(), os.path.splitext(os.path.basename(path))[0], kept)
+            changed.append('added, in the drawer planned: ' + said)
+            added.append(line)
             continue
         said, line = add_object(img, tables, open(path, 'rb').read(), os.path.splitext(os.path.basename(path))[0])
         changed.append('added: ' + said)
