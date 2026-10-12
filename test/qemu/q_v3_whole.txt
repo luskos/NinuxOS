@@ -1,0 +1,29 @@
+# q_v3_whole.txt - a double click on the bar of Npad makes it whole, another puts it back; the shell after the desk
+qemu -smp 2 -m 2G -cpu max
+waitlog [chain] the system started 90
+wait 4
+moveto 22 750
+click
+wait 2
+moveto 80 513
+click
+wait 4
+moveto 64 505
+click
+wait 8
+text a window made whole by a double click on its bar
+wait 1
+moveto 510 84
+click
+click
+wait 5
+snap h_01_whole
+moveto 510 14
+click
+click
+wait 5
+snap h_02_back
+moveto 56 750
+click
+wait 3
+snap h_03_shell

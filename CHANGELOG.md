@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.1.26** (11 October 2026)
+  - A double click on the bar of a window that follows its size (Files, Npad) makes it as big as the screen; another puts it back. The shell's screen is cleared when the desk is left.
 - **v3.1.25** (11 October 2026)
   - An update no longer writes a grown object into its neighbour: the build leaves every object its room, the kernel looks before it writes in place, and `update` checks the object on the disk itself. A disk spoilt so is mended by updating twice.
 - **v3.1.24** (11 October 2026)

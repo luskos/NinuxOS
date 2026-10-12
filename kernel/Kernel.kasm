@@ -4815,7 +4815,11 @@ L_0b5b1:
         test rdi,rdi
         jz short L_0b5f7
         mov qword [rel d_11db9],0x0
+%ifdef PLAIN_KERNEL
         call api_rect_restore
+%else
+        call near desk_left             ; v3.1.26: the same, and then the shell's screen cleared (the owner: the line stood too high)
+%endif
         jmp short L_0b620
 
 L_0b5f7:
@@ -21586,7 +21590,12 @@ L_5589e:
         jmp near L_559a3
 
 L_558b6:
+%ifdef PLAIN_KERNEL
         mov [rel mux_dragged],rax
+%else
+        call near window_bar_click      ; v3.1.26: the same; a second click soon after makes the window whole (seven bytes)
+        times 2 nop
+%endif
         mov rcx,r12
         sub rcx,[rbx+0x80]
         mov [rel d_56520],rcx

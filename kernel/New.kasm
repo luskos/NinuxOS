@@ -2800,6 +2800,105 @@ put_room_free:
         pop rax
         retq
 
+; ---- v3.1.26: the shell's screen after the desk; a window made whole by a double click -----------------
+; When the desk is left the picture the shell's screen had before is put back. On the owner's
+; machine the line of the shell then stood higher than what was written last. It could not be made
+; to happen in QEMU; what the owner asked for is done: the screen is cleared and the shell begins
+; at the top ("Back in the shell.").
+desk_left:                              ; stands for: call api_rect_restore (rdi = the kept picture)
+        call api_rect_restore           ; (put back, so that its memory is given back; then cleared)
+        call console_clear
+        lea rdi,[rel d_14bc6]
+        jmp near api_print
+
+; A click on a window's bar takes hold of the window (mux_dragged). A second click on the same bar
+; within 0.4 seconds makes the window whole - as big as the screen above the taskbar - and a third
+; such pair puts it back where and as big as it was. Only a window whose program follows its size
+; (window_w / window_h: +0x1C0 of its record) can: the others have the size they drew themselves for.
+;   +0x1D0, +0x1D8, +0x1E0, +0x1E8 of the record: where it was and how big, while it is whole (0: it is not)
+window_bar_click:                       ; stands for: mov [rel mux_dragged],rax (rax = the task, rbx = its record)
+        mov [rel mux_dragged],rax
+        mov rcx,[rel clock_ticks]
+        mov rdx,rcx
+        sub rdx,[rel window_bar_when]
+        mov [rel window_bar_when],rcx
+        cmp rax,[rel window_bar_whose]
+        mov [rel window_bar_whose],rax
+        jne near window_bar_out
+        cmp rdx,40
+        ja near window_bar_out
+        cmp qword [rbx+0x1c0],0x0
+        jz near window_bar_out
+        mov qword [rel mux_dragged],0xffffffffffffffff
+        mov qword [rel window_bar_whose],0xffffffffffffffff
+        push rax
+        push rsi
+        push rdi
+        push r8
+        push r9
+        push r10
+        push r11
+        cmp qword [rbx+0x1e0],0x0
+        jnz short window_bar_back
+        mov rax,[rbx+0x80]              ; kept: where it is and how big
+        mov [rbx+0x1d0],rax
+        mov rax,[rbx+0x88]
+        mov [rbx+0x1d8],rax
+        mov rax,[rbx+0x70]
+        mov [rbx+0x1e0],rax
+        mov rax,[rbx+0x78]
+        mov [rbx+0x1e8],rax
+        mov qword [rbx+0x80],0x0
+        mov qword [rbx+0x88],0x0
+        mov rsi,[rel mux_screen_width]
+        mov rdx,[rel mux_screen_height]
+        sub rdx,0x22
+        jmp short window_bar_size
+window_bar_back:
+        mov rax,[rbx+0x1d0]
+        mov [rbx+0x80],rax
+        mov rax,[rbx+0x1d8]
+        mov [rbx+0x88],rax
+        mov rsi,[rbx+0x1e0]
+        mov rdx,[rbx+0x1e8]
+        mov qword [rbx+0x1e0],0x0
+window_bar_size:
+        mov rdi,rbx
+        call mux_task_surface           ; a picture of the new size
+        mov rdi,[rbx+0x68]
+        test rdi,rdi
+        jz short window_bar_said
+        mov rcx,[rbx+0x70]
+        imul rcx,[rbx+0x78]
+        mov eax,0x00181824
+        rep stosd
+window_bar_said:
+        inc qword [rel mux_changes]
+        mov rdi,[rsp+48]                ; the task
+        mov esi,0x3
+        mov rdx,[rbx+0x70]
+        mov rcx,[rbx+0x78]
+        xor r8d,r8d
+        call mux_event                  ; its program draws itself anew
+        xor edi,edi
+        xor esi,esi
+        mov rdx,[rel mux_screen_width]
+        mov rcx,[rel mux_screen_height]
+        call mux_repaint
+        pop r11
+        pop r10
+        pop r9
+        pop r8
+        pop rdi
+        pop rsi
+        pop rax
+window_bar_out:
+        retq
+window_bar_when:
+        dq 0
+window_bar_whose:
+        dq 0xffffffffffffffff
+
 ; ---- v3.0.95: the desk first ---------------------------------------------------------------------
 ; The owner: "I am tired of typing desktop." The system now starts into the desk; who wants the
 ; shell leaves the desk (or presses ESC in the second the start waits); with no desk in the

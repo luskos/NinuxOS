@@ -1,0 +1,20 @@
+# q_v3_cursor.txt - the shell's line after the desk: with the screen scrolled and a line begun
+qemu -smp 2 -m 1G
+waitlog [chain] the system started 90
+wait 4
+esc
+wait 2
+type version
+type version
+type info
+wait 1
+text abc
+key meta_l
+key meta_l
+wait 6
+esc
+wait 3
+snap k_02_back
+type info
+wait 1
+snap k_03_after

@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.1.25 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.1.26 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -293,6 +293,34 @@ the formats and the rest we shall think of later." So these three stand before t
   4 to 37 in our own measure, and every write wears the disk. Where it earns its keep: sums, searches and filters over
   whole stores of data that never fit in memory; and the conductor's rules can hold there too (banks on the disk).
   Wants a driver for NVMe first - the Y520's SSD may be one; the system reads SATA.]
+
+- [ ] **T106. A double click makes a window whole (the owner, 12 October 2026)** - "I need a double click to make the
+  windows of the desk full size!" [v3.1.26: made for windows that follow their size (Files, Npad); seen in QEMU. Left:
+  the other programs (each must follow its size first: T05).]
+- [ ] **T107. GPS, and maps (the owner, 12 October 2026; a nicety, low)** - "we need GPS - so, are there free good maps
+  somewhere?" [Claude: there are - OpenStreetMap's, free to use and to carry along (the whole of Bulgaria is some
+  hundreds of MB as raw data, far less cut and packed). Two parts: a receiver (USB or serial ones speak plain lines of
+  text, NMEA - easy to read; a laptop has none built in) and the maps drawn from OSM's data in our own form.]
+- [ ] **T108. Databases (the owner, 12 October 2026)** - "we need support for databases." [Claude: to be said which: a
+  store of the system's own - tables of objects with keys, searched and kept safe over a power cut - or the speaking
+  of the ones the world uses (SQLite's file, the SQL language). The first fits the cabinet; the second is a port.]
+- [ ] **T109. Biometrics (the owner; for later, a nicety at this stage)** - a finger, a face. [Wants the devices'
+  drivers first; joins T18 (the login) and T88 (the machine under lock).]
+- [ ] **T110. Authenticator (the owner, 12 October 2026)** - "an application with a special protocol that writes out
+  six digits, say, from some network for the operating system: wherever you sign up in NET or META, authentication
+  may be wanted." [Claude: the six digits the world uses are a sum (HMAC) of a shared secret and the time, new every
+  30 seconds (TOTP) - small to make, and the system has SHA-256 and a clock. Ours can be the same, so that it also
+  works with what exists, plus a kind of our own signed with the machine's key.]
+- [ ] **T111. NVision - television channels (the owner; for now only as an idea)** - "it would be very easy for a
+  television to run one server that broadcasts and you get the signal directly ... you pay some provider from the
+  list in NVision and get a list of channels; you could use your phone as the remote for the television, and enter
+  the remote by biometrics - everybody of the household with a phone with Ninux could change the channel over Wi-Fi
+  or Bluetooth, if everything goes through the router, or if the television has Ninux." [Stands on: the protocol for
+  video (T58), the video player (T31), Wi-Fi (T21), biometrics (T109).]
+- [ ] **T112. Fast - ordering food, built in (the owner, 12 October 2026)** - "somebody signs up inside as a provider
+  and you can order food; how it will be, we shall think out." [Stands on NET: offers, messages, Authenticator.]
+- [ ] **T113. A QR program (the owner; for later)** - [to make and to read the squares; the object `qr_donate` of the
+  system is a picture of one, made outside.]
 
 
 ### A. The desk
@@ -672,6 +700,18 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.1.26** **A double click on a window's bar makes it whole (T106); the shell's screen is cleared when the desk is left; eight
+new tasks of the owner.** *The double click - seen in QEMU* (test/qemu/q_v3_whole.txt): two clicks on the bar of Npad
+within 0.4 seconds and the window is as big as the screen above the taskbar, its text laid out for that size; two
+more put it back where and as big as it was. In the kernel (`window_bar_click`, standing for the line that takes
+hold of a window to move it; the same seven bytes). Only a window whose program follows its size can - Files and Npad
+today; the others have the size they drew themselves for, so each must be taught first (T05). **The shell's line
+after the desk**: the owner saw it stand higher than what was written last. It could not be made to happen in QEMU
+(an empty screen, a scrolled screen, a line begun, by the word and by the Windows key); what he proposed is done -
+when the desk is left the shell's screen is cleared and it says "Back in the shell." at the top (`desk_left`). The
+owner then: "leave that cursor." **New in the list** (section P): T107 GPS and free maps, T108 databases, T109
+biometrics, T110 Authenticator, T111 NVision, T112 Fast, T113 a QR program. **The owner's priority now: T92, the
+kernel for the graphics chip.** The kernel: 242024 bytes, 3736 free.
 - [ ] **v3.1.25** **The update that spoilt `acpi`, `desk2` and `files` on the owner's disk: found, made to happen in QEMU, mended.**
 The owner: "a system of v3.0.75 on the disk, updated from the stick: everything was updated but acpi, desk2, files -
 we have a problem ... and the Sentinel". *Made to happen here*: the image of v3.0.75 (from the history) as the disk
@@ -1166,7 +1206,9 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.25):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.26):
+      18. *The double click (v3.1.26)*: Npad or Files - two quick clicks on the bar: the window fills the screen above the
+taskbar; two more: back as it was. Other programs' windows do not answer to it yet.
       17. *The disk that the update spoilt (v3.1.25)*: write the stick anew; start from the DISK with the stick in; `usb on`,
 `maint`, `update GO`; restart from the disk; again `maint`, `update GO` (now it must say acpi, desk2, files "changed -
 written"); restart: the Sentinel's line at the start must say "all genuine", and the desk must start.
