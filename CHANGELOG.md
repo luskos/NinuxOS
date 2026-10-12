@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.1.13** (11 October 2026)
+  - `work` lists every program that runs with the cycles of its turns (the multiplexer counts them at every turn).
 - **v3.1.12** (11 October 2026)
   - `shapes`: three spheres joined smoothly and drawn by rays, moving for five seconds - the first piece of the engine without triangles.
 - **v3.1.11** (11 October 2026)

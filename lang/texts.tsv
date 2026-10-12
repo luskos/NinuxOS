@@ -1548,6 +1548,7 @@ c4fbb416	kernel/suits/Words.kasm	1	yes	 MHz on average)\n
 f01a1712	kernel/suits/Words.kasm	1	yes	 a second), a number at a time on one core.\n
 773b1a9d	kernel/suits/Words.kasm	1	yes	 cores run):\n
 ab4e221d	kernel/suits/Words.kasm	1	yes	 million additions a second.\n
+e6709f1b	kernel/suits/Words.kasm	1	yes	 million cycles\n
 e838aafc	kernel/suits/Words.kasm	1	yes	 million cycles (
 db7392ec	kernel/suits/Words.kasm	1	yes	 million instructions\n
 ea2384af	kernel/suits/Words.kasm	1	yes	 million ticks a second\n
@@ -1565,6 +1566,7 @@ c36195b1	kernel/suits/Words.kasm	1	yes	, its window of memory at
 80fb5a63	kernel/suits/Words.kasm	1	yes	Fthe twelfth generation (Alder Lake): other instructions than the ninth\n
 4039a023	kernel/suits/Words.kasm	1	yes	New kinds of elements, on rows of 1 MB:\n  fractions, c = a * b + a:   one at a time 
 4950f199	kernel/suits/Words.kasm	1	yes	Not yet: these kinds as elements of a circuit that is made into code; a matrix times a matrix.\n
+e8fccdc0	kernel/suits/Words.kasm	1	yes	Programs that run, by the turns they have had (none listed: none runs):\n
 72bd5971	kernel/suits/Words.kasm	1	yes	Rows of memory, one XORed with another into a third where they lie (
 4a3c2b9a	kernel/suits/Words.kasm	1	yes	Since the start, 
 7adc0716	kernel/suits/Words.kasm	1	yes	Vatman on this machine - each way worked for one second, on one core.\nA circuit, the full adder of five gates (inputs 12, 10 and 0):\n
@@ -1575,6 +1577,7 @@ f5f52931	kernel/suits/Words.kasm	1	yes	a word at a time
 23c89ef8	kernel/suits/Words.kasm	1	yes	no memory for three such rows\n
 83246fbf	kernel/suits/Words.kasm	1	yes	shapes: no memory for the picture.\n
 390464df	kernel/suits/Words.kasm	1	yes	shapes: three spheres joined smoothly, drawn by rays - 
+58f52c8c	kernel/suits/Words.kasm	1	yes	the desk
 ee932280	kernel/suits/Words.kasm	1	yes	work: this processor does not count its energy and its work (it is not an Intel Core of the fourth generation or newer, or this is a machine inside a machine).\n
 e8b4d293	kernel/suits/Words.kasm	1	yes	Љthe eleventh generation (Ice Lake)\n
 68f816b6	kernel/suits/Words.kasm	1	yes	љthe twelfth generation (Tiger Lake): other instructions than the ninth\n

@@ -37,6 +37,7 @@ entry_00:
         jnz short work_have
         lea rdi,[rel work_says_none]
         call api_print
+        call work_programs
         jmp near L_0b044
 work_have:
         call work_sample_now
@@ -129,7 +130,45 @@ work_estimate:
         call work_fixed
         lea rdi,[rel work_says_wh]
         call api_print
+        call work_programs
         jmp near L_0b044
+
+; what every program that runs has had: the cycles of its turns (the kernel counts them in mux_turn)
+work_programs:
+        lea rdi,[rel work_says_programs]
+        call api_print
+        mov qword [rel work_i],0x0
+work_programs_next:
+        mov rdi,[rel work_i]
+        call mux_task
+        mov [rel work_record],rax
+        cmp qword [rax],0x1
+        jne short work_programs_skip
+        lea rdi,[rel work_says_gap]
+        call api_print
+        mov rdi,[rel work_record]
+        add rdi,0x120
+        cmp byte [rdi],0x0
+        jnz short work_programs_named
+        lea rdi,[rel work_says_desk]
+work_programs_named:
+        call api_print
+        lea rdi,[rel work_says_had]
+        call api_print
+        mov rax,[rel work_record]
+        mov rax,[rax+0x1c8]
+        xor edx,edx
+        mov ecx,1000000
+        div rcx
+        mov rdi,rax
+        call print_number
+        lea rdi,[rel work_says_mcycles]
+        call api_print
+work_programs_skip:
+        inc qword [rel work_i]
+        cmp qword [rel work_i],0x8
+        jb near work_programs_next
+        retq
 
 work_digit:                             ; al = 0 .. 9, said
         add al,'0'
@@ -197,6 +236,20 @@ work_energy:                            ; rdi = what the processor counted, in i
         align 8, db 0
 work_secs:
         dq 0
+work_i:
+        dq 0
+work_record:
+        dq 0
+work_says_programs:
+        db 'Programs that run, by the turns they have had (none listed: none runs):', 10, 0
+work_says_gap:
+        db '  ', 0
+work_says_desk:
+        db 'the desk', 0
+work_says_had:
+        db ': ', 0
+work_says_mcycles:
+        db ' million cycles', 10, 0
 work_j:
         dq 0
 work_wh:

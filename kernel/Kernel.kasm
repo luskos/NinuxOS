@@ -19650,7 +19650,11 @@ L_54196:
         pushfq
         lea rdi,[rel d_16778]
         mov rsi,[rbx+0x8]
+%ifdef PLAIN_KERNEL
         call mux_switch
+%else
+        call near work_turn             ; v3.1.13 (T94): the same, and the cycles of the turn added to the program's count
+%endif
         popfq
         cmp qword [rbx+0x170],0x0
         jz short L_541ba

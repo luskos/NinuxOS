@@ -1688,6 +1688,18 @@ work_start_out:
         pop rax
         retq
 
+work_turn:                              ; stands for: call mux_switch in mux_turn (rbx = the record of the task whose turn it is)
+        rdtsc                           ; the processor's clock of cycles before the turn ...
+        shl rdx,32
+        or rax,rdx
+        sub [rbx+0x1c8],rax
+        call mux_switch
+        rdtsc                           ; ... and after: +0x1C8 of the record grows by what the turn took
+        shl rdx,32
+        or rax,rdx
+        add [rbx+0x1c8],rax
+        retq
+
 work_sample_now:
         mov qword [rel work_next],0x0
 work_sample:                            ; every round of the system: the energy counted on, every ten seconds

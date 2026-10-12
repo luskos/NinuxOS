@@ -1548,6 +1548,7 @@ c4fbb416	 MHz on average)\n
 f01a1712	 a second), a number at a time on one core.\n	
 773b1a9d	 cores run):\n	
 ab4e221d	 million additions a second.\n	
+e6709f1b	 million cycles\n	
 e838aafc	 million cycles (	
 db7392ec	 million instructions\n	
 ea2384af	 million ticks a second\n	
@@ -1565,6 +1566,7 @@ c36195b1	, its window of memory at
 80fb5a63	Fthe twelfth generation (Alder Lake): other instructions than the ninth\n	
 4039a023	New kinds of elements, on rows of 1 MB:\n  fractions, c = a * b + a:   one at a time 	
 4950f199	Not yet: these kinds as elements of a circuit that is made into code; a matrix times a matrix.\n	
+e8fccdc0	Programs that run, by the turns they have had (none listed: none runs):\n	
 72bd5971	Rows of memory, one XORed with another into a third where they lie (	
 4a3c2b9a	Since the start, 	
 7adc0716	Vatman on this machine - each way worked for one second, on one core.\nA circuit, the full adder of five gates (inputs 12, 10 and 0):\n	
@@ -1575,6 +1577,7 @@ f5f52931	a word at a time
 23c89ef8	no memory for three such rows\n	
 83246fbf	shapes: no memory for the picture.\n	
 390464df	shapes: three spheres joined smoothly, drawn by rays - 	
+58f52c8c	the desk	
 ee932280	work: this processor does not count its energy and its work (it is not an Intel Core of the fourth generation or newer, or this is a machine inside a machine).\n	
 e8b4d293	Љthe eleventh generation (Ice Lake)\n	
 68f816b6	љthe twelfth generation (Tiger Lake): other instructions than the ninth\n	

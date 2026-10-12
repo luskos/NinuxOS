@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.1.12 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.1.13 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -619,6 +619,21 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.1.13** **The work of every program: the cycles of its turns (T94).** The multiplexer's `mux_turn` - where a program is
+given its turn and taken back - reads the processor's clock of cycles before and after (`work_turn`, standing for
+the call of `mux_switch`, the same five bytes; the plain kernel is still the 220000 of v2.9.59) and adds the
+difference to the program's record (+0x1C8). `work` ends with a list: every program that runs and the million cycles
+its turns have had - the desk too. This part needs no special processor, so it is said in QEMU as well, under the
+line that says the energy is not counted there. *Written without QEMU; not seen* - and it sits in the path of every
+turn of every program: if after v3.1.13 programs do not start or the desk stands still, this is where to look. Left
+of T94: turns given on other cores (`mux_turn_elsewhere` goes the same way if it calls mux_turn - not looked into);
+energy shared out among programs by their cycles; the panel in Tuner. **T91**: no more words were moved out this time
+- the kernel has 6 KB free and k_words 17 KB for new words; `tasks` and `lolz P` are small and woven into the shell's
+own function and the reader of disks, the keyboard on the screen and `install` are woven into old code: to be moved
+when room is needed, not before. **T95, the floors: not begun in code.** It means page tables of the kernel itself
+changed while it runs; written blind, a mistake there is a system that does not start, with nothing on the screen to
+say why. It wants the owner's leave to try the whole system in QEMU while it is written, or to be done in small
+steps each seen on the Y520 first.
 - [ ] **v3.1.12** **`shapes`: bodies of round shapes, joined smoothly, drawn by rays - no triangles (T97, the first piece).** The owner:
 "instead of triangles ... three spherical surfaces, the space between them averaged." The word (k_words, entry 3)
 draws three spheres that move past and through one another for five seconds, 320 x 200 dots shown twice as big in the
@@ -900,7 +915,10 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.12):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.13):
+      5. *`work` with programs (v3.1.13)*: start two or three programs on the desk, leave the desk for the shell (ESC), type
+`work`: at the end a list - "the desk" and each program by its name with its million cycles; a program that worked
+more has more. And before that: every program still starts and runs as before (the counting sits in every turn).
       4. *`shapes` on the Y520 (v3.1.12)*: five seconds of three round bodies in the middle of the screen that flow into one
 another and apart, lit from the upper left, coloured blue-green-violet; then a line with the pictures a second. The
 text of the shell under the picture is drawn over: that is expected.
