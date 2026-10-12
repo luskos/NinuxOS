@@ -11,3 +11,4 @@ Lolz.asmo     lolz
 Link.asmo     link
 Layers.asmo   layers
 Dock.asmo     dock
+Npad.asmo     npad

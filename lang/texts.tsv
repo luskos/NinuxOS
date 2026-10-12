@@ -153,7 +153,7 @@ be439156	apps/Acpi.asmo	1	yes	where on the PCI bus the device stands whose setti
 bf19d331	apps/Acpi.asmo	1	yes	with it this machine answers as a plain device with one pipe each way (a USB 3 cable from A to A, or a
 0bcebdaa	apps/Acpi.asmo	1	yes	write the bytes `out` to the device at `addr`, then read `count` bytes from it; None: no answer
 3562777b	apps/Ask.asmo	4	yes	Ask
-6403f2b7	apps/Ask.asmo	2	maybe	New
+6403f2b7	apps/Ask.asmo	3	maybe	New
 a8323a2a	apps/Ask.asmo	1	maybe	Web
 9439c40f	apps/Bags.asmo	2	yes	' is not in the cabinet any more.
 87c94ff8	apps/Bags.asmo	1	yes	A vault now: it asks for the password.
@@ -382,6 +382,17 @@ d4ac9c7e	apps/Lolz.asmo	1	yes	what a folder holds: [name, record, 1 if a folder,
 070727b5	apps/Lolz.asmo	1	yes	where in the record the first attribute of that kind without a name is; -1: none
 cc9db3a7	apps/Nest.asmo	1	maybe	Red
 b1b39260	apps/Nest.asmo	1	maybe	Run
+1f55ce7d	apps/Npad.asmo	1	yes	 - STOPPED (Space goes on)
+dc4d72f6	apps/Npad.asmo	1	yes	 - Space stops, arrows: speed and back, ESC: the text
+f11585f2	apps/Npad.asmo	1	yes	 a minute
+2826c65e	apps/Npad.asmo	1	yes	 the of and a to in is you that it he was for on are as with his they i at be this have from or one had by word but not what all were we when your can said there use an each which she do how their if will up other about out many then them these so some her would make like him into time has look two more write go see number no way could people my than first water been call who oil its now find long down day did get come made may part 
+011522e8	apps/Npad.asmo	1	yes	. The cursor stands there.
+a3a6046f	apps/Npad.asmo	1	yes	Nothing to read: mark a text, or put the cursor before it.
+1c0283fa	apps/Npad.asmo	3	maybe	Npad
+144a8bbf	apps/Npad.asmo	1	yes	Npad closed
+852b438f	apps/Npad.asmo	1	maybe	Read
+68501b3d	apps/Npad.asmo	1	yes	Read to word 
+42c1e960	apps/Npad.asmo	1	yes	Type to write. F2 saves, F3 opens, F5 reads to you, Tab: the name.
 cf6c07e7	apps/Paint.asmo	1	maybe	Pen
 0d95bf7c	apps/Socials.asmo	1	yes	 (or send) carries it.
 975c1d21	apps/Socials.asmo	1	yes	'to' wants a handle: name@machine.
@@ -1652,7 +1663,7 @@ a5a74a6d	objects/Device.asmo.kasm	4	yes	Device
 5e219ee1	objects/Device.asmo.kasm	1	yes	Disk:   
 29a29350	objects/Device.asmo.kasm	2	yes	Drawers
 b37c356d	objects/Device.asmo.kasm	1	yes	Find: 
-cf9b7706	objects/Device.asmo.kasm	6	yes	Open
+cf9b7706	objects/Device.asmo.kasm	7	yes	Open
 6e6a6f20	objects/Device.asmo.kasm	2	yes	Other
 600584c2	objects/Device.asmo.kasm	2	yes	Pages
 935edbe9	objects/Device.asmo.kasm	3	yes	Pictures
@@ -1673,7 +1684,7 @@ e6080bd6	objects/Hello.asmo.kasm	1	yes	  procket fired: 50% lucky roll!\n
 f40f489a	objects/Hello.asmo.kasm	1	yes	Hello from an ASMO object!\n
 04b12bb0	objects/Hello.asmo.kasm	1	yes	I am the DATA of the hello object.
 efca6169	objects/Interfacer.asmo.kasm	3	yes	 { margin-left: 
-a436f0d8	objects/Interfacer.asmo.kasm	7	yes	' (code 
+a436f0d8	objects/Interfacer.asmo.kasm	8	yes	' (code 
 4243f352	objects/Interfacer.asmo.kasm	3	yes	' is on the desktop - NET opens it.
 27ccc72f	objects/Interfacer.asmo.kasm	3	yes	; color: #ffffff; border-radius: 10px; text-align: center; 
 141fa157	objects/Interfacer.asmo.kasm	3	yes	; font-size: 24px; font-weight: bold; 
@@ -1691,7 +1702,7 @@ fd3fb33f	objects/Interfacer.asmo.kasm	5	yes	Loaded '
 a285add5	objects/Interfacer.asmo.kasm	3	yes	No design called '
 c53d8d32	objects/Interfacer.asmo.kasm	1	yes	Page:
 4f95342f	objects/Interfacer.asmo.kasm	3	yes	Pick a part first.
-efc007a3	objects/Interfacer.asmo.kasm	9	yes	Save
+efc007a3	objects/Interfacer.asmo.kasm	10	yes	Save
 93409978	objects/Interfacer.asmo.kasm	3	yes	Saved: the page '
 02091ab9	objects/Interfacer.asmo.kasm	3	yes	Tab = type the page's name
 89e011ba	objects/Interfacer.asmo.kasm	3	yes	Taken away.
@@ -1835,27 +1846,27 @@ d3ed35be	objects/NET.asmo.kasm	2	yes	unknown function '
 057bff24	objects/NET.asmo.kasm	2	yes	use // for whole-number division (no fractions here)
 f18cd7af	objects/NET.asmo.kasm	1	yes	user sockets  
 a84143e0	objects/NET.asmo.kasm	2	yes	wrong number of arguments for '
-65ab0398	objects/Notepad.asmo.kasm	2	yes	 and up (0 = everybody).
-75182148	objects/Notepad.asmo.kasm	2	yes	 characters. Ctrl+V pastes them - here or in another program.
-4a030167	objects/Notepad.asmo.kasm	2	yes	 characters. Ctrl+V pastes them.
-4fbb9ebc	objects/Notepad.asmo.kasm	2	yes	A new, empty text.
+65ab0398	objects/Notepad.asmo.kasm	3	yes	 and up (0 = everybody).
+75182148	objects/Notepad.asmo.kasm	3	yes	 characters. Ctrl+V pastes them - here or in another program.
+4a030167	objects/Notepad.asmo.kasm	3	yes	 characters. Ctrl+V pastes them.
+4fbb9ebc	objects/Notepad.asmo.kasm	3	yes	A new, empty text.
 dfaeb292	objects/Notepad.asmo.kasm	1	yes	Copied: 
-b7568a41	objects/Notepad.asmo.kasm	2	yes	Copied: the whole text. Ctrl+V pastes it - here or in another program.
-aa71553b	objects/Notepad.asmo.kasm	4	yes	Could not save '
+b7568a41	objects/Notepad.asmo.kasm	3	yes	Copied: the whole text. Ctrl+V pastes it - here or in another program.
+aa71553b	objects/Notepad.asmo.kasm	5	yes	Could not save '
 2b02ec15	objects/Notepad.asmo.kasm	1	yes	Cut: 
-7b0d4bfb	objects/Notepad.asmo.kasm	2	yes	Cut: this line. Ctrl+V pastes it.
-7013d0f6	objects/Notepad.asmo.kasm	2	yes	Everything is marked: Ctrl+C copies, Ctrl+X cuts, typing replaces it.
-65397310	objects/Notepad.asmo.kasm	2	yes	No text called '
-246f8641	objects/Notepad.asmo.kasm	2	yes	Not saved! ESC again closes anyway; F2 saves.
+7b0d4bfb	objects/Notepad.asmo.kasm	3	yes	Cut: this line. Ctrl+V pastes it.
+7013d0f6	objects/Notepad.asmo.kasm	3	yes	Everything is marked: Ctrl+C copies, Ctrl+X cuts, typing replaces it.
+65397310	objects/Notepad.asmo.kasm	3	yes	No text called '
+246f8641	objects/Notepad.asmo.kasm	3	yes	Not saved! ESC again closes anyway; F2 saves.
 c703b7ae	objects/Notepad.asmo.kasm	4	yes	Notepad
 c7c4af2c	objects/Notepad.asmo.kasm	2	yes	Notepad closed
-c427048d	objects/Notepad.asmo.kasm	3	yes	Opened '
+c427048d	objects/Notepad.asmo.kasm	4	yes	Opened '
 dad12ee0	objects/Notepad.asmo.kasm	1	yes	Pasted 
-6b7309f6	objects/Notepad.asmo.kasm	5	yes	Saved as '
-e8eab8c7	objects/Notepad.asmo.kasm	2	yes	Saved from now on as: for age 
-f7f57b45	objects/Notepad.asmo.kasm	2	yes	The clipboard is empty.
-589cd3dc	objects/Notepad.asmo.kasm	2	yes	Type a name first (click the name box or press Tab).
-63ba3219	objects/Notepad.asmo.kasm	2	yes	Type the name of the text to open first.
+6b7309f6	objects/Notepad.asmo.kasm	6	yes	Saved as '
+e8eab8c7	objects/Notepad.asmo.kasm	3	yes	Saved from now on as: for age 
+f7f57b45	objects/Notepad.asmo.kasm	3	yes	The clipboard is empty.
+589cd3dc	objects/Notepad.asmo.kasm	3	yes	Type a name first (click the name box or press Tab).
+63ba3219	objects/Notepad.asmo.kasm	3	yes	Type the name of the text to open first.
 92726ab8	objects/Notepad.asmo.kasm	2	yes	Type to write. F2 saves, F3 opens, Tab: the name.
 71053cc1	objects/Phone.asmo.kasm	2	yes	(no contacts yet)
 12841965	objects/Phone.asmo.kasm	2	yes	(nothing yet - type below)

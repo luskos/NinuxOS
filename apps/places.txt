@@ -13,5 +13,6 @@ pycalc     archive     # the old calc compiled by the new py2asm, to compare
 copycat    system      # T23: the system's own programs - in the menu of the taskbar ("System programs"), not on the desk
 calc       system
 chronos    system
-notepad    system
+notepad    archive     # v3.1.15: Npad is the Notepad of the system now
+npad       system
 paint      system

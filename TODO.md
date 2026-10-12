@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.1.14 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.1.15 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -252,6 +252,10 @@ the formats and the rest we shall think of later." So these three stand before t
   road: the game written anew in PyTon - its map reader, its walls drawn column by column, its things - much longer,
   and then it runs on every processor the seed runs on, which is what the owner asks for. To be decided by the owner;
   either needs his leave to fetch the code and the data file. This machine has no C compiler.]
+
+- [ ] **T100. Npad and its reader (the owner, 11 October 2026)** - Notepad renamed npad; marked text shown a word at a
+  time at one place, the pace by how known the word is. [v3.1.15: made - apps/Npad.asmo; to be seen by the owner.
+  Left: everyday words of other languages; the settings; other programs' texts.]
 
 
 ### A. The desk
@@ -631,6 +635,26 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.1.15** **Npad: Notepad under its new name, and it reads to you a word at a time (T100).** The owner: "instead of moving
+your eyes here and there you mark the text, press a button of npad, and it puts the words on the screen one at a time,
+at one and the same place, of a set size and at a set pace ... I tried it on Harry Potter and the brain cannot take
+unknown words that fast - we need a dictionary: the best known and short words of every day may be shot fast, and at
+complicated or long or unknown things like names it should slow down." `apps/Npad.asmo` is Notepad's source (v2.9.59)
+under the name Npad, compiled by the new py2asm - the first of the old programs made anew this way - with a button
+**Read** (and F5). What is marked is read, or everything from the cursor on: one word at a time in the middle of the
+window, four times the size of the system's letters, one letter of it red - a third of the way in, where the eye
+takes a word best - and always at the same spot. How long a word stays: the pace chosen (300 words a minute at first),
+shorter for the short everyday words (a list of 100 English ones), longer for every letter past the sixth, for a word
+this text has not shown yet (and a little for one shown once or twice - a name is slow the first times, then known),
+for a capital inside a sentence, for digits, after a comma and more after a full stop and at the end of a paragraph.
+So the text itself is the dictionary of its unknown words, in any language. Space stops and goes on; up and down:
+faster, slower (100 to 900); left and right: ten words back or on; ESC: the text again, the cursor where the reading
+stopped. A line shows how far it is. *Tried here*: it compiles (76 functions), and the rule of the times was run by
+Python on a text - "Hermione" stays 54, 41, 33 and then 24 hundredths of a second, "the" 16, "extraordinarily" 46.
+*Not seen*: Npad itself - the old Notepad never ran compiled by the new py2asm before. Npad stands in the drawer
+`system` (System programs); the old notepad is in `archive`. Left: lists of everyday words for other languages; the
+size and the place of the word to be set; reading from any program's text (the clipboard); a text longer than
+20000 letters.
 - [ ] **v3.1.14** **What the Y520 showed (three photographs); `sentinel` lists only what is wrong; Doom is a task (T99).**
 **Seen by the owner on the Y520** (v3.1.12 or .13): *Vatman* - 4 cores run; the circuit 46 million ticks a second
 driven, 341 as machine code (7.2 times); a row of 1 MB: a word at a time 8398 MB/s, 128 bits 10660, 256 bits 10860,
@@ -941,7 +965,12 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.14):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.15):
+      7. *Npad (v3.1.15)*: System programs -> Npad. It must do all Notepad did (write, mark with Shift + arrows, save,
+open). Then: open or paste a text, press **Read** (or F5): the words come one by one, big, in the middle, one letter red
+and always at the same place; names and long words stay longer, and a name that came a few times goes faster; Space
+stops; up / down change the pace; left / right jump ten words; ESC gives the text back with the cursor where it stopped.
+Say what pace feels right and whether the slowing is too much or too little.
       6. *`sentinel` (v3.1.14)*: it now lists only what is CHANGED or MISSING - about ten lines; photograph them.
       5. *`work` with programs (v3.1.13)*: start two or three programs on the desk, leave the desk for the shell (ESC), type
 `work`: at the end a list - "the desk" and each program by its name with its million cycles; a program that worked
