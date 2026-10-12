@@ -2158,16 +2158,21 @@ entry_06:                               ; r12 = what follows the word
         mov eax,0x80000001
         cpuid
         mov [rel sw_d],edx
+        cmp byte [rel sw_asked],'s'     ; `switches smep`: SMEP alone, to try (v3.1.50)
+        jne short sw_not_smep
+        test dword [rel sw_b],0x80
+        jz near sw_say
+        mov rax,cr4
+        or eax,0x100000
+        mov cr4,rax
+        jmp near sw_say
+sw_not_smep:
         cmp byte [rel sw_asked],'o'
         jne near sw_say
         mov rax,cr0                     ; WP: bit 16
         or eax,0x10000
         mov cr0,rax
         mov rax,cr4
-        test dword [rel sw_b],0x80      ; SMEP: bit 20, if the processor has it
-        jz short sw_no_smep
-        or eax,0x100000
-sw_no_smep:
         test dword [rel sw_c],0x4       ; UMIP: bit 11
         jz short sw_no_umip
         or eax,0x800
@@ -2248,7 +2253,7 @@ sw_d:
 sw_asked:
         db 0
 sw_says_on:
-        db 'Turned on for this run, on the first core: what this processor has of SMEP and UMIP, and WP.', 10, 0
+        db 'Turned on for this run, on the first core: WP, and UMIP if this processor has it.', 10, 0
 sw_says_smep:
         db '  SMEP  the kernel never carries out a program', 39, 's memory:       ', 0
 sw_says_smap:
@@ -2266,5 +2271,7 @@ sw_says_off:
 sw_says_is_on:
         db ' ON', 10, 0
 sw_says_how:
-        db '(`switches on` turns SMEP, UMIP and WP on until the next start.)', 10, 0
+        db '(UMIP and WP are turned on when the desk starts. SMEP is not: the desk itself is started by the kernel from', 10
+        db ' a program', 39, 's memory, and stops with it. `switches smep` turns SMEP on to try: the desk must not be', 10
+        db ' entered after it.)', 10, 0
 

@@ -3085,6 +3085,7 @@ desk_first_out:
         retq
 
 desk_go:                                ; the desk runs; this comes back when it is left
+        call switches_boot              ; v3.1.50 (T70): the processor's guards on, before the first program runs
         lea rdi,[rel d_11a70]           ; (the place the shell keeps the word `desktop` in when it runs it)
         lea rsi,[rel desk_new_name]
         mov ecx,0x6
@@ -3103,6 +3104,40 @@ desk_go_copy:
         lea rdi,[rel d_11a70]
         call ob_run_as_command
         mov byte [rel desk_any],0x0
+        retq
+
+; v3.1.50 (T70): UMIP and WP turned on at the start (the owner: "the guards must be on by default";
+; he ran the Y520 with `switches on`). It is done on the way into the desk, so the one way round it is
+; the system's own: ESC in the second the start waits stays in the shell with the guards off - if a
+; machine ever stops at its start because of them, that is how it is started and looked at
+; (`switches` says what is on, `switches on` turns them on by hand). The first core only, as the word.
+switches_boot:
+        push rbx
+        xor eax,eax
+        cpuid
+        xor r8d,r8d
+        xor r9d,r9d
+        cmp eax,0x7
+        jb short switches_boot_have
+        mov eax,0x7
+        xor ecx,ecx
+        cpuid
+        mov r8d,ebx
+        mov r9d,ecx
+switches_boot_have:
+        mov rax,cr0
+        or eax,0x10000
+        mov cr0,rax
+        mov rax,cr4                     ; SMEP is NOT turned on here: the desk is started by the kernel itself from
+                                        ; memory that is a program's (ob_run_as_command) - with SMEP the start stops
+                                        ; at the desk's first instruction (seen in QEMU, v3.1.50). First that way
+                                        ; of starting the desk has to change.
+        test r9d,0x4
+        jz short switches_boot_no_umip
+        or eax,0x800
+switches_boot_no_umip:
+        mov cr4,rax
+        pop rbx
         retq
 
 shell_line:                             ; stands for: call console_read_line (the line of the shell itself)

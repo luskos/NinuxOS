@@ -104,6 +104,11 @@ def _table():
         text(wx + 24, wy + 60, "Base keeps tables as objects of the cabinet.", 0xC9CEDE)
         if mode == 0:
             text(wx + 24, wy + 84, "The name of a table (a new name makes a new table):", 0xECECF5)
+            text(wx + 24, wy + 130, "To try it:  1. type  people  and press Enter", 0x7A8794)
+            text(wx + 24, wy + 148, "            2. type  name town age  and press Enter (the columns)", 0x7A8794)
+            text(wx + 24, wy + 166, "            3. press A and type a value for each column, Enter after each", 0x7A8794)
+            text(wx + 24, wy + 184, "            4. arrows move, E changes, S sorts by the column, D deletes", 0x7A8794)
+            text(wx + 24, wy + 202, "            5. ESC, open Base again, type  people : the table is there", 0x7A8794)
         else:
             text(wx + 24, wy + 84, "There is no table `" + name + "` yet. The names of its columns,", 0xECECF5)
             text(wx + 24, wy + 102, "a space between (for example: name phone town):", 0xECECF5)

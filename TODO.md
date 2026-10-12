@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.1.49 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.1.50 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -258,7 +258,7 @@ the formats and the rest we shall think of later." So these three stand before t
   time at one place, the pace by how known the word is. [v3.1.15: made - apps/Npad.asmo; to be seen by the owner.
   Left: everyday words of other languages; the settings; other programs' texts.]
 
-- [ ] **T101. A picture of a program's own, handed to the system in one call** - today a program draws with `fill`,
+- [x] **T101. A picture of a program's own, handed to the system in one call** - today a program draws with `fill`,
   `text`, `image` (an object's picture): to show a picture it has worked out itself it must draw it dot by dot. Doom,
   `shapes` as a program of the desk, a player of video, Photon as an object all want: here are W x H dots, put them
   at x, y (times N). [Claude: a number of the programs function and a kind of drawing for the multiplexer that
@@ -306,7 +306,7 @@ the formats and the rest we shall think of later." So these three stand before t
   of the ones the world uses (SQLite's file, the SQL language). The first fits the cabinet; the second is a port.]
 - [ ] **T109. Biometrics (the owner; for later, a nicety at this stage)** - a finger, a face. [Wants the devices'
   drivers first; joins T18 (the login) and T88 (the machine under lock).]
-- [ ] **T110. Authenticator (the owner, 12 October 2026)** - "an application with a special protocol that writes out
+- [x] **T110. Authenticator (the owner, 12 October 2026)** - "an application with a special protocol that writes out
   six digits, say, from some network for the operating system: wherever you sign up in NET or META, authentication
   may be wanted." [Claude: the six digits the world uses are a sum (HMAC) of a shared secret and the time, new every
   30 seconds (TOTP) - small to make, and the system has SHA-256 and a clock. Ours can be the same, so that it also
@@ -319,7 +319,7 @@ the formats and the rest we shall think of later." So these three stand before t
   video (T58), the video player (T31), Wi-Fi (T21), biometrics (T109).]
 - [ ] **T112. Fast - ordering food, built in (the owner, 12 October 2026)** - "somebody signs up inside as a provider
   and you can order food; how it will be, we shall think out." [Stands on NET: offers, messages, Authenticator.]
-- [ ] **T113. A QR program (the owner; for later)** - [to make and to read the squares; the object `qr_donate` of the
+- [x] **T113. A QR program (the owner; for later)** - [to make and to read the squares; the object `qr_donate` of the
   system is a picture of one, made outside.]
 - [ ] **T114. The desk put together by its user, from objects (the owner, 12 October 2026)** - on the news that
   Microsoft finds it hard to please a milliard users of Windows 11 with one desk ("some want one thing, others
@@ -357,7 +357,7 @@ the formats and the rest we shall think of later." So these three stand before t
   or MPEG - a decoder for H.264 is a large piece of work of its own (it is the same one the video player, T31,
   wants). What it takes here: USB for that stick (bulk transfers; the system has xHCI), its few commands, then FM
   first, the television after the video decoder. Not begun; wants the stick bought.]
-- [ ] **T116. `autotest`: all the tests into one file on the stick (the owner, 12 October 2026)** - "an autotest goes
+- [x] **T116. `autotest`: all the tests into one file on the stick (the owner, 12 October 2026)** - "an autotest goes
   through all the functions and makes a dump in one file ... on the stick, so that I can easily hand it to you."
   [v3.1.36: made - the word `autotest`, the object `report`, tools/report.py; seen in QEMU. Left: seen on the Y520
   from the stick; more words in the list as they are written; words that draw (shapes, the desk) cannot be read
@@ -405,7 +405,7 @@ the formats and the rest we shall think of later." So these three stand before t
 - [x] **T16. From the shell into the desk by the Windows key** - the other way: tapped twice, so that it is not done by chance. [Done in v3.0.95; the owner: "the double key works".]
 - [ ] **T17. A loading screen**
 - [ ] **T18. A login screen** - with the picture of the person from Socials.asmo; under it a few icons: new notifications, new mail, new messages, new updates.
-- [ ] **T19. Notifications** - the system supports them.
+- [x] **T19. Notifications** - the system supports them.
 - [ ] **T20. An icon for the battery** - none is seen; and is the battery kept in full? [Read since v3.0.65, seen in QEMU only.]
 - [ ] **T21. An icon for Wi-Fi** - none is seen; and is Wi-Fi kept in full? [No driver.]
 - [ ] **T22. An icon for Bluetooth** - none is seen; and is Bluetooth kept in full? [No driver.]
@@ -429,10 +429,10 @@ the formats and the rest we shall think of later." So these three stand before t
 - [ ] **T29. Nether** - a program for second-hand things, like eBay.
 - [ ] **T30. A video editor**
 - [ ] **T31. A video player**
-- [ ] **T32. A sudoku game for META**
+- [x] **T32. A sudoku game for META**
 - [ ] **T33. A clone of Airxonix** - a game.
-- [ ] **T34. Chess** - a game.
-- [ ] **T35. Solitaire** - a game.
+- [x] **T34. Chess** - a game.
+- [x] **T35. Solitaire** - a game.
 - [ ] **T36. Blender ported** - the owner has the source of the oldest version there is; it is ported, then version after version is climbed to the newest - so that the port is as sure as the original, and the old versions are there in any case.
 - [ ] **T37. Asmodian Codex** - a program for ASMO objects or pieces of code, and for fetching packages (not begun), as Python has packages. A new function too.
 - [ ] **T38. Holy Bible** - an ASMO program, "just to be there"; who does not want it hides it; to hallow the space of the software. Perhaps asked at installing whether to write it. [The system has no installing and no questions: to decide how.]
@@ -762,6 +762,24 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.1.50** **The guards on at the start - WP and UMIP; SMEP found to stop the desk, and why (T70). A crossed battery where there is none (T20). Base says how to try it.**
+**The owner on v3.1.49**: "the guards must be turned on by default at the start ... I can confirm I raised `switches
+on`, restarted, and it started"; "the battery's per cent is not there on the laptop because no battery is in it -
+but it could at least show an icon that it is missing"; "is Base for databases? If so, it is not clear how it is
+tried". **The guards at the start** (`switches_boot` in kernel/New.kasm, called on the way into the desk): WP and
+UMIP (if the processor has it) are on before the first program runs. **SMEP is not - found here, in QEMU, on the
+way**: with SMEP on at the start the system stopped at once, "Page fault", at the desk's very first instruction
+(0x40591B). The desk is started by the kernel itself (`ob_run_as_command`) from memory that belongs to a
+program - exactly what SMEP forbids; my test of v3.1.49 had turned the switches on *after* the desk had started
+once and so did not meet it, and a restart (the owner's test) turns them off again, so that did not meet it either.
+So: `switches on` now turns on WP and UMIP only (safe); `switches smep` turns SMEP on by itself, to try - the desk
+must not be entered after it; SMEP at the start waits until the desk is started as programs are (in ring 3, T73's
+neighbourhood). The way round the guards, should a machine ever stop at its start because of them: ESC in the
+second the start waits stays in the shell with them off. *Seen in QEMU*: the system starts into the desk by
+itself with WP and UMIP on, a program opens, the desk is left to the shell - no stop
+(test/qemu/q_v3_guards.txt). **The battery**: where the machine has none, the bar shows a small crossed battery
+left of the clock (seen in QEMU, which has none). **Base**: its first screen now says how to try it, in five
+lines. **The list**: the boxes of T19, T32, T34, T35, T101, T110, T113 and T116 are ticked.
 - [ ] **v3.1.49** **Protection begun (the owner: "go on with the protection"): `switches` - the processor's own guards said and turned on (T70).**
 A processor has switches that close whole families of ways in, each one bit. The word `switches` (k_words, entry 6)
 says which of them this processor has and which are on: SMEP (the kernel never carries out memory that belongs to
@@ -1690,7 +1708,11 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.49):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.50):
+      39. *v3.1.50 on the Y520*: it must start into the desk as always (WP is on now - if it stops at the start with a red
+screen, photograph it, then start again and press ESC in the first second: that way starts without the guards).
+In the shell `switches` says what is on. The bar: a small crossed battery left of the clock. Base: follow the five
+lines on its first screen.
       38. *`switches` on the Y520 (v3.1.49)*: `switches` (photograph it: which the processor has), then `switches on`, then use
 the system as usual - `vatman`, `chips picture`, the desk, a program or two. If everything works, say so: the next
 version turns them on at every start. If a red screen comes: photograph it; a restart puts everything back.

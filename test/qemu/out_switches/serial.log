@@ -1,5 +1,5 @@
 
-[ninux] NinuxOS v3.1.48 kernel started
+[ninux] NinuxOS v3.1.49 kernel started
 [ninux] relocated desktop: 10 places
 [ninux] relocated net: 105 places
 [ninux] relocated studio: 40 places
@@ -13,7 +13,7 @@
 [ninux] relocated search: 21 places
 [ninux] relocated projector: 21 places
 [ninux] relocated widgets: 26 places
-[ext] core 61968 bytes, extension 180568 bytes: SHA-256 ok
+[ext] core 61968 bytes, extension 180648 bytes: SHA-256 ok
 [pci] 6 functions on the bus
 [acpi] power-off ready (FADT + \_S5_)
 [store] boot disk found: cabinet is writable in maintenance mode
@@ -119,15 +119,30 @@
 [ninux] run desk2
 [mux] multiplexer on: the desktop is task 0
 [mux] programs take turns on the first core only ('cores all' = every core)
-[desk2] started
-[desk2] closed
-[mux] multiplexer off
-[kasm] on: k_words
-[ninux] run desk2
-[mux] multiplexer on: the desktop is task 0
-[mux] programs take turns on the first core only ('cores all' = every core)
-[desk2] started
-[mux] own memory + page tables for the new program at 0x0000000002600000
-[mux] new task: Npad
-[boot] the desktop ran 10 s: it starts by itself next time
-[photon] asked for by the desktop app
+  NinuxOS stopped: Page fault  (exception 14)
+
+  RIP 0x000000000040591B
+      in object 'acpi' + 0x000000000000011B
+  ERR 0x0000000000000011
+  CR2 0x000000000040591B
+  RSP 0x0000000001CAFFF8
+  RAX 0x0000000001C30010
+  RBX 0x0000000000405800
+  RCX 0x0000000000000000
+  RDX 0x0000000000000000
+  RSI 0x000000000007B080
+  RDI 0x0000000000405800
+  RBP 0x0000000000000000
+  R8  0x0000000000000081
+  R9  0x0000000000001C30
+  R10 0x0000000000000000
+  R11 0x0000000000000400
+  R12 0x000000000007B308
+  R13 0x000000000040591B
+  R14 0x0000000000000000
+  R15 0x0000000000000000
+  core 0x0000000000000000   calls: 0x000000000007AD13 
+   stack: 0x000000000007AD13 0x0000000000000000 0x0000000000000000 0x0000000000000000 0x0000000000000000 
+
+  The details are also on the serial port (QEMU: -serial stdio).
+  Restart the computer.

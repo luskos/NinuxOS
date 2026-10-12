@@ -1,0 +1,15 @@
+# q_v3_guards.txt - v3.1.50: the guards on at the start (WP, UMIP): the desk starts by itself, a program runs, the shell says what is on
+qemu -smp 2 -m 2G -cpu max
+waitlog [chain] the system started 90
+wait 8
+snap g_01_desk
+moveto 64 55
+click
+wait 6
+snap g_02_program
+esc
+wait 2
+moveto 56 750
+click
+wait 3
+snap g_03_shell

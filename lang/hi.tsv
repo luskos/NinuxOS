@@ -183,6 +183,10 @@ b7c09646	Put in:
 5b693e71	Taken out. The object is still in the cabinet.	
 3663635a	The lock is off: an ordinary bag again.	
 8160c963	What goes in? PgUp / PgDn; ESC: nothing	
+9114e9bf	            2. type  name town age  and press Enter (the columns)	
+0293de92	            3. press A and type a value for each column, Enter after each	
+c52dc20a	            4. arrows move, E changes, S sorts by the column, D deletes	
+a976822a	            5. ESC, open Base again, type  people : the table is there	
 228eb69e	A add  E change  D delete  S sort by this column  O another table	
 077fe9c5	Base	
 4047b570	Base keeps tables as objects of the cabinet.	
@@ -192,6 +196,7 @@ e75c4034	Enter: keep   ESC: leave as it was
 424d9bc1	No rows yet. A: add one.	
 8942c420	The name of a table (a new name makes a new table):	
 1a580fe2	There is no table `	
+30f9c898	To try it:  1. type  people  and press Enter	
 afda83eb	` is a text, but not a table	
 eaae3263	` was made	
 46b96ef0	` yet. The names of its columns,	
@@ -1776,7 +1781,7 @@ ea2384af	 million ticks a second\n
 e059135a	 times since the start (about once a second).\nThe key the system is signed with: as it was. The processor's table of segments: found changed 	
 2a43dd97	 times; the last time at 	
 29cdd9eb	 words run; what they said, in bytes: 	
-2b393213	(`switches on` turns SMEP, UMIP and WP on until the next start.)\n	
+e8d64f3b	(UMIP and WP are turned on when the desk starts. SMEP is not: the desk itself is started by the kernel from\n a program's memory, and stops with it. `switches smep` turns SMEP on to try: the desk must not be\n entered after it.)\n	
 d98881ec	, 128 bits 	
 9c140411	, 256 bits 	
 7310540a	, 4 at once 	
@@ -1799,7 +1804,7 @@ bb1c3ff5	Reached into from above:
 4a3c2b9a	Since the start, 	
 349b5304	THE CELLAR WAS REACHED AND THE MACHINE STILL RUNS - the floors do not hold.\n	
 0400d599	The floors are not made. `floors on` makes them (the cellar and floor 0: 6 MB at the top of the memory under 4 GB);\nthen start the desk and the programs, and `floors` says whether anything reached into them.\n	
-6a81a434	Turned on for this run, on the first core: what this processor has of SMEP and UMIP, and WP.\n	
+2e35d852	Turned on for this run, on the first core: WP, and UMIP if this processor has it.\n	
 7adc0716	Vatman on this machine - each way worked for one second, on one core.\nA circuit, the full adder of five gates (inputs 12, 10 and 0):\n	
 f5f52931	a word at a time 	
 177fcfbf	autotest: no memory.\n	

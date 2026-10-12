@@ -248,6 +248,15 @@ def _clock():
             c = 0xFF5C5C
         fill(sw - 214, sh - TB + 5, 42, 24, 0x1C1A32)
         text(sw - 172 - len(s) * 8, sh - TB + 9, s, c)
+    else:                                       # v3.1.50: no battery in the machine - said by a small crossed battery
+        fill(sw - 214, sh - TB + 5, 42, 24, 0x1C1A32)
+        fill_round(sw - 206, sh - TB + 10, 26, 14, 0x7A8794, 3)
+        fill(sw - 204, sh - TB + 12, 22, 10, 0x1C1A32)
+        fill(sw - 180, sh - TB + 14, 3, 6, 0x7A8794)
+        i = 0
+        while i < 9:
+            fill(sw - 203 + i * 2, sh - TB + 22 - i * 2, 3, 2, 0xFF5C5C)
+            i = i + 1
 
 
 def _taskbar():
