@@ -1,0 +1,28 @@
+# q_v3_baserefs2.txt - v3.1.73: after a new start only `owners` is fetched: a DELETE there still asks `cars`; a DELETE in `cars` takes the trips along
+qemu -smp 2 -m 2G -cpu max
+waitlog [chain] the system started 90
+wait 6
+moveto 352 420
+click
+wait 6
+text owners
+enter
+wait 2
+key q
+text delete from owners where name = 'Ana'
+enter
+wait 3
+snap f2_01_refused
+key q
+text delete from owners where name = 'Vera'
+enter
+wait 2
+key q
+text delete from cars where plate = 'CA1'
+enter
+wait 2
+key q
+text select (select count(*) from owners) as owners, (select count(*) from cars) as cars, count(*) as trips from trips
+enter
+wait 3
+snap f2_02_counts

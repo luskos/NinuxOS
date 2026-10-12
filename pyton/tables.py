@@ -249,6 +249,12 @@ def table_text(t):
     if "checks" in t:
         for ck in t["checks"]:
             s = s + " ck:" + ck[0] + ":" + _tb_hide(ck[1], False)
+    if "refs" in t:                     # v3.1.73: "fk:column:table:its column:what a delete there does", "kid:table"
+        for r in t["refs"]:
+            s = s + " fk:" + r[0] + ":" + r[1] + ":" + r[2] + ":" + r[3]
+    if "kids" in t:
+        for kid in t["kids"]:
+            s = s + " kid:" + kid
     for c in t["columns"]:
         s = s + "\t" + c
         must = "notnull" in t and c in t["notnull"]
@@ -295,6 +301,8 @@ def table_from(text):
     view = False
     defaults = {}
     checks = []
+    refs = []
+    kids = []
     indexes = []
     for w in first[2:]:
         if w == "strict":
@@ -305,6 +313,12 @@ def table_from(text):
             parts = _tb_split(w, ":")
             if len(parts) == 3:
                 defaults[parts[1]] = _tb_hide(parts[2], True)
+        elif w[0:3] == "fk:":
+            parts = _tb_split(w, ":")
+            if len(parts) == 5:
+                refs.append([parts[1], parts[2], parts[3], parts[4]])
+        elif w[0:4] == "kid:":
+            kids.append(w[4:])
         elif w[0:3] == "ck:":
             parts = _tb_split(w, ":")
             if len(parts) == 3:
@@ -320,6 +334,10 @@ def table_from(text):
         t["defaults"] = defaults
     if len(checks) > 0:
         t["checks"] = checks
+    if len(refs) > 0:
+        t["refs"] = refs
+    if len(kids) > 0:
+        t["kids"] = kids
     n = 1
     while n < len(lines):
         if len(lines[n]) > 0:

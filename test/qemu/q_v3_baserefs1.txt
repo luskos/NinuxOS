@@ -1,0 +1,37 @@
+# q_v3_baserefs1.txt - v3.1.73: REFERENCES in Base (run with --write on an 80 MB copy; then q_v3_baserefs2.txt)
+qemu -smp 2 -m 2G -cpu max
+waitlog [chain] the system started 90
+wait 6
+moveto 352 420
+click
+wait 6
+text owners
+enter
+text name
+enter
+wait 1
+key q
+text insert into owners (name) values ('Ana'), ('Boris'), ('Vera')
+enter
+wait 1
+key q
+text create table cars (plate text, owner integer references owners)
+enter
+wait 1
+key q
+text create table trips (car integer references cars on delete cascade, km integer)
+enter
+wait 1
+key q
+text insert into cars (plate, owner) values ('CA1', 1), ('CB2', 2)
+enter
+wait 1
+key q
+text insert into trips (car, km) values (1, 100), (1, 50), (2, 70)
+enter
+wait 2
+key q
+text insert into cars (plate, owner) values ('X', 9)
+enter
+wait 3
+snap f1_01_refused

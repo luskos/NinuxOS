@@ -56,6 +56,9 @@
 # v3.1.71: a column's DEFAULT expression and CHECK (expression) - kept as text in t["defaults"] and t["checks"],
 #   read when a row is added or changed; INSERT ... ON CONFLICT DO NOTHING; RETURNING * | expressions after
 #   INSERT, UPDATE and DELETE.
+# v3.1.73: a column's REFERENCES other [(column)] [ON DELETE RESTRICT | CASCADE | SET NULL] - t["refs"] in the table
+#   that points, t["kids"] (names) in the one pointed at, so that a DELETE there knows whom to ask - and a table
+#   not fetched yet is named in the refusal 'relation "x" does not exist', on which Base fetches it and asks again.
 # Not yet (each is a step of its own): indexes for < and >, indexes of
 # several columns. ORDER BY and LIMIT after a UNION belong to its last SELECT here, to the whole in PostgreSQL.
 # The file is plain PyTon and plain Python: pyton/test.py runs examples/sql_example.py by both.
@@ -900,6 +903,12 @@ def _sq_copy(db):
                 n["view"] = t["view"]
             if "defaults" in t:
                 n["defaults"] = t["defaults"]
+            if "refs" in t:
+                n["refs"] = t["refs"]
+            if "kids" in t:
+                n["kids"] = []
+                for kid in t["kids"]:
+                    n["kids"].append(kid)
             if "checks" in t:
                 n["checks"] = t["checks"]
             if "notnull" in t:
@@ -940,13 +949,74 @@ def _sq_untok(toks, a, b):
     return s
 
 
+def _sq_same(a, b):
+    return isinstance(a, str) == isinstance(b, str) and a == b
+
+
+def _sq_fk_ready(db, t):
+    # the tables this one points at have to be there before a row is touched
+    if "refs" in t:
+        for r in t["refs"]:
+            _sq_table(db, r[1])
+    return 0
+
+
 def _sq_check(db, t, name, row):
-    # the CHECK this row breaks, as PostgreSQL says it - or ""
+    # the CHECK or the FOREIGN KEY this row breaks, as PostgreSQL says it - or ""
     if "checks" in t:
         for ck in t["checks"]:
             if _sq_value(_sq_or([_sq_tokens(ck[1]), 0, db]), row, t) is False:
                 return 'new row for relation "' + name + '" violates check constraint "' + ck[0] + '"'
+    if "refs" in t:
+        for r in t["refs"]:
+            v = row[r[0]]
+            if v is not None:
+                found = False
+                for o in db[r[1]]["rows"]:
+                    if _sq_same(o[r[2]], v):
+                        found = True
+                if not found:
+                    return 'insert or update on table "' + name + '" violates foreign key constraint "' + name + "_" + r[0] + '_fkey"'
     return ""
+
+
+def _sq_kids(db, name, t, gone):
+    # rows are about to leave a table others point at: refused, or the rows that point go too, or point at nothing
+    if "kids" not in t or len(gone) == 0:
+        return 0
+    for kid in t["kids"]:
+        _sq_table(db, kid)
+    plan = []
+    for kid in t["kids"]:
+        kt = db[kid]
+        if "refs" in kt:
+            for r in kt["refs"]:
+                if r[1] == name:
+                    hit = []
+                    for row in kt["rows"]:
+                        v = row[r[0]]
+                        found = False
+                        if v is not None:
+                            for g in gone:
+                                if _sq_same(g[r[2]], v):
+                                    found = True
+                        if found:
+                            hit.append(row)
+                    if len(hit) > 0 and r[3] == "restrict":
+                        raise ValueError('update or delete on table "' + name + '" violates foreign key constraint "' + kid + "_" + r[0] + '_fkey" on table "' + kid + '"')
+                    plan.append([kt, hit, r[0], r[3]])
+    for pl in plan:
+        if pl[3] == "cascade":
+            kept = []
+            for row in pl[0]["rows"]:
+                if row not in pl[1]:
+                    kept.append(row)
+            pl[0]["rows"] = kept
+        else:
+            for row in pl[1]:
+                row[pl[2]] = None
+        pl[0]["ix"] = {}
+    return 1
 
 
 def _sq_returning(p, t, rows, out):
@@ -1490,6 +1560,7 @@ def sql(db, text):
         ixs = []
         defaults = {}
         checks = []
+        refs = []
         while True:
             c = _sq_name(p)
             if c in cols:
@@ -1512,6 +1583,26 @@ def sql(db, text):
                     _sq_need(p, "w", "key")
                     notnull.append(c)
                     ixs.append([name + "_pkey", c, True])
+                elif _sq_take(p, "w", "references"):
+                    other = _sq_name(p)
+                    ot = _sq_real(db, other)
+                    ocol = "id"
+                    if _sq_take(p, "p", "("):
+                        ocol = _sq_name(p)
+                        _sq_need(p, "p", ")")
+                    if ocol not in ot["columns"]:
+                        raise ValueError('column "' + ocol + '" referenced in foreign key constraint does not exist')
+                    action = "restrict"
+                    if _sq_take(p, "w", "on"):
+                        _sq_need(p, "w", "delete")
+                        if _sq_take(p, "w", "cascade"):
+                            action = "cascade"
+                        elif _sq_take(p, "w", "set"):
+                            _sq_need(p, "w", "null")
+                            action = "null"
+                        else:
+                            _sq_need(p, "w", "restrict")
+                    refs.append([c, other, ocol, action])
                 elif _sq_take(p, "w", "default"):
                     a = p[1]
                     _sq_sum(p)
@@ -1535,6 +1626,14 @@ def sql(db, text):
             db[name]["defaults"] = defaults
         if len(checks) > 0:
             db[name]["checks"] = checks
+        if len(refs) > 0:               # and each table pointed at knows who points at it
+            db[name]["refs"] = refs
+            for r in refs:
+                pt = db[r[1]]
+                if "kids" not in pt:
+                    pt["kids"] = []
+                if name not in pt["kids"]:
+                    pt["kids"].append(name)
         out["note"] = "CREATE TABLE"
     elif what == "begin" or what == "start":
         if what == "start":
@@ -1619,13 +1718,30 @@ def sql(db, text):
     elif what == "drop":
         _sq_need(p, "w", "table")
         name = _sq_name(p)
-        _sq_real(db, name)
+        t = _sq_real(db, name)
+        if "kids" in t:
+            for kid in t["kids"]:
+                kt = _sq_table(db, kid)
+                if "refs" in kt and kid != name:
+                    for r in kt["refs"]:
+                        if r[1] == name:
+                            raise ValueError('cannot drop table "' + name + '" because other objects depend on it')
+        if "refs" in t:
+            for r in t["refs"]:
+                pt = _sq_table(db, r[1])
+                if "kids" in pt:
+                    kept = []
+                    for k in pt["kids"]:
+                        if k != name:
+                            kept.append(k)
+                    pt["kids"] = kept
         db.pop(name)
         out["note"] = "DROP TABLE"
     elif what == "insert":
         _sq_need(p, "w", "into")
         tname = _sq_name(p)
         t = _sq_real(db, tname)
+        _sq_fk_ready(db, t)
         cols = []
         if _sq_take(p, "p", "("):
             while True:
@@ -1718,6 +1834,7 @@ def sql(db, text):
     elif what == "update":
         tname = _sq_name(p)
         t = _sq_real(db, tname)
+        _sq_fk_ready(db, t)
         _sq_need(p, "w", "set")
         cols = []
         exprs = []
@@ -1867,8 +1984,10 @@ def sql(db, text):
         out["note"] = "ALTER TABLE"
     elif what == "delete":
         _sq_need(p, "w", "from")
-        t = _sq_real(db, _sq_name(p))
+        tname = _sq_name(p)
+        t = _sq_real(db, tname)
         gone = _sq_chosen(t, _sq_where(p))
+        _sq_kids(db, tname, t, gone)
         kept = []
         for r in t["rows"]:
             if r not in gone:
