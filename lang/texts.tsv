@@ -179,7 +179,7 @@ b7c09646	apps/Bags.asmo	1	yes	Put in:
 3663635a	apps/Bags.asmo	1	yes	The lock is off: an ordinary bag again.
 8160c963	apps/Bags.asmo	1	yes	What goes in? PgUp / PgDn; ESC: nothing
 228eb69e	apps/Base.asmo	1	yes	A add  E change  D delete  S sort by this column  O another table
-077fe9c5	apps/Base.asmo	4	maybe	Base
+077fe9c5	apps/Base.asmo	5	maybe	Base
 4047b570	apps/Base.asmo	1	yes	Base keeps tables as objects of the cabinet.
 1fe280eb	apps/Base.asmo	1	yes	Enter: go on   ESC closes
 e75c4034	apps/Base.asmo	1	yes	Enter: keep   ESC: leave as it was
@@ -188,19 +188,24 @@ e75c4034	apps/Base.asmo	1	yes	Enter: keep   ESC: leave as it was
 8942c420	apps/Base.asmo	1	yes	The name of a table (a new name makes a new table):
 1a580fe2	apps/Base.asmo	1	yes	There is no table `
 afda83eb	apps/Base.asmo	1	yes	` is a text, but not a table
+eaae3263	apps/Base.asmo	1	yes	` was made
 46b96ef0	apps/Base.asmo	1	yes	` yet. The names of its columns,
 edbfc2bf	apps/Base.asmo	1	yes	a space between (for example: name phone town):
 ea235f73	apps/Base.asmo	1	yes	arrows move   ESC closes
 7a417c1f	apps/Base.asmo	1	yes	new row - 
 2beabec4	apps/Base.asmo	1	yes	table `
+7e45756e	apps/Base.asmo	1	yes	the table `
 4dc952c1	apps/Chess.asmo	1	yes	Check - your king is attacked.
-f95715a8	apps/Chess.asmo	4	maybe	Chess
+f95715a8	apps/Chess.asmo	7	maybe	Chess
 de08c06f	apps/Chess.asmo	1	yes	Mate. The machine has won.
 2d276fc1	apps/Chess.asmo	1	yes	Mate. You have won.
 38a564b7	apps/Chess.asmo	1	yes	Stalemate: nobody can move, nobody wins.
 0712d297	apps/Chess.asmo	1	yes	The machine thinks ...
 97e98011	apps/Chess.asmo	1	yes	Your move (white).
 67d2b876	apps/Chess.asmo	1	yes	click a piece, then a marked square   N new   ESC
+063754eb	apps/Chess.asmo	1	yes	mate - the machine has won
+53ecac80	apps/Chess.asmo	1	yes	mate - you have won
+ae98caaa	apps/Chess.asmo	1	yes	stalemate - nobody wins
 e3abd1b6	apps/Chronos.asmo	1	maybe	Lap
 c94f4798	apps/Chronos.asmo	1	maybe	May
 e3de5ab0	apps/Chronos.asmo	2	maybe	Off
@@ -220,6 +225,7 @@ ce8c5b59	apps/Desk2.asmo	1	yes	Dock is not in the cabinet: the link cannot be fo
 839e0bf1	apps/Desk2.asmo	1	yes	Inject by a click on another object is not in Desk2 yet: use the old desktop for it.
 dcabdc1e	apps/Desk2.asmo	1	yes	NET is not in the cabinet: the page cannot be shown.
 73858e03	apps/Desk2.asmo	1	yes	NET is not in the cabinet: the system's menu cannot be shown.
+5256ffff	apps/Desk2.asmo	1	maybe	Notice
 c7f73bb5	apps/Desk2.asmo	6	yes	Settings
 bdc1fd5d	apps/Desk2.asmo	4	yes	Shell
 25cd42f7	apps/Desk2.asmo	1	yes	Studio is not in the cabinet.
@@ -455,7 +461,8 @@ d1c7f745	apps/Socials.asmo	1	yes	Made: the object p_
 40b05dac	apps/Socials.asmo	1	yes	charset:windows-1251\nlabel:parcel\ndata:a message (docs/PROTOCOLS.md)
 99ee57f8	apps/Socials.asmo	1	yes	you are  
 398c5cb4	apps/Solitaire.asmo	1	yes	All 52 are up.
-5585cb11	apps/Solitaire.asmo	4	maybe	Solitaire
+5585cb11	apps/Solitaire.asmo	5	maybe	Solitaire
+2883ddae	apps/Solitaire.asmo	1	yes	all 52 cards are up
 878d6d04	apps/Solitaire.asmo	1	yes	click a card, then where it goes; again: up to its suit   N new   ESC
 5d603318	apps/Stranger.asmo	2	maybe	Stranger
 10933aad	apps/Stranger.asmo	1	log	[stranger] asking the system to switch the machine off
@@ -465,8 +472,9 @@ d1c7f745	apps/Socials.asmo	1	yes	Made: the object p_
 1fca2d5e	apps/Sudoku.asmo	1	yes	 cells left to fill or to mend.
 041b5949	apps/Sudoku.asmo	2	yes	A new puzzle is being made ...
 ef983452	apps/Sudoku.asmo	1	yes	Solved. N: a new puzzle.
-bc3caaac	apps/Sudoku.asmo	4	maybe	Sudoku
+bc3caaac	apps/Sudoku.asmo	5	maybe	Sudoku
 47f2d791	apps/Sudoku.asmo	1	yes	arrows, 1-9, 0 empties, N new, ESC closes
+31d9f6eb	apps/Sudoku.asmo	1	yes	the puzzle is solved
 04b0c0cd	kernel/Kernel.kasm	1	yes	      in object '
 1865b896	kernel/Kernel.kasm	1	yes	      in the kernel\n
 65b08039	kernel/Kernel.kasm	1	yes	      memory window BAR

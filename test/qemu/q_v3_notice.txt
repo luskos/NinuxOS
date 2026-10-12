@@ -1,0 +1,19 @@
+# q_v3_notice.txt - v3.1.46: a notice (T19): Base makes a table and says so; the desk shows it for five seconds
+# (the icon of Base stood at 352 330 when this was written)
+qemu -smp 2 -m 2G -cpu max
+waitlog [chain] the system started 90
+wait 5
+moveto 352 330
+click
+wait 6
+text books
+enter
+text title year
+enter
+wait 2
+snap n_01_notice
+wait 6
+snap n_02_gone
+esc
+wait 2
+snap n_03_desk

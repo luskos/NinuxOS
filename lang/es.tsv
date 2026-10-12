@@ -188,11 +188,13 @@ e75c4034	Enter: keep   ESC: leave as it was
 8942c420	The name of a table (a new name makes a new table):	
 1a580fe2	There is no table `	
 afda83eb	` is a text, but not a table	
+eaae3263	` was made	
 46b96ef0	` yet. The names of its columns,	
 edbfc2bf	a space between (for example: name phone town):	
 ea235f73	arrows move   ESC closes	
 7a417c1f	new row - 	
 2beabec4	table `	
+7e45756e	the table `	
 4dc952c1	Check - your king is attacked.	
 f95715a8	Chess	
 de08c06f	Mate. The machine has won.	
@@ -201,6 +203,9 @@ de08c06f	Mate. The machine has won.
 0712d297	The machine thinks ...	
 97e98011	Your move (white).	
 67d2b876	click a piece, then a marked square   N new   ESC	
+063754eb	mate - the machine has won	
+53ecac80	mate - you have won	
+ae98caaa	stalemate - nobody wins	
 e3abd1b6	Lap	
 c94f4798	May	Mayo
 e3de5ab0	Off	
@@ -220,6 +225,7 @@ ce8c5b59	Dock is not in the cabinet: the link cannot be followed.
 839e0bf1	Inject by a click on another object is not in Desk2 yet: use the old desktop for it.	
 dcabdc1e	NET is not in the cabinet: the page cannot be shown.	
 73858e03	NET is not in the cabinet: the system's menu cannot be shown.	
+5256ffff	Notice	
 c7f73bb5	Settings	Ajustes
 bdc1fd5d	Shell	Consola
 25cd42f7	Studio is not in the cabinet.	Studio no está en el armario.
@@ -456,6 +462,7 @@ d1c7f745	Made: the object p_
 99ee57f8	you are  	
 398c5cb4	All 52 are up.	
 5585cb11	Solitaire	
+2883ddae	all 52 cards are up	
 878d6d04	click a card, then where it goes; again: up to its suit   N new   ESC	
 5d603318	Stranger	
 10933aad	[stranger] asking the system to switch the machine off	
@@ -467,6 +474,7 @@ d1c7f745	Made: the object p_
 ef983452	Solved. N: a new puzzle.	
 bc3caaac	Sudoku	
 47f2d791	arrows, 1-9, 0 empties, N new, ESC closes	
+31d9f6eb	the puzzle is solved	
 04b0c0cd	      in object '	
 1865b896	      in the kernel\n	
 65b08039	      memory window BAR	

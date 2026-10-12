@@ -62,6 +62,9 @@ over_h = 0
 menu_for = -1   # the icon the menu is for, -1: the desk itself
 menu_x = 0      # where the right button was pressed
 menu_y = 0
+seen_notes = -1 # how long the text `notices` was when it was last looked at (v3.1.46, T19)
+toast_on = 0    # 1 while a notice is shown at the upper right
+toast_t = 0
 
 
 # ---------------------------------------------------------------- what is on the desk
@@ -285,10 +288,11 @@ def _taskbar():
 
 
 def _all():
-    global seen_cabinet, seen_tasks, over, over_keep
+    global seen_cabinet, seen_tasks, over, over_keep, toast_on
     cursor_hide()
     over = 0                                    # whatever lay over the desk is drawn over
     over_keep = 0
+    toast_on = 0
     image_fit(0, 0, sw, sh, "desktop")          # the wallpaper is the DATA of the old desktop object
     n = 0
     while n < len(ITEMS):
@@ -298,6 +302,37 @@ def _all():
     _taskbar()
     seen_cabinet = cabinet_changes()
     seen_tasks = tasks_changes()
+
+
+def _notes():
+    if meta_of("notices", "type") == "text":
+        return load_text("notices")
+    return ""
+
+
+def _toast(t):
+    # v3.1.46 (T19): the newest notice - the last line of the text `notices` - at the upper right, five seconds
+    global toast_on, toast_t
+    end = len(t)
+    while end > 0 and ord(t[end - 1]) == 10:
+        end = end - 1
+    start = end
+    while start > 0 and ord(t[start - 1]) != 10:
+        start = start - 1
+    s = t[start:end]
+    if len(s) == 0:
+        return 0
+    if len(s) > 44:
+        s = s[0:44]
+    cursor_hide()
+    fill_round(sw - 388, 12, 376, 48, 0x7B5CFF, 10)
+    fill_round(sw - 387, 13, 374, 46, 0x1E1C30, 9)
+    fill_round(sw - 380, 20, 6, 32, 0x00D6B4, 3)
+    text(sw - 366, 18, "Notice", 0x7A8794)
+    text(sw - 366, 36, s, 0xECECF5)
+    toast_on = 1
+    toast_t = ticks()
+    return 1
 
 
 def _say(s):
@@ -738,7 +773,7 @@ def _right(mx, my):
 
 
 def run(a, b):
-    global sw, sh, rows, seen_tasks
+    global sw, sh, rows, seen_tasks, seen_notes
     sw = screen_w()
     sh = screen_h()
     rows = (sh - TB - 18) // CH
@@ -747,6 +782,7 @@ def run(a, b):
     _places_load()
     _collect()
     _all()
+    seen_notes = len(_notes())
     log("[desk2] started")
     old_b = 0
     last = ticks()
@@ -841,6 +877,13 @@ def run(a, b):
         else:
             if cabinet_changes() != seen_cabinet:
                 _collect()
+                _all()
+                t = _notes()                    # a program has given a notice: the text `notices` grew
+                if len(t) != seen_notes:
+                    seen_notes = len(t)
+                    _toast(t)
+                cursor_show(mx, my)
+            elif toast_on == 1 and over == 0 and ticks() - toast_t >= 500:
                 _all()
                 cursor_show(mx, my)
             elif tasks_changes() != seen_tasks:

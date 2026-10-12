@@ -6,9 +6,9 @@ import sys
 
 src = open(os.path.join(os.path.dirname(__file__), '..', '..', 'apps', 'Chess.asmo'), encoding='utf-8').read()
 n = {'random': lambda k: 0}
-for name in ('fill', 'fill_round', 'text', 'text_big'):
+for name in ('fill', 'fill_round', 'text', 'text_big', 'notify'):
     n[name] = lambda *a: None
-exec(compile(src, 'Chess.asmo', 'exec'), n)
+exec(compile(src.replace('from notices import notify', ''), 'Chess.asmo', 'exec'), n)
 ok = True
 
 

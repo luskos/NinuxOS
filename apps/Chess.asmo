@@ -9,6 +9,8 @@
 # test/try/chess_check.py counts all the games of one, two, three and four moves from the start under real
 # Python: 20, 400, 8902, 197281 - the numbers every chess program must give.
 
+from notices import notify
+
 META = {"type": "icon", "label": "Chess", "kind": "app"}
 
 B = []          # 64 squares, row 0 is black's back row: 0 empty, 1 - 6 white P N B R Q K, 9 - 14 black
@@ -410,8 +412,13 @@ def _over():
     if len(_legal(side)) == 0:
         if _attacked(_king(side), 1 - side) == 1:
             state = 1 + side
+            if side == 1:
+                notify("Chess", "mate - you have won")
+            else:
+                notify("Chess", "mate - the machine has won")
         else:
             state = 3
+            notify("Chess", "stalemate - nobody wins")
 
 
 def _click(i):

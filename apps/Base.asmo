@@ -7,6 +7,7 @@
 # (again: the other way), O another table, ESC closes. Every change is written to the cabinet at once.
 # A value typed as a whole number is kept as a number, anything else as a text; nothing typed is "no value".
 
+from notices import notify
 from tables import table_new, table_add, table_get, table_set, table_del, table_sort, table_count, table_columns, table_text, table_from
 
 META = {"type": "icon", "label": "Base", "kind": "app"}
@@ -214,6 +215,7 @@ def _press(k):
                         TB.pop()
                     TB.append(table_new(cols))
                     _keep()
+                    notify("Base", "the table `" + name + "` was made")
                     line = ""
                     mode = 2
                     row = 0

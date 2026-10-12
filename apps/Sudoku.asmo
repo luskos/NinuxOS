@@ -6,6 +6,8 @@
 # Mouse: click a cell. Keys: arrows move, 1 - 9 write, 0 / Backspace / Delete empty the cell,
 # N a new puzzle, ESC closes. A digit that stands twice in its row, column or box is red.
 
+from notices import notify
+
 META = {"type": "icon", "label": "Sudoku", "kind": "app"}
 
 G = []          # the puzzle now: 81 numbers, 0 = empty
@@ -238,6 +240,8 @@ def _press(k):
         if k >= 49 and k <= 57:
             G[sel] = k - 48
             _all()
+            if _left() == 0:
+                notify("Sudoku", "the puzzle is solved")
         elif k == 48 or k == 8 or k == 0x86 or k == 32:
             G[sel] = 0
             _all()

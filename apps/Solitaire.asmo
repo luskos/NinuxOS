@@ -8,6 +8,8 @@
 # card in hand once more sends it up to its suit's place, if it fits. Click the pack to turn a card.
 # N: a new game. ESC closes.
 
+from notices import notify
+
 META = {"type": "icon", "label": "Solitaire", "kind": "app"}
 
 T = []          # the seven piles: lists of cards (0 .. 51: suit * 13 + rank; rank 0 is the Ace)
@@ -227,6 +229,7 @@ def _to_suit():
         _turn_up(selp)
     if F[0] + F[1] + F[2] + F[3] == 52:
         won = 1
+        notify("Solitaire", "all 52 cards are up")
     return 1
 
 

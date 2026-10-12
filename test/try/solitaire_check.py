@@ -5,9 +5,9 @@ import random as rnd
 
 src = open(os.path.join(os.path.dirname(__file__), '..', '..', 'apps', 'Solitaire.asmo'), encoding='utf-8').read()
 n = {'random': lambda k: rnd.randrange(k)}
-for name in ('fill', 'fill_round', 'text', 'text_big'):
+for name in ('fill', 'fill_round', 'text', 'text_big', 'notify'):
     n[name] = lambda *a: None
-exec(compile(src, 'Solitaire.asmo', 'exec'), n)
+exec(compile(src.replace('from notices import notify', ''), 'Solitaire.asmo', 'exec'), n)
 rnd.seed(7)
 moves = wins = 0
 for game in range(300):

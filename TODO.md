@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.1.45 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.1.46 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -762,6 +762,21 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.1.46** **Notices: a program tells the person something, the desk shows it (T19). The battery in the bar (T20) was there already.**
+**How**: no call of the system was added. A notice is a line "who: what" added to the text object `notices` of the
+cabinet (the last twenty kept) - `pyton/notices.py`: `from notices import notify`, `notify("Chess", "mate - you
+have won")`. The desk (Desk2) already looks whether the cabinet has changed; now it also looks whether `notices`
+has grown, and shows the new line at the upper right for five seconds; `view notices` shows them all. So any
+program that may write a text may give a notice, and a notice is an object like everything else. **Who gives
+them now**: Base (a table made), Sudoku (solved), Solitaire (all 52 up), Chess (mate, stalemate). *Seen in QEMU*:
+Base made the table `books` - "Base: the table `books` was made" stood at the upper right over the desk, beside
+Base's own window, and was gone five seconds later (test/qemu/q_v3_notice.txt). The two rule checks still pass.
+*Limits, said plainly*: the desk draws itself anew when a notice comes and when it goes (as it does at every change
+of the cabinet); two programs giving notices in the same instant could lose one (each reads the text, adds, writes
+it back); programs compiled by the old transpiler (Chronos' alarms) cannot give notices until they are compiled
+anew. **T20**: the desk's bar has shown the battery - per cent, "+" while it charges, red under 15 - since v3.0.69
+(`battery()` in Desk2's `_clock`); only seen in QEMU, where there is none. An icon in place of the number is
+what is left of T20.
 - [ ] **v3.1.45** **Base: the first program on the tables (T108). T117 written down - the owner's question on paging, and a pager for Vatman.**
 `apps/Base.asmo` (PyTon; on the desk): tables kept as objects of the cabinet, looked at and changed. Type a name:
 the table is opened, or - a new name - made from the names of its columns. Arrows move a mark over the cells; A a
@@ -1629,7 +1644,10 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.45):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.46):
+      37. *A notice (v3.1.46)*: open Base, type a new name and its columns - "Base: the table ... was made" must stand at the
+upper right of the desk for five seconds. On the laptop itself: is the battery's per cent in the bar, left of the
+clock?
       36. *Base (v3.1.45)*: open Base, type a name, then the columns (for example: name town age), then A and a value for each
 column a few times; S sorts by the column under the mark; close it and open it again - the table must be there.
       35. *QR (v3.1.43)*: open QR on the desk, type a line, Enter, and point a phone's camera at the square: it must read the
