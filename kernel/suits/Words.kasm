@@ -1487,6 +1487,8 @@ vat_matrix:                             ; column 0, 1, 2, 3: twice as big, moved
 ; the old ring is what this finds out. Everything is put back at the end. The picture is not touched.
 CHIPS_AT equ 0x08000000
 CHIPS_NUMBER equ 0x4e494e55
+CHIPS_SECOND equ 0x56415421
+CHIPS_MARK equ 0x444f4e45
 
 chips_put:                              ; esi = a register, edx = what to write
         mov rax,[rel chips_base]
@@ -1643,6 +1645,74 @@ chips_ring_done:
         lea rdi,[rel chips_says_not_carried]
 chips_ring_verdict:
         call api_print
+        mov rax,[rel chips_pages]
+        cmp dword [rax+0x2000],CHIPS_NUMBER
+        jne near chips_ring_off
+        ; v3.1.20: the second step - a batch. Commands of ours lie in a page of their own (the second half
+        ; of our third page); the ring only says "go and carry out what lies there" (MI_BATCH_BUFFER_START).
+        ; The batch: put a number into a register of the engine (its first general one, 0x2600), have the
+        ; engine write that register into our memory, put a mark beside it, and end.
+        mov dword [rax+0x2800],0x11000001       ; a register gets a number:
+        mov dword [rax+0x2804],0x2600           ;   the engine's first general register
+        mov dword [rax+0x2808],CHIPS_SECOND
+        mov dword [rax+0x280c],0x12400002       ; a register is written into memory:
+        mov dword [rax+0x2810],0x2600
+        mov dword [rax+0x2814],CHIPS_AT+0x2010
+        mov dword [rax+0x2818],0x0
+        mov dword [rax+0x281c],0x10400002       ; a number is put into memory (the mark):
+        mov dword [rax+0x2820],CHIPS_AT+0x2020
+        mov dword [rax+0x2824],0x0
+        mov dword [rax+0x2828],CHIPS_MARK
+        mov dword [rax+0x282c],0x05000000       ; the end of the batch
+        mov dword [rax+16],0x18800001           ; in the ring, after the first command: go to the batch
+        mov dword [rax+20],CHIPS_AT+0x2800
+        mov dword [rax+24],0x0
+        mov dword [rax+28],0x0
+        mov esi,0x2030                  ; the tail past it
+        mov edx,0x20
+        call chips_put
+        mov qword [rel chips_i],0x0
+chips_batch_wait:
+        mov rax,[rel chips_pages]
+        cmp dword [rax+0x2020],CHIPS_MARK
+        je short chips_batch_done
+        mov edi,0x1
+        call api_wait
+        inc qword [rel chips_i]
+        cmp qword [rel chips_i],50
+        jc short chips_batch_wait
+chips_batch_done:
+        lea rdi,[rel chips_says_batch]
+        call api_print
+        lea rdi,[rel chips_says_head]
+        mov esi,0x2034
+        call chips_say
+        lea rdi,[rel chips_says_errors]
+        mov esi,0x20b0
+        call chips_say
+        lea rdi,[rel chips_says_reg]
+        call api_print
+        mov rax,[rel chips_pages]
+        mov edi,[rax+0x2010]
+        call print_hex
+        lea rdi,[rel chips_says_mark]
+        call api_print
+        mov rax,[rel chips_pages]
+        mov edi,[rax+0x2020]
+        call print_hex
+        lea rdi,[rel chips_says_nl]
+        call api_print
+        mov rax,[rel chips_pages]
+        lea rdi,[rel chips_says_batch_no]
+        cmp dword [rax+0x2020],CHIPS_MARK
+        jne short chips_batch_verdict
+        lea rdi,[rel chips_says_batch_half]
+        cmp dword [rax+0x2010],CHIPS_SECOND
+        jne short chips_batch_verdict
+        lea rdi,[rel chips_says_batch_yes]
+chips_batch_verdict:
+        call api_print
+chips_ring_off:
         mov esi,0x203c                  ; the ring off again
         xor edx,edx
         call chips_put
@@ -1688,6 +1758,18 @@ chips_says_errors:
         db '    the engine', 39, 's errors (0x20B0):', 0
 chips_says_stood:
         db '  in our third page stands: ', 0
+chips_says_batch:
+        db '  A batch of commands in a page of its own, started from the ring:', 10, 0
+chips_says_reg:
+        db '    the register the batch wrote, as the chip put it into our memory: ', 0
+chips_says_mark:
+        db ', the mark: ', 0
+chips_says_batch_yes:
+        db '  THE CHIP CARRIED OUT A BATCH OF OURS: it wrote a register, read it back into our memory and went on to the end.', 10, 0
+chips_says_batch_half:
+        db '  the batch ran to its end, but the register did not come back as it was written.', 10, 0
+chips_says_batch_no:
+        db '  the batch was not carried out (no mark).', 10, 0
 chips_says_carried:
         db '  THE CHIP CARRIED OUT A COMMAND OF OURS (it put 0x4E494E55 there).', 10, 0
 chips_says_not_carried:

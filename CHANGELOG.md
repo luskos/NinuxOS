@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.1.20** (11 October 2026)
+  - `chips ring` goes on to a batch of commands in a page of its own: a register written and read back by the chip.
 - **v3.1.19** (11 October 2026)
   - A program can make a picture of its own and show it with one call (programs function 0x17; PyTon: picture, picture_strip, picture_dot, picture_fill, picture_show). Doom draws its view through it at 320 x 200.
 - **v3.1.18** (11 October 2026)

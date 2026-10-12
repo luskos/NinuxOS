@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.1.19 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.1.20 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -652,6 +652,17 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.1.20** **`chips ring`, the second step: a batch of commands (T92).** After the first command is carried out the word now
+goes on: commands of ours lie in a page of their own, and the ring holds only "go and carry out what lies there"
+(MI_BATCH_BUFFER_START). The batch puts a number into a register of the engine (its first general one, 0x2600), has
+the engine write that register into our memory (MI_STORE_REGISTER_MEM), puts a mark beside it and ends. The word says
+the ring's head, the errors, what came back and the verdict: "THE CHIP CARRIED OUT A BATCH OF OURS", or how far it
+got. A kernel for the execution units is handed to the chip in just such a batch, so this is the last step before
+one. *Written from the maker's papers as remembered; not tried - QEMU has no such chip; an experiment for the Y520.*
+**The first kernel for the execution units is not written yet, and why**: it wants the exact form of about eight
+commands of state and of the units' own instructions (128 bits each), and a mistake in any is a hung engine with
+nothing to say what was wrong - they must be taken from the maker's published papers (or from Mesa, which is the
+maker's own open code), not from memory. That reading is the next piece of T92.
 - [ ] **v3.1.19** **A picture of a program's own, shown with one call (T101); Doom drawn through it at its own 320 x 200.** *Seen in
 QEMU* (test/qemu/q_v3_doom.txt: the first room, two steps forward, a turn - the picture follows). The programs
 function has a number 0x17: six numbers - x, y, how wide, how tall, where the dots lie in the program's memory, how
@@ -1058,7 +1069,9 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.19):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.20):
+      12. *`chips ring` on the Y520 (v3.1.20)*: as before up to "THE CHIP CARRIED OUT A COMMAND OF OURS"; then the new lines -
+wanted: the register 0x56415421, the mark 0x444F4E45, and "THE CHIP CARRIED OUT A BATCH OF OURS". Photograph it.
       11. *Doom through its own picture (v3.1.19)*: the icon Doom - the first room, finer than before (320 x 200); every
 arrow key redraws it. Say how fast a step is drawn now.
       10. *Floors on the Y520 (v3.1.18)*: (a) everything starts and runs as before; (b) `floors`: the text and a number of

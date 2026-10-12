@@ -1523,9 +1523,12 @@ bfbf57f7	kernel/suits/Words.kasm	1	yes	    its ring, control (0x203C):
 af2a8874	kernel/suits/Words.kasm	1	yes	    of that its cores:               
 f055b15b	kernel/suits/Words.kasm	1	yes	    the engine's errors (0x20B0):
 17dd1003	kernel/suits/Words.kasm	1	yes	    the engine's mode (0x229C): 
+137ff6a9	kernel/suits/Words.kasm	1	yes	    the register the batch wrote, as the chip put it into our memory: 
 95e3ac90	kernel/suits/Words.kasm	1	yes	  (`chips wake` asks the render part to wake, reads its ring and lets it sleep again;\n   `chips ring` gives the chip pages of ours, sets a ring up and hands it one command.)\n
 ec8693a4	kernel/suits/Words.kasm	1	yes	  16 KB (fits the first cache): 
 276fd38d	kernel/suits/Words.kasm	1	yes	  16 MB (larger than the caches): 
+4fe2bf35	kernel/suits/Words.kasm	1	yes	  A batch of commands in a page of its own, started from the ring:\n
+d2fbefd1	kernel/suits/Words.kasm	1	yes	  THE CHIP CARRIED OUT A BATCH OF OURS: it wrote a register, read it back into our memory and went on to the end.\n
 822f772b	kernel/suits/Words.kasm	1	yes	  THE CHIP CARRIED OUT A COMMAND OF OURS (it put 0x4E494E55 there).\n
 4657aea6	kernel/suits/Words.kasm	1	yes	  a number written through the chip's window appears in our page: the table works.\n
 b18efcab	kernel/suits/Words.kasm	1	yes	  a number written through the chip's window does NOT appear in our page.\n
@@ -1547,6 +1550,8 @@ a412f140	kernel/suits/Words.kasm	1	yes	  its registers lie where the system does
 e3dd30cb	kernel/suits/Words.kasm	1	yes	  read through: REFUSED - it may not run.\n
 78ffad33	kernel/suits/Words.kasm	1	yes	  read through: every kind known, every link to an element before it - it may run.\n
 e9287d1a	kernel/suits/Words.kasm	1	yes	  render part awake (0x0D84):  
+2a16701a	kernel/suits/Words.kasm	1	yes	  the batch ran to its end, but the register did not come back as it was written.\n
+ab08f09d	kernel/suits/Words.kasm	1	yes	  the batch was not carried out (no mark).\n
 e067ccf8	kernel/suits/Words.kasm	1	yes	  the code is 
 5a089ee3	kernel/suits/Words.kasm	1	yes	  the command was not carried out: the old ring is not taken - the next step is the newer way (lists of contexts).\n
 d5c1df0c	kernel/suits/Words.kasm	1	yes	  the core the shell runs on ran 
@@ -1587,6 +1592,7 @@ d98881ec	kernel/suits/Words.kasm	1	yes	, 128 bits
 6c57e520	kernel/suits/Words.kasm	1	yes	, carries 
 c4a52cdc	kernel/suits/Words.kasm	2	yes	, cut among the cores 
 c36195b1	kernel/suits/Words.kasm	1	yes	, its window of memory at 
+cb3b2a2a	kernel/suits/Words.kasm	1	yes	, the mark: 
 03c368bb	kernel/suits/Words.kasm	1	yes	>the ninth generation (Coffee Lake) - the one kernels in PyTon are to be written for first\n
 1bbbbae0	kernel/suits/Words.kasm	1	yes	A graphics chip, 
 112d7d88	kernel/suits/Words.kasm	1	yes	Floor -1, the cellar: 2 MB that stand in no table of pages; it has tables of its own and no door.\nFloor 0: 2 MB under it and 2 MB over it, in no table at all.\nFloor 1 and up: the kernel, its suits, the programs.\nThe lift goes up only: the cellar has looked at what it guards 
