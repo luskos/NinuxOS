@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.1.28** (11 October 2026)
+  - `chips kernel`: a batch that starts a kernel of ours - two instructions - on the Intel chip's execution units and says whether it ran. For the Y520.
 - **v3.1.27** (11 October 2026)
   - Npad reads a text a letter at a time at one place (Tab: a word at a time). Npad stands on the desk.
 - **v3.1.26** (11 October 2026)

@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.1.27 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.1.28 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -700,6 +700,24 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.1.28** **`chips kernel`: the first kernel of ours for the execution units of the Intel chip (T92 - the owner's priority).**
+*Read first, as promised*: the forms of the commands and of the units' instructions are the maker's own, from his
+open code - Mesa's `src/intel/genxml/gen9.xml` (PIPELINE_SELECT, STATE_BASE_ADDRESS, MEDIA_VFE_STATE,
+MEDIA_INTERFACE_DESCRIPTOR_LOAD, GPGPU_WALKER, MEDIA_STATE_FLUSH, INTERFACE_DESCRIPTOR_DATA; they also confirm the
+three commands `chips ring` already used) and `src/intel/compiler/brw_inst.h` (where every part of a 128-bit
+instruction lies). *Not read from the paper but remembered, and so marked as such*: the value for the cache's shares
+(0x60000060 in register 0x7034) and the way the maker's driver ends a compute thread (a message to the thread
+spawner, 0x82000010). **What the word does** (k_words; `chips kernel`): eight pages of ours into the chip's table;
+the ring as before; a batch - the cache's shares, the general-purpose pipeline chosen, where descriptors, kernels and
+surfaces lie, how many threads may run, the descriptor of our kernel loaded, **the walker told to start one group of
+one thread**, a flush, a mark into our memory, the end. The kernel is the smallest there can be, two instructions:
+`mov (8) g127:ud, g0:ud` and `send (8) null, g127` to the thread spawner with "end of thread" - it begins and ends.
+The word then says where the engine stands, its errors, whether it is at rest, the mark, and a verdict: the batch ran
+to its end, no error, the engine at rest - **the kernel began and ended on the execution units**; or which of the
+three failed. *Tried here*: the batch's nine commands have the lengths their heads say (counted by a script); the
+system starts with the larger suit. *Not tried*: the word itself - QEMU has no such chip. On the Y520 it is an
+experiment like `chips ring` was: if the engine stops at a command, the word says at which address; a restart clears
+it. A kernel whose work is *seen* - one that writes into memory - needs a surface and the data port's message: next.
 - [ ] **v3.1.27** **Npad's reader shows a letter at a time - what the owner meant (T100); Npad stands on the desk.** The owner: "I
 do not know whether you understood which function I want: when the text is marked it is not written out whole - the
 command reads it from a buffer letter by letter, a letter stays some time, say 200 milliseconds, then the next - and
@@ -1223,7 +1241,10 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.27):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.28):
+      20. *`chips kernel` on the Y520 (v3.1.28)*: first `chips ring` (it must still end with "THE CHIP CARRIED OUT A BATCH OF
+OURS" - photograph it, it was never seen), then `chips kernel`: photograph all of it - the seven numbers, the mark
+(wanted 0x4B45524E) and the last line.
       19. *Npad's reader by letters (v3.1.27)*: the icon Npad on the desk; a text; mark it or put the cursor at its start;
 Read (F5): single big letters at one place, one after another, with a short blank between words. Up / down for the
 pace. Say which pace reads well and whether the blank between words is too long or too short.

@@ -543,6 +543,8 @@ chips_registers_have:
         call chips_say
         cmp byte [rel chips_asked],'r'
         je near chips_ring
+        cmp byte [rel chips_asked],'k'
+        je near chips_kernel
         cmp byte [rel chips_asked],'w'
         je short chips_wake
         lea rdi,[rel chips_says_how]
@@ -611,7 +613,8 @@ chips_says_blitter:
         db '  blitter awake (0x130044):    ', 0
 chips_says_how:
         db '  (`chips wake` asks the render part to wake, reads its ring and lets it sleep again;', 10
-        db '   `chips ring` gives the chip pages of ours, sets a ring up and hands it one command.)', 10, 0
+        db '   `chips ring` gives the chip pages of ours, sets a ring up and hands it one command;', 10
+        db '   `chips kernel` hands it a kernel of ours for its execution units.)', 10, 0
 chips_says_asleep:
         db '  the render part was asked to wake and did not answer in half a second.', 10, 0
 chips_says_awake:
@@ -2526,3 +2529,248 @@ floors_says_test:
         db 'Going down to the cellar in one second.', 10, 0
 floors_says_wrong:
         db 'THE CELLAR WAS REACHED AND THE MACHINE STILL RUNS - the floors do not hold.', 10, 0
+
+; ---- v3.1.28: `chips kernel` - the first kernel of ours on the chip's execution units (T92) ------------
+; The forms of the commands and of the units' instructions are the maker's own, read from his open
+; code (Mesa: src/intel/genxml/gen9.xml, src/intel/compiler/brw_inst.h); what `chips ring` proved
+; on the owner's machine - our pages in the chip's table, the old ring, a command, a batch - is
+; what this stands on. Eight pages of ours in the chip's space from CHIPS_AT on:
+;   0 the ring   1 the engine's page of state   2 marks   3 the batch   4 the descriptor of the kernel
+;   5 the kernel   6 surfaces (none yet)   7 spare
+; The batch, in the order the maker's own driver gives them for a compute kernel:
+;   the cache's shares set (register 0x7034)        PIPELINE_SELECT: the general-purpose pipeline
+;   STATE_BASE_ADDRESS: where descriptors, kernels and surfaces lie
+;   MEDIA_VFE_STATE: how many threads may run       MEDIA_INTERFACE_DESCRIPTOR_LOAD: the descriptor
+;   GPGPU_WALKER: start one group of one thread     MEDIA_STATE_FLUSH
+;   a mark put into our memory                      the end of the batch
+; The kernel is the smallest there can be - two instructions of 128 bits:
+;   mov (8) g127:ud, g0:ud          what the thread was handed, into the register a last message must come from
+;   send (8) null, g127, thread spawner: "this thread is done"      (with "end of thread")
+; It does nothing but begin and end. What can be seen of that: the batch runs to its end (the mark),
+; the engine reports no error, and it comes to rest - a thread that did not end would hold it busy.
+; A kernel that writes into memory, so that its work itself is seen, is the next step.
+CHIPS_KMARK equ 0x4b45524e
+
+chips_kernel:
+        mov edi,0x9000
+        call api_memory
+        test rax,rax
+        jnz short chips_kernel_have
+        lea rdi,[rel chips_says_no_memory]
+        jmp near api_print
+chips_kernel_have:
+        mov [rel chips_taken],rax
+        add rax,0xfff
+        and rax,0xfffffffffffff000
+        mov [rel chips_pages],rax
+        mov rdi,rax
+        mov ecx,0x8000
+        xor eax,eax
+        rep stosb
+        mov rax,[rel chips_base]        ; eight places of the chip's table
+        lea rax,[rax+0x840000]
+        mov [rel chips_table],rax
+        mov rdx,[rel chips_pages]
+        xor ecx,ecx
+chips_kernel_table:
+        mov r8,[rax+rcx*8]
+        lea r9,[rel chips_before8]
+        mov [r9+rcx*8],r8
+        mov r8,rdx
+        or r8,0x1
+        mov [rax+rcx*8],r8
+        add rdx,0x1000
+        inc ecx
+        cmp ecx,0x8
+        jb short chips_kernel_table
+        mov esi,0x101008
+        mov edx,0x1
+        call chips_put
+        mov rdi,[rel chips_pages]       ; the batch, the descriptor, the kernel
+        add rdi,0x3000
+        lea rsi,[rel chips_batch]
+        mov ecx,chips_batch_end - chips_batch
+        rep movsb
+        mov rax,[rel chips_pages]
+        mov dword [rax+0x4000+24],0x1   ; the descriptor: one thread in a group (all else nought: the kernel at 0, no surfaces)
+        lea rdi,[rax+0x5000]
+        lea rsi,[rel chips_eu]
+        mov ecx,32
+        rep movsb
+        mov esi,0xa278                  ; the render part woken
+        mov edx,0x00010001
+        call chips_put
+        mov qword [rel chips_i],0x0
+chips_kernel_wake:
+        mov esi,0x0d84
+        call chips_get
+        test eax,0x1
+        jnz short chips_kernel_awake
+        mov edi,0x1
+        call api_wait
+        inc qword [rel chips_i]
+        cmp qword [rel chips_i],50
+        jc short chips_kernel_wake
+        lea rdi,[rel chips_says_asleep]
+        call api_print
+        jmp near chips_kernel_back
+chips_kernel_awake:
+        mov esi,0x229c                  ; the ring as `chips ring` set it
+        mov edx,0x80000000
+        call chips_put
+        mov esi,0x209c
+        mov edx,0x01000000
+        call chips_put
+        mov esi,0x203c
+        xor edx,edx
+        call chips_put
+        mov esi,0x2080
+        mov edx,CHIPS_AT+0x1000
+        call chips_put
+        mov esi,0x2034
+        xor edx,edx
+        call chips_put
+        mov esi,0x2030
+        xor edx,edx
+        call chips_put
+        mov esi,0x2038
+        mov edx,CHIPS_AT
+        call chips_put
+        mov rax,[rel chips_pages]
+        mov dword [rax],0x18800001      ; in the ring: go to the batch
+        mov dword [rax+4],CHIPS_AT+0x3000
+        mov dword [rax+8],0x0
+        mov dword [rax+12],0x0
+        mov esi,0x203c
+        mov edx,0x1
+        call chips_put
+        mov esi,0x2030
+        mov edx,0x10
+        call chips_put
+        mov qword [rel chips_i],0x0
+chips_kernel_wait:
+        mov rax,[rel chips_pages]
+        cmp dword [rax+0x2030],CHIPS_KMARK
+        je short chips_kernel_ran
+        mov edi,0x1
+        call api_wait
+        inc qword [rel chips_i]
+        cmp qword [rel chips_i],100
+        jc short chips_kernel_wait
+chips_kernel_ran:
+        mov edi,30                      ; a third of a second more: time for the thread to end and the engine to rest
+        call api_wait
+        lea rdi,[rel chips_says_kernel]
+        call api_print
+        lea rdi,[rel chips_says_head]
+        mov esi,0x2034
+        call chips_say
+        lea rdi,[rel chips_says_tail]
+        mov esi,0x2030
+        call chips_say
+        lea rdi,[rel chips_says_acthd]
+        mov esi,0x2074
+        call chips_say
+        lea rdi,[rel chips_says_errors]
+        mov esi,0x20b0
+        call chips_say
+        lea rdi,[rel chips_says_ipehr]
+        mov esi,0x2068
+        call chips_say
+        lea rdi,[rel chips_says_done]
+        mov esi,0x206c
+        call chips_say
+        lea rdi,[rel chips_says_mimode]
+        mov esi,0x209c
+        call chips_say
+        lea rdi,[rel chips_says_kmark]
+        call api_print
+        mov rax,[rel chips_pages]
+        mov edi,[rax+0x2030]
+        call print_hex
+        lea rdi,[rel chips_says_nl]
+        call api_print
+        mov rax,[rel chips_pages]
+        lea rdi,[rel chips_says_k_no]
+        cmp dword [rax+0x2030],CHIPS_KMARK
+        jne short chips_kernel_verdict
+        lea rdi,[rel chips_says_k_error]
+        mov esi,0x20b0
+        call chips_get
+        test eax,eax
+        jnz short chips_kernel_verdict
+        lea rdi,[rel chips_says_k_busy]
+        mov esi,0x209c
+        call chips_get
+        test eax,0x200                  ; the engine at rest
+        jz short chips_kernel_verdict
+        lea rdi,[rel chips_says_k_yes]
+chips_kernel_verdict:
+        call api_print
+        mov esi,0x203c
+        xor edx,edx
+        call chips_put
+chips_kernel_back:
+        mov esi,0xa278
+        mov edx,0x00010000
+        call chips_put
+        mov rax,[rel chips_table]
+        xor ecx,ecx
+chips_kernel_restore:
+        lea r9,[rel chips_before8]
+        mov r8,[r9+rcx*8]
+        mov [rax+rcx*8],r8
+        inc ecx
+        cmp ecx,0x8
+        jb short chips_kernel_restore
+        mov esi,0x101008
+        mov edx,0x1
+        call chips_put
+        mov rdi,[rel chips_taken]
+        jmp near mem_free
+
+        align 8, db 0
+chips_before8:
+        dq 0, 0, 0, 0, 0, 0, 0, 0
+chips_batch:
+        dd 0x11000001, 0x00007034, 0x60000060                           ; the cache's shares: 48 for the kernels' data, 48 for all
+        dd 0x69040302                                                   ; PIPELINE_SELECT: general-purpose
+        dd 0x61010011                                                   ; STATE_BASE_ADDRESS, 19 words:
+        dd 0x00000001, 0                                                ;   general state from 0
+        dd 0                                                            ;
+        dd CHIPS_AT+0x6000+1, 0                                         ;   surfaces: our page 6
+        dd CHIPS_AT+0x4000+1, 0                                         ;   descriptors: our page 4
+        dd 0x00000001, 0                                                ;   indirect things from 0
+        dd CHIPS_AT+0x5000+1, 0                                         ;   kernels: our page 5
+        dd 0xfffff001, 0xfffff001, 0xfffff001, 0xfffff001               ;   how far each may reach
+        dd 0x00000001, 0, 0                                             ;
+        dd 0x70000007, 0, 0, 0x003f0200, 0, 0x00020000, 0, 0, 0         ; MEDIA_VFE_STATE: up to 64 threads, 2 entries of 2
+        dd 0x70020002, 0, 32, 0                                         ; MEDIA_INTERFACE_DESCRIPTOR_LOAD: 32 bytes at 0 of page 4
+        dd 0x7105000d, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 1, 0xffffffff, 0xffffffff   ; GPGPU_WALKER: one group, one thread
+        dd 0x70040000, 0                                                ; MEDIA_STATE_FLUSH
+        dd 0x10400002, CHIPS_AT+0x2030, 0, CHIPS_KMARK                  ; the mark
+        dd 0x05000000, 0                                                ; the end of the batch
+chips_batch_end:
+chips_eu:
+        dd 0x00600001, 0x2fe0020c, 0x008d0000, 0x00000000               ; mov (8) g127<1>:ud, g0<8,8,1>:ud
+        dd 0x07600031, 0x20001244, 0x0e8d0fe0, 0x82000010               ; send (8) null:uw, g127:uw - thread spawner, done; end of thread
+chips_says_kernel:
+        db '  A kernel of ours handed to the execution units (one group of one thread; it begins and ends):', 10, 0
+chips_says_acthd:
+        db '    where the engine stands (0x2074):', 0
+chips_says_ipehr:
+        db '    the command at an error (0x2068):', 0
+chips_says_done:
+        db '    what is done (0x206C):       ', 0
+chips_says_mimode:
+        db '    the engine at rest? (0x209C):', 0
+chips_says_kmark:
+        db '  the mark the batch leaves after it started the kernel: ', 0
+chips_says_k_yes:
+        db '  THE BATCH RAN TO ITS END, NO ERROR, THE ENGINE AT REST: the kernel began and ended on the execution units.', 10, 0
+chips_says_k_busy:
+        db '  the batch ran to its end and there is no error, but the engine is not at rest: the thread may not have ended.', 10, 0
+chips_says_k_error:
+        db '  the batch ran to its end, but the engine reports an error.', 10, 0
+chips_says_k_no:
+        db '  the batch did not run to its end (no mark): the engine stopped at one of the commands - see where it stands.', 10, 0

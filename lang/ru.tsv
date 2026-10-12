@@ -1524,13 +1524,19 @@ bfbf57f7	    its ring, control (0x203C):
 1dac4ba6	    its ring, head (0x2034):   	
 7821ec4c	    its ring, tail (0x2030):   	
 af2a8874	    of that its cores:               	
+9aeb8af7	    the command at an error (0x2068):	
+dcdead39	    the engine at rest? (0x209C):	
 f055b15b	    the engine's errors (0x20B0):	
 17dd1003	    the engine's mode (0x229C): 	
 137ff6a9	    the register the batch wrote, as the chip put it into our memory: 	
-95e3ac90	  (`chips wake` asks the render part to wake, reads its ring and lets it sleep again;\n   `chips ring` gives the chip pages of ours, sets a ring up and hands it one command.)\n	
+f43861b5	    what is done (0x206C):       	
+4bc38081	    where the engine stands (0x2074):	
+943b8025	  (`chips wake` asks the render part to wake, reads its ring and lets it sleep again;\n   `chips ring` gives the chip pages of ours, sets a ring up and hands it one command;\n   `chips kernel` hands it a kernel of ours for its execution units.)\n	
 ec8693a4	  16 KB (fits the first cache): 	
 276fd38d	  16 MB (larger than the caches): 	
 4fe2bf35	  A batch of commands in a page of its own, started from the ring:\n	
+dbbf8103	  A kernel of ours handed to the execution units (one group of one thread; it begins and ends):\n	
+5f77f78b	  THE BATCH RAN TO ITS END, NO ERROR, THE ENGINE AT REST: the kernel began and ended on the execution units.\n	
 d2fbefd1	  THE CHIP CARRIED OUT A BATCH OF OURS: it wrote a register, read it back into our memory and went on to the end.\n	
 822f772b	  THE CHIP CARRIED OUT A COMMAND OF OURS (it put 0x4E494E55 there).\n	
 04351db8	  THE LATCH DOES NOT HOLD THREE TIMES THE TICKS.\n	
@@ -1555,6 +1561,9 @@ d34aa910	  made into machine code:
 e3dd30cb	  read through: REFUSED - it may not run.\n	
 78ffad33	  read through: every kind known, every link to an element before it - it may run.\n	
 e9287d1a	  render part awake (0x0D84):  	
+4488d6fe	  the batch did not run to its end (no mark): the engine stopped at one of the commands - see where it stands.\n	
+37e46b67	  the batch ran to its end and there is no error, but the engine is not at rest: the thread may not have ended.\n	
+1002a932	  the batch ran to its end, but the engine reports an error.\n	
 2a16701a	  the batch ran to its end, but the register did not come back as it was written.\n	
 ab08f09d	  the batch was not carried out (no mark).\n	
 e067ccf8	  the code is 	
@@ -1562,6 +1571,7 @@ e067ccf8	  the code is
 d5c1df0c	  the core the shell runs on ran 	
 6127e948	  the engine's mode before:      	
 2c5a8983	  the latch holds three times the ticks it was driven: it counted right.\n	
+191d3502	  the mark the batch leaves after it started the kernel: 	
 1a71abb2	  the memory, counted by itself:     	
 e704f113	  the picture it shows now: 	
 cf31bc47	  the plane's line (0x70188):  	
