@@ -1,0 +1,26 @@
+# q_v3_solitaire.txt - v3.1.42: Solitaire on the desk (T35); the icon stood at 448 240 when this was written
+qemu -smp 2 -m 2G -cpu max
+waitlog [chain] the system started 90
+wait 5
+moveto 448 240
+click
+wait 6
+snap k_01_dealt
+moveto 260 215
+click
+wait 1
+click
+wait 1
+click
+wait 1
+moveto 342 215
+click
+wait 2
+snap k_02_turned
+moveto 752 320
+click
+wait 2
+snap k_03_pile
+key n
+wait 3
+snap k_04_new

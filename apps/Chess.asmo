@@ -1,0 +1,483 @@
+# Chess.asmo - Chess against the machine (NinuxOS v3.1.42; T34 of the owner's list).
+#
+# The whole game's rules: every piece's moves, check, castling both ways, taking in passing, a pawn that
+# reaches the far row becomes a queen; mate and stalemate are said. You play white, from below.
+# The machine looks two moves ahead (its move and your best answer) and counts the pieces left, with a
+# little for standing near the middle - a beginner, not a master.
+# The mouse: click a piece of yours (the squares it may go to are marked), then one of them.
+# N: a new game. ESC closes.
+# test/try/chess_check.py counts all the games of one, two, three and four moves from the start under real
+# Python: 20, 400, 8902, 197281 - the numbers every chess program must give.
+
+META = {"type": "icon", "label": "Chess", "kind": "app"}
+
+B = []          # 64 squares, row 0 is black's back row: 0 empty, 1 - 6 white P N B R Q K, 9 - 14 black
+RIGHTS = []     # may still castle: white king's side, white queen's side, black king's side, black queen's side
+side = 0        # whose move: 0 white, 1 black
+ep = -1         # the square a pawn has just jumped over, -1 none
+sel = -1
+MARK = []       # where the chosen piece may go
+state = 0       # 0 play, 1 white is mated, 2 black is mated, 3 stalemate
+wx = 0
+wy = 0
+SQ = 52
+VALUE = [0, 100, 320, 330, 500, 900, 0]
+
+
+def draw(x, y):
+    i = 0
+    while i < 16:
+        c = 0xE8E2D0
+        if (i // 4 + i % 4) % 2 == 1:
+            c = 0x7B5CFF
+        fill(x + 26 + (i % 4) * 11, y + 8 + (i // 4) * 11, 11, 11, c)
+        i = i + 1
+    text(x + 29, y + 59, "Chess", 0x000000)
+    text(x + 28, y + 58, "Chess", 0xFFFFFF)
+
+
+def _white(p):
+    if p >= 1 and p <= 6:
+        return 1
+    return 0
+
+
+def _black(p):
+    if p >= 9:
+        return 1
+    return 0
+
+
+def _own(p, s):
+    if s == 0:
+        return _white(p)
+    return _black(p)
+
+
+def _attacked(sq, by):
+    # is the square attacked by that side
+    r = sq // 8
+    c = sq % 8
+    base = by * 8
+    pr = r + 1                          # a pawn of that side stands a row behind the square it attacks
+    if by == 1:
+        pr = r - 1
+    if pr >= 0 and pr < 8:
+        if c > 0 and B[pr * 8 + c - 1] == base + 1:
+            return 1
+        if c < 7 and B[pr * 8 + c + 1] == base + 1:
+            return 1
+    jumps = [-17, -15, -10, -6, 6, 10, 15, 17]
+    for j in jumps:
+        t = sq + j
+        if t >= 0 and t < 64:
+            dc = t % 8 - c
+            if dc >= -2 and dc <= 2 and B[t] == base + 2:
+                return 1
+    steps = [-9, -8, -7, -1, 1, 7, 8, 9]
+    for d in steps:
+        t = sq
+        n = 0
+        while True:
+            tc = t % 8
+            t = t + d
+            if t < 0 or t > 63:
+                break
+            dc = t % 8 - tc
+            if dc < -1 or dc > 1:
+                break
+            n = n + 1
+            p = B[t]
+            if p != 0:
+                k = p - base
+                if k == 5:
+                    return 1
+                if k == 6 and n == 1:
+                    return 1
+                if k == 4 and (d == -8 or d == 8 or d == -1 or d == 1):
+                    return 1
+                if k == 3 and (d == -9 or d == -7 or d == 7 or d == 9):
+                    return 1
+                break
+    return 0
+
+
+def _king(s):
+    i = 0
+    while i < 64:
+        if B[i] == s * 8 + 6:
+            return i
+        i = i + 1
+    return -1
+
+
+def _moves(s):
+    # every move of that side that the pieces can make, whether or not it leaves its king attacked
+    out = []
+    sq = 0
+    while sq < 64:
+        p = B[sq]
+        if p != 0 and _own(p, s) == 1:
+            k = p - s * 8
+            r = sq // 8
+            c = sq % 8
+            if k == 1:
+                f = -8
+                home = 6
+                if s == 1:
+                    f = 8
+                    home = 1
+                t = sq + f
+                if t >= 0 and t < 64 and B[t] == 0:
+                    out.append(sq * 64 + t)
+                    if r == home and B[t + f] == 0:
+                        out.append(sq * 64 + t + f)
+                for dc in [-1, 1]:
+                    if c + dc >= 0 and c + dc < 8:
+                        t = sq + f + dc
+                        if t >= 0 and t < 64:
+                            if (B[t] != 0 and _own(B[t], 1 - s) == 1) or t == ep:
+                                out.append(sq * 64 + t)
+            elif k == 2:
+                for j in [-17, -15, -10, -6, 6, 10, 15, 17]:
+                    t = sq + j
+                    if t >= 0 and t < 64:
+                        dc = t % 8 - c
+                        if dc >= -2 and dc <= 2 and _own(B[t], s) == 0:
+                            out.append(sq * 64 + t)
+            else:
+                for d in [-9, -8, -7, -1, 1, 7, 8, 9]:
+                    straight = 0
+                    if d == -8 or d == 8 or d == -1 or d == 1:
+                        straight = 1
+                    if (k == 3 and straight == 1) or (k == 4 and straight == 0):
+                        continue
+                    t = sq
+                    while True:
+                        tc = t % 8
+                        t = t + d
+                        if t < 0 or t > 63:
+                            break
+                        dc = t % 8 - tc
+                        if dc < -1 or dc > 1:
+                            break
+                        if _own(B[t], s) == 1:
+                            break
+                        out.append(sq * 64 + t)
+                        if B[t] != 0 or k == 6:
+                            break
+                if k == 6:
+                    row = 7 - s * 7
+                    if sq == row * 8 + 4 and _attacked(sq, 1 - s) == 0:
+                        if RIGHTS[s * 2] == 1 and B[sq + 1] == 0 and B[sq + 2] == 0 and B[sq + 3] == s * 8 + 4:
+                            if _attacked(sq + 1, 1 - s) == 0:
+                                out.append(sq * 64 + sq + 2)
+                        if RIGHTS[s * 2 + 1] == 1 and B[sq - 1] == 0 and B[sq - 2] == 0 and B[sq - 3] == 0 and B[sq - 4] == s * 8 + 4:
+                            if _attacked(sq - 1, 1 - s) == 0:
+                                out.append(sq * 64 + sq - 2)
+        sq = sq + 1
+    return out
+
+
+def _make(m):
+    # the move made on the board; what comes back puts everything as it was (_back)
+    global ep, side
+    a = m // 64
+    b = m % 64
+    p = B[a]
+    k = p % 8
+    u = [a, b, p, B[b], ep, RIGHTS[0], RIGHTS[1], RIGHTS[2], RIGHTS[3], -1, 0]
+    B[b] = p
+    B[a] = 0
+    if k == 1:
+        if b == ep:                     # taken in passing: the pawn stands beside, not on the square
+            x = b + 8
+            if p > 8:
+                x = b - 8
+            u[9] = x
+            u[10] = B[x]
+            B[x] = 0
+        if b < 8 or b > 55:
+            B[b] = p + 4
+    newep = -1
+    if k == 1 and (b - a == 16 or a - b == 16):
+        newep = (a + b) // 2
+    ep = newep
+    if k == 6:
+        s = p // 8
+        RIGHTS[s * 2] = 0
+        RIGHTS[s * 2 + 1] = 0
+        if b - a == 2:
+            B[a + 1] = B[a + 3]
+            B[a + 3] = 0
+        if a - b == 2:
+            B[a - 1] = B[a - 4]
+            B[a - 4] = 0
+    for corner in [a, b]:
+        if corner == 63:
+            RIGHTS[0] = 0
+        if corner == 56:
+            RIGHTS[1] = 0
+        if corner == 7:
+            RIGHTS[2] = 0
+        if corner == 0:
+            RIGHTS[3] = 0
+    side = 1 - side
+    return u
+
+
+def _back(u):
+    global ep, side
+    a = u[0]
+    b = u[1]
+    p = u[2]
+    B[a] = p
+    B[b] = u[3]
+    if u[9] >= 0:
+        B[u[9]] = u[10]
+    if p % 8 == 6:
+        if b - a == 2:
+            B[a + 3] = B[a + 1]
+            B[a + 1] = 0
+        if a - b == 2:
+            B[a - 4] = B[a - 1]
+            B[a - 1] = 0
+    ep = u[4]
+    RIGHTS[0] = u[5]
+    RIGHTS[1] = u[6]
+    RIGHTS[2] = u[7]
+    RIGHTS[3] = u[8]
+    side = 1 - side
+
+
+def _legal(s):
+    # the moves that do not leave the mover's king attacked
+    out = []
+    for m in _moves(s):
+        u = _make(m)
+        if _attacked(_king(s), 1 - s) == 0:
+            out.append(m)
+        _back(u)
+    return out
+
+
+def _count(depth):
+    # how many games of that many moves there are from here (the proof of the rules)
+    if depth == 0:
+        return 1
+    n = 0
+    for m in _legal(side):
+        u = _make(m)
+        n = n + _count(depth - 1)
+        _back(u)
+    return n
+
+
+def _worth(s):
+    # the board as that side sees it: its pieces less the other's, a little for the middle
+    n = 0
+    i = 0
+    while i < 64:
+        p = B[i]
+        if p != 0:
+            v = VALUE[p % 8]
+            r = i // 8
+            c = i % 8
+            if r >= 2 and r <= 5 and c >= 2 and c <= 5:
+                v = v + 10
+            if _own(p, s) == 1:
+                n = n + v
+            else:
+                n = n - v
+        i = i + 1
+    return n
+
+
+def _answer():
+    # the machine's move: the one after which the other side's best reply leaves it best off
+    best = -1
+    bestv = -1000000
+    for m in _legal(1):
+        u = _make(m)
+        replies = _legal(0)
+        if len(replies) == 0:
+            v = 0
+            if _attacked(_king(0), 1) == 1:
+                v = 500000
+        else:
+            v = 1000000
+            for r in replies:
+                u2 = _make(r)
+                w = _worth(1)
+                _back(u2)
+                if w < v:
+                    v = w
+        _back(u)
+        v = v * 8 + random(8)
+        if v > bestv:
+            bestv = v
+            best = m
+    return best
+
+
+def _start():
+    global side, ep, sel, state
+    while len(B) > 0:
+        B.pop()
+    while len(RIGHTS) > 0:
+        RIGHTS.pop()
+    while len(MARK) > 0:
+        MARK.pop()
+    back = [4, 2, 3, 5, 6, 3, 2, 4]
+    i = 0
+    while i < 64:
+        r = i // 8
+        p = 0
+        if r == 0:
+            p = 8 + back[i % 8]
+        elif r == 1:
+            p = 9
+        elif r == 6:
+            p = 1
+        elif r == 7:
+            p = back[i % 8]
+        B.append(p)
+        i = i + 1
+    i = 0
+    while i < 4:
+        RIGHTS.append(1)
+        i = i + 1
+    side = 0
+    ep = -1
+    sel = -1
+    state = 0
+
+
+def _piece(x, y, p):
+    letters = [" ", "P", "N", "B", "R", "Q", "K"]
+    ink = 0xFFFFFF
+    edge = 0x1A1A24
+    if p > 8:
+        ink = 0x1A1A24
+        edge = 0xC9CEDE
+    fill_round(x + 8, y + 8, SQ - 16, SQ - 16, edge, 18)
+    fill_round(x + 10, y + 10, SQ - 20, SQ - 20, ink, 16)
+    text_big(x + 18, y + 10, letters[p % 8], edge, 2)
+
+
+def _square(i):
+    x = wx + 20 + (i % 8) * SQ
+    y = wy + 44 + (i // 8) * SQ
+    c = 0xD8D2BE
+    if (i // 8 + i % 8) % 2 == 1:
+        c = 0x6B8E6B
+    if i == sel:
+        c = 0xFFB020
+    fill(x, y, SQ, SQ, c)
+    if B[i] != 0:
+        _piece(x, y, B[i])
+    for m in MARK:
+        if m % 64 == i:
+            fill_round(x + SQ // 2 - 6, y + SQ // 2 - 6, 12, 12, 0x7B5CFF, 6)
+
+
+def _bar():
+    fill(wx + 12, wy + 466, 432, 44, 0x0C0B16)
+    s = "Your move (white)."
+    if state == 1:
+        s = "Mate. The machine has won."
+    elif state == 2:
+        s = "Mate. You have won."
+    elif state == 3:
+        s = "Stalemate: nobody can move, nobody wins."
+    elif _attacked(_king(0), 1) == 1:
+        s = "Check - your king is attacked."
+    text(wx + 20, wy + 470, s, 0xECECF5)
+    text(wx + 20, wy + 488, "click a piece, then a marked square   N new   ESC", 0x7A8794)
+
+
+def _all():
+    i = 0
+    while i < 64:
+        _square(i)
+        i = i + 1
+    _bar()
+
+
+def _over():
+    # after a move: has the side to move any move left
+    global state
+    if len(_legal(side)) == 0:
+        if _attacked(_king(side), 1 - side) == 1:
+            state = 1 + side
+        else:
+            state = 3
+
+
+def _click(i):
+    global sel
+    if state != 0 or side != 0:
+        return 0
+    go = -1
+    for m in MARK:
+        if m % 64 == i:
+            go = m
+    while len(MARK) > 0:
+        MARK.pop()
+    if go >= 0:
+        sel = -1
+        _make(go)
+        _over()
+        _all()
+        if state == 0:
+            fill(wx + 12, wy + 466, 432, 20, 0x0C0B16)
+            text(wx + 20, wy + 470, "The machine thinks ...", 0xFFB020)
+            m = _answer()
+            if m >= 0:
+                _make(m)
+            _over()
+    elif _white(B[i]) == 1 and i != sel:
+        sel = i
+        for m in _legal(0):
+            if m // 64 == i:
+                MARK.append(m)
+    else:
+        sel = -1
+    _all()
+    return 0
+
+
+def open(sw, sh):
+    global wx, wy
+    wx = (sw - 456) // 2
+    wy = (sh - 34 - 520) // 2
+    window(wx, wy, 456, 520, "Chess")
+    _start()
+    _all()
+    prev = 0
+    while True:
+        e = poll()
+        if e == 1:
+            k = key()
+            if k == 27:
+                break
+            if k == 110 or k == 78:
+                _start()
+                _all()
+        elif e == 2:
+            mx = mouse_x()
+            my = mouse_y()
+            cursor_show(mx, my)
+            b = mouse_buttons()
+            if b == 1 and prev == 0:
+                if mx >= wx + 430 and mx < wx + 448 and my >= wy + 6 and my < wy + 24:
+                    break
+                c = (mx - wx - 20) // SQ
+                r = (my - wy - 44) // SQ
+                if mx >= wx + 20 and my >= wy + 44 and c < 8 and r < 8:
+                    cursor_hide()
+                    _click(r * 8 + c)
+                    cursor_show(mx, my)
+            prev = b
+    cursor_hide()
+    return 0

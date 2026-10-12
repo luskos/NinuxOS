@@ -15,3 +15,5 @@ Npad.asmo     npad
 Doom.asmo     doom
 Sudoku.asmo   sudoku
 Auth.asmo     auth
+Solitaire.asmo solitaire
+Chess.asmo    chess

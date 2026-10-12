@@ -6,7 +6,7 @@ run and its output. It is the record of how each file of this project was made. 
 before v3.0.87 was committed. One file holds the whole conversation; a later export replaces it
 (the older ones stay in the history of git).
 
-`2026-10-11_v3.0.87_to_v3.1.41.zip` holds the two sessions that followed: the one in which v3.0.87
+`2026-10-11_v3.0.87_to_v3.1.42.zip` holds the two sessions that followed: the one in which v3.0.87
 was committed and the plan after it agreed (its replies kept being stopped, so the owner began anew),
 and the one in which the assembler of the project was written (v3.0.88) and seven more processors
 were given backs (v3.0.89) the full PyTon was laid over low PyTon (v3.0.90) objects were made to come later (v3.0.91), and the owner's idea of Trainman, the conductor of memory, was talked
@@ -124,6 +124,7 @@ In short, in the order it happened:
 91. v3.0.84: the text for FASM tried with flat assembler 1.73.35: the x86 seed starts from it, two Windows programs run and print the same, four objects assemble; of the five texts only MASM is left unproved
 92. v3.0.85: more kinds of the same processors: the seed on MIPS little-endian, MIPS64 (both ends), ARM of 32 bits (Cortex-A15) and a second AVR chip (ATmega1280) - seventeen targets start in QEMU
 93. v3.0.86: the seed on PowerPC of 32 bits, SPARC and OpenRISC: twenty targets start in QEMU; the owner's idea of old phones and devices written down with what it takes
+149. v3.1.42: Solitaire (T35) and Chess against the machine (T34), their rules proved under real Python
 148. v3.1.41: Sudoku (T32) and the Authenticator (T110) on the desk; docs/OBZOR.md, the overview of the project
 147. v3.1.40: `chips picture`: 30 s or ESC, a live count, two pictures and the copy timed to the screen's own drawing (no tearing)
 146. v3.1.39: the wardrobe: suits that share a place (suit_wear; k_chips and k_rays at 0x96000); `chips picture` with ESC and its times; the Y520: 123.2 pictures a second on the chip against 33.8

@@ -178,6 +178,14 @@ b7c09646	apps/Bags.asmo	1	yes	Put in:
 5b693e71	apps/Bags.asmo	1	yes	Taken out. The object is still in the cabinet.
 3663635a	apps/Bags.asmo	1	yes	The lock is off: an ordinary bag again.
 8160c963	apps/Bags.asmo	1	yes	What goes in? PgUp / PgDn; ESC: nothing
+4dc952c1	apps/Chess.asmo	1	yes	Check - your king is attacked.
+f95715a8	apps/Chess.asmo	4	maybe	Chess
+de08c06f	apps/Chess.asmo	1	yes	Mate. The machine has won.
+2d276fc1	apps/Chess.asmo	1	yes	Mate. You have won.
+38a564b7	apps/Chess.asmo	1	yes	Stalemate: nobody can move, nobody wins.
+0712d297	apps/Chess.asmo	1	yes	The machine thinks ...
+97e98011	apps/Chess.asmo	1	yes	Your move (white).
+67d2b876	apps/Chess.asmo	1	yes	click a piece, then a marked square   N new   ESC
 e3abd1b6	apps/Chronos.asmo	1	maybe	Lap
 c94f4798	apps/Chronos.asmo	1	maybe	May
 e3de5ab0	apps/Chronos.asmo	2	maybe	Off
@@ -428,6 +436,9 @@ d1c7f745	apps/Socials.asmo	1	yes	Made: the object p_
 5debbc46	apps/Socials.asmo	1	yes	Tab: write. Enter in the message: make the parcel. ESC: close.
 40b05dac	apps/Socials.asmo	1	yes	charset:windows-1251\nlabel:parcel\ndata:a message (docs/PROTOCOLS.md)
 99ee57f8	apps/Socials.asmo	1	yes	you are  
+398c5cb4	apps/Solitaire.asmo	1	yes	All 52 are up.
+5585cb11	apps/Solitaire.asmo	4	maybe	Solitaire
+878d6d04	apps/Solitaire.asmo	1	yes	click a card, then where it goes; again: up to its suit   N new   ESC
 5d603318	apps/Stranger.asmo	2	maybe	Stranger
 10933aad	apps/Stranger.asmo	1	log	[stranger] asking the system to switch the machine off
 2c8ce0a8	apps/Stranger.asmo	1	log	[stranger] still here: it was refused

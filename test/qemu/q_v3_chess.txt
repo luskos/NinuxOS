@@ -1,0 +1,22 @@
+# q_v3_chess.txt - v3.1.42: Chess on the desk (T34); the icon stood at 352 330 when this was written
+qemu -smp 2 -m 2G -cpu max
+waitlog [chain] the system started 90
+wait 5
+moveto 352 330
+click
+wait 6
+moveto 538 489
+click
+wait 2
+snap c_01_chosen
+moveto 538 385
+click
+wait 20
+snap c_02_answered
+moveto 590 541
+click
+wait 2
+moveto 434 385
+click
+wait 20
+snap c_03_second

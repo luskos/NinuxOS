@@ -1,0 +1,346 @@
+# Solitaire.asmo - Solitaire, the game called Klondike (NinuxOS v3.1.42; T35 of the owner's list).
+#
+# Seven piles, the top card of each face up; the rest of the pack lies face down at the upper left and is
+# turned one card at a time. On a pile a card goes on one that is one higher and of the other colour; a King
+# goes on an empty pile. The four places at the upper right take each suit from the Ace up - all 52 there
+# and the game is won.
+# The mouse: click a card (with those lying on it) to take it, then click where it is to go. Clicking the
+# card in hand once more sends it up to its suit's place, if it fits. Click the pack to turn a card.
+# N: a new game. ESC closes.
+
+META = {"type": "icon", "label": "Solitaire", "kind": "app"}
+
+T = []          # the seven piles: lists of cards (0 .. 51: suit * 13 + rank; rank 0 is the Ace)
+UP = []         # how many cards of each pile lie face up
+STOCK = []
+WASTE = []
+F = []          # for each suit: how many cards its place holds
+selp = -1       # the pile in hand (7: the turned cards), -1: none
+seln = 0        # how many cards of it
+wx = 0
+wy = 0
+CW = 64
+CH = 88
+won = 0
+
+
+def _diamond(cx, cy, c):
+    i = 0
+    while i <= 6:
+        fill(cx - i, cy - 6 + i, i * 2 + 1, 1, c)
+        fill(cx - i, cy + 6 - i, i * 2 + 1, 1, c)
+        i = i + 1
+
+
+def _pip(cx, cy, s):
+    # the mark of a suit, about 14 dots across, its middle at cx, cy
+    if s == 1:
+        fill_round(cx - 7, cy - 6, 8, 8, 0xE0304A, 4)
+        fill_round(cx - 1, cy - 6, 8, 8, 0xE0304A, 4)
+        i = 0
+        while i <= 6:
+            fill(cx - 6 + i, cy + i, 13 - i * 2, 1, 0xE0304A)
+            i = i + 1
+    elif s == 2:
+        _diamond(cx, cy, 0xE0304A)
+    elif s == 0:
+        i = 0
+        while i <= 6:
+            fill(cx - i, cy - 7 + i, i * 2 + 1, 1, 0x1A1A24)
+            i = i + 1
+        fill_round(cx - 7, cy - 2, 8, 8, 0x1A1A24, 4)
+        fill_round(cx - 1, cy - 2, 8, 8, 0x1A1A24, 4)
+        fill(cx - 1, cy + 3, 3, 5, 0x1A1A24)
+    else:
+        fill_round(cx - 4, cy - 8, 8, 8, 0x1A1A24, 4)
+        fill_round(cx - 8, cy - 2, 8, 8, 0x1A1A24, 4)
+        fill_round(cx, cy - 2, 8, 8, 0x1A1A24, 4)
+        fill(cx - 1, cy, 3, 8, 0x1A1A24)
+
+
+def draw(x, y):
+    fill_round(x + 26, y + 10, 30, 42, 0x7B5CFF, 4)
+    fill_round(x + 38, y + 14, 30, 42, 0xF4F4FA, 4)
+    _pip(x + 53, y + 36, 1)
+    text(x + 13, y + 59, "Solitaire", 0x000000)
+    text(x + 12, y + 58, "Solitaire", 0xFFFFFF)
+
+
+def _name(r):
+    names = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"]
+    return names[r]
+
+
+def _red(c):
+    s = c // 13
+    if s == 1 or s == 2:
+        return 1
+    return 0
+
+
+def _face(x, y, c, lit):
+    if lit == 1:
+        fill_round(x - 3, y - 3, CW + 6, CH + 6, 0xFFB020, 6)
+    fill_round(x, y, CW, CH, 0x55556A, 5)
+    fill_round(x + 1, y + 1, CW - 2, CH - 2, 0xF4F4FA, 4)
+    ink = 0x1A1A24
+    if _red(c) == 1:
+        ink = 0xE0304A
+    text_big(x + 5, y + 2, _name(c % 13), ink, 1)
+    _pip(x + CW - 14, y + 12, c // 13)
+    _pip(x + CW // 2, y + CH // 2 + 8, c // 13)
+
+
+def _back(x, y):
+    fill_round(x, y, CW, CH, 0x55556A, 5)
+    fill_round(x + 1, y + 1, CW - 2, CH - 2, 0x7B5CFF, 4)
+    fill_round(x + 6, y + 6, CW - 12, CH - 12, 0x5B3FE0, 3)
+
+
+def _slot(x, y):
+    fill_round(x, y, CW, CH, 0x1F4D3A, 5)
+    fill_round(x + 2, y + 2, CW - 4, CH - 4, 0x14382A, 4)
+
+
+def _px(i):
+    return wx + 16 + i * 82
+
+
+def _ty(j, i):
+    # where card i of pile j begins, down the window
+    d = len(T[j]) - UP[j]
+    if i < d:
+        return wy + 150 + i * 8
+    return wy + 150 + d * 8 + (i - d) * 22
+
+
+def _all():
+    fill(wx + 8, wy + 36, 584, 436, 0x1B5E44)
+    if len(STOCK) > 0:
+        _back(_px(0), wy + 46)
+    else:
+        _slot(_px(0), wy + 46)
+    if len(WASTE) > 0:
+        lit = 0
+        if selp == 7:
+            lit = 1
+        _face(_px(1), wy + 46, WASTE[len(WASTE) - 1], lit)
+    else:
+        _slot(_px(1), wy + 46)
+    s = 0
+    while s < 4:
+        if F[s] > 0:
+            _face(_px(3 + s), wy + 46, s * 13 + F[s] - 1, 0)
+        else:
+            _slot(_px(3 + s), wy + 46)
+            _pip(_px(3 + s) + CW // 2, wy + 46 + CH // 2, s)
+        s = s + 1
+    j = 0
+    while j < 7:
+        n = len(T[j])
+        if n == 0:
+            _slot(_px(j), wy + 150)
+        i = 0
+        while i < n:
+            if i < n - UP[j]:
+                _back(_px(j), _ty(j, i))
+            else:
+                lit = 0
+                if selp == j and i >= n - seln:
+                    lit = 1
+                _face(_px(j), _ty(j, i), T[j][i], lit)
+            i = i + 1
+        j = j + 1
+    if won == 1:
+        fill_round(wx + 150, wy + 250, 300, 60, 0x0C0B16, 8)
+        text_big(wx + 196, wy + 262, "All 52 are up.", 0x00D6B4, 2)
+    text(wx + 16, wy + 452, "click a card, then where it goes; again: up to its suit   N new   ESC", 0xBFE6D2)
+
+
+def _new():
+    global selp, seln, won
+    while len(T) > 0:
+        T.pop()
+        UP.pop()
+    while len(STOCK) > 0:
+        STOCK.pop()
+    while len(WASTE) > 0:
+        WASTE.pop()
+    while len(F) > 0:
+        F.pop()
+    pack = []
+    c = 0
+    while c < 52:
+        pack.append(c)
+        c = c + 1
+    i = 51
+    while i > 0:
+        j = random(i + 1)
+        t = pack[i]
+        pack[i] = pack[j]
+        pack[j] = t
+        i = i - 1
+    at = 0
+    j = 0
+    while j < 7:
+        pile = []
+        i = 0
+        while i <= j:
+            pile.append(pack[at])
+            at = at + 1
+            i = i + 1
+        T.append(pile)
+        UP.append(1)
+        j = j + 1
+    while at < 52:
+        STOCK.append(pack[at])
+        at = at + 1
+    s = 0
+    while s < 4:
+        F.append(0)
+        s = s + 1
+    selp = -1
+    seln = 0
+    won = 0
+
+
+def _turn_up(j):
+    if len(T[j]) > 0 and UP[j] == 0:
+        UP[j] = 1
+
+
+def _to_suit():
+    # the one card in hand to its suit's place, if it is the next one there: 1 if it went
+    global won
+    if selp == 7:
+        c = WASTE[len(WASTE) - 1]
+    else:
+        c = T[selp][len(T[selp]) - 1]
+    if F[c // 13] != c % 13:
+        return 0
+    F[c // 13] = F[c // 13] + 1
+    if selp == 7:
+        WASTE.pop()
+    else:
+        T[selp].pop()
+        UP[selp] = UP[selp] - 1
+        _turn_up(selp)
+    if F[0] + F[1] + F[2] + F[3] == 52:
+        won = 1
+    return 1
+
+
+def _to_pile(j):
+    # the cards in hand onto pile j, if the lowest of them fits there: 1 if they went
+    if selp == 7:
+        m = WASTE[len(WASTE) - 1]
+    else:
+        m = T[selp][len(T[selp]) - seln]
+    n = len(T[j])
+    if n == 0:
+        if m % 13 != 12:
+            return 0
+    else:
+        t = T[j][n - 1]
+        if _red(t) == _red(m) or t % 13 != m % 13 + 1:
+            return 0
+    if selp == 7:
+        T[j].append(WASTE.pop())
+        UP[j] = UP[j] + 1
+    else:
+        src = T[selp]
+        first = len(src) - seln
+        i = first
+        while i < len(src):
+            T[j].append(src[i])
+            i = i + 1
+        i = 0
+        while i < seln:
+            src.pop()
+            i = i + 1
+        UP[j] = UP[j] + seln
+        UP[selp] = UP[selp] - seln
+        _turn_up(selp)
+    return 1
+
+
+def _click(mx, my):
+    global selp, seln
+    if my >= wy + 46 and my < wy + 46 + CH:
+        if mx >= _px(0) and mx < _px(0) + CW:           # the pack: turn a card, or lay the turned ones back
+            if len(STOCK) > 0:
+                WASTE.append(STOCK.pop())
+            else:
+                while len(WASTE) > 0:
+                    STOCK.append(WASTE.pop())
+            selp = -1
+        elif mx >= _px(1) and mx < _px(1) + CW:
+            if len(WASTE) > 0:
+                if selp == 7:
+                    _to_suit()
+                    selp = -1
+                else:
+                    selp = 7
+                    seln = 1
+        elif mx >= _px(3):
+            if selp >= 0 and seln == 1:
+                _to_suit()
+            selp = -1
+        return 0
+    j = 0
+    while j < 7:
+        if mx >= _px(j) and mx < _px(j) + CW and my >= wy + 150:
+            n = len(T[j])
+            if selp >= 0 and selp != j:
+                _to_pile(j)
+                selp = -1
+            elif selp == j:
+                if seln == 1:
+                    _to_suit()
+                selp = -1
+            elif n > 0:
+                k = -1
+                i = n - UP[j]
+                while i < n:
+                    if my >= _ty(j, i):
+                        k = i
+                    i = i + 1
+                if k >= 0 and my < _ty(j, n - 1) + CH:
+                    selp = j
+                    seln = n - k
+        j = j + 1
+    return 0
+
+
+def open(sw, sh):
+    global wx, wy
+    wx = (sw - 600) // 2
+    wy = (sh - 34 - 480) // 2
+    window(wx, wy, 600, 480, "Solitaire")
+    _new()
+    _all()
+    prev = 0
+    while True:
+        e = poll()
+        if e == 1:
+            k = key()
+            if k == 27:
+                break
+            if k == 110 or k == 78:
+                _new()
+                _all()
+        elif e == 2:
+            mx = mouse_x()
+            my = mouse_y()
+            cursor_show(mx, my)
+            b = mouse_buttons()
+            if b == 1 and prev == 0:
+                if mx >= wx + 574 and mx < wx + 592 and my >= wy + 6 and my < wy + 24:
+                    break
+                cursor_hide()
+                _click(mx, my)
+                _all()
+                cursor_show(mx, my)
+            prev = b
+    cursor_hide()
+    return 0

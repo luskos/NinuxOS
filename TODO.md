@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.1.41 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.1.42 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -741,6 +741,21 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.1.42** **The list, on: Solitaire (T35) and Chess against the machine (T34), both in PyTon, both with their rules proved under real Python.**
+**Solitaire** (`apps/Solitaire.asmo`; Klondike): seven piles, the pack turned a card at a time, the four places of
+the suits; click a card (with those on it), then where it goes; clicking the card in hand again sends it up to its
+suit; N a new game. The suits' marks are drawn from plain shapes (no pictures). *Proved*: `python
+test/try/solitaire_check.py` runs the program's own functions under real Python - 300 games of 600 random clicks:
+never a card lost or doubled, every face-up run in order (one lower, the other colour). *Seen in QEMU*: dealt, the
+pack turned, a card taken in hand, a wrong move refused. **Chess** (`apps/Chess.asmo`): the whole rules - every
+piece, check, castling both ways, taking in passing, a pawn made a queen, mate and stalemate said; you play white;
+the machine looks two moves ahead (its move and your best answer) and counts the pieces, a little more for the
+middle: a beginner. Click a piece (the squares it may go to are marked), then one of them. The pieces are letters
+on discs for now. *Proved*: `python test/try/chess_check.py` counts all games of 1 .. 4 moves from the start with
+the program's own functions - 20, 400, 8902, 197281 - and of 1 .. 3 from the position chess programs are checked by
+(castling, taking in passing, pawns before the last row): 48, 2039, 97862; all as they must be. *Seen in QEMU*:
+1. e4 e5 2. Bc4 Nc6 played against it. *Not seen on the Y520*: both (and Sudoku, Auth). The desk now holds 34
+icons in five columns - T114 (the desk put together by its user) and drawers for games begin to be wanted.
 - [ ] **v3.1.41** **The list, from the easiest on (the owner: "order them from the easiest to the hardest and grind them one by one, without stopping"): Sudoku (T32) and the Authenticator (T110). The overview of the whole project, docs/OBZOR.md.**
 **Sudoku** (`apps/Sudoku.asmo`, PyTon; on the desk): a new puzzle each time - a full grid shuffled (digits, rows in
 a band, columns in a stack, bands, stacks), then cells taken away one by one as long as the puzzle keeps ONE answer
@@ -1553,7 +1568,9 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.41):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.42):
+      34. *Solitaire and Chess on the desk (v3.1.42)*: open each. Solitaire: click the pack, click a card and then a pile; N.
+Chess: click a white piece, then a marked square; the machine answers in a second or two.
       33. *Sudoku and Auth on the desk (v3.1.41)*: open each from its icon. Sudoku: arrows, digits, N. Auth: A, a name, Enter, a
 secret from any service that offers an authenticator app, Enter - and set [ ] to the hours your clock is ahead of
 UTC (3 in Bulgaria in summer, 2 in winter); the digits must be the ones the phone shows.

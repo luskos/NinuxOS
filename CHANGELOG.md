@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.1.42** (12 October 2026)
+  - Two more programs on the desk, in PyTon: Solitaire (Klondike) and Chess against the machine (all the rules; it looks two moves ahead). Their rules are proved under real Python by test/try/solitaire_check.py and chess_check.py.
 - **v3.1.41** (12 October 2026)
   - Two new programs on the desk, in PyTon: Sudoku (a new one-answer puzzle each time) and the Authenticator (the six digits of TOTP, proved against RFC 6238). docs/OBZOR.md: the whole project file by file, in Bulgarian.
 - **v3.1.40** (12 October 2026)
