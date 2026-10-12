@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.1.49** (12 October 2026)
+  - `switches`: says which of the processor's guards (SMEP, SMAP, UMIP, WP, NX) it has and which are on - all were off; `switches on` turns SMEP, UMIP and WP on for this run. Seen in QEMU with the desk and programs running after it.
 - **v3.1.48** (12 October 2026)
   - `pyton/packed.py`: deflate unpacked, ZIP archives and PNG pictures read, BMP written - in PyTon, the same under real Python and compiled. The ground for PDF, office documents and most other formats.
 - **v3.1.47** (12 October 2026)

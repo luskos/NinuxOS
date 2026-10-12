@@ -1736,7 +1736,12 @@ cdf6c6ee	kernel/suits/Words.kasm	1	yes	\nIt is kept as the object `report` (view
 af2a8874	kernel/suits/Words.kasm	1	yes	    of that its cores:               
 ec8693a4	kernel/suits/Words.kasm	1	yes	  16 KB (fits the first cache): 
 276fd38d	kernel/suits/Words.kasm	1	yes	  16 MB (larger than the caches): 
+5b8b213b	kernel/suits/Words.kasm	1	yes	  NX    data is not carried out (the switch; pages not marked yet):
+e2d1eb49	kernel/suits/Words.kasm	1	yes	  SMAP  the kernel never touches a program's memory by mistake:
+f3fb5980	kernel/suits/Words.kasm	1	yes	  SMEP  the kernel never carries out a program's memory:       
 04351db8	kernel/suits/Words.kasm	1	yes	  THE LATCH DOES NOT HOLD THREE TIMES THE TICKS.\n
+fd660cdc	kernel/suits/Words.kasm	1	yes	  UMIP  a program cannot ask where the kernel's tables lie:    
+fe96123c	kernel/suits/Words.kasm	1	yes	  WP    the kernel cannot write a page marked not to be written:
 78304571	kernel/suits/Words.kasm	1	yes	  and carried out 
 ee4f3162	kernel/suits/Words.kasm	1	yes	  driven element by element:     
 838de460	kernel/suits/Words.kasm	1	yes	  made into machine code (
@@ -1766,10 +1771,12 @@ e838aafc	kernel/suits/Words.kasm	1	yes	 million cycles (
 db7392ec	kernel/suits/Words.kasm	1	yes	 million instructions\n
 ea2384af	kernel/suits/Words.kasm	1	yes	 million ticks a second\n
 4724b772	kernel/suits/Words.kasm	1	yes	 pictures of 320 x 200 dots in 5 seconds (
+1a190b18	kernel/suits/Words.kasm	1	yes	 this processor has none\n
 966ee9ed	kernel/suits/Words.kasm	1	yes	 times (watched, not acted on).\n
 e059135a	kernel/suits/Words.kasm	1	yes	 times since the start (about once a second).\nThe key the system is signed with: as it was. The processor's table of segments: found changed 
 2a43dd97	kernel/suits/Words.kasm	1	yes	 times; the last time at 
 29cdd9eb	kernel/suits/Words.kasm	1	yes	 words run; what they said, in bytes: 
+2b393213	kernel/suits/Words.kasm	1	yes	(`switches on` turns SMEP, UMIP and WP on until the next start.)\n
 d98881ec	kernel/suits/Words.kasm	1	yes	, 128 bits 
 9c140411	kernel/suits/Words.kasm	1	yes	, 256 bits 
 7310540a	kernel/suits/Words.kasm	1	yes	, 4 at once 
@@ -1792,6 +1799,7 @@ bb1c3ff5	kernel/suits/Words.kasm	1	yes	Reached into from above:
 4a3c2b9a	kernel/suits/Words.kasm	1	yes	Since the start, 
 349b5304	kernel/suits/Words.kasm	1	yes	THE CELLAR WAS REACHED AND THE MACHINE STILL RUNS - the floors do not hold.\n
 0400d599	kernel/suits/Words.kasm	1	yes	The floors are not made. `floors on` makes them (the cellar and floor 0: 6 MB at the top of the memory under 4 GB);\nthen start the desk and the programs, and `floors` says whether anything reached into them.\n
+6a81a434	kernel/suits/Words.kasm	1	yes	Turned on for this run, on the first core: what this processor has of SMEP and UMIP, and WP.\n
 7adc0716	kernel/suits/Words.kasm	1	yes	Vatman on this machine - each way worked for one second, on one core.\nA circuit, the full adder of five gates (inputs 12, 10 and 0):\n
 f5f52931	kernel/suits/Words.kasm	1	yes	a word at a time 
 177fcfbf	kernel/suits/Words.kasm	1	yes	autotest: no memory.\n

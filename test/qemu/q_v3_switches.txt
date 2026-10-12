@@ -1,0 +1,35 @@
+# q_v3_switches.txt - v3.1.49: `switches on` (SMEP, UMIP, WP), then the system used: words of the shell, the desk, a program (T70)
+qemu -smp 2 -m 2G -cpu max
+waitlog [chain] the system started 90
+wait 4
+esc
+wait 2
+type cls
+type switches
+type switches on
+wait 1
+snap w_01_on
+type cls
+type sentinel
+wait 3
+type vatman
+wait 14
+snap w_02_words
+type cls
+type shapes
+wait 8
+type desk desk2
+wait 6
+snap w_03_desk
+moveto 448 330
+click
+wait 8
+key 5
+wait 1
+snap w_04_program
+esc
+wait 2
+moveto 160 240
+click
+wait 10
+snap w_05_photon

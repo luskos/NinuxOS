@@ -207,6 +207,11 @@ shell_more:                             ; rbx = the word, r12 = what follows it
         call same_word_any_case
         test eax,eax
         jnz near chips_command
+        lea rsi,[rel switches_word]     ; v3.1.49 (T70)
+        mov rdi,rbx
+        call same_word_any_case
+        test eax,eax
+        jnz near switches_command
         lea rsi,[rel autotest_word]     ; v3.1.36 (T116)
         mov rdi,rbx
         call same_word_any_case
@@ -2292,6 +2297,20 @@ autotest_command_no:
         jmp near L_0b044
 autotest_word:
         db 'autotest', 0
+
+; ---- v3.1.49: `switches` - the processor's own guards, said and turned on (T70) ---------------------
+; The word itself is in the suit k_words (entry 6); here the suit is put on.
+switches_command:
+        mov edi,0x6
+        call suit_load
+        test eax,eax
+        jz short switches_command_no
+        jmp qword near [abs 0x8e050]
+switches_command_no:
+        add rsp,0x8
+        jmp near L_0b044
+switches_word:
+        db 'switches', 0
 
 ; ---- v3.1.09: the bar | between a name and its part ------------------------------------------------
 ; The owner: elsewhere a path is written with / in one place, \ in another, \\ or // in a third.

@@ -5,6 +5,7 @@
 ;       entry 0   `work`  - how much work was done and how much current it took (T94)
 ;       entry 1   (`chips` lived here; it is the suit k_chips since v3.1.34)
 ;       entry 4   `floors` - how the floors stand; `floors test` (T95)
+;       entry 6   `switches` - the processor's own guards: which it has, which are on; `switches on` (T70)
 ;       entry 5   `autotest` - the words of the system one after another, what they say kept in `report` (T116)
 ;       entry 3   `shapes` - three spheres joined smoothly, drawn by rays (T97)
 ;       entry 2   `vatman` - a circuit checked, driven, made into code; rows of memory (T93, T96)
@@ -27,6 +28,7 @@ dq entry_02
 dq entry_03
 dq entry_04
 dq entry_05
+dq entry_06
 [bits 64]
 
 ; ---- v3.1.06: `work` - how much work was done and how much current it took (T94) -------------------
@@ -2128,4 +2130,141 @@ auto_says_not_kept_2:
         db ' (2: the disk is not writable here; 3, 4: no room).', 10, 0
 auto_says_no_memory:
         db 'autotest: no memory.', 10, 0
+
+; ---- v3.1.49: `switches` - the processor's own guards (T70, the first step of the protection list) ------
+; A processor has switches that close whole families of ways in, each one bit:
+;   SMEP  the kernel never carries out memory that belongs to a program (a program cannot get its own
+;         code run with the kernel's rights by tricking the kernel into jumping there)
+;   SMAP  the kernel never reads or writes a program's memory by mistake
+;   UMIP  a program cannot ask where the kernel's tables lie
+;   WP    the kernel itself cannot write a page that is marked not to be written
+;   NX    memory that holds data cannot be carried out (wants every page of data marked: T69)
+; `switches` says which of them this processor has and which are on. `switches on` turns on, for this run
+; and on the core programs run on (the first; `cores all` is not covered yet): SMEP, UMIP and WP - the three
+; that ask nothing of the rest of the system. SMAP is not turned on: the system's calls read what programs
+; hand them all the time, and each such place must first say so (T71 walks through them). If something of
+; the system itself breaks one of the three, the machine says so at once (the red screen) - that is the
+; test; a restart puts everything back.
+entry_06:                               ; r12 = what follows the word
+        add rsp,0x8
+        mov al,[r12]
+        or al,0x20
+        mov [rel sw_asked],al
+        mov eax,0x7
+        xor ecx,ecx
+        cpuid
+        mov [rel sw_b],ebx
+        mov [rel sw_c],ecx
+        mov eax,0x80000001
+        cpuid
+        mov [rel sw_d],edx
+        cmp byte [rel sw_asked],'o'
+        jne near sw_say
+        mov rax,cr0                     ; WP: bit 16
+        or eax,0x10000
+        mov cr0,rax
+        mov rax,cr4
+        test dword [rel sw_b],0x80      ; SMEP: bit 20, if the processor has it
+        jz short sw_no_smep
+        or eax,0x100000
+sw_no_smep:
+        test dword [rel sw_c],0x4       ; UMIP: bit 11
+        jz short sw_no_umip
+        or eax,0x800
+sw_no_umip:
+        mov cr4,rax
+        lea rdi,[rel sw_says_on]
+        call api_print
+sw_say:
+        mov rax,cr4
+        mov [rel sw_cr4],rax
+        mov rax,cr0
+        mov [rel sw_cr0],rax
+        mov ecx,0xc0000080
+        rdmsr
+        mov [rel sw_efer],rax
+        lea rdi,[rel sw_says_smep]
+        mov eax,[rel sw_b]
+        shr eax,7
+        mov edx,[rel sw_cr4]
+        shr edx,20
+        call sw_line
+        lea rdi,[rel sw_says_smap]
+        mov eax,[rel sw_b]
+        shr eax,20
+        mov edx,[rel sw_cr4]
+        shr edx,21
+        call sw_line
+        lea rdi,[rel sw_says_umip]
+        mov eax,[rel sw_c]
+        shr eax,2
+        mov edx,[rel sw_cr4]
+        shr edx,11
+        call sw_line
+        lea rdi,[rel sw_says_wp]
+        mov eax,0x1
+        mov edx,[rel sw_cr0]
+        shr edx,16
+        call sw_line
+        lea rdi,[rel sw_says_nx]
+        mov eax,[rel sw_d]
+        shr eax,20
+        mov edx,[rel sw_efer]
+        shr edx,11
+        call sw_line
+        lea rdi,[rel sw_says_how]
+        call api_print
+        jmp near L_0b044
+
+sw_line:                                ; rdi = its name; eax bit 0: the processor has it; edx bit 0: it is on
+        push rax
+        push rdx
+        call api_print
+        pop rdx
+        pop rax
+        lea rdi,[rel sw_says_none]
+        test eax,0x1
+        jz short sw_line_say
+        lea rdi,[rel sw_says_off]
+        test edx,0x1
+        jz short sw_line_say
+        lea rdi,[rel sw_says_is_on]
+sw_line_say:
+        jmp near api_print
+
+        align 8, db 0
+sw_cr4:
+        dq 0
+sw_cr0:
+        dq 0
+sw_efer:
+        dq 0
+sw_b:
+        dd 0
+sw_c:
+        dd 0
+sw_d:
+        dd 0
+sw_asked:
+        db 0
+sw_says_on:
+        db 'Turned on for this run, on the first core: what this processor has of SMEP and UMIP, and WP.', 10, 0
+sw_says_smep:
+        db '  SMEP  the kernel never carries out a program', 39, 's memory:       ', 0
+sw_says_smap:
+        db '  SMAP  the kernel never touches a program', 39, 's memory by mistake:', 0
+sw_says_umip:
+        db '  UMIP  a program cannot ask where the kernel', 39, 's tables lie:    ', 0
+sw_says_wp:
+        db '  WP    the kernel cannot write a page marked not to be written:', 0
+sw_says_nx:
+        db '  NX    data is not carried out (the switch; pages not marked yet):', 0
+sw_says_none:
+        db ' this processor has none', 10, 0
+sw_says_off:
+        db ' off', 10, 0
+sw_says_is_on:
+        db ' ON', 10, 0
+sw_says_how:
+        db '(`switches on` turns SMEP, UMIP and WP on until the next start.)', 10, 0
 

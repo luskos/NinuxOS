@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.1.48 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.1.49 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -762,6 +762,21 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.1.49** **Protection begun (the owner: "go on with the protection"): `switches` - the processor's own guards said and turned on (T70).**
+A processor has switches that close whole families of ways in, each one bit. The word `switches` (k_words, entry 6)
+says which of them this processor has and which are on: SMEP (the kernel never carries out memory that belongs to
+a program), SMAP (never reads or writes a program's memory by mistake), UMIP (a program cannot ask where the
+kernel's tables lie), WP (the kernel itself cannot write a page marked not to be written), NX (data is not carried
+out). **Found by it: all five were off - also WP, which every system turns on.** `switches on` turns on, for this
+run and on the first core (where programs run unless `cores all`): SMEP, UMIP and WP - the three that ask nothing
+of the rest of the system. *Seen in QEMU* (a processor with all of them; test/qemu/q_v3_switches.txt): after
+`switches on` - SMEP ON, UMIP ON, WP ON - `sentinel`, `vatman` (which makes machine code and runs it), `shapes`, the
+desk, a program in a window written into: all as before, no stop. **Not made, and why**: SMAP - the system's calls
+read what programs hand them all the time, and each such place must first say so (that walk is T71); NX - the
+switch alone does nothing until every page of data is marked (T69); the other cores; *on at every start* - the
+Y520 has not run with them yet, and a system that stops at its start cannot be tried at all: when the owner has
+seen `switches on` and then the desk and the programs work on the Y520, the next version turns them on at the
+start. Until then this is a guard that must be put on by hand - said plainly.
 - [ ] **v3.1.48** **Formats: the ground under most of them - deflate unpacked, ZIP archives and PNG pictures read, BMP written, in PyTon (T54; the first step to T53).**
 Most of the formats in use are something simple squeezed by one method, "deflate": ZIP, PNG, the streams inside
 PDF, .docx / .xlsx / .odt (ZIP archives of XML - and XML is read already, pyton/formats.py), gzip. So that method
@@ -1675,7 +1690,10 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.48):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.49):
+      38. *`switches` on the Y520 (v3.1.49)*: `switches` (photograph it: which the processor has), then `switches on`, then use
+the system as usual - `vatman`, `chips picture`, the desk, a program or two. If everything works, say so: the next
+version turns them on at every start. If a red screen comes: photograph it; a restart puts everything back.
       37. *A notice (v3.1.46)*: open Base, type a new name and its columns - "Base: the table ... was made" must stand at the
 upper right of the desk for five seconds. On the laptop itself: is the battery's per cent in the bar, left of the
 clock?

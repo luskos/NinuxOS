@@ -1736,7 +1736,12 @@ cdf6c6ee	\nIt is kept as the object `report` (view report). On the stick the sys
 af2a8874	    of that its cores:               	
 ec8693a4	  16 KB (fits the first cache): 	
 276fd38d	  16 MB (larger than the caches): 	
+5b8b213b	  NX    data is not carried out (the switch; pages not marked yet):	
+e2d1eb49	  SMAP  the kernel never touches a program's memory by mistake:	
+f3fb5980	  SMEP  the kernel never carries out a program's memory:       	
 04351db8	  THE LATCH DOES NOT HOLD THREE TIMES THE TICKS.\n	
+fd660cdc	  UMIP  a program cannot ask where the kernel's tables lie:    	
+fe96123c	  WP    the kernel cannot write a page marked not to be written:	
 78304571	  and carried out 	
 ee4f3162	  driven element by element:     	
 838de460	  made into machine code (	
@@ -1766,10 +1771,12 @@ e838aafc	 million cycles (
 db7392ec	 million instructions\n	
 ea2384af	 million ticks a second\n	
 4724b772	 pictures of 320 x 200 dots in 5 seconds (	
+1a190b18	 this processor has none\n	
 966ee9ed	 times (watched, not acted on).\n	
 e059135a	 times since the start (about once a second).\nThe key the system is signed with: as it was. The processor's table of segments: found changed 	
 2a43dd97	 times; the last time at 	
 29cdd9eb	 words run; what they said, in bytes: 	
+2b393213	(`switches on` turns SMEP, UMIP and WP on until the next start.)\n	
 d98881ec	, 128 bits 	
 9c140411	, 256 bits 	
 7310540a	, 4 at once 	
@@ -1792,6 +1799,7 @@ bb1c3ff5	Reached into from above:
 4a3c2b9a	Since the start, 	
 349b5304	THE CELLAR WAS REACHED AND THE MACHINE STILL RUNS - the floors do not hold.\n	
 0400d599	The floors are not made. `floors on` makes them (the cellar and floor 0: 6 MB at the top of the memory under 4 GB);\nthen start the desk and the programs, and `floors` says whether anything reached into them.\n	
+6a81a434	Turned on for this run, on the first core: what this processor has of SMEP and UMIP, and WP.\n	
 7adc0716	Vatman on this machine - each way worked for one second, on one core.\nA circuit, the full adder of five gates (inputs 12, 10 and 0):\n	
 f5f52931	a word at a time 	
 177fcfbf	autotest: no memory.\n	
