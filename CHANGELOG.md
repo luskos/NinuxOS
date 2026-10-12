@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.1.45** (12 October 2026)
+  - Base on the desk: tables kept as objects of the cabinet - made, filled, changed, sorted, deleted from; the first program on pyton/tables.py. T117 (paging; a pager for Vatman) written down.
 - **v3.1.44** (12 October 2026)
   - `pyton/tables.py`: tables for PyTon programs - add, get, set, delete, find, where, sort, and the whole table as one text kept as an object of the cabinet. Runs the same under real Python and compiled (pyton/test.py).
 - **v3.1.43** (12 October 2026)

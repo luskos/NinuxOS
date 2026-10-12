@@ -1,0 +1,322 @@
+# Base.asmo - Base: tables kept in the cabinet, looked at and changed (NinuxOS v3.1.45; T108).
+#
+# The first program on pyton/tables.py. A table is one text object of the cabinet; Base opens it by its
+# name, or makes it: type a name; if there is no such table, type the names of its columns, a space between.
+# In the table: up / down a row, left / right a column, A a new row (a value for each column, Enter after
+# each), E or Enter change the value under the mark, D delete the row, S sort by the column of the mark
+# (again: the other way), O another table, ESC closes. Every change is written to the cabinet at once.
+# A value typed as a whole number is kept as a number, anything else as a text; nothing typed is "no value".
+
+from tables import table_new, table_add, table_get, table_set, table_del, table_sort, table_count, table_columns, table_text, table_from
+
+META = {"type": "icon", "label": "Base", "kind": "app"}
+
+TB = []         # the table in hand (a list of one, so that functions may change it)
+VIEW = []       # the rows as they are shown
+name = ""
+row = 0
+col = 1
+top = 0
+mode = 0        # 0 the name is asked, 1 the columns are asked, 2 the table, 3 a value is typed, 4 a new row is typed
+line = ""
+NEW = []        # the values of the row being typed
+sortcol = ""
+sortdown = 0
+wx = 0
+wy = 0
+ROWS = 14
+note = ""
+
+
+def draw(x, y):
+    fill_round(x + 24, y + 8, 48, 48, 0x1C1A32, 6)
+    fill(x + 28, y + 12, 40, 9, 0x7B5CFF)
+    i = 0
+    while i < 3:
+        fill(x + 28, y + 24 + i * 10, 12, 7, 0x00D6B4)
+        fill(x + 42, y + 24 + i * 10, 26, 7, 0x33305A)
+        i = i + 1
+    text(x + 33, y + 59, "Base", 0x000000)
+    text(x + 32, y + 58, "Base", 0xFFFFFF)
+
+
+def _value(s):
+    # what was typed, as a value: nothing, a whole number or a text
+    if len(s) == 0:
+        return None
+    digits = 1
+    i = 0
+    while i < len(s):
+        c = ord(s[i])
+        if c < 48 or c > 57:
+            if not (i == 0 and c == 45 and len(s) > 1):
+                digits = 0
+        i = i + 1
+    if digits == 1:
+        return int(s)
+    return s
+
+
+def _shown(v):
+    if v is None:
+        return "-"
+    if v is True:
+        return "yes"
+    if v is False:
+        return "no"
+    return str(v)
+
+
+def _words(s):
+    out = []
+    w = ""
+    for ch in s:
+        if ch == " ":
+            if len(w) > 0:
+                out.append(w)
+            w = ""
+        else:
+            w = w + ch
+    if len(w) > 0:
+        out.append(w)
+    return out
+
+
+def _keep():
+    save_text(name, table_text(TB[0]))
+
+
+def _rows():
+    while len(VIEW) > 0:
+        VIEW.pop()
+    if sortcol == "":
+        src = TB[0]["rows"]
+    else:
+        src = table_sort(TB[0], sortcol, sortdown == 1)
+    for r in src:
+        VIEW.append(r)
+
+
+def _table():
+    fill(wx + 12, wy + 40, 616, 330, 0x0C0B16)
+    if mode < 2:
+        text(wx + 24, wy + 60, "Base keeps tables as objects of the cabinet.", 0xC9CEDE)
+        if mode == 0:
+            text(wx + 24, wy + 84, "The name of a table (a new name makes a new table):", 0xECECF5)
+        else:
+            text(wx + 24, wy + 84, "There is no table `" + name + "` yet. The names of its columns,", 0xECECF5)
+            text(wx + 24, wy + 102, "a space between (for example: name phone town):", 0xECECF5)
+        return 0
+    cols = table_columns(TB[0])
+    n = len(cols)
+    wide = 600 // n
+    letters = wide // 8 - 1
+    fill(wx + 16, wy + 44, 608, 20, 0x262440)
+    i = 0
+    while i < n:
+        c = cols[i]
+        if c == sortcol:
+            if sortdown == 1:
+                c = c + " v"
+            else:
+                c = c + " ^"
+        text(wx + 20 + i * wide, wy + 46, c[0:letters], 0x7B5CFF)
+        i = i + 1
+    k = 0
+    while k < ROWS and top + k < len(VIEW):
+        r = VIEW[top + k]
+        y = wy + 68 + k * 21
+        if top + k == row:
+            fill(wx + 16, y - 2, 608, 20, 0x1C1A32)
+            fill(wx + 16 + col * wide, y - 2, wide, 20, 0x7B5CFF)
+        i = 0
+        while i < n:
+            ink = 0xECECF5
+            if i == 0:
+                ink = 0x7A8794
+            s = _shown(r[cols[i]])
+            text(wx + 20 + i * wide, y, s[0:letters], ink)
+            i = i + 1
+        k = k + 1
+    if len(VIEW) == 0:
+        text(wx + 24, wy + 80, "No rows yet. A: add one.", 0xC9CEDE)
+    return 0
+
+
+def _bar():
+    fill(wx + 12, wy + 374, 616, 62, 0x0C0B16)
+    if mode == 0 or mode == 1:
+        text(wx + 20, wy + 378, line + "_", 0xFFB020)
+        text(wx + 20, wy + 414, "Enter: go on   ESC closes", 0x7A8794)
+    elif mode == 3:
+        text(wx + 20, wy + 378, table_columns(TB[0])[col] + " = " + line + "_", 0xFFB020)
+        text(wx + 20, wy + 414, "Enter: keep   ESC: leave as it was", 0x7A8794)
+    elif mode == 4:
+        text(wx + 20, wy + 378, "new row - " + table_columns(TB[0])[len(NEW) + 1] + " = " + line + "_", 0xFFB020)
+        text(wx + 20, wy + 414, "Enter: the next column   ESC: no new row", 0x7A8794)
+    else:
+        text(wx + 20, wy + 378, "table `" + name + "`: " + str(table_count(TB[0])) + " rows   " + note, 0xC9CEDE)
+        text(wx + 20, wy + 396, "A add  E change  D delete  S sort by this column  O another table", 0x7A8794)
+        text(wx + 20, wy + 414, "arrows move   ESC closes", 0x7A8794)
+
+
+def _see():
+    # the marked row kept in sight
+    global top, row
+    if row >= len(VIEW):
+        row = len(VIEW) - 1
+    if row < 0:
+        row = 0
+    if row < top:
+        top = row
+    if row >= top + ROWS:
+        top = row - ROWS + 1
+
+
+def _open_table():
+    global mode, row, col, top, sortcol, note
+    while len(TB) > 0:
+        TB.pop()
+    note = ""
+    if meta_of(name, "type") == "text":
+        try:
+            TB.append(table_from(load_text(name)))
+        except ValueError as err:
+            note = "`" + name + "` is a text, but not a table"
+            return 0
+        mode = 2
+    else:
+        mode = 1
+        return 0
+    row = 0
+    col = 1
+    top = 0
+    sortcol = ""
+    _rows()
+    return 1
+
+
+def _press(k):
+    global mode, line, name, row, col, sortcol, sortdown, note
+    if mode == 0 or mode == 1 or mode == 3 or mode == 4:
+        if k == 8:
+            if len(line) > 0:
+                line = line[0:len(line) - 1]
+        elif k == 10 or k == 13:
+            if mode == 0 and len(line) > 0:
+                name = line
+                line = ""
+                _open_table()
+            elif mode == 1:
+                cols = _words(line)
+                if len(cols) > 0 and len(cols) <= 6:
+                    while len(TB) > 0:
+                        TB.pop()
+                    TB.append(table_new(cols))
+                    _keep()
+                    line = ""
+                    mode = 2
+                    row = 0
+                    col = 1
+                    sortcol = ""
+                    _rows()
+            elif mode == 3:
+                if len(VIEW) > 0:
+                    table_set(TB[0], VIEW[row]["id"], table_columns(TB[0])[col], _value(line))
+                    _keep()
+                line = ""
+                mode = 2
+                _rows()
+            elif mode == 4:
+                NEW.append(_value(line))
+                line = ""
+                cols = table_columns(TB[0])
+                if len(NEW) == len(cols) - 1:
+                    r = {}
+                    i = 0
+                    while i < len(NEW):
+                        r[cols[i + 1]] = NEW[i]
+                        i = i + 1
+                    table_add(TB[0], r)
+                    _keep()
+                    mode = 2
+                    _rows()
+                    row = len(VIEW) - 1
+        elif k >= 32 and k < 127 and len(line) < 60:
+            line = line + chr(k)
+    else:
+        cols = table_columns(TB[0])
+        if k == 0x80:
+            row = row - 1
+        elif k == 0x81:
+            row = row + 1
+        elif k == 0x82 and col > 1:
+            col = col - 1
+        elif k == 0x83 and col + 1 < len(cols):
+            col = col + 1
+        elif k == 97 or k == 65:
+            while len(NEW) > 0:
+                NEW.pop()
+            line = ""
+            mode = 4
+        elif (k == 101 or k == 69 or k == 10 or k == 13) and len(VIEW) > 0:
+            v = VIEW[row][cols[col]]
+            line = ""
+            if v is not None:
+                line = _shown(v)
+            mode = 3
+        elif (k == 100 or k == 68) and len(VIEW) > 0:
+            table_del(TB[0], VIEW[row]["id"])
+            _keep()
+            _rows()
+        elif k == 115 or k == 83:
+            if sortcol == cols[col]:
+                sortdown = 1 - sortdown
+            else:
+                sortcol = cols[col]
+                sortdown = 0
+            _rows()
+        elif k == 111 or k == 79:
+            mode = 0
+            line = ""
+    _see()
+    _table()
+    _bar()
+
+
+def open(sw, sh):
+    global wx, wy, mode, line, note
+    wx = (sw - 640) // 2
+    wy = (sh - 34 - 446) // 2
+    window(wx, wy, 640, 446, "Base")
+    mode = 0
+    line = ""
+    note = ""
+    _table()
+    _bar()
+    prev = 0
+    while True:
+        e = poll()
+        if e == 1:
+            k = key()
+            if k == 27:
+                if mode == 3 or mode == 4:
+                    mode = 2
+                    line = ""
+                    _table()
+                    _bar()
+                else:
+                    break
+            else:
+                _press(k)
+        elif e == 2:
+            mx = mouse_x()
+            my = mouse_y()
+            cursor_show(mx, my)
+            b = mouse_buttons()
+            if b == 1 and prev == 0:
+                if mx >= wx + 614 and mx < wx + 632 and my >= wy + 6 and my < wy + 24:
+                    break
+            prev = b
+    cursor_hide()
+    return 0

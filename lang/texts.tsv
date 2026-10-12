@@ -178,6 +178,21 @@ b7c09646	apps/Bags.asmo	1	yes	Put in:
 5b693e71	apps/Bags.asmo	1	yes	Taken out. The object is still in the cabinet.
 3663635a	apps/Bags.asmo	1	yes	The lock is off: an ordinary bag again.
 8160c963	apps/Bags.asmo	1	yes	What goes in? PgUp / PgDn; ESC: nothing
+228eb69e	apps/Base.asmo	1	yes	A add  E change  D delete  S sort by this column  O another table
+077fe9c5	apps/Base.asmo	4	maybe	Base
+4047b570	apps/Base.asmo	1	yes	Base keeps tables as objects of the cabinet.
+1fe280eb	apps/Base.asmo	1	yes	Enter: go on   ESC closes
+e75c4034	apps/Base.asmo	1	yes	Enter: keep   ESC: leave as it was
+35f4cb9f	apps/Base.asmo	1	yes	Enter: the next column   ESC: no new row
+424d9bc1	apps/Base.asmo	1	yes	No rows yet. A: add one.
+8942c420	apps/Base.asmo	1	yes	The name of a table (a new name makes a new table):
+1a580fe2	apps/Base.asmo	1	yes	There is no table `
+afda83eb	apps/Base.asmo	1	yes	` is a text, but not a table
+46b96ef0	apps/Base.asmo	1	yes	` yet. The names of its columns,
+edbfc2bf	apps/Base.asmo	1	yes	a space between (for example: name phone town):
+ea235f73	apps/Base.asmo	1	yes	arrows move   ESC closes
+7a417c1f	apps/Base.asmo	1	yes	new row - 
+2beabec4	apps/Base.asmo	1	yes	table `
 4dc952c1	apps/Chess.asmo	1	yes	Check - your king is attacked.
 f95715a8	apps/Chess.asmo	4	maybe	Chess
 de08c06f	apps/Chess.asmo	1	yes	Mate. The machine has won.

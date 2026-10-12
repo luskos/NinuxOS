@@ -18,3 +18,4 @@ Auth.asmo     auth
 Solitaire.asmo solitaire
 Chess.asmo    chess
 QR.asmo       qr
+Base.asmo     base

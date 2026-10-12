@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.1.44 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.1.45 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -362,6 +362,27 @@ the formats and the rest we shall think of later." So these three stand before t
   [v3.1.36: made - the word `autotest`, the object `report`, tools/report.py; seen in QEMU. Left: seen on the Y520
   from the stick; more words in the list as they are written; words that draw (shapes, the desk) cannot be read
   this way - a picture of the screen kept as an object would be the way for those.]
+- [ ] **T117. Paging, and a pager for Vatman (the owner, 12 October 2026)** - "does it make sense to do paging, to set
+  room aside - it plays the part of more RAM ... and in that sense a pager version of Vatman, to reckon on the disk
+  as well? Is that possible, by analogy?" [Claude, the answer given: **as "more RAM" - not now; as "rows that live
+  on the disk" - yes, and it is the same thing as T105.** (1) The plain use of paging in other systems is to pretend
+  there is more memory than there is: what does not fit is written to the disk and brought back when touched. This
+  system uses some 15 MB of the Y520's 16 GB; nothing here is short of memory, and a disk is 10 to 100 times slower
+  than memory - so as a spare tank it would only cost. (2) What it is good for here is the other half of the idea:
+  **memory that is really a piece of the disk**. A bank of Trainman whose pages are not in memory until they are
+  touched: the processor stops at the first touch (a page fault), the kernel reads that page from the disk, lets
+  the program go on; a page written to is marked and goes back to the disk later. Then a row of Vatman may be
+  larger than the memory, and - more useful - **it is still there after the power was off**: a table, an index, a
+  world of blocks that is simply "there" as memory, with no loading and no saving. (3) It is possible by what the
+  system has: page tables of its own for a piece of memory are made already (the floors, T95), the place where a
+  fault arrives is in the kernel's hands (`floor_fault`), the cabinet reads and writes sectors. What is missing:
+  the fault answered by *bringing the page* instead of reporting; a list of which pages are in and which were
+  written; a rule for what goes out when memory is full; and a fast disk under it - NVMe for the Y520's SSD (the
+  system reads SATA and USB). (4) What to expect: an SSD gives 0.5 to 3 GB a second against memory's 4 to 37 in
+  our own measure, and every write wears it - so the pager is for rows that are *large* or *must last*, worked a
+  piece at a time, never for what is reckoned again and again in a loop. Steps: a bank "on the disk" in the seed's
+  Trainman first (QEMU, one machine); then in the kernel beside the floors; then Vatman's rows through it. Not
+  begun. Joins T105.]
 
 
 ### A. The desk
@@ -741,6 +762,16 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.1.45** **Base: the first program on the tables (T108). T117 written down - the owner's question on paging, and a pager for Vatman.**
+`apps/Base.asmo` (PyTon; on the desk): tables kept as objects of the cabinet, looked at and changed. Type a name:
+the table is opened, or - a new name - made from the names of its columns. Arrows move a mark over the cells; A a
+new row (a value for each column), E or Enter change the value under the mark, D delete the row, S sort by the
+mark's column (again: the other way; a number sorts as a number), O another table. Every change is written to the
+cabinet at once, as one text object (`pyton/tables.py`). A whole number typed is kept a number, anything else a
+text, nothing typed is "no value". *Seen in QEMU*: the table `people` made with three columns, three rows typed
+(one with no town), sorted by age - 9, 34, 51 -, a value changed, a row deleted, the program closed, opened again:
+the two rows left were there. It is also the first program compiled with a library of PyTon and with try / except
+in it. **T117 (the owner, new)**: paging, and a pager for Vatman - in section P, with the answer given.
 - [ ] **v3.1.44** **The list, on: tables - the system's own small database, a library of PyTon (T108, the first kind).**
 `pyton/tables.py`: `from tables import table_new, table_add, table_find ...` - a table is a value of PyTon, its rows
 dicts, and the whole table is one text, so it is kept as one object of the cabinet (`save_text(name,
@@ -1598,7 +1629,9 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.44):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.45):
+      36. *Base (v3.1.45)*: open Base, type a name, then the columns (for example: name town age), then A and a value for each
+column a few times; S sorts by the column under the mark; close it and open it again - the table must be there.
       35. *QR (v3.1.43)*: open QR on the desk, type a line, Enter, and point a phone's camera at the square: it must read the
 line back. (Or try the phone first on docs/pictures/qr_check.png on the other machine.)
       34. *Solitaire and Chess on the desk (v3.1.42)*: open each. Solitaire: click the pack, click a card and then a pile; N.

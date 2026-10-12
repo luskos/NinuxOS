@@ -178,6 +178,21 @@ b7c09646	Put in:
 5b693e71	Taken out. The object is still in the cabinet.	
 3663635a	The lock is off: an ordinary bag again.	
 8160c963	What goes in? PgUp / PgDn; ESC: nothing	
+228eb69e	A add  E change  D delete  S sort by this column  O another table	
+077fe9c5	Base	
+4047b570	Base keeps tables as objects of the cabinet.	
+1fe280eb	Enter: go on   ESC closes	
+e75c4034	Enter: keep   ESC: leave as it was	
+35f4cb9f	Enter: the next column   ESC: no new row	
+424d9bc1	No rows yet. A: add one.	
+8942c420	The name of a table (a new name makes a new table):	
+1a580fe2	There is no table `	
+afda83eb	` is a text, but not a table	
+46b96ef0	` yet. The names of its columns,	
+edbfc2bf	a space between (for example: name phone town):	
+ea235f73	arrows move   ESC closes	
+7a417c1f	new row - 	
+2beabec4	table `	
 4dc952c1	Check - your king is attacked.	
 f95715a8	Chess	
 de08c06f	Mate. The machine has won.	

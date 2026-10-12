@@ -1,0 +1,56 @@
+# q_v3_base.txt - v3.1.45: Base on the desk (T108); the icon stood at 352 330 when this was written
+qemu -smp 2 -m 2G -cpu max
+waitlog [chain] the system started 90
+wait 5
+moveto 352 330
+click
+wait 6
+text people
+enter
+wait 1
+snap b_01_columns
+text name town age
+enter
+wait 1
+key a
+text Maria
+enter
+text Sofia
+enter
+text 34
+enter
+key a
+text Ivan
+enter
+text Plovdiv
+enter
+text 9
+enter
+key a
+text Elena
+enter
+enter
+text 51
+enter
+wait 1
+snap b_02_rows
+key right
+key right
+key s
+wait 1
+snap b_03_sorted
+key e
+text 10
+enter
+key d
+wait 1
+snap b_04_changed
+esc
+wait 2
+moveto 352 330
+click
+wait 6
+text people
+enter
+wait 2
+snap b_05_again
