@@ -1,0 +1,108 @@
+
+[ninux] NinuxOS v3.1.24 kernel started
+[ninux] relocated desktop: 10 places
+[ninux] relocated net: 105 places
+[ninux] relocated studio: 40 places
+[ninux] relocated calc: 32 places
+[ninux] relocated chronos: 224 places
+[ninux] relocated greet: 16 places
+[ninux] relocated paint: 150 places
+[ninux] relocated notepad: 23 places
+[ninux] relocated console: 19 places
+[ninux] relocated interfacer: 73 places
+[ninux] relocated device: 28 places
+[ninux] relocated nest: 49 places
+[ninux] relocated mail: 31 places
+[ninux] relocated pynamp: 19 places
+[ninux] relocated asmoncraft: 31 places
+[ninux] relocated search: 21 places
+[ninux] relocated projector: 21 places
+[ninux] relocated widgets: 26 places
+[ninux] relocated copycat: 20 places
+[ext] core 61968 bytes, extension 179640 bytes: SHA-256 ok
+[pci] 6 functions on the bus
+[acpi] power-off ready (FADT + \_S5_)
+[store] boot disk found: cabinet is writable in maintenance mode
+[room] loaded on first use: font
+[font] letters from the object 'font' (Latin + Cyrillic)
+[shield] 1/5 GDT with user segments + TSS
+[shield] 2/5 IDT gates 0x80 (API) and 0x81 (return)
+[shield] 3/5 trampolines and user stack
+[shield] 4/5 page tables: kernel below 1 MB is supervisor-only
+[shield] 5/5 self-test in ring 3
+[shield] hello from ring 3: the API works through int 0x80
+[shield] ON
+[smp] 2 of 2 cores running
+[ninux] video 1024x768
+[ninux] memory: 1013 MB usable
+[ninux] cabinet objects: 138
+[ninux] interrupts on (timer 100 Hz, PS/2 IRQ 1/12)
+[room] loaded on first use: sentinel
+[room] loaded on first use: ask
+[room] loaded on first use: keys
+[room] loaded on first use: phone
+[room] loaded on first use: context
+[room] loaded on first use: deskmenu
+[room] loaded on first use: start
+[room] loaded on first use: studiobar
+[room] loaded on first use: taskbar
+[room] loaded on first use: theme_day
+[room] loaded on first use: theme_night
+[room] loaded on first use: theme_ocean
+[room] loaded on first use: ico_power
+[room] loaded on first use: ico_shell
+[room] loaded on first use: ico_stone
+[room] loaded on first use: ico_heart
+[room] loaded on first use: icon_tasks
+[room] loaded on first use: ask
+[room] loaded on first use: bags
+[room] loaded on first use: calc
+[room] loaded on first use: chronos
+[room] loaded on first use: console
+[room] loaded on first use: device
+[room] loaded on first use: greet
+[room] loaded on first use: keys
+[room] loaded on first use: mail
+[room] loaded on first use: nest
+[room] loaded on first use: notepad
+[room] loaded on first use: paint
+[room] loaded on first use: phone
+[room] loaded on first use: projector
+[room] loaded on first use: pynamp
+[room] loaded on first use: search
+[room] loaded on first use: widgets
+[room] loaded on first use: icon_ask
+[room] loaded on first use: icon_bags
+[room] loaded on first use: icon_calc
+[room] loaded on first use: icon_chronos
+[room] loaded on first use: icon_console
+[room] loaded on first use: icon_copycat
+[room] loaded on first use: icon_device
+[room] loaded on first use: icon_interfacer
+[room] loaded on first use: icon_keys
+[room] loaded on first use: icon_mail
+[room] loaded on first use: icon_metaspace
+[room] loaded on first use: icon_nest
+[room] loaded on first use: icon_notepad
+[room] loaded on first use: icon_paint
+[room] loaded on first use: icon_phone
+[room] loaded on first use: icon_photon
+[room] loaded on first use: icon_projector
+[room] loaded on first use: icon_puffer
+[room] loaded on first use: icon_pynamp
+[room] loaded on first use: icon_search
+[room] loaded on first use: icon_tuner
+[room] loaded on first use: icon_widgets
+[room] loaded on first use: dock
+[room] loaded on first use: doom
+[room] loaded on first use: layers
+[room] loaded on first use: npad
+[sentinel] system objects checked
+[kasm] on: k_tools
+[chain] the system started
+[ninux] run desk2
+[mux] multiplexer on: the desktop is task 0
+[mux] programs take turns on the first core only ('cores all' = every core)
+[desk2] started
+[desk2] closed
+[mux] multiplexer off

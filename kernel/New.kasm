@@ -2749,6 +2749,57 @@ picture_note_done:
         pop r13
         jmp near L_54d77
 
+; ---- v3.1.25: an object is not written into its neighbour -------------------------------------------
+; An object that is replaced is written where it lies if the new one fits its room - its sectors
+; rounded up to a number of Fibonacci's row (entry_room). That holds for objects the system itself
+; placed. The build placed its objects one right after the other, with no room: `acpi`, grown by
+; one sector, was written into the first sector of `desk2`, `desk2` into `files` (an update on the
+; owner's disk, 12 October 2026). The build leaves the room now; and here the system looks: if
+; any other object lies in the sectors that would be written, the room is said to be nothing, and
+; the old code finds the object a new place.
+put_room:                               ; stands for: call entry_room in cabinet_put (rdi = rbx = the object, r15 = sectors needed)
+        call entry_room
+        push rax
+        push rdx
+        push r12
+        push r13
+        push r14
+        mov r12d,eax                    ; where it lies
+        lea r13,[r12+r15]               ; the sector after what would be written
+        call api_ob_count
+        mov r14,rax
+put_room_next:
+        test r14,r14
+        jz short put_room_free
+        dec r14
+        cmp r14,rbx
+        je short put_room_next
+        mov rdi,r14
+        call cabinet_entry
+        mov ecx,[rax+0x10]
+        test ecx,ecx
+        jz short put_room_next
+        mov edx,[rax+0x14]
+        add rdx,rcx
+        cmp rcx,r13
+        jae short put_room_next         ; it begins after what would be written
+        cmp rdx,r12
+        jbe short put_room_next         ; it ends before
+        pop r14                         ; another object lies there: no room here
+        pop r13
+        pop r12
+        pop rdx
+        pop rax
+        mov rdx,rax
+        retq
+put_room_free:
+        pop r14
+        pop r13
+        pop r12
+        pop rdx
+        pop rax
+        retq
+
 ; ---- v3.0.95: the desk first ---------------------------------------------------------------------
 ; The owner: "I am tired of typing desktop." The system now starts into the desk; who wants the
 ; shell leaves the desk (or presses ESC in the second the start waits); with no desk in the

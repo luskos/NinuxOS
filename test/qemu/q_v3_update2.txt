@@ -1,0 +1,23 @@
+# q_v3_update2.txt - the disk that an update spoilt (acpi, desk2, files written into one another) updated again.
+# The administrator's password is this test machine's own, chosen in q_v3_update.txt.
+qemu -smp 2 -m 1G -device qemu-xhci -drive if=none,id=stick,format=raw,snapshot=on,file=disk.img -device usb-storage,drive=stick
+waitlog [chain] the system started 90
+wait 8
+esc
+wait 2
+esc
+wait 2
+type cls
+type usb on
+wait 6
+type maint
+wait 3
+type qemutest
+wait 3
+type cls
+type update GO
+wait 70
+snap x_01_update
+type sentinel
+wait 4
+snap x_02_sentinel

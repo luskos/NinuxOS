@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.1.25** (11 October 2026)
+  - An update no longer writes a grown object into its neighbour: the build leaves every object its room, the kernel looks before it writes in place, and `update` checks the object on the disk itself. A disk spoilt so is mended by updating twice.
 - **v3.1.24** (11 October 2026)
   - The floors are made by `floors on`, not at the start (the desk did not start with them on the owner's machine); they lie at the top of the memory under 4 GB and remember what reached into them.
 - **v3.1.23** (11 October 2026)

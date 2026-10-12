@@ -7440,7 +7440,11 @@ L_0d214:
         mov eax,0x7
         jnz near L_0d33d
         mov rdi,rbx
+%ifdef PLAIN_KERNEL
         call entry_room
+%else
+        call near put_room              ; v3.1.25: the same - and no room at all if another object lies in it
+%endif
         mov rcx,rdx
         sub rcx,rax
         cmp rcx,r15

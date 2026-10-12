@@ -388,12 +388,25 @@ def all_tables(img):
     return tables
 
 
+def room(sectors):
+    """the room the system keeps for an object of that many sectors: the next number of Fibonacci's row
+    (the kernel: fib_at_least - 1, 2, 3, 5, 8, 13 ...). An object that grows is written where it lies
+    as long as it fits its room."""
+    a, b = 1, 2
+    while a < sectors:
+        a, b = b, a + b
+    return a
+
+
 def free_sector(img, tables):
-    """the first sector behind every object the tables know"""
+    """the first sector behind every object the tables know - behind its room, not only behind the object
+    (v3.1.25: the build put its objects one right after the other; the system, updating one that had grown
+    by a sector, wrote it where it lay - into the first sector of the next. So `acpi`, `desk2` and `files`
+    were spoilt by an update on the owner's disk)"""
     used = 490
     for t in tables:
         for e, n, lba, sectors, ident in t.entries(img):
-            used = max(used, lba + sectors)
+            used = max(used, lba + room(sectors))
     return used
 
 

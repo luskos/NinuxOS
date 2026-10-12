@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.1.24 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.1.25 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -672,6 +672,27 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.1.25** **The update that spoilt `acpi`, `desk2` and `files` on the owner's disk: found, made to happen in QEMU, mended.**
+The owner: "a system of v3.0.75 on the disk, updated from the stick: everything was updated but acpi, desk2, files -
+we have a problem ... and the Sentinel". *Made to happen here*: the image of v3.0.75 (from the history) as the disk
+of a QEMU machine, today's image as a USB stick, `maint`, `update GO` - the update says every object "written", and
+the Sentinel then calls exactly those three CHANGED (test/qemu/q_v3_update.txt). **Why**: the system keeps for every
+object a room - its sectors rounded up to a number of Fibonacci's row - and writes a replaced object where it lies as
+long as it fits that room. The system itself leaves the room when it places an object. **The build did not**: it put
+its objects one right after the other. `acpi` had grown by one sector, fitted its "room" and was written into the
+first sector of `desk2`; `desk2` (five sectors more) into `files`; and so on down the row. Every build since v3.0.11
+had this in it; it showed when three neighbours grew at once. And a second fault hid it: `update` compares the two
+*lists* of sums, the stick's and the disk's - after the first update the lists are the same, so the spoilt objects
+were "the same" for every later update. **Mended**: (1) the build leaves every object its room (`room()` in
+tools/build_disk.py; the image is laid out so, and is no bigger); (2) the kernel, before it writes an object where it
+lies, looks whether another object lies in those sectors (`put_room`), and if so finds a new place; (3) `update`
+looks at the object on the disk itself - reads it and takes its sum - not only at the lists (`update_disk_same` in
+k_tools). *Seen in QEMU* (q_v3_update2.txt, q_v3_after.txt): the spoilt disk updated **twice** with a restart
+between - the first time the old system on the disk does the writing and only brings the new kernel and the new
+k_tools; the second time the new ones find the three, write them to new places - and the Sentinel says "116 system
+objects checked - all genuine". **For the owner's disk the same way: update, restart, update, restart.** The owner's
+thought - the Sentinel's list should carry its version, and an update take only a higher one - is T76 (never older):
+not made yet.
 - [ ] **v3.1.24** **The floors are not made at the start any more (the owner, on the Y520: "only from the stick, v3.1.23 - the desk
 does not want to start").** What is known: with v3.1.20 the machine went out when the desk was entered; from v3.1.21
 the floors were loud - and for a *program* a loud reach is what any fault of a program is: the program is closed and
@@ -1145,7 +1166,10 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.24):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.25):
+      17. *The disk that the update spoilt (v3.1.25)*: write the stick anew; start from the DISK with the stick in; `usb on`,
+`maint`, `update GO`; restart from the disk; again `maint`, `update GO` (now it must say acpi, desk2, files "changed -
+written"); restart: the Sentinel's line at the start must say "all genuine", and the desk must start.
       16. *From the stick (v3.1.24)*: (a) the desk must start again, as before; if it does not, write down exactly what
 the screen says. (b) Then, from the shell: `floors on`, start the desk (the Windows key twice), work a little, back to
 the shell, `floors` - photograph it: "Reached into from above: N times; the last time at ... by the instruction at

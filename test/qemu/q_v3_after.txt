@@ -1,0 +1,12 @@
+# q_v3_after.txt - the updated disk started by itself: the Sentinel, the desk
+qemu -smp 2 -m 1G
+waitlog [chain] the system started 90
+wait 6
+snap w_00_start
+esc
+wait 2
+type cls
+type sentinel
+wait 4
+type version
+snap w_01_sentinel
