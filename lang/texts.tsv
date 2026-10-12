@@ -1209,7 +1209,7 @@ f055b15b	kernel/suits/Chips.kasm	1	yes	    the engine's errors (0x20B0):
 deed601e	kernel/suits/Chips.kasm	1	yes	    the root of 9.0 = 3.0:              
 f43861b5	kernel/suits/Chips.kasm	1	yes	    what is done (0x206C):       
 4bc38081	kernel/suits/Chips.kasm	1	yes	    where the engine stands (0x2074):
-447e5d1b	kernel/suits/Chips.kasm	1	yes	  (`chips wake` asks the render part to wake, reads its ring and lets it sleep again;\n   `chips ring` gives the chip pages of ours, sets a ring up and hands it one command;\n   `chips kernel` hands it a kernel of ours for its execution units;\n   `chips memory` hands it a kernel that writes 32 letters into our memory;\n   `chips xor` hands it a kernel that XORs two rows into a third, 128 threads;\n   `chips time` does that on rows of 1 MB and sets its time beside the processor's;\n   `chips circuit` runs Vatman's adder, made into the chip's code from the circuit;\n   `chips sixteen` does the same with sixteen numbers at a time;\n   `chips units` tries fractions, the root, comparing and a loop on the units.)\n
+372a83a8	kernel/suits/Chips.kasm	1	yes	  (`chips wake` asks the render part to wake, reads its ring and lets it sleep again;\n   `chips ring` gives the chip pages of ours, sets a ring up and hands it one command;\n   `chips kernel` hands it a kernel of ours for its execution units;\n   `chips memory` hands it a kernel that writes 32 letters into our memory;\n   `chips xor` hands it a kernel that XORs two rows into a third, 128 threads;\n   `chips time` does that on rows of 1 MB and sets its time beside the processor's;\n   `chips circuit` runs Vatman's adder, made into the chip's code from the circuit;\n   `chips sixteen` does the same with sixteen numbers at a time;\n   `chips units` tries fractions, the root, comparing and a loop on the units;\n   `chips picture` draws the three spheres of `shapes` on the units, for 5 seconds.)\n
 92fa12b3	kernel/suits/Chips.kasm	1	yes	  4096 threads, 256 bytes each, up to 168 at once, SIXTEEN numbers at a time (with eight: 4673 thousand ticks). Right: 
 6fff24a9	kernel/suits/Chips.kasm	1	yes	  4096 threads, 256 bytes each, up to 168 at once, eight numbers at a time. Right: 
 4fe2bf35	kernel/suits/Chips.kasm	1	yes	  A batch of commands in a page of its own, started from the ring:\n
@@ -1262,8 +1262,10 @@ ca09cb5e	kernel/suits/Chips.kasm	1	yes	 - NOT RIGHT\n
 6b21d364	kernel/suits/Chips.kasm	1	yes	 - NVIDIA's: not to be reached without its maker's driver\n
 55cf2f6f	kernel/suits/Chips.kasm	1	yes	 - of a maker not known here\n
 316a4025	kernel/suits/Chips.kasm	2	yes	 - right\n
+01f9d1cf	kernel/suits/Chips.kasm	1	yes	 a second),\nsixteen dots a thread, 4000 threads a picture. (`shapes` draws the same with the processor: set the two side by side.)\n
 dbd4bb30	kernel/suits/Chips.kasm	1	yes	 of 1024.\n    the second numbers of the rows: 
 09517f5b	kernel/suits/Chips.kasm	1	yes	 of 262144 numbers.\n    the chip, from the go to the whole row right:      
+4724b772	kernel/suits/Chips.kasm	2	yes	 pictures of 320 x 200 dots in 5 seconds (
 eb6e7ed7	kernel/suits/Chips.kasm	1	yes	 thousand ticks of the processor's clock;\n    the processor itself, one core, a word at a time: 
 73bef26c	kernel/suits/Chips.kasm	1	yes	 thousand.\n    the chip took 
 e2f643b5	kernel/suits/Chips.kasm	1	yes	 times the processor's time.\n
@@ -1271,6 +1273,7 @@ e090f003	kernel/suits/Chips.kasm	1	yes	, as letters: "
 c36195b1	kernel/suits/Chips.kasm	1	yes	, its window of memory at 
 cb3b2a2a	kernel/suits/Chips.kasm	1	yes	, the mark: 
 3f431253	kernel/suits/Chips.kasm	1	yes	, wanted 
+88e74bfd	kernel/suits/Chips.kasm	1	yes	; threads of this one that had not written: 
 03c368bb	kernel/suits/Chips.kasm	1	yes	>the ninth generation (Coffee Lake) - the one kernels in PyTon are to be written for first\n
 1bbbbae0	kernel/suits/Chips.kasm	1	yes	A graphics chip, 
 80fb5a63	kernel/suits/Chips.kasm	1	yes	Fthe twelfth generation (Alder Lake): other instructions than the ninth\n
@@ -1278,6 +1281,8 @@ cb3b2a2a	kernel/suits/Chips.kasm	1	yes	, the mark:
 d1a227cd	kernel/suits/Chips.kasm	1	yes	The units of the chip wrote this
 73865805	kernel/suits/Chips.kasm	1	yes	Ythe ninth generation (Kaby Lake) - the one kernels in PyTon are to be written for first\n
 264d8ce7	kernel/suits/Chips.kasm	1	yes	a generation not in the list here\n
+b99fc9aa	kernel/suits/Chips.kasm	1	yes	chips picture: a picture was not finished in a second. Pictures done before it: 
+1f1ec825	kernel/suits/Chips.kasm	1	yes	chips picture: the three spheres drawn by rays ON THE EXECUTION UNITS - 
 137e6457	kernel/suits/Chips.kasm	1	yes	chips: no graphics chip was found on the PCI bus.\n
 e8b4d293	kernel/suits/Chips.kasm	1	yes	Љthe eleventh generation (Ice Lake)\n
 68f816b6	kernel/suits/Chips.kasm	1	yes	љthe twelfth generation (Tiger Lake): other instructions than the ninth\n
@@ -1646,7 +1651,6 @@ e6709f1b	kernel/suits/Words.kasm	1	yes	 million cycles\n
 e838aafc	kernel/suits/Words.kasm	1	yes	 million cycles (
 db7392ec	kernel/suits/Words.kasm	1	yes	 million instructions\n
 ea2384af	kernel/suits/Words.kasm	1	yes	 million ticks a second\n
-4724b772	kernel/suits/Words.kasm	1	yes	 pictures of 320 x 200 dots in 5 seconds (
 966ee9ed	kernel/suits/Words.kasm	1	yes	 times (watched, not acted on).\n
 e059135a	kernel/suits/Words.kasm	1	yes	 times since the start (about once a second).\nThe key the system is signed with: as it was. The processor's table of segments: found changed 
 2a43dd97	kernel/suits/Words.kasm	1	yes	 times; the last time at 

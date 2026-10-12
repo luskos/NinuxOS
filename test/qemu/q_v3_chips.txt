@@ -9,7 +9,7 @@ type chips
 wait 2
 snap c_01_chips
 type cls
-type chips units
+type chips picture
 wait 2
 type floors
 wait 3

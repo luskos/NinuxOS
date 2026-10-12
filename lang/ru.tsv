@@ -1209,7 +1209,7 @@ f055b15b	    the engine's errors (0x20B0):
 deed601e	    the root of 9.0 = 3.0:              	
 f43861b5	    what is done (0x206C):       	
 4bc38081	    where the engine stands (0x2074):	
-447e5d1b	  (`chips wake` asks the render part to wake, reads its ring and lets it sleep again;\n   `chips ring` gives the chip pages of ours, sets a ring up and hands it one command;\n   `chips kernel` hands it a kernel of ours for its execution units;\n   `chips memory` hands it a kernel that writes 32 letters into our memory;\n   `chips xor` hands it a kernel that XORs two rows into a third, 128 threads;\n   `chips time` does that on rows of 1 MB and sets its time beside the processor's;\n   `chips circuit` runs Vatman's adder, made into the chip's code from the circuit;\n   `chips sixteen` does the same with sixteen numbers at a time;\n   `chips units` tries fractions, the root, comparing and a loop on the units.)\n	
+372a83a8	  (`chips wake` asks the render part to wake, reads its ring and lets it sleep again;\n   `chips ring` gives the chip pages of ours, sets a ring up and hands it one command;\n   `chips kernel` hands it a kernel of ours for its execution units;\n   `chips memory` hands it a kernel that writes 32 letters into our memory;\n   `chips xor` hands it a kernel that XORs two rows into a third, 128 threads;\n   `chips time` does that on rows of 1 MB and sets its time beside the processor's;\n   `chips circuit` runs Vatman's adder, made into the chip's code from the circuit;\n   `chips sixteen` does the same with sixteen numbers at a time;\n   `chips units` tries fractions, the root, comparing and a loop on the units;\n   `chips picture` draws the three spheres of `shapes` on the units, for 5 seconds.)\n	
 92fa12b3	  4096 threads, 256 bytes each, up to 168 at once, SIXTEEN numbers at a time (with eight: 4673 thousand ticks). Right: 	
 6fff24a9	  4096 threads, 256 bytes each, up to 168 at once, eight numbers at a time. Right: 	
 4fe2bf35	  A batch of commands in a page of its own, started from the ring:\n	
@@ -1262,8 +1262,10 @@ ca09cb5e	 - NOT RIGHT\n
 6b21d364	 - NVIDIA's: not to be reached without its maker's driver\n	
 55cf2f6f	 - of a maker not known here\n	
 316a4025	 - right\n	
+01f9d1cf	 a second),\nsixteen dots a thread, 4000 threads a picture. (`shapes` draws the same with the processor: set the two side by side.)\n	
 dbd4bb30	 of 1024.\n    the second numbers of the rows: 	
 09517f5b	 of 262144 numbers.\n    the chip, from the go to the whole row right:      	
+4724b772	 pictures of 320 x 200 dots in 5 seconds (	
 eb6e7ed7	 thousand ticks of the processor's clock;\n    the processor itself, one core, a word at a time: 	
 73bef26c	 thousand.\n    the chip took 	
 e2f643b5	 times the processor's time.\n	
@@ -1271,6 +1273,7 @@ e090f003	, as letters: "
 c36195b1	, its window of memory at 	
 cb3b2a2a	, the mark: 	
 3f431253	, wanted 	
+88e74bfd	; threads of this one that had not written: 	
 03c368bb	>the ninth generation (Coffee Lake) - the one kernels in PyTon are to be written for first\n	
 1bbbbae0	A graphics chip, 	
 80fb5a63	Fthe twelfth generation (Alder Lake): other instructions than the ninth\n	
@@ -1278,6 +1281,8 @@ cb3b2a2a	, the mark:
 d1a227cd	The units of the chip wrote this	
 73865805	Ythe ninth generation (Kaby Lake) - the one kernels in PyTon are to be written for first\n	
 264d8ce7	a generation not in the list here\n	
+b99fc9aa	chips picture: a picture was not finished in a second. Pictures done before it: 	
+1f1ec825	chips picture: the three spheres drawn by rays ON THE EXECUTION UNITS - 	
 137e6457	chips: no graphics chip was found on the PCI bus.\n	
 e8b4d293	Љthe eleventh generation (Ice Lake)\n	
 68f816b6	љthe twelfth generation (Tiger Lake): other instructions than the ninth\n	
@@ -1646,7 +1651,6 @@ e6709f1b	 million cycles\n
 e838aafc	 million cycles (	
 db7392ec	 million instructions\n	
 ea2384af	 million ticks a second\n	
-4724b772	 pictures of 320 x 200 dots in 5 seconds (	
 966ee9ed	 times (watched, not acted on).\n	
 e059135a	 times since the start (about once a second).\nThe key the system is signed with: as it was. The processor's table of segments: found changed 	
 2a43dd97	 times; the last time at 	

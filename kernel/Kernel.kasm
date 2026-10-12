@@ -43832,7 +43832,7 @@ d_6e038:
         dq 0x4800                       ; and how big it may be
         dq 0x2800
         dq 0x8000                       ; k_words
-        dq 0x7000                       ; k_chips: up to 0x9D000
+        dq 0x8000                       ; k_chips: up to 0x9E000 (v3.1.38; the Y520 keeps memory free to 0x9E800)
 %endif
 
 d_6e058:

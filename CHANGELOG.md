@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.1.38** (12 October 2026)
+  - `chips picture`: the picture of `shapes` - three spheres joined smoothly, drawn by rays - reckoned on the chip's execution units, 4000 threads a picture, for 5 seconds, with the pictures a second said. `pyton/eu.py shapes` makes the kernel (392 instructions); `pyton/eu_run.py` carries it out on the PC and proves it against the processor's formula. Seen on the Y520: `chips units`, all eleven right.
 - **v3.1.37** (12 October 2026)
   - `chips units`: eleven small things tried on the chip's units one by one - fractions, the root, 1/x, conversions, the lesser and the greater, compare and choose, a loop. `pyton/eu.py` has the instructions for them (F, MATH, SEL, CMP, WHILE). For the Y520; the step before `shapes` on the chip.
 - **v3.1.36** (12 October 2026)

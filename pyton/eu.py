@@ -244,6 +244,174 @@ def kernel_try():
     return k + end()
 
 
+# ---- the rays of `shapes` as a kernel (v3.1.38): the first work the chip is to do faster than the processor.
+# A thread draws sixteen dots of one line of a picture SHAPES_W x SHAPES_H: the walker starts W / 16 threads
+# across and H down, and tells each which it is (g0.1 across, g0.6 down). For every dot a ray steps by the
+# distance to the nearest of three spheres joined smoothly, at most 28 times - a loop the dots leave one by
+# one; where it hits, the slope of the distance gives the light and the colour. It is kernel/suits/Words.kasm's
+# shp_band, instruction for instruction where that can be; the three centres are numbers in nine instructions,
+# which the word writes anew for every picture (kernel_shapes says which: SHAPES_CENTRES).
+SHAPES_W, SHAPES_H = 320, 200
+SHAPES_CENTRES = []                     # the nine instructions that hold the centres, each with its sign turned
+
+
+def bits(u):                            # a fraction given by its 32 bits
+    return (IMM, u, 0, 0, 0, 0, F)
+
+
+def kernel_shapes(centres=(0.0,) * 9):
+    k = places(16)
+    del SHAPES_CENTRES[:]
+    inside = [True]                     # False within the loop: there only the dots still in it are worked
+
+    def f(n):
+        return g(n, kind=F)
+
+    def o(op, d, a, b=None, **more):    # fractions, sixteen wide: d = a op b (b a register or a number)
+        k.append(inst(op, 16, f(d), f(a), b if (b is None or isinstance(b, tuple)) else f(b), all_places=inside[0], **more))
+
+    def i(op, d, a, b=None, **more):    # whole numbers, sixteen wide
+        k.append(inst(op, 16, g(d), g(a), b if (b is None or isinstance(b, tuple)) else g(b), all_places=inside[0], **more))
+
+    def one(op, part, a, b):            # one whole number in g3
+        k.append(inst(op, 1, g(3, part), a, b))
+    (IDX, XI, YI, Z0, DX, DY, DZ, T, PX, PY, PZ, D0, CNT, LIVE, A, B, C, S, ZERO, NEAR, QX, D1, D2, D3, RI, GI, MISS) = range(10, 64, 2)
+    NC = [[64 + 2 * (3 * n + m) for m in range(3)] for n in range(3)]
+    OFF, OUT = 100, 102
+    radius = (0x3f1eb852, 0x3f0ccccd, 0x3ef5c28f)
+    minus = fraction(-1.0)
+
+    def far(out, px, py, pz):           # out = how far the nearest surface is from the point
+        k.append(inst(MOV, 16, f(out), fraction(7.0), all_places=inside[0]))
+        for n in range(3):
+            o(ADD, A, px, NC[n][0])
+            o(MUL, A, A, A)
+            o(ADD, B, py, NC[n][1])
+            o(MUL, B, B, B)
+            o(ADD, A, A, B)
+            o(ADD, B, pz, NC[n][2])
+            o(MUL, B, B, B)
+            o(ADD, A, A, B)
+            o(MATH, S, A, null(F), service=SQRT)
+            o(ADD, S, S, bits(radius[n] ^ 0x80000000))          # how far this sphere is
+            o(MUL, A, S, minus)
+            o(ADD, A, out, A)
+            o(MUL, B, A, minus)
+            o(SEL, A, A, B, service=NOT_LESS)                   # without its sign
+            o(MUL, A, A, minus)
+            o(ADD, A, A, bits(0x3f0ccccd))
+            o(SEL, A, A, ZERO, service=NOT_LESS)
+            o(MUL, A, A, bits(0x3fe8ba2f))
+            o(MUL, A, A, A)
+            o(MUL, A, A, bits(0x3e0ccccd ^ 0x80000000))
+            o(SEL, out, out, S, service=LESS)                   # the smooth least of it and what was found so far
+            o(ADD, out, out, A)
+    for n in range(3):
+        for m in range(3):
+            SHAPES_CENTRES.append(len(k))
+            k.append(inst(MOV, 16, f(NC[n][m]), fraction(-centres[3 * n + m])))
+    k.append(inst(MOV, 16, f(ZERO), fraction(0.0)))
+    k.append(inst(MOV, 16, f(NEAR), bits(0x3b83126f)))
+    k.append(inst(MOV, 16, g(Z0), imm(0)))
+    i(SHR, IDX, 1, imm(2))                                      # which dot of the sixteen
+    one(SHL, 0, g1(0, 1), imm(4))
+    i(ADD, XI, IDX, g1(3, 0))
+    k.append(inst(MOV, 16, f(DX), g(XI)))
+    i(ADD, YI, Z0, g1(0, 6))
+    k.append(inst(MOV, 16, f(DY), g(YI)))
+    o(ADD, DX, DX, fraction(-SHAPES_W / 2))                     # the ray through the dot, made one long
+    o(MUL, DX, DX, bits(0x3ba3d70a))
+    o(ADD, DY, DY, fraction(-SHAPES_H / 2))
+    o(MUL, DY, DY, bits(0x3ba3d70a))
+    o(MUL, A, DX, DX)
+    o(MUL, B, DY, DY)
+    o(ADD, A, A, B)
+    o(ADD, A, A, fraction(1.0))
+    o(MATH, S, A, null(F), service=SQRT)
+    o(MATH, DZ, S, null(F), service=INV)
+    o(MUL, DX, DX, DZ)
+    o(MUL, DY, DY, DZ)
+    k.append(inst(MOV, 16, f(T), fraction(0.0)))
+    k.append(inst(MOV, 16, f(CNT), fraction(28.0)))
+    inside[0] = False
+    do = len(k)
+    o(MUL, PX, DX, T)                                           # the point on the ray: the eye stands 3 before the middle
+    o(MUL, PY, DY, T)
+    o(MUL, PZ, DZ, T)
+    o(ADD, PZ, PZ, fraction(-3.0))
+    far(D0, PX, PY, PZ)
+    o(ADD, LIVE, D0, bits(0x3b83126f ^ 0x80000000))             # below nought: a hit
+    o(ADD, T, T, D0)
+    o(MUL, B, T, minus)
+    o(ADD, B, B, fraction(7.0))                                 # below nought: far, the dark behind
+    o(SEL, LIVE, LIVE, B, service=LESS)
+    o(ADD, CNT, CNT, minus)
+    o(ADD, B, CNT, fraction(-0.5))                              # below nought: 28 steps done
+    o(SEL, LIVE, LIVE, B, service=LESS)
+    k.append(inst(CMP, 16, null(F), f(LIVE), f(ZERO), all_places=False, service=NOT_LESS))
+    k.append(inst(WHILE, 16, null(D), imm(16 * (do - len(k)), D), all_places=False, flagged=1))
+    inside[0] = True
+    o(MUL, C, D0, minus)                                        # which way the surface faces
+    o(ADD, QX, PX, bits(0x3b03126f))
+    far(D1, QX, PY, PZ)
+    o(ADD, D1, D1, C)
+    o(ADD, QX, PY, bits(0x3b03126f))
+    far(D2, PX, QX, PZ)
+    o(ADD, D2, D2, C)
+    o(ADD, QX, PZ, bits(0x3b03126f))
+    far(D3, PX, PY, QX)
+    o(ADD, D3, D3, C)
+    o(MUL, A, D1, D1)
+    o(MUL, B, D2, D2)
+    o(ADD, A, A, B)
+    o(MUL, B, D3, D3)
+    o(ADD, A, A, B)
+    o(ADD, A, A, bits(0x2b8cbccc))
+    o(MATH, S, A, null(F), service=SQRT)
+    o(MATH, B, S, null(F), service=INV)
+    o(MUL, D1, D1, B)
+    o(MUL, D2, D2, B)
+    o(MUL, D3, D3, B)
+    o(MUL, A, D1, bits(0xbf00a514))                             # the light: from the upper left, before the picture
+    o(MUL, B, D2, bits(0xbf341a50))
+    o(ADD, A, A, B)
+    o(MUL, B, D3, bits(0xbf00a514))
+    o(ADD, A, A, B)
+    o(SEL, A, A, ZERO, service=NOT_LESS)
+    o(MUL, A, A, bits(0x3f51eb85))
+    o(ADD, A, A, bits(0x3e3851ec))
+    o(MUL, A, A, bits(0x437f0000))                              # how bright
+    for at, (n, half) in enumerate(((D1, 0.5), (D2, -0.5), (D3, -0.5))):    # the colour: the way it faces
+        o(MUL, B, n, fraction(half))
+        o(ADD, B, B, fraction(0.5))
+        o(MUL, B, B, A)
+        k.append(inst(MOV, 16, g(GI if at else RI), f(B)))
+        if at == 0:
+            i(SHL, RI, RI, imm(16))
+        elif at == 1:
+            i(SHL, GI, GI, imm(8))
+        if at:
+            i(OR, RI, RI, GI)
+    one(SHR, 2, g1(0, 6), imm(3))                               # the dark behind: a little lighter downward
+    one(ADD, 2, g1(3, 2), imm(0x0c))
+    one(SHL, 3, g1(3, 2), imm(8))
+    one(OR, 4, g1(3, 2), g1(3, 3))
+    one(SHL, 3, g1(3, 3), imm(8))
+    one(OR, 4, g1(3, 4), g1(3, 3))
+    one(ADD, 4, g1(3, 4), imm(0x000408))
+    i(ADD, MISS, Z0, g1(3, 4))
+    k.append(inst(CMP, 16, null(F), f(D0), f(NEAR), service=LESS))
+    k.append(inst(SEL, 16, g(OUT), g(RI), g(MISS), flagged=1))
+    one(SHL, 5, g1(0, 6), imm(10))                              # where in the picture: (line * W + dot) * 4
+    one(SHL, 6, g1(0, 6), imm(8))
+    one(ADD, 5, g1(3, 5), g1(3, 6))
+    one(SHL, 6, g1(0, 1), imm(6))
+    one(ADD, 5, g1(3, 5), g1(3, 6))
+    i(ADD, OFF, 1, g1(3, 5))
+    k.append(inst(SEND, 16, null(), g(OFF), imm(surface_rw(UNTYPED_WRITE, 1, 4, 0, width=16), D), all_places=False, service=DATA_CACHE_1))
+    return k + end()
+
+
 def lines(k):
     return '\n'.join('        dd ' + ', '.join('0x%08x' % w for w in i) for i in k)
 
@@ -262,6 +430,6 @@ if __name__ == '__main__':
                 [0x00600007, 0x2100020c, 0x028d0080, 0x008d00c0], [0x0c600031, 0x20000240, 0x0e8d00e0, 0x04026e00]]
     assert kernel_xor()[8:16] == SEEN_XOR, 'the kernel of `chips xor` comes out otherwise'
     import sys
-    k = {'time': kernel_xor_many, 'circuit': kernel_circuit, 'sixteen': kernel_circuit_16, 'try': kernel_try}.get((sys.argv[1:] + [''])[0], kernel_xor)()
+    k = {'time': kernel_xor_many, 'circuit': kernel_circuit, 'sixteen': kernel_circuit_16, 'try': kernel_try, 'shapes': kernel_shapes}.get((sys.argv[1:] + [''])[0], kernel_xor)()
     print('; the kernels the Y520 carried out come out the same. The kernel asked for, %d instructions:' % len(k))
     print(lines(k))

@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.1.37 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.1.38 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -741,6 +741,32 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.1.38** **Seen on the Y520: fractions, the root, comparing, choosing and a loop all right on the units. `chips picture`: the rays of `shapes` on the chip - the first work it is to do faster than the processor (T92; the owner: acceleration first).**
+**The owner's photograph of v3.1.37**: `chips units` - all eleven lines "right": a number sixteen wide; 1.5 * 2.5 +
+0.25; the root of 9; 1 / 4; 7 made a fraction; 3.7 made the number 3; the lesser and the greater; compare and
+choose by the flag; the loop's 55; the mark after the loop. So everything eu.py learnt in v3.1.37 holds on the HD
+630, the three things only remembered among them (the jump counted in bytes, math's unused source, a fraction cut
+when made a number). **`pyton/eu.py shapes`** (`kernel_shapes`, 392 instructions): the processor's `shp_band` made
+a kernel, instruction for instruction where that can be - a thread draws sixteen dots of a line; for each a ray
+steps by the distance to the nearest of three spheres joined smoothly, at most 28 times, in a loop the dots leave
+one by one (a hit, too far, or the steps done: the three are folded into one number whose sign the loop looks at);
+the slope of the distance gives the light and the colour; the dark behind is reckoned from the line; one message
+writes the sixteen dots. Taking away, the size without sign and the greatest are made of what is proven (times -1,
+the greater of a and -a). **`pyton/eu_run.py`** - new: carries a kernel of eu.py out on this machine, instruction
+by instruction, from the very numbers the chip is handed; run by itself it draws the whole picture with the kernel
+and with the processor's formula: **64000 dots, none differs by more than 1 of 255** (a thread carries out at most
+2579 instructions; the picture: build/work/shapes_eu.png). It proves the reckoning; the forms of the instructions
+the Y520 proved. **`chips picture`** (k_chips): the kernel in two pages of ours (the descriptor: 0x6000 past where
+kernels lie), the picture - 320 x 200 dots - in 63 more, a buffer to the chip; the walker starts 20 threads across
+and 200 down and tells each which it is (g0.1 and g0.6 - the second *read* in Mesa, v3.1.30, never tried); 168
+threads at once. For 5 seconds, picture after picture: the centres written into nine instructions of the kernel,
+the first dot of every thread marked, the ring set up and the batch started, then wait until no mark is left,
+the engine at rest, the picture copied to the screen as `shapes` does, counted. It says the pictures a second -
+or, if a picture is not finished in a second, how many were and how many threads had not written. k_chips may be
+32 KB now (to 0x9E000; 30301 bytes). *Tried here*: eu_run's proof; the build, both assemblers the same bytes; the
+system starts in QEMU with the larger suit. *Not tried*: on the chip - the whole of `chips picture`'s own loop.
+*What to expect*: the processor, four cores, gave 33.8 pictures a second on the Y520; the chip should give
+several times that - to be measured, not promised.
 - [ ] **v3.1.37** **The owner: "my priority is that the system gets acceleration" (autotest is not to be tried now). `chips units`: fractions, the root, comparing, choosing and a loop tried on the units - what work the chip can win at needs (T92).**
 *Where the measure stands, and what it says.* Gates over rows of memory: the chip 2.4 times slower than one core,
 and its time goes with the number of messages to the data port - that is work where memory is the whole cost, and
@@ -1451,7 +1477,10 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.37):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.38):
+      30. *`chips picture` on the Y520 (v3.1.38)*: the three spheres should move in the middle of the screen for 5 seconds, as
+with `shapes`; then photograph the line it says (pictures a second). Then `shapes`, and its line too - the two side
+by side are the measure. If the picture is wrong or it says a picture was not finished: photograph that.
       29. *`chips units` on the Y520 (v3.1.37)*: photograph all of it - eleven lines, each ending "right" or "NOT RIGHT". If it
 stops or the last lines are missing, photograph what there is: the lines that did come say how far the units got.
       28. *`autotest` on the Y520, started from the stick (v3.1.36)*: type `autotest`, wait until it says "It is kept as the
