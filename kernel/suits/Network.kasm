@@ -620,13 +620,13 @@ L_8693f:
         mov r13d,0x5
         mov rdi,[rel d_893a0]
         mov dword [rdi],0x4
-        mov dword [rdi+0x4],0x1c
-        mov dword [rdi+0x8],0x2
-        mov dword [rdi+0xc],0x1010101
-        mov dword [rdi+0x10],0x0
+        mov dword [rdi+0x4],0x4c        ; v3.1.51: the question for the address carries 48 bytes of room after it, as
+        mov dword [rdi+0x8],0x2         ; Linux's own driver sends it ("for devices that want it") - a question with
+        mov dword [rdi+0xc],0x1010101   ; none was refused by QEMU's phone (step 5); a real phone takes both
+        mov dword [rdi+0x10],0x30
         mov dword [rdi+0x14],0x14
         mov dword [rdi+0x18],0x0
-        mov ecx,0x1c
+        mov ecx,0x4c
         call phone_setup
         test eax,eax
         jz near L_86b39

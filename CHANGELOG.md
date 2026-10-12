@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.1.51** (12 October 2026)
+  - A phone's network over the USB cable: the driver of v2.9.59 (RNDIS) tried for the first time - in QEMU it gets an address by DHCP and `ping` is answered, after one question to the phone was sent as Linux sends it. New word `tether`: how far the phone got and what it last answered.
 - **v3.1.50** (12 October 2026)
   - WP and UMIP are turned on when the desk starts. SMEP is not yet: with it the system stops at the desk's first instruction - the kernel starts the desk from a program's memory (found in QEMU). A crossed battery in the bar where there is no battery. Base's first screen says how to try it.
 - **v3.1.49** (12 October 2026)

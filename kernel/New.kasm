@@ -207,6 +207,11 @@ shell_more:                             ; rbx = the word, r12 = what follows it
         call same_word_any_case
         test eax,eax
         jnz near chips_command
+        lea rsi,[rel tether_word]       ; v3.1.51 (T21, the first step: a phone's network over USB)
+        mov rdi,rbx
+        call same_word_any_case
+        test eax,eax
+        jnz near tether_command
         lea rsi,[rel switches_word]     ; v3.1.49 (T70)
         mov rdi,rbx
         call same_word_any_case
@@ -2311,6 +2316,20 @@ switches_command_no:
         jmp near L_0b044
 switches_word:
         db 'switches', 0
+
+; ---- v3.1.51: `tether` - is a phone that shares its network on the USB bus, and how (the first step) ----
+; The word itself is in the suit k_words (entry 7); here the suit is put on.
+tether_command:
+        mov edi,0x6
+        call suit_load
+        test eax,eax
+        jz short tether_command_no
+        jmp qword near [abs 0x8e058]
+tether_command_no:
+        add rsp,0x8
+        jmp near L_0b044
+tether_word:
+        db 'tether', 0
 
 ; ---- v3.1.09: the bar | between a name and its part ------------------------------------------------
 ; The owner: elsewhere a path is written with / in one place, \ in another, \\ or // in a third.

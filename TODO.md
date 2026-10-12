@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.1.50 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.1.51 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -762,6 +762,24 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.1.51** **The network through a phone on the USB cable works - in QEMU: an address by DHCP, `ping` answered (T21, the owner's first priority). The driver was in the kernel of v2.9.59 all along; one question to the phone was mended. `tether` says how far the phone got.**
+The owner: "it is time to let at least phone tethering into the system and try connectivity - that at least I can
+do: I have a Samsung A35 with me. First priority!" **Found**: nothing had to be written from nothing - the
+recovered kernel already knows a phone that shares its network (`usb on`: "a phone sharing its network (USB
+tethering): 'net on' uses it") and the suit k_net has the whole driver, by RNDIS (what Android phones speak):
+`net on` tells the phone to begin (step 4), asks its address (step 5), says which frames to hand over (step 6),
+then frames go through the system's own network. Nobody had run it since the recovery. **Tried in QEMU, which can
+play such a phone** (`-device usb-net`): it stopped - "The phone is there but did not start (step 5)". **Why,
+found with the new word**: `tether` (k_words, entry 7) says how far the phone got (not seen / seen / started) and
+shows the last 48 bytes the phone answered - they were our own question, untouched: the phone had refused the
+question itself. The question for the address was sent with no room after it; QEMU's phone refuses that; Linux's
+own driver sends the same question with 48 bytes of room "for devices that want it". **Mended** (three numbers in
+kernel/suits/Network.kasm, the suit the same size): the question goes as Linux sends it. **Then, in QEMU**: `usb
+on`, `net on` - "Network: through the phone (USB tethering).", an address by DHCP (10.0.2.15, gateway 10.0.2.2),
+`ping 10.0.2.2` - three answers (test/qemu/q_v3_tether.txt). *Not tried*: a real phone. The A35 may show itself
+another way than QEMU's (its interface numbers, or the newer way NCM instead of RNDIS on a new Android) - then
+`usb on` will not say "a phone sharing its network", or `net on` will stop at a step: `tether` after it is the
+photograph to take. *Seen and left*: `net` calls the card "e1000" also when it is the phone.
 - [ ] **v3.1.50** **The guards on at the start - WP and UMIP; SMEP found to stop the desk, and why (T70). A crossed battery where there is none (T20). Base says how to try it.**
 **The owner on v3.1.49**: "the guards must be turned on by default at the start ... I can confirm I raised `switches
 on`, restarted, and it started"; "the battery's per cent is not there on the laptop because no battery is in it -
@@ -1708,7 +1726,11 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.50):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.51):
+      40. *The Samsung A35 on the Y520 (v3.1.51)*: the cable in; on the phone Settings - Connections - Mobile Hotspot and
+Tethering - USB tethering ON. Then: `usb on` (does it say "a phone sharing its network"?), `net on` (does it say
+"Network: through the phone" and an address?), `ping 8.8.8.8`. Whatever it says: then `tether`, and photograph the
+whole screen.
       39. *v3.1.50 on the Y520*: it must start into the desk as always (WP is on now - if it stops at the start with a red
 screen, photograph it, then start again and press ESC in the first second: that way starts without the guards).
 In the shell `switches` says what is on. The bar: a small crossed battery left of the clock. Base: follow the five

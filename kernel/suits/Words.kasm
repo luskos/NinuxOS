@@ -29,6 +29,7 @@ dq entry_03
 dq entry_04
 dq entry_05
 dq entry_06
+dq entry_07
 [bits 64]
 
 ; ---- v3.1.06: `work` - how much work was done and how much current it took (T94) -------------------
@@ -2275,3 +2276,73 @@ sw_says_how:
         db ' a program', 39, 's memory, and stops with it. `switches smep` turns SMEP on to try: the desk must not be', 10
         db ' entered after it.)', 10, 0
 
+; ---- v3.1.51: `tether` - a phone that shares its network over the USB cable: how far it got (T21) ----------
+; The owner: "it is time to let at least phone tethering into the system and try connectivity - that at least
+; I can do: I have a Samsung A35 with me." Found while this was being written: **the kernel of v2.9.59 has
+; the driver already** - `usb on` knows such a phone ("a phone sharing its network (USB tethering): 'net on'
+; uses it") and `net on` starts it, by RNDIS (Microsoft's way, what Android phones speak): the phone is told
+; to begin (step 4), asked for its address (step 5), told which frames to hand over (step 6), then frames go
+; to and fro through the system's own network. Nobody had tried it since the recovery. This word is the
+; measure for it: it says how far the phone got - not seen, seen, started - and shows the last thing the
+; phone answered (the first 48 bytes), which is what tells why a step failed. Nothing is sent to the phone.
+entry_07:
+        add rsp,0x8
+        cmp qword [rel d_69759],0x0
+        jne short tet_have
+        lea rdi,[rel tet_says_off]
+        call api_print
+        jmp near L_0b044
+tet_have:
+        lea rdi,[rel tet_says_none]
+        mov al,[rel d_69590]
+        test al,al
+        jz short tet_say
+        lea rdi,[rel tet_says_seen]
+        cmp al,0x2
+        jne short tet_say
+        lea rdi,[rel tet_says_started]
+tet_say:
+        call api_print
+        lea rax,[rel d_6e058]           ; is the network's suit on (its place: 0x86000)? then its memory can be read
+        cmp byte [rax+2],0x0
+        je near L_0b044
+        mov rax,[abs 0x893a0]           ; where the suit keeps what the phone last answered
+        test rax,rax
+        jz near L_0b044
+        mov [rel tet_p],rax
+        lea rdi,[rel tet_says_answer]
+        call api_print
+        mov qword [rel tet_i],0x0
+tet_dump:
+        mov rax,[rel tet_i]
+        mov rdx,[rel tet_p]
+        mov edi,[rdx+rax*4]
+        call print_hex
+        mov edi,' '
+        call api_put_letter
+        inc qword [rel tet_i]
+        cmp qword [rel tet_i],12
+        jb short tet_dump
+        lea rdi,[rel tet_says_key]
+        call api_print
+        jmp near L_0b044
+
+        align 8, db 0
+tet_i:
+        dq 0
+tet_p:
+        dq 0
+tet_says_off:
+        db 'tether: USB is off. Put the cable of the phone in, turn "USB tethering" on in the phone, then `usb on`.', 10, 0
+tet_says_none:
+        db 'tether: no phone that shares its network was seen on USB. On the phone: Settings - Connections - Mobile', 10
+        db 'Hotspot and Tethering - USB tethering ON, with the cable in; then `mnt` (or `usb on` again), then `tether`.', 10, 0
+tet_says_seen:
+        db 'tether: A PHONE THAT SHARES ITS NETWORK IS SEEN on USB. It is not started: `net on` starts it.', 10, 0
+tet_says_started:
+        db 'tether: THE NETWORK GOES THROUGH THE PHONE. `net` says the address; `ping A.B.C.D` tries a machine.', 10, 0
+tet_says_answer:
+        db '  the last thing the phone answered: ', 0
+tet_says_key:
+        db 10, '  (the first number: 0x80000002 = it began, 0x80000004 = an answer to a question, 0x80000005 = it took a', 10
+        db '   setting; the fourth: 0 = well, anything else = it refused)', 10, 0

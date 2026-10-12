@@ -1736,6 +1736,7 @@ e353f181	kernel/suits/USB12.kasm	1	log	[ohci] controller at
 ed0f2ee7	kernel/suits/USB12.kasm	1	log	[uhci] controller at I/O 
 906a9a6f	kernel/suits/USB12.kasm	1	log	[usb1] keyboard ready\n
 81182172	kernel/suits/USB12.kasm	1	log	[usb1] mouse ready\n
+5cad8431	kernel/suits/Words.kasm	1	yes	\n  (the first number: 0x80000002 = it began, 0x80000004 = an answer to a question, 0x80000005 = it took a\n   setting; the fourth: 0 = well, anything else = it refused)\n
 d1993902	kernel/suits/Words.kasm	1	yes	\nIt could NOT be kept: the cabinet did not take the object `report` - it answered 
 cdf6c6ee	kernel/suits/Words.kasm	1	yes	\nIt is kept as the object `report` (view report). On the stick the system started from, tools/report.py\ntakes it out on the other machine.\n
 af2a8874	kernel/suits/Words.kasm	1	yes	    of that its cores:               
@@ -1756,6 +1757,7 @@ e3dd30cb	kernel/suits/Words.kasm	1	yes	  read through: REFUSED - it may not run.
 78ffad33	kernel/suits/Words.kasm	1	yes	  read through: every kind known, every link to an element before it - it may run.\n
 e067ccf8	kernel/suits/Words.kasm	1	yes	  the code is 
 d5c1df0c	kernel/suits/Words.kasm	1	yes	  the core the shell runs on ran 
+b813b6b3	kernel/suits/Words.kasm	1	yes	  the last thing the phone answered: 
 2c5a8983	kernel/suits/Words.kasm	1	yes	  the latch holds three times the ticks it was driven: it counted right.\n
 1a71abb2	kernel/suits/Words.kasm	1	yes	  the memory, counted by itself:     
 432ed8b5	kernel/suits/Words.kasm	1	yes	  the processor, counted by itself:  
@@ -1819,6 +1821,10 @@ a7b19d21	kernel/suits/Words.kasm	1	yes	chips time
 23c89ef8	kernel/suits/Words.kasm	1	yes	no memory for three such rows\n
 83246fbf	kernel/suits/Words.kasm	1	yes	shapes: no memory for the picture.\n
 390464df	kernel/suits/Words.kasm	1	yes	shapes: three spheres joined smoothly, drawn by rays - 
+938c3647	kernel/suits/Words.kasm	1	yes	tether: A PHONE THAT SHARES ITS NETWORK IS SEEN on USB. It is not started: `net on` starts it.\n
+430c4ca6	kernel/suits/Words.kasm	1	yes	tether: THE NETWORK GOES THROUGH THE PHONE. `net` says the address; `ping A.B.C.D` tries a machine.\n
+6a20bbcb	kernel/suits/Words.kasm	1	yes	tether: USB is off. Put the cable of the phone in, turn "USB tethering" on in the phone, then `usb on`.\n
+828479e1	kernel/suits/Words.kasm	1	yes	tether: no phone that shares its network was seen on USB. On the phone: Settings - Connections - Mobile\nHotspot and Tethering - USB tethering ON, with the cable in; then `mnt` (or `usb on` again), then `tether`.\n
 58f52c8c	kernel/suits/Words.kasm	1	yes	the desk
 ee932280	kernel/suits/Words.kasm	1	yes	work: this processor does not count its energy and its work (it is not an Intel Core of the fourth generation or newer, or this is a machine inside a machine).\n
 1a81b7f9	objects/Asmoncraft.asmo.kasm	19	yes	) in socket 
