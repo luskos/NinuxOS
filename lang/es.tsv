@@ -1238,7 +1238,6 @@ ff76e579	Intel HD Audio
 c0af8d08	Playing.\n	Sonando.\n
 5584053d	Sound: 	
 4b9b4ae4	That WAV can't be played yet: it must be 48000 Hz, 16 bits, stereo, not compressed.\n	
-af2a8874	    of that its cores:               	
 9caa58cc	   (no object here says  meta:  in its META yet)\n	
 ea19fce4	   <- a battery\n	
 790d98f1	   <- a device on I2C that speaks HID (touchpad, touch screen)\n	
@@ -1271,35 +1270,18 @@ d6261f8b	  Linux swap
 1ea0cddb	  Microsoft kept 	
 3369ac6d	  Windows data   	
 4efa15f8	  Windows rescue 	
-78304571	  and carried out 	
 7dc39916	  another kind        	
 ade6db79	  changed  the kernel	
 fa062276	  controller settings 	
 f3a5a116	  from sector 	
-64cb0100	  its execution units: 	
-6f705cea	  its registers at 	
-7fe5307f	  memory the firmware kept for it: 	
 f3a18e15	  the controller did not give its settings\n	
-d5c1df0c	  the core the shell runs on ran 	
-1a71abb2	  the memory, counted by itself:     	
-432ed8b5	  the processor, counted by itself:  	
-f98ba109	  the screen, the disks and the board, taken as 12 W - an estimate, not measured: 	
-8b29ffc9	  the whole machine, about: 	
 ecf9b5bc	 (of those kept) does not fit the one before it - a line was changed or removed.\n	
 3e3863d1	 (translate ON)\n	
 cf3f71b2	 (translate off)\n	
-e2543b39	 - AMD's\n	
-5d602232	 - Intel's, built into the processor\n	
-6b21d364	 - NVIDIA's: not to be reached without its maker's driver\n	
 a3204cb3	 - its size differs from the place this disk keeps for it: that needs\n           one last 'install' (builds since v2.9.11 keep the same place).\n	
-55cf2f6f	 - of a maker not known here\n	
 49c0a5c1	 - what was made since that update will be gone ... 	
-c4fbb416	 MHz on average)\n	
-363d1413	 W on average\n	
 b76b4430	 frames / s\n	
 02fc614f	 lines / s\n	
-e838aafc	 million cycles (	
-db7392ec	 million instructions\n	
 f0149b07	 million loops / s\n	
 c32ba982	 ms (less is better)\n	
 f6b709e2	 names said. (`acpi` alone: which of the ones NinuxOS has no driver for are there.)\n	
@@ -1309,10 +1291,7 @@ b6a160af	 written since the first). The last ones:\n
 0afb5be1	'  Windows recovery    	
 41ebe26b	' (type:	
 97385b90	). It has an icon on the desktop.\n	
-c36195b1	, its window of memory at 	
-03c368bb	>the ninth generation (Coffee Lake) - the one kernels in PyTon are to be written for first\n	
 a73914c7	A backup is kept on this disk: 	
-1bbbbae0	A graphics chip, 	
 9896018a	A number and Enter starts it - only Enter goes back: 	
 d05287e0	A person's password	
 c9b2917d	At the screen now: 	
@@ -1330,7 +1309,6 @@ da644763	Done. Now: restart\n
 cc069309	FORCE	
 442649a3	First a backup of the system as it is now (the last sectors of the disk) ... 	
 8535bb87	Five people are known by now: `user del NAME` first.\n	
-80fb5a63	Fthe twelfth generation (Alder Lake): other instructions than the ninth\n	
 d0256c56	If the lines above say it was written: take the stick out and start from the disk.\nThen the stick is a second copy of the same machine: keep it put away, or `puffer GO` over it.\n	
 f8edd9f7	Kept. With `login on` the start asks who it is.\n	
 11e84eb0	Lines 7 and 8 alike = shared work is not shared (see 'cores'). Also: sgpu bench, sgpu ptest.\n	
@@ -1348,7 +1326,6 @@ f2d9b550	Nothing was written. To update WITHOUT a backup:  update FORCE\n
 cbc1e6b9	Once more, to be sure:	
 a405e5b9	Press keys on the BUILT-IN keyboard: every byte it sends is shown here.\nOn the USB keyboard: 1 reset it  2 tell it to send  3 flip 'translate'\n  4 code set 2  5 code set 1  ESC end (or a minute). Nothing shown = it is silent.\n	
 207f925e	Refreshing: what you made and set is taken away ...\n	
-4a3c2b9a	Since the start, 	
 0b332c61	THIS SYSTEM WAS UPROOTED: it lives on from the stick (or where that was rooted).\nIt is sealed: the desktop and programs do not start here. Two ways on (after `maint`):\n  root here     the stick was lost - this is the living system again\n  uproot BURN   the move went well - everything of yours here is wiped, a fresh machine\n\n	
 21cbcc53	That person is no longer known.\n	
 adcd8c0e	The backup made before this update was started is kept as it is.\n	
@@ -1375,7 +1352,6 @@ a988ae1c	The disk could not be read.\n	No se pudo leer el disco.\n
 a2513b65	Welcome, 	
 35340d53	Your name:	Tu nombre:
 24b06c4e	Your password:	
-73865805	Ythe ninth generation (Kaby Lake) - the one kernels in PyTon are to be written for first\n	
 fabe93d3	[bench] NinuxOS performance:\n	
 39719c77	[meta] a program's open socket, full screen\n	
 77f6e196	[meta] the Photon engine\n	
@@ -1386,10 +1362,8 @@ fabe93d3	[bench] NinuxOS performance:\n
 d022ab25	[shot] there is no graphics screen to keep.\n	
 3f96fca7	`root` is typed on the machine that was started from the uprooted stick.\n(Here: `root here` says the stick was lost and this is the living system again.)\n	
 52450467	a WRONG password at the login	
-264d8ce7	a generation not in the list here\n	
 18eb9df8	build refresh keep media      back to a new build's state; your pictures, sounds, texts, pages stay\nbuild refresh discard media   the same, and they go too                     (both: maint)\n	
 7b62ad52	build refresh: back to how a new build starts	
-137e6457	chips: no graphics chip was found on the PCI bus.\n	
 95203112	data:a file brought in from a USB stick (files get)	
 c1bbc416	data:a picture of the screen (PrtSc)	
 4caea012	data:the people this machine knows	
@@ -1443,15 +1417,11 @@ e44c3fd2	update: this disk (or partition) has no room at its end for a backup.\n
 7f6a6fa9	uprooting failed: nothing moved	
 c7ca636a	uprooting: this system goes onto a stick	
 40d04c97	user add NAME LEVEL   (maint; LEVEL = 18, 16, 12, 7 or 0)     user del NAME     login on | off\n	
-ee932280	work: this processor does not count its energy and its work (it is not an Intel Core of the fourth generation or newer, or this is a machine inside a machine).\n	
 12c28a86	  NinuxOS             	
-e8b4d293	Љthe eleventh generation (Ice Lake)\n	
 c6e38f19	Ћ  Linux LVM           	
 8f2e0bef	п  EFI system          	
 632f38bf	ѓ  Linux               	
-68f816b6	љthe twelfth generation (Tiger Lake): other instructions than the ninth\n	
 7a28a3f3	‚  Linux swap          	
-bc951d6e	›the ninth generation (Comet Lake) - the one kernels in PyTon are to be written for first\n	
 f95c0e76	   now x	
 906a61e5	  nothing the processor reports	
 919d8b3d	 C   limit 	
@@ -1522,6 +1492,52 @@ e353f181	[ohci] controller at
 ed0f2ee7	[uhci] controller at I/O 	
 906a9a6f	[usb1] keyboard ready\n	
 81182172	[usb1] mouse ready\n	
+bfbf57f7	    its ring, control (0x203C):	
+1dac4ba6	    its ring, head (0x2034):   	
+7821ec4c	    its ring, tail (0x2030):   	
+af2a8874	    of that its cores:               	
+17dd1003	    the engine's mode (0x229C): 	
+f6c39d16	  (`chips wake` asks the render part to wake, reads its ring and lets it sleep again.)\n	
+78304571	  and carried out 	
+d7abe8a9	  blitter awake (0x130044):    	
+64cb0100	  its execution units: 	
+838411d6	  its picture at (0x7019C):    	
+7fc86d83	  its plane 1 (0x70180):       	
+6f705cea	  its registers at 	
+a412f140	  its registers lie where the system does not reach.\n	
+5cb04f1b	  media part awake (0x0D88):   	
+7fe5307f	  memory the firmware kept for it: 	
+6810e4a8	  pipe A (0x70008):            	
+e9287d1a	  render part awake (0x0D84):  	
+d5c1df0c	  the core the shell runs on ran 	
+1a71abb2	  the memory, counted by itself:     	
+e704f113	  the picture it shows now: 	
+cf31bc47	  the plane's line (0x70188):  	
+432ed8b5	  the processor, counted by itself:  	
+02544a84	  the render part is awake:\n	
+6e567d84	  the render part was asked to wake and did not answer in half a second.\n	
+f98ba109	  the screen, the disks and the board, taken as 12 W - an estimate, not measured: 	
+8b29ffc9	  the whole machine, about: 	
+e2543b39	 - AMD's\n	
+5d602232	 - Intel's, built into the processor\n	
+6b21d364	 - NVIDIA's: not to be reached without its maker's driver\n	
+55cf2f6f	 - of a maker not known here\n	
+c4fbb416	 MHz on average)\n	
+363d1413	 W on average\n	
+e838aafc	 million cycles (	
+db7392ec	 million instructions\n	
+c36195b1	, its window of memory at 	
+03c368bb	>the ninth generation (Coffee Lake) - the one kernels in PyTon are to be written for first\n	
+1bbbbae0	A graphics chip, 	
+80fb5a63	Fthe twelfth generation (Alder Lake): other instructions than the ninth\n	
+4a3c2b9a	Since the start, 	
+73865805	Ythe ninth generation (Kaby Lake) - the one kernels in PyTon are to be written for first\n	
+264d8ce7	a generation not in the list here\n	
+137e6457	chips: no graphics chip was found on the PCI bus.\n	
+ee932280	work: this processor does not count its energy and its work (it is not an Intel Core of the fourth generation or newer, or this is a machine inside a machine).\n	
+e8b4d293	Љthe eleventh generation (Ice Lake)\n	
+68f816b6	љthe twelfth generation (Tiger Lake): other instructions than the ninth\n	
+bc951d6e	›the ninth generation (Comet Lake) - the one kernels in PyTon are to be written for first\n	
 1a81b7f9	) in socket 	
 729ccd0c	ASMONCRAFT	
 61e29f94	ASMONCRAFT  W A S D  arrows  Space  F fly  Q dig  E put  1-6  Esc	

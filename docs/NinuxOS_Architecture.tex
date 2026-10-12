@@ -1,4 +1,4 @@
-% NinuxOS_Architecture.tex - the system and the files of the project, as of v3.1.06.
+% NinuxOS_Architecture.tex - the system and the files of the project, as of v3.1.07.
 % Written anew on 10 October 2026 from the running system and its disk image; the old
 % document was lost with the disk.   pdflatex NinuxOS_Architecture.tex  (twice, for the contents)
 \documentclass[11pt,a4paper]{article}
@@ -16,7 +16,7 @@
 \setlist{itemsep=2pt,topsep=4pt}
 
 \title{NinuxOS\\[4pt]\large Architecture of the system and of the project\\[2pt]
-\normalsize project version 3.1.06 \quad (the system on the disk: the v2.9.59 kernel)}
+\normalsize project version 3.1.07 \quad (the system on the disk: the v2.9.59 kernel)}
 \author{}
 \date{10 October 2026}
 
@@ -1309,6 +1309,15 @@ multiplexer and while the shell waits, adds what the 32-bit energy registers gai
 seconds. The word \cmd{work} is entry 23 of \texttt{k\_tools}, \cmd{chips} entry 24: it goes through
 the display classes of the PCI bus with \texttt{pci\_find\_class} and reads only settings.
 \file{test/vatman/bench.py} measures rows and circuits the ways Vatman could work them.
+
+\subsection{The suit k\_words (v3.1.07)}\label{sec:words}
+
+The kernel's tables of suits (\texttt{d\_6dff8} names, \texttt{d\_6e018} places, \texttt{d\_6e038}
+greatest sizes, \texttt{d\_6e058} ``is on'') have a seventh line: \texttt{k\_words} at
+\texttt{0x8E000}, 32 KB, in the second half of what was kept for \texttt{k\_net}. It holds words
+of the shell: \cmd{work} (entry 0) and \cmd{chips} (entry 1). \cmd{chips} reads the registers of
+an Intel graphics chip of the ninth generation through its first address (\texttt{pci\_bar});
+\cmd{chips wake} writes \texttt{0xA278} to wake the render part and reads its ring.
 
 \section{What is not known yet}\label{sec:open}
 

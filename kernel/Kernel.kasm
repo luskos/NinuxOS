@@ -43700,7 +43700,7 @@ L_6dfb1:
 %ifdef PLAIN_KERNEL
         cmp ebx,0x4
 %else
-        cmp ebx,0x6                     ; v3.0.68: six suits (k_tuner and k_puffer came in v3.0.63)
+        cmp ebx,0x7                     ; v3.0.68: six suits (k_tuner and k_puffer came in v3.0.63); v3.1.07: seven (k_words)
 %endif
         jnc short L_6dff6
         lea rdi,[rel d_6e15b]
@@ -43731,6 +43731,7 @@ d_6dff8:
 %ifndef PLAIN_KERNEL
         dq suit_name_tuner              ; v3.0.63: suit 4, k_tuner
         dq suit_name_puffer             ; suit 5, k_puffer
+        dq suit_name_words              ; v3.1.07: suit 6, k_words
 %endif
 
 d_6e018:
@@ -43739,14 +43740,21 @@ d_6e018:
 %ifndef PLAIN_KERNEL
         dq 0x38000                      ; where k_tuner stands: in the upper part of the room k_tools had
         dq 0x3c800                      ; and k_puffer after it
+        dq 0x8e000                      ; k_words: the second half of the room kept for k_net
 %endif
 
 d_6e038:
         db 0x00, 0x20, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
+%ifdef PLAIN_KERNEL
         db 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xF0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
+%else
+        dq 0x8000                       ; v3.1.07: k_net may be 32 KB (it was 64: the other half is k_words' now)
+        dq 0xf000
+%endif
 %ifndef PLAIN_KERNEL
         dq 0x4800                       ; and how big it may be
         dq 0x2800
+        dq 0x8000                       ; k_words
 %endif
 
 d_6e058:
@@ -43782,6 +43790,8 @@ suit_name_tuner:
         db 'k_tuner', 0
 suit_name_puffer:
         db 'k_puffer', 0
+suit_name_words:
+        db 'k_words', 0
 %endif
 
 d_6e0ae:

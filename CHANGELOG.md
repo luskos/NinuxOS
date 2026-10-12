@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.1.07** (11 October 2026)
+  - A seventh kernel suit, k_words, for words of the shell (`work`, `chips`). `chips` reads the Intel chip's registers; `chips wake` wakes its render part and reads its ring. T97: the 3D engine and Vatman's own instructions, as the owner described them.
 - **v3.1.06** (11 October 2026)
   - `work`: the processor's own count of its energy (joules, watt-hours, watts) and of its work (cycles, instructions) since the start. `chips`: the graphics chips of the machine. test/vatman/bench.py: what rows and circuits cost each way, measured. Not seen on a real machine yet.
 - **v3.1.05** (11 October 2026)

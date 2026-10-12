@@ -587,11 +587,11 @@ def compare_programs(nasm, img, tables, drawer, changed):
     changed.append('the drawer compare: %d programs of v2.9.59 compiled by the new py2asm (%s)' % (len(names), ', '.join(names)))
 
 
-SUITS = {'k_tools': 'Tools', 'k_usb12': 'USB12', 'k_net': 'Network', 'k_sound': 'Sound', 'k_tuner': 'Tuner', 'k_puffer': 'Puffer'}
-NEW_SUITS = (('k_tuner', 0x38000), ('k_puffer', 0x3C800))           # suits v2.9.59 did not have: made from k_tools' object (v3.0.63)
+SUITS = {'k_tools': 'Tools', 'k_usb12': 'USB12', 'k_net': 'Network', 'k_sound': 'Sound', 'k_tuner': 'Tuner', 'k_puffer': 'Puffer', 'k_words': 'Words'}
+NEW_SUITS = (('k_tuner', 0x38000), ('k_puffer', 0x3C800), ('k_words', 0x8E000))           # suits v2.9.59 did not have: made from k_tools' object (v3.0.63)
 
 
-SUIT_ROOM = {0x30000: 0x8000, 0x38000: 0x4800, 0x3C800: 0x2800, 0x80000: 0x2000, 0x82000: 0x4000, 0x86000: 0x1A000}   # the slot: what fits
+SUIT_ROOM = {0x30000: 0x8000, 0x38000: 0x4800, 0x3C800: 0x2800, 0x80000: 0x2000, 0x82000: 0x4000, 0x86000: 0x8000, 0x8E000: 0x8000}   # the slot: what fits
 
 
 def suits(img, tables):

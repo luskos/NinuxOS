@@ -1589,7 +1589,7 @@ window_service_no:
 ; instructions it carried out). Here is what must be in the kernel: the look at the start
 ; (work_start), and the counting on (work_sample) - the energy registers are 32 bits and go round
 ; in about an hour, so they are read every ten seconds and what was added is kept in 64.
-; The word `work` that says it all is in the suit k_tools (entry 23).
+; The word `work` that says it all is in the suit k_words (entry 0).
 ; Not on a processor that is not Intel's, not older than the fourth Core generation, and not under
 ; another system's machine (QEMU has no such registers): there `work` says so.
 work_start:
@@ -1719,11 +1719,11 @@ work_sample_none:
         retq
 
 work_command:                           ; `work`: the suit put on, and into it
-        mov edi,0x3
+        mov edi,0x6
         call suit_load
         test eax,eax
         jz short work_command_no
-        jmp qword near [abs 0x300d8]
+        jmp qword near [abs 0x8e020]
 work_command_no:
         add rsp,0x8
         jmp near L_0b044
@@ -2116,13 +2116,13 @@ lang_table:
         dq 0
 
 ; ---- v3.1.06: `chips` - the graphics chips of this machine (T92, the first step) --------------------
-; (`gpu` is an older word of the kernel: the screen of a machine inside a machine.) The word itself is in the suit k_tools (entry 24); here the suit is put on.
+; (`gpu` is an older word of the kernel: the screen of a machine inside a machine.) The word itself is in the suit k_words (entry 1); here the suit is put on.
 chips_command:
-        mov edi,0x3
+        mov edi,0x6
         call suit_load
         test eax,eax
         jz short chips_command_no
-        jmp qword near [abs 0x300e0]
+        jmp qword near [abs 0x8e028]
 chips_command_no:
         add rsp,0x8
         jmp near L_0b044
