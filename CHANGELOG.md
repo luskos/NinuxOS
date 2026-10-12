@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.1.35** (12 October 2026)
+  - Seen on the Y520: k_chips works; `chips circuit` with 168 threads at once 4673 thousand ticks against 5002 with 64 (4.4 times a core). New: `chips sixteen` - the same circuit with sixteen numbers at a time (`pyton/eu.py sixteen`, 87 instructions). For the Y520.
 - **v3.1.34** (12 October 2026)
   - The words of the graphics chip moved into an eighth kernel suit, k_chips, at 0x96000 (the Y520's `mem` shows that memory free); k_words has room again. `chips circuit` with 168 threads (v3.1.33) is still to be seen: the photograph sent was of v3.1.32.
 - **v3.1.33** (12 October 2026)

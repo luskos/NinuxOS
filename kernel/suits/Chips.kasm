@@ -29,6 +29,12 @@ entry_00:                               ; r12 = what follows the word
         mov al,[r12]
         or al,0x20
         mov [rel chips_asked],al        ; 'w': `chips wake`
+        mov byte [rel chips_wide],0x0
+        cmp al,'s'                      ; `chips sixteen` (v3.1.35): `chips circuit` with sixteen numbers at once
+        jne short chips_not_wide
+        mov byte [rel chips_wide],0x1
+        mov byte [rel chips_asked],'c'
+chips_not_wide:
         mov qword [rel chips_found],0x0
         mov qword [rel chips_class],0x0300ff
         call chips_class_all
@@ -323,6 +329,8 @@ chips_base:
         dq 0
 chips_asked:
         db 0
+chips_wide:
+        db 0
 chips_says_far:
         db '  its registers lie where the system does not reach.', 10, 0
 chips_says_picture:
@@ -350,7 +358,8 @@ chips_says_how:
         db '   `chips memory` hands it a kernel that writes 32 letters into our memory;', 10
         db '   `chips xor` hands it a kernel that XORs two rows into a third, 128 threads;', 10
         db '   `chips time` does that on rows of 1 MB and sets its time beside the processor', 39, 's;', 10
-        db '   `chips circuit` runs Vatman', 39, 's adder, made into the chip', 39, 's code from the circuit.)', 10, 0
+        db '   `chips circuit` runs Vatman', 39, 's adder, made into the chip', 39, 's code from the circuit;', 10
+        db '   `chips sixteen` does the same with sixteen numbers at a time.)', 10, 0
 chips_says_asleep:
         db '  the render part was asked to wake and did not answer in half a second.', 10, 0
 chips_says_awake:
@@ -1234,6 +1243,17 @@ chips_c_set:                            ; rax = our pages
         ; v3.1.33: all the threads the chip has may run at once - 24 units of 7 threads, 168 (the maker's
         ; driver says 56 for each of its three parts) - where the words before allowed 64
         mov dword [rax+0x3000+chips_batch_vfe-chips_batch+12],0x00a70200
+        cmp byte [rel chips_wide],0x0
+        je short chips_c_set_rows
+        ; v3.1.35, `chips sixteen`: the same circuit, the same 256 bytes a thread, but sixteen numbers at once -
+        ; half the instructions and half the messages to the data port for the same work. The kernel is
+        ; pyton/eu.py sixteen; the walker is told the threads are sixteen wide (its "SIMD size" 1).
+        lea rdi,[rax+0x5000]
+        lea rsi,[rel chips_eu_s]
+        mov ecx,chips_eu_s_end - chips_eu_s
+        rep movsb
+        mov dword [rax+0x3000+chips_batch_groups-chips_batch-12],0x40000000
+chips_c_set_rows:
         lea r9,[rax+0xb000]
         xor ecx,ecx
         mov edx,0x9e3779b1
@@ -1297,6 +1317,12 @@ chips_c_poll_done:
 
 chips_c_say:
         lea rdi,[rel chips_says_c]
+        call api_print
+        lea rdi,[rel chips_says_c_8]
+        cmp byte [rel chips_wide],0x0
+        je short chips_c_say_width
+        lea rdi,[rel chips_says_c_16]
+chips_c_say_width:
         call api_print
         mov rax,[rel chips_pages]
         lea r9,[rax+0xb000]
@@ -1732,7 +1758,100 @@ chips_eu_c:                             ; the kernel of `chips circuit`, 147 ins
 chips_eu_c_end:
 chips_says_c:
         db '  Vatman', 39, 's adder (five gates: the sum and the carry of three rows of 1 MB) made into the chip', 39, 's code from the circuit;', 10
-        db '  4096 threads, 256 bytes each, up to 168 at once (it was 64: 5002 thousand ticks then). Right: ', 0
+        db 10, 0
+chips_says_c_8:
+        db '  4096 threads, 256 bytes each, up to 168 at once, eight numbers at a time. Right: ', 0
+chips_says_c_16:
+        db '  4096 threads, 256 bytes each, up to 168 at once, SIXTEEN numbers at a time (with eight: 4673 thousand ticks). Right: ', 0
+chips_eu_s:                             ; the kernel of `chips sixteen`, 87 instructions, as pyton/eu.py sixteen gives it:
+        dd 0x00000001, 0x2020060c, 0x00000000, 0x00000000
+        dd 0x00000001, 0x2024060c, 0x00000000, 0x00000004
+        dd 0x00000001, 0x2028060c, 0x00000000, 0x00000008
+        dd 0x00000001, 0x202c060c, 0x00000000, 0x0000000c
+        dd 0x00000001, 0x2030060c, 0x00000000, 0x00000010
+        dd 0x00000001, 0x2034060c, 0x00000000, 0x00000014
+        dd 0x00000001, 0x2038060c, 0x00000000, 0x00000018
+        dd 0x00000001, 0x203c060c, 0x00000000, 0x0000001c
+        dd 0x00000001, 0x2040060c, 0x00000000, 0x00000020
+        dd 0x00000001, 0x2044060c, 0x00000000, 0x00000024
+        dd 0x00000001, 0x2048060c, 0x00000000, 0x00000028
+        dd 0x00000001, 0x204c060c, 0x00000000, 0x0000002c
+        dd 0x00000001, 0x2050060c, 0x00000000, 0x00000030
+        dd 0x00000001, 0x2054060c, 0x00000000, 0x00000034
+        dd 0x00000001, 0x2058060c, 0x00000000, 0x00000038
+        dd 0x00000001, 0x205c060c, 0x00000000, 0x0000003c
+        dd 0x00000009, 0x2060020c, 0x06000004, 0x00000008
+        dd 0x00800040, 0x2020020c, 0x028d0020, 0x00000060
+        dd 0x0c800031, 0x22800248, 0x0e8d0020, 0x04205e00
+        dd 0x00800040, 0x20a0020c, 0x068d0020, 0x00100000
+        dd 0x0c800031, 0x22c00248, 0x0e8d00a0, 0x04205e00
+        dd 0x00800040, 0x20a0020c, 0x068d0020, 0x00200000
+        dd 0x0c800031, 0x23000248, 0x0e8d00a0, 0x04205e00
+        dd 0x00800007, 0x2340020c, 0x028d0280, 0x008d02c0
+        dd 0x00800007, 0x2380020c, 0x028d0340, 0x008d0300
+        dd 0x00800005, 0x23c0020c, 0x028d0280, 0x008d02c0
+        dd 0x00800005, 0x2400020c, 0x028d0340, 0x008d0300
+        dd 0x00800006, 0x2440020c, 0x028d03c0, 0x008d0400
+        dd 0x00800040, 0x20e0020c, 0x068d0020, 0x00300000
+        dd 0x00800001, 0x2120020c, 0x008d0380, 0x00000000
+        dd 0x0c800031, 0x20000240, 0x0e8d00e0, 0x08025e00
+        dd 0x00800040, 0x20e0020c, 0x068d0020, 0x00400000
+        dd 0x00800001, 0x2120020c, 0x008d0440, 0x00000000
+        dd 0x0c800031, 0x20000240, 0x0e8d00e0, 0x08025e00
+        dd 0x00800040, 0x2020020c, 0x068d0020, 0x00000040
+        dd 0x0c800031, 0x22800248, 0x0e8d0020, 0x04205e00
+        dd 0x00800040, 0x20a0020c, 0x068d0020, 0x00100000
+        dd 0x0c800031, 0x22c00248, 0x0e8d00a0, 0x04205e00
+        dd 0x00800040, 0x20a0020c, 0x068d0020, 0x00200000
+        dd 0x0c800031, 0x23000248, 0x0e8d00a0, 0x04205e00
+        dd 0x00800007, 0x2340020c, 0x028d0280, 0x008d02c0
+        dd 0x00800007, 0x2380020c, 0x028d0340, 0x008d0300
+        dd 0x00800005, 0x23c0020c, 0x028d0280, 0x008d02c0
+        dd 0x00800005, 0x2400020c, 0x028d0340, 0x008d0300
+        dd 0x00800006, 0x2440020c, 0x028d03c0, 0x008d0400
+        dd 0x00800040, 0x20e0020c, 0x068d0020, 0x00300000
+        dd 0x00800001, 0x2120020c, 0x008d0380, 0x00000000
+        dd 0x0c800031, 0x20000240, 0x0e8d00e0, 0x08025e00
+        dd 0x00800040, 0x20e0020c, 0x068d0020, 0x00400000
+        dd 0x00800001, 0x2120020c, 0x008d0440, 0x00000000
+        dd 0x0c800031, 0x20000240, 0x0e8d00e0, 0x08025e00
+        dd 0x00800040, 0x2020020c, 0x068d0020, 0x00000040
+        dd 0x0c800031, 0x22800248, 0x0e8d0020, 0x04205e00
+        dd 0x00800040, 0x20a0020c, 0x068d0020, 0x00100000
+        dd 0x0c800031, 0x22c00248, 0x0e8d00a0, 0x04205e00
+        dd 0x00800040, 0x20a0020c, 0x068d0020, 0x00200000
+        dd 0x0c800031, 0x23000248, 0x0e8d00a0, 0x04205e00
+        dd 0x00800007, 0x2340020c, 0x028d0280, 0x008d02c0
+        dd 0x00800007, 0x2380020c, 0x028d0340, 0x008d0300
+        dd 0x00800005, 0x23c0020c, 0x028d0280, 0x008d02c0
+        dd 0x00800005, 0x2400020c, 0x028d0340, 0x008d0300
+        dd 0x00800006, 0x2440020c, 0x028d03c0, 0x008d0400
+        dd 0x00800040, 0x20e0020c, 0x068d0020, 0x00300000
+        dd 0x00800001, 0x2120020c, 0x008d0380, 0x00000000
+        dd 0x0c800031, 0x20000240, 0x0e8d00e0, 0x08025e00
+        dd 0x00800040, 0x20e0020c, 0x068d0020, 0x00400000
+        dd 0x00800001, 0x2120020c, 0x008d0440, 0x00000000
+        dd 0x0c800031, 0x20000240, 0x0e8d00e0, 0x08025e00
+        dd 0x00800040, 0x2020020c, 0x068d0020, 0x00000040
+        dd 0x0c800031, 0x22800248, 0x0e8d0020, 0x04205e00
+        dd 0x00800040, 0x20a0020c, 0x068d0020, 0x00100000
+        dd 0x0c800031, 0x22c00248, 0x0e8d00a0, 0x04205e00
+        dd 0x00800040, 0x20a0020c, 0x068d0020, 0x00200000
+        dd 0x0c800031, 0x23000248, 0x0e8d00a0, 0x04205e00
+        dd 0x00800007, 0x2340020c, 0x028d0280, 0x008d02c0
+        dd 0x00800007, 0x2380020c, 0x028d0340, 0x008d0300
+        dd 0x00800005, 0x23c0020c, 0x028d0280, 0x008d02c0
+        dd 0x00800005, 0x2400020c, 0x028d0340, 0x008d0300
+        dd 0x00800006, 0x2440020c, 0x028d03c0, 0x008d0400
+        dd 0x00800040, 0x20e0020c, 0x068d0020, 0x00300000
+        dd 0x00800001, 0x2120020c, 0x008d0380, 0x00000000
+        dd 0x0c800031, 0x20000240, 0x0e8d00e0, 0x08025e00
+        dd 0x00800040, 0x20e0020c, 0x068d0020, 0x00400000
+        dd 0x00800001, 0x2120020c, 0x008d0440, 0x00000000
+        dd 0x0c800031, 0x20000240, 0x0e8d00e0, 0x08025e00
+        dd 0x00600001, 0x2fe0020c, 0x008d0000, 0x00000000
+        dd 0x07600031, 0x20001244, 0x0e8d0fe0, 0x82000010
+chips_eu_s_end:
 chips_says_c_yes:
         db '  THE CIRCUIT RAN ON THE EXECUTION UNITS AND GAVE WHAT THE PROCESSOR GIVES.', 10, 0
 chips_m_want:

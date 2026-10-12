@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.1.34 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.1.35 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -720,6 +720,22 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.1.35** **Seen on the Y520: k_chips works there; 168 threads at once give 7 in a hundred. `chips sixteen`: the circuit with sixteen numbers at a time (T92).**
+**The owner's photographs of v3.1.34** (the stick had not been written the time before - "something was open"):
+`chips circuit` from the new suit k_chips, at 0x96000 - right, 262144 of 262144; **with up to 168 threads at once the
+chip took 4673 thousand ticks, where with 64 it took 5002 and 5049**: 4.4 times the processor's time (1042
+thousand) instead of 4.8. So the suit stands well on the Y520, the larger number is taken - and *how many threads
+run at once is not what holds the chip back*. What is left to hold it: every eight numbers go to the data port and
+back in a message of their own (40 messages a thread), and a thread is started for every 256 bytes. **`chips
+sixteen`** goes at the first of the two: the same circuit, rows, threads and bytes a thread, but sixteen numbers at
+a time - `pyton/eu.py sixteen` (`kernel_circuit(width=16)`): a value is two registers side by side, an instruction
+works both, a message carries both; 87 instructions where there were 147, 20 messages a thread where there were 40.
+*Read before* (brw_eu_emit.c, v3.1.29): the descriptor's mode is 1 for sixteen, 2 for eight; the lengths double.
+*Remembered, not read*: the walker's "SIMD size" is 1 for sixteen (the maker's driver: width / 16). eu.py still
+gives the kernel of `chips circuit` byte for byte (the patch checked it against the suit). The word is `chips
+circuit` with a flag: all else is shared. *Tried here*: the build, both assemblers the same bytes; the system
+starts in QEMU and the word answers where there is no such chip. *Not tried*: on the chip. New and so what may
+fail: instructions and messages sixteen wide, the walker's width.
 - [ ] **v3.1.34** **The chip's words in a suit of their own, k_chips (T91, T92). The owner's photograph of `chips circuit` was of v3.1.32 - the run with 168 threads is still to be seen.**
 **The owner's two photographs**: (1) `chips circuit`: right again, 5049 thousand ticks against 1038 - but the lines
 are those of v3.1.32 ("up to 64 threads at once"; v3.1.33 says "up to 168 at once (it was 64: ...)"): the stick was
@@ -1370,7 +1386,9 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.34):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.35):
+      27. *`chips sixteen` on the Y520 (v3.1.35)*: photograph its last six lines. Wanted: "Right: 262144 of 262144" and a time
+to set beside 4673 thousand. (`chips circuit` with 168 threads and the suit k_chips: seen, right - 12 October 2026.)
       26. *The stick written anew - the start must say v3.1.34*. Then `chips circuit`: its lines must say "up to 168 at once (it
 was 64: 5002 thousand ticks then)" - photograph the last five. If the start says an older number, the stick still
 carries the old build. Then `floors` and `vatman` once, to see k_words still works beside the new suit.

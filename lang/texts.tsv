@@ -1199,7 +1199,9 @@ f055b15b	kernel/suits/Chips.kasm	1	yes	    the engine's errors (0x20B0):
 137ff6a9	kernel/suits/Chips.kasm	1	yes	    the register the batch wrote, as the chip put it into our memory: 
 f43861b5	kernel/suits/Chips.kasm	1	yes	    what is done (0x206C):       
 4bc38081	kernel/suits/Chips.kasm	1	yes	    where the engine stands (0x2074):
-da4584af	kernel/suits/Chips.kasm	1	yes	  (`chips wake` asks the render part to wake, reads its ring and lets it sleep again;\n   `chips ring` gives the chip pages of ours, sets a ring up and hands it one command;\n   `chips kernel` hands it a kernel of ours for its execution units;\n   `chips memory` hands it a kernel that writes 32 letters into our memory;\n   `chips xor` hands it a kernel that XORs two rows into a third, 128 threads;\n   `chips time` does that on rows of 1 MB and sets its time beside the processor's;\n   `chips circuit` runs Vatman's adder, made into the chip's code from the circuit.)\n
+6799f4e4	kernel/suits/Chips.kasm	1	yes	  (`chips wake` asks the render part to wake, reads its ring and lets it sleep again;\n   `chips ring` gives the chip pages of ours, sets a ring up and hands it one command;\n   `chips kernel` hands it a kernel of ours for its execution units;\n   `chips memory` hands it a kernel that writes 32 letters into our memory;\n   `chips xor` hands it a kernel that XORs two rows into a third, 128 threads;\n   `chips time` does that on rows of 1 MB and sets its time beside the processor's;\n   `chips circuit` runs Vatman's adder, made into the chip's code from the circuit;\n   `chips sixteen` does the same with sixteen numbers at a time.)\n
+92fa12b3	kernel/suits/Chips.kasm	1	yes	  4096 threads, 256 bytes each, up to 168 at once, SIXTEEN numbers at a time (with eight: 4673 thousand ticks). Right: 
+6fff24a9	kernel/suits/Chips.kasm	1	yes	  4096 threads, 256 bytes each, up to 168 at once, eight numbers at a time. Right: 
 4fe2bf35	kernel/suits/Chips.kasm	1	yes	  A batch of commands in a page of its own, started from the ring:\n
 dbbf8103	kernel/suits/Chips.kasm	1	yes	  A kernel of ours handed to the execution units (one group of one thread; it begins and ends):\n
 b83e24cc	kernel/suits/Chips.kasm	1	yes	  Rows of 1 MB: the third = the first XOR the second, by the execution units (2048 threads, 512 bytes each, up to 64 at once). Right: 
@@ -1212,7 +1214,7 @@ d2fbefd1	kernel/suits/Chips.kasm	1	yes	  THE CHIP CARRIED OUT A BATCH OF OURS: i
 43b9cf49	kernel/suits/Chips.kasm	1	yes	  THE EXECUTION UNITS WROTE INTO OUR MEMORY: a kernel of ours did work that is seen.\n
 69c2650e	kernel/suits/Chips.kasm	1	yes	  The kernel was to write 32 letters into our eighth page. There stands: 
 d668e0b9	kernel/suits/Chips.kasm	1	yes	  Two rows of 1024 numbers XORed into a third by the execution units (128 threads, 8 numbers each). Right: 
-ecae68f6	kernel/suits/Chips.kasm	1	yes	  Vatman's adder (five gates: the sum and the carry of three rows of 1 MB) made into the chip's code from the circuit;\n  4096 threads, 256 bytes each, up to 168 at once (it was 64: 5002 thousand ticks then). Right: 
+d7adc31a	kernel/suits/Chips.kasm	1	yes	  Vatman's adder (five gates: the sum and the carry of three rows of 1 MB) made into the chip's code from the circuit;\n\n
 4657aea6	kernel/suits/Chips.kasm	1	yes	  a number written through the chip's window appears in our page: the table works.\n
 b18efcab	kernel/suits/Chips.kasm	1	yes	  a number written through the chip's window does NOT appear in our page.\n
 d7abe8a9	kernel/suits/Chips.kasm	1	yes	  blitter awake (0x130044):    

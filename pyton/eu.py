@@ -53,8 +53,8 @@ def message(mlen, rlen, kind, control, surface=0, head=0):
     return mlen << 25 | rlen << 20 | head << 19 | kind << 14 | control << 8 | surface
 
 
-def surface_rw(kind, channels, mlen, rlen, surface=0):     # eight places at once; a 1 bit leaves a channel out
-    return message(mlen, rlen, kind, (0xf & (0xf << channels)) | 2 << 4, surface)
+def surface_rw(kind, channels, mlen, rlen, surface=0, width=8):    # a 1 bit leaves a channel out; then how many
+    return message(mlen, rlen, kind, (0xf & (0xf << channels)) | (2 if width == 8 else 1) << 4, surface)   # places at once: 2 is eight, 1 sixteen
 
 
 def end():                              # the two instructions that end a thread
@@ -62,8 +62,8 @@ def end():                              # the two instructions that end a thread
             inst(SEND, 8, null(), g(127, kind=UW), imm(END_OF_THREAD, D), service=THREAD_SPAWNER)]
 
 
-def places():                           # g1 = 0, 4 .. 28
-    return [inst(MOV, 1, g(1, n), imm(4 * n)) for n in range(8)]
+def places(width=8):                    # g1 = 0, 4 .. 28 (and g2 = 32 .. 60 when sixteen are worked at once)
+    return [inst(MOV, 1, g(1 + n // 8, n % 8), imm(4 * n)) for n in range(width)]
 
 
 def kernel_nothing():
@@ -119,40 +119,50 @@ ADDER_OUT = [4, 7]                      # the sum, the carry
 KINDS = {2: AND, 3: OR, 4: XOR, 6: ADD}
 
 
-def kernel_circuit(circuit=ADDER, outs=ADDER_OUT, row=0x100000, pieces=8):
+def kernel_circuit(circuit=ADDER, outs=ADDER_OUT, row=0x100000, pieces=8, width=8):
     # A circuit worked on rows: every input is a row of numbers, every element named in `outs` a row written;
     # the rows lie one after another in one buffer, the inputs first. Element N lives in register g(20 + N),
     # eight numbers at once; a thread works `pieces` times eight numbers. Kinds made: input, and, or, xor,
     # not, add. The others (sub, less, choose, latch) are refused with a line - nothing is quietly left out.
-    read = imm(surface_rw(UNTYPED_READ, 1, 1, 1), D)
-    write = imm(surface_rw(UNTYPED_WRITE, 1, 2, 0), D)
+    # width 16 (v3.1.35): sixteen numbers at once - every value is two registers side by side, an instruction
+    # works both, a message carries both (the maker's driver does the same when it compiles sixteen wide).
+    w = width // 8
+
+    def e(n):
+        return 20 + n * w
+    read = imm(surface_rw(UNTYPED_READ, 1, w, w, width=width), D)
+    write = imm(surface_rw(UNTYPED_WRITE, 1, 2 * w, 0, width=width), D)
     ins = [n for n, e in enumerate(circuit) if e[0] == 1]
     assert len(circuit) <= 100, 'the circuit has more elements than the registers kept for them'
-    k = places()
-    k.append(inst(SHL, 1, g(3), g1(0, 1), imm((pieces * 32).bit_length() - 1)))
-    k.append(inst(ADD, 8, g(1), g(1), g1(3)))
+    k = places(width)
+    k.append(inst(SHL, 1, g(3), g1(0, 1), imm((pieces * 4 * width).bit_length() - 1)))
+    k.append(inst(ADD, width, g(1), g(1), g1(3)))
     for piece in range(pieces):
         if piece:
-            k.append(inst(ADD, 8, g(1), g(1), imm(32)))
+            k.append(inst(ADD, width, g(1), g(1), imm(4 * width)))
         for at, n in enumerate(ins):
             if at:
-                k.append(inst(ADD, 8, g(5), g(1), imm(at * row)))
-            k.append(inst(SEND, 8, g(20 + n, kind=UW), g(5 if at else 1), read, all_places=False, service=DATA_CACHE_1))
+                k.append(inst(ADD, width, g(5), g(1), imm(at * row)))
+            k.append(inst(SEND, width, g(e(n), kind=UW), g(5 if at else 1), read, all_places=False, service=DATA_CACHE_1))
         for n, (what, a, b) in enumerate(circuit):
             if what == 1:
                 continue
             assert a < n and (b < n or what == 5), 'element %d links to one that comes after it' % n
             if what == 5:
-                k.append(inst(NOT, 8, g(20 + n), g(20 + a)))
+                k.append(inst(NOT, width, g(e(n)), g(e(a))))
             elif what in KINDS:
-                k.append(inst(KINDS[what], 8, g(20 + n), g(20 + a), g(20 + b)))
+                k.append(inst(KINDS[what], width, g(e(n)), g(e(a)), g(e(b))))
             else:
                 raise SystemExit('eu.py does not make an element of kind %d yet' % what)
         for at, n in enumerate(outs):
-            k.append(inst(ADD, 8, g(7), g(1), imm((len(ins) + at) * row)))
-            k.append(inst(MOV, 8, g(8), g(20 + n)))
-            k.append(inst(SEND, 8, null(), g(7), write, all_places=False, service=DATA_CACHE_1))
+            k.append(inst(ADD, width, g(7), g(1), imm((len(ins) + at) * row)))
+            k.append(inst(MOV, width, g(7 + w), g(e(n))))
+            k.append(inst(SEND, width, null(), g(7), write, all_places=False, service=DATA_CACHE_1))
     return k + end()
+
+
+def kernel_circuit_16():
+    return kernel_circuit(pieces=4, width=16)
 
 
 def lines(k):
@@ -173,6 +183,6 @@ if __name__ == '__main__':
                 [0x00600007, 0x2100020c, 0x028d0080, 0x008d00c0], [0x0c600031, 0x20000240, 0x0e8d00e0, 0x04026e00]]
     assert kernel_xor()[8:16] == SEEN_XOR, 'the kernel of `chips xor` comes out otherwise'
     import sys
-    k = {'time': kernel_xor_many, 'circuit': kernel_circuit}.get((sys.argv[1:] + [''])[0], kernel_xor)()
+    k = {'time': kernel_xor_many, 'circuit': kernel_circuit, 'sixteen': kernel_circuit_16}.get((sys.argv[1:] + [''])[0], kernel_xor)()
     print('; the kernels the Y520 carried out come out the same. The kernel asked for, %d instructions:' % len(k))
     print(lines(k))
