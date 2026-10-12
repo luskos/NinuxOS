@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.1.42 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.1.43 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -741,6 +741,22 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.1.43** **The list, on: QR - a text made into the square a phone reads (T113).**
+`apps/QR.asmo` (PyTon; on the desk): type a text of up to 84 letters, Enter - the square is drawn. Sizes 1 to 5 of
+the standard (21 x 21 to 37 x 37 dots), letters as bytes, the middle level of mending; the mending bytes are
+Reed-Solomon's, reckoned in PyTon (the field of 256, the generator, the division); the blocks are laid in turn where
+there are two; the fixed patterns (the three corners, the lines of timing, the small square of the larger sizes,
+the fifteen bits of form written twice); the bytes laid in two columns at a time; of the eight ways to break up the
+pattern the one with the fewest long runs and two-by-two blocks is taken (the standard's full reckoning of
+"ugliness" has two more rules - not made; any of the eight is a right square). *Proved under real Python*
+(`python test/try/qr_check.py`, the program's own functions): the mending bytes of the example printed in every
+description of the standard (196 35 39 119 235 215 231 226 93 23); the bits of form for the middle level and
+pattern 0 (101010000010010); and six texts of 7 to 84 letters made into squares and read back by a reader written
+there - form, pattern off, bytes gathered, mending checked, text out: all right; 85 letters refused. *That reader
+was written from the same understanding as the maker*: it proves the two agree and the mending is right; **a phone
+is what proves the layout** - docs/pictures/qr_check.png is "https://github.com/luskos/NinuxOS" for the owner's
+phone. *Seen in QEMU*: the same text typed in the program, the square drawn (29 x 29). Reading a square wants a
+camera: not made.
 - [ ] **v3.1.42** **The list, on: Solitaire (T35) and Chess against the machine (T34), both in PyTon, both with their rules proved under real Python.**
 **Solitaire** (`apps/Solitaire.asmo`; Klondike): seven piles, the pack turned a card at a time, the four places of
 the suits; click a card (with those on it), then where it goes; clicking the card in hand again sends it up to its
@@ -1568,7 +1584,9 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.42):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.43):
+      35. *QR (v3.1.43)*: open QR on the desk, type a line, Enter, and point a phone's camera at the square: it must read the
+line back. (Or try the phone first on docs/pictures/qr_check.png on the other machine.)
       34. *Solitaire and Chess on the desk (v3.1.42)*: open each. Solitaire: click the pack, click a card and then a pile; N.
 Chess: click a white piece, then a marked square; the machine answers in a second or two.
       33. *Sudoku and Auth on the desk (v3.1.41)*: open each from its icon. Sudoku: arrows, digits, N. Auth: A, a name, Enter, a

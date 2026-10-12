@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.1.43** (12 October 2026)
+  - QR on the desk (PyTon): a text of up to 84 letters made into the square a phone reads - Reed-Solomon, the patterns and the laying-in reckoned in the program, proved under real Python by test/try/qr_check.py.
 - **v3.1.42** (12 October 2026)
   - Two more programs on the desk, in PyTon: Solitaire (Klondike) and Chess against the machine (all the rules; it looks two moves ahead). Their rules are proved under real Python by test/try/solitaire_check.py and chess_check.py.
 - **v3.1.41** (12 October 2026)

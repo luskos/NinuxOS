@@ -1,0 +1,11 @@
+# q_v3_qr.txt - v3.1.43: QR on the desk (T113); the icon stood at 448 420 when this was written
+qemu -smp 2 -m 2G -cpu max
+waitlog [chain] the system started 90
+wait 5
+moveto 448 420
+click
+wait 6
+text https://github.com/luskos/NinuxOS
+enter
+wait 4
+snap q_01_square

@@ -426,6 +426,9 @@ a3a6046f	apps/Npad.asmo	1	yes	Nothing to read: mark a text, or put the cursor be
 68501b3d	apps/Npad.asmo	1	yes	Read to word 
 42c1e960	apps/Npad.asmo	1	yes	Type to write. F2 saves, F3 opens, F5 reads to you, Tab: the name.
 cf6c07e7	apps/Paint.asmo	1	maybe	Pen
+da34f362	apps/QR.asmo	1	yes	Type a text and press Enter.
+62c79d8e	apps/QR.asmo	1	yes	too long: 84 letters at most
+74d2479e	apps/QR.asmo	1	yes	type, Enter: the square   ESC closes
 0d95bf7c	apps/Socials.asmo	1	yes	 (or send) carries it.
 975c1d21	apps/Socials.asmo	1	yes	'to' wants a handle: name@machine.
 9816cb70	apps/Socials.asmo	1	yes	. In the shell: share p_

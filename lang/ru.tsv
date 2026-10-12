@@ -426,6 +426,9 @@ a3a6046f	Nothing to read: mark a text, or put the cursor before it.
 68501b3d	Read to word 	
 42c1e960	Type to write. F2 saves, F3 opens, F5 reads to you, Tab: the name.	
 cf6c07e7	Pen	
+da34f362	Type a text and press Enter.	
+62c79d8e	too long: 84 letters at most	
+74d2479e	type, Enter: the square   ESC closes	
 0d95bf7c	 (or send) carries it.	
 975c1d21	'to' wants a handle: name@machine.	
 9816cb70	. In the shell: share p_	

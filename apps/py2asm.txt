@@ -17,3 +17,4 @@ Sudoku.asmo   sudoku
 Auth.asmo     auth
 Solitaire.asmo solitaire
 Chess.asmo    chess
+QR.asmo       qr
