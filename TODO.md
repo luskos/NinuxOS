@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.1.52 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.1.53 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -762,6 +762,25 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.1.53** **The database: everything one can be told, gathered for the owner to decide - docs/BAZA.md (T108).**
+The owner: "since we cannot port it directly as our code, go through it, make yourself notes of how each thing is
+made, and make it without copying - everything the database must and can do, in structure and in function. Tell
+me before all else what functions a database has - absolutely all the commands that can be carried out - so that
+I tell you how to make it; we make our own, which must be faster even, and easier." **Made - the list, first**:
+`docs/BAZA.md` (Bulgarian). The names of the commands are read from PostgreSQL 19's own source (one file a command
+in doc/src/sgml/ref) by `tools/baza_spisak.py`, which refuses to write if a command is in no group or in two:
+**185 commands of SQL** in 15 groups - data; tables and what they stand in; kept views; transactions; transactions
+across databases; prepared statements and cursors; code inside the database; types and operators of one's own;
+people and rights; upkeep; settings; messages between programs; data from elsewhere; live copies between machines;
+extensions, text search, large objects - each with what it does, all its commands, and a proposal for us (core /
+later / to be decided / not this way / not now). Then what one SELECT can hold (joins, groups, sub-queries, unions,
+WITH, window functions - with what we have of each), the kinds of data, the families of functions, the kinds of
+index, the engine under the commands (where data lies, versions of rows, the log, the planner, connections) set
+beside what this system has, the 35 helper programs, and - plainly - where ours can be easier and faster and
+where it cannot. It ends with six things for the owner to decide. The groupings, words and proposals are ours;
+nothing of PostgreSQL's text is copied. **Not made yet**: the walk through the engine's own source with notes of
+how each part is made (its B-tree, its versions of rows, its log, its planner - src/backend has a README for
+each): that is the next piece, after the owner has said what is in and what is out.
 - [ ] **v3.1.52** **The database begun as the owner wants it - on PostgreSQL: its language first. `pyton/sql.py` (T108).**
 The owner put PostgreSQL's source beside the project (Ninux/postgre: postgresql-19beta4, still packed): "so that we
 make a database as it should be for the system, basing it on this one - this will be Base when we are done, and
@@ -1756,7 +1775,7 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.52):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.53):
       40. *The Samsung A35 on the Y520 (v3.1.51)*: the cable in; on the phone Settings - Connections - Mobile Hotspot and
 Tethering - USB tethering ON. Then: `usb on` (does it say "a phone sharing its network"?), `net on` (does it say
 "Network: through the phone" and an address?), `ping 8.8.8.8`. Whatever it says: then `tether`, and photograph the
