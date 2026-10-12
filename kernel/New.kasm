@@ -212,6 +212,11 @@ shell_more:                             ; rbx = the word, r12 = what follows it
         call same_word_any_case
         test eax,eax
         jnz near vatman_command
+        lea rsi,[rel shapes_word]       ; v3.1.12 (T97)
+        mov rdi,rbx
+        call same_word_any_case
+        test eax,eax
+        jnz near shapes_command
         lea rsi,[rel work_word]         ; v3.1.06 (T94)
         mov rdi,rbx
         call same_word_any_case
@@ -2187,6 +2192,20 @@ bar_r12_end:                            ; stands for: cmp byte [r12+rcx],0x0 (a 
 bar_r12_end_same:
         cmp byte [r12+rcx],0x0
         retq
+
+; ---- v3.1.12: `shapes` - bodies of round shapes drawn by rays, no triangles (T97, the first piece) --
+; The word itself is in the suit k_words (entry 3); here the suit is put on.
+shapes_command:
+        mov edi,0x6
+        call suit_load
+        test eax,eax
+        jz short shapes_command_no
+        jmp qword near [abs 0x8e038]
+shapes_command_no:
+        add rsp,0x8
+        jmp near L_0b044
+shapes_word:
+        db 'shapes', 0
 
 ; ---- v3.0.95: the desk first ---------------------------------------------------------------------
 ; The owner: "I am tired of typing desktop." The system now starts into the desk; who wants the

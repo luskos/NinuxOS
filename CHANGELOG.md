@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.1.12** (11 October 2026)
+  - `shapes`: three spheres joined smoothly and drawn by rays, moving for five seconds - the first piece of the engine without triangles.
 - **v3.1.11** (11 October 2026)
   - `chips ring`: three pages of ours in the Intel chip's table of memory, a render ring set up, one command handed to it - an experiment that says whether the chip carried it out.
 - **v3.1.10** (11 October 2026)

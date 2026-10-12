@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.1.11 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.1.12 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -619,6 +619,20 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.1.12** **`shapes`: bodies of round shapes, joined smoothly, drawn by rays - no triangles (T97, the first piece).** The owner:
+"instead of triangles ... three spherical surfaces, the space between them averaged." The word (k_words, entry 3)
+draws three spheres that move past and through one another for five seconds, 320 x 200 dots shown twice as big in the
+middle of the screen, and says how many pictures a second it made. How: a shape is a formula that says how far a point
+is from it (`shp_far_from`: for a sphere the distance to its centre less its radius); shapes are joined by a smooth
+"least of the two", so where two come near the surface runs between them; for every dot a ray leaves the eye and steps
+along itself by that distance until it is nothing (a hit) or the ray is far; at a hit the slope of the distance is the
+way the surface faces - that gives the light (from the upper left) and here also the colour. *Tried here*: the routine
+that makes a picture was run on this machine's processor outside the system and the pictures looked at -
+`docs/pictures/shapes.png` has three moments: one body, two bodies joined by a neck, three flowing into one; 63
+pictures a second here, a number at a time on one core. *Not seen*: the word in the system (the putting on the screen).
+It is the plainest form on purpose: one formula for every dot. Next of T97: the same as rows (a row of dots a step),
+so that Vatman's ways and the graphics chip can take it; more shapes (a box, a body of flat sides); the colour of our
+own with more levels. k_words: 14508 bytes of its 32 KB.
 - [ ] **v3.1.11** **`chips ring`: pages of ours in the graphics chip's table of memory, a ring, the first command (T92).** *Written from
 the maker's papers as remembered; nothing of it can be tried here - it is an experiment for the Y520, and it says what
 happened.* (1) Three pages of the system's memory are written into the chip's table (64 bits a page, in its registers
@@ -886,7 +900,10 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.11):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.12):
+      4. *`shapes` on the Y520 (v3.1.12)*: five seconds of three round bodies in the middle of the screen that flow into one
+another and apart, lit from the upper left, coloured blue-green-violet; then a line with the pictures a second. The
+text of the shell under the picture is drawn over: that is expected.
       3. *`chips ring` on the Y520 (v3.1.11)*: photograph all it says. Wanted: "the first place reads back" a number ending
 in 1; "the table works"; then the ring's four numbers, the errors, what stands in our third page, and the last line -
 "THE CHIP CARRIED OUT A COMMAND OF OURS" or "not carried out". Then `chips` once more: the picture must still be 1366 x

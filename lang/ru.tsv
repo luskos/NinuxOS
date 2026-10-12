@@ -1545,11 +1545,13 @@ e2543b39	 - AMD's\n
 316a4025	 - right\n	
 c4fbb416	 MHz on average)\n	
 363d1413	 W on average\n	
+f01a1712	 a second), a number at a time on one core.\n	
 773b1a9d	 cores run):\n	
 ab4e221d	 million additions a second.\n	
 e838aafc	 million cycles (	
 db7392ec	 million instructions\n	
 ea2384af	 million ticks a second\n	
+4724b772	 pictures of 320 x 200 dots in 5 seconds (	
 d98881ec	, 128 bits 	
 9c140411	, 256 bits 	
 7310540a	, 4 at once 	
@@ -1571,6 +1573,8 @@ c36195b1	, its window of memory at
 f5f52931	a word at a time 	
 137e6457	chips: no graphics chip was found on the PCI bus.\n	
 23c89ef8	no memory for three such rows\n	
+83246fbf	shapes: no memory for the picture.\n	
+390464df	shapes: three spheres joined smoothly, drawn by rays - 	
 ee932280	work: this processor does not count its energy and its work (it is not an Intel Core of the fourth generation or newer, or this is a machine inside a machine).\n	
 e8b4d293	Љthe eleventh generation (Ice Lake)\n	
 68f816b6	љthe twelfth generation (Tiger Lake): other instructions than the ninth\n	

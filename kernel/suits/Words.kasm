@@ -4,6 +4,7 @@
 ; 32 KB), which k_net never used: k_net is 24 KB and may now grow to 32.
 ;       entry 0   `work`  - how much work was done and how much current it took (T94)
 ;       entry 1   `chips` - the graphics chips of this machine (T92)
+;       entry 3   `shapes` - three spheres joined smoothly, drawn by rays (T97)
 ;       entry 2   `vatman` - a circuit checked, driven, made into code; rows of memory (T93, T96)
 ; The build makes the object k_words, puts the code in and signs it.
 
@@ -21,6 +22,7 @@ dq 0
 dq entry_00
 dq entry_01
 dq entry_02
+dq entry_03
 [bits 64]
 
 ; ---- v3.1.06: `work` - how much work was done and how much current it took (T94) -------------------
@@ -1635,3 +1637,438 @@ chips_says_carried:
         db '  THE CHIP CARRIED OUT A COMMAND OF OURS (it put 0x4E494E55 there).', 10, 0
 chips_says_not_carried:
         db '  the command was not carried out: the old ring is not taken - the next step is the newer way (lists of contexts).', 10, 0
+
+; ---- v3.1.12: `shapes` - three spheres joined smoothly, drawn by rays (T97, the first piece) ----------
+; The owner: "instead of triangles ... three spherical surfaces, the space between them averaged."
+; A shape is a formula that says how far a point is from it (a sphere: the distance to its centre
+; less its radius). Two shapes are joined by a smooth "least of the two" - where they are nearer
+; to one another than SHP_K the surface is drawn in between them. The picture: for every dot a
+; ray goes out from the eye and steps along itself by the distance to the nearest surface until
+; that distance is nothing (a hit) or the ray is far (the dark behind). Where it hits, the slope
+; of the distance around the point is the way the surface faces: that gives the light and, here,
+; the colour. No triangle anywhere. One number at a time on one core, for now: what is to be seen
+; is that it works; every dot is the same formula, which is what Vatman's rows and the graphics
+; chip are for.
+SHP_W equ 320
+SHP_H equ 200
+
+entry_03:
+        add rsp,0x8
+        mov [rel vat_keep],r15
+        mov [rel shp_keep],rbx
+        mov edi,SHP_W*SHP_H*4
+        call api_memory
+        test rax,rax
+        jnz short shp_have
+        lea rdi,[rel shp_says_no_memory]
+        call api_print
+        jmp near shp_out
+shp_have:
+        mov [rel shp_picture],rax
+        mov qword [rel shp_frames],0x0
+        mov rax,[rel clock_ticks]
+        add rax,500
+        mov [rel shp_until],rax
+shp_again:
+        mov rax,[rel shp_frames]
+        and eax,63
+        imul eax,eax,36
+        lea rbx,[rel shp_path]
+        add rbx,rax
+        mov rdi,[rel shp_picture]
+        call shp_frame
+        call shp_show
+        inc qword [rel shp_frames]
+        mov rax,[rel clock_ticks]
+        cmp rax,[rel shp_until]
+        jb short shp_again
+        mov rdi,[rel shp_picture]
+        call mem_free
+        lea rdi,[rel shp_says_1]
+        call api_print
+        mov rdi,[rel shp_frames]
+        call print_number
+        lea rdi,[rel shp_says_2]
+        call api_print
+        mov rax,[rel shp_frames]
+        add rax,rax
+        call vat_say_tenths
+        lea rdi,[rel shp_says_3]
+        call api_print
+shp_out:
+        mov rbx,[rel shp_keep]
+        mov r15,[rel vat_keep]
+        jmp near L_0b044
+
+shp_show:                               ; the picture put on the screen, every dot four dots, in the middle
+        mov rax,[rel screen_width]
+        cmp rax,SHP_W*2
+        jb near shp_show_none
+        mov rdx,[rel screen_height]
+        cmp rdx,SHP_H*2
+        jb near shp_show_none
+        sub rax,SHP_W*2
+        shr rax,1
+        shl rax,2                       ; bytes from the left
+        sub rdx,SHP_H*2
+        shr rdx,1
+        imul rdx,[rel screen_line_bytes]
+        add rax,rdx
+        add rax,[rel screen_memory]
+        mov rsi,[rel shp_picture]
+        mov r9,[rel screen_line_bytes]
+        mov r8d,SHP_H
+shp_show_line:
+        mov rdi,rax
+        lea r10,[rax+r9]
+        xor ecx,ecx
+shp_show_dot:
+        mov edx,[rsi+rcx*4]
+        mov [rdi+rcx*8],edx
+        mov [rdi+rcx*8+4],edx
+        mov [r10+rcx*8],edx
+        mov [r10+rcx*8+4],edx
+        inc ecx
+        cmp ecx,SHP_W
+        jb short shp_show_dot
+        add rsi,SHP_W*4
+        lea rax,[rax+r9*2]
+        dec r8d
+        jnz short shp_show_line
+shp_show_none:
+        retq
+
+; rdi = where the picture goes (SHP_W x SHP_H dots of 32 bits), rbx = the three centres (nine fractions)
+shp_frame:
+        push r12
+        push r13
+        push r14
+        mov r14,rdi
+        xor r13d,r13d                   ; the line
+shp_line:
+        xor r12d,r12d                   ; the dot
+shp_dot:
+        cvtsi2ss xmm0,r12d              ; the ray through this dot, made one long
+        subss xmm0,[rel shp_half_w]
+        mulss xmm0,[rel shp_inv_h]
+        cvtsi2ss xmm1,r13d
+        subss xmm1,[rel shp_half_h]
+        mulss xmm1,[rel shp_inv_h]
+        movaps xmm2,xmm0
+        mulss xmm2,xmm2
+        movaps xmm3,xmm1
+        mulss xmm3,xmm3
+        addss xmm2,xmm3
+        addss xmm2,[rel shp_one]
+        sqrtss xmm2,xmm2
+        movss xmm3,[rel shp_one]
+        divss xmm3,xmm2
+        mulss xmm0,xmm3
+        mulss xmm1,xmm3
+        movss [rel shp_dx],xmm0
+        movss [rel shp_dy],xmm1
+        movss [rel shp_dz],xmm3
+        xorps xmm0,xmm0
+        movss [rel shp_t],xmm0
+        mov dword [rel shp_steps],28
+shp_step:
+        movss xmm3,[rel shp_t]          ; the point on the ray: the eye stands 3 before the middle
+        movss xmm0,[rel shp_dx]
+        mulss xmm0,xmm3
+        movss xmm1,[rel shp_dy]
+        mulss xmm1,xmm3
+        movss xmm2,[rel shp_dz]
+        mulss xmm2,xmm3
+        subss xmm2,[rel shp_eye]
+        movss [rel shp_px],xmm0
+        movss [rel shp_py],xmm1
+        movss [rel shp_pz],xmm2
+        call shp_far_from
+        comiss xmm0,[rel shp_near]
+        jb short shp_hit
+        addss xmm0,[rel shp_t]
+        movss [rel shp_t],xmm0
+        comiss xmm0,[rel shp_far]
+        ja short shp_miss
+        dec dword [rel shp_steps]
+        jnz short shp_step
+shp_miss:
+        mov eax,r13d                    ; the dark behind: a little lighter downward
+        shr eax,3
+        add eax,0x0c
+        mov edx,eax
+        shl edx,8
+        or eax,edx
+        shl edx,8
+        or eax,edx
+        add eax,0x000408
+        jmp near shp_put
+shp_hit:
+        movss [rel shp_d],xmm0          ; which way the surface faces: how the distance changes a small step each way
+        movss xmm0,[rel shp_px]
+        addss xmm0,[rel shp_small]
+        movss xmm1,[rel shp_py]
+        movss xmm2,[rel shp_pz]
+        call shp_far_from
+        subss xmm0,[rel shp_d]
+        movss [rel shp_nx],xmm0
+        movss xmm0,[rel shp_px]
+        movss xmm1,[rel shp_py]
+        addss xmm1,[rel shp_small]
+        movss xmm2,[rel shp_pz]
+        call shp_far_from
+        subss xmm0,[rel shp_d]
+        movss [rel shp_ny],xmm0
+        movss xmm0,[rel shp_px]
+        movss xmm1,[rel shp_py]
+        movss xmm2,[rel shp_pz]
+        addss xmm2,[rel shp_small]
+        call shp_far_from
+        subss xmm0,[rel shp_d]
+        movss xmm1,[rel shp_nx]
+        movss xmm2,[rel shp_ny]
+        movaps xmm3,xmm0                ; made one long
+        mulss xmm3,xmm3
+        movaps xmm4,xmm1
+        mulss xmm4,xmm4
+        addss xmm3,xmm4
+        movaps xmm4,xmm2
+        mulss xmm4,xmm4
+        addss xmm3,xmm4
+        addss xmm3,[rel shp_tiny]
+        sqrtss xmm3,xmm3
+        movss xmm4,[rel shp_one]
+        divss xmm4,xmm3
+        mulss xmm0,xmm4                 ; xmm1, xmm2, xmm0 = the way it faces: x, y, z
+        mulss xmm1,xmm4
+        mulss xmm2,xmm4
+        movaps xmm3,xmm1                ; the light comes from the upper left, before the picture
+        mulss xmm3,[rel shp_light]
+        movaps xmm4,xmm2
+        mulss xmm4,[rel shp_light+4]
+        addss xmm3,xmm4
+        movaps xmm4,xmm0
+        mulss xmm4,[rel shp_light+8]
+        addss xmm3,xmm4
+        maxss xmm3,[rel shp_zero]
+        mulss xmm3,[rel shp_lit]
+        addss xmm3,[rel shp_dim]        ; how bright: 0.18 in the shade to 1
+        mulss xmm3,[rel shp_255]
+        movss xmm5,[rel shp_half]       ; the colour: the way it faces, x red, y green, z blue
+        mulss xmm1,xmm5
+        addss xmm1,xmm5
+        mulss xmm1,xmm3
+        cvttss2si eax,xmm1
+        shl eax,16
+        xorps xmm4,xmm4
+        subss xmm4,xmm2
+        mulss xmm4,xmm5
+        addss xmm4,xmm5
+        mulss xmm4,xmm3
+        cvttss2si edx,xmm4
+        shl edx,8
+        or eax,edx
+        xorps xmm4,xmm4
+        subss xmm4,xmm0
+        mulss xmm4,xmm5
+        addss xmm4,xmm5
+        mulss xmm4,xmm3
+        cvttss2si edx,xmm4
+        or eax,edx
+shp_put:
+        mov [r14],eax
+        add r14,4
+        inc r12d
+        cmp r12d,SHP_W
+        jb near shp_dot
+        inc r13d
+        cmp r13d,SHP_H
+        jb near shp_line
+        pop r14
+        pop r13
+        pop r12
+        retq
+
+; xmm0, xmm1, xmm2 = a point; rbx = the three centres -> xmm0 = how far the nearest surface is
+shp_far_from:
+        mov r11,rbx
+        lea r10,[rel shp_radius]
+        mov ecx,0x3
+        movss xmm7,[rel shp_far]
+        movss xmm6,[rel shp_plain]
+shp_far_next:
+        movaps xmm3,xmm0
+        subss xmm3,[r11]
+        mulss xmm3,xmm3
+        movaps xmm4,xmm1
+        subss xmm4,[r11+4]
+        mulss xmm4,xmm4
+        addss xmm3,xmm4
+        movaps xmm4,xmm2
+        subss xmm4,[r11+8]
+        mulss xmm4,xmm4
+        addss xmm3,xmm4
+        sqrtss xmm3,xmm3
+        subss xmm3,[r10]                ; how far this sphere is
+        movaps xmm4,xmm7                ; the smooth least of it and what was found so far
+        subss xmm4,xmm3
+        andps xmm4,xmm6
+        movss xmm5,[rel shp_k]
+        subss xmm5,xmm4
+        maxss xmm5,[rel shp_zero]
+        mulss xmm5,[rel shp_k_inv]
+        mulss xmm5,xmm5
+        mulss xmm5,[rel shp_k_4]
+        minss xmm7,xmm3
+        subss xmm7,xmm5
+        add r11,12
+        add r10,4
+        dec ecx
+        jnz short shp_far_next
+        movaps xmm0,xmm7
+        retq
+
+        align 16, db 0
+shp_plain:
+        dd 0x7fffffff, 0, 0, 0          ; a fraction without its sign
+shp_picture:
+        dq 0
+shp_frames:
+        dq 0
+shp_until:
+        dq 0
+shp_keep:
+        dq 0
+shp_dx:
+        dd 0
+shp_dy:
+        dd 0
+shp_dz:
+        dd 0
+shp_t:
+        dd 0
+shp_px:
+        dd 0
+shp_py:
+        dd 0
+shp_pz:
+        dd 0
+shp_d:
+        dd 0
+shp_nx:
+        dd 0
+shp_ny:
+        dd 0
+shp_steps:
+        dd 0
+shp_half_w:
+        dd 0x43200000
+shp_half_h:
+        dd 0x42c80000
+shp_inv_h:
+        dd 0x3ba3d70a
+shp_one:
+        dd 0x3f800000
+shp_zero:
+        dd 0
+shp_half:
+        dd 0x3f000000
+shp_eye:
+        dd 0x40400000
+shp_near:
+        dd 0x3b83126f
+shp_far:
+        dd 0x40e00000
+shp_small:
+        dd 0x3b03126f
+shp_tiny:
+        dd 0x2b8cbccc
+shp_k:
+        dd 0x3f0ccccd
+shp_k_inv:
+        dd 0x3fe8ba2f
+shp_k_4:
+        dd 0x3e0ccccd
+shp_lit:
+        dd 0x3f51eb85
+shp_dim:
+        dd 0x3e3851ec
+shp_255:
+        dd 0x437f0000
+shp_light:
+        dd 0xbf00a514, 0xbf341a50, 0xbf00a514
+shp_radius:
+        dd 0x3f1eb852, 0x3f0ccccd, 0x3ef5c28f
+shp_path:                               ; 64 moments: where the three centres stand (x, y, z each)
+        dd 0x00000000, 0x3ee64d40, 0x3e800000, 0x80000000, 0x3c994870, 0x00000000, 0x3e800000, 0x00000000, 0x00000000
+        dd 0x3dbeb3c0, 0x3ee4888b, 0x3e7ec46d, 0xbdbeb3c0, 0xbcd07919, 0x3cf0e30d, 0x3e7b14be, 0x3e15d451, 0x00000000
+        dd 0x3e3dc8ab, 0x3ee09068, 0x3e7b14be, 0xbe3dc8ab, 0xbd8e0e2a, 0x3d6fba1c, 0x3e6c835e, 0x3e92f350, 0x00000000
+        dd 0x3e8d31c9, 0x3eda6ea0, 0x3e74fa0b, 0xbe8d31c9, 0xbde69fd4, 0x3db259d5, 0x3e54db31, 0x3ed556c7, 0x00000000
+        dd 0x3eba2321, 0x3ed23251, 0x3e6c835e, 0xbeba2321, 0xbe1e7c74, 0x3deb1ee6, 0x3e3504f3, 0x3f07c3b6, 0x00000000
+        dd 0x3ee54991, 0x3ec7efc9, 0x3e61c598, 0xbee54991, 0xbe482242, 0x3e10d026, 0x3e0e39da, 0x3f1fa465, 0x00000000
+        dd 0x3f071d5c, 0x3ebbc054, 0x3e54db31, 0xbf071d5c, 0xbe6fdaa6, 0x3e2aabd2, 0x3dc3ef15, 0x3f316287, 0x00000000
+        dd 0x3f1a48d1, 0x3eadc1fb, 0x3e45e403, 0xbf1a48d1, 0xbe8aa1d9, 0x3e42e2b8, 0x3d47c5c2, 0x3f3c4f8f, 0x00000000
+        dd 0x3f2bf7e7, 0x3e9e1740, 0x3e3504f3, 0xbf2bf7e7, 0xbe9c0096, 0x3e593924, 0x238d3132, 0x3f400000, 0x00000000
+        dd 0x3f3bff03, 0x3e8ce6c3, 0x3e226799, 0xbf3bff03, 0xbeabdeb7, 0x3e6d7804, 0xbd47c5c2, 0x3f3c4f8f, 0x00000000
+        dd 0x3f4a36a2, 0x3e74b5c7, 0x3e0e39da, 0xbf4a36a2, 0xbeba151c, 0x3e7f6d6e, 0xbdc3ef15, 0x3f316287, 0x00000000
+        dd 0x3f567bb6, 0x3e4d42b8, 0x3df15aea, 0xbf567bb6, 0xbec680bb, 0x3e87768e, 0xbe0e39da, 0x3f1fa465, 0x00000000
+        dd 0x3f60b000, 0x3e23d59c, 0x3dc3ef15, 0xbf60b000, 0xbed102f6, 0x3e8de86c, 0xbe3504f3, 0x3f07c3b6, 0x00000000
+        dd 0x3f68ba57, 0x3df1a927, 0x3d94a031, 0xbf68ba57, 0xbed981e4, 0x3e92fc6d, 0xbe54db31, 0x3ed556c7, 0x00000000
+        dd 0x3f6e86e8, 0x3d99534b, 0x3d47c5c2, 0xbf6e86e8, 0xbedfe893, 0x3e96a60c, 0xbe6c835e, 0x3e92f350, 0x00000000
+        dd 0x3f720768, 0x3cfe0db3, 0x3cc8bd36, 0xbf720768, 0xbee4273b, 0x3e98dc41, 0xbe7b14be, 0x3e15d451, 0x00000000
+        dd 0x3f733333, 0xbc574841, 0x238d3132, 0xbf733333, 0xbee63364, 0x3e99999a, 0xbe800000, 0x24d3c9ca, 0x00000000
+        dd 0x3f720768, 0xbd6a2649, 0xbcc8bd36, 0xbf720768, 0xbee60802, 0x3e98dc41, 0xbe7b14be, 0xbe15d451, 0x00000000
+        dd 0x3f6e86e8, 0xbdce1c9e, 0xbd47c5c2, 0xbf6e86e8, 0xbee3a581, 0x3e96a60c, 0xbe6c835e, 0xbe92f350, 0x00000000
+        dd 0x3f68ba57, 0xbe1294f8, 0xbd94a031, 0xbf68ba57, 0xbedf11c1, 0x3e92fc6d, 0xbe54db31, 0xbed556c7, 0x00000000
+        dd 0x3f60b000, 0xbe3cb23e, 0xbdc3ef15, 0xbf60b000, 0xbed8580c, 0x3e8de86c, 0xbe3504f3, 0xbf07c3b6, 0x00000000
+        dd 0x3f567bb6, 0xbe64fe4d, 0xbdf15aea, 0xbf567bb6, 0xbecf88f5, 0x3e87768e, 0xbe0e39da, 0xbf1fa465, 0x00000000
+        dd 0x3f4a36a2, 0xbe858ae6, 0xbe0e39da, 0xbf4a36a2, 0xbec4ba36, 0x3e7f6d6e, 0xbdc3ef15, 0xbf316287, 0x00000000
+        dd 0x3f3bff03, 0xbe974d68, 0xbe226799, 0xbf3bff03, 0xbeb80672, 0x3e6d7804, 0xbd47c5c2, 0xbf3c4f8f, 0x00000000
+        dd 0x3f2bf7e7, 0xbea79ae4, 0xbe3504f3, 0xbf2bf7e7, 0xbea98cfc, 0x3e593924, 0xa453c9ca, 0xbf400000, 0x00000000
+        dd 0x3f1a48d1, 0xbeb64b29, 0xbe45e403, 0xbf1a48d1, 0xbe997182, 0x3e42e2b8, 0x3d47c5c2, 0xbf3c4f8f, 0x00000000
+        dd 0x3f071d5c, 0xbec339ff, 0xbe54db31, 0xbf071d5c, 0xbe87dbba, 0x3e2aabd2, 0x3dc3ef15, 0xbf316287, 0x00000000
+        dd 0x3ee54991, 0xbece4785, 0xbe61c598, 0xbee54991, 0xbe69ee00, 0x3e10d026, 0x3e0e39da, 0xbf1fa465, 0x00000000
+        dd 0x3eba2321, 0xbed7587a, 0xbe6c835e, 0xbeba2321, 0xbe41e3d0, 0x3deb1ee6, 0x3e3504f3, 0xbf07c3b6, 0x00000000
+        dd 0x3e8d31c9, 0xbede5684, 0xbe74fa0b, 0xbe8d31c9, 0xbe17fb9a, 0x3db259d5, 0x3e54db31, 0xbed556c7, 0x00000000
+        dd 0x3e3dc8ab, 0xbee33066, 0xbe7b14be, 0xbe3dc8ab, 0xbdd93963, 0x3d6fba1c, 0x3e6c835e, 0xbe92f350, 0x00000000
+        dd 0x3dbeb3c0, 0xbee5da2a, 0xbe7ec46d, 0xbdbeb3c0, 0xbd806404, 0x3cf0e30d, 0x3e7b14be, 0xbe15d451, 0x00000000
+        dd 0x250621ef, 0xbee64d40, 0xbe800000, 0xa50621ef, 0xbc994870, 0x24296e3c, 0x3e800000, 0xa553c9ca, 0x00000000
+        dd 0xbdbeb3c0, 0xbee4888b, 0xbe7ec46d, 0x3dbeb3c0, 0x3cd07919, 0xbcf0e30d, 0x3e7b14be, 0x3e15d451, 0x00000000
+        dd 0xbe3dc8ab, 0xbee09068, 0xbe7b14be, 0x3e3dc8ab, 0x3d8e0e2a, 0xbd6fba1c, 0x3e6c835e, 0x3e92f350, 0x00000000
+        dd 0xbe8d31c9, 0xbeda6ea0, 0xbe74fa0b, 0x3e8d31c9, 0x3de69fd4, 0xbdb259d5, 0x3e54db31, 0x3ed556c7, 0x00000000
+        dd 0xbeba2321, 0xbed23251, 0xbe6c835e, 0x3eba2321, 0x3e1e7c74, 0xbdeb1ee6, 0x3e3504f3, 0x3f07c3b6, 0x00000000
+        dd 0xbee54991, 0xbec7efc9, 0xbe61c598, 0x3ee54991, 0x3e482242, 0xbe10d026, 0x3e0e39da, 0x3f1fa465, 0x00000000
+        dd 0xbf071d5c, 0xbebbc054, 0xbe54db31, 0x3f071d5c, 0x3e6fdaa6, 0xbe2aabd2, 0x3dc3ef15, 0x3f316287, 0x00000000
+        dd 0xbf1a48d1, 0xbeadc1fb, 0xbe45e403, 0x3f1a48d1, 0x3e8aa1d9, 0xbe42e2b8, 0x3d47c5c2, 0x3f3c4f8f, 0x00000000
+        dd 0xbf2bf7e7, 0xbe9e1740, 0xbe3504f3, 0x3f2bf7e7, 0x3e9c0096, 0xbe593924, 0x24b07d7e, 0x3f400000, 0x00000000
+        dd 0xbf3bff03, 0xbe8ce6c3, 0xbe226799, 0x3f3bff03, 0x3eabdeb7, 0xbe6d7804, 0xbd47c5c2, 0x3f3c4f8f, 0x00000000
+        dd 0xbf4a36a2, 0xbe74b5c7, 0xbe0e39da, 0x3f4a36a2, 0x3eba151c, 0xbe7f6d6e, 0xbdc3ef15, 0x3f316287, 0x00000000
+        dd 0xbf567bb6, 0xbe4d42b8, 0xbdf15aea, 0x3f567bb6, 0x3ec680bb, 0xbe87768e, 0xbe0e39da, 0x3f1fa465, 0x00000000
+        dd 0xbf60b000, 0xbe23d59c, 0xbdc3ef15, 0x3f60b000, 0x3ed102f6, 0xbe8de86c, 0xbe3504f3, 0x3f07c3b6, 0x00000000
+        dd 0xbf68ba57, 0xbdf1a927, 0xbd94a031, 0x3f68ba57, 0x3ed981e4, 0xbe92fc6d, 0xbe54db31, 0x3ed556c7, 0x00000000
+        dd 0xbf6e86e8, 0xbd99534b, 0xbd47c5c2, 0x3f6e86e8, 0x3edfe893, 0xbe96a60c, 0xbe6c835e, 0x3e92f350, 0x00000000
+        dd 0xbf720768, 0xbcfe0db3, 0xbcc8bd36, 0x3f720768, 0x3ee4273b, 0xbe98dc41, 0xbe7b14be, 0x3e15d451, 0x00000000
+        dd 0xbf733333, 0x3c574841, 0xa453c9ca, 0x3f733333, 0x3ee63364, 0xbe99999a, 0xbe800000, 0x259ed758, 0x00000000
+        dd 0xbf720768, 0x3d6a2649, 0x3cc8bd36, 0x3f720768, 0x3ee60802, 0xbe98dc41, 0xbe7b14be, 0xbe15d451, 0x00000000
+        dd 0xbf6e86e8, 0x3dce1c9e, 0x3d47c5c2, 0x3f6e86e8, 0x3ee3a581, 0xbe96a60c, 0xbe6c835e, 0xbe92f350, 0x00000000
+        dd 0xbf68ba57, 0x3e1294f8, 0x3d94a031, 0x3f68ba57, 0x3edf11c1, 0xbe92fc6d, 0xbe54db31, 0xbed556c7, 0x00000000
+        dd 0xbf60b000, 0x3e3cb23e, 0x3dc3ef15, 0x3f60b000, 0x3ed8580c, 0xbe8de86c, 0xbe3504f3, 0xbf07c3b6, 0x00000000
+        dd 0xbf567bb6, 0x3e64fe4d, 0x3df15aea, 0x3f567bb6, 0x3ecf88f5, 0xbe87768e, 0xbe0e39da, 0xbf1fa465, 0x00000000
+        dd 0xbf4a36a2, 0x3e858ae6, 0x3e0e39da, 0x3f4a36a2, 0x3ec4ba36, 0xbe7f6d6e, 0xbdc3ef15, 0xbf316287, 0x00000000
+        dd 0xbf3bff03, 0x3e974d68, 0x3e226799, 0x3f3bff03, 0x3eb80672, 0xbe6d7804, 0xbd47c5c2, 0xbf3c4f8f, 0x00000000
+        dd 0xbf2bf7e7, 0x3ea79ae4, 0x3e3504f3, 0x3f2bf7e7, 0x3ea98cfc, 0xbe593924, 0xa4f71617, 0xbf400000, 0x00000000
+        dd 0xbf1a48d1, 0x3eb64b29, 0x3e45e403, 0x3f1a48d1, 0x3e997182, 0xbe42e2b8, 0x3d47c5c2, 0xbf3c4f8f, 0x00000000
+        dd 0xbf071d5c, 0x3ec339ff, 0x3e54db31, 0x3f071d5c, 0x3e87dbba, 0xbe2aabd2, 0x3dc3ef15, 0xbf316287, 0x00000000
+        dd 0xbee54991, 0x3ece4785, 0x3e61c598, 0x3ee54991, 0x3e69ee00, 0xbe10d026, 0x3e0e39da, 0xbf1fa465, 0x00000000
+        dd 0xbeba2321, 0x3ed7587a, 0x3e6c835e, 0x3eba2321, 0x3e41e3d0, 0xbdeb1ee6, 0x3e3504f3, 0xbf07c3b6, 0x00000000
+        dd 0xbe8d31c9, 0x3ede5684, 0x3e74fa0b, 0x3e8d31c9, 0x3e17fb9a, 0xbdb259d5, 0x3e54db31, 0xbed556c7, 0x00000000
+        dd 0xbe3dc8ab, 0x3ee33066, 0x3e7b14be, 0x3e3dc8ab, 0x3dd93963, 0xbd6fba1c, 0x3e6c835e, 0xbe92f350, 0x00000000
+        dd 0xbdbeb3c0, 0x3ee5da2a, 0x3e7ec46d, 0x3dbeb3c0, 0x3d806404, 0xbcf0e30d, 0x3e7b14be, 0xbe15d451, 0x00000000
+shp_says_no_memory:
+        db 'shapes: no memory for the picture.', 10, 0
+shp_says_1:
+        db 'shapes: three spheres joined smoothly, drawn by rays - ', 0
+shp_says_2:
+        db ' pictures of 320 x 200 dots in 5 seconds (', 0
+shp_says_3:
+        db ' a second), a number at a time on one core.', 10, 0
