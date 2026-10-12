@@ -1531,7 +1531,7 @@ f055b15b	kernel/suits/Words.kasm	1	yes	    the engine's errors (0x20B0):
 137ff6a9	kernel/suits/Words.kasm	1	yes	    the register the batch wrote, as the chip put it into our memory: 
 f43861b5	kernel/suits/Words.kasm	1	yes	    what is done (0x206C):       
 4bc38081	kernel/suits/Words.kasm	1	yes	    where the engine stands (0x2074):
-bbdd5e5b	kernel/suits/Words.kasm	1	yes	  (`chips wake` asks the render part to wake, reads its ring and lets it sleep again;\n   `chips ring` gives the chip pages of ours, sets a ring up and hands it one command;\n   `chips kernel` hands it a kernel of ours for its execution units;\n   `chips memory` hands it a kernel that writes 32 letters into our memory;\n   `chips xor` hands it a kernel that XORs two rows into a third, 128 threads;\n   `chips time` does that on rows of 1 MB and sets its time beside the processor's.)\n
+da4584af	kernel/suits/Words.kasm	1	yes	  (`chips wake` asks the render part to wake, reads its ring and lets it sleep again;\n   `chips ring` gives the chip pages of ours, sets a ring up and hands it one command;\n   `chips kernel` hands it a kernel of ours for its execution units;\n   `chips memory` hands it a kernel that writes 32 letters into our memory;\n   `chips xor` hands it a kernel that XORs two rows into a third, 128 threads;\n   `chips time` does that on rows of 1 MB and sets its time beside the processor's;\n   `chips circuit` runs Vatman's adder, made into the chip's code from the circuit.)\n
 ec8693a4	kernel/suits/Words.kasm	1	yes	  16 KB (fits the first cache): 
 276fd38d	kernel/suits/Words.kasm	1	yes	  16 MB (larger than the caches): 
 4fe2bf35	kernel/suits/Words.kasm	1	yes	  A batch of commands in a page of its own, started from the ring:\n
@@ -1540,12 +1540,14 @@ dbbf8103	kernel/suits/Words.kasm	1	yes	  A kernel of ours handed to the executio
 5f77f78b	kernel/suits/Words.kasm	1	yes	  THE BATCH RAN TO ITS END, NO ERROR, THE ENGINE AT REST: the kernel began and ended on the execution units.\n
 d2fbefd1	kernel/suits/Words.kasm	1	yes	  THE CHIP CARRIED OUT A BATCH OF OURS: it wrote a register, read it back into our memory and went on to the end.\n
 822f772b	kernel/suits/Words.kasm	1	yes	  THE CHIP CARRIED OUT A COMMAND OF OURS (it put 0x4E494E55 there).\n
+4652c0a4	kernel/suits/Words.kasm	1	yes	  THE CIRCUIT RAN ON THE EXECUTION UNITS AND GAVE WHAT THE PROCESSOR GIVES.\n
 1a861308	kernel/suits/Words.kasm	1	yes	  THE EXECUTION UNITS DID THE SAME WORK AS THE PROCESSOR: a row XOR a row, by 128 threads of a kernel of ours.\n
 77f11fed	kernel/suits/Words.kasm	1	yes	  THE EXECUTION UNITS WORKED A ROW OF 1 MB RIGHT.\n
 43b9cf49	kernel/suits/Words.kasm	1	yes	  THE EXECUTION UNITS WROTE INTO OUR MEMORY: a kernel of ours did work that is seen.\n
 04351db8	kernel/suits/Words.kasm	1	yes	  THE LATCH DOES NOT HOLD THREE TIMES THE TICKS.\n
 69c2650e	kernel/suits/Words.kasm	1	yes	  The kernel was to write 32 letters into our eighth page. There stands: 
 d668e0b9	kernel/suits/Words.kasm	1	yes	  Two rows of 1024 numbers XORed into a third by the execution units (128 threads, 8 numbers each). Right: 
+ba7eca4f	kernel/suits/Words.kasm	1	yes	  Vatman's adder (five gates: the sum and the carry of three rows of 1 MB) made into the chip's code from the circuit;\n  4096 threads, 256 bytes each. Right: 
 4657aea6	kernel/suits/Words.kasm	1	yes	  a number written through the chip's window appears in our page: the table works.\n
 b18efcab	kernel/suits/Words.kasm	1	yes	  a number written through the chip's window does NOT appear in our page.\n
 78304571	kernel/suits/Words.kasm	1	yes	  and carried out 

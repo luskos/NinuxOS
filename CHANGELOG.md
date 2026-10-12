@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.1.32** (11 October 2026)
+  - Seen on the Y520: `chips time` right, the chip 11.4 times slower than one core on XOR of 1 MB. New: `pyton/eu.py circuit` makes a kernel from a circuit of Vatman's, and `chips circuit` runs Vatman's adder so on five rows of 1 MB (4096 threads), timed against the processor. For the Y520.
 - **v3.1.31** (11 October 2026)
   - Seen on the Y520: `chips xor` right, 1024 of 1024. New: `chips time` - rows of 1 MB XORed by 2048 threads of a kernel of ours (123 instructions from `pyton/eu.py time`), timed against the processor. For the Y520.
 - **v3.1.30** (11 October 2026)

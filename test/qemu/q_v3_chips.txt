@@ -9,7 +9,7 @@ type chips
 wait 2
 snap c_01_chips
 type cls
-type chips time
+type chips circuit
 wait 3
 snap c_02_memory
 type cls

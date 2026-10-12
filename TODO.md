@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.1.31 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.1.32 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -720,6 +720,26 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.1.32** **Seen on the Y520: a row of 1 MB worked right by 2048 threads; the chip 11.4 times slower than the processor on XOR. `chips circuit`: Vatman's adder made into the chip's code from the circuit (T92).**
+**The owner's photograph of v3.1.31**: `chips time` - "Right: 262144 of 262144"; the chip 3467 thousand ticks of
+the processor's clock from the go to the whole row right, the processor itself 302 thousand: "the chip took 11.4
+times the processor's time"; "THE EXECUTION UNITS WORKED A ROW OF 1 MB RIGHT". So a buffer of 3 MB, 779 places of
+the chip's table and 2048 threads hold - and the measure is as was said beforehand: for the lightest work the chip
+loses (a little over a millisecond for the megabyte, if the clock runs at 2.8 thousand million a second; some 800 MB
+a second against the processor's 3 GB and more on one core). **`pyton/eu.py circuit`** - the first kernel made *from a
+circuit* and not by hand: `kernel_circuit` goes through Vatman's elements (what, link a, link b - the same numbers
+Vatman uses), reads every input as a row, gives every element a register of the units (element N lives in g(20+N),
+eight numbers at once) and an instruction, and writes the elements named as results into rows. Kinds made: input,
+and, or, xor, not, add; sub, less, choose and latch are refused with a line. **`chips circuit`** (k_words): the
+circuit is Vatman's own adder (`vat_circuit`: three inputs, xor, xor, and, and, or) - five rows of 1 MB (three
+inputs, the sum, the carry: one buffer of 5 MB, 1291 places of the table), 4096 threads of 256 bytes, 147
+instructions. Timed and compared as `chips time` is; the processor's turn is the same five gates written by hand,
+a word at a time. *Tried here*: the build (both assemblers the same bytes); eu.py's proofs; the system starts in
+QEMU and the word answers where there is no such chip. *Not tried*: the word on the chip; its loops were read, not
+run. New in it: `and`, `or` (the same form as `xor`), a `mov` from register to register inside the work, 5 MB.
+**Room**: k_words is 29318 of 32768 bytes - the next word for the chip wants a suit of its own (k_chips). **Next**
+for speed, in the order of what each may give: more threads at once (the chip has 168, we allow 64), sixteen
+numbers at once, a loop in the kernel instead of pieces written out (jumps), work that is heavy per number.
 - [ ] **v3.1.31** **Seen on the Y520: 128 threads of a kernel of ours did the processor's work, 1024 of 1024. `chips time`: rows of 1 MB and the time against the processor's (T92).**
 **The owner's photograph of v3.1.30**: `chips xor` - "Right: 1024 of 1024", 0x3C6EF362 XOR 0x9774A3B7 = 0xAB1A50D5,
 "THE EXECUTION UNITS DID THE SAME WORK AS THE PROCESSOR". So reading through the data port, instructions with two
@@ -1322,7 +1342,10 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.31):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.32):
+      24. *`chips circuit` on the Y520 (v3.1.32)*: photograph all of it. Wanted: "Right: 262144 of 262144", the two times
+and "THE CIRCUIT RAN ON THE EXECUTION UNITS AND GAVE WHAT THE PROCESSOR GIVES". (`chips time`: seen, right, 11.4
+times the processor's time - 12 October 2026.)
       23. *`chips time` on the Y520 (v3.1.31)*: photograph all of it (it may take three seconds). Wanted: "Right: 262144 of
 262144", the two times, "the chip took N times the processor's time" and the line in capitals. (`chips xor`: seen,
 1024 of 1024 - 12 October 2026.)
