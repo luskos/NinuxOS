@@ -194,7 +194,6 @@ c295a91d	 of its
 8240be78	 rows are shown)	
 53d27384	 sectors are taken	
 6961100a	 where ...   insert into 	
-8c7faeb3	" does not exist	
 4b44c73c	) values 	
 1f7c0896	A add  E change  D delete  S sort  O another table  Q a line of SQL	
 077fe9c5	Base	
@@ -221,7 +220,6 @@ cfce06a2	in the cabinet: this disk has no database place
 44e178d2	in the database's place: 	
 70991b4c	insert into 	
 7a417c1f	new row - 	
-8f74eac5	relation "	
 1509a742	select * from 	
 60ab1183	still a text of the cabinet: it goes to the database's place when it is written	
 2beabec4	table `	

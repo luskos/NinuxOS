@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.1.75** (12 October 2026)
+  - The database for any program in two calls: `db_open()` and `db_ask(s, text, clock)` (pyton/based.py, pyton/basehere.py). Base runs on them. T119 written: what a relay between programs still needs.
 - **v3.1.74** (12 October 2026)
   - SQL: dates (now(), current_date, date + days, date - date, extract / date_part, date_trunc, make_date) and sequences (CREATE SEQUENCE, nextval, currval, setval). Seen in Base across a restart in QEMU.
 - **v3.1.73** (12 October 2026)

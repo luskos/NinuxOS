@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.1.74 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.1.75 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -781,6 +781,38 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.1.75** **The database as two calls for any program: db_open, db_ask (T108) - and what the relay still needs (T119).**
+What Base did for itself - find a table in the database's place or among the texts of the cabinet, fetch it when a
+statement first names it, write the tables after every statement that is not inside a transaction, free the place
+of a dropped one - is the library **`pyton/based.py`** now: `s = db_start(io, cab)`, **`r = db_ask(s, text,
+clock)`**, `db_tables`, `db_where`, `db_text`, `db_put`; and **`pyton/basehere.py`** joins it to the system:
+**`s = db_open()`**, `db_now()`. A program of NinuxOS has the whole database with
+
+    from based import db_ask
+    from basehere import db_open, db_now
+    s = db_open()
+    r = db_ask(s, "select name from people where born < current_date - 6570 order by 1", db_now())
+
+(and, for now, a name of basedisk, sql and tables among its imports: a library does not fetch another by itself).
+**Base is the first program on it**: its own fetching and writing are gone, it asks db_ask. *Proved*:
+`pyton/examples/based_example.py` over a disk and a cabinet played by dicts - a second "program" finds what the
+first made, tables fetched as they are named, a transaction written only at COMMIT, a view and a sequence kept, a
+dropped table's piece freed, a cabinet text moved to the place, a disk with no place - the same under real Python
+and compiled (9 of 9); in QEMU the four scripts q_v3_baserefs1/2 and q_v3_basedates1/2 give what they gave before
+Base was moved. *Not run*: on the Y520.
+
+- [ ] **T119. The engine of the database as a program of its own, behind a relay (the owner's decision 4: "through
+  the relay, no users and no passwords") - what stands in the way, found on 12 October 2026.** Read: a program
+  calls another's socket (`ob_call_on`, the system's +0x80), but (1) a socket takes two numbers and gives one
+  number - no text goes in or out; (2) the called object runs on the caller's stack and takes its memory from the
+  caller's task, so what it keeps between calls is gone, or worse, dangling, when the caller closes; an engine
+  cannot keep tables in hand that way. Two roads: (a) with what there is - the engine a running program that
+  watches the cabinet's counter of changes, a statement written as a text object, the answer as another: it works
+  today, but every question is two writes to the disk; (b) **a channel of the kernel between two running
+  programs** - a text handed over in memory, the asked one woken, the answer handed back (a suit, not the kernel
+  itself: there is little room): that is the relay the directive speaks of, and then rights are simply who may
+  open a channel to whom. Claude's proposal: (b), and until then `db_ask` is the one door - when the relay is
+  there only based.py changes, the programs stay as they are. To decide (the owner): (a) now or (b) first.
 - [ ] **v3.1.74** **The database: dates and sequences (T108; the owner: "go on with dates and sequences").**
 `pyton/sql.py`. **Dates**: a date is a text written 2026-10-12, a moment 2026-10-12 17:05:09 - so they compare, sort
 and fit BETWEEN as they are. `now()`, `current_timestamp`, `current_date`, `current_time` (the clock is handed to
@@ -2106,7 +2138,8 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.74):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.75):
+      57. Base behaves as before (it now asks the library). Nothing new to see; the gain is for programs to come.
       56. Base, Q: `select now(), current_date + 30`; `create sequence tickets start 100`, `create table log (ticket integer default nextval('tickets'), day date default current_date, what text)`, `insert into log (what) values ('first') returning *`.
       55. Base, Q: `create table cars (plate text, owner integer references owners)`, `insert into cars (plate, owner) values ('X', 99)` - refused; a DELETE in owners of a row a car points at - refused.
       54. Base, Q: `create table goods (code text primary key, name text not null, price integer default 10 check (price > 0))`, `insert into goods (code, name) values ('a', 'apple') returning *`, `insert into goods (code, name, price) values ('c', 'cake', 0)` - refused, the whole message is read.

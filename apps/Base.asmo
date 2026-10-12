@@ -6,6 +6,8 @@
 # v3.1.69 - Q: `copy NAME to OBJECT` writes a table (or a view) as CSV into a text of the cabinet, `copy NAME from
 # OBJECT` adds the rows of such a text (its first line: the names of the columns). The first screen names the
 # tables that lie in the database's place. A statement may name several tables not fetched yet.
+# v3.1.75 - finding, fetching and writing the tables is pyton/based.py now (db_open, db_ask): what Base did for
+# itself any program can do with two calls. Base is the first program on it.
 #
 # The first program on pyton/tables.py. A table is one text object of the cabinet; Base opens it by its
 # name, or makes it: type a name; if there is no such table, type the names of its columns, a space between.
@@ -19,7 +21,9 @@
 # cabinet at once - except between BEGIN and COMMIT, when nothing is written until COMMIT (and ROLLBACK
 # leaves the cabinet as it was). A table named in a statement is fetched from the cabinet by itself.
 
-from basedisk import bd_open, bd_load, bd_save, bd_drop, bd_used, bd_size
+from based import db_start, db_ask, db_where, db_text, db_put
+from basedisk import bd_open, bd_load, bd_save, bd_drop, bd_names, bd_used, bd_size
+from basehere import db_open, db_now
 from formats import csv_read, csv_write
 from notices import notify
 from sql import sql
@@ -38,7 +42,7 @@ line = ""
 NEW = []        # the values of the row being typed
 DB = []         # the database SQL works on: a dict of the tables fetched so far (a list of one)
 RES = []        # what the last SELECT gave: its columns, its rows
-PLACE = []      # the database's own place on the disk, once it was asked for (a list of one; None: this disk has none)
+PLACE = []      # the database, once it was opened (a list of one: what db_open gave)
 sqlerr = ""
 sortcol = ""
 sortdown = 0
@@ -104,64 +108,35 @@ def _words(s):
     return out
 
 
-def _d_room():
-    return base_room()
-
-
-def _d_read(at, sectors):
-    return base_read(at, sectors)
-
-
-def _d_write(at, s):
-    return base_write(at, s)
-
-
-def _place():
+def _sess():
     if len(PLACE) == 0:
-        PLACE.append(bd_open([_d_room, _d_read, _d_write]))
+        PLACE.append(db_open())
     return PLACE[0]
 
 
+def _place():
+    # the database's own place on the disk; None: this disk has none
+    return _sess()["place"]
+
+
 def _has(nm):
-    # is there such a table - in the place, or still a text of the cabinet
-    d = _place()
-    if d is not None and nm in d["tables"]:
-        return 1
-    if meta_of(nm, "type") == "text":
+    if db_where(_sess(), nm) != 0:
         return 1
     return 0
 
 
 def _fetch(nm):
-    d = _place()
-    if d is not None:
-        s = bd_load(d, nm)
-        if s is not None:
-            return s
-    return load_text(nm)
+    return db_text(_sess(), nm)
 
 
-def _store(nm, s):
-    d = _place()
-    if d is not None:
-        if bd_save(d, nm, s):
-            return 1
-    save_text(nm, s)
+def _store(nm, t):
+    if db_put(_sess(), nm, t) == 1:
+        return 1
     return 0
 
 
 def _keep():
     _store(name, table_text(TB[0]))
-
-
-def _try_sql(text):
-    global sqlerr
-    try:
-        clock = [int(system("year")), int(system("month")), int(system("day")), int(system("hour")), int(system("minute")), int(system("second"))]
-        return sql(DB[0], text, clock)
-    except ValueError as err:
-        sqlerr = str(err)
-        return None
 
 
 def _low(t):
@@ -216,23 +191,11 @@ def _insert_of(table, rows):
     return out
 
 
-def _missing(msg):
-    # the name in: relation "NAME" does not exist
-    a = 'relation "'
-    b = '" does not exist'
-    if len(msg) > len(a) + len(b) and msg[0:len(a)] == a and msg[len(msg) - len(b):] == b:
-        return msg[len(a):len(msg) - len(b)]
-    return ""
-
-
 def _run_sql():
     global mode, note, line, row, sqlerr
     text = line
     line = ""
     db = DB[0]
-    before = []
-    for nm in db:
-        before.append(nm)
     w = _words(text)
     copy_to = ""
     copying = 0
@@ -252,33 +215,17 @@ def _run_sql():
                 note = "ERROR: `" + obj + "` is not a text with rows to copy"
                 mode = 2
                 return 0
-    r = _try_sql(text)
-    tries = 0
-    while r is None and tries < 8:      # a table not fetched yet: fetched, and the statement asked again
-        tries = tries + 1
-        nm = _missing(sqlerr)
-        if nm != "" and nm not in db and _has(nm) == 1:
-            try:
-                db[nm] = table_from(_fetch(nm))
-                before.append(nm)
-                r = _try_sql(text)
-            except ValueError as err:
-                sqlerr = "`" + nm + "` is a text, but not a table"
-                tries = 8
-        else:
-            tries = 8
+    r = None
+    ses = _sess()
+    ses["db"] = db                      # the tables Base has in hand are the ones the statement works on
+    try:
+        r = db_ask(ses, text, db_now())
+    except ValueError as err:
+        sqlerr = str(err)
     if r is None:
         note = "ERROR: " + sqlerr
         mode = 2
         return 0
-    if "" not in db:                    # not inside a transaction: every table to the cabinet
-        for nm in db:
-            _store(nm, table_text(db[nm]))
-        d = _place()
-        if d is not None:
-            for nm in before:           # a table that was dropped leaves the place
-                if nm != "" and nm not in db:
-                    bd_drop(d, nm)
     note = r["note"]
     if copying == 1:
         if copy_to != "":
