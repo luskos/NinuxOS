@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.1.79** (12 October 2026)
+  - The protocols of NET as code (pyton/parcels.py): a parcel for a message, a comment, a picture, a sound, a link, video; its number a SHA-256; pieces for what is too big; from program to program through the relay.
 - **v3.1.78** (12 October 2026)
   - Chess, Sudoku, Auth, Solitaire and QR follow their window: pulled by the corner, made whole by a double click; what they draw stands in the middle.
 - **v3.1.77** (12 October 2026)

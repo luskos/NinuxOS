@@ -196,6 +196,8 @@ c295a91d	 of its
 6961100a	 where ...   insert into 	
 4b44c73c	) values 	
 9036cd1a	, another's: 	
+0095580b	; a parcel 	
+49ff3021	; no parcel)	
 6e564ec8	A add  E change  D delete  S sort  O other table  Q SQL  R who answers	
 077fe9c5	Base	
 a86656fa	Base answers the lines of SQL itself	
@@ -222,6 +224,7 @@ ea235f73	arrows move   ESC closes
 cfce06a2	in the cabinet: this disk has no database place	
 44e178d2	in the database's place: 	
 70991b4c	insert into 	
+4edb4b1d	it came	
 7a417c1f	new row - 	
 1509a742	select * from 	
 60ab1183	still a text of the cabinet: it goes to the database's place when it is written	

@@ -28,6 +28,8 @@ from based import db_start, db_ask, db_where, db_text, db_put, db_request, db_pa
 from basedisk import bd_open, bd_load, bd_save, bd_drop, bd_names, bd_used, bd_size, bd_fresh
 from basehere import db_open, db_now, db_far, db_ask_far
 from formats import json_read, json_write
+from parcels import msg_text, parcel_text, parcel_from, parcel_ok, parcel_data, parcel_get
+from parcelhere import parcel_send, parcel_next, parcel_me
 from formats import csv_read, csv_write
 from notices import notify
 from sql import sql
@@ -453,7 +455,13 @@ def _who():
         relay_put("Nobody.try", "1")
         mine = relay_has(me + ".try")
         relay_take(me + ".try")
-        note = "Based answers, through the relay (my box opens: " + str(mine) + ", another's: " + str(relay_has("Nobody.try")) + ")"
+        note = "Based answers, through the relay (my box opens: " + str(mine) + ", another's: " + str(relay_has("Nobody.try"))
+        parcel_send(me, msg_text(me, me, "it came", 0))        # and a parcel of the protocols, to myself and back
+        got = parcel_next()
+        if got is None:
+            note = note + "; no parcel)"
+        else:
+            note = note + "; a parcel " + parcel_get(got, "proto") + ": " + parcel_data(got) + ")"
     else:
         note = "the engine Based answers, through two texts of the cabinet"
     return far

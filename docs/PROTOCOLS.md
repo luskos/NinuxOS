@@ -170,3 +170,32 @@ is work in the suit k_net, not in the programs.
 **How a program reaches NET** (v3.0.99): through the shell's own words. `shell_ask(line)` hands
 the system a line; it is carried out between the programs' turns; `shell_state()` says when it
 is done and `shell_answer()` gives what the shell said. Only a program the Sentinel knows may ask.
+
+## 9. Third writing (v3.1.79): the envelope as code, and the relay that is there now
+
+**`pyton/parcels.py`** makes, writes, reads and checks a parcel as parts 1 and 3 describe it: `parcel_new`,
+`parcel_text` (the envelope as lines `key:value`, an empty line, the DATA), `parcel_from`, `parcel_ok` (is the
+`id` still the sum of what the parcel carries), `parcel_pieces` / `parcel_join` (a parcel too big to go at once,
+as `nx.file/1 piece` with `part` n/of and the SHA-256 of the whole in the last). The `id` is now what part 1
+asks: the first 16 hex letters of the SHA-256 of the envelope lines above it and the DATA (`sha256_hex`, written
+in PyTon, the same as the known answers). One function for each kind:
+
+| proto | kind | function | new |
+|---|---|---|---|
+| `nx.msg/1` | `text`, `seen` | `msg_text`, `msg_seen` | |
+| `nx.cmt/1` | `text` | `cmt_text` - a comment is always about something: `re` must name it | T56 |
+| `nx.pic/1` | `image` | `pic_image` - lines `wide`, `tall` | |
+| `nx.snd/1` | `clip` | `snd_clip` - line `rate`, samples a second | T59 |
+| `nx.link/1` | `link` | `link_to` - the DATA name the thing, line `where` the machine that has it | T60 |
+| `nx.video/1` | `frame`, `short`, `ad` | `video_frame` (line `frame`), `video_short` (`seconds`), `video_ad` (`seconds`, `about`) | T58 |
+| `nx.who/1` | `hello` | `who_hello` | |
+
+**Part 4, the first way, exists**: the relay of the kernel (v3.1.76 - v3.1.77) is letter boxes - anyone puts a
+text into the box of a program by its name, only that program takes it out. `pyton/parcelhere.py`:
+`parcel_send(program, p)`, `parcel_next()`, `parcel_me()`. It is not a socket `take` of a relay object, as part 4
+first had it: a socket carries two numbers and runs on the caller's memory, so the relay became a part of the
+kernel instead.
+
+Still open, as before: `sig` (a program has no call for Ed25519), the closing of the DATA (part 5), where a
+handle's key lives, and the carrying between machines (Meta Net).
+

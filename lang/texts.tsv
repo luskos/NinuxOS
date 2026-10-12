@@ -196,6 +196,8 @@ c295a91d	apps/Base.asmo	1	yes	 of its
 6961100a	apps/Base.asmo	1	yes	 where ...   insert into 
 4b44c73c	apps/Base.asmo	1	yes	) values 
 9036cd1a	apps/Base.asmo	1	yes	, another's: 
+0095580b	apps/Base.asmo	1	yes	; a parcel 
+49ff3021	apps/Base.asmo	1	yes	; no parcel)
 6e564ec8	apps/Base.asmo	1	yes	A add  E change  D delete  S sort  O other table  Q SQL  R who answers
 077fe9c5	apps/Base.asmo	6	maybe	Base
 a86656fa	apps/Base.asmo	1	yes	Base answers the lines of SQL itself
@@ -222,6 +224,7 @@ ea235f73	apps/Base.asmo	1	yes	arrows move   ESC closes
 cfce06a2	apps/Base.asmo	1	yes	in the cabinet: this disk has no database place
 44e178d2	apps/Base.asmo	1	yes	in the database's place: 
 70991b4c	apps/Base.asmo	1	yes	insert into 
+4edb4b1d	apps/Base.asmo	1	yes	it came
 7a417c1f	apps/Base.asmo	1	yes	new row - 
 1509a742	apps/Base.asmo	2	yes	select * from 
 60ab1183	apps/Base.asmo	1	yes	still a text of the cabinet: it goes to the database's place when it is written

@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.1.78 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.1.79 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -796,6 +796,25 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.1.79** **The protocols of NET as code: parcels (T55 - T60).**
+`pyton/parcels.py`: the envelope docs/PROTOCOLS.md describes, made, written, read and checked - `parcel_new`,
+`parcel_text`, `parcel_from`, `parcel_ok` (is its number still the sum of what it carries), `parcel_pieces` /
+`parcel_join` (a parcel too big to go at once, as pieces, in any order; a missing or a changed piece is said). The
+number of a parcel is now what the document asks - the first 16 hex letters of the **SHA-256** of its envelope and
+its DATA (`sha256_hex`, in PyTon, equal to the known answers). **One function for each kind the owner named**:
+a message and "seen" (T55: `msg_text`, `msg_seen`), a comment, which is always about something (T56: `cmt_text`,
+nx.cmt/1), a picture (T57: `pic_image`), video - a frame, a short video, an advertisement that says of what (T58:
+`video_frame`, `video_short`, `video_ad`), a sound (T59: `snd_clip`, nx.snd/1), a link - the name of a thing and
+the machine that has it (T60: `link_to`, nx.link/1). **From program to program on one machine**:
+`pyton/parcelhere.py` - `parcel_send(program, p)`, `parcel_next()` - over the relay's letter boxes; that was "the
+first way" of the document's part 4, and it exists now. docs/PROTOCOLS.md has a part 9 saying so.
+*Proved*: `pyton/examples/parcels_example.py` - the sums against the known answers, a message written and read,
+one changed on the way found out (the data, the receiver), what is no parcel refused, every kind, a long letter in
+4 pieces joined from the last to the first, a missing piece and a changed one said - the same under real Python
+and compiled (10 of 10). In QEMU: Base, on R, sends itself a parcel through the relay and reads it ("a parcel
+nx.msg/1: it came"). *Not made*: the signature (`sig`: a program has no call for Ed25519 yet), the closing of the
+DATA to others, the carrying between machines (Meta Net), a program that uses the kinds (Socials writes its own
+simpler parcels still). The tasks stay open for those. *Not run*: on the Y520.
 - [ ] **v3.1.78** **Five more programs follow their window: Chess, Sudoku, Auth, Solitaire, QR (T05, T106).**
 Each asks how big its window is, so it can be pulled by its corner and **made whole by a double click on its
 bar**; what it draws has one size, so it stands in the middle of the window (the board, the cards, the code keep
@@ -2203,7 +2222,7 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.78):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.79):
       60. Chess (or Sudoku, Solitaire, Auth, QR): a double click on the bar makes it whole, the board in the middle; play a move; another double click puts it back.
       59. Base, R: the line says "my box opens: 2, another's: 0" - the first is a text Base took from its own box, the second one it was not let take.
       58. Base: open a table, press R (Based starts; the line says "through the relay of the kernel"), Q and a statement - the window of Based counts it. R again: through the cabinet. R again: Base itself. Say which feels faster.
