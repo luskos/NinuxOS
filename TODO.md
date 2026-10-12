@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.1.29 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.1.30 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -720,6 +720,27 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.1.30** **Seen on the Y520: the execution units wrote into our memory. `chips xor`: the first kernel that reckons; `pyton/eu.py`, the seed of a back for the chip (T92).**
+**The owner's photographs of v3.1.29 on the Y520** (HD 630, 8086:591B): `chips ring` - the command carried out, then
+"THE CHIP CARRIED OUT A BATCH OF OURS" (register 0x56415421 back, mark 0x444F4E45; the write through the window
+still does not appear - unexplained, and not needed); `chips kernel` - head = tail = 0x10, no error, the engine at
+rest (0x200), mark 0x4B45524E: "the kernel began and ended on the execution units"; `chips memory` - `as letters:
+"The units of the chip wrote this"` and "THE EXECUTION UNITS WROTE INTO OUR MEMORY". So all that was read from the
+maker's code and the two things assumed (the surface's cache setting 0; g1 and g2 as the message's registers) hold
+on this chip. **`pyton/eu.py`** - the instructions of the execution units said in words (mov, add, xor, shl, send;
+registers, single numbers, messages to the data port) come out as their four numbers; run by itself it proves that
+the two kernels the Y520 carried out come out byte for byte, and prints a kernel as lines for a .kasm. No classes.
+It is where a back from PyTon / Vatman's circuits to the chip's code will grow from. **`chips xor`** (k_words; the
+same road, eleven pages now): three rows of 1024 numbers one after another in one buffer; the walker starts **128
+threads**; each reads its own number from g0.1 (*read*: Mesa's brw_fs.cpp, emit_cs_work_group_id_setup - g0.1, g0.6,
+g0.7), takes eight numbers of the first row and eight of the second through the data port (untyped surface read:
+kind 1, one register back - *read* in brw_eu_emit.c), XORs them and writes eight into the third: 18 instructions,
+made by eu.py. The processor then does the same; the word says how many of the 1024 are right, shows one sum, and
+the verdict: "the execution units did the same work as the processor". *Tried here*: eu.py's proof; the build (both
+assemblers the same bytes); the system starts in QEMU and the word answers where there is no such chip. *Not tried*:
+`chips xor` on the chip. New in it and so what may fail: reading through the data port, an instruction with two
+registers as sources, `shl`, `add` with a number, many threads at once. Next: rows larger than a page and the time
+against the processor's (Vatman's measure); then eu.py fed from a circuit instead of by hand.
 - [ ] **v3.1.29** **`chips memory`: a kernel of ours that writes into memory (T92 - the owner's priority); T114 written down.**
 The step after `chips kernel`: a kernel whose work is *seen*. *Read first* (Mesa, the maker's open code):
 `src/intel/compiler/brw_eu_emit.c` (brw_untyped_surface_write and its descriptor: the second port of the data cache,
@@ -1282,7 +1303,9 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.29):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.30):
+      22. *`chips xor` on the Y520 (v3.1.30)*: photograph all of it. Wanted: "Right: 1024 of 1024" and the line in capitals.
+(`chips ring`, `chips kernel`, `chips memory`: seen, all three right - 12 October 2026.)
       21. *`chips memory` on the Y520 (v3.1.29)*: after `chips ring` and `chips kernel` (both still to be photographed),
 `chips memory`: photograph all of it. Wanted at the end: `as letters: "The units of the chip wrote this"` and the
 line in capitals. If `chips kernel` did not say its line in capitals, say so and do not mind this one.

@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.1.30** (11 October 2026)
+  - Seen on the Y520: `chips ring` (batch), `chips kernel`, `chips memory` all say yes - the execution units wrote into our memory. New: `pyton/eu.py` (the execution units' instructions from words; proves the two kernels the Y520 ran) and `chips xor` - 128 threads XOR two rows into a third, compared with the processor. For the Y520.
 - **v3.1.29** (11 October 2026)
   - `chips memory`: a kernel of 19 instructions for the Intel chip's execution units that writes 32 letters into a buffer of ours through the data port; the word shows them. For the Y520. T114 (a desk put together from objects) written down.
 - **v3.1.28** (11 October 2026)

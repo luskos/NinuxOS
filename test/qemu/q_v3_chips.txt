@@ -1,4 +1,4 @@
-# q_v3_chips.txt - v3.1.29: the suit k_words with `chips memory` in it loads; the word is there (no Intel chip in QEMU)
+# q_v3_chips.txt - v3.1.29: the suit k_words with `chips xor` in it loads; the word is there (no Intel chip in QEMU)
 qemu -smp 2 -m 2G
 waitlog [chain] the system started 90
 wait 4
@@ -9,7 +9,7 @@ type chips
 wait 2
 snap c_01_chips
 type cls
-type chips memory
+type chips xor
 wait 3
 snap c_02_memory
 type cls

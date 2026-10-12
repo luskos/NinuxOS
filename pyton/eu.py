@@ -1,0 +1,107 @@
+# eu.py - the instructions of the execution units of Intel's graphics chip, ninth generation (T92).
+# The seed of a back for the chip: an instruction said in words comes out as its four numbers of 32 bits.
+# Where each part lies is the maker's own (Mesa: src/intel/compiler/brw_inst.h, brw_eu_defines.h, brw_eu.h,
+# brw_eu_emit.c); the kernels of `chips kernel` and `chips memory`, which the owner's Y520 carried out,
+# come out of this byte for byte (python pyton/eu.py proves it and prints the kernels as lines for a .kasm).
+# No classes: a register is a tuple (file, number, part in bytes, vstride, width, hstride, type).
+
+MOV, NOT, AND, OR, XOR, SHR, SHL, SEND, ADD, MUL = 1, 4, 5, 6, 7, 8, 9, 49, 64, 65
+ARF, GRF, IMM = 0, 1, 3
+UD, D, UW = 0, 1, 2
+EXEC = {1: 0, 2: 1, 4: 2, 8: 3, 16: 4}
+THREAD_SPAWNER, DATA_CACHE_1 = 7, 12
+UNTYPED_READ, UNTYPED_WRITE = 1, 9
+END_OF_THREAD = 0x82000010              # to the thread spawner: this thread is done
+
+
+def g(n, part=0, kind=UD):              # eight numbers of register n: g1<8,8,1>
+    return (GRF, n, part * 4, 4, 3, 1, kind)
+
+
+def g1(n, part=0, kind=UD):             # one number, the same for every place: g0.1<0,1,0>
+    return (GRF, n, part * 4, 0, 0, 0, kind)
+
+
+def null(kind=UW):
+    return (ARF, 0, 0, 4, 3, 1, kind)
+
+
+def imm(v, kind=UD):
+    return (IMM, v & 0xffffffff, 0, 0, 0, 0, kind)
+
+
+def region(r):
+    return r[2] | r[1] << 5 | r[5] << 16 | r[4] << 18 | r[3] << 21
+
+
+def inst(op, size, dst, a, b=None, all_places=True, service=0):
+    w0 = op | EXEC[size] << 21 | service << 24
+    w1 = (4 if all_places else 0) | dst[0] << 3 | dst[6] << 5 | a[0] << 9 | a[6] << 11
+    w1 |= (dst[2] | dst[1] << 5) << 16 | 1 << 29
+    if a[0] == IMM:                     # a number as the only source lies in the last word
+        return [w0, w1, 0, a[1]]
+    w2 = region(a)
+    if b is None:
+        return [w0, w1, w2, 0]
+    w2 |= b[0] << 25 | b[6] << 27
+    return [w0, w1, w2, b[1] if b[0] == IMM else region(b)]
+
+
+def message(mlen, rlen, kind, control, surface=0, head=0):
+    return mlen << 25 | rlen << 20 | head << 19 | kind << 14 | control << 8 | surface
+
+
+def surface_rw(kind, channels, mlen, rlen, surface=0):     # eight places at once; a 1 bit leaves a channel out
+    return message(mlen, rlen, kind, (0xf & (0xf << channels)) | 2 << 4, surface)
+
+
+def end():                              # the two instructions that end a thread
+    return [inst(MOV, 8, g(127), g(0)),
+            inst(SEND, 8, null(), g(127, kind=UW), imm(END_OF_THREAD, D), service=THREAD_SPAWNER)]
+
+
+def places():                           # g1 = 0, 4 .. 28
+    return [inst(MOV, 1, g(1, n), imm(4 * n)) for n in range(8)]
+
+
+def kernel_nothing():
+    return end()
+
+
+def kernel_letters(text=b'The units of the chip wrote this'):
+    k = places()
+    k += [inst(MOV, 1, g(2, n), imm(int.from_bytes(text[4 * n:4 * n + 4], 'little'))) for n in range(8)]
+    k.append(inst(SEND, 8, null(), g(1), imm(surface_rw(UNTYPED_WRITE, 1, 2, 0), D), all_places=False, service=DATA_CACHE_1))
+    return k + end()
+
+
+def kernel_xor(row=0x1000):
+    # thread N of the walker (its number comes in g0.1) works numbers 8N .. 8N+7 of three rows that lie one
+    # after another in one buffer: the third = the first XOR the second
+    read = imm(surface_rw(UNTYPED_READ, 1, 1, 1), D)
+    k = places()
+    k.append(inst(SHL, 1, g(3), g1(0, 1), imm(5)))                      # g3.0 = N * 32
+    k.append(inst(ADD, 8, g(1), g(1), g1(3)))                           # g1 = where in the first row
+    k.append(inst(SEND, 8, g(4, kind=UW), g(1), read, all_places=False, service=DATA_CACHE_1))
+    k.append(inst(ADD, 8, g(5), g(1), imm(row)))                        # g5 = where in the second
+    k.append(inst(SEND, 8, g(6, kind=UW), g(5), read, all_places=False, service=DATA_CACHE_1))
+    k.append(inst(ADD, 8, g(7), g(1), imm(2 * row)))                    # g7 = where in the third; g8 = what
+    k.append(inst(XOR, 8, g(8), g(4), g(6)))
+    k.append(inst(SEND, 8, null(), g(7), imm(surface_rw(UNTYPED_WRITE, 1, 2, 0), D), all_places=False, service=DATA_CACHE_1))
+    return k + end()
+
+
+def lines(k):
+    return '\n'.join('        dd ' + ', '.join('0x%08x' % w for w in i) for i in k)
+
+
+SEEN = [[0x00600001, 0x2fe0020c, 0x008d0000, 0x00000000], [0x07600031, 0x20001244, 0x0e8d0fe0, 0x82000010]]
+SEEN_WRITE = [0x0c600031, 0x20000240, 0x0e8d0020, 0x04026e00]
+
+if __name__ == '__main__':
+    assert kernel_nothing() == SEEN, 'the kernel of `chips kernel` comes out otherwise'
+    k = kernel_letters()
+    assert k[0] == [1, 0x2020060c, 0, 0] and k[15] == [1, 0x205c060c, 0, 0x73696874], 'mov (1) comes out otherwise'
+    assert k[16] == SEEN_WRITE and k[17:] == SEEN, 'the kernel of `chips memory` comes out otherwise'
+    print('; the kernels the Y520 carried out come out the same. The kernel of `chips xor`, %d instructions:' % len(kernel_xor()))
+    print(lines(kernel_xor()))
