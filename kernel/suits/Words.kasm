@@ -576,6 +576,7 @@ chips_says_mode:
 ;      processor has them - 256 bits at once; a row that fits the first cache, one of 1 MB, one of 16 MB
 ; Everything is on the one core the shell runs on. A second is 100 ticks of the clock.
 VAT_BATCH equ 100000                    ; ticks of the circuit between two looks at the clock
+VAT_PIECE equ 0x10000                   ; a row is cut among the cores in pieces of 64 KB (three of them fit a core's own cache)
 
 entry_02:
         add rsp,0x8
@@ -650,7 +651,11 @@ vat_gain_have:
         call api_print
         call vat_wide_on
         mov [rel vat_wide],al
-        lea rdi,[rel vat_says_rows]
+        lea rdi,[rel vat_says_rows_1]
+        call api_print
+        mov rdi,[rel d_623d8]
+        call print_number
+        lea rdi,[rel vat_says_rows_2]
         call api_print
         mov qword [rel vat_size],0x4000
         lea rdi,[rel vat_says_row_1]
@@ -661,6 +666,7 @@ vat_gain_have:
         mov qword [rel vat_size],0x1000000
         lea rdi,[rel vat_says_row_3]
         call vat_rows
+        call vat_kinds
         lea rdi,[rel vat_says_end]
         call api_print
         mov r15,[rel vat_keep]
@@ -922,10 +928,20 @@ vat_rows:                               ; rdi = what this row is called; vat_siz
         call vat_time
         call vat_say_mb
         cmp byte [rel vat_wide],0x0
-        jz short vat_rows_said
+        jz short vat_rows_cores
         lea rdi,[rel vat_says_256]
         call api_print
         lea r15,[rel vat_row_256]
+        call vat_time
+        call vat_say_mb
+vat_rows_cores:
+        cmp qword [rel vat_size],VAT_PIECE*2
+        jb short vat_rows_said          ; a row of one piece: nothing to cut
+        cmp qword [rel d_623d8],0x1
+        jna short vat_rows_said         ; one core runs
+        lea rdi,[rel vat_says_cores]
+        call api_print
+        lea r15,[rel vat_row_cores]
         call vat_time
         call vat_say_mb
 vat_rows_said:
@@ -1068,8 +1084,27 @@ vat_says_many:
         db ' (6 and 8 are right). A tick is 64 adders, a bit each: ', 0
 vat_says_adds:
         db ' million additions a second.', 10, 0
-vat_says_rows:
-        db 'Rows of memory, one XORed with another into a third where they lie:', 10, 0
+vat_says_rows_1:
+        db 'Rows of memory, one XORed with another into a third where they lie (', 0
+vat_says_rows_2:
+        db ' cores run):', 10, 0
+vat_says_cores:
+        db ', cut among the cores ', 0
+vat_says_frac:
+        db 'New kinds of elements, on rows of 1 MB:', 10
+        db '  fractions, c = a * b + a:   one at a time ', 0
+vat_says_frac_4:
+        db ', 4 at once ', 0
+vat_says_frac_8:
+        db ', 8 at once ', 0
+vat_says_mn:
+        db ' million/s', 0
+vat_says_points:
+        db '  points turned by a 4 x 4 matrix: one number at a time ', 0
+vat_says_points_4:
+        db ', a point at once ', 0
+vat_says_points_c:
+        db ', cut among the cores ', 0
 vat_says_row_1:
         db '  16 KB (fits the first cache): ', 0
 vat_says_row_2:
@@ -1091,4 +1126,287 @@ vat_says_wrong:
 vat_says_no_memory:
         db 'no memory for three such rows', 10, 0
 vat_says_end:
-        db 'Not yet: the rows cut among the cores; kinds for fractions, points and matrices.', 10, 0
+        db 'Not yet: these kinds as elements of a circuit that is made into code; a matrix times a matrix.', 10, 0
+
+; ---- v3.1.10: rows cut among the cores; fractions; points (T96) ---------------------------------------
+; The kernel hands work to its cores by cores_do (rdi = what a piece is done by, rsi = how many
+; pieces, rdx = a value for it): every core takes the next piece until none is left.
+vat_row_cores:                          ; the row XORed, in pieces of VAT_PIECE, by all the cores
+        lea rdi,[rel vat_piece_xor]
+        mov rsi,[rel vat_size]
+        shr rsi,16
+        xor edx,edx
+        jmp near cores_do
+
+vat_piece_xor:                          ; rdi = which piece
+        shl rdi,16
+        mov rsi,[rel vat_a]
+        mov rdx,[rel vat_b]
+        mov r8,[rel vat_c]
+        add rsi,rdi
+        add rdx,rdi
+        add r8,rdi
+        xor eax,eax
+vat_piece_xor_next:
+        movdqu xmm0,[rsi+rax]
+        movdqu xmm1,[rdx+rax]
+        pxor xmm0,xmm1
+        movdqu [r8+rax],xmm0
+        add rax,16
+        cmp rax,VAT_PIECE
+        jb short vat_piece_xor_next
+        retq
+
+vat_points_cores:
+        lea rdi,[rel vat_piece_points]
+        mov rsi,[rel vat_size]
+        shr rsi,16
+        xor edx,edx
+        jmp near cores_do
+
+vat_piece_points:                       ; rdi = which piece of the row of points
+        shl rdi,16
+        mov rsi,[rel vat_a]
+        mov r8,[rel vat_c]
+        add rsi,rdi
+        add r8,rdi
+        mov ecx,VAT_PIECE
+        jmp near vat_points_4_go
+
+vat_frac_1:                             ; c = a * b + a, a fraction of 32 bits at a time
+        mov rsi,[rel vat_a]
+        mov rdx,[rel vat_b]
+        mov rdi,[rel vat_c]
+        mov rcx,[rel vat_size]
+        xor eax,eax
+vat_frac_1_next:
+        movss xmm0,[rsi+rax]
+        movss xmm1,xmm0
+        mulss xmm0,[rdx+rax]
+        addss xmm0,xmm1
+        movss [rdi+rax],xmm0
+        add rax,4
+        cmp rax,rcx
+        jb short vat_frac_1_next
+        retq
+
+vat_frac_4:                             ; four at once
+        mov rsi,[rel vat_a]
+        mov rdx,[rel vat_b]
+        mov rdi,[rel vat_c]
+        mov rcx,[rel vat_size]
+        xor eax,eax
+vat_frac_4_next:
+        movups xmm0,[rsi+rax]
+        movups xmm1,[rdx+rax]
+        mulps xmm1,xmm0
+        addps xmm1,xmm0
+        movups [rdi+rax],xmm1
+        add rax,16
+        cmp rax,rcx
+        jb short vat_frac_4_next
+        retq
+
+vat_frac_8:                             ; eight at once (the bytes written out, as in vat_row_256)
+        mov rsi,[rel vat_a]
+        mov rdx,[rel vat_b]
+        mov rdi,[rel vat_c]
+        mov rcx,[rel vat_size]
+        xor eax,eax
+vat_frac_8_next:
+        db 0xc5, 0xfc, 0x10, 0x04, 0x06 ; vmovups ymm0,[rsi+rax]
+        db 0xc5, 0xfc, 0x10, 0x0c, 0x02 ; vmovups ymm1,[rdx+rax]
+        db 0xc5, 0xfc, 0x59, 0xc9       ; vmulps ymm1,ymm0,ymm1
+        db 0xc5, 0xf4, 0x58, 0xc8       ; vaddps ymm1,ymm1,ymm0
+        db 0xc5, 0xfc, 0x11, 0x0c, 0x07 ; vmovups [rdi+rax],ymm1
+        add rax,32
+        cmp rax,rcx
+        jb short vat_frac_8_next
+        db 0xc5, 0xf8, 0x77             ; vzeroupper
+        retq
+
+; a row of points (x, y, z, w: four fractions each) turned by the matrix vat_matrix (four columns)
+; into the third row: what comes out = x * column 0 + y * column 1 + z * column 2 + w * column 3
+vat_points_1:                           ; a number at a time
+        mov rsi,[rel vat_a]
+        mov r8,[rel vat_c]
+        mov rcx,[rel vat_size]
+        lea rdx,[rel vat_matrix]
+        xor eax,eax
+vat_points_1_next:
+        xor r9d,r9d                     ; which of the four numbers of the point that comes out
+vat_points_1_row:
+        movss xmm0,[rsi+rax]
+        mulss xmm0,[rdx+r9*4]
+        movss xmm1,[rsi+rax+4]
+        mulss xmm1,[rdx+r9*4+16]
+        addss xmm0,xmm1
+        movss xmm1,[rsi+rax+8]
+        mulss xmm1,[rdx+r9*4+32]
+        addss xmm0,xmm1
+        movss xmm1,[rsi+rax+12]
+        mulss xmm1,[rdx+r9*4+48]
+        addss xmm0,xmm1
+        lea r10,[rax+r9*4]
+        movss [r8+r10],xmm0
+        inc r9
+        cmp r9,4
+        jb short vat_points_1_row
+        add rax,16
+        cmp rax,rcx
+        jb short vat_points_1_next
+        retq
+
+vat_points_4:                           ; a point at once
+        mov rsi,[rel vat_a]
+        mov r8,[rel vat_c]
+        mov rcx,[rel vat_size]
+vat_points_4_go:                        ; rsi = points, r8 = where to, rcx = bytes
+        movups xmm4,[rel vat_matrix]
+        movups xmm5,[rel vat_matrix+16]
+        movups xmm6,[rel vat_matrix+32]
+        movups xmm7,[rel vat_matrix+48]
+        xor eax,eax
+vat_points_4_next:
+        movups xmm0,[rsi+rax]
+        movaps xmm1,xmm0
+        shufps xmm1,xmm1,0x00
+        mulps xmm1,xmm4
+        movaps xmm2,xmm0
+        shufps xmm2,xmm2,0x55
+        mulps xmm2,xmm5
+        addps xmm1,xmm2
+        movaps xmm2,xmm0
+        shufps xmm2,xmm2,0xaa
+        mulps xmm2,xmm6
+        addps xmm1,xmm2
+        shufps xmm0,xmm0,0xff
+        mulps xmm0,xmm7
+        addps xmm1,xmm0
+        movups [r8+rax],xmm1
+        add rax,16
+        cmp rax,rcx
+        jb short vat_points_4_next
+        retq
+
+vat_kinds:                              ; the new kinds tried on rows of 1 MB
+        mov qword [rel vat_size],0x100000
+        mov rdi,[rel vat_size]
+        call api_memory
+        mov [rel vat_a],rax
+        mov rdi,[rel vat_size]
+        call api_memory
+        mov [rel vat_b],rax
+        mov rdi,[rel vat_size]
+        call api_memory
+        mov [rel vat_c],rax
+        cmp qword [rel vat_a],0x0
+        jz near vat_kinds_end
+        cmp qword [rel vat_b],0x0
+        jz near vat_kinds_end
+        test rax,rax
+        jz near vat_kinds_end
+        mov rdi,[rel vat_a]             ; a: 1.5 everywhere, b: 2.0
+        mov rcx,[rel vat_size]
+        shr rcx,2
+        mov eax,0x3fc00000
+        rep stosd
+        mov rdi,[rel vat_b]
+        mov rcx,[rel vat_size]
+        shr rcx,2
+        mov eax,0x40000000
+        rep stosd
+        lea rdi,[rel vat_says_frac]
+        call api_print
+        lea r15,[rel vat_frac_1]
+        call vat_time
+        call vat_say_numbers
+        lea rdi,[rel vat_says_frac_4]
+        call api_print
+        lea r15,[rel vat_frac_4]
+        call vat_time
+        call vat_say_numbers
+        cmp byte [rel vat_wide],0x0
+        jz short vat_kinds_frac_said
+        lea rdi,[rel vat_says_frac_8]
+        call api_print
+        lea r15,[rel vat_frac_8]
+        call vat_time
+        call vat_say_numbers
+vat_kinds_frac_said:
+        mov rax,[rel vat_c]             ; 1.5 * 2.0 + 1.5 = 4.5 in the last place
+        add rax,[rel vat_size]
+        lea rdi,[rel vat_says_right]
+        cmp dword [rax-4],0x40900000
+        je short vat_kinds_frac_end
+        lea rdi,[rel vat_says_wrong]
+vat_kinds_frac_end:
+        call api_print
+        mov rdi,[rel vat_a]             ; every point (1, 1, 1, 1)
+        mov rcx,[rel vat_size]
+        shr rcx,2
+        mov eax,0x3f800000
+        rep stosd
+        lea rdi,[rel vat_says_points]
+        call api_print
+        lea r15,[rel vat_points_1]
+        call vat_time
+        call vat_say_points
+        lea rdi,[rel vat_says_points_4]
+        call api_print
+        lea r15,[rel vat_points_4]
+        call vat_time
+        call vat_say_points
+        cmp qword [rel d_623d8],0x1
+        jna short vat_kinds_points_said
+        lea rdi,[rel vat_says_points_c]
+        call api_print
+        lea r15,[rel vat_points_cores]
+        call vat_time
+        call vat_say_points
+vat_kinds_points_said:
+        mov rax,[rel vat_c]             ; the last point must be (3, 4, 5, 1): twice as big and moved by (1, 2, 3)
+        add rax,[rel vat_size]
+        lea rdi,[rel vat_says_wrong]
+        cmp dword [rax-16],0x40400000
+        jne short vat_kinds_points_end
+        cmp dword [rax-12],0x40800000
+        jne short vat_kinds_points_end
+        cmp dword [rax-8],0x40a00000
+        jne short vat_kinds_points_end
+        cmp dword [rax-4],0x3f800000
+        jne short vat_kinds_points_end
+        lea rdi,[rel vat_says_right]
+vat_kinds_points_end:
+        call api_print
+vat_kinds_end:
+        mov rdi,[rel vat_a]
+        call mem_free
+        mov rdi,[rel vat_b]
+        call mem_free
+        mov rdi,[rel vat_c]
+        jmp near mem_free
+
+vat_say_numbers:                        ; rax = passes over a row in a second: millions of fractions a second
+        mov rcx,[rel vat_size]
+        shr rcx,2
+        jmp short vat_say_millions
+vat_say_points:                         ; ... millions of points a second
+        mov rcx,[rel vat_size]
+        shr rcx,4
+vat_say_millions:
+        mul rcx
+        xor edx,edx
+        mov ecx,1000000
+        div rcx
+        mov rdi,rax
+        call print_number
+        lea rdi,[rel vat_says_mn]
+        jmp near api_print
+
+        align 16, db 0
+vat_matrix:                             ; column 0, 1, 2, 3: twice as big, moved by (1, 2, 3)
+        dd 0x40000000, 0, 0, 0
+        dd 0, 0x40000000, 0, 0
+        dd 0, 0, 0x40000000, 0
+        dd 0x3f800000, 0x40000000, 0x40400000, 0x3f800000

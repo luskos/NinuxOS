@@ -1512,6 +1512,7 @@ a412f140	  its registers lie where the system does not reach.\n
 5cb04f1b	  media part awake (0x0D88):   	
 7fe5307f	  memory the firmware kept for it: 	
 6810e4a8	  pipe A (0x70008):            	
+0ef3b948	  points turned by a 4 x 4 matrix: one number at a time 	
 e3dd30cb	  read through: REFUSED - it may not run.\n	
 78ffad33	  read through: every kind known, every link to an element before it - it may run.\n	
 e9287d1a	  render part awake (0x0D84):  	
@@ -1535,19 +1536,25 @@ e2543b39	 - AMD's\n
 316a4025	 - right\n	
 c4fbb416	 MHz on average)\n	
 363d1413	 W on average\n	
+773b1a9d	 cores run):\n	
 ab4e221d	 million additions a second.\n	
 e838aafc	 million cycles (	
 db7392ec	 million instructions\n	
 ea2384af	 million ticks a second\n	
 d98881ec	, 128 bits 	
 9c140411	, 256 bits 	
+7310540a	, 4 at once 	
+3cc31c78	, 8 at once 	
+83f47509	, a point at once 	
 6c57e520	, carries 	
+c4a52cdc	, cut among the cores 	
 c36195b1	, its window of memory at 	
 03c368bb	>the ninth generation (Coffee Lake) - the one kernels in PyTon are to be written for first\n	
 1bbbbae0	A graphics chip, 	
 80fb5a63	Fthe twelfth generation (Alder Lake): other instructions than the ninth\n	
-26a2c2e7	Not yet: the rows cut among the cores; kinds for fractions, points and matrices.\n	
-bab8df8b	Rows of memory, one XORed with another into a third where they lie:\n	
+4039a023	New kinds of elements, on rows of 1 MB:\n  fractions, c = a * b + a:   one at a time 	
+4950f199	Not yet: these kinds as elements of a circuit that is made into code; a matrix times a matrix.\n	
+72bd5971	Rows of memory, one XORed with another into a third where they lie (	
 4a3c2b9a	Since the start, 	
 7adc0716	Vatman on this machine - each way worked for one second, on one core.\nA circuit, the full adder of five gates (inputs 12, 10 and 0):\n	
 73865805	Ythe ninth generation (Kaby Lake) - the one kernels in PyTon are to be written for first\n	

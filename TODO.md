@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.1.09 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.1.10 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -619,6 +619,18 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.1.10** **Vatman: rows cut among the cores; two new kinds - fractions and points (T96).** `vatman` in the shell now also:
+(1) says how many cores run, and for rows of 1 MB and 16 MB works them **cut among the cores** in pieces of 64 KB - by
+the kernel's own `cores_do`, which v2.9.59 had for its `cores bench`: every core takes the next piece until none is
+left; (2) **rows of fractions** (32 bits each), `c = a * b + a` over a row of 1 MB: one at a time, 4 at once, 8 at once
+- millions a second; (3) **points turned by a 4 x 4 matrix** - a row of 65536 points (x, y, z, w), every one made
+twice as big and moved by (1, 2, 3): a number at a time, a point at once, and cut among the cores - millions of points
+a second. Each says whether what came out is right. *Tried here*: every one of these routines was run on this
+machine's processor outside the system - the fractions give 4.5 everywhere, 65536 random points come out right by both
+ways, the pieces put together give the whole row. *Not seen*: the word in the system - above all the other cores
+taking pieces (they do the 128-bit work: the 256-bit registers are turned on for the shell's core only). These kinds are
+row routines yet, not elements a circuit is made into code from: that, and a matrix times a matrix, are next.
+k_words: 8960 bytes.
 - [ ] **v3.1.09** **The bar `|` between the name of an object and its part (T98).** The owner: "to be rid of the madness of writing paths - `/` here, `\` there, `\\` or `//` in a third place of programming - we can use `|`, the straight bar. Elementary, Watson!" In NinuxOS there is one such sign: between an object's name and a part of it (`NAME/script`, `NAME/data`). It is written **`NAME|part`** from now on. The search of the cabinet (`ob_search`, behind every finding of an object by name) takes the bar as the slash it knew; the slash is still understood, because programs made before say it and the kernel's own texts build names with it. A name itself may have neither: saving an object, `rename` and the rename on the screen refuse a bar as they refused a slash. Four places of the old code, each as long as it was (the plain kernel is the 220000 bytes of v2.9.59; pyton/asm.py and NASM give the same 239624). *Written without QEMU; not seen*: `show NAME|script` (or whatever part an object has) must do what the slash did, and the slash must still do it. Left: the texts of the system and the papers that show the slash; between machines (PROTOCOLS) nothing is changed - there a name and a machine are joined by `@`.
 - [x] **v3.1.08** **(Seen by the owner on the Y520, a photograph: the circuit read through - it may run; driven element
 by element 55 million ticks a second; made into machine code (115 bytes) 341 million - 6.1 times; sums 6, carries 8;
@@ -862,7 +874,10 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.09):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.10):
+      2. *Vatman on the Y520 (v3.1.10)*: `vatman` again (now about 25 seconds). New: "(N cores run)" - N should be 4; the
+rows of 1 MB and 16 MB have a fourth number, "cut among the cores"; then two lines, fractions and points, each ending
+in "right". If the machine stops where the cores come in, say so (`cores` in the shell says how they are set).
       1. *The start*: `Starting the desk (ESC: the shell) ...` is said, a second passes, Desk2 comes up by itself.
       2. Started again, ESC pressed in that second: `Staying in the shell...` and the prompt.
       3. In the shell the Windows key pressed twice quickly: the desk. Pressed once: nothing, and no strange letter on the line.

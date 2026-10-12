@@ -1,9 +1,9 @@
-# The assembler of NinuxOS against NASM (version 3.1.09)
+# The assembler of NinuxOS against NASM (version 3.1.10)
 
 Made by `python test/asm/run_asm.py`: every source assembled by pyton/asm.py and by NASM, the images compared
 byte for byte.
 
-**56 sources the same as NASM's, 0 different or refused, 1 NASM does not take either.** pyton/asm.py took 13.4 s for all of them, NASM 11.1 s.
+**56 sources the same as NASM's, 0 different or refused, 1 NASM does not take either.** pyton/asm.py took 13.0 s for all of them, NASM 11.0 s.
 
 - the boot sector, `boot/Boot.kasm`: the same 512 bytes
 - the kernel, `kernel/Kernel.kasm`: the same 239624 bytes
@@ -14,7 +14,7 @@ byte for byte.
 - a suit, `kernel/suits/Tools.kasm`: the same 28018 bytes
 - a suit, `kernel/suits/Tuner.kasm`: the same 15510 bytes
 - a suit, `kernel/suits/USB12.kasm`: the same 8624 bytes
-- a suit, `kernel/suits/Words.kasm`: the same 7369 bytes
+- a suit, `kernel/suits/Words.kasm`: the same 8960 bytes
 - the UEFI start, `boot/Uefi.kasm`: the same 50176 bytes
 - an object, `objects/Asmoncraft.asmo.kasm`: the same 98464 bytes
 - an object, `objects/Calc.asmo.kasm`: the same 37928 bytes

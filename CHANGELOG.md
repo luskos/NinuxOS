@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.1.10** (11 October 2026)
+  - `vatman`: rows cut among the cores (cores_do); rows of fractions; points turned by a matrix - each timed and checked.
 - **v3.1.09** (11 October 2026)
   - `NAME|part`: the bar stands between the name of an object and its part; the slash is still understood. A name may have neither.
 - **v3.1.08** (11 October 2026)
