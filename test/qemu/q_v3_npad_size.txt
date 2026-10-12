@@ -1,0 +1,23 @@
+# q_v3_npad_size.txt - Npad pulled by its corner (T05)
+qemu -smp 2 -m 2G -cpu max
+waitlog [chain] the system started 90
+wait 4
+moveto 22 750
+click
+wait 2
+moveto 80 513
+click
+wait 4
+moveto 64 505
+click
+wait 8
+text The window of Npad is pulled by its corner and the text is laid out anew, as many letters a line as fit now.
+wait 2
+moveto 824 623
+drag 960 700
+wait 4
+snap z_01_bigger
+moveto 955 695
+drag 640 420
+wait 4
+snap z_02_smaller

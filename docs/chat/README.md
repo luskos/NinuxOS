@@ -6,7 +6,7 @@ run and its output. It is the record of how each file of this project was made. 
 before v3.0.87 was committed. One file holds the whole conversation; a later export replaces it
 (the older ones stay in the history of git).
 
-`2026-10-11_v3.0.87_to_v3.1.22.zip` holds the two sessions that followed: the one in which v3.0.87
+`2026-10-11_v3.0.87_to_v3.1.23.zip` holds the two sessions that followed: the one in which v3.0.87
 was committed and the plan after it agreed (its replies kept being stopped, so the owner began anew),
 and the one in which the assembler of the project was written (v3.0.88) and seven more processors
 were given backs (v3.0.89) the full PyTon was laid over low PyTon (v3.0.90) objects were made to come later (v3.0.91), and the owner's idea of Trainman, the conductor of memory, was talked
@@ -124,6 +124,7 @@ In short, in the order it happened:
 91. v3.0.84: the text for FASM tried with flat assembler 1.73.35: the x86 seed starts from it, two Windows programs run and print the same, four objects assemble; of the five texts only MASM is left unproved
 92. v3.0.85: more kinds of the same processors: the seed on MIPS little-endian, MIPS64 (both ends), ARM of 32 bits (Cortex-A15) and a second AVR chip (ATmega1280) - seventeen targets start in QEMU
 93. v3.0.86: the seed on PowerPC of 32 bits, SPARC and OpenRISC: twenty targets start in QEMU; the owner's idea of old phones and devices written down with what it takes
+130. v3.1.23: Npad pulled by its corner (T05)
 129. v3.1.22: begun things carried on: shapes by all cores, the maker of code for every kind of element, memory_ok above 4 GB; Npad and work seen in QEMU
 128. v3.1.21: the floors say why (loud / quiet); the Y520 went out when the desk was entered; T104 joined windows, T105 Vatman on the SSD
 127. v3.1.20: `chips ring`: a batch of commands, a register written and read back by the chip (T92)

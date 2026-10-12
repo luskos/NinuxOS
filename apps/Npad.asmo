@@ -76,8 +76,9 @@ def _name():
 def _status(s):
     global status
     status = s
-    fill(WX + 12, WY + 532, WW - 24, 18, 0x1C1C2A)
-    text(WX + 14, WY + 533, status, 0xC9CEDE)
+    fill(WX + 12, WY + WH - 28, WW - 24, 18, 0x1C1C2A)
+    text(WX + 14, WY + WH - 27, status, 0xC9CEDE)
+    fill(WX + WW - 11, WY + WH - 11, 8, 8, 0x5A6080)       # the corner the window is pulled by
 
 
 def _bar():
@@ -709,6 +710,20 @@ STARTS = []
 LENS = []
 
 
+def _resized():
+    # v3.1.23 (T05): the window was pulled by its corner - as many letters a line and as many lines as fit
+    global WW, WH, C, R
+    WW = window_w()
+    WH = window_h()
+    C = (WW - 32) // 8
+    if C < 20:
+        C = 20
+    R = (WH - 128) // LH
+    if R < 3:
+        R = 3
+    _frame()
+
+
 def open(sw, sh):
     global focus, warned
     if len(NM) == 0:
@@ -717,11 +732,14 @@ def open(sw, sh):
         NM.append(116)
         NM.append(101)
     _frame()
+    asked = window_w()                  # a program that asks how big its window is can be pulled by its corner
     old_b = 0
     running = 1
     while running == 1:
         e = poll()
-        if e == 1:
+        if e == 3:
+            _resized()
+        elif e == 1:
             k = key()
             if k == 27:
                 if changed == 1 and warned == 0:

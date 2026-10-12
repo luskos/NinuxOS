@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.1.22 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.1.23 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -672,6 +672,11 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.1.23** **Npad is pulled by its corner (T05).** The second program that follows the size of its window (Files was the
+first): a small square in the lower right corner; when the window has a new size Npad takes as many letters a line
+and as many lines as fit, the line of state moves to the new bottom, and the reader's big word stands in the new
+middle. *Seen in QEMU* (test/qemu/q_v3_npad_size.txt): the corner dragged outward - the window is larger, the text
+laid out anew with longer lines. Left of T05: the other programs, one by one; an outline while the corner is held.
 - [ ] **v3.1.22** **What was begun, carried on "in one breath" (the owner): Npad and `work` seen in QEMU; `shapes` by all the cores;
 the maker of code knows every kind of element; a program's memory above 4 GB.** **Npad (T100)** - *seen in QEMU*
 (test/qemu/q_v3_npad.txt): System programs -> Npad opens; typing works; F5 reads - the picture shows "Hermione."
@@ -1125,7 +1130,9 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.22):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.23):
+      15. *Npad by its corner (v3.1.23)*: hold the small square in Npad's lower right corner, move, let go - longer or
+shorter lines, more or fewer of them; Read still shows its word in the middle.
       14. *On the Y520 (v3.1.22)*: `shapes` - how many pictures a second now (it was 33.8 on one core); `vatman` - the new
 part "A circuit that remembers" with two numbers and "it counted right".
       13. *The floors on the Y520 (v3.1.21)*: (a) is the desk entered now, and do programs run? (b) `floors` after a minute
