@@ -2219,6 +2219,25 @@ shapes_command_no:
 shapes_word:
         db 'shapes', 0
 
+; ---- v3.1.14: `sentinel` lists what is wrong, not everything ---------------------------------------
+; The list has more than a hundred lines and ran off the screen before it could be read (the
+; owner: "before you blink the hare has run"). The genuine and the accepted ones are counted in
+; the line at the end as before; listed are only the CHANGED and the MISSING.
+sentinel_short:                         ; stands for: test r15,r15 / jz short L_5df68 (rdi = what is to be said of the object)
+        test r15,r15
+        jz short sentinel_short_skip
+        lea rax,[rel d_5f2dd]
+        cmp rdi,rax
+        je short sentinel_short_show
+        lea rax,[rel d_5f2e9]
+        cmp rdi,rax
+        je short sentinel_short_show
+sentinel_short_skip:
+        add rsp,0x8
+        jmp near L_5df68
+sentinel_short_show:
+        retq
+
 ; ---- v3.0.95: the desk first ---------------------------------------------------------------------
 ; The owner: "I am tired of typing desktop." The system now starts into the desk; who wants the
 ; shell leaves the desk (or presses ESC in the second the start waits); with no desk in the

@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.1.14** (11 October 2026)
+  - `sentinel` lists only the objects that are CHANGED or MISSING. Seen on the Y520: Vatman with 4 cores, `shapes`, and the graphics chip carrying out a command of ours.
 - **v3.1.13** (11 October 2026)
   - `work` lists every program that runs with the cycles of its turns (the multiplexer counts them at every turn).
 - **v3.1.12** (11 October 2026)

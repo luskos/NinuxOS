@@ -29257,8 +29257,12 @@ L_5df1c:
         lea rdi,[rel d_5f2e9]
 
 L_5df2a:
+%ifdef PLAIN_KERNEL
         test r15,r15
         jz short L_5df68
+%else
+        call near sentinel_short        ; v3.1.14: only what is CHANGED or MISSING is listed (the same five bytes)
+%endif
         call api_print
         mov rax,[r14]
         mov [rel d_5f2b0],rax

@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.1.13 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.1.14 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -133,7 +133,8 @@ the formats and the rest we shall think of later." So these three stand before t
   pyton/many for the instructions of its execution units; (3) the chip handed a batch that runs such a function over a
   row of memory (the path Intel calls GPGPU walker), and the result compared with the processor's. The NVIDIA chip: not
   without its maker's driver. v3.1.06: the first half of step 1 - the word `chips` reads the bus and says what is
-  there; to be run on the Y520.] **The owner ran it on the Y520 (v3.1.06, so the system starts there with `work_start`)**:
+  there; to be run on the Y520.] **v3.1.11, seen on the Y520: the chip carried out a command of ours through the old ring
+  (`chips ring`). Next: a first kernel for its execution units.** **The owner ran it on the Y520 (v3.1.06, so the system starts there with `work_start`)**:
   "8086:591B, Intel's, built into the processor; registers at 0xB00000000, window of memory at 0xA00000000; ninth
   generation, Kaby Lake; memory the firmware kept: 32 MB" (typed by hand: whether the addresses have eight or nine
   digits - below or above 4 GB - is to be asked; the owner: "with seven noughts at the end" - 0xB0000000 and 0xA0000000,
@@ -240,6 +241,17 @@ the formats and the rest we shall think of later." So these three stand before t
   kernel takes `NAME|part`; the slash is still understood. Left: the system's own texts and the papers written with the
   bar; PyTon's programs; what a path is between drawers, if there is to be one (today an object is found by its name
   wherever it lies - no path is needed).]
+
+- [ ] **T99. Doom as an ASMO object (the owner, 11 October 2026)** - "it is the inside joke: when new software is
+  written, see whether Doom can be played on it ... it would be interesting to have an ASMO with Doom, so every kind of
+  device could run it." [Claude: the game's code was given out by its makers under the GPL in 1997-99, and the first
+  episode's data (the shareware file, 4 MB) may be passed on freely: nothing stands in the way by right. By work: it is
+  36000 lines of C. Two roads. (a) The road everybody takes: the code as it is, compiled by a C compiler, with five
+  small functions of ours under it (put a picture on the screen, give a key, say the time, wait, start) - days of
+  work, but it brings a C compiler into the making of one object, against "nothing downloaded to build with". (b) Our
+  road: the game written anew in PyTon - its map reader, its walls drawn column by column, its things - much longer,
+  and then it runs on every processor the seed runs on, which is what the owner asks for. To be decided by the owner;
+  either needs his leave to fetch the code and the data file. This machine has no C compiler.]
 
 
 ### A. The desk
@@ -619,6 +631,20 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.1.14** **What the Y520 showed (three photographs); `sentinel` lists only what is wrong; Doom is a task (T99).**
+**Seen by the owner on the Y520** (v3.1.12 or .13): *Vatman* - 4 cores run; the circuit 46 million ticks a second
+driven, 341 as machine code (7.2 times); a row of 1 MB: a word at a time 8398 MB/s, 128 bits 10660, 256 bits 10860,
+**cut among the cores 36983** (3.4 times the best of one core); 16 MB: 4400, 4672, 4768, cores 6272 (the memory is
+the limit, as measured before); fractions, 1 MB: one at a time 1185 million a second, 4 at once 2771, 8 at once 2850;
+points by a matrix: a number at a time 102 million a second, a point at once 524, cut among the cores **1950** - 19
+times; every line "right". *`chips ring`* - the table read back 0x008EA001 (our page, present); the number written
+through the chip's window did NOT appear in our page (not understood yet - the window may want to be mapped another
+way; the chip itself reached our pages); the ring: head 0x10, tail 0x10, control 1, no errors; in our third page
+0x4E494E55 - **THE CHIP CARRIED OUT A COMMAND OF OURS.** So the Intel chip of the ninth generation takes the old ring
+with the chip's own table of memory: no lists of contexts are needed for a first kernel. *`shapes`* - the bodies on
+the screen as drawn here, 169 pictures in 5 seconds (33.8 a second). **`sentinel`**: the owner could not photograph
+its list - 113 lines run past. Now only the CHANGED and the MISSING are listed (one place of the old code, the same
+five bytes; the line of sums at the end is as it was): the ten that the start names in red can be read. *Not seen.*
 - [ ] **v3.1.13** **The work of every program: the cycles of its turns (T94).** The multiplexer's `mux_turn` - where a program is
 given its turn and taken back - reads the processor's clock of cycles before and after (`work_turn`, standing for
 the call of `mux_switch`, the same five bytes; the plain kernel is still the 220000 of v2.9.59) and adds the
@@ -915,7 +941,8 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.13):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.14):
+      6. *`sentinel` (v3.1.14)*: it now lists only what is CHANGED or MISSING - about ten lines; photograph them.
       5. *`work` with programs (v3.1.13)*: start two or three programs on the desk, leave the desk for the shell (ESC), type
 `work`: at the end a list - "the desk" and each program by its name with its million cycles; a program that worked
 more has more. And before that: every program still starts and runs as before (the counting sits in every turn).
