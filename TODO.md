@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.1.53 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.1.54 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -762,6 +762,26 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.1.54** **The database: the owner's decisions, and the first two things made by them - strict or free tables, and transactions (T108).**
+**The owner decided** (12 October 2026, on docs/BAZA.md): "faster we shall not be for now - they are 30 years ahead
+- but easier and safer." (1) *What is in*: as proposed - data, tables, transactions as the core; then kept views,
+prepared statements, types of one's own, upkeep, messages, data from elsewhere. (2) *Code in the database*: PyTon,
+"of course - it is StartToEnd". (3) *Rights*: "through the relay, with no users and no passwords!" (4) *Versions of
+rows*: "exactly so" - the simple way that was proposed: one writer on a copy, readers see the old object until
+the new one is written. (5) *Where a table lies*: "the table has a place of its own, kept for it; it may take
+more dynamically if it needs more room. A special place on the disk is kept for it - nothing else can get in
+there." (6) *Kinds of columns*: "I do not know that they must be strict - it can be a feature: both make sense,
+the database can be strictly typed or not." **Made now** (`pyton/sql.py`): **a table is strict or free** -
+`CREATE TABLE name (...) STRICT` holds every column to its kind (integer, real / numeric, text, boolean; NULL
+always may be), refusing in PostgreSQL's words (column "age" is of type integer but expression is of type text);
+without STRICT a column takes any value. **Transactions the simple way**: BEGIN (START TRANSACTION) keeps the
+tables as they are; ROLLBACK (ABORT) puts them back - rows added, changed, deleted, tables made, all undone;
+COMMIT (END) lets the copy go; the warnings PostgreSQL gives for a transaction begun twice or ended without one.
+*Proved*: the example, now 51 statements, prints the same under real Python and compiled (7 of 7). **Not made
+yet, said plainly**: the place of its own on the disk (5) - a table is still an ordinary object of the cabinet;
+it wants a kept region as the backup pool has (v3.0.25) and a way for a table to grow in it; the relay (3) - the
+engine is still a library inside the program that uses it; Base does not speak SQL yet; joins, groups, indexes;
+the notes on how PostgreSQL's engine makes each of these.
 - [ ] **v3.1.53** **The database: everything one can be told, gathered for the owner to decide - docs/BAZA.md (T108).**
 The owner: "since we cannot port it directly as our code, go through it, make yourself notes of how each thing is
 made, and make it without copying - everything the database must and can do, in structure and in function. Tell
@@ -1775,7 +1795,7 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.53):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.54):
       40. *The Samsung A35 on the Y520 (v3.1.51)*: the cable in; on the phone Settings - Connections - Mobile Hotspot and
 Tethering - USB tethering ON. Then: `usb on` (does it say "a phone sharing its network"?), `net on` (does it say
 "Network: through the phone" and an address?), `ping 8.8.8.8`. Whatever it says: then `tether`, and photograph the

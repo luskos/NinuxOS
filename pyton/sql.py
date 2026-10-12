@@ -18,8 +18,14 @@
 # [LIMIT n], UPDATE name SET column = expression, ... [WHERE ...], DELETE FROM name [WHERE ...].
 # Expressions: numbers, 'texts', NULL, TRUE, FALSE, columns, + - * / ||, = <> != < <= > >=, AND OR NOT,
 # IS [NOT] NULL, LIKE with % and _, brackets.
-# Not yet (each is a step of its own): joins, GROUP BY and the other aggregates, indexes, transactions, the
-# kinds of columns held to (a column takes any value now; its kind is kept and shown, not enforced).
+# v3.1.54, as the owner decided (12 October 2026):
+#   - a table is strict or free: CREATE TABLE name (...) STRICT holds every column to its kind (integer, real,
+#     text, boolean ...; NULL always may be); without STRICT a column takes any value and its kind is only kept;
+#   - transactions the simple way - one writer on a copy: BEGIN keeps the tables as they are, ROLLBACK puts
+#     them back, COMMIT lets the copy go (START TRANSACTION, END and ABORT are the same words). A program that
+#     writes the tables to the cabinet only after COMMIT has "all or nothing" on the disk too: an object of
+#     the cabinet is written whole or not at all.
+# Not yet (each is a step of its own): joins, GROUP BY and the other aggregates, indexes, savepoints.
 # The file is plain PyTon and plain Python: pyton/test.py runs examples/sql_example.py by both.
 
 
@@ -309,6 +315,69 @@ def _sq_value(e, row, t):
     return q
 
 
+def _sq_kind(kind):
+    # the family of a column's kind: "i" whole numbers, "f" numbers, "s" texts, "b" true / false, "" anything
+    if kind in ["integer", "int", "bigint", "smallint", "serial", "int4", "int8", "int2"]:
+        return "i"
+    if kind in ["real", "float", "double", "numeric", "decimal", "float4", "float8"]:
+        return "f"
+    if kind in ["text", "varchar", "char", "character", "name"]:
+        return "s"
+    if kind in ["boolean", "bool"]:
+        return "b"
+    return ""
+
+
+def _sq_fit(t, c, v):
+    # in a strict table a value must be of its column's kind (said as PostgreSQL says it)
+    if v is None or "strict" not in t or not t["strict"]:
+        return v
+    k = _sq_kind(t["kinds"][c])
+    is_b = v is True or v is False
+    is_s = isinstance(v, str)
+    is_f = isinstance(v, float)
+    have = "integer"
+    if is_b:
+        have = "boolean"
+    elif is_s:
+        have = "text"
+    elif is_f:
+        have = "numeric"
+    ok = k == ""
+    if k == "i":
+        ok = not is_b and not is_s and not is_f
+    elif k == "f":
+        ok = not is_b and not is_s
+    elif k == "s":
+        ok = is_s
+    elif k == "b":
+        ok = is_b
+    if not ok:
+        raise ValueError('column "' + c + '" is of type ' + t["kinds"][c] + " but expression is of type " + have)
+    return v
+
+
+def _sq_copy(db):
+    # the tables as they are now, every row a row of its own
+    out = {}
+    for name in db:
+        if name != "":
+            t = db[name]
+            rows = []
+            for r in t["rows"]:
+                new = {}
+                for c in t["columns"]:
+                    new[c] = r[c]
+                rows.append(new)
+            n = {"columns": t["columns"], "rows": rows, "next": t["next"]}
+            if "kinds" in t:
+                n["kinds"] = t["kinds"]
+            if "strict" in t:
+                n["strict"] = t["strict"]
+            out[name] = n
+    return out
+
+
 def _sq_table(db, name):
     if name not in db:
         raise ValueError('relation "' + name + '" does not exist')
@@ -375,8 +444,36 @@ def sql(db, text):
             if not _sq_take(p, "p", ","):
                 break
         _sq_need(p, "p", ")")
-        db[name] = {"columns": cols, "rows": [], "next": 1, "kinds": kinds}
+        strict = _sq_take(p, "w", "strict")
+        db[name] = {"columns": cols, "rows": [], "next": 1, "kinds": kinds, "strict": strict}
         out["note"] = "CREATE TABLE"
+    elif what == "begin" or what == "start":
+        if what == "start":
+            _sq_need(p, "w", "transaction")
+        if "" in db:
+            out["note"] = "WARNING: there is already a transaction in progress"
+        else:
+            db[""] = _sq_copy(db)
+            out["note"] = "BEGIN"
+    elif what == "commit" or what == "end":
+        if "" in db:
+            db.pop("")
+            out["note"] = "COMMIT"
+        else:
+            out["note"] = "WARNING: there is no transaction in progress"
+    elif what == "rollback" or what == "abort":
+        if "" in db:
+            kept = db.pop("")
+            names = []
+            for name in db:
+                names.append(name)
+            for name in names:
+                db.pop(name)
+            for name in kept:
+                db[name] = kept[name]
+            out["note"] = "ROLLBACK"
+        else:
+            out["note"] = "WARNING: there is no transaction in progress"
     elif what == "drop":
         _sq_need(p, "w", "table")
         name = _sq_name(p)
@@ -415,7 +512,7 @@ def sql(db, text):
                 row[c] = None
             i = 0
             while i < len(cols):
-                row[cols[i]] = vals[i]
+                row[cols[i]] = _sq_fit(t, cols[i], vals[i])
                 i = i + 1
             if row["id"] is None:
                 row["id"] = t["next"]
@@ -503,8 +600,10 @@ def sql(db, text):
         rows = _sq_chosen(t, _sq_where(p))
         for r in rows:
             new = []
+            i = 0
             for e in exprs:
-                new.append(_sq_value(e, r, t))         # every new value from the row as it was
+                new.append(_sq_fit(t, cols[i], _sq_value(e, r, t)))        # every new value from the row as it was
+                i = i + 1
             i = 0
             while i < len(cols):
                 r[cols[i]] = new[i]

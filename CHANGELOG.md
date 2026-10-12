@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.1.54** (12 October 2026)
+  - The database by the owner's decisions: tables strict or free (`CREATE TABLE ... STRICT`) and transactions (BEGIN, COMMIT, ROLLBACK - one writer on a copy) in pyton/sql.py; the same under real Python and compiled.
 - **v3.1.53** (12 October 2026)
   - docs/BAZA.md: everything a database can be told - the 185 commands of PostgreSQL 19 (read from its source by tools/baza_spisak.py) in 15 groups, each with what it does and a proposal for our own; what a SELECT can hold, kinds of data and index, the engine; six things for the owner to decide.
 - **v3.1.52** (12 October 2026)
