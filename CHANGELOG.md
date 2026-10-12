@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.1.64** (12 October 2026)
+  - SQL: a SELECT inside a statement ((select ...), IN, NOT IN, EXISTS), UNION and UNION ALL, ALTER TABLE (add, drop and rename a column, rename the table). The same under real Python and compiled.
 - **v3.1.63** (12 October 2026)
   - SQL: CREATE [UNIQUE] INDEX, DROP INDEX, NOT NULL / UNIQUE / PRIMARY KEY columns, EXPLAIN; an index answers WHERE column = value and a join on a.x = b.y. Two tables of 1500 rows join some 370 times faster with one (measured under Python).
 - **v3.1.62** (12 October 2026)

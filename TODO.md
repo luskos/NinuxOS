@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.1.63 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.1.64 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -781,6 +781,22 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.1.64** **The database: a SELECT inside a statement, UNION, ALTER TABLE (T108).**
+`pyton/sql.py`: **a SELECT inside another statement** - `(select ...)` as one value (in SELECT, WHERE, UPDATE ... SET),
+`x IN (select ...)`, `x NOT IN (select ...)`, `x [NOT] IN (a, b, c)`, `EXISTS (select ...)`; with PostgreSQL's care
+for NULL (x NOT IN a list that holds a NULL is never true) and its refusals (more than one row returned by a
+subquery used as an expression; subquery has too many columns). The inner SELECT is worked out once, before the
+statement it stands in. **UNION** and **UNION ALL** (each UNION query must have the same number of columns).
+**ALTER TABLE** name ADD [COLUMN] c [kind] | DROP [COLUMN] c | RENAME [COLUMN] a TO b | RENAME TO name - the
+rows, the kinds, the rules and the indexes follow the change. To make it, the SELECT became a function of its own
+(`_sq_select`) that can be called from inside an expression. *Proved*: the example, 135 statements now, the same
+under real Python and compiled (7 of 7). *Not made*: an inner SELECT that looks at the row of the outer one
+("correlated"); ORDER BY and LIMIT after a UNION belong to its last SELECT here, to the whole in PostgreSQL; a
+table renamed or dropped leaves its old object in the cabinet (a program has no call to remove an object).
+**Where the database stands against docs/BAZA.md**: of the core - data (SELECT with joins, groups, sub-queries,
+unions; INSERT, UPDATE, DELETE), tables (CREATE, ALTER, DROP, indexes, rules), transactions (BEGIN, COMMIT,
+ROLLBACK) - what is left is views, sequences, TRUNCATE, COPY, MERGE, savepoints, CASE, the functions of texts and
+numbers, dates; and under it the two things that are not SQL: the place of its own on the disk and the relay.
 - [ ] **v3.1.63** **The database: indexes, and the rules of a column (T108).**
 `pyton/sql.py`: **`CREATE [UNIQUE] INDEX [name] ON table (column)`**, **`DROP INDEX`**; in `CREATE TABLE` a column may
 say **`NOT NULL`**, **`UNIQUE`**, **`PRIMARY KEY`** (both at once; the index named as PostgreSQL names it:
@@ -1967,7 +1983,7 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.63):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.64):
       49. *Base, an index (v3.1.63)*: with the tables `folk` and `towns` of before, Q: explain select folk.name, towns.land from
 folk join towns on folk.town = towns.name - "Seq Scan" twice; then Q: create unique index on towns (name) - and the
 same explain says "Index Scan"; then try to insert a town that is there already.
