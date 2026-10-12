@@ -1,35 +1,22 @@
-# q_v3_npad.txt - Npad from the menu of System programs; its reader; `work` with a program kept
+# q_v3_npad.txt - Npad on the desk; its reader, a letter at a time
 qemu -smp 2 -m 2G -cpu max
 waitlog [chain] the system started 90
 wait 4
-moveto 22 750
-click
-wait 2
-moveto 80 513
-click
-wait 4
-moveto 64 505
+snap a_00_desk
+moveto 352 600
 click
 wait 8
-text Harry Potter looked at Hermione. It is a stone, said Hermione, and Dumbledore was there. Then Hermione and Harry went on.
-wait 2
+text Harry Potter looked at Hermione. It is a stone.
+wait 1
 key up
 key home
 key f5
 wait 1
-snap a_03_reading
 key spc
 wait 1
-snap a_04_stopped
+snap a_03_letter
 key spc
-wait 2
-snap a_05_reading
-wait 8
-snap a_06_end
-moveto 56 750
-click
 wait 3
-type cls
-type work
-wait 2
-snap a_07_work
+key spc
+wait 1
+snap a_04_letter

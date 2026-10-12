@@ -14,6 +14,6 @@ copycat    system      # T23: the system's own programs - in the menu of the tas
 calc       system
 chronos    system
 notepad    archive     # v3.1.15: Npad is the Notepad of the system now
-npad       system
+# npad stands on the desk itself (v3.1.27: the owner looked for it there)
 paint      system
 doom_e1m1  archive     # T99: the data of Doom's first map - found by its name, not shown on the desk

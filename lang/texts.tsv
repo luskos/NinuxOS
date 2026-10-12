@@ -396,8 +396,10 @@ d4ac9c7e	apps/Lolz.asmo	1	yes	what a folder holds: [name, record, 1 if a folder,
 070727b5	apps/Lolz.asmo	1	yes	where in the record the first attribute of that kind without a name is; -1: none
 cc9db3a7	apps/Nest.asmo	1	maybe	Red
 b1b39260	apps/Nest.asmo	1	maybe	Run
-1f55ce7d	apps/Npad.asmo	1	yes	 - STOPPED (Space goes on)
+1f55ce7d	apps/Npad.asmo	2	yes	 - STOPPED (Space goes on)
 dc4d72f6	apps/Npad.asmo	1	yes	 - Space stops, arrows: speed and back, ESC: the text
+294e276e	apps/Npad.asmo	1	yes	 - Space, arrows, Tab: by words, ESC
+adb454dd	apps/Npad.asmo	1	yes	 - a letter stays 
 f11585f2	apps/Npad.asmo	1	yes	 a minute
 2826c65e	apps/Npad.asmo	1	yes	 the of and a to in is you that it he was for on are as with his they i at be this have from or one had by word but not what all were we when your can said there use an each which she do how their if will up other about out many then them these so some her would make like him into time has look two more write go see number no way could people my than first water been call who oil its now find long down day did get come made may part 
 011522e8	apps/Npad.asmo	1	yes	. The cursor stands there.

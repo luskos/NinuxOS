@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.1.26 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.1.27 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -700,6 +700,23 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.1.27** **Npad's reader shows a letter at a time - what the owner meant (T100); Npad stands on the desk.** The owner: "I
+do not know whether you understood which function I want: when the text is marked it is not written out whole - the
+command reads it from a buffer letter by letter, a letter stays some time, say 200 milliseconds, then the next - and
+they are at one place of the screen. If you learn to read so you need not move your head, the letters come at one and
+the same place; only unknown words like names slow it a little. It prints one letter, the next ... and so the whole
+text! At one place of the screen!" It had been made a *word* at a time (he had written of both). **Now**: one letter,
+eight times the size of the system's, in the middle of the window, stays 200 thousandths of a second, then the next
+at the very same place; between two words nothing for a moment; the letters of everyday words stay a little less
+(180), of a name or a long or unknown word a little more (250 - 270, and a name that came three times is known:
+200); the gap is longer after a comma and a full stop. Up / down: 20 thousandths less or more a letter (40 to 600);
+Tab: the other way (a word at a time) and back; Space, left / right, ESC as before. *Seen in QEMU*: the letter "e"
+alone in the window, "word 3 of 9 - a letter stays 200 thousandths". **Npad stands on the desk itself** - the owner
+looked for it there and found only Notepad (apps/places.txt no longer sends it into System programs). On a disk that
+was updated, not installed, the old Notepad stays where it was: an update adds and replaces, it does not move or take
+away. **Told by the owner (v3.1.25, 26)**: started from the disk the old `desktop` is entered but not Desk2 - the
+Sentinel stops it (the three spoilt objects: the second update is still to be done); the mouse came back with `usb
+boot on`; a double click on a program's bar did nothing (only Files and Npad follow their size yet).
 - [ ] **v3.1.26** **A double click on a window's bar makes it whole (T106); the shell's screen is cleared when the desk is left; eight
 new tasks of the owner.** *The double click - seen in QEMU* (test/qemu/q_v3_whole.txt): two clicks on the bar of Npad
 within 0.4 seconds and the window is as big as the screen above the taskbar, its text laid out for that size; two
@@ -1206,7 +1223,10 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.26):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.27):
+      19. *Npad's reader by letters (v3.1.27)*: the icon Npad on the desk; a text; mark it or put the cursor at its start;
+Read (F5): single big letters at one place, one after another, with a short blank between words. Up / down for the
+pace. Say which pace reads well and whether the blank between words is too long or too short.
       18. *The double click (v3.1.26)*: Npad or Files - two quick clicks on the bar: the window fills the screen above the
 taskbar; two more: back as it was. Other programs' windows do not answer to it yet.
       17. *The disk that the update spoilt (v3.1.25)*: write the stick anew; start from the DISK with the stick in; `usb on`,
