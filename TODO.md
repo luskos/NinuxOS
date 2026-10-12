@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.1.61 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.1.62 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -781,6 +781,21 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.1.62** **Seen by the owner on the Y520: `chips picture`, the new programs, the notices, `autotest` - "all is well there". The database: tables joined, groups, DISTINCT, ORDER BY several things, OFFSET (T108). Puffus with F1 / F2 is in place.**
+**The owner**: "that is tried, everything is all right there" - of `chips picture` (v3.1.40: the two pictures against
+the tearing, 30 seconds / ESC, the measures), Sudoku, Auth, Solitaire, Chess, QR, Base, the notices and
+`autotest`. **SQL grown** (`pyton/sql.py`): **several tables in one SELECT** - `FROM a [x] JOIN b [y] ON ...`, `LEFT
+JOIN` (a row with no partner still comes, the partner's columns NULL), `INNER JOIN`, any number of them; a column
+said as `x.name`, or plainly where only one table has it - where two have it PostgreSQL's own refusal: column
+reference "name" is ambiguous. **Groups**: `GROUP BY` one or several things, `HAVING`, and `count(*)`, `count(x)`,
+`sum`, `avg`, `min`, `max` (NULL passed over; of no rows: count 0, the others NULL - as PostgreSQL). **`DISTINCT`**;
+**`ORDER BY` several things**, each ASC or DESC - a column, a name given with AS, or any expression; NULL last
+going up and first going down, as PostgreSQL; **`OFFSET`**. Base has it all at once (its Q line). *Proved*: the
+example, 69 statements now, prints the same under real Python and compiled (`python pyton/test.py`: 7 of 7). *Said
+plainly*: a join sets every row of one table against every row of the other - right, and slow for large tables;
+that is what indexes are for (next); a column that is neither grouped by nor inside count / sum ... is taken from
+the group's first row where PostgreSQL would refuse the statement. **Puffus.exe** with F1 = Look again, F2 = Write
+is in the project folder now (the owner closed the old one).
 - [ ] **v3.1.61** **Base speaks SQL (T108). Puffus: F1 and F2.**
 **Base** (`apps/Base.asmo`): Q opens a line for SQL - the language of PostgreSQL as `pyton/sql.py` has it. What a
 SELECT gives is shown in the table's place (its columns, the first 14 rows; any key goes back); every other
@@ -1932,7 +1947,10 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.61):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.62):
+      48. *Base, two tables (v3.1.62)*: make `towns` (name land) and `folk` (name town age), fill them with A or with insert,
+then Q: select folk.name, towns.land from folk join towns on folk.town = towns.name - and: select town, count(*)
+from folk group by town.
       47. *Base and SQL (v3.1.61)*: open Base, a table (people), then Q and a line, for example: insert into people (name, town,
 age) values ('Maria', 'Sofia', 34) - then Q: select * from people where age > 30. Try begin, delete from people,
 rollback.

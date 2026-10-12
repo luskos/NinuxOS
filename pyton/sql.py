@@ -25,7 +25,13 @@
 #     them back, COMMIT lets the copy go (START TRANSACTION, END and ABORT are the same words). A program that
 #     writes the tables to the cabinet only after COMMIT has "all or nothing" on the disk too: an object of
 #     the cabinet is written whole or not at all.
-# Not yet (each is a step of its own): joins, GROUP BY and the other aggregates, indexes, savepoints.
+# v3.1.62: SELECT grown - several tables joined (FROM a [x] JOIN b [y] ON ..., LEFT JOIN; a column said as
+#   x.name, or plainly where only one table has it), groups (GROUP BY ..., HAVING ...) with count(*), count(x),
+#   sum, avg, min, max; DISTINCT; ORDER BY several things, each ASC or DESC, a thing being a column, a name
+#   given with AS, or any expression; OFFSET.
+# Not yet (each is a step of its own): sub-queries, UNION, indexes, savepoints. A join is made the plain way -
+# every row of one table set against every row of the other - which is slow for large tables: that is what
+# indexes are for.
 # The file is plain PyTon and plain Python: pyton/test.py runs examples/sql_example.py by both.
 
 
@@ -98,7 +104,7 @@ def _sq_tokens(s):
             if two == "<>" or two == "!=" or two == "<=" or two == ">=" or two == "||":
                 out.append(["p", two])
                 i = i + 2
-            elif ch in "(),*=<>+-/;":
+            elif ch in "(),*=<>+-/;.":
                 out.append(["p", ch])
                 i = i + 1
             else:
@@ -158,10 +164,15 @@ def _sq_primary(p):
             return ["v", True]
         if t[1] == "false":
             return ["v", False]
-        if t[1] == "count" and _sq_take(p, "p", "("):
-            _sq_need(p, "p", "*")
+        if (t[1] == "count" or t[1] == "sum" or t[1] == "avg" or t[1] == "min" or t[1] == "max") and _sq_take(p, "p", "("):
+            if t[1] == "count" and _sq_take(p, "p", "*"):
+                _sq_need(p, "p", ")")
+                return ["agg", "count", ["v", 1]]
+            e = _sq_or(p)
             _sq_need(p, "p", ")")
-            return ["count"]
+            return ["agg", t[1], e]
+        if _sq_take(p, "p", "."):
+            return ["c", t[1] + "." + _sq_name(p)]
         return ["c", t[1]]
     _sq_near(p)
 
@@ -245,9 +256,13 @@ def _sq_value(e, row, t):
     if k == "v":
         return e[1]
     if k == "c":
+        if "amb" in t and e[1] in t["amb"]:
+            raise ValueError('column reference "' + e[1] + '" is ambiguous')
         if e[1] not in t["columns"]:
             raise ValueError('column "' + e[1] + '" does not exist')
         return row[e[1]]
+    if k == "agg":
+        raise ValueError("aggregate functions are not allowed here")
     if k == "isnull":
         return _sq_value(e[1], row, t) is None
     if k == "notnull":
@@ -273,8 +288,6 @@ def _sq_value(e, row, t):
         if a is None or b is None:
             return None
         return False
-    if k == "count":
-        raise ValueError("count(*) stands alone in what is selected")
     a = _sq_value(e[1], row, t)
     b = _sq_value(e[2], row, t)
     if a is None or b is None:
@@ -409,10 +422,123 @@ def _sq_before(a, b):
 
 def _sq_label(e):
     if e[0] == "c":
+        name = e[1]
+        i = 0
+        while i < len(name):
+            if name[i] == ".":
+                return name[i + 1:]
+            i = i + 1
+        return name
+    if e[0] == "agg":
         return e[1]
-    if e[0] == "count":
-        return "count"
     return "?column?"
+
+
+def _sq_has_agg(e):
+    if e[0] == "agg":
+        return True
+    if e[0] == "v" or e[0] == "c":
+        return False
+    for part in e[1:]:
+        if _sq_has_agg(part):
+            return True
+    return False
+
+
+def _sq_fold(e, rows, src):
+    # the expression with every count / sum / avg / min / max worked out over these rows
+    if e[0] == "v" or e[0] == "c":
+        return e
+    if e[0] == "agg":
+        vals = []
+        for r in rows:
+            v = _sq_value(e[2], r, src)
+            if v is not None:
+                vals.append(v)
+        if e[1] == "count":
+            return ["v", len(vals)]
+        if len(vals) == 0:
+            return ["v", None]
+        best = vals[0]
+        total = 0
+        for v in vals:
+            if e[1] == "min" and v < best:
+                best = v
+            if e[1] == "max" and v > best:
+                best = v
+            if e[1] == "sum" or e[1] == "avg":
+                total = total + v
+        if e[1] == "sum":
+            return ["v", total]
+        if e[1] == "avg":
+            return ["v", total / len(vals)]
+        return ["v", best]
+    out = [e[0]]
+    for part in e[1:]:
+        out.append(_sq_fold(part, rows, src))
+    return out
+
+
+def _sq_key(vals):
+    # a text that is the same for the same values (for groups and for DISTINCT)
+    k = ""
+    for v in vals:
+        if v is None:
+            k = k + "n|"
+        elif isinstance(v, str):
+            k = k + "s" + str(len(v)) + ":" + v + "|"
+        else:
+            k = k + "v" + str(v) + "|"
+    return k
+
+
+def _sq_source_add(db, p, src, rows, left, cond_at):
+    # one more table into the source: its columns known as alias.column, and plainly where no other has the name
+    name = _sq_name(p)
+    t = _sq_table(db, name)
+    alias = name
+    if _sq_take(p, "w", "as"):
+        alias = _sq_name(p)
+    else:
+        nxt = p[0][p[1]]
+        if nxt[0] == "w" and nxt[1] not in ["where", "join", "inner", "left", "on", "group", "order", "limit", "offset", "having", "cross"]:
+            alias = _sq_name(p)
+    for c in t["columns"]:
+        src["columns"].append(alias + "." + c)
+        src["out"].append([c, alias + "." + c])
+        if c in src["plain"]:
+            if c not in src["amb"]:
+                src["amb"].append(c)
+        else:
+            src["plain"].append(c)
+            src["columns"].append(c)
+    cond = None
+    if cond_at:
+        _sq_need(p, "w", "on")
+        cond = _sq_or(p)
+    out = []
+    for l in rows:
+        hit = False
+        for r in t["rows"]:
+            both = {}
+            for key in l:
+                both[key] = l[key]
+            for c in t["columns"]:
+                both[alias + "." + c] = r[c]
+                both[c] = r[c]
+            if cond is None or _sq_value(cond, both, src) is True:
+                out.append(both)
+                hit = True
+        if left and not hit:
+            both = {}
+            for key in l:
+                both[key] = l[key]
+            for c in t["columns"]:
+                both[alias + "." + c] = None
+                if c not in both:
+                    both[c] = None
+            out.append(both)
+    return out
 
 
 def sql(db, text):
@@ -524,6 +650,7 @@ def sql(db, text):
                 break
         out["note"] = "INSERT 0 " + str(added)
     elif what == "select":
+        distinct = _sq_take(p, "w", "distinct")
         exprs = []
         names = []
         star = _sq_take(p, "p", "*")
@@ -537,52 +664,163 @@ def sql(db, text):
             if not _sq_take(p, "p", ","):
                 break
         _sq_need(p, "w", "from")
-        t = _sq_table(db, _sq_name(p))
-        rows = _sq_chosen(t, _sq_where(p))
+        src = {"columns": [], "plain": [], "amb": [], "out": []}
+        rows = _sq_source_add(db, p, src, [{}], False, False)
+        while True:
+            left = False
+            if _sq_take(p, "w", "left"):
+                left = True
+                _sq_take(p, "w", "outer")
+                _sq_need(p, "w", "join")
+            elif _sq_take(p, "w", "inner"):
+                _sq_need(p, "w", "join")
+            elif not _sq_take(p, "w", "join"):
+                break
+            rows = _sq_source_add(db, p, src, rows, left, True)
+        cond = _sq_where(p)
+        if cond is not None:
+            kept = []
+            for r in rows:
+                if _sq_value(cond, r, src) is True:
+                    kept.append(r)
+            rows = kept
+        groups = []
+        having = None
+        grouped = False
+        if _sq_take(p, "w", "group"):
+            _sq_need(p, "w", "by")
+            grouped = True
+            while True:
+                groups.append(_sq_or(p))
+                if not _sq_take(p, "p", ","):
+                    break
+        if _sq_take(p, "w", "having"):
+            having = _sq_or(p)
+            grouped = True
+        if star:
+            for pair in src["out"]:
+                exprs.append(["c", pair[1]])
+                names.append(pair[0])
+        for e in exprs:
+            if _sq_has_agg(e):
+                grouped = True
+        order = []
+        downs = []
         if _sq_take(p, "w", "order"):
             _sq_need(p, "w", "by")
-            c = _sq_name(p)
-            if c not in t["columns"]:
-                raise ValueError('column "' + c + '" does not exist')
-            down = _sq_take(p, "w", "desc")
-            if not down:
-                _sq_take(p, "w", "asc")
-            i = 1
-            while i < len(rows):
-                r = rows[i]
-                j = i - 1
-                while j >= 0 and _sq_before(r[c], rows[j][c]):
-                    rows[j + 1] = rows[j]
-                    j = j - 1
-                rows[j + 1] = r
-                i = i + 1
-            if down:
-                back = []
-                i = len(rows) - 1
-                while i >= 0:
-                    back.append(rows[i])
-                    i = i - 1
-                rows = back
-        if _sq_take(p, "w", "limit"):
-            n = p[0][p[1]]
-            if n[0] != "n":
-                _sq_near(p)
-            p[1] = p[1] + 1
-            rows = rows[0:n[1]]
-        if star:
-            for c in t["columns"]:
-                exprs.append(["c", c])
-                names.append(c)
-        out["columns"] = names
-        if len(exprs) == 1 and exprs[0][0] == "count":
-            out["rows"].append([len(rows)])
+            while True:
+                order.append(_sq_or(p))
+                down = _sq_take(p, "w", "desc")
+                if not down:
+                    _sq_take(p, "w", "asc")
+                downs.append(down)
+                if not _sq_take(p, "p", ","):
+                    break
+        sets = []                       # the rows each line of the answer is made from
+        if grouped:
+            seen = {}
+            for r in rows:
+                vals = []
+                for g in groups:
+                    vals.append(_sq_value(g, r, src))
+                k = _sq_key(vals)
+                if k not in seen:
+                    seen[k] = len(sets)
+                    sets.append([])
+                sets[seen[k]].append(r)
+            if len(groups) == 0 and len(sets) == 0:
+                sets.append([])         # no rows and no GROUP BY: still one line (count(*) = 0)
+            if having is not None:
+                kept = []
+                for g in sets:
+                    first = {}
+                    if len(g) > 0:
+                        first = g[0]
+                    if _sq_value(_sq_fold(having, g, src), first, src) is True:
+                        kept.append(g)
+                sets = kept
         else:
             for r in rows:
-                line = []
-                for e in exprs:
-                    line.append(_sq_value(e, r, t))
-                out["rows"].append(line)
-        out["note"] = "SELECT " + str(len(out["rows"]))
+                sets.append([r])
+        lines = []                      # [what is shown, what it is ordered by]
+        for g in sets:
+            first = {}
+            if len(g) > 0:
+                first = g[0]
+            line = []
+            for e in exprs:
+                if grouped:
+                    line.append(_sq_value(_sq_fold(e, g, src), first, src))
+                else:
+                    line.append(_sq_value(e, first, src))
+            keys = []
+            for o in order:
+                if o[0] == "c" and o[1] in names:
+                    i = 0
+                    while names[i] != o[1]:
+                        i = i + 1
+                    keys.append(line[i])
+                elif grouped:
+                    keys.append(_sq_value(_sq_fold(o, g, src), first, src))
+                else:
+                    keys.append(_sq_value(o, first, src))
+            lines.append([line, keys])
+        i = 1
+        while i < len(lines):           # by insertion: lines that are equal keep their order
+            cur = lines[i]
+            j = i - 1
+            while j >= 0:
+                other = lines[j][1]
+                first_wins = False
+                n = 0
+                while n < len(order):
+                    a = cur[1][n]
+                    b = other[n]
+                    if _sq_before(a, b):
+                        first_wins = not downs[n]
+                        break
+                    if _sq_before(b, a):
+                        first_wins = downs[n]
+                        break
+                    n = n + 1
+                if not first_wins:
+                    break
+                lines[j + 1] = lines[j]
+                j = j - 1
+            lines[j + 1] = cur
+            i = i + 1
+        shown = []
+        seen = {}
+        for pair in lines:
+            if distinct:
+                k = _sq_key(pair[0])
+                if k in seen:
+                    continue
+                seen[k] = 1
+            shown.append(pair[0])
+        limit = -1
+        skip = 0
+        while True:
+            if _sq_take(p, "w", "limit"):
+                n = p[0][p[1]]
+                if n[0] != "n":
+                    _sq_near(p)
+                p[1] = p[1] + 1
+                limit = n[1]
+            elif _sq_take(p, "w", "offset"):
+                n = p[0][p[1]]
+                if n[0] != "n":
+                    _sq_near(p)
+                p[1] = p[1] + 1
+                skip = n[1]
+            else:
+                break
+        shown = shown[skip:]
+        if limit >= 0:
+            shown = shown[0:limit]
+        out["columns"] = names
+        out["rows"] = shown
+        out["note"] = "SELECT " + str(len(shown))
     elif what == "update":
         t = _sq_table(db, _sq_name(p))
         _sq_need(p, "w", "set")
