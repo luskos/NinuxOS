@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.1.56 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.1.57 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -781,6 +781,21 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.1.57** **The A35's tethering can be switched on now; the kernel does not know the phone as a network card. `tether` asks the phone what it is and shows it (T21).**
+**The owner, v3.1.56**: "the phone's tether succeeded in switching on" - so telling an unknown device it is in use
+was what the phone wanted. Then: "`mnt` says port 4 high speed, but it does not say a phone sharing its network."
+**What that says**: with its tethering on the phone comes back on the cable and the kernel finds it, but does not
+take it for a network card. The kernel knows three names such an interface may carry (kinds E0 / 01 / 03, EF / 04
+/ 01, 02 / 02 / FF - all RNDIS) followed by an interface of data pipes (kind 0A). The A35 either names it another
+way, or speaks the newer way, CDC-NCM (02 / 0D), which newer Android phones use for the cable and for which there
+is no driver here. **Which - only the phone can say, so `tether` now asks it**: the kernel builds every new device
+in the first free place of its list and leaves it there when it has no use for it, with its address on the bus;
+`tether` asks that device for its 18 bytes of "what I am" and its list of interfaces and pipes (two questions,
+nothing set) and shows: maker and number, every interface with its three numbers and what they mean (RNDIS / NCM
+/ ECM / data pipes), every pipe with its address and sort. *Seen in QEMU* with a device of a kind the kernel does
+not know (a sound card on USB): maker:number 46F4:0002, its three interfaces of kind 01, a pipe. *Not known*:
+what the A35 will show - that photograph decides whether the list of names gets one more line (minutes) or a
+driver for NCM is to be written (a piece of work: its frames are packed several to a transfer, with a table).
 - [ ] **v3.1.56** **The phone kept "USB tethering" grey: a device the system has no use for is now told it is in use, so the phone sees a computer (T21). T118 written down: NET / META without IP addresses.**
 **The owner**: "I give `usb on`, `net on`, but the phone's tether does not want to switch on - USB tethering on
 the phone is grey, it cannot be turned on"; and: "where should that address 8.8.8.8 come from, when the phone is
@@ -1847,7 +1862,9 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.56):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.57):
+      43. *The A35 (v3.1.57)*: the cable in, `usb on`, tethering ON on the phone, wait a few seconds, `mnt`, then `tether` -
+and photograph what it shows: the line "maker:number" and all the lines "interface ..." under it.
       42. *The A35 once more (v3.1.56)*: 1. the cable in, then `usb on`. 2. On the phone: is "USB tethering" no longer grey?
 Switch it on (the phone needs mobile data or Wi-Fi of its own for the internet). 3. `mnt` - it should say "a phone
 sharing its network". 4. `net on` - an address should come. 5. `net` (the gateway it shows is the phone), `ping`

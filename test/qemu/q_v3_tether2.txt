@@ -1,0 +1,12 @@
+# q_v3_tether2.txt - v3.1.57: `tether` shows the device found last that the system does not drive (QEMU: a sound card on USB)
+qemu -smp 2 -m 2G -device qemu-xhci -device usb-audio
+waitlog [chain] the system started 90
+wait 4
+esc
+wait 2
+type cls
+type usb on
+wait 8
+type tether
+wait 4
+snap u_01_last

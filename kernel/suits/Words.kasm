@@ -2303,6 +2303,7 @@ tet_have:
         lea rdi,[rel tet_says_started]
 tet_say:
         call api_print
+        call tet_last
         lea rax,[rel d_6e058]           ; is the network's suit on (its place: 0x86000)? then its memory can be read
         cmp byte [rax+2],0x0
         je near L_0b044
@@ -2327,11 +2328,181 @@ tet_dump:
         call api_print
         jmp near L_0b044
 
+; v3.1.57: the device the kernel found last and does not drive, asked what it is. The owner's A35, with its
+; tethering on, came back on the cable and `mnt` said only "port 4 (high speed)" - not "a phone sharing its
+; network": the kernel knows three ways a phone names that interface, and the A35 names it some other way,
+; or speaks the newer way (NCM) for which there is no driver here yet. Which, only the phone can say. The
+; kernel builds every new device in the first free place of its list and leaves it there when it has no use
+; for it - so that place still holds the phone, with its address on the bus: it is asked for its 18 bytes
+; of "what I am" and its list of interfaces and pipes, and they are shown. Two questions, nothing set.
+tet_last:
+        push r14
+        push r15
+        push rbx
+        xor edi,edi
+        call usb_controller_load
+        mov rax,[rel d_69840]
+        cmp rax,0x8
+        jae near tet_last_out
+        imul rax,rax,0x140
+        lea rbx,[rel d_69870]
+        add rbx,rax
+        cmp qword [rbx],0x0
+        je near tet_last_out
+        cmp qword [rbx+0x38],0x0
+        je near tet_last_out
+        mov edi,0x1000
+        call api_memory
+        test rax,rax
+        jz near tet_last_out
+        mov r14,rax
+        mov rdi,r14
+        mov ecx,0x400
+        xor eax,eax
+        rep stosb
+        mov rdi,rbx
+        mov rsi,0x0012000001000680
+        mov rdx,r14
+        mov ecx,18
+        mov r8d,0x1
+        call usb_control
+        lea rdi,[rel tet_says_dev]
+        call api_print
+        movzx edi,word [r14+8]
+        call print_hex_word
+        mov edi,':'
+        call api_put_letter
+        movzx edi,word [r14+10]
+        call print_hex_word
+        lea rdi,[rel tet_says_kind]
+        call api_print
+        movzx edi,byte [r14+4]
+        call print_hex_word
+        lea rdi,[rel tet_says_nl]
+        call api_print
+        mov rdi,rbx
+        mov rsi,0x0200000002000680      ; its list of interfaces and pipes: up to 512 bytes
+        lea rdx,[r14+0x100]
+        mov ecx,0x200
+        mov r8d,0x1
+        call usb_control
+        movzx r15d,word [r14+0x102]
+        cmp r15d,0x200
+        jbe short tet_walk_start
+        mov r15d,0x200
+tet_walk_start:
+        mov qword [rel tet_i],0x0
+tet_walk:
+        mov rax,[rel tet_i]
+        lea rcx,[rax+2]
+        cmp rcx,r15
+        ja near tet_last_done
+        lea rdx,[r14+rax+0x100]
+        movzx ecx,byte [rdx]
+        test ecx,ecx
+        jz near tet_last_done
+        add rax,rcx
+        mov [rel tet_i],rax
+        cmp byte [rdx+1],0x4
+        je short tet_interface
+        cmp byte [rdx+1],0x5
+        jne short tet_walk
+        mov [rel tet_p],rdx
+        lea rdi,[rel tet_says_pipe]
+        call api_print
+        mov rdx,[rel tet_p]
+        movzx edi,byte [rdx+2]
+        call print_hex_word
+        mov edi,'/'
+        call api_put_letter
+        mov rdx,[rel tet_p]
+        movzx edi,byte [rdx+3]
+        and edi,0x3
+        call print_number
+        jmp near tet_walk
+tet_interface:
+        mov [rel tet_p],rdx
+        lea rdi,[rel tet_says_if]
+        call api_print
+        mov rdx,[rel tet_p]
+        movzx edi,byte [rdx+2]
+        call print_number
+        mov edi,':'
+        call api_put_letter
+        mov rdx,[rel tet_p]
+        movzx edi,byte [rdx+5]
+        call print_hex_word
+        mov edi,' '
+        call api_put_letter
+        mov rdx,[rel tet_p]
+        movzx edi,byte [rdx+6]
+        call print_hex_word
+        mov edi,' '
+        call api_put_letter
+        mov rdx,[rel tet_p]
+        movzx edi,byte [rdx+7]
+        call print_hex_word
+        mov rdx,[rel tet_p]
+        mov eax,[rdx+5]
+        and eax,0xffffff
+        lea rdi,[rel tet_says_rndis]
+        cmp eax,0x0301e0
+        je short tet_named
+        cmp eax,0x0104ef
+        je short tet_named
+        cmp eax,0xff0202
+        je short tet_named
+        lea rdi,[rel tet_says_ncm]
+        cmp ax,0x0d02
+        je short tet_named
+        lea rdi,[rel tet_says_ecm]
+        cmp ax,0x0602
+        je short tet_named
+        lea rdi,[rel tet_says_data]
+        cmp al,0x0a
+        je short tet_named
+        lea rdi,[rel tet_says_other]
+tet_named:
+        call api_print
+        jmp near tet_walk
+tet_last_done:
+        lea rdi,[rel tet_says_nl]
+        call api_print
+        mov rdi,r14
+        call mem_free
+tet_last_out:
+        xor edi,edi
+        call usb_controller_save
+        pop rbx
+        pop r15
+        pop r14
+        retq
+
         align 8, db 0
 tet_i:
         dq 0
 tet_p:
         dq 0
+tet_says_dev:
+        db '  the device found last that the system does not drive - maker:number ', 0
+tet_says_kind:
+        db ', kind ', 0
+tet_says_if:
+        db 10, '    interface ', 0
+tet_says_pipe:
+        db '  pipe ', 0
+tet_says_rndis:
+        db ' = RNDIS', 0
+tet_says_ncm:
+        db ' = CDC-NCM (the newer way: no driver here yet)', 0
+tet_says_ecm:
+        db ' = CDC-ECM', 0
+tet_says_data:
+        db ' = data pipes', 0
+tet_says_other:
+        db ' ', 0
+tet_says_nl:
+        db 10, 0
 tet_says_off:
         db 'tether: USB is off. Put the cable of the phone in, turn "USB tethering" on in the phone, then `usb on`.', 10, 0
 tet_says_none:

@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.1.57** (12 October 2026)
+  - `tether` now asks the USB device the kernel found last and does not drive what it is - its maker, its interfaces and pipes - and names the network kinds (RNDIS, NCM, ECM). For the owner's A35: tethering switches on now, but the kernel does not take it for a network card.
 - **v3.1.56** (12 October 2026)
   - A USB device the kernel does not drive is now told it is in use ("set configuration") - so a phone sees a computer on the cable and lets "USB tethering" be switched on (it stayed grey on the owner's A35). T118 written down: the system's own network without IP addresses.
 - **v3.1.55** (12 October 2026)

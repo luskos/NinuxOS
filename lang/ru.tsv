@@ -1757,6 +1757,7 @@ e3dd30cb	  read through: REFUSED - it may not run.\n
 78ffad33	  read through: every kind known, every link to an element before it - it may run.\n	
 e067ccf8	  the code is 	
 d5c1df0c	  the core the shell runs on ran 	
+5080c7fe	  the device found last that the system does not drive - maker:number 	
 b813b6b3	  the last thing the phone answered: 	
 2c5a8983	  the latch holds three times the ticks it was driven: it counted right.\n	
 1a71abb2	  the memory, counted by itself:     	
@@ -1767,6 +1768,10 @@ f98ba109	  the screen, the disks and the board, taken as 12 W - an estimate, not
 a7ca5684	 (2: the disk is not writable here; 3, 4: no room).\n	
 9c30d522	 (6 and 8 are right). A tick is 64 adders, a bit each: 	
 2e60797c	 - THE ROW IS WRONG\n	
+bc3b04e1	 = CDC-ECM	
+b7240940	 = CDC-NCM (the newer way: no driver here yet)	
+76a7d7e0	 = RNDIS	
+7611d88c	 = data pipes	
 c4fbb416	 MHz on average)\n	
 363d1413	 W on average\n	
 d6df8b76	 a second), a number at a time, the picture cut among the cores.\n	
@@ -1791,6 +1796,7 @@ d98881ec	, 128 bits
 83f47509	, a point at once 	
 6c57e520	, carries 	
 c4a52cdc	, cut among the cores 	
+16151fda	, kind 	
 f3bc0c73	. `floors quiet`: from then on the machine goes out instead, saying nothing.\n`floors test` reaches into the cellar.\n	
 647e2e57	A circuit that remembers - a latch and an adder in a loop, counting by 3:\n  driven element by element:     	
 112d7d88	Floor -1, the cellar: 2 MB that stand in no table of pages; it has tables of its own and no door.\nFloor 0: 2 MB under it and 2 MB over it, in no table at all.\nFloor 1 and up: the kernel, its suits, the programs.\nThe lift goes up only: the cellar has looked at what it guards 	
