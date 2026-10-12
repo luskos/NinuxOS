@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.1.51 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.1.52 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -762,6 +762,36 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.1.52** **The database begun as the owner wants it - on PostgreSQL: its language first. `pyton/sql.py` (T108).**
+The owner put PostgreSQL's source beside the project (Ninux/postgre: postgresql-19beta4, still packed): "so that we
+make a database as it should be for the system, basing it on this one - this will be Base when we are done, and
+top-notch in function; you will explain if something specific is to be decided because of our system." **What
+can be taken and what cannot**: PostgreSQL itself cannot be carried over - a million and a half lines of C that
+stand on processes (one for each connection), shared memory, a file system and the C library; this system has none
+of them and is built not to. Its licence lets us read it and build after it (it asks only that its notice stay
+with what is copied) - unlike Doom's. So: **its language and what the language means are taken exactly; its
+engine is the plan our own is written by, piece by piece.** **Made now - the language** (`from sql import sql`;
+`sql(db, "select ...")` -> columns, rows and PostgreSQL's own word for what was done, "SELECT 2", "INSERT 0 3"):
+CREATE TABLE (kinds of columns read and kept, with their brackets), DROP TABLE, INSERT ... VALUES (several rows;
+named columns), SELECT (*, expressions, AS, COUNT(*), WHERE, ORDER BY ... DESC, LIMIT), UPDATE ... SET (every new
+value reckoned from the row as it was), DELETE; expressions with + - * / ||, comparisons, AND OR NOT, IS [NOT]
+NULL, LIKE; **NULL as PostgreSQL has it** (a comparison with it is neither true nor false and such a row is not
+chosen; NULL sorts last); whole numbers divide towards nought; a quote doubled inside a text; names not case
+sensitive; the messages in PostgreSQL's words (relation "x" does not exist, column "y" does not exist, syntax
+error at or near "z", division by zero). A database is a dict of tables in the form `pyton/tables.py` keeps, so
+each table is still one object of the cabinet. *Proved*: `pyton/examples/sql_example.py`, 25 statements, prints the
+same under real Python and compiled by py2asm (`python pyton/test.py`: 7 of 7). **Not yet, each a step of its
+own**: Base does not speak it yet (a line for SQL in Base is next); joins; GROUP BY and the other aggregates;
+indexes (PostgreSQL's B-tree); transactions and its way of many readers beside a writer (MVCC); kinds of columns
+held to; many programs at one database. **To be decided by the owner, because the system is what it is**: (1)
+*where a table lies* - PostgreSQL keeps tables as files of 8 KB pages; here: one object a table (simple, whole in
+memory - thousands of rows) or a table as many objects of pages (millions of rows, wants T117's pager); (2) *who
+runs the engine* - PostgreSQL is a server with a process for each connection; here: a library inside each
+program (as now), or one program "the database" that others reach through a relay - the second is what lets many
+programs share a database and fits "no way to another's things but the relay"; (3) *what must survive a power
+cut* - PostgreSQL writes every change twice (its log first); here the cabinet keeps its table twice and a silent
+backup, a write is one object - enough for a table that is one object, not for pages; (4) *the kinds of columns* -
+held to strictly as PostgreSQL does, or free as now.
 - [ ] **v3.1.51** **The network through a phone on the USB cable works - in QEMU: an address by DHCP, `ping` answered (T21, the owner's first priority). The driver was in the kernel of v2.9.59 all along; one question to the phone was mended. `tether` says how far the phone got.**
 The owner: "it is time to let at least phone tethering into the system and try connectivity - that at least I can
 do: I have a Samsung A35 with me. First priority!" **Found**: nothing had to be written from nothing - the
@@ -1726,7 +1756,7 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.51):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.52):
       40. *The Samsung A35 on the Y520 (v3.1.51)*: the cable in; on the phone Settings - Connections - Mobile Hotspot and
 Tethering - USB tethering ON. Then: `usb on` (does it say "a phone sharing its network"?), `net on` (does it say
 "Network: through the phone" and an address?), `ping 8.8.8.8`. Whatever it says: then `tether`, and photograph the

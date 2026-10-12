@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.1.52** (12 October 2026)
+  - `pyton/sql.py`: the language of PostgreSQL for PyTon programs - CREATE / DROP TABLE, INSERT, SELECT (WHERE, ORDER BY, LIMIT, COUNT(*)), UPDATE, DELETE, with NULL, LIKE and the messages as PostgreSQL has them. The same under real Python and compiled. The first step of the database based on PostgreSQL.
 - **v3.1.51** (12 October 2026)
   - A phone's network over the USB cable: the driver of v2.9.59 (RNDIS) tried for the first time - in QEMU it gets an address by DHCP and `ping` is answered, after one question to the phone was sent as Linux sends it. New word `tether`: how far the phone got and what it last answered.
 - **v3.1.50** (12 October 2026)
