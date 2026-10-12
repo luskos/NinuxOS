@@ -18,9 +18,74 @@
 #
 # It is also where the relay will stand: when the engine is a program of its own, db_ask will hand the statement
 # to it and wait for the answer - and the programs that call db_open and db_ask stay as they are.
-from basedisk import bd_open, bd_load, bd_save, bd_drop, bd_names
+from basedisk import bd_open, bd_load, bd_save, bd_drop, bd_names, bd_fresh
+from formats import json_read, json_write
 from sql import sql
 from tables import table_text, table_from
+
+
+# v3.1.76 - the engine as a program of its own (apps/Based.asmo) is asked with a text and answers with one:
+#   db_request(id, clock, text) -> the question          db_parse_request(t) -> [id, clock, text] or None
+#   db_reply(id, r, why) -> the answer (r None: refused) db_parse_reply(t) -> r, or the refusal as a ValueError
+# How the texts travel - the relay of the kernel, or two texts of the cabinet - is pyton/basehere.py.
+
+
+def _bs_cut(t):
+    # the first line, and the rest
+    i = 0
+    while i < len(t) and t[i] != "\n":
+        i = i + 1
+    if i >= len(t):
+        return [t, ""]
+    return [t[0:i], t[i + 1:]]
+
+
+def db_request(qid, clock, text):
+    c = ""
+    for n in clock:
+        if c != "":
+            c = c + " "
+        c = c + str(n)
+    return qid + "\n" + c + "\n" + text
+
+
+def db_parse_request(t):
+    a = _bs_cut(t)
+    b = _bs_cut(a[1])
+    if a[0] == "" or b[1] == "":
+        return None
+    clock = []
+    w = ""
+    for ch in b[0] + " ":
+        if ch == " ":
+            if w != "":
+                clock.append(int(w))
+            w = ""
+        else:
+            w = w + ch
+    if len(clock) != 6:
+        return None
+    return [a[0], clock, b[1]]
+
+
+def db_reply(qid, r, why):
+    if r is None:
+        return qid + "\nno\n" + why
+    return qid + "\nok\n" + json_write(r)
+
+
+def db_reply_id(t):
+    return _bs_cut(t)[0]
+
+
+def db_parse_reply(t):
+    a = _bs_cut(t)
+    b = _bs_cut(a[1])
+    if b[0] == "ok":
+        return json_read(b[1])
+    if b[0] == "no":
+        raise ValueError(b[1])
+    raise ValueError("the engine of the database gave no answer that can be read")
 
 
 def db_start(io, cab):
@@ -104,6 +169,13 @@ def _bs_fetch(s, name):
 
 def db_ask(s, text, clock=None):
     db = s["db"]
+    if s["place"] is not None and "" not in db:
+        if bd_fresh(s["place"]):        # another program has written: what is in hand is old
+            names = []
+            for name in db:
+                names.append(name)
+            for name in names:
+                db.pop(name)
     before = []
     for name in db:
         before.append(name)

@@ -44,3 +44,106 @@ def db_open():
 
 def db_now():
     return [int(system("year")), int(system("month")), int(system("day")), int(system("hour")), int(system("minute")), int(system("second"))]
+
+
+# ---- v3.1.76 (T119): the engine of the database as a program of its own (apps/Based.asmo), asked from afar.
+# Two roads, the owner's "both, we shall see which works better": how = 1 the relay of the kernel (relay_put,
+# relay_has, relay_take: a text handed over in memory), how = 2 two texts of the cabinet (`dbask`, `dbans`: it
+# works with nothing new in the kernel, and every question is two writes to the disk).
+#   f = db_far(how)             r = db_ask_far(f, text)        - for a program that asks
+#   e = db_engine_start()       db_engine(e) -> 0 nothing asked, 1 answered by the relay, 2 by the cabinet
+# While it waits a program gives its turn away with poll(): a key pressed meanwhile is not kept.
+
+
+def db_far(how):
+    t = ticks()
+    return {"how": how, "n": 0, "id": str(t - (t // 100000) * 100000)}
+
+
+def db_ask_far(f, text):
+    f["n"] = f["n"] + 1
+    qid = f["id"] + "." + str(f["n"])
+    req = db_request(qid, db_now(), text)
+    guard = 0
+    if f["how"] == 1:
+        while relay_has("dbask") != 0 and guard < 200000:      # another's question waits there still
+            poll()
+            guard = guard + 1
+        if relay_put("dbask", req) == 0:
+            raise ValueError("the relay did not take the question")
+    else:
+        save_text("dbask", req)
+    ans = ""
+    guard = 0
+    seen = -1
+    while ans == "" and guard < 4000000:
+        poll()
+        guard = guard + 1
+        if f["how"] == 1:
+            if relay_has("a" + qid) != 0:
+                ans = relay_take("a" + qid)
+        else:
+            now = cabinet_changes()
+            if now != seen:
+                seen = now
+                if meta_of("dbans", "type") == "text":
+                    t = load_text("dbans")
+                    if db_reply_id(t) == qid:
+                        ans = t
+    if ans == "":
+        raise ValueError("the engine of the database did not answer - is Based running?")
+    return db_parse_reply(ans)
+
+
+def db_engine_start():
+    e = {"s": db_open(), "last": "", "seen": cabinet_changes(), "relay": 0, "cab": 0, "said": "", "note": ""}
+    if meta_of("dbask", "type") == "text":      # a question left from before the start is not asked again
+        q = db_parse_request(load_text("dbask"))
+        if q is not None:
+            e["last"] = q[0]
+    return e
+
+
+def db_engine(e):
+    req = ""
+    how = 0
+    if relay_has("dbask") != 0:
+        req = relay_take("dbask")
+        how = 1
+    else:
+        now = cabinet_changes()
+        if now != e["seen"]:
+            e["seen"] = now
+            if meta_of("dbask", "type") == "text":
+                req = load_text("dbask")
+                how = 2
+    if how == 0:
+        return 0
+    q = db_parse_request(req)
+    if q is None:
+        return 0
+    if how == 2 and q[0] == e["last"]:
+        return 0
+    e["last"] = q[0]
+    r = None
+    why = ""
+    try:
+        r = db_ask(e["s"], q[2], q[1])
+    except ValueError as err:
+        why = str(err)
+    ans = db_reply(q[0], r, why)
+    if how == 1:
+        e["relay"] = e["relay"] + 1
+        if relay_put("a" + q[0], ans) == 0:
+            relay_put("a" + q[0], db_reply(q[0], None, "the answer is too long for the relay (64 KB): ask for fewer rows"))
+    else:
+        e["cab"] = e["cab"] + 1
+        save_text("dbans", ans)
+        e["seen"] = cabinet_changes()
+    e["said"] = q[2]
+    if r is None:
+        e["note"] = "ERROR: " + why
+    else:
+        e["note"] = r["note"]
+    return how
+

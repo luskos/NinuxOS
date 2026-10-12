@@ -8,6 +8,9 @@
 # tables that lie in the database's place. A statement may name several tables not fetched yet.
 # v3.1.75 - finding, fetching and writing the tables is pyton/based.py now (db_open, db_ask): what Base did for
 # itself any program can do with two calls. Base is the first program on it.
+# v3.1.76 - R: who answers the lines of SQL - Base itself, or the engine Based through the relay of the kernel,
+# or Based through two texts of the cabinet (R starts Based if it does not run). The owner: "both, we shall see
+# which works better".
 #
 # The first program on pyton/tables.py. A table is one text object of the cabinet; Base opens it by its
 # name, or makes it: type a name; if there is no such table, type the names of its columns, a space between.
@@ -21,9 +24,10 @@
 # cabinet at once - except between BEGIN and COMMIT, when nothing is written until COMMIT (and ROLLBACK
 # leaves the cabinet as it was). A table named in a statement is fetched from the cabinet by itself.
 
-from based import db_start, db_ask, db_where, db_text, db_put
-from basedisk import bd_open, bd_load, bd_save, bd_drop, bd_names, bd_used, bd_size
-from basehere import db_open, db_now
+from based import db_start, db_ask, db_where, db_text, db_put, db_request, db_parse_request, db_reply, db_reply_id, db_parse_reply
+from basedisk import bd_open, bd_load, bd_save, bd_drop, bd_names, bd_used, bd_size, bd_fresh
+from basehere import db_open, db_now, db_far, db_ask_far
+from formats import json_read, json_write
 from formats import csv_read, csv_write
 from notices import notify
 from sql import sql
@@ -43,6 +47,8 @@ NEW = []        # the values of the row being typed
 DB = []         # the database SQL works on: a dict of the tables fetched so far (a list of one)
 RES = []        # what the last SELECT gave: its columns, its rows
 PLACE = []      # the database, once it was opened (a list of one: what db_open gave)
+FAR = []        # the road to the engine Based, when it is the one that answers (a list of one)
+far = 0         # who answers a line of SQL: 0 Base itself, 1 Based through the relay, 2 Based through the cabinet
 sqlerr = ""
 sortcol = ""
 sortdown = 0
@@ -219,9 +225,25 @@ def _run_sql():
     ses = _sess()
     ses["db"] = db                      # the tables Base has in hand are the ones the statement works on
     try:
-        r = db_ask(ses, text, db_now())
+        if far == 0:
+            r = db_ask(ses, text, db_now())
+        else:
+            r = db_ask_far(FAR[0], text)
     except ValueError as err:
         sqlerr = str(err)
+    if far != 0:                        # the engine wrote, not Base: what Base has in hand is old
+        names = []
+        for nm in db:
+            names.append(nm)
+        for nm in names:
+            db.pop(nm)
+        if _place() is not None:
+            bd_fresh(_place())
+    if name not in db and _has(name) == 1:      # the table in hand, as it is now
+        try:
+            db[name] = table_from(_fetch(name))
+        except ValueError as err:
+            sqlerr = sqlerr + ""
     if r is None:
         note = "ERROR: " + sqlerr
         mode = 2
@@ -381,7 +403,7 @@ def _bar():
         if len(said) > room:            # what does not fit goes on in the next line
             text(wx + 20, wy + WH - 50, said[room:room * 2], 0xC9CEDE)
         else:
-            text(wx + 20, wy + WH - 50, "A add  E change  D delete  S sort  O another table  Q a line of SQL", 0x7A8794)
+            text(wx + 20, wy + WH - 50, "A add  E change  D delete  S sort  O other table  Q SQL  R who answers", 0x7A8794)
         text(wx + 20, wy + WH - 32, "arrows move   ESC closes", 0x7A8794)
 
 
@@ -402,6 +424,34 @@ def _resized():
         _see()
     _table()
     _bar()
+
+
+def _who():
+    global far, note
+    far = far + 1
+    if far > 2:
+        far = 0
+    while len(FAR) > 0:
+        FAR.pop()
+    if far == 0:
+        note = "Base answers the lines of SQL itself"
+        return 0
+    FAR.append(db_far(far))
+    running = 0
+    i = 0
+    while i < 8:
+        if _low(task_name(i)) == "based":
+            running = 1
+        i = i + 1
+    if running == 0:
+        me = task_focused()
+        spawn("based")
+        task_focus(me)
+    if far == 1:
+        note = "the engine Based answers, through the relay of the kernel"
+    else:
+        note = "the engine Based answers, through two texts of the cabinet"
+    return far
 
 
 def _see():
@@ -551,6 +601,8 @@ def _press(k):
             mode = 5
             line = ""
             note = ""
+        elif k == 114 or k == 82:       # R: who answers
+            _who()
     _see()
     _table()
     _bar()

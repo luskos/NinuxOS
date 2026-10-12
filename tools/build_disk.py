@@ -1037,7 +1037,7 @@ def main():
         if os.path.basename(path).startswith('lang') and not a.nothing_inside:
             later.append(path)
             continue
-        if os.path.splitext(os.path.basename(path))[0] in planned:
+        if os.path.splitext(os.path.basename(path))[0] in planned + ['based']:       # (v3.1.76: Based too - the top of the cabinet is full, and a program is found by its name wherever it lies)
             said, line = add_object(img, tables, open(path, 'rb').read(), os.path.splitext(os.path.basename(path))[0], kept)
             changed.append('added, in the drawer planned: ' + said)
             added.append(line)

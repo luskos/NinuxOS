@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.1.75 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.1.76 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -781,6 +781,31 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.1.76** **T119 made, both roads (the owner: "both (a) and (b) - we shall see which works better, then both may stay as an option").**
+**The relay of the kernel (b)**: a text left under a name in memory that is the system's own, taken by whoever asks
+for that name - `chan_service` in New.kasm (the programs function 0x1B put, 0x1C take / only ask), 8 texts at a
+time of 64 KB at most, the room taken once; 384 bytes of the kernel. PyTon: **`relay_put(name, text)`,
+`relay_has(name)`, `relay_take(name)`**. It is not the database's alone: any two running programs can speak so.
+**The engine as a program of its own: `Based`** (apps/Based.asmo): it keeps the tables it fetched in hand and
+answers statements of SQL that reach it by either road - the relay, or **(a) two texts of the cabinet** (`dbask`,
+`dbans`), which needs nothing of the kernel and costs two writes to the disk for every question. Its window counts
+the questions by each road and says the last one. **For a program**: `f = db_far(1 or 2)`, `r = db_ask_far(f,
+"select ...")` (pyton/basehere.py); the words of question and answer are pyton/based.py's (`db_request`,
+`db_reply` ...: an id, the clock, the statement; the answer as JSON, a refusal as PostgreSQL's message).
+**Base, R: who answers** - Base itself, Based through the relay, Based through the cabinet; R starts Based if it
+does not run. **Two programs may have the database's place open**: `bd_fresh` (pyton/basedisk.py) reads the list
+again before a save or a drop, and `db_ask` lets go of tables in hand that another has written since.
+*Proved*: the words of question and answer and `bd_fresh` under real Python and compiled (9 of 9); in QEMU
+(`q_v3_relay1.txt`, a writable 80 MB copy): Base starts Based, an INSERT ... RETURNING, a SELECT and a refused
+statement through the relay (Based counts 3), an UPDATE through the cabinet (1), then Base itself reads what the
+engine wrote - 3 rows, the sum right. *Found on the way*: two engines both answered a question left in the cabinet
+(an UPDATE done twice) - Based now closes if another runs. The top of the cabinet is full (63 places): Based lies
+in the drawer `planned` and is found by its name.
+*Not measured*: which road is faster - on the Y520, with a clock; in QEMU both answer within the script's waits.
+*Not made*: rights (who may open a channel to whom - today anyone may put and take under any name); a transaction
+is the engine's, shared by all who ask; an answer over 64 KB is refused by the relay; a key pressed while a program
+waits for an answer is lost; Based has no icon on the desk (it is started by Base's R, or `spawn`). *Not run*: on
+the Y520.
 - [ ] **v3.1.75** **The database as two calls for any program: db_open, db_ask (T108) - and what the relay still needs (T119).**
 What Base did for itself - find a table in the database's place or among the texts of the cabinet, fetch it when a
 statement first names it, write the tables after every statement that is not inside a transaction, free the place
@@ -2138,7 +2163,8 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.75):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.76):
+      58. Base: open a table, press R (Based starts; the line says "through the relay of the kernel"), Q and a statement - the window of Based counts it. R again: through the cabinet. R again: Base itself. Say which feels faster.
       57. Base behaves as before (it now asks the library). Nothing new to see; the gain is for programs to come.
       56. Base, Q: `select now(), current_date + 30`; `create sequence tickets start 100`, `create table log (ticket integer default nextval('tickets'), day date default current_date, what text)`, `insert into log (what) values ('first') returning *`.
       55. Base, Q: `create table cars (plate text, owner integer references owners)`, `insert into cars (plate, owner) values ('X', 99)` - refused; a DELETE in owners of a row a car points at - refused.

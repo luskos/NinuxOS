@@ -32,3 +32,4 @@ Webcam.asmo    webcam
 Ftp.asmo       ftp
 Vps.asmo       vps
 MarsCraft.asmo marscraft
+Based.asmo     based

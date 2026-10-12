@@ -97,3 +97,17 @@ bd_save(a, "t", old)
 DISK[0] = DISK[0][0:20]
 b = bd_open(IO)
 print("a torn list:", bd_load(b, "t") == old, b["serial"])
+
+# two programs have the place open: neither writes over the other's list
+from basedisk import bd_fresh
+while len(DISK) > 0:
+    for k in DISK:
+        DISK.pop(k)
+        break
+one = bd_open(IO)
+two = bd_open(IO)
+bd_save(one, "mine", "of the first")
+print("the second sees it only when it looks again:", sorted(bd_names(two)), bd_fresh(two), sorted(bd_names(two)), bd_fresh(two))
+bd_save(two, "yours", "of the second")
+bd_save(one, "third", "of the first again")
+print("both lists whole:", sorted(bd_names(bd_open(IO))), bd_load(one, "yours"), bd_drop(two, "mine"), sorted(bd_names(bd_open(IO))))

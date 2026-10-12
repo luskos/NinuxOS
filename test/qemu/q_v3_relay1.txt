@@ -1,0 +1,54 @@
+# q_v3_relay1.txt - v3.1.76 (T119): Base asks the engine Based - through the relay of the kernel, then through texts of the cabinet
+# (run with --write on an 80 MB copy)
+qemu -smp 2 -m 2G -cpu max
+waitlog [chain] the system started 90
+wait 6
+moveto 352 420
+click
+wait 6
+text people
+enter
+text name town age
+enter
+wait 1
+key q
+text insert into people (name, town, age) values ('Maria', 'Sofia', 34), ('Ivan', 'Plovdiv', 9)
+enter
+wait 2
+key r
+wait 6
+snap y1_01_based_started
+key q
+text insert into people (name, town, age) values ('Elena', null, 51) returning *
+enter
+wait 6
+snap y1_02_relay_insert
+key spc
+wait 1
+snap y1_03_table_after
+key q
+text select name, age from people where age > 10 order by 2 desc
+enter
+wait 6
+snap y1_04_relay_select
+key spc
+key q
+text select * from nothing
+enter
+wait 5
+snap y1_05_relay_error
+key r
+wait 2
+key q
+text update people set age = age + 1 returning name, age
+enter
+wait 8
+snap y1_06_cabinet_update
+key spc
+key r
+wait 2
+key q
+text select count(*), sum(age) from people
+enter
+wait 4
+snap y1_07_itself

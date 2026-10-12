@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.1.76** (12 October 2026)
+  - The relay between two running programs (relay_put / relay_has / relay_take, in the kernel) and the engine of the database as a program of its own, Based - asked through the relay or through texts of the cabinet. Base: R chooses who answers.
 - **v3.1.75** (12 October 2026)
   - The database for any program in two calls: `db_open()` and `db_ask(s, text, clock)` (pyton/based.py, pyton/basehere.py). Base runs on them. T119 written: what a relay between programs still needs.
 - **v3.1.74** (12 October 2026)

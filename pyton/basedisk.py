@@ -17,6 +17,8 @@
 #   d = bd_open([size, read, write])     None if this disk has no region
 #   bd_names(d)  bd_load(d, name) -> text or None  bd_save(d, name, text) -> True / False (no room)
 #   bd_drop(d, name)  bd_used(d) -> sectors taken, bd_size(d) -> sectors there are
+#   bd_fresh(d) -> True if another program has written since (v3.1.76): the list is read again - a save and a
+#   drop do it themselves, so two programs that have the place open do not write over each other's list
 #
 # The region: sectors 0 .. 15 the list, 16 .. 31 the list again, from 32 on the pieces.
 # The list is a text: "NXBASE1 serial", a line "name start room sectors" for each table, "END serial".
@@ -87,6 +89,21 @@ def bd_open(io):
     return d
 
 
+def bd_fresh(d):
+    # another program may have written since: the list read again - True if it was another
+    read = d["io"][1]
+    best = None
+    for at in [0, 16]:
+        c = _bd_parse(read(at, 16))
+        if c is not None and (best is None or c["serial"] > best["serial"]):
+            best = c
+    if best is None or best["serial"] == d["serial"]:
+        return False
+    d["serial"] = best["serial"]
+    d["tables"] = best["tables"]
+    return True
+
+
 def _bd_list(d):
     s = "NXBASE1 " + str(d["serial"]) + "\n"
     for name in d["tables"]:
@@ -143,6 +160,7 @@ def _bd_free(d, need):
 
 
 def bd_save(d, name, text):
+    bd_fresh(d)
     write = d["io"][2]
     need = (len(text) + 512) // 512
     room = _bd_room(need)
@@ -177,6 +195,7 @@ def bd_load(d, name):
 
 
 def bd_drop(d, name):
+    bd_fresh(d)
     if name not in d["tables"]:
         return False
     old = d["tables"].pop(name)

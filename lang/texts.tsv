@@ -195,8 +195,9 @@ c295a91d	apps/Base.asmo	1	yes	 of its
 53d27384	apps/Base.asmo	1	yes	 sectors are taken
 6961100a	apps/Base.asmo	1	yes	 where ...   insert into 
 4b44c73c	apps/Base.asmo	1	yes	) values 
-1f7c0896	apps/Base.asmo	1	yes	A add  E change  D delete  S sort  O another table  Q a line of SQL
+6e564ec8	apps/Base.asmo	1	yes	A add  E change  D delete  S sort  O other table  Q SQL  R who answers
 077fe9c5	apps/Base.asmo	6	maybe	Base
+a86656fa	apps/Base.asmo	1	yes	Base answers the lines of SQL itself
 d7e9916f	apps/Base.asmo	1	yes	Base keeps tables in the place of the disk that is the database's own.
 505037f8	apps/Base.asmo	1	yes	ERROR: `
 edf1fd2b	apps/Base.asmo	1	yes	Enter: carry it out   ESC: back
@@ -223,7 +224,15 @@ cfce06a2	apps/Base.asmo	1	yes	in the cabinet: this disk has no database place
 1509a742	apps/Base.asmo	2	yes	select * from 
 60ab1183	apps/Base.asmo	1	yes	still a text of the cabinet: it goes to the database's place when it is written
 2beabec4	apps/Base.asmo	1	yes	table `
+741bb4fc	apps/Base.asmo	1	yes	the engine Based answers, through the relay of the kernel
+f16a1876	apps/Base.asmo	1	yes	the engine Based answers, through two texts of the cabinet
 7e45756e	apps/Base.asmo	1	yes	the table `
+9560b20b	apps/Based.asmo	1	yes	(nothing asked yet)
+d8fd462b	apps/Based.asmo	5	maybe	Based
+b32e96d8	apps/Based.asmo	1	yes	ESC closes - then nobody answers
+e7cedb32	apps/Based.asmo	1	yes	The engine of the database. Programs ask it; it answers.
+3c7079f8	apps/Based.asmo	1	yes	through texts of the cabinet:    
+3953f3af	apps/Based.asmo	1	yes	through the relay of the kernel: 
 ae7a4a81	apps/Bible.asmo	5	maybe	Bible
 60685a05	apps/Bible.asmo	2	yes	Holy Bible - an ASMO program, just to be there.
 2aaf6424	apps/Bible.asmo	1	yes	Planned (T38 of the list): the program is not written yet.

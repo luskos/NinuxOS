@@ -195,8 +195,9 @@ c295a91d	 of its
 53d27384	 sectors are taken	
 6961100a	 where ...   insert into 	
 4b44c73c	) values 	
-1f7c0896	A add  E change  D delete  S sort  O another table  Q a line of SQL	
+6e564ec8	A add  E change  D delete  S sort  O other table  Q SQL  R who answers	
 077fe9c5	Base	
+a86656fa	Base answers the lines of SQL itself	
 d7e9916f	Base keeps tables in the place of the disk that is the database's own.	
 505037f8	ERROR: `	
 edf1fd2b	Enter: carry it out   ESC: back	
@@ -223,7 +224,15 @@ cfce06a2	in the cabinet: this disk has no database place
 1509a742	select * from 	
 60ab1183	still a text of the cabinet: it goes to the database's place when it is written	
 2beabec4	table `	
+741bb4fc	the engine Based answers, through the relay of the kernel	
+f16a1876	the engine Based answers, through two texts of the cabinet	
 7e45756e	the table `	
+9560b20b	(nothing asked yet)	
+d8fd462b	Based	
+b32e96d8	ESC closes - then nobody answers	
+e7cedb32	The engine of the database. Programs ask it; it answers.	
+3c7079f8	through texts of the cabinet:    	
+3953f3af	through the relay of the kernel: 	
 ae7a4a81	Bible	
 60685a05	Holy Bible - an ASMO program, just to be there.	
 2aaf6424	Planned (T38 of the list): the program is not written yet.	

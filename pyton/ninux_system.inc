@@ -908,6 +908,57 @@ ninux_shell_have:
         call [rax + 0x118]
         mov rax, [rel ninux_shell_room]
         ret
+sys_relay_put:                          ; (a name, a text): left under that name for another program -> its length + 1; 0: not taken (v3.1.76)
+        sub rsp, 24
+        mov [rsp], rdi
+        mov [rsp + 8], rsi
+        mov qword [rsp + 16], 0
+        mov edi, 0x1B
+ninux_relay_ask:
+        mov rsi, rsp
+        mov rax, [rel ninux_api]
+        call [rax + 0x118]
+        add rsp, 24
+        test rax, rax
+        jg ninux_relay_said
+        xor eax, eax
+ninux_relay_said:
+        ret
+sys_relay_has:                          ; (a name) -> the length + 1 of the text that waits under it; 0: none
+        sub rsp, 24
+        mov [rsp], rdi
+        mov [rsp + 8], rsp
+        mov qword [rsp + 16], 0
+        mov edi, 0x1C
+        jmp ninux_relay_ask
+sys_relay_take:                         ; (a name) -> the text that waited under it, taken ("" if none)
+        push rbx
+        push r12
+        push r13
+        mov rbx, rdi
+        call sys_relay_has
+        lea r12, [rax + 8]
+        mov rdi, r12
+        call rt_alloc
+        mov r13, rax
+        sub rsp, 32
+        mov [rsp], rbx
+        mov [rsp + 8], r13
+        mov [rsp + 16], r12
+        mov edi, 0x1C
+        mov rsi, rsp
+        mov rax, [rel ninux_api]
+        call [rax + 0x118]
+        add rsp, 32
+        test rax, rax
+        jg ninux_relay_taken
+        mov byte [r13], 0
+ninux_relay_taken:
+        mov rax, r13
+        pop r13
+        pop r12
+        pop rbx
+        ret
 sys_base_room:                          ; -> how many sectors the database's own place on the disk has; 0: this disk has none (v3.1.65)
         push rbx
         mov edi, 0x18
