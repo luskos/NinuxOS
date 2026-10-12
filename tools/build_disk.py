@@ -979,6 +979,7 @@ def main():
         said, line = add_object(img, tables, open(path, 'rb').read(), os.path.splitext(os.path.basename(path))[0])
         changed.append('added: ' + said)
         added.append(line)
+    places(img, tables, changed)                # v3.1.16: once more - what was just added may have a drawer to go to as well
     if a.unknown_program:                       # a program the Sentinel does not know (test/qemu/q_v3_guard.txt)
         code = compile_program(nasm, 'Stranger.asmo', 'stranger', os.path.join(WORK, 'stranger.asmo'))
         code = code[:0x48] + struct.pack('<I', 2) + code[0x4C:]      # as a program made inside the system says it is: by the user
