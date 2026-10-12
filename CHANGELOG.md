@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.1.37** (12 October 2026)
+  - `chips units`: eleven small things tried on the chip's units one by one - fractions, the root, 1/x, conversions, the lesser and the greater, compare and choose, a loop. `pyton/eu.py` has the instructions for them (F, MATH, SEL, CMP, WHILE). For the Y520; the step before `shapes` on the chip.
 - **v3.1.36** (12 October 2026)
   - `autotest`: runs the looking and measuring words one after another and keeps all they say as the object `report`; `tools/report.py` takes it out of a stick or an image. Seen on the Y520: `chips sixteen` right, 2.4 times a core (it was 4.4). T115 (television and radio from the air) written down.
 - **v3.1.35** (12 October 2026)

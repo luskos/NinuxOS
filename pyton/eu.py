@@ -8,8 +8,11 @@
 # No classes: a register is a tuple (file, number, part in bytes, vstride, width, hstride, type).
 
 MOV, NOT, AND, OR, XOR, SHR, SHL, SEND, ADD, MUL = 1, 4, 5, 6, 7, 8, 9, 49, 64, 65
+SEL, CMP, WHILE, MATH = 2, 16, 39, 56
 ARF, GRF, IMM = 0, 1, 3
-UD, D, UW = 0, 1, 2
+UD, D, UW, F = 0, 1, 2, 7               # F: a fraction of 32 bits
+EQUAL, NOT_EQUAL, GREATER, NOT_LESS, LESS, NOT_GREATER = 1, 2, 3, 4, 5, 6   # how two are compared (the flag's bits)
+INV, SQRT, RSQ = 1, 4, 5                # what `math` reckons: 1 / x, the root, 1 / the root
 EXEC = {1: 0, 2: 1, 4: 2, 8: 3, 16: 4}
 THREAD_SPAWNER, DATA_CACHE_1 = 7, 12
 UNTYPED_READ, UNTYPED_WRITE = 1, 9
@@ -36,8 +39,15 @@ def region(r):
     return r[2] | r[1] << 5 | r[5] << 16 | r[4] << 18 | r[3] << 21
 
 
-def inst(op, size, dst, a, b=None, all_places=True, service=0):
-    w0 = op | EXEC[size] << 21 | service << 24
+def fraction(v):                        # a fraction as a number in an instruction
+    import struct
+    return (IMM, struct.unpack('<I', struct.pack('<f', v))[0], 0, 0, 0, 0, F)
+
+
+def inst(op, size, dst, a, b=None, all_places=True, service=0, flagged=0):
+    # service: the one a message goes to; for cmp / sel / add it is how to compare, for math what to reckon
+    # (the same four bits). flagged = 1: done only at the places whose bit of the flag is set.
+    w0 = op | EXEC[size] << 21 | service << 24 | flagged << 16
     w1 = (4 if all_places else 0) | dst[0] << 3 | dst[6] << 5 | a[0] << 9 | a[6] << 11
     w1 |= (dst[2] | dst[1] << 5) << 16 | 1 << 29
     if a[0] == IMM:                     # a number as the only source lies in the last word
@@ -165,6 +175,75 @@ def kernel_circuit_16():
     return kernel_circuit(pieces=4, width=16)
 
 
+# What `chips units` tries, one after another, each written into its own row of sixteen numbers as soon as
+# it is reckoned (v3.1.37): if the units stop at one, the rows before it still say how far they came.
+TRY = [('a number written, sixteen wide', 0x11111111),
+       ('fractions: 1.5 * 2.5 + 0.25 = 4.0', 0x40800000),
+       ('the root of 9.0 = 3.0', 0x40400000),
+       ('1 / 4.0 = 0.25', 0x3e800000),
+       ('the number 7 made a fraction: 7.0', 0x40e00000),
+       ('the fraction 3.7 made a number: 3', 0x00000003),
+       ('the lesser of 2.0 and 5.0: 2.0', 0x40000000),
+       ('the greater of 2.0 and 5.0: 5.0', 0x40a00000),
+       ('compare, then choose by the flag', 0xaaaaaaaa),
+       ('a loop: 10 + 9 + ... + 1 = 55', 0x00000037),
+       ('the end reached after the loop', 0x444f4e45)]
+
+
+def kernel_try():
+    write = imm(surface_rw(UNTYPED_WRITE, 1, 4, 0, width=16), D)
+    k = places(16)
+    row = [0]
+
+    def out(reg, kind=UD):              # the sixteen numbers of a register into the next row
+        k.append(inst(ADD, 16, g(7), g(1), imm(64 * row[0])))
+        k.append(inst(MOV, 16, g(9, kind=kind), g(reg, kind=kind)))
+        k.append(inst(SEND, 16, null(), g(7), write, all_places=False, service=DATA_CACHE_1))
+        row[0] += 1
+
+    def f(n):
+        return g(n, kind=F)
+    k.append(inst(MOV, 16, g(20), imm(0x11111111)))
+    out(20)
+    k.append(inst(MOV, 16, f(22), fraction(1.5)))
+    k.append(inst(MUL, 16, f(24), f(22), fraction(2.5)))
+    k.append(inst(ADD, 16, f(26), f(24), fraction(0.25)))
+    out(26, F)
+    k.append(inst(MOV, 16, f(28), fraction(9.0)))
+    k.append(inst(MATH, 16, f(30), f(28), null(F), service=SQRT))
+    out(30, F)
+    k.append(inst(MATH, 16, f(32), f(26), null(F), service=INV))
+    out(32, F)
+    k.append(inst(MOV, 16, g(34), imm(7)))
+    k.append(inst(MOV, 16, f(36), g(34)))
+    out(36, F)
+    k.append(inst(MOV, 16, f(38), fraction(3.7)))
+    k.append(inst(MOV, 16, g(40), f(38)))
+    out(40)
+    k.append(inst(MOV, 16, f(42), fraction(2.0)))
+    k.append(inst(MOV, 16, f(44), fraction(5.0)))
+    k.append(inst(SEL, 16, f(46), f(42), f(44), service=LESS))
+    out(46, F)
+    k.append(inst(SEL, 16, f(48), f(42), f(44), service=NOT_LESS))
+    out(48, F)
+    k.append(inst(MOV, 16, g(50), imm(0xaaaaaaaa)))
+    k.append(inst(MOV, 16, g(52), imm(0x55555555)))
+    k.append(inst(CMP, 16, null(F), f(42), f(44), service=LESS))
+    k.append(inst(SEL, 16, g(54), g(50), g(52), flagged=1))
+    out(54)
+    k.append(inst(MOV, 16, g(56, kind=D), imm(0, D)))                   # the sum
+    k.append(inst(MOV, 16, g(58, kind=D), imm(10, D)))                  # the counter
+    do = len(k)
+    k.append(inst(ADD, 16, g(56, kind=D), g(56, kind=D), g(58, kind=D), all_places=False))
+    k.append(inst(ADD, 16, g(58, kind=D), g(58, kind=D), imm(-1, D), all_places=False, service=NOT_EQUAL))
+    k.append(inst(WHILE, 16, null(D), imm(16 * (do - len(k)), D), all_places=False, flagged=1))    # back, in bytes
+    out(56)
+    k.append(inst(MOV, 16, g(60), imm(0x444f4e45)))
+    out(60)
+    assert row[0] == len(TRY)
+    return k + end()
+
+
 def lines(k):
     return '\n'.join('        dd ' + ', '.join('0x%08x' % w for w in i) for i in k)
 
@@ -183,6 +262,6 @@ if __name__ == '__main__':
                 [0x00600007, 0x2100020c, 0x028d0080, 0x008d00c0], [0x0c600031, 0x20000240, 0x0e8d00e0, 0x04026e00]]
     assert kernel_xor()[8:16] == SEEN_XOR, 'the kernel of `chips xor` comes out otherwise'
     import sys
-    k = {'time': kernel_xor_many, 'circuit': kernel_circuit, 'sixteen': kernel_circuit_16}.get((sys.argv[1:] + [''])[0], kernel_xor)()
+    k = {'time': kernel_xor_many, 'circuit': kernel_circuit, 'sixteen': kernel_circuit_16, 'try': kernel_try}.get((sys.argv[1:] + [''])[0], kernel_xor)()
     print('; the kernels the Y520 carried out come out the same. The kernel asked for, %d instructions:' % len(k))
     print(lines(k))

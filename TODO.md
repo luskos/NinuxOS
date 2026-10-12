@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.1.36 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.1.37 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -741,6 +741,28 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.1.37** **The owner: "my priority is that the system gets acceleration" (autotest is not to be tried now). `chips units`: fractions, the root, comparing, choosing and a loop tried on the units - what work the chip can win at needs (T92).**
+*Where the measure stands, and what it says.* Gates over rows of memory: the chip 2.4 times slower than one core,
+and its time goes with the number of messages to the data port - that is work where memory is the whole cost, and
+the processor sits on the memory. **The chip is to win where much is reckoned for each number brought or
+written**: a picture made by rays (`shapes`: nothing read, a hundred and more operations a dot, one number
+written), fractions, matrices - sixteen at a time on 24 units. That needs instructions eu.py did not have.
+**Now in `pyton/eu.py`**: the kind F (a fraction of 32 bits) for registers and numbers (`fraction(1.5)`), `MATH`
+(the root, one divided by), `SEL` and `CMP` with a way of comparing (the lesser, the greater, a flag), an
+instruction done only where the flag is set (`flagged=1`), and `WHILE` - back while the flag says so: a loop.
+*Read first* (Mesa): brw_eu_defines.h (the numbers of the instructions, of the ways to compare, of what math
+reckons), brw_inst.h (how to compare lies where a message's service lies, bits 27:24; "only where the flag" in
+19:16; where the jump lies: the last 32 bits), brw_reg_type.c (a fraction is kind 7), brw_eu_emit.c (how the
+maker's driver writes WHILE, CMP, math). *Remembered, not read*: the jump is counted in bytes on this generation;
+math's unused second source is the "null" register; a fraction made a number is cut, not rounded. **`chips
+units`** (k_chips; the road of `chips memory`, a kernel of 76 instructions from `pyton/eu.py try`): eleven things,
+each reckoned sixteen wide and written into a row of its own *at once* - a number; 1.5 * 2.5 + 0.25; the root of 9;
+1 / 4; 7 made a fraction; 3.7 made a number; the lesser and the greater of 2 and 5; compare then choose by the flag;
+a loop that adds 10 + 9 + ... + 1; a mark after the loop. The word says of each what stands in its row, what was
+wanted, and "right" or "NOT RIGHT" - if the units stop at one, the rows before it still tell how far they came.
+*Tried here*: the build (both assemblers the same bytes); eu.py still gives the kernels the Y520 ran, byte for
+byte; the system starts in QEMU. *Not tried*: on the chip; the word's own loop that reads the rows. **Next, when
+these hold**: the rays of `shapes` as a kernel - the first thing the chip should do faster than the processor.
 - [ ] **v3.1.36** **`autotest`: the words run one after another, what they say kept as the object `report`; `tools/report.py` takes it out of the stick (T116, the owner's wish). Seen on the Y520: sixteen numbers at a time halve the chip's time. T115 written down.**
 **The owner's photograph of v3.1.35**: `chips sixteen` - right, 262144 of 262144; **2521 thousand ticks where eight
 at a time took 4673: 2.4 times the processor's time** (1048 thousand) instead of 4.4. So instructions and messages
@@ -1429,7 +1451,9 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.36):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.37):
+      29. *`chips units` on the Y520 (v3.1.37)*: photograph all of it - eleven lines, each ending "right" or "NOT RIGHT". If it
+stops or the last lines are missing, photograph what there is: the lines that did come say how far the units got.
       28. *`autotest` on the Y520, started from the stick (v3.1.36)*: type `autotest`, wait until it says "It is kept as the
 object `report`" (about half a minute; photograph only if it says it could NOT be kept). Then the stick into the
 other machine and, in an Administrator's console in NinuxOS_v3: `powershell Get-Disk` for the stick's number N,

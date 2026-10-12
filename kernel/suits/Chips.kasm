@@ -30,6 +30,13 @@ entry_00:                               ; r12 = what follows the word
         or al,0x20
         mov [rel chips_asked],al        ; 'w': `chips wake`
         mov byte [rel chips_wide],0x0
+        mov byte [rel chips_units],0x0
+        cmp al,'u'                      ; `chips units` (v3.1.37): the road of `chips memory`, another kernel
+        jne short chips_not_units
+        mov byte [rel chips_units],0x1
+        mov byte [rel chips_asked],'m'
+        mov al,'m'
+chips_not_units:
         cmp al,'s'                      ; `chips sixteen` (v3.1.35): `chips circuit` with sixteen numbers at once
         jne short chips_not_wide
         mov byte [rel chips_wide],0x1
@@ -331,6 +338,8 @@ chips_asked:
         db 0
 chips_wide:
         db 0
+chips_units:
+        db 0
 chips_says_far:
         db '  its registers lie where the system does not reach.', 10, 0
 chips_says_picture:
@@ -359,7 +368,8 @@ chips_says_how:
         db '   `chips xor` hands it a kernel that XORs two rows into a third, 128 threads;', 10
         db '   `chips time` does that on rows of 1 MB and sets its time beside the processor', 39, 's;', 10
         db '   `chips circuit` runs Vatman', 39, 's adder, made into the chip', 39, 's code from the circuit;', 10
-        db '   `chips sixteen` does the same with sixteen numbers at a time.)', 10, 0
+        db '   `chips sixteen` does the same with sixteen numbers at a time;', 10
+        db '   `chips units` tries fractions, the root, comparing and a loop on the units.)', 10, 0
 chips_says_asleep:
         db '  the render part was asked to wake and did not answer in half a second.', 10, 0
 chips_says_awake:
@@ -782,7 +792,7 @@ chips_kernel_not_t:
         jmp near chips_kernel_plain
 chips_kernel_not_x:
         cmp byte [rel chips_asked],'m'
-        jne short chips_kernel_plain
+        jne near chips_kernel_plain
         ; v3.1.29, `chips memory`: the kernel that writes. Its descriptor names a table of one surface
         ; (at 0x40 of our page 6); the table names the surface's state (at 0x80); the state says: a
         ; buffer of plain bytes, 4096 of them, at our page 7 (RENDER_SURFACE_STATE, as the maker's
@@ -798,6 +808,13 @@ chips_kernel_not_x:
         mov dword [rax+0x6088],0x001f007f
         mov dword [rax+0x609c],0x09770000
         mov dword [rax+0x60a0],CHIPS_AT+0x7000
+        cmp byte [rel chips_units],0x0
+        je short chips_kernel_plain
+        lea rdi,[rax+0x5000]            ; `chips units`: its kernel, sixteen wide
+        lea rsi,[rel chips_eu_u]
+        mov ecx,chips_eu_u_end - chips_eu_u
+        rep movsb
+        mov dword [rax+0x3000+chips_batch_groups-chips_batch-12],0x40000000
 chips_kernel_plain:
         mov esi,0xa278                  ; the render part woken
         mov edx,0x00010001
@@ -935,6 +952,11 @@ chips_kernel_said_t:
 chips_kernel_said_x:
         cmp byte [rel chips_asked],'m'
         jne near chips_kernel_off
+        cmp byte [rel chips_units],0x0
+        je short chips_kernel_m_say
+        call chips_u_say
+        jmp near chips_kernel_off
+chips_kernel_m_say:
         lea rdi,[rel chips_says_m_stands]
         call api_print
         mov rax,[rel chips_pages]
@@ -1193,6 +1215,57 @@ chips_t_rest:                           ; chips_i = how many are right, chips_tu
         mov rdi,[rel chips_yes]
 chips_t_said:
         jmp near api_print
+
+; v3.1.37, `chips units`: what the units can reckon beyond whole numbers and gates - fractions, the root,
+; one divided by, a number made a fraction and back, the lesser and the greater, a comparison and a choice
+; by its flag, and a loop (an instruction that goes back while the flag says so). Each is reckoned sixteen
+; wide and written into a row of its own in our eighth page at once; the word reads the rows and says of
+; each what stands there, what was wanted, and whether all sixteen are right. The kernel is pyton/eu.py try.
+; It is what a kernel that works hard for each number needs - the kind of work the chip is to win at.
+chips_u_say:
+        lea rdi,[rel chips_says_u]
+        call api_print
+        mov qword [rel chips_i],0x0
+chips_u_next:
+        mov rax,[rel chips_i]
+        lea rdi,[rax+rax*2]
+        shl rdi,4                       ; 48 bytes a name
+        lea rsi,[rel chips_u_names]
+        add rdi,rsi
+        call api_print
+        mov rax,[rel chips_i]
+        shl rax,6
+        add rax,[rel chips_pages]
+        mov edi,[rax+0x7000]
+        call print_hex
+        lea rdi,[rel chips_says_u_wanted]
+        call api_print
+        mov rax,[rel chips_i]
+        lea rsi,[rel chips_u_want]
+        mov edi,[rsi+rax*4]
+        call print_hex
+        mov rax,[rel chips_i]
+        lea rsi,[rel chips_u_want]
+        mov edx,[rsi+rax*4]
+        shl rax,6
+        add rax,[rel chips_pages]
+        xor ecx,ecx
+chips_u_look:
+        cmp [rax+rcx*4+0x7000],edx
+        jne short chips_u_bad
+        inc ecx
+        cmp ecx,16
+        jb short chips_u_look
+        lea rdi,[rel chips_says_u_right]
+        jmp short chips_u_said
+chips_u_bad:
+        lea rdi,[rel chips_says_u_bad]
+chips_u_said:
+        call api_print
+        inc qword [rel chips_i]
+        cmp qword [rel chips_i],11
+        jb near chips_u_next
+        retq
 
 chips_say_tenths:                       ; rax = tenths: said as N.N
         xor edx,edx
@@ -1854,6 +1927,127 @@ chips_eu_s:                             ; the kernel of `chips sixteen`, 87 inst
 chips_eu_s_end:
 chips_says_c_yes:
         db '  THE CIRCUIT RAN ON THE EXECUTION UNITS AND GAVE WHAT THE PROCESSOR GIVES.', 10, 0
+chips_eu_u:                             ; the kernel of `chips units`, 76 instructions, as pyton/eu.py try gives it:
+        dd 0x00000001, 0x2020060c, 0x00000000, 0x00000000
+        dd 0x00000001, 0x2024060c, 0x00000000, 0x00000004
+        dd 0x00000001, 0x2028060c, 0x00000000, 0x00000008
+        dd 0x00000001, 0x202c060c, 0x00000000, 0x0000000c
+        dd 0x00000001, 0x2030060c, 0x00000000, 0x00000010
+        dd 0x00000001, 0x2034060c, 0x00000000, 0x00000014
+        dd 0x00000001, 0x2038060c, 0x00000000, 0x00000018
+        dd 0x00000001, 0x203c060c, 0x00000000, 0x0000001c
+        dd 0x00000001, 0x2040060c, 0x00000000, 0x00000020
+        dd 0x00000001, 0x2044060c, 0x00000000, 0x00000024
+        dd 0x00000001, 0x2048060c, 0x00000000, 0x00000028
+        dd 0x00000001, 0x204c060c, 0x00000000, 0x0000002c
+        dd 0x00000001, 0x2050060c, 0x00000000, 0x00000030
+        dd 0x00000001, 0x2054060c, 0x00000000, 0x00000034
+        dd 0x00000001, 0x2058060c, 0x00000000, 0x00000038
+        dd 0x00000001, 0x205c060c, 0x00000000, 0x0000003c
+        dd 0x00800001, 0x2280060c, 0x00000000, 0x11111111
+        dd 0x00800040, 0x20e0020c, 0x068d0020, 0x00000000
+        dd 0x00800001, 0x2120020c, 0x008d0280, 0x00000000
+        dd 0x0c800031, 0x20000240, 0x0e8d00e0, 0x08025e00
+        dd 0x00800001, 0x22c03eec, 0x00000000, 0x3fc00000
+        dd 0x00800041, 0x23003aec, 0x3e8d02c0, 0x40200000
+        dd 0x00800040, 0x23403aec, 0x3e8d0300, 0x3e800000
+        dd 0x00800040, 0x20e0020c, 0x068d0020, 0x00000040
+        dd 0x00800001, 0x21203aec, 0x008d0340, 0x00000000
+        dd 0x0c800031, 0x20000240, 0x0e8d00e0, 0x08025e00
+        dd 0x00800001, 0x23803eec, 0x00000000, 0x41100000
+        dd 0x04800038, 0x23c03aec, 0x388d0380, 0x008d0000
+        dd 0x00800040, 0x20e0020c, 0x068d0020, 0x00000080
+        dd 0x00800001, 0x21203aec, 0x008d03c0, 0x00000000
+        dd 0x0c800031, 0x20000240, 0x0e8d00e0, 0x08025e00
+        dd 0x01800038, 0x24003aec, 0x388d0340, 0x008d0000
+        dd 0x00800040, 0x20e0020c, 0x068d0020, 0x000000c0
+        dd 0x00800001, 0x21203aec, 0x008d0400, 0x00000000
+        dd 0x0c800031, 0x20000240, 0x0e8d00e0, 0x08025e00
+        dd 0x00800001, 0x2440060c, 0x00000000, 0x00000007
+        dd 0x00800001, 0x248002ec, 0x008d0440, 0x00000000
+        dd 0x00800040, 0x20e0020c, 0x068d0020, 0x00000100
+        dd 0x00800001, 0x21203aec, 0x008d0480, 0x00000000
+        dd 0x0c800031, 0x20000240, 0x0e8d00e0, 0x08025e00
+        dd 0x00800001, 0x24c03eec, 0x00000000, 0x406ccccd
+        dd 0x00800001, 0x25003a0c, 0x008d04c0, 0x00000000
+        dd 0x00800040, 0x20e0020c, 0x068d0020, 0x00000140
+        dd 0x00800001, 0x2120020c, 0x008d0500, 0x00000000
+        dd 0x0c800031, 0x20000240, 0x0e8d00e0, 0x08025e00
+        dd 0x00800001, 0x25403eec, 0x00000000, 0x40000000
+        dd 0x00800001, 0x25803eec, 0x00000000, 0x40a00000
+        dd 0x05800002, 0x25c03aec, 0x3a8d0540, 0x008d0580
+        dd 0x00800040, 0x20e0020c, 0x068d0020, 0x00000180
+        dd 0x00800001, 0x21203aec, 0x008d05c0, 0x00000000
+        dd 0x0c800031, 0x20000240, 0x0e8d00e0, 0x08025e00
+        dd 0x04800002, 0x26003aec, 0x3a8d0540, 0x008d0580
+        dd 0x00800040, 0x20e0020c, 0x068d0020, 0x000001c0
+        dd 0x00800001, 0x21203aec, 0x008d0600, 0x00000000
+        dd 0x0c800031, 0x20000240, 0x0e8d00e0, 0x08025e00
+        dd 0x00800001, 0x2640060c, 0x00000000, 0xaaaaaaaa
+        dd 0x00800001, 0x2680060c, 0x00000000, 0x55555555
+        dd 0x05800010, 0x20003ae4, 0x3a8d0540, 0x008d0580
+        dd 0x00810002, 0x26c0020c, 0x028d0640, 0x008d0680
+        dd 0x00800040, 0x20e0020c, 0x068d0020, 0x00000200
+        dd 0x00800001, 0x2120020c, 0x008d06c0, 0x00000000
+        dd 0x0c800031, 0x20000240, 0x0e8d00e0, 0x08025e00
+        dd 0x00800001, 0x27000e2c, 0x00000000, 0x00000000
+        dd 0x00800001, 0x27400e2c, 0x00000000, 0x0000000a
+        dd 0x00800040, 0x27000a28, 0x0a8d0700, 0x008d0740
+        dd 0x02800040, 0x27400a28, 0x0e8d0740, 0xffffffff
+        dd 0x00810027, 0x20000e20, 0x00000000, 0xffffffe0
+        dd 0x00800040, 0x20e0020c, 0x068d0020, 0x00000240
+        dd 0x00800001, 0x2120020c, 0x008d0700, 0x00000000
+        dd 0x0c800031, 0x20000240, 0x0e8d00e0, 0x08025e00
+        dd 0x00800001, 0x2780060c, 0x00000000, 0x444f4e45
+        dd 0x00800040, 0x20e0020c, 0x068d0020, 0x00000280
+        dd 0x00800001, 0x2120020c, 0x008d0780, 0x00000000
+        dd 0x0c800031, 0x20000240, 0x0e8d00e0, 0x08025e00
+        dd 0x00600001, 0x2fe0020c, 0x008d0000, 0x00000000
+        dd 0x07600031, 0x20001244, 0x0e8d0fe0, 0x82000010
+chips_eu_u_end:
+chips_u_want:
+        dd 0x11111111
+        dd 0x40800000
+        dd 0x40400000
+        dd 0x3e800000
+        dd 0x40e00000
+        dd 0x00000003
+        dd 0x40000000
+        dd 0x40a00000
+        dd 0xaaaaaaaa
+        dd 0x00000037
+        dd 0x444f4e45
+chips_u_names:                          ; 48 bytes each
+        db '    a number written, sixteen wide:     ', 0
+        times 7 db 0
+        db '    fractions: 1.5 * 2.5 + 0.25 = 4.0:  ', 0
+        times 7 db 0
+        db '    the root of 9.0 = 3.0:              ', 0
+        times 7 db 0
+        db '    1 / 4.0 = 0.25:                     ', 0
+        times 7 db 0
+        db '    the number 7 made a fraction: 7.0:  ', 0
+        times 7 db 0
+        db '    the fraction 3.7 made a number: 3:  ', 0
+        times 7 db 0
+        db '    the lesser of 2.0 and 5.0: 2.0:     ', 0
+        times 7 db 0
+        db '    the greater of 2.0 and 5.0: 5.0:    ', 0
+        times 7 db 0
+        db '    compare, then choose by the flag:   ', 0
+        times 7 db 0
+        db '    a loop: 10 + 9 + ... + 1 = 55:      ', 0
+        times 7 db 0
+        db '    the end reached after the loop:     ', 0
+        times 7 db 0
+chips_says_u:
+        db '  What the units reckon, each tried by itself, sixteen at once (what stands in its row, what was wanted):', 10, 0
+chips_says_u_wanted:
+        db ', wanted ', 0
+chips_says_u_right:
+        db ' - right', 10, 0
+chips_says_u_bad:
+        db ' - NOT RIGHT', 10, 0
 chips_m_want:
         db 'The units of the chip wrote this'
 chips_says_m_stands:

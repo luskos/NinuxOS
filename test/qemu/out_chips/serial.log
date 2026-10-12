@@ -1,5 +1,5 @@
 
-[ninux] NinuxOS v3.1.34 kernel started
+[ninux] NinuxOS v3.1.36 kernel started
 [ninux] relocated desktop: 10 places
 [ninux] relocated net: 105 places
 [ninux] relocated studio: 40 places
@@ -13,7 +13,7 @@
 [ninux] relocated search: 21 places
 [ninux] relocated projector: 21 places
 [ninux] relocated widgets: 26 places
-[ext] core 61968 bytes, extension 180056 bytes: SHA-256 ok
+[ext] core 61968 bytes, extension 180120 bytes: SHA-256 ok
 [pci] 6 functions on the bus
 [acpi] power-off ready (FADT + \_S5_)
 [store] boot disk found: cabinet is writable in maintenance mode
