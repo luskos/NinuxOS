@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.1.70** (12 October 2026)
+  - SQL: a SELECT inside a statement may look at the row outside it (correlated sub-queries: scalar, EXISTS, IN; in SELECT, UPDATE, DELETE). The same under real Python and compiled.
 - **v3.1.69** (12 October 2026)
   - Base: `copy NAME to OBJECT` / `copy NAME from OBJECT` (CSV in a text of the cabinet); the first screen names the tables of the database; a statement may name several tables not fetched yet.
 - **v3.1.68** (12 October 2026)

@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.1.69 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.1.70 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -781,6 +781,15 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.1.70** **The database: a SELECT that looks at the row outside it (T108).**
+`pyton/sql.py`: the "correlated" sub-query - `where pay = (select max(pay) from staff where dept = s.dept)`,
+`(select count(*) from staff where dept = depts.name)` in the list of a SELECT, `[NOT] EXISTS (select ... where
+x = outer.y)`, `x [NOT] IN (select ... where ... outer.y)`, also in the WHERE of UPDATE and DELETE, and one inside
+another. How: an inner SELECT is still carried out once, when read; only if it names a column it has not is it
+kept as it stands and carried out anew for every row outside it, which it then sees (a name the inner tables have
+is theirs first, as in PostgreSQL). *Proved*: the example, 240 statements, the same under real Python and compiled
+(8 of 8). *Not made*: it is asked anew for every row, with no index of its own - slow over large tables; in UPDATE
+and DELETE the outer column is named plainly, not as table.column. *Not run*: in Base, in QEMU or on the Y520.
 - [ ] **v3.1.69** **Base: COPY to and from CSV, the tables named on the first screen (T108, T14).**
 Base, Q: **`copy NAME to OBJECT`** writes a table or a view as CSV into a text of the cabinet (the first line: the
 names of the columns); **`copy NAME from OBJECT`** adds the rows of such a text to a table (a column `id` is left
@@ -2049,7 +2058,7 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.69):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.70):
       53. Base, Q: `copy people to peoplecsv` (then look at the text peoplecsv), `create table guests (name text, town text, age integer)`, `copy guests from peoplecsv`.
       52. Base: a double click on its bar makes it whole (more rows, wider columns); another puts it back.
       51. Base, Q: `create view grown as select upper(name) as who, age from people where age between 18 and 99`, then `select * from grown order by 2`; restart and ask again.

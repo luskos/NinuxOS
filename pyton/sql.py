@@ -50,7 +50,10 @@
 # v3.1.67: CREATE VIEW name AS SELECT ..., DROP VIEW (a view is a table of one row, the text of its SELECT,
 #   marked "view"; a SELECT that names it carries that SELECT out; INSERT, UPDATE, DELETE and the rest refuse it);
 #   INSERT ... SELECT; SELECT with no FROM; ORDER BY 2 (a column of the answer by its place).
-# Not yet (each is a step of its own): correlated sub-queries, indexes for < and >, indexes of
+# v3.1.70: a SELECT inside a statement may look at the row outside it ("correlated"): one that names a column it
+#   has not is not carried out when read, but anew for every row of the statement it stands in (the node "sub";
+#   the outer row and its source ride in p[3] and become src["outer"], where a column not found is looked for).
+# Not yet (each is a step of its own): indexes for < and >, indexes of
 # several columns. ORDER BY and LIMIT after a UNION belong to its last SELECT here, to the whole in PostgreSQL.
 # The file is plain PyTon and plain Python: pyton/test.py runs examples/sql_example.py by both.
 
@@ -360,6 +363,49 @@ def _sq_case(p):
     return e
 
 
+def _sq_sub(p):
+    # a SELECT in brackets, the word SELECT taken: [its answer, 0] - or, if it names a column it has not (one of
+    # the statement it stands in), [None, where it begins]: it is then carried out anew for every row outside it
+    start = p[1]
+    msg = ""
+    r = None
+    try:
+        r = _sq_select(p[2], p, False)
+    except ValueError as err:
+        msg = str(err)
+    if r is not None:
+        return [r, 0]
+    a = 'column "'
+    b = '" does not exist'
+    if not (len(msg) > len(a) + len(b) and msg[0:len(a)] == a and msg[len(msg) - len(b):] == b):
+        raise ValueError(msg)
+    depth = 0
+    i = start
+    while True:
+        tk = p[0][i]
+        if tk[0] == "e":
+            raise ValueError(msg)
+        if tk[0] == "p" and tk[1] == "(":
+            depth = depth + 1
+        if tk[0] == "p" and tk[1] == ")":
+            if depth == 0:
+                break
+            depth = depth - 1
+        i = i + 1
+    p[1] = i
+    return [None, start]
+
+
+def _sq_one(r):
+    if len(r["columns"]) != 1:
+        raise ValueError("subquery must return only one column")
+    if len(r["rows"]) > 1:
+        raise ValueError("more than one row returned by a subquery used as an expression")
+    if len(r["rows"]) == 0:
+        return None
+    return r["rows"][0][0]
+
+
 def _sq_primary(p):
     t = p[0][p[1]]
     if t[0] == "n" or t[0] == "s":
@@ -367,15 +413,11 @@ def _sq_primary(p):
         return ["v", t[1]]
     if _sq_take(p, "p", "("):
         if _sq_take(p, "w", "select"):  # a SELECT as one value
-            r = _sq_select(p[2], p, False)
+            got = _sq_sub(p)
             _sq_need(p, "p", ")")
-            if len(r["columns"]) != 1:
-                raise ValueError("subquery must return only one column")
-            if len(r["rows"]) > 1:
-                raise ValueError("more than one row returned by a subquery used as an expression")
-            if len(r["rows"]) == 0:
-                return ["v", None]
-            return ["v", r["rows"][0][0]]
+            if got[0] is None:
+                return ["sub", ["v", "one"], ["v", p[0]], ["v", got[1]], ["v", p[2]]]
+            return ["v", _sq_one(got[0])]
         e = _sq_or(p)
         _sq_need(p, "p", ")")
         return e
@@ -391,9 +433,11 @@ def _sq_primary(p):
             return ["v", False]
         if t[1] == "exists" and _sq_take(p, "p", "("):
             _sq_need(p, "w", "select")
-            r = _sq_select(p[2], p, False)
+            got = _sq_sub(p)
             _sq_need(p, "p", ")")
-            return ["v", len(r["rows"]) > 0]
+            if got[0] is None:
+                return ["sub", ["v", "exists"], ["v", p[0]], ["v", got[1]], ["v", p[2]]]
+            return ["v", len(got[0]["rows"]) > 0]
         if (t[1] == "count" or t[1] == "sum" or t[1] == "avg" or t[1] == "min" or t[1] == "max") and _sq_take(p, "p", "("):
             if t[1] == "count" and _sq_take(p, "p", "*"):
                 _sq_need(p, "p", ")")
@@ -477,19 +521,26 @@ def _sq_compare(p):
     if _sq_take(p, "w", "in"):
         _sq_need(p, "p", "(")
         vals = []
+        later = None
         if _sq_take(p, "w", "select"):
-            r = _sq_select(p[2], p, False)
-            if len(r["columns"]) != 1:
-                raise ValueError("subquery has too many columns")
-            for line in r["rows"]:
-                vals.append(line[0])
+            got = _sq_sub(p)
+            if got[0] is None:
+                later = ["sub", ["v", "list"], ["v", p[0]], ["v", got[1]], ["v", p[2]]]
+            else:
+                r = got[0]
+                if len(r["columns"]) != 1:
+                    raise ValueError("subquery has too many columns")
+                for line in r["rows"]:
+                    vals.append(line[0])
         else:
             while True:
                 vals.append(_sq_value(_sq_or(p), {}, {"columns": []}))
                 if not _sq_take(p, "p", ","):
                     break
         _sq_need(p, "p", ")")
-        e = ["in", e, ["v", vals]]
+        if later is None:
+            later = ["v", vals]
+        e = ["in", e, later]
         if no:
             e = ["not", e]
     return e
@@ -542,8 +593,22 @@ def _sq_value(e, row, t):
         if "amb" in t and e[1] in t["amb"]:
             raise ValueError('column reference "' + e[1] + '" is ambiguous')
         if e[1] not in t["columns"]:
+            if "outer" in t:            # a SELECT inside another: the row of the one outside is looked at
+                return _sq_value(e, t["outer"][0], t["outer"][1])
             raise ValueError('column "' + e[1] + '" does not exist')
         return row[e[1]]
+    if k == "sub":                      # a SELECT that looks at this row: carried out for it
+        r = _sq_select(e[4][1], [e[2][1], e[3][1], e[4][1], [row, t]], False)
+        if e[1][1] == "one":
+            return _sq_one(r)
+        if e[1][1] == "exists":
+            return len(r["rows"]) > 0
+        if len(r["columns"]) != 1:
+            raise ValueError("subquery has too many columns")
+        vals = []
+        for line in r["rows"]:
+            vals.append(line[0])
+        return vals
     if k == "agg":
         raise ValueError("aggregate functions are not allowed here")
     if k == "in":                       # found: true; not found: false - or "not known" if a NULL was among them
@@ -551,7 +616,7 @@ def _sq_value(e, row, t):
         if a is None:
             return None
         unknown = False
-        for v in e[2][1]:
+        for v in _sq_value(e[2], row, t):
             if v is None:
                 unknown = True
             elif isinstance(v, str) == isinstance(a, str) and v == a:
@@ -1062,6 +1127,8 @@ def _sq_select(db, p, explain):
         if not _sq_take(p, "p", ","):
             break
     src = {"columns": [], "plain": [], "amb": [], "out": [], "plan": []}
+    if len(p) > 3:
+        src["outer"] = p[3]
     rows = [{}]                         # no FROM: one row of nothing (select 1 + 1)
     more = False
     if _sq_take(p, "w", "from"):
