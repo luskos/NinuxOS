@@ -1,4 +1,4 @@
-% NinuxOS_Architecture.tex - the system and the files of the project, as of v3.1.07.
+% NinuxOS_Architecture.tex - the system and the files of the project, as of v3.1.08.
 % Written anew on 10 October 2026 from the running system and its disk image; the old
 % document was lost with the disk.   pdflatex NinuxOS_Architecture.tex  (twice, for the contents)
 \documentclass[11pt,a4paper]{article}
@@ -16,7 +16,7 @@
 \setlist{itemsep=2pt,topsep=4pt}
 
 \title{NinuxOS\\[4pt]\large Architecture of the system and of the project\\[2pt]
-\normalsize project version 3.1.07 \quad (the system on the disk: the v2.9.59 kernel)}
+\normalsize project version 3.1.08 \quad (the system on the disk: the v2.9.59 kernel)}
 \author{}
 \date{10 October 2026}
 
@@ -1318,6 +1318,9 @@ greatest sizes, \texttt{d\_6e058} ``is on'') have a seventh line: \texttt{k\_wor
 of the shell: \cmd{work} (entry 0) and \cmd{chips} (entry 1). \cmd{chips} reads the registers of
 an Intel graphics chip of the ninth generation through its first address (\texttt{pci\_bar});
 \cmd{chips wake} writes \texttt{0xA278} to wake the render part and reads its ring.
+Since v3.1.08 entry 2 is \cmd{vatman}: \texttt{vat\_make} reads a circuit through and writes machine code for it
+(three instructions an element, the circuit's place in \texttt{rbx}, the ticks in \texttt{r12}); the word times the
+circuit driven and as code, and rows of memory worked 64, 128 and 256 bits at a time.
 
 \section{What is not known yet}\label{sec:open}
 

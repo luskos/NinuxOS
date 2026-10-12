@@ -3,7 +3,7 @@
 Made by `python test/asm/run_asm.py`: every source assembled by pyton/asm.py and by NASM, the images compared
 byte for byte.
 
-**56 sources the same as NASM's, 0 different or refused, 1 NASM does not take either.** pyton/asm.py took 12.5 s for all of them, NASM 11.2 s.
+**56 sources the same as NASM's, 0 different or refused, 1 NASM does not take either.** pyton/asm.py took 12.5 s for all of them, NASM 11.1 s.
 
 - the boot sector, `boot/Boot.kasm`: the same 512 bytes
 - the kernel, `kernel/Kernel.kasm`: the same 239576 bytes
