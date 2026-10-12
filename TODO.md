@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.1.66 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.1.67 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -781,6 +781,17 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.1.67** **The database: views, INSERT ... SELECT, SELECT with no FROM, ORDER BY a place (T108).**
+`pyton/sql.py`: **CREATE VIEW** name AS SELECT ..., **DROP VIEW** - a view is kept as a table of one row, the text of
+its SELECT, marked "view" (`pyton/tables.py` keeps the mark in the table's first line), so it lies in the
+database's place like any table and is found after a start; a SELECT that names it carries its SELECT out; INSERT,
+UPDATE, DELETE, TRUNCATE, ALTER, DROP TABLE and CREATE INDEX refuse it ("x" is not a table). **INSERT ... SELECT**.
+**SELECT with no FROM** (select 1 + 1). **ORDER BY 2** - by a column of the answer, by its place. *Proved*: the
+example, 218 statements, the same under real Python and compiled (8 of 8). In QEMU, Base on a writable 80 MB copy
+(`q_v3_baseview1.txt`, then `q_v3_baseview2.txt`): a view made over a table, read with CASE and BETWEEN, and **read
+again after a new start**. *Not made*: a view is worked out anew every time it is read; INSERT with no list of
+columns counts the columns after `id`, so `insert into t select *` from a like table gives one value too many;
+sequences, COPY, MERGE, dates, correlated sub-queries. *Not run*: on the Y520.
 - [ ] **v3.1.66** **The database: CASE, BETWEEN, functions, TRUNCATE, savepoints (T108).**
 `pyton/sql.py`: **CASE** [x] WHEN ... THEN ... [ELSE ...] END (also inside sum(), GROUP BY, WHERE); **[NOT] BETWEEN**
 a AND b; **NOT LIKE**, **ILIKE**; **29 functions** - upper lower length char_length substr substring trim btrim
@@ -2022,7 +2033,8 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.66):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.67):
+      51. Base, Q: `create view grown as select upper(name) as who, age from people where age between 18 and 99`, then `select * from grown order by 2`; restart and ask again.
       50. Base: open a table (or make one), change something, restart, open it again: the line under the table says "in the database's place: N of its 32768 sectors are taken". Q: `select a.x, b.y from a, b` works now.
       49. *Base, an index (v3.1.63)*: with the tables `folk` and `towns` of before, Q: explain select folk.name, towns.land from
 folk join towns on folk.town = towns.name - "Seq Scan" twice; then Q: create unique index on towns (name) - and the

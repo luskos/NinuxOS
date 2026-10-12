@@ -213,6 +213,8 @@ def table_text(t):
     s = "table " + str(t["next"])
     if "strict" in t and t["strict"]:
         s = s + " strict"
+    if "view" in t and t["view"]:       # v3.1.67: a view of sql.py - its one row is the text of its SELECT
+        s = s + " view"
     if "indexes" in t:                  # v3.1.63: its indexes - "ix:name:column:u" (u: unique, n: not)
         for ix in t["indexes"]:
             s = s + " ix:" + ix[0] + ":" + ix[1]
@@ -263,15 +265,20 @@ def table_from(text):
         kinds[parts[0]] = kind
     kinds["id"] = "serial"
     strict = False
+    view = False
     indexes = []
     for w in first[2:]:
         if w == "strict":
             strict = True
+        elif w == "view":
+            view = True
         elif w[0:3] == "ix:":
             parts = _tb_split(w, ":")
             if len(parts) == 4:
                 indexes.append([parts[1], parts[2], parts[3] == "u"])
     t = {"columns": cols, "rows": [], "next": int(first[1]), "kinds": kinds, "strict": strict, "notnull": notnull, "indexes": indexes}
+    if view:
+        t["view"] = True
     n = 1
     while n < len(lines):
         if len(lines[n]) > 0:

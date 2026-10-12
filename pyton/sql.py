@@ -47,7 +47,10 @@
 #   concat abs sign mod floor ceil ceiling round trunc coalesce nullif greatest least; TRUNCATE [TABLE] a, b;
 #   SAVEPOINT name, ROLLBACK TO [SAVEPOINT] name, RELEASE [SAVEPOINT] name (the savepoints are a list under ""
 #   inside the transaction's copy).
-# Not yet (each is a step of its own): correlated sub-queries, views, indexes for < and >, indexes of
+# v3.1.67: CREATE VIEW name AS SELECT ..., DROP VIEW (a view is a table of one row, the text of its SELECT,
+#   marked "view"; a SELECT that names it carries that SELECT out; INSERT, UPDATE, DELETE and the rest refuse it);
+#   INSERT ... SELECT; SELECT with no FROM; ORDER BY 2 (a column of the answer by its place).
+# Not yet (each is a step of its own): correlated sub-queries, indexes for < and >, indexes of
 # several columns. ORDER BY and LIMIT after a UNION belong to its last SELECT here, to the whole in PostgreSQL.
 # The file is plain PyTon and plain Python: pyton/test.py runs examples/sql_example.py by both.
 
@@ -825,6 +828,8 @@ def _sq_copy(db):
                 n["kinds"] = t["kinds"]
             if "strict" in t:
                 n["strict"] = t["strict"]
+            if "view" in t:
+                n["view"] = t["view"]
             if "notnull" in t:
                 n["notnull"] = t["notnull"]
             if "indexes" in t:
@@ -839,6 +844,13 @@ def _sq_table(db, name):
     if name not in db:
         raise ValueError('relation "' + name + '" does not exist')
     return db[name]
+
+
+def _sq_real(db, name):
+    t = _sq_table(db, name)
+    if "view" in t and t["view"]:
+        raise ValueError('"' + name + '" is not a table')
+    return t
 
 
 def _sq_where(p):
@@ -944,6 +956,16 @@ def _sq_source_add(db, p, src, rows, left, cond_at):
     # one more table into the source: its columns known as alias.column, and plainly where no other has the name
     name = _sq_name(p)
     t = _sq_table(db, name)
+    if "view" in t and t["view"]:       # a view: its SELECT is carried out, and what it gives is the table
+        r = _sq_select(db, [_sq_tokens(t["rows"][0]["query"]), 1, db], False)
+        t = {"columns": r["columns"], "rows": [], "next": 1}
+        for line in r["rows"]:
+            row = {}
+            i = 0
+            while i < len(line):
+                row[r["columns"][i]] = line[i]
+                i = i + 1
+            t["rows"].append(row)
     alias = name
     if _sq_take(p, "w", "as"):
         alias = _sq_name(p)
@@ -1039,10 +1061,13 @@ def _sq_select(db, p, explain):
         names.append(label)
         if not _sq_take(p, "p", ","):
             break
-    _sq_need(p, "w", "from")
     src = {"columns": [], "plain": [], "amb": [], "out": [], "plan": []}
-    rows = _sq_source_add(db, p, src, [{}], False, 0)
-    while True:
+    rows = [{}]                         # no FROM: one row of nothing (select 1 + 1)
+    more = False
+    if _sq_take(p, "w", "from"):
+        rows = _sq_source_add(db, p, src, [{}], False, 0)
+        more = True
+    while more:
         left = False
         how = 1
         if _sq_take(p, "w", "left"):
@@ -1093,7 +1118,12 @@ def _sq_select(db, p, explain):
     if _sq_take(p, "w", "order"):
         _sq_need(p, "w", "by")
         while True:
-            order.append(_sq_or(p))
+            e = _sq_or(p)
+            if e[0] == "v" and isinstance(e[1], int) and e[1] is not True and e[1] is not False:
+                if e[1] < 1 or e[1] > len(exprs):       # ORDER BY 2: by the second column of the answer
+                    raise ValueError("ORDER BY position " + str(e[1]) + " is not in select list")
+                e = exprs[e[1] - 1]
+            order.append(e)
             down = _sq_take(p, "w", "desc")
             if not down:
                 _sq_take(p, "w", "asc")
@@ -1248,7 +1278,7 @@ def sql(db, text):
             iname = _sq_name(p)
         _sq_need(p, "w", "on")
         tname = _sq_name(p)
-        t = _sq_table(db, tname)
+        t = _sq_real(db, tname)
         _sq_need(p, "p", "(")
         c = _sq_name(p)
         if c not in t["columns"]:
@@ -1284,6 +1314,36 @@ def sql(db, text):
         if not done:
             raise ValueError('index "' + iname + '" does not exist')
         out["note"] = "DROP INDEX"
+    elif what == "create" and _sq_is(p, "w", "view"):
+        # a view is kept as a table of one row - the text of its SELECT - marked "view"
+        p[1] = p[1] + 1
+        name = _sq_name(p)
+        if name in db:
+            raise ValueError('relation "' + name + '" already exists')
+        _sq_need(p, "w", "as")
+        _sq_need(p, "w", "select")
+        low = _sq_lower(text)
+        at = -1
+        i = 0
+        while i + 6 <= len(low) and at < 0:
+            if low[i:i + 6] == "select" and i > 0 and low[i - 1] in " \t\n" and (i + 6 == len(low) or low[i + 6] in " \t\n*(-'"):
+                at = i
+            i = i + 1
+        if at < 0:
+            _sq_near(p)
+        query = text[at:]
+        _sq_select(db, [_sq_tokens(query), 1, db], False)       # it has to be a SELECT that can be carried out
+        db[name] = {"columns": ["id", "query"], "rows": [{"id": 1, "query": query}], "next": 2, "view": True}
+        p[1] = len(p[0]) - 1            # (the rest of the statement was the SELECT)
+        out["note"] = "CREATE VIEW"
+    elif what == "drop" and _sq_is(p, "w", "view"):
+        p[1] = p[1] + 1
+        name = _sq_name(p)
+        t = _sq_table(db, name)
+        if "view" not in t or not t["view"]:
+            raise ValueError('"' + name + '" is not a view')
+        db.pop(name)
+        out["note"] = "DROP VIEW"
     elif what == "create":
         _sq_need(p, "w", "table")
         name = _sq_name(p)
@@ -1386,7 +1446,7 @@ def sql(db, text):
     elif what == "truncate":
         _sq_take(p, "w", "table")
         while True:
-            t = _sq_table(db, _sq_name(p))
+            t = _sq_real(db, _sq_name(p))
             t["rows"] = []
             t["ix"] = {}
             if not _sq_take(p, "p", ","):
@@ -1409,12 +1469,12 @@ def sql(db, text):
     elif what == "drop":
         _sq_need(p, "w", "table")
         name = _sq_name(p)
-        _sq_table(db, name)
+        _sq_real(db, name)
         db.pop(name)
         out["note"] = "DROP TABLE"
     elif what == "insert":
         _sq_need(p, "w", "into")
-        t = _sq_table(db, _sq_name(p))
+        t = _sq_real(db, _sq_name(p))
         cols = []
         if _sq_take(p, "p", "("):
             while True:
@@ -1427,18 +1487,30 @@ def sql(db, text):
             _sq_need(p, "p", ")")
         else:
             cols = t["columns"][1:]
-        _sq_need(p, "w", "values")
+        tuples = []
+        if _sq_take(p, "w", "select"):  # INSERT ... SELECT: the rows a SELECT gives
+            tuples = _sq_select(db, p, False)["rows"]
+        else:
+            _sq_need(p, "w", "values")
+            while True:
+                _sq_need(p, "p", "(")
+                vals = []
+                while True:
+                    vals.append(_sq_value(_sq_or(p), {}, {"columns": []}))
+                    if not _sq_take(p, "p", ","):
+                        break
+                _sq_need(p, "p", ")")
+                tuples.append(vals)
+                if not _sq_take(p, "p", ","):
+                    break
         added = 0
         before = len(t["rows"])
         was_next = t["next"]
-        while True:
-            _sq_need(p, "p", "(")
-            vals = []
-            while True:
-                vals.append(_sq_value(_sq_or(p), {}, {"columns": []}))
-                if not _sq_take(p, "p", ","):
-                    break
-            _sq_need(p, "p", ")")
+        bad = ""
+        at = 0
+        while at < len(tuples):
+            vals = tuples[at]
+            at = at + 1
             if len(vals) != len(cols):
                 raise ValueError("INSERT has " + str(len(vals)) + " values for " + str(len(cols)) + " columns")
             row = {}
@@ -1460,8 +1532,6 @@ def sql(db, text):
             if bad == "":
                 t["rows"].append(row)
                 added = added + 1
-                if not _sq_take(p, "p", ","):
-                    break
             else:
                 break
         if bad == "":
@@ -1478,7 +1548,7 @@ def sql(db, text):
     elif what == "select":
         out = _sq_select(db, p, explain)
     elif what == "update":
-        t = _sq_table(db, _sq_name(p))
+        t = _sq_real(db, _sq_name(p))
         _sq_need(p, "w", "set")
         cols = []
         exprs = []
@@ -1526,7 +1596,7 @@ def sql(db, text):
     elif what == "alter":
         _sq_need(p, "w", "table")
         name = _sq_name(p)
-        t = _sq_table(db, name)
+        t = _sq_real(db, name)
         if _sq_take(p, "w", "add"):
             _sq_take(p, "w", "column")
             c = _sq_name(p)
@@ -1619,7 +1689,7 @@ def sql(db, text):
         out["note"] = "ALTER TABLE"
     elif what == "delete":
         _sq_need(p, "w", "from")
-        t = _sq_table(db, _sq_name(p))
+        t = _sq_real(db, _sq_name(p))
         gone = _sq_chosen(t, _sq_where(p))
         kept = []
         for r in t["rows"]:

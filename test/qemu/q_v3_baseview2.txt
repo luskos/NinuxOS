@@ -1,0 +1,15 @@
+# q_v3_baseview2.txt - v3.1.67: after a new start the view is found and still reads its table
+qemu -smp 2 -m 2G -cpu max
+waitlog [chain] the system started 90
+wait 6
+moveto 352 420
+click
+wait 6
+text people
+enter
+wait 2
+key q
+text select * from grown order by age
+enter
+wait 3
+snap v2_01_view
