@@ -1,4 +1,4 @@
-% NinuxOS_Architecture.tex - the system and the files of the project, as of v3.1.08.
+% NinuxOS_Architecture.tex - the system and the files of the project, as of v3.1.09.
 % Written anew on 10 October 2026 from the running system and its disk image; the old
 % document was lost with the disk.   pdflatex NinuxOS_Architecture.tex  (twice, for the contents)
 \documentclass[11pt,a4paper]{article}
@@ -16,7 +16,7 @@
 \setlist{itemsep=2pt,topsep=4pt}
 
 \title{NinuxOS\\[4pt]\large Architecture of the system and of the project\\[2pt]
-\normalsize project version 3.1.08 \quad (the system on the disk: the v2.9.59 kernel)}
+\normalsize project version 3.1.09 \quad (the system on the disk: the v2.9.59 kernel)}
 \author{}
 \date{10 October 2026}
 
@@ -1321,6 +1321,9 @@ an Intel graphics chip of the ninth generation through its first address (\textt
 Since v3.1.08 entry 2 is \cmd{vatman}: \texttt{vat\_make} reads a circuit through and writes machine code for it
 (three instructions an element, the circuit's place in \texttt{rbx}, the ticks in \texttt{r12}); the word times the
 circuit driven and as code, and rows of memory worked 64, 128 and 256 bits at a time.
+
+Since v3.1.09 the part of an object is named after a bar, \texttt{NAME|part}; \texttt{ob\_search} and the three
+places that refuse a slash in a name call \texttt{bar\_*} in \file{kernel/New.kasm}, which hand them a bar as a slash.
 
 \section{What is not known yet}\label{sec:open}
 

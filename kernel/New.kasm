@@ -2148,6 +2148,46 @@ vatman_command_no:
 vatman_word:
         db 'vatman', 0
 
+; ---- v3.1.09: the bar | between a name and its part ------------------------------------------------
+; The owner: elsewhere a path is written with / in one place, \ in another, \\ or // in a third.
+; "We can use | - the straight bar." In NinuxOS the only such sign stands between the name of an
+; object and a part of it (NAME/script, NAME/data). From now on that is written NAME|part. The
+; slash is still understood - programs made before say it - but a name itself may have neither.
+; Four places of the old code read a letter of a name; each calls in here instead (as long as it
+; was), and a bar is handed to it as the slash it already knows.
+bar_al_rdi:                             ; stands for: mov al,[rdi+rcx] / test al,al
+        mov al,[rdi+rcx]
+        cmp al,'|'
+        jne short bar_al_rdi_same
+        mov al,'/'
+bar_al_rdi_same:
+        test al,al
+        retq
+bar_al_rsi:                             ; stands for: mov al,[rsi+rcx] / test al,al
+        mov al,[rsi+rcx]
+        cmp al,'|'
+        jne short bar_al_rsi_same
+        mov al,'/'
+bar_al_rsi_same:
+        test al,al
+        retq
+bar_dl_r12:                             ; stands for: mov dl,[r12+rcx] / test dl,dl
+        mov dl,[r12+rcx]
+        cmp dl,'|'
+        jne short bar_dl_r12_same
+        mov dl,'/'
+bar_dl_r12_same:
+        test dl,dl
+        retq
+bar_r12_end:                            ; stands for: cmp byte [r12+rcx],0x0 (a bar: the name is refused, as with a slash)
+        cmp byte [r12+rcx],'|'
+        jne short bar_r12_end_same
+        add rsp,0x8
+        jmp near L_0d77d
+bar_r12_end_same:
+        cmp byte [r12+rcx],0x0
+        retq
+
 ; ---- v3.0.95: the desk first ---------------------------------------------------------------------
 ; The owner: "I am tired of typing desktop." The system now starts into the desk; who wants the
 ; shell leaves the desk (or presses ESC in the second the start waits); with no desk in the

@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.1.09** (11 October 2026)
+  - `NAME|part`: the bar stands between the name of an object and its part; the slash is still understood. A name may have neither.
 - **v3.1.08** (11 October 2026)
   - `vatman` in the shell: a circuit read through, driven element by element and made into machine code by the system, with the times of each; rows of memory XORed a word, 128 and 256 bits at a time.
 - **v3.1.07** (11 October 2026)

@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.1.08 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.1.09 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -235,6 +235,11 @@ the formats and the rest we shall think of later." So these three stand before t
   element (T96: the element itself costs about two billionths of a second).
   *One form for both.* PyTon -> a circuit -> the processor's code or the chip's: see the answer to the owner
   (v3.1.07) and T92, T96.]
+
+- [ ] **T98. One sign for a path: the bar `|` (the owner, 11 October 2026)** - not `/`, `\`, `\\` or `//`. [v3.1.09: the
+  kernel takes `NAME|part`; the slash is still understood. Left: the system's own texts and the papers written with the
+  bar; PyTon's programs; what a path is between drawers, if there is to be one (today an object is found by its name
+  wherever it lies - no path is needed).]
 
 
 ### A. The desk
@@ -614,6 +619,7 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.1.09** **The bar `|` between the name of an object and its part (T98).** The owner: "to be rid of the madness of writing paths - `/` here, `\` there, `\\` or `//` in a third place of programming - we can use `|`, the straight bar. Elementary, Watson!" In NinuxOS there is one such sign: between an object's name and a part of it (`NAME/script`, `NAME/data`). It is written **`NAME|part`** from now on. The search of the cabinet (`ob_search`, behind every finding of an object by name) takes the bar as the slash it knew; the slash is still understood, because programs made before say it and the kernel's own texts build names with it. A name itself may have neither: saving an object, `rename` and the rename on the screen refuse a bar as they refused a slash. Four places of the old code, each as long as it was (the plain kernel is the 220000 bytes of v2.9.59; pyton/asm.py and NASM give the same 239624). *Written without QEMU; not seen*: `show NAME|script` (or whatever part an object has) must do what the slash did, and the slash must still do it. Left: the texts of the system and the papers that show the slash; between machines (PROTOCOLS) nothing is changed - there a name and a machine are joined by `@`.
 - [ ] **v3.1.08** **`vatman` in the shell of NinuxOS itself: a circuit read through, driven, and made into machine code by the system; rows of memory (T93, T96).** The owner: "I need tests with Vatman, a command ... I want to see this Vatman at work." The word (the suit k_words, entry 2) takes the full adder of the seed's Vatman - eight elements of five words - and: reads it through (every kind known, every link to an element before it); drives it element by element for a second; **makes it into machine code** (`vat_make`: for every element three instructions - the nest of a taken, joined with the nest of b, put into its own nest - 115 bytes for this circuit) and runs that for a second; says how many million ticks a second each way, how many times faster the code is, what stands in the nests (sums 6, carries 8 for the inputs 12 and 10) and how many additions that is with 64 adders a tick. Then rows: three rows of 16 KB, of 1 MB and of 16 MB, one XORed with another into the third, a word at a time, 128 bits at once, and - on a processor that has them - 256 bits at once (the system turns those registers on for the core, they were never on); MB a second for each, and whether the row is right. *Tried here*: the maker and the code it makes were run on this machine's processor outside the system - the nests come out the same as driven (6, 6, 8, 0, 8), 1 + 1 + 1 gives sum 1 carry 1, a link forward and an unknown kind are refused. *Not seen*: the word itself in the system - the timing by the clock, the memory taken and given back, the 256-bit registers turned on. All on one core; the cores, and kinds for fractions, points and matrices, are next. The Photon demo does not go through Vatman: it will not change. The kernel 239576 bytes, k_words 7.7 KB. The same bytes by pyton/asm.py and NASM.
 - [x] **v3.1.07** **(Seen by the owner on the Y520, a photograph: k_words is put on; `chips` says the picture is 1366 x 768,
 pipe A 0xC0000000 (on), its plane 0x84000000 (on, 32 bits a dot), the line 0x56 (86 x 64 = 5504 bytes = 1376 dots), the
@@ -851,7 +857,7 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.08):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.09):
       1. *The start*: `Starting the desk (ESC: the shell) ...` is said, a second passes, Desk2 comes up by itself.
       2. Started again, ESC pressed in that second: `Staying in the shell...` and the prompt.
       3. In the shell the Windows key pressed twice quickly: the desk. Pressed once: nothing, and no strange letter on the line.
@@ -864,6 +870,7 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
       10. *The way back (v3.0.98)*: `language ru`, then **Alt + E** in the shell - `language` says `en`. `language es`, into the desk, Alt + E there: the menus are English again. `language es` again, the menu of the desk: the line **English** (it stays English whatever the language) - chosen, everything is English. In the shell the word `english` does the same. Built with `--language es`: the first line said at the start is `Alt + E: English.`
       11. *NET (v3.0.99) - on one machine first*: the icon **Dock** on the desk opens a window with four lists. N: the network on (what it says stands at the bottom). S, then the name of a page or a text of the cabinet, Enter: it appears under *Here*. U takes it out. A, then `mira 192.168.1.20`, Enter: it appears under *Machines* and is still there after the Dock is closed and opened. ESC closes. **If the desk freezes or the machine restarts when the Dock is opened, say so - the way a program asks the shell is new.**
       11a. `language es` once more: the languages now lie in the drawer `project`, not at the top of the cabinet - it must still answer `El idioma del sistema: es`.
+      18. *The bar (v3.1.09)*: where a part of an object was asked for with a slash, the same with a bar gives the same (`NAME|script`); the slash still works; every program still starts and every object is still found (the search of the cabinet was touched: if anything at all is "not found" that was there before, say so at once); saving or renaming with a `|` in the new name is refused.
       17. *On the Y520 (v3.1.08)*: `vatman` in the shell (it takes about fifteen seconds; nothing moves meanwhile). Write down or photograph all of it: the two numbers of million ticks, "times faster", the sums and carries (must be 6 and 8), and the three lines of rows with MB/s - each must end in "right". If the machine stops at the rows, say at which line.
       16. *On the Y520 (v3.1.07)*: (a) `work` and `chips` still answer (they live in the new suit k_words now: if either says "Kernel suit missing" or "refused", say so); (b) `chips`: write down the new lines - the picture's size must be the screen's (1920 x 1080), and the seven numbers after it; (c) `chips wake`: "the render part is awake" and four numbers, or "did not answer"; the screen must stay as it was; (d) `suits` (the list of kernel suits) shows seven.
       15. *On the Y520 (v3.1.06)* - these read the real processor and bus, QEMU shows nothing of them: (a) the system starts (if it does not, say so: `work_start` is new at the start); (b) after a few minutes `work` in the shell: joules, Wh and watts that look like a laptop's processor (a few to some tens of watts), MHz near what the processor runs at, instructions; again a minute later: every number larger; (c) `chips`: write down all it says - the two chips, their numbers, the generation, the addresses; (d) `parts` and `acpi devices` say what they said before they were moved into the suit.

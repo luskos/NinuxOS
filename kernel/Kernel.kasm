@@ -3598,8 +3598,12 @@ ob_search:
         xor r14d,r14d
 
 L_0a818:
+%ifdef PLAIN_KERNEL
         mov al,[rdi+rcx]
         test al,al
+%else
+        call near bar_al_rdi            ; v3.1.09: NAME|part is NAME/part (the same five bytes)
+%endif
         jz short L_0a834
         cmp al,0x2f
         jz short L_0a82f
@@ -7371,8 +7375,13 @@ cabinet_put:
         xor ecx,ecx
 
 L_0d1bf:
+%ifdef PLAIN_KERNEL
         mov dl,[r12+rcx]
         test dl,dl
+%else
+        call near bar_dl_r12            ; v3.1.09: a name may not have the bar in it, as it may not have the slash
+        nop
+%endif
         jz short L_0d1e6
         cmp dl,0x20
         jna near L_0d33d
@@ -7888,7 +7897,11 @@ cmd_rename:
         xor ecx,ecx
 
 L_0d715:
+%ifdef PLAIN_KERNEL
         cmp byte [r12+rcx],0x0
+%else
+        call near bar_r12_end           ; v3.1.09: `rename`: no bar in the new name
+%endif
         jz short L_0d72c
         cmp byte [r12+rcx],0x2f
         jz short L_0d77d
@@ -15753,8 +15766,12 @@ L_50418:
         xor ecx,ecx
 
 L_50421:
+%ifdef PLAIN_KERNEL
         mov al,[rsi+rcx]
         test al,al
+%else
+        call near bar_al_rsi            ; v3.1.09: the rename on the screen: no bar in the new name
+%endif
         jz short L_50439
         cmp al,0x20
         jna short L_50464
