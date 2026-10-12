@@ -92,6 +92,8 @@ SYSTEM = {
     'ob_call_on': ('sssi', 'i'), 'ob_text': ('ss', 's'),
     'base_room': ('', 'i'), 'base_read': ('ii', 's'), 'base_write': ('is', 'i'),       # v3.1.65 (T108): the database's own place on the disk (pyton/basedisk.py)
     'task_mine': ('', 'i'),
+    'rays_cores': ('iil', 'i'), 'rays_chip': ('iil', 'i'), 'picture_part': ('iiiiii', 'n'),    # v3.1.80: Photon - the spheres by the cores, by the chip
+
     'relay_put': ('ss', 'i'), 'relay_has': ('s', 'i'), 'relay_take': ('s', 's'),       # v3.1.76 (T119): a text handed to another running program
     'task_name': ('i', 's'), 'task_focus': ('i', 'n'), 'tasks_changes': ('', 'i'), 'task_focused': ('', 'i'),
 }

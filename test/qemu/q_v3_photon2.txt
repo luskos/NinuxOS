@@ -1,0 +1,20 @@
+# q_v3_photon2.txt - v3.1.80: Photon's way 1 (PyTon alone) seen while it draws; then the words of the shell the new entries stand beside
+qemu -smp 4 -m 2G -cpu max
+waitlog [chain] the system started 90
+wait 6
+moveto 160 236
+click
+wait 6
+key 1
+wait 25
+snap pp_01_pyton
+esc
+wait 3
+esc
+wait 3
+type chips picture
+wait 6
+snap pp_02_chips_word
+type shapes
+wait 9
+snap pp_03_shapes_word

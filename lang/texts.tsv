@@ -521,6 +521,24 @@ a3a6046f	apps/Npad.asmo	1	yes	Nothing to read: mark a text, or put the cursor be
 68501b3d	apps/Npad.asmo	1	yes	Read to word 
 42c1e960	apps/Npad.asmo	1	yes	Type to write. F2 saves, F3 opens, F5 reads to you, Tab: the name.
 cf6c07e7	apps/Paint.asmo	1	maybe	Pen
+45dfe819	apps/Photon.asmo	1	yes	   ESC closes
+28ff94a1	apps/Photon.asmo	1	yes	 pictures a second   
+f0d17c23	apps/Photon.asmo	1	yes	 pictures kept, only shown now
+eda021ab	apps/Photon.asmo	1	yes	1 .. 5 the way   arrows move a sphere   SPACE: 
+467db4c3	apps/Photon.asmo	1	yes	1 PyTon alone
+32716dfb	apps/Photon.asmo	1	yes	2 all the cores
+3cbb6190	apps/Photon.asmo	1	yes	3 the chip
+826cdfb2	apps/Photon.asmo	1	yes	320 x 200 dots, 4000 threads of sixteen dots on the chip
+20827680	apps/Photon.asmo	1	yes	320 x 200 dots, the lines dealt out among the cores
+206e3e3e	apps/Photon.asmo	1	yes	4 worked out before
+c8165c61	apps/Photon.asmo	1	yes	5 two layers
+0b9bb0a4	apps/Photon.asmo	1	yes	64 x 40 dots, the formula in PyTon
+9b3403ae	apps/Photon.asmo	2	yes	no such chip here (Intel, generation 9): press 2
+ebb74897	apps/Photon.asmo	1	yes	the cores' picture, and the level T laid over it
+0077c49c	apps/Photon.asmo	1	yes	the suit k_words did not draw
+aba53f3b	apps/Photon.asmo	1	yes	the time runs
+c82d8fe2	apps/Photon.asmo	1	yes	the time stands
+7fa7bdb0	apps/Photon.asmo	1	yes	working the pictures out ...
 da34f362	apps/QR.asmo	1	yes	Type a text and press Enter.
 62c79d8e	apps/QR.asmo	1	yes	too long: 84 letters at most
 74d2479e	apps/QR.asmo	1	yes	type, Enter: the square   ESC closes
@@ -2465,7 +2483,7 @@ ea967600	objects/paint.asmo.kasm	2	yes	Line
 d29a653d	objects/paint.asmo.kasm	2	yes	Rect
 39fc7212	objects/paint.asmo.kasm	2	yes	Undo
 b6ce06e8	objects/paint.asmo.kasm	2	yes	Undone. (Undo again puts it back.)
-b63d42e4	objects/photon.asmo.kasm	1	yes	Photon
+b63d42e4	objects/photon.asmo.kasm	6	yes	Photon
 10c5db3a	objects/photon.asmo.kasm	1	yes	Starts the Photon engine full screen: points of light, every CPU core, no GPU driver.
 020d86c3	objects/photon.asmo.kasm	1	log	[photon] asked for by the desktop app\n
 bf3bdc81	objects/projector.asmo.kasm	2	yes	 lines. Its object is prj_

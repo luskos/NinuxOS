@@ -521,6 +521,24 @@ a3a6046f	Nothing to read: mark a text, or put the cursor before it.
 68501b3d	Read to word 	
 42c1e960	Type to write. F2 saves, F3 opens, F5 reads to you, Tab: the name.	
 cf6c07e7	Pen	
+45dfe819	   ESC closes	
+28ff94a1	 pictures a second   	
+f0d17c23	 pictures kept, only shown now	
+eda021ab	1 .. 5 the way   arrows move a sphere   SPACE: 	
+467db4c3	1 PyTon alone	
+32716dfb	2 all the cores	
+3cbb6190	3 the chip	
+826cdfb2	320 x 200 dots, 4000 threads of sixteen dots on the chip	
+20827680	320 x 200 dots, the lines dealt out among the cores	
+206e3e3e	4 worked out before	
+c8165c61	5 two layers	
+0b9bb0a4	64 x 40 dots, the formula in PyTon	
+9b3403ae	no such chip here (Intel, generation 9): press 2	
+ebb74897	the cores' picture, and the level T laid over it	
+0077c49c	the suit k_words did not draw	
+aba53f3b	the time runs	
+c82d8fe2	the time stands	
+7fa7bdb0	working the pictures out ...	
 da34f362	Type a text and press Enter.	
 62c79d8e	too long: 84 letters at most	
 74d2479e	type, Enter: the square   ESC closes	

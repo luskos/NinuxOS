@@ -1,0 +1,35 @@
+# q_v3_photon.txt - v3.1.80: the new Photon - one scene drawn five ways (the icon stood at 160 236)
+qemu -smp 4 -m 2G -cpu max
+waitlog [chain] the system started 90
+wait 6
+moveto 160 236
+click
+wait 8
+snap ph_01_cores
+key right
+key right
+key up
+wait 3
+snap ph_02_moved
+key 4
+wait 8
+snap ph_03_kept
+key 5
+wait 4
+snap ph_04_layers
+key 1
+wait 12
+snap ph_05_pyton
+key 3
+wait 4
+snap ph_06_chip
+key 2
+wait 3
+key spc
+wait 2
+snap ph_07_stands
+moveto 500 113
+click
+click
+wait 5
+snap ph_08_whole

@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.1.80** (12 October 2026)
+  - Photon written anew in PyTon: one scene of spheres drawn by rays, five ways - PyTon alone, all the cores, the graphics chip, worked out beforehand, two layers - with the pictures a second of each. Keys 1 .. 5.
 - **v3.1.79** (12 October 2026)
   - The protocols of NET as code (pyton/parcels.py): a parcel for a message, a comment, a picture, a sound, a link, video; its number a SHA-256; pieces for what is too big; from program to program through the relay.
 - **v3.1.78** (12 October 2026)

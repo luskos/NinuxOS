@@ -1,0 +1,370 @@
+# Photon.asmo - Photon: everything we have thought up for 3D, in one program that can be tried (NinuxOS v3.1.80).
+#
+# The owner: "everything that concerns 3D acceleration - put it into the application Photon; change the scene if
+# you must, but let all the tricks we have thought up about 3D be inside one application that works and whose
+# working is easy to test."
+#
+# One scene, drawn five ways; the keys 1 .. 5 choose, the line under the picture says how many pictures a second
+# each way gives on this machine.
+#   The scene (T97): no triangles. Three spheres, each a formula that says how far a point is from it, joined by
+#   a smooth "least of the two", so that they flow into one another; a ray goes out from the eye through every
+#   dot and steps along itself by the distance to the nearest surface until that distance is nothing.
+#   1  PyTon alone       the formula in this program, a dot at a time, 64 x 40 dots - what a program can do by itself
+#   2  all the cores     the same formula in the kernel's suit k_words, 320 x 200 dots, the lines dealt out among
+#                        the cores of the processor (the word `shapes`)
+#   3  the graphics chip the same formula as a kernel for the chip's execution units, sixteen dots at once in each
+#                        of 4000 threads (the word `chips picture`; Intel's chips of generation 9 - the Y520)
+#   4  worked out before the pictures of one turn reckoned once and kept, then only shown - "blocks worked out
+#                        beforehand, loaded like video" (the photon maps of META)
+#   5  two layers        the picture of the cores with a layer of our own over it - the level T of the colour
+#                        ARGBT: a band of light that moves with time, laid over every fifth line
+# Arrows move the first sphere; SPACE stops and starts the time; ESC closes.
+# The picture is one of the program's own (picture, picture_part): 320 dots wide, the first 200 lines the one being
+# drawn, the others the kept ones. It is shown two dots for one.
+
+META = {"type": "icon", "label": "Photon", "kind": "app"}
+
+wx = 0
+wy = 0
+X0 = 0
+Y0 = 0
+WW = 664
+WH = 536
+KEPT = 8        # the pictures of one turn that are worked out beforehand (each a quarter of a megabyte of the program's memory)
+P = []          # the picture (a list of one)
+PC = []         # PyTon alone: the centres of the picture being drawn (a list of one)
+mode = 2
+moment = 0
+paused = 0
+ox = 0          # how far the first sphere was moved, thousandths
+oy = 0
+frames = 0
+since = 0
+fps10 = 0       # pictures a second, in hundredths
+said = ""
+chip_open = 0
+kept_done = 0   # how many of the kept pictures are worked out
+row_at = 0      # PyTon alone: the next line to draw
+SIN = [0, 195, 383, 556, 707, 831, 924, 981, 1000, 981, 924, 831, 707, 556, 383, 195,
+       0, -195, -383, -556, -707, -831, -924, -981, -1000, -981, -924, -831, -707, -556, -383, -195]
+
+
+def draw(x, y):
+    fill_round(x + 24, y + 8, 48, 48, 0x12101E, 8)
+    fill_round(x + 30, y + 22, 22, 22, 0xFFB020, 11)
+    fill_round(x + 44, y + 16, 20, 20, 0x7B5CFF, 10)
+    fill_round(x + 42, y + 32, 18, 18, 0x00D6B4, 9)
+    text(x + 25, y + 59, "Photon", 0x000000)
+    text(x + 24, y + 58, "Photon", 0xFFFFFF)
+
+
+def _centres(m):
+    # where the three spheres stand at moment m of the turn (32 moments), thousandths: x, y, z each
+    a = m - (m // 32) * 32
+    b = a + 8
+    if b >= 32:
+        b = b - 32
+    c = a * 2
+    c = c - (c // 32) * 32
+    return [(450 * SIN[a]) // 1000 + ox, (450 * SIN[b]) // 1000 + oy, 250,
+            0 - (420 * SIN[b]) // 1000, (120 * SIN[c]) // 1000, 0 - (200 * SIN[a]) // 1000,
+            (300 * SIN[c]) // 1000, 0 - (380 * SIN[a]) // 1000, (150 * SIN[b]) // 1000]
+
+
+def _far(px, py, pz, c):
+    # how far the point is from the three spheres joined smoothly (the radii and the joining as in `shapes`)
+    radii = [0.62, 0.55, 0.48]
+    d = 100.0
+    i = 0
+    while i < 3:
+        dx = px - c[i * 3]
+        dy = py - c[i * 3 + 1]
+        dz = pz - c[i * 3 + 2]
+        e = (dx * dx + dy * dy + dz * dz) ** 0.5 - radii[i]
+        if i == 0:
+            d = e
+        else:
+            h = 0.5 + 0.5 * (e - d) / 0.55
+            if h < 0.0:
+                h = 0.0
+            if h > 1.0:
+                h = 1.0
+            d = e + (d - e) * h - 0.55 * h * (1.0 - h)
+        i = i + 1
+    return d
+
+
+def _row_pyton(y, c):
+    # one line of the small picture (64 x 40), every dot five dots of the big one
+    x = 0
+    while x < 64:
+        dx = (x - 32) / 40.0
+        dy = (y - 20) / 40.0
+        n = (dx * dx + dy * dy + 1.0) ** 0.5
+        dx = dx / n
+        dy = dy / n
+        dz = 1.0 / n
+        t = 0.0
+        hit = 0
+        steps = 0
+        while steps < 18 and hit == 0 and t < 6.0:
+            d = _far(dx * t, dy * t, dz * t - 3.0, c)
+            if d < 0.02:
+                hit = 1
+            else:
+                t = t + d
+            steps = steps + 1
+        colour = 0x0A0A14
+        if hit == 1:
+            light = 255 - steps * 11
+            if light < 40:
+                light = 40
+            px = dx * t
+            py = dy * t
+            red = int(light * (0.55 + 0.45 * px))
+            green = int(light * (0.55 - 0.45 * py))
+            if red < 0:
+                red = 0
+            if red > 255:
+                red = 255
+            if green < 0:
+                green = 0
+            if green > 255:
+                green = 255
+            colour = red * 65536 + green * 256 + light
+        k = 0
+        while k < 5:
+            picture_strip(P[0], x * 5 + k, y * 5, y * 5 + 5, colour)
+            k = k + 1
+        x = x + 1
+
+
+def _fc(m):
+    # the centres as fractions, for the formula in PyTon
+    c = _centres(m)
+    out = []
+    for v in c:
+        out.append(v / 1000.0)
+    return out
+
+
+def _show(first):
+    picture_part(P[0], wx + 12, wy + 40, 2, first * 200, 200)
+
+
+def _layer(m):
+    # the level T: a band of light that moves down with time, over every fifth line of the picture
+    at = (m * 200) // 32
+    y = 0
+    while y < 200:
+        near = y - at
+        if near < 0:
+            near = 0 - near
+        if near < 24:
+            shade = (24 - near) * 9
+            colour = shade * 65536 + shade * 256 + 255
+            x = 0
+            while x < 320:
+                picture_strip(P[0], x, y, y + 1, colour)
+                x = x + 4
+        y = y + 5
+
+
+def _line():
+    fill(wx + 12, wy + 446, 640, 78, 0x0C0B16)
+    names = ["", "1 PyTon alone", "2 all the cores", "3 the chip", "4 worked out before", "5 two layers"]
+    x = wx + 20
+    i = 1
+    while i <= 5:
+        ink = 0x7A8794
+        if i == mode:
+            ink = 0xFFB020
+        text(x, wy + 452, names[i], ink)
+        x = x + len(names[i]) * 8 + 16
+        i = i + 1
+    cents = fps10 - (fps10 // 100) * 100
+    two = str(cents)
+    if cents < 10:
+        two = "0" + two
+    line = str(fps10 // 100) + "." + two + " pictures a second   " + said
+    text(wx + 20, wy + 474, line[0:78], 0x00D6B4)
+    stand = "the time runs"
+    if paused == 1:
+        stand = "the time stands"
+    text(wx + 20, wy + 496, "1 .. 5 the way   arrows move a sphere   SPACE: " + stand + "   ESC closes", 0x7A8794)
+
+
+def _count():
+    global frames, since, fps10
+    if row_at == 0 or mode != 1:
+        frames = frames + 1
+    now = ticks()
+    if now - since >= 100 and (frames > 0 or now - since >= 300):
+        fps10 = (frames * 10000) // (now - since)
+        frames = 0
+        since = now
+        _line()
+
+
+def _choose(m):
+    global mode, said, frames, since, fps10, row_at, chip_open, kept_done
+    if chip_open == 1 and m != 3:
+        rays_chip(2, P[0], _centres(0))
+        chip_open = 0
+    mode = m
+    frames = 0
+    fps10 = 0
+    since = ticks()
+    row_at = 0
+    while len(PC) > 0:
+        PC.pop()
+    said = ""
+    if m == 1:
+        said = "64 x 40 dots, the formula in PyTon"
+    elif m == 2:
+        said = "320 x 200 dots, the lines dealt out among the cores"
+    elif m == 3:
+        said = "320 x 200 dots, 4000 threads of sixteen dots on the chip"
+    elif m == 4:
+        kept_done = 0
+        said = "working the pictures out ..."
+    else:
+        said = "the cores' picture, and the level T laid over it"
+    picture_fill(P[0], 0x0A0A14)
+    _show(0)
+    _line()
+
+
+def _resized():
+    global wx, wy, WW, WH
+    WW = window_w()
+    WH = window_h()
+    window(X0, Y0, WW, WH, "Photon")
+    wx = X0
+    wy = Y0
+    if WW > 664:
+        wx = X0 + (WW - 664) // 2
+    if WH > 536:
+        wy = Y0 + (WH - 536) // 2
+    _show(0)
+    _line()
+
+
+def _turn():
+    # one picture, by the way that is chosen
+    global row_at, said, chip_open, kept_done
+    m = moment
+    if mode == 1:
+        if row_at == 0 or len(PC) == 0:         # one picture is of one moment, however long it takes
+            while len(PC) > 0:
+                PC.pop()
+            PC.append(_fc(m))
+        _row_pyton(row_at, PC[0])
+        _row_pyton(row_at + 1, PC[0])
+        row_at = row_at + 2
+        _show(0)                        # (seen while it is drawn: a picture takes long this way)
+        if row_at >= 40:
+            row_at = 0
+            _count()
+        elif ticks() - since >= 300:    # not one picture in three seconds: said as it is
+            _count()
+        return 0
+    if mode == 2:
+        if rays_cores(P[0], 0, _centres(m)) == 0:
+            said = "the suit k_words did not draw"
+        _show(0)
+        _count()
+        return 0
+    if mode == 3:
+        if chip_open == 0:
+            if rays_chip(0, P[0], _centres(m)) == 0:
+                if said != "no such chip here (Intel, generation 9): press 2":
+                    said = "no such chip here (Intel, generation 9): press 2"
+                    _line()
+                return 0
+            chip_open = 1
+        if rays_chip(1, P[0], _centres(m)) == 0:
+            chip_open = 0
+            return 0
+        _show(0)
+        _count()
+        return 0
+    if mode == 4:
+        if kept_done < KEPT:
+            rays_cores(P[0], kept_done + 1, _centres(kept_done * 4))
+            kept_done = kept_done + 1
+            _show(kept_done)
+            if kept_done == KEPT:
+                said = str(KEPT) + " pictures kept, only shown now"
+                _line()
+            return 0
+        _show(m // 4 + 1)
+        _count()
+        return 0
+    rays_cores(P[0], 0, _centres(m))
+    _layer(m)
+    _show(0)
+    _count()
+    return 0
+
+
+def open(sw, sh):
+    global wx, wy, X0, Y0, moment, paused, ox, oy, since, chip_open
+    wx = (sw - WW) // 2
+    wy = (sh - 34 - WH) // 2
+    X0 = wx
+    Y0 = wy
+    window(X0, Y0, WW, WH, "Photon")
+    asked = window_w()
+    while len(P) > 0:
+        P.pop()
+    P.append(picture(320, 200 * (KEPT + 1)))
+    since = ticks()
+    _choose(2)
+    prev = 0
+    started = ticks()
+    held = 0
+    while True:
+        e = poll()
+        if e == 3:
+            _resized()
+        if e == 1:
+            k = key()
+            if k == 27:
+                break
+            if k >= 49 and k <= 53:
+                _choose(k - 48)
+            elif k == 32:
+                paused = 1 - paused
+                held = moment
+                _line()
+            elif k == 0x82:
+                ox = ox - 60
+            elif k == 0x83:
+                ox = ox + 60
+            elif k == 0x80:
+                oy = oy - 60
+            elif k == 0x81:
+                oy = oy + 60
+            if k >= 0x80 and k <= 0x83 and mode == 4:
+                _choose(4)              # the kept pictures are of the scene as it was: worked out anew
+        elif e == 2:
+            mx = mouse_x()
+            my = mouse_y()
+            cursor_show(mx, my)
+            b = mouse_buttons()
+            if b == 1 and prev == 0:
+                if mx >= X0 + WW - 26 and mx < X0 + WW - 8 and my >= Y0 + 6 and my < Y0 + 24:
+                    break
+            prev = b
+        if paused == 0:
+            t = (ticks() - started) // 6
+            moment = t - (t // 32) * 32
+        else:
+            moment = held
+        _turn()
+    if chip_open == 1:
+        rays_chip(2, P[0], _centres(0))
+        chip_open = 0
+    cursor_hide()
+    return 0

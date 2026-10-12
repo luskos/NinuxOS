@@ -908,6 +908,109 @@ ninux_shell_have:
         call [rax + 0x118]
         mov rax, [rel ninux_shell_room]
         ret
+ninux_rays_floats:                      ; rdi = a list of nine numbers, thousandths -> nine fractions at ninux_rays_nine; eax = 0: no such list
+        xor eax, eax
+        test dil, 1
+        jnz ninux_rays_listed
+        cmp qword [rdi + 8], 9
+        jb ninux_rays_listed
+        mov rsi, [rdi + 24]
+        lea rdx, [rel ninux_rays_nine]
+        xor ecx, ecx
+ninux_rays_next:
+        mov rax, [rsi + rcx*8]
+        sar rax, 1
+        cvtsi2ss xmm0, eax
+        divss xmm0, [rel ninux_rays_thousand]
+        movss [rdx + rcx*4], xmm0
+        inc ecx
+        cmp ecx, 9
+        jb ninux_rays_next
+        mov eax, 1
+ninux_rays_listed:
+        ret
+sys_rays_cores:                         ; (a picture 320 wide, which 200 lines of it, nine thousandths): the spheres drawn there by all the cores -> 1; 0 not (v3.1.80)
+        push rbx
+        push r12
+        push r13
+        mov rbx, rdi
+        mov r12, rsi
+        mov rdi, rdx
+        call ninux_rays_floats
+        test eax, eax
+        jz ninux_rays_no
+        cmp qword [rbx], 320
+        jne ninux_rays_no
+        lea rax, [r12 + 1]
+        imul rax, rax, 200
+        cmp rax, [rbx + 8]
+        ja ninux_rays_no
+        sub rsp, 32
+        imul rax, r12, 256000
+        lea rax, [rbx + rax + 16]
+        mov [rsp], rax
+        lea rax, [rel ninux_rays_nine]
+        mov [rsp + 8], rax
+        mov qword [rsp + 16], 0
+        mov edi, 0x1D
+        mov rsi, rsp
+        mov rax, [rel ninux_api]
+        call [rax + 0x118]
+        add rsp, 32
+        test rax, rax
+        jg ninux_rays_yes
+ninux_rays_no:
+        xor eax, eax
+ninux_rays_yes:
+        pop r13
+        pop r12
+        pop rbx
+        ret
+sys_rays_chip:                          ; (0 open | 1 a picture | 2 close, a picture 320 wide - its first 200 lines, nine thousandths): by the graphics chip -> 1; 0 not
+        push rbx
+        push r12
+        push r13
+        mov rbx, rdi
+        mov r12, rsi
+        mov rdi, rdx
+        call ninux_rays_floats
+        test eax, eax
+        jz ninux_rays_no
+        cmp qword [r12], 320
+        jne ninux_rays_no
+        cmp qword [r12 + 8], 200
+        jb ninux_rays_no
+        sub rsp, 32
+        mov [rsp], rbx
+        lea rax, [rel ninux_rays_nine]
+        mov [rsp + 8], rax
+        lea rax, [r12 + 16]
+        mov [rsp + 16], rax
+        mov edi, 0x1E
+        mov rsi, rsp
+        mov rax, [rel ninux_api]
+        call [rax + 0x118]
+        add rsp, 32
+        test rax, rax
+        jg ninux_rays_yes
+        jmp ninux_rays_no
+sys_picture_part:                       ; (picture, x, y, times, the first line, how many lines): those lines of it into my window (v3.1.80)
+        sub rsp, 56
+        mov [rsp], rsi
+        mov [rsp + 8], rdx
+        mov rax, [rdi]
+        mov [rsp + 16], rax
+        mov [rsp + 24], r9
+        imul rax, r8
+        lea rax, [rdi + rax*4 + 16]
+        mov [rsp + 32], rax
+        mov [rsp + 40], rcx
+        mov edi, 0x17
+        mov rsi, rsp
+        mov rax, [rel ninux_api]
+        call [rax + 0x118]
+        add rsp, 56
+        ret
 sys_task_mine:                          ; -> the place of the multiplexer this program runs in (v3.1.77)
         mov edi, 6
         NINUX_API 0x118
@@ -1292,4 +1395,6 @@ ninux_net_room: dq 0
 ninux_shell_room: dq 0
 ninux_data_kept: dq 0
 ninux_picture_kept: dq 0
+ninux_rays_nine: times 10 dd 0
+ninux_rays_thousand: dd 0x447a0000
 %endmacro

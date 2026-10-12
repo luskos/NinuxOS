@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.1.79 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.1.80 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -796,6 +796,35 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.1.80** **Photon written anew: everything we have thought up for 3D, in one program (T92, T96, T97, T101; the owner's word).**
+The owner: "everything that concerns 3D acceleration - put it into the application Photon; change the scene if you
+must, but let all the tricks we have thought up about 3D be inside one application that works and whose working is
+easy to test." The Photon that came with v2.9.59 (compiled by the lost transpiler) is replaced by
+**apps/Photon.asmo**, in PyTon. **One scene - three spheres joined smoothly, drawn by rays, no triangle (T97) -
+drawn five ways; the keys 1 .. 5 choose, and the line under the picture says how many pictures a second each way
+gives on this machine:**
+  1 *PyTon alone* - the formula in the program itself, a dot at a time, 64 x 40 dots, seen while it is drawn;
+  2 *all the cores* - the same formula in the suit k_words, 320 x 200 dots, the lines dealt out among the cores;
+  3 *the chip* - the same formula as a kernel for the execution units of the graphics chip, sixteen dots at once
+    in each of 4000 threads (Intel, generation 9: the Y520);
+  4 *worked out before* - eight pictures of one turn reckoned once and kept, then only shown ("blocks worked out
+    beforehand, loaded like video": the photon maps of META);
+  5 *two layers* - the cores' picture with the level T of our colour ARGBT laid over it, a veil that moves with time.
+Arrows move the first sphere (the kept pictures are then worked out anew), SPACE stops the time, a double click on
+the bar makes the window whole. **What it stands on**: the programs function 0x1D (a picture of `shapes` for a
+program, by the cores: the spare entry of k_words) and 0x1E (by the chip: open, one picture, close - the proven
+road of `chips picture` in k_rays, entered as the word `p!`; what the word would say is not put on the screen);
+PyTon: `rays_cores(picture, which 200 lines, nine thousandths)`, `rays_chip(what, picture, nine thousandths)`,
+`picture_part(picture, x, y, times, first line, lines)`. The kernel grew by 320 bytes.
+*Proved in QEMU* (`q_v3_photon.txt`, `q_v3_photon2.txt`, four cores): way 2 - 14.5 pictures a second; way 4 - 46;
+way 5 - 14.4; way 1 draws a whole picture (far slower than one a second there); way 3 says "no such chip here
+(Intel, generation 9): press 2" and nothing breaks; the sphere moved by the arrows; made whole; the words `shapes`
+(22.2 a second) and `chips picture` of the shell still run. *Found on the way*: a picture of 4 MB left PyTon with
+no memory - eight kept pictures, not sixteen. **Not run - and it is the part that matters: way 3, on the Y520.**
+The road of `chips picture` was touched in five places to let a program in (where the centres come from, where a
+finished picture goes, how it ends): the word itself must be tried again there too. *Not in it*: Vatman's circuits
+as shaders (T97: not made anywhere yet); the chip's picture straight on the screen with no copy; more than three
+spheres - the kernels are for three.
 - [ ] **v3.1.79** **The protocols of NET as code: parcels (T55 - T60).**
 `pyton/parcels.py`: the envelope docs/PROTOCOLS.md describes, made, written, read and checked - `parcel_new`,
 `parcel_text`, `parcel_from`, `parcel_ok` (is its number still the sum of what it carries), `parcel_pieces` /
@@ -2222,7 +2251,8 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.79):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.80):
+      61. Photon (the icon with three circles): 2 is what opens - note the pictures a second. Press 3: the chip (on the Y520 it should draw and say far more a second; if it says "no such chip" or the picture is wrong, a photo). 4: kept pictures. 5: layers. 1: PyTon alone, slow. Arrows move a sphere. Then, in the shell, `chips picture` once more - its road was touched.
       60. Chess (or Sudoku, Solitaire, Auth, QR): a double click on the bar makes it whole, the board in the middle; play a move; another double click puts it back.
       59. Base, R: the line says "my box opens: 2, another's: 0" - the first is a text Base took from its own box, the second one it was not let take.
       58. Base: open a table, press R (Based starts; the line says "through the relay of the kernel"), Q and a statement - the window of Based counts it. R again: through the cabinet. R again: Base itself. Say which feels faster.

@@ -1,5 +1,5 @@
 
-[ninux] NinuxOS v3.1.16 kernel started
+[ninux] NinuxOS v3.1.79 kernel started
 [ninux] relocated desktop: 10 places
 [ninux] relocated net: 105 places
 [ninux] relocated studio: 40 places
@@ -13,7 +13,7 @@
 [ninux] relocated search: 21 places
 [ninux] relocated projector: 21 places
 [ninux] relocated widgets: 26 places
-[ext] core 61968 bytes, extension 178024 bytes: SHA-256 ok
+[ext] core 61968 bytes, extension 181848 bytes: SHA-256 ok
 [pci] 6 functions on the bus
 [acpi] power-off ready (FADT + \_S5_)
 [store] boot disk found: cabinet is writable in maintenance mode
@@ -26,10 +26,10 @@
 [shield] 5/5 self-test in ring 3
 [shield] hello from ring 3: the API works through int 0x80
 [shield] ON
-[smp] 1 of 1 cores running
+[smp] 4 of 4 cores running
 [ninux] video 1024x768
 [ninux] memory: 2037 MB usable
-[ninux] cabinet objects: 144
+[ninux] cabinet objects: 188
 [ninux] interrupts on (timer 100 Hz, PS/2 IRQ 1/12)
 [room] loaded on first use: sentinel
 [room] loaded on first use: hello
@@ -98,17 +98,31 @@
 [room] loaded on first use: icon_tuner
 [room] loaded on first use: icon_widgets
 [room] loaded on first use: doom_e1m1
-[room] loaded on first use: npad
+[room] loaded on first use: airxonix
+[room] loaded on first use: based
+[room] loaded on first use: bible
+[room] loaded on first use: blender
+[room] loaded on first use: cloud
+[room] loaded on first use: codex
+[room] loaded on first use: ftp
+[room] loaded on first use: marscraft
+[room] loaded on first use: nether
+[room] loaded on first use: nizon
 [room] loaded on first use: pycalc
 [room] loaded on first use: pyhello
+[room] loaded on first use: vedit
+[room] loaded on first use: vplay
+[room] loaded on first use: vps
+[room] loaded on first use: webcam
 [sentinel] system objects checked
 [kasm] on: k_tools
 [chain] the system started
 [ninux] run desk2
 [mux] multiplexer on: the desktop is task 0
+[mux] programs take turns on the first core only ('cores all' = every core)
 [desk2] started
-[photon] asked for by the desktop app
+[mux] own memory + page tables for the new program at 0x0000000002800000
+[mux] new task: Photon
+[kasm] on: k_words
 [boot] the desktop ran 10 s: it starts by itself next time
-[desk2] closed
-[mux] multiplexer off
-[photon] started from the desktop
+[kasm] on: k_rays
