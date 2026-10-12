@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.1.59 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.1.60 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -781,6 +781,24 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.1.60** **Why the real phone's frames did not move - found by reading, not by another photograph: the controller was told a wrong size of packet for both of the phone's pipes (T21).**
+The owner, rightly out of patience: "what am I to photograph when it shows nothing different - can it be that you
+cannot make such a thing after so many prompts." **Found in the source**: the size of a packet for each of the
+phone's two pipes (512 bytes for the A35; 64 for QEMU's phone) is kept by the kernel right after the pipes'
+places, and the network's suit reads it in three places - twice when it tells the controller how the pipes are
+(`net_phone_say`), once when it sends a frame. Those three instructions had been recovered from the old binary as
+*bare bytes*, with the address of v2.9.59 fixed inside them (0x695B0, 0x695B8) - every other reference in the suit
+goes by name and follows the kernel. The kernel's data has moved since the recovery (by 0xD0 bytes at v3.1.59: the
+names say 0x69660 where v2.9.59 had 0x69590). So the three read whatever happened to lie at the old address, and
+**the controller was told a wrong size of packet for both pipes**. QEMU's controller does not look at that
+number: there the phone always worked. A real controller does: with a wrong size nothing is carried either way -
+"frames in 0", exactly what the Y520 showed, while all the talk on the control pipe (which does not depend on it)
+went well. **Mended**: the three are written by name (`d_695a8 + 8`, `+ 0x10`), the same seven bytes long; the
+suit is the same size. The other suits and the kernel were searched for the same kind of fixed address in bare
+bytes: none. *Seen in QEMU*: as before - address, ping. *Not seen*: on the Y520 with the A35 - that is the proof
+that counts, and it has not been made. **Lesson, written for the next time**: a thing that works in QEMU and not
+on the machine is first to be looked for in what QEMU does not check - and in the recovered code every bare-byte
+instruction with an address in it is a place the kernel may have walked away from.
 - [ ] **v3.1.59** **The A35 starts: "Network: through the phone (USB tethering)". Frames go out, none comes in. `tether` now shows the two pipes as the controller sees them (T21).**
 **The owner's photograph (v3.1.58)**: `net on` - "Network: through the phone (USB tethering).", then "No DHCP
 answer"; `net`: the address of the card 66:35:46:f0:b6:13 (given by the phone - so its answer to the question of
@@ -1896,7 +1914,10 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.59):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.60):
+      46. *The A35 (v3.1.60)*: start the machine anew; the cable in, `usb on`, tethering ON on the phone, a few seconds, `mnt`,
+`net on`. An address should come now. Then `net`, `ping` the gateway it shows, and `ping 8.8.8.8` if the phone has
+the internet.
       45. *The A35 (v3.1.59)*: as before - `usb on`, tethering ON, `mnt`, `net on` - then `tether`, and photograph its lines
 "the pipe towards us ...", "sendings the phone took ...", "what the controller keeps for them ...".
       44. *The A35 (v3.1.58)*: start the machine anew. The cable in, `usb on`, tethering ON on the phone, a few seconds, `mnt`,

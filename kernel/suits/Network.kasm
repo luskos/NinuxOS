@@ -471,6 +471,13 @@ net_usb_end:
         retq
 
 ; a part of net (named by where it lies; not read yet)
+; v3.1.60 - why a real phone's frames did not move: the size of a packet for each of the phone's two pipes
+; (512 bytes for the owner's A35) is kept by the kernel right after the pipes' places, and this suit read it by
+; three instructions that had been recovered as bare bytes, with the address of v2.9.59 fixed in them. The
+; kernel's data has moved since (0xD0 bytes by v3.1.59), so they read whatever lay at the old address - and
+; the controller was told a wrong size of packet for both pipes. QEMU's controller does not look at that size,
+; so there everything worked; a real controller does, and nothing was carried either way ("frames in 0").
+; The three are written by name now and follow the kernel wherever it moves.
 ; by its use: the phone that shares its network asked to begin
 phone_setup:
         mov rsi,[rel suit_start + (d_69598 - 0x86000)]
@@ -586,12 +593,12 @@ L_8693f:
         or edx,eax
         mov [r12+r15],edx
         mov rdi,[rel suit_start + (d_695a8 - 0x86000)]
-        db 0x48, 0x8B, 0x35, 0x58, 0x2C, 0xFE, 0xFF    ; mov rsi,[rel 0x695b8]
+        mov rsi,[rel suit_start + (d_695a8 + 0x10 - 0x86000)]   ; v3.1.60: was seven bytes that read 0x695b8 whatever lay there (see below)
         mov edx,0x6
         mov rcx,[rel d_893b0]
         call net_phone_start
         mov rdi,[rel suit_start + (d_695a0 - 0x86000)]
-        db 0x48, 0x8B, 0x35, 0x31, 0x2C, 0xFE, 0xFF    ; mov rsi,[rel 0x695b0]
+        mov rsi,[rel suit_start + (d_695a8 + 0x8 - 0x86000)]    ; v3.1.60: the same, 0x695b0
         mov edx,0x2
         mov rcx,[rel d_893a8]
         call net_phone_start
@@ -823,7 +830,7 @@ L_86cdd:
         lea ebx,[r12+0x2c]
         mov eax,ebx
         xor edx,edx
-        db 0x48, 0x8B, 0x0D, 0x74, 0x28, 0xFE, 0xFF    ; mov rcx,[rel 0x695b0]
+        mov rcx,[rel suit_start + (d_695a8 + 0x8 - 0x86000)]    ; v3.1.60: the same, 0x695b0
         test ecx,ecx
         jz short L_86d48
         div ecx
