@@ -228,6 +228,20 @@ f513eb7c	apps/Dock.asmo	1	yes	The name of the object to put into the Dock, Enter
 a0c9fdac	apps/Dock.asmo	1	yes	Turning the network on ...
 aca13c8d	apps/Dock.asmo	1	yes	data:a link-icon: it knows where its thing is and fetches it
 2eeacdf9	apps/Dock.asmo	1	yes	net on
+70208491	apps/Doom.asmo	1	maybe	DOOM
+b3e6719c	apps/Doom.asmo	2	maybe	Doom
+4e3a0267	apps/Doom.asmo	1	yes	Doom - E1M1
+e24a8c51	apps/Doom.asmo	1	yes	Doom closed
+6eb6a837	apps/Doom.asmo	2	maybe	LINEDEFS
+72b0d932	apps/Doom.asmo	2	maybe	NODES
+63404b15	apps/Doom.asmo	2	maybe	NXCOLORS
+3522eeb3	apps/Doom.asmo	2	maybe	SECTORS
+43fb860c	apps/Doom.asmo	2	maybe	SEGS
+91bd97a9	apps/Doom.asmo	2	maybe	SIDEDEFS
+72c34616	apps/Doom.asmo	2	maybe	SSECTORS
+a0395743	apps/Doom.asmo	2	maybe	THINGS
+9b1b6cc7	apps/Doom.asmo	1	yes	The object doom_e1m1 is not in the cabinet.
+0aa2ac5a	apps/Doom.asmo	2	maybe	VERTEXES
 ed60c4ad	apps/Files.asmo	1	yes	 are now the object '
 2ade8f0e	apps/Files.asmo	1	yes	 of DATA in 
 1311e410	apps/Files.asmo	1	yes	' cannot be opened from here.

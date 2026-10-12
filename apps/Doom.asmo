@@ -1,0 +1,479 @@
+# Doom.asmo - Doom, written anew in PyTon for NinuxOS: the first piece (v3.1.16; T99).
+#
+# The owner: "you will read the original code and we shall port what our system needs." The code
+# read is id Software's linuxdoom-1.10 (given out under the GPL); nothing of it is copied - what
+# it does is written again here, in PyTon, so that the game is an object every machine of the
+# system can run. This piece: the reader of the data file (w_wad.c), the map loaded (p_setup.c),
+# and the walls of the place drawn as the player stands in it (r_bsp.c, r_segs.c, r_main.c):
+#   the map is a tree (NODES): every node cuts the place in two by a line; walking the tree, the
+#   side the player stands on first, gives the walls from the nearest to the farthest;
+#   a wall (a SEG) is turned into the player's view, cut at the nearest distance, and drawn
+#   column by column between what is still open of each column (two rows a column: how far the
+#   ceilings have come down, how far the floors have come up) - so nothing is drawn twice;
+#   a wall with a room behind it draws only its upper and lower steps and lets the view through.
+# Not yet: textures (every wall and floor has the average colour of its texture, darker where
+# the room is darker), the things and monsters, doors that open, walking into walls being
+# stopped, sound - and the picture is 160 columns of 4 dots, drawn by `fill`, because a program
+# cannot yet hand the system a picture of its own in one call (T101).
+# Keys: up, down - walk; left, right - turn; Tab - the map from above; ESC - leave.
+# The data: the object `doom_e1m1`, made by the build from the shareware data file of the game
+# (tools/doom_pack.py): the lumps of the map E1M1 as they are.
+
+META = {"type": "icon", "label": "Doom", "kind": "app"}
+
+WX = 0
+WY = 0
+COLS = 160      # the picture: columns and rows, each DOT dots of the screen
+ROWS = 100
+DOT = 4
+HW = 80
+HH = 50
+NEAR = 4
+SIN = [0, 1144, 2287, 3430, 4572, 5712, 6850, 7987, 9121, 10252, 11380, 12505, 13626, 14742, 15855, 16962, 18064, 19161, 20252, 21336, 22415, 23486, 24550, 25607, 26656, 27697, 28729, 29753, 30767, 31772, 32768, 33754, 34729, 35693, 36647, 37590, 38521, 39441, 40348, 41243, 42126, 42995, 43852, 44695, 45525, 46341, 47143, 47930, 48703, 49461, 50203, 50931, 51643, 52339, 53020, 53684, 54332, 54963, 55578, 56175, 56756, 57319, 57865, 58393, 58903, 59396, 59870, 60326, 60764, 61183, 61584, 61966, 62328, 62672, 62997, 63303, 63589, 63856, 64104, 64332, 64540, 64729, 64898, 65048, 65177, 65287, 65376, 65446, 65496, 65526, 65536, 65526, 65496, 65446, 65376, 65287, 65177, 65048, 64898, 64729, 64540, 64332, 64104, 63856, 63589, 63303, 62997, 62672, 62328, 61966, 61584, 61183, 60764, 60326, 59870, 59396, 58903, 58393, 57865, 57319, 56756, 56175, 55578, 54963, 54332, 53684, 53020, 52339, 51643, 50931, 50203, 49461, 48703, 47930, 47143, 46341, 45525, 44695, 43852, 42995, 42126, 41243, 40348, 39441, 38521, 37590, 36647, 35693, 34729, 33754, 32768, 31772, 30767, 29753, 28729, 27697, 26656, 25607, 24550, 23486, 22415, 21336, 20252, 19161, 18064, 16962, 15855, 14742, 13626, 12505, 11380, 10252, 9121, 7987, 6850, 5712, 4572, 3430, 2287, 1144, 0, -1144, -2287, -3430, -4572, -5712, -6850, -7987, -9121, -10252, -11380, -12505, -13626, -14742, -15855, -16962, -18064, -19161, -20252, -21336, -22415, -23486, -24550, -25607, -26656, -27697, -28729, -29753, -30767, -31772, -32768, -33754, -34729, -35693, -36647, -37590, -38521, -39441, -40348, -41243, -42126, -42995, -43852, -44695, -45525, -46341, -47143, -47930, -48703, -49461, -50203, -50931, -51643, -52339, -53020, -53684, -54332, -54963, -55578, -56175, -56756, -57319, -57865, -58393, -58903, -59396, -59870, -60326, -60764, -61183, -61584, -61966, -62328, -62672, -62997, -63303, -63589, -63856, -64104, -64332, -64540, -64729, -64898, -65048, -65177, -65287, -65376, -65446, -65496, -65526, -65536, -65526, -65496, -65446, -65376, -65287, -65177, -65048, -64898, -64729, -64540, -64332, -64104, -63856, -63589, -63303, -62997, -62672, -62328, -61966, -61584, -61183, -60764, -60326, -59870, -59396, -58903, -58393, -57865, -57319, -56756, -56175, -55578, -54963, -54332, -53684, -53020, -52339, -51643, -50931, -50203, -49461, -48703, -47930, -47143, -46341, -45525, -44695, -43852, -42995, -42126, -41243, -40348, -39441, -38521, -37590, -36647, -35693, -34729, -33754, -32768, -31772, -30767, -29753, -28729, -27697, -26656, -25607, -24550, -23486, -22415, -21336, -20252, -19161, -18064, -16962, -15855, -14742, -13626, -12505, -11380, -10252, -9121, -7987, -6850, -5712, -4572, -3430, -2287, -1144]
+D = 0           # where the data file lies in memory
+LUMP_AT = {}    # the lumps of the data file by name: where, and how long
+LUMP_N = {}
+VX = []         # the vertexes
+VY = []
+SEG_A = []      # the walls: from vertex, to vertex, the line, which side of it
+SEG_B = []
+SEG_L = []
+SEG_S = []
+SUB_N = []      # the smallest pieces of the place: how many walls, the first of them
+SUB_F = []
+ND = []         # the tree: for every node x, y, dx, dy, the child before the line, the child behind it
+L_F = []        # the lines: flags, the side to the right, the side to the left
+L_R = []
+L_LS = []
+L_A = []
+L_B = []
+SD_U = []       # the sides: the colour above, below, in the middle; the room
+SD_L = []
+SD_M = []
+SD_S = []
+S_F = []        # the rooms: floor, ceiling, their colours, the light
+S_C = []
+S_FC = []
+S_CC = []
+S_LT = []
+S_SKY = []
+CT = []         # for every column: the last row the ceilings have taken, the first the floors have
+CB = []
+px = 0
+py = 0
+pa = 90
+vz = 41
+open_cols = 0
+fills = 0
+mapview = 0
+
+
+def _u16(i):
+    return peek(D + i) + peek(D + i + 1) * 256
+
+
+def _i16(i):
+    v = peek(D + i) + peek(D + i + 1) * 256
+    if v >= 32768:
+        v = v - 65536
+    return v
+
+
+def _u32(i):
+    return _u16(i) + _u16(i + 2) * 65536
+
+
+def _name8(i):
+    w = []
+    k = 0
+    while k < 8:
+        c = peek(D + i + k)
+        if c == 0:
+            k = 8
+        else:
+            if c >= 97 and c <= 122:
+                c = c - 32
+            w.append(c)
+            k = k + 1
+    return textof(w)
+
+
+def _shade(colour, light):
+    r = ((colour >> 16) & 255) * light // 255
+    g = ((colour >> 8) & 255) * light // 255
+    b = (colour & 255) * light // 255
+    return r * 65536 + g * 256 + b
+
+
+def _load():
+    # the directory of the data file, then the map's lumps into lists
+    global D, px, py, pa
+    D = data_take("doom_e1m1")
+    if D == 0:
+        return 0
+    count = _u32(4)
+    at = _u32(8)
+    k = 0
+    while k < count:
+        n = _name8(at + k * 16 + 8)
+        LUMP_AT[n] = _u32(at + k * 16)
+        LUMP_N[n] = _u32(at + k * 16 + 4)
+        k = k + 1
+    colours = {}
+    at = LUMP_AT["NXCOLORS"]
+    k = 0
+    while k < LUMP_N["NXCOLORS"] // 12:
+        i = at + k * 12
+        colours[_name8(i)] = peek(D + i + 8) * 65536 + peek(D + i + 9) * 256 + peek(D + i + 10)
+        k = k + 1
+    at = LUMP_AT["VERTEXES"]
+    k = 0
+    while k < LUMP_N["VERTEXES"] // 4:
+        VX.append(_i16(at + k * 4))
+        VY.append(_i16(at + k * 4 + 2))
+        k = k + 1
+    at = LUMP_AT["SECTORS"]
+    k = 0
+    while k < LUMP_N["SECTORS"] // 26:
+        i = at + k * 26
+        light = _i16(i + 20)
+        if light > 255:
+            light = 255
+        if light < 48:
+            light = 48
+        S_F.append(_i16(i))
+        S_C.append(_i16(i + 2))
+        S_FC.append(_shade(colours.get(_name8(i + 4), 0x606060), light))
+        cn = _name8(i + 12)
+        if cn == "F_SKY1":
+            S_SKY.append(1)
+            S_CC.append(0x5A6C8C)
+        else:
+            S_SKY.append(0)
+            S_CC.append(_shade(colours.get(cn, 0x606060), light))
+        S_LT.append(light)
+        k = k + 1
+    at = LUMP_AT["SIDEDEFS"]
+    k = 0
+    while k < LUMP_N["SIDEDEFS"] // 30:
+        i = at + k * 30
+        sec = _i16(i + 28)
+        light = S_LT[sec]
+        SD_U.append(_shade(colours.get(_name8(i + 4), 0x707070), light))
+        SD_L.append(_shade(colours.get(_name8(i + 12), 0x707070), light))
+        SD_M.append(_shade(colours.get(_name8(i + 20), 0x707070), light))
+        SD_S.append(sec)
+        k = k + 1
+    at = LUMP_AT["LINEDEFS"]
+    k = 0
+    while k < LUMP_N["LINEDEFS"] // 14:
+        i = at + k * 14
+        L_A.append(_u16(i))
+        L_B.append(_u16(i + 2))
+        L_F.append(_u16(i + 4))
+        L_R.append(_i16(i + 10))
+        L_LS.append(_i16(i + 12))
+        k = k + 1
+    at = LUMP_AT["SEGS"]
+    k = 0
+    while k < LUMP_N["SEGS"] // 12:
+        i = at + k * 12
+        SEG_A.append(_u16(i))
+        SEG_B.append(_u16(i + 2))
+        SEG_L.append(_u16(i + 6))
+        SEG_S.append(_u16(i + 8))
+        k = k + 1
+    at = LUMP_AT["SSECTORS"]
+    k = 0
+    while k < LUMP_N["SSECTORS"] // 4:
+        SUB_N.append(_u16(at + k * 4))
+        SUB_F.append(_u16(at + k * 4 + 2))
+        k = k + 1
+    at = LUMP_AT["NODES"]
+    k = 0
+    while k < LUMP_N["NODES"] // 28:
+        i = at + k * 28
+        ND.append(_i16(i))
+        ND.append(_i16(i + 2))
+        ND.append(_i16(i + 4))
+        ND.append(_i16(i + 6))
+        ND.append(_u16(i + 24))
+        ND.append(_u16(i + 26))
+        k = k + 1
+    at = LUMP_AT["THINGS"]
+    k = 0
+    while k < LUMP_N["THINGS"] // 10:
+        i = at + k * 10
+        if _i16(i + 6) == 1:
+            px = _i16(i)
+            py = _i16(i + 2)
+            pa = _i16(i + 4)
+        k = k + 1
+    k = 0
+    while k < COLS:
+        CT.append(0)
+        CB.append(0)
+        k = k + 1
+    return 1
+
+
+def _side_of(n):
+    # 0: the player stands before the line of node n (on its right), 1: behind it
+    i = n * 6
+    if (py - ND[i + 1]) * ND[i + 2] < ND[i + 3] * (px - ND[i]):
+        return 0
+    return 1
+
+
+def _room_here():
+    # the room the player stands in: down the tree to the smallest piece, its first wall's side
+    n = len(ND) // 6 - 1
+    while n < 32768:
+        n = ND[n * 6 + 4 + _side_of(n)]
+    s = SUB_F[n - 32768]
+    ln = SEG_L[s]
+    if SEG_S[s] == 0:
+        return SD_S[L_R[ln]]
+    return SD_S[L_LS[ln]]
+
+
+def _strip(x, y0, y1, colour):
+    # rows y0 .. y1 - 1 of column x
+    global fills
+    if y1 > y0:
+        fill(WX + x * DOT, WY + y0 * DOT, DOT, (y1 - y0) * DOT, colour)
+        fills = fills + 1
+
+
+def _wall(s):
+    # one wall, drawn into the columns that are still open
+    global open_cols
+    ln = SEG_L[s]
+    if SEG_S[s] == 0:
+        front = L_R[ln]
+        back = L_LS[ln]
+    else:
+        front = L_LS[ln]
+        back = L_R[ln]
+    if front < 0:
+        return 0
+    sn = pa % 360
+    sin_a = SIN[sn]
+    cos_a = SIN[(sn + 90) % 360]
+    dx = VX[SEG_A[s]] - px
+    dy = VY[SEG_A[s]] - py
+    z1 = (dx * cos_a + dy * sin_a) // 65536
+    x1 = (dx * sin_a - dy * cos_a) // 65536
+    dx = VX[SEG_B[s]] - px
+    dy = VY[SEG_B[s]] - py
+    z2 = (dx * cos_a + dy * sin_a) // 65536
+    x2 = (dx * sin_a - dy * cos_a) // 65536
+    if z1 < NEAR and z2 < NEAR:
+        return 0
+    if z1 < NEAR:
+        x1 = x1 + (x2 - x1) * (NEAR - z1) // (z2 - z1)
+        z1 = NEAR
+    if z2 < NEAR:
+        x2 = x2 + (x1 - x2) * (NEAR - z2) // (z1 - z2)
+        z2 = NEAR
+    sx1 = HW + x1 * HW // z1
+    sx2 = HW + x2 * HW // z2
+    if sx1 >= sx2 or sx2 <= 0 or sx1 >= COLS:
+        return 0
+    fs = SD_S[front]
+    solid = 1
+    bc = 0
+    bf = 0
+    if back >= 0:
+        bs = SD_S[back]
+        bc = S_C[bs]
+        bf = S_F[bs]
+        if bc > bf:
+            solid = 0
+        if S_SKY[fs] == 1 and S_SKY[bs] == 1:
+            bc = S_C[fs]                        # sky over both: no wall between the two skies
+    fc = S_C[fs] - vz
+    ff = S_F[fs] - vz
+    # the rows of the ceiling's and the floor's edge at both ends, 256 to a row; between them they change evenly
+    c1 = HH * 256 - fc * HW * 256 // z1
+    c2 = HH * 256 - fc * HW * 256 // z2
+    f1 = HH * 256 - ff * HW * 256 // z1
+    f2 = HH * 256 - ff * HW * 256 // z2
+    span = sx2 - sx1
+    cs = (c2 - c1) // span
+    fst = (f2 - f1) // span
+    u1 = 0
+    us = 0
+    l1 = 0
+    ls = 0
+    if solid == 0:
+        u1 = HH * 256 - (bc - vz) * HW * 256 // z1
+        us = (HH * 256 - (bc - vz) * HW * 256 // z2 - u1) // span
+        l1 = HH * 256 - (bf - vz) * HW * 256 // z1
+        ls = (HH * 256 - (bf - vz) * HW * 256 // z2 - l1) // span
+    ccol = S_CC[fs]
+    fcol = S_FC[fs]
+    x = sx1
+    if x < 0:
+        x = 0
+    last = sx2
+    if last > COLS:
+        last = COLS
+    while x < last:
+        top = CT[x] + 1
+        bot = CB[x]
+        if top < bot:
+            k = x - sx1
+            yc = (c1 + cs * k) // 256
+            yf = (f1 + fst * k) // 256
+            if yc < top:
+                yc = top
+            if yc > bot:
+                yc = bot
+            if yf > bot:
+                yf = bot
+            if yf < yc:
+                yf = yc
+            _strip(x, top, yc, ccol)
+            _strip(x, yf, bot, fcol)
+            if solid == 1:
+                _strip(x, yc, yf, SD_M[front])
+                CT[x] = ROWS
+                CB[x] = 0
+                open_cols = open_cols - 1
+            else:
+                yu = (u1 + us * k) // 256
+                yl = (l1 + ls * k) // 256
+                if yu > yf:
+                    yu = yf
+                if yu > yc:
+                    _strip(x, yc, yu, SD_U[front])
+                else:
+                    yu = yc
+                if yl < yu:
+                    yl = yu
+                if yl < yf:
+                    _strip(x, yl, yf, SD_L[front])
+                else:
+                    yl = yf
+                CT[x] = yu - 1
+                CB[x] = yl
+                if yu >= yl:
+                    open_cols = open_cols - 1
+        x = x + 1
+    return 1
+
+
+def _view():
+    # the picture from where the player stands: the tree walked, the nearest first
+    global open_cols, vz, fills
+    fills = 0
+    vz = S_F[_room_here()] + 41
+    k = 0
+    while k < COLS:
+        CT[k] = -1
+        CB[k] = ROWS
+        k = k + 1
+    open_cols = COLS
+    stack = [len(ND) // 6 - 1]
+    while len(stack) > 0 and open_cols > 0:
+        n = stack.pop()
+        if n >= 32768:
+            sub = n - 32768
+            s = SUB_F[sub]
+            e = s + SUB_N[sub]
+            while s < e:
+                _wall(s)
+                s = s + 1
+        else:
+            sd = _side_of(n)
+            stack.append(ND[n * 6 + 4 + 1 - sd])     # the far side waits; the near side is next
+            stack.append(ND[n * 6 + 4 + sd])
+    k = 0
+    while k < COLS:                             # what no wall closed: left dark
+        if CT[k] + 1 < CB[k]:
+            _strip(k, CT[k] + 1, CB[k], 0x101010)
+        k = k + 1
+    return fills
+
+
+def _plan():
+    # the place from above: every line, the player in the middle
+    fill(WX, WY, COLS * DOT, ROWS * DOT, 0x000000)
+    k = 0
+    n = len(L_A)
+    while k < n:
+        ax = (VX[L_A[k]] - px) // 6 + COLS * DOT // 2
+        ay = COLS * DOT // 3 - (VY[L_A[k]] - py) // 6
+        bx = (VX[L_B[k]] - px) // 6 + COLS * DOT // 2
+        by = COLS * DOT // 3 - (VY[L_B[k]] - py) // 6
+        colour = 0xB03030
+        if L_LS[k] >= 0:
+            colour = 0x806030
+        steps = abs(bx - ax)
+        if abs(by - ay) > steps:
+            steps = abs(by - ay)
+        steps = steps // 3 + 1
+        i = 0
+        while i <= steps:
+            x = ax + (bx - ax) * i // steps
+            y = ay + (by - ay) * i // steps
+            if x >= 0 and x < COLS * DOT - 2 and y >= 0 and y < ROWS * DOT - 2:
+                fill(WX + x, WY + y, 3, 3, colour)
+            i = i + 1
+        k = k + 1
+    fill(WX + COLS * DOT // 2 - 3, WY + COLS * DOT // 3 - 3, 7, 7, 0x30E030)
+    return 0
+
+
+def _draw_now():
+    cursor_hide()
+    if mapview == 1:
+        _plan()
+    else:
+        _view()
+    return 0
+
+
+def draw(x, y):
+    fill_round(x + 24, y + 4, 48, 48, 0x3A0A0A, 10)
+    text(x + 32, y + 20, "DOOM", 0xFF5030)
+    text(x + 32, y + 58, "Doom", 0xFFFFFF)
+
+
+def open(sw, sh):
+    global WX, WY, px, py, pa, mapview
+    WX = (sw - COLS * DOT) // 2
+    WY = (sh - ROWS * DOT) // 2
+    window(WX - 8, WY - 34, COLS * DOT + 16, ROWS * DOT + 42, "Doom - E1M1")
+    if _load() == 0:
+        text(WX + 20, WY + 40, "The object doom_e1m1 is not in the cabinet.", 0xFFFFFF)
+    else:
+        _draw_now()
+    running = 1
+    while running == 1:
+        e = poll()
+        if e == 1:
+            k = key()
+            moved = 1
+            if k == 27:
+                running = 0
+                moved = 0
+            elif k == 0x82:
+                pa = (pa + 8) % 360
+            elif k == 0x83:
+                pa = (pa + 352) % 360
+            elif k == 0x80 or k == 0x81:
+                step = 24
+                if k == 0x81:
+                    step = -24
+                px = px + SIN[(pa + 90) % 360] * step // 65536
+                py = py + SIN[pa % 360] * step // 65536
+            elif k == 9:
+                mapview = 1 - mapview
+            else:
+                moved = 0
+            if moved == 1 and D != 0:
+                _draw_now()
+    log("Doom closed")
+    return 1

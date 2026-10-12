@@ -16,3 +16,4 @@ chronos    system
 notepad    archive     # v3.1.15: Npad is the Notepad of the system now
 npad       system
 paint      system
+doom_e1m1  archive     # T99: the data of Doom's first map - found by its name, not shown on the desk

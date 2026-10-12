@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.1.15 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.1.16 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -248,7 +248,8 @@ the formats and the rest we shall think of later." So these three stand before t
   episode's data (the shareware file, 4 MB) may be passed on freely: nothing stands in the way by right. By work: it is
   36000 lines of C. Two roads. (a) The road everybody takes: the code as it is, compiled by a C compiler, with five
   small functions of ours under it (put a picture on the screen, give a key, say the time, wait, start) - days of
-  work, but it brings a C compiler into the making of one object, against "nothing downloaded to build with". (b) Our
+  work, but it brings a C compiler into the making of one object [the owner chose (b), the port of our own: v3.1.16 is
+  its first piece], against "nothing downloaded to build with". (b) Our
   road: the game written anew in PyTon - its map reader, its walls drawn column by column, its things - much longer,
   and then it runs on every processor the seed runs on, which is what the owner asks for. To be decided by the owner;
   either needs his leave to fetch the code and the data file. This machine has no C compiler.]
@@ -256,6 +257,12 @@ the formats and the rest we shall think of later." So these three stand before t
 - [ ] **T100. Npad and its reader (the owner, 11 October 2026)** - Notepad renamed npad; marked text shown a word at a
   time at one place, the pace by how known the word is. [v3.1.15: made - apps/Npad.asmo; to be seen by the owner.
   Left: everyday words of other languages; the settings; other programs' texts.]
+
+- [ ] **T101. A picture of a program's own, handed to the system in one call** - today a program draws with `fill`,
+  `text`, `image` (an object's picture): to show a picture it has worked out itself it must draw it dot by dot. Doom,
+  `shapes` as a program of the desk, a player of video, Photon as an object all want: here are W x H dots, put them
+  at x, y (times N). [Claude: a number of the programs function and a kind of drawing for the multiplexer that
+  carries the dots; found wanting while Doom was begun (v3.1.16).]
 
 
 ### A. The desk
@@ -635,6 +642,27 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.1.16** **Doom, the first piece: the data file read, the first map loaded, its walls drawn - in PyTon (T99).** The owner:
+"we shall port Doom - you will read the original code and we shall port what our system needs. That is the way."
+*Fetched, by his leave*: id Software's source (github.com/id-Software/DOOM, linuxdoom-1.10, 45090 lines of C, under the
+GPL) into `Ninux/doom/src` beside the project - to read, none of it is in the project; and the shareware data file
+`doom1.wad` (4196020 bytes, MD5 f0cefca49926d00903cf57551d901abe - the well-known sum of version 1.9) into
+`assets/doom/`. **`apps/Doom.asmo`** (480 lines of PyTon; nothing copied from the C - what it does is written again):
+the reader of the data file (a head, lumps, a directory - w_wad.c); the map into lists - vertexes, lines, sides,
+rooms, walls, the tree (p_setup.c); the picture: the tree of the map walked from the side the player stands on, so
+that walls come nearest first; every wall turned into the view, cut at the nearest distance, and drawn column by
+column into what is still open of each column - a wall with a room behind it draws only its upper and lower steps
+(r_bsp.c, r_segs.c). No textures yet: every wall, floor and ceiling has the average colour of its texture, darker in a
+darker room; the sky is a colour. Arrows walk and turn; Tab shows the place from above; ESC leaves. `tools/doom_pack.py`
+cuts one map out of the data file (48 KB with a lump of the average colours) and the build puts it into the cabinet as
+`doom_e1m1`. PyTon got two calls for it: `data_take(name)` - an object's DATA copied into the program's memory once -
+and `peek(where)`. *Tried here*: run by Python with the system's calls stood in for, the pictures were looked at -
+`docs/pictures/doom_e1m1.png`: the first room of E1M1 with its pillars and the blue floor, the window with the sky,
+and the map from above, which is E1M1's; and the heart of it compiled by PyTon gives fill for fill what Python gives
+(five views and the map, the same sums). *Not seen*: the program in the system. Two things may go wrong there and are
+not known: a view is about a thousand calls of `fill` (the picture is 160 columns of 4 dots because of that) - how
+fast that is, and whether the multiplexer takes so many drawings in one turn. The cure for both is T101. Not yet:
+textures, things and monsters, doors, being stopped by walls, sound, the other maps.
 - [ ] **v3.1.15** **Npad: Notepad under its new name, and it reads to you a word at a time (T100).** The owner: "instead of moving
 your eyes here and there you mark the text, press a button of npad, and it puts the words on the screen one at a time,
 at one and the same place, of a set size and at a set pace ... I tried it on Harry Potter and the brain cannot take
@@ -965,7 +993,11 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.15):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.16):
+      8. *Doom (v3.1.16)*: the icon Doom on the desk. Wanted: a window with the first room of E1M1 - pillars, a blue floor,
+a window to the sky on the right - in plain colours; the arrows walk and turn (through walls too, for now); Tab: the
+map from above. Say how long a step takes to be drawn, and whether parts of the picture are missing (if the system
+drops drawings when there are too many, strips will be missing).
       7. *Npad (v3.1.15)*: System programs -> Npad. It must do all Notepad did (write, mark with Shift + arrows, save,
 open). Then: open or paste a text, press **Read** (or F5): the words come one by one, big, in the middle, one letter red
 and always at the same place; names and long words stay longer, and a name that came a few times goes faster; Space

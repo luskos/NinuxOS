@@ -970,6 +970,17 @@ def main():
         said, line = add_object(img, tables, pic, name)
         changed.append('a picture: ' + said)
         added.append(line)
+    wad = os.path.join(ROOT, 'assets', 'doom', 'doom1.wad')     # v3.1.16 (T99): the first map of Doom, for apps/Doom.asmo
+    if os.path.exists(wad):
+        sys.path.insert(0, os.path.join(ROOT, 'tools'))
+        import doom_pack
+        data = doom_pack.pack(open(wad, 'rb').read(), 'E1M1')
+        thing = make_object(data, ['type:data', 'name:doom_e1m1', 'kind:data',
+                                   'data:the map E1M1 of Doom (the shareware episode), its lumps as they are',
+                                   'desktop:no', 'made:build_disk.py'])
+        said, line = add_object(img, tables, thing, 'doom_e1m1')
+        changed.append('Doom: ' + said)
+        added.append(line)
     places(img, tables, changed)                # v3.1.00: room at the top of the cabinet
     later = []                                  # v3.0.99: the cabinet has 63 places; what is no program of the desk
     for path in sorted(glob.glob(os.path.join(ROOT, 'build', 'add', '*.asmo'))):      # (the languages) goes into the drawer project

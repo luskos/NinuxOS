@@ -228,6 +228,20 @@ f513eb7c	The name of the object to put into the Dock, Enter:
 a0c9fdac	Turning the network on ...	
 aca13c8d	data:a link-icon: it knows where its thing is and fetches it	
 2eeacdf9	net on	
+70208491	DOOM	
+b3e6719c	Doom	
+4e3a0267	Doom - E1M1	
+e24a8c51	Doom closed	
+6eb6a837	LINEDEFS	
+72b0d932	NODES	
+63404b15	NXCOLORS	
+3522eeb3	SECTORS	
+43fb860c	SEGS	
+91bd97a9	SIDEDEFS	
+72c34616	SSECTORS	
+a0395743	THINGS	
+9b1b6cc7	The object doom_e1m1 is not in the cabinet.	
+0aa2ac5a	VERTEXES	
 ed60c4ad	 are now the object '	
 2ade8f0e	 of DATA in 	
 1311e410	' cannot be opened from here.	

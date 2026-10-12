@@ -675,6 +675,31 @@ sys_data_len:                           ; (name of an object) -> the length of i
         jz ninux_nothing
         mov rax, [rax + 0x58]
         ret
+sys_data_take:                          ; (name of an object) -> where a copy of its DATA lies in my own memory (0: none);
+        mov rax, [rel ninux_api]        ; peek() reads it. For data read byte by byte many times: a map, a table (v3.1.16)
+        call [rax + 0x68]
+        test rax, rax
+        jz ninux_nothing
+        push rbx
+        push r12
+        mov rbx, rax
+        mov rdi, [rbx + 0x58]
+        add rdi, 8
+        call rt_alloc
+        mov r12, rax
+        mov [rel ninux_data_kept], rax  ; (kept here too, so that the memory stays the program's)
+        mov rdi, rax
+        mov rsi, rbx
+        add rsi, [rbx + 0x10]
+        mov rcx, [rbx + 0x58]
+        rep movsb
+        mov rax, r12
+        pop r12
+        pop rbx
+        ret
+sys_peek:                               ; (where) -> the byte that stands there
+        movzx eax, byte [rdi]
+        ret
 sys_data_code:                          ; (name of an object, i) -> byte i of its DATA; 0: beyond it
         push rsi
         mov rax, [rel ninux_api]
@@ -1026,4 +1051,5 @@ ninux_system_names:                     ; system(name): the number of the name i
 ninux_rating:   dq 0
 ninux_net_room: dq 0
 ninux_shell_room: dq 0
+ninux_data_kept: dq 0
 %endmacro
