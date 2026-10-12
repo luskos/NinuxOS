@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.1.54 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.1.55 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -762,6 +762,21 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.1.55** **The Samsung A35 on the Y520: the phone starts, but "No DHCP answer". DHCP is given fifteen seconds instead of four and a half (T21).**
+**The owner, with the real phone**: "at `net on` it writes: No DHCP answer. Set one: net ip A.B.C.D ... - and then
+`tether` finds the device, but that is as far as it goes." **What that says**: the phone was seen and all three
+steps of starting it passed (else `net on` would have said "did not start (step N)") - so the A35 speaks RNDIS and
+the driver's talk with it is right. What failed is the next thing: an address by DHCP. **What was looked at**: the
+system's DHCP question already asks for the answer to be sent to everybody (the "broadcast" flag is set), so that
+is not it. **The likeliest cause, mended on a guess**: a phone begins to hand out addresses only some seconds
+after it is told to begin (it sets up its side of the cable and starts its DHCP service then), and the system
+asked three times, a second and a half each, and gave up. Now it asks ten times - fifteen seconds; where the
+answer comes at once (QEMU) nothing changes: seen again there, an address and three answers to `ping`. *Not
+known*: whether this is the cause - no photograph of the screen came with the report. If it still says "No DHCP
+answer", these tell which side is silent: `net` (its last line counts frames in and out), `tether` (the phone's
+last answer); and an address set by hand tries the road without DHCP - `net ip 192.168.42.100 255.255.255.0
+192.168.42.129`, then `ping 192.168.42.129` (the numbers Android phones have used for the cable for years; a
+newer Android may use others).
 - [ ] **v3.1.54** **The database: the owner's decisions, and the first two things made by them - strict or free tables, and transactions (T108).**
 **The owner decided** (12 October 2026, on docs/BAZA.md): "faster we shall not be for now - they are 30 years ahead
 - but easier and safer." (1) *What is in*: as proposed - data, tables, transactions as the core; then kept views,
@@ -1795,7 +1810,10 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.54):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.55):
+      41. *The A35 again (v3.1.55)*: `usb on`, `net on` (it may take up to fifteen seconds now). If an address comes: `ping
+8.8.8.8`. If it says "No DHCP answer" again: `net`, then `tether`, and photograph the screen; then `net ip
+192.168.42.100 255.255.255.0 192.168.42.129` and `ping 192.168.42.129`, and photograph that too.
       40. *The Samsung A35 on the Y520 (v3.1.51)*: the cable in; on the phone Settings - Connections - Mobile Hotspot and
 Tethering - USB tethering ON. Then: `usb on` (does it say "a phone sharing its network"?), `net on` (does it say
 "Network: through the phone" and an address?), `ping 8.8.8.8`. Whatever it says: then `tether`, and photograph the

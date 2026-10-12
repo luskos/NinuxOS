@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.1.55** (12 October 2026)
+  - DHCP asks ten times (fifteen seconds) instead of three: the owner's Samsung A35 started over USB but gave no address in the first four and a half seconds. Still works in QEMU.
 - **v3.1.54** (12 October 2026)
   - The database by the owner's decisions: tables strict or free (`CREATE TABLE ... STRICT`) and transactions (BEGIN, COMMIT, ROLLBACK - one writer on a copy) in pyton/sql.py; the same under real Python and compiled.
 - **v3.1.53** (12 October 2026)

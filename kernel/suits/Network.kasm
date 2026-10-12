@@ -1387,7 +1387,9 @@ dhcp_run:
         rdtsc
         mov [rel d_89468],eax
         mov dword [rel d_89390],0x0
-        mov ebx,0x3
+        mov ebx,0xa                     ; v3.1.55: ten tries of a second and a half, not three - a phone that shares
+                                        ; its network starts handing out addresses only some seconds after it is
+                                        ; told to begin (the owner's Samsung A35: "No DHCP answer" with three)
 L_87412:
         mov byte [rel d_8948c],0x1
         mov eax,0x1
