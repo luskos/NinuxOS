@@ -72,3 +72,9 @@ foreign data under the old names and are never read for facts.
 ## Answers
 
 In Bulgarian, short, the result first. Say plainly what was not run and what is not known.
+
+## A sound when a prompt is done
+
+The owner does other things while Claude works. As the last thing of every answer - whatever the
+answer was - Claude runs `python C:\Users\Vatlot\Desktop\claude_done.py` (three notes and Windows'
+own sound), so that he hears it is his turn. (The owner, 12 October 2026.)

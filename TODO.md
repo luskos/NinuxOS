@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.1.23 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.1.24 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -672,6 +672,21 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.1.24** **The floors are not made at the start any more (the owner, on the Y520: "only from the stick, v3.1.23 - the desk
+does not want to start").** What is known: with v3.1.20 the machine went out when the desk was entered; from v3.1.21
+the floors were loud - and for a *program* a loud reach is what any fault of a program is: the program is closed and
+the shell stays. "The desk does not start" fits that exactly: on the Y520 Desk2 reaches into the 6 MB the floors had
+taken. Why it does so there and not in QEMU is not known; the floors took the first free 8 MB, which lie among
+everything the system took and gave back while starting. **Now**: (1) nothing is made at the start - the system
+starts as it did before v3.1.18; (2) **`floors on`** makes the floors, and takes their 6 MB from the *top* of the
+memory under 4 GB, where nothing has ever lain; (3) a reach into them is remembered - `floors` says how many times,
+at which address and by which instruction - so one try on the Y520 says who it is. Seen in QEMU: not made at the
+start; `floors on` (the floors at 0x7F800000 with 2 GB), the desk and a program run, the cellar looked 23 times,
+nothing reached in; `floors test` gives the red screen. **A sound when a prompt is done**: the owner asked for it -
+`C:/Users/Vatlot/Desktop/claude_done.py`, run by Claude as the last thing of every answer (DIRECTIVE.md). **Reported
+by the owner and not looked into yet**: a system of v3.0.75 on the disk, updated from the stick of v3.1.23, took
+everything but `acpi`, `desk2` and `files`, and its Sentinel is unhappy; the mouse did not move when started from the
+stick (a stick written anew has `usb boot on` off - to be confirmed).
 - [ ] **v3.1.23** **Npad is pulled by its corner (T05).** The second program that follows the size of its window (Files was the
 first): a small square in the lower right corner; when the window has a new size Npad takes as many letters a line
 and as many lines as fit, the line of state moves to the new bottom, and the reader's big word stands in the new
@@ -1130,7 +1145,11 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.23):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.24):
+      16. *From the stick (v3.1.24)*: (a) the desk must start again, as before; if it does not, write down exactly what
+the screen says. (b) Then, from the shell: `floors on`, start the desk (the Windows key twice), work a little, back to
+the shell, `floors` - photograph it: "Reached into from above: N times; the last time at ... by the instruction at
+...". (c) The mouse: if it does not move, `usb on` in the shell - say whether that brings it back.
       15. *Npad by its corner (v3.1.23)*: hold the small square in Npad's lower right corner, move, let go - longer or
 shorter lines, more or fewer of them; Read still shows its word in the middle.
       14. *On the Y520 (v3.1.22)*: `shapes` - how many pictures a second now (it was 33.8 on one core); `vatman` - the new

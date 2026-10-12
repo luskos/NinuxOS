@@ -1,5 +1,5 @@
 
-[ninux] NinuxOS v3.1.20 kernel started
+[ninux] NinuxOS v3.1.23 kernel started
 [ninux] relocated desktop: 10 places
 [ninux] relocated net: 105 places
 [ninux] relocated studio: 40 places
@@ -13,7 +13,7 @@
 [ninux] relocated search: 21 places
 [ninux] relocated projector: 21 places
 [ninux] relocated widgets: 26 places
-[ext] core 61968 bytes, extension 179368 bytes: SHA-256 ok
+[ext] core 61968 bytes, extension 179560 bytes: SHA-256 ok
 [pci] 6 functions on the bus
 [acpi] power-off ready (FADT + \_S5_)
 [store] boot disk found: cabinet is writable in maintenance mode
@@ -108,31 +108,37 @@
 [mux] multiplexer on: the desktop is task 0
 [mux] programs take turns on the first core only ('cores all' = every core)
 [desk2] started
-[mux] own memory + page tables for the new program at 0x0000000002600000
+[desk2] closed
+[mux] multiplexer off
+[kasm] on: k_words
+[ninux] run desk2
+[mux] multiplexer on: the desktop is task 0
+[mux] programs take turns on the first core only ('cores all' = every core)
+[desk2] started
+[mux] own memory + page tables for the new program at 0x0000000001E00000
 [mux] new task: Doom
 [boot] the desktop ran 10 s: it starts by itself next time
 Doom closed
 [desk2] closed
 [mux] multiplexer off
-[kasm] on: k_words
   NinuxOS stopped: Page fault  (exception 14)
 
-  RIP 0x0000000000091D6F
+  RIP 0x000000000009229B
       in the kernel
   ERR 0x0000000000000000
-  CR2 0x0000000000E00000
+  CR2 0x000000007FA00000
   RSP 0x000000000007FFE0
-  RAX 0x0000000000E00000
+  RAX 0x000000007FA00000
   RBX 0x0000000000011A20
   RCX 0x000000000000000A
   RDX 0x0000000000000009
-  RSI 0x00000000000000A0
+  RSI 0x0000000000000190
   RDI 0x0000000000000064
   RBP 0x0000000000000000
   R8  0x00000000000C0A1E
   R9  0x0000000000000000
   R10 0x0000000000009490
-  R11 0x0B9F26EC87B63AA8
+  R11 0x0000000000000018
   R12 0x0000000000011A27
   R13 0x00000000000117BB
   R14 0x0000000000000000

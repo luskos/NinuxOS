@@ -2414,6 +2414,12 @@ shp_says_3:
 ; ---- v3.1.18: `floors` - how the floors stand; `floors test` goes down, and the machine goes out (T95) --
 entry_04:                               ; r12 = what follows the word
         add rsp,0x8
+        mov al,[r12]
+        or al,0x20
+        cmp al,'o'                      ; `floors on`: made now (v3.1.24: not at the start any more)
+        jne short floors_made
+        call floor_start
+floors_made:
         cmp byte [rel floor_on],0x0
         jnz short floors_have
         lea rdi,[rel floors_says_none]
@@ -2454,6 +2460,20 @@ floors_say:
         call print_number
         lea rdi,[rel floors_says_3]
         call api_print
+        lea rdi,[rel floors_says_reached]
+        call api_print
+        mov rdi,[rel floor_reached]
+        call print_number
+        lea rdi,[rel floors_says_by]
+        call api_print
+        mov rdi,[rel floor_reached_at]
+        call print_hex
+        lea rdi,[rel floors_says_by_2]
+        call api_print
+        mov rdi,[rel floor_reached_by]
+        call print_hex
+        lea rdi,[rel chips_says_nl]
+        call api_print
         cmp byte [rel floor_quiet],0x0
         jnz short floors_say_quiet
         lea rdi,[rel floors_says_loud]
@@ -2473,7 +2493,14 @@ floors_say_quiet:
         call api_print
         jmp near L_0b044
 floors_says_none:
-        db 'floors: the cellar was not made at the start (no 8 MB of memory under 4 GB in one piece).', 10, 0
+        db 'The floors are not made. `floors on` makes them (the cellar and floor 0: 6 MB at the top of the memory under 4 GB);', 10
+        db 'then start the desk and the programs, and `floors` says whether anything reached into them.', 10, 0
+floors_says_reached:
+        db 'Reached into from above: ', 0
+floors_says_by:
+        db ' times; the last time at ', 0
+floors_says_by_2:
+        db ' by the instruction at ', 0
 floors_says_1:
         db 'Floor -1, the cellar: 2 MB that stand in no table of pages; it has tables of its own and no door.', 10
         db 'Floor 0: 2 MB under it and 2 MB over it, in no table at all.', 10

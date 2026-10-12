@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.1.24** (11 October 2026)
+  - The floors are made by `floors on`, not at the start (the desk did not start with them on the owner's machine); they lie at the top of the memory under 4 GB and remember what reached into them.
 - **v3.1.23** (11 October 2026)
   - Npad follows the size of its window: it can be pulled by its lower right corner.
 - **v3.1.22** (11 October 2026)

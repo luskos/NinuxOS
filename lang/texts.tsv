@@ -1580,6 +1580,7 @@ e2543b39	kernel/suits/Words.kasm	1	yes	 - AMD's\n
 c4fbb416	kernel/suits/Words.kasm	1	yes	 MHz on average)\n
 363d1413	kernel/suits/Words.kasm	1	yes	 W on average\n
 d6df8b76	kernel/suits/Words.kasm	1	yes	 a second), a number at a time, the picture cut among the cores.\n
+b87f02f0	kernel/suits/Words.kasm	1	yes	 by the instruction at 
 773b1a9d	kernel/suits/Words.kasm	1	yes	 cores run):\n
 ab4e221d	kernel/suits/Words.kasm	1	yes	 million additions a second.\n
 e6709f1b	kernel/suits/Words.kasm	1	yes	 million cycles\n
@@ -1589,6 +1590,7 @@ ea2384af	kernel/suits/Words.kasm	1	yes	 million ticks a second\n
 4724b772	kernel/suits/Words.kasm	1	yes	 pictures of 320 x 200 dots in 5 seconds (
 966ee9ed	kernel/suits/Words.kasm	1	yes	 times (watched, not acted on).\n
 e059135a	kernel/suits/Words.kasm	1	yes	 times since the start (about once a second).\nThe key the system is signed with: as it was. The processor's table of segments: found changed 
+2a43dd97	kernel/suits/Words.kasm	1	yes	 times; the last time at 
 d98881ec	kernel/suits/Words.kasm	1	yes	, 128 bits 
 9c140411	kernel/suits/Words.kasm	1	yes	, 256 bits 
 7310540a	kernel/suits/Words.kasm	1	yes	, 4 at once 
@@ -1610,15 +1612,16 @@ f3bc0c73	kernel/suits/Words.kasm	1	yes	. `floors quiet`: from then on the machin
 4950f199	kernel/suits/Words.kasm	1	yes	Not yet: these kinds as elements of a circuit that is made into code; a matrix times a matrix.\n
 e8fccdc0	kernel/suits/Words.kasm	1	yes	Programs that run, by the turns they have had (none listed: none runs):\n
 8f3503c6	kernel/suits/Words.kasm	1	yes	QUIET: a reach into floor 0 or the cellar puts the machine out, saying nothing. `floors loud` says again.\n`floors test` reaches into the cellar.\n
+bb1c3ff5	kernel/suits/Words.kasm	1	yes	Reached into from above: 
 72bd5971	kernel/suits/Words.kasm	1	yes	Rows of memory, one XORed with another into a third where they lie (
 4a3c2b9a	kernel/suits/Words.kasm	1	yes	Since the start, 
 349b5304	kernel/suits/Words.kasm	1	yes	THE CELLAR WAS REACHED AND THE MACHINE STILL RUNS - the floors do not hold.\n
+0400d599	kernel/suits/Words.kasm	1	yes	The floors are not made. `floors on` makes them (the cellar and floor 0: 6 MB at the top of the memory under 4 GB);\nthen start the desk and the programs, and `floors` says whether anything reached into them.\n
 7adc0716	kernel/suits/Words.kasm	1	yes	Vatman on this machine - each way worked for one second, on one core.\nA circuit, the full adder of five gates (inputs 12, 10 and 0):\n
 73865805	kernel/suits/Words.kasm	1	yes	Ythe ninth generation (Kaby Lake) - the one kernels in PyTon are to be written for first\n
 264d8ce7	kernel/suits/Words.kasm	1	yes	a generation not in the list here\n
 f5f52931	kernel/suits/Words.kasm	1	yes	a word at a time 
 137e6457	kernel/suits/Words.kasm	1	yes	chips: no graphics chip was found on the PCI bus.\n
-2dcd9105	kernel/suits/Words.kasm	1	yes	floors: the cellar was not made at the start (no 8 MB of memory under 4 GB in one piece).\n
 23c89ef8	kernel/suits/Words.kasm	1	yes	no memory for three such rows\n
 83246fbf	kernel/suits/Words.kasm	1	yes	shapes: no memory for the picture.\n
 390464df	kernel/suits/Words.kasm	1	yes	shapes: three spheres joined smoothly, drawn by rays - 

@@ -1,15 +1,22 @@
-# q_v3_floors.txt - v3.1.21 (T95): the floors stand, programs run; loud: going down gives the red screen
+# q_v3_floors.txt - v3.1.24 (T95): the floors are made by word; programs run; a reach is remembered; loud: the red screen
 qemu -smp 2 -m 2G -cpu max
 waitlog [chain] the system started 90
 wait 4
+esc
+wait 2
+type cls
+type floors
+type floors on
+wait 3
+type desk desk2
+wait 8
 moveto 352 320
 click
 wait 10
 esc
 wait 2
 esc
-wait 2
-type cls
+wait 3
 type floors
 wait 2
 snap f_02_floors

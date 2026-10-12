@@ -2354,12 +2354,43 @@ floor_start:                            ; at the start (desk_first): the floors 
         push rsi
         push rdi
         push r8
-        mov edi,0x800000
-        call api_memory
-        test rax,rax
-        jz near floor_start_out
-        add rax,0x1fffff
+        cmp byte [rel floor_on],0x0
+        jnz near floor_start_out        ; they stand already
+        ; v3.1.24: 6 MB from the top of the memory under 4 GB, where nothing has ever lain - not the first free
+        ; 8 MB, which lie among everything the system took and gave back at its start
+        mov rax,[rel d_1535b]           ; how many pages the map of free memory has
+        cmp rax,0x100000
+        jna short floor_start_top
+        mov eax,0x100000
+floor_start_top:
+        shl rax,12
+        sub rax,0x600000
         and rax,0xffffffffffe00000
+floor_start_look:
+        cmp rax,0x4000000
+        jc near floor_start_out         ; nothing free down to 64 MB: no floors
+        mov rcx,rax
+        shr rcx,12
+        mov edx,0x600
+        mov r8,[rel d_1534b]
+floor_start_free:
+        bt [r8],rcx
+        jc short floor_start_lower
+        inc rcx
+        dec edx
+        jnz short floor_start_free
+        push rax
+        mov rdi,rax
+        shr rdi,12
+        mov esi,0x600
+        call mem_lock                   ; taken: nobody is handed these pages
+        sub qword [rel d_1536b],0x600
+        pop rax
+        jmp short floor_start_have
+floor_start_lower:
+        sub rax,0x200000
+        jmp short floor_start_look
+floor_start_have:
         lea rcx,[rax+0x5fffff]
         mov rdx,rax
         shr rdx,30
@@ -2479,6 +2510,10 @@ floor_fault:                            ; stands for: mov [rel d_14f1c],rax (rax
         cmp rax,0x600000
         jnc short floor_fault_out
         inc qword [rel floor_reached]
+        mov rax,[rel d_14f1c]           ; v3.1.24: where, and by which instruction - `floors` says it
+        mov [rel floor_reached_at],rax
+        mov rax,[rel d_14f0c]
+        mov [rel floor_reached_by],rax
         cmp byte [rel floor_quiet],0x0  ; v3.1.21: until it is told to be quiet the system says what happened -
         jz short floor_fault_out        ; the ordinary red screen, whose CR2 lies in the floors (`floors` says where)
         xor edi,edi                     ; quiet: somebody came down, the machine goes out
@@ -2565,6 +2600,10 @@ floor_beats:
 floor_segments:
         dq 0                            ; how many times the table of segments was found changed
 floor_reached:
+        dq 0
+floor_reached_at:
+        dq 0
+floor_reached_by:
         dq 0
 floor_quiet:
         db 0                            ; 0: say what happened (the red screen); 1: the machine goes out
@@ -2721,7 +2760,8 @@ picture_note_done:
 ; the system says so and stays in the shell.
 desk_first:                             ; stands for: call boot_desktop_ask
         call work_start                 ; v3.1.06 (T94): does this processor count its energy and its work?
-        call floor_start                ; v3.1.18 (T95): the cellar and floor 0
+                                        ; (v3.1.24: the floors are not made here any more - on the owner's machine the
+                                        ; desk did not start with them; `floors on` makes them, to be tried by hand)
         call lang_boot                  ; (v3.0.97: the language the cabinet says, before anything more is said)
         mov rcx,[rel cabinet_table]
         cmp dword [rcx],0x4e424143

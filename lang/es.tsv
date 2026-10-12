@@ -1580,6 +1580,7 @@ e2543b39	 - AMD's\n
 c4fbb416	 MHz on average)\n	
 363d1413	 W on average\n	
 d6df8b76	 a second), a number at a time, the picture cut among the cores.\n	
+b87f02f0	 by the instruction at 	
 773b1a9d	 cores run):\n	
 ab4e221d	 million additions a second.\n	
 e6709f1b	 million cycles\n	
@@ -1589,6 +1590,7 @@ ea2384af	 million ticks a second\n
 4724b772	 pictures of 320 x 200 dots in 5 seconds (	
 966ee9ed	 times (watched, not acted on).\n	
 e059135a	 times since the start (about once a second).\nThe key the system is signed with: as it was. The processor's table of segments: found changed 	
+2a43dd97	 times; the last time at 	
 d98881ec	, 128 bits 	
 9c140411	, 256 bits 	
 7310540a	, 4 at once 	
@@ -1610,15 +1612,16 @@ f3bc0c73	. `floors quiet`: from then on the machine goes out instead, saying not
 4950f199	Not yet: these kinds as elements of a circuit that is made into code; a matrix times a matrix.\n	
 e8fccdc0	Programs that run, by the turns they have had (none listed: none runs):\n	
 8f3503c6	QUIET: a reach into floor 0 or the cellar puts the machine out, saying nothing. `floors loud` says again.\n`floors test` reaches into the cellar.\n	
+bb1c3ff5	Reached into from above: 	
 72bd5971	Rows of memory, one XORed with another into a third where they lie (	
 4a3c2b9a	Since the start, 	
 349b5304	THE CELLAR WAS REACHED AND THE MACHINE STILL RUNS - the floors do not hold.\n	
+0400d599	The floors are not made. `floors on` makes them (the cellar and floor 0: 6 MB at the top of the memory under 4 GB);\nthen start the desk and the programs, and `floors` says whether anything reached into them.\n	
 7adc0716	Vatman on this machine - each way worked for one second, on one core.\nA circuit, the full adder of five gates (inputs 12, 10 and 0):\n	
 73865805	Ythe ninth generation (Kaby Lake) - the one kernels in PyTon are to be written for first\n	
 264d8ce7	a generation not in the list here\n	
 f5f52931	a word at a time 	
 137e6457	chips: no graphics chip was found on the PCI bus.\n	
-2dcd9105	floors: the cellar was not made at the start (no 8 MB of memory under 4 GB in one piece).\n	
 23c89ef8	no memory for three such rows\n	
 83246fbf	shapes: no memory for the picture.\n	
 390464df	shapes: three spheres joined smoothly, drawn by rays - 	
