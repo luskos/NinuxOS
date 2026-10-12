@@ -797,6 +797,8 @@ api_guard_says:
 split_service:                          ; stands for the end of the programs function: "no such number: -1"
         cmp rdi,0x11                    ; v3.0.98: the language (rsi = 0: English again)
         je near lang_service
+        cmp rdi,0x17                    ; v3.1.19 (T101): a picture of the program's own
+        je near picture_service
         cmp rdi,0x15                    ; v3.1.02: how big the program's window is now
         je near window_service
         cmp rdi,0x16
@@ -2532,6 +2534,143 @@ floor_on:
         db 0
 floors_word:
         db 'floors', 0
+
+; ---- v3.1.19: a picture of a program's own, shown with one call (T101) -------------------------------
+; A program could draw with fill, text and image (an object's picture); a picture it worked out
+; itself it had to draw dot by dot or strip by strip - a thousand calls for one view of Doom.
+; Now: the programs function, number 0x17, rsi = six numbers - x, y, how wide, how tall, where
+; the dots lie in the program's memory (32 bits each, row after row), and how many times as big
+; it is to be shown (1 to 8). It is one more kind of drawing in the multiplexer's list (kind 9):
+; when the list is drawn into the program's window the dots are copied from the program's
+; memory, cut at the window's edges. The memory is looked at first (memory_ok): a program may
+; show only what is its own.
+picture_service:
+        push rbx
+        push r12
+        mov rbx,rsi
+        mov rdi,rbx
+        mov esi,48
+        call memory_ok
+        test eax,eax
+        jz near picture_service_no
+        mov rax,[rbx+16]
+        mov rcx,[rbx+24]
+        mov rdx,[rbx+40]
+        dec rax
+        cmp rax,4096
+        jnc near picture_service_no
+        dec rcx
+        cmp rcx,4096
+        jnc near picture_service_no
+        dec rdx
+        cmp rdx,8
+        jnc near picture_service_no
+        mov rsi,[rbx+16]
+        imul rsi,[rbx+24]
+        shl rsi,2
+        mov rdi,[rbx+32]
+        call memory_ok
+        test eax,eax
+        jz short picture_service_no
+        call mux_this_task
+        test rax,rax
+        jz short picture_service_no
+        call mux_window_frame
+        mov eax,0x9
+        xor ecx,ecx
+        mov rsi,rbx
+        call mux_draw_note
+        test rax,rax
+        jz short picture_service_no
+        mov rcx,[rbx]
+        mov [rax+0x10],rcx
+        mov rcx,[rbx+8]
+        mov [rax+0x18],rcx
+        mov rcx,[rbx+16]
+        mov [rax+0x20],rcx
+        mov rcx,[rbx+24]
+        mov [rax+0x28],rcx
+        mov rcx,[rbx+32]
+        mov [rax+0x30],rcx
+        mov rcx,[rbx+40]
+        mov [rax+0x38],rcx
+        xor eax,eax
+        pop r12
+        pop rbx
+        retq
+picture_service_no:
+        mov rax,0xffffffffffffffff
+        pop r12
+        pop rbx
+        retq
+
+picture_note:                           ; in mux_compose: rbx = the drawing, eax = its kind, rdi, rsi = where in the window
+        cmp eax,0x9
+        jne near L_54d77
+        push r13
+        push r14
+        push r15
+        push rdi
+        push rsi
+        mov rdx,[rbx+0x20]
+        imul rdx,[rbx+0x38]
+        mov rcx,[rbx+0x28]
+        imul rcx,[rbx+0x38]
+        call mux_dirty_add
+        pop rsi
+        pop rdi
+        mov r8,[rbx+0x30]               ; the program's dots
+        mov r9,[rbx+0x38]               ; how many times as big
+        xor r10d,r10d                   ; the row of the picture
+picture_note_row:
+        cmp r10,[rbx+0x28]
+        jae near picture_note_done
+        xor r11d,r11d                   ; every row is drawn r9 times
+picture_note_again:
+        cmp r11,r9
+        jae near picture_note_row_next
+        mov rax,r10
+        imul rax,r9
+        add rax,r11
+        add rax,rsi                     ; the row of the window
+        cmp rax,[rel screen_height]
+        jae short picture_note_again_next
+        imul rax,[rel screen_line_bytes]
+        add rax,[rel screen_memory]
+        mov r13,rax
+        mov r14,r10
+        imul r14,[rbx+0x20]
+        lea r14,[r8+r14*4]
+        xor ecx,ecx                     ; the dot of the picture
+picture_note_dot:
+        cmp rcx,[rbx+0x20]
+        jae short picture_note_again_next
+        mov edx,[r14+rcx*4]
+        mov rax,rcx
+        imul rax,r9
+        add rax,rdi                     ; the dot of the window
+        mov r15,r9
+picture_note_put:
+        cmp rax,[rel screen_width]
+        jae short picture_note_skip
+        mov [r13+rax*4],edx
+picture_note_skip:
+        inc rax
+        dec r15
+        jnz short picture_note_put
+        inc rcx
+        jmp short picture_note_dot
+picture_note_again_next:
+        inc r11
+        jmp near picture_note_again
+picture_note_row_next:
+        inc r10
+        jmp near picture_note_row
+picture_note_done:
+        pop r15
+        pop r14
+        pop r13
+        jmp near L_54d77
 
 ; ---- v3.0.95: the desk first ---------------------------------------------------------------------
 ; The owner: "I am tired of typing desktop." The system now starts into the desk; who wants the

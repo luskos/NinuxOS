@@ -20505,7 +20505,11 @@ L_54b21:
         jz near L_54d2e
         cmp eax,0x8
         jz short L_54c13
+%ifdef PLAIN_KERNEL
         jmp near L_54d77
+%else
+        jmp near picture_note           ; v3.1.19 (T101): one more kind of drawing - a picture of the program's own
+%endif
 
 L_54c13:
         mov rdx,[rbx+0x20]

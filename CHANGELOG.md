@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.1.19** (11 October 2026)
+  - A program can make a picture of its own and show it with one call (programs function 0x17; PyTon: picture, picture_strip, picture_dot, picture_fill, picture_show). Doom draws its view through it at 320 x 200.
 - **v3.1.18** (11 October 2026)
   - Floors, the first step: a cellar outside every table of pages with an empty floor around it; a reach into either, or a change of what the cellar guards, puts the machine out. `floors`, `floors test`. Seen in QEMU.
 - **v3.1.17** (11 October 2026)

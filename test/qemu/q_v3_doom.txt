@@ -1,0 +1,18 @@
+# q_v3_doom.txt - v3.1.19: Doom drawn through a picture of its own (T101)
+qemu -smp 2 -m 2G -cpu max
+waitlog [chain] the system started 90
+wait 4
+moveto 352 320
+click
+wait 14
+snap g_00_doom
+key up
+wait 4
+key up
+wait 4
+key left
+wait 5
+snap g_01_doom
+tab
+wait 5
+snap g_02_map

@@ -675,6 +675,82 @@ sys_data_len:                           ; (name of an object) -> the length of i
         jz ninux_nothing
         mov rax, [rax + 0x58]
         ret
+sys_picture:                            ; (wide, tall) -> a picture of my own: that many dots, all black; drawn into
+        push rbx                        ; with picture_strip / picture_dot / picture_fill and shown with picture_show (v3.1.19)
+        push r12
+        mov rbx, rdi
+        mov r12, rsi
+        imul rdi, rsi
+        shl rdi, 2
+        add rdi, 16
+        call rt_alloc
+        mov [rax], rbx
+        mov [rax + 8], r12
+        mov [rel ninux_picture_kept], rax
+        pop r12
+        pop rbx
+        ret
+sys_picture_strip:                      ; (picture, x, y0, y1, colour): the dots y0 .. y1 - 1 of column x
+        cmp rsi, [rdi]
+        jae ninux_picture_out
+        test rdx, rdx
+        jns ninux_picture_top
+        xor edx, edx
+ninux_picture_top:
+        mov rax, [rdi + 8]
+        cmp rcx, rax
+        jle ninux_picture_bottom
+        mov rcx, rax
+ninux_picture_bottom:
+        cmp rdx, rcx
+        jge ninux_picture_out
+        mov rax, [rdi]
+        mov r9, rdx
+        imul r9, rax
+        add r9, rsi
+        lea r9, [rdi + r9 * 4 + 16]
+        shl rax, 2
+        sub rcx, rdx
+ninux_picture_next:
+        mov [r9], r8d
+        add r9, rax
+        dec rcx
+        jnz ninux_picture_next
+ninux_picture_out:
+        ret
+sys_picture_dot:                        ; (picture, x, y, colour)
+        cmp rsi, [rdi]
+        jae ninux_picture_out
+        cmp rdx, [rdi + 8]
+        jae ninux_picture_out
+        imul rdx, [rdi]
+        add rdx, rsi
+        mov [rdi + rdx * 4 + 16], ecx
+        ret
+sys_picture_fill:                       ; (picture, colour): every dot
+        mov rcx, [rdi]
+        imul rcx, [rdi + 8]
+        mov eax, esi
+        lea rdi, [rdi + 16]
+        rep stosd
+        ret
+sys_picture_show:                       ; (picture, x, y, times): into my window, every dot `times` dots wide and tall
+        sub rsp, 56
+        mov [rsp], rsi
+        mov [rsp + 8], rdx
+        mov rax, [rdi]
+        mov [rsp + 16], rax
+        mov rax, [rdi + 8]
+        mov [rsp + 24], rax
+        lea rax, [rdi + 16]
+        mov [rsp + 32], rax
+        mov [rsp + 40], rcx
+        mov edi, 0x17
+        mov rsi, rsp
+        mov rax, [rel ninux_api]
+        call [rax + 0x118]
+        add rsp, 56
+        ret
 sys_data_take:                          ; (name of an object) -> where a copy of its DATA lies in my own memory (0: none);
         mov rax, [rel ninux_api]        ; peek() reads it. For data read byte by byte many times: a map, a table (v3.1.16)
         call [rax + 0x68]
@@ -1052,4 +1128,5 @@ ninux_rating:   dq 0
 ninux_net_room: dq 0
 ninux_shell_room: dq 0
 ninux_data_kept: dq 0
+ninux_picture_kept: dq 0
 %endmacro

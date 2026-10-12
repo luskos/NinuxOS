@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.1.18 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.1.19 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -652,6 +652,19 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.1.19** **A picture of a program's own, shown with one call (T101); Doom drawn through it at its own 320 x 200.** *Seen in
+QEMU* (test/qemu/q_v3_doom.txt: the first room, two steps forward, a turn - the picture follows). The programs
+function has a number 0x17: six numbers - x, y, how wide, how tall, where the dots lie in the program's memory, how
+many times as big (1 to 8) - and the multiplexer's list of drawings a ninth kind (`picture_service`, `picture_note`
+in kernel/New.kasm): when the list is drawn into the program's window the dots are copied out of the program's
+memory, cut at the window's edges. The memory is looked at first (`memory_ok`): a program shows only what is its own.
+PyTon: `picture(wide, tall)` makes one, `picture_strip(p, x, y0, y1, colour)`, `picture_dot`, `picture_fill` draw
+into it in the program's own memory (no call of the system), `picture_show(p, x, y, times)` shows it. **Doom** draws
+its view so: 320 columns, 200 rows, shown twice as big - about two thousand strips a view, each a few instructions,
+and one call of the system instead of a thousand. One place of old code changed, as long as it was. *Known and left*:
+`memory_ok` still says no to any memory above 4 GB - nothing lies there until the lower memory is used up, but a
+program that got its memory there could hand the system nothing; to be mended with the rest of what assumes 4 GB.
+Next for Doom: the walls with their textures - a column of a texture into a column of the picture.
 - [ ] **v3.1.18** **Floors, the first step: a cellar in no table of pages, an empty floor 0 around it, a lift that only goes up -
 and the machine goes out when somebody comes down (T95).** *Seen in QEMU* (test/qemu/q_v3_floors.txt, on a full
 processor with 2 GB and on a plain one with 512 MB). At the start (`floor_start`) 6 MB of memory are taken: the middle
@@ -1045,7 +1058,9 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.18):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.19):
+      11. *Doom through its own picture (v3.1.19)*: the icon Doom - the first room, finer than before (320 x 200); every
+arrow key redraws it. Say how fast a step is drawn now.
       10. *Floors on the Y520 (v3.1.18)*: (a) everything starts and runs as before; (b) `floors`: the text and a number of
 looks that grows by about one a second; (c) **`floors test`: the machine must go out** within two seconds, with
 nothing on the screen - start it again after. If instead a line "THE CELLAR WAS REACHED" comes, or a red screen, say so.

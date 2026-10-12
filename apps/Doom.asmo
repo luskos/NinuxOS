@@ -13,8 +13,8 @@
 #   a wall with a room behind it draws only its upper and lower steps and lets the view through.
 # Not yet: textures (every wall and floor has the average colour of its texture, darker where
 # the room is darker), the things and monsters, doors that open, walking into walls being
-# stopped, sound - and the picture is 160 columns of 4 dots, drawn by `fill`, because a program
-# cannot yet hand the system a picture of its own in one call (T101).
+# stopped, sound. The view is drawn into a picture of the program's own, 320 x 200 dots as the
+# game has it, and shown with one call (v3.1.19, T101), twice as big.
 # Keys: up, down - walk; left, right - turn; Tab - the map from above; ESC - leave.
 # The data: the object `doom_e1m1`, made by the build from the shareware data file of the game
 # (tools/doom_pack.py): the lumps of the map E1M1 as they are.
@@ -23,11 +23,12 @@ META = {"type": "icon", "label": "Doom", "kind": "app"}
 
 WX = 0
 WY = 0
-COLS = 160      # the picture: columns and rows, each DOT dots of the screen
-ROWS = 100
-DOT = 4
-HW = 80
-HH = 50
+COLS = 320      # the picture: columns and rows, as the game has them, each DOT dots of the screen
+ROWS = 200
+DOT = 2
+HW = 160
+HH = 100
+P = 0           # the picture the view is drawn into (v3.1.19): shown with one call when it is whole
 NEAR = 4
 SIN = [0, 1144, 2287, 3430, 4572, 5712, 6850, 7987, 9121, 10252, 11380, 12505, 13626, 14742, 15855, 16962, 18064, 19161, 20252, 21336, 22415, 23486, 24550, 25607, 26656, 27697, 28729, 29753, 30767, 31772, 32768, 33754, 34729, 35693, 36647, 37590, 38521, 39441, 40348, 41243, 42126, 42995, 43852, 44695, 45525, 46341, 47143, 47930, 48703, 49461, 50203, 50931, 51643, 52339, 53020, 53684, 54332, 54963, 55578, 56175, 56756, 57319, 57865, 58393, 58903, 59396, 59870, 60326, 60764, 61183, 61584, 61966, 62328, 62672, 62997, 63303, 63589, 63856, 64104, 64332, 64540, 64729, 64898, 65048, 65177, 65287, 65376, 65446, 65496, 65526, 65536, 65526, 65496, 65446, 65376, 65287, 65177, 65048, 64898, 64729, 64540, 64332, 64104, 63856, 63589, 63303, 62997, 62672, 62328, 61966, 61584, 61183, 60764, 60326, 59870, 59396, 58903, 58393, 57865, 57319, 56756, 56175, 55578, 54963, 54332, 53684, 53020, 52339, 51643, 50931, 50203, 49461, 48703, 47930, 47143, 46341, 45525, 44695, 43852, 42995, 42126, 41243, 40348, 39441, 38521, 37590, 36647, 35693, 34729, 33754, 32768, 31772, 30767, 29753, 28729, 27697, 26656, 25607, 24550, 23486, 22415, 21336, 20252, 19161, 18064, 16962, 15855, 14742, 13626, 12505, 11380, 10252, 9121, 7987, 6850, 5712, 4572, 3430, 2287, 1144, 0, -1144, -2287, -3430, -4572, -5712, -6850, -7987, -9121, -10252, -11380, -12505, -13626, -14742, -15855, -16962, -18064, -19161, -20252, -21336, -22415, -23486, -24550, -25607, -26656, -27697, -28729, -29753, -30767, -31772, -32768, -33754, -34729, -35693, -36647, -37590, -38521, -39441, -40348, -41243, -42126, -42995, -43852, -44695, -45525, -46341, -47143, -47930, -48703, -49461, -50203, -50931, -51643, -52339, -53020, -53684, -54332, -54963, -55578, -56175, -56756, -57319, -57865, -58393, -58903, -59396, -59870, -60326, -60764, -61183, -61584, -61966, -62328, -62672, -62997, -63303, -63589, -63856, -64104, -64332, -64540, -64729, -64898, -65048, -65177, -65287, -65376, -65446, -65496, -65526, -65536, -65526, -65496, -65446, -65376, -65287, -65177, -65048, -64898, -64729, -64540, -64332, -64104, -63856, -63589, -63303, -62997, -62672, -62328, -61966, -61584, -61183, -60764, -60326, -59870, -59396, -58903, -58393, -57865, -57319, -56756, -56175, -55578, -54963, -54332, -53684, -53020, -52339, -51643, -50931, -50203, -49461, -48703, -47930, -47143, -46341, -45525, -44695, -43852, -42995, -42126, -41243, -40348, -39441, -38521, -37590, -36647, -35693, -34729, -33754, -32768, -31772, -30767, -29753, -28729, -27697, -26656, -25607, -24550, -23486, -22415, -21336, -20252, -19161, -18064, -16962, -15855, -14742, -13626, -12505, -11380, -10252, -9121, -7987, -6850, -5712, -4572, -3430, -2287, -1144]
 D = 0           # where the data file lies in memory
@@ -107,7 +108,7 @@ def _shade(colour, light):
 
 def _load():
     # the directory of the data file, then the map's lumps into lists
-    global D, px, py, pa
+    global D, px, py, pa, P
     D = data_take("doom_e1m1")
     if D == 0:
         return 0
@@ -214,6 +215,7 @@ def _load():
         CT.append(0)
         CB.append(0)
         k = k + 1
+    P = picture(COLS, ROWS)
     return 1
 
 
@@ -241,7 +243,7 @@ def _strip(x, y0, y1, colour):
     # rows y0 .. y1 - 1 of column x
     global fills
     if y1 > y0:
-        fill(WX + x * DOT, WY + y0 * DOT, DOT, (y1 - y0) * DOT, colour)
+        picture_strip(P, x, y0, y1, colour)
         fills = fills + 1
 
 
@@ -394,6 +396,7 @@ def _view():
         if CT[k] + 1 < CB[k]:
             _strip(k, CT[k] + 1, CB[k], 0x101010)
         k = k + 1
+    picture_show(P, WX, WY, DOT)
     return fills
 
 
