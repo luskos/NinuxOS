@@ -545,6 +545,8 @@ chips_registers_have:
         je near chips_ring
         cmp byte [rel chips_asked],'k'
         je near chips_kernel
+        cmp byte [rel chips_asked],'m'  ; `chips memory`: the same road, a kernel that writes (v3.1.29)
+        je near chips_kernel
         cmp byte [rel chips_asked],'w'
         je short chips_wake
         lea rdi,[rel chips_says_how]
@@ -614,7 +616,8 @@ chips_says_blitter:
 chips_says_how:
         db '  (`chips wake` asks the render part to wake, reads its ring and lets it sleep again;', 10
         db '   `chips ring` gives the chip pages of ours, sets a ring up and hands it one command;', 10
-        db '   `chips kernel` hands it a kernel of ours for its execution units.)', 10, 0
+        db '   `chips kernel` hands it a kernel of ours for its execution units;', 10
+        db '   `chips memory` hands it a kernel that writes 32 letters into our memory.)', 10, 0
 chips_says_asleep:
         db '  the render part was asked to wake and did not answer in half a second.', 10, 0
 chips_says_awake:
@@ -2597,6 +2600,24 @@ chips_kernel_table:
         lea rsi,[rel chips_eu]
         mov ecx,32
         rep movsb
+        cmp byte [rel chips_asked],'m'
+        jne short chips_kernel_plain
+        ; v3.1.29, `chips memory`: the kernel that writes. Its descriptor names a table of one surface
+        ; (at 0x40 of our page 6); the table names the surface's state (at 0x80); the state says: a
+        ; buffer of plain bytes, 4096 of them, at our page 7 (RENDER_SURFACE_STATE, as the maker's
+        ; isl_buffer_fill_state fills it: kind 4, form RAW 511, both alignments 4, bytes - 1 cut into
+        ; width 7 bits and height 14, pitch 0, the channels as they are).
+        mov dword [rax+0x4000+16],0x41  ; the table of surfaces at 0x40, one entry
+        lea rdi,[rax+0x5000]
+        lea rsi,[rel chips_eu_w]
+        mov ecx,chips_eu_w_end - chips_eu_w
+        rep movsb
+        mov dword [rax+0x6040],0x80
+        mov dword [rax+0x6080],0x87fd4000
+        mov dword [rax+0x6088],0x001f007f
+        mov dword [rax+0x609c],0x09770000
+        mov dword [rax+0x60a0],CHIPS_AT+0x7000
+chips_kernel_plain:
         mov esi,0xa278                  ; the render part woken
         mov edx,0x00010001
         call chips_put
@@ -2707,6 +2728,36 @@ chips_kernel_ran:
         lea rdi,[rel chips_says_k_yes]
 chips_kernel_verdict:
         call api_print
+        cmp byte [rel chips_asked],'m'
+        jne near chips_kernel_off
+        lea rdi,[rel chips_says_m_stands]
+        call api_print
+        mov rax,[rel chips_pages]
+        mov edi,[rax+0x7000]
+        call print_hex
+        lea rdi,[rel chips_says_m_text]
+        call api_print
+        mov rdi,[rel chips_pages]
+        add rdi,0x7000
+        mov byte [rdi+32],0x0
+        call api_print
+        lea rdi,[rel chips_says_m_end]
+        call api_print
+        mov rax,[rel chips_pages]
+        lea rsi,[rel chips_m_want]
+        lea rdi,[rel chips_says_m_no]
+        xor ecx,ecx
+chips_kernel_same:
+        mov r8,[rax+rcx*8+0x7000]
+        cmp r8,[rsi+rcx*8]
+        jne short chips_kernel_wrote
+        inc ecx
+        cmp ecx,0x4
+        jb short chips_kernel_same
+        lea rdi,[rel chips_says_m_yes]
+chips_kernel_wrote:
+        call api_print
+chips_kernel_off:
         mov esi,0x203c
         xor edx,edx
         call chips_put
@@ -2754,6 +2805,43 @@ chips_batch_end:
 chips_eu:
         dd 0x00600001, 0x2fe0020c, 0x008d0000, 0x00000000               ; mov (8) g127<1>:ud, g0<8,8,1>:ud
         dd 0x07600031, 0x20001244, 0x0e8d0fe0, 0x82000010               ; send (8) null:uw, g127:uw - thread spawner, done; end of thread
+; v3.1.29: the kernel of `chips memory` - 19 instructions. The message is the one the maker's driver
+; sends for a write into a buffer (brw_untyped_surface_write: the second port of the data cache,
+; kind 9, one channel, eight places at once, no head): its first register holds eight places in the
+; buffer, its second what to put at each. So g1 gets 0, 4 .. 28 and g2 eight times four letters.
+chips_eu_w:
+        dd 0x00000001, 0x2020060c, 0x00000000, 0x00000000               ; mov (1) g1.0<1>:ud, 0:ud      where: eight places
+        dd 0x00000001, 0x2024060c, 0x00000000, 0x00000004
+        dd 0x00000001, 0x2028060c, 0x00000000, 0x00000008
+        dd 0x00000001, 0x202c060c, 0x00000000, 0x0000000c
+        dd 0x00000001, 0x2030060c, 0x00000000, 0x00000010
+        dd 0x00000001, 0x2034060c, 0x00000000, 0x00000014
+        dd 0x00000001, 0x2038060c, 0x00000000, 0x00000018
+        dd 0x00000001, 0x203c060c, 0x00000000, 0x0000001c
+        dd 0x00000001, 0x2040060c, 0x00000000, 0x20656854               ; mov (1) g2.0<1>:ud, 'The ':ud  what: eight times four letters
+        dd 0x00000001, 0x2044060c, 0x00000000, 0x74696e75
+        dd 0x00000001, 0x2048060c, 0x00000000, 0x666f2073
+        dd 0x00000001, 0x204c060c, 0x00000000, 0x65687420
+        dd 0x00000001, 0x2050060c, 0x00000000, 0x69686320
+        dd 0x00000001, 0x2054060c, 0x00000000, 0x72772070
+        dd 0x00000001, 0x2058060c, 0x00000000, 0x2065746f
+        dd 0x00000001, 0x205c060c, 0x00000000, 0x73696874
+        dd 0x0c600031, 0x20000240, 0x0e8d0020, 0x04026e00               ; send (8) null:uw, g1:ud - data cache 1: write, surface 0, two registers
+        dd 0x00600001, 0x2fe0020c, 0x008d0000, 0x00000000               ; mov (8) g127<1>:ud, g0<8,8,1>:ud
+        dd 0x07600031, 0x20001244, 0x0e8d0fe0, 0x82000010               ; send (8) null:uw, g127:uw - thread spawner, done; end of thread
+chips_eu_w_end:
+chips_m_want:
+        db 'The units of the chip wrote this'
+chips_says_m_stands:
+        db '  The kernel was to write 32 letters into our eighth page. There stands: ', 0
+chips_says_m_text:
+        db ', as letters: "', 0
+chips_says_m_end:
+        db '"', 10, 0
+chips_says_m_yes:
+        db '  THE EXECUTION UNITS WROTE INTO OUR MEMORY: a kernel of ours did work that is seen.', 10, 0
+chips_says_m_no:
+        db '  the letters are not there: the kernel did not write (or not all of it).', 10, 0
 chips_says_kernel:
         db '  A kernel of ours handed to the execution units (one group of one thread; it begins and ends):', 10, 0
 chips_says_acthd:

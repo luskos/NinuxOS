@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.1.28 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.1.29 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -321,6 +321,26 @@ the formats and the rest we shall think of later." So these three stand before t
   and you can order food; how it will be, we shall think out." [Stands on NET: offers, messages, Authenticator.]
 - [ ] **T113. A QR program (the owner; for later)** - [to make and to read the squares; the object `qr_donate` of the
   system is a picture of one, made outside.]
+- [ ] **T114. The desk put together by its user, from objects (the owner, 12 October 2026)** - on the news that
+  Microsoft finds it hard to please a milliard users of Windows 11 with one desk ("some want one thing, others
+  another; search can do everything, so what is the start menu for"): "This goes into the list at once! A desk that
+  is configured: the desk has a program where, the way Bags works, elements are added - the first desktop had one
+  bar, Desk2 has quite another - like a puzzle the users take elements out and put them in as they want their desk
+  to be. Some want one bar, others another, others want it to look like Windows 11 with the start button and the
+  programs in the middle; with ticks / flags it is easily said what is to be there. The whole desk and the way the
+  system behaves can be changed: you want another facet of the system - you use another ASMO version. Things that
+  touch the operating system can easily be coded into the objects as input / output - so a user who wants it can
+  make himself a bin for files that is a media player ... a silly example perhaps, but we need not please everybody:
+  we please them by taking everything apart and putting it into objects, and how it all looks depends on which of
+  them stand in the desk's configuration. Plug and play, easy." [Claude: it fits what is here - a desk element
+  (a bar, a start button, a clock, the row of running programs, the field of icons, a bin, search) becomes an object
+  with the sockets every element has (where it stands, draw, a click, a key, a tick of the clock) and named ones for
+  what it takes in and gives out; the desk itself becomes a small program that reads one object - the configuration:
+  a list of elements with their places and flags - and calls them. Changing the desk is then editing that list, by
+  a program like Bags (take out, put in, drag to an edge, tick flags), and a ready look ("one bar", "Desk2",
+  "the middle") is just a configuration object that can be sent to another machine. To be decided by the owner before
+  it is begun: do elements run inside the desk (fast, but a faulty one takes the desk with it) or each as a program
+  of its own behind a relay; what of today's Desk2 is taken apart first; where the flags live. Not begun.]
 
 
 ### A. The desk
@@ -700,6 +720,27 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.1.29** **`chips memory`: a kernel of ours that writes into memory (T92 - the owner's priority); T114 written down.**
+The step after `chips kernel`: a kernel whose work is *seen*. *Read first* (Mesa, the maker's open code):
+`src/intel/compiler/brw_eu_emit.c` (brw_untyped_surface_write and its descriptor: the second port of the data cache,
+service 12, kind 9; the low four bits of the control say which channels are *left out*, the next two how many places
+at once - 2 is eight; no head), `brw_eu.h` (the lengths of a message: bits 28:25 and 24:20, the head bit 19; control
+13:8, kind 17:14, the surface's number 7:0), `brw_eu_defines.h` (the numbers themselves), `src/intel/isl/
+isl_surface_state.c` (how a buffer's RENDER_SURFACE_STATE is filled) and `gen9.xml` (where each of its fields lies;
+it also confirmed the walker's fields as `chips kernel` has them), `isl.h` (RAW = 511). **What the word does**
+(k_words; `chips memory`, the same road as `chips kernel` with three things more): the kernel's descriptor names a
+table of one surface; the table names a surface - a buffer of 4096 plain bytes at our eighth page; the kernel is 19
+instructions: eight `mov (1)` put the places 0, 4 .. 28 into g1, eight more put "The units of the chip wrote this",
+four letters each, into g2, one `send (8)` hands both to the data port ("write, surface 0, one channel, eight places
+at once"), then the two instructions that end a thread. The word says all `chips kernel` says, then what stands in
+the eighth page - as a number and as letters - and the verdict: **the execution units wrote into our memory**, or
+not. *Not read but assumed, and so marked*: the cache setting of the surface (MOCS) left 0, as in the base addresses;
+that the units' message registers may be g1 and g2 of a thread that was handed only g0. *Tried here*: the suit builds
+(the system's own assembler and NASM give the same bytes), the system starts with it in QEMU and `chips memory`
+answers there as `chips` does where there is no such chip (test/qemu/q_v3_chips.txt). *Not tried*: the word on the
+chip - and `chips kernel`, on which it stands, was not seen on the Y520 yet either; if that one fails, this one
+fails the same way and the first is to be mended first. **T114 (the owner, new)**: the desk put together by its
+user from objects - written into section P, not begun.
 - [ ] **v3.1.28** **`chips kernel`: the first kernel of ours for the execution units of the Intel chip (T92 - the owner's priority).**
 *Read first, as promised*: the forms of the commands and of the units' instructions are the maker's own, from his
 open code - Mesa's `src/intel/genxml/gen9.xml` (PIPELINE_SELECT, STATE_BASE_ADDRESS, MEDIA_VFE_STATE,
@@ -1241,7 +1282,10 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.28):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.29):
+      21. *`chips memory` on the Y520 (v3.1.29)*: after `chips ring` and `chips kernel` (both still to be photographed),
+`chips memory`: photograph all of it. Wanted at the end: `as letters: "The units of the chip wrote this"` and the
+line in capitals. If `chips kernel` did not say its line in capitals, say so and do not mind this one.
       20. *`chips kernel` on the Y520 (v3.1.28)*: first `chips ring` (it must still end with "THE CHIP CARRIED OUT A BATCH OF
 OURS" - photograph it, it was never seen), then `chips kernel`: photograph all of it - the seven numbers, the mark
 (wanted 0x4B45524E) and the last line.

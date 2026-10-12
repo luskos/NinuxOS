@@ -1531,7 +1531,7 @@ f055b15b	kernel/suits/Words.kasm	1	yes	    the engine's errors (0x20B0):
 137ff6a9	kernel/suits/Words.kasm	1	yes	    the register the batch wrote, as the chip put it into our memory: 
 f43861b5	kernel/suits/Words.kasm	1	yes	    what is done (0x206C):       
 4bc38081	kernel/suits/Words.kasm	1	yes	    where the engine stands (0x2074):
-943b8025	kernel/suits/Words.kasm	1	yes	  (`chips wake` asks the render part to wake, reads its ring and lets it sleep again;\n   `chips ring` gives the chip pages of ours, sets a ring up and hands it one command;\n   `chips kernel` hands it a kernel of ours for its execution units.)\n
+ad8eeb32	kernel/suits/Words.kasm	1	yes	  (`chips wake` asks the render part to wake, reads its ring and lets it sleep again;\n   `chips ring` gives the chip pages of ours, sets a ring up and hands it one command;\n   `chips kernel` hands it a kernel of ours for its execution units;\n   `chips memory` hands it a kernel that writes 32 letters into our memory.)\n
 ec8693a4	kernel/suits/Words.kasm	1	yes	  16 KB (fits the first cache): 
 276fd38d	kernel/suits/Words.kasm	1	yes	  16 MB (larger than the caches): 
 4fe2bf35	kernel/suits/Words.kasm	1	yes	  A batch of commands in a page of its own, started from the ring:\n
@@ -1539,7 +1539,9 @@ dbbf8103	kernel/suits/Words.kasm	1	yes	  A kernel of ours handed to the executio
 5f77f78b	kernel/suits/Words.kasm	1	yes	  THE BATCH RAN TO ITS END, NO ERROR, THE ENGINE AT REST: the kernel began and ended on the execution units.\n
 d2fbefd1	kernel/suits/Words.kasm	1	yes	  THE CHIP CARRIED OUT A BATCH OF OURS: it wrote a register, read it back into our memory and went on to the end.\n
 822f772b	kernel/suits/Words.kasm	1	yes	  THE CHIP CARRIED OUT A COMMAND OF OURS (it put 0x4E494E55 there).\n
+43b9cf49	kernel/suits/Words.kasm	1	yes	  THE EXECUTION UNITS WROTE INTO OUR MEMORY: a kernel of ours did work that is seen.\n
 04351db8	kernel/suits/Words.kasm	1	yes	  THE LATCH DOES NOT HOLD THREE TIMES THE TICKS.\n
+69c2650e	kernel/suits/Words.kasm	1	yes	  The kernel was to write 32 letters into our eighth page. There stands: 
 4657aea6	kernel/suits/Words.kasm	1	yes	  a number written through the chip's window appears in our page: the table works.\n
 b18efcab	kernel/suits/Words.kasm	1	yes	  a number written through the chip's window does NOT appear in our page.\n
 78304571	kernel/suits/Words.kasm	1	yes	  and carried out 
@@ -1571,6 +1573,7 @@ e067ccf8	kernel/suits/Words.kasm	1	yes	  the code is
 d5c1df0c	kernel/suits/Words.kasm	1	yes	  the core the shell runs on ran 
 6127e948	kernel/suits/Words.kasm	1	yes	  the engine's mode before:      
 2c5a8983	kernel/suits/Words.kasm	1	yes	  the latch holds three times the ticks it was driven: it counted right.\n
+714466bb	kernel/suits/Words.kasm	1	yes	  the letters are not there: the kernel did not write (or not all of it).\n
 191d3502	kernel/suits/Words.kasm	1	yes	  the mark the batch leaves after it started the kernel: 
 1a71abb2	kernel/suits/Words.kasm	1	yes	  the memory, counted by itself:     
 e704f113	kernel/suits/Words.kasm	1	yes	  the picture it shows now: 
@@ -1608,6 +1611,7 @@ d98881ec	kernel/suits/Words.kasm	1	yes	, 128 bits
 7310540a	kernel/suits/Words.kasm	1	yes	, 4 at once 
 3cc31c78	kernel/suits/Words.kasm	1	yes	, 8 at once 
 83f47509	kernel/suits/Words.kasm	1	yes	, a point at once 
+e090f003	kernel/suits/Words.kasm	1	yes	, as letters: "
 6c57e520	kernel/suits/Words.kasm	1	yes	, carries 
 c4a52cdc	kernel/suits/Words.kasm	2	yes	, cut among the cores 
 c36195b1	kernel/suits/Words.kasm	1	yes	, its window of memory at 
@@ -1629,6 +1633,7 @@ bb1c3ff5	kernel/suits/Words.kasm	1	yes	Reached into from above:
 4a3c2b9a	kernel/suits/Words.kasm	1	yes	Since the start, 
 349b5304	kernel/suits/Words.kasm	1	yes	THE CELLAR WAS REACHED AND THE MACHINE STILL RUNS - the floors do not hold.\n
 0400d599	kernel/suits/Words.kasm	1	yes	The floors are not made. `floors on` makes them (the cellar and floor 0: 6 MB at the top of the memory under 4 GB);\nthen start the desk and the programs, and `floors` says whether anything reached into them.\n
+d1a227cd	kernel/suits/Words.kasm	1	yes	The units of the chip wrote this
 7adc0716	kernel/suits/Words.kasm	1	yes	Vatman on this machine - each way worked for one second, on one core.\nA circuit, the full adder of five gates (inputs 12, 10 and 0):\n
 73865805	kernel/suits/Words.kasm	1	yes	Ythe ninth generation (Kaby Lake) - the one kernels in PyTon are to be written for first\n
 264d8ce7	kernel/suits/Words.kasm	1	yes	a generation not in the list here\n

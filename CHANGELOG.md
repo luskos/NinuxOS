@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.1.29** (11 October 2026)
+  - `chips memory`: a kernel of 19 instructions for the Intel chip's execution units that writes 32 letters into a buffer of ours through the data port; the word shows them. For the Y520. T114 (a desk put together from objects) written down.
 - **v3.1.28** (11 October 2026)
   - `chips kernel`: a batch that starts a kernel of ours - two instructions - on the Intel chip's execution units and says whether it ran. For the Y520.
 - **v3.1.27** (11 October 2026)
