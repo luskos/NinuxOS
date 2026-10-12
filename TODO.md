@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.1.67 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.1.68 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -781,6 +781,12 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.1.68** **Base lays itself out by its window (T05, T106).**
+Base asks how big its window is, so it can be pulled by its corner and **made whole by a double click on its bar**:
+the columns take the width, the rows the height (14 rows in the window as it opens, 28 on a whole screen of 768
+lines), the line of SQL as many letters as fit. *Proved*: in QEMU (`q_v3_basewhole.txt`) - made whole, a SELECT
+shown over the whole screen, put back by another double click. *Not run*: on the Y520. *Left of T05*: the other
+programs, one by one (Files, Npad and Base follow their size now).
 - [ ] **v3.1.67** **The database: views, INSERT ... SELECT, SELECT with no FROM, ORDER BY a place (T108).**
 `pyton/sql.py`: **CREATE VIEW** name AS SELECT ..., **DROP VIEW** - a view is kept as a table of one row, the text of
 its SELECT, marked "view" (`pyton/tables.py` keeps the mark in the table's first line), so it lies in the
@@ -2033,7 +2039,8 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.67):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.68):
+      52. Base: a double click on its bar makes it whole (more rows, wider columns); another puts it back.
       51. Base, Q: `create view grown as select upper(name) as who, age from people where age between 18 and 99`, then `select * from grown order by 2`; restart and ask again.
       50. Base: open a table (or make one), change something, restart, open it again: the line under the table says "in the database's place: N of its 32768 sectors are taken". Q: `select a.x, b.y from a, b` works now.
       49. *Base, an index (v3.1.63)*: with the tables `folk` and `towns` of before, Q: explain select folk.name, towns.land from

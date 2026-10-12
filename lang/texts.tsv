@@ -195,7 +195,7 @@ c295a91d	apps/Base.asmo	1	yes	 of its
 6961100a	apps/Base.asmo	1	yes	 where ...   insert into 
 8c7faeb3	apps/Base.asmo	1	yes	" does not exist
 1f7c0896	apps/Base.asmo	1	yes	A add  E change  D delete  S sort  O another table  Q a line of SQL
-077fe9c5	apps/Base.asmo	5	maybe	Base
+077fe9c5	apps/Base.asmo	6	maybe	Base
 4047b570	apps/Base.asmo	1	yes	Base keeps tables as objects of the cabinet.
 edf1fd2b	apps/Base.asmo	1	yes	Enter: carry it out   ESC: back
 1fe280eb	apps/Base.asmo	1	yes	Enter: go on   ESC closes

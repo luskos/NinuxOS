@@ -41,6 +41,8 @@ sortdown = 0
 wx = 0
 wy = 0
 ROWS = 14
+WW = 640        # the window: Base lays itself out by its size (v3.1.68; T05) - pulled by its corner, made whole by a double click
+WH = 446
 note = ""
 
 
@@ -225,7 +227,7 @@ def _rows():
 
 
 def _table():
-    fill(wx + 12, wy + 40, 616, 330, 0x0C0B16)
+    fill(wx + 12, wy + 40, WW - 24, WH - 116, 0x0C0B16)
     if mode < 2:
         text(wx + 24, wy + 60, "Base keeps tables as objects of the cabinet.", 0xC9CEDE)
         if mode == 0:
@@ -242,9 +244,9 @@ def _table():
     if mode == 6:                       # what a SELECT gave
         cols = RES[0]
         n = len(cols)
-        wide = 600 // n
+        wide = (WW - 40) // n
         letters = wide // 8 - 1
-        fill(wx + 16, wy + 44, 608, 20, 0x1F4D3A)
+        fill(wx + 16, wy + 44, WW - 32, 20, 0x1F4D3A)
         i = 0
         while i < n:
             text(wx + 20 + i * wide, wy + 46, cols[i][0:letters], 0x00D6B4)
@@ -260,9 +262,9 @@ def _table():
         return 0
     cols = table_columns(TB[0])
     n = len(cols)
-    wide = 600 // n
+    wide = (WW - 40) // n
     letters = wide // 8 - 1
-    fill(wx + 16, wy + 44, 608, 20, 0x262440)
+    fill(wx + 16, wy + 44, WW - 32, 20, 0x262440)
     i = 0
     while i < n:
         c = cols[i]
@@ -278,7 +280,7 @@ def _table():
         r = VIEW[top + k]
         y = wy + 68 + k * 21
         if top + k == row:
-            fill(wx + 16, y - 2, 608, 20, 0x1C1A32)
+            fill(wx + 16, y - 2, WW - 32, 20, 0x1C1A32)
             fill(wx + 16 + col * wide, y - 2, wide, 20, 0x7B5CFF)
         i = 0
         while i < n:
@@ -295,31 +297,51 @@ def _table():
 
 
 def _bar():
-    fill(wx + 12, wy + 374, 616, 62, 0x0C0B16)
+    fill(wx + 12, wy + WH - 72, WW - 24, 62, 0x0C0B16)
     if mode == 0 or mode == 1:
-        text(wx + 20, wy + 378, line + "_", 0xFFB020)
-        text(wx + 20, wy + 414, "Enter: go on   ESC closes", 0x7A8794)
+        text(wx + 20, wy + WH - 68, line + "_", 0xFFB020)
+        text(wx + 20, wy + WH - 32, "Enter: go on   ESC closes", 0x7A8794)
     elif mode == 3:
-        text(wx + 20, wy + 378, table_columns(TB[0])[col] + " = " + line + "_", 0xFFB020)
-        text(wx + 20, wy + 414, "Enter: keep   ESC: leave as it was", 0x7A8794)
+        text(wx + 20, wy + WH - 68, table_columns(TB[0])[col] + " = " + line + "_", 0xFFB020)
+        text(wx + 20, wy + WH - 32, "Enter: keep   ESC: leave as it was", 0x7A8794)
     elif mode == 4:
-        text(wx + 20, wy + 378, "new row - " + table_columns(TB[0])[len(NEW) + 1] + " = " + line + "_", 0xFFB020)
-        text(wx + 20, wy + 414, "Enter: the next column   ESC: no new row", 0x7A8794)
+        text(wx + 20, wy + WH - 68, "new row - " + table_columns(TB[0])[len(NEW) + 1] + " = " + line + "_", 0xFFB020)
+        text(wx + 20, wy + WH - 32, "Enter: the next column   ESC: no new row", 0x7A8794)
     elif mode == 5:
         shown = line
-        if len(shown) > 68:
-            shown = line[len(line) - 68:len(line)]
-        text(wx + 20, wy + 378, "SQL> " + shown + "_", 0x00D6B4)
-        text(wx + 20, wy + 396, "select * from " + name + " where ...   insert into " + name + " (...) values (...)", 0x7A8794)
-        text(wx + 20, wy + 414, "Enter: carry it out   ESC: back", 0x7A8794)
+        room = (WW - 96) // 8
+        if len(shown) > room:
+            shown = line[len(line) - room:len(line)]
+        text(wx + 20, wy + WH - 68, "SQL> " + shown + "_", 0x00D6B4)
+        text(wx + 20, wy + WH - 50, "select * from " + name + " where ...   insert into " + name + " (...) values (...)", 0x7A8794)
+        text(wx + 20, wy + WH - 32, "Enter: carry it out   ESC: back", 0x7A8794)
     elif mode == 6:
-        text(wx + 20, wy + 378, note + "   (the first " + str(ROWS) + " rows are shown)", 0x00D6B4)
-        text(wx + 20, wy + 414, "any key: back to the table", 0x7A8794)
+        text(wx + 20, wy + WH - 68, note + "   (the first " + str(ROWS) + " rows are shown)", 0x00D6B4)
+        text(wx + 20, wy + WH - 32, "any key: back to the table", 0x7A8794)
     else:
         said = "table `" + name + "`: " + str(table_count(TB[0])) + " rows   " + note
-        text(wx + 20, wy + 378, said[0:74], 0xC9CEDE)
-        text(wx + 20, wy + 396, "A add  E change  D delete  S sort  O another table  Q a line of SQL", 0x7A8794)
-        text(wx + 20, wy + 414, "arrows move   ESC closes", 0x7A8794)
+        text(wx + 20, wy + WH - 68, said[0:(WW - 48) // 8], 0xC9CEDE)
+        text(wx + 20, wy + WH - 50, "A add  E change  D delete  S sort  O another table  Q a line of SQL", 0x7A8794)
+        text(wx + 20, wy + WH - 32, "arrows move   ESC closes", 0x7A8794)
+
+
+def _resized():
+    # the window was pulled by its corner or made whole: everything is laid out by its new size
+    global WW, WH, ROWS
+    WW = window_w()
+    WH = window_h()
+    if WW < 320:
+        WW = 320
+    if WH < 200:
+        WH = 200
+    ROWS = (WH - 142) // 21
+    if ROWS < 1:
+        ROWS = 1
+    window(wx, wy, WW, WH, "Base")
+    if mode >= 2:
+        _see()
+    _table()
+    _bar()
 
 
 def _see():
@@ -476,14 +498,15 @@ def _press(k):
 
 def open(sw, sh):
     global wx, wy, mode, line, note
-    wx = (sw - 640) // 2
-    wy = (sh - 34 - 446) // 2
-    window(wx, wy, 640, 446, "Base")
+    wx = (sw - WW) // 2
+    wy = (sh - 34 - WH) // 2
+    window(wx, wy, WW, WH, "Base")
     mode = 0
     line = ""
     note = ""
     _table()
     _bar()
+    asked = window_w()                  # a program that asks how big its window is can be pulled by its corner
     prev = 0
     while True:
         e = poll()
@@ -505,8 +528,10 @@ def open(sw, sh):
             cursor_show(mx, my)
             b = mouse_buttons()
             if b == 1 and prev == 0:
-                if mx >= wx + 614 and mx < wx + 632 and my >= wy + 6 and my < wy + 24:
+                if mx >= wx + WW - 26 and mx < wx + WW - 8 and my >= wy + 6 and my < wy + 24:
                     break
             prev = b
+        elif e == 3:
+            _resized()
     cursor_hide()
     return 0

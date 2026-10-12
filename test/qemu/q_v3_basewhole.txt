@@ -1,0 +1,32 @@
+# q_v3_basewhole.txt - v3.1.68: Base lays itself out by its window: a double click on its bar makes it whole, another puts it back
+qemu -smp 2 -m 2G -cpu max
+waitlog [chain] the system started 90
+wait 6
+moveto 352 420
+click
+wait 6
+text people
+enter
+text name town age
+enter
+wait 1
+key q
+text insert into people (name, town, age) values ('Maria', 'Sofia', 34), ('Ivan', 'Plovdiv', 9), ('Elena', null, 51)
+enter
+wait 2
+moveto 450 158
+click
+click
+wait 5
+snap w_01_whole
+key q
+text select name, age * 2 as twice, upper(town) from people order by 2
+enter
+wait 2
+snap w_02_select
+key spc
+moveto 450 14
+click
+click
+wait 5
+snap w_03_back

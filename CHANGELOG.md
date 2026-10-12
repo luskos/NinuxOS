@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.1.68** (12 October 2026)
+  - Base follows the size of its window: pulled by its corner, made whole by a double click on its bar.
 - **v3.1.67** (12 October 2026)
   - SQL: CREATE VIEW / DROP VIEW (kept on the disk like a table), INSERT ... SELECT, SELECT with no FROM, ORDER BY 2. The same under real Python and compiled; a view read again after a restart in QEMU.
 - **v3.1.66** (12 October 2026)
