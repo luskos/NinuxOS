@@ -1,0 +1,29 @@
+# q_v3_basedates1.txt - v3.1.74: dates and sequences in Base (run with --write on an 80 MB copy; then q_v3_basedates2.txt)
+qemu -smp 2 -m 2G -cpu max
+waitlog [chain] the system started 90
+wait 6
+moveto 352 420
+click
+wait 6
+text visits
+enter
+text who
+enter
+wait 1
+key q
+text create sequence tickets start 100
+enter
+wait 1
+key q
+text create table log (ticket integer default nextval('tickets'), day date default current_date, what text)
+enter
+wait 1
+key q
+text insert into log (what) values ('first'), ('second')
+enter
+wait 2
+key q
+text select now(), current_date + 30 as later, extract(dow from current_date) as dow, ticket, day from log order by ticket
+enter
+wait 3
+snap d1_01_dates

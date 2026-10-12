@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.1.73 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.1.74 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -781,6 +781,22 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.1.74** **The database: dates and sequences (T108; the owner: "go on with dates and sequences").**
+`pyton/sql.py`. **Dates**: a date is a text written 2026-10-12, a moment 2026-10-12 17:05:09 - so they compare, sort
+and fit BETWEEN as they are. `now()`, `current_timestamp`, `current_date`, `current_time` (the clock is handed to
+`sql(db, text, [year, month, day, hour, minute, second])` with the statement; Base hands the system's); **date +
+days, date - days, date - date** (the days between); `extract(part from x)` and `date_part('part', x)` for year,
+month, day, hour, minute, second, dow (Sunday 0), doy, epoch; `date_trunc('year' | 'month' | 'day', x)`;
+`make_date(y, m, d)`; a column of kind `date` or `timestamp` with `DEFAULT current_date`; in a strict table such a
+column takes text. A date that is none is refused (invalid input syntax for type date). **Sequences**: `CREATE
+SEQUENCE name [START [WITH] n] [INCREMENT [BY] n]`, `DROP SEQUENCE`, `nextval('s')`, `currval('s')`, `setval('s',
+n)`, `DEFAULT nextval('s')` for a column - a sequence is a table of one row marked "seq" (`pyton/tables.py`), so it
+lies in the database's place and goes on after a start. *Proved*: the example, 320 statements, the same under real
+Python and compiled (8 of 8); in QEMU on a writable 80 MB copy (`q_v3_basedates1.txt`, then
+`q_v3_basedates2.txt`): a table whose rows take their number from a sequence and their day from the clock; **after
+a new start the next row gets the next number** (100, 101 - then 102). *Not as PostgreSQL*: a ROLLBACK takes a
+sequence back too (there it never goes back); there is no kind "interval" (`now() - interval '1 day'`), no time
+zones, no week of the year, no to_char. *Not run*: on the Y520.
 - [ ] **v3.1.73** **The database: REFERENCES - one table points at another (T108).**
 `pyton/sql.py`: a column's **REFERENCES other [(column)] [ON DELETE RESTRICT | CASCADE | SET NULL]**. A row added
 or changed that points at nothing is refused (insert or update on table "cars" violates foreign key constraint
@@ -2090,7 +2106,8 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.73):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.74):
+      56. Base, Q: `select now(), current_date + 30`; `create sequence tickets start 100`, `create table log (ticket integer default nextval('tickets'), day date default current_date, what text)`, `insert into log (what) values ('first') returning *`.
       55. Base, Q: `create table cars (plate text, owner integer references owners)`, `insert into cars (plate, owner) values ('X', 99)` - refused; a DELETE in owners of a row a car points at - refused.
       54. Base, Q: `create table goods (code text primary key, name text not null, price integer default 10 check (price > 0))`, `insert into goods (code, name) values ('a', 'apple') returning *`, `insert into goods (code, name, price) values ('c', 'cake', 0)` - refused, the whole message is read.
       53. Base, Q: `copy people to peoplecsv` (then look at the text peoplecsv), `create table guests (name text, town text, age integer)`, `copy guests from peoplecsv`.

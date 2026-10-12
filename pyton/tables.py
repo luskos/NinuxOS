@@ -236,6 +236,8 @@ def table_text(t):
         s = s + " strict"
     if "view" in t and t["view"]:       # v3.1.67: a view of sql.py - its one row is the text of its SELECT
         s = s + " view"
+    if "seq" in t and t["seq"]:         # v3.1.74: a sequence of sql.py - its one row is where it stands
+        s = s + " seq"
     if "indexes" in t:                  # v3.1.63: its indexes - "ix:name:column:u" (u: unique, n: not)
         for ix in t["indexes"]:
             s = s + " ix:" + ix[0] + ":" + ix[1]
@@ -299,6 +301,7 @@ def table_from(text):
     kinds["id"] = "serial"
     strict = False
     view = False
+    seq = False
     defaults = {}
     checks = []
     refs = []
@@ -309,6 +312,8 @@ def table_from(text):
             strict = True
         elif w == "view":
             view = True
+        elif w == "seq":
+            seq = True
         elif w[0:3] == "df:":
             parts = _tb_split(w, ":")
             if len(parts) == 3:
@@ -330,6 +335,8 @@ def table_from(text):
     t = {"columns": cols, "rows": [], "next": int(first[1]), "kinds": kinds, "strict": strict, "notnull": notnull, "indexes": indexes}
     if view:
         t["view"] = True
+    if seq:
+        t["seq"] = True
     if len(defaults) > 0:
         t["defaults"] = defaults
     if len(checks) > 0:

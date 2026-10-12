@@ -5,9 +5,12 @@ from sql import sql
 db = {}
 
 
+CLOCK = [None]
+
+
 def run(text):
     try:
-        r = sql(db, text)
+        r = sql(db, text, CLOCK[0])
     except ValueError as err:
         print("ERROR:", err)
         return 0
@@ -325,3 +328,41 @@ run("select count(*) from trips")
 run("drop table trips")
 run("drop table cars")
 run("drop table owners")
+print("-- dates and sequences")
+run("select now()")
+CLOCK[0] = [2026, 10, 12, 17, 5, 9]
+run("select now(), current_date, current_time, current_timestamp")
+run("select current_date + 30, current_date - 12, current_date - '2026-01-01', '2024-02-28' + 2, 2 + '2023-02-28', '2026-03-01' - 1")
+run("select extract(year from now()), extract(month from current_date), date_part('day', now()), extract(hour from now()), date_part('minute', now()), extract(second from now())")
+run("select extract(dow from '2026-10-12'), extract(doy from '2026-10-12'), extract(dow from '2026-10-11'), extract(doy from '2024-12-31'), extract(epoch from '1970-01-02')")
+run("select date_trunc('month', now()), date_trunc('year', current_date), date_trunc('day', now()), make_date(2025, 12, 31) + 1")
+run("create table visits (who text, day date default current_date) strict")
+run("insert into visits (who) values ('Ana')")
+run("insert into visits (who, day) values ('Boris', '2026-09-30'), ('Vera', '2025-12-24'), ('Gosho', current_date - 7)")
+run("select who, day, current_date - day as ago from visits order by day")
+run("select who from visits where day between '2026-01-01' and current_date - 1 order by who")
+run("select extract(year from day) as year, count(*) from visits group by extract(year from day) order by 1")
+run("select extract(week from day) from visits")
+run("select date_part('year', 'yesterday')")
+run("select '2026-13-01' + 1")
+run("create sequence tickets")
+run("create sequence odd start with 101 increment by 2")
+run("select currval('tickets')")
+run("select nextval('tickets'), nextval('odd')")
+run("select nextval('tickets'), nextval('odd'), currval('tickets')")
+run("select setval('tickets', 40), nextval('tickets')")
+run("create table orders (number integer default nextval('odd'), what text)")
+run("insert into orders (what) values ('tea'), ('salt') returning number, what")
+run("begin")
+run("select nextval('odd')")
+run("rollback")
+run("select currval('odd')")
+run("select nextval('visits')")
+run("select nextval('nothing')")
+run("insert into tickets (value) values (1)")
+run("drop sequence visits")
+run("create sequence odd")
+run("drop sequence tickets")
+run("select nextval('tickets')")
+CLOCK[0] = None
+run("select count(*) from visits")

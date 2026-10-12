@@ -59,6 +59,12 @@
 # v3.1.73: a column's REFERENCES other [(column)] [ON DELETE RESTRICT | CASCADE | SET NULL] - t["refs"] in the table
 #   that points, t["kids"] (names) in the one pointed at, so that a DELETE there knows whom to ask - and a table
 #   not fetched yet is named in the refusal 'relation "x" does not exist', on which Base fetches it and asks again.
+# v3.1.74: dates - a date is a text written 2026-10-12, a moment 2026-10-12 17:05:09 (so they compare and sort as
+#   they are): now() current_timestamp current_date current_time (the clock is handed to sql() with the statement),
+#   date + days, date - days, date - date, extract(part from x), date_part('part', x) for year month day hour
+#   minute second dow doy epoch, date_trunc('year' | 'month' | 'day', x), make_date(y, m, d).
+#   Sequences - CREATE SEQUENCE name [START [WITH] n] [INCREMENT [BY] n], DROP SEQUENCE, nextval('s'), currval('s'),
+#   setval('s', n): a table of one row marked "seq", so it is kept like any table.
 # Not yet (each is a step of its own): indexes for < and >, indexes of
 # several columns. ORDER BY and LIMIT after a UNION belong to its last SELECT here, to the whole in PostgreSQL.
 # The file is plain PyTon and plain Python: pyton/test.py runs examples/sql_example.py by both.
@@ -174,10 +180,103 @@ def _sq_name(p):
     return t[1]
 
 
+def _sq_two(n):
+    if n < 10:
+        return "0" + str(n)
+    return str(n)
+
+
+def _sq_is_date(v):
+    return isinstance(v, str) and len(v) >= 10 and v[4] == "-" and v[7] == "-"
+
+
+def _sq_ymd(v):
+    # the year, the month and the day of a date written 2026-10-12 (what follows the day is not looked at)
+    v = str(v)
+    ok = len(v) >= 10 and v[4] == "-" and v[7] == "-"
+    if ok:
+        for i in [0, 1, 2, 3, 5, 6, 8, 9]:
+            c = ord(v[i])
+            if c < 48 or c > 57:
+                ok = False
+    if ok:
+        out = [int(v[0:4]), int(v[5:7]), int(v[8:10])]
+        if out[1] >= 1 and out[1] <= 12 and out[2] >= 1 and out[2] <= 31:
+            return out
+    raise ValueError('invalid input syntax for type date: "' + v + '"')
+
+
+def _sq_days(y, m, d):
+    # the days from 1 January 1970 to that day
+    a = (14 - m) // 12
+    yy = y + 4800 - a
+    mm = m + 12 * a - 3
+    return d + (153 * mm + 2) // 5 + 365 * yy + yy // 4 - yy // 100 + yy // 400 - 32045 - 2440588
+
+
+def _sq_day_text(n):
+    # ... and the day that many days after 1 January 1970, written 2026-10-12
+    a = n + 2440588 + 32044
+    b = (4 * a + 3) // 146097
+    c = a - 146097 * b // 4
+    d = (4 * c + 3) // 1461
+    e = c - 1461 * d // 4
+    m = (5 * e + 2) // 153
+    day = e - (153 * m + 2) // 5 + 1
+    month = m + 3 - 12 * (m // 10)
+    year = 100 * b + d - 4800 + m // 10
+    return str(year) + "-" + _sq_two(month) + "-" + _sq_two(day)
+
+
+def _sq_date_fn(name, a):
+    n = len(a)
+    if name == "make_date":
+        if n != 3:
+            raise ValueError("function make_date does not exist")
+        return _sq_day_text(_sq_days(a[0], a[1], a[2]))
+    if n != 2:
+        raise ValueError("function " + name + " does not exist")
+    part = _sq_lower(str(a[0]))
+    v = str(a[1])
+    d = _sq_ymd(v)
+    if name == "date_trunc":
+        if part == "year":
+            return str(d[0]) + "-01-01"
+        if part == "month":
+            return v[0:8] + "01"
+        if part == "day":
+            return v[0:10]
+        raise ValueError('unit "' + part + '" not recognized')
+    if part == "year":
+        return d[0]
+    if part == "month":
+        return d[1]
+    if part == "day":
+        return d[2]
+    if part == "hour" or part == "minute" or part == "second":
+        if len(v) < 19:
+            return 0
+        if part == "hour":
+            return int(v[11:13])
+        if part == "minute":
+            return int(v[14:16])
+        return int(v[17:19])
+    days = _sq_days(d[0], d[1], d[2])
+    if part == "dow":                   # Sunday is 0
+        x = days + 4
+        return x - 7 * (x // 7)
+    if part == "doy":
+        return days - _sq_days(d[0], 1, 1) + 1
+    if part == "epoch":
+        return days * 86400
+    raise ValueError('unit "' + part + '" not recognized')
+
+
 def _sq_is_fn(name):
     return name in ["upper", "lower", "length", "char_length", "substr", "substring", "trim", "btrim", "ltrim", "rtrim",
                     "replace", "strpos", "left", "right", "repeat", "reverse", "concat", "abs", "sign", "mod", "floor",
-                    "ceil", "ceiling", "round", "trunc", "coalesce", "nullif", "greatest", "least"]
+                    "ceil", "ceiling", "round", "trunc", "coalesce", "nullif", "greatest", "least",
+                    "date_part", "date_trunc", "make_date"]
 
 
 def _sq_strip(x, chars, front, back):
@@ -226,6 +325,8 @@ def _sq_fn(name, a):
     for v in a:
         if v is None:
             return None
+    if name == "date_part" or name == "date_trunc" or name == "make_date":
+        return _sq_date_fn(name, a)
     x = a[0]
     if name in ["abs", "sign", "mod", "floor", "ceil", "ceiling", "round", "trunc"]:
         if isinstance(x, str):
@@ -453,6 +554,33 @@ def _sq_primary(p):
             return ["agg", t[1], e]
         if t[1] == "case":
             return _sq_case(p)
+        if t[1] in ["now", "current_timestamp", "localtimestamp", "current_date", "current_time"]:
+            if _sq_take(p, "p", "("):
+                _sq_need(p, "p", ")")
+            if " " not in p[2]:
+                raise ValueError("the clock is not known here: sql(db, text, [year, month, day, hour, minute, second])")
+            c = p[2][" "]
+            day = str(c[0]) + "-" + _sq_two(c[1]) + "-" + _sq_two(c[2])
+            hour = _sq_two(c[3]) + ":" + _sq_two(c[4]) + ":" + _sq_two(c[5])
+            if t[1] == "current_date":
+                return ["v", day]
+            if t[1] == "current_time":
+                return ["v", hour]
+            return ["v", day + " " + hour]
+        if t[1] == "extract" and _sq_take(p, "p", "("):        # extract(year from x) is date_part('year', x)
+            part = _sq_name(p)
+            _sq_need(p, "w", "from")
+            e = ["fn", ["v", "date_part"], ["v", part], _sq_or(p)]
+            _sq_need(p, "p", ")")
+            return e
+        if (t[1] == "nextval" or t[1] == "currval" or t[1] == "setval") and _sq_take(p, "p", "("):
+            e = ["seq", ["v", t[1]], ["v", p[2]]]
+            while True:
+                e.append(_sq_or(p))
+                if not _sq_take(p, "p", ","):
+                    break
+            _sq_need(p, "p", ")")
+            return e
         if _sq_is(p, "p", "("):
             if not _sq_is_fn(t[1]):
                 raise ValueError("function " + t[1] + " does not exist")
@@ -603,6 +731,24 @@ def _sq_value(e, row, t):
                 return _sq_value(e, t["outer"][0], t["outer"][1])
             raise ValueError('column "' + e[1] + '" does not exist')
         return row[e[1]]
+    if k == "seq":                      # nextval('s'), currval('s'), setval('s', n): the sequence is a table of one row
+        name = _sq_value(e[3], row, t)
+        st = _sq_table(e[2][1], str(name))
+        if "seq" not in st or not st["seq"]:
+            raise ValueError('"' + str(name) + '" is not a sequence')
+        one = st["rows"][0]
+        if e[1][1] == "nextval":
+            if one["called"] == 1:
+                one["value"] = one["value"] + one["step"]
+            one["called"] = 1
+        elif e[1][1] == "setval":
+            if len(e) < 5:
+                raise ValueError("function setval does not exist")
+            one["value"] = _sq_value(e[4], row, t)
+            one["called"] = 1
+        elif one["called"] != 1:
+            raise ValueError('currval of sequence "' + str(name) + '" is not yet defined in this session')
+        return one["value"]
     if k == "sub":                      # a SELECT that looks at this row: carried out for it
         r = _sq_select(e[4][1], [e[2][1], e[3][1], e[4][1], [row, t]], False)
         if e[1][1] == "one":
@@ -675,6 +821,20 @@ def _sq_value(e, row, t):
         return str(a) + str(b)
     if k == "like":
         return _sq_like(str(a), str(b), 0, 0)
+    if k == "+" or k == "-":            # a date and a number of days; a date less a date
+        if _sq_is_date(a) and not isinstance(b, str):
+            d = _sq_ymd(a)
+            n = _sq_days(d[0], d[1], d[2])
+            if k == "+":
+                return _sq_day_text(n + b)
+            return _sq_day_text(n - b)
+        if k == "+" and _sq_is_date(b) and not isinstance(a, str):
+            d = _sq_ymd(b)
+            return _sq_day_text(_sq_days(d[0], d[1], d[2]) + a)
+        if k == "-" and _sq_is_date(a) and _sq_is_date(b):
+            d = _sq_ymd(a)
+            f = _sq_ymd(b)
+            return _sq_days(d[0], d[1], d[2]) - _sq_days(f[0], f[1], f[2])
     if isinstance(a, str) != isinstance(b, str):
         raise ValueError("operator does not exist: a text and a number cannot be set against each other with " + k)
     if k == "=":
@@ -713,7 +873,7 @@ def _sq_kind(kind):
         return "i"
     if kind in ["real", "float", "double", "numeric", "decimal", "float4", "float8"]:
         return "f"
-    if kind in ["text", "varchar", "char", "character", "name"]:
+    if kind in ["text", "varchar", "char", "character", "name", "date", "timestamp", "time", "timestamptz"]:
         return "s"
     if kind in ["boolean", "bool"]:
         return "b"
@@ -886,7 +1046,7 @@ def _sq_copy(db):
     # the tables as they are now, every row a row of its own
     out = {}
     for name in db:
-        if name != "":
+        if name != "" and name != " ":
             t = db[name]
             rows = []
             for r in t["rows"]:
@@ -901,6 +1061,8 @@ def _sq_copy(db):
                 n["strict"] = t["strict"]
             if "view" in t:
                 n["view"] = t["view"]
+            if "seq" in t:
+                n["seq"] = t["seq"]
             if "defaults" in t:
                 n["defaults"] = t["defaults"]
             if "refs" in t:
@@ -1050,7 +1212,7 @@ def _sq_returning(p, t, rows, out):
 
 def _sq_real(db, name):
     t = _sq_table(db, name)
-    if "view" in t and t["view"]:
+    if ("view" in t and t["view"]) or ("seq" in t and t["seq"]):
         raise ValueError('"' + name + '" is not a table')
     return t
 
@@ -1464,7 +1626,25 @@ def _sq_select(db, p, explain):
     return out
 
 
-def sql(db, text):
+def sql(db, text, clock=None):
+    # clock: [year, month, day, hour, minute, second] - what now(), current_date ... say; it rides in db[" "]
+    # while the statement is carried out
+    if clock is not None:
+        db[" "] = clock
+    msg = ""
+    out = None
+    try:
+        out = _sq_run(db, text)
+    except ValueError as err:
+        msg = str(err)
+    if " " in db:
+        db.pop(" ")
+    if out is None:
+        raise ValueError(msg)
+    return out
+
+
+def _sq_run(db, text):
     p = [_sq_tokens(text), 0, db]
     what = _sq_name(p)
     explain = False
@@ -1540,6 +1720,33 @@ def sql(db, text):
         db[name] = {"columns": ["id", "query"], "rows": [{"id": 1, "query": query}], "next": 2, "view": True}
         p[1] = len(p[0]) - 1            # (the rest of the statement was the SELECT)
         out["note"] = "CREATE VIEW"
+    elif what == "create" and _sq_is(p, "w", "sequence"):
+        # a sequence is kept as a table of one row - where it stands, its step, was it asked yet - marked "seq"
+        p[1] = p[1] + 1
+        name = _sq_name(p)
+        if name in db:
+            raise ValueError('relation "' + name + '" already exists')
+        start = 1
+        step = 1
+        while True:
+            if _sq_take(p, "w", "start"):
+                _sq_take(p, "w", "with")
+                start = _sq_value(_sq_sum(p), {}, {"columns": []})
+            elif _sq_take(p, "w", "increment"):
+                _sq_take(p, "w", "by")
+                step = _sq_value(_sq_sum(p), {}, {"columns": []})
+            else:
+                break
+        db[name] = {"columns": ["id", "value", "step", "called"], "rows": [{"id": 1, "value": start, "step": step, "called": 0}], "next": 2, "seq": True}
+        out["note"] = "CREATE SEQUENCE"
+    elif what == "drop" and _sq_is(p, "w", "sequence"):
+        p[1] = p[1] + 1
+        name = _sq_name(p)
+        t = _sq_table(db, name)
+        if "seq" not in t or not t["seq"]:
+            raise ValueError('"' + name + '" is not a sequence')
+        db.pop(name)
+        out["note"] = "DROP SEQUENCE"
     elif what == "drop" and _sq_is(p, "w", "view"):
         p[1] = p[1] + 1
         name = _sq_name(p)
@@ -1680,7 +1887,7 @@ def sql(db, text):
                 points.pop()
             names = []
             for n in db:
-                if n != "":
+                if n != "" and n != " ":
                     names.append(n)
             for n in names:
                 db.pop(n)

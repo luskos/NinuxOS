@@ -1,0 +1,15 @@
+# q_v3_basedates2.txt - v3.1.74: after a new start the sequence goes on from where it stood
+qemu -smp 2 -m 2G -cpu max
+waitlog [chain] the system started 90
+wait 6
+moveto 352 420
+click
+wait 6
+text log
+enter
+wait 2
+key q
+text insert into log (what) values ('after the start') returning ticket, day, what
+enter
+wait 3
+snap d2_01_goes_on

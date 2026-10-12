@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.1.74** (12 October 2026)
+  - SQL: dates (now(), current_date, date + days, date - date, extract / date_part, date_trunc, make_date) and sequences (CREATE SEQUENCE, nextval, currval, setval). Seen in Base across a restart in QEMU.
 - **v3.1.73** (12 October 2026)
   - SQL: REFERENCES with ON DELETE RESTRICT / CASCADE / SET NULL; kept with the tables, and Base fetches the tables a rule needs by itself. Seen across a restart in QEMU.
 - **v3.1.72** (12 October 2026)

@@ -157,7 +157,8 @@ def _keep():
 def _try_sql(text):
     global sqlerr
     try:
-        return sql(DB[0], text)
+        clock = [int(system("year")), int(system("month")), int(system("day")), int(system("hour")), int(system("minute")), int(system("second"))]
+        return sql(DB[0], text, clock)
     except ValueError as err:
         sqlerr = str(err)
         return None
