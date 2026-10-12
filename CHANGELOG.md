@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.1.59** (12 October 2026)
+  - The owner's A35 starts over USB ("Network: through the phone") but no frame comes in. `tether` now shows, for a started phone, the state of its two pipes as the controller keeps it - to see which side is silent.
 - **v3.1.58** (12 October 2026)
   - `tether` no longer spoils `net on`: it asked the phone through one record while the network keeps a copy - after it `net on` stopped at "step 2" (the owner's A35). The A35 is RNDIS and the kernel knows it. In QEMU: tether, then net on, then ping - all well.
 - **v3.1.57** (12 October 2026)

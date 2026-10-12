@@ -1736,7 +1736,10 @@ e353f181	[ohci] controller at
 ed0f2ee7	[uhci] controller at I/O 	
 906a9a6f	[usb1] keyboard ready\n	
 81182172	[usb1] mouse ready\n	
+4549c3ef	\n  (last digit: 1 running, 2 halted on an error, 3 stopped, 0 not set up)\n	
 5cad8431	\n  (the first number: 0x80000002 = it began, 0x80000004 = an answer to a question, 0x80000005 = it took a\n   setting; the fourth: 0 = well, anything else = it refused)\n	
+e987f4e5	\n  sendings the phone took: 	
+61e43a80	\n  what the controller keeps for them (out, in if a place is 32 bytes; out, in if 64): 	
 d1993902	\nIt could NOT be kept: the cabinet did not take the object `report` - it answered 	
 cdf6c6ee	\nIt is kept as the object `report` (view report). On the stick the system started from, tools/report.py\ntakes it out on the other machine.\n	
 af2a8874	    of that its cores:               	
@@ -1761,6 +1764,7 @@ d5c1df0c	  the core the shell runs on ran
 b813b6b3	  the last thing the phone answered: 	
 2c5a8983	  the latch holds three times the ticks it was driven: it counted right.\n	
 1a71abb2	  the memory, counted by itself:     	
+53c0f8df	  the pipe towards us: waited for 1 / something came 2: 	
 432ed8b5	  the processor, counted by itself:  	
 f98ba109	  the screen, the disks and the board, taken as 12 W - an estimate, not measured: 	
 8b29ffc9	  the whole machine, about: 	
@@ -1794,10 +1798,13 @@ d98881ec	, 128 bits
 7310540a	, 4 at once 	
 3cc31c78	, 8 at once 	
 83f47509	, a point at once 	
+1e6cc545	, bytes left: 	
 6c57e520	, carries 	
 c4a52cdc	, cut among the cores 	
+364f3900	, how it ended (1 well, 13 short, 6 stall, 4 error): 	
 16151fda	, kind 	
 f3bc0c73	. `floors quiet`: from then on the machine goes out instead, saying nothing.\n`floors test` reaches into the cellar.\n	
+4d85770a	; the pipes' places (out, in): 	
 647e2e57	A circuit that remembers - a latch and an adder in a loop, counting by 3:\n  driven element by element:     	
 112d7d88	Floor -1, the cellar: 2 MB that stand in no table of pages; it has tables of its own and no door.\nFloor 0: 2 MB under it and 2 MB over it, in no table at all.\nFloor 1 and up: the kernel, its suits, the programs.\nThe lift goes up only: the cellar has looked at what it guards 	
 9765d9fa	Going down to the cellar in one second.\n	

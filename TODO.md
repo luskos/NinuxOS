@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.1.58 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.1.59 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -781,6 +781,23 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.1.59** **The A35 starts: "Network: through the phone (USB tethering)". Frames go out, none comes in. `tether` now shows the two pipes as the controller sees them (T21).**
+**The owner's photograph (v3.1.58)**: `net on` - "Network: through the phone (USB tethering).", then "No DHCP
+answer"; `net`: the address of the card 66:35:46:f0:b6:13 (given by the phone - so its answer to the question of
+step 5 came), "frames in 0, out 10", after a second `net on` "in 0, out 20"; `ping 8.8.8.8`: "That address does not
+answer (ARP)"; `tether`: "THE NETWORK GOES THROUGH THE PHONE", the phone's last answer 0x80000005 ... 0 - it took
+the setting, well. **So the whole talk of starting the phone is right on the real phone** (v3.1.58's mending of
+`tether` was the cause of "step 2"), and what fails is the carrying of frames: ten questions for an address were
+handed to the pipe out, and nothing at all came in the pipe towards us - not even the frames a phone sends by
+itself. In QEMU both pipes carry. **What cannot be seen from here**: whether the phone never got our frames (the
+pipe out halted), or answers and we never take the answer (the pipe towards us halted, or its events not seen).
+**So `tether` now says, for a started phone**: what the kernel noted of the pipe towards us (waiting / something
+came, how the last transfer ended - well, short, stall, error - and the bytes left), how many sendings the phone
+took, at which places of the controller's own table the two pipes lie, and the state the controller keeps for
+each (running, halted on an error, stopped). *Seen in QEMU*: waiting, ended "13" (short - a frame shorter than
+the room, as it should be), 5 sendings taken, both pipes running. *What differs on the Y520 from QEMU*: the phone
+is a high-speed device (512 bytes a packet, QEMU's: 64), its pipes lie at places 2 and 3 (QEMU's: 4 and 5), and
+it has a third interface with pipes of its own.
 - [ ] **v3.1.58** **The A35 is an RNDIS phone and the kernel does know it. "Step 2" on the owner's photograph was `tether`'s own fault - mended (T21).**
 **The owner's photograph (v3.1.57, the A35 with its tethering on)**: `tether`: "A PHONE THAT SHARES ITS NETWORK IS
 SEEN on USB"; the device 04E8:6864 (Samsung): interface 0 of kind E0 01 03 = RNDIS with its one pipe, interface 1 =
@@ -1879,7 +1896,9 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.58):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.59):
+      45. *The A35 (v3.1.59)*: as before - `usb on`, tethering ON, `mnt`, `net on` - then `tether`, and photograph its lines
+"the pipe towards us ...", "sendings the phone took ...", "what the controller keeps for them ...".
       44. *The A35 (v3.1.58)*: start the machine anew. The cable in, `usb on`, tethering ON on the phone, a few seconds, `mnt`,
 then `net on` (up to fifteen seconds), `net`, `ping` the gateway `net` shows, `ping 8.8.8.8` (if the phone has the
 internet), `tether`. Photograph the screen at the end.

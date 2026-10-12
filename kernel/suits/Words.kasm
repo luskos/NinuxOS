@@ -2304,6 +2304,7 @@ tet_have:
 tet_say:
         call api_print
         call tet_last
+        call tet_pipes
         lea rax,[rel d_6e058]           ; is the network's suit on (its place: 0x86000)? then its memory can be read
         cmp byte [rax+2],0x0
         je near L_0b044
@@ -2335,6 +2336,72 @@ tet_dump:
 ; kernel builds every new device in the first free place of its list and leaves it there when it has no use
 ; for it - so that place still holds the phone, with its address on the bus: it is asked for its 18 bytes
 ; of "what I am" and its list of interfaces and pipes, and they are shown. Two questions, nothing set.
+; v3.1.59: the two pipes of a started phone, as the controller itself sees them. On the owner's A35 the phone
+; starts and takes its setting, frames go out - and none comes in. What the kernel noted of the pipes and the
+; state the controller keeps for each (running, halted on an error, stopped) say which side is silent.
+tet_pipes:
+        cmp byte [rel d_69590],0x2
+        jne near tet_pipes_out
+        lea rdi,[rel tet_says_pipes]
+        call api_print
+        movzx edi,byte [rel d_69592]
+        call print_number
+        lea rdi,[rel tet_says_pipes_2]
+        call api_print
+        movzx edi,byte [rel d_69593]
+        call print_number
+        lea rdi,[rel tet_says_pipes_3]
+        call api_print
+        mov edi,[rel d_695d0]
+        call print_number
+        lea rdi,[rel tet_says_pipes_4]
+        call api_print
+        movzx edi,byte [rel d_69594]
+        call print_number
+        lea rdi,[rel tet_says_pipes_5]
+        call api_print
+        mov rdi,[rel d_695a0]
+        call print_number
+        mov edi,' '
+        call api_put_letter
+        mov rdi,[rel d_695a8]
+        call print_number
+        lea rdi,[rel tet_says_pipes_6]
+        call api_print
+        mov rdi,[rel d_695c0]
+        call usb_controller_load
+        mov rax,[rel d_695d8]
+        mov rdx,[rel d_697f8]
+        mov rax,[rdx+rax*8]             ; what the controller keeps of this device
+        mov [rel tet_p],rax
+        mov qword [rel tet_i],0x0
+tet_pipes_next:                         ; the first word of places 2 and 3, by both sizes a place may have
+        mov rcx,[rel tet_i]             ; 0, 1: a place is 32 bytes; 2, 3: 64 - each time the pipe out, then in
+        mov rax,[rel d_695a0]
+        test ecx,0x1
+        jz short tet_pipes_which
+        mov rax,[rel d_695a8]
+tet_pipes_which:
+        shl rax,5
+        cmp ecx,0x2
+        jb short tet_pipes_size
+        shl rax,1
+tet_pipes_size:
+        mov rdx,[rel tet_p]
+        mov edi,[rdx+rax]
+        call print_hex
+        mov edi,' '
+        call api_put_letter
+        inc qword [rel tet_i]
+        cmp qword [rel tet_i],0x4
+        jb short tet_pipes_next
+        mov rdi,[rel d_695c0]
+        call usb_controller_save
+        lea rdi,[rel tet_says_pipes_7]
+        call api_print
+tet_pipes_out:
+        retq
+
 tet_last:
         push r14
         push r15
@@ -2503,6 +2570,20 @@ tet_p:
         dq 0
 tet_ctl:
         dq 0
+tet_says_pipes:
+        db '  the pipe towards us: waited for 1 / something came 2: ', 0
+tet_says_pipes_2:
+        db ', how it ended (1 well, 13 short, 6 stall, 4 error): ', 0
+tet_says_pipes_3:
+        db ', bytes left: ', 0
+tet_says_pipes_4:
+        db 10, '  sendings the phone took: ', 0
+tet_says_pipes_5:
+        db '; the pipes', 39, ' places (out, in): ', 0
+tet_says_pipes_6:
+        db 10, '  what the controller keeps for them (out, in if a place is 32 bytes; out, in if 64): ', 0
+tet_says_pipes_7:
+        db 10, '  (last digit: 1 running, 2 halted on an error, 3 stopped, 0 not set up)', 10, 0
 tet_says_dev:
         db '  the device asked what it is - maker:number ', 0
 tet_says_kind:
