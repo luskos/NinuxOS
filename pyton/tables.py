@@ -208,9 +208,15 @@ def _tb_split(s, sep):
 
 
 def table_text(t):
+    # v3.1.61: a table made by sql.py has kinds of columns and may be strict - they are kept in the first line
+    # ("table 7 strict", "age:integer"); a table without them is written as before
     s = "table " + str(t["next"])
+    if "strict" in t and t["strict"]:
+        s = s + " strict"
     for c in t["columns"]:
         s = s + "\t" + c
+        if "kinds" in t and c in t["kinds"] and c != "id" and t["kinds"][c] != "any":
+            s = s + ":" + t["kinds"][c]
     s = s + "\n"
     for r in t["rows"]:
         first = True
@@ -228,7 +234,18 @@ def table_from(text):
     head = _tb_split(lines[0], "\t")
     if len(head) < 2 or head[0][0:6] != "table " or head[1] != "id":
         raise ValueError("not a table: line 1")
-    t = {"columns": head[1:], "rows": [], "next": int(head[0][6:])}
+    first = _tb_split(head[0], " ")
+    cols = []
+    kinds = {}
+    for h in head[1:]:
+        parts = _tb_split(h, ":")
+        cols.append(parts[0])
+        if len(parts) > 1:
+            kinds[parts[0]] = parts[1]
+        else:
+            kinds[parts[0]] = "any"
+    kinds["id"] = "serial"
+    t = {"columns": cols, "rows": [], "next": int(first[1]), "kinds": kinds, "strict": len(first) > 2 and first[2] == "strict"}
     n = 1
     while n < len(lines):
         if len(lines[n]) > 0:

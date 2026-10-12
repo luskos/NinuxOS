@@ -100,15 +100,21 @@ class PuffusForm : Form
         l.Text = "USB stick (everything on it is erased):";
         l.SetBounds(12, 12, 400, 18);
         disks.DropDownStyle = ComboBoxStyle.DropDownList;
-        disks.SetBounds(12, 34, 500, 24);
-        refresh.Text = "Look again";
-        refresh.SetBounds(520, 33, 88, 26);
+        disks.SetBounds(12, 34, 470, 24);
+        refresh.Text = "Look again (F1)";
+        refresh.SetBounds(490, 33, 118, 26);
         refresh.Click += delegate { FindDisks(); };
+        // v3.1.61 (the owner): F1 looks for the sticks again, F2 writes - no reaching for the mouse
+        KeyPreview = true;
+        KeyDown += delegate(object o, KeyEventArgs k) {
+            if (k.KeyCode == Keys.F1 && refresh.Enabled) { k.Handled = true; FindDisks(); }
+            if (k.KeyCode == Keys.F2 && write.Enabled) { k.Handled = true; Start(); }
+        };
 
         build.Text = "Build disk.img first  (python tools\\build_disk.py)";
         build.Checked = true;
         build.SetBounds(12, 68, 400, 22);
-        write.Text = "Write NinuxOS to the stick";
+        write.Text = "Write NinuxOS to the stick (F2)";
         write.SetBounds(12, 98, 220, 32);
         write.Click += delegate { Start(); };
         bar.SetBounds(244, 102, 364, 24);

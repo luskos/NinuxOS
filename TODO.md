@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.1.60 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.1.61 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -781,6 +781,24 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.1.61** **Base speaks SQL (T108). Puffus: F1 and F2.**
+**Base** (`apps/Base.asmo`): Q opens a line for SQL - the language of PostgreSQL as `pyton/sql.py` has it. What a
+SELECT gives is shown in the table's place (its columns, the first 14 rows; any key goes back); every other
+statement changes the tables and they are written to the cabinet at once - **except between BEGIN and COMMIT, when
+nothing is written until COMMIT, and ROLLBACK leaves the cabinet as it was**: all or nothing on the disk too. A
+table named in a statement and not yet in hand is fetched from the cabinet by itself. An error is said in
+PostgreSQL's words on the table's line. **The table's text keeps what SQL knows of it** (`pyton/tables.py`): the
+first line says "strict" and each column its kind ("age:integer"), so a strict table is still strict when it is
+opened again; a table without kinds is written as before. *Seen in QEMU* (test/qemu/q_v3_basesql.txt): the table
+`people` made; `insert into people (name, town, age) values (...), (...), (...)` - three rows; `select name, age *
+2 as twice from people where age > 10 order by age desc` - Elena 102, Maria 68, "SELECT 2"; `create table pets
+(name text, legs integer) strict`, then `insert into pets ... 'four'` - refused: column "legs" is of type integer
+but expression is of type text; `begin`, `delete from people`, `rollback` - the three rows back. `python
+pyton/test.py`: 7 of 7. *Not made*: a table dropped by DROP TABLE stays in the cabinet as an object (a program has
+no call to remove an object); results longer than 14 rows are not scrolled; the place of its own on the disk, the
+relay, joins, groups, indexes - as before. **Puffus** (asked by the owner): F1 = "Look again", F2 = "Write NinuxOS
+to the stick"; the buttons say so. The new Puffus.exe could not be put in place while the old one was open: it is
+in build/work/Puffus_new.exe until Puffus is closed and it is copied over.
 - [ ] **v3.1.60** **Why the real phone's frames did not move - found by reading, not by another photograph: the controller was told a wrong size of packet for both of the phone's pipes (T21).**
 The owner, rightly out of patience: "what am I to photograph when it shows nothing different - can it be that you
 cannot make such a thing after so many prompts." **Found in the source**: the size of a packet for each of the
@@ -1914,7 +1932,10 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.60):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.61):
+      47. *Base and SQL (v3.1.61)*: open Base, a table (people), then Q and a line, for example: insert into people (name, town,
+age) values ('Maria', 'Sofia', 34) - then Q: select * from people where age > 30. Try begin, delete from people,
+rollback.
       46. *The A35 (v3.1.60)*: start the machine anew; the cable in, `usb on`, tethering ON on the phone, a few seconds, `mnt`,
 `net on`. An address should come now. Then `net`, `ping` the gateway it shows, and `ping 8.8.8.8` if the phone has
 the internet.

@@ -187,9 +187,15 @@ b7c09646	Put in:
 0293de92	            3. press A and type a value for each column, Enter after each	
 c52dc20a	            4. arrows move, E changes, S sorts by the column, D deletes	
 a976822a	            5. ESC, open Base again, type  people : the table is there	
-228eb69e	A add  E change  D delete  S sort by this column  O another table	
+866e3fa1	   (the first 	
+fc52cd9b	 (...) values (...)	
+8240be78	 rows are shown)	
+6961100a	 where ...   insert into 	
+8c7faeb3	" does not exist	
+1f7c0896	A add  E change  D delete  S sort  O another table  Q a line of SQL	
 077fe9c5	Base	
 4047b570	Base keeps tables as objects of the cabinet.	
+edf1fd2b	Enter: carry it out   ESC: back	
 1fe280eb	Enter: go on   ESC closes	
 e75c4034	Enter: keep   ESC: leave as it was	
 35f4cb9f	Enter: the next column   ESC: no new row	
@@ -201,8 +207,11 @@ afda83eb	` is a text, but not a table
 eaae3263	` was made	
 46b96ef0	` yet. The names of its columns,	
 edbfc2bf	a space between (for example: name phone town):	
+2214970d	any key: back to the table	
 ea235f73	arrows move   ESC closes	
 7a417c1f	new row - 	
+8f74eac5	relation "	
+1509a742	select * from 	
 2beabec4	table `	
 7e45756e	the table `	
 ae7a4a81	Bible	

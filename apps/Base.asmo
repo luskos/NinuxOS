@@ -6,8 +6,14 @@
 # each), E or Enter change the value under the mark, D delete the row, S sort by the column of the mark
 # (again: the other way), O another table, ESC closes. Every change is written to the cabinet at once.
 # A value typed as a whole number is kept as a number, anything else as a text; nothing typed is "no value".
+# v3.1.61 - Q: a line of SQL, the language of PostgreSQL (pyton/sql.py): select ... from ... where ... order by,
+# insert, update, delete, create table (... ) [strict], drop table, begin / commit / rollback. What a SELECT
+# gives is shown in the table's place; any other statement changes the tables, and they are written to the
+# cabinet at once - except between BEGIN and COMMIT, when nothing is written until COMMIT (and ROLLBACK
+# leaves the cabinet as it was). A table named in a statement is fetched from the cabinet by itself.
 
 from notices import notify
+from sql import sql
 from tables import table_new, table_add, table_get, table_set, table_del, table_sort, table_count, table_columns, table_text, table_from
 
 META = {"type": "icon", "label": "Base", "kind": "app"}
@@ -21,6 +27,9 @@ top = 0
 mode = 0        # 0 the name is asked, 1 the columns are asked, 2 the table, 3 a value is typed, 4 a new row is typed
 line = ""
 NEW = []        # the values of the row being typed
+DB = []         # the database SQL works on: a dict of the tables fetched so far (a list of one)
+RES = []        # what the last SELECT gave: its columns, its rows
+sqlerr = ""
 sortcol = ""
 sortdown = 0
 wx = 0
@@ -87,6 +96,62 @@ def _keep():
     save_text(name, table_text(TB[0]))
 
 
+def _try_sql(text):
+    global sqlerr
+    try:
+        return sql(DB[0], text)
+    except ValueError as err:
+        sqlerr = str(err)
+        return None
+
+
+def _missing(msg):
+    # the name in: relation "NAME" does not exist
+    a = 'relation "'
+    b = '" does not exist'
+    if len(msg) > len(a) + len(b) and msg[0:len(a)] == a and msg[len(msg) - len(b):] == b:
+        return msg[len(a):len(msg) - len(b)]
+    return ""
+
+
+def _run_sql():
+    global mode, note, line, row, sqlerr
+    text = line
+    line = ""
+    db = DB[0]
+    r = _try_sql(text)
+    if r is None:
+        nm = _missing(sqlerr)
+        if nm != "" and meta_of(nm, "type") == "text":      # a table of the cabinet not fetched yet
+            try:
+                db[nm] = table_from(load_text(nm))
+                r = _try_sql(text)
+            except ValueError as err:
+                sqlerr = "`" + nm + "` is a text, but not a table"
+    if r is None:
+        note = "ERROR: " + sqlerr
+        mode = 2
+        return 0
+    if "" not in db:                    # not inside a transaction: every table to the cabinet
+        for nm in db:
+            save_text(nm, table_text(db[nm]))
+    note = r["note"]
+    if name in db:
+        TB.pop()
+        TB.append(db[name])
+        _rows()
+        mode = 2
+    else:
+        mode = 0                        # the table in hand was dropped
+    if len(r["columns"]) > 0 and mode == 2:
+        while len(RES) > 0:
+            RES.pop()
+        RES.append(r["columns"])
+        RES.append(r["rows"])
+        mode = 6
+    return 1
+
+
 def _rows():
     while len(VIEW) > 0:
         VIEW.pop()
@@ -112,6 +177,25 @@ def _table():
         else:
             text(wx + 24, wy + 84, "There is no table `" + name + "` yet. The names of its columns,", 0xECECF5)
             text(wx + 24, wy + 102, "a space between (for example: name phone town):", 0xECECF5)
+        return 0
+    if mode == 6:                       # what a SELECT gave
+        cols = RES[0]
+        n = len(cols)
+        wide = 600 // n
+        letters = wide // 8 - 1
+        fill(wx + 16, wy + 44, 608, 20, 0x1F4D3A)
+        i = 0
+        while i < n:
+            text(wx + 20 + i * wide, wy + 46, cols[i][0:letters], 0x00D6B4)
+            i = i + 1
+        k = 0
+        while k < ROWS and k < len(RES[1]):
+            i = 0
+            while i < n:
+                s = _shown(RES[1][k][i])
+                text(wx + 20 + i * wide, wy + 68 + k * 21, s[0:letters], 0xECECF5)
+                i = i + 1
+            k = k + 1
         return 0
     cols = table_columns(TB[0])
     n = len(cols)
@@ -160,9 +244,20 @@ def _bar():
     elif mode == 4:
         text(wx + 20, wy + 378, "new row - " + table_columns(TB[0])[len(NEW) + 1] + " = " + line + "_", 0xFFB020)
         text(wx + 20, wy + 414, "Enter: the next column   ESC: no new row", 0x7A8794)
+    elif mode == 5:
+        shown = line
+        if len(shown) > 68:
+            shown = line[len(line) - 68:len(line)]
+        text(wx + 20, wy + 378, "SQL> " + shown + "_", 0x00D6B4)
+        text(wx + 20, wy + 396, "select * from " + name + " where ...   insert into " + name + " (...) values (...)", 0x7A8794)
+        text(wx + 20, wy + 414, "Enter: carry it out   ESC: back", 0x7A8794)
+    elif mode == 6:
+        text(wx + 20, wy + 378, note + "   (the first " + str(ROWS) + " rows are shown)", 0x00D6B4)
+        text(wx + 20, wy + 414, "any key: back to the table", 0x7A8794)
     else:
-        text(wx + 20, wy + 378, "table `" + name + "`: " + str(table_count(TB[0])) + " rows   " + note, 0xC9CEDE)
-        text(wx + 20, wy + 396, "A add  E change  D delete  S sort by this column  O another table", 0x7A8794)
+        said = "table `" + name + "`: " + str(table_count(TB[0])) + " rows   " + note
+        text(wx + 20, wy + 378, said[0:74], 0xC9CEDE)
+        text(wx + 20, wy + 396, "A add  E change  D delete  S sort  O another table  Q a line of SQL", 0x7A8794)
         text(wx + 20, wy + 414, "arrows move   ESC closes", 0x7A8794)
 
 
@@ -184,12 +279,16 @@ def _open_table():
     while len(TB) > 0:
         TB.pop()
     note = ""
+    while len(DB) > 0:
+        DB.pop()
+    DB.append({})
     if meta_of(name, "type") == "text":
         try:
             TB.append(table_from(load_text(name)))
         except ValueError as err:
             note = "`" + name + "` is a text, but not a table"
             return 0
+        DB[0][name] = TB[0]
         mode = 2
     else:
         mode = 1
@@ -204,7 +303,13 @@ def _open_table():
 
 def _press(k):
     global mode, line, name, row, col, sortcol, sortdown, note
-    if mode == 0 or mode == 1 or mode == 3 or mode == 4:
+    if mode == 6:                       # a result was looked at: back to the table
+        mode = 2
+        _see()
+        _table()
+        _bar()
+        return 0
+    if mode == 0 or mode == 1 or mode == 3 or mode == 4 or mode == 5:
         if k == 8:
             if len(line) > 0:
                 line = line[0:len(line) - 1]
@@ -219,6 +324,7 @@ def _press(k):
                     while len(TB) > 0:
                         TB.pop()
                     TB.append(table_new(cols))
+                    DB[0][name] = TB[0]
                     _keep()
                     notify("Base", "the table `" + name + "` was made")
                     line = ""
@@ -234,6 +340,11 @@ def _press(k):
                 line = ""
                 mode = 2
                 _rows()
+            elif mode == 5:
+                if len(line) > 0:
+                    _run_sql()
+                else:
+                    mode = 2
             elif mode == 4:
                 NEW.append(_value(line))
                 line = ""
@@ -249,7 +360,7 @@ def _press(k):
                     mode = 2
                     _rows()
                     row = len(VIEW) - 1
-        elif k >= 32 and k < 127 and len(line) < 60:
+        elif k >= 32 and k < 127 and (len(line) < 60 or (mode == 5 and len(line) < 200)):
             line = line + chr(k)
     else:
         cols = table_columns(TB[0])
@@ -286,6 +397,10 @@ def _press(k):
         elif k == 111 or k == 79:
             mode = 0
             line = ""
+        elif k == 113 or k == 81:
+            mode = 5
+            line = ""
+            note = ""
     _see()
     _table()
     _bar()
@@ -307,7 +422,7 @@ def open(sw, sh):
         if e == 1:
             k = key()
             if k == 27:
-                if mode == 3 or mode == 4:
+                if mode == 3 or mode == 4 or mode == 5 or mode == 6:
                     mode = 2
                     line = ""
                     _table()

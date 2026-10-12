@@ -187,9 +187,15 @@ b7c09646	apps/Bags.asmo	1	yes	Put in:
 0293de92	apps/Base.asmo	1	yes	            3. press A and type a value for each column, Enter after each
 c52dc20a	apps/Base.asmo	1	yes	            4. arrows move, E changes, S sorts by the column, D deletes
 a976822a	apps/Base.asmo	1	yes	            5. ESC, open Base again, type  people : the table is there
-228eb69e	apps/Base.asmo	1	yes	A add  E change  D delete  S sort by this column  O another table
+866e3fa1	apps/Base.asmo	1	yes	   (the first 
+fc52cd9b	apps/Base.asmo	1	yes	 (...) values (...)
+8240be78	apps/Base.asmo	1	yes	 rows are shown)
+6961100a	apps/Base.asmo	1	yes	 where ...   insert into 
+8c7faeb3	apps/Base.asmo	1	yes	" does not exist
+1f7c0896	apps/Base.asmo	1	yes	A add  E change  D delete  S sort  O another table  Q a line of SQL
 077fe9c5	apps/Base.asmo	5	maybe	Base
 4047b570	apps/Base.asmo	1	yes	Base keeps tables as objects of the cabinet.
+edf1fd2b	apps/Base.asmo	1	yes	Enter: carry it out   ESC: back
 1fe280eb	apps/Base.asmo	1	yes	Enter: go on   ESC closes
 e75c4034	apps/Base.asmo	1	yes	Enter: keep   ESC: leave as it was
 35f4cb9f	apps/Base.asmo	1	yes	Enter: the next column   ESC: no new row
@@ -197,12 +203,15 @@ e75c4034	apps/Base.asmo	1	yes	Enter: keep   ESC: leave as it was
 8942c420	apps/Base.asmo	1	yes	The name of a table (a new name makes a new table):
 1a580fe2	apps/Base.asmo	1	yes	There is no table `
 30f9c898	apps/Base.asmo	1	yes	To try it:  1. type  people  and press Enter
-afda83eb	apps/Base.asmo	1	yes	` is a text, but not a table
+afda83eb	apps/Base.asmo	2	yes	` is a text, but not a table
 eaae3263	apps/Base.asmo	1	yes	` was made
 46b96ef0	apps/Base.asmo	1	yes	` yet. The names of its columns,
 edbfc2bf	apps/Base.asmo	1	yes	a space between (for example: name phone town):
+2214970d	apps/Base.asmo	1	yes	any key: back to the table
 ea235f73	apps/Base.asmo	1	yes	arrows move   ESC closes
 7a417c1f	apps/Base.asmo	1	yes	new row - 
+8f74eac5	apps/Base.asmo	1	yes	relation "
+1509a742	apps/Base.asmo	1	yes	select * from 
 2beabec4	apps/Base.asmo	1	yes	table `
 7e45756e	apps/Base.asmo	1	yes	the table `
 ae7a4a81	apps/Bible.asmo	5	maybe	Bible

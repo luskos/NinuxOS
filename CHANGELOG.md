@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.1.61** (12 October 2026)
+  - Base: Q opens a line of SQL - select, insert, update, delete, create table [strict], begin / commit / rollback; results shown in place; tables written to the cabinet at once, or only at COMMIT inside a transaction. Puffus: F1 looks again, F2 writes.
 - **v3.1.60** (12 October 2026)
   - The phone over USB: the network suit read the pipes' packet size from where the kernel's data lay in v2.9.59 (three instructions kept as bare bytes); the data has moved, so a real controller was told a wrong size and carried nothing. They go by name now. QEMU never checked that number.
 - **v3.1.59** (12 October 2026)

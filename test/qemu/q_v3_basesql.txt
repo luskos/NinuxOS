@@ -1,0 +1,45 @@
+# q_v3_basesql.txt - v3.1.61: Base speaks SQL (Q): insert, select, a strict table refusing, begin / delete / rollback
+# (the icon of Base stood at 352 420 when this was written)
+qemu -smp 2 -m 2G -cpu max
+waitlog [chain] the system started 90
+wait 6
+moveto 352 420
+click
+wait 6
+text people
+enter
+text name town age
+enter
+wait 1
+key q
+text insert into people (name, town, age) values ('Maria', 'Sofia', 34), ('Ivan', 'Plovdiv', 9), ('Elena', null, 51)
+enter
+wait 2
+snap q_01_inserted
+key q
+text select name, age * 2 as twice from people where age > 10 order by age desc
+enter
+wait 2
+snap q_02_select
+key spc
+key q
+text create table pets (name text, legs integer) strict
+enter
+key q
+text insert into pets (name, legs) values ('Rex', 'four')
+enter
+wait 2
+snap q_03_strict
+key q
+text begin
+enter
+key q
+text delete from people
+enter
+wait 1
+snap q_04_deleted
+key q
+text rollback
+enter
+wait 2
+snap q_05_rollback
