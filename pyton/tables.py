@@ -207,6 +207,27 @@ def _tb_split(s, sep):
     return out
 
 
+def _tb_hide(s, back):
+    # a text made one word for the table's first line (a space and a colon stand as two letters never typed), and back
+    out = ""
+    for ch in s:
+        c = ord(ch)
+        if back:
+            if c == 1:
+                out = out + " "
+            elif c == 2:
+                out = out + ":"
+            else:
+                out = out + ch
+        elif c == 32 or c == 9:
+            out = out + chr(1)
+        elif c == 58:
+            out = out + chr(2)
+        else:
+            out = out + ch
+    return out
+
+
 def table_text(t):
     # v3.1.61: a table made by sql.py has kinds of columns and may be strict - they are kept in the first line
     # ("table 7 strict", "age:integer"); a table without them is written as before
@@ -222,6 +243,12 @@ def table_text(t):
                 s = s + ":u"
             else:
                 s = s + ":n"
+    if "defaults" in t:                 # v3.1.71: "df:column:expression", "ck:name:expression"
+        for c in t["defaults"]:
+            s = s + " df:" + c + ":" + _tb_hide(t["defaults"][c], False)
+    if "checks" in t:
+        for ck in t["checks"]:
+            s = s + " ck:" + ck[0] + ":" + _tb_hide(ck[1], False)
     for c in t["columns"]:
         s = s + "\t" + c
         must = "notnull" in t and c in t["notnull"]
@@ -266,12 +293,22 @@ def table_from(text):
     kinds["id"] = "serial"
     strict = False
     view = False
+    defaults = {}
+    checks = []
     indexes = []
     for w in first[2:]:
         if w == "strict":
             strict = True
         elif w == "view":
             view = True
+        elif w[0:3] == "df:":
+            parts = _tb_split(w, ":")
+            if len(parts) == 3:
+                defaults[parts[1]] = _tb_hide(parts[2], True)
+        elif w[0:3] == "ck:":
+            parts = _tb_split(w, ":")
+            if len(parts) == 3:
+                checks.append([parts[1], _tb_hide(parts[2], True)])
         elif w[0:3] == "ix:":
             parts = _tb_split(w, ":")
             if len(parts) == 4:
@@ -279,6 +316,10 @@ def table_from(text):
     t = {"columns": cols, "rows": [], "next": int(first[1]), "kinds": kinds, "strict": strict, "notnull": notnull, "indexes": indexes}
     if view:
         t["view"] = True
+    if len(defaults) > 0:
+        t["defaults"] = defaults
+    if len(checks) > 0:
+        t["checks"] = checks
     n = 1
     while n < len(lines):
         if len(lines[n]) > 0:

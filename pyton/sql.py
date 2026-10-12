@@ -53,6 +53,9 @@
 # v3.1.70: a SELECT inside a statement may look at the row outside it ("correlated"): one that names a column it
 #   has not is not carried out when read, but anew for every row of the statement it stands in (the node "sub";
 #   the outer row and its source ride in p[3] and become src["outer"], where a column not found is looked for).
+# v3.1.71: a column's DEFAULT expression and CHECK (expression) - kept as text in t["defaults"] and t["checks"],
+#   read when a row is added or changed; INSERT ... ON CONFLICT DO NOTHING; RETURNING * | expressions after
+#   INSERT, UPDATE and DELETE.
 # Not yet (each is a step of its own): indexes for < and >, indexes of
 # several columns. ORDER BY and LIMIT after a UNION belong to its last SELECT here, to the whole in PostgreSQL.
 # The file is plain PyTon and plain Python: pyton/test.py runs examples/sql_example.py by both.
@@ -895,6 +898,10 @@ def _sq_copy(db):
                 n["strict"] = t["strict"]
             if "view" in t:
                 n["view"] = t["view"]
+            if "defaults" in t:
+                n["defaults"] = t["defaults"]
+            if "checks" in t:
+                n["checks"] = t["checks"]
             if "notnull" in t:
                 n["notnull"] = t["notnull"]
             if "indexes" in t:
@@ -909,6 +916,66 @@ def _sq_table(db, name):
     if name not in db:
         raise ValueError('relation "' + name + '" does not exist')
     return db[name]
+
+
+def _sq_untok(toks, a, b):
+    # the words a .. b - 1 of a statement as a text again (a DEFAULT, a CHECK: kept as text, read when needed)
+    s = ""
+    i = a
+    while i < b:
+        tk = toks[i]
+        if s != "":
+            s = s + " "
+        if tk[0] == "s":
+            q = ""
+            for ch in tk[1]:
+                if ord(ch) == 39:
+                    q = q + "''"
+                else:
+                    q = q + ch
+            s = s + "'" + q + "'"
+        else:
+            s = s + str(tk[1])
+        i = i + 1
+    return s
+
+
+def _sq_check(db, t, name, row):
+    # the CHECK this row breaks, as PostgreSQL says it - or ""
+    if "checks" in t:
+        for ck in t["checks"]:
+            if _sq_value(_sq_or([_sq_tokens(ck[1]), 0, db]), row, t) is False:
+                return 'new row for relation "' + name + '" violates check constraint "' + ck[0] + '"'
+    return ""
+
+
+def _sq_returning(p, t, rows, out):
+    # RETURNING * | expressions: the rows a statement added, changed or removed, as an answer
+    if not _sq_take(p, "w", "returning"):
+        return 0
+    exprs = []
+    names = []
+    if _sq_take(p, "p", "*"):
+        for c in t["columns"]:
+            exprs.append(["c", c])
+            names.append(c)
+    else:
+        while True:
+            e = _sq_or(p)
+            label = _sq_label(e)
+            if _sq_take(p, "w", "as"):
+                label = _sq_name(p)
+            exprs.append(e)
+            names.append(label)
+            if not _sq_take(p, "p", ","):
+                break
+    out["columns"] = names
+    for r in rows:
+        line = []
+        for e in exprs:
+            line.append(_sq_value(e, r, t))
+        out["rows"].append(line)
+    return 1
 
 
 def _sq_real(db, name):
@@ -1421,6 +1488,8 @@ def sql(db, text):
         kinds = {"id": "serial"}
         notnull = []
         ixs = []
+        defaults = {}
+        checks = []
         while True:
             c = _sq_name(p)
             if c in cols:
@@ -1443,6 +1512,16 @@ def sql(db, text):
                     _sq_need(p, "w", "key")
                     notnull.append(c)
                     ixs.append([name + "_pkey", c, True])
+                elif _sq_take(p, "w", "default"):
+                    a = p[1]
+                    _sq_sum(p)
+                    defaults[c] = _sq_untok(p[0], a, p[1])
+                elif _sq_take(p, "w", "check"):
+                    _sq_need(p, "p", "(")
+                    a = p[1]
+                    _sq_or(p)
+                    checks.append([name + "_" + c + "_check", _sq_untok(p[0], a, p[1])])
+                    _sq_need(p, "p", ")")
                 else:
                     break
             cols.append(c)
@@ -1452,6 +1531,10 @@ def sql(db, text):
         _sq_need(p, "p", ")")
         strict = _sq_take(p, "w", "strict")
         db[name] = {"columns": cols, "rows": [], "next": 1, "kinds": kinds, "strict": strict, "notnull": notnull, "indexes": ixs}
+        if len(defaults) > 0:
+            db[name]["defaults"] = defaults
+        if len(checks) > 0:
+            db[name]["checks"] = checks
         out["note"] = "CREATE TABLE"
     elif what == "begin" or what == "start":
         if what == "start":
@@ -1541,7 +1624,8 @@ def sql(db, text):
         out["note"] = "DROP TABLE"
     elif what == "insert":
         _sq_need(p, "w", "into")
-        t = _sq_real(db, _sq_name(p))
+        tname = _sq_name(p)
+        t = _sq_real(db, tname)
         cols = []
         if _sq_take(p, "p", "("):
             while True:
@@ -1570,6 +1654,12 @@ def sql(db, text):
                 tuples.append(vals)
                 if not _sq_take(p, "p", ","):
                     break
+        skip_dups = False
+        if _sq_take(p, "w", "on"):      # ON CONFLICT DO NOTHING: a row that would break a unique rule is left out
+            _sq_need(p, "w", "conflict")
+            _sq_need(p, "w", "do")
+            _sq_need(p, "w", "nothing")
+            skip_dups = True
         added = 0
         before = len(t["rows"])
         was_next = t["next"]
@@ -1583,6 +1673,8 @@ def sql(db, text):
             row = {}
             for c in t["columns"]:
                 row[c] = None
+                if "defaults" in t and c in t["defaults"] and c not in cols:
+                    row[c] = _sq_fit(t, c, _sq_value(_sq_or([_sq_tokens(t["defaults"][c]), 0, db]), {}, {"columns": []}))
             i = 0
             while i < len(cols):
                 row[cols[i]] = _sq_fit(t, cols[i], vals[i])
@@ -1597,8 +1689,16 @@ def sql(db, text):
                     if row[c] is None:
                         bad = 'null value in column "' + c + '" violates not-null constraint'
             if bad == "":
+                bad = _sq_check(db, t, tname, row)
+            if bad == "":
                 t["rows"].append(row)
                 added = added + 1
+                if skip_dups:
+                    t["ix"] = {}
+                    if _sq_unique(t) != "":
+                        t["rows"].pop()
+                        added = added - 1
+                        t["ix"] = {}
             else:
                 break
         if bad == "":
@@ -1612,10 +1712,12 @@ def sql(db, text):
             t["ix"] = {}
             raise ValueError(bad)
         out["note"] = "INSERT 0 " + str(added)
+        _sq_returning(p, t, t["rows"][before:], out)
     elif what == "select":
         out = _sq_select(db, p, explain)
     elif what == "update":
-        t = _sq_real(db, _sq_name(p))
+        tname = _sq_name(p)
+        t = _sq_real(db, tname)
         _sq_need(p, "w", "set")
         cols = []
         exprs = []
@@ -1648,8 +1750,16 @@ def sql(db, text):
                 i = i + 1
             olds.append(old)
             n = n + 1
-        dup = _sq_unique(t)
-        if dup != "":                   # the statement leaves the table as it was
+        bad = ""
+        for r in rows:
+            if bad == "":
+                bad = _sq_check(db, t, tname, r)
+        dup = ""
+        if bad == "":
+            dup = _sq_unique(t)
+            if dup != "":
+                bad = 'duplicate key value violates unique constraint "' + dup + '"'
+        if bad != "":                   # the statement leaves the table as it was
             n = 0
             for r in rows:
                 i = 0
@@ -1658,8 +1768,9 @@ def sql(db, text):
                     i = i + 1
                 n = n + 1
             t["ix"] = {}
-            raise ValueError('duplicate key value violates unique constraint "' + dup + '"')
+            raise ValueError(bad)
         out["note"] = "UPDATE " + str(len(rows))
+        _sq_returning(p, t, rows, out)
     elif what == "alter":
         _sq_need(p, "w", "table")
         name = _sq_name(p)
@@ -1765,6 +1876,7 @@ def sql(db, text):
         t["rows"] = kept
         t["ix"] = {}
         out["note"] = "DELETE " + str(len(gone))
+        _sq_returning(p, t, gone, out)
     else:
         p[1] = 0
         _sq_near(p)

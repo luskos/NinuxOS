@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.1.71** (12 October 2026)
+  - SQL: DEFAULT and CHECK for a column (kept with the table), INSERT ... ON CONFLICT DO NOTHING, RETURNING after INSERT, UPDATE and DELETE. The same under real Python and compiled.
 - **v3.1.70** (12 October 2026)
   - SQL: a SELECT inside a statement may look at the row outside it (correlated sub-queries: scalar, EXISTS, IN; in SELECT, UPDATE, DELETE). The same under real Python and compiled.
 - **v3.1.69** (12 October 2026)
