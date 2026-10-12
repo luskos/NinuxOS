@@ -643,6 +643,9 @@ entry_02:
         mov [rel vat_keep],r15
         lea rdi,[rel vat_says_head]
         call api_print
+        lea rax,[rel vat_circuit]
+        mov [rel vat_at],rax
+        mov qword [rel vat_n],0x8
         mov qword [rel vat_circuit+0*40+24],12
         mov qword [rel vat_circuit+1*40+24],10
         mov qword [rel vat_circuit+2*40+24],0
@@ -709,6 +712,7 @@ vat_gain_have:
         call print_number
         lea rdi,[rel vat_says_adds]
         call api_print
+        call vat_counter_try
         call vat_wide_on
         mov [rel vat_wide],al
         lea rdi,[rel vat_says_rows_1]
@@ -775,20 +779,24 @@ vat_time_go:
         pop r13
         retq
 
-; the circuit read through and made into code. rax = how many bytes of code; 0: the circuit may not run
+; the circuit read through and made into code. rax = how many bytes of code; 0: the circuit may not run.
+; vat_at = where its elements lie, vat_n = how many. Kinds: 0 constant, 1 input, 2 and, 3 or, 4 xor,
+; 5 not, 6 add, 7 sub, 8 less (1 or 0), 9 choose (b if a, else what it holds), 10 latch (v3.1.22: the
+; last three). A latch is made after all the others: first every latch looks, then every latch takes.
 vat_make:
         push rbx
         lea rdi,[rel vat_code]
-        lea rsi,[rel vat_circuit]
+        mov rsi,[rel vat_at]
         xor ecx,ecx
 vat_make_next:
         cmp rcx,[rel vat_n]
-        jae near vat_make_loop
+        jae near vat_make_latches
         mov rax,[rsi]
         cmp rax,0x2
         jb near vat_make_skip           ; a constant, an input: its nest is what it is
-        cmp rax,0x7
+        cmp rax,0xa
         ja near vat_make_no             ; a kind this maker does not know
+        je near vat_make_skip           ; a latch: later
         cmp rax,0x5
         je short vat_make_link_a        ; "not" has one link
         mov r9,[rsi+0x10]
@@ -804,22 +812,47 @@ vat_make_link_a:
         add r8,24
         mov [rdi+3],r8d
         add rdi,7
+        imul r9,r9,40
+        add r9,24
         cmp rax,0x5
-        jne short vat_make_two
-        mov byte [rdi],0x48             ; not rax
-        mov word [rdi+1],0xd0f7
-        add rdi,3
-        jmp short vat_make_store
-vat_make_two:
+        je short vat_make_not
+        cmp rax,0x8
+        je short vat_make_less
+        cmp rax,0x9
+        je short vat_make_choose
         lea rbx,[rel vat_ops]           ; and / or / xor / add / sub rax,[rbx + the nest of b]
         mov bl,[rbx+rax]
         mov byte [rdi],0x48
         mov [rdi+1],bl
         mov byte [rdi+2],0x83
-        imul r9,r9,40
-        add r9,24
         mov [rdi+3],r9d
         add rdi,7
+        jmp short vat_make_store
+vat_make_not:
+        mov byte [rdi],0x48             ; not rax
+        mov word [rdi+1],0xd0f7
+        add rdi,3
+        jmp short vat_make_store
+vat_make_less:
+        mov byte [rdi],0x48             ; cmp rax,[rbx + the nest of b]
+        mov word [rdi+1],0x833b
+        mov [rdi+3],r9d
+        mov dword [rdi+7],0x0fc09c0f    ; setl al / movzx eax,al
+        mov word [rdi+11],0xc0b6
+        add rdi,13
+        jmp short vat_make_store
+vat_make_choose:
+        mov byte [rdi],0x48             ; test rax,rax
+        mov word [rdi+1],0xc085
+        mov byte [rdi+3],0x48           ; mov rax,[rbx + its own nest]
+        mov word [rdi+4],0x838b
+        mov r8,rcx
+        imul r8,r8,40
+        add r8,24
+        mov [rdi+6],r8d
+        mov dword [rdi+10],0x83450f48   ; cmovnz rax,[rbx + the nest of b]
+        mov [rdi+14],r9d
+        add rdi,18
 vat_make_store:
         mov byte [rdi],0x48             ; mov [rbx + its own nest],rax
         mov word [rdi+1],0x8389
@@ -832,7 +865,52 @@ vat_make_skip:
         add rsi,40
         inc rcx
         jmp near vat_make_next
-vat_make_loop:
+vat_make_latches:
+        xor edx,edx                     ; 0: every latch looks (the nest of a into its "next"); 1: every latch takes
+vat_make_latch_pass:
+        mov rsi,[rel vat_at]
+        xor ecx,ecx
+vat_make_latch_next:
+        cmp rcx,[rel vat_n]
+        jae near vat_make_latch_done
+        cmp qword [rsi],0xa
+        jne short vat_make_latch_skip
+        mov r8,[rsi+0x8]
+        cmp r8,[rel vat_n]
+        jae near vat_make_no            ; a latch may look at any element, but at one that is there
+        imul r8,r8,40
+        add r8,24
+        mov r9,rcx
+        imul r9,r9,40
+        test edx,edx
+        jnz short vat_make_latch_take
+        mov byte [rdi],0x48             ; mov rax,[rbx + the nest of a] / mov [rbx + its next],rax
+        mov word [rdi+1],0x838b
+        mov [rdi+3],r8d
+        mov byte [rdi+7],0x48
+        mov word [rdi+8],0x8389
+        lea r8,[r9+32]
+        mov [rdi+10],r8d
+        add rdi,14
+        jmp short vat_make_latch_skip
+vat_make_latch_take:
+        mov byte [rdi],0x48             ; mov rax,[rbx + its next] / mov [rbx + its nest],rax
+        mov word [rdi+1],0x838b
+        lea r8,[r9+32]
+        mov [rdi+3],r8d
+        mov byte [rdi+7],0x48
+        mov word [rdi+8],0x8389
+        lea r8,[r9+24]
+        mov [rdi+10],r8d
+        add rdi,14
+vat_make_latch_skip:
+        add rsi,40
+        inc rcx
+        jmp near vat_make_latch_next
+vat_make_latch_done:
+        inc edx
+        cmp edx,0x2
+        jb near vat_make_latch_pass
         mov byte [rdi],0x49             ; dec r12
         mov word [rdi+1],0xccff
         mov word [rdi+3],0x850f         ; jnz the first byte of the code
@@ -855,7 +933,7 @@ vat_make_no:
 vat_work_code:                          ; the made code driven VAT_BATCH ticks
         push rbx
         push r12
-        lea rbx,[rel vat_circuit]
+        mov rbx,[rel vat_at]
         mov r12d,VAT_BATCH
         call vat_code
         pop r12
@@ -865,16 +943,18 @@ vat_work_code:                          ; the made code driven VAT_BATCH ticks
 vat_work_driven:                        ; the circuit driven element by element, VAT_BATCH ticks
         push rbx
         mov r8d,VAT_BATCH
-        lea rcx,[rel vat_circuit]
+        mov rcx,[rel vat_at]
 vat_driven_tick:
         xor r9d,r9d
         mov r10,rcx
 vat_driven_next:
         cmp r9,[rel vat_n]
-        jae short vat_driven_done
+        jae near vat_driven_latches
         mov rax,[r10]
         cmp rax,0x2
-        jb short vat_driven_skip
+        jb near vat_driven_skip
+        cmp rax,0xa
+        je near vat_driven_skip
         mov r11,[r10+0x8]
         lea r11,[r11+r11*4]
         mov r11,[rcx+r11*8+24]
@@ -906,17 +986,99 @@ vat_driven_add:
         add r11,rbx
         jmp short vat_driven_put
 vat_driven_sub:
+        cmp rax,0x7
+        jne short vat_driven_less
         sub r11,rbx
+        jmp short vat_driven_put
+vat_driven_less:
+        cmp rax,0x8
+        jne short vat_driven_choose
+        cmp r11,rbx
+        setl r11b
+        movzx r11d,r11b
+        jmp short vat_driven_put
+vat_driven_choose:
+        test r11,r11
+        mov r11,[r10+24]
+        cmovnz r11,rbx
 vat_driven_put:
         mov [r10+24],r11
 vat_driven_skip:
         add r10,40
         inc r9
-        jmp short vat_driven_next
+        jmp near vat_driven_next
+vat_driven_latches:
+        xor r9d,r9d                     ; every latch looks ...
+        mov r10,rcx
+vat_driven_look:
+        cmp r9,[rel vat_n]
+        jae short vat_driven_looked
+        cmp qword [r10],0xa
+        jne short vat_driven_look_next
+        mov r11,[r10+0x8]
+        lea r11,[r11+r11*4]
+        mov r11,[rcx+r11*8+24]
+        mov [r10+32],r11
+vat_driven_look_next:
+        add r10,40
+        inc r9
+        jmp short vat_driven_look
+vat_driven_looked:
+        xor r9d,r9d                     ; ... then every latch takes
+        mov r10,rcx
+vat_driven_take:
+        cmp r9,[rel vat_n]
+        jae short vat_driven_done
+        cmp qword [r10],0xa
+        jne short vat_driven_take_next
+        mov r11,[r10+32]
+        mov [r10+24],r11
+vat_driven_take_next:
+        add r10,40
+        inc r9
+        jmp short vat_driven_take
 vat_driven_done:
         dec r8
-        jnz short vat_driven_tick
+        jnz near vat_driven_tick
         pop rbx
+        retq
+
+; a circuit that remembers: a constant 3, a latch, an adder of the two - the latch takes the sum
+; at the end of every tick, so it counts by 3. Driven and as code; what the latch holds must be
+; three times the ticks.
+vat_counter_try:
+        lea rax,[rel vat_counter]
+        mov [rel vat_at],rax
+        mov qword [rel vat_n],0x3
+        call vat_make
+        mov [rel vat_bytes],rax
+        test rax,rax
+        jz near vat_counter_out
+        lea rdi,[rel vat_says_counter]
+        call api_print
+        mov qword [rel vat_counter+1*40+24],0x0
+        mov qword [rel vat_counter+2*40+24],0x0
+        lea r15,[rel vat_work_driven]
+        call vat_time
+        mov [rel vat_slow],rax
+        call vat_say_ticks
+        lea rdi,[rel vat_says_counter_2]
+        call api_print
+        mov qword [rel vat_counter+1*40+24],0x0
+        mov qword [rel vat_counter+2*40+24],0x0
+        lea r15,[rel vat_work_code]
+        call vat_time
+        mov [rel vat_fast],rax
+        call vat_say_ticks
+        mov rax,[rel vat_fast]          ; the latch must hold 3 * the ticks it was driven
+        imul rax,rax,VAT_BATCH*3
+        lea rdi,[rel vat_says_counted]
+        cmp rax,[rel vat_counter+1*40+24]
+        je short vat_counter_said
+        lea rdi,[rel vat_says_counted_no]
+vat_counter_said:
+        call api_print
+vat_counter_out:
         retq
 
 ; is the processor's 256-bit work to be had? al = 1 yes. The system has not turned it on: it is
@@ -1093,6 +1255,12 @@ vat_circuit:                            ; what, link a, link b, nest, next
         dq 2, 0, 1, 0, 0
         dq 2, 3, 2, 0, 0
         dq 3, 5, 6, 0, 0
+vat_at:
+        dq 0
+vat_counter:                            ; what, link a, link b, nest, next
+        dq 0, 0, 0, 3, 0
+        dq 10, 2, 0, 0, 0
+        dq 6, 1, 0, 0, 0
 vat_bytes:
         dq 0
 vat_keep:
@@ -1116,7 +1284,7 @@ vat_wide:
 vat_ops:                                ; the byte of the instruction for a kind: 2 and, 3 or, 4 xor, 6 add, 7 sub
         db 0, 0, 0x23, 0x0b, 0x33, 0, 0x03, 0x2b
 vat_code:
-        times 256 db 0xcc               ; where the code made from the circuit stands
+        times 512 db 0xcc               ; where the code made from the circuit stands
 vat_says_head:
         db 'Vatman on this machine - each way worked for one second, on one core.', 10
         db 'A circuit, the full adder of five gates (inputs 12, 10 and 0):', 10, 0
@@ -1144,6 +1312,15 @@ vat_says_many:
         db ' (6 and 8 are right). A tick is 64 adders, a bit each: ', 0
 vat_says_adds:
         db ' million additions a second.', 10, 0
+vat_says_counter:
+        db 'A circuit that remembers - a latch and an adder in a loop, counting by 3:', 10
+        db '  driven element by element:     ', 0
+vat_says_counter_2:
+        db '  made into machine code:        ', 0
+vat_says_counted:
+        db '  the latch holds three times the ticks it was driven: it counted right.', 10, 0
+vat_says_counted_no:
+        db '  THE LATCH DOES NOT HOLD THREE TIMES THE TICKS.', 10, 0
 vat_says_rows_1:
         db 'Rows of memory, one XORed with another into a third where they lie (', 0
 vat_says_rows_2:
@@ -1788,6 +1965,7 @@ chips_says_not_carried:
 ; chip are for.
 SHP_W equ 320
 SHP_H equ 200
+SHP_BAND equ 8                          ; rows a core draws before it asks for the next band
 
 entry_03:
         add rsp,0x8
@@ -1875,13 +2053,30 @@ shp_show_dot:
 shp_show_none:
         retq
 
-; rdi = where the picture goes (SHP_W x SHP_H dots of 32 bits), rbx = the three centres (nine fractions)
-shp_frame:
+; rbx = the three centres (nine fractions): the picture shp_picture (SHP_W x SHP_H dots of 32 bits) drawn
+shp_frame:                              ; the whole picture, by all the cores: bands of SHP_BAND rows (v3.1.22)
+        mov [rel shp_centres],rbx
+        lea rdi,[rel shp_band]
+        mov esi,SHP_H/SHP_BAND
+        xor edx,edx
+        jmp near cores_do
+
+shp_band:                               ; rdi = which band. What the ray keeps lies on this core's own stack.
+        push rbx
+        push rbp
         push r12
         push r13
         push r14
-        mov r14,rdi
-        xor r13d,r13d                   ; the line
+        push r15
+        mov rbp,rsp
+        sub rsp,64
+        mov rbx,[rel shp_centres]
+        imul r13d,edi,SHP_BAND          ; the first line of the band
+        lea r15d,[r13+SHP_BAND]         ; the line after its last
+        mov eax,r13d
+        imul eax,eax,SHP_W*4
+        mov r14,[rel shp_picture]
+        add r14,rax
 shp_line:
         xor r12d,r12d                   ; the dot
 shp_dot:
@@ -1902,32 +2097,32 @@ shp_dot:
         divss xmm3,xmm2
         mulss xmm0,xmm3
         mulss xmm1,xmm3
-        movss [rel shp_dx],xmm0
-        movss [rel shp_dy],xmm1
-        movss [rel shp_dz],xmm3
+        movss [rbp-4],xmm0
+        movss [rbp-8],xmm1
+        movss [rbp-12],xmm3
         xorps xmm0,xmm0
-        movss [rel shp_t],xmm0
-        mov dword [rel shp_steps],28
+        movss [rbp-16],xmm0
+        mov dword [rbp-44],28
 shp_step:
-        movss xmm3,[rel shp_t]          ; the point on the ray: the eye stands 3 before the middle
-        movss xmm0,[rel shp_dx]
+        movss xmm3,[rbp-16]          ; the point on the ray: the eye stands 3 before the middle
+        movss xmm0,[rbp-4]
         mulss xmm0,xmm3
-        movss xmm1,[rel shp_dy]
+        movss xmm1,[rbp-8]
         mulss xmm1,xmm3
-        movss xmm2,[rel shp_dz]
+        movss xmm2,[rbp-12]
         mulss xmm2,xmm3
         subss xmm2,[rel shp_eye]
-        movss [rel shp_px],xmm0
-        movss [rel shp_py],xmm1
-        movss [rel shp_pz],xmm2
+        movss [rbp-20],xmm0
+        movss [rbp-24],xmm1
+        movss [rbp-28],xmm2
         call shp_far_from
         comiss xmm0,[rel shp_near]
         jb short shp_hit
-        addss xmm0,[rel shp_t]
-        movss [rel shp_t],xmm0
+        addss xmm0,[rbp-16]
+        movss [rbp-16],xmm0
         comiss xmm0,[rel shp_far]
         ja short shp_miss
-        dec dword [rel shp_steps]
+        dec dword [rbp-44]
         jnz short shp_step
 shp_miss:
         mov eax,r13d                    ; the dark behind: a little lighter downward
@@ -1941,29 +2136,29 @@ shp_miss:
         add eax,0x000408
         jmp near shp_put
 shp_hit:
-        movss [rel shp_d],xmm0          ; which way the surface faces: how the distance changes a small step each way
-        movss xmm0,[rel shp_px]
+        movss [rbp-32],xmm0          ; which way the surface faces: how the distance changes a small step each way
+        movss xmm0,[rbp-20]
         addss xmm0,[rel shp_small]
-        movss xmm1,[rel shp_py]
-        movss xmm2,[rel shp_pz]
+        movss xmm1,[rbp-24]
+        movss xmm2,[rbp-28]
         call shp_far_from
-        subss xmm0,[rel shp_d]
-        movss [rel shp_nx],xmm0
-        movss xmm0,[rel shp_px]
-        movss xmm1,[rel shp_py]
+        subss xmm0,[rbp-32]
+        movss [rbp-36],xmm0
+        movss xmm0,[rbp-20]
+        movss xmm1,[rbp-24]
         addss xmm1,[rel shp_small]
-        movss xmm2,[rel shp_pz]
+        movss xmm2,[rbp-28]
         call shp_far_from
-        subss xmm0,[rel shp_d]
-        movss [rel shp_ny],xmm0
-        movss xmm0,[rel shp_px]
-        movss xmm1,[rel shp_py]
-        movss xmm2,[rel shp_pz]
+        subss xmm0,[rbp-32]
+        movss [rbp-40],xmm0
+        movss xmm0,[rbp-20]
+        movss xmm1,[rbp-24]
+        movss xmm2,[rbp-28]
         addss xmm2,[rel shp_small]
         call shp_far_from
-        subss xmm0,[rel shp_d]
-        movss xmm1,[rel shp_nx]
-        movss xmm2,[rel shp_ny]
+        subss xmm0,[rbp-32]
+        movss xmm1,[rbp-36]
+        movss xmm2,[rbp-40]
         movaps xmm3,xmm0                ; made one long
         mulss xmm3,xmm3
         movaps xmm4,xmm1
@@ -2019,11 +2214,15 @@ shp_put:
         cmp r12d,SHP_W
         jb near shp_dot
         inc r13d
-        cmp r13d,SHP_H
+        cmp r13d,r15d
         jb near shp_line
+        mov rsp,rbp
+        pop r15
         pop r14
         pop r13
         pop r12
+        pop rbp
+        pop rbx
         retq
 
 ; xmm0, xmm1, xmm2 = a point; rbx = the three centres -> xmm0 = how far the nearest surface is
@@ -2075,6 +2274,8 @@ shp_frames:
 shp_until:
         dq 0
 shp_keep:
+        dq 0
+shp_centres:
         dq 0
 shp_dx:
         dd 0
@@ -2208,7 +2409,7 @@ shp_says_1:
 shp_says_2:
         db ' pictures of 320 x 200 dots in 5 seconds (', 0
 shp_says_3:
-        db ' a second), a number at a time on one core.', 10, 0
+        db ' a second), a number at a time, the picture cut among the cores.', 10, 0
 
 ; ---- v3.1.18: `floors` - how the floors stand; `floors test` goes down, and the machine goes out (T95) --
 entry_04:                               ; r12 = what follows the word

@@ -1,0 +1,12 @@
+# q_v3_shapes.txt - `shapes` drawn by all the cores; a program's memory checked above 4 GB
+qemu -smp 4 -m 2G -cpu max
+waitlog [chain] the system started 90
+wait 4
+esc
+wait 2
+type cls
+type shapes
+wait 3
+snap s_01_running
+wait 5
+snap s_02_done

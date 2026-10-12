@@ -12383,7 +12383,12 @@ memory_ok:
         mov rax,rdi
         add rax,rsi
         jc short L_107d0
+%ifdef PLAIN_KERNEL
         mov rcx,0x100000000
+%else
+        call near mem_limit_rcx         ; v3.1.22: as far as the map of free memory goes, not 4 GB (ten bytes)
+        times 5 nop
+%endif
         cmp rax,rcx
         ja short L_107d0
         mov rcx,[rel screen_memory]

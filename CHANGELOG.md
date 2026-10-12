@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.1.22** (11 October 2026)
+  - `shapes` is drawn by all the cores. Vatman's maker of code knows less, choose and the latch; a circuit that remembers is timed (test/vatman/check_make.py: 400 random circuits right). A program's memory may lie above 4 GB. Npad's reader and `work` by program seen in QEMU.
 - **v3.1.21** (11 October 2026)
   - The floors are loud until told `floors quiet`: a reach into them gives the red screen, which says where. The table of segments is counted, not fatal (the Y520 went out when the desk was entered).
 - **v3.1.20** (11 October 2026)

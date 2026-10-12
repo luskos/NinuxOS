@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.1.21 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.1.22 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -672,6 +672,26 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.1.22** **What was begun, carried on "in one breath" (the owner): Npad and `work` seen in QEMU; `shapes` by all the cores;
+the maker of code knows every kind of element; a program's memory above 4 GB.** **Npad (T100)** - *seen in QEMU*
+(test/qemu/q_v3_npad.txt): System programs -> Npad opens; typing works; F5 reads - the picture shows "Hermione."
+four times as big in the middle of the window, its third letter red on the mark, the line of how far, "word 5 of 21 -
+300 a minute - STOPPED" after Space; it ends with the cursor where the reading stopped. **`work` by program (T94)** -
+*seen in QEMU*: with Npad kept while the shell has the screen, `work` ends with "Npad: 4955 million cycles". **`shapes`
+(T97)**: the picture is cut in bands of eight rows and every core takes the next band (`cores_do`); what a ray keeps
+while it steps lies on the stack of the core that draws it, no longer at one place for all. *Seen in QEMU on four
+cores*: the picture whole, no band missing. On the Y520 it gave 33.8 pictures a second on one core; what four give is
+to be seen. **Vatman's maker of code (T96)**: `vat_make` knows less, choose and the latch besides the gates and the
+sums - every kind of the seed's Vatman but the rows; a latch is made after all the others (first every latch looks,
+then every latch takes). `vatman` has a second circuit, one that remembers: a latch and an adder in a loop counting by
+3, driven and as code, and it says whether the latch holds three times the ticks. *Tried*: `python
+test/vatman/check_make.py` cuts the maker and the driver out of the suit's source and runs them on this machine's
+processor - 400 circuits made at random of every kind, 1000 ticks each: all made into code, none different from
+driven; the counter holds 3000; a latch that looks past the row, a link to itself and an unknown kind are refused.
+And `vatman` whole in QEMU: "it counted right". **Memory above 4 GB (T101's leftover)**: `memory_ok` - the look at
+every address a program hands the system - stopped at 4 GB; it goes as far as the map of free memory now.
+*Left open in this*: the room for made code is 512 bytes and the maker does not yet look whether a circuit fits (the
+two circuits of the word are 115 and 59 bytes).
 - [ ] **v3.1.21** **The machine went out when the desk was entered (the owner, on the Y520, v3.1.20) - the floors say why from now
 on, and the table of segments is no longer acted on (T95).** The owner: "3.1.20 has a bug: when it goes into the desk,
 Desk2, the machine goes out; `floors test` passes." It could not be made to happen in QEMU (2 and 4 cores, `cores
@@ -1105,7 +1125,9 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.21):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.22):
+      14. *On the Y520 (v3.1.22)*: `shapes` - how many pictures a second now (it was 33.8 on one core); `vatman` - the new
+part "A circuit that remembers" with two numbers and "it counted right".
       13. *The floors on the Y520 (v3.1.21)*: (a) is the desk entered now, and do programs run? (b) `floors` after a minute
 on the desk: how many times was the table of segments found changed, and between which two addresses do the floors
 lie; (c) if a red screen comes at any time: photograph it - CR2 and RIP are what is wanted; (d) `floors test` gives a

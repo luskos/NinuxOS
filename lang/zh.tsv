@@ -1531,6 +1531,7 @@ ec8693a4	  16 KB (fits the first cache):
 4fe2bf35	  A batch of commands in a page of its own, started from the ring:\n	
 d2fbefd1	  THE CHIP CARRIED OUT A BATCH OF OURS: it wrote a register, read it back into our memory and went on to the end.\n	
 822f772b	  THE CHIP CARRIED OUT A COMMAND OF OURS (it put 0x4E494E55 there).\n	
+04351db8	  THE LATCH DOES NOT HOLD THREE TIMES THE TICKS.\n	
 4657aea6	  a number written through the chip's window appears in our page: the table works.\n	
 b18efcab	  a number written through the chip's window does NOT appear in our page.\n	
 78304571	  and carried out 	
@@ -1543,6 +1544,7 @@ c663147b	  in our third page stands:
 6f705cea	  its registers at 	
 a412f140	  its registers lie where the system does not reach.\n	
 838de460	  made into machine code (	
+d34aa910	  made into machine code:        	
 5cb04f1b	  media part awake (0x0D88):   	
 7fe5307f	  memory the firmware kept for it: 	
 4a17fa48	  no memory for three pages.\n	
@@ -1557,6 +1559,7 @@ e067ccf8	  the code is
 5a089ee3	  the command was not carried out: the old ring is not taken - the next step is the newer way (lists of contexts).\n	
 d5c1df0c	  the core the shell runs on ran 	
 6127e948	  the engine's mode before:      	
+2c5a8983	  the latch holds three times the ticks it was driven: it counted right.\n	
 1a71abb2	  the memory, counted by itself:     	
 e704f113	  the picture it shows now: 	
 cf31bc47	  the plane's line (0x70188):  	
@@ -1576,7 +1579,7 @@ e2543b39	 - AMD's\n
 316a4025	 - right\n	
 c4fbb416	 MHz on average)\n	
 363d1413	 W on average\n	
-f01a1712	 a second), a number at a time on one core.\n	
+d6df8b76	 a second), a number at a time, the picture cut among the cores.\n	
 773b1a9d	 cores run):\n	
 ab4e221d	 million additions a second.\n	
 e6709f1b	 million cycles\n	
@@ -1597,6 +1600,7 @@ c36195b1	, its window of memory at
 cb3b2a2a	, the mark: 	
 f3bc0c73	. `floors quiet`: from then on the machine goes out instead, saying nothing.\n`floors test` reaches into the cellar.\n	
 03c368bb	>the ninth generation (Coffee Lake) - the one kernels in PyTon are to be written for first\n	
+647e2e57	A circuit that remembers - a latch and an adder in a loop, counting by 3:\n  driven element by element:     	
 1bbbbae0	A graphics chip, 	
 112d7d88	Floor -1, the cellar: 2 MB that stand in no table of pages; it has tables of its own and no door.\nFloor 0: 2 MB under it and 2 MB over it, in no table at all.\nFloor 1 and up: the kernel, its suits, the programs.\nThe lift goes up only: the cellar has looked at what it guards 	
 80fb5a63	Fthe twelfth generation (Alder Lake): other instructions than the ninth\n	

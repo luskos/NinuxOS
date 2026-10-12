@@ -1,0 +1,10 @@
+# q_v3_vatman.txt - `vatman` whole, on four cores
+qemu -smp 4 -m 2G -cpu max
+waitlog [chain] the system started 90
+wait 4
+esc
+wait 2
+type cls
+type vatman
+wait 40
+snap v_01

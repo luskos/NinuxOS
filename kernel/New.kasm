@@ -2294,6 +2294,19 @@ search_source:
 ; memory may go as far as the memory goes; 64 GB is taken as the end. Without such pages: 4 GB,
 ; as before. The map itself is still put below 4 GB, and memory is handed out from the bottom
 ; up, so what the system takes at its start lies where it always lay.
+mem_limit_rcx:                          ; stands for: mov rcx,0x100000000 in memory_ok: a program's memory may lie above 4 GB
+        mov rcx,[rel mem_limit_is]
+        test rcx,rcx
+        jnz short mem_limit_rcx_have
+        push rax
+        call mem_limit
+        mov [rel mem_limit_is],rax
+        mov rcx,rax
+        pop rax
+mem_limit_rcx_have:
+        retq
+mem_limit_is:
+        dq 0
 mem_limit:                              ; stands for: mov rax,0x100000000 -> rax = where the map of free memory ends
         push rbx
         push rcx
