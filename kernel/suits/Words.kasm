@@ -2339,6 +2339,22 @@ tet_last:
         push r14
         push r15
         push rbx
+        ; v3.1.58: when the kernel has taken the device for a phone that shares its network, it keeps a copy
+        ; of the device for the network's use - and the place where the next question to the device is to
+        ; be written lies in that copy. v3.1.57 asked through the first record: the copy fell behind, and
+        ; `net on` after `tether` stopped at its first word to the phone ("step 2", the owner's A35). Now
+        ; the copy itself is used, so the two stay one; and a phone that is started is not asked at all.
+        mov qword [rel tet_ctl],0x0
+        cmp byte [rel d_69590],0x2
+        je near tet_last_quiet
+        cmp byte [rel d_69590],0x1
+        jne short tet_last_free
+        mov rdi,[rel d_695c0]
+        mov [rel tet_ctl],rdi
+        call usb_controller_load
+        lea rbx,[rel d_695d8]
+        jmp short tet_last_have
+tet_last_free:
         xor edi,edi
         call usb_controller_load
         mov rax,[rel d_69840]
@@ -2347,6 +2363,7 @@ tet_last:
         imul rax,rax,0x140
         lea rbx,[rel d_69870]
         add rbx,rax
+tet_last_have:
         cmp qword [rbx],0x0
         je near tet_last_out
         cmp qword [rbx+0x38],0x0
@@ -2471,8 +2488,9 @@ tet_last_done:
         mov rdi,r14
         call mem_free
 tet_last_out:
-        xor edi,edi
+        mov rdi,[rel tet_ctl]
         call usb_controller_save
+tet_last_quiet:
         pop rbx
         pop r15
         pop r14
@@ -2483,8 +2501,10 @@ tet_i:
         dq 0
 tet_p:
         dq 0
+tet_ctl:
+        dq 0
 tet_says_dev:
-        db '  the device found last that the system does not drive - maker:number ', 0
+        db '  the device asked what it is - maker:number ', 0
 tet_says_kind:
         db ', kind ', 0
 tet_says_if:

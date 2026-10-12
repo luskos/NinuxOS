@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.1.58** (12 October 2026)
+  - `tether` no longer spoils `net on`: it asked the phone through one record while the network keeps a copy - after it `net on` stopped at "step 2" (the owner's A35). The A35 is RNDIS and the kernel knows it. In QEMU: tether, then net on, then ping - all well.
 - **v3.1.57** (12 October 2026)
   - `tether` now asks the USB device the kernel found last and does not drive what it is - its maker, its interfaces and pipes - and names the network kinds (RNDIS, NCM, ECM). For the owner's A35: tethering switches on now, but the kernel does not take it for a network card.
 - **v3.1.56** (12 October 2026)

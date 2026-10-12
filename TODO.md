@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.1.57 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.1.58 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -781,6 +781,23 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.1.58** **The A35 is an RNDIS phone and the kernel does know it. "Step 2" on the owner's photograph was `tether`'s own fault - mended (T21).**
+**The owner's photograph (v3.1.57, the A35 with its tethering on)**: `tether`: "A PHONE THAT SHARES ITS NETWORK IS
+SEEN on USB"; the device 04E8:6864 (Samsung): interface 0 of kind E0 01 03 = RNDIS with its one pipe, interface 1 =
+the data pipes (0x81 towards us, 0x01 from us), interface 2 of kind FF 42 01 (the phone's debugging bridge). Then
+`net on`: "The phone is there but did not start (step 2)". **So**: the phone speaks RNDIS, by the first of the
+three names the kernel knows - no new driver is needed - and the kernel had taken it for what it is (`mnt` does
+not say so on the screen; only `usb on` does: that was the missing line, not a missing detection). **Why step 2
+failed - my own word did it**: when the kernel takes a device for a phone it keeps a *copy* of the device for the
+network's use, and the place where the next question to the device is to be written lies in the record. v3.1.57's
+`tether` asked its two questions through the first record; the copy fell behind; `net on`, typed after `tether`,
+wrote its first word to the phone (step 2: "take configuration N") at a place the controller had already passed,
+and no answer could come. In QEMU the order had been `net on` first, so it did not show. **Mended**: `tether` asks
+through the copy itself when a phone is seen (the two stay one), and does not ask at all when the phone is
+started. *Seen in QEMU, in the owner's order*: `usb on`, `tether` (the "phone" shown: RNDIS, its pipes), `net on` -
+an address by DHCP -, `ping` answered, `tether`: "THE NETWORK GOES THROUGH THE PHONE", its last answer 0x80000005
+... 0 (it took the setting, well). *Not known*: whether the A35 then goes all the way - the report before this
+one ("no answer") came from a run without `tether`, and no photograph of it.
 - [ ] **v3.1.57** **The A35's tethering can be switched on now; the kernel does not know the phone as a network card. `tether` asks the phone what it is and shows it (T21).**
 **The owner, v3.1.56**: "the phone's tether succeeded in switching on" - so telling an unknown device it is in use
 was what the phone wanted. Then: "`mnt` says port 4 high speed, but it does not say a phone sharing its network."
@@ -1862,7 +1879,10 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.57):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.58):
+      44. *The A35 (v3.1.58)*: start the machine anew. The cable in, `usb on`, tethering ON on the phone, a few seconds, `mnt`,
+then `net on` (up to fifteen seconds), `net`, `ping` the gateway `net` shows, `ping 8.8.8.8` (if the phone has the
+internet), `tether`. Photograph the screen at the end.
       43. *The A35 (v3.1.57)*: the cable in, `usb on`, tethering ON on the phone, wait a few seconds, `mnt`, then `tether` -
 and photograph what it shows: the line "maker:number" and all the lines "interface ..." under it.
       42. *The A35 once more (v3.1.56)*: 1. the cable in, then `usb on`. 2. On the phone: is "USB tethering" no longer grey?

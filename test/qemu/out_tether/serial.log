@@ -1,5 +1,5 @@
 
-[ninux] NinuxOS v3.1.55 kernel started
+[ninux] NinuxOS v3.1.57 kernel started
 [ninux] relocated desktop: 10 places
 [ninux] relocated net: 105 places
 [ninux] relocated studio: 40 places
@@ -127,5 +127,5 @@
 a phone sharing its network (USB tethering): 'net on' uses it
   port 6 (full speed): not a keyboard / mouse
 [kasm] on: k_usb12
-[kasm] on: k_net
 [kasm] on: k_words
+[kasm] on: k_net
