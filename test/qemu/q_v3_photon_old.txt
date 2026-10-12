@@ -1,0 +1,11 @@
+# q_v3_photon_old.txt - v3.1.81: Photon is again the owner's own (the icon stood at 160 236)
+qemu -smp 4 -m 2G -cpu max
+waitlog [chain] the system started 90
+wait 6
+snap po_01_desk
+moveto 160 236
+click
+wait 8
+snap po_02_photon
+wait 4
+snap po_03_photon

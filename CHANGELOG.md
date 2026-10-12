@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.1.81** (12 October 2026)
+  - Photon is again the one that came with the system: the program v3.1.80 put in its place is kept beside it as PhotonLab (in the drawer `planned`).
 - **v3.1.80** (12 October 2026)
   - Photon written anew in PyTon: one scene of spheres drawn by rays, five ways - PyTon alone, all the cores, the graphics chip, worked out beforehand, two layers - with the pictures a second of each. Keys 1 .. 5.
 - **v3.1.79** (12 October 2026)

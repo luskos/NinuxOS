@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.1.80 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.1.81 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -796,6 +796,22 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.1.81** **Photon is the owner's again: v3.1.80 undone where it was wrong.**
+v3.1.80 wrote a new program and put it in the place of Photon - the program the owner designed (points of light
+drawn by every core, the SUB-GPU, the Photon engine of the kernel that `sgpu photon` and META stand on). He had
+said "implement it in the application Photon"; Claude took that for "write Photon anew", did not open the Photon
+that was there to see what it is, and replaced it. **A mistake of Claude's.** Nothing of the owner's was lost:
+his Photon lies in the base image the build starts from, and from this version on it is again the object `photon`
+on the desk, byte for byte as it came - `[photon] asked for by the desktop app` in QEMU. What v3.1.80 wrote is
+kept beside it, **as PhotonLab** (apps/PhotonLab.asmo, in the drawer `planned`; the kernel's two functions for it,
+0x1D and 0x1E, stay): one scene of spheres drawn five ways with the pictures a second of each. It is not Photon
+and does not stand in for it.
+**To do, and not begun: the ways of drawing put INTO the owner's Photon** - which means first reading what his
+Photon is and does (its engine in the kernel, its tables, how a program enters it, what it eases), and then asking
+him where each way belongs in it. Photon came compiled by the transpiler that was lost: to change it, its part in
+the kernel is what can be extended.
+*The rule, written down*: a program of the owner's is never replaced; before anything is added to one, it is opened
+and read; "put it into X" means into X as it is.
 - [ ] **v3.1.80** **Photon written anew: everything we have thought up for 3D, in one program (T92, T96, T97, T101; the owner's word).**
 The owner: "everything that concerns 3D acceleration - put it into the application Photon; change the scene if you
 must, but let all the tricks we have thought up about 3D be inside one application that works and whose working is
@@ -2251,7 +2267,8 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.80):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.81):
+      62. Photon on the desk is the old one again. PhotonLab is in the drawer `planned`.
       61. Photon (the icon with three circles): 2 is what opens - note the pictures a second. Press 3: the chip (on the Y520 it should draw and say far more a second; if it says "no such chip" or the picture is wrong, a photo). 4: kept pictures. 5: layers. 1: PyTon alone, slow. Arrows move a sphere. Then, in the shell, `chips picture` once more - its road was touched.
       60. Chess (or Sudoku, Solitaire, Auth, QR): a double click on the bar makes it whole, the board in the middle; play a move; another double click puts it back.
       59. Base, R: the line says "my box opens: 2, another's: 0" - the first is a text Base took from its own box, the second one it was not let take.

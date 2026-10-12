@@ -1,4 +1,10 @@
-# Photon.asmo - Photon: everything we have thought up for 3D, in one program that can be tried (NinuxOS v3.1.80).
+# PhotonLab.asmo - a program beside Photon, not Photon (NinuxOS v3.1.81).
+# v3.1.80 put this in the place of the owner's Photon and so took his program off the desk: a mistake of
+# Claude's, undone in v3.1.81 - Photon is again the one that came with the system (points of light, every core,
+# the SUB-GPU), untouched. What was written here is kept under this name until the owner says how the ways of
+# drawing are to go into Photon itself.
+#
+# What it is: one scene drawn five ways, to be tried.
 #
 # The owner: "everything that concerns 3D acceleration - put it into the application Photon; change the scene if
 # you must, but let all the tricks we have thought up about 3D be inside one application that works and whose
@@ -22,7 +28,7 @@
 # The picture is one of the program's own (picture, picture_part): 320 dots wide, the first 200 lines the one being
 # drawn, the others the kept ones. It is shown two dots for one.
 
-META = {"type": "icon", "label": "Photon", "kind": "app"}
+META = {"type": "icon", "label": "PhotonLab", "kind": "app"}
 
 wx = 0
 wy = 0
@@ -54,8 +60,8 @@ def draw(x, y):
     fill_round(x + 30, y + 22, 22, 22, 0xFFB020, 11)
     fill_round(x + 44, y + 16, 20, 20, 0x7B5CFF, 10)
     fill_round(x + 42, y + 32, 18, 18, 0x00D6B4, 9)
-    text(x + 25, y + 59, "Photon", 0x000000)
-    text(x + 24, y + 58, "Photon", 0xFFFFFF)
+    text(x + 13, y + 59, "PhotonLab", 0x000000)
+    text(x + 12, y + 58, "PhotonLab", 0xFFFFFF)
 
 
 def _centres(m):
@@ -239,7 +245,7 @@ def _resized():
     global wx, wy, WW, WH
     WW = window_w()
     WH = window_h()
-    window(X0, Y0, WW, WH, "Photon")
+    window(X0, Y0, WW, WH, "PhotonLab")
     wx = X0
     wy = Y0
     if WW > 664:
@@ -314,7 +320,7 @@ def open(sw, sh):
     wy = (sh - 34 - WH) // 2
     X0 = wx
     Y0 = wy
-    window(X0, Y0, WW, WH, "Photon")
+    window(X0, Y0, WW, WH, "PhotonLab")
     asked = window_w()
     while len(P) > 0:
         P.pop()
