@@ -83,5 +83,18 @@ hundred instructions a dot, one level of colour at a time, with the three levels
 6. **Intel's chip** (the one `chips picture` drives) for the colouring of dots: every dot is one formula over
    tables - what its units are for. Blind without the Y520; after the others.
 
-What does not belong here: PhotonLab's own scene (spheres by rays) is another way of making a picture, not an
-addition to this one; it stays a program beside Photon.
+## Built on it (v3.1.83): more ways on the same bar
+
+The owner: "it will be one program - you will build on it." Beside the five switches, on the same bar:
+
+| key | what |
+|---|---|
+| 6 | the spheres joined smoothly, drawn by rays (no triangles; T97), by all the cores |
+| 7 | the same by the graphics chip (Intel's execution units, generation 9: the Y520) |
+| 8 | the same, a turn of 64 moments worked out once and kept, then only shown |
+| 9 | the same with a veil of light over it |
+| 0 | back to the points |
+
+The frames a second on the bar are of whatever is on. Four doors into Photon's own code, each as long as what
+stood there, lead to kernel/New.kasm (`photon_frame_way`, `photon_more_keys`, `photon_leave`, `photon_bar_more`);
+the drawing is the suit k_words' entry 8. Nothing was taken out of Photon.

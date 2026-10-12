@@ -1,0 +1,34 @@
+# q_v3_photon_ways.txt - v3.1.83: ONE Photon - the owner's points with their five switches, and on the same bar the ways 6 .. 9
+# (started by the word `sgpu photon`: in QEMU the icon on the desk asks for Photon and nothing is seen - so it
+# was before this version too, see q_v3_photon_old.txt)
+qemu -smp 4 -m 2G -cpu max
+waitlog [chain] the system started 90
+wait 6
+esc
+wait 3
+type sgpu photon
+wait 10
+snap pw_01_points
+key 6
+wait 6
+snap pw_02_rays_cores
+key 8
+wait 16
+snap pw_03_rays_kept
+key 9
+wait 5
+snap pw_04_rays_veil
+key 7
+wait 5
+snap pw_05_rays_chip
+key 0
+wait 6
+snap pw_06_points_again
+key 3
+key a
+key a
+wait 4
+snap pw_07_switch_and_camera
+key q
+wait 4
+snap pw_08_ended

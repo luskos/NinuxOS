@@ -521,25 +521,6 @@ a3a6046f	apps/Npad.asmo	1	yes	Nothing to read: mark a text, or put the cursor be
 68501b3d	apps/Npad.asmo	1	yes	Read to word 
 42c1e960	apps/Npad.asmo	1	yes	Type to write. F2 saves, F3 opens, F5 reads to you, Tab: the name.
 cf6c07e7	apps/Paint.asmo	1	maybe	Pen
-45dfe819	apps/PhotonLab.asmo	1	yes	   ESC closes
-28ff94a1	apps/PhotonLab.asmo	1	yes	 pictures a second   
-f0d17c23	apps/PhotonLab.asmo	1	yes	 pictures kept, only shown now
-eda021ab	apps/PhotonLab.asmo	1	yes	1 .. 5 the way   arrows move a sphere   SPACE: 
-467db4c3	apps/PhotonLab.asmo	1	yes	1 PyTon alone
-32716dfb	apps/PhotonLab.asmo	1	yes	2 all the cores
-3cbb6190	apps/PhotonLab.asmo	1	yes	3 the chip
-826cdfb2	apps/PhotonLab.asmo	1	yes	320 x 200 dots, 4000 threads of sixteen dots on the chip
-20827680	apps/PhotonLab.asmo	1	yes	320 x 200 dots, the lines dealt out among the cores
-206e3e3e	apps/PhotonLab.asmo	1	yes	4 worked out before
-c8165c61	apps/PhotonLab.asmo	1	yes	5 two layers
-0b9bb0a4	apps/PhotonLab.asmo	1	yes	64 x 40 dots, the formula in PyTon
-1a7dad97	apps/PhotonLab.asmo	5	maybe	PhotonLab
-9b3403ae	apps/PhotonLab.asmo	2	yes	no such chip here (Intel, generation 9): press 2
-ebb74897	apps/PhotonLab.asmo	1	yes	the cores' picture, and the level T laid over it
-0077c49c	apps/PhotonLab.asmo	1	yes	the suit k_words did not draw
-aba53f3b	apps/PhotonLab.asmo	1	yes	the time runs
-c82d8fe2	apps/PhotonLab.asmo	1	yes	the time stands
-7fa7bdb0	apps/PhotonLab.asmo	1	yes	working the pictures out ...
 da34f362	apps/QR.asmo	1	yes	Type a text and press Enter.
 62c79d8e	apps/QR.asmo	1	yes	too long: 84 letters at most
 74d2479e	apps/QR.asmo	1	yes	type, Enter: the square   ESC closes
@@ -1314,6 +1295,11 @@ af715d2c	kernel/New.kasm	1	yes	  a touchpad or screen on I2C (PNP0C50)
 d6d62644	kernel/New.kasm	1	yes	 KB of the 16384 KB of the pool. backup get N brings one back.\n
 5d85bb53	kernel/New.kasm	1	yes	 saves are kept, in 
 2f5586f3	kernel/New.kasm	1	yes	(For this session. In maintenance mode - 'maint' - it is kept.)\n
+530b1312	kernel/New.kasm	1	yes	6 rays: cores   0 back 
+b49b21bf	kernel/New.kasm	1	yes	6-9 rays, no triangles 
+ae7a315a	kernel/New.kasm	1	yes	7 rays: chip    0 back 
+d80bdca4	kernel/New.kasm	1	yes	8 rays: kept    0 back 
+3642cd1a	kernel/New.kasm	1	yes	9 rays: veil    0 back 
 a599d9f0	kernel/New.kasm	1	yes	Brought back as it was saved: 
 4a9768fa	kernel/New.kasm	1	yes	FREE
 97dea652	kernel/New.kasm	1	yes	NXFREE
@@ -1347,6 +1333,7 @@ dd4114a5	kernel/New.kasm	1	yes	` (a part of the system written in PyTon) is not 
 b43555d0	kernel/New.kasm	2	yes	battery brief
 1d1f2ae9	kernel/New.kasm	1	yes	import PATH   a file of the other stick (or of the partition `lolz P` chose) comes in:\n              NAME.py as the object NAME (type:script), which `build NAME` compiles; any other file as it is.\n              The path is counted from the top: import docs/prog.py\n
 e0134ae4	kernel/New.kasm	1	yes	lolz P     partition P of the list `parts` showed last is what `files` reads\nlolz off   the USB stick again\n
+c7a8db9f	kernel/New.kasm	1	yes	no such chip    0 back 
 2a8dac07	kernel/New.kasm	1	yes	not named\n
 803299bd	kernel/suits/Chips.kasm	1	yes	                                        the second (0x71008):
 d465b9b1	kernel/suits/Chips.kasm	1	yes	                                        the third (0x72008): 

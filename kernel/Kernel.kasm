@@ -49677,7 +49677,7 @@ L_73d7b:
         imul eax,eax,0xa
         mov edi,eax
         xor esi,esi
-        call photon_frame_timed
+        call near photon_frame_way      ; v3.1.83: Photon's ways 6 .. 9 are drawn here too (kernel/New.kasm)
         inc r14
         mov rax,[rel clock_ticks]
         sub rax,r13
@@ -49739,13 +49739,15 @@ L_73e1b:
         jmp short L_73dba
 
 L_73e38:
-        cmp edx,0x72
-        jnz near L_73dba
+        jmp near photon_more_keys       ; v3.1.83: the keys 6 7 8 9 0, then what stood here (r: the camera back)
+        db 0x90, 0x90, 0x90, 0x90
+photon_r_back:
         call photon_camera_back
         jmp near L_73dba
 
 L_73e4b:
-        mov qword [rel d_71178],0x0
+        call near photon_leave          ; v3.1.83: what stood here (mov qword [d_71178],0), and the chip let go
+        db 0x90, 0x90, 0x90, 0x90, 0x90, 0x90
         call console_clear
         lea rdi,[rel d_7471a]
         call api_print
@@ -49805,7 +49807,7 @@ photon_bar:
         lea rdx,[rel d_744c8]
         mov ecx,0xffffff
         mov r8d,0x202020
-        jmp near api_text
+        jmp near photon_bar_more        ; v3.1.83: the bar, and after it the ways 6 .. 9
         db 0x90, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90
 
 d_73f60:

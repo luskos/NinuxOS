@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.1.82 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.1.83 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -796,6 +796,26 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.1.83** **ONE Photon (the owner: "there will be no separate program - it will be one program; you will build on it").**
+PhotonLab is gone. What it had is **inside Photon itself**, on Photon's own bar, beside the five switches, which
+stand as they were with everything behind them:
+  `1 PPCI  2 MORT  3 temporal  4 depth  5 plane  a/d w/s z/x r q` - the owner's points of light, untouched;
+  **`6` rays by all the cores, `7` rays by the graphics chip (Intel, generation 9), `8` rays, a turn worked out
+  once and kept, then only shown, `9` rays with a veil of light, `0` back to the points** - the spheres joined
+  smoothly and drawn by rays (T97), which until now were the words `shapes` and `chips picture`.
+The frames a second on the bar are of whatever is on, so every way can be set against every other; the right end
+of the bar says which way is on. **How it was built on, not in place of**: four doors into Photon's own code, each
+exactly as long as what stood there - the frame (`call photon_frame_timed` -> `photon_frame_way`), a key that is
+none of Photon's (`photon_more_keys`), the end (`photon_leave`: the chip is let go) and the bar
+(`photon_bar_more`) - all in kernel/New.kasm; the drawing itself in the suit k_words (its entry 8), the chip
+through `rays_chip_call`. Nothing of Photon was taken out. The kernel grew by 432 bytes (1.5 KB of room left).
+*Proved in QEMU* (`q_v3_photon_ways.txt`, four cores, started with `sgpu photon`): the points 21 - 25 pictures a
+second with their switches and camera working after the rays were on and off; 6: 22 a second; 8: 100 a second once
+the turn is kept; 9; 7 says "no such chip" and nothing breaks; q ends it. *Not run*: on the Y520 - there 7 is the
+one that matters. *Seen, and so before this version too*: in QEMU the icon on the desk asks for Photon and
+nothing is seen (`[photon] asked for by the desktop app`); the word of the shell starts it. *Still to build on the
+points themselves* (docs/PHOTON.md): the three levels of colour at once, tiles of sky, a measure inside the step
+that costs nineteen twentieths of a frame.
 - [ ] **v3.1.82** **The owner's Photon read: docs/PHOTON.md (nothing of it changed).**
 The owner: "now read it - this is the test engine; you may change the scene, but you may not take functions out:
 we are after the most pictures a second with no GPU support from NVIDIA ... the functions stay, build on top with
@@ -2285,7 +2305,8 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.82):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.83):
+      63. Photon (or `sgpu photon`): the picture and the five switches as always. 6: rays by the cores. 7: by the chip - on the Y520 it should draw, and the fps on the bar says how fast. 8: kept. 9: veil. 0: the points again. q ends.
       62. Photon on the desk is the old one again. PhotonLab is in the drawer `planned`.
       61. Photon (the icon with three circles): 2 is what opens - note the pictures a second. Press 3: the chip (on the Y520 it should draw and say far more a second; if it says "no such chip" or the picture is wrong, a photo). 4: kept pictures. 5: layers. 1: PyTon alone, slow. Arrows move a sphere. Then, in the shell, `chips picture` once more - its road was touched.
       60. Chess (or Sudoku, Solitaire, Auth, QR): a double click on the bar makes it whole, the board in the middle; play a move; another double click puts it back.

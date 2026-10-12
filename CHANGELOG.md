@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.1.83** (12 October 2026)
+  - One Photon: the owner's points of light with their five switches, and on the same bar 6 - 9: the spheres by rays (cores, chip, kept, veil), 0 back. PhotonLab is gone.
 - **v3.1.82** (12 October 2026)
   - docs/PHOTON.md: the owner's Photon engine read and described - how a picture is made, the five switches, where the time goes (tiles -> screen: 39.7 of 42 ms in QEMU). Nothing of it changed.
 - **v3.1.81** (12 October 2026)

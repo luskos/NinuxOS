@@ -33,4 +33,3 @@ Ftp.asmo       ftp
 Vps.asmo       vps
 MarsCraft.asmo marscraft
 Based.asmo     based
-PhotonLab.asmo photonlab
