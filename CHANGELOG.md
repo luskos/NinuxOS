@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.1.72** (12 October 2026)
+  - Base: an answer or an error too long for its line goes on in the next. DEFAULT, CHECK, RETURNING, ON CONFLICT and correlated sub-queries seen working in Base across a restart (QEMU).
 - **v3.1.71** (12 October 2026)
   - SQL: DEFAULT and CHECK for a column (kept with the table), INSERT ... ON CONFLICT DO NOTHING, RETURNING after INSERT, UPDATE and DELETE. The same under real Python and compiled.
 - **v3.1.70** (12 October 2026)

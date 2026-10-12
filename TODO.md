@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.1.71 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.1.72 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -781,6 +781,13 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.1.72** **Base: a long answer is not cut; the rules of v3.1.70 - v3.1.71 seen in Base (T108).**
+The line under the table cut what did not fit ("ERROR: new row for relation "goods" violates check"): what does not
+fit now goes on in the next line, in place of the list of keys, until a key is pressed. *Proved in QEMU* on a
+writable 80 MB copy (`q_v3_baserules1.txt`, then `q_v3_baserules2.txt`): a table with a PRIMARY KEY, a DEFAULT and a
+CHECK made in Base, rows added with RETURNING, a row refused by the CHECK; **after a new start** the CHECK still
+refuses, the DEFAULT (a text with a space and a colon) still fills, ON CONFLICT DO NOTHING leaves the double out,
+and a SELECT with two inner SELECTs that look at the row outside them is answered. *Not run*: on the Y520.
 - [ ] **v3.1.71** **The database: DEFAULT, CHECK, ON CONFLICT DO NOTHING, RETURNING (T108).**
 `pyton/sql.py`: a column's **DEFAULT** expression (worked out when a row is added without that column) and
 **CHECK (expression)** (a row added or changed that makes it false is refused: new row for relation "t" violates
@@ -2069,7 +2076,8 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.71):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.72):
+      54. Base, Q: `create table goods (code text primary key, name text not null, price integer default 10 check (price > 0))`, `insert into goods (code, name) values ('a', 'apple') returning *`, `insert into goods (code, name, price) values ('c', 'cake', 0)` - refused, the whole message is read.
       53. Base, Q: `copy people to peoplecsv` (then look at the text peoplecsv), `create table guests (name text, town text, age integer)`, `copy guests from peoplecsv`.
       52. Base: a double click on its bar makes it whole (more rows, wider columns); another puts it back.
       51. Base, Q: `create view grown as select upper(name) as who, age from people where age between 18 and 99`, then `select * from grown order by 2`; restart and ask again.

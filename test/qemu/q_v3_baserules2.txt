@@ -1,0 +1,24 @@
+# q_v3_baserules2.txt - v3.1.71: after a new start the default and the check still hold; a SELECT that looks at the row outside it
+qemu -smp 2 -m 2G -cpu max
+waitlog [chain] the system started 90
+wait 6
+moveto 352 420
+click
+wait 6
+text goods
+enter
+wait 2
+key q
+text insert into goods (code, name, price) values ('d', 'dust', -4)
+enter
+wait 3
+snap r2_01_check
+key q
+text insert into goods (code, name) values ('e', 'egg'), ('a', 'again') on conflict do nothing
+enter
+wait 2
+key q
+text select code, state, (select count(*) from goods where price = g.price) as same from goods g where exists (select 1 from goods where code > g.code) order by 1
+enter
+wait 3
+snap r2_02_correlated

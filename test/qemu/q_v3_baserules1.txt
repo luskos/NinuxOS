@@ -1,0 +1,27 @@
+# q_v3_baserules1.txt - v3.1.71: DEFAULT, CHECK, RETURNING and a correlated SELECT in Base (run with --write on an 80 MB copy; then q_v3_baserules2.txt)
+qemu -smp 2 -m 2G -cpu max
+waitlog [chain] the system started 90
+wait 6
+moveto 352 420
+click
+wait 6
+text people
+enter
+text name town age
+enter
+wait 1
+key q
+text create table goods (code text primary key, name text not null, price integer default 10 check (price > 0), state text default 'new: yes')
+enter
+wait 1
+key q
+text insert into goods (code, name) values ('a', 'apple'), ('b', 'bread') returning *
+enter
+wait 3
+snap r1_01_returning
+key spc
+key q
+text insert into goods (code, name, price) values ('c', 'cake', 0)
+enter
+wait 3
+snap r1_02_check

@@ -428,8 +428,12 @@ def _bar():
         text(wx + 20, wy + WH - 32, "any key: back to the table", 0x7A8794)
     else:
         said = "table `" + name + "`: " + str(table_count(TB[0])) + " rows   " + note
-        text(wx + 20, wy + WH - 68, said[0:(WW - 48) // 8], 0xC9CEDE)
-        text(wx + 20, wy + WH - 50, "A add  E change  D delete  S sort  O another table  Q a line of SQL", 0x7A8794)
+        room = (WW - 48) // 8
+        text(wx + 20, wy + WH - 68, said[0:room], 0xC9CEDE)
+        if len(said) > room:            # what does not fit goes on in the next line
+            text(wx + 20, wy + WH - 50, said[room:room * 2], 0xC9CEDE)
+        else:
+            text(wx + 20, wy + WH - 50, "A add  E change  D delete  S sort  O another table  Q a line of SQL", 0x7A8794)
         text(wx + 20, wy + WH - 32, "arrows move   ESC closes", 0x7A8794)
 
 
