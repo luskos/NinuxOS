@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.1.43 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.1.44 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -741,6 +741,20 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.1.44** **The list, on: tables - the system's own small database, a library of PyTon (T108, the first kind).**
+`pyton/tables.py`: `from tables import table_new, table_add, table_find ...` - a table is a value of PyTon, its rows
+dicts, and the whole table is one text, so it is kept as one object of the cabinet (`save_text(name,
+table_text(t))`, `table_from(load_text(name))`): nothing installed, no server. `table_new(columns)`, `table_add`
+(every row gets a number of its own, never used twice), `table_get`, `table_set`, `table_del`, `table_find(column,
+value)`, `table_where(test)` (any test, a lambda), `table_sort(column, down)`, `table_count`, `table_columns`,
+`table_text`, `table_from` (what is wrong is said with its line). Values keep their kind through the text: whole
+numbers, fractions, texts (a tab, a new line and a backslash inside them kept), True, False, None. py2asm knows the
+library beside `formats`; only the functions a program calls get into it. *Proved*: `pyton/examples/
+tables_example.py` - made, changed, searched, sorted, written, read back - prints the same under real Python and
+compiled by py2asm (`python pyton/test.py`: 5 of 5 the same). *What it is not*: no program uses it yet; it holds a
+table in memory whole (thousands of rows, not millions); being kept safe over a power cut is the cabinet's own
+(the table of the cabinet twice, the silent backup) - a write is one object written; the other kind the owner's
+note left open - the databases of the world (SQLite's file, SQL) - is a port, not begun.
 - [ ] **v3.1.43** **The list, on: QR - a text made into the square a phone reads (T113).**
 `apps/QR.asmo` (PyTon; on the desk): type a text of up to 84 letters, Enter - the square is drawn. Sizes 1 to 5 of
 the standard (21 x 21 to 37 x 37 dots), letters as bytes, the middle level of mending; the mending bytes are
@@ -1584,7 +1598,7 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.43):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.44):
       35. *QR (v3.1.43)*: open QR on the desk, type a line, Enter, and point a phone's camera at the square: it must read the
 line back. (Or try the phone first on docs/pictures/qr_check.png on the other machine.)
       34. *Solitaire and Chess on the desk (v3.1.42)*: open each. Solitaire: click the pack, click a card and then a pile; N.

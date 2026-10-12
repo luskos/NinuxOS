@@ -1,0 +1,245 @@
+# tables.py - tables for PyTon: the system's own small database (NinuxOS v3.1.44; T108).
+#
+# "We need support for databases." This is the store of the system's own kind: a table is a value of
+# PyTon (a dict), its rows are dicts, and the whole table is one text - so it is kept as one object of
+# the cabinet (save_text(name, table_text(t)), table_from(load_text(name))). Nothing is installed, no
+# server runs; a program asks for what it uses:
+#
+#   from tables import table_new, table_add, table_find
+#
+#   table_new(columns)              -> a table with these columns (a list of names)
+#   table_add(t, row)               -> the number the new row got (row: a dict; missing columns are None)
+#   table_get(t, number)            -> the row with that number, or None
+#   table_set(t, number, column, value)  -> True if there is such a row
+#   table_del(t, number)            -> True if there was such a row
+#   table_find(t, column, value)    -> the rows where the column is that value
+#   table_where(t, test)            -> the rows for which test(row) is true
+#   table_sort(t, column, down=False)    -> all rows by that column (None first), the table untouched
+#   table_count(t)                  -> how many rows
+#   table_columns(t)                -> the names of the columns
+#   table_text(t)                   -> the table as a text (a line of names, then a row a line)
+#   table_from(text)                -> the table back; ValueError says the line that is wrong
+#
+# Every row has the column "id": its number, given by the table, never used twice.
+# Values: whole numbers, fractions, texts, True, False, None. In the text a value says its kind by its
+# first letter (i 12, f 1.5, s text, t, n, -), so a number comes back a number; a tab, a new line and a
+# backslash inside a text are written \t, \n, \\.
+# The file is plain PyTon and plain Python: pyton/test.py runs examples/tables_example.py by both.
+
+
+def table_new(columns):
+    cols = ["id"]
+    for c in columns:
+        if c != "id" and c not in cols:
+            cols.append(c)
+    return {"columns": cols, "rows": [], "next": 1}
+
+
+def table_columns(t):
+    return t["columns"]
+
+
+def table_count(t):
+    return len(t["rows"])
+
+
+def table_add(t, row):
+    new = {}
+    for c in t["columns"]:
+        if c in row:
+            new[c] = row[c]
+        else:
+            new[c] = None
+    new["id"] = t["next"]
+    t["next"] = t["next"] + 1
+    t["rows"].append(new)
+    return new["id"]
+
+
+def table_get(t, number):
+    for r in t["rows"]:
+        if r["id"] == number:
+            return r
+    return None
+
+
+def table_set(t, number, column, value):
+    r = table_get(t, number)
+    if r is None or column == "id" or column not in t["columns"]:
+        return False
+    r[column] = value
+    return True
+
+
+def table_del(t, number):
+    rows = t["rows"]
+    i = 0
+    while i < len(rows):
+        if rows[i]["id"] == number:
+            rows.pop(i)
+            return True
+        i = i + 1
+    return False
+
+
+def table_find(t, column, value):
+    out = []
+    for r in t["rows"]:
+        if r[column] == value:
+            out.append(r)
+    return out
+
+
+def table_where(t, test):
+    out = []
+    for r in t["rows"]:
+        if test(r):
+            out.append(r)
+    return out
+
+
+def _tb_before(a, b):
+    # does value a stand before value b: None first, then numbers, then texts
+    if a is None:
+        return b is not None
+    if b is None:
+        return False
+    ta = isinstance(a, str)
+    tb = isinstance(b, str)
+    if ta != tb:
+        return tb
+    return a < b
+
+
+def table_sort(t, column, down=False):
+    out = []
+    for r in t["rows"]:
+        out.append(r)
+    i = 1
+    while i < len(out):                 # by insertion: rows that are equal keep their order
+        r = out[i]
+        j = i - 1
+        while j >= 0 and _tb_before(r[column], out[j][column]):
+            out[j + 1] = out[j]
+            j = j - 1
+        out[j + 1] = r
+        i = i + 1
+    if down:
+        back = []
+        i = len(out) - 1
+        while i >= 0:
+            back.append(out[i])
+            i = i - 1
+        return back
+    return out
+
+
+def _tb_cell(v):
+    if v is None:
+        return "-"
+    if v is True:
+        return "t"
+    if v is False:
+        return "n"
+    if isinstance(v, str):
+        s = "s"
+        for ch in v:
+            if ch == "\\":
+                s = s + "\\\\"
+            elif ch == "\t":
+                s = s + "\\t"
+            elif ch == "\n":
+                s = s + "\\n"
+            else:
+                s = s + ch
+        return s
+    if isinstance(v, float):
+        return "f" + str(v)
+    return "i" + str(v)
+
+
+def _tb_value(s, line):
+    if s == "-":
+        return None
+    if s == "t":
+        return True
+    if s == "n":
+        return False
+    if len(s) == 0:
+        raise ValueError("an empty value in line " + str(line))
+    kind = s[0]
+    rest = s[1:]
+    if kind == "i":
+        return int(rest)
+    if kind == "f":
+        return float(rest)
+    if kind == "s":
+        out = ""
+        i = 0
+        while i < len(rest):
+            ch = rest[i]
+            if ch == "\\" and i + 1 < len(rest):
+                i = i + 1
+                nxt = rest[i]
+                if nxt == "t":
+                    out = out + "\t"
+                elif nxt == "n":
+                    out = out + "\n"
+                else:
+                    out = out + nxt
+            else:
+                out = out + ch
+            i = i + 1
+        return out
+    raise ValueError("a value of no known kind in line " + str(line))
+
+
+def _tb_split(s, sep):
+    out = []
+    part = ""
+    for ch in s:
+        if ch == sep:
+            out.append(part)
+            part = ""
+        else:
+            part = part + ch
+    out.append(part)
+    return out
+
+
+def table_text(t):
+    s = "table " + str(t["next"])
+    for c in t["columns"]:
+        s = s + "\t" + c
+    s = s + "\n"
+    for r in t["rows"]:
+        first = True
+        for c in t["columns"]:
+            if not first:
+                s = s + "\t"
+            first = False
+            s = s + _tb_cell(r[c])
+        s = s + "\n"
+    return s
+
+
+def table_from(text):
+    lines = _tb_split(text, "\n")
+    head = _tb_split(lines[0], "\t")
+    if len(head) < 2 or head[0][0:6] != "table " or head[1] != "id":
+        raise ValueError("not a table: line 1")
+    t = {"columns": head[1:], "rows": [], "next": int(head[0][6:])}
+    n = 1
+    while n < len(lines):
+        if len(lines[n]) > 0:
+            cells = _tb_split(lines[n], "\t")
+            if len(cells) != len(t["columns"]):
+                raise ValueError("line " + str(n + 1) + " has " + str(len(cells)) + " values, the table has " + str(len(t["columns"])) + " columns")
+            r = {}
+            i = 0
+            while i < len(cells):
+                r[t["columns"][i]] = _tb_value(cells[i], n + 1)
+                i = i + 1
+            t["rows"].append(r)
+        n = n + 1
+    return t
