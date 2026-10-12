@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.1.47 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.1.48 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -762,6 +762,26 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.1.48** **Formats: the ground under most of them - deflate unpacked, ZIP archives and PNG pictures read, BMP written, in PyTon (T54; the first step to T53).**
+Most of the formats in use are something simple squeezed by one method, "deflate": ZIP, PNG, the streams inside
+PDF, .docx / .xlsx / .odt (ZIP archives of XML - and XML is read already, pyton/formats.py), gzip. So that method
+first. `pyton/packed.py` (`from packed import ...`; bytes are lists of numbers): `inflate(data, at)` - all three
+kinds of block (not packed, the fixed code books, books that come with the block); `zlib_unpack`; `zip_names`,
+`zip_read(data, name)` (kept as they are, or deflated; found through the list at the archive's end); `png_read` ->
+width, height, dots 0xAARRGGBB (8 bits a channel: grey, grey + alpha, colour, colour + alpha, palette with its
+see-through entries; all five row filters; not interlaced); `bmp_write(w, h, dots)`; `bytes_text`, `text_bytes`.
+What is wrong in the data is said. *Proved*: `pyton/examples/packed_example.py` carries data packed by real
+Python's own zlib and zipfile (three deflate streams, an archive of two files, three pictures with every filter)
+and prints the same under real Python and compiled by py2asm - `python pyton/test.py`: 6 of 6 the same. *Found*:
+a library's lists at the top of the file do not reach a program (py2asm takes a library's functions) - the tables
+are functions. **Not made, said plainly**: no program uses it yet (Files could show a ZIP's names, Paint and the
+desk a PNG); **PDF itself (T53)** - its objects, pages and fonts are a format of their own on top of this; JPEG,
+MP3 and video are other methods altogether; writing ZIP and PNG (packing) is not there, only reading.
+**Protection (T69 - T90) and the network (T55 - T65): not begun in this round** - the owner asked for formats,
+protection and network with what time was left; the time went to the places for the planned programs (v3.1.47)
+and to this. Of the two, what can be done and proved here without a second machine: T76 (an update only signed and
+never older), T71 (every address a program hands the system looked at), T87 (everything refused written down);
+the protocols of T55 - T60 can be written as libraries and proved on one machine, but not seen between two.
 - [ ] **v3.1.47** **The programs that are only planned have their places: thirteen of them, named, with META that says what they are, in the drawer `planned` (T28 - T31, T33, T36 - T42, T102).**
 The owner (12 October 2026): "the new programs you make empty, without data - just named and there; I shall work
 on them when their time comes; for now only let them be inside and have META that shows what they are." **Made**:
@@ -1655,7 +1675,7 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.47):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.48):
       37. *A notice (v3.1.46)*: open Base, type a new name and its columns - "Base: the table ... was made" must stand at the
 upper right of the desk for five seconds. On the laptop itself: is the battery's per cent in the bar, left of the
 clock?
