@@ -90,6 +90,7 @@ SYSTEM = {
     'window_w': ('', 'i'), 'window_h': ('', 'i'),          # v3.1.02: how big my window is now (poll() says 3 when it was pulled)
     'shell_ask': ('s', 'i'), 'shell_state': ('', 'i'), 'shell_answer': ('', 's'),      # v3.0.99: a line of the shell carried out for a program
     'ob_call_on': ('sssi', 'i'), 'ob_text': ('ss', 's'),
+    'base_room': ('', 'i'), 'base_read': ('ii', 's'), 'base_write': ('is', 'i'),       # v3.1.65 (T108): the database's own place on the disk (pyton/basedisk.py)
     'task_name': ('i', 's'), 'task_focus': ('i', 'n'), 'tasks_changes': ('', 'i'), 'task_focused': ('', 'i'),
 }
 
@@ -116,7 +117,7 @@ RUNTIME_NEEDS = ['_add', '_sub', '_mul', '_truediv', '_floordiv', '_mod', '_pow'
 KINDS = {'int': [0, 7], 'bool': [7], 'str': [1], 'list': [2], 'dict': [3], 'float': [4], 'tuple': [5], 'set': [9]}
 # the libraries written in PyTon that a program may ask for: `from NAME import ...` (pyton/NAME.py).
 # Only the functions that are called get into the program.
-LIBRARIES = ('formats', 'tables', 'notices', 'packed', 'sql')
+LIBRARIES = ('formats', 'tables', 'notices', 'packed', 'sql', 'basedisk')
 
 NOT_YET = {ast.Import: 'import', ast.With: 'with', ast.Yield: 'yield',
            ast.YieldFrom: 'yield', ast.AsyncFunctionDef: 'async', ast.Await: 'await',

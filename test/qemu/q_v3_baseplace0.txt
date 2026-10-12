@@ -1,0 +1,16 @@
+# q_v3_baseplace0.txt - v3.1.65: a disk smaller than 64 MB has no place for the database: Base keeps the table in the cabinet
+qemu -smp 2 -m 2G -cpu max
+waitlog [chain] the system started 90
+wait 6
+moveto 352 420
+click
+wait 6
+text people
+enter
+text name town age
+enter
+key o
+text people
+enter
+wait 2
+snap p0_01_cabinet

@@ -1,0 +1,30 @@
+# q_v3_baseplace1.txt - v3.1.65: Base keeps a table in the database's own place on the disk (run with --write on
+# a copy of the image made 80 MB; then q_v3_baseplace2.txt on the same copy finds it again)
+qemu -smp 2 -m 2G -cpu max
+waitlog [chain] the system started 90
+wait 6
+moveto 352 420
+click
+wait 6
+text people
+enter
+text name town age
+enter
+wait 1
+key q
+text insert into people (name, town, age) values ('Maria', 'Sofia', 34), ('Ivan', 'Plovdiv', 9), ('Elena', null, 51)
+enter
+wait 2
+snap p1_01_inserted
+key q
+text create table pets (name text, legs integer) strict
+enter
+key q
+text insert into pets (name, legs) values ('Rex', 4)
+enter
+wait 2
+key q
+text update people set age = age + 1
+enter
+wait 3
+snap p1_02_updated

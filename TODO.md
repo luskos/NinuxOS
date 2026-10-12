@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.1.64 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.1.65 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -781,6 +781,34 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.1.65** **The database has a place of its own on the disk (T108, the owner's four points).**
+The owner: "a special place on the disk is kept for it - nothing else can get in there; it may take more
+dynamically". Made as he agreed: (1) **one region of the disk for the whole database** - 16 MB (32768 sectors),
+98304 sectors from the start of the system; the cabinet lies below it, the backup pool ends where it begins;
+(2) **every table has a piece that grows by steps** (8, 13, 21, 34 ... sectors): a table that outgrows its piece
+moves to a larger one and the old one is free again; (3) **a list at the start of the region, kept twice**, says
+which table lies where; (4) **a write is whole or not at all**: the new version goes to free room, and only then
+is the list turned to it - a list that does not end with its own number was cut while being written, and the
+other copy is taken. *Where it is*: the kernel only carries sectors and sees that a program stays inside the
+region (`base_service` in New.kasm, the programs function 0x18 size / 0x19 read / 0x1A write; PyTon:
+`base_room()`, `base_read(sector, sectors)`, `base_write(sector, text)`); everything else is the library
+`pyton/basedisk.py` (`bd_open`, `bd_save`, `bd_load`, `bd_drop`, `bd_names`, `bd_used`, `bd_size`). **Base**
+keeps its tables there now; a table that is still a text of the cabinet is read from there and goes to the place
+the first time it is written; DROP TABLE frees its piece; the line under the table says where it lies.
+*Why 16 MB and why there*: an installed system has 64 MB of the disk for itself (`install` takes 0x20000 sectors),
+so the place had to lie inside them - **the backup pool is 16 MB now, not 32** (a pool made before, whose next
+save would go past the new end, begins anew by itself; saves that lay in its upper half are gone once the
+database writes there). The list has a number for its format (NXBASE1): a larger place is a later step.
+*Also*: `FROM a, b` and `CROSS JOIN` in pyton/sql.py (they were silently not read).
+*Proved*: `pyton/examples/basedisk_example.py` over a disk played by a dict - tables kept, grown, moved, dropped,
+found after a start, the power cut after 0, 1, 2, 3 writes of one save (the old text or the new, never neither),
+a torn list - the same under real Python and compiled (8 of 8). In QEMU on a writable copy of the image made
+80 MB (`q_v3_baseplace1.txt`, then `q_v3_baseplace2.txt` on the same copy): two tables made and changed, **found
+again after a new start**, a join over both, DROP; the list read from the image file at sector 98304, twice. On
+the image as it is (23 MB, `q_v3_baseplace0.txt`): no place, Base keeps the table in the cabinet as before.
+*Not run*: on the Y520 (its disk and its stick are not ATA disks whose size the kernel knows: there the place
+is found by reading its last sector). *Not made*: the engine as a program of its own behind a relay; a table
+is still written whole at every change.
 - [ ] **v3.1.64** **The database: a SELECT inside a statement, UNION, ALTER TABLE (T108).**
 `pyton/sql.py`: **a SELECT inside another statement** - `(select ...)` as one value (in SELECT, WHERE, UPDATE ... SET),
 `x IN (select ...)`, `x NOT IN (select ...)`, `x [NOT] IN (a, b, c)`, `EXISTS (select ...)`; with PostgreSQL's care
@@ -1983,7 +2011,8 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.64):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.65):
+      50. Base: open a table (or make one), change something, restart, open it again: the line under the table says "in the database's place: N of its 32768 sectors are taken". Q: `select a.x, b.y from a, b` works now.
       49. *Base, an index (v3.1.63)*: with the tables `folk` and `towns` of before, Q: explain select folk.name, towns.land from
 folk join towns on folk.town = towns.name - "Seq Scan" twice; then Q: create unique index on towns (name) - and the
 same explain says "Index Scan"; then try to insert a town that is there already.

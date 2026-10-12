@@ -189,7 +189,9 @@ c52dc20a	            4. arrows move, E changes, S sorts by the column, D deletes
 a976822a	            5. ESC, open Base again, type  people : the table is there	
 866e3fa1	   (the first 	
 fc52cd9b	 (...) values (...)	
+c295a91d	 of its 	
 8240be78	 rows are shown)	
+53d27384	 sectors are taken	
 6961100a	 where ...   insert into 	
 8c7faeb3	" does not exist	
 1f7c0896	A add  E change  D delete  S sort  O another table  Q a line of SQL	
@@ -209,9 +211,12 @@ eaae3263	` was made
 edbfc2bf	a space between (for example: name phone town):	
 2214970d	any key: back to the table	
 ea235f73	arrows move   ESC closes	
+cfce06a2	in the cabinet: this disk has no database place	
+44e178d2	in the database's place: 	
 7a417c1f	new row - 	
 8f74eac5	relation "	
 1509a742	select * from 	
+60ab1183	still a text of the cabinet: it goes to the database's place when it is written	
 2beabec4	table `	
 7e45756e	the table `	
 ae7a4a81	Bible	
@@ -1269,7 +1274,7 @@ dfeea3ce	  a battery (PNP0C0A)
 6697fe17	  a lid (PNP0C0D)                          	
 af715d2c	  a touchpad or screen on I2C (PNP0C50)    	
 32b64898	  an embedded controller (PNP0C09)         	
-b79b39a1	 KB of the 32768 KB of the pool. backup get N brings one back.\n	
+d6d62644	 KB of the 16384 KB of the pool. backup get N brings one back.\n	
 5d85bb53	 saves are kept, in 	
 2f5586f3	(For this session. In maintenance mode - 'maint' - it is kept.)\n	
 a599d9f0	Brought back as it was saved: 	

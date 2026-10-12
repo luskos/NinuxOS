@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.1.65** (12 October 2026)
+  - The database has a place of its own on the disk: 16 MB kept for it alone, a list kept twice, a piece for every table that grows, a write whole or not at all. Base keeps its tables there. The backup pool is 16 MB now. SQL: FROM a, b and CROSS JOIN.
 - **v3.1.64** (12 October 2026)
   - SQL: a SELECT inside a statement ((select ...), IN, NOT IN, EXISTS), UNION and UNION ALL, ALTER TABLE (add, drop and rename a column, rename the table). The same under real Python and compiled.
 - **v3.1.63** (12 October 2026)

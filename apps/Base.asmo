@@ -1,4 +1,8 @@
-# Base.asmo - Base: tables kept in the cabinet, looked at and changed (NinuxOS v3.1.45; T108).
+# Base.asmo - Base: tables kept on the disk, looked at and changed (NinuxOS v3.1.45; T108).
+# v3.1.65 - the tables lie in the database's own place on the disk (pyton/basedisk.py): a region kept for
+# them alone, where each has a piece that grows, and a write is whole or not at all. A table that is still a
+# text of the cabinet is read from there and goes to the place the first time it is written. A disk that
+# has no such place (smaller than 64 MB): the cabinet, as before.
 #
 # The first program on pyton/tables.py. A table is one text object of the cabinet; Base opens it by its
 # name, or makes it: type a name; if there is no such table, type the names of its columns, a space between.
@@ -12,6 +16,7 @@
 # cabinet at once - except between BEGIN and COMMIT, when nothing is written until COMMIT (and ROLLBACK
 # leaves the cabinet as it was). A table named in a statement is fetched from the cabinet by itself.
 
+from basedisk import bd_open, bd_load, bd_save, bd_drop, bd_used, bd_size
 from notices import notify
 from sql import sql
 from tables import table_new, table_add, table_get, table_set, table_del, table_sort, table_count, table_columns, table_text, table_from
@@ -29,6 +34,7 @@ line = ""
 NEW = []        # the values of the row being typed
 DB = []         # the database SQL works on: a dict of the tables fetched so far (a list of one)
 RES = []        # what the last SELECT gave: its columns, its rows
+PLACE = []      # the database's own place on the disk, once it was asked for (a list of one; None: this disk has none)
 sqlerr = ""
 sortcol = ""
 sortdown = 0
@@ -92,8 +98,54 @@ def _words(s):
     return out
 
 
+def _d_room():
+    return base_room()
+
+
+def _d_read(at, sectors):
+    return base_read(at, sectors)
+
+
+def _d_write(at, s):
+    return base_write(at, s)
+
+
+def _place():
+    if len(PLACE) == 0:
+        PLACE.append(bd_open([_d_room, _d_read, _d_write]))
+    return PLACE[0]
+
+
+def _has(nm):
+    # is there such a table - in the place, or still a text of the cabinet
+    d = _place()
+    if d is not None and nm in d["tables"]:
+        return 1
+    if meta_of(nm, "type") == "text":
+        return 1
+    return 0
+
+
+def _fetch(nm):
+    d = _place()
+    if d is not None:
+        s = bd_load(d, nm)
+        if s is not None:
+            return s
+    return load_text(nm)
+
+
+def _store(nm, s):
+    d = _place()
+    if d is not None:
+        if bd_save(d, nm, s):
+            return 1
+    save_text(nm, s)
+    return 0
+
+
 def _keep():
-    save_text(name, table_text(TB[0]))
+    _store(name, table_text(TB[0]))
 
 
 def _try_sql(text):
@@ -119,12 +171,16 @@ def _run_sql():
     text = line
     line = ""
     db = DB[0]
+    before = []
+    for nm in db:
+        before.append(nm)
     r = _try_sql(text)
     if r is None:
         nm = _missing(sqlerr)
-        if nm != "" and meta_of(nm, "type") == "text":      # a table of the cabinet not fetched yet
+        if nm != "" and _has(nm) == 1:      # a table not fetched yet
             try:
-                db[nm] = table_from(load_text(nm))
+                db[nm] = table_from(_fetch(nm))
+                before.append(nm)
                 r = _try_sql(text)
             except ValueError as err:
                 sqlerr = "`" + nm + "` is a text, but not a table"
@@ -134,7 +190,12 @@ def _run_sql():
         return 0
     if "" not in db:                    # not inside a transaction: every table to the cabinet
         for nm in db:
-            save_text(nm, table_text(db[nm]))
+            _store(nm, table_text(db[nm]))
+        d = _place()
+        if d is not None:
+            for nm in before:           # a table that was dropped leaves the place
+                if nm != "" and nm not in db:
+                    bd_drop(d, nm)
     note = r["note"]
     if name in db:
         TB.pop()
@@ -282,14 +343,21 @@ def _open_table():
     while len(DB) > 0:
         DB.pop()
     DB.append({})
-    if meta_of(name, "type") == "text":
+    if _has(name) == 1:
         try:
-            TB.append(table_from(load_text(name)))
+            TB.append(table_from(_fetch(name)))
         except ValueError as err:
             note = "`" + name + "` is a text, but not a table"
             return 0
         DB[0][name] = TB[0]
         mode = 2
+        d = _place()
+        if d is None:
+            note = "in the cabinet: this disk has no database place"
+        elif name in d["tables"]:
+            note = "in the database's place: " + str(bd_used(d)) + " of its " + str(bd_size(d)) + " sectors are taken"
+        else:
+            note = "still a text of the cabinet: it goes to the database's place when it is written"
     else:
         mode = 1
         return 0

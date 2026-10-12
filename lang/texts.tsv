@@ -189,7 +189,9 @@ c52dc20a	apps/Base.asmo	1	yes	            4. arrows move, E changes, S sorts by 
 a976822a	apps/Base.asmo	1	yes	            5. ESC, open Base again, type  people : the table is there
 866e3fa1	apps/Base.asmo	1	yes	   (the first 
 fc52cd9b	apps/Base.asmo	1	yes	 (...) values (...)
+c295a91d	apps/Base.asmo	1	yes	 of its 
 8240be78	apps/Base.asmo	1	yes	 rows are shown)
+53d27384	apps/Base.asmo	1	yes	 sectors are taken
 6961100a	apps/Base.asmo	1	yes	 where ...   insert into 
 8c7faeb3	apps/Base.asmo	1	yes	" does not exist
 1f7c0896	apps/Base.asmo	1	yes	A add  E change  D delete  S sort  O another table  Q a line of SQL
@@ -209,9 +211,12 @@ eaae3263	apps/Base.asmo	1	yes	` was made
 edbfc2bf	apps/Base.asmo	1	yes	a space between (for example: name phone town):
 2214970d	apps/Base.asmo	1	yes	any key: back to the table
 ea235f73	apps/Base.asmo	1	yes	arrows move   ESC closes
+cfce06a2	apps/Base.asmo	1	yes	in the cabinet: this disk has no database place
+44e178d2	apps/Base.asmo	1	yes	in the database's place: 
 7a417c1f	apps/Base.asmo	1	yes	new row - 
 8f74eac5	apps/Base.asmo	1	yes	relation "
 1509a742	apps/Base.asmo	1	yes	select * from 
+60ab1183	apps/Base.asmo	1	yes	still a text of the cabinet: it goes to the database's place when it is written
 2beabec4	apps/Base.asmo	1	yes	table `
 7e45756e	apps/Base.asmo	1	yes	the table `
 ae7a4a81	apps/Bible.asmo	5	maybe	Bible
@@ -1269,7 +1274,7 @@ dfeea3ce	kernel/New.kasm	1	yes	  a battery (PNP0C0A)
 6697fe17	kernel/New.kasm	1	yes	  a lid (PNP0C0D)                          
 af715d2c	kernel/New.kasm	1	yes	  a touchpad or screen on I2C (PNP0C50)    
 32b64898	kernel/New.kasm	1	yes	  an embedded controller (PNP0C09)         
-b79b39a1	kernel/New.kasm	1	yes	 KB of the 32768 KB of the pool. backup get N brings one back.\n
+d6d62644	kernel/New.kasm	1	yes	 KB of the 16384 KB of the pool. backup get N brings one back.\n
 5d85bb53	kernel/New.kasm	1	yes	 saves are kept, in 
 2f5586f3	kernel/New.kasm	1	yes	(For this session. In maintenance mode - 'maint' - it is kept.)\n
 a599d9f0	kernel/New.kasm	1	yes	Brought back as it was saved: 

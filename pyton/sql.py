@@ -718,7 +718,7 @@ def _sq_source_add(db, p, src, rows, left, cond_at):
     out = []
     if not cond_at:                     # the first table: alone, its WHERE may be answered by an index
         base = t["rows"]
-        if _sq_is(p, "w", "join") or _sq_is(p, "w", "left") or _sq_is(p, "w", "inner"):
+        if _sq_is(p, "w", "join") or _sq_is(p, "w", "left") or _sq_is(p, "w", "inner") or _sq_is(p, "w", "cross") or _sq_is(p, "p", ","):
             src["plan"].append("Seq Scan on " + name)
         else:
             w = _sq_where(p)
@@ -732,8 +732,10 @@ def _sq_source_add(db, p, src, rows, left, cond_at):
                 both[c] = r[c]
             out.append(both)
         return out
-    _sq_need(p, "w", "on")
-    cond = _sq_or(p)
+    cond = ["v", True]                  # FROM a, b and CROSS JOIN: every row with every row
+    if cond_at == 1:
+        _sq_need(p, "w", "on")
+        cond = _sq_or(p)
     col = ""                            # ON x = this table's indexed column: the partners are looked up, not sought
     other = None
     if cond[0] == "=" and len(rows) > 0:
@@ -794,18 +796,24 @@ def _sq_select(db, p, explain):
             break
     _sq_need(p, "w", "from")
     src = {"columns": [], "plain": [], "amb": [], "out": [], "plan": []}
-    rows = _sq_source_add(db, p, src, [{}], False, False)
+    rows = _sq_source_add(db, p, src, [{}], False, 0)
     while True:
         left = False
+        how = 1
         if _sq_take(p, "w", "left"):
             left = True
             _sq_take(p, "w", "outer")
             _sq_need(p, "w", "join")
         elif _sq_take(p, "w", "inner"):
             _sq_need(p, "w", "join")
+        elif _sq_take(p, "p", ","):
+            how = 2
+        elif _sq_take(p, "w", "cross"):
+            _sq_need(p, "w", "join")
+            how = 2
         elif not _sq_take(p, "w", "join"):
             break
-        rows = _sq_source_add(db, p, src, rows, left, True)
+        rows = _sq_source_add(db, p, src, rows, left, how)
     cond = _sq_where(p)
     if "where" in src:
         cond = src["where"]

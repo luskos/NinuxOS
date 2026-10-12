@@ -1,0 +1,26 @@
+# q_v3_baseplace2.txt - v3.1.65: after a new start the tables are found in the database's place
+qemu -smp 2 -m 2G -cpu max
+waitlog [chain] the system started 90
+wait 6
+moveto 352 420
+click
+wait 6
+text people
+enter
+wait 2
+snap p2_01_found
+key q
+text select people.name, pets.name from people, pets where people.age > 40
+enter
+wait 2
+snap p2_02_both
+key spc
+key q
+text drop table pets
+enter
+wait 2
+key q
+text select * from pets
+enter
+wait 2
+snap p2_03_dropped

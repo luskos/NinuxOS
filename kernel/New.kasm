@@ -814,6 +814,12 @@ split_service:                          ; stands for the end of the programs fun
         je near lang_service
         cmp rdi,0x17                    ; v3.1.19 (T101): a picture of the program's own
         je near picture_service
+        cmp rdi,0x18                    ; v3.1.65 (T108): the database's own place on the disk
+        je near base_service
+        cmp rdi,0x19
+        je near base_service
+        cmp rdi,0x1a
+        je near base_service
         cmp rdi,0x15                    ; v3.1.02: how big the program's window is now
         je near window_service
         cmp rdi,0x16
@@ -3271,7 +3277,10 @@ desk_says_usage:
 ;       backup            what the pool holds: a line a save, the newest last
 ;       backup get N      bring save number N back as an object of the cabinet (under its name)
 ;       backup clear      empty the pool
-; The pool: POOL_SIZE sectors, POOL_AT sectors from the start of the system (32 MB each).
+; The pool: POOL_SIZE sectors, POOL_AT sectors from the start of the system (32 MB from it; 16 MB since
+; v3.1.65 - the 16 MB after it are the database's own place, base_service below: an installed system has
+; 64 MB of the disk for itself, and both stay inside them). A pool made before, whose next save would go
+; past the new end, begins anew by itself (backup_write: "the pool is full").
 ;   its first sector: 'NXPOOL1', 0; +8 the sector the next save goes to; +16 saves ever made;
 ;                     +24 its size in sectors; +32 how many times it was full and began anew
 ;   a save: a sector 'NXBK', +4 its data sectors, +8 its size in bytes, +16 the name (16),
@@ -3279,7 +3288,81 @@ desk_says_usage:
 ; When the pool is full the next save goes to its start again: the oldest are written over.
 ; A disk too small for it (less than 64 MB) has no pool; saving works as before.
 POOL_AT   equ 65536
-POOL_SIZE equ 65536
+POOL_SIZE equ 32768
+BASE_AT   equ 98304
+BASE_SIZE equ 32768
+
+; ---- v3.1.65 (T108): the database's own place on the disk ---------------------------------------
+; The owner: "a special place on the disk is kept for it - nothing else can get in there". BASE_SIZE
+; sectors, BASE_AT sectors from the start of the system: the cabinet lies below, the backup pool ends
+; where it begins. The kernel only carries sectors and sees that a program stays inside the place; what
+; lies in it - the list of the tables, kept twice, their pieces, the order of the writes - is
+; pyton/basedisk.py. The programs function:
+;   0x18                                       -> how many sectors the place has, 0: this disk has none
+;   0x19  rsi = sector, memory, sectors (3 x 8)  read  -> the sectors, 0: not done
+;   0x1A  the same                               write
+base_service:
+        push rbx
+        push r12
+        mov r12,rdi
+        mov rbx,rsi
+        cmp byte [rel disk_writable],0x0
+        jz near base_service_none
+        cmp byte [rel d_154a9],0x0      ; (as backup_head: an ATA disk said how big it is)
+        jnz short base_service_there
+        cmp byte [rel d_154aa],0x0
+        jnz short base_service_there
+        cmp byte [rel ata_there],0x0
+        jz short base_service_there
+        mov rax,[rel table_sector]
+        add rax,BASE_AT - 481 + BASE_SIZE
+        add rax,[rel disk_base]
+        cmp rax,[rel ata_sectors]
+        ja near base_service_none
+base_service_there:
+        mov eax,BASE_SIZE
+        cmp r12,0x18
+        je near base_service_out
+        mov rdi,rbx
+        mov esi,24
+        call memory_ok
+        test eax,eax
+        jz near base_service_none
+        mov rdx,[rbx+16]                ; 1 .. BASE_SIZE sectors, all of them inside the place
+        lea rax,[rdx-1]
+        cmp rax,BASE_SIZE
+        jnc near base_service_none
+        mov rax,[rbx]
+        cmp rax,BASE_SIZE
+        jnc near base_service_none
+        add rax,rdx
+        cmp rax,BASE_SIZE
+        ja near base_service_none
+        mov rdi,[rbx+8]
+        mov rsi,rdx
+        shl rsi,0x9
+        call memory_ok
+        test eax,eax
+        jz near base_service_none
+        mov rdi,[rbx]
+        add rdi,[rel table_sector]
+        add rdi,BASE_AT - 481
+        mov rsi,[rbx+8]
+        mov rdx,[rbx+16]
+        xor ecx,ecx
+        cmp r12,0x1a
+        sete cl
+        call disk_io
+        test eax,eax
+        jz near base_service_none
+        mov rax,[rbx+16]
+base_service_out:
+        pop r12
+        pop rbx
+        retq
+base_service_none:
+        xor eax,eax
+        jmp short base_service_out
 
 backup_save:                            ; stands for the first lines of api_ob_save:
         pop rax                         ;   push rbx / push r12 / push r13 / mov rbx,rdi
@@ -3642,7 +3725,7 @@ backup_text_bytes:
 backup_text_kept:
         db ' saves are kept, in ', 0
 backup_text_of:
-        db ' KB of the 32768 KB of the pool. backup get N brings one back.', 10, 0
+        db ' KB of the 16384 KB of the pool. backup get N brings one back.', 10, 0
 backup_text_back:
         db 'Brought back as it was saved: ', 0
 backup_text_cleared:
