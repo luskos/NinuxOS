@@ -133,7 +133,11 @@ the formats and the rest we shall think of later." So these three stand before t
   pyton/many for the instructions of its execution units; (3) the chip handed a batch that runs such a function over a
   row of memory (the path Intel calls GPGPU walker), and the result compared with the processor's. The NVIDIA chip: not
   without its maker's driver. v3.1.06: the first half of step 1 - the word `chips` reads the bus and says what is
-  there; to be run on the Y520.]
+  there; to be run on the Y520.] **The owner ran it on the Y520 (v3.1.06, so the system starts there with `work_start`)**:
+  "8086:591B, Intel's, built into the processor; registers at 0xB00000000, window of memory at 0xA00000000; ninth
+  generation, Kaby Lake; memory the firmware kept: 32 MB" (typed by hand: whether the addresses have eight or nine
+  digits - below or above 4 GB - is to be asked). [So: HD Graphics 630, 24 execution units. Next: its registers mapped
+  and read (nothing written): is it awake, which engines it has; then the chip woken.]
 - [ ] **T93. Processing in memory with virtual circuits (the owner's idea)** - real PIM builds circuits into the memory
   chips beside the cells. The owner: make the circuits virtual, straight in memory: a circuit is a sketch with elements
   on it; a bank holds an array with the links of the circuit; when an element at the end of a chain has to work, a
@@ -186,6 +190,18 @@ the formats and the rest we shall think of later." So these three stand before t
   v3.1.06: measured - test/vatman/RESULTS.md. Worth making, in this order: a checked circuit turned into machine
   code (13 times); rows cut to the size of the caches and given to the cores (4 times); wide instructions inside
   that (up to 2.8 times). For rows far larger than the caches nothing helps: the memory is the limit.]
+  The owner then: "can we think up instructions of our own, an extension of the assembly as it were - parallel work,
+  3D, 4D ...? If triangles are not its strength, what can 3D that goes through Vatman work with?" [Claude: a kind of
+  element is an instruction of our own - the controller carries it out with the best the processor at hand has, and
+  another processor carries out the same circuit with its best. Kinds worth having: rows of fractions (add, multiply,
+  multiply-and-add); vectors of 3 and 4 and a 4 x 4 matrix over a whole row of points; compare and choose over rows
+  (masks); a row looked up in a table; a row brought down to one value (sum, least, greatest, count of bits); shifts.
+  What 3D it suits: everything that is one formula over many points or dots - the turning of all points of a body,
+  what is done to every dot of a picture (mixing, see-through, colour), distance fields and rays marched dot by dot,
+  voxels, particles, clouds of points, the owner's own wave-front rendering. A circuit worked for every dot of a
+  picture is a shader: so the circuit is also the form kernels for the graphics chip are compiled from (T92) - PyTon
+  to a circuit, the circuit to the processor's code or to the chip's. And one circuit with words in its inputs is 64
+  circuits at once (256 with wide instructions): where many of the same are wanted, that is a gain plain code has not.]
 
 
 ### A. The desk
