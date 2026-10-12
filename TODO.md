@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.1.76 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.1.77 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -404,6 +404,21 @@ the formats and the rest we shall think of later." So these three stand before t
   protocols (T55 - T60). Not begun.]
 
 
+- [ ] **T120. Many channels in the kernel (the owner, 12 October 2026; an architectural decision, for later)** - "can the
+  kernel have many channels? ... a channel for every architecture!" [Claude: the relay of v3.1.76 is its seed - a name
+  is a channel. A channel proper: a queue behind a name, the one who waits woken, rights (who may open which), more than
+  8, an end outside the machine (cable, NET). A channel for each thing that carries out code - the processor, the
+  graphics chip (T92), Vatman (T97): work is left in the channel of the one that can do it. It carries work and data;
+  it does not make code run elsewhere.]
+- [ ] **T121. A kernel for every architecture (the owner, 12 October 2026; an architectural decision, for later)** - "boot >
+  kernel[0] x86-64, kernel[1] RISC-V, kernel[2] ... with a shell made for the architecture and its assembly, then
+  desks made for it - or do we make things too hard?" [Claude: a kernel for each is right and cannot be avoided; UEFI
+  already picks the file by the processor (BOOTX64.EFI, BOOTAA64.EFI, BOOTRISCV64.EFI), so one stick starts everywhere.
+  Apart for each: the kernel, the suits, a coder in asm.py (as eu.py is for the chip). Not apart: the desk and the
+  programs - one PyTon source, a back end of py2asm for each. The cost is the kernel, 240 KB of x86 written by hand:
+  new parts in PyTon, a thin layer of assembly for each architecture. A first step when it is taken up: RISC-V in
+  QEMU. Belongs with "Every architecture" above.]
+
 ### A. The desk
 
 - [x] **T01. Stripes and tears when the desk is split in 4 or in 9** - as if lines of a refresh. [Mended in v3.0.93; the owner: "works, no stripes any more".]
@@ -781,6 +796,23 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.1.77** **The relay made whole: letter boxes, a row behind each name, rights, keys kept (T119; T120 and T121 written).**
+`chan_service` (New.kasm): **a name is a letter box**. Texts put under one name **wait in a row** and are taken in
+the order they came (v3.1.76: a new text took the old one's place). **Anyone may put; only the program of that name
+takes** - the name of the box is the name of the running program that asks (large and small letters the same),
+alone or followed by a dot and anything: "Based", "Base.7"; the system itself may take anything. That is the
+owner's "rights through the relay, no users and no passwords": who a program is, is its name in the multiplexer.
+32 places of 64 KB now; **when all are taken the oldest text gives its place**, so a box nobody empties cannot
+fill the relay. PyTon: `task_mine()` - the place this program runs in. **The database over it**: a question goes
+into the box "Based", the answer into the asker's own box ("Base.3"), which only the asker opens
+(pyton/basehere.py). **Keys pressed while a program waits for an answer are kept** (`f["keys"]`) and Base acts
+on them afterwards. *Proved in QEMU* (`q_v3_relay1.txt`): on switching to the relay Base puts a text into its own
+box and into another's and asks for both - "my box opens: 2, another's: 0"; then the same questions as before -
+3 through the relay, 1 through the cabinet, the sum right. *Not made*: the one who waits is not woken (it asks in a
+loop, giving its turn away); a program that takes another's name gets its box - names are not proved (that is
+T73 / the Sentinel's part). *Not run*: on the Y520.
+**Written for later, as the owner said ("separate architectural decisions for later")**: T120 many channels in the
+kernel - a channel for every thing that carries out code; T121 a kernel for every architecture.
 - [ ] **v3.1.76** **T119 made, both roads (the owner: "both (a) and (b) - we shall see which works better, then both may stay as an option").**
 **The relay of the kernel (b)**: a text left under a name in memory that is the system's own, taken by whoever asks
 for that name - `chan_service` in New.kasm (the programs function 0x1B put, 0x1C take / only ask), 8 texts at a
@@ -2163,7 +2195,8 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.76):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.77):
+      59. Base, R: the line says "my box opens: 2, another's: 0" - the first is a text Base took from its own box, the second one it was not let take.
       58. Base: open a table, press R (Based starts; the line says "through the relay of the kernel"), Q and a statement - the window of Based counts it. R again: through the cabinet. R again: Base itself. Say which feels faster.
       57. Base behaves as before (it now asks the library). Nothing new to see; the gain is for programs to come.
       56. Base, Q: `select now(), current_date + 30`; `create sequence tickets start 100`, `create table log (ticket integer default nextval('tickets'), day date default current_date, what text)`, `insert into log (what) values ('first') returning *`.

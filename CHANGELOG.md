@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.1.77** (12 October 2026)
+  - The relay: a letter box for every program - texts wait in a row, anyone puts, only the program of that name takes; the oldest text gives way when it is full. The database speaks over it. Keys pressed while waiting are kept.
 - **v3.1.76** (12 October 2026)
   - The relay between two running programs (relay_put / relay_has / relay_take, in the kernel) and the engine of the database as a program of its own, Based - asked through the relay or through texts of the cabinet. Base: R chooses who answers.
 - **v3.1.75** (12 October 2026)

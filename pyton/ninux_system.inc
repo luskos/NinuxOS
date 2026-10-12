@@ -908,6 +908,9 @@ ninux_shell_have:
         call [rax + 0x118]
         mov rax, [rel ninux_shell_room]
         ret
+sys_task_mine:                          ; -> the place of the multiplexer this program runs in (v3.1.77)
+        mov edi, 6
+        NINUX_API 0x118
 sys_relay_put:                          ; (a name, a text): left under that name for another program -> its length + 1; 0: not taken (v3.1.76)
         sub rsp, 24
         mov [rsp], rdi

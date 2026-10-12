@@ -52,24 +52,26 @@ def db_now():
 # works with nothing new in the kernel, and every question is two writes to the disk).
 #   f = db_far(how)             r = db_ask_far(f, text)        - for a program that asks
 #   e = db_engine_start()       db_engine(e) -> 0 nothing asked, 1 answered by the relay, 2 by the cabinet
-# While it waits a program gives its turn away with poll(): a key pressed meanwhile is not kept.
+# v3.1.77: the relay is letter boxes - anyone puts into the box "Based", only Based takes from it; the answer
+# goes into the asker's own box, "<its name>.<number>", which only the asker may open. While it waits a program
+# gives its turn away with poll(); the keys pressed meanwhile are kept in f["keys"] for the program to act on.
 
 
 def db_far(how):
     t = ticks()
-    return {"how": how, "n": 0, "id": str(t - (t // 100000) * 100000)}
+    return {"how": how, "n": 0, "id": str(t - (t // 100000) * 100000), "me": task_name(task_mine()), "keys": []}
 
 
 def db_ask_far(f, text):
     f["n"] = f["n"] + 1
     qid = f["id"] + "." + str(f["n"])
-    req = db_request(qid, db_now(), text)
-    guard = 0
     if f["how"] == 1:
-        while relay_has("dbask") != 0 and guard < 200000:      # another's question waits there still
-            poll()
-            guard = guard + 1
-        if relay_put("dbask", req) == 0:
+        qid = f["me"] + "." + str(f["n"])       # the name of the box the answer is to be put into
+        if len(qid) > 15:
+            qid = qid[len(qid) - 15:]
+    req = db_request(qid, db_now(), text)
+    if f["how"] == 1:
+        if relay_put("Based", req) == 0:
             raise ValueError("the relay did not take the question")
     else:
         save_text("dbask", req)
@@ -77,11 +79,12 @@ def db_ask_far(f, text):
     guard = 0
     seen = -1
     while ans == "" and guard < 4000000:
-        poll()
+        if poll() == 1:
+            f["keys"].append(key())
         guard = guard + 1
         if f["how"] == 1:
-            if relay_has("a" + qid) != 0:
-                ans = relay_take("a" + qid)
+            if relay_has(qid) != 0:
+                ans = relay_take(qid)
         else:
             now = cabinet_changes()
             if now != seen:
@@ -96,7 +99,7 @@ def db_ask_far(f, text):
 
 
 def db_engine_start():
-    e = {"s": db_open(), "last": "", "seen": cabinet_changes(), "relay": 0, "cab": 0, "said": "", "note": ""}
+    e = {"s": db_open(), "last": "", "seen": cabinet_changes(), "relay": 0, "cab": 0, "said": "", "note": "", "me": task_name(task_mine())}
     if meta_of("dbask", "type") == "text":      # a question left from before the start is not asked again
         q = db_parse_request(load_text("dbask"))
         if q is not None:
@@ -107,8 +110,8 @@ def db_engine_start():
 def db_engine(e):
     req = ""
     how = 0
-    if relay_has("dbask") != 0:
-        req = relay_take("dbask")
+    if relay_has(e["me"]) != 0:
+        req = relay_take(e["me"])
         how = 1
     else:
         now = cabinet_changes()
@@ -124,7 +127,8 @@ def db_engine(e):
         return 0
     if how == 2 and q[0] == e["last"]:
         return 0
-    e["last"] = q[0]
+    if how == 2:
+        e["last"] = q[0]
     r = None
     why = ""
     try:
@@ -134,8 +138,8 @@ def db_engine(e):
     ans = db_reply(q[0], r, why)
     if how == 1:
         e["relay"] = e["relay"] + 1
-        if relay_put("a" + q[0], ans) == 0:
-            relay_put("a" + q[0], db_reply(q[0], None, "the answer is too long for the relay (64 KB): ask for fewer rows"))
+        if relay_put(q[0], ans) == 0:
+            relay_put(q[0], db_reply(q[0], None, "the answer is too long for the relay (64 KB): ask for fewer rows"))
     else:
         e["cab"] = e["cab"] + 1
         save_text("dbans", ans)
@@ -146,4 +150,3 @@ def db_engine(e):
     else:
         e["note"] = r["note"]
     return how
-

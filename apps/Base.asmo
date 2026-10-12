@@ -448,7 +448,12 @@ def _who():
         spawn("based")
         task_focus(me)
     if far == 1:
-        note = "the engine Based answers, through the relay of the kernel"
+        me = task_name(task_mine())     # the relay's letter boxes: mine opens for me, another's does not
+        relay_put(me + ".try", "1")
+        relay_put("Nobody.try", "1")
+        mine = relay_has(me + ".try")
+        relay_take(me + ".try")
+        note = "Based answers, through the relay (my box opens: " + str(mine) + ", another's: " + str(relay_has("Nobody.try")) + ")"
     else:
         note = "the engine Based answers, through two texts of the cabinet"
     return far
@@ -634,6 +639,15 @@ def open(sw, sh):
                     break
             else:
                 _press(k)
+                while len(FAR) > 0 and len(FAR[0]["keys"]) > 0:        # the keys pressed while an answer was waited for
+                    held = []
+                    for one in FAR[0]["keys"]:
+                        held.append(one)
+                    while len(FAR[0]["keys"]) > 0:
+                        FAR[0]["keys"].pop()
+                    for one in held:
+                        if one != 27:
+                            _press(one)
         elif e == 2:
             mx = mouse_x()
             my = mouse_y()

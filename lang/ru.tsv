@@ -195,10 +195,12 @@ c295a91d	 of its
 53d27384	 sectors are taken	
 6961100a	 where ...   insert into 	
 4b44c73c	) values 	
+9036cd1a	, another's: 	
 6e564ec8	A add  E change  D delete  S sort  O other table  Q SQL  R who answers	
 077fe9c5	Base	
 a86656fa	Base answers the lines of SQL itself	
 d7e9916f	Base keeps tables in the place of the disk that is the database's own.	
+8beed388	Based answers, through the relay (my box opens: 	
 505037f8	ERROR: `	
 edf1fd2b	Enter: carry it out   ESC: back	
 1fe280eb	Enter: go on   ESC closes	
@@ -224,7 +226,6 @@ cfce06a2	in the cabinet: this disk has no database place
 1509a742	select * from 	
 60ab1183	still a text of the cabinet: it goes to the database's place when it is written	
 2beabec4	table `	
-741bb4fc	the engine Based answers, through the relay of the kernel	
 f16a1876	the engine Based answers, through two texts of the cabinet	
 7e45756e	the table `	
 9560b20b	(nothing asked yet)	

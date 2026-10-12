@@ -3308,13 +3308,17 @@ BASE_SIZE equ 32768
 ; ---- v3.1.76 (T119): the relay between two running programs --------------------------------------
 ; The directive: "between two programs stands a relay". A socket of another object takes two numbers
 ; and runs on the caller's memory; this is the other thing - a text left under a name in memory that is
-; the system's own, and taken from there by whoever asks for that name. CHAN_SLOTS texts at a time, each
-; of CHAN_SIZE bytes at most; the room is taken once, the first time it is asked for. The programs
-; function:   0x1B  rsi = the name, the text                 put   -> its length + 1; 0: no room, too long
-;             0x1C  rsi = the name, memory, its size         take  -> its length + 1; 0: nothing under that name
-;                   (size 0: only asked - the text stays where it is)
-; A slot: the name (16 bytes, the first 0: free), the length (8), the text.
-CHAN_SLOTS equ 8
+; the system's own, and taken from there by whoever may. The programs function:
+;       0x1B  rsi = the name, the text                 put   -> its length + 1; 0: too long
+;       0x1C  rsi = the name, memory, its size         take  -> its length + 1; 0: nothing there, or not yours
+;             (size 0: only asked - the text stays where it is)
+; v3.1.77: a name is a letter box. Texts put under one name wait in a row and are taken in the order they
+; came (each has a number, the lowest goes first). Anyone may put; ONLY THE PROGRAM OF THAT NAME TAKES: the
+; name of the box is the name of the running program that asks (large and small letters the same), alone
+; or followed by a dot and anything - "Based", "Base.7". (The system itself may take anything.) When all
+; CHAN_SLOTS places are taken the oldest text gives its place: a box nobody empties cannot fill the relay.
+; A slot: the name (16 bytes, the first 0: free), the length (8), its number (8), the text.
+CHAN_SLOTS equ 32
 CHAN_SIZE  equ 0x10000
 chan_service:
         push rbx
@@ -3337,6 +3341,31 @@ chan_service:
         call memory_ok
         test eax,eax
         jz near chan_none
+        cmp r12,0x1c                    ; to take: is the box the asker's own?
+        jne short chan_may
+        call mux_this_task
+        test rax,rax
+        jz short chan_may
+        mov rsi,[rbx]
+        xor edx,edx
+chan_mine:
+        mov cl,[rax+rdx+0x120]
+        mov ch,[rsi+rdx]
+        test cl,cl
+        jz short chan_mine_end
+        or cx,0x2020
+        cmp cl,ch
+        jne near chan_none
+        inc edx
+        cmp edx,15
+        jb short chan_mine
+        jmp short chan_may
+chan_mine_end:
+        test ch,ch
+        jz short chan_may
+        cmp ch,'.'
+        jne near chan_none
+chan_may:
         mov rax,[rel chan_room]
         test rax,rax
         jnz short chan_have
@@ -3346,18 +3375,25 @@ chan_service:
         test rax,rax
         jz near chan_none
 chan_have:
-        mov r13,rax                     ; r9 = the slot of that name, r8 = the first free one
+        mov r13,rax                     ; r9 = the oldest text of that name, r8 = a free slot, r10 = the oldest of all
         xor r8d,r8d
         xor r9d,r9d
+        xor r10d,r10d
         mov ecx,CHAN_SLOTS
 chan_look:
         cmp byte [r13],0x0
         jne short chan_named
-        test r8,r8
-        jnz short chan_next
         mov r8,r13
         jmp short chan_next
 chan_named:
+        mov rax,[r13+24]
+        test r10,r10
+        jz short chan_oldest
+        cmp rax,[r10+24]
+        jae short chan_whose
+chan_oldest:
+        mov r10,r13
+chan_whose:
         mov rsi,[rbx]
         xor edx,edx
 chan_same:
@@ -3370,6 +3406,12 @@ chan_same:
         cmp edx,15
         jb short chan_same
 chan_found:
+        test r9,r9
+        jz short chan_first
+        mov rax,[r13+24]
+        cmp rax,[r9+24]
+        jae short chan_next
+chan_first:
         mov r9,r13
 chan_next:
         add r13,CHAN_SIZE
@@ -3377,11 +3419,10 @@ chan_next:
         jnz short chan_look
         cmp r12,0x1b
         jne short chan_take
+        mov r9,r8                       ; put: a free place - or the place of the oldest text there is
         test r9,r9
         jnz short chan_put
-        mov r9,r8
-        test r9,r9
-        jz near chan_none
+        mov r9,r10
 chan_put:
         mov rsi,[rbx]
         xor ecx,ecx
@@ -3401,15 +3442,18 @@ chan_copy:
         mov al,[rsi+rcx]
         test al,al
         jz short chan_put_done
-        mov [r9+rcx+24],al
+        mov [r9+rcx+32],al
         inc rcx
-        cmp rcx,CHAN_SIZE - 32
+        cmp rcx,CHAN_SIZE - 40
         jb short chan_copy
-        mov byte [r9],0x0               ; too long: nothing is left under that name
+        mov byte [r9],0x0               ; too long: nothing is left
         jmp short chan_none
 chan_put_done:
-        mov byte [r9+rcx+24],0x0
+        mov byte [r9+rcx+32],0x0
         mov [r9+16],rcx
+        inc qword [rel chan_seq]
+        mov rdx,[rel chan_seq]
+        mov [r9+24],rdx
         lea rax,[rcx+1]
         jmp short chan_out
 chan_take:
@@ -3426,7 +3470,7 @@ chan_take:
         mov rcx,rdx
 chan_fits:
         mov rdi,[rbx+8]
-        lea rsi,[r9+24]
+        lea rsi,[r9+32]
         cld
         rep movsb
         mov byte [rdi],0x0
@@ -3441,6 +3485,8 @@ chan_out:
         retq
         align 8, db 0
 chan_room:
+        dq 0
+chan_seq:
         dq 0
 
 base_service:
