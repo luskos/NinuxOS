@@ -1,0 +1,24 @@
+# q_v3_floors_cores.txt - v3.1.20: does the machine go out when the desk is entered with every core at work?
+qemu -smp 4 -m 2G -cpu max
+waitlog [chain] the system started 90
+wait 4
+esc
+wait 2
+type cores all
+wait 2
+type floors
+wait 1
+snap c_01
+type desk desk2
+wait 10
+moveto 352 320
+click
+wait 10
+snap c_02
+esc
+wait 2
+esc
+wait 2
+type floors
+wait 1
+snap c_03

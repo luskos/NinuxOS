@@ -1,5 +1,5 @@
 
-[ninux] NinuxOS v3.1.19 kernel started
+[ninux] NinuxOS v3.1.20 kernel started
 [ninux] relocated desktop: 10 places
 [ninux] relocated net: 105 places
 [ninux] relocated studio: 40 places
@@ -13,7 +13,7 @@
 [ninux] relocated search: 21 places
 [ninux] relocated projector: 21 places
 [ninux] relocated widgets: 26 places
-[ext] core 61968 bytes, extension 179192 bytes: SHA-256 ok
+[ext] core 61968 bytes, extension 179368 bytes: SHA-256 ok
 [pci] 6 functions on the bus
 [acpi] power-off ready (FADT + \_S5_)
 [store] boot disk found: cabinet is writable in maintenance mode
@@ -115,4 +115,30 @@ Doom closed
 [desk2] closed
 [mux] multiplexer off
 [kasm] on: k_words
-[ninux] power off
+  NinuxOS stopped: Page fault  (exception 14)
+
+  RIP 0x0000000000091D6F
+      in the kernel
+  ERR 0x0000000000000000
+  CR2 0x0000000000E00000
+  RSP 0x000000000007FFE0
+  RAX 0x0000000000E00000
+  RBX 0x0000000000011A20
+  RCX 0x000000000000000A
+  RDX 0x0000000000000009
+  RSI 0x00000000000000A0
+  RDI 0x0000000000000064
+  RBP 0x0000000000000000
+  R8  0x00000000000C0A1E
+  R9  0x0000000000000000
+  R10 0x0000000000009490
+  R11 0x0B9F26EC87B63AA8
+  R12 0x0000000000011A27
+  R13 0x00000000000117BB
+  R14 0x0000000000000000
+  R15 0x0000000000000000
+  core 0x0000000000000000   calls: 0x0000000000008939 
+   stack: 0x0000000000000000 0x0000000000000000 0x0000000000004144 0x0000000000008939 0x0000000000000000 
+
+  The details are also on the serial port (QEMU: -serial stdio).
+  Restart the computer.

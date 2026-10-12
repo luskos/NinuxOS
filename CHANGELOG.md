@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.1.21** (11 October 2026)
+  - The floors are loud until told `floors quiet`: a reach into them gives the red screen, which says where. The table of segments is counted, not fatal (the Y520 went out when the desk was entered).
 - **v3.1.20** (11 October 2026)
   - `chips ring` goes on to a batch of commands in a page of its own: a register written and read back by the chip.
 - **v3.1.19** (11 October 2026)

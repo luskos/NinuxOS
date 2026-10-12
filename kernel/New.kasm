@@ -2436,10 +2436,23 @@ floor_beat:                             ; stands for: inc qword [rel clock_ticks
         pop rcx
         mov cr3,rcx                     ; and gone again
         inc qword [rel floor_beats]
-        test eax,eax
-        jnz short floor_beat_out
-        xor edi,edi                     ; what it guards was changed: the machine goes out
+        test eax,0x2                    ; v3.1.21: the table of segments is watched and counted, no more: on the
+        jz short floor_beat_key         ; owner's machine the processor itself changes it (the machine went out
+        inc qword [rel floor_segments]  ; when the desk was entered)
+floor_beat_key:
+        test eax,0x1
+        jz short floor_beat_out
+        cmp byte [rel floor_quiet],0x0  ; the key the build is signed with was changed
+        jz short floor_beat_say
+        xor edi,edi
         jmp near api_power
+floor_beat_say:
+        lea rdi,[rel floor_says_key]
+        call api_print
+floor_beat_stop:
+        cli
+        hlt
+        jmp short floor_beat_stop
 floor_beat_out:
         retq
 
@@ -2452,28 +2465,40 @@ floor_fault:                            ; stands for: mov [rel d_14f1c],rax (rax
         sub rax,[rel floor_low]
         cmp rax,0x600000
         jnc short floor_fault_out
-        xor edi,edi                     ; somebody came down: the machine goes out
+        inc qword [rel floor_reached]
+        cmp byte [rel floor_quiet],0x0  ; v3.1.21: until it is told to be quiet the system says what happened -
+        jz short floor_fault_out        ; the ordinary red screen, whose CR2 lies in the floors (`floors` says where)
+        xor edi,edi                     ; quiet: somebody came down, the machine goes out
         jmp near api_power
 floor_fault_out:
         retq
+floor_says_key:
+        db 10, 'THE CELLAR: the key the system is signed with was changed in memory. The machine is stopped.', 10, 0
 
 ; The cellar's code: copied into the cellar, run only there. rdi = the cellar, esi = 0: take the
-; sums, 1: compare them -> eax = 1 as it was, 0 changed. It names the kernel's things by their
-; addresses (it does not lie where it was assembled).
+; sums, 1: compare them -> eax = which have changed: 1 the key, 2 the table of segments (its new
+; sum is kept, so every change is said once). It names the kernel's things by their addresses
+; (it does not lie where it was assembled).
 floor_code:
         push rbx
         push r12
         push r13
+        push r14
         mov r12,rdi
         mov r13d,esi
+        xor r14d,r14d
         mov ebx,build_public_key
         mov ecx,32
         call floor_code_sum
-        mov rdx,rax
-        lea rdi,[r12+0x4000]
-        call floor_code_keep
-        test eax,eax
-        jz short floor_code_out
+        test r13d,r13d
+        jnz short floor_code_key
+        mov [r12+0x4000],rax
+        jmp short floor_code_segments
+floor_code_key:
+        cmp [r12+0x4000],rax
+        je short floor_code_segments
+        or r14d,0x1
+floor_code_segments:
         sub rsp,16
         sgdt [rsp]
         movzx ecx,word [rsp]
@@ -2481,10 +2506,16 @@ floor_code:
         mov rbx,[rsp+2]
         add rsp,16
         call floor_code_sum
-        mov rdx,rax
-        lea rdi,[r12+0x4008]
-        call floor_code_keep
+        test r13d,r13d
+        jz short floor_code_segments_keep
+        cmp [r12+0x4008],rax
+        je short floor_code_out
+        or r14d,0x2
+floor_code_segments_keep:
+        mov [r12+0x4008],rax
 floor_code_out:
+        mov eax,r14d
+        pop r14
         pop r13
         pop r12
         pop rbx
@@ -2499,18 +2530,6 @@ floor_code_sum_next:
         inc rbx
         dec ecx
         jnz short floor_code_sum_next
-        retq
-floor_code_keep:                        ; rdx = a sum, rdi = its place in the cellar: kept (r13 = 0) or compared -> eax
-        mov eax,0x1
-        test r13d,r13d
-        jnz short floor_code_compare
-        mov [rdi],rdx
-        retq
-floor_code_compare:
-        cmp [rdi],rdx
-        je short floor_code_same
-        xor eax,eax
-floor_code_same:
         retq
 floor_code_end:
 
@@ -2530,6 +2549,12 @@ floor_cellar:
         dq 0
 floor_beats:
         dq 0
+floor_segments:
+        dq 0                            ; how many times the table of segments was found changed
+floor_reached:
+        dq 0
+floor_quiet:
+        db 0                            ; 0: say what happened (the red screen); 1: the machine goes out
 floor_on:
         db 0
 floors_word:

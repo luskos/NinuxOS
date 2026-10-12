@@ -1,0 +1,10 @@
+# q_v3_floors_quiet.txt - v3.1.21 (T95): quiet: going down puts the machine out
+qemu -smp 2 -m 2G -cpu max
+waitlog [chain] the system started 90
+wait 4
+esc
+wait 2
+type floors quiet
+type floors test
+wait 6
+snap q_never

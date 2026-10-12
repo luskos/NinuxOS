@@ -2221,6 +2221,16 @@ entry_04:                               ; r12 = what follows the word
 floors_have:
         mov al,[r12]
         or al,0x20
+        cmp al,'q'
+        jne short floors_not_quiet
+        mov byte [rel floor_quiet],0x1
+        jmp short floors_say
+floors_not_quiet:
+        cmp al,'l'
+        jne short floors_not_loud
+        mov byte [rel floor_quiet],0x0
+        jmp short floors_say
+floors_not_loud:
         cmp al,'t'
         jne short floors_say
         lea rdi,[rel floors_says_test]
@@ -2239,6 +2249,27 @@ floors_say:
         call print_number
         lea rdi,[rel floors_says_2]
         call api_print
+        mov rdi,[rel floor_segments]
+        call print_number
+        lea rdi,[rel floors_says_3]
+        call api_print
+        cmp byte [rel floor_quiet],0x0
+        jnz short floors_say_quiet
+        lea rdi,[rel floors_says_loud]
+        call api_print
+        mov rdi,[rel floor_low]
+        call print_hex
+        lea rdi,[rel floors_says_to]
+        call api_print
+        mov rdi,[rel floor_low]
+        add rdi,0x600000
+        call print_hex
+        lea rdi,[rel floors_says_loud_2]
+        call api_print
+        jmp near L_0b044
+floors_say_quiet:
+        lea rdi,[rel floors_says_quiet]
+        call api_print
         jmp near L_0b044
 floors_says_none:
         db 'floors: the cellar was not made at the start (no 8 MB of memory under 4 GB in one piece).', 10, 0
@@ -2248,9 +2279,22 @@ floors_says_1:
         db 'Floor 1 and up: the kernel, its suits, the programs.', 10
         db 'The lift goes up only: the cellar has looked at what it guards ', 0
 floors_says_2:
-        db ' times since the start (about once a second) and found it as it was.', 10
-        db 'A reach into floor 0 or the cellar from anywhere puts the machine out. `floors test` does it.', 10, 0
+        db ' times since the start (about once a second).', 10
+        db 'The key the system is signed with: as it was. The processor', 39, 's table of segments: found changed ', 0
+floors_says_3:
+        db ' times (watched, not acted on).', 10, 0
+floors_says_loud:
+        db 'LOUD (while the floors are being made): a reach into floor 0 or the cellar gives the red screen, and its CR2', 10
+        db 'lies between ', 0
+floors_says_to:
+        db ' and ', 0
+floors_says_loud_2:
+        db '. `floors quiet`: from then on the machine goes out instead, saying nothing.', 10
+        db '`floors test` reaches into the cellar.', 10, 0
+floors_says_quiet:
+        db 'QUIET: a reach into floor 0 or the cellar puts the machine out, saying nothing. `floors loud` says again.', 10
+        db '`floors test` reaches into the cellar.', 10, 0
 floors_says_test:
-        db 'Going down to the cellar in one second. The machine must go out, saying nothing.', 10, 0
+        db 'Going down to the cellar in one second.', 10, 0
 floors_says_wrong:
         db 'THE CELLAR WAS REACHED AND THE MACHINE STILL RUNS - the floors do not hold.', 10, 0

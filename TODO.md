@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.1.20 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.1.21 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -273,6 +273,26 @@ the formats and the rest we shall think of later." So these three stand before t
   what bytes to send - plain text first, then pages in a language most printers take (PCL or PostScript; or a picture
   of the page for those that take only pictures). The program: choose a printer, see its state, print an object - a
   text, a page, a picture.]
+
+- [ ] **T104. Two programs joined in one window (the owner, 12 October 2026)** - "I dreamt of this when I made trading
+  bots: on Android the screen can be parted in two and two applications share it, and you slide how much each takes.
+  The same way a joint window: two applications in one window with a divider in the middle. The user works in one,
+  which talks to the other and hands it data, without Alt + Tab - say the second is a console program: the console
+  simply stands open below; we can use the console we wrote for the desk. And the two can talk through a channel
+  straight through the joint window - if that is no risk for security." [Claude: it fits the multiplexer - a joined
+  window is one frame with two surfaces and a divider that is dragged; each program keeps its own memory and its own
+  turn. The channel: yes, and it need be no risk if it is made as everything between objects is here - a relay: each
+  side hands over messages (bytes with a length), neither sees the other's memory, the system carries them and may
+  look at them; a program gets a channel only to the one it is joined with, and only because the person joined them.
+  What it must not be: shared memory, or one program driving the other's keys. First step: the frame and the divider
+  for any two programs; then `join_send` / `join_take` for PyTon; then the console as the lower half.]
+- [ ] **T105. Vatman on the SSD (the owner, 12 October 2026)** - "the SSD is almost RAM ... is there a way to put Vatman
+  there too?" [Claude: a row can lie on the disk as well as in memory - a circuit's row element then names sectors,
+  and the controller brings a piece of the row into memory, works it and writes it back, piece after piece: rows far
+  larger than the memory there is. What it is not: fast as memory - a good SSD gives 0.5 to 3 GB a second, memory gave
+  4 to 37 in our own measure, and every write wears the disk. Where it earns its keep: sums, searches and filters over
+  whole stores of data that never fit in memory; and the conductor's rules can hold there too (banks on the disk).
+  Wants a driver for NVMe first - the Y520's SSD may be one; the system reads SATA.]
 
 
 ### A. The desk
@@ -652,6 +672,22 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.1.21** **The machine went out when the desk was entered (the owner, on the Y520, v3.1.20) - the floors say why from now
+on, and the table of segments is no longer acted on (T95).** The owner: "3.1.20 has a bug: when it goes into the desk,
+Desk2, the machine goes out; `floors test` passes." It could not be made to happen in QEMU (2 and 4 cores, `cores
+all`, Doom started): it is the Y520's own. Two things could do it, and v3.1.20 could not say which, because going out
+silently says nothing - also to us: (a) the cellar found the processor's table of segments changed - on a real
+processor a mark in that table changes when a core first takes up work in another ring, and on the Y520 four cores do;
+(b) something of the desk reaches into the 6 MB of the floors - memory it should not touch, which nobody noticed
+before. **Now**: (a) the table of segments is watched and counted, not acted on (`floors` says how many times it was
+found changed); only the key the system is signed with is fatal. (b) The floors are **loud** while they are being
+made: a reach into them gives the ordinary red screen - its CR2 and RIP say where and who - and `floors` says between
+which addresses the floors lie, to hold against it. **`floors quiet`** makes the machine go out silently instead, as
+the owner wants it in the end; `floors loud` says again. Seen in QEMU: loud, `floors test` gives the red screen with
+CR2 in the cellar; quiet, the machine goes out. *To be seen on the Y520*: whether the desk is entered now; what
+`floors` says of the table of segments; and, if a red screen comes, its picture.
+**Two ideas of the owner written down** (section P): T104, two programs joined in one window with a channel between
+them; T105, Vatman on the SSD.
 - [ ] **v3.1.20** **`chips ring`, the second step: a batch of commands (T92).** After the first command is carried out the word now
 goes on: commands of ours lie in a page of their own, and the ring holds only "go and carry out what lies there"
 (MI_BATCH_BUFFER_START). The batch puts a number into a register of the engine (its first general one, 0x2600), has
@@ -1069,7 +1105,11 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.20):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.21):
+      13. *The floors on the Y520 (v3.1.21)*: (a) is the desk entered now, and do programs run? (b) `floors` after a minute
+on the desk: how many times was the table of segments found changed, and between which two addresses do the floors
+lie; (c) if a red screen comes at any time: photograph it - CR2 and RIP are what is wanted; (d) `floors test` gives a
+red screen now (loud); after `floors quiet` it puts the machine out.
       12. *`chips ring` on the Y520 (v3.1.20)*: as before up to "THE CHIP CARRIED OUT A COMMAND OF OURS"; then the new lines -
 wanted: the register 0x56415421, the mark 0x444F4E45, and "THE CHIP CARRIED OUT A BATCH OF OURS". Photograph it.
       11. *Doom through its own picture (v3.1.19)*: the icon Doom - the first room, finer than before (320 x 200); every
