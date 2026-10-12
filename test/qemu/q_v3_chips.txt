@@ -1,4 +1,5 @@
-# q_v3_chips.txt - v3.1.29: the suit k_words with `chips xor` in it loads; the word is there (no Intel chip in QEMU)
+# q_v3_chips.txt - v3.1.39: the wardrobe - k_chips and k_rays in one place, each put on when its word is typed
+# (no Intel chip in QEMU: the words only say what chip there is; the serial log says which suit was put on)
 qemu -smp 2 -m 2G
 waitlog [chain] the system started 90
 wait 4
@@ -7,13 +8,15 @@ wait 2
 type cls
 type chips
 wait 2
-snap c_01_chips
-type cls
+type chips picture
+wait 2
+type chips circuit
+wait 2
 type chips picture
 wait 2
 type floors
-wait 3
-snap c_02_memory
+wait 2
+snap c_01_wardrobe
 type cls
 type vatman
 wait 12

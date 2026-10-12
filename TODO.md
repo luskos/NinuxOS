@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.1.38 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.1.39 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -741,6 +741,39 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.1.39** **The first acceleration, seen on the Y520: 123.2 pictures a second on the chip against the processor's 33.8. The wardrobe: suits that share a place, as the owner meant suits to be (T91). `chips picture` stops at ESC and says where its time goes.**
+**The owner on v3.1.38**: "it goes well ... it spins very fast and very cool! super! `chips picture` ... 123.2
+pictures a second, 616 pictures in all"; "the trouble is there is no way to stop it, and not all it shows is seen".
+(`shapes` with the processor's four cores gave 33.8 a second on the same machine: the chip is some 3.6 times
+faster at the same picture - and g0.6, the thread's line, holds, since the picture is whole.)
+**The owner on suits**, when Claude spoke of loading the next large kernel from an object: "no such things - that
+is what suits are for. If the suit is tight, say what the architectural problem with suits is ... my idea was that
+the kernel, if it has something to do, puts on a suit that has that function and does it, and so changes suits,
+but itself stays small, like a pilot. Why are the suits tight now? Where is the problem?" **The answer**: three
+things, none of them his design. (1) A suit is assembled for one address, and all the addresses lie below 640 KB,
+between the kernel's own parts (the core from 0x7E00, the extension from 0x50000): two strips, 0x30000 - 0x3F000
+and 0x80000 - 0x9E000, some 180 KB for all suits together. (2) A suit, once on, was never taken off - so every
+suit had to have a place of its own for good, and the places ran out. (3) The kernel's list of suits had eight
+entries and no room for a ninth. So it was not "a pilot changing suits" but eight jackets worn one over another.
+**Made, the owner's way - the wardrobe** (kernel/New.kasm, `suit_wear`): a place may have many suits; the one a
+word wants is put on over the one that was there (found in the cabinet, its signature checked, copied in - as
+suit_load does), and the other is marked off. A suit of the wardrobe keeps nothing between two words and is not
+what an interrupt runs: the chip's words are so; USB, the net and sound are not and keep their places. The
+wardrobe is a list of its own in New.kasm (a name, a place, how big, a byte "on"): a new suit is one line, no
+table of the old kernel grows; the old list is back at seven. **First two in it, both at 0x96000**: `k_chips`
+(the steps: wake, ring, kernel, memory, xor, time, circuit, sixteen, units - 20020 bytes) and **`k_rays`** (`chips
+picture` - 23247 bytes; kernel/suits/Rays.kasm is two lines: Chips.kasm read with RAYS said, so the finding of the
+chip and the road to its ring are one text; the earlier steps' own routines still lie in k_rays unused - to be
+cut). The kernel looks at the word after `chips`: `picture` wears k_rays, all else k_chips. What is left of the
+problem: the strips are still below 640 KB (a place above 1 MB wants the kernel to keep that memory from being
+given out), and the suits that serve devices still stay on. **`chips picture`, the patch**: the screen is cleared
+first, so what it says stands above the picture; it runs 20 seconds or until ESC; it says the pictures, the
+seconds, pictures a second, and of a picture's time how much is setting up (the centres, the marks, the ring), how
+much the chip, how much the copy to the screen - which says where to press next. *Seen in QEMU*: `chips`, `chips
+picture`, `chips circuit`, `chips picture` - the log says k_chips, k_rays, k_chips, k_rays put on in turn; `floors`
+and `vatman` after them as before. The build: 9 suits signed, both assemblers the same bytes. *Not tried*: on the
+Y520 - the wardrobe there, ESC, the three times. **Next**: the chip writes straight into the screen's memory,
+the whole screen, no copy by the processor.
 - [ ] **v3.1.38** **Seen on the Y520: fractions, the root, comparing, choosing and a loop all right on the units. `chips picture`: the rays of `shapes` on the chip - the first work it is to do faster than the processor (T92; the owner: acceleration first).**
 **The owner's photograph of v3.1.37**: `chips units` - all eleven lines "right": a number sixteen wide; 1.5 * 2.5 +
 0.25; the root of 9; 1 / 4; 7 made a fraction; 3.7 made the number 3; the lesser and the greater; compare and
@@ -1477,7 +1510,10 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.38):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.39):
+      31. *On the Y520 (v3.1.39)*: `chips circuit`, then `chips picture` (it runs 20 seconds - press ESC after a few), then `chips
+circuit` again: the two suits must change places without a complaint. Photograph what `chips picture` says above
+the picture: pictures a second and the three times (setting up, the chip, the copy).
       30. *`chips picture` on the Y520 (v3.1.38)*: the three spheres should move in the middle of the screen for 5 seconds, as
 with `shapes`; then photograph the line it says (pictures a second). Then `shapes`, and its line too - the two side
 by side are the measure. If the picture is wrong or it says a picture was not finished: photograph that.

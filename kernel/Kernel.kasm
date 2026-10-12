@@ -43775,7 +43775,7 @@ L_6dfb1:
 %ifdef PLAIN_KERNEL
         cmp ebx,0x4
 %else
-        cmp ebx,0x8                     ; v3.0.68: six suits (k_tuner and k_puffer came in v3.0.63); v3.1.07: seven (k_words); v3.1.34: eight (k_chips)
+        cmp ebx,0x7                     ; v3.0.68: six suits (k_tuner and k_puffer came in v3.0.63); v3.1.07: seven (k_words). The chip's suits: the wardrobe (v3.1.39, New.kasm)
 %endif
         jnc short L_6dff6
         lea rdi,[rel d_6e15b]
@@ -43807,7 +43807,7 @@ d_6dff8:
         dq suit_name_tuner              ; v3.0.63: suit 4, k_tuner
         dq suit_name_puffer             ; suit 5, k_puffer
         dq suit_name_words              ; v3.1.07: suit 6, k_words
-        dq suit_name_chips              ; v3.1.34: suit 7, k_chips - in the eight bytes that were padding here
+        times 8 db 0                    ; v3.1.17: padding - what follows must lie a multiple of 16 bytes from where it lay in v2.9.59
 %endif
 
 d_6e018:
@@ -43817,7 +43817,7 @@ d_6e018:
         dq 0x38000                      ; where k_tuner stands: in the upper part of the room k_tools had
         dq 0x3c800                      ; and k_puffer after it
         dq 0x8e000                      ; k_words: the second half of the room kept for k_net
-        dq 0x96000                      ; k_chips: right after it (the Y520 says memory is free up to 0x9E800)
+        times 8 db 0                    ; v3.1.17: padding - what follows must lie a multiple of 16 bytes from where it lay in v2.9.59
 %endif
 
 d_6e038:
@@ -43832,7 +43832,7 @@ d_6e038:
         dq 0x4800                       ; and how big it may be
         dq 0x2800
         dq 0x8000                       ; k_words
-        dq 0x8000                       ; k_chips: up to 0x9E000 (v3.1.38; the Y520 keeps memory free to 0x9E800)
+        times 8 db 0                    ; v3.1.17: padding - what follows must lie a multiple of 16 bytes from where it lay in v2.9.59
 %endif
 
 d_6e058:

@@ -1,0 +1,6 @@
+; Rays.kasm - the kernel suit k_rays: `chips picture`, the rays of `shapes` on the execution units (T92).
+; It is Chips.kasm read with RAYS said: the same finding of the chip, the same road to its ring - and the
+; picture's kernel in the place of the kernels of the earlier steps. k_rays and k_chips stand in one place
+; (0x96000): the kernel wears the one the word wants (the wardrobe, v3.1.39).
+%define RAYS
+%include "Chips.kasm"

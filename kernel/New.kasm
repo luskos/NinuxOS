@@ -2152,8 +2152,14 @@ lang_table:
 ; ---- v3.1.06: `chips` - the graphics chips of this machine (T92, the first step) --------------------
 ; (`gpu` is an older word of the kernel: the screen of a machine inside a machine.) The word itself is in a suit of its own since v3.1.34, k_chips (entry 0); here the suit is put on.
 chips_command:
-        mov edi,0x7
-        call suit_load
+        mov al,[r12]                    ; v3.1.39: `chips picture` is in the suit k_rays, all else in k_chips -
+        or al,0x20                      ; two suits for one place: the kernel wears the one the word wants
+        lea rdi,[rel wear_rays]
+        cmp al,'p'
+        je short chips_command_wear
+        lea rdi,[rel wear_chips]
+chips_command_wear:
+        call suit_wear
         test eax,eax
         jz short chips_command_no
         jmp qword near [abs 0x96020]
@@ -2164,6 +2170,100 @@ chips_word:
         db 'chips', 0
 suit_name_chips:
         db 'k_chips', 0
+suit_name_rays:
+        db 'k_rays', 0
+
+; ---- v3.1.39: the wardrobe - suits that share a place (the owner's design, said again on 12 October 2026) ----
+; "The kernel, when it has something to do, puts on the suit that has that function, does it, and so changes
+; suits - but itself stays small, like a pilot." Until now a suit, once on, stayed on, and every suit had a
+; place of its own for good - so the places, all below 640 KB between the kernel's own parts, ran out, and a
+; suit could not grow. Here a place may have many suits: the one that is wanted is put on over the one that
+; was there. A suit of the wardrobe must keep nothing between two words (the other may be worn in between)
+; and must not be what an interrupt runs - the chip's words are so; USB, the net and sound are not, and keep
+; their own places (suit_load). rdi = a suit of the wardrobe (its name, its place, how big it may be, a
+; byte: on) -> eax = 1: it is on; 0: it is not in the cabinet or not ours (said).
+suit_wear:
+        push rbx
+        push r12
+        push r13
+        mov r12,rdi
+        cmp byte [r12+24],0x0
+        jnz near suit_wear_on
+        mov rdi,[r12]
+        call ob_find
+        lea r13,[rel d_6e0ba]
+        test rax,rax
+        jz near suit_wear_no
+        mov rbx,rax
+        add rbx,[rax+0x10]
+        lea r13,[rel d_6e0e1]
+        mov rcx,[r12+8]
+        cmp [rbx+0x40],rcx
+        jnz near suit_wear_no
+        mov rdx,[rbx+0x48]
+        cmp rdx,[r12+16]
+        ja near suit_wear_no
+        lea rdi,[rbx]
+        lea rsi,[rbx+0x40]
+        lea rdx,[rdx+0x20]
+        lea rcx,[rel build_public_key]
+        call ed25519_verify
+        test eax,eax
+        jz near suit_wear_no
+        lea rax,[rel wardrobe]          ; whatever stood in that place is off
+        mov rcx,[r12+8]
+suit_wear_off:
+        mov rdx,[rax]
+        test rdx,rdx
+        jz short suit_wear_put
+        cmp [rdx+8],rcx
+        jne short suit_wear_other
+        mov byte [rdx+24],0x0
+suit_wear_other:
+        add rax,0x8
+        jmp short suit_wear_off
+suit_wear_put:
+        mov rdi,[rbx+0x40]
+        lea rsi,[rbx+0x60]
+        mov rcx,[rbx+0x48]
+        cld
+        rep movsb
+        mov rax,[rbx+0x40]
+        cmp dword [rax],0x4d53414b
+        jnz short suit_wear_no
+        mov byte [r12+24],0x1
+        lea rdi,[rel d_6e0ae]
+        call api_log
+        mov rdi,[r12]
+        call api_log
+        lea rdi,[rel d_153bf]
+        call api_log
+suit_wear_on:
+        mov eax,0x1
+        jmp short suit_wear_end
+suit_wear_no:
+        mov rdi,r13
+        call api_print
+        mov rdi,[r12]
+        call api_print
+        lea rdi,[rel d_153bf]
+        call api_print
+        xor eax,eax
+suit_wear_end:
+        pop r13
+        pop r12
+        pop rbx
+        retq
+
+        align 8, db 0
+wardrobe:
+        dq wear_chips, wear_rays, 0
+wear_chips:
+        dq suit_name_chips, 0x96000, 0x8000
+        db 0, 0, 0, 0, 0, 0, 0, 0
+wear_rays:
+        dq suit_name_rays, 0x96000, 0x8000
+        db 0, 0, 0, 0, 0, 0, 0, 0
 
 ; ---- v3.1.08: `vatman` - the driver of circuits in memory, tried on this machine (T93, T96) --------
 ; The word itself is in the suit k_words (entry 2); here the suit is put on.

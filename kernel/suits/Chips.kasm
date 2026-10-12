@@ -14,7 +14,11 @@ suit_start:
 db 'KASM'
 dd 0
 dq 0x96000
+%ifdef RAYS
+db 'k_rays', 0, 0
+%else
 db 'k_chips', 0
+%endif
 dq 0
 dq entry_00
 [bits 64]
@@ -284,8 +288,10 @@ chips_registers_have:
         je near chips_kernel
         cmp byte [rel chips_asked],'m'  ; `chips memory`: the same road, a kernel that writes (v3.1.29)
         je near chips_kernel
+%ifdef RAYS
         cmp byte [rel chips_asked],'p'  ; `chips picture`: the rays of `shapes` on the units, picture after picture (v3.1.38)
         je near chips_picture
+%endif
         cmp byte [rel chips_asked],'c'  ; `chips circuit`: Vatman's adder made into the chip's code (v3.1.32)
         je near chips_kernel
         cmp byte [rel chips_asked],'t'  ; `chips time`: rows of 1 MB, 2048 threads, the time against the processor's (v3.1.31)
@@ -1219,13 +1225,14 @@ chips_t_rest:                           ; chips_i = how many are right, chips_tu
 chips_t_said:
         jmp near api_print
 
+%ifdef RAYS
 ; v3.1.38, `chips picture`: the first work the chip is to do faster than the processor - the picture of
 ; `shapes` (three spheres joined smoothly, drawn by rays), every dot reckoned on the execution units.
 ; The kernel is pyton/eu.py shapes, 392 instructions: a thread draws sixteen dots of a line; the walker
 ; starts 20 threads across and 200 down, 4000 a picture, and tells each which it is. It lies in our pages
 ; 11 and 12 (the descriptor says: 0x6000 past where kernels lie); the picture, 320 x 200 dots of 32 bits,
 ; in the 63 pages after them - to the chip a buffer it writes into, to us memory we copy to the screen.
-; Picture after picture for 5 seconds: the three centres written into nine instructions of the kernel
+; Picture after picture for 20 seconds or until ESC (v3.1.39): the three centres written into nine instructions of the kernel
 ; (their signs turned: the kernel adds); the first dot of every thread marked; the ring set up and the
 ; batch started as in `chips kernel`; then we wait until no mark is left - every thread has written -
 ; show the picture, and count it. pyton/eu_run.py carried the same kernel out on the other machine and
@@ -1311,11 +1318,17 @@ chips_p_wake:
         call api_print
         jmp near chips_p_back
 chips_p_awake:
+        call console_clear              ; v3.1.39: what it says stands above the picture, on a clean screen
+        mov qword [rel chips_w0],0x0
+        mov qword [rel chips_w1],0x0
+        mov qword [rel chips_w2],0x0
         mov qword [rel chips_frames],0x0
         mov rax,[rel clock_ticks]
-        add rax,500
+        add rax,2000
         mov [rel chips_until],rax
 chips_p_again:
+        call chips_p_clock
+        mov [rel chips_t0],rax
         mov rax,[rel chips_frames]      ; where the three centres stand at this moment
         and eax,63
         imul eax,eax,36
@@ -1372,6 +1385,11 @@ chips_p_mark:
         mov esi,0x2030
         mov edx,0x10
         call chips_put
+        call chips_p_clock              ; so long the setting up took
+        mov rcx,rax
+        sub rcx,[rel chips_t0]
+        add [rel chips_w0],rcx
+        mov [rel chips_t0],rax
         mov r10,[rel clock_ticks]       ; until every thread has written, a second at most
         add r10,100
         mov rdi,[rel chips_pages]
@@ -1391,6 +1409,11 @@ chips_p_poll_wait:
         mov [rel chips_i],rcx
         jmp near chips_p_stuck
 chips_p_drawn:
+        call chips_p_clock              ; so long the chip took
+        mov rcx,rax
+        sub rcx,[rel chips_t0]
+        add [rel chips_w1],rcx
+        mov [rel chips_t0],rax
         mov qword [rel chips_i],0x0     ; the engine at rest before it is handed the next
 chips_p_rest:
         mov esi,0x209c
@@ -1403,20 +1426,62 @@ chips_p_rest:
         jb short chips_p_rest
 chips_p_rested:
         call chips_p_show
+        call chips_p_clock              ; so long the rest and the copy to the screen took
+        mov rcx,rax
+        sub rcx,[rel chips_t0]
+        add [rel chips_w2],rcx
         inc qword [rel chips_frames]
+        cmp byte [rel d_14ef2],0x0      ; ESC stops it (a key waits only if the two places of the row of keys differ)
+        je short chips_p_no_key
+        mov ecx,[rel d_14ef8]
+        cmp ecx,[rel d_14ef4]
+        je short chips_p_no_key
+        call key_next
+        jc short chips_p_no_key
+        cmp al,0x01
+        je short chips_p_enough
+chips_p_no_key:
         mov rax,[rel clock_ticks]
         cmp rax,[rel chips_until]
         jb near chips_p_again
+chips_p_enough:
+        mov rax,[rel clock_ticks]       ; how long it ran, in hundredths of a second
+        sub rax,[rel chips_until]
+        add rax,2000
+        mov [rel chips_until],rax
         lea rdi,[rel chips_says_p_1]
         call api_print
         mov rdi,[rel chips_frames]
         call print_number
         lea rdi,[rel chips_says_p_2]
         call api_print
-        mov rax,[rel chips_frames]
-        add rax,rax
+        mov rax,[rel chips_until]
+        xor edx,edx
+        mov ecx,10
+        div rcx
+        call chips_say_tenths
+        lea rdi,[rel chips_says_p_2b]
+        call api_print
+        mov rax,[rel chips_frames]      ; pictures a second, in tenths: pictures * 1000 / hundredths
+        imul rax,rax,1000
+        xor edx,edx
+        mov rcx,[rel chips_until]
+        or rcx,0x1
+        div rcx
         call chips_say_tenths
         lea rdi,[rel chips_says_p_3]
+        call api_print
+        mov rax,[rel chips_w0]
+        call chips_p_share
+        lea rdi,[rel chips_says_p_4]
+        call api_print
+        mov rax,[rel chips_w1]
+        call chips_p_share
+        lea rdi,[rel chips_says_p_5]
+        call api_print
+        mov rax,[rel chips_w2]
+        call chips_p_share
+        lea rdi,[rel chips_says_p_6]
         call api_print
         jmp near chips_p_off
 chips_p_stuck:
@@ -1465,6 +1530,23 @@ chips_p_restore:
         mov rdi,[rel chips_taken]
         jmp near mem_free
 
+chips_p_clock:                          ; rax = the processor's clock
+        rdtsc
+        shl rdx,32
+        or rax,rdx
+        retq
+
+chips_p_share:                          ; rax = ticks in all: said for one picture, in thousands
+        xor edx,edx
+        mov rcx,[rel chips_frames]
+        or rcx,0x1
+        div rcx
+        xor edx,edx
+        mov ecx,1000
+        div rcx
+        mov rdi,rax
+        jmp near print_number
+
 chips_p_show:                           ; the picture put on the screen, every dot four dots, in the middle (as `shapes` does)
         mov rax,[rel screen_width]
         cmp rax,640
@@ -1504,6 +1586,7 @@ chips_p_show_dot:
 chips_p_show_none:
         retq
 
+%endif
 ; v3.1.37, `chips units`: what the units can reckon beyond whole numbers and gates - fractions, the root,
 ; one divided by, a number made a fraction and back, the lesser and the greater, a comparison and a choice
 ; by its flag, and a loop (an instruction that goes back while the flag says so). Each is reckoned sixteen
@@ -1737,6 +1820,12 @@ chips_n:
         dq 0
 chips_frames:
         dq 0
+chips_w0:
+        dq 0
+chips_w1:
+        dq 0
+chips_w2:
+        dq 0
 chips_until:
         dq 0
 chips_turn:
@@ -1781,6 +1870,7 @@ chips_eu:
 ; kind 9, one channel, eight places at once, no head): its first register holds eight places in the
 ; buffer, its second what to put at each. So g1 gets 0, 4 .. 28 and g2 eight times four letters.
 chips_eu_w:
+%ifndef RAYS
         dd 0x00000001, 0x2020060c, 0x00000000, 0x00000000               ; mov (1) g1.0<1>:ud, 0:ud      where: eight places
         dd 0x00000001, 0x2024060c, 0x00000000, 0x00000004
         dd 0x00000001, 0x2028060c, 0x00000000, 0x00000008
@@ -1800,8 +1890,10 @@ chips_eu_w:
         dd 0x0c600031, 0x20000240, 0x0e8d0020, 0x04026e00               ; send (8) null:uw, g1:ud - data cache 1: write, surface 0, two registers
         dd 0x00600001, 0x2fe0020c, 0x008d0000, 0x00000000               ; mov (8) g127<1>:ud, g0<8,8,1>:ud
         dd 0x07600031, 0x20001244, 0x0e8d0fe0, 0x82000010               ; send (8) null:uw, g127:uw - thread spawner, done; end of thread
+%endif
 chips_eu_w_end:
 chips_eu_x:                             ; the kernel of `chips xor`, 18 instructions, as pyton/eu.py gives it:
+%ifndef RAYS
         dd 0x00000001, 0x2020060c, 0x00000000, 0x00000000
         dd 0x00000001, 0x2024060c, 0x00000000, 0x00000004
         dd 0x00000001, 0x2028060c, 0x00000000, 0x00000008
@@ -1820,6 +1912,7 @@ chips_eu_x:                             ; the kernel of `chips xor`, 18 instruct
         dd 0x0c600031, 0x20000240, 0x0e8d00e0, 0x04026e00
         dd 0x00600001, 0x2fe0020c, 0x008d0000, 0x00000000
         dd 0x07600031, 0x20001244, 0x0e8d0fe0, 0x82000010
+%endif
 chips_eu_x_end:
 chips_says_x:
         db '  Two rows of 1024 numbers XORed into a third by the execution units (128 threads, 8 numbers each). Right: ', 0
@@ -1834,6 +1927,7 @@ chips_says_x_yes:
 chips_says_x_no:
         db '  the third row is not the first XOR the second everywhere: see how many are right.', 10, 0
 chips_eu_t:                             ; the kernel of `chips time`, 123 instructions, as pyton/eu.py time gives it:
+%ifndef RAYS
         dd 0x00000001, 0x2020060c, 0x00000000, 0x00000000
         dd 0x00000001, 0x2024060c, 0x00000000, 0x00000004
         dd 0x00000001, 0x2028060c, 0x00000000, 0x00000008
@@ -1957,6 +2051,7 @@ chips_eu_t:                             ; the kernel of `chips time`, 123 instru
         dd 0x0c600031, 0x20000240, 0x0e8d00e0, 0x04026e00
         dd 0x00600001, 0x2fe0020c, 0x008d0000, 0x00000000
         dd 0x07600031, 0x20001244, 0x0e8d0fe0, 0x82000010
+%endif
 chips_eu_t_end:
 chips_says_t:
         db '  Rows of 1 MB: the third = the first XOR the second, by the execution units (2048 threads, 512 bytes each, up to 64 at once). Right: ', 0
@@ -1973,6 +2068,7 @@ chips_says_t_yes:
 chips_says_t_no:
         db '  the row did not come right in three seconds: see how many numbers are.', 10, 0
 chips_eu_c:                             ; the kernel of `chips circuit`, 147 instructions, as pyton/eu.py circuit gives it:
+%ifndef RAYS
         dd 0x00000001, 0x2020060c, 0x00000000, 0x00000000
         dd 0x00000001, 0x2024060c, 0x00000000, 0x00000004
         dd 0x00000001, 0x2028060c, 0x00000000, 0x00000008
@@ -2120,6 +2216,7 @@ chips_eu_c:                             ; the kernel of `chips circuit`, 147 ins
         dd 0x0c600031, 0x20000240, 0x0e8d00e0, 0x04026e00
         dd 0x00600001, 0x2fe0020c, 0x008d0000, 0x00000000
         dd 0x07600031, 0x20001244, 0x0e8d0fe0, 0x82000010
+%endif
 chips_eu_c_end:
 chips_says_c:
         db '  Vatman', 39, 's adder (five gates: the sum and the carry of three rows of 1 MB) made into the chip', 39, 's code from the circuit;', 10
@@ -2129,6 +2226,7 @@ chips_says_c_8:
 chips_says_c_16:
         db '  4096 threads, 256 bytes each, up to 168 at once, SIXTEEN numbers at a time (with eight: 4673 thousand ticks). Right: ', 0
 chips_eu_s:                             ; the kernel of `chips sixteen`, 87 instructions, as pyton/eu.py sixteen gives it:
+%ifndef RAYS
         dd 0x00000001, 0x2020060c, 0x00000000, 0x00000000
         dd 0x00000001, 0x2024060c, 0x00000000, 0x00000004
         dd 0x00000001, 0x2028060c, 0x00000000, 0x00000008
@@ -2216,10 +2314,12 @@ chips_eu_s:                             ; the kernel of `chips sixteen`, 87 inst
         dd 0x0c800031, 0x20000240, 0x0e8d00e0, 0x08025e00
         dd 0x00600001, 0x2fe0020c, 0x008d0000, 0x00000000
         dd 0x07600031, 0x20001244, 0x0e8d0fe0, 0x82000010
+%endif
 chips_eu_s_end:
 chips_says_c_yes:
         db '  THE CIRCUIT RAN ON THE EXECUTION UNITS AND GAVE WHAT THE PROCESSOR GIVES.', 10, 0
 chips_eu_u:                             ; the kernel of `chips units`, 76 instructions, as pyton/eu.py try gives it:
+%ifndef RAYS
         dd 0x00000001, 0x2020060c, 0x00000000, 0x00000000
         dd 0x00000001, 0x2024060c, 0x00000000, 0x00000004
         dd 0x00000001, 0x2028060c, 0x00000000, 0x00000008
@@ -2296,6 +2396,7 @@ chips_eu_u:                             ; the kernel of `chips units`, 76 instru
         dd 0x0c800031, 0x20000240, 0x0e8d00e0, 0x08025e00
         dd 0x00600001, 0x2fe0020c, 0x008d0000, 0x00000000
         dd 0x07600031, 0x20001244, 0x0e8d0fe0, 0x82000010
+%endif
 chips_eu_u_end:
 chips_u_want:
         dd 0x11111111
@@ -2340,12 +2441,21 @@ chips_says_u_right:
         db ' - right', 10, 0
 chips_says_u_bad:
         db ' - NOT RIGHT', 10, 0
+%ifdef RAYS
 chips_says_p_1:
         db 'chips picture: the three spheres drawn by rays ON THE EXECUTION UNITS - ', 0
 chips_says_p_2:
-        db ' pictures of 320 x 200 dots in 5 seconds (', 0
+        db ' pictures of 320 x 200 dots in ', 0
+chips_says_p_2b:
+        db ' seconds: ', 0
 chips_says_p_3:
-        db ' a second),', 10, 'sixteen dots a thread, 4000 threads a picture. (`shapes` draws the same with the processor: set the two side by side.)', 10, 0
+        db ' a second (20 seconds, or until ESC).', 10, 'Of a picture', 39, 's time, in thousands of ticks of the processor', 39, 's clock: setting up ', 0
+chips_says_p_4:
+        db ', the chip ', 0
+chips_says_p_5:
+        db ', the copy to the screen ', 0
+chips_says_p_6:
+        db '.', 10, '(`shapes` draws the same with the processor.)', 10, 0
 chips_says_p_stuck:
         db 'chips picture: a picture was not finished in a second. Pictures done before it: ', 0
 chips_says_p_stuck_2:
@@ -2811,6 +2921,7 @@ chips_eu_p:                             ; the kernel of `chips picture`, 392 ins
         dd 0x00600001, 0x2fe0020c, 0x008d0000, 0x00000000
         dd 0x07600031, 0x20001244, 0x0e8d0fe0, 0x82000010
 chips_eu_p_end:
+%endif
 chips_m_want:
         db 'The units of the chip wrote this'
 chips_says_m_stands:
