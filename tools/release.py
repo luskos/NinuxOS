@@ -7,6 +7,7 @@ import re
 import subprocess
 import sys
 import zipfile
+from datetime import date
 
 n = {}
 exec(open(sys.argv[1], encoding='utf-8').read(), n)
@@ -37,7 +38,7 @@ if n.get('TRY'):
 patch('TODO.md', pairs)
 for f, more in n.get('PATCHES', []):
     patch(f, more)
-patch('CHANGELOG.md', [('- **v%s** (' % OLD, '- **v%s** (11 October 2026)\n  - %s\n- **v%s** (' % (NEW, n['CHANGE'].strip(), OLD))])
+patch('CHANGELOG.md', [('- **v%s** (' % OLD, '- **v%s** (%s)\n  - %s\n- **v%s** (' % (NEW, date.today().strftime('%d %B %Y').lstrip('0'), n['CHANGE'].strip(), OLD))])
 open('VERSION', 'w', newline='\n').write(NEW + '\n')
 patch('docs/OPISANIE.md', [('Описание на системата към v' + OLD, 'Описание на системата към v' + NEW)])
 patch('docs/NinuxOS_Architecture.tex', [('as of v%s.' % OLD, 'as of v%s.' % NEW), ('project version ' + OLD, 'project version ' + NEW)])

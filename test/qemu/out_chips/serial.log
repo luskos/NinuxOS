@@ -1,5 +1,5 @@
 
-[ninux] NinuxOS v3.1.32 kernel started
+[ninux] NinuxOS v3.1.33 kernel started
 [ninux] relocated desktop: 10 places
 [ninux] relocated net: 105 places
 [ninux] relocated studio: 40 places
@@ -29,7 +29,7 @@
 [smp] 2 of 2 cores running
 [ninux] video 1024x768
 [ninux] memory: 2037 MB usable
-[ninux] cabinet objects: 144
+[ninux] cabinet objects: 145
 [ninux] interrupts on (timer 100 Hz, PS/2 IRQ 1/12)
 [room] loaded on first use: sentinel
 [room] loaded on first use: hello
@@ -109,4 +109,5 @@
 [desk2] started
 [desk2] closed
 [mux] multiplexer off
+[kasm] on: k_chips
 [kasm] on: k_words

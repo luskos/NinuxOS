@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.1.33 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.1.34 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -720,6 +720,20 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.1.34** **The chip's words in a suit of their own, k_chips (T91, T92). The owner's photograph of `chips circuit` was of v3.1.32 - the run with 168 threads is still to be seen.**
+**The owner's two photographs**: (1) `chips circuit`: right again, 5049 thousand ticks against 1038 - but the lines
+are those of v3.1.32 ("up to 64 threads at once"; v3.1.33 says "up to 168 at once (it was 64: ...)"): the stick was
+not written anew, so the step of v3.1.33 is **not seen yet**. What it does show: the measure repeats (5002, 5049).
+(2) `mem` on the Y520: memory is the machine's own from 0 to 0x9E800; the firmware keeps 0x9E800 - 0xA0000. **So
+0x96000 - 0x9D000 is free there, and k_chips stands in it**: the eighth kernel suit, 28 KB allowed, 15926 bytes
+now; k_words is back to 13544 of 32768. *In the kernel*: the three tables of suits each had eight bytes of padding
+after the seventh entry (v3.1.17) - the eighth entry lies in them, so nothing moved; the list counts eight; the
+name lies in New.kasm; `chips` puts on suit 7 and goes to its entry 0. *In the build*: k_chips in SUITS, NEW_SUITS,
+SUIT_ROOM. `kernel/suits/Chips.kasm` is the chip's sections of Words.kasm taken out whole (with a copy of the small
+routine that says N.N, and `floors` given a new line of its own). On another machine whose firmware keeps more
+below 0xA0000 than the Y520's the suit would lie in kept memory: the list `mem` gives is the thing to look at
+there. *Tried here*: the build, both assemblers the same bytes (59 sources); in QEMU `[kasm] on: k_chips`, `chips
+circuit` answers, then `floors` and `vatman` from k_words work as before. *Not tried*: on the Y520.
 - [ ] **v3.1.33** **Seen on the Y520: Vatman's adder, made into the chip's code from the circuit, gave what the processor gives. `chips circuit` now lets all 168 threads of the chip run at once (T92).**
 **The owner's photograph of v3.1.32**: `chips circuit` - "Right: 262144 of 262144"; the chip 5002 thousand ticks, the
 processor 1038 thousand: "the chip took 4.8 times the processor's time"; "THE CIRCUIT RAN ON THE EXECUTION UNITS AND
@@ -1356,7 +1370,10 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.33):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.34):
+      26. *The stick written anew - the start must say v3.1.34*. Then `chips circuit`: its lines must say "up to 168 at once (it
+was 64: 5002 thousand ticks then)" - photograph the last five. If the start says an older number, the stick still
+carries the old build. Then `floors` and `vatman` once, to see k_words still works beside the new suit.
       25. *`chips circuit` with 168 threads at once (v3.1.33)*: photograph its last five lines. The chip's time stood at 5002
 thousand with 64. *And the word `mem`*: photograph its list of memory (the lines below 0x100000 matter) - it decides
 where a suit for the chip may stand. (`chips circuit`: seen, right, 4.8 times - 12 October 2026.)

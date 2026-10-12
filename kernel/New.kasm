@@ -2145,18 +2145,20 @@ lang_table:
         dq 0
 
 ; ---- v3.1.06: `chips` - the graphics chips of this machine (T92, the first step) --------------------
-; (`gpu` is an older word of the kernel: the screen of a machine inside a machine.) The word itself is in the suit k_words (entry 1); here the suit is put on.
+; (`gpu` is an older word of the kernel: the screen of a machine inside a machine.) The word itself is in a suit of its own since v3.1.34, k_chips (entry 0); here the suit is put on.
 chips_command:
-        mov edi,0x6
+        mov edi,0x7
         call suit_load
         test eax,eax
         jz short chips_command_no
-        jmp qword near [abs 0x8e028]
+        jmp qword near [abs 0x96020]
 chips_command_no:
         add rsp,0x8
         jmp near L_0b044
 chips_word:
         db 'chips', 0
+suit_name_chips:
+        db 'k_chips', 0
 
 ; ---- v3.1.08: `vatman` - the driver of circuits in memory, tried on this machine (T93, T96) --------
 ; The word itself is in the suit k_words (entry 2); here the suit is put on.
