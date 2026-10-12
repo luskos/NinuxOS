@@ -1,0 +1,62 @@
+# q_v3_whole5.txt - v3.1.78 (T05): Chess, Sudoku, Auth, Solitaire and QR made whole by a double click on their bar
+# (the icons stood at: Chess 352 512, Sudoku 448 420, Auth 352 328, Solitaire 448 512, QR 448 604)
+qemu -smp 2 -m 2G -cpu max
+waitlog [chain] the system started 90
+wait 6
+moveto 352 512
+click
+wait 6
+moveto 500 121
+click
+click
+wait 5
+snap w5_01_chess
+moveto 300 300
+click
+wait 2
+snap w5_02_chess_click
+esc
+wait 3
+moveto 448 420
+click
+wait 6
+moveto 500 143
+click
+click
+wait 5
+snap w5_03_sudoku
+esc
+wait 3
+moveto 352 328
+click
+wait 6
+moveto 500 185
+click
+click
+wait 5
+snap w5_04_auth
+esc
+wait 3
+moveto 448 512
+click
+wait 6
+moveto 500 141
+click
+click
+wait 5
+snap w5_05_solitaire
+esc
+wait 3
+moveto 448 604
+click
+wait 6
+moveto 500 159
+click
+click
+wait 5
+snap w5_06_qr
+moveto 500 14
+click
+click
+wait 5
+snap w5_07_qr_back

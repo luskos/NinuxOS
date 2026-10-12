@@ -164,7 +164,7 @@ a8323a2a	apps/Ask.asmo	1	maybe	Web
 2ec2ef56	apps/Auth.asmo	1	yes	A add  D delete  [ ] clock 
 71219e9a	apps/Auth.asmo	1	yes	A name, then Enter: 
 35d0f5fb	apps/Auth.asmo	3	maybe	Auth
-4853c808	apps/Auth.asmo	1	maybe	Authenticator
+4853c808	apps/Auth.asmo	2	maybe	Authenticator
 1f829076	apps/Auth.asmo	1	yes	No secrets yet. A: add one (a name, then the secret
 9be282f8	apps/Auth.asmo	1	yes	new digits every 30 seconds; ESC closes
 5a3e6d30	apps/Auth.asmo	1	yes	the service shows under its picture of squares).
@@ -243,7 +243,7 @@ e1ed43f5	apps/Blender.asmo	5	maybe	Blender
 412bd883	apps/Blender.asmo	1	yes	Planned (T36 of the list): the program is not written yet.
 1f4cb529	apps/Blender.asmo	1	yes	Version after version, so that the port is as sure as the original.
 4dc952c1	apps/Chess.asmo	1	yes	Check - your king is attacked.
-f95715a8	apps/Chess.asmo	7	maybe	Chess
+f95715a8	apps/Chess.asmo	8	maybe	Chess
 de08c06f	apps/Chess.asmo	1	yes	Mate. The machine has won.
 2d276fc1	apps/Chess.asmo	1	yes	Mate. You have won.
 38a564b7	apps/Chess.asmo	1	yes	Stalemate: nobody can move, nobody wins.
@@ -532,7 +532,7 @@ d1c7f745	apps/Socials.asmo	1	yes	Made: the object p_
 40b05dac	apps/Socials.asmo	1	yes	charset:windows-1251\nlabel:parcel\ndata:a message (docs/PROTOCOLS.md)
 99ee57f8	apps/Socials.asmo	1	yes	you are  
 398c5cb4	apps/Solitaire.asmo	1	yes	All 52 are up.
-5585cb11	apps/Solitaire.asmo	5	maybe	Solitaire
+5585cb11	apps/Solitaire.asmo	6	maybe	Solitaire
 2883ddae	apps/Solitaire.asmo	1	yes	all 52 cards are up
 878d6d04	apps/Solitaire.asmo	1	yes	click a card, then where it goes; again: up to its suit   N new   ESC
 5d603318	apps/Stranger.asmo	2	maybe	Stranger
@@ -543,7 +543,7 @@ d1c7f745	apps/Socials.asmo	1	yes	Made: the object p_
 1fca2d5e	apps/Sudoku.asmo	1	yes	 cells left to fill or to mend.
 041b5949	apps/Sudoku.asmo	2	yes	A new puzzle is being made ...
 ef983452	apps/Sudoku.asmo	1	yes	Solved. N: a new puzzle.
-bc3caaac	apps/Sudoku.asmo	5	maybe	Sudoku
+bc3caaac	apps/Sudoku.asmo	6	maybe	Sudoku
 47f2d791	apps/Sudoku.asmo	1	yes	arrows, 1-9, 0 empties, N new, ESC closes
 31d9f6eb	apps/Sudoku.asmo	1	yes	the puzzle is solved
 0d6393a1	apps/Vedit.asmo	2	yes	A video editor.

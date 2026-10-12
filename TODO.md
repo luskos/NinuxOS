@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.1.77 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.1.78 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -796,6 +796,14 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.1.78** **Five more programs follow their window: Chess, Sudoku, Auth, Solitaire, QR (T05, T106).**
+Each asks how big its window is, so it can be pulled by its corner and **made whole by a double click on its
+bar**; what it draws has one size, so it stands in the middle of the window (the board, the cards, the code keep
+their dots - they are not stretched), and the mouse still lands on the right square. *Proved in QEMU*
+(`q_v3_whole5.txt`): all five made whole; in Chess a click on the whole screen; QR put back by another double
+click. *Not run*: on the Y520. *Left of T05*: the programs v2.9.59 came with (compiled by the lost transpiler: they
+cannot be changed until they are written anew), and a drawing that grows with the window instead of standing in
+its middle.
 - [ ] **v3.1.77** **The relay made whole: letter boxes, a row behind each name, rights, keys kept (T119; T120 and T121 written).**
 `chan_service` (New.kasm): **a name is a letter box**. Texts put under one name **wait in a row** and are taken in
 the order they came (v3.1.76: a new text took the old one's place). **Anyone may put; only the program of that name
@@ -2195,7 +2203,8 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.77):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.78):
+      60. Chess (or Sudoku, Solitaire, Auth, QR): a double click on the bar makes it whole, the board in the middle; play a move; another double click puts it back.
       59. Base, R: the line says "my box opens: 2, another's: 0" - the first is a text Base took from its own box, the second one it was not let take.
       58. Base: open a table, press R (Based starts; the line says "through the relay of the kernel"), Q and a statement - the window of Based counts it. R again: through the cabinet. R again: Base itself. Say which feels faster.
       57. Base behaves as before (it now asks the library). Nothing new to see; the gain is for programs to come.

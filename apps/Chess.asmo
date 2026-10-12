@@ -454,16 +454,43 @@ def _click(i):
     return 0
 
 
+X0 = 0          # where the window is; wx, wy is where what is drawn begins (v3.1.78; T05)
+Y0 = 0
+WW = 456
+WH = 520
+
+
+def _resized():
+    # the window was pulled by its corner or made whole by a double click: what is drawn stands in its middle
+    global wx, wy, WW, WH
+    WW = window_w()
+    WH = window_h()
+    window(X0, Y0, WW, WH, "Chess")
+    wx = X0
+    wy = Y0
+    if WW > 456:
+        wx = X0 + (WW - 456) // 2
+    if WH > 520:
+        wy = Y0 + (WH - 520) // 2
+    _all()
+
+
+
 def open(sw, sh):
-    global wx, wy
+    global wx, wy, X0, Y0
     wx = (sw - 456) // 2
     wy = (sh - 34 - 520) // 2
-    window(wx, wy, 456, 520, "Chess")
+    X0 = wx
+    Y0 = wy
+    window(X0, Y0, WW, WH, "Chess")
+    asked = window_w()                  # a program that asks how big its window is can be pulled by its corner
     _start()
     _all()
     prev = 0
     while True:
         e = poll()
+        if e == 3:
+            _resized()
         if e == 1:
             k = key()
             if k == 27:
@@ -477,7 +504,7 @@ def open(sw, sh):
             cursor_show(mx, my)
             b = mouse_buttons()
             if b == 1 and prev == 0:
-                if mx >= wx + 430 and mx < wx + 448 and my >= wy + 6 and my < wy + 24:
+                if mx >= X0 + WW - 26 and mx < X0 + WW - 8 and my >= Y0 + 6 and my < Y0 + 24:
                     break
                 c = (mx - wx - 20) // SQ
                 r = (my - wy - 44) // SQ

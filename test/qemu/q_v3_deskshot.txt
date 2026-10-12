@@ -1,0 +1,5 @@
+# q_v3_deskshot.txt - the desk as it starts: where every icon stands
+qemu -smp 2 -m 2G -cpu max
+waitlog [chain] the system started 90
+wait 8
+snap desk

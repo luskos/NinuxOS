@@ -407,11 +407,37 @@ def _bar(note):
     text(wx + 20, wy + 414, "type, Enter: the square   ESC closes", 0x7A8794)
 
 
+X0 = 0          # where the window is; wx, wy is where what is drawn begins (v3.1.78; T05)
+Y0 = 0
+WW = 400
+WH = 444
+
+
+def _resized():
+    # the window was pulled by its corner or made whole by a double click: what is drawn stands in its middle
+    global wx, wy, WW, WH
+    WW = window_w()
+    WH = window_h()
+    window(X0, Y0, WW, WH, "QR")
+    wx = X0
+    wy = Y0
+    if WW > 400:
+        wx = X0 + (WW - 400) // 2
+    if WH > 444:
+        wy = Y0 + (WH - 444) // 2
+    _show()
+    _bar("")
+
+
+
 def open(sw, sh):
-    global wx, wy, line, size
+    global wx, wy, line, size, X0, Y0
     wx = (sw - 400) // 2
     wy = (sh - 34 - 444) // 2
-    window(wx, wy, 400, 444, "QR")
+    X0 = wx
+    Y0 = wy
+    window(X0, Y0, WW, WH, "QR")
+    asked = window_w()                  # a program that asks how big its window is can be pulled by its corner
     size = 0
     line = ""
     _show()
@@ -419,6 +445,8 @@ def open(sw, sh):
     prev = 0
     while True:
         e = poll()
+        if e == 3:
+            _resized()
         if e == 1:
             k = key()
             if k == 27:
@@ -444,7 +472,7 @@ def open(sw, sh):
             cursor_show(mx, my)
             b = mouse_buttons()
             if b == 1 and prev == 0:
-                if mx >= wx + 374 and mx < wx + 392 and my >= wy + 6 and my < wy + 24:
+                if mx >= X0 + WW - 26 and mx < X0 + WW - 8 and my >= Y0 + 6 and my < Y0 + 24:
                     break
             prev = b
     cursor_hide()

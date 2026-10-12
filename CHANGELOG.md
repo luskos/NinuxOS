@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.1.78** (12 October 2026)
+  - Chess, Sudoku, Auth, Solitaire and QR follow their window: pulled by the corner, made whole by a double click; what they draw stands in the middle.
 - **v3.1.77** (12 October 2026)
   - The relay: a letter box for every program - texts wait in a row, anyone puts, only the program of that name takes; the oldest text gives way when it is full. The database speaks over it. Keys pressed while waiting are kept.
 - **v3.1.76** (12 October 2026)
