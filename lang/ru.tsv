@@ -1295,11 +1295,8 @@ af715d2c	  a touchpad or screen on I2C (PNP0C50)
 d6d62644	 KB of the 16384 KB of the pool. backup get N brings one back.\n	
 5d85bb53	 saves are kept, in 	
 2f5586f3	(For this session. In maintenance mode - 'maint' - it is kept.)\n	
-530b1312	6 rays: cores   0 back 	
-b49b21bf	6-9 rays, no triangles 	
-ae7a315a	7 rays: chip    0 back 	
-d80bdca4	8 rays: kept    0 back 	
-3642cd1a	9 rays: veil    0 back 	
+c7465f2b	6 half off	
+0a627ffd	6 half on 	
 a599d9f0	Brought back as it was saved: 	
 4a9768fa	FREE	
 97dea652	NXFREE	
@@ -1333,7 +1330,6 @@ dd4114a5	` (a part of the system written in PyTon) is not in the cabinet, or the
 b43555d0	battery brief	
 1d1f2ae9	import PATH   a file of the other stick (or of the partition `lolz P` chose) comes in:\n              NAME.py as the object NAME (type:script), which `build NAME` compiles; any other file as it is.\n              The path is counted from the top: import docs/prog.py\n	
 e0134ae4	lolz P     partition P of the list `parts` showed last is what `files` reads\nlolz off   the USB stick again\n	
-c7a8db9f	no such chip    0 back 	
 2a8dac07	not named\n	
 803299bd	                                        the second (0x71008):	
 d465b9b1	                                        the third (0x72008): 	

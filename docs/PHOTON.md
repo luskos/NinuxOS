@@ -51,7 +51,7 @@ shell, and `sgpu ptest`, which measures it and says the numbers. META stands on 
 | key | name | bit | what it turns on |
 |---|---|---|---|
 | 1 | PPCI | 2 | the light from the table worked out beforehand (per column, per phase) |
-| 2 | MORT | 4 | the points kept in Morton order - near in space, near in memory |
+| 2 | MORT | 4 | (read only as: it changes how the light is mixed, `photon_light_mix`; see the names below) |
 | 3 | temporal | 8 | the colour moved towards the new one over time, not replaced |
 | 4 | depth | 1 | the nearest spot wins (off: the last one drawn) |
 | 5 | plane | 16 | the floor as a plane (off: the floor as 250,000 points) |
@@ -83,18 +83,25 @@ hundred instructions a dot, one level of colour at a time, with the three levels
 6. **Intel's chip** (the one `chips picture` drives) for the colouring of dots: every dot is one formula over
    tables - what its units are for. Blind without the Y520; after the others.
 
-## Built on it (v3.1.83): more ways on the same bar
+## Built on it (v3.1.84): a sixth switch, on Photon's own scene
 
-The owner: "it will be one program - you will build on it." Beside the five switches, on the same bar:
+The owner: "all these things have to act on the scene." So what is added is a switch like the five, on the same
+scene - not another picture. (v3.1.83 had put a scene of its own behind the keys 6 .. 9: wrong, taken out whole;
+the kernel, the suits and the runtime are as they were before it.)
 
-| key | what |
-|---|---|
-| 6 | the spheres joined smoothly, drawn by rays (no triangles; T97), by all the cores |
-| 7 | the same by the graphics chip (Intel's execution units, generation 9: the Y520) |
-| 8 | the same, a turn of 64 moments worked out once and kept, then only shown |
-| 9 | the same with a veil of light over it |
-| 0 | back to the points |
+| key | name | bit | what it turns on |
+|---|---|---|---|
+| 6 | half | 32 | every second dot of every second line is coloured - the light, the floor, the move over time all as they are - and written to the four dots it stands for; the spots are still drawn to the dot. Off when Photon starts. |
 
-The frames a second on the bar are of whatever is on. Four doors into Photon's own code, each as long as what
-stood there, lead to kernel/New.kasm (`photon_frame_way`, `photon_more_keys`, `photon_leave`, `photon_bar_more`);
-the drawing is the suit k_words' entry 8. Nothing was taken out of Photon.
+In QEMU (four cores): 17 - 21 pictures a second with it off, **48 with it on**, the same scene, the edges a
+little coarser. Two doors into the colouring loop of `photon_core_work` (the end of a dot, the end of a line),
+each as long as what stood there, lead to `photon_dot_next` and `photon_row_next` in kernel/New.kasm; the key is
+one more pair in Photon's own table of keys; the bar says `6 half on / off` after the rest.
+
+## The names, from the owner's conversations (deepseek/graphics)
+
+Claude had guessed "Morton order" for MORT: wrong. In the owner's own talks: **PPCI - Passive Photonic Colander
+Interface** (a filter in space: which light passes), **MORT - Mechano-optical Reactor Transmission**, **LEAP -
+Laser-Enhanced Photoelectric Amplifier**. What the switches 1 and 2 do in this engine is as read above (the light
+taken from the table worked out beforehand; the order the points are kept in) - how that answers to PPCI and MORT
+as the owner means them is his to say.

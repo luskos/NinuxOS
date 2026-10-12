@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.1.84** (12 October 2026)
+  - Photon: a sixth switch on its own scene, `6 half` - a quarter of the dots coloured, each written to four: 17-21 -> 48 pictures a second in QEMU. The separate scene of v3.1.83 is taken out. PPCI, MORT, LEAP named as the owner names them.
 - **v3.1.83** (12 October 2026)
   - One Photon: the owner's points of light with their five switches, and on the same bar 6 - 9: the spheres by rays (cores, chip, kept, veil), 0 back. PhotonLab is gone.
 - **v3.1.82** (12 October 2026)

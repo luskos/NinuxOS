@@ -30,25 +30,6 @@ dq entry_00
 ; Intel's - which generation its execution units are and how much memory the firmware kept for it.
 entry_00:                               ; r12 = what follows the word
         add rsp,0x8
-%ifdef RAYS
-        ; v3.1.80: `p!` is not a word of the shell but the programs function 0x1E - the chip's picture for a
-        ; program. r13 = what: 0 open (the chip found, its pages, its kernel, the units woken - as the word does),
-        ; 1 one picture (r14 = the three centres, r15 = where to, 320 x 200 dots), 2 close (all put back).
-        ; It comes back by `ret` with rax = 1 done, 0 not. Between open and close the suit must stay on: if
-        ; another was worn meanwhile, "one picture" says 0 and the program opens again.
-        mov byte [rel chips_serve],0x0
-        cmp byte [r12+1],'!'
-        jne short chips_not_serve
-        mov byte [rel chips_serve],0x1
-        mov [rel chips_s_centres],r14
-        mov [rel chips_s_to],r15
-        mov qword [rel chips_s_said],0x0
-        cmp r13,0x1
-        je near chips_s_frame
-        cmp r13,0x2
-        je near chips_s_close
-chips_not_serve:
-%endif
         mov al,[r12]
         or al,0x20
         mov [rel chips_asked],al        ; 'w': `chips wake`
@@ -77,13 +58,6 @@ chips_not_wide:
         lea rdi,[rel chips_says_none]
         call api_print
 chips_end:
-%ifdef RAYS
-        cmp byte [rel chips_serve],0x0
-        je short chips_end_word
-        mov rax,[rel chips_s_said]
-        retq
-chips_end_word:
-%endif
         jmp near L_0b044
 
 chips_class_all:                          ; every device of the class in chips_class
@@ -1345,40 +1319,6 @@ chips_p_wake:
         call api_print
         jmp near chips_p_back
 chips_p_awake:
-        cmp byte [rel chips_serve],0x0
-        je near chips_p_awake_word
-        mov qword [rel chips_back],0xd000       ; (for a program: opened, and back)
-        mov qword [rel chips_front],0x0
-        mov byte [rel chips_fresh],0x0
-        mov byte [rel chips_novb],0x1
-        mov qword [rel chips_frames],0x0
-        mov qword [rel chips_opened],0x4f50454e
-        mov qword [rel chips_s_said],0x1
-        retq
-chips_s_frame:
-        xor eax,eax
-        cmp qword [rel chips_opened],0x4f50454e
-        jne short chips_s_not
-        jmp near chips_p_again
-chips_s_close:
-        xor eax,eax
-        cmp qword [rel chips_opened],0x4f50454e
-        jne short chips_s_not
-        mov qword [rel chips_opened],0x0
-        jmp near chips_p_off
-chips_s_not:
-        retq
-chips_s_done:                           ; the picture just drawn, to the program
-        mov rsi,[rel chips_pages]
-        add rsi,[rel chips_front]
-        mov rdi,[rel chips_s_to]
-        mov ecx,320*200
-        cld
-        rep movsd
-        inc qword [rel chips_frames]
-        mov eax,0x1
-        retq
-chips_p_awake_word:
         call console_clear              ; v3.1.39: what it says stands above the picture, on a clean screen
         mov qword [rel chips_w0],0x0
         mov qword [rel chips_w1],0x0
@@ -1419,10 +1359,6 @@ chips_p_scene:
         imul eax,eax,36
         lea rsi,[rel chips_path]
         add rsi,rax
-        cmp byte [rel chips_serve],0x0
-        je short chips_p_scene_own
-        mov rsi,[rel chips_s_centres]   ; (for a program: the centres it gave)
-chips_p_scene_own:
         mov rdi,[rel chips_pages]
         add rdi,0xb000+16*16+12
         mov ecx,0x9
@@ -1524,8 +1460,6 @@ chips_p_rest:
         cmp qword [rel chips_i],1000000
         jb short chips_p_rest
 chips_p_rested:
-        cmp byte [rel chips_serve],0x0
-        jne near chips_s_done
         call chips_p_present
         inc qword [rel chips_frames]
         cmp qword [rel chips_shown],0x0 ; a hundred pictures and the screen never said it drew one: every picture is put on
@@ -1613,7 +1547,6 @@ chips_p_how_shown:
         call chips_say
         jmp near chips_p_off
 chips_p_stuck:
-        mov qword [rel chips_opened],0x0
         lea rdi,[rel chips_says_p_stuck]
         call api_print
         mov rdi,[rel chips_frames]
@@ -1657,9 +1590,7 @@ chips_p_restore:
         mov edx,0x1
         call chips_put
         mov rdi,[rel chips_taken]
-        call mem_free
-        xor eax,eax
-        retq
+        jmp near mem_free
 
 chips_p_present:                        ; the finished picture to the screen, if there is a new one and it is the moment
         cmp byte [rel chips_fresh],0x0
@@ -2003,17 +1934,6 @@ chips_keep:
 chips_n:
         dq 0
 chips_frames:
-        dq 0
-chips_serve:
-        db 0
-        align 8, db 0
-chips_opened:
-        dq 0
-chips_s_centres:
-        dq 0
-chips_s_to:
-        dq 0
-chips_s_said:
         dq 0
 chips_back:
         dq 0

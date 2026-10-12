@@ -1,0 +1,31 @@
+# q_v3_photon_half.txt - v3.1.84: Photon's sixth switch acts on Photon's own scene: 6 "half" (started with `sgpu photon`)
+qemu -smp 4 -m 2G -cpu max
+waitlog [chain] the system started 90
+wait 6
+esc
+wait 3
+type sgpu ptest
+wait 25
+type sgpu photon
+wait 10
+snap ph6_01_as_it_was
+key 6
+wait 8
+snap ph6_02_half_on
+key 5
+wait 6
+snap ph6_03_half_floor_points
+key 5
+key 3
+key a
+key a
+key w
+wait 6
+snap ph6_04_half_no_temporal_camera
+key 3
+key 6
+wait 8
+snap ph6_05_half_off_again
+key q
+wait 3
+snap ph6_06_ended

@@ -824,10 +824,6 @@ split_service:                          ; stands for the end of the programs fun
         je near chan_service
         cmp rdi,0x1c
         je near chan_service
-        cmp rdi,0x1d                    ; v3.1.80: a picture of `shapes` for a program - by the cores, by the chip
-        je near rays_service
-        cmp rdi,0x1e
-        je near rays_service
         cmp rdi,0x15                    ; v3.1.02: how big the program's window is now
         je near window_service
         cmp rdi,0x16
@@ -3493,212 +3489,66 @@ chan_room:
 chan_seq:
         dq 0
 
-; ---- v3.1.80: pictures drawn by rays, for a program (Photon) ---------------------------------------
-; The picture of `shapes` (three spheres joined smoothly, 320 x 200 dots) drawn for a program that gives
-; the centres and the memory. The programs function:
-;   0x1D  rsi = the memory, the nine fractions                    by all the cores (the suit k_words)
-;   0x1E  rsi = what, the nine fractions, the memory              by the graphics chip (the suit k_rays):
-;         what = 0 open, 1 one picture, 2 close                   -> 1 done, 0 not (no such chip, not open)
-; What the chip's word would say is not put on the screen: it goes where a line of the shell asked for
-; a program goes (capture_on), and is let go.
-rays_service:
-        push rbx
-        push rbp
-        push r12
-        push r13
-        push r14
-        push r15
-        mov rbx,rsi
-        mov r12,rdi
-        mov rdi,rbx
-        mov esi,24
-        call memory_ok
-        test eax,eax
-        jz near rays_none
-        cmp r12,0x1e
-        je near rays_chip
-        mov rdi,[rbx]
-        mov esi,320*200*4
-        call memory_ok
-        test eax,eax
-        jz near rays_none
-        mov rdi,[rbx+8]
-        mov esi,36
-        call memory_ok
-        test eax,eax
-        jz near rays_none
-        mov edi,0x6
-        call suit_load
-        test eax,eax
-        jz near rays_none
-        mov rdi,[rbx]
-        mov rsi,[rbx+8]
-        call qword [abs 0x8e028]
-        jmp near rays_out
-rays_chip:
-        cmp qword [rbx],0x1
-        jne short rays_chip_go
-        mov rdi,[rbx+16]
-        mov esi,320*200*4
-        call memory_ok
-        test eax,eax
-        jz near rays_none
-        mov rdi,[rbx+8]
-        mov esi,36
-        call memory_ok
-        test eax,eax
-        jz near rays_none
-rays_chip_go:
-        mov r13,[rbx]
-        mov r14,[rbx+8]
-        mov r15,[rbx+16]
-        call rays_chip_call
-        jmp near rays_out
-rays_none:
-        xor eax,eax
-rays_out:
-        pop r15
-        pop r14
-        pop r13
-        pop r12
-        pop rbp
-        pop rbx
-        retq
-rays_chip_call:                         ; r13 = what (0 open, 1 one picture, 2 close), r14 = the centres, r15 = where to -> rax = 1 done
-        lea rdi,[rel wear_rays]         ; (the suit k_rays put on, what it would say kept off the screen; keeps no register)
-        call suit_wear
-        test eax,eax
-        jz short rays_chip_no
-        mov rax,[rel ask_room]
-        test rax,rax
-        jnz short rays_chip_quiet
-        mov edi,0x4000
-        call api_memory
-        mov [rel ask_room],rax
-        test rax,rax
-        jz short rays_chip_no
-rays_chip_quiet:
-        push qword [rel ask_length]
-        mov byte [rel capture_on],0x1
-        lea r12,[rel rays_word]
-        call rays_through
-        mov byte [rel capture_on],0x0
-        pop qword [rel ask_length]
-        retq
-rays_chip_no:
-        xor eax,eax
-        retq
+; ---- v3.1.84: Photon, a sixth switch on its own scene: 6 "half" ---------------------------------
+; The owner: "all these things have to act on the scene" - on Photon's own points of light, as its five
+; switches do. Photon's frame is nineteen parts in twenty the colouring of every dot of the screen
+; (docs/PHOTON.md). With `half` on, every second dot of every second line is coloured - the light, the
+; floor, the move over time, all as they are - and written to the four dots it stands for: a quarter of
+; the colouring, the spots themselves still drawn to the dot. Off (as Photon starts): nothing differs.
+; Bit 0x20 of Photon's switches (d_742cc); its key is in Photon's own table of keys (d_743f0).
+photon_dot_next:                        ; stands for: inc rsi / jmp L_7349e. ecx = the colour just written at [r9+rsi*4];
+        test byte [rel d_742cc],0x20    ; r11 + rsi: its mark; r13 the line; [rsp+0x10], [rsp+0x18] where the tile ends
+        jnz short photon_dot_half
+        inc rsi
+        jmp near L_7349e
+photon_dot_half:
+        lea rax,[rsi+1]
+        cmp rax,[rsp+0x10]
+        jae short photon_dot_under
+        mov [r9+rax*4],ecx
+        mov byte [r11+rax],0xff
+photon_dot_under:
+        lea rax,[r13+1]
+        cmp rax,[rsp+0x18]
+        jae short photon_dot_on
+        mov rdx,[rel d_71148]           ; (the dots of a line of the screen)
+        lea rdi,[r9+rdx*4]
+        mov [rdi+rsi*4],ecx
+        lea r8,[r11+rdx]
+        mov byte [r8+rsi],0xff
+        lea rax,[rsi+1]
+        cmp rax,[rsp+0x10]
+        jae short photon_dot_on
+        mov [rdi+rax*4],ecx
+        mov byte [r8+rax],0xff
+photon_dot_on:
+        add rsi,2
+        jmp near L_7349e
 
-; ---- v3.1.83: Photon has more ways (the owner: "it will be ONE program - you will build on it") ---
-; Photon, the owner's engine of points of light, as it was: its five switches, its camera, its bar. Added
-; to it, in the same program and on the same bar, four more ways of making a picture - the spheres joined
-; smoothly and drawn by rays (T97), which were the words `shapes` and `chips picture`:
-;   6  rays, by all the cores        7  rays, by the graphics chip (Intel, generation 9)
-;   8  rays, a turn worked out once and kept, then only shown        9  rays with a veil of light over them
-;   0  back to the points
-; The frames a second on the bar are of whatever way is on, so they can be set against one another.
-; The drawing is in the suit k_words (its entry 8); here are the four doors into Photon's own code.
-photon_frame_way:                       ; stands for: call photon_frame_timed (edi = the time, esi = 0)
-        cmp byte [rel photon_way],0x0
-        je near photon_frame_timed
-        push rdi
-        mov edi,0x6
-        call suit_load
-        pop rsi
-        test eax,eax
-        jz short photon_way_bad
-        movzx edi,byte [rel photon_way]
-        call qword [abs 0x8e060]
-        test eax,eax
-        jz short photon_way_bad
-        mov byte [rel photon_way_no],0x0
-        retq
-photon_way_bad:
-        mov byte [rel photon_way_no],0x1
-        retq
+photon_row_next:                        ; stands for: inc r13 / jmp L_733ee
+        test byte [rel d_742cc],0x20
+        jz short photon_row_one
+        inc r13
+photon_row_one:
+        inc r13
+        jmp near L_733ee
 
-photon_more_keys:                       ; edx = a key that was none of Photon's own
-        mov eax,edx
-        sub eax,'0'
-        jz short photon_way_set
-        cmp eax,6
-        jb short photon_keys_old
-        cmp eax,9
-        ja short photon_keys_old
-photon_way_set:
-        push rax
-        call photon_way_leave
-        pop rax
-        mov [rel photon_way],al
-        test al,al
-        jz short photon_way_done
-        xor edi,edi                     ; the rays' picture stands in the middle: the rest of the screen dark
-        mov esi,0x18
-        mov rdx,[rel screen_width]
-        mov rcx,[rel screen_height]
-        sub rcx,0x18
-        mov r8d,0x0a0a14
-        call api_fill
-photon_way_done:
-        jmp near L_73dba
-photon_keys_old:
-        cmp edx,0x72
-        jne near L_73dba
-        jmp near photon_r_back
-
-photon_leave:                           ; stands for: mov qword [d_71178],0
-        mov qword [rel d_71178],0x0
-        call photon_way_leave
-        mov byte [rel photon_way],0x0
-        retq
-
-photon_way_leave:                       ; the way that is on is let go (the chip, if it was drawing)
-        cmp byte [rel photon_way],0x7
-        jne short photon_way_left
-        mov edi,0x6
-        call suit_load
-        test eax,eax
-        jz short photon_way_left
-        xor edi,edi
-        xor esi,esi
-        call qword [abs 0x8e060]
-photon_way_left:
-        retq
-
-photon_bar_more:                        ; stands for: jmp api_text - the bar, then which way is on
+photon_bar_more:                        ; stands for: jmp api_text - the bar, then the sixth switch
         call api_text
-        movzx eax,byte [rel photon_way]
-        test eax,eax
-        jz short photon_bar_which
-        sub eax,5
-        cmp byte [rel photon_way_no],0x0
-        je short photon_bar_which
-        mov eax,5
-photon_bar_which:
-        imul eax,eax,24
-        lea rdx,[rel photon_says_ways]
-        add rdx,rax
+        lea rdx,[rel photon_says_half_on]
+        test byte [rel d_742cc],0x20
+        jnz short photon_bar_half
+        lea rdx,[rel photon_says_half_off]
+photon_bar_half:
         mov edi,832
         mov esi,0x4
-        mov ecx,0xffb020
+        mov ecx,0xffffff
         mov r8d,0x202020
         jmp near api_text
-photon_way:
-        db 0
-photon_way_no:
-        db 0
-photon_says_ways:
-        db '6-9 rays, no triangles ', 0
-        db '6 rays: cores   0 back ', 0
-        db '7 rays: chip    0 back ', 0
-        db '8 rays: kept    0 back ', 0
-        db '9 rays: veil    0 back ', 0
-        db 'no such chip    0 back ', 0
-
-rays_through:                           ; (the suit's word lets go of this way back and returns by the one before it)
-        call qword [abs 0x96020]
-rays_word:
-        db 'p!', 0
+photon_says_half_on:
+        db '6 half on ', 0
+photon_says_half_off:
+        db '6 half off', 0
 
 base_service:
         push rbx

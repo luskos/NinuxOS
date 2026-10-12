@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.1.83 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.1.84 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -796,6 +796,30 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.1.84** **Photon: what is added acts on Photon's own scene - a sixth switch, "half"; the scene of v3.1.83 taken out.**
+The owner: "all these things have to act on the scene - what do I want the PhotonLab demo for when I press 6 to
+9." v3.1.83 had hung a scene of Claude's own behind the keys 6 .. 9 of Photon: **wrong a second time, and taken
+out whole** - the kernel, the suits k_words and k_rays and the PyTon runtime are again exactly as they were in
+v3.1.79 (the functions 0x1D and 0x1E, `rays_cores`, `rays_chip`, `picture_part`, the "p!" door of `chips picture`:
+gone; the words `shapes` and `chips picture` are as the owner tried them). **What is added now is a switch like
+the owner's five, on the same scene: `6 half`** (bit 32 of Photon's switches, off when it starts): every second
+dot of every second line is coloured - the light, the floor, the move over time, all as they are - and written to
+the four dots it stands for; the spots are still drawn to the dot. Photon's frame is nineteen parts in twenty the
+colouring of dots (docs/PHOTON.md), so: **in QEMU on four cores 17 - 21 pictures a second with it off, 48 with it
+on**, the same scene with the edges a little coarser (`q_v3_photon_half.txt`: on, with the floor as points, with
+temporal off and the camera moved, off again - every other switch works beside it). Made as doors, not as
+changes: the end of a dot and the end of a line in the colouring loop, the bar, each as long as what stood there,
+and one more pair in Photon's own table of keys. *Not run*: on the Y520.
+**The names**: Claude had written "Morton order" for MORT - a guess, and wrong. In the owner's own conversations:
+PPCI = Passive Photonic Colander Interface, MORT = Mechano-optical Reactor Transmission, LEAP = Laser-Enhanced
+Photoelectric Amplifier. docs/PHOTON.md says so now.
+**The owner's conversations about graphics, put together** (outside the system, in `Ninux/deepseek/graphics/`,
+made by `deepseek/graphics_pick.py`): 255 conversations of 1127 taken by their words (shaders, GPU, photon, 4D,
+5D, tesseract, voxels, rendering ... and not mostly trading), their 11,390 pieces of code copied into one folder,
+each looked at without being carried out - 2,596 read as what they say they are (Python compiled; what each
+needs is said), 324 do not, the rest (JavaScript, C, shaders, texts) only counted: there is no node here.
+`INDEX.md` there lists every conversation with its words and its pieces; `LEFT_OUT.md` the 267 that came near.
+*Not done*: reading them one by one, and carrying any of the code out - the owner is to look first.
 - [ ] **v3.1.83** **ONE Photon (the owner: "there will be no separate program - it will be one program; you will build on it").**
 PhotonLab is gone. What it had is **inside Photon itself**, on Photon's own bar, beside the five switches, which
 stand as they were with everything behind them:
@@ -2305,7 +2329,8 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.83):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.84):
+      64. Photon (or `sgpu photon`): press 6 - the same scene, the bar says `6 half on`, the fps goes up; 6 again: as it was. Every other switch works with it.
       63. Photon (or `sgpu photon`): the picture and the five switches as always. 6: rays by the cores. 7: by the chip - on the Y520 it should draw, and the fps on the bar says how fast. 8: kept. 9: veil. 0: the points again. q ends.
       62. Photon on the desk is the old one again. PhotonLab is in the drawer `planned`.
       61. Photon (the icon with three circles): 2 is what opens - note the pictures a second. Press 3: the chip (on the Y520 it should draw and say far more a second; if it says "no such chip" or the picture is wrong, a photo). 4: kept pictures. 5: layers. 1: PyTon alone, slow. Arrows move a sphere. Then, in the shell, `chips picture` once more - its road was touched.

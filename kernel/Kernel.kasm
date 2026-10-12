@@ -49135,12 +49135,12 @@ L_7364f:
         or ecx,r8d
         mov [r9+rsi*4],ecx
         mov byte [r11+rsi],0xff
-        inc rsi
-        jmp near L_7349e
+        jmp near photon_dot_next        ; v3.1.84: stood here - inc rsi / jmp near L_7349e
+        db 0x90, 0x90, 0x90
 
 L_7369f:
-        inc r13
-        jmp near L_733ee
+        jmp near photon_row_next        ; v3.1.84: stood here - inc r13 / jmp near L_733ee
+        db 0x90, 0x90, 0x90
 
 ; says: '[photon] started from the desktop'
 ; Photon started from the desktop
@@ -49677,7 +49677,7 @@ L_73d7b:
         imul eax,eax,0xa
         mov edi,eax
         xor esi,esi
-        call near photon_frame_way      ; v3.1.83: Photon's ways 6 .. 9 are drawn here too (kernel/New.kasm)
+        call photon_frame_timed
         inc r14
         mov rax,[rel clock_ticks]
         sub rax,r13
@@ -49739,15 +49739,13 @@ L_73e1b:
         jmp short L_73dba
 
 L_73e38:
-        jmp near photon_more_keys       ; v3.1.83: the keys 6 7 8 9 0, then what stood here (r: the camera back)
-        db 0x90, 0x90, 0x90, 0x90
-photon_r_back:
+        cmp edx,0x72
+        jnz near L_73dba
         call photon_camera_back
         jmp near L_73dba
 
 L_73e4b:
-        call near photon_leave          ; v3.1.83: what stood here (mov qword [d_71178],0), and the chip let go
-        db 0x90, 0x90, 0x90, 0x90, 0x90, 0x90
+        mov qword [rel d_71178],0x0
         call console_clear
         lea rdi,[rel d_7471a]
         call api_print
@@ -49807,7 +49805,7 @@ photon_bar:
         lea rdx,[rel d_744c8]
         mov ecx,0xffffff
         mov r8d,0x202020
-        jmp near photon_bar_more        ; v3.1.83: the bar, and after it the ways 6 .. 9
+        jmp near photon_bar_more        ; v3.1.84: the bar, and after it the sixth switch (stood here: jmp near api_text)
         db 0x90, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90
 
 d_73f60:
@@ -50241,8 +50239,8 @@ d_743e0:
 d_743e8:
         db 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xE0, 0x3F
 
-d_743f0:
-        db 0x31, 0x02, 0x32, 0x04, 0x33, 0x08, 0x34, 0x01, 0x35, 0x10, 0x00, 0x00, 0x90, 0x90, 0x90, 0x90
+d_743f0:                                ; (v3.1.84: and '6' - bit 0x20, "half": kernel/New.kasm, photon_dot_next)
+        db 0x31, 0x02, 0x32, 0x04, 0x33, 0x08, 0x34, 0x01, 0x35, 0x10, 0x36, 0x20, 0x00, 0x00, 0x90, 0x90
 
 d_74400:
         db 0x61, 0x00, 0x00, 0x00, 0x0A, 0xD7, 0xA3, 0xBD
