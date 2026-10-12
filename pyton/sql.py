@@ -42,7 +42,12 @@
 #   EXISTS (select ...) - worked out once, before the statement it stands in (one that looks at the row outside
 #   it, "correlated", is not made yet); UNION and UNION ALL; ALTER TABLE name ADD [COLUMN] c [kind] | DROP
 #   [COLUMN] c | RENAME [COLUMN] a TO b | RENAME TO name.
-# Not yet (each is a step of its own): correlated sub-queries, savepoints, indexes for < and >, indexes of
+# v3.1.66: CASE [x] WHEN ... THEN ... [ELSE ...] END; [NOT] BETWEEN a AND b; NOT LIKE, ILIKE; the functions upper
+#   lower length char_length substr substring trim btrim ltrim rtrim replace strpos left right repeat reverse
+#   concat abs sign mod floor ceil ceiling round trunc coalesce nullif greatest least; TRUNCATE [TABLE] a, b;
+#   SAVEPOINT name, ROLLBACK TO [SAVEPOINT] name, RELEASE [SAVEPOINT] name (the savepoints are a list under ""
+#   inside the transaction's copy).
+# Not yet (each is a step of its own): correlated sub-queries, views, indexes for < and >, indexes of
 # several columns. ORDER BY and LIMIT after a UNION belong to its last SELECT here, to the whole in PostgreSQL.
 # The file is plain PyTon and plain Python: pyton/test.py runs examples/sql_example.py by both.
 
@@ -157,6 +162,201 @@ def _sq_name(p):
     return t[1]
 
 
+def _sq_is_fn(name):
+    return name in ["upper", "lower", "length", "char_length", "substr", "substring", "trim", "btrim", "ltrim", "rtrim",
+                    "replace", "strpos", "left", "right", "repeat", "reverse", "concat", "abs", "sign", "mod", "floor",
+                    "ceil", "ceiling", "round", "trunc", "coalesce", "nullif", "greatest", "least"]
+
+
+def _sq_strip(x, chars, front, back):
+    a = 0
+    b = len(x)
+    if front:
+        while a < b and x[a] in chars:
+            a = a + 1
+    if back:
+        while b > a and x[b - 1] in chars:
+            b = b - 1
+    return x[a:b]
+
+
+def _sq_fn(name, a):
+    # a function of PostgreSQL worked out over its values (None: NULL)
+    n = len(a)
+    if name == "coalesce":
+        for v in a:
+            if v is not None:
+                return v
+        return None
+    if name == "concat":
+        x = ""
+        for v in a:
+            if v is not None:
+                x = x + str(v)
+        return x
+    if name == "greatest" or name == "least":
+        best = None
+        for v in a:
+            if v is not None:
+                if best is None:
+                    best = v
+                elif name == "greatest" and v > best:
+                    best = v
+                elif name == "least" and v < best:
+                    best = v
+        return best
+    if n == 0 or (n < 2 and name in ["nullif", "replace", "strpos", "left", "right", "repeat", "mod"]) or (n < 3 and name == "replace"):
+        raise ValueError("function " + name + " does not exist")
+    if name == "nullif":
+        if a[0] is not None and a[1] is not None and isinstance(a[0], str) == isinstance(a[1], str) and a[0] == a[1]:
+            return None
+        return a[0]
+    for v in a:
+        if v is None:
+            return None
+    x = a[0]
+    if name in ["abs", "sign", "mod", "floor", "ceil", "ceiling", "round", "trunc"]:
+        if isinstance(x, str):
+            raise ValueError("function " + name + "(text) does not exist")
+        if name == "abs":
+            if x < 0:
+                return 0 - x
+            return x
+        if name == "sign":
+            if x < 0:
+                return -1
+            if x > 0:
+                return 1
+            return 0
+        if name == "mod":
+            if a[1] == 0:
+                raise ValueError("division by zero")
+            q = x // a[1]
+            if q < 0 and q * a[1] != x:
+                q = q + 1
+            return x - q * a[1]
+        whole = int(x)                  # towards nought
+        if name == "trunc" or whole == x:
+            return whole
+        if name == "floor":
+            if x < 0:
+                return whole - 1
+            return whole
+        if name == "ceil" or name == "ceiling":
+            if x > 0:
+                return whole + 1
+            return whole
+        if n > 1 and a[1] > 0:          # round(x, places)
+            scale = 1
+            i = 0
+            while i < a[1]:
+                scale = scale * 10
+                i = i + 1
+            if x < 0:
+                return (0 - int(0.5 - x * scale)) / scale
+            return int(x * scale + 0.5) / scale
+        if x < 0:
+            return 0 - int(0.5 - x)
+        return int(x + 0.5)
+    x = str(x)
+    if name == "upper":
+        return _sq_upper(x)
+    if name == "lower":
+        return _sq_lower(x)
+    if name == "length" or name == "char_length":
+        return len(x)
+    if name == "substr" or name == "substring":
+        if n < 2:
+            raise ValueError("function " + name + " does not exist")
+        start = a[1] - 1
+        end = len(x)
+        if n > 2:
+            if a[2] < 0:
+                raise ValueError("negative substring length not allowed")
+            end = start + a[2]
+        if start < 0:
+            start = 0
+        if end < start:
+            end = start
+        return x[start:end]
+    if name == "trim" or name == "btrim" or name == "ltrim" or name == "rtrim":
+        chars = " "
+        if n > 1:
+            chars = str(a[1])
+        return _sq_strip(x, chars, name != "rtrim", name != "ltrim")
+    if name == "reverse":
+        out = ""
+        for ch in x:
+            out = ch + out
+        return out
+    y = a[1]
+    if name == "left":
+        if y < 0:
+            y = len(x) + y
+            if y < 0:
+                y = 0
+        return x[0:y]
+    if name == "right":
+        if y < 0:
+            y = len(x) + y
+            if y < 0:
+                y = 0
+        if y > len(x):
+            y = len(x)
+        return x[len(x) - y:]
+    if name == "repeat":
+        out = ""
+        i = 0
+        while i < y:
+            out = out + x
+            i = i + 1
+        return out
+    y = str(y)
+    if name == "strpos":
+        i = 0
+        while i + len(y) <= len(x):
+            if x[i:i + len(y)] == y:
+                return i + 1
+            i = i + 1
+        return 0
+    z = str(a[2])                       # replace
+    if len(y) == 0:
+        return x
+    out = ""
+    i = 0
+    while i < len(x):
+        if x[i:i + len(y)] == y:
+            out = out + z
+            i = i + len(y)
+        else:
+            out = out + x[i]
+            i = i + 1
+    return out
+
+
+def _sq_case(p):
+    # CASE [x] WHEN ... THEN ... [ELSE ...] END: ["case", condition, value, condition, value ..., the ELSE]
+    e = ["case"]
+    base = None
+    if not _sq_is(p, "w", "when"):
+        base = _sq_or(p)
+    while _sq_take(p, "w", "when"):
+        c = _sq_or(p)
+        if base is not None:
+            c = ["=", base, c]
+        _sq_need(p, "w", "then")
+        e.append(c)
+        e.append(_sq_or(p))
+    if len(e) == 1:
+        _sq_near(p)
+    if _sq_take(p, "w", "else"):
+        e.append(_sq_or(p))
+    else:
+        e.append(["v", None])
+    _sq_need(p, "w", "end")
+    return e
+
+
 def _sq_primary(p):
     t = p[0][p[1]]
     if t[0] == "n" or t[0] == "s":
@@ -198,6 +398,20 @@ def _sq_primary(p):
             e = _sq_or(p)
             _sq_need(p, "p", ")")
             return ["agg", t[1], e]
+        if t[1] == "case":
+            return _sq_case(p)
+        if _sq_is(p, "p", "("):
+            if not _sq_is_fn(t[1]):
+                raise ValueError("function " + t[1] + " does not exist")
+            p[1] = p[1] + 1
+            e = ["fn", ["v", t[1]]]
+            if not _sq_take(p, "p", ")"):
+                while True:
+                    e.append(_sq_or(p))
+                    if not _sq_take(p, "p", ","):
+                        break
+                _sq_need(p, "p", ")")
+            return e
         if _sq_take(p, "p", "."):
             return ["c", t[1] + "." + _sq_name(p)]
         return ["c", t[1]]
@@ -234,14 +448,29 @@ def _sq_compare(p):
         if no:
             return ["notnull", e]
         return ["isnull", e]
-    if _sq_take(p, "w", "like"):
-        return ["like", e, _sq_sum(p)]
     no = False
     if _sq_is(p, "w", "not") and p[1] + 1 < len(p[0]):
         nxt = p[0][p[1] + 1]
-        if nxt[0] == "w" and nxt[1] == "in":
+        if nxt[0] == "w" and (nxt[1] == "in" or nxt[1] == "like" or nxt[1] == "ilike" or nxt[1] == "between"):
             p[1] = p[1] + 1
             no = True
+    if _sq_take(p, "w", "like"):
+        e = ["like", e, _sq_sum(p)]
+        if no:
+            e = ["not", e]
+        return e
+    if _sq_take(p, "w", "ilike"):       # LIKE that does not tell large letters from small
+        e = ["like", ["fn", ["v", "lower"], e], ["fn", ["v", "lower"], _sq_sum(p)]]
+        if no:
+            e = ["not", e]
+        return e
+    if _sq_take(p, "w", "between"):
+        low = _sq_sum(p)
+        _sq_need(p, "w", "and")
+        e = ["and", [">=", e, low], ["<=", e, _sq_sum(p)]]
+        if no:
+            e = ["not", e]
+        return e
     if _sq_take(p, "w", "in"):
         _sq_need(p, "p", "(")
         vals = []
@@ -327,6 +556,18 @@ def _sq_value(e, row, t):
         if unknown:
             return None
         return False
+    if k == "case":
+        i = 1
+        while i + 1 < len(e):
+            if _sq_value(e[i], row, t) is True:
+                return _sq_value(e[i + 1], row, t)
+            i = i + 2
+        return _sq_value(e[len(e) - 1], row, t)
+    if k == "fn":
+        a = []
+        for part in e[2:]:
+            a.append(_sq_value(part, row, t))
+        return _sq_fn(e[1][1], a)
     if k == "isnull":
         return _sq_value(e[1], row, t) is None
     if k == "notnull":
@@ -634,6 +875,10 @@ def _sq_label(e):
         return name
     if e[0] == "agg":
         return e[1]
+    if e[0] == "fn":
+        return e[1][1]
+    if e[0] == "case":
+        return "case"
     return "?column?"
 
 
@@ -1095,6 +1340,58 @@ def sql(db, text):
             out["note"] = "COMMIT"
         else:
             out["note"] = "WARNING: there is no transaction in progress"
+    elif what == "savepoint":           # the tables as they are now, kept under a name inside the transaction
+        name = _sq_name(p)
+        if "" not in db:
+            raise ValueError("SAVEPOINT can only be used in transaction blocks")
+        if "" not in db[""]:
+            db[""][""] = []
+        db[""][""].append([name, _sq_copy(db)])
+        out["note"] = "SAVEPOINT"
+    elif what == "release" or (what == "rollback" and _sq_is(p, "w", "to")):
+        back = what == "rollback"
+        if back:
+            _sq_need(p, "w", "to")
+        _sq_take(p, "w", "savepoint")
+        name = _sq_name(p)
+        if "" not in db:
+            if back:
+                raise ValueError("ROLLBACK TO SAVEPOINT can only be used in transaction blocks")
+            raise ValueError("RELEASE SAVEPOINT can only be used in transaction blocks")
+        points = []
+        if "" in db[""]:
+            points = db[""][""]
+        at = len(points) - 1
+        while at >= 0 and points[at][0] != name:
+            at = at - 1
+        if at < 0:
+            raise ValueError('savepoint "' + name + '" does not exist')
+        if back:                        # the tables as they were then; the savepoint stays, the later ones are gone
+            while len(points) > at + 1:
+                points.pop()
+            names = []
+            for n in db:
+                if n != "":
+                    names.append(n)
+            for n in names:
+                db.pop(n)
+            then = _sq_copy(points[at][1])
+            for n in then:
+                db[n] = then[n]
+            out["note"] = "ROLLBACK"
+        else:                           # it and the later ones are forgotten; what was done stays
+            while len(points) > at:
+                points.pop()
+            out["note"] = "RELEASE"
+    elif what == "truncate":
+        _sq_take(p, "w", "table")
+        while True:
+            t = _sq_table(db, _sq_name(p))
+            t["rows"] = []
+            t["ix"] = {}
+            if not _sq_take(p, "p", ","):
+                break
+        out["note"] = "TRUNCATE TABLE"
     elif what == "rollback" or what == "abort":
         if "" in db:
             kept = db.pop("")
@@ -1104,7 +1401,8 @@ def sql(db, text):
             for name in names:
                 db.pop(name)
             for name in kept:
-                db[name] = kept[name]
+                if name != "":
+                    db[name] = kept[name]
             out["note"] = "ROLLBACK"
         else:
             out["note"] = "WARNING: there is no transaction in progress"

@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.1.65 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.1.66 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -781,6 +781,17 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.1.66** **The database: CASE, BETWEEN, functions, TRUNCATE, savepoints (T108).**
+`pyton/sql.py`: **CASE** [x] WHEN ... THEN ... [ELSE ...] END (also inside sum(), GROUP BY, WHERE); **[NOT] BETWEEN**
+a AND b; **NOT LIKE**, **ILIKE**; **29 functions** - upper lower length char_length substr substring trim btrim
+ltrim rtrim replace strpos left right repeat reverse concat, abs sign mod floor ceil ceiling round trunc, coalesce
+nullif greatest least - with PostgreSQL's care for NULL (a NULL in gives NULL out, except coalesce, concat,
+greatest, least) and its refusals (function x does not exist; negative substring length not allowed);
+**TRUNCATE** [TABLE] a, b; **SAVEPOINT** name, **ROLLBACK TO** [SAVEPOINT] name, **RELEASE** [SAVEPOINT] name (the
+savepoints are a list inside the transaction's copy; outside a transaction they are refused as PostgreSQL
+refuses them). *Proved*: the example, 191 statements now, the same under real Python and compiled (8 of 8).
+*Not made*: views, sequences, COPY, MERGE, dates, correlated sub-queries, ORDER BY 1 (a column by its place).
+*Not run*: in Base on the Y520 or in QEMU - the library alone.
 - [ ] **v3.1.65** **The database has a place of its own on the disk (T108, the owner's four points).**
 The owner: "a special place on the disk is kept for it - nothing else can get in there; it may take more
 dynamically". Made as he agreed: (1) **one region of the disk for the whole database** - 16 MB (32768 sectors),
@@ -2011,7 +2022,7 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.65):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.66):
       50. Base: open a table (or make one), change something, restart, open it again: the line under the table says "in the database's place: N of its 32768 sectors are taken". Q: `select a.x, b.y from a, b` works now.
       49. *Base, an index (v3.1.63)*: with the tables `folk` and `towns` of before, Q: explain select folk.name, towns.land from
 folk join towns on folk.town = towns.name - "Seq Scan" twice; then Q: create unique index on towns (name) - and the
