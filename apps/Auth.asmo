@@ -1,0 +1,354 @@
+# Auth.asmo - Authenticator (NinuxOS v3.1.41; T110 of the owner's list).
+#
+# "An application that writes out six digits ... wherever you sign up, authentication may be wanted."
+# The six digits are the ones the world already uses (TOTP, RFC 6238): a secret shared once with the place
+# you sign in to, and the time. Every 30 seconds: HMAC-SHA1(secret, time / 30) -> six digits. So a secret
+# given by any service that offers "an authenticator app" (its letters A - Z, 2 - 7) works here as it is.
+# SHA-1 and HMAC are written out below in PyTon - nothing is borrowed.
+# The secrets are kept in the text object `authkeys` of the cabinet (lock it: `lock authkeys`).
+# The clock of the machine may show the local hour; UTC is what counts: [ and ] say how many hours the
+# clock is ahead of UTC (kept with the secrets).
+# Keys: A add (a name, Enter, the secret, Enter), D delete, up / down choose, [ ] the hours, ESC closes.
+
+META = {"type": "icon", "label": "Auth", "kind": "app"}
+
+NAMES = []
+KEYS = []       # each a list of bytes
+SECRETS = []    # as typed
+ahead = 0       # hours the machine's clock is ahead of UTC
+sel = 0
+mode = 0        # 0 the list, 1 a name is typed, 2 a secret is typed
+line = ""
+newname = ""
+wx = 0
+wy = 0
+last = -1
+
+
+def draw(x, y):
+    fill_round(x + 26, y + 8, 44, 48, 0x1C1A32, 8)
+    fill_round(x + 36, y + 14, 24, 20, 0x00D6B4, 10)
+    fill_round(x + 42, y + 20, 12, 14, 0x1C1A32, 6)
+    fill_round(x + 32, y + 28, 32, 22, 0x7B5CFF, 4)
+    text(x + 33, y + 59, "Auth", 0x000000)
+    text(x + 32, y + 58, "Auth", 0xFFFFFF)
+
+
+def _rol(x, n):
+    return ((x << n) | (x >> (32 - n))) & 0xFFFFFFFF
+
+
+def _sha1(m):
+    # m: a list of bytes -> a list of 20 bytes
+    h0 = 0x67452301
+    h1 = 0xEFCDAB89
+    h2 = 0x98BADCFE
+    h3 = 0x10325476
+    h4 = 0xC3D2E1F0
+    bits = len(m) * 8
+    d = []
+    for b in m:
+        d.append(b)
+    d.append(0x80)
+    while len(d) % 64 != 56:
+        d.append(0)
+    i = 7
+    while i >= 0:
+        d.append((bits >> (i * 8)) & 255)
+        i = i - 1
+    at = 0
+    while at < len(d):
+        w = []
+        i = 0
+        while i < 16:
+            w.append((d[at + i * 4] << 24) | (d[at + i * 4 + 1] << 16) | (d[at + i * 4 + 2] << 8) | d[at + i * 4 + 3])
+            i = i + 1
+        while i < 80:
+            w.append(_rol(w[i - 3] ^ w[i - 8] ^ w[i - 14] ^ w[i - 16], 1))
+            i = i + 1
+        a = h0
+        b = h1
+        c = h2
+        e = h3
+        f = h4
+        i = 0
+        while i < 80:
+            if i < 20:
+                g = (b & c) | ((b ^ 0xFFFFFFFF) & e)
+                k = 0x5A827999
+            elif i < 40:
+                g = b ^ c ^ e
+                k = 0x6ED9EBA1
+            elif i < 60:
+                g = (b & c) | (b & e) | (c & e)
+                k = 0x8F1BBCDC
+            else:
+                g = b ^ c ^ e
+                k = 0xCA62C1D6
+            t = (_rol(a, 5) + g + f + k + w[i]) & 0xFFFFFFFF
+            f = e
+            e = c
+            c = _rol(b, 30)
+            b = a
+            a = t
+            i = i + 1
+        h0 = (h0 + a) & 0xFFFFFFFF
+        h1 = (h1 + b) & 0xFFFFFFFF
+        h2 = (h2 + c) & 0xFFFFFFFF
+        h3 = (h3 + e) & 0xFFFFFFFF
+        h4 = (h4 + f) & 0xFFFFFFFF
+        at = at + 64
+    out = []
+    for h in [h0, h1, h2, h3, h4]:
+        out.append((h >> 24) & 255)
+        out.append((h >> 16) & 255)
+        out.append((h >> 8) & 255)
+        out.append(h & 255)
+    return out
+
+
+def _hmac(key, msg):
+    k = []
+    for b in key:
+        k.append(b)
+    if len(k) > 64:
+        k = _sha1(k)
+    while len(k) < 64:
+        k.append(0)
+    inner = []
+    outer = []
+    for b in k:
+        inner.append(b ^ 0x36)
+        outer.append(b ^ 0x5C)
+    for b in msg:
+        inner.append(b)
+    for b in _sha1(inner):
+        outer.append(b)
+    return _sha1(outer)
+
+
+def _code(key, counter):
+    # the six digits for this half-minute
+    msg = []
+    i = 7
+    while i >= 0:
+        msg.append((counter >> (i * 8)) & 255)
+        i = i - 1
+    h = _hmac(key, msg)
+    o = h[19] & 15
+    n = ((h[o] & 127) << 24) | (h[o + 1] << 16) | (h[o + 2] << 8) | h[o + 3]
+    s = str(n % 1000000)
+    while len(s) < 6:
+        s = "0" + s
+    return s
+
+
+def _base32(s):
+    # the letters A - Z and 2 - 7 of a secret -> its bytes (anything else is passed over)
+    out = []
+    acc = 0
+    have = 0
+    i = 0
+    while i < len(s):
+        c = ord(s[i])
+        v = -1
+        if c >= 97 and c <= 122:
+            c = c - 32
+        if c >= 65 and c <= 90:
+            v = c - 65
+        elif c >= 50 and c <= 55:
+            v = c - 24
+        if v >= 0:
+            acc = (acc << 5) | v
+            have = have + 5
+            if have >= 8:
+                have = have - 8
+                out.append((acc >> have) & 255)
+                acc = acc & ((1 << have) - 1)
+        i = i + 1
+    return out
+
+
+def _days(y, m, d):
+    # days from 1 January 1970 to this date
+    if m <= 2:
+        y = y - 1
+        m = m + 12
+    era = y // 400
+    yoe = y - era * 400
+    doy = (153 * (m - 3) + 2) // 5 + d - 1
+    doe = yoe * 365 + yoe // 4 - yoe // 100 + doy
+    return era * 146097 + doe - 719468
+
+
+def _seconds():
+    # seconds since 1970, UTC, by the machine's clock
+    y = int(system("year"))
+    mo = int(system("month"))
+    d = int(system("day"))
+    h = int(system("hour"))
+    mi = int(system("minute"))
+    s = int(system("second"))
+    return _days(y, mo, d) * 86400 + (h - ahead) * 3600 + mi * 60 + s
+
+
+def _load():
+    global ahead
+    t = load_text("authkeys")
+    word = ""
+    words = []
+    i = 0
+    while i <= len(t):
+        c = 10
+        if i < len(t):
+            c = ord(t[i])
+        if c == 10 or c == 32:
+            if len(word) > 0:
+                words.append(word)
+            word = ""
+        else:
+            word = word + chr(c)
+        i = i + 1
+    i = 0
+    while i + 1 < len(words):
+        if words[i] == "utc":
+            ahead = int(words[i + 1])
+        else:
+            NAMES.append(words[i])
+            SECRETS.append(words[i + 1])
+            KEYS.append(_base32(words[i + 1]))
+        i = i + 2
+
+
+def _save():
+    t = "utc " + str(ahead) + "\n"
+    i = 0
+    while i < len(NAMES):
+        t = t + NAMES[i] + " " + SECRETS[i] + "\n"
+        i = i + 1
+    save_text("authkeys", t)
+
+
+def _list():
+    fill(wx + 12, wy + 40, 416, 296, 0x0C0B16)
+    now = _seconds()
+    left = 30 - now % 30
+    if len(NAMES) == 0:
+        text(wx + 24, wy + 60, "No secrets yet. A: add one (a name, then the secret", 0xC9CEDE)
+        text(wx + 24, wy + 78, "the service shows under its picture of squares).", 0xC9CEDE)
+    i = 0
+    while i < len(NAMES) and i < 7:
+        y = wy + 48 + i * 40
+        if i == sel:
+            fill(wx + 16, y, 408, 36, 0x262440)
+        text(wx + 28, y + 10, NAMES[i], 0xECECF5)
+        c = _code(KEYS[i], now // 30)
+        ink = 0x00D6B4
+        if left <= 5:
+            ink = 0xFFB020
+        text_big(wx + 250, y + 2, c[0] + c[1] + c[2] + " " + c[3] + c[4] + c[5], ink, 2)
+        i = i + 1
+    fill(wx + 16, wy + 330, 408, 4, 0x262440)
+    fill(wx + 16, wy + 330, left * 408 // 30, 4, 0x7B5CFF)
+
+
+def _bar():
+    fill(wx + 12, wy + 340, 416, 44, 0x0C0B16)
+    if mode == 1:
+        text(wx + 20, wy + 346, "A name, then Enter: " + line + "_", 0xFFB020)
+    elif mode == 2:
+        text(wx + 20, wy + 346, "Secret: " + line + "_", 0xFFB020)
+    else:
+        text(wx + 20, wy + 346, "A add  D delete  [ ] clock " + str(ahead) + " h ahead of UTC", 0xC9CEDE)
+    text(wx + 20, wy + 364, "new digits every 30 seconds; ESC closes", 0x7A8794)
+
+
+def _press(k):
+    global mode, line, newname, sel, ahead
+    if mode == 0:
+        if k == 97 or k == 65:
+            mode = 1
+            line = ""
+        elif (k == 100 or k == 68) and sel < len(NAMES):
+            NAMES.pop(sel)
+            SECRETS.pop(sel)
+            KEYS.pop(sel)
+            if sel > 0 and sel >= len(NAMES):
+                sel = sel - 1
+            _save()
+        elif k == 0x80 and sel > 0:
+            sel = sel - 1
+        elif k == 0x81 and sel + 1 < len(NAMES):
+            sel = sel + 1
+        elif k == 91 and ahead > -12:
+            ahead = ahead - 1
+            _save()
+        elif k == 93 and ahead < 14:
+            ahead = ahead + 1
+            _save()
+    else:
+        if k == 10 or k == 13:
+            if mode == 1 and len(line) > 0:
+                newname = line
+                line = ""
+                mode = 2
+            elif mode == 2:
+                key = _base32(line)
+                if len(key) > 0 and len(NAMES) < 7:
+                    NAMES.append(newname)
+                    SECRETS.append(line)
+                    KEYS.append(key)
+                    sel = len(NAMES) - 1
+                    _save()
+                mode = 0
+        elif k == 8:
+            if len(line) > 0:
+                line = line[0:len(line) - 1]
+        elif k > 32 and k < 127 and len(line) < 40:
+            line = line + chr(k)
+    _list()
+    _bar()
+
+
+def open(sw, sh):
+    global wx, wy, last, mode, sel
+    wx = (sw - 440) // 2
+    wy = (sh - 34 - 392) // 2
+    window(wx, wy, 440, 392, "Authenticator")
+    mode = 0
+    sel = 0
+    while len(NAMES) > 0:
+        NAMES.pop()
+        SECRETS.pop()
+        KEYS.pop()
+    if meta_of("authkeys", "type") == "text":
+        _load()
+    _list()
+    _bar()
+    prev = 0
+    while True:
+        e = poll()
+        if e == 1:
+            k = key()
+            if k == 27:
+                if mode == 0:
+                    break
+                mode = 0
+                _bar()
+            else:
+                _press(k)
+        elif e == 2:
+            mx = mouse_x()
+            my = mouse_y()
+            cursor_show(mx, my)
+            b = mouse_buttons()
+            if b == 1 and prev == 0:
+                if mx >= wx + 414 and mx < wx + 432 and my >= wy + 6 and my < wy + 24:
+                    break
+            prev = b
+        now = ticks() // 100
+        if now != last:
+            last = now
+            _list()
+    cursor_hide()
+    return 0

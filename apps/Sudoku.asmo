@@ -1,0 +1,279 @@
+# Sudoku.asmo - Sudoku (NinuxOS v3.1.41; T32 of the owner's list).
+#
+# Nine rows, nine columns, nine boxes: every one of them holds each of 1 .. 9 once. A new puzzle is made
+# every time: a full grid is shuffled (digits, rows inside a band, columns inside a stack, bands, stacks),
+# then cells are taken away one by one as long as the puzzle still has ONE answer - a small search says so.
+# Mouse: click a cell. Keys: arrows move, 1 - 9 write, 0 / Backspace / Delete empty the cell,
+# N a new puzzle, ESC closes. A digit that stands twice in its row, column or box is red.
+
+META = {"type": "icon", "label": "Sudoku", "kind": "app"}
+
+G = []          # the puzzle now: 81 numbers, 0 = empty
+FIX = []        # 1: a cell the puzzle gave
+W = []          # the work grid of the search
+wx = 0
+wy = 0
+sel = 40
+found = 0
+CELL = 40
+
+
+def draw(x, y):
+    fill_round(x + 24, y + 8, 48, 48, 0x1C1A32, 6)
+    i = 0
+    while i < 9:
+        c = 0x33305A
+        if i == 0 or i == 4 or i == 8:
+            c = 0x7B5CFF
+        if i == 2 or i == 6:
+            c = 0x00D6B4
+        fill(x + 28 + (i % 3) * 14, y + 12 + (i // 3) * 14, 12, 12, c)
+        i = i + 1
+    text(x + 25, y + 59, "Sudoku", 0x000000)
+    text(x + 24, y + 58, "Sudoku", 0xFFFFFF)
+
+
+def _fits(g, p, d):
+    r = p // 9
+    c = p % 9
+    i = 0
+    while i < 9:
+        if g[r * 9 + i] == d and r * 9 + i != p:
+            return 0
+        if g[i * 9 + c] == d and i * 9 + c != p:
+            return 0
+        q = (r // 3) * 27 + (c // 3) * 3 + (i // 3) * 9 + i % 3
+        if g[q] == d and q != p:
+            return 0
+        i = i + 1
+    return 1
+
+
+def _count(p):
+    # how many answers the work grid has from cell p on; it stops at two
+    global found
+    while p < 81 and W[p] != 0:
+        p = p + 1
+    if p == 81:
+        found = found + 1
+        return 0
+    d = 1
+    while d <= 9 and found < 2:
+        if _fits(W, p, d) == 1:
+            W[p] = d
+            _count(p + 1)
+            W[p] = 0
+        d = d + 1
+    return 0
+
+
+def _swap_rows(a, b):
+    i = 0
+    while i < 9:
+        t = G[a * 9 + i]
+        G[a * 9 + i] = G[b * 9 + i]
+        G[b * 9 + i] = t
+        i = i + 1
+
+
+def _swap_cols(a, b):
+    i = 0
+    while i < 9:
+        t = G[i * 9 + a]
+        G[i * 9 + a] = G[i * 9 + b]
+        G[i * 9 + b] = t
+        i = i + 1
+
+
+def _new():
+    global found, sel
+    while len(G) > 0:
+        G.pop()
+        FIX.pop()
+        W.pop()
+    perm = [1, 2, 3, 4, 5, 6, 7, 8, 9]
+    i = 8
+    while i > 0:
+        j = random(i + 1)
+        t = perm[i]
+        perm[i] = perm[j]
+        perm[j] = t
+        i = i - 1
+    p = 0
+    while p < 81:
+        G.append(perm[((p // 9) * 3 + (p // 9) // 3 + p % 9) % 9])
+        FIX.append(1)
+        W.append(0)
+        p = p + 1
+    n = 0
+    while n < 20:                       # rows inside a band, columns inside a stack
+        b = random(3) * 3
+        _swap_rows(b + random(3), b + random(3))
+        b = random(3) * 3
+        _swap_cols(b + random(3), b + random(3))
+        n = n + 1
+    n = 0
+    while n < 6:                        # whole bands, whole stacks
+        a = random(3)
+        b = random(3)
+        i = 0
+        while i < 3:
+            _swap_rows(a * 3 + i, b * 3 + i)
+            i = i + 1
+        a = random(3)
+        b = random(3)
+        i = 0
+        while i < 3:
+            _swap_cols(a * 3 + i, b * 3 + i)
+            i = i + 1
+        n = n + 1
+    order = []
+    p = 0
+    while p < 81:
+        order.append(p)
+        p = p + 1
+    i = 80
+    while i > 0:
+        j = random(i + 1)
+        t = order[i]
+        order[i] = order[j]
+        order[j] = t
+        i = i - 1
+    gone = 0
+    n = 0
+    while n < 81 and gone < 46:
+        p = order[n]
+        kept = G[p]
+        G[p] = 0
+        i = 0
+        while i < 81:
+            W[i] = G[i]
+            i = i + 1
+        found = 0
+        _count(0)
+        if found == 1:
+            FIX[p] = 0
+            gone = gone + 1
+        else:
+            G[p] = kept
+        n = n + 1
+    sel = 40
+
+
+def _cell(p):
+    r = p // 9
+    c = p % 9
+    x = wx + 20 + c * CELL + (c // 3) * 4
+    y = wy + 44 + r * CELL + (r // 3) * 4
+    ground = 0x1C1A32
+    if FIX[p] == 1:
+        ground = 0x262440
+    if p == sel:
+        ground = 0x7B5CFF
+    fill(x, y, CELL - 2, CELL - 2, ground)
+    if G[p] != 0:
+        ink = 0x00D6B4
+        if FIX[p] == 1:
+            ink = 0xECECF5
+        if _fits(G, p, G[p]) == 0:
+            ink = 0xFF3D8B
+        if p == sel and ink == 0x00D6B4:
+            ink = 0xFFFFFF
+        text_big(x + 11, y + 3, str(G[p]), ink, 2)
+
+
+def _left():
+    n = 0
+    p = 0
+    while p < 81:
+        if G[p] == 0 or _fits(G, p, G[p]) == 0:
+            n = n + 1
+        p = p + 1
+    return n
+
+
+def _bar():
+    fill(wx + 12, wy + 424, 376, 40, 0x0C0B16)
+    n = _left()
+    if n == 0:
+        text(wx + 20, wy + 428, "Solved. N: a new puzzle.", 0x00D6B4)
+    else:
+        text(wx + 20, wy + 428, str(n) + " cells left to fill or to mend.", 0xC9CEDE)
+    text(wx + 20, wy + 446, "arrows, 1-9, 0 empties, N new, ESC closes", 0x7A8794)
+
+
+def _all():
+    fill(wx + 16, wy + 40, 376, 376, 0x0C0B16)
+    p = 0
+    while p < 81:
+        _cell(p)
+        p = p + 1
+    _bar()
+
+
+def _go(p):
+    global sel
+    old = sel
+    sel = p
+    _cell(old)
+    _cell(sel)
+
+
+def _press(k):
+    global sel
+    if k == 0x80 and sel >= 9:
+        _go(sel - 9)
+    elif k == 0x81 and sel < 72:
+        _go(sel + 9)
+    elif k == 0x82 and sel % 9 > 0:
+        _go(sel - 1)
+    elif k == 0x83 and sel % 9 < 8:
+        _go(sel + 1)
+    elif k == 110 or k == 78:
+        fill(wx + 12, wy + 424, 376, 40, 0x0C0B16)
+        text(wx + 20, wy + 428, "A new puzzle is being made ...", 0xFFB020)
+        _new()
+        _all()
+    elif FIX[sel] == 0:
+        if k >= 49 and k <= 57:
+            G[sel] = k - 48
+            _all()
+        elif k == 48 or k == 8 or k == 0x86 or k == 32:
+            G[sel] = 0
+            _all()
+
+
+def open(sw, sh):
+    global wx, wy
+    wx = (sw - 400) // 2
+    wy = (sh - 34 - 476) // 2
+    window(wx, wy, 400, 476, "Sudoku")
+    text(wx + 20, wy + 200, "A new puzzle is being made ...", 0xFFB020)
+    _new()
+    _all()
+    prev = 0
+    while True:
+        e = poll()
+        if e == 1:
+            k = key()
+            if k == 27:
+                break
+            _press(k)
+        elif e == 2:
+            mx = mouse_x()
+            my = mouse_y()
+            cursor_show(mx, my)
+            b = mouse_buttons()
+            if b == 1 and prev == 0:
+                if mx >= wx + 374 and mx < wx + 392 and my >= wy + 6 and my < wy + 24:
+                    break
+                c = 0
+                while c < 81:
+                    x = wx + 20 + (c % 9) * CELL + ((c % 9) // 3) * 4
+                    y = wy + 44 + (c // 9) * CELL + ((c // 9) // 3) * 4
+                    if mx >= x and mx < x + CELL and my >= y and my < y + CELL:
+                        _go(c)
+                    c = c + 1
+            prev = b
+    cursor_hide()
+    return 0

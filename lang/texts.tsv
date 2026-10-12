@@ -155,6 +155,14 @@ bf19d331	apps/Acpi.asmo	1	yes	with it this machine answers as a plain device wit
 3562777b	apps/Ask.asmo	4	yes	Ask
 6403f2b7	apps/Ask.asmo	3	maybe	New
 a8323a2a	apps/Ask.asmo	1	maybe	Web
+494bfaa7	apps/Auth.asmo	1	yes	 h ahead of UTC
+2ec2ef56	apps/Auth.asmo	1	yes	A add  D delete  [ ] clock 
+71219e9a	apps/Auth.asmo	1	yes	A name, then Enter: 
+35d0f5fb	apps/Auth.asmo	3	maybe	Auth
+4853c808	apps/Auth.asmo	1	maybe	Authenticator
+1f829076	apps/Auth.asmo	1	yes	No secrets yet. A: add one (a name, then the secret
+9be282f8	apps/Auth.asmo	1	yes	new digits every 30 seconds; ESC closes
+5a3e6d30	apps/Auth.asmo	1	yes	the service shows under its picture of squares).
 9439c40f	apps/Bags.asmo	2	yes	' is not in the cabinet any more.
 87c94ff8	apps/Bags.asmo	1	yes	A vault now: it asks for the password.
 81cf1fc8	apps/Bags.asmo	2	yes	Bags
@@ -425,6 +433,11 @@ d1c7f745	apps/Socials.asmo	1	yes	Made: the object p_
 2c8ce0a8	apps/Stranger.asmo	1	log	[stranger] still here: it was refused
 0b0a58d9	apps/Stranger.asmo	1	yes	asking to switch the machine off ...
 4f23536c	apps/Stranger.asmo	1	yes	refused: the machine is still on
+1fca2d5e	apps/Sudoku.asmo	1	yes	 cells left to fill or to mend.
+041b5949	apps/Sudoku.asmo	2	yes	A new puzzle is being made ...
+ef983452	apps/Sudoku.asmo	1	yes	Solved. N: a new puzzle.
+bc3caaac	apps/Sudoku.asmo	4	maybe	Sudoku
+47f2d791	apps/Sudoku.asmo	1	yes	arrows, 1-9, 0 empties, N new, ESC closes
 04b0c0cd	kernel/Kernel.kasm	1	yes	      in object '
 1865b896	kernel/Kernel.kasm	1	yes	      in the kernel\n
 65b08039	kernel/Kernel.kasm	1	yes	      memory window BAR

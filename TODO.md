@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.1.40 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.1.41 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -741,6 +741,28 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.1.41** **The list, from the easiest on (the owner: "order them from the easiest to the hardest and grind them one by one, without stopping"): Sudoku (T32) and the Authenticator (T110). The overview of the whole project, docs/OBZOR.md.**
+**Sudoku** (`apps/Sudoku.asmo`, PyTon; on the desk): a new puzzle each time - a full grid shuffled (digits, rows in
+a band, columns in a stack, bands, stacks), then cells taken away one by one as long as the puzzle keeps ONE answer
+(a small search counts the answers and stops at two). Click or arrows choose a cell, 1 - 9 write, 0 / Backspace /
+Delete empty, N a new puzzle, ESC closes; a digit that stands twice in its row, column or box is red; the line
+below says how many cells are left. *Seen in QEMU*: opened from the desk, digits typed (the clashing ones red), a
+new puzzle made with N, closed. **Authenticator** (`apps/Auth.asmo`, PyTon; on the desk): the six digits the world
+already uses (TOTP, RFC 6238: HMAC-SHA1 of a shared secret and the time, new every 30 seconds) - so a secret given
+by any service that offers "an authenticator app" works as it is. SHA-1, HMAC and the reading of a secret's letters
+are written out in PyTon. The secrets lie in the text object `authkeys` (to be locked with `lock`); A adds (a name,
+the secret), D deletes, [ and ] say how many hours the machine's clock is ahead of UTC. *Proved*: `python
+test/try/auth_check.py` runs the program's own functions under real Python against the published examples
+(SHA-1 of "abc", the digits at four moments of RFC 6238, a secret's letters, two dates) - all right. *Seen in QEMU*:
+the published secret typed in; at 08:57:43 it showed 004 089, which is what Python's own hmac gives for that
+half-minute; closed and opened again, the secret was kept. The owner's "a kind of our own, signed with the
+machine's key" is not made. **docs/OBZOR.md** (asked by the owner): the project file by file in Bulgarian - what each
+part does, how and why, what is new, what is missing, and why one should have it. *Found on the way*: `del LIST[:]`
+is not compiled by py2asm yet (written as a loop of pop); an icon draws its own label; the icons of the desk move
+as programs are added, so a test script's click must be looked up again (noted in the scripts). **The order from
+here, easiest first**: Solitaire (T35), the battery's icon (T20), notifications (T19), a loading and a login
+screen (T17, T18), QR (T113), chess (T34), databases (T108), the printer (T103), two programs in one window (T104),
+the desk put together by its user (T114, after the owner's three answers) - and Wi-Fi (T21) is the hard one.
 - [ ] **v3.1.40** **`chips picture`: 30 seconds or ESC, a line that counts while it runs and the measures at the end; two pictures, the finished one put on the screen only between two pictures the screen draws - against the tearing (T92).**
 **The owner on v3.1.39**: "you have made it silly again - it redraws all the time while it works, how do you expect
 text to be there; let it work 30 seconds or until ESC and then print its measures ... I want to know how many
@@ -1531,7 +1553,10 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.40):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.41):
+      33. *Sudoku and Auth on the desk (v3.1.41)*: open each from its icon. Sudoku: arrows, digits, N. Auth: A, a name, Enter, a
+secret from any service that offers an authenticator app, Enter - and set [ ] to the hours your clock is ahead of
+UTC (3 in Bulgaria in summer, 2 in winter); the digits must be the ones the phone shows.
       32. *`chips picture` on the Y520 (v3.1.40)*: watch whether the spheres still tear; let it run the 30 seconds (or ESC) and
 photograph the lines at the top: pictures, pictures a second, how many were put on the screen, the three times and
 the three lines about the outputs.

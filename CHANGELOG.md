@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.1.41** (12 October 2026)
+  - Two new programs on the desk, in PyTon: Sudoku (a new one-answer puzzle each time) and the Authenticator (the six digits of TOTP, proved against RFC 6238). docs/OBZOR.md: the whole project file by file, in Bulgarian.
 - **v3.1.40** (12 October 2026)
   - `chips picture`: runs 30 seconds or until ESC; a line counts while it runs, the measures stand at the end; two pictures - the chip draws one while the other is copied to the screen only between two pictures the screen draws (its line counter), so that none is torn.
 - **v3.1.39** (12 October 2026)

@@ -13,3 +13,5 @@ Layers.asmo   layers
 Dock.asmo     dock
 Npad.asmo     npad
 Doom.asmo     doom
+Sudoku.asmo   sudoku
+Auth.asmo     auth

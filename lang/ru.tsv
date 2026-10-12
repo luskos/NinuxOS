@@ -155,6 +155,14 @@ bf19d331	with it this machine answers as a plain device with one pipe each way (
 3562777b	Ask	
 6403f2b7	New	
 a8323a2a	Web	
+494bfaa7	 h ahead of UTC	
+2ec2ef56	A add  D delete  [ ] clock 	
+71219e9a	A name, then Enter: 	
+35d0f5fb	Auth	
+4853c808	Authenticator	
+1f829076	No secrets yet. A: add one (a name, then the secret	
+9be282f8	new digits every 30 seconds; ESC closes	
+5a3e6d30	the service shows under its picture of squares).	
 9439c40f	' is not in the cabinet any more.	
 87c94ff8	A vault now: it asks for the password.	
 81cf1fc8	Bags	
@@ -425,6 +433,11 @@ d1c7f745	Made: the object p_
 2c8ce0a8	[stranger] still here: it was refused	
 0b0a58d9	asking to switch the machine off ...	
 4f23536c	refused: the machine is still on	
+1fca2d5e	 cells left to fill or to mend.	
+041b5949	A new puzzle is being made ...	
+ef983452	Solved. N: a new puzzle.	
+bc3caaac	Sudoku	
+47f2d791	arrows, 1-9, 0 empties, N new, ESC closes	
 04b0c0cd	      in object '	
 1865b896	      in the kernel\n	
 65b08039	      memory window BAR	

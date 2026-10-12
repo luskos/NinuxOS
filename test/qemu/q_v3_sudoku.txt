@@ -1,0 +1,21 @@
+# q_v3_sudoku.txt - v3.1.41: Sudoku on the desk (T32)
+qemu -smp 2 -m 2G -cpu max
+waitlog [chain] the system started 90
+wait 5
+moveto 448 55
+click
+wait 12
+snap s_01_open
+key 5
+key right
+key 5
+key down
+key 7
+wait 1
+snap s_02_typed
+key n
+wait 10
+snap s_03_new
+esc
+wait 2
+snap s_04_closed

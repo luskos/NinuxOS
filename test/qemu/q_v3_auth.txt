@@ -1,0 +1,24 @@
+# q_v3_auth.txt - v3.1.41: Authenticator (T110): a secret of the published examples typed in, its six digits shown
+# (the icon stood at 352 240 when this was written; the desk fills in the order of the cabinet)
+qemu -smp 2 -m 2G -cpu max
+waitlog [chain] the system started 90
+wait 5
+moveto 352 240
+click
+wait 6
+snap a_01_empty
+key a
+text test
+enter
+text GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ
+wait 1
+snap a_02_typing
+enter
+wait 3
+snap a_03_code
+esc
+wait 2
+moveto 352 240
+click
+wait 6
+snap a_04_again
