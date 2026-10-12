@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.1.39 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.1.40 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -741,6 +741,27 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.1.40** **`chips picture`: 30 seconds or ESC, a line that counts while it runs and the measures at the end; two pictures, the finished one put on the screen only between two pictures the screen draws - against the tearing (T92).**
+**The owner on v3.1.39**: "you have made it silly again - it redraws all the time while it works, how do you expect
+text to be there; let it work 30 seconds or until ESC and then print its measures ... I want to know how many
+pictures it reaches: in 30 s so many, we reckon and see how many a second - for so complex an object and rendering
+it is cool. The thing is that it tears because of the speed; that must be mended somehow too." **Made**: (1) it
+runs 30 seconds or until ESC; the first line of the screen says, once a second, how many pictures the chip has
+reckoned and how many were put on the screen; at the end, in the same place: the pictures, the seconds, pictures a
+second, how many were put on the screen, and of a picture's time how much is setting up, the chip, the copy. (2)
+**The tearing**: a picture was copied to the screen the moment it was done, wherever the screen was just drawing -
+so one saw the upper part of one picture and the lower of the next. Now there are **two pictures**: the chip
+draws into one while the other, finished, waits; the processor reads the line the screen is drawing (the chip's
+register 0x70000) and copies the finished picture only when that line is past the picture's last or far enough
+above its first, and only once for each picture the screen draws (its counter, 0x70040). The chip does not wait:
+it goes on reckoning as fast as it can, and its count is the measure; the screen gets a whole picture each time
+it draws one. The spheres move by the screen's count of pictures, so their speed no longer depends on how fast
+the chip is. If the counter stands still (a hundred pictures and none put on), every picture is put on as before
+and the word says so. *The two registers are remembered from the maker's driver, not read again.* And they are
+those of the chip's **first output**: if the monitor the owner looks at hangs on the second or third, the lines
+counted are another screen's and the tearing stays - so the word also says which outputs draw (0x70008, 0x71008,
+0x72008). *Tried here*: the build, both assemblers the same bytes; the system starts in QEMU and the two suits
+change places. *Not tried*: all of this on the chip - QEMU has none.
 - [ ] **v3.1.39** **The first acceleration, seen on the Y520: 123.2 pictures a second on the chip against the processor's 33.8. The wardrobe: suits that share a place, as the owner meant suits to be (T91). `chips picture` stops at ESC and says where its time goes.**
 **The owner on v3.1.38**: "it goes well ... it spins very fast and very cool! super! `chips picture` ... 123.2
 pictures a second, 616 pictures in all"; "the trouble is there is no way to stop it, and not all it shows is seen".
@@ -1510,7 +1531,10 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.39):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.40):
+      32. *`chips picture` on the Y520 (v3.1.40)*: watch whether the spheres still tear; let it run the 30 seconds (or ESC) and
+photograph the lines at the top: pictures, pictures a second, how many were put on the screen, the three times and
+the three lines about the outputs.
       31. *On the Y520 (v3.1.39)*: `chips circuit`, then `chips picture` (it runs 20 seconds - press ESC after a few), then `chips
 circuit` again: the two suits must change places without a complaint. Photograph what `chips picture` says above
 the picture: pictures a second and the three times (setting up, the chip, the copy).

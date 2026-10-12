@@ -378,7 +378,7 @@ chips_says_how:
         db '   `chips circuit` runs Vatman', 39, 's adder, made into the chip', 39, 's code from the circuit;', 10
         db '   `chips sixteen` does the same with sixteen numbers at a time;', 10
         db '   `chips units` tries fractions, the root, comparing and a loop on the units;', 10
-        db '   `chips picture` draws the three spheres of `shapes` on the units, for 5 seconds.)', 10, 0
+        db '   `chips picture` draws the three spheres of `shapes` on the units, 30 seconds or until ESC.)', 10, 0
 chips_says_asleep:
         db '  the render part was asked to wake and did not answer in half a second.', 10, 0
 chips_says_awake:
@@ -1232,16 +1232,17 @@ chips_t_said:
 ; starts 20 threads across and 200 down, 4000 a picture, and tells each which it is. It lies in our pages
 ; 11 and 12 (the descriptor says: 0x6000 past where kernels lie); the picture, 320 x 200 dots of 32 bits,
 ; in the 63 pages after them - to the chip a buffer it writes into, to us memory we copy to the screen.
-; Picture after picture for 20 seconds or until ESC (v3.1.39): the three centres written into nine instructions of the kernel
+; Picture after picture for 30 seconds or until ESC (v3.1.40): the three centres written into nine instructions of the kernel
 ; (their signs turned: the kernel adds); the first dot of every thread marked; the ring set up and the
 ; batch started as in `chips kernel`; then we wait until no mark is left - every thread has written -
 ; show the picture, and count it. pyton/eu_run.py carried the same kernel out on the other machine and
 ; set it beside the processor's formula: no dot differs by more than 1 of 255.
-CHIPS_P_PAGES equ 0x4c
+CHIPS_P_PAGES equ 0x8b                 ; 13 + two pictures of 63 pages (v3.1.40)
+CHIPS_P_OTHER equ 0xd000 ^ 0x4c000      ; from one picture to the other
 CHIPS_P_THREADS equ 4000
 
 chips_picture:
-        mov edi,0x4e000
+        mov edi,0x8d000
         call api_memory
         test rax,rax
         jnz short chips_p_have
@@ -1252,7 +1253,7 @@ chips_p_have:
         add rax,0xfff
         and rax,0xfffffffffffff000
         mov [rel chips_pages],rax
-        lea r9,[rax+0x4c000]
+        lea r9,[rax+0x8b000]
         mov [rel chips_keep],r9
         mov qword [rel chips_n],CHIPS_P_PAGES
         mov rdi,rax
@@ -1323,13 +1324,37 @@ chips_p_awake:
         mov qword [rel chips_w1],0x0
         mov qword [rel chips_w2],0x0
         mov qword [rel chips_frames],0x0
+        ; v3.1.40: two pictures. The chip draws into one while the other, finished, waits to be put on the
+        ; screen - and that is done only between two pictures the screen itself draws (its line counter
+        ; says where it is), once for each, so that no picture is seen half old and half new. The chip
+        ; goes on reckoning as fast as it can; the spheres move by the screen's own count of pictures.
+        mov qword [rel chips_back],0xd000
+        mov qword [rel chips_front],0x0
+        mov qword [rel chips_shown],0x0
+        mov dword [rel chips_vb],0xffffffff
+        mov byte [rel chips_fresh],0x0
+        mov byte [rel chips_novb],0x0
+        mov rax,[rel screen_height]     ; the lines of the screen the picture stands on
+        sub rax,400
+        shr rax,1
+        mov [rel chips_top],eax
+        add eax,404
+        mov [rel chips_bottom],eax
         mov rax,[rel clock_ticks]
-        add rax,2000
+        add rax,100
+        mov [rel chips_say_at],rax
+        add rax,2900
         mov [rel chips_until],rax
+        call chips_p_line
 chips_p_again:
         call chips_p_clock
         mov [rel chips_t0],rax
-        mov rax,[rel chips_frames]      ; where the three centres stand at this moment
+        mov esi,0x70040                 ; where the three centres stand: by the screen's count of its pictures
+        call chips_get
+        cmp byte [rel chips_novb],0x0
+        je short chips_p_scene
+        mov rax,[rel chips_frames]
+chips_p_scene:
         and eax,63
         imul eax,eax,36
         lea rsi,[rel chips_path]
@@ -1345,8 +1370,12 @@ chips_p_centre:
         add rdi,0x10
         dec ecx
         jnz short chips_p_centre
+        mov rax,[rel chips_pages]       ; the chip draws into the picture that is not waiting
+        mov rdx,[rel chips_back]
+        add edx,CHIPS_AT
+        mov [rax+0x60a0],edx
         mov rdi,[rel chips_pages]       ; the first dot of every thread marked
-        add rdi,0xd000
+        add rdi,[rel chips_back]
         mov ecx,CHIPS_P_THREADS
 chips_p_mark:
         mov dword [rdi],0xffffffff
@@ -1393,7 +1422,7 @@ chips_p_mark:
         mov r10,[rel clock_ticks]       ; until every thread has written, a second at most
         add r10,100
         mov rdi,[rel chips_pages]
-        add rdi,0xd000
+        add rdi,[rel chips_back]
         mov ecx,CHIPS_P_THREADS
 chips_p_poll:
         cmp dword [rdi],0xffffffff
@@ -1403,6 +1432,7 @@ chips_p_poll:
         jnz short chips_p_poll
         jmp short chips_p_drawn
 chips_p_poll_wait:
+        call chips_p_present            ; while the chip draws: the finished picture to the screen, if it is the moment
         pause
         cmp [rel clock_ticks],r10
         jb short chips_p_poll
@@ -1414,6 +1444,11 @@ chips_p_drawn:
         sub rcx,[rel chips_t0]
         add [rel chips_w1],rcx
         mov [rel chips_t0],rax
+        mov rax,[rel chips_back]        ; this picture is finished: it waits for the screen; the other is drawn into
+        mov [rel chips_front],rax
+        xor rax,CHIPS_P_OTHER
+        mov [rel chips_back],rax
+        mov byte [rel chips_fresh],0x1
         mov qword [rel chips_i],0x0     ; the engine at rest before it is handed the next
 chips_p_rest:
         mov esi,0x209c
@@ -1425,12 +1460,20 @@ chips_p_rest:
         cmp qword [rel chips_i],1000000
         jb short chips_p_rest
 chips_p_rested:
-        call chips_p_show
-        call chips_p_clock              ; so long the rest and the copy to the screen took
-        mov rcx,rax
-        sub rcx,[rel chips_t0]
-        add [rel chips_w2],rcx
+        call chips_p_present
         inc qword [rel chips_frames]
+        cmp qword [rel chips_shown],0x0 ; a hundred pictures and the screen never said it drew one: every picture is put on
+        jne short chips_p_counted
+        cmp qword [rel chips_frames],100
+        jb short chips_p_counted
+        mov byte [rel chips_novb],0x1
+chips_p_counted:
+        mov rax,[rel clock_ticks]       ; once a second: how far it is, in the first line of the screen
+        cmp rax,[rel chips_say_at]
+        jb short chips_p_said_line
+        add qword [rel chips_say_at],100
+        call chips_p_line
+chips_p_said_line:
         cmp byte [rel d_14ef2],0x0      ; ESC stops it (a key waits only if the two places of the row of keys differ)
         je short chips_p_no_key
         mov ecx,[rel d_14ef8]
@@ -1447,8 +1490,10 @@ chips_p_no_key:
 chips_p_enough:
         mov rax,[rel clock_ticks]       ; how long it ran, in hundredths of a second
         sub rax,[rel chips_until]
-        add rax,2000
+        add rax,3000
         mov [rel chips_until],rax
+        mov qword [rel console_column],0x0
+        mov qword [rel console_row],0x0
         lea rdi,[rel chips_says_p_1]
         call api_print
         mov rdi,[rel chips_frames]
@@ -1471,6 +1516,14 @@ chips_p_enough:
         call chips_say_tenths
         lea rdi,[rel chips_says_p_3]
         call api_print
+        mov rdi,[rel chips_shown]
+        call print_number
+        lea rdi,[rel chips_says_p_3b]
+        cmp byte [rel chips_novb],0x0
+        je short chips_p_how_shown
+        lea rdi,[rel chips_says_p_3c]
+chips_p_how_shown:
+        call api_print
         mov rax,[rel chips_w0]
         call chips_p_share
         lea rdi,[rel chips_says_p_4]
@@ -1483,6 +1536,15 @@ chips_p_enough:
         call chips_p_share
         lea rdi,[rel chips_says_p_6]
         call api_print
+        lea rdi,[rel chips_says_p_a]    ; which of the chip's three outputs draw: the line counter read is the first one's
+        mov esi,0x70008
+        call chips_say
+        lea rdi,[rel chips_says_p_b]
+        mov esi,0x71008
+        call chips_say
+        lea rdi,[rel chips_says_p_c]
+        mov esi,0x72008
+        call chips_say
         jmp near chips_p_off
 chips_p_stuck:
         lea rdi,[rel chips_says_p_stuck]
@@ -1530,6 +1592,59 @@ chips_p_restore:
         mov rdi,[rel chips_taken]
         jmp near mem_free
 
+chips_p_present:                        ; the finished picture to the screen, if there is a new one and it is the moment
+        cmp byte [rel chips_fresh],0x0
+        je near chips_p_present_none
+        push rdi
+        push rcx
+        push r10
+        cmp byte [rel chips_novb],0x0
+        jne short chips_p_present_copy
+        mov esi,0x70000                 ; the line the screen is drawing now
+        call chips_get
+        and eax,0x1fff
+        cmp eax,[rel chips_bottom]      ; past the picture's last line:
+        jae short chips_p_present_in
+        add eax,110                     ; or so far above its first that the copy is done before it comes
+        cmp eax,[rel chips_top]
+        jae short chips_p_present_out
+chips_p_present_in:
+        mov esi,0x70040                 ; and not yet for this picture of the screen
+        call chips_get
+        cmp eax,[rel chips_vb]
+        je short chips_p_present_out
+        mov [rel chips_vb],eax
+chips_p_present_copy:
+        call chips_p_clock
+        mov [rel chips_tc],rax
+        call chips_p_show
+        call chips_p_clock
+        sub rax,[rel chips_tc]
+        add [rel chips_w2],rax
+        add [rel chips_t0],rax          ; the copy is not the chip's time
+        inc qword [rel chips_shown]
+        mov byte [rel chips_fresh],0x0
+chips_p_present_out:
+        pop r10
+        pop rcx
+        pop rdi
+chips_p_present_none:
+        retq
+
+chips_p_line:                           ; the first line of the screen: how far it is
+        mov qword [rel console_column],0x0
+        mov qword [rel console_row],0x0
+        lea rdi,[rel chips_says_p_live]
+        call api_print
+        mov rdi,[rel chips_frames]
+        call print_number
+        lea rdi,[rel chips_says_p_live_2]
+        call api_print
+        mov rdi,[rel chips_shown]
+        call print_number
+        lea rdi,[rel chips_says_p_live_3]
+        jmp near api_print
+
 chips_p_clock:                          ; rax = the processor's clock
         rdtsc
         shl rdx,32
@@ -1563,7 +1678,7 @@ chips_p_show:                           ; the picture put on the screen, every d
         add rax,rdx
         add rax,[rel screen_memory]
         mov rsi,[rel chips_pages]
-        add rsi,0xd000
+        add rsi,[rel chips_front]
         mov r9,[rel screen_line_bytes]
         mov r8d,200
 chips_p_show_line:
@@ -1820,6 +1935,27 @@ chips_n:
         dq 0
 chips_frames:
         dq 0
+chips_back:
+        dq 0
+chips_front:
+        dq 0
+chips_shown:
+        dq 0
+chips_say_at:
+        dq 0
+chips_tc:
+        dq 0
+chips_vb:
+        dd 0
+chips_top:
+        dd 0
+chips_bottom:
+        dd 0
+chips_fresh:
+        db 0
+chips_novb:
+        db 0
+        align 8, db 0
 chips_w0:
         dq 0
 chips_w1:
@@ -2449,7 +2585,25 @@ chips_says_p_2:
 chips_says_p_2b:
         db ' seconds: ', 0
 chips_says_p_3:
-        db ' a second (20 seconds, or until ESC).', 10, 'Of a picture', 39, 's time, in thousands of ticks of the processor', 39, 's clock: setting up ', 0
+        db ' a second.                         ', 10, 'Put on the screen: ', 0
+chips_says_p_3b:
+        db ' - only between two pictures the screen itself draws, each once: none is torn.', 10
+        db 'Of a picture', 39, 's time, in thousands of ticks of the processor', 39, 's clock: setting up ', 0
+chips_says_p_3c:
+        db ' - every one, torn or not: the screen', 39, 's counter of pictures (0x70040) stood still.', 10
+        db 'Of a picture', 39, 's time, in thousands of ticks of the processor', 39, 's clock: setting up ', 0
+chips_says_p_live:
+        db 'chips picture: ', 0
+chips_says_p_live_2:
+        db ' pictures reckoned by the chip, ', 0
+chips_says_p_live_3:
+        db ' put on the screen.   (30 seconds; ESC stops)      ', 10, 0
+chips_says_p_a:
+        db 'The chip', 39, 's outputs that draw (bit 31): the first (0x70008): ', 0
+chips_says_p_b:
+        db '                                        the second (0x71008):', 0
+chips_says_p_c:
+        db '                                        the third (0x72008): ', 0
 chips_says_p_4:
         db ', the chip ', 0
 chips_says_p_5:

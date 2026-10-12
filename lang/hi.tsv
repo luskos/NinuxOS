@@ -1189,6 +1189,8 @@ b43555d0	battery brief
 1d1f2ae9	import PATH   a file of the other stick (or of the partition `lolz P` chose) comes in:\n              NAME.py as the object NAME (type:script), which `build NAME` compiles; any other file as it is.\n              The path is counted from the top: import docs/prog.py\n	
 e0134ae4	lolz P     partition P of the list `parts` showed last is what `files` reads\nlolz off   the USB stick again\n	
 2a8dac07	not named\n	
+803299bd	                                        the second (0x71008):	
+d465b9b1	                                        the third (0x72008): 	
 1cb6d796	    a loop: 10 + 9 + ... + 1 = 55:      	
 4d7f83cf	    a number written, sixteen wide:     	
 8364088e	    compare, then choose by the flag:   	
@@ -1209,7 +1211,7 @@ f055b15b	    the engine's errors (0x20B0):
 deed601e	    the root of 9.0 = 3.0:              	
 f43861b5	    what is done (0x206C):       	
 4bc38081	    where the engine stands (0x2074):	
-372a83a8	  (`chips wake` asks the render part to wake, reads its ring and lets it sleep again;\n   `chips ring` gives the chip pages of ours, sets a ring up and hands it one command;\n   `chips kernel` hands it a kernel of ours for its execution units;\n   `chips memory` hands it a kernel that writes 32 letters into our memory;\n   `chips xor` hands it a kernel that XORs two rows into a third, 128 threads;\n   `chips time` does that on rows of 1 MB and sets its time beside the processor's;\n   `chips circuit` runs Vatman's adder, made into the chip's code from the circuit;\n   `chips sixteen` does the same with sixteen numbers at a time;\n   `chips units` tries fractions, the root, comparing and a loop on the units;\n   `chips picture` draws the three spheres of `shapes` on the units, for 5 seconds.)\n	
+cb096ae4	  (`chips wake` asks the render part to wake, reads its ring and lets it sleep again;\n   `chips ring` gives the chip pages of ours, sets a ring up and hands it one command;\n   `chips kernel` hands it a kernel of ours for its execution units;\n   `chips memory` hands it a kernel that writes 32 letters into our memory;\n   `chips xor` hands it a kernel that XORs two rows into a third, 128 threads;\n   `chips time` does that on rows of 1 MB and sets its time beside the processor's;\n   `chips circuit` runs Vatman's adder, made into the chip's code from the circuit;\n   `chips sixteen` does the same with sixteen numbers at a time;\n   `chips units` tries fractions, the root, comparing and a loop on the units;\n   `chips picture` draws the three spheres of `shapes` on the units, 30 seconds or until ESC.)\n	
 92fa12b3	  4096 threads, 256 bytes each, up to 168 at once, SIXTEEN numbers at a time (with eight: 4673 thousand ticks). Right: 	
 6fff24a9	  4096 threads, 256 bytes each, up to 168 at once, eight numbers at a time. Right: 	
 4fe2bf35	  A batch of commands in a page of its own, started from the ring:\n	
@@ -1260,12 +1262,16 @@ e2543b39	 - AMD's\n
 5d602232	 - Intel's, built into the processor\n	
 ca09cb5e	 - NOT RIGHT\n	
 6b21d364	 - NVIDIA's: not to be reached without its maker's driver\n	
+e6259b6b	 - every one, torn or not: the screen's counter of pictures (0x70040) stood still.\nOf a picture's time, in thousands of ticks of the processor's clock: setting up 	
 55cf2f6f	 - of a maker not known here\n	
+66faac3c	 - only between two pictures the screen itself draws, each once: none is torn.\nOf a picture's time, in thousands of ticks of the processor's clock: setting up 	
 316a4025	 - right\n	
-4bccdd3d	 a second (20 seconds, or until ESC).\nOf a picture's time, in thousands of ticks of the processor's clock: setting up 	
+86a670a9	 a second.                         \nPut on the screen: 	
 dbd4bb30	 of 1024.\n    the second numbers of the rows: 	
 09517f5b	 of 262144 numbers.\n    the chip, from the go to the whole row right:      	
 d7cc4f61	 pictures of 320 x 200 dots in 	
+368b5ce8	 pictures reckoned by the chip, 	
+28a4cb76	 put on the screen.   (30 seconds; ESC stops)      \n	
 eb6e7ed7	 thousand ticks of the processor's clock;\n    the processor itself, one core, a word at a time: 	
 73bef26c	 thousand.\n    the chip took 	
 e2f643b5	 times the processor's time.\n	
@@ -1281,9 +1287,11 @@ cb3b2a2a	, the mark:
 1bbbbae0	A graphics chip, 	
 80fb5a63	Fthe twelfth generation (Alder Lake): other instructions than the ninth\n	
 3185c2ef	KASM	
+dff106ec	The chip's outputs that draw (bit 31): the first (0x70008): 	
 d1a227cd	The units of the chip wrote this	
 73865805	Ythe ninth generation (Kaby Lake) - the one kernels in PyTon are to be written for first\n	
 264d8ce7	a generation not in the list here\n	
+04364c38	chips picture: 	
 b99fc9aa	chips picture: a picture was not finished in a second. Pictures done before it: 	
 1f1ec825	chips picture: the three spheres drawn by rays ON THE EXECUTION UNITS - 	
 137e6457	chips: no graphics chip was found on the PCI bus.\n	

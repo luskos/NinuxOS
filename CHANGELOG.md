@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.1.40** (12 October 2026)
+  - `chips picture`: runs 30 seconds or until ESC; a line counts while it runs, the measures stand at the end; two pictures - the chip draws one while the other is copied to the screen only between two pictures the screen draws (its line counter), so that none is torn.
 - **v3.1.39** (12 October 2026)
   - The wardrobe: kernel suits that share a place - the kernel puts on the one a word wants over the one that was there (`suit_wear`); k_chips and the new k_rays (`chips picture`) both at 0x96000. `chips picture`: ESC stops it, the screen is cleared first, it says where a picture's time goes. Seen on the Y520: 123.2 pictures a second on the chip (the processor: 33.8).
 - **v3.1.38** (12 October 2026)
