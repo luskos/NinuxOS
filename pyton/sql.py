@@ -29,9 +29,17 @@
 #   x.name, or plainly where only one table has it), groups (GROUP BY ..., HAVING ...) with count(*), count(x),
 #   sum, avg, min, max; DISTINCT; ORDER BY several things, each ASC or DESC, a thing being a column, a name
 #   given with AS, or any expression; OFFSET.
-# Not yet (each is a step of its own): sub-queries, UNION, indexes, savepoints. A join is made the plain way -
-# every row of one table set against every row of the other - which is slow for large tables: that is what
-# indexes are for.
+# v3.1.63: indexes and the rules of a column.
+#   CREATE [UNIQUE] INDEX [name] ON table (column), DROP INDEX name; in CREATE TABLE a column may say NOT NULL,
+#   UNIQUE, PRIMARY KEY (which is both). An index is the column's values kept in order, found by halving -
+#   the work PostgreSQL's B-tree does; it is put in order anew after the table was changed, when next asked.
+#   It answers WHERE column = value (alone or among ANDs) for SELECT, UPDATE and DELETE, and a join's
+#   ON a.x = b.y when b.y has one - the partners are looked up instead of every row being tried.
+#   EXPLAIN SELECT ... says which way each table is read: "Index Scan using NAME on TABLE" or "Seq Scan on TABLE".
+#   A unique index refuses a second row with the same value (NULL may come many times), a NOT NULL column an
+#   empty one - in PostgreSQL's words - and the statement that tried leaves the table as it was.
+# Not yet (each is a step of its own): sub-queries, UNION, savepoints, indexes for < and >, indexes of several
+# columns.
 # The file is plain PyTon and plain Python: pyton/test.py runs examples/sql_example.py by both.
 
 
@@ -341,8 +349,141 @@ def _sq_kind(kind):
     return ""
 
 
+def _sq_less(a, b):
+    # the order an index keeps: numbers before texts (NULL is not in an index)
+    sa = isinstance(a, str)
+    sb = isinstance(b, str)
+    if sa != sb:
+        return sb
+    return a < b
+
+
+def _sq_ix_sorted(pairs):
+    # [value, row] pairs put in order by merging
+    n = len(pairs)
+    if n < 2:
+        return pairs
+    a = _sq_ix_sorted(pairs[0:n // 2])
+    b = _sq_ix_sorted(pairs[n // 2:])
+    out = []
+    i = 0
+    j = 0
+    while i < len(a) and j < len(b):
+        if _sq_less(b[j][0], a[i][0]):
+            out.append(b[j])
+            j = j + 1
+        else:
+            out.append(a[i])
+            i = i + 1
+    while i < len(a):
+        out.append(a[i])
+        i = i + 1
+    while j < len(b):
+        out.append(b[j])
+        j = j + 1
+    return out
+
+
+def _sq_ix_get(t, col):
+    # the column's values in order, made when first asked for after a change
+    if "ix" not in t:
+        t["ix"] = {}
+    if col not in t["ix"]:
+        pairs = []
+        for r in t["rows"]:
+            if r[col] is not None:
+                pairs.append([r[col], r])
+        t["ix"][col] = _sq_ix_sorted(pairs)
+    return t["ix"][col]
+
+
+def _sq_ix_find(t, col, v):
+    # the rows whose column is v: by halving
+    out = []
+    if v is None:
+        return out
+    lst = _sq_ix_get(t, col)
+    lo = 0
+    hi = len(lst)
+    while lo < hi:
+        mid = (lo + hi) // 2
+        if _sq_less(lst[mid][0], v):
+            lo = mid + 1
+        else:
+            hi = mid
+    while lo < len(lst) and lst[lo][0] == v:
+        out.append(lst[lo][1])
+        lo = lo + 1
+    return out
+
+
+def _sq_ix_name(t, col):
+    if "indexes" in t:
+        for ix in t["indexes"]:
+            if ix[1] == col:
+                return ix[0]
+    return ""
+
+
+def _sq_unique(t):
+    # after a change: the name of a unique index that holds a value twice, or ""
+    t["ix"] = {}
+    if "indexes" in t:
+        for ix in t["indexes"]:
+            if ix[2]:
+                lst = _sq_ix_get(t, ix[1])
+                i = 1
+                while i < len(lst):
+                    if lst[i][0] == lst[i - 1][0]:
+                        return ix[0]
+                    i = i + 1
+    return ""
+
+
+def _sq_col_of(name, t, alias):
+    # the column of this table that the name means, or ""
+    if name in t["columns"]:
+        return name
+    pre = alias + "."
+    if len(name) > len(pre) and name[0:len(pre)] == pre and name[len(pre):] in t["columns"]:
+        return name[len(pre):]
+    return ""
+
+
+def _sq_eq(cond, t, alias):
+    # [column, value] if the condition (alone or among ANDs) says an indexed column = a value
+    if cond is None:
+        return None
+    if cond[0] == "and":
+        a = _sq_eq(cond[1], t, alias)
+        if a is not None:
+            return a
+        return _sq_eq(cond[2], t, alias)
+    if cond[0] == "=":
+        for n in [1, 2]:
+            x = cond[n]
+            y = cond[3 - n]
+            if x[0] == "c" and y[0] == "v":
+                col = _sq_col_of(x[1], t, alias)
+                if col != "" and _sq_ix_name(t, col) != "":
+                    return [col, y[1]]
+    return None
+
+
+def _sq_pick(t, cond, plan, tname, alias):
+    # the rows worth looking at: those an index gives, or all
+    eq = _sq_eq(cond, t, alias)
+    if eq is not None:
+        plan.append("Index Scan using " + _sq_ix_name(t, eq[0]) + " on " + tname)
+        return _sq_ix_find(t, eq[0], eq[1])
+    plan.append("Seq Scan on " + tname)
+    return t["rows"]
+
+
 def _sq_fit(t, c, v):
     # in a strict table a value must be of its column's kind (said as PostgreSQL says it)
+    if v is None and "notnull" in t and c in t["notnull"]:
+        raise ValueError('null value in column "' + c + '" violates not-null constraint')
     if v is None or "strict" not in t or not t["strict"]:
         return v
     k = _sq_kind(t["kinds"][c])
@@ -387,6 +528,12 @@ def _sq_copy(db):
                 n["kinds"] = t["kinds"]
             if "strict" in t:
                 n["strict"] = t["strict"]
+            if "notnull" in t:
+                n["notnull"] = t["notnull"]
+            if "indexes" in t:
+                n["indexes"] = []
+                for ix in t["indexes"]:
+                    n["indexes"].append(ix)
             out[name] = n
     return out
 
@@ -405,7 +552,7 @@ def _sq_where(p):
 
 def _sq_chosen(t, cond):
     out = []
-    for r in t["rows"]:
+    for r in _sq_pick(t, cond, [], "", ""):
         if cond is None or _sq_value(cond, r, t) is True:
             out.append(r)
     return out
@@ -512,21 +659,53 @@ def _sq_source_add(db, p, src, rows, left, cond_at):
         else:
             src["plain"].append(c)
             src["columns"].append(c)
-    cond = None
-    if cond_at:
-        _sq_need(p, "w", "on")
-        cond = _sq_or(p)
     out = []
+    if not cond_at:                     # the first table: alone, its WHERE may be answered by an index
+        base = t["rows"]
+        if _sq_is(p, "w", "join") or _sq_is(p, "w", "left") or _sq_is(p, "w", "inner"):
+            src["plan"].append("Seq Scan on " + name)
+        else:
+            w = _sq_where(p)
+            if w is not None:
+                src["where"] = w
+            base = _sq_pick(t, w, src["plan"], name, alias)
+        for r in base:
+            both = {}
+            for c in t["columns"]:
+                both[alias + "." + c] = r[c]
+                both[c] = r[c]
+            out.append(both)
+        return out
+    _sq_need(p, "w", "on")
+    cond = _sq_or(p)
+    col = ""                            # ON x = this table's indexed column: the partners are looked up, not sought
+    other = None
+    if cond[0] == "=" and len(rows) > 0:
+        for n in [1, 2]:
+            x = cond[n]
+            y = cond[3 - n]
+            if col == "" and x[0] == "c":
+                c = _sq_col_of(x[1], t, alias)
+                if c != "" and x[1] not in rows[0] and _sq_ix_name(t, c) != "" and (y[0] == "v" or (y[0] == "c" and y[1] in rows[0])):
+                    col = c
+                    other = y
+    if col != "":
+        src["plan"].append("Index Scan using " + _sq_ix_name(t, col) + " on " + name)
+    else:
+        src["plan"].append("Seq Scan on " + name)
     for l in rows:
         hit = False
-        for r in t["rows"]:
+        partners = t["rows"]
+        if col != "":
+            partners = _sq_ix_find(t, col, _sq_value(other, l, src))
+        for r in partners:
             both = {}
             for key in l:
                 both[key] = l[key]
             for c in t["columns"]:
                 both[alias + "." + c] = r[c]
                 both[c] = r[c]
-            if cond is None or _sq_value(cond, both, src) is True:
+            if _sq_value(cond, both, src) is True:
                 out.append(both)
                 hit = True
         if left and not hit:
@@ -544,8 +723,58 @@ def _sq_source_add(db, p, src, rows, left, cond_at):
 def sql(db, text):
     p = [_sq_tokens(text), 0]
     what = _sq_name(p)
+    explain = False
+    if what == "explain":
+        explain = True
+        what = _sq_name(p)
+        if what != "select":
+            raise ValueError("EXPLAIN is made for SELECT only, so far")
     out = {"columns": [], "rows": [], "note": ""}
-    if what == "create":
+    if what == "create" and (_sq_is(p, "w", "unique") or _sq_is(p, "w", "index")):
+        uniq = _sq_take(p, "w", "unique")
+        _sq_need(p, "w", "index")
+        iname = ""
+        if not _sq_is(p, "w", "on"):
+            iname = _sq_name(p)
+        _sq_need(p, "w", "on")
+        tname = _sq_name(p)
+        t = _sq_table(db, tname)
+        _sq_need(p, "p", "(")
+        c = _sq_name(p)
+        if c not in t["columns"]:
+            raise ValueError('column "' + c + '" does not exist')
+        _sq_need(p, "p", ")")
+        if iname == "":
+            iname = tname + "_" + c + "_idx"
+        for other in db:
+            if other != "" and "indexes" in db[other]:
+                for ix in db[other]["indexes"]:
+                    if ix[0] == iname:
+                        raise ValueError('relation "' + iname + '" already exists')
+        if "indexes" not in t:
+            t["indexes"] = []
+        t["indexes"].append([iname, c, uniq])
+        if _sq_unique(t) != "":
+            t["indexes"].pop()
+            raise ValueError('could not create unique index "' + iname + '"')
+        out["note"] = "CREATE INDEX"
+    elif what == "drop" and _sq_is(p, "w", "index"):
+        _sq_need(p, "w", "index")
+        iname = _sq_name(p)
+        done = False
+        for other in db:
+            if other != "" and "indexes" in db[other]:
+                kept = []
+                for ix in db[other]["indexes"]:
+                    if ix[0] == iname:
+                        done = True
+                    else:
+                        kept.append(ix)
+                db[other]["indexes"] = kept
+        if not done:
+            raise ValueError('index "' + iname + '" does not exist')
+        out["note"] = "DROP INDEX"
+    elif what == "create":
         _sq_need(p, "w", "table")
         name = _sq_name(p)
         if name in db:
@@ -553,6 +782,8 @@ def sql(db, text):
         _sq_need(p, "p", "(")
         cols = ["id"]
         kinds = {"id": "serial"}
+        notnull = []
+        ixs = []
         while True:
             c = _sq_name(p)
             if c in cols:
@@ -565,13 +796,25 @@ def sql(db, text):
                         if p[0][p[1]][0] == "e":
                             _sq_near(p)
                         p[1] = p[1] + 1
+            while True:                 # the rules of the column
+                if _sq_take(p, "w", "not"):
+                    _sq_need(p, "w", "null")
+                    notnull.append(c)
+                elif _sq_take(p, "w", "unique"):
+                    ixs.append([name + "_" + c + "_key", c, True])
+                elif _sq_take(p, "w", "primary"):
+                    _sq_need(p, "w", "key")
+                    notnull.append(c)
+                    ixs.append([name + "_pkey", c, True])
+                else:
+                    break
             cols.append(c)
             kinds[c] = kind
             if not _sq_take(p, "p", ","):
                 break
         _sq_need(p, "p", ")")
         strict = _sq_take(p, "w", "strict")
-        db[name] = {"columns": cols, "rows": [], "next": 1, "kinds": kinds, "strict": strict}
+        db[name] = {"columns": cols, "rows": [], "next": 1, "kinds": kinds, "strict": strict, "notnull": notnull, "indexes": ixs}
         out["note"] = "CREATE TABLE"
     elif what == "begin" or what == "start":
         if what == "start":
@@ -623,6 +866,8 @@ def sql(db, text):
             cols = t["columns"][1:]
         _sq_need(p, "w", "values")
         added = 0
+        before = len(t["rows"])
+        was_next = t["next"]
         while True:
             _sq_need(p, "p", "(")
             vals = []
@@ -644,10 +889,28 @@ def sql(db, text):
                 row["id"] = t["next"]
             if row["id"] >= t["next"]:
                 t["next"] = row["id"] + 1
-            t["rows"].append(row)
-            added = added + 1
-            if not _sq_take(p, "p", ","):
+            bad = ""
+            if "notnull" in t:
+                for c in t["notnull"]:
+                    if row[c] is None:
+                        bad = 'null value in column "' + c + '" violates not-null constraint'
+            if bad == "":
+                t["rows"].append(row)
+                added = added + 1
+                if not _sq_take(p, "p", ","):
+                    break
+            else:
                 break
+        if bad == "":
+            dup = _sq_unique(t)
+            if dup != "":
+                bad = 'duplicate key value violates unique constraint "' + dup + '"'
+        if bad != "":                   # the statement leaves the table as it was
+            while len(t["rows"]) > before:
+                t["rows"].pop()
+            t["next"] = was_next
+            t["ix"] = {}
+            raise ValueError(bad)
         out["note"] = "INSERT 0 " + str(added)
     elif what == "select":
         distinct = _sq_take(p, "w", "distinct")
@@ -664,7 +927,7 @@ def sql(db, text):
             if not _sq_take(p, "p", ","):
                 break
         _sq_need(p, "w", "from")
-        src = {"columns": [], "plain": [], "amb": [], "out": []}
+        src = {"columns": [], "plain": [], "amb": [], "out": [], "plan": []}
         rows = _sq_source_add(db, p, src, [{}], False, False)
         while True:
             left = False
@@ -678,6 +941,8 @@ def sql(db, text):
                 break
             rows = _sq_source_add(db, p, src, rows, left, True)
         cond = _sq_where(p)
+        if "where" in src:
+            cond = src["where"]
         if cond is not None:
             kept = []
             for r in rows:
@@ -818,9 +1083,15 @@ def sql(db, text):
         shown = shown[skip:]
         if limit >= 0:
             shown = shown[0:limit]
-        out["columns"] = names
-        out["rows"] = shown
-        out["note"] = "SELECT " + str(len(shown))
+        if explain:
+            out["columns"] = ["QUERY PLAN"]
+            for line in src["plan"]:
+                out["rows"].append([line])
+            out["note"] = "EXPLAIN"
+        else:
+            out["columns"] = names
+            out["rows"] = shown
+            out["note"] = "SELECT " + str(len(shown))
     elif what == "update":
         t = _sq_table(db, _sq_name(p))
         _sq_need(p, "w", "set")
@@ -836,16 +1107,36 @@ def sql(db, text):
             if not _sq_take(p, "p", ","):
                 break
         rows = _sq_chosen(t, _sq_where(p))
+        news = []
         for r in rows:
             new = []
             i = 0
             for e in exprs:
                 new.append(_sq_fit(t, cols[i], _sq_value(e, r, t)))        # every new value from the row as it was
                 i = i + 1
+            news.append(new)
+        olds = []
+        n = 0
+        for r in rows:
+            old = []
             i = 0
             while i < len(cols):
-                r[cols[i]] = new[i]
+                old.append(r[cols[i]])
+                r[cols[i]] = news[n][i]
                 i = i + 1
+            olds.append(old)
+            n = n + 1
+        dup = _sq_unique(t)
+        if dup != "":                   # the statement leaves the table as it was
+            n = 0
+            for r in rows:
+                i = 0
+                while i < len(cols):
+                    r[cols[i]] = olds[n][i]
+                    i = i + 1
+                n = n + 1
+            t["ix"] = {}
+            raise ValueError('duplicate key value violates unique constraint "' + dup + '"')
         out["note"] = "UPDATE " + str(len(rows))
     elif what == "delete":
         _sq_need(p, "w", "from")
@@ -856,6 +1147,7 @@ def sql(db, text):
             if r not in gone:
                 kept.append(r)
         t["rows"] = kept
+        t["ix"] = {}
         out["note"] = "DELETE " + str(len(gone))
     else:
         p[1] = 0

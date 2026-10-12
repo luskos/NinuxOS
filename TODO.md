@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.1.62 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.1.63 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -781,6 +781,26 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.1.63** **The database: indexes, and the rules of a column (T108).**
+`pyton/sql.py`: **`CREATE [UNIQUE] INDEX [name] ON table (column)`**, **`DROP INDEX`**; in `CREATE TABLE` a column may
+say **`NOT NULL`**, **`UNIQUE`**, **`PRIMARY KEY`** (both at once; the index named as PostgreSQL names it:
+table_pkey, table_column_key). An index is the column's values kept in order and found by halving - the work
+PostgreSQL's B-tree does; it is put in order anew (by merging) when next asked after the table was changed. **What
+it answers**: `WHERE column = value`, alone or among ANDs, for SELECT, UPDATE and DELETE; and a join's `ON a.x =
+b.y` when b.y has an index - the partners of a row are looked up instead of every row being tried. **`EXPLAIN
+SELECT ...`** says how each table is read: "Index Scan using NAME on TABLE" or "Seq Scan on TABLE". **The rules
+hold**: a unique index refuses a second row with the same value (NULL may come many times, as in PostgreSQL), a
+NOT NULL column an empty one - "duplicate key value violates unique constraint ...", "null value in column ...
+violates not-null constraint" - and **the statement that tried leaves the table as it was** (an INSERT of three
+rows whose third breaks a rule adds none). Indexes and rules are kept in the table's text (`pyton/tables.py`:
+"ix:name:column:u" in the first line, "!" after the kind of a column that may not be empty), so they are there
+when Base opens the table again. *Proved*: the example, 100 statements now, the same under real Python and
+compiled (7 of 7). *Measured, under real Python*: two tables of 1500 rows joined on a number - 2.90 seconds
+without an index, 0.008 with: some 370 times; one row found by its value among 1500 - no gain the first time
+(putting the index in order costs as much as the search it saves), a gain from the second question on. *Not
+made*: an index is not used for < and >, nor for ORDER BY; indexes of several columns; the index is rebuilt whole
+after a change instead of being mended in place (PostgreSQL's B-tree is mended) - right, and costly for a table
+that is written to between every two questions.
 - [ ] **v3.1.62** **Seen by the owner on the Y520: `chips picture`, the new programs, the notices, `autotest` - "all is well there". The database: tables joined, groups, DISTINCT, ORDER BY several things, OFFSET (T108). Puffus with F1 / F2 is in place.**
 **The owner**: "that is tried, everything is all right there" - of `chips picture` (v3.1.40: the two pictures against
 the tearing, 30 seconds / ESC, the measures), Sudoku, Auth, Solitaire, Chess, QR, Base, the notices and
@@ -1947,7 +1967,10 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.62):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.63):
+      49. *Base, an index (v3.1.63)*: with the tables `folk` and `towns` of before, Q: explain select folk.name, towns.land from
+folk join towns on folk.town = towns.name - "Seq Scan" twice; then Q: create unique index on towns (name) - and the
+same explain says "Index Scan"; then try to insert a town that is there already.
       48. *Base, two tables (v3.1.62)*: make `towns` (name land) and `folk` (name town age), fill them with A or with insert,
 then Q: select folk.name, towns.land from folk join towns on folk.town = towns.name - and: select town, count(*)
 from folk group by town.

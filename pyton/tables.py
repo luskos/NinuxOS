@@ -213,10 +213,23 @@ def table_text(t):
     s = "table " + str(t["next"])
     if "strict" in t and t["strict"]:
         s = s + " strict"
+    if "indexes" in t:                  # v3.1.63: its indexes - "ix:name:column:u" (u: unique, n: not)
+        for ix in t["indexes"]:
+            s = s + " ix:" + ix[0] + ":" + ix[1]
+            if ix[2]:
+                s = s + ":u"
+            else:
+                s = s + ":n"
     for c in t["columns"]:
         s = s + "\t" + c
-        if "kinds" in t and c in t["kinds"] and c != "id" and t["kinds"][c] != "any":
-            s = s + ":" + t["kinds"][c]
+        must = "notnull" in t and c in t["notnull"]
+        if c != "id" and ((("kinds" in t) and c in t["kinds"] and t["kinds"][c] != "any") or must):
+            kind = "any"
+            if "kinds" in t and c in t["kinds"]:
+                kind = t["kinds"][c]
+            s = s + ":" + kind
+            if must:
+                s = s + "!"             # a column that may not be empty
     s = s + "\n"
     for r in t["rows"]:
         first = True
@@ -237,15 +250,28 @@ def table_from(text):
     first = _tb_split(head[0], " ")
     cols = []
     kinds = {}
+    notnull = []
     for h in head[1:]:
         parts = _tb_split(h, ":")
         cols.append(parts[0])
+        kind = "any"
         if len(parts) > 1:
-            kinds[parts[0]] = parts[1]
-        else:
-            kinds[parts[0]] = "any"
+            kind = parts[1]
+            if len(kind) > 0 and kind[len(kind) - 1] == "!":
+                kind = kind[0:len(kind) - 1]
+                notnull.append(parts[0])
+        kinds[parts[0]] = kind
     kinds["id"] = "serial"
-    t = {"columns": cols, "rows": [], "next": int(first[1]), "kinds": kinds, "strict": len(first) > 2 and first[2] == "strict"}
+    strict = False
+    indexes = []
+    for w in first[2:]:
+        if w == "strict":
+            strict = True
+        elif w[0:3] == "ix:":
+            parts = _tb_split(w, ":")
+            if len(parts) == 4:
+                indexes.append([parts[1], parts[2], parts[3] == "u"])
+    t = {"columns": cols, "rows": [], "next": int(first[1]), "kinds": kinds, "strict": strict, "notnull": notnull, "indexes": indexes}
     n = 1
     while n < len(lines):
         if len(lines[n]) > 0:
