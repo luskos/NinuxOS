@@ -1531,15 +1531,17 @@ f055b15b	kernel/suits/Words.kasm	1	yes	    the engine's errors (0x20B0):
 137ff6a9	kernel/suits/Words.kasm	1	yes	    the register the batch wrote, as the chip put it into our memory: 
 f43861b5	kernel/suits/Words.kasm	1	yes	    what is done (0x206C):       
 4bc38081	kernel/suits/Words.kasm	1	yes	    where the engine stands (0x2074):
-5f0c2b09	kernel/suits/Words.kasm	1	yes	  (`chips wake` asks the render part to wake, reads its ring and lets it sleep again;\n   `chips ring` gives the chip pages of ours, sets a ring up and hands it one command;\n   `chips kernel` hands it a kernel of ours for its execution units;\n   `chips memory` hands it a kernel that writes 32 letters into our memory;\n   `chips xor` hands it a kernel that XORs two rows into a third, 128 threads.)\n
+bbdd5e5b	kernel/suits/Words.kasm	1	yes	  (`chips wake` asks the render part to wake, reads its ring and lets it sleep again;\n   `chips ring` gives the chip pages of ours, sets a ring up and hands it one command;\n   `chips kernel` hands it a kernel of ours for its execution units;\n   `chips memory` hands it a kernel that writes 32 letters into our memory;\n   `chips xor` hands it a kernel that XORs two rows into a third, 128 threads;\n   `chips time` does that on rows of 1 MB and sets its time beside the processor's.)\n
 ec8693a4	kernel/suits/Words.kasm	1	yes	  16 KB (fits the first cache): 
 276fd38d	kernel/suits/Words.kasm	1	yes	  16 MB (larger than the caches): 
 4fe2bf35	kernel/suits/Words.kasm	1	yes	  A batch of commands in a page of its own, started from the ring:\n
 dbbf8103	kernel/suits/Words.kasm	1	yes	  A kernel of ours handed to the execution units (one group of one thread; it begins and ends):\n
+50442456	kernel/suits/Words.kasm	1	yes	  Rows of 1 MB: the third = the first XOR the second, by the execution units (2048 threads, 512 bytes each). Right: 
 5f77f78b	kernel/suits/Words.kasm	1	yes	  THE BATCH RAN TO ITS END, NO ERROR, THE ENGINE AT REST: the kernel began and ended on the execution units.\n
 d2fbefd1	kernel/suits/Words.kasm	1	yes	  THE CHIP CARRIED OUT A BATCH OF OURS: it wrote a register, read it back into our memory and went on to the end.\n
 822f772b	kernel/suits/Words.kasm	1	yes	  THE CHIP CARRIED OUT A COMMAND OF OURS (it put 0x4E494E55 there).\n
 1a861308	kernel/suits/Words.kasm	1	yes	  THE EXECUTION UNITS DID THE SAME WORK AS THE PROCESSOR: a row XOR a row, by 128 threads of a kernel of ours.\n
+77f11fed	kernel/suits/Words.kasm	1	yes	  THE EXECUTION UNITS WORKED A ROW OF 1 MB RIGHT.\n
 43b9cf49	kernel/suits/Words.kasm	1	yes	  THE EXECUTION UNITS WROTE INTO OUR MEMORY: a kernel of ours did work that is seen.\n
 04351db8	kernel/suits/Words.kasm	1	yes	  THE LATCH DOES NOT HOLD THREE TIMES THE TICKS.\n
 69c2650e	kernel/suits/Words.kasm	1	yes	  The kernel was to write 32 letters into our eighth page. There stands: 
@@ -1583,6 +1585,7 @@ cf31bc47	kernel/suits/Words.kasm	1	yes	  the plane's line (0x70188):
 432ed8b5	kernel/suits/Words.kasm	1	yes	  the processor, counted by itself:  
 02544a84	kernel/suits/Words.kasm	1	yes	  the render part is awake:\n
 6e567d84	kernel/suits/Words.kasm	1	yes	  the render part was asked to wake and did not answer in half a second.\n
+86b03021	kernel/suits/Words.kasm	1	yes	  the row did not come right in three seconds: see how many numbers are.\n
 f98ba109	kernel/suits/Words.kasm	1	yes	  the screen, the disks and the board, taken as 12 W - an estimate, not measured: 
 0746aa35	kernel/suits/Words.kasm	1	yes	  the third row is not the first XOR the second everywhere: see how many are right.\n
 8b29ffc9	kernel/suits/Words.kasm	1	yes	  the whole machine, about: 
@@ -1606,9 +1609,13 @@ e838aafc	kernel/suits/Words.kasm	1	yes	 million cycles (
 db7392ec	kernel/suits/Words.kasm	1	yes	 million instructions\n
 ea2384af	kernel/suits/Words.kasm	1	yes	 million ticks a second\n
 dbd4bb30	kernel/suits/Words.kasm	1	yes	 of 1024.\n    the second numbers of the rows: 
+a577b49a	kernel/suits/Words.kasm	1	yes	 of 262144 numbers.\n    the chip, from the go to the whole row right (up to 64 threads at once): 
 4724b772	kernel/suits/Words.kasm	1	yes	 pictures of 320 x 200 dots in 5 seconds (
+0ebb2644	kernel/suits/Words.kasm	1	yes	 thousand ticks of the processor's clock;\n    the processor itself, one core, a word at a time:                      
+73bef26c	kernel/suits/Words.kasm	1	yes	 thousand.\n    the chip took 
 966ee9ed	kernel/suits/Words.kasm	1	yes	 times (watched, not acted on).\n
 e059135a	kernel/suits/Words.kasm	1	yes	 times since the start (about once a second).\nThe key the system is signed with: as it was. The processor's table of segments: found changed 
+e2f643b5	kernel/suits/Words.kasm	1	yes	 times the processor's time.\n
 2a43dd97	kernel/suits/Words.kasm	1	yes	 times; the last time at 
 d98881ec	kernel/suits/Words.kasm	1	yes	, 128 bits 
 9c140411	kernel/suits/Words.kasm	1	yes	, 256 bits 

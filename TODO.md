@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.1.30 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.1.31 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -720,6 +720,25 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.1.31** **Seen on the Y520: 128 threads of a kernel of ours did the processor's work, 1024 of 1024. `chips time`: rows of 1 MB and the time against the processor's (T92).**
+**The owner's photograph of v3.1.30**: `chips xor` - "Right: 1024 of 1024", 0x3C6EF362 XOR 0x9774A3B7 = 0xAB1A50D5,
+"THE EXECUTION UNITS DID THE SAME WORK AS THE PROCESSOR". So reading through the data port, instructions with two
+sources, `shl`, `add` with a number, a thread's own number in g0.1 and many threads at once all hold on the HD 630,
+and `pyton/eu.py` gives right code for them. **`chips time`** (k_words): the three rows are 1 MB each, from our page
+11 on - one buffer of 3 MB to the chip, 768 more places of its table (what stood there is kept in the memory taken
+and put back). A thread works 512 bytes: sixteen times what `chips xor`'s kernel does, written out one after
+another (`pyton/eu.py time`: 123 instructions - there are no jumps in eu.py yet), so the walker starts 2048
+threads. *The time*: the processor's own clock from the go until the whole third row is right - the processor looks
+on meanwhile, from where it last found a number not yet right, three seconds at most; then the processor does the
+row itself, a word at a time on one core, eight times over; the word says both in thousands of ticks and how many
+times the processor's time the chip took, and whether all 262144 numbers are right. *What to expect, said before it
+is measured*: the chip slower, perhaps much - a thread is started for every 512 bytes, eight numbers go through
+the data port at a time, at most 64 threads run at once (the chip has 24 units of 7 threads), and XOR is the
+lightest work there is; the chip's turn comes with heavy work per number (fractions, the shapes' rays). *Tried
+here*: eu.py also proves `chips xor`'s kernel now; the build (both assemblers the same bytes); the system starts in
+QEMU and the word answers where there is no such chip. *Not tried*: the word on the chip, and its own loops (the
+filling, the looking on, the processor's turn) were read, not run. New in it and so what may fail: a buffer larger
+than 2 MB (its size goes into a third field), 3 MB taken in one piece, 779 places of the table.
 - [ ] **v3.1.30** **Seen on the Y520: the execution units wrote into our memory. `chips xor`: the first kernel that reckons; `pyton/eu.py`, the seed of a back for the chip (T92).**
 **The owner's photographs of v3.1.29 on the Y520** (HD 630, 8086:591B): `chips ring` - the command carried out, then
 "THE CHIP CARRIED OUT A BATCH OF OURS" (register 0x56415421 back, mark 0x444F4E45; the write through the window
@@ -1303,7 +1322,10 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.30):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.31):
+      23. *`chips time` on the Y520 (v3.1.31)*: photograph all of it (it may take three seconds). Wanted: "Right: 262144 of
+262144", the two times, "the chip took N times the processor's time" and the line in capitals. (`chips xor`: seen,
+1024 of 1024 - 12 October 2026.)
       22. *`chips xor` on the Y520 (v3.1.30)*: photograph all of it. Wanted: "Right: 1024 of 1024" and the line in capitals.
 (`chips ring`, `chips kernel`, `chips memory`: seen, all three right - 12 October 2026.)
       21. *`chips memory` on the Y520 (v3.1.29)*: after `chips ring` and `chips kernel` (both still to be photographed),

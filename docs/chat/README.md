@@ -6,7 +6,7 @@ run and its output. It is the record of how each file of this project was made. 
 before v3.0.87 was committed. One file holds the whole conversation; a later export replaces it
 (the older ones stay in the history of git).
 
-`2026-10-11_v3.0.87_to_v3.1.30.zip` holds the two sessions that followed: the one in which v3.0.87
+`2026-10-11_v3.0.87_to_v3.1.31.zip` holds the two sessions that followed: the one in which v3.0.87
 was committed and the plan after it agreed (its replies kept being stopped, so the owner began anew),
 and the one in which the assembler of the project was written (v3.0.88) and seven more processors
 were given backs (v3.0.89) the full PyTon was laid over low PyTon (v3.0.90) objects were made to come later (v3.0.91), and the owner's idea of Trainman, the conductor of memory, was talked
@@ -124,6 +124,7 @@ In short, in the order it happened:
 91. v3.0.84: the text for FASM tried with flat assembler 1.73.35: the x86 seed starts from it, two Windows programs run and print the same, four objects assemble; of the five texts only MASM is left unproved
 92. v3.0.85: more kinds of the same processors: the seed on MIPS little-endian, MIPS64 (both ends), ARM of 32 bits (Cortex-A15) and a second AVR chip (ATmega1280) - seventeen targets start in QEMU
 93. v3.0.86: the seed on PowerPC of 32 bits, SPARC and OpenRISC: twenty targets start in QEMU; the owner's idea of old phones and devices written down with what it takes
+138. v3.1.31: the Y520 ran `chips xor` right; `chips time`: rows of 1 MB by 2048 threads, timed against the processor (T92)
 137. v3.1.30: the Y520 ran `chips kernel` and `chips memory`; `pyton/eu.py` and `chips xor`: 128 threads of a kernel of ours XOR two rows (T92)
 136. v3.1.29: `chips memory`: a kernel of ours that writes into memory through the data port (T92); T114, the desk put together from objects, written down
 135. v3.1.28: `chips kernel`: the first kernel of ours on the Intel chip's execution units (T92), from the maker's published forms

@@ -2,7 +2,8 @@
 # The seed of a back for the chip: an instruction said in words comes out as its four numbers of 32 bits.
 # Where each part lies is the maker's own (Mesa: src/intel/compiler/brw_inst.h, brw_eu_defines.h, brw_eu.h,
 # brw_eu_emit.c); the kernels of `chips kernel` and `chips memory`, which the owner's Y520 carried out,
-# come out of this byte for byte (python pyton/eu.py proves it and prints the kernels as lines for a .kasm).
+# come out of this byte for byte (python pyton/eu.py proves it and prints a kernel as lines for a .kasm;
+# python pyton/eu.py time prints the kernel of `chips time`).
 # No classes: a register is a tuple (file, number, part in bytes, vstride, width, hstride, type).
 
 MOV, NOT, AND, OR, XOR, SHR, SHL, SEND, ADD, MUL = 1, 4, 5, 6, 7, 8, 9, 49, 64, 65
@@ -91,6 +92,26 @@ def kernel_xor(row=0x1000):
     return k + end()
 
 
+def kernel_xor_many(row=0x100000, pieces=16):
+    # the same, a thread working `pieces` times eight numbers one after another: 512 bytes a thread, so that
+    # starting a thread costs less of the whole. No jumps yet: the pieces are written out.
+    read = imm(surface_rw(UNTYPED_READ, 1, 1, 1), D)
+    write = imm(surface_rw(UNTYPED_WRITE, 1, 2, 0), D)
+    k = places()
+    k.append(inst(SHL, 1, g(3), g1(0, 1), imm((pieces * 32).bit_length() - 1)))
+    k.append(inst(ADD, 8, g(1), g(1), g1(3)))
+    for piece in range(pieces):
+        if piece:
+            k.append(inst(ADD, 8, g(1), g(1), imm(32)))
+        k.append(inst(SEND, 8, g(4, kind=UW), g(1), read, all_places=False, service=DATA_CACHE_1))
+        k.append(inst(ADD, 8, g(5), g(1), imm(row)))
+        k.append(inst(SEND, 8, g(6, kind=UW), g(5), read, all_places=False, service=DATA_CACHE_1))
+        k.append(inst(ADD, 8, g(7), g(1), imm(2 * row)))
+        k.append(inst(XOR, 8, g(8), g(4), g(6)))
+        k.append(inst(SEND, 8, null(), g(7), write, all_places=False, service=DATA_CACHE_1))
+    return k + end()
+
+
 def lines(k):
     return '\n'.join('        dd ' + ', '.join('0x%08x' % w for w in i) for i in k)
 
@@ -103,5 +124,12 @@ if __name__ == '__main__':
     k = kernel_letters()
     assert k[0] == [1, 0x2020060c, 0, 0] and k[15] == [1, 0x205c060c, 0, 0x73696874], 'mov (1) comes out otherwise'
     assert k[16] == SEEN_WRITE and k[17:] == SEEN, 'the kernel of `chips memory` comes out otherwise'
-    print('; the kernels the Y520 carried out come out the same. The kernel of `chips xor`, %d instructions:' % len(kernel_xor()))
-    print(lines(kernel_xor()))
+    SEEN_XOR = [[0x00000009, 0x2060020c, 0x06000004, 0x00000005], [0x00600040, 0x2020020c, 0x028d0020, 0x00000060],
+                [0x0c600031, 0x20800248, 0x0e8d0020, 0x02106e00], [0x00600040, 0x20a0020c, 0x068d0020, 0x00001000],
+                [0x0c600031, 0x20c00248, 0x0e8d00a0, 0x02106e00], [0x00600040, 0x20e0020c, 0x068d0020, 0x00002000],
+                [0x00600007, 0x2100020c, 0x028d0080, 0x008d00c0], [0x0c600031, 0x20000240, 0x0e8d00e0, 0x04026e00]]
+    assert kernel_xor()[8:16] == SEEN_XOR, 'the kernel of `chips xor` comes out otherwise'
+    import sys
+    k = kernel_xor_many() if sys.argv[1:] == ['time'] else kernel_xor()
+    print('; the kernels the Y520 carried out come out the same. The kernel asked for, %d instructions:' % len(k))
+    print(lines(k))
