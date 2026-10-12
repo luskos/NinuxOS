@@ -2173,6 +2173,10 @@ vatman_word:
 ; Four places of the old code read a letter of a name; each calls in here instead (as long as it
 ; was), and a bar is handed to it as the slash it already knows.
 bar_al_rdi:                             ; stands for: mov al,[rdi+rcx] / test al,al
+        test ecx,ecx                    ; (v3.1.17: the first letter of a name - a new search begins)
+        jnz short bar_al_rdi_on
+        mov qword [rel search_source],0xffffffffffffffff
+bar_al_rdi_on:
         mov al,[rdi+rcx]
         cmp al,'|'
         jne short bar_al_rdi_same
@@ -2236,6 +2240,67 @@ sentinel_short_skip:
         add rsp,0x8
         jmp near L_5df68
 sentinel_short_show:
+        retq
+
+; ---- v3.1.17: a plain name means the object, not its source ------------------------------------------
+; Many programs have a second object of the same name: their source (type:source), reached as
+; NAME|source. The search of the cabinet took the first object of a name, whatever it was - so
+; while every program stood at the top of the cabinet, before the drawers, the program was
+; found. When programs were put into drawers (v3.1.00, v3.1.01) some came to lie behind their
+; sources: `calc` meant calc's source, and the Sentinel, which finds by name, called such
+; programs CHANGED. Now: with no part named, an object of type source is passed over (and
+; remembered); only if nothing else has the name is the source the answer.
+search_plain:                           ; stands for: test r14,r14 / jz short L_0a8a5 (rbx = an object whose name fits)
+        test r14,r14
+        jz short search_plain_look
+        retq                            ; a part was named: on to the old code, which looks at the type
+search_plain_look:
+        add rsp,0x8
+        mov rdi,rbx
+        call ob_load
+        test rax,rax
+        jz near L_0a8a5                 ; it cannot be read: the old answer
+        mov rdi,rax
+        lea rsi,[rel d_11bea]
+        call api_ob_meta
+        test rax,rax
+        jz near L_0a8a5
+        cmp dword [rax],'sour'
+        jne near L_0a8a5
+        cmp word [rax+4],'ce'
+        jne near L_0a8a5
+        cmp qword [rel search_source],0xffffffffffffffff
+        jne near L_0a8a0
+        mov [rel search_source],rbx     ; the first source of that name: kept in case nothing else comes
+        jmp near L_0a8a0
+search_none:                            ; stands for: mov rax,-1 (nothing found)
+        mov rax,[rel search_source]
+        retq
+search_source:
+        dq 0xffffffffffffffff
+
+; ---- v3.1.17: the memory above 4 GB ------------------------------------------------------------------
+; The owner's machine has 16 GB and the system said 2292 MB: the map of free memory (mem_start)
+; stopped at 4 GB, and on that machine most of the memory lies above it (below 4 GB the devices
+; have their addresses). The kernel itself maps 512 GB when the processor has pages of 1 GB
+; (map_all_memory, a few lines after mem_start) - so with such a processor the map of free
+; memory may go as far as the memory goes; 64 GB is taken as the end. Without such pages: 4 GB,
+; as before. The map itself is still put below 4 GB, and memory is handed out from the bottom
+; up, so what the system takes at its start lies where it always lay.
+mem_limit:                              ; stands for: mov rax,0x100000000 -> rax = where the map of free memory ends
+        push rbx
+        push rcx
+        push rdx
+        mov eax,0x80000001
+        cpuid
+        mov rax,0x100000000
+        bt edx,26                       ; pages of 1 GB
+        jnc short mem_limit_have
+        mov rax,0x1000000000
+mem_limit_have:
+        pop rdx
+        pop rcx
+        pop rbx
         retq
 
 ; ---- v3.0.95: the desk first ---------------------------------------------------------------------

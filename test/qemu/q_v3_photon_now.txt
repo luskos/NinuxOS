@@ -1,0 +1,13 @@
+# q_v3_photon_now.txt - v3.1.17: Photon from the desk
+qemu -smp 1 -m 2G -cpu max
+waitlog [chain] the system started 90
+wait 4
+moveto 160 230
+click
+wait 40
+snap p_01
+wait 10
+snap p_02
+esc
+wait 3
+snap p_03

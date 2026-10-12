@@ -1,0 +1,24 @@
+# q_v3_desk_now.txt - v3.1.17: Doom and Photon started from the desk
+qemu -smp 2 -m 512M
+waitlog [chain] the system started 90
+wait 4
+moveto 64 505
+click
+wait 12
+snap d_01_doom
+key up
+wait 3
+key left
+wait 3
+snap d_02_doom_moved
+tab
+wait 4
+snap d_03_doom_map
+esc
+wait 3
+moveto 160 600
+click
+wait 10
+snap d_04_photon
+wait 5
+snap d_05_photon

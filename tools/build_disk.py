@@ -224,6 +224,15 @@ def kernel_and_symbols(nasm, define, changed):
             parts = line.split()
             if len(parts) in (2, 3) and all(re.fullmatch('[0-9A-Fa-f]{1,16}', p) for p in parts[:-1]):
                 now[parts[-1]] = int(parts[-2], 16)         # the address in memory
+    # v3.1.17: the old code has data the processor wants at addresses that divide by 16 (Photon's, for one: it
+    # stopped the machine since v3.0.79). So whatever is put into the old code must be a multiple of 16 bytes long:
+    # every place of the old code is looked at here, at every build (a name of it says where it lay in v2.9.59).
+    if not define:
+        for k, v in sorted(now.items()):
+            m = re.fullmatch(r'[dLp]_([0-9a-f]{5})', k)
+            if m and (v - int(m.group(1), 16)) % 16:
+                sys.exit('build: %s lies %d bytes from where it lay in v2.9.59 - not a multiple of 16; data the processor '
+                         'wants on 16 would be off. Pad what was put into the old code before it.' % (k, v - int(m.group(1), 16)))
     sym = os.path.join(ROOT, 'kernel', 'Kernel.sym.inc')
     lines = open(sym).read().split('\n')
     moved = 0
@@ -448,6 +457,16 @@ def places(img, tables, changed):
             t.count += by
             struct.pack_into('<H', img, t.at + (6 if t.magic == b'CABN' else 4), t.count)
         changed.append('%s: from the top of the cabinet into the drawer %s' % (name, drawer))
+    # no gaps: the kernel reads as many lines of a table as its head counts, from the first on - a line that
+    # stands behind a gap is not there for it (v3.1.17: `socials` stood so and was not found by its name)
+    while True:
+        used = [i for i in range(TABLE_PLACES) if img[top.at + 16 + 32 * i]]
+        gaps = [i for i in range(max(used) if used else 0) if i not in used]
+        if not gaps:
+            break
+        a, b = top.at + 16 + 32 * gaps[0], top.at + 16 + 32 * used[-1]
+        img[a:a + 32] = img[b:b + 32]
+        img[b:b + 32] = bytes(32)
 
 
 def project_drawer(img, tables, called=b'project'):
@@ -776,7 +795,28 @@ def seal(img, base, tables, seed, old_public, added):
     for t in tables:
         for e, name, lba, sectors, ident in Table(base, t.at).entries(base):
             if object_size(base, lba * SECTOR):
-                by_hash[object_hash(base, lba * SECTOR)] = e
+                by_hash[object_hash(base, lba * SECTOR)] = (name, type_at(base, lba))
+
+    def now(want, kind=None):
+        """the hash of the object a line speaks of, as it is in the image now. It is found the way the
+        kernel will find it (ob_search): by its name, the first in the cabinet's order; NAME/source is
+        the first of type source, a plain name the first that is not a source (v3.1.17) - and a source
+        only if nothing else has the name. Not by the place its line had: apps/places.txt moves lines."""
+        part = '/' in want or kind == 'source'
+        plain = spare = None
+        for t in tables:
+            for e, n, lba, sectors, ident in t.entries(img):
+                if not ((n + '/source')[:15] == want if '/' in want else n == want):
+                    continue
+                is_source = type_at(img, lba) == 'source'
+                if part and is_source:
+                    return object_hash(img, lba * SECTOR)
+                if not part and not is_source and plain is None:
+                    plain = object_hash(img, lba * SECTOR)
+                if not part and is_source and spare is None:
+                    spare = object_hash(img, lba * SECTOR)
+        return plain if plain is not None else spare
+
     new = bytearray(body)
     fresh = kept = 0
     for i in range(count):
@@ -785,20 +825,12 @@ def seal(img, base, tables, seed, old_public, added):
         old = body[at + 16:at + 48]
         if name == b'@kernel':
             h = hashlib.sha256(img[SECTOR:SECTOR + KERNEL_ROOM]).digest()
-        elif old in by_hash:
-            lba = struct.unpack_from('<I', img, by_hash[old] + 16)[0]
-            h = object_hash(img, lba * SECTOR)
+        elif old in by_hash and now(by_hash[old][0], by_hash[old][1]) is not None:
+            h = now(by_hash[old][0], by_hash[old][1])
         else:
             # the list did not match this object before either (the page `donate` of v2.9.59):
             # the line is made true by the object's name
-            want = name.decode('latin-1')
-            source = '/' in want
-            h = None
-            for t in tables:
-                for e, n, lba, sectors, ident in t.entries(img):
-                    if (n + '/source')[:15] == want if source else n == want:
-                        if (type_at(img, lba) == 'source') == source:
-                            h = object_hash(img, lba * SECTOR)
+            h = now(name.decode('latin-1'))
             if h is None:
                 h = old
                 kept += 1
@@ -806,8 +838,10 @@ def seal(img, base, tables, seed, old_public, added):
             fresh += 1
         new[at + 16:at + 48] = h
     for n, e in more:
-        lba = struct.unpack_from('<I', img, e + 16)[0]
-        new += n.encode('latin-1').ljust(16, b'\0') + object_hash(img, lba * SECTOR)
+        h = now(n)
+        if h is None:
+            sys.exit('build: the object %s that was added is not in the cabinet any more - no line for the Sentinel' % n)
+        new += n.encode('latin-1').ljust(16, bytes(1)) + h
     struct.pack_into('<I', new, 4, count + len(more))
     signature = sign(seed, bytes(new))
     if not verify(public_key(seed), bytes(new), signature):

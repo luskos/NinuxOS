@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.1.16 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.1.17 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -642,6 +642,28 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.1.17** **Four faults found and mended with the whole system in QEMU (the owner: "you may test in QEMU ... find where the
+trouble is").** *All of this was seen in QEMU* (test/qemu/q_v3_now.txt, q_v3_desk_now.txt, q_v3_mem.txt,
+q_v3_photon_now.txt). **1. The Sentinel's "CHANGED or MISSING".** Three faults one behind the other, all from
+v3.1.00, when programs were first put into drawers. (a) The build made the Sentinel's list by the *place* a line had
+in a table; a line moved into a drawer left nothing at its place, and the sum of nothing was written down: every
+object so moved was CHANGED. Now the build finds each object by its name, as the kernel does. (b) Many programs have a
+second object of the same name, their source; the kernel's search took the first of a name, and in a drawer the source
+came first - **`calc` typed in the shell meant calc's source.** Now a plain name is never the source while another
+object has the name (`search_plain` in the search of the cabinet; NAME|source still means the source). (c) The kernel
+reads as many lines of a table as its head counts, from the first: the moves left gaps at the top, and the object
+behind the last gap - `socials` - was not there for the system at all (its icon was missing from the desk). The build
+now closes the gaps. The Sentinel: **116 objects checked - all genuine.** **2. Photon stopped the machine** (the red
+screen: a general protection fault). Its data must lie at addresses that divide by 16, and since v3.0.79 (`install N
+FREE`) what had been put into the old code before it was not a multiple of 16 bytes long. Every such piece is padded
+now; the build looks at every place of the old code at every build and stops if one is off. Photon runs. **3. 2292 MB
+of 16 GB.** The map of free memory stopped at 4 GB, and on the Y520 most of the memory lies above that. With a
+processor that has pages of 1 GB the kernel already maps 512 GB; now the map of free memory goes as far (64 GB taken
+as the end). In QEMU with 6 GB: "6133 MB usable" (it was 3061), the desk, Doom and `vatman` run. Memory is handed out
+from the bottom up, so what starts at the start lies where it lay. *Not known*: whether every driver can take memory
+from above 4 GB when the lower is used up - until then nothing changes for it. **4. Doom runs on the desk** in QEMU: the
+window, the first room; the multiplexer takes the thousand drawings of a view. The floors (T95) are next, now that the
+whole system can be tried here.
 - [ ] **v3.1.16** **Doom, the first piece: the data file read, the first map loaded, its walls drawn - in PyTon (T99).** The owner:
 "we shall port Doom - you will read the original code and we shall port what our system needs. That is the way."
 *Fetched, by his leave*: id Software's source (github.com/id-Software/DOOM, linuxdoom-1.10, 45090 lines of C, under the
@@ -993,7 +1015,11 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.16):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.17):
+      9. *On the Y520 (v3.1.17)*: (a) the line of the Sentinel at the start: "all genuine", no red; (b) `mem`: about 16 GB
+usable, not 2292 MB; (c) Photon from the desk: it runs, no red screen; (d) the icon Socials is on the desk again; (e)
+`calc` typed in the shell starts the calculator; (f) the icons of the desk stand in another order than before (the
+top of the cabinet was put in order): that is expected.
       8. *Doom (v3.1.16)*: the icon Doom on the desk. Wanted: a window with the first room of E1M1 - pillars, a blue floor,
 a window to the sky on the right - in plain colours; the arrows walk and turn (through walls too, for now); Tab: the
 map from above. Say how long a step takes to be drawn, and whether parts of the picture are missing (if the system

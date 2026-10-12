@@ -1,0 +1,13 @@
+qemu -smp 2 -m 512M
+waitlog [chain] the system started 90
+wait 4
+esc
+wait 2
+type cls
+type meta socials
+type hash socials
+type sha socials
+type id socials
+type ls socials
+wait 2
+snap s_01

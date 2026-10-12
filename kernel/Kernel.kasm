@@ -3632,8 +3632,12 @@ L_0a842:
         call same_name
         test eax,eax
         jz short L_0a8a0
+%ifdef PLAIN_KERNEL
         test r14,r14
         jz short L_0a8a5
+%else
+        call near search_plain          ; v3.1.17: a plain name is not the source while another object has it (five bytes)
+%endif
         mov rdi,rbx
         call ob_load
         test rax,rax
@@ -3665,7 +3669,12 @@ L_0a8a5:
         jmp short L_0a8b1
 
 L_0a8aa:
+%ifdef PLAIN_KERNEL
         mov rax,0xffffffffffffffff
+%else
+        call near search_none           ; v3.1.17: ... and is the source if nothing else has the name (seven bytes)
+        times 2 nop
+%endif
 
 L_0a8b1:
         pop r14
@@ -6374,7 +6383,12 @@ L_0c761:
         jmp short L_0c73e
 
 L_0c766:
+%ifdef PLAIN_KERNEL
         mov rax,0x100000000
+%else
+        call near mem_limit             ; v3.1.17: not 4 GB if the processor maps more (the same ten bytes)
+        times 5 nop
+%endif
         cmp r14,rax
         jna short L_0c778
         mov r14,rax
@@ -35292,6 +35306,7 @@ L_6592c:
         call install_how                ; v3.0.79: BESIDE (a partition) or FREE (the free space, no line in the table)
         test eax,eax
         jz near L_65c14
+        times 2 nop                     ; v3.1.17: padding - what follows must lie a multiple of 16 bytes from where it lay in v2.9.59
 %endif
         jmp short L_659a6
 
@@ -35331,6 +35346,7 @@ L_659f9:
         cmp eax,0x1
         jc near L_65cee
         ja near L_65d1b
+        times 9 nop                     ; v3.1.17: padding - what follows must lie a multiple of 16 bytes from where it lay in v2.9.59
 %endif
 
 L_65a0f:
@@ -36138,6 +36154,7 @@ install_beside:
         cmp byte [rbx+0x1c2],0xee
         jz near L_663fd
         mov r12,0xffffffffffffffff
+        times 15 nop                    ; v3.1.17: padding - what follows must lie a multiple of 16 bytes from where it lay in v2.9.59
 %endif
         xor ecx,ecx
 
@@ -36338,6 +36355,7 @@ d_668b1:
         db 'Or:          install N BESIDE  (v2.0.5: a partition after the others; they stay)', 10
         db 'Or:          install N FREE    (the free space after the partitions, and no line in', 10
         db '                                the table: nothing another system lists; they stay)', 10, 0
+        times 8 db 0                    ; v3.1.17: padding - what follows must lie a multiple of 16 bytes from where it lay in v2.9.59
 %endif
 
 d_6698d:
@@ -43757,6 +43775,7 @@ d_6dff8:
         dq suit_name_tuner              ; v3.0.63: suit 4, k_tuner
         dq suit_name_puffer             ; suit 5, k_puffer
         dq suit_name_words              ; v3.1.07: suit 6, k_words
+        times 8 db 0                    ; v3.1.17: padding - what follows must lie a multiple of 16 bytes from where it lay in v2.9.59
 %endif
 
 d_6e018:
@@ -43766,6 +43785,7 @@ d_6e018:
         dq 0x38000                      ; where k_tuner stands: in the upper part of the room k_tools had
         dq 0x3c800                      ; and k_puffer after it
         dq 0x8e000                      ; k_words: the second half of the room kept for k_net
+        times 8 db 0                    ; v3.1.17: padding - what follows must lie a multiple of 16 bytes from where it lay in v2.9.59
 %endif
 
 d_6e038:
@@ -43780,6 +43800,7 @@ d_6e038:
         dq 0x4800                       ; and how big it may be
         dq 0x2800
         dq 0x8000                       ; k_words
+        times 8 db 0                    ; v3.1.17: padding - what follows must lie a multiple of 16 bytes from where it lay in v2.9.59
 %endif
 
 d_6e058:
@@ -43817,6 +43838,7 @@ suit_name_puffer:
         db 'k_puffer', 0
 suit_name_words:
         db 'k_words', 0
+        times 7 db 0                    ; v3.1.17: padding - what follows must lie a multiple of 16 bytes from where it lay in v2.9.59
 %endif
 
 d_6e0ae:

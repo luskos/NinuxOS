@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.1.17** (11 October 2026)
+  - Mended: the Sentinel calls every object genuine again (three faults of the drawers: the list made by place, a plain name finding the source, gaps in the top table); Photon no longer stops the machine (data off the 16-byte line since v3.0.79); memory above 4 GB is used (16 GB machines said 2292 MB). All seen in QEMU.
 - **v3.1.16** (11 October 2026)
   - Doom, the first piece (apps/Doom.asmo, PyTon): the data file read, the map E1M1 loaded, its walls drawn from where the player stands; the map from above. PyTon: data_take, peek.
 - **v3.1.15** (11 October 2026)

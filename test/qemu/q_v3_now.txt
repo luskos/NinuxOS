@@ -1,0 +1,15 @@
+# q_v3_now.txt - v3.1.17: the Sentinel's list, names, more memory
+qemu -smp 2 -m 6G
+waitlog [chain] the system started 90
+wait 4
+esc
+wait 2
+type cls
+type sentinel
+wait 3
+type meta socials
+type mem
+type memory
+type info
+wait 1
+snap n_01_sentinel

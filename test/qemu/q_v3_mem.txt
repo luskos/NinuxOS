@@ -1,0 +1,19 @@
+# q_v3_mem.txt - v3.1.17: 6 GB of memory, a processor with pages of 1 GB: all of it in the map; the desk and a program still run
+qemu -smp 2 -m 6G -cpu max
+waitlog [chain] the system started 90
+wait 4
+moveto 64 505
+click
+wait 12
+snap m_01_doom
+esc
+wait 2
+esc
+wait 2
+type cls
+type mem
+type sentinel
+wait 3
+type vatman
+wait 30
+snap m_02_mem
