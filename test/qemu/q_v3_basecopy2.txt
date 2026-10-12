@@ -1,0 +1,18 @@
+# q_v3_basecopy2.txt - v3.1.69: after a new start the first screen names the tables; a statement over two tables not fetched yet
+qemu -smp 2 -m 2G -cpu max
+waitlog [chain] the system started 90
+wait 6
+moveto 352 420
+click
+wait 6
+snap c2_01_names
+text nothing
+enter
+text a
+enter
+wait 1
+key q
+text select guests.name, people.town from guests join people on people.name = guests.name order by 1
+enter
+wait 3
+snap c2_02_two

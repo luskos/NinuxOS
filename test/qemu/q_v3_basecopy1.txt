@@ -1,0 +1,35 @@
+# q_v3_basecopy1.txt - v3.1.69: Base copies a table to a CSV text and back (run with --write on an 80 MB copy; then q_v3_basecopy2.txt)
+qemu -smp 2 -m 2G -cpu max
+waitlog [chain] the system started 90
+wait 6
+moveto 352 420
+click
+wait 6
+text people
+enter
+text name town age
+enter
+wait 1
+key q
+text insert into people (name, town, age) values ('Maria', 'Sofia', 34), ('Ivan', 'Plovdiv', 9), ('O''Hara', null, 51)
+enter
+wait 2
+key q
+text copy people to peoplecsv
+enter
+wait 3
+snap c1_01_copied
+key q
+text create table guests (name text, town text, age integer)
+enter
+wait 1
+key q
+text copy guests from peoplecsv
+enter
+wait 3
+snap c1_02_from
+key q
+text select guests.name, people.age from guests join people on people.name = guests.name order by 2
+enter
+wait 3
+snap c1_03_join

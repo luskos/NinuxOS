@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.1.69** (12 October 2026)
+  - Base: `copy NAME to OBJECT` / `copy NAME from OBJECT` (CSV in a text of the cabinet); the first screen names the tables of the database; a statement may name several tables not fetched yet.
 - **v3.1.68** (12 October 2026)
   - Base follows the size of its window: pulled by its corner, made whole by a double click on its bar.
 - **v3.1.67** (12 October 2026)

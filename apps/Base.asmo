@@ -3,6 +3,9 @@
 # them alone, where each has a piece that grows, and a write is whole or not at all. A table that is still a
 # text of the cabinet is read from there and goes to the place the first time it is written. A disk that
 # has no such place (smaller than 64 MB): the cabinet, as before.
+# v3.1.69 - Q: `copy NAME to OBJECT` writes a table (or a view) as CSV into a text of the cabinet, `copy NAME from
+# OBJECT` adds the rows of such a text (its first line: the names of the columns). The first screen names the
+# tables that lie in the database's place. A statement may name several tables not fetched yet.
 #
 # The first program on pyton/tables.py. A table is one text object of the cabinet; Base opens it by its
 # name, or makes it: type a name; if there is no such table, type the names of its columns, a space between.
@@ -17,6 +20,7 @@
 # leaves the cabinet as it was). A table named in a statement is fetched from the cabinet by itself.
 
 from basedisk import bd_open, bd_load, bd_save, bd_drop, bd_used, bd_size
+from formats import csv_read, csv_write
 from notices import notify
 from sql import sql
 from tables import table_new, table_add, table_get, table_set, table_del, table_sort, table_count, table_columns, table_text, table_from
@@ -159,6 +163,58 @@ def _try_sql(text):
         return None
 
 
+def _low(t):
+    out = ""
+    for ch in t:
+        c = ord(ch)
+        if c >= 65 and c <= 90:
+            out = out + chr(c + 32)
+        else:
+            out = out + ch
+    return out
+
+
+def _insert_of(table, rows):
+    # the INSERT that adds the rows of a CSV (its first line names the columns; a column `id` is left out)
+    if len(rows) < 2:
+        return ""
+    cols = ""
+    for c in rows[0]:
+        if c != "id":
+            if cols != "":
+                cols = cols + ", "
+            cols = cols + c
+    out = "insert into " + table + " (" + cols + ") values "
+    n = 1
+    while n < len(rows):
+        if len(rows[n]) == len(rows[0]):
+            if out[len(out) - 1] == ")":
+                out = out + ", "
+            part = ""
+            i = 0
+            while i < len(rows[n]):
+                if rows[0][i] != "id":
+                    v = _value(rows[n][i])
+                    if part != "":
+                        part = part + ", "
+                    if v is None:
+                        part = part + "null"
+                    elif isinstance(v, str):
+                        q = ""
+                        for ch in v:
+                            if ord(ch) == 39:
+                                q = q + chr(39) + chr(39)
+                            else:
+                                q = q + ch
+                        part = part + chr(39) + q + chr(39)
+                    else:
+                        part = part + str(v)
+                i = i + 1
+            out = out + "(" + part + ")"
+        n = n + 1
+    return out
+
+
 def _missing(msg):
     # the name in: relation "NAME" does not exist
     a = 'relation "'
@@ -176,16 +232,40 @@ def _run_sql():
     before = []
     for nm in db:
         before.append(nm)
+    w = _words(text)
+    copy_to = ""
+    copying = 0
+    if len(w) == 4 and _low(w[0]) == "copy" and (_low(w[2]) == "to" or _low(w[2]) == "from"):
+        copying = 1
+        obj = w[3]
+        if len(obj) > 2 and ord(obj[0]) == 39 and ord(obj[len(obj) - 1]) == 39:
+            obj = obj[1:len(obj) - 1]
+        if _low(w[2]) == "to":
+            copy_to = obj
+            text = "select * from " + w[1]
+        else:
+            text = ""
+            if meta_of(obj, "type") == "text":
+                text = _insert_of(w[1], csv_read(load_text(obj)))
+            if text == "":
+                note = "ERROR: `" + obj + "` is not a text with rows to copy"
+                mode = 2
+                return 0
     r = _try_sql(text)
-    if r is None:
+    tries = 0
+    while r is None and tries < 8:      # a table not fetched yet: fetched, and the statement asked again
+        tries = tries + 1
         nm = _missing(sqlerr)
-        if nm != "" and _has(nm) == 1:      # a table not fetched yet
+        if nm != "" and nm not in db and _has(nm) == 1:
             try:
                 db[nm] = table_from(_fetch(nm))
                 before.append(nm)
                 r = _try_sql(text)
             except ValueError as err:
                 sqlerr = "`" + nm + "` is a text, but not a table"
+                tries = 8
+        else:
+            tries = 8
     if r is None:
         note = "ERROR: " + sqlerr
         mode = 2
@@ -199,6 +279,26 @@ def _run_sql():
                 if nm != "" and nm not in db:
                     bd_drop(d, nm)
     note = r["note"]
+    if copying == 1:
+        if copy_to != "":
+            lines = [r["columns"]]
+            for one in r["rows"]:
+                cells = []
+                for v in one:
+                    if v is None:
+                        cells.append("")
+                    elif v is True:
+                        cells.append("true")
+                    elif v is False:
+                        cells.append("false")
+                    else:
+                        cells.append(str(v))
+                lines.append(cells)
+            save_text(copy_to, csv_write(lines))
+            note = "COPY " + str(len(r["rows"])) + "  (the text `" + copy_to + "` of the cabinet)"
+            r["columns"] = []
+        else:
+            note = "COPY " + note[9:]
     if name in db:
         TB.pop()
         TB.append(db[name])
@@ -229,7 +329,7 @@ def _rows():
 def _table():
     fill(wx + 12, wy + 40, WW - 24, WH - 116, 0x0C0B16)
     if mode < 2:
-        text(wx + 24, wy + 60, "Base keeps tables as objects of the cabinet.", 0xC9CEDE)
+        text(wx + 24, wy + 60, "Base keeps tables in the place of the disk that is the database's own.", 0xC9CEDE)
         if mode == 0:
             text(wx + 24, wy + 84, "The name of a table (a new name makes a new table):", 0xECECF5)
             text(wx + 24, wy + 130, "To try it:  1. type  people  and press Enter", 0x7A8794)
@@ -237,6 +337,14 @@ def _table():
             text(wx + 24, wy + 166, "            3. press A and type a value for each column, Enter after each", 0x7A8794)
             text(wx + 24, wy + 184, "            4. arrows move, E changes, S sorts by the column, D deletes", 0x7A8794)
             text(wx + 24, wy + 202, "            5. ESC, open Base again, type  people : the table is there", 0x7A8794)
+            d = _place()
+            if d is not None:
+                names = ""
+                for nm in d["tables"]:
+                    names = names + nm + "  "
+                if names != "":
+                    text(wx + 24, wy + 238, "In the database's place:", 0xC9CEDE)
+                    text(wx + 24, wy + 258, names[0:(WW - 48) // 8], 0x00D6B4)
         else:
             text(wx + 24, wy + 84, "There is no table `" + name + "` yet. The names of its columns,", 0xECECF5)
             text(wx + 24, wy + 102, "a space between (for example: name phone town):", 0xECECF5)

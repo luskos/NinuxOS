@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.1.68 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.1.69 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -781,6 +781,16 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.1.69** **Base: COPY to and from CSV, the tables named on the first screen (T108, T14).**
+Base, Q: **`copy NAME to OBJECT`** writes a table or a view as CSV into a text of the cabinet (the first line: the
+names of the columns); **`copy NAME from OBJECT`** adds the rows of such a text to a table (a column `id` is left
+out: the rows get numbers of their own; nothing typed is NULL, a whole number a number, the rest text) - as one
+INSERT, so all of them or none. The CSV is `pyton/formats.py`'s. **The first screen names the tables that lie in
+the database's place.** **A statement may name several tables not fetched yet** (one was the limit). *Proved*: in
+QEMU on a writable 80 MB copy (`q_v3_basecopy1.txt`, then `q_v3_basecopy2.txt`): a table copied to a text, the text
+copied into another table (a name with an apostrophe among them), a join over both; after a new start the first
+screen names both and a join over the two is answered at once. *Not run*: on the Y520. *Not made*: COPY of a
+SELECT in brackets, other separators, COPY to a stick.
 - [ ] **v3.1.68** **Base lays itself out by its window (T05, T106).**
 Base asks how big its window is, so it can be pulled by its corner and **made whole by a double click on its bar**:
 the columns take the width, the rows the height (14 rows in the window as it opens, 28 on a whole screen of 768
@@ -2039,7 +2049,8 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.68):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.69):
+      53. Base, Q: `copy people to peoplecsv` (then look at the text peoplecsv), `create table guests (name text, town text, age integer)`, `copy guests from peoplecsv`.
       52. Base: a double click on its bar makes it whole (more rows, wider columns); another puts it back.
       51. Base, Q: `create view grown as select upper(name) as who, age from people where age between 18 and 99`, then `select * from grown order by 2`; restart and ask again.
       50. Base: open a table (or make one), change something, restart, open it again: the line under the table says "in the database's place: N of its 32768 sectors are taken". Q: `select a.x, b.y from a, b` works now.

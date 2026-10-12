@@ -188,24 +188,30 @@ b7c09646	Put in:
 c52dc20a	            4. arrows move, E changes, S sorts by the column, D deletes	
 a976822a	            5. ESC, open Base again, type  people : the table is there	
 866e3fa1	   (the first 	
+887bb38a	  (the text `	
 fc52cd9b	 (...) values (...)	
 c295a91d	 of its 	
 8240be78	 rows are shown)	
 53d27384	 sectors are taken	
 6961100a	 where ...   insert into 	
 8c7faeb3	" does not exist	
+4b44c73c	) values 	
 1f7c0896	A add  E change  D delete  S sort  O another table  Q a line of SQL	
 077fe9c5	Base	
-4047b570	Base keeps tables as objects of the cabinet.	
+d7e9916f	Base keeps tables in the place of the disk that is the database's own.	
+505037f8	ERROR: `	
 edf1fd2b	Enter: carry it out   ESC: back	
 1fe280eb	Enter: go on   ESC closes	
 e75c4034	Enter: keep   ESC: leave as it was	
 35f4cb9f	Enter: the next column   ESC: no new row	
+14059247	In the database's place:	
 424d9bc1	No rows yet. A: add one.	
 8942c420	The name of a table (a new name makes a new table):	
 1a580fe2	There is no table `	
 30f9c898	To try it:  1. type  people  and press Enter	
 afda83eb	` is a text, but not a table	
+3e6aa43b	` is not a text with rows to copy	
+1e04e7ff	` of the cabinet)	
 eaae3263	` was made	
 46b96ef0	` yet. The names of its columns,	
 edbfc2bf	a space between (for example: name phone town):	
@@ -213,6 +219,7 @@ edbfc2bf	a space between (for example: name phone town):
 ea235f73	arrows move   ESC closes	
 cfce06a2	in the cabinet: this disk has no database place	
 44e178d2	in the database's place: 	
+70991b4c	insert into 	
 7a417c1f	new row - 	
 8f74eac5	relation "	
 1509a742	select * from 	
