@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.1.18** (11 October 2026)
+  - Floors, the first step: a cellar outside every table of pages with an empty floor around it; a reach into either, or a change of what the cellar guards, puts the machine out. `floors`, `floors test`. Seen in QEMU.
 - **v3.1.17** (11 October 2026)
   - Mended: the Sentinel calls every object genuine again (three faults of the drawers: the list made by place, a plain name finding the source, gaps in the top table); Photon no longer stops the machine (data off the 16-byte line since v3.0.79); memory above 4 GB is used (16 GB machines said 2292 MB). All seen in QEMU.
 - **v3.1.16** (11 October 2026)

@@ -5729,7 +5729,12 @@ d_0bfce:
         push r10
         push r11
         cld
+%ifdef PLAIN_KERNEL
         inc qword [rel clock_ticks]
+%else
+        call near floor_beat            ; v3.1.18 (T95): the same, and the cellar's own beat (seven bytes)
+        times 2 nop
+%endif
         xor edi,edi
         mov rsi,[rel clock_ticks]
         call boot_mark_draw
@@ -6071,7 +6076,12 @@ L_0c366:
         mov rax,[rbp+0xa0]
         mov [rel d_14f14],rax
         mov rax,cr2
+%ifdef PLAIN_KERNEL
         mov [rel d_14f1c],rax
+%else
+        call near floor_fault           ; v3.1.18 (T95): the same, and a reach into floor 0 or the cellar puts the machine out
+        times 2 nop
+%endif
         cmp byte [rel d_16250],0x0
         jz short L_0c3d6
         test byte [rbp+0x90],0x3

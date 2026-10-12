@@ -217,6 +217,11 @@ shell_more:                             ; rbx = the word, r12 = what follows it
         call same_word_any_case
         test eax,eax
         jnz near shapes_command
+        lea rsi,[rel floors_word]       ; v3.1.18 (T95)
+        mov rdi,rbx
+        call same_word_any_case
+        test eax,eax
+        jnz near floors_command
         lea rsi,[rel work_word]         ; v3.1.06 (T94)
         mov rdi,rbx
         call same_word_any_case
@@ -2303,6 +2308,231 @@ mem_limit_have:
         pop rbx
         retq
 
+; ---- v3.1.18: floors (T95, the first step) ------------------------------------------------------------
+; The owner: "the most needed of protection on floor -1; an empty floor 0; ... the desk with its
+; programs on the last floor. If something goes down from the desk it can never reach floor -1,
+; because the lift only runs from there upward. Floor 0 only waits for somebody from above to come
+; down and stops the system at once - better the machine simply goes out."
+;   the cellar (floor -1)   2 MB of memory that stands in no table of pages - not the kernel's,
+;                           not any program's (their tables are copies of the kernel's). It holds
+;                           tables of pages of its own, in which it does stand; its own code; and
+;                           what it guards. Nobody can call it: it has no door.
+;   floor 0                 2 MB under it and 2 MB over it, in no table at all and never used.
+;   the lift                goes up only: about once a second the clock's interrupt changes to the
+;                           cellar's tables, lets the cellar's code look at what it guards, and
+;                           changes back. Nothing above can start that or reach into it.
+;   coming down             any reach into those 6 MB - by a program, by the kernel, by a pointer
+;                           gone wild - is a fault the processor raises; the answer to it, and to
+;                           the cellar finding what it guards changed, is the same: the machine
+;                           goes out, saying nothing on the screen.
+; What the cellar guards in this first step: the key the build is signed with (build_public_key)
+; and the processor's table of segments (the GDT) - a sum of each, taken when the cellar is made.
+; That is little, on purpose: only what is known never to change is watched; more comes as it is
+; looked into (the table programs call through, the interrupts' table, the Sentinel's list).
+; `floors` in the shell says how it stands; `floors test` reaches into the cellar - and the
+; machine goes out.
+floor_start:                            ; at the start (desk_first): the floors made
+        push rax
+        push rbx
+        push rcx
+        push rdx
+        push rsi
+        push rdi
+        push r8
+        mov edi,0x800000
+        call api_memory
+        test rax,rax
+        jz near floor_start_out
+        add rax,0x1fffff
+        and rax,0xffffffffffe00000
+        lea rcx,[rax+0x5fffff]
+        mov rdx,rax
+        shr rdx,30
+        shr rcx,30
+        cmp rdx,rcx
+        jne near floor_start_out        ; the three pieces must lie in one table of 1 GB
+        cmp rdx,0x4
+        jnc near floor_start_out        ; ... and under 4 GB, where the kernel's tables are of 2 MB pieces
+        mov r8,rdx
+        mov [rel floor_low],rax
+        lea rbx,[rax+0x200000]
+        mov rdi,rbx                     ; the cellar cleared
+        mov ecx,0x40000
+        xor eax,eax
+        rep stosq
+        mov esi,0x18000                 ; its tables: the top one, the one of the gigabytes, the one of its own gigabyte
+        mov rdi,rbx
+        mov ecx,0x200
+        rep movsq
+        mov esi,0x19000
+        lea rdi,[rbx+0x1000]
+        mov ecx,0x200
+        rep movsq
+        mov rsi,r8
+        shl rsi,12
+        add rsi,0x1a000
+        lea rdi,[rbx+0x2000]
+        mov ecx,0x200
+        rep movsq
+        mov rax,[rbx]
+        and eax,0xfff
+        lea rcx,[rbx+0x1000]
+        or rax,rcx
+        mov [rbx],rax
+        mov rax,[rbx+0x1000+r8*8]
+        and eax,0xfff
+        lea rcx,[rbx+0x2000]
+        or rax,rcx
+        mov [rbx+0x1000+r8*8],rax
+        mov rax,[rel floor_low]         ; floor 0 is in the cellar's tables no more than in any other
+        shr rax,21
+        and eax,0x1ff
+        mov qword [rbx+0x2000+rax*8],0x0
+        mov qword [rbx+0x2000+rax*8+16],0x0
+        lea rsi,[rel floor_code]        ; the cellar's code
+        lea rdi,[rbx+0x3000]
+        mov ecx,floor_code_end - floor_code
+        rep movsb
+        mov rdi,rbx                     ; the sums taken, while the cellar can still be reached
+        xor esi,esi
+        lea rax,[rbx+0x3000]
+        call rax
+        mov rax,[rel floor_low]         ; and out of the kernel's tables: floor 0, the cellar, floor 0
+        shr rax,21
+        lea rdi,[rax*8+0x1a000]
+        mov qword [rdi],0x0
+        mov qword [rdi+8],0x0
+        mov qword [rdi+16],0x0
+        mov rax,cr3
+        mov cr3,rax
+        mov [rel floor_cellar],rbx
+        mov byte [rel floor_on],0x1
+floor_start_out:
+        pop r8
+        pop rdi
+        pop rsi
+        pop rdx
+        pop rcx
+        pop rbx
+        pop rax
+        retq
+
+floor_beat:                             ; stands for: inc qword [rel clock_ticks] (in the clock's interrupt)
+        inc qword [rel clock_ticks]
+        cmp byte [rel floor_on],0x0
+        jz short floor_beat_out
+        test byte [rel clock_ticks],0x7f
+        jnz short floor_beat_out
+        mov rax,cr3
+        push rax
+        mov rax,[rel floor_cellar]
+        mov cr3,rax                     ; the cellar's own tables: now it is there
+        mov rdi,rax
+        mov esi,0x1
+        add rax,0x3000
+        call rax
+        pop rcx
+        mov cr3,rcx                     ; and gone again
+        inc qword [rel floor_beats]
+        test eax,eax
+        jnz short floor_beat_out
+        xor edi,edi                     ; what it guards was changed: the machine goes out
+        jmp near api_power
+floor_beat_out:
+        retq
+
+floor_fault:                            ; stands for: mov [rel d_14f1c],rax (rax = the address a fault was about)
+        mov [rel d_14f1c],rax
+        cmp byte [rel floor_on],0x0
+        jz short floor_fault_out
+        cmp qword [rel d_14efc],14
+        jne short floor_fault_out
+        sub rax,[rel floor_low]
+        cmp rax,0x600000
+        jnc short floor_fault_out
+        xor edi,edi                     ; somebody came down: the machine goes out
+        jmp near api_power
+floor_fault_out:
+        retq
+
+; The cellar's code: copied into the cellar, run only there. rdi = the cellar, esi = 0: take the
+; sums, 1: compare them -> eax = 1 as it was, 0 changed. It names the kernel's things by their
+; addresses (it does not lie where it was assembled).
+floor_code:
+        push rbx
+        push r12
+        push r13
+        mov r12,rdi
+        mov r13d,esi
+        mov ebx,build_public_key
+        mov ecx,32
+        call floor_code_sum
+        mov rdx,rax
+        lea rdi,[r12+0x4000]
+        call floor_code_keep
+        test eax,eax
+        jz short floor_code_out
+        sub rsp,16
+        sgdt [rsp]
+        movzx ecx,word [rsp]
+        inc ecx
+        mov rbx,[rsp+2]
+        add rsp,16
+        call floor_code_sum
+        mov rdx,rax
+        lea rdi,[r12+0x4008]
+        call floor_code_keep
+floor_code_out:
+        pop r13
+        pop r12
+        pop rbx
+        retq
+floor_code_sum:                         ; rbx = where, ecx = how many bytes -> rax = their sum (FNV-1a, 64 bits)
+        mov rax,0xcbf29ce484222325
+        mov r8,0x100000001b3
+floor_code_sum_next:
+        movzx edx,byte [rbx]
+        xor rax,rdx
+        imul rax,r8
+        inc rbx
+        dec ecx
+        jnz short floor_code_sum_next
+        retq
+floor_code_keep:                        ; rdx = a sum, rdi = its place in the cellar: kept (r13 = 0) or compared -> eax
+        mov eax,0x1
+        test r13d,r13d
+        jnz short floor_code_compare
+        mov [rdi],rdx
+        retq
+floor_code_compare:
+        cmp [rdi],rdx
+        je short floor_code_same
+        xor eax,eax
+floor_code_same:
+        retq
+floor_code_end:
+
+floors_command:                         ; `floors`: the suit put on, and into it
+        mov edi,0x6
+        call suit_load
+        test eax,eax
+        jz short floors_command_no
+        jmp qword near [abs 0x8e040]
+floors_command_no:
+        add rsp,0x8
+        jmp near L_0b044
+        align 8, db 0
+floor_low:
+        dq 0
+floor_cellar:
+        dq 0
+floor_beats:
+        dq 0
+floor_on:
+        db 0
+floors_word:
+        db 'floors', 0
+
 ; ---- v3.0.95: the desk first ---------------------------------------------------------------------
 ; The owner: "I am tired of typing desktop." The system now starts into the desk; who wants the
 ; shell leaves the desk (or presses ESC in the second the start waits); with no desk in the
@@ -2314,6 +2544,7 @@ mem_limit_have:
 ; the system says so and stays in the shell.
 desk_first:                             ; stands for: call boot_desktop_ask
         call work_start                 ; v3.1.06 (T94): does this processor count its energy and its work?
+        call floor_start                ; v3.1.18 (T95): the cellar and floor 0
         call lang_boot                  ; (v3.0.97: the language the cabinet says, before anything more is said)
         mov rcx,[rel cabinet_table]
         cmp dword [rcx],0x4e424143

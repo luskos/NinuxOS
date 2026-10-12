@@ -1578,6 +1578,7 @@ e838aafc	kernel/suits/Words.kasm	1	yes	 million cycles (
 db7392ec	kernel/suits/Words.kasm	1	yes	 million instructions\n
 ea2384af	kernel/suits/Words.kasm	1	yes	 million ticks a second\n
 4724b772	kernel/suits/Words.kasm	1	yes	 pictures of 320 x 200 dots in 5 seconds (
+14399e4a	kernel/suits/Words.kasm	1	yes	 times since the start (about once a second) and found it as it was.\nA reach into floor 0 or the cellar from anywhere puts the machine out. `floors test` does it.\n
 d98881ec	kernel/suits/Words.kasm	1	yes	, 128 bits 
 9c140411	kernel/suits/Words.kasm	1	yes	, 256 bits 
 7310540a	kernel/suits/Words.kasm	1	yes	, 4 at once 
@@ -1588,17 +1589,21 @@ c4a52cdc	kernel/suits/Words.kasm	2	yes	, cut among the cores
 c36195b1	kernel/suits/Words.kasm	1	yes	, its window of memory at 
 03c368bb	kernel/suits/Words.kasm	1	yes	>the ninth generation (Coffee Lake) - the one kernels in PyTon are to be written for first\n
 1bbbbae0	kernel/suits/Words.kasm	1	yes	A graphics chip, 
+112d7d88	kernel/suits/Words.kasm	1	yes	Floor -1, the cellar: 2 MB that stand in no table of pages; it has tables of its own and no door.\nFloor 0: 2 MB under it and 2 MB over it, in no table at all.\nFloor 1 and up: the kernel, its suits, the programs.\nThe lift goes up only: the cellar has looked at what it guards 
 80fb5a63	kernel/suits/Words.kasm	1	yes	Fthe twelfth generation (Alder Lake): other instructions than the ninth\n
+c169f2d1	kernel/suits/Words.kasm	1	yes	Going down to the cellar in one second. The machine must go out, saying nothing.\n
 4039a023	kernel/suits/Words.kasm	1	yes	New kinds of elements, on rows of 1 MB:\n  fractions, c = a * b + a:   one at a time 
 4950f199	kernel/suits/Words.kasm	1	yes	Not yet: these kinds as elements of a circuit that is made into code; a matrix times a matrix.\n
 e8fccdc0	kernel/suits/Words.kasm	1	yes	Programs that run, by the turns they have had (none listed: none runs):\n
 72bd5971	kernel/suits/Words.kasm	1	yes	Rows of memory, one XORed with another into a third where they lie (
 4a3c2b9a	kernel/suits/Words.kasm	1	yes	Since the start, 
+349b5304	kernel/suits/Words.kasm	1	yes	THE CELLAR WAS REACHED AND THE MACHINE STILL RUNS - the floors do not hold.\n
 7adc0716	kernel/suits/Words.kasm	1	yes	Vatman on this machine - each way worked for one second, on one core.\nA circuit, the full adder of five gates (inputs 12, 10 and 0):\n
 73865805	kernel/suits/Words.kasm	1	yes	Ythe ninth generation (Kaby Lake) - the one kernels in PyTon are to be written for first\n
 264d8ce7	kernel/suits/Words.kasm	1	yes	a generation not in the list here\n
 f5f52931	kernel/suits/Words.kasm	1	yes	a word at a time 
 137e6457	kernel/suits/Words.kasm	1	yes	chips: no graphics chip was found on the PCI bus.\n
+2dcd9105	kernel/suits/Words.kasm	1	yes	floors: the cellar was not made at the start (no 8 MB of memory under 4 GB in one piece).\n
 23c89ef8	kernel/suits/Words.kasm	1	yes	no memory for three such rows\n
 83246fbf	kernel/suits/Words.kasm	1	yes	shapes: no memory for the picture.\n
 390464df	kernel/suits/Words.kasm	1	yes	shapes: three spheres joined smoothly, drawn by rays - 

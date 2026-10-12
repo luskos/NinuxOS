@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.1.17 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.1.18 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -263,6 +263,16 @@ the formats and the rest we shall think of later." So these three stand before t
   `shapes` as a program of the desk, a player of video, Photon as an object all want: here are W x H dots, put them
   at x, y (times N). [Claude: a number of the programs function and a kind of drawing for the multiplexer that
   carries the dots; found wanting while Doom was begun (v3.1.16).]
+
+- [ ] **T102. The game MarsCraft (the owner, 12 October 2026)** - "applications for the list: a game, MarsCraft."
+  [Nothing more was said of it yet: to be described by the owner before it is begun - what kind of game, on Asmoncraft's
+  ground or anew.]
+- [ ] **T103. Printer: a program, and the functions to join a printer (the owner, 12 October 2026)** - "an application
+  `printer` and functions for connecting a printer!" [Claude: two parts. The joining: a printer on USB (the printer
+  class: a device that takes a stream of bytes), a printer on the network (port 9100, raw; IPP later). The speaking:
+  what bytes to send - plain text first, then pages in a language most printers take (PCL or PostScript; or a picture
+  of the page for those that take only pictures). The program: choose a printer, see its state, print an object - a
+  text, a page, a picture.]
 
 
 ### A. The desk
@@ -642,6 +652,26 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.1.18** **Floors, the first step: a cellar in no table of pages, an empty floor 0 around it, a lift that only goes up -
+and the machine goes out when somebody comes down (T95).** *Seen in QEMU* (test/qemu/q_v3_floors.txt, on a full
+processor with 2 GB and on a plain one with 512 MB). At the start (`floor_start`) 6 MB of memory are taken: the middle
+2 MB are **the cellar**, the 2 MB under and over it **floor 0**. The cellar gets tables of pages of its own - copies
+of the kernel's in which it stands - and its own code, copied into it; then all 6 MB are taken out of the kernel's
+tables. Every program's tables are copies of the kernel's, so no program has them either. Nothing can call the cellar:
+it has no door. **The lift**: about once a second the clock's interrupt (`floor_beat`) changes to the cellar's tables,
+lets the cellar's code look at what it guards, and changes back. **Coming down**: any reach into those 6 MB - by a
+program, by the kernel, by a wild pointer - is a fault of the processor; the first lines of the kernel's fault
+handling (`floor_fault`) see where it was and put the machine out, saying nothing on the screen; so does the lift if
+the cellar finds what it guards changed. What it guards in this step: the key the build is signed with and the
+processor's table of segments - a sum of each, taken when the cellar is made. That is little on purpose (only what is
+known never to change); the table programs call through, the interrupts' table and the Sentinel's list come as each is
+looked into. `floors` (k_words, entry 4) says how it stands and how many times the cellar has looked; **`floors
+test`** reaches into the cellar: in QEMU the machine went out, the serial log's last line is "[ninux] power off".
+Before that: the cellar had looked 16, then 19 times, a program (Doom) ran, the Sentinel said all genuine. Three places
+of old code changed, each as long as it was; the kernel is 240712 bytes, 5048 free. *Not yet*: the true reason written
+for the owner into the log that cannot be rewritten; the cellar guarding more; the other cores' own beat; floor 1 as
+a floor of its own (today it is the kernel as it was). Also in the list now: **T102** the game MarsCraft, **T103** a
+program Printer and the joining of printers (the owner, 12 October 2026).
 - [ ] **v3.1.17** **Four faults found and mended with the whole system in QEMU (the owner: "you may test in QEMU ... find where the
 trouble is").** *All of this was seen in QEMU* (test/qemu/q_v3_now.txt, q_v3_desk_now.txt, q_v3_mem.txt,
 q_v3_photon_now.txt). **1. The Sentinel's "CHANGED or MISSING".** Three faults one behind the other, all from
@@ -1015,7 +1045,10 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.17):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.18):
+      10. *Floors on the Y520 (v3.1.18)*: (a) everything starts and runs as before; (b) `floors`: the text and a number of
+looks that grows by about one a second; (c) **`floors test`: the machine must go out** within two seconds, with
+nothing on the screen - start it again after. If instead a line "THE CELLAR WAS REACHED" comes, or a red screen, say so.
       9. *On the Y520 (v3.1.17)*: (a) the line of the Sentinel at the start: "all genuine", no red; (b) `mem`: about 16 GB
 usable, not 2292 MB; (c) Photon from the desk: it runs, no red screen; (d) the icon Socials is on the desk again; (e)
 `calc` typed in the shell starts the calculator; (f) the icons of the desk stand in another order than before (the

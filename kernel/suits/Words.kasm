@@ -4,6 +4,7 @@
 ; 32 KB), which k_net never used: k_net is 24 KB and may now grow to 32.
 ;       entry 0   `work`  - how much work was done and how much current it took (T94)
 ;       entry 1   `chips` - the graphics chips of this machine (T92)
+;       entry 4   `floors` - how the floors stand; `floors test` (T95)
 ;       entry 3   `shapes` - three spheres joined smoothly, drawn by rays (T97)
 ;       entry 2   `vatman` - a circuit checked, driven, made into code; rows of memory (T93, T96)
 ; The build makes the object k_words, puts the code in and signs it.
@@ -23,6 +24,7 @@ dq entry_00
 dq entry_01
 dq entry_02
 dq entry_03
+dq entry_04
 [bits 64]
 
 ; ---- v3.1.06: `work` - how much work was done and how much current it took (T94) -------------------
@@ -2125,3 +2127,48 @@ shp_says_2:
         db ' pictures of 320 x 200 dots in 5 seconds (', 0
 shp_says_3:
         db ' a second), a number at a time on one core.', 10, 0
+
+; ---- v3.1.18: `floors` - how the floors stand; `floors test` goes down, and the machine goes out (T95) --
+entry_04:                               ; r12 = what follows the word
+        add rsp,0x8
+        cmp byte [rel floor_on],0x0
+        jnz short floors_have
+        lea rdi,[rel floors_says_none]
+        call api_print
+        jmp near L_0b044
+floors_have:
+        mov al,[r12]
+        or al,0x20
+        cmp al,'t'
+        jne short floors_say
+        lea rdi,[rel floors_says_test]
+        call api_print
+        mov edi,100
+        call api_wait
+        mov rax,[rel floor_cellar]      ; down the lift
+        mov al,[rax]
+        lea rdi,[rel floors_says_wrong]
+        call api_print
+        jmp near L_0b044
+floors_say:
+        lea rdi,[rel floors_says_1]
+        call api_print
+        mov rdi,[rel floor_beats]
+        call print_number
+        lea rdi,[rel floors_says_2]
+        call api_print
+        jmp near L_0b044
+floors_says_none:
+        db 'floors: the cellar was not made at the start (no 8 MB of memory under 4 GB in one piece).', 10, 0
+floors_says_1:
+        db 'Floor -1, the cellar: 2 MB that stand in no table of pages; it has tables of its own and no door.', 10
+        db 'Floor 0: 2 MB under it and 2 MB over it, in no table at all.', 10
+        db 'Floor 1 and up: the kernel, its suits, the programs.', 10
+        db 'The lift goes up only: the cellar has looked at what it guards ', 0
+floors_says_2:
+        db ' times since the start (about once a second) and found it as it was.', 10
+        db 'A reach into floor 0 or the cellar from anywhere puts the machine out. `floors test` does it.', 10, 0
+floors_says_test:
+        db 'Going down to the cellar in one second. The machine must go out, saying nothing.', 10, 0
+floors_says_wrong:
+        db 'THE CELLAR WAS REACHED AND THE MACHINE STILL RUNS - the floors do not hold.', 10, 0

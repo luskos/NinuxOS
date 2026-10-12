@@ -1,0 +1,22 @@
+# q_v3_floors.txt - v3.1.18 (T95): the floors stand, programs still run, and going down puts the machine out
+qemu -smp 2 -m 2G -cpu max
+waitlog [chain] the system started 90
+wait 4
+moveto 352 320
+click
+wait 10
+snap f_01_doom
+esc
+wait 2
+esc
+wait 2
+type cls
+type floors
+wait 4
+type floors
+type sentinel
+wait 3
+snap f_02_floors
+type floors test
+wait 6
+snap f_03_after

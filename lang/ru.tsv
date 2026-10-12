@@ -1578,6 +1578,7 @@ e838aafc	 million cycles (
 db7392ec	 million instructions\n	
 ea2384af	 million ticks a second\n	
 4724b772	 pictures of 320 x 200 dots in 5 seconds (	
+14399e4a	 times since the start (about once a second) and found it as it was.\nA reach into floor 0 or the cellar from anywhere puts the machine out. `floors test` does it.\n	
 d98881ec	, 128 bits 	
 9c140411	, 256 bits 	
 7310540a	, 4 at once 	
@@ -1588,17 +1589,21 @@ c4a52cdc	, cut among the cores
 c36195b1	, its window of memory at 	
 03c368bb	>the ninth generation (Coffee Lake) - the one kernels in PyTon are to be written for first\n	
 1bbbbae0	A graphics chip, 	
+112d7d88	Floor -1, the cellar: 2 MB that stand in no table of pages; it has tables of its own and no door.\nFloor 0: 2 MB under it and 2 MB over it, in no table at all.\nFloor 1 and up: the kernel, its suits, the programs.\nThe lift goes up only: the cellar has looked at what it guards 	
 80fb5a63	Fthe twelfth generation (Alder Lake): other instructions than the ninth\n	
+c169f2d1	Going down to the cellar in one second. The machine must go out, saying nothing.\n	
 4039a023	New kinds of elements, on rows of 1 MB:\n  fractions, c = a * b + a:   one at a time 	
 4950f199	Not yet: these kinds as elements of a circuit that is made into code; a matrix times a matrix.\n	
 e8fccdc0	Programs that run, by the turns they have had (none listed: none runs):\n	
 72bd5971	Rows of memory, one XORed with another into a third where they lie (	
 4a3c2b9a	Since the start, 	
+349b5304	THE CELLAR WAS REACHED AND THE MACHINE STILL RUNS - the floors do not hold.\n	
 7adc0716	Vatman on this machine - each way worked for one second, on one core.\nA circuit, the full adder of five gates (inputs 12, 10 and 0):\n	
 73865805	Ythe ninth generation (Kaby Lake) - the one kernels in PyTon are to be written for first\n	
 264d8ce7	a generation not in the list here\n	
 f5f52931	a word at a time 	
 137e6457	chips: no graphics chip was found on the PCI bus.\n	
+2dcd9105	floors: the cellar was not made at the start (no 8 MB of memory under 4 GB in one piece).\n	
 23c89ef8	no memory for three such rows\n	
 83246fbf	shapes: no memory for the picture.\n	
 390464df	shapes: three spheres joined smoothly, drawn by rays - 	
