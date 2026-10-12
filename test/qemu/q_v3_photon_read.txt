@@ -1,0 +1,31 @@
+# q_v3_photon_read.txt - the owner's Photon as it is: its test (`sgpu ptest`) and the engine running (`sgpu photon`)
+qemu -smp 4 -m 2G -cpu max
+waitlog [chain] the system started 90
+wait 6
+esc
+wait 3
+type sgpu ptest
+wait 25
+snap pr_01_ptest
+type sgpu photon
+wait 10
+snap pr_02_photon
+key 5
+wait 4
+snap pr_03_plane_off
+key 5
+key 3
+wait 4
+snap pr_04_temporal_off
+key 3
+key a
+key a
+key a
+key w
+key w
+key z
+wait 3
+snap pr_05_moved
+key q
+wait 3
+snap pr_06_ended

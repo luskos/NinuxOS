@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.1.82** (12 October 2026)
+  - docs/PHOTON.md: the owner's Photon engine read and described - how a picture is made, the five switches, where the time goes (tiles -> screen: 39.7 of 42 ms in QEMU). Nothing of it changed.
 - **v3.1.81** (12 October 2026)
   - Photon is again the one that came with the system: the program v3.1.80 put in its place is kept beside it as PhotonLab (in the drawer `planned`).
 - **v3.1.80** (12 October 2026)

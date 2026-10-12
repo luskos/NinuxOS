@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.1.81 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.1.82 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -796,6 +796,24 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.1.82** **The owner's Photon read: docs/PHOTON.md (nothing of it changed).**
+The owner: "now read it - this is the test engine; you may change the scene, but you may not take functions out:
+we are after the most pictures a second with no GPU support from NVIDIA ... the functions stay, build on top with
+yours as you see fit ... the things we thought out before stay, so that we see what results in optimisation and
+architecture they can lead the engine to." Read: the engine in kernel/Kernel.kasm from `photon_memory` to
+`photon_bar`, and run in QEMU (`q_v3_photon_read.txt`: `sgpu ptest`, `sgpu photon`, the switches, the camera).
+**docs/PHOTON.md** says what it is (points of light, every body a cloud of points drawn as round spots, every
+core doing a part), a picture step by step (camera, phase, points -> tiles of 64 x 64, tiles -> screen), what a
+dot's colour is made of (the point's colour times the light baked per column and phase, the floor as a plane, the
+move towards the new colour over time, the table at the end), the five switches (1 PPCI, 2 MORT, 3 temporal,
+4 depth, 5 plane) and what each turns on, and the numbers: in QEMU on four cores a frame is 42.0 ms - points ->
+tiles 2.3, **tiles -> screen 39.7** - 21 pictures a second. So the colouring of every dot of the screen is where
+the time goes: about a hundred instructions a dot, one level of colour at a time.
+**To build on it, in this order (not begun)**: (1) the three levels of colour at once with wide instructions, as
+a new switch beside the five so both ways can be compared by a key; (2) a tile of sky drawn by rows, a tile
+nothing changed in not drawn again; (3) a measure inside step 4 in `sgpu ptest`; (4) spots drawn by rows; (5)
+half the dots shown double, as a switch; (6) Intel's chip for the colouring - blind without the Y520, last.
+One name in the listing is wrong and noted: `photon_desk_start` is "the floor for this dot".
 - [ ] **v3.1.81** **Photon is the owner's again: v3.1.80 undone where it was wrong.**
 v3.1.80 wrote a new program and put it in the place of Photon - the program the owner designed (points of light
 drawn by every core, the SUB-GPU, the Photon engine of the kernel that `sgpu photon` and META stand on). He had
@@ -2267,7 +2285,7 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.81):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.82):
       62. Photon on the desk is the old one again. PhotonLab is in the drawer `planned`.
       61. Photon (the icon with three circles): 2 is what opens - note the pictures a second. Press 3: the chip (on the Y520 it should draw and say far more a second; if it says "no such chip" or the picture is wrong, a photo). 4: kept pictures. 5: layers. 1: PyTon alone, slow. Arrows move a sphere. Then, in the shell, `chips picture` once more - its road was touched.
       60. Chess (or Sudoku, Solitaire, Auth, QR): a double click on the bar makes it whole, the board in the middle; play a move; another double click puts it back.
