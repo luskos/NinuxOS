@@ -13,6 +13,8 @@
 #   type:element   kind: what it is (TYPES below - the kinds and the parts each must have: the typed theme)
 #   size:WxH       the size of its pictures
 #   parts:         its DATA, one raw block: name=kind@start+length[ !when it is kept], ...
+#                  a part of kind `picture` is a picture as the system keeps one: width, height (4 bytes each),
+#                  then 4 bytes a dot - so the system draws it straight from where it lies in the object
 #   theme:glass    standard:P1
 # A picture part (`rgba`) is 4 bytes a dot - blue, green, red, and how solid the dot is (0 clear .. 255 solid) -
 # line after line; it is of the object's size unless the part says its own (`rgba:28x28`).
@@ -33,6 +35,11 @@ TOKENS = [      # the theme, as numbers: name, value, what it is
     ('text', '#F4F6FB', 'letters over glass'),
     ('text_dim', '#A9B0C3', 'letters that say less'),
     ('ground', '#10121C', 'what lies behind when nothing else does'),
+    ('panel', '#1B1F2E', 'a block that stands out of the ground'),
+    ('panel_hi', '#2A3350', 'a block that is marked: a chosen line, the head of a table'),
+    ('line', '#3A4160', 'a thin edge'),
+    ('warn', '#FFB340', 'a thing to notice'),
+    ('bad', '#FF5C5C', 'a thing that went wrong'),
     ('glass', '#FFFFFF38', 'the body of glass: white, a fifth solid'),
     ('glass_down', '#FFFFFF5C', 'glass that is pressed'),
     ('glass_off', '#FFFFFF1A', 'glass that cannot be used now'),
@@ -41,7 +48,7 @@ TOKENS = [      # the theme, as numbers: name, value, what it is
     ('well', '#00000040', 'a place to type in: glass with a shade inside'),
     ('radius', '14', 'how round a corner is, in dots; a button and a switch are round to their half height'),
     ('radius_panel', '28', 'the corner of a panel'),
-    ('line', '44', 'the height of a thing to be pressed'),
+    ('tall', '44', 'the height of a thing to be pressed'),
     ('gap', '12', 'the room between two things'),
 ]
 
@@ -55,6 +62,7 @@ TYPES = {       # the kinds of element and the parts each must have, in this ord
     'panel': ['face'],
     'bar': ['face'],
     'plate': ['face'],
+    'frame': ['tl', 't', 'tr', 'l', 'm', 'r', 'bl', 'b', 'br'],        # a panel of any size, from nine pieces
 }
 
 
@@ -75,7 +83,11 @@ def far(px, py, w, h, r):
     return math.hypot(max(qx, 0.0), max(qy, 0.0)) + min(max(qx, qy), 0.0) - r
 
 
-def glass(w, h, r, body, rim_top=None, rim_low=None, shine=1.0, inside_shade=0.0):
+def cut(pic, x, y, w, h):
+    return [row[x:x + w] for row in pic[y:y + h]]
+
+
+def glass(w, h, r, body, rim_top=None, rim_low=None, shine=1.0, inside_shade=0.0, flat=False):
     """a piece of glass: [r, g, b, a] for every dot, line after line"""
     br, bg, bb, ba = colour(body)
     rt = colour(rim_top or TOK['rim'])
@@ -92,6 +104,8 @@ def glass(w, h, r, body, rim_top=None, rim_low=None, shine=1.0, inside_shade=0.0
                 continue
             # the body: a little lighter at the top, a little darker at the bottom
             light = 1.0 + 0.10 * (1.0 - t) - 0.10 * t
+            if flat:                    # (a piece that is laid side by side with itself: the same from top to bottom)
+                light = 1.0
             cr, cg, cb = min(255, br * light), min(255, bg * light), min(255, bb * light)
             ca = ba / 255.0
             # a shine across the upper third, as light lies on glass
@@ -194,6 +208,11 @@ def raw(pic):
     return bytes(out)
 
 
+def pict(pic):
+    """a picture as the system keeps one: its width and its height (4 bytes each), then its dots"""
+    return struct.pack('<II', len(pic[0]), len(pic)) + raw(pic)
+
+
 def element(name, kind, label, w, h, parts):
     """parts: [(name, kind, bytes, when)] in the order TYPES asks -> (name, DATA, the lines of META)"""
     assert [p[0] for p in parts] == TYPES[kind], (name, [p[0] for p in parts], TYPES[kind])
@@ -235,7 +254,7 @@ def skins():
 def pictures():
     """every picture of the theme: {name: rows}"""
     p = {}
-    line = int(TOK['line'])
+    line = int(TOK['tall'])
     half = line // 2
     acc = TOK['accent']
     # a button of glass, and one filled with the accent
@@ -266,6 +285,7 @@ def pictures():
     p['panel'] = glass(320, 200, int(TOK['radius_panel']), '#FFFFFF2A', shine=0.5)
     p['bar'] = glass(640, 56, 28, '#FFFFFF30', shine=0.6)
     p['plate'] = glass(64, 64, 16, '#FFFFFF33')
+    p['frame'] = glass(72, 72, 20, '#141A30D8', rim_top='#FFFFFFA0', rim_low='#FFFFFF38', shine=0.0, flat=True)
     return p
 
 
@@ -273,37 +293,41 @@ def objects():
     """(name, DATA, META lines) for every object of the theme - the elements, the numbers, the style sheet"""
     p = pictures()
     one = b'\0'
-    line = int(TOK['line'])
+    line = int(TOK['tall'])
     out = [
         element('gl_button', 'button', 'Button', 160, line,
-                [('state', 'byte', one, ''), ('up', 'rgba', raw(p['button_up']), ''), ('down', 'rgba', raw(p['button_down']), ''), ('off', 'rgba', raw(p['button_off']), '')]),
+                [('state', 'byte', one, ''), ('up', 'picture', pict(p['button_up']), ''), ('down', 'picture', pict(p['button_down']), ''), ('off', 'picture', pict(p['button_off']), '')]),
         element('gl_go', 'button', 'Button, the one that acts', 160, line,
-                [('state', 'byte', one, ''), ('up', 'rgba', raw(p['go_up']), ''), ('down', 'rgba', raw(p['go_down']), ''), ('off', 'rgba', raw(p['go_off']), '')]),
+                [('state', 'byte', one, ''), ('up', 'picture', pict(p['go_up']), ''), ('down', 'picture', pict(p['go_down']), ''), ('off', 'picture', pict(p['go_off']), '')]),
         element('gl_field', 'field', 'Field', 240, line,
-                [('state', 'byte', one, ''), ('value', 'text', bytes(128), 'leave'), ('plain', 'rgba', raw(p['field_plain']), ''), ('focus', 'rgba', raw(p['field_focus']), '')]),
+                [('state', 'byte', one, ''), ('value', 'text', bytes(128), 'leave'), ('plain', 'picture', pict(p['field_plain']), ''), ('focus', 'picture', pict(p['field_focus']), '')]),
         element('gl_tick', 'tick', 'Tick', 28, 28,
-                [('value', 'byte', one, 'leave'), ('off', 'rgba', raw(p['tick_off']), ''), ('on', 'rgba', raw(p['tick_on']), '')]),
+                [('value', 'byte', one, 'leave'), ('off', 'picture', pict(p['tick_off']), ''), ('on', 'picture', pict(p['tick_on']), '')]),
         element('gl_switch', 'switch', 'Switch', 52, 32,
-                [('value', 'byte', one, 'leave'), ('off', 'rgba', raw(p['switch_off']), ''), ('on', 'rgba', raw(p['switch_on']), '')]),
+                [('value', 'byte', one, 'leave'), ('off', 'picture', pict(p['switch_off']), ''), ('on', 'picture', pict(p['switch_on']), '')]),
         element('gl_slider', 'slider', 'Slider', 220, 28,
-                [('value', 'number', struct.pack('<q', 500), 'leave'), ('track', 'rgba', raw(p['slider_track']), ''), ('fill', 'rgba', raw(p['slider_fill']), ''),
-                 ('knob', 'rgba:28x28', raw(p['slider_knob']), '')]),
+                [('value', 'number', struct.pack('<q', 500), 'leave'), ('track', 'picture', pict(p['slider_track']), ''), ('fill', 'picture', pict(p['slider_fill']), ''),
+                 ('knob', 'picture', pict(p['slider_knob']), '')]),
         element('gl_tab', 'tab', 'Tab', 96, 36,
-                [('value', 'byte', one, 'leave'), ('off', 'rgba', raw(p['tab_off']), ''), ('on', 'rgba', raw(p['tab_on']), '')]),
-        element('gl_panel', 'panel', 'Panel', 320, 200, [('face', 'rgba', raw(p['panel']), '')]),
-        element('gl_bar', 'bar', 'Bar', 640, 56, [('face', 'rgba', raw(p['bar']), '')]),
-        element('gl_plate', 'plate', 'Plate', 64, 64, [('face', 'rgba', raw(p['plate']), '')]),
+                [('value', 'byte', one, 'leave'), ('off', 'picture', pict(p['tab_off']), ''), ('on', 'picture', pict(p['tab_on']), '')]),
+        element('gl_panel', 'panel', 'Panel', 320, 200, [('face', 'picture', pict(p['panel']), '')]),
+        element('gl_bar', 'bar', 'Bar', 640, 56, [('face', 'picture', pict(p['bar']), '')]),
+        element('gl_plate', 'plate', 'Plate', 64, 64, [('face', 'picture', pict(p['plate']), '')]),
+        element('gl_frame', 'frame', 'Frame', 24, 24,
+                [(n, 'picture', pict(cut(p['frame'], fx, fy, 24, 24)), '') for n, fx, fy in
+                 (('tl', 0, 0), ('t', 24, 0), ('tr', 48, 0), ('l', 0, 24), ('m', 24, 24), ('r', 48, 24),
+                  ('bl', 0, 48), ('b', 24, 48), ('br', 48, 48))]),
     ]
     for name, pic in skins():
         h, w = len(pic), len(pic[0])
-        out.append((name, struct.pack('<II', w, h) + raw(pic),
+        out.append((name, pict(pic),
                     ['type:image', 'name:' + name, 'kind:image', 'alpha:yes', 'data:image %dx%d, the theme glass' % (w, h),
                      'theme:glass', 'standard:P1', 'made:tools/theme_glass.py']))
     numbers = ''.join('%s:%s\n' % (name, value) for name, value, what in TOKENS).encode('latin-1')
     out.append(('glass', numbers, ['type:theme', 'name:glass', 'label:Glass', 'kind:theme', 'standard:P1',
                                    'elements:' + ','.join(o[0] for o in out if o[2][0] == 'type:element'),
                                    'data:the numbers of the theme glass, a line name:value each', 'made:tools/theme_glass.py']))
-    css = '''/* theme_glass - the look of the theme glass, for the pages NET shows (use_theme("theme_glass")).
+    css = look_head('glass', 'gl', TOK) + '''/* theme_glass - the look of the theme glass, for the pages NET shows (use_theme("theme_glass")).
    NET has no round corners and no see-through yet: this is the theme's colours, not its glass. */
 body { background: %(ground)s; color: %(text)s; margin: 0; }
 .top { background: #1B1F2E; padding: 14px 24px; border-bottom: 2px solid %(accent)s; }
@@ -321,6 +345,15 @@ input { border-radius: 14px; background: #0B0D15; color: %(text)s; border: 1px s
     out.append(('theme_glass', css.encode('latin-1'), ['type:style', 'name:theme_glass', 'label:Glass', 'kind:style', 'lang:css',
                                                         'data:CSS style sheet', 'standard:P1', 'made:tools/theme_glass.py']))
     return out
+
+
+def look_head(name, prefix, numbers):
+    """the first lines of a style sheet: the name of the look and its colours by role (pyton/look.py reads them)"""
+    roles = ('accent', 'on', 'text', 'text_dim', 'ground', 'panel', 'panel_hi', 'line', 'warn', 'bad')
+    s = '/* look: %s' % name + chr(10) + 'prefix: %s' % prefix + chr(10)
+    for r in roles:
+        s += '%s: %s' % (r, numbers[r][:7]) + chr(10)
+    return s + '*/' + chr(10)
 
 
 def png(path, pic):

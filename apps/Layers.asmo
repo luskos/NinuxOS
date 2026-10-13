@@ -4,7 +4,29 @@
 # how solid it is. Drawn over a ground of colours, and over one another, what lies under shows
 # through. The first step to the layers of the desktop. ESC closes.
 
+from look import look_load, look_changed, look_colour, look_element, look_size, look_slider, look_frame, look_fit
 META = {"type": "icon", "label": "Layers", "kind": "app"}
+
+LK = []         # the look of the system, as it was last read (pyton/look.py): no colour here is this program's own
+
+
+def _c(role):
+    if len(LK) == 0:
+        LK.append(look_load())
+    return look_colour(LK[0], role)
+
+
+def _look_new():
+    # has Settings changed the look since it was read: then it is read anew, and 1
+    if len(LK) == 0:
+        LK.append(look_load())
+        return 0
+    if look_changed(LK[0]):
+        LK.pop()
+        LK.append(look_load())
+        return 1
+    return 0
+
 
 
 def draw(x, y):
@@ -16,14 +38,14 @@ def draw(x, y):
 def open(sw, sh):
     window(160, 100, 640, 420, "Layers")
     for i in range(8):
-        fill(172 + i * 77, 140, 77, 368, [0x7B5CFF, 0x00D6B4, 0xFFB020, 0xFF3D8B, 0x2FB7FF, 0x1C1A32, 0xFFFFFF, 0x33305A][i])
+        fill(172 + i * 77, 140, 77, 368, [_c("accent"), _c("on"), _c("warn"), 0xFF3D8B, 0x2FB7FF, _c("panel"), 0xFFFFFF, _c("panel_hi")][i])
     for i in range(7):
         image(190 + i * 76, 170 + (i % 3) * 40, "orb")
     for i in range(5):
         image(240 + i * 40, 340, "orb")
     if meta_of("ball", "type") == "image":
         image(560, 380, "ball")
-    text(180, 490, "What is under shows through.", 0xC9CEDE)
+    text(180, 490, "What is under shows through.", _c("text_dim"))
     while True:
         e = poll()
         if e == 1:

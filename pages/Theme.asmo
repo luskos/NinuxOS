@@ -1,6 +1,18 @@
-/* theme - the shared look of the NinuxOS pages.
-   Edit it in Studio (right-click a page, then F3 > theme) and every page changes.
-   v3.1.88: it is the theme glass (tools/theme_glass.py; theme_night is the look of before). */
+/* look: glass
+prefix: gl
+accent: #2F7BFF
+on: #22C9A0
+text: #F4F6FB
+text_dim: #A9B0C3
+ground: #10121C
+panel: #1B1F2E
+panel_hi: #2A3350
+line: #3A4160
+warn: #FFB340
+bad: #FF5C5C
+*/
+/* theme_glass - the look of the theme glass, for the pages NET shows (use_theme("theme_glass")).
+   NET has no round corners and no see-through yet: this is the theme's colours, not its glass. */
 body { background: #10121C; color: #F4F6FB; margin: 0; }
 .top { background: #1B1F2E; padding: 14px 24px; border-bottom: 2px solid #2F7BFF; }
 .top h1 { color: #F4F6FB; margin: 0; }

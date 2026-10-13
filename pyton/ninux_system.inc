@@ -962,6 +962,38 @@ ninux_relay_taken:
         pop r12
         pop rbx
         ret
+sys_image_part:                         ; (x, y, an object, where in its DATA): the picture that lies there (width, height, dots - the top
+        push rbx                        ; byte of a dot says how solid it is) drawn from where it lies, mixed with what is under it
+        push r12                        ; -> 1; 0: no such object, or nothing there (v3.1.89)
+        push r13
+        mov rbx, rdi
+        mov r12, rsi
+        mov r13, rcx
+        mov rdi, rdx
+        mov rax, [rel ninux_api]
+        call [rax + 0x68]
+        test rax, rax
+        jz .none
+        lea rcx, [r13 + 8]
+        cmp rcx, [rax + 0x58]
+        ja .none
+        mov rdx, rax
+        add rdx, [rax + 0x10]
+        add rdx, r13
+        mov rdi, rbx
+        mov rsi, r12
+        mov ecx, 2
+        mov rax, [rel ninux_api]
+        call [rax + 0x20]
+        mov eax, 1
+        jmp .out
+.none:
+        xor eax, eax
+.out:
+        pop r13
+        pop r12
+        pop rbx
+        ret
 sys_base_room:                          ; -> how many sectors the database's own place on the disk has; 0: this disk has none (v3.1.65)
         push rbx
         mov edi, 0x18

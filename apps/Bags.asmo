@@ -19,7 +19,29 @@
 # Not there yet: a tie to a drawer of the cabinet (a program cannot move objects between drawers).
 # The lock keeps the panel shut; it does not encrypt anything.
 
+from look import look_load, look_changed, look_colour, look_element, look_size, look_slider, look_frame, look_fit
 META = {"type": "icon", "label": "Bags", "kind": "app", "bag": "yes"}
+
+LK = []         # the look of the system, as it was last read (pyton/look.py): no colour here is this program's own
+
+
+def _c(role):
+    if len(LK) == 0:
+        LK.append(look_load())
+    return look_colour(LK[0], role)
+
+
+def _look_new():
+    # has Settings changed the look since it was read: then it is read anew, and 1
+    if len(LK) == 0:
+        LK.append(look_load())
+        return 0
+    if look_changed(LK[0]):
+        LK.pop()
+        LK.append(look_load())
+        return 1
+    return 0
+
 
 FRAME = 0       # 1: an ordinary window with a frame (if the desktop does not like a bare panel)
 PW = 372
@@ -29,7 +51,7 @@ PX = 0
 PY = 0
 SLOT = []
 PICK = []
-PAL = [0xFFB020, 0x2FB7FF, 0xA3E635, 0xFF3D8B, 0x7B5CFF, 0x00D6B4, 0xFF8A65, 0xE0E0F0]
+PAL = [_c("warn"), 0x2FB7FF, 0xA3E635, 0xFF3D8B, _c("accent"), _c("on"), 0xFF8A65, 0xE0E0F0]
 lock = ""
 page = 0
 mode = 0        # 0 the things, 1 choosing what goes in
@@ -85,8 +107,8 @@ def _hash(s):
 def _status(s):
     global status
     status = s
-    fill(PX + 14, PY + 422, PW - 28, 18, 0x1E1C30)
-    text(PX + 16, PY + 423, status, 0x9AA0B6)
+    fill(PX + 14, PY + 422, PW - 28, 18, _c("panel"))
+    text(PX + 16, PY + 423, status, _c("text_dim"))
 
 
 def _save():
@@ -119,7 +141,7 @@ def _load():
 
 
 def _things():
-    fill(PX + 10, PY + 40, PW - 20, 380, 0x1E1C30)
+    fill(PX + 10, PY + 40, PW - 20, 380, _c("panel"))
     i = 0
     while i < 9:
         gx = PX + 18 + (i % 3) * 116
@@ -127,7 +149,7 @@ def _things():
         name = SLOT[page * 9 + i]
         if len(name) == 0:
             fill_round(gx, gy, 104, 104, 0x232136, 16)
-            text(gx + 48, gy + 44, "+", 0x55526E)
+            text(gx + 48, gy + 44, "+", _c("line"))
         else:
             lab = meta_of(name, "label")
             if len(lab) == 0:
@@ -137,18 +159,18 @@ def _things():
             c = code(lab, 0)
             if c >= 97 and c <= 122:
                 c = c - 32
-            fill_round(gx, gy, 104, 104, 0x2A2840, 16)
+            fill_round(gx, gy, 104, 104, _c("panel_hi"), 16)
             icon = meta_of(name, "icon")
             if len(icon) > 0:
                 image(gx + 28, gy + 12, icon)           # the program's own picture, 48 x 48
             else:
                 fill_round(gx + 28, gy + 12, 48, 48, _colour(name), 12)
-                text(gx + 48, gy + 28, char(c), 0x12131C)
-            text(gx + 52 - len(lab) * 4, gy + 72, lab, 0xECECF5)
+                text(gx + 48, gy + 28, char(c), _c("ground"))
+            text(gx + 52 - len(lab) * 4, gy + 72, lab, _c("text"))
         i = i + 1
     i = 0
     while i < 3:
-        c = 0x55526E
+        c = _c("line")
         if i == page:
             c = 0xF5F4FF
         fill_round(PX + PW // 2 - 25 + i * 20, PY + 402, 10, 10, c, 5)
@@ -169,14 +191,14 @@ def _collect():
 
 
 def _chooser():
-    fill(PX + 10, PY + 40, PW - 20, 380, 0x1E1C30)
-    text(PX + 18, PY + 46, "What goes in? PgUp / PgDn; ESC: nothing", 0x9AA0B6)
+    fill(PX + 10, PY + 40, PW - 20, 380, _c("panel"))
+    text(PX + 18, PY + 46, "What goes in? PgUp / PgDn; ESC: nothing", _c("text_dim"))
     r = 0
     while r < 14 and ptop + r < len(PICK):
         i = PICK[ptop + r]
         y = PY + 72 + r * 24
-        text(PX + 24, y, ob_meta(i, "name"), 0xECECF5)
-        text(PX + 160, y, ob_meta(i, "label"), 0x00D6B4)
+        text(PX + 24, y, ob_meta(i, "name"), _c("text"))
+        text(PX + 160, y, ob_meta(i, "label"), _c("on"))
         r = r + 1
 
 
@@ -185,12 +207,12 @@ def _frame():
     if FRAME == 1:
         window(PX, PY, PW, PH, meta("label"))
     else:
-        fill_round(PX, PY, PW, PH, 0x7B5CFF, 22)
-        fill_round(PX + 2, PY + 2, PW - 4, PH - 4, 0x1E1C30, 20)
+        fill_round(PX, PY, PW, PH, _c("accent"), 22)
+        fill_round(PX + 2, PY + 2, PW - 4, PH - 4, _c("panel"), 20)
         t = meta("label")
-        text(PX + PW // 2 - len(t) * 4, PY + 14, t, 0xFFFFFF)
+        text(PX + PW // 2 - len(t) * 4, PY + 14, t, _c("text"))
     if len(lock) > 0:
-        text(PX + PW - 64, PY + 14, "vault", 0xFFB020)
+        text(PX + PW - 64, PY + 14, "vault", _c("warn"))
     if mode == 1:
         _chooser()
     else:
@@ -310,9 +332,9 @@ def open(sw, sh):
     if len(lock) > 0:
         # a vault: nothing is shown before the password
         cursor_hide()
-        fill_round(PX, PY, PW, PH, 0x7B5CFF, 22)
-        fill_round(PX + 2, PY + 2, PW - 4, PH - 4, 0x1E1C30, 20)
-        text(PX + PW // 2 - 20, PY + 14, "vault", 0xFFB020)
+        fill_round(PX, PY, PW, PH, _c("accent"), 22)
+        fill_round(PX + 2, PY + 2, PW - 4, PH - 4, _c("panel"), 20)
+        text(PX + PW // 2 - 20, PY + 14, "vault", _c("warn"))
         tries = 0
         while True:
             p = _ask("Password, Enter (ESC: leave):")

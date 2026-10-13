@@ -8,7 +8,29 @@
 
 from notices import notify
 
+from look import look_load, look_changed, look_colour, look_element, look_size, look_slider, look_frame, look_fit
 META = {"type": "icon", "label": "Sudoku", "kind": "app"}
+
+LK = []         # the look of the system, as it was last read (pyton/look.py): no colour here is this program's own
+
+
+def _c(role):
+    if len(LK) == 0:
+        LK.append(look_load())
+    return look_colour(LK[0], role)
+
+
+def _look_new():
+    # has Settings changed the look since it was read: then it is read anew, and 1
+    if len(LK) == 0:
+        LK.append(look_load())
+        return 0
+    if look_changed(LK[0]):
+        LK.pop()
+        LK.append(look_load())
+        return 1
+    return 0
+
 
 G = []          # the puzzle now: 81 numbers, 0 = empty
 FIX = []        # 1: a cell the puzzle gave
@@ -167,19 +189,19 @@ def _cell(p):
     c = p % 9
     x = wx + 20 + c * CELL + (c // 3) * 4
     y = wy + 44 + r * CELL + (r // 3) * 4
-    ground = 0x1C1A32
+    ground = _c("panel")
     if FIX[p] == 1:
-        ground = 0x262440
+        ground = _c("panel_hi")
     if p == sel:
-        ground = 0x7B5CFF
+        ground = _c("accent")
     fill(x, y, CELL - 2, CELL - 2, ground)
     if G[p] != 0:
-        ink = 0x00D6B4
+        ink = _c("on")
         if FIX[p] == 1:
             ink = 0xECECF5
         if _fits(G, p, G[p]) == 0:
             ink = 0xFF3D8B
-        if p == sel and ink == 0x00D6B4:
+        if p == sel and ink == _c("on"):
             ink = 0xFFFFFF
         text_big(x + 11, y + 3, str(G[p]), ink, 2)
 
@@ -195,17 +217,17 @@ def _left():
 
 
 def _bar():
-    fill(wx + 12, wy + 424, 376, 40, 0x0C0B16)
+    fill(wx + 12, wy + 424, 376, 40, _c("ground"))
     n = _left()
     if n == 0:
-        text(wx + 20, wy + 428, "Solved. N: a new puzzle.", 0x00D6B4)
+        text(wx + 20, wy + 428, "Solved. N: a new puzzle.", _c("on"))
     else:
-        text(wx + 20, wy + 428, str(n) + " cells left to fill or to mend.", 0xC9CEDE)
-    text(wx + 20, wy + 446, "arrows, 1-9, 0 empties, N new, ESC closes", 0x7A8794)
+        text(wx + 20, wy + 428, str(n) + " cells left to fill or to mend.", _c("text_dim"))
+    text(wx + 20, wy + 446, "arrows, 1-9, 0 empties, N new, ESC closes", _c("text_dim"))
 
 
 def _all():
-    fill(wx + 16, wy + 40, 376, 376, 0x0C0B16)
+    fill(wx + 16, wy + 40, 376, 376, _c("ground"))
     p = 0
     while p < 81:
         _cell(p)
@@ -232,8 +254,8 @@ def _press(k):
     elif k == 0x83 and sel % 9 < 8:
         _go(sel + 1)
     elif k == 110 or k == 78:
-        fill(wx + 12, wy + 424, 376, 40, 0x0C0B16)
-        text(wx + 20, wy + 428, "A new puzzle is being made ...", 0xFFB020)
+        fill(wx + 12, wy + 424, 376, 40, _c("ground"))
+        text(wx + 20, wy + 428, "A new puzzle is being made ...", _c("warn"))
         _new()
         _all()
     elif FIX[sel] == 0:
@@ -277,12 +299,14 @@ def open(sw, sh):
     Y0 = wy
     window(X0, Y0, WW, WH, "Sudoku")
     asked = window_w()                  # a program that asks how big its window is can be pulled by its corner
-    text(wx + 20, wy + 200, "A new puzzle is being made ...", 0xFFB020)
+    text(wx + 20, wy + 200, "A new puzzle is being made ...", _c("warn"))
     _new()
     _all()
     prev = 0
     while True:
         e = poll()
+        if _look_new() == 1:              # Settings changed the look: everything anew
+            _resized()
         if e == 3:
             _resized()
         if e == 1:

@@ -16,7 +16,29 @@
 # Not there yet: sending from here, signatures (the kernel keeps Ed25519 to itself), parcels
 # closed to others, pictures and files, a relay for two programs on one machine.
 
+from look import look_load, look_changed, look_colour, look_element, look_size, look_slider, look_frame, look_fit
 META = {"type": "icon", "label": "Socials", "kind": "app"}
+
+LK = []         # the look of the system, as it was last read (pyton/look.py): no colour here is this program's own
+
+
+def _c(role):
+    if len(LK) == 0:
+        LK.append(look_load())
+    return look_colour(LK[0], role)
+
+
+def _look_new():
+    # has Settings changed the look since it was read: then it is read anew, and 1
+    if len(LK) == 0:
+        LK.append(look_load())
+        return 0
+    if look_changed(LK[0]):
+        LK.pop()
+        LK.append(look_load())
+        return 1
+    return 0
+
 
 WW = 720
 WH = 440
@@ -84,53 +106,53 @@ def _status(s):
     global status
     status = s
     fill(WX + 12, WY + WH - 26, WW - 24, 18, 0x1C1C2A)
-    text(WX + 14, WY + WH - 25, status, 0xC9CEDE)
+    text(WX + 14, WY + WH - 25, status, _c("text_dim"))
 
 
 def _fields():
     fill(WX + 12, WY + 330, WW - 24, 74, 0x1C1C2A)
-    c1 = 0x2A2840
-    c2 = 0x2A2840
+    c1 = _c("panel_hi")
+    c2 = _c("panel_hi")
     if field == 1:
         c1 = 0x443F7A
     if field == 2:
         c2 = 0x443F7A
-    text(WX + 20, WY + 338, "to", 0x9AA0B6)
+    text(WX + 20, WY + 338, "to", _c("text_dim"))
     fill_round(WX + 100, WY + 334, WW - 124, 24, c1, 6)
-    text(WX + 108, WY + 338, to, 0xFFFFFF)
-    text(WX + 20, WY + 372, "message", 0x9AA0B6)
+    text(WX + 108, WY + 338, to, _c("text"))
+    text(WX + 20, WY + 372, "message", _c("text_dim"))
     fill_round(WX + 100, WY + 368, WW - 124, 24, c2, 6)
     m = msg
     if len(m) > 72:
         m = m[len(m) - 72:]
-    text(WX + 108, WY + 372, m, 0xFFFFFF)
+    text(WX + 108, WY + 372, m, _c("text"))
 
 
 def _list():
     fill(WX + 12, WY + 62, WW - 24, 262, 0x16161F)
     if len(IDX) == 0:
-        text(WX + 24, WY + 76, "No parcels from you or for you in the cabinet yet.", 0x9AA0B6)
+        text(WX + 24, WY + 76, "No parcels from you or for you in the cabinet yet.", _c("text_dim"))
         return 0
     r = 0
     while r < 6 and r < len(IDX):
         i = IDX[r]
         y = WY + 66 + r * 43
-        bg = 0x1E1C30
+        bg = _c("panel")
         if r == sel and field == 0:
-            bg = 0x33305A
+            bg = _c("panel_hi")
         fill_round(WX + 16, y, WW - 32, 39, bg, 8)
         frm = ob_meta(i, "from")
         who = "from " + frm
-        col = 0x00D6B4
+        col = _c("on")
         if frm == me:
             who = "to " + ob_meta(i, "to")
-            col = 0xFFB020
+            col = _c("warn")
         text(WX + 24, y + 3, who, col)
         text(WX + WW - 190, y + 3, ob_meta(i, "time"), 0x6E6A88)
         t = load_text(ob_meta(i, "name"))
         if len(t) > 82:
             t = t[:82]
-        text(WX + 24, y + 21, t, 0xECECF5)
+        text(WX + 24, y + 21, t, _c("text"))
         r = r + 1
     return 1
 
@@ -138,8 +160,8 @@ def _list():
 def _frame():
     cursor_hide()
     window(WX, WY, WW, WH, "Socials")
-    text_big(WX + 20, WY + 28, "Socials", 0xFFB020, 2)
-    text(WX + 150, WY + 44, "you are  " + me, 0xC9CEDE)
+    text_big(WX + 20, WY + 28, "Socials", _c("warn"), 2)
+    text(WX + 150, WY + 44, "you are  " + me, _c("text_dim"))
     _list()
     _fields()
     _status(status)

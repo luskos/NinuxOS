@@ -24,7 +24,29 @@
 #
 # Everything here is plain PyTon over the system's functions - this file is the source.
 
+from look import look_load, look_changed, look_colour, look_element, look_size, look_slider, look_frame, look_fit
 META = {"type": "desktop", "label": "Desk2", "screen": "full"}
+
+LK = []         # the look of the system, as it was last read (pyton/look.py): no colour here is this program's own
+
+
+def _c(role):
+    if len(LK) == 0:
+        LK.append(look_load())
+    return look_colour(LK[0], role)
+
+
+def _look_new():
+    # has Settings changed the look since it was read: then it is read anew, and 1
+    if len(LK) == 0:
+        LK.append(look_load())
+        return 0
+    if look_changed(LK[0]):
+        LK.pop()
+        LK.append(look_load())
+        return 1
+    return 0
+
 
 TB = 34         # the height of the taskbar
 CW = 96         # an icon's cell
@@ -187,13 +209,13 @@ def _at(mx, my):
 def _label(x, y, s):
     if len(s) > 11:
         s = s[:11]
-    text(x + 48 - len(s) * 4, y + 58, s, 0xFFFFFF)
+    text(x + 48 - len(s) * 4, y + 58, s, 0xFFFFFF)        # (over the wallpaper, whatever the look: white)
 
 
 def _tile(x, y, colour, letter):
-    fill_round(x + 24, y + 4, 48, 48, 0x1A1828, 12)
+    fill_round(x + 24, y + 4, 48, 48, _c("panel"), 12)
     fill_round(x + 28, y + 8, 40, 40, colour, 10)
-    text(x + 44, y + 20, letter, 0x12131C)
+    text(x + 44, y + 20, letter, _c("ground"))
 
 
 def _icon(n):
@@ -202,7 +224,7 @@ def _icon(n):
     i = ITEMS[n]
     k = KIND[n]
     if k == 4:
-        _tile(x, y, 0x9AA0B6, "<")
+        _tile(x, y, _c("text_dim"), "<")
         _label(x, y, "back")
         return 0
     name = ob_meta(i, "name")
@@ -221,9 +243,9 @@ def _icon(n):
             c = c - 32
         colour = 0x2FB7FF
         if k == 3:
-            colour = 0xFFB020
+            colour = _c("warn")
         elif k == 2:
-            colour = 0x00D6B4
+            colour = _c("on")
         elif k == 1:
             colour = 0xA3E635
         elif k == 5:
@@ -242,7 +264,8 @@ def _clock():
 
 def _glass():
     # is the theme glass in the cabinet - then the taskbar is drawn with it
-    if meta_of("gls_bar", "type") == "image":
+    _c("accent")                                # (the look read, if it was not yet)
+    if LK[0]["prefix"] == "gl" and meta_of("gls_bar", "type") == "image":
         return 1
     return 0
 
@@ -252,30 +275,30 @@ def _clock_draw():
     if _glass() == 1:
         image(sw - 168, sh - TB + 5, "gls_clock")
     else:
-        fill_round(sw - 168, sh - TB + 5, 160, 24, 0x33305A, 8)
-    text(sw - 88 - len(t) * 4, sh - TB + 9, t, 0xFFFFFF)
+        fill_round(sw - 168, sh - TB + 5, 160, 24, _c("panel_hi"), 8)
+    text(sw - 88 - len(t) * 4, sh - TB + 9, t, _c("text"))
     b = battery()                               # v3.0.69: how full the battery is, between the desktops and the clock
     if b >= 0:
         pct = b & 255
         st = b >> 8
         s = str(pct) + "%"
-        c = 0x00D6B4
+        c = _c("on")
         if st & 2:
             s = s + "+"
         elif pct < 15:
-            c = 0xFF5C5C
+            c = _c("bad")
         if _glass() == 0:
-            fill(sw - 214, sh - TB + 5, 42, 24, 0x1C1A32)
+            fill(sw - 214, sh - TB + 5, 42, 24, _c("panel"))
         text(sw - 172 - len(s) * 8, sh - TB + 9, s, c)
     else:                                       # v3.1.50: no battery in the machine - said by a small crossed battery
         if _glass() == 0:
-            fill(sw - 214, sh - TB + 5, 42, 24, 0x1C1A32)
-        fill_round(sw - 206, sh - TB + 10, 26, 14, 0x7A8794, 3)
-        fill(sw - 204, sh - TB + 12, 22, 10, 0x1C1A32)
-        fill(sw - 180, sh - TB + 14, 3, 6, 0x7A8794)
+            fill(sw - 214, sh - TB + 5, 42, 24, _c("panel"))
+        fill_round(sw - 206, sh - TB + 10, 26, 14, _c("text_dim"), 3)
+        fill(sw - 204, sh - TB + 12, 22, 10, _c("panel"))
+        fill(sw - 180, sh - TB + 14, 3, 6, _c("text_dim"))
         i = 0
         while i < 9:
-            fill(sw - 203 + i * 2, sh - TB + 22 - i * 2, 3, 2, 0xFF5C5C)
+            fill(sw - 203 + i * 2, sh - TB + 22 - i * 2, 3, 2, _c("bad"))
             i = i + 1
 
 
@@ -293,15 +316,15 @@ def _taskbar():
             image(x, sh - TB, "gls_bar")
             x = x + 64
         image(8, sh - TB + 5, "gls_start")
-        text(18, sh - TB + 9, "N", 0xFFFFFF)
+        text(18, sh - TB + 9, "N", _c("text"))
         image(42, sh - TB + 5, "gls_shell")
-        text(48, sh - TB + 9, ">_", 0xFFFFFF)
+        text(48, sh - TB + 9, ">_", _c("text"))
     else:
-        fill(0, sh - TB, sw, TB, 0x1C1A32)
-        fill_round(8, sh - TB + 5, 28, 24, 0x7B5CFF, 8)
-        text(18, sh - TB + 9, "N", 0xFFFFFF)
-        fill_round(42, sh - TB + 5, 28, 24, 0x2A2840, 8)
-        text(48, sh - TB + 9, ">_", 0x00D6B4)
+        fill(0, sh - TB, sw, TB, _c("panel"))
+        fill_round(8, sh - TB + 5, 28, 24, _c("accent"), 8)
+        text(18, sh - TB + 9, "N", _c("text"))
+        fill_round(42, sh - TB + 5, 28, 24, _c("panel_hi"), 8)
+        text(48, sh - TB + 9, ">_", _c("on"))
     while len(TASKS) > 0:
         TASKS.pop()
     now = task_focused()
@@ -312,9 +335,9 @@ def _taskbar():
         if len(name) > 0:
             if len(name) > 11:
                 name = name[:11]
-            c = 0x2A2840
+            c = _c("panel_hi")
             if slot == now:
-                c = 0x7B5CFF
+                c = _c("accent")
             if gl == 1:
                 if slot == now:
                     image(x, sh - TB + 5, "gls_chip_on")
@@ -322,7 +345,7 @@ def _taskbar():
                     image(x, sh - TB + 5, "gls_chip")
             else:
                 fill_round(x, sh - TB + 5, 104, 24, c, 8)
-            text(x + 52 - len(name) * 4, sh - TB + 9, name, 0xF5F4FF)
+            text(x + 52 - len(name) * 4, sh - TB + 9, name, _c("text"))
             TASKS.append(slot)
             x = x + 112
         slot = slot + 1
@@ -330,12 +353,12 @@ def _taskbar():
     room = (sw - 290 - x) // 8
     if drawer < 0:                              # which desktop, and the way to the next
         t = "< " + str(page + 1) + "/" + str(pages) + " >"
-        text(sw - 272, sh - TB + 9, t, 0xFFFFFF)
+        text(sw - 272, sh - TB + 9, t, _c("text"))
     if room < 0:
         room = 0
     if len(m) > room:
         m = m[:room]
-    ink = 0xFFB020
+    ink = _c("warn")
     if gl == 1:
         ink = 0xFFFFFF
     text(x + 8, sh - TB + 9, m, ink)
@@ -381,11 +404,11 @@ def _toast(t):
     if len(s) > 44:
         s = s[0:44]
     cursor_hide()
-    fill_round(sw - 388, 12, 376, 48, 0x7B5CFF, 10)
-    fill_round(sw - 387, 13, 374, 46, 0x1E1C30, 9)
-    fill_round(sw - 380, 20, 6, 32, 0x00D6B4, 3)
-    text(sw - 366, 18, "Notice", 0x7A8794)
-    text(sw - 366, 36, s, 0xECECF5)
+    fill_round(sw - 388, 12, 376, 48, _c("accent"), 10)
+    fill_round(sw - 387, 13, 374, 46, _c("panel"), 9)
+    fill_round(sw - 380, 20, 6, 32, _c("on"), 3)
+    text(sw - 366, 18, "Notice", _c("text_dim"))
+    text(sw - 366, 36, s, _c("text"))
     toast_on = 1
     toast_t = ticks()
     return 1
@@ -432,8 +455,8 @@ def _over_open(x, y, w, h, what):
     over_y = y
     over_w = w
     over_h = h
-    fill_round(x, y, w, h, 0x7B5CFF, 10)
-    fill_round(x + 1, y + 1, w - 2, h - 2, 0x1E1C30, 9)
+    fill_round(x, y, w, h, _c("accent"), 10)
+    fill_round(x + 1, y + 1, w - 2, h - 2, _c("panel"), 9)
 
 
 def _menu(x, y, lines, acts, target):
@@ -453,7 +476,7 @@ def _menu(x, y, lines, acts, target):
     menu_for = target
     i = 0
     while i < len(MENU):
-        text(over_x + 14, over_y + 10 + i * 24, MENU[i], 0xECECF5)
+        text(over_x + 14, over_y + 10 + i * 24, MENU[i], _c("text"))
         i = i + 1
 
 
@@ -493,7 +516,7 @@ def _card(n):
     _over_open(PX[n] + 84, PY[n] + 8, w * 8 + 28, len(lines) * 20 + 16, 2)
     j = 0
     while j < len(lines):
-        c = 0xC9CEDE
+        c = _c("text_dim")
         if j == 0:
             c = 0xFFFFFF
         text(over_x + 14, over_y + 10 + j * 20, lines[j], c)
@@ -516,12 +539,12 @@ def _bag(n):
         return 0
     lab = ob_meta(ITEMS[n], "label")
     _over_open(PX[n] + 70, PY[n] - 60, 288, 48 + ((len(BAGN) + 2) // 3) * 96, 3)
-    text(over_x + 144 - len(lab) * 4, over_y + 10, lab, 0xFFFFFF)
+    text(over_x + 144 - len(lab) * 4, over_y + 10, lab, _c("text"))
     j = 0
     while j < len(BAGN):
         x = over_x + 12 + (j % 3) * 88
         y = over_y + 36 + (j // 3) * 96
-        fill_round(x, y, 84, 90, 0x2A2840, 12)
+        fill_round(x, y, 84, 90, _c("panel_hi"), 12)
         icon = meta_of(BAGN[j], "icon")
         if len(icon) > 0 and len(meta_of(icon, "type")) > 0:
             image(x + 18, y + 6, icon)
@@ -532,7 +555,7 @@ def _bag(n):
             t = BAGN[j]
         if len(t) > 10:
             t = t[:10]
-        text(x + 42 - len(t) * 4, y + 64, t, 0xECECF5)
+        text(x + 42 - len(t) * 4, y + 64, t, _c("text"))
         j = j + 1
     return 1
 
@@ -543,17 +566,17 @@ def _curtain():
     j = 0
     while j < 6:
         x = over_x + 12 + j * 97
-        fill_round(x, over_y + 12, 91, 40, 0x2A2840, 10)
-        text(x + 45 - len(CURL[j]) * 4, over_y + 24, CURL[j], 0xF5F4FF)
+        fill_round(x, over_y + 12, 91, 40, _c("panel_hi"), 10)
+        text(x + 45 - len(CURL[j]) * 4, over_y + 24, CURL[j], _c("text"))
         j = j + 1
-    text(over_x + 16, over_y + 68, system("cpu"), 0xC9CEDE)
-    text(over_x + 16, over_y + 88, "memory " + system("memory") + "    screen " + system("screen"), 0xC9CEDE)
-    text(over_x + 16, over_y + 108, system("version"), 0x9AA0B6)
-    text(over_x + 16, over_y + 130, "Alt + * : the display off and on", 0x9AA0B6)
+    text(over_x + 16, over_y + 68, system("cpu"), _c("text_dim"))
+    text(over_x + 16, over_y + 88, "memory " + system("memory") + "    screen " + system("screen"), _c("text_dim"))
+    text(over_x + 16, over_y + 108, system("version"), _c("text_dim"))
+    text(over_x + 16, over_y + 130, "Alt + * : the display off and on", _c("text_dim"))
     t = system("time")
     if len(t) >= 16:
-        text_big(over_x + 448, over_y + 72, t[11:16], 0xFFFFFF, 3)     # the clock, three times as big
-    fill_round(over_x + 260, over_y + 148, 80, 4, 0x55526E, 2)
+        text_big(over_x + 448, over_y + 72, t[11:16], _c("text"), 3)     # the clock, three times as big
+    fill_round(over_x + 260, over_y + 148, 80, 4, _c("line"), 2)
 
 
 def _start(name):
@@ -932,6 +955,7 @@ def run(a, b):
             cursor_show(mx, my)
         else:
             if cabinet_changes() != seen_cabinet:
+                _look_new()                         # (v3.1.89: Settings may have changed the look - everything is drawn by the new one)
                 _collect()
                 _all()
                 t = _notes()                    # a program has given a notice: the text `notices` grew

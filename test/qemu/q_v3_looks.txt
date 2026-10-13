@@ -1,0 +1,28 @@
+# q_v3_looks.txt - v3.1.89: the program Theme (in the start menu, System programs) shows the look that is on; T goes to the next
+qemu -smp 2 -m 2G -cpu max
+waitlog [chain] the system started 90
+wait 8
+moveto 22 750
+click
+wait 3
+moveto 80 513
+click
+wait 5
+snap lk_01_system_programs
+moveto 64 513
+click
+wait 9
+snap lk_02_glass
+moveto 330 372
+click
+wait 2
+moveto 640 258
+click
+wait 3
+snap lk_03_pressed
+key t
+wait 8
+snap lk_04_next_look
+key t
+wait 8
+snap lk_05_third_look

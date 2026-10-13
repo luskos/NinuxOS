@@ -10,7 +10,29 @@
 
 from notices import notify
 
+from look import look_load, look_changed, look_colour, look_element, look_size, look_slider, look_frame, look_fit
 META = {"type": "icon", "label": "Solitaire", "kind": "app"}
+
+LK = []         # the look of the system, as it was last read (pyton/look.py): no colour here is this program's own
+
+
+def _c(role):
+    if len(LK) == 0:
+        LK.append(look_load())
+    return look_colour(LK[0], role)
+
+
+def _look_new():
+    # has Settings changed the look since it was read: then it is read anew, and 1
+    if len(LK) == 0:
+        LK.append(look_load())
+        return 0
+    if look_changed(LK[0]):
+        LK.pop()
+        LK.append(look_load())
+        return 1
+    return 0
+
 
 T = []          # the seven piles: lists of cards (0 .. 51: suit * 13 + rank; rank 0 is the Ace)
 UP = []         # how many cards of each pile lie face up
@@ -82,7 +104,7 @@ def _red(c):
 
 def _face(x, y, c, lit):
     if lit == 1:
-        fill_round(x - 3, y - 3, CW + 6, CH + 6, 0xFFB020, 6)
+        fill_round(x - 3, y - 3, CW + 6, CH + 6, _c("warn"), 6)
     fill_round(x, y, CW, CH, 0x55556A, 5)
     fill_round(x + 1, y + 1, CW - 2, CH - 2, 0xF4F4FA, 4)
     ink = 0x1A1A24
@@ -95,12 +117,12 @@ def _face(x, y, c, lit):
 
 def _back(x, y):
     fill_round(x, y, CW, CH, 0x55556A, 5)
-    fill_round(x + 1, y + 1, CW - 2, CH - 2, 0x7B5CFF, 4)
+    fill_round(x + 1, y + 1, CW - 2, CH - 2, _c("accent"), 4)
     fill_round(x + 6, y + 6, CW - 12, CH - 12, 0x5B3FE0, 3)
 
 
 def _slot(x, y):
-    fill_round(x, y, CW, CH, 0x1F4D3A, 5)
+    fill_round(x, y, CW, CH, _c("panel_hi"), 5)
     fill_round(x + 2, y + 2, CW - 4, CH - 4, 0x14382A, 4)
 
 
@@ -154,8 +176,8 @@ def _all():
             i = i + 1
         j = j + 1
     if won == 1:
-        fill_round(wx + 150, wy + 250, 300, 60, 0x0C0B16, 8)
-        text_big(wx + 196, wy + 262, "All 52 are up.", 0x00D6B4, 2)
+        fill_round(wx + 150, wy + 250, 300, 60, _c("ground"), 8)
+        text_big(wx + 196, wy + 262, "All 52 are up.", _c("on"), 2)
     text(wx + 16, wy + 452, "click a card, then where it goes; again: up to its suit   N new   ESC", 0xBFE6D2)
 
 
@@ -350,6 +372,8 @@ def open(sw, sh):
     prev = 0
     while True:
         e = poll()
+        if _look_new() == 1:              # Settings changed the look: everything anew
+            _resized()
         if e == 3:
             _resized()
         if e == 1:

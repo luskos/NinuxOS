@@ -483,6 +483,17 @@ def places(img, tables, changed):
         img[b:b + 32] = bytes(32)
 
 
+def system_drawer(img, tables):
+    """the table of the drawer `system` - the system's own programs and things (the top of the cabinet is full)"""
+    for e, n, lba, sectors, ident in tables[0].entries(img):
+        if n == 'system' and type_at(img, lba) == 'cabinet':
+            at = lba * SECTOR + struct.unpack_from('<Q', img, lba * SECTOR + 0x10)[0]
+            t = next((t for t in tables[1:] if t.at == at), None)
+            if t is not None:
+                return t
+    sys.exit('build: no drawer `system`')
+
+
 def project_drawer(img, tables, called=b'project'):
     """a new, empty drawer, made as the empty drawer `samples` is (so: a name of 7 letters);
     returns its table"""
@@ -996,13 +1007,7 @@ def main():
     # v3.1.87: the theme `glass` - the elements of an interface as objects (docs/PARADIGM.md), in a drawer of their own
     sys.path.insert(0, os.path.join(ROOT, 'tools'))
     import theme_glass
-    glass_drawer = None                         # (the drawer `system`: the top of the cabinet has no place for one more drawer)
-    for e, n, lba, sectors, ident in tables[0].entries(img):
-        if n == 'system' and type_at(img, lba) == 'cabinet':
-            at = lba * SECTOR + struct.unpack_from('<Q', img, lba * SECTOR + 0x10)[0]
-            glass_drawer = next((t for t in tables[1:] if t.at == at), None)
-    if glass_drawer is None:
-        sys.exit('build: no drawer `system` for the theme glass')
+    glass_drawer = system_drawer(img, tables)
     for name, data, lines in theme_glass.objects():
         said, line = add_object(img, tables, make_object(data, lines, level=5), name, glass_drawer)
         changed.append('the theme glass, in the drawer system: ' + said)
@@ -1055,6 +1060,11 @@ def main():
         if os.path.splitext(os.path.basename(path))[0] in planned + ['based']:       # (v3.1.76: Based too - the top of the cabinet is full, and a program is found by its name wherever it lies)
             said, line = add_object(img, tables, open(path, 'rb').read(), os.path.splitext(os.path.basename(path))[0], kept)
             changed.append('added, in the drawer planned: ' + said)
+            added.append(line)
+            continue
+        if os.path.splitext(os.path.basename(path))[0] in ('looks',):      # v3.1.89: the system's own programs - the drawer `system`
+            said, line = add_object(img, tables, open(path, 'rb').read(), os.path.splitext(os.path.basename(path))[0], system_drawer(img, tables))
+            changed.append('added, in the drawer system: ' + said)
             added.append(line)
             continue
         said, line = add_object(img, tables, open(path, 'rb').read(), os.path.splitext(os.path.basename(path))[0])

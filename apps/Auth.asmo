@@ -10,7 +10,29 @@
 # clock is ahead of UTC (kept with the secrets).
 # Keys: A add (a name, Enter, the secret, Enter), D delete, up / down choose, [ ] the hours, ESC closes.
 
+from look import look_load, look_changed, look_colour, look_element, look_size, look_slider, look_frame, look_fit
 META = {"type": "icon", "label": "Auth", "kind": "app"}
+
+LK = []         # the look of the system, as it was last read (pyton/look.py): no colour here is this program's own
+
+
+def _c(role):
+    if len(LK) == 0:
+        LK.append(look_load())
+    return look_colour(LK[0], role)
+
+
+def _look_new():
+    # has Settings changed the look since it was read: then it is read anew, and 1
+    if len(LK) == 0:
+        LK.append(look_load())
+        return 0
+    if look_changed(LK[0]):
+        LK.pop()
+        LK.append(look_load())
+        return 1
+    return 0
+
 
 NAMES = []
 KEYS = []       # each a list of bytes
@@ -230,37 +252,37 @@ def _save():
 
 
 def _list():
-    fill(wx + 12, wy + 40, 416, 296, 0x0C0B16)
+    fill(wx + 12, wy + 40, 416, 296, _c("ground"))
     now = _seconds()
     left = 30 - now % 30
     if len(NAMES) == 0:
-        text(wx + 24, wy + 60, "No secrets yet. A: add one (a name, then the secret", 0xC9CEDE)
-        text(wx + 24, wy + 78, "the service shows under its picture of squares).", 0xC9CEDE)
+        text(wx + 24, wy + 60, "No secrets yet. A: add one (a name, then the secret", _c("text_dim"))
+        text(wx + 24, wy + 78, "the service shows under its picture of squares).", _c("text_dim"))
     i = 0
     while i < len(NAMES) and i < 7:
         y = wy + 48 + i * 40
         if i == sel:
-            fill(wx + 16, y, 408, 36, 0x262440)
-        text(wx + 28, y + 10, NAMES[i], 0xECECF5)
+            fill(wx + 16, y, 408, 36, _c("panel_hi"))
+        text(wx + 28, y + 10, NAMES[i], _c("text"))
         c = _code(KEYS[i], now // 30)
-        ink = 0x00D6B4
+        ink = _c("on")
         if left <= 5:
-            ink = 0xFFB020
+            ink = _c("warn")
         text_big(wx + 250, y + 2, c[0] + c[1] + c[2] + " " + c[3] + c[4] + c[5], ink, 2)
         i = i + 1
-    fill(wx + 16, wy + 330, 408, 4, 0x262440)
-    fill(wx + 16, wy + 330, left * 408 // 30, 4, 0x7B5CFF)
+    fill(wx + 16, wy + 330, 408, 4, _c("panel_hi"))
+    fill(wx + 16, wy + 330, left * 408 // 30, 4, _c("accent"))
 
 
 def _bar():
-    fill(wx + 12, wy + 340, 416, 44, 0x0C0B16)
+    fill(wx + 12, wy + 340, 416, 44, _c("ground"))
     if mode == 1:
-        text(wx + 20, wy + 346, "A name, then Enter: " + line + "_", 0xFFB020)
+        text(wx + 20, wy + 346, "A name, then Enter: " + line + "_", _c("warn"))
     elif mode == 2:
-        text(wx + 20, wy + 346, "Secret: " + line + "_", 0xFFB020)
+        text(wx + 20, wy + 346, "Secret: " + line + "_", _c("warn"))
     else:
-        text(wx + 20, wy + 346, "A add  D delete  [ ] clock " + str(ahead) + " h ahead of UTC", 0xC9CEDE)
-    text(wx + 20, wy + 364, "new digits every 30 seconds; ESC closes", 0x7A8794)
+        text(wx + 20, wy + 346, "A add  D delete  [ ] clock " + str(ahead) + " h ahead of UTC", _c("text_dim"))
+    text(wx + 20, wy + 364, "new digits every 30 seconds; ESC closes", _c("text_dim"))
 
 
 def _press(k):
@@ -354,6 +376,8 @@ def open(sw, sh):
     prev = 0
     while True:
         e = poll()
+        if _look_new() == 1:              # Settings changed the look: everything anew
+            _resized()
         if e == 3:
             _resized()
         if e == 1:

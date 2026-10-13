@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.1.88 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.1.89 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -796,6 +796,38 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.1.89** **One look for the whole system, changed in Settings, followed by itself (T124; the owner: "if I have a system theme, why is it not updated automatically everywhere ... with a few clicks in Settings everything that uses it must switch to the other by itself").**
+**How it is made.** One place says what the system looks like: the style object `theme` - the one Settings has
+always changed (Screen > Look). Its first lines now name the look and give its colours by ROLE (accent, on, text,
+text_dim, ground, panel, panel_hi, line, warn, bad) and the prefix of its elements. **A program carries no colour
+of its own**: it asks for a role, and draws an element by its kind (`pyton/look.py`: look_load, look_colour,
+look_element, look_slider, look_frame, look_changed); the elements are the theme's objects, their pictures drawn
+straight from where they lie in the object (`image_part`, mixed with what is under them by the kernel's own
+picture call). A look that has no element objects (night, day, ocean) still works: the element is drawn from its
+colours. **The looks: Glass, Night, Day, Ocean** - a button for Glass is added in Settings; with no look chosen
+yet on a machine the system's own, glass, is taken.
+**What follows the look now (27 programs with PyTon source, 290 colours turned into roles by `tools/to_look.py`):**
+Desk2 (the taskbar: glass in the look glass, plain blocks in the others; menus, cards, the notice), Base, Based,
+Files, Npad, Bags, Socials, Dock, Layers, Sudoku, Auth, Solitaire, Chess, QR and the thirteen planned ones.
+**At once, while they run** (they have a way to draw themselves anew): Desk2, Base, Files, Npad, Sudoku, Auth,
+Solitaire, Chess, QR, Theme; the others when next opened. What a game shows as its own matter - the squares of a
+board, the suits of cards, the dots of a code - stays its own.
+**The program Theme** (start menu > System programs; apps/Looks.asmo; "I told you to make an application that
+shows it as a demo"): the name of the look that is on, its ten roles, and every element in its states - buttons
+that go down, a field to type in, a tick, a switch, tabs, a slider to drag, plates, on a frame of the theme; T
+opens Settings. *Proved in QEMU* (`q_v3_looks.txt`, `q_v3_lookall.txt`; docs/look_glass.png, look_night.png,
+look_day.png): the system starts in glass; in Settings Night, then Day, then Glass are chosen - each time the
+pages, the taskbar of the desk and the program Theme are the new look by themselves, and nobody is asked.
+**What does NOT follow the look yet - said plainly:** (1) the 35 objects that exist only as assembly listings
+(Studio, NET's own frame, Calc, Notepad, Paint, PyNamp, Tuner, Widgets, Mail, Console, Photon's bar ...): their
+colours are numbers in their code - they follow when they are written anew (T123 for Studio and NET; the rest a
+list of their own); (2) the bars and frames of windows, which the kernel draws; (3) the icons programs draw of
+themselves; (4) inside the programs the elements are still drawn by hand - only their colours are roles; buttons
+and fields as element objects come with each program's rewriting by the standard (T122); (5) the menus of the desk
+are plain blocks in every look, not glass. *Found on the way*: a look laid into the cabinet by the build made the
+kernel ask for the administrator at every change - so the build lays none, and the first choice makes it the
+user's own; `pyton/look.py` is source compiled into each program, which the standard (6.3) does not want - it
+becomes a function of the system with the shower of pages. *Not run*: on the Y520.
 - [ ] **v3.1.88** **The theme glass harnessed in the system (the owner: "I like the theme, but I do not see it harnessed in the system in the last update").**
 He was right: v3.1.87 only laid the theme's objects in the cabinet. Now it is at work where today's system can show
 it. **The taskbar of the desk is glass**: the wallpaper shows through it, a bright rim runs along its top, the
@@ -2424,7 +2456,8 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.88):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.89):
+      68. Start menu > System programs > Theme: the look that is on, every element; click and drag them. T (or the start menu > Settings) > Screen > Night: Theme, the taskbar and the pages change by themselves; Day; Glass again. Open Base or Files and change the look while they are open.
       67. Start the system: the taskbar at the bottom is glass over the wallpaper. Open a program: its chip is blue while it has the keys. Open Settings or the page guide: the theme's colours.
       66. In the shell: `view glass` - the theme's numbers; `view gl_button` - an element with its parts. On the other machine: docs/theme_glass.png.
       65. Base, open a table, press P: Base as a page in NET. (The answer does not yet take the typed statement: Ask says "nothing was kept".)

@@ -34,7 +34,29 @@
 # Ctrl+C / Ctrl+X take just that, typing or Ctrl+V replaces it, Backspace /
 # Delete remove it.
 
+from look import look_load, look_changed, look_colour, look_element, look_size, look_slider, look_frame, look_fit
 META = {"type": "icon", "label": "Npad", "kind": "app", "icon": "icon_notepad"}
+
+LK = []         # the look of the system, as it was last read (pyton/look.py): no colour here is this program's own
+
+
+def _c(role):
+    if len(LK) == 0:
+        LK.append(look_load())
+    return look_colour(LK[0], role)
+
+
+def _look_new():
+    # has Settings changed the look since it was read: then it is read anew, and 1
+    if len(LK) == 0:
+        LK.append(look_load())
+        return 0
+    if look_changed(LK[0]):
+        LK.pop()
+        LK.append(look_load())
+        return 1
+    return 0
+
 
 WX = 190
 WY = 70
@@ -80,18 +102,18 @@ def _status(s):
     global status
     status = s
     fill(WX + 12, WY + WH - 28, WW - 24, 18, 0x1C1C2A)
-    text(WX + 14, WY + WH - 27, status, 0xC9CEDE)
+    text(WX + 14, WY + WH - 27, status, _c("text_dim"))
     fill(WX + WW - 11, WY + WH - 11, 8, 8, 0x5A6080)       # the corner the window is pulled by
 
 
 def _bar():
-    fill(WX + 12, WY + 36, WW - 24, 30, 0x1D1D27)
+    fill(WX + 12, WY + 36, WW - 24, 30, _c("panel"))
     fill_round(WX + 12, WY + 38, 60, 26, 0x2A2A3C, 8)
-    text(WX + 26, WY + 43, "New", 0xF5F4FF)
+    text(WX + 26, WY + 43, "New", _c("text"))
     fill_round(WX + 78, WY + 38, 60, 26, 0x2A2A3C, 8)
-    text(WX + 88, WY + 43, "Open", 0xF5F4FF)
-    fill_round(WX + 144, WY + 38, 60, 26, 0x7B5CFF, 8)
-    text(WX + 154, WY + 43, "Save", 0xF5F4FF)
+    text(WX + 88, WY + 43, "Open", _c("text"))
+    fill_round(WX + 144, WY + 38, 60, 26, _c("accent"), 8)
+    text(WX + 154, WY + 43, "Save", _c("text"))
     c = 0x2A2A3C
     if focus == 1:
         c = 0x3A3460
@@ -99,19 +121,19 @@ def _bar():
     nm = _name()
     if focus == 1:
         nm = nm + "_"
-    text(WX + 224, WY + 43, nm, 0xECECF5)
+    text(WX + 224, WY + 43, nm, _c("text"))
     fill_round(WX + 398, WY + 38, 60, 26, 0x00A58C, 8)
-    text(WX + 412, WY + 43, "Read", 0xF5F4FF)
+    text(WX + 412, WY + 43, "Read", _c("text"))
     mark = ""
     if changed == 1:
         mark = "changed"
-    fill(WX + 466, WY + 43, 84, 18, 0x1D1D27)
-    text(WX + 470, WY + 43, mark, 0xFFB020)
+    fill(WX + 466, WY + 43, 84, 18, _c("panel"))
+    text(WX + 470, WY + 43, mark, _c("warn"))
     # v2.9.49: for what age the text is (a click goes to the next one) - it is
     # stamped on the object when it is saved, and the machine's `level` decides
     # who may open it
     fill_round(WX + WW - 86, WY + 38, 72, 26, 0x2A2A3C, 8)
-    text(WX + WW - 78, WY + 43, "age " + str(RATES[rate_i]), 0xECECF5)
+    text(WX + WW - 78, WY + 43, "age " + str(RATES[rate_i]), _c("text"))
 
 
 def _layout():
@@ -191,7 +213,7 @@ def _text():
         textl(TX0, TY0 + r * LH, TX, s, LENS[top + r], 0xE6E8F2)
         r = r + 1
     if focus == 0:
-        fill(TX0 + ccol * 8, TY0 + (crow - top) * LH - 1, 2, 17, 0x00D6B4)
+        fill(TX0 + ccol * 8, TY0 + (crow - top) * LH - 1, 2, 17, _c("on"))
 
 
 def _frame():
@@ -619,7 +641,7 @@ def _letter(n, k, total, paused):
     if k < WB[n] - WA[n]:
         w = [TX[WA[n] + k]]
         text_big(cx, cy, textof(w), 0xE6E8F2, 8)
-    fill(WX + 40, WY + 68 + R * LH - 14, WW - 80, 4, 0x1D1D27)
+    fill(WX + 40, WY + 68 + R * LH - 14, WW - 80, 4, _c("panel"))
     fill(WX + 40, WY + 68 + R * LH - 14, (WW - 80) * (n + 1) // total, 4, 0x00A58C)
     s = "word " + str(n + 1) + " of " + str(total) + " - a letter stays " + str(lms) + " thousandths"
     if paused == 1:
@@ -665,7 +687,7 @@ def _show(n, total, paused):
         w.append(TX[i])
         i = i + 1
     text_big(cx + 8 * big, cy, textof(w), 0xE6E8F2, big)
-    fill(WX + 40, WY + 68 + R * LH - 14, WW - 80, 4, 0x1D1D27)
+    fill(WX + 40, WY + 68 + R * LH - 14, WW - 80, 4, _c("panel"))
     fill(WX + 40, WY + 68 + R * LH - 14, (WW - 80) * (n + 1) // total, 4, 0x00A58C)
     s = "word " + str(n + 1) + " of " + str(total) + " - " + str(wpm) + " a minute"
     if paused == 1:
@@ -811,6 +833,8 @@ def open(sw, sh):
     running = 1
     while running == 1:
         e = poll()
+        if _look_new() == 1:              # Settings changed the look: everything anew
+            _resized()
         if e == 3:
             _resized()
         elif e == 1:

@@ -1,3 +1,16 @@
+/* look: ocean
+prefix: 
+accent: #2FB7FF
+on: #3FE0C5
+text: #E6F2FA
+text_dim: #8FB0C4
+ground: #0B1D2A
+panel: #12303F
+panel_hi: #1C4A5E
+line: #2A5F78
+warn: #FFC857
+bad: #FF6B6B
+*/
 /* theme_ocean - deep sea blues and coral. The Setup page copies it to "theme". */
 body { background: #062A35; color: #E4F4F7; margin: 0; }
 .top { background: #0A3D4D; padding: 14px 24px; border-bottom: 2px solid #FF8A65; }

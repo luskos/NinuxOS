@@ -92,6 +92,7 @@ SYSTEM = {
     'ob_call_on': ('sssi', 'i'), 'ob_text': ('ss', 's'),
     'base_room': ('', 'i'), 'base_read': ('ii', 's'), 'base_write': ('is', 'i'),       # v3.1.65 (T108): the database's own place on the disk (pyton/basedisk.py)
     'task_mine': ('', 'i'),
+    'image_part': ('iisi', 'i'),      # v3.1.89: a picture inside an object's DATA (an element of the theme), mixed in
     'relay_put': ('ss', 'i'), 'relay_has': ('s', 'i'), 'relay_take': ('s', 's'),       # v3.1.76 (T119): a text handed to another running program
     'task_name': ('i', 's'), 'task_focus': ('i', 'n'), 'tasks_changes': ('', 'i'), 'task_focused': ('', 'i'),
 }
@@ -119,7 +120,7 @@ RUNTIME_NEEDS = ['_add', '_sub', '_mul', '_truediv', '_floordiv', '_mod', '_pow'
 KINDS = {'int': [0, 7], 'bool': [7], 'str': [1], 'list': [2], 'dict': [3], 'float': [4], 'tuple': [5], 'set': [9]}
 # the libraries written in PyTon that a program may ask for: `from NAME import ...` (pyton/NAME.py).
 # Only the functions that are called get into the program.
-LIBRARIES = ('formats', 'tables', 'notices', 'packed', 'sql', 'basedisk', 'based', 'basehere', 'parcels', 'parcelhere')
+LIBRARIES = ('formats', 'tables', 'notices', 'packed', 'sql', 'basedisk', 'based', 'basehere', 'parcels', 'parcelhere', 'look')
 
 NOT_YET = {ast.Import: 'import', ast.With: 'with', ast.Yield: 'yield',
            ast.YieldFrom: 'yield', ast.AsyncFunctionDef: 'async', ast.Await: 'await',

@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.1.89** (13 October 2026)
+  - One look for the system: Settings > Screen > Look (Glass, Night, Day, Ocean) and the pages, the desk and 27 programs follow by themselves - they ask for colours by role and for elements by kind. The program Theme (System programs) shows the look that is on.
 - **v3.1.88** (13 October 2026)
   - The theme glass at work: the taskbar of the desk is glass (see-through, bright rim, accent start button, chips for running programs, the clock in a pill); the pages NET shows take the theme's colours.
 - **v3.1.87** (13 October 2026)

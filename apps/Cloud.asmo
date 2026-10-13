@@ -5,7 +5,29 @@
 # place: its name, its icon, what it is to be - and nothing else. When it is begun, this file is where.
 # (Made by tools/planned.py; once the first line no longer says "a place kept", that tool leaves it alone.)
 
+from look import look_load, look_changed, look_colour, look_element, look_size, look_slider, look_frame, look_fit
 META = {"type": "icon", "label": "Cloud", "kind": "app", "state": "planned", "task": "T39", "about": "A cloud storage program."}
+
+LK = []         # the look of the system, as it was last read (pyton/look.py): no colour here is this program's own
+
+
+def _c(role):
+    if len(LK) == 0:
+        LK.append(look_load())
+    return look_colour(LK[0], role)
+
+
+def _look_new():
+    # has Settings changed the look since it was read: then it is read anew, and 1
+    if len(LK) == 0:
+        LK.append(look_load())
+        return 0
+    if look_changed(LK[0]):
+        LK.pop()
+        LK.append(look_load())
+        return 1
+    return 0
+
 
 
 def draw(x, y):
@@ -21,12 +43,12 @@ def open(sw, sh):
     wx = (sw - 480) // 2
     wy = (sh - 34 - 220) // 2
     window(wx, wy, 480, 220, "Cloud")
-    fill(wx + 12, wy + 40, 456, 168, 0x0C0B16)
+    fill(wx + 12, wy + 40, 456, 168, _c("ground"))
     text_big(wx + 24, wy + 48, "Cloud", 0x5FC8FF, 2)
-    text(wx + 24, wy + 92, "A cloud storage program.", 0xECECF5)
-    text(wx + 24, wy + 114, "Stands on NET: objects kept on other machines.", 0xC9CEDE)
-    text(wx + 24, wy + 148, "Planned (T39 of the list): the program is not written yet.", 0xFFB020)
-    text(wx + 24, wy + 180, "ESC closes", 0x7A8794)
+    text(wx + 24, wy + 92, "A cloud storage program.", _c("text"))
+    text(wx + 24, wy + 114, "Stands on NET: objects kept on other machines.", _c("text_dim"))
+    text(wx + 24, wy + 148, "Planned (T39 of the list): the program is not written yet.", _c("warn"))
+    text(wx + 24, wy + 180, "ESC closes", _c("text_dim"))
     prev = 0
     while True:
         e = poll()

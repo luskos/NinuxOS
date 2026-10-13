@@ -25,7 +25,29 @@
 # 60 KB each, signed and checked. A machine is known by an address still; the pin - found without
 # an address - waits for the chain of machines.
 
+from look import look_load, look_changed, look_colour, look_element, look_size, look_slider, look_frame, look_fit
 META = {"type": "icon", "label": "Dock", "kind": "app"}
+
+LK = []         # the look of the system, as it was last read (pyton/look.py): no colour here is this program's own
+
+
+def _c(role):
+    if len(LK) == 0:
+        LK.append(look_load())
+    return look_colour(LK[0], role)
+
+
+def _look_new():
+    # has Settings changed the look since it was read: then it is read anew, and 1
+    if len(LK) == 0:
+        LK.append(look_load())
+        return 0
+    if look_changed(LK[0]):
+        LK.pop()
+        LK.append(look_load())
+        return 1
+    return 0
+
 
 WX = 0
 WY = 0
@@ -113,7 +135,7 @@ def _status(s):
     global status
     status = s
     fill(WX + 12, WY + WH - 26, WW - 24, 18, 0x1C1C2A)
-    text(WX + 14, WY + WH - 25, status, 0xC9CEDE)
+    text(WX + 14, WY + WH - 25, status, _c("text_dim"))
 
 
 def _machines_load():
@@ -192,7 +214,7 @@ def _panel(p):
             title = "There: the Dock of " + MN[looked]
     elif p == 3:
         title = "Links"
-    text(x + 8, y + 3, title, 0xECECF5)
+    text(x + 8, y + 3, title, _c("text"))
     n = _count(p)
     if n == 0:
         text(x + 10, y + 30, "(nothing)", 0x6E6A88)
@@ -204,11 +226,11 @@ def _panel(p):
     while r < n and r < top + 8:
         yy = y + 26 + (r - top) * 19
         if r == sel[p] and p == panel:
-            fill_round(x + 4, yy - 1, w - 8, 19, 0x33305A, 5)
+            fill_round(x + 4, yy - 1, w - 8, 19, _c("panel_hi"), 5)
         t = _line(p, r)
         if len(t) > 43:
             t = t[:43]
-        text(x + 10, yy + 1, t, 0xECECF5)
+        text(x + 10, yy + 1, t, _c("text"))
         r = r + 1
     return 1
 
@@ -220,9 +242,9 @@ def _ask_line():
     what = "The name of the object to put into the Dock, Enter:"
     if asking == 2:
         what = "A name and the address (mira 192.168.1.20), Enter:"
-    text(WX + 14, WY + WH - 47, what, 0xFFB020)
+    text(WX + 14, WY + WH - 47, what, _c("warn"))
     fill_round(WX + 440, WY + WH - 50, WW - 456, 22, 0x443F7A, 6)
-    text(WX + 448, WY + WH - 47, typed, 0xFFFFFF)
+    text(WX + 448, WY + WH - 47, typed, _c("text"))
     return 1
 
 
@@ -230,7 +252,7 @@ def _frame():
     cursor_hide()
     window(WX, WY, WW, WH, "Dock")
     text_big(WX + 20, WY + 28, "Dock", 0x2FB7FF, 2)
-    text(WX + 110, WY + 44, me, 0xC9CEDE)
+    text(WX + 110, WY + 44, me, _c("text_dim"))
     p = 0
     while p < 4:
         _panel(p)

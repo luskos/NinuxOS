@@ -1,3 +1,16 @@
+/* look: day
+prefix: 
+accent: #4F5BD5
+on: #0E9F7B
+text: #1B1C24
+text_dim: #5C6070
+ground: #F2F3F8
+panel: #FFFFFF
+panel_hi: #DCE0F0
+line: #B9BED2
+warn: #B86A00
+bad: #C62828
+*/
 /* theme_day - a light look. The Setup page copies it to "theme". */
 body { background: #F2F4F7; color: #1E2A36; margin: 0; }
 .top { background: #FFFFFF; padding: 14px 24px; border-bottom: 2px solid #2F6FB0; }

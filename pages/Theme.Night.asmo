@@ -1,3 +1,16 @@
+/* look: night
+prefix: 
+accent: #7B5CFF
+on: #00D6B4
+text: #ECECF5
+text_dim: #9B9DB2
+ground: #12131C
+panel: #1D1D27
+panel_hi: #2A2840
+line: #3A3550
+warn: #FFB020
+bad: #FF5C5C
+*/
 /* theme_night - the dark NinuxOS look (the default). The Setup page copies it to "theme". */
 body { background: #12131C; color: #ECECF5; margin: 0; }
 .top { background: #1D1D27; padding: 14px 24px; border-bottom: 2px solid #7B5CFF; }

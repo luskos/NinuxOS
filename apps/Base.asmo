@@ -35,7 +35,29 @@ from notices import notify
 from sql import sql
 from tables import table_new, table_add, table_get, table_set, table_del, table_sort, table_count, table_columns, table_text, table_from
 
+from look import look_load, look_changed, look_colour, look_element, look_size, look_slider, look_frame, look_fit
 META = {"type": "icon", "label": "Base", "kind": "app"}
+
+LK = []         # the look of the system, as it was last read (pyton/look.py): no colour here is this program's own
+
+
+def _c(role):
+    if len(LK) == 0:
+        LK.append(look_load())
+    return look_colour(LK[0], role)
+
+
+def _look_new():
+    # has Settings changed the look since it was read: then it is read anew, and 1
+    if len(LK) == 0:
+        LK.append(look_load())
+        return 0
+    if look_changed(LK[0]):
+        LK.pop()
+        LK.append(look_load())
+        return 1
+    return 0
+
 
 TB = []         # the table in hand (a list of one, so that functions may change it)
 VIEW = []       # the rows as they are shown
@@ -299,44 +321,44 @@ def _rows():
 
 
 def _table():
-    fill(wx + 12, wy + 40, WW - 24, WH - 116, 0x0C0B16)
+    fill(wx + 12, wy + 40, WW - 24, WH - 116, _c("ground"))
     if mode < 2:
-        text(wx + 24, wy + 60, "Base keeps tables in the place of the disk that is the database's own.", 0xC9CEDE)
+        text(wx + 24, wy + 60, "Base keeps tables in the place of the disk that is the database's own.", _c("text_dim"))
         if mode == 0:
-            text(wx + 24, wy + 84, "The name of a table (a new name makes a new table):", 0xECECF5)
-            text(wx + 24, wy + 130, "To try it:  1. type  people  and press Enter", 0x7A8794)
-            text(wx + 24, wy + 148, "            2. type  name town age  and press Enter (the columns)", 0x7A8794)
-            text(wx + 24, wy + 166, "            3. press A and type a value for each column, Enter after each", 0x7A8794)
-            text(wx + 24, wy + 184, "            4. arrows move, E changes, S sorts by the column, D deletes", 0x7A8794)
-            text(wx + 24, wy + 202, "            5. ESC, open Base again, type  people : the table is there", 0x7A8794)
+            text(wx + 24, wy + 84, "The name of a table (a new name makes a new table):", _c("text"))
+            text(wx + 24, wy + 130, "To try it:  1. type  people  and press Enter", _c("text_dim"))
+            text(wx + 24, wy + 148, "            2. type  name town age  and press Enter (the columns)", _c("text_dim"))
+            text(wx + 24, wy + 166, "            3. press A and type a value for each column, Enter after each", _c("text_dim"))
+            text(wx + 24, wy + 184, "            4. arrows move, E changes, S sorts by the column, D deletes", _c("text_dim"))
+            text(wx + 24, wy + 202, "            5. ESC, open Base again, type  people : the table is there", _c("text_dim"))
             d = _place()
             if d is not None:
                 names = ""
                 for nm in d["tables"]:
                     names = names + nm + "  "
                 if names != "":
-                    text(wx + 24, wy + 238, "In the database's place:", 0xC9CEDE)
-                    text(wx + 24, wy + 258, names[0:(WW - 48) // 8], 0x00D6B4)
+                    text(wx + 24, wy + 238, "In the database's place:", _c("text_dim"))
+                    text(wx + 24, wy + 258, names[0:(WW - 48) // 8], _c("on"))
         else:
-            text(wx + 24, wy + 84, "There is no table `" + name + "` yet. The names of its columns,", 0xECECF5)
-            text(wx + 24, wy + 102, "a space between (for example: name phone town):", 0xECECF5)
+            text(wx + 24, wy + 84, "There is no table `" + name + "` yet. The names of its columns,", _c("text"))
+            text(wx + 24, wy + 102, "a space between (for example: name phone town):", _c("text"))
         return 0
     if mode == 6:                       # what a SELECT gave
         cols = RES[0]
         n = len(cols)
         wide = (WW - 40) // n
         letters = wide // 8 - 1
-        fill(wx + 16, wy + 44, WW - 32, 20, 0x1F4D3A)
+        fill(wx + 16, wy + 44, WW - 32, 20, _c("panel_hi"))
         i = 0
         while i < n:
-            text(wx + 20 + i * wide, wy + 46, cols[i][0:letters], 0x00D6B4)
+            text(wx + 20 + i * wide, wy + 46, cols[i][0:letters], _c("on"))
             i = i + 1
         k = 0
         while k < ROWS and k < len(RES[1]):
             i = 0
             while i < n:
                 s = _shown(RES[1][k][i])
-                text(wx + 20 + i * wide, wy + 68 + k * 21, s[0:letters], 0xECECF5)
+                text(wx + 20 + i * wide, wy + 68 + k * 21, s[0:letters], _c("text"))
                 i = i + 1
             k = k + 1
         return 0
@@ -344,7 +366,7 @@ def _table():
     n = len(cols)
     wide = (WW - 40) // n
     letters = wide // 8 - 1
-    fill(wx + 16, wy + 44, WW - 32, 20, 0x262440)
+    fill(wx + 16, wy + 44, WW - 32, 20, _c("panel_hi"))
     i = 0
     while i < n:
         c = cols[i]
@@ -353,60 +375,60 @@ def _table():
                 c = c + " v"
             else:
                 c = c + " ^"
-        text(wx + 20 + i * wide, wy + 46, c[0:letters], 0x7B5CFF)
+        text(wx + 20 + i * wide, wy + 46, c[0:letters], _c("accent"))
         i = i + 1
     k = 0
     while k < ROWS and top + k < len(VIEW):
         r = VIEW[top + k]
         y = wy + 68 + k * 21
         if top + k == row:
-            fill(wx + 16, y - 2, WW - 32, 20, 0x1C1A32)
-            fill(wx + 16 + col * wide, y - 2, wide, 20, 0x7B5CFF)
+            fill(wx + 16, y - 2, WW - 32, 20, _c("panel"))
+            fill(wx + 16 + col * wide, y - 2, wide, 20, _c("accent"))
         i = 0
         while i < n:
             ink = 0xECECF5
             if i == 0:
-                ink = 0x7A8794
+                ink = _c("text_dim")
             s = _shown(r[cols[i]])
             text(wx + 20 + i * wide, y, s[0:letters], ink)
             i = i + 1
         k = k + 1
     if len(VIEW) == 0:
-        text(wx + 24, wy + 80, "No rows yet. A: add one.", 0xC9CEDE)
+        text(wx + 24, wy + 80, "No rows yet. A: add one.", _c("text_dim"))
     return 0
 
 
 def _bar():
-    fill(wx + 12, wy + WH - 72, WW - 24, 62, 0x0C0B16)
+    fill(wx + 12, wy + WH - 72, WW - 24, 62, _c("ground"))
     if mode == 0 or mode == 1:
-        text(wx + 20, wy + WH - 68, line + "_", 0xFFB020)
-        text(wx + 20, wy + WH - 32, "Enter: go on   ESC closes", 0x7A8794)
+        text(wx + 20, wy + WH - 68, line + "_", _c("warn"))
+        text(wx + 20, wy + WH - 32, "Enter: go on   ESC closes", _c("text_dim"))
     elif mode == 3:
-        text(wx + 20, wy + WH - 68, table_columns(TB[0])[col] + " = " + line + "_", 0xFFB020)
-        text(wx + 20, wy + WH - 32, "Enter: keep   ESC: leave as it was", 0x7A8794)
+        text(wx + 20, wy + WH - 68, table_columns(TB[0])[col] + " = " + line + "_", _c("warn"))
+        text(wx + 20, wy + WH - 32, "Enter: keep   ESC: leave as it was", _c("text_dim"))
     elif mode == 4:
-        text(wx + 20, wy + WH - 68, "new row - " + table_columns(TB[0])[len(NEW) + 1] + " = " + line + "_", 0xFFB020)
-        text(wx + 20, wy + WH - 32, "Enter: the next column   ESC: no new row", 0x7A8794)
+        text(wx + 20, wy + WH - 68, "new row - " + table_columns(TB[0])[len(NEW) + 1] + " = " + line + "_", _c("warn"))
+        text(wx + 20, wy + WH - 32, "Enter: the next column   ESC: no new row", _c("text_dim"))
     elif mode == 5:
         shown = line
         room = (WW - 96) // 8
         if len(shown) > room:
             shown = line[len(line) - room:len(line)]
-        text(wx + 20, wy + WH - 68, "SQL> " + shown + "_", 0x00D6B4)
-        text(wx + 20, wy + WH - 50, "select * from " + name + " where ...   insert into " + name + " (...) values (...)", 0x7A8794)
-        text(wx + 20, wy + WH - 32, "Enter: carry it out   ESC: back", 0x7A8794)
+        text(wx + 20, wy + WH - 68, "SQL> " + shown + "_", _c("on"))
+        text(wx + 20, wy + WH - 50, "select * from " + name + " where ...   insert into " + name + " (...) values (...)", _c("text_dim"))
+        text(wx + 20, wy + WH - 32, "Enter: carry it out   ESC: back", _c("text_dim"))
     elif mode == 6:
-        text(wx + 20, wy + WH - 68, note + "   (the first " + str(ROWS) + " rows are shown)", 0x00D6B4)
-        text(wx + 20, wy + WH - 32, "any key: back to the table", 0x7A8794)
+        text(wx + 20, wy + WH - 68, note + "   (the first " + str(ROWS) + " rows are shown)", _c("on"))
+        text(wx + 20, wy + WH - 32, "any key: back to the table", _c("text_dim"))
     else:
         said = "table `" + name + "`: " + str(table_count(TB[0])) + " rows   " + note
         room = (WW - 48) // 8
-        text(wx + 20, wy + WH - 68, said[0:room], 0xC9CEDE)
+        text(wx + 20, wy + WH - 68, said[0:room], _c("text_dim"))
         if len(said) > room:            # what does not fit goes on in the next line
-            text(wx + 20, wy + WH - 50, said[room:room * 2], 0xC9CEDE)
+            text(wx + 20, wy + WH - 50, said[room:room * 2], _c("text_dim"))
         else:
-            text(wx + 20, wy + WH - 50, "A add  E change  D delete  S sort  O other table  Q SQL  R who answers", 0x7A8794)
-        text(wx + 20, wy + WH - 32, "arrows move   ESC closes", 0x7A8794)
+            text(wx + 20, wy + WH - 50, "A add  E change  D delete  S sort  O other table  Q SQL  R who answers", _c("text_dim"))
+        text(wx + 20, wy + WH - 32, "arrows move   ESC closes", _c("text_dim"))
 
 
 def _resized():
@@ -685,6 +707,8 @@ def open(sw, sh):
     prev = 0
     while True:
         e = poll()
+        if _look_new() == 1:              # Settings changed the look: everything anew
+            _resized()
         if e == 1:
             k = key()
             if k == 27:

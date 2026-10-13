@@ -1,0 +1,48 @@
+# q_v3_lookall.txt - v3.1.89: one look for everything - the desk, a program and the Theme program change together (T in Theme: the next look)
+qemu -smp 2 -m 2G -cpu max
+waitlog [chain] the system started 90
+wait 8
+moveto 352 420
+click
+wait 6
+text people
+enter
+text name town age
+enter
+wait 2
+moveto 22 750
+click
+wait 3
+moveto 80 513
+click
+wait 5
+moveto 64 513
+click
+wait 9
+snap la_01_glass
+key t
+wait 9
+snap la_02_settings
+moveto 176 189
+click
+wait 5
+snap la_03_night_page
+esc
+wait 8
+snap la_04_night_everything
+key t
+wait 9
+moveto 244 189
+click
+wait 5
+esc
+wait 8
+snap la_05_day_everything
+key t
+wait 9
+moveto 100 189
+click
+wait 5
+esc
+wait 8
+snap la_06_glass_again

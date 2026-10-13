@@ -39,6 +39,7 @@
   <div id="p_screen" class="part">
     <h2>Screen</h2>
     <div class="row"><span>Look:</span>
+      <button onclick="glass()">Glass</button>
       <button onclick="night()">Night</button>
       <button onclick="day()">Day</button>
       <button onclick="ocean()">Ocean</button>
@@ -132,6 +133,9 @@ def go_power():
 def pick(look):
     use_theme("theme_" + look)
     reload()
+
+def glass():
+    pick("glass")
 
 def night():
     pick("night")
