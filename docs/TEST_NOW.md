@@ -75,7 +75,7 @@
 
 На Y520 още няма жица: Reach ще каже „this machine has no wire". Пробата е в QEMU на лаптопа с Windows:
 
-1. В един прозорец: `python relayelay.py --wire tcp:127.0.0.1:5599`
-2. В друг: `python tools\qemu\qrun.py test\qemu\q_v3_reach2.txt --out build\workeach2 --show`
+1. В един прозорец: `python relay\relay.py --wire tcp:127.0.0.1:5599`
+2. В друг: `python tools\qemu\qrun.py test\qemu\q_v3_reach2.txt --out build\work\reach2 --show`
 3. Отваря се Reach, пита `example.com`, релейката го тегли и текстът излиза в Ninux. В прозореца на релейката
    се вижда всяко питане.
