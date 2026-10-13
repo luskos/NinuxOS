@@ -512,7 +512,7 @@ def project_drawer(img, tables, called=b'project'):
     sys.exit('build: the empty drawer `samples` is not as expected - a new drawer cannot be made from it')
 
 
-def project_inside(img, tables, drawer, changed, whole):
+def project_inside(img, tables, drawer, changed, whole, clear=False):
     """the project's own papers and sources as objects, so that the last build always carries them"""
     for name, path in INSIDE:
         text = open(os.path.join(ROOT, path), encoding='utf-8').read().replace('\r\n', '\n')
@@ -522,6 +522,8 @@ def project_inside(img, tables, drawer, changed, whole):
         add_object(img, tables, obj, name, drawer)
     sources = 0
     for parts in listed_programs():
+        if not clear:                           # v3.1.95 (the owner): the source is not to be taken off a cloned stick -
+            break                               # it travels locked (tools/source_container.py), not as objects in the clear
         have = any(n == parts[1] and type_at(img, lba) == 'source'
                    for t in tables for e, n, lba, sectors, ident in t.entries(img))
         if have:
@@ -905,6 +907,7 @@ def main():
     ap.add_argument('--unknown-program', action='store_true',
                     help='for the test of the guard: apps/Stranger.asmo as the object `stranger`, NOT in the Sentinel list')
     ap.add_argument('--nothing-inside', action='store_true', help='without the drawer project (the texts and sources of the project)')
+    ap.add_argument('--sources-clear', action='store_true', help='the sources of the programs as objects anyone can read (as before v3.1.95)')
     ap.add_argument('--source-inside', action='store_true', help='also the whole source container as the object nxsource (19 MB)')
     ap.add_argument('--old-boot', action='store_true', help='the boot sector of v2.9.59 (a FAT12 diskette to Windows)')
     ap.add_argument('--language', help='the language the system starts in (es, ru ...): lang/XX.tsv as the object lang; without it, English')
@@ -1098,7 +1101,7 @@ def main():
     # and the hash of v2.9.59 - so they are found wherever a changed kernel has them
     if not a.nothing_inside:
         drawer = project_drawer(img, tables)
-        project_inside(img, tables, drawer, changed, a.source_inside)
+        project_inside(img, tables, drawer, changed, a.source_inside, a.sources_clear)
         for path in later:
             said, line = add_object(img, tables, open(path, 'rb').read(), os.path.splitext(os.path.basename(path))[0], drawer)
             changed.append('added, in the drawer project: ' + said)

@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.1.94 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.1.95 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -796,6 +796,26 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.1.95** **The source on the stick is locked; the sources of the programs no longer lie in the system in the clear (the owner: "from this version on the source is kept on the stick together with the build ... make sure it cannot easily be taken out if someone clones it").**
+Read first: the stick already carried the whole source (tools/source_container.py, written by Puffus 1 GiB from
+its start) - **as a plain zip anyone who held or cloned the stick could open**. Since this version the container
+is `NINUXSRC2`: the zip locked with OpenPGP AES-256 (the passphrase stretched 65 million times), a header with
+the length and the SHA-256 of the locked part, the version and the day. The passphrase is the one line of
+build/key/archive.pass (the owner's; never in git, never on the stick); without it `pack` refuses - an unlocked
+container is never made. Inside, besides every file git knows: `_key/build.key` (the key the Sentinel's list is
+signed with) and, with `pack --all`, the whole history as a git bundle. `check` needs no passphrase (the sum),
+`unpack` does. *Tried*: packed with the history (702 MB), checked, opened again, files and the key compared
+byte for byte, the bundle verified by git; none of the words looked for (`wire_service`, `def main`,
+`Kernel.kasm`, the mark of a zip) is found in the container. Puffus needs no change (it writes the file as it
+is). **In the image**: the 32 program sources the build put into the drawer `project` as objects are left out
+(`--sources-clear` brings them back). **Still readable on a cloned stick, said plainly**: the 25 source objects
+the system came with from v2.9.59, the pages and scripts (they are text by their nature - the kernel reads them
+as text), the 7 papers of the drawer `project` (todo, directive, paradigm ...), and all machine code. Closing
+those means the whole cabinet locked and a passphrase typed at every start - not done, the owner decides.
+**Not done of what was asked, and waiting for the owner's word**: the whole stick / the whole disk taken by the
+system as memory is; a sum for everything that takes room, checked at the start (the Sentinel checks the kernel,
+the suits and the system objects - not the database's place, not the container, not what a person saved);
+nothing was deleted from the PC or from GitHub.
 - [ ] **v3.1.94** **The Relay: NinuxOS reaches the outside through a program on another machine - first step, in QEMU (the owner: "the next priority is a Windows Relay program that makes the requests to the internet; from Ninux we connect to the relay only ... no connection protocols that are known already").**
 NinuxOS knows no IP, DNS, TCP or TLS. It has **one wire** and on it only parcels of ours go (docs/PROTOCOLS.md,
 part 10, proto `nx.far/1`: hello / here, ask / got / no; a frame is a line `~LENGTH` and the parcel).
@@ -2554,7 +2574,7 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.94):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.95):
       71. Interfacer: name the page, add a Title, a Field (Tab: its name), a Button (Tab, Tab: what it does), a Text; Save; Show. Code: in Studio write the lines under `def ...():`; F2, the name, Enter; F5.
       70. docs/TEST_NOW.md, part 5: open Studio, Interfacer, Mail, Device, PyNamp, Calc ... - glass buttons and fields, frames with a bright rim; change the look in Settings while one is open.
       69. docs/TEST_3190.md - the whole list.
