@@ -1,9 +1,9 @@
-# The assembler of NinuxOS against NASM (version 3.1.92)
+# The assembler of NinuxOS against NASM (version 3.1.93)
 
 Made by `python test/asm/run_asm.py`: every source assembled by pyton/asm.py and by NASM, the images compared
 byte for byte.
 
-**81 sources the same as NASM's, 0 different or refused, 2 NASM does not take either.** pyton/asm.py took 26.7 s for all of them, NASM 31.2 s.
+**81 sources the same as NASM's, 0 different or refused, 2 NASM does not take either.** pyton/asm.py took 26.8 s for all of them, NASM 31.4 s.
 
 - the boot sector, `boot/Boot.kasm`: the same 512 bytes
 - the kernel, `kernel/Kernel.kasm`: the same 244664 bytes

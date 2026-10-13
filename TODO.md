@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.1.92 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.1.93 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -796,6 +796,25 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.1.93** **The cabinet is not "full": what overflowed was the build tool - corrected, and tried (the owner: "what is the trouble with our cabinets and drawers, something always overflows ... a dynamic table? try").**
+Claude had said the top of the cabinet (63 places) was full and that a save was lost because of it. **Read and
+tried, that was wrong.** The kernel has long had the dynamic part: `cabinet_line_new` gives a new object a line in
+the table of the cabinet and, **when that has no room, in the first drawer that has** - and an object is found by
+its name wherever it lies. *Tried in QEMU* (`q_v3_room1.txt`, `q_v3_room2.txt`, `q_v3_room3.txt`, a written copy):
+with the top at its 62 places, four pages are saved from Interfacer, each with two more texts right after it -
+all twelve objects land in the drawer `archive`, are there after a new start, are shown by `view` and loaded back
+by Interfacer. So the cabinet is as large as its drawers together (62 + 63 for each), and a save past the top is
+neither refused nor lost. **What did overflow**: tools/build_disk.py put every new object at the top only and
+stopped with "no free place" - four times this session. **It does as the kernel does now**: the table of the
+cabinet, then the first drawer with room (never `samples`, which new drawers are made after); tried on a copy:
+five objects added past a full top go into `archive`. The table itself is also not bound to 63 lines in the
+kernel (its room is reckoned from the size the table says of itself), but the loaders read four sectors and the
+table lies at a set place in memory with the map after it: growing it means changing the start of the system, and
+with the drawers there is no need. **Still to decide (docs/FLOW_NOTES.md, point 1, corrected)**: a person's own
+things go to `archive` only because it is the first drawer with room - a drawer of the person's own, first in the
+row, would be the right place; and when every drawer is full the kernel says "make a drawer" - shall it make one
+itself. **Not found**: why the design `greeter_i` was missing once after a restart (three saves in a row reach the
+disk; the cabinet was not full) - the design lies inside the page since v3.1.92, so nothing depends on it.
 - [ ] **v3.1.92** **Interfacer updated, and a project made through Interfacer and Studio from nothing to a working page (the owner: "as easy as putting a construction set together - writing the code is to be the hardest part").**
 **Copies first**: backup/v3.1.91/ - Interfacer's source and listing, the listings of Studio and NET, as they were.
 **Interfacer** (apps/Interfacer.asmo, compiled by the new py2asm now; the look of the system): everything the first
@@ -2517,7 +2536,7 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.92):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.93):
       71. Interfacer: name the page, add a Title, a Field (Tab: its name), a Button (Tab, Tab: what it does), a Text; Save; Show. Code: in Studio write the lines under `def ...():`; F2, the name, Enter; F5.
       70. docs/TEST_NOW.md, part 5: open Studio, Interfacer, Mail, Device, PyNamp, Calc ... - glass buttons and fields, frames with a bright rim; change the look in Settings while one is open.
       69. docs/TEST_3190.md - the whole list.

@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.1.93** (13 October 2026)
+  - The cabinet does not overflow: when its top is full the kernel puts a new object into the first drawer with room (tried: 12 objects saved past the top, all there after a restart). The build tool now does the same instead of stopping.
 - **v3.1.92** (13 October 2026)
   - Interfacer updated: fields, ticks, switches, sliders, a NAME and a function for every part, Show and Code, and it writes the code that need not be written by hand. A project made whole through Interfacer and Studio in QEMU - "Hello, Maria". docs/FLOW_NOTES.md: what is to be decided.
 - **v3.1.91** (13 October 2026)

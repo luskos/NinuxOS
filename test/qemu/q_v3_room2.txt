@@ -1,0 +1,16 @@
+# q_v3_room2.txt - after the restart: which of the pages are there
+qemu -smp 2 -m 2G -cpu max
+waitlog [chain] the system started 90
+wait 8
+esc
+wait 3
+type view aaa
+wait 2
+type view bbb
+wait 2
+snap r2_ab
+type view ccc
+wait 2
+type view ddd
+wait 2
+snap r2_cd

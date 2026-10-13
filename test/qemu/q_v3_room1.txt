@@ -1,0 +1,74 @@
+# q_v3_room1.txt - does a new object survive a restart when the top of the cabinet is full? three pages saved from Interfacer
+qemu -smp 2 -m 2G -cpu max
+waitlog [chain] the system started 90
+wait 8
+moveto 160 604
+click
+wait 8
+moveto 129 120
+click
+wait 2
+moveto 240 620
+click
+wait 1
+bksp
+bksp
+bksp
+bksp
+bksp
+bksp
+bksp
+bksp
+text aaa
+moveto 205 152
+click
+wait 4
+snap r1_aaa
+moveto 240 620
+click
+wait 1
+bksp
+bksp
+bksp
+bksp
+bksp
+bksp
+bksp
+bksp
+text bbb
+moveto 205 152
+click
+wait 4
+snap r1_bbb
+moveto 240 620
+click
+wait 1
+bksp
+bksp
+bksp
+bksp
+bksp
+bksp
+bksp
+bksp
+text ccc
+moveto 205 152
+click
+wait 4
+snap r1_ccc
+moveto 240 620
+click
+wait 1
+bksp
+bksp
+bksp
+bksp
+bksp
+bksp
+bksp
+bksp
+text ddd
+moveto 205 152
+click
+wait 4
+snap r1_ddd

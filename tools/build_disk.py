@@ -560,13 +560,29 @@ def add_object(img, tables, data, name=None, into=None):
     what = 'in the place of the old one'
     if place is None:
         what = 'new'
-        top = into or tables[0]
-        for i in range(TABLE_PLACES):
-            if not img[top.at + 16 + 32 * i]:
-                place = top.at + 16 + 32 * i
+        # v3.1.93: as the kernel itself does it (cabinet_line_new) - the table of the cabinet, and when that is
+        # full the first drawer that has room. The cabinet is as large as its drawers together: a full top is
+        # no reason to stop. (A drawer named by the caller is the only place tried; `samples` is left empty:
+        # new drawers are made after it.)
+        tried = [into] if into else [tables[0]]
+        if not into:
+            for e, n, lba, sec, ident in tables[0].entries(img):
+                if type_at(img, lba) == 'cabinet' and n != 'samples':
+                    at = lba * SECTOR + struct.unpack_from('<Q', img, lba * SECTOR + 0x10)[0]
+                    tried += [t for t in tables[1:] if t.at == at]
+        top = None
+        for t in tried:
+            for i in range(TABLE_PLACES):
+                if not img[t.at + 16 + 32 * i]:
+                    place = t.at + 16 + 32 * i
+                    top = t
+                    break
+            if place is not None:
                 break
         if place is None:
-            sys.exit('build: no free place for %s (63 objects in the cabinet and in a drawer)' % name)
+            sys.exit('build: no free place for %s - the cabinet and every drawer are full: a new drawer is needed' % name)
+        if top is not tables[0] and not into:
+            what = 'new, in a drawer: the top of the cabinet is full'
         top.count += 1
         struct.pack_into('<H', img, top.at + (6 if top.magic == b'CABN' else 4), top.count)
         img[place:place + 32] = name.encode('latin-1').ljust(16, b'\0') + bytes(16)

@@ -1,0 +1,23 @@
+# q_v3_room3.txt - a page that lies in a drawer (saved past the full top) loaded back by Interfacer after a restart
+qemu -smp 2 -m 2G -cpu max
+waitlog [chain] the system started 90
+wait 8
+moveto 160 604
+click
+wait 8
+moveto 240 620
+click
+wait 1
+bksp
+bksp
+bksp
+bksp
+bksp
+bksp
+bksp
+bksp
+text ddd
+moveto 281 152
+click
+wait 4
+snap r3_loaded
