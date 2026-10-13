@@ -17,6 +17,10 @@ it stands until the owner changes it. Set on 10 October 2026.
 
 ## What the system is (so that nothing is built against it)
 
+**The standard everything is written by is `docs/PARADIGM.md`** (P1, 12 October 2026; the owner: "write the
+paradigm down first and go by it"). It is read before anything is written; what cannot be said in its rules is
+not written until the owner has changed the rule. The lines below are its short form.
+
 - Programming with objects, **not** object-oriented programming: no `class` in PyTon, ever.
   A program is an ASMO object: Header + DATA + META + system sockets + named sockets (+ prockets).
 - `.asmo` are objects of the system and of the user, `.kasm` are parts of the kernel.

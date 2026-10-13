@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.1.85 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.1.86 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -796,6 +796,29 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.1.86** **The paradigm written down as a standard: docs/PARADIGM.md, P1 (the owner: "write the paradigm down first and go by it").**
+"Strict rules how everything is written, standardised ... if something has to be done differently because it does
+not suit the system or its architecture, we change the standard, go through everything and bring the functional
+objects up to the new standard." **docs/PARADIGM.md** is that standard: what everything is (a functional object:
+data + functions), the ASMO object and its META, **DATA as one raw block whose parts are said in one common
+language (`parts:` in META: name=kind@start+length)**, values and states (an element keeps its value in its own
+data; states are data; a value lives in memory and goes to the disk only as the program needs - never, on leaving,
+or at once), known or hidden (the line `parts:` there or left out), the interface (a page; elements are objects
+made in Interfacer, children of a page, their functions in sockets set in Studio), programs (named sockets; what
+several programs need is an object, not copied source), the kernel (small; suits; nothing of the owner's
+replaced), and how the standard is changed. Every rule says whose it is: **[owner]**, **[proposed]** (Claude's,
+standing until the owner changes it), **[open]** (nothing is built on it). Section 9 lists what is not by the
+standard yet; section 10 what the owner is to decide. DIRECTIVE.md points to it; the build puts it into the
+drawer `project` with the other papers.
+**Interfacer and Studio read and run as they are** (`q_v3_interfacer.txt`): Interfacer puts a page together with
+the mouse out of four kinds of part it draws itself (Text, Title, Box, Button), moves, sizes and colours them, and
+saves the page (HTML + CSS) and its design; Studio is the place where PyTon programs, pages and style sheets are
+written, run and saved, with the objects of the cabinet listed beside. **What the owner described and is not
+there yet**: Interfacer does not take a picture and does not put out an element as an object; there are no
+sliders, ticks or fields among its parts; Studio does not load elements into a page or give them functions; and
+NET - the shower of pages, of the transpiler that was lost - knows `img`, `button`, `input` of its own, not
+objects that are elements. That last one is the question of architecture: the pages' shower has to learn element
+objects, and NET itself cannot be rewritten as it is.
 - [ ] **v3.1.85** **The paradigm: what Claude wrote does not follow it - the audit, and the first step of putting it right (T122).**
 The owner: "I am not convinced you follow the architecture I explain at all - quite possibly none of the files you
 write is written by the OP paradigm through functional objects ... inside it is a mishmash of PyTon and ASM rather
@@ -2360,7 +2383,7 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.85):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.86):
       65. Base, open a table, press P: Base as a page in NET. (The answer does not yet take the typed statement: Ask says "nothing was kept".)
       64. Photon (or `sgpu photon`): press 6 - the same scene, the bar says `6 half on`, the fps goes up; 6 again: as it was. Every other switch works with it.
       63. Photon (or `sgpu photon`): the picture and the five switches as always. 6: rays by the cores. 7: by the chip - on the Y520 it should draw, and the fps on the bar says how fast. 8: kept. 9: veil. 0: the points again. q ends.

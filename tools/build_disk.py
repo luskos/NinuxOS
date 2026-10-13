@@ -434,7 +434,8 @@ def put(img, tables, e, data):
 
 
 INSIDE = [('changelog', 'CHANGELOG.md'), ('todo', 'TODO.md'), ('directive', 'DIRECTIVE.md'),
-          ('protocols', 'docs/PROTOCOLS.md'), ('tests', 'docs/TESTS.md'), ('opisanie', 'docs/OPISANIE.md')]
+          ('protocols', 'docs/PROTOCOLS.md'), ('tests', 'docs/TESTS.md'), ('opisanie', 'docs/OPISANIE.md'),
+          ('paradigm', 'docs/PARADIGM.md')]
 
 
 def places(img, tables, changed):

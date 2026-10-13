@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.1.86** (12 October 2026)
+  - docs/PARADIGM.md: the paradigm as a written standard (P1) - functional objects, DATA as one raw block with `parts:`, values in memory, interfaces as pages of element objects. Interfacer and Studio read and run: what is there, what is not.
 - **v3.1.85** (12 October 2026)
   - The audit of the paradigm written down (T122): what was written as plain programs and copied libraries, not as functional objects with pages and sockets. A first trial of the right way: Base as a page of NET whose button calls the socket `ask` of the object base (key P in Base).
 - **v3.1.84** (12 October 2026)

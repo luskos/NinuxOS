@@ -1,0 +1,20 @@
+# q_v3_interfacer.txt - the owner's Interfacer and Studio as they are (icons: Interfacer 160 604, Studio 64 420)
+qemu -smp 2 -m 2G -cpu max
+waitlog [chain] the system started 90
+wait 6
+moveto 160 604
+click
+wait 8
+snap if_01_interfacer
+esc
+wait 3
+moveto 64 420
+click
+wait 8
+snap if_02_studio
+key f4
+wait 3
+snap if_03_studio_f4
+key f4
+wait 3
+snap if_04_studio_f4_twice
