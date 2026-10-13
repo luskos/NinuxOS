@@ -1,0 +1,5 @@
+# q_v3_show.txt - the image as it is, in a window, left open for two hours: to look at it by hand (Source is on the desk).
+#   python tools\qemu\qrun.py test\qemu\q_v3_show.txt --show
+qemu -smp 2 -m 2G -cpu max
+waitlog [chain] the system started 300
+wait 7200

@@ -1893,8 +1893,11 @@ e987f4e5	kernel/suits/Words.kasm	1	yes	\n  sendings the phone took:
 d1993902	kernel/suits/Words.kasm	1	yes	\nIt could NOT be kept: the cabinet did not take the object `report` - it answered 
 cdf6c6ee	kernel/suits/Words.kasm	1	yes	\nIt is kept as the object `report` (view report). On the stick the system started from, tools/report.py\ntakes it out on the other machine.\n
 af2a8874	kernel/suits/Words.kasm	1	yes	    of that its cores:               
+d30fefae	kernel/suits/Words.kasm	1	yes	  (NinuxOS runs from this one: it cannot be formatted)
 bec64e4b	kernel/suits/Words.kasm	1	yes	  - NOT written (the stick or this disk did not give or take it)\n
 6526a323	kernel/suits/Words.kasm	1	yes	  - NOT written: objects of this disk's cabinet lie where it goes\n
+1f9fb918	kernel/suits/Words.kasm	1	yes	  - NOT written: that disk is too small for it\n
+02ffcd75	kernel/suits/Words.kasm	1	yes	  - not on the disk this system runs from\n
 5e87e271	kernel/suits/Words.kasm	1	yes	  - not on the stick\n
 a0fe2b73	kernel/suits/Words.kasm	1	yes	  - written\n
 ec8693a4	kernel/suits/Words.kasm	1	yes	  16 KB (fits the first cache): 
@@ -1923,8 +1926,8 @@ b813b6b3	kernel/suits/Words.kasm	1	yes	  the last thing the phone answered:
 432ed8b5	kernel/suits/Words.kasm	1	yes	  the processor, counted by itself:  
 f98ba109	kernel/suits/Words.kasm	1	yes	  the screen, the disks and the board, taken as 12 W - an estimate, not measured: 
 25e231a2	kernel/suits/Words.kasm	1	yes	  the start for UEFI machines
-162506f2	kernel/suits/Words.kasm	1	yes	  the texts of the project
-737ac9b6	kernel/suits/Words.kasm	1	yes	  the whole container of the source 
+162506f2	kernel/suits/Words.kasm	2	yes	  the texts of the project
+737ac9b6	kernel/suits/Words.kasm	2	yes	  the whole container of the source 
 8b29ffc9	kernel/suits/Words.kasm	1	yes	  the whole machine, about: 
 240285e3	kernel/suits/Words.kasm	1	yes	  this system does not begin at the first sector of its disk: it lives in a part of it,\n  and the whole disk is not taken. Nothing more was written.\n
 97032bb4	kernel/suits/Words.kasm	1	yes	  what the code left in the nests: sums 
@@ -1954,6 +1957,7 @@ ea2384af	kernel/suits/Words.kasm	1	yes	 million ticks a second\n
 14e531e3	kernel/suits/Words.kasm	1	yes	 stretches by the signed map.\n
 ee37387d	kernel/suits/Words.kasm	1	yes	 tables whole by their sums
 bf5c725a	kernel/suits/Words.kasm	1	yes	 the disk did not give all of it: NOT checked.\n
+e5d32763	kernel/suits/Words.kasm	1	yes	 the disk refused a writing: it may be only partly empty.\n
 1a190b18	kernel/suits/Words.kasm	1	yes	 this processor has none\n
 966ee9ed	kernel/suits/Words.kasm	1	yes	 times (watched, not acted on).\n
 e059135a	kernel/suits/Words.kasm	1	yes	 times since the start (about once a second).\nThe key the system is signed with: as it was. The processor's table of segments: found changed 
@@ -1986,6 +1990,8 @@ bf714ed2	kernel/suits/Words.kasm	1	yes	CHANGED\n
 41418003	kernel/suits/Words.kasm	1	yes	NINUX-AUTOTEST-REPORT\n
 4039a023	kernel/suits/Words.kasm	1	yes	New kinds of elements, on rows of 1 MB:\n  fractions, c = a * b + a:   one at a time 
 4950f199	kernel/suits/Words.kasm	1	yes	Not yet: these kinds as elements of a circuit that is made into code; a matrix times a matrix.\n
+11dcf183	kernel/suits/Words.kasm	1	yes	Noughts over the places of a NinuxOS (80 MB, the head of a container, 33 MB at the end) 
+e2605956	kernel/suits/Words.kasm	1	yes	Now:  install N ERASE  - the system itself. Then switch off, take the stick out, start from that disk.\n
 e8fccdc0	kernel/suits/Words.kasm	1	yes	Programs that run, by the turns they have had (none listed: none runs):\n
 8f3503c6	kernel/suits/Words.kasm	1	yes	QUIET: a reach into floor 0 or the cellar puts the machine out, saying nothing. `floors loud` says again.\n`floors test` reaches into the cellar.\n
 bb1c3ff5	kernel/suits/Words.kasm	1	yes	Reached into from above: 
@@ -1996,6 +2002,7 @@ f59a85c5	kernel/suits/Words.kasm	1	yes	Source:
 0400d599	kernel/suits/Words.kasm	1	yes	The floors are not made. `floors on` makes them (the cellar and floor 0: 6 MB at the top of the memory under 4 GB);\nthen start the desk and the programs, and `floors` says whether anything reached into them.\n
 7029840d	kernel/suits/Words.kasm	1	yes	The next start sets every stretch against the map of the disk.\n
 7c757ac6	kernel/suits/Words.kasm	1	yes	The rest of the disk - what on the stick is no object:\n
+bc4898f5	kernel/suits/Words.kasm	1	yes	To format:  maint, then  format N GO   (N = the disk number above)\nEVERYTHING NinuxOS keeps on that disk is lost: the system, the cabinet with all that was made,\nthe database, the backups. Other partitions of that disk are overwritten where NinuxOS lies\n(its first 80 MB, 1 GiB in, its last 33 MB). Then:  install N ERASE  writes the system.\n
 2e35d852	kernel/suits/Words.kasm	1	yes	Turned on for this run, on the first core: WP, and UMIP if this processor has it.\n
 7adc0716	kernel/suits/Words.kasm	1	yes	Vatman on this machine - each way worked for one second, on one core.\nA circuit, the full adder of five gates (inputs 12, 10 and 0):\n
 7f82526f	kernel/suits/Words.kasm	1	log	[base] CHANGED\n
@@ -2013,6 +2020,11 @@ ee151a2c	kernel/suits/Words.kasm	1	yes	chips ring
 a7b19d21	kernel/suits/Words.kasm	1	yes	chips time
 31f27112	kernel/suits/Words.kasm	1	yes	chips xor
 23126d39	kernel/suits/Words.kasm	1	yes	data:what the words of the system said, gathered by autotest
+d7845745	kernel/suits/Words.kasm	1	yes	format: a disk made empty for a new NinuxOS. The disks:\n
+a11f00b3	kernel/suits/Words.kasm	1	yes	format: no SATA, NVMe or IDE disk that can be written was found.\n
+8c9cbbf9	kernel/suits/Words.kasm	1	yes	format: that NVMe SSD is not set to 512-byte sectors yet. `install N ERASE` sets it and\nwrites the system; format it after that if it is still wanted.\n
+8887d763	kernel/suits/Words.kasm	1	yes	format: that disk is smaller than 113 MB.\n
+caae66c5	kernel/suits/Words.kasm	1	yes	format: that is the disk NinuxOS is running from. Start from the stick to format it.\n
 23c89ef8	kernel/suits/Words.kasm	1	yes	no memory for three such rows\n
 1bf4eabf	kernel/suits/Words.kasm	1	yes	not read\n
 83246fbf	kernel/suits/Words.kasm	1	yes	shapes: no memory for the picture.\n

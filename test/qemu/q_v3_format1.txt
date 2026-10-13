@@ -1,0 +1,28 @@
+# q_v3_format1.txt - v3.2.02: `format`. The system runs from build/work/stick.img (today's stick, as an IDE disk);
+# a second disk on SATA - build/work/target.img: the disk.img of v3.1.96 made 1.5 GB, with marks written at 70 MB,
+# at 1 GiB and 20 MB before its end - is formatted and installed on. Run with --img build/work/stick.img; then
+# q_v3_source2.txt and q_v3_source0.txt with --img build/work/target.img: the start whole, Source on the desk.
+# The administrator's password typed here is this test machine's own, chosen at this very moment.
+qemu -smp 2 -m 2G -cpu max -device ahci,id=ahci -drive if=none,id=target,format=raw,file=build/work/target.img -device ide-hd,drive=target,bus=ahci.0
+waitlog [source] the container 600
+esc
+wait 3
+type cls
+type format
+wait 3
+snap f1_list
+type format 0 GO
+wait 3
+type maint
+wait 3
+type qemutest
+wait 3
+type qemutest
+wait 3
+type cls
+type format 0 GO
+wait 150
+snap f2_formatted
+type install 0 ERASE
+wait 60
+snap f3_installed

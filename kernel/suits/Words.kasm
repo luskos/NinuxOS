@@ -9,6 +9,7 @@
 ;       entry 5   `autotest` - the words of the system one after another, what they say kept in `report` (T116)
 ;       entry 3   `shapes` - three spheres joined smoothly, drawn by rays (T97)
 ;       entry 2   `vatman` - a circuit checked, driven, made into code; rows of memory (T93, T96)
+;       entry 10  `format` - a disk made empty for a new NinuxOS, the texts and the container laid on it (v3.2.02)
 ;       entry 9   `update GO` takes the whole disk: the stretches of the stick that are no objects (v3.1.99; called by k_tools)
 ;       entry 8   the texts of the project in the build and the whole container of the stick, checked at every start (v3.1.96, v3.1.97; no word: the kernel calls it)
 ; The build makes the object k_words, puts the code in and signs it.
@@ -34,6 +35,7 @@ dq entry_06
 dq entry_07
 dq entry_08
 dq entry_09
+dq entry_10
 [bits 64]
 
 ; ---- v3.1.06: `work` - how much work was done and how much current it took (T94) -------------------
@@ -2745,10 +2747,13 @@ map_sum:
         jz short map_wrong
         cmp r13,0x800000
         jae short map_wrong
+        test r15,r15
+        setz [rel src_boot]             ; sector 0: the boot sector
         add r15,[rel table_sector]
         sub r15,481
         mov byte [rel src_dots],0
         call src_sum
+        mov byte [rel src_boot],0
         test eax,eax
         jz short map_wrong
         call src_is
@@ -2834,7 +2839,7 @@ src_sum:
         mov r14,r13                     ; the sectors still to read
 src_next:
         test r14,r14
-        jz short src_end
+        jz near src_end
         mov rdx,r14
         cmp rdx,0x80
         jbe short src_few
@@ -2847,7 +2852,11 @@ src_few:
         call disk_io
         pop rdx
         test eax,eax
-        jz short src_sum_out
+        jz near src_sum_out
+        cmp byte [rel src_boot],0       ; the boot sector: where the system lies on its disk (0x1AC, 8 bytes) is
+        je short src_plain              ; filled in by install - it is no part of the sum
+        mov qword [rbx+0x1ac],0
+src_plain:
         add r15,rdx
         sub r14,rdx
         shl rdx,3                       ; eight blocks of 64 bytes a sector
@@ -2869,7 +2878,7 @@ src_block:
         jae short src_next
         lea rdi,[rel src_says_dot]
         call api_print
-        jmp short src_next
+        jmp near src_next
 src_end:
         mov rdi,rbx                     ; the last block: 0x80, noughts, how many bits there were
         xor eax,eax
@@ -3031,6 +3040,8 @@ src_want:
         dq 0, 0, 0, 0
 src_dots:
         db 0
+src_boot:
+        db 0
 map_name:
         db 'diskmap', 0
 map_word:
@@ -3134,9 +3145,21 @@ take_whole:
         jz short take_boot_no
         cmp word [rbx+510],0xaa55
         jne short take_boot_no
-        mov r13d,1
-        mov byte [rel src_dots],0
-        call take_copy
+        xor edi,edi                     ; v3.2.02: where this system lies on its disk (0x1AC, 8 bytes: filled in by
+        lea rsi,[rbx+0x4000]            ; install) stays as this disk has it
+        mov edx,1
+        xor ecx,ecx
+        call disk_io
+        test eax,eax
+        jz short take_boot_bad
+        mov rax,[rbx+0x4000+0x1ac]
+        mov [rbx+0x1ac],rax
+        xor edi,edi
+        mov rsi,rbx
+        mov edx,1
+        mov ecx,1
+        call disk_io
+take_boot_bad:
         call take_say
         jmp short take_uefi
 take_boot_no:
@@ -3520,3 +3543,329 @@ base_log_whole:
         db '[base] whole', 10, 0
 base_log_changed:
         db '[base] CHANGED', 10, 0
+
+; ---- v3.2.02: `format` - a disk made empty for a new NinuxOS ------------------------------------------
+; The owner (14 October 2026): "add a command format - at least, if it has to be, I can format the old disk."
+; `update` only brings and replaces; a disk that carries an old system, old objects, an old backup at its end,
+; cannot be made new by it. `format` alone names the disks; `format N GO` (maintenance mode; never the disk the
+; system runs from) writes noughts over the places a NinuxOS uses on disk N - its first 80 MB (boot sector,
+; kernel, cabinet, UEFI start, silent backup, database, texts), the head of a container 1 GiB in, the backup of
+; an earlier system in the last 33 MB - and then lays the texts of the project and the whole container of the
+; disk the system runs from where they belong on disk N. `install N ERASE` then writes the system itself, and
+; the disk starts whole. It writes with the kernel's own install_write (SATA, NVMe, IDE).
+FMT_HEAD equ 0x28000                    ; 80 MB of sectors
+FMT_TAIL equ 0x10800                    ; 33 MB of sectors
+entry_10:                               ; r12 = what follows the word
+        add rsp,0x8
+        call install_disks_count
+        test eax,eax
+        jnz short fmt_some
+        lea rdi,[rel fmt_says_nodisk]
+        call api_print
+        jmp near L_0b044
+fmt_some:
+        cmp byte [r12],0x0
+        je near fmt_list
+        movzx r14d,byte [r12]
+        sub r14d,'0'
+        call install_disks_count
+        cmp r14,rax
+        jae near fmt_list
+        cmp byte [r12+1],' '
+        jne near fmt_list
+        cmp word [r12+2],'GO'
+        jne near fmt_list
+        cmp byte [r12+4],0x0
+        jne near fmt_list
+        call maint_check
+        test eax,eax
+        jz near fmt_out
+        mov rdi,r14
+        call install_is_boot_disk
+        test eax,eax
+        jz short fmt_other
+        lea rdi,[rel fmt_says_boot]
+        call api_print
+        jmp near fmt_out
+fmt_other:
+        mov rdi,r14
+        call install_disk_kind
+        cmp eax,0x1
+        jne short fmt_ready
+        cmp byte [rel d_65682],0x1
+        je short fmt_ready
+        lea rdi,[rel fmt_says_nvme]
+        call api_print
+        jmp near fmt_out
+fmt_ready:
+        mov rdi,r14
+        call install_disk_sectors
+        mov [rel fmt_sectors],rax
+        cmp rax,FMT_HEAD + FMT_TAIL
+        jae short fmt_big
+        lea rdi,[rel fmt_says_small]
+        call api_print
+        jmp near fmt_out
+fmt_big:
+        mov rax,[rel src_room]
+        test rax,rax
+        jnz short fmt_room
+        mov edi,0x10000
+        call api_memory
+        test rax,rax
+        jz near fmt_out
+        mov [rel src_room],rax
+fmt_room:
+        mov rbx,rax
+        mov rdi,rbx
+        xor eax,eax
+        mov ecx,0x2000
+        rep stosq
+        lea rdi,[rel fmt_says_head]
+        call api_print
+        xor r15d,r15d
+        mov r13d,FMT_HEAD
+        call fmt_zero
+        test eax,eax
+        jz near fmt_failed
+        mov rax,[rel fmt_sectors]
+        cmp rax,SRC_AT + 0x80
+        jbe short fmt_tail
+        mov r15d,SRC_AT
+        mov r13d,0x80
+        call fmt_zero
+        test eax,eax
+        jz near fmt_failed
+fmt_tail:
+        mov r15,[rel fmt_sectors]
+        sub r15,FMT_TAIL
+        mov r13d,FMT_TAIL
+        call fmt_zero
+        test eax,eax
+        jz near fmt_failed
+        call install_flush
+        lea rdi,[rel fmt_says_empty]
+        call api_print
+        lea rdi,[rel fmt_says_texts]    ; the texts of the project of this system's own disk, to the same place there
+        call api_print
+        mov r12d,SRC_IN
+        mov byte [rel src_dots],0
+        call fmt_box
+        lea rdi,[rel fmt_says_source]
+        call api_print
+        mov r12d,SRC_AT
+        mov byte [rel src_dots],1
+        call fmt_box
+        call install_flush
+        lea rdi,[rel fmt_says_next]
+        call api_print
+        jmp short fmt_out
+fmt_failed:
+        mov dword [rel d_11850],0xff8fb8
+        lea rdi,[rel fmt_says_failed]
+        call api_print
+        mov dword [rel d_11850],0xececf5
+fmt_out:
+        jmp near L_0b044
+
+fmt_list:                               ; the disks named, and what the word does
+        lea rdi,[rel fmt_says_list]
+        call api_print
+        xor r14d,r14d
+fmt_list_next:
+        call install_disks_count
+        cmp r14,rax
+        jae near fmt_list_end
+        lea rdi,[rel fmt_says_disk]
+        call api_print
+        mov rdi,r14
+        call print_number
+        lea rdi,[rel fmt_says_two]
+        call api_print
+        mov rdi,r14
+        call install_disks_say
+        call api_print
+        lea rdi,[rel fmt_says_two]
+        call api_print
+        mov rdi,r14
+        call install_disk_sectors
+        mov rdi,rax
+        shr rdi,11
+        call print_number
+        lea rdi,[rel fmt_says_mb]
+        call api_print
+        mov rdi,r14
+        call install_is_boot_disk
+        test eax,eax
+        jz short fmt_list_line
+        lea rdi,[rel fmt_says_runs]
+        call api_print
+fmt_list_line:
+        lea rdi,[rel src_says_s + 4]    ; (a new line)
+        call api_print
+        inc r14
+        jmp near fmt_list_next
+fmt_list_end:
+        lea rdi,[rel fmt_says_how]
+        call api_print
+        jmp near L_0b044
+
+; r14 = the disk, r15 = the first sector, r13 = how many, rbx = 64 KB of noughts: written. eax = 1; 0: the disk refused
+fmt_zero:
+        test r13,r13
+        jz short fmt_zero_done
+        mov r9,r13
+        cmp r9,0x80
+        jbe short fmt_zero_few
+        mov r9d,0x80
+fmt_zero_few:
+        mov rsi,rbx
+        push r9
+        push r13
+        push r14
+        push r15
+        call install_write
+        pop r15
+        pop r14
+        pop r13
+        pop r9
+        test eax,eax
+        jz short fmt_zero_out
+        add r15,r9
+        sub r13,r9
+        test r15d,0x3fff                ; a dot every 8 MB
+        jnz short fmt_zero
+        lea rdi,[rel src_says_dot]
+        call api_print
+        jmp short fmt_zero
+fmt_zero_done:
+        mov eax,1
+fmt_zero_out:
+        retq
+
+; r12 = where a container of the source lies (the same on the disk the system runs from and on disk r14):
+; read from this system's disk, written there; said
+fmt_box:
+        mov rdi,[rel table_sector]
+        lea rdi,[rdi+r12-481]
+        mov [rel fmt_from],rdi
+        mov rsi,rbx
+        mov edx,1
+        xor ecx,ecx
+        call disk_io
+        test eax,eax
+        jz near fmt_box_no
+        mov rax,'NINUXSRC'
+        cmp [rbx],rax
+        jne near fmt_box_no
+        cmp word [rbx+8],'3'
+        jne near fmt_box_no
+        mov r13,[rbx+16]
+        test r13d,0x1ff
+        jnz near fmt_box_no
+        shr r13,9
+        cmp r13,0x800000
+        jae near fmt_box_no
+        inc r13                         ; its header too
+        lea rax,[r12+r13]
+        cmp rax,[rel fmt_sectors]
+        ja near fmt_box_small
+        mov r15,r12
+fmt_box_more:
+        test r13,r13
+        jz short fmt_box_done
+        mov r9,r13
+        cmp r9,0x80
+        jbe short fmt_box_few
+        mov r9d,0x80
+fmt_box_few:
+        mov rdi,[rel fmt_from]
+        mov rsi,rbx
+        mov rdx,r9
+        xor ecx,ecx
+        push r9
+        call disk_io
+        pop r9
+        test eax,eax
+        jz short fmt_box_bad
+        mov rsi,rbx
+        push r9
+        push r13
+        push r14
+        push r15
+        call install_write
+        pop r15
+        pop r14
+        pop r13
+        pop r9
+        test eax,eax
+        jz short fmt_box_bad
+        add [rel fmt_from],r9
+        add r15,r9
+        sub r13,r9
+        cmp byte [rel src_dots],0
+        je short fmt_box_more
+        test r13d,0xffff
+        jnz short fmt_box_more
+        lea rdi,[rel src_says_dot]
+        call api_print
+        jmp short fmt_box_more
+fmt_box_done:
+        lea rdi,[rel take_says_written]
+        jmp near api_print
+fmt_box_bad:
+        mov dword [rel d_11850],0xff8fb8
+        lea rdi,[rel take_says_not]
+        call api_print
+        mov dword [rel d_11850],0xececf5
+        retq
+fmt_box_small:
+        lea rdi,[rel fmt_says_noroom]
+        jmp near api_print
+fmt_box_no:
+        lea rdi,[rel fmt_says_nobox]
+        jmp near api_print
+fmt_sectors:
+        dq 0
+fmt_from:
+        dq 0
+fmt_says_nodisk:
+        db 'format: no SATA, NVMe or IDE disk that can be written was found.', 10, 0
+fmt_says_list:
+        db 'format: a disk made empty for a new NinuxOS. The disks:', 10, 0
+fmt_says_disk:
+        db '  disk ', 0
+fmt_says_two:
+        db '  ', 0
+fmt_says_mb:
+        db ' MB', 0
+fmt_says_runs:
+        db '  (NinuxOS runs from this one: it cannot be formatted)', 0
+fmt_says_how:
+        db 'To format:  maint, then  format N GO   (N = the disk number above)', 10
+        db 'EVERYTHING NinuxOS keeps on that disk is lost: the system, the cabinet with all that was made,', 10
+        db 'the database, the backups. Other partitions of that disk are overwritten where NinuxOS lies', 10
+        db '(its first 80 MB, 1 GiB in, its last 33 MB). Then:  install N ERASE  writes the system.', 10, 0
+fmt_says_boot:
+        db 'format: that is the disk NinuxOS is running from. Start from the stick to format it.', 10, 0
+fmt_says_nvme:
+        db 'format: that NVMe SSD is not set to 512-byte sectors yet. `install N ERASE` sets it and', 10
+        db 'writes the system; format it after that if it is still wanted.', 10, 0
+fmt_says_small:
+        db 'format: that disk is smaller than 113 MB.', 10, 0
+fmt_says_head:
+        db 'Noughts over the places of a NinuxOS (80 MB, the head of a container, 33 MB at the end) ', 0
+fmt_says_empty:
+        db ' empty.', 10, 0
+fmt_says_texts:
+        db '  the texts of the project', 0
+fmt_says_source:
+        db '  the whole container of the source ', 0
+fmt_says_nobox:
+        db '  - not on the disk this system runs from', 10, 0
+fmt_says_noroom:
+        db '  - NOT written: that disk is too small for it', 10, 0
+fmt_says_failed:
+        db ' the disk refused a writing: it may be only partly empty.', 10, 0
+fmt_says_next:
+        db 'Now:  install N ERASE  - the system itself. Then switch off, take the stick out, start from that disk.', 10, 0

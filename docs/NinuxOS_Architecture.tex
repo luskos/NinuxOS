@@ -1,4 +1,4 @@
-% NinuxOS_Architecture.tex - the system and the files of the project, as of v3.2.01.
+% NinuxOS_Architecture.tex - the system and the files of the project, as of v3.2.02.
 % Written anew on 10 October 2026 from the running system and its disk image; the old
 % document was lost with the disk.   pdflatex NinuxOS_Architecture.tex  (twice, for the contents)
 \documentclass[11pt,a4paper]{article}
@@ -16,7 +16,7 @@
 \setlist{itemsep=2pt,topsep=4pt}
 
 \title{NinuxOS\\[4pt]\large Architecture of the system and of the project\\[2pt]
-\normalsize project version 3.2.01 \quad (the system on the disk: the v2.9.59 kernel)}
+\normalsize project version 3.2.02 \quad (the system on the disk: the v2.9.59 kernel)}
 \author{}
 \date{10 October 2026}
 
@@ -756,6 +756,14 @@ is. The stretches: \texttt{boot} 0, \texttt{kernel} 1, \texttt{table} 481, \text
 the whole container are read from the stick (\texttt{usb\_disk\_io}), written to the same sectors of the disk
 (\texttt{disk\_io}), read back and compared. Only a system that begins at the first sector of its disk does so.
 A disk installed before v3.1.99 wants \cmd{update GO} twice, with a restart between.
+
+\paragraph{\cmd{format} (v3.2.02).} Entry 10 of \texttt{k\_words}. \cmd{format} names the disks;
+\cmd{format N GO} (maintenance mode, never the disk the system runs from) writes noughts over the first 80 MB of
+disk N, the head of a container 1 GiB in and its last 33 MB, then copies the texts and the whole container of the
+running system's disk onto it (\texttt{install\_write}). \cmd{install N ERASE} writes the system. The 8 bytes at
+\texttt{0x1AC} of the boot sector (where the system lies on its disk) are no part of the map's sum.
+\file{tools/dump\_source.py} writes every text of the project into one file,
+\file{build/source/NinuxOS\_source.txt}.
 
 \paragraph{The sums of the database (v3.2.01).} A line of the list of the database's place is
 \texttt{name start room sectors sum}; the sum is $s \leftarrow 31 s + \mathit{letter}$ over the letters of the

@@ -207,6 +207,11 @@ shell_more:                             ; rbx = the word, r12 = what follows it
         call same_word_any_case
         test eax,eax
         jnz near chips_command
+        lea rsi,[rel format_word]       ; v3.2.02: a disk made empty for a new NinuxOS
+        mov rdi,rbx
+        call same_word_any_case
+        test eax,eax
+        jnz near format_command
         lea rsi,[rel tether_word]       ; v3.1.51 (T21, the first step: a phone's network over USB)
         mov rdi,rbx
         call same_word_any_case
@@ -2336,6 +2341,20 @@ switches_command_no:
         jmp near L_0b044
 switches_word:
         db 'switches', 0
+
+; ---- v3.2.02: `format` - a disk made empty for a new NinuxOS -------------------------------------------
+; The word itself is in the suit k_words (entry 10); here the suit is put on.
+format_command:
+        mov edi,0x6
+        call suit_load
+        test eax,eax
+        jz short format_command_no
+        jmp qword near [abs 0x8e070]
+format_command_no:
+        add rsp,0x8
+        jmp near L_0b044
+format_word:
+        db 'format', 0
 
 ; ---- v3.1.51: `tether` - is a phone that shares its network on the USB bus, and how (the first step) ----
 ; The word itself is in the suit k_words (entry 7); here the suit is put on.

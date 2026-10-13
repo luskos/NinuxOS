@@ -957,7 +957,9 @@ def disk_map(img, texts, version, uefi):
     text = '# NXMAP1 - the map of the disk of NinuxOS v%s: who has which stretch. Sectors of 512 bytes, counted from the\n' % version
     text += '# start of the system. A sum is the SHA-256 of the stretch as the build left it; dashes: the stretch changes.\n'
     text += '# name   first      sectors    sum                                                              what it is\n'
-    text += line('boot', 0, 1, 'the boot sector and the table of partitions', img[:SECTOR])
+    # (the boot sector's 8 bytes at 0x1AC say where the system lies on its disk: install fills them in, so they
+    # are no part of the sum - the kernel takes them for noughts too)
+    text += line('boot', 0, 1, 'the boot sector and the table of partitions', img[:0x1AC] + bytes(8) + img[0x1B4:SECTOR])
     text += line('kernel', 1, KERNEL_SECTORS, 'the kernel: its core and its extension', img[SECTOR:SECTOR + KERNEL_ROOM])
     text += line('table', TABLE_AT // SECTOR, 8, 'the table of the cabinet, kept twice')
     text += line('cabinet', TABLE_AT // SECTOR + 8, EFI_AT - TABLE_AT // SECTOR - 8, 'the objects of the cabinet: each by the lists of the Sentinel')
@@ -1254,6 +1256,11 @@ def main():
         source_container.pack()
     except Exception as e:
         print('build: the source container was not made (%s)' % e)
+    try:                                    # v3.2.02 (the owner): the whole source in ONE text file, on the PC
+        import dump_source
+        dump_source.dump()
+    except Exception as e:
+        print('build: the one-file dump of the source was not made (%s)' % e)
     print('build: boot sector %d bytes, kernel %d bytes, %d objects' % (len(boot), len(kernel), count))
     print('build: %s  %d bytes  SHA-256 %s' % (a.out, len(img), hashlib.sha256(img).hexdigest()))
     if not changed:

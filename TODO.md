@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.2.01 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.2.02 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -796,6 +796,32 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.2.02** **The word `format`; the whole source in one text file (the owner, 14 October 2026: "add a command format - something cannot make the update; at least, if it has to be, I format the old disk" and "the simplest: one text file that is a dump of all the files of the operating system and their code and where they would lie in the project ... in one single file").**
+**`format`** (k_words entry 10; the word and the suit put on in kernel/New.kasm): alone it names the disks - number,
+name, size, which one the system runs from - and says what it does. `format N GO`, in maintenance mode and never
+on the disk the system runs from, writes noughts over the places a NinuxOS uses on disk N - its first 80 MB (boot
+sector, kernel, cabinet, UEFI start, silent backup, database, texts), the head of a container 1 GiB in, the last
+33 MB (where `update` keeps the backup of an earlier system) - and then lays the texts of the project and the whole
+container of the disk the system runs from on disk N where they belong. `install N ERASE` (the word the system
+always had) then writes the system itself. It writes with the kernel's own `install_write` (SATA, NVMe, IDE); an
+NVMe disk not yet set to 512-byte sectors is refused with a line that says `install N ERASE` sets it. *Seen in QEMU*
+(q_v3_format1.txt: the system from today's stick, a second SATA disk of 1.5 GB holding the image of v3.1.96 and
+marks written at 70 MB, 1 GiB and near its end): `format` lists the two disks; `format 0 GO` - "empty", the texts
+written, the container written; `install 0 ERASE` - done; that disk started alone: the Sentinel all genuine, the
+map whole, the texts whole, the container whole; the marks are gone. **Not tried on a real disk** - on the Y520 it
+is the owner's to try, and it erases: `format` alone first, to see which number is which disk.
+**Two things mended on the way**: the boot sector's 8 bytes at 0x1AC (where the system lies on its disk: filled in
+by `install`) are no part of the sum the map of the disk keeps for `boot` - else every installed disk would be
+called CHANGED; and `update GO`, bringing the boot sector from the stick, leaves those 8 bytes as the disk has them.
+**The one-file dump**: `python tools/dump_source.py` writes `build/source/NinuxOS_source.txt` - every text file of
+the project one after another (561 files, 386516 lines, 11.6 MB), each under a bar and a line `FILE: where it lies
+in the project`; at the top a list of all the files with the line of the dump each begins at. The build makes it
+anew every time. It is the source in the clear: it stays on the PC (build/source/ is neither in git nor on a
+stick). **The owner's report**: on the Y520 he does not see Source on the desk and `update` cannot be made - not
+found yet; it wants what the first line of the start says there and what `update GO` answers. **His question**
+(the kernel in "base 1" instead of base 2, to make it smaller): answered - no; one mark or none IS base 2, and
+base 1 writes the number N with N marks; what can make the kernel smaller on the disk is packing it, opened by the
+loader at the start.
 - [ ] **v3.2.01** **Every table of the database has a sum, checked at every start (the owner: "everything that takes room will have a checksum, and at loading everything is checked").**
 The place of the database was one of the two stretches of the map of the disk that change and had no sum. *Now*
 the line of a table in the place's list (pyton/basedisk.py) is `name start room sectors sum`: the sum is reckoned
@@ -2732,7 +2758,8 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.01):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.02):
+      78. *`format` (v3.2.02)* - from the stick: `format` (which number is which disk), `maint`, `format N GO`, `install N ERASE`, switch off, start from that disk. It ERASES that disk.
       77. *The database's sums (v3.2.01)*: after a table was saved in Base, the start says `Database: N tables whole by their sums.` Tables of before say `of before v3.2.01` until they are saved again.
       76. *Closed (v3.2.00)*: `view calc/source`, `view todo` - "no object"; the same texts in Source (the desk), with the passphrase.
       75. *The whole disk (v3.1.99)* - on a disk that may be written over: start from the disk, plug the new stick, `usb on`, `maint`, `update GO`, `restart`; again `usb on`, `maint`, `update GO` - now it says `The rest of the disk` and four lines `- written`; `restart`: `Map of the disk: boot kernel uefi texts - whole`, both `Source:` lines whole. And: save a small text in Npad, restart, open it again - it must be there (the fault of sector 485).

@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.2.02** (13 October 2026)
+  - The word `format` (a disk made empty for a new NinuxOS, the texts and the container laid on it; then `install N ERASE`); `tools/dump_source.py`: the whole source in one text file, build/source/NinuxOS_source.txt.
 - **v3.2.01** (13 October 2026)
   - Every table of the database carries a sum in the list of its place; `base_check` (k_words entry 8) reckons them at every start, `bd_load` when a table is read (`bd_bad`).
 - **v3.2.00** (13 October 2026)

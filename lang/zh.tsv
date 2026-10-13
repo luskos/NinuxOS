@@ -1893,8 +1893,11 @@ e987f4e5	\n  sendings the phone took:
 d1993902	\nIt could NOT be kept: the cabinet did not take the object `report` - it answered 	
 cdf6c6ee	\nIt is kept as the object `report` (view report). On the stick the system started from, tools/report.py\ntakes it out on the other machine.\n	
 af2a8874	    of that its cores:               	
+d30fefae	  (NinuxOS runs from this one: it cannot be formatted)	
 bec64e4b	  - NOT written (the stick or this disk did not give or take it)\n	
 6526a323	  - NOT written: objects of this disk's cabinet lie where it goes\n	
+1f9fb918	  - NOT written: that disk is too small for it\n	
+02ffcd75	  - not on the disk this system runs from\n	
 5e87e271	  - not on the stick\n	
 a0fe2b73	  - written\n	
 ec8693a4	  16 KB (fits the first cache): 	
@@ -1954,6 +1957,7 @@ ea2384af	 million ticks a second\n
 14e531e3	 stretches by the signed map.\n	
 ee37387d	 tables whole by their sums	
 bf5c725a	 the disk did not give all of it: NOT checked.\n	
+e5d32763	 the disk refused a writing: it may be only partly empty.\n	
 1a190b18	 this processor has none\n	
 966ee9ed	 times (watched, not acted on).\n	
 e059135a	 times since the start (about once a second).\nThe key the system is signed with: as it was. The processor's table of segments: found changed 	
@@ -1986,6 +1990,8 @@ bf714ed2	CHANGED\n
 41418003	NINUX-AUTOTEST-REPORT\n	
 4039a023	New kinds of elements, on rows of 1 MB:\n  fractions, c = a * b + a:   one at a time 	
 4950f199	Not yet: these kinds as elements of a circuit that is made into code; a matrix times a matrix.\n	
+11dcf183	Noughts over the places of a NinuxOS (80 MB, the head of a container, 33 MB at the end) 	
+e2605956	Now:  install N ERASE  - the system itself. Then switch off, take the stick out, start from that disk.\n	
 e8fccdc0	Programs that run, by the turns they have had (none listed: none runs):\n	
 8f3503c6	QUIET: a reach into floor 0 or the cellar puts the machine out, saying nothing. `floors loud` says again.\n`floors test` reaches into the cellar.\n	
 bb1c3ff5	Reached into from above: 	
@@ -1996,6 +2002,7 @@ f59a85c5	Source:
 0400d599	The floors are not made. `floors on` makes them (the cellar and floor 0: 6 MB at the top of the memory under 4 GB);\nthen start the desk and the programs, and `floors` says whether anything reached into them.\n	
 7029840d	The next start sets every stretch against the map of the disk.\n	
 7c757ac6	The rest of the disk - what on the stick is no object:\n	
+bc4898f5	To format:  maint, then  format N GO   (N = the disk number above)\nEVERYTHING NinuxOS keeps on that disk is lost: the system, the cabinet with all that was made,\nthe database, the backups. Other partitions of that disk are overwritten where NinuxOS lies\n(its first 80 MB, 1 GiB in, its last 33 MB). Then:  install N ERASE  writes the system.\n	
 2e35d852	Turned on for this run, on the first core: WP, and UMIP if this processor has it.\n	
 7adc0716	Vatman on this machine - each way worked for one second, on one core.\nA circuit, the full adder of five gates (inputs 12, 10 and 0):\n	
 7f82526f	[base] CHANGED\n	
@@ -2013,6 +2020,11 @@ ee151a2c	chips ring
 a7b19d21	chips time	
 31f27112	chips xor	
 23126d39	data:what the words of the system said, gathered by autotest	
+d7845745	format: a disk made empty for a new NinuxOS. The disks:\n	
+a11f00b3	format: no SATA, NVMe or IDE disk that can be written was found.\n	
+8c9cbbf9	format: that NVMe SSD is not set to 512-byte sectors yet. `install N ERASE` sets it and\nwrites the system; format it after that if it is still wanted.\n	
+8887d763	format: that disk is smaller than 113 MB.\n	
+caae66c5	format: that is the disk NinuxOS is running from. Start from the stick to format it.\n	
 23c89ef8	no memory for three such rows\n	
 1bf4eabf	not read\n	
 83246fbf	shapes: no memory for the picture.\n	
