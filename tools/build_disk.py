@@ -512,9 +512,39 @@ def project_drawer(img, tables, called=b'project'):
     sys.exit('build: the empty drawer `samples` is not as expected - a new drawer cannot be made from it')
 
 
+REMOVED = set()                         # the lines of the Sentinel's list that speak of objects the build took out
+
+
+def close_sources(img, tables, changed):
+    """v3.2.00 (the owner: "everything must be closed with the administrator's passphrase, the source code most
+    of all ... make sure it cannot easily be taken out if someone clones the stick"): no source lies in the
+    image in the clear. The source objects v2.9.59 came with (type:source - the texts of its programs) are taken
+    out of the tables and their sectors wiped; the same texts are among the texts of the project, locked, 64 MB
+    into the image, and the program Source shows them to the one who has the passphrase."""
+    names = []
+    for t in tables:
+        for e, n, lba, sectors, ident in list(t.entries(img)):
+            if type_at(img, lba) != 'source':
+                continue
+            img[lba * SECTOR:(lba + room(sectors)) * SECTOR] = bytes(room(sectors) * SECTOR)
+            img[e:e + 32] = bytes(32)
+            t.count -= 1
+            struct.pack_into('<H', img, t.at + (6 if t.magic == b'CABN' else 4), t.count)
+            REMOVED.add((n + '/source')[:15])
+            names.append(n)
+        # no gaps: the kernel reads as many lines of a table as its head counts, from the first on
+        lines = [bytes(img[t.at + 16 + 32 * i:t.at + 48 + 32 * i]) for i in range(TABLE_PLACES) if img[t.at + 16 + 32 * i]]
+        for i in range(TABLE_PLACES):
+            img[t.at + 16 + 32 * i:t.at + 48 + 32 * i] = lines[i] if i < len(lines) else bytes(32)
+    if names:
+        changed.append('closed: %d source objects taken out of the image and wiped (%s) - they are among the locked texts'
+                       % (len(names), ', '.join(sorted(names))))
+
+
 def project_inside(img, tables, drawer, changed, whole, clear=False):
-    """the project's own papers and sources as objects, so that the last build always carries them"""
-    for name, path in INSIDE:
+    """the project's own papers and sources as objects, so that the last build always carries them
+    (v3.2.00: only with --sources-clear; else they travel locked, among the texts of the project)"""
+    for name, path in (INSIDE if clear else []):
         text = open(os.path.join(ROOT, path), encoding='utf-8').read().replace('\r\n', '\n')
         obj = make_object(text.encode('cp1251', 'replace'),
                           ['type:text', 'name:' + name, 'label:' + name, 'kind:text',
@@ -533,7 +563,8 @@ def project_inside(img, tables, drawer, changed, whole, clear=False):
                            'data:PyTon program text', 'made:build_disk.py'], level=0)
         add_object(img, tables, obj, parts[1], drawer)
         sources += 1
-    said = 'the drawer project: %d texts (%s), %d program sources' % (len(INSIDE), ', '.join(n for n, p in INSIDE), sources)
+    said = ('the drawer project: %d texts (%s), %d program sources' % (len(INSIDE), ', '.join(n for n, p in INSIDE), sources)
+            if clear else 'the drawer project: no papers and no sources in the clear (they are among the locked texts)')
     if whole:
         import source_container
         source_container.pack()
@@ -827,6 +858,10 @@ def seal(img, base, tables, seed, old_public, added):
     count = struct.unpack_from('<I', body, 4)[0]
     # the objects the build added get lines of their own. The list grows, so its object grows:
     # it is given its new place first (a place in a drawer changes the drawer, which may be listed)
+    for t in tables:                        # (v3.2.00: where the list's line is NOW - lines of a table move when
+        for e, name, lba, sectors, ident in t.entries(img):     # objects are taken out of it)
+            if name == 'sentinel':
+                place = e
     listed = set(body[12 + 48 * i:28 + 48 * i].split(b'\0')[0] for i in range(count))
     more = [(n, e) for n, e in added if n.encode('latin-1') not in listed]
     old_object = bytes(base[sentinel:sentinel + object_size(base, sentinel)])
@@ -862,6 +897,7 @@ def seal(img, base, tables, seed, old_public, added):
 
     new = bytearray(body)
     fresh = kept = 0
+    gone = []
     for i in range(count):
         at = 12 + 48 * i
         name = body[at:at + 16].split(b'\0')[0]
@@ -874,12 +910,18 @@ def seal(img, base, tables, seed, old_public, added):
             # the list did not match this object before either (the page `donate` of v2.9.59):
             # the line is made true by the object's name
             h = now(name.decode('latin-1'))
+            if h is None and name.decode('latin-1') in REMOVED:
+                gone.append(i)                  # (v3.2.00: an object the build took out has no line any more)
+                continue
             if h is None:
                 h = old
                 kept += 1
         if h != old:
             fresh += 1
         new[at + 16:at + 48] = h
+    for i in reversed(gone):
+        del new[12 + 48 * i:60 + 48 * i]
+    count -= len(gone)
     for n, e in more:
         h = now(n)
         if h is None:
@@ -1173,6 +1215,8 @@ def main():
     if changed and not a.no_seal:
         # v3.1.98: the map of the disk. The UEFI start and the boot sector are made after the seal (the seal may
         # move an object); what they will be is made here on a copy, and looked at again when they are there
+        if not a.sources_clear:
+            close_sources(img, tables, changed)
         tmp = bytearray(img)
         if uefi:
             uefi_volume(nasm, tmp, all_tables(tmp), [])

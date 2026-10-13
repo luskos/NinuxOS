@@ -28,9 +28,12 @@ not written until the owner has changed the rule. The lines below are its short 
   NinuxOS uses PyTon. Everything written in PyTon goes through `pyton/py2asm.py` to assembly and
   becomes ASMO objects. No other language is added.
 - No file system: the cabinet, drawers, objects.
-- **The project travels inside the system**: the build puts CHANGELOG, TODO, DIRECTIVE and the
-  sources of what is written into the drawer `project` of every image. A new paper or program
-  of the project is added there too (tools/build_disk.py: INSIDE, apps/py2asm.txt).
+- **The project travels inside the system - locked** (the owner, 13 October 2026: "the files in text form, in
+  a program, backed up in the build itself ... everything closed with the administrator's passphrase, the source
+  code most of all"): the build puts every text of the project (the papers, the sources) into the image itself,
+  locked with the owner's passphrase (tools/source_container.py `pack --texts`), and the program Source reads
+  them. Nothing of it lies in the image in the clear. A new paper or program of the project is in it by being a
+  file git knows.
 - **Other languages are dialects** (c2asm, c++2asm, c#2asm, java2asm, js2asm: pyton/clike.py):
   the way of writing only, turned into PyTon and compiled by py2asm; plain code, never
   classes, interfaces, inheritance - object programming, not OOP. What a dialect does not

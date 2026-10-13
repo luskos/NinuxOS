@@ -1,4 +1,4 @@
-% NinuxOS_Architecture.tex - the system and the files of the project, as of v3.1.99.
+% NinuxOS_Architecture.tex - the system and the files of the project, as of v3.2.00.
 % Written anew on 10 October 2026 from the running system and its disk image; the old
 % document was lost with the disk.   pdflatex NinuxOS_Architecture.tex  (twice, for the contents)
 \documentclass[11pt,a4paper]{article}
@@ -16,7 +16,7 @@
 \setlist{itemsep=2pt,topsep=4pt}
 
 \title{NinuxOS\\[4pt]\large Architecture of the system and of the project\\[2pt]
-\normalsize project version 3.1.99 \quad (the system on the disk: the v2.9.59 kernel)}
+\normalsize project version 3.2.00 \quad (the system on the disk: the v2.9.59 kernel)}
 \author{}
 \date{10 October 2026}
 
@@ -756,6 +756,11 @@ is. The stretches: \texttt{boot} 0, \texttt{kernel} 1, \texttt{table} 481, \text
 the whole container are read from the stick (\texttt{usb\_disk\_io}), written to the same sectors of the disk
 (\texttt{disk\_io}), read back and compared. Only a system that begins at the first sector of its disk does so.
 A disk installed before v3.1.99 wants \cmd{update GO} twice, with a restart between.
+
+\paragraph{No source in the clear (v3.2.00).} \texttt{close\_sources} of \file{tools/build\_disk.py} takes the
+objects of type \texttt{source} out of the tables of the image, wipes their sectors and drops their lines from the
+Sentinel's list; the papers of the project are no longer put into the drawer \texttt{project}. They travel only
+among the locked texts. \texttt{--sources-clear} builds as before.
 
 \paragraph{Where the objects begin (v3.1.99).} The table of the cabinet is 4 sectors at 481 and its copy the 4
 behind it; the objects begin at 489 (\texttt{objects\_first\_new}). Until v3.1.98 the kernel said 485, and a new

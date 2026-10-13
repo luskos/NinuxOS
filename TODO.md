@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.1.99 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.2.00 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -796,6 +796,25 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.2.00** **No source lies in the image in the clear: what was readable on a cloned stick is taken out and wiped (the owner, 13 October 2026: "everything must be closed with the administrator's passphrase, at least while I develop the system, the source code most of all ... make sure it cannot easily be taken out if someone clones it").**
+*What a clone still showed after v3.1.95*: 22 source objects of the programs v2.9.59 came with (type:source - ask,
+asmoncraft, bags, calc, chronos, console, copycat, device, greet, interfacer, keys, mail, nest, notepad, paint,
+phone, projector, pynamp, search, widgets) and the seven papers of the project in the drawer `project` (changelog,
+todo, directive, protocols, tests, opisanie, paradigm). *Now* `tools/build_disk.py` (`close_sources`) takes the
+source objects out of the tables **and wipes their sectors**, drops their lines from the Sentinel's list, and no
+longer puts the papers in; all of it is among the locked texts 64 MB into the image, and the program Source shows
+it to the one who has the passphrase. `--sources-clear` builds an image as before. *Looked for in disk.img*: the
+first lines of calc, notepad, PARADIGM.md, DIRECTIVE.md, pyton/locked.py - none is found in the clear. *Seen in
+QEMU*: `Sentinel: 141 system objects checked - all genuine`, the map whole, the desk starts. DIRECTIVE.md says the
+new way. **What follows from it**: Studio and `build NAME` no longer find the texts of those twenty programs inside
+the system - they are read in Source, and changed on the PC. **What a clone still shows, said plainly**: the
+compiled programs (machine code, no text), the eight pages and four styles (HTML and CSS the system itself reads at
+every start), pictures, the kernel. To close those too the whole cabinet must lie hidden on the disk and be opened
+by a passphrase typed at the start, before the kernel reads its first object - a change in the core of the kernel
+(which cannot grow) and a decision of the owner's: every start would ask for the passphrase. Not made.
+**A disk updated by `update GO` keeps its old source objects**: `update` brings and replaces, it removes nothing -
+they are deleted by hand there (`maint`, `delete NAME/source`) or the disk is written anew. The silent backup of a
+disk or stick used before may hold old copies too.
 - [ ] **v3.1.99** **`update GO` takes the whole disk; and a fault of the kernel found on the way: small new objects were laid where the copy of the cabinet's table lies (the owner, 13 October 2026: "it will take the whole stick as it takes the RAM; updated, it takes the disk too - the whole disk").**
 *What `update GO` did*: the kernel and the objects of the stick, nothing else - so a disk updated from a stick had no
 texts of the project, no container, and the boot sector and UEFI start of whenever it was installed; the map of the
@@ -2696,7 +2715,8 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.99):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.00):
+      76. *Closed (v3.2.00)*: `view calc/source`, `view todo` - "no object"; the same texts in Source (the desk), with the passphrase.
       75. *The whole disk (v3.1.99)* - on a disk that may be written over: start from the disk, plug the new stick, `usb on`, `maint`, `update GO`, `restart`; again `usb on`, `maint`, `update GO` - now it says `The rest of the disk` and four lines `- written`; `restart`: `Map of the disk: boot kernel uefi texts - whole`, both `Source:` lines whole. And: save a small text in Npad, restart, open it again - it must be there (the fault of sector 485).
       74. *The map of the disk (v3.1.98)*: the start says `Map of the disk: boot kernel uefi texts - whole, 4 stretches by the signed map.` In the shell: `view diskmap` - the map itself.
       73. *The source in the build (v3.1.97)*: the start says two lines `Source: ...` (the texts in the build; the whole container of the stick). On the desk: **Source** (the padlock) - the line of build/key/archive.pass, Enter: the list of every text of the project; type a name, Enter: the file as text; Tab: its sum. Tab in the list: the whole container of the stick.
