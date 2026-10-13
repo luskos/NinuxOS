@@ -50,7 +50,8 @@ How to use this paper:
 
     - `name`: what the part is, by the rules of 2.5;
     - `kind`: how its bytes are read - `byte`, `number` (8 bytes), `fraction` (8 bytes), `text` (letters, ended by
-      a zero inside its length), `rgba` (4 bytes a dot; the size of the picture is the object's `size:WxH`), `raw`;
+      a zero inside its length), `rgba` (a picture: 4 bytes a dot - blue, green, red, how solid the dot is, 0 clear
+      to 255 solid - line after line; of the object's `size:WxH`, or of its own size said so: `rgba:28x28`), `raw`;
       a new kind is added here, never invented in an object;
     - `start`, `length`: in bytes from the start of DATA. A part that changes has a set length, so that the object
       does not change its size when its value does.
@@ -95,6 +96,23 @@ How to use this paper:
 5.6 **The function of an element is in a functional socket.** [owner] Whether that socket lies in the element
     itself or in the object the page belongs to, the element naming it: [open]
 5.7 **Functions are given to elements in Studio**, where the elements are loaded as the parts of a program. [owner]
+
+5.8 **The kinds of element and the parts each must have** (the typed theme; `tools/theme_glass.py`, TYPES):
+    [proposed]
+
+    | kind | parts, in this order | what they are |
+    |---|---|---|
+    | `button` | `state`, `up`, `down`, `off` | which picture is on (0 up, 1 down, 2 off); the three pictures |
+    | `field` | `state`, `value`, `plain`, `focus` | 0 plain, 1 has the keys; the text typed (128 letters, kept on leaving); two pictures |
+    | `tick` | `value`, `off`, `on` | 0 or 1, kept on leaving; two pictures |
+    | `switch` | `value`, `off`, `on` | the same |
+    | `slider` | `value`, `track`, `fill`, `knob` | 0 .. 1000, kept on leaving; the groove, the groove full, the knob (its own size) |
+    | `tab` | `value`, `off`, `on` | chosen or not; two pictures |
+    | `panel`, `bar`, `plate` | `face` | one picture |
+
+    A theme is a set of such objects under one name (`theme:glass`), an object of `type:theme` with its numbers
+    (colours, corners, heights) a line `name:value` each, and a style sheet `theme_NAME` for pages. A new theme
+    makes the same kinds with the same parts: a program written for one theme works with another.
 
 ## 6. Programs and functions
 

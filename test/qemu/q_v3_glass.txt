@@ -1,0 +1,12 @@
+# q_v3_glass.txt - v3.1.87: the theme glass lies in the cabinet - its numbers shown, an element looked into
+qemu -smp 2 -m 2G -cpu max
+waitlog [chain] the system started 90
+wait 6
+snap gl_01_desk
+esc
+wait 3
+type view glass
+wait 3
+type inspect gl_slider
+wait 3
+snap gl_02_shell

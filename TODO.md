@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.1.86 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.1.87 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -796,6 +796,30 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.1.87** **The system theme `glass`: the elements of an interface as objects, the first things written by the standard P1.**
+The owner (13 October 2026): "for a start make a system theme with elements, based on iOS 26 - so we shall have
+material for Interfacer, and a strictly typed theme for the operating system that looks like iOS 26 ... a new
+design, like Apple's" (the theme of before the crash went with the chats that were lost). **Made**:
+`tools/theme_glass.py` reckons every dot itself - clear glass over what lies behind, round shapes, a bright rim at
+the top fading to the bottom, a shine across the upper third, one accent colour; no picture of Apple's is used.
+**Ten elements, each a functional object** (`type:element`, `theme:glass`, `standard:P1`; DATA one raw block,
+its parts named in `parts:`): `gl_button` and `gl_go` (the button that acts: up, down, off), `gl_field` (plain,
+with the keys; its text 128 letters, kept on leaving), `gl_tick`, `gl_switch`, `gl_slider` (groove, groove full,
+knob; its value 0 .. 1000), `gl_tab`, `gl_panel`, `gl_bar`, `gl_plate`. **The typed theme**: docs/PARADIGM.md,
+rule 5.8, says for every kind of element which parts it must have and in what order - a new theme makes the same
+kinds with the same parts, so what is written for one theme works with another. The theme's numbers (accent,
+text, glass, rim, corners, heights) are the object `glass` (`type:theme`), and `theme_glass` is its style sheet
+for the pages NET shows (colours only: NET has no round corners and no see-through). They lie in the drawer
+`system` (the top of the cabinet is full). **To look at**: `docs/theme_glass.png` - the elements over a wallpaper
+like the system's. *Proved*: the build puts the twelve objects in; the system starts; `view glass` in the shell
+shows the object whole, META and numbers (`q_v3_glass.txt`). *Not made yet - nothing shows these elements*: NET
+does not know an element object, Interfacer does not load them, Studio does not give them functions.
+- [ ] **T123. Studio and NET written anew by the standard (the owner, 13 October 2026: "it seems we have to
+  rewrite Studio and NET by the standard").** The shower of pages has to know element objects - their states,
+  their values in their own data, their functions in sockets - and Studio has to load elements into a page as its
+  children and give them functions; Interfacer to take a picture and put out an element. The ones that came with
+  v2.9.59 stay beside them until the new ones do all the old ones do (PARADIGM 7.3); their listings are in
+  objects/NET.asmo.kasm and objects/Studio.asmo.kasm.
 - [ ] **v3.1.86** **The paradigm written down as a standard: docs/PARADIGM.md, P1 (the owner: "write the paradigm down first and go by it").**
 "Strict rules how everything is written, standardised ... if something has to be done differently because it does
 not suit the system or its architecture, we change the standard, go through everything and bring the functional
@@ -2383,7 +2407,8 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.86):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.87):
+      66. In the shell: `view glass` - the theme's numbers; `view gl_button` - an element with its parts. On the other machine: docs/theme_glass.png.
       65. Base, open a table, press P: Base as a page in NET. (The answer does not yet take the typed statement: Ask says "nothing was kept".)
       64. Photon (or `sgpu photon`): press 6 - the same scene, the bar says `6 half on`, the fps goes up; 6 again: as it was. Every other switch works with it.
       63. Photon (or `sgpu photon`): the picture and the five switches as always. 6: rays by the cores. 7: by the chip - on the Y520 it should draw, and the fps on the bar says how fast. 8: kept. 9: veil. 0: the points again. q ends.
