@@ -962,6 +962,48 @@ ninux_relay_taken:
         pop r12
         pop rbx
         ret
+sys_wire_put:                           ; (a text): sent on the wire -> how many letters went; -1: this machine has no wire (v3.1.94)
+        sub rsp, 24
+        mov [rsp], rdi
+        mov qword [rsp + 8], 0
+        mov edi, 0x1E
+ninux_wire_ask:
+        mov rsi, rsp
+        mov rax, [rel ninux_api]
+        call [rax + 0x118]
+        add rsp, 24
+        ret
+sys_wire_has:                           ; -> 1: something has come on the wire and waits; 0: nothing; -1: no wire
+        sub rsp, 24
+        mov qword [rsp], 0
+        mov qword [rsp + 8], 0
+        mov edi, 0x1F
+        jmp ninux_wire_ask
+sys_wire_take:                          ; -> what has come on the wire, a text of at most 4096 letters ("" if nothing)
+        push rbx
+        push r12
+        push r13
+        mov edi, 4104
+        call rt_alloc
+        mov r13, rax
+        sub rsp, 32
+        mov [rsp], r13
+        mov qword [rsp + 8], 4096
+        mov edi, 0x1F
+        mov rsi, rsp
+        mov rax, [rel ninux_api]
+        call [rax + 0x118]
+        add rsp, 32
+        test rax, rax
+        jg ninux_wire_taken
+        xor eax, eax
+ninux_wire_taken:
+        mov byte [r13 + rax], 0
+        mov rax, r13
+        pop r13
+        pop r12
+        pop rbx
+        ret
 sys_look_tell:                          ; (a list: ten colours by role, then 1 if the look is glass): the kernel draws every program by it (v3.1.91)
         xor eax, eax
         test dil, 1

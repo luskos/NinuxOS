@@ -1,0 +1,19 @@
+# q_v3_reach2.txt - v3.1.94: Reach and the real outside: a page of the internet, then a name no machine has.
+# Before it:  python relay/relay.py --wire tcp:127.0.0.1:5599 --once
+qemu -smp 2 -m 2G -cpu max -chardev socket,id=wire,host=127.0.0.1,port=5599,server=on,wait=off -device isa-serial,chardev=wire,index=1
+waitlog [chain] the system started 90
+wait 8
+moveto 544 46
+click
+wait 8
+text example.com
+enter
+wait 10
+snap r2_01_example
+key tab
+wait 2
+snap r2_02_kept
+text .nosuchplace.invalid
+enter
+wait 12
+snap r2_03_no

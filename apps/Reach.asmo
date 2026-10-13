@@ -1,0 +1,223 @@
+# Reach.asmo - Reach: an address asked of the relay program of another machine, and what it gave (NinuxOS v3.1.94).
+#
+# The owner: "we connect through Ninux to the relay only and use it as the way to the internet Windows has."
+# This program has no network of its own. It writes a parcel `ask` on the wire (pyton/reach.py); the relay
+# program on the other machine fetches the address with what that machine has and sends back parcels `got`.
+#   type an address, Enter asks      up / down: a line      left / right: a screen
+#   down at the end brings the next part, if there is more      Tab keeps what came as a text object      ESC closes
+
+from parcels import parcel_new, parcel_text, parcel_from, parcel_ok, parcel_get, parcel_data, sha256_hex
+from reach import reach_new, reach_wire, reach_hello, reach_ask, reach_step
+from look import look_load, look_changed, look_colour
+
+META = {"type": "icon", "label": "Reach", "kind": "app"}
+
+wx = 0
+wy = 0
+WW = 860
+WH = 600
+LK = []
+R = []
+address = ""        # what is typed
+asked = ""          # what was asked last
+ask_id = ""
+waiting = 0         # 1: an ask is on the wire
+since = 0
+said = "Type an address and press Enter."
+relay = ""          # what the relay said of itself
+body = ""           # what has come so far
+size = 0            # how many letters the whole answer has
+lines = []
+top = 0
+
+
+def draw(x, y):
+    fill_round(x + 24, y + 8, 48, 48, 0x1A1F33, 12)
+    fill_round(x + 32, y + 28, 12, 12, 0x22C9A0, 6)
+    fill(x + 44, y + 33, 14, 2, 0xE8ECF8)
+    fill_round(x + 56, y + 22, 10, 24, 0x2F7BFF, 4)
+    text(x + 29, y + 59, "Reach", 0x000000)
+    text(x + 28, y + 58, "Reach", 0xFFFFFF)
+
+
+def _c(role):
+    return look_colour(LK[0], role)
+
+
+def _cols():
+    return (WW - 48) // 8
+
+
+def _rows():
+    return (WH - 34 - 132) // 18
+
+
+def _wrap():
+    global lines
+    lines = []
+    n = _cols()
+    one = ""
+    for ch in body:
+        if ch == "\n":
+            lines.append(one)
+            one = ""
+        elif ch != "\r":
+            one = one + ch
+            if len(one) >= n:
+                cut = len(one) - 1
+                while cut > n // 2 and one[cut] != " ":
+                    cut = cut - 1
+                if one[cut] == " ":
+                    lines.append(one[0:cut])
+                    one = one[cut + 1:]
+                else:
+                    lines.append(one)
+                    one = ""
+    if len(one) > 0:
+        lines.append(one)
+
+
+def _all():
+    fill(wx + 2, wy + 34, WW - 4, WH - 36, _c("ground"))
+    fill_round(wx + 20, wy + 46, WW - 40, 32, _c("line"), 10)
+    fill_round(wx + 21, wy + 47, WW - 42, 30, _c("panel_hi"), 9)
+    shown = address
+    if len(shown) > _cols() - 6:
+        shown = shown[len(shown) - _cols() + 6:]
+    text(wx + 32, wy + 55, shown + "_", _c("text"))
+    colour = _c("text_dim")
+    if waiting == 1:
+        colour = _c("warn")
+    text(wx + 24, wy + 88, said[0:_cols()], colour)
+    text(wx + 24, wy + WH - 24, ("relay: " + relay)[0:_cols()], _c("text_dim"))
+    i = 0
+    while i < _rows() and top + i < len(lines):
+        text(wx + 24, wy + 114 + i * 18, lines[top + i], _c("text"))
+        i = i + 1
+
+
+def _name():
+    # a name for the object Tab keeps: far_ and the letters and figures of the address
+    s = "far_"
+    for ch in asked:
+        c = ord(ch)
+        if (c >= 48 and c <= 57) or (c >= 97 and c <= 122):
+            s = s + ch
+        elif c >= 65 and c <= 90:
+            s = s + chr(c + 32)
+        if len(s) >= 15:
+            break
+    return s
+
+
+def _ask(skip):
+    global ask_id, waiting, since, said
+    ask_id = reach_ask(R[0], "reach", asked, skip, ticks())
+    if ask_id == "":
+        waiting = 0
+        said = "The wire did not take it: this machine has no wire to a relay."
+    else:
+        waiting = 1
+        since = ticks()
+        if skip == 0:
+            said = "Asked the relay for " + asked + " ..."
+        else:
+            said = "Asked the relay for the next part ..."
+
+
+def _came(p):
+    global waiting, said, relay, body, size, top
+    kind = parcel_get(p, "kind")
+    if kind == "here":
+        relay = parcel_data(p)
+        return 1
+    if parcel_get(p, "re") != ask_id or ask_id == "":
+        return 0
+    waiting = 0
+    if kind == "no":
+        said = "The relay: " + parcel_data(p)
+        return 1
+    if kind == "got":
+        if parcel_get(p, "skip") == "0":
+            body = ""
+            top = 0
+        body = body + parcel_data(p)
+        size = int(parcel_get(p, "size"))
+        _wrap()
+        said = asked + "   " + parcel_get(p, "state") + "   " + parcel_get(p, "what") + "   " + str(len(body)) + " of " + str(size) + " letters"
+        if len(body) < size:
+            said = said + "   (down at the end: more)"
+        return 1
+    return 0
+
+
+def open(sw, sh):
+    global wx, wy, address, asked, waiting, said, top, body, size, relay
+    wx = (sw - WW) // 2
+    wy = (sh - 34 - WH) // 2
+    window(wx, wy, WW, WH, "Reach")
+    LK.append(look_load())
+    R.append(reach_new())
+    if reach_wire():
+        reach_hello(R[0], "reach", ticks())
+        relay = "asked who is there ..."
+    else:
+        relay = "this machine has no wire"
+    _all()
+    prev = 0
+    while True:
+        e = poll()
+        if look_changed(LK[0]):
+            LK.pop()
+            LK.append(look_load())
+            _all()
+        p = reach_step(R[0])
+        if p is not None:
+            if _came(p) == 1:
+                _all()
+        if waiting == 1 and ticks() - since > 2500:
+            waiting = 0
+            said = "No answer from the relay in 25 seconds. Is the relay program running on the other machine?"
+            _all()
+        if e == 1:
+            k = key()
+            if k == 27:
+                break
+            if k == 8:
+                address = address[0:len(address) - 1]
+            elif k == 10 or k == 13:
+                if len(address) > 0 and waiting == 0:
+                    asked = address
+                    _ask(0)
+            elif k == 9:
+                if len(body) > 0:
+                    save_text(_name(), body)
+                    said = "Kept as the text object '" + _name() + "'."
+            elif k == 0x80:
+                if top > 0:
+                    top = top - 1
+            elif k == 0x81:
+                if top + _rows() < len(lines):
+                    top = top + 1
+                elif len(body) < size and waiting == 0:
+                    _ask(len(body))
+            elif k == 0x82:
+                top = top - _rows()
+                if top < 0:
+                    top = 0
+            elif k == 0x83:
+                if top + _rows() < len(lines):
+                    top = top + _rows()
+            elif k >= 32 and k < 127 and len(address) < 200:
+                address = address + chr(k)
+            _all()
+        elif e == 2:
+            mx = mouse_x()
+            my = mouse_y()
+            cursor_show(mx, my)
+            b = mouse_buttons()
+            if b == 1 and prev == 0:
+                if mx >= wx + WW - 26 and mx < wx + WW - 8 and my >= wy + 6 and my < wy + 24:
+                    break
+            prev = b
+    return 0

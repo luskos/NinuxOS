@@ -591,6 +591,16 @@ cf6c07e7	Pen
 da34f362	Type a text and press Enter.	
 62c79d8e	too long: 84 letters at most	
 74d2479e	type, Enter: the square   ESC closes	
+26bd14b1	   (down at the end: more)	
+58fc8ba0	Asked the relay for 	
+bf14d79a	Asked the relay for the next part ...	
+455bfab5	Kept as the text object '	
+95c61fff	No answer from the relay in 25 seconds. Is the relay program running on the other machine?	
+f3826331	Reach	
+f3b2eaae	The wire did not take it: this machine has no wire to a relay.	
+47b72993	Type an address and press Enter.	
+399048ad	asked who is there ...	
+e144ccb7	this machine has no wire	
 0d95bf7c	 (or send) carries it.	
 975c1d21	'to' wants a handle: name@machine.	
 9816cb70	. In the shell: share p_	

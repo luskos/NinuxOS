@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.1.94** (13 October 2026)
+  - New: Reach - NinuxOS asks a relay program on another machine (relay/relay.py, for Windows, Linux, macOS) for an address and shows the text that came. Works in QEMU, with the real internet; on a real machine the cable is not harnessed yet.
 - **v3.1.93** (13 October 2026)
   - The cabinet does not overflow: when its top is full the kernel puts a new object into the first drawer with room (tried: 12 objects saved past the top, all there after a restart). The build tool now does the same instead of stopping.
 - **v3.1.92** (13 October 2026)

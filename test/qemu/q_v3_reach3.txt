@@ -1,0 +1,11 @@
+# q_v3_reach3.txt - v3.1.94: Reach with no relay program on the wire, and (no second serial port given) with no wire
+qemu -smp 2 -m 2G -cpu max
+waitlog [chain] the system started 90
+wait 8
+moveto 544 46
+click
+wait 8
+text example.com
+enter
+wait 30
+snap r3_01_nobody

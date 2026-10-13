@@ -199,3 +199,31 @@ kernel instead.
 Still open, as before: `sig` (a program has no call for Ed25519), the closing of the DATA (part 5), where a
 handle's key lives, and the carrying between machines (Meta Net).
 
+## 10. Fourth writing (v3.1.94): the outside, through the relay program of another machine
+
+The owner (13 October 2026): "a Windows Relay program that makes the requests to the internet; from Ninux we
+connect to the relay only and use it as the way to the internet Windows already has ... no connection protocols
+that are known already, the links are made through a relay for win/mac/linux/android."
+
+NinuxOS has **one wire** to one other machine, and on the wire only parcels go. It knows no IP, no DNS, no TCP,
+no TLS: those are the business of the machine that has them. The kernel gives a program the wire as three calls
+(`wire_put`, `wire_has`, `wire_take`; programs function 0x1E, 0x1F). **A frame** on the wire is a line - the sign
+`~` and how many letters follow - and then the parcel as part 9 writes it.
+
+| proto | kind | DATA | notes |
+|---|---|---|---|
+| `nx.far/1` | `hello` | empty | "who is there", to the relay |
+| `nx.far/1` | `here` | what machine the relay runs on | `re` names the hello |
+| `nx.far/1` | `ask` | an address | lines `skip` (letters of the answer to pass over) and `room` (letters to send at most) |
+| `nx.far/1` | `got` | that part of the answer, as text | `re` names the ask; lines `state`, `what` (the kind of thing), `size` (letters in all), `skip`, `charset` |
+| `nx.far/1` | `no` | why it could not be had | `re` names the ask |
+
+`pyton/reach.py` is the NinuxOS end (`reach_hello`, `reach_ask`, `reach_step`), `apps/Reach.asmo` the program
+that asks and shows, `relay/relay.py` the relay (Python alone; it reads the envelope with the system's own
+`parcels.py`). A page is given as its words, not its tags: NinuxOS has no browser and is to have none.
+
+**The wire today** is the second serial port, which QEMU hands to the relay as a TCP port of the same machine -
+the trial. **On a real machine** it is to be the USB cable of `link` (the debug face of the USB 3 controller: one
+port answers as a device with two pipes); the calls and the frames stay as they are. Open: the relay is not
+paired with a key (it answers whoever is on the wire), the DATA is not closed, only text is given, one program at
+a time has the wire (a wire task behind the kernel's letter boxes is the way for many).

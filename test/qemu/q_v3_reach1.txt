@@ -1,0 +1,55 @@
+# q_v3_reach1.txt - v3.1.94: Reach asks the relay program (relay/relay.py, on the wire tcp:127.0.0.1:5599) for
+# addresses: a page of this machine's own trial server, a long text in parts, an address that is not there, and
+# a page of the real internet. Before it:  python -m http.server 8765 --bind 127.0.0.1 -d build/work/www
+#                                         python relay/relay.py --wire tcp:127.0.0.1:5599 --once
+qemu -smp 2 -m 2G -cpu max -chardev socket,id=wire,host=127.0.0.1,port=5599,server=on,wait=off -device isa-serial,chardev=wire,index=1
+waitlog [chain] the system started 90
+wait 8
+moveto 544 46
+click
+wait 8
+snap r1_01_open
+text http://127.0.0.1:8765/hello.html
+enter
+wait 6
+snap r1_02_hello
+bksp
+bksp
+bksp
+bksp
+bksp
+bksp
+bksp
+bksp
+bksp
+bksp
+text long.txt
+enter
+wait 8
+snap r1_03_long
+key right
+key right
+key right
+key right
+key right
+key right
+key right
+key right
+key down
+wait 6
+snap r1_04_more
+key tab
+wait 2
+snap r1_05_kept
+bksp
+bksp
+bksp
+bksp
+bksp
+bksp
+bksp
+bksp
+text nothing.txt
+enter
+wait 6
+snap r1_06_missing

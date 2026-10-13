@@ -826,6 +826,10 @@ split_service:                          ; stands for the end of the programs fun
         je near chan_service
         cmp rdi,0x1d                    ; v3.1.91: the look that is on, told to the kernel by the desk
         je near look_service
+        cmp rdi,0x1e                    ; v3.1.94: the wire to the relay program of another machine
+        je near wire_service
+        cmp rdi,0x1f
+        je near wire_service
         cmp rdi,0x15                    ; v3.1.02: how big the program's window is now
         je near window_service
         cmp rdi,0x16
@@ -3567,6 +3571,103 @@ photon_says_half_off:
 ; the kernel the look (the programs function 0x1D: ten colours by role, and whether it is glass) when it
 ; starts and whenever Settings changes it. Until it is told, everything is drawn as it always was.
 ; Roles: 0 ground 1 panel 2 panel_hi 3 line 4 accent 5 on 6 warn 7 bad 8 text_dim 9 text.
+; v3.1.94: the wire - the one line this machine has to the relay program of another machine, which reaches the
+; outside for it. Today the wire is the second serial port (QEMU hands it to the relay); on a real machine it is
+; to be the USB cable of `link`. rdi = 0x1e: rsi -> where a text is; it is sent. rdi = 0x1f: rsi -> where, how
+; much room: what has come is put there (room 0: is anything waiting). rax = how many letters; -1: no wire.
+wire_service:
+        push rbx
+        push r12
+        push r13
+        mov r13,rdi
+        mov rbx,rsi
+        mov rdi,rbx
+        mov esi,16
+        call memory_ok
+        test eax,eax
+        jz near wire_none
+        mov r12,[rbx+8]
+        mov rbx,[rbx]
+        mov rsi,r12
+        cmp r13,0x1e
+        jne short wire_room
+        mov esi,0x1
+wire_room:
+        test rsi,rsi
+        jz short wire_begin
+        mov rdi,rbx
+        call memory_ok
+        test eax,eax
+        jz near wire_none
+wire_begin:
+        cmp byte [rel wire_on],0x0
+        jnz short wire_ready
+        lea rsi,[rel wire_start]
+        mov ecx,7
+wire_begin_next:
+        mov dx,[rsi]
+        mov al,[rsi+2]
+        out dx,al
+        add rsi,0x3
+        dec ecx
+        jnz short wire_begin_next
+        mov byte [rel wire_on],0x1
+wire_ready:
+        mov dx,0x2fd
+        in al,dx
+        cmp al,0xff
+        je near wire_none
+        xor ecx,ecx
+        cmp r13,0x1e
+        jne short wire_take
+wire_put_next:
+        cmp byte [rbx+rcx],0x0
+        je short wire_out
+        mov esi,0x186a0
+wire_put_wait:
+        mov dx,0x2fd
+        in al,dx
+        test al,0x20
+        jnz short wire_put_go
+        dec esi
+        jnz short wire_put_wait
+        jmp short wire_out
+wire_put_go:
+        mov al,[rbx+rcx]
+        mov dx,0x2f8
+        out dx,al
+        inc rcx
+        cmp rcx,0x10000
+        jb short wire_put_next
+        jmp short wire_out
+wire_take:
+        test r12,r12
+        jnz short wire_take_next
+        and eax,0x1
+        mov ecx,eax
+        jmp short wire_out
+wire_take_next:
+        mov dx,0x2fd
+        in al,dx
+        test al,0x1
+        jz short wire_out
+        mov dx,0x2f8
+        in al,dx
+        mov [rbx+rcx],al
+        inc rcx
+        cmp rcx,r12
+        jb short wire_take_next
+wire_out:
+        mov rax,rcx
+wire_end:
+        pop r13
+        pop r12
+        pop rbx
+        retq
+wire_none:
+        mov rax,0xffffffffffffffff
+        jmp short wire_end
+
 look_service:                           ; rsi = ten colours by role, then 1: glass
         push rbx
         mov rbx,rsi
@@ -3755,6 +3856,23 @@ look_round_done:
         mov byte [rel look_busy],0x0
         add rsp,48
         retq
+wire_on:
+        db 0
+wire_start:                             ; the second serial port made ready: a port, what is written to it
+        dw 0x2f9
+        db 0x00
+        dw 0x2fb
+        db 0x80
+        dw 0x2f8
+        db 0x01
+        dw 0x2f9
+        db 0x00
+        dw 0x2fb
+        db 0x03
+        dw 0x2fa
+        db 0xc7
+        dw 0x2fc
+        db 0x03
 look_on:
         db 0
 look_glass:

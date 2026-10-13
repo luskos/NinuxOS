@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.1.93 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.1.94 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -796,6 +796,24 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.1.94** **The Relay: NinuxOS reaches the outside through a program on another machine - first step, in QEMU (the owner: "the next priority is a Windows Relay program that makes the requests to the internet; from Ninux we connect to the relay only ... no connection protocols that are known already").**
+NinuxOS knows no IP, DNS, TCP or TLS. It has **one wire** and on it only parcels of ours go (docs/PROTOCOLS.md,
+part 10, proto `nx.far/1`: hello / here, ask / got / no; a frame is a line `~LENGTH` and the parcel).
+**The kernel**: programs function 0x1E / 0x1F, `wire_service` - a text sent on the wire, what has come taken
+from it; PyTon has `wire_put`, `wire_has`, `wire_take`. **`pyton/reach.py`**: `reach_hello`, `reach_ask`,
+`reach_step`. **`apps/Reach.asmo`** (the program Reach, on the desk): an address typed, Enter asks; the text that
+came, with up / down / left / right; down at the end brings the next part; Tab keeps it as a text object.
+**`relay/relay.py`** (Python alone, so the same file is the relay for Windows, Linux and macOS): fetches the
+address with what that machine has and gives back the words of the page, 12000 letters at a time, in
+Windows-1251 as the system keeps texts. *Tried in QEMU* (`q_v3_reach1.txt`, `q_v3_reach2.txt`,
+`q_v3_reach3.txt`): a page of a trial server with Cyrillic in it; a text of 32499 letters brought in parts; an
+address that is not there (404 shown); **example.com from the real internet**; a name no machine has (the relay
+says no, with the reason); what came kept as the object `far_examplecom`; no wire at all - the program says so.
+**The wire today is the second serial port**, which QEMU hands to the relay as a TCP port - a trial wire.
+**Not done, and not to be taken as done**: on the Y520 there is no wire yet - Reach will say "this machine has no
+wire". The real wire is the USB cable of `link` (written in v3.0.74, never run on a real machine); the owner has
+a USB-C cable. The relay is not paired with a key, the DATA is not closed, only text is given, and one program at
+a time has the wire. The relay for Android is not begun.
 - [ ] **v3.1.93** **The cabinet is not "full": what overflowed was the build tool - corrected, and tried (the owner: "what is the trouble with our cabinets and drawers, something always overflows ... a dynamic table? try").**
 Claude had said the top of the cabinet (63 places) was full and that a save was lost because of it. **Read and
 tried, that was wrong.** The kernel has long had the dynamic part: `cabinet_line_new` gives a new object a line in
@@ -2536,7 +2554,7 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.93):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.94):
       71. Interfacer: name the page, add a Title, a Field (Tab: its name), a Button (Tab, Tab: what it does), a Text; Save; Show. Code: in Studio write the lines under `def ...():`; F2, the name, Enter; F5.
       70. docs/TEST_NOW.md, part 5: open Studio, Interfacer, Mail, Device, PyNamp, Calc ... - glass buttons and fields, frames with a bright rim; change the look in Settings while one is open.
       69. docs/TEST_3190.md - the whole list.

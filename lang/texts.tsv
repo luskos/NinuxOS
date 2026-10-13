@@ -591,6 +591,16 @@ cf6c07e7	apps/Paint.asmo	1	maybe	Pen
 da34f362	apps/QR.asmo	1	yes	Type a text and press Enter.
 62c79d8e	apps/QR.asmo	1	yes	too long: 84 letters at most
 74d2479e	apps/QR.asmo	1	yes	type, Enter: the square   ESC closes
+26bd14b1	apps/Reach.asmo	1	yes	   (down at the end: more)
+58fc8ba0	apps/Reach.asmo	1	yes	Asked the relay for 
+bf14d79a	apps/Reach.asmo	1	yes	Asked the relay for the next part ...
+455bfab5	apps/Reach.asmo	1	yes	Kept as the text object '
+95c61fff	apps/Reach.asmo	1	yes	No answer from the relay in 25 seconds. Is the relay program running on the other machine?
+f3826331	apps/Reach.asmo	4	maybe	Reach
+f3b2eaae	apps/Reach.asmo	1	yes	The wire did not take it: this machine has no wire to a relay.
+47b72993	apps/Reach.asmo	1	yes	Type an address and press Enter.
+399048ad	apps/Reach.asmo	1	yes	asked who is there ...
+e144ccb7	apps/Reach.asmo	1	yes	this machine has no wire
 0d95bf7c	apps/Socials.asmo	1	yes	 (or send) carries it.
 975c1d21	apps/Socials.asmo	1	yes	'to' wants a handle: name@machine.
 9816cb70	apps/Socials.asmo	1	yes	. In the shell: share p_
@@ -2370,7 +2380,7 @@ a60f7600	objects/ask.asmo.kasm	2	yes	Search: type the words. The results come wi
 bae5fdbe	objects/ask.asmo.kasm	3	yes	Still waiting for the last answer.
 624434e2	objects/ask.asmo.kasm	2	yes	The network is off. In the shell: net on
 99b064a9	objects/ask.asmo.kasm	2	yes	The relay's address: digits and dots (in QEMU 10.0.2.2). Enter = done.
-91f464c1	objects/ask.asmo.kasm	2	yes	The relay: 
+91f464c1	objects/ask.asmo.kasm	3	yes	The relay: 
 7acee24a	objects/ask.asmo.kasm	2	yes	Type a question, Enter sends it. First: 'net on' in the shell, and the relay on your other PC.
 f914411a	objects/ask.asmo.kasm	2	yes	Waiting for 
 45f971c0	objects/ask.asmo.kasm	2	yes	Web: type a page's address (example.com). It comes as plain text.

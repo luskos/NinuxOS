@@ -1,0 +1,5 @@
+# q_v3_reach0.txt - v3.1.94: where the icon of Reach stands
+qemu -smp 2 -m 2G -cpu max -chardev socket,id=wire,host=127.0.0.1,port=5599,server=on,wait=off -device isa-serial,chardev=wire,index=1
+waitlog [chain] the system started 90
+wait 8
+snap r0_desk
