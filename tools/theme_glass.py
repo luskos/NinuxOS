@@ -208,6 +208,30 @@ def element(name, kind, label, w, h, parts):
     return name, bytes(data), lines
 
 
+def strip(w, h):
+    """a piece of a bar that goes from edge to edge: glass with its bright rim along the top"""
+    out = []
+    for y in range(h):
+        t = y / max(1, h - 1)
+        a = 0.20 + 0.06 * (1.0 - t)
+        edge = max(0.0, 1.0 - y / 1.6)
+        a = a + (0.72 - a) * edge
+        out.append([(236, 240, 255, int(255 * a))] * w)
+    return out
+
+
+def skins():
+    """what the desk of today draws with: pictures (objects of type image, every dot saying how solid it is).
+    The elements above are for the pages to come; these are the same glass cut for the taskbar as it is now."""
+    acc = TOK['accent']
+    return [('gls_bar', strip(64, 34)),                                 # the taskbar: laid side by side across the screen
+            ('gls_start', glass(28, 24, 10, acc + 'F0')),
+            ('gls_shell', glass(28, 24, 10, '#FFFFFF30')),
+            ('gls_chip', glass(104, 24, 12, '#FFFFFF2C')),              # a program that runs
+            ('gls_chip_on', glass(104, 24, 12, acc + 'E0')),            # the one that has the keys
+            ('gls_clock', glass(160, 24, 12, '#00000040', rim_top='#FFFFFF70', rim_low='#FFFFFF20', shine=0.0))]
+
+
 def pictures():
     """every picture of the theme: {name: rows}"""
     p = {}
@@ -270,9 +294,14 @@ def objects():
         element('gl_bar', 'bar', 'Bar', 640, 56, [('face', 'rgba', raw(p['bar']), '')]),
         element('gl_plate', 'plate', 'Plate', 64, 64, [('face', 'rgba', raw(p['plate']), '')]),
     ]
+    for name, pic in skins():
+        h, w = len(pic), len(pic[0])
+        out.append((name, struct.pack('<II', w, h) + raw(pic),
+                    ['type:image', 'name:' + name, 'kind:image', 'alpha:yes', 'data:image %dx%d, the theme glass' % (w, h),
+                     'theme:glass', 'standard:P1', 'made:tools/theme_glass.py']))
     numbers = ''.join('%s:%s\n' % (name, value) for name, value, what in TOKENS).encode('latin-1')
     out.append(('glass', numbers, ['type:theme', 'name:glass', 'label:Glass', 'kind:theme', 'standard:P1',
-                                   'elements:' + ','.join(o[0] for o in out),
+                                   'elements:' + ','.join(o[0] for o in out if o[2][0] == 'type:element'),
                                    'data:the numbers of the theme glass, a line name:value each', 'made:tools/theme_glass.py']))
     css = '''/* theme_glass - the look of the theme glass, for the pages NET shows (use_theme("theme_glass")).
    NET has no round corners and no see-through yet: this is the theme's colours, not its glass. */

@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.1.87 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.1.88 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -796,6 +796,23 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.1.88** **The theme glass harnessed in the system (the owner: "I like the theme, but I do not see it harnessed in the system in the last update").**
+He was right: v3.1.87 only laid the theme's objects in the cabinet. Now it is at work where today's system can show
+it. **The taskbar of the desk is glass**: the wallpaper shows through it, a bright rim runs along its top, the
+start button is the theme's accent, the shell's button and every running program are chips of glass - the one
+that has the keys in the accent - and the clock stands in a darker pill. Desk2 draws it with pictures of the
+theme (`gls_bar`, `gls_start`, `gls_shell`, `gls_chip`, `gls_chip_on`, `gls_clock`: objects of type image whose
+every dot says how solid it is - the kernel has mixed such pictures with what lies under them since v3.0.78);
+because glass cannot be drawn twice over itself, the desk keeps what the wallpaper shows under the bar and puts it
+back before every drawing. With the theme taken out of the cabinet the taskbar is as it was. **The pages NET shows
+have the theme's colours**: the shared look `theme` (pages/Theme.asmo) is the theme glass now; `theme_night`,
+`theme_day` and `theme_ocean` are still there, and Settings chooses among them as before. *Proved in QEMU*
+(`q_v3_glassdesk.txt`; the picture is docs/theme_glass_desk.png): the desk with the glass taskbar, a program
+started (its chip in the accent), closed again, the start menu opened - nothing grows more solid from being drawn
+again. *Not glass yet*: the menus and cards of the desk (drawn by the desk with plain blocks of any size), the
+windows' bars (the kernel draws them), the insides of programs, NET's pages beyond their colours (no round
+corners, no see-through there) - the elements proper (`gl_*`) wait for the shower of pages to be written (T123).
+*Not run*: on the Y520.
 - [ ] **v3.1.87** **The system theme `glass`: the elements of an interface as objects, the first things written by the standard P1.**
 The owner (13 October 2026): "for a start make a system theme with elements, based on iOS 26 - so we shall have
 material for Interfacer, and a strictly typed theme for the operating system that looks like iOS 26 ... a new
@@ -2407,7 +2424,8 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.87):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.88):
+      67. Start the system: the taskbar at the bottom is glass over the wallpaper. Open a program: its chip is blue while it has the keys. Open Settings or the page guide: the theme's colours.
       66. In the shell: `view glass` - the theme's numbers; `view gl_button` - an element with its parts. On the other machine: docs/theme_glass.png.
       65. Base, open a table, press P: Base as a page in NET. (The answer does not yet take the typed statement: Ask says "nothing was kept".)
       64. Photon (or `sgpu photon`): press 6 - the same scene, the bar says `6 half on`, the fps goes up; 6 again: as it was. Every other switch works with it.

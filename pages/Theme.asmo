@@ -1,14 +1,15 @@
 /* theme - the shared look of the NinuxOS pages.
-   Edit it in Studio (right-click a page, then F3 > theme) and every page changes. */
-body { background: #12131C; color: #ECECF5; margin: 0; }
-.top { background: #1D1D27; padding: 14px 24px; border-bottom: 2px solid #7B5CFF; }
-.top h1 { color: #FFB020; margin: 0; }
-.muted { color: #9B9DB2; }
+   Edit it in Studio (right-click a page, then F3 > theme) and every page changes.
+   v3.1.88: it is the theme glass (tools/theme_glass.py; theme_night is the look of before). */
+body { background: #10121C; color: #F4F6FB; margin: 0; }
+.top { background: #1B1F2E; padding: 14px 24px; border-bottom: 2px solid #2F7BFF; }
+.top h1 { color: #F4F6FB; margin: 0; }
+.muted { color: #A9B0C3; }
 .wrap { padding: 8px 24px; }
 .cards { display: flex; gap: 16px; }
-.card { border-radius: 10px; background: #1D1D27; border: 1px solid #3A3550; padding: 12px; width: 300px; }
-.card h3 { color: #2FB7FF; margin-top: 0; }
-button { border-radius: 10px; background: #7B5CFF; color: #FFFFFF; border: 1px solid #2FB7FF; }
-a { color: #2FB7FF; }
-.gold { color: #FFB020; }
-input { border-radius: 8px; background: #1D1D27; color: #ECECF5; border: 1px solid #2FB7FF; }
+.card { border-radius: 28px; background: #1B1F2E; border: 1px solid #3A4160; padding: 12px; width: 300px; }
+.card h3 { color: #2F7BFF; margin-top: 0; }
+button { border-radius: 22px; background: #2F7BFF; color: #FFFFFF; border: 1px solid #8FB6FF; }
+a { color: #2F7BFF; }
+.gold { color: #22C9A0; }
+input { border-radius: 14px; background: #0B0D15; color: #F4F6FB; border: 1px solid #3A4160; }

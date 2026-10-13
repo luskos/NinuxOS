@@ -1,0 +1,18 @@
+# q_v3_glassdesk.txt - v3.1.88: the theme glass at work - the taskbar of the desk, a program running, a page of NET
+qemu -smp 2 -m 2G -cpu max
+waitlog [chain] the system started 90
+wait 8
+snap gd_01_desk
+moveto 352 420
+click
+wait 6
+snap gd_02_program
+esc
+wait 4
+moveto 700 500
+wait 3
+snap gd_03_after
+moveto 22 750
+click
+wait 5
+snap gd_04_start_page

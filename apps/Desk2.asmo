@@ -55,6 +55,7 @@ seen_cabinet = -1
 seen_tasks = -1
 over = 0        # what lies over the desk: 0 nothing, 1 a menu, 2 a card, 3 a bag, 4 the curtain
 over_keep = 0   # what was under it (rect_save)
+bar_keep = 0    # what the wallpaper shows where the taskbar of glass lies (rect_save)
 over_x = 0
 over_y = 0
 over_w = 0
@@ -233,8 +234,25 @@ def _icon(n):
 
 
 def _clock():
+    # (v3.1.88) on a taskbar of glass nothing can be drawn twice over itself: the whole bar is drawn anew
+    if _glass() == 1:
+        return _taskbar()
+    return _clock_draw()
+
+
+def _glass():
+    # is the theme glass in the cabinet - then the taskbar is drawn with it
+    if meta_of("gls_bar", "type") == "image":
+        return 1
+    return 0
+
+
+def _clock_draw():
     t = system("time")
-    fill_round(sw - 168, sh - TB + 5, 160, 24, 0x33305A, 8)
+    if _glass() == 1:
+        image(sw - 168, sh - TB + 5, "gls_clock")
+    else:
+        fill_round(sw - 168, sh - TB + 5, 160, 24, 0x33305A, 8)
     text(sw - 88 - len(t) * 4, sh - TB + 9, t, 0xFFFFFF)
     b = battery()                               # v3.0.69: how full the battery is, between the desktops and the clock
     if b >= 0:
@@ -246,10 +264,12 @@ def _clock():
             s = s + "+"
         elif pct < 15:
             c = 0xFF5C5C
-        fill(sw - 214, sh - TB + 5, 42, 24, 0x1C1A32)
+        if _glass() == 0:
+            fill(sw - 214, sh - TB + 5, 42, 24, 0x1C1A32)
         text(sw - 172 - len(s) * 8, sh - TB + 9, s, c)
     else:                                       # v3.1.50: no battery in the machine - said by a small crossed battery
-        fill(sw - 214, sh - TB + 5, 42, 24, 0x1C1A32)
+        if _glass() == 0:
+            fill(sw - 214, sh - TB + 5, 42, 24, 0x1C1A32)
         fill_round(sw - 206, sh - TB + 10, 26, 14, 0x7A8794, 3)
         fill(sw - 204, sh - TB + 12, 22, 10, 0x1C1A32)
         fill(sw - 180, sh - TB + 14, 3, 6, 0x7A8794)
@@ -260,11 +280,28 @@ def _clock():
 
 
 def _taskbar():
-    fill(0, sh - TB, sw, TB, 0x1C1A32)
-    fill_round(8, sh - TB + 5, 28, 24, 0x7B5CFF, 8)
-    text(18, sh - TB + 9, "N", 0xFFFFFF)
-    fill_round(42, sh - TB + 5, 28, 24, 0x2A2840, 8)
-    text(48, sh - TB + 9, ">_", 0x00D6B4)
+    global bar_keep
+    gl = _glass()
+    if gl == 1:
+        # the theme glass (v3.1.88): what the wallpaper shows there is put back, kept again, and the glass laid over it
+        cursor_hide()
+        if bar_keep != 0:
+            rect_restore(bar_keep)
+        bar_keep = rect_save(0, sh - TB, sw, TB)
+        x = 0
+        while x < sw:
+            image(x, sh - TB, "gls_bar")
+            x = x + 64
+        image(8, sh - TB + 5, "gls_start")
+        text(18, sh - TB + 9, "N", 0xFFFFFF)
+        image(42, sh - TB + 5, "gls_shell")
+        text(48, sh - TB + 9, ">_", 0xFFFFFF)
+    else:
+        fill(0, sh - TB, sw, TB, 0x1C1A32)
+        fill_round(8, sh - TB + 5, 28, 24, 0x7B5CFF, 8)
+        text(18, sh - TB + 9, "N", 0xFFFFFF)
+        fill_round(42, sh - TB + 5, 28, 24, 0x2A2840, 8)
+        text(48, sh - TB + 9, ">_", 0x00D6B4)
     while len(TASKS) > 0:
         TASKS.pop()
     now = task_focused()
@@ -278,7 +315,13 @@ def _taskbar():
             c = 0x2A2840
             if slot == now:
                 c = 0x7B5CFF
-            fill_round(x, sh - TB + 5, 104, 24, c, 8)
+            if gl == 1:
+                if slot == now:
+                    image(x, sh - TB + 5, "gls_chip_on")
+                else:
+                    image(x, sh - TB + 5, "gls_chip")
+            else:
+                fill_round(x, sh - TB + 5, 104, 24, c, 8)
             text(x + 52 - len(name) * 4, sh - TB + 9, name, 0xF5F4FF)
             TASKS.append(slot)
             x = x + 112
@@ -287,22 +330,26 @@ def _taskbar():
     room = (sw - 290 - x) // 8
     if drawer < 0:                              # which desktop, and the way to the next
         t = "< " + str(page + 1) + "/" + str(pages) + " >"
-        text(sw - 272, sh - TB + 9, t, 0xC9CEDE)
+        text(sw - 272, sh - TB + 9, t, 0xFFFFFF)
     if room < 0:
         room = 0
     if len(m) > room:
         m = m[:room]
-    text(x + 8, sh - TB + 9, m, 0xFFB020)
-    _clock()
+    ink = 0xFFB020
+    if gl == 1:
+        ink = 0xFFFFFF
+    text(x + 8, sh - TB + 9, m, ink)
+    _clock_draw()
 
 
 def _all():
-    global seen_cabinet, seen_tasks, over, over_keep, toast_on
+    global seen_cabinet, seen_tasks, over, over_keep, toast_on, bar_keep
     cursor_hide()
     over = 0                                    # whatever lay over the desk is drawn over
     over_keep = 0
     toast_on = 0
     image_fit(0, 0, sw, sh, "desktop")          # the wallpaper is the DATA of the old desktop object
+    bar_keep = 0                                # (the screen is new: the taskbar keeps what lies under it anew)
     n = 0
     while n < len(ITEMS):
         if PG[n] == page:
