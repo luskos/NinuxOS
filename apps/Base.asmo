@@ -428,6 +428,53 @@ def _resized():
     _bar()
 
 
+def _page(answer):
+    # Base as a page of NET: the interface is HTML + CSS, what a button does is a socket of this object
+    h = '<html><head><title>Base</title><link rel="stylesheet" href="theme"><style>'
+    h = h + '.row { display: flex; gap: 10px; } .ans { border: 1px solid #7B5CFF; padding: 8px; margin-top: 12px; white-space: pre; }'
+    h = h + '</style></head><body><div class="top"><h1>Base</h1><span class="muted">a line of SQL; the engine is the object base, its socket ask</span></div>'
+    h = h + '<div class="wrap"><div class="row"><input id="q" value="" onenter="keep()">'
+    h = h + '<button onclick="keep()">Keep</button><button onclick="base.ask">Ask</button><a href="basepage">Show</a></div>'
+    h = h + '<div id="msg" class="muted">Type a statement, Enter keeps it, Ask carries it out.</div>'
+    h = h + '<div class="ans">' + answer + '</div></div>'
+    nl = chr(10)
+    h = h + '<script type="pyton">' + nl
+    h = h + 'def keep():' + nl
+    h = h + '    save_object("dbask", "dbask", value("q"))' + nl
+    h = h + '    set_text("msg", "kept: " + value("q"))' + nl + nl
+    h = h + 'def again():' + nl
+    h = h + '    reload()' + nl
+    h = h + '</script></body></html>'
+    return h
+
+
+def ask():
+    # a socket: the statement kept in the text `dbask` carried out, the answer written into the page
+    said = ""
+    kind = meta_of("dbask", "type")     # (the page keeps it with save_object: its type is what the page said)
+    log("base.ask: dbask is of type [" + kind + "]")
+    if kind == "":
+        said = "nothing was kept"
+    else:
+        q = load_text("dbask")
+        try:
+            r = db_ask(db_open(), q, db_now())
+            said = q + chr(10)
+            if len(r["columns"]) > 0:
+                said = said + " | ".join(r["columns"]) + chr(10)
+                for one in r["rows"]:
+                    cells = []
+                    for v in one:
+                        cells.append(_shown(v))
+                    said = said + " | ".join(cells) + chr(10)
+            said = said + r["note"]
+        except ValueError as err:
+            said = q + chr(10) + "ERROR: " + str(err)
+    log("base.ask: " + said[0:60])
+    save_page("basepage", _page(said))
+    return 1
+
+
 def _who():
     global far, note
     far = far + 1
@@ -616,6 +663,9 @@ def _press(k):
             note = ""
         elif k == 114 or k == 82:       # R: who answers
             _who()
+        elif k == 112 or k == 80:       # P: Base as a page of NET (the trial of the object way)
+            save_page("basepage", _page("(no answer yet)"))
+            open_with("net", "show", "basepage")
     _see()
     _table()
     _bar()

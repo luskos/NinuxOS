@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.1.84 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.1.85 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -796,6 +796,37 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.1.85** **The paradigm: what Claude wrote does not follow it - the audit, and the first step of putting it right (T122).**
+The owner: "I am not convinced you follow the architecture I explain at all - quite possibly none of the files you
+write is written by the OP paradigm through functional objects ... inside it is a mishmash of PyTon and ASM rather
+than ASMO + web interfaces + system object functions." **He is right.** Set against DIRECTIVE.md and the
+architecture paper ("Data + Functions = Functional Object"; interfaces are HTML + CSS with PyTon where a web page
+has JavaScript; between programs a relay; everything an object of the cabinet):
+- the programs Claude wrote (Base, Based, Sudoku, Auth, Solitaire, Chess, QR) are ASMO objects only on the
+  outside: two sockets (draw, open), one loop inside, their state in globals, DATA empty; **not one of them has a
+  page - every interface is drawn by hand with fill and text**;
+- the libraries (sql, tables, basedisk, based, basehere, parcels, parcelhere, packed, notices) are **not objects**:
+  their source is compiled into every program that names them (the SQL engine lies once in Base and once in Based);
+- the tables of the database are text in a region of the disk, not objects (the place was the owner's word; that
+  the tables have no header and no META was Claude's shortcut);
+- the relay and the database's door to the disk are assembly in the kernel, not an object, not even a suit.
+- [ ] **T122. Put right, one thing at a time, each to the end: an interface is a page (an object of type page:
+  HTML + CSS + a PyTon script); what a button does is a named socket of a functional object
+  (`onclick="object.socket"`); a thing several programs need is an object with sockets, not source copied in;
+  what an object keeps is in its DATA and META or in other objects of the cabinet.** Order: Base first (a page;
+  the object `base` with the sockets ask, add, ...; a table an object), then Based folded into it, then the five
+  small programs, then the libraries as objects.
+**The first step, made and tried (a trial, behind the key P of Base; nothing taken away):** Base writes its
+interface as a page object (`basepage`: a field, buttons, the answer) and has NET show it
+(`open_with("net", "show", ...)`); the button Ask is `onclick="base.ask"` - **NET calls the socket `ask` of the
+object base, the socket carries the statement out and writes the page anew with the answer in it, the link Show
+opens it.** In QEMU (`q_v3_basepage.txt`) that whole round is seen to work: the page, the call of the socket
+(`base.ask` in the log), the page with what the socket said. **What does not work yet**: the statement typed in
+the field does not reach the socket - the page keeps it with `save_object("dbask", ...)` as the owner's page
+Curtain keeps its settings, and the socket finds no such object. How a page hands a text to an object is the next
+thing to read (NET is of the old transpiler: its behaviour is found by trying). *Not run*: on the Y520.
+*Learnt*: `onclick="base.ask"` starts the object in a task of its own; `reload()` shows the page as NET has it,
+a link to the page reads the object again.
 - [ ] **v3.1.84** **Photon: what is added acts on Photon's own scene - a sixth switch, "half"; the scene of v3.1.83 taken out.**
 The owner: "all these things have to act on the scene - what do I want the PhotonLab demo for when I press 6 to
 9." v3.1.83 had hung a scene of Claude's own behind the keys 6 .. 9 of Photon: **wrong a second time, and taken
@@ -2329,7 +2360,8 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.84):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.85):
+      65. Base, open a table, press P: Base as a page in NET. (The answer does not yet take the typed statement: Ask says "nothing was kept".)
       64. Photon (or `sgpu photon`): press 6 - the same scene, the bar says `6 half on`, the fps goes up; 6 again: as it was. Every other switch works with it.
       63. Photon (or `sgpu photon`): the picture and the five switches as always. 6: rays by the cores. 7: by the chip - on the Y520 it should draw, and the fps on the bar says how fast. 8: kept. 9: veil. 0: the points again. q ends.
       62. Photon on the desk is the old one again. PhotonLab is in the drawer `planned`.

@@ -1,0 +1,36 @@
+# q_v3_basepage.txt - a trial: Base as a page of NET whose button calls a socket of the object base
+qemu -smp 2 -m 2G -cpu max
+waitlog [chain] the system started 90
+wait 6
+moveto 352 420
+click
+wait 6
+text people
+enter
+text name town age
+enter
+wait 1
+key q
+text insert into people (name, town, age) values ('Maria', 'Sofia', 34), ('Ivan', 'Plovdiv', 9)
+enter
+wait 2
+key p
+wait 6
+snap bp_01_page
+moveto 115 160
+click
+wait 1
+text select name, age from people order by age
+wait 1
+moveto 262 158
+click
+wait 3
+snap bp_02_kept
+moveto 325 158
+click
+wait 5
+snap bp_03_asked
+moveto 380 158
+click
+wait 5
+snap bp_04_shown

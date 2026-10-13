@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.1.85** (12 October 2026)
+  - The audit of the paradigm written down (T122): what was written as plain programs and copied libraries, not as functional objects with pages and sockets. A first trial of the right way: Base as a page of NET whose button calls the socket `ask` of the object base (key P in Base).
 - **v3.1.84** (12 October 2026)
   - Photon: a sixth switch on its own scene, `6 half` - a quarter of the dots coloured, each written to four: 17-21 -> 48 pictures a second in QEMU. The separate scene of v3.1.83 is taken out. PPCI, MORT, LEAP named as the owner names them.
 - **v3.1.83** (12 October 2026)

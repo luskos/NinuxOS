@@ -187,6 +187,8 @@ b7c09646	Put in:
 0293de92	            3. press A and type a value for each column, Enter after each	
 c52dc20a	            4. arrows move, E changes, S sorts by the column, D deletes	
 a976822a	            5. ESC, open Base again, type  people : the table is there	
+096dbe8e	    save_object("dbask", "dbask", value("q"))	
+bda56769	    set_text("msg", "kept: " + value("q"))	
 866e3fa1	   (the first 	
 887bb38a	  (the text `	
 fc52cd9b	 (...) values (...)	
@@ -194,10 +196,19 @@ c295a91d	 of its
 8240be78	 rows are shown)	
 53d27384	 sectors are taken	
 6961100a	 where ...   insert into 	
+13d9de8d	(no answer yet)	
 4b44c73c	) values 	
 9036cd1a	, another's: 	
+c168cf8d	.row { display: flex; gap: 10px; } .ans { border: 1px solid #7B5CFF; padding: 8px; margin-top: 12px; white-space: pre; }	
 0095580b	; a parcel 	
 49ff3021	; no parcel)	
+a714162b	</style></head><body><div class="top"><h1>Base</h1><span class="muted">a line of SQL; the engine is the object base, its socket ask</span></div>	
+25b3af1c	<button onclick="keep()">Keep</button><button onclick="base.ask">Ask</button><a href="basepage">Show</a></div>	
+5139070f	<div class="ans">	
+b9c2a85c	<div class="wrap"><div class="row"><input id="q" value="" onenter="keep()">	
+cd3dbaf6	<div id="msg" class="muted">Type a statement, Enter keeps it, Ask carries it out.</div>	
+a69733db	<html><head><title>Base</title><link rel="stylesheet" href="theme"><style>	
+519107a0	<script type="pyton">	
 6e564ec8	A add  E change  D delete  S sort  O other table  Q SQL  R who answers	
 077fe9c5	Base	
 a86656fa	Base answers the lines of SQL itself	
@@ -221,11 +232,15 @@ eaae3263	` was made
 edbfc2bf	a space between (for example: name phone town):	
 2214970d	any key: back to the table	
 ea235f73	arrows move   ESC closes	
+126bc1ff	base.ask: dbask is of type [	
+55881f37	def again():	
+81dc8045	def keep():	
 cfce06a2	in the cabinet: this disk has no database place	
 44e178d2	in the database's place: 	
 70991b4c	insert into 	
 4edb4b1d	it came	
 7a417c1f	new row - 	
+79ed72b8	nothing was kept	
 1509a742	select * from 	
 60ab1183	still a text of the cabinet: it goes to the database's place when it is written	
 2beabec4	table `	

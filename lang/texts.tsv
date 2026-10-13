@@ -187,6 +187,8 @@ b7c09646	apps/Bags.asmo	1	yes	Put in:
 0293de92	apps/Base.asmo	1	yes	            3. press A and type a value for each column, Enter after each
 c52dc20a	apps/Base.asmo	1	yes	            4. arrows move, E changes, S sorts by the column, D deletes
 a976822a	apps/Base.asmo	1	yes	            5. ESC, open Base again, type  people : the table is there
+096dbe8e	apps/Base.asmo	1	yes	    save_object("dbask", "dbask", value("q"))
+bda56769	apps/Base.asmo	1	yes	    set_text("msg", "kept: " + value("q"))
 866e3fa1	apps/Base.asmo	1	yes	   (the first 
 887bb38a	apps/Base.asmo	1	yes	  (the text `
 fc52cd9b	apps/Base.asmo	1	yes	 (...) values (...)
@@ -194,10 +196,19 @@ c295a91d	apps/Base.asmo	1	yes	 of its
 8240be78	apps/Base.asmo	1	yes	 rows are shown)
 53d27384	apps/Base.asmo	1	yes	 sectors are taken
 6961100a	apps/Base.asmo	1	yes	 where ...   insert into 
+13d9de8d	apps/Base.asmo	1	yes	(no answer yet)
 4b44c73c	apps/Base.asmo	1	yes	) values 
 9036cd1a	apps/Base.asmo	1	yes	, another's: 
+c168cf8d	apps/Base.asmo	1	yes	.row { display: flex; gap: 10px; } .ans { border: 1px solid #7B5CFF; padding: 8px; margin-top: 12px; white-space: pre; }
 0095580b	apps/Base.asmo	1	yes	; a parcel 
 49ff3021	apps/Base.asmo	1	yes	; no parcel)
+a714162b	apps/Base.asmo	1	yes	</style></head><body><div class="top"><h1>Base</h1><span class="muted">a line of SQL; the engine is the object base, its socket ask</span></div>
+25b3af1c	apps/Base.asmo	1	yes	<button onclick="keep()">Keep</button><button onclick="base.ask">Ask</button><a href="basepage">Show</a></div>
+5139070f	apps/Base.asmo	1	yes	<div class="ans">
+b9c2a85c	apps/Base.asmo	1	yes	<div class="wrap"><div class="row"><input id="q" value="" onenter="keep()">
+cd3dbaf6	apps/Base.asmo	1	yes	<div id="msg" class="muted">Type a statement, Enter keeps it, Ask carries it out.</div>
+a69733db	apps/Base.asmo	1	yes	<html><head><title>Base</title><link rel="stylesheet" href="theme"><style>
+519107a0	apps/Base.asmo	1	yes	<script type="pyton">
 6e564ec8	apps/Base.asmo	1	yes	A add  E change  D delete  S sort  O other table  Q SQL  R who answers
 077fe9c5	apps/Base.asmo	6	maybe	Base
 a86656fa	apps/Base.asmo	1	yes	Base answers the lines of SQL itself
@@ -221,11 +232,15 @@ eaae3263	apps/Base.asmo	1	yes	` was made
 edbfc2bf	apps/Base.asmo	1	yes	a space between (for example: name phone town):
 2214970d	apps/Base.asmo	1	yes	any key: back to the table
 ea235f73	apps/Base.asmo	1	yes	arrows move   ESC closes
+126bc1ff	apps/Base.asmo	1	yes	base.ask: dbask is of type [
+55881f37	apps/Base.asmo	1	yes	def again():
+81dc8045	apps/Base.asmo	1	yes	def keep():
 cfce06a2	apps/Base.asmo	1	yes	in the cabinet: this disk has no database place
 44e178d2	apps/Base.asmo	1	yes	in the database's place: 
 70991b4c	apps/Base.asmo	1	yes	insert into 
 4edb4b1d	apps/Base.asmo	1	yes	it came
 7a417c1f	apps/Base.asmo	1	yes	new row - 
+79ed72b8	apps/Base.asmo	1	yes	nothing was kept
 1509a742	apps/Base.asmo	2	yes	select * from 
 60ab1183	apps/Base.asmo	1	yes	still a text of the cabinet: it goes to the database's place when it is written
 2beabec4	apps/Base.asmo	1	yes	table `
