@@ -830,6 +830,8 @@ split_service:                          ; stands for the end of the programs fun
         je near wire_service
         cmp rdi,0x1f
         je near wire_service
+        cmp rdi,0x20                    ; v3.1.96: the locked source container of the stick, read
+        je near source_service
         cmp rdi,0x15                    ; v3.1.02: how big the program's window is now
         je near window_service
         cmp rdi,0x16
@@ -3111,6 +3113,7 @@ desk_first:                             ; stands for: call boot_desktop_ask
                                         ; (v3.1.24: the floors are not made here any more - on the owner's machine the
                                         ; desk did not start with them; `floors on` makes them, to be tried by hand)
         call lang_boot                  ; (v3.0.97: the language the cabinet says, before anything more is said)
+        call source_boot                ; v3.1.96: the locked source container of the stick, checked at every start
         mov rcx,[rel cabinet_table]
         cmp dword [rcx],0x4e424143
         jnz short desk_first_out
@@ -3140,6 +3143,16 @@ desk_first_stay:
         lea rdi,[rel desk_says_stay]
         call api_print
 desk_first_out:
+        retq
+
+; v3.1.96: the check itself is in the suit k_words (entry 8); here the suit is put on.
+source_boot:
+        mov edi,0x6
+        call suit_load
+        test eax,eax
+        jz short source_boot_no
+        call qword near [abs 0x8e060]
+source_boot_no:
         retq
 
 desk_go:                                ; the desk runs; this comes back when it is left
@@ -4042,6 +4055,50 @@ base_service_out:
 base_service_none:
         xor eax,eax
         jmp short base_service_out
+
+; v3.1.96: the source container (tools/source_container.py; Puffus writes it 1 GiB from the start of the stick)
+; read by a program: rsi -> a sector of the container, memory, sectors (1 .. 128). rax = the sectors read; 0: none.
+; What lies there is hidden by the owner's passphrase: reading it gives nothing to one who has not the passphrase.
+; Only the sectors of the container itself are given: the start found how many it has (k_words entry 8 sets
+; source_sectors - the header and what follows it; 0: this disk has no container, and nothing is read).
+SOURCE_AT   equ 2097152
+source_service:
+        push rbx
+        push r12
+        mov rbx,rsi
+        mov rdi,rbx
+        mov esi,24
+        call memory_ok
+        test eax,eax
+        jz near base_service_none
+        mov rdx,[rbx+16]
+        lea rax,[rdx-1]
+        cmp rax,128
+        jnc near base_service_none
+        mov rax,[rbx]
+        add rax,rdx
+        jc near base_service_none
+        cmp rax,[rel source_sectors]
+        ja near base_service_none
+        mov rdi,[rbx+8]
+        mov rsi,rdx
+        shl rsi,0x9
+        call memory_ok
+        test eax,eax
+        jz near base_service_none
+        mov rdi,[rbx]
+        add rdi,[rel table_sector]
+        add rdi,SOURCE_AT - 481
+        mov rsi,[rbx+8]
+        mov rdx,[rbx+16]
+        xor ecx,ecx
+        call disk_io
+        test eax,eax
+        jz near base_service_none
+        mov rax,[rbx+16]
+        jmp near base_service_out
+source_sectors:
+        dq 0
 
 backup_save:                            ; stands for the first lines of api_ob_save:
         pop rax                         ;   push rbx / push r12 / push r13 / mov rbx,rdi

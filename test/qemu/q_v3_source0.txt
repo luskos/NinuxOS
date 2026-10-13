@@ -1,0 +1,12 @@
+# q_v3_source0.txt - v3.1.96: where Source stands in the start menu (System programs). The image:
+#   python test/try/source_check.py --stick        then  python tools/qemu/qrun.py test/qemu/q_v3_source0.txt --img build/work/stick_trial.img
+qemu -smp 2 -m 2G -cpu max
+waitlog [chain] the system started 300
+wait 8
+moveto 22 750
+click
+wait 3
+moveto 80 513
+click
+wait 5
+snap s0_01_system_programs

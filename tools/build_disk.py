@@ -1081,7 +1081,7 @@ def main():
             changed.append('added, in the drawer planned: ' + said)
             added.append(line)
             continue
-        if os.path.splitext(os.path.basename(path))[0] in ('looks',):      # v3.1.89: the system's own programs - the drawer `system`
+        if os.path.splitext(os.path.basename(path))[0] in ('looks', 'source'):      # v3.1.89: the system's own programs - the drawer `system` (v3.1.96: Source)
             said, line = add_object(img, tables, open(path, 'rb').read(), os.path.splitext(os.path.basename(path))[0], system_drawer(img, tables))
             changed.append('added, in the drawer system: ' + said)
             added.append(line)

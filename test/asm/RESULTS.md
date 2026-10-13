@@ -1,12 +1,12 @@
-# The assembler of NinuxOS against NASM (version 3.1.95)
+# The assembler of NinuxOS against NASM (version 3.1.96)
 
 Made by `python test/asm/run_asm.py`: every source assembled by pyton/asm.py and by NASM, the images compared
 byte for byte.
 
-**82 sources the same as NASM's, 0 different or refused, 2 NASM does not take either.** pyton/asm.py took 28.6 s for all of them, NASM 32.1 s.
+**83 sources the same as NASM's, 0 different or refused, 2 NASM does not take either.** pyton/asm.py took 27.9 s for all of them, NASM 32.4 s.
 
 - the boot sector, `boot/Boot.kasm`: the same 512 bytes
-- the kernel, `kernel/Kernel.kasm`: the same 244952 bytes
+- the kernel, `kernel/Kernel.kasm`: the same 245144 bytes
 - the kernel, plain, `kernel/Kernel.kasm`: NASM refuses it too (C:\Users\Vatlot\Desktop\Claude\Ninux\NinuxOS_v3\kernel/Kernel.kasm:1516: error: symbol `look_fill' not defined) - not compared
 - a suit, `kernel/suits/Chips.kasm`: the same 20084 bytes
 - a suit, `kernel/suits/Network.kasm`: the same 24544 bytes
@@ -16,7 +16,7 @@ byte for byte.
 - a suit, `kernel/suits/Tools.kasm`: the same 28267 bytes
 - a suit, `kernel/suits/Tuner.kasm`: the same 15510 bytes
 - a suit, `kernel/suits/USB12.kasm`: the same 8624 bytes
-- a suit, `kernel/suits/Words.kasm`: the same 18651 bytes
+- a suit, `kernel/suits/Words.kasm`: the same 19910 bytes
 - the UEFI start, `boot/Uefi.kasm`: the same 50176 bytes
 - an object, `objects/Asmoncraft.asmo.kasm`: the same 98464 bytes
 - an object, `objects/Calc.asmo.kasm`: the same 37928 bytes
@@ -55,37 +55,38 @@ byte for byte.
 - a program for Windows (pyton/examples/basics.py), `build/asm/basics.asm`: the same 61440 bytes
 - a program for Windows (pyton/examples/more.py), `build/asm/more.asm`: the same 49152 bytes
 - a program for Windows (pyton/examples/garbage.py), `build/asm/garbage.asm`: the same 36864 bytes
-- a program for NinuxOS (apps/Bags.asmo), `build/asm/bags.asm`: the same 50568 bytes
-- a program for NinuxOS (apps/Files.asmo), `build/asm/files.asm`: the same 45840 bytes
-- a program for NinuxOS (apps/Socials.asmo), `build/asm/socials.asm`: the same 51776 bytes
-- a program for NinuxOS (apps/Desk2.asmo), `build/asm/desk2.asm`: the same 79608 bytes
-- a program for NinuxOS (apps/Acpi.asmo), `build/asm/acpi.asm`: the same 118816 bytes
-- a program for NinuxOS (apps/Lolz.asmo), `build/asm/lolz.asm`: the same 96328 bytes
-- a program for NinuxOS (apps/Link.asmo), `build/asm/link.asm`: the same 45488 bytes
-- a program for NinuxOS (apps/Layers.asmo), `build/asm/layers.asm`: the same 38328 bytes
-- a program for NinuxOS (apps/Dock.asmo), `build/asm/dock.asm`: the same 52608 bytes
-- a program for NinuxOS (apps/Npad.asmo), `build/asm/npad.asm`: the same 66224 bytes
-- a program for NinuxOS (apps/Doom.asmo), `build/asm/doom.asm`: the same 55984 bytes
-- a program for NinuxOS (apps/Sudoku.asmo), `build/asm/sudoku.asm`: the same 47840 bytes
-- a program for NinuxOS (apps/Auth.asmo), `build/asm/auth.asm`: the same 52376 bytes
-- a program for NinuxOS (apps/Solitaire.asmo), `build/asm/solitaire.asm`: the same 50752 bytes
-- a program for NinuxOS (apps/Chess.asmo), `build/asm/chess.asm`: the same 56104 bytes
-- a program for NinuxOS (apps/QR.asmo), `build/asm/qr.asm`: the same 53024 bytes
-- a program for NinuxOS (apps/Base.asmo), `build/asm/base.asm`: the same 210264 bytes
-- a program for NinuxOS (apps/Nizon.asmo), `build/asm/nizon.asm`: the same 39256 bytes
-- a program for NinuxOS (apps/Nether.asmo), `build/asm/nether.asm`: the same 39272 bytes
-- a program for NinuxOS (apps/Vedit.asmo), `build/asm/vedit.asm`: the same 39216 bytes
-- a program for NinuxOS (apps/Vplay.asmo), `build/asm/vplay.asm`: the same 39232 bytes
-- a program for NinuxOS (apps/Airxonix.asmo), `build/asm/airxonix.asm`: the same 39256 bytes
-- a program for NinuxOS (apps/Blender.asmo), `build/asm/blender.asm`: the same 39320 bytes
-- a program for NinuxOS (apps/Codex.asmo), `build/asm/codex.asm`: the same 39304 bytes
-- a program for NinuxOS (apps/Bible.asmo), `build/asm/bible.asm`: the same 39264 bytes
-- a program for NinuxOS (apps/Cloud.asmo), `build/asm/cloud.asm`: the same 39248 bytes
-- a program for NinuxOS (apps/Webcam.asmo), `build/asm/webcam.asm`: the same 39240 bytes
-- a program for NinuxOS (apps/Ftp.asmo), `build/asm/ftp.asm`: the same 39280 bytes
-- a program for NinuxOS (apps/Vps.asmo), `build/asm/vps.asm`: the same 39248 bytes
-- a program for NinuxOS (apps/MarsCraft.asmo), `build/asm/marscraft.asm`: the same 39240 bytes
-- a program for NinuxOS (apps/Based.asmo), `build/asm/based.asm`: the same 168392 bytes
-- a program for NinuxOS (apps/Looks.asmo), `build/asm/looks.asm`: the same 53624 bytes
-- a program for NinuxOS (apps/Interfacer.asmo), `build/asm/interfacer.asm`: the same 76728 bytes
-- a program for NinuxOS (apps/Reach.asmo), `build/asm/reach.asm`: the same 57504 bytes
+- a program for NinuxOS (apps/Bags.asmo), `build/asm/bags.asm`: the same 50696 bytes
+- a program for NinuxOS (apps/Files.asmo), `build/asm/files.asm`: the same 45952 bytes
+- a program for NinuxOS (apps/Socials.asmo), `build/asm/socials.asm`: the same 51888 bytes
+- a program for NinuxOS (apps/Desk2.asmo), `build/asm/desk2.asm`: the same 79720 bytes
+- a program for NinuxOS (apps/Acpi.asmo), `build/asm/acpi.asm`: the same 118944 bytes
+- a program for NinuxOS (apps/Lolz.asmo), `build/asm/lolz.asm`: the same 96456 bytes
+- a program for NinuxOS (apps/Link.asmo), `build/asm/link.asm`: the same 45616 bytes
+- a program for NinuxOS (apps/Layers.asmo), `build/asm/layers.asm`: the same 38440 bytes
+- a program for NinuxOS (apps/Dock.asmo), `build/asm/dock.asm`: the same 52720 bytes
+- a program for NinuxOS (apps/Npad.asmo), `build/asm/npad.asm`: the same 66336 bytes
+- a program for NinuxOS (apps/Doom.asmo), `build/asm/doom.asm`: the same 56096 bytes
+- a program for NinuxOS (apps/Sudoku.asmo), `build/asm/sudoku.asm`: the same 47952 bytes
+- a program for NinuxOS (apps/Auth.asmo), `build/asm/auth.asm`: the same 52488 bytes
+- a program for NinuxOS (apps/Solitaire.asmo), `build/asm/solitaire.asm`: the same 50880 bytes
+- a program for NinuxOS (apps/Chess.asmo), `build/asm/chess.asm`: the same 56216 bytes
+- a program for NinuxOS (apps/QR.asmo), `build/asm/qr.asm`: the same 53152 bytes
+- a program for NinuxOS (apps/Base.asmo), `build/asm/base.asm`: the same 210376 bytes
+- a program for NinuxOS (apps/Nizon.asmo), `build/asm/nizon.asm`: the same 39368 bytes
+- a program for NinuxOS (apps/Nether.asmo), `build/asm/nether.asm`: the same 39400 bytes
+- a program for NinuxOS (apps/Vedit.asmo), `build/asm/vedit.asm`: the same 39344 bytes
+- a program for NinuxOS (apps/Vplay.asmo), `build/asm/vplay.asm`: the same 39360 bytes
+- a program for NinuxOS (apps/Airxonix.asmo), `build/asm/airxonix.asm`: the same 39368 bytes
+- a program for NinuxOS (apps/Blender.asmo), `build/asm/blender.asm`: the same 39432 bytes
+- a program for NinuxOS (apps/Codex.asmo), `build/asm/codex.asm`: the same 39416 bytes
+- a program for NinuxOS (apps/Bible.asmo), `build/asm/bible.asm`: the same 39392 bytes
+- a program for NinuxOS (apps/Cloud.asmo), `build/asm/cloud.asm`: the same 39376 bytes
+- a program for NinuxOS (apps/Webcam.asmo), `build/asm/webcam.asm`: the same 39352 bytes
+- a program for NinuxOS (apps/Ftp.asmo), `build/asm/ftp.asm`: the same 39408 bytes
+- a program for NinuxOS (apps/Vps.asmo), `build/asm/vps.asm`: the same 39360 bytes
+- a program for NinuxOS (apps/MarsCraft.asmo), `build/asm/marscraft.asm`: the same 39368 bytes
+- a program for NinuxOS (apps/Based.asmo), `build/asm/based.asm`: the same 168504 bytes
+- a program for NinuxOS (apps/Looks.asmo), `build/asm/looks.asm`: the same 53736 bytes
+- a program for NinuxOS (apps/Interfacer.asmo), `build/asm/interfacer.asm`: the same 76840 bytes
+- a program for NinuxOS (apps/Reach.asmo), `build/asm/reach.asm`: the same 57616 bytes
+- a program for NinuxOS (apps/Source.asmo), `build/asm/source.asm`: the same 69112 bytes

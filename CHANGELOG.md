@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.1.96** (13 October 2026)
+  - The source read inside NinuxOS: container `NINUXSRC3` (every file hidden by itself, PBKDF2 + SHA-256 stream), `pyton/locked.py`, the program Source (System programs: passphrase, list, a file shown, its sum), kernel function 0x20 `source_read`, and the container checked at every start (k_words entry 8).
 - **v3.1.95** (13 October 2026)
   - The source that travels on the stick is locked with a passphrase (it was a plain zip before). The sources of the programs are no longer put into the system as readable objects.
 - **v3.1.94** (13 October 2026)

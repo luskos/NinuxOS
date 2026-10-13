@@ -1,0 +1,59 @@
+# q_v3_source1.txt - v3.1.96: Source opens the locked container of the stick. A wrong passphrase shows nothing;
+# the trial one (test/try/source_check.py: TRIAL) opens the list; the list is narrowed; a thing is read, another
+# with Cyrillic; Tab reckons the sum of a thing. The image:
+#   python test/try/source_check.py --stick        then  python tools/qemu/qrun.py test/qemu/q_v3_source1.txt --img build/work/stick_trial.img
+qemu -smp 2 -m 2G -cpu max
+waitlog [chain] the system started 300
+wait 8
+moveto 22 750
+click
+wait 3
+moveto 80 513
+click
+wait 5
+moveto 64 605
+click
+wait 8
+snap s1_01_asks
+text wrong one
+snap s1_02_typed
+enter
+wait 5
+snap s1_03_reckoning
+wait 55
+snap s1_04_refused
+text trial 3196
+enter
+wait 40
+snap s1_05_after_40s
+wait 50
+snap s1_06_list
+key down
+key down
+key down
+key right
+wait 3
+snap s1_07_list_moved
+text locked
+wait 4
+snap s1_08_narrowed
+key down
+enter
+wait 8
+snap s1_09_thing
+key right
+key right
+wait 6
+snap s1_10_thing_on
+key tab
+wait 30
+snap s1_11_sum
+esc
+wait 2
+esc
+wait 3
+text OPISANIE
+wait 4
+enter
+wait 8
+snap s1_12_cyrillic

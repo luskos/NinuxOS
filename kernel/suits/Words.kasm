@@ -9,6 +9,7 @@
 ;       entry 5   `autotest` - the words of the system one after another, what they say kept in `report` (T116)
 ;       entry 3   `shapes` - three spheres joined smoothly, drawn by rays (T97)
 ;       entry 2   `vatman` - a circuit checked, driven, made into code; rows of memory (T93, T96)
+;       entry 8   the source container of the stick checked at every start (v3.1.96; no word: the kernel calls it)
 ; The build makes the object k_words, puts the code in and signs it.
 
 %include "../Kernel.sym.inc"
@@ -30,6 +31,7 @@ dq entry_04
 dq entry_05
 dq entry_06
 dq entry_07
+dq entry_08
 [bits 64]
 
 ; ---- v3.1.06: `work` - how much work was done and how much current it took (T94) -------------------
@@ -2618,3 +2620,219 @@ tet_says_answer:
 tet_says_key:
         db 10, '  (the first number: 0x80000002 = it began, 0x80000004 = an answer to a question, 0x80000005 = it took a', 10
         db '   setting; the fourth: 0 = well, anything else = it refused)', 10, 0
+
+; ---- v3.1.96: the source container of the stick, checked at every start --------------------------------
+; The owner (13 October 2026): "the check of the container at every start" - mandatory. The container
+; (tools/source_container.py, 'NINUXSRC3') lies 1 GiB from the start of the disk the system started from; its
+; header keeps the SHA-256 of all that follows. Here every sector of it is read and the sum reckoned with the
+; kernel's own sha256_block; no passphrase is needed for that, and none is known here. The kernel calls this
+; from desk_first (kernel/New.kasm: source_boot). What it found stays in src_state: 0 not looked, 1 whole,
+; 2 CHANGED, 3 no container, 4 the disk did not give it, 5 a container of before v3.1.96.
+SRC_AT equ 2097152
+entry_08:
+        push rbx
+        push r12
+        push r13
+        push r14
+        push r15
+        mov rax,[rel src_room]
+        test rax,rax
+        jnz short src_have
+        mov edi,0x10000
+        call api_memory
+        test rax,rax
+        jz near src_out
+        mov [rel src_room],rax
+src_have:
+        mov rbx,rax
+        mov r12,[rel table_sector]      ; (table_sector: where the table of the cabinet lies, sector 481 of the system)
+        add r12,SRC_AT - 481
+        mov byte [rel src_state],3
+        mov rdi,r12
+        mov rsi,rbx
+        mov edx,1
+        xor ecx,ecx
+        call disk_io
+        test eax,eax
+        jz near src_none
+        mov rax,'NINUXSRC'
+        cmp [rbx],rax
+        jne near src_none
+        cmp word [rbx+8],'3'
+        jne near src_old
+        mov r13,[rbx+16]                ; the bytes that follow the header: whole sectors
+        test r13d,0x1ff
+        jnz near src_changed
+        shr r13,9
+        jz near src_changed
+        cmp r13,0x800000                ; (4 GiB: no container reaches further)
+        jae near src_changed
+        lea rax,[r13+1]                 ; so many sectors a program may be given (kernel/New.kasm: source_service)
+        mov [rel source_sectors],rax
+        mov rax,[rbx+24]
+        mov [rel src_want],rax
+        mov rax,[rbx+32]
+        mov [rel src_want+8],rax
+        mov rax,[rbx+40]
+        mov [rel src_want+16],rax
+        mov rax,[rbx+48]
+        mov [rel src_want+24],rax
+        lea rdi,[rel src_says_check]
+        call api_print
+        mov rdi,r13
+        shr rdi,11
+        call print_number
+        lea rdi,[rel src_says_mb]
+        call api_print
+        mov rax,[rel clock_ticks]
+        mov [rel src_began],rax
+        lea rsi,[rel d_168bc]           ; the sum begins (as the kernel's sha256 begins it)
+        lea rdi,[rel d_169dc]
+        mov ecx,8
+        rep movsd
+        mov r14,r13                     ; the sectors still to read
+        lea r15,[r12+1]
+src_next:
+        test r14,r14
+        jz short src_end
+        mov rdx,r14
+        cmp rdx,0x80
+        jbe short src_few
+        mov edx,0x80
+src_few:
+        push rdx
+        mov rdi,r15
+        mov rsi,rbx
+        xor ecx,ecx
+        call disk_io
+        pop rdx
+        test eax,eax
+        jz near src_unread
+        add r15,rdx
+        sub r14,rdx
+        shl rdx,3                       ; eight blocks of 64 bytes a sector
+        mov rsi,rbx
+src_block:
+        push rsi
+        push rdx
+        call sha256_block
+        pop rdx
+        pop rsi
+        add rsi,0x40
+        dec rdx
+        jnz short src_block
+        mov eax,r14d                    ; a dot every 32 MB: the wait is seen to go on
+        and eax,0xffff
+        cmp eax,0x80
+        jae short src_next
+        lea rdi,[rel src_says_dot]
+        call api_print
+        jmp short src_next
+src_end:
+        mov rdi,rbx                     ; the last block: 0x80, noughts, how many bits there were
+        xor eax,eax
+        mov ecx,8
+        rep stosq
+        mov byte [rbx],0x80
+        mov rax,r13
+        shl rax,12
+        bswap rax
+        mov [rbx+0x38],rax
+        mov rsi,rbx
+        call sha256_block
+        xor ecx,ecx
+        lea rsi,[rel d_169dc]
+        lea rdi,[rel src_want]
+src_same:
+        mov eax,[rsi+rcx*4]
+        bswap eax
+        cmp eax,[rdi+rcx*4]
+        jne short src_changed
+        inc ecx
+        cmp ecx,8
+        jb short src_same
+        mov byte [rel src_state],1
+        lea rdi,[rel src_says_whole]
+        call api_print
+        mov rdi,[rel clock_ticks]
+        sub rdi,[rel src_began]
+        mov eax,edi
+        xor edx,edx
+        mov ecx,100
+        div ecx
+        mov edi,eax
+        call print_number
+        lea rdi,[rel src_says_s]
+        call api_print
+        lea rdi,[rel src_log_whole]
+        call api_log
+        jmp near src_out
+src_changed:
+        mov byte [rel src_state],2
+        mov dword [rel d_11850],0xff8fb8
+        lea rdi,[rel src_says_changed]
+        call api_print
+        mov dword [rel d_11850],0xececf5
+        lea rdi,[rel src_log_changed]
+        call api_log
+        jmp near src_out
+src_unread:
+        mov byte [rel src_state],4
+        mov dword [rel d_11850],0xff8fb8
+        lea rdi,[rel src_says_unread]
+        call api_print
+        mov dword [rel d_11850],0xececf5
+        lea rdi,[rel src_log_unread]
+        call api_log
+        jmp near src_out
+src_old:
+        mov byte [rel src_state],5
+        lea rdi,[rel src_says_old]
+        call api_print
+        jmp near src_out
+src_none:
+        lea rdi,[rel src_says_none]
+        call api_print
+        lea rdi,[rel src_log_none]
+        call api_log
+src_out:
+        pop r15
+        pop r14
+        pop r13
+        pop r12
+        pop rbx
+        retq
+src_room:
+        dq 0
+src_began:
+        dq 0
+src_want:
+        dq 0, 0, 0, 0
+src_state:
+        db 0
+src_says_check:
+        db 'Source: the locked container of this disk, ', 0
+src_says_mb:
+        db ' MB, is being checked ', 0
+src_says_dot:
+        db '.', 0
+src_says_whole:
+        db ' whole (', 0
+src_says_s:
+        db ' s).', 10, 0
+src_says_changed:
+        db ' CHANGED: it is not what the build put there.', 10, 0
+src_says_unread:
+        db ' the disk did not give all of it: NOT checked.', 10, 0
+src_says_old:
+        db 'Source: the container of this disk is of before v3.1.96 - write the stick anew to have it checked.', 10, 0
+src_says_none:
+        db 'Source: no container on this disk.', 10, 0
+src_log_whole:
+        db '[source] the container is whole', 10, 0
+src_log_changed:
+        db '[source] the container is CHANGED', 10, 0
+src_log_unread:
+        db '[source] the container was not read', 10, 0
+src_log_none:
+        db '[source] no container on this disk', 10, 0

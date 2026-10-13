@@ -1,0 +1,640 @@
+# Source.asmo - Source: the source of NinuxOS read from the locked container of the stick (NinuxOS v3.1.96).
+#
+# The owner (13 October 2026): "an application in which I log in as the administrator and look at the source
+# from the container ... everything must be closed with the administrator's passphrase, the source most of all."
+# The container (tools/source_container.py, 'NINUXSRC3') lies 1 GiB from the start of the stick. The kernel only
+# hands its sectors over (source_read); what they hold is noise until the passphrase has made the key
+# (pyton/locked.py). The passphrase is typed here, kept nowhere, and forgotten as soon as the key is made.
+#   the passphrase, Enter      then: type to narrow the list, up / down a line, left / right a screen, Enter opens
+#   in a thing: up / down, left / right; Tab reckons its sum and sets it against the list's; ESC goes back
+#
+# By docs/PARADIGM.md this is a program of before the standard (9.1: drawn by hand, state in variables) -
+# it becomes a page when the shower of pages is written (T123).
+
+from locked import lk_new, lk_key, lk_check, lk_open, lk_sum_new, lk_sum_add, lk_sum_end, lk_hex
+from look import look_load, look_changed, look_colour
+
+META = {"type": "icon", "label": "Source", "kind": "app"}
+
+wx = 0
+wy = 0
+WW = 900
+WH = 620
+LK = []
+LKD = []
+state = 0           # 0 no container, 1 the passphrase is asked, 2 the list, 3 a thing
+said = ""
+word = ""           # the passphrase as it is typed
+tries = 0
+about = ""          # what the header says of the container
+rounds = 0
+index_at = 0
+index_len = 0
+SALT = []
+CHECK = []
+KEY = []
+NAMES = []
+SECS = []
+LIES = []
+REAL = []
+SQ = []
+SUMS = []
+SHOWN = []          # the things the typed letters leave
+flt = ""
+sel = 0
+top = 0
+cur = 0             # the thing that is open
+part_at = 0         # how far it has been read
+first = 0           # where the lines that are kept begin in it
+COUNTS = []         # how many lines each kept part gave
+KEEP = 8            # so many parts of 16 KB are kept as lines; the ones before are read again when asked for
+lines = []
+ftop = 0
+carry = ""
+lead = 0            # a letter of several bytes (UTF-8) that is still coming: what of it has come
+need = 0            # ... and how many bytes of it are still to come
+
+
+def draw(x, y):
+    fill_round(x + 24, y + 8, 48, 48, 0x1A1F33, 12)
+    fill_round(x + 38, y + 16, 20, 20, 0xE8ECF8, 10)
+    fill_round(x + 43, y + 21, 10, 14, 0x1A1F33, 5)
+    fill_round(x + 33, y + 28, 30, 22, 0x2F7BFF, 5)
+    fill(x + 46, y + 35, 4, 8, 0xE8ECF8)
+    text(x + 25, y + 59, "Source", 0x000000)
+    text(x + 24, y + 58, "Source", 0xFFFFFF)
+
+
+def _c(role):
+    return look_colour(LK[0], role)
+
+
+def _cols():
+    return (WW - 48) // 8
+
+
+def _rows():
+    return (WH - 34 - 132) // 18
+
+
+def _take(sector, n):
+    # n bytes of the container from its sector `sector` on; [] when the disk did not give them
+    out = []
+    while n > 0:
+        cnt = (n + 511) // 512
+        if cnt > 64:
+            cnt = 64
+        a = source_read(sector, cnt)
+        if a == 0:
+            return []
+        m = cnt * 512
+        if m > n:
+            m = n
+        i = 0
+        while i < m:
+            out.append(peek(a + i))
+            i = i + 1
+        n = n - m
+        sector = sector + cnt
+    return out
+
+
+def _num(d, at, n):
+    v = 0
+    i = n - 1
+    while i >= 0:
+        v = v * 256 + d[at + i]
+        i = i - 1
+    return v
+
+
+def _ztext(d, at, n):
+    s = ""
+    i = 0
+    while i < n and d[at + i] != 0:
+        v = d[at + i]
+        if v < 32 or v > 126:
+            v = 63
+        s = s + chr(v)
+        i = i + 1
+    return s
+
+
+def _head():
+    global state, said, about, rounds, index_at, index_len, SALT, CHECK
+    state = 0
+    d = _take(0, 512)
+    if len(d) != 512:
+        said = "The disk this system started from gave nothing 1 GiB from its start: no container there."
+        return 0
+    magic = _ztext(d, 0, 10)
+    if magic == "NINUXSRC2" or magic == "NINUXSRC1":
+        said = "The container here is of before v3.1.96 (" + magic + "): only the PC opens it. Write the stick anew."
+        return 0
+    if magic != "NINUXSRC3":
+        said = "No source container on the disk this system started from (a stick written by Puffus has it)."
+        return 0
+    about = _ztext(d, 64, 32) + ", made " + _ztext(d, 96, 32) + ", " + str(_num(d, 212, 4)) + " things, " + str(_num(d, 16, 8) // 1048576) + " MB"
+    rounds = _num(d, 208, 4)
+    index_at = _num(d, 216, 8)
+    index_len = _num(d, 224, 8)
+    SALT = d[192:208]
+    CHECK = d[232:248]
+    state = 1
+    said = "Locked. Type the administrator's passphrase and press Enter."
+    return 1
+
+
+def _list_load():
+    # the list of the container: a line a thing - name, sector, bytes as they lie, bytes as they were, squeezed, sum
+    # (read 16 KB at a time: a program has 8 MB, and a list of the whole of it does not fit beside its copy)
+    field = ""
+    row = []
+    at = 0
+    while at < index_len:
+        n = index_len - at
+        if n > 16384:
+            n = 16384
+        d = _take(index_at + at // 512, n)
+        if len(d) != n:
+            return 0
+        p = lk_open(LKD[0], KEY, 0xFFFFFFFF, at, d)
+        at = at + n
+        for v in p:
+            if v == 9:
+                row.append(field)
+                field = ""
+            elif v == 10:
+                row.append(field)
+                field = ""
+                if len(row) == 6:
+                    NAMES.append(row[0])
+                    SECS.append(int(row[1]))
+                    LIES.append(int(row[2]))
+                    REAL.append(int(row[3]))
+                    SQ.append(int(row[4]))
+                    SUMS.append(row[5])
+                row = []
+            else:
+                if v < 32 or v > 126:
+                    v = 63
+                field = field + chr(v)
+    return len(NAMES)
+
+
+def _has(name, part):
+    n = len(part)
+    if n == 0:
+        return 1
+    i = 0
+    while i + n <= len(name):
+        if name[i:i + n] == part:
+            return 1
+        i = i + 1
+    return 0
+
+
+def _filter():
+    global SHOWN, sel, top
+    SHOWN = []
+    i = 0
+    while i < len(NAMES):
+        if _has(NAMES[i], flt) == 1:
+            SHOWN.append(i)
+        i = i + 1
+    sel = 0
+    top = 0
+
+
+def _login():
+    global state, said, word, tries, KEY
+    said = "Reckoning the key from the passphrase (" + str(rounds) + " rounds) ..."
+    _all()
+    poll()
+    key = lk_key(LKD[0], word, SALT, rounds)
+    word = ""
+    c = lk_check(LKD[0], key)
+    same = 1
+    i = 0
+    while i < 16:
+        if c[i] != CHECK[i]:
+            same = 0
+        i = i + 1
+    if same == 0:
+        tries = tries + 1
+        said = "That is not the passphrase this container was locked with (" + str(tries) + "). Nothing is shown."
+        return 0
+    KEY = key
+    said = "Opening the list ..."
+    _all()
+    poll()
+    if _list_load() == 0:
+        said = "The key is right, but the list of the container could not be read from the disk."
+        return 0
+    _filter()
+    state = 2
+    said = "Open. Type to narrow the list; Enter opens a thing; ESC closes."
+    return 1
+
+
+def _lines(p, last):
+    # bytes of a text into lines of the window; UTF-8 into the system's letters (Windows-1251): Cyrillic, the
+    # dashes and the quotation marks; a letter the system has not is shown as ?
+    global carry, lead, need
+    one = carry
+    n = _cols()
+    for v in p:
+        put = 1
+        if need > 0 and v >= 0x80 and v < 0xC0:
+            lead = (lead << 6) | (v & 63)
+            need = need - 1
+            put = 0
+            if need == 0:
+                put = 1
+                v = _letter(lead)
+        elif v >= 0xF0:
+            lead = 0
+            need = 3
+            put = 0
+        elif v >= 0xE0:
+            lead = v & 15
+            need = 2
+            put = 0
+        elif v >= 0xC0:
+            lead = v & 31
+            need = 1
+            put = 0
+        elif v >= 0x80:
+            need = 0
+            v = 63
+        else:
+            need = 0
+        if put == 1:
+            if v == 10:
+                lines.append(one)
+                one = ""
+            elif v == 9:
+                one = one + "    "
+            elif v != 13:
+                if v < 32:
+                    v = 46
+                one = one + chr(v)
+            if len(one) >= n:
+                lines.append(one)
+                one = ""
+    if last == 1:
+        if len(one) > 0:
+            lines.append(one)
+        carry = ""
+    else:
+        carry = one
+
+
+def _letter(cp):
+    # a letter by its number in Unicode -> its place among the system's 256 (Windows-1251); 63: it has none
+    if cp >= 0x410 and cp <= 0x44F:
+        return cp - 0x410 + 0xC0
+    if cp == 0x401:
+        return 0xA8
+    if cp == 0x451:
+        return 0xB8
+    if cp == 0x2014:
+        return 0x97
+    if cp == 0x2013:
+        return 0x96
+    if cp == 0x201C:
+        return 0x93
+    if cp == 0x201D:
+        return 0x94
+    if cp == 0x201E:
+        return 0x84
+    if cp == 0x2018:
+        return 0x91
+    if cp == 0x2019:
+        return 0x92
+    if cp == 0x2026:
+        return 0x85
+    if cp == 0x2116:
+        return 0xB9
+    if cp == 0xAB or cp == 0xBB or cp == 0xA7 or cp == 0xB0 or cp == 0xB1 or cp == 0xB5 or cp == 0xB7 or cp == 0xA9:
+        return cp
+    return 63
+
+
+def _part():
+    # the next 16 KB of the open thing, shown again and made into lines; 1: something came
+    global part_at, said, first, lines, COUNTS, ftop
+    n = LIES[cur] - part_at
+    if n <= 0:
+        return 0
+    if n > 16384:
+        n = 16384
+    d = _take(SECS[cur] + part_at // 512, n)
+    if len(d) != n:
+        said = "The disk did not give this part of the thing."
+        return 0
+    p = lk_open(LKD[0], KEY, cur, part_at, d)
+    part_at = part_at + n
+    last = 0
+    if part_at >= LIES[cur]:
+        last = 1
+    had = len(lines)
+    _lines(p, last)
+    COUNTS.append(len(lines) - had)
+    if len(COUNTS) > KEEP:              # a long thing: the oldest part is let go (a program has 8 MB)
+        drop = COUNTS[0]
+        lines = lines[drop:]
+        COUNTS = COUNTS[1:]
+        first = first + 16384
+        ftop = ftop - drop
+        if ftop < 0:
+            ftop = 0
+    _about()
+    return 1
+
+
+def _back():
+    # the parts before the kept ones, read again: the lines above come back
+    global part_at, first, lines, COUNTS, ftop, carry, lead, need
+    old = first
+    first = first - 16384 * (KEEP // 2)
+    if first < 0:
+        first = 0
+    part_at = first
+    lines = []
+    COUNTS = []
+    carry = ""
+    lead = 0
+    need = 0
+    above = 0
+    while part_at <= old:
+        if part_at == old:
+            above = len(lines)
+        if _part() == 0:
+            return 0
+    ftop = above
+    return 1
+
+
+def _about():
+    global said
+    said = NAMES[cur] + "   bytes " + str(first) + " - " + str(part_at) + " of " + str(REAL[cur]) + "   Tab: its sum"
+    if part_at < LIES[cur]:
+        said = said + "   (down at the end: more)"
+
+
+def _open():
+    global state, cur, part_at, lines, ftop, carry, lead, need, said, first, COUNTS
+    cur = SHOWN[sel]
+    part_at = 0
+    first = 0
+    COUNTS = []
+    lines = []
+    ftop = 0
+    carry = ""
+    lead = 0
+    need = 0
+    state = 3
+    if SQ[cur] == 1:
+        lines.append("This thing lies squeezed in the container (" + str(LIES[cur]) + " bytes of " + str(REAL[cur]) + "):")
+        lines.append("it is no text to be read here. The PC takes it out:")
+        lines.append("    python tools/source_container.py unpack STICK")
+        said = NAMES[cur] + "   " + str(REAL[cur]) + " bytes   squeezed"
+        return 0
+    if LIES[cur] == 0:
+        lines.append("(empty)")
+        said = NAMES[cur] + "   0 bytes"
+        return 0
+    return _part()
+
+
+def _verify():
+    # the whole thing read and shown again, its SHA-256 reckoned and set against the one the list keeps
+    global said
+    if SQ[cur] == 1:
+        said = NAMES[cur] + ": squeezed - its sum is of the thing unsqueezed; the PC checks it (unpack)."
+        return 0
+    s = lk_sum_new(LKD[0])
+    at = 0
+    while at < LIES[cur]:
+        n = LIES[cur] - at
+        if n > 16384:
+            n = 16384
+        d = _take(SECS[cur] + at // 512, n)
+        if len(d) != n:
+            said = "The disk did not give the thing whole: not checked."
+            return 0
+        s = lk_sum_add(LKD[0], s, lk_open(LKD[0], KEY, cur, at, d))
+        at = at + n
+        said = "Reckoning the sum of " + NAMES[cur] + ": " + str(at // 1024) + " of " + str((LIES[cur] + 1023) // 1024) + " KB   (ESC stops)"
+        _said()
+        if poll() == 1:
+            if key() == 27:
+                said = "Stopped: not checked."
+                return 0
+    h = lk_hex(lk_sum_end(LKD[0], s))
+    if h == SUMS[cur]:
+        said = "WHOLE: " + NAMES[cur] + " is what was put in. SHA-256 " + h[0:24] + "..."
+        return 1
+    said = "CHANGED: " + NAMES[cur] + " is NOT what was put in (" + h[0:16] + "... against " + SUMS[cur][0:16] + "...)"
+    return 0
+
+
+def _size(n):
+    if n >= 10485760:
+        return str(n // 1048576) + " MB"
+    if n >= 10240:
+        return str(n // 1024) + " KB"
+    return str(n)
+
+
+def _said():
+    colour = _c("text_dim")
+    if len(said) > 5 and said[0:5] == "WHOLE":
+        colour = _c("on")
+    elif len(said) > 7 and (said[0:7] == "CHANGED" or said[0:7] == "That is"):
+        colour = _c("bad")
+    fill(wx + 2, wy + 84, WW - 4, 22, _c("ground"))
+    text(wx + 24, wy + 88, said[0:_cols()], colour)
+
+
+def _field(shown):
+    fill_round(wx + 20, wy + 46, WW - 40, 32, _c("line"), 10)
+    fill_round(wx + 21, wy + 47, WW - 42, 30, _c("panel_hi"), 9)
+    if len(shown) > _cols() - 6:
+        shown = shown[len(shown) - _cols() + 6:]
+    text(wx + 32, wy + 55, shown + "_", _c("text"))
+
+
+def _all():
+    fill(wx + 2, wy + 34, WW - 4, WH - 36, _c("ground"))
+    if state == 0:
+        text(wx + 24, wy + 55, "Source", _c("text"))
+    elif state == 1:
+        stars = ""
+        i = 0
+        while i < len(word):
+            stars = stars + "*"
+            i = i + 1
+        _field(stars)
+        text(wx + 24, wy + 120, "The source of the system lies on this stick, locked.", _c("text"))
+        text(wx + 24, wy + 142, "Only its sectors are read here; without the passphrase they are noise.", _c("text_dim"))
+        text(wx + 24, wy + 164, "The passphrase is kept nowhere: it is forgotten when the key is made.", _c("text_dim"))
+    elif state == 2:
+        _field(flt)
+        r = _rows()
+        i = 0
+        while i < r and top + i < len(SHOWN):
+            t = SHOWN[top + i]
+            y = wy + 114 + i * 18
+            ink = _c("text")
+            if top + i == sel:
+                fill_round(wx + 18, y - 2, WW - 36, 18, _c("accent"), 5)
+                ink = 0xFFFFFF
+            text(wx + 24, y, NAMES[t][0:_cols() - 12], ink)
+            z = _size(REAL[t])
+            text(wx + WW - 28 - len(z) * 8, y, z, ink)
+            i = i + 1
+    else:
+        text(wx + 24, wy + 55, NAMES[cur][0:_cols()], _c("text"))
+        r = _rows()
+        i = 0
+        while i < r and ftop + i < len(lines):
+            text(wx + 24, wy + 114 + i * 18, lines[ftop + i], _c("text"))
+            i = i + 1
+    _said()
+    foot = about
+    if state == 2:
+        foot = str(len(SHOWN)) + " of " + str(len(NAMES)) + " things   -   " + about
+    text(wx + 24, wy + WH - 24, foot[0:_cols()], _c("text_dim"))
+
+
+def _resized():
+    global WW, WH
+    WW = window_w()
+    WH = window_h()
+    _all()
+
+
+def _key_word(k):
+    global word
+    if k == 8:
+        word = word[0:len(word) - 1]
+    elif k == 10 or k == 13:
+        if len(word) > 0:
+            _login()
+    elif k >= 32 and k < 127 and len(word) < 120:
+        word = word + chr(k)
+
+
+def _key_list(k):
+    global flt, sel, top
+    r = _rows()
+    if k == 8:
+        if len(flt) > 0:
+            flt = flt[0:len(flt) - 1]
+            _filter()
+    elif k == 10 or k == 13:
+        if sel < len(SHOWN):
+            _open()
+    elif k == 0x80:
+        if sel > 0:
+            sel = sel - 1
+    elif k == 0x81:
+        if sel + 1 < len(SHOWN):
+            sel = sel + 1
+    elif k == 0x82:
+        sel = sel - r
+        if sel < 0:
+            sel = 0
+    elif k == 0x83:
+        sel = sel + r
+        if sel >= len(SHOWN):
+            sel = len(SHOWN) - 1
+        if sel < 0:
+            sel = 0
+    elif k >= 32 and k < 127 and len(flt) < 60:
+        flt = flt + chr(k)
+        _filter()
+    if sel < top:
+        top = sel
+    if sel >= top + r:
+        top = sel - r + 1
+
+
+def _key_thing(k):
+    global ftop
+    r = _rows()
+    if k == 9:
+        _verify()
+    elif k == 0x80:
+        if ftop == 0 and first > 0:
+            _back()
+        if ftop > 0:
+            ftop = ftop - 1
+    elif k == 0x81:
+        if ftop + r < len(lines):
+            ftop = ftop + 1
+        elif SQ[cur] == 0:
+            if _part() == 1 and ftop + r < len(lines):
+                ftop = ftop + 1
+    elif k == 0x82:
+        if ftop < r and first > 0:
+            _back()
+        ftop = ftop - r
+        if ftop < 0:
+            ftop = 0
+    elif k == 0x83:
+        if ftop + r + r > len(lines) and SQ[cur] == 0:
+            _part()
+        if ftop + r < len(lines):
+            ftop = ftop + r
+
+
+def open(sw, sh):
+    global wx, wy, state, said, flt
+    wx = (sw - WW) // 2
+    wy = (sh - 34 - WH) // 2
+    window(wx, wy, WW, WH, "Source")
+    LK.append(look_load())
+    LKD.append(lk_new())
+    _head()
+    _all()
+    asked = window_w()                  # a program that asks how big its window is can be pulled by its corner
+    prev = 0
+    while True:
+        e = poll()
+        if look_changed(LK[0]):
+            LK.pop()
+            LK.append(look_load())
+            _all()
+        if e == 3:
+            _resized()
+        elif e == 1:
+            k = key()
+            if k == 27:
+                if state == 3:
+                    state = 2
+                    said = "Type to narrow the list; Enter opens a thing; ESC closes."
+                elif state == 2 and len(flt) > 0:
+                    flt = ""
+                    _filter()
+                else:
+                    break
+            elif state == 1:
+                _key_word(k)
+            elif state == 2:
+                _key_list(k)
+            elif state == 3:
+                _key_thing(k)
+            _all()
+        elif e == 2:
+            mx = mouse_x()
+            my = mouse_y()
+            cursor_show(mx, my)
+            b = mouse_buttons()
+            if b == 1 and prev == 0:
+                if mx >= wx + WW - 26 and mx < wx + WW - 8 and my >= wy + 6 and my < wy + 24:
+                    break
+            prev = b
+    return 0

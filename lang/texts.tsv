@@ -591,7 +591,7 @@ cf6c07e7	apps/Paint.asmo	1	maybe	Pen
 da34f362	apps/QR.asmo	1	yes	Type a text and press Enter.
 62c79d8e	apps/QR.asmo	1	yes	too long: 84 letters at most
 74d2479e	apps/QR.asmo	1	yes	type, Enter: the square   ESC closes
-26bd14b1	apps/Reach.asmo	1	yes	   (down at the end: more)
+26bd14b1	apps/Reach.asmo	2	yes	   (down at the end: more)
 58fc8ba0	apps/Reach.asmo	1	yes	Asked the relay for 
 bf14d79a	apps/Reach.asmo	1	yes	Asked the relay for the next part ...
 455bfab5	apps/Reach.asmo	1	yes	Kept as the text object '
@@ -615,6 +615,44 @@ d1c7f745	apps/Socials.asmo	1	yes	Made: the object p_
 5585cb11	apps/Solitaire.asmo	6	maybe	Solitaire
 2883ddae	apps/Solitaire.asmo	1	yes	all 52 cards are up
 878d6d04	apps/Solitaire.asmo	1	yes	click a card, then where it goes; again: up to its suit   N new   ESC
+527a6c26	apps/Source.asmo	1	yes	    python tools/source_container.py unpack STICK
+f7836c44	apps/Source.asmo	1	yes	   0 bytes
+18bc16aa	apps/Source.asmo	1	yes	   Tab: its sum
+7fb752f1	apps/Source.asmo	1	yes	 KB   (ESC stops)
+15de8bdc	apps/Source.asmo	1	yes	 bytes   squeezed
+72d87cd3	apps/Source.asmo	1	yes	 bytes of 
+cbdc540d	apps/Source.asmo	1	yes	 is NOT what was put in (
+920f433f	apps/Source.asmo	1	yes	 is what was put in. SHA-256 
+917bbdb2	apps/Source.asmo	1	yes	 rounds) ...
+67b8ffc9	apps/Source.asmo	1	yes	 things   -   
+ea9834b9	apps/Source.asmo	1	yes	). Nothing is shown.
+6152463d	apps/Source.asmo	1	yes	): only the PC opens it. Write the stick anew.
+842dd848	apps/Source.asmo	1	yes	, made 
+918952bd	apps/Source.asmo	1	yes	... against 
+e79f0de2	apps/Source.asmo	1	yes	: squeezed - its sum is of the thing unsqueezed; the PC checks it (unpack).
+3bb0a9eb	apps/Source.asmo	1	maybe	CHANGED
+d82d779e	apps/Source.asmo	1	yes	Locked. Type the administrator's passphrase and press Enter.
+ecb6b646	apps/Source.asmo	1	yes	No source container on the disk this system started from (a stick written by Puffus has it).
+d725ea0f	apps/Source.asmo	1	yes	Only its sectors are read here; without the passphrase they are noise.
+77527261	apps/Source.asmo	1	yes	Open. Type to narrow the list; Enter opens a thing; ESC closes.
+aaf6abc6	apps/Source.asmo	1	yes	Opening the list ...
+c33256eb	apps/Source.asmo	1	yes	Reckoning the key from the passphrase (
+58d9e1ec	apps/Source.asmo	1	yes	Reckoning the sum of 
+6da13add	apps/Source.asmo	5	maybe	Source
+ded51683	apps/Source.asmo	1	yes	Stopped: not checked.
+30792f9d	apps/Source.asmo	1	yes	That is
+0a0d0c29	apps/Source.asmo	1	yes	That is not the passphrase this container was locked with (
+a1578b8d	apps/Source.asmo	1	yes	The container here is of before v3.1.96 (
+4480c580	apps/Source.asmo	1	yes	The disk did not give the thing whole: not checked.
+3bb9b270	apps/Source.asmo	1	yes	The disk did not give this part of the thing.
+55ff6f1b	apps/Source.asmo	1	yes	The disk this system started from gave nothing 1 GiB from its start: no container there.
+1f4265b2	apps/Source.asmo	1	yes	The key is right, but the list of the container could not be read from the disk.
+aa930d46	apps/Source.asmo	1	yes	The passphrase is kept nowhere: it is forgotten when the key is made.
+ac6dfcde	apps/Source.asmo	1	yes	The source of the system lies on this stick, locked.
+f0699907	apps/Source.asmo	1	yes	This thing lies squeezed in the container (
+05f10f2b	apps/Source.asmo	1	yes	Type to narrow the list; Enter opens a thing; ESC closes.
+3bfd359a	apps/Source.asmo	1	maybe	WHOLE
+32a5186a	apps/Source.asmo	1	yes	it is no text to be read here. The PC takes it out:
 5d603318	apps/Stranger.asmo	2	maybe	Stranger
 10933aad	apps/Stranger.asmo	1	log	[stranger] asking the system to switch the machine off
 2c8ce0a8	apps/Stranger.asmo	1	log	[stranger] still here: it was refused
@@ -1887,6 +1925,8 @@ bc3b04e1	kernel/suits/Words.kasm	1	yes	 = CDC-ECM
 b7240940	kernel/suits/Words.kasm	1	yes	 = CDC-NCM (the newer way: no driver here yet)
 76a7d7e0	kernel/suits/Words.kasm	1	yes	 = RNDIS
 7611d88c	kernel/suits/Words.kasm	1	yes	 = data pipes
+953b904e	kernel/suits/Words.kasm	1	yes	 CHANGED: it is not what the build put there.\n
+0bd90eb2	kernel/suits/Words.kasm	1	yes	 MB, is being checked 
 c4fbb416	kernel/suits/Words.kasm	1	yes	 MHz on average)\n
 363d1413	kernel/suits/Words.kasm	1	yes	 W on average\n
 d6df8b76	kernel/suits/Words.kasm	1	yes	 a second), a number at a time, the picture cut among the cores.\n
@@ -1898,10 +1938,12 @@ e838aafc	kernel/suits/Words.kasm	1	yes	 million cycles (
 db7392ec	kernel/suits/Words.kasm	1	yes	 million instructions\n
 ea2384af	kernel/suits/Words.kasm	1	yes	 million ticks a second\n
 4724b772	kernel/suits/Words.kasm	1	yes	 pictures of 320 x 200 dots in 5 seconds (
+bf5c725a	kernel/suits/Words.kasm	1	yes	 the disk did not give all of it: NOT checked.\n
 1a190b18	kernel/suits/Words.kasm	1	yes	 this processor has none\n
 966ee9ed	kernel/suits/Words.kasm	1	yes	 times (watched, not acted on).\n
 e059135a	kernel/suits/Words.kasm	1	yes	 times since the start (about once a second).\nThe key the system is signed with: as it was. The processor's table of segments: found changed 
 2a43dd97	kernel/suits/Words.kasm	1	yes	 times; the last time at 
+150952a4	kernel/suits/Words.kasm	1	yes	 whole (
 29cdd9eb	kernel/suits/Words.kasm	1	yes	 words run; what they said, in bytes: 
 e8d64f3b	kernel/suits/Words.kasm	1	yes	(UMIP and WP are turned on when the desk starts. SMEP is not: the desk itself is started by the kernel from\n a program's memory, and stops with it. `switches smep` turns SMEP on to try: the desk must not be\n entered after it.)\n
 d98881ec	kernel/suits/Words.kasm	1	yes	, 128 bits 
@@ -1928,10 +1970,17 @@ e8fccdc0	kernel/suits/Words.kasm	1	yes	Programs that run, by the turns they have
 bb1c3ff5	kernel/suits/Words.kasm	1	yes	Reached into from above: 
 72bd5971	kernel/suits/Words.kasm	1	yes	Rows of memory, one XORed with another into a third where they lie (
 4a3c2b9a	kernel/suits/Words.kasm	1	yes	Since the start, 
+a08a9b81	kernel/suits/Words.kasm	1	yes	Source: no container on this disk.\n
+7f8ec3e4	kernel/suits/Words.kasm	1	yes	Source: the container of this disk is of before v3.1.96 - write the stick anew to have it checked.\n
+d7c3582f	kernel/suits/Words.kasm	1	yes	Source: the locked container of this disk, 
 349b5304	kernel/suits/Words.kasm	1	yes	THE CELLAR WAS REACHED AND THE MACHINE STILL RUNS - the floors do not hold.\n
 0400d599	kernel/suits/Words.kasm	1	yes	The floors are not made. `floors on` makes them (the cellar and floor 0: 6 MB at the top of the memory under 4 GB);\nthen start the desk and the programs, and `floors` says whether anything reached into them.\n
 2e35d852	kernel/suits/Words.kasm	1	yes	Turned on for this run, on the first core: WP, and UMIP if this processor has it.\n
 7adc0716	kernel/suits/Words.kasm	1	yes	Vatman on this machine - each way worked for one second, on one core.\nA circuit, the full adder of five gates (inputs 12, 10 and 0):\n
+01c6712f	kernel/suits/Words.kasm	1	log	[source] no container on this disk\n
+f5c2f235	kernel/suits/Words.kasm	1	log	[source] the container is CHANGED\n
+8bf5a0dc	kernel/suits/Words.kasm	1	log	[source] the container is whole\n
+5f5e70e3	kernel/suits/Words.kasm	1	log	[source] the container was not read\n
 f5f52931	kernel/suits/Words.kasm	1	yes	a word at a time 
 177fcfbf	kernel/suits/Words.kasm	1	yes	autotest: no memory.\n
 e1399c6c	kernel/suits/Words.kasm	1	yes	chips circuit

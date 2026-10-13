@@ -1,0 +1,10 @@
+# q_v3_source2.txt - v3.1.96: the source container is checked at every start (k_words entry 8, called by the
+# kernel's desk_first). ESC keeps the shell, so that what the start said can be read. Run it on three images:
+#   build/work/stick_trial.img          "[source] the container is whole"         (python test/try/source_check.py --stick)
+#   disk.img                            "[source] no container on this disk"
+#   build/work/stick_spoilt.img         "[source] the container is CHANGED"       (a byte of the trial stick changed)
+qemu -smp 2 -m 2G -cpu max
+waitlog [source] 600
+esc
+wait 3
+snap s2_start

@@ -962,6 +962,40 @@ ninux_relay_taken:
         pop r12
         pop rbx
         ret
+sys_source_read:                        ; (a sector of the source container, sectors 1 .. 64) -> where they lie in my memory
+        push rbx                        ; (peek reads them; the same room every time); 0: not read (v3.1.96)
+        push r12
+        mov rbx, rdi
+        mov r12, rsi
+        lea rax, [r12 - 1]
+        cmp rax, 64
+        jae ninux_source_none
+        mov rax, [rel ninux_source_room]
+        test rax, rax
+        jnz ninux_source_have
+        mov edi, 0x8008
+        call rt_alloc
+        mov [rel ninux_source_room], rax
+ninux_source_have:
+        sub rsp, 24
+        mov [rsp], rbx
+        mov [rsp + 8], rax
+        mov [rsp + 16], r12
+        mov edi, 0x20
+        mov rsi, rsp
+        mov rax, [rel ninux_api]
+        call [rax + 0x118]
+        add rsp, 24
+        test rax, rax
+        jle ninux_source_none
+        mov rax, [rel ninux_source_room]
+        jmp ninux_source_out
+ninux_source_none:
+        xor eax, eax
+ninux_source_out:
+        pop r12
+        pop rbx
+        ret
 sys_wire_put:                           ; (a text): sent on the wire -> how many letters went; -1: this machine has no wire (v3.1.94)
         sub rsp, 24
         mov [rsp], rdi
@@ -1389,5 +1423,6 @@ ninux_rating:   dq 0
 ninux_net_room: dq 0
 ninux_shell_room: dq 0
 ninux_data_kept: dq 0
+ninux_source_room: dq 0
 ninux_picture_kept: dq 0
 %endmacro

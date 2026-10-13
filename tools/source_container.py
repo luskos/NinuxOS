@@ -1,29 +1,37 @@
 #!/usr/bin/env python3
 # source_container.py - the whole source of the project in one LOCKED container that travels with every build,
 # so that the stick alone is enough to get the project back - and only for the one who has the passphrase
-# (NinuxOS v3.0.0; locked since v3.1.95).
+# (NinuxOS v3.0.0; locked since v3.1.95; opened inside NinuxOS itself since v3.1.96).
 #
 #   python tools/source_container.py pack                 -> build/source/NinuxOS_source.nxc   (the files git knows, the key)
 #   python tools/source_container.py pack --all           ... and the whole history (a git bundle of every branch)
 #   python tools/source_container.py check FILE           is it whole? (no passphrase is needed for that)
+#   python tools/source_container.py list FILE            what is inside (the passphrase is needed)
 #   python tools/source_container.py unpack FILE [DIR]    take the files out (DIR: default ./NinuxOS_source)
+#   python tools/source_container.py stick IMAGE OUT      a copy of IMAGE with the container where Puffus puts it
+#                                                         on a stick - for QEMU (`qrun.py --img OUT`)
 #
 # FILE can be the container itself, an image of a stick, or a stick: \\.\PhysicalDrive2
 # (Administrator; turn USB write protection on first - see docs). Puffus writes the container onto
 # the stick 1 GiB from its start, far behind the system; build_disk.py makes it at every build.
 #
 # The owner (13 October 2026): "from this version on the source is kept on the stick together with the build ...
-# make sure it cannot easily be taken out if someone clones it ... everything that takes room has a sum."
+# make sure it cannot easily be taken out if someone clones it ... an application in which I log in as the
+# administrator and look at the source from the container ... the check of the container at every start."
 #
-# The container: one sector of header, then what gpg made of a zip (OpenPGP, AES-256, the passphrase stretched
-# 65 million times with SHA-512 - a guess costs about a second).
-#   0   'NINUXSRC2', 0          8 bytes at 16: the length of the locked part     32 bytes at 24: its SHA-256
-#   64  the version, 0          96  the day it was made, 0                       128 how it is locked, 0
-# The passphrase is the one line of build/key/archive.pass - the owner's, never in git, never on the stick.
-# Without it the container is noise: who clones the stick has the sum and the version, nothing else.
-# Inside the zip: every file git knows; `_key/build.key` (the key the build signs the Sentinel's list with -
-# without it the project could not be built for this system again); with --all `_history/NinuxOS.bundle`.
-# A container of before v3.1.95 ('NINUXSRC1', a plain zip) is still read.
+# The container, 'NINUXSRC3' (v3.1.96): made so that NinuxOS itself can open any one file of it without the
+# others (the program Source; pyton/locked.py is the same reckoning in PyTon). One sector of header:
+#   0   'NINUXSRC3', 0      16  8 bytes: how many bytes follow the header     24  32 bytes: their SHA-256
+#   64  the version, 0      96  the day, 0        128 how it is locked, 0
+#   192 16 bytes of salt    208 the rounds of the key (4 bytes)      212 how many things (4 bytes)
+#   216 the sector the list begins at (8 bytes)   224 its length in bytes (8)   232 16 bytes that tell a wrong passphrase
+# Then the things, each from a new sector, hidden; then the list, hidden as the thing 0xFFFFFFFF: a line a thing -
+#   name, tab, its first sector, tab, bytes as they lie, tab, bytes as they were, tab, 1 if squeezed (deflate), tab, SHA-256
+# The key: PBKDF2-HMAC-SHA-256 of the passphrase and the salt. The stream that hides thing F: block B (32 bytes)
+# is SHA-256(key | F | B). The passphrase is the one line of build/key/archive.pass - the owner's, never in git,
+# never on the stick. Without it the container is noise with a sum.
+# Inside: every file git knows; `_key/build.key` (the key the build signs the Sentinel's list with); with --all
+# `_history/NinuxOS.bundle`. Containers of before are still read: 'NINUXSRC1' (a plain zip), 'NINUXSRC2' (gpg).
 
 import datetime
 import hashlib
@@ -34,20 +42,24 @@ import struct
 import subprocess
 import sys
 import zipfile
+import zlib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, '..'))
 OUT = os.path.join(ROOT, 'build', 'source', 'NinuxOS_source.nxc')
 PASS = os.path.join(ROOT, 'build', 'key', 'archive.pass')
 KEY = os.path.join(ROOT, 'build', 'key', 'build.key')
-MAGIC = b'NINUXSRC2\0'
+MAGIC = b'NINUXSRC3\0'
+MAGIC_GPG = b'NINUXSRC2\0'
 MAGIC_PLAIN = b'NINUXSRC1\0'
 SECTOR = 512
 STICK_OFFSET = 1 << 30                  # where Puffus puts it on a stick
+ROUNDS = 20000                          # of the key: what PyTon inside NinuxOS reckons in some seconds
+SQUEEZE_FROM = 1 << 20                  # a thing this big is squeezed; the smaller lie as they are, to be read in parts
+TEXT_UP_TO = 16 << 20                   # ... but not a text smaller than this (kernel/Kernel.kasm): Source shows it
+LIST = 0xFFFFFFFF
 GIT = shutil.which('git') or r'C:\Program Files\Git\cmd\git.exe'
 GPG = shutil.which('gpg') or r'C:\Program Files\Git\usr\bin\gpg.exe'
-LOCK = ['--symmetric', '--cipher-algo', 'AES256', '--s2k-mode', '3', '--s2k-digest-algo', 'SHA512',
-        '--s2k-count', '65011712', '--compress-algo', 'none']
 
 
 def version():
@@ -73,78 +85,128 @@ def tracked_files():
     return sorted(found)
 
 
-def gpg(args, what):
-    r = subprocess.run([GPG, '--batch', '--yes', '--pinentry-mode', 'loopback', '--passphrase-file', PASS] + args,
-                       capture_output=True, text=True)
-    if r.returncode != 0:
-        sys.exit('source: gpg could not %s\n%s' % (what, (r.stderr or r.stdout)[:1500]))
-
-
-def need_pass():
+def passphrase():
     if not os.path.exists(PASS) or not open(PASS, encoding='utf-8').read().strip():
         sys.exit('source: no passphrase. The container is never made unlocked: write one line into '
                  'build/key/archive.pass (it stays with the owner) and run again.')
+    return open(PASS, encoding='utf-8').read().strip().encode('utf-8')
+
+
+def key_of(word, salt, rounds):
+    return hashlib.pbkdf2_hmac('sha256', word, salt, rounds, 32)
+
+
+def hide(key, thing, data, at=0):
+    """the bytes hidden (or shown again: the same step); `at`: where in the thing they lie, a multiple of 32"""
+    head = key + struct.pack('>I', thing)
+    first = at // 32
+    stream = b''.join(hashlib.sha256(head + struct.pack('>I', b)).digest()
+                      for b in range(first, first + (len(data) + 31) // 32))
+    n = len(data)
+    return (int.from_bytes(data, 'big') ^ int.from_bytes(stream[:n], 'big')).to_bytes(n, 'big')
+
+
+def self_check():
+    """the PC's reckoning and pyton/locked.py are one: else what is made here could not be opened in NinuxOS"""
+    sys.path.insert(0, os.path.join(ROOT, 'pyton'))
+    import locked
+    L = locked.lk_new()
+    salt = bytes(range(16))
+    key = key_of(b'a trial', salt, 3)
+    data = bytes(range(200))
+    if (bytes(locked.lk_key(L, 'a trial', list(salt), 3)) != key
+            or bytes(locked.lk_open(L, list(key), 5, 64, list(data))) != hide(key, 5, data, 64)
+            or bytes(locked.lk_check(L, list(key))) != hashlib.sha256(key + b'check').digest()[:16]):
+        sys.exit('source: this tool and pyton/locked.py do not reckon the same - nothing was made')
 
 
 def pack(out=OUT, history=False):
-    need_pass()
+    word = passphrase()
+    self_check()
     skip = os.path.relpath(out, ROOT).replace('\\', '/')
     os.makedirs(os.path.dirname(out), exist_ok=True)
-    plain = out + '.zip.tmp'
-    locked = out + '.gpg.tmp'
-    count = 0
+    things = []                             # (name inside, path)
+    for f in tracked_files():
+        path = os.path.join(ROOT, f)
+        if f == skip or f.startswith('build/source/') or not os.path.isfile(path):
+            continue
+        things.append((f, path))
+    if os.path.exists(KEY):
+        things.append(('_key/build.key', KEY))
+    bundle = out + '.bundle.tmp'
+    if history:
+        r = subprocess.run([GIT, '-C', ROOT, 'bundle', 'create', bundle, '--all'], capture_output=True, text=True)
+        if r.returncode != 0:
+            sys.exit('source: git could not make the bundle of the history\n' + r.stderr[:1500])
+        things.append(('_history/NinuxOS.bundle', bundle))
+    salt = os.urandom(16)
+    key = key_of(word, salt, ROUNDS)
+    whole = hashlib.sha256()
+    lines = []
+    tmp = out + '.tmp'
     try:
-        with zipfile.ZipFile(plain, 'w', zipfile.ZIP_DEFLATED, compresslevel=6) as z:
-            for f in tracked_files():
-                path = os.path.join(ROOT, f)
-                if f == skip or f.startswith('build/source/') or not os.path.isfile(path):
-                    continue
-                z.write(path, f)
-                count += 1
-            if os.path.exists(KEY):
-                z.write(KEY, '_key/build.key')
-            if history:
-                bundle = out + '.bundle.tmp'
-                r = subprocess.run([GIT, '-C', ROOT, 'bundle', 'create', bundle, '--all'], capture_output=True, text=True)
-                if r.returncode != 0:
-                    sys.exit('source: git could not make the bundle of the history\n' + r.stderr[:1500])
-                z.write(bundle, '_history/NinuxOS.bundle', zipfile.ZIP_STORED)
-                os.remove(bundle)
-        if os.path.exists(locked):
-            os.remove(locked)
-        gpg(LOCK + ['-o', locked, plain], 'lock the container')
-        size = os.path.getsize(locked)
-        sha = hashlib.sha256()
-        with open(locked, 'rb') as f:
-            for part in iter(lambda: f.read(1 << 20), b''):
-                sha.update(part)
-        head = bytearray(SECTOR)
-        head[0:len(MAGIC)] = MAGIC
-        struct.pack_into('<Q', head, 16, size)
-        head[24:56] = sha.digest()
-        v = ('NinuxOS v' + version()).encode()[:31]
-        head[64:64 + len(v)] = v
-        day = datetime.date.today().isoformat().encode()
-        head[96:96 + len(day)] = day
-        how = b'locked: OpenPGP AES-256, the passphrase is the owner\'s' + (b'; with the history' if history else b'')
-        head[128:128 + len(how)] = how
-        with open(out, 'wb') as o:
+        with open(tmp, 'wb') as o:
+            o.write(bytes(SECTOR))
+            sector = 1
+
+            def put(data):
+                nonlocal sector
+                data += bytes(-len(data) % SECTOR)
+                o.write(data)
+                whole.update(data)
+                sector += len(data) // SECTOR
+
+            for number, (name, path) in enumerate(things):
+                raw = open(path, 'rb').read()
+                lies, squeezed = raw, 0
+                if len(raw) >= SQUEEZE_FROM and not name.endswith('.bundle') and (len(raw) >= TEXT_UP_TO or b'\0' in raw[:1 << 16]):
+                    c = zlib.compressobj(6, zlib.DEFLATED, -15)
+                    small = c.compress(raw) + c.flush()
+                    if len(small) < len(raw) * 9 // 10:
+                        lies, squeezed = small, 1
+                lines.append('%s\t%d\t%d\t%d\t%d\t%s\n' % (name, sector, len(lies), len(raw), squeezed, hashlib.sha256(raw).hexdigest()))
+                for at in range(0, max(len(lies), 1), 1 << 22):
+                    part = hide(key, number, lies[at:at + (1 << 22)], at)
+                    if at + (1 << 22) < len(lies):
+                        o.write(part)
+                        whole.update(part)
+                        sector += len(part) // SECTOR
+                    else:
+                        put(part)
+            index = ''.join(lines).encode('utf-8')
+            index_at = sector
+            put(hide(key, LIST, index))
+            body = (sector - 1) * SECTOR
+            head = bytearray(SECTOR)
+            head[0:len(MAGIC)] = MAGIC
+            struct.pack_into('<Q', head, 16, body)
+            head[24:56] = whole.digest()
+            v = ('NinuxOS v' + version()).encode()[:31]
+            head[64:64 + len(v)] = v
+            day = datetime.date.today().isoformat().encode()
+            head[96:96 + len(day)] = day
+            how = b'locked: the passphrase is the owner\'s' + (b'; with the history' if history else b'')
+            head[128:128 + len(how)] = how
+            head[192:208] = salt
+            struct.pack_into('<II', head, 208, ROUNDS, len(things))
+            struct.pack_into('<QQ', head, 216, index_at, len(index))
+            head[232:248] = hashlib.sha256(key + b'check').digest()[:16]
+            o.seek(0)
             o.write(head)
-            with open(locked, 'rb') as f:
-                shutil.copyfileobj(f, o, 1 << 20)
-            o.write(b'\0' * (-size % SECTOR))
+        if os.path.exists(out):
+            os.remove(out)
+        os.rename(tmp, out)
     finally:
-        for t in (plain, locked, out + '.bundle.tmp'):
+        for t in (tmp, bundle):
             if os.path.exists(t):
                 os.remove(t)
-    print('source: %d files%s, locked, %d bytes -> %s' % (count, ' and the whole history' if history else '',
+    print('source: %d files%s, locked, %d bytes -> %s' % (len(things), ' with the whole history' if history else '',
                                                            os.path.getsize(out), os.path.relpath(out, ROOT)))
     return out
 
 
 def read(path):
-    """-> (is it locked, what lies inside FILE: the locked part or the old plain zip), checked;
-    looks at the start and 1 GiB in"""
+    """-> (the header, what follows it in FILE), checked by its sum; looks at the start and 1 GiB in"""
     with open(path, 'rb', buffering=0) as f:
         for off in (0, STICK_OFFSET):
             try:
@@ -152,7 +214,7 @@ def read(path):
                 head = f.read(SECTOR)
             except OSError:
                 continue
-            if head[:len(MAGIC)] not in (MAGIC, MAGIC_PLAIN):
+            if head[:10] not in (MAGIC, MAGIC_GPG, MAGIC_PLAIN):
                 continue
             length = struct.unpack_from('<Q', head, 16)[0]
             data = b''
@@ -167,35 +229,70 @@ def read(path):
                 sys.exit('source: the container at %d is damaged (its SHA-256 does not match)' % off)
             what = head[64:96].split(b'\0')[0].decode(errors='replace')
             day = head[96:128].split(b'\0')[0].decode(errors='replace')
-            locked = head[:len(MAGIC)] == MAGIC
-            print('source: %s, made %s, %d bytes, whole, %s' % (what, day, length, 'locked' if locked else 'NOT locked (made before v3.1.95)'))
-            return locked, data
+            kind = {MAGIC: 'locked', MAGIC_GPG: 'locked (gpg, v3.1.95)', MAGIC_PLAIN: 'NOT locked (made before v3.1.95)'}[head[:10]]
+            print('source: %s, made %s, %d bytes, whole, %s' % (what, day, length, kind))
+            return head, data
     sys.exit('source: no container found in ' + path)
 
 
+def opened(head, data):
+    """-> the key and the list [(name, sector, bytes as they lie, bytes as they were, squeezed, sum)]"""
+    rounds, count = struct.unpack_from('<II', head, 208)
+    index_at, index_len = struct.unpack_from('<QQ', head, 216)
+    key = key_of(passphrase(), bytes(head[192:208]), rounds)
+    if hashlib.sha256(key + b'check').digest()[:16] != head[232:248]:
+        sys.exit('source: the passphrase of build/key/archive.pass is not the one this container was locked with')
+    at = (index_at - 1) * SECTOR
+    rows = []
+    for line in hide(key, LIST, data[at:at + index_len]).decode('utf-8').splitlines():
+        name, sector, lies, real, squeezed, sha = line.split('\t')
+        rows.append((name, int(sector), int(lies), int(real), int(squeezed), sha))
+    return key, rows
+
+
+def thing(key, data, number, row):
+    name, sector, lies, real, squeezed, sha = row
+    at = (sector - 1) * SECTOR
+    raw = hide(key, number, data[at:at + lies])
+    if squeezed:
+        raw = zlib.decompress(raw, -15)
+    if len(raw) != real or hashlib.sha256(raw).hexdigest() != sha:
+        sys.exit('source: %s is not what was put in (its sum does not match)' % name)
+    return raw
+
+
 def unpack(path, to):
-    locked, data = read(path)
-    if locked:
-        need_pass()
-        os.makedirs(to, exist_ok=True)
-        tmp = os.path.join(to, '_locked.tmp')
-        zipped = os.path.join(to, '_plain.tmp')
-        try:
-            with open(tmp, 'wb') as f:
-                f.write(data)
-            gpg(['-o', zipped, '--decrypt', tmp], 'open the container: is build/key/archive.pass the passphrase it was locked with?')
-            with zipfile.ZipFile(zipped) as z:
-                z.extractall(to)
-                n = len(z.namelist())
-        finally:
-            for t in (tmp, zipped):
-                if os.path.exists(t):
-                    os.remove(t)
+    head, data = read(path)
+    if head[:10] == MAGIC:
+        key, rows = opened(head, data)
+        for number, row in enumerate(rows):
+            target = os.path.join(to, row[0])
+            os.makedirs(os.path.dirname(target) or '.', exist_ok=True)
+            with open(target, 'wb') as f:
+                f.write(thing(key, data, number, row))
+        n = len(rows)
     else:
+        if head[:10] == MAGIC_GPG:
+            passphrase()
+            r = subprocess.run([GPG, '--batch', '--yes', '--pinentry-mode', 'loopback', '--passphrase-file', PASS, '--decrypt'],
+                               input=data, capture_output=True)
+            if r.returncode != 0:
+                sys.exit('source: gpg could not open the container\n' + r.stderr.decode(errors='replace')[:1500])
+            data = r.stdout
         with zipfile.ZipFile(io.BytesIO(data)) as z:
             z.extractall(to)
             n = len(z.namelist())
-    print('source: %d files -> %s' % (n, to))
+    print('source: %d files, each with the sum it was put in with -> %s' % (n, to))
+
+
+def stick(image, out):
+    """IMAGE with the container 1 GiB in, as Puffus leaves a stick"""
+    box = open(OUT, 'rb').read()
+    shutil.copyfile(image, out)
+    with open(out, 'r+b') as f:
+        f.seek(STICK_OFFSET)
+        f.write(box)
+    print('source: %s = %s and the container (%d bytes) 1 GiB in' % (out, image, len(box)))
 
 
 def main():
@@ -204,10 +301,18 @@ def main():
         pack(history=a[1:] == ['--all'])
     elif a[:1] == ['check'] and len(a) == 2:
         read(a[1])
+    elif a[:1] == ['list'] and len(a) == 2:
+        head, data = read(a[1])
+        if head[:10] != MAGIC:
+            sys.exit('source: a container of before v3.1.96 has no list - unpack it')
+        for name, sector, lies, real, squeezed, sha in opened(head, data)[1]:
+            print('%10d  %s  %s' % (real, sha[:16], name))
     elif a[:1] == ['unpack'] and len(a) in (2, 3):
         unpack(a[1], a[2] if len(a) == 3 else 'NinuxOS_source')
+    elif a[:1] == ['stick'] and len(a) == 3:
+        stick(a[1], a[2])
     else:
-        sys.exit('usage: source_container.py pack [--all] | check FILE | unpack FILE [DIR]')
+        sys.exit('usage: source_container.py pack [--all] | check FILE | list FILE | unpack FILE [DIR] | stick IMAGE OUT')
 
 
 if __name__ == '__main__':

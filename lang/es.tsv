@@ -615,6 +615,44 @@ d1c7f745	Made: the object p_
 5585cb11	Solitaire	
 2883ddae	all 52 cards are up	
 878d6d04	click a card, then where it goes; again: up to its suit   N new   ESC	
+527a6c26	    python tools/source_container.py unpack STICK	
+f7836c44	   0 bytes	
+18bc16aa	   Tab: its sum	
+7fb752f1	 KB   (ESC stops)	
+15de8bdc	 bytes   squeezed	
+72d87cd3	 bytes of 	
+cbdc540d	 is NOT what was put in (	
+920f433f	 is what was put in. SHA-256 	
+917bbdb2	 rounds) ...	
+67b8ffc9	 things   -   	
+ea9834b9	). Nothing is shown.	
+6152463d	): only the PC opens it. Write the stick anew.	
+842dd848	, made 	
+918952bd	... against 	
+e79f0de2	: squeezed - its sum is of the thing unsqueezed; the PC checks it (unpack).	
+3bb0a9eb	CHANGED	
+d82d779e	Locked. Type the administrator's passphrase and press Enter.	
+ecb6b646	No source container on the disk this system started from (a stick written by Puffus has it).	
+d725ea0f	Only its sectors are read here; without the passphrase they are noise.	
+77527261	Open. Type to narrow the list; Enter opens a thing; ESC closes.	
+aaf6abc6	Opening the list ...	
+c33256eb	Reckoning the key from the passphrase (	
+58d9e1ec	Reckoning the sum of 	
+6da13add	Source	
+ded51683	Stopped: not checked.	
+30792f9d	That is	
+0a0d0c29	That is not the passphrase this container was locked with (	
+a1578b8d	The container here is of before v3.1.96 (	
+4480c580	The disk did not give the thing whole: not checked.	
+3bb9b270	The disk did not give this part of the thing.	
+55ff6f1b	The disk this system started from gave nothing 1 GiB from its start: no container there.	
+1f4265b2	The key is right, but the list of the container could not be read from the disk.	
+aa930d46	The passphrase is kept nowhere: it is forgotten when the key is made.	
+ac6dfcde	The source of the system lies on this stick, locked.	
+f0699907	This thing lies squeezed in the container (	
+05f10f2b	Type to narrow the list; Enter opens a thing; ESC closes.	
+3bfd359a	WHOLE	
+32a5186a	it is no text to be read here. The PC takes it out:	
 5d603318	Stranger	
 10933aad	[stranger] asking the system to switch the machine off	
 2c8ce0a8	[stranger] still here: it was refused	
@@ -1887,6 +1925,8 @@ bc3b04e1	 = CDC-ECM
 b7240940	 = CDC-NCM (the newer way: no driver here yet)	
 76a7d7e0	 = RNDIS	
 7611d88c	 = data pipes	
+953b904e	 CHANGED: it is not what the build put there.\n	
+0bd90eb2	 MB, is being checked 	
 c4fbb416	 MHz on average)\n	
 363d1413	 W on average\n	
 d6df8b76	 a second), a number at a time, the picture cut among the cores.\n	
@@ -1898,10 +1938,12 @@ e838aafc	 million cycles (
 db7392ec	 million instructions\n	
 ea2384af	 million ticks a second\n	
 4724b772	 pictures of 320 x 200 dots in 5 seconds (	
+bf5c725a	 the disk did not give all of it: NOT checked.\n	
 1a190b18	 this processor has none\n	
 966ee9ed	 times (watched, not acted on).\n	
 e059135a	 times since the start (about once a second).\nThe key the system is signed with: as it was. The processor's table of segments: found changed 	
 2a43dd97	 times; the last time at 	
+150952a4	 whole (	
 29cdd9eb	 words run; what they said, in bytes: 	
 e8d64f3b	(UMIP and WP are turned on when the desk starts. SMEP is not: the desk itself is started by the kernel from\n a program's memory, and stops with it. `switches smep` turns SMEP on to try: the desk must not be\n entered after it.)\n	
 d98881ec	, 128 bits 	
@@ -1928,10 +1970,17 @@ e8fccdc0	Programs that run, by the turns they have had (none listed: none runs):
 bb1c3ff5	Reached into from above: 	
 72bd5971	Rows of memory, one XORed with another into a third where they lie (	
 4a3c2b9a	Since the start, 	
+a08a9b81	Source: no container on this disk.\n	
+7f8ec3e4	Source: the container of this disk is of before v3.1.96 - write the stick anew to have it checked.\n	
+d7c3582f	Source: the locked container of this disk, 	
 349b5304	THE CELLAR WAS REACHED AND THE MACHINE STILL RUNS - the floors do not hold.\n	
 0400d599	The floors are not made. `floors on` makes them (the cellar and floor 0: 6 MB at the top of the memory under 4 GB);\nthen start the desk and the programs, and `floors` says whether anything reached into them.\n	
 2e35d852	Turned on for this run, on the first core: WP, and UMIP if this processor has it.\n	
 7adc0716	Vatman on this machine - each way worked for one second, on one core.\nA circuit, the full adder of five gates (inputs 12, 10 and 0):\n	
+01c6712f	[source] no container on this disk\n	
+f5c2f235	[source] the container is CHANGED\n	
+8bf5a0dc	[source] the container is whole\n	
+5f5e70e3	[source] the container was not read\n	
 f5f52931	a word at a time 	
 177fcfbf	autotest: no memory.\n	
 e1399c6c	chips circuit	

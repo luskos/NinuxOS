@@ -1,4 +1,4 @@
-% NinuxOS_Architecture.tex - the system and the files of the project, as of v3.1.95.
+% NinuxOS_Architecture.tex - the system and the files of the project, as of v3.1.96.
 % Written anew on 10 October 2026 from the running system and its disk image; the old
 % document was lost with the disk.   pdflatex NinuxOS_Architecture.tex  (twice, for the contents)
 \documentclass[11pt,a4paper]{article}
@@ -16,7 +16,7 @@
 \setlist{itemsep=2pt,topsep=4pt}
 
 \title{NinuxOS\\[4pt]\large Architecture of the system and of the project\\[2pt]
-\normalsize project version 3.1.95 \quad (the system on the disk: the v2.9.59 kernel)}
+\normalsize project version 3.1.96 \quad (the system on the disk: the v2.9.59 kernel)}
 \author{}
 \date{10 October 2026}
 
@@ -699,16 +699,38 @@ The whole source of the project in one file, made at every build by
 \begin{longtable}{@{}l p{12cm}@{}}
 \toprule
 offset & what \\ \midrule
-0 & \texttt{NINUXSRC1} and a zero byte \\
-16 & 8 bytes: the length of the zip \\
-24 & 32 bytes: the SHA-256 of the zip \\
-64 & the version as text, e.g.\ \texttt{NinuxOS v3.0.01}, zero-ended \\
-96 & the day it was made, \texttt{2026-10-10}, zero-ended \\
-512 & the zip: every file git knows, with its path; then zeros up to a whole sector \\
+0 & \texttt{NINUXSRC3} and a zero byte (v3.1.96; \texttt{NINUXSRC1} was a plain zip, \texttt{NINUXSRC2} a zip locked by gpg) \\
+16 & 8 bytes: how many bytes follow the header (whole sectors) \\
+24 & 32 bytes: their SHA-256 \\
+64 & the version as text, e.g.\ \texttt{NinuxOS v3.1.96}, zero-ended \\
+96 & the day it was made, \texttt{2026-10-13}, zero-ended \\
+128 & how it is locked, as text \\
+192 & 16 bytes of salt \\
+208 & 4 bytes: the rounds of the key (20000); 212: 4 bytes: how many things \\
+216 & 8 bytes: the sector the list begins at; 224: 8 bytes: its length in bytes \\
+232 & 16 bytes that tell a wrong passphrase: the start of SHA-256(key, \texttt{check}) \\
+512 & the things, each from a new sector, hidden; then the list, hidden as the thing \texttt{0xFFFFFFFF} \\
 \bottomrule
 \end{longtable}
 
-\noindent It is checked, not secret.
+\noindent A line of the list is a thing: its name, its first sector (the header is sector 0), the bytes as they
+lie, the bytes as they were, 1 if it is squeezed (deflate; only things of 1 MB and more that are no text under
+16 MB), its SHA-256 - parted by tabs. The key is PBKDF2 with HMAC-SHA-256 of the owner's passphrase (the line of
+\file{build/key/archive.pass}, never in git, never on the stick) and the salt; block $B$ (32 bytes) of the stream
+that hides thing $F$ is SHA-256(key, $F$, $B$), the two numbers as 4 bytes with the big end first - so any part of a
+thing is opened without the parts before it. \file{pyton/locked.py} is the same reckoning in PyTon
+(\texttt{lk\_key}, \texttt{lk\_check}, \texttt{lk\_open}, \texttt{lk\_sum\_new/add/end}); the tool checks itself
+against it. It is checked without the passphrase and read only with it.
+
+\paragraph{Read inside the system (v3.1.96).} The kernel hands the sectors of the container to a program and knows
+no passphrase: programs function \texttt{0x20}, \texttt{source\_service} in \file{kernel/New.kasm} (three
+numbers: a sector of the container, memory, 1 to 128 sectors); PyTon \texttt{source\_read(sector, sectors)} gives
+where they lie in the program's memory (at most 64, the same room every time; \texttt{peek} reads them). Only the
+sectors of the container the start found are given (\texttt{source\_sectors}). The program \file{apps/Source.asmo}
+(the drawer \texttt{system}) asks for the passphrase, makes the key, shows the list, a thing 16 KB at a time, and
+on Tab the thing's SHA-256 set against the list's. \textbf{At every start} the kernel calls entry 8 of the suit
+\texttt{k\_words} (\texttt{desk\_first}, \texttt{source\_boot}): the whole container is read and summed with
+\texttt{sha256\_block} and the start says \emph{whole}, \emph{CHANGED} or that the disk has no container.
 
 \subsection{The test scripts of QEMU (\texttt{q\_*.txt})}
 

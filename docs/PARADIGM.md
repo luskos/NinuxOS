@@ -143,13 +143,14 @@ How to use this paper:
 
 ## 9. What is not yet by this standard (found on 12 October 2026; TODO.md, T122)
 
-9.1 Base, Based, Sudoku, Auth, Solitaire, Chess, QR: programs with the two sockets draw and open and one loop
+9.1 Base, Based, Sudoku, Auth, Solitaire, Chess, QR, Source (v3.1.96): programs with the two sockets draw and open and one loop
     inside; every interface drawn by hand; state in loose variables. Against 5.1, 6.2, 6.4.
 9.2 `pyton/sql.py`, `tables.py`, `basedisk.py`, `based.py`, `basehere.py`, `parcels.py`, `parcelhere.py`,
     `packed.py`, `notices.py`: source compiled into each program. Against 6.3.
 9.3 The tables of the database: text in the region of the disk, with no header, no META, no `parts:`. Against
     1.1, 3.2.
 9.4 The relay and the door to the database's place: assembly in the kernel itself. Against 7.2 (a suit at least).
+    The same for the door to the source container (v3.1.96: `source_service`); its check at the start is in a suit.
 9.5 The trial of v3.1.85 (Base, key P): the page built as one text by the program. Against 5.1 - 5.4.
 
 ## 10. Open, to be decided by the owner

@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.1.95 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.1.96 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -796,6 +796,48 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.1.96** **The source is read from the stick inside NinuxOS: the program Source; the container checked at every start (the owner, 13 October 2026: "an application in which I log in as the administrator and look at the source from the container ... the check of the container at every start").**
+*The container is made anew - `NINUXSRC3`* (tools/source_container.py): not one locked zip any more but every file from a
+sector of its own, each hidden by a stream of its own, and the list at the end, hidden too - so that the system can
+open one file without the others. The key is PBKDF2-HMAC-SHA-256 of the passphrase (the one line of
+build/key/archive.pass) with 16 bytes of salt and 20000 rounds; block B of the stream of thing F is
+SHA-256(key | F | B); the list keeps for every thing its sector, its length and its SHA-256. A text under 16 MB is
+never squeezed (kernel/Kernel.kasm is read as it lies); other things from 1 MB on are (deflate). The header's sum over
+everything that follows is as before: `check` needs no passphrase. The containers of before (`NINUXSRC1`, `NINUXSRC2`)
+are still read by the tool. **`pyton/locked.py`** is the same reckoning in PyTon (lk_key, lk_check, lk_open,
+lk_sum_*), a library of py2asm; the tool checks itself against it before it makes anything.
+**The object described (PARADIGM 8.2)** - `source`, a program (type icon, kind app, label Source) in the drawer
+`system`; sockets draw and open; no DATA of its own, nothing kept: the passphrase lives in memory until the key is
+made and is then forgotten, the key until the program is closed. Its interface is drawn by hand as the other programs
+of before the standard are (9.1) - it becomes a page with them (T123). **What it does**: reads the header; asks for
+the passphrase (shown as stars); makes the key and sets it against the 16 bytes of the header - a wrong passphrase
+shows nothing; then the list of all things with their sizes, narrowed by the letters typed; Enter opens a thing 16 KB
+at a time (UTF-8 shown in the system's letters: Cyrillic, dashes, quotation marks), up / down / left / right move, a
+long thing keeps eight parts as lines and reads the earlier ones again when they are asked for (a program has 8 MB);
+Tab reckons the SHA-256 of the whole thing and sets it against the list's: WHOLE or CHANGED. Squeezed things are
+listed, not shown. **The kernel** hands sectors over and knows no passphrase: programs function 0x20
+(`source_service` in kernel/New.kasm, PyTon `source_read(sector, sectors)` -> where they lie in the program's memory,
+read with peek) gives only the sectors of the container the start found (`source_sectors`); with no container it
+gives nothing. **The check at every start**: k_words entry 8 (kernel/suits/Words.kasm), called from `desk_first`
+through `source_boot` - the header read, every sector of the container read 64 KB at a time and summed with the
+kernel's own `sha256_block`, a dot every 32 MB, then `whole (N s)`, or in red `CHANGED`, or `no container on this
+disk`, or `NOT checked` when the disk did not give it. *Seen in QEMU* (test/qemu/q_v3_source0/1/2.txt on
+build/work/stick_trial.img, which `python test/try/source_check.py --stick` makes with a TRIAL passphrase - never
+the owner's): the start says "249 MB ... whole (37 s)"; a stick with one byte changed says CHANGED; disk.img alone
+says no container; Source refuses a wrong passphrase, opens the list of 1251 things with the right one, narrows it,
+shows pyton/locked.py and docs/OPISANIE.md (Cyrillic), reckons a sum (pictures: docs/pictures/source_*.png).
+*Proved under Python* (test/try/source_check.py, 17 checks): the program's own functions against the files of the
+project, a changed byte found. pyton/test.py locked_example: the same by Python and compiled. The key takes 1.8 s
+as a Windows program, about half a minute in QEMU. `pack --all` (with the history, 737 MB) made, checked and its
+bundle taken out whole. *Found on the way*: a list of 150000 numbers and its copy do not fit into a program's 8 MB -
+the list is read in parts. **Not by the standard and said so**: the door to the container is assembly in the kernel
+itself, as the database's is (PARADIGM 9.4) - 16 + 40 lines; the kernel has 616 bytes of room left.
+**Not seen on the Y520**: how long the check takes from a real stick (QEMU says nothing about that), and whether the
+kernel's disk reading reaches 1 GiB into the stick there. **Not done, in the owner's order**: the map of the disk
+(who owns which stretch), the system taking the whole internal disk on `update GO`, the cabinet closed by the
+administrator's passphrase; the passphrase of Source is the line of build/key/archive.pass - whether it is to be the
+same as the system's Administrator is his to say; the project is still on the PC and on GitHub (never deleted
+without his yes).
 - [ ] **v3.1.95** **The source on the stick is locked; the sources of the programs no longer lie in the system in the clear (the owner: "from this version on the source is kept on the stick together with the build ... make sure it cannot easily be taken out if someone clones it").**
 Read first: the stick already carried the whole source (tools/source_container.py, written by Puffus 1 GiB from
 its start) - **as a plain zip anyone who held or cloned the stick could open**. Since this version the container
@@ -2574,7 +2616,8 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.95):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.96):
+      72. *The source on the stick (v3.1.96)* - write the stick anew with Puffus. (a) The start: a line `Source: the locked container of this disk, N MB, is being checked ......... whole (N s).` - how many seconds? (b) Start menu > System programs > **Source**: type the line of build/key/archive.pass, Enter (some seconds); the list; type `New.kasm`, Enter; down / right; Tab - WHOLE. A wrong passphrase must show nothing. docs/TEST_NOW.md, the last part.
       71. Interfacer: name the page, add a Title, a Field (Tab: its name), a Button (Tab, Tab: what it does), a Text; Save; Show. Code: in Studio write the lines under `def ...():`; F2, the name, Enter; F5.
       70. docs/TEST_NOW.md, part 5: open Studio, Interfacer, Mail, Device, PyNamp, Calc ... - glass buttons and fields, frames with a bright rim; change the look in Settings while one is open.
       69. docs/TEST_3190.md - the whole list.
