@@ -824,6 +824,8 @@ split_service:                          ; stands for the end of the programs fun
         je near chan_service
         cmp rdi,0x1c
         je near chan_service
+        cmp rdi,0x1d                    ; v3.1.91: the look that is on, told to the kernel by the desk
+        je near look_service
         cmp rdi,0x15                    ; v3.1.02: how big the program's window is now
         je near window_service
         cmp rdi,0x16
@@ -2012,6 +2014,8 @@ lang_print_out:
         retq
 
 lang_text:                              ; stands for the first lines of api_text: push rbx / rbp / r12 / r13
+        call look_ink                   ; (v3.1.91: its ink and its ground by the look that is on)
+        call look_map
         pop rax
         push rbx
         push rbp
@@ -3549,6 +3553,314 @@ photon_says_half_on:
         db '6 half on ', 0
 photon_says_half_off:
         db '6 half off', 0
+
+; ---- v3.1.91: the look of the system, for everything that draws -------------------------------
+; The owner: "I want ALL programs that do not run on the whole screen to use the theme ... every one of
+; them has an element - a button, a field to type in, another - that must be replaced, in what is seen, by
+; the theme's". Most programs of the system exist only compiled: their colours are numbers in their code,
+; their buttons and fields rounded blocks they draw. So it is done where every one of them draws - here:
+;   - a colour a program names is looked up among the colours the system's programs use (look_fills,
+;     look_inks: each with its ROLE) and the colour that role has in the look that is on is drawn instead;
+;   - in a look of glass a rounded block - what a button, a field, a chip, a panel is - is drawn as glass:
+;     the block, a shine in its upper half, a bright rim along its top.
+; The window's own frame and bar are drawn by the same two functions, so they follow too. The desk tells
+; the kernel the look (the programs function 0x1D: ten colours by role, and whether it is glass) when it
+; starts and whenever Settings changes it. Until it is told, everything is drawn as it always was.
+; Roles: 0 ground 1 panel 2 panel_hi 3 line 4 accent 5 on 6 warn 7 bad 8 text_dim 9 text.
+look_service:                           ; rsi = ten colours by role, then 1: glass
+        push rbx
+        mov rbx,rsi
+        mov rdi,rbx
+        mov esi,48
+        call memory_ok
+        test eax,eax
+        jz short look_service_out
+        xor ecx,ecx
+look_service_next:
+        mov eax,[rbx+rcx*4]
+        and eax,0xffffff
+        lea rdx,[rel look_roles]
+        mov [rdx+rcx*4],eax
+        inc ecx
+        cmp ecx,10
+        jb short look_service_next
+        mov eax,[rbx+40]
+        mov [rel look_glass],al
+        mov byte [rel look_on],0x1
+        mov eax,0x1
+look_service_out:
+        pop rbx
+        retq
+
+look_find:                              ; eax = a colour, rsi = a table: eax = what its role is now, if the table knows it
+        push rcx
+        push rdx
+        push rbx
+        mov ebx,eax
+        and ebx,0xffffff
+look_find_next:
+        mov ecx,[rsi]
+        cmp ecx,0xffffffff
+        je short look_find_out
+        add rsi,0x4
+        mov edx,ecx
+        and ecx,0xffffff
+        cmp ecx,ebx
+        jne short look_find_next
+        shr edx,24
+        lea rcx,[rel look_roles]
+        and eax,0xff000000
+        or eax,[rcx+rdx*4]
+look_find_out:
+        pop rbx
+        pop rdx
+        pop rcx
+        retq
+
+look_map:                               ; r8d = the colour of a block -> by the look (keeps every other register)
+        cmp byte [rel look_on],0x0
+        je short look_map_out
+        push rax
+        push rsi
+        mov eax,r8d
+        lea rsi,[rel look_fills]
+        call look_find
+        mov r8d,eax
+        pop rsi
+        pop rax
+look_map_out:
+        retq
+
+look_ink:                               ; ecx = the colour of letters -> by the look
+        cmp byte [rel look_on],0x0
+        je short look_ink_out
+        push rax
+        push rsi
+        mov eax,ecx
+        lea rsi,[rel look_inks]
+        call look_find
+        cmp eax,ecx
+        jne short look_ink_got
+        lea rsi,[rel look_fills]
+        call look_find
+look_ink_got:
+        mov ecx,eax
+        pop rsi
+        pop rax
+look_ink_out:
+        retq
+
+look_lighter:                           ; r8d = a colour, eax = how much nearer to white (of 256) -> r8d
+        push rbx
+        push rcx
+        push rdx
+        push rsi
+        mov esi,eax
+        xor ebx,ebx
+        mov ecx,0x3
+look_lighter_next:
+        movzx eax,r8b
+        mov edx,255
+        sub edx,eax
+        imul edx,esi
+        shr edx,8
+        add eax,edx
+        or ebx,eax
+        ror ebx,8
+        shr r8d,8
+        dec ecx
+        jnz short look_lighter_next
+        shr ebx,8
+        mov r8d,ebx
+        pop rsi
+        pop rdx
+        pop rcx
+        pop rbx
+        retq
+
+look_fill:                              ; stands for the first line of api_fill
+        call look_map
+        cmp qword [rel screen_on],0x0
+        jz near L_0902c
+        jmp near api_fill_go
+
+look_fill_real:                         ; api_fill itself, the colour as it is
+        cmp qword [rel screen_on],0x0
+        jz near L_0902c
+        jmp near api_fill_go
+
+look_round_real:                        ; api_fill_round itself, the colour as it is
+        cmp qword [rel screen_on],0x0
+        jmp near api_fill_round_go
+
+look_round:                             ; stands for the first line of api_fill_round: rdi, rsi = where, rdx, rcx = how big,
+        call look_map                   ; r8d = the colour, r9 = how round
+        cmp byte [rel look_glass],0x0
+        je short look_round_real
+        cmp byte [rel look_on],0x0
+        je short look_round_real
+        cmp byte [rel look_busy],0x0
+        jne short look_round_real
+        cmp rcx,14                      ; too low for a shine (the lights of a window, a thin line)
+        jb short look_round_real
+        cmp r9,3
+        jb short look_round_real
+        test r8d,0xff000000             ; a shade (see-through): as it is
+        jnz short look_round_real
+        push rdi
+        push rsi
+        push rdx
+        push rcx
+        push r8
+        push r9
+        mov byte [rel look_busy],0x1
+        call look_round_real            ; the block itself
+        mov rcx,[rsp+16]
+        cmp rcx,72
+        ja short look_round_rim         ; a large block (a panel, a window): the rim only
+        mov rdi,[rsp+40]                ; the shine: a lighter block in its upper half, a little inside
+        add rdi,0x2
+        mov rsi,[rsp+32]
+        inc rsi
+        mov rdx,[rsp+24]
+        sub rdx,0x4
+        shr rcx,1
+        dec rcx
+        mov r8,[rsp+8]
+        mov eax,26
+        call look_lighter
+        mov r9,[rsp]
+        sub r9,0x2
+        jns short look_round_shine
+        xor r9d,r9d
+look_round_shine:
+        cmp rdx,0x4
+        jl short look_round_rim
+        call look_round_real
+look_round_rim:                         ; the rim: a bright line along the top, between the corners
+        mov rdi,[rsp+40]
+        add rdi,[rsp]
+        mov rsi,[rsp+32]
+        mov rdx,[rsp+24]
+        sub rdx,[rsp]
+        sub rdx,[rsp]
+        cmp rdx,0x2
+        jl short look_round_done
+        mov ecx,0x1
+        mov r8,[rsp+8]
+        mov eax,120
+        call look_lighter
+        call look_fill_real
+look_round_done:
+        mov byte [rel look_busy],0x0
+        add rsp,48
+        retq
+look_on:
+        db 0
+look_glass:
+        db 0
+look_busy:
+        db 0
+        align 4, db 0
+look_roles:
+        times 10 dd 0
+look_fills:
+        dd 0x0500D6B4                 ; on
+        dd 0x000A0A14                 ; ground
+        dd 0x000B0A14                 ; ground
+        dd 0x000C0B16                 ; ground
+        dd 0x000E0D18                 ; ground
+        dd 0x000F0E1A                 ; ground
+        dd 0x00101018                 ; ground
+        dd 0x0110141C                 ; panel
+        dd 0x01101820                 ; panel
+        dd 0x0012101E                 ; ground
+        dd 0x0012131C                 ; ground
+        dd 0x0115181D                 ; panel
+        dd 0x0116152A                 ; panel
+        dd 0x0116161F                 ; panel
+        dd 0x0117161F                 ; panel
+        dd 0x01181626                 ; panel
+        dd 0x011A1828                 ; panel
+        dd 0x011C1A28                 ; panel
+        dd 0x011C1A32                 ; panel
+        dd 0x011C1C2A                 ; panel
+        dd 0x021C2030                 ; panel_hi
+        dd 0x011D1D27                 ; panel
+        dd 0x011E1C30                 ; panel
+        dd 0x021E2A36                 ; panel_hi
+        dd 0x021F4D3A                 ; panel_hi
+        dd 0x051F6B3A                 ; on
+        dd 0x01202020                 ; panel
+        dd 0x0120202C                 ; panel
+        dd 0x0224223A                 ; panel_hi
+        dd 0x01242526                 ; panel
+        dd 0x0224324A                 ; panel_hi
+        dd 0x02262440                 ; panel_hi
+        dd 0x02282835                 ; panel_hi
+        dd 0x022A2440                 ; panel_hi
+        dd 0x022A2840                 ; panel_hi
+        dd 0x022A2A3C                 ; panel_hi
+        dd 0x022A2A40                 ; panel_hi
+        dd 0x022A3038                 ; panel_hi
+        dd 0x012B2B2B                 ; panel
+        dd 0x022C2A44                 ; panel_hi
+        dd 0x052E9D4E                 ; on
+        dd 0x042F6FB0                 ; accent
+        dd 0x042FB7FF                 ; accent
+        dd 0x02313335                 ; panel_hi
+        dd 0x0233305A                 ; panel_hi
+        dd 0x0334314A                 ; line
+        dd 0x0539FF6A                 ; on
+        dd 0x043A2F7A                 ; accent
+        dd 0x033A3550                 ; line
+        dd 0x023A3A3A                 ; panel_hi
+        dd 0x033A3A50                 ; line
+        dd 0x033A3A60                 ; line
+        dd 0x023C3F41                 ; panel_hi
+        dd 0x02400000                 ; panel_hi
+        dd 0x024A2430                 ; panel_hi
+        dd 0x034A4760                 ; line
+        dd 0x044A88C7                 ; accent
+        dd 0x034C5052                 ; line
+        dd 0x0355526E                 ; line
+        dd 0x03555759                 ; line
+        dd 0x055FF5DC                 ; on
+        dd 0x03606366                 ; line
+        dd 0x03666E69                 ; line
+        dd 0x066B4420                 ; warn
+        dd 0x086B7088                 ; text_dim
+        dd 0x036E616E                 ; line
+        dd 0x046FC3FF                 ; accent
+        dd 0x08787878                 ; text_dim
+        dd 0x087A8794                 ; text_dim
+        dd 0x047B5CFF                 ; accent
+        dd 0x08808080                 ; text_dim
+        dd 0x088A93A6                 ; text_dim
+        dd 0x058CBF6E                 ; on
+        dd 0x048FA5B8                 ; accent
+        dd 0x08989680                 ; text_dim
+        dd 0x089AA0B6                 ; text_dim
+        dd 0x089AA7B0                 ; text_dim
+        dd 0x089B9DB2                 ; text_dim
+        dd 0x08A9B7C6                 ; text_dim
+        dd 0x08AFC2D4                 ; text_dim
+        dd 0x08BBBBBB                 ; text_dim
+        dd 0x06C8A040                 ; warn
+        dd 0x08C9CEDE                 ; text_dim
+        dd 0x07FF5C5C                 ; bad
+        dd 0x07FF6B68                 ; bad
+        dd 0x07FF8A80                 ; bad
+        dd 0x06FFB020                 ; warn
+        dd 0x06FFC66D                 ; warn
+        dd 0xffffffff
+look_inks:
+        dd 0x09DDE4EA                 ; text
+        dd 0x09E8EEF4                 ; text
+        dd 0x09ECECF5                 ; text
+        dd 0x09F5F4FF                 ; text
+        dd 0x09FFFFFF                 ; text
+        dd 0xffffffff
 
 base_service:
         push rbx

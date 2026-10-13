@@ -1513,8 +1513,10 @@ L_08f80:
         retq
 
 api_fill:
-        cmp qword [rel screen_on],0x0
+        jmp near look_fill              ; v3.1.91: the colour by the look that is on (stood here: cmp qword [screen_on],0)
+        db 0x90, 0x90, 0x90
         jz near L_0902c
+api_fill_go:
         mov rax,rdi
         add rax,rdx
         mov r9,rsi
@@ -1562,7 +1564,9 @@ L_0902c:
         retq
 
 api_fill_round:
-        cmp qword [rel screen_on],0x0
+        jmp near look_round             ; v3.1.91: the colour by the look, and its glass (stood here: cmp qword [screen_on],0)
+        db 0x90, 0x90, 0x90
+api_fill_round_go:
         jnz short L_09038
         retq
 

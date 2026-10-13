@@ -92,7 +92,7 @@ SYSTEM = {
     'ob_call_on': ('sssi', 'i'), 'ob_text': ('ss', 's'),
     'base_room': ('', 'i'), 'base_read': ('ii', 's'), 'base_write': ('is', 'i'),       # v3.1.65 (T108): the database's own place on the disk (pyton/basedisk.py)
     'task_mine': ('', 'i'),
-    'image_part': ('iisi', 'i'),      # v3.1.89: a picture inside an object's DATA (an element of the theme), mixed in
+    'image_part': ('iisi', 'i'), 'look_tell': ('l', 'i'),      # v3.1.89: a picture inside an object's DATA (an element of the theme), mixed in
     'relay_put': ('ss', 'i'), 'relay_has': ('s', 'i'), 'relay_take': ('s', 's'),       # v3.1.76 (T119): a text handed to another running program
     'task_name': ('i', 's'), 'task_focus': ('i', 'n'), 'tasks_changes': ('', 'i'), 'task_focused': ('', 'i'),
 }

@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.1.90 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.1.91 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -796,6 +796,28 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.1.91** **The theme in EVERY program that has a window - the compiled ones too (the owner, for the third time: "I want all programs that do not run on the whole screen to use the theme ... every one of them has an element - a button, a field to type in, a slider - that must be replaced, in what is seen, by an element of the theme").**
+Most programs of the system exist only compiled: their colours are numbers in their code, their buttons and fields
+rounded blocks they draw themselves. So it is done where every one of them draws - **in the kernel's own two
+drawing functions and its text**: (1) **a colour a program names is drawn as the colour of its ROLE in the look
+that is on** - the kernel has a table of the 93 colours the system's programs use (read out of their listings and
+sorted: ground, panel, panel_hi, line, accent, on, warn, bad, text_dim, text) and the ten colours of the look,
+which the desk tells it when it starts and whenever Settings changes the look (the programs function 0x1D;
+PyTon `look_tell`); (2) **in a look of glass every rounded block - what a button, a field, a chip, a plate is -
+is drawn as glass**: the block in the colour of its role, a shine in its upper half, a bright rim along its top;
+large blocks (panels, windows) get the rim. **The windows' own frames and bars are drawn by the same functions,
+so they follow too.** Nothing of any program was changed for this - Studio, NET, Interfacer, Mail, Device,
+PyNamp, Tuner, Widgets, Console, Calc, Paint and the rest draw as they always did, and what reaches the screen
+is the look. Until the desk has told the kernel a look, everything is drawn as before. The kernel grew by 976
+bytes (1.1 KB of room left).
+*Proved in QEMU* (`q_v3_lookold.txt`; docs/look_everywhere_studio.png, look_everywhere_interfacer.png): Studio,
+Widgets, Mail, Device, PyNamp, Base and Interfacer opened in the look glass - frames with their rim, buttons of
+glass, the acting ones in the accent, no fault. **What it is not, said plainly**: the glass in the programs is
+drawn by the kernel from the look's colours - the theme's element PICTURES (`gl_button`, `gl_field` ...) are used
+by Theme, the taskbar and the desk's menus; inside the other programs they come with each program's rewriting by
+the standard (T122, T123). A block with square corners only changes its colour. A colour that is a program's
+matter and happens to be one of the system's (a paint of Paint's) is drawn as its role too - to be seen on the
+Y520 and named. docs/TEST_NOW.md is the list of what to try. *Not run*: on the Y520.
 - [ ] **v3.1.90** **The version to test: every program that follows the look opened and seen, the desk's menus of glass, and one list of what to try (docs/TEST_3190.md).**
 The owner: "do everything to the end - if it is not ready, what am I to test? Finish, and give me the version in
 which I can test everything." **Done for it**: (1) every one of the programs turned to roles in v3.1.89 was opened
@@ -2469,7 +2491,8 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.90):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.91):
+      70. docs/TEST_NOW.md, part 5: open Studio, Interfacer, Mail, Device, PyNamp, Calc ... - glass buttons and fields, frames with a bright rim; change the look in Settings while one is open.
       69. docs/TEST_3190.md - the whole list.
       68. Start menu > System programs > Theme: the look that is on, every element; click and drag them. T (or the start menu > Settings) > Screen > Night: Theme, the taskbar and the pages change by themselves; Day; Glass again. Open Base or Files and change the look while they are open.
       67. Start the system: the taskbar at the bottom is glass over the wallpaper. Open a program: its chip is blue while it has the keys. Open Settings or the page guide: the theme's colours.

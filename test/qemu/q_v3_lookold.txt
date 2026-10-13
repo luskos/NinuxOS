@@ -1,0 +1,53 @@
+# q_v3_lookold.txt - v3.1.91: the programs that exist only compiled, and the windows' own frames, drawn by the look that is on (glass)
+qemu -smp 2 -m 2G -cpu max
+waitlog [chain] the system started 90
+wait 8
+snap lo_00_desk
+moveto 64 420
+click
+wait 7
+snap lo_01_studio
+esc
+wait 3
+moveto 160 512
+click
+wait 7
+snap lo_02_tuner
+esc
+wait 3
+moveto 352 144
+click
+wait 7
+snap lo_03_widgets
+esc
+wait 3
+moveto 256 236
+click
+wait 7
+snap lo_04_mail
+esc
+wait 3
+moveto 256 52
+click
+wait 7
+snap lo_05_device
+esc
+wait 3
+moveto 256 328
+click
+wait 7
+snap lo_06_pynamp
+esc
+wait 3
+moveto 352 420
+click
+wait 7
+snap lo_07_base
+esc
+wait 3
+moveto 160 604
+click
+wait 7
+snap lo_08_interfacer
+esc
+wait 3

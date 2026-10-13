@@ -962,6 +962,30 @@ ninux_relay_taken:
         pop r12
         pop rbx
         ret
+sys_look_tell:                          ; (a list: ten colours by role, then 1 if the look is glass): the kernel draws every program by it (v3.1.91)
+        xor eax, eax
+        test dil, 1
+        jnz .out
+        cmp qword [rdi + 8], 11
+        jb .out
+        mov rsi, [rdi + 24]
+        sub rsp, 56
+        xor ecx, ecx
+.next:
+        mov rax, [rsi + rcx*8]
+        sar rax, 1
+        mov [rsp + rcx*4], eax
+        inc ecx
+        cmp ecx, 11
+        jb .next
+        mov dword [rsp + 44], 0
+        mov edi, 0x1D
+        mov rsi, rsp
+        mov rax, [rel ninux_api]
+        call [rax + 0x118]
+        add rsp, 56
+.out:
+        ret
 sys_image_part:                         ; (x, y, an object, where in its DATA): the picture that lies there (width, height, dots - the top
         push rbx                        ; byte of a dot says how solid it is) drawn from where it lies, mixed with what is under it
         push r12                        ; -> 1; 0: no such object, or nothing there (v3.1.89)
