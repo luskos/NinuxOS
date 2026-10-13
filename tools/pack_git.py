@@ -77,7 +77,8 @@ def main():
         run([GIT, 'init', '-q'], d)
         run([GIT, 'add', '-A'], d)
         run([GIT, '-c', 'user.name=' + name, '-c', 'user.email=' + mail, 'commit', '-q', '-m', 'NinuxOS v%s, sealed' % version], d)
-        run([GIT, 'push', '-q', '--force', remote, 'HEAD:refs/heads/sealed'], d)
+        run([GIT, '-c', 'http.version=HTTP/1.1', '-c', 'http.postBuffer=1048576000',      # (v3.1.97: half a gigabyte in one push - sent whole, not in pieces: the line was cut twice)
+             'push', '-q', '--force', remote, 'HEAD:refs/heads/sealed'], d)
     print('pack: pushed to the branch `sealed` of ' + remote)
     return 0
 
