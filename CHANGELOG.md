@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.1.97** (13 October 2026)
+  - The texts of the project (556 files, 11 MB) locked inside disk.img itself, 64 MB in; Source stands on the desk and opens them as text (Tab: the whole container of the stick); the start checks both.
 - **v3.1.96** (13 October 2026)
   - The source read inside NinuxOS: container `NINUXSRC3` (every file hidden by itself, PBKDF2 + SHA-256 stream), `pyton/locked.py`, the program Source (System programs: passphrase, list, a file shown, its sum), kernel function 0x20 `source_read`, and the container checked at every start (k_words entry 8).
 - **v3.1.95** (13 October 2026)

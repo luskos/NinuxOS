@@ -1,11 +1,16 @@
-# Source.asmo - Source: the source of NinuxOS read from the locked container of the stick (NinuxOS v3.1.96).
+# Source.asmo - Source: the source of NinuxOS read as text, from the build itself (NinuxOS v3.1.96, v3.1.97).
 #
+# The owner: "the files are to be there in text form, in a program, backed up in the build itself - those of the
+# folder with the source." The TEXTS of the project lie locked in the image the system started from (64 MB in;
+# tools/build_disk.py puts them there): that is what this program opens first. Tab goes over to the WHOLE
+# container of a stick (1 GiB in: pictures, images, the conversations too) and back.
 # The owner (13 October 2026): "an application in which I log in as the administrator and look at the source
 # from the container ... everything must be closed with the administrator's passphrase, the source most of all."
 # The container (tools/source_container.py, 'NINUXSRC3') lies 1 GiB from the start of the stick. The kernel only
 # hands its sectors over (source_read); what they hold is noise until the passphrase has made the key
 # (pyton/locked.py). The passphrase is typed here, kept nowhere, and forgotten as soon as the key is made.
 #   the passphrase, Enter      then: type to narrow the list, up / down a line, left / right a screen, Enter opens
+#   Tab (before a thing is open): the texts in the build <-> the whole container of the stick
 #   in a thing: up / down, left / right; Tab reckons its sum and sets it against the list's; ESC goes back
 #
 # By docs/PARADIGM.md this is a program of before the standard (9.1: drawn by hand, state in variables) -
@@ -23,6 +28,7 @@ WH = 620
 LK = []
 LKD = []
 state = 0           # 0 no container, 1 the passphrase is asked, 2 the list, 3 a thing
+which = 0           # 0 the texts of the project in the build itself, 1 the whole container of the stick
 said = ""
 word = ""           # the passphrase as it is typed
 tries = 0
@@ -84,7 +90,7 @@ def _take(sector, n):
         cnt = (n + 511) // 512
         if cnt > 64:
             cnt = 64
-        a = source_read(sector, cnt)
+        a = source_read(sector + which * 0x40000000, cnt)
         if a == 0:
             return []
         m = cnt * 512
@@ -120,29 +126,60 @@ def _ztext(d, at, n):
     return s
 
 
+def _where():
+    if which == 0:
+        return "The texts of the project in this build"
+    return "The whole container of the stick"
+
+
 def _head():
     global state, said, about, rounds, index_at, index_len, SALT, CHECK
+    global NAMES, SECS, LIES, REAL, SQ, SUMS, SHOWN, KEY, flt, word
     state = 0
+    NAMES = []
+    SECS = []
+    LIES = []
+    REAL = []
+    SQ = []
+    SUMS = []
+    SHOWN = []
+    KEY = []
+    flt = ""
+    word = ""
+    about = _where()
     d = _take(0, 512)
     if len(d) != 512:
-        said = "The disk this system started from gave nothing 1 GiB from its start: no container there."
+        said = _where() + ": not on the disk this system started from."
         return 0
     magic = _ztext(d, 0, 10)
     if magic == "NINUXSRC2" or magic == "NINUXSRC1":
-        said = "The container here is of before v3.1.96 (" + magic + "): only the PC opens it. Write the stick anew."
+        said = _where() + ": of before v3.1.96 (" + magic + ") - only the PC opens it. Write the stick anew."
         return 0
     if magic != "NINUXSRC3":
-        said = "No source container on the disk this system started from (a stick written by Puffus has it)."
+        said = _where() + ": not on the disk this system started from."
         return 0
-    about = _ztext(d, 64, 32) + ", made " + _ztext(d, 96, 32) + ", " + str(_num(d, 212, 4)) + " things, " + str(_num(d, 16, 8) // 1048576) + " MB"
+    about = _where() + ": " + _ztext(d, 64, 32) + ", " + _ztext(d, 96, 32) + ", " + str(_num(d, 212, 4)) + " things, " + str(_num(d, 16, 8) // 1048576) + " MB"
     rounds = _num(d, 208, 4)
     index_at = _num(d, 216, 8)
     index_len = _num(d, 224, 8)
     SALT = d[192:208]
     CHECK = d[232:248]
     state = 1
-    said = "Locked. Type the administrator's passphrase and press Enter."
+    said = "Locked. Type the administrator's passphrase and press Enter.   (Tab: the other container)"
     return 1
+
+
+def _other():
+    # Tab: from the texts in the build to the whole container of the stick, and back
+    global which, said
+    which = 1 - which
+    if _head() == 1:
+        return 1
+    no = said
+    which = 1 - which
+    _head()
+    said = no + "   (Still: " + _where() + ".)"
+    return 0
 
 
 def _list_load():
@@ -233,7 +270,7 @@ def _login():
         return 0
     _filter()
     state = 2
-    said = "Open. Type to narrow the list; Enter opens a thing; ESC closes."
+    said = "Open. Type to narrow the list; Enter opens a thing; Tab: the other container; ESC closes."
     return 1
 
 
@@ -477,7 +514,10 @@ def _all():
             stars = stars + "*"
             i = i + 1
         _field(stars)
-        text(wx + 24, wy + 120, "The source of the system lies on this stick, locked.", _c("text"))
+        if which == 0:
+            text(wx + 24, wy + 120, "The texts of the project lie in this build itself, locked: every file of the source as text.", _c("text"))
+        else:
+            text(wx + 24, wy + 120, "The whole container of the stick, locked: the texts, and the pictures, images, conversations.", _c("text"))
         text(wx + 24, wy + 142, "Only its sectors are read here; without the passphrase they are noise.", _c("text_dim"))
         text(wx + 24, wy + 164, "The passphrase is kept nowhere: it is forgotten when the key is made.", _c("text_dim"))
     elif state == 2:
@@ -518,7 +558,9 @@ def _resized():
 
 def _key_word(k):
     global word
-    if k == 8:
+    if k == 9:
+        _other()
+    elif k == 8:
         word = word[0:len(word) - 1]
     elif k == 10 or k == 13:
         if len(word) > 0:
@@ -530,6 +572,9 @@ def _key_word(k):
 def _key_list(k):
     global flt, sel, top
     r = _rows()
+    if k == 9:
+        _other()
+        return 0
     if k == 8:
         if len(flt) > 0:
             flt = flt[0:len(flt) - 1]
@@ -598,7 +643,8 @@ def open(sw, sh):
     window(wx, wy, WW, WH, "Source")
     LK.append(look_load())
     LKD.append(lk_new())
-    _head()
+    if _head() == 0:                    # no texts in this build (an image of before v3.1.97): the stick's container
+        _other()
     _all()
     asked = window_w()                  # a program that asks how big its window is can be pulled by its corner
     prev = 0

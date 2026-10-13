@@ -625,16 +625,16 @@ cbdc540d	apps/Source.asmo	1	yes	 is NOT what was put in (
 920f433f	apps/Source.asmo	1	yes	 is what was put in. SHA-256 
 917bbdb2	apps/Source.asmo	1	yes	 rounds) ...
 67b8ffc9	apps/Source.asmo	1	yes	 things   -   
+baff83ab	apps/Source.asmo	1	yes	) - only the PC opens it. Write the stick anew.
 ea9834b9	apps/Source.asmo	1	yes	). Nothing is shown.
-6152463d	apps/Source.asmo	1	yes	): only the PC opens it. Write the stick anew.
-842dd848	apps/Source.asmo	1	yes	, made 
 918952bd	apps/Source.asmo	1	yes	... against 
+62a16daa	apps/Source.asmo	2	yes	: not on the disk this system started from.
+0fdfedeb	apps/Source.asmo	1	yes	: of before v3.1.96 (
 e79f0de2	apps/Source.asmo	1	yes	: squeezed - its sum is of the thing unsqueezed; the PC checks it (unpack).
 3bb0a9eb	apps/Source.asmo	1	maybe	CHANGED
-d82d779e	apps/Source.asmo	1	yes	Locked. Type the administrator's passphrase and press Enter.
-ecb6b646	apps/Source.asmo	1	yes	No source container on the disk this system started from (a stick written by Puffus has it).
+eb5244c6	apps/Source.asmo	1	yes	Locked. Type the administrator's passphrase and press Enter.   (Tab: the other container)
 d725ea0f	apps/Source.asmo	1	yes	Only its sectors are read here; without the passphrase they are noise.
-77527261	apps/Source.asmo	1	yes	Open. Type to narrow the list; Enter opens a thing; ESC closes.
+1eaf3240	apps/Source.asmo	1	yes	Open. Type to narrow the list; Enter opens a thing; Tab: the other container; ESC closes.
 aaf6abc6	apps/Source.asmo	1	yes	Opening the list ...
 c33256eb	apps/Source.asmo	1	yes	Reckoning the key from the passphrase (
 58d9e1ec	apps/Source.asmo	1	yes	Reckoning the sum of 
@@ -642,13 +642,14 @@ c33256eb	apps/Source.asmo	1	yes	Reckoning the key from the passphrase (
 ded51683	apps/Source.asmo	1	yes	Stopped: not checked.
 30792f9d	apps/Source.asmo	1	yes	That is
 0a0d0c29	apps/Source.asmo	1	yes	That is not the passphrase this container was locked with (
-a1578b8d	apps/Source.asmo	1	yes	The container here is of before v3.1.96 (
 4480c580	apps/Source.asmo	1	yes	The disk did not give the thing whole: not checked.
 3bb9b270	apps/Source.asmo	1	yes	The disk did not give this part of the thing.
-55ff6f1b	apps/Source.asmo	1	yes	The disk this system started from gave nothing 1 GiB from its start: no container there.
 1f4265b2	apps/Source.asmo	1	yes	The key is right, but the list of the container could not be read from the disk.
 aa930d46	apps/Source.asmo	1	yes	The passphrase is kept nowhere: it is forgotten when the key is made.
-ac6dfcde	apps/Source.asmo	1	yes	The source of the system lies on this stick, locked.
+11c25c12	apps/Source.asmo	1	yes	The texts of the project in this build
+9b7547dc	apps/Source.asmo	1	yes	The texts of the project lie in this build itself, locked: every file of the source as text.
+e9228378	apps/Source.asmo	1	yes	The whole container of the stick
+a5b41e43	apps/Source.asmo	1	yes	The whole container of the stick, locked: the texts, and the pictures, images, conversations.
 f0699907	apps/Source.asmo	1	yes	This thing lies squeezed in the container (
 05f10f2b	apps/Source.asmo	1	yes	Type to narrow the list; Enter opens a thing; ESC closes.
 3bfd359a	apps/Source.asmo	1	maybe	WHOLE
@@ -1925,8 +1926,8 @@ bc3b04e1	kernel/suits/Words.kasm	1	yes	 = CDC-ECM
 b7240940	kernel/suits/Words.kasm	1	yes	 = CDC-NCM (the newer way: no driver here yet)
 76a7d7e0	kernel/suits/Words.kasm	1	yes	 = RNDIS
 7611d88c	kernel/suits/Words.kasm	1	yes	 = data pipes
-953b904e	kernel/suits/Words.kasm	1	yes	 CHANGED: it is not what the build put there.\n
-0bd90eb2	kernel/suits/Words.kasm	1	yes	 MB, is being checked 
+65ba3f60	kernel/suits/Words.kasm	1	yes	 CHANGED: not what the build put there.\n
+61286ab9	kernel/suits/Words.kasm	1	yes	 MB, checked 
 c4fbb416	kernel/suits/Words.kasm	1	yes	 MHz on average)\n
 363d1413	kernel/suits/Words.kasm	1	yes	 W on average\n
 d6df8b76	kernel/suits/Words.kasm	1	yes	 a second), a number at a time, the picture cut among the cores.\n
@@ -1957,8 +1958,11 @@ c4a52cdc	kernel/suits/Words.kasm	2	yes	, cut among the cores
 364f3900	kernel/suits/Words.kasm	1	yes	, how it ended (1 well, 13 short, 6 stall, 4 error): 
 16151fda	kernel/suits/Words.kasm	1	yes	, kind 
 f3bc0c73	kernel/suits/Words.kasm	1	yes	. `floors quiet`: from then on the machine goes out instead, saying nothing.\n`floors test` reaches into the cellar.\n
+32c5b96d	kernel/suits/Words.kasm	1	yes	: not on this disk.\n
+cb66f14c	kernel/suits/Words.kasm	1	yes	: of before v3.1.96 - write the stick anew to have it checked.\n
 4d85770a	kernel/suits/Words.kasm	1	yes	; the pipes' places (out, in): 
 647e2e57	kernel/suits/Words.kasm	1	yes	A circuit that remembers - a latch and an adder in a loop, counting by 3:\n  driven element by element:     
+bf714ed2	kernel/suits/Words.kasm	1	yes	CHANGED\n
 112d7d88	kernel/suits/Words.kasm	1	yes	Floor -1, the cellar: 2 MB that stand in no table of pages; it has tables of its own and no door.\nFloor 0: 2 MB under it and 2 MB over it, in no table at all.\nFloor 1 and up: the kernel, its suits, the programs.\nThe lift goes up only: the cellar has looked at what it guards 
 9765d9fa	kernel/suits/Words.kasm	1	yes	Going down to the cellar in one second.\n
 03cfb227	kernel/suits/Words.kasm	1	yes	LOUD (while the floors are being made): a reach into floor 0 or the cellar gives the red screen, and its CR2\nlies between 
@@ -1970,17 +1974,11 @@ e8fccdc0	kernel/suits/Words.kasm	1	yes	Programs that run, by the turns they have
 bb1c3ff5	kernel/suits/Words.kasm	1	yes	Reached into from above: 
 72bd5971	kernel/suits/Words.kasm	1	yes	Rows of memory, one XORed with another into a third where they lie (
 4a3c2b9a	kernel/suits/Words.kasm	1	yes	Since the start, 
-a08a9b81	kernel/suits/Words.kasm	1	yes	Source: no container on this disk.\n
-7f8ec3e4	kernel/suits/Words.kasm	1	yes	Source: the container of this disk is of before v3.1.96 - write the stick anew to have it checked.\n
-d7c3582f	kernel/suits/Words.kasm	1	yes	Source: the locked container of this disk, 
+f59a85c5	kernel/suits/Words.kasm	1	yes	Source: 
 349b5304	kernel/suits/Words.kasm	1	yes	THE CELLAR WAS REACHED AND THE MACHINE STILL RUNS - the floors do not hold.\n
 0400d599	kernel/suits/Words.kasm	1	yes	The floors are not made. `floors on` makes them (the cellar and floor 0: 6 MB at the top of the memory under 4 GB);\nthen start the desk and the programs, and `floors` says whether anything reached into them.\n
 2e35d852	kernel/suits/Words.kasm	1	yes	Turned on for this run, on the first core: WP, and UMIP if this processor has it.\n
 7adc0716	kernel/suits/Words.kasm	1	yes	Vatman on this machine - each way worked for one second, on one core.\nA circuit, the full adder of five gates (inputs 12, 10 and 0):\n
-01c6712f	kernel/suits/Words.kasm	1	log	[source] no container on this disk\n
-f5c2f235	kernel/suits/Words.kasm	1	log	[source] the container is CHANGED\n
-8bf5a0dc	kernel/suits/Words.kasm	1	log	[source] the container is whole\n
-5f5e70e3	kernel/suits/Words.kasm	1	log	[source] the container was not read\n
 f5f52931	kernel/suits/Words.kasm	1	yes	a word at a time 
 177fcfbf	kernel/suits/Words.kasm	1	yes	autotest: no memory.\n
 e1399c6c	kernel/suits/Words.kasm	1	yes	chips circuit
@@ -1992,13 +1990,18 @@ a7b19d21	kernel/suits/Words.kasm	1	yes	chips time
 31f27112	kernel/suits/Words.kasm	1	yes	chips xor
 23126d39	kernel/suits/Words.kasm	1	yes	data:what the words of the system said, gathered by autotest
 23c89ef8	kernel/suits/Words.kasm	1	yes	no memory for three such rows\n
+1bf4eabf	kernel/suits/Words.kasm	1	yes	not read\n
 83246fbf	kernel/suits/Words.kasm	1	yes	shapes: no memory for the picture.\n
 390464df	kernel/suits/Words.kasm	1	yes	shapes: three spheres joined smoothly, drawn by rays - 
 938c3647	kernel/suits/Words.kasm	1	yes	tether: A PHONE THAT SHARES ITS NETWORK IS SEEN on USB. It is not started: `net on` starts it.\n
 430c4ca6	kernel/suits/Words.kasm	1	yes	tether: THE NETWORK GOES THROUGH THE PHONE. `net` says the address; `ping A.B.C.D` tries a machine.\n
 6a20bbcb	kernel/suits/Words.kasm	1	yes	tether: USB is off. Put the cable of the phone in, turn "USB tethering" on in the phone, then `usb on`.\n
 828479e1	kernel/suits/Words.kasm	1	yes	tether: no phone that shares its network was seen on USB. On the phone: Settings - Connections - Mobile\nHotspot and Tethering - USB tethering ON, with the cable in; then `mnt` (or `usb on` again), then `tether`.\n
+47e24ec3	kernel/suits/Words.kasm	1	yes	the container: 
 58f52c8c	kernel/suits/Words.kasm	1	yes	the desk
+f79ee49d	kernel/suits/Words.kasm	1	yes	the texts of the project in this build
+f8db539c	kernel/suits/Words.kasm	1	yes	the texts: 
+576aea53	kernel/suits/Words.kasm	1	yes	the whole container of the stick
 ee932280	kernel/suits/Words.kasm	1	yes	work: this processor does not count its energy and its work (it is not an Intel Core of the fourth generation or newer, or this is a machine inside a machine).\n
 1a81b7f9	objects/Asmoncraft.asmo.kasm	19	yes	) in socket 
 729ccd0c	objects/Asmoncraft.asmo.kasm	4	yes	ASMONCRAFT

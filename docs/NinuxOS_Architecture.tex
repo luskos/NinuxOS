@@ -1,4 +1,4 @@
-% NinuxOS_Architecture.tex - the system and the files of the project, as of v3.1.96.
+% NinuxOS_Architecture.tex - the system and the files of the project, as of v3.1.97.
 % Written anew on 10 October 2026 from the running system and its disk image; the old
 % document was lost with the disk.   pdflatex NinuxOS_Architecture.tex  (twice, for the contents)
 \documentclass[11pt,a4paper]{article}
@@ -16,7 +16,7 @@
 \setlist{itemsep=2pt,topsep=4pt}
 
 \title{NinuxOS\\[4pt]\large Architecture of the system and of the project\\[2pt]
-\normalsize project version 3.1.96 \quad (the system on the disk: the v2.9.59 kernel)}
+\normalsize project version 3.1.97 \quad (the system on the disk: the v2.9.59 kernel)}
 \author{}
 \date{10 October 2026}
 
@@ -731,6 +731,15 @@ sectors of the container the start found are given (\texttt{source\_sectors}). T
 on Tab the thing's SHA-256 set against the list's. \textbf{At every start} the kernel calls entry 8 of the suit
 \texttt{k\_words} (\texttt{desk\_first}, \texttt{source\_boot}): the whole container is read and summed with
 \texttt{sha256\_block} and the start says \emph{whole}, \emph{CHANGED} or that the disk has no container.
+
+\paragraph{The texts in the build itself (v3.1.97).} A second container of the same form,
+\file{build/source/NinuxOS\_texts.nxc} (\texttt{pack --texts}): every file git knows that is a text, without
+\file{build/} and \file{backup/}. \file{tools/build\_disk.py} puts it into \file{disk.img} itself, 131072 sectors
+from its start - behind the system, the backup pool (sector 65536) and the database's place (sector 98304). The
+kernel keeps the two places in \texttt{source\_places} (the sector each begins at, its sectors);
+\texttt{source\_read} takes a sector of the texts as it is and a sector of the whole container with
+\texttt{0x40000000} added. The start checks both. Source opens the texts first; Tab goes to the whole container.
+\texttt{check}, \texttt{list} and \texttt{unpack} of the tool read the texts out of an image with \texttt{--texts}.
 
 \subsection{The test scripts of QEMU (\texttt{q\_*.txt})}
 

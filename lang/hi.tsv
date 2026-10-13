@@ -625,16 +625,16 @@ cbdc540d	 is NOT what was put in (
 920f433f	 is what was put in. SHA-256 	
 917bbdb2	 rounds) ...	
 67b8ffc9	 things   -   	
+baff83ab	) - only the PC opens it. Write the stick anew.	
 ea9834b9	). Nothing is shown.	
-6152463d	): only the PC opens it. Write the stick anew.	
-842dd848	, made 	
 918952bd	... against 	
+62a16daa	: not on the disk this system started from.	
+0fdfedeb	: of before v3.1.96 (	
 e79f0de2	: squeezed - its sum is of the thing unsqueezed; the PC checks it (unpack).	
 3bb0a9eb	CHANGED	
-d82d779e	Locked. Type the administrator's passphrase and press Enter.	
-ecb6b646	No source container on the disk this system started from (a stick written by Puffus has it).	
+eb5244c6	Locked. Type the administrator's passphrase and press Enter.   (Tab: the other container)	
 d725ea0f	Only its sectors are read here; without the passphrase they are noise.	
-77527261	Open. Type to narrow the list; Enter opens a thing; ESC closes.	
+1eaf3240	Open. Type to narrow the list; Enter opens a thing; Tab: the other container; ESC closes.	
 aaf6abc6	Opening the list ...	
 c33256eb	Reckoning the key from the passphrase (	
 58d9e1ec	Reckoning the sum of 	
@@ -642,13 +642,14 @@ c33256eb	Reckoning the key from the passphrase (
 ded51683	Stopped: not checked.	
 30792f9d	That is	
 0a0d0c29	That is not the passphrase this container was locked with (	
-a1578b8d	The container here is of before v3.1.96 (	
 4480c580	The disk did not give the thing whole: not checked.	
 3bb9b270	The disk did not give this part of the thing.	
-55ff6f1b	The disk this system started from gave nothing 1 GiB from its start: no container there.	
 1f4265b2	The key is right, but the list of the container could not be read from the disk.	
 aa930d46	The passphrase is kept nowhere: it is forgotten when the key is made.	
-ac6dfcde	The source of the system lies on this stick, locked.	
+11c25c12	The texts of the project in this build	
+9b7547dc	The texts of the project lie in this build itself, locked: every file of the source as text.	
+e9228378	The whole container of the stick	
+a5b41e43	The whole container of the stick, locked: the texts, and the pictures, images, conversations.	
 f0699907	This thing lies squeezed in the container (	
 05f10f2b	Type to narrow the list; Enter opens a thing; ESC closes.	
 3bfd359a	WHOLE	
@@ -1925,8 +1926,8 @@ bc3b04e1	 = CDC-ECM
 b7240940	 = CDC-NCM (the newer way: no driver here yet)	
 76a7d7e0	 = RNDIS	
 7611d88c	 = data pipes	
-953b904e	 CHANGED: it is not what the build put there.\n	
-0bd90eb2	 MB, is being checked 	
+65ba3f60	 CHANGED: not what the build put there.\n	
+61286ab9	 MB, checked 	
 c4fbb416	 MHz on average)\n	
 363d1413	 W on average\n	
 d6df8b76	 a second), a number at a time, the picture cut among the cores.\n	
@@ -1957,8 +1958,11 @@ c4a52cdc	, cut among the cores
 364f3900	, how it ended (1 well, 13 short, 6 stall, 4 error): 	
 16151fda	, kind 	
 f3bc0c73	. `floors quiet`: from then on the machine goes out instead, saying nothing.\n`floors test` reaches into the cellar.\n	
+32c5b96d	: not on this disk.\n	
+cb66f14c	: of before v3.1.96 - write the stick anew to have it checked.\n	
 4d85770a	; the pipes' places (out, in): 	
 647e2e57	A circuit that remembers - a latch and an adder in a loop, counting by 3:\n  driven element by element:     	
+bf714ed2	CHANGED\n	
 112d7d88	Floor -1, the cellar: 2 MB that stand in no table of pages; it has tables of its own and no door.\nFloor 0: 2 MB under it and 2 MB over it, in no table at all.\nFloor 1 and up: the kernel, its suits, the programs.\nThe lift goes up only: the cellar has looked at what it guards 	
 9765d9fa	Going down to the cellar in one second.\n	
 03cfb227	LOUD (while the floors are being made): a reach into floor 0 or the cellar gives the red screen, and its CR2\nlies between 	
@@ -1970,17 +1974,11 @@ e8fccdc0	Programs that run, by the turns they have had (none listed: none runs):
 bb1c3ff5	Reached into from above: 	
 72bd5971	Rows of memory, one XORed with another into a third where they lie (	
 4a3c2b9a	Since the start, 	
-a08a9b81	Source: no container on this disk.\n	
-7f8ec3e4	Source: the container of this disk is of before v3.1.96 - write the stick anew to have it checked.\n	
-d7c3582f	Source: the locked container of this disk, 	
+f59a85c5	Source: 	
 349b5304	THE CELLAR WAS REACHED AND THE MACHINE STILL RUNS - the floors do not hold.\n	
 0400d599	The floors are not made. `floors on` makes them (the cellar and floor 0: 6 MB at the top of the memory under 4 GB);\nthen start the desk and the programs, and `floors` says whether anything reached into them.\n	
 2e35d852	Turned on for this run, on the first core: WP, and UMIP if this processor has it.\n	
 7adc0716	Vatman on this machine - each way worked for one second, on one core.\nA circuit, the full adder of five gates (inputs 12, 10 and 0):\n	
-01c6712f	[source] no container on this disk\n	
-f5c2f235	[source] the container is CHANGED\n	
-8bf5a0dc	[source] the container is whole\n	
-5f5e70e3	[source] the container was not read\n	
 f5f52931	a word at a time 	
 177fcfbf	autotest: no memory.\n	
 e1399c6c	chips circuit	
@@ -1992,13 +1990,18 @@ a7b19d21	chips time
 31f27112	chips xor	
 23126d39	data:what the words of the system said, gathered by autotest	
 23c89ef8	no memory for three such rows\n	
+1bf4eabf	not read\n	
 83246fbf	shapes: no memory for the picture.\n	
 390464df	shapes: three spheres joined smoothly, drawn by rays - 	
 938c3647	tether: A PHONE THAT SHARES ITS NETWORK IS SEEN on USB. It is not started: `net on` starts it.\n	
 430c4ca6	tether: THE NETWORK GOES THROUGH THE PHONE. `net` says the address; `ping A.B.C.D` tries a machine.\n	
 6a20bbcb	tether: USB is off. Put the cable of the phone in, turn "USB tethering" on in the phone, then `usb on`.\n	
 828479e1	tether: no phone that shares its network was seen on USB. On the phone: Settings - Connections - Mobile\nHotspot and Tethering - USB tethering ON, with the cable in; then `mnt` (or `usb on` again), then `tether`.\n	
+47e24ec3	the container: 	
 58f52c8c	the desk	
+f79ee49d	the texts of the project in this build	
+f8db539c	the texts: 	
+576aea53	the whole container of the stick	
 ee932280	work: this processor does not count its energy and its work (it is not an Intel Core of the fourth generation or newer, or this is a machine inside a machine).\n	
 1a81b7f9	) in socket 	
 729ccd0c	ASMONCRAFT	

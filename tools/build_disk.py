@@ -1081,7 +1081,7 @@ def main():
             changed.append('added, in the drawer planned: ' + said)
             added.append(line)
             continue
-        if os.path.splitext(os.path.basename(path))[0] in ('looks', 'source'):      # v3.1.89: the system's own programs - the drawer `system` (v3.1.96: Source)
+        if os.path.splitext(os.path.basename(path))[0] in ('looks', 'lolz'):      # v3.1.89: the system's own programs - the drawer `system` (v3.1.97: lolz, a word of the shell with no icon, gives its place at the top to Source: the owner must see it on the desk)
             said, line = add_object(img, tables, open(path, 'rb').read(), os.path.splitext(os.path.basename(path))[0], system_drawer(img, tables))
             changed.append('added, in the drawer system: ' + said)
             added.append(line)
@@ -1142,6 +1142,11 @@ def main():
         uefi_volume(nasm, img, all_tables(img), note)
         for n in note:
             print('build:   ' + n)
+    try:                                    # v3.1.97 (the owner: "backed up in the build itself"): the texts of the
+        import source_container             # project, locked, lie in the image - 64 MB in, behind the database's place
+        img = source_container.into_image(img, open(source_container.pack(texts=True), 'rb').read())
+    except Exception as e:
+        print('build: the texts of the project were NOT put into the image (%s)' % e)
     with open(a.out, 'wb') as f:
         f.write(img)
     try:                                    # the whole source goes with every build

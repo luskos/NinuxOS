@@ -4056,12 +4056,13 @@ base_service_none:
         xor eax,eax
         jmp short base_service_out
 
-; v3.1.96: the source container (tools/source_container.py; Puffus writes it 1 GiB from the start of the stick)
-; read by a program: rsi -> a sector of the container, memory, sectors (1 .. 128). rax = the sectors read; 0: none.
-; What lies there is hidden by the owner's passphrase: reading it gives nothing to one who has not the passphrase.
-; Only the sectors of the container itself are given: the start found how many it has (k_words entry 8 sets
-; source_sectors - the header and what follows it; 0: this disk has no container, and nothing is read).
-SOURCE_AT   equ 2097152
+; v3.1.96, v3.1.97: the source of the project, locked, in two places of the disk the system started from -
+;   the TEXTS in the image itself, 131072 sectors from the start of the system (tools/build_disk.py puts them there);
+;   the WHOLE container 1 GiB in (Puffus writes it onto a stick).
+; read by a program: rsi -> a sector of the texts (+ 0x40000000: of the whole container), memory, sectors (1 .. 128).
+; rax = the sectors read; 0: none. What lies there is hidden by the owner's passphrase: reading it gives nothing
+; to one who has not the passphrase. Only the sectors of the container itself are given: the start found where
+; each lies and how many sectors it has (k_words entry 8 fills source_places; 0 sectors: not there, nothing is read).
 source_service:
         push rbx
         push r12
@@ -4075,20 +4076,26 @@ source_service:
         lea rax,[rdx-1]
         cmp rax,128
         jnc near base_service_none
+        lea r12,[rel source_places]
         mov rax,[rbx]
-        add rax,rdx
+        btr rax,30
+        jnc short source_service_which
+        add r12,16
+source_service_which:
+        mov rcx,rax
+        add rcx,rdx
         jc near base_service_none
-        cmp rax,[rel source_sectors]
+        cmp rcx,[r12+8]
         ja near base_service_none
+        add rax,[r12]
+        mov r12,rax
         mov rdi,[rbx+8]
         mov rsi,rdx
         shl rsi,0x9
         call memory_ok
         test eax,eax
         jz near base_service_none
-        mov rdi,[rbx]
-        add rdi,[rel table_sector]
-        add rdi,SOURCE_AT - 481
+        mov rdi,r12
         mov rsi,[rbx+8]
         mov rdx,[rbx+16]
         xor ecx,ecx
@@ -4097,8 +4104,8 @@ source_service:
         jz near base_service_none
         mov rax,[rbx+16]
         jmp near base_service_out
-source_sectors:
-        dq 0
+source_places:                          ; the texts, the whole container: the sector it begins at, its sectors
+        dq 0, 0, 0, 0
 
 backup_save:                            ; stands for the first lines of api_ob_save:
         pop rax                         ;   push rbx / push r12 / push r13 / mov rbx,rdi

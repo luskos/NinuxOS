@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.1.96 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.1.97 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -796,6 +796,29 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.1.97** **The texts of the project lie in the build itself, and Source - on the desk - reads them as text (the owner, 13 October 2026: "I told you expressly that the files are to be there in text form, in a program, backed up in the build itself - those of the folder with the source; I see no program that can read them in text form").**
+*What was wrong in v3.1.96*: the source lay only in the container 1 GiB into a stick written by Puffus - not in the
+build; disk.img alone carried nothing, and the program that reads it was two menus deep. *Now*: at every build
+`tools/source_container.py pack --texts` makes a second container, `build/source/NinuxOS_texts.nxc` - every file git
+knows that is a text (no zero byte but at its very end: the sources recovered from the stick end with one), without
+what the tools make again (build/, backup/): 556 files, 11 MB, all 59 program sources of apps/, the kernel, PyTon,
+the tools, the papers - and `tools/build_disk.py` puts it **into disk.img itself, 131072 sectors (64 MB) from its
+start**, behind the system, the backup pool and the database's place. Wherever the image goes - a stick, QEMU, a
+copy - the texts go; disk.img is 75 MB now. Locked as the whole container is (the owner: "everything closed with
+the administrator's passphrase, the source most of all"): the same passphrase, a key of its own. The whole
+container (pictures, images, the conversations, the key: 265 MB) stays 1 GiB into the stick. **The kernel's door**
+(`source_service`) knows the two places (`source_places`: where each begins, how many sectors): a sector as it is -
+the texts; a sector + 0x40000000 - the whole container. **The check at the start** (k_words entry 8) reads and sums
+both and says a line for each: `Source: the texts of the project in this build, 10 MB, checked  whole (1 s).` and
+`Source: the whole container of the stick, 265 MB, checked ........ whole (N s).` (or `not on this disk`, or in red
+`CHANGED`). **Source** stands **on the desk** (the word `lolz`, which has no icon, went into the drawer `system` to
+give it a place at the top); it opens the texts of the build first; Tab, before a thing is open, goes over to the
+whole container of the stick and back (the passphrase is asked again: each has its own key). *Seen in QEMU*
+(q_v3_source0/1.txt on build/work/stick_trial.img, trial passphrase): the start says both whole; Source on the desk,
+a wrong passphrase refused, the list of the texts, pyton/locked.py and docs/OPISANIE.md read, a sum reckoned, Tab,
+the list of the whole container. *Proved under Python*: test/try/source_check.py, 22 checks. The tool:
+`check / list / unpack IMAGE --texts` read the texts out of an image. **Not seen on the Y520.** The rest of the
+owner's order (the map of the disk, the whole disk, the cabinet closed) follows in the next versions.
 - [ ] **v3.1.96** **The source is read from the stick inside NinuxOS: the program Source; the container checked at every start (the owner, 13 October 2026: "an application in which I log in as the administrator and look at the source from the container ... the check of the container at every start").**
 *The container is made anew - `NINUXSRC3`* (tools/source_container.py): not one locked zip any more but every file from a
 sector of its own, each hidden by a stream of its own, and the list at the end, hidden too - so that the system can
@@ -2616,7 +2639,8 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.96):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.97):
+      73. *The source in the build (v3.1.97)*: the start says two lines `Source: ...` (the texts in the build; the whole container of the stick). On the desk: **Source** (the padlock) - the line of build/key/archive.pass, Enter: the list of every text of the project; type a name, Enter: the file as text; Tab: its sum. Tab in the list: the whole container of the stick.
       72. *The source on the stick (v3.1.96)* - write the stick anew with Puffus. (a) The start: a line `Source: the locked container of this disk, N MB, is being checked ......... whole (N s).` - how many seconds? (b) Start menu > System programs > **Source**: type the line of build/key/archive.pass, Enter (some seconds); the list; type `New.kasm`, Enter; down / right; Tab - WHOLE. A wrong passphrase must show nothing. docs/TEST_NOW.md, the last part.
       71. Interfacer: name the page, add a Title, a Field (Tab: its name), a Button (Tab, Tab: what it does), a Text; Save; Show. Code: in Studio write the lines under `def ...():`; F2, the name, Enter; F5.
       70. docs/TEST_NOW.md, part 5: open Studio, Interfacer, Mail, Device, PyNamp, Calc ... - glass buttons and fields, frames with a bright rim; change the look in Settings while one is open.

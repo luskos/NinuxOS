@@ -5,6 +5,8 @@
 #
 #   python tools/source_container.py pack                 -> build/source/NinuxOS_source.nxc   (the files git knows, the key)
 #   python tools/source_container.py pack --all           ... and the whole history (a git bundle of every branch)
+#   python tools/source_container.py pack --texts         -> build/source/NinuxOS_texts.nxc    (only the texts of the
+#                                                         project: what build_disk.py puts into disk.img itself)
 #   python tools/source_container.py check FILE           is it whole? (no passphrase is needed for that)
 #   python tools/source_container.py list FILE            what is inside (the passphrase is needed)
 #   python tools/source_container.py unpack FILE [DIR]    take the files out (DIR: default ./NinuxOS_source)
@@ -14,6 +16,13 @@
 # FILE can be the container itself, an image of a stick, or a stick: \\.\PhysicalDrive2
 # (Administrator; turn USB write protection on first - see docs). Puffus writes the container onto
 # the stick 1 GiB from its start, far behind the system; build_disk.py makes it at every build.
+#
+# Two containers are made (v3.1.97). The owner: "the files are to be there in text form, in a program, backed up in
+# the build itself - those of the folder with the source." So the TEXTS of the project (every file git knows that is
+# a text, without what the tools make again: build/, backup/) lie in disk.img itself, 64 MB from its start
+# (IMAGE_OFFSET; behind the system, the backup pool and the database's place) - wherever the image goes, they go, and
+# the program Source reads them. The WHOLE container (pictures, images, the conversations, the key) is too big for
+# the image and lies on the stick 1 GiB from its start, as before.
 #
 # The owner (13 October 2026): "from this version on the source is kept on the stick together with the build ...
 # make sure it cannot easily be taken out if someone clones it ... an application in which I log in as the
@@ -47,6 +56,7 @@ import zlib
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, '..'))
 OUT = os.path.join(ROOT, 'build', 'source', 'NinuxOS_source.nxc')
+OUT_TEXTS = os.path.join(ROOT, 'build', 'source', 'NinuxOS_texts.nxc')
 PASS = os.path.join(ROOT, 'build', 'key', 'archive.pass')
 KEY = os.path.join(ROOT, 'build', 'key', 'build.key')
 MAGIC = b'NINUXSRC3\0'
@@ -54,6 +64,8 @@ MAGIC_GPG = b'NINUXSRC2\0'
 MAGIC_PLAIN = b'NINUXSRC1\0'
 SECTOR = 512
 STICK_OFFSET = 1 << 30                  # where Puffus puts it on a stick
+IMAGE_OFFSET = 131072 * 512             # where the texts lie in disk.img itself: behind the database's place (sector 98304 + 32768)
+NOT_TEXTS = ('build/', 'backup/')       # what the tools make again is no source
 ROUNDS = 20000                          # of the key: what PyTon inside NinuxOS reckons in some seconds
 SQUEEZE_FROM = 1 << 20                  # a thing this big is squeezed; the smaller lie as they are, to be read in parts
 TEXT_UP_TO = 16 << 20                   # ... but not a text smaller than this (kernel/Kernel.kasm): Source shows it
@@ -120,7 +132,14 @@ def self_check():
         sys.exit('source: this tool and pyton/locked.py do not reckon the same - nothing was made')
 
 
-def pack(out=OUT, history=False):
+def is_text(path):
+    """no zero byte in it - but for those at its very end (the sources recovered from the stick end with one)"""
+    with open(path, 'rb') as f:
+        return b'\0' not in f.read(1 << 16).rstrip(b'\0')
+
+
+def pack(out=None, history=False, texts=False):
+    out = out or (OUT_TEXTS if texts else OUT)
     word = passphrase()
     self_check()
     skip = os.path.relpath(out, ROOT).replace('\\', '/')
@@ -130,8 +149,10 @@ def pack(out=OUT, history=False):
         path = os.path.join(ROOT, f)
         if f == skip or f.startswith('build/source/') or not os.path.isfile(path):
             continue
+        if texts and (f.startswith(NOT_TEXTS) or os.path.getsize(path) >= TEXT_UP_TO or not is_text(path)):
+            continue
         things.append((f, path))
-    if os.path.exists(KEY):
+    if os.path.exists(KEY) and not texts:
         things.append(('_key/build.key', KEY))
     bundle = out + '.bundle.tmp'
     if history:
@@ -185,7 +206,7 @@ def pack(out=OUT, history=False):
             head[64:64 + len(v)] = v
             day = datetime.date.today().isoformat().encode()
             head[96:96 + len(day)] = day
-            how = b'locked: the passphrase is the owner\'s' + (b'; with the history' if history else b'')
+            how = b'locked: the passphrase is the owner\'s' + (b'; with the history' if history else b'') + (b'; the texts' if texts else b'')
             head[128:128 + len(how)] = how
             head[192:208] = salt
             struct.pack_into('<II', head, 208, ROUNDS, len(things))
@@ -200,15 +221,16 @@ def pack(out=OUT, history=False):
         for t in (tmp, bundle):
             if os.path.exists(t):
                 os.remove(t)
-    print('source: %d files%s, locked, %d bytes -> %s' % (len(things), ' with the whole history' if history else '',
+    print('source: %d %s%s, locked, %d bytes -> %s' % (len(things), 'texts' if texts else 'files', ' with the whole history' if history else '',
                                                            os.path.getsize(out), os.path.relpath(out, ROOT)))
     return out
 
 
-def read(path):
-    """-> (the header, what follows it in FILE), checked by its sum; looks at the start and 1 GiB in"""
+def read(path, where=None):
+    """-> (the header, what follows it in FILE), checked by its sum; looks at the start, 1 GiB in (the whole
+    container of a stick) and 64 MB in (the texts in an image); `where`: only there"""
     with open(path, 'rb', buffering=0) as f:
-        for off in (0, STICK_OFFSET):
+        for off in ((0, STICK_OFFSET, IMAGE_OFFSET) if where is None else (where,)):
             try:
                 f.seek(off)
                 head = f.read(SECTOR)
@@ -261,8 +283,8 @@ def thing(key, data, number, row):
     return raw
 
 
-def unpack(path, to):
-    head, data = read(path)
+def unpack(path, to, where=None):
+    head, data = read(path, where)
     if head[:10] == MAGIC:
         key, rows = opened(head, data)
         for number, row in enumerate(rows):
@@ -285,6 +307,13 @@ def unpack(path, to):
     print('source: %d files, each with the sum it was put in with -> %s' % (n, to))
 
 
+def into_image(img, box):
+    """the bytes of an image with the container of the texts at its place (what was there before is let go)"""
+    img = bytearray(img[:IMAGE_OFFSET])
+    img += bytes(IMAGE_OFFSET - len(img))
+    return img + box
+
+
 def stick(image, out):
     """IMAGE with the container 1 GiB in, as Puffus leaves a stick"""
     box = open(OUT, 'rb').read()
@@ -297,22 +326,27 @@ def stick(image, out):
 
 def main():
     a = sys.argv[1:]
-    if a[:1] == ['pack'] and a[1:] in ([], ['--all']):
-        pack(history=a[1:] == ['--all'])
+    where = None
+    if '--texts' in a[2:]:                  # check / list / unpack IMAGE --texts: the texts in an image, not the whole one
+        a.remove('--texts')
+        where = IMAGE_OFFSET
+    if a[:1] == ['pack'] and a[1:] in ([], ['--all'], ['--texts']):
+        pack(history=a[1:] == ['--all'], texts=a[1:] == ['--texts'])
     elif a[:1] == ['check'] and len(a) == 2:
-        read(a[1])
+        read(a[1], where)
     elif a[:1] == ['list'] and len(a) == 2:
-        head, data = read(a[1])
+        head, data = read(a[1], where)
         if head[:10] != MAGIC:
             sys.exit('source: a container of before v3.1.96 has no list - unpack it')
         for name, sector, lies, real, squeezed, sha in opened(head, data)[1]:
             print('%10d  %s  %s' % (real, sha[:16], name))
     elif a[:1] == ['unpack'] and len(a) in (2, 3):
-        unpack(a[1], a[2] if len(a) == 3 else 'NinuxOS_source')
+        unpack(a[1], a[2] if len(a) == 3 else 'NinuxOS_source', where)
     elif a[:1] == ['stick'] and len(a) == 3:
         stick(a[1], a[2])
     else:
-        sys.exit('usage: source_container.py pack [--all] | check FILE | list FILE | unpack FILE [DIR] | stick IMAGE OUT')
+        sys.exit('usage: source_container.py pack [--all | --texts] | check FILE [--texts] | list FILE [--texts] | '
+                 'unpack FILE [DIR] [--texts] | stick IMAGE OUT')
 
 
 if __name__ == '__main__':

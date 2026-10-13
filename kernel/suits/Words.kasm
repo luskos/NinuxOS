@@ -9,7 +9,7 @@
 ;       entry 5   `autotest` - the words of the system one after another, what they say kept in `report` (T116)
 ;       entry 3   `shapes` - three spheres joined smoothly, drawn by rays (T97)
 ;       entry 2   `vatman` - a circuit checked, driven, made into code; rows of memory (T93, T96)
-;       entry 8   the source container of the stick checked at every start (v3.1.96; no word: the kernel calls it)
+;       entry 8   the texts of the project in the build and the whole container of the stick, checked at every start (v3.1.96, v3.1.97; no word: the kernel calls it)
 ; The build makes the object k_words, puts the code in and signs it.
 
 %include "../Kernel.sym.inc"
@@ -2621,13 +2621,15 @@ tet_says_key:
         db 10, '  (the first number: 0x80000002 = it began, 0x80000004 = an answer to a question, 0x80000005 = it took a', 10
         db '   setting; the fourth: 0 = well, anything else = it refused)', 10, 0
 
-; ---- v3.1.96: the source container of the stick, checked at every start --------------------------------
-; The owner (13 October 2026): "the check of the container at every start" - mandatory. The container
-; (tools/source_container.py, 'NINUXSRC3') lies 1 GiB from the start of the disk the system started from; its
-; header keeps the SHA-256 of all that follows. Here every sector of it is read and the sum reckoned with the
-; kernel's own sha256_block; no passphrase is needed for that, and none is known here. The kernel calls this
-; from desk_first (kernel/New.kasm: source_boot). What it found stays in src_state: 0 not looked, 1 whole,
-; 2 CHANGED, 3 no container, 4 the disk did not give it, 5 a container of before v3.1.96.
+; ---- v3.1.96, v3.1.97: the source of the project on the disk, checked at every start ---------------------
+; The owner (13 October 2026): "the check of the container at every start" - mandatory. Two containers
+; (tools/source_container.py, 'NINUXSRC3'): the texts of the project in the image itself, 131072 sectors from the
+; start of the system; the whole one 1 GiB in (a stick written by Puffus). The header of each keeps the SHA-256
+; of all that follows. Here every sector is read and the sum reckoned with the kernel's own sha256_block; no
+; passphrase is needed for that, and none is known here. The kernel calls this from desk_first
+; (kernel/New.kasm: source_boot). Where each lies and how many sectors it has is left in the kernel's
+; source_places, for the door programs read them through (source_service).
+SRC_IN equ 131072
 SRC_AT equ 2097152
 entry_08:
         push rbx
@@ -2641,13 +2643,44 @@ entry_08:
         mov edi,0x10000
         call api_memory
         test rax,rax
-        jz near src_out
+        jz near src_done
         mov [rel src_room],rax
 src_have:
         mov rbx,rax
         mov r12,[rel table_sector]      ; (table_sector: where the table of the cabinet lies, sector 481 of the system)
+        add r12,SRC_IN - 481
+        lea rax,[rel source_places]
+        mov [rel src_rec],rax
+        lea rax,[rel src_name_texts]
+        mov [rel src_name],rax
+        lea rax,[rel src_log_texts]
+        mov [rel src_logn],rax
+        call src_one
+        mov r12,[rel table_sector]
         add r12,SRC_AT - 481
-        mov byte [rel src_state],3
+        lea rax,[rel source_places + 16]
+        mov [rel src_rec],rax
+        lea rax,[rel src_name_whole]
+        mov [rel src_name],rax
+        lea rax,[rel src_log_whole]
+        mov [rel src_logn],rax
+        call src_one
+src_done:
+        pop r15
+        pop r14
+        pop r13
+        pop r12
+        pop rbx
+        retq
+
+src_one:                                ; rbx = 64 KB of room, r12 = the sector the container begins at
+        mov rax,[rel src_rec]
+        mov qword [rax],0
+        mov qword [rax+8],0
+        lea rdi,[rel src_says]
+        call api_print
+        mov rdi,[rel src_name]
+        call api_print
         mov rdi,r12
         mov rsi,rbx
         mov edx,1
@@ -2667,8 +2700,10 @@ src_have:
         jz near src_changed
         cmp r13,0x800000                ; (4 GiB: no container reaches further)
         jae near src_changed
-        lea rax,[r13+1]                 ; so many sectors a program may be given (kernel/New.kasm: source_service)
-        mov [rel source_sectors],rax
+        mov rax,[rel src_rec]           ; where it lies, and so many sectors a program may be given
+        mov [rax],r12
+        lea rcx,[r13+1]
+        mov [rax+8],rcx
         mov rax,[rbx+24]
         mov [rel src_want],rax
         mov rax,[rbx+32]
@@ -2677,7 +2712,7 @@ src_have:
         mov [rel src_want+16],rax
         mov rax,[rbx+48]
         mov [rel src_want+24],rax
-        lea rdi,[rel src_says_check]
+        lea rdi,[rel src_says_comma]
         call api_print
         mov rdi,r13
         shr rdi,11
@@ -2747,11 +2782,10 @@ src_same:
         mov eax,[rsi+rcx*4]
         bswap eax
         cmp eax,[rdi+rcx*4]
-        jne short src_changed
+        jne near src_changed
         inc ecx
         cmp ecx,8
         jb short src_same
-        mov byte [rel src_state],1
         lea rdi,[rel src_says_whole]
         call api_print
         mov rdi,[rel clock_ticks]
@@ -2764,56 +2798,62 @@ src_same:
         call print_number
         lea rdi,[rel src_says_s]
         call api_print
-        lea rdi,[rel src_log_whole]
-        call api_log
-        jmp near src_out
+        lea rsi,[rel src_log_is_whole]
+        jmp near src_log
 src_changed:
-        mov byte [rel src_state],2
         mov dword [rel d_11850],0xff8fb8
         lea rdi,[rel src_says_changed]
         call api_print
         mov dword [rel d_11850],0xececf5
-        lea rdi,[rel src_log_changed]
-        call api_log
-        jmp near src_out
+        lea rsi,[rel src_log_is_changed]
+        jmp near src_log
 src_unread:
-        mov byte [rel src_state],4
         mov dword [rel d_11850],0xff8fb8
         lea rdi,[rel src_says_unread]
         call api_print
         mov dword [rel d_11850],0xececf5
-        lea rdi,[rel src_log_unread]
-        call api_log
-        jmp near src_out
+        lea rsi,[rel src_log_is_unread]
+        jmp near src_log
 src_old:
-        mov byte [rel src_state],5
         lea rdi,[rel src_says_old]
         call api_print
-        jmp near src_out
+        lea rsi,[rel src_log_is_none]
+        jmp near src_log
 src_none:
         lea rdi,[rel src_says_none]
         call api_print
-        lea rdi,[rel src_log_none]
+        lea rsi,[rel src_log_is_none]
+src_log:                                ; rsi = how it ended, for the serial log
+        push rsi
+        lea rdi,[rel src_log_head]
         call api_log
-src_out:
-        pop r15
-        pop r14
-        pop r13
-        pop r12
-        pop rbx
+        mov rdi,[rel src_logn]
+        call api_log
+        pop rdi
+        call api_log
         retq
 src_room:
         dq 0
 src_began:
         dq 0
+src_rec:
+        dq 0
+src_name:
+        dq 0
+src_logn:
+        dq 0
 src_want:
         dq 0, 0, 0, 0
-src_state:
-        db 0
-src_says_check:
-        db 'Source: the locked container of this disk, ', 0
+src_says:
+        db 'Source: ', 0
+src_name_texts:
+        db 'the texts of the project in this build', 0
+src_name_whole:
+        db 'the whole container of the stick', 0
+src_says_comma:
+        db ', ', 0
 src_says_mb:
-        db ' MB, is being checked ', 0
+        db ' MB, checked ', 0
 src_says_dot:
         db '.', 0
 src_says_whole:
@@ -2821,18 +2861,24 @@ src_says_whole:
 src_says_s:
         db ' s).', 10, 0
 src_says_changed:
-        db ' CHANGED: it is not what the build put there.', 10, 0
+        db ' CHANGED: not what the build put there.', 10, 0
 src_says_unread:
         db ' the disk did not give all of it: NOT checked.', 10, 0
 src_says_old:
-        db 'Source: the container of this disk is of before v3.1.96 - write the stick anew to have it checked.', 10, 0
+        db ': of before v3.1.96 - write the stick anew to have it checked.', 10, 0
 src_says_none:
-        db 'Source: no container on this disk.', 10, 0
+        db ': not on this disk.', 10, 0
+src_log_head:
+        db '[source] ', 0
+src_log_texts:
+        db 'the texts: ', 0
 src_log_whole:
-        db '[source] the container is whole', 10, 0
-src_log_changed:
-        db '[source] the container is CHANGED', 10, 0
-src_log_unread:
-        db '[source] the container was not read', 10, 0
-src_log_none:
-        db '[source] no container on this disk', 10, 0
+        db 'the container: ', 0
+src_log_is_whole:
+        db 'whole', 10, 0
+src_log_is_changed:
+        db 'CHANGED', 10, 0
+src_log_is_unread:
+        db 'not read', 10, 0
+src_log_is_none:
+        db 'none', 10, 0

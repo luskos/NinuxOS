@@ -962,7 +962,7 @@ ninux_relay_taken:
         pop r12
         pop rbx
         ret
-sys_source_read:                        ; (a sector of the source container, sectors 1 .. 64) -> where they lie in my memory
+sys_source_read:                        ; (a sector of the texts in the build - + 0x40000000: of the whole container of the stick -, sectors 1 .. 64) -> where they lie in my memory
         push rbx                        ; (peek reads them; the same room every time); 0: not read (v3.1.96)
         push r12
         mov rbx, rdi
