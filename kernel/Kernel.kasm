@@ -8494,11 +8494,16 @@ L_0dc89:
 
 ; the sector after the table: where the objects begin
 objects_first_sector:
+%ifdef PLAIN_KERNEL
         mov rax,[rel table_sector]
         mov rdx,[rel cabinet_table]
         movzx ecx,word [rdx+0x8]
         add rax,rcx
         retq
+%else
+        jmp near objects_first_new      ; v3.1.99: behind the table AND its copy (the same 22 bytes)
+        times 17 db 0x90
+%endif
 
 ; rdi = a number: eax = that object's first sector, rdx = the sector after its room - its sectors rounded up to a Fibonacci number
 entry_room:

@@ -1893,6 +1893,10 @@ e987f4e5	\n  sendings the phone took:
 d1993902	\nIt could NOT be kept: the cabinet did not take the object `report` - it answered 	
 cdf6c6ee	\nIt is kept as the object `report` (view report). On the stick the system started from, tools/report.py\ntakes it out on the other machine.\n	
 af2a8874	    of that its cores:               	
+bec64e4b	  - NOT written (the stick or this disk did not give or take it)\n	
+6526a323	  - NOT written: objects of this disk's cabinet lie where it goes\n	
+5e87e271	  - not on the stick\n	
+a0fe2b73	  - written\n	
 ec8693a4	  16 KB (fits the first cache): 	
 276fd38d	  16 MB (larger than the caches): 	
 5b8b213b	  NX    data is not carried out (the switch; pages not marked yet):	
@@ -1908,6 +1912,7 @@ d34aa910	  made into machine code:
 0ef3b948	  points turned by a 4 x 4 matrix: one number at a time 	
 e3dd30cb	  read through: REFUSED - it may not run.\n	
 78ffad33	  read through: every kind known, every link to an element before it - it may run.\n	
+e169f3a5	  the boot sector and the table of partitions	
 e067ccf8	  the code is 	
 d5c1df0c	  the core the shell runs on ran 	
 5dc1a25c	  the device asked what it is - maker:number 	
@@ -1917,7 +1922,11 @@ b813b6b3	  the last thing the phone answered:
 53c0f8df	  the pipe towards us: waited for 1 / something came 2: 	
 432ed8b5	  the processor, counted by itself:  	
 f98ba109	  the screen, the disks and the board, taken as 12 W - an estimate, not measured: 	
+25e231a2	  the start for UEFI machines	
+162506f2	  the texts of the project	
+737ac9b6	  the whole container of the source 	
 8b29ffc9	  the whole machine, about: 	
+240285e3	  this system does not begin at the first sector of its disk: it lives in a part of it,\n  and the whole disk is not taken. Nothing more was written.\n	
 97032bb4	  what the code left in the nests: sums 	
 a7ca5684	 (2: the disk is not writable here; 3, 4: no room).\n	
 9c30d522	 (6 and 8 are right). A tick is 64 adders, a bit each: 	
@@ -1982,6 +1991,8 @@ bb1c3ff5	Reached into from above:
 f59a85c5	Source: 	
 349b5304	THE CELLAR WAS REACHED AND THE MACHINE STILL RUNS - the floors do not hold.\n	
 0400d599	The floors are not made. `floors on` makes them (the cellar and floor 0: 6 MB at the top of the memory under 4 GB);\nthen start the desk and the programs, and `floors` says whether anything reached into them.\n	
+7029840d	The next start sets every stretch against the map of the disk.\n	
+7c757ac6	The rest of the disk - what on the stick is no object:\n	
 2e35d852	Turned on for this run, on the first core: WP, and UMIP if this processor has it.\n	
 7adc0716	Vatman on this machine - each way worked for one second, on one core.\nA circuit, the full adder of five gates (inputs 12, 10 and 0):\n	
 a4847b0f	[map] CHANGED\n	

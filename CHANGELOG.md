@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.1.99** (13 October 2026)
+  - `update GO` takes the whole disk (boot sector, UEFI start, texts, the whole container brought from the stick: k_words entry 9); kernel fault mended: small new objects were placed where the copy of the cabinet's table lies and were overwritten.
 - **v3.1.98** (13 October 2026)
   - The map of the disk: the system object `diskmap` (who has which stretch; SHA-256 of boot, kernel, UEFI start, texts), checked at every start by k_words entry 8; Puffus leaves the stick's backup pool and database place untouched.
 - **v3.1.97** (13 October 2026)

@@ -2949,6 +2949,21 @@ picture_note_done:
         pop r13
         jmp near L_54d77
 
+; ---- v3.1.99: no object where the copy of the table lies --------------------------------------------
+; Since v3.0.24 the table of the cabinet (4 sectors at 481) is kept twice: its copy lies in the 4 sectors behind
+; it. The kernel's own "where the objects begin" (objects_first_sector, in the core) still said "right behind
+; the table" - sector 485 - and the first object of an image lies at 490. So a NEW object of four sectors or
+; fewer was given sector 485, and the next writing of the table laid the copy over it: the object was in the
+; table and was not there (found on 13 October 2026: `update` wrote the new object `diskmap`, 4 sectors, and
+; the next start called it CHANGED; a small text or page saved by a program went the same way). Now the
+; objects begin behind the copy.
+objects_first_new:
+        mov rax,[rel table_sector]
+        mov rdx,[rel cabinet_table]
+        movzx ecx,word [rdx+0x8]
+        lea rax,[rax+rcx*2]
+        retq
+
 ; ---- v3.1.25: an object is not written into its neighbour -------------------------------------------
 ; An object that is replaced is written where it lies if the new one fits its room - its sectors
 ; rounded up to a number of Fibonacci's row (entry_room). That holds for objects the system itself
@@ -2959,6 +2974,17 @@ picture_note_done:
 ; the old code finds the object a new place.
 put_room:                               ; stands for: call entry_room in cabinet_put (rdi = rbx = the object, r15 = sectors needed)
         call entry_room
+        push rax                        ; v3.1.99: an object a kernel of before put where the table's copy lies
+        push rdx                        ; has no room there - the old code finds it a new place
+        call objects_first_new
+        mov rcx,rax
+        pop rdx
+        pop rax
+        cmp rax,rcx
+        jae short put_room_behind
+        mov rdx,rax
+        retq
+put_room_behind:
         push rax
         push rdx
         push r12

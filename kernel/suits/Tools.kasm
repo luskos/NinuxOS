@@ -537,7 +537,7 @@ L_30946:
         jnz short L_30996
         lea rdi,[rel d_32180]
 L_30996:
-        call api_print
+        call update_end                 ; v3.1.99: said, and after `update GO` the rest of the disk taken (the same five bytes)
 L_3099b:
         mov rdi,[rel d_31550]
         test rdi,rdi
@@ -5301,3 +5301,29 @@ update_disk_other:
         retq
 update_disk_sum:
         times 32 db 0
+
+; v3.1.99: stands for the `call api_print` at the end of update. When `update GO` ended well - "Done. Now:
+; restart", or "this disk already has everything" - the stretches of the stick that are no objects are brought
+; too: the suit k_words, entry 9 (the owner: "updated, it takes the whole disk").
+update_end:
+        push rdi
+        call api_print
+        pop rdi
+        cmp byte [rel d_31610],0x0
+        jz short update_end_out
+        lea rax,[rel d_32180]
+        cmp rdi,rax
+        je short update_end_take
+        lea rax,[rel d_32083]
+        cmp rdi,rax
+        jne short update_end_out
+update_end_take:
+        mov edi,0x6
+        call suit_load
+        test eax,eax
+        jz short update_end_out
+        call objects_end_sector
+        mov rdi,rax
+        call qword near [abs 0x8e068]
+update_end_out:
+        retq

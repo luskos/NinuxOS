@@ -1,0 +1,27 @@
+# q_v3_take1.txt - v3.1.99: `update GO` takes the whole disk. Three runs on ONE writable image (--write):
+#   build/work/inst.img   = the disk.img of v3.1.96, made 1.5 GB long (a system installed before)
+#   build/work/stick.img  = python tools/source_container.py stick disk.img build/work/stick.img (today's stick)
+# 1 (this): the old system updates itself from the stick - the kernel and the objects, as it always did.
+# 2 (q_v3_take2.txt): the new system, `update GO` again: the boot sector, the UEFI start, the texts, the container.
+# 3 (q_v3_source2.txt): the start - the map of the disk whole, the texts whole, the container whole.
+# The administrator's password typed here is this test machine's own, chosen at this very moment.
+qemu -smp 2 -m 1G -device qemu-xhci -drive if=none,id=stick,format=raw,snapshot=on,file=build/work/stick.img -device usb-storage,drive=stick
+waitlog [chain] the system started 300
+wait 8
+esc
+wait 2
+esc
+wait 2
+type cls
+type usb on
+wait 6
+type maint
+wait 3
+type qemutest
+wait 3
+type qemutest
+wait 3
+type cls
+type update GO
+wait 90
+snap t1_update

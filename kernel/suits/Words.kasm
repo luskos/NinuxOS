@@ -9,6 +9,7 @@
 ;       entry 5   `autotest` - the words of the system one after another, what they say kept in `report` (T116)
 ;       entry 3   `shapes` - three spheres joined smoothly, drawn by rays (T97)
 ;       entry 2   `vatman` - a circuit checked, driven, made into code; rows of memory (T93, T96)
+;       entry 9   `update GO` takes the whole disk: the stretches of the stick that are no objects (v3.1.99; called by k_tools)
 ;       entry 8   the texts of the project in the build and the whole container of the stick, checked at every start (v3.1.96, v3.1.97; no word: the kernel calls it)
 ; The build makes the object k_words, puts the code in and signs it.
 
@@ -32,6 +33,7 @@ dq entry_05
 dq entry_06
 dq entry_07
 dq entry_08
+dq entry_09
 [bits 64]
 
 ; ---- v3.1.06: `work` - how much work was done and how much current it took (T94) -------------------
@@ -3088,3 +3090,233 @@ src_log_is_unread:
         db 'not read', 10, 0
 src_log_is_none:
         db 'none', 10, 0
+
+; ---- v3.1.99: `update GO` takes the whole disk -----------------------------------------------------
+; The owner (13 October 2026): "it will take the whole stick as it takes the RAM; updated, it takes the disk too,
+; the whole disk." `update` (the suit k_tools) brings the kernel and the objects from the stick; when it has ended
+; well with GO it calls this (rdi = the sector the objects of this disk's cabinet end at), and the stretches of
+; the stick that are no objects are brought too, each to the same sectors of this disk: the boot sector with the
+; table of partitions, the UEFI start, the texts of the project, the whole container of the source. What is
+; written is read back and set against what was read from the stick. The next start checks every stretch against
+; the map (map_check). Only a system that begins at the first sector of its disk takes the disk: one that lives
+; in a part of a disk is told so and nothing is written outside what `update` wrote.
+TAKE_UEFI equ 32768
+entry_09:
+        push rbx
+        push r12
+        push r13
+        push r14
+        push r15
+        mov [rel take_objects],rdi
+        mov rax,[rel src_room]
+        test rax,rax
+        jnz short take_have
+        mov edi,0x10000
+        call api_memory
+        test rax,rax
+        jz near take_out
+        mov [rel src_room],rax
+take_have:
+        mov rbx,rax
+        lea rdi,[rel take_says]
+        call api_print
+        cmp qword [rel disk_base],0x0
+        je short take_whole
+        lea rdi,[rel take_says_part]
+        call api_print
+        jmp near take_out
+take_whole:
+        lea rdi,[rel take_says_boot]    ; the boot sector and the table of partitions
+        call api_print
+        xor r12d,r12d
+        call take_first
+        jz short take_boot_no
+        cmp word [rbx+510],0xaa55
+        jne short take_boot_no
+        mov r13d,1
+        mov byte [rel src_dots],0
+        call take_copy
+        call take_say
+        jmp short take_uefi
+take_boot_no:
+        lea rdi,[rel take_says_none]
+        call api_print
+take_uefi:
+        lea rdi,[rel take_says_uefi]    ; the UEFI start: a FAT volume that says how long it is
+        call api_print
+        mov r12d,TAKE_UEFI
+        call take_first
+        jz short take_uefi_no
+        mov rax,'NINUXEFI'
+        cmp [rbx+3],rax
+        jne short take_uefi_no
+        movzx r13d,word [rbx+19]
+        test r13d,r13d
+        jz short take_uefi_no
+        cmp qword [rel take_objects],TAKE_UEFI
+        jbe short take_uefi_go
+        lea rdi,[rel take_says_objects]
+        call api_print
+        jmp short take_texts
+take_uefi_go:
+        call take_copy
+        call take_say
+        jmp short take_texts
+take_uefi_no:
+        lea rdi,[rel take_says_none]
+        call api_print
+take_texts:
+        lea rdi,[rel take_says_texts]
+        call api_print
+        mov r12d,SRC_IN
+        call take_box
+        lea rdi,[rel take_says_source]
+        call api_print
+        mov r12d,SRC_AT
+        mov byte [rel src_dots],1
+        call take_box
+        lea rdi,[rel take_says_done]
+        call api_print
+take_out:
+        pop r15
+        pop r14
+        pop r13
+        pop r12
+        pop rbx
+        retq
+
+take_first:                             ; the stick's sector r12 into the room; ZF set: it was not read
+        mov rdi,r12
+        mov rsi,rbx
+        mov edx,1
+        xor ecx,ecx
+        call usb_disk_io
+        test eax,eax
+        retq
+
+take_box:                               ; a container of the source at the stick's sector r12: brought, said
+        call take_first
+        jz short take_box_no
+        mov rax,'NINUXSRC'
+        cmp [rbx],rax
+        jne short take_box_no
+        cmp word [rbx+8],'3'
+        jne short take_box_no
+        mov r13,[rbx+16]
+        test r13d,0x1ff
+        jnz short take_box_no
+        shr r13,9
+        cmp r13,0x800000
+        jae short take_box_no
+        inc r13                         ; its header too
+        call take_copy
+        jmp short take_say
+take_box_no:
+        lea rdi,[rel take_says_none]
+        jmp near api_print
+
+take_say:                               ; eax = 1: written
+        lea rdi,[rel take_says_written]
+        test eax,eax
+        jnz short take_say_it
+        mov dword [rel d_11850],0xff8fb8
+        lea rdi,[rel take_says_not]
+        call api_print
+        mov dword [rel d_11850],0xececf5
+        retq
+take_say_it:
+        jmp near api_print
+
+; r12 = the first sector (the same on the stick and on this disk), r13 = how many, rbx = 64 KB of room:
+; read from the stick 16 KB at a time, written to this disk, read back, compared. eax = 1: all of it; 0: not.
+take_copy:
+        push r12
+        push r13
+        push r14
+        push r15
+take_more:
+        test r13,r13
+        jz near take_copied
+        mov r14,r13
+        cmp r14,0x20
+        jbe short take_few
+        mov r14d,0x20
+take_few:
+        mov r15d,3                      ; a stick is asked three times
+take_ask:
+        mov rdi,r12
+        mov rsi,rbx
+        mov rdx,r14
+        xor ecx,ecx
+        call usb_disk_io
+        test eax,eax
+        jnz short take_got
+        dec r15d
+        jnz short take_ask
+        jmp short take_failed
+take_got:
+        mov rdi,r12
+        mov rsi,rbx
+        mov rdx,r14
+        mov ecx,1
+        call disk_io
+        test eax,eax
+        jz short take_failed
+        mov rdi,r12
+        lea rsi,[rbx+0x4000]
+        mov rdx,r14
+        xor ecx,ecx
+        call disk_io
+        test eax,eax
+        jz short take_failed
+        mov rsi,rbx
+        lea rdi,[rbx+0x4000]
+        mov rcx,r14
+        shl rcx,6                       ; 64 words of 8 bytes a sector
+        repe cmpsq
+        jne short take_failed
+        add r12,r14
+        sub r13,r14
+        cmp byte [rel src_dots],0
+        je near take_more
+        test r13d,0xffff                ; a dot every 32 MB (the sectors left pass a multiple of 65536)
+        jnz near take_more
+        lea rdi,[rel src_says_dot]
+        call api_print
+        jmp near take_more
+take_copied:
+        mov eax,1
+        jmp short take_copy_out
+take_failed:
+        xor eax,eax
+take_copy_out:
+        pop r15
+        pop r14
+        pop r13
+        pop r12
+        retq
+take_objects:
+        dq 0
+take_says:
+        db 'The rest of the disk - what on the stick is no object:', 10, 0
+take_says_part:
+        db '  this system does not begin at the first sector of its disk: it lives in a part of it,', 10
+        db '  and the whole disk is not taken. Nothing more was written.', 10, 0
+take_says_boot:
+        db '  the boot sector and the table of partitions', 0
+take_says_uefi:
+        db '  the start for UEFI machines', 0
+take_says_texts:
+        db '  the texts of the project', 0
+take_says_source:
+        db '  the whole container of the source ', 0
+take_says_written:
+        db '  - written', 10, 0
+take_says_not:
+        db '  - NOT written (the stick or this disk did not give or take it)', 10, 0
+take_says_none:
+        db '  - not on the stick', 10, 0
+take_says_objects:
+        db '  - NOT written: objects of this disk', 39, 's cabinet lie where it goes', 10, 0
+take_says_done:
+        db 'The next start sets every stretch against the map of the disk.', 10, 0

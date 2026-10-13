@@ -6048,18 +6048,18 @@ v_4e5f8 equ 0x4E5F8
 v_4eaf8 equ 0x4EAF8
 v_4eb50 equ 0x4EB50
 v_4ec38 equ 0x4EC38
-lolz_io equ 0x7AD45
-lolz_first equ 0x7AD3D
-puffer_entry_0 equ 0x7B303
-puffer_done equ 0x7B32B
-lolz_files equ 0x7B771
-lolz_other_note equ 0x7B762
-acpi_dsdt equ 0x7B118
-acpi_len equ 0x7B120
-aml_asked equ 0x7B346
-parts_n equ 0x7AC60
-parts_count equ 0x7AD80
-parts_note equ 0x7AC6E
+lolz_io equ 0x7AD65
+lolz_first equ 0x7AD5D
+puffer_entry_0 equ 0x7B323
+puffer_done equ 0x7B34B
+lolz_files equ 0x7B791
+lolz_other_note equ 0x7B782
+acpi_dsdt equ 0x7B138
+acpi_len equ 0x7B140
+aml_asked equ 0x7B366
+parts_n equ 0x7AC80
+parts_count equ 0x7ADA0
+parts_note equ 0x7AC8E
 
 work_on equ 0x783CC
 work_sample_now equ 0x782D1
@@ -6081,4 +6081,4 @@ floor_reached_by equ 0x78FF8
 capture_on equ 0x78504
 ask_room equ 0x78558
 ask_length equ 0x78560
-source_places equ 0x79F90
+source_places equ 0x79FB8

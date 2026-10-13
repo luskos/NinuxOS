@@ -1,22 +1,22 @@
-# The assembler of NinuxOS against NASM (version 3.1.98)
+# The assembler of NinuxOS against NASM (version 3.1.99)
 
 Made by `python test/asm/run_asm.py`: every source assembled by pyton/asm.py and by NASM, the images compared
 byte for byte.
 
-**83 sources the same as NASM's, 0 different or refused, 2 NASM does not take either.** pyton/asm.py took 30.1 s for all of them, NASM 33.3 s.
+**83 sources the same as NASM's, 0 different or refused, 2 NASM does not take either.** pyton/asm.py took 28.4 s for all of them, NASM 33.0 s.
 
 - the boot sector, `boot/Boot.kasm`: the same 512 bytes
-- the kernel, `kernel/Kernel.kasm`: the same 245192 bytes
+- the kernel, `kernel/Kernel.kasm`: the same 245224 bytes
 - the kernel, plain, `kernel/Kernel.kasm`: NASM refuses it too (C:\Users\Vatlot\Desktop\Claude\Ninux\NinuxOS_v3\kernel/Kernel.kasm:1516: error: symbol `look_fill' not defined) - not compared
 - a suit, `kernel/suits/Chips.kasm`: the same 20084 bytes
 - a suit, `kernel/suits/Network.kasm`: the same 24544 bytes
 - a suit, `kernel/suits/Puffer.kasm`: the same 2733 bytes
 - a suit, `kernel/suits/Rays.kasm`: the same 24427 bytes
 - a suit, `kernel/suits/Sound.kasm`: the same 3840 bytes
-- a suit, `kernel/suits/Tools.kasm`: the same 28267 bytes
+- a suit, `kernel/suits/Tools.kasm`: the same 28337 bytes
 - a suit, `kernel/suits/Tuner.kasm`: the same 15510 bytes
 - a suit, `kernel/suits/USB12.kasm`: the same 8624 bytes
-- a suit, `kernel/suits/Words.kasm`: the same 20885 bytes
+- a suit, `kernel/suits/Words.kasm`: the same 22165 bytes
 - the UEFI start, `boot/Uefi.kasm`: the same 50176 bytes
 - an object, `objects/Asmoncraft.asmo.kasm`: the same 98464 bytes
 - an object, `objects/Calc.asmo.kasm`: the same 37928 bytes

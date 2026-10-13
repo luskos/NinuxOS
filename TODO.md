@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.1.98 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.1.99 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -796,6 +796,41 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.1.99** **`update GO` takes the whole disk; and a fault of the kernel found on the way: small new objects were laid where the copy of the cabinet's table lies (the owner, 13 October 2026: "it will take the whole stick as it takes the RAM; updated, it takes the disk too - the whole disk").**
+*What `update GO` did*: the kernel and the objects of the stick, nothing else - so a disk updated from a stick had no
+texts of the project, no container, and the boot sector and UEFI start of whenever it was installed; the map of the
+disk (v3.1.98) would call it CHANGED for ever. *Now*: when `update GO` has ended well ("Done. Now: restart", or "this
+disk already has everything"), k_tools calls **k_words entry 9** and what on the stick is no object is brought too,
+each stretch to the same sectors of the disk, 16 KB at a time, read back and compared: the boot sector with the
+table of partitions (sector 0), the UEFI start (sector 32768; its own head says how long it is), the texts of the
+project (131072; its header says how long), the whole container of the source (2097152, with dots). A line is said
+of each: `- written`, `- NOT written`, `- not on the stick`. Two guards: a system that does not begin at the first
+sector of its disk (it lives in a part of it) is told so and takes nothing; the UEFI start is not written if
+objects of this disk's cabinet lie where it goes. `update` is still only for the administrator (maint) and only
+from a stick signed by this system's build key. In k_tools one call changed for another of the same five bytes
+(`update_end`). *Seen in QEMU* (q_v3_take1.txt, q_v3_take2.txt, then q_v3_source2.txt, on one writable image: the
+disk.img of v3.1.96 made 1.5 GB long, and today's stick): run 1, the old system updates itself (40 objects, the
+kernel); run 2, the new system - `update GO` again - writes the four stretches; run 3, the start: `Sentinel: 161
+system objects checked - all genuine`, `Map of the disk: boot kernel uefi texts - whole`, the texts whole, the
+container (268 MB) whole. **So on a disk installed before: `update GO`, restart, `update GO` again, restart** - the
+first is done by the old system, which does not know of the rest.
+**The fault found** - in the kernel since v3.0.24, when the table of the cabinet began to be kept twice: the copy
+lies in the 4 sectors behind the table (485 .. 488), but the kernel's "where the objects begin"
+(`objects_first_sector`, in the core) still answered 485. The first object of an image lies at 490, so the place
+looked free: **a new object of four sectors or fewer - a small text, a small page, a note - was given sector 485,
+and the next writing of the table laid the copy over it.** It stood in the table and was not there (`view`: "no
+object"; the Sentinel: CHANGED). It showed now because `update` wrote the new object `diskmap` (4 sectors). It is
+very likely what stood behind "the page saved an object the socket could not find" (v3.1.85) and behind small
+saves that were lost. *Mended*: `objects_first_sector` jumps to `objects_first_new` (kernel/New.kasm; the same 22
+bytes in the core) - the objects begin behind the copy; and `put_room` gives no room to an object that lies there
+already (one a kernel of before put there), so that it is written to a new place the next time it is saved.
+*Seen*: in run 2 above the new kernel wrote `diskmap` anew to a good place and the next start found everything
+genuine. **Found and NOT mended - it wants the owner's word**: the kernel's search for a free place
+(`disk_find_room`) knows no end but the end of the disk. The objects of an image end at sector 24887 now; the UEFI
+start lies at 32768: **after about 3.9 MB of new objects the cabinet would grow into the UEFI start**, and later into
+the silent backup (65536). The map of the disk will say `uefi CHANGED` when it happens, but it should not happen:
+the cabinet needs a second stretch behind the texts, or the UEFI start has to move. Kernel: 536 bytes of room left.
+**Not seen on the Y520**; the whole of it wants a trial there on a disk that may be written over.
 - [ ] **v3.1.98** **The map of the disk: who has which stretch, each fixed stretch with its sum, checked at every start (the owner, 13 October 2026: "everything that takes room will have a checksum, and at loading the Sentinel checks that everything has the right sums").**
 **The object described (PARADIGM 8.2)** - `diskmap`: type text, kind text, in the drawer `system`, not shown on the
 desk; DATA one text, a line a stretch in fixed columns - the name (at 0), the first sector (at 9) and the sectors
@@ -2661,7 +2696,8 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.98):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.99):
+      75. *The whole disk (v3.1.99)* - on a disk that may be written over: start from the disk, plug the new stick, `usb on`, `maint`, `update GO`, `restart`; again `usb on`, `maint`, `update GO` - now it says `The rest of the disk` and four lines `- written`; `restart`: `Map of the disk: boot kernel uefi texts - whole`, both `Source:` lines whole. And: save a small text in Npad, restart, open it again - it must be there (the fault of sector 485).
       74. *The map of the disk (v3.1.98)*: the start says `Map of the disk: boot kernel uefi texts - whole, 4 stretches by the signed map.` In the shell: `view diskmap` - the map itself.
       73. *The source in the build (v3.1.97)*: the start says two lines `Source: ...` (the texts in the build; the whole container of the stick). On the desk: **Source** (the padlock) - the line of build/key/archive.pass, Enter: the list of every text of the project; type a name, Enter: the file as text; Tab: its sum. Tab in the list: the whole container of the stick.
       72. *The source on the stick (v3.1.96)* - write the stick anew with Puffus. (a) The start: a line `Source: the locked container of this disk, N MB, is being checked ......... whole (N s).` - how many seconds? (b) Start menu > System programs > **Source**: type the line of build/key/archive.pass, Enter (some seconds); the list; type `New.kasm`, Enter; down / right; Tab - WHOLE. A wrong passphrase must show nothing. docs/TEST_NOW.md, the last part.
