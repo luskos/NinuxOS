@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.1.90** (13 October 2026)
+  - The version to test: all converted programs opened and checked in QEMU; the desk's menus and cards are glass; docs/TEST_3190.md lists what to try on the Y520 and what is not in yet.
 - **v3.1.89** (13 October 2026)
   - One look for the system: Settings > Screen > Look (Glass, Night, Day, Ocean) and the pages, the desk and 27 programs follow by themselves - they ask for colours by role and for elements by kind. The program Theme (System programs) shows the look that is on.
 - **v3.1.88** (13 October 2026)

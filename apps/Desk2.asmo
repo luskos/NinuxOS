@@ -404,8 +404,11 @@ def _toast(t):
     if len(s) > 44:
         s = s[0:44]
     cursor_hide()
-    fill_round(sw - 388, 12, 376, 48, _c("accent"), 10)
-    fill_round(sw - 387, 13, 374, 46, _c("panel"), 9)
+    if _glass() == 1:
+        look_frame(LK[0], sw - 396, 12, 384, 48)
+    else:
+        fill_round(sw - 388, 12, 376, 48, _c("accent"), 10)
+        fill_round(sw - 387, 13, 374, 46, _c("panel"), 9)
     fill_round(sw - 380, 20, 6, 32, _c("on"), 3)
     text(sw - 366, 18, "Notice", _c("text_dim"))
     text(sw - 366, 36, s, _c("text"))
@@ -440,6 +443,9 @@ def _over_close():
 def _over_open(x, y, w, h, what):
     global over, over_keep, over_x, over_y, over_w, over_h
     _over_close()
+    if _glass() == 1:                           # (v3.1.90) a menu or a card of glass: a size its nine pieces fit
+        w = look_fit(w)
+        h = look_fit(h)
     if x + w > sw - 4:
         x = sw - 4 - w
     if y + h > sh - TB - 4:
@@ -455,8 +461,11 @@ def _over_open(x, y, w, h, what):
     over_y = y
     over_w = w
     over_h = h
-    fill_round(x, y, w, h, _c("accent"), 10)
-    fill_round(x + 1, y + 1, w - 2, h - 2, _c("panel"), 9)
+    if _glass() == 1:
+        look_frame(LK[0], x, y, w, h)
+    else:
+        fill_round(x, y, w, h, _c("accent"), 10)
+        fill_round(x + 1, y + 1, w - 2, h - 2, _c("panel"), 9)
 
 
 def _menu(x, y, lines, acts, target):

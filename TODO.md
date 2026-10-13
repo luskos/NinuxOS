@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.1.89 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.1.90 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -796,6 +796,19 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.1.90** **The version to test: every program that follows the look opened and seen, the desk's menus of glass, and one list of what to try (docs/TEST_3190.md).**
+The owner: "do everything to the end - if it is not ready, what am I to test? Finish, and give me the version in
+which I can test everything." **Done for it**: (1) every one of the programs turned to roles in v3.1.89 was opened
+from the desk in QEMU and looked at - Bags, Socials, Files, Npad, Auth, Base, Sudoku, Chess, Solitaire, QR, Dock,
+one of the planned ones: all start, draw, close; no error of PyTon, no fault (`q_v3_all_open.txt`, one sheet of
+the pictures); (2) **the menus and cards of the desk are glass** in the look glass - the start menu, the menu of
+the desk, the menu of an object, the notice - drawn with the theme's frame of nine pieces, in the other looks the
+plain blocks (`q_v3_glassmenu.txt`); (3) **docs/TEST_3190.md** (in Bulgarian, for the owner): what to try on the
+Y520, point by point, with what is to be seen at each - the look and its changing, the database, Photon's sixth
+switch, the rest - and, at its end, what is NOT in this version, so that it is not looked for.
+**Not in it, and not small**: the bars and frames of windows (the kernel's), the 35 objects that exist only as
+assembly, the elements inside programs (drawn by hand still; only their colours are roles). These are the
+rewriting by the standard (T122, T123), not a touch-up. *Not run*: on the Y520 - that is what this version is for.
 - [ ] **v3.1.89** **One look for the whole system, changed in Settings, followed by itself (T124; the owner: "if I have a system theme, why is it not updated automatically everywhere ... with a few clicks in Settings everything that uses it must switch to the other by itself").**
 **How it is made.** One place says what the system looks like: the style object `theme` - the one Settings has
 always changed (Screen > Look). Its first lines now name the look and give its colours by ROLE (accent, on, text,
@@ -2456,7 +2469,8 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.89):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.90):
+      69. docs/TEST_3190.md - the whole list.
       68. Start menu > System programs > Theme: the look that is on, every element; click and drag them. T (or the start menu > Settings) > Screen > Night: Theme, the taskbar and the pages change by themselves; Day; Glass again. Open Base or Files and change the look while they are open.
       67. Start the system: the taskbar at the bottom is glass over the wallpaper. Open a program: its chip is blue while it has the keys. Open Settings or the page guide: the theme's colours.
       66. In the shell: `view glass` - the theme's numbers; `view gl_button` - an element with its parts. On the other machine: docs/theme_glass.png.

@@ -1,0 +1,81 @@
+# q_v3_all_open.txt - every program that follows the look opened once from the desk (glass), a picture of each
+qemu -smp 2 -m 2G -cpu max
+waitlog [chain] the system started 90
+wait 8
+snap ao_00_desk
+moveto 352 52
+click
+wait 6
+snap ao_01_bags
+esc
+wait 3
+moveto 544 52
+click
+wait 6
+snap ao_02_socials
+esc
+wait 3
+moveto 448 144
+click
+wait 6
+snap ao_03_files
+esc
+wait 3
+moveto 448 328
+click
+wait 6
+snap ao_04_npad
+esc
+wait 3
+moveto 352 328
+click
+wait 6
+snap ao_05_auth
+esc
+wait 3
+moveto 352 420
+click
+wait 6
+snap ao_06_base
+esc
+wait 3
+moveto 448 420
+click
+wait 6
+snap ao_07_sudoku
+esc
+wait 3
+moveto 352 512
+click
+wait 6
+snap ao_08_chess
+esc
+wait 3
+moveto 448 512
+click
+wait 6
+snap ao_09_solitaire
+esc
+wait 3
+moveto 448 604
+click
+wait 6
+snap ao_10_qr
+esc
+wait 3
+moveto 352 604
+click
+wait 6
+snap ao_11_dock
+esc
+wait 3
+moveto 352 236
+click
+wait 5
+snap ao_12_planned
+moveto 160 144
+click
+wait 6
+snap ao_13_planned_one
+esc
+wait 3

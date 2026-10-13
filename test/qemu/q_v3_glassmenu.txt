@@ -1,0 +1,20 @@
+# q_v3_glassmenu.txt - v3.1.90: the menus and cards of the desk are glass in the look glass
+qemu -smp 2 -m 2G -cpu max
+waitlog [chain] the system started 90
+wait 8
+moveto 22 750
+click
+wait 4
+snap gm_01_start_menu
+esc
+wait 2
+moveto 700 400
+rclick
+wait 4
+snap gm_02_desk_menu
+esc
+wait 2
+moveto 160 52
+rclick
+wait 4
+snap gm_03_object_menu
