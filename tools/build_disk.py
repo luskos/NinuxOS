@@ -965,7 +965,7 @@ def disk_map(img, texts, version, uefi):
         text += line('uefi', EFI_AT, end - EFI_AT, 'the start for UEFI machines (a FAT volume)', img[EFI_AT * SECTOR:])
     text += line('free', end, 65536 - end, 'nothing yet')
     text += line('pool', 65536, 32768, 'the silent backup of what is saved')
-    text += line('base', 98304, 32768, 'the place of the database: its list is kept twice')
+    text += line('base', 98304, 32768, 'the place of the database: its list kept twice, a sum for each table')
     text += line('texts', texts_at, len(texts) // SECTOR, 'the texts of the project, locked (the program Source reads them)', texts)
     text += line('source', 2097152, 0, 'on a stick: the whole container, locked; checked by the sum in its own header')
     return text.encode('latin-1')

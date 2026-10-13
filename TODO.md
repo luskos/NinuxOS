@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.2.00 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.2.01 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -796,6 +796,23 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.2.01** **Every table of the database has a sum, checked at every start (the owner: "everything that takes room will have a checksum, and at loading everything is checked").**
+The place of the database was one of the two stretches of the map of the disk that change and had no sum. *Now*
+the line of a table in the place's list (pyton/basedisk.py) is `name start room sectors sum`: the sum is reckoned
+over the letters of the table as they lie - s = s * 31 + letter, kept to 32 bits - and written with the table in
+the same turn of the list (all or nothing, as before). `bd_load` reckons it again when a table is read and
+`bd_bad(d)` names the tables that were not what was written (the text is still handed over as it lies: nothing is
+thrown away). **At every start** `base_check` (k_words entry 8, after the map) reads the list (either copy), every
+table that has a sum, reckons it and says `Database: N tables whole by their sums.` or names in red the table that
+is CHANGED. A line of before v3.2.01 has no sum: it is counted and said ("saved again, they get one"); a place
+with no list says nothing. *Seen in QEMU* (q_v3_baseplace1.txt on a writable copy, then q_v3_source2.txt): two
+tables made in Base - the start says them whole; one letter of `people` changed on the disk by hand - the start
+says `people CHANGED; 1 tables whole`. pyton/test.py: basedisk, based, sql, tables examples the same by Python and
+compiled. **Still with no sum**: the silent backup (sector 65536) - copies of saved objects, each of which the
+Sentinel's lists know by its sum when it is brought back; a sum over the pool itself is not made.
+**So what the start checks now**: the kernel's extension (the core), every system object and every object made on
+this machine (the Sentinel's two lists), the boot sector, the kernel, the UEFI start and the texts of the project
+(the map), every table of the database, the texts' and the whole container's own sums.
 - [ ] **v3.2.00** **No source lies in the image in the clear: what was readable on a cloned stick is taken out and wiped (the owner, 13 October 2026: "everything must be closed with the administrator's passphrase, at least while I develop the system, the source code most of all ... make sure it cannot easily be taken out if someone clones it").**
 *What a clone still showed after v3.1.95*: 22 source objects of the programs v2.9.59 came with (type:source - ask,
 asmoncraft, bags, calc, chronos, console, copycat, device, greet, interfacer, keys, mail, nest, notepad, paint,
@@ -2715,7 +2732,8 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.00):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.01):
+      77. *The database's sums (v3.2.01)*: after a table was saved in Base, the start says `Database: N tables whole by their sums.` Tables of before say `of before v3.2.01` until they are saved again.
       76. *Closed (v3.2.00)*: `view calc/source`, `view todo` - "no object"; the same texts in Source (the desk), with the passphrase.
       75. *The whole disk (v3.1.99)* - on a disk that may be written over: start from the disk, plug the new stick, `usb on`, `maint`, `update GO`, `restart`; again `usb on`, `maint`, `update GO` - now it says `The rest of the disk` and four lines `- written`; `restart`: `Map of the disk: boot kernel uefi texts - whole`, both `Source:` lines whole. And: save a small text in Npad, restart, open it again - it must be there (the fault of sector 485).
       74. *The map of the disk (v3.1.98)*: the start says `Map of the disk: boot kernel uefi texts - whole, 4 stretches by the signed map.` In the shell: `view diskmap` - the map itself.

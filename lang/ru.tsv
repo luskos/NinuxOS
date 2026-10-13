@@ -1949,8 +1949,10 @@ e6709f1b	 million cycles\n
 e838aafc	 million cycles (	
 db7392ec	 million instructions\n	
 ea2384af	 million ticks a second\n	
+06ff6e8f	 of before v3.2.01 (no sum yet: saved again, they get one)	
 4724b772	 pictures of 320 x 200 dots in 5 seconds (	
 14e531e3	 stretches by the signed map.\n	
+ee37387d	 tables whole by their sums	
 bf5c725a	 the disk did not give all of it: NOT checked.\n	
 1a190b18	 this processor has none\n	
 966ee9ed	 times (watched, not acted on).\n	
@@ -1975,6 +1977,7 @@ cb66f14c	: of before v3.1.96 - write the stick anew to have it checked.\n
 4d85770a	; the pipes' places (out, in): 	
 647e2e57	A circuit that remembers - a latch and an adder in a loop, counting by 3:\n  driven element by element:     	
 bf714ed2	CHANGED\n	
+5744d622	Database:	
 112d7d88	Floor -1, the cellar: 2 MB that stand in no table of pages; it has tables of its own and no door.\nFloor 0: 2 MB under it and 2 MB over it, in no table at all.\nFloor 1 and up: the kernel, its suits, the programs.\nThe lift goes up only: the cellar has looked at what it guards 	
 9765d9fa	Going down to the cellar in one second.\n	
 03cfb227	LOUD (while the floors are being made): a reach into floor 0 or the cellar gives the red screen, and its CR2\nlies between 	
@@ -1995,6 +1998,8 @@ f59a85c5	Source:
 7c757ac6	The rest of the disk - what on the stick is no object:\n	
 2e35d852	Turned on for this run, on the first core: WP, and UMIP if this processor has it.\n	
 7adc0716	Vatman on this machine - each way worked for one second, on one core.\nA circuit, the full adder of five gates (inputs 12, 10 and 0):\n	
+7f82526f	[base] CHANGED\n	
+6d9a50bb	[base] whole\n	
 a4847b0f	[map] CHANGED\n	
 889e3431	[map] none\n	
 ccf9f980	[map] whole\n	

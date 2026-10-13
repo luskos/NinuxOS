@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.2.01** (13 October 2026)
+  - Every table of the database carries a sum in the list of its place; `base_check` (k_words entry 8) reckons them at every start, `bd_load` when a table is read (`bd_bad`).
 - **v3.2.00** (13 October 2026)
   - No source in the clear in the image: the 22 source objects of v2.9.59 taken out and their sectors wiped, the project's papers no longer put into the drawer `project`; all of it only among the locked texts (Source).
 - **v3.1.99** (13 October 2026)

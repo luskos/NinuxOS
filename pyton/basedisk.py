@@ -21,7 +21,11 @@
 #   drop do it themselves, so two programs that have the place open do not write over each other's list
 #
 # The region: sectors 0 .. 15 the list, 16 .. 31 the list again, from 32 on the pieces.
-# The list is a text: "NXBASE1 serial", a line "name start room sectors" for each table, "END serial".
+# The list is a text: "NXBASE1 serial", a line "name start room sectors sum" for each table, "END serial".
+# The sum (v3.2.01; the owner: "everything that takes room has a checksum, checked at the start") is reckoned
+# over the letters of the table as they lie: s = s * 31 + letter, kept to 32 bits. It is written with the
+# table; the kernel reckons it again at every start (kernel/suits/Words.kasm, base_check) and bd_load when the
+# table is read: bd_bad(d) names the tables that were not what was written. A line of before has no sum.
 # A list that does not end with its own serial was cut while being written: the other copy is taken.
 
 
@@ -54,6 +58,13 @@ def _bd_lines(s):
     return out
 
 
+def _bd_sum(text):
+    s = 0
+    for ch in text:
+        s = (s * 31 + ord(ch)) & 0xFFFFFFFF
+    return s
+
+
 def _bd_parse(text):
     # the list read; None if it is not a whole list
     lines = _bd_lines(text)
@@ -67,9 +78,12 @@ def _bd_parse(text):
     i = 1
     while i < len(lines) - 1:
         w = _bd_words(lines[i])
-        if len(w) != 4:
+        if len(w) != 4 and len(w) != 5:
             return None
-        tables[w[0]] = [int(w[1]), int(w[2]), int(w[3])]
+        e = [int(w[1]), int(w[2]), int(w[3]), -1]
+        if len(w) == 5:
+            e[3] = int(w[4])
+        tables[w[0]] = e
         i = i + 1
     return {"serial": int(head[1]), "tables": tables}
 
@@ -80,7 +94,7 @@ def bd_open(io):
     size = size_of()
     if size < 64:
         return None
-    d = {"io": io, "size": size, "serial": 0, "tables": {}}
+    d = {"io": io, "size": size, "serial": 0, "tables": {}, "bad": []}
     for at in [0, 16]:
         c = _bd_parse(read(at, 16))
         if c is not None and c["serial"] > d["serial"]:
@@ -108,7 +122,10 @@ def _bd_list(d):
     s = "NXBASE1 " + str(d["serial"]) + "\n"
     for name in d["tables"]:
         e = d["tables"][name]
-        s = s + name + " " + str(e[0]) + " " + str(e[1]) + " " + str(e[2]) + "\n"
+        s = s + name + " " + str(e[0]) + " " + str(e[1]) + " " + str(e[2])
+        if e[3] >= 0:
+            s = s + " " + str(e[3])
+        s = s + "\n"
     return s + "END " + str(d["serial"]) + "\n"
 
 
@@ -176,7 +193,7 @@ def bd_save(d, name, text):
     old = None
     if had:
         old = d["tables"][name]
-    d["tables"][name] = [at, room, need]
+    d["tables"][name] = [at, room, need, _bd_sum(text)]
     if not _bd_keep(d):                 # ... and only then the list is turned to it
         if had:
             d["tables"][name] = old
@@ -191,7 +208,15 @@ def bd_load(d, name):
         return None
     read = d["io"][1]
     e = d["tables"][name]
-    return read(e[0], e[2])
+    text = read(e[0], e[2])
+    if e[3] >= 0 and _bd_sum(text) != e[3] and name not in d["bad"]:
+        d["bad"].append(name)           # not what was written: said by bd_bad, the text handed over as it lies
+    return text
+
+
+def bd_bad(d):
+    # the tables that were read and were not what had been written (their sum did not match)
+    return d["bad"]
 
 
 def bd_drop(d, name):

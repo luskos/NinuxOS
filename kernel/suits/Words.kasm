@@ -2654,6 +2654,7 @@ entry_08:
 src_have:
         mov rbx,rax
         call map_check
+        call base_check
         mov r12,[rel table_sector]      ; (table_sector: where the table of the cabinet lies, sector 481 of the system)
         add r12,SRC_IN - 481
         lea rax,[rel source_places]
@@ -3320,3 +3321,202 @@ take_says_objects:
         db '  - NOT written: objects of this disk', 39, 's cabinet lie where it goes', 10, 0
 take_says_done:
         db 'The next start sets every stretch against the map of the disk.', 10, 0
+
+; ---- v3.2.01: the tables of the database, checked at every start --------------------------------------
+; The place of the database (32768 sectors, 98304 from the start of the system) begins with its list, kept twice
+; (sectors 0 .. 15 and 16 .. 31): a text - "NXBASE1 serial", a line "name start room sectors sum" a table, "END
+; serial" (pyton/basedisk.py). The sum is over the letters of the table as they lie, up to the zero that ends
+; them: s = s * 31 + letter, kept to 32 bits. Here every table that has a sum is read and reckoned again.
+; rbx = 64 KB of room: the list in its first 16 KB, a table 32 KB at a time behind them.
+BASE_IN equ 98304
+base_check:
+        mov r12,[rel table_sector]
+        add r12,BASE_IN - 481
+        mov qword [rel base_n],0
+        mov qword [rel base_old],0
+        mov qword [rel base_bad],0
+        xor r14d,r14d                   ; which copy of the list
+base_copy:
+        lea rdi,[r12+r14]
+        mov rsi,rbx
+        mov edx,16
+        xor ecx,ecx
+        call disk_io
+        test eax,eax
+        jz short base_other
+        mov byte [rbx+0x1fff],0
+        mov rax,'NXBASE1 '
+        cmp [rbx],rax
+        je short base_list
+base_other:
+        add r14,16
+        cmp r14,32
+        jb short base_copy
+        retq                            ; no list: nothing was ever kept there - nothing is said
+base_list:
+        lea rdi,[rel base_says]
+        call api_print
+        mov rsi,rbx
+base_line:                              ; on to the next line
+        mov al,[rsi]
+        inc rsi
+        test al,al
+        jz near base_all
+        cmp al,10
+        jne short base_line
+        cmp dword [rsi],'END '
+        je near base_all
+        cmp byte [rsi],0
+        je near base_all
+        lea rdi,[rel base_word+1]       ; the name, to be said if it is wrong
+        xor ecx,ecx
+base_letter:
+        mov al,[rsi]
+        cmp al,' '
+        jbe short base_named
+        cmp ecx,30
+        jae short base_long
+        mov [rdi+rcx],al
+        inc ecx
+base_long:
+        inc rsi
+        jmp short base_letter
+base_named:
+        mov byte [rdi+rcx],0
+        call base_number                ; where it begins
+        mov r15,rax
+        call base_number                ; its room
+        call base_number                ; its sectors
+        mov r13,rax
+        cmp byte [rsi],' '
+        je short base_summed
+        inc qword [rel base_old]        ; a line of before v3.2.01: no sum to set it against
+        dec rsi
+        jmp short base_line
+base_summed:
+        call base_number
+        mov [rel base_want],eax
+        dec rsi                         ; (base_line looks for the end of this line)
+        mov [rel base_at],rsi
+        xor r14d,r14d                   ; the sum
+        test r13,r13
+        jz short base_wrong
+        cmp r13,0x8000
+        ja short base_wrong
+        cmp r15,0x8000
+        jae short base_wrong
+        add r15,r12
+base_more:
+        test r13,r13
+        jz short base_done
+        mov rdx,r13
+        cmp rdx,0x40
+        jbe short base_few
+        mov edx,0x40
+base_few:
+        push rdx
+        mov rdi,r15
+        lea rsi,[rbx+0x4000]
+        xor ecx,ecx
+        call disk_io
+        pop rdx
+        test eax,eax
+        jz short base_wrong
+        add r15,rdx
+        sub r13,rdx
+        shl rdx,9
+        lea rsi,[rbx+0x4000]
+base_byte:
+        movzx ecx,byte [rsi]
+        test ecx,ecx
+        jz short base_done              ; the zero that ends the text
+        imul r14d,r14d,31
+        add r14d,ecx
+        inc rsi
+        dec rdx
+        jnz short base_byte
+        jmp short base_more
+base_done:
+        cmp r14d,[rel base_want]
+        jne short base_wrong
+        inc qword [rel base_n]
+        jmp short base_next
+base_wrong:
+        inc qword [rel base_bad]
+        mov dword [rel d_11850],0xff8fb8
+        lea rdi,[rel base_word]
+        call api_print
+        lea rdi,[rel base_says_changed]
+        call api_print
+        mov dword [rel d_11850],0xececf5
+base_next:
+        mov rsi,[rel base_at]
+        jmp near base_line
+base_all:
+        lea rdi,[rel base_says_sp]
+        call api_print
+        mov rdi,[rel base_n]
+        call print_number
+        lea rdi,[rel base_says_whole]
+        call api_print
+        cmp qword [rel base_old],0
+        je short base_all_new
+        mov rdi,[rel base_old]
+        call print_number
+        lea rdi,[rel base_says_old]
+        call api_print
+base_all_new:
+        lea rdi,[rel base_says_end]
+        call api_print
+        lea rdi,[rel base_log_whole]
+        cmp qword [rel base_bad],0
+        je short base_logged
+        lea rdi,[rel base_log_changed]
+base_logged:
+        jmp near api_log
+
+base_number:                            ; rsi -> a space and a number in tens; rax = it, rsi behind it
+        xor eax,eax
+        cmp byte [rsi],' '
+        jne short base_number_out
+        inc rsi
+base_figure:
+        movzx edx,byte [rsi]
+        sub edx,'0'
+        cmp edx,9
+        ja short base_number_out
+        imul rax,rax,10
+        add rax,rdx
+        inc rsi
+        jmp short base_figure
+base_number_out:
+        retq
+base_n:
+        dq 0
+base_old:
+        dq 0
+base_bad:
+        dq 0
+base_at:
+        dq 0
+base_want:
+        dd 0
+base_word:
+        db ' '
+        times 32 db 0
+base_says:
+        db 'Database:', 0
+base_says_sp:
+        db ' ', 0
+base_says_changed:
+        db ' CHANGED;', 0
+base_says_whole:
+        db ' tables whole by their sums', 0
+base_says_old:
+        db ' of before v3.2.01 (no sum yet: saved again, they get one)', 0
+base_says_end:
+        db '.', 10, 0
+base_log_whole:
+        db '[base] whole', 10, 0
+base_log_changed:
+        db '[base] CHANGED', 10, 0

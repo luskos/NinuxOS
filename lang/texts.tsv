@@ -1949,8 +1949,10 @@ e6709f1b	kernel/suits/Words.kasm	1	yes	 million cycles\n
 e838aafc	kernel/suits/Words.kasm	1	yes	 million cycles (
 db7392ec	kernel/suits/Words.kasm	1	yes	 million instructions\n
 ea2384af	kernel/suits/Words.kasm	1	yes	 million ticks a second\n
+06ff6e8f	kernel/suits/Words.kasm	1	yes	 of before v3.2.01 (no sum yet: saved again, they get one)
 4724b772	kernel/suits/Words.kasm	1	yes	 pictures of 320 x 200 dots in 5 seconds (
 14e531e3	kernel/suits/Words.kasm	1	yes	 stretches by the signed map.\n
+ee37387d	kernel/suits/Words.kasm	1	yes	 tables whole by their sums
 bf5c725a	kernel/suits/Words.kasm	1	yes	 the disk did not give all of it: NOT checked.\n
 1a190b18	kernel/suits/Words.kasm	1	yes	 this processor has none\n
 966ee9ed	kernel/suits/Words.kasm	1	yes	 times (watched, not acted on).\n
@@ -1975,6 +1977,7 @@ cb66f14c	kernel/suits/Words.kasm	1	yes	: of before v3.1.96 - write the stick ane
 4d85770a	kernel/suits/Words.kasm	1	yes	; the pipes' places (out, in): 
 647e2e57	kernel/suits/Words.kasm	1	yes	A circuit that remembers - a latch and an adder in a loop, counting by 3:\n  driven element by element:     
 bf714ed2	kernel/suits/Words.kasm	1	yes	CHANGED\n
+5744d622	kernel/suits/Words.kasm	1	yes	Database:
 112d7d88	kernel/suits/Words.kasm	1	yes	Floor -1, the cellar: 2 MB that stand in no table of pages; it has tables of its own and no door.\nFloor 0: 2 MB under it and 2 MB over it, in no table at all.\nFloor 1 and up: the kernel, its suits, the programs.\nThe lift goes up only: the cellar has looked at what it guards 
 9765d9fa	kernel/suits/Words.kasm	1	yes	Going down to the cellar in one second.\n
 03cfb227	kernel/suits/Words.kasm	1	yes	LOUD (while the floors are being made): a reach into floor 0 or the cellar gives the red screen, and its CR2\nlies between 
@@ -1995,6 +1998,8 @@ f59a85c5	kernel/suits/Words.kasm	1	yes	Source:
 7c757ac6	kernel/suits/Words.kasm	1	yes	The rest of the disk - what on the stick is no object:\n
 2e35d852	kernel/suits/Words.kasm	1	yes	Turned on for this run, on the first core: WP, and UMIP if this processor has it.\n
 7adc0716	kernel/suits/Words.kasm	1	yes	Vatman on this machine - each way worked for one second, on one core.\nA circuit, the full adder of five gates (inputs 12, 10 and 0):\n
+7f82526f	kernel/suits/Words.kasm	1	log	[base] CHANGED\n
+6d9a50bb	kernel/suits/Words.kasm	1	log	[base] whole\n
 a4847b0f	kernel/suits/Words.kasm	1	log	[map] CHANGED\n
 889e3431	kernel/suits/Words.kasm	1	log	[map] none\n
 ccf9f980	kernel/suits/Words.kasm	1	log	[map] whole\n
