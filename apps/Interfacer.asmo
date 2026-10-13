@@ -1,174 +1,222 @@
-# interfacer.py - Interfacer: put a page together with the mouse (NinuxOS v2.9.23)
+# Interfacer.asmo - Interfacer: put a page together like a construction set (NinuxOS v3.1.92; the first was v2.9.23).
 #
-# The white-on-dark field is the page. The buttons on top add a part to it:
-#   Text    a line of text          Title   a bigger line
-#   Box     a coloured block        Button  a rounded block with text in it
-# Click a part to pick it. Drag it to move it; drag its bottom-right corner to
-# change its size. With a part picked, typing writes its text; a click on a
-# colour gives it that colour; Delete takes it away.
-# Tab moves the typing to the page's name (and back). Save writes two objects:
-#   NAME      the page itself (HTML + CSS) - it gets a desktop icon, NET opens it
-#   NAME_i    the design, so Load can bring it back here to go on working
-# How the page is written: NET lays blocks out from top to bottom, so every
-# part becomes a block with its distance from the left edge and from the part
-# above it. Parts that stand side by side here come one under the other there.
+# The owner (13 October 2026): "you will update Studio and Interfacer ... so that everything is as easy as putting a
+# construction set together - writing the code is to be the hardest part."
+# The dark field is the page. A button of the first row adds a part to it:
+#   Text    a line of text            Title   a bigger line          Box     a coloured block
+#   Button  a thing to press          Field   a place to type in     Tick    yes / no
+#   Switch  on / off                  Slider  a number from 0 to 100
+# Click a part to pick it. Drag it to move it; drag its bottom-right corner to change its size; Delete takes it
+# away; a click on a colour gives it that colour. With a part picked, typing writes into the line that is marked
+# on the right - its text, its NAME (what the code calls it), what it DOES (the name of a function); Tab goes
+# from one line to the next, and to the page's name.
+# The second row:
+#   Save    writes the page (HTML + CSS + a PyTon script); its design lies inside it, in lines "#i ..."
+#   Load    brings the page back to go on working (also a design `NAME_i` the first Interfacer saved)
+#   Show    saves, and NET shows the page - try it
+#   Code    saves, and Studio opens the page - write what the functions do
+# What Save writes into the script, so that it need not be written by hand: for every tick, switch and slider
+# the few lines that make it work; for every function a part names, an empty `def NAME():` to be filled in. What
+# was written in Studio under the line "# -- yours --" is kept when the page is saved again.
+# Everything the first Interfacer did it still does, and a design it saved is still loaded.
+
+from look import look_load, look_changed, look_colour, look_element, look_size, look_slider, look_frame, look_fit
 
 META = {"type": "icon", "label": "Interfacer", "kind": "app", "icon": "icon_interfacer"}
 
 WX = 40
 WY = 30
-WW = 780
-WH = 560
-CX = 52
-CY = 104
+WW = 860
+WH = 600
+CX = 52             # the page, as it stands in the window
+CY = 136
 CW = 560
 CH = 400
-PX = 628
+PX = 628            # the panel at the right
 MAXE = 24
-ET = []
-EX = []
+ET = []             # for every part: its kind (KINDS), where it stands, how big it is, its colour, its text,
+EX = []             # its name and what it does
 EY = []
 EW = []
 EH = []
 EC = []
 ETX = []
-ORD = []
-n = 0
+ENM = []
+EDO = []
 sel = -1
-mode = 0
+mode = 0            # 0 nothing held, 1 a part is moved, 2 its size is changed
 gx = 0
 gy = 0
-focus = 0
-COLORS = [0xECECF5, 0x7B5CFF, 0x00D6B4, 0xFFB020, 0xFF3D8B, 0x2FB7FF, 0x34314A, 0x101820]
-TOOLS = ["Text", "Title", "Box", "Button", "Delete", "Save", "Load"]
-KINDS = ["text", "title", "box", "button"]
-HEXD = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "a", "b", "c", "d", "e", "f"]
-NM = ["m", "y", "p", "a", "g", "e", "", "", "", "", "", "", "", "", "", ""]
-nm_n = 6
+focus = 0           # where typing goes: 0 the text of the part, 1 its name, 2 what it does, 3 the name of the page
+page = "mypage"
 status = "Add a part with the buttons on top, then drag it into place."
+COLORS = [0xECECF5, 0x7B5CFF, 0x00D6B4, 0xFFB020, 0xFF3D8B, 0x2FB7FF, 0x34314A, 0x101820]
+KINDS = ["text", "title", "box", "button", "field", "tick", "switch", "slider"]
+TOOLS = ["Text", "Title", "Box", "Button", "Field", "Tick", "Switch", "Slider"]
+ACTS = ["Delete", "Save", "Load", "Show", "Code"]
+LK = []
+wx = 0
+wy = 0
 
 
 def draw(x, y):
-    fill_round(x + 26, y + 6, 44, 44, 0x2A2440, 10)
-    fill(x + 32, y + 14, 32, 6, 0x2FB7FF)
-    fill(x + 32, y + 24, 14, 18, 0x7B5CFF)
-    fill(x + 50, y + 24, 14, 8, 0x00D6B4)
-    fill(x + 50, y + 34, 14, 8, 0xFFB020)
-    text(x + 8, y + 58, "Interfacer", 0xFFFFFF)
+    image(x + 24, y + 4, "icon_interfacer")
+    text(x + 48 - 10 * 4, y + 58, "Interfacer", 0xFFFFFF)
 
 
-def _name():
-    s = ""
-    i = 0
-    while i < nm_n:
-        s = s + NM[i]
-        i = i + 1
-    return s
+def _c(role):
+    if len(LK) == 0:
+        LK.append(look_load())
+    return look_colour(LK[0], role)
 
 
 def _hex(c):
+    d = "0123456789abcdef"
     s = ""
-    sh = 20
-    while sh >= 0:
-        s = s + HEXD[(c >> sh) & 15]
-        sh = sh - 4
+    i = 20
+    while i >= 0:
+        s = s + d[(c >> i) & 15]
+        i = i - 4
     return s
 
 
 def _status(s):
     global status
     status = s
-    fill(WX + 12, WY + 532, WW - 24, 18, 0x3C3F41)
-    text(WX + 14, WY + 533, status, 0xBBBBBB)
-
-
-def _namebox():
-    fill(WX + 12, WY + 504, 560, 24, 0x3C3F41)
-    text(WX + 16, WY + 508, "Page:", 0x9AA7B0)
-    c = 0x4C5052
-    if focus == 1:
-        c = 0x4A88C7
-    fill_round(WX + 70, WY + 505, 200, 22, c, 6)
-    if focus == 1:
-        text(WX + 78, WY + 508, _name() + "_", 0xECECF5)
-        text(WX + 284, WY + 508, "typing the name (Tab = back to the part)", 0x787878)
-    else:
-        text(WX + 78, WY + 508, _name(), 0xECECF5)
-        text(WX + 284, WY + 508, "Tab = type the page's name", 0x787878)
+    fill(wx + 12, wy + WH - 30, WW - 24, 20, _c("panel"))
+    text(wx + 16, wy + WH - 28, s[0:102], _c("text"))
 
 
 def _tools():
     i = 0
-    while i < 7:
-        bx = WX + 12 + i * 80
-        c = 0x4C5052
-        if i >= 4:
-            c = 0x4A88C7
-        fill_round(bx, WY + 38, 74, 26, c, 8)
-        text(bx + 10, WY + 43, TOOLS[i], 0xF5F4FF)
+    while i < 8:
+        bx = wx + 12 + i * 76
+        fill_round(bx, wy + 40, 70, 26, _c("panel_hi"), 8)
+        text(bx + 35 - len(TOOLS[i]) * 4, wy + 45, TOOLS[i], _c("text"))
         i = i + 1
+    i = 0
+    while i < 5:
+        bx = wx + 12 + i * 76
+        fill_round(bx, wy + 72, 70, 26, _c("accent"), 8)
+        text(bx + 35 - len(ACTS[i]) * 4, wy + 77, ACTS[i], 0xFFFFFF)
+        i = i + 1
+    text(wx + 400, wy + 77, "Save, then Show to try it, Code to write its functions", _c("text_dim"))
+
+
+def _line(y, label, value, mine):
+    # a line of the panel that can be typed into; `mine`: typing goes there now
+    text(wx + PX + 8, wy + y, label, _c("text_dim"))
+    edge = _c("line")
+    if mine == 1:
+        edge = _c("accent")
+    fill_round(wx + PX + 8, wy + y + 18, 204, 24, edge, 6)
+    fill_round(wx + PX + 9, wy + y + 19, 202, 22, _c("ground"), 5)
+    shown = value
+    if mine == 1:
+        shown = value + "_"
+    text(wx + PX + 14, wy + y + 22, shown[0:24], _c("text"))
 
 
 def _panel():
-    fill(PX, CY, 180, CH, 0x3C3F41)
-    text(PX + 8, CY + 6, "The picked part", 0x9AA7B0)
+    fill(wx + PX, wy + CY, 220, CH, _c("panel"))
     if sel < 0:
-        text(PX + 8, CY + 30, "none - click one", 0x787878)
+        text(wx + PX + 8, wy + CY + 8, "No part is picked: click one.", _c("text_dim"))
     else:
-        text(PX + 8, CY + 30, KINDS[ET[sel]], 0xECECF5)
-        text(PX + 8, CY + 50, "at " + str(EX[sel]) + ", " + str(EY[sel]), 0xBBBBBB)
-        text(PX + 8, CY + 70, "size " + str(EW[sel]) + " x " + str(EH[sel]), 0xBBBBBB)
-    text(PX + 8, CY + 104, "Colour", 0x9AA7B0)
+        text(wx + PX + 8, wy + CY + 8, KINDS[ET[sel]] + "  " + str(EW[sel]) + "x" + str(EH[sel]) + " at " + str(EX[sel]) + "," + str(EY[sel]), _c("text"))
+        f = 0
+        if focus == 0:
+            f = 1
+        _line(CY + 34, "its text", ETX[sel], f)
+        f = 0
+        if focus == 1:
+            f = 1
+        _line(CY + 84, "its NAME (the code calls it so)", ENM[sel], f)
+        f = 0
+        if focus == 2:
+            f = 1
+        _line(CY + 134, "what it DOES (a function)", EDO[sel], f)
+    text(wx + PX + 8, wy + CY + 190, "Colour", _c("text_dim"))
     i = 0
     while i < 8:
-        px = PX + 8 + (i % 4) * 42
-        py = CY + 126 + (i // 4) * 42
-        edge = 0x555759
+        px = wx + PX + 8 + (i - (i // 4) * 4) * 42
+        py = wy + CY + 212 + (i // 4) * 42
+        edge = _c("line")
         if sel >= 0:
             if EC[sel] == i:
-                edge = 0xF5F4FF
-        fill_round(px, py, 36, 36, edge, 8)
-        fill_round(px + 3, py + 3, 30, 30, COLORS[i], 6)
+                edge = _c("text")
+        fill(px, py, 36, 36, edge)
+        fill(px + 3, py + 3, 30, 30, COLORS[i])
         i = i + 1
-    text(PX + 8, CY + 230, "drag = move", 0x787878)
-    text(PX + 8, CY + 250, "corner = size", 0x787878)
-    text(PX + 8, CY + 270, "type = its text", 0x787878)
+    text(wx + PX + 8, wy + CY + 306, "drag = move   corner = size", _c("text_dim"))
+    text(wx + PX + 8, wy + CY + 326, "Tab = the next line to type in", _c("text_dim"))
+    text(wx + PX + 8, wy + CY + 346, "Delete = take the part away", _c("text_dim"))
+
+
+def _namebox():
+    fill(wx + CX - 2, wy + CY + CH + 10, CW + 4, 28, _c("panel"))
+    text(wx + CX + 4, wy + CY + CH + 16, "The page:", _c("text_dim"))
+    edge = _c("line")
+    shown = page
+    if focus == 3:
+        edge = _c("accent")
+        shown = page + "_"
+    fill_round(wx + CX + 84, wy + CY + CH + 12, 200, 24, edge, 6)
+    fill_round(wx + CX + 85, wy + CY + CH + 13, 198, 22, _c("ground"), 5)
+    text(wx + CX + 92, wy + CY + CH + 16, shown, _c("text"))
+    text(wx + CX + 300, wy + CY + CH + 16, "its name: letters, digits, _", _c("text_dim"))
 
 
 def _part(i):
-    x = CX + EX[i]
-    y = CY + EY[i]
+    x = wx + CX + EX[i]
+    y = wy + CY + EY[i]
     c = COLORS[EC[i]]
     t = ET[i]
+    w = EW[i]
+    h = EH[i]
     if t == 2:
-        fill(x, y, EW[i], EH[i], c)
+        fill(x, y, w, h, c)
     elif t == 3:
-        fill_round(x, y, EW[i], EH[i], c, 10)
-        text(x + 10, y + (EH[i] - 16) // 2, ETX[i], 0xFFFFFF)
+        fill_round(x, y, w, h, c, 10)
+        text(x + w // 2 - len(ETX[i]) * 4, y + (h - 16) // 2, ETX[i], 0xFFFFFF)
     elif t == 1:
+        text_big(x, y, ETX[i], c, 2)
+    elif t == 0:
         text(x, y + 2, ETX[i], c)
-        text(x + 1, y + 2, ETX[i], c)
+    elif t == 4:
+        fill_round(x, y, w, h, _c("line"), 8)
+        fill_round(x + 1, y + 1, w - 2, h - 2, _c("ground"), 7)
+        text(x + 8, y + (h - 16) // 2, ETX[i], _c("text"))
+    elif t == 5:
+        fill_round(x, y + (h - 20) // 2, 20, 20, _c("accent"), 5)
+        text(x + 28, y + (h - 16) // 2, ETX[i], c)
+    elif t == 6:
+        fill_round(x, y + (h - 22) // 2, 40, 22, _c("on"), 11)
+        fill_round(x + 20, y + (h - 22) // 2 + 2, 18, 18, 0xFFFFFF, 9)
+        text(x + 48, y + (h - 16) // 2, ETX[i], c)
     else:
-        text(x, y + 2, ETX[i], c)
+        fill_round(x, y + h // 2 - 3, w - 60, 6, _c("panel_hi"), 3)
+        fill_round(x, y + h // 2 - 3, (w - 60) // 2, 6, _c("accent"), 3)
+        fill_round(x + (w - 60) // 2 - 9, y + h // 2 - 9, 18, 18, 0xFFFFFF, 9)
+        text(x + w - 52, y + (h - 16) // 2, "50", c)
     if i == sel:
-        fill(x - 1, y - 1, EW[i] + 2, 1, 0xF5F4FF)
-        fill(x - 1, y + EH[i], EW[i] + 2, 1, 0xF5F4FF)
-        fill(x - 1, y - 1, 1, EH[i] + 2, 0xF5F4FF)
-        fill(x + EW[i], y - 1, 1, EH[i] + 2, 0xF5F4FF)
-        fill(x + EW[i] - 6, y + EH[i] - 6, 8, 8, 0x00D6B4)
+        fill(x - 1, y - 1, w + 2, 1, _c("text"))
+        fill(x - 1, y + h, w + 2, 1, _c("text"))
+        fill(x - 1, y - 1, 1, h + 2, _c("text"))
+        fill(x + w, y - 1, 1, h + 2, _c("text"))
+        fill(x + w - 6, y + h - 6, 8, 8, _c("on"))
 
 
 def _canvas():
-    fill(CX - 2, CY - 2, CW + 4, CH + 4, 0x555759)
-    fill(CX, CY, CW, CH, 0x101820)
+    fill(wx + CX - 2, wy + CY - 2, CW + 4, CH + 4, _c("line"))
+    fill(wx + CX, wy + CY, CW, CH, 0x101820)
     i = 0
-    while i < n:
+    while i < len(ET):
         _part(i)
         i = i + 1
 
 
 def _frame():
-    window(WX, WY, WW, WH, "Interfacer")
+    window(wx, wy, WW, WH, "Interfacer")
     _tools()
     _canvas()
     _panel()
@@ -176,56 +224,82 @@ def _frame():
     _status(status)
 
 
+def _free_name(kind):
+    k = 1
+    while True:
+        name = kind + str(k)
+        taken = 0
+        for other in ENM:
+            if other == name:
+                taken = 1
+        if taken == 0:
+            return name
+        k = k + 1
+
+
 def _add(t):
-    global n, sel
-    if n >= MAXE:
+    global sel, focus
+    if len(ET) >= MAXE:
         _status("The page is full (" + str(MAXE) + " parts).")
         return 0
-    ET[n] = t
-    EX[n] = 24
-    EY[n] = 16 + (n * 28) % 320
-    EW[n] = 200
-    EH[n] = 20
-    EC[n] = 0
-    ETX[n] = "text"
+    w = 200
+    h = 20
+    colour = 0
+    words = "text"
     if t == 1:
-        ETX[n] = "Title"
-        EW[n] = 300
-        EH[n] = 24
+        words = "Title"
+        w = 300
+        h = 34
     elif t == 2:
-        ETX[n] = ""
-        EW[n] = 160
-        EH[n] = 80
-        EC[n] = 6
+        words = ""
+        w = 160
+        h = 80
+        colour = 6
     elif t == 3:
-        ETX[n] = "Button"
-        EW[n] = 120
-        EH[n] = 32
-        EC[n] = 1
-    sel = n
-    n = n + 1
+        words = "Button"
+        w = 120
+        h = 32
+        colour = 1
+    elif t == 4:
+        words = ""
+        w = 220
+        h = 30
+    elif t == 5:
+        words = "a tick"
+        w = 160
+        h = 24
+    elif t == 6:
+        words = "a switch"
+        w = 160
+        h = 26
+    elif t == 7:
+        words = ""
+        w = 260
+        h = 26
+    ET.append(t)
+    EX.append(24)
+    EY.append(16 + (len(ET) * 34) - ((len(ET) * 34) // 340) * 340)
+    EW.append(w)
+    EH.append(h)
+    EC.append(colour)
+    ETX.append(words)
+    ENM.append(_free_name(KINDS[t]))
+    EDO.append("")
+    sel = len(ET) - 1
+    focus = 0
     _canvas()
     _panel()
-    _status("Added. Drag it into place; type to change its text.")
+    _status("Added: " + ENM[sel] + ". Drag it into place; type its text; Tab: its name, what it does.")
     return 1
 
 
 def _delete():
-    global n, sel
+    global sel
     if sel < 0:
         _status("Pick a part first.")
         return 0
-    i = sel
-    while i < n - 1:
-        ET[i] = ET[i + 1]
-        EX[i] = EX[i + 1]
-        EY[i] = EY[i + 1]
-        EW[i] = EW[i + 1]
-        EH[i] = EH[i + 1]
-        EC[i] = EC[i + 1]
-        ETX[i] = ETX[i + 1]
-        i = i + 1
-    n = n - 1
+    for row in [ET, EX, EY, EW, EH, EC, ETX, ENM, EDO]:
+        row.pop(sel)
     sel = -1
     _canvas()
     _panel()
@@ -233,120 +307,257 @@ def _delete():
     return 1
 
 
-def _sort():
-    # ORD = the parts from the top of the page down
+def _order():
+    # the parts from the top of the page down
+    order = []
     i = 0
-    while i < n:
-        ORD[i] = i
+    while i < len(ET):
+        k = len(order)
+        order.append(i)
+        while k > 0 and EY[order[k - 1]] > EY[i]:
+            order[k] = order[k - 1]
+            k = k - 1
+        order[k] = i
         i = i + 1
-    i = 0
-    while i < n:
-        j = i + 1
-        while j < n:
-            if EY[ORD[j]] < EY[ORD[i]]:
-                k = ORD[i]
-                ORD[i] = ORD[j]
-                ORD[j] = k
-            j = j + 1
-        i = i + 1
+    return order
+
+
+def _yours(old):
+    # what was written by hand in the page as it is saved now: the text after the line "# -- yours --"
+    mark = "# -- yours --"
+    a = 0
+    at = -1
+    while a + len(mark) <= len(old) and at < 0:
+        if old[a:a + len(mark)] == mark:
+            at = a + len(mark)
+        a = a + 1
+    if at < 0:
+        return ""
+    b = at
+    end = "</script>"
+    while b + len(end) <= len(old) and old[b:b + len(end)] != end:
+        b = b + 1
+    out = old[at:b]
+    while len(out) > 0 and (out[0] == "\n" or ord(out[0]) == 13):
+        out = out[1:]
+    return out
+
+
+def _has_def(code, name):
+    want = "def " + name + "("
+    a = 0
+    while a + len(want) <= len(code):
+        if code[a:a + len(want)] == want:
+            return 1
+        a = a + 1
+    return 0
 
 
 def _html():
-    _sort()
-    s = "<html>\n<head>\n<title>" + _name() + "</title>\n<style>\n"
-    s = s + "body { background: #101820; color: #ececf5; padding: 0; margin: 0; }\n"
+    order = _order()
+    nl = "\n"
+    s = "<html>" + nl + "<head>" + nl + "<title>" + page + "</title>" + nl + '<link rel="stylesheet" href="theme">' + nl + "<style>" + nl
+    if meta_of("theme", "type") == "":  # no look was chosen on this machine yet: the page as it is seen here, dark
+        s = s + "body { background: #101820; color: #ececf5; padding: 0; margin: 0; }" + nl
     prev = 0
     k = 0
-    while k < n:
-        i = ORD[k]
+    for i in order:
         top = EY[i] - prev
         if top < 0:
             top = 0
         s = s + ".p" + str(k) + " { margin-left: " + str(EX[i]) + "px; margin-top: " + str(top) + "px; "
         s = s + "width: " + str(EW[i]) + "px; height: " + str(EH[i]) + "px; "
         t = ET[i]
+        if t == 3 or t == 4:            # a button and a field stand in a block of their own, one under the other
+            s = s + "}" + nl + ".q" + str(k) + " { width: " + str(EW[i]) + "px; height: " + str(EH[i]) + "px; "
         if t == 2:
             s = s + "background: #" + _hex(COLORS[EC[i]]) + "; "
         elif t == 3:
             s = s + "background: #" + _hex(COLORS[EC[i]]) + "; color: #ffffff; border-radius: 10px; text-align: center; "
         elif t == 1:
-            s = s + "color: #" + _hex(COLORS[EC[i]]) + "; font-size: 24px; font-weight: bold; "
-        else:
+            s = s + "color: #" + _hex(COLORS[EC[i]]) + "; font-size: 32px; font-weight: bold; "
+        elif t != 4:
             s = s + "color: #" + _hex(COLORS[EC[i]]) + "; "
-        s = s + "}\n"
+        s = s + "}" + nl
         prev = EY[i] + EH[i]
         k = k + 1
-    s = s + "</style>\n</head>\n<body>\n"
+    s = s + "</style>" + nl + "</head>" + nl + "<body>" + nl
+    made = ""       # the lines of script Interfacer writes itself
+    names = "# the parts of this page, by their names:"
+    stubs = []
     k = 0
-    while k < n:
-        i = ORD[k]
-        s = s + '<div class="p' + str(k) + '">' + ETX[i] + "</div>\n"
+    for i in order:
+        t = ET[i]
+        cls = ' class="p' + str(k) + '"'
+        name = ENM[i]
+        does = EDO[i]
+        names = names + " " + name + " (" + KINDS[t] + ")"
+        if does != "":
+            stubs.append(does)
+        if t == 3:
+            act = ""
+            if does != "":
+                act = ' onclick="' + does + '()"'
+            s = s + "<div" + cls + '><button id="' + name + '" class="q' + str(k) + '"' + act + ">" + ETX[i] + "</button></div>" + nl
+        elif t == 4:
+            act = ""
+            if does != "":
+                act = ' onenter="' + does + '()"'
+            s = s + "<div" + cls + '><input id="' + name + '" class="q' + str(k) + '" value="' + ETX[i] + '"' + act + "></div>" + nl
+        elif t == 5 or t == 6:
+            off = "[ ] "
+            on = "[x] "
+            if t == 6:
+                off = "(o  ) "
+                on = "(  o) "
+            s = s + "<div" + cls + '><button id="' + name + '" onclick="' + name + '_flip()">' + off + ETX[i] + "</button></div>" + nl
+            made = made + name + "_on = 0" + nl + nl + "def " + name + "_flip():" + nl + "    global " + name + "_on" + nl
+            made = made + "    if " + name + "_on == 1:" + nl + "        " + name + "_on = 0" + nl
+            made = made + '        set_text("' + name + '", "' + off + ETX[i] + '")' + nl
+            made = made + "    else:" + nl + "        " + name + "_on = 1" + nl
+            made = made + '        set_text("' + name + '", "' + on + ETX[i] + '")' + nl
+            if does != "":
+                made = made + "    " + does + "()" + nl
+            made = made + nl
+        elif t == 7:
+            s = s + "<div" + cls + '><button onclick="' + name + '_less()">-</button> <span id="' + name + '">50</span> <button onclick="' + name + '_more()">+</button> ' + ETX[i] + "</div>" + nl
+            made = made + name + "_at = 50" + nl + nl
+            for way in ["less", "more"]:
+                made = made + "def " + name + "_" + way + "():" + nl + "    global " + name + "_at" + nl
+                if way == "less":
+                    made = made + "    if " + name + "_at > 0:" + nl + "        " + name + "_at = " + name + "_at - 10" + nl
+                else:
+                    made = made + "    if " + name + "_at < 100:" + nl + "        " + name + "_at = " + name + "_at + 10" + nl
+                made = made + '    set_text("' + name + '", str(' + name + "_at))" + nl
+                if does != "":
+                    made = made + "    " + does + "()" + nl
+                made = made + nl
+        else:
+            s = s + '<div id="' + name + '"' + cls + ">" + ETX[i] + "</div>" + nl
         k = k + 1
-    s = s + "</body>\n</html>\n"
+    yours = ""
+    if meta_of(page, "type") == "page":
+        yours = _yours(load_text(page))
+    for does in stubs:
+        if _has_def(yours, does) == 0 and _has_def(made, does) == 0:
+            f = "NAME"                  # an example with the names of this page, to start from
+            o = "NAME"
+            for j in order:
+                if ET[j] == 4 and f == "NAME":
+                    f = ENM[j]
+                if ET[j] == 0 and o == "NAME":
+                    o = ENM[j]
+            yours = yours + "def " + does + "():" + nl
+            yours = yours + "    # what happens when it is pressed. For example (each line begins with four spaces):" + nl
+            yours = yours + '    #     x = value("' + f + '")' + nl
+            yours = yours + '    #     set_text("' + o + '", "Hello, " + x)' + nl
+            yours = yours + "    pass" + nl + nl
+    s = s + '<script type="pyton">' + nl
+    s = s + "# -- made by Interfacer: written anew at every Save --" + nl + names + nl
+    for one in _cut(_design(), nl):     # the design itself, so that the page is one object and Load needs no other
+        s = s + "#i " + one + nl
+    s = s + "# a tick or a switch NAME is on when NAME_on is 1; a slider NAME stands at NAME_at (0 .. 100);" + nl
+    s = s + '# value("NAME") is what a field holds; set_text("NAME", "...") changes what a part says.' + nl + nl + made
+    s = s + "# -- yours --" + nl + yours
+    s = s + "</script>" + nl + "</body>" + nl + "</html>" + nl
     return s
 
 
 def _design():
-    # the parts as text: the count, then two lines a part
-    s = str(n)
+    # the parts as text: how many, then two lines a part (the first six numbers as the first Interfacer wrote them)
+    s = str(len(ET))
     i = 0
-    while i < n:
-        s = s + "\n" + str(ET[i]) + "," + str(EX[i]) + "," + str(EY[i]) + "," + str(EW[i]) + "," + str(EH[i]) + "," + str(EC[i])
+    while i < len(ET):
+        s = s + "\n" + str(ET[i]) + "," + str(EX[i]) + "," + str(EY[i]) + "," + str(EW[i]) + "," + str(EH[i]) + "," + str(EC[i]) + "," + ENM[i] + "," + EDO[i]
         s = s + "\n" + ETX[i]
         i = i + 1
     return s
 
 
 def _save():
-    if nm_n == 0:
-        _status("Type a name for the page first (Tab).")
+    if len(page) == 0:
+        _status("Type a name for the page first (Tab until the line under the page is marked).")
         return 0
-    r = save_page(_name(), _html())
+    if len(ET) == 0 and meta_of(page, "type") == "page":
+        _status("There is a page '" + page + "' already and nothing is on the field: Load brings it here.")
+        return 0
+    r = save_page(page, _html())
     if r != 0:
-        _status("Could not save the page '" + _name() + "' (code " + str(r) + ").")
+        _status("Could not save the page '" + page + "' (code " + str(r) + ").")
         return 0
-    save_text(_name() + "_i", _design())
-    _status("Saved: the page '" + _name() + "' is on the desktop - NET opens it.")
+    _status("Saved: the page '" + page + "' (its design is inside it). Show tries it, Code opens it in Studio.")
     return 1
 
 
+def _cut(s, sep):
+    out = []
+    w = ""
+    for ch in s:
+        if ch == sep:
+            out.append(w)
+            w = ""
+        elif ord(ch) != 13:
+            w = w + ch
+    out.append(w)
+    return out
+
+
 def _load():
-    global n, sel
-    d = load_text(_name() + "_i")
-    if len(d) == 0:
-        _status("No design called '" + _name() + "_i'.")
+    global sel
+    lines = []
+    if meta_of(page, "type") == "page":         # the design lies in the page itself, in the lines "#i ..."
+        for one in _cut(load_text(page), "\n"):
+            if len(one) >= 3 and one[0:3] == "#i ":
+                lines.append(one[3:])
+            elif one == "#i":
+                lines.append("")
+    if len(lines) == 0 and meta_of(page + "_i", "type") != "":     # a design the first Interfacer saved
+        lines = _cut(load_text(page + "_i"), "\n")
+    if len(lines) == 0:
+        _status("No page '" + page + "' made here, and no design '" + page + "_i'.")
         return 0
-    m = int(field(d, 10, 0))
-    if m < 0:
-        m = 0
-    if m > MAXE:
-        m = MAXE
+    for row in [ET, EX, EY, EW, EH, EC, ETX, ENM, EDO]:
+        while len(row) > 0:
+            row.pop()
+    m = int(lines[0])
     i = 0
-    while i < m:
-        a = field(d, 10, 1 + i * 2)
-        ET[i] = int(field(a, 44, 0))
-        EX[i] = int(field(a, 44, 1))
-        EY[i] = int(field(a, 44, 2))
-        EW[i] = int(field(a, 44, 3))
-        EH[i] = int(field(a, 44, 4))
-        EC[i] = int(field(a, 44, 5))
-        ETX[i] = field(d, 10, 2 + i * 2)
-        if ET[i] < 0 or ET[i] > 3:
-            ET[i] = 0
-        if EC[i] < 0 or EC[i] > 7:
-            EC[i] = 0
+    while i < m and i < MAXE and 2 + i * 2 < len(lines) + 1:
+        a = _cut(lines[1 + i * 2], ",")
+        t = int(a[0])
+        if t < 0 or t > 7:
+            t = 0
+        ET.append(t)
+        EX.append(int(a[1]))
+        EY.append(int(a[2]))
+        EW.append(int(a[3]))
+        EH.append(int(a[4]))
+        colour = int(a[5])
+        if colour < 0 or colour > 7:
+            colour = 0
+        EC.append(colour)
+        words = ""
+        if 2 + i * 2 < len(lines):
+            words = lines[2 + i * 2]
+        ETX.append(words)
+        if len(a) > 6 and len(a[6]) > 0:
+            ENM.append(a[6])
+        else:
+            ENM.append(_free_name(KINDS[t]))
+        if len(a) > 7:
+            EDO.append(a[7])
+        else:
+            EDO.append("")
         i = i + 1
-    n = m
     sel = -1
     _canvas()
     _panel()
-    _status("Loaded '" + _name() + "_i': " + str(n) + " parts.")
+    _status("Loaded '" + page + "_i': " + str(len(ET)) + " parts.")
     return 1
 
 
 def _hit(x, y):
-    # the top part at a place on the page (-1 = none)
-    i = n - 1
+    # the top part at a place of the page (-1: none)
+    i = len(ET) - 1
     while i >= 0:
         if x >= EX[i] and x < EX[i] + EW[i] and y >= EY[i] and y < EY[i] + EH[i]:
             return i
@@ -354,55 +565,129 @@ def _hit(x, y):
     return -1
 
 
+def _name_letter(k):
+    return (k >= 97 and k <= 122) or (k >= 48 and k <= 57) or k == 95
+
+
+def _typekey(k):
+    global focus, page
+    if k == 9:                          # Tab: the next line to type in
+        focus = focus + 1
+        if focus > 3 or (sel < 0 and focus < 3):
+            focus = 0
+            if sel < 0:
+                focus = 3
+        _panel()
+        _namebox()
+        return 0
+    if k == 0x86:
+        _delete()
+        return 0
+    if k >= 65 and k <= 90 and focus != 0:      # names are small letters
+        k = k + 32
+    if focus == 3:
+        if k == 8:
+            if len(page) > 0:
+                page = page[0:len(page) - 1]
+        elif _name_letter(k) and len(page) < 12:
+            page = page + chr(k)
+        _namebox()
+        return 0
+    if sel < 0:
+        return 0
+    if focus == 0:
+        if k == 8:
+            if len(ETX[sel]) > 0:
+                ETX[sel] = ETX[sel][0:len(ETX[sel]) - 1]
+        elif k >= 32 and k < 127 and len(ETX[sel]) < 60:
+            ETX[sel] = ETX[sel] + chr(k)
+        _canvas()
+    else:
+        row = ENM
+        if focus == 2:
+            row = EDO
+        if k == 8:
+            if len(row[sel]) > 0:
+                row[sel] = row[sel][0:len(row[sel]) - 1]
+        elif _name_letter(k) and len(row[sel]) < 14:
+            row[sel] = row[sel] + chr(k)
+    _panel()
+    return 0
+
+
 def _press(mx, my):
-    global sel, mode, gx, gy
-    if my >= WY + 38 and my < WY + 64:
-        i = (mx - WX - 12) // 80
-        if mx >= WX + 12 and i >= 0 and i < 7 and (mx - WX - 12) % 80 < 74:
-            if i < 4:
-                _add(i)
-            elif i == 4:
-                _delete()
-            elif i == 5:
-                _save()
-            else:
-                _load()
-        return 1
-    if mx >= PX + 8 and mx < PX + 176 and my >= CY + 126 and my < CY + 210:
-        i = ((my - CY - 126) // 42) * 4 + (mx - PX - 8) // 42
-        if i >= 0 and i < 8 and sel >= 0:
+    global sel, mode, gx, gy, focus
+    x = mx - wx
+    y = my - wy
+    if y >= 40 and y < 66 and x >= 12 and x < 12 + 8 * 76:
+        _add((x - 12) // 76)
+        return 0
+    if y >= 72 and y < 98 and x >= 12 and x < 12 + 5 * 76:
+        a = (x - 12) // 76
+        if a == 0:
+            _delete()
+        elif a == 1:
+            _save()
+        elif a == 2:
+            _load()
+        elif a == 3 or a == 4:
+            ok = 0
+            if len(ET) == 0 and meta_of(page, "type") == "page":
+                ok = 1                  # nothing on the field: the page as it is, not written over
+            elif _save() == 1:
+                ok = 1
+            if ok == 1 and a == 3:
+                open_with("net", "show", page)
+            elif ok == 1:
+                open_with("studio", "edit", page)
+        return 0
+    if x >= CX and x < CX + CW and y >= CY and y < CY + CH:
+        i = _hit(x - CX, y - CY)
+        sel = i
+        if i >= 0:
+            gx = x - CX - EX[i]
+            gy = y - CY - EY[i]
+            mode = 1
+            if gx >= EW[i] - 8 and gy >= EH[i] - 8:
+                mode = 2
+            if focus == 3:
+                focus = 0
+        _canvas()
+        _panel()
+        _namebox()
+        return 0
+    if x >= PX and y >= CY + 212 and y < CY + 296 and sel >= 0:
+        i = ((y - CY - 212) // 42) * 4 + (x - PX - 8) // 42
+        if i >= 0 and i < 8:
             EC[sel] = i
             _canvas()
             _panel()
-        return 1
-    if mx < CX or my < CY or mx >= CX + CW or my >= CY + CH:
         return 0
-    x = mx - CX
-    y = my - CY
-    i = _hit(x, y)
-    sel = i
-    mode = 0
-    if i >= 0:
-        if x >= EX[i] + EW[i] - 10 and y >= EY[i] + EH[i] - 10:
-            mode = 2
-        else:
-            mode = 1
-            gx = x - EX[i]
-            gy = y - EY[i]
-    _canvas()
-    _panel()
-    return 1
+    if x >= PX and sel >= 0:
+        if y >= CY + 34 and y < CY + 80:
+            focus = 0
+        elif y >= CY + 84 and y < CY + 130:
+            focus = 1
+        elif y >= CY + 134 and y < CY + 180:
+            focus = 2
+        _panel()
+        _namebox()
+        return 0
+    if y >= CY + CH + 10 and y < CY + CH + 40 and x >= CX and x < CX + CW:
+        focus = 3
+        _panel()
+        _namebox()
+    return 0
 
 
 def _drag(mx, my):
-    # the mouse moved with the left button held: move the part, or size it
     if sel < 0 or mode == 0:
         return 0
-    x = mx - CX
-    y = my - CY
+    x = mx - wx - CX
+    y = my - wy - CY
     if mode == 1:
-        nx = ((x - gx) // 4) * 4
-        ny = ((y - gy) // 4) * 4
+        nx = x - gx
+        ny = y - gy
         if nx < 0:
             nx = 0
         if ny < 0:
@@ -416,98 +701,62 @@ def _drag(mx, my):
         EX[sel] = nx
         EY[sel] = ny
     else:
-        nw = ((x - EX[sel]) // 4) * 4
-        nh = ((y - EY[sel]) // 4) * 4
-        if nw < 16:
-            nw = 16
-        if nh < 16:
-            nh = 16
-        if nw > CW - EX[sel]:
-            nw = CW - EX[sel]
-        if nh > CH - EY[sel]:
-            nh = CH - EY[sel]
-        if nw == EW[sel] and nh == EH[sel]:
+        w = x - EX[sel] + 4
+        h = y - EY[sel] + 4
+        if w < 16:
+            w = 16
+        if h < 16:
+            h = 16
+        if w > CW - EX[sel]:
+            w = CW - EX[sel]
+        if h > CH - EY[sel]:
+            h = CH - EY[sel]
+        if w == EW[sel] and h == EH[sel]:
             return 0
-        EW[sel] = nw
-        EH[sel] = nh
-    _canvas()
-    _panel()
-    return 1
-
-
-def _typekey(k):
-    global nm_n, focus
-    if k == 9:
-        focus = 1 - focus
-        _namebox()
-        return 0
-    if focus == 1:
-        if k == 8:
-            if nm_n > 0:
-                nm_n = nm_n - 1
-        elif (k >= 48 and k <= 57) or (k >= 97 and k <= 122) or k == 95:
-            if nm_n < 13:
-                NM[nm_n] = char(k)
-                nm_n = nm_n + 1
-        _namebox()
-        return 0
-    if sel < 0:
-        return 0
-    if k == 8:
-        old = ETX[sel]
-        s = ""
-        i = 0
-        while i < len(old) - 1:
-            s = s + char(code(old, i))
-            i = i + 1
-        ETX[sel] = s
-    elif k == 60 or k == 62 or k == 38:
-        return 0
-    elif (k >= 32 and k <= 126) or (k >= 0xA0 and k <= 0xFF):
-        if len(ETX[sel]) < 60:
-            ETX[sel] = ETX[sel] + char(k)
-    else:
-        return 0
+        EW[sel] = w
+        EH[sel] = h
     _canvas()
     return 1
 
 
 def open(sw, sh):
-    global mode
-    if len(ET) == 0:
-        i = 0
-        while i < MAXE:
-            ET.append(0)
-            EX.append(0)
-            EY.append(0)
-            EW.append(0)
-            EH.append(0)
-            EC.append(0)
-            ETX.append("")
-            ORD.append(0)
-            i = i + 1
+    global wx, wy, mode
+    wx = (sw - WW) // 2
+    wy = (sh - 34 - WH) // 2
+    if wy < 0:
+        wy = 0
     _frame()
-    old_b = 0
-    running = 1
-    while running == 1:
+    prev = 0
+    while True:
         e = poll()
+        if len(LK) > 0 and look_changed(LK[0]):
+            LK.pop()
+            LK.append(look_load())
+            _frame()
         if e == 1:
             k = key()
             if k == 27:
-                running = 0
-            else:
-                _typekey(k)
+                break
+            _typekey(k)
         elif e == 2:
             mx = mouse_x()
             my = mouse_y()
             b = mouse_buttons()
-            if b == 1 and old_b == 0:
+            if b == 1 and prev == 0:
+                if mx >= wx + WW - 26 and mx < wx + WW - 8 and my >= wy + 6 and my < wy + 24:
+                    break
+                cursor_hide()
                 _press(mx, my)
             elif b == 1:
+                cursor_hide()
                 _drag(mx, my)
-            else:
-                mode = 0
-            old_b = b
+            elif prev == 1:
+                if mode != 0:
+                    mode = 0
+                    cursor_hide()
+                    _panel()
+            cursor_show(mx, my)
+            prev = b
+    cursor_hide()
     log("Interfacer closed")
     return 1
- 

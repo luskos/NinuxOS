@@ -208,7 +208,7 @@ a714162b	apps/Base.asmo	1	yes	</style></head><body><div class="top"><h1>Base</h1
 b9c2a85c	apps/Base.asmo	1	yes	<div class="wrap"><div class="row"><input id="q" value="" onenter="keep()">
 cd3dbaf6	apps/Base.asmo	1	yes	<div id="msg" class="muted">Type a statement, Enter keeps it, Ask carries it out.</div>
 a69733db	apps/Base.asmo	1	yes	<html><head><title>Base</title><link rel="stylesheet" href="theme"><style>
-519107a0	apps/Base.asmo	1	yes	<script type="pyton">
+519107a0	apps/Base.asmo	2	yes	<script type="pyton">
 6e564ec8	apps/Base.asmo	1	yes	A add  E change  D delete  S sort  O other table  Q SQL  R who answers
 077fe9c5	apps/Base.asmo	6	maybe	Base
 a86656fa	apps/Base.asmo	1	yes	Base answers the lines of SQL itself
@@ -364,8 +364,53 @@ d5204fe4	apps/Files.asmo	1	yes	every type
 69f3e681	apps/Ftp.asmo	2	yes	FTP: files to and from the machines of the world.
 4175ffff	apps/Ftp.asmo	5	maybe	Ftp
 4ac50691	apps/Ftp.asmo	1	yes	Planned (T41 of the list): the program is not written yet.
+da6fb254	apps/Interfacer.asmo	1	yes	    #     set_text("
+96570d23	apps/Interfacer.asmo	1	yes	    #     x = value("
+81f07ba8	apps/Interfacer.asmo	1	yes	    # what happens when it is pressed. For example (each line begins with four spaces):
+f8c12a43	apps/Interfacer.asmo	1	yes	 { width: 
+a4c7d847	apps/Interfacer.asmo	2	yes	" class="q
+ce5b89c1	apps/Interfacer.asmo	1	yes	" onclick="
+84ce8379	apps/Interfacer.asmo	1	yes	" value="
+90a9969c	apps/Interfacer.asmo	1	yes	", "Hello, " + x)
+c20d7854	apps/Interfacer.asmo	1	yes	", str(
+32a66773	apps/Interfacer.asmo	1	yes	">50</span> <button onclick="
+cc58b5c7	apps/Interfacer.asmo	1	yes	# -- made by Interfacer: written anew at every Save --
+fe0b27ae	apps/Interfacer.asmo	2	yes	# -- yours --
+47f819dd	apps/Interfacer.asmo	1	yes	# a tick or a switch NAME is on when NAME_on is 1; a slider NAME stands at NAME_at (0 .. 100);
+15e69723	apps/Interfacer.asmo	1	yes	# the parts of this page, by their names:
+0848547a	apps/Interfacer.asmo	1	yes	# value("NAME") is what a field holds; set_text("NAME", "...") changes what a part says.
+c82176e9	apps/Interfacer.asmo	1	yes	' (its design is inside it). Show tries it, Code opens it in Studio.
+070870c8	apps/Interfacer.asmo	1	yes	' already and nothing is on the field: Load brings it here.
+40911f97	apps/Interfacer.asmo	1	yes	' made here, and no design '
+8f08eeec	apps/Interfacer.asmo	1	yes	. Drag it into place; type its text; Tab: its name, what it does.
+8bba43bd	apps/Interfacer.asmo	1	yes	; font-size: 32px; font-weight: bold; 
+3ff5b6d3	apps/Interfacer.asmo	1	yes	<link rel="stylesheet" href="theme">
+e0cbb877	apps/Interfacer.asmo	1	yes	><button onclick="
 239ca576	apps/Interfacer.asmo	2	maybe	Box
+adac6937	apps/Interfacer.asmo	1	maybe	Code
+12be89e1	apps/Interfacer.asmo	1	yes	Delete = take the part away
+c326a466	apps/Interfacer.asmo	1	maybe	Field
+a9d37145	apps/Interfacer.asmo	4	maybe	NAME
+cc02fc03	apps/Interfacer.asmo	1	yes	No page '
+7b1af4e0	apps/Interfacer.asmo	1	yes	No part is picked: click one.
+67f4592e	apps/Interfacer.asmo	1	yes	Save, then Show to try it, Code to write its functions
+d97d1ee3	apps/Interfacer.asmo	1	maybe	Show
+aa5db7d8	apps/Interfacer.asmo	1	maybe	Slider
+3e44c920	apps/Interfacer.asmo	1	maybe	Switch
+5b3c25d4	apps/Interfacer.asmo	1	yes	Tab = the next line to type in
+bf2eece1	apps/Interfacer.asmo	1	yes	The page:
+8b0e2422	apps/Interfacer.asmo	1	yes	There is a page '
+aeddfe22	apps/Interfacer.asmo	1	maybe	Tick
+0a7eaf0c	apps/Interfacer.asmo	1	yes	Type a name for the page first (Tab until the line under the page is marked).
+9f2412c4	apps/Interfacer.asmo	1	yes	_less()">-</button> <span id="
+6668a016	apps/Interfacer.asmo	1	yes	a switch
+3da1f56f	apps/Interfacer.asmo	1	yes	a tick
 7ae48a00	apps/Interfacer.asmo	2	yes	body { background: #101820; color: #ececf5; padding: 0; margin: 0; }
+adba6371	apps/Interfacer.asmo	1	yes	drag = move   corner = size
+9bb3d7b0	apps/Interfacer.asmo	1	yes	its NAME (the code calls it so)
+9ec8af24	apps/Interfacer.asmo	1	yes	its name: letters, digits, _
+e01ee305	apps/Interfacer.asmo	1	yes	its text
+76710d12	apps/Interfacer.asmo	1	yes	what it DOES (a function)
 e30eff92	apps/Keys.asmo	1	maybe	Alt
 717e1e93	apps/Keys.asmo	1	maybe	Del
 1f7a4f9e	apps/Keys.asmo	1	maybe	Esc
@@ -1988,12 +2033,12 @@ f40f489a	objects/Hello.asmo.kasm	1	yes	Hello from an ASMO object!\n
 04b12bb0	objects/Hello.asmo.kasm	1	yes	I am the DATA of the hello object.
 efca6169	objects/Interfacer.asmo.kasm	3	yes	 { margin-left: 
 a436f0d8	objects/Interfacer.asmo.kasm	8	yes	' (code 
-4243f352	objects/Interfacer.asmo.kasm	3	yes	' is on the desktop - NET opens it.
+4243f352	objects/Interfacer.asmo.kasm	2	yes	' is on the desktop - NET opens it.
 27ccc72f	objects/Interfacer.asmo.kasm	3	yes	; color: #ffffff; border-radius: 10px; text-align: center; 
-141fa157	objects/Interfacer.asmo.kasm	3	yes	; font-size: 24px; font-weight: bold; 
-a7070fcf	objects/Interfacer.asmo.kasm	3	yes	<div class="p
+141fa157	objects/Interfacer.asmo.kasm	2	yes	; font-size: 24px; font-weight: bold; 
+a7070fcf	objects/Interfacer.asmo.kasm	2	yes	<div class="p
 d2ccb9c3	objects/Interfacer.asmo.kasm	3	yes	Add a part with the buttons on top, then drag it into place.
-ea76183f	objects/Interfacer.asmo.kasm	3	yes	Added. Drag it into place; type to change its text.
+ea76183f	objects/Interfacer.asmo.kasm	2	yes	Added. Drag it into place; type to change its text.
 794145f0	objects/Interfacer.asmo.kasm	5	yes	Button
 f28563a4	objects/Interfacer.asmo.kasm	3	yes	Colour
 f378066f	objects/Interfacer.asmo.kasm	3	yes	Could not save the page '
@@ -2002,28 +2047,28 @@ f6fdbe48	objects/Interfacer.asmo.kasm	5	yes	Delete
 472b2bf1	objects/Interfacer.asmo.kasm	3	yes	Interfacer closed
 ddcb77ff	objects/Interfacer.asmo.kasm	5	yes	Load
 fd3fb33f	objects/Interfacer.asmo.kasm	5	yes	Loaded '
-a285add5	objects/Interfacer.asmo.kasm	3	yes	No design called '
+a285add5	objects/Interfacer.asmo.kasm	2	yes	No design called '
 c53d8d32	objects/Interfacer.asmo.kasm	1	yes	Page:
 4f95342f	objects/Interfacer.asmo.kasm	3	yes	Pick a part first.
 efc007a3	objects/Interfacer.asmo.kasm	10	yes	Save
 93409978	objects/Interfacer.asmo.kasm	3	yes	Saved: the page '
-02091ab9	objects/Interfacer.asmo.kasm	3	yes	Tab = type the page's name
+02091ab9	objects/Interfacer.asmo.kasm	2	yes	Tab = type the page's name
 89e011ba	objects/Interfacer.asmo.kasm	3	yes	Taken away.
 c3328c39	objects/Interfacer.asmo.kasm	3	yes	Text
 417634ce	objects/Interfacer.asmo.kasm	3	yes	The page is full (
-bff160bb	objects/Interfacer.asmo.kasm	3	yes	The picked part
+bff160bb	objects/Interfacer.asmo.kasm	2	yes	The picked part
 768e0c1c	objects/Interfacer.asmo.kasm	5	yes	Title
-172d4462	objects/Interfacer.asmo.kasm	3	yes	Type a name for the page first (Tab).
+172d4462	objects/Interfacer.asmo.kasm	2	yes	Type a name for the page first (Tab).
 a693da28	objects/Interfacer.asmo.kasm	5	yes	background: #
 8fd01cc2	objects/Interfacer.asmo.kasm	1	yes	body { background: #101820; color: #ececf5; padding: 0; margin: 0; }\n
 b2bb1333	objects/Interfacer.asmo.kasm	5	yes	color: #
-ef827556	objects/Interfacer.asmo.kasm	3	yes	corner = size
-e5bb3191	objects/Interfacer.asmo.kasm	3	yes	drag = move
-4fd2cce4	objects/Interfacer.asmo.kasm	3	yes	none - click one
-a735bc48	objects/Interfacer.asmo.kasm	3	yes	px; height: 
+ef827556	objects/Interfacer.asmo.kasm	2	yes	corner = size
+e5bb3191	objects/Interfacer.asmo.kasm	2	yes	drag = move
+4fd2cce4	objects/Interfacer.asmo.kasm	2	yes	none - click one
+a735bc48	objects/Interfacer.asmo.kasm	4	yes	px; height: 
 a267d71c	objects/Interfacer.asmo.kasm	3	yes	px; margin-top: 
-d78c714c	objects/Interfacer.asmo.kasm	3	yes	type = its text
-375a792a	objects/Interfacer.asmo.kasm	3	yes	typing the name (Tab = back to the part)
+d78c714c	objects/Interfacer.asmo.kasm	2	yes	type = its text
+375a792a	objects/Interfacer.asmo.kasm	2	yes	typing the name (Tab = back to the part)
 49b20da0	objects/Mail.asmo.kasm	2	yes	(no subject)
 51c48785	objects/Mail.asmo.kasm	2	yes	(nothing in this box)
 938fff09	objects/Mail.asmo.kasm	2	yes	Copied: the letter's text (Ctrl+V pastes it).

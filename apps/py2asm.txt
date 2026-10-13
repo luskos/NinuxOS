@@ -34,3 +34,4 @@ Vps.asmo       vps
 MarsCraft.asmo marscraft
 Based.asmo     based
 Looks.asmo     looks
+Interfacer.asmo interfacer

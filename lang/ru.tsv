@@ -364,8 +364,53 @@ d5204fe4	every type	все типы
 69f3e681	FTP: files to and from the machines of the world.	
 4175ffff	Ftp	
 4ac50691	Planned (T41 of the list): the program is not written yet.	
+da6fb254	    #     set_text("	
+96570d23	    #     x = value("	
+81f07ba8	    # what happens when it is pressed. For example (each line begins with four spaces):	
+f8c12a43	 { width: 	
+a4c7d847	" class="q	
+ce5b89c1	" onclick="	
+84ce8379	" value="	
+90a9969c	", "Hello, " + x)	
+c20d7854	", str(	
+32a66773	">50</span> <button onclick="	
+cc58b5c7	# -- made by Interfacer: written anew at every Save --	
+fe0b27ae	# -- yours --	
+47f819dd	# a tick or a switch NAME is on when NAME_on is 1; a slider NAME stands at NAME_at (0 .. 100);	
+15e69723	# the parts of this page, by their names:	
+0848547a	# value("NAME") is what a field holds; set_text("NAME", "...") changes what a part says.	
+c82176e9	' (its design is inside it). Show tries it, Code opens it in Studio.	
+070870c8	' already and nothing is on the field: Load brings it here.	
+40911f97	' made here, and no design '	
+8f08eeec	. Drag it into place; type its text; Tab: its name, what it does.	
+8bba43bd	; font-size: 32px; font-weight: bold; 	
+3ff5b6d3	<link rel="stylesheet" href="theme">	
+e0cbb877	><button onclick="	
 239ca576	Box	
+adac6937	Code	
+12be89e1	Delete = take the part away	
+c326a466	Field	
+a9d37145	NAME	
+cc02fc03	No page '	
+7b1af4e0	No part is picked: click one.	
+67f4592e	Save, then Show to try it, Code to write its functions	
+d97d1ee3	Show	
+aa5db7d8	Slider	
+3e44c920	Switch	
+5b3c25d4	Tab = the next line to type in	
+bf2eece1	The page:	
+8b0e2422	There is a page '	
+aeddfe22	Tick	
+0a7eaf0c	Type a name for the page first (Tab until the line under the page is marked).	
+9f2412c4	_less()">-</button> <span id="	
+6668a016	a switch	
+3da1f56f	a tick	
 7ae48a00	body { background: #101820; color: #ececf5; padding: 0; margin: 0; }	
+adba6371	drag = move   corner = size	
+9bb3d7b0	its NAME (the code calls it so)	
+9ec8af24	its name: letters, digits, _	
+e01ee305	its text	
+76710d12	what it DOES (a function)	
 e30eff92	Alt	
 717e1e93	Del	
 1f7a4f9e	Esc	

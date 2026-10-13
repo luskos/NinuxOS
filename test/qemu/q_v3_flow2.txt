@@ -1,0 +1,67 @@
+# q_v3_flow2.txt - v3.1.92: the page made in Interfacer (q_v3_flow1.txt, the same written copy) gets its function in Studio
+# and is tried in NET: Interfacer > Load > Code; in Studio the one line of the function is written; F2 saves, F5 shows
+qemu -smp 2 -m 2G -cpu max
+waitlog [chain] the system started 90
+wait 8
+moveto 160 604
+click
+wait 8
+moveto 240 620
+click
+wait 1
+bksp
+bksp
+bksp
+bksp
+bksp
+bksp
+text greeter
+moveto 281 152
+click
+wait 3
+snap f2_01_loaded
+moveto 433 152
+click
+wait 9
+key pgdn
+key pgdn
+key pgdn
+key pgdn
+key pgdn
+key pgdn
+wait 2
+snap f2_02_studio_bottom
+key up
+key up
+key up
+key up
+key up
+key end
+wait 1
+snap f2_03_on_the_line
+bksp
+bksp
+bksp
+bksp
+text who = value("who")
+enter
+text set_text("out", "Hello, " + who)
+wait 1
+snap f2_04_written
+key f2
+wait 3
+text greeter
+snap f2_05_f2
+enter
+wait 3
+key f5
+wait 8
+snap f2_06_shown
+moveto 135 161
+click
+wait 1
+text Maria
+moveto 85 196
+click
+wait 3
+snap f2_07_greeted

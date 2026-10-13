@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.1.92** (13 October 2026)
+  - Interfacer updated: fields, ticks, switches, sliders, a NAME and a function for every part, Show and Code, and it writes the code that need not be written by hand. A project made whole through Interfacer and Studio in QEMU - "Hello, Maria". docs/FLOW_NOTES.md: what is to be decided.
 - **v3.1.91** (13 October 2026)
   - The theme in every program with a window: the kernel draws each named colour as its role in the look that is on, and in the look glass every rounded block - a button, a field, a chip - as glass; windows' frames and bars follow too. No program was changed.
 - **v3.1.90** (13 October 2026)

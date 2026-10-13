@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.1.91 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.1.92 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -796,6 +796,32 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.1.92** **Interfacer updated, and a project made through Interfacer and Studio from nothing to a working page (the owner: "as easy as putting a construction set together - writing the code is to be the hardest part").**
+**Copies first**: backup/v3.1.91/ - Interfacer's source and listing, the listings of Studio and NET, as they were.
+**Interfacer** (apps/Interfacer.asmo, compiled by the new py2asm now; the look of the system): everything the first
+one did it still does - Text, Title, Box, Button, Delete, Save, Load, colours, moving, sizing; a design `NAME_i`
+it saved still loads. **New**: the parts **Field, Tick, Switch, Slider**; every part has a **NAME** (what the code
+calls it) and what it **DOES** (the name of a function), typed in the panel (Tab goes from line to line);
+**Show** (saves, NET shows the page) and **Code** (saves, Studio opens it). **The code that need not be written by
+hand, Interfacer writes**: for every tick, switch and slider the lines that make it work; for every function a
+part names, an empty `def NAME():` with an example made of this page's own names; what was written in Studio
+under the line `# -- yours --` is kept at the next Save. The design lies inside the page itself (lines `#i`): one
+object, not two.
+**The road tried whole in QEMU** (`q_v3_flow1.txt`, then `q_v3_flow2.txt` on the same written copy; pictures:
+docs/flow_interfacer.png, flow_studio.png, flow_page.png): the project "greeter" - a title, a field `who`, a
+button Greet that does `greet`, a text `out`, a tick, a switch, a slider - put together with mouse and keys; Save;
+Show; after a new start Load brings it back; Code opens it in Studio; two lines are typed into `greet`; F2 saves;
+F5 shows it; "Maria" is typed, the button pressed - **the page says "Hello, Maria"**.
+**Found by using the two, and put right**: Code and Show with an empty field wrote an empty page over the one that
+was there; the design was not saved at all because the top of the cabinet was full; a button and a field stood
+side by side instead of one under the other; with no look chosen the page was white on white.
+**For the owner to decide - docs/FLOW_NOTES.md (in Bulgarian), eight points**: the cabinet is full (where do a
+person's own things go); Studio does not know the name of what it opened (F2 asks for it again); the old PyTon of
+pages does not take a function's answer inside a sum of texts; NET lays blocks from top to bottom only; a tick, a
+switch and a slider are buttons with text in a page, not the theme's elements; Studio's preview is cut at the
+left; is an element of a page an object of its own or a part of its page; **Studio itself is not updated - it
+exists only compiled, and "update" means writing it anew (T123)**: what it must be able to do is now known from
+working with it. *Not run*: on the Y520.
 - [ ] **v3.1.91** **The theme in EVERY program that has a window - the compiled ones too (the owner, for the third time: "I want all programs that do not run on the whole screen to use the theme ... every one of them has an element - a button, a field to type in, a slider - that must be replaced, in what is seen, by an element of the theme").**
 Most programs of the system exist only compiled: their colours are numbers in their code, their buttons and fields
 rounded blocks they draw themselves. So it is done where every one of them draws - **in the kernel's own two
@@ -2491,7 +2517,8 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.91):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.92):
+      71. Interfacer: name the page, add a Title, a Field (Tab: its name), a Button (Tab, Tab: what it does), a Text; Save; Show. Code: in Studio write the lines under `def ...():`; F2, the name, Enter; F5.
       70. docs/TEST_NOW.md, part 5: open Studio, Interfacer, Mail, Device, PyNamp, Calc ... - glass buttons and fields, frames with a bright rim; change the look in Settings while one is open.
       69. docs/TEST_3190.md - the whole list.
       68. Start menu > System programs > Theme: the look that is on, every element; click and drag them. T (or the start menu > Settings) > Screen > Night: Theme, the taskbar and the pages change by themselves; Day; Glass again. Open Base or Files and change the look while they are open.

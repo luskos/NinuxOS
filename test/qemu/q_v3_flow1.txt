@@ -1,0 +1,97 @@
+# q_v3_flow1.txt - v3.1.92: a page put together in Interfacer like a construction set - the project "greeter"
+# (run with --write on an 80 MB copy; q_v3_flow2.txt goes on in Studio). Interfacer stood at 160 604.
+qemu -smp 2 -m 2G -cpu max
+waitlog [chain] the system started 90
+wait 8
+moveto 160 604
+click
+wait 8
+snap f1_01_interfacer
+# the name of the page
+moveto 240 620
+click
+wait 1
+bksp
+bksp
+bksp
+bksp
+bksp
+bksp
+text greeter
+wait 1
+# a title
+moveto 205 120
+click
+wait 2
+bksp
+bksp
+bksp
+bksp
+bksp
+text Greeter
+wait 1
+# a field, named who
+moveto 433 120
+click
+wait 2
+key tab
+bksp
+bksp
+bksp
+bksp
+bksp
+bksp
+text who
+wait 1
+# a button that does greet
+moveto 357 120
+click
+wait 2
+bksp
+bksp
+bksp
+bksp
+bksp
+bksp
+text Greet
+key tab
+key tab
+text greet
+wait 1
+# a text, named out
+moveto 129 120
+click
+wait 2
+bksp
+bksp
+bksp
+bksp
+text Type a name and press Greet.
+key tab
+bksp
+bksp
+bksp
+bksp
+bksp
+text out
+wait 1
+# a tick, a switch, a slider
+moveto 509 120
+click
+wait 2
+moveto 585 120
+click
+wait 2
+moveto 661 120
+click
+wait 2
+snap f1_02_assembled
+# Save, then Show
+moveto 205 152
+click
+wait 4
+snap f1_03_saved
+moveto 357 152
+click
+wait 8
+snap f1_04_shown
