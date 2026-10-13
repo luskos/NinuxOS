@@ -2621,14 +2621,18 @@ tet_says_key:
         db 10, '  (the first number: 0x80000002 = it began, 0x80000004 = an answer to a question, 0x80000005 = it took a', 10
         db '   setting; the fourth: 0 = well, anything else = it refused)', 10, 0
 
-; ---- v3.1.96, v3.1.97: the source of the project on the disk, checked at every start ---------------------
-; The owner (13 October 2026): "the check of the container at every start" - mandatory. Two containers
-; (tools/source_container.py, 'NINUXSRC3'): the texts of the project in the image itself, 131072 sectors from the
-; start of the system; the whole one 1 GiB in (a stick written by Puffus). The header of each keeps the SHA-256
-; of all that follows. Here every sector is read and the sum reckoned with the kernel's own sha256_block; no
-; passphrase is needed for that, and none is known here. The kernel calls this from desk_first
-; (kernel/New.kasm: source_boot). Where each lies and how many sectors it has is left in the kernel's
-; source_places, for the door programs read them through (source_service).
+; ---- v3.1.96 - v3.1.98: what lies on the disk, checked at every start --------------------------------
+; The owner (13 October 2026): "everything that takes room has a sum, and at the start the Sentinel checks that
+; every sum is right ... the check of the container at every start" - mandatory. The kernel calls this from
+; desk_first (kernel/New.kasm: source_boot). Three things are done, and a line said of each:
+;   1. the MAP of the disk (the object `diskmap`, made by tools/build_disk.py; a system object, so the Sentinel's
+;      signed list vouches for it): every stretch that carries a sum - the boot sector, the kernel, the UEFI
+;      start, the texts of the project - is read and its SHA-256 set against the map's.
+;   2. the TEXTS of the project in the image itself, 131072 sectors from the start of the system
+;      (tools/source_container.py, 'NINUXSRC3'): the sum its own header keeps; where it lies is left in the
+;      kernel's source_places, for the door programs read it through (source_service).
+;   3. the WHOLE container 1 GiB in (a stick written by Puffus): the same.
+; No passphrase is needed for any of it, and none is known here.
 SRC_IN equ 131072
 SRC_AT equ 2097152
 entry_08:
@@ -2647,6 +2651,7 @@ entry_08:
         mov [rel src_room],rax
 src_have:
         mov rbx,rax
+        call map_check
         mov r12,[rel table_sector]      ; (table_sector: where the table of the cabinet lies, sector 481 of the system)
         add r12,SRC_IN - 481
         lea rax,[rel source_places]
@@ -2671,6 +2676,232 @@ src_done:
         pop r13
         pop r12
         pop rbx
+        retq
+
+; the map of the disk read line by line: a stretch with a sum is read and summed
+map_check:
+        lea rdi,[rel map_name]
+        call ob_find
+        test rax,rax
+        jz near map_none
+        mov rsi,[rax+0x10]
+        add rsi,rax
+        mov rcx,[rax+0x58]
+        add rcx,rsi
+        mov [rel map_end],rcx
+        mov [rel map_at],rsi
+        mov qword [rel map_bad],0
+        mov qword [rel map_n],0
+        lea rdi,[rel map_says]
+        call api_print
+map_line:
+        mov rsi,[rel map_at]
+        mov rax,[rel map_end]
+        sub rax,rsi
+        cmp rax,95
+        jb near map_all
+        cmp byte [rsi],'#'
+        je near map_skip
+        cmp byte [rsi+31],'-'
+        je near map_skip
+        lea rdi,[rel map_word+1]        ; its name, to be said
+        xor ecx,ecx
+map_letter:
+        mov al,[rsi+rcx]
+        cmp al,' '
+        je short map_named
+        mov [rdi+rcx],al
+        inc ecx
+        cmp ecx,8
+        jb short map_letter
+map_named:
+        mov byte [rdi+rcx],0
+        lea rdi,[rsi+9]
+        call map_number
+        mov r15,rax
+        lea rdi,[rsi+20]
+        call map_number
+        mov r13,rax
+        lea rdi,[rel src_want]
+        xor ecx,ecx
+map_sum:
+        mov al,[rsi+rcx*2+31]
+        call map_hex
+        shl al,4
+        mov dl,al
+        mov al,[rsi+rcx*2+32]
+        call map_hex
+        or al,dl
+        mov [rdi+rcx],al
+        inc ecx
+        cmp ecx,32
+        jb short map_sum
+        lea rdi,[rel map_word]
+        call api_print
+        test r13,r13
+        jz short map_wrong
+        cmp r13,0x800000
+        jae short map_wrong
+        add r15,[rel table_sector]
+        sub r15,481
+        mov byte [rel src_dots],0
+        call src_sum
+        test eax,eax
+        jz short map_wrong
+        call src_is
+        test eax,eax
+        jz short map_wrong
+        inc qword [rel map_n]
+        jmp short map_skip
+map_wrong:
+        inc qword [rel map_bad]
+        mov dword [rel d_11850],0xff8fb8
+        lea rdi,[rel map_says_changed]
+        call api_print
+        mov dword [rel d_11850],0xececf5
+map_skip:                               ; on to the next line
+        mov rsi,[rel map_at]
+        mov rax,[rel map_end]
+map_seek:
+        cmp rsi,rax
+        jae short map_all
+        cmp byte [rsi],10
+        lea rsi,[rsi+1]
+        jne short map_seek
+        mov [rel map_at],rsi
+        jmp near map_line
+map_all:
+        cmp qword [rel map_bad],0
+        jne short map_all_bad
+        lea rdi,[rel map_says_whole]
+        call api_print
+        mov rdi,[rel map_n]
+        call print_number
+        lea rdi,[rel map_says_by]
+        call api_print
+        lea rdi,[rel map_log_whole]
+        jmp near api_log
+map_all_bad:
+        mov dword [rel d_11850],0xff8fb8
+        lea rdi,[rel map_says_bad]
+        call api_print
+        mov dword [rel d_11850],0xececf5
+        lea rdi,[rel map_log_changed]
+        jmp near api_log
+map_none:
+        mov dword [rel d_11850],0xff8fb8
+        lea rdi,[rel map_says_none]
+        call api_print
+        mov dword [rel d_11850],0xececf5
+        lea rdi,[rel map_log_none]
+        jmp near api_log
+
+map_number:                             ; rdi -> ten figures; rax = the number (rsi is kept)
+        xor eax,eax
+        mov ecx,10
+map_figure:
+        movzx edx,byte [rdi]
+        sub edx,'0'
+        imul rax,rax,10
+        add rax,rdx
+        inc rdi
+        dec ecx
+        jnz short map_figure
+        retq
+
+map_hex:                                ; al = a letter 0-9 a-f; al = what it stands for
+        sub al,'0'
+        cmp al,9
+        jbe short map_hex_out
+        sub al,39
+map_hex_out:
+        retq
+
+; r15 = the first sector, r13 = how many sectors, rbx = 64 KB of room: the SHA-256 of them reckoned with the
+; kernel's sha256_block and left where it leaves it (d_169dc, eight words). eax = 1; 0: the disk did not give them.
+; A dot every 32 MB when src_dots is not 0.
+src_sum:
+        push r13
+        push r14
+        push r15
+        lea rsi,[rel d_168bc]           ; the sum begins (as the kernel's sha256 begins it)
+        lea rdi,[rel d_169dc]
+        mov ecx,8
+        rep movsd
+        mov r14,r13                     ; the sectors still to read
+src_next:
+        test r14,r14
+        jz short src_end
+        mov rdx,r14
+        cmp rdx,0x80
+        jbe short src_few
+        mov edx,0x80
+src_few:
+        push rdx
+        mov rdi,r15
+        mov rsi,rbx
+        xor ecx,ecx
+        call disk_io
+        pop rdx
+        test eax,eax
+        jz short src_sum_out
+        add r15,rdx
+        sub r14,rdx
+        shl rdx,3                       ; eight blocks of 64 bytes a sector
+        mov rsi,rbx
+src_block:
+        push rsi
+        push rdx
+        call sha256_block
+        pop rdx
+        pop rsi
+        add rsi,0x40
+        dec rdx
+        jnz short src_block
+        cmp byte [rel src_dots],0
+        je short src_next
+        mov eax,r14d                    ; a dot every 32 MB: the wait is seen to go on
+        and eax,0xffff
+        cmp eax,0x80
+        jae short src_next
+        lea rdi,[rel src_says_dot]
+        call api_print
+        jmp short src_next
+src_end:
+        mov rdi,rbx                     ; the last block: 0x80, noughts, how many bits there were
+        xor eax,eax
+        mov ecx,8
+        rep stosq
+        mov byte [rbx],0x80
+        mov rax,r13
+        shl rax,12
+        bswap rax
+        mov [rbx+0x38],rax
+        mov rsi,rbx
+        call sha256_block
+        mov eax,1
+src_sum_out:
+        pop r15
+        pop r14
+        pop r13
+        retq
+
+src_is:                                 ; eax = 1: the sum just reckoned is the one in src_want
+        xor ecx,ecx
+        lea rsi,[rel d_169dc]
+        lea rdi,[rel src_want]
+src_same:
+        mov eax,[rsi+rcx*4]
+        bswap eax
+        cmp eax,[rdi+rcx*4]
+        jne short src_is_not
+        inc ecx
+        cmp ecx,8
+        jb short src_same
+        mov eax,1
+        retq
+src_is_not:
+        xor eax,eax
         retq
 
 src_one:                                ; rbx = 64 KB of room, r12 = the sector the container begins at
@@ -2721,71 +2952,14 @@ src_one:                                ; rbx = 64 KB of room, r12 = the sector 
         call api_print
         mov rax,[rel clock_ticks]
         mov [rel src_began],rax
-        lea rsi,[rel d_168bc]           ; the sum begins (as the kernel's sha256 begins it)
-        lea rdi,[rel d_169dc]
-        mov ecx,8
-        rep movsd
-        mov r14,r13                     ; the sectors still to read
         lea r15,[r12+1]
-src_next:
-        test r14,r14
-        jz short src_end
-        mov rdx,r14
-        cmp rdx,0x80
-        jbe short src_few
-        mov edx,0x80
-src_few:
-        push rdx
-        mov rdi,r15
-        mov rsi,rbx
-        xor ecx,ecx
-        call disk_io
-        pop rdx
+        mov byte [rel src_dots],1
+        call src_sum
         test eax,eax
         jz near src_unread
-        add r15,rdx
-        sub r14,rdx
-        shl rdx,3                       ; eight blocks of 64 bytes a sector
-        mov rsi,rbx
-src_block:
-        push rsi
-        push rdx
-        call sha256_block
-        pop rdx
-        pop rsi
-        add rsi,0x40
-        dec rdx
-        jnz short src_block
-        mov eax,r14d                    ; a dot every 32 MB: the wait is seen to go on
-        and eax,0xffff
-        cmp eax,0x80
-        jae short src_next
-        lea rdi,[rel src_says_dot]
-        call api_print
-        jmp short src_next
-src_end:
-        mov rdi,rbx                     ; the last block: 0x80, noughts, how many bits there were
-        xor eax,eax
-        mov ecx,8
-        rep stosq
-        mov byte [rbx],0x80
-        mov rax,r13
-        shl rax,12
-        bswap rax
-        mov [rbx+0x38],rax
-        mov rsi,rbx
-        call sha256_block
-        xor ecx,ecx
-        lea rsi,[rel d_169dc]
-        lea rdi,[rel src_want]
-src_same:
-        mov eax,[rsi+rcx*4]
-        bswap eax
-        cmp eax,[rdi+rcx*4]
-        jne near src_changed
-        inc ecx
-        cmp ecx,8
-        jb short src_same
+        call src_is
+        test eax,eax
+        jz near src_changed
         lea rdi,[rel src_says_whole]
         call api_print
         mov rdi,[rel clock_ticks]
@@ -2842,8 +3016,40 @@ src_name:
         dq 0
 src_logn:
         dq 0
+map_at:
+        dq 0
+map_end:
+        dq 0
+map_bad:
+        dq 0
+map_n:
+        dq 0
 src_want:
         dq 0, 0, 0, 0
+src_dots:
+        db 0
+map_name:
+        db 'diskmap', 0
+map_word:
+        db ' ', 0, 0, 0, 0, 0, 0, 0, 0, 0
+map_says:
+        db 'Map of the disk:', 0
+map_says_changed:
+        db ' CHANGED', 0
+map_says_whole:
+        db ' - whole, ', 0
+map_says_by:
+        db ' stretches by the signed map.', 10, 0
+map_says_bad:
+        db ' - the disk is NOT as the build left it.', 10, 0
+map_says_none:
+        db 'Map of the disk: this system has none (the object diskmap).', 10, 0
+map_log_whole:
+        db '[map] whole', 10, 0
+map_log_changed:
+        db '[map] CHANGED', 10, 0
+map_log_none:
+        db '[map] none', 10, 0
 src_says:
         db 'Source: ', 0
 src_name_texts:

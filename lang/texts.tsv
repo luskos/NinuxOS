@@ -1922,6 +1922,8 @@ f98ba109	kernel/suits/Words.kasm	1	yes	  the screen, the disks and the board, ta
 a7ca5684	kernel/suits/Words.kasm	1	yes	 (2: the disk is not writable here; 3, 4: no room).\n
 9c30d522	kernel/suits/Words.kasm	1	yes	 (6 and 8 are right). A tick is 64 adders, a bit each: 
 2e60797c	kernel/suits/Words.kasm	1	yes	 - THE ROW IS WRONG\n
+31f51ff5	kernel/suits/Words.kasm	1	yes	 - the disk is NOT as the build left it.\n
+b6506995	kernel/suits/Words.kasm	1	yes	 - whole, 
 bc3b04e1	kernel/suits/Words.kasm	1	yes	 = CDC-ECM
 b7240940	kernel/suits/Words.kasm	1	yes	 = CDC-NCM (the newer way: no driver here yet)
 76a7d7e0	kernel/suits/Words.kasm	1	yes	 = RNDIS
@@ -1939,6 +1941,7 @@ e838aafc	kernel/suits/Words.kasm	1	yes	 million cycles (
 db7392ec	kernel/suits/Words.kasm	1	yes	 million instructions\n
 ea2384af	kernel/suits/Words.kasm	1	yes	 million ticks a second\n
 4724b772	kernel/suits/Words.kasm	1	yes	 pictures of 320 x 200 dots in 5 seconds (
+14e531e3	kernel/suits/Words.kasm	1	yes	 stretches by the signed map.\n
 bf5c725a	kernel/suits/Words.kasm	1	yes	 the disk did not give all of it: NOT checked.\n
 1a190b18	kernel/suits/Words.kasm	1	yes	 this processor has none\n
 966ee9ed	kernel/suits/Words.kasm	1	yes	 times (watched, not acted on).\n
@@ -1966,6 +1969,8 @@ bf714ed2	kernel/suits/Words.kasm	1	yes	CHANGED\n
 112d7d88	kernel/suits/Words.kasm	1	yes	Floor -1, the cellar: 2 MB that stand in no table of pages; it has tables of its own and no door.\nFloor 0: 2 MB under it and 2 MB over it, in no table at all.\nFloor 1 and up: the kernel, its suits, the programs.\nThe lift goes up only: the cellar has looked at what it guards 
 9765d9fa	kernel/suits/Words.kasm	1	yes	Going down to the cellar in one second.\n
 03cfb227	kernel/suits/Words.kasm	1	yes	LOUD (while the floors are being made): a reach into floor 0 or the cellar gives the red screen, and its CR2\nlies between 
+5803de4c	kernel/suits/Words.kasm	1	yes	Map of the disk:
+1842360d	kernel/suits/Words.kasm	1	yes	Map of the disk: this system has none (the object diskmap).\n
 41418003	kernel/suits/Words.kasm	1	yes	NINUX-AUTOTEST-REPORT\n
 4039a023	kernel/suits/Words.kasm	1	yes	New kinds of elements, on rows of 1 MB:\n  fractions, c = a * b + a:   one at a time 
 4950f199	kernel/suits/Words.kasm	1	yes	Not yet: these kinds as elements of a circuit that is made into code; a matrix times a matrix.\n
@@ -1979,6 +1984,9 @@ f59a85c5	kernel/suits/Words.kasm	1	yes	Source:
 0400d599	kernel/suits/Words.kasm	1	yes	The floors are not made. `floors on` makes them (the cellar and floor 0: 6 MB at the top of the memory under 4 GB);\nthen start the desk and the programs, and `floors` says whether anything reached into them.\n
 2e35d852	kernel/suits/Words.kasm	1	yes	Turned on for this run, on the first core: WP, and UMIP if this processor has it.\n
 7adc0716	kernel/suits/Words.kasm	1	yes	Vatman on this machine - each way worked for one second, on one core.\nA circuit, the full adder of five gates (inputs 12, 10 and 0):\n
+a4847b0f	kernel/suits/Words.kasm	1	log	[map] CHANGED\n
+889e3431	kernel/suits/Words.kasm	1	log	[map] none\n
+ccf9f980	kernel/suits/Words.kasm	1	log	[map] whole\n
 f5f52931	kernel/suits/Words.kasm	1	yes	a word at a time 
 177fcfbf	kernel/suits/Words.kasm	1	yes	autotest: no memory.\n
 e1399c6c	kernel/suits/Words.kasm	1	yes	chips circuit

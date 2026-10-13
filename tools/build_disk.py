@@ -894,6 +894,41 @@ def seal(img, base, tables, seed, old_public, added):
             % (count + len(more), len(more), fresh, kept))
 
 
+MAP_STRETCHES = 4                       # how many stretches of the map carry a sum: boot, kernel, uefi, texts
+
+
+def disk_map(img, texts, version, uefi):
+    """the map of the disk, the DATA of the object `diskmap` (v3.1.98; the owner: "everything that takes room
+    has a sum, and at the start the Sentinel checks that every sum is right"): who has which stretch, a line a
+    stretch. A stretch the build leaves and nothing changes carries its SHA-256; the object is a system object,
+    so the Sentinel's signed list vouches for the map and the map for the stretches. The kernel reads it at
+    every start (kernel/suits/Words.kasm, map_check), by its columns: the name at 0, the first sector at 9,
+    the sectors at 20 (ten figures each), the sum at 31 (64 letters; dashes: a stretch that changes)."""
+    import source_container
+    texts_at = source_container.IMAGE_OFFSET // SECTOR
+    end = len(img) // SECTOR
+
+    def line(name, first, sectors, what, data=None):
+        s = hashlib.sha256(bytes(data)).hexdigest() if data is not None else '-' * 64
+        return '%-8s %010d %010d %s %s\n' % (name, first, sectors, s, what)
+
+    text = '# NXMAP1 - the map of the disk of NinuxOS v%s: who has which stretch. Sectors of 512 bytes, counted from the\n' % version
+    text += '# start of the system. A sum is the SHA-256 of the stretch as the build left it; dashes: the stretch changes.\n'
+    text += '# name   first      sectors    sum                                                              what it is\n'
+    text += line('boot', 0, 1, 'the boot sector and the table of partitions', img[:SECTOR])
+    text += line('kernel', 1, KERNEL_SECTORS, 'the kernel: its core and its extension', img[SECTOR:SECTOR + KERNEL_ROOM])
+    text += line('table', TABLE_AT // SECTOR, 8, 'the table of the cabinet, kept twice')
+    text += line('cabinet', TABLE_AT // SECTOR + 8, EFI_AT - TABLE_AT // SECTOR - 8, 'the objects of the cabinet: each by the lists of the Sentinel')
+    if uefi:
+        text += line('uefi', EFI_AT, end - EFI_AT, 'the start for UEFI machines (a FAT volume)', img[EFI_AT * SECTOR:])
+    text += line('free', end, 65536 - end, 'nothing yet')
+    text += line('pool', 65536, 32768, 'the silent backup of what is saved')
+    text += line('base', 98304, 32768, 'the place of the database: its list is kept twice')
+    text += line('texts', texts_at, len(texts) // SECTOR, 'the texts of the project, locked (the program Source reads them)', texts)
+    text += line('source', 2097152, 0, 'on a stick: the whole container, locked; checked by the sum in its own header')
+    return text.encode('latin-1')
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--out', default=os.path.join(ROOT, 'disk.img'))
@@ -1117,6 +1152,12 @@ def main():
     if min(key_at, hash_at, ext_at) < 0:
         sys.exit('build: kernel/Kernel.kasm no longer has build_public_key, ext_sha256 or the extension as they were')
     sealed = None
+    texts = b''                                 # v3.1.97: the texts of the project, locked, go into the image itself;
+    try:                                        # v3.1.98: made before the seal - the map of the disk carries their sum
+        import source_container
+        texts = open(source_container.pack(texts=True), 'rb').read()
+    except Exception as e:
+        print('build: the texts of the project were NOT put into the image (%s)' % e)
     if changed and not a.no_seal:
         seed = build_key()
         kernel = kernel[:key_at] + public_key(seed) + kernel[key_at + 32:]
@@ -1127,6 +1168,21 @@ def main():
     if new_hash != old_hash:
         kernel = kernel[:hash_at] + new_hash + kernel[hash_at + 32:]
     img[SECTOR:SECTOR + len(kernel)] = kernel
+    uefi = not a.plain_kernel and not a.old_boot
+    mapped = None
+    if changed and not a.no_seal:
+        # v3.1.98: the map of the disk. The UEFI start and the boot sector are made after the seal (the seal may
+        # move an object); what they will be is made here on a copy, and looked at again when they are there
+        tmp = bytearray(img)
+        if uefi:
+            uefi_volume(nasm, tmp, all_tables(tmp), [])
+        mapped = disk_map(tmp, texts, open(os.path.join(ROOT, 'VERSION')).read().strip(), uefi)
+        said, line = add_object(img, tables, make_object(mapped, ['type:text', 'name:diskmap', 'label:diskmap', 'kind:text',
+                                'data:the map of the disk: who has which stretch, and its sum', 'desktop:no', 'made:build_disk.py'], level=0),
+                                'diskmap', system_drawer(img, tables))
+        changed.append('the map of the disk, in the drawer system: ' + said)
+        added.append(line)
+        del tmp
     if changed and not a.no_seal:
         signed = sign_suits(img, tables, seed)
         sealed = '%d kernel suits signed; ' % signed + seal(img, base, tables, seed, old_public, added)
@@ -1142,11 +1198,11 @@ def main():
         uefi_volume(nasm, img, all_tables(img), note)
         for n in note:
             print('build:   ' + n)
-    try:                                    # v3.1.97 (the owner: "backed up in the build itself"): the texts of the
-        import source_container             # project, locked, lie in the image - 64 MB in, behind the database's place
-        img = source_container.into_image(img, open(source_container.pack(texts=True), 'rb').read())
-    except Exception as e:
-        print('build: the texts of the project were NOT put into the image (%s)' % e)
+    if mapped is not None and mapped != disk_map(img, texts, open(os.path.join(ROOT, 'VERSION')).read().strip(), uefi):
+        sys.exit('build: the boot sector or the UEFI start are not what the map of the disk says - not built')
+    if texts:                                   # v3.1.97 (the owner: "backed up in the build itself"): 64 MB in,
+        import source_container                 # behind the database's place
+        img = source_container.into_image(img, texts)
     with open(a.out, 'wb') as f:
         f.write(img)
     try:                                    # the whole source goes with every build

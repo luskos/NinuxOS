@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.1.97 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.1.98 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -796,6 +796,28 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.1.98** **The map of the disk: who has which stretch, each fixed stretch with its sum, checked at every start (the owner, 13 October 2026: "everything that takes room will have a checksum, and at loading the Sentinel checks that everything has the right sums").**
+**The object described (PARADIGM 8.2)** - `diskmap`: type text, kind text, in the drawer `system`, not shown on the
+desk; DATA one text, a line a stretch in fixed columns - the name (at 0), the first sector (at 9) and the sectors
+(at 20) as ten figures each, the SHA-256 (at 31, 64 letters; dashes for a stretch that changes), what it is. No
+sockets. It is made by `tools/build_disk.py` (`disk_map`) at every build and is a system object: the Sentinel's
+signed list vouches for the map, and the map for the stretches. `view diskmap` shows it. **The stretches**: `boot`
+0 (1 sector, sum), `kernel` 1 (480, sum), `table` 481 (8; the table of the cabinet, kept twice), `cabinet` 489 (the
+objects: each by the Sentinel's lists - the build's signed one and the machine's own), `uefi` 32768 (13368, sum),
+`free` up to 65536, `pool` 65536 (32768; the silent backup), `base` 98304 (32768; the database's place, its list
+kept twice), `texts` 131072 (22783 now, sum), `source` 2097152 (a stick's whole container: by the sum in its own
+header - it holds disk.img itself, so the image cannot carry its sum). **The check** (k_words entry 8, `map_check`,
+before the two containers): every line with a sum is read from the disk, summed with the kernel's `sha256_block`
+and set against the map; the start says `Map of the disk: boot kernel uefi texts - whole, 4 stretches by the signed
+map.` or names in red the stretch that is CHANGED. The UEFI start and the boot sector are made after the seal;
+the build makes them first on a copy for the map and stops if they came out otherwise. *Seen in QEMU*
+(q_v3_source2.txt): disk.img says whole; a copy with one byte changed in the UEFI start and one in the texts says
+`uefi CHANGED texts CHANGED - the disk is NOT as the build left it` and the texts' own line says CHANGED too.
+**Puffus** leaves sectors 65536 .. 131072 of the stick as they are (the silent backup and the database's place:
+since v3.1.97 the image reaches over them with nothing in it). **Not checked by a sum, and said so**: the stretches
+that change - the silent backup and the tables of the database (their list is kept twice; a sum for each table is
+the next step). **Not seen on the Y520.** An installed disk made by `install` / `update GO` of before has no texts
+and an older boot sector and UEFI start: there the map will say CHANGED until the whole disk is taken (next).
 - [ ] **v3.1.97** **The texts of the project lie in the build itself, and Source - on the desk - reads them as text (the owner, 13 October 2026: "I told you expressly that the files are to be there in text form, in a program, backed up in the build itself - those of the folder with the source; I see no program that can read them in text form").**
 *What was wrong in v3.1.96*: the source lay only in the container 1 GiB into a stick written by Puffus - not in the
 build; disk.img alone carried nothing, and the program that reads it was two menus deep. *Now*: at every build
@@ -2639,7 +2661,8 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.97):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.1.98):
+      74. *The map of the disk (v3.1.98)*: the start says `Map of the disk: boot kernel uefi texts - whole, 4 stretches by the signed map.` In the shell: `view diskmap` - the map itself.
       73. *The source in the build (v3.1.97)*: the start says two lines `Source: ...` (the texts in the build; the whole container of the stick). On the desk: **Source** (the padlock) - the line of build/key/archive.pass, Enter: the list of every text of the project; type a name, Enter: the file as text; Tab: its sum. Tab in the list: the whole container of the stick.
       72. *The source on the stick (v3.1.96)* - write the stick anew with Puffus. (a) The start: a line `Source: the locked container of this disk, N MB, is being checked ......... whole (N s).` - how many seconds? (b) Start menu > System programs > **Source**: type the line of build/key/archive.pass, Enter (some seconds); the list; type `New.kasm`, Enter; down / right; Tab - WHOLE. A wrong passphrase must show nothing. docs/TEST_NOW.md, the last part.
       71. Interfacer: name the page, add a Title, a Field (Tab: its name), a Button (Tab, Tab: what it does), a Text; Save; Show. Code: in Studio write the lines under `def ...():`; F2, the name, Enter; F5.

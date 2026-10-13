@@ -1,4 +1,4 @@
-% NinuxOS_Architecture.tex - the system and the files of the project, as of v3.1.97.
+% NinuxOS_Architecture.tex - the system and the files of the project, as of v3.1.98.
 % Written anew on 10 October 2026 from the running system and its disk image; the old
 % document was lost with the disk.   pdflatex NinuxOS_Architecture.tex  (twice, for the contents)
 \documentclass[11pt,a4paper]{article}
@@ -16,7 +16,7 @@
 \setlist{itemsep=2pt,topsep=4pt}
 
 \title{NinuxOS\\[4pt]\large Architecture of the system and of the project\\[2pt]
-\normalsize project version 3.1.97 \quad (the system on the disk: the v2.9.59 kernel)}
+\normalsize project version 3.1.98 \quad (the system on the disk: the v2.9.59 kernel)}
 \author{}
 \date{10 October 2026}
 
@@ -740,6 +740,16 @@ kernel keeps the two places in \texttt{source\_places} (the sector each begins a
 \texttt{source\_read} takes a sector of the texts as it is and a sector of the whole container with
 \texttt{0x40000000} added. The start checks both. Source opens the texts first; Tab goes to the whole container.
 \texttt{check}, \texttt{list} and \texttt{unpack} of the tool read the texts out of an image with \texttt{--texts}.
+
+\paragraph{The map of the disk (v3.1.98).} The object \texttt{diskmap} (a text, in the drawer \texttt{system},
+made by \texttt{disk\_map} of \file{tools/build\_disk.py}) says who has which stretch of the disk, a line a
+stretch in fixed columns: the name at 0, the first sector at 9 and the sectors at 20 (ten figures each, counted
+from the start of the system), the SHA-256 at 31 (64 letters, or dashes for a stretch that changes), then what it
+is. The stretches: \texttt{boot} 0, \texttt{kernel} 1, \texttt{table} 481, \texttt{cabinet} 489,
+\texttt{uefi} 32768, \texttt{free}, \texttt{pool} 65536, \texttt{base} 98304, \texttt{texts} 131072,
+\texttt{source} 2097152. It is a system object, so the Sentinel's signed list vouches for it. At every start
+\texttt{map\_check} (entry 8 of \texttt{k\_words}) reads every stretch that carries a sum, sums it and says
+\emph{whole} or which stretch is \emph{CHANGED}.
 
 \subsection{The test scripts of QEMU (\texttt{q\_*.txt})}
 

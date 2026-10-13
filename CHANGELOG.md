@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.1.98** (13 October 2026)
+  - The map of the disk: the system object `diskmap` (who has which stretch; SHA-256 of boot, kernel, UEFI start, texts), checked at every start by k_words entry 8; Puffus leaves the stick's backup pool and database place untouched.
 - **v3.1.97** (13 October 2026)
   - The texts of the project (556 files, 11 MB) locked inside disk.img itself, 64 MB in; Source stands on the desk and opens them as text (Tab: the whole container of the stick); the start checks both.
 - **v3.1.96** (13 October 2026)

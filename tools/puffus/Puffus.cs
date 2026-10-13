@@ -77,6 +77,10 @@ class PuffusForm : Form
     const int SECTOR = 512;
     const int CHUNK = 1 << 20;
     const long SOURCE_AT = 1L << 30;            // the source container: 1 GiB from the start of the stick
+    // v3.1.97: disk.img reaches past 64 MB now (the texts of the project lie there). Between sector 65536 and
+    // sector 131072 the image holds nothing, and the stick holds the silent backup and the database's place:
+    // they are left as they are on the stick, as they were when the image was shorter than that.
+    const long KEPT_FROM = 65536L * 512, KEPT_TO = 131072L * 512;
 
     readonly string root = Application.StartupPath;
     readonly ComboBox disks = new ComboBox();
@@ -290,6 +294,11 @@ class PuffusForm : Form
                 {
                     for (int o = 0; o < data.Length; o += CHUNK)
                     {
+                        if (o >= KEPT_FROM && (long)o + CHUNK <= KEPT_TO && o + CHUNK <= data.Length)
+                        {
+                            f.Seek(CHUNK, SeekOrigin.Current);
+                            continue;
+                        }
                         f.Write(data, o, Math.Min(CHUNK, data.Length - o));
                         worker.ReportProgress((int)(o * 50L / data.Length));
                     }
@@ -315,6 +324,7 @@ class PuffusForm : Form
                         if (n <= 0) throw new Exception("the stick stopped answering while it was read back.");
                         got += n;
                     }
+                    if (o >= KEPT_FROM && (long)o + CHUNK <= KEPT_TO && o + CHUNK <= data.Length) continue;
                     for (int i = 0; i < want; i++)
                         if (back[i] != data[o + i])
                             throw new Exception(string.Format("the stick does not hold what was written (sector {0}) - try another stick.", (o + i) / SECTOR));
