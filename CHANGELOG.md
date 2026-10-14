@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.2.10** (13 October 2026)
+  - Interfacer's Show opens the page in Pages; Pages takes keep() as keeping the fields. Not run in QEMU.
 - **v3.2.09** (13 October 2026)
   - Pages draws every button and field as the element object of the system's theme (or the one a page names with src); falls back to CSS. Not run in QEMU.
 - **v3.2.08** (13 October 2026)

@@ -13,7 +13,7 @@
 # The second row:
 #   Save    writes the page (HTML + CSS + a PyTon script); its design lies inside it, in lines "#i ..."
 #   Load    brings the page back to go on working (also a design `NAME_i` the first Interfacer saved)
-#   Show    saves, and NET shows the page - try it
+#   Show    saves, and Pages shows the page - try it (v3.2.10; NET still shows it too: open_with net show)
 #   Code    saves, and Studio opens the page - write what the functions do
 # What Save writes into the script, so that it need not be written by hand: for every tick, switch and slider
 # the few lines that make it work; for every function a part names, an empty `def NAME():` to be filled in. What
@@ -677,7 +677,8 @@ def _press(mx, my):
             elif _save() == 1:
                 ok = 1
             if ok == 1 and a == 3:
-                open_with("net", "show", page)
+                save_text("pages_open", page)       # v3.2.10: shown by Pages - a socket answers with one click (T123)
+                spawn("pages")
             elif ok == 1:
                 open_with("studio", "edit", page)
         return 0

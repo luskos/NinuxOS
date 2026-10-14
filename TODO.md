@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.2.09 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.2.10 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -925,6 +925,11 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.2.10** **T123, step 3: Interfacer's pages shown by Pages.** NOT RUN IN QEMU. Interfacer's Show now saves the page and has Pages
+show it (`pages_open` + spawn) - a button whose DOES is `object.socket` answers there with one click; NET still shows
+the same page when asked (open_with net show). The fields Interfacer writes with `onenter="keep()"` (the script NET
+needs) are taken by Pages as what it does anyway: every field kept as PAGE_FIELD. **Next**: T122 - the libraries as
+objects with sockets (PARADIGM 6.3); then the Relay.
 - [ ] **v3.2.09** **T123, step 2: Pages draws buttons and fields as the element objects of the system's theme.** NOT RUN IN QEMU (checked
 under Python). The owner's rule of 13 October - a system theme is followed everywhere by itself - and PARADIGM 5.2/5.5:
 in Pages every `<button>` is drawn as the theme's element `PREFIX_button` (gl_button in glass) and every `<input>` as
@@ -3045,7 +3050,9 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.09):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.10):
+      86. *Interfacer > Pages (v3.2.10)*: make a page in Interfacer with a field and a button whose DOES is e.g. base.ask, Save,
+Show: Pages shows it; type, press the button: the answer comes at once.
       85. *Pages with the theme (v3.2.09)*: Base > P - the buttons and fields of the page are the glass elements of the theme.
 Change the look in Settings and open the page again: they follow it.
       84. *Pages (v3.2.08, not run anywhere yet)*: open Base with a table, press **P**: Pages shows the page of Base. Type a table's

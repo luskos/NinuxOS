@@ -747,6 +747,13 @@ def _act(what):
     what = what.strip()
     if what == "":
         return 0
+    if what == "keep()":                # (Interfacer's pages keep their fields with a script for NET; Pages keeps them itself)
+        for f in _fields(ROOT[0], []):
+            ident = f["a"].get("id", "")
+            if ident != "":
+                save_text(PAGE[0] + "_" + ident, f["value"])
+        said = "kept"
+        return 1
     if what.endswith("()"):
         said = "a function of a page script (" + what + ") - Pages runs no scripts: name a socket, object.socket"
         return 0
