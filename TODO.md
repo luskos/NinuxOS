@@ -525,6 +525,25 @@ the formats and the rest we shall think of later." So these three stand before t
   the tone; then root, reciprocal root, dot, cross, matrix x points, smooth least, a step along a ray, mix.]
   (And to T117: a pager on the disk gives MORE memory, never faster - a disk is 10-400 times slower and 1000 times later.)
 
+- [ ] **T129. The drawers for the system only; everything of the user in the database of Base (the owner, 14 October 2026;
+  to talk through).** "The drawers stay for the operating system ... the database of Base for everything of the user and
+  for program objects that do not come with Ninux - so the drawers can be locked, and the other is fast, at hand, can be
+  used for anything the user needs, without the limits we have now." [Claude: the 63 places a table is what bit us three
+  times in v3.2.04 - v3.2.06 (Source pushed off the desk, the drawer system full). To decide: how a program in the
+  database is started and found by its name (the kernel finds objects in the cabinet), how the Sentinel judges what
+  lies there, how its sums are kept (base_check does it for the tables already), what the desk shows of it.]
+- [ ] **T130. Auth at the level of the system (the owner, 14 October 2026; to talk through).** "A right click on a
+  functional object, a menu Auth: login / password / API keys / a serial key - entered ONCE and locked, never again; the
+  desk version authenticates with a password, a phone with biometrics, a PIN, a face ... at the level of the system:
+  one password or your own biometrics; the program has its Auth loaded and locked, in case someone asks it of the
+  program itself; then at the server it presents itself - you do not have to remember." [Claude: the system's one key
+  (the Administrator's, as Source already uses) unlocks a locked store of each object's secrets; a program asks the
+  system for its own secret by its socket and never sees the others' (the relay rule); the right-click menu is the
+  desk's (Desk2) - the system sockets of an object (VIEW, HIDE, LOCK ...) get AUTH beside them. Joins T110
+  (Authenticator) and T109 (biometrics).]
+- **Decided by the owner (14 October 2026)**: the small games (Sudoku, Solitaire, Chess ...) and full-screen 3D programs
+  belong to META, not to NET (NET is instead of a browser) - they are NOT made into NET pages under T122.
+
 ### A. The desk
 
 - [x] **T01. Stripes and tears when the desk is split in 4 or in 9** - as if lines of a refresh. [Mended in v3.0.93; the owner: "works, no stripes any more".]
@@ -915,8 +934,8 @@ or by the cabinet (2) and shows what came back - the proof that another program 
 (test/qemu/q_v3_basetry.txt): Base open with a table `people`; Basetry 1 -> by the relay: Ivan | 9, Maria | 34,
 SELECT 2; 2 -> by the cabinet: the same; Base: answered another program (1), (2). *Not on the Y520.* With v3.2.06 the
 object base now has its page (sockets tables, show, ask) and is the engine (the relay, the cabinet) - one object for
-the database. **Next for T122**: the five small programs (Sudoku, Auth, Solitaire, Chess, QR) - their interfaces as pages
-of element objects, their state in objects; then the libraries as objects with sockets (PARADIGM 6.3).
+the database. **Next for T122**: the libraries as objects with sockets (PARADIGM 6.3). (The small games are META's, not NET
+pages - the owner, 14 October 2026.)
 - [ ] **v3.2.06** **T122, step 1: Base whole as a page - the page an object of its own, its buttons three sockets of the object base.**
 *The object, described first (PARADIGM 8.2)*: `basepage` - type page, pages/Basepage.asmo: HTML + CSS + a PyTon script;
 a field `t` (a table's name) and a field `q` (a line of SQL), each kept on Enter as a text object (`basepage_t`,
