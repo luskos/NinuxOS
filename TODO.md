@@ -44,6 +44,12 @@ build/work/Basepage.asmo`) - the page of Base an object of its own (pages/Basepa
 `ask` writing only into its element `out`. Then: the answer read without three clicks (T123's `call`); Based folded into
 Base; the five small programs; the libraries as objects.
 
+**Owner's note (14 Oct, after v3.2.12)**: **Alt + \*** (the display off and on, v3.0.11) does not turn the screen off
+on the Y520 - to be tested again (test/qemu/q_v3_... shows it works under QEMU; a real machine is different). **Coming
+from the owner**: files for transducing speech - a method to archive and a method to record from the microphone. The
+mic recording is tested: terrible quality, but the file is tiny - a "deducer" (reconstructor) is to be written for it,
+made specially for human speech, to clean it up. Wait for the files, then make the task.
+
 **T122, the libraries as objects (v3.2.11 - 12)**: both ways the owner asked for ("make both, why not have options")
 are written: way 1 - an object that serves (pyton/serve.py, Notifier); way 2 - a library as an object of compiled code
 (py2asm --library, pyton/libload.inc: copied into the program, linked to its runtime by name, called directly; Wordkit +
