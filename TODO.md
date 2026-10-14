@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.2.22 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.2.23 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -168,6 +168,32 @@ Npad's reader - T102 MarsCraft - T103 printer - T111 NVision - T112 Fast - T115 
   from one thread of symbols - construct, deconstruct, autoconstruct, autoseed; the kernel seeded back into its DNA at
   every shutdown; a function constructed only when it is called, so the kernel never lies whole anywhere to be copied
   or scraped out; updates and patches as a strain of DNA, not packages. To talk through before anything is written.
+  **The owner's answers (14 Oct)**: the demo is https://github.com/luskos/vDNA/tree/main/vDNA; both first steps (the
+  strain for updates and the constructor before the kernel) - "if both are options, both"; the thread signed with the
+  build's key (updates come for every machine; one per machine is a hard complication).
+- [ ] **T137. deskoff: the console as a mode of its own that runs scripts and keeps them running.** The owner (14 Oct):
+  "the aim of the console, as I see it: Python packages ported - say I want to run a trading bot, as you saw in our
+  talks - load the packages it needs through Python; and if the device is not switched off, the console works in a
+  deskoff mode - a console mode that always runs with the start if set so: after a restart it starts straight away
+  with given values from a bat-like file, or a context function puts it there, so it starts by itself. It runs as
+  Python scripts run, but no changing paths all the time and writing different things for different Pythons
+  (python3 -m script, python -m script, python script.py) - none of that. To see the application and load it full
+  screen, you go into deskoff, where the whole desktop is in fact a cmd - not in the kernel, of course: high up, like
+  the desktop, but a kind of background mode one may keep. That is exactly what I need: to start a bot on a mobile
+  device that is always with me and always runs in the background, does not complain, and I know that when I
+  restart it the script starts by itself at once. And so we can add the traditional `import`." [Pieces there: the
+  shell; programs started by name; PyTon's `from X import` (only the libraries of pyton/ - a Python package is not
+  PyTon: T54-like porting); the start already runs the desk by itself (T15) - deskoff would be the same seat for a
+  console program with an autostart list; T125 for the telephone.]
+- [ ] **T138. Auth in the ASMO object itself (with T130).** The owner (14 Oct): "a new version of ASMO objects that
+  holds Auth: an application that needs, say, an API authentication with a name and a password - it is entered once,
+  and it authenticates itself wherever it must, with what it must, because Auth are special extra data that are
+  asked for, written once, you have them always, asked automatically; and a field for a serial key you fill in, and
+  so you are legitimate to any server. And a serial key of a paid application from one machine cannot work on
+  another machine, because they can be a pair, and the server checks whether the application is registered with
+  that key on that particular machine." [The machine has its own identity and key already (`whoami`, ed25519 made at
+  the first start): a serial bound to it = the server signs (serial, machine's public key); the object keeps it in an
+  Auth part only the system opens.]
 
 ## What the system is for - read this first
 
@@ -1055,6 +1081,17 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.2.23** **A dropdown for every program (pyton/look.py); Npad's age is one; Readme opens from Desk2.** The owner (14 Oct): "a
+dropdown menu is missing - in Npad the rating of the file is a button that changes; that is not serious where it can be
+a dropdown or a slider"; "Readme does not open on Desk2". **look.py**: `look_dropdown(L, x, y, w, label, opened)` - a
+box of the theme with the chosen value and an arrow (down, up while open) - and `look_list(L, x, y, w, items, chosen)`
+- the open list under it, the chosen one lit; a program keeps what lay under the list and finds the row clicked.
+**Npad**: the age (0, 7, 12, 16, 18) is such a dropdown. **Readme** is an object of v2.9 (kind text: a 48 x 48 picture,
+then the text); its own `open` did nothing under Desk2. Now Desk2 hands a `kind: text` object to Npad (the text
+`npad_open`, as Pages has `pages_open`), and Npad reads a DATA that is no text of the system a byte at a time, the
+picture in front skipped. Seen in QEMU (q_v3_readme_dropdown.txt): Readme opened (628 letters); the list of ages
+opened; 12 chosen. Written down: T137 deskoff (the console as a mode that starts scripts by itself and keeps them
+running), T138 Auth inside the ASMO object (with T130), the owner's answers on vDNA (T136).
 - [ ] **v3.2.22** **T135, the first cause found: every program carried the system's version, so every update rewrote them all.** The
 owner (14 Oct): "the update seems to update many things that have nothing to do with what we improved". py2asm wrote
 `made: py2asm (vX.Y.ZZ)` into the META of every object it made - Chess of v3.2.19 and of v3.2.20 differed in those 2
@@ -3308,7 +3345,9 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.22):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.23):
+      99. *Readme and the dropdown (v3.2.23)*: a click on Readme on the desk - Npad shows it. In Npad the age at the right is a
+dropdown: a click opens the list, a click chooses.
       98. Nothing to see; after the next `update` fewer objects are written - only the ones that changed.
       97. *The curtain (v3.2.21)*: at the middle of the top edge a thin grip - the mouse on it lights it; a click slides the
 curtain down; the time and the date there go on while it is down.

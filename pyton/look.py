@@ -125,6 +125,43 @@ def look_renew(LK):
     return 0
 
 
+def look_dropdown(L, x, y, w, label, opened):
+    # v3.2.23: a dropdown, closed: a box of the theme with the chosen value and an arrow (26 tall). The owner (14 Oct):
+    # "a dropdown is missing - a button that changes when pressed is not serious where a dropdown or a slider can be"
+    c = L["c"]
+    edge = c["line"]
+    if opened:
+        edge = c["accent"]
+    fill_round(x, y, w, 26, edge, 8)
+    fill_round(x + 1, y + 1, w - 2, 24, c["panel_hi"], 7)
+    text(x + 8, y + 5, label[0:(w - 30) // 8], c["text"])
+    ax = x + w - 18                     # the arrow: down while closed, up while open
+    i = 0
+    while i < 5:
+        if opened:
+            fill(ax + 4 - i, y + 10 + i, 1 + 2 * i, 1, c["text_dim"])
+        else:
+            fill(ax + i, y + 10 + i, 9 - 2 * i, 1, c["text_dim"])
+        i = i + 1
+    return 26
+
+
+def look_list(L, x, y, w, items, chosen):
+    # the open list under a dropdown: a row (22 tall) an item, the chosen one lit; -> its height. A program keeps what
+    # lay under it (rect_save) and finds the row clicked as (mouse y - y - 2) // 22
+    c = L["c"]
+    h = len(items) * 22 + 4
+    fill_round(x, y, w, h, c["line"], 8)
+    fill_round(x + 1, y + 1, w - 2, h - 2, c["panel"], 7)
+    i = 0
+    while i < len(items):
+        if i == chosen:
+            fill_round(x + 3, y + 2 + i * 22, w - 6, 22, c["accent"], 6)
+        text(x + 8, y + 5 + i * 22, items[i][0:(w - 16) // 8], c["text"])
+        i = i + 1
+    return h
+
+
 def look_colour(L, role):
     if role in L["c"]:
         return L["c"][role]

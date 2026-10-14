@@ -34,7 +34,7 @@
 # Ctrl+C / Ctrl+X take just that, typing or Ctrl+V replaces it, Backspace /
 # Delete remove it.
 
-from look import look_load, look_changed, look_colour, look_element, look_size, look_slider, look_frame, look_fit, look_c, look_renew
+from look import look_load, look_changed, look_colour, look_element, look_size, look_slider, look_frame, look_fit, look_c, look_renew, look_dropdown, look_list
 META = {"type": "icon", "label": "Npad", "kind": "app", "icon": "icon_notepad"}
 
 LK = []         # the look of the system, as it was last read (pyton/look.py): no colour here is this program's own
@@ -64,6 +64,8 @@ NM = []
 CL = []
 RATES = [0, 7, 12, 16, 18]
 rate_i = 0
+rate_open = 0   # v3.2.23: the age is a dropdown - 1 while its list is open
+rate_keep = 0   # what lay under the list (rect_save)
 cur = 0
 sel = -1
 top = 0
@@ -118,13 +120,13 @@ def _bar():
     mark = ""
     if changed == 1:
         mark = "changed"
-    fill(WX + 466, WY + 43, 84, 18, _c("panel"))
+    fill(WX + 466, WY + 43, 70, 18, _c("panel"))
     text(WX + 470, WY + 43, mark, _c("warn"))
     # v2.9.49: for what age the text is (a click goes to the next one) - it is
     # stamped on the object when it is saved, and the machine's `level` decides
     # who may open it
-    fill_round(WX + WW - 86, WY + 38, 72, 26, 0x2A2A3C, 8)
-    text(WX + WW - 78, WY + 43, "age " + str(RATES[rate_i]), _c("text"))
+    _c("text")
+    look_dropdown(LK[0], WX + WW - 100, WY + 38, 86, "age " + str(RATES[rate_i]), rate_open == 1)    # v3.2.23
 
 
 def _layout():
@@ -237,6 +239,28 @@ def _save():
     return r
 
 
+def _raw_text(name, raw):
+    # the DATA of an object of v2.9 read a byte at a time; a picture in front of the text (its icon: width, height,
+    # then 4 bytes a dot) is skipped; the text ends at the first 0
+    base = data_take(name)
+    if base == 0:
+        return ""
+    at = 0
+    w = peek(base) + peek(base + 1) * 256
+    h = peek(base + 4) + peek(base + 5) * 256
+    if peek(base + 2) == 0 and peek(base + 3) == 0 and peek(base + 6) == 0 and peek(base + 7) == 0:
+        if w > 0 and h > 0 and w <= 256 and h <= 256 and 8 + w * h * 4 < raw:
+            at = 8 + w * h * 4
+    out = []
+    while at < raw:
+        c = peek(base + at)
+        if c == 0:
+            break
+        out.append(chr(c))
+        at = at + 1
+    return "".join(out)
+
+
 def _open():
     global cur, top, changed, warned
     if len(NM) == 0:
@@ -247,6 +271,10 @@ def _open():
     if n == 0:
         _status("No text called '" + _name() + "'.")
         return 0
+    raw = data_len(_name())
+    if raw > n + 16:                    # v3.2.23: DATA that is no text of the system - an object of v2.9 (Readme)
+        s = _raw_text(_name(), raw)
+        n = len(s)
     _clear()
     i = 0
     while i < n and i < MAXN:
@@ -464,7 +492,17 @@ def _namekey(k):
 
 
 def _click(mx, my):
-    global focus, cur, changed, warned, top, sel, rate_i
+    global focus, cur, changed, warned, top, sel, rate_i, rate_open, rate_keep
+    if rate_open == 1:                  # v3.2.23: the list of ages is open - a click on one chooses it, elsewhere closes
+        row = (my - (WY + 66) - 2) // 22
+        cursor_hide()
+        rect_restore(rate_keep)
+        rate_open = 0
+        if mx >= WX + WW - 100 and mx < WX + WW - 14 and my >= WY + 66 and row >= 0 and row < len(RATES):
+            rate_i = row
+            _status("Saved from now on as: for age " + str(RATES[rate_i]) + " and up (0 = everybody).")
+        _bar()
+        return 0
     if my >= WY + 38 and my < WY + 64:
         if mx >= WX + 12 and mx < WX + 72:
             _clear()
@@ -485,12 +523,15 @@ def _click(mx, my):
             _text()
         elif mx >= WX + 398 and mx < WX + 458:
             _read()
-        elif mx >= WX + WW - 86:
-            rate_i = rate_i + 1
-            if rate_i > 4:
-                rate_i = 0
+        elif mx >= WX + WW - 100:       # v3.2.23: the ages as a list under the dropdown
+            cursor_hide()
+            rate_keep = rect_save(WX + WW - 100, WY + 66, 86, len(RATES) * 22 + 4)
+            rate_open = 1
             _bar()
-            _status("Saved from now on as: for age " + str(RATES[rate_i]) + " and up (0 = everybody).")
+            items = []
+            for r in RATES:
+                items.append("age " + str(r))
+            look_list(LK[0], WX + WW - 100, WY + 66, 86, items, rate_i)
         return 0
     if mx >= TX0 and my >= TY0 and my < TY0 + R * LH:
         focus = 0
@@ -818,7 +859,17 @@ def open(sw, sh):
         NM.append(111)
         NM.append(116)
         NM.append(101)
+    if meta_of("npad_open", "type") != "":         # v3.2.23: a text the desk asked to be opened (Readme ...)
+        want = load_text("npad_open").strip()
+        save_text("npad_open", "")
+        if len(want) > 0:
+            while len(NM) > 0:
+                NM.pop()
+            for ch in want:
+                NM.append(ord(ch))
     _frame()
+    if len(NM) > 0 and meta_of(_name(), "type") != "" and _name() != "note":
+        _open()
     asked = window_w()                  # a program that asks how big its window is can be pulled by its corner
     old_b = 0
     running = 1

@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.2.23** (14 October 2026)
+  - A dropdown in look.py (look_dropdown, look_list); Npad's age is a dropdown; Readme opens in Npad from Desk2. T137, T138 written down.
 - **v3.2.22** (14 October 2026)
   - py2asm writes the compiler's fingerprint, not the system's version, into every object: programs no longer change with every version (T135).
 - **v3.2.21** (14 October 2026)

@@ -906,6 +906,11 @@ def _open(n, itself):
             if spawn(name) < 0:
                 _say("'" + name + "' could not be started.")
             return 0
+        if kind == "text":                      # v3.2.23: a text (Readme) is read in Npad - its own open of v2.9 did nothing
+            save_text("npad_open", name)
+            if spawn("npad") < 0:
+                _say("Npad is not in the cabinet: the text cannot be shown.")
+            return 0
         cursor_hide()
         ob_call(name, "open", sw, sh)           # it takes the whole screen until it is closed
     _collect()
