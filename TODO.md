@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.2.23 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.2.24 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -171,6 +171,15 @@ Npad's reader - T102 MarsCraft - T103 printer - T111 NVision - T112 Fast - T115 
   **The owner's answers (14 Oct)**: the demo is https://github.com/luskos/vDNA/tree/main/vDNA; both first steps (the
   strain for updates and the constructor before the kernel) - "if both are options, both"; the thread signed with the
   build's key (updates come for every machine; one per machine is a hard complication).
+  **v3.2.24, step 1 in Python (tools/vdna.py)**: deconstruct (an object or the kernel -> a gene: a list of pieces
+  cut by their content), the bakery (every piece once), strain (OLD.img -> NEW.img: only the genes whose hash
+  changed and the pieces OLD does not have, signed with the build's key), construct (the signature checked, every
+  gene grown and its SHA-256 checked, written in the place of its object). Proved: the cabinet of v3.2.23 is 162 genes,
+  7.3 MB; the bakery 6.1 MB, packed 2.78 MB (38 %). The strain v3.2.22 -> v3.2.23 is 134 KB of text (the image: 79 MB)
+  and holds exactly what changed - the kernel (its version text), desk2, npad, diskmap, the Sentinel's list; OLD +
+  the strain = every object and the kernel of NEW byte for byte; a strain changed by one letter is refused.
+  **Next, step 1 in NinuxOS**: `update` takes a strain (read how k_tools' update writes an object; the signature
+  checked with the kernel's own ed25519 - the Sentinel's - not in PyTon, whose numbers are 63 bits).
 - [ ] **T137. deskoff: the console as a mode of its own that runs scripts and keeps them running.** The owner (14 Oct):
   "the aim of the console, as I see it: Python packages ported - say I want to run a trading bot, as you saw in our
   talks - load the packages it needs through Python; and if the device is not switched off, the console works in a
@@ -193,7 +202,26 @@ Npad's reader - T102 MarsCraft - T103 printer - T111 NVision - T112 Fast - T115 
   another machine, because they can be a pair, and the server checks whether the application is registered with
   that key on that particular machine." [The machine has its own identity and key already (`whoami`, ed25519 made at
   the first start): a serial bound to it = the server signs (serial, machine's public key); the object keeps it in an
-  Auth part only the system opens.]
+  Auth part only the system opens.] **The owner, later (14 Oct)**: "not only a serial key and the machine - API keys
+  too, instead of a system registry: they stay in the program under Auth, instead of making you type passwords and
+  type them again; once Auth is entered right, it can be locked - or even not: it is not in your interest to change
+  it - but it can be changed, say after the administrator's password is asked: they are sensitive data and someone
+  could use them."
+- **T137, the owner (14 Oct)**: "when we speak of packages here, we mean portware - the same functions, but running
+  under our system, perhaps a little different in their nature."
+- [ ] **T139. The bakery: what repeats in the objects kept once (with T136).** The owner (14 Oct): "perhaps we need a
+  system object: much of the templates that are ASMO may repeat as configurations on the disk - the same text, the same
+  substance at the same places in the file; a sys bakery could watch for that and, if they repeat, reference them
+  somewhere - the template object made a skeleton; parts of an object in memory may be repetition after repetition,
+  filled in dynamically so as not to fill the disk for nothing - the dough of the file, with the same signature on
+  the disk and in memory, referenced by a template loaded once in memory and on the disk and copied where it is
+  needed at the start. Check this!" **Checked (build/work/bakery_measure.py, the cabinet of v3.2.23)**: 161 objects,
+  7.08 MB; cut into pieces by their content (so the same bytes give the same piece wherever they lie), 1.2 MB occur
+  more than once: 258 KB of it zeros (padding), 940 KB real bytes - above all the runtime and prelude every PyTon
+  program carries (about 33 KB each: Libtry is 40 KB, its own code a few) and the 13 planned programs made from one
+  template. Kept once, the cabinet is 17 % smaller; in memory each running program carries its own copy of the
+  runtime too. **The form**: a vDNA gene is a list of pieces by their hash; the pieces lie once, in the bakery; a
+  strain carries only the pieces the machine does not have yet.
 
 ## What the system is for - read this first
 
@@ -1081,6 +1109,19 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.2.24** **vDNA, step 1 (T136, T139): objects as genes, the bakery, the update as a signed strain - in Python, proved.** The owner
+(14 Oct): "go on with vDNA - you understood it exactly"; and the bakery: "the same text, the same substance at the same
+places in many objects - kept once and referenced; check this!". tools/vdna.py, after the owner's demo (a chain is a JSON
+gene in a string; a constructor grows the thing): **deconstruct** - an object (or the kernel's region) into a gene: its
+name, its SHA-256 and the list of its pieces, cut by their content so the same bytes give the same piece wherever they
+lie; **the bakery** - every piece once; **strain** - the genes whose hash changed between two images, the pieces the old
+one lacks (packed, base64), signed with the build's key - the key the Sentinel already trusts; **construct** - the
+signature checked, every gene grown from the pieces and its SHA-256 checked, written in the place of its object, nothing
+else touched. **Measured**: the cabinet of v3.2.23 - 162 genes, 7.3 MB; the bakery 6.1 MB (16 % repeats - the runtime
+every PyTon program carries, the 13 planned programs from one template), packed 2.78 MB. **Proved**: the strain v3.2.22
+-> v3.2.23 is 134 KB of text (the image 79 MB) and holds exactly what changed: the kernel (its version text), desk2,
+npad, diskmap and the Sentinel's list; the old image + the strain = every object and the kernel of the new one byte for
+byte; a strain changed by one letter is refused. Next: `update` in NinuxOS takes a strain.
 - [ ] **v3.2.23** **A dropdown for every program (pyton/look.py); Npad's age is one; Readme opens from Desk2.** The owner (14 Oct): "a
 dropdown menu is missing - in Npad the rating of the file is a button that changes; that is not serious where it can be
 a dropdown or a slider"; "Readme does not open on Desk2". **look.py**: `look_dropdown(L, x, y, w, label, opened)` - a
@@ -3345,7 +3386,8 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.23):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.24):
+      100. Nothing in the system yet: `python tools/vdna.py prove OLD.img NEW.img` on the PC.
       99. *Readme and the dropdown (v3.2.23)*: a click on Readme on the desk - Npad shows it. In Npad the age at the right is a
 dropdown: a click opens the list, a click chooses.
       98. Nothing to see; after the next `update` fewer objects are written - only the ones that changed.
