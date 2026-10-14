@@ -223,10 +223,7 @@ def text_bytes(text):
 
 
 def bytes_text(data):
-    s = ""
-    for b in data:
-        s = s + chr(b)
-    return s
+    return "".join([chr(b) for b in data])          # (v3.2.19: in linear time - s = s + chr(b) was square)
 
 
 def _pk_num(d, at, n):

@@ -142,17 +142,7 @@ def _tb_cell(v):
     if v is False:
         return "n"
     if isinstance(v, str):
-        s = "s"
-        for ch in v:
-            if ch == "\\":
-                s = s + "\\\\"
-            elif ch == "\t":
-                s = s + "\\t"
-            elif ch == "\n":
-                s = s + "\\n"
-            else:
-                s = s + ch
-        return s
+        return "s" + v.replace("\\", "\\\\").replace("\t", "\\t").replace("\n", "\\n")
     if isinstance(v, float):
         return "f" + str(v)
     return "i" + str(v)
@@ -174,7 +164,9 @@ def _tb_value(s, line):
     if kind == "f":
         return float(rest)
     if kind == "s":
-        out = ""
+        if rest.find("\\") < 0:
+            return rest
+        out = []
         i = 0
         while i < len(rest):
             ch = rest[i]
@@ -182,50 +174,27 @@ def _tb_value(s, line):
                 i = i + 1
                 nxt = rest[i]
                 if nxt == "t":
-                    out = out + "\t"
+                    out.append("\t")
                 elif nxt == "n":
-                    out = out + "\n"
+                    out.append("\n")
                 else:
-                    out = out + nxt
+                    out.append(nxt)
             else:
-                out = out + ch
+                out.append(ch)
             i = i + 1
-        return out
+        return "".join(out)
     raise ValueError("a value of no known kind in line " + str(line))
 
 
 def _tb_split(s, sep):
-    out = []
-    part = ""
-    for ch in s:
-        if ch == sep:
-            out.append(part)
-            part = ""
-        else:
-            part = part + ch
-    out.append(part)
-    return out
+    return s.split(sep)
 
 
 def _tb_hide(s, back):
     # a text made one word for the table's first line (a space and a colon stand as two letters never typed), and back
-    out = ""
-    for ch in s:
-        c = ord(ch)
-        if back:
-            if c == 1:
-                out = out + " "
-            elif c == 2:
-                out = out + ":"
-            else:
-                out = out + ch
-        elif c == 32 or c == 9:
-            out = out + chr(1)
-        elif c == 58:
-            out = out + chr(2)
-        else:
-            out = out + ch
-    return out
+    if back:
+        return s.replace(chr(1), " ").replace(chr(2), ":")
+    return s.replace(" ", chr(1)).replace(chr(9), chr(1)).replace(":", chr(2))
 
 
 def table_text(t):
@@ -267,16 +236,10 @@ def table_text(t):
             s = s + ":" + kind
             if must:
                 s = s + "!"             # a column that may not be empty
-    s = s + "\n"
+    lines = [s]
     for r in t["rows"]:
-        first = True
-        for c in t["columns"]:
-            if not first:
-                s = s + "\t"
-            first = False
-            s = s + _tb_cell(r[c])
-        s = s + "\n"
-    return s
+        lines.append("\t".join([_tb_cell(r[c]) for c in t["columns"]]))
+    return "\n".join(lines) + "\n"
 
 
 def table_from(text):

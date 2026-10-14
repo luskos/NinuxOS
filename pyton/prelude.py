@@ -18,17 +18,8 @@
 # ---------------------------------------------------------------- arithmetic
 
 def _concat(a, b):
-    la = len(a)
-    lb = len(b)
-    r = _str_new(la + lb)
-    i = 0
-    while i < la:
-        _sset(r, i, _sget(a, i))
-        i = i + 1
-    i = 0
-    while i < lb:
-        _sset(r, la + i, _sget(b, i))
-        i = i + 1
+    r = _str_new(len(a) + len(b))
+    _scopy(r, _scopy(r, 0, a), b)
     return r
 
 
@@ -580,46 +571,39 @@ def _repr(x):
         return _concat(_concat("'", x), "'")
     if t == 2 or t == 5:
         n = len(x)
-        s = "["
-        if t == 5:
-            s = "("
+        parts = _list_new(n)
         i = 0
         while i < n:
-            if i > 0:
-                s = _concat(s, ", ")
-            s = _concat(s, _repr(_lget(x, i)))
+            _push(parts, _repr(_lget(x, i)))
             i = i + 1
+        s = _join_list(parts, ", ")
         if t == 5:
             if n == 1:
                 s = _concat(s, ",")
-            return _concat(s, ")")
-        return _concat(s, "]")
+            return _concat(_concat("(", s), ")")
+        return _concat(_concat("[", s), "]")
     if t == 9:
         n = len(x)
         if n == 0:
             return "set()"
-        s = "{"
+        parts = _list_new(n)
         i = 0
         while i < n:
-            if i > 0:
-                s = _concat(s, ", ")
-            s = _concat(s, _repr(_lget(x, i)))
+            _push(parts, _repr(_lget(x, i)))
             i = i + 1
-        return _concat(s, "}")
+        return _concat(_concat("{", _join_list(parts, ", ")), "}")
     if t == 8:
         return "<function>"
     if t == 3:
         keys = _dkeys(x)
         vals = _dvals(x)
         n = len(keys)
-        s = "{"
+        parts = _list_new(n)
         i = 0
         while i < n:
-            if i > 0:
-                s = _concat(s, ", ")
-            s = _concat(s, _concat(_repr(_lget(keys, i)), _concat(": ", _repr(_lget(vals, i)))))
+            _push(parts, _concat(_repr(_lget(keys, i)), _concat(": ", _repr(_lget(vals, i)))))
             i = i + 1
-        return _concat(s, "}")
+        return _concat(_concat("{", _join_list(parts, ", ")), "}")
     return _str(x)
 
 
@@ -1343,14 +1327,17 @@ def _m_replace(s, old, new):
     m = len(old)
     if m == 0:
         return s
-    r = ""
+    parts = _list_new(8)
     start = 0
     i = _find_text(s, old, 0)
     while i >= 0:
-        r = _concat(_concat(r, _slice(s, start, i, 1)), new)
+        _push(parts, _slice(s, start, i, 1))
         start = i + m
         i = _find_text(s, old, start)
-    return _concat(r, _slice(s, start, len(s), 1))
+    if start == 0:
+        return s
+    _push(parts, _slice(s, start, len(s), 1))
+    return _join_list(parts, new)
 
 
 def _m_split(s, sep=None):
@@ -1385,14 +1372,42 @@ def _m_split(s, sep=None):
 def _m_join(sep, seq):
     s = _iter(seq)
     n = len(s)
-    r = ""
     i = 0
     while i < n:
         if _type(s[i]) != 1:
             _error(".join() needs texts - use str()")
+        i = i + 1
+    return _join_list(s, sep)
+
+
+def _scopy(r, at, s):
+    # the letters of s into r from at on -> where the next goes
+    n = len(s)
+    j = 0
+    while j < n:
+        _sset(r, at + j, _sget(s, j))
+        j = j + 1
+    return at + n
+
+
+def _join_list(parts, sep):
+    # texts joined by sep, the result made once at its full length: linear time (v3.2.19, T131 R2 - a text grown
+    # by adding piece after piece copies all of it every time: square time)
+    n = len(parts)
+    if n == 0:
+        return ""
+    total = len(sep) * (n - 1)
+    i = 0
+    while i < n:
+        total = total + len(_lget(parts, i))
+        i = i + 1
+    r = _str_new(total)
+    at = 0
+    i = 0
+    while i < n:
         if i > 0:
-            r = _concat(r, sep)
-        r = _concat(r, s[i])
+            at = _scopy(r, at, sep)
+        at = _scopy(r, at, _lget(parts, i))
         i = i + 1
     return r
 

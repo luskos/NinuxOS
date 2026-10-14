@@ -71,23 +71,24 @@
 
 
 def _sq_upper(s):
-    out = ""
+    # ASCII letters only (Python's own upper() would change other letters too - the two must agree)
+    out = []
     for ch in s:
         c = ord(ch)
         if c >= 97 and c <= 122:
             c = c - 32
-        out = out + chr(c)
-    return out
+        out.append(chr(c))
+    return "".join(out)
 
 
 def _sq_lower(s):
-    out = ""
+    out = []
     for ch in s:
         c = ord(ch)
         if c >= 65 and c <= 90:
             c = c + 32
-        out = out + chr(c)
-    return out
+        out.append(chr(c))
+    return "".join(out)
 
 
 def _sq_tokens(s):
@@ -119,20 +120,20 @@ def _sq_tokens(s):
                 out.append(["n", int(s[i:j])])
             i = j
         elif ch == "'":
-            t = ""
+            t = []
             j = i + 1
             while True:
                 if j >= n:
                     raise ValueError("unterminated quoted string")
                 if s[j] == "'":
                     if j + 1 < n and s[j + 1] == "'":
-                        t = t + "'"
+                        t.append("'")
                         j = j + 2
                         continue
                     break
-                t = t + s[j]
+                t.append(s[j])
                 j = j + 1
-            out.append(["s", t])
+            out.append(["s", "".join(t)])
             i = j + 1
         else:
             two = s[i:i + 2]
@@ -435,16 +436,7 @@ def _sq_fn(name, a):
     z = str(a[2])                       # replace
     if len(y) == 0:
         return x
-    out = ""
-    i = 0
-    while i < len(x):
-        if x[i:i + len(y)] == y:
-            out = out + z
-            i = i + len(y)
-        else:
-            out = out + x[i]
-            i = i + 1
-    return out
+    return x.replace(y, z)
 
 
 def _sq_case(p):
@@ -1098,13 +1090,7 @@ def _sq_untok(toks, a, b):
         if s != "":
             s = s + " "
         if tk[0] == "s":
-            q = ""
-            for ch in tk[1]:
-                if ord(ch) == 39:
-                    q = q + "''"
-                else:
-                    q = q + ch
-            s = s + "'" + q + "'"
+            s = s + "'" + tk[1].replace("'", "''") + "'"
         else:
             s = s + str(tk[1])
         i = i + 1

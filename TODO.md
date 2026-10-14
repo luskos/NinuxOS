@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.2.18 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.2.19 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -56,8 +56,10 @@ but PyTon builds a long text by adding letter to letter, square time: a linear w
   are `look_c(LK, role)` / `look_renew(LK)` in pyton/look.py; look.py reads the theme's head in one place, and by
   find/split instead of letter by letter. Proof: Python, old and new look_load give the same; QEMU, the same
   screens pixel for pixel (q_v3_verify_3208).
-- [ ] **R2**: text built in linear time in PyTon - `"".join`, `bytes_text`, and the letter-by-letter loops of the
-  libraries add a letter to a growing text (square time). Unblocks the packed Bible. Proof: pyton/test.py.
+- [x] **R2 (v3.2.19)**: text built in linear time - `"".join`, `.replace`, `repr` of lists and dicts (prelude) make
+  the result once at its full length; `bytes_text` (packed), the table text of tables.py, the quoting and REPLACE of
+  sql.py build lists and join. 40 000 pieces: 16.8 s -> 1.4 s. Proof: pyton/test.py 13 of 13; old and new tables.py
+  agree on 3000 random values. Unblocks the packed Bible.
 - [ ] **R3**: tools/build_disk.py (1306 lines) in parts by what they do (the cabinet's tables, objects, kernel and
   suits, UEFI, signing); proof: the same disk.img byte for byte.
 - [ ] **R4**: the other code copied between programs - the resizable window (`_resized`, 11 near-copies), `_frame`,
@@ -103,6 +105,41 @@ hidden on the disk with a passphrase at every start; T125 (a telephone, over its
 **Open, small**: Puffus.exe in the project is still the one of before v3.1.98 (it was open on the owner's PC and
 could not be written over): the new one is build/work/Puffus_3198.exe, or `tools/puffus/make_puffus.cmd` makes it.
 The kernel has 472 bytes of room left: new kernel code goes into a suit (k_words: 25 KB of 32).
+
+## The open tasks by kind (the owner, 14 October 2026: "split the tasks: kernel / functions of the OS / interface / programs")
+
+Only the number and a few words - each task is written out in full further down (search "**T<number>.").
+
+**Kernel** (kernel/*.kasm, its suits; the machine itself): T27 governor mode (NinuxOS on every disk) - T66 Gearbox
+(Windows drivers wrapped; Wi-Fi first) - T69 - T90 protection (NX, SMEP/SMAP, checked addresses, fences, own objects
+only, proved start, self-check, signed updates, closed network, keys to the front program, sticks, DMA ports, CPU
+leaks, rowhammer, wiping, limits, undo, the refusal log, lock, honesty, random numbers) - T91 room in the kernel ->
+suits - T92 GPU kernels in PyTon - T93 / T96 / T105 / T128 Vatman (circuits in memory, fast, on the SSD, the engine's
+own instructions) - T94 work and current - T95 floors - T97 / T126 the 3D engine - T98 the bar `|` (texts left) -
+T117 paging - T120 many channels - T121 a kernel for every architecture - T125 a telephone - T127 the memory zipper.
+
+**Functions of the OS** (services, formats, protocols, data - for every program): T12 - T14 XML / JSON / CSV
+(an interface drawn from them) - T24 - T26, T67, T68 languages - T46 / T47 Zipper - T53 PDF - T54 the formats in use -
+T55 - T60 protocols (messages, comments, pictures, video, sound, links) - T61 the link-icon - T62 updating by itself
+- T63 NET with no search field - T64 the Dock socket - T65 a part kept for the infrastructure - T107 GPS and maps -
+T108 / T119 the database, its engine behind a relay - T109 biometrics - T118 NET / META with no IP - T129 drawers for
+the system, the user's things in Base - T130 Auth at the level of the system.
+
+**Interface** (the desk, windows, what is seen): T03 more desks when split - T05 every window resizable - T08 - T11
+sliding (to decide: freely or by a grid) - T17 a loading screen - T18 a login screen - T104 two programs in one
+window - T106 a double click makes every window whole - T114 the desk put together from objects - **T132 (new)**
+flat icons of the theme on the taskbar: the network, Bluetooth, battery, sound - **T133 (new, part of T48)** Bags
+on the taskbar: a small B at the far right, past the clock; a click opens the bags as a widget - no title bar, a
+rounded panel of the theme with slots; programs dragged onto it go in and take a slot as items do in WoW, shown
+small, as icons only; the mouse resting on one shows its name above its META - **T134 (new)** `help` lists every
+word of the shell (it shows only the words of v2.9.59 now) in columns; `help WORD` says what it does and what for.
+
+**Programs**: T28 Nizon - T29 Nether - T30 / T31 video editor, player - T33 Airxonix - T36 Blender - T37 Codex - T38
+Bible (parked: branch wip-bible) - T39 cloud - T40 webcam - T41 FTP - T42 VPS - T43 / T123 Studio and NET anew - T44
+Interfacer - T45 PyNamp - T48 Bags (WoW) - T49 Notepad++ - T50 Explorer - T51 Mail - T52 AIR - T99 Doom - T100
+Npad's reader - T102 MarsCraft - T103 printer - T111 NVision - T112 Fast - T115 TV and radio from the air.
+
+**Across all of them**: T131 refactoring (the order now - see the top).
 
 ## What the system is for - read this first
 
@@ -990,6 +1027,15 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.2.19** **T131 refactoring, R2: texts built in linear time; the open tasks split by kind.** PyTon made a text by adding piece
+after piece, and every + copies everything before it - square time: `"".join`, `.replace` and `repr` of lists and
+dicts (pyton/prelude.py) did so, as did `bytes_text` (packed.py), the table text of tables.py (every save of a table
+in Base) and the quoting and REPLACE of sql.py. Now the prelude makes the result once at its full length
+(`_join_list`, `_scopy`), and the libraries build a list and join it. 40 000 pieces joined: 16.8 s -> 1.4 s, and the
+gap grows with the size. Proof: pyton/test.py 13 of 13 the same as Python; the old and the new tables.py give the
+same on 3000 random values and a whole table. At the top of TODO.md the open tasks are now listed by kind - kernel,
+functions of the OS, interface, programs (the owner, 14 Oct) - with three new ones: T132 flat icons on the taskbar,
+T133 Bags as a widget on the taskbar (part of T48), T134 a `help` that lists every word.
 - [ ] **v3.2.18** **T131 refactoring, R1: the look helpers in one place.** The owner (14 Oct): "the priority now is the refactoring". The
 two helpers every themed program carried - `_c(role)` (a colour by role, the look loaded the first time) in 34
 programs and `_look_new()` (Settings changed the look: load it anew) in 27, plus the same three lines inline in Reach
@@ -3192,7 +3238,8 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.18):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.19):
+      95. Nothing new to see; Base with a big table saves and opens faster.
       94. Nothing new to see: every program must look exactly as before; change the look in Settings - the open programs follow it.
       93. *Base page (v3.2.17)*: Base > make a table > P: in Pages press Tables, type the table's name + Enter + Show the table,
 type a line of SQL + Enter + Ask - each answer shows at once in the box below, line under line.
