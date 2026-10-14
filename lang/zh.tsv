@@ -197,14 +197,9 @@ c295a91d	 of its
 53d27384	 sectors are taken	
 6961100a	 where ...   insert into 	
 4b44c73c	) values 	
-9036cd1a	, another's: 	
-0095580b	; a parcel 	
-49ff3021	; no parcel)	
-6e564ec8	A add  E change  D delete  S sort  O other table  Q SQL  R who answers	
+bb74b0b9	A add  E change  D delete  S sort  O other table  Q SQL  P as a page	
 077fe9c5	Base	
-a86656fa	Base answers the lines of SQL itself	
 d7e9916f	Base keeps tables in the place of the disk that is the database's own.	
-8beed388	Based answers, through the relay (my box opens: 	
 505037f8	ERROR: `	
 edf1fd2b	Enter: carry it out   ESC: back	
 1fe280eb	Enter: go on   ESC closes	
@@ -225,25 +220,25 @@ afda83eb	` is a text, but not a table
 eaae3263	` was made	
 46b96ef0	` yet. The names of its columns,	
 edbfc2bf	a space between (for example: name phone town):	
+3d11ba7d	answered another program (	
 2214970d	any key: back to the table	
 ea235f73	arrows move   ESC closes	
 c711559e	base: the page basepage has no element out	
 cfce06a2	in the cabinet: this disk has no database place	
 44e178d2	in the database's place: 	
 70991b4c	insert into 	
-4edb4b1d	it came	
 7a417c1f	new row - 	
 1509a742	select * from 	
 60ab1183	still a text of the cabinet: it goes to the database's place when it is written	
 2beabec4	table `	
-f16a1876	the engine Based answers, through two texts of the cabinet	
 7e45756e	the table `	
-9560b20b	(nothing asked yet)	
-d8fd462b	Based	
-b32e96d8	ESC closes - then nobody answers	
-e7cedb32	The engine of the database. Programs ask it; it answers.	
-3c7079f8	through texts of the cabinet:    	
-3953f3af	through the relay of the kernel: 	
+dc447579	: ERROR: 	
+558a3b8b	Asks Base (it must run): 1 by the relay, 2 by the cabinet.  ESC closes	
+aa568dac	Basetry	
+dbc633c4	asked by 	
+8c7475e6	select name, age from people order by age	
+ea5dd938	the cabinet	
+dce34e64	the relay	
 88ece51c	 numbers of runs before are kept in `	
 60a11fc0	 numbers read and kept in `	
 e06a7ff8	) - the screen waits until it is done	
@@ -2737,6 +2732,7 @@ bf83f581	onclick="name" runs a PyTon program; onclick="object.socket" calls a so
 dc151a5a	theme	
 27acc694	type:page	
 ba1c5cf7	type:style	
+9560b20b	(nothing asked yet)	
 ce3df4d8	See	
 f9d816a9	Show the table	
 193daf13	Tables	

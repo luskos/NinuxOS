@@ -1,0 +1,29 @@
+# q_v3_basetry.txt - v3.2.07 (T122): Based folded into Base - Basetry asks Base by the relay and by the cabinet
+qemu -smp 2 -m 2G -cpu max
+waitlog [chain] the system started 300
+wait 12
+moveto 352 331
+click
+wait 6
+text people
+enter
+text name town age
+enter
+wait 1
+key q
+text insert into people (name, town, age) values ('Maria', 'Sofia', 34), ('Ivan', 'Plovdiv', 9)
+enter
+wait 2
+moveto 64 505
+click
+wait 6
+snap bt_01_archive
+moveto 160 330
+click
+wait 8
+key 1
+wait 10
+snap bt_02_relay
+key 2
+wait 15
+snap bt_03_cabinet

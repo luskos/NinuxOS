@@ -1,0 +1,87 @@
+# Basetry.asmo - Basetry: a small program that asks the engine of the database - Base, while it runs - a line of SQL
+# by both roads (NinuxOS v3.2.07; T122: Based folded into Base). 1: by the relay of the kernel (the box "Base"),
+# 2: by the two texts of the cabinet (`dbask` / `dbans`). What comes back is shown. Start Base first. ESC closes.
+
+from based import db_start, db_ask, db_where, db_text, db_put, db_request, db_parse_request, db_reply, db_reply_id, db_parse_reply
+from basedisk import bd_open, bd_load, bd_save, bd_drop, bd_names, bd_used, bd_size, bd_fresh
+from basehere import db_open, db_now, db_far, db_ask_far
+from formats import json_read, json_write
+from sql import sql
+from tables import table_text, table_from
+from look import look_load, look_changed, look_colour
+META = {"type": "icon", "label": "Basetry", "kind": "app"}
+
+LK = []
+Q = "select name, age from people order by age"
+wx = 0
+wy = 0
+WW = 560
+WH = 260
+said = []
+
+
+def _c(role):
+    if len(LK) == 0:
+        LK.append(look_load())
+    return look_colour(LK[0], role)
+
+
+def draw(x, y):
+    fill_round(x + 24, y + 8, 48, 48, 0x1C1A32, 6)
+    fill(x + 30, y + 20, 36, 6, 0x7B5CFF)
+    fill(x + 30, y + 32, 24, 6, 0x00D6B4)
+    text(x + 21, y + 59, "Basetry", 0x000000)
+    text(x + 20, y + 58, "Basetry", 0xFFFFFF)
+
+
+def _show():
+    window(wx, wy, WW, WH, "Basetry")
+    fill(wx + 12, wy + 36, WW - 24, WH - 48, _c("ground"))
+    text(wx + 20, wy + 44, "Asks Base (it must run): 1 by the relay, 2 by the cabinet.  ESC closes", _c("text_dim"))
+    text(wx + 20, wy + 64, Q, _c("on"))
+    y = wy + 90
+    for ln in said:
+        text(wx + 20, y, ln[0:(WW - 40) // 8], _c("text"))
+        y = y + 18
+
+
+def _ask(how):
+    while len(said) > 0:
+        said.pop()
+    road = "the relay"
+    if how == 2:
+        road = "the cabinet"
+    said.append("asked by " + road + " ...")
+    _show()
+    while len(said) > 0:
+        said.pop()
+    try:
+        r = db_ask_far(db_far(how), Q)
+        said.append("by " + road + ": " + " | ".join(r["columns"]))
+        for one in r["rows"]:
+            cells = []
+            for v in one:
+                cells.append(str(v))
+            said.append("  " + " | ".join(cells))
+        said.append(r["note"])
+    except ValueError as err:
+        said.append("by " + road + ": ERROR: " + str(err))
+    _show()
+
+
+def open(sw, sh):
+    global wx, wy
+    wx = (sw - WW) // 2
+    wy = 60
+    _show()
+    while True:
+        e = poll()
+        if e == 1:
+            k = key()
+            if k == 27:
+                break
+            if k == 49:
+                _ask(1)
+            elif k == 50:
+                _ask(2)
+    return 0

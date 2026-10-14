@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.2.07** (13 October 2026)
+  - T122: Based is folded into Base - while Base runs it answers other programs' SQL by the relay and by the cabinet; Basetry (in archive) shows it. The key R and the program Based are gone.
 - **v3.2.06** (13 October 2026)
   - T122: the page of Base is an object of its own (basepage); its buttons are the sockets tables, show and ask of the object base, which answer into a copy of the page. Base holds no page in its code.
 - **v3.2.05** (13 October 2026)

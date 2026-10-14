@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.2.06 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.2.07 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -902,6 +902,21 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.2.07** **T122: Based folded into Base - while Base runs, it is the engine of the database for every other program.**
+Before, the engine was a program of its own (Based, v3.1.76) and Base chose with the key R who answered its lines
+of SQL - itself, or Based by the relay, or Based by the cabinet. Now there is one object: **Base answers the
+questions of other programs by both roads the owner wanted ("both, we shall see which works better")** - the relay of
+the kernel (the letter box "Base": anyone puts, only Base takes; the answer goes into the asker's own box) and the two
+texts of the cabinet (`dbask` / `dbans`). An answer to another program that changed a table makes Base read its
+tables again. Base's bar says `answered another program (N): ...`. Based and the key R are gone (Base asking itself
+by the relay would only wait for itself). pyton/basehere.py: the box is "Base", the error says "is Base running?".
+**Basetry** (apps/Basetry.asmo, in the drawer `archive`): a small program that asks Base a line of SQL by the relay (1)
+or by the cabinet (2) and shows what came back - the proof that another program reaches the engine. *Seen in QEMU*
+(test/qemu/q_v3_basetry.txt): Base open with a table `people`; Basetry 1 -> by the relay: Ivan | 9, Maria | 34,
+SELECT 2; 2 -> by the cabinet: the same; Base: answered another program (1), (2). *Not on the Y520.* With v3.2.06 the
+object base now has its page (sockets tables, show, ask) and is the engine (the relay, the cabinet) - one object for
+the database. **Next for T122**: the five small programs (Sudoku, Auth, Solitaire, Chess, QR) - their interfaces as pages
+of element objects, their state in objects; then the libraries as objects with sockets (PARADIGM 6.3).
 - [ ] **v3.2.06** **T122, step 1: Base whole as a page - the page an object of its own, its buttons three sockets of the object base.**
 *The object, described first (PARADIGM 8.2)*: `basepage` - type page, pages/Basepage.asmo: HTML + CSS + a PyTon script;
 a field `t` (a table's name) and a field `q` (a line of SQL), each kept on Enter as a text object (`basepage_t`,
@@ -2975,7 +2990,9 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.06):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.07):
+      83. *Base is the engine (v3.2.07)*: open Base with a table (people), then the drawer **archive** > **Basetry**: press **1**
+(by the relay) and **2** (by the cabinet): both show the rows; Base's bottom line says it answered another program.
       82. *Base as a page (v3.2.06)*: open Base, make or open a table, press **P**: NET shows the page. **Tables**, then **See**:
 the tables. Type a table's name in the upper field, **Enter**, **Show the table**, **See**. Type a line of SQL in the
 lower field, **Enter**, **Ask**, **See**. Say whether anything asks for a password (it must not).

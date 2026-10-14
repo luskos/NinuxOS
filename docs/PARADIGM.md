@@ -145,6 +145,8 @@ How to use this paper:
 
 9.1 Base, Based, Sudoku, Auth, Solitaire, Chess, QR, Source (v3.1.96): programs with the two sockets draw and open and one loop
     inside; every interface drawn by hand; state in loose variables. Against 5.1, 6.2, 6.4.
+    *Base: v3.2.06 a page of its own with sockets tables, show, ask; v3.2.07 Based folded into it (one object for the
+    database: its page, its sockets, the engine for others by the relay and the cabinet).*
 9.2 `pyton/sql.py`, `tables.py`, `basedisk.py`, `based.py`, `basehere.py`, `parcels.py`, `parcelhere.py`,
     `packed.py`, `notices.py`: source compiled into each program. Against 6.3.
 9.3 The tables of the database: text in the region of the disk, with no header, no META, no `parts:`. Against

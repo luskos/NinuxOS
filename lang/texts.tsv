@@ -197,14 +197,9 @@ c295a91d	apps/Base.asmo	2	yes	 of its
 53d27384	apps/Base.asmo	2	yes	 sectors are taken
 6961100a	apps/Base.asmo	1	yes	 where ...   insert into 
 4b44c73c	apps/Base.asmo	1	yes	) values 
-9036cd1a	apps/Base.asmo	1	yes	, another's: 
-0095580b	apps/Base.asmo	1	yes	; a parcel 
-49ff3021	apps/Base.asmo	1	yes	; no parcel)
-6e564ec8	apps/Base.asmo	1	yes	A add  E change  D delete  S sort  O other table  Q SQL  R who answers
+bb74b0b9	apps/Base.asmo	1	yes	A add  E change  D delete  S sort  O other table  Q SQL  P as a page
 077fe9c5	apps/Base.asmo	8	yes	Base
-a86656fa	apps/Base.asmo	1	yes	Base answers the lines of SQL itself
 d7e9916f	apps/Base.asmo	1	yes	Base keeps tables in the place of the disk that is the database's own.
-8beed388	apps/Base.asmo	1	yes	Based answers, through the relay (my box opens: 
 505037f8	apps/Base.asmo	1	yes	ERROR: `
 edf1fd2b	apps/Base.asmo	1	yes	Enter: carry it out   ESC: back
 1fe280eb	apps/Base.asmo	1	yes	Enter: go on   ESC closes
@@ -225,25 +220,25 @@ afda83eb	apps/Base.asmo	1	yes	` is a text, but not a table
 eaae3263	apps/Base.asmo	1	yes	` was made
 46b96ef0	apps/Base.asmo	1	yes	` yet. The names of its columns,
 edbfc2bf	apps/Base.asmo	1	yes	a space between (for example: name phone town):
+3d11ba7d	apps/Base.asmo	1	yes	answered another program (
 2214970d	apps/Base.asmo	1	yes	any key: back to the table
 ea235f73	apps/Base.asmo	1	yes	arrows move   ESC closes
 c711559e	apps/Base.asmo	1	yes	base: the page basepage has no element out
 cfce06a2	apps/Base.asmo	1	yes	in the cabinet: this disk has no database place
 44e178d2	apps/Base.asmo	1	yes	in the database's place: 
 70991b4c	apps/Base.asmo	1	yes	insert into 
-4edb4b1d	apps/Base.asmo	1	yes	it came
 7a417c1f	apps/Base.asmo	1	yes	new row - 
 1509a742	apps/Base.asmo	3	yes	select * from 
 60ab1183	apps/Base.asmo	1	yes	still a text of the cabinet: it goes to the database's place when it is written
 2beabec4	apps/Base.asmo	1	yes	table `
-f16a1876	apps/Base.asmo	1	yes	the engine Based answers, through two texts of the cabinet
 7e45756e	apps/Base.asmo	1	yes	the table `
-9560b20b	apps/Based.asmo	2	yes	(nothing asked yet)
-d8fd462b	apps/Based.asmo	5	maybe	Based
-b32e96d8	apps/Based.asmo	1	yes	ESC closes - then nobody answers
-e7cedb32	apps/Based.asmo	1	yes	The engine of the database. Programs ask it; it answers.
-3c7079f8	apps/Based.asmo	1	yes	through texts of the cabinet:    
-3953f3af	apps/Based.asmo	1	yes	through the relay of the kernel: 
+dc447579	apps/Basetry.asmo	1	yes	: ERROR: 
+558a3b8b	apps/Basetry.asmo	1	yes	Asks Base (it must run): 1 by the relay, 2 by the cabinet.  ESC closes
+aa568dac	apps/Basetry.asmo	4	maybe	Basetry
+dbc633c4	apps/Basetry.asmo	1	yes	asked by 
+8c7475e6	apps/Basetry.asmo	1	yes	select name, age from people order by age
+ea5dd938	apps/Basetry.asmo	1	yes	the cabinet
+dce34e64	apps/Basetry.asmo	1	yes	the relay
 88ece51c	apps/Benchmarks.asmo	1	yes	 numbers of runs before are kept in `
 60a11fc0	apps/Benchmarks.asmo	1	yes	 numbers read and kept in `
 e06a7ff8	apps/Benchmarks.asmo	1	yes	) - the screen waits until it is done
@@ -2737,6 +2732,7 @@ bf83f581	pages/About.asmo	1	yes	onclick="name" runs a PyTon program; onclick="ob
 dc151a5a	pages/About.asmo	4	yes	theme
 27acc694	pages/About.asmo	2	yes	type:page
 ba1c5cf7	pages/About.asmo	2	yes	type:style
+9560b20b	pages/Basepage.asmo	1	yes	(nothing asked yet)
 ce3df4d8	pages/Basepage.asmo	2	yes	See
 f9d816a9	pages/Basepage.asmo	1	yes	Show the table
 193daf13	pages/Basepage.asmo	1	yes	Tables

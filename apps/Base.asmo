@@ -10,9 +10,9 @@
 # itself any program can do with two calls. Base is the first program on it.
 # v3.2.05 - P: Base as a page (T122): the object basepage (pages/Basepage.asmo) is the interface; its buttons are
 # the sockets tables, show and ask of this object, which write their answer into a copy of the page (basepage_out).
-# v3.1.76 - R: who answers the lines of SQL - Base itself, or the engine Based through the relay of the kernel,
-# or Based through two texts of the cabinet (R starts Based if it does not run). The owner: "both, we shall see
-# which works better".
+# v3.2.07 - Based is folded into Base (T122): while Base runs it is the engine of the database - other programs ask
+# it by the relay of the kernel (the box "Base") or by the two texts of the cabinet `dbask` / `dbans` (the owner,
+# v3.1.76: "both, we shall see which works better"; pyton/basehere.py: db_far, db_ask_far); the key R is gone.
 #
 # The first program on pyton/tables.py. A table is one text object of the cabinet; Base opens it by its
 # name, or makes it: type a name; if there is no such table, type the names of its columns, a space between.
@@ -28,7 +28,7 @@
 
 from based import db_start, db_ask, db_where, db_text, db_put, db_request, db_parse_request, db_reply, db_reply_id, db_parse_reply
 from basedisk import bd_open, bd_load, bd_save, bd_drop, bd_names, bd_used, bd_size, bd_fresh
-from basehere import db_open, db_now, db_far, db_ask_far
+from basehere import db_open, db_now, db_engine_start, db_engine
 from formats import json_read, json_write
 from parcels import msg_text, parcel_text, parcel_from, parcel_ok, parcel_data, parcel_get
 from parcelhere import parcel_send, parcel_next, parcel_me
@@ -73,8 +73,8 @@ NEW = []        # the values of the row being typed
 DB = []         # the database SQL works on: a dict of the tables fetched so far (a list of one)
 RES = []        # what the last SELECT gave: its columns, its rows
 PLACE = []      # the database, once it was opened (a list of one: what db_open gave)
-FAR = []        # the road to the engine Based, when it is the one that answers (a list of one)
-far = 0         # who answers a line of SQL: 0 Base itself, 1 Based through the relay, 2 Based through the cabinet
+ENG = []        # Base as the engine of the database for other programs (a list of one: what db_engine_start gave)
+asked = 0       # how many questions of other programs Base has answered
 sqlerr = ""
 sortcol = ""
 sortdown = 0
@@ -251,20 +251,9 @@ def _run_sql():
     ses = _sess()
     ses["db"] = db                      # the tables Base has in hand are the ones the statement works on
     try:
-        if far == 0:
-            r = db_ask(ses, text, db_now())
-        else:
-            r = db_ask_far(FAR[0], text)
+        r = db_ask(ses, text, db_now())
     except ValueError as err:
         sqlerr = str(err)
-    if far != 0:                        # the engine wrote, not Base: what Base has in hand is old
-        names = []
-        for nm in db:
-            names.append(nm)
-        for nm in names:
-            db.pop(nm)
-        if _place() is not None:
-            bd_fresh(_place())
     if name not in db and _has(name) == 1:      # the table in hand, as it is now
         try:
             db[name] = table_from(_fetch(name))
@@ -429,7 +418,7 @@ def _bar():
         if len(said) > room:            # what does not fit goes on in the next line
             text(wx + 20, wy + WH - 50, said[room:room * 2], _c("text_dim"))
         else:
-            text(wx + 20, wy + WH - 50, "A add  E change  D delete  S sort  O other table  Q SQL  R who answers", _c("text_dim"))
+            text(wx + 20, wy + WH - 50, "A add  E change  D delete  S sort  O other table  Q SQL  P as a page", _c("text_dim"))
         text(wx + 20, wy + WH - 32, "arrows move   ESC closes", _c("text_dim"))
 
 
@@ -552,43 +541,28 @@ def show():
     return 1
 
 
-def _who():
-    global far, note
-    far = far + 1
-    if far > 2:
-        far = 0
-    while len(FAR) > 0:
-        FAR.pop()
-    if far == 0:
-        note = "Base answers the lines of SQL itself"
-        return 0
-    FAR.append(db_far(far))
-    running = 0
-    i = 0
-    while i < 8:
-        if _low(task_name(i)) == "based":
-            running = 1
-        i = i + 1
-    if running == 0:
-        me = task_focused()
-        spawn("based")
-        task_focus(me)
-    if far == 1:
-        me = task_name(task_mine())     # the relay's letter boxes: mine opens for me, another's does not
-        relay_put(me + ".try", "1")
-        relay_put("Nobody.try", "1")
-        mine = relay_has(me + ".try")
-        relay_take(me + ".try")
-        note = "Based answers, through the relay (my box opens: " + str(mine) + ", another's: " + str(relay_has("Nobody.try"))
-        parcel_send(me, msg_text(me, me, "it came", 0))        # and a parcel of the protocols, to myself and back
-        got = parcel_next()
-        if got is None:
-            note = note + "; no parcel)"
-        else:
-            note = note + "; a parcel " + parcel_get(got, "proto") + ": " + parcel_data(got) + ")"
-    else:
-        note = "the engine Based answers, through two texts of the cabinet"
-    return far
+def _answered():
+    # another program asked Base and was answered: if it changed a table, what Base has in hand is old
+    global asked, note
+    asked = asked + 1
+    if len(DB) > 0:
+        names = []
+        for nm in DB[0]:
+            names.append(nm)
+        for nm in names:
+            DB[0].pop(nm)
+        if _place() is not None:
+            bd_fresh(_place())
+    if mode >= 2 and name != "" and _has(name) == 1:
+        try:
+            TB.pop()
+            TB.append(table_from(_fetch(name)))
+            DB[0][name] = TB[0]
+            _rows()
+        except ValueError as err:
+            note = ""
+    note = "answered another program (" + str(asked) + "): " + ENG[0]["said"][0:40]
+    return asked
 
 
 def _see():
@@ -738,8 +712,6 @@ def _press(k):
             mode = 5
             line = ""
             note = ""
-        elif k == 114 or k == 82:       # R: who answers
-            _who()
         elif k == 112 or k == 80:       # P: Base as a page of NET - the page is the object basepage (T122)
             open_with("net", "show", "basepage")
     _see()
@@ -757,9 +729,16 @@ def open(sw, sh):
     note = ""
     _table()
     _bar()
-    asked = window_w()                  # a program that asks how big its window is can be pulled by its corner
+    wide = window_w()                   # a program that asks how big its window is can be pulled by its corner
+    if len(ENG) == 0:                   # Base is the engine of the database while it runs (v3.2.07)
+        ENG.append(db_engine_start())
     prev = 0
     while True:
+        if db_engine(ENG[0]) != 0:      # another program asked and was answered
+            _answered()
+            _see()
+            _table()
+            _bar()
         e = poll()
         if _look_new() == 1:              # Settings changed the look: everything anew
             _resized()
@@ -775,15 +754,6 @@ def open(sw, sh):
                     break
             else:
                 _press(k)
-                while len(FAR) > 0 and len(FAR[0]["keys"]) > 0:        # the keys pressed while an answer was waited for
-                    held = []
-                    for one in FAR[0]["keys"]:
-                        held.append(one)
-                    while len(FAR[0]["keys"]) > 0:
-                        FAR[0]["keys"].pop()
-                    for one in held:
-                        if one != 27:
-                            _press(one)
         elif e == 2:
             mx = mouse_x()
             my = mouse_y()

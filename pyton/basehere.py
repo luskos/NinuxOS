@@ -46,13 +46,14 @@ def db_now():
     return [int(system("year")), int(system("month")), int(system("day")), int(system("hour")), int(system("minute")), int(system("second"))]
 
 
-# ---- v3.1.76 (T119): the engine of the database as a program of its own (apps/Based.asmo), asked from afar.
+# ---- v3.1.76 (T119): the engine of the database, asked from afar - since v3.2.07 (T122) that engine is Base itself
+# while it runs (apps/Based.asmo is folded into it); its box on the relay is "Base".
 # Two roads, the owner's "both, we shall see which works better": how = 1 the relay of the kernel (relay_put,
 # relay_has, relay_take: a text handed over in memory), how = 2 two texts of the cabinet (`dbask`, `dbans`: it
 # works with nothing new in the kernel, and every question is two writes to the disk).
 #   f = db_far(how)             r = db_ask_far(f, text)        - for a program that asks
 #   e = db_engine_start()       db_engine(e) -> 0 nothing asked, 1 answered by the relay, 2 by the cabinet
-# v3.1.77: the relay is letter boxes - anyone puts into the box "Based", only Based takes from it; the answer
+# v3.1.77: the relay is letter boxes - anyone puts into the box "Base", only Base takes from it; the answer
 # goes into the asker's own box, "<its name>.<number>", which only the asker may open. While it waits a program
 # gives its turn away with poll(); the keys pressed meanwhile are kept in f["keys"] for the program to act on.
 
@@ -71,7 +72,7 @@ def db_ask_far(f, text):
             qid = qid[len(qid) - 15:]
     req = db_request(qid, db_now(), text)
     if f["how"] == 1:
-        if relay_put("Based", req) == 0:
+        if relay_put("Base", req) == 0:
             raise ValueError("the relay did not take the question")
     else:
         save_text("dbask", req)
@@ -94,7 +95,7 @@ def db_ask_far(f, text):
                     if db_reply_id(t) == qid:
                         ans = t
     if ans == "":
-        raise ValueError("the engine of the database did not answer - is Based running?")
+        raise ValueError("the engine of the database did not answer - is Base running?")
     return db_parse_reply(ans)
 
 
