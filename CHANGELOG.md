@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.2.21** (14 October 2026)
+  - The curtain: always a little shown at the top, slides down, its clock and date tick; the clock off the bar. The chat history kept off git. T135, T136 (docs/VDNA.md) written down.
 - **v3.2.20** (14 October 2026)
   - help: all 111 shell words in columns, help WORD says what it does and what for (the object help); kernel words in a table (256 bytes freed); taskbar: flat icons (Wi-Fi, Bluetooth, sound, battery) and the bags (B) as a WoW-like panel - drag programs in.
 - **v3.2.19** (14 October 2026)

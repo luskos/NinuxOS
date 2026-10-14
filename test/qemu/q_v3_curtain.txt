@@ -1,0 +1,14 @@
+# q_v3_curtain.txt - v3.2.21: the peek of the curtain lit by the mouse, the curtain slides down, its clock and date
+# go on (they stood still), the bar without the clock
+qemu -smp 2 -m 2G -cpu max -acpitable file=test/acpi/battery.aml
+waitlog [chain] the system started 300
+wait 14
+snap c_01_peek
+moveto 512 3
+wait 2
+snap c_02_peek_lit
+click
+wait 3
+snap c_03_curtain
+wait 3
+snap c_04_curtain_later

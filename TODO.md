@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.2.20 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.2.21 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -142,6 +142,24 @@ Interfacer - T45 PyNamp - T48 Bags (WoW) - T49 Notepad++ - T50 Explorer - T51 Ma
 Npad's reader - T102 MarsCraft - T103 printer - T111 NVision - T112 Fast - T115 TV and radio from the air.
 
 **Across all of them**: T131 refactoring (the order now - see the top).
+
+**The owner, 14 October 2026 (evening) - the direction and three new tasks:**
+- **T125 is the way ahead**: "what we have to do is a carry onto an Android kernel - it takes us on, and we take over
+  the system and its resources." (NinuxOS on a telephone, over the telephone's own Linux kernel.)
+- [ ] **T135. `update` without a reinstall; an update touches only what changed.** "On `update GO` / `update FORCE` the
+  Sentinel sometimes gets in the way and a full reinstall over it is needed - so a key should be made for it, it is
+  updated and knows the new Sentinel is genuine; perhaps: it updates, restarts by itself, and the update goes on in a
+  second phase." And: "it seems to update many things that have nothing to do with what we improved - there may be
+  inner dependencies; I expect only what we worked on to be updated - call it fragmentation of the design with
+  dependencies; best to try removing modules one by one and see whether anything else is touched; one module of the
+  system changed should not touch everything else, or where it must, be made so that they fit - a standard where the
+  dependencies cannot be avoided." [To read first: how `update` decides what to write and how the Sentinel's list is
+  checked against the new kernel.]
+- [ ] **T136. vDNA: the system as a string - a constructor instead of image files.** The owner's idea in full in
+  docs/VDNA.md: a constructor that starts first (before the kernel, or as one with it) and weaves files and functions
+  from one thread of symbols - construct, deconstruct, autoconstruct, autoseed; the kernel seeded back into its DNA at
+  every shutdown; a function constructed only when it is called, so the kernel never lies whole anywhere to be copied
+  or scraped out; updates and patches as a strain of DNA, not packages. To talk through before anything is written.
 
 ## What the system is for - read this first
 
@@ -1029,6 +1047,20 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.2.21** **The curtain slides and always shows a little; its clock goes on; the chat history no longer goes to GitHub.** The owner
+(14 Oct, evening): "the curtain at the top with Settings, Files, Shell - a slide, and a little of it always shown so one
+knows something is there; the mouse on it and a click, and it comes down; it shows the clock, it can show the date too,
+and the bar below need not show them; with the curtain down the clock does not move - neither in it nor in the bar -
+until it is closed: a fault". Desk2 (apps/Desk2.asmo): a grip of 140 dots at the middle of the top edge, always drawn,
+lit in the theme's accent while the mouse is on it; a click there slides the curtain down in eight steps; the curtain has
+the time and the date in a box of their own, drawn anew every second while it is down (the loop of the desk drew the
+clock only with nothing over the desk). The bar keeps, from the right: B (the bags), Wi-Fi, Bluetooth, sound, the
+battery; the clock is in the curtain. Seen in QEMU (q_v3_curtain.txt; and the curtain's clock going from 11:51 to 11:52
+while it stayed down). **The chat history** (docs/chat/*.zip, 153 MB, a new copy in every release - the reason every
+push took half an hour: the history of the project is 1.7 GB, most of it these copies) is still made on this PC but no
+longer kept in git ("we will not upload them for now"). New in TODO.md: T125 is the way ahead (the carry onto the
+Android kernel), T135 (update without a reinstall, only what changed; module dependencies), T136 (vDNA - docs/VDNA.md,
+the owner's idea in full with Claude's notes and questions).
 - [ ] **v3.2.20** **`help` shows every word (T134); flat icons and the bags on the taskbar (T132, T133); room in the kernel (T131).**
 The owner (14 Oct): "help does not show all the commands - put them in columns, and help + a command says what it does
 and what for"; "flat icons of the theme on the taskbar: the network, Bluetooth, battery, sound; the bags as a small B at
@@ -3259,7 +3291,9 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.20):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.21):
+      97. *The curtain (v3.2.21)*: at the middle of the top edge a thin grip - the mouse on it lights it; a click slides the
+curtain down; the time and the date there go on while it is down.
       96. *help (v3.2.20)*: in the shell `help` - every word in columns; `help format`, `help files`. *The taskbar*: at the right,
 past the clock, B opens the bags; drag a desk icon onto B (or onto the open bags): it leaves the desk and sits in a slot;
 rest the mouse on it - its name and META; click - it starts; right button - back on the desk. Wi-Fi and Bluetooth icons

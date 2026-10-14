@@ -26,3 +26,5 @@ build/asm/
 build/full/
 build/first.low.py
 build/objects/
+# v3.2.21: the chat history (150 MB a copy) stays on this PC only - the owner: "we will not upload them for now"
+docs/chat/*.zip

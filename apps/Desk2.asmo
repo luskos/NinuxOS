@@ -106,6 +106,7 @@ BS = 44         # a slot
 BW = 9 * 44 + 24
 BH = 3 * 44 + 72
 bag_hover = -1
+peek_lit = 0    # v3.2.21: the mouse is on the peek of the curtain
 
 
 # ---------------------------------------------------------------- what is on the desk
@@ -313,29 +314,24 @@ def _glass():
 
 
 def _clock_draw():
-    # v3.2.20 (T132, T133): the right end of the taskbar, from the right: the bags (B), the clock, four flat icons -
-    # the network, Bluetooth, sound, the battery - then the desktops' switcher (in _taskbar)
-    t = system("time")
-    if _glass() == 1:
-        image(sw - 204, sh - TB + 5, "gls_clock")
-    else:
-        fill_round(sw - 204, sh - TB + 5, 160, 24, _c("panel_hi"), 8)
-    text(sw - 124 - len(t) * 4, sh - TB + 9, t, _c("text"))
+    # v3.2.20 (T132, T133): the right end of the taskbar, from the right: the bags (B), four flat icons - the network,
+    # Bluetooth, sound, the battery - then the desktops' switcher (in _taskbar). v3.2.21: the time and the date are in
+    # the curtain (the owner: "the bar need not show them - the curtain can")
     bc = _c("panel_hi")
     if over == 5:
         bc = _c("accent")
     fill_round(sw - 40, sh - TB + 5, 32, 24, bc, 8)
     text(sw - 28, sh - TB + 9, "B", _c("text"))
     if _glass() == 0:
-        fill(sw - 302, sh - TB + 5, 96, 24, _c("panel"))
-    _glyph(sw - 300, sh - TB + 9, WIFI_ROWS, _tray(_net_status("wifi_status")))
-    _glyph(sw - 276, sh - TB + 9, BT_ROWS, _tray(_net_status("bt_status")))
-    _glyph(sw - 252, sh - TB + 9, SOUND_ROWS, _c("text"))
+        fill(sw - 150, sh - TB + 5, 106, 24, _c("panel"))
+    _glyph(sw - 146, sh - TB + 9, WIFI_ROWS, _tray(_net_status("wifi_status")))
+    _glyph(sw - 122, sh - TB + 9, BT_ROWS, _tray(_net_status("bt_status")))
+    _glyph(sw - 98, sh - TB + 9, SOUND_ROWS, _c("text"))
     b = battery()                               # v3.0.69: how full the battery is (v3.2.15: an icon, filled to the pct)
     iy = sh - TB + 10
-    fill_round(sw - 234, iy, 24, 14, _c("text_dim"), 3)
-    fill(sw - 232, iy + 2, 20, 10, _c("panel"))
-    fill(sw - 210, iy + 4, 3, 6, _c("text_dim"))
+    fill_round(sw - 76, iy, 24, 14, _c("text_dim"), 3)
+    fill(sw - 74, iy + 2, 20, 10, _c("panel"))
+    fill(sw - 52, iy + 4, 3, 6, _c("text_dim"))
     if b >= 0:
         pct = b & 255
         st = b >> 8
@@ -344,11 +340,11 @@ def _clock_draw():
             c = _c("bad")
         lvl = (20 * pct) // 100
         if lvl > 0:
-            fill(sw - 232, iy + 2, lvl, 10, c)
+            fill(sw - 74, iy + 2, lvl, 10, c)
     else:                                       # v3.1.50: no battery in the machine - said by a small crossed battery
         i = 0
         while i < 8:
-            fill(sw - 231 + i * 2, iy + 11 - i, 3, 2, _c("bad"))
+            fill(sw - 73 + i * 2, iy + 11 - i, 3, 2, _c("bad"))
             i = i + 1
 
 
@@ -423,10 +419,10 @@ def _taskbar():
             x = x + 112
         slot = slot + 1
     m = msg
-    room = (sw - 386 - x) // 8
+    room = (sw - 232 - x) // 8
     if drawer < 0:                              # which desktop, and the way to the next
         t = "< " + str(page + 1) + "/" + str(pages) + " >"
-        text(sw - 368, sh - TB + 9, t, _c("text"))
+        text(sw - 214, sh - TB + 9, t, _c("text"))
     if room < 0:
         room = 0
     if len(m) > room:
@@ -445,6 +441,7 @@ def _all():
     over_keep = 0
     toast_on = 0
     image_fit(0, 0, sw, sh, "desktop")          # the wallpaper is the DATA of the old desktop object
+    _peek(0)                                    # v3.2.21: the curtain shows a little at the top
     bar_keep = 0                                # (the screen is new: the taskbar keeps what lies under it anew)
     n = 0
     while n < len(ITEMS):
@@ -642,9 +639,44 @@ def _bag(n):
     return 1
 
 
+def _peek(lit):
+    # v3.2.21: the curtain always shows a little at the top edge, so that one knows it is there; lit: the mouse is on it
+    c = _c("line")
+    if lit == 1:
+        c = _c("accent")
+    fill_round(sw // 2 - 70, 0, 140, 7, c, 3)
+    fill(sw // 2 - 16, 2, 32, 1, _c("text_dim"))
+    fill(sw // 2 - 16, 4, 32, 1, _c("text_dim"))
+
+
 def _curtain():
-    # the curtain: comes down from the top edge
+    # the curtain: slides down from the top edge (v3.2.21: in eight steps - each shows a little more of it)
+    clip(sw // 2 - 300, 4, 600, 1)              # (the frame _over_open draws at once is held back: the slide shows it)
     _over_open(sw // 2 - 300, 4, 600, 180, 4)
+    clip_off()
+    k = 1
+    while k <= 8:
+        clip(over_x, over_y, over_w, (over_h * k) // 8)
+        _curtain_paint()
+        clip_off()
+        k = k + 1
+
+
+def _curtain_clock():
+    # the time and the date, drawn anew every second while the curtain is down (v3.2.21: it stood still)
+    t = system("time")
+    fill_round(over_x + 430, over_y + 62, 156, 82, _c("panel_hi"), 10)
+    if len(t) >= 16:
+        text_big(over_x + 448, over_y + 68, t[11:16], _c("text"), 3)     # the clock, three times as big
+        text(over_x + 468, over_y + 122, t[0:10], _c("text_dim"))        # and the date under it
+
+
+def _curtain_paint():
+    if _glass() == 1:
+        look_frame(LK[0], over_x, over_y, over_w, over_h)
+    else:
+        fill_round(over_x, over_y, over_w, over_h, _c("accent"), 10)
+        fill_round(over_x + 1, over_y + 1, over_w - 2, over_h - 2, _c("panel"), 9)
     j = 0
     while j < 6:
         x = over_x + 12 + j * 97
@@ -659,9 +691,7 @@ def _curtain():
     text(over_x + 38, over_y + 152, "Wi-Fi", _c("text_dim"))                 # the PCI bus, or not (no driver yet)
     _net_icon(over_x + 110, over_y + 148, _net_status("bt_status"), "B")
     text(over_x + 132, over_y + 152, "Bluetooth", _c("text_dim"))
-    t = system("time")
-    if len(t) >= 16:
-        text_big(over_x + 448, over_y + 72, t[11:16], _c("text"), 3)     # the clock, three times as big
+    _curtain_clock()
     fill_round(over_x + 260, over_y + 172, 80, 4, _c("line"), 2)
 
 
@@ -1045,18 +1075,18 @@ def _click(mx, my):
         return 0
     if _over_close() == 1:
         return 0
-    if my < 6:
+    if my < 8 and mx >= sw // 2 - 80 and mx < sw // 2 + 80:     # v3.2.21: a click on the peek of the curtain
         _curtain()
         return 0
     if my >= sh - TB:
         if mx >= sw - 40:                       # v3.2.20 (T133): the bags
             _bags_open()
             return 0
-        if mx >= sw - 304 and mx < sw - 44:     # the icons and the clock: the curtain says more
+        if mx >= sw - 150 and mx < sw - 44:     # the icons: the curtain says more (and has the time)
             _curtain()
             return 0
-        if drawer < 0 and mx >= sw - 372 and mx < sw - 308:
-            if mx < sw - 340:
+        if drawer < 0 and mx >= sw - 218 and mx < sw - 154:
+            if mx < sw - 186:
                 _turn(page - 1)
             else:
                 _turn(page + 1)
@@ -1104,7 +1134,7 @@ def _right(mx, my):
 
 def run(a, b):
     _look_tell()
-    global sw, sh, rows, seen_tasks, seen_notes, bag_hover
+    global sw, sh, rows, seen_tasks, seen_notes, bag_hover, peek_lit
     sw = screen_w()
     sh = screen_h()
     rows = (sh - TB - 18) // CH
@@ -1150,6 +1180,13 @@ def run(a, b):
                 rest_done = 0
                 if over == 2:
                     _over_close()
+            on_peek = 0
+            if my < 8 and mx >= sw // 2 - 80 and mx < sw // 2 + 80:
+                on_peek = 1
+            if over == 0 and on_peek != peek_lit:     # v3.2.21: the peek lights while the mouse is on it
+                peek_lit = on_peek
+                cursor_hide()
+                _peek(peek_lit)
             if over == 5 and _bag_at(mx, my) != bag_hover:    # v3.2.20: the thing under the mouse, its name and META
                 bag_hover = _bag_at(mx, my)
                 cursor_hide()
@@ -1235,6 +1272,10 @@ def run(a, b):
                 if over == 0:
                     cursor_hide()
                     _clock()
+                    cursor_show(mx, my)
+                elif over == 4:                     # v3.2.21: the curtain's clock went on standing still
+                    cursor_hide()
+                    _curtain_clock()
                     cursor_show(mx, my)
             elif rest_done == 0 and over == 0 and old_b == 0 and ticks() - rest_t >= 70:
                 rest_done = 1
