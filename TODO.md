@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.2.08 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.2.09 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -925,6 +925,16 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.2.09** **T123, step 2: Pages draws buttons and fields as the element objects of the system's theme.** NOT RUN IN QEMU (checked
+under Python). The owner's rule of 13 October - a system theme is followed everywhere by itself - and PARADIGM 5.2/5.5:
+in Pages every `<button>` is drawn as the theme's element `PREFIX_button` (gl_button in glass) and every `<input>` as
+`PREFIX_field` - the picture for its state (a button that has the keys: down; a field that has them: focus), the words
+in the middle in the theme's ink, through pyton/look.py (look_element, look_size: the element's pictures read from its
+`parts:`). **A page may name its element object**, as it names a picture: `<button src="gl_go" onclick="...">` - drawn as
+that object (PARADIGM 5.5, the way NET names `src` and `href`). A label too long for the element's picture, or a theme
+with no element objects, falls back to the page's CSS as before. *Checked under Python* (build/work/pages_try.py with no
+theme, pages_try2.py with element objects): the page of Base laid out both ways. **Next**: Interfacer putting out pages
+for Pages (its buttons' DOES = object.socket, no script); T122 - the libraries as objects.
 - [ ] **v3.2.08** **T123, the first step: Pages - the new shower of pages, by the standard; a socket answers with ONE click.** NOT RUN IN
 QEMU (the owner, 14 October 2026: no more QEMU; v3.2.07 was the last version run there) - checked under Python only.
 *The object, described first*: `pages` (apps/Pages.asmo, a program of the desk; NET stays beside it, PARADIGM 7.3). It
@@ -3035,7 +3045,9 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.08):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.09):
+      85. *Pages with the theme (v3.2.09)*: Base > P - the buttons and fields of the page are the glass elements of the theme.
+Change the look in Settings and open the page again: they follow it.
       84. *Pages (v3.2.08, not run anywhere yet)*: open Base with a table, press **P**: Pages shows the page of Base. Type a table's
 name in the upper field, then click **Show the table** (or Tab to it and Enter): the rows must appear at once, with no
 See. Then a line of SQL in the lower field and **Ask**. Also open **Pages** from the desk: it lists the pages of the cabinet.

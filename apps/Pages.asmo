@@ -14,7 +14,7 @@
 # font-size (24 and more: big letters), font-weight, width, height, white-space: pre, text-align: center.
 # What it does not: the PyTon scripts of NET's pages (a script's function in onclick is said so, not run).
 
-from look import look_load, look_changed, look_colour
+from look import look_load, look_changed, look_colour, look_element, look_size
 META = {"type": "icon", "label": "Pages", "kind": "app"}
 
 LK = []
@@ -38,6 +38,29 @@ def _c(role):
     if len(LK) == 0:
         LK.append(look_load())
     return look_colour(LK[0], role)
+
+
+def _elem(nd):
+    # the element object a button or a field is drawn as: [kind, a look whose prefix names it] or None.
+    # <button src="gl_go"> names one (PARADIGM 5.5: a page names a child by the object's name); else the theme's own
+    # (the system's theme followed everywhere, by itself)
+    if len(LK) == 0:
+        LK.append(look_load())
+    L = LK[0]
+    src = nd["a"].get("src", "")
+    if nd["tag"] == "button" or nd["tag"] == "input":
+        if src != "" and meta_of(src, "type") == "element":
+            k = src.find("_")
+            if k > 0:
+                L2 = {}
+                for key in L:
+                    L2[key] = L[key]
+                L2["prefix"] = src[0:k]
+                return [src[k + 1:], L2]
+        kind = "button" if nd["tag"] == "button" else "field"
+        if L["prefix"] != "" and meta_of(L["prefix"] + "_" + kind, "type") == "element":
+            return [kind, L]
+    return None
 
 
 def draw(x, y):
@@ -387,6 +410,10 @@ def _thing_size(nd):
     pad = _four(st.get("padding", "0"))
     bw = _border(st)[0]
     if nd["tag"] == "input":
+        el = _elem(nd)
+        if el is not None:
+            nd["el"] = el
+            return look_size(el[1], el[0])
         w = _px(st.get("width", "200px"))
         return [w, LH + pad[0] + pad[2] + 2 * bw]
     if nd["tag"] == "img":
@@ -395,6 +422,12 @@ def _thing_size(nd):
     for w in _words_of({"tag": "span", "kids": nd["kids"], "text": "", "st": st, "a": {}}):
         label = label + w[0]
     nd["label"] = label
+    el = _elem(nd)
+    if el is not None:                  # the theme's picture, when the label fits on it
+        sz = look_size(el[1], el[0])
+        if len(label) * CW + 16 <= sz[0]:
+            nd["el"] = el
+            return [sz[0], sz[1]]
     return [len(label) * _cw(st) + pad[1] + pad[3] + 2 * bw, _lh(st) + pad[0] + pad[2] + 2 * bw]
 
 
@@ -570,6 +603,23 @@ def _paint(nd, ink, ox, oy):
     if nd["tag"] == "#text":
         for ln in nd.get("lines", []):
             _say(ln[0], ln[1] + ox, ln[2] + oy - top, st, col)
+        return 0
+    if "el" in nd:                      # an element object of the theme: its picture for its state, the words on it
+        el = nd["el"]
+        focused = 1 if (len(FOCUS) > 0 and FOCUS[0] is nd) else 0
+        look_element(el[1], x, y, el[0], focused)
+        HITS.append([x, y, b[2], b[3], nd])
+        ink = look_colour(el[1], "text")
+        if nd["tag"] == "button":
+            t = nd.get("label", "")
+            _say(t, x + (b[2] - len(t) * CW) // 2, y + (b[3] - LH) // 2 + 1, st, ink)
+        else:
+            v = nd["value"]
+            room = (b[2] - 24) // CW
+            shown = v[max(0, len(v) - room):len(v)]
+            if focused == 1:
+                shown = shown + "_"
+            _say(shown, x + 12, y + (b[3] - LH) // 2 + 1, st, ink)
         return 0
     if br[0] > 0:
         fill_round(x, y, b[2], b[3], br[1], rad)
