@@ -1,0 +1,39 @@
+# q_v3_verify_3208.txt - the check of v3.2.08 - v3.2.16 (asked by the owner, 14 Oct 2026): Base -> Pages (key P),
+# a notice from Base reaching Notifier, and the Wi-Fi / Bluetooth status acpi writes.
+qemu -smp 2 -m 2G -cpu max
+waitlog [chain] the system started 300
+wait 12
+moveto 352 331
+click
+wait 6
+text people
+enter
+text name town age
+enter
+wait 3
+snap v_01_table_made
+key q
+text insert into people (name, town, age) values ('Maria', 'Sofia', 34), ('Ivan', 'Plovdiv', 9)
+enter
+wait 2
+key p
+wait 10
+snap v_02_pages
+esc
+wait 3
+esc
+wait 3
+snap v_03_desk_toast
+moveto 56 750
+click
+wait 4
+type notifier
+wait 5
+snap v_04_notifier
+esc
+wait 2
+type view wifi_status
+wait 3
+type view bt_status
+wait 3
+snap v_05_status

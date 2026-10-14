@@ -227,7 +227,7 @@ def _tile(x, y, colour, letter):
 
 
 def _net_icon(x, y, on, letter):
-    # v3.2.16 (T21, T22): a small badge on the taskbar - bright if found on the PCI bus, dim if not (or not read yet)
+    # v3.2.16 (T21, T22): a small badge (in the curtain) - bright if found on the PCI bus, dim if not (or not read yet)
     colour = _c("text_dim")
     if on == 1:
         colour = _c("on")

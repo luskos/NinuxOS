@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.2.17** (14 October 2026)
+  - Pages: a bordered box with no background is see-through (answers were invisible); white-space: pre keeps its lines. v3.2.08 - v3.2.16 checked in QEMU.
 - **v3.2.16** (14 October 2026)
   - T20 put right (the switcher's `>` is no longer clipped - icon alone, as asked); T21 and T22 finished: Wi-Fi and Bluetooth badges in the curtain, found on the PCI bus or not.
 - **v3.2.15** (14 October 2026)

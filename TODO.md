@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.2.16 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.2.17 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -39,6 +39,19 @@ test/qemu/q_v3_3212_libs.txt - both new objects of v3.2.11-12 start by their nam
 does. Libtry's window shows wordkit's four functions linked and called correctly (`wordkit linked in 1 ticks:
 adder, count_words, shout, total`, then the right answers); Notifier opens and says `(no notices yet)`, no
 refusal, no crash. Both ways of T122's libraries-as-objects work in NinuxOS itself, not only natively on Windows.
+
+**v3.2.08 - v3.2.16 checked in QEMU (the owner, 14 Oct: "verify that it is up to the mark")**: q_v3_verify_3208.txt
+and q_v3_verify_pages.txt. Works: a notice from Base reaches Notifier (toast and list); acpi really writes
+`wifi_status`/`bt_status`; Base -> P -> Pages, all three buttons start their socket. **Two faults found in Pages
+(v3.2.08) and put right in v3.2.17**: a box with a border and no background was filled white, so the answer -
+in the page's light letters - could not be seen at all; and `white-space: pre` lost its line breaks (the parser
+squeezed the spaces before it knew the style). Not run: Interfacer -> Pages (v3.2.10) through Interfacer's window.
+**The Bible (T38) is parked on the git branch `wip-bible`** (in the sealed bundle, not in the build): the King
+James text (Project Gutenberg #10, public domain, assets/bible/kjv_pg10.txt), tools/make_bible.py, a reader
+apps/Bible.asmo. It does not fit: 4.3 MB takes the cabinet past sector 0x8000, where the UEFI start lies. The
+owner's choice: move the UEFI start further out (the old open question), or pack the text (~1.4 MB with deflate -
+but PyTon builds a long text by adding letter to letter, square time: a linear way to make text is needed first).
+**The order now (the owner, 14 Oct): refactoring.**
 
 **Since then (session 0b369c3f, 14 October 2026)**: the DeepSeek talks read for the engine (docs/ENGINE_IDEAS.md,
 T126), a Python Photon with 20 trials (test/photon_lab, docs/ENGINE_LAB.md), **v3.2.04** Photon key 7 `lit` (suit
@@ -963,6 +976,16 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.2.17** **v3.2.08 - v3.2.16 checked in QEMU, two faults of Pages put right.** At the owner's word ("verify that it is up to
+the mark"): test/qemu/q_v3_verify_3208.txt and q_v3_verify_pages.txt. Works as written: a notice from Base reaches
+Notifier (the toast, then Notifier's list); acpi writes wifi_status / bt_status (seen with `view`); Base -> P -> Pages,
+the buttons Tables, Show the table and Ask each start their socket of base. **Faults of v3.2.08 (Pages), put right**:
+(1) a box with a border and no background was filled white - the answer, drawn in the page's light letters, could not
+be seen at all; now such a box is see-through, only its four edges drawn; (2) `white-space: pre` lost its line breaks
+(the parser squeezed the spaces before it knew the style); a text node now keeps the text as written too, and a pre box
+lays it out by its own lines. Seen in QEMU: the list of tables, a table, an SQL answer, each on its lines. Not run:
+Interfacer -> Pages through Interfacer's window. The Bible (T38) is parked on the branch wip-bible (it does not fit
+before the UEFI start - the owner's choice, see the top of this file).
 - [ ] **v3.2.16** **T20 put right; T21 and T22 finished.** v3.2.15's battery icon widened the taskbar's fixed place and clipped the `>`
 of the desktop switcher `< 1/1 >` beside it - found while fitting Wi-Fi/Bluetooth into the same corner. Put right:
 the per-cent number is gone, the icon alone (as the owner's own v3.1.46 note asked: "an icon in place of the
@@ -3147,7 +3170,9 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.16):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.17):
+      93. *Base page (v3.2.17)*: Base > make a table > P: in Pages press Tables, type the table's name + Enter + Show the table,
+type a line of SQL + Enter + Ask - each answer shows at once in the box below, line under line.
       92. On the Y520: the taskbar's `< 1/1 >` (or however many desktops) must show whole, with the battery icon right after
 it. Pull the curtain down (the top edge of the screen): two more badges, Wi-Fi and Bluetooth - bright if the
 Y520's own card answers on the PCI bus. Bluetooth is likely still dim even if the Y520 has it (it is probably

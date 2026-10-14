@@ -1,0 +1,38 @@
+# q_v3_verify_pages.txt - v3.2.08 - 10 (T123): the page of Base shown by Pages - its buttons answer in one click.
+qemu -smp 2 -m 2G -cpu max
+waitlog [chain] the system started 300
+wait 12
+moveto 352 331
+click
+wait 6
+text people
+enter
+text name town age
+enter
+wait 2
+key q
+text insert into people (name, town, age) values ('Maria', 'Sofia', 34), ('Ivan', 'Plovdiv', 9)
+enter
+wait 2
+key p
+wait 10
+moveto 136 178
+click
+wait 8
+snap w_01_tables
+moveto 348 178
+click
+text people
+enter
+moveto 556 178
+click
+wait 8
+snap w_02_show
+moveto 176 230
+click
+text select name, age from people order by age
+enter
+moveto 386 230
+click
+wait 8
+snap w_03_ask

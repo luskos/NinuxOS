@@ -133,11 +133,13 @@ def _parse(h):
             for nd in stack:
                 if nd["tag"] == "pre":
                     pre = 1
+            raw = t
             if pre == 0:
                 t = " ".join(t.replace(chr(10), " ").replace(chr(9), " ").split())
             if t.strip() != "" or pre == 1:
                 tn = _node("#text", {})
                 tn["text"] = _unent(t)
+                tn["raw"] = _unent(raw)         # (v3.2.17) as written: CSS white-space: pre lays it out by its own lines
                 stack[len(stack) - 1]["kids"].append(tn)
         if j >= n:
             break
@@ -550,6 +552,8 @@ def _lines(run, x, y, w, st):
             cw = _cw(pst)
             lineh = max(lineh, _lh(pst))
             if pre:
+                if pn["tag"] == "#text" and "raw" in pn:
+                    t = pn["raw"]
                 for i, part in enumerate(t.split(chr(10))):
                     if i > 0:
                         cy = cy + lineh
@@ -621,12 +625,15 @@ def _paint(nd, ink, ox, oy):
                 shown = shown + "_"
             _say(shown, x + 12, y + (b[3] - LH) // 2 + 1, st, ink)
         return 0
-    if br[0] > 0:
+    if br[0] > 0 and bgc >= 0:
         fill_round(x, y, b[2], b[3], br[1], rad)
-        if bgc >= 0:
-            fill_round(x + br[0], y + br[0], b[2] - 2 * br[0], b[3] - 2 * br[0], bgc, max(0, rad - 1))
-        else:
-            fill_round(x + br[0], y + br[0], b[2] - 2 * br[0], b[3] - 2 * br[0], 0xFFFFFF, max(0, rad - 1))
+        fill_round(x + br[0], y + br[0], b[2] - 2 * br[0], b[3] - 2 * br[0], bgc, max(0, rad - 1))
+    elif br[0] > 0:                     # (v3.2.17) no background: see-through - the four edges only, the page shows
+        w = br[0]                       # inside (it was filled white, and a page of light letters lost them there)
+        fill(x, y, b[2], w, br[1])
+        fill(x, y + b[3] - w, b[2], w, br[1])
+        fill(x, y, w, b[3], br[1])
+        fill(x + b[2] - w, y, w, b[3], br[1])
     elif bgc >= 0:
         fill_round(x, y, b[2], b[3], bgc, rad)
     if nd["tag"] in ("button", "input", "img"):
