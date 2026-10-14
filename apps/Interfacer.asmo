@@ -134,7 +134,7 @@ def _panel():
         f = 0
         if focus == 2:
             f = 1
-        _line(CY + 134, "what it DOES (a function)", EDO[sel], f)
+        _line(CY + 134, "what it DOES (a function, or object.socket)", EDO[sel], f)
     text(wx + PX + 8, wy + CY + 190, "Colour", _c("text_dim"))
     i = 0
     while i < 8:
@@ -353,6 +353,19 @@ def _has_def(code, name):
     return 0
 
 
+def _socket(does):
+    # what a part DOES names a socket of an object - "object.socket" - and not a function of the page
+    for ch in does:
+        if ch == ".":
+            return 1
+    return 0
+
+
+def _kept(field):
+    # the name of the text object a field of this page is kept in: PAGE_FIELD, as long as a name may be
+    return (page + "_" + field)[0:15]
+
+
 def _html():
     order = _order()
     nl = "\n"
@@ -385,6 +398,10 @@ def _html():
     made = ""       # the lines of script Interfacer writes itself
     names = "# the parts of this page, by their names:"
     stubs = []
+    wired = 0       # v3.2.03 (T122): a button of this page calls a socket of an object - "object.socket"
+    for i in order:
+        if _socket(EDO[i]) == 1:
+            wired = 1
     k = 0
     for i in order:
         t = ET[i]
@@ -392,17 +409,21 @@ def _html():
         name = ENM[i]
         does = EDO[i]
         names = names + " " + name + " (" + KINDS[t] + ")"
-        if does != "":
+        if does != "" and _socket(does) == 0:
             stubs.append(does)
         if t == 3:
             act = ""
-            if does != "":
+            if does != "" and _socket(does) == 1:
+                act = ' onclick="' + does + '"'          # NET calls that socket of that object
+            elif does != "":
                 act = ' onclick="' + does + '()"'
             s = s + "<div" + cls + '><button id="' + name + '" class="q' + str(k) + '"' + act + ">" + ETX[i] + "</button></div>" + nl
         elif t == 4:
             act = ""
-            if does != "":
+            if does != "" and _socket(does) == 0:
                 act = ' onenter="' + does + '()"'
+            elif wired == 1:
+                act = ' onenter="keep()"'               # Enter keeps the fields for the socket to read
             s = s + "<div" + cls + '><input id="' + name + '" class="q' + str(k) + '" value="' + ETX[i] + '"' + act + "></div>" + nl
         elif t == 5 or t == 6:
             off = "[ ] "
@@ -435,6 +456,19 @@ def _html():
         else:
             s = s + '<div id="' + name + '"' + cls + ">" + ETX[i] + "</div>" + nl
         k = k + 1
+    if wired == 1:
+        # a page hands what was typed to an object by keeping it in the cabinet: a text object a field, PAGE_FIELD.
+        # The socket reads it with load_text. (The PyTon of pages takes no call inside a call: a line each.)
+        made = made + "def keep():" + nl
+        n = 0
+        for j in order:
+            if ET[j] == 4:
+                made = made + '    v = value("' + ENM[j] + '")' + nl
+                made = made + '    save_object("' + _kept(ENM[j]) + '", "text", v)' + nl
+                n = n + 1
+        if n == 0:
+            made = made + "    pass" + nl
+        made = made + nl
     yours = ""
     if meta_of(page, "type") == "page":
         yours = _yours(load_text(page))
@@ -457,7 +491,11 @@ def _html():
     for one in _cut(_design(), nl):     # the design itself, so that the page is one object and Load needs no other
         s = s + "#i " + one + nl
     s = s + "# a tick or a switch NAME is on when NAME_on is 1; a slider NAME stands at NAME_at (0 .. 100);" + nl
-    s = s + '# value("NAME") is what a field holds; set_text("NAME", "...") changes what a part says.' + nl + nl + made
+    s = s + '# value("NAME") is what a field holds; set_text("NAME", "...") changes what a part says.' + nl
+    if wired == 1:
+        s = s + "# a button that DOES object.socket calls that socket of that object. Enter in a field keeps every field" + nl
+        s = s + "# as a text object of the cabinet named PAGE_FIELD (" + page + "_...): the socket reads it with load_text." + nl
+    s = s + nl + made
     s = s + "# -- yours --" + nl + yours
     s = s + "</script>" + nl + "</body>" + nl + "</html>" + nl
     return s
@@ -610,6 +648,8 @@ def _typekey(k):
             if len(row[sel]) > 0:
                 row[sel] = row[sel][0:len(row[sel]) - 1]
         elif _name_letter(k) and len(row[sel]) < 14:
+            row[sel] = row[sel] + chr(k)
+        elif focus == 2 and (_name_letter(k) or k == 46) and len(row[sel]) < 30:     # v3.2.03: object.socket
             row[sel] = row[sel] + chr(k)
     _panel()
     return 0

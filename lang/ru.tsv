@@ -187,8 +187,10 @@ b7c09646	Put in:
 0293de92	            3. press A and type a value for each column, Enter after each	
 c52dc20a	            4. arrows move, E changes, S sorts by the column, D deletes	
 a976822a	            5. ESC, open Base again, type  people : the table is there	
-096dbe8e	    save_object("dbask", "dbask", value("q"))	
-bda56769	    set_text("msg", "kept: " + value("q"))	
+b75319e1	    m = "kept: " + q	
+fba1b923	    q = value("q")	
+a51a3df6	    save_object("dbask", "dbask", q)	
+b0cef5a5	    set_text("msg", m)	
 866e3fa1	   (the first 	
 887bb38a	  (the text `	
 fc52cd9b	 (...) values (...)	
@@ -206,7 +208,7 @@ a714162b	</style></head><body><div class="top"><h1>Base</h1><span class="muted">
 25b3af1c	<button onclick="keep()">Keep</button><button onclick="base.ask">Ask</button><a href="basepage">Show</a></div>	
 5139070f	<div class="ans">	
 b9c2a85c	<div class="wrap"><div class="row"><input id="q" value="" onenter="keep()">	
-cd3dbaf6	<div id="msg" class="muted">Type a statement, Enter keeps it, Ask carries it out.</div>	
+b542ad7e	<div id="msg" class="muted">Type a statement and press Enter (it is kept); Ask carries it out; Show brings the answer.</div>	
 a69733db	<html><head><title>Base</title><link rel="stylesheet" href="theme"><style>	
 519107a0	<script type="pyton">	
 6e564ec8	A add  E change  D delete  S sort  O other table  Q SQL  R who answers	
@@ -367,16 +369,20 @@ d5204fe4	every type	все типы
 da6fb254	    #     set_text("	
 96570d23	    #     x = value("	
 81f07ba8	    # what happens when it is pressed. For example (each line begins with four spaces):	
+8b997615	    v = value("	
 f8c12a43	 { width: 	
 a4c7d847	" class="q	
 ce5b89c1	" onclick="	
 84ce8379	" value="	
 90a9969c	", "Hello, " + x)	
+188736ba	", "text", v)	
 c20d7854	", str(	
 32a66773	">50</span> <button onclick="	
 cc58b5c7	# -- made by Interfacer: written anew at every Save --	
 fe0b27ae	# -- yours --	
+efeb6184	# a button that DOES object.socket calls that socket of that object. Enter in a field keeps every field	
 47f819dd	# a tick or a switch NAME is on when NAME_on is 1; a slider NAME stands at NAME_at (0 .. 100);	
+2b55fc6a	# as a text object of the cabinet named PAGE_FIELD (	
 15e69723	# the parts of this page, by their names:	
 0848547a	# value("NAME") is what a field holds; set_text("NAME", "...") changes what a part says.	
 c82176e9	' (its design is inside it). Show tries it, Code opens it in Studio.	
@@ -402,6 +408,7 @@ bf2eece1	The page:
 8b0e2422	There is a page '	
 aeddfe22	Tick	
 0a7eaf0c	Type a name for the page first (Tab until the line under the page is marked).	
+3c327ab6	_...): the socket reads it with load_text.	
 9f2412c4	_less()">-</button> <span id="	
 6668a016	a switch	
 3da1f56f	a tick	
@@ -410,7 +417,7 @@ adba6371	drag = move   corner = size
 9bb3d7b0	its NAME (the code calls it so)	
 9ec8af24	its name: letters, digits, _	
 e01ee305	its text	
-76710d12	what it DOES (a function)	
+d73b48e9	what it DOES (a function, or object.socket)	
 e30eff92	Alt	
 717e1e93	Del	
 1f7a4f9e	Esc	

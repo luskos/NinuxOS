@@ -457,13 +457,15 @@ def _page(answer):
     h = h + '</style></head><body><div class="top"><h1>Base</h1><span class="muted">a line of SQL; the engine is the object base, its socket ask</span></div>'
     h = h + '<div class="wrap"><div class="row"><input id="q" value="" onenter="keep()">'
     h = h + '<button onclick="keep()">Keep</button><button onclick="base.ask">Ask</button><a href="basepage">Show</a></div>'
-    h = h + '<div id="msg" class="muted">Type a statement, Enter keeps it, Ask carries it out.</div>'
+    h = h + '<div id="msg" class="muted">Type a statement and press Enter (it is kept); Ask carries it out; Show brings the answer.</div>'
     h = h + '<div class="ans">' + answer + '</div></div>'
     nl = chr(10)
     h = h + '<script type="pyton">' + nl
     h = h + 'def keep():' + nl
-    h = h + '    save_object("dbask", "dbask", value("q"))' + nl
-    h = h + '    set_text("msg", "kept: " + value("q"))' + nl + nl
+    h = h + '    q = value("q")' + nl             # (the PyTon of pages takes no call inside a call: a line each)
+    h = h + '    save_object("dbask", "dbask", q)' + nl
+    h = h + '    m = "kept: " + q' + nl
+    h = h + '    set_text("msg", m)' + nl + nl
     h = h + 'def again():' + nl
     h = h + '    reload()' + nl
     h = h + '</script></body></html>'

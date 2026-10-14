@@ -187,8 +187,10 @@ b7c09646	apps/Bags.asmo	1	yes	Put in:
 0293de92	apps/Base.asmo	1	yes	            3. press A and type a value for each column, Enter after each
 c52dc20a	apps/Base.asmo	1	yes	            4. arrows move, E changes, S sorts by the column, D deletes
 a976822a	apps/Base.asmo	1	yes	            5. ESC, open Base again, type  people : the table is there
-096dbe8e	apps/Base.asmo	1	yes	    save_object("dbask", "dbask", value("q"))
-bda56769	apps/Base.asmo	1	yes	    set_text("msg", "kept: " + value("q"))
+b75319e1	apps/Base.asmo	1	yes	    m = "kept: " + q
+fba1b923	apps/Base.asmo	1	yes	    q = value("q")
+a51a3df6	apps/Base.asmo	1	yes	    save_object("dbask", "dbask", q)
+b0cef5a5	apps/Base.asmo	1	yes	    set_text("msg", m)
 866e3fa1	apps/Base.asmo	1	yes	   (the first 
 887bb38a	apps/Base.asmo	1	yes	  (the text `
 fc52cd9b	apps/Base.asmo	1	yes	 (...) values (...)
@@ -206,7 +208,7 @@ a714162b	apps/Base.asmo	1	yes	</style></head><body><div class="top"><h1>Base</h1
 25b3af1c	apps/Base.asmo	1	yes	<button onclick="keep()">Keep</button><button onclick="base.ask">Ask</button><a href="basepage">Show</a></div>
 5139070f	apps/Base.asmo	1	yes	<div class="ans">
 b9c2a85c	apps/Base.asmo	1	yes	<div class="wrap"><div class="row"><input id="q" value="" onenter="keep()">
-cd3dbaf6	apps/Base.asmo	1	yes	<div id="msg" class="muted">Type a statement, Enter keeps it, Ask carries it out.</div>
+b542ad7e	apps/Base.asmo	1	yes	<div id="msg" class="muted">Type a statement and press Enter (it is kept); Ask carries it out; Show brings the answer.</div>
 a69733db	apps/Base.asmo	1	yes	<html><head><title>Base</title><link rel="stylesheet" href="theme"><style>
 519107a0	apps/Base.asmo	2	yes	<script type="pyton">
 6e564ec8	apps/Base.asmo	1	yes	A add  E change  D delete  S sort  O other table  Q SQL  R who answers
@@ -234,7 +236,7 @@ edbfc2bf	apps/Base.asmo	1	yes	a space between (for example: name phone town):
 ea235f73	apps/Base.asmo	1	yes	arrows move   ESC closes
 126bc1ff	apps/Base.asmo	1	yes	base.ask: dbask is of type [
 55881f37	apps/Base.asmo	1	yes	def again():
-81dc8045	apps/Base.asmo	1	yes	def keep():
+81dc8045	apps/Base.asmo	2	yes	def keep():
 cfce06a2	apps/Base.asmo	1	yes	in the cabinet: this disk has no database place
 44e178d2	apps/Base.asmo	1	yes	in the database's place: 
 70991b4c	apps/Base.asmo	1	yes	insert into 
@@ -367,16 +369,20 @@ d5204fe4	apps/Files.asmo	1	yes	every type
 da6fb254	apps/Interfacer.asmo	1	yes	    #     set_text("
 96570d23	apps/Interfacer.asmo	1	yes	    #     x = value("
 81f07ba8	apps/Interfacer.asmo	1	yes	    # what happens when it is pressed. For example (each line begins with four spaces):
+8b997615	apps/Interfacer.asmo	1	yes	    v = value("
 f8c12a43	apps/Interfacer.asmo	1	yes	 { width: 
 a4c7d847	apps/Interfacer.asmo	2	yes	" class="q
 ce5b89c1	apps/Interfacer.asmo	1	yes	" onclick="
 84ce8379	apps/Interfacer.asmo	1	yes	" value="
 90a9969c	apps/Interfacer.asmo	1	yes	", "Hello, " + x)
+188736ba	apps/Interfacer.asmo	1	yes	", "text", v)
 c20d7854	apps/Interfacer.asmo	1	yes	", str(
 32a66773	apps/Interfacer.asmo	1	yes	">50</span> <button onclick="
 cc58b5c7	apps/Interfacer.asmo	1	yes	# -- made by Interfacer: written anew at every Save --
 fe0b27ae	apps/Interfacer.asmo	2	yes	# -- yours --
+efeb6184	apps/Interfacer.asmo	1	yes	# a button that DOES object.socket calls that socket of that object. Enter in a field keeps every field
 47f819dd	apps/Interfacer.asmo	1	yes	# a tick or a switch NAME is on when NAME_on is 1; a slider NAME stands at NAME_at (0 .. 100);
+2b55fc6a	apps/Interfacer.asmo	1	yes	# as a text object of the cabinet named PAGE_FIELD (
 15e69723	apps/Interfacer.asmo	1	yes	# the parts of this page, by their names:
 0848547a	apps/Interfacer.asmo	1	yes	# value("NAME") is what a field holds; set_text("NAME", "...") changes what a part says.
 c82176e9	apps/Interfacer.asmo	1	yes	' (its design is inside it). Show tries it, Code opens it in Studio.
@@ -402,6 +408,7 @@ bf2eece1	apps/Interfacer.asmo	1	yes	The page:
 8b0e2422	apps/Interfacer.asmo	1	yes	There is a page '
 aeddfe22	apps/Interfacer.asmo	1	maybe	Tick
 0a7eaf0c	apps/Interfacer.asmo	1	yes	Type a name for the page first (Tab until the line under the page is marked).
+3c327ab6	apps/Interfacer.asmo	1	yes	_...): the socket reads it with load_text.
 9f2412c4	apps/Interfacer.asmo	1	yes	_less()">-</button> <span id="
 6668a016	apps/Interfacer.asmo	1	yes	a switch
 3da1f56f	apps/Interfacer.asmo	1	yes	a tick
@@ -410,7 +417,7 @@ adba6371	apps/Interfacer.asmo	1	yes	drag = move   corner = size
 9bb3d7b0	apps/Interfacer.asmo	1	yes	its NAME (the code calls it so)
 9ec8af24	apps/Interfacer.asmo	1	yes	its name: letters, digits, _
 e01ee305	apps/Interfacer.asmo	1	yes	its text
-76710d12	apps/Interfacer.asmo	1	yes	what it DOES (a function)
+d73b48e9	apps/Interfacer.asmo	1	yes	what it DOES (a function, or object.socket)
 e30eff92	apps/Keys.asmo	1	maybe	Alt
 717e1e93	apps/Keys.asmo	1	maybe	Del
 1f7a4f9e	apps/Keys.asmo	1	maybe	Esc

@@ -153,6 +153,10 @@ How to use this paper:
     The same for the door to the source container (v3.1.96: `source_service`); its check at the start is in a suit.
 9.5 The trial of v3.1.85 (Base, key P): the page built as one text by the program. Against 5.1 - 5.4.
 
+9.6 What is known to work for 5.5 - 5.6 with the NET the system has (v3.2.03; a finding, not a rule): a button
+    names a socket as `onclick="object.socket"`; the page hands a typed text over by keeping it as a text object
+    of the cabinet (`PAGE_FIELD`), a line each in its script - the PyTon of pages takes no call inside a call.
+
 ## 10. Open, to be decided by the owner
 
 - 5.5: the line of HTML that names an element object.

@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.2.02 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.2.03 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -29,6 +29,13 @@ system can be run here in QEMU (`python tools/qemu/qrun.py SCRIPT --img IMAGE --
   works. The idea is that the newer paradigm is easy and intuitive, that everybody can write all that is needed
   and put objects together easily from the machine with Ninux itself - many people will use intelligences, but it
   is no bad thing to make it as it should be and as I have explained it." After it: the Relay (the real USB wire).
+
+**T122, where it stands (v3.2.03)**: the round page -> socket of an object -> answer works in QEMU for Base (key P;
+test/qemu/q_v3_basepage.txt). The rule found: the PyTon of pages takes no call inside a call - a line each.
+Interfacer writes the wiring (a button that DOES `object.socket`, `keep()` for the fields). Next, in order: Base
+whole as a page (sockets `tables`, `show` beside `ask`); the answer of a socket read by the page without three
+clicks - that wants the new shower of pages (T123: a page function `call("object.socket")`); Based folded into
+Base; the five small programs; the libraries as objects. The entry of v3.2.03 below has the reasons.
 
 **Open, the owner's to decide**: the cabinet grows towards the UEFI start (objects end near sector 23500, the UEFI
 start is at 32768: about 4 MB of new objects - the kernel's `disk_find_room` knows no limit); the whole cabinet
@@ -843,6 +850,32 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.2.03** **T122, the step that was missing: a page hands what was typed to a socket of an object - found, working, and written by Interfacer itself.**
+*What stood open since v3.1.85*: in the trial of Base as a page (key P) the statement typed in the field did not
+reach the socket `base.ask`. *The cause* was neither the cabinet nor the kernel: **the PyTon of pages (the old one,
+inside NET) takes no call inside a call** - `save_object("dbask", "dbask", value("q"))` does nothing and says
+nothing. With a line each (`q = value("q")`, then `save_object("dbask", "dbask", q)`) the object is kept.
+**The whole round is seen in QEMU now** (q_v3_basepage.txt): the page of Base in NET, a statement typed, Keep (or
+Enter), Ask - NET calls the socket `ask` of the object `base`, the socket reads the kept text, asks the database,
+writes the page anew with the answer - Show: `select name, age from people order by age` -> `Ivan | 9`, `Maria |
+34`, `SELECT 2`. **So the way of the paradigm works with what the system has**: an interface is a page; what a
+button does is `onclick="object.socket"`; what the page hands over lies in the cabinet as a text object the socket
+reads (`load_text`); what the socket answers it writes where the page shows it.
+**Interfacer writes this wiring** (apps/Interfacer.asmo): what a button DOES may now be `object.socket` (a dot can be
+typed there, 30 letters) - the button gets `onclick="object.socket"`; every field of such a page gets
+`onenter="keep()"`, and Interfacer writes `keep()` itself: a line `v = value("FIELD")` and a line
+`save_object("PAGE_FIELD", "text", v)` for each field - the socket reads the text object `PAGE_FIELD`. A plain
+name is still a function of the page with its example. *Checked under Python* (the page Interfacer writes for a
+field, a button `base.ask`, a text, a button `greet`); *not run in QEMU through Interfacer's own window*.
+**What is still clumsy, and why** - three steps where one is wanted (Enter, Ask, Show): `onclick` holds one thing,
+a function of the page cannot call a socket, and NET reads a page again only through a link. A socket that has NET
+show the page (`open_with`) opens a second window of NET each time (tried, taken out). These are NET's limits, not
+the paradigm's: **one click needs the new shower of pages (T123)** - a page function `call("object.socket")` that
+waits for the socket, and `set_text` reachable from a socket's answer.
+**Next for T122, in order**: (1) Base whole as a page - the list of tables, a table shown, the line of SQL - on the
+socket `ask` and new sockets `tables`, `show`; the drawn interface stays beside it until the page does all of it;
+(2) a text object as what a socket answers with (PAGE_out), read by the page - wants T123's `call`; (3) Based
+folded into Base; (4) the five small programs; (5) the libraries as objects with sockets (6.3).
 - [ ] **v3.2.02** **The word `format`; the whole source in one text file (the owner, 14 October 2026: "add a command format - something cannot make the update; at least, if it has to be, I format the old disk" and "the simplest: one text file that is a dump of all the files of the operating system and their code and where they would lie in the project ... in one single file").**
 **`format`** (k_words entry 10; the word and the suit put on in kernel/New.kasm): alone it names the disks - number,
 name, size, which one the system runs from - and says what it does. `format N GO`, in maintenance mode and never
@@ -2805,7 +2838,8 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.02):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.03):
+      79. *A page and a socket (v3.2.03)*: Base, a table, key P: the page in NET; type `select * from people`, Enter, click Ask, click Show - the answer. In Interfacer: a Field, a Button whose "what it DOES" is `base.ask`; Save; Code - the script has `keep()` written.
       78. *`format` (v3.2.02)* - from the stick: `format` (which number is which disk), `maint`, `format N GO`, `install N ERASE`, switch off, start from that disk. It ERASES that disk.
       77. *The database's sums (v3.2.01)*: after a table was saved in Base, the start says `Database: N tables whole by their sums.` Tables of before say `of before v3.2.01` until they are saved again.
       76. *Closed (v3.2.00)*: `view calc/source`, `view todo` - "no object"; the same texts in Source (the desk), with the passphrase.

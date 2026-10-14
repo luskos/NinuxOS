@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.2.03** (13 October 2026)
+  - T122: a page hands typed text to a socket of an object (the PyTon of pages takes no call inside a call - that was why it never arrived); Base's page round works; Interfacer wires a button to `object.socket` and writes `keep()` for the fields.
 - **v3.2.02** (13 October 2026)
   - The word `format` (a disk made empty for a new NinuxOS, the texts and the container laid on it; then `install N ERASE`); `tools/dump_source.py`: the whole source in one text file, build/source/NinuxOS_source.txt.
 - **v3.2.01** (13 October 2026)
