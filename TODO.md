@@ -473,6 +473,26 @@ the formats and the rest we shall think of later." So these three stand before t
   draws at first. A first step with no risk to the telephone: the same layer on the PC - NinuxOS as a program over a plain
   Linux in QEMU. Joins T121 (a kernel for every architecture) and the Android relay. Not begun: the owner decides.]
 
+- [ ] **T126. The 3D engine - six ideas of the owner to be talked through ARCHITECTURALLY before anything is written (the
+  owner, 14 October 2026: "write them down so that we discuss architecturally how they will be done")**. Ideas from before
+  v2.9.59 that the v2.9.59 Photon (docs/PHOTON.md) does not have yet:
+  1. **Photon maps / "3D-avi"**: blocks of light worked out beforehand and loaded like video.
+  2. **Our own colour format ARGBTWXH...**: the levels after the first four programmable, T = time. [Claude's proposal:
+     every level a row of its own; a shader is a Vatman circuit over those rows.]
+  3. **Cheap per-dot shaders in many layers.**
+  4. **Collision as a UV map**, detailed only in the sphere around a moving body.
+  5. **Players joined peer to peer sharing the rendering; games streamed as objects** (see "META, local or global" above).
+  6. **Pyramids or circles instead of triangles**: three spherical surfaces, the space between them averaged (T97; the
+     smooth-joined spheres of `chips picture` / Photon's ray way are a first piece of it).
+  For each, to be decided with the owner: where it lives (an object with sockets, Photon's way by a key, a suit), its data
+  format (DATA described in the common language of PARADIGM), what runs on the CPU cores, what on the Intel chip (eu.py),
+  what is baked at build/once and what per frame. Claude's note: PPCI (light baked per phase) + temporal mean a frame mostly
+  reads and mixes - the work the Intel chip is good at; photon maps and ARGBTWXH rows on top of that make an engine of its own.
+  The owner's DeepSeek talks (deepseek/graphics, 70 talks) were read on 14 October 2026: docs/ENGINE_IDEAS.md (in
+  Bulgarian) - 14 ideas with what each is today, where it would live in NinuxOS, a proposed order (each a key in
+  Photon with pictures a second) and four questions to the owner. Found: the v2.9.59 Photon descends from the
+  NPK2 Unity shader of those talks (emitters, PPCI_THRESHOLD, UCM_GAIN, TEMPORAL_ALPHA).
+
 ### A. The desk
 
 - [x] **T01. Stripes and tears when the desk is split in 4 or in 9** - as if lines of a refresh. [Mended in v3.0.93; the owner: "works, no stripes any more".]
