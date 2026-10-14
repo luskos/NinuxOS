@@ -152,10 +152,17 @@ How to use this paper:
 9.4 The relay and the door to the database's place: assembly in the kernel itself. Against 7.2 (a suit at least).
     The same for the door to the source container (v3.1.96: `source_service`); its check at the start is in a suit.
 9.5 The trial of v3.1.85 (Base, key P): the page built as one text by the program. Against 5.1 - 5.4.
+    *Put right in v3.2.06*: the page of Base is an object of its own (pages/Basepage.asmo); the program holds no
+    page in its code.
 
 9.6 What is known to work for 5.5 - 5.6 with the NET the system has (v3.2.03; a finding, not a rule): a button
     names a socket as `onclick="object.socket"`; the page hands a typed text over by keeping it as a text object
     of the cabinet (`PAGE_FIELD`), a line each in its script - the PyTon of pages takes no call inside a call.
+
+9.7 Found in v3.2.06 (a finding, not a rule): an object the build puts into the cabinet is the system's - a
+    program that writes it makes the system ask for the Administrator. So a page of the build is a pattern that is
+    never written: what a socket answers goes into a copy of it that is the user's (`basepage_out`), inside one
+    element (`id="out"`), nothing else of the page touched.
 
 ## 10. Open, to be decided by the owner
 

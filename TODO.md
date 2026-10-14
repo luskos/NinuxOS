@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.2.05 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.2.06 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -902,6 +902,24 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.2.06** **T122, step 1: Base whole as a page - the page an object of its own, its buttons three sockets of the object base.**
+*The object, described first (PARADIGM 8.2)*: `basepage` - type page, pages/Basepage.asmo: HTML + CSS + a PyTon script;
+a field `t` (a table's name) and a field `q` (a line of SQL), each kept on Enter as a text object (`basepage_t`,
+`basepage_q`: the page's PyTon takes no call inside a call - a line each); buttons **Tables** = `base.tables`, **Show the
+table** = `base.show`, **Ask** = `base.ask`; a link **See**; the answer's place is the element `id="out"`. *The sockets*
+(apps/Base.asmo): `tables` (the tables in the database's place and how much of it is taken), `show` (every row of the
+kept table), `ask` (the kept line of SQL; at most 40 rows shown, the rest counted). Each writes its answer, as HTML
+says it (& < >), into the element `out` of a copy of the page - and nothing else. **Base no longer holds its page as a
+text in its code** (PARADIGM 9.5 put right); P in Base opens the page.
+*Found on the way*: (1) a page the build puts into the cabinet is the system's: a socket that wrote it made the system
+ask for the Administrator - so the page of the build is a pattern never written, and the answer goes into the user's
+copy `basepage_out`, which See opens and whose buttons are the same (PARADIGM 9.7); (2) the new page took a place at
+the top of the cabinet and pushed programs off the desk again - it lies in the drawer `archive` (opened by its name);
+the drawer `system` is full (63). *Seen in QEMU* (test/qemu/q_v3_basepage2.txt): the page, Tables -> `people`, 40 of
+32768 sectors; Show the table `people` -> its two rows; Ask `select name, age from people where age > 10` -> Maria | 34,
+SELECT 1. *Not on the Y520.* **Still clumsy**: Enter, a button, See - three steps where one is wanted; that needs the
+new shower of pages (T123: a page function `call("object.socket")`). **Next for T122**: Based folded into Base; the
+five small programs; the libraries as objects.
 - [ ] **v3.2.05** **Benchmarks: this machine measured by NinuxOS itself - the processor, the memory, the disk - each number beside what
 Windows and Linux are known to give on the owner's Y520; the word `benchmark` and a program on the desk.** The owner
 (14 October 2026): "a benchmark app for the desk ... the processor, the disk, the memory under the most load ... the time
@@ -2957,7 +2975,10 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.05):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.06):
+      82. *Base as a page (v3.2.06)*: open Base, make or open a table, press **P**: NET shows the page. **Tables**, then **See**:
+the tables. Type a table's name in the upper field, **Enter**, **Show the table**, **See**. Type a line of SQL in the
+lower field, **Enter**, **Ask**, **See**. Say whether anything asks for a password (it must not).
       81. *Benchmarks (v3.2.05)*: open **Benchmarks** on the desk, press **A** (all; the disk part writes 16 MB where nothing
 lies and puts back what stood there) and wait; photograph the table. Press A two or three more times: the averages.
 Then **4** (your own bench) and **5** (Vatman, T shows its text). Run it from the stick and, if you can, from the

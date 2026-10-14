@@ -157,7 +157,7 @@ cf18fbf3	apps/Airxonix.asmo	2	yes	A game: a clone of Airxonix.
 d69b21b5	apps/Airxonix.asmo	5	maybe	Airxonix
 794bfe03	apps/Airxonix.asmo	13	yes	ESC closes
 d51cea30	apps/Airxonix.asmo	1	yes	Planned (T33 of the list): the program is not written yet.
-3562777b	apps/Ask.asmo	4	yes	Ask
+3562777b	apps/Ask.asmo	5	yes	Ask
 6403f2b7	apps/Ask.asmo	3	maybe	New
 a8323a2a	apps/Ask.asmo	1	maybe	Web
 494bfaa7	apps/Auth.asmo	1	yes	 h ahead of UTC
@@ -187,32 +187,21 @@ b7c09646	apps/Bags.asmo	1	yes	Put in:
 0293de92	apps/Base.asmo	1	yes	            3. press A and type a value for each column, Enter after each
 c52dc20a	apps/Base.asmo	1	yes	            4. arrows move, E changes, S sorts by the column, D deletes
 a976822a	apps/Base.asmo	1	yes	            5. ESC, open Base again, type  people : the table is there
-b75319e1	apps/Base.asmo	1	yes	    m = "kept: " + q
-fba1b923	apps/Base.asmo	1	yes	    q = value("q")
-a51a3df6	apps/Base.asmo	1	yes	    save_object("dbask", "dbask", q)
-b0cef5a5	apps/Base.asmo	1	yes	    set_text("msg", m)
 866e3fa1	apps/Base.asmo	1	yes	   (the first 
+67907747	apps/Base.asmo	1	yes	  (none yet: create table NAME (COLUMNS) in the lower field)
 887bb38a	apps/Base.asmo	1	yes	  (the text `
 fc52cd9b	apps/Base.asmo	1	yes	 (...) values (...)
-c295a91d	apps/Base.asmo	1	yes	 of its 
+c295a91d	apps/Base.asmo	2	yes	 of its 
 8240be78	apps/Base.asmo	1	yes	 rows are shown)
-53d27384	apps/Base.asmo	1	yes	 sectors are taken
+678f07ac	apps/Base.asmo	1	yes	 rows more)
+53d27384	apps/Base.asmo	2	yes	 sectors are taken
 6961100a	apps/Base.asmo	1	yes	 where ...   insert into 
-13d9de8d	apps/Base.asmo	1	yes	(no answer yet)
 4b44c73c	apps/Base.asmo	1	yes	) values 
 9036cd1a	apps/Base.asmo	1	yes	, another's: 
-c168cf8d	apps/Base.asmo	1	yes	.row { display: flex; gap: 10px; } .ans { border: 1px solid #7B5CFF; padding: 8px; margin-top: 12px; white-space: pre; }
 0095580b	apps/Base.asmo	1	yes	; a parcel 
 49ff3021	apps/Base.asmo	1	yes	; no parcel)
-a714162b	apps/Base.asmo	1	yes	</style></head><body><div class="top"><h1>Base</h1><span class="muted">a line of SQL; the engine is the object base, its socket ask</span></div>
-25b3af1c	apps/Base.asmo	1	yes	<button onclick="keep()">Keep</button><button onclick="base.ask">Ask</button><a href="basepage">Show</a></div>
-5139070f	apps/Base.asmo	1	yes	<div class="ans">
-b9c2a85c	apps/Base.asmo	1	yes	<div class="wrap"><div class="row"><input id="q" value="" onenter="keep()">
-b542ad7e	apps/Base.asmo	1	yes	<div id="msg" class="muted">Type a statement and press Enter (it is kept); Ask carries it out; Show brings the answer.</div>
-a69733db	apps/Base.asmo	1	yes	<html><head><title>Base</title><link rel="stylesheet" href="theme"><style>
-519107a0	apps/Base.asmo	2	yes	<script type="pyton">
 6e564ec8	apps/Base.asmo	1	yes	A add  E change  D delete  S sort  O other table  Q SQL  R who answers
-077fe9c5	apps/Base.asmo	6	maybe	Base
+077fe9c5	apps/Base.asmo	8	yes	Base
 a86656fa	apps/Base.asmo	1	yes	Base answers the lines of SQL itself
 d7e9916f	apps/Base.asmo	1	yes	Base keeps tables in the place of the disk that is the database's own.
 8beed388	apps/Base.asmo	1	yes	Based answers, through the relay (my box opens: 
@@ -224,8 +213,12 @@ e75c4034	apps/Base.asmo	1	yes	Enter: keep   ESC: leave as it was
 14059247	apps/Base.asmo	1	yes	In the database's place:
 424d9bc1	apps/Base.asmo	1	yes	No rows yet. A: add one.
 8942c420	apps/Base.asmo	1	yes	The name of a table (a new name makes a new table):
+5f3c538b	apps/Base.asmo	1	yes	The tables in the database's place:
 1a580fe2	apps/Base.asmo	1	yes	There is no table `
+5ace383e	apps/Base.asmo	1	yes	This disk has no place for the database: tables are texts of the cabinet.
 30f9c898	apps/Base.asmo	1	yes	To try it:  1. type  people  and press Enter
+e0efc37d	apps/Base.asmo	1	yes	Type a line of SQL in the lower field and press Enter: it is kept for Ask.
+f38573af	apps/Base.asmo	1	yes	Type a table's name in the upper field and press Enter: it is kept for Show the table.
 afda83eb	apps/Base.asmo	1	yes	` is a text, but not a table
 3e6aa43b	apps/Base.asmo	1	yes	` is not a text with rows to copy
 1e04e7ff	apps/Base.asmo	1	yes	` of the cabinet)
@@ -234,21 +227,18 @@ eaae3263	apps/Base.asmo	1	yes	` was made
 edbfc2bf	apps/Base.asmo	1	yes	a space between (for example: name phone town):
 2214970d	apps/Base.asmo	1	yes	any key: back to the table
 ea235f73	apps/Base.asmo	1	yes	arrows move   ESC closes
-126bc1ff	apps/Base.asmo	1	yes	base.ask: dbask is of type [
-55881f37	apps/Base.asmo	1	yes	def again():
-81dc8045	apps/Base.asmo	2	yes	def keep():
+c711559e	apps/Base.asmo	1	yes	base: the page basepage has no element out
 cfce06a2	apps/Base.asmo	1	yes	in the cabinet: this disk has no database place
 44e178d2	apps/Base.asmo	1	yes	in the database's place: 
 70991b4c	apps/Base.asmo	1	yes	insert into 
 4edb4b1d	apps/Base.asmo	1	yes	it came
 7a417c1f	apps/Base.asmo	1	yes	new row - 
-79ed72b8	apps/Base.asmo	1	yes	nothing was kept
-1509a742	apps/Base.asmo	2	yes	select * from 
+1509a742	apps/Base.asmo	3	yes	select * from 
 60ab1183	apps/Base.asmo	1	yes	still a text of the cabinet: it goes to the database's place when it is written
 2beabec4	apps/Base.asmo	1	yes	table `
 f16a1876	apps/Base.asmo	1	yes	the engine Based answers, through two texts of the cabinet
 7e45756e	apps/Base.asmo	1	yes	the table `
-9560b20b	apps/Based.asmo	1	yes	(nothing asked yet)
+9560b20b	apps/Based.asmo	2	yes	(nothing asked yet)
 d8fd462b	apps/Based.asmo	5	maybe	Based
 b32e96d8	apps/Based.asmo	1	yes	ESC closes - then nobody answers
 e7cedb32	apps/Based.asmo	1	yes	The engine of the database. Programs ask it; it answers.
@@ -409,6 +399,7 @@ c82176e9	apps/Interfacer.asmo	1	yes	' (its design is inside it). Show tries it, 
 8f08eeec	apps/Interfacer.asmo	1	yes	. Drag it into place; type its text; Tab: its name, what it does.
 8bba43bd	apps/Interfacer.asmo	1	yes	; font-size: 32px; font-weight: bold; 
 3ff5b6d3	apps/Interfacer.asmo	1	yes	<link rel="stylesheet" href="theme">
+519107a0	apps/Interfacer.asmo	1	yes	<script type="pyton">
 e0cbb877	apps/Interfacer.asmo	1	yes	><button onclick="
 239ca576	apps/Interfacer.asmo	2	maybe	Box
 adac6937	apps/Interfacer.asmo	1	maybe	Code
@@ -431,6 +422,7 @@ aeddfe22	apps/Interfacer.asmo	1	maybe	Tick
 6668a016	apps/Interfacer.asmo	1	yes	a switch
 3da1f56f	apps/Interfacer.asmo	1	yes	a tick
 7ae48a00	apps/Interfacer.asmo	2	yes	body { background: #101820; color: #ececf5; padding: 0; margin: 0; }
+81dc8045	apps/Interfacer.asmo	1	yes	def keep():
 adba6371	apps/Interfacer.asmo	1	yes	drag = move   corner = size
 9bb3d7b0	apps/Interfacer.asmo	1	yes	its NAME (the code calls it so)
 9ec8af24	apps/Interfacer.asmo	1	yes	its name: letters, digits, _
@@ -2745,6 +2737,12 @@ bf83f581	pages/About.asmo	1	yes	onclick="name" runs a PyTon program; onclick="ob
 dc151a5a	pages/About.asmo	4	yes	theme
 27acc694	pages/About.asmo	2	yes	type:page
 ba1c5cf7	pages/About.asmo	2	yes	type:style
+ce3df4d8	pages/Basepage.asmo	2	yes	See
+f9d816a9	pages/Basepage.asmo	1	yes	Show the table
+193daf13	pages/Basepage.asmo	1	yes	Tables
+bd3cdd37	pages/Basepage.asmo	1	yes	Type a table's name or a line of SQL and press Enter (it is kept); then the button; See shows the answer.
+4f8830b2	pages/Basepage.asmo	1	yes	kept the table: 
+1a769e4b	pages/Basepage.asmo	1	yes	the tables of the database; the engine is the object base
 77ca3fc6	pages/Context.asmo	1	yes	Broadcast
 8dd13d2a	pages/Context.asmo	1	yes	Clean data (zero)
 7cf7f195	pages/Context.asmo	1	yes	Clone...
@@ -2845,7 +2843,6 @@ cd378817	pages/Guide.asmo	1	yes	Object menus (v1.10)
 47802728	pages/Guide.asmo	1	yes	Open Studio, press F4 twice for a page template, F5 shows it here, F2 saves it to the desktop.
 466b9c08	pages/Guide.asmo	1	yes	Page scripts (v1.9)
 1dc19b77	pages/Guide.asmo	1	yes	PyTon in pages and in Studio now has text variables, lists,
-ce3df4d8	pages/Guide.asmo	1	yes	See
 d0d20aaa	pages/Guide.asmo	1	yes	Selectors: tag, .class, #id, tag.class, *, lists with commas, and :hover (.item:hover). In "a b" only the last part counts. Order: *, tags, classes, ids, then style="...".
 c31a8997	pages/Guide.asmo	1	yes	Text fields (v1.11)
 f76bdb23	pages/Guide.asmo	1	yes	The menus you get with a right-click are pages too:

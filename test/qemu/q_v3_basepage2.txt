@@ -1,0 +1,52 @@
+# q_v3_basepage2.txt - v3.2.06 (T122 step 1): the page of Base, an object of its own; its buttons the sockets tables, show, ask
+qemu -smp 2 -m 2G -cpu max
+waitlog [chain] the system started 300
+wait 12
+moveto 352 331
+click
+wait 6
+text people
+enter
+text name town age
+enter
+wait 1
+key q
+text insert into people (name, town, age) values ('Maria', 'Sofia', 34), ('Ivan', 'Plovdiv', 9)
+enter
+wait 2
+key p
+wait 8
+snap bq_01_page
+moveto 46 163
+click
+wait 5
+moveto 305 198
+click
+wait 5
+snap bq_02_tables
+moveto 200 163
+click
+wait 1
+text people
+enter
+wait 2
+moveto 385 163
+click
+wait 5
+moveto 305 198
+click
+wait 5
+snap bq_03_show
+moveto 115 199
+click
+wait 1
+text select name, age from people where age > 10
+enter
+wait 2
+moveto 257 199
+click
+wait 5
+moveto 305 198
+click
+wait 5
+snap bq_04_ask

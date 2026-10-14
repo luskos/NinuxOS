@@ -8,6 +8,8 @@
 # tables that lie in the database's place. A statement may name several tables not fetched yet.
 # v3.1.75 - finding, fetching and writing the tables is pyton/based.py now (db_open, db_ask): what Base did for
 # itself any program can do with two calls. Base is the first program on it.
+# v3.2.05 - P: Base as a page (T122): the object basepage (pages/Basepage.asmo) is the interface; its buttons are
+# the sockets tables, show and ask of this object, which write their answer into a copy of the page (basepage_out).
 # v3.1.76 - R: who answers the lines of SQL - Base itself, or the engine Based through the relay of the kernel,
 # or Based through two texts of the cabinet (R starts Based if it does not run). The owner: "both, we shall see
 # which works better".
@@ -450,52 +452,103 @@ def _resized():
     _bar()
 
 
-def _page(answer):
-    # Base as a page of NET: the interface is HTML + CSS, what a button does is a socket of this object
-    h = '<html><head><title>Base</title><link rel="stylesheet" href="theme"><style>'
-    h = h + '.row { display: flex; gap: 10px; } .ans { border: 1px solid #7B5CFF; padding: 8px; margin-top: 12px; white-space: pre; }'
-    h = h + '</style></head><body><div class="top"><h1>Base</h1><span class="muted">a line of SQL; the engine is the object base, its socket ask</span></div>'
-    h = h + '<div class="wrap"><div class="row"><input id="q" value="" onenter="keep()">'
-    h = h + '<button onclick="keep()">Keep</button><button onclick="base.ask">Ask</button><a href="basepage">Show</a></div>'
-    h = h + '<div id="msg" class="muted">Type a statement and press Enter (it is kept); Ask carries it out; Show brings the answer.</div>'
-    h = h + '<div class="ans">' + answer + '</div></div>'
-    nl = chr(10)
-    h = h + '<script type="pyton">' + nl
-    h = h + 'def keep():' + nl
-    h = h + '    q = value("q")' + nl             # (the PyTon of pages takes no call inside a call: a line each)
-    h = h + '    save_object("dbask", "dbask", q)' + nl
-    h = h + '    m = "kept: " + q' + nl
-    h = h + '    set_text("msg", m)' + nl + nl
-    h = h + 'def again():' + nl
-    h = h + '    reload()' + nl
-    h = h + '</script></body></html>'
-    return h
+def _esc(s):
+    # a text as it may stand inside a page: & < > said as HTML says them
+    out = ""
+    for ch in s:
+        if ch == "&":
+            out = out + "&amp;"
+        elif ch == "<":
+            out = out + "&lt;"
+        elif ch == ">":
+            out = out + "&gt;"
+        else:
+            out = out + ch
+    return out
+
+
+def _put_out(said):
+    # what a socket answers goes into a copy of the page object basepage - basepage_out, the user's - inside its
+    # element out; nothing else of the page is touched, and the page itself (the build's, pages/Basepage.asmo) is
+    # never written (a system object: changing it would ask for the Administrator). v3.2.06, T122
+    p = load_text("basepage")
+    a = p.find('id="out">')
+    if a < 0:
+        log("base: the page basepage has no element out")
+        return 0
+    a = a + 9
+    e = p.find("</div>", a)
+    if e < 0:
+        return 0
+    save_page("basepage_out", p[0:a] + _esc(said) + p[e:len(p)])
+    return 1
+
+
+def _kept(nm):
+    # a text the page kept (basepage_q, basepage_t), or ""
+    if meta_of(nm, "type") == "":
+        return ""
+    return load_text(nm).strip()
+
+
+def _answer(q):
+    # a line of SQL carried out, the answer as lines of text
+    try:
+        r = db_ask(db_open(), q, db_now())
+    except ValueError as err:
+        return q + chr(10) + "ERROR: " + str(err)
+    said = q + chr(10)
+    if len(r["columns"]) > 0:
+        said = said + " | ".join(r["columns"]) + chr(10)
+        n = 0
+        for one in r["rows"]:
+            if n < 40:
+                cells = []
+                for v in one:
+                    cells.append(_shown(v))
+                said = said + " | ".join(cells) + chr(10)
+            n = n + 1
+        if n > 40:
+            said = said + "(" + str(n - 40) + " rows more)" + chr(10)
+    return said + r["note"]
 
 
 def ask():
-    # a socket: the statement kept in the text `dbask` carried out, the answer written into the page
-    said = ""
-    kind = meta_of("dbask", "type")     # (the page keeps it with save_object: its type is what the page said)
-    log("base.ask: dbask is of type [" + kind + "]")
-    if kind == "":
-        said = "nothing was kept"
-    else:
-        q = load_text("dbask")
-        try:
-            r = db_ask(db_open(), q, db_now())
-            said = q + chr(10)
-            if len(r["columns"]) > 0:
-                said = said + " | ".join(r["columns"]) + chr(10)
-                for one in r["rows"]:
-                    cells = []
-                    for v in one:
-                        cells.append(_shown(v))
-                    said = said + " | ".join(cells) + chr(10)
-            said = said + r["note"]
-        except ValueError as err:
-            said = q + chr(10) + "ERROR: " + str(err)
-    log("base.ask: " + said[0:60])
-    save_page("basepage", _page(said))
+    # a socket: the line of SQL the page kept (basepage_q) carried out
+    q = _kept("basepage_q")
+    if q == "":
+        _put_out("Type a line of SQL in the lower field and press Enter: it is kept for Ask.")
+        return 0
+    log("base.ask: " + q[0:60])
+    _put_out(_answer(q))
+    return 1
+
+
+def tables():
+    # a socket: the tables of the database
+    d = db_open()["place"]
+    if d is None:
+        _put_out("This disk has no place for the database: tables are texts of the cabinet.")
+        return 0
+    said = "The tables in the database's place:" + chr(10)
+    n = 0
+    for nm in d["tables"]:
+        said = said + "  " + nm + chr(10)
+        n = n + 1
+    if n == 0:
+        said = said + "  (none yet: create table NAME (COLUMNS) in the lower field)" + chr(10)
+    said = said + str(bd_used(d)) + " of its " + str(bd_size(d)) + " sectors are taken"
+    _put_out(said)
+    return n
+
+
+def show():
+    # a socket: the table whose name the page kept (basepage_t), all its rows
+    t = _kept("basepage_t")
+    if t == "":
+        _put_out("Type a table's name in the upper field and press Enter: it is kept for Show the table.")
+        return 0
+    _put_out(_answer("select * from " + t))
     return 1
 
 
@@ -687,8 +740,7 @@ def _press(k):
             note = ""
         elif k == 114 or k == 82:       # R: who answers
             _who()
-        elif k == 112 or k == 80:       # P: Base as a page of NET (the trial of the object way)
-            save_page("basepage", _page("(no answer yet)"))
+        elif k == 112 or k == 80:       # P: Base as a page of NET - the page is the object basepage (T122)
             open_with("net", "show", "basepage")
     _see()
     _table()

@@ -187,30 +187,19 @@ b7c09646	Put in:
 0293de92	            3. press A and type a value for each column, Enter after each	
 c52dc20a	            4. arrows move, E changes, S sorts by the column, D deletes	
 a976822a	            5. ESC, open Base again, type  people : the table is there	
-b75319e1	    m = "kept: " + q	
-fba1b923	    q = value("q")	
-a51a3df6	    save_object("dbask", "dbask", q)	
-b0cef5a5	    set_text("msg", m)	
 866e3fa1	   (the first 	
+67907747	  (none yet: create table NAME (COLUMNS) in the lower field)	
 887bb38a	  (the text `	
 fc52cd9b	 (...) values (...)	
 c295a91d	 of its 	
 8240be78	 rows are shown)	
+678f07ac	 rows more)	
 53d27384	 sectors are taken	
 6961100a	 where ...   insert into 	
-13d9de8d	(no answer yet)	
 4b44c73c	) values 	
 9036cd1a	, another's: 	
-c168cf8d	.row { display: flex; gap: 10px; } .ans { border: 1px solid #7B5CFF; padding: 8px; margin-top: 12px; white-space: pre; }	
 0095580b	; a parcel 	
 49ff3021	; no parcel)	
-a714162b	</style></head><body><div class="top"><h1>Base</h1><span class="muted">a line of SQL; the engine is the object base, its socket ask</span></div>	
-25b3af1c	<button onclick="keep()">Keep</button><button onclick="base.ask">Ask</button><a href="basepage">Show</a></div>	
-5139070f	<div class="ans">	
-b9c2a85c	<div class="wrap"><div class="row"><input id="q" value="" onenter="keep()">	
-b542ad7e	<div id="msg" class="muted">Type a statement and press Enter (it is kept); Ask carries it out; Show brings the answer.</div>	
-a69733db	<html><head><title>Base</title><link rel="stylesheet" href="theme"><style>	
-519107a0	<script type="pyton">	
 6e564ec8	A add  E change  D delete  S sort  O other table  Q SQL  R who answers	
 077fe9c5	Base	
 a86656fa	Base answers the lines of SQL itself	
@@ -224,8 +213,12 @@ e75c4034	Enter: keep   ESC: leave as it was
 14059247	In the database's place:	
 424d9bc1	No rows yet. A: add one.	
 8942c420	The name of a table (a new name makes a new table):	
+5f3c538b	The tables in the database's place:	
 1a580fe2	There is no table `	
+5ace383e	This disk has no place for the database: tables are texts of the cabinet.	
 30f9c898	To try it:  1. type  people  and press Enter	
+e0efc37d	Type a line of SQL in the lower field and press Enter: it is kept for Ask.	
+f38573af	Type a table's name in the upper field and press Enter: it is kept for Show the table.	
 afda83eb	` is a text, but not a table	
 3e6aa43b	` is not a text with rows to copy	
 1e04e7ff	` of the cabinet)	
@@ -234,15 +227,12 @@ eaae3263	` was made
 edbfc2bf	a space between (for example: name phone town):	
 2214970d	any key: back to the table	
 ea235f73	arrows move   ESC closes	
-126bc1ff	base.ask: dbask is of type [	
-55881f37	def again():	
-81dc8045	def keep():	
+c711559e	base: the page basepage has no element out	
 cfce06a2	in the cabinet: this disk has no database place	
 44e178d2	in the database's place: 	
 70991b4c	insert into 	
 4edb4b1d	it came	
 7a417c1f	new row - 	
-79ed72b8	nothing was kept	
 1509a742	select * from 	
 60ab1183	still a text of the cabinet: it goes to the database's place when it is written	
 2beabec4	table `	
@@ -409,6 +399,7 @@ c82176e9	' (its design is inside it). Show tries it, Code opens it in Studio.
 8f08eeec	. Drag it into place; type its text; Tab: its name, what it does.	
 8bba43bd	; font-size: 32px; font-weight: bold; 	
 3ff5b6d3	<link rel="stylesheet" href="theme">	
+519107a0	<script type="pyton">	
 e0cbb877	><button onclick="	
 239ca576	Box	
 adac6937	Code	
@@ -431,6 +422,7 @@ aeddfe22	Tick
 6668a016	a switch	
 3da1f56f	a tick	
 7ae48a00	body { background: #101820; color: #ececf5; padding: 0; margin: 0; }	
+81dc8045	def keep():	
 adba6371	drag = move   corner = size	
 9bb3d7b0	its NAME (the code calls it so)	
 9ec8af24	its name: letters, digits, _	
@@ -2745,6 +2737,12 @@ bf83f581	onclick="name" runs a PyTon program; onclick="object.socket" calls a so
 dc151a5a	theme	
 27acc694	type:page	
 ba1c5cf7	type:style	
+ce3df4d8	See	
+f9d816a9	Show the table	
+193daf13	Tables	
+bd3cdd37	Type a table's name or a line of SQL and press Enter (it is kept); then the button; See shows the answer.	
+4f8830b2	kept the table: 	
+1a769e4b	the tables of the database; the engine is the object base	
 77ca3fc6	Broadcast	
 8dd13d2a	Clean data (zero)	
 7cf7f195	Clone...	
@@ -2845,7 +2843,6 @@ cd378817	Object menus (v1.10)
 47802728	Open Studio, press F4 twice for a page template, F5 shows it here, F2 saves it to the desktop.	
 466b9c08	Page scripts (v1.9)	
 1dc19b77	PyTon in pages and in Studio now has text variables, lists,	
-ce3df4d8	See	
 d0d20aaa	Selectors: tag, .class, #id, tag.class, *, lists with commas, and :hover (.item:hover). In "a b" only the last part counts. Order: *, tags, classes, ids, then style="...".	
 c31a8997	Text fields (v1.11)	
 f76bdb23	The menus you get with a right-click are pages too:	

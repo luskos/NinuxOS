@@ -1,0 +1,48 @@
+<html>
+<head>
+  <title>Base</title>
+  <link rel="stylesheet" href="theme">
+  <style>
+    /* v3.2.05 (T122): the page of Base - an object of its own (pages/Basepage.asmo), no longer a text in Base's
+       code. What its buttons do are sockets of the object base: base.tables, base.show, base.ask. What is typed
+       is kept by the page as a text object the socket reads (basepage_q: a line of SQL, basepage_t: a table's
+       name) - the PyTon of pages takes no call inside a call: a line each. This page is the build's and is never
+       written; a socket answers into a copy of it, basepage_out (the user's object), inside the element out and
+       nothing else; See opens that copy, whose buttons are the same.
+       (One click instead of Enter, a button and See needs the new shower of pages: T123.) */
+    .row { display: flex; gap: 10px; align-items: center; padding: 4px 0; }
+    .out { border: 1px solid #7B5CFF; padding: 8px 10px; margin-top: 12px; white-space: pre; font-family: monospace; }
+    .hint { color: #8C88A8; }
+  </style>
+</head>
+<body>
+  <div class="top"><h1>Base</h1><span class="muted">the tables of the database; the engine is the object base</span></div>
+  <div class="wrap">
+    <div class="row">
+      <button onclick="base.tables">Tables</button>
+      <input id="t" value="" onenter="keep_t()">
+      <button onclick="base.show">Show the table</button>
+    </div>
+    <div class="row">
+      <input id="q" value="" onenter="keep_q()">
+      <button onclick="base.ask">Ask</button>
+      <a href="basepage_out">See</a>
+    </div>
+    <div id="msg" class="hint">Type a table's name or a line of SQL and press Enter (it is kept); then the button; See shows the answer.</div>
+    <div class="out" id="out">(nothing asked yet)</div>
+  </div>
+<script type="pyton">
+def keep_t():
+    t = value("t")
+    save_object("basepage_t", "text", t)
+    m = "kept the table: " + t
+    set_text("msg", m)
+
+def keep_q():
+    q = value("q")
+    save_object("basepage_q", "text", q)
+    m = "kept: " + q
+    set_text("msg", m)
+</script>
+</body>
+</html>

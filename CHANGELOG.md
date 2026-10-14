@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.2.06** (13 October 2026)
+  - T122: the page of Base is an object of its own (basepage); its buttons are the sockets tables, show and ask of the object base, which answer into a copy of the page. Base holds no page in its code.
 - **v3.2.05** (13 October 2026)
   - Benchmarks: the word `benchmark` (k_bench) measures the processor (clock, cores, whole numbers, AVX2 + FMA, SHA-256), the memory (read/write/copy, all cores, latency, caches) and the disk (in a row, 4 KB, a write that puts back what stood there), beside known Windows/Linux values; the program Benchmarks on the desk keeps every run and its averages. The shield no longer refuses every program of the desk. Source is on the desk again.
 - **v3.2.04** (13 October 2026)
