@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.2.11** (13 October 2026)
+  - Libraries as objects, way 1: pyton/serve.py (ask an object by the relay and start its socket); Notifier, the notices as an object that serves every program. Not run in QEMU.
 - **v3.2.10** (13 October 2026)
   - Interfacer's Show opens the page in Pages; Pages takes keep() as keeping the fields. Not run in QEMU.
 - **v3.2.09** (13 October 2026)

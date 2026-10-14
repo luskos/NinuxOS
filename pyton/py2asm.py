@@ -122,7 +122,7 @@ RUNTIME_NEEDS = ['_add', '_sub', '_mul', '_truediv', '_floordiv', '_mod', '_pow'
 KINDS = {'int': [0, 7], 'bool': [7], 'str': [1], 'list': [2], 'dict': [3], 'float': [4], 'tuple': [5], 'set': [9]}
 # the libraries written in PyTon that a program may ask for: `from NAME import ...` (pyton/NAME.py).
 # Only the functions that are called get into the program.
-LIBRARIES = ('formats', 'tables', 'notices', 'packed', 'sql', 'basedisk', 'based', 'basehere', 'parcels', 'parcelhere', 'look', 'reach', 'locked')
+LIBRARIES = ('formats', 'tables', 'notices', 'packed', 'sql', 'basedisk', 'based', 'basehere', 'parcels', 'parcelhere', 'look', 'reach', 'locked', 'serve')
 
 NOT_YET = {ast.Import: 'import', ast.With: 'with', ast.Yield: 'yield',
            ast.YieldFrom: 'yield', ast.AsyncFunctionDef: 'async', ast.Await: 'await',

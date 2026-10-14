@@ -483,6 +483,33 @@ def places(img, tables, changed):
         img[b:b + 32] = bytes(32)
 
 
+def _placed():
+    """apps/places.txt as {name: drawer}"""
+    out = {}
+    listing = os.path.join(ROOT, 'apps', 'places.txt')
+    if os.path.exists(listing):
+        for row in open(listing, encoding='utf-8').read().splitlines():
+            parts = row.split('#')[0].split()
+            if len(parts) == 2:
+                out[parts[0]] = parts[1]
+    return out
+
+
+PLACED = _placed()
+
+
+def drawer_named(img, tables, name):
+    """v3.2.11: the table of the drawer of that name, or None - a new object places.txt sends to a drawer goes there
+    at once and never takes a place at the top (where it pushed Source off the desk)"""
+    if not name:
+        return None
+    for e, n, lba, sectors, ident in tables[0].entries(img):
+        if n == name and type_at(img, lba) == 'cabinet':
+            at = lba * SECTOR + struct.unpack_from('<Q', img, lba * SECTOR + 0x10)[0]
+            return next((t for t in tables[1:] if t.at == at), None)
+    return None
+
+
 def system_drawer(img, tables):
     """the table of the drawer `system` - the system's own programs and things (the top of the cabinet is full)"""
     for e, n, lba, sectors, ident in tables[0].entries(img):
@@ -1167,8 +1194,9 @@ def main():
             changed.append('added, in the drawer system: ' + said)
             added.append(line)
             continue
-        said, line = add_object(img, tables, open(path, 'rb').read(), os.path.splitext(os.path.basename(path))[0])
-        changed.append('added: ' + said)
+        into = drawer_named(img, tables, PLACED.get(os.path.splitext(os.path.basename(path))[0]))
+        said, line = add_object(img, tables, open(path, 'rb').read(), os.path.splitext(os.path.basename(path))[0], into)
+        changed.append(('added, in the drawer %s: ' % PLACED[os.path.splitext(os.path.basename(path))[0]] if into else 'added: ') + said)
         added.append(line)
     places(img, tables, changed)                # v3.1.16: once more - what was just added may have a drawer to go to as well
     if a.unknown_program:                       # a program the Sentinel does not know (test/qemu/q_v3_guard.txt)

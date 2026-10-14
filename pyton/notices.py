@@ -8,10 +8,16 @@
 # seconds; `view notices` shows them all. No call of the system was added for it: a notice is an object,
 # like everything else, and any program that may write a text may give one.
 # (This library calls the system - load_text, save_text - so, unlike formats and tables, it runs in
-# NinuxOS only.)
+# NinuxOS only.) v3.2.11: the line is handed to the object Notifier (apps/Notifier.asmo) by the relay, and Notifier
+# keeps it - the notices are an object that serves every program (PARADIGM 6.3); with no Notifier, kept here.
 
 
 def notify(who, what):
+    # v3.2.11: handed to the object Notifier (pyton/serve.py), which keeps it; with no Notifier, kept here as before
+    if relay_put("Notifier", chr(10) + who + ": " + what) != 0:
+        if open_with("notifier", "add", "notifier") >= 0:
+            return 1
+        relay_take("Notifier")
     t = ""
     if meta_of("notices", "type") == "text":
         t = load_text("notices")

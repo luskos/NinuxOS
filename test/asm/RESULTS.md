@@ -1,9 +1,9 @@
-# The assembler of NinuxOS against NASM (version 3.2.10)
+# The assembler of NinuxOS against NASM (version 3.2.11)
 
 Made by `python test/asm/run_asm.py`: every source assembled by pyton/asm.py and by NASM, the images compared
 byte for byte.
 
-**87 sources the same as NASM's, 0 different or refused, 2 NASM does not take either.** pyton/asm.py took 27.5 s for all of them, NASM 30.0 s.
+**88 sources the same as NASM's, 0 different or refused, 2 NASM does not take either.** pyton/asm.py took 28.8 s for all of them, NASM 31.2 s.
 
 - the boot sector, `boot/Boot.kasm`: the same 512 bytes
 - the kernel, `kernel/Kernel.kasm`: the same 245752 bytes
@@ -68,12 +68,12 @@ byte for byte.
 - a program for NinuxOS (apps/Dock.asmo), `build/asm/dock.asm`: the same 52720 bytes
 - a program for NinuxOS (apps/Npad.asmo), `build/asm/npad.asm`: the same 66336 bytes
 - a program for NinuxOS (apps/Doom.asmo), `build/asm/doom.asm`: the same 56096 bytes
-- a program for NinuxOS (apps/Sudoku.asmo), `build/asm/sudoku.asm`: the same 47952 bytes
+- a program for NinuxOS (apps/Sudoku.asmo), `build/asm/sudoku.asm`: the same 48336 bytes
 - a program for NinuxOS (apps/Auth.asmo), `build/asm/auth.asm`: the same 52488 bytes
-- a program for NinuxOS (apps/Solitaire.asmo), `build/asm/solitaire.asm`: the same 50880 bytes
-- a program for NinuxOS (apps/Chess.asmo), `build/asm/chess.asm`: the same 56216 bytes
+- a program for NinuxOS (apps/Solitaire.asmo), `build/asm/solitaire.asm`: the same 51272 bytes
+- a program for NinuxOS (apps/Chess.asmo), `build/asm/chess.asm`: the same 56608 bytes
 - a program for NinuxOS (apps/QR.asmo), `build/asm/qr.asm`: the same 53152 bytes
-- a program for NinuxOS (apps/Base.asmo), `build/asm/base.asm`: the same 200904 bytes
+- a program for NinuxOS (apps/Base.asmo), `build/asm/base.asm`: the same 201192 bytes
 - a program for NinuxOS (apps/Nizon.asmo), `build/asm/nizon.asm`: the same 39368 bytes
 - a program for NinuxOS (apps/Nether.asmo), `build/asm/nether.asm`: the same 39400 bytes
 - a program for NinuxOS (apps/Vedit.asmo), `build/asm/vedit.asm`: the same 39344 bytes
@@ -94,3 +94,4 @@ byte for byte.
 - a program for NinuxOS (apps/Benchmarks.asmo), `build/asm/benchmarks.asm`: the same 51792 bytes
 - a program for NinuxOS (apps/Basetry.asmo), `build/asm/basetry.asm`: the same 52320 bytes
 - a program for NinuxOS (apps/Pages.asmo), `build/asm/pages.asm`: the same 96296 bytes
+- a program for NinuxOS (apps/Notifier.asmo), `build/asm/notifier.asm`: the same 38616 bytes

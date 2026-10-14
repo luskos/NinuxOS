@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.2.10 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.2.11 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -925,6 +925,17 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.2.11** **T122, the libraries as objects - way 1: an object that serves (the owner, 14 October 2026: "make both, why not have
+options").** NOT RUN IN QEMU. **pyton/serve.py**: a thing several programs need is a program of the cabinet with a
+socket, asked by the relay of the kernel - svc_call(OBJECT, LABEL, SOCKET, TEXT) hands the text over and starts the
+socket as a task; svc_ask(..., TICKS) also waits for the answer in the asker's own box; the serving socket takes the
+questions with svc_next(LABEL) and answers with svc_reply. Nothing is written to the disk on the way. **The first such
+object: Notifier** (apps/Notifier.asmo, in the drawer archive): `notify()` (pyton/notices.py) hands the line to it, its
+socket `add` keeps every line waiting among the notices (the text `notices` the desk shows); opened, it lists them.
+With no Notifier, notify keeps the line itself as before. (The database is already such an object: Base, v3.2.07.)
+Way 2 - a library as an object of compiled code loaded into the program and called directly - comes next.
+*On the way*: a new object that apps/places.txt sends to a drawer now goes there at once (tools/build_disk.py
+drawer_named) - it no longer takes a place at the top first and pushes Source off the desk.
 - [ ] **v3.2.10** **T123, step 3: Interfacer's pages shown by Pages.** NOT RUN IN QEMU. Interfacer's Show now saves the page and has Pages
 show it (`pages_open` + spawn) - a button whose DOES is `object.socket` answers there with one click; NET still shows
 the same page when asked (open_with net show). The fields Interfacer writes with `onenter="keep()"` (the script NET
@@ -3050,7 +3061,9 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.10):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.11):
+      87. *Notifier (v3.2.11)*: play a game of Sudoku or Chess to its end (or make a table in Base): the notice must still come
+at the upper right; then archive > Notifier lists the notices.
       86. *Interfacer > Pages (v3.2.10)*: make a page in Interfacer with a field and a button whose DOES is e.g. base.ask, Save,
 Show: Pages shows it; type, press the button: the answer comes at once.
       85. *Pages with the theme (v3.2.09)*: Base > P - the buttons and fields of the page are the glass elements of the theme.

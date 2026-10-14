@@ -1,0 +1,89 @@
+# Notifier.asmo - Notifier: the notices of the system as an object that serves every program (NinuxOS v3.2.11; T19,
+# PARADIGM 6.3 - a thing several programs need is an object with sockets, not source copied into each).
+# A program says: notify("Chess", "mate - you have won") (pyton/notices.py), which hands the line to this object by
+# the relay (pyton/serve.py) and starts its socket `add`. The socket adds every line waiting to the text object
+# `notices` (the last twenty kept); the desk shows the newest at the upper right for five seconds, as before.
+# Opened from the drawer, Notifier shows the notices kept. ESC closes.
+
+from serve import svc_call, svc_ask, svc_next, svc_reply
+from look import look_load, look_changed, look_colour
+META = {"type": "icon", "label": "Notifier", "kind": "app"}
+
+LK = []
+
+
+def _c(role):
+    if len(LK) == 0:
+        LK.append(look_load())
+    return look_colour(LK[0], role)
+
+
+def draw(x, y):
+    fill_round(x + 24, y + 8, 48, 48, 0x1C1A32, 6)
+    fill_round(x + 30, y + 18, 36, 20, 0x2E9BEA, 6)
+    fill(x + 36, y + 24, 24, 3, 0xFFFFFF)
+    fill(x + 36, y + 30, 16, 3, 0xFFFFFF)
+    text(x + 13, y + 59, "Notifier", 0x000000)
+    text(x + 12, y + 58, "Notifier", 0xFFFFFF)
+
+
+def _keep(line):
+    t = ""
+    if meta_of("notices", "type") == "text":
+        t = load_text("notices")
+    t = t + line + chr(10)
+    lines = 0
+    for ch in t:
+        if ch == chr(10):
+            lines = lines + 1
+    at = 0
+    while lines > 20:
+        while t[at] != chr(10):
+            at = at + 1
+        at = at + 1
+        lines = lines - 1
+    save_text("notices", t[at:])
+    return lines
+
+
+def add(o, b):
+    # a socket: every line waiting in the box "Notifier" kept among the notices
+    n = 0
+    while True:
+        req = svc_next("Notifier")
+        if req is None:
+            break
+        _keep(req[1])
+        svc_reply(req[0], "kept")
+        n = n + 1
+    return n
+
+
+def open(sw, sh):
+    ww = 640
+    wh = 420
+    wx = (sw - ww) // 2
+    wy = (sh - 34 - wh) // 2
+    window(wx, wy, ww, wh, "Notifier")
+    fill(wx + 12, wy + 36, ww - 24, wh - 48, _c("ground"))
+    text(wx + 20, wy + 44, "The notices of the system, the newest last. ESC closes.", _c("text_dim"))
+    lines = []
+    if meta_of("notices", "type") == "text":
+        one = ""
+        for ch in load_text("notices"):
+            if ch == chr(10):
+                lines.append(one)
+                one = ""
+            else:
+                one = one + ch
+    y = wy + 70
+    for ln in lines:
+        text(wx + 20, y, ln[0:(ww - 40) // 8], _c("text"))
+        y = y + 18
+    if len(lines) == 0:
+        text(wx + 20, y, "(no notices yet)", _c("text_dim"))
+    while True:
+        e = poll()
+        if e == 1 and key() == 27:
+            break
+    return 0

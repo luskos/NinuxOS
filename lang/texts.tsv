@@ -586,6 +586,9 @@ e366229f	apps/Nizon.asmo	2	yes	A program for shopping.
 d6a25cdc	apps/Nizon.asmo	5	maybe	Nizon
 07a5a024	apps/Nizon.asmo	1	yes	Planned (T28 of the list): the program is not written yet.
 4de63af9	apps/Nizon.asmo	1	yes	Stands on NET: offers, messages, the Authenticator.
+934b3089	apps/Notifier.asmo	1	yes	(no notices yet)
+b2e17488	apps/Notifier.asmo	5	maybe	Notifier
+0e340ba1	apps/Notifier.asmo	1	yes	The notices of the system, the newest last. ESC closes.
 1f55ce7d	apps/Npad.asmo	2	yes	 - STOPPED (Space goes on)
 dc4d72f6	apps/Npad.asmo	1	yes	 - Space stops, arrows: speed and back, ESC: the text
 294e276e	apps/Npad.asmo	1	yes	 - Space, arrows, Tab: by words, ESC
