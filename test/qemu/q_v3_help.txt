@@ -1,0 +1,20 @@
+# q_v3_help.txt - v3.2.20 (T134, T131): `help` - every word in columns; `help WORD`; the words of New.kasm, now a table, still answer
+qemu -smp 2 -m 2G -cpu max
+waitlog [chain] the system started 300
+esc
+wait 2
+type help
+wait 5
+snap h_01_help
+type cls
+type help format
+wait 3
+type help copy
+wait 3
+type help nosuch
+wait 3
+type tasks
+wait 2
+type usbc
+wait 6
+snap h_02_words

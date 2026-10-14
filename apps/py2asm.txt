@@ -42,3 +42,4 @@ Pages.asmo     pages
 Notifier.asmo  notifier
 Wordkit.asmo   wordkit
 Libtry.asmo    libtry
+Help.asmo      help

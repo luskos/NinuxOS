@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.2.19 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.2.20 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -60,6 +60,8 @@ but PyTon builds a long text by adding letter to letter, square time: a linear w
   the result once at its full length; `bytes_text` (packed), the table text of tables.py, the quoting and REPLACE of
   sql.py build lists and join. 40 000 pieces: 16.8 s -> 1.4 s. Proof: pyton/test.py 13 of 13; old and new tables.py
   agree on 3000 random values. Unblocks the packed Bible.
+- [x] **R2b (v3.2.20)**: the kernel's later shell words were a chain of 24 compares (23 bytes each) - now a table
+  (8 bytes a word) and one loop: 256 bytes of the kernel freed (it had 8), the room the new `help` took 40 of.
 - [ ] **R3**: tools/build_disk.py (1306 lines) in parts by what they do (the cabinet's tables, objects, kernel and
   suits, UEFI, signing); proof: the same disk.img byte for byte.
 - [ ] **R4**: the other code copied between programs - the resizable window (`_resized`, 11 near-copies), `_frame`,
@@ -127,11 +129,11 @@ the system, the user's things in Base - T130 Auth at the level of the system.
 
 **Interface** (the desk, windows, what is seen): T03 more desks when split - T05 every window resizable - T08 - T11
 sliding (to decide: freely or by a grid) - T17 a loading screen - T18 a login screen - T104 two programs in one
-window - T106 a double click makes every window whole - T114 the desk put together from objects - **T132 (new)**
-flat icons of the theme on the taskbar: the network, Bluetooth, battery, sound - **T133 (new, part of T48)** Bags
+window - T106 a double click makes every window whole - T114 the desk put together from objects - **T132 [v3.2.20]**
+flat icons of the theme on the taskbar: the network, Bluetooth, battery, sound - **T133 [v3.2.20; part of T48]** Bags
 on the taskbar: a small B at the far right, past the clock; a click opens the bags as a widget - no title bar, a
 rounded panel of the theme with slots; programs dragged onto it go in and take a slot as items do in WoW, shown
-small, as icons only; the mouse resting on one shows its name above its META - **T134 (new)** `help` lists every
+small, as icons only; the mouse resting on one shows its name above its META - **T134 [v3.2.20]** `help` lists every
 word of the shell (it shows only the words of v2.9.59 now) in columns; `help WORD` says what it does and what for.
 
 **Programs**: T28 Nizon - T29 Nether - T30 / T31 video editor, player - T33 Airxonix - T36 Blender - T37 Codex - T38
@@ -1027,6 +1029,25 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.2.20** **`help` shows every word (T134); flat icons and the bags on the taskbar (T132, T133); room in the kernel (T131).**
+The owner (14 Oct): "help does not show all the commands - put them in columns, and help + a command says what it does
+and what for"; "flat icons of the theme on the taskbar: the network, Bluetooth, battery, sound; the bags as a small B at
+the far right, past the clock, opening like the inventory of WoW - no title bar, a rounded panel of the theme with
+slots; programs dragged onto it go in and take a slot, shown small, icons only; their names above their META".
+**help**: the core's help of v2.9.59 knew 87 words; the 24 written into kernel/New.kasm since were nowhere. Now the
+core's `help` jumps (the same 10 bytes) to help_new, which has the kernel run the object help (apps/Help.asmo, as acpi
+and lolz are run) with the words typed after it: `help` - all 111 words in seven columns; `help WORD` - its line, and
+for the newer words what it is for. The lines of v2.9.59 are kept word for word. With no object help: the old list.
+**Kernel room**: the 24 words of New.kasm were a chain of compares (23 bytes each) - now a table and one loop; 256
+bytes freed (the kernel had 8). **Taskbar** (apps/Desk2.asmo), from the right: B (the bags), the clock, four flat icons
+drawn dot by dot in the theme's colours - Wi-Fi (bright: a card on the PCI bus), Bluetooth (the same), sound, the
+battery filled to its per cent - then the desktops' switcher. A click on the icons or the clock opens the curtain.
+**The bags**: B opens a panel of the theme, 27 slots (the places of the object bags, bags_bag - the program Bags
+shows the same and can lock them); a desk icon let go on B or on the open panel goes into the first free slot and
+leaves the desk; the mouse on a slot shows its name above its META; a click starts it, the right button takes it back
+out to the desk. A thing with no picture of its own is a small tile of its first letter. Seen in QEMU:
+q_v3_help.txt (the columns, help format, help copy, an unknown word, tasks and usbc from the table), q_v3_bags.txt
+(the tray, the bags empty, Chess dragged in, its name and META, taken out); an object still starts by its name.
 - [ ] **v3.2.19** **T131 refactoring, R2: texts built in linear time; the open tasks split by kind.** PyTon made a text by adding piece
 after piece, and every + copies everything before it - square time: `"".join`, `.replace` and `repr` of lists and
 dicts (pyton/prelude.py) did so, as did `bytes_text` (packed.py), the table text of tables.py (every save of a table
@@ -3238,7 +3259,11 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.19):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.20):
+      96. *help (v3.2.20)*: in the shell `help` - every word in columns; `help format`, `help files`. *The taskbar*: at the right,
+past the clock, B opens the bags; drag a desk icon onto B (or onto the open bags): it leaves the desk and sits in a slot;
+rest the mouse on it - its name and META; click - it starts; right button - back on the desk. Wi-Fi and Bluetooth icons
+are bright when the Y520's cards answer on the PCI bus.
       95. Nothing new to see; Base with a big table saves and opens faster.
       94. Nothing new to see: every program must look exactly as before; change the look in Settings - the open programs follow it.
       93. *Base page (v3.2.17)*: Base > make a table > P: in Pages press Tables, type the table's name + Enter + Show the table,

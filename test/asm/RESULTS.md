@@ -1,12 +1,12 @@
-# The assembler of NinuxOS against NASM (version 3.2.19)
+# The assembler of NinuxOS against NASM (version 3.2.20)
 
 Made by `python test/asm/run_asm.py`: every source assembled by pyton/asm.py and by NASM, the images compared
 byte for byte.
 
-**90 sources the same as NASM's, 0 different or refused, 2 NASM does not take either.** pyton/asm.py took 31.4 s for all of them, NASM 34.3 s.
+**91 sources the same as NASM's, 0 different or refused, 2 NASM does not take either.** pyton/asm.py took 29.9 s for all of them, NASM 33.2 s.
 
 - the boot sector, `boot/Boot.kasm`: the same 512 bytes
-- the kernel, `kernel/Kernel.kasm`: the same 245752 bytes
+- the kernel, `kernel/Kernel.kasm`: the same 245496 bytes
 - the kernel, plain, `kernel/Kernel.kasm`: NASM refuses it too (C:\Users\Vatlot\Desktop\Claude\Ninux\NinuxOS_v3\kernel/Kernel.kasm:1516: error: symbol `look_fill' not defined) - not compared
 - a suit, `kernel/suits/Bench.kasm`: the same 5772 bytes
 - a suit, `kernel/suits/Chips.kasm`: the same 20084 bytes
@@ -60,7 +60,7 @@ byte for byte.
 - a program for NinuxOS (apps/Bags.asmo), `build/asm/bags.asm`: the same 51336 bytes
 - a program for NinuxOS (apps/Files.asmo), `build/asm/files.asm`: the same 46592 bytes
 - a program for NinuxOS (apps/Socials.asmo), `build/asm/socials.asm`: the same 51608 bytes
-- a program for NinuxOS (apps/Desk2.asmo), `build/asm/desk2.asm`: the same 80584 bytes
+- a program for NinuxOS (apps/Desk2.asmo), `build/asm/desk2.asm`: the same 90552 bytes
 - a program for NinuxOS (apps/Acpi.asmo), `build/asm/acpi.asm`: the same 120488 bytes
 - a program for NinuxOS (apps/Lolz.asmo), `build/asm/lolz.asm`: the same 96832 bytes
 - a program for NinuxOS (apps/Link.asmo), `build/asm/link.asm`: the same 45952 bytes
@@ -97,3 +97,4 @@ byte for byte.
 - a program for NinuxOS (apps/Notifier.asmo), `build/asm/notifier.asm`: the same 39648 bytes
 - a program for NinuxOS (apps/Wordkit.asmo), `build/asm/wordkit.asm`: the same 16936 bytes
 - a program for NinuxOS (apps/Libtry.asmo), `build/asm/libtry.asm`: the same 40392 bytes
+- a program for NinuxOS (apps/Help.asmo), `build/asm/help.asm`: the same 57280 bytes

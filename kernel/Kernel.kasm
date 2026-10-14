@@ -4383,9 +4383,15 @@ L_0b044:
 ; says: '  help             this list, a page at a time'
 ; says: '-- more: any key (ESC = enough) --'
 cmd_help:
+%ifdef PLAIN_KERNEL
         push rbx
         push r12
         lea rbx,[rel d_124f0]
+%else
+        jmp near help_new               ; v3.2.20 (T134): every word, the object help (the same 10 bytes)
+        times 5 nop
+%endif
+cmd_help_old:
         xor r12d,r12d
 
 L_0b057:

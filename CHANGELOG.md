@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.2.20** (14 October 2026)
+  - help: all 111 shell words in columns, help WORD says what it does and what for (the object help); kernel words in a table (256 bytes freed); taskbar: flat icons (Wi-Fi, Bluetooth, sound, battery) and the bags (B) as a WoW-like panel - drag programs in.
 - **v3.2.19** (14 October 2026)
   - Refactoring R2: join, replace, repr, bytes_text and the table text in linear time (12x faster at 40 000 pieces); TODO tasks listed by kind.
 - **v3.2.18** (14 October 2026)

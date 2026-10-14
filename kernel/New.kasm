@@ -167,126 +167,28 @@ mux_order_put:
 ; The table of the shell's commands is in the core, which cannot grow. So the shell comes here
 ; when a word is not in that table, before it looks for an object of that name.
 shell_more:                             ; rbx = the word, r12 = what follows it
-        lea rsi,[rel tasks_word]        ; stands for: mov rdi,rbx / call ob_find
+        push r14                        ; v3.2.20 (T131): the words in a table - they were a chain of 24 compares
+        lea r14,[rel more_words]        ; (552 bytes; the room `help` is written in)
+more_next:
+        movsxd rsi,dword [r14]
+        test rsi,rsi
+        jz more_none
+        lea rax,[rel more_words]
+        add rsi,rax
         mov rdi,rbx
-        call same_word_any_case                   ; the same word?
+        call same_word_any_case         ; (it changes rax, rcx, rdx only)
         test eax,eax
-        jnz near tasks_command
-        lea rsi,[rel kb_word]
-        mov rdi,rbx
-        call same_word_any_case
-        test eax,eax
-        jnz near kb_command
-        lea rsi,[rel backup_word]
-        mov rdi,rbx
-        call same_word_any_case
-        test eax,eax
-        jnz near backup_command
-        lea rsi,[rel desk_word]
-        mov rdi,rbx
-        call same_word_any_case
-        test eax,eax
-        jnz near desk_command
-        lea rsi,[rel lang_word]
-        mov rdi,rbx
-        call same_word_any_case
-        test eax,eax
-        jnz near lang_command
-        lea rsi,[rel lang_english_word]
-        mov rdi,rbx
-        call same_word_any_case
-        test eax,eax
-        jnz near lang_english_command
-        lea rsi,[rel parts_word]
-        mov rdi,rbx
-        call same_word_any_case
-        test eax,eax
-        jnz near parts_command
-        lea rsi,[rel chips_word]          ; v3.1.06 (T92)
-        mov rdi,rbx
-        call same_word_any_case
-        test eax,eax
-        jnz near chips_command
-        lea rsi,[rel bench_word]        ; v3.2.05: `benchmark` - how fast this machine is (k_bench)
-        mov rdi,rbx
-        call same_word_any_case
-        test eax,eax
-        jnz near bench_command
-        lea rsi,[rel format_word]       ; v3.2.02: a disk made empty for a new NinuxOS
-        mov rdi,rbx
-        call same_word_any_case
-        test eax,eax
-        jnz near format_command
-        lea rsi,[rel tether_word]       ; v3.1.51 (T21, the first step: a phone's network over USB)
-        mov rdi,rbx
-        call same_word_any_case
-        test eax,eax
-        jnz near tether_command
-        lea rsi,[rel switches_word]     ; v3.1.49 (T70)
-        mov rdi,rbx
-        call same_word_any_case
-        test eax,eax
-        jnz near switches_command
-        lea rsi,[rel autotest_word]     ; v3.1.36 (T116)
-        mov rdi,rbx
-        call same_word_any_case
-        test eax,eax
-        jnz near autotest_command
-        lea rsi,[rel vatman_word]       ; v3.1.08 (T93, T96)
-        mov rdi,rbx
-        call same_word_any_case
-        test eax,eax
-        jnz near vatman_command
-        lea rsi,[rel shapes_word]       ; v3.1.12 (T97)
-        mov rdi,rbx
-        call same_word_any_case
-        test eax,eax
-        jnz near shapes_command
-        lea rsi,[rel floors_word]       ; v3.1.18 (T95)
-        mov rdi,rbx
-        call same_word_any_case
-        test eax,eax
-        jnz near floors_command
-        lea rsi,[rel work_word]         ; v3.1.06 (T94)
-        mov rdi,rbx
-        call same_word_any_case
-        test eax,eax
-        jnz near work_command
-        lea rsi,[rel lolz_word]
-        mov rdi,rbx
-        call same_word_any_case
-        test eax,eax
-        jnz near lolz_command
-        lea rsi,[rel acpi_word]
-        mov rdi,rbx
-        call same_word_any_case
-        test eax,eax
-        jnz near acpi_command
-        lea rsi,[rel battery_word]
-        mov rdi,rbx
-        call same_word_any_case
-        test eax,eax
-        jnz near battery_command
-        lea rsi,[rel wifi_word]
-        mov rdi,rbx
-        call same_word_any_case
-        test eax,eax
-        jnz near wifi_command
-        lea rsi,[rel usbc_word]
-        mov rdi,rbx
-        call same_word_any_case
-        test eax,eax
-        jnz near usbc_command
-        lea rsi,[rel link_word]
-        mov rdi,rbx
-        call same_word_any_case
-        test eax,eax
-        jnz near link_command
-        lea rsi,[rel import_word]
-        mov rdi,rbx
-        call same_word_any_case
-        test eax,eax
-        jnz near import_command
+        jnz more_found
+        add r14,0x8
+        jmp more_next
+more_found:                             ; on as the chain went: the return address of the shell still on the stack
+        movsxd rax,dword [r14+0x4]
+        lea rcx,[rel more_words]
+        add rax,rcx
+        pop r14
+        jmp rax
+more_none:
+        pop r14
         mov byte [rel desk_any],0x0     ; v3.0.46: a word that begins with "desk" (desk2 ...) names a
         mov eax,[rbx]                   ; desk: it is run the way `desktop` is, under the multiplexer
         or eax,0x20202020
@@ -296,6 +198,48 @@ shell_more:                             ; rbx = the word, r12 = what follows it
 shell_more_on:
         mov rdi,rbx                     ; not ours: on with what the shell did here
         jmp near ob_find
+more_words:                             ; v3.2.20: a word of the shell and its function, both from here; 0 ends
+        dd tasks_word - more_words, tasks_command - more_words
+        dd kb_word - more_words, kb_command - more_words
+        dd backup_word - more_words, backup_command - more_words
+        dd desk_word - more_words, desk_command - more_words
+        dd lang_word - more_words, lang_command - more_words
+        dd lang_english_word - more_words, lang_english_command - more_words
+        dd parts_word - more_words, parts_command - more_words
+        dd chips_word - more_words, chips_command - more_words
+        dd bench_word - more_words, bench_command - more_words
+        dd format_word - more_words, format_command - more_words
+        dd tether_word - more_words, tether_command - more_words
+        dd switches_word - more_words, switches_command - more_words
+        dd autotest_word - more_words, autotest_command - more_words
+        dd vatman_word - more_words, vatman_command - more_words
+        dd shapes_word - more_words, shapes_command - more_words
+        dd floors_word - more_words, floors_command - more_words
+        dd work_word - more_words, work_command - more_words
+        dd lolz_word - more_words, lolz_command - more_words
+        dd acpi_word - more_words, acpi_command - more_words
+        dd battery_word - more_words, battery_command - more_words
+        dd wifi_word - more_words, wifi_command - more_words
+        dd usbc_word - more_words, usbc_command - more_words
+        dd link_word - more_words, link_command - more_words
+        dd import_word - more_words, import_command - more_words
+        dd 0
+
+help_new:                               ; v3.2.20 (T134): the core's `help` comes here; rdi = what follows the word.
+        mov rsi,rdi                     ; The object help says every word (in columns) or one (help WORD); with no
+        lea rdi,[rel help_object]       ; such object, the list of v2.9.59 as before.
+        call hw_call
+        test eax,eax
+        jz help_old
+        retq
+help_old:
+        push rbx
+        push r12
+        lea rbx,[rel d_124f0]
+        jmp near cmd_help_old
+help_object:
+        db 'help', 0
+
 tasks_command:
         add rsp,0x8                     ; the command is done here: back to the end of the shell's function
         cmp byte [rel mux_kept],0x0

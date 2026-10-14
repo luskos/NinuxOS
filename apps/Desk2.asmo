@@ -87,6 +87,25 @@ menu_y = 0
 seen_notes = -1 # how long the text `notices` was when it was last looked at (v3.1.46, T19)
 toast_on = 0    # 1 while a notice is shown at the upper right
 toast_t = 0
+# v3.2.20 (T132): the flat icons of the taskbar, 16 x 16 dots, drawn in the theme's colours (bright: there, dim: not)
+WIFI_ROWS = ["................", "................", "....########....", "..##........##..", ".#....####....#.",
+             "#...##....##...#", "...#........#...", "......####......", ".....#....#.....", "................",
+             ".......##.......", "......####......", ".......##.......", "................"]
+BT_ROWS = ["........#.......", "........##......", "........#.#.....", "....#...#..#....", ".....#..#...#...",
+           "......#.#..#....", ".......###......", "........#.......", ".......###......", "......#.#..#....",
+           ".....#..#...#...", "....#...#..#....", "........#.#.....", "........##......", "........#......."]
+SOUND_ROWS = ["................", ".....#..........", "....##......#...", "...###...#...#..", "####.#....#...#.",
+              "#..#.#..#..#..#.", "#..#.#...#.#..#.", "#..#.#...#.#..#.", "#..#.#..#..#..#.", "####.#....#...#.",
+              "...###...#...#..", "....##......#...", ".....#..........", "................"]
+# v3.2.20 (T133): the bags on the taskbar - the object bags keeps its 27 places in bags_bag (the lock, then a line a
+# place); B at the right end opens them as a panel over the desk (over 5): no title bar, slots, things shown small
+BAG = "bags"
+BSLOT = []
+BCOLS = 9
+BS = 44         # a slot
+BW = 9 * 44 + 24
+BH = 3 * 44 + 72
+bag_hover = -1
 
 
 # ---------------------------------------------------------------- what is on the desk
@@ -148,9 +167,14 @@ def _collect():
             n = drawer_count(drawer)
             ITEMS.append(drawer)
             KIND.append(4)
+    bagged = []                                 # v3.2.20 (T133): what is in the bags is not on the desk
+    if drawer < 0 and _bag_load() == 1:
+        for nm in BSLOT:
+            if nm != "":
+                bagged.append(nm)
     i = first
     while i < first + n:
-        if ob_flags(i) % 2 == 0:
+        if ob_flags(i) % 2 == 0 and not (len(bagged) > 0 and ob_meta(i, "name") in bagged):
             t = ob_meta(i, "type")
             k = -1
             if t == "icon":
@@ -289,36 +313,66 @@ def _glass():
 
 
 def _clock_draw():
+    # v3.2.20 (T132, T133): the right end of the taskbar, from the right: the bags (B), the clock, four flat icons -
+    # the network, Bluetooth, sound, the battery - then the desktops' switcher (in _taskbar)
     t = system("time")
     if _glass() == 1:
-        image(sw - 168, sh - TB + 5, "gls_clock")
+        image(sw - 204, sh - TB + 5, "gls_clock")
     else:
-        fill_round(sw - 168, sh - TB + 5, 160, 24, _c("panel_hi"), 8)
-    text(sw - 88 - len(t) * 4, sh - TB + 9, t, _c("text"))
-    b = battery()                               # v3.0.69: how full the battery is, between the desktops and the clock
-    if _glass() == 0:                           # v3.2.16: the same fixed 42-dot place as before - wide enough for the
-        fill(sw - 214, sh - TB + 5, 42, 24, _c("panel"))                        # icon alone, never the switcher's `>`
+        fill_round(sw - 204, sh - TB + 5, 160, 24, _c("panel_hi"), 8)
+    text(sw - 124 - len(t) * 4, sh - TB + 9, t, _c("text"))
+    bc = _c("panel_hi")
+    if over == 5:
+        bc = _c("accent")
+    fill_round(sw - 40, sh - TB + 5, 32, 24, bc, 8)
+    text(sw - 28, sh - TB + 9, "B", _c("text"))
+    if _glass() == 0:
+        fill(sw - 302, sh - TB + 5, 96, 24, _c("panel"))
+    _glyph(sw - 300, sh - TB + 9, WIFI_ROWS, _tray(_net_status("wifi_status")))
+    _glyph(sw - 276, sh - TB + 9, BT_ROWS, _tray(_net_status("bt_status")))
+    _glyph(sw - 252, sh - TB + 9, SOUND_ROWS, _c("text"))
+    b = battery()                               # v3.0.69: how full the battery is (v3.2.15: an icon, filled to the pct)
+    iy = sh - TB + 10
+    fill_round(sw - 234, iy, 24, 14, _c("text_dim"), 3)
+    fill(sw - 232, iy + 2, 20, 10, _c("panel"))
+    fill(sw - 210, iy + 4, 3, 6, _c("text_dim"))
     if b >= 0:
         pct = b & 255
         st = b >> 8
         c = _c("on")
         if (st & 2) == 0 and pct < 15:
             c = _c("bad")
-        iy = sh - TB + 10                       # v3.2.15/16 (T20): the icon in place of the number, filled to the pct
-        fill_round(sw - 206, iy, 26, 14, _c("text_dim"), 3)
-        fill(sw - 204, iy + 2, 22, 10, _c("panel"))
-        lvl = (22 * pct) // 100
+        lvl = (20 * pct) // 100
         if lvl > 0:
-            fill(sw - 204, iy + 2, lvl, 10, c)
-        fill(sw - 180, iy + 4, 3, 6, _c("text_dim"))
+            fill(sw - 232, iy + 2, lvl, 10, c)
     else:                                       # v3.1.50: no battery in the machine - said by a small crossed battery
-        fill_round(sw - 206, sh - TB + 10, 26, 14, _c("text_dim"), 3)
-        fill(sw - 204, sh - TB + 12, 22, 10, _c("panel"))
-        fill(sw - 180, sh - TB + 14, 3, 6, _c("text_dim"))
         i = 0
-        while i < 9:
-            fill(sw - 203 + i * 2, sh - TB + 22 - i * 2, 3, 2, _c("bad"))
+        while i < 8:
+            fill(sw - 231 + i * 2, iy + 11 - i, 3, 2, _c("bad"))
             i = i + 1
+
+
+def _tray(on):
+    if on == 1:
+        return _c("on")
+    return _c("text_dim")
+
+
+def _glyph(x, y, rows, colour):
+    # a flat icon of the taskbar: rows of 16 dots, "#" drawn - a run of them one fill
+    r = 0
+    for row in rows:
+        c = 0
+        n = len(row)
+        while c < n:
+            if row[c] == "#":
+                s = c
+                while c < n and row[c] == "#":
+                    c = c + 1
+                fill(x + s, y + r, c - s, 1, colour)
+            else:
+                c = c + 1
+        r = r + 1
 
 
 def _taskbar():
@@ -369,10 +423,10 @@ def _taskbar():
             x = x + 112
         slot = slot + 1
     m = msg
-    room = (sw - 290 - x) // 8
+    room = (sw - 386 - x) // 8
     if drawer < 0:                              # which desktop, and the way to the next
         t = "< " + str(page + 1) + "/" + str(pages) + " >"
-        text(sw - 272, sh - TB + 9, t, _c("text"))
+        text(sw - 368, sh - TB + 9, t, _c("text"))
     if room < 0:
         room = 0
     if len(m) > room:
@@ -611,6 +665,150 @@ def _curtain():
     fill_round(over_x + 260, over_y + 172, 80, 4, _c("line"), 2)
 
 
+# ---------------------------------------------------------------- the bags on the taskbar (v3.2.20, T133)
+# The owner (14 October 2026): a small B at the right end of the taskbar opens the bags like the inventory of WoW -
+# no title bar, a rounded panel of the theme with slots; a program dragged onto it goes in and takes a slot, shown
+# small, as an icon only; the mouse resting on one shows its name above its META. What is in the bags is not on the
+# desk. The places are the object bags' own (bags_bag): the program Bags shows the same things and can lock them.
+
+def _bag_load():
+    # the 27 places into BSLOT; 0: the bags are locked (a vault - Bags itself opens it)
+    while len(BSLOT) > 0:
+        BSLOT.pop()
+    d = ""
+    if meta_of(BAG + "_bag", "type") != "":
+        d = load_text(BAG + "_bag")
+    lines = d.split("\n")
+    i = 0
+    while i < 27:
+        nm = ""
+        if i + 1 < len(lines):
+            nm = lines[i + 1]
+        BSLOT.append(nm)
+        i = i + 1
+    if len(lines[0]) > 0:
+        return 0
+    return 1
+
+
+def _bag_save():
+    save_text(BAG + "_bag", "\n".join([""] + BSLOT))
+
+
+def _bag_in(name):
+    # a thing dropped on the bags: into the first free place; 1 if it went in
+    if _bag_load() == 0:
+        _say("The bags are locked: open Bags to unlock them.")
+        return 0
+    if name == BAG or name in BSLOT:
+        return 0
+    i = 0
+    while i < 27:
+        if BSLOT[i] == "":
+            BSLOT[i] = name
+            _bag_save()
+            _say("Into the bags: " + name)
+            return 1
+        i = i + 1
+    _say("The bags are full (27 places).")
+    return 0
+
+
+def _bag_at(mx, my):
+    # which place of the open bags is there; -1: none
+    if over != 5:
+        return -1
+    col = (mx - over_x - 12) // BS
+    row = (my - over_y - 60) // BS
+    if mx < over_x + 12 or my < over_y + 60 or col >= BCOLS or row >= 3:
+        return -1
+    return row * BCOLS + col
+
+
+def _in_over(mx, my):
+    return mx >= over_x and mx < over_x + over_w and my >= over_y and my < over_y + over_h
+
+
+def _bag_drop(n, mx, my):
+    # an icon let go on the B of the taskbar or on the open bags goes in; 1: it was let go there
+    on_b = mx >= sw - 40 and my >= sh - TB
+    if not on_b and not (over == 5 and _in_over(mx, my)):
+        return 0
+    if n >= len(ITEMS) or KIND[n] == 3 or KIND[n] == 4:
+        return 1                                # a drawer, or the way back out of one, stays where it is
+    was = over == 5
+    if _bag_in(ob_meta(ITEMS[n], "name")) == 1:
+        _collect()
+        _all()
+        if was:
+            _bags_open()
+    return 1
+
+
+def _bags_open():
+    global bag_hover
+    if _bag_load() == 0:
+        if spawn(BAG) < 0:
+            _say("The bags are locked, and Bags is not in the cabinet.")
+        return 0
+    _over_open(sw - BW - 8, sh - TB - BH - 6, BW, BH, 5)
+    bag_hover = -1
+    _bags_draw()
+    _clock_draw()                               # (B lit while they are open)
+    return 1
+
+
+def _bags_draw():
+    fill_round(over_x + 10, over_y + 8, over_w - 20, 46, _c("panel_hi"), 10)
+    if bag_hover >= 0 and BSLOT[bag_hover] != "":
+        nm = BSLOT[bag_hover]
+        lab = meta_of(nm, "label")
+        if len(lab) == 0:
+            lab = nm
+        info = meta_of(nm, "type")
+        for k in ("kind", "lang", "sockets", "about"):
+            v = meta_of(nm, k)
+            if len(v) > 0:
+                info = info + "  " + k + ": " + v
+        text(over_x + 20, over_y + 13, lab, _c("text"))
+        text(over_x + 20, over_y + 32, info[0:(over_w - 40) // 8], _c("text_dim"))
+    else:
+        text(over_x + 20, over_y + 13, "Bags", _c("text"))
+        text(over_x + 20, over_y + 32, "drag programs in; click: start; right: out", _c("text_dim"))
+    i = 0
+    while i < 27:
+        x = over_x + 12 + (i % BCOLS) * BS
+        y = over_y + 60 + (i // BCOLS) * BS
+        c = _c("panel")
+        if i == bag_hover:
+            c = _c("line")
+        fill_round(x + 2, y + 2, BS - 4, BS - 4, c, 8)
+        nm = BSLOT[i]
+        if nm != "":
+            icon = meta_of(nm, "icon")
+            if len(icon) > 0 and len(meta_of(icon, "type")) > 0:
+                image_fit(x + 8, y + 8, BS - 16, BS - 16, icon)
+            else:
+                lab = meta_of(nm, "label")
+                if len(lab) == 0:
+                    lab = nm
+                ch = code(lab, 0)
+                if ch >= 97 and ch <= 122:
+                    ch = ch - 32
+                fill_round(x + 8, y + 8, BS - 16, BS - 16, _bag_colour(nm), 6)
+                text(x + BS // 2 - 4, y + BS // 2 - 8, char(ch), _c("ground"))
+        i = i + 1
+
+
+def _bag_colour(name):
+    # the same colour every time for the same name
+    h = 0
+    for ch in name:
+        h = (h * 31 + ord(ch)) % 65536
+    p = [_c("accent"), _c("on"), _c("warn"), 0x2FB7FF, 0xA3E635, 0xFF3D8B]
+    return p[h % 6]
+
+
 def _start(name):
     # start a thing by its name (out of a bag)
     t = meta_of(name, "type")
@@ -839,14 +1037,26 @@ def _click(mx, my):
         if hit >= 0 and hit < 6:
             return _do(CURT[hit])
         return 0
+    if over == 5:                               # v3.2.20 (T133): the bags - a click on a thing starts it
+        i = _bag_at(mx, my)
+        _over_close()
+        if i >= 0 and BSLOT[i] != "":
+            _start(BSLOT[i])
+        return 0
     if _over_close() == 1:
         return 0
     if my < 6:
         _curtain()
         return 0
     if my >= sh - TB:
-        if drawer < 0 and mx >= sw - 276 and mx < sw - 180:
-            if mx < sw - 228:
+        if mx >= sw - 40:                       # v3.2.20 (T133): the bags
+            _bags_open()
+            return 0
+        if mx >= sw - 304 and mx < sw - 44:     # the icons and the clock: the curtain says more
+            _curtain()
+            return 0
+        if drawer < 0 and mx >= sw - 372 and mx < sw - 308:
+            if mx < sw - 340:
                 _turn(page - 1)
             else:
                 _turn(page + 1)
@@ -866,6 +1076,15 @@ def _click(mx, my):
 
 def _right(mx, my):
     global menu_x, menu_y
+    if over == 5:                               # v3.2.20 (T133): the right button takes a thing out of the bags
+        i = _bag_at(mx, my)
+        if i >= 0 and BSLOT[i] != "":
+            BSLOT[i] = ""
+            _bag_save()
+            _collect()
+            _all()
+            _bags_open()
+        return 0
     if my >= sh - TB:
         return 0
     menu_x = mx
@@ -885,7 +1104,7 @@ def _right(mx, my):
 
 def run(a, b):
     _look_tell()
-    global sw, sh, rows, seen_tasks, seen_notes
+    global sw, sh, rows, seen_tasks, seen_notes, bag_hover
     sw = screen_w()
     sh = screen_h()
     rows = (sh - TB - 18) // CH
@@ -931,9 +1150,13 @@ def run(a, b):
                 rest_done = 0
                 if over == 2:
                     _over_close()
+            if over == 5 and _bag_at(mx, my) != bag_hover:    # v3.2.20: the thing under the mouse, its name and META
+                bag_hover = _bag_at(mx, my)
+                cursor_hide()
+                _bags_draw()
             if b2 == 1 and old_b == 0:
                 held = -1
-                if over == 0 and my < sh - TB and my >= 6:
+                if (over == 0 or (over == 5 and not _in_over(mx, my))) and my < sh - TB and my >= 6:
                     held = _at(mx, my)
                     held_x = mx
                     held_y = my
@@ -972,16 +1195,18 @@ def run(a, b):
                     if carry_keep != 0:
                         rect_restore(carry_keep)
                     carried = 0
-                    _move(held, mx, my)
+                    if _bag_drop(held, mx, my) == 0:
+                        _move(held, mx, my)
                 elif abs(mx - held_x) > 8 or abs(my - held_y) > 8:
-                    if drawer < 0 and held < len(ITEMS):
+                    if drawer < 0 and held < len(ITEMS) and _bag_drop(held, mx, my) == 0:
                         _move(held, mx, my)
                 elif held < len(ITEMS):
                     _open(held, 0)
                 held = -1
                 rest_done = 1
             elif b2 >= 2 and old_b == 0:           # the right button (or the middle one)
-                _over_close()
+                if over != 5:
+                    _over_close()
                 _right(mx, my)
                 rest_done = 1
             old_b = b2
