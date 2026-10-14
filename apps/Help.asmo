@@ -157,6 +157,7 @@ def _words():
         ["sources", "sources          PyTon source objects and whether they are compiled"],
         ["spaces", "spaces           META: the full-screen programs on this machine (Photon ...), pick one to start"],
         ["stow", "stow NAME DRAWER / unstow NAME   move an object into / out of a drawer (maint)"],
+        ["strain", "strain NAME      a strain of vDNA (an update: only what changed, signed) applied - NAME is the object it came as", "for: updating without a reinstall; if the kernel changes: restart, then `strain` alone writes the rest"],
         ["subscribe", "subscribe / unsubscribe A.B.C.D / broadcast NAME   broadcasts to subscribers"],
         ["switches", "switches         the processor's own guards (WP, UMIP, SMEP ...): said and turned on", "for: protection the processor itself gives (T70)"],
         ["tasks", "tasks [close N]  the programs kept while the shell has the screen; close one by its number", "for: getting back to a program, or ending one that hangs, without the desktop"],
