@@ -5,6 +5,38 @@ writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
 
+## Where the work stands - a new session (also one from another account) reads this first
+
+Written on 14 October 2026 at the owner's word ("write it down somewhere: the usage is running out and I shall
+have to go on from another account"). Kept current by whoever works next.
+
+**How to work**: DIRECTIVE.md, then docs/PARADIGM.md. A release is one step: write a notes file as
+tools/release_notes_example.py shows and run `python tools/release.py NOTES.py` from this folder (papers, build,
+proof against NASM, commit, tag, the sealed push). A new session adds the first 8 letters of its id to the list in
+tools/release.py, so that its conversation goes into docs/chat. Scripts that patch files are written as files and
+run - never typed into the shell (backslashes are lost there). The owner tries things on his Lenovo Y520; the
+system can be run here in QEMU (`python tools/qemu/qrun.py SCRIPT --img IMAGE --out DIR`, scripts in test/qemu).
+
+**The owner's decisions of 14 October 2026**:
+- The project stays on the PC and goes to GitHub as before, **only as the locked archive**
+  (`tools/pack_git.py --push`; nothing is deleted there: "I have one stick only - if something happens to it I
+  lose the whole project"). The source goes onto the stick with every build as now (the texts in disk.img, the
+  whole container 1 GiB in). The passphrase is the one line of build/key/archive.pass - his, never read aloud.
+- The passphrase of Source may be the same as the Administrator's of the machine (he sets it so at Setup).
+- `format` and Source were seen working on the Y520 with v3.2.02. The `update` that failed there before is not
+  to be chased ("a small misunderstanding"): the disk was formatted and installed anew.
+- **The order now: T122** - "go on with T122, stop only if there is something to ask me; write and test until it
+  works. The idea is that the newer paradigm is easy and intuitive, that everybody can write all that is needed
+  and put objects together easily from the machine with Ninux itself - many people will use intelligences, but it
+  is no bad thing to make it as it should be and as I have explained it." After it: the Relay (the real USB wire).
+
+**Open, the owner's to decide**: the cabinet grows towards the UEFI start (objects end near sector 23500, the UEFI
+start is at 32768: about 4 MB of new objects - the kernel's `disk_find_room` knows no limit); the whole cabinet
+hidden on the disk with a passphrase at every start; T125 (a telephone, over its own Linux kernel).
+**Open, small**: Puffus.exe in the project is still the one of before v3.1.98 (it was open on the owner's PC and
+could not be written over): the new one is build/work/Puffus_3198.exe, or `tools/puffus/make_puffus.cmd` makes it.
+The kernel has 472 bytes of room left: new kernel code goes into a suit (k_words: 25 KB of 32).
+
 ## What the system is for - read this first
 
 `docs/OPISANIE.md` (in Bulgarian, v3.0.40): the aim, the five ideas it stands on, META, how it
