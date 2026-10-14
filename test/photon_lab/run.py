@@ -4,9 +4,10 @@
 import json, os, sys, time
 import engine as E
 import lab
+import lab2
 
 TRIALS = ['light', 'per_point', 'static', 'flycatcher', 'holes', 'upscale', 'upscale_crisp', 'framegen',
-          'fp16', 'supern3', 'live_texture', 'collision', 'complexity', 'soft', 'upscale2', 'upscale2_noclamp', 'framegen2', 'point_companies']
+          'fp16', 'supern3', 'live_texture', 'collision', 'complexity', 'soft', 'upscale2', 'upscale2_noclamp', 'framegen2', 'point_companies', 'meter', 'fisheye']
 
 
 def main():
@@ -16,7 +17,7 @@ def main():
     results = json.load(open(path)) if os.path.exists(path) else {}
     scene = E.make_scene()
     for name in want:
-        fn = getattr(lab, 't_' + name)
+        fn = getattr(lab2, 't_' + name, None) or getattr(lab, 't_' + name)
         t0 = time.perf_counter()
         if name in ('flycatcher', 'holes', 'collision', 'complexity', 'soft'):
             r = fn()

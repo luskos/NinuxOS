@@ -499,7 +499,10 @@ the formats and the rest we shall think of later." So these three stand before t
   made backward with no shading (32.8 dB); half floats (65 dB); supern3 with its blur at quarter size (68 dB, ~70x
   cheaper); live RGBATW texture (4096 texels vs 52266 floor dots); collisions in three projections (118
   candidates of 499500 pairs, none missed); a body's cost no longer follows its triangles. To think out: the phase
-  jump in companies, the rim of soft spots, even seeding of points on triangles, supern3 settings as a `look` object.
+  jump in companies, the rim of soft spots, even seeding of points on triangles, supern3 settings as a `look` object. Second round (his answers): a meter on the photons (1 visible point in 64)
+  calls a True Frame below 40 dB - worst frame 51.7 dB instead of 29.5 at 55% of the light work; a tile equaliser
+  helps little here; a fish-eye buffer (5 x 3 views around the eye) gives turning in place with no geometry and no
+  shading (32.5 dB), must be built lazily; the photon cloud with colour on it is itself the all-viewpoints buffer.
 
 ### A. The desk
 

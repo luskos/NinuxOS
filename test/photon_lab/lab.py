@@ -21,9 +21,13 @@ def blank():
     return {'r': [0.0] * n, 'g': [0.0] * n, 'b': [0.0] * n, 'z': [1e30] * n}
 
 
-def sky_fill(scene, img, k):
+def sky_fill(scene, img, k, cam=None):
     y = k // W
-    t = min(1.0, max(0.0, y / (H * 0.6)))
+    if cam is None:
+        t = min(1.0, max(0.0, y / (H * 0.6)))
+    else:
+        d = E.ray(cam, k % W + 0.5, y + 0.5)
+        t = E.sky_of(*d)
     st, sl = scene['sky_top'], scene['sky_low']
     img['r'][k] = st[0] + (sl[0] - st[0]) * t
     img['g'][k] = st[1] + (sl[1] - st[1]) * t
@@ -308,7 +312,7 @@ def t_upscale(scene, frames=20, speed=0.02):
         for k in range(W * H):          # dots nobody gave: sky by formula, else the nearest fresh dot
             if cur['z'][k] >= 1e29 and cur['r'][k] == 0.0:
                 if is_sky(scene, cam, k):
-                    sky_fill(scene, cur, k)
+                    sky_fill(scene, cur, k, cam)
                 else:
                     x, y = k % W, k // W
                     fx, fy = x - ((x - jx) % 2), y - ((y - jy) % 2)
@@ -349,7 +353,7 @@ def t_upscale_crisp(scene):
         for k in range(W * H):
             if cur['z'][k] >= 1e29 and cur['r'][k] == 0.0:
                 if is_sky(scene, cam, k):
-                    sky_fill(scene, cur, k)
+                    sky_fill(scene, cur, k, cam)
         hist, prev_cam = cur, cam
         vals.append(round(E.psnr(E.tone(cur), ref8), 1))
     return {'psnr_by_frame': vals}
@@ -368,7 +372,7 @@ def t_framegen(scene, step=0.04):
     for k in range(W * H):
         if a['z'][k] >= 1e29:
             if is_sky(scene, c1, k):
-                sky_fill(scene, a, k)
+                sky_fill(scene, a, k, c1)
                 a['z'][k] = 1e30 - 1
     extrap = E.tone(a)
     b = reproject(scene, f2, c2, c1)
@@ -839,7 +843,7 @@ def t_upscale2(scene, frames=20, speed=0.02, clamp=True, still_light=False, tag=
                 continue
             wp = dot_world(scene, cam, geo, k)
             if wp is None:
-                sky_fill(scene, cur, k)
+                sky_fill(scene, cur, k, cam)
                 continue
             fx = min(W - 1, max(0, x - ((x - jx) % 2)))
             fy = min(H - 1, max(0, y - ((y - jy) % 2)))
@@ -901,7 +905,7 @@ def t_framegen2(scene, step=0.04):
     for k in range(W * H):
         wp = dot_world(scene, c1, geo, k)
         if wp is None:
-            sky_fill(scene, out, k)
+            sky_fill(scene, out, k, c1)
             continue
         got = []
         for src, cs in ((f0, c0), (f2, c2)):

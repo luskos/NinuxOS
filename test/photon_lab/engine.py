@@ -140,7 +140,7 @@ def world_of(cam, sx, sy, depth):
 # ---------------------------------------------------------------- step 3 + 4a: points -> tiles -> discs
 
 def geometry(scene, cam, sub=None, stats=None, skip_tiles=None):
-    """Depth and 'whose dot' for every dot. sub=(ox, oy): only the dots with x%2==ox and y%2==oy (a quarter).
+    """Depth and 'whose dot' for every dot. sub=(ox, oy[, step]): only the dots with x%step==ox and y%step==oy (step 2: a quarter).
     skip_tiles: a set of tile numbers whose discs need not be drawn (the T axis)."""
     n = W * H
     zbuf = [1e30] * n
@@ -190,7 +190,8 @@ def geometry(scene, cam, sub=None, stats=None, skip_tiles=None):
             if sub is None:
                 ys, xs, st = y0, x0, 1
             else:
-                ys, xs, st = y0 + (sub[1] - y0) % 2, x0 + (sub[0] - x0) % 2, 2
+                st = sub[2] if len(sub) > 2 else 2
+                ys, xs = y0 + (sub[1] - y0) % st, x0 + (sub[0] - x0) % st
             for y in range(ys, y1 + 1, st):
                 ddy = y + 0.5 - sy
                 row = y * W
@@ -293,6 +294,13 @@ def bake_table(scene, bake_cam, phase):
     return entry[ph]
 
 
+def sky_of(dx, dy, dz):
+    """The sky by the height of the direction above the horizon (a property of the world, not of the screen
+    row, so that it stays right when the camera turns; Photon has it by row)."""
+    el = dy / math.sqrt(dx * dx + dy * dy + dz * dz)
+    return min(1.0, max(0.0, 1.0 - el / 0.45))
+
+
 # ---------------------------------------------------------------- step 4b: the colour of every dot
 
 def shade(scene, geo, phase, light='world', sub=None, stats=None, bake_cam=None,
@@ -317,10 +325,9 @@ def shade(scene, geo, phase, light='world', sub=None, stats=None, bake_cam=None,
     point_cache = {}
     shaded = terms = 0
     tiles_x = (W + TILE - 1) // TILE
-    ys, xs, step = (0, 0, 1) if sub is None else (sub[1], sub[0], 2)
+    ys, xs, step = (0, 0, 1) if sub is None else (sub[1], sub[0], sub[2] if len(sub) > 2 else 2)
     for y in range(ys, H, step):
         b = (y + 0.5 - H / 2) / F
-        sky_t = min(1.0, max(0.0, y / (H * 0.6)))
         for x in range(xs, W, step):
             k = y * W + x
             if skip_tiles is not None and ((y // TILE) * tiles_x + x // TILE) in skip_tiles:
@@ -367,6 +374,7 @@ def shade(scene, geo, phase, light='world', sub=None, stats=None, bake_cam=None,
                     out_b[k] = c[2] * L[2] * (1 - fade) + sl[2] * fade
                     depth[k] = t
                     continue
+            sky_t = sky_of(f[0] + a * r[0] - b * u[0], dy, f[2] + a * r[2] - b * u[2])
             out_r[k] = st[0] + (sl[0] - st[0]) * sky_t
             out_g[k] = st[1] + (sl[1] - st[1]) * sky_t
             out_b[k] = st[2] + (sl[2] - st[2]) * sky_t
