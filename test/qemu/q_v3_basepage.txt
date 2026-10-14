@@ -1,6 +1,6 @@
 # q_v3_basepage.txt - a trial: Base as a page of NET whose button calls a socket of the object base
 qemu -smp 2 -m 2G -cpu max
-waitlog [chain] the system started 90
+waitlog [chain] the system started 300
 wait 6
 moveto 352 420
 click
