@@ -419,6 +419,21 @@ the formats and the rest we shall think of later." So these three stand before t
   new parts in PyTon, a thin layer of assembly for each architecture. A first step when it is taken up: RISC-V in
   QEMU. Belongs with "Every architecture" above.]
 
+- [ ] **T125. NinuxOS on a telephone, carried by the telephone's own Linux kernel (the owner, 14 October 2026; to be decided)** -
+  "it will be hard, from the side of the corporations, to take Linux out of Android - it is a Linux kernel, if I am right ...
+  can we find a minimal version, the kernel of Linux alone, that we use as the carry system: the telephone knows it and starts
+  well, and from there on it loads our operating system?" [Claude: yes, and it is the realistic road - but the carrier has to be
+  the kernel of that very telephone (from its `boot.img`, or built from the source its maker must publish), not any small kernel:
+  the drivers of the screen, the touch, the storage and the modem are only there. Under it a small initramfs of ours whose one
+  program starts NinuxOS instead of Android. Two ways from there: (1) Linux stays underneath as the layer of the hardware and
+  NinuxOS takes four things from it - screen, touch, disk, network - nothing of Linux is seen (recommended); (2) Linux only starts
+  us and goes (kexec): then all its drivers are lost and ours must be written for the chip - the very work to be avoided. What
+  is hard: the processor is ARM64 and our kernel is x86-64 assembly - the kernel's part is written anew as a thin layer over
+  Linux, the programs go through PyTon (py2many makes ARM code already); the bootloader must be unlocked by the owner himself
+  (it wipes the telephone; whether his A35 allows it is not looked up); the graphics chip's driver is closed - the processor
+  draws at first. A first step with no risk to the telephone: the same layer on the PC - NinuxOS as a program over a plain
+  Linux in QEMU. Joins T121 (a kernel for every architecture) and the Android relay. Not begun: the owner decides.]
+
 ### A. The desk
 
 - [x] **T01. Stripes and tears when the desk is split in 4 or in 9** - as if lines of a refresh. [Mended in v3.0.93; the owner: "works, no stripes any more".]
