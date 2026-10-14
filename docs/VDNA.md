@@ -64,10 +64,50 @@ the build already turns sources into objects by rules. vDNA would make the *form
    boot sector / UEFI start, signed, small. A cut-down constructor that unfolds the kernel at the start is the first
    step; the kernel's own parts constructed on demand come later (the suits already work that way).
 
-**Questions for the owner.**
+**Questions for the owner** - answered on 14 October 2026: (1) the demo is github.com/luskos/vDNA; (2) both first
+steps; (3) the build's key.
 1. The demo in the repository vDNA - may Claude read it (where is it: a path on this PC)? It decides the form of the
    thread (alphabet, how a chain is named, how it is checked).
 2. The first step: (a) the update as a strain (only what changed, T135) - useful at once; or (b) the constructor
    before the kernel, the kernel kept folded on the disk.
 3. Is the thread enciphered with the machine's own key (each machine's DNA different), or with the build's key (the
    same thread for every machine)?
+
+## The demo (github.com/luskos/vDNA, read 14 October 2026)
+
+- **A chain** is base64 of a JSON "gene": `{"type": ..., the genes}` (fbxvdnatranslator.py makes one from a 3D model).
+- **The constructor** (`VDNA_Engine.build`, poc3.py) decodes it and grows the thing by its type. The genes are of two
+  kinds:
+  - *procedural*: `cube`, `pyramid`, `sphere`. A few numbers (size, place, how fine) and the constructor makes every
+    face. This is DNA proper: the description is far smaller than what grows from it.
+  - *explicit*: `complex_mesh`, all the points and faces of the Mu Online model. The chain is "25 - 30 % bigger
+    than an optimal FBX, 3 times smaller packed with 7z" (the README).
+- **The README's further ideas**: aDNA for code ("everything deconstructs to assembly", so one constructor runs any
+  aDNA on any hardware); dDNA for data; strains; a public catalogue of strains; "virtual DNA must be immutable and
+  verified" (vCRISP attacks); "you'd need just a sentinel to keep it all in order".
+
+## How it maps onto NinuxOS (Claude, 14 October 2026)
+
+| the demo | NinuxOS today | what vDNA would make of it |
+|---|---|---|
+| chain = base64(JSON gene) | an ASMO object (header, DATA, META, code) | a gene of an object: `{"type": "asmo", "name", "meta", "genes"}` |
+| a procedural gene (sphere from 3 numbers) | a PyTon source compiled by py2asm | the *source* as the gene; the constructor compiles it: small, and one chain for every processor (aDNA in the README's sense) |
+| an explicit gene (the mesh) | the compiled bytes | the bytes packed (deflate: code 50 - 60 %, text 32 %) |
+| immutable and verified | the Sentinel's signed list (the build's key) | every chain and every strain signed with the build's key (the owner's answer 3) |
+| a strain | `update` writes from a whole image | a strain: only the genes that changed, by name and hash, signed |
+
+**The first steps, both (the owner's answer 2).**
+1. **The strain as the update (T135).** The build writes, beside disk.img, a strain: for every object whose hash
+   differs from the last release, its gene (name, META, packed bytes, hash), and the new Sentinel list, all signed.
+   Since v3.2.22 an object changes only when it really changed, so a strain holds a few genes, not all 41. `update`
+   takes a strain from a stick (later from the net). It checks the signature with the key the Sentinel already
+   holds, writes those genes and the new list, and nothing else. The kernel is a gene like the others; when it
+   changes, the owner's two phases apply: the kernel and the list first, a restart, then the rest.
+2. **The constructor before the kernel (T136 proper).** The start (the boot sector / the UEFI start) holds the
+   constructor; the kernel lies on the disk as a signed, packed chain; the constructor checks and unfolds it into
+   memory and jumps in. Later the suits too, unfolded when worn (the wardrobe already puts them on only when needed).
+   Autoseed at shutdown comes last: it needs the kernel's own state to be written back, which today it never is.
+
+**To decide before writing**: the alphabet. JSON + base64 as in the demo is easy to read and to debug, but base64
+alone makes the chain a third bigger; packed first, then base64, it is smaller than the bytes. The suggestion: the
+gene as JSON, its large parts packed and in base64 - the same form the demo uses, only packed.
