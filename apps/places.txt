@@ -21,3 +21,4 @@ donate     system      # v3.2.05: a page and its picture, opened by name - their
 qr_donate  system
 basepage   archive     # v3.2.06 (T122): the page of Base, opened by name (the drawer system is full: 63)
 basetry    archive     # v3.2.07: a small program that asks Base, the engine, by both roads
+setup      archive     # v3.2.08: the page of the first start, opened by name - its place at the top to Pages

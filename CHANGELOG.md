@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.2.08** (13 October 2026)
+  - Pages: the new shower of pages (T123) - a button or field that names object.socket keeps the fields, starts the socket and shows its answer at once (one click instead of three); Base P opens its page there. Not run in QEMU.
 - **v3.2.07** (13 October 2026)
   - T122: Based is folded into Base - while Base runs it answers other programs' SQL by the relay and by the cabinet; Basetry (in archive) shows it. The key R and the program Based are gone.
 - **v3.2.06** (13 October 2026)

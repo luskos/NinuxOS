@@ -599,6 +599,28 @@ a3a6046f	Nothing to read: mark a text, or put the cursor before it.
 852b438f	Read	
 68501b3d	Read to word 	
 42c1e960	Type to write. F2 saves, F3 opens, F5 reads to you, Tab: the name.	
+8bfec2d3	 or no socket 	
+08dca4cd	 was asked; no answer came (it may still be working)	
+bfb7fc29	(the list)	
+41e4180a	) - Pages runs no scripts: name a socket, object.socket	
+904b8160	: answered	
+6fcd6661	: not done by Pages	
+17293f0e	<h1>Pages</h1><p>The pages of the cabinet. A page whose buttons name a socket (object.socket) works with one click.</p><ul>	
+25464baf	Pages - 	
+45584f3e	Tab: the next field or button, Enter presses it; Backspace: back; ESC closes	
+302eed85	a function of a page script (	
+03f607de	font-size:22px;font-weight:bold;margin:10px 0 8px 0	
+2bb755e9	font-size:28px;font-weight:bold;margin:8px 0 12px 0	
+9f6a5f59	font-weight:bold;margin:8px 0 6px 0	
+c15be495	margin:2px 0 2px 16px	
+ad5c71a0	margin:4px 0 4px 0	
+f454ba61	margin:6px 0 6px 0	
+a4e43534	no object 	
+c4d3f22b	no object called 	
+58d2f835	no page called 	
+3aba98b4	padding:4px 6px 4px 6px;border:1px solid #2E9BEA;background:#FFFFFF;color:#10202E;width:200px	
+036034ec	padding:5px 14px 5px 14px;border:1px solid #7B9CC0;background:#E6EEF8;color:#10202E;border-radius:6px	
+ce776e54	white-space:pre;margin:6px 0 6px 0	
 cf6c07e7	Pen	
 da34f362	Type a text and press Enter.	
 62c79d8e	too long: 84 letters at most	

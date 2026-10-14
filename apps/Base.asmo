@@ -712,8 +712,9 @@ def _press(k):
             mode = 5
             line = ""
             note = ""
-        elif k == 112 or k == 80:       # P: Base as a page of NET - the page is the object basepage (T122)
-            open_with("net", "show", "basepage")
+        elif k == 112 or k == 80:       # P: Base as a page - the object basepage, shown by Pages (T123: one click a question)
+            save_text("pages_open", "basepage")
+            spawn("pages")
     _see()
     _table()
     _bar()

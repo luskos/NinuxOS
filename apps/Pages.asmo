@@ -1,0 +1,887 @@
+# Pages.asmo - Pages: the new shower of pages, by the standard (NinuxOS v3.2.08; T123). NET stays beside it (PARADIGM 7.3).
+#
+# A page is an object of type page: HTML + CSS. Pages shows it, and a page needs no script for what an interface does:
+#   <button onclick="base.ask">   - a socket of an object: every field of the page is kept first as the text object
+#   <input id="q" onenter="base.ask">   PAGE_FIELD (basepage_q), the object's socket is started (open_with), and as soon as
+#                                  it has answered the answer is shown - ONE click, no "See": if the socket wrote
+#                                  PAGE_out as a page, that page is shown; if as a text, it goes into the element id="out"
+#   <a href="otherpage">          - another page;   onclick="program" - a program started (spawn)
+# What a program wants shown: save_text("pages_open", NAME) and spawn("pages"); with nothing asked, Pages lists the
+# pages of the cabinet. Keys: Tab to the next field or button, Enter presses it, arrows scroll, Backspace goes back a
+# page, ESC closes. The mouse clicks.
+# What it reads: div span p h1 h2 h3 b strong a button input pre br img(src = a picture object) ul li; CSS by tag,
+# .class, #id, tag.class: color, background, border, border-radius, padding, margin, display (flex/block/none), gap,
+# font-size (24 and more: big letters), font-weight, width, height, white-space: pre, text-align: center.
+# What it does not: the PyTon scripts of NET's pages (a script's function in onclick is said so, not run).
+
+from look import look_load, look_changed, look_colour
+META = {"type": "icon", "label": "Pages", "kind": "app"}
+
+LK = []
+CW = 8          # a letter's width and a line's height (the system's letters)
+LH = 18
+wx = 0
+wy = 0
+WW = 900
+WH = 600
+top = 0         # how far the page is scrolled
+PAGE = []       # the name of the page shown (a list of one)
+BACK = []       # the pages before it
+ROOT = []       # the tree of the page (a list of one)
+RULES = []      # the CSS: [selector, {property: value}]
+HITS = []       # what can be clicked: [x, y, w, h, node]
+FOCUS = []      # the node that has the keys (a list of one, or empty)
+said = ""       # the line at the bottom
+
+
+def _c(role):
+    if len(LK) == 0:
+        LK.append(look_load())
+    return look_colour(LK[0], role)
+
+
+def draw(x, y):
+    fill_round(x + 24, y + 8, 48, 48, 0xEAF6FF, 6)
+    fill(x + 30, y + 16, 36, 8, 0x2E9BEA)
+    fill(x + 30, y + 28, 22, 5, 0x0B4F86)
+    fill(x + 30, y + 37, 30, 5, 0x0B4F86)
+    fill(x + 30, y + 46, 16, 5, 0x0B4F86)
+    text(x + 29, y + 59, "Pages", 0x000000)
+    text(x + 28, y + 58, "Pages", 0xFFFFFF)
+
+
+# ------------------------------------------------------------------ reading HTML
+
+def _node(tag, attrs):
+    return {"tag": tag, "a": attrs, "kids": [], "text": "", "box": [0, 0, 0, 0], "st": {}, "value": ""}
+
+
+def _attrs(s):
+    out = {}
+    i = 0
+    n = len(s)
+    while i < n:
+        while i < n and s[i] == " ":
+            i = i + 1
+        k = ""
+        while i < n and s[i] != "=" and s[i] != " ":
+            k = k + s[i]
+            i = i + 1
+        v = ""
+        if i < n and s[i] == "=":
+            i = i + 1
+            q = s[i] if i < n else ""
+            if q == '"' or q == "'":
+                e = s.find(q, i + 1)
+                if e < 0:
+                    e = n
+                v = s[i + 1:e]
+                i = e + 1
+            else:
+                while i < n and s[i] != " ":
+                    v = v + s[i]
+                    i = i + 1
+        if k != "":
+            out[k.lower()] = v
+        i = i + 1
+    return out
+
+
+def _unent(t):
+    return t.replace("&lt;", "<").replace("&gt;", ">").replace("&quot;", '"').replace("&nbsp;", " ").replace("&middot;", ".").replace("&amp;", "&")
+
+
+SINGLE = ["br", "img", "input", "link", "meta", "hr"]
+
+
+def _parse(h):
+    # -> the root node; the CSS of <style> and of <link rel=stylesheet> goes into RULES
+    root = _node("body", {})
+    stack = [root]
+    i = 0
+    n = len(h)
+    while i < n:
+        j = h.find("<", i)
+        if j < 0:
+            j = n
+        if j > i:
+            t = h[i:j]
+            pre = 0
+            for nd in stack:
+                if nd["tag"] == "pre":
+                    pre = 1
+            if pre == 0:
+                t = " ".join(t.replace(chr(10), " ").replace(chr(9), " ").split())
+            if t.strip() != "" or pre == 1:
+                tn = _node("#text", {})
+                tn["text"] = _unent(t)
+                stack[len(stack) - 1]["kids"].append(tn)
+        if j >= n:
+            break
+        if h[j:j + 4] == "<!--":
+            e = h.find("-->", j)
+            i = n if e < 0 else e + 3
+            continue
+        e = h.find(">", j)
+        if e < 0:
+            break
+        inside = h[j + 1:e].strip()
+        i = e + 1
+        if inside == "" or inside[0] == "!":
+            continue
+        if inside[0] == "/":
+            tag = inside[1:].strip().lower()
+            k = len(stack) - 1
+            while k > 0 and stack[k]["tag"] != tag:
+                k = k - 1
+            if k > 0:
+                while len(stack) > k:
+                    stack.pop()
+            continue
+        sp = inside.find(" ")
+        if sp < 0:
+            tag = inside.lower().rstrip("/")
+            rest = ""
+        else:
+            tag = inside[0:sp].lower()
+            rest = inside[sp + 1:].rstrip("/")
+        if tag == "style" or tag == "script" or tag == "title":
+            e2 = h.find("</" + tag, i)
+            if e2 < 0:
+                e2 = n
+            if tag == "style":
+                _css(h[i:e2])
+            e3 = h.find(">", e2)
+            i = n if e3 < 0 else e3 + 1
+            continue
+        a = _attrs(rest)
+        if tag == "link":
+            if a.get("href", "") != "":
+                _sheet(a["href"])
+            continue
+        if tag == "html" or tag == "head" or tag == "body" or tag == "meta":
+            continue
+        nd = _node(tag, a)
+        if tag == "input":
+            nd["value"] = a.get("value", "")
+        stack[len(stack) - 1]["kids"].append(nd)
+        if tag not in SINGLE:
+            stack.append(nd)
+    return root
+
+
+# ------------------------------------------------------------------ reading CSS
+
+def _sheet(name):
+    if meta_of(name, "type") != "":
+        _css(load_text(name))
+    elif name == "theme" and meta_of("theme_glass", "type") != "":
+        _css(load_text("theme_glass"))
+
+
+def _css(t):
+    while True:                         # the comments out
+        a = t.find("/*")
+        if a < 0:
+            break
+        e = t.find("*/", a)
+        if e < 0:
+            t = t[0:a]
+            break
+        t = t[0:a] + t[e + 2:]
+    i = 0
+    while True:
+        o = t.find("{", i)
+        if o < 0:
+            break
+        c = t.find("}", o)
+        if c < 0:
+            break
+        sels = t[i:o].strip()
+        props = {}
+        for d in t[o + 1:c].split(";"):
+            k = d.find(":")
+            if k > 0:
+                props[d[0:k].strip().lower()] = d[k + 1:].strip()
+        for s in sels.split(","):
+            s = s.strip()
+            if s != "" and s.find("@") < 0:
+                RULES.append([s, props])
+        i = c + 1
+
+
+def _matches(sel, nd):
+    # tag, .class, #id, tag.class, and "A B" (the last part must match; a parent the first)
+    parts = sel.split()
+    one = parts[len(parts) - 1]
+    if one.find(":") >= 0:
+        return 0                        # :hover and the like are not shown
+    tag = one
+    cls = ""
+    ident = ""
+    k = one.find("#")
+    if k >= 0:
+        ident = one[k + 1:]
+        tag = one[0:k]
+    k = tag.find(".")
+    if k >= 0:
+        cls = tag[k + 1:]
+        tag = tag[0:k]
+    if tag != "" and tag != "*" and tag != nd["tag"]:
+        return 0
+    if ident != "" and nd["a"].get("id", "") != ident:
+        return 0
+    if cls != "":
+        mine = nd["a"].get("class", "").split()
+        for one_cls in cls.split("."):
+            if one_cls not in mine:
+                return 0
+    return 1
+
+
+INHERIT = ["color", "font-size", "font-weight", "white-space", "text-align"]
+TAGSTYLE = {"h1": "font-size:28px;font-weight:bold;margin:8px 0 12px 0", "h2": "font-size:22px;font-weight:bold;margin:10px 0 8px 0",
+            "h3": "font-weight:bold;margin:8px 0 6px 0", "p": "margin:6px 0 6px 0", "b": "font-weight:bold",
+            "strong": "font-weight:bold", "pre": "white-space:pre;margin:6px 0 6px 0", "a": "color:#2E9BEA",
+            "button": "padding:5px 14px 5px 14px;border:1px solid #7B9CC0;background:#E6EEF8;color:#10202E;border-radius:6px",
+            "input": "padding:4px 6px 4px 6px;border:1px solid #2E9BEA;background:#FFFFFF;color:#10202E;width:200px",
+            "li": "margin:2px 0 2px 16px", "ul": "margin:4px 0 4px 0"}
+INLINE = ["#text", "span", "b", "strong", "a", "button", "input", "img", "br"]
+
+
+def _style(nd, parent):
+    st = {}
+    for k in INHERIT:
+        if k in parent:
+            st[k] = parent[k]
+    if nd["tag"] in TAGSTYLE:
+        for d in TAGSTYLE[nd["tag"]].split(";"):
+            k = d.find(":")
+            st[d[0:k]] = d[k + 1:]
+    for r in RULES:
+        if _matches(r[0], nd):
+            for k in r[1]:
+                st[k] = r[1][k]
+    inl = nd["a"].get("style", "")
+    for d in inl.split(";"):
+        k = d.find(":")
+        if k > 0:
+            st[d[0:k].strip().lower()] = d[k + 1:].strip()
+    nd["st"] = st
+    for kid in nd["kids"]:
+        if kid["tag"] == "#text":
+            kid["st"] = st
+        else:
+            _style(kid, st)
+
+
+NAMED = {"white": 0xFFFFFF, "black": 0x000000, "red": 0xE04040, "green": 0x30A050, "blue": 0x2E6FEA, "gray": 0x808080,
+         "grey": 0x808080, "silver": 0xC0C0C0, "yellow": 0xF0D020, "orange": 0xF09020, "navy": 0x102060,
+         "skyblue": 0x87CEEB, "lightgray": 0xD3D3D3, "darkgray": 0x505050, "teal": 0x108080, "purple": 0x803090}
+
+
+def _colour(v, dflt):
+    v = v.strip().lower()
+    if v == "" or v == "transparent" or v == "none":
+        return dflt
+    if v in NAMED:
+        return NAMED[v]
+    if v[0] == "#":
+        hx = v[1:]
+        if len(hx) == 3:
+            hx = hx[0] + hx[0] + hx[1] + hx[1] + hx[2] + hx[2]
+        if len(hx) >= 6:
+            return int(hx[0:6], 16)
+        return dflt
+    if v.startswith("rgb"):
+        a = v.find("(")
+        e = v.find(")")
+        p = v[a + 1:e].split(",")
+        if len(p) >= 3:
+            return (int(float(p[0])) << 16) | (int(float(p[1])) << 8) | int(float(p[2]))
+    if v.find("gradient") >= 0:     # a gradient: its first colour
+        k = v.find("#")
+        if k >= 0:
+            return _colour(v[k:k + 7], dflt)
+    return dflt
+
+
+def _px(v):
+    v = v.strip()
+    n = ""
+    for ch in v:
+        if (ch >= "0" and ch <= "9") or ch == "-" or ch == ".":
+            n = n + ch
+        else:
+            break
+    if n == "" or n == "-" or n == ".":
+        return 0
+    return int(float(n))
+
+
+def _four(v):
+    p = v.split()
+    if len(p) == 0:
+        return [0, 0, 0, 0]
+    if len(p) == 1:
+        a = _px(p[0])
+        return [a, a, a, a]
+    if len(p) == 2:
+        return [_px(p[0]), _px(p[1]), _px(p[0]), _px(p[1])]
+    if len(p) == 3:
+        return [_px(p[0]), _px(p[1]), _px(p[2]), _px(p[1])]
+    return [_px(p[0]), _px(p[1]), _px(p[2]), _px(p[3])]
+
+
+def _border(st):
+    v = st.get("border", "")
+    if v == "" or v == "none" or v == "0":
+        return [0, 0]
+    w = 1
+    col = 0x7B9CC0
+    for p in v.split():
+        if p[0] >= "0" and p[0] <= "9":
+            w = _px(p)
+        elif p not in ("solid", "dashed", "dotted"):
+            col = _colour(p, col)
+    if "border-color" in st:
+        col = _colour(st["border-color"], col)
+    return [w, col]
+
+
+# ------------------------------------------------------------------ laying out
+
+def _big(st):
+    return _px(st.get("font-size", "16px")) >= 24
+
+
+def _cw(st):
+    if _big(st):
+        return CW * 2
+    return CW
+
+
+def _lh(st):
+    if _big(st):
+        return LH * 2
+    return LH
+
+
+def _words_of(nd):
+    # the inline content of a node as [text, style, node] pieces
+    out = []
+    if nd["tag"] == "#text":
+        out.append([nd["text"], nd["st"], nd])
+    elif nd["tag"] in ("button", "input", "img", "br"):
+        out.append(["", nd["st"], nd])
+    else:
+        for k in nd["kids"]:
+            for w in _words_of(k):
+                out.append(w)
+    return out
+
+
+def _thing_size(nd):
+    # the size of a button, a field, a picture (with its padding and border)
+    st = nd["st"]
+    pad = _four(st.get("padding", "0"))
+    bw = _border(st)[0]
+    if nd["tag"] == "input":
+        w = _px(st.get("width", "200px"))
+        return [w, LH + pad[0] + pad[2] + 2 * bw]
+    if nd["tag"] == "img":
+        return [_px(nd["a"].get("width", st.get("width", "64px"))), _px(nd["a"].get("height", st.get("height", "64px")))]
+    label = ""
+    for w in _words_of({"tag": "span", "kids": nd["kids"], "text": "", "st": st, "a": {}}):
+        label = label + w[0]
+    nd["label"] = label
+    return [len(label) * _cw(st) + pad[1] + pad[3] + 2 * bw, _lh(st) + pad[0] + pad[2] + 2 * bw]
+
+
+def _layout(nd, x, y, w):
+    # lays nd out at x, y, at most w wide -> its height; nd["box"] = [x, y, w, h] (its margin outside)
+    st = nd["st"]
+    if st.get("display", "") == "none":
+        nd["box"] = [x, y, 0, 0]
+        return 0
+    m = _four(st.get("margin", "0"))
+    pad = _four(st.get("padding", "0"))
+    bw = _border(st)[0]
+    bx = x + m[3]
+    by = y + m[0]
+    width = w - m[1] - m[3]
+    if "width" in st and st["width"].find("%") < 0:
+        width = min(width, _px(st["width"]))
+    if st.get("max-width", "") != "" and st["max-width"].find("%") < 0:
+        width = min(width, _px(st["max-width"]))
+    cx = bx + bw + pad[3]
+    cy = by + bw + pad[0]
+    cwid = width - 2 * bw - pad[1] - pad[3]
+    if nd["tag"] in ("button", "input", "img"):
+        sz = _thing_size(nd)
+        nd["box"] = [bx, by, sz[0], sz[1]]
+        return sz[1] + m[0] + m[2]
+    if st.get("display", "") == "flex" and st.get("flex-direction", "row") != "column":
+        gap = _px(st.get("gap", "0"))
+        px = cx
+        rowh = 0
+        line_y = cy
+        for k in nd["kids"]:
+            if k["tag"] == "#text":
+                tw = len(k["text"]) * _cw(st)
+                k["box"] = [px, line_y, tw, _lh(st)]
+                k["lines"] = [[k["text"], px, line_y]]
+                px = px + tw + gap
+                rowh = max(rowh, _lh(st))
+                continue
+            kw = _natural(k)
+            if px > cx and px + kw > cx + cwid:
+                line_y = line_y + rowh + gap
+                px = cx
+                rowh = 0
+            hgt = _layout(k, px, line_y, min(kw, cwid))
+            px = px + min(kw, cwid) + gap
+            rowh = max(rowh, hgt)
+        inner = line_y + rowh - cy
+    else:
+        inner = _flow(nd, cx, cy, cwid)
+    if "height" in st and st["height"].find("%") < 0:
+        inner = max(inner, _px(st["height"]) - 2 * bw - pad[0] - pad[2])
+    h = inner + pad[0] + pad[2] + 2 * bw
+    nd["box"] = [bx, by, width, h]
+    return h + m[0] + m[2]
+
+
+def _natural(nd):
+    # how wide a child of a flex row would like to be
+    if nd["tag"] in ("button", "input", "img"):
+        return _thing_size(nd)[0] + sum(_four(nd["st"].get("margin", "0"))[1:4:2])
+    st = nd["st"]
+    if "width" in st and st["width"].find("%") < 0:
+        return _px(st["width"])
+    n = 0
+    for w in _words_of(nd):
+        if w[2]["tag"] in ("button", "input", "img"):
+            n = n + _thing_size(w[2])[0] + 6
+        else:
+            n = n + len(w[0]) * _cw(w[1])
+    pad = _four(st.get("padding", "0"))
+    return n + pad[1] + pad[3] + 2 * _border(st)[0] + 2
+
+
+def _flow(nd, x, y, w):
+    # block children one under another; a run of inline children as lines of words
+    cy = y
+    run = []
+    for k in nd["kids"] + [None]:
+        if k is not None and (k["tag"] in INLINE) and k["st"].get("display", "") != "block":
+            run.append(k)
+            continue
+        if len(run) > 0:
+            cy = cy + _lines(run, x, cy, w, nd["st"])
+            run = []
+        if k is not None:
+            cy = cy + _layout(k, x, cy, w)
+    return cy - y
+
+
+def _lines(run, x, y, w, st):
+    # inline pieces laid in lines, wrapped at words -> the height
+    px = x
+    lineh = _lh(st)
+    cy = y
+    pre = st.get("white-space", "") == "pre"
+    center = st.get("text-align", "") == "center"
+    for nd in run:
+        for piece in _words_of(nd):
+            t = piece[0]
+            pst = piece[1]
+            pn = piece[2]
+            if pn["tag"] == "br":
+                cy = cy + lineh
+                px = x
+                lineh = _lh(st)
+                continue
+            if pn["tag"] in ("button", "input", "img"):
+                sz = _thing_size(pn)
+                if px > x and px + sz[0] > x + w:
+                    cy = cy + lineh
+                    px = x
+                    lineh = _lh(st)
+                pn["box"] = [px, cy, sz[0], sz[1]]
+                px = px + sz[0] + 6
+                lineh = max(lineh, sz[1] + 4)
+                continue
+            if "lines" not in pn:
+                pn["lines"] = []
+            cw = _cw(pst)
+            lineh = max(lineh, _lh(pst))
+            if pre:
+                for i, part in enumerate(t.split(chr(10))):
+                    if i > 0:
+                        cy = cy + lineh
+                        px = x
+                    pn["lines"].append([part, px, cy])
+                    px = px + len(part) * cw
+                continue
+            words = t.split(" ")
+            line = ""
+            lx = px
+            for wd in words:
+                cand = wd if line == "" else line + " " + wd
+                if lx + len(cand) * cw > x + w and line != "":
+                    pn["lines"].append([line, lx, cy])
+                    cy = cy + lineh
+                    lx = x
+                    line = wd
+                else:
+                    line = cand
+            if line != "":
+                if center:
+                    lx = x + (w - len(line) * cw) // 2
+                pn["lines"].append([line, lx, cy])
+                px = lx + len(line) * cw + cw
+    return cy + lineh - y
+
+
+# ------------------------------------------------------------------ drawing
+
+def _paint(nd, ink, ox, oy):
+    st = nd["st"]
+    if st.get("display", "") == "none":
+        return 0
+    if nd["tag"] == "#text":            # (a text has its lines, each one looked at by _say)
+        for ln in nd.get("lines", []):
+            _say(ln[0], ln[1] + ox, ln[2] + oy - top, st, _colour(st.get("color", ""), ink))
+        return 0
+    b = nd["box"]
+    x = b[0] + ox
+    y = b[1] + oy - top
+    if nd["tag"] != "a" and (y > wy + WH or y + b[3] < wy + 30):
+        if nd["tag"] != "#text" and len(nd["kids"]) > 0:
+            for k in nd["kids"]:
+                _paint(k, _colour(st.get("color", ""), ink), ox, oy)
+        return 0
+    col = _colour(st.get("color", ""), ink)
+    bg = st.get("background", st.get("background-color", ""))
+    bgc = _colour(bg, -1)
+    br = _border(st)
+    rad = _px(st.get("border-radius", "0"))
+    if nd["tag"] == "#text":
+        for ln in nd.get("lines", []):
+            _say(ln[0], ln[1] + ox, ln[2] + oy - top, st, col)
+        return 0
+    if br[0] > 0:
+        fill_round(x, y, b[2], b[3], br[1], rad)
+        if bgc >= 0:
+            fill_round(x + br[0], y + br[0], b[2] - 2 * br[0], b[3] - 2 * br[0], bgc, max(0, rad - 1))
+        else:
+            fill_round(x + br[0], y + br[0], b[2] - 2 * br[0], b[3] - 2 * br[0], 0xFFFFFF, max(0, rad - 1))
+    elif bgc >= 0:
+        fill_round(x, y, b[2], b[3], bgc, rad)
+    if nd["tag"] in ("button", "input", "img"):
+        HITS.append([x, y, b[2], b[3], nd])
+        pad = _four(st.get("padding", "0"))
+        tx = x + br[0] + pad[3]
+        ty = y + br[0] + pad[0]
+        if nd["tag"] == "button":
+            _say(nd.get("label", ""), tx, ty, st, col)
+        elif nd["tag"] == "input":
+            v = nd["value"]
+            room = (b[2] - 2 * br[0] - pad[1] - pad[3]) // CW
+            shown = v[max(0, len(v) - room):len(v)]
+            if len(FOCUS) > 0 and FOCUS[0] is nd:
+                shown = shown + "_"
+            _say(shown, tx, ty, st, col)
+        else:
+            src = nd["a"].get("src", "")
+            if src != "" and meta_of(src, "type") != "":
+                image_fit(x, y, b[2], b[3], src)
+        return 0
+    if nd["tag"] == "a":
+        HITS.append([x, y, max(b[2], 8), max(b[3], LH), nd])
+        for ln in _all_lines(nd):
+            HITS.append([ln[1] + ox, ln[2] + oy - top, len(ln[0]) * CW, LH, nd])
+    for k in nd["kids"]:
+        _paint(k, col, ox, oy)
+    return 0
+
+
+def _all_lines(nd):
+    out = []
+    for k in nd["kids"]:
+        for ln in k.get("lines", []):
+            out.append(ln)
+    return out
+
+
+def _say(t, x, y, st, col):
+    if y < wy + 30 or y > wy + WH - 30 or t == "":
+        return 0
+    bold = st.get("font-weight", "") in ("bold", "700", "800", "900")
+    if _big(st):
+        text_big(x, y, t, col, 2)
+        return 0
+    text(x, y, t, col)
+    if bold:
+        text(x + 1, y, t, col)
+    return 0
+
+
+def _show():
+    global HITS
+    window(wx, wy, WW, WH, "Pages - " + (PAGE[0] if len(PAGE) > 0 else ""))
+    fill(wx + 2, wy + 30, WW - 4, WH - 32, 0xFFFFFF)
+    while len(HITS) > 0:
+        HITS.pop()
+    clip(wx + 2, wy + 30, WW - 4, WH - 56)
+    if len(ROOT) > 0:
+        bg = _colour(ROOT[0]["st"].get("background", ROOT[0]["st"].get("background-color", "")), -1)
+        if bg >= 0:
+            fill(wx + 2, wy + 30, WW - 4, WH - 56, bg)
+        _paint(ROOT[0], 0x10202E, 0, 0)
+    clip_off()
+    fill(wx + 2, wy + WH - 26, WW - 4, 24, 0xE6EEF8)
+    text(wx + 10, wy + WH - 22, said[0:(WW - 20) // CW], 0x30506A)
+    return 0
+
+
+# ------------------------------------------------------------------ pages and actions
+
+def _load(name, keep_back):
+    global top, said
+    if meta_of(name, "type") == "":
+        said = "no page called " + name
+        return 0
+    if keep_back == 1 and len(PAGE) > 0:
+        BACK.append(PAGE[0])
+    while len(PAGE) > 0:
+        PAGE.pop()
+    PAGE.append(name)
+    while len(RULES) > 0:
+        RULES.pop()
+    while len(FOCUS) > 0:
+        FOCUS.pop()
+    root = _parse(load_text(name))
+    _style(root, {"color": "#10202E"})
+    _layout(root, wx + 14, wy + 40, WW - 28)
+    while len(ROOT) > 0:
+        ROOT.pop()
+    ROOT.append(root)
+    top = 0
+    said = "Tab: the next field or button, Enter presses it; Backspace: back; ESC closes"
+    return 1
+
+
+def _fields(nd, out):
+    if nd["tag"] == "input":
+        out.append(nd)
+    for k in nd["kids"]:
+        _fields(k, out)
+    return out
+
+
+def _by_id(nd, ident):
+    if nd["a"].get("id", "") == ident:
+        return nd
+    for k in nd["kids"]:
+        f = _by_id(k, ident)
+        if f is not None:
+            return f
+    return None
+
+
+def _act(what):
+    # what a button, a field or a link does
+    global said
+    what = what.strip()
+    if what == "":
+        return 0
+    if what.endswith("()"):
+        said = "a function of a page script (" + what + ") - Pages runs no scripts: name a socket, object.socket"
+        return 0
+    dot = what.find(".")
+    if dot < 0:
+        if meta_of(what, "type") == "page":
+            _load(what, 1)
+        elif spawn(what) < 0:
+            said = "no object called " + what
+        return 0
+    obj = what[0:dot]
+    sock = what[dot + 1:]
+    if obj == "system" or obj == "page":
+        said = what + ": not done by Pages"
+        return 0
+    page = PAGE[0]
+    for f in _fields(ROOT[0], []):          # every field kept first: PAGE_FIELD
+        ident = f["a"].get("id", "")
+        if ident != "":
+            save_text(page + "_" + ident, f["value"])
+    before = cabinet_changes()
+    out = page + "_out"
+    said = "asking " + what + " ..."
+    _show()
+    if open_with(obj, sock, page) < 0:
+        said = "no object " + obj + " or no socket " + sock
+        return 0
+    t0 = ticks()
+    while ticks() - t0 < 1500:              # up to 15 seconds for the answer
+        poll()
+        if cabinet_changes() != before and meta_of(out, "type") != "":
+            break
+    kind = meta_of(out, "type")
+    if cabinet_changes() == before or kind == "":
+        said = what + " was asked; no answer came (it may still be working)"
+        return 0
+    if kind == "page":                      # the socket wrote the page anew: shown at once
+        keep = []
+        for f in _fields(ROOT[0], []):
+            keep.append([f["a"].get("id", ""), f["value"]])
+        _load_answer(out, keep)
+    else:
+        target = _by_id(ROOT[0], "out")
+        if target is not None:
+            tn = _node("#text", {})
+            tn["text"] = load_text(out)
+            tn["st"] = target["st"]
+            target["kids"] = [tn]
+            _layout(ROOT[0], wx + 14, wy + 40, WW - 28)
+    said = what + ": answered"
+    return 1
+
+
+def _load_answer(name, keep):
+    root = _parse(load_text(name))
+    while len(RULES) > 0:
+        RULES.pop()
+    root = _parse(load_text(name))
+    _style(root, {"color": "#10202E"})
+    for f in _fields(root, []):             # what was typed stays typed
+        for k in keep:
+            if k[0] != "" and k[0] == f["a"].get("id", ""):
+                f["value"] = k[1]
+    _layout(root, wx + 14, wy + 40, WW - 28)
+    while len(ROOT) > 0:
+        ROOT.pop()
+    ROOT.append(root)
+    return 1
+
+
+def _press(nd):
+    if nd["tag"] == "input":
+        while len(FOCUS) > 0:
+            FOCUS.pop()
+        FOCUS.append(nd)
+        return 0
+    if nd["tag"] == "a":
+        h = nd["a"].get("href", "")
+        if h != "" and h[0] != "#":
+            if meta_of(h, "type") == "page":
+                _load(h, 1)
+            else:
+                _act(h)
+        elif nd["a"].get("onclick", "") != "":
+            _act(nd["a"]["onclick"])
+        return 0
+    _act(nd["a"].get("onclick", ""))
+    return 0
+
+
+def _list_page():
+    # with nothing asked: the pages of the cabinet, each a link
+    h = "<h1>Pages</h1><p>The pages of the cabinet. A page whose buttons name a socket (object.socket) works with one click.</p><ul>"
+    i = 0
+    n = ob_count()
+    while i < n:
+        if ob_meta(i, "type") == "page":
+            nm = ob_meta(i, "name")
+            h = h + '<li><a href="' + nm + '">' + nm + "</a></li>"
+        i = i + 1
+    h = h + "</ul>"
+    while len(RULES) > 0:
+        RULES.pop()
+    root = _parse(h)
+    _style(root, {"color": "#10202E"})
+    _layout(root, wx + 14, wy + 40, WW - 28)
+    while len(ROOT) > 0:
+        ROOT.pop()
+    ROOT.append(root)
+    while len(PAGE) > 0:
+        PAGE.pop()
+    PAGE.append("(the list)")
+    return 0
+
+
+def _next_focus():
+    order = []
+    for hit in HITS:
+        if hit[4]["tag"] in ("input", "button") and hit[4] not in order:
+            order.append(hit[4])
+    if len(order) == 0:
+        return 0
+    k = 0
+    if len(FOCUS) > 0 and FOCUS[0] in order:
+        k = order.index(FOCUS[0]) + 1
+    while len(FOCUS) > 0:
+        FOCUS.pop()
+    FOCUS.append(order[k % len(order)])
+    return 1
+
+
+def open(sw, sh):
+    global wx, wy, WW, WH, top, said
+    WW = min(sw - 40, 1100)
+    WH = min(sh - 80, 720)
+    wx = (sw - WW) // 2
+    wy = (sh - 34 - WH) // 2
+    asked = ""
+    if meta_of("pages_open", "type") == "text":
+        asked = load_text("pages_open").strip()
+        save_text("pages_open", "")
+    if asked == "" or _load(asked, 0) == 0:
+        _list_page()
+    _show()
+    prev = 0
+    while True:
+        e = poll()
+        if e == 1:
+            k = key()
+            if k == 27:
+                break
+            f = FOCUS[0] if len(FOCUS) > 0 else None
+            if k == 9:
+                _next_focus()
+            elif k == 10 or k == 13:
+                if f is not None and f["tag"] == "input":
+                    _act(f["a"].get("onenter", ""))
+                elif f is not None:
+                    _press(f)
+            elif k == 8:
+                if f is not None and f["tag"] == "input":
+                    f["value"] = f["value"][0:max(0, len(f["value"]) - 1)]
+                elif len(BACK) > 0:
+                    _load(BACK.pop(), 0)
+            elif k == 0x80:
+                top = max(0, top - 40)
+            elif k == 0x81:
+                top = top + 40
+            elif k >= 32 and k < 127 and f is not None and f["tag"] == "input":
+                if len(f["value"]) < 200:
+                    f["value"] = f["value"] + chr(k)
+            _show()
+        elif e == 2:
+            mx = mouse_x()
+            my = mouse_y()
+            cursor_show(mx, my)
+            b = mouse_buttons()
+            if b == 1 and prev == 0:
+                if mx >= wx + WW - 26 and mx < wx + WW - 8 and my >= wy + 6 and my < wy + 24:
+                    break
+                for hit in HITS:
+                    if mx >= hit[0] and mx < hit[0] + hit[2] and my >= hit[1] and my < hit[1] + hit[3]:
+                        _press(hit[4])
+                        _show()
+                        break
+            prev = b
+    cursor_hide()
+    return 0

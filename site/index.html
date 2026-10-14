@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NinuxOS - an operating system written from the ground up</title>
+<meta name="description" content="NinuxOS: a new operating system on bare metal. A naked Python dialect compiled straight to machine code, objects instead of files, its own graphics path, its own engine. Help it grow.">
+<style>
+  :root {
+    --sky: #EAF6FF; --sky2: #D3ECFF; --blue: #2E9BEA; --deep: #0B4F86; --ink: #0E2A43;
+    --dim: #4D6A82; --card: #FFFFFF; --line: #BFE0F8;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+         color: var(--ink); background: var(--sky); line-height: 1.55; }
+  a { color: var(--deep); }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+  header { background: linear-gradient(160deg, #7CC8FF 0%, #2E9BEA 55%, #0B4F86 100%); color: #fff; }
+  nav { display: flex; justify-content: space-between; align-items: center; padding: 18px 0; }
+  .logo { font-weight: 800; font-size: 22px; letter-spacing: .5px; }
+  .logo span { opacity: .75; font-weight: 400; }
+  nav a { color: #fff; text-decoration: none; margin-left: 22px; font-weight: 600; }
+  .hero { padding: 56px 0 72px; }
+  .hero h1 { font-size: clamp(32px, 5vw, 54px); line-height: 1.1; margin: 0 0 18px; }
+  .hero p { font-size: 19px; max-width: 720px; opacity: .95; margin: 0 0 28px; }
+  .btn { display: inline-block; padding: 13px 22px; border-radius: 12px; font-weight: 700;
+         text-decoration: none; margin: 0 10px 10px 0; }
+  .btn.white { background: #fff; color: var(--deep); }
+  .btn.ghost { border: 2px solid #fff; color: #fff; }
+  section { padding: 64px 0; }
+  h2 { font-size: 32px; margin: 0 0 10px; color: var(--deep); }
+  .lead { color: var(--dim); max-width: 760px; margin: 0 0 32px; font-size: 18px; }
+  .video { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 14px;
+           box-shadow: 0 10px 30px rgba(11, 79, 134, .12); }
+  .video video, .video iframe { width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 12px; background: #0E2A43; display: block; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 22px; }
+  .card h3 { margin: 0 0 8px; font-size: 19px; color: var(--deep); }
+  .card p { margin: 0; color: var(--dim); }
+  .tag { display: inline-block; font-size: 12px; font-weight: 700; color: var(--blue); background: var(--sky2);
+         border-radius: 999px; padding: 3px 10px; margin-bottom: 10px; letter-spacing: .4px; }
+  .band { background: var(--sky2); }
+  .nums { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 18px; text-align: center; }
+  .num b { display: block; font-size: 36px; color: var(--deep); }
+  .num span { color: var(--dim); }
+  .donate { background: linear-gradient(160deg, #0B4F86, #2E9BEA); color: #fff; border-radius: 22px; padding: 40px; }
+  .donate h2 { color: #fff; }
+  .donate p { opacity: .95; max-width: 680px; }
+  .pay { display: inline-flex; align-items: center; gap: 10px; background: #fff; color: var(--deep);
+         padding: 14px 24px; border-radius: 14px; font-weight: 800; text-decoration: none; margin: 8px 12px 0 0; }
+  .honest { border-left: 4px solid var(--blue); padding-left: 16px; color: var(--dim); }
+  footer { padding: 30px 0 50px; color: var(--dim); font-size: 14px; }
+  @media (max-width: 600px) { nav a { margin-left: 12px; } .donate { padding: 26px; } }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <nav>
+      <div class="logo">NinuxOS <span>/ NCC</span></div>
+      <div><a href="#video">Watch</a><a href="#unique">What is new</a><a href="#support">Support</a></div>
+    </nav>
+    <div class="hero">
+      <h1>An operating system written from the ground up.</h1>
+      <p>No borrowed kernel, no borrowed toolchain, no layers of decades past. NinuxOS runs on the bare metal and is
+         written in a naked dialect of Python that becomes machine code directly - for every kind of processor.</p>
+      <a class="btn white" href="#support">Support the project</a>
+      <a class="btn ghost" href="#video">Watch it run</a>
+    </div>
+  </div>
+</header>
+
+<section id="video">
+  <div class="wrap">
+    <h2>See it run</h2>
+    <p class="lead">A short tour of the system on a real laptop: it starts, the desk, the programs, the engine, the
+       graphics chip doing our own work.</p>
+    <div class="video">
+      <!-- Put the video file next to this page as ninuxos.mp4 (and a picture as poster.jpg).
+           Or, for YouTube, replace the <video> with:
+           <iframe src="https://www.youtube.com/embed/VIDEO_ID" allowfullscreen></iframe> -->
+      <video controls preload="metadata" poster="poster.jpg">
+        <source src="ninuxos.mp4" type="video/mp4">
+        Your browser cannot play this video.
+      </video>
+    </div>
+  </div>
+</section>
+
+<section id="unique" class="band">
+  <div class="wrap">
+    <h2>What makes it different</h2>
+    <p class="lead">Not a copy of the systems we know. A different set of ideas, each working on real hardware.</p>
+    <div class="grid">
+      <div class="card"><span class="tag">LANGUAGE</span><h3>Naked Python on bare metal</h3>
+        <p>PyTon, a dialect of Python, is compiled straight to machine code - no interpreter, no runtime system
+           underneath. The whole system is written in it and in plain assembly.</p></div>
+      <div class="card"><span class="tag">EVERY ARCHITECTURE</span><h3>One language, many processors</h3>
+        <p>Back ends for 27 kinds of processor - x86-64, ARM, RISC-V, MIPS, PowerPC, SPARC, m68k and more - each
+           proven running. Its own assembler: nothing downloaded is needed to build it.</p></div>
+      <div class="card"><span class="tag">OBJECTS, NOT FILES</span><h3>Everything is a living object</h3>
+        <p>A program, a picture, a page, a table: one object carrying its data and its own functions. Nothing is
+           installed - an object is sent and it runs. No permission pop-ups: programs talk through a relay.</p></div>
+      <div class="card"><span class="tag">A SMALL KERNEL</span><h3>A kernel that changes suits</h3>
+        <p>The kernel stays small, like a pilot, and puts on the "suit" that holds the function it needs right now -
+           graphics, network, sound, measuring - and takes it off again.</p></div>
+      <div class="card"><span class="tag">GRAPHICS</span><h3>Talking to the GPU with no vendor driver</h3>
+        <p>Our own road to the Intel graphics chip: our own programs run on its execution units. A scene drawn by
+           rays already runs several times faster there than on the processor.</p></div>
+      <div class="card"><span class="tag">ENGINE</span><h3>Photon - light as photons</h3>
+        <p>A 3D engine of points of light instead of triangles. Light is kept on the photon, worked out in turns,
+           and a meter decides when a fully true frame is needed. Cost no longer follows scene complexity.</p></div>
+      <div class="card"><span class="tag">COMPUTE</span><h3>Vatman - circuits in memory</h3>
+        <p>Work described as circuits and turned into machine code on the fly, spread over all cores: many times
+           faster than running the same logic step by step.</p></div>
+      <div class="card"><span class="tag">TRUST</span><h3>Every object checked at start</h3>
+        <p>A Sentinel checks the signed list of every object at every start. The source of the system travels inside
+           the build itself, locked with its owner's key.</p></div>
+      <div class="card"><span class="tag">BUILT IN</span><h3>A database, a desk, its own net</h3>
+        <p>An SQL database modelled on PostgreSQL, a desktop with themes, NET - machines joined by open protocols
+           instead of a web browser - and META for full-screen 3D worlds.</p></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="nums">
+      <div class="num"><b>27</b><span>processor kinds targeted</span></div>
+      <div class="num"><b>0</b><span>outside tools needed to build</span></div>
+      <div class="num"><b>3.6x</b><span>first GPU speed-up over the CPU</span></div>
+      <div class="num"><b>1</b><span>person and an AI, so far</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="support">
+  <div class="wrap">
+    <div class="donate">
+      <h2>Help it grow</h2>
+      <p>NinuxOS is built by one developer working with artificial intelligence. Small donations pay for the time,
+         the test hardware and the tools that keep it going: drivers for Wi-Fi and graphics, the 3D engine, the
+         version for phones. Every coin counts.</p>
+      <!-- Replace the two links below with your own Revolut and PayPal links. -->
+      <a class="pay" href="REVOLUT_LINK_HERE" target="_blank" rel="noopener">Donate with Revolut</a>
+      <a class="pay" href="PAYPAL_LINK_HERE" target="_blank" rel="noopener">Donate with PayPal</a>
+    </div>
+    <p class="honest" style="margin-top:28px">Said plainly: NinuxOS is young. It runs on a real laptop (a Lenovo Y520)
+       and in emulators; many things are first steps. What is shown here is what works today.</p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">NinuxOS &middot; NCC &middot; <a href="#support">Support the project</a></div>
+</footer>
+
+</body>
+</html>

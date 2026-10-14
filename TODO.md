@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.2.07 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.2.08 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -43,6 +43,10 @@ yet applied**: build/work/patch_3205.py with build/work/Basepage.asmo (`python b
 build/work/Basepage.asmo`) - the page of Base an object of its own (pages/Basepage.asmo), sockets `tables`, `show`,
 `ask` writing only into its element `out`. Then: the answer read without three clicks (T123's `call`); Based folded into
 Base; the five small programs; the libraries as objects.
+
+**No more QEMU (the owner, 14 October 2026)**: "you will test nothing in QEMU - it spends many tokens; we write down that
+we tested version 07 last, and you go on." So **v3.2.07 is the last version run in QEMU**; from v3.2.08 on Claude writes,
+builds, checks the code under Python where it can - and the owner tries it on the Y520.
 
 **Open, the owner's to decide**: the cabinet grows towards the UEFI start (objects end near sector 23500, the UEFI
 start is at 32768: about 4 MB of new objects - the kernel's `disk_find_room` knows no limit); the whole cabinet
@@ -921,6 +925,28 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.2.08** **T123, the first step: Pages - the new shower of pages, by the standard; a socket answers with ONE click.** NOT RUN IN
+QEMU (the owner, 14 October 2026: no more QEMU; v3.2.07 was the last version run there) - checked under Python only.
+*The object, described first*: `pages` (apps/Pages.asmo, a program of the desk; NET stays beside it, PARADIGM 7.3). It
+shows a page object (HTML + CSS) with **no script needed for what an interface does**: a button `onclick="object.socket"`
+or a field `onenter="object.socket"` - every field of the page is kept as the text object PAGE_FIELD, the object's socket
+is started as a task (open_with - the way NET starts it), Pages waits for the answer (up to 15 s, giving its turn away)
+and **shows it at once**: if the socket wrote PAGE_out as a page, that page (what was typed stays typed); if as a text,
+it goes into the element id="out". So Enter -> Ask -> See of NET becomes one click. `href="page"` opens another page,
+`onclick="program"` starts a program; a script function (`keep()`) is said so, not run. What a program wants shown:
+`save_text("pages_open", NAME)` + `spawn("pages")`; with nothing asked Pages lists the pages of the cabinet. Keys: Tab
+to the next field or button, Enter presses it, arrows scroll, Backspace back, ESC closes; the mouse clicks.
+It reads div span p h1 h2 h3 b strong a button input pre br img ul li, and CSS by tag, .class, #id, tag.class (and the
+last part of "A B"): color, background, border, border-radius, padding, margin, display flex/block/none, gap,
+font-size (24 and up: big letters), font-weight, width, height, max-width, white-space: pre, text-align: center; the
+style sheet `theme` (else `theme_glass`) by <link>. **Base P now opens its page in Pages.**
+*Checked under Python* (build/work/pages_try.py: the drawing calls paint into a picture): the page of Base laid out -
+the title big, the two rows of field and button, the hint, the answer in its frame as `pre`; the buttons and fields
+found where they are drawn (base.tables, t, base.show, q, base.ask, the link). *Not run*: in the system at all (the
+owner tries it on the Y520: Base > P > a table's name, Enter, Show the table - the rows must come at once).
+*On the way*: Pages took a place at the top of the cabinet and pushed Source into a drawer once more - the page `setup`
+(opened by its name) went into `archive`. **Next**: element objects drawn by their theme pictures (T123: `<button
+obj="gl_button">`), then Interfacer putting pages out for Pages; T122 - the libraries as objects.
 - [ ] **v3.2.07** **T122: Based folded into Base - while Base runs, it is the engine of the database for every other program.**
 Before, the engine was a program of its own (Based, v3.1.76) and Base chose with the key R who answered its lines
 of SQL - itself, or Based by the relay, or Based by the cabinet. Now there is one object: **Base answers the
@@ -3009,7 +3035,11 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.07):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.08):
+      84. *Pages (v3.2.08, not run anywhere yet)*: open Base with a table, press **P**: Pages shows the page of Base. Type a table's
+name in the upper field, then click **Show the table** (or Tab to it and Enter): the rows must appear at once, with no
+See. Then a line of SQL in the lower field and **Ask**. Also open **Pages** from the desk: it lists the pages of the cabinet.
+Photograph whatever looks wrong.
       83. *Base is the engine (v3.2.07)*: open Base with a table (people), then the drawer **archive** > **Basetry**: press **1**
 (by the relay) and **2** (by the cabinet): both show the rows; Base's bottom line says it answered another program.
       82. *Base as a page (v3.2.06)*: open Base, make or open a table, press **P**: NET shows the page. **Tables**, then **See**:

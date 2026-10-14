@@ -599,6 +599,28 @@ a3a6046f	apps/Npad.asmo	1	yes	Nothing to read: mark a text, or put the cursor be
 852b438f	apps/Npad.asmo	1	maybe	Read
 68501b3d	apps/Npad.asmo	1	yes	Read to word 
 42c1e960	apps/Npad.asmo	1	yes	Type to write. F2 saves, F3 opens, F5 reads to you, Tab: the name.
+8bfec2d3	apps/Pages.asmo	1	yes	 or no socket 
+08dca4cd	apps/Pages.asmo	1	yes	 was asked; no answer came (it may still be working)
+bfb7fc29	apps/Pages.asmo	1	yes	(the list)
+41e4180a	apps/Pages.asmo	1	yes	) - Pages runs no scripts: name a socket, object.socket
+904b8160	apps/Pages.asmo	1	yes	: answered
+6fcd6661	apps/Pages.asmo	1	yes	: not done by Pages
+17293f0e	apps/Pages.asmo	1	yes	<h1>Pages</h1><p>The pages of the cabinet. A page whose buttons name a socket (object.socket) works with one click.</p><ul>
+25464baf	apps/Pages.asmo	1	yes	Pages - 
+45584f3e	apps/Pages.asmo	1	yes	Tab: the next field or button, Enter presses it; Backspace: back; ESC closes
+302eed85	apps/Pages.asmo	1	yes	a function of a page script (
+03f607de	apps/Pages.asmo	1	yes	font-size:22px;font-weight:bold;margin:10px 0 8px 0
+2bb755e9	apps/Pages.asmo	1	yes	font-size:28px;font-weight:bold;margin:8px 0 12px 0
+9f6a5f59	apps/Pages.asmo	1	yes	font-weight:bold;margin:8px 0 6px 0
+c15be495	apps/Pages.asmo	1	yes	margin:2px 0 2px 16px
+ad5c71a0	apps/Pages.asmo	1	yes	margin:4px 0 4px 0
+f454ba61	apps/Pages.asmo	1	yes	margin:6px 0 6px 0
+a4e43534	apps/Pages.asmo	1	yes	no object 
+c4d3f22b	apps/Pages.asmo	1	yes	no object called 
+58d2f835	apps/Pages.asmo	1	yes	no page called 
+3aba98b4	apps/Pages.asmo	1	yes	padding:4px 6px 4px 6px;border:1px solid #2E9BEA;background:#FFFFFF;color:#10202E;width:200px
+036034ec	apps/Pages.asmo	1	yes	padding:5px 14px 5px 14px;border:1px solid #7B9CC0;background:#E6EEF8;color:#10202E;border-radius:6px
+ce776e54	apps/Pages.asmo	1	yes	white-space:pre;margin:6px 0 6px 0
 cf6c07e7	apps/Paint.asmo	1	maybe	Pen
 da34f362	apps/QR.asmo	1	yes	Type a text and press Enter.
 62c79d8e	apps/QR.asmo	1	yes	too long: 84 letters at most
@@ -2159,7 +2181,7 @@ a5a74a6d	objects/Device.asmo.kasm	4	yes	Device
 b37c356d	objects/Device.asmo.kasm	1	yes	Find: 
 cf9b7706	objects/Device.asmo.kasm	7	yes	Open
 6e6a6f20	objects/Device.asmo.kasm	2	yes	Other
-600584c2	objects/Device.asmo.kasm	2	yes	Pages
+600584c2	objects/Device.asmo.kasm	5	yes	Pages
 935edbe9	objects/Device.asmo.kasm	3	yes	Pictures
 ab14d0a7	objects/Device.asmo.kasm	3	yes	Programs
 fb1c39e9	objects/Device.asmo.kasm	2	yes	Sounds

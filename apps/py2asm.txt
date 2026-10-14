@@ -38,3 +38,4 @@ Reach.asmo    reach
 Source.asmo   source
 Benchmarks.asmo benchmarks
 Basetry.asmo   basetry
+Pages.asmo     pages
