@@ -17,7 +17,7 @@
 # it becomes a page when the shower of pages is written (T123).
 
 from locked import lk_new, lk_key, lk_check, lk_open, lk_sum_new, lk_sum_add, lk_sum_end, lk_hex
-from look import look_load, look_changed, look_colour
+from look import look_load, look_changed, look_colour, look_c, look_renew
 
 META = {"type": "icon", "label": "Source", "kind": "app"}
 
@@ -72,7 +72,7 @@ def draw(x, y):
 
 
 def _c(role):
-    return look_colour(LK[0], role)
+    return look_c(LK, role)
 
 
 def _cols():
@@ -650,9 +650,7 @@ def open(sw, sh):
     prev = 0
     while True:
         e = poll()
-        if look_changed(LK[0]):
-            LK.pop()
-            LK.append(look_load())
+        if look_renew(LK) == 1:
             _all()
         if e == 3:
             _resized()

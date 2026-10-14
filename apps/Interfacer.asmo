@@ -20,7 +20,7 @@
 # was written in Studio under the line "# -- yours --" is kept when the page is saved again.
 # Everything the first Interfacer did it still does, and a design it saved is still loaded.
 
-from look import look_load, look_changed, look_colour, look_element, look_size, look_slider, look_frame, look_fit
+from look import look_load, look_changed, look_colour, look_element, look_size, look_slider, look_frame, look_fit, look_c
 
 META = {"type": "icon", "label": "Interfacer", "kind": "app", "icon": "icon_interfacer"}
 
@@ -65,9 +65,7 @@ def draw(x, y):
 
 
 def _c(role):
-    if len(LK) == 0:
-        LK.append(look_load())
-    return look_colour(LK[0], role)
+    return look_c(LK, role)
 
 
 def _hex(c):

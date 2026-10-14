@@ -8,7 +8,7 @@
 
 from parcels import parcel_new, parcel_text, parcel_from, parcel_ok, parcel_get, parcel_data, sha256_hex
 from reach import reach_new, reach_wire, reach_hello, reach_ask, reach_step
-from look import look_load, look_changed, look_colour
+from look import look_load, look_changed, look_colour, look_c, look_renew
 
 META = {"type": "icon", "label": "Reach", "kind": "app"}
 
@@ -41,7 +41,7 @@ def draw(x, y):
 
 
 def _c(role):
-    return look_colour(LK[0], role)
+    return look_c(LK, role)
 
 
 def _cols():
@@ -167,9 +167,7 @@ def open(sw, sh):
     prev = 0
     while True:
         e = poll()
-        if look_changed(LK[0]):
-            LK.pop()
-            LK.append(look_load())
+        if look_renew(LK) == 1:
             _all()
         p = reach_step(R[0])
         if p is not None:

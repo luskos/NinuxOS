@@ -16,6 +16,9 @@
 #
 #   L = look_load()                     the look as it is now
 #   look_changed(L)                     has Settings changed it since: then load again and draw everything anew
+#   look_c(LK, role)                    a colour, from LK = [] kept by the program (loaded the first time asked)
+#   look_renew(LK)                      Settings changed the look: LK holds the new one, and 1; else 0
+#                                       (v3.2.18: these two were copied into 34 programs as _c and _look_new)
 #   look_colour(L, role)                a colour, 0xRRGGBB
 #   look_element(L, x, y, kind, state)  an element drawn: button, go, field, tick, switch, tab, panel, bar, plate
 #   look_size(L, kind)                  [wide, tall] of that element in this theme
@@ -63,39 +66,36 @@ def _lk_number(t):
     return n
 
 
-def look_load():
-    c = {"accent": 0x7B5CFF, "on": 0x00D6B4, "text": 0xECECF5, "text_dim": 0x9AA0B6, "ground": 0x0C0B16,
-         "panel": 0x1C1A32, "panel_hi": 0x2A2840, "warn": 0xFFB020, "bad": 0xFF5C5C, "line": 0x3A3550}
-    L = {"name": "", "prefix": "", "c": c, "raw": "", "stamp": cabinet_changes(), "parts": {}}
+def _lk_head():
+    # the first comment of the theme (the style object `theme`, or the system's own glass): its lines say the look
     css = ""
     if meta_of("theme", "type") != "":
         css = load_text("theme")
     elif meta_of("theme_glass", "type") != "":  # no look was chosen yet on this machine: the system's own, glass
         css = load_text("theme_glass")
-    head = ""
-    i = 0
-    while i + 1 < len(css) and not (css[i] == "*" and css[i + 1] == "/"):
-        head = head + css[i]
-        i = i + 1
+    e = css.find("*/")
+    if e < 0:
+        return css
+    return css[0:e]
+
+
+def look_load():
+    c = {"accent": 0x7B5CFF, "on": 0x00D6B4, "text": 0xECECF5, "text_dim": 0x9AA0B6, "ground": 0x0C0B16,
+         "panel": 0x1C1A32, "panel_hi": 0x2A2840, "warn": 0xFFB020, "bad": 0xFF5C5C, "line": 0x3A3550}
+    L = {"name": "", "prefix": "", "c": c, "raw": "", "stamp": cabinet_changes(), "parts": {}}
+    head = _lk_head()
     L["raw"] = head
-    line = ""
-    for ch in head + "\n":
-        if ch != "\n":
-            line = line + ch
-        else:
-            k = 0
-            while k < len(line) and line[k] != ":":
-                k = k + 1
-            if k < len(line):
-                key = _lk_trim(line[0:k])
-                val = _lk_trim(line[k + 1:])
-                if key == "look":
-                    L["name"] = val
-                elif key == "prefix":
-                    L["prefix"] = val
-                elif len(val) > 0 and val[0] == "#":
-                    c[key] = _lk_hex(val)
-            line = ""
+    for line in head.split("\n"):
+        k = line.find(":")
+        if k >= 0:
+            key = _lk_trim(line[0:k])
+            val = _lk_trim(line[k + 1:])
+            if key == "look":
+                L["name"] = val
+            elif key == "prefix":
+                L["prefix"] = val
+            elif len(val) > 0 and val[0] == "#":
+                c[key] = _lk_hex(val)
     return L
 
 
@@ -104,17 +104,25 @@ def look_changed(L):
     if now == L["stamp"]:
         return False
     L["stamp"] = now
-    css = ""
-    if meta_of("theme", "type") != "":
-        css = load_text("theme")
-    elif meta_of("theme_glass", "type") != "":  # no look was chosen yet on this machine: the system's own, glass
-        css = load_text("theme_glass")
-    head = ""
-    i = 0
-    while i + 1 < len(css) and not (css[i] == "*" and css[i + 1] == "/"):
-        head = head + css[i]
-        i = i + 1
+    head = _lk_head()
     return head != L["raw"]
+
+
+def look_c(LK, role):
+    if len(LK) == 0:
+        LK.append(look_load())
+    return look_colour(LK[0], role)
+
+
+def look_renew(LK):
+    if len(LK) == 0:
+        LK.append(look_load())
+        return 0
+    if look_changed(LK[0]):
+        LK.pop()
+        LK.append(look_load())
+        return 1
+    return 0
 
 
 def look_colour(L, role):

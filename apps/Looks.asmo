@@ -7,7 +7,7 @@
 # while this is open: it draws itself anew by the new one.
 #   click a tick, a switch, a tab or a button: it answers; drag the slider; T opens Settings, where the look is changed.
 
-from look import look_load, look_changed, look_colour, look_element, look_size, look_slider, look_frame, look_fit
+from look import look_load, look_changed, look_colour, look_element, look_size, look_slider, look_frame, look_fit, look_c
 
 META = {"type": "icon", "label": "Theme", "kind": "app"}
 
@@ -37,7 +37,7 @@ def draw(x, y):
 
 
 def _c(role):
-    return look_colour(LK[0], role)
+    return look_c(LK, role)
 
 
 def _all():

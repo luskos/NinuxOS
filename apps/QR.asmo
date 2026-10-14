@@ -8,28 +8,19 @@
 # fewest long runs and blocks is taken. Reading a square wants a camera - not made.
 # Keys: letters, Backspace, Enter makes the square, ESC closes.
 
-from look import look_load, look_changed, look_colour, look_element, look_size, look_slider, look_frame, look_fit
+from look import look_load, look_changed, look_colour, look_element, look_size, look_slider, look_frame, look_fit, look_c, look_renew
 META = {"type": "icon", "label": "QR", "kind": "app"}
 
 LK = []         # the look of the system, as it was last read (pyton/look.py): no colour here is this program's own
 
 
 def _c(role):
-    if len(LK) == 0:
-        LK.append(look_load())
-    return look_colour(LK[0], role)
+    return look_c(LK, role)
 
 
 def _look_new():
     # has Settings changed the look since it was read: then it is read anew, and 1
-    if len(LK) == 0:
-        LK.append(look_load())
-        return 0
-    if look_changed(LK[0]):
-        LK.pop()
-        LK.append(look_load())
-        return 1
-    return 0
+    return look_renew(LK)
 
 
 M = []          # the square: size * size dots, 1 dark

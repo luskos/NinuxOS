@@ -14,7 +14,7 @@
 # font-size (24 and more: big letters), font-weight, width, height, white-space: pre, text-align: center.
 # What it does not: the PyTon scripts of NET's pages (a script's function in onclick is said so, not run).
 
-from look import look_load, look_changed, look_colour, look_element, look_size
+from look import look_load, look_changed, look_colour, look_element, look_size, look_c
 META = {"type": "icon", "label": "Pages", "kind": "app"}
 
 LK = []
@@ -35,9 +35,7 @@ said = ""       # the line at the bottom
 
 
 def _c(role):
-    if len(LK) == 0:
-        LK.append(look_load())
-    return look_colour(LK[0], role)
+    return look_c(LK, role)
 
 
 def _elem(nd):

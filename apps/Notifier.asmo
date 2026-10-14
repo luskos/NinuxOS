@@ -6,16 +6,14 @@
 # Opened from the drawer, Notifier shows the notices kept. ESC closes.
 
 from serve import svc_call, svc_ask, svc_next, svc_reply
-from look import look_load, look_changed, look_colour
+from look import look_load, look_changed, look_colour, look_c
 META = {"type": "icon", "label": "Notifier", "kind": "app"}
 
 LK = []
 
 
 def _c(role):
-    if len(LK) == 0:
-        LK.append(look_load())
-    return look_colour(LK[0], role)
+    return look_c(LK, role)
 
 
 def draw(x, y):

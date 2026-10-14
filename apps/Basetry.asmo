@@ -8,7 +8,7 @@ from basehere import db_open, db_now, db_far, db_ask_far
 from formats import json_read, json_write
 from sql import sql
 from tables import table_text, table_from
-from look import look_load, look_changed, look_colour
+from look import look_load, look_changed, look_colour, look_c
 META = {"type": "icon", "label": "Basetry", "kind": "app"}
 
 LK = []
@@ -21,9 +21,7 @@ said = []
 
 
 def _c(role):
-    if len(LK) == 0:
-        LK.append(look_load())
-    return look_colour(LK[0], role)
+    return look_c(LK, role)
 
 
 def draw(x, y):

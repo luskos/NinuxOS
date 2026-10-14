@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.2.18** (14 October 2026)
+  - Refactoring R1: the look helpers copied into 34 programs are look_c / look_renew in pyton/look.py. No change on screen.
 - **v3.2.17** (14 October 2026)
   - Pages: a bordered box with no background is see-through (answers were invisible); white-space: pre keeps its lines. v3.2.08 - v3.2.16 checked in QEMU.
 - **v3.2.16** (14 October 2026)

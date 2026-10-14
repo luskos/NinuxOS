@@ -10,27 +10,18 @@
 # Keys: 1 the processor, 2 the memory, 3 the disk (it writes 16 MB where nothing lies and puts back what stood
 # there), 4 the owner's bench, 5 Vatman, A all of 1 - 4, T the text of the last word, arrows scroll, ESC closes.
 
-from look import look_load, look_changed, look_colour
+from look import look_load, look_changed, look_colour, look_c, look_renew
 META = {"type": "icon", "label": "Benchmarks", "kind": "app"}   # (the label must be the name: the shield knows a program by it)
 
 LK = []         # the look of the system, as it was last read (pyton/look.py)
 
 
 def _c(role):
-    if len(LK) == 0:
-        LK.append(look_load())
-    return look_colour(LK[0], role)
+    return look_c(LK, role)
 
 
 def _look_new():
-    if len(LK) == 0:
-        LK.append(look_load())
-        return 0
-    if look_changed(LK[0]):
-        LK.pop()
-        LK.append(look_load())
-        return 1
-    return 0
+    return look_renew(LK)
 
 
 KEYS = []       # the measures, in the order they first came

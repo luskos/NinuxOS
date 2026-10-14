@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.2.17 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.2.18 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -51,7 +51,21 @@ James text (Project Gutenberg #10, public domain, assets/bible/kjv_pg10.txt), to
 apps/Bible.asmo. It does not fit: 4.3 MB takes the cabinet past sector 0x8000, where the UEFI start lies. The
 owner's choice: move the UEFI start further out (the old open question), or pack the text (~1.4 MB with deflate -
 but PyTon builds a long text by adding letter to letter, square time: a linear way to make text is needed first).
-**The order now (the owner, 14 Oct): refactoring.**
+**The order now (the owner, 14 Oct): refactoring - T131.** Each step changes no behaviour and is proved so:
+- [x] **R1 (v3.2.18)**: the look helpers copied into 34 programs (`_c` x31 + 3, `_look_new` x27, two more inline)
+  are `look_c(LK, role)` / `look_renew(LK)` in pyton/look.py; look.py reads the theme's head in one place, and by
+  find/split instead of letter by letter. Proof: Python, old and new look_load give the same; QEMU, the same
+  screens pixel for pixel (q_v3_verify_3208).
+- [ ] **R2**: text built in linear time in PyTon - `"".join`, `bytes_text`, and the letter-by-letter loops of the
+  libraries add a letter to a growing text (square time). Unblocks the packed Bible. Proof: pyton/test.py.
+- [ ] **R3**: tools/build_disk.py (1306 lines) in parts by what they do (the cabinet's tables, objects, kernel and
+  suits, UEFI, signing); proof: the same disk.img byte for byte.
+- [ ] **R4**: the other code copied between programs - the resizable window (`_resized`, 11 near-copies), `_frame`,
+  `_bar`, `_status` - one helper each where they truly are one thing.
+- [ ] **R5**: long functions of the big programs (Desk2's run loop, Acpi, Pages, Base) split by what they do.
+- **Asked of the owner**: the programs of v2.9.59 still in apps/ that no build compiles (Ask, Calc, Chronos, Console,
+  ... 21, and two `*.other@0x...` copies) - keep them as they are, or move them out of apps/? Not touched.
+- Not refactored: kernel/Kernel.kasm (the core of v2.9.59, disassembled: it cannot move).
 
 **Since then (session 0b369c3f, 14 October 2026)**: the DeepSeek talks read for the engine (docs/ENGINE_IDEAS.md,
 T126), a Python Photon with 20 trials (test/photon_lab, docs/ENGINE_LAB.md), **v3.2.04** Photon key 7 `lit` (suit
@@ -976,6 +990,14 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.2.18** **T131 refactoring, R1: the look helpers in one place.** The owner (14 Oct): "the priority now is the refactoring". The
+two helpers every themed program carried - `_c(role)` (a colour by role, the look loaded the first time) in 34
+programs and `_look_new()` (Settings changed the look: load it anew) in 27, plus the same three lines inline in Reach
+and Source - are now `look_c(LK, role)` and `look_renew(LK)` in pyton/look.py; each program's `_c` / `_look_new` is one
+line that calls them, so nothing that calls them changed. look.py itself reads the theme's head in one function
+(`_lk_head`, it was written out twice) and by find/split, no longer a letter at a time. Proof that nothing changed:
+under Python the old and the new look_load give the same look; in QEMU (q_v3_verify_3208.txt) the desk, Base and
+Notifier are the same pixel for pixel as before. The plan of the refactoring (R1 - R5) is at the top of TODO.md.
 - [ ] **v3.2.17** **v3.2.08 - v3.2.16 checked in QEMU, two faults of Pages put right.** At the owner's word ("verify that it is up to
 the mark"): test/qemu/q_v3_verify_3208.txt and q_v3_verify_pages.txt. Works as written: a notice from Base reaches
 Notifier (the toast, then Notifier's list); acpi writes wifi_status / bt_status (seen with `view`); Base -> P -> Pages,
@@ -3170,7 +3192,8 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.17):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.18):
+      94. Nothing new to see: every program must look exactly as before; change the look in Settings - the open programs follow it.
       93. *Base page (v3.2.17)*: Base > make a table > P: in Pages press Tables, type the table's name + Enter + Show the table,
 type a line of SQL + Enter + Ask - each answer shows at once in the box below, line under line.
       92. On the Y520: the taskbar's `< 1/1 >` (or however many desktops) must show whole, with the battery icon right after
