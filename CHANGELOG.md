@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.2.13** (13 October 2026)
+  - T122 closed (docs only): TODO.md and docs/PARADIGM.md record it done/settled; the order now is the Relay.
 - **v3.2.12** (13 October 2026)
   - Libraries as objects, way 2: py2asm --library makes an object of compiled code; lib_load links it into a program and its functions are called directly (Wordkit, Libtry). Proved natively on Windows, not run in QEMU.
 - **v3.2.11** (13 October 2026)

@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.2.12 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.2.13 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -29,6 +29,10 @@ system can be run here in QEMU (`python tools/qemu/qrun.py SCRIPT --img IMAGE --
   works. The idea is that the newer paradigm is easy and intuitive, that everybody can write all that is needed
   and put objects together easily from the machine with Ninux itself - many people will use intelligences, but it
   is no bad thing to make it as it should be and as I have explained it." After it: the Relay (the real USB wire).
+
+**T122 is closed (14 October 2026, v3.2.12)** - the four steps of its order are done or settled out of scope (see
+the T122 entry below, and docs/PARADIGM.md section 9). **The order now: the Relay** (the real USB wire, through
+Link) - not begun; wait for the owner's word on how to start it.
 
 **Since then (session 0b369c3f, 14 October 2026)**: the DeepSeek talks read for the engine (docs/ENGINE_IDEAS.md,
 T126), a Python Photon with 20 trials (test/photon_lab, docs/ENGINE_LAB.md), **v3.2.04** Photon key 7 `lit` (suit
@@ -937,6 +941,11 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.2.13** **T122 is closed.** Its own order is done or settled out of scope: Base as a page with sockets (v3.2.06), Based folded
+into Base (v3.2.07), the five small programs (the owner decided 14 Oct: small games and full-screen programs are
+META's, not NET's - that step does not apply), the libraries as objects both ways he asked for (an object that
+serves, v3.2.11; a library of compiled code loaded and called directly, v3.2.12). **The order now, by the owner's own
+word: the Relay** (the real USB wire, through Link) - not begun; waiting for his word on how to start it.
 - [ ] **v3.2.12** **T122, the libraries as objects - way 2: a library as an object of compiled code, loaded into the program and called
 directly** (the owner, 14 October 2026: "make both"). NOT RUN IN QEMU; proved natively on Windows (pyton/test.py
 libs_example, with our assembler and with NASM: the same output as Python). **py2asm --library** (or a source whose META
@@ -1538,12 +1547,18 @@ has JavaScript; between programs a relay; everything an object of the cabinet):
 - the tables of the database are text in a region of the disk, not objects (the place was the owner's word; that
   the tables have no header and no META was Claude's shortcut);
 - the relay and the database's door to the disk are assembly in the kernel, not an object, not even a suit.
-- [ ] **T122. Put right, one thing at a time, each to the end: an interface is a page (an object of type page:
+- [x] **T122. Put right, one thing at a time, each to the end: an interface is a page (an object of type page:
   HTML + CSS + a PyTon script); what a button does is a named socket of a functional object
   (`onclick="object.socket"`); a thing several programs need is an object with sockets, not source copied in;
   what an object keeps is in its DATA and META or in other objects of the cabinet.** Order: Base first (a page;
   the object `base` with the sockets ask, add, ...; a table an object), then Based folded into it, then the five
   small programs, then the libraries as objects.
+  **Closed, 14 October 2026 (v3.2.12)**: Base is a page of its own with sockets (v3.2.06); Based folded into Base
+  as the one engine object (v3.2.07); the five small programs are not made into NET pages - the owner decided
+  (14 Oct) the small games and full-screen 3D programs belong to META, not NET, so that step does not apply; the
+  libraries as objects are written both ways he asked for - an object that serves (pyton/serve.py, Notifier,
+  v3.2.11) and a library of compiled code loaded and called directly (py2asm --library, lib_load, Wordkit +
+  Libtry, v3.2.12). **Next, by the owner's own word of 14 Oct: the Relay (the real USB wire, through Link).**
 **The first step, made and tried (a trial, behind the key P of Base; nothing taken away):** Base writes its
 interface as a page object (`basepage`: a field, buttons, the answer) and has NET show it
 (`open_with("net", "show", ...)`); the button Ask is `onclick="base.ask"` - **NET calls the socket `ask` of the
@@ -3088,7 +3103,8 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.12):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.13):
+      89. Nothing to try: no code changed, only TODO.md and docs/PARADIGM.md.
       88. *Libtry (v3.2.12)*: archive > Libtry - the first line must say "wordkit linked in N ticks: adder, count_words, shout,
 total", then HELLO!, a 3 b 2 c 1, 43, 15. "no library object wordkit" means the object was not found or not linked.
       87. *Notifier (v3.2.11)*: play a game of Sudoku or Chess to its end (or make a table in Base): the notice must still come

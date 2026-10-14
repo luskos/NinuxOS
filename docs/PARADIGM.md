@@ -143,6 +143,11 @@ How to use this paper:
 
 ## 9. What is not yet by this standard (found on 12 October 2026; TODO.md, T122)
 
+**T122 closed, 14 October 2026 (v3.2.12)**: its own order (Base as a page; Based folded in; the five small
+programs; the libraries as objects) is done or settled - Sudoku, Auth, Solitaire, Chess, QR, Source in 9.1 stay as
+they are: the owner decided (14 Oct) the small games and full-screen programs are META's, not NET's, so T122's
+page/socket rule was never meant for them. 9.2's libraries are left for later, at leisure, not under T122 any more.
+
 9.1 Base, Based, Sudoku, Auth, Solitaire, Chess, QR, Source (v3.1.96): programs with the two sockets draw and open and one loop
     inside; every interface drawn by hand; state in loose variables. Against 5.1, 6.2, 6.4.
     *Base: v3.2.06 a page of its own with sockets tables, show, ask; v3.2.07 Based folded into it (one object for the
