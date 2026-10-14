@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.2.25 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.2.26 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -180,6 +180,19 @@ Npad's reader - T102 MarsCraft - T103 printer - T111 NVision - T112 Fast - T115 
   the strain = every object and the kernel of NEW byte for byte; a strain changed by one letter is refused.
   **Next, step 1 in NinuxOS**: `update` takes a strain (read how k_tools' update writes an object; the signature
   checked with the kernel's own ed25519 - the Sentinel's - not in PyTon, whose numbers are 63 bits).
+  **v3.2.26, step 3 - a strain applied inside NinuxOS, in the owner's two phases (seen in QEMU)**: `strain NAME`; the
+  kernel runs the object strain (apps/Construct.asmo) and gives it four new services (hw 26 - 29: a whole object
+  written by name, the strain's signature checked with the build's key, the kernel's sectors written, where an object
+  lies) - 26 and 28 do nothing until 27 has passed in the same run. Test: image A, and B = A with the version 3.2.99
+  and Notifier changed; the strain A -> B (4 genes: the kernel, the Sentinel's list, diskmap, notifier; 245 KB) put
+  into A; `strain s1`: signature checked, the kernel and the Sentinel's list written; restart: the system starts on
+  the new kernel (v3.2.99); `strain`: diskmap and notifier written; a third start: "151 system objects checked - all
+  genuine". Every object of B is in the system byte for byte (but for the drawers' tables and the machine's own
+  objects), and the kernel. A strain made for another system (a piece it takes from the machine is not as it was)
+  is refused before anything is written. **Open**: the map of the disk still says the texts (the locked sources,
+  11 MB, enciphered anew by every build) are not as the build left them - strains do not carry them: carry them
+  (11 MB each time) or leave them out of the map's check - the owner's choice. Under QEMU's emulation a strain of
+  245 KB takes some minutes (PyTon unpacks and hashes the kernel a byte at a time).
 - [ ] **T137. deskoff: the console as a mode of its own that runs scripts and keeps them running.** The owner (14 Oct):
   "the aim of the console, as I see it: Python packages ported - say I want to run a trading bot, as you saw in our
   talks - load the packages it needs through Python; and if the device is not switched off, the console works in a
@@ -1109,6 +1122,22 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.2.26** **vDNA step 3: `strain NAME` - a strain applied inside NinuxOS, in two phases; seen in QEMU end to end.** The owner
+(14 Oct): "it updates, restarts by itself, and the update goes on in a second phase". **The word `strain NAME`**: the
+kernel runs the object strain (apps/Construct.asmo, PyTon, with pyton/vdna.py) on the strain kept as the object NAME
+(brought from a stick with `files get`). **Four services of the kernel** (kernel/New.kasm, hw 26 - 29): 27 checks the
+strain's signature with the build's key the Sentinel trusts (the kernel's own ed25519); only after it, in the same run,
+26 writes a whole object by name and 28 writes the kernel's sectors; 29 says where an object lies (the constructor takes
+the pieces the machine already has from there). Room: the help's fallback to the list of v2.9.59 gave its bytes, the
+word table's entries count from their own line. **The constructor**: reads the strain, has its signature checked, grows
+every gene and checks its SHA-256 before anything is written; phase one - the kernel and the Sentinel's list, and
+"restart, then type `strain`"; phase two - every other gene. **Seen in QEMU**: A and B = A with the version 3.2.99 and
+Notifier changed; the strain A -> B (the kernel, the Sentinel's list, diskmap, notifier; 245 KB) put into A; `strain s1`
+- signature checked, kernel and list written; restart - the system starts on the new kernel, v3.2.99; `strain` -
+diskmap and notifier written; a third start - "151 system objects checked - all genuine"; every object of B in the
+system byte for byte, and the kernel. A strain made for another system is refused before anything is written. Open: the
+map of the disk still marks the texts (the locked sources, enciphered anew by every build) - to carry them or to leave
+them out of the check is the owner's choice. tools/vdna.py: a strain no longer points into the old kernel's sectors.
 - [ ] **v3.2.25** **vDNA, step 2: the constructor in PyTon (pyton/vdna.py); the strain's final form.** The strain (tools/vdna.py) is now one
 line of JSON and a line `sig <base64>` - the build's signature over the first line exactly as it is, so the constructor
 checks those bytes and never has to write the JSON again in the same form; and a piece the machine already has is given
@@ -3399,7 +3428,9 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.25):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.26):
+      102. *A strain (v3.2.26)*: on the PC `python tools/vdna.py strain OLD.img NEW.img s1.txt`; the file onto a stick; in NinuxOS
+`files get s1.txt` (as the object s1), `strain s1`, restart, `strain`. The start must then say all objects genuine.
       101. Nothing in the system yet.
       100. Nothing in the system yet: `python tools/vdna.py prove OLD.img NEW.img` on the PC.
       99. *Readme and the dropdown (v3.2.23)*: a click on Readme on the desk - Npad shows it. In Npad the age at the right is a

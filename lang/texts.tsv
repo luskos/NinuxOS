@@ -288,6 +288,19 @@ bab112ae	apps/Cloud.asmo	1	yes	Stands on NET: objects kept on other machines.
 7797c2fd	apps/Codex.asmo	2	yes	Asmodian Codex: ASMO objects, pieces of code, packages.
 2c5d5b88	apps/Codex.asmo	5	maybe	Codex
 d22bbf77	apps/Codex.asmo	1	yes	Planned (T37 of the list): the program is not written yet.
+8c31730b	apps/Construct.asmo	1	yes	  phase one done: restart, then type `strain` - the rest of the strain is written then
+f0380e05	apps/Construct.asmo	1	yes	  strain NAME: the strain kept as the object NAME checked and applied (help strain)
+2e5b2394	apps/Construct.asmo	1	yes	  strain: `
+b7707799	apps/Construct.asmo	1	yes	  strain: no object `
+6be68494	apps/Construct.asmo	1	yes	  strain: refused - not signed by this system's build key, or changed after it was signed
+66a72a8a	apps/Construct.asmo	1	yes	  strain: the gene 
+55c22a3d	apps/Construct.asmo	1	yes	  the kernel: 
+58cc72f7	apps/Construct.asmo	1	yes	  the strain is in: the system is 
+b8e94b44	apps/Construct.asmo	1	yes	 cannot be grown (a piece is missing or it does not check) - nothing written
+08d0242b	apps/Construct.asmo	1	yes	 genes, signature checked
+02cde6df	apps/Construct.asmo	1	yes	NOT written (
+9ac1a743	apps/Construct.asmo	1	yes	` (bring it from a stick: files get NAME)
+c869539b	apps/Construct.asmo	1	yes	` is no strain of vDNA (no signature line)
 62919156	apps/Desk2.asmo	1	yes	 bytes are now the object '
 1e8cdafc	apps/Desk2.asmo	1	yes	 of them DATA
 ef5957a7	apps/Desk2.asmo	2	yes	' has no DATA to take out.

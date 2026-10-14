@@ -288,6 +288,19 @@ bab112ae	Stands on NET: objects kept on other machines.
 7797c2fd	Asmodian Codex: ASMO objects, pieces of code, packages.	
 2c5d5b88	Codex	
 d22bbf77	Planned (T37 of the list): the program is not written yet.	
+8c31730b	  phase one done: restart, then type `strain` - the rest of the strain is written then	
+f0380e05	  strain NAME: the strain kept as the object NAME checked and applied (help strain)	
+2e5b2394	  strain: `	
+b7707799	  strain: no object `	
+6be68494	  strain: refused - not signed by this system's build key, or changed after it was signed	
+66a72a8a	  strain: the gene 	
+55c22a3d	  the kernel: 	
+58cc72f7	  the strain is in: the system is 	
+b8e94b44	 cannot be grown (a piece is missing or it does not check) - nothing written	
+08d0242b	 genes, signature checked	
+02cde6df	NOT written (	
+9ac1a743	` (bring it from a stick: files get NAME)	
+c869539b	` is no strain of vDNA (no signature line)	
 62919156	 bytes are now the object '	
 1e8cdafc	 of them DATA	
 ef5957a7	' has no DATA to take out.	

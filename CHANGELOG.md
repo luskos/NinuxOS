@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.2.26** (14 October 2026)
+  - vDNA step 3: `strain NAME` applies a signed strain inside NinuxOS in two phases (the kernel and the Sentinel list, restart, the rest) - seen in QEMU end to end.
 - **v3.2.25** (14 October 2026)
   - vDNA step 2: the strain with its own signature line and the places of the pieces the machine has; the constructor in PyTon (pyton/vdna.py); py2asm follows a library's own imports.
 - **v3.2.24** (14 October 2026)

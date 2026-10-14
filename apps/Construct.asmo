@@ -1,0 +1,163 @@
+# Construct.asmo - construct: a strain of vDNA applied to this system (NinuxOS v3.2.26; T136, T135, docs/VDNA.md).
+#
+#   strain NAME        the strain kept as the object NAME (brought from a stick with `files get`) checked and applied
+#
+# The kernel runs this object itself, as it runs acpi, lolz and help (kernel/New.kasm: strain_command), and hands it the
+# words typed after `strain`. What it does, in the owner's two phases (14 October 2026: "it updates, restarts by itself,
+# and the update goes on in a second phase"):
+#   1. the strain read; its signature checked by the kernel (hw 27: ed25519, the build's key the Sentinel trusts) - a
+#      strain not signed by this system's build key, or changed after, is refused and nothing is written
+#   2. every gene grown (pyton/vdna.py): the strain's own pieces unpacked, the others taken from this machine's objects
+#      where the strain says they lie; each gene's SHA-256 checked before anything is written
+#   3. phase one - if the kernel changed: the kernel (hw 28) and the Sentinel's list written; the rest waits in the
+#      object strain_next (the strain's name); `restart`, and `strain` alone goes on with phase two
+#      phase two (or the only phase, if the kernel did not change): every other gene written whole (hw 26)
+# Nothing else of the system is touched: what did not change is not written (v3.2.22: objects no longer change with the
+# version).
+#
+# main comes first and the helpers begin with _ : the first function without one is the socket the kernel calls.
+
+from vdna import vdna_split, vdna_needs, vdna_grow
+from formats import json_read
+
+
+def main():
+    what = _asked()
+    name = what
+    phase = 1
+    if what == "":
+        if meta_of("strain_next", "type") == "":
+            print("  strain NAME: the strain kept as the object NAME checked and applied (help strain)")
+            return 0
+        name = load_text("strain_next").strip()
+        phase = 2
+    text = _whole_data(name)
+    if len(text) == 0:
+        print("  strain: no object `" + name + "` (bring it from a stick: files get NAME)")
+        return 0
+    parts = vdna_split(text)
+    if parts[0] == "":
+        print("  strain: `" + name + "` is no strain of vDNA (no signature line)")
+        return 0
+    if _signed(parts[0], parts[1]) == 0:
+        print("  strain: refused - not signed by this system's build key, or changed after it was signed")
+        return 0
+    s = json_read(parts[0])
+    print("  strain " + s["from"] + " -> " + s["to"] + ": " + str(len(s["genes"])) + " genes, signature checked")
+    have = {}
+    for nm in vdna_needs(s):
+        have[nm] = _whole_object(nm)
+    grown = []
+    for g in s["genes"]:
+        d = vdna_grow(s, g, have)
+        if len(d) == 0:
+            print("  strain: the gene " + g["n"] + " cannot be grown (a piece is missing or it does not check) - nothing written")
+            return 0
+        grown.append([g, d])
+    kernel_changed = 0
+    for gd in grown:
+        if gd[0]["t"] == "kernel":
+            kernel_changed = 1
+    if phase == 1 and kernel_changed == 1:
+        for gd in grown:
+            if gd[0]["t"] == "kernel":
+                print("  the kernel: " + _said(_put_kernel(gd[1])))
+            elif gd[0]["n"] == "sentinel":
+                print("  sentinel: " + _said(_put_object("sentinel", gd[1])))
+        save_text("strain_next", name)
+        print("  phase one done: restart, then type `strain` - the rest of the strain is written then")
+        return 1
+    for gd in grown:
+        if gd[0]["t"] != "kernel" and not (phase == 2 and gd[0]["n"] == "sentinel"):
+            print("  " + gd[0]["n"] + ": " + _said(_put_object(gd[0]["n"], gd[1])))
+    if phase == 2:
+        save_text("strain_next", "")
+    print("  the strain is in: the system is " + s["to"])
+    return 1
+
+
+def _said(r):
+    if r == 1:
+        return "written"
+    return "NOT written (" + str(r) + ")"
+
+
+def _asked():
+    s = []
+    i = 0
+    while True:
+        c = hw(12, i, 0, 0)
+        if c == 0:
+            break
+        s.append(chr(c))
+        i = i + 1
+    return "".join(s).strip()
+
+
+def _whole_object(name):
+    # an object of this system, whole (header, code, META) - where the kernel keeps it (hw 29), a byte at a time
+    at = hw_text(29, name)
+    if at <= 0:
+        return ""
+    n = 0
+    k = 0
+    while k < 8:
+        n = n + (peek(at + 8 + k) << (8 * k))
+        k = k + 1
+    out = []
+    i = 0
+    while i < n:
+        out.append(chr(peek(at + i)))
+        i = i + 1
+    return "".join(out)
+
+
+def _whole_data(name):
+    # the DATA of an object (a strain brought by `files get`), a byte at a time
+    n = data_len(name)
+    if n <= 0:
+        return ""
+    base = data_take(name)
+    if base == 0:
+        return ""
+    out = []
+    i = 0
+    while i < n:
+        out.append(chr(peek(base + i)))
+        i = i + 1
+    return "".join(out)
+
+
+def _fill(data):
+    # the kernel's buffer (hw 15 .. 19) made to hold these bytes
+    if hw(15, len(data), 0, 0) < 0:
+        return 0
+    for ch in data:
+        hw(19, ord(ch) & 255, 0, 0)
+    return 1
+
+
+def _signed(body, sig):
+    # the signature (64 bytes) and then the body in the buffer; the kernel checks it (hw 27)
+    if len(sig) != 64 or _fill(sig + body) == 0:
+        return 0
+    if hw(27, 0, 0, 0) == 1:
+        return 1
+    return 0
+
+
+def _put_object(name, data):
+    if _fill(data) == 0:
+        return 0
+    r = hw_text(26, name)               # cabinet_put: 0 written; 2 the disk not writable, 3 no room, 4 no place in
+    if r == 0:                          # the table, 5 the name, 7 its drawer
+        return 1
+    return 100 + r
+
+
+def _put_kernel(data):
+    if _fill(data) == 0:
+        return 0
+    if hw(28, 0, 0, 0) == 1:
+        return 1
+    return 0

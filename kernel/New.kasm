@@ -170,11 +170,10 @@ shell_more:                             ; rbx = the word, r12 = what follows it
         push r14                        ; v3.2.20 (T131): the words in a table - they were a chain of 24 compares
         lea r14,[rel more_words]        ; (552 bytes; the room `help` is written in)
 more_next:
-        movsxd rsi,dword [r14]
+        movsxd rsi,dword [r14]          ; (v3.2.26: each from its own line of the table - fewer bytes)
         test rsi,rsi
         jz more_none
-        lea rax,[rel more_words]
-        add rsi,rax
+        add rsi,r14
         mov rdi,rbx
         call same_word_any_case         ; (it changes rax, rcx, rdx only)
         test eax,eax
@@ -183,8 +182,7 @@ more_next:
         jmp more_next
 more_found:                             ; on as the chain went: the return address of the shell still on the stack
         movsxd rax,dword [r14+0x4]
-        lea rcx,[rel more_words]
-        add rax,rcx
+        add rax,r14
         pop r14
         jmp rax
 more_none:
@@ -199,44 +197,46 @@ shell_more_on:
         mov rdi,rbx                     ; not ours: on with what the shell did here
         jmp near ob_find
 more_words:                             ; v3.2.20: a word of the shell and its function, both from here; 0 ends
-        dd tasks_word - more_words, tasks_command - more_words
-        dd kb_word - more_words, kb_command - more_words
-        dd backup_word - more_words, backup_command - more_words
-        dd desk_word - more_words, desk_command - more_words
-        dd lang_word - more_words, lang_command - more_words
-        dd lang_english_word - more_words, lang_english_command - more_words
-        dd parts_word - more_words, parts_command - more_words
-        dd chips_word - more_words, chips_command - more_words
-        dd bench_word - more_words, bench_command - more_words
-        dd format_word - more_words, format_command - more_words
-        dd tether_word - more_words, tether_command - more_words
-        dd switches_word - more_words, switches_command - more_words
-        dd autotest_word - more_words, autotest_command - more_words
-        dd vatman_word - more_words, vatman_command - more_words
-        dd shapes_word - more_words, shapes_command - more_words
-        dd floors_word - more_words, floors_command - more_words
-        dd work_word - more_words, work_command - more_words
-        dd lolz_word - more_words, lolz_command - more_words
-        dd acpi_word - more_words, acpi_command - more_words
-        dd battery_word - more_words, battery_command - more_words
-        dd wifi_word - more_words, wifi_command - more_words
-        dd usbc_word - more_words, usbc_command - more_words
-        dd link_word - more_words, link_command - more_words
-        dd import_word - more_words, import_command - more_words
+        dd strain_word - $, strain_command - $
+        dd tasks_word - $, tasks_command - $
+        dd kb_word - $, kb_command - $
+        dd backup_word - $, backup_command - $
+        dd desk_word - $, desk_command - $
+        dd lang_word - $, lang_command - $
+        dd lang_english_word - $, lang_english_command - $
+        dd parts_word - $, parts_command - $
+        dd chips_word - $, chips_command - $
+        dd bench_word - $, bench_command - $
+        dd format_word - $, format_command - $
+        dd tether_word - $, tether_command - $
+        dd switches_word - $, switches_command - $
+        dd autotest_word - $, autotest_command - $
+        dd vatman_word - $, vatman_command - $
+        dd shapes_word - $, shapes_command - $
+        dd floors_word - $, floors_command - $
+        dd work_word - $, work_command - $
+        dd lolz_word - $, lolz_command - $
+        dd acpi_word - $, acpi_command - $
+        dd battery_word - $, battery_command - $
+        dd wifi_word - $, wifi_command - $
+        dd usbc_word - $, usbc_command - $
+        dd link_word - $, link_command - $
+        dd import_word - $, import_command - $
         dd 0
 
-help_new:                               ; v3.2.20 (T134): the core's `help` comes here; rdi = what follows the word.
-        mov rsi,rdi                     ; The object help says every word (in columns) or one (help WORD); with no
-        lea rdi,[rel help_object]       ; such object, the list of v2.9.59 as before.
+strain_command:                         ; v3.2.26 (T136): `strain NAME` - the object construct applies the strain NAME
+        add rsp,0x8
+        lea rdi,[rel strain_word]       ; (the object has the word's name, as link has)
+        mov rsi,r12
         call hw_call
-        test eax,eax
-        jz help_old
-        retq
-help_old:
-        push rbx
-        push r12
-        lea rbx,[rel d_124f0]
-        jmp near cmd_help_old
+        jmp near L_0b044
+strain_word:
+        db 'strain', 0
+
+help_new:                               ; v3.2.20 (T134): the core's `help` comes here; rdi = what follows the word.
+        mov rsi,rdi                     ; The object help says every word (in columns) or one (help WORD).
+        lea rdi,[rel help_object]       ; (v3.2.26: the fallback to the list of v2.9.59 gave its bytes to `strain`)
+        jmp near hw_call
 help_object:
         db 'help', 0
 
@@ -5257,6 +5257,7 @@ hw_call:                                ; rdi = the name of an object, rsi = wha
         push r15
         push rbp
         mov [rel hw_text],rsi
+        mov byte [rel strain_ok],0x0    ; (v3.2.26: every run of an object begins with no strain checked)
         mov r12,rdi
         lea rdi,[rel hw_table]          ; the table programs are handed, and one place more
         lea rsi,[rel api_table]
@@ -5343,7 +5344,7 @@ lolz_files_same:
         retq
 
 hw_service:
-        cmp rdi,25
+        cmp rdi,29
         ja hw_nothing
         lea rax,[rel hw_jumps]
         jmp [rax+rdi*8]
@@ -5560,6 +5561,7 @@ hw_jumps:
         dq hw_pci_in, hw_pci_out, hw_ec_in, hw_ec_out, hw_wait, hw_letter
         dq hw_disk, hw_disk_byte, hw_out_begin, hw_out_add, hw_out_zero, hw_out_save
         dq hw_out_byte, hw_cwd_byte, hw_cwd_set, hw_battery, hw_alloc, hw_base, hw_out_take
+        dq hw_out_whole, hw_strain_check, hw_kernel_write, hw_ob_where     ; 26 - 29 (v3.2.26, T136: vDNA's strains)
 hw_table:
         times 44 dq 0
 hw_tabs:
@@ -5801,6 +5803,65 @@ hw_out_save_no:
         pop rbx
         mov rax,-1
         retq
+; ---- v3.2.26 (T136, T135): what the constructor of vDNA (the object construct, `strain NAME`) needs of the kernel ----
+; 27 checks the buffer - a signature (64 bytes), then the text it is over - with the build's key the Sentinel trusts;
+; only after that, in the same run of the object, will 26 (the buffer written as a whole object) and 28 (the buffer
+; written over the kernel's sectors) do anything.
+strain_no:
+        mov rax,-1
+        retq
+hw_out_whole:                           ; 26: the buffer is a whole object: written under the name rsi
+        cmp byte [rel strain_ok],0x0
+        jz strain_no
+        mov rax,[rel hw_out]            ; (the constructor checked the gene's SHA-256 before)
+        test rax,rax
+        jz strain_no
+        mov rdx,[rax+0x70]              ; its size - the object's own (cabinet_put: rdi name, rsi object, rdx size)
+        mov rdi,rsi
+        lea rsi,[rax+0x68]
+        mov byte [rel d_1553e],0x1      ; (as hw_out_save: written by the kernel, no question)
+        jmp near cabinet_put            ; eax = 0: written
+hw_strain_check:                        ; 27: 1 if the buffer's signature is the build's over the rest
+        mov byte [rel strain_ok],0x0
+        mov rax,[rel hw_out]
+        test rax,rax
+        jz strain_no
+        mov rdx,[rel hw_out_len]
+        sub rdx,64
+        jbe strain_no
+        lea rdi,[rax+0x68]              ; the signature
+        lea rsi,[rax+0x68+64]           ; the text
+        lea rcx,[rel build_public_key]
+        call ed25519_verify
+        mov [rel strain_ok],al
+        retq
+hw_kernel_write:                        ; 28: the buffer (480 sectors exactly) written over the kernel, sectors 1 .. 480
+        cmp byte [rel strain_ok],0x0
+        jz strain_no
+        cmp qword [rel hw_out_len],480*512
+        jnz strain_no
+        push rbx
+        xor ebx,ebx
+hw_kernel_next:
+        lea rdi,[rbx+0x1]
+        mov rsi,rbx
+        shl rsi,9
+        add rsi,[rel hw_out]
+        add rsi,0x68
+        mov edx,0x60                    ; 96 sectors a time: 480 is five of them
+        call disk_write
+        add ebx,0x60
+        cmp ebx,480
+        jb hw_kernel_next
+        pop rbx
+        xor eax,eax
+        inc eax
+        retq
+hw_ob_where:                            ; 29: where the object named rsi lies in memory, 0: none
+        mov rdi,rsi
+        jmp near api_ob_by_name
+strain_ok:
+        db 0
 hw_cwd_byte:
         cmp rsi,255
         jnc near hw_nothing

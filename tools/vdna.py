@@ -118,11 +118,8 @@ def where_of(img):
         for p in pieces(o):
             where.setdefault(piece_id(p), [name, at, len(p)])
             at += len(p)
-    at = 0
-    for p in pieces(kernel_of(img)):
-        where.setdefault(piece_id(p), ['/kernel', at, len(p)])
-        at += len(p)
-    return where
+    return where                        # (not the kernel's sectors: a program of the system cannot read them - the
+                                        #  pieces only the old kernel has travel in the strain)
 
 
 def make_strain(old_img, new_img, seed):
