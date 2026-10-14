@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.2.14 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.2.15 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -591,7 +591,12 @@ the formats and the rest we shall think of later." So these three stand before t
 - [ ] **T17. A loading screen**
 - [ ] **T18. A login screen** - with the picture of the person from Socials.asmo; under it a few icons: new notifications, new mail, new messages, new updates.
 - [x] **T19. Notifications** - the system supports them.
-- [ ] **T20. An icon for the battery** - none is seen; and is the battery kept in full? [Read since v3.0.65, seen in QEMU only.]
+- [x] **T20. An icon for the battery** - the per cent and the charging/low colour were there since v3.0.69, and a
+  small crossed battery where the machine has none since v3.1.50, but the icon itself (v3.1.46: "an icon in place
+  of the number is what is left of T20") was not. **v3.2.15**: a small battery beside the number, filled to the
+  per cent, in the same colour as the digits (green while charged, red under 15%) - Desk2's `_clock_draw`, the same
+  shape as the crossed one. Seen in QEMU (test/qemu/q_v3_battery_desk.txt, a battery at 73%, charging). The Y520
+  has a real battery to show it on.
 - [ ] **T21. An icon for Wi-Fi** - none is seen; and is Wi-Fi kept in full? [No driver.]
 - [ ] **T22. An icon for Bluetooth** - none is seen; and is Bluetooth kept in full? [No driver.]
 - [x] **T23. System programs in the start menu, not on the desk** - copycat need not be on the desk; calc, chronos, notepad, paint - system programs somewhere in the start menu. [v3.1.01: written - the drawer `system` and "System programs" in the menu; to be seen by the owner.]
@@ -947,6 +952,12 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.2.15** **T20 finished: a real battery icon on the taskbar.** The per cent and the charging/low colour were there since
+v3.0.69, and a small crossed battery where the machine has none since v3.1.50, but the icon itself was missing
+(v3.1.46: "an icon in place of the number is what is left of T20"). Now Desk2's `_clock_draw` draws a small
+battery beside the number, filled to the per cent, in the same colour as the digits (green while charged, red
+under 15%) - the same shape and style as the crossed "no battery" one beside it. Pure PyTon, no kernel room
+touched. Seen in QEMU (test/qemu/q_v3_battery_desk.txt, a battery at 73%, charging - a crop sent to the owner).
 - [ ] **v3.2.14** **Checked in QEMU at the owner's word**: test/qemu/q_v3_3212_libs.txt - `libtry` and `notifier` (v3.2.11-12) typed in
 the shell, exactly as `calc` starts. Libtry: wordkit linked in 1 tick, its four functions called correctly (HELLO!,
 word counts, the sum, adder(5)(10)=15). Notifier: opens, says "(no notices yet)", no refusal, no crash. T122's both
@@ -3114,7 +3125,9 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.14):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.15):
+      91. On the Y520 (which has a real battery): look at the lower right of the taskbar - a small battery icon beside the
+per cent, filled about that far, green normally and red under 15%.
       90. Nothing new to try: this is the same disk.img as v3.2.12-13, checked in QEMU here, not changed.
       89. Nothing to try: no code changed, only TODO.md and docs/PARADIGM.md.
       88. *Libtry (v3.2.12)*: archive > Libtry - the first line must say "wordkit linked in N ticks: adder, count_words, shout,

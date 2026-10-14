@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.2.15** (14 October 2026)
+  - T20 finished: Desk2 draws a small battery icon on the taskbar, filled to the per cent, beside the number.
 - **v3.2.14** (14 October 2026)
   - TODO.md: the QEMU check of v3.2.11-12 (libtry, notifier) recorded; a stale duplicate TODO item (T04) closed. test/qemu/q_v3_3212_libs.txt added.
 - **v3.2.13** (13 October 2026)

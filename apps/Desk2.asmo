@@ -297,8 +297,17 @@ def _clock_draw():
             s = s + "+"
         elif pct < 15:
             c = _c("bad")
+        block_w = len(s) * 8 + 20                # v3.2.15 (T20): a small battery icon beside the number, filled by pct
+        block_x = sw - 172 - block_w
         if _glass() == 0:
-            fill(sw - 214, sh - TB + 5, 42, 24, _c("panel"))
+            fill(block_x - 2, sh - TB + 5, block_w + 4, 24, _c("panel"))
+        iy = sh - TB + 10
+        fill_round(block_x, iy, 14, 10, _c("text_dim"), 2)
+        fill(block_x + 2, iy + 2, 10, 6, _c("panel"))
+        lvl = (10 * pct) // 100
+        if lvl > 0:
+            fill(block_x + 2, iy + 2, lvl, 6, c)
+        fill(block_x + 14, iy + 3, 2, 4, _c("text_dim"))
         text(sw - 172 - len(s) * 8, sh - TB + 9, s, c)
     else:                                       # v3.1.50: no battery in the machine - said by a small crossed battery
         if _glass() == 0:
