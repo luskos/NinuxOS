@@ -492,6 +492,14 @@ the formats and the rest we shall think of later." So these three stand before t
   Bulgarian) - 14 ideas with what each is today, where it would live in NinuxOS, a proposed order (each a key in
   Photon with pictures a second) and four questions to the owner. Found: the v2.9.59 Photon descends from the
   NPK2 Unity shader of those talks (emitters, PPCI_THRESHOLD, UCM_GAIN, TEMPORAL_ALPHA).
+  **Measured on a Python Photon (14 October 2026): docs/ENGINE_LAB.md, test/photon_lab (`python run.py`).** Worth it:
+  photon maps per point and phase instead of the screen table (54 dB vs 19, camera free); colour kept on the photon
+  and shaded in companies, a quarter a frame (52.6 dB at 30% of the light work - our own "DLSS"); T axis (25% of the
+  work with a still camera, exact); companies instead of random photons (full in N/P frames); an in-between frame
+  made backward with no shading (32.8 dB); half floats (65 dB); supern3 with its blur at quarter size (68 dB, ~70x
+  cheaper); live RGBATW texture (4096 texels vs 52266 floor dots); collisions in three projections (118
+  candidates of 499500 pairs, none missed); a body's cost no longer follows its triangles. To think out: the phase
+  jump in companies, the rim of soft spots, even seeding of points on triangles, supern3 settings as a `look` object.
 
 ### A. The desk
 

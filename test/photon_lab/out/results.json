@@ -1,0 +1,228 @@
+{
+ "light": {
+  "rows": [
+   {
+    "yaw_off": 0.0,
+    "psnr_table": 19.4983621755854,
+    "psnr_world": 53.855198741214714,
+    "terms_true": 1853440
+   },
+   {
+    "yaw_off": 0.1,
+    "psnr_table": 19.4423730192518,
+    "psnr_world": 53.78378421304443,
+    "terms_true": 1853440
+   },
+   {
+    "yaw_off": 0.3,
+    "psnr_table": 19.018457776995326,
+    "psnr_world": 53.78711086569198,
+    "terms_true": 1853440
+   },
+   {
+    "yaw_off": 0.6,
+    "psnr_table": 18.493065012908524,
+    "psnr_world": 54.484316680618576,
+    "terms_true": 1853440
+   }
+  ],
+  "mem_table_values": 1179648,
+  "mem_world_values": 1652736
+ },
+ "per_point": {
+  "object_dots": 29459,
+  "points_seen": 2661,
+  "terms_per_dot": 1904640,
+  "terms_per_point": 1047104,
+  "psnr": 99.0
+ },
+ "holes": {
+  "holes": 700,
+  "filled": 618,
+  "filled_wrongly": 47,
+  "holes_left": 129,
+  "psnr_before": 22.591879895628924,
+  "psnr_after": 23.219828848271842
+ },
+ "fp16": {
+  "psnr_half_float": 65.04983038290212,
+  "psnr_coarse_5bit": 43.8315321433178
+ },
+ "static": {
+  "camera still": {
+   "shaded_share": 0.25,
+   "disc_share": 0.25,
+   "worst_psnr_vs_full": 99.0
+  },
+  "camera turning": {
+   "shaded_share": 1.0,
+   "disc_share": 1.0,
+   "worst_psnr_vs_full": 99.0
+  }
+ },
+ "flycatcher": {
+  "random": {
+   "coverage_by_frame": [
+    0.096,
+    0.181,
+    0.263,
+    0.333,
+    0.398,
+    0.455,
+    0.505,
+    0.553,
+    0.596,
+    0.635,
+    0.67,
+    0.7,
+    0.727,
+    0.755
+   ],
+   "frames_to_99": null
+  },
+  "companies": {
+   "coverage_by_frame": [
+    0.102,
+    0.2,
+    0.299,
+    0.395,
+    0.495,
+    0.598,
+    0.699,
+    0.802,
+    0.9,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "frames_to_99": 10
+  },
+  "points": 40000,
+  "budget": 4000
+ },
+ "upscale": {
+  "psnr_half_mean": 28.651789965360063,
+  "psnr_recon_mean": 27.996792990575994,
+  "psnr_recon_min": 26.22685493205512,
+  "shaded_full": 1280000,
+  "shaded_half": 320000,
+  "shaded_recon": 320000,
+  "reprojected": 1216000
+ },
+ "upscale_crisp": {
+  "psnr_by_frame": [
+   4.4,
+   6.2,
+   9.2,
+   99.0,
+   99.0,
+   99.0
+  ]
+ },
+ "framegen": {
+  "psnr_repeat_last": 25.345426274357294,
+  "psnr_from_one_frame": 15.807733160244661,
+  "psnr_from_two_frames": 27.264366369802175,
+  "holes_after_first": 3325
+ },
+ "live_texture": {
+  "texels_updated_per_frame": 4096,
+  "floor_dots_on_screen": 52266,
+  "variants_in_W": 3,
+  "extra_memory_for_variants": "2 bits a texel (an index)"
+ },
+ "collision": {
+  "200": {
+   "touching_pairs": 2,
+   "pair_tests_brute": 19900,
+   "projection_stamps": 3689,
+   "projection_candidates": 5,
+   "projection_missed": 0,
+   "grid3d_candidates": 24,
+   "grid3d_missed": 0,
+   "python_ms": {
+    "brute": 4,
+    "projections": 13,
+    "grid3d": 1
+   }
+  },
+  "1000": {
+   "touching_pairs": 27,
+   "pair_tests_brute": 499500,
+   "projection_stamps": 18997,
+   "projection_candidates": 118,
+   "projection_missed": 0,
+   "grid3d_candidates": 602,
+   "grid3d_missed": 0,
+   "python_ms": {
+    "brute": 112,
+    "projections": 9,
+    "grid3d": 3
+   }
+  }
+ },
+ "complexity": [
+  {
+   "triangles": 2000,
+   "build_seconds": 0.04,
+   "frame_disc_tests": 192861,
+   "frame_dots_shaded": 64000,
+   "frame_points": 12000
+  },
+  {
+   "triangles": 20000,
+   "build_seconds": 0.06,
+   "frame_disc_tests": 193726,
+   "frame_dots_shaded": 64000,
+   "frame_points": 12000
+  },
+  {
+   "triangles": 200000,
+   "build_seconds": 0.15,
+   "frame_disc_tests": 193947,
+   "frame_dots_shaded": 64000,
+   "frame_points": 12000
+  }
+ ],
+ "supern3": {
+  "taps_full_2d": 441,
+  "taps_separable": 42,
+  "taps_quarter_size": 6.6,
+  "psnr_separable_vs_2d": 99.0,
+  "psnr_quarter_vs_2d": 68.32036082521367,
+  "python_seconds": {
+   "2d": 12.7,
+   "separable": 0.9,
+   "quarter": 0.2
+  }
+ },
+ "soft": {
+  "psnr_hard": 22.591879895628924,
+  "psnr_soft": 22.009975515782052,
+  "psnr_inside_bodies_hard": 26.413049262261282,
+  "psnr_inside_bodies_soft": 38.83315581672205,
+  "disc_tests_hard": 104026,
+  "disc_tests_soft": 291458
+ },
+ "upscale2": {
+  "psnr_mean": 28.30520856539663,
+  "psnr_min": 26.516918923637366,
+  "shaded_share": 0.25
+ },
+ "upscale2_noclamp": {
+  "psnr_mean": 22.516482823197627,
+  "psnr_min": 20.383686221638296,
+  "shaded_share": 0.25
+ },
+ "framegen2": {
+  "psnr_from_two_frames": 32.849183216698364,
+  "dots_without_colour": 35
+ },
+ "point_companies": {
+  "psnr_mean": 52.60284191082046,
+  "psnr_min": 29.47467483361645,
+  "emitter_terms_share": 0.2950913522089733
+ }
+}
