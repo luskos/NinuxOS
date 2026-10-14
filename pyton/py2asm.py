@@ -139,7 +139,7 @@ RUNTIME_NEEDS = ['_add', '_sub', '_mul', '_truediv', '_floordiv', '_mod', '_pow'
 KINDS = {'int': [0, 7], 'bool': [7], 'str': [1], 'list': [2], 'dict': [3], 'float': [4], 'tuple': [5], 'set': [9]}
 # the libraries written in PyTon that a program may ask for: `from NAME import ...` (pyton/NAME.py).
 # Only the functions that are called get into the program.
-LIBRARIES = ('formats', 'tables', 'notices', 'packed', 'sql', 'basedisk', 'based', 'basehere', 'parcels', 'parcelhere', 'look', 'reach', 'locked', 'serve')
+LIBRARIES = ('formats', 'tables', 'notices', 'packed', 'sql', 'basedisk', 'based', 'basehere', 'parcels', 'parcelhere', 'look', 'reach', 'locked', 'serve', 'vdna')
 
 NOT_YET = {ast.Import: 'import', ast.With: 'with', ast.Yield: 'yield',
            ast.YieldFrom: 'yield', ast.AsyncFunctionDef: 'async', ast.Await: 'await',
@@ -236,6 +236,7 @@ class Compiler:
         self.libload = False                    # the program says: from libload import lib_load
         self.lib_names = []                     # the libraries it names: lib_load("...")
         self.source_dir = '.'
+        self.libraries_in = set()               # the libraries already compiled in (add_library)
 
     # ------------------------------------------------------------ small things
     def emit(self, line):
@@ -1126,6 +1127,18 @@ class Compiler:
                 rest.append(st)
         return rest
 
+    def add_library(self, module):
+        """a library of pyton/ compiled in - and the libraries it imports itself (v3.2.25: before, a program had to
+        import those too - Base named five for based.py)"""
+        if module in self.libraries_in:
+            return
+        self.libraries_in.add(module)
+        rest = self.add_source(open(os.path.join(HERE, module + '.py'), encoding='utf-8').read(), module + '.py',
+                               False, True)
+        for st in rest:
+            if isinstance(st, ast.ImportFrom) and st.module in LIBRARIES and not st.level:
+                self.add_library(st.module)
+
     def compile(self, source, filename):
         prelude = open(os.path.join(HERE, 'prelude.py'), encoding='utf-8').read()
         self.add_source(prelude, 'prelude.py', True)
@@ -1140,7 +1153,7 @@ class Compiler:
             elif isinstance(st, ast.ImportFrom):
                 if st.module not in LIBRARIES or st.level:
                     fail(st, 'import is not compiled yet (only: from %s import ...)' % ', '.join(LIBRARIES))
-                self.add_source(open(os.path.join(HERE, st.module + '.py'), encoding='utf-8').read(), st.module + '.py', False, True)
+                self.add_library(st.module)
                 for a in st.names:
                     if a.asname or a.name not in self.funcs:
                         fail(st, '%s.py has no function %s (and "as" is not compiled)' % (st.module, a.name))
@@ -1305,8 +1318,7 @@ class Compiler:
         user = [n for n in self.funcs if n not in before]
         for st in body:
             if isinstance(st, ast.ImportFrom) and st.module in LIBRARIES and not st.level:
-                self.add_source(open(os.path.join(HERE, st.module + '.py'), encoding='utf-8').read(),
-                                st.module + '.py', False, True)
+                self.add_library(st.module)
             elif isinstance(st, ast.Expr) and isinstance(st.value, ast.Constant):
                 pass
             elif isinstance(st, ast.Assign) and len(st.targets) == 1 and isinstance(st.targets[0], ast.Name) \

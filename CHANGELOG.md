@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.2.25** (14 October 2026)
+  - vDNA step 2: the strain with its own signature line and the places of the pieces the machine has; the constructor in PyTon (pyton/vdna.py); py2asm follows a library's own imports.
 - **v3.2.24** (14 October 2026)
   - vDNA step 1 in Python (tools/vdna.py): genes, the bakery, signed strains - the update v3.2.22 -> v3.2.23 is 134 KB and holds only the 5 objects that changed.
 - **v3.2.23** (14 October 2026)

@@ -110,38 +110,63 @@ def version_of(img):
 
 # ---------------------------------------------------------------- strains
 
-def canonical(strain):
-    s = dict(strain)
-    s.pop('sig', None)
-    return json.dumps(s, sort_keys=True, separators=(',', ':')).encode('utf-8')
+def where_of(img):
+    """every piece of the image's objects -> where it lies: [the object's name, from which byte, how many]"""
+    where = {}
+    for name, o in sorted(objects_of(img).items()):
+        at = 0
+        for p in pieces(o):
+            where.setdefault(piece_id(p), [name, at, len(p)])
+            at += len(p)
+    at = 0
+    for p in pieces(kernel_of(img)):
+        where.setdefault(piece_id(p), ['/kernel', at, len(p)])
+        at += len(p)
+    return where
 
 
 def make_strain(old_img, new_img, seed):
-    old_genes, old_bakery = genes_of(old_img)
+    """-> the strain as text: one line of JSON, then a line `sig <base64>` - the build's signature over the first line
+    exactly as it is (so a constructor checks those bytes, it never has to write the JSON again the same way).
+    A piece the old system has is given by where it lies there ("where"); only the others travel ("pieces")"""
+    old_genes, _ = genes_of(old_img)
+    old_where = where_of(old_img)
     new_genes, new_bakery = genes_of(new_img)
     changed = [g for n, g in sorted(new_genes.items()) if n not in old_genes or old_genes[n]['h'] != g['h']]
     gone = sorted(n for n in old_genes if n not in new_genes)
-    need = {}
+    need, where = {}, {}
     for g in changed:
         for k in g['p']:
-            if k not in old_bakery and k not in need:
+            if k in old_where:
+                where[k] = old_where[k]
+            elif k not in need:
                 need[k] = base64.b64encode(zlib.compress(new_bakery[k], 9)).decode('ascii')
     strain = {'v': 1, 'kind': 'strain', 'from': version_of(old_img), 'to': version_of(new_img),
-              'genes': changed, 'gone': gone, 'pieces': need, 'key': bd.public_key(seed).hex()}
-    strain['sig'] = base64.b64encode(bd.sign(seed, canonical(strain))).decode('ascii')
-    return strain
+              'genes': changed, 'gone': gone, 'pieces': need, 'where': where, 'key': bd.public_key(seed).hex()}
+    body = json.dumps(strain, sort_keys=True, separators=(',', ':'))
+    return body + '\nsig ' + base64.b64encode(bd.sign(seed, body.encode('ascii'))).decode('ascii') + '\n'
 
 
-def construct(old_img, strain, trusted_key):
-    """the strain checked and applied to a copy of old_img -> (the new image, what was done)"""
+def construct(old_img, text, trusted_key):
+    """the strain (its text) checked and applied to a copy of old_img -> (the new image, what was done)"""
+    body, _, rest = text.partition('\n')
+    if not rest.startswith('sig '):
+        raise ValueError('the strain has no signature line')
+    strain = json.loads(body)
     if strain.get('kind') != 'strain' or strain.get('v') != 1:
         raise ValueError('not a strain of vDNA 1')
     if strain['key'] != trusted_key.hex():
         raise ValueError('the strain is signed by a key this system does not know')
-    if not bd.verify(bytes.fromhex(strain['key']), canonical(strain), base64.b64decode(strain['sig'])):
+    if not bd.verify(bytes.fromhex(strain['key']), body.encode('ascii'), base64.b64decode(rest[4:].strip())):
         raise ValueError('the strain\'s signature does not check - it was changed after it was signed')
     img = bytearray(old_img)
-    _, bakery = genes_of(img)
+    have = objects_of(img)
+    have['/kernel'] = kernel_of(img)
+    bakery = {}
+    for k, v in strain['where'].items():
+        name, at, n = v
+        if name in have:
+            bakery[k] = have[name][at:at + n]
     for k, v in strain['pieces'].items():
         bakery[k] = zlib.decompress(base64.b64decode(v))
     done = []
@@ -177,23 +202,23 @@ def main():
     if a[0] == 'measure':
         measure(open(a[1], 'rb').read())
     elif a[0] == 'strain':
-        s = make_strain(open(a[1], 'rb').read(), open(a[2], 'rb').read(), bd.build_key())
-        text = json.dumps(s, sort_keys=True, separators=(',', ':'))
+        text = make_strain(open(a[1], 'rb').read(), open(a[2], 'rb').read(), bd.build_key())
         open(a[3], 'w', encoding='ascii', newline='\n').write(text)
-        print('vdna: the strain %s -> %s: %d genes (%s), %d gone, %d new pieces, %d letters' % (
-            s['from'], s['to'], len(s['genes']), ', '.join(g['n'] for g in s['genes']), len(s['gone']),
-            len(s['pieces']), len(text)))
+        s = json.loads(text.partition('\n')[0])
+        print('vdna: the strain %s -> %s: %d genes (%s), %d gone, %d new pieces, %d found on the machine, %d letters'
+              % (s['from'], s['to'], len(s['genes']), ', '.join(g['n'] for g in s['genes']), len(s['gone']),
+                 len(s['pieces']), len(s['where']), len(text)))
     elif a[0] == 'construct':
-        s = json.load(open(a[2], encoding='ascii'))
-        img, done = construct(open(a[1], 'rb').read(), s, bd.public_key(bd.build_key()))
+        text = open(a[2], encoding='ascii').read()
+        img, done = construct(open(a[1], 'rb').read(), text, bd.public_key(bd.build_key()))
         open(a[3], 'wb').write(img)
         print('vdna: constructed - ' + '; '.join(done))
     elif a[0] == 'prove':
         old, new = open(a[1], 'rb').read(), open(a[2], 'rb').read()
         seed = bd.build_key()
-        s = make_strain(old, new, seed)
-        text = json.dumps(s, sort_keys=True, separators=(',', ':'))
-        img, done = construct(old, json.loads(text), bd.public_key(seed))
+        text = make_strain(old, new, seed)
+        s = json.loads(text.partition('\n')[0])
+        img, done = construct(old, text, bd.public_key(seed))
         want, got = objects_of(new), objects_of(img)
         bad = [n for n in want if got.get(n) != want[n]]
         same_kernel = kernel_of(img) == kernel_of(new)
@@ -202,9 +227,7 @@ def main():
         print('vdna: after construct every object as in the new image: %s; the kernel: %s' % (
             'yes' if not bad else 'NO - ' + ', '.join(bad[:5]), 'yes' if same_kernel else 'NO'))
         # a strain changed by one letter must be refused
-        t = json.loads(text)
-        if t['genes']:
-            t['genes'][0]['n'] = t['genes'][0]['n'] + 'x'
+        t = text.replace('"kind":"strain"', '"kind":"strain" ', 1)
         try:
             construct(old, t, bd.public_key(seed))
             print('vdna: a changed strain was NOT refused')

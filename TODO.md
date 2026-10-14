@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.2.24 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.2.25 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1109,6 +1109,19 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.2.25** **vDNA, step 2: the constructor in PyTon (pyton/vdna.py); the strain's final form.** The strain (tools/vdna.py) is now one
+line of JSON and a line `sig <base64>` - the build's signature over the first line exactly as it is, so the constructor
+checks those bytes and never has to write the JSON again in the same form; and a piece the machine already has is given
+by where it lies there (`where`: the object, from which byte, how many) - the constructor takes it from its own object
+and need not cut 7 MB into pieces itself. v3.2.22 -> v3.2.23: 163 KB, 5 genes, 332 pieces in it, 626 taken from the
+machine; still byte for byte, a changed strain refused. **pyton/vdna.py** (PyTon and Python): `vdna_split` (the body and
+the signature), `vdna_needs` (which objects of the machine give pieces), `vdna_grow` (a gene grown from the strain's
+pieces - base64, then unpacked by packed.py - and the machine's own, its SHA-256 checked by parcels.py). The signature
+itself is the kernel's to check (ed25519 wants 256-bit numbers; PyTon's are 63) - with the Sentinel's code and the
+build's key. pyton/test.py: 14 of 14 the same as Python, examples/vdna_example.py among them. **py2asm**: a library
+that imports another (vdna -> packed, parcels, formats) no longer needs the program to import those too - add_library
+follows a library's own imports, once each; all 41 programs compile. Next: the kernel's two services (the signature
+checked; an object written whole by name) and the word that hands a strain to the constructor.
 - [ ] **v3.2.24** **vDNA, step 1 (T136, T139): objects as genes, the bakery, the update as a signed strain - in Python, proved.** The owner
 (14 Oct): "go on with vDNA - you understood it exactly"; and the bakery: "the same text, the same substance at the same
 places in many objects - kept once and referenced; check this!". tools/vdna.py, after the owner's demo (a chain is a JSON
@@ -3386,7 +3399,8 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.24):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.25):
+      101. Nothing in the system yet.
       100. Nothing in the system yet: `python tools/vdna.py prove OLD.img NEW.img` on the PC.
       99. *Readme and the dropdown (v3.2.23)*: a click on Readme on the desk - Npad shows it. In Npad the age at the right is a
 dropdown: a click opens the list, a click chooses.
