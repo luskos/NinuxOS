@@ -1,14 +1,46 @@
-# Bible.asmo - Bible (T38): a place kept for it. Holy Bible - an ASMO program, just to be there.
+# Bible.asmo - Bible: the King James Version, to read and to search (NinuxOS v3.2.17; T38, the owner, 14 Oct 2026:
+# "ако намериш от интернет кинг джеймс на английски просто този текст без да го променяш го залагаш вътре в
+# апликацията ... да може да се навигира ... да ползва настоящата тема на нинукс").
 #
-# The program is not written yet. The owner (12 October 2026): the new programs are to be inside, named,
-# with META that says what they are; each is worked on when its time comes. So this is the program's
-# place: its name, its icon, what it is to be - and nothing else. When it is begun, this file is where.
-# (Made by tools/planned.py; once the first line no longer says "a place kept", that tool leaves it alone.)
+# The text itself is the object `bible_text` (tools/make_bible.py, from assets/bible/kjv_pg10.txt - Project
+# Gutenberg ebook #10, public domain, laid out afresh on the disk but not one word of it changed). This program
+# reads it once with load_text, finds the 66 books and every chapter and verse in it (one pass, kept for as long
+# as the program runs), and shows four screens: the 66 books, a book's chapters, a chapter's verses, and a search
+# of every verse by a word. The theme (pyton/look.py) draws every button and field, as the standard asks.
+#
+# ESC: back a screen, or closes at the books screen.
 
-from look import look_load, look_changed, look_colour, look_element, look_size, look_slider, look_frame, look_fit
-META = {"type": "icon", "label": "Bible", "kind": "app", "state": "planned", "task": "T38", "about": "Holy Bible - an ASMO program, just to be there."}
+from look import look_load, look_changed, look_colour, look_element, look_size, look_frame
+META = {"type": "icon", "label": "Bible", "kind": "app"}
 
-LK = []         # the look of the system, as it was last read (pyton/look.py): no colour here is this program's own
+LK = []
+BIBLE = []          # [0]: the whole text, once read
+LOWER = []          # [0]: the same, lower-cased, for search
+BOOK_NAME = []       # 66 short names, in order
+BOOK_CH_FIRST = []   # for book i: the index into CH_NUM/CH_FIRST of its first chapter
+CH_NUM = []          # the chapter number of entry k (1, 2, 3 ... within its book)
+CH_FIRST = []        # the index into V_* of chapter k's first verse
+V_BOOK = []          # for verse j: which book (an index into BOOK_NAME)
+V_CH = []            # its chapter
+V_NUM = []           # its verse number
+V_AT = []            # where its text begins in BIBLE[0]
+V_END = []           # where its text ends
+
+WW = 760
+WH = 560
+wx = 0
+wy = 0
+screen = 0           # 0 books, 1 chapters, 2 read, 3 search
+cur_book = 0
+cur_ch = 0
+msg = ""
+line = ""            # the search field
+RES_B = []           # search results: book, chapter, verse, a line to show
+RES_C = []
+RES_V = []
+RES_T = []
+LINES = []           # the read screen: every line to draw, wrapped to the window
+LTOP = 0             # how far scrolled
 
 
 def _c(role):
@@ -17,52 +49,387 @@ def _c(role):
     return look_colour(LK[0], role)
 
 
+def draw(x, y):
+    fill_round(x + 24, y + 4, 48, 48, _c("panel"), 12)
+    fill_round(x + 30, y + 10, 36, 30, 0x8B6F47, 4)
+    fill(x + 46, y + 14, 4, 24, 0xF4F0E6)
+    text(x + 32, y + 59, "Bible", 0x000000)
+    text(x + 31, y + 58, "Bible", 0xFFFFFF)
+
+
+# ---------------------------------------------------------------- the text, read and indexed once
+
+def _load():
+    if len(BIBLE) > 0:
+        return 1
+    if meta_of("bible_text", "type") != "text":
+        return 0
+    BIBLE.append(load_text("bible_text"))
+    LOWER.append(BIBLE[0].lower())
+    t = BIBLE[0]
+    pos = 0
+    n = len(t)
+    bi = -1
+    last_c = -1
+    while pos < n:
+        nl = t.find(chr(10), pos)
+        if nl < 0:
+            nl = n
+        if t[pos] == chr(167):
+            BOOK_NAME.append(t[pos + 1:nl])
+            BOOK_CH_FIRST.append(len(CH_NUM))
+            bi = bi + 1
+            last_c = -1
+        else:
+            line_s = t[pos:nl]
+            k = line_s.find(":")
+            k2 = line_s.find(" ")
+            c = int(line_s[0:k])
+            v = int(line_s[k + 1:k2])
+            if c != last_c:
+                CH_NUM.append(c)
+                CH_FIRST.append(len(V_CH))
+                last_c = c
+            V_BOOK.append(bi)
+            V_CH.append(c)
+            V_NUM.append(v)
+            V_AT.append(pos + k2 + 1)
+            V_END.append(nl)
+        pos = nl + 1
+    return 1
+
+
+def _book_chapters(i):
+    # how many chapters book i has
+    first = BOOK_CH_FIRST[i]
+    last = BOOK_CH_FIRST[i + 1] - 1 if i + 1 < len(BOOK_NAME) else len(CH_NUM) - 1
+    return CH_NUM[last]
+
+
+def _chapter_verses(i, c):
+    # the index k into CH_FIRST for book i, chapter c, and the range [from, to) into V_*
+    k = BOOK_CH_FIRST[i] + (c - 1)
+    frm = CH_FIRST[k]
+    to = CH_FIRST[k + 1] if k + 1 < len(CH_FIRST) else len(V_CH)
+    return frm, to
+
+
+# ---------------------------------------------------------------- drawing
+
+def _wrap(s, width):
+    out = []
+    ln = ""
+    for w in s.split(" "):
+        cand = w if ln == "" else ln + " " + w
+        if len(cand) * 8 > width and ln != "":
+            out.append(ln)
+            ln = w
+        else:
+            ln = cand
+    if ln != "" or len(out) == 0:
+        out.append(ln)
+    return out
+
+
+def _bar():
+    fill(wx, wy, WW, 34, _c("panel_hi"))
+    title = "Bible"
+    if screen == 1:
+        title = BOOK_NAME[cur_book]
+    elif screen == 2:
+        title = BOOK_NAME[cur_book] + " " + str(cur_ch)
+    elif screen == 3:
+        title = "Search"
+    text(wx + 14, wy + 10, title, _c("text"))
+    if screen != 0:
+        look_element(LK[0], wx + WW - 180, wy + 2, "button", 0)
+        text(wx + WW - 164, wy + 9, "Books", _c("text"))
+    look_element(LK[0], wx + WW - 90, wy + 2, "button", 0)
+    text(wx + WW - 74, wy + 9, "Search", _c("text"))
+
+
+def _books():
+    fill(wx, wy + 34, WW, WH - 34, _c("ground"))
+    cols = 5
+    cw = WW // cols
+    i = 0
+    while i < len(BOOK_NAME):
+        x = wx + (i % cols) * cw
+        y = wy + 44 + (i // cols) * 32
+        look_element(LK[0], x + 4, y, "button", 0)
+        nm = BOOK_NAME[i]
+        if len(nm) > 16:
+            nm = nm[0:16]
+        text(x + 10, y + 9, nm, _c("text"))
+        i = i + 1
+    if len(msg) > 0:
+        text(wx + 10, wy + WH - 18, msg, _c("warn"))
+
+
+def _chapters():
+    fill(wx, wy + 34, WW, WH - 34, _c("ground"))
+    n = _book_chapters(cur_book)
+    cols = 10
+    cw = WW // cols
+    i = 0
+    while i < n:
+        x = wx + (i % cols) * cw
+        y = wy + 44 + (i // cols) * 34
+        look_element(LK[0], x + 4, y, "button", 0)
+        s = str(i + 1)
+        text(x + 4 + (cw - 16) // 2 - len(s) * 4, y + 9, s, _c("text"))
+        i = i + 1
+
+
+def _reflow():
+    global LINES
+    LINES = []
+    frm, to = _chapter_verses(cur_book, cur_ch)
+    j = frm
+    while j < to:
+        v = BIBLE[0][V_AT[j]:V_END[j]]
+        head = str(V_NUM[j]) + " "
+        wrapped = _wrap(v, WW - 32 - len(head) * 8)
+        first = True
+        for ln in wrapped:
+            if first:
+                LINES.append(head + ln)
+                first = False
+            else:
+                LINES.append("   " + ln)
+        j = j + 1
+
+
+def _read():
+    fill(wx, wy + 34, WW, WH - 70, _c("ground"))
+    y = wy + 44
+    i = LTOP
+    while i < len(LINES) and y < wy + WH - 40:
+        text(wx + 16, y, LINES[i], _c("text"))
+        y = y + 18
+        i = i + 1
+    fill(wx, wy + WH - 36, WW, 36, _c("panel_hi"))
+    look_element(LK[0], wx + 16, wy + WH - 32, "button", 0)
+    text(wx + 30, wy + WH - 25, "< Chapter", _c("text"))
+    look_element(LK[0], wx + 150, wy + WH - 32, "button", 0)
+    text(wx + 168, wy + WH - 25, "Chapter >", _c("text"))
+    if len(LINES) > 0:
+        text(wx + WW - 150, wy + WH - 25, "(Up / Down, PgUp / PgDn)", _c("text_dim"))
+
+
+def _search_screen():
+    fill(wx, wy + 34, WW, WH - 34, _c("ground"))
+    s = look_size(LK[0], "field")
+    look_element(LK[0], wx + 16, wy + 50, "field", 1)
+    text(wx + 24, wy + 50 + (s[1] - 16) // 2, line + "_", _c("text"))
+    look_element(LK[0], wx + 16 + s[0] + 12, wy + 50, "button", 0)
+    text(wx + 32 + s[0], wy + 58, "Go", _c("text"))
+    y = wy + 50 + s[1] + 20
+    if len(RES_B) == 0 and len(line) > 0:
+        text(wx + 16, y, "nothing found", _c("text_dim"))
+    i = 0
+    while i < len(RES_B) and y < wy + WH - 24:
+        where = BOOK_NAME[RES_B[i]] + " " + str(RES_C[i]) + ":" + str(RES_V[i])
+        text(wx + 16, y, where, _c("accent"))
+        t = RES_T[i]
+        if len(t) > 78:
+            t = t[0:78] + "..."
+        text(wx + 180, y, t, _c("text_dim"))
+        y = y + 20
+        i = i + 1
+
+
+def _all():
+    cursor_hide()
+    window(wx, wy, WW, WH, "Bible")
+    _bar()
+    if not _load():
+        fill(wx, wy + 34, WW, WH - 34, _c("ground"))
+        text(wx + 16, wy + 50, "no object bible_text in the cabinet (tools/make_bible.py --use)", _c("warn"))
+        return 0
+    if screen == 0:
+        _books()
+    elif screen == 1:
+        _chapters()
+    elif screen == 2:
+        _read()
+    elif screen == 3:
+        _search_screen()
+    return 1
+
+
+# ---------------------------------------------------------------- doing things
+
+def _open_book(i):
+    global screen, cur_book
+    cur_book = i
+    screen = 1
+    _all()
+
+
+def _open_chapter(c):
+    global screen, cur_ch, LTOP
+    cur_ch = c
+    screen = 2
+    LTOP = 0
+    _reflow()
+    _all()
+
+
+def _run_search():
+    global RES_B, RES_C, RES_V, RES_T, msg
+    RES_B = []
+    RES_C = []
+    RES_V = []
+    RES_T = []
+    q = line.lower().strip()
+    if len(q) == 0:
+        return 0
+    j = 0
+    n = len(V_CH)
+    while j < n and len(RES_B) < 200:
+        if LOWER[0][V_AT[j]:V_END[j]].find(q) >= 0:
+            RES_B.append(V_BOOK[j])
+            RES_C.append(V_CH[j])
+            RES_V.append(V_NUM[j])
+            RES_T.append(BIBLE[0][V_AT[j]:V_END[j]])
+        j = j + 1
+    return 1
+
+
+def _click(mx, my):
+    if screen == 0:
+        if my < wy + 34:
+            if mx >= wx + WW - 90:
+                return _go_search()
+            return 0
+        cols = 5
+        cw = WW // cols
+        col = (mx - wx) // cw
+        row = (my - wy - 44) // 32
+        i = row * cols + col
+        if 0 <= col < cols and 0 <= i < len(BOOK_NAME) and my >= wy + 44:
+            _open_book(i)
+        return 0
+    if screen == 1:
+        if my < wy + 34:
+            if mx >= wx + WW - 180 and mx < wx + WW - 90:
+                return _go_books()
+            if mx >= wx + WW - 90:
+                return _go_search()
+            return 0
+        cols = 10
+        cw = WW // cols
+        col = (mx - wx) // cw
+        row = (my - wy - 44) // 34
+        i = row * cols + col
+        n = _book_chapters(cur_book)
+        if 0 <= col < cols and 0 <= i < n and my >= wy + 44:
+            _open_chapter(i + 1)
+        return 0
+    if screen == 2:
+        if my < wy + 34:
+            if mx >= wx + WW - 180 and mx < wx + WW - 90:
+                return _go_books()
+            if mx >= wx + WW - 90:
+                return _go_search()
+            return 0
+        if my >= wy + WH - 36:
+            if mx >= wx + 16 and mx < wx + 140 and cur_ch > 1:
+                _open_chapter(cur_ch - 1)
+            elif mx >= wx + 150 and mx < wx + 280 and cur_ch < _book_chapters(cur_book):
+                _open_chapter(cur_ch + 1)
+        return 0
+    if screen == 3:
+        if my < wy + 34:
+            if mx >= wx + WW - 180 and mx < wx + WW - 90:
+                return _go_books()
+            return 0
+        s = look_size(LK[0], "field")
+        if my >= wy + 50 + s[1] + 20:
+            row = (my - (wy + 50 + s[1] + 20)) // 20
+            if 0 <= row < len(RES_B):
+                _open_book(RES_B[row])
+                _open_chapter(RES_C[row])
+        return 0
+
+
+def _go_books():
+    global screen
+    screen = 0
+    _all()
+    return 0
+
+
+def _go_search():
+    global screen
+    screen = 3
+    _all()
+    return 0
+
+
+def open(sw, sh):
+    global wx, wy, screen, line
+    wx = (sw - WW) // 2
+    wy = (sh - 34 - WH) // 2
+    screen = 0
+    line = ""
+    _all()
+    while True:
+        e = poll()
+        if e == 1:
+            k = key()
+            if k == 27:
+                if screen == 0:
+                    break
+                elif screen == 3:
+                    _go_books()
+                else:
+                    _go_books()
+            elif screen == 3:
+                if k == 8:
+                    if len(line) > 0:
+                        line = line[0:len(line) - 1]
+                        _all()
+                elif k == 10 or k == 13:
+                    _run_search()
+                    _all()
+                elif k >= 32 and k < 127 and len(line) < 60:
+                    line = line + chr(k)
+                    _all()
+            elif screen == 2:
+                if k == 0x80 and LTOP > 0:          # Up
+                    LTOP = LTOP - 1
+                    _all()
+                elif k == 0x81 and LTOP < len(LINES) - 1:  # Down
+                    LTOP = LTOP + 1
+                    _all()
+                elif k == 0x88 and LTOP < len(LINES) - 1:  # Page Down
+                    LTOP = LTOP + 20
+                    if LTOP > len(LINES) - 1:
+                        LTOP = len(LINES) - 1
+                    _all()
+                elif k == 0x87 and LTOP > 0:         # Page Up
+                    LTOP = LTOP - 20
+                    if LTOP < 0:
+                        LTOP = 0
+                    _all()
+        elif e == 2:
+            mx = mouse_x()
+            my = mouse_y()
+            if mouse_buttons() == 1:
+                _click(mx, my)
+            cursor_show(mx, my)
+        elif e == 0 and _look_new() == 1:
+            _all()
+    return 0
+
+
 def _look_new():
-    # has Settings changed the look since it was read: then it is read anew, and 1
     if len(LK) == 0:
-        LK.append(look_load())
         return 0
     if look_changed(LK[0]):
         LK.pop()
         LK.append(look_load())
         return 1
-    return 0
-
-
-
-def draw(x, y):
-    fill_round(x + 24, y + 8, 48, 48, 0x1C1A32, 10)
-    fill_round(x + 28, y + 12, 40, 40, 0xE8D8A0, 8)
-    fill_round(x + 32, y + 16, 32, 32, 0x1C1A32, 6)
-    text_big(x + 40, y + 16, "B", 0xE8D8A0, 2)
-    text(x + 28 + 1, y + 59, "Bible", 0x000000)
-    text(x + 28, y + 58, "Bible", 0xFFFFFF)
-
-
-def open(sw, sh):
-    wx = (sw - 480) // 2
-    wy = (sh - 34 - 220) // 2
-    window(wx, wy, 480, 220, "Bible")
-    fill(wx + 12, wy + 40, 456, 168, _c("ground"))
-    text_big(wx + 24, wy + 48, "Bible", 0xE8D8A0, 2)
-    text(wx + 24, wy + 92, "Holy Bible - an ASMO program, just to be there.", _c("text"))
-    text(wx + 24, wy + 114, "Who does not want it hides it.", _c("text_dim"))
-    text(wx + 24, wy + 148, "Planned (T38 of the list): the program is not written yet.", _c("warn"))
-    text(wx + 24, wy + 180, "ESC closes", _c("text_dim"))
-    prev = 0
-    while True:
-        e = poll()
-        if e == 1:
-            if key() == 27:
-                break
-        elif e == 2:
-            mx = mouse_x()
-            my = mouse_y()
-            cursor_show(mx, my)
-            b = mouse_buttons()
-            if b == 1 and prev == 0:
-                if mx >= wx + 454 and mx < wx + 472 and my >= wy + 6 and my < wy + 24:
-                    break
-            prev = b
-    cursor_hide()
     return 0
