@@ -2292,13 +2292,18 @@ suit_wear_end:
 
         align 8, db 0
 wardrobe:
-        dq wear_chips, wear_rays, 0
+        dq wear_chips, wear_rays, wear_light, 0
 wear_chips:
         dq suit_name_chips, 0x96000, 0x8000
         db 0, 0, 0, 0, 0, 0, 0, 0
 wear_rays:
         dq suit_name_rays, 0x96000, 0x8000
         db 0, 0, 0, 0, 0, 0, 0, 0
+wear_light:                             ; v3.2.04: Photon's seventh switch
+        dq suit_name_light, 0x96000, 0x8000
+        db 0, 0, 0, 0, 0, 0, 0, 0
+suit_name_light:
+        db 'k_light', 0
 
 ; ---- v3.1.08: `vatman` - the driver of circuits in memory, tried on this machine (T93, T96) --------
 ; The word itself is in the suit k_words (entry 2); here the suit is put on.
@@ -3610,11 +3615,71 @@ photon_bar_half:
         mov esi,0x4
         mov ecx,0xffffff
         mov r8d,0x202020
+        call api_text
+        test byte [rel d_742cc],0x40    ; v3.2.04: the seventh switch - its numbers are the suit's
+        jz short photon_bar_lit_off
+        cmp byte [rel photon_lit_worn],0x0
+        je short photon_bar_lit_off
+        jmp qword near [abs 0x96028]
+photon_bar_lit_off:
+        lea rdx,[rel photon_says_lit_off]
+        mov edi,928
+        mov esi,0x4
+        mov ecx,0xffffff
+        mov r8d,0x202020
         jmp near api_text
 photon_says_half_on:
         db '6 half on ', 0
 photon_says_half_off:
         db '6 half off', 0
+
+; ---- v3.2.04: Photon, the seventh switch: 7 "lit" - light on the photon, by companies, with a meter ------------
+; The owner (14 October 2026): "the best of your tests go into the Photon demo engine". Measured first on a
+; Python Photon (docs/ENGINE_LAB.md). The work is in the suit k_light (kernel/suits/Light.kasm); here only the
+; gates: the key, the frame, the colour of a spot. Bit 0x40 of Photon's switches.
+photon_keys_more:                       ; edx = the key; stands for: lea rcx,[rel d_743f0] / L_73dda
+        cmp edx,'7'
+        jne short photon_keys_table
+        xor byte [rel d_742cc],0x40
+        mov byte [rel photon_lit_all],0x1
+        jmp near L_73dba
+photon_keys_table:
+        lea rcx,[rel d_743f0]
+        jmp near L_73dda
+
+photon_frame_lit:                       ; stands for: call photon_view_set
+        call photon_view_set
+        test byte [rel d_742cc],0x40
+        jz short photon_frame_lit_end
+        lea rdi,[rel wear_light]
+        call suit_wear
+        mov [rel photon_lit_worn],al
+        test eax,eax
+        jz short photon_frame_lit_no
+        jmp qword near [abs 0x96020]
+photon_frame_lit_no:
+        and byte [rel d_742cc],0xbf     ; no suit: the switch goes off
+photon_frame_lit_end:
+        retq
+
+photon_lit_spot:                        ; stands for: mov rax,[rel d_741f8] / photon_lit_from
+        test byte [rel d_742cc],0x40
+        jz short photon_lit_spot_plain
+        call qword near [abs 0x96030]
+        jmp near photon_lit_back
+photon_lit_spot_plain:
+        mov rax,[rel d_741f8]
+        jmp near photon_lit_from
+
+photon_says_lit_off:
+        db '7 lit off ', 0
+photon_lit_all:
+        db 0
+photon_lit_worn:
+        db 0
+        align 8, db 0
+photon_lit_mem:
+        dq 0
 
 ; ---- v3.1.91: the look of the system, for everything that draws -------------------------------
 ; The owner: "I want ALL programs that do not run on the whole screen to use the theme ... every one of

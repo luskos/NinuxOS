@@ -1,0 +1,579 @@
+; Light.kasm - the kernel suit k_light: Photon's switch 7, "lit" (v3.2.04; the owner, 14 October 2026: "the best
+; of your tests go into the Photon demo engine"). Measured first on a Python Photon: docs/ENGINE_LAB.md.
+;
+; What it adds to the owner's engine, nothing of his taken away:
+;   - light on the photon: every point of the bodies (and of the floor when the floor is points) gets the light of
+;     32 coloured emitters by its own normal - Photon's points have normals, its light used them only for the
+;     eye ("headlight"). The light is KEPT ON THE POINT (a photon map), not on the screen: the camera may move.
+;   - in companies: a quarter of the points is worked out a frame (point number & 3 = frame & 3), on all cores;
+;     a point never worked out is worked out at once.
+;   - the meter: one point in 64 (another one each frame) is worked out truly and compared with what it keeps;
+;     below 40 dB the frame becomes a True Frame - every point worked out now.
+; The colour of a spot is then: the point's colour x (its light + half the eye's light), the wave light of PPCI and
+; MORT still over it per dot, as before.
+; It stands in the wardrobe at 0x96000 with k_chips and k_rays: it keeps nothing it cannot make again (the
+; memory of the lights is the kernel's: photon_lit_mem).
+;       0x96020  entry_00   a frame: the emitters moved, the meter, the companies
+;       0x96028  entry_01   the bar: '7 lit NNdB'
+;       0x96030  entry_02   a spot's colour (called by the worker that puts points into tiles, on every core)
+
+%include "../Kernel.sym.inc"
+
+
+org 0x96000
+
+suit_start:
+db 'KASM'
+dd 0
+dq 0x96000
+db 'k_light', 0
+dq 0
+dq entry_00
+dq entry_01
+dq entry_02
+[bits 64]
+
+POINT_BYTES equ 8                       ; per point: light r, g, b (256 = 1.0), worked out (1)
+
+; ---------------------------------------------------------------------------------------------------- a frame
+entry_00:
+        push rbx
+        push rbp
+        push r12
+        push r13
+        push r14
+        push r15
+        sub rsp,0x8
+        mov rax,[rel photon_lit_mem]
+        test rax,rax
+        jnz short lit_have
+        mov rdi,[rel d_741a8]           ; every point Photon may have
+        shl rdi,0x3
+        call api_memory
+        test rax,rax
+        jz near lit_out
+        mov [rel photon_lit_mem],rax
+        mov rdi,rax
+        mov rcx,[rel d_741a8]
+        xor eax,eax
+        cld
+        rep stosq
+        mov byte [rel photon_lit_all],0x1
+lit_have:
+        movss xmm0,dword [rel lit_R]
+        xorps xmm1,xmm1
+        comiss xmm0,xmm1
+        ja short lit_centred
+        call lit_centre                 ; (again after the suit was worn anew)
+        mov byte [rel photon_lit_all],0x1
+lit_centred:
+        inc qword [rel lit_frame]
+        xor eax,eax                     ; which points this frame: the floor's 250 000 only when the floor is points
+        test byte [rel d_742cc],0x10
+        jz short lit_from
+        mov rax,[rel d_74180]
+lit_from:
+        mov [rel lit_start],rax
+        mov rcx,[rel d_74178]
+        mov [rel lit_end],rcx
+        cmp rax,rcx
+        jae near lit_out
+        call lit_emitters
+        call lit_meter
+        mov rax,[rel lit_end]
+        sub rax,[rel lit_start]
+        add rax,0x3f
+        shr rax,0x6
+        mov [rel lit_chunk],rax
+        lea rdi,[rel lit_worker]
+        mov esi,0x40
+        call photon_frame
+        cmp byte [rel photon_lit_all],0x0
+        je short lit_out
+        mov byte [rel photon_lit_all],0x0
+        inc qword [rel lit_true_frames]
+lit_out:
+        add rsp,0x8
+        pop r15
+        pop r14
+        pop r13
+        pop r12
+        pop rbp
+        pop rbx
+        retq
+
+; where a point is: rbx = its number -> xmm0..2 its place (with its body's offset), xmm3..5 its normal
+lit_point:
+        mov rax,[rel d_74210]
+        movzx eax,byte [rax+rbx]
+        shl eax,0x4
+        lea rsi,[rel d_73fc0]
+        add rsi,rax
+        mov rax,[rel d_741c8]
+        movss xmm0,dword [rax+rbx*4]
+        addss xmm0,dword [rsi]
+        mov rax,[rel d_741d0]
+        movss xmm1,dword [rax+rbx*4]
+        addss xmm1,dword [rsi+0x4]
+        mov rax,[rel d_741d8]
+        movss xmm2,dword [rax+rbx*4]
+        addss xmm2,dword [rsi+0x8]
+        mov rax,[rel d_741e0]
+        movss xmm3,dword [rax+rbx*4]
+        mov rax,[rel d_741e8]
+        movss xmm4,dword [rax+rbx*4]
+        mov rax,[rel d_741f0]
+        movss xmm5,dword [rax+rbx*4]
+        retq
+
+; the light of the 32 emitters at a place with a normal (xmm0..5) -> eax, ecx, edx: r, g, b (256 = 1.0, at most 2048)
+lit_light:
+        movss xmm8,dword [rel lit_ambient]
+        movss xmm9,xmm8
+        movss xmm10,xmm8
+        xor ecx,ecx
+lit_light_one:
+        lea rax,[rel em_x]
+        movss xmm6,dword [rax+rcx*4]
+        subss xmm6,xmm0
+        lea rax,[rel em_y]
+        movss xmm7,dword [rax+rcx*4]
+        subss xmm7,xmm1
+        lea rax,[rel em_z]
+        movss xmm11,dword [rax+rcx*4]
+        subss xmm11,xmm2
+        movss xmm12,xmm6                ; normal . (emitter - place)
+        mulss xmm12,xmm3
+        movss xmm13,xmm7
+        mulss xmm13,xmm4
+        addss xmm12,xmm13
+        movss xmm13,xmm11
+        mulss xmm13,xmm5
+        addss xmm12,xmm13
+        xorps xmm13,xmm13
+        comiss xmm12,xmm13
+        jbe short lit_light_next
+        mulss xmm6,xmm6
+        mulss xmm7,xmm7
+        mulss xmm11,xmm11
+        addss xmm6,xmm7
+        addss xmm6,xmm11                ; d2
+        sqrtss xmm7,xmm6
+        divss xmm12,xmm7                ; the cosine
+        mulss xmm12,dword [rel lit_strength]
+        addss xmm6,dword [rel lit_near]
+        divss xmm12,xmm6
+        lea rax,[rel em_r]
+        movss xmm13,dword [rax+rcx*4]
+        mulss xmm13,xmm12
+        addss xmm8,xmm13
+        lea rax,[rel em_g]
+        movss xmm13,dword [rax+rcx*4]
+        mulss xmm13,xmm12
+        addss xmm9,xmm13
+        lea rax,[rel em_b]
+        movss xmm13,dword [rax+rcx*4]
+        mulss xmm13,xmm12
+        addss xmm10,xmm13
+lit_light_next:
+        inc ecx
+        cmp ecx,0x20
+        jb near lit_light_one
+        movss xmm13,dword [rel lit_256]
+        movss xmm14,dword [rel lit_2048]
+        mulss xmm8,xmm13
+        minss xmm8,xmm14
+        mulss xmm9,xmm13
+        minss xmm9,xmm14
+        mulss xmm10,xmm13
+        minss xmm10,xmm14
+        cvttss2si eax,xmm8
+        cvttss2si ecx,xmm9
+        cvttss2si edx,xmm10
+        retq
+
+; where the bodies are and how big: their centre and the farthest of their points (once)
+lit_centre:
+        push rbx
+        push r12
+        xorps xmm8,xmm8
+        xorps xmm9,xmm9
+        xorps xmm10,xmm10
+        mov rbx,[rel d_74180]
+        mov r12,[rel d_74178]
+        cmp rbx,r12
+        jb short lit_centre_bodies
+        xor ebx,ebx                     ; no bodies: the whole floor
+lit_centre_bodies:
+        mov rax,r12
+        sub rax,rbx
+        cvtsi2ss xmm11,rax
+        push rbx
+lit_centre_sum:
+        cmp rbx,r12
+        jae short lit_centre_mean
+        call lit_point
+        addss xmm8,xmm0
+        addss xmm9,xmm1
+        addss xmm10,xmm2
+        inc rbx
+        jmp short lit_centre_sum
+lit_centre_mean:
+        pop rbx
+        divss xmm8,xmm11
+        divss xmm9,xmm11
+        divss xmm10,xmm11
+        movss dword [rel lit_cx],xmm8
+        movss dword [rel lit_cy],xmm9
+        movss dword [rel lit_cz],xmm10
+        xorps xmm12,xmm12               ; the farthest
+lit_centre_far:
+        cmp rbx,r12
+        jae short lit_centre_done
+        call lit_point
+        subss xmm0,xmm8
+        subss xmm1,xmm9
+        subss xmm2,xmm10
+        mulss xmm0,xmm0
+        mulss xmm1,xmm1
+        mulss xmm2,xmm2
+        addss xmm0,xmm1
+        addss xmm0,xmm2
+        maxss xmm12,xmm0
+        inc rbx
+        jmp short lit_centre_far
+lit_centre_done:
+        sqrtss xmm12,xmm12
+        maxss xmm12,dword [rel lit_one]
+        mulss xmm12,dword [rel lit_orbit] ; the emitters go round a little outside the bodies
+        movss dword [rel lit_R],xmm12
+        mulss xmm12,xmm12
+        movss xmm0,xmm12
+        mulss xmm0,dword [rel lit_s_unit]
+        movss dword [rel lit_strength],xmm0
+        mulss xmm12,dword [rel lit_near_unit]
+        movss dword [rel lit_near],xmm12
+        pop r12
+        pop rbx
+        retq
+
+; the 32 emitters where they are now: a turn in 64 seconds, half one way, half the other
+lit_emitters:
+        sub rsp,0x28
+        mov rax,[rel clock_ticks]
+        mov [rsp+0x10],rax
+        fild qword [rsp+0x10]
+        fmul dword [rel lit_turn]       ; the angle of now
+        fstp dword [rsp+0xc]
+        xor ecx,ecx
+lit_emitters_one:
+        lea rax,[rel em_sense]
+        movss xmm0,dword [rax+rcx*4]
+        mulss xmm0,dword [rsp+0xc]
+        lea rax,[rel em_base]
+        addss xmm0,dword [rax+rcx*4]
+        movss dword [rsp+0x8],xmm0
+        fld dword [rsp+0x8]
+        fsincos                         ; st0 = cos, st1 = sin
+        fstp dword [rsp+0x4]
+        fstp dword [rsp]
+        lea rax,[rel em_rad]
+        movss xmm1,dword [rax+rcx*4]
+        mulss xmm1,dword [rel lit_R]
+        movss xmm2,dword [rsp+0x4]
+        mulss xmm2,xmm1
+        addss xmm2,dword [rel lit_cx]
+        lea rax,[rel em_x]
+        movss dword [rax+rcx*4],xmm2
+        movss xmm2,dword [rsp]
+        mulss xmm2,xmm1
+        addss xmm2,dword [rel lit_cz]
+        lea rax,[rel em_z]
+        movss dword [rax+rcx*4],xmm2
+        lea rax,[rel em_hgt]
+        movss xmm2,dword [rax+rcx*4]
+        mulss xmm2,dword [rel lit_R]
+        addss xmm2,dword [rel lit_cy]
+        lea rax,[rel em_y]
+        movss dword [rax+rcx*4],xmm2
+        inc ecx
+        cmp ecx,0x20
+        jb near lit_emitters_one
+        add rsp,0x28
+        retq
+
+; the meter: one point in 64 worked out truly and compared with what it keeps, in 8-bit levels
+lit_meter:
+        push rbx
+        push r12
+        push r13
+        push r14
+        sub rsp,0x18
+        cmp byte [rel photon_lit_all],0x0
+        jne near lit_meter_end
+        xor r12d,r12d                   ; the sum of squares
+        xor r13d,r13d                   ; how many levels
+        mov rbx,[rel lit_frame]
+        and ebx,0x3f
+        add rbx,[rel lit_start]
+lit_meter_one:
+        cmp rbx,[rel lit_end]
+        jae short lit_meter_sum
+        mov r14,[rel photon_lit_mem]
+        lea r14,[r14+rbx*8]
+        cmp word [r14+0x6],0x0
+        je short lit_meter_next
+        call lit_point
+        call lit_light
+        movzx r8d,word [r14]
+        call lit_meter_level
+        mov eax,ecx
+        movzx r8d,word [r14+0x2]
+        call lit_meter_level
+        mov eax,edx
+        movzx r8d,word [r14+0x4]
+        call lit_meter_level
+lit_meter_next:
+        add rbx,0x40
+        jmp short lit_meter_one
+lit_meter_sum:
+        mov dword [rel lit_db],99
+        test r12,r12
+        jz short lit_meter_end
+        cvtsi2ss xmm0,r12               ; the mean square
+        cvtsi2ss xmm1,r13
+        divss xmm0,xmm1
+        movss xmm1,dword [rel lit_65025]
+        divss xmm1,xmm0
+        movss dword [rsp],xmm1
+        fldlg2
+        fld dword [rsp]
+        fyl2x                           ; log10
+        fmul dword [rel lit_ten]
+        fistp dword [rsp+0x4]
+        mov eax,[rsp+0x4]
+        cmp eax,99
+        jle short lit_meter_99
+        mov eax,99
+lit_meter_99:
+        test eax,eax
+        jns short lit_meter_0
+        xor eax,eax
+lit_meter_0:
+        mov [rel lit_db],eax
+        cmp eax,40
+        jae short lit_meter_end
+        mov byte [rel photon_lit_all],0x1  ; below 40 dB: a True Frame
+lit_meter_end:
+        add rsp,0x18
+        pop r14
+        pop r13
+        pop r12
+        pop rbx
+        retq
+lit_meter_level:                        ; eax = true, r8d = kept (256 = 1.0) -> r12 += (difference in 8 bits)^2
+        shr eax,1
+        cmp eax,0xff
+        jbe short lit_meter_a
+        mov eax,0xff
+lit_meter_a:
+        shr r8d,1
+        cmp r8d,0xff
+        jbe short lit_meter_b
+        mov r8d,0xff
+lit_meter_b:
+        sub eax,r8d
+        imul eax,eax
+        add r12,rax
+        inc r13
+        retq
+
+; the companies, on every core: rdi = which 64th of the points
+lit_worker:
+        push rbx
+        push r12
+        push r13
+        push r14
+        mov rbx,rdi
+        imul rbx,[rel lit_chunk]
+        add rbx,[rel lit_start]
+        mov r12,rbx
+        add r12,[rel lit_chunk]
+        cmp r12,[rel lit_end]
+        jbe short lit_worker_end_ok
+        mov r12,[rel lit_end]
+lit_worker_end_ok:
+        mov r13,[rel lit_frame]
+        and r13d,0x3
+lit_worker_one:
+        cmp rbx,r12
+        jae short lit_worker_done
+        mov r14,[rel photon_lit_mem]
+        lea r14,[r14+rbx*8]
+        cmp byte [rel photon_lit_all],0x0
+        jne short lit_worker_do
+        cmp word [r14+0x6],0x0
+        je short lit_worker_do
+        mov eax,ebx
+        and eax,0x3
+        cmp eax,r13d
+        jne short lit_worker_next
+lit_worker_do:
+        call lit_point
+        call lit_light
+        mov [r14],ax
+        mov [r14+0x2],cx
+        mov [r14+0x4],dx
+        mov word [r14+0x6],0x1
+lit_worker_next:
+        inc rbx
+        jmp short lit_worker_one
+lit_worker_done:
+        pop r14
+        pop r13
+        pop r12
+        pop rbx
+        retq
+
+; ---------------------------------------------------------------------------------------------------- the bar
+entry_01:                               ; '7 lit NNdB' at 928, 4
+        mov eax,[rel lit_db]
+        xor edx,edx
+        mov ecx,10
+        div ecx
+        add al,'0'
+        add dl,'0'
+        mov [rel lit_says_db],al
+        mov [rel lit_says_db+1],dl
+        mov edi,928
+        mov esi,0x4
+        lea rdx,[rel lit_says]
+        mov ecx,0xffffff
+        mov r8d,0x202020
+        jmp near api_text
+
+; ---------------------------------------------------------------------------------------------------- a spot's colour
+; Called on every core by the worker that puts Photon's points into tiles, in the place where it wrote the spot's
+; colour as the point's colour x the eye's light: rbx = the point, r9d = the eye's light (256 = 1.0),
+; rdi = the spot. Writes [rdi+8], [rdi+0xa], [rdi+0xc]. Keeps rbx, rdi, r8, r10, r11.
+entry_02:
+        mov rsi,[rel photon_lit_mem]
+        test rsi,rsi
+        jz short lit_spot_plain
+        lea rsi,[rsi+rbx*8]
+        cmp word [rsi+0x6],0x0
+        je short lit_spot_plain
+        mov edx,r9d
+        shr edx,1                       ; half the eye's light, so that the bodies keep their form
+        mov rax,[rel d_741f8]
+        movzx eax,word [rax+rbx*2]
+        movzx ecx,word [rsi]
+        call lit_spot_level
+        mov [rdi+0x8],ax
+        mov rax,[rel d_74200]
+        movzx eax,word [rax+rbx*2]
+        movzx ecx,word [rsi+0x2]
+        call lit_spot_level
+        mov [rdi+0xa],ax
+        mov rax,[rel d_74208]
+        movzx eax,word [rax+rbx*2]
+        movzx ecx,word [rsi+0x4]
+        call lit_spot_level
+        mov [rdi+0xc],ax
+        retq
+lit_spot_level:                         ; eax = colour, ecx = light, edx = half the eye's -> eax
+        add ecx,edx
+        imul eax,ecx
+        shr eax,0x8
+        cmp eax,0xffff
+        jbe short lit_spot_level_ok
+        mov eax,0xffff
+lit_spot_level_ok:
+        retq
+lit_spot_plain:                         ; nothing kept yet: as Photon does it
+        mov rax,[rel d_741f8]
+        movzx eax,word [rax+rbx*2]
+        imul eax,r9d
+        shr eax,0x8
+        mov [rdi+0x8],ax
+        mov rax,[rel d_74200]
+        movzx eax,word [rax+rbx*2]
+        imul eax,r9d
+        shr eax,0x8
+        mov [rdi+0xa],ax
+        mov rax,[rel d_74208]
+        movzx eax,word [rax+rbx*2]
+        imul eax,r9d
+        shr eax,0x8
+        mov [rdi+0xc],ax
+        retq
+
+; ---------------------------------------------------------------------------------------------------- numbers
+        align 8, db 0
+lit_frame:        dq 0
+lit_true_frames:  dq 0
+lit_start:        dq 0
+lit_end:          dq 0
+lit_chunk:        dq 0
+lit_db:           dd 99
+lit_R:            dd 0.0
+lit_cx:           dd 0.0
+lit_cy:           dd 0.0
+lit_cz:           dd 0.0
+lit_strength:     dd 0.0
+lit_near:         dd 0.0
+lit_ambient:      dd 0.08
+lit_s_unit:       dd 0.32             ; the strength, for a scene of size 1
+lit_near_unit:    dd 0.3
+lit_orbit:        dd 1.25
+lit_one:          dd 1.0
+lit_256:          dd 256.0
+lit_2048:         dd 2048.0
+lit_65025:        dd 65025.0
+lit_ten:          dd 10.0
+lit_turn:         dd 0.00098174770    ; 2 pi / 6400: a turn in 6400 ticks (64 seconds)
+lit_says:         db '7 lit '
+lit_says_db:      db '99dB', 0
+
+; the 32 emitters (made by a script from the lab's: hue by number, radius and height varied)
+        align 4, db 0
+em_base:
+        dd 0.000000, 0.196350, 0.392699, 0.589049, 0.785398, 0.981748, 1.178097, 1.374447
+        dd 1.570796, 1.767146, 1.963495, 2.159845, 2.356194, 2.552544, 2.748894, 2.945243
+        dd 3.141593, 3.337942, 3.534292, 3.730641, 3.926991, 4.123340, 4.319690, 4.516039
+        dd 4.712389, 4.908739, 5.105088, 5.301438, 5.497787, 5.694137, 5.890486, 6.086836
+em_sense:
+        dd 1.000000, -1.000000, 1.000000, -1.000000, 1.000000, -1.000000, 1.000000, -1.000000
+        dd 1.000000, -1.000000, 1.000000, -1.000000, 1.000000, -1.000000, 1.000000, -1.000000
+        dd 1.000000, -1.000000, 1.000000, -1.000000, 1.000000, -1.000000, 1.000000, -1.000000
+        dd 1.000000, -1.000000, 1.000000, -1.000000, 1.000000, -1.000000, 1.000000, -1.000000
+em_rad:
+        dd 1.000000, 1.198333, 0.948892, 0.814837, 1.098823, 1.159697, 0.860025, 0.876373
+        dd 1.171832, 1.079348, 0.807721, 0.970200, 1.199959, 0.978273, 0.805640, 1.071812
+        dd 1.175855, 0.882873, 0.854328, 1.154666, 1.105817, 0.818067, 0.941066, 1.197120
+        dd 1.008139, 0.800783, 1.043197, 1.188086, 0.908335, 0.835535, 1.134046, 1.129923
+em_hgt:
+        dd 0.250000, 0.550000, 0.850000, 1.150000, 0.250000, 0.550000, 0.850000, 1.150000
+        dd 0.250000, 0.550000, 0.850000, 1.150000, 0.250000, 0.550000, 0.850000, 1.150000
+        dd 0.250000, 0.550000, 0.850000, 1.150000, 0.250000, 0.550000, 0.850000, 1.150000
+        dd 0.250000, 0.550000, 0.850000, 1.150000, 0.250000, 0.550000, 0.850000, 1.150000
+em_r:
+        dd 1.000000, 1.000000, 1.000000, 1.000000, 1.000000, 1.000000, 0.875000, 0.687500
+        dd 0.500000, 0.312500, 0.125000, 0.000000, 0.000000, 0.000000, 0.000000, 0.000000
+        dd 0.000000, 0.000000, 0.000000, 0.000000, 0.000000, 0.000000, 0.125000, 0.312500
+        dd 0.500000, 0.687500, 0.875000, 1.000000, 1.000000, 1.000000, 1.000000, 1.000000
+em_g:
+        dd 0.000000, 0.187500, 0.375000, 0.562500, 0.750000, 0.937500, 1.000000, 1.000000
+        dd 1.000000, 1.000000, 1.000000, 1.000000, 1.000000, 1.000000, 1.000000, 1.000000
+        dd 1.000000, 0.812500, 0.625000, 0.437500, 0.250000, 0.062500, 0.000000, 0.000000
+        dd 0.000000, 0.000000, 0.000000, 0.000000, 0.000000, 0.000000, 0.000000, 0.000000
+em_b:
+        dd 0.000000, 0.000000, 0.000000, 0.000000, 0.000000, 0.000000, 0.000000, 0.000000
+        dd 0.000000, 0.000000, 0.000000, 0.062500, 0.250000, 0.437500, 0.625000, 0.812500
+        dd 1.000000, 1.000000, 1.000000, 1.000000, 1.000000, 1.000000, 1.000000, 1.000000
+        dd 1.000000, 1.000000, 1.000000, 0.937500, 0.750000, 0.562500, 0.375000, 0.187500
+
+        align 4, db 0
+em_x:   times 32 dd 0.0
+em_y:   times 32 dd 0.0
+em_z:   times 32 dd 0.0

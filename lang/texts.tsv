@@ -1420,6 +1420,7 @@ d6d62644	kernel/New.kasm	1	yes	 KB of the 16384 KB of the pool. backup get N bri
 2f5586f3	kernel/New.kasm	1	yes	(For this session. In maintenance mode - 'maint' - it is kept.)\n
 c7465f2b	kernel/New.kasm	1	yes	6 half off
 0a627ffd	kernel/New.kasm	1	yes	6 half on 
+d9df6d4d	kernel/New.kasm	1	yes	7 lit off 
 a599d9f0	kernel/New.kasm	1	yes	Brought back as it was saved: 
 4a9768fa	kernel/New.kasm	1	yes	FREE
 97dea652	kernel/New.kasm	1	yes	NXFREE
@@ -1551,7 +1552,7 @@ cb3b2a2a	kernel/suits/Chips.kasm	1	yes	, the mark:
 03c368bb	kernel/suits/Chips.kasm	1	yes	>the ninth generation (Coffee Lake) - the one kernels in PyTon are to be written for first\n
 1bbbbae0	kernel/suits/Chips.kasm	1	yes	A graphics chip, 
 80fb5a63	kernel/suits/Chips.kasm	1	yes	Fthe twelfth generation (Alder Lake): other instructions than the ninth\n
-3185c2ef	kernel/suits/Chips.kasm	7	yes	KASM
+3185c2ef	kernel/suits/Chips.kasm	8	yes	KASM
 dff106ec	kernel/suits/Chips.kasm	1	yes	The chip's outputs that draw (bit 31): the first (0x70008): 
 d1a227cd	kernel/suits/Chips.kasm	1	yes	The units of the chip wrote this
 73865805	kernel/suits/Chips.kasm	1	yes	Ythe ninth generation (Kaby Lake) - the one kernels in PyTon are to be written for first\n
@@ -1563,6 +1564,7 @@ b99fc9aa	kernel/suits/Chips.kasm	1	yes	chips picture: a picture was not finished
 e8b4d293	kernel/suits/Chips.kasm	1	yes	Љthe eleventh generation (Ice Lake)\n
 68f816b6	kernel/suits/Chips.kasm	1	yes	љthe twelfth generation (Tiger Lake): other instructions than the ninth\n
 bc951d6e	kernel/suits/Chips.kasm	1	yes	›the ninth generation (Comet Lake) - the one kernels in PyTon are to be written for first\n
+f200fa98	kernel/suits/Light.kasm	1	yes	7 lit 99dB
 64c939c6	kernel/suits/Network.kasm	1	yes	  Meta Net key 
 0e962537	kernel/suits/Network.kasm	1	yes	  answer in 
 713d918e	kernel/suits/Network.kasm	1	yes	  frames in 

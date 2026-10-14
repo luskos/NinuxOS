@@ -1,14 +1,15 @@
-# The assembler of NinuxOS against NASM (version 3.2.03)
+# The assembler of NinuxOS against NASM (version 3.2.04)
 
 Made by `python test/asm/run_asm.py`: every source assembled by pyton/asm.py and by NASM, the images compared
 byte for byte.
 
-**83 sources the same as NASM's, 0 different or refused, 2 NASM does not take either.** pyton/asm.py took 44.3 s for all of them, NASM 45.1 s.
+**84 sources the same as NASM's, 0 different or refused, 2 NASM does not take either.** pyton/asm.py took 30.0 s for all of them, NASM 33.2 s.
 
 - the boot sector, `boot/Boot.kasm`: the same 512 bytes
-- the kernel, `kernel/Kernel.kasm`: the same 245288 bytes
+- the kernel, `kernel/Kernel.kasm`: the same 245544 bytes
 - the kernel, plain, `kernel/Kernel.kasm`: NASM refuses it too (C:\Users\Vatlot\Desktop\Claude\Ninux\NinuxOS_v3\kernel/Kernel.kasm:1516: error: symbol `look_fill' not defined) - not compared
 - a suit, `kernel/suits/Chips.kasm`: the same 20084 bytes
+- a suit, `kernel/suits/Light.kasm`: the same 3344 bytes
 - a suit, `kernel/suits/Network.kasm`: the same 24544 bytes
 - a suit, `kernel/suits/Puffer.kasm`: the same 2733 bytes
 - a suit, `kernel/suits/Rays.kasm`: the same 24427 bytes

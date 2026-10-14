@@ -48343,7 +48343,7 @@ L_72b69:
         cmp byte [rel d_74140],0x0
         jz near L_72c5e
         mov ebx,edi
-        call photon_view_set
+        call photon_frame_lit           ; v3.2.04: stood here - call photon_view_set (it is called there first)
         call photon_camera_axes
         mov eax,ebx
         xor edx,edx
@@ -48610,7 +48610,9 @@ L_72fd1:
         mov [rdi],r8w
         mov [rdi+0x2],r11w
         movss dword [rdi+0x4],xmm3
-        mov rax,[rel d_741f8]
+        jmp near photon_lit_spot        ; v3.2.04: stood here - mov rax,[rel d_741f8]
+        db 0x90, 0x90
+photon_lit_from:
         movzx eax,word [rax+rbx*2]
         imul eax,r9d
         shr eax,byte 0x8
@@ -48625,6 +48627,7 @@ L_72fd1:
         imul eax,r9d
         shr eax,byte 0x8
         mov [rdi+0xc],ax
+photon_lit_back:
         mov [rdi+0xe],r10b
         mov byte [rdi+0xf],0x0
         mov r9d,r11d
@@ -49707,7 +49710,8 @@ L_73dba:
         jz near L_73e4b
         cmp edx,0x1b
         jz short L_73e4b
-        lea rcx,[rel d_743f0]
+        jmp near photon_keys_more       ; v3.2.04: keys 7 (and on) first (stood here: lea rcx,[rel d_743f0])
+        db 0x90, 0x90
 
 L_73dda:
         movzx eax,byte [rcx]

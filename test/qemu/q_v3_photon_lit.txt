@@ -1,0 +1,30 @@
+# q_v3_photon_lit.txt - v3.2.04: Photon's seventh switch, 7 "lit": light on the photon by companies, with a meter
+qemu -smp 4 -m 2G -cpu max
+waitlog [chain] the system started 90
+wait 6
+esc
+wait 3
+type sgpu photon
+wait 10
+snap pl_01_as_it_was
+key 7
+wait 10
+snap pl_02_lit_on
+wait 8
+snap pl_03_lit_later
+key a
+key a
+key a
+key w
+wait 6
+snap pl_04_lit_camera_moved
+key 5
+wait 8
+snap pl_05_lit_floor_points
+key 5
+key 7
+wait 6
+snap pl_06_lit_off_again
+key q
+wait 3
+snap pl_07_ended

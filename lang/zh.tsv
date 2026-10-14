@@ -1420,6 +1420,7 @@ d6d62644	 KB of the 16384 KB of the pool. backup get N brings one back.\n
 2f5586f3	(For this session. In maintenance mode - 'maint' - it is kept.)\n	
 c7465f2b	6 half off	
 0a627ffd	6 half on 	
+d9df6d4d	7 lit off 	
 a599d9f0	Brought back as it was saved: 	
 4a9768fa	FREE	
 97dea652	NXFREE	
@@ -1563,6 +1564,7 @@ b99fc9aa	chips picture: a picture was not finished in a second. Pictures done be
 e8b4d293	Љthe eleventh generation (Ice Lake)\n	
 68f816b6	љthe twelfth generation (Tiger Lake): other instructions than the ninth\n	
 bc951d6e	›the ninth generation (Comet Lake) - the one kernels in PyTon are to be written for first\n	
+f200fa98	7 lit 99dB	
 64c939c6	  Meta Net key 	
 0e962537	  answer in 	
 713d918e	  frames in 	

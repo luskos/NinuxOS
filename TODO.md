@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.2.03 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.2.04 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -881,6 +881,31 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.2.04** **Photon's seventh switch, `7 lit`: the best of the lab (docs/ENGINE_LAB.md) in the owner's engine - light on the
+photon, worked out by companies, watched by a meter that calls a True Frame.** The owner (14 October 2026): "the best
+of your tests go into the Photon demo engine, and you go on with T122". *Found by reading the engine first*: Photon's
+light is not a 3D light but a wave pattern on the screen (MORT: 256 sources as complex waves summed per screen cell for
+32 phases; PPCI a 64 x 64 pattern) - and its points DO carry normals, used only for the eye ("headlight": a point
+turned from the eye is not drawn). So `7 lit` takes nothing away and adds what the lab showed to be worth it:
+- **light on the photon**: 32 coloured emitters (round the bodies, a turn in 64 seconds, half one way, half the other)
+  light every point by its normal; the light is KEPT ON THE POINT (8 bytes a point: r, g, b, done) - the camera may
+  move without anything worked out again; the spot's colour = the point's colour x (its light + half the eye's), the
+  wave light of PPCI/MORT still over every dot as before;
+- **companies**: a quarter of the points a frame (number & 3 = frame & 3), on all the cores (cores_do); a point never
+  worked out is worked out at once;
+- **the meter**: one point in 64 (another each frame) worked out truly and compared with what it keeps, in 8-bit
+  levels; below 40 dB a **True Frame** (every point now). The bar says `7 lit NNdB`.
+Where: the suit **k_light** (kernel/suits/Light.kasm, 3344 bytes) in the wardrobe's place 0x96000 beside k_chips and
+k_rays; in the kernel only gates of the same length: the key (`lea rcx,[rel d_743f0]` -> photon_keys_more), the frame
+(`call photon_view_set` -> photon_frame_lit, which wears the suit), a spot's colour (`mov rax,[rel d_741f8]` ->
+photon_lit_spot); the bar. *Seen in QEMU* (test/qemu/q_v3_photon_lit.txt, 4 cores): with the floor as a plane the
+bodies take the coloured light, the meter stands at 43 dB, 14 pictures a second against 18 without it (QEMU's floats
+are slow; the Y520 is to say); with the floor as points (key 5) the floor is lit too, 37 dB, so True Frames come
+often - 4 a second. With the emitters turning in 16 seconds the meter stood at 35 dB and every frame was a True Frame:
+the speed of the light against the companies is the setting that matters. **Not yet in Photon** (the lab says they are
+worth it; each wants a larger change of the engine, and the kernel has 216 bytes of room left - they go into k_light):
+supern3 at quarter size as the last layer, the in-between frame made backward, the T axis, the fish-eye buffer for
+turning in place, the live RGBATW texture, collisions in three projections. Then T122 goes on.
 - [ ] **v3.2.03** **T122, the step that was missing: a page hands what was typed to a socket of an object - found, working, and written by Interfacer itself.**
 *What stood open since v3.1.85*: in the trial of Base as a page (key P) the statement typed in the field did not
 reach the socket `base.ask`. *The cause* was neither the cabinet nor the kernel: **the PyTon of pages (the old one,
@@ -2869,7 +2894,11 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.03):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.04):
+      80. *Photon `7 lit` (v3.2.04)*: start Photon (`sgpu photon` or its icon), press **7**: the bodies take coloured light
+from the sides, the bar says `7 lit NNdB` - how many dB the kept light is from the truth (40 and above: no True Frame
+needed). Compare the pictures a second with 7 off and on; then **5** (the floor as points: it is lit too). Say what
+the bar shows and whether the light looks right.
       79. *A page and a socket (v3.2.03)*: Base, a table, key P: the page in NET; type `select * from people`, Enter, click Ask, click Show - the answer. In Interfacer: a Field, a Button whose "what it DOES" is `base.ask`; Save; Code - the script has `keep()` written.
       78. *`format` (v3.2.02)* - from the stick: `format` (which number is which disk), `maint`, `format N GO`, `install N ERASE`, switch off, start from that disk. It ERASES that disk.
       77. *The database's sums (v3.2.01)*: after a table was saved in Base, the start says `Database: N tables whole by their sums.` Tables of before say `of before v3.2.01` until they are saved again.

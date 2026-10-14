@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.2.04** (13 October 2026)
+  - Photon's seventh switch, `7 lit`: 32 coloured emitters light every point by its normal; the light is kept on the point, worked out a quarter of the points a frame on all cores, and a meter (one point in 64) calls a True Frame below 40 dB. In the suit k_light.
 - **v3.2.03** (13 October 2026)
   - T122: a page hands typed text to a socket of an object (the PyTon of pages takes no call inside a call - that was why it never arrived); Base's page round works; Interfacer wires a button to `object.socket` and writes `keep()` for the fields.
 - **v3.2.02** (13 October 2026)
