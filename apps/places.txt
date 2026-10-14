@@ -23,3 +23,5 @@ basepage   archive     # v3.2.06 (T122): the page of Base, opened by name (the d
 basetry    archive     # v3.2.07: a small program that asks Base, the engine, by both roads
 setup      archive     # v3.2.08: the page of the first start, opened by name - its place at the top to Pages
 notifier   archive     # v3.2.11: the notices as an object that serves (the drawer system is full)
+wordkit    archive     # v3.2.12 (T122 way 2): a library as an object of compiled code
+libtry     archive     # v3.2.12: a small program that loads Wordkit and calls it

@@ -149,6 +149,9 @@ How to use this paper:
     database: its page, its sockets, the engine for others by the relay and the cabinet).*
 9.2 `pyton/sql.py`, `tables.py`, `basedisk.py`, `based.py`, `basehere.py`, `parcels.py`, `parcelhere.py`,
     `packed.py`, `notices.py`: source compiled into each program. Against 6.3.
+    *v3.2.11-12: both ways out are there - an object that serves by the relay (pyton/serve.py; Notifier is the first)
+    and a library as an object of compiled code loaded into the program (py2asm `--library` or META "type":
+    "library"; `from libload import lib_load`; Wordkit, Libtry). The libraries above are not moved yet.*
 9.3 The tables of the database: text in the region of the disk, with no header, no META, no `parts:`. Against
     1.1, 3.2.
 9.4 The relay and the door to the database's place: assembly in the kernel itself. Against 7.2 (a suit at least).

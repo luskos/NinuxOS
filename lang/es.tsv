@@ -429,6 +429,13 @@ e30eff92	Alt
 fe06eb64	Tab	
 f055f18a	Layers	
 55f2ccd4	What is under shows through.	
+18c4c092	Libtry	
+9c093312	adder(5)(10) = 	
+52a6bc2b	count_words("a b a c b a"): a 	
+f8d58f83	no library object wordkit (or it could not be linked)	
+d9b6c082	shout("hello") = 	
+c7a2ac4c	total("1,2,x,40") = 	
+80ae742b	wordkit linked in 	
 f7c420a6	  (the port's state: 	
 102a6b06	), but has not taken the device yet -	
 9831f169	). `link say TEXT`, `link hear`.	
@@ -718,6 +725,7 @@ dd23b998	Vps
 848c2d62	Planned (T40 of the list): the program is not written yet.	
 d216db01	Wants a driver for cameras on USB first.	
 6f5d3190	Webcam	
+94255537	Wordkit	
 04b0c0cd	      in object '	
 1865b896	      in the kernel\n	
 65b08039	      memory window BAR	

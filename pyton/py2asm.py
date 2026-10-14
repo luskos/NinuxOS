@@ -8,6 +8,10 @@
 #        the same program written for YASM, FASM, MASM and GNU as (Intel and AT&T): pyton/asm2many.py
 #   python pyton/py2asm.py prog.py --target ninux --name NAME
 #        python pyton/asm.py -I pyton prog.asm -o NAME.asmo     -> an ASMO v4 object (see platform_ninux.inc)
+#   python pyton/py2asm.py lib.py --library [--target ninux --name NAME]
+#        a library as an object of compiled code (v3.2.12, T122 way 2; also when its META says "type": "library"):
+#        functions only; a program takes it with `from libload import lib_load` - lib_load("NAME") -> {name: function}
+#        (pyton/libload.inc). For Windows the libraries a program names are put into the .exe (there is no cabinet).
 #
 # The program is read with Python's own parser, so the syntax is exactly Python's. What is compiled:
 #   numbers (whole and fractions), texts, True False None, lists, tuples, dicts, sets
@@ -30,8 +34,10 @@
 import argparse
 import ast
 import os
+import re
 import struct
 import sys
+import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -216,6 +222,9 @@ class Compiler:
         self.loops = []
         self.tries = []
         self.meta = {}
+        self.libload = False                    # the program says: from libload import lib_load
+        self.lib_names = []                     # the libraries it names: lib_load("...")
+        self.source_dir = '.'
 
     # ------------------------------------------------------------ small things
     def emit(self, line):
@@ -649,6 +658,13 @@ class Compiler:
         name = f.id
         if self.find(name):
             self.call_function(node, self.find(name), node.args, node.keywords)
+        elif name == 'lib_load' and self.libload:
+            if node.keywords or len(node.args) != 1:
+                fail(node, 'lib_load() takes one value: the name of the library')
+            a = node.args[0]
+            if isinstance(a, ast.Constant) and isinstance(a.value, str) and a.value not in self.lib_names:
+                self.lib_names.append(a.value)
+            self.call_runtime('rt_lib_load', node.args)
         elif name in SYSTEM:
             self.call_system(node, name)
         elif name in INTRINSICS and self.fn.prelude:
@@ -1106,7 +1122,11 @@ class Compiler:
         main_body = self.add_source(source, filename, False)
         user = [n for n in self.funcs if n not in before]
         for st in main_body:                    # from formats import ...: a library written in PyTon (v3.1.03)
-            if isinstance(st, ast.ImportFrom):
+            if isinstance(st, ast.ImportFrom) and st.module == 'libload' and not st.level:
+                if [a.name for a in st.names] != ['lib_load'] or st.names[0].asname:
+                    fail(st, 'libload has one function: from libload import lib_load')
+                self.libload = True
+            elif isinstance(st, ast.ImportFrom):
                 if st.module not in LIBRARIES or st.level:
                     fail(st, 'import is not compiled yet (only: from %s import ...)' % ', '.join(LIBRARIES))
                 self.add_source(open(os.path.join(HERE, st.module + '.py'), encoding='utf-8').read(), st.module + '.py', False, True)
@@ -1150,6 +1170,8 @@ class Compiler:
             for i in range(0, len(raw), 16):
                 lines.append('        db ' + ', '.join(str(b) for b in raw[i:i + 16]))
             lines.append('        db 0')
+        if self.libload:
+            lines += self.lib_data()
         lines.append('RT_TEXT')
         return lines
 
@@ -1158,7 +1180,7 @@ class Compiler:
                 'bits 64', 'default rel']
         if self.target == 'win64':
             head += ['%include "platform_win64.inc"', '%include "runtime.inc"']
-            return '\n'.join(head + self.out + self.data() + ['PE_END']) + '\n'
+            return '\n'.join(head + self.out + self.lib_code() + self.data() + ['PE_END']) + '\n'
         return '\n'.join(head + self.ninux_object()) + '\n'
 
     def ninux_object(self):
@@ -1204,10 +1226,191 @@ class Compiler:
             if n:
                 o += ['        add rsp, %d' % (8 * n)]
             o += ['        jmp ninux_socket_leave']
-        o += ['', 'NINUX_PLATFORM_CODE', '%include "runtime.inc"'] + self.out + self.data()
+        o += ['', 'NINUX_PLATFORM_CODE', '%include "runtime.inc"'] + self.out + self.lib_code() + self.data()
         o += ['        times (8 - ($ - $$) % 8) % 8 db 0x90', '        dq obj_end - obj_start',
               "        db 'ASMO', 0, 0, 0, 0", 'obj_end:']
         return o
+
+    # ------------------------------------------------------------ libraries as objects of code (v3.2.12, T122 way 2)
+    def lib_symbols(self):
+        """the names of this program a library may name: every rt_... and sys_... of the runtime and the platform"""
+        files = ['runtime.inc', 'platform_%s.inc' % self.target] + (['ninux_system.inc'] if self.target == 'ninux' else [])
+        names = []
+        for name in files:
+            depth = 0
+            for line in open(os.path.join(HERE, name), encoding='utf-8'):
+                word = line.strip().split(' ')[0]
+                if word.startswith('%if'):
+                    depth += 1
+                elif word == '%endif':
+                    depth -= 1
+                m = re.match(r'((?:rt|sys|i|plat)_\w+):', line)
+                if m and depth == 0 and not m.group(1).startswith('rt_lib_') and m.group(1) not in names:
+                    names.append(m.group(1))
+        return names
+
+    def lib_code(self):
+        """what lib_load needs in the program: pyton/libload.inc and the address of every name (8 bytes each)"""
+        if not self.libload:
+            return []
+        o = ['', '%define PLAT_WIN64' if self.target == 'win64' else '', '%include "libload.inc"', 'rt_lib_syms:']
+        for n in self.lib_symbols():
+            o += ['        lea rax, [rel %s]' % n, '        ret']
+        return o
+
+    def lib_data(self):
+        o = ['rt_lib_names:']
+        for n in self.lib_symbols():
+            o.append('        db ' + ', '.join(str(b) for b in n.encode()) + ', 0')
+        o.append('        db 0')
+        if self.target != 'win64':
+            return o
+        o += ['        align 8', 'rt_lib_blobs:']             # Windows: every library named, put in here
+        for name in self.lib_names:
+            where = [os.path.join(self.source_dir, name + '.py'), os.path.join(HERE, name + '.py')]
+            where = [w for w in where if os.path.exists(w)]
+            if not where:
+                continue                                    # lib_load gives None, as the system does
+            lib = Compiler(self.target, self.encoding)
+            try:
+                blob = lib.library(open(where[0], encoding='utf-8-sig').read(), where[0])
+            except CompileError as e:
+                raise CompileError('the library %s: %s' % (name, e))
+            head = name.encode() + b'\0'
+            head += b'\0' * (-(8 + len(head)) % 8)
+            blob += b'\0' * (-len(blob) % 8)
+            entry = struct.pack('<II', 8 + len(head) + len(blob), 8 + len(head)) + head + blob
+            for i in range(0, len(entry), 32):
+                o.append('        db ' + ', '.join(str(b) for b in entry[i:i + 32]))
+        o.append('        dd 0, 0')
+        return o
+
+    def library(self, source, filename):
+        """a library: its functions compiled into code of its own -> the bytes of its DATA (pyton/libload.inc)"""
+        prelude = open(os.path.join(HERE, 'prelude.py'), encoding='utf-8').read()
+        self.add_source(prelude, 'prelude.py', True)
+        before = set(self.funcs)
+        body = self.add_source(source, filename, False)
+        user = [n for n in self.funcs if n not in before]
+        for st in body:
+            if isinstance(st, ast.ImportFrom) and st.module in LIBRARIES and not st.level:
+                self.add_source(open(os.path.join(HERE, st.module + '.py'), encoding='utf-8').read(),
+                                st.module + '.py', False, True)
+            elif isinstance(st, ast.Expr) and isinstance(st.value, ast.Constant):
+                pass
+            elif isinstance(st, ast.Assign) and len(st.targets) == 1 and isinstance(st.targets[0], ast.Name) \
+                    and st.targets[0].id == 'META':
+                self.meta = dict(ast.literal_eval(st.value))
+            else:
+                fail(st, 'a library holds functions only: a value at its top would be nobody\'s')
+        for n in self.funcs:
+            if n not in before and self.funcs[n].globals:
+                fail(self.funcs[n].node, 'a function of a library cannot say global')
+        self.exports = [n for n in user if not n.startswith('_')]
+        ret = ast.Module(body=[ast.Return(value=ast.Dict(keys=[ast.Constant(value=n) for n in self.exports],
+                                                         values=[ast.Name(id=n, ctx=ast.Load()) for n in self.exports]))],
+                         type_ignores=[])
+        ast.fix_missing_locations(ret)
+        self.funcs['__lib__'] = Function('__lib__', 'f___lib__', None, ret.body)
+        self.globals = []
+        self.user = user
+        self.queue = ['__lib__'] + user
+        while self.queue:
+            name = self.queue.pop(0)
+            if name not in self.done:
+                self.done.add(name)
+                self.function(self.funcs[name])
+        return self.link_library()
+
+    def link_library(self):
+        """assembled with the names of the runtime as places in front of it, twice, the second time 16 bytes further:
+        the four bytes that change are the fix-ups lib_load makes; a third time all of it somewhere else: nothing of
+        the code may change then (it names nothing of its own by its address)"""
+        import asm as own
+        text = ['bits 64', 'default rel'] + self.out + [l for l in self.data() if l not in ('RT_DATA', 'RT_TEXT')]
+        outer = []
+
+        def made(gap, org=0):
+            lines = ['org %d' % org] + ['%s: times 16 db 0' % n for n in outer] + ['times %d db 0' % gap,
+                                                                                     'lib_code_start:'] + text
+            fd, path = tempfile.mkstemp(suffix='.asm')
+            with os.fdopen(fd, 'w', encoding='utf-8', newline='\n') as f:
+                f.write('\n'.join(lines) + '\n')
+            try:
+                image, labels = own.assemble_file(path, [HERE])
+            finally:
+                os.remove(path)
+            start = labels['lib_code_start']
+            return image[start - org:], labels, start
+        while True:
+            try:
+                a, labels, start = made(16)
+                break
+            except own.Wrong as e:
+                m = re.search(r'the name (\S+) is nowhere', str(e))
+                if not m or m.group(1) in outer:
+                    raise CompileError('the library did not assemble: %s' % e)
+                outer.append(m.group(1))
+        b = made(32)[0]
+        c = made(16, 0x1000)[0]
+        fixes, at, q = [], set(), 0
+        while q < len(a):
+            if a[q] == b[q]:
+                q += 1
+                continue
+            p = q                               # one further: the lowest byte of the distance always changes
+            da = int.from_bytes(a[p:p + 4], 'little', signed=True)
+            db_ = int.from_bytes(b[p:p + 4], 'little', signed=True)
+            named = [n for n in outer if 4 <= labels[n] - (start + p + da) <= 8]
+            if da - db_ != 16 or len(named) != 1:
+                raise CompileError('the library names the runtime at %d in a way that cannot be linked' % p)
+            fixes.append((p, named[0], labels[named[0]] - start - da - p))
+            at.update(range(p, p + 4))
+            q = p + 4
+        moved = [q for q in range(len(a)) if a[q] != c[q] and q not in at]
+        if moved:
+            raise CompileError('the library holds an address of its own at %d: it could not be put anywhere' % moved[0])
+        code = bytearray(a)
+        for p, n, d in fixes:
+            code[p:p + 4] = b'\0\0\0\0'
+        code += b'\0' * (-len(code) % 4)
+        fix_at = 32 + len(code)
+        names_at = fix_at + 12 * len(fixes)
+        where, names = {}, b''
+        for n in outer:
+            where[n] = names_at + len(names)
+            names += n.encode() + b'\0'
+        table = b''.join(struct.pack('<III', p, where[n], d) for p, n, d in fixes)
+        head = struct.pack('<4sIIIIIII', b'PLIB', 1, len(code), labels['f___lib__'] - start, len(fixes), fix_at, names_at,
+                           names_at + len(names))
+        return head + bytes(code) + table + names
+
+    def ninux_library(self, blob):
+        """the library as one ASMO v4 object: its DATA is the code lib_load takes (no sockets, nothing runs)"""
+        meta = {'type': 'library'}
+        meta.update({str(k): str(v) for k, v in self.meta.items()})
+        meta['name'] = self.object_name
+        meta['exports'] = ','.join(self.exports)
+        meta['lang'] = 'pyton'
+        meta['made'] = 'py2asm --library (v%s)' % open(os.path.join(HERE, '..', 'VERSION')).read().strip()
+        o = ['bits 64', 'org 0', 'obj_start:',
+             "        db 'OMSA'", '        dd 4', '        dq obj_end - obj_start',
+             '        dq obj_data - obj_start', '        dq obj_meta - obj_start',
+             '        dq obj_system - obj_start', '        dq obj_named - obj_start',
+             '        dq obj_prockets - obj_start', '        dq 1', '        dq 0',
+             '        dd 1', '        dd 0', '        dq 0', '        dq obj_meta - obj_data', '        dq 0',
+             'obj_data:']
+        for i in range(0, len(blob), 32):
+            o.append('        db ' + ', '.join(str(x) for x in blob[i:i + 32]))
+        o.append('obj_meta:')
+        for k, v in meta.items():
+            raw = ('%s:%s' % (k, v)).encode(self.encoding, errors='replace')
+            o.append('        db ' + ', '.join(str(x) for x in raw) + ', 0')
+        o += ['        db 0', '        times (8 - ($ - $$) % 8) % 8 db 0', 'obj_system:',
+              '        times 9 dq obj_stub - obj_start', '        dq 0', 'obj_stub:', '        ret',
+              '        times (8 - ($ - $$) % 8) % 8 db 0', 'obj_named:', '        dq 0', 'obj_prockets:', '        dq 0, 0',
+              '        dq obj_end - obj_start', "        db 'ASMO', 0, 0, 0, 0", 'obj_end:']
+        return '\n'.join(o) + '\n'
 
 
 def main():
@@ -1216,15 +1419,28 @@ def main():
     ap.add_argument('-o', '--out')
     ap.add_argument('--target', choices=['win64', 'ninux'], default='win64')
     ap.add_argument('--name', help='the name of the object (ninux); default: the file name')
+    ap.add_argument('--library', action='store_true', help='a library: functions only, made into an object of code '
+                                                         '(also when its META says "type": "library")')
     ap.add_argument('--encoding', help='how texts are stored; default utf-8 (win64), cp1251 (ninux)')
     ap.add_argument('--syntax', help='also write the program for another assembler: yasm, fasm, masm, gas-intel, gas-att, '
                                      'or all (pyton/asm2many.py); NASM\'s text is always written, and is the one proved')
     a = ap.parse_args()
     c = Compiler(a.target, a.encoding or ('cp1251' if a.target == 'ninux' else 'utf-8'))
     c.object_name = a.name or os.path.splitext(os.path.basename(a.source))[0].lower()
+    c.source_dir = os.path.dirname(os.path.abspath(a.source))
     try:
         # (the source objects of v2.9.59 end with a zero byte)
-        text = c.compile(open(a.source, encoding='utf-8-sig').read().rstrip('\0'), a.source)
+        source = open(a.source, encoding='utf-8-sig').read().rstrip('\0')
+        if a.library or re.search(r'''^META\s*=.*["']type["']\s*:\s*["']library["']''', source, re.M):
+            blob = c.library(source, a.source)
+            out = a.out or os.path.splitext(a.source)[0] + ('.plib' if a.target == 'win64' else '.asm')
+            if a.target == 'win64':
+                open(out, 'wb').write(blob)
+            else:
+                open(out, 'w', newline='\n').write(c.ninux_library(blob))
+            print('py2asm: %s -> %s (a library: %d bytes, %s)' % (a.source, out, len(blob), ', '.join(c.exports)))
+            return
+        text = c.compile(source, a.source)
     except CompileError as e:
         sys.exit('py2asm: %s: %s' % (a.source, e))
     except SyntaxError as e:

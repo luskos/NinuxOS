@@ -1,0 +1,37 @@
+# Wordkit.asmo - a library of PyTon as an object of compiled code (NinuxOS v3.2.12; T122 way 2, PARADIGM 6.3).
+# py2asm makes it so by its META ("type": "library"): functions only, no values at the top. A program takes it with
+#   from libload import lib_load
+#   W = lib_load("wordkit")          -> {name: function}
+#   W["shout"]("hi")                 -> "HI!"
+# and its code is copied into the program and called directly - nothing is compiled into the program, nothing is
+# asked by the relay (that is the other way: pyton/serve.py). Libtry shows it at work.
+META = {"type": "library", "label": "Wordkit"}
+
+
+def shout(t, mark="!"):
+    return t.upper() + mark
+
+
+def count_words(t):
+    n = {}
+    for w in t.split():
+        n[w] = n.get(w, 0) + 1
+    return n
+
+
+def _number(t):
+    try:
+        return int(t)
+    except ValueError:
+        return 0
+
+
+def total(t):
+    s = 0
+    for w in t.split(","):
+        s = s + _number(w)
+    return s
+
+
+def adder(k):
+    return lambda x: x + k

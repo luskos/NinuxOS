@@ -40,3 +40,5 @@ Benchmarks.asmo benchmarks
 Basetry.asmo   basetry
 Pages.asmo     pages
 Notifier.asmo  notifier
+Wordkit.asmo   wordkit
+Libtry.asmo    libtry

@@ -1,0 +1,44 @@
+# Libtry.asmo - Libtry: the library object Wordkit loaded and called (NinuxOS v3.2.12; T122 way 2). ESC closes.
+from libload import lib_load
+META = {"type": "icon", "label": "Libtry", "kind": "app"}
+
+
+def draw(x, y):
+    fill_round(x + 24, y + 8, 48, 48, 0x1C1A32, 6)
+    fill_round(x + 30, y + 16, 36, 30, 0x7FC97F, 4)
+    fill(x + 36, y + 24, 24, 3, 0x1C1A32)
+    fill(x + 36, y + 32, 24, 3, 0x1C1A32)
+    text(x + 21, y + 59, "Libtry", 0x000000)
+    text(x + 20, y + 58, "Libtry", 0xFFFFFF)
+
+
+def open(sw, sh):
+    ww = 560
+    wh = 260
+    wx = (sw - ww) // 2
+    wy = (sh - 34 - wh) // 2
+    window(wx, wy, ww, wh, "Libtry")
+    fill(wx + 12, wy + 36, ww - 24, wh - 48, 0xF4F6FA)
+    lines = []
+    t0 = ticks()
+    W = lib_load("wordkit")
+    if W is None:
+        lines.append("no library object wordkit (or it could not be linked)")
+    else:
+        lines.append("wordkit linked in " + str(ticks() - t0) + " ticks: " + ", ".join(sorted(W.keys())))
+        lines.append('shout("hello") = ' + W["shout"]("hello"))
+        c = W["count_words"]("a b a c b a")
+        lines.append('count_words("a b a c b a"): a ' + str(c["a"]) + ", b " + str(c["b"]) + ", c " + str(c["c"]))
+        lines.append('total("1,2,x,40") = ' + str(W["total"]("1,2,x,40")))
+        add5 = W["adder"](5)
+        lines.append("adder(5)(10) = " + str(add5(10)))
+    y = wy + 50
+    for ln in lines:
+        text(wx + 24, y, ln, 0x1C1A32)
+        y = y + 22
+    text(wx + 24, wy + wh - 30, "ESC closes", 0x707888)
+    while True:
+        e = poll()
+        if e == 1 and key() == 27:
+            break
+    return 0

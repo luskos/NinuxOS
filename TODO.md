@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.2.11 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.2.12 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -43,6 +43,12 @@ yet applied**: build/work/patch_3205.py with build/work/Basepage.asmo (`python b
 build/work/Basepage.asmo`) - the page of Base an object of its own (pages/Basepage.asmo), sockets `tables`, `show`,
 `ask` writing only into its element `out`. Then: the answer read without three clicks (T123's `call`); Based folded into
 Base; the five small programs; the libraries as objects.
+
+**T122, the libraries as objects (v3.2.11 - 12)**: both ways the owner asked for ("make both, why not have options")
+are written: way 1 - an object that serves (pyton/serve.py, Notifier); way 2 - a library as an object of compiled code
+(py2asm --library, pyton/libload.inc: copied into the program, linked to its runtime by name, called directly; Wordkit +
+Libtry in the drawer archive; proved natively on Windows by pyton/test.py libs_example). **Next**: move the libraries
+of PARADIGM 9.2 (formats, tables, sql ...) to one of the two ways where it pays; then the Relay.
 
 **No more QEMU (the owner, 14 October 2026)**: "you will test nothing in QEMU - it spends many tokens; we write down that
 we tested version 07 last, and you go on." So **v3.2.07 is the last version run in QEMU**; from v3.2.08 on Claude writes,
@@ -925,6 +931,21 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.2.12** **T122, the libraries as objects - way 2: a library as an object of compiled code, loaded into the program and called
+directly** (the owner, 14 October 2026: "make both"). NOT RUN IN QEMU; proved natively on Windows (pyton/test.py
+libs_example, with our assembler and with NASM: the same output as Python). **py2asm --library** (or a source whose META
+says "type": "library"): functions only, no values at the top; they are compiled with the prelude functions they need
+into code of their own; the names of the runtime it uses (rt_..., i_..., sys_...) are found by assembling it twice with
+them 16 bytes apart - the four bytes that move are its fix-ups, kept by name - and once elsewhere (nothing else may move:
+the code names nothing of its own by address). For NinuxOS the result is an object with META type:library and
+exports:..., its DATA the code. **A program says** `from libload import lib_load`; `W = lib_load("wordkit")` gives
+{name: function} or None: pyton/libload.inc finds the object by name, copies its code into memory of its own (on
+Windows within 2 GB of the program, runnable), gives every fix-up the address of that name in this program (each
+program that loads libraries carries the table of its runtime's names) and calls the library's entry, a function the
+compiler made: `return {"shout": shout, ...}`. What the library makes lives in the program's heap. Under Python
+(pyton/libload.py) the library is the module of that name. **New objects (drawer archive)**: Wordkit (a library:
+shout, count_words, total, adder) and Libtry (loads it and shows the answers). **Next**: the libraries of PARADIGM 9.2
+moved to one of the two ways where it pays; then the Relay.
 - [ ] **v3.2.11** **T122, the libraries as objects - way 1: an object that serves (the owner, 14 October 2026: "make both, why not have
 options").** NOT RUN IN QEMU. **pyton/serve.py**: a thing several programs need is a program of the cabinet with a
 socket, asked by the relay of the kernel - svc_call(OBJECT, LABEL, SOCKET, TEXT) hands the text over and starts the
@@ -3061,7 +3082,9 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.11):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.12):
+      88. *Libtry (v3.2.12)*: archive > Libtry - the first line must say "wordkit linked in N ticks: adder, count_words, shout,
+total", then HELLO!, a 3 b 2 c 1, 43, 15. "no library object wordkit" means the object was not found or not linked.
       87. *Notifier (v3.2.11)*: play a game of Sudoku or Chess to its end (or make a table in Base): the notice must still come
 at the upper right; then archive > Notifier lists the notices.
       86. *Interfacer > Pages (v3.2.10)*: make a page in Interfacer with a field and a button whose DOES is e.g. base.ask, Save,
