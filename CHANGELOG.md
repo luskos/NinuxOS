@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.2.14** (14 October 2026)
+  - TODO.md: the QEMU check of v3.2.11-12 (libtry, notifier) recorded; a stale duplicate TODO item (T04) closed. test/qemu/q_v3_3212_libs.txt added.
 - **v3.2.13** (13 October 2026)
   - T122 closed (docs only): TODO.md and docs/PARADIGM.md record it done/settled; the order now is the Relay.
 - **v3.2.12** (13 October 2026)

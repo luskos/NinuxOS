@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.2.13 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.2.14 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -33,6 +33,12 @@ system can be run here in QEMU (`python tools/qemu/qrun.py SCRIPT --img IMAGE --
 **T122 is closed (14 October 2026, v3.2.12)** - the four steps of its order are done or settled out of scope (see
 the T122 entry below, and docs/PARADIGM.md section 9). **The order now: the Relay** (the real USB wire, through
 Link) - not begun; wait for the owner's word on how to start it.
+
+**Checked in QEMU at the owner's word (14 Oct, v3.2.13's disk.img - no code changed by the check itself)**:
+test/qemu/q_v3_3212_libs.txt - both new objects of v3.2.11-12 start by their name in the shell, exactly as `calc`
+does. Libtry's window shows wordkit's four functions linked and called correctly (`wordkit linked in 1 ticks:
+adder, count_words, shout, total`, then the right answers); Notifier opens and says `(no notices yet)`, no
+refusal, no crash. Both ways of T122's libraries-as-objects work in NinuxOS itself, not only natively on Windows.
 
 **Since then (session 0b369c3f, 14 October 2026)**: the DeepSeek talks read for the engine (docs/ENGINE_IDEAS.md,
 T126), a Python Photon with 20 trials (test/photon_lab, docs/ENGINE_LAB.md), **v3.2.04** Photon key 7 `lit` (suit
@@ -941,6 +947,12 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.2.14** **Checked in QEMU at the owner's word**: test/qemu/q_v3_3212_libs.txt - `libtry` and `notifier` (v3.2.11-12) typed in
+the shell, exactly as `calc` starts. Libtry: wordkit linked in 1 tick, its four functions called correctly (HELLO!,
+word counts, the sum, adder(5)(10)=15). Notifier: opens, says "(no notices yet)", no refusal, no crash. T122's both
+ways of the libraries as objects work in NinuxOS itself, not only natively on Windows. Also: a stale duplicate TODO
+entry for the icon that hangs on the mouse (already T04, seen on v3.1.02-03) is marked done. No code changed; only
+TODO.md and the new QEMU script.
 - [ ] **v3.2.13** **T122 is closed.** Its own order is done or settled out of scope: Base as a page with sockets (v3.2.06), Based folded
 into Base (v3.2.07), the five small programs (the owner decided 14 Oct: small games and full-screen programs are
 META's, not NET's - that step does not apply), the libraries as objects both ways he asked for (an object that
@@ -3017,10 +3029,9 @@ code (AML), and nothing in NinuxOS ran that. So the order is:
       the icons, the icons, effects before them - some layers see-through. Used well it makes
       the desk a cosy place. Needs: dots with an alpha, a layer a picture of its own, the desk
       put together from them when something changes (Desk2 draws straight to the screen today).
-- [ ] **An icon that is dragged hangs on the mouse** - the picture of the object follows the
-      pointer while the button is held. Today Desk2 moves it only when the button is let go.
-      (rect_save / rect_restore under the icon as it moves, or a layer of its own once there
-      are layers.)
+- [x] **An icon that is dragged hangs on the mouse** - a stale duplicate of **T04**: this was written in Desk2
+      and seen by the owner in v3.1.02-03 ("1 to 5 tested, everything works") - an icon held and moved more than
+      8 dots is drawn under the mouse and goes with it. [checked 14 Oct 2026]
 
 ## THE FULL TEST of 11 October 2026 (v3.0.37 -> v3.0.38): what works, what does not, how to mend it
 
@@ -3103,7 +3114,8 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.13):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.14):
+      90. Nothing new to try: this is the same disk.img as v3.2.12-13, checked in QEMU here, not changed.
       89. Nothing to try: no code changed, only TODO.md and docs/PARADIGM.md.
       88. *Libtry (v3.2.12)*: archive > Libtry - the first line must say "wordkit linked in N ticks: adder, count_words, shout,
 total", then HELLO!, a 3 b 2 c 1, 43, 15. "no library object wordkit" means the object was not found or not linked.

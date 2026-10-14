@@ -1,0 +1,17 @@
+# q_v3_3212_libs.txt - a smoke check of v3.2.11-12 (T122, both ways the libraries as objects): Notifier (an
+# object that serves, way 1) and Libtry (loads the library object Wordkit and calls it, way 2), both started by
+# their name in the shell, as `calc` starts the calculator (T23).
+qemu -smp 2 -m 2G -cpu max
+waitlog [chain] the system started 300
+esc
+wait 2
+type libtry
+wait 5
+snap l_01_libtry
+esc
+wait 2
+type notifier
+wait 4
+snap l_02_notifier
+esc
+wait 2
