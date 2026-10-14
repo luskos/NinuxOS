@@ -27,6 +27,7 @@
 
 
 READY = 0           # the tables are read and the tree of names is made only the first time: the object stays in memory
+NETSEEN = 0         # v3.2.16 (T21, T22): the PCI bus looked at for Wi-Fi and Bluetooth only the first time
 
 
 def main():
@@ -1944,9 +1945,49 @@ def _wifi():
     print("commands, the 802.11 frames, and joining a network (WPA2). The wired network and a phone on USB work.")
 
 
+def _pci_find(cls):
+    """the vendor and device of the first PCI thing of this class (bus.subclass, as hw(7,...) gives it); [] if none"""
+    for bus in range(16):
+        for dev in range(32):
+            for fn in range(8):
+                pci = (bus << 16) | (dev << 11) | (fn << 8)
+                ident = hw(7, pci, 32, 0)
+                if (ident & 0xFFFF) == 0xFFFF or ident == 0:
+                    if fn == 0:
+                        break
+                    continue
+                kind = hw(7, pci | 8, 32, 0) >> 16
+                if kind == cls:
+                    return [ident & 0xFFFF, (ident >> 16) & 0xFFFF]
+                if fn == 0 and ((hw(7, pci | 12, 32, 0) >> 16) & 0x80) == 0:
+                    break
+    return []
+
+
+def _net_line(found):
+    if len(found) == 0:
+        return "0"
+    return "1 " + _hex(found[0]) + ":" + _hex(found[1])
+
+
+def _net_once():
+    # v3.2.16 (T21, T22): the PCI bus looked at once for a Wi-Fi card (class 0280) and a Bluetooth one (class 0D11),
+    # for Desk2's taskbar icons - `wifi_status`, `bt_status`, read by any program (ob_meta/load_text, no privilege
+    # needed). *Said plainly*: most laptops carry Bluetooth behind an internal USB bus, not PCI - such a machine
+    # will say "0" here even though it has Bluetooth; a PCI scan is what the system can do without USB enumeration
+    # (not written yet).
+    global NETSEEN
+    if NETSEEN == 1:
+        return
+    NETSEEN = 1
+    save_text("wifi_status", _net_line(_pci_find(0x0280)))
+    save_text("bt_status", _net_line(_pci_find(0x0D11)))
+
+
 def _brief():
     """for the desk's taskbar: the first battery that is there - per cent and state - handed to the kernel"""
     global G_ERR
+    _net_once()
     pct = -1
     state = 0
     try:

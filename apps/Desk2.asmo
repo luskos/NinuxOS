@@ -48,6 +48,14 @@ def _look_new():
     return 0
 
 
+def _net_status(name):
+    # v3.2.16 (T21, T22): wifi_status / bt_status - written once by acpi.py, the PCI bus looked at for a Wi-Fi card
+    # and a Bluetooth one; read fresh each time the curtain is opened
+    if meta_of(name, "type") == "text" and load_text(name)[0:1] == "1":
+        return 1
+    return 0
+
+
 TB = 34         # the height of the taskbar
 CW = 96         # an icon's cell
 CH = 92
@@ -218,6 +226,15 @@ def _tile(x, y, colour, letter):
     text(x + 44, y + 20, letter, _c("ground"))
 
 
+def _net_icon(x, y, on, letter):
+    # v3.2.16 (T21, T22): a small badge on the taskbar - bright if found on the PCI bus, dim if not (or not read yet)
+    colour = _c("text_dim")
+    if on == 1:
+        colour = _c("on")
+    fill_round(x, y, 16, 16, colour, 4)
+    text(x + 4, y + 3, letter, _c("ground"))
+
+
 def _icon(n):
     x = PX[n]
     y = PY[n]
@@ -288,30 +305,22 @@ def _clock_draw():
         fill_round(sw - 168, sh - TB + 5, 160, 24, _c("panel_hi"), 8)
     text(sw - 88 - len(t) * 4, sh - TB + 9, t, _c("text"))
     b = battery()                               # v3.0.69: how full the battery is, between the desktops and the clock
+    if _glass() == 0:                           # v3.2.16: the same fixed 42-dot place as before - wide enough for the
+        fill(sw - 214, sh - TB + 5, 42, 24, _c("panel"))                        # icon alone, never the switcher's `>`
     if b >= 0:
         pct = b & 255
         st = b >> 8
-        s = str(pct) + "%"
         c = _c("on")
-        if st & 2:
-            s = s + "+"
-        elif pct < 15:
+        if (st & 2) == 0 and pct < 15:
             c = _c("bad")
-        block_w = len(s) * 8 + 20                # v3.2.15 (T20): a small battery icon beside the number, filled by pct
-        block_x = sw - 172 - block_w
-        if _glass() == 0:
-            fill(block_x - 2, sh - TB + 5, block_w + 4, 24, _c("panel"))
-        iy = sh - TB + 10
-        fill_round(block_x, iy, 14, 10, _c("text_dim"), 2)
-        fill(block_x + 2, iy + 2, 10, 6, _c("panel"))
-        lvl = (10 * pct) // 100
+        iy = sh - TB + 10                       # v3.2.15/16 (T20): the icon in place of the number, filled to the pct
+        fill_round(sw - 206, iy, 26, 14, _c("text_dim"), 3)
+        fill(sw - 204, iy + 2, 22, 10, _c("panel"))
+        lvl = (22 * pct) // 100
         if lvl > 0:
-            fill(block_x + 2, iy + 2, lvl, 6, c)
-        fill(block_x + 14, iy + 3, 2, 4, _c("text_dim"))
-        text(sw - 172 - len(s) * 8, sh - TB + 9, s, c)
+            fill(sw - 204, iy + 2, lvl, 10, c)
+        fill(sw - 180, iy + 4, 3, 6, _c("text_dim"))
     else:                                       # v3.1.50: no battery in the machine - said by a small crossed battery
-        if _glass() == 0:
-            fill(sw - 214, sh - TB + 5, 42, 24, _c("panel"))
         fill_round(sw - 206, sh - TB + 10, 26, 14, _c("text_dim"), 3)
         fill(sw - 204, sh - TB + 12, 22, 10, _c("panel"))
         fill(sw - 180, sh - TB + 14, 3, 6, _c("text_dim"))
@@ -590,7 +599,7 @@ def _bag(n):
 
 def _curtain():
     # the curtain: comes down from the top edge
-    _over_open(sw // 2 - 300, 4, 600, 156, 4)
+    _over_open(sw // 2 - 300, 4, 600, 180, 4)
     j = 0
     while j < 6:
         x = over_x + 12 + j * 97
@@ -601,10 +610,14 @@ def _curtain():
     text(over_x + 16, over_y + 88, "memory " + system("memory") + "    screen " + system("screen"), _c("text_dim"))
     text(over_x + 16, over_y + 108, system("version"), _c("text_dim"))
     text(over_x + 16, over_y + 130, "Alt + * : the display off and on", _c("text_dim"))
+    _net_icon(over_x + 16, over_y + 148, _net_status("wifi_status"), "W")    # v3.2.16 (T21, T22): a card found on
+    text(over_x + 38, over_y + 152, "Wi-Fi", _c("text_dim"))                 # the PCI bus, or not (no driver yet)
+    _net_icon(over_x + 110, over_y + 148, _net_status("bt_status"), "B")
+    text(over_x + 132, over_y + 152, "Bluetooth", _c("text_dim"))
     t = system("time")
     if len(t) >= 16:
         text_big(over_x + 448, over_y + 72, t[11:16], _c("text"), 3)     # the clock, three times as big
-    fill_round(over_x + 260, over_y + 148, 80, 4, _c("line"), 2)
+    fill_round(over_x + 260, over_y + 172, 80, 4, _c("line"), 2)
 
 
 def _start(name):

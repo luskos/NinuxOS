@@ -147,6 +147,7 @@ db9f467e	the terms from p to end, one after another, in the scope `scope`
 22fd3a84	the terms that begin with 0x5B	
 d60d1c1c	the thing 	
 8f34381f	the value of a named thing	
+5d308d19	the vendor and device of the first PCI thing of this class (bus.subclass, as hw(7,...) gives it); [] if none	
 d2eb28dc	wait for a bit of the controller's state; 0: it did not come	
 b4442c99	what stands at p as a thing to act on: [what, which] - 1 a local, 2 an argument, 3 a node, 4 a place	
 be439156	where on the PCI bus the device stands whose settings this region is	
@@ -295,6 +296,7 @@ a34e2a11	About it
 377e13e4	All at once: 9	
 1357fe04	Alt + * : the display off and on	
 4a3e9ee0	Back to the cabinet	
+c3b41488	Bluetooth	
 1948ca03	Data dump	
 0e19bf90	Desk2: the new desktop. Right button: a menu.	
 ce8c5b59	Dock is not in the cabinet: the link cannot be followed.	

@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.2.16** (14 October 2026)
+  - T20 put right (the switcher's `>` is no longer clipped - icon alone, as asked); T21 and T22 finished: Wi-Fi and Bluetooth badges in the curtain, found on the PCI bus or not.
 - **v3.2.15** (14 October 2026)
   - T20 finished: Desk2 draws a small battery icon on the taskbar, filled to the per cent, beside the number.
 - **v3.2.14** (14 October 2026)

@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.2.15 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.2.16 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -593,12 +593,23 @@ the formats and the rest we shall think of later." So these three stand before t
 - [x] **T19. Notifications** - the system supports them.
 - [x] **T20. An icon for the battery** - the per cent and the charging/low colour were there since v3.0.69, and a
   small crossed battery where the machine has none since v3.1.50, but the icon itself (v3.1.46: "an icon in place
-  of the number is what is left of T20") was not. **v3.2.15**: a small battery beside the number, filled to the
-  per cent, in the same colour as the digits (green while charged, red under 15%) - Desk2's `_clock_draw`, the same
-  shape as the crossed one. Seen in QEMU (test/qemu/q_v3_battery_desk.txt, a battery at 73%, charging). The Y520
-  has a real battery to show it on.
-- [ ] **T21. An icon for Wi-Fi** - none is seen; and is Wi-Fi kept in full? [No driver.]
-- [ ] **T22. An icon for Bluetooth** - none is seen; and is Bluetooth kept in full? [No driver.]
+  of the number is what is left of T20") was not. **v3.2.15**: a small battery filled to the per cent beside the
+  number - but it widened the taskbar's fixed 42-dot place, and clipped the `>` of the desktop switcher `< 1/1 >`
+  next to it (found while fitting T21/T22 into the same corner; not seen before this). **v3.2.16, put right**: the
+  number is gone - the icon alone, the same fixed place as the crossed one always had, filled to the per cent in
+  the same colour it was (green, red under 15%). Seen in QEMU with the switcher whole (test/qemu/q_v3_3216_curtain.txt).
+  The Y520 has a real battery to show it on.
+- [x] **T21. An icon for Wi-Fi** - none is seen; and is Wi-Fi kept in full? [No driver.]
+- [x] **T22. An icon for Bluetooth** - none is seen; and is Bluetooth kept in full? [No driver.]
+  **v3.2.16, T21 and T22 together**: the taskbar had no room left for two more icons (T20 alone needed the fix
+  above), so they stand in the curtain (the top edge, already shows the machine's own CPU/memory/screen/version) -
+  a small badge each, bright if a card of that kind answers on the PCI bus, dim if not. **Presence only, said
+  plainly**: this is not "kept in full" (a signal level, a connection) - there is no driver for either yet, and
+  most laptops carry Bluetooth behind an internal USB bus, not PCI, so a machine that has it may still say "not
+  found" here (apps/Acpi.asmo, `_net_once`, piggy-backed on the existing once-a-minute "battery brief" call - no
+  kernel room touched; `wifi_status`/`bt_status`, read by any program). Seen in QEMU (q_v3_3216_curtain.txt): both
+  dim, since QEMU's PCI bus has neither - correct, no crash. The Y520 has a real Wi-Fi card to show the bright
+  case; waits for the owner to try it (and for its actual kind, if "not found" there too - USB, likely).
 - [x] **T23. System programs in the start menu, not on the desk** - copycat need not be on the desk; calc, chronos, notepad, paint - system programs somewhere in the start menu. [v3.1.01: written - the drawer `system` and "System programs" in the menu; to be seen by the owner.]
 
 - [ ] **T66. Gearbox** (the owner, 11 October 2026) - so that drivers need not be written: on a Windows machine the driver that is loaded there (NVIDIA's, say) is cloned; in NinuxOS a program, the gearbox, loads the clone and gives it everything it needs - the driver is Windows' own and believes it runs on Windows; the gearbox makes only what it asks for and passes it a stream of what is to be worked on: a tunnel in and out of the closed clone. [Claude: the idea is real and has been done - for the drivers of network cards (ndiswrapper on Linux ran Windows' Wi-Fi drivers for years), because a network driver speaks to Windows through one small, written-down gate (NDIS: some hundreds of functions). There it is the best way to Wi-Fi without a driver for every chip, and worth doing. For a GPU it is another size of thing: a graphics driver is two halves (one in the kernel, one inside every program that draws) that lean on the whole of Windows - its memory manager, its scheduler, its graphics kernel with thousands of calls, Direct3D above - and are signed and check where they run; to carry one is to write a large part of Windows anew, which ReactOS has tried for twenty-five years. Surer roads to a GPU: the picture the firmware gives (as now); the makers' open drivers of Linux read and written anew (Intel, AMD; NVIDIA has opened its kernel part); virtio-gpu in a virtual machine. A cloned driver is the maker's: a person may carry his own from his own Windows, the system may not come with it. To decide: begin the gearbox with Wi-Fi.]
@@ -952,6 +963,17 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.2.16** **T20 put right; T21 and T22 finished.** v3.2.15's battery icon widened the taskbar's fixed place and clipped the `>`
+of the desktop switcher `< 1/1 >` beside it - found while fitting Wi-Fi/Bluetooth into the same corner. Put right:
+the per-cent number is gone, the icon alone (as the owner's own v3.1.46 note asked: "an icon in place of the
+number"), in the same fixed place the "no battery" crossed icon always had - no more room taken than before
+v3.2.15. **T21, T22**: the taskbar had no room left for two more icons, so Wi-Fi and Bluetooth stand in the
+curtain (the top edge) instead - a small badge each, bright if a card of that kind answers on the PCI bus, dim if
+not (apps/Acpi.asmo's `_net_once`, piggy-backed on the existing once-a-minute "battery brief" call - no kernel
+room touched). Presence only: there is no driver for either, and most laptops carry Bluetooth behind an internal
+USB bus, not PCI, so a machine that has it may still say "not found" here. Seen in QEMU
+(test/qemu/q_v3_3216_curtain.txt): the switcher whole, both badges dim (QEMU's bus has neither), no crash. The
+Y520 has both a battery and (likely) a Wi-Fi card to try the bright cases on.
 - [ ] **v3.2.15** **T20 finished: a real battery icon on the taskbar.** The per cent and the charging/low colour were there since
 v3.0.69, and a small crossed battery where the machine has none since v3.1.50, but the icon itself was missing
 (v3.1.46: "an icon in place of the number is what is left of T20"). Now Desk2's `_clock_draw` draws a small
@@ -3125,7 +3147,11 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.15):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.16):
+      92. On the Y520: the taskbar's `< 1/1 >` (or however many desktops) must show whole, with the battery icon right after
+it. Pull the curtain down (the top edge of the screen): two more badges, Wi-Fi and Bluetooth - bright if the
+Y520's own card answers on the PCI bus. Bluetooth is likely still dim even if the Y520 has it (it is probably
+behind USB, not PCI) - say what you see either way.
       91. On the Y520 (which has a real battery): look at the lower right of the taskbar - a small battery icon beside the
 per cent, filled about that far, green normally and red under 15%.
       90. Nothing new to try: this is the same disk.img as v3.2.12-13, checked in QEMU here, not changed.

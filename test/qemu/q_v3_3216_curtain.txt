@@ -1,0 +1,14 @@
+# q_v3_3216_curtain.txt - v3.2.16 (T20 fixed, T21, T22): the battery icon back inside its original fixed place (the
+# desktop switcher `< 1/1 >` must not lose its `>`), and Wi-Fi/Bluetooth found on the PCI bus or not, in the curtain.
+qemu -smp 2 -m 2G -cpu max -acpitable file=test/acpi/battery.aml
+waitlog [chain] the system started 300
+wait 1
+type battery
+wait 10
+type desk2
+wait 14
+snap c_01_desk
+moveto 500 3
+click
+wait 4
+snap c_02_curtain
