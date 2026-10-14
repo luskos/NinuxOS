@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.2.05** (13 October 2026)
+  - Benchmarks: the word `benchmark` (k_bench) measures the processor (clock, cores, whole numbers, AVX2 + FMA, SHA-256), the memory (read/write/copy, all cores, latency, caches) and the disk (in a row, 4 KB, a write that puts back what stood there), beside known Windows/Linux values; the program Benchmarks on the desk keeps every run and its averages. The shield no longer refuses every program of the desk. Source is on the desk again.
 - **v3.2.04** (13 October 2026)
   - Photon's seventh switch, `7 lit`: 32 coloured emitters light every point by its normal; the light is kept on the point, worked out a quarter of the points a frame on all cores, and a meter (one point in 64) calls a True Frame below 40 dB. In the suit k_light.
 - **v3.2.03** (13 October 2026)

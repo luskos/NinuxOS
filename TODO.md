@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.2.04 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.2.05 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -881,6 +881,48 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.2.05** **Benchmarks: this machine measured by NinuxOS itself - the processor, the memory, the disk - each number beside what
+Windows and Linux are known to give on the owner's Y520; the word `benchmark` and a program on the desk.** The owner
+(14 October 2026): "a benchmark app for the desk ... the processor, the disk, the memory under the most load ... the time
+to write and read the disk, from the memory ... average values ... known benchmarks to compare with known values ...
+the Y520's memory is DDR4, it would be great if its effective speed were DDR5".
+**The word `benchmark`** (`cpu`, `memory`, `disk`, alone: all; the suit **k_bench**, kernel/suits/Bench.src -> Bench.kasm,
+in the wardrobe's place 0x96000). `bench` is the owner's own word of v2.9.59 (in the core's table; loops, copying,
+SHA-256, the screen, text, the disk, one core against shared work) and stays as it is. What `benchmark` measures:
+the clock (the processor's counter against the system's 100 ticks a second), the cores that take work, whole-number
+work (four chains, 14 instructions a turn), fractions with AVX2 + FMA on one core and on all (ten sums of eight, 160
+flops a turn; the 256-bit registers turned on per core), the kernel's SHA-256; the memory with 256 MB: reading, writing
+past the caches, copying (one core), reading and writing on all cores (64 pieces of 4 MB), the latency (a ring through 1
+M places 64 bytes apart in 64 MB, made by Sattolo's shuffle: nobody can guess the next step), the caches (16 KB, 128 KB,
+2 MB read over and over); the disk the system runs from: 32 MB in a row, 256 reads of 4 KB here and there, and 16 MB
+written - **where nothing of the system lies (2 GiB in and more, before update's last 33 MB), what stood there read
+first and put back after, what was written read back and compared**. Each result is a line `  key  value unit  what is
+known` (i5-7300HQ, DDR4-2400: e.g. memory at most 38.4 GB/s on two channels, AIDA64 ~30; DDR5-4800 76.8).
+**Plainly, for the DDR4-as-DDR5 wish**: the memory cannot go past what its wires carry (DDR4-2400 x2 = 38.4 GB/s); what
+the bare metal can win is the share of it that Windows' layers take - the numbers will say how near 38.4 we come.
+*Our assembler does not know AVX/FMA/SSE stores yet*: tools/vex_bytes.py turns the lines marked ;VEX of a .src into
+their bytes with NASM (as Vatman did by hand) and writes the .kasm the build assembles.
+**The program Benchmarks** (apps/Benchmarks.asmo, on the desk): 1 processor, 2 memory, 3 disk, 4 the owner's bench, 5
+Vatman, A all, T the text of the last word; it asks the shell for the words (shell_ask), reads every line, keeps every
+run in the text object `benchmark_runs` and shows now / the average of all runs kept / how many / the unit / what is
+known. *Seen in QEMU* (test/qemu/q_v3_bench.txt, q_v3_benchmarks.txt; a 3 GB disk for the write: written, read back the
+same, put back) - QEMU's numbers are an emulator's (AVX emulated: 0.3 GFLOPS; an IDE disk 8 MB/s): the Y520 is to say.
+**A fault of the kernel found and mended on the way (the shield, v3.0.35)**: a program the desk starts runs as a copy in
+its own memory (0x2A0xxxx), and the shield looked for a table entry with that address - found none - and called every
+such program unknown: asking the shell, power, the extension's services and the other guarded calls were refused to
+EVERY program of the desk (Dock too, never seen working). Now when the address is found nowhere, the object of the
+cabinet with the copy's identity is asked about (the identity is what the Sentinel judges either way: the same
+protection). **The kernel has 8 bytes of room left**: nothing more can go into it - everything new goes into suits.
+**Source back on the desk**: the new suits k_light (v3.2.04) and k_bench took places at the top of the cabinet and pushed
+Source into a drawer; new suits of the wardrobe now live in the drawer `system` (found by their names anywhere), and the
+page `donate` with its picture `qr_donate` gave their places at the top to programs of the desk.
+**The owner's new idea (to measure in the lab, not begun)**: an animated body baked from the inside out - photons sent
+from the model's centre find every texel of its surface and record how it looks from outside; the light then travels
+with the skin through every animation; fire, a candle, a lamp come on top as the dynamic part. (Claude: right - it is
+"the colour on the photon" for a body that moves; what depends on the direction of a light must be kept relative to the
+bone and turned with it.) And: True Frame on fewer dots - yes, the meter already samples one point in 64; a spread
+sieve, not one small zone. **T122 step 1 is ready** (build/work/patch_3205.py: the page of Base an object of its own,
+sockets tables/show/ask) and comes next.
 - [ ] **v3.2.04** **Photon's seventh switch, `7 lit`: the best of the lab (docs/ENGINE_LAB.md) in the owner's engine - light on the
 photon, worked out by companies, watched by a meter that calls a True Frame.** The owner (14 October 2026): "the best
 of your tests go into the Photon demo engine, and you go on with T122". *Found by reading the engine first*: Photon's
@@ -2894,7 +2936,11 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.04):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.05):
+      81. *Benchmarks (v3.2.05)*: open **Benchmarks** on the desk, press **A** (all; the disk part writes 16 MB where nothing
+lies and puts back what stood there) and wait; photograph the table. Press A two or three more times: the averages.
+Then **4** (your own bench) and **5** (Vatman, T shows its text). Run it from the stick and, if you can, from the
+installed disk: say which is which. The same words work in the shell: `benchmark cpu`, `benchmark memory`, `benchmark disk`.
       80. *Photon `7 lit` (v3.2.04)*: start Photon (`sgpu photon` or its icon), press **7**: the bodies take coloured light
 from the sides, the bar says `7 lit NNdB` - how many dB the kept light is from the truth (40 and above: no True Frame
 needed). Compare the pictures a second with 7 off and on; then **5** (the floor as points: it is lit too). Say what

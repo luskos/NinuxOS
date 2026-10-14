@@ -254,6 +254,24 @@ b32e96d8	ESC closes - then nobody answers
 e7cedb32	The engine of the database. Programs ask it; it answers.	
 3c7079f8	through texts of the cabinet:    	
 3953f3af	through the relay of the kernel: 	
+88ece51c	 numbers of runs before are kept in `	
+60a11fc0	 numbers read and kept in `	
+e06a7ff8	) - the screen waits until it is done	
+e4f03b7c	1 processor  2 memory  3 disk  4 the owner's bench  5 Vatman  A all  T text  arrows  ESC	
+4f46ac72	Benchmarks	
+ac358e19	Nothing measured yet. Press A (all), or 1, 2, 3 one by one.	
+51d5022c	Vatman	
+aba4eea1	`. A measures all of it.	
+77df4af5	all of it measured; the averages are of every run kept	
+3fb1631d	benchmark cpu	
+0c594bcd	benchmark disk	
+f7a6a266	benchmark memory	
+7899fed7	known (Windows / Linux, the same machine)	
+73ac2542	the disk	
+05863c7f	the memory	
+e68e8a46	the owner's bench	
+b147f563	the owner's own bench of v2.9.59	
+21f02291	the processor	
 ae7a4a81	Bible	
 60685a05	Holy Bible - an ASMO program, just to be there.	
 2aaf6424	Planned (T38 of the list): the program is not written yet.	
@@ -1455,6 +1473,41 @@ b43555d0	battery brief
 1d1f2ae9	import PATH   a file of the other stick (or of the partition `lolz P` chose) comes in:\n              NAME.py as the object NAME (type:script), which `build NAME` compiles; any other file as it is.\n              The path is counted from the top: import docs/prog.py\n	
 e0134ae4	lolz P     partition P of the list `parts` showed last is what `files` reads\nlolz off   the USB stick again\n	
 2a8dac07	not named\n	
+20382105	  (no 256 MB of memory free: left out)\n	
+8611b6ef	  (no AVX2 + FMA on this processor: the fraction trials are left out)\n	
+3c291f23	  (the disk is small or its size unknown: no write trial - it would come near the container of the source)\n	
+56824839	  (the disk refused a read where the write trial would be: no write)\n	
+322329d4	  (the disk refused a read: left out)\n	
+c9314f57	  (the disk refused a write: what stood there is put back)\n	
+b0d2909e	  disk.write.check  WHAT WAS READ BACK IS NOT WHAT WAS WRITTEN\n	
+77842631	  disk.write.check  what was written was read back the same\n	
+6b1dac83	  disk.write.undo   what stood there before is put back\n	
+9b5b5d01	- the disk the system runs from\n	
+aa9ef45f	- the memory (256 MB)\n	
+fed56be3	- the processor\n	
+a4d0e5cf	128 KB, one core	
+c6507c4f	16 KB read again and again, one core	
+316fe7c5	16 MB in a row (HDD ~100, SATA SSD ~500, a stick 20-200)	
+bbf0e835	2 MB, one core	
+10168c71	32 MB in a row (Windows, CrystalDiskMark: HDD 5400 rpm ~100, SATA SSD ~550, USB 3 stick 100-400, USB 2 ~35)	
+440b0439	AVX2 + FMA, all cores (i5-7300HQ: at most ~400; Linux/Windows tools reach 300-380)	
+9ebd2ba5	AVX2 + FMA, one core (i5-7300HQ: at most 112 at 3.5 GHz; Linux/Windows tools reach 90-105)	
+2afd62ed	G-ops/s	
+56ac3696	GFLOPS	
+3185c2ef	KASM	
+f93aeba9	all cores (DDR4-2400 two channels: AIDA64 ~28-32)	
+7a4e93e1	all cores (DDR4-2400 two channels: at most 38.4, AIDA64 ~30; one channel 19.2; DDR5-4800 two channels: 76.8)	
+a6ed371b	benchmark - this machine measured by NinuxOS itself; beside each number: what is known of Windows and Linux on a Lenovo Y520 (i5-7300HQ, DDR4-2400)\n	
+88ae300b	benchmark: done.\n	
+4caa114d	cores that took work (the Y520: 4)	
+9fa130ed	one core (Windows, AIDA64, DDR4-2400 laptops: ~18-22)	
+6abdd209	one core, bytes copied (Windows: ~12-18)	
+321914b1	one core, past the caches (Windows: ~15-20)	
+20c83a4a	one step in 64 MB nobody can guess (DDR4 laptops: 70-90; DDR5: 90-110)	
+aab12629	reads of 4 KB here and there, one at a time (HDD ~80-120, SATA SSD ~8000-10000, a stick 1000-3000)	
+878e7ec6	the counter of ticks (the i5-7300HQ: 2.5 base, 3.5 turbo)	
+ae89dc38	the kernel's SHA-256, one core (OpenSSL on the same chip: ~400 with AVX2, ~200 plain)	
+e7a07a6c	whole-number operations, one core (Kaby Lake: up to 4 a tick, ~12 at 3 GHz)	
 803299bd	                                        the second (0x71008):	
 d465b9b1	                                        the third (0x72008): 	
 1cb6d796	    a loop: 10 + 9 + ... + 1 = 55:      	
@@ -1552,7 +1605,6 @@ cb3b2a2a	, the mark:
 03c368bb	>the ninth generation (Coffee Lake) - the one kernels in PyTon are to be written for first\n	
 1bbbbae0	A graphics chip, 	
 80fb5a63	Fthe twelfth generation (Alder Lake): other instructions than the ninth\n	
-3185c2ef	KASM	
 dff106ec	The chip's outputs that draw (bit 31): the first (0x70008): 	
 d1a227cd	The units of the chip wrote this	
 73865805	Ythe ninth generation (Kaby Lake) - the one kernels in PyTon are to be written for first\n	

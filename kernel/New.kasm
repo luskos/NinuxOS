@@ -207,6 +207,11 @@ shell_more:                             ; rbx = the word, r12 = what follows it
         call same_word_any_case
         test eax,eax
         jnz near chips_command
+        lea rsi,[rel bench_word]        ; v3.2.05: `benchmark` - how fast this machine is (k_bench)
+        mov rdi,rbx
+        call same_word_any_case
+        test eax,eax
+        jnz near bench_command
         lea rsi,[rel format_word]       ; v3.2.02: a disk made empty for a new NinuxOS
         mov rdi,rbx
         call same_word_any_case
@@ -760,6 +765,15 @@ api_guard_look:
         mov eax,0x18000
         mov cr3,rax
         call ob_known                   ; is its code in the Sentinel's list?
+        test eax,eax                    ; v3.2.05: a program the mux runs in its own memory is a copy there,
+        jnz api_guard_asked             ; at an address no table speaks of: the object of the cabinet with
+        mov rdi,[rel api_guard_object]  ; its identity is asked about instead (the identity is what the
+        call guard_copy_of              ; Sentinel judges in both ways)
+        test rax,rax
+        jz api_guard_asked
+        mov rdi,rax
+        call ob_known
+api_guard_asked:
         pop rcx
         mov cr3,rcx
         popfq
@@ -790,6 +804,35 @@ api_guard_known:
         pop rax
 api_guard_yes:
         lea r10,[rel api_table]
+        retq
+guard_copy_of:                          ; rdi = an object -> rax = the object of the cabinet in memory with its identity, or 0
+        push rbx
+        push r12
+        push r13
+        mov r12d,[rdi+0x4c]
+        call api_ob_count
+        mov r13,rax
+        xor ebx,ebx
+guard_copy_next:
+        cmp rbx,r13
+        jae guard_copy_none
+        mov rdi,rbx
+        call cabinet_entry
+        inc rbx
+        test rax,rax
+        jz guard_copy_next
+        cmp [rax+0x18],r12d
+        jne guard_copy_next
+        mov eax,[rax+0x1c]
+        test eax,eax
+        jz guard_copy_next
+        jmp short guard_copy_out
+guard_copy_none:
+        xor eax,eax
+guard_copy_out:
+        pop r13
+        pop r12
+        pop rbx
         retq
         align 8, db 0
 api_guard_object:
@@ -2208,6 +2251,20 @@ suit_name_chips:
 suit_name_rays:
         db 'k_rays', 0
 
+; ---- v3.2.05: `benchmark` - this machine measured: the processor, the memory, the disk (the suit k_bench) ----
+; (`bench`, the owner's own of v2.9.59, stands in the core's table and is left as it is; this one goes further.)
+bench_command:
+        lea rdi,[rel wear_bench]
+        call suit_wear
+        test eax,eax
+        jz short bench_command_no
+        jmp qword near [abs 0x96020]
+bench_command_no:
+        add rsp,0x8
+        jmp near L_0b044
+bench_word:
+        db 'benchmark', 0
+
 ; ---- v3.1.39: the wardrobe - suits that share a place (the owner's design, said again on 12 October 2026) ----
 ; "The kernel, when it has something to do, puts on the suit that has that function, does it, and so changes
 ; suits - but itself stays small, like a pilot." Until now a suit, once on, stayed on, and every suit had a
@@ -2292,7 +2349,7 @@ suit_wear_end:
 
         align 8, db 0
 wardrobe:
-        dq wear_chips, wear_rays, wear_light, 0
+        dq wear_chips, wear_rays, wear_light, wear_bench, 0
 wear_chips:
         dq suit_name_chips, 0x96000, 0x8000
         db 0, 0, 0, 0, 0, 0, 0, 0
@@ -2304,6 +2361,11 @@ wear_light:                             ; v3.2.04: Photon's seventh switch
         db 0, 0, 0, 0, 0, 0, 0, 0
 suit_name_light:
         db 'k_light', 0
+wear_bench:                             ; v3.2.05: the word bench
+        dq suit_name_bench, 0x96000, 0x8000
+        db 0, 0, 0, 0, 0, 0, 0, 0
+suit_name_bench:
+        db 'k_bench', 0
 
 ; ---- v3.1.08: `vatman` - the driver of circuits in memory, tried on this machine (T93, T96) --------
 ; The word itself is in the suit k_words (entry 2); here the suit is put on.

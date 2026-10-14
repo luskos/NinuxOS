@@ -254,6 +254,24 @@ b32e96d8	apps/Based.asmo	1	yes	ESC closes - then nobody answers
 e7cedb32	apps/Based.asmo	1	yes	The engine of the database. Programs ask it; it answers.
 3c7079f8	apps/Based.asmo	1	yes	through texts of the cabinet:    
 3953f3af	apps/Based.asmo	1	yes	through the relay of the kernel: 
+88ece51c	apps/Benchmarks.asmo	1	yes	 numbers of runs before are kept in `
+60a11fc0	apps/Benchmarks.asmo	1	yes	 numbers read and kept in `
+e06a7ff8	apps/Benchmarks.asmo	1	yes	) - the screen waits until it is done
+e4f03b7c	apps/Benchmarks.asmo	1	yes	1 processor  2 memory  3 disk  4 the owner's bench  5 Vatman  A all  T text  arrows  ESC
+4f46ac72	apps/Benchmarks.asmo	4	maybe	Benchmarks
+ac358e19	apps/Benchmarks.asmo	1	yes	Nothing measured yet. Press A (all), or 1, 2, 3 one by one.
+51d5022c	apps/Benchmarks.asmo	1	maybe	Vatman
+aba4eea1	apps/Benchmarks.asmo	1	yes	`. A measures all of it.
+77df4af5	apps/Benchmarks.asmo	1	yes	all of it measured; the averages are of every run kept
+3fb1631d	apps/Benchmarks.asmo	2	yes	benchmark cpu
+0c594bcd	apps/Benchmarks.asmo	2	yes	benchmark disk
+f7a6a266	apps/Benchmarks.asmo	2	yes	benchmark memory
+7899fed7	apps/Benchmarks.asmo	1	yes	known (Windows / Linux, the same machine)
+73ac2542	apps/Benchmarks.asmo	2	yes	the disk
+05863c7f	apps/Benchmarks.asmo	2	yes	the memory
+e68e8a46	apps/Benchmarks.asmo	2	yes	the owner's bench
+b147f563	apps/Benchmarks.asmo	1	yes	the owner's own bench of v2.9.59
+21f02291	apps/Benchmarks.asmo	2	yes	the processor
 ae7a4a81	apps/Bible.asmo	5	maybe	Bible
 60685a05	apps/Bible.asmo	2	yes	Holy Bible - an ASMO program, just to be there.
 2aaf6424	apps/Bible.asmo	1	yes	Planned (T38 of the list): the program is not written yet.
@@ -1455,6 +1473,41 @@ b43555d0	kernel/New.kasm	2	yes	battery brief
 1d1f2ae9	kernel/New.kasm	1	yes	import PATH   a file of the other stick (or of the partition `lolz P` chose) comes in:\n              NAME.py as the object NAME (type:script), which `build NAME` compiles; any other file as it is.\n              The path is counted from the top: import docs/prog.py\n
 e0134ae4	kernel/New.kasm	1	yes	lolz P     partition P of the list `parts` showed last is what `files` reads\nlolz off   the USB stick again\n
 2a8dac07	kernel/New.kasm	1	yes	not named\n
+20382105	kernel/suits/Bench.kasm	1	yes	  (no 256 MB of memory free: left out)\n
+8611b6ef	kernel/suits/Bench.kasm	1	yes	  (no AVX2 + FMA on this processor: the fraction trials are left out)\n
+3c291f23	kernel/suits/Bench.kasm	1	yes	  (the disk is small or its size unknown: no write trial - it would come near the container of the source)\n
+56824839	kernel/suits/Bench.kasm	1	yes	  (the disk refused a read where the write trial would be: no write)\n
+322329d4	kernel/suits/Bench.kasm	1	yes	  (the disk refused a read: left out)\n
+c9314f57	kernel/suits/Bench.kasm	1	yes	  (the disk refused a write: what stood there is put back)\n
+b0d2909e	kernel/suits/Bench.kasm	1	yes	  disk.write.check  WHAT WAS READ BACK IS NOT WHAT WAS WRITTEN\n
+77842631	kernel/suits/Bench.kasm	1	yes	  disk.write.check  what was written was read back the same\n
+6b1dac83	kernel/suits/Bench.kasm	1	yes	  disk.write.undo   what stood there before is put back\n
+9b5b5d01	kernel/suits/Bench.kasm	1	yes	- the disk the system runs from\n
+aa9ef45f	kernel/suits/Bench.kasm	1	yes	- the memory (256 MB)\n
+fed56be3	kernel/suits/Bench.kasm	1	yes	- the processor\n
+a4d0e5cf	kernel/suits/Bench.kasm	1	yes	128 KB, one core
+c6507c4f	kernel/suits/Bench.kasm	1	yes	16 KB read again and again, one core
+316fe7c5	kernel/suits/Bench.kasm	1	yes	16 MB in a row (HDD ~100, SATA SSD ~500, a stick 20-200)
+bbf0e835	kernel/suits/Bench.kasm	1	yes	2 MB, one core
+10168c71	kernel/suits/Bench.kasm	1	yes	32 MB in a row (Windows, CrystalDiskMark: HDD 5400 rpm ~100, SATA SSD ~550, USB 3 stick 100-400, USB 2 ~35)
+440b0439	kernel/suits/Bench.kasm	1	yes	AVX2 + FMA, all cores (i5-7300HQ: at most ~400; Linux/Windows tools reach 300-380)
+9ebd2ba5	kernel/suits/Bench.kasm	1	yes	AVX2 + FMA, one core (i5-7300HQ: at most 112 at 3.5 GHz; Linux/Windows tools reach 90-105)
+2afd62ed	kernel/suits/Bench.kasm	1	yes	G-ops/s
+56ac3696	kernel/suits/Bench.kasm	1	yes	GFLOPS
+3185c2ef	kernel/suits/Bench.kasm	9	yes	KASM
+f93aeba9	kernel/suits/Bench.kasm	1	yes	all cores (DDR4-2400 two channels: AIDA64 ~28-32)
+7a4e93e1	kernel/suits/Bench.kasm	1	yes	all cores (DDR4-2400 two channels: at most 38.4, AIDA64 ~30; one channel 19.2; DDR5-4800 two channels: 76.8)
+a6ed371b	kernel/suits/Bench.kasm	1	yes	benchmark - this machine measured by NinuxOS itself; beside each number: what is known of Windows and Linux on a Lenovo Y520 (i5-7300HQ, DDR4-2400)\n
+88ae300b	kernel/suits/Bench.kasm	1	yes	benchmark: done.\n
+4caa114d	kernel/suits/Bench.kasm	1	yes	cores that took work (the Y520: 4)
+9fa130ed	kernel/suits/Bench.kasm	1	yes	one core (Windows, AIDA64, DDR4-2400 laptops: ~18-22)
+6abdd209	kernel/suits/Bench.kasm	1	yes	one core, bytes copied (Windows: ~12-18)
+321914b1	kernel/suits/Bench.kasm	1	yes	one core, past the caches (Windows: ~15-20)
+20c83a4a	kernel/suits/Bench.kasm	1	yes	one step in 64 MB nobody can guess (DDR4 laptops: 70-90; DDR5: 90-110)
+aab12629	kernel/suits/Bench.kasm	1	yes	reads of 4 KB here and there, one at a time (HDD ~80-120, SATA SSD ~8000-10000, a stick 1000-3000)
+878e7ec6	kernel/suits/Bench.kasm	1	yes	the counter of ticks (the i5-7300HQ: 2.5 base, 3.5 turbo)
+ae89dc38	kernel/suits/Bench.kasm	1	yes	the kernel's SHA-256, one core (OpenSSL on the same chip: ~400 with AVX2, ~200 plain)
+e7a07a6c	kernel/suits/Bench.kasm	1	yes	whole-number operations, one core (Kaby Lake: up to 4 a tick, ~12 at 3 GHz)
 803299bd	kernel/suits/Chips.kasm	1	yes	                                        the second (0x71008):
 d465b9b1	kernel/suits/Chips.kasm	1	yes	                                        the third (0x72008): 
 1cb6d796	kernel/suits/Chips.kasm	1	yes	    a loop: 10 + 9 + ... + 1 = 55:      
@@ -1552,7 +1605,6 @@ cb3b2a2a	kernel/suits/Chips.kasm	1	yes	, the mark:
 03c368bb	kernel/suits/Chips.kasm	1	yes	>the ninth generation (Coffee Lake) - the one kernels in PyTon are to be written for first\n
 1bbbbae0	kernel/suits/Chips.kasm	1	yes	A graphics chip, 
 80fb5a63	kernel/suits/Chips.kasm	1	yes	Fthe twelfth generation (Alder Lake): other instructions than the ninth\n
-3185c2ef	kernel/suits/Chips.kasm	8	yes	KASM
 dff106ec	kernel/suits/Chips.kasm	1	yes	The chip's outputs that draw (bit 31): the first (0x70008): 
 d1a227cd	kernel/suits/Chips.kasm	1	yes	The units of the chip wrote this
 73865805	kernel/suits/Chips.kasm	1	yes	Ythe ninth generation (Kaby Lake) - the one kernels in PyTon are to be written for first\n

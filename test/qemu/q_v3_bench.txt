@@ -1,0 +1,15 @@
+# q_v3_bench.txt - v3.2.05: the word `benchmark` (the suit k_bench): the processor, the memory, the disk
+qemu -smp 4 -m 2G -cpu max
+waitlog [chain] the system started 90
+wait 6
+esc
+wait 3
+type benchmark cpu
+wait 40
+snap bn_01_cpu
+type benchmark memory
+wait 60
+snap bn_02_memory
+type benchmark disk
+wait 60
+snap bn_03_disk

@@ -680,10 +680,11 @@ def compare_programs(nasm, img, tables, drawer, changed):
     changed.append('the drawer compare: %d programs of v2.9.59 compiled by the new py2asm (%s)' % (len(names), ', '.join(names)))
 
 
-SUITS = {'k_tools': 'Tools', 'k_usb12': 'USB12', 'k_net': 'Network', 'k_sound': 'Sound', 'k_tuner': 'Tuner', 'k_puffer': 'Puffer', 'k_words': 'Words', 'k_chips': 'Chips', 'k_rays': 'Rays', 'k_light': 'Light'}
-NEW_SUITS = (('k_tuner', 0x38000), ('k_puffer', 0x3C800), ('k_words', 0x8E000), ('k_chips', 0x96000), ('k_rays', 0x96000), ('k_light', 0x96000))           # suits v2.9.59 did not have: made from k_tools' object (v3.0.63)
+SUITS = {'k_tools': 'Tools', 'k_usb12': 'USB12', 'k_net': 'Network', 'k_sound': 'Sound', 'k_tuner': 'Tuner', 'k_puffer': 'Puffer', 'k_words': 'Words', 'k_chips': 'Chips', 'k_rays': 'Rays', 'k_light': 'Light', 'k_bench': 'Bench'}
+NEW_SUITS = (('k_tuner', 0x38000), ('k_puffer', 0x3C800), ('k_words', 0x8E000), ('k_chips', 0x96000), ('k_rays', 0x96000), ('k_light', 0x96000), ('k_bench', 0x96000))           # suits v2.9.59 did not have: made from k_tools' object (v3.0.63)
 
 
+DRAWER_SUITS = ('k_light', 'k_bench')     # v3.2.05: suits of the wardrobe that live in the drawer `system` (found by their name anywhere)
 SUIT_ROOM = {0x30000: 0x8000, 0x38000: 0x4800, 0x3C800: 0x2800, 0x80000: 0x2000, 0x82000: 0x4000, 0x86000: 0x8000, 0x8E000: 0x8000, 0x96000: 0x8000}   # the slot: what fits
 
 
@@ -801,7 +802,8 @@ def new_suits(img, tables, changed):
         old = old[:0x4C] + bytes(4) + old[0x50:]                # an identity of its own
         code = b'\x90' * 16
         new = bytes(64) + struct.pack('<QQ', slot, len(code)) + bytes(img[data + 80:data + 96]) + code
-        said, line = add_object(img, tables, rebuild_object(old, new, 'the suit ' + name), name)
+        into = system_drawer(img, tables) if name in DRAWER_SUITS else None    # v3.2.05: not at the top - Source keeps its place on the desk
+        said, line = add_object(img, tables, rebuild_object(old, new, 'the suit ' + name), name, into)
         changed.append('a new suit: ' + said)
         lines.append(line)
     return lines

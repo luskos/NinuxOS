@@ -1,0 +1,23 @@
+# q_v3_benchmarks.txt - v3.2.05: the program Benchmark on the desk: the processor, the memory, the disk, the owner's bench
+qemu -smp 4 -m 2G -cpu max
+waitlog [chain] the system started 90
+wait 12
+moveto 352 423
+click
+wait 8
+snap bm_01_open
+key 1
+wait 45
+snap bm_02_cpu
+key 2
+wait 80
+snap bm_03_memory
+key 3
+wait 40
+snap bm_04_disk
+key 4
+wait 30
+snap bm_05_owners_bench
+key t
+wait 3
+snap bm_06_text

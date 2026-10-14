@@ -1,0 +1,353 @@
+# Benchmarks.asmo - Benchmark: how fast this machine is - the processor, the memory, the disk, the accelerators
+# (NinuxOS v3.2.05; the owner, 14 October 2026: "a benchmark app for the desk ... under the most load ... average
+# values ... well-known benchmarks we can compare with known values").
+#
+# The measuring is done by the kernel, on the bare metal: the word `benchmark` (the suit k_bench) and the owner's
+# own `bench` of v2.9.59; this program asks the shell for them (shell_ask), reads every line of a result
+# (`  key  value unit  what is known`), keeps every run in the text object `benchmark_runs` and shows, for each
+# measure, what it was now, the average of all runs kept, how many runs, and what Windows and Linux are known to
+# give on the same machine. Vatman's word is shown as it speaks (T).
+# Keys: 1 the processor, 2 the memory, 3 the disk (it writes 16 MB where nothing lies and puts back what stood
+# there), 4 the owner's bench, 5 Vatman, A all of 1 - 4, T the text of the last word, arrows scroll, ESC closes.
+
+from look import look_load, look_changed, look_colour
+META = {"type": "icon", "label": "Benchmarks", "kind": "app"}   # (the label must be the name: the shield knows a program by it)
+
+LK = []         # the look of the system, as it was last read (pyton/look.py)
+
+
+def _c(role):
+    if len(LK) == 0:
+        LK.append(look_load())
+    return look_colour(LK[0], role)
+
+
+def _look_new():
+    if len(LK) == 0:
+        LK.append(look_load())
+        return 0
+    if look_changed(LK[0]):
+        LK.pop()
+        LK.append(look_load())
+        return 1
+    return 0
+
+
+KEYS = []       # the measures, in the order they first came
+NOW = {}        # key -> the value of this time, in hundredths
+UNIT = {}       # key -> its unit
+NOTE = {}       # key -> what is known beside it
+SUM = {}        # key -> the sum of all runs kept (hundredths)
+CNT = {}        # key -> how many runs
+RAW = []        # the lines the last word said
+mode = 0        # 0 the table, 1 the text of the last word
+status = ""
+top = 0
+wx = 0
+wy = 0
+WW = 900
+WH = 560
+RUNS = "benchmark_runs"
+
+
+def draw(x, y):
+    fill_round(x + 24, y + 8, 48, 48, 0x1C1A32, 6)
+    i = 0
+    while i < 5:
+        h = 8 + i * 7
+        fill(x + 29 + i * 8, y + 50 - h, 6, h, 0x00D6B4)
+        i = i + 1
+    fill(x + 28, y + 14, 40, 3, 0xFFB020)
+    text(x + 9, y + 59, "Benchmarks", 0x000000)
+    text(x + 8, y + 58, "Benchmarks", 0xFFFFFF)
+
+
+def _sh(line):
+    # a line of the shell carried out by the system; what the shell said
+    if shell_ask(line) < 0:
+        return ""
+    while shell_state() == 1:
+        poll()
+    return shell_answer()
+
+
+def _lines(s):
+    out = []
+    w = ""
+    for ch in s:
+        if ch == chr(10):
+            out.append(w)
+            w = ""
+        else:
+            w = w + ch
+    if len(w) > 0:
+        out.append(w)
+    return out
+
+
+def _words(s):
+    out = []
+    w = ""
+    for ch in s:
+        if ch == " ":
+            if len(w) > 0:
+                out.append(w)
+            w = ""
+        else:
+            w = w + ch
+    if len(w) > 0:
+        out.append(w)
+    return out
+
+
+def _hundredths(t):
+    # "3.19" -> 319, "854" -> 85400; -1: not a number
+    whole = 0
+    part = 0
+    digits = 0
+    seen = 0
+    for ch in t:
+        c = ord(ch)
+        if c >= 48 and c <= 57:
+            if seen == 0:
+                whole = whole * 10 + c - 48
+            elif digits < 2:
+                part = part * 10 + c - 48
+                digits = digits + 1
+        elif ch == "." and seen == 0:
+            seen = 1
+        else:
+            return -1
+    while digits < 2:
+        part = part * 10
+        digits = digits + 1
+    return whole * 100 + part
+
+
+def _shown(h):
+    s = str(h // 100) + "."
+    p = h % 100
+    if p < 10:
+        s = s + "0"
+    return s + str(p)
+
+
+def _put(key, value, unit, note):
+    if key not in SUM:
+        SUM[key] = 0
+        CNT[key] = 0
+    if key not in KEYS:
+        KEYS.append(key)
+    NOW[key] = value
+    UNIT[key] = unit
+    NOTE[key] = note
+    SUM[key] = SUM[key] + value
+    CNT[key] = CNT[key] + 1
+
+
+def _read(said):
+    # the lines of a result: `  key value unit  what is known` (benchmark) or `  N name value unit` (bench)
+    got = []
+    for ln in _lines(said):
+        if len(ln) > 4 and ln[0:2] == "  " and ln[2] != " " and ln[2] != "(":
+            w = _words(ln)
+            if len(w) >= 3 and w[0].find(".") > 0:
+                v = _hundredths(w[1])
+                if v >= 0:
+                    note = ""
+                    i = 3
+                    while i < len(w):
+                        note = note + w[i] + " "
+                        i = i + 1
+                    _put(w[0], v, w[2], note)
+                    got.append(w[0] + " " + str(v))
+            elif len(w) >= 4 and _hundredths(w[0]) >= 0:
+                j = 1                   # the name may be two words: "disk read", "one core"
+                while j < len(w) and _hundredths(w[j]) < 0:
+                    j = j + 1
+                if j < len(w) and j > 1:
+                    nm = "bench." + "_".join(w[1:j])
+                    unit = ""
+                    i = j + 1
+                    while i < len(w):
+                        unit = unit + w[i] + " "
+                        i = i + 1
+                    _put(nm, _hundredths(w[j]), unit, "the owner's own bench of v2.9.59")
+                    got.append(nm + " " + str(_hundredths(w[j])))
+    return got
+
+
+def _load_runs():
+    # every run kept before: a line `key hundredths`
+    if meta_of(RUNS, "type") == "":
+        return 0
+    n = 0
+    for ln in _lines(load_text(RUNS)):
+        w = _words(ln)
+        if len(w) == 2:
+            v = _hundredths(w[1])
+            if v >= 0:
+                if w[0] not in SUM:
+                    SUM[w[0]] = 0
+                    CNT[w[0]] = 0
+                    KEYS.append(w[0])
+                SUM[w[0]] = SUM[w[0]] + v
+                CNT[w[0]] = CNT[w[0]] + 1
+                n = n + 1
+    return n
+
+
+def _keep_runs(got):
+    old = ""
+    if meta_of(RUNS, "type") != "":
+        old = load_text(RUNS)
+    for g in got:
+        w = _words(g)
+        old = old + w[0] + " " + _shown(int(w[1])) + chr(10)
+    if len(old) > 60000:                # the oldest runs give way
+        cut = old.find(chr(10), len(old) - 60000)
+        old = old[cut + 1:len(old)]
+    save_text(RUNS, old)
+
+
+def _run(word, what):
+    global status, mode
+    status = "measuring: " + what + " (" + word + ") - the screen waits until it is done"
+    _show()
+    said = _sh(word)
+    while len(RAW) > 0:
+        RAW.pop()
+    for ln in _lines(said):
+        RAW.append(ln)
+    got = _read(said)
+    if len(got) > 0:
+        _keep_runs(got)
+    status = what + ": " + str(len(got)) + " numbers read and kept in `" + RUNS + "`"
+    if len(got) == 0:
+        mode = 1
+    _show()
+
+
+def _show():
+    window(wx, wy, WW, WH, "Benchmarks")
+    fill(wx + 12, wy + 36, WW - 24, WH - 48, _c("ground"))
+    text(wx + 20, wy + 42, "1 processor  2 memory  3 disk  4 the owner's bench  5 Vatman  A all  T text  arrows  ESC", _c("text_dim"))
+    text(wx + 20, wy + 62, status[0:(WW - 40) // 8], _c("on"))
+    if mode == 1:
+        y = wy + 88
+        i = top
+        while i < len(RAW) and y < wy + WH - 24:
+            text(wx + 20, y, RAW[i][0:(WW - 40) // 8], _c("text"))
+            y = y + 18
+            i = i + 1
+        return 0
+    fill(wx + 16, wy + 84, WW - 32, 20, _c("panel_hi"))
+    text(wx + 20, wy + 86, "measure", _c("accent"))
+    text(wx + 190, wy + 86, "now", _c("accent"))
+    text(wx + 290, wy + 86, "average", _c("accent"))
+    text(wx + 390, wy + 86, "runs", _c("accent"))
+    text(wx + 440, wy + 86, "unit", _c("accent"))
+    text(wx + 520, wy + 86, "known (Windows / Linux, the same machine)", _c("accent"))
+    y = wy + 108
+    i = top
+    room = (WW - 540) // 8
+    while i < len(KEYS) and y < wy + WH - 24:
+        k = KEYS[i]
+        text(wx + 20, y, k, _c("text"))
+        if k in NOW:
+            text(wx + 190, y, _shown(NOW[k]), _c("on"))
+        if CNT[k] > 0:
+            text(wx + 290, y, _shown(SUM[k] // CNT[k]), _c("text"))
+            text(wx + 390, y, str(CNT[k]), _c("text_dim"))
+        if k in UNIT:
+            text(wx + 440, y, UNIT[k][0:9], _c("text_dim"))
+        if k in NOTE:
+            text(wx + 520, y, NOTE[k][0:room], _c("text_dim"))
+        y = y + 19
+        i = i + 1
+    if len(KEYS) == 0:
+        text(wx + 20, wy + 120, "Nothing measured yet. Press A (all), or 1, 2, 3 one by one.", _c("text_dim"))
+    return 0
+
+
+def _resized():
+    global WW, WH
+    WW = window_w()
+    WH = window_h()
+    if WW < 480:
+        WW = 480
+    if WH < 240:
+        WH = 240
+    _show()
+
+
+def open(sw, sh):
+    global wx, wy, WW, WH, mode, top, status
+    WW = sw - 60
+    if WW > 1100:
+        WW = 1100
+    WH = sh - 120
+    if WH > 640:
+        WH = 640
+    wx = (sw - WW) // 2
+    wy = (sh - 34 - WH) // 2
+    n = _load_runs()
+    status = str(n) + " numbers of runs before are kept in `" + RUNS + "`. A measures all of it."
+    _show()
+    asked = window_w()
+    prev = 0
+    while True:
+        e = poll()
+        if _look_new() == 1:
+            _show()
+        if e == 3:
+            _resized()
+        if e == 1:
+            k = key()
+            if k == 27:
+                break
+            if k == 49:
+                mode = 0
+                _run("benchmark cpu", "the processor")
+            elif k == 50:
+                mode = 0
+                _run("benchmark memory", "the memory")
+            elif k == 51:
+                mode = 0
+                _run("benchmark disk", "the disk")
+            elif k == 52:
+                mode = 0
+                _run("bench", "the owner's bench")
+            elif k == 53:
+                mode = 1
+                top = 0
+                _run("vatman", "Vatman")
+            elif k == 97 or k == 65:
+                mode = 0
+                _run("benchmark cpu", "the processor")
+                _run("benchmark memory", "the memory")
+                _run("benchmark disk", "the disk")
+                _run("bench", "the owner's bench")
+                status = "all of it measured; the averages are of every run kept"
+                _show()
+            elif k == 116 or k == 84:
+                mode = 1 - mode
+                top = 0
+                _show()
+            elif k == 0x80 and top > 0:
+                top = top - 1
+                _show()
+            elif k == 0x81:
+                top = top + 1
+                _show()
+        elif e == 2:
+            mx = mouse_x()
+            my = mouse_y()
+            cursor_show(mx, my)
+            b = mouse_buttons()
+            if b == 1 and prev == 0:
+                if mx >= wx + WW - 26 and mx < wx + WW - 8 and my >= wy + 6 and my < wy + 24:
+                    break
+            prev = b
+    cursor_hide()
+    return 0
