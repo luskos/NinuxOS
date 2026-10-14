@@ -30,12 +30,19 @@ system can be run here in QEMU (`python tools/qemu/qrun.py SCRIPT --img IMAGE --
   and put objects together easily from the machine with Ninux itself - many people will use intelligences, but it
   is no bad thing to make it as it should be and as I have explained it." After it: the Relay (the real USB wire).
 
+**Since then (session 0b369c3f, 14 October 2026)**: the DeepSeek talks read for the engine (docs/ENGINE_IDEAS.md,
+T126), a Python Photon with 20 trials (test/photon_lab, docs/ENGINE_LAB.md), **v3.2.04** Photon key 7 `lit` (suit
+k_light), **v3.2.05** Benchmarks (word `benchmark`, suit k_bench, app on the desk) and the shield mended for programs of
+the desk. **The kernel has 8 bytes of room left**: everything new goes into suits. A program's META label must be its
+object name. Waiting on the Y520: Photon 7, Benchmarks (A, three times). New ideas written: T127 (memory zipper), T128
+(Vatman's engine instructions), the owner's "bake an animated body from the inside out" (in the v3.2.05 entry).
 **T122, where it stands (v3.2.03)**: the round page -> socket of an object -> answer works in QEMU for Base (key P;
 test/qemu/q_v3_basepage.txt). The rule found: the PyTon of pages takes no call inside a call - a line each.
-Interfacer writes the wiring (a button that DOES `object.socket`, `keep()` for the fields). Next, in order: Base
-whole as a page (sockets `tables`, `show` beside `ask`); the answer of a socket read by the page without three
-clicks - that wants the new shower of pages (T123: a page function `call("object.socket")`); Based folded into
-Base; the five small programs; the libraries as objects. The entry of v3.2.03 below has the reasons.
+Interfacer writes the wiring (a button that DOES `object.socket`, `keep()` for the fields). **Step 1 is written and not
+yet applied**: build/work/patch_3205.py with build/work/Basepage.asmo (`python build/work/patch_3205.py
+build/work/Basepage.asmo`) - the page of Base an object of its own (pages/Basepage.asmo), sockets `tables`, `show`,
+`ask` writing only into its element `out`. Then: the answer read without three clicks (T123's `call`); Based folded into
+Base; the five small programs; the libraries as objects.
 
 **Open, the owner's to decide**: the cabinet grows towards the UEFI start (objects end near sector 23500, the UEFI
 start is at 32768: about 4 MB of new objects - the kernel's `disk_find_room` knows no limit); the whole cabinet
@@ -503,6 +510,20 @@ the formats and the rest we shall think of later." So these three stand before t
   calls a True Frame below 40 dB - worst frame 51.7 dB instead of 29.5 at 55% of the light work; a tile equaliser
   helps little here; a fish-eye buffer (5 x 3 views around the eye) gives turning in place with no geometry and no
   shading (32.5 dB), must be built lazily; the photon cloud with colour on it is itself the all-viewpoints buffer.
+
+- [ ] **T127. A memory "zipper" (the owner, 14 October 2026).** "Can a zipper go through the data of a bank and zip it,
+  with a database of bit patterns written beforehand ... shortening the information would raise the MT/s." [Claude:
+  general zipping (LZ, deflate) loses - a core undoes it at 2-4 GB/s and reads memory at ~20; what wins is cheap coding
+  with a dictionary made beforehand, as the owner says: a block of noughts one bit, numbers near a base kept as small
+  differences, frequent patterns by their number (known as FPC and BDI: 1.5-2x the effective bandwidth, in hardware).
+  In software it pays only where data is foreseeable: Photon's buffers (half floats already 2x), the T axis, textures,
+  the database's tables. Next: a lab trial on real memory contents - how much it shrinks, what decoding a byte costs.]
+- [ ] **T128. Vatman's own instructions for the engine (the owner, 14 October 2026; with T97).** "Instructions the chip
+  has not got - a square root, E = mc2 - for the 3D." [Claude: Vatman makes them out of the real ones (AVX2/FMA, the quick
+  reciprocal root and one Newton step) and runs them a whole row at once, on the cores or the Intel chip: the gain is no
+  interpreter, one pass, the best road chosen per kind. First for Photon: light on a point (key 7), the move over time,
+  the tone; then root, reciprocal root, dot, cross, matrix x points, smooth least, a step along a ray, mix.]
+  (And to T117: a pager on the disk gives MORE memory, never faster - a disk is 10-400 times slower and 1000 times later.)
 
 ### A. The desk
 
