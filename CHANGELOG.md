@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.2.22** (14 October 2026)
+  - py2asm writes the compiler's fingerprint, not the system's version, into every object: programs no longer change with every version (T135).
 - **v3.2.21** (14 October 2026)
   - The curtain: always a little shown at the top, slides down, its clock and date tick; the clock off the bar. The chat history kept off git. T135, T136 (docs/VDNA.md) written down.
 - **v3.2.20** (14 October 2026)

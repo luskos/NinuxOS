@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.2.21 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.2.22 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -155,6 +155,14 @@ Npad's reader - T102 MarsCraft - T103 printer - T111 NVision - T112 Fast - T115 
   system changed should not touch everything else, or where it must, be made so that they fit - a standard where the
   dependencies cannot be avoided." [To read first: how `update` decides what to write and how the Sentinel's list is
   checked against the new kernel.]
+  **Found (v3.2.22)**: one reason the update touched everything - every program compiled by py2asm carried the
+  system's version in its META (`made: py2asm (v3.2.19)`): Chess of v3.2.19 and of v3.2.20 differed in 2 bytes and in
+  nothing else, and so did all 41 programs, though only Desk2 and Help had changed. Now `made` carries the compiler's
+  own fingerprint (`py2asm (compiler d81ff0d6)`): an object changes only when its source or the compiler changes.
+  The kernel still has the version in its texts (it is one piece; it changes with every version). **Next**: `update`
+  is in the suit k_tools (kernel/suits/Tools.kasm, read back from v2.9.59 - much of it "not read yet"): read how it
+  picks what to write and where the Sentinel refuses; then the owner's two phases (the Sentinel and the kernel first,
+  a restart, then the objects) and a key the old Sentinel knows the new one by.
 - [ ] **T136. vDNA: the system as a string - a constructor instead of image files.** The owner's idea in full in
   docs/VDNA.md: a constructor that starts first (before the kernel, or as one with it) and weaves files and functions
   from one thread of symbols - construct, deconstruct, autoconstruct, autoseed; the kernel seeded back into its DNA at
@@ -1047,6 +1055,15 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.2.22** **T135, the first cause found: every program carried the system's version, so every update rewrote them all.** The
+owner (14 Oct): "the update seems to update many things that have nothing to do with what we improved". py2asm wrote
+`made: py2asm (vX.Y.ZZ)` into the META of every object it made - Chess of v3.2.19 and of v3.2.20 differed in those 2
+bytes and in nothing else, and so did all 41 programs, though only Desk2 and Help had changed between them; each new
+version therefore gave every program a new hash in the Sentinel's list and gave `update` every program to write.
+Now `made` carries the compiler's own fingerprint (`py2asm (compiler d81ff0d6)`, the first 8 letters of the SHA-256
+of py2asm.py, prelude.py, runtime.inc and the platform files): a program changes only when its source or the compiler
+does. The kernel keeps the version in its texts (one piece, it changes anyway). Next for T135: read `update` in the suit
+k_tools and where the Sentinel refuses; then the two phases the owner proposed.
 - [ ] **v3.2.21** **The curtain slides and always shows a little; its clock goes on; the chat history no longer goes to GitHub.** The owner
 (14 Oct, evening): "the curtain at the top with Settings, Files, Shell - a slide, and a little of it always shown so one
 knows something is there; the mouse on it and a click, and it comes down; it shows the clock, it can show the date too,
@@ -3291,7 +3308,8 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.21):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.22):
+      98. Nothing to see; after the next `update` fewer objects are written - only the ones that changed.
       97. *The curtain (v3.2.21)*: at the middle of the top edge a thin grip - the mouse on it lights it; a click slides the
 curtain down; the time and the date there go on while it is down.
       96. *help (v3.2.20)*: in the shell `help` - every word in columns; `help format`, `help files`. *The taskbar*: at the right,

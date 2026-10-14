@@ -46,6 +46,17 @@ class CompileError(Exception):
     pass
 
 
+def compiler_print():
+    """the compiler's own fingerprint: the first 8 letters of the SHA-256 of its files. Written into every object's META
+    (`made`) in place of the system's version (v3.2.22, T135): an object changes only when its source or the compiler
+    changed - an update need not write again what was not touched (the version made all 41 programs differ each time)"""
+    import hashlib
+    h = hashlib.sha256()
+    for name in ('py2asm.py', 'prelude.py', 'runtime.inc', 'platform_ninux.inc', 'ninux_system.inc', 'libload.inc'):
+        h.update(open(os.path.join(HERE, name), 'rb').read().replace(b'\r\n', b'\n'))
+    return 'compiler ' + h.hexdigest()[:8]
+
+
 def fail(node, text):
     raise CompileError('line %d: %s' % (getattr(node, 'lineno', 0), text))
 
@@ -1198,7 +1209,7 @@ class Compiler:
                 raise CompileError('a socket takes at most two values: def %s' % s)
         meta['sockets'] = ','.join(sockets)
         meta.setdefault('lang', 'pyton')
-        meta['made'] = 'py2asm (v%s)' % open(os.path.join(HERE, '..', 'VERSION')).read().strip()
+        meta['made'] = 'py2asm (%s)' % compiler_print()
         o = ['org 0', '%include "platform_ninux.inc"', 'obj_start:',
              "        db 'OMSA'", '        dd 4', '        dq obj_end - obj_start',
              '        dq obj_data - obj_start', '        dq obj_meta - obj_start',
@@ -1392,7 +1403,7 @@ class Compiler:
         meta['name'] = self.object_name
         meta['exports'] = ','.join(self.exports)
         meta['lang'] = 'pyton'
-        meta['made'] = 'py2asm --library (v%s)' % open(os.path.join(HERE, '..', 'VERSION')).read().strip()
+        meta['made'] = 'py2asm --library (%s)' % compiler_print()
         o = ['bits 64', 'org 0', 'obj_start:',
              "        db 'OMSA'", '        dd 4', '        dq obj_end - obj_start',
              '        dq obj_data - obj_start', '        dq obj_meta - obj_start',
