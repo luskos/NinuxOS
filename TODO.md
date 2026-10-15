@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.2.30 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.2.31 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1144,6 +1144,13 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.2.31** **T125, the carry: a touch pointer on the Xperia PLAY, calibrated.** The touchscreen's multi-touch axes
+(ABS_MT_POSITION_X/Y, range ~966x853, read with EVIOCGABS) move a cursor; plain ABS_X/Y are the accelerometer
+(tilt) and are left for a future tilt control. Calibration: tap two opposite corners (top-left, bottom-right),
+twice each averaged, auto-advancing on finger-up; Select re-runs it. Lesson that cost several boots: keep the
+carry's init ELF lean - a ~25 KB build with deep nested ifs ran in QEMU but would not boot on the real phone (it
+reset to Android); ~24 KB boots. Next on the roadmap (docs/XPERIA_PLAY.md): text (a full font + a console), then a
+shell, then PyTon over armlinux.
 - [ ] **v3.2.30** **T125, the carry: NinuxOS boots STANDALONE on the real Xperia PLAY (R800i) and reads its keys.** The owner
 unlocked the bootloader (his choice: path 3, not rooting Android) and we boot our own image - Sony's 2.6.32 kernel
 with NinuxOS as its init - by `python tools/fastboot.py boot build/carry/ninux_play.img` (the Android .img form;
@@ -3491,7 +3498,7 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.30):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.31):
       105. *NinuxOS on the real telephone (v3.2.29)*: on the telephone - USB debugging on (Settings - Applications -
 Development), USB as MSC mode, Zadig puts WinUSB on its ADB interface (the one whose USB ID ends 615D, Interface 1).
 `python tools/adb.py devices` (says R800i, 2.3.4, uid 2000 shell), then `python tools/adb.py carry` - pushes NinuxOS to

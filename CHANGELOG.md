@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.2.31** (15 October 2026)
+  - T125: a calibrated touch pointer on the Xperia PLAY - the touchscreen's multi-touch axes move a cursor (tap two opposite corners twice each to calibrate, Select re-runs it); plain ABS_X/Y left for a future tilt control; pyton/examples/carry/screen.py. Keep the carry init lean: a ~25 KB build would not boot on the phone though it ran in QEMU.
 - **v3.2.30** (15 October 2026)
   - T125: NinuxOS boots standalone on the real Xperia PLAY R800i - bootloader unlocked, Sony's 2.6.32 kernel with NinuxOS as init via `fastboot boot ninux_play.img` (Android .img, not the Sony .elf), the screen ours with no Android; tools/fastboot.py `oem unlock`; the carry's screen.py reads the gamepad over /dev/input (D-pad moves a cursor, game buttons colour it), tools/carry.py adds the event nodes to the initramfs; docs/XPERIA_PLAY.md + a recovery pack in Ninux/phone/R800i (off git).
 - **v3.2.29** (15 October 2026)

@@ -19,6 +19,7 @@ TS = bytes(8)
 EV = bytes(16)
 FDS = bytes(32)
 PATH = bytes(24)
+ABSBUF = bytes(24)
 NFD = 0
 LASTCODE = 0
 CX = 0
@@ -28,6 +29,22 @@ STEP = 0
 CCOL = 0
 W = 0
 H = 0
+MAXX = 0
+MAXY = 0
+PRX = 0
+PRY = 0
+CAL = 0
+CLX = 0
+CRX = 0
+CTY = 0
+CBY = 0
+SX = 0
+SY = 0
+CN = 0
+TX0 = 0
+TY0 = 0
+TX1 = 0
+TY1 = 0
 FB = 0
 LINE = 0
 BYTES = 0
@@ -48,6 +65,7 @@ K_TRI = 308
 K_CIRCLE = 305
 K_CROSS = 304
 K_SQUARE = 307
+K_SELECT = 314
 
 KEYS = "NIUXOSCARY0123456789"
 GLYPHS = "#...###..##.#.##..###...##...##...#.###...#....#....#....#....#...###.#...##...##...##...##...##...#.###.#...##...#.#.#...#...#.#.#...##...#.###.#...##...##...##...##...#.###..#####....#.....###.....#....#####..###.#...##....#....#....#...#.###..###.#...##...#######...##...##...#####.#...##...#####.#.#..#..#.#...##...##...#.#.#...#....#....#....#...###.#...##..###.#.###..##...#.###...#...##....#....#....#....#...###..###.#...#....#...#...#...#...#####.###.#...#....#..##.....##...#.###....#...##..#.#.#..#.#####...#....#.######....####.....#....##...#.###..###.#....#....####.#...##...#.###.#####....#...#...#...#....#....#....###.#...##...#.###.#...##...#.###..###.#...##...#.####....#....#.###."
@@ -140,10 +158,24 @@ def shownum(n, x, y, s, c):
     return 0
 
 
+def absrange(fd):
+    # the touchscreen's range, to scale the pointer. Only the MULTI-TOUCH axes (ABS_MT_POSITION_X 53, Y 54) are read,
+    # NOT plain ABS_X/ABS_Y - those belong to the accelerometer (tilt), which would otherwise drive the cursor.
+    # EVIOCGABS(axis) = 0x80184500 | (0x40 + axis); it fills input_absinfo (value 0, min 4, max 8, ...) or fails (<0).
+    global MAXX, MAXY
+    if sys(54, fd, 2149074293, ABSBUF) >= 0:               # 0x80184575 ABS_MT_POSITION_X
+        if peek(ABSBUF + 8) > MAXX:
+            MAXX = peek(ABSBUF + 8)
+    if sys(54, fd, 2149074294, ABSBUF) >= 0:              # 0x80184576 ABS_MT_POSITION_Y
+        if peek(ABSBUF + 8) > MAXY:
+            MAXY = peek(ABSBUF + 8)
+    return 0
+
+
 def inputs():
     # open the key devices /dev/input/event0 .. event9, each not blocking (O_NONBLOCK) so one read tells at once
     # whether a key waits, without stopping the drawing. On the Xperia PLAY our initramfs nodes are what work
-    # (it has no devtmpfs); eight of them open.
+    # (it has no devtmpfs); eight of them open. Each device's touch range is learned for the pointer.
     global NFD
     tmpl = "/dev/input/event0"
     n = 0
@@ -158,16 +190,59 @@ def inputs():
         if fd >= 0:
             poke(FDS + NFD * 4, fd)
             NFD = NFD + 1
+            absrange(fd)
         n = n + 1
     return 0
 
 
+def caltap():
+    # a tap landed on the calibration target shown now, tapped TWICE and averaged (so one careless tap does not
+    # spoil it). Target 0 is the top-left corner - it gives the raw value of the left edge (CLX) and the top (CTY);
+    # target 1 is the bottom-right - the right edge (CRX) and the bottom (CBY). After both, the map is ready.
+    global CAL, CLX, CRX, CTY, CBY, SX, SY, CN
+    SX = SX + PRX
+    SY = SY + PRY
+    CN = CN + 1
+    if CN < 2:
+        return 0
+    ax = SX // CN
+    ay = SY // CN
+    SX = 0
+    SY = 0
+    CN = 0
+    if CAL == 0:
+        CLX = ax
+        CTY = ay
+        CAL = 1
+    else:
+        CRX = ax
+        CBY = ay
+        CAL = 2
+    return 0
+
+
+def recalib():
+    # start the calibration over (the user was not happy with where the cursor lands)
+    global CAL, SX, SY, CN
+    CAL = 0
+    SX = 0
+    SY = 0
+    CN = 0
+    return 0
+
+
 def act(c):
-    # do what a key does. 330 is BTN_TOUCH from the two middle touchpads - it chatters, so it is ignored here.
+    # do what a key does. 330 is BTN_TOUCH - ignored here (the tap is caught on its release in pump, for calibration).
+    # While calibrating (CAL < 4), the keys do nothing: calibration is by tapping the targets.
     global LASTCODE, CX, CY, CCOL
     if c == 330:
         return 0
     LASTCODE = c
+    if CAL < 2:
+        return 0
+    if c == K_SELECT:
+        recalib()
+        return 0
     if c == K_UP:
         CY = CY - STEP
     if c == K_DOWN:
@@ -195,19 +270,55 @@ def act(c):
     return 0
 
 
+def abspoint(co, v):
+    # a touchscreen position: ABS_MT_POSITION_X 53 is the across, ABS_MT_POSITION_Y 54 the down (plain ABS_X/Y are
+    # left alone - they are the accelerometer). Scale the raw value by the touchscreen's range to the screen.
+    global CX, CY, PRX, PRY
+    if co == 53:
+        PRX = v
+    if co == 54:
+        PRY = v
+    if co == 53 or co == 54:
+        if CAL == 2:
+            # map the raw point onto the screen by the calibrated edges: raw CLX..CRX -> screen TX0..TX1, etc.
+            if CRX != CLX:
+                CX = (PRX - CLX) * (TX1 - TX0) // (CRX - CLX) + TX0 - CS // 2
+            if CBY != CTY:
+                CY = (PRY - CTY) * (TY1 - TY0) // (CBY - CTY) + TY0 - CS // 2
+            if CX < 0:
+                CX = 0
+            if CY < 0:
+                CY = 0
+            if CX > W - CS:
+                CX = W - CS
+            if CY > H - CS:
+                CY = H - CS
+        return 1
+    return 0
+
+
 def pump():
-    # read and do EVERY key event waiting on EVERY device this tick, so one chatty device (a touchpad) cannot
-    # mask the D-pad. An input_event is 16 bytes: 8 of time, type (2 at 8), code (2 at 10), value (4 at 12).
-    # EV_KEY is 1; a press or a repeat has value not 0. Returns 1 if a key was acted on.
+    # read and do EVERY event waiting on EVERY device this tick, so one chatty device (a touchpad) cannot mask the
+    # D-pad. An input_event is 16 bytes: 8 of time, type (2 at 8), code (2 at 10), value (4 at 12). EV_KEY is 1 (a
+    # press or repeat has value not 0); EV_ABS is 3 (a touch position). Returns 1 if anything was acted on.
     hit = 0
     j = 0
     while j < NFD:
         fd = peek(FDS + j * 4)
         while sys(3, fd, EV, 16) == 16:
             t = peek8(EV + 8) | (peek8(EV + 9) << 8)
-            if t == 1 and peek(EV + 12) != 0:
-                act(peek8(EV + 10) | (peek8(EV + 11) << 8))
+            co = peek8(EV + 10) | (peek8(EV + 11) << 8)
+            v = peek(EV + 12)
+            if t == 1 and v != 0:
+                act(co)
                 hit = 1
+            if t == 1 and co == 330 and v == 0:     # a finger lifted off the touchscreen - a tap
+                if CAL < 2:
+                    caltap()
+                hit = 1
+            if t == 3:
+                if abspoint(co, v) == 1:
+                    hit = 1
         j = j + 1
     return hit
 
@@ -236,19 +347,33 @@ def drawn(m, w, h, pages, fd):
     while k < pages:
         FB = m + k * h * LINE + peek(VI + 16) * BYTES
         box(0, 0, w, h, colour(16, 24, 40))
-        s = w // 60
-        box(0, 0, w, s * 11, colour(40, 70, 120))
-        word("NINUXOS", (w - 41 * s) // 2, s * 2, s, colour(255, 255, 255))
-        box(CX, CY, CS, CS, CCOL)                   # the cursor: the D-pad moves it, the game buttons colour it
-        z = w // 48
-        shownum(LASTCODE, z, h - z * 8, z, colour(150, 160, 180))   # the last key's code, small, bottom-left
+        if CAL == 2:
+            s = w // 60
+            box(0, 0, w, s * 11, colour(40, 70, 120))
+            word("NINUXOS", (w - 41 * s) // 2, s * 2, s, colour(255, 255, 255))
+            box(CX, CY, CS, CS, CCOL)               # the cursor: touch moves it, the D-pad moves it, buttons colour it
+        else:
+            # calibration only - nothing else on the screen: a red crosshair at the corner to tap (top-left, then
+            # bottom-right), and the step number dim in the middle
+            tx = TX0
+            ty = TY0
+            if CAL == 1:
+                tx = TX1
+                ty = TY1
+            bar = w // 60
+            box(tx - 6 * bar, ty - bar, 12 * bar, 2 * bar, colour(240, 90, 90))
+            box(tx - bar, ty - 6 * bar, 2 * bar, 12 * bar, colour(240, 90, 90))
+            if CN > 0:
+                box(tx + 3 * bar, ty + 3 * bar, 3 * bar, 3 * bar, colour(90, 220, 120))   # first tap got, tap once more
+            z = w // 14
+            shownum(CAL + 1, (w - 5 * z) // 2, h // 2, z, colour(80, 100, 130))
         k = k + 1
     sys(54, fd, 17926, VI)
     return 0
 
 
 def main():
-    global FB, LINE, BYTES, ROFF, RLEN, GOFF, GLEN, BOFF, BLEN, CX, CY, CS, STEP, CCOL, W, H
+    global FB, LINE, BYTES, ROFF, RLEN, GOFF, GLEN, BOFF, BLEN, CX, CY, CS, STEP, CCOL, W, H, TX0, TY0, TX1, TY1
     say("NinuxOS - the carry: the first program of this Linux kernel\n")
     light()
     fd = opened()
@@ -290,11 +415,15 @@ def main():
         pages = 2                                       # Android turns between two screens' worth of memory
     W = w
     H = h
-    CS = w // 8
+    CS = w // 14
     STEP = w // 16
     CX = (w - CS) // 2
     CY = (h - CS) // 2
     CCOL = colour(255, 255, 255)
+    TX0 = w // 5                    # the two calibration targets: tap each, then press the cross
+    TY0 = h // 5
+    TX1 = w - w // 5
+    TY1 = h - h // 5
     inputs()
     say("keys: ")
     num(NFD)

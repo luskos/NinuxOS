@@ -103,7 +103,28 @@ To restore if a future permanent flash goes wrong:
 
 See `Ninux/phone/R800i/MANIFEST.txt` for SHA-256 sums.
 
-## Next on this phone
+## Roadmap - the mobile version, in order
 
-- `/dev/input` - read the keys (the gamepad, the slide-out keyboard) so NinuxOS reacts to them.
-- then the seed and full PyTon over `armlinux`, growing the carry from a screen demo into the real system.
+The way from a demo to the real NinuxOS on the phone. Each step is tried on the phone the same way:
+`python tools/fastboot.py boot build/carry/ninux_play.img` (re-enter fastboot first: off, hold Search, plug in -> blue).
+
+- [x] **The screen** - NinuxOS draws, the screen is ours, no Android (v3.2.29).
+- [x] **The keys** - the gamepad and slide keyboard read over /dev/input; the D-pad moves a cursor, the game
+      buttons colour it (v3.2.30).
+- [x] **The pointer** - the touchscreen (multi-touch ABS_MT_POSITION_X/Y) moves the cursor, calibrated by tapping
+      two opposite corners (twice each, averaged); Select re-runs it. (The touch range is ~966x853, not the 480x854
+      of the panel, so calibration is needed.) NOTE: keep the carry's init ELF lean - a ~25 KB build with deep
+      nested ifs would not boot on the real phone (it ran in QEMU but reset to Android); ~24 KB boots.
+- [ ] **Tilt** - the accelerometer (plain ABS_X/Y/Z: lift the Sony-logo end and the cursor drifts right, etc.) as a
+      control the owner wants kept - a tilt-to-steer or tilt-to-scroll mode, separate from the touch pointer.
+- [ ] **Text** - a full font (all letters, digits, punctuation - today only the ten letters of NINUXOS CARRY and the
+      digits), lines of text, a scrolling console on the framebuffer.
+- [ ] **A shell** - type on the slide-out keyboard, see the words, run one; the phone's first NinuxOS prompt.
+- [ ] **PyTon over armlinux** - the full PyTon runtime built for `armlinux`, so NinuxOS programs (not just this one
+      hand-written low-PyTon screen) run on the phone. The big step: it turns the carry into the real system.
+- [ ] **The seed and objects** - the object system and a first real program (calc, notepad) on the phone.
+- [ ] **The desk** - windows, the theme, the taskbar, drawn on the phone and driven by the gamepad and the touch.
+- [ ] **Storage** - read and write the phone's own flash, a place for NinuxOS's files and database.
+- [ ] **The rest of the hardware** - sound, the cameras, Wi-Fi/Bluetooth/the phone radio, the sensors - each later.
+- [ ] **Permanent install** - a flashmode writer (the counterpart of `fastboot.py boot`) to put NinuxOS into the
+      phone for good, instead of booting from RAM; the FTF in the recovery pack stays, to restore Android if wanted.
