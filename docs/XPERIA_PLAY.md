@@ -1,0 +1,109 @@
+# The Xperia PLAY (R800i) - NinuxOS on the owner's own phone (T125, the carry)
+
+Everything this one phone needs, in one place, so the device can be rebuilt and recovered without any
+website. Written 15 October 2026, the day NinuxOS first booted standalone on it. Keep it current.
+
+The big Sony blobs it refers to (firmware, kernel) are **not in git** - they are large and Sony's. They live
+beside this repo in `Ninux/phone/R800i/` (same place as `zadig-2.9.exe`), and go on the stick with the build.
+`Ninux/phone/R800i/MANIFEST.txt` lists them with their SHA-256 so a copy can be checked.
+
+## The device
+
+| | |
+|---|---|
+| Model | Sony Ericsson Xperia PLAY, **R800i** (2011) |
+| Chipset | Qualcomm **MSM7x30** (Snapdragon S2, Adreno 205), ARMv7 |
+| Android | **2.3.4** Gingerbread, firmware **4.0.2.A.0.69** (World) |
+| Kernel | Linux **2.6.32.9-perf** (Sony), taken from `kernel.sin` |
+| Screen | **480 x 854**, 32-bit, msm_fb; the red/blue order is opposite to QEMU |
+| IMEI | **357302042916709** |
+| Serial (fastboot) | **CB5A1DHEGD** |
+| Bootloader | unlock-allowed, and **UNLOCKED** on 15 Oct 2026 |
+
+## Bootloader unlock (done - permanent)
+
+The owner chose to unlock and boot our own kernel (not to root Android). It is done and cannot be undone.
+
+- The unlock code for **this IMEI** is `0xAA830D42BA88DFC0`. It came from Sony's generator at
+  **opendevices.sony.net** (`.../get-started/unlock-bootloader`, still live; "Xperia PLAY" is in the device
+  list; enter IMEI 1; no CAPTCHA appeared). A different phone needs its own code for its own IMEI.
+- It was applied with our own fastboot: `python tools/fastboot.py oem unlock 0xAA830D42BA88DFC0` -> `OKAY`,
+  which **factory-resets** the phone and erases the DRM keys in the TA partition. The phone was second-hand
+  with nothing to keep.
+
+## The three USB modes, and the key for each
+
+Power the phone fully off first (pull the battery 5 s if it will not die).
+
+| Mode | How | Light | Used for |
+|---|---|---|---|
+| **Fastboot** | hold **Search** (the magnifier) while plugging the cable | **blue** | `fastboot boot`, `oem unlock` |
+| **Flashmode** | hold **Back** while plugging the cable | **green** | restoring the FTF firmware (un-brick) |
+| **ADB** | normal Android, USB in MSC mode | - | `adb` (NinuxOS over Android, the old way) |
+
+Driver (Windows 11): Google's drivers will not bind these, so **Zadig** (`Ninux/phone/zadig-2.9.exe`) puts
+**WinUSB** on the interface. Fastboot interface is **"S1Boot Fastboot", USB ID 0FCE 0DDE**; the ADB interface's
+ID ends **615D**. Our `tools/fastboot.py` and `tools/adb.py` then find the phone by Sony's VID 0FCE - no
+Google driver, nothing to install. `python tools/fastboot.py devices` should answer `product R800i`.
+
+## Boot NinuxOS on it
+
+`fastboot boot` loads to RAM and runs once - **nothing is written to the phone**. A reboot brings Android back;
+re-enter fastboot (Search + cable) to boot NinuxOS again.
+
+```
+python tools/fastboot.py boot build/carry/ninux_play.img
+```
+
+**Use the `.img`, not the `.elf`.** This bootloader refuses the Sony-form ELF with `FAIL Not an android image`;
+it wants the Android boot image (`ANDROID!` header). `boot - OKAY` and the phone draws NINUXOS / CARRY and it
+stays, because there is no Android to redraw over it. (The unlock/boot cycle drops the phone out of fastboot -
+give it a moment on the Sony logo and re-enter.)
+
+## Rebuild the boot image from source
+
+The init program is `pyton/examples/carry/screen.py`, compiled for `armlinux` (A32 as a Linux program).
+
+```
+# 1. our program -> the init ELF  (build/carry/armlinux/ninux_arm)
+python pyton/py2many.py pyton/examples/carry/screen.py --target armlinux --out build/carry
+
+# 2. the kernel out of Sony's kernel.sin  (once; play.zImage is kept in the pack)
+python tools/carry.py kernel ../phone/R800i/kernel.sin build/carry/play.zImage
+
+# 3. the kernel + our init -> ninux_play.elf (Sony form) and ninux_play.img (Android form)
+python tools/carry.py bootimg build/carry/play.zImage build/carry/armlinux/ninux_arm build/carry/ninux_play
+```
+
+Hardware constants (already baked into `tools/carry.py`, MSM7x30): kernel loads at **0x00208000**, ramdisk at
+**0x01000000**, page **4096**, base **0x00200000**, cmdline `console=ttyMSM1 androidboot.hardware=semc`.
+
+## If it ever bricks - restore stock Android
+
+Right now **we cannot brick it**: we only ever `fastboot boot` (RAM), and nothing is flashed. The one permanent
+change made so far is the bootloader unlock. Bricking becomes possible only if we later *flash* NinuxOS into the
+phone (our `fastboot.py` has **no `flash` on purpose** - only `boot`).
+
+To restore if a future permanent flash goes wrong:
+1. Enter **flashmode** (power off, hold **Back**, plug the cable -> **green** light).
+2. Flash the stock firmware **`Ninux/phone/R800i/R800i_4.0.2.A.0.69_World.ftf`**. Today that means a third-party
+   flasher (Flashtool / newflasher); a NinuxOS flashmode writer is not built yet (it would be the counterpart of
+   `fastboot.py boot`). The FTF is the whole stock image - flashing it returns the phone to 2.3.4 as it shipped.
+3. The bootloader stays unlocked (unlock is not undone by a firmware flash).
+
+## The recovery pack - `Ninux/phone/R800i/` (off git, on the stick)
+
+| File | What | Replaceable? |
+|---|---|---|
+| `R800i_4.0.2.A.0.69_World.ftf` | stock firmware (289 MB) - the un-brick image | no - keep it |
+| `kernel.sin` | Sony's kernel wrapper - source of the zImage | no - keep it |
+| `play.zImage` | the kernel extracted from kernel.sin | yes (step 2 above) |
+| `ninux_play.img` | the ready boot image | yes (steps 1-3 above) |
+| `../zadig-2.9.exe` | the WinUSB driver installer | download again if lost |
+
+See `Ninux/phone/R800i/MANIFEST.txt` for SHA-256 sums.
+
+## Next on this phone
+
+- `/dev/input` - read the keys (the gamepad, the slide-out keyboard) so NinuxOS reacts to them.
+- then the seed and full PyTon over `armlinux`, growing the carry from a screen demo into the real system.

@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.2.30** (15 October 2026)
+  - T125: NinuxOS boots standalone on the real Xperia PLAY R800i - bootloader unlocked, Sony's 2.6.32 kernel with NinuxOS as init via `fastboot boot ninux_play.img` (Android .img, not the Sony .elf), the screen ours with no Android; tools/fastboot.py `oem unlock`; the carry's screen.py reads the gamepad over /dev/input (D-pad moves a cursor, game buttons colour it), tools/carry.py adds the event nodes to the initramfs; docs/XPERIA_PLAY.md + a recovery pack in Ninux/phone/R800i (off git).
 - **v3.2.29** (15 October 2026)
   - T125 the carry: NinuxOS runs on the real Xperia PLAY over Android (tools/adb.py over WinUSB, no root/unlock); it draws on the phone screen (NINUXOS/CARRY seen), but Android redraws over it - root is the next step.
 - **v3.2.28** (15 October 2026)

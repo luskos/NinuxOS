@@ -4,6 +4,11 @@
 #   python tools/fastboot.py devices                 is a telephone in fastboot mode there? (its answer to getvar)
 #   python tools/fastboot.py boot FILE               FILE sent and started once - NOTHING is written to the telephone
 #   python tools/fastboot.py getvar NAME             one of the bootloader's values (version, product, ...)
+#   python tools/fastboot.py oem unlock 0xKEY        PERMANENT: unlocks the bootloader and WIPES the telephone's data
+#                                                     (factory reset, DRM keys gone). KEY is Sony's unlock code for this
+#                                                     telephone's IMEI, from opendevices.sony.net (the owner enters the
+#                                                     IMEI there; Sony gives back 0x<16 hex>). A wrong code only FAILs -
+#                                                     the wipe happens only on a code the bootloader accepts.
 #
 # Why our own: Google's fastboot.exe finds a telephone only under Google's driver (its own GUID), and Sony's driver for
 # the 2011 Xperias is only an INF over Google's signed package - changed, Windows 11 refuses it. Here any WinUSB driver
@@ -217,8 +222,8 @@ def phone():
 
 def main():
     a = sys.argv[1:]
-    if not a or a[0] not in ('devices', 'boot', 'getvar'):
-        sys.exit('fastboot: devices | boot FILE | getvar NAME')
+    if not a or a[0] not in ('devices', 'boot', 'getvar', 'oem'):
+        sys.exit('fastboot: devices | boot FILE | getvar NAME | oem unlock 0xKEY')
     t = phone()
     try:
         if a[0] == 'devices':
@@ -226,6 +231,15 @@ def main():
                 print('%-9s %s' % (v, ' '.join(t.command('getvar:' + v))))
         elif a[0] == 'getvar':
             print(' '.join(t.command('getvar:' + a[1])))
+        elif a[0] == 'oem':
+            # oem unlock 0xKEY is PERMANENT: the bootloader is opened and the telephone's data wiped. The whole
+            # fastboot word ('oem unlock 0x...') is sent as one command; the bootloader answers OKAY or FAIL.
+            cmd = 'oem ' + ' '.join(a[1:])
+            print('fastboot: %s' % cmd)
+            kind, rest = t.command(cmd)
+            print('fastboot: %s %s' % (kind, rest))
+            if kind != 'OKAY':
+                sys.exit(1)
         else:
             data = open(a[1], 'rb').read()
             kind, rest = t.command('download:%08x' % len(data))

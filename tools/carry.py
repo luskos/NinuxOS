@@ -46,13 +46,16 @@ def cpio(entries):
 
 
 def initramfs(elf):
+    keys = [('dev/input/event%d' % n, 0o020600, b'', (13, 64 + n)) for n in range(8)]  # the keys: char 13, minor 64+
     return cpio([('dev', 0o040755, b'', (0, 0)),
                  ('dev/console', 0o020600, b'', (5, 1)),       # a character device: 5, 1 - the console
                  ('dev/tty0', 0o020600, b'', (4, 0)),
                  ('dev/fb0', 0o020600, b'', (29, 0)),          # the screen (29, 0); Android's kernels call it so too
                  ('dev/graphics', 0o040755, b'', (0, 0)),
                  ('dev/graphics/fb0', 0o020600, b'', (29, 0)),
-                 ('sys', 0o040755, b'', (0, 0)),                # sysfs goes here (the telephone's backlight)
+                 ('dev/input', 0o040755, b'', (0, 0))] +       # the gamepad, the slide keyboard, the touch - event0..7
+                keys +
+                [('sys', 0o040755, b'', (0, 0)),               # sysfs goes here (the telephone's backlight)
                  ('init', 0o100755, elf, (0, 0))])
 
 
