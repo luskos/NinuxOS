@@ -19,7 +19,6 @@ TS = bytes(8)
 EV = bytes(16)
 FDS = bytes(32)
 PATH = bytes(24)
-ABSBUF = bytes(24)
 NFD = 0
 LASTCODE = 0
 CX = 0
@@ -29,8 +28,6 @@ STEP = 0
 CCOL = 0
 W = 0
 H = 0
-MAXX = 0
-MAXY = 0
 PRX = 0
 PRY = 0
 CAL = 0
@@ -67,8 +64,9 @@ K_CROSS = 304
 K_SQUARE = 307
 K_SELECT = 314
 
-KEYS = "NIUXOSCARY0123456789"
-GLYPHS = "#...###..##.#.##..###...##...##...#.###...#....#....#....#....#...###.#...##...##...##...##...##...#.###.#...##...#.#.#...#...#.#.#...##...#.###.#...##...##...##...##...#.###..#####....#.....###.....#....#####..###.#...##....#....#....#...#.###..###.#...##...#######...##...##...#####.#...##...#####.#.#..#..#.#...##...##...#.#.#...#....#....#....#...###.#...##..###.#.###..##...#.###...#...##....#....#....#....#...###..###.#...#....#...#...#...#...#####.###.#...#....#..##.....##...#.###....#...##..#.#.#..#.#####...#....#.######....####.....#....##...#.###..###.#....#....####.#...##...#.###.#####....#...#...#...#....#....#....###.#...##...#.###.#...##...#.###..###.#...##...#.####....#....#.###."
+KEYS = "NIUXOSCARY0123456789BDEFGHJKLMPQTVWZ"
+HEXF = "111915131111110E04040404040E1111111111110E11110A040A11110E11111111110E0F10100E01011E0E11101010110E0E11111F1111111E11111E14121111110A040404040E11131519110E040C040404040E0E11010204081F0E11010601110E02060A121F02021F101E0101110E0E10101E11110E1F0102040808080E11110E11110E0E11110F01010E1E11111E11111E1E11111111111E1F10101E10101F1F10101E1010100E11101711110E1111111F1111110702020202120C111214181412111010101010101F111B15151111111E11111E1010100E11111115120D1F04040404040411111111110A0411111115151B111F01020408101F"
+FONT = bytes(252)
 
 
 def say(t):
@@ -119,18 +117,35 @@ def box(x, y, w, h, c):
     return 0
 
 
+def hexval(ch):
+    if ch <= 57:                                    # '0'..'9' are 48..57
+        return ch - 48
+    return ch - 55                                  # 'A'..'F' are 65..70 -> 10..15
+
+
+def fontload():
+    # unpack the font once: each glyph is 7 bytes (one per row, the low 5 bits are the columns, bit 4 leftmost),
+    # written in the source as two hex letters a byte to keep it small. 36 glyphs * 7 = 252 bytes.
+    i = 0
+    while i < 252:
+        poke8(FONT + i, hexval(peek8(HEXF + i * 2)) * 16 + hexval(peek8(HEXF + i * 2 + 1)))
+        i = i + 1
+    return 0
+
+
 def letter(ch, x, y, s, c):
     k = 0
     while peek8(KEYS + k) != ch:
         if peek8(KEYS + k) == 0:
             return 0
         k = k + 1
-    g = GLYPHS + k * 35
+    g = FONT + k * 7
     row = 0
     while row < 7:
+        b = peek8(g + row)
         col = 0
         while col < 5:
-            if peek8(g + row * 5 + col) == 35:
+            if ((b >> (4 - col)) & 1) != 0:
                 box(x + col * s, y + row * s, s, s, c)
             col = col + 1
         row = row + 1
@@ -158,24 +173,10 @@ def shownum(n, x, y, s, c):
     return 0
 
 
-def absrange(fd):
-    # the touchscreen's range, to scale the pointer. Only the MULTI-TOUCH axes (ABS_MT_POSITION_X 53, Y 54) are read,
-    # NOT plain ABS_X/ABS_Y - those belong to the accelerometer (tilt), which would otherwise drive the cursor.
-    # EVIOCGABS(axis) = 0x80184500 | (0x40 + axis); it fills input_absinfo (value 0, min 4, max 8, ...) or fails (<0).
-    global MAXX, MAXY
-    if sys(54, fd, 2149074293, ABSBUF) >= 0:               # 0x80184575 ABS_MT_POSITION_X
-        if peek(ABSBUF + 8) > MAXX:
-            MAXX = peek(ABSBUF + 8)
-    if sys(54, fd, 2149074294, ABSBUF) >= 0:              # 0x80184576 ABS_MT_POSITION_Y
-        if peek(ABSBUF + 8) > MAXY:
-            MAXY = peek(ABSBUF + 8)
-    return 0
-
-
 def inputs():
     # open the key devices /dev/input/event0 .. event9, each not blocking (O_NONBLOCK) so one read tells at once
     # whether a key waits, without stopping the drawing. On the Xperia PLAY our initramfs nodes are what work
-    # (it has no devtmpfs); eight of them open. Each device's touch range is learned for the pointer.
+    # (it has no devtmpfs); eight of them open.
     global NFD
     tmpl = "/dev/input/event0"
     n = 0
@@ -190,7 +191,6 @@ def inputs():
         if fd >= 0:
             poke(FDS + NFD * 4, fd)
             NFD = NFD + 1
-            absrange(fd)
         n = n + 1
     return 0
 
@@ -337,7 +337,6 @@ def light():
     if fd >= 0:
         sys(4, fd, "255", 3)
         sys(6, fd, 0, 0)
-        say("the backlight on\n")
     return 0
 
 
@@ -351,6 +350,9 @@ def drawn(m, w, h, pages, fd):
             s = w // 60
             box(0, 0, w, s * 11, colour(40, 70, 120))
             word("NINUXOS", (w - 41 * s) // 2, s * 2, s, colour(255, 255, 255))
+            # text - the font now holds every capital letter, so a whole line draws
+            d = w // 90
+            word("DPAD TOUCH OK", (w - 78 * d) // 2, h // 6, d, colour(150, 210, 255))
             box(CX, CY, CS, CS, CCOL)               # the cursor: touch moves it, the D-pad moves it, buttons colour it
         else:
             # calibration only - nothing else on the screen: a red crosshair at the corner to tap (top-left, then
@@ -374,7 +376,7 @@ def drawn(m, w, h, pages, fd):
 
 def main():
     global FB, LINE, BYTES, ROFF, RLEN, GOFF, GLEN, BOFF, BLEN, CX, CY, CS, STEP, CCOL, W, H, TX0, TY0, TX1, TY1
-    say("NinuxOS - the carry: the first program of this Linux kernel\n")
+    fontload()
     light()
     fd = opened()
     if fd < 0:
@@ -397,11 +399,6 @@ def main():
     BLEN = peek(VI + 60)
     LINE = peek(FI + 44)
     size = peek(FI + 20)
-    say("screen ")
-    num(w)
-    say(" x ")
-    num(h)
-    say("\n")
     m = sys6(192, 0, size, 3, 1, fd, 0)
     if m < 0:
         if m > 0 - 4096:
@@ -425,11 +422,7 @@ def main():
     TX1 = w - w // 5
     TY1 = h - h // 5
     inputs()
-    say("keys: ")
-    num(NFD)
-    say(" devices\n")
     drawn(m, w, h, pages, fd)
-    say("drawn\n")
     guest = 0
     if sys(20, 0, 0, 0) != 1:
         guest = 1                       # a guest over Android: Android overdraws, so redraw every tick as well
