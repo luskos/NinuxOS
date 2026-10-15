@@ -106,9 +106,21 @@ def opened():
     return fd
 
 
+def light():
+    # the backlight on: without Android nobody turns it on (the Xperia PLAY: /sys/class/leds/lcd-backlight)
+    sys6(21, "sysfs", "/sys", "sysfs", 0, 0, 0)
+    fd = sys(5, "/sys/class/leds/lcd-backlight/brightness", 1, 0)
+    if fd >= 0:
+        sys(4, fd, "255", 3)
+        sys(6, fd, 0, 0)
+        say("the backlight on\n")
+    return 0
+
+
 def main():
     global FB, LINE, BYTES, ROFF, RLEN, GOFF, GLEN, BOFF, BLEN
     say("NinuxOS - the carry: the first program of this Linux kernel\n")
+    light()
     fd = opened()
     if fd < 0:
         say("no screen: /dev/fb0 does not open (")
@@ -116,6 +128,7 @@ def main():
         say(")\n")
         while 1:
             sys(29, 0, 0, 0)
+    sys(54, fd, 17937, 0)
     sys(54, fd, 17920, VI)
     sys(54, fd, 17922, FI)
     w = peek(VI)

@@ -1,0 +1,237 @@
+#!/usr/bin/env python3
+# fastboot.py - our own fastboot for Windows: a telephone in fastboot mode, spoken to through WinUSB (T125; v3.2.28 - not yet tried on a telephone).
+#
+#   python tools/fastboot.py devices                 is a telephone in fastboot mode there? (its answer to getvar)
+#   python tools/fastboot.py boot FILE               FILE sent and started once - NOTHING is written to the telephone
+#   python tools/fastboot.py getvar NAME             one of the bootloader's values (version, product, ...)
+#
+# Why our own: Google's fastboot.exe finds a telephone only under Google's driver (its own GUID), and Sony's driver for
+# the 2011 Xperias is only an INF over Google's signed package - changed, Windows 11 refuses it. Here any WinUSB driver
+# will do - the one Zadig puts on the telephone (Zadig: github.com/pbatard/libwdi, "WinUSB" on "S1Boot Fastboot" /
+# USB ID 0FCE 0DDE). The telephone is found by its USB ID (Sony: 0FCE) and by the GUID its driver gave it.
+# Plain Python (ctypes, winreg), nothing to install. There is no `flash` here on purpose: only `boot`.
+
+import ctypes
+import ctypes.wintypes as wt
+import sys
+import winreg
+
+SONY = 0x0FCE
+ANDROID_GUID = '{F72FE0D4-CBCB-407D-8814-9ED673D0DD6B}'          # Google's driver gives fastboot devices this one
+
+k32 = ctypes.WinDLL('kernel32', use_last_error=True)
+sapi = ctypes.WinDLL('setupapi', use_last_error=True)
+wusb = ctypes.WinDLL('winusb', use_last_error=True)
+
+
+class GUID(ctypes.Structure):
+    _fields_ = [('a', wt.DWORD), ('b', wt.WORD), ('c', wt.WORD), ('d', ctypes.c_ubyte * 8)]
+
+    @classmethod
+    def of(cls, text):
+        h = text.strip('{}').replace('-', '')
+        g = cls(int(h[0:8], 16), int(h[8:12], 16), int(h[12:16], 16))
+        for i in range(8):
+            g.d[i] = int(h[16 + 2 * i:18 + 2 * i], 16)
+        return g
+
+
+class IFACE(ctypes.Structure):
+    _fields_ = [('size', wt.DWORD), ('guid', GUID), ('flags', wt.DWORD), ('reserved', ctypes.c_void_p)]
+
+
+class PIPE(ctypes.Structure):
+    _fields_ = [('type', ctypes.c_int), ('id', ctypes.c_ubyte), ('packet', wt.USHORT), ('interval', ctypes.c_ubyte)]
+
+
+class IDESC(ctypes.Structure):
+    _pack_ = 1
+    _fields_ = [('bLength', ctypes.c_ubyte), ('bDescriptorType', ctypes.c_ubyte), ('bInterfaceNumber', ctypes.c_ubyte),
+                ('bAlternateSetting', ctypes.c_ubyte), ('bNumEndpoints', ctypes.c_ubyte), ('cls', ctypes.c_ubyte),
+                ('sub', ctypes.c_ubyte), ('proto', ctypes.c_ubyte), ('iInterface', ctypes.c_ubyte)]
+
+
+sapi.SetupDiGetClassDevsW.restype = ctypes.c_void_p
+sapi.SetupDiGetClassDevsW.argtypes = [ctypes.POINTER(GUID), wt.LPCWSTR, wt.HWND, wt.DWORD]
+sapi.SetupDiEnumDeviceInterfaces.argtypes = [ctypes.c_void_p, ctypes.c_void_p, ctypes.POINTER(GUID), wt.DWORD,
+                                             ctypes.POINTER(IFACE)]
+sapi.SetupDiGetDeviceInterfaceDetailW.argtypes = [ctypes.c_void_p, ctypes.POINTER(IFACE), ctypes.c_void_p, wt.DWORD,
+                                                  ctypes.POINTER(wt.DWORD), ctypes.c_void_p]
+sapi.SetupDiDestroyDeviceInfoList.argtypes = [ctypes.c_void_p]
+k32.CreateFileW.restype = ctypes.c_void_p
+k32.CreateFileW.argtypes = [wt.LPCWSTR, wt.DWORD, wt.DWORD, ctypes.c_void_p, wt.DWORD, wt.DWORD, ctypes.c_void_p]
+k32.CloseHandle.argtypes = [ctypes.c_void_p]
+wusb.WinUsb_Initialize.argtypes = [ctypes.c_void_p, ctypes.POINTER(ctypes.c_void_p)]
+wusb.WinUsb_QueryInterfaceSettings.argtypes = [ctypes.c_void_p, ctypes.c_ubyte, ctypes.POINTER(IDESC)]
+wusb.WinUsb_QueryPipe.argtypes = [ctypes.c_void_p, ctypes.c_ubyte, ctypes.c_ubyte, ctypes.POINTER(PIPE)]
+wusb.WinUsb_SetPipePolicy.argtypes = [ctypes.c_void_p, ctypes.c_ubyte, wt.ULONG, wt.ULONG, ctypes.c_void_p]
+wusb.WinUsb_WritePipe.argtypes = [ctypes.c_void_p, ctypes.c_ubyte, ctypes.c_void_p, wt.ULONG,
+                                  ctypes.POINTER(wt.ULONG), ctypes.c_void_p]
+wusb.WinUsb_ReadPipe.argtypes = wusb.WinUsb_WritePipe.argtypes
+wusb.WinUsb_Free.argtypes = [ctypes.c_void_p]
+
+
+def guids():
+    """the GUIDs the drivers of Sony's devices gave them (Zadig writes its own), and Google's"""
+    out = [ANDROID_GUID]
+    try:
+        usb = winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r'SYSTEM\CurrentControlSet\Enum\USB')
+    except OSError:
+        return out
+    i = 0
+    while True:
+        try:
+            dev = winreg.EnumKey(usb, i)
+        except OSError:
+            break
+        i += 1
+        if not dev.upper().startswith('VID_%04X' % SONY):
+            continue
+        dk = winreg.OpenKey(usb, dev)
+        j = 0
+        while True:
+            try:
+                inst = winreg.EnumKey(dk, j)
+            except OSError:
+                break
+            j += 1
+            for name in ('DeviceInterfaceGUIDs', 'DeviceInterfaceGUID'):
+                try:
+                    v = winreg.QueryValueEx(winreg.OpenKey(dk, inst + r'\Device Parameters'), name)[0]
+                except OSError:
+                    continue
+                for g in (v if isinstance(v, list) else [v]):
+                    if g and g.upper() not in [x.upper() for x in out]:
+                        out.append(g)
+    return out
+
+
+def paths():
+    """the Windows paths of the Sony devices WinUSB can open"""
+    found = []
+    for g in guids():
+        guid = GUID.of(g)
+        h = sapi.SetupDiGetClassDevsW(ctypes.byref(guid), None, None, 0x12)     # present, by interface
+        if not h or h == ctypes.c_void_p(-1).value:
+            continue
+        n = 0
+        while True:
+            itf = IFACE()
+            itf.size = ctypes.sizeof(IFACE)
+            if not sapi.SetupDiEnumDeviceInterfaces(h, None, ctypes.byref(guid), n, ctypes.byref(itf)):
+                break
+            n += 1
+            need = wt.DWORD()
+            sapi.SetupDiGetDeviceInterfaceDetailW(h, ctypes.byref(itf), None, 0, ctypes.byref(need), None)
+            buf = ctypes.create_string_buffer(need.value)
+            ctypes.c_uint32.from_buffer(buf).value = 8 if ctypes.sizeof(ctypes.c_void_p) == 8 else 6
+            if sapi.SetupDiGetDeviceInterfaceDetailW(h, ctypes.byref(itf), buf, need, None, None):
+                p = ctypes.wstring_at(ctypes.addressof(buf) + 4)
+                if ('vid_%04x' % SONY) in p.lower() and p not in found:
+                    found.append(p)
+        sapi.SetupDiDestroyDeviceInfoList(h)
+    return found
+
+
+class Phone:
+    def __init__(self, path):
+        self.file = k32.CreateFileW(path, 0xC0000000, 3, None, 3, 0x40000080, None)   # read+write, overlapped
+        if not self.file or self.file == ctypes.c_void_p(-1).value:
+            raise OSError('the telephone does not open (%d) - is another program using it?' % ctypes.get_last_error())
+        self.h = ctypes.c_void_p()
+        if not wusb.WinUsb_Initialize(self.file, ctypes.byref(self.h)):
+            raise OSError('WinUSB does not take it (%d) - is its driver WinUSB?' % ctypes.get_last_error())
+        d = IDESC()
+        wusb.WinUsb_QueryInterfaceSettings(self.h, 0, ctypes.byref(d))
+        self.inp = self.out = None
+        for i in range(d.bNumEndpoints):
+            p = PIPE()
+            wusb.WinUsb_QueryPipe(self.h, 0, i, ctypes.byref(p))
+            if p.type == 2:                                                       # bulk
+                if p.id & 0x80:
+                    self.inp = p.id
+                else:
+                    self.out = p.id
+        if self.inp is None or self.out is None:
+            raise OSError('this interface has no bulk pipes - not the fastboot one')
+        t = wt.ULONG(5000)
+        for pipe in (self.inp, self.out):
+            wusb.WinUsb_SetPipePolicy(self.h, pipe, 3, 4, ctypes.byref(t))       # PIPE_TRANSFER_TIMEOUT
+
+    def write(self, data):
+        at = 0
+        while at < len(data):
+            part = data[at:at + 65536]
+            n = wt.ULONG()
+            buf = ctypes.create_string_buffer(part, len(part))
+            if not wusb.WinUsb_WritePipe(self.h, self.out, buf, len(part), ctypes.byref(n), None):
+                raise OSError('writing to the telephone failed (%d)' % ctypes.get_last_error())
+            at += n.value
+
+    def answer(self):
+        """the bootloader's answers until OKAY / FAIL / DATA (INFO lines are shown)"""
+        while True:
+            buf = ctypes.create_string_buffer(256)
+            n = wt.ULONG()
+            if not wusb.WinUsb_ReadPipe(self.h, self.inp, buf, 256, ctypes.byref(n), None):
+                raise OSError('no answer from the telephone (%d)' % ctypes.get_last_error())
+            r = buf.raw[:n.value].decode('latin-1')
+            if r.startswith('INFO'):
+                print('  telephone: ' + r[4:])
+                continue
+            return r[:4], r[4:]
+
+    def command(self, text):
+        self.write(text.encode())
+        return self.answer()
+
+    def close(self):
+        wusb.WinUsb_Free(self.h)
+        k32.CloseHandle(self.file)
+
+
+def phone():
+    ps = paths()
+    if not ps:
+        sys.exit('fastboot: no Sony telephone in fastboot mode found. The telephone off, then held its key while the cable\n'
+                 '          goes in (the light turns blue); its driver must be WinUSB (Zadig: "S1Boot Fastboot", 0FCE 0DDE)')
+    last = None
+    for p in ps:
+        try:
+            return Phone(p)
+        except OSError as e:
+            last = e
+    sys.exit('fastboot: %s' % last)
+
+
+def main():
+    a = sys.argv[1:]
+    if not a or a[0] not in ('devices', 'boot', 'getvar'):
+        sys.exit('fastboot: devices | boot FILE | getvar NAME')
+    t = phone()
+    try:
+        if a[0] == 'devices':
+            for v in ('version', 'product', 'serialno'):
+                print('%-9s %s' % (v, ' '.join(t.command('getvar:' + v))))
+        elif a[0] == 'getvar':
+            print(' '.join(t.command('getvar:' + a[1])))
+        else:
+            data = open(a[1], 'rb').read()
+            kind, rest = t.command('download:%08x' % len(data))
+            if kind != 'DATA':
+                sys.exit('fastboot: the telephone will not take %d bytes: %s %s' % (len(data), kind, rest))
+            print('fastboot: sending %s (%d bytes)' % (a[1], len(data)))
+            t.write(data)
+            kind, rest = t.answer()
+            if kind != 'OKAY':
+                sys.exit('fastboot: sending failed: %s %s' % (kind, rest))
+            kind, rest = t.command('boot')
+            print('fastboot: boot - %s %s' % (kind, rest))
+            if kind != 'OKAY':
+                sys.exit(1)
+    finally:
+        t.close()
+
+
+if __name__ == '__main__':
+    main()

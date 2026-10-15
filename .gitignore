@@ -28,3 +28,6 @@ build/first.low.py
 build/objects/
 # v3.2.21: the chat history (150 MB a copy) stays on this PC only - the owner: "we will not upload them for now"
 docs/chat/*.zip
+# v3.2.28: the telephone's kernel and the boot images made from it stay on this PC (made again by tools/carry.py)
+build/carry/*.zImage
+build/carry/ninux_play.*

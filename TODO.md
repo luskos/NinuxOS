@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.2.27 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.2.28 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -158,8 +158,15 @@ Npad's reader - T102 MarsCraft - T103 printer - T111 NVision - T112 Fast - T115 
   /dev/graphics/fb0), asks its size and colours (ioctl), maps its memory (mmap2), draws NINUXOS / CARRY, pans (msm_fb
   shows nothing without it), never ends; in QEMU a 480 x 854 screen (simple-framebuffer) - seen: build/carry/screen.png.
   **tools/carry.py**: initramfs / qemu / screen / kernel (the zImage out of a boot.img, a Sony kernel.elf or kernel.sin)
-  / bootimg (Sony's ELF form and Android's). **Waits for the owner**: Sony's kernel of 4.0.2.A.0.84 (kernel.sin of the
-  R800i firmware, or a boot.img he trusts) and `fastboot -i 0x0fce boot` on the telephone (nothing written). Not tried:
+  / bootimg (Sony's ELF form and Android's). **v3.2.28**: Sony's kernel found - R800i_4.0.2.A.0.69_World.ftf (androidfilehost, the
+  owner allowed it): its kernel.sin holds `Linux version 2.6.32.9-perf (SEMCUser@SEMCHost) #1` - the owner's string;
+  msm_fb in it, no fbcon. Sony's own layout copied: the kernel at 0x00208000 from offset 0x1000, the ramdisk (gzip) at
+  0x01000000; build/carry/ninux_play.elf / .img (kept off git). screen.py turns the backlight on itself (sysfs,
+  lcd-backlight) and unblanks the screen. **tools/fastboot.py**: our own fastboot over WinUSB (Sony's driver is gone,
+  edited it breaks Google's signature on Windows 11): Zadig puts WinUSB on the telephone (phone/zadig-2.9.exe, signed by
+  Akeo), our fastboot finds it by Sony's USB ID and the GUID the driver gave - devices / getvar / boot, no flash.
+  **Waits for the owner**: fastboot mode (the Search key held while the cable goes in, blue light), Zadig, then
+  `python tools/fastboot.py boot build/carry/ninux_play.elf`. Not tried:
   16-bit screens (the code is there), the keys (/dev/input), the seed and the full PyTon over armlinux.
 - [ ] **T135. `update` without a reinstall; an update touches only what changed.** "On `update GO` / `update FORCE` the
   Sentinel sometimes gets in the way and a full reinstall over it is needed - so a key should be made for it, it is
@@ -1137,6 +1144,15 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.2.28** **T125, the carry: everything for the first try on the Xperia PLAY is ready.** The owner (15 Oct): "prepare what
+depends on you; find what is to be downloaded". **Sony's kernel**: from R800i_4.0.2.A.0.69_World.ftf (androidfilehost),
+its kernel.sin - `Linux version 2.6.32.9-perf (SEMCUser@SEMCHost) #1`, the very string the owner's telephone shows.
+**The boot images** (tools/carry.py): Sony's layout copied from that kernel.sin - the kernel at 0x00208000 from offset
+0x1000, our ramdisk (gzip, /init = NinuxOS) at 0x01000000; build/carry/ninux_play.elf and .img, kept off git.
+**screen.py** turns the backlight on itself (no Android to do it) and unblanks the screen. **tools/fastboot.py**: our
+own fastboot over WinUSB - Sony's driver is gone from its site (only an INF over Google's package, which Windows 11
+refuses once edited); Zadig (signed, from its GitHub) puts WinUSB on the telephone, ours finds it by Sony's USB ID:
+devices, getvar, boot - no flash, nothing is written to the telephone. Not tried on a telephone yet.
 - [ ] **v3.2.27** **T125, the carry - the mobile version, its first steps: NinuxOS as the first program of a telephone's Linux kernel.**
 The owner (15 Oct): "my priority now is to make a mobile version too, developed in parallel - I want to test it"; his
 telephone is the Xperia PLAY R800i (Linux 2.6.32 of Sony, ARMv7, bootloader unlocked). **armlinux** (pyton/many/arm.py):
@@ -3454,7 +3470,12 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.27):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.28):
+      104. *NinuxOS on the Xperia PLAY (v3.2.28)*: 1. The telephone off; hold the Search key (the magnifying glass) and put
+the cable in - the light turns blue (fastboot). 2. Run phone/zadig-2.9.exe: Options - List All Devices; choose the
+telephone ("S1Boot Fastboot" or USB ID 0FCE 0DDE), WinUSB, Install Driver. 3. `python tools/fastboot.py devices`, then
+`python tools/fastboot.py boot build/carry/ninux_play.elf` (if refused: ninux_play.img). To be seen: the dark blue
+screen with NINUXOS and CARRY. Nothing is written to the telephone; out of it: the battery out.
       103. *The mobile version on the Xperia PLAY (v3.2.27)*: 1. Sony's kernel of the telephone's firmware (R800i,
 4.0.2.A.0.84: kernel.sin from its FTF, or a boot.img you trust): `python tools/carry.py kernel kernel.sin build/carry/play.zImage`.
 2. `python tools/carry.py bootimg build/carry/play.zImage build/carry/armlinux/ninux_arm build/carry/ninux_play`.

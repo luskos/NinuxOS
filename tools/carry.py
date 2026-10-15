@@ -9,11 +9,12 @@
 #                                                             kernel.sin (what a firmware of the Xperia PLAY carries)
 #   python tools/carry.py bootimg KERNEL ELF OUT              the telephone's kernel and our init, two forms: OUT.elf -
 #                                                             Sony's (what the Xperia PLAY's own firmware carries) and
-#                                                             OUT.img - Android's; for `fastboot -i 0x0fce boot ...`
+#                                                             OUT.img - Android's; for `python tools/fastboot.py boot ...`
 #                                                             (boot: run once, nothing is written to the phone)
 #
 # No Android is started: the kernel's first program is NinuxOS. Plain Python, nothing to install.
 
+import gzip
 import os
 import socket
 import struct
@@ -51,6 +52,7 @@ def initramfs(elf):
                  ('dev/fb0', 0o020600, b'', (29, 0)),          # the screen (29, 0); Android's kernels call it so too
                  ('dev/graphics', 0o040755, b'', (0, 0)),
                  ('dev/graphics/fb0', 0o020600, b'', (29, 0)),
+                 ('sys', 0o040755, b'', (0, 0)),                # sysfs goes here (the telephone's backlight)
                  ('init', 0o100755, elf, (0, 0))])
 
 
@@ -197,23 +199,24 @@ def bootimg(kernel, ramdisk, cmdline=b'console=ttyMSM1 androidboot.hardware=semc
     each on whole pages). The Xperia PLAY (MSM7x30) loads its kernel at 0x00208000"""
     def pad(b):
         return b + b'\0' * (-len(b) % page)
-    head = struct.pack('<8s10I16s512s32s', b'ANDROID!', len(kernel), base + 0x8000, len(ramdisk), base + 0x01200000,
+    head = struct.pack('<8s10I16s512s32s', b'ANDROID!', len(kernel), base + 0x8000, len(ramdisk), 0x01000000,
                        0, base + 0x00F00000, base + 0x100, page, 0, 0, b'', cmdline.ljust(512, b'\0')[:512], b'')
     return pad(head) + pad(kernel) + pad(ramdisk)
 
 
 def sony_elf(kernel, ramdisk):
-    """the form of Sony's kernel.elf for the 2011 Xperias (Sony's mkelf.py): an ELF whose pieces are the kernel, loaded
-    at 0x00208000, and the ramdisk at 0x01400000 (marked so by 0x80000000 in its flags)"""
-    pieces = [(0x00208000, kernel, 0), (0x01400000, ramdisk, 0x80000000)]
-    off = 52 + 32 * len(pieces)
+    """the form of Sony's kernel.elf for the 2011 Xperias, as the R800i's own kernel.sin has it: an ELF whose pieces are
+    the kernel, loaded at 0x00208000 from offset 0x1000, and the ramdisk at 0x01000000 (marked by 0x80000000 in its
+    flags). Sony's third piece - its signature ('SIN!') - is left out: the bootloader is unlocked"""
+    pieces = [(0x00208000, kernel, 0), (0x01000000, ramdisk, 0x80000000)]
+    off = 0x1000
     head = b'ELF' + bytes([1, 1, 1, 0]) + bytes(8) + struct.pack('<HHIIIIIHHHHHH', 2, 40, 1, 0x00208000, 52, 0, 0,
                                                                      52, 32, len(pieces), 0, 0, 0)
     ph = body = b''
     for at, d, flags in pieces:
         ph += struct.pack('<8I', 1, off + len(body), at, at, len(d), len(d), flags, 0)
         body += d
-    return head + ph + body
+    return (head + ph).ljust(off, b'\0') + body
 
 
 def main():
@@ -234,12 +237,13 @@ def main():
         print('carry: %s - the kernel, %d bytes%s' % (a[2], len(k), '' if k[36:40] == b'\x18\x28\x6f\x01'
                                                          else ' (no zImage mark at 36 - look at it)'))
     elif a[0] == 'bootimg':
-        k, rd = open(a[1], 'rb').read(), initramfs(open(a[2], 'rb').read())
+        k = open(a[1], 'rb').read()
+        rd = gzip.compress(initramfs(open(a[2], 'rb').read()), mtime=0)          # as Sony's own ramdisk is
         out = a[3][:-4] if a[3].endswith(('.img', '.elf')) else a[3]
         open(out + '.elf', 'wb').write(sony_elf(k, rd))
         open(out + '.img', 'wb').write(bootimg(k, rd))
         print("carry: %s.elf (Sony's form) and %s.img (Android's) - the kernel %s, our init %s" % (out, out, a[1], a[2]))
-        print('       fastboot -i 0x0fce boot %s.elf      (nothing is written; if refused, the .img)' % out)
+        print('       python tools/fastboot.py boot %s.elf      (nothing is written; if refused, the .img)' % out)
     else:
         sys.exit('carry: initramfs | qemu | screen | kernel | bootimg')
 

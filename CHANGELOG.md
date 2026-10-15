@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.2.28** (15 October 2026)
+  - T125: the boot image for the Xperia PLAY made with Sony's own kernel (2.6.32.9-perf); the backlight; tools/fastboot.py over WinUSB (boot only).
 - **v3.2.27** (15 October 2026)
   - T125 the carry: armlinux runs as Linux's first program (QEMU, Debian ARM kernel); it draws on the screen through /dev/fb0; tools/carry.py makes the boot image for the Xperia PLAY.
 - **v3.2.26** (14 October 2026)
