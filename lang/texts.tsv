@@ -446,6 +446,7 @@ aa90aa37	apps/Help.asmo	1	yes	for: the first piece of the 3D engine (T97)
 a8838c59	apps/Help.asmo	1	yes	for: the way back from a language one cannot read
 72d1635d	apps/Help.asmo	1	yes	for: trying a new desktop beside the usual one
 e00da410	apps/Help.asmo	1	yes	for: typing when the real keyboard is missing or its keys are not read
+4753d90c	apps/Help.asmo	1	yes	for: updating without a reinstall; if the kernel changes: restart, then `strain` alone writes the rest
 fd70840a	apps/Help.asmo	1	yes	for: what a program may do, by the floor it stands on (T95)
 61d21b0a	apps/Help.asmo	1	yes	format [N]       a disk made empty for a new NinuxOS (alone: the disks)
 3b9ba6f4	apps/Help.asmo	1	yes	gpu [on|cursor]  virtio-gpu: the GPU shows the screen; cursor = hardware pointer
@@ -501,6 +502,7 @@ f58b5610	apps/Help.asmo	1	yes	shot             keep the screen as a picture obje
 9159dacb	apps/Help.asmo	1	yes	sources          PyTon source objects and whether they are compiled
 b833d170	apps/Help.asmo	1	yes	spaces           META: the full-screen programs on this machine (Photon ...), pick one to start
 47be22cc	apps/Help.asmo	2	yes	stow NAME DRAWER / unstow NAME   move an object into / out of a drawer (maint)
+2d970e2e	apps/Help.asmo	1	yes	strain NAME      a strain of vDNA (an update: only what changed, signed) applied - NAME is the object it came as
 8162f43c	apps/Help.asmo	3	yes	subscribe / unsubscribe A.B.C.D / broadcast NAME   broadcasts to subscribers
 ff13e04a	apps/Help.asmo	1	yes	switches         the processor's own guards (WP, UMIP, SMEP ...): said and turned on
 8019e164	apps/Help.asmo	1	yes	tasks [close N]  the programs kept while the shell has the screen; close one by its number

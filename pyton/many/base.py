@@ -112,9 +112,10 @@ def ascii_text(data):
     return '; '.join(parts)
 
 
-def elf(machine, bits, big, entry, addr, data, memsz, flags=0, more=()):
+def elf(machine, bits, big, entry, addr, data, memsz, flags=0, more=(), paged=False):
     """an ELF file: `data` lies at `addr`, and memory up to addr + memsz is the program's;
-    more: other pieces, each (where it lies, its bytes)"""
+    more: other pieces, each (where it lies, its bytes); paged: each piece lies in the file at the same place in its
+    page as in memory - Linux maps a program's file by pages and refuses it otherwise"""
     e = '>' if big else '<'
     ident = bytes([0x7F, 0x45, 0x4C, 0x46, 2 if bits == 64 else 1, 2 if big else 1, 1, 0]) + bytes(8)
     pieces = [(addr, data, memsz)] + [(a, d, len(d)) for a, d in more]
@@ -126,6 +127,8 @@ def elf(machine, bits, big, entry, addr, data, memsz, flags=0, more=()):
         off = 52 + 32 * n
         head = struct.pack(e + 'HHIIIIIHHHHHH', 2, machine, 1, entry, 52, 0, flags, 52, 32, n, 0, 0, 0)
     ph = body = b''
+    if paged:
+        body = bytes((addr - off) % 0x1000)
     for a, d, size in pieces:
         if bits == 64:
             ph += struct.pack(e + 'IIQQQQQQ', 1, 7, off + len(body), a, a, len(d), size, 0x1000)

@@ -144,3 +144,55 @@ class Arm(base.Back):
         a = self.asm
         return {'image': base.elf(40, 32, False, load, load, data, a.bss_end - load, 0x05000000),
                 'texts': {'seed.s': a.text(title, ['        .arm'])}}
+
+
+LINUX_PRELUDE = '''
+KEY = bytes(4)
+
+
+def __putc(c):
+    poke8(KEY, c)
+    sys(4, 1, KEY, 1)
+    return 0
+
+
+def __getc():
+    if sys(3, 0, KEY, 1) != 1:
+        return 0 - 1
+    return peek8(KEY)
+'''
+
+
+class ArmLinux(Arm):
+    """v3.2.27 (T125, the carry): the same A32 code, but a program of Linux on ARM - the kernel of an Android telephone
+    (the Xperia PLAY: Linux 2.6.32, ARMv7) runs it, and NinuxOS talks to that kernel by its calls (svc #0: the call's
+    number in r7, its values in r0 .. r5, the answer in r0). A letter out is write(1, ...), in is read(0, ...); the end
+    is exit. In the language: sys(N, a, b, c) and sys6(N, a, b, c, d, e, f) (mmap2 of the framebuffer wants six)."""
+    name = 'ARM 32-bit on Linux (a program of an Android telephone\'s kernel - the carry)'
+    folder = 'armlinux'
+    prelude = LINUX_PRELUDE + base.SOFT_DIV
+    builtins = {'sys': 4, 'sys6': 7}
+    image_name = 'ninux_arm'
+
+    def build(self, p, title):
+        load = 0x10000
+        data = self.gen(p, load)
+        a = self.asm
+        return {'image': base.elf(40, 32, False, load, load, data, a.bss_end - load, 0x05000000, paged=True),
+                'texts': {'seed.s': a.text(title, ['        .arm'])}}
+
+    def qemu(self, image):
+        return ['qemu-arm', image]      # (on a Linux host; on Windows: a Linux kernel in qemu-system-arm, see TODO T125)
+
+    def sys(self, name, n):
+        SP = self.SP
+        self.ld(7, SP, 4 * (n - 1))     # the first value is the call's number - pushed first, so deepest
+        for i in range(1, n):
+            self.ld(i - 1, SP, 4 * (n - 1 - i))
+        self.addi(SP, SP, 4 * n)
+        self.word('svc #0', 0x0F000000)  # (word() adds the condition: always)
+
+    def stop(self):
+        self.li(0, 0)
+        self.li(7, 1)                   # exit(0)
+        self.word('svc #0', 0x0F000000)

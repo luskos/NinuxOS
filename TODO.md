@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.2.26 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.2.27 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -146,6 +146,21 @@ Npad's reader - T102 MarsCraft - T103 printer - T111 NVision - T112 Fast - T115 
 **The owner, 14 October 2026 (evening) - the direction and three new tasks:**
 - **T125 is the way ahead**: "what we have to do is a carry onto an Android kernel - it takes us on, and we take over
   the system and its resources." (NinuxOS on a telephone, over the telephone's own Linux kernel.)
+  **The telephone (15 Oct)**: the owner's Sony Ericsson Xperia PLAY R800i - Snapdragon MSM8255 (1 GHz, one core, ARMv7-A,
+  32 bits), 512 MB, Android 2.3.4, build 4.0.2.A.0.84, kernel `2.6.32.9-perf SEMCUser@SEMCHost #1` (Sony's own - not
+  changed), **bootloader already unlocked** (by the one before him). The way: our boot.img - Sony's kernel and our init,
+  no Android at all; NinuxOS draws into /dev/graphics/fb0 and reads /dev/input. `fastboot boot` first (nothing written).
+  **v3.2.27, the first step**: pyton/many/arm.py `armlinux` - the A32 back as a program of Linux (svc #0; sys(N, a, b, c)
+  and sys6 in the language; a letter out = write(1, ...); the end = exit); a test program compiles to a 1724-byte ARM
+  ELF. **Run (v3.2.27)**: a Debian armhf kernel (Linux 6.1, the owner allowed the download) in qemu-system-arm starts
+  our program as its first and only one - "NinuxOS on Linux ARM - the carry, step one" (Linux maps a program's file by
+  pages: base.elf(paged=True) for armlinux). **The screen**: pyton/examples/carry/screen.py opens /dev/fb0 (or
+  /dev/graphics/fb0), asks its size and colours (ioctl), maps its memory (mmap2), draws NINUXOS / CARRY, pans (msm_fb
+  shows nothing without it), never ends; in QEMU a 480 x 854 screen (simple-framebuffer) - seen: build/carry/screen.png.
+  **tools/carry.py**: initramfs / qemu / screen / kernel (the zImage out of a boot.img, a Sony kernel.elf or kernel.sin)
+  / bootimg (Sony's ELF form and Android's). **Waits for the owner**: Sony's kernel of 4.0.2.A.0.84 (kernel.sin of the
+  R800i firmware, or a boot.img he trusts) and `fastboot -i 0x0fce boot` on the telephone (nothing written). Not tried:
+  16-bit screens (the code is there), the keys (/dev/input), the seed and the full PyTon over armlinux.
 - [ ] **T135. `update` without a reinstall; an update touches only what changed.** "On `update GO` / `update FORCE` the
   Sentinel sometimes gets in the way and a full reinstall over it is needed - so a key should be made for it, it is
   updated and knows the new Sentinel is genuine; perhaps: it updates, restarts by itself, and the update goes on in a
@@ -1122,6 +1137,17 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.2.27** **T125, the carry - the mobile version, its first steps: NinuxOS as the first program of a telephone's Linux kernel.**
+The owner (15 Oct): "my priority now is to make a mobile version too, developed in parallel - I want to test it"; his
+telephone is the Xperia PLAY R800i (Linux 2.6.32 of Sony, ARMv7, bootloader unlocked). **armlinux** (pyton/many/arm.py):
+the A32 back as a program of Linux - sys(N, a, b, c) and sys6 (svc #0), a letter out is write(1, ...); its ELF lies in
+the file by pages, as Linux wants (base.elf paged=True). **Run in QEMU**: a Debian armhf kernel starts our program
+first - it prints its line. **The screen**: pyton/examples/carry/screen.py opens /dev/fb0 (or /dev/graphics/fb0, as
+Android's kernels have it), asks its size and colours, maps its memory, draws NINUXOS / CARRY and pans the screen (the
+PLAY's msm_fb wants it); seen in QEMU on a 480 x 854 screen like the PLAY's - build/carry/screen.png. **tools/carry.py**:
+initramfs, qemu, screen, kernel (the zImage out of a boot.img, Sony's kernel.elf or kernel.sin), bootimg (Sony's ELF
+form and Android's boot.img). **Waits for the owner**: Sony's own kernel of his firmware, then `fastboot boot` on the
+telephone - nothing is written to it. Next: the keys (/dev/input), then the seed and the full PyTon over armlinux.
 - [ ] **v3.2.26** **vDNA step 3: `strain NAME` - a strain applied inside NinuxOS, in two phases; seen in QEMU end to end.** The owner
 (14 Oct): "it updates, restarts by itself, and the update goes on in a second phase". **The word `strain NAME`**: the
 kernel runs the object strain (apps/Construct.asmo, PyTon, with pyton/vdna.py) on the strain kept as the object NAME
@@ -3428,7 +3454,13 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.26):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.27):
+      103. *The mobile version on the Xperia PLAY (v3.2.27)*: 1. Sony's kernel of the telephone's firmware (R800i,
+4.0.2.A.0.84: kernel.sin from its FTF, or a boot.img you trust): `python tools/carry.py kernel kernel.sin build/carry/play.zImage`.
+2. `python tools/carry.py bootimg build/carry/play.zImage build/carry/armlinux/ninux_arm build/carry/ninux_play`.
+3. The telephone off, into fastboot (the key held while the cable goes in - the light turns blue), then
+`fastboot -i 0x0fce boot build/carry/ninux_play.elf` (if refused: the .img). Nothing is written to the telephone; out of
+it: take the battery out. To be seen: the dark blue screen with NINUXOS and CARRY.
       102. *A strain (v3.2.26)*: on the PC `python tools/vdna.py strain OLD.img NEW.img s1.txt`; the file onto a stick; in NinuxOS
 `files get s1.txt` (as the object s1), `strain s1`, restart, `strain`. The start must then say all objects genuine.
       101. Nothing in the system yet.

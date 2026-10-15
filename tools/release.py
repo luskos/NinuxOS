@@ -46,7 +46,7 @@ home = os.path.expanduser('~/.claude/projects/C--Users-Vatlot-Desktop-Claude-Nin
 os.remove('docs/chat/2026-10-11_v3.0.87_to_v%s.zip' % OLD)
 with zipfile.ZipFile('docs/chat/2026-10-11_v3.0.87_to_v%s.zip' % NEW, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as f:
     for name in sorted(os.listdir(home)):
-        if name.endswith('.jsonl') and name[:8] in ('4defb7c9', '0e02a308', '18e25466', 'fd03b9dc', '309c55a5', '64ceeff6', '0b369c3f'):
+        if name.endswith('.jsonl') and name[:8] in ('4defb7c9', '0e02a308', '18e25466', 'fd03b9dc', '309c55a5', '64ceeff6', '0b369c3f', '1a4fbfd4'):
             f.write(os.path.join(home, name), name)
 readme = open('docs/chat/README.md', encoding='utf-8').read()
 last = re.search(r'^(\d+)\. v%s: ' % re.escape(OLD), readme, re.M)
