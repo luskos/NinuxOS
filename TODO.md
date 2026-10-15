@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.2.28 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.2.29 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1144,6 +1144,19 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.2.29** **T125, the carry: NinuxOS SEEN RUNNING ON THE OWNER'S OWN XPERIA PLAY - over Android's kernel, no unlock, no
+root.** The owner has his telephone connected (R800i, 2.3.4). The way A: not the first program of the kernel (fastboot
+boot refused - "The Device must be rooted first", the bootloader is unlock-allowed but not unlocked), but a program sent
+over USB and run on Android's running kernel. **tools/adb.py**: our own adb over WinUSB (like tools/fastboot.py; Google's
+adb needs Google's driver) - the ADB protocol of Android 2.3 (CNXN/OPEN/OKAY/WRTE/CLSE, no AUTH yet; sync: for files):
+devices, shell, push, carry. `python tools/adb.py carry` pushes build/carry/armlinux/ninux_arm to /data/local/tmp and
+runs it. **Seen on the telephone**: "screen 480 x 854, 32 bits ... red at 0 green at 8 blue at 16" (the telephone's own
+screen, colours the other way round from QEMU - screen.py reads them and fits), "drawn" - and the owner SAW NINUXOS /
+CARRY appear on the telephone's screen. As the user `shell` (uid 2000, groups graphics/input): the screen is ours to
+draw, but **Android draws back over us** (it owns /dev/graphics/fb0 too) - the words flash and Android takes the screen
+back. screen.py now draws both screen pages and redraws 4x a second, but that is not enough. **The next step is root**:
+to stop Android's surfaceflinger so the screen is NinuxOS's alone, then /dev/input for the keys. The owner agrees root
+is needed.
 - [ ] **v3.2.28** **T125, the carry: everything for the first try on the Xperia PLAY is ready.** The owner (15 Oct): "prepare what
 depends on you; find what is to be downloaded". **Sony's kernel**: from R800i_4.0.2.A.0.69_World.ftf (androidfilehost),
 its kernel.sin - `Linux version 2.6.32.9-perf (SEMCUser@SEMCHost) #1`, the very string the owner's telephone shows.
@@ -3470,7 +3483,12 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.28):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.29):
+      105. *NinuxOS on the real telephone (v3.2.29)*: on the telephone - USB debugging on (Settings - Applications -
+Development), USB as MSC mode, Zadig puts WinUSB on its ADB interface (the one whose USB ID ends 615D, Interface 1).
+`python tools/adb.py devices` (says R800i, 2.3.4, uid 2000 shell), then `python tools/adb.py carry` - pushes NinuxOS to
+/data/local/tmp/ninux and runs it; the telephone prints its screen's size and "drawn", and NINUXOS/CARRY flashes on the
+screen before Android draws back. Nothing of the telephone is changed.
       104. *NinuxOS on the Xperia PLAY (v3.2.28)*: 1. The telephone off; hold the Search key (the magnifying glass) and put
 the cable in - the light turns blue (fastboot). 2. Run phone/zadig-2.9.exe: Options - List All Devices; choose the
 telephone ("S1Boot Fastboot" or USB ID 0FCE 0DDE), WinUSB, Install Driver. 3. `python tools/fastboot.py devices`, then

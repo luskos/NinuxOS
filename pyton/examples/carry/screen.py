@@ -11,6 +11,7 @@
 VI = bytes(160)
 FI = bytes(80)
 NUM = bytes(16)
+TS = bytes(8)
 FB = 0
 LINE = 0
 BYTES = 0
@@ -117,6 +118,22 @@ def light():
     return 0
 
 
+def drawn(m, w, h, pages, fd):
+    global FB
+    k = 0
+    while k < pages:
+        FB = m + k * h * LINE + peek(VI + 16) * BYTES
+        box(0, 0, w, h, colour(16, 24, 40))
+        s = w // 48
+        box(0, h // 3 - s * 2, w, s * 11, colour(40, 70, 120))
+        word("NINUXOS", (w - 41 * s) // 2, h // 3, s, colour(255, 255, 255))
+        t = s // 2
+        word("CARRY", (w - 29 * t) // 2, h // 3 + s * 12, t, colour(255, 190, 60))
+        k = k + 1
+    sys(54, fd, 17926, VI)
+    return 0
+
+
 def main():
     global FB, LINE, BYTES, ROFF, RLEN, GOFF, GLEN, BOFF, BLEN
     say("NinuxOS - the carry: the first program of this Linux kernel\n")
@@ -165,15 +182,19 @@ def main():
             say(")\n")
             while 1:
                 sys(29, 0, 0, 0)
-    FB = m + peek(VI + 20) * LINE + peek(VI + 16) * BYTES
-    box(0, 0, w, h, colour(16, 24, 40))
-    s = w // 48
-    box(0, h // 3 - s * 2, w, s * 11, colour(40, 70, 120))
-    word("NINUXOS", (w - 41 * s) // 2, h // 3, s, colour(255, 255, 255))
-    t = s // 2
-    word("CARRY", (w - 29 * t) // 2, h // 3 + s * 12, t, colour(255, 190, 60))
-    sys(54, fd, 17926, VI)
+    pages = 1
+    if peek(VI + 12) >= 2 * h:
+        pages = 2                                       # Android turns between two screens' worth of memory
+    drawn(m, w, h, pages, fd)
     say("drawn\n")
+    if sys(20, 0, 0, 0) != 1:
+        # a guest over Android (not the kernel's first program): Android draws over us whenever something of its own
+        # changes - so we draw again, four times a second, until NinuxOS is the only one (root stops Android's drawing)
+        poke(TS, 0)
+        poke(TS + 4, 250000000)
+        while 1:
+            sys(162, TS, 0, 0)
+            drawn(m, w, h, pages, fd)
     while 1:
         sys(29, 0, 0, 0)
     return 0

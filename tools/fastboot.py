@@ -143,6 +143,7 @@ class Phone:
             raise OSError('WinUSB does not take it (%d) - is its driver WinUSB?' % ctypes.get_last_error())
         d = IDESC()
         wusb.WinUsb_QueryInterfaceSettings(self.h, 0, ctypes.byref(d))
+        self.kind = (d.cls, d.sub, d.proto)                                       # fastboot FF 42 03, adb FF 42 01
         self.inp = self.out = None
         for i in range(d.bNumEndpoints):
             p = PIPE()
@@ -167,6 +168,16 @@ class Phone:
             if not wusb.WinUsb_WritePipe(self.h, self.out, buf, len(part), ctypes.byref(n), None):
                 raise OSError('writing to the telephone failed (%d)' % ctypes.get_last_error())
             at += n.value
+
+    def read(self, size, quiet=False):
+        """one transfer from the telephone, at most size bytes; None when it said nothing in time (quiet)"""
+        buf = ctypes.create_string_buffer(size)
+        n = wt.ULONG()
+        if not wusb.WinUsb_ReadPipe(self.h, self.inp, buf, size, ctypes.byref(n), None):
+            if quiet and ctypes.get_last_error() == 121:                          # the time ran out
+                return None
+            raise OSError('no answer from the telephone (%d)' % ctypes.get_last_error())
+        return buf.raw[:n.value]
 
     def answer(self):
         """the bootloader's answers until OKAY / FAIL / DATA (INFO lines are shown)"""
