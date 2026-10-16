@@ -194,6 +194,20 @@ def pipe_open():
     return sys(5, "/dev/android_adb", 0, 0)
 
 
+def runc():
+    # run /construct in a child (fork + execve) and wait until it exits
+    pid = sys(2, 0, 0, 0)                                       # fork
+    if pid == 0:
+        p = "/construct"
+        poke(AV, p)
+        poke(AV + 4, 0)
+        poke(EV, 0)
+        sys(11, p, AV, EV)                                     # execve - replaces this child with the construct
+        sys(1, 0, 0, 0)                                        # if execve failed, the child exits
+    sys6(114, pid, STATUS, 0, 0, 0, 0)                         # wait4 - back here when the construct exits
+    return 0
+
+
 def status(w, h, dv, n, state):
     # small enough to fit the 480-wide screen: label at the left, its number right after it
     box(0, 0, w, h, colour(16, 24, 40))
@@ -233,6 +247,10 @@ def main():
     FB = m + peek(VI + 16) * BYTES
     dv = pipe_open()
     loaded = 0
+    c0 = sys(5, "/construct", 0, 0)                            # a first program built into the image (the shell)?
+    if c0 >= 0:
+        sys(6, c0, 0, 0)
+        runc()
     while 1:
         status(w, h, dv, loaded, "WAIT")
         sys(54, fd, 17926, VI)
@@ -250,13 +268,5 @@ def main():
             loaded = loaded + 1
             status(w, h, dv, loaded, "RUN")
             sys(54, fd, 17926, VI)
-            pid = sys(2, 0, 0, 0)                               # fork
-            if pid == 0:
-                p = "/construct"
-                poke(AV, p)
-                poke(AV + 4, 0)
-                poke(EV, 0)
-                sys(11, p, AV, EV)                             # execve - replaces this child with the construct
-                sys(1, 0, 0, 0)                                # if execve failed, the child exits
-            sys6(114, pid, STATUS, 0, 0, 0, 0)                 # wait4 - back here when the construct exits
+            runc()
     return 0

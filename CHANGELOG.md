@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.2.34** (15 October 2026)
+  - T125: the first NinuxOS shell on the Xperia PLAY - an on-screen keyboard (touch or D-pad) and a console with HELP VER BAT MEM UP LS CLEAR RECAL EXIT, sent to the constructor over the cable; the constructor can carry a first program inside its boot image.
 - **v3.2.33** (15 October 2026)
   - T125/T136: the constructor on the Xperia PLAY - loaded once by fastboot, then fed armlinux programs over the USB cable (the adb gadget as a raw pipe, /dev/android_adb), each run with fork+execve; tools/pipe_send.py sends them. No more fastboot per change.
 - **v3.2.32** (15 October 2026)

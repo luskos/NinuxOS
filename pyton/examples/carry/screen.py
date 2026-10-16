@@ -238,6 +238,8 @@ def act(c):
     if c == 330:
         return 0
     LASTCODE = c
+    if c == 158:
+        sys(1, 0, 0, 0)                 # Back: exit - when run by the constructor (loader.py) it takes the phone back
     if CAL < 2:
         return 0
     if c == K_SELECT:

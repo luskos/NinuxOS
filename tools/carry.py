@@ -45,7 +45,7 @@ def cpio(entries):
     return bytes(out)
 
 
-def initramfs(elf):
+def initramfs(elf, construct=None):
     keys = [('dev/input/event%d' % n, 0o020600, b'', (13, 64 + n)) for n in range(8)]  # the keys: char 13, minor 64+
     # the SD card and the built-in flash: block devices, major 179; mmcblk0 is minor 0 (p1 = 1), mmcblk1 minor 8
     # (p1 = 9) - which is the removable SD we find out by trying to mount each.
@@ -62,8 +62,9 @@ def initramfs(elf):
                 [('dev/block', 0o040755, b'', (0, 0))] +       # the SD card / the flash, for loading constructs
                 blocks +
                 [('sd', 0o040755, b'', (0, 0)),                # where the SD card's file system is mounted
-                 ('sys', 0o040755, b'', (0, 0)),               # sysfs goes here (the telephone's backlight)
-                 ('init', 0o100755, elf, (0, 0))])
+                 ('sys', 0o040755, b'', (0, 0))] +             # sysfs goes here (the telephone's backlight)
+                ([('construct', 0o100755, construct, (0, 0))] if construct else []) +   # the first program
+                [('init', 0o100755, elf, (0, 0))])
 
 
 def fdt_read(b):
@@ -248,7 +249,8 @@ def main():
                                                          else ' (no zImage mark at 36 - look at it)'))
     elif a[0] == 'bootimg':
         k = open(a[1], 'rb').read()
-        rd = gzip.compress(initramfs(open(a[2], 'rb').read()), mtime=0)          # as Sony's own ramdisk is
+        first = open(a[4], 'rb').read() if len(a) > 4 else None                   # bootimg ... OUT [CONSTRUCT]
+        rd = gzip.compress(initramfs(open(a[2], 'rb').read(), first), mtime=0)   # as Sony's own ramdisk is
         out = a[3][:-4] if a[3].endswith(('.img', '.elf')) else a[3]
         open(out + '.elf', 'wb').write(sony_elf(k, rd))
         open(out + '.img', 'wb').write(bootimg(k, rd))
