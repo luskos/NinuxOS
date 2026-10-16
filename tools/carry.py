@@ -47,6 +47,10 @@ def cpio(entries):
 
 def initramfs(elf):
     keys = [('dev/input/event%d' % n, 0o020600, b'', (13, 64 + n)) for n in range(8)]  # the keys: char 13, minor 64+
+    # the SD card and the built-in flash: block devices, major 179; mmcblk0 is minor 0 (p1 = 1), mmcblk1 minor 8
+    # (p1 = 9) - which is the removable SD we find out by trying to mount each.
+    blocks = [('dev/block/mmcblk0', 0o060600, b'', (179, 0)), ('dev/block/mmcblk0p1', 0o060600, b'', (179, 1)),
+              ('dev/block/mmcblk1', 0o060600, b'', (179, 8)), ('dev/block/mmcblk1p1', 0o060600, b'', (179, 9))]
     return cpio([('dev', 0o040755, b'', (0, 0)),
                  ('dev/console', 0o020600, b'', (5, 1)),       # a character device: 5, 1 - the console
                  ('dev/tty0', 0o020600, b'', (4, 0)),
@@ -55,7 +59,10 @@ def initramfs(elf):
                  ('dev/graphics/fb0', 0o020600, b'', (29, 0)),
                  ('dev/input', 0o040755, b'', (0, 0))] +       # the gamepad, the slide keyboard, the touch - event0..7
                 keys +
-                [('sys', 0o040755, b'', (0, 0)),               # sysfs goes here (the telephone's backlight)
+                [('dev/block', 0o040755, b'', (0, 0))] +       # the SD card / the flash, for loading constructs
+                blocks +
+                [('sd', 0o040755, b'', (0, 0)),                # where the SD card's file system is mounted
+                 ('sys', 0o040755, b'', (0, 0)),               # sysfs goes here (the telephone's backlight)
                  ('init', 0o100755, elf, (0, 0))])
 
 

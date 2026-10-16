@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.2.32 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.2.33 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1144,6 +1144,15 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.2.33** **T125/T136: the constructor runs on the Xperia PLAY - flashed once, fed over the cable.**
+pyton/examples/carry/loader.py switches the phone's USB gadget to the adb function through
+/sys/class/usb_composite (adb/enable 1, usb_mass_storage/enable 0), makes /dev/android_adb, and then forever reads a
+construct (4-byte length + an armlinux ELF) from it, writes /construct and runs it with fork+execve, waiting for it to
+exit before reading the next. tools/pipe_send.py FILE sends one from the PC over WinUSB. Proved: three constructs sent
+back to back with no fastboot between. The lessons: this phone's USB (msm72k + f_adb) drains only whole 512-byte
+reads, f_adb refuses reads over 4096, and a write to the pipe blocks until the PC reads - so never announce before the
+read is posted. Probes kept: usbprobe.py, sdprobe.py (the microSD did not mount, errno 6). Next: an exit key in the
+real constructs so the constructor gets control back, then vDNA strains as the construct format.
 - [ ] **v3.2.32** **T125, the carry: a full packed font and text on the Xperia PLAY.** The carry's font now holds every capital
 letter and digit, packed (two hex letters a byte, unpacked once at start into a 252-byte table) so the whole thing
 stays under the ~24 KB that the phone will boot - a lesson learned the hard way. A line of text draws after
@@ -3504,7 +3513,7 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.32):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.33):
       105. *NinuxOS on the real telephone (v3.2.29)*: on the telephone - USB debugging on (Settings - Applications -
 Development), USB as MSC mode, Zadig puts WinUSB on its ADB interface (the one whose USB ID ends 615D, Interface 1).
 `python tools/adb.py devices` (says R800i, 2.3.4, uid 2000 shell), then `python tools/adb.py carry` - pushes NinuxOS to

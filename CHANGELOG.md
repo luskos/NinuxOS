@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.2.33** (15 October 2026)
+  - T125/T136: the constructor on the Xperia PLAY - loaded once by fastboot, then fed armlinux programs over the USB cable (the adb gadget as a raw pipe, /dev/android_adb), each run with fork+execve; tools/pipe_send.py sends them. No more fastboot per change.
 - **v3.2.32** (15 October 2026)
   - T125: a full packed font (every capital + digit, stored as hex, unpacked into a 252-byte table at start) and a line of text on the Xperia PLAY carry, kept under the ~24 KB the phone boots; serial debug dropped for room; pyton/examples/carry/screen.py. Sets up the owner's next turn: a small loader that reads constructs from the microSD.
 - **v3.2.31** (15 October 2026)
