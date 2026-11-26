@@ -94,7 +94,7 @@ to official or private protocols they can work just fine, as data would be objec
 
 Issues with desktops are no longer present
 as anyone can do their thing however they
-like. Desktop is just system functional type of ASMO object programmed in a way user alike.
+like. Desktop is just system functional type of SASMO object programmed in a way user alike.
 
 Browsing could be just as simple plug and play objects filled for any data needed
 acting as normal, server is plain Ninux
