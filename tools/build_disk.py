@@ -1062,6 +1062,8 @@ def main():
     for row in csv.DictReader(open(table, encoding='utf-8-sig')):
         off = int(row['Offset'], 16)
         size = int(row['Size'])
+        row['Object'] = row['Object'].replace('\\', '/')         # v3.2.41: the paths of the table are Windows' - read on Linux too
+        row['Source'] = (row.get('Source') or '').replace('\\', '/')
         path = os.path.join(ROOT, row['Object'])
         if not os.path.exists(path):
             sys.exit('build: the object file is missing: ' + row['Object'])

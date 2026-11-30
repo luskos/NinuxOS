@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.2.40 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.2.41 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1146,6 +1146,17 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.2.41** **K1 step 2b mended: v3.2.40 did not start; v3.2.41 does, tried in QEMU (30 November 2026).** The owner saw v3.2.40 on the Y520
+draw blinking rectangles and letters at once, and allowed QEMU here to find it (DIRECTIVE: an exception for this piece of work).
+*Fault 1*: the 16-bit loader finds the extension as a segment (`d_085dc` / 16) - the 26 bytes of `ext_up` put it at 0x14C5A,
+not on 16, so the loader read its head 10 bytes early, took a wrong length and copied over its own stack (QEMU: real mode,
+CS:IP 0812:FED4, A20 off). Mended: the core ends `align 16`. *Fault 2* (QEMU only, seen as a start ten times slower: 132 s
+for 12.6): `ext_up` stood in the same page as the state of sha256 (d_169fc), written millions of times; QEMU watches pages it
+has run code from. Mended: `ext_up` on a page of its own (by the address - the core begins at 0x7E00). *Seen in QEMU (v3.2.41)*:
+the start in 11.6 s (as v3.2.39), "[ext] core 53280 bytes, extension 183784 bytes: SHA-256 ok", 500 MB usable, the desk drawn
+whole, `version`, `chips`, `tune`, `play`, Apitest in the shell 26 ok / 0 FAIL / 3 desktop only. The kernel: 8 184 bytes free.
+tools/build_disk.py reads the table's Windows paths on Linux too (so QEMU can be run here). *To try (the owner)*: the same as
+v3.2.40 (BIOS and UEFI start, the desk, programs, Apitest, suit words, Photon) - the UEFI start was not tried here.
 - [ ] **v3.2.40** **K1 step 2b: the extension runs at 1 MB (30 November 2026; v3.2.39 seen whole on the Y520 by the owner).**
 The loader (16 bits) and the UEFI start still leave the extension at 0x50000; the first thing in 64 bits (`ext_up`, at the
 end of the core, reached by a jump of the same 5 bytes at L_08754 - no stack) moves it to EXT_BASE = 1 MB, where it is
@@ -3571,7 +3582,7 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.40):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.41):
       106. *apitest (v3.2.35)*: open Apitest from the desk (or type `apitest` in the shell). Each line says a function, what it
 gave and ok / FAIL; the last line counts them. Photograph the window, or send the serial log's `apitest:` lines (QEMU).
 Every FAIL is a place of docs/API.md that does not do what it says.

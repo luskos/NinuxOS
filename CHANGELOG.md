@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.2.41** (30 November 2026)
+  - v3.2.40 did not start: the extension must begin on 16 for the 16-bit loader (mended); its move code now has a page of its own (in QEMU the start had become ten times slower). Seen starting whole in QEMU: desk, shell, suits, Apitest.
 - **v3.2.40** (30 November 2026)
   - The kernel's extension runs at 1 MB (was 0x50000), moved there at the start of 64 bits; the cabinet's objects from 2 MB; the first 2 MB closed to programs. The 12.8 KB ceiling in low memory is gone (the extension may be 1 MB).
 - **v3.2.39** (30 November 2026)

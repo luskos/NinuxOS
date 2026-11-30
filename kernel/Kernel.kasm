@@ -15456,6 +15456,8 @@ d_16fdd:
 ; assembled to run. The objects begin at OBJ_BASE above it; the first 2 MB are closed to ring 3, memory_ok and the gate
 ; refuse addresses below OBJ_BASE. 0x50000 - 0x9F000 is free after the move.
 [bits 64]
+        times (0x1000 - (($ - $$ + 0x7E00) % 0x1000)) % 0x1000 db 0   ; a page of its own (by the address: the core begins at 0x7E00): code beside data written often (the state of sha256) makes every
+                                        ; such write slow where code is watched (QEMU ran the start ten times slower)
 ext_up:
         mov esi,0x50000
         mov edi,EXT_BASE
@@ -15465,6 +15467,7 @@ ext_up:
         mov edi,0x41000                 ; what the jump stood for
         jmp near ext_up_back
 
+        align 16, db 0                  ; the loader finds the extension as a segment (address / 16): it must begin on 16
 core_end:                               ; v3.2.38: the end of the core - the extension follows it on the disk and in memory
 
 section .ext vstart=0x100000 follows=.core align=1    ; = EXT_BASE (v3.2.40; the assembler of NinuxOS takes a number here)
