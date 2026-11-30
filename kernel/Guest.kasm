@@ -536,6 +536,10 @@ vmx_bios_off:
 vmx_off:
         cmp qword [rel vmx_vmxon],0
         jz vmx_cr4_back
+        cmp qword [rel gl_active],0     ; (v3.2.55: after a Linux guest, what it was doing - while the VMCS is there)
+        jz vmx_off_now
+        call gl_report
+vmx_off_now:
         db 0x0F, 0x01, 0xC4             ; vmxoff
         mov qword [rel vmx_vmxon],0
         call gl_msrs_back               ; (v3.2.50: after a Linux guest, the host's syscall MSRs)

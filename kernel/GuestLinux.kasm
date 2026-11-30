@@ -50,6 +50,11 @@ gl_body:
         mov qword [rel gl_insvc],0
         mov qword [rel gl_unknown],0
         mov qword [rel gl_chars],0
+        mov qword [rel gl_given],0
+        lea rdi,[rel gl_counts]
+        xor eax,eax
+        mov ecx,64
+        rep stosq
         lea rdi,[rel gl_irr]
         xor eax,eax
         mov ecx,4
@@ -478,6 +483,11 @@ gl_exit_now:
         mov [rel vmx_g + 104],r14
         mov [rel vmx_g + 112],r15
         inc qword [rel vmx_exits]
+        mov edx,0x4402                  ; v3.2.55: counted by reason, for the report at the end
+        call vmx_r
+        and eax,63
+        lea rdi,[rel gl_counts]
+        inc qword [rdi + rax * 8]
         mov edx,0x4408                  ; an event the exit broke into: given again
         call vmx_r
         bt eax,31
@@ -686,25 +696,7 @@ gl_ept_violation:
         call print_hex
         call gl_where
         jmp near gl_end
-gl_end:
-        lea rdi,[rel gl_t_exits]
-        call api_print
-        mov rdi,[rel vmx_exits]
-        call print_number
-        lea rdi,[rel gl_t_unknown]
-        call api_print
-        mov rdi,[rel gl_unknown]
-        call print_number
-        lea rdi,[rel gl_t_last]
-        call api_print
-        mov rdi,[rel gl_last_msr]
-        call print_hex
-        lea rdi,[rel gg_t_msis]
-        call api_print
-        mov rdi,[rel gg_msis]
-        call print_number
-        lea rdi,[rel vmx_t_nl]
-        call api_print
+gl_end:                                 ; (the report is said in vmx_off, while the VMCS is still there: gl_report)
         jmp near vmx_off
 gl_no_object:
         lea rdi,[rel gl_t_no_object]
@@ -827,6 +819,7 @@ gl_inj_found:
         or eax,0x80000000
         mov edx,0x4016
         call vmx_w
+        inc qword [rel gl_given]
         lea rdi,[rel gl_irr]            ; more waiting: an exit when the guest can take the next
         mov rax,[rdi]
         or rax,[rdi + 8]
@@ -1785,5 +1778,165 @@ gl_more:
         dq 0
 gl_t_trace:
         db 'Call Trace', 0
+
+; ---- v3.2.55: what the guest was doing when it stopped - one screen for the owner's photograph ------------------
+gl_report:
+        push rbx
+        push r12
+        lea rdi,[rel gl_r_tail]         ; the last 15 lines it wrote
+        call api_print
+        mov rbx,[rel gl_log_buf]
+        test rbx,rbx
+        jz gl_rep_state
+        add rbx,0x68
+        mov rcx,[rel gl_log_len]
+        mov r12,rcx
+        xor edx,edx
+gl_rep_back:
+        test rcx,rcx
+        jz gl_rep_from
+        dec rcx
+        cmp byte [rbx + rcx],10
+        jnz gl_rep_back
+        inc edx
+        cmp edx,16
+        jc gl_rep_back
+        inc rcx
+gl_rep_from:
+        cmp rcx,r12
+        jae gl_rep_state
+        movzx edi,byte [rbx + rcx]
+        push rcx
+        call api_put_letter
+        pop rcx
+        inc rcx
+        jmp gl_rep_from
+gl_rep_state:
+        lea rdi,[rel gl_r_exits]        ; exits: all, and by reason
+        call api_print
+        mov rdi,[rel vmx_exits]
+        call print_number
+        lea rdi,[rel gl_r_by]
+        call api_print
+        xor r12d,r12d
+gl_rep_reason:
+        lea rax,[rel gl_counts]
+        cmp qword [rax + r12 * 8],0
+        jz gl_rep_next
+        lea rdi,[rel gg_t_sp]
+        call api_print
+        mov rdi,r12
+        call print_number
+        lea rdi,[rel gg_t_colon]
+        call api_print
+        lea rax,[rel gl_counts]
+        mov rdi,[rax + r12 * 8]
+        call print_number
+gl_rep_next:
+        inc r12d
+        cmp r12d,64
+        jc gl_rep_reason
+        lea rdi,[rel gl_r_given]        ; interrupts given; the card's; MSRs not known
+        call api_print
+        mov rdi,[rel gl_given]
+        call print_number
+        lea rdi,[rel gg_t_msis]
+        call api_print
+        mov rdi,[rel gg_msis]
+        call print_number
+        lea rdi,[rel gl_t_unknown]
+        call api_print
+        mov rdi,[rel gl_unknown]
+        call print_number
+        lea rdi,[rel gl_t_last]
+        call api_print
+        mov rdi,[rel gl_last_msr]
+        call print_hex
+        lea rdi,[rel gl_r_timer]        ; the timer: its LVT, its deadline
+        call api_print
+        mov rdi,[rel gl_lvt]
+        call print_hex
+        lea rdi,[rel gl_r_deadline]
+        call api_print
+        cmp qword [rel gl_deadline],0
+        jnz gl_rep_dl
+        lea rdi,[rel gl_r_none]
+        call api_print
+        jmp gl_rep_where
+gl_rep_dl:
+        rdtsc
+        shl rdx,32
+        or rax,rdx
+        mov rdi,[rel gl_deadline]
+        sub rdi,rax
+        jc gl_rep_past
+        xor edx,edx
+        mov rax,rdi
+        mov ecx,2500                    ; (TSC ticks -> about microseconds at 2.5 GHz)
+        div rcx
+        mov rdi,rax
+        call print_number
+        lea rdi,[rel gl_r_us]
+        call api_print
+        jmp gl_rep_where
+gl_rep_past:
+        lea rdi,[rel gl_r_past]
+        call api_print
+gl_rep_where:
+        lea rdi,[rel gl_r_rip]          ; where the guest was, its RFLAGS, what waits
+        call api_print
+        mov edx,0x681E
+        call vmx_r
+        mov rdi,rax
+        call print_hex
+        lea rdi,[rel gl_r_flags]
+        call api_print
+        mov edx,0x6820
+        call vmx_r
+        mov rdi,rax
+        call print_hex
+        lea rdi,[rel gl_r_irr]
+        call api_print
+        mov rdi,[rel gl_irr + 24]
+        call print_hex
+        lea rdi,[rel gg_t_sp]
+        call api_print
+        mov rdi,[rel gl_irr + 16]
+        call print_hex
+        lea rdi,[rel vmx_t_nl]
+        call api_print
+        pop r12
+        pop rbx
+        retq
+
+gl_r_tail:
+        db 10, '  ---- the last lines the guest wrote ----', 10, 0
+gl_r_exits:
+        db '  ---- exits: ', 0
+gl_r_by:
+        db ', by reason (1 interrupt, 7 window, 10 CPUID, 12 HLT, 30 I/O, 31/32 MSR, 48 EPT):', 0
+gl_r_given:
+        db 10, '  interrupts given to the guest: ', 0
+gl_r_timer:
+        db 10, '  its timer: LVT ', 0
+gl_r_deadline:
+        db ', deadline ', 0
+gl_r_none:
+        db 'not set', 0
+gl_r_us:
+        db ' us from now', 0
+gl_r_past:
+        db 'passed (not given yet)', 0
+gl_r_rip:
+        db 10, '  the guest at ', 0
+gl_r_flags:
+        db ', RFLAGS ', 0
+gl_r_irr:
+        db ', vectors waiting (255-192, 191-128): ', 0
+        align 8, db 0
+gl_counts:
+        times 64 dq 0
+gl_given:
+        dq 0
 
 %include "GuestGpu.kasm"                ; v3.2.52: the GPU handed to the guest
