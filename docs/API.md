@@ -120,6 +120,15 @@ not know.
 - A program compiled by py2asm has **no DATA**: its object's DATA and META start at the same place
   (`obj_data:` `obj_meta:` in py2asm's `ninux_object`), so `data_len(program)` is 0 by design. Objects that
   carry DATA are pages, pictures, texts, sounds.
+- `data_len("about")` gave 0 in both modes: the lookup by name (+0x68) goes through `ob_allowed` (the rating
+  against the level at the screen) and the protection bit 0x4 of +0x50 - the page was refused there, not lost.
+  `font` is read by the same road (text_big draws) - test v5 reads it. Open: why `about` is refused.
+- The relay box belongs to the **task** that asks (`mux_this_task`, its name at +0x120 of the task). A program
+  opened from the desk runs inside the desk's task, so its box is the desk's name, not its own - test v5 asks
+  `task_name(task_mine())`. Open: whether a program opened from the desk should get a box of its own name.
+- **Open, a fault**: `relay_take` gave not 'hi' in shell mode while `relay_has` gave 3 (v3.2.36, the Y520). The
+  kernel's take (New.kasm `chan_take`) copies and ends the text; the difference to `has` is only the program's
+  buffer (`rt_alloc` in `sys_relay_take`), which `memory_ok` checks - the first suspect.
 
 ## PyTon functions that do not reach the kernel
 

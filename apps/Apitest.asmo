@@ -1,4 +1,4 @@
-# Apitest.asmo - Apitest, test v4: every system function a program may call safely, called once (NinuxOS v3.2.36; A1 of
+# Apitest.asmo - Apitest, test v5: every system function a program may call safely, called once (NinuxOS v3.2.37; A1 of
 # docs/MODULES.md, the contract written in docs/API.md).
 #
 # What it is for: every program of NinuxOS reaches the machine only through the system's functions (docs/API.md).
@@ -102,10 +102,10 @@ def _run():
     _check("cabinet_changes", _yes(c >= 0), "0 or more", str(c), "tells programs the cabinet changed, so they redraw")
     sz = ob_size(0)
     _check("ob_size(0)", _yes(sz > 0), "more than 0", str(sz), "the size of an object; Files and Device show it")
-    dl = data_len("about")
-    _check("data_len(about)", _yes(dl > 0), "more than 0", str(dl), "the length of an object's DATA, found by name; Npad, Pages and Source read objects with it")
-    dc = data_code("about", 0)
-    _check("data_code(about, 0)", _yes(dc > 0 and dc <= 255), "a byte 1 to 255", str(dc), "one byte of an object's DATA")
+    dl = data_len("font")
+    _check("data_len(font)", _yes(dl > 0), "more than 0", str(dl), "the length of an object's DATA, found by name; Npad, Pages and Source read objects with it")
+    dc = data_code("font", 0)
+    _check("data_code(font, 0)", _yes(dc >= 0 and dc <= 255), "a byte 0 to 255", str(dc), "one byte of an object's DATA")
     bx = wx + 12
     by = wy + 58 + 30 * 18
     rs = rect_save(bx, by, 40, 20)
@@ -129,13 +129,16 @@ def _run():
     tf = task_focused()
     tc = tasks_changes()
     _desk("task_focused/changes", _yes(tf >= 0 and tc >= 0), "0 or more each", str(tf) + " / " + str(tc), "which program has the keys; the taskbar and the switcher stand on it")
-    rp = relay_put("apitest", "hi")
-    rh = relay_has("apitest")
-    rt = relay_take("apitest")
-    r2 = relay_has("apitest")
-    _check("relay_put(apitest, hi)", _yes(rp == 3), "3", str(rp), "leaving a text for another running program; Notifier and Reach stand on it")
-    _check("relay_has(apitest)", _yes(rh == 3), "3", str(rh), "asking whether a text waits, and how long it is")
-    _check("relay_take(apitest)", _yes(rt == "hi"), "'hi' (2 letters)", "'" + rt + "' (" + str(len(rt)) + " letters)", "taking the text that waited")
+    box = "apitest"
+    if desk == 1:
+        box = task_name(task_mine())    # a box belongs to the task that asks: opened from the desk, that is the desk's
+    rp = relay_put(box, "hi")
+    rh = relay_has(box)
+    rt = relay_take(box)
+    r2 = relay_has(box)
+    _check("relay_put(" + box + ", hi)", _yes(rp == 3), "3", str(rp), "leaving a text for another running program; Notifier and Reach stand on it")
+    _check("relay_has(" + box + ")", _yes(rh == 3), "3", str(rh), "asking whether a text waits, and how long it is")
+    _check("relay_take(" + box + ")", _yes(rt == "hi"), "'hi' (2 letters)", "'" + rt + "' (" + str(len(rt)) + " letters)", "taking the text that waited")
     _check("relay_has after take", _yes(r2 == 0), "0", str(r2), "the box is empty once the text is taken")
     ss = shell_state()
     _check("shell_state", _yes(ss >= 0 and ss <= 2), "0, 1 or 2", str(ss), "a program asking the shell to do a line")
@@ -158,7 +161,7 @@ def open(sw, sh):
     failed = 0
     skipped = 0
     fails = []
-    window(wx, wy, ww, wh, "Apitest test v4 (NinuxOS " + system("version") + ")")
+    window(wx, wy, ww, wh, "Apitest test v5 (NinuxOS " + system("version") + ")")
     text(wx + 40, wy + 38, "FUNCTION", 0x55606A)
     text(wx + 200, wy + 38, "WANTED", 0x55606A)
     text(wx + 470, wy + 38, "GOT", 0x55606A)
@@ -177,7 +180,7 @@ def open(sw, sh):
     mode = "desktop mode"
     if desk == 0:
         mode = "shell mode"
-    summary = "test v4, " + mode + ": " + str(passed) + " ok, " + str(failed) + " FAIL, " + str(skipped) + " desktop only"
+    summary = "test v5, " + mode + ": " + str(passed) + " ok, " + str(failed) + " FAIL, " + str(skipped) + " desktop only"
     text(wx + 12, wy + wh - 22, summary + "    ESC: close", 0x202020)
     log("apitest: end - " + summary)
     running = 1
