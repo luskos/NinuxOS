@@ -95,5 +95,3 @@ that needs the facets on the other side tested too.
      into suits that do not depend on addresses. This is the road to "any bare metal": with the kernel behind a
      written API, a kernel for another CPU only has to give the same slots.
    - **M1 the phone**: try the dual boot (written, not tried), then the microSD loader.
-</content>
-</invoke>
