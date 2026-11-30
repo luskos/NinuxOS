@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.2.51 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.2.52 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1146,10 +1146,21 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.2.52** **The GPU path, step 4b / 4c: the card handed to the guest, nouveau (30 November 2026; the owner: nouveau
+first, then speed).** kernel/GuestGpu.kasm: the NVIDIA card found, its BARs measured (decoding off a moment) and mapped into
+the guest at the same addresses (EPT, uncached), its I/O ports passed; VT-d on the unit that guards every other device -
+every device passes through as before, the card's DMA turned into the guest's memory (2 MB pages, its own domain); the
+guest's PCI: 00:00.0 a made-up i440FX host bridge, 00:01.0 the card (config space on the real card, but the BARs shown
+and never moved, no ROM, and the MSI: the guest's kept here, the card sends vector 0xEB to NinuxOS, whose handler marks
+it, and the guest is given its own vector). The guest: 256 MB; Linux with MSI, DRM and nouveau built in; `guest vbios`
+also makes gpu_initrd (a cpio: /lib/firmware/vbios.rom), given as the initrd; nouveau.config=NvBios=vbios.rom. The init
+lists the PCI devices with their drivers. Mended: the init's lines were lost (/dev/kmsg before /dev was there). At the end
+the card's MSI off, the IOMMU off, the IDT as it was. The new code checked against NASM byte for byte (but the jumps).
 - [ ] **v3.2.51** **The GPU path, step 4a: the card's VBIOS (30 November 2026).** On a laptop with two graphics the NVIDIA
 card's firmware is handed out by ACPI (_ROM of its device), and the guest has no ACPI: `guest vbios` (the object acpi)
 finds the devices with _ROM, reads 4 KB at a time, takes the one that begins 55 AA, measures its images (PCIR: length,
 the last one) and keeps it as the object gpu_vbios - for the guest's driver. Seen in QEMU (no _ROM there: said so).
+**Seen working on the Y520 by the owner**: \_SB_.PCI0.PEG0.PEGP._ROM, 167 936 bytes, 55 AA, "IBM VGA Compatible".
 - [ ] **v3.2.50** **The GPU path, step 3: Linux as the guest (30 November 2026).** `guest linux` (kernel/GuestLinux.kasm):
 the object guestlinux (assets/guest/bzImage - Linux 6.12, busybox inside; tools/guest/build.sh, linux.config, init; in the
 drawer guestos) put into 128 MB of its own and started in 64 bits by Linux's boot protocol (boot_params, e820, the command
@@ -3663,7 +3674,7 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.51):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.52):
       106. *apitest (v3.2.35)*: open Apitest from the desk (or type `apitest` in the shell). Each line says a function, what it
 gave and ok / FAIL; the last line counts them. Photograph the window, or send the serial log's `apitest:` lines (QEMU).
 Every FAIL is a place of docs/API.md that does not do what it says.

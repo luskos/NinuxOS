@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.2.52** (30 November 2026)
+  - The GTX 1050 Ti handed to the Linux guest: VT-d keeps its DMA in the guest's 256 MB, its BARs and MSI given over, nouveau in the guest with the VBIOS from gpu_initrd.
 - **v3.2.51** (30 November 2026)
   - `guest vbios`: the NVIDIA card's VBIOS read from the laptop's ACPI (_ROM) and kept as the object gpu_vbios, for the guest's driver.
 - **v3.2.50** (30 November 2026)

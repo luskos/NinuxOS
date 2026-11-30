@@ -2504,6 +2504,39 @@ def _gpu_rom():
         print("  it could not be kept (no room in the cabinet?)")
         return
     print("  kept as the object gpu_vbios: " + str(len(best)) + " bytes" + (" - " + name if name != "" else ""))
+    # v3.2.52: and as an initrd for the guest (a cpio, "newc"): /lib/firmware/vbios.rom - nouveau takes it (NvBios=vbios.rom)
+    c = _cpio("lib", 0x41ED, "") + _cpio("lib/firmware", 0x41ED, "") + _cpio("lib/firmware/vbios.rom", 0x81A4, t) + _cpio("TRAILER!!!", 0, "")
+    meta = "type:data\nname:gpu_initrd\nkind:data\ndata:the VBIOS as an initrd for the guest (cpio newc: /lib/firmware/vbios.rom), " + str(len(c)) + " bytes\ndesktop:no\nmade:guest vbios"
+    if save_object("gpu_initrd", c, meta) < 0:
+        print("  the guest's initrd could not be kept")
+        return
+    print("  and as gpu_initrd (" + str(len(c)) + " bytes): the guest's driver finds it as /lib/firmware/vbios.rom")
+
+
+def _hex8(n):
+    h = _hex(n)
+    while len(h) < 8:
+        h = "0" + h
+    return h
+
+
+def _cpio(name, mode, data):
+    """one entry of a cpio archive in the "newc" form (what Linux unpacks as an initrd)"""
+    global CPIO_INO
+    CPIO_INO = CPIO_INO + 1
+    nlink = 2 if (mode & 0x4000) else 1
+    h = "070701" + _hex8(CPIO_INO) + _hex8(mode) + _hex8(0) + _hex8(0) + _hex8(nlink) + _hex8(0) + _hex8(len(data))
+    h = h + _hex8(0) + _hex8(0) + _hex8(0) + _hex8(0) + _hex8(len(name) + 1) + _hex8(0)
+    h = h + name + chr(0)
+    while len(h) % 4 != 0:
+        h = h + chr(0)
+    h = h + data
+    while len(h) % 4 != 0:
+        h = h + chr(0)
+    return h
+
+
+CPIO_INO = 0
 
 
 def _vbios_size(d):

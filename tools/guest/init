@@ -1,14 +1,17 @@
 #!/bin/sh
-# the first guest of NinuxOS: says what it is, shows that time goes (the timer), stops
+# the guest of NinuxOS (v3.2.52): says what it is, what PCI shows it and what the GPU's driver made of it, stops
+mount -t devtmpfs dev /dev 2>/dev/null
 exec >/dev/kmsg 2>&1
 mount -t proc proc /proc
 mount -t sysfs sys /sys
-echo "NinuxOS guest: Linux $(uname -r) is up - the guest that will drive the GPU"
-echo "NinuxOS guest: $(grep -m1 'model name' /proc/cpuinfo)"
-echo "NinuxOS guest: $(grep MemTotal /proc/meminfo)"
-for i in 1 2 3; do
-    sleep 1
-    echo "NinuxOS guest: tick $i, up $(cut -d' ' -f1 /proc/uptime) s"
+echo "NinuxOS guest: Linux $(uname -r), $(grep MemTotal /proc/meminfo)"
+for d in /sys/bus/pci/devices/*; do
+    echo "NinuxOS guest: PCI ${d##*/} $(cat $d/vendor):$(cat $d/device) class $(cat $d/class) driver $(basename $(readlink $d/driver) 2>/dev/null)"
 done
+ls /lib/firmware >/dev/null 2>&1 && echo "NinuxOS guest: firmware: $(ls /lib/firmware)"
+for c in /sys/class/drm/card*; do [ -e "$c" ] && echo "NinuxOS guest: DRM $c"; done
+grep -i nouveau /proc/interrupts | sed 's/^/NinuxOS guest: interrupts /'
+sleep 3
+grep -i nouveau /proc/interrupts | sed 's/^/NinuxOS guest: interrupts 3 s later /'
 echo "NinuxOS guest: done - powering off"
 poweroff -f
