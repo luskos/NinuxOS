@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.2.50** (30 November 2026)
+  - `guest linux`: Linux 6.12 started as NinuxOS's guest - 128 MB, a serial port printed in the shell, an x2APIC timer; ESC stops it.
 - **v3.2.49** (30 November 2026)
   - `guest test`: VT-x on and the first guest - a real-mode program under EPT whose every OUT and CPUID NinuxOS answers; VT-x off again.
 - **v3.2.48** (30 November 2026)

@@ -1,0 +1,14 @@
+#!/bin/sh
+# the first guest of NinuxOS: says what it is, shows that time goes (the timer), stops
+exec >/dev/kmsg 2>&1
+mount -t proc proc /proc
+mount -t sysfs sys /sys
+echo "NinuxOS guest: Linux $(uname -r) is up - the guest that will drive the GPU"
+echo "NinuxOS guest: $(grep -m1 'model name' /proc/cpuinfo)"
+echo "NinuxOS guest: $(grep MemTotal /proc/meminfo)"
+for i in 1 2 3; do
+    sleep 1
+    echo "NinuxOS guest: tick $i, up $(cut -d' ' -f1 /proc/uptime) s"
+done
+echo "NinuxOS guest: done - powering off"
+poweroff -f

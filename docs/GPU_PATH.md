@@ -24,7 +24,7 @@ on RTX 20/30/40 under NVIDIA's own driver; it drives nothing, and the Y520's GTX
 2. **VMX on, one empty guest.** (v3.2.49: `guest test`, kernel/Guest.kasm, the guest tools/guest/hello16.asm) - **works on the Y520**: 93 exits answered, VMXOFF clean. VMXON, a VMCS, EPT over a block of memory; a guest of a few instructions that
    writes to a port and stops (a VM exit seen and answered). Tested in Bochs (built with VMX and EPT) - QEMU here
    has no KVM and cannot emulate VT-x - then on the Y520.
-3. **Linux starts as the guest.** A bzImage loaded straight (its boot protocol, no BIOS in the guest), a serial
+3. **Linux starts as the guest.** (v3.2.50: `guest linux`, kernel/GuestLinux.kasm; the guest tools/guest/ -> assets/guest/bzImage) A bzImage loaded straight (its boot protocol, no BIOS in the guest), a serial
    port emulated for its console, the timer and interrupts; its memory first at the same addresses it sees
    (so the card's own reads and writes land right even without the IOMMU), the IOMMU after.
 4. **The card handed over.** Its BARs mapped into the guest, its interrupts (MSI) passed in; if the firmware

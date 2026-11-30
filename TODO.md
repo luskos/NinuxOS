@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.2.49 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.2.50 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1146,6 +1146,15 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.2.50** **The GPU path, step 3: Linux as the guest (30 November 2026).** `guest linux` (kernel/GuestLinux.kasm):
+the object guestlinux (assets/guest/bzImage - Linux 6.12, busybox inside; tools/guest/build.sh, linux.config, init; in the
+drawer guestos) put into 128 MB of its own and started in 64 bits by Linux's boot protocol (boot_params, e820, the command
+line, a GDT, 1 GB pages). The guest's machine: 128 MB by EPT; CPUID with VT-x / XSAVE / AVX / MTRR / the PMU hidden and an
+x2APIC with the TSC-deadline timer shown; the x2APIC's MSRs answered (the timer given as an interrupt when due, also
+one-shot and periodic); COM1 a 16550 whose letters are printed in the shell; every other port nothing; the syscall MSRs
+passed through and put back; the host's interrupts exit and are served. ESC stops it; Linux's poweroff ends it. The guest
+says through the kernel's log (the tty needs an interrupt controller - next). tools/build_disk.py: a packed kernel is
+measured once packed (the plain one is 248 KB now). Seen in QEMU: the object, 128 MB, the kernel put in (no VT-x there).
 - [ ] **v3.2.49** **The GPU path, step 2: VT-x on, the first guest (30 November 2026).** The Y520 with the BIOS on 'discrete':
 GTX 1050 Ti (10DE:1C8C) at PCI 1.0.0, 3D only, the Intel HD 630 drawing the screen - `guest` says YES. `guest test`
 (kernel/Guest.kasm): IA32_FEATURE_CONTROL, CR0 / CR4 as VMX wants them, VMXON, a VMCS (the host as it is; a real-mode
@@ -3649,7 +3658,7 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.49):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.50):
       106. *apitest (v3.2.35)*: open Apitest from the desk (or type `apitest` in the shell). Each line says a function, what it
 gave and ok / FAIL; the last line counts them. Photograph the window, or send the serial log's `apitest:` lines (QEMU).
 Every FAIL is a place of docs/API.md that does not do what it says.

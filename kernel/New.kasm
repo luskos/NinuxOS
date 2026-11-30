@@ -5077,9 +5077,15 @@ usbc_command:                           ; v3.0.72: what could join this machine 
         jmp near acpi_command
 guest_command:                          ; v3.2.47: `guest` - can this machine lend its GPU to a guest (the object acpi is asked "guest")
         cmp byte [r12],'t'              ; v3.2.49: `guest test` - VT-x on and one small guest run (kernel/Guest.kasm)
-        jnz guest_ask
+        jnz guest_linux_word
         add rsp,0x8
         call guest_test
+        jmp near L_0b044
+guest_linux_word:
+        cmp byte [r12],'l'              ; v3.2.50: `guest linux` - Linux as the guest (kernel/GuestLinux.kasm)
+        jnz guest_ask
+        add rsp,0x8
+        call guest_linux
         jmp near L_0b044
 guest_ask:
         lea r12,[rel guest_word]

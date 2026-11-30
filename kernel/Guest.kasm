@@ -538,6 +538,7 @@ vmx_off:
         jz vmx_cr4_back
         db 0x0F, 0x01, 0xC4             ; vmxoff
         mov qword [rel vmx_vmxon],0
+        call gl_msrs_back               ; (v3.2.50: after a Linux guest, the host's syscall MSRs)
         lea rdi,[rel vmx_t_off]
         call api_print
 vmx_cr4_back:
@@ -661,4 +662,6 @@ vmx_bad:
 vmx_tr:
         dq 0
 vmx_g:
-        times 8 dq 0
+        times 16 dq 0
+
+%include "GuestLinux.kasm"              ; v3.2.50: the GPU path, step 3 - Linux as the guest

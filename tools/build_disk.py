@@ -1126,7 +1126,7 @@ def main():
     img[0:SECTOR] = boot
 
     kernel = kernel_and_symbols(nasm, ['PLAIN_KERNEL'] if a.plain_kernel else [], changed)
-    if len(kernel) > KERNEL_ROOM:
+    if len(kernel) > KERNEL_ROOM and a.plain_kernel:     # v3.2.50: a packed kernel is measured once packed (below)
         sys.exit('build: the kernel is %d bytes, the boot sector reads only %d' % (len(kernel), KERNEL_ROOM))
     base_kernel = base[SECTOR:SECTOR + len(kernel)]
     if kernel != base_kernel:
@@ -1262,6 +1262,14 @@ def main():
                                    'desktop:no', 'made:build_disk.py'])
         said, line = add_object(img, tables, thing, 'doom_e1m1')
         changed.append('Doom: ' + said)
+        added.append(line)
+    guest = os.path.join(ROOT, 'assets', 'guest', 'bzImage')   # v3.2.50: the GPU path - the Linux `guest linux` starts
+    if os.path.exists(guest):
+        thing = make_object(open(guest, 'rb').read(), ['type:data', 'name:guestlinux', 'kind:data',
+                                'data:Linux 6.12 for the guest of NinuxOS (tools/guest/build.sh), its busybox inside',
+                                'desktop:no', 'made:build_disk.py'])
+        said, line = add_object(img, tables, thing, 'guestlinux', project_drawer(img, tables, b'guestos'))   # (a drawer of its own: system is full)
+        changed.append('the guest: ' + said)
         added.append(line)
     samples = os.path.join(ROOT, 'assets', 'samples')        # v3.2.45: every file there, an object in the drawer example
     if os.path.isdir(samples) and os.listdir(samples):       # (not `samples`: that one stays empty - new drawers are made from it)
