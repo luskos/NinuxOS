@@ -14,6 +14,9 @@ AV = bytes(8)
 EV = bytes(4)
 STATUS = bytes(8)
 TS = bytes(8)
+KEV = bytes(16)
+KFD = bytes(40)
+KPATH = bytes(24)
 CBUF = bytes(65536)
 FB = 0
 LINE = 0
@@ -194,6 +197,59 @@ def pipe_open():
     return sys(5, "/dev/android_adb", 0, 0)
 
 
+def choose(w, h, sfd):
+    # the dual boot: if Android's own init is in the image (/init.android), give the user 3 seconds - Back starts
+    # Android, anything else (or nothing) starts NinuxOS. Returns 1 for Android.
+    a = sys(5, "/init.android", 0, 0)
+    if a < 0:
+        return 0
+    sys(6, a, 0, 0)
+    tmpl = "/dev/input/event0"
+    nfd = 0
+    n = 0
+    while n < 10:
+        i = 0
+        while peek8(tmpl + i) != 0:
+            poke8(KPATH + i, peek8(tmpl + i))
+            i = i + 1
+        poke8(KPATH + i, 0)
+        poke8(KPATH + i - 1, 48 + n)
+        fd = sys(5, KPATH, 2048, 0)
+        if fd >= 0:
+            poke(KFD + nfd * 4, fd)
+            nfd = nfd + 1
+        n = n + 1
+    pick = 0
+    left = 60                                                   # 60 x 50 ms = 3 s
+    while left > 0:
+        if left % 20 == 0:
+            box(0, 0, w, h, colour(16, 24, 40))
+            word("NINUXOS", (w - 42 * 6) // 2, h // 3, 6, colour(255, 255, 255))
+            word("BACK FOR ANDROID", (w - 96 * 3) // 2, h // 2, 3, colour(230, 220, 120))
+            letter(48 + left // 20, (w - 30) // 2, h // 2 + 60, 6, colour(120, 220, 120))
+            sys(54, sfd, 17926, VI)
+        j = 0
+        while j < nfd:
+            fd = peek(KFD + j * 4)
+            while sys(3, fd, KEV, 16) == 16:
+                if peek8(KEV + 8) == 1:
+                    if (peek8(KEV + 10) | (peek8(KEV + 11) << 8)) == 158:
+                        pick = 1
+            j = j + 1
+        if pick == 1:
+            left = 0
+        else:
+            poke(TS, 0)
+            poke(TS + 4, 50000000)
+            sys(162, TS, 0, 0)
+            left = left - 1
+    j = 0
+    while j < nfd:
+        sys(6, peek(KFD + j * 4), 0, 0)
+        j = j + 1
+    return pick
+
+
 def runc():
     # run /construct in a child (fork + execve) and wait until it exits
     pid = sys(2, 0, 0, 0)                                       # fork
@@ -245,6 +301,12 @@ def main():
     size = peek(FI + 20)
     m = sys6(192, 0, size, 3, 1, fd, 0)
     FB = m + peek(VI + 16) * BYTES
+    if choose(w, h, fd) == 1:
+        sys(6, fd, 0, 0)                                       # Android: hand the whole phone over to its own init
+        poke(AV, "/init")
+        poke(AV + 4, 0)
+        poke(EV, 0)
+        sys(11, "/init.android", AV, EV)                       # execve - we stay PID 1, Android's init takes it
     dv = pipe_open()
     loaded = 0
     c0 = sys(5, "/construct", 0, 0)                            # a first program built into the image (the shell)?

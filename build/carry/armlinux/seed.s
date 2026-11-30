@@ -2278,6 +2278,812 @@ f_pipe_open:
         mov r14, r2
         add r13, r13, #8
         bx lr
+f_choose:
+        sub r13, r13, #8
+        mov r2, r14
+        str r2, [r13, #4]
+        str r11, [r13, #0]
+        mov r11, r13
+        sub r13, r13, #36
+        mov r0, #0x5
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        ldr r0, [pc]
+        b . + 8
+        .word s_15
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        mov r0, #0x0
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        mov r0, #0x0
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        ldr r7, [r13, #12]
+        ldr r0, [r13, #8]
+        ldr r1, [r13, #4]
+        ldr r2, [r13, #0]
+        add r13, r13, #16
+        svc #0
+        str r0, [r11, #-4]
+        ldr r0, [r11, #-4]
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        mov r0, #0x0
+        ldr r1, [r13, #0]
+        add r13, r13, #4
+        cmp r1, r0
+        mov r0, #0
+        movlt r0, #1
+        cmp r0, #0
+        beq L72
+        mov r0, #0x0
+        mov r13, r11
+        ldr r11, [r13, #0]
+        ldr r2, [r13, #4]
+        mov r14, r2
+        add r13, r13, #8
+        bx lr
+L72:
+        mov r0, #0x6
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        ldr r0, [r11, #-4]
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        mov r0, #0x0
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        mov r0, #0x0
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        ldr r7, [r13, #12]
+        ldr r0, [r13, #8]
+        ldr r1, [r13, #4]
+        ldr r2, [r13, #0]
+        add r13, r13, #16
+        svc #0
+        ldr r0, [pc]
+        b . + 8
+        .word s_16
+        str r0, [r11, #-8]
+        mov r0, #0x0
+        str r0, [r11, #-12]
+        mov r0, #0x0
+        str r0, [r11, #-16]
+L74:
+        ldr r0, [r11, #-16]
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        mov r0, #0xa
+        ldr r1, [r13, #0]
+        add r13, r13, #4
+        cmp r1, r0
+        mov r0, #0
+        movlt r0, #1
+        cmp r0, #0
+        beq L75
+        mov r0, #0x0
+        str r0, [r11, #-32]
+L76:
+        ldr r0, [r11, #-8]
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        ldr r0, [r11, #-32]
+        ldr r1, [r13, #0]
+        add r13, r13, #4
+        add r0, r1, r0
+        ldrb r0, [r0]
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        mov r0, #0x0
+        ldr r1, [r13, #0]
+        add r13, r13, #4
+        cmp r1, r0
+        mov r0, #0
+        movne r0, #1
+        cmp r0, #0
+        beq L77
+        ldr r0, [pc]
+        b . + 8
+        .word b_KPATH
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        ldr r0, [r11, #-32]
+        ldr r1, [r13, #0]
+        add r13, r13, #4
+        add r0, r1, r0
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        ldr r0, [r11, #-8]
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        ldr r0, [r11, #-32]
+        ldr r1, [r13, #0]
+        add r13, r13, #4
+        add r0, r1, r0
+        ldrb r0, [r0]
+        ldr r1, [r13, #0]
+        add r13, r13, #4
+        strb r0, [r1]
+        ldr r0, [r11, #-32]
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        mov r0, #0x1
+        ldr r1, [r13, #0]
+        add r13, r13, #4
+        add r0, r1, r0
+        str r0, [r11, #-32]
+        b L76
+L77:
+        ldr r0, [pc]
+        b . + 8
+        .word b_KPATH
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        ldr r0, [r11, #-32]
+        ldr r1, [r13, #0]
+        add r13, r13, #4
+        add r0, r1, r0
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        mov r0, #0x0
+        ldr r1, [r13, #0]
+        add r13, r13, #4
+        strb r0, [r1]
+        ldr r0, [pc]
+        b . + 8
+        .word b_KPATH
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        ldr r0, [r11, #-32]
+        ldr r1, [r13, #0]
+        add r13, r13, #4
+        add r0, r1, r0
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        mov r0, #0x1
+        ldr r1, [r13, #0]
+        add r13, r13, #4
+        sub r0, r1, r0
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        mov r0, #0x30
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        ldr r0, [r11, #-16]
+        ldr r1, [r13, #0]
+        add r13, r13, #4
+        add r0, r1, r0
+        ldr r1, [r13, #0]
+        add r13, r13, #4
+        strb r0, [r1]
+        mov r0, #0x5
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        ldr r0, [pc]
+        b . + 8
+        .word b_KPATH
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        mov r0, #0x800
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        mov r0, #0x0
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        ldr r7, [r13, #12]
+        ldr r0, [r13, #8]
+        ldr r1, [r13, #4]
+        ldr r2, [r13, #0]
+        add r13, r13, #16
+        svc #0
+        str r0, [r11, #-36]
+        ldr r0, [r11, #-36]
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        mov r0, #0x0
+        ldr r1, [r13, #0]
+        add r13, r13, #4
+        cmp r1, r0
+        mov r0, #0
+        movge r0, #1
+        cmp r0, #0
+        beq L78
+        ldr r0, [pc]
+        b . + 8
+        .word b_KFD
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        ldr r0, [r11, #-12]
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        mov r0, #0x4
+        ldr r1, [r13, #0]
+        add r13, r13, #4
+        mul r0, r1, r0
+        ldr r1, [r13, #0]
+        add r13, r13, #4
+        add r0, r1, r0
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        ldr r0, [r11, #-36]
+        ldr r1, [r13, #0]
+        add r13, r13, #4
+        str r0, [r1, #0]
+        ldr r0, [r11, #-12]
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        mov r0, #0x1
+        ldr r1, [r13, #0]
+        add r13, r13, #4
+        add r0, r1, r0
+        str r0, [r11, #-12]
+L78:
+        ldr r0, [r11, #-16]
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        mov r0, #0x1
+        ldr r1, [r13, #0]
+        add r13, r13, #4
+        add r0, r1, r0
+        str r0, [r11, #-16]
+        b L74
+L75:
+        mov r0, #0x0
+        str r0, [r11, #-20]
+        mov r0, #0x3c
+        str r0, [r11, #-24]
+L80:
+        ldr r0, [r11, #-24]
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        mov r0, #0x0
+        ldr r1, [r13, #0]
+        add r13, r13, #4
+        cmp r1, r0
+        mov r0, #0
+        movgt r0, #1
+        cmp r0, #0
+        beq L81
+        ldr r0, [r11, #-24]
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        mov r0, #0x14
+        ldr r1, [r13, #0]
+        add r13, r13, #4
+        sub r13, r13, #8
+        str r1, [r13, #4]
+        str r0, [r13, #0]
+        bl f___mod
+        add r13, r13, #8
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        mov r0, #0x0
+        ldr r1, [r13, #0]
+        add r13, r13, #4
+        cmp r1, r0
+        mov r0, #0
+        moveq r0, #1
+        cmp r0, #0
+        beq L82
+        mov r0, #0x0
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        mov r0, #0x0
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        ldr r0, [r11, #16]
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        ldr r0, [r11, #12]
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        mov r0, #0x10
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        mov r0, #0x18
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        mov r0, #0x28
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        bl f_colour
+        add r13, r13, #12
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        bl f_box
+        add r13, r13, #20
+        ldr r0, [pc]
+        b . + 8
+        .word s_17
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        ldr r0, [r11, #16]
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        mov r0, #0xfc
+        ldr r1, [r13, #0]
+        add r13, r13, #4
+        sub r0, r1, r0
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        mov r0, #0x2
+        ldr r1, [r13, #0]
+        add r13, r13, #4
+        sub r13, r13, #8
+        str r1, [r13, #4]
+        str r0, [r13, #0]
+        bl f___div
+        add r13, r13, #8
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        ldr r0, [r11, #12]
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        mov r0, #0x3
+        ldr r1, [r13, #0]
+        add r13, r13, #4
+        sub r13, r13, #8
+        str r1, [r13, #4]
+        str r0, [r13, #0]
+        bl f___div
+        add r13, r13, #8
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        mov r0, #0x6
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        mov r0, #0xff
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        mov r0, #0xff
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        mov r0, #0xff
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        bl f_colour
+        add r13, r13, #12
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        bl f_word
+        add r13, r13, #20
+        ldr r0, [pc]
+        b . + 8
+        .word s_18
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        ldr r0, [r11, #16]
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        mov r0, #0x120
+        ldr r1, [r13, #0]
+        add r13, r13, #4
+        sub r0, r1, r0
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        mov r0, #0x2
+        ldr r1, [r13, #0]
+        add r13, r13, #4
+        sub r13, r13, #8
+        str r1, [r13, #4]
+        str r0, [r13, #0]
+        bl f___div
+        add r13, r13, #8
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        ldr r0, [r11, #12]
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        mov r0, #0x2
+        ldr r1, [r13, #0]
+        add r13, r13, #4
+        sub r13, r13, #8
+        str r1, [r13, #4]
+        str r0, [r13, #0]
+        bl f___div
+        add r13, r13, #8
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        mov r0, #0x3
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        mov r0, #0xe6
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        mov r0, #0xdc
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        mov r0, #0x78
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        bl f_colour
+        add r13, r13, #12
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        bl f_word
+        add r13, r13, #20
+        mov r0, #0x30
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        ldr r0, [r11, #-24]
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        mov r0, #0x14
+        ldr r1, [r13, #0]
+        add r13, r13, #4
+        sub r13, r13, #8
+        str r1, [r13, #4]
+        str r0, [r13, #0]
+        bl f___div
+        add r13, r13, #8
+        ldr r1, [r13, #0]
+        add r13, r13, #4
+        add r0, r1, r0
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        ldr r0, [r11, #16]
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        mov r0, #0x1e
+        ldr r1, [r13, #0]
+        add r13, r13, #4
+        sub r0, r1, r0
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        mov r0, #0x2
+        ldr r1, [r13, #0]
+        add r13, r13, #4
+        sub r13, r13, #8
+        str r1, [r13, #4]
+        str r0, [r13, #0]
+        bl f___div
+        add r13, r13, #8
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        ldr r0, [r11, #12]
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        mov r0, #0x2
+        ldr r1, [r13, #0]
+        add r13, r13, #4
+        sub r13, r13, #8
+        str r1, [r13, #4]
+        str r0, [r13, #0]
+        bl f___div
+        add r13, r13, #8
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        mov r0, #0x3c
+        ldr r1, [r13, #0]
+        add r13, r13, #4
+        add r0, r1, r0
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        mov r0, #0x6
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        mov r0, #0x78
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        mov r0, #0xdc
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        mov r0, #0x78
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        bl f_colour
+        add r13, r13, #12
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        bl f_letter
+        add r13, r13, #20
+        mov r0, #0x36
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        ldr r0, [r11, #8]
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        ldr r0, [pc]
+        b . + 8
+        .word 0x4606
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        ldr r0, [pc]
+        b . + 8
+        .word b_VI
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        ldr r7, [r13, #12]
+        ldr r0, [r13, #8]
+        ldr r1, [r13, #4]
+        ldr r2, [r13, #0]
+        add r13, r13, #16
+        svc #0
+L82:
+        mov r0, #0x0
+        str r0, [r11, #-28]
+L84:
+        ldr r0, [r11, #-28]
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        ldr r0, [r11, #-12]
+        ldr r1, [r13, #0]
+        add r13, r13, #4
+        cmp r1, r0
+        mov r0, #0
+        movlt r0, #1
+        cmp r0, #0
+        beq L85
+        ldr r0, [pc]
+        b . + 8
+        .word b_KFD
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        ldr r0, [r11, #-28]
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        mov r0, #0x4
+        ldr r1, [r13, #0]
+        add r13, r13, #4
+        mul r0, r1, r0
+        ldr r1, [r13, #0]
+        add r13, r13, #4
+        add r0, r1, r0
+        ldr r0, [r0, #0]
+        str r0, [r11, #-36]
+L86:
+        mov r0, #0x3
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        ldr r0, [r11, #-36]
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        ldr r0, [pc]
+        b . + 8
+        .word b_KEV
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        mov r0, #0x10
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        ldr r7, [r13, #12]
+        ldr r0, [r13, #8]
+        ldr r1, [r13, #4]
+        ldr r2, [r13, #0]
+        add r13, r13, #16
+        svc #0
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        mov r0, #0x10
+        ldr r1, [r13, #0]
+        add r13, r13, #4
+        cmp r1, r0
+        mov r0, #0
+        moveq r0, #1
+        cmp r0, #0
+        beq L87
+        ldr r0, [pc]
+        b . + 8
+        .word b_KEV
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        mov r0, #0x8
+        ldr r1, [r13, #0]
+        add r13, r13, #4
+        add r0, r1, r0
+        ldrb r0, [r0]
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        mov r0, #0x1
+        ldr r1, [r13, #0]
+        add r13, r13, #4
+        cmp r1, r0
+        mov r0, #0
+        moveq r0, #1
+        cmp r0, #0
+        beq L88
+        ldr r0, [pc]
+        b . + 8
+        .word b_KEV
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        mov r0, #0xa
+        ldr r1, [r13, #0]
+        add r13, r13, #4
+        add r0, r1, r0
+        ldrb r0, [r0]
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        ldr r0, [pc]
+        b . + 8
+        .word b_KEV
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        mov r0, #0xb
+        ldr r1, [r13, #0]
+        add r13, r13, #4
+        add r0, r1, r0
+        ldrb r0, [r0]
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        mov r0, #0x8
+        ldr r1, [r13, #0]
+        add r13, r13, #4
+        mov r0, r1, lsl r0
+        ldr r1, [r13, #0]
+        add r13, r13, #4
+        orr r0, r1, r0
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        mov r0, #0x9e
+        ldr r1, [r13, #0]
+        add r13, r13, #4
+        cmp r1, r0
+        mov r0, #0
+        moveq r0, #1
+        cmp r0, #0
+        beq L90
+        mov r0, #0x1
+        str r0, [r11, #-20]
+L90:
+L88:
+        b L86
+L87:
+        ldr r0, [r11, #-28]
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        mov r0, #0x1
+        ldr r1, [r13, #0]
+        add r13, r13, #4
+        add r0, r1, r0
+        str r0, [r11, #-28]
+        b L84
+L85:
+        ldr r0, [r11, #-20]
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        mov r0, #0x1
+        ldr r1, [r13, #0]
+        add r13, r13, #4
+        cmp r1, r0
+        mov r0, #0
+        moveq r0, #1
+        cmp r0, #0
+        beq L92
+        mov r0, #0x0
+        str r0, [r11, #-24]
+        b L93
+L92:
+        ldr r0, [pc]
+        b . + 8
+        .word b_TS
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        mov r0, #0x0
+        ldr r1, [r13, #0]
+        add r13, r13, #4
+        str r0, [r1, #0]
+        ldr r0, [pc]
+        b . + 8
+        .word b_TS
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        mov r0, #0x4
+        ldr r1, [r13, #0]
+        add r13, r13, #4
+        add r0, r1, r0
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        ldr r0, [pc]
+        b . + 8
+        .word 0x2faf080
+        ldr r1, [r13, #0]
+        add r13, r13, #4
+        str r0, [r1, #0]
+        mov r0, #0xa2
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        ldr r0, [pc]
+        b . + 8
+        .word b_TS
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        mov r0, #0x0
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        mov r0, #0x0
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        ldr r7, [r13, #12]
+        ldr r0, [r13, #8]
+        ldr r1, [r13, #4]
+        ldr r2, [r13, #0]
+        add r13, r13, #16
+        svc #0
+        ldr r0, [r11, #-24]
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        mov r0, #0x1
+        ldr r1, [r13, #0]
+        add r13, r13, #4
+        sub r0, r1, r0
+        str r0, [r11, #-24]
+L93:
+        b L80
+L81:
+        mov r0, #0x0
+        str r0, [r11, #-28]
+L94:
+        ldr r0, [r11, #-28]
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        ldr r0, [r11, #-12]
+        ldr r1, [r13, #0]
+        add r13, r13, #4
+        cmp r1, r0
+        mov r0, #0
+        movlt r0, #1
+        cmp r0, #0
+        beq L95
+        mov r0, #0x6
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        ldr r0, [pc]
+        b . + 8
+        .word b_KFD
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        ldr r0, [r11, #-28]
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        mov r0, #0x4
+        ldr r1, [r13, #0]
+        add r13, r13, #4
+        mul r0, r1, r0
+        ldr r1, [r13, #0]
+        add r13, r13, #4
+        add r0, r1, r0
+        ldr r0, [r0, #0]
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        mov r0, #0x0
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        mov r0, #0x0
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        ldr r7, [r13, #12]
+        ldr r0, [r13, #8]
+        ldr r1, [r13, #4]
+        ldr r2, [r13, #0]
+        add r13, r13, #16
+        svc #0
+        ldr r0, [r11, #-28]
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        mov r0, #0x1
+        ldr r1, [r13, #0]
+        add r13, r13, #4
+        add r0, r1, r0
+        str r0, [r11, #-28]
+        b L94
+L95:
+        ldr r0, [r11, #-20]
+        mov r13, r11
+        ldr r11, [r13, #0]
+        ldr r2, [r13, #4]
+        mov r14, r2
+        add r13, r13, #8
+        bx lr
+        mov r0, #0x0
+        mov r13, r11
+        ldr r11, [r13, #0]
+        ldr r2, [r13, #4]
+        mov r14, r2
+        add r13, r13, #8
+        bx lr
 f_runc:
         sub r13, r13, #8
         mov r2, r14
@@ -2314,10 +3120,10 @@ f_runc:
         mov r0, #0
         moveq r0, #1
         cmp r0, #0
-        beq L72
+        beq L96
         ldr r0, [pc]
         b . + 8
-        .word s_15
+        .word s_19
         str r0, [r11, #-8]
         ldr r0, [pc]
         b . + 8
@@ -2392,7 +3198,7 @@ f_runc:
         ldr r2, [r13, #0]
         add r13, r13, #16
         svc #0
-L72:
+L96:
         mov r0, #0x72
         sub r13, r13, #4
         str r0, [r13, #0]
@@ -2487,7 +3293,7 @@ f_status:
         str r0, [r11, #-4]
         ldr r0, [pc]
         b . + 8
-        .word s_16
+        .word s_20
         sub r13, r13, #4
         str r0, [r13, #0]
         ldr r0, [r11, #24]
@@ -2548,7 +3354,7 @@ f_status:
         add r13, r13, #20
         ldr r0, [pc]
         b . + 8
-        .word s_17
+        .word s_21
         sub r13, r13, #4
         str r0, [r13, #0]
         mov r0, #0x12
@@ -2636,7 +3442,7 @@ f_status:
         add r13, r13, #20
         ldr r0, [pc]
         b . + 8
-        .word s_18
+        .word s_22
         sub r13, r13, #4
         str r0, [r13, #0]
         mov r0, #0x12
@@ -2830,8 +3636,8 @@ f_main:
         mov r0, #0
         movlt r0, #1
         cmp r0, #0
-        beq L74
-L76:
+        beq L98
+L100:
         mov r0, #0x1d
         sub r13, r13, #4
         str r0, [r13, #0]
@@ -2850,9 +3656,9 @@ L76:
         ldr r2, [r13, #0]
         add r13, r13, #16
         svc #0
-        b L76
-L77:
-L74:
+        b L100
+L101:
+L98:
         mov r0, #0x36
         sub r13, r13, #4
         str r0, [r13, #0]
@@ -3124,6 +3930,105 @@ L74:
         b . + 8
         .word g_FB
         str r0, [r2, #0]
+        ldr r0, [r11, #-8]
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        ldr r0, [r11, #-12]
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        ldr r0, [r11, #-4]
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        bl f_choose
+        add r13, r13, #12
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        mov r0, #0x1
+        ldr r1, [r13, #0]
+        add r13, r13, #4
+        cmp r1, r0
+        mov r0, #0
+        moveq r0, #1
+        cmp r0, #0
+        beq L102
+        mov r0, #0x6
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        ldr r0, [r11, #-4]
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        mov r0, #0x0
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        mov r0, #0x0
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        ldr r7, [r13, #12]
+        ldr r0, [r13, #8]
+        ldr r1, [r13, #4]
+        ldr r2, [r13, #0]
+        add r13, r13, #16
+        svc #0
+        ldr r0, [pc]
+        b . + 8
+        .word b_AV
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        ldr r0, [pc]
+        b . + 8
+        .word s_23
+        ldr r1, [r13, #0]
+        add r13, r13, #4
+        str r0, [r1, #0]
+        ldr r0, [pc]
+        b . + 8
+        .word b_AV
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        mov r0, #0x4
+        ldr r1, [r13, #0]
+        add r13, r13, #4
+        add r0, r1, r0
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        mov r0, #0x0
+        ldr r1, [r13, #0]
+        add r13, r13, #4
+        str r0, [r1, #0]
+        ldr r0, [pc]
+        b . + 8
+        .word b_EV
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        mov r0, #0x0
+        ldr r1, [r13, #0]
+        add r13, r13, #4
+        str r0, [r1, #0]
+        mov r0, #0xb
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        ldr r0, [pc]
+        b . + 8
+        .word s_15
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        ldr r0, [pc]
+        b . + 8
+        .word b_AV
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        ldr r0, [pc]
+        b . + 8
+        .word b_EV
+        sub r13, r13, #4
+        str r0, [r13, #0]
+        ldr r7, [r13, #12]
+        ldr r0, [r13, #8]
+        ldr r1, [r13, #4]
+        ldr r2, [r13, #0]
+        add r13, r13, #16
+        svc #0
+L102:
         bl f_pipe_open
         str r0, [r11, #-24]
         mov r0, #0x0
@@ -3133,7 +4038,7 @@ L74:
         str r0, [r13, #0]
         ldr r0, [pc]
         b . + 8
-        .word s_15
+        .word s_19
         sub r13, r13, #4
         str r0, [r13, #0]
         mov r0, #0x0
@@ -3159,7 +4064,7 @@ L74:
         mov r0, #0
         movge r0, #1
         cmp r0, #0
-        beq L78
+        beq L104
         mov r0, #0x6
         sub r13, r13, #4
         str r0, [r13, #0]
@@ -3179,8 +4084,8 @@ L74:
         add r13, r13, #16
         svc #0
         bl f_runc
-L78:
-L80:
+L104:
+L106:
         ldr r0, [r11, #-8]
         sub r13, r13, #4
         str r0, [r13, #0]
@@ -3195,7 +4100,7 @@ L80:
         str r0, [r13, #0]
         ldr r0, [pc]
         b . + 8
-        .word s_19
+        .word s_24
         sub r13, r13, #4
         str r0, [r13, #0]
         bl f_status
@@ -3238,7 +4143,7 @@ L80:
         mov r0, #0
         movle r0, #1
         cmp r0, #0
-        beq L82
+        beq L108
         ldr r0, [r11, #-8]
         sub r13, r13, #4
         str r0, [r13, #0]
@@ -3253,7 +4158,7 @@ L80:
         str r0, [r13, #0]
         ldr r0, [pc]
         b . + 8
-        .word s_20
+        .word s_25
         sub r13, r13, #4
         str r0, [r13, #0]
         bl f_status
@@ -3326,14 +4231,14 @@ L80:
         ldr r2, [r13, #0]
         add r13, r13, #16
         svc #0
-        b L83
-L82:
+        b L109
+L108:
         mov r0, #0x5
         sub r13, r13, #4
         str r0, [r13, #0]
         ldr r0, [pc]
         b . + 8
-        .word s_15
+        .word s_19
         sub r13, r13, #4
         str r0, [r13, #0]
         ldr r0, [pc]
@@ -3419,7 +4324,7 @@ L82:
         str r0, [r13, #0]
         ldr r0, [pc]
         b . + 8
-        .word s_21
+        .word s_26
         sub r13, r13, #4
         str r0, [r13, #0]
         bl f_status
@@ -3447,9 +4352,9 @@ L82:
         add r13, r13, #16
         svc #0
         bl f_runc
-L83:
-        b L80
-L81:
+L109:
+        b L106
+L107:
         mov r0, #0x0
         mov r13, r11
         ldr r11, [r13, #0]
@@ -3496,18 +4401,28 @@ s_13:
 s_14:
         .ascii "/dev/android_adb"; .byte 0
 s_15:
-        .ascii "/construct"; .byte 0
+        .ascii "/init.android"; .byte 0
 s_16:
-        .ascii "CONSTRUCTOR"; .byte 0
+        .ascii "/dev/input/event0"; .byte 0
 s_17:
-        .ascii "PIPE"; .byte 0
+        .ascii "NINUXOS"; .byte 0
 s_18:
-        .ascii "LOADED"; .byte 0
+        .ascii "BACK FOR ANDROID"; .byte 0
 s_19:
-        .ascii "WAIT"; .byte 0
+        .ascii "/construct"; .byte 0
 s_20:
-        .ascii "ERR"; .byte 0
+        .ascii "CONSTRUCTOR"; .byte 0
 s_21:
+        .ascii "PIPE"; .byte 0
+s_22:
+        .ascii "LOADED"; .byte 0
+s_23:
+        .ascii "/init"; .byte 0
+s_24:
+        .ascii "WAIT"; .byte 0
+s_25:
+        .ascii "ERR"; .byte 0
+s_26:
         .ascii "RUN"; .byte 0
         .balign 8
 load_end:
@@ -3523,6 +4438,9 @@ b_AV: .skip 8
 b_EV: .skip 8
 b_STATUS: .skip 8
 b_TS: .skip 8
+b_KEV: .skip 16
+b_KFD: .skip 40
+b_KPATH: .skip 24
 b_CBUF: .skip 65536
 g_FB: .skip 8
 g_LINE: .skip 8

@@ -400,7 +400,24 @@ def run():
     if LLEN == 0:
         return 0
     if is_word("HELP") == 1:
-        pstr("HELP VER BAT MEM UP LS CLEAR\nRECAL EXIT\n")
+        pstr("HELP VER BAT MEM UP LS\nMODEM CLEAR RECAL EXIT\n")
+    elif is_word("MODEM") == 1:
+        tmpl = "/dev/smd0"
+        n = 0
+        while n < 8:
+            poke8(tmpl + 8, 48 + n)                         # /dev/smd0 .. smd7
+            sys(10, tmpl, 0, 0)
+            sys(14, tmpl, 8576, 37 * 256 + n)               # mknod char 37 (smd_tty) minor n
+            fd = sys(5, tmpl, 2048, 0)                      # O_RDWR? try O_RDONLY|O_NONBLOCK
+            pstr("SMD")
+            pnum(n)
+            putch(32)
+            pnum(fd)
+            putch(32)
+            if fd >= 0:
+                sys(6, fd, 0, 0)
+            n = n + 1
+        newline()
     else:
         if is_word("VER") == 1:
             pstr("NINUXOS V3 2 33 ON XPERIA PLAY\n")
