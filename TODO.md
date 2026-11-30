@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.2.53 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.2.54 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1146,10 +1146,18 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.2.54** **The GPU path: the guest's Oops mended (30 November 2026).** The Y520 with v3.2.53: the card handed over
+(bus 1 -> 00:01.0, its BARs, VT-d on the unit at FED91000, 4 levels), then the guest's Linux: BUG, a page fault at
+ffffffffff7fd030 in native_apic_mem_read - init_bsp_APIC() reads the APIC through memory before Linux has put on its
+x2APIC driver (no MP table, no MADT: the case of no machine but ours). The guest's Linux patched (tools/guest/patches/
+0001-x2apic-no-mp-table.patch, build.sh applies it). The guest's interrupts now wait in a list of 256 vectors and are given
+highest first: the timer, the card, and what the guest sends itself (ICR to itself, SELF IPI - printk's irq_work). The
+keyboard is asked for ESC ten times a second (was a thousand: asking USB is slow - the guest ran at a crawl). After a Call
+Trace the 24 lines that follow are shown too.
 - [ ] **v3.2.53** **The GPU path: the guest's log (30 November 2026; the owner: "too much prints, can't see nouveau").**
 What the guest writes is kept whole as the object guest_log (text: Npad / Reader show it, 1 MB at most); the screen shows
 only the lines that matter (NinuxOS, nouveau, [drm], PCI, firmware, error, fail, panic, BUG, Oops, Call Trace, RIP:,
-Linux version) and a dot for every 20 lines that are not.
+Linux version) and a dot for every 20 lines that are not. **Seen on the Y520**: the card handed over, the guest's Oops seen.
 - [ ] **v3.2.52** **The GPU path, step 4b / 4c: the card handed to the guest, nouveau (30 November 2026; the owner: nouveau
 first, then speed).** kernel/GuestGpu.kasm: the NVIDIA card found, its BARs measured (decoding off a moment) and mapped into
 the guest at the same addresses (EPT, uncached), its I/O ports passed; VT-d on the unit that guards every other device -
@@ -3678,7 +3686,7 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.53):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.54):
       106. *apitest (v3.2.35)*: open Apitest from the desk (or type `apitest` in the shell). Each line says a function, what it
 gave and ok / FAIL; the last line counts them. Photograph the window, or send the serial log's `apitest:` lines (QEMU).
 Every FAIL is a place of docs/API.md that does not do what it says.

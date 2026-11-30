@@ -31,6 +31,7 @@ guest_linux:                            ; v3.2.53: the guest, then its whole log
         mov qword [rel gl_line_len],0
         mov qword [rel gl_lines],0
         mov qword [rel gl_hidden],0
+        mov qword [rel gl_more],0
         call gl_body
         jmp near gl_save_log
 gl_body:
@@ -49,6 +50,11 @@ gl_body:
         mov qword [rel gl_insvc],0
         mov qword [rel gl_unknown],0
         mov qword [rel gl_chars],0
+        lea rdi,[rel gl_irr]
+        xor eax,eax
+        mov ecx,4
+        rep stosq
+        mov qword [rel gl_poll_next],0
         lea rdi,[rel gl_t_begin]
         call api_print
         lea rdi,[rel gl_name]           ; the kernel to start: the object guestlinux
@@ -741,7 +747,7 @@ gl_esc:                                 ; a key pressed? ESC stops the guest (th
         or rax,rdx
         cmp rax,[rel gl_poll_next]
         jc gl_esc_not
-        add rax,2500000                 ; (looked at about a thousand times a second)
+        add rax,250000000               ; (v3.2.54: ten times a second - asking USB is slow; was a thousand)
         mov [rel gl_poll_next],rax
         call api_poll
         cmp eax,1
@@ -751,17 +757,19 @@ gl_esc:                                 ; a key pressed? ESC stops the guest (th
 gl_esc_not:
         retq
 
-gl_inject:                              ; v3.2.52: the guest's timer and the card's interrupt given when they are due
-        cmp qword [rel gl_deadline],0   ;   eax = 1: one was given (or waits for the guest to be able to take it)
-        jz gl_inj_pending
+gl_inject:                              ; v3.2.54: the guest's interrupts, highest vector first: the timer's, the card's,
+        cmp qword [rel gl_deadline],0   ;   the ones it sent itself (ICR / SELF IPI). eax = 1: one given, or waiting
+        jz gl_inj_card
         rdtsc
         shl rdx,32
         or rax,rdx
         cmp rax,[rel gl_deadline]
-        jc gl_inj_pending
+        jc gl_inj_card
         test dword [rel gl_lvt],0x10000         ; masked: it stays set
-        jnz gl_inj_pending
-        mov qword [rel gl_tpend],1
+        jnz gl_inj_card
+        mov eax,[rel gl_lvt]
+        and eax,0xff
+        call gl_raise
         mov rax,[rel gl_lvt]            ; periodic: the next one; else the timer is spent
         shr eax,17
         and eax,3
@@ -769,13 +777,36 @@ gl_inject:                              ; v3.2.52: the guest's timer and the car
         jnz gl_inj_spent
         mov rax,[rel gl_period]
         add [rel gl_deadline],rax
-        jmp gl_inj_pending
+        jmp gl_inj_card
 gl_inj_spent:
         mov qword [rel gl_deadline],0
-gl_inj_pending:
-        mov rax,[rel gl_tpend]
-        or rax,[rel gg_pend]
-        jz gl_inj_none
+gl_inj_card:
+        cmp qword [rel gg_pend],0       ; the card spoke: its vector, if the guest has its MSI on
+        jz gl_inj_pick
+        mov qword [rel gg_pend],0
+        mov eax,[rel gg_msi]
+        lea rdi,[rel gg_shadow]
+        test byte [rdi + rax + 2],1
+        jz gl_inj_pick
+        mov eax,[rel gg_vector]
+        and eax,0xff
+        call gl_raise
+gl_inj_pick:
+        mov ecx,3                       ; the highest vector waiting
+gl_inj_q:
+        lea rdi,[rel gl_irr]
+        mov rax,[rdi + rcx * 8]
+        test rax,rax
+        jnz gl_inj_found
+        dec ecx
+        jns gl_inj_q
+        xor eax,eax
+        retq
+gl_inj_found:
+        bsr r8,rax
+        mov r9,rcx
+        shl r9,6
+        add r9,r8                       ; the vector
         mov edx,0x4016                  ; an event already being given: later
         call vmx_r
         bt eax,31
@@ -788,25 +819,19 @@ gl_inj_pending:
         call vmx_r
         test eax,3
         jnz gl_inj_window
-        cmp qword [rel gg_pend],0       ; the card first, if the guest has its MSI on
-        jz gl_inj_timer
-        mov qword [rel gg_pend],0
-        mov eax,[rel gg_msi]
-        lea rdi,[rel gg_shadow]
-        test byte [rdi + rax + 2],1
-        jz gl_inj_pending
-        mov eax,[rel gg_vector]
-        jmp gl_inj_give
-gl_inj_timer:
-        mov qword [rel gl_tpend],0
-        mov eax,[rel gl_lvt]
-gl_inj_give:
-        and eax,0xff
+        mov rax,r9
+        shr rax,6
+        lea rdi,[rel gl_irr]
+        btr qword [rdi + rax * 8],r8    ; (the bit within its qword)
+        mov eax,r9d
         or eax,0x80000000
         mov edx,0x4016
         call vmx_w
-        mov rax,[rel gl_tpend]          ; one more waiting: an exit when the guest can take it
-        or rax,[rel gg_pend]
+        lea rdi,[rel gl_irr]            ; more waiting: an exit when the guest can take the next
+        mov rax,[rdi]
+        or rax,[rdi + 8]
+        or rax,[rdi + 16]
+        or rax,[rdi + 24]
         jnz gl_inj_window
         mov eax,1
         retq
@@ -818,8 +843,16 @@ gl_inj_window:
         call vmx_w
         mov eax,1
         retq
-gl_inj_none:
-        xor eax,eax
+
+gl_raise:                               ; eax = a vector: it waits for the guest (vectors under 16 are not interrupts)
+        cmp eax,16
+        jc gl_raise_no
+        mov ecx,eax
+        shr ecx,6
+        lea rdi,[rel gl_irr]
+        and eax,63
+        bts qword [rdi + rcx * 8],rax
+gl_raise_no:
         retq
 
 gl_initrd:                              ; v3.2.52: the object gpu_initrd (`guest vbios` makes it) as the guest's initrd
@@ -1061,6 +1094,32 @@ gl_mwa_4:
         mov [rel gl_divide],rax
         retq
 gl_mwa_5:
+        cmp ecx,0x830                   ; v3.2.54: ICR - an interrupt the guest sends: to itself (fixed) it is kept
+        jnz gl_mwa_icr2
+        mov rcx,rax
+        shr rcx,8
+        and ecx,7                       ; delivery mode: fixed only
+        jnz gl_mw_done
+        mov rcx,rax
+        shr rcx,18
+        and ecx,3                       ; shorthand: none (to an ID - ours is 0), self, all with self
+        cmp ecx,3
+        jz gl_mw_done
+        cmp ecx,0
+        jnz gl_mwa_self
+        mov rcx,rax
+        shr rcx,32
+        test ecx,ecx
+        jnz gl_mw_done
+gl_mwa_self:
+        and eax,0xff
+        jmp near gl_raise
+gl_mwa_icr2:
+        cmp ecx,0x83F                   ; SELF IPI
+        jnz gl_mwa_count
+        and eax,0xff
+        jmp near gl_raise
+gl_mwa_count:
         cmp ecx,0x838                   ; the initial count (one-shot / periodic): about 16 TSC ticks a count
         jnz gl_mw_done
         mov [rel gl_count],rax
@@ -1508,6 +1567,8 @@ gl_chars:
         dq 0
 gl_tpend:
         dq 0
+gl_irr:                                 ; v3.2.54: the vectors waiting for the guest (256 bits)
+        dq 0, 0, 0, 0
 gl_poll_next:
         dq 0
 gl_active:
@@ -1549,6 +1610,18 @@ gl_gc_end:                              ; a whole line: shown if it says somethi
         mov rax,[rel gl_line_len]
         mov byte [rcx + rax],0
         mov qword [rel gl_line_len],0
+        cmp qword [rel gl_more],0       ; v3.2.54: after a Call Trace, the lines that follow are shown too
+        jz gl_gc_words
+        dec qword [rel gl_more]
+        jmp gl_gc_show
+gl_gc_words:
+        lea rsi,[rel gl_line]
+        lea rdi,[rel gl_t_trace]
+        call gl_has
+        test eax,eax
+        jz gl_gc_words2
+        mov qword [rel gl_more],24
+gl_gc_words2:
         lea r10,[rel gl_words]
 gl_gc_word:
         cmp byte [r10],0
@@ -1708,5 +1781,9 @@ gl_lines:
         dq 0
 gl_hidden:
         dq 0
+gl_more:
+        dq 0
+gl_t_trace:
+        db 'Call Trace', 0
 
 %include "GuestGpu.kasm"                ; v3.2.52: the GPU handed to the guest

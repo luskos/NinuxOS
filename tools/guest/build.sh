@@ -14,6 +14,9 @@ cp "$HERE/init" "$W/initramfs/init"; chmod +x "$W/initramfs/init"
 [ -e "$W/initramfs/dev/null" ] || mknod -m 666 "$W/initramfs/dev/null" c 1 3
 [ -e "$W/initramfs/dev/kmsg" ] || mknod -m 600 "$W/initramfs/dev/kmsg" c 1 11
 [ -d "$W/linux" ] || git clone --depth 1 --branch v6.12 https://github.com/torvalds/linux.git "$W/linux"
+for p in "$HERE"/patches/*.patch; do                      # (v3.2.54: x2APIC with no MP table - patches/)
+    git -C "$W/linux" apply --check "$p" 2>/dev/null && git -C "$W/linux" apply "$p"
+done
 sed "s#^CONFIG_INITRAMFS_SOURCE=.*#CONFIG_INITRAMFS_SOURCE=\"$W/initramfs\"#" "$HERE/linux.config" > "$W/linux/.config"
 make -C "$W/linux" ARCH=x86_64 olddefconfig
 make -C "$W/linux" ARCH=x86_64 -j"$(nproc)" bzImage

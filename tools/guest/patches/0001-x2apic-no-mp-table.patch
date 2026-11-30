@@ -1,0 +1,18 @@
+diff --git a/arch/x86/kernel/apic/apic.c b/arch/x86/kernel/apic/apic.c
+index c5fb28e64..6f69bacd4 100644
+--- a/arch/x86/kernel/apic/apic.c
++++ b/arch/x86/kernel/apic/apic.c
+@@ -1307,6 +1307,13 @@ void __init init_bsp_APIC(void)
+ 	 */
+ 	if (smp_found_config || !boot_cpu_has(X86_FEATURE_APIC))
+ 		return;
++	/*
++	 * NinuxOS guest: x2APIC enabled by the firmware, no MP table or MADT - the x2APIC
++	 * driver is not installed yet (that happens in apic_intr_mode_init()), so the default
++	 * MMIO accessors would fault here. setup_local_APIC() does the real setup later.
++	 */
++	if (x2apic_mode)
++		return;
+ 
+ 	/*
+ 	 * Do not trust the local APIC being empty at bootup.

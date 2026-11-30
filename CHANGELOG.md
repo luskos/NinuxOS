@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.2.54** (30 November 2026)
+  - The guest's Oops mended (x2APIC with no MP table: a patch to the guest's Linux); its interrupts in a list of 256, its self-IPIs kept; ESC looked for ten times a second, not a thousand (the guest ran slowly).
 - **v3.2.53** (30 November 2026)
   - `guest linux`: only the lines that matter on the screen, the guest's whole log kept as the object guest_log.
 - **v3.2.52** (30 November 2026)
