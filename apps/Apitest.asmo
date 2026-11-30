@@ -1,9 +1,11 @@
-# Apitest.asmo - Apitest: every system function a program may call safely, called once (NinuxOS v3.2.35; A1 of
+# Apitest.asmo - Apitest: every system function a program may call safely, called once (NinuxOS v3.2.36; A1 of
 # docs/MODULES.md, the contract written in docs/API.md).
 #
-# Sockets: draw(x, y) for the desktop icon, open(w, h) runs the test.
-# Each line says the function, what it gave and "ok" or "FAIL"; the same lines go to the serial log
-# ("apitest: ..."), so a QEMU run can be read without a photograph. ESC closes.
+# What it is for: every program of NinuxOS reaches the machine only through the system's functions (docs/API.md).
+# Apitest calls each safe one once and says, per line, what it WANTED, what it GOT, and ok / FAIL. A FAIL means
+# that function does not do what docs/API.md says - every program that uses it can go wrong there - and the
+# box "What failed" under the list says in plain words what that function is for.
+# The same lines go to the serial log ("apitest: ..."). ESC closes.
 # Left out on purpose (they change the machine or other programs): power, kill, key_send, split, shell_ask,
 # language, net_ask, save_*, base_write, wire_put, hw (ring 0 only).
 
@@ -14,6 +16,7 @@ wy = 0
 row = 0
 passed = 0
 failed = 0
+fails = []
 
 
 def draw(x, y):
@@ -23,7 +26,7 @@ def draw(x, y):
     text(x + 24, y + 58, "Apitest", 0xFFFFFF)
 
 
-def _check(name, ok, got):
+def _check(name, ok, wanted, got, meaning):
     global row, passed, failed
     verdict = "ok"
     colour = 0x2E7D32
@@ -31,18 +34,15 @@ def _check(name, ok, got):
         verdict = "FAIL"
         colour = 0xC62828
         failed = failed + 1
+        fails.append(name + ": " + meaning)
     else:
         passed = passed + 1
-    line = name + " -> " + got
-    if row < 26:
-        col = 0
-        r = row
-        if row >= 13:
-            col = 1
-            r = row - 13
-        text(wx + 12 + col * 300, wy + 40 + r * 18, line, 0x202020)
-        text(wx + 250 + col * 300, wy + 40 + r * 18, verdict, colour)
-    log("apitest: " + verdict + " " + line)
+    y = wy + 58 + row * 18
+    text(wx + 12, y, name, 0x202020)
+    text(wx + 200, y, wanted, 0x55606A)
+    text(wx + 470, y, got, 0x202020)
+    text(wx + 800, y, verdict, colour)
+    log("apitest: " + verdict + " " + name + " - wanted " + wanted + ", got " + got)
     row = row + 1
 
 
@@ -54,86 +54,106 @@ def _yes(c):
 
 def _run():
     sw = screen_w()
-    _check("screen_w", _yes(sw > 0), str(sw))
+    _check("screen_w", _yes(sw > 0), "more than 0", str(sw), "the width of the screen; every window is placed by it")
     sh = screen_h()
-    _check("screen_h", _yes(sh > 0), str(sh))
+    _check("screen_h", _yes(sh > 0), "more than 0", str(sh), "the height of the screen")
     t0 = ticks()
     i = 0
     while i < 200000:
         i = i + 1
     t1 = ticks()
-    _check("ticks", _yes(t1 >= t0 and t0 >= 0), str(t0) + ".." + str(t1))
+    _check("ticks", _yes(t1 >= t0 and t0 >= 0), "a growing count", str(t0) + " then " + str(t1), "the clock (100 a second); Chronos, games and timers stand on it")
     r = random(10)
-    _check("random(10)", _yes(r >= 0 and r < 10), str(r))
+    _check("random(10)", _yes(r >= 0 and r < 10), "0 to 9", str(r), "random numbers; games stand on it")
     n = ob_count()
-    _check("ob_count", _yes(n > 0), str(n))
+    _check("ob_count", _yes(n > 0), "more than 0", str(n), "how many objects the cabinet has; Files and the desk stand on it")
     top = cabinet_top()
-    _check("cabinet_top", _yes(top > 0 and top <= n), str(top))
+    _check("cabinet_top", _yes(top > 0 and top <= n), "1 to " + str(n), str(top), "the objects outside drawers; the desk's icons stand on it")
     ty = ob_meta(0, "type")
-    _check("ob_meta(0)", _yes(len(ty) > 0), ty)
+    _check("ob_meta(0, type)", _yes(len(ty) > 0), "a text", "'" + ty + "'", "reading another object's META; the tooltips and Files stand on it")
     me = meta("label")
-    _check("meta(label)", _yes(me == "Apitest"), me)
+    _check("meta(label)", _yes(me == "Apitest"), "'Apitest'", "'" + me + "'", "a program reading its own META")
     k = meta_of("apitest", "kind")
-    _check("meta_of", _yes(k == "app"), k)
+    _check("meta_of(apitest, kind)", _yes(k == "app"), "'app'", "'" + k + "'", "an object's META found by its name")
     s = system("year")
-    _check("system(year)", _yes(len(s) > 0), s)
+    _check("system(year)", _yes(len(s) > 0), "a year", "'" + s + "'", "the system's texts (date, time, cpu ...); the clock on the bar stands on it")
     ln = logline(0)
-    _check("logline(0)", 1, str(len(ln)) + " letters")
+    _check("logline(0)", 1, "any text", str(len(ln)) + " letters", "the system's log; Log and Help read it")
     c = cabinet_changes()
-    _check("cabinet_changes", _yes(c >= 0), str(c))
+    _check("cabinet_changes", _yes(c >= 0), "0 or more", str(c), "tells programs the cabinet changed, so they redraw")
     sz = ob_size(0)
-    _check("ob_size(0)", _yes(sz > 0), str(sz))
+    _check("ob_size(0)", _yes(sz > 0), "more than 0", str(sz), "the size of an object; Files and Device show it")
     dl = data_len("apitest")
-    _check("data_len(me)", _yes(dl > 0), str(dl))
+    _check("data_len(apitest)", _yes(dl > 0), "more than 0", str(dl), "the length of an object's DATA, found by name; Npad, Pages and Source read objects with it")
     dc = data_code("apitest", 0)
-    _check("data_code(me,0)", _yes(dc >= 0), str(dc))
-    rs = rect_save(wx + 12, wy + 520, 40, 20)
-    fill(wx + 12, wy + 520, 40, 20, 0xFF00FF)
+    _check("data_code(apitest, 0)", _yes(dc >= 0 and dc <= 255), "a byte 0 to 255", str(dc), "one byte of an object's DATA")
+    bx = wx + 12
+    by = wy + 58 + 27 * 18
+    rs = rect_save(bx, by, 40, 20)
+    fill(bx, by, 40, 20, 0xFF00FF)
     rect_restore(rs)
-    _check("rect_save/restore", _yes(rs != 0), str(rs))
-    clip(wx + 12, wy + 520, 10, 10)
-    fill(wx + 12, wy + 520, 40, 20, 0xC62828)
+    _check("rect_save/restore", _yes(rs != 0), "a number, not 0", str(rs), "keeping what is under a menu and putting it back; menus and the curtain stand on it")
+    clip(bx, by, 10, 10)
+    fill(bx, by, 40, 20, 0xC62828)
     clip_off()
-    _check("clip/clip_off", 1, "red square 10x10 only")
-    fill_round(wx + 40, wy + 520, 20, 20, 0x1565C0, 6)
-    text_big(wx + 70, wy + 518, "Aa", 0x202020, 2)
-    _check("fill_round/text_big", 1, "blue + big Aa")
+    _check("clip/clip_off", 1, "see the box below", "red square 10x10 only", "drawing only inside a rectangle; scrolling lists stand on it")
+    fill_round(bx + 50, by, 20, 20, 0x1565C0, 6)
+    text_big(bx + 80, by - 2, "Aa", 0x202020, 2)
+    _check("fill_round/text_big", 1, "see the box below", "blue square + big Aa", "round corners and big letters; the glass look stands on it")
     b = battery()
-    _check("battery", 1, str(b))
+    _check("battery", 1, "per cent, or -1", str(b), "the battery's state; the taskbar shows it")
     ww = window_w()
     wh = window_h()
-    _check("window_w/h", _yes(ww > 0 and wh > 0), str(ww) + "x" + str(wh))
+    _check("window_w/h", _yes(ww > 0 and wh > 0), "more than 0 each", str(ww) + " x " + str(wh), "how big my window is now; a window pulled by its corner stands on it")
     tm = task_mine()
-    _check("task_mine", _yes(tm >= 0), str(tm))
+    _check("task_mine", _yes(tm >= 0), "0 or more", str(tm), "which place of the multiplexer I run in")
     tf = task_focused()
     tc = tasks_changes()
-    _check("task_focused/changes", _yes(tf >= 0 and tc >= 0), str(tf) + " / " + str(tc))
+    _check("task_focused/changes", _yes(tf >= 0 and tc >= 0), "0 or more each", str(tf) + " / " + str(tc), "which program has the keys; the taskbar and the switcher stand on it")
     rp = relay_put("apitest", "hi")
     rh = relay_has("apitest")
     rt = relay_take("apitest")
     r2 = relay_has("apitest")
-    _check("relay put/has/take", _yes(rp == 3 and rh == 3 and rt == "hi" and r2 == 0),
-          str(rp) + " " + str(rh) + " " + rt + " " + str(r2))
+    _check("relay put/has/take", _yes(rp == 3 and rh == 3 and rt == "hi" and r2 == 0), "3 3 hi 0",
+           str(rp) + " " + str(rh) + " " + rt + " " + str(r2), "a text handed from one running program to another; Notifier and Reach stand on it")
     ss = shell_state()
-    _check("shell_state", _yes(ss >= 0 and ss <= 2), str(ss))
+    _check("shell_state", _yes(ss >= 0 and ss <= 2), "0, 1 or 2", str(ss), "a program asking the shell to do a line")
     br = base_room()
-    _check("base_room", _yes(br >= 0), str(br))
+    _check("base_room", _yes(br >= 0), "0 or more", str(br), "the database's own place on the disk; Base stands on it")
     wi = wire_has()
-    _check("wire_has", _yes(wi >= -1 and wi <= 1), str(wi))
+    _check("wire_has", _yes(wi >= -1 and wi <= 1), "-1, 0 or 1", str(wi), "the wire to another machine; Reach stands on it")
 
 
 def open(sw, sh):
-    global wx, wy, row, passed, failed
-    wx = (sw - 620) // 2
-    wy = (sh - 34 - 580) // 2
+    global wx, wy, row, passed, failed, fails
+    ww = 880
+    wh = 58 + 27 * 18 + 40 + 8 * 18 + 40
+    wx = (sw - ww) // 2
+    wy = (sh - 34 - wh) // 2
+    if wy < 0:
+        wy = 0
     row = 0
     passed = 0
     failed = 0
-    window(wx, wy, 620, 580, "Apitest")
+    fails = []
+    window(wx, wy, ww, wh, "Apitest - the system's functions, one by one")
+    text(wx + 12, wy + 38, "FUNCTION", 0x55606A)
+    text(wx + 200, wy + 38, "WANTED", 0x55606A)
+    text(wx + 470, wy + 38, "GOT", 0x55606A)
+    text(wx + 800, wy + 38, "RESULT", 0x55606A)
     log("apitest: begin")
     _run()
+    fy = wy + 58 + 27 * 18 + 34
+    if failed == 0:
+        text(wx + 12, fy, "Nothing failed: every function did what docs/API.md says.", 0x2E7D32)
+    else:
+        text(wx + 12, fy, "What failed - what each one is for (tell Claude these lines):", 0xC62828)
+        i = 0
+        while i < len(fails) and i < 7:
+            text(wx + 12, fy + 18 + i * 18, fails[i], 0x202020)
+            i = i + 1
     summary = str(passed) + " ok, " + str(failed) + " FAIL"
-    text(wx + 12, wy + 552, summary + "    ESC: close", 0x202020)
+    text(wx + 12, wy + wh - 22, summary + "    ESC: close", 0x202020)
     log("apitest: end - " + summary)
     running = 1
     while running == 1:
