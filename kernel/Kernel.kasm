@@ -7,6 +7,10 @@
 ; A line that is "db ... ; instruction" is an instruction nasm would encode in another way.
 
 
+EXT_BASE equ 0x100000                  ; v3.2.40: the extension runs at 1 MB (was 0x50000)
+EXT_ROOM equ 0x100000                  ; and may be 1 MB
+OBJ_BASE equ 0x200000                  ; the objects of the cabinet begin at 2 MB (were at 1 MB)
+
 section .core vstart=0x7E00 align=1
 [bits 16]
 
@@ -367,7 +371,7 @@ L_080fe:
         mov [0x1606],cx
 
 L_08111:
-        mov edi,0x100000
+        mov edi,OBJ_BASE                ; v3.2.40: the objects from 2 MB - below them, from 1 MB, lies the extension
 
 L_08117:
         jcxz L_0815f
@@ -406,7 +410,7 @@ L_0815f:
         ret
 
 L_0816b:
-        mov dword [0x524],0x100000
+        mov dword [0x524],OBJ_BASE
         mov dword [0x1600],0x0
         mov si,d_08657
         call loader_print
@@ -920,7 +924,8 @@ L_0874e:
         retq
 
 L_08754:
-        mov edi,0x41000
+        jmp near ext_up                 ; v3.2.40: the extension moved to 1 MB first (the same 5 bytes; no stack is used)
+ext_up_back:
         mov ecx,0xec40
         xor eax,eax
         rep stosb
@@ -6214,12 +6219,12 @@ L_0c556:
         jc short L_0c59b
         cmp rax,0x18000
         jc short L_0c586
-        cmp rax,0x50000
+        cmp rax,EXT_BASE
         jc short L_0c59b
 %ifdef PLAIN_KERNEL
         cmp rax,0x78000
 %else
-        cmp rax,0x80000                 ; v3.0.21: the crash screen takes the whole room of the extension for kernel code
+        cmp rax,EXT_BASE + EXT_ROOM     ; v3.0.21: the whole room of the extension is kernel code (v3.2.40: at 1 MB)
 %endif
         jnc short L_0c59b
 
@@ -9890,7 +9895,7 @@ d_0ebd1:
         jz short L_0ec48
         test rdi,rdi
         jz short L_0ec48
-        cmp rdi,0x100000
+        cmp rdi,OBJ_BASE                  ; v3.2.40: below 2 MB is the kernel's own (the extension lies at 1 MB)
         jc near L_0ed08
         mov rax,rdi
         shr rax,byte 0x20
@@ -9904,7 +9909,7 @@ L_0ec48:
         jz short L_0ec7b
         test rsi,rsi
         jz short L_0ec7b
-        cmp rsi,0x100000
+        cmp rsi,OBJ_BASE                  ; v3.2.40: below 2 MB is the kernel's own (the extension lies at 1 MB)
         jc near L_0ed08
         mov rax,rsi
         shr rax,byte 0x20
@@ -9918,7 +9923,7 @@ L_0ec7b:
         jz short L_0eca2
         test rdx,rdx
         jz short L_0eca2
-        cmp rdx,0x100000
+        cmp rdx,OBJ_BASE                  ; v3.2.40: below 2 MB is the kernel's own (the extension lies at 1 MB)
         jc short L_0ed08
         mov rax,rdx
         shr rax,byte 0x20
@@ -9932,7 +9937,7 @@ L_0eca2:
         jz short L_0ecc9
         test rcx,rcx
         jz short L_0ecc9
-        cmp rcx,0x100000
+        cmp rcx,OBJ_BASE                  ; v3.2.40: below 2 MB is the kernel's own (the extension lies at 1 MB)
         jc short L_0ed08
         mov rax,rcx
         shr rax,byte 0x20
@@ -9946,7 +9951,7 @@ L_0ecc9:
         jz short L_0ecf0
         test r8,r8
         jz short L_0ecf0
-        cmp r8,0x100000
+        cmp r8,OBJ_BASE                  ; v3.2.40: below 2 MB is the kernel's own (the extension lies at 1 MB)
         jc short L_0ed08
         mov rax,r8
         shr rax,byte 0x20
@@ -10432,7 +10437,7 @@ L_0f2a4:
         shl rax,byte 0xc
         mov rdx,rax
         or rax,0x3
-        cmp rdx,0x100000
+        cmp rdx,OBJ_BASE                ; v3.2.40: the first 2 MB stay the kernel's (the extension lies at 1 MB)
         jc short L_0f2bf
         or rax,0x4
 
@@ -12338,7 +12343,7 @@ L_1067d:
 ; says: ... and 1 more texts
 ; the log line with the sizes of core and extension
 ext_log:
-        mov edi,0x50000
+        mov edi,EXT_BASE                ; v3.2.40: the extension lies at 1 MB
         cmp dword [rdi],0x5845584e
         jnz short L_106df
         mov esi,[rdi+0x8]
@@ -12401,7 +12406,7 @@ L_1077f:
 memory_ok:
         cmp byte [rel d_16e44],0x0
         jnz short L_107f7
-        cmp rdi,0x100000
+        cmp rdi,OBJ_BASE                ; v3.2.40: below 2 MB is the kernel's own
         jc short L_107d0
         mov rax,rdi
         add rax,rsi
@@ -15445,9 +15450,24 @@ d_16fdd:
         db ' bytes: SHA-256 MISMATCH - system operations off', 10, 0
         db 0x00
 
+; ---- v3.2.40 (K1 step 2b): the extension runs at 1 MB ----------------------------------------------
+; The loader (16 bits) still copies the extension out of the read kernel to 0x50000 - the page tables are made over
+; where it was read - and the UEFI start puts it there too. The first thing in 64 bits moves it to EXT_BASE, where it is
+; assembled to run. The objects begin at OBJ_BASE above it; the first 2 MB are closed to ring 3, memory_ok and the gate
+; refuse addresses below OBJ_BASE. 0x50000 - 0x9F000 is free after the move.
+[bits 64]
+ext_up:
+        mov esi,0x50000
+        mov edi,EXT_BASE
+        mov ecx,[rsi+0x8]               ; the extension's length, from its head (NXEXT1)
+        cld
+        rep movsb
+        mov edi,0x41000                 ; what the jump stood for
+        jmp near ext_up_back
+
 core_end:                               ; v3.2.38: the end of the core - the extension follows it on the disk and in memory
 
-section .ext vstart=0x50000 follows=.core align=1
+section .ext vstart=0x100000 follows=.core align=1    ; = EXT_BASE (v3.2.40; the assembler of NinuxOS takes a number here)
 
 ext_start:
         db 'NXEXT1', 0

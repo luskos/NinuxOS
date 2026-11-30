@@ -141,8 +141,8 @@ not know.
 
 1. `+0x130` (`p_098a0`) and `+0x120` (`p_11099`): what they are for programs, if anything.
 2. `+0x118` numbers 0x07 - 0x09, 0x0B, 0x0D; `+0x110` number 7 and above; the services of `+0x108`.
-3. The byte table `d_11220` right after `api_table` in Kernel.kasm: 43 bytes, one per place - meaning not read
-   (perhaps how many values each place takes).
+3. ~~The byte table `d_11220`~~ Read (v3.2.40): one byte per place, which of its values are **addresses** the gate checks
+   (bit 0 `rdi`, then `rsi`, `rdx`, `rcx`, `r8`): such an address must lie at OBJ_BASE (2 MB) or above and under 4 GB.
 4. Memory: `+0xB8` (`mem_free`) exists, but the runtime never calls it - a long-running program only grows.
 5. The 18 places the desktop's multiplexer takes over when it runs programs (TODO.md, "Can the kernel be
    moved?"): which ones, written as a list.

@@ -17,7 +17,7 @@
 ;   3. takes the screen the firmware has set (GOP), ACPI's root pointer, the map of memory
 ;   4. leaves the firmware (ExitBootServices), puts everything where the kernel expects it -
 ;      the block at 0x500, the letters at 0x600, the table at 0x1600, the map at 0x2400, the
-;      kernel at 0x7E00, its extension at 0x50000, the objects at 0x100000 - and jumps in.
+;      kernel at 0x7E00, its extension at 0x50000, the objects at 0x200000 (v3.2.40; the kernel moves the extension on to 1 MB) - and jumps in.
 ;
 ; The file is a PE32+ image written by hand: headers, one section of code and data, and an
 ; empty list of relocations (all the code finds its data relative to itself).
@@ -30,6 +30,7 @@ default rel
 %endif
 TEXT_RVA  equ 0x1000
 LOW_LIMIT equ 0x1000000                 ; everything of ours must lie above what we fill in later (16 MB)
+OBJ_BASE  equ 0x200000                  ; v3.2.40: the objects lie from 2 MB (the kernel moves its extension to 1 MB itself)
 
 ; ---- the headers ---------------------------------------------------------------------------------
         db 'MZ'
@@ -248,7 +249,7 @@ table_whole:
 table_count:
         mov [left],rax
         lea rbx,[tablebuf+0x10]
-        mov qword [run],0x100000        ; where the next object will lie
+        mov qword [run],OBJ_BASE        ; where the next object will lie (v3.2.40: from 2 MB)
         mov qword [loaded],0x0
 object_next:
         cmp qword [left],0x0
@@ -268,7 +269,7 @@ object_next:
         mov r12d,[rbx+0x10]
         mov r14,[obuf]
         add r14,rax
-        sub r14,0x100000
+        sub r14,OBJ_BASE
         mov rax,r13
         shl rax,9
         add [run],rax
@@ -299,7 +300,7 @@ objects_done:
         xor r12d,r12d
         mov r14,[obuf]
         add r14,rax
-        sub r14,0x100000
+        sub r14,OBJ_BASE
         call read
         lea rdx,[says_read]
         test rax,rax
@@ -570,9 +571,9 @@ finish_screen:
         mov edi,0x50000
         rep movsb
         mov rsi,[obuf]                  ; the objects, and the sectors kept
-        mov edi,0x100000
+        mov edi,OBJ_BASE
         mov rcx,[run]
-        sub rcx,0x100000
+        sub rcx,OBJ_BASE
         rep movsb
         mov rax,[kernel_entry]
         jmp rax

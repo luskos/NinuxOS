@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.2.39 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.2.40 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1146,6 +1146,19 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.2.40** **K1 step 2b: the extension runs at 1 MB (30 November 2026; v3.2.39 seen whole on the Y520 by the owner).**
+The loader (16 bits) and the UEFI start still leave the extension at 0x50000; the first thing in 64 bits (`ext_up`, at the
+end of the core, reached by a jump of the same 5 bytes at L_08754 - no stack) moves it to EXT_BASE = 1 MB, where it is
+now assembled (`section .ext vstart=0x100000`). The objects of the cabinet begin at OBJ_BASE = 2 MB (were 1 MB: the 16-bit
+loader and boot/Uefi.kasm). Below OBJ_BASE is the kernel's: the first 2 MB closed to ring 3 (shield_map), memory_ok and the
+gate's check of addresses (d_11220: which values of each system function are addresses) refuse it; the crash screen
+counts 1 - 2 MB as kernel code. Checked here: all 128 eight-byte addresses of the extension followed the move, none was
+left as a number; every v2.9.59 name keeps its place modulo 16; what the loader puts under 16 MB ends at 11.6 MB (was
+10.6). 0x50000 - 0x9F000 is free memory after the move. Room: the extension may be 1 MB in memory; on the way in it still
+passes 0x50000 (under the 64-bit stack at 0x80000) - that is what packing it (2c) ends.
+*To try (the owner)*: BIOS start and UEFI start; the line "[ext] ... SHA-256 ok" (log, or `version`/`info`); the desk, a few
+programs, Apitest all ok; a few shell words of the suits (`benchmark`, `tune`, `chips`, a tone with `play`), and Photon -
+code not yet read as code would show itself there.
 - [ ] **v3.2.39** **K1 step 2a: 9 176 bytes of room on the disk (30 November 2026; the owner chose all three ways: the extension packed and above 1 MB, more sectors, the texts out of the kernel).**
 The core's tail (Kernel.kasm, from d_124a7 to core_end) is data only - no instruction - and is reached by name. Two texts
 of it left the kernel: the old list of `help` (5.5 KB; `help` is the object help since v3.2.20 and the old code is
@@ -3558,7 +3571,7 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.39):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.40):
       106. *apitest (v3.2.35)*: open Apitest from the desk (or type `apitest` in the shell). Each line says a function, what it
 gave and ok / FAIL; the last line counts them. Photograph the window, or send the serial log's `apitest:` lines (QEMU).
 Every FAIL is a place of docs/API.md that does not do what it says.
