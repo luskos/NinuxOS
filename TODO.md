@@ -1155,6 +1155,7 @@ one-shot and periodic); COM1 a 16550 whose letters are printed in the shell; eve
 passed through and put back; the host's interrupts exit and are served. ESC stops it; Linux's poweroff ends it. The guest
 says through the kernel's log (the tty needs an interrupt controller - next). tools/build_disk.py: a packed kernel is
 measured once packed (the plain one is 248 KB now). Seen in QEMU: the object, 128 MB, the kernel put in (no VT-x there).
+**Seen working on the Y520 by the owner**: Linux boots as NinuxOS's guest, its init says what it is, the ticks go, poweroff.
 - [ ] **v3.2.49** **The GPU path, step 2: VT-x on, the first guest (30 November 2026).** The Y520 with the BIOS on 'discrete':
 GTX 1050 Ti (10DE:1C8C) at PCI 1.0.0, 3D only, the Intel HD 630 drawing the screen - `guest` says YES. `guest test`
 (kernel/Guest.kasm): IA32_FEATURE_CONTROL, CR0 / CR4 as VMX wants them, VMXON, a VMCS (the host as it is; a real-mode
