@@ -9,6 +9,9 @@
 #                                                     telephone's IMEI, from opendevices.sony.net (the owner enters the
 #                                                     IMEI there; Sony gives back 0x<16 hex>). A wrong code only FAILs -
 #                                                     the wipe happens only on a code the bootloader accepts.
+#   python tools/fastboot.py flash PART FILE         PERMANENT: FILE written into partition PART (e.g. boot). Only on the
+#                                                     owner's word; the stock firmware (FTF) in the recovery pack restores.
+#   python tools/fastboot.py reboot                  start the phone normally (from its boot partition)
 #
 # Why our own: Google's fastboot.exe finds a telephone only under Google's driver (its own GUID), and Sony's driver for
 # the 2011 Xperias is only an INF over Google's signed package - changed, Windows 11 refuses it. Here any WinUSB driver
@@ -222,8 +225,8 @@ def phone():
 
 def main():
     a = sys.argv[1:]
-    if not a or a[0] not in ('devices', 'boot', 'getvar', 'oem'):
-        sys.exit('fastboot: devices | boot FILE | getvar NAME | oem unlock 0xKEY')
+    if not a or a[0] not in ('devices', 'boot', 'getvar', 'oem', 'flash', 'reboot'):
+        sys.exit('fastboot: devices | boot FILE | getvar NAME | oem unlock 0xKEY | flash PART FILE | reboot')
     t = phone()
     try:
         if a[0] == 'devices':
@@ -231,6 +234,23 @@ def main():
                 print('%-9s %s' % (v, ' '.join(t.command('getvar:' + v))))
         elif a[0] == 'getvar':
             print(' '.join(t.command('getvar:' + a[1])))
+        elif a[0] == 'reboot':
+            print('fastboot: reboot - %s %s' % t.command('reboot'))
+        elif a[0] == 'flash':
+            # PERMANENT: the file is downloaded, then written into the partition (the same download as `boot`)
+            data = open(a[2], 'rb').read()
+            kind, rest = t.command('download:%08x' % len(data))
+            if kind != 'DATA':
+                sys.exit('fastboot: the telephone will not take %d bytes: %s %s' % (len(data), kind, rest))
+            print('fastboot: sending %s (%d bytes)' % (a[2], len(data)))
+            t.write(data)
+            kind, rest = t.answer()
+            if kind != 'OKAY':
+                sys.exit('fastboot: sending failed: %s %s' % (kind, rest))
+            kind, rest = t.command('flash:' + a[1])
+            print('fastboot: flash %s - %s %s' % (a[1], kind, rest))
+            if kind != 'OKAY':
+                sys.exit(1)
         elif a[0] == 'oem':
             # oem unlock 0xKEY is PERMANENT: the bootloader is opened and the telephone's data wiped. The whole
             # fastboot word ('oem unlock 0x...') is sent as one command; the bootloader answers OKAY or FAIL.

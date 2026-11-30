@@ -31,3 +31,6 @@ docs/chat/*.zip
 # v3.2.28: the telephone's kernel and the boot images made from it stay on this PC (made again by tools/carry.py)
 build/carry/*.zImage
 build/carry/ninux_play.*
+build/carry/ninux_dual.*
+build/carry/ninux_dual.*
+build/carry/ninux_dual.*

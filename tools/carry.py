@@ -45,13 +45,47 @@ def cpio(entries):
     return bytes(out)
 
 
-def initramfs(elf, construct=None):
+def stock_entries(sin):
+    """the stock Android ramdisk from a kernel.sin (the ELF piece flagged 0x80000000), as cpio entries, made to sit
+    under our init for the dual boot: their `init` becomes `init.android`, and sbin/ueventd (a link to ../init) is
+    pointed at it, so Android starts as it always did when our init hands over with execve("/init.android")"""
+    e = sin[sin.find(b'\x7fELF'):]
+    phoff, phn = struct.unpack_from('<I', e, 28)[0], struct.unpack_from('<H', e, 44)[0]
+    cp = b''
+    for i in range(phn):
+        typ, off, va, pa, fsz, msz, fl = struct.unpack_from('<7I', e, phoff + 32 * i)
+        if typ == 1 and fl == 0x80000000:
+            cp = gzip.decompress(e[off:off + fsz])
+    out, p = [], 0
+    while p < len(cp) and cp[p:p + 6] == b'070701':
+        mode, fs = int(cp[p + 14:p + 22], 16), int(cp[p + 54:p + 62], 16)
+        rmaj, rmin, ns = int(cp[p + 78:p + 86], 16), int(cp[p + 86:p + 94], 16), int(cp[p + 94:p + 102], 16)
+        name = cp[p + 110:p + 110 + ns - 1].decode()
+        p += 110 + ns
+        p += -p % 4
+        data = cp[p:p + fs]
+        p += fs
+        p += -p % 4
+        if name == 'TRAILER!!!':
+            break
+        if name == 'init':
+            name = 'init.android'
+        if name == 'sbin/ueventd':
+            data = b'../init.android'
+        out.append((name, mode, data, (rmaj, rmin)))
+    if not out:
+        sys.exit('carry: no stock ramdisk in that kernel.sin')
+    return out
+
+
+def initramfs(elf, construct=None, stock=None):
     keys = [('dev/input/event%d' % n, 0o020600, b'', (13, 64 + n)) for n in range(8)]  # the keys: char 13, minor 64+
     # the SD card and the built-in flash: block devices, major 179; mmcblk0 is minor 0 (p1 = 1), mmcblk1 minor 8
     # (p1 = 9) - which is the removable SD we find out by trying to mount each.
     blocks = [('dev/block/mmcblk0', 0o060600, b'', (179, 0)), ('dev/block/mmcblk0p1', 0o060600, b'', (179, 1)),
               ('dev/block/mmcblk1', 0o060600, b'', (179, 8)), ('dev/block/mmcblk1p1', 0o060600, b'', (179, 9))]
-    return cpio([('dev', 0o040755, b'', (0, 0)),
+    return cpio((stock or []) +                                # dual boot: Android's own ramdisk underneath
+                [('dev', 0o040755, b'', (0, 0)),
                  ('dev/console', 0o020600, b'', (5, 1)),       # a character device: 5, 1 - the console
                  ('dev/tty0', 0o020600, b'', (4, 0)),
                  ('dev/fb0', 0o020600, b'', (29, 0)),          # the screen (29, 0); Android's kernels call it so too
@@ -249,8 +283,9 @@ def main():
                                                          else ' (no zImage mark at 36 - look at it)'))
     elif a[0] == 'bootimg':
         k = open(a[1], 'rb').read()
-        first = open(a[4], 'rb').read() if len(a) > 4 else None                   # bootimg ... OUT [CONSTRUCT]
-        rd = gzip.compress(initramfs(open(a[2], 'rb').read(), first), mtime=0)   # as Sony's own ramdisk is
+        first = open(a[4], 'rb').read() if len(a) > 4 else None                   # bootimg ... OUT [CONSTRUCT [SIN]]
+        stock = stock_entries(open(a[5], 'rb').read()) if len(a) > 5 else None     # + kernel.sin = dual boot
+        rd = gzip.compress(initramfs(open(a[2], 'rb').read(), first, stock), mtime=0)   # as Sony's own ramdisk is
         out = a[3][:-4] if a[3].endswith(('.img', '.elf')) else a[3]
         open(out + '.elf', 'wb').write(sony_elf(k, rd))
         open(out + '.img', 'wb').write(bootimg(k, rd))
