@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.2.39** (30 November 2026)
+  - The kernel has room again: 9 176 bytes free in its 480 sectors (was 8). The old help list and the v2.x history left the kernel (`help` is an object since v3.2.20; `version` points to the changelog); every old name keeps its place modulo 16.
 - **v3.2.38** (30 November 2026)
   - The kernel given room, step 1: where the extension lies after the core is worked out by the assembler (`dd core_end`), not the number 0x17010 - the core may grow at its end. The same bytes. Measured: 8 bytes left on the disk, 12.8 KB in memory; steps 2 and 3 (suits above 1 MB) in TODO.md.
 - **v3.2.37** (30 November 2026)

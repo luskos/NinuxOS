@@ -14087,6 +14087,7 @@ d_124ca:
         db 0x0D, 0x00
 
 d_124f0:
+%ifdef PLAIN_KERNEL
         db '  help             this list, a page at a time', 10
         db '  NAME             (v2.9) an object', 39, 's name alone runs it; an app (NET, calc ...) opens', 10
         db '  kill NAME        close a program in a window by its name (v2.9)', 10
@@ -14162,8 +14163,13 @@ d_124f0:
         db '  shutdown / restart  power off or restart (also the power button on the desktop)', 10
         db '  shield on|off|test  run objects in ring 3, protected from the kernel (v1.8)', 10
         db '  cls / info / version', 10, 0
+%else
+        db '  help: every word of the shell is in the object help (v3.2.39: the old list left the kernel to give it room)', 10, 0
+        times 8 db 0                    ; what was taken out stays a multiple of 16 (the build's rule, v3.1.17)
+%endif
 
 d_13a47:
+%ifdef PLAIN_KERNEL
         db 'NinuxOS v2.9.59 with ASMO v4 objects (v2.9.50: Studio', 39, 's panel and tabs, a program as wallpaper, people; v2.9.49: NET on '
         db 'the whole screen, login, Phone; v2.9.48: install for UEFI, the screen above 4 GB, level strict; v2.9.47: move mode (Alt+'
         db 'M); an uprooted system is sealed, uproot BURN; v2.9.45: Copycat, games on the whole screen; v2.9.44: the Realtek network'
@@ -14197,6 +14203,10 @@ d_13a47:
         db 'kernel suits (KASM objects) put on when needed (v2.6), SATA (AHCI) and NVMe disks and an installer onto them, ACPI power'
         db '-off, a virtio-gpu driver and the GPU lab, a taskbar and Studio drawn as pages, memory and page tables per program with '
         db 'time slices (v2.1), apps, Studio, HTML + CSS pages with PyTon scripts, shield', 10, 0
+%else
+        db 'NinuxOS v2.9.59 with ASMO v4 objects - every version and what it brought: view changelog', 10, 0     ; v3.2.39: the history of v2.x left the kernel (the build writes the version over v2.9.59)
+        times 5 db 0                   ; what was taken out stays a multiple of 16 (the build's rule, v3.1.17)
+%endif
 
 d_14996:
         db 'Cabinet objects: ', 0

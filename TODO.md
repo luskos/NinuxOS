@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.2.38 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.2.39 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1146,6 +1146,19 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.2.39** **K1 step 2a: 9 176 bytes of room on the disk (30 November 2026; the owner chose all three ways: the extension packed and above 1 MB, more sectors, the texts out of the kernel).**
+The core's tail (Kernel.kasm, from d_124a7 to core_end) is data only - no instruction - and is reached by name. Two texts
+of it left the kernel: the old list of `help` (5.5 KB; `help` is the object help since v3.2.20 and the old code is
+reached only in PLAIN_KERNEL) and the history of v2.x printed by `version` (4 KB; it says now "every version and what it
+brought: view changelog", and still begins "NinuxOS v2.9.59" for the build to write the version over). Both stay whole in
+PLAIN_KERNEL. Padding keeps what was taken out a multiple of 16 in each place: all 5 133 names of v2.9.59 keep their
+place modulo 16 (checked on pyton/asm.py's map). The kernel: 236 584 bytes, **9 176 bytes left in its 480 sectors (was 8)**.
+The UEFI start reads where the extension lies from the kernel itself (+0x7DC), so it follows.
+*To try (the owner)*: it starts (BIOS; UEFI too if used), the kernel line says "SHA-256 ok", `version` says the short line,
+`help` lists the words, the desk and Apitest as before.
+*Next, 2b*: the extension placed above 1 MB (the loader reads sectors to high memory already - loader_load_high; the
+objects then begin after its room), its pages closed to ring 3, memory_ok refusing it; then packed on the disk (2c);
+then the texts of the kernel into an object (2d) and more sectors (2e).
 - [ ] **v3.2.38** **K1, the kernel made to have room - step 1 of 3 (30 November 2026; the owner chose "the kernel: make it movable").**
 *Measured*: the kernel is 245 752 bytes and the boot sector reads 480 sectors (245 760) - **8 bytes are left on the
 disk**; the extension runs from 0x50000 and the first suit stands at 0x80000 - **12 824 bytes are left in memory**. The
@@ -3545,7 +3558,7 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.38):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.39):
       106. *apitest (v3.2.35)*: open Apitest from the desk (or type `apitest` in the shell). Each line says a function, what it
 gave and ok / FAIL; the last line counts them. Photograph the window, or send the serial log's `apitest:` lines (QEMU).
 Every FAIL is a place of docs/API.md that does not do what it says.
