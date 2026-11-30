@@ -1152,6 +1152,8 @@ GTX 1050 Ti (10DE:1C8C) at PCI 1.0.0, 3D only, the Intel HD 630 drawing the scre
 guest, unrestricted, 8 KB of memory by EPT), VMLAUNCH; the guest (tools/guest/hello16.asm) writes a line to port 0xE9 -
 each OUT an exit the host prints - asks CPUID 0x4E494E58 and the host answers "NinuxOS host", stops with HLT; VMXOFF.
 Each step says what failed (VMX's error number, the exit's reason). Seen in QEMU (no VT-x: said so); Bochs too slow to wait for.
+**Seen working on the Y520 by the owner, first time**: VMXON, VMLAUNCH, the guest's line and "NinuxOS host", HLT after 93
+exits, VMXOFF, the shell on.
 - [ ] **v3.2.48** **The GPU path, step 1b: where is the NVIDIA card (30 November 2026).** The Y520 answered v3.2.47: i5-7300HQ,
 VT-x on, EPT (4-level, write-back, 2 MB and 1 GB pages), VPID, unrestricted guest; IOMMU with two units (one for the
 Intel graphics, one for every other device), two memory ranges kept back; Intel HD 630 at 0.2.0 - but no NVIDIA card on
