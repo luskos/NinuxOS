@@ -45,3 +45,5 @@ Libtry.asmo    libtry
 Help.asmo      help
 Construct.asmo strain
 Apitest.asmo  apitest
+Zipper.asmo  zipper
+Reader.asmo  reader

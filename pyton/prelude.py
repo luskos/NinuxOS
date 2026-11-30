@@ -1309,6 +1309,16 @@ def _m_find(s, sub, start=0):
     return _find_text(s, sub, start)
 
 
+def _m_rfind(s, sub):
+    # v3.2.45: the last place sub begins in s, -1 if none (Zipper, packed.pdf_text)
+    last = -1
+    i = _find_text(s, sub, 0)
+    while i >= 0:
+        last = i
+        i = _find_text(s, sub, i + 1)
+    return last
+
+
 def _m_startswith(s, prefix):
     if len(prefix) > len(s):
         return False

@@ -1,0 +1,376 @@
+# Zipper.asmo - Zipper for the person's own things (NinuxOS v3.2.45; T46, T47 of the owner's list).
+#
+# Two views (Tab between them):
+#   Archives   the ZIP archives of the cabinet (a .zip brought in by `files get`, or one Zipper made).
+#              Up / Down choose one, Enter or Right shows what is in it; there Enter unpacks the file chosen
+#              into an object of its own, A unpacks all of them, Left goes back.
+#   Pack       the objects that are the person's own (brought in, written, drawn - not the system's).
+#              Space marks one, P packs the marked into a new archive (packN), stored as they are.
+# ESC closes. pyton/packed.py does the work (zip_names, zip_read, zip_write); the DATA keeps every byte (v3.2.45).
+
+from packed import zip_names, zip_read, zip_write, bytes_text, text_bytes
+from look import look_load, look_changed, look_colour, look_element, look_size, look_slider, look_frame, look_fit, look_c, look_renew
+META = {"type": "icon", "label": "Zipper", "kind": "app", "task": "T46", "about": "Zipper: ZIP archives unpacked into objects, objects packed into ZIP archives."}
+
+LK = []
+
+
+def _c(role):
+    return look_c(LK, role)
+
+
+def _look_new():
+    return look_renew(LK)
+
+
+WX = 0
+WY = 0
+WW = 760
+WH = 520
+ROWS = 16
+view = 0                # 0 the archives, 1 inside one, 2 pack
+ARCH = []               # the numbers of the ZIP objects
+OWN = []                # the numbers of the person's own objects
+MARK = []
+NAMES = []              # what is in the archive opened
+DATA = []               # its bytes
+sel = 0
+top = 0
+opened = ""
+status = ""
+SYSTEM = ["icon", "app", "kernel", "library", "desktop", "page", "style", "cabinet", "machine", "key", "log", "source", "script"]
+
+
+def draw(x, y):
+    fill_round(x + 24, y + 8, 48, 48, 0x1C1A32, 10)
+    fill_round(x + 34, y + 12, 28, 40, 0xFFB020, 4)
+    i = 0
+    while i < 6:
+        fill(x + 44, y + 14 + i * 6, 8, 3, 0x1C1A32)
+        i = i + 1
+    fill_round(x + 42, y + 42, 12, 8, 0x1C1A32, 2)
+    text(x + 25, y + 59, "Zipper", 0x000000)
+    text(x + 24, y + 58, "Zipper", 0xFFFFFF)
+
+
+def _bytes(name):
+    # the DATA of an object, every byte (data_take copies it into my memory once; peek reads it)
+    n = data_len(name)
+    at = data_take(name)
+    out = []
+    if at == 0:
+        return out
+    i = 0
+    while i < n:
+        out.append(peek(at + i))
+        i = i + 1
+    return out
+
+
+def _collect():
+    while len(ARCH) > 0:
+        ARCH.pop()
+    while len(OWN) > 0:
+        OWN.pop()
+        MARK.pop()
+    n = ob_count()
+    i = 0
+    while i < n:
+        t = ob_meta(i, "type")
+        if t == "zip":
+            ARCH.append(i)
+        if t not in SYSTEM and len(t) > 0:
+            OWN.append(i)
+            MARK.append(0)
+        i = i + 1
+
+
+def _free(base, ext):
+    # a name for a new object: letters and digits of the file's name, 15 at most, not taken yet
+    out = ""
+    for ch in base:
+        c = ord(ch)
+        if (c >= 97 and c <= 122) or (c >= 48 and c <= 57) or c == 95:
+            out = out + ch
+        elif c >= 65 and c <= 90:
+            out = out + chr(c + 32)
+    if len(out) == 0:
+        out = ext
+    if len(out) == 0:
+        out = "file"
+    out = out[:13]
+    name = out
+    k = 2
+    while len(meta_of(name, "type")) > 0:
+        name = out[:12] + str(k)
+        k = k + 1
+    return name
+
+
+def _split(path):
+    # "docs/a.pdf" -> ["a", "pdf"]
+    p = path
+    s = p.rfind("/")
+    if s >= 0:
+        p = p[s + 1:]
+    d = p.rfind(".")
+    if d > 0:
+        return [p[:d], p[d + 1:].lower()]
+    return [p, "data"]
+
+
+def _unpack(i):
+    global status
+    path = NAMES[i]
+    if path.endswith("/"):
+        status = path + " is a folder - nothing to unpack."
+        return 0
+    try:
+        data = zip_read(DATA, path)
+    except ValueError as e:
+        status = path + ": " + str(e)
+        return 0
+    if data is None:
+        status = path + " is not in the archive."
+        return 0
+    bn = _split(path)
+    name = _free(bn[0], bn[1])
+    meta = "type:" + bn[1] + "\nname:" + name + "\nfile:" + opened + "/" + path + "\ndata:" + bn[1] + ", " + str(len(data)) + " bytes, from " + opened + "\ndesktop:no\nmade:zipper"
+    if save_object(name, bytes_text(data), meta) < 0:
+        status = path + " could not be kept (no room in the cabinet?)."
+        return 0
+    status = path + " -> the object " + name + " (" + str(len(data)) + " bytes)"
+    return 1
+
+
+def _open_archive():
+    global view, sel, top, opened, status
+    if len(ARCH) == 0:
+        return
+    opened = ob_meta(ARCH[sel], "name")
+    status = "reading " + opened + " ..."
+    _status()
+    while len(DATA) > 0:
+        DATA.pop()
+    for b in _bytes(opened):
+        DATA.append(b)
+    while len(NAMES) > 0:
+        NAMES.pop()
+    try:
+        for n in zip_names(DATA):
+            NAMES.append(n)
+    except ValueError as e:
+        status = opened + ": " + str(e)
+        return
+    view = 1
+    sel = 0
+    top = 0
+    status = opened + ": " + str(len(NAMES)) + " files. Enter unpacks one, A all, Left goes back."
+
+
+def _pack():
+    global status
+    entries = []
+    k = 0
+    while k < len(OWN):
+        if MARK[k] == 1:
+            name = ob_meta(OWN[k], "name")
+            t = ob_meta(OWN[k], "type")
+            f = ob_meta(OWN[k], "file")
+            fn = name + "." + t
+            if len(f) > 0:
+                fn = _split(f)[0] + "." + _split(f)[1]
+            entries.append([fn, _bytes(name)])
+        k = k + 1
+    if len(entries) == 0:
+        status = "Nothing is marked: Space marks an object."
+        return
+    z = zip_write(entries)
+    name = _free("pack", "zip")
+    meta = "type:zip\nname:" + name + "\ndata:a ZIP archive of " + str(len(entries)) + " files, " + str(len(z)) + " bytes\ndesktop:no\nmade:zipper"
+    if save_object(name, bytes_text(z), meta) < 0:
+        status = "The archive could not be kept (no room in the cabinet?)."
+        return
+    status = str(len(entries)) + " objects packed into " + name + " (" + str(len(z)) + " bytes)."
+    k = 0
+    while k < len(MARK):
+        MARK[k] = 0
+        k = k + 1
+    _collect()
+
+
+def _count():
+    if view == 0:
+        return len(ARCH)
+    if view == 1:
+        return len(NAMES)
+    return len(OWN)
+
+
+def _row(r):
+    y = WY + 66 + r * 20
+    j = top + r
+    bg = _c("panel")
+    if j == sel:
+        bg = _c("panel_hi")
+    fill(WX + 12, y, WW - 24, 20, bg)
+    if j >= _count():
+        return
+    if view == 0:
+        i = ARCH[j]
+        text(WX + 20, y + 2, ob_meta(i, "name"), _c("text"))
+        text(WX + 220, y + 2, str(ob_data(i)) + " bytes", _c("text_dim"))
+        text(WX + 360, y + 2, ob_meta(i, "file"), _c("text_dim"))
+    elif view == 1:
+        text(WX + 20, y + 2, NAMES[j], _c("text"))
+    else:
+        i = OWN[j]
+        box = "[ ]"
+        if MARK[j] == 1:
+            box = "[x]"
+        text(WX + 20, y + 2, box, _c("on"))
+        text(WX + 56, y + 2, ob_meta(i, "name"), _c("text"))
+        text(WX + 240, y + 2, ob_meta(i, "type"), _c("on"))
+        text(WX + 340, y + 2, str(ob_data(i)) + " bytes", _c("text_dim"))
+
+
+def _list():
+    r = 0
+    while r < ROWS:
+        _row(r)
+        r = r + 1
+
+
+def _head():
+    fill(WX + 12, WY + 38, WW - 24, 22, _c("ground"))
+    t = "Archives: " + str(len(ARCH))
+    if view == 1:
+        t = "In " + opened + ": " + str(len(NAMES))
+    elif view == 2:
+        t = "Pack: your objects, " + str(len(OWN))
+    text(WX + 20, WY + 42, t, _c("on"))
+    text(WX + WW - 260, WY + 42, "Tab: archives / pack", _c("text_dim"))
+
+
+def _status():
+    fill(WX + 12, WY + WH - 48, WW - 24, 40, _c("ground"))
+    text(WX + 20, WY + WH - 46, status[:(WW - 40) // 8], _c("text"))
+    keys = "Enter / Right: open   ESC: close"
+    if view == 1:
+        keys = "Enter: unpack it   A: unpack all   Left: back   ESC: close"
+    elif view == 2:
+        keys = "Space: mark   P: pack the marked into a new archive   ESC: close"
+    text(WX + 20, WY + WH - 26, keys, _c("text_dim"))
+
+
+def _all():
+    _head()
+    _list()
+    _status()
+
+
+def _go(j):
+    global sel, top
+    n = _count()
+    if n == 0:
+        return
+    if j < 0:
+        j = 0
+    if j >= n:
+        j = n - 1
+    sel = j
+    if sel < top:
+        top = sel
+    if sel >= top + ROWS:
+        top = sel - ROWS + 1
+    _list()
+
+
+def _resized():
+    # T05, T106: pulled by its corner or made whole by a double click
+    global WW, WH, ROWS
+    WW = max(window_w(), 760)
+    WH = max(window_h(), 520)
+    ROWS = (WH - 66 - 56) // 20
+    window(WX, WY, WW, WH, "Zipper")
+    fill(WX + 4, WY + 34, WW - 8, WH - 38, _c("ground"))
+    _all()
+
+
+def open(sw, sh):
+    global WX, WY, view, sel, top, status
+    WX = (sw - WW) // 2
+    WY = (sh - 34 - WH) // 2
+    if WY < 0:
+        WY = 0
+    window(WX, WY, WW, WH, "Zipper")
+    asked = window_w()
+    fill(WX + 4, WY + 34, WW - 8, WH - 38, _c("ground"))
+    _collect()
+    status = str(len(ARCH)) + " archives in the cabinet. A .zip comes in by `files get NAME.zip` (the shell)."
+    _all()
+    prev = 0
+    while True:
+        e = poll()
+        if _look_new() == 1:
+            fill(WX + 4, WY + 34, WW - 8, WH - 38, _c("ground"))
+            _all()
+        if e == 3:
+            _resized()
+        if e == 1:
+            k = key()
+            if k == 27:
+                break
+            if k == 0x80:
+                _go(sel - 1)
+            elif k == 0x81:
+                _go(sel + 1)
+            elif k == 0x87:
+                _go(sel - ROWS)
+            elif k == 0x88:
+                _go(sel + ROWS)
+            elif k == 9:
+                view = 2 if view != 2 else 0
+                sel = 0
+                top = 0
+                status = ""
+                _all()
+            elif view == 0 and (k == 13 or k == 10 or k == 0x83):
+                _open_archive()
+                _all()
+            elif view == 1 and k == 0x82:
+                view = 0
+                sel = 0
+                top = 0
+                status = ""
+                _all()
+            elif view == 1 and (k == 13 or k == 10) and len(NAMES) > 0:
+                _unpack(sel)
+                _status()
+            elif view == 1 and (k == 97 or k == 65):
+                got = 0
+                i = 0
+                while i < len(NAMES):
+                    got = got + _unpack(i)
+                    i = i + 1
+                status = str(got) + " of " + str(len(NAMES)) + " files unpacked from " + opened + "."
+                _status()
+            elif view == 2 and k == 32 and len(OWN) > 0:
+                MARK[sel] = 1 - MARK[sel]
+                _row(sel - top)
+            elif view == 2 and (k == 112 or k == 80):
+                _pack()
+                _all()
+        elif e == 2:
+            mx = mouse_x()
+            my = mouse_y()
+            cursor_show(mx, my)
+            b = mouse_buttons()
+            if b == 1 and prev == 0:
+                if mx >= WX + WW - 26 and mx < WX + WW - 8 and my >= WY + 6 and my < WY + 24:
+                    break
+                if my >= WY + 66 and my < WY + 66 + ROWS * 20:
+                    _go(top + (my - WY - 66) // 20)
+            prev = b
+    cursor_hide()
+    return 0

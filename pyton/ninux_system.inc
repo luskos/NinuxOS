@@ -661,8 +661,8 @@ ninux_object_save:
         lea r11, [rbx + 2]
         mov rdi, r12
         mov rsi, r13
-        mov rcx, -1
-        call ninux_save_sized
+        mov rcx, [r13 - 8]              ; v3.2.45: the DATA's own length (a PyTon text: [1][length][letters]) - a text with
+        call ninux_save_sized           ; zeros in it (a picture, an archive unpacked by Zipper) is kept whole, not cut at its first zero
         pop r14
         pop r13
         pop r12

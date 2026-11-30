@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.2.44 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.2.45 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -771,7 +771,7 @@ the formats and the rest we shall think of later." So these three stand before t
 - [ ] **T14. CSV** - the same. [v3.1.03: as T12.]
 - [x] **T15. The desk starts first** - "I am tired of typing desktop": the system starts into the desk; who needs the shell goes in from the menu; with no desk - the shell. [Done in v3.0.95; the owner: "the desk is first at the start".]
 - [x] **T16. From the shell into the desk by the Windows key** - the other way: tapped twice, so that it is not done by chance. [Done in v3.0.95; the owner: "the double key works".]
-- [ ] **T17. A loading screen**
+- [x] **T17. A loading screen** (the owner, 30 November 2026: keep the lines of the start as they are - no loading screen.)
 - [ ] **T18. A login screen** - with the picture of the person from Socials.asmo; under it a few icons: new notifications, new mail, new messages, new updates.
 - [x] **T19. Notifications** - the system supports them.
 - [x] **T20. An icon for the battery** - the per cent and the charging/low colour were there since v3.0.69, and a
@@ -830,7 +830,7 @@ the formats and the rest we shall think of later." So these three stand before t
 - [ ] **T43. Studio - an update**
 - [ ] **T44. Interfacer - an update**
 - [ ] **T45. PyNamp like Winamp** - it looks nothing like what was asked - the structure of Winamp. As made it is fine for a built-in player; the menus, the whole interface and what Winamp does are carried over so that it looks and works like it.
-- [ ] **T46. Zipper for the person's own things** - today it works on the things of the system only (kept packed, Zipper loaded and waiting for what to unpack and hand over). A working Zipper for the user's things beside it.
+- [x] **T46. Zipper for the person's own things** (v3.2.45: apps/Zipper.asmo) - today it works on the things of the system only (kept packed, Zipper loaded and waiting for what to unpack and hand over). A working Zipper for the user's things beside it.
 - [ ] **T47. Zipper among the system programs of the menu**
 - [ ] **T48. Bags like the bags of World of Warcraft** - not as pictured: a menu at the right of the taskbar; bags that open, are sorted, things dropped - here programs and functional objects. For clearing the desk; for programs kept under a password. As near a copy of WoW's inventory as can be.
 - [ ] **T49. Notepad nearer to Notepad++** - in what it does.
@@ -840,8 +840,8 @@ the formats and the rest we shall think of later." So these three stand before t
 
 ### F. Formats
 
-- [ ] **T53. PDF** - loaded and shown.
-- [ ] **T54. The file formats most in use** - supported.
+- [x] **T53. PDF** - loaded and shown. (v3.2.45: its text, in apps/Reader.asmo)
+- [ ] **T54. The file formats most in use** - supported. (v3.2.45: .docx, .odt, .txt, .md, .csv, .json, .xml read by Reader; ZIP by Zipper)
 
 ### G. NET, META, between machines
 
@@ -1146,6 +1146,18 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.2.45** **The TODO run, batch 3: the formats (30 November 2026).** *Zipper* (T46; apps/Zipper.asmo): the ZIP archives of the
+cabinet - what is in one, one file or all unpacked into objects of their own (typed by the file's ending, `file:` its
+name); the person's own objects marked and packed into a new archive (stored). *Reader* (T53, T54; apps/Reader.asmo): the
+text of PDF, .docx, .odt and of .txt / .md / .csv / .json (laid out) / .xml objects, wrapped to the window, scrolled.
+*pyton/packed.py*: crc32, zip_write, pdf_text (the streams unpacked, Tj / TJ / ' / " read, a big step back in a TJ a space),
+office_text. *PyTon*: str.rfind (prelude.py). *The runtime*: save_object keeps the DATA's own length - a text with zeros in
+it (an archive, a picture) is no longer cut at its first zero (ninux_system.inc). *The build*: every file of assets/samples
+an object in the new drawer `example` (welcome.pdf, letter.docx, notes.odt, archive.zip, readme.md; a name taken gets its
+ending: archive_zip, readme_md) - `samples` stays empty, the drawers are made from it. *T17*: the owner keeps the lines of the
+start, no loading screen. Seen in QEMU: Zipper unpacks archive_zip's three files; Reader shows the PDF (two pages), the
+.docx, the .md and the unpacked .json laid out. Left: T47 (Zipper in the taskbar's menu - the drawer system is full), PDFs
+whose fonts keep letters their own way (CID), pictures in documents; packing with deflate (stored only for now).
 - [ ] **v3.2.44** **The TODO run, batch 2 part 1: T05 / T106 for seven more programs (30 November 2026).** Dock, Socials, Reach, Basetry, Pages,
 Codex and Airxonix ask how big their window is (so the kernel lets it be pulled by its corner and made whole by a double
 click) and lay themselves out again when poll() says 3: Codex and Files-like lists take more rows, Pages lays its page out
@@ -3611,7 +3623,7 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.44):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.45):
       106. *apitest (v3.2.35)*: open Apitest from the desk (or type `apitest` in the shell). Each line says a function, what it
 gave and ok / FAIL; the last line counts them. Photograph the window, or send the serial log's `apitest:` lines (QEMU).
 Every FAIL is a place of docs/API.md that does not do what it says.

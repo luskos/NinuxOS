@@ -13,6 +13,11 @@
 #                                 (8 bits a channel: grey, grey + alpha, colour, colour + alpha, palette; not interlaced)
 #   bmp_write(w, h, dots)      -> the bytes of a .bmp picture (24 bits) from dots 0xRRGGBB
 #   bytes_text(data), text_bytes(text)   between bytes and a text (a byte a letter)
+#   crc32(data)                -> the CRC-32 of the bytes (ZIP's, PNG's)                     (v3.2.45, T46)
+#   zip_write(entries)         -> the bytes of a ZIP archive of [[name, bytes], ...], stored as they are (v3.2.45, T46)
+#   pdf_text(data)             -> the text of a PDF, page after page: its streams unpacked, the text operators read
+#                                 (Tj, TJ, ', "; a new line on Td/TD/T*/ET) - for PDFs whose fonts keep letters as letters
+#   office_text(data)          -> the text of a .docx (word/document.xml) or an .odt (content.xml)     (v3.2.45, T53/T54)
 #
 # What is wrong in the data is said: ValueError("...").
 # The file is plain PyTon and plain Python: pyton/test.py runs examples/packed_example.py by both.
@@ -414,3 +419,302 @@ def bmp_write(w, h, dots):
             i = i + 1
         y = y - 1
     return out
+
+
+# ---- v3.2.45 (T46, T53, T54): writing a ZIP; the text of a PDF, of a .docx and an .odt ------------------------------
+def crc32(data):
+    # (its table made each time: a library brings only its functions into a program, no values)
+    table = []
+    n = 0
+    while n < 256:
+        c = n
+        k = 0
+        while k < 8:
+            if c & 1:
+                c = 0xEDB88320 ^ (c >> 1)
+            else:
+                c = c >> 1
+            k = k + 1
+        table.append(c)
+        n = n + 1
+    c = 0xFFFFFFFF
+    for b in data:
+        c = table[(c ^ b) & 255] ^ (c >> 8)
+    return c ^ 0xFFFFFFFF
+
+
+def _pk_put(out, v, n):
+    i = 0
+    while i < n:
+        out.append(v & 255)
+        v = v >> 8
+        i = i + 1
+
+
+def zip_write(entries):
+    out = []
+    central = []
+    for e in entries:
+        name = text_bytes(e[0])
+        data = e[1]
+        crc = crc32(data)
+        at = len(out)
+        _pk_put(out, 0x04034B50, 4)
+        _pk_put(out, 20, 2)
+        _pk_put(out, 0, 2)                  # flags
+        _pk_put(out, 0, 2)                  # method 0: stored
+        _pk_put(out, 0, 4)                  # time, date
+        _pk_put(out, crc, 4)
+        _pk_put(out, len(data), 4)
+        _pk_put(out, len(data), 4)
+        _pk_put(out, len(name), 2)
+        _pk_put(out, 0, 2)
+        out.extend(name)
+        out.extend(data)
+        c = []
+        _pk_put(c, 0x02014B50, 4)
+        _pk_put(c, 20, 2)
+        _pk_put(c, 20, 2)
+        _pk_put(c, 0, 2)
+        _pk_put(c, 0, 2)
+        _pk_put(c, 0, 4)
+        _pk_put(c, crc, 4)
+        _pk_put(c, len(data), 4)
+        _pk_put(c, len(data), 4)
+        _pk_put(c, len(name), 2)
+        _pk_put(c, 0, 2)
+        _pk_put(c, 0, 2)
+        _pk_put(c, 0, 2)
+        _pk_put(c, 0, 2)
+        _pk_put(c, 0, 4)
+        _pk_put(c, at, 4)
+        c.extend(name)
+        central.append(c)
+    start = len(out)
+    for c in central:
+        out.extend(c)
+    size = len(out) - start
+    _pk_put(out, 0x06054B50, 4)
+    _pk_put(out, 0, 2)
+    _pk_put(out, 0, 2)
+    _pk_put(out, len(entries), 2)
+    _pk_put(out, len(entries), 2)
+    _pk_put(out, size, 4)
+    _pk_put(out, start, 4)
+    _pk_put(out, 0, 2)
+    return out
+
+
+def _pk_find(d, word, at):
+    w = text_bytes(word)
+    n = len(w)
+    last = len(d) - n
+    while at <= last:
+        if d[at] == w[0]:
+            k = 1
+            while k < n and d[at + k] == w[k]:
+                k = k + 1
+            if k == n:
+                return at
+        at = at + 1
+    return -1
+
+
+def _pdf_string(d, i, out):
+    # a (literal) string from d[i] == '(' on: its letters into out; -> where it ends
+    depth = 1
+    i = i + 1
+    while i < len(d) and depth > 0:
+        c = d[i]
+        if c == 92 and i + 1 < len(d):              # \
+            n = d[i + 1]
+            if n == 110:
+                out.append(10)
+            elif n == 116:
+                out.append(9)
+            elif n >= 48 and n <= 55:
+                v = 0
+                k = 0
+                while k < 3 and i + 1 < len(d) and d[i + 1] >= 48 and d[i + 1] <= 55:
+                    v = v * 8 + d[i + 1] - 48
+                    i = i + 1
+                    k = k + 1
+                out.append(v & 255)
+                i = i + 1
+                continue
+            elif n != 13 and n != 10:
+                out.append(n)
+            i = i + 2
+            continue
+        if c == 40:
+            depth = depth + 1
+        elif c == 41:
+            depth = depth - 1
+            if depth == 0:
+                return i + 1
+        out.append(c)
+        i = i + 1
+    return i
+
+
+def _pdf_ops(d, out):
+    # the text operators of one content stream: the letters of its strings, a new line where a line begins
+    i = 0
+    n = len(d)
+    word = []
+    had = 0
+    inarr = 0
+    while i < n:
+        c = d[i]
+        if c == 40:
+            i = _pdf_string(d, i, out)
+            had = 1
+            continue
+        if c == 60 and i + 1 < n and d[i + 1] != 60:   # <hex string>
+            j = i + 1
+            hexd = []
+            while j < n and d[j] != 62:
+                hexd.append(d[j])
+                j = j + 1
+            k = 0
+            digits = []
+            for h in hexd:
+                if (h >= 48 and h <= 57) or (h >= 65 and h <= 70) or (h >= 97 and h <= 102):
+                    digits.append(h)
+            while k + 1 < len(digits):
+                hi = digits[k]
+                lo = digits[k + 1]
+                v = 0
+                for x in [hi, lo]:
+                    if x <= 57:
+                        v = v * 16 + x - 48
+                    elif x <= 70:
+                        v = v * 16 + x - 55
+                    else:
+                        v = v * 16 + x - 87
+                if v != 0:
+                    out.append(v)
+                k = k + 2
+            i = j + 1
+            had = 1
+            continue
+        if c == 91:
+            inarr = 1
+        elif c == 93:
+            inarr = 0
+        if inarr == 1 and c == 45 and i + 1 < n and d[i + 1] >= 48 and d[i + 1] <= 57:
+            v = 0
+            j = i + 1
+            while j < n and d[j] >= 48 and d[j] <= 57:
+                v = v * 10 + d[j] - 48
+                j = j + 1
+            if v >= 200:                            # in a TJ array a big step back between two strings: a space
+                out.append(32)
+            i = j
+            continue
+        if (c >= 65 and c <= 90) or (c >= 97 and c <= 122) or c == 39 or c == 34 or c == 42:
+            word.append(c)
+        else:
+            if len(word) > 0:
+                w = bytes_text(word)
+                if (w == "Td" or w == "TD" or w == "T*" or w == "ET" or w == "'" or w == chr(34)) and had == 1:
+                    out.append(10)
+                    had = 0
+                elif w == "TJ" or w == "Tj":
+                    pass
+                word = []
+        i = i + 1
+
+
+def pdf_text(data):
+    out = []
+    at = 0
+    while True:
+        s = _pk_find(data, "stream", at)
+        if s < 0:
+            break
+        if s >= 3 and data[s - 3] == 101 and data[s - 2] == 110 and data[s - 1] == 100:   # "endstream"
+            at = s + 6
+            continue
+        e = _pk_find(data, "endstream", s + 6)
+        if e < 0:
+            break
+        head_from = s - 400
+        if head_from < 0:
+            head_from = 0
+        head = bytes_text(data[head_from:s])
+        p = s + 6
+        if p < len(data) and data[p] == 13:
+            p = p + 1
+        if p < len(data) and data[p] == 10:
+            p = p + 1
+        body = data[p:e]
+        last = head.rfind("obj")
+        if last >= 0:
+            head = head[last:]
+        if head.find("/Image") >= 0 or head.find("/FontFile") >= 0 or head.find("/XRef") >= 0:
+            at = e + 9
+            continue
+        if head.find("/FlateDecode") >= 0:
+            try:
+                body = zlib_unpack(body)
+            except ValueError:
+                at = e + 9
+                continue
+        elif head.find("/Filter") >= 0:
+            at = e + 9
+            continue
+        before = len(out)
+        _pdf_ops(body, out)
+        if len(out) > before:
+            out.append(10)
+            out.append(10)
+        at = e + 9
+    return bytes_text(out)
+
+
+def _xml_text(x):
+    # the letters of an XML document, its marks taken out; a paragraph (</w:p>, </text:p>, <text:h>) a line
+    out = []
+    i = 0
+    n = len(x)
+    while i < n:
+        c = x[i]
+        if c == "<":
+            j = x.find(">", i)
+            if j < 0:
+                break
+            tag = x[i + 1:j]
+            if tag == "/w:p" or tag == "/text:p" or tag == "/text:h" or tag.startswith("w:br") or tag.startswith("text:line-break"):
+                out.append(chr(10))
+            elif tag.startswith("w:tab") or tag.startswith("text:tab"):
+                out.append(chr(9))
+            i = j + 1
+            continue
+        if c == "&":
+            j = x.find(";", i)
+            if j > 0 and j - i < 8:
+                ent = x[i + 1:j]
+                if ent == "amp":
+                    out.append("&")
+                elif ent == "lt":
+                    out.append("<")
+                elif ent == "gt":
+                    out.append(">")
+                elif ent == "quot":
+                    out.append(chr(34))
+                elif ent == "apos":
+                    out.append("'")
+                i = j + 1
+                continue
+        out.append(c)
+        i = i + 1
+    return "".join(out)
+
+
+def office_text(data):
+    for name in ["word/document.xml", "content.xml"]:
+        part = zip_read(data, name)
+        if part is not None:
+            return _xml_text(bytes_text(part))
+    raise ValueError("neither a .docx nor an .odt (no word/document.xml, no content.xml)")

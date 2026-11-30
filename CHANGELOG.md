@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.2.45** (30 November 2026)
+  - Zipper (T46): ZIP archives unpacked into objects, objects packed into archives. Reader (T53, T54): the text of PDF, Word, OpenDocument and plain documents. Samples in the drawer `example`. save_object keeps every byte.
 - **v3.2.44** (30 November 2026)
   - Seven more programs can be pulled by a corner and made whole by a double click: Dock, Socials, Reach, Basetry, Pages, Codex, Airxonix (T05, T106).
 - **v3.2.43** (30 November 2026)

@@ -1,0 +1,303 @@
+# Reader.asmo - Reader: the text of the documents of the cabinet (NinuxOS v3.2.45; T53 PDF, T54 the formats in use).
+#
+# At the left the objects there is something to read in: PDF, .docx (Word), .odt (OpenDocument), and plain texts -
+# .txt, .md, .csv, .json (shown laid out), .xml; a text written in Npad too. At the right the chosen one's text,
+# wrapped to the window. A file comes in from another disk or a stick by `files get NAME` (the shell), or out of
+# an archive by Zipper.
+#   Up / Down choose a document (at the left) - Tab to the text, where Up / Down, PgUp / PgDn, Home / End scroll
+#   ESC closes
+# The PDF's text: pyton/packed.py pdf_text - for PDFs whose fonts keep letters as letters (most made from text);
+# a scanned page has no text to read, only a picture.
+
+from packed import pdf_text, office_text, bytes_text
+from formats import json_read, json_write
+from look import look_load, look_changed, look_colour, look_element, look_size, look_slider, look_frame, look_fit, look_c, look_renew
+META = {"type": "icon", "label": "Reader", "kind": "app", "task": "T53", "about": "Reader: the text of PDF, Word, OpenDocument and plain text documents."}
+
+LK = []
+
+
+def _c(role):
+    return look_c(LK, role)
+
+
+def _look_new():
+    return look_renew(LK)
+
+
+WX = 0
+WY = 0
+WW = 900
+WH = 600
+LEFT = 230              # the list's width
+DOCS = []               # the numbers of the objects
+LINES = []              # the text of the one open, wrapped
+sel = 0
+dtop = 0
+ltop = 0
+side = 0                # 0 the list, 1 the text
+shown = -1
+status = ""
+KINDS = ["pdf", "docx", "odt", "txt", "text", "md", "csv", "json", "xml"]
+
+
+def draw(x, y):
+    fill_round(x + 24, y + 8, 48, 48, 0x1C1A32, 10)
+    fill_round(x + 32, y + 12, 32, 40, 0xF4F1EA, 3)
+    i = 0
+    while i < 5:
+        fill(x + 37, y + 20 + i * 6, 22 - (i % 2) * 6, 2, 0x4A4F63)
+        i = i + 1
+    fill(x + 32, y + 12, 32, 5, 0xFF4D6D)
+    text(x + 25, y + 59, "Reader", 0x000000)
+    text(x + 24, y + 58, "Reader", 0xFFFFFF)
+
+
+def _bytes(name):
+    n = data_len(name)
+    at = data_take(name)
+    out = []
+    if at == 0:
+        return out
+    i = 0
+    while i < n:
+        out.append(peek(at + i))
+        i = i + 1
+    return out
+
+
+def _collect():
+    while len(DOCS) > 0:
+        DOCS.pop()
+    n = ob_count()
+    i = 0
+    while i < n:
+        nm = ob_meta(i, "name")
+        if ob_meta(i, "type") in KINDS and len(nm) > 0 and nm != "diskmap":   # (the system's own texts are not documents)
+            DOCS.append(i)
+        i = i + 1
+
+
+def _rows():
+    return (WH - 66 - 48) // 18
+
+
+def _cols():
+    return (WW - LEFT - 48) // 8
+
+
+def _wrap(t):
+    while len(LINES) > 0:
+        LINES.pop()
+    w = _cols()
+    for raw in t.split(chr(10)):
+        ln = raw.replace(chr(13), "").replace(chr(9), "    ")
+        while len(ln) > w:
+            k = w
+            while k > w // 2 and ln[k - 1] != " ":
+                k = k - 1
+            if k <= w // 2:
+                k = w
+            LINES.append(ln[:k])
+            ln = ln[k:]
+        LINES.append(ln)
+
+
+def _text_of(i):
+    name = ob_meta(i, "name")
+    t = ob_meta(i, "type")
+    data = _bytes(name)
+    if t == "pdf":
+        s = pdf_text(data)
+        if len(s.strip()) == 0:
+            return "(This PDF has no text that can be read - perhaps its pages are pictures, or its fonts keep the letters in a way of their own.)"
+        return s
+    if t == "docx" or t == "odt":
+        return office_text(data)
+    s = bytes_text(data)
+    if t == "json":
+        try:
+            return json_write(json_read(s), 2)
+        except ValueError:
+            return s
+    return s
+
+
+def _open_doc():
+    global shown, ltop, status
+    if len(DOCS) == 0:
+        return
+    i = DOCS[sel]
+    status = "reading " + ob_meta(i, "name") + " ..."
+    _status()
+    try:
+        _wrap(_text_of(i))
+        status = ob_meta(i, "name") + " (" + ob_meta(i, "type") + "): " + str(len(LINES)) + " lines"
+    except ValueError as e:
+        _wrap("")
+        status = ob_meta(i, "name") + ": " + str(e)
+    shown = sel
+    ltop = 0
+
+
+def _list():
+    r = 0
+    rows = _rows()
+    while r < rows:
+        y = WY + 66 + r * 18
+        j = dtop + r
+        bg = _c("panel")
+        if j == sel:
+            bg = _c("panel_hi")
+        fill(WX + 12, y, LEFT - 8, 18, bg)
+        if j < len(DOCS):
+            i = DOCS[j]
+            n = ob_meta(i, "name")
+            text(WX + 18, y + 1, n[:18], _c("text"))
+            text(WX + LEFT - 50, y + 1, ob_meta(i, "type"), _c("on"))
+        r = r + 1
+
+
+def _page():
+    x = WX + LEFT + 12
+    fill(x, WY + 66, WW - LEFT - 24, _rows() * 18, _c("panel"))
+    if side == 1:
+        fill(x, WY + 66, 3, _rows() * 18, _c("accent"))
+    if len(DOCS) == 0:
+        text(x + 12, WY + 72, "No documents in the cabinet yet: `files get NAME.pdf` brings one from a disk or a stick,", _c("text_dim"))
+        text(x + 12, WY + 90, "Zipper unpacks them from an archive.", _c("text_dim"))
+        return
+    r = 0
+    while r < _rows() and ltop + r < len(LINES):
+        text(x + 12, WY + 68 + r * 18, LINES[ltop + r], _c("text"))
+        r = r + 1
+
+
+def _head():
+    fill(WX + 12, WY + 38, WW - 24, 22, _c("ground"))
+    text(WX + 20, WY + 42, "Documents: " + str(len(DOCS)), _c("on"))
+    if len(LINES) > 0:
+        last = ltop + _rows()
+        if last > len(LINES):
+            last = len(LINES)
+        text(WX + LEFT + 20, WY + 42, "lines " + str(ltop + 1) + " - " + str(last) + " of " + str(len(LINES)), _c("text_dim"))
+
+
+def _status():
+    fill(WX + 12, WY + WH - 44, WW - 24, 36, _c("ground"))
+    text(WX + 20, WY + WH - 42, status[:(WW - 40) // 8], _c("text"))
+    text(WX + 20, WY + WH - 24, "Up / Down choose   Tab: the text (Up / Down, PgUp / PgDn, Home / End)   ESC: close", _c("text_dim"))
+
+
+def _all():
+    _head()
+    _list()
+    _page()
+    _status()
+
+
+def _scroll(to):
+    global ltop
+    most = len(LINES) - _rows()
+    if most < 0:
+        most = 0
+    if to > most:
+        to = most
+    if to < 0:
+        to = 0
+    ltop = to
+    _head()
+    _page()
+
+
+def _choose(j):
+    global sel, dtop
+    if len(DOCS) == 0:
+        return
+    if j < 0:
+        j = 0
+    if j >= len(DOCS):
+        j = len(DOCS) - 1
+    sel = j
+    if sel < dtop:
+        dtop = sel
+    if sel >= dtop + _rows():
+        dtop = sel - _rows() + 1
+    _open_doc()
+    _all()
+
+
+def _resized():
+    global WW, WH
+    WW = max(window_w(), 900)
+    WH = max(window_h(), 600)
+    window(WX, WY, WW, WH, "Reader")
+    fill(WX + 4, WY + 34, WW - 8, WH - 38, _c("ground"))
+    if shown >= 0:
+        _open_doc()
+    _all()
+
+
+def open(sw, sh):
+    global WX, WY, side, status
+    WX = (sw - WW) // 2
+    WY = (sh - 34 - WH) // 2
+    if WY < 0:
+        WY = 0
+    window(WX, WY, WW, WH, "Reader")
+    asked = window_w()
+    fill(WX + 4, WY + 34, WW - 8, WH - 38, _c("ground"))
+    _collect()
+    if len(DOCS) > 0:
+        _open_doc()
+    else:
+        status = "No documents yet."
+    _all()
+    prev = 0
+    while True:
+        e = poll()
+        if _look_new() == 1:
+            fill(WX + 4, WY + 34, WW - 8, WH - 38, _c("ground"))
+            _all()
+        if e == 3:
+            _resized()
+        if e == 1:
+            k = key()
+            if k == 27:
+                break
+            if k == 9:
+                side = 1 - side
+                _page()
+            elif side == 0 and k == 0x80:
+                _choose(sel - 1)
+            elif side == 0 and k == 0x81:
+                _choose(sel + 1)
+            elif side == 1 and k == 0x80:
+                _scroll(ltop - 1)
+            elif side == 1 and k == 0x81:
+                _scroll(ltop + 1)
+            elif k == 0x87:
+                _scroll(ltop - _rows() + 1)
+            elif k == 0x88:
+                _scroll(ltop + _rows() - 1)
+            elif k == 0x84:
+                _scroll(0)
+            elif k == 0x85:
+                _scroll(len(LINES))
+        elif e == 2:
+            mx = mouse_x()
+            my = mouse_y()
+            cursor_show(mx, my)
+            b = mouse_buttons()
+            if b == 1 and prev == 0:
+                if mx >= WX + WW - 26 and mx < WX + WW - 8 and my >= WY + 6 and my < WY + 24:
+                    break
+                if mx < WX + LEFT and my >= WY + 66 and my < WY + 66 + _rows() * 18:
+                    side = 0
+                    _choose(dtop + (my - WY - 66) // 18)
+                elif mx >= WX + LEFT:
+                    side = 1
+                    _page()
+            prev = b
+    cursor_hide()
+    return 0

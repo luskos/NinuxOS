@@ -1263,6 +1263,22 @@ def main():
         said, line = add_object(img, tables, thing, 'doom_e1m1')
         changed.append('Doom: ' + said)
         added.append(line)
+    samples = os.path.join(ROOT, 'assets', 'samples')        # v3.2.45: every file there, an object in the drawer example
+    if os.path.isdir(samples) and os.listdir(samples):       # (not `samples`: that one stays empty - new drawers are made from it)
+        drawer = project_drawer(img, tables, b'example')
+        for fn in sorted(os.listdir(samples)):
+            stem, ext = os.path.splitext(fn)
+            name = ''.join(ch for ch in stem.lower() if ch.isalnum() or ch == '_')[:15]
+            kind = ext[1:].lower() or 'data'
+            taken = set(n for t in tables for e, n, lba, sec, ident in t.entries(img))
+            if name in taken:                   # (`archive` is a drawer, `readme` a program: the sample takes its kind too)
+                name = (name + '_' + kind)[:15]
+            data = open(os.path.join(samples, fn), 'rb').read()
+            thing = make_object(data, ['type:' + kind, 'name:' + name, 'file:' + fn,
+                                       'data:%s, %d bytes (a sample of assets/samples)' % (kind, len(data)), 'desktop:no', 'made:build_disk.py'])
+            said, line = add_object(img, tables, thing, name, drawer)
+            changed.append('a sample: ' + said)
+            added.append(line)
     places(img, tables, changed)                # v3.1.00: room at the top of the cabinet
     later = []                                  # v3.0.99: the cabinet has 63 places; what is no program of the desk
     planned = os.path.join(ROOT, 'apps', 'planned.txt')         # v3.1.47: programs that are only planned - a drawer of their own
