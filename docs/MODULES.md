@@ -91,7 +91,8 @@ that needs the facets on the other side tested too.
 2. ~~**A1**: the API written down whole (`docs/API.md`)~~ Written, with `apps/Apitest.asmo`; to be run by the owner.
 3. **P4 clean-up**: the stale doubles out of the repo, compiled outputs out of git (the build makes them again).
 4. Then the owner's choice of direction:
-   - **K1 made movable** (chosen 30 November 2026; v3.2.38 step 1 of 3, see TODO.md): the kernel has 8 bytes left on
-     the disk and 12.8 KB in memory; room comes from suits above 1 MB, each its own signed object. This is the road to "any bare metal": with the kernel behind a
+   - **K1 made movable** (chosen 30 November 2026; v3.2.38 step 1 of 3, see TODO.md): the kernel had 8 bytes left on
+     the disk and 12.8 KB in memory. Done by v3.2.42: the extension runs at 1 MB (room 1 MB), packed on the disk -
+     87 KB free in the kernel's sectors. Next: new kernel work as suits. This is the road to "any bare metal": with the kernel behind a
      written API, a kernel for another CPU only has to give the same slots.
    - **M1 the phone**: try the dual boot (written, not tried), then the microSD loader.

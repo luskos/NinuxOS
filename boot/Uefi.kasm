@@ -194,6 +194,8 @@ disk_found:
         jnc ext_look
         cmp dword [rsi+rax],0x5845584e  ; "NXEX"T1
         jz ext_have
+        cmp dword [rsi+rax],0x4150584e  ; "NXPA"K1: v3.2.42 - packed on the disk; the kernel unpacks it itself (ext_up)
+        jz ext_have
 ext_look:                               ; not where that number says: looked for by its mark
         xor ecx,ecx
 ext_look_at:

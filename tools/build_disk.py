@@ -202,6 +202,87 @@ def verify(pub, message, signature):
     return _encode(_add(_mul(s, BASE), _mul(k, minus_a))) == signature[:32]
 
 
+# ---- v3.2.42 (K1 step 2c): the extension packed on the disk ------------------------------------------------------
+# The kernel's extension goes onto the disk packed, the way LZ4 packs a block (a token: how many letters as they are,
+# how long a copy of what came before; the letters; where the copy is from, two bytes back; and so on). The loader
+# carries it to 0x50000 as it is; ext_up (the end of the core) unpacks it to EXT_BASE. Its head: 'NXPAK1' 0 0, the
+# length of all of it with the head, the length unpacked - then the packed bytes. Plain Python: nothing to install.
+PACK_MARK = b'NXPAK1\0\0'
+
+
+def nx_pack(data):
+    n = len(data)
+    out = bytearray()
+    table = {}
+    lit = 0                                     # where the letters not yet written begin
+    i = 0
+
+    def length(v):
+        while v >= 255:
+            out.append(255)
+            v -= 255
+        out.append(v)
+
+    while i + 4 <= n:
+        key = data[i:i + 4]
+        j = table.get(key)
+        table[key] = i
+        if j is None or i - j > 0xFFFF:
+            i += 1
+            continue
+        m = 4
+        while i + m < n and data[j + m] == data[i + m]:
+            m += 1
+        nl = i - lit
+        out.append((min(nl, 15) << 4) | min(m - 4, 15))
+        if nl >= 15:
+            length(nl - 15)
+        out += data[lit:i]
+        out += struct.pack('<H', i - j)
+        if m - 4 >= 15:
+            length(m - 4 - 15)
+        for k in range(i + 1, min(i + m, n - 3)):
+            table[data[k:k + 4]] = k
+        i += m
+        lit = i
+    nl = n - lit                                # the last letters, as they are; nothing after them
+    out.append(min(nl, 15) << 4)
+    if nl >= 15:
+        length(nl - 15)
+    out += data[lit:]
+    return PACK_MARK + struct.pack('<QQ', 24 + len(out), n) + bytes(out)
+
+
+def nx_unpack(blob):
+    """what ext_up does, in Python: the build proves with it that the packed extension comes back whole"""
+    assert blob[:8] == PACK_MARK
+    total, n = struct.unpack_from('<QQ', blob, 8)
+    src, out = 24, bytearray()
+    while True:
+        t = blob[src]; src += 1
+        nl = t >> 4
+        if nl == 15:
+            while True:
+                b = blob[src]; src += 1; nl += b
+                if b != 255:
+                    break
+        out += blob[src:src + nl]; src += nl
+        if len(out) >= n:
+            break
+        off = blob[src] | blob[src + 1] << 8; src += 2
+        m = t & 15
+        if m == 15:
+            while True:
+                b = blob[src]; src += 1; m += b
+                if b != 255:
+                    break
+        m += 4
+        for _ in range(m):
+            out.append(out[-off])
+    assert src == total, (src, total)
+    return bytes(out)
+
+
 def kernel_and_symbols(nasm, define, changed):
     """assemble kernel/Kernel.kasm; then make kernel/Kernel.sym.inc say where everything is NOW.
     The suits are linked against the kernel by that file (every name an address as a number),
@@ -1238,12 +1319,25 @@ def main():
         seed = build_key()
         kernel = kernel[:key_at] + public_key(seed) + kernel[key_at + 32:]
     ext_size = struct.unpack_from('<Q', kernel, ext_at + 8)[0]
-    if 0x50000 + ext_size > 0x80000:            # v3.2.40: the extension runs at 1 MB, but comes in through 0x50000, under the 64-bit stack at 0x80000
+    if a.plain_kernel and 0x50000 + ext_size > 0x80000:   # (packed, it is measured below)
         sys.exit('build: the extension of the kernel is %d bytes - it would run into the suits at 0x80000' % ext_size)
     new_hash = hashlib.sha256(kernel[ext_at:ext_at + ext_size]).digest()
     if new_hash != old_hash:
         kernel = kernel[:hash_at] + new_hash + kernel[hash_at + 32:]
-    img[SECTOR:SECTOR + len(kernel)] = kernel
+    if not a.plain_kernel:                      # v3.2.42 (K1 step 2c): the extension goes onto the disk packed
+        plain = kernel[ext_at:ext_at + ext_size]
+        packed = nx_pack(plain)
+        if nx_unpack(packed) != plain:
+            sys.exit('build: the packed extension does not come back whole - not built')
+        if 0x50000 + len(packed) > 0x7F000:     # it comes in through 0x50000, under the 64-bit stack at 0x80000
+            sys.exit('build: the packed extension is %d bytes - it would reach the stack at 0x80000' % len(packed))
+        if ext_size > 0x100000:                 # EXT_ROOM: the extension runs at 1 MB, the objects begin at 2 MB
+            sys.exit('build: the extension is %d bytes - more than its room of 1 MB' % ext_size)
+        kernel = kernel[:ext_at] + packed + kernel[ext_at + ext_size:]
+        changed.append('the extension packed: %d bytes on the disk for %d (%d%%)' % (len(packed), ext_size, 100 * len(packed) // ext_size))
+    if len(kernel) > KERNEL_ROOM:
+        sys.exit('build: the kernel is %d bytes - more than its %d sectors' % (len(kernel), KERNEL_SECTORS))
+    img[SECTOR:SECTOR + KERNEL_ROOM] = kernel + bytes(KERNEL_ROOM - len(kernel))
     uefi = not a.plain_kernel and not a.old_boot
     mapped = None
     if changed and not a.no_seal:

@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.2.41 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.2.42 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1146,6 +1146,17 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.2.42** **K1 step 2c: the extension packed on the disk (30 November 2026; the owner: "go pack").** tools/build_disk.py packs the
+extension as LZ4 packs a block (`nx_pack`, plain Python) after it is hashed, and proves with `nx_unpack` that it comes back
+whole before it writes the image; its head is 'NXPAK1', the length on the disk, the length unpacked. The loader and the UEFI
+start carry it to 0x50000 as before (the UEFI start takes the mark NXPA as well as NXEX); `ext_up` (the core's end, its own
+page, no stack) unpacks it to 1 MB. An extension not packed (PLAIN_KERNEL) is copied as before. *Measured*: the extension
+183 784 bytes -> 104 861 on the disk (57%); **the kernel 158 765 bytes: 86 995 bytes free in its 480 sectors** (8 at the
+start of the day). *Seen in QEMU*: the BIOS start (11.2 s to the desk) and **the UEFI start** (OVMF, 17 s) both whole,
+"SHA-256 ok"; the shell, `version`, `chips`, `play`, Apitest 26 ok / 0 FAIL. (The UEFI start had not been tried for v3.2.40 -
+41; in QEMU v3.2.41 starts by UEFI too.) *To try (the owner)*: the start as before; the UEFI start if it is used.
+*Next*: the room spent - new kernel work as suits; then the texts of the kernel into an object (2d) and more sectors (2e)
+when they are needed.
 - [ ] **v3.2.41** **K1 step 2b mended: v3.2.40 did not start; v3.2.41 does, tried in QEMU (30 November 2026) - and seen working whole on the Y520 by the owner.** The owner saw v3.2.40 on the Y520
 draw blinking rectangles and letters at once, and allowed QEMU here to find it (DIRECTIVE: an exception for this piece of work).
 *Fault 1*: the 16-bit loader finds the extension as a segment (`d_085dc` / 16) - the 26 bytes of `ext_up` put it at 0x14C5A,
@@ -3582,7 +3593,7 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.41):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.42):
       106. *apitest (v3.2.35)*: open Apitest from the desk (or type `apitest` in the shell). Each line says a function, what it
 gave and ok / FAIL; the last line counts them. Photograph the window, or send the serial log's `apitest:` lines (QEMU).
 Every FAIL is a place of docs/API.md that does not do what it says.

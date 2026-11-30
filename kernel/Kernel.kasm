@@ -15461,9 +15461,54 @@ d_16fdd:
 ext_up:
         mov esi,0x50000
         mov edi,EXT_BASE
-        mov ecx,[rsi+0x8]               ; the extension's length, from its head (NXEXT1)
         cld
+        cmp dword [rsi],0x4150584e      ; 'NXPA': v3.2.42 (K1 step 2c) - the build packs it (tools/build_disk.py, nx_pack)
+        je short ext_up_packed
+        mov ecx,[rsi+0x8]               ; as it is: the extension's length, from its head (NXEXT1)
         rep movsb
+        jmp short ext_up_done
+ext_up_packed:                          ; 'NXPAK1' 0 0, the length of it all, the length unpacked, then: a token (letters
+        mov r8d,[rsi+0x10]              ; as they are << 4 | the copy's length - 4), more of both lengths by 255s, the
+        add r8,rdi                      ; letters, the copy's place (2 bytes back) - until the length unpacked is there
+        add rsi,24
+ext_up_token:
+        movzx eax,byte [rsi]
+        inc rsi
+        mov ecx,eax
+        shr ecx,4
+        cmp ecx,15
+        jne short ext_up_letters
+ext_up_more_letters:
+        movzx edx,byte [rsi]
+        inc rsi
+        add ecx,edx
+        cmp edx,255
+        je short ext_up_more_letters
+ext_up_letters:
+        rep movsb
+        cmp rdi,r8
+        jae short ext_up_done
+        movzx edx,word [rsi]
+        add rsi,2
+        and eax,15
+        mov ecx,eax
+        cmp ecx,15
+        jne short ext_up_copy
+ext_up_more_copy:
+        movzx ebx,byte [rsi]
+        inc rsi
+        add ecx,ebx
+        cmp ebx,255
+        je short ext_up_more_copy
+ext_up_copy:
+        add ecx,4
+        mov r9,rsi
+        mov rsi,rdi
+        sub rsi,rdx
+        rep movsb                       ; byte after byte: a copy may overlap what it makes (as the Python unpacker)
+        mov rsi,r9
+        jmp short ext_up_token
+ext_up_done:
         mov edi,0x41000                 ; what the jump stood for
         jmp near ext_up_back
 
