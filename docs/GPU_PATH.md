@@ -20,7 +20,8 @@ on RTX 20/30/40 under NVIDIA's own driver; it drives nothing, and the Y520's GTX
    *The Y520's answer (v3.2.47)*: VT-x ON, EPT with 2 MB / 1 GB pages, VPID, unrestricted guest; IOMMU yes (unit 1
    guards the Intel graphics 0.2.0, unit 2 everything else; RMRR 0x8AD72000-0x8AD91FFF and 0x8D800000-0x8FFFFFFF);
    Intel HD 630 at 0.2.0 - the NVIDIA card not on the bus. v3.2.48 looks for it (DEVEN, bus 0, the ACPI port).
-2. **VMX on, one empty guest.** VMXON, a VMCS, EPT over a block of memory; a guest of a few instructions that
+   *With the BIOS on 'discrete'*: GTX 1050 Ti (10DE:1C8C) at PCI 1.0.0, 3D only; `guest` says YES.
+2. **VMX on, one empty guest.** (v3.2.49: `guest test`, kernel/Guest.kasm, the guest tools/guest/hello16.asm) VMXON, a VMCS, EPT over a block of memory; a guest of a few instructions that
    writes to a port and stops (a VM exit seen and answered). Tested in Bochs (built with VMX and EPT) - QEMU here
    has no KVM and cannot emulate VT-x - then on the Y520.
 3. **Linux starts as the guest.** A bzImage loaded straight (its boot protocol, no BIOS in the guest), a serial

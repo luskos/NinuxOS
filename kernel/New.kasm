@@ -5076,6 +5076,12 @@ usbc_command:                           ; v3.0.72: what could join this machine 
         lea r12,[rel usbc_word]
         jmp near acpi_command
 guest_command:                          ; v3.2.47: `guest` - can this machine lend its GPU to a guest (the object acpi is asked "guest")
+        cmp byte [r12],'t'              ; v3.2.49: `guest test` - VT-x on and one small guest run (kernel/Guest.kasm)
+        jnz guest_ask
+        add rsp,0x8
+        call guest_test
+        jmp near L_0b044
+guest_ask:
         lea r12,[rel guest_word]
         jmp near acpi_command
 wifi_command:                           ; v3.0.66: which Wi-Fi card (the object acpi is asked "wifi")
@@ -6356,4 +6362,4 @@ fm_other:
         db 0                            ; 1: the disk started another system before
         db 0
 [bits 64]
-
+%include "Guest.kasm"                   ; v3.2.49: the GPU path, step 2 - VT-x and the first guest

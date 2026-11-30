@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.2.48 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.2.49 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1146,6 +1146,12 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.2.49** **The GPU path, step 2: VT-x on, the first guest (30 November 2026).** The Y520 with the BIOS on 'discrete':
+GTX 1050 Ti (10DE:1C8C) at PCI 1.0.0, 3D only, the Intel HD 630 drawing the screen - `guest` says YES. `guest test`
+(kernel/Guest.kasm): IA32_FEATURE_CONTROL, CR0 / CR4 as VMX wants them, VMXON, a VMCS (the host as it is; a real-mode
+guest, unrestricted, 8 KB of memory by EPT), VMLAUNCH; the guest (tools/guest/hello16.asm) writes a line to port 0xE9 -
+each OUT an exit the host prints - asks CPUID 0x4E494E58 and the host answers "NinuxOS host", stops with HLT; VMXOFF.
+Each step says what failed (VMX's error number, the exit's reason). Seen in QEMU (no VT-x: said so); Bochs too slow to wait for.
 - [ ] **v3.2.48** **The GPU path, step 1b: where is the NVIDIA card (30 November 2026).** The Y520 answered v3.2.47: i5-7300HQ,
 VT-x on, EPT (4-level, write-back, 2 MB and 1 GB pages), VPID, unrestricted guest; IOMMU with two units (one for the
 Intel graphics, one for every other device), two memory ranges kept back; Intel HD 630 at 0.2.0 - but no NVIDIA card on
@@ -3641,7 +3647,7 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.48):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.49):
       106. *apitest (v3.2.35)*: open Apitest from the desk (or type `apitest` in the shell). Each line says a function, what it
 gave and ok / FAIL; the last line counts them. Photograph the window, or send the serial log's `apitest:` lines (QEMU).
 Every FAIL is a place of docs/API.md that does not do what it says.

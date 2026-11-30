@@ -1,0 +1,664 @@
+; Guest.kasm - the GPU path, step 2 (v3.2.49): VT-x turned on, one small guest run and answered.
+;
+; `guest test` (kernel/New.kasm, guest_command) comes here. On this core alone, with interrupts held:
+;   1. VT-x on: IA32_FEATURE_CONTROL (locked by the BIOS, or locked here), CR0 / CR4 as VMX wants them, VMXON
+;   2. a VMCS: the host as it is now (its selectors, tables, CR3, a stack of its own), and a guest in REAL MODE
+;      (unrestricted guest), its memory two pages mapped by EPT: guest page 0 (its stack), page 1 (its code)
+;   3. VMLAUNCH. The guest writes a line to port 0xE9 (each OUT is an exit: the host prints the letter), asks
+;      CPUID 0x4E494E58 (an exit: the host answers "NinuxOS host" itself), prints the answer, stops with HLT.
+;   4. VMXOFF, CR4 as it was: the shell goes on.
+; Every step says what went wrong if it did: the step, VMX's own error number, or the exit's reason.
+; The memory: the top 64 KB of the extension's room (0x1F0000; the room 1 - 2 MB is the kernel's, closed to programs).
+; The VMX instructions are written as bytes (the assembler of NinuxOS does not know them).
+
+VMX_AREA equ 0x1F0000
+VMX_ON   equ VMX_AREA                   ; the VMXON region
+VMX_CS   equ VMX_AREA + 0x1000          ; the VMCS
+VMX_PML4 equ VMX_AREA + 0x2000          ; EPT
+VMX_PDPT equ VMX_AREA + 0x3000
+VMX_PD   equ VMX_AREA + 0x4000
+VMX_PT   equ VMX_AREA + 0x5000
+VMX_G0   equ VMX_AREA + 0x6000          ; guest-physical 0x0000
+VMX_G1   equ VMX_AREA + 0x7000          ; guest-physical 0x1000: the code
+VMX_STK  equ VMX_AREA + 0xA000          ; the host's stack at an exit (grows down from here)
+VMX_TAB  equ VMX_AREA + 0xA000          ; sgdt / sidt land here
+
+guest_test:
+        push rbx
+        push rbp
+        push r12
+        push r13
+        push r14
+        push r15
+        pushfq
+        cli
+        mov [rel vmx_rsp],rsp
+        mov qword [rel vmx_exits],0
+        mov qword [rel vmx_vmxon],0
+        lea rdi,[rel vmx_t_begin]
+        call api_print
+        ; --- 1. can it, and VT-x on --------------------------------------------------------------
+        mov eax,0x1
+        cpuid
+        bt ecx,5
+        jnc near vmx_no_vmx
+        mov ecx,0x3a
+        rdmsr
+        test eax,1
+        jnz vmx_fc_locked
+        or eax,0x5                      ; not locked yet: VMX outside SMX allowed, and locked
+        wrmsr
+        jmp vmx_fc_ok
+vmx_fc_locked:
+        test eax,4
+        jz near vmx_bios_off
+vmx_fc_ok:
+        mov rdi,VMX_AREA                ; the pages emptied
+        mov ecx,0xB000
+        xor eax,eax
+        rep stosb
+        mov ecx,0x480                   ; the VMCS revision, into both regions
+        rdmsr
+        and eax,0x7fffffff
+        mov [abs VMX_ON],eax
+        mov [abs VMX_CS],eax
+        mov rax,cr4
+        mov [rel vmx_cr4_was],rax
+        mov rax,cr0                     ; CR0 = (CR0 | fixed0) & fixed1
+        mov rbx,rax
+        mov ecx,0x486
+        rdmsr
+        shl rdx,32
+        or rax,rdx
+        or rbx,rax
+        mov ecx,0x487
+        rdmsr
+        shl rdx,32
+        or rax,rdx
+        and rbx,rax
+        mov cr0,rbx
+        mov rax,cr4                     ; CR4 = (CR4 | VMXE | fixed0) & fixed1
+        mov rbx,rax
+        or rbx,0x2000
+        mov ecx,0x488
+        rdmsr
+        shl rdx,32
+        or rax,rdx
+        or rbx,rax
+        mov ecx,0x489
+        rdmsr
+        shl rdx,32
+        or rax,rdx
+        and rbx,rax
+        mov cr4,rbx
+        mov qword [rel vmx_page],VMX_ON
+        lea rax,[rel vmx_page]
+        db 0xF3, 0x0F, 0xC7, 0x30       ; vmxon [rax]
+        jbe near vmx_on_failed
+        mov qword [rel vmx_vmxon],1
+        lea rdi,[rel vmx_t_on]
+        call api_print
+        mov qword [rel vmx_page],VMX_CS
+        lea rax,[rel vmx_page]
+        db 0x66, 0x0F, 0xC7, 0x30       ; vmclear [rax]
+        jbe near vmx_cs_failed
+        lea rax,[rel vmx_page]
+        db 0x0F, 0xC7, 0x30             ; vmptrld [rax]
+        jbe near vmx_cs_failed
+        ; --- 2. EPT: guest-physical 0 and 0x1000 -> the two guest pages (write-back, read / write / run)
+        mov rax,VMX_PDPT + 7
+        mov [abs VMX_PML4],rax
+        mov rax,VMX_PD + 7
+        mov [abs VMX_PDPT],rax
+        mov rax,VMX_PT + 7
+        mov [abs VMX_PD],rax
+        mov rax,VMX_G0 + 0x37
+        mov [abs VMX_PT],rax
+        mov rax,VMX_G1 + 0x37
+        mov [abs VMX_PT + 8],rax
+        lea rsi,[rel vmx_guest_code]    ; the guest's code into its page 1
+        mov rdi,VMX_G1
+        mov ecx,vmx_guest_end - vmx_guest_code
+        rep movsb
+        ; --- the controls, each as its MSR allows -----------------------------------------------------
+        mov ecx,0x481                   ; pin-based: nothing of our own
+        xor ebx,ebx
+        call vmx_ctl
+        mov edx,0x4000
+        call vmx_w
+        mov ecx,0x482                   ; processor-based: HLT exits (7), every I/O exits (24), second controls (31)
+        mov ebx,0x81000080
+        call vmx_ctl
+        mov edx,0x4002
+        call vmx_w
+        mov ecx,0x48b                   ; second: EPT (1), unrestricted guest (7)
+        mov ebx,0x82
+        call vmx_ctl
+        mov r8d,eax
+        and r8d,0x82
+        cmp r8d,0x82
+        jnz near vmx_no_ept
+        mov edx,0x401E
+        call vmx_w
+        mov ecx,0x483                   ; exit: the host is 64-bit (9)
+        mov ebx,0x200
+        call vmx_ctl
+        mov edx,0x400C
+        call vmx_w
+        mov ecx,0x484                   ; entry: the guest is not 64-bit
+        xor ebx,ebx
+        call vmx_ctl
+        mov edx,0x4012
+        call vmx_w
+        mov rax,VMX_PML4 + 0x1E         ; EPT pointer: write-back, a walk of 4
+        mov edx,0x201A
+        call vmx_w
+        mov rax,-1                      ; no VMCS link
+        mov edx,0x2800
+        call vmx_w
+        xor eax,eax                     ; exception bitmap, CR3 targets, MSR counts, entry event: none
+        mov edx,0x4004
+        call vmx_w
+        mov edx,0x400A
+        call vmx_w
+        mov edx,0x400E
+        call vmx_w
+        mov edx,0x4010
+        call vmx_w
+        mov edx,0x4014
+        call vmx_w
+        mov edx,0x4016
+        call vmx_w
+        mov edx,0x6000                  ; CR0 / CR4 masks and shadows: the guest owns them
+        call vmx_w
+        mov edx,0x6002
+        call vmx_w
+        mov edx,0x6004
+        call vmx_w
+        mov edx,0x6006
+        call vmx_w
+        ; --- the host, as it is now --------------------------------------------------------------------
+        mov rax,cr0
+        mov edx,0x6C00
+        call vmx_w
+        mov rax,cr3
+        mov edx,0x6C02
+        call vmx_w
+        mov rax,cr4
+        mov edx,0x6C04
+        call vmx_w
+        db 0x8C, 0xC8                   ; mov ax,cs
+        movzx eax,ax
+        and eax,0xf8
+        mov edx,0x0C02
+        call vmx_w
+        db 0x8C, 0xD0                   ; mov ax,ss
+        movzx eax,ax
+        and eax,0xf8
+        mov edx,0x0C04
+        call vmx_w
+        db 0x8C, 0xD8                   ; mov ax,ds
+        movzx eax,ax
+        and eax,0xf8
+        mov edx,0x0C06
+        call vmx_w
+        db 0x8C, 0xC0                   ; mov ax,es
+        movzx eax,ax
+        and eax,0xf8
+        mov edx,0x0C00
+        call vmx_w
+        db 0x8C, 0xE0                   ; mov ax,fs
+        movzx eax,ax
+        and eax,0xf8
+        mov edx,0x0C08
+        call vmx_w
+        db 0x8C, 0xE8                   ; mov ax,gs
+        movzx eax,ax
+        and eax,0xf8
+        mov edx,0x0C0A
+        call vmx_w
+        db 0x0F, 0x00, 0xC8             ; str ax
+        movzx eax,ax
+        and eax,0xf8
+        mov [rel vmx_tr],rax
+        mov edx,0x0C0C
+        call vmx_w
+        mov rax,VMX_TAB
+        db 0x0F, 0x01, 0x00             ; sgdt [rax]
+        mov rax,VMX_TAB + 16
+        db 0x0F, 0x01, 0x08             ; sidt [rax]
+        mov rax,[abs VMX_TAB + 2]
+        mov rbx,rax                     ; (the GDT, for the TSS's base below)
+        mov edx,0x6C0C
+        call vmx_w
+        mov rax,[abs VMX_TAB + 18]
+        mov edx,0x6C0E
+        call vmx_w
+        mov rsi,[rel vmx_tr]            ; the TSS's base, from its descriptor in the GDT
+        add rsi,rbx
+        movzx eax,word [rsi + 2]
+        movzx ecx,byte [rsi + 4]
+        shl ecx,16
+        or eax,ecx
+        movzx ecx,byte [rsi + 7]
+        shl ecx,24
+        or eax,ecx
+        mov ecx,[rsi + 8]
+        shl rcx,32
+        or rax,rcx
+        mov edx,0x6C0A
+        call vmx_w
+        mov ecx,0xC0000100              ; FS and GS bases
+        rdmsr
+        shl rdx,32
+        or rax,rdx
+        mov edx,0x6C06
+        call vmx_w
+        mov ecx,0xC0000101
+        rdmsr
+        shl rdx,32
+        or rax,rdx
+        mov edx,0x6C08
+        call vmx_w
+        mov ecx,0x174                   ; SYSENTER
+        rdmsr
+        mov edx,0x4C00
+        call vmx_w
+        mov ecx,0x175
+        rdmsr
+        shl rdx,32
+        or rax,rdx
+        mov edx,0x6C10
+        call vmx_w
+        mov ecx,0x176
+        rdmsr
+        shl rdx,32
+        or rax,rdx
+        mov edx,0x6C12
+        call vmx_w
+        mov rax,VMX_STK
+        mov edx,0x6C14
+        call vmx_w
+        lea rax,[rel vmx_exit]
+        mov edx,0x6C16
+        call vmx_w
+        ; --- the guest: real mode, CS:IP = 0:1000, the stack at 0:0FF0 -------------------------------------
+        mov ecx,0x486                   ; CR0: what VMX wants, but PE and PG off (unrestricted guest)
+        rdmsr
+        and eax,0x7ffffffe
+        or eax,0x10
+        mov edx,0x6800
+        call vmx_w
+        xor eax,eax
+        mov edx,0x6802
+        call vmx_w
+        mov ecx,0x488                   ; CR4: what VMX wants (VMXE)
+        rdmsr
+        mov edx,0x6804
+        call vmx_w
+        mov rax,0x400
+        mov edx,0x681A                  ; DR7
+        call vmx_w
+        mov rax,0xFF0
+        mov edx,0x681C                  ; RSP
+        call vmx_w
+        mov rax,0x1000
+        mov edx,0x681E                  ; RIP
+        call vmx_w
+        mov rax,0x2
+        mov edx,0x6820                  ; RFLAGS
+        call vmx_w
+        xor eax,eax
+        mov edx,0x6822                  ; pending debug, interruptibility, activity, SYSENTER, DEBUGCTL
+        call vmx_w
+        mov edx,0x4824
+        call vmx_w
+        mov edx,0x4826
+        call vmx_w
+        mov edx,0x482A
+        call vmx_w
+        mov edx,0x6824
+        call vmx_w
+        mov edx,0x6826
+        call vmx_w
+        mov edx,0x2802
+        call vmx_w
+        lea rsi,[rel vmx_segs]          ; ES CS SS DS FS GS LDTR TR: selector 0, base 0, limit, rights
+vmx_seg_next:
+        movzx edx,word [rsi]
+        test edx,edx
+        jz vmx_segs_done
+        xor eax,eax
+        call vmx_w                      ; the selector
+        movzx edx,word [rsi + 2]
+        xor eax,eax
+        call vmx_w                      ; the base
+        movzx edx,word [rsi + 4]
+        mov eax,0xffff
+        call vmx_w                      ; the limit
+        movzx edx,word [rsi + 6]
+        mov eax,[rsi + 8]
+        call vmx_w                      ; the access rights
+        add rsi,12
+        jmp vmx_seg_next
+vmx_segs_done:
+        mov eax,0xffff                  ; GDTR, IDTR: base 0, limit 0FFFF
+        mov edx,0x4810
+        call vmx_w
+        mov edx,0x4812
+        call vmx_w
+        xor eax,eax
+        mov edx,0x6816
+        call vmx_w
+        mov edx,0x6818
+        call vmx_w
+        cmp qword [rel vmx_bad],0
+        jnz near vmx_write_failed
+        lea rdi,[rel vmx_t_launch]
+        call api_print
+        ; --- 3. run it ---------------------------------------------------------------------------------
+        xor eax,eax
+        xor ebx,ebx
+        xor ecx,ecx
+        xor edx,edx
+        xor esi,esi
+        xor edi,edi
+        xor ebp,ebp
+        db 0x0F, 0x01, 0xC2             ; vmlaunch
+        jmp near vmx_launch_failed      ; (here only when it did not start)
+
+; an exit: the host's stack is VMX_STK, the guest's registers are still in the processor
+vmx_exit:
+        mov [rel vmx_g + 0],rax
+        mov [rel vmx_g + 8],rbx
+        mov [rel vmx_g + 16],rcx
+        mov [rel vmx_g + 24],rdx
+        mov [rel vmx_g + 32],rsi
+        mov [rel vmx_g + 40],rdi
+        mov [rel vmx_g + 48],rbp
+        inc qword [rel vmx_exits]
+        cmp qword [rel vmx_exits],400
+        ja near vmx_too_many
+        mov edx,0x4402                  ; the reason
+        call vmx_r
+        mov [rel vmx_reason],rax
+        bt eax,31
+        jc near vmx_entry_failed
+        and eax,0xffff
+        cmp eax,30
+        jz vmx_on_io
+        cmp eax,10
+        jz vmx_on_cpuid
+        cmp eax,12
+        jz near vmx_on_hlt
+        jmp near vmx_other_exit
+vmx_on_io:
+        mov edx,0x6400                  ; the qualification: bit 3 = in, bits 16 - 31 = the port
+        call vmx_r
+        test eax,8
+        jnz vmx_skip
+        shr eax,16
+        cmp eax,0xe9
+        jnz vmx_skip
+        movzx edi,byte [rel vmx_g]
+        call api_put_letter
+        jmp vmx_skip
+vmx_on_cpuid:
+        mov eax,[rel vmx_g]
+        cmp eax,0x4E494E58              ; "XNIN": the guest asks the host who it is
+        jnz vmx_real_cpuid
+        mov qword [rel vmx_g + 8],0x756E694E   ; "Ninu"
+        mov qword [rel vmx_g + 16],0x20534F78  ; "xOS "
+        mov qword [rel vmx_g + 24],0x74736F68  ; "host"
+        jmp vmx_skip
+vmx_real_cpuid:
+        mov ecx,[rel vmx_g + 16]
+        cpuid
+        mov [rel vmx_g + 0],rax
+        mov [rel vmx_g + 8],rbx
+        mov [rel vmx_g + 16],rcx
+        mov [rel vmx_g + 24],rdx
+vmx_skip:                               ; past the instruction that exited, and on
+        mov edx,0x681E
+        call vmx_r
+        mov rbx,rax
+        mov edx,0x440C
+        call vmx_r
+        add rax,rbx
+        mov edx,0x681E
+        call vmx_w
+        mov rax,[rel vmx_g + 0]
+        mov rbx,[rel vmx_g + 8]
+        mov rcx,[rel vmx_g + 16]
+        mov rdx,[rel vmx_g + 24]
+        mov rsi,[rel vmx_g + 32]
+        mov rdi,[rel vmx_g + 40]
+        mov rbp,[rel vmx_g + 48]
+        db 0x0F, 0x01, 0xC3             ; vmresume
+        mov rsp,[rel vmx_rsp]
+        lea rdi,[rel vmx_t_resume]
+        call api_print
+        jmp near vmx_say_error
+vmx_on_hlt:
+        mov rsp,[rel vmx_rsp]
+        lea rdi,[rel vmx_t_hlt]
+        call api_print
+        mov rdi,[rel vmx_exits]
+        call print_number
+        lea rdi,[rel vmx_t_hlt2]
+        call api_print
+        jmp near vmx_off
+
+vmx_other_exit:
+        mov rsp,[rel vmx_rsp]
+        lea rdi,[rel vmx_t_other]
+        call api_print
+        mov rdi,[rel vmx_reason]
+        call print_number
+        lea rdi,[rel vmx_t_qual]
+        call api_print
+        mov edx,0x6400
+        call vmx_r
+        mov rdi,rax
+        call print_hex
+        lea rdi,[rel vmx_t_at]
+        call api_print
+        mov edx,0x681E
+        call vmx_r
+        mov rdi,rax
+        call print_hex
+        lea rdi,[rel vmx_t_nl]
+        call api_print
+        jmp near vmx_off
+vmx_too_many:
+        mov rsp,[rel vmx_rsp]
+        lea rdi,[rel vmx_t_many]
+        call api_print
+        jmp near vmx_off
+vmx_entry_failed:
+        mov rsp,[rel vmx_rsp]
+        lea rdi,[rel vmx_t_entry]
+        call api_print
+        mov rdi,[rel vmx_reason]
+        and edi,0xffff
+        call print_number
+        lea rdi,[rel vmx_t_entry2]
+        call api_print
+        mov edx,0x6400
+        call vmx_r
+        mov rdi,rax
+        call print_number
+        lea rdi,[rel vmx_t_nl]
+        call api_print
+        jmp near vmx_off
+
+vmx_launch_failed:
+        mov rsp,[rel vmx_rsp]
+        lea rdi,[rel vmx_t_launch_no]
+        call api_print
+vmx_say_error:
+        mov edx,0x4400                  ; VMX's own error number
+        call vmx_r
+        mov rdi,rax
+        call print_number
+        lea rdi,[rel vmx_t_nl]
+        call api_print
+        jmp vmx_off
+vmx_write_failed:
+        lea rdi,[rel vmx_t_write]
+        call api_print
+        mov rdi,[rel vmx_bad]
+        call print_hex
+        lea rdi,[rel vmx_t_nl]
+        call api_print
+        jmp vmx_off
+vmx_no_ept:
+        lea rdi,[rel vmx_t_no_ept]
+        call api_print
+        jmp vmx_off
+vmx_cs_failed:
+        lea rdi,[rel vmx_t_cs]
+        call api_print
+        jmp vmx_off
+vmx_on_failed:
+        lea rdi,[rel vmx_t_on_no]
+        call api_print
+        jmp vmx_cr4_back
+vmx_no_vmx:
+        lea rdi,[rel vmx_t_no_vmx]
+        call api_print
+        jmp vmx_out
+vmx_bios_off:
+        lea rdi,[rel vmx_t_bios]
+        call api_print
+        jmp vmx_out
+; --- 4. VT-x off again --------------------------------------------------------------------------------
+vmx_off:
+        cmp qword [rel vmx_vmxon],0
+        jz vmx_cr4_back
+        db 0x0F, 0x01, 0xC4             ; vmxoff
+        mov qword [rel vmx_vmxon],0
+        lea rdi,[rel vmx_t_off]
+        call api_print
+vmx_cr4_back:
+        mov rax,[rel vmx_cr4_was]
+        mov cr4,rax
+vmx_out:
+        mov rsp,[rel vmx_rsp]
+        popfq
+        pop r15
+        pop r14
+        pop r13
+        pop r12
+        pop rbp
+        pop rbx
+        retq
+
+vmx_ctl:                                ; ecx = the MSR of a control, ebx = the bits wanted: eax = what may be written
+        rdmsr                           ;   (low half: must be 1, high half: may be 1)
+        or eax,ebx
+        and eax,edx
+        retq
+vmx_w:                                  ; vmwrite: rdx = the field, rax = the value. A failure keeps the field in vmx_bad
+        db 0x0F, 0x79, 0xD0             ; vmwrite rdx,rax
+        ja vmx_w_ok
+        mov [rel vmx_bad],rdx
+vmx_w_ok:
+        retq
+vmx_r:                                  ; vmread: rdx = the field -> rax
+        db 0x0F, 0x78, 0xD0             ; vmread rax,rdx
+        retq
+
+vmx_segs:                               ; the selector's field, the base's, the limit's, the rights' (and the rights)
+        dw 0x0800, 0x6806, 0x4800, 0x4814
+        dd 0x93                         ; ES
+        dw 0x0802, 0x6808, 0x4802, 0x4816
+        dd 0x9B                         ; CS
+        dw 0x0804, 0x680A, 0x4804, 0x4818
+        dd 0x93                         ; SS
+        dw 0x0806, 0x680C, 0x4806, 0x481A
+        dd 0x93                         ; DS
+        dw 0x0808, 0x680E, 0x4808, 0x481C
+        dd 0x93                         ; FS
+        dw 0x080A, 0x6810, 0x480A, 0x481E
+        dd 0x93                         ; GS
+        dw 0x080C, 0x6812, 0x480C, 0x4820
+        dd 0x10000                      ; LDTR: none
+        dw 0x080E, 0x6814, 0x480E, 0x4822
+        dd 0x8B                         ; TR: a busy TSS
+        dw 0
+
+; the guest: 16-bit code at guest-physical 0x1000 - the bytes NASM makes of tools/guest/hello16.asm
+vmx_guest_code:
+        db 0xBE, 0x36, 0x10, 0xE8, 0x26, 0x00, 0x66, 0xB8, 0x58, 0x4E, 0x49, 0x4E, 0x0F, 0xA2, 0x66, 0x89
+        db 0x1E, 0x00, 0x1F, 0x66, 0x89, 0x0E, 0x04, 0x1F, 0x66, 0x89, 0x16, 0x08, 0x1F, 0xBE, 0x00, 0x1F
+        db 0xE8, 0x09, 0x00, 0xBE, 0x85, 0x10, 0xE8, 0x03, 0x00, 0xF4, 0xEB, 0xFD, 0xAC, 0x84, 0xC0, 0x74
+        db 0x04, 0xE6, 0xE9, 0xEB, 0xF7, 0xC3, 0x20, 0x20, 0x74, 0x68, 0x65, 0x20, 0x67, 0x75, 0x65, 0x73
+        db 0x74, 0x20, 0x73, 0x61, 0x79, 0x73, 0x3A, 0x20, 0x68, 0x65, 0x6C, 0x6C, 0x6F, 0x20, 0x66, 0x72
+        db 0x6F, 0x6D, 0x20, 0x72, 0x65, 0x61, 0x6C, 0x20, 0x6D, 0x6F, 0x64, 0x65, 0x2C, 0x20, 0x75, 0x6E
+        db 0x64, 0x65, 0x72, 0x20, 0x4E, 0x69, 0x6E, 0x75, 0x78, 0x4F, 0x53, 0x27, 0x73, 0x20, 0x56, 0x54
+        db 0x2D, 0x78, 0x2E, 0x20, 0x57, 0x68, 0x6F, 0x20, 0x69, 0x73, 0x20, 0x6D, 0x79, 0x20, 0x68, 0x6F
+        db 0x73, 0x74, 0x3F, 0x20, 0x00, 0x0A, 0x00
+vmx_guest_end:
+
+vmx_t_begin:
+        db 'guest test: VT-x on, one small guest (real mode, 8 KB of memory by EPT)', 10, 0
+vmx_t_on:
+        db '  VMXON: VT-x is on', 10, 0
+vmx_t_launch:
+        db '  VMCS ready: host and guest written - VMLAUNCH', 10, 0
+vmx_t_hlt:
+        db '  the guest stopped (HLT) after ', 0
+vmx_t_hlt2:
+        db ' exits - each OUT and its CPUID answered by NinuxOS. Step 2 works.', 10, 0
+vmx_t_off:
+        db '  VMXOFF: VT-x off again, the shell goes on', 10, 0
+vmx_t_other:
+        db 10, '  an exit not expected, reason ', 0
+vmx_t_qual:
+        db ', qualification ', 0
+vmx_t_at:
+        db ', guest at ', 0
+vmx_t_nl:
+        db 10, 0
+vmx_t_many:
+        db 10, '  more than 400 exits: the guest stopped by force', 10, 0
+vmx_t_entry:
+        db '  VM entry refused, reason ', 0
+vmx_t_entry2:
+        db ' (33: the guest state, 34: MSR loading); qualification ', 0
+vmx_t_launch_no:
+        db '  VMLAUNCH refused, VMX error ', 0
+vmx_t_resume:
+        db 10, '  VMRESUME refused, VMX error ', 0
+vmx_t_write:
+        db '  VMWRITE refused for the field ', 0
+vmx_t_no_ept:
+        db '  this processor has no EPT or no unrestricted guest', 10, 0
+vmx_t_cs:
+        db '  VMCLEAR / VMPTRLD refused', 10, 0
+vmx_t_on_no:
+        db '  VMXON refused (CR0 / CR4, or VT-x already in use?)', 10, 0
+vmx_t_no_vmx:
+        db '  this processor has no VT-x', 10, 0
+vmx_t_bios:
+        db '  VT-x is locked off by the BIOS', 10, 0
+        align 8, db 0
+vmx_rsp:
+        dq 0
+vmx_cr4_was:
+        dq 0
+vmx_page:
+        dq 0
+vmx_vmxon:
+        dq 0
+vmx_exits:
+        dq 0
+vmx_reason:
+        dq 0
+vmx_bad:
+        dq 0
+vmx_tr:
+        dq 0
+vmx_g:
+        times 8 dq 0
