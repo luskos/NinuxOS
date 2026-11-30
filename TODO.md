@@ -1146,7 +1146,7 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
-- [ ] **v3.2.41** **K1 step 2b mended: v3.2.40 did not start; v3.2.41 does, tried in QEMU (30 November 2026).** The owner saw v3.2.40 on the Y520
+- [ ] **v3.2.41** **K1 step 2b mended: v3.2.40 did not start; v3.2.41 does, tried in QEMU (30 November 2026) - and seen working whole on the Y520 by the owner.** The owner saw v3.2.40 on the Y520
 draw blinking rectangles and letters at once, and allowed QEMU here to find it (DIRECTIVE: an exception for this piece of work).
 *Fault 1*: the 16-bit loader finds the extension as a segment (`d_085dc` / 16) - the 26 bytes of `ext_up` put it at 0x14C5A,
 not on 16, so the loader read its head 10 bytes early, took a wrong length and copied over its own stack (QEMU: real mode,
