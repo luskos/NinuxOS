@@ -2340,13 +2340,88 @@ def _gpu_cards():
     return nvidia
 
 
+def _gpu_bus0():
+    """every device on bus 0 in one or two lines, and the host bridge's DEVEN (which ports the firmware left on)"""
+    deven = hw(7, 0x54, 32, 0)
+    _say("Where is the NVIDIA card? Host bridge DEVEN 0x" + _hex(deven) + ": PEG 0.1.0 " + ("on" if (deven >> 3) & 1 else "HIDDEN") + ", 0.1.1 " + ("on" if (deven >> 2) & 1 else "off") + ", 0.1.2 " + ("on" if (deven >> 1) & 1 else "off"))
+    line = "  bus 0:"
+    for dev in range(32):
+        for fn in range(8):
+            pci = (dev << 11) | (fn << 8)
+            ident = hw(7, pci, 32, 0)
+            if (ident & 0xFFFF) == 0xFFFF or ident == 0:
+                if fn == 0:
+                    break
+                continue
+            cls = hw(7, pci | 8, 32, 0) >> 16
+            item = " " + str(dev) + "." + str(fn) + "=" + _hex(cls)
+            if cls == 0x0604:
+                bn = hw(7, pci | 0x18, 32, 0)
+                item = item + "(bus " + str((bn >> 8) & 255) + "-" + str((bn >> 16) & 255) + ")"
+            if len(line) + len(item) > 96:
+                _say(line)
+                line = "  bus 0:"
+            line = line + item
+            if fn == 0 and ((hw(7, pci | 12, 32, 0) >> 16) & 0x80) == 0:
+                break
+    _say(line)
+
+
+def _gpu_acpi_port():
+    """the ACPI device of the port 0.1.0 (_ADR 0x00010000), what of it can power the card, and its state (only read)"""
+    global READY
+    if READY == 0:
+        _load()
+        READY = 1
+    found = 0
+    for k in range(1, len(N_NAME)):
+        if N_KIND[k] != 0 or found >= 2:
+            continue
+        a = _child(k, "_ADR")
+        if a < 0:
+            continue
+        try:
+            adr = _int(_method(k, "_ADR", []))
+        except ValueError:
+            continue
+        if adr != 0x00010000:
+            continue
+        found = found + 1
+        has = ""
+        for m in ["_STA", "_PS0", "_PS3", "_PR0", "_PR3", "_ON_", "_OFF", "_DSM"]:
+            if _child(k, m) >= 0:
+                has = has + " " + m.replace("_", "")
+        _say("  ACPI: the port 0.1.0 is " + _path(k) + " -" + has)
+        for m in ["_PR0", "_PR3"]:
+            if _child(k, m) >= 0:
+                try:
+                    _say("    " + m + " = " + _show(_method(k, m, []), 0)[:80])
+                except ValueError:
+                    _say("    " + m + ": could not be read")
+        for c in N_KIDS[k]:
+            if N_KIND[c] == 0 and _child(c, "_ADR") >= 0:
+                has = ""
+                for m in ["_STA", "_PS0", "_PS3", "_PR0", "_ON_", "_OFF", "_DSM", "_ROM"]:
+                    if _child(c, m) >= 0:
+                        has = has + " " + m.replace("_", "")
+                _say("    under it: " + _path(c) + " -" + has)
+    if found == 0:
+        _say("  ACPI: no device of the tables stands for the port 0.1.0.")
+
+
 def _gpu():
     while len(GPU_OUT) > 0:
         GPU_OUT.pop()
-    _say("NinuxOS v3.2.47 - guest: can this machine lend its GPU to a guest?")
+    _say("NinuxOS v3.2.48 - guest: can this machine lend its GPU to a guest?")
     c = _gpu_cpu()
     io = _gpu_dmar()
     nv = _gpu_cards()
+    if nv == 0:
+        _gpu_bus0()
+        try:
+            _gpu_acpi_port()
+        except ValueError:
+            _say("  ACPI: stopped - " + G_ERR)
     if c[0] == 1 and c[1] == 1 and nv > 0:
         if io == 1:
             _say("So: YES - VT-x with EPT, an IOMMU, and an NVIDIA card to hand to the guest. Step 2 can begin.")

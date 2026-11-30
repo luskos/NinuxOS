@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.2.48** (30 November 2026)
+  - `guest` looks for the NVIDIA card when none answers: DEVEN, bus 0, and the ACPI device of the port 0.1.0 (only read).
 - **v3.2.47** (30 November 2026)
   - The GPU path begins (docs/GPU_PATH.md): `guest` says whether this machine can lend its GPU to a guest - VT-x, EPT, the IOMMU, the graphics cards; kept in gpu_check.
 - **v3.2.46** (30 November 2026)

@@ -17,6 +17,9 @@ on RTX 20/30/40 under NVIDIA's own driver; it drives nothing, and the Y520's GTX
    unrestricted guest), the IOMMU (ACPI DMAR: its units and what each guards, memory kept back), the graphics on
    the PCI bus (screen or 3D only, BARs, MSI / MSI-X), a PCI Express port with nothing behind it (a card powered
    off). Kept in the object gpu_check. Kernel: hw services 30 cpuid, 31 the VT-x registers, 32 an ACPI table.
+   *The Y520's answer (v3.2.47)*: VT-x ON, EPT with 2 MB / 1 GB pages, VPID, unrestricted guest; IOMMU yes (unit 1
+   guards the Intel graphics 0.2.0, unit 2 everything else; RMRR 0x8AD72000-0x8AD91FFF and 0x8D800000-0x8FFFFFFF);
+   Intel HD 630 at 0.2.0 - the NVIDIA card not on the bus. v3.2.48 looks for it (DEVEN, bus 0, the ACPI port).
 2. **VMX on, one empty guest.** VMXON, a VMCS, EPT over a block of memory; a guest of a few instructions that
    writes to a port and stops (a VM exit seen and answered). Tested in Bochs (built with VMX and EPT) - QEMU here
    has no KVM and cannot emulate VT-x - then on the Y520.

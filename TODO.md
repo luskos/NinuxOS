@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.2.47 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.2.48 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1146,6 +1146,12 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.2.48** **The GPU path, step 1b: where is the NVIDIA card (30 November 2026).** The Y520 answered v3.2.47: i5-7300HQ,
+VT-x on, EPT (4-level, write-back, 2 MB and 1 GB pages), VPID, unrestricted guest; IOMMU with two units (one for the
+Intel graphics, one for every other device), two memory ranges kept back; Intel HD 630 at 0.2.0 - but no NVIDIA card on
+the bus and no empty port. `guest` now says, when no NVIDIA card answers: the host bridge's DEVEN (is the port 0.1.0
+hidden), every device of bus 0 with the buses behind each bridge, and the ACPI device of the port 0.1.0 with what can
+power the card (_PS0 / _PR0 / _ON / _DSM ...) - only read, nothing switched on.
 - [ ] **v3.2.47** **The GPU path, step 1 (30 November 2026; the owner: batch 4 set aside, the GPU first).** The plan:
 docs/GPU_PATH.md - NinuxOS the host, a small Linux the guest that drives the NVIDIA card and hands back the frames.
 `guest` (the object acpi; apps/Acpi.asmo): VT-x and whether the BIOS locked it, EPT / VPID / unrestricted guest, the
@@ -3635,7 +3641,7 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.47):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.48):
       106. *apitest (v3.2.35)*: open Apitest from the desk (or type `apitest` in the shell). Each line says a function, what it
 gave and ok / FAIL; the last line counts them. Photograph the window, or send the serial log's `apitest:` lines (QEMU).
 Every FAIL is a place of docs/API.md that does not do what it says.
