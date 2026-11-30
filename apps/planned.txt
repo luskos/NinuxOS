@@ -3,9 +3,7 @@ nizon
 nether
 vedit
 vplay
-airxonix
 blender
-codex
 bible
 cloud
 webcam

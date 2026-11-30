@@ -541,8 +541,13 @@ def places(img, tables, changed):
                 to = next((t for t in tables[1:] if t.at == at), None)
         if line is None:
             continue                            # not at the top (any more): nothing to do
+        if to is None and len(drawer) == 7:     # v3.2.43: a drawer of seven letters that is not there is made (from `samples`)
+            to = project_drawer(img, tables, drawer.encode())
+            for e, n, lba, sectors, ident in top.entries(img):
+                if n == name and type_at(img, lba) not in ('source', 'cabinet'):
+                    line = e
         if to is None:
-            sys.exit('build: apps/places.txt sends %s to the drawer %s, and there is no such drawer' % (name, drawer))
+            sys.exit('build: apps/places.txt sends %s to the drawer %s, and there is no such drawer (a new one needs 7 letters)' % (name, drawer))
         free = next((to.at + 16 + 32 * i for i in range(TABLE_PLACES) if not img[to.at + 16 + 32 * i]), None)
         if free is None:
             sys.exit('build: the drawer %s is full - %s cannot go there' % (drawer, name))

@@ -1,14 +1,20 @@
-# Codex.asmo - Codex (T37): a place kept for it. Asmodian Codex: ASMO objects, pieces of code, packages.
+# Codex.asmo - Asmodian Codex, part one: the code of the cabinet (NinuxOS v3.2.43; T37 of the owner's list).
 #
-# The program is not written yet. The owner (12 October 2026): the new programs are to be inside, named,
-# with META that says what they are; each is worked on when its time comes. So this is the program's
-# place: its name, its icon, what it is to be - and nothing else. When it is begun, this file is where.
-# (Made by tools/planned.py; once the first line no longer says "a place kept", that tool leaves it alone.)
+# Files shows every object; Codex shows the CODE: the programs, the libraries (objects of compiled code a program
+# loads - Wordkit), the kernel suits (KASM objects the kernel puts on) and the desk. A line an object: its name,
+# what it is, its language, how big. Under the list the chosen one says what it offers: its sockets one by one,
+# what it is about, which compiler made it.
+#   Up / Down, PgUp / PgDn, a click   choose
+#   Tab                               all the code / programs / libraries / kernel suits
+#   letters                           find: only the names that have them (Backspace takes one back)
+#   Enter                             a program starts; a library or a suit says how it is used
+#   ESC                               close
+# Part two (fetching packages from NET, as Python has its packages) waits for NET (T63, T118).
 
 from look import look_load, look_changed, look_colour, look_element, look_size, look_slider, look_frame, look_fit, look_c, look_renew
-META = {"type": "icon", "label": "Codex", "kind": "app", "state": "planned", "task": "T37", "about": "Asmodian Codex: ASMO objects, pieces of code, packages."}
+META = {"type": "icon", "label": "Codex", "kind": "app", "task": "T37", "about": "Asmodian Codex: the code of the cabinet - programs, libraries, kernel suits."}
 
-LK = []         # the look of the system, as it was last read (pyton/look.py): no colour here is this program's own
+LK = []
 
 
 def _c(role):
@@ -16,44 +22,263 @@ def _c(role):
 
 
 def _look_new():
-    # has Settings changed the look since it was read: then it is read anew, and 1
     return look_renew(LK)
 
+
+KINDS = ["all the code", "programs", "libraries", "kernel suits"]
+IDX = []                # the objects shown
+kind = 0
+find = ""
+sel = 0
+top = 0
+ROWS = 14
+WX = 0
+WY = 0
+WW = 720
+WH = 560
 
 
 def draw(x, y):
     fill_round(x + 24, y + 8, 48, 48, 0x1C1A32, 10)
-    fill_round(x + 28, y + 12, 40, 40, 0x9B7BFF, 8)
-    fill_round(x + 32, y + 16, 32, 32, 0x1C1A32, 6)
-    text_big(x + 40, y + 16, "C", 0x9B7BFF, 2)
-    text(x + 28 + 1, y + 59, "Codex", 0x000000)
-    text(x + 28, y + 58, "Codex", 0xFFFFFF)
+    fill_round(x + 30, y + 14, 36, 36, 0x7B5CFF, 6)
+    text_big(x + 34, y + 18, "{}", 0xFFFFFF, 2)
+    text(x + 26, y + 59, "Codex", 0x000000)
+    text(x + 25, y + 58, "Codex", 0xFFFFFF)
+
+
+def _size(n):
+    if n < 1024:
+        return str(n) + " B"
+    if n < 1048576:
+        return str(n // 1024) + " KB"
+    return str(n // 1048576) + " MB"
+
+
+def _what(i):
+    t = ob_meta(i, "type")
+    if t == "library":
+        return 2
+    if t == "kernel":
+        return 3
+    if t == "icon" or t == "app" or t == "desktop":
+        if len(ob_meta(i, "sockets")) > 0 or len(ob_meta(i, "lang")) > 0 or t == "desktop":
+            return 1
+    return 0
+
+
+def _has(name, part):
+    if len(part) == 0:
+        return 1
+    n = name.lower()
+    if n.find(part.lower()) >= 0:
+        return 1
+    return 0
+
+
+def _collect():
+    global sel, top
+    while len(IDX) > 0:
+        IDX.pop()
+    n = ob_count()
+    i = 0
+    while i < n:
+        w = _what(i)
+        if w > 0 and (kind == 0 or kind == w) and _has(ob_meta(i, "name"), find) == 1:
+            IDX.append(i)
+        i = i + 1
+    if sel >= len(IDX):
+        sel = len(IDX) - 1
+    if sel < 0:
+        sel = 0
+    top = 0
+    if sel >= ROWS:
+        top = sel - ROWS + 1
+
+
+def _head():
+    fill(WX + 12, WY + 38, WW - 24, 22, _c("ground"))
+    t = "Codex - " + KINDS[kind] + ": " + str(len(IDX))
+    if len(find) > 0:
+        t = t + "    find: " + find
+    text(WX + 20, WY + 42, t, _c("on"))
+    text(WX + WW - 250, WY + 42, "Tab: kind   letters: find", _c("text_dim"))
+
+
+def _row(r):
+    y = WY + 66 + r * 20
+    j = top + r
+    bg = _c("panel")
+    if j == sel:
+        bg = _c("panel_hi")
+    fill(WX + 12, y, WW - 24, 20, bg)
+    if j >= len(IDX):
+        return
+    i = IDX[j]
+    names = ["", "program", "library", "kernel suit"]
+    text(WX + 20, y + 2, ob_meta(i, "name"), _c("text"))
+    text(WX + 200, y + 2, names[_what(i)], _c("on"))
+    lang = ob_meta(i, "lang")
+    if len(lang) == 0 and _what(i) == 3:
+        lang = "kasm"
+    text(WX + 330, y + 2, lang, _c("text_dim"))
+    text(WX + 430, y + 2, _size(ob_size(i)), _c("text_dim"))
+    lab = ob_meta(i, "label")
+    if len(lab) > 22:
+        lab = lab[:22]
+    text(WX + 520, y + 2, lab, _c("text_dim"))
+
+
+def _list():
+    r = 0
+    while r < ROWS:
+        _row(r)
+        r = r + 1
+
+
+def _line(y, key, value):
+    if len(value) == 0:
+        return y
+    if len(value) > 74:
+        value = value[:74] + " ..."
+    text(WX + 20, y, key, _c("text_dim"))
+    text(WX + 120, y, value, _c("text"))
+    return y + 18
+
+
+def _about():
+    y0 = WY + 66 + ROWS * 20 + 8
+    fill(WX + 12, y0, WW - 24, WH - (y0 - WY) - 30, _c("ground"))
+    if len(IDX) == 0:
+        text(WX + 20, y0 + 6, "Nothing here: Tab for another kind, Backspace to find less.", _c("text_dim"))
+        return
+    i = IDX[sel]
+    y = y0 + 6
+    y = _line(y, "label", ob_meta(i, "label"))
+    y = _line(y, "about", ob_meta(i, "about"))
+    y = _line(y, "DATA", ob_meta(i, "data"))
+    y = _line(y, "made", ob_meta(i, "made"))
+    y = _line(y, "holds", _size(ob_data(i)) + " of DATA in " + _size(ob_size(i)))
+    s = ob_meta(i, "sockets")
+    if len(s) > 0:
+        parts = s.split(",")
+        text(WX + 20, y, "sockets", _c("text_dim"))
+        x = WX + 120
+        k = 0
+        while k < len(parts) and y < WY + WH - 48:
+            p = parts[k].strip()
+            if x + len(p) * 8 + 16 > WX + WW - 20:
+                x = WX + 120
+                y = y + 18
+            fill_round(x - 3, y - 1, len(p) * 8 + 6, 17, _c("panel_hi"), 4)
+            text(x, y, p, _c("on"))
+            x = x + len(p) * 8 + 14
+            k = k + 1
+
+
+def _status(s):
+    fill(WX + 12, WY + WH - 26, WW - 24, 18, _c("ground"))
+    text(WX + 20, WY + WH - 24, s, _c("text_dim"))
+
+
+def _all():
+    _head()
+    _list()
+    _about()
+    _status("Enter: start a program / how a library or a suit is used     ESC: close")
+
+
+def _go(j):
+    global sel, top
+    if len(IDX) == 0:
+        return
+    if j < 0:
+        j = 0
+    if j >= len(IDX):
+        j = len(IDX) - 1
+    sel = j
+    if sel < top:
+        top = sel
+    if sel >= top + ROWS:
+        top = sel - ROWS + 1
+    _list()
+    _about()
+
+
+def _enter():
+    if len(IDX) == 0:
+        return
+    i = IDX[sel]
+    name = ob_meta(i, "name")
+    w = _what(i)
+    if w == 1:
+        if spawn(name) < 0:
+            _status(name + " does not start from here.")
+        else:
+            _status(name + " started.")
+    elif w == 2:
+        _status("A library: a program takes it with  from libload import lib_load  and lib_load(\"" + name + "\").")
+    else:
+        _status("A kernel suit: the kernel puts it on by itself when one of its words is typed in the shell.")
 
 
 def open(sw, sh):
-    wx = (sw - 480) // 2
-    wy = (sh - 34 - 220) // 2
-    window(wx, wy, 480, 220, "Codex")
-    fill(wx + 12, wy + 40, 456, 168, _c("ground"))
-    text_big(wx + 24, wy + 48, "Codex", 0x9B7BFF, 2)
-    text(wx + 24, wy + 92, "Asmodian Codex: ASMO objects, pieces of code, packages.", _c("text"))
-    text(wx + 24, wy + 114, "As Python has packages; fetched over NET.", _c("text_dim"))
-    text(wx + 24, wy + 148, "Planned (T37 of the list): the program is not written yet.", _c("warn"))
-    text(wx + 24, wy + 180, "ESC closes", _c("text_dim"))
+    global WX, WY, kind, find, sel
+    WX = (sw - WW) // 2
+    WY = (sh - 34 - WH) // 2
+    if WY < 0:
+        WY = 0
+    window(WX, WY, WW, WH, "Codex")
+    fill(WX + 4, WY + 34, WW - 8, WH - 38, _c("ground"))
+    _collect()
+    _all()
     prev = 0
     while True:
         e = poll()
+        if _look_new() == 1:
+            fill(WX + 4, WY + 34, WW - 8, WH - 38, _c("ground"))
+            _all()
         if e == 1:
-            if key() == 27:
+            k = key()
+            if k == 27:
                 break
+            if k == 0x80:
+                _go(sel - 1)
+            elif k == 0x81:
+                _go(sel + 1)
+            elif k == 0x87:
+                _go(sel - ROWS)
+            elif k == 0x88:
+                _go(sel + ROWS)
+            elif k == 9:
+                kind = (kind + 1) % 4
+                _collect()
+                _all()
+            elif k == 13 or k == 10:
+                _enter()
+            elif k == 8:
+                if len(find) > 0:
+                    find = find[:len(find) - 1]
+                    _collect()
+                    _all()
+            elif (k >= 97 and k <= 122) or (k >= 65 and k <= 90) or (k >= 48 and k <= 57) or k == 95:
+                find = find + chr(k)
+                sel = 0
+                _collect()
+                _all()
         elif e == 2:
             mx = mouse_x()
             my = mouse_y()
             cursor_show(mx, my)
             b = mouse_buttons()
             if b == 1 and prev == 0:
-                if mx >= wx + 454 and mx < wx + 472 and my >= wy + 6 and my < wy + 24:
+                if mx >= WX + WW - 26 and mx < WX + WW - 8 and my >= WY + 6 and my < WY + 24:
                     break
+                if my >= WY + 66 and my < WY + 66 + ROWS * 20 and mx >= WX + 12 and mx < WX + WW - 12:
+                    j = top + (my - WY - 66) // 20
+                    if j == sel:
+                        _enter()
+                    else:
+                        _go(j)
             prev = b
     cursor_hide()
     return 0

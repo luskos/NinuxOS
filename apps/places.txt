@@ -27,3 +27,9 @@ wordkit    archive     # v3.2.12 (T122 way 2): a library as an object of compile
 libtry     archive     # v3.2.12: a small program that loads Wordkit and calls it
 help       archive     # v3.2.20 (T134): the words of the shell, run by the kernel when `help` is typed
 strain     archive     # v3.2.26 (T136): the constructor of vDNA, run by the kernel for `strain NAME`
+sudoku     arcades     # v3.2.43: the games in a drawer of their own on the desk (the top of the cabinet was full)
+solitaire  arcades
+chess      arcades
+doom       arcades
+asmoncraft arcades
+airxonix   arcades     # v3.2.43 (T33)

@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.2.43** (30 November 2026)
+  - Airxonix, the game (T33); Codex, part one: the code of the cabinet (T37); the games in a drawer of their own on the desk, `arcades`.
 - **v3.2.42** (30 November 2026)
   - The kernel's extension is packed on the disk (57%) and unpacked at the start: the kernel takes 159 KB of its 240, 87 KB free. Seen starting by BIOS and by UEFI in QEMU.
 - **v3.2.41** (30 November 2026)

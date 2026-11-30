@@ -1,12 +1,15 @@
-# Airxonix.asmo - Airxonix (T33): a place kept for it. A game: a clone of Airxonix.
+# Airxonix.asmo - Airxonix, a clone of the game Xonix / Airxonix (NinuxOS v3.2.43; T33 of the owner's list).
 #
-# The program is not written yet. The owner (12 October 2026): the new programs are to be inside, named,
-# with META that says what they are; each is worked on when its time comes. So this is the program's
-# place: its name, its icon, what it is to be - and nothing else. When it is begun, this file is where.
-# (Made by tools/planned.py; once the first line no longer says "a place kept", that tool leaves it alone.)
+# The field is a grid. Its edge is land. You move on the land; going out into the sea draws a line behind you;
+# coming back to land closes the line, and every part of the sea where no ball is becomes land. Balls bounce in
+# the sea: one that touches your line (or you, while you draw) costs a life. Fill 75 % of the field and the next
+# level comes, with one ball more. Keys: the arrows move (a press turns, you go on until you stop with Space),
+# P pauses, N a new game, ESC closes.
+
+from notices import notify
 
 from look import look_load, look_changed, look_colour, look_element, look_size, look_slider, look_frame, look_fit, look_c, look_renew
-META = {"type": "icon", "label": "Airxonix", "kind": "app", "state": "planned", "task": "T33", "about": "A game: a clone of Airxonix."}
+META = {"type": "icon", "label": "Airxonix", "kind": "app", "task": "T33", "about": "A game: a clone of Airxonix."}
 
 LK = []         # the look of the system, as it was last read (pyton/look.py): no colour here is this program's own
 
@@ -16,44 +19,376 @@ def _c(role):
 
 
 def _look_new():
-    # has Settings changed the look since it was read: then it is read anew, and 1
     return look_renew(LK)
 
+
+GW = 60                         # the grid, in cells
+GH = 40
+CELL = 8
+SEA = 0
+LAND = 1
+LINE = 2
+G = []                          # GW * GH cells
+BX = []                         # the balls: place in cells * 16 (sixteenths of a cell), speed in sixteenths a step
+BY = []
+DX = []
+DY = []
+px = 0                          # the player, in cells
+py = 0
+mdx = 0                         # where the player goes
+mdy = 0
+drawing = 0
+lives = 3
+level = 1
+score = 0
+filled = 0
+paused = 0
+over = 0
+frame = 0
+wx = 0
+wy = 0
+fx = 0                          # where the field is drawn
+fy = 0
 
 
 def draw(x, y):
     fill_round(x + 24, y + 8, 48, 48, 0x1C1A32, 10)
-    fill_round(x + 28, y + 12, 40, 40, 0x00D6B4, 8)
-    fill_round(x + 32, y + 16, 32, 32, 0x1C1A32, 6)
-    text_big(x + 40, y + 16, "A", 0x00D6B4, 2)
+    fill(x + 28, y + 12, 40, 6, 0x00D6B4)
+    fill(x + 28, y + 46, 40, 6, 0x00D6B4)
+    fill(x + 28, y + 12, 6, 40, 0x00D6B4)
+    fill(x + 62, y + 12, 6, 40, 0x00D6B4)
+    fill(x + 34, y + 30, 18, 4, 0xFFB020)
+    fill_round(x + 50, y + 22, 8, 8, 0xFF4D6D, 4)
     text(x + 16 + 1, y + 59, "Airxonix", 0x000000)
     text(x + 16, y + 58, "Airxonix", 0xFFFFFF)
 
 
+def _colour(v):
+    if v == LAND:
+        return _c("accent")
+    if v == LINE:
+        return _c("warn")
+    return _c("panel")
+
+
+def _cell(i):
+    fill(fx + (i % GW) * CELL, fy + (i // GW) * CELL, CELL, CELL, _colour(G[i]))
+
+
+def _field():
+    i = 0
+    while i < GW * GH:
+        _cell(i)
+        i = i + 1
+
+
+def _bar():
+    fill(wx + 12, wy + 40, GW * CELL, 20, _c("ground"))
+    pc = filled * 100 // (GW * GH)
+    t = "Level " + str(level) + "   Lives " + str(lives) + "   Filled " + str(pc) + " % of 75   Score " + str(score)
+    text(wx + 16, wy + 44, t, _c("text"))
+
+
+def _count():
+    global filled
+    n = 0
+    i = 0
+    while i < GW * GH:
+        if G[i] == LAND:
+            n = n + 1
+        i = i + 1
+    filled = n
+
+
+def _level():
+    global px, py, mdx, mdy, drawing
+    while len(G) > 0:
+        G.pop()
+    y = 0
+    while y < GH:
+        x = 0
+        while x < GW:
+            v = SEA
+            if x < 2 or y < 2 or x >= GW - 2 or y >= GH - 2:
+                v = LAND
+            G.append(v)
+            x = x + 1
+        y = y + 1
+    while len(BX) > 0:
+        BX.pop()
+        BY.pop()
+        DX.pop()
+        DY.pop()
+    n = level + 1
+    i = 0
+    while i < n:
+        BX.append((4 + random(GW - 8)) * 16)
+        BY.append((4 + random(GH - 8)) * 16)
+        sx = 6 + random(5)
+        sy = 6 + random(5)
+        if random(2) == 0:
+            sx = 0 - sx
+        if random(2) == 0:
+            sy = 0 - sy
+        DX.append(sx)
+        DY.append(sy)
+        i = i + 1
+    px = GW // 2
+    py = 0
+    mdx = 0
+    mdy = 0
+    drawing = 0
+    _count()
+    _field()
+    _bar()
+
+
+def _ball_cell(b):
+    return (BY[b] // 16) * GW + BX[b] // 16
+
+
+def _lose():
+    # a ball touched the line: the line goes back to sea, the player to where the line began
+    global lives, drawing, mdx, mdy, over, px, py
+    lives = lives - 1
+    i = 0
+    while i < GW * GH:
+        if G[i] == LINE:
+            G[i] = SEA
+            _cell(i)
+        i = i + 1
+    drawing = 0
+    mdx = 0
+    mdy = 0
+    px = GW // 2
+    py = 0
+    if lives <= 0:
+        over = 1
+        notify("Airxonix", "the game is over - score " + str(score))
+    _bar()
+
+
+def _close():
+    # the line is closed: every part of the sea that no ball is in becomes land (filled from each ball first)
+    global score
+    i = 0
+    while i < GW * GH:
+        if G[i] == LINE:
+            G[i] = LAND
+        i = i + 1
+    mark = []
+    i = 0
+    while i < GW * GH:
+        mark.append(0)
+        i = i + 1
+    stack = []
+    b = 0
+    while b < len(BX):
+        c = _ball_cell(b)
+        if G[c] == SEA and mark[c] == 0:
+            mark[c] = 1
+            stack.append(c)
+        b = b + 1
+    while len(stack) > 0:
+        c = stack.pop()
+        x = c % GW
+        if x > 0 and G[c - 1] == SEA and mark[c - 1] == 0:
+            mark[c - 1] = 1
+            stack.append(c - 1)
+        if x < GW - 1 and G[c + 1] == SEA and mark[c + 1] == 0:
+            mark[c + 1] = 1
+            stack.append(c + 1)
+        if c >= GW and G[c - GW] == SEA and mark[c - GW] == 0:
+            mark[c - GW] = 1
+            stack.append(c - GW)
+        if c < GW * (GH - 1) and G[c + GW] == SEA and mark[c + GW] == 0:
+            mark[c + GW] = 1
+            stack.append(c + GW)
+    before = filled
+    i = 0
+    while i < GW * GH:
+        if G[i] == SEA and mark[i] == 0:
+            G[i] = LAND
+        i = i + 1
+    _count()
+    score = score + (filled - before) * level
+    _field()
+    _bar()
+
+
+def _step_player():
+    global px, py, drawing, mdx, mdy
+    if mdx == 0 and mdy == 0:
+        return
+    nx = px + mdx
+    ny = py + mdy
+    if nx < 0 or ny < 0 or nx >= GW or ny >= GH:
+        mdx = 0
+        mdy = 0
+        return
+    i = ny * GW + nx
+    if G[i] == LINE:
+        _lose()
+        return
+    old = py * GW + px
+    if G[i] == SEA:
+        G[i] = LINE
+        drawing = 1
+    elif drawing == 1:          # back on the land: the line closes
+        px = nx
+        py = ny
+        drawing = 0
+        mdx = 0
+        mdy = 0
+        _close()
+        return
+    _cell(old)
+    px = nx
+    py = ny
+
+
+def _step_balls():
+    b = 0
+    while b < len(BX):
+        old = _ball_cell(b)
+        x = BX[b] + DX[b]
+        y = BY[b] + DY[b]
+        cx = x // 16
+        cy = y // 16
+        if G[(BY[b] // 16) * GW + cx] == LAND:
+            DX[b] = 0 - DX[b]
+            x = BX[b]
+        if G[cy * GW + BX[b] // 16] == LAND:
+            DY[b] = 0 - DY[b]
+            y = BY[b]
+        if G[(y // 16) * GW + x // 16] == LAND:
+            DX[b] = 0 - DX[b]
+            DY[b] = 0 - DY[b]
+            x = BX[b]
+            y = BY[b]
+        BX[b] = x
+        BY[b] = y
+        c = _ball_cell(b)
+        if G[c] == LINE or (drawing == 1 and c == py * GW + px):
+            _lose()
+            return
+        if c != old:
+            _cell(old)
+        b = b + 1
+
+
+def _sprites():
+    b = 0
+    while b < len(BX):
+        fill_round(fx + (BX[b] * CELL) // 16 - 1, fy + (BY[b] * CELL) // 16 - 1, CELL + 2, CELL + 2, _c("bad"), 5)
+        b = b + 1
+    fill(fx + px * CELL, fy + py * CELL, CELL, CELL, _c("on"))
+
+
+def _unsprites():
+    b = 0
+    while b < len(BX):
+        c = _ball_cell(b)
+        x = c % GW
+        y = c // GW
+        dy = -1
+        while dy <= 1:
+            dx = -1
+            while dx <= 1:
+                if x + dx >= 0 and x + dx < GW and y + dy >= 0 and y + dy < GH:
+                    _cell((y + dy) * GW + x + dx)
+                dx = dx + 1
+            dy = dy + 1
+        b = b + 1
+
+
+def _help():
+    fill(wx + 12, wy + 66 + GH * CELL, GW * CELL, 20, _c("ground"))
+    t = "Arrows move, Space stops, P pause, N new game, ESC close"
+    if over == 1:
+        t = "The game is over - N for a new one, ESC to close"
+    elif paused == 1:
+        t = "Paused - P goes on"
+    text(wx + 16, wy + 68 + GH * CELL, t, _c("text_dim"))
+
+
+def _new_game():
+    global lives, level, score, over, paused
+    lives = 3
+    level = 1
+    score = 0
+    over = 0
+    paused = 0
+    _level()
+    _help()
+
+
 def open(sw, sh):
-    wx = (sw - 480) // 2
-    wy = (sh - 34 - 220) // 2
-    window(wx, wy, 480, 220, "Airxonix")
-    fill(wx + 12, wy + 40, 456, 168, _c("ground"))
-    text_big(wx + 24, wy + 48, "Airxonix", _c("on"), 2)
-    text(wx + 24, wy + 92, "A game: a clone of Airxonix.", _c("text"))
-    text(wx + 24, wy + 114, "A game for META.", _c("text_dim"))
-    text(wx + 24, wy + 148, "Planned (T33 of the list): the program is not written yet.", _c("warn"))
-    text(wx + 24, wy + 180, "ESC closes", _c("text_dim"))
+    global wx, wy, fx, fy, mdx, mdy, paused, level, frame
+    ww = GW * CELL + 24
+    wh = GH * CELL + 104
+    wx = (sw - ww) // 2
+    wy = (sh - 34 - wh) // 2
+    window(wx, wy, ww, wh, "Airxonix")
+    fill(wx + 4, wy + 34, ww - 8, wh - 38, _c("ground"))
+    fx = wx + 12
+    fy = wy + 64
+    _new_game()
+    last = ticks()
     prev = 0
     while True:
         e = poll()
+        if _look_new() == 1:
+            fill(wx + 4, wy + 34, ww - 8, wh - 38, _c("ground"))
+            _field()
+            _bar()
+            _help()
         if e == 1:
-            if key() == 27:
+            k = key()
+            if k == 27:
                 break
+            if k == 0x80:
+                mdx = 0
+                mdy = -1
+            elif k == 0x81:
+                mdx = 0
+                mdy = 1
+            elif k == 0x82:
+                mdx = -1
+                mdy = 0
+            elif k == 0x83:
+                mdx = 1
+                mdy = 0
+            elif k == 32:
+                if drawing == 0:
+                    mdx = 0
+                    mdy = 0
+            elif k == 112 or k == 80:
+                paused = 1 - paused
+                _help()
+            elif k == 110 or k == 78:
+                _new_game()
         elif e == 2:
             mx = mouse_x()
             my = mouse_y()
             cursor_show(mx, my)
             b = mouse_buttons()
             if b == 1 and prev == 0:
-                if mx >= wx + 454 and mx < wx + 472 and my >= wy + 6 and my < wy + 24:
+                if mx >= wx + ww - 26 and mx < wx + ww - 8 and my >= wy + 6 and my < wy + 24:
                     break
             prev = b
+        now = ticks()
+        if now - last >= 4 and paused == 0 and over == 0:
+            last = now
+            frame = frame + 1
+            _unsprites()
+            if frame % 2 == 0:              # the player at half the pace of the game: 12 cells a second
+                _step_player()
+            _step_balls()
+            if filled * 100 >= GW * GH * 75 and over == 0:
+                level = level + 1
+                notify("Airxonix", "level " + str(level))
+                _level()
+            _sprites()
     cursor_hide()
     return 0
