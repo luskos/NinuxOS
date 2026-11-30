@@ -26,7 +26,14 @@ GL_KERNEL equ 0x1000000                 ;                 the kernel (its prefer
 GL_INITRD equ 0x8000000                 ;                 v3.2.52: the initrd (the VBIOS), at 128 MB
 VMX_MSRS  equ VMX_AREA + 0xB000         ; the MSR bitmap (4 KB)
 
-guest_linux:
+guest_linux:                            ; v3.2.53: the guest, then its whole log kept as the object guest_log
+        mov qword [rel gl_log_len],0
+        mov qword [rel gl_line_len],0
+        mov qword [rel gl_lines],0
+        mov qword [rel gl_hidden],0
+        call gl_body
+        jmp near gl_save_log
+gl_body:
         push rbx
         push rbp
         push r12
@@ -1101,7 +1108,7 @@ gl_port_out:                            ; edx = the port, eax = the value (al), 
         cmp edi,13
         jz gl_po_done
         inc qword [rel gl_chars]
-        jmp near api_put_letter
+        jmp near gl_guest_char          ; v3.2.53: into the log; only the lines that matter to the screen
 gl_po_reg:
         lea rdi,[rel gl_uart]
         mov [rdi + rdx],al
@@ -1504,6 +1511,202 @@ gl_tpend:
 gl_poll_next:
         dq 0
 gl_active:
+        dq 0
+
+; ---- v3.2.53: what the guest writes - all of it kept, only what matters shown ----------------------------------
+GL_LOG_ROOM equ 0x100000                ; 1 MB of the guest's log
+
+gl_guest_char:                          ; edi = a letter the guest wrote
+        cmp qword [rel gl_log_buf],0
+        jnz gl_gc_have
+        push rdi
+        mov rdi,GL_LOG_ROOM + 0x1000
+        call api_memory
+        pop rdi
+        test rax,rax
+        jz gl_gc_line
+        mov [rel gl_log_buf],rax
+gl_gc_have:
+        mov rax,[rel gl_log_len]
+        cmp rax,GL_LOG_ROOM
+        jae gl_gc_line
+        mov rcx,[rel gl_log_buf]
+        mov [rcx + 0x68 + rax],dil      ; (0x68: where an object's DATA begins - the log is made an object in place)
+        inc qword [rel gl_log_len]
+gl_gc_line:
+        mov rax,[rel gl_line_len]
+        cmp edi,10
+        jz gl_gc_end
+        cmp rax,250
+        jae gl_gc_end
+        lea rcx,[rel gl_line]
+        mov [rcx + rax],dil
+        inc qword [rel gl_line_len]
+        retq
+gl_gc_end:                              ; a whole line: shown if it says something that matters
+        inc qword [rel gl_lines]
+        lea rcx,[rel gl_line]
+        mov rax,[rel gl_line_len]
+        mov byte [rcx + rax],0
+        mov qword [rel gl_line_len],0
+        lea r10,[rel gl_words]
+gl_gc_word:
+        cmp byte [r10],0
+        jz gl_gc_hide
+        lea rsi,[rel gl_line]
+        mov rdi,r10
+        call gl_has
+        test eax,eax
+        jnz gl_gc_show
+gl_gc_skipword:
+        inc r10
+        cmp byte [r10 - 1],0
+        jnz gl_gc_skipword
+        jmp gl_gc_word
+gl_gc_show:
+        cmp qword [rel gl_hidden],0     ; (after dots, a new line first)
+        jz gl_gc_show2
+        mov qword [rel gl_hidden],0
+        mov edi,10
+        call api_put_letter
+gl_gc_show2:
+        lea rsi,[rel gl_line]
+gl_gc_put:
+        movzx edi,byte [rsi]
+        test edi,edi
+        jz gl_gc_nl
+        push rsi
+        call api_put_letter
+        pop rsi
+        inc rsi
+        jmp gl_gc_put
+gl_gc_nl:
+        mov edi,10
+        jmp near api_put_letter
+gl_gc_hide:                             ; not shown: a dot for every 20 lines, so it is seen that it goes on
+        inc qword [rel gl_hidden]
+        mov rax,[rel gl_lines]
+        xor edx,edx
+        mov ecx,20
+        div rcx
+        test edx,edx
+        jnz gl_gc_out
+        mov edi,'.'
+        jmp near api_put_letter
+gl_gc_out:
+        retq
+
+gl_has:                                 ; eax = 1 if the text at rsi has the text at rdi in it
+        mov r8,rsi
+gl_has_at:
+        cmp byte [r8],0
+        jz gl_has_no
+        mov r9,r8
+        mov r11,rdi
+gl_has_cmp:
+        mov al,[r11]
+        test al,al
+        jz gl_has_yes
+        cmp al,[r9]
+        jnz gl_has_next
+        inc r9
+        inc r11
+        jmp gl_has_cmp
+gl_has_next:
+        inc r8
+        jmp gl_has_at
+gl_has_yes:
+        mov eax,1
+        retq
+gl_has_no:
+        xor eax,eax
+        retq
+
+gl_save_log:                            ; the guest's log kept as the object guest_log (text), made in place
+        push rbx
+        push r12
+        push r14
+        call gl_save_in
+        pop r14
+        pop r12
+        pop rbx
+        retq
+gl_save_in:
+        mov rbx,[rel gl_log_buf]
+        test rbx,rbx
+        jz gl_sl_none
+        mov r14,[rel gl_log_len]
+        test r14,r14
+        jz gl_sl_none
+        lea r12,[r14 + 0x70]
+        and r12,-8                      ; where META begins
+        mov rdi,rbx                     ; the head of an object (as pyton/ninux_system.inc makes it)
+        xor eax,eax
+        mov ecx,0x68
+        rep stosb
+        mov dword [rbx],0x41534D4F
+        mov dword [rbx + 0x04],4
+        mov qword [rbx + 0x10],0x68
+        mov [rbx + 0x18],r12
+        mov qword [rbx + 0x38],1
+        mov dword [rbx + 0x48],2
+        mov [rbx + 0x58],r14
+        lea rdi,[rbx + 0x68]            ; the gap after the text, emptied
+        add rdi,r14
+        lea rcx,[rbx + r12]
+        sub rcx,rdi
+        xor eax,eax
+        rep stosb
+        lea rdi,[rbx + r12]             ; META
+        lea rsi,[rel gl_log_meta]
+        mov ecx,gl_log_meta_end - gl_log_meta
+        rep movsb
+        mov rax,rdi                     ; the end: its size, 'ASMO'
+        sub rax,rbx
+        add rax,0x17
+        and rax,-8
+        mov rcx,rax
+        mov [rbx + 0x08],rcx
+        lea rax,[rbx + rcx - 0x10]
+        mov [rax],rcx
+        mov dword [rax + 8],0x4F4D5341
+        lea rdi,[rel gl_log_name]
+        mov rsi,rbx
+        mov rdx,rcx
+        call api_ob_save
+        lea rdi,[rel gl_t_log]
+        call api_print
+        mov rdi,[rel gl_lines]
+        call print_number
+        lea rdi,[rel gl_t_log2]
+        jmp near api_print
+gl_sl_none:
+        retq
+
+gl_words:                               ; a line with one of these is shown (and every line is in guest_log)
+        db 'NinuxOS', 0, 'nouveau', 0, 'rror', 0, 'panic', 0, 'BUG', 0, 'ail', 0, 'Oops', 0
+        db '[drm]', 0, 'Call Trace', 0, 'RIP:', 0, 'Linux version', 0, 'PCI', 0, 'firmware', 0, 0
+gl_log_name:
+        db 'guest_log', 0
+gl_log_meta:
+        db 'type:text', 0, 'kind:text', 0, 'data:what the Linux guest wrote on its serial port (guest linux)', 0, 0
+gl_log_meta_end:
+gl_t_log:
+        db '  the whole of what the guest wrote (', 0
+gl_t_log2:
+        db ' lines) kept as the object guest_log - Npad or Reader shows it', 10, 0
+gl_line:
+        times 256 db 0
+        align 8, db 0
+gl_log_buf:
+        dq 0
+gl_log_len:
+        dq 0
+gl_line_len:
+        dq 0
+gl_lines:
+        dq 0
+gl_hidden:
         dq 0
 
 %include "GuestGpu.kasm"                ; v3.2.52: the GPU handed to the guest
