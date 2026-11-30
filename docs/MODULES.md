@@ -32,7 +32,7 @@ talks to the rest through (its **contract**), how it is tested by itself, and ho
 |---|---|---|---|---|---|---|
 | B1 | BIOS boot sector | `boot/Boot.kasm` (220 lines) | D1's disk layout | loads the loader at 0x7E00 | QEMU: reaches the loader | OWN |
 | B2 | UEFI start | `boot/Uefi.kasm` (790) | D1 (FAT volume in the image) | `\EFI\BOOT\BOOTX64.EFI` hands over to the kernel | QEMU with OVMF | OWN |
-| K1 | Kernel core + extension | `kernel/Kernel.kasm` (51 698 lines) | everything below the API | the API table (A1) | NASM: same bytes; QEMU: shell + desktop start | **MONO** |
+| K1 | Kernel core + extension | `kernel/Kernel.kasm` (51 698 lines; the current kernel - the same one the Y520 runs) | everything below the API | the API table (A1) | NASM: same bytes; QEMU: shell + desktop start | **MONO** |
 | K2 | Kernel additions | `kernel/New.kasm` (6 298) | K1's internal labels | appended at the end of the extension | as K1 | TIED to K1 |
 | K3 | Kernel suits | `kernel/suits/*.kasm`: Tools (0x30000), Sound (0x80000), USB12 (0x82000), Network (0x86000), Words (0x8E000), Chips/Rays (0x96000), Puffer, Tuner, Bench, Light | K1's functions, by address | each suit at its fixed address and size | NASM same bytes; the suit's shell word in QEMU | TIED |
 | K4 | Kernel seeds | `kernel/seed/` Seed, Trainman, Vatman | K1 | - | - | to be described |
@@ -47,15 +47,16 @@ talks to the rest through (its **contract**), how it is tested by itself, and ho
 | S1 | Protection | Sentinel (`build/objects/sentinel.asmo`, words in Words/Tools), `apps/Auth.asmo`, `tools/source_container.py`, `pyton/locked.py`, the build's signing | K1, D1 | what may run; what is locked | `apps/Stranger.asmo`, `test/tamper.py` | TIED to D1 and K1 |
 | U1 | Updates (vDNA) | `tools/vdna.py`, `pyton/vdna.py`, `apps/Construct.asmo`, the `strain` word | D1, S1 | a signed strain holding only the changed objects | `strain NAME` in QEMU (seen v3.2.26) | OWN |
 | D1 | The disk image | `tools/build_disk.py` (1 306) | every facet above | one `disk.img` with the cabinet | `test/check_disk.py` | the one place all facets meet |
-| R1 | Release | `tools/release.py`, `tools/pack_git.py` | D1, git | notes in, a tagged version out | one release | **out of date**: still pushes only the sealed archive and zips the chat into git |
+| R1 | Release | `tools/release.py`, `tools/pack_git.py` | D1, git | notes in, a tagged, pushed version out | one release | OWN; plain push since v3.2.35, `--sealed` for the archive |
 | M1 | The phone (Xperia PLAY) | `pyton/examples/carry/*` (screen, loader, shell, probes), `tools/carry.py`, `fastboot.py`, `adb.py`, `pipe_send.py`, `docs/XPERIA_PLAY.md` | T2 (armlinux), Sony's 2.6.32 kernel | an ARM Linux init; constructs fed over USB | `fastboot boot`, then `pipe_send` | OWN; the dual boot and `flash` are written, **not tried** |
 | X1 | Engine lab | Photon (`Light`, `Rays` suits, `docs/PHOTON.md`, `ENGINE_LAB.md`), `pyton/eu.py` (Intel GPU), `apps/Doom.asmo`, Asmoncraft | K3, A1 | - | its own demo | experiments |
 | X2 | Languages of the interface | `lang/*.tsv` (es, hi, ru, zh), `tools/lang.py`, `tools/texts.py` | D1 | text id -> text | - | OWN |
 
 ## Where it is not modular yet (most important first)
 
-1. **The kernel (K1) is one piece.** It was read back from the compiled v2.9.59, so its names are mostly
-   addresses (`fn_ADDR`, `L_ADDR`) and about 41% of it is still rows of bytes. Nothing in it may move
+1. **The kernel (K1) is one piece.** It is the current kernel - 58 commits and some 46 700 lines of work since
+   October are in it - but its file began as a reading-back of the compiled v2.9.59 when the source was lost, and
+   that shows in its form: many names are still addresses (`fn_ADDR`, `L_ADDR`) and about 41% of it is rows of bytes. Nothing in it may move
    (TODO.md, "Can the kernel be moved?"): the core is checked by SHA-256 and its size is a number in the loader,
    and new code only goes at the end (K2) through calls exactly as long as what they replace. Every kernel
    change is a change to the whole kernel.
@@ -70,8 +71,8 @@ talks to the rest through (its **contract**), how it is tested by itself, and ho
 5. **Stale doubles.** `apps/*.other@0x....asmo` (Asmoncraft, Interfacer), `pages/Deskmenu@0x442200.asmo`,
    Notepad beside Npad, the old Calc and Chronos, and compiled outputs kept in git (`objects/*.asmo.kasm`,
    `build/objects`, `build/add`: 427 files, about 15 MB). They make "which file is the real one" unclear.
-6. **The release (R1)** still follows the 14 October decision (sealed archive only, chat in git). That
-   decision was changed on 30 November 2026: plain pushes to GitHub again, the chat stays off git.
+6. ~~**The release (R1)** followed the 14 October decision (sealed archive only, chat in git).~~ Done 30 November
+   2026: plain pushes to GitHub again, the chat stays off git.
 
 ## The way a patch goes (one facet at a time)
 
@@ -85,8 +86,8 @@ that needs the facets on the other side tested too.
 
 ## The order proposed
 
-1. **R1**: `release.py` pushes plainly to GitHub, no chat zip, no sealed archive by default. Small; tested by the
-   next release.
+1. ~~**R1**: `release.py` pushes plainly to GitHub, no chat zip, no sealed archive by default.~~ Written; tested by
+   the next release.
 2. **A1**: the API written down whole (`docs/API.md`): every slot, what goes in, what comes out, the unknown
    ones found. A `CoreTest` that calls each slot once. No change to the system's behaviour.
 3. **P4 clean-up**: the stale doubles out of the repo, compiled outputs out of git (the build makes them again).

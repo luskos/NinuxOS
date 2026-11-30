@@ -12,13 +12,15 @@ have to go on from another account"). Kept current by whoever works next.
 
 **How to work**: DIRECTIVE.md, then docs/PARADIGM.md. A release is one step: write a notes file as
 tools/release_notes_example.py shows and run `python tools/release.py NOTES.py` from this folder (papers, build,
-proof against NASM, commit, tag, the sealed push). A new session adds the first 8 letters of its id to the list in
-tools/release.py, so that its conversation goes into docs/chat. Scripts that patch files are written as files and
+proof against NASM, commit, tag, push to GitHub; `--sealed` also pushes the locked archive). Since 30 November 2026 the
+chat is no longer zipped into docs/chat. Scripts that patch files are written as files and
 run - never typed into the shell (backslashes are lost there). The owner tries things on his Lenovo Y520; the
 system can be run here in QEMU (`python tools/qemu/qrun.py SCRIPT --img IMAGE --out DIR`, scripts in test/qemu).
 
 **The owner's decisions of 14 October 2026**:
-- The project stays on the PC and goes to GitHub as before, **only as the locked archive**
+- *Changed by the owner on 30 November 2026: the project goes to GitHub plainly again (`main` and the version tags,
+  every release); the locked archive is now optional (`release.py NOTES.py --sealed`). The facets: docs/MODULES.md.*
+- (14 October, no longer standing:) The project stays on the PC and goes to GitHub as before, **only as the locked archive**
   (`tools/pack_git.py --push`; nothing is deleted there: "I have one stick only - if something happens to it I
   lose the whole project"). The source goes onto the stick with every build as now (the texts in disk.img, the
   whole container 1 GiB in). The passphrase is the one line of build/key/archive.pass - his, never read aloud.

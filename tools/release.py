@@ -1,12 +1,14 @@
-# release.py NOTES.py - one release written into the papers, built, proved, committed, tagged, pushed sealed.
-# NOTES.py sets: NEW, TODO (the entry, without its "- [ ] **vX**" head), CHANGE, TRY (or ''), README (one line), COMMIT,
+# release.py NOTES.py [--sealed] - one release written into the papers, built, proved, committed, tagged, pushed.
+# NOTES.py sets: NEW, TODO (the entry, without its "- [ ] **vX**" head), CHANGE, TRY (or ''), COMMIT,
 # and may set PATCHES = [(file, [(old, new), ...]), ...] for more places. Run from NinuxOS_v3.
 # Nothing is committed unless the build ended well, NASM gave the same bytes and the image says the new version.
+# v3.2.35 (the owner, 30 November 2026: plain uploads to GitHub again): the commit and its tag are pushed to
+# origin as they are; the chat is no longer zipped into docs/chat. --sealed also makes and pushes the locked
+# archive of tools/pack_git.py to the branch `sealed`, as before. (README in NOTES.py is no longer needed.)
 import os
 import re
 import subprocess
 import sys
-import zipfile
 from datetime import date
 
 n = {}
@@ -42,16 +44,6 @@ patch('CHANGELOG.md', [('- **v%s** (' % OLD, '- **v%s** (%s)\n  - %s\n- **v%s** 
 open('VERSION', 'w', newline='\n').write(NEW + '\n')
 patch('docs/OPISANIE.md', [('Описание на системата към v' + OLD, 'Описание на системата към v' + NEW)])
 patch('docs/NinuxOS_Architecture.tex', [('as of v%s.' % OLD, 'as of v%s.' % NEW), ('project version ' + OLD, 'project version ' + NEW)])
-home = os.path.expanduser('~/.claude/projects/C--Users-Vatlot-Desktop-Claude-Ninux')
-os.remove('docs/chat/2026-10-11_v3.0.87_to_v%s.zip' % OLD)
-with zipfile.ZipFile('docs/chat/2026-10-11_v3.0.87_to_v%s.zip' % NEW, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as f:
-    for name in sorted(os.listdir(home)):
-        if name.endswith('.jsonl') and name[:8] in ('4defb7c9', '0e02a308', '18e25466', 'fd03b9dc', '309c55a5', '64ceeff6', '0b369c3f', '1a4fbfd4', '0e247b27'):
-            f.write(os.path.join(home, name), name)
-readme = open('docs/chat/README.md', encoding='utf-8').read()
-last = re.search(r'^(\d+)\. v%s: ' % re.escape(OLD), readme, re.M)
-patch('docs/chat/README.md', [('_to_v%s.zip` holds' % OLD, '_to_v%s.zip` holds' % NEW),
-                              (last.group(), '%d. v%s: %s\n%s' % (int(last.group(1)) + 1, NEW, n['README'].strip(), last.group()))])
 open('build/work/commit_msg.txt', 'w', encoding='utf-8', newline='\n').write(
     'v%s: %s\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n' % (NEW, n['COMMIT'].strip()))
 print('recorded', NEW)
@@ -77,5 +69,12 @@ for cmd in (['git', 'add', '-A'], ['git', 'commit', '-q', '-F', 'build/work/comm
     r = run(cmd)
     if r.returncode:
         sys.exit('git stopped: ' + r.stdout + r.stderr)
-p = run([sys.executable, 'tools/pack_git.py', '--push'])
-print((p.stdout + p.stderr).strip().split('\n')[-1][:100])
+for cmd in (['git', 'push', '-q', 'origin', 'HEAD'], ['git', 'push', '-q', 'origin', 'v' + NEW]):
+    r = run(cmd)
+    if r.returncode:
+        sys.exit('committed and tagged v%s, but the push stopped (run `git push origin HEAD --tags` again): %s'
+                 % (NEW, (r.stdout + r.stderr).strip()[-300:]))
+print('pushed v%s to GitHub' % NEW)
+if '--sealed' in sys.argv:
+    p = run([sys.executable, 'tools/pack_git.py', '--push'])
+    print((p.stdout + p.stderr).strip().split('\n')[-1][:100])
