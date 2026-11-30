@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.2.34 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.2.35 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1146,6 +1146,13 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.2.35** **Back on GitHub; the facets and the API written down (30 November 2026).** The project goes to GitHub plainly
+again (the owner: the old "archive only" was paranoia): `main` and every version tag, history cleaned of the chat zips and
+the 121 MB QEMU log. tools/release.py pushes the commit and its tag itself (`--sealed` for the locked archive as before);
+docs/MODULES.md - every facet of the system, its files, its contract, its own test, how self-standing it is, and the
+order of work, one facet at a time; docs/API.md - the 44 places of the system's table, the numbers of +0x118 and +0x110,
+what the Sentinel guards, the rules of the contract and what is still open; apps/Apitest.asmo (`apitest`) - every safe
+system function called once. T125 work-in-progress kept: the dual boot in tools/carry.py and `fastboot flash` (not tried).
 - [ ] **v3.2.34** **T125: the first NinuxOS shell on the Xperia PLAY, fed by the constructor.** pyton/examples/carry/shell.py is a
 construct: a scrolling console and a keyboard drawn on the screen (the PLAY slides out a gamepad, not a QWERTY) - tap
 a key with a finger (the touchscreen is calibrated once by tapping two corners twice and kept in /cal while the
@@ -3525,7 +3532,10 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.34):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.35):
+      106. *apitest (v3.2.35)*: open Apitest from the desk (or type `apitest` in the shell). Each line says a function, what it
+gave and ok / FAIL; the last line counts them. Photograph the window, or send the serial log's `apitest:` lines (QEMU).
+Every FAIL is a place of docs/API.md that does not do what it says.
       105. *NinuxOS on the real telephone (v3.2.29)*: on the telephone - USB debugging on (Settings - Applications -
 Development), USB as MSC mode, Zadig puts WinUSB on its ADB interface (the one whose USB ID ends 615D, Interface 1).
 `python tools/adb.py devices` (says R800i, 2.3.4, uid 2000 shell), then `python tools/adb.py carry` - pushes NinuxOS to
