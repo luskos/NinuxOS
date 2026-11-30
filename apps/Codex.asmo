@@ -187,6 +187,21 @@ def _all():
     _status("Enter: start a program / how a library or a suit is used     ESC: close")
 
 
+def _resized():
+    # v3.2.44 (T05, T106): pulled by its corner or made whole by a double click - more rows when taller
+    global WW, WH, ROWS, top
+    WW = max(window_w(), 720)
+    WH = max(window_h(), 560)
+    ROWS = (WH - 66 - 8 - 196) // 20
+    if ROWS < 4:
+        ROWS = 4
+    if sel >= top + ROWS:
+        top = sel - ROWS + 1
+    window(WX, WY, WW, WH, "Codex")
+    fill(WX + 4, WY + 34, WW - 8, WH - 38, _c("ground"))
+    _all()
+
+
 def _go(j):
     global sel, top
     if len(IDX) == 0:
@@ -228,6 +243,7 @@ def open(sw, sh):
     if WY < 0:
         WY = 0
     window(WX, WY, WW, WH, "Codex")
+    asked = window_w()                  # v3.2.44: a program that asks how big its window is can be pulled by its corner
     fill(WX + 4, WY + 34, WW - 8, WH - 38, _c("ground"))
     _collect()
     _all()
@@ -237,6 +253,8 @@ def open(sw, sh):
         if _look_new() == 1:
             fill(WX + 4, WY + 34, WW - 8, WH - 38, _c("ground"))
             _all()
+        if e == 3:
+            _resized()
         if e == 1:
             k = key()
             if k == 27:

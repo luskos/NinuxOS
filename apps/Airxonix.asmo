@@ -49,6 +49,8 @@ wx = 0
 wy = 0
 fx = 0                          # where the field is drawn
 fy = 0
+ww = 0                          # the window's size
+wh = 0
 
 
 def draw(x, y):
@@ -312,6 +314,20 @@ def _help():
     text(wx + 16, wy + 68 + GH * CELL, t, _c("text_dim"))
 
 
+def _resized():
+    # v3.2.44 (T05, T106): pulled by its corner or made whole by a double click - the field stands in the middle
+    global fx, fy, ww, wh
+    ww = max(window_w(), GW * CELL + 24)
+    wh = max(window_h(), GH * CELL + 104)
+    window(wx, wy, ww, wh, "Airxonix")
+    fill(wx + 4, wy + 34, ww - 8, wh - 38, _c("ground"))
+    fx = wx + (ww - GW * CELL) // 2
+    fy = wy + 64 + (wh - GH * CELL - 104) // 2
+    _field()
+    _bar()
+    _help()
+
+
 def _new_game():
     global lives, level, score, over, paused
     lives = 3
@@ -324,12 +340,13 @@ def _new_game():
 
 
 def open(sw, sh):
-    global wx, wy, fx, fy, mdx, mdy, paused, level, frame
+    global wx, wy, fx, fy, mdx, mdy, paused, level, frame, ww, wh
     ww = GW * CELL + 24
     wh = GH * CELL + 104
     wx = (sw - ww) // 2
     wy = (sh - 34 - wh) // 2
     window(wx, wy, ww, wh, "Airxonix")
+    asked = window_w()                  # v3.2.44: a program that asks how big its window is can be pulled by its corner
     fill(wx + 4, wy + 34, ww - 8, wh - 38, _c("ground"))
     fx = wx + 12
     fy = wy + 64
@@ -343,6 +360,8 @@ def open(sw, sh):
             _field()
             _bar()
             _help()
+        if e == 3:
+            _resized()
         if e == 1:
             k = key()
             if k == 27:

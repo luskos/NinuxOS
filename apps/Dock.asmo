@@ -252,6 +252,14 @@ def _frame():
     _status(status)
 
 
+def _resized():
+    # v3.2.44 (T05, T106): the window was pulled by its corner or made whole by a double click - laid out by its new size
+    global WW, WH
+    WW = max(window_w(), 760)
+    WH = max(window_h(), 480)
+    _frame()
+
+
 def _fetch(address, what, machine):
     _status("Fetching '" + what + "' from " + machine + " ...")
     said = _last(_sh("get " + address + " " + what))
@@ -359,10 +367,15 @@ def open(sw, sh):
     if len(_trim(load_text("go"))) > 0:
         panel = 3
     _frame()
+    asked = window_w()                  # v3.2.44: a program that asks how big its window is can be pulled by its corner
     _go_first()
     running = 1
     while running == 1:
-        if poll() != 1:
+        e = poll()
+        if e == 3:
+            _resized()
+            continue
+        if e != 1:
             continue
         k = key()
         if asking != 0:

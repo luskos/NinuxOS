@@ -158,6 +158,14 @@ def _frame():
     _status(status)
 
 
+def _resized():
+    # v3.2.44 (T05, T106): the window was pulled by its corner or made whole by a double click - laid out by its new size
+    global WW, WH
+    WW = max(window_w(), 720)
+    WH = max(window_h(), 440)
+    _frame()
+
+
 def _send():
     global msg
     if len(to) < 3 or "@" not in to:
@@ -185,8 +193,13 @@ def open(sw, sh):
     me = _handle()
     _collect()
     _frame()
+    asked = window_w()                  # v3.2.44: a program that asks how big its window is can be pulled by its corner
     while True:
-        if poll() != 1:
+        e = poll()
+        if e == 3:
+            _resized()
+            continue
+        if e != 1:
             continue
         k = key()
         if k == 27:

@@ -96,6 +96,15 @@ def _all():
         i = i + 1
 
 
+def _resized():
+    # v3.2.44 (T05, T106): the window was pulled by its corner or made whole by a double click - laid out by its new size
+    global WW, WH
+    WW = max(window_w(), 860)
+    WH = max(window_h(), 600)
+    window(wx, wy, WW, WH, "Reach")
+    _all()
+
+
 def _name():
     # a name for the object Tab keeps: far_ and the letters and figures of the address
     s = "far_"
@@ -156,6 +165,7 @@ def open(sw, sh):
     wx = (sw - WW) // 2
     wy = (sh - 34 - WH) // 2
     window(wx, wy, WW, WH, "Reach")
+    asked_size = window_w()             # v3.2.44: a program that asks how big its window is can be pulled by its corner
     LK.append(look_load())
     R.append(reach_new())
     if reach_wire():
@@ -169,6 +179,8 @@ def open(sw, sh):
         e = poll()
         if look_renew(LK) == 1:
             _all()
+        if e == 3:
+            _resized()
         p = reach_step(R[0])
         if p is not None:
             if _came(p) == 1:

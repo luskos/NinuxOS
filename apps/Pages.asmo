@@ -701,6 +701,16 @@ def _show():
     return 0
 
 
+def _resized():
+    # v3.2.44 (T05, T106): pulled by its corner or made whole by a double click - the page laid out anew for the width
+    global WW, WH
+    WW = max(window_w(), 480)
+    WH = max(window_h(), 320)
+    if len(ROOT) > 0:
+        _layout(ROOT[0], wx + 14, wy + 40, WW - 28)
+    _show()
+
+
 # ------------------------------------------------------------------ pages and actions
 
 def _load(name, keep_back):
@@ -903,9 +913,12 @@ def open(sw, sh):
     if asked == "" or _load(asked, 0) == 0:
         _list_page()
     _show()
+    asked_size = window_w()             # v3.2.44: a program that asks how big its window is can be pulled by its corner
     prev = 0
     while True:
         e = poll()
+        if e == 3:
+            _resized()
         if e == 1:
             k = key()
             if k == 27:

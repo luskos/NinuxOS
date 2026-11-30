@@ -43,6 +43,14 @@ def _show():
         y = y + 18
 
 
+def _resized():
+    # v3.2.44 (T05, T106): the window was pulled by its corner or made whole by a double click - laid out by its new size
+    global WW, WH
+    WW = max(window_w(), 560)
+    WH = max(window_h(), 260)
+    _show()
+
+
 def _ask(how):
     while len(said) > 0:
         said.pop()
@@ -72,8 +80,11 @@ def open(sw, sh):
     wx = (sw - WW) // 2
     wy = 60
     _show()
+    asked = window_w()                  # v3.2.44: a program that asks how big its window is can be pulled by its corner
     while True:
         e = poll()
+        if e == 3:
+            _resized()
         if e == 1:
             k = key()
             if k == 27:

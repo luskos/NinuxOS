@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.2.43 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.2.44 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1146,6 +1146,13 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.2.44** **The TODO run, batch 2 part 1: T05 / T106 for seven more programs (30 November 2026).** Dock, Socials, Reach, Basetry, Pages,
+Codex and Airxonix ask how big their window is (so the kernel lets it be pulled by its corner and made whole by a double
+click) and lay themselves out again when poll() says 3: Codex and Files-like lists take more rows, Pages lays its page out
+anew for the width, Airxonix keeps its field in the middle; each keeps its first size as the least. Seen in QEMU: Codex,
+Pages and Dock made whole by a double click on their bar. Left of T05/T106: the programs v2.9.59 came with that the new
+py2asm does not compile yet (Calc, Chronos, Mail, Notepad ...: their old objects cannot ask), Interfacer (its canvas is the
+page's own size), Doom (its picture has one size), and the outline while a corner is held.
 - [ ] **v3.2.43** **The TODO run, batch 1 (30 November 2026; the owner: "go from most trivial to complicated, bulk jobs first"; QEMU allowed for the
 whole run).** *T33 Airxonix*: the game written (apps/Airxonix.asmo) - land, sea, a line drawn, closed lines fill every part
 of the sea no ball is in (a flood from each ball), a ball on the line costs a life, 75 % for the next level with a ball more;
@@ -3604,7 +3611,7 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.43):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.44):
       106. *apitest (v3.2.35)*: open Apitest from the desk (or type `apitest` in the shell). Each line says a function, what it
 gave and ok / FAIL; the last line counts them. Photograph the window, or send the serial log's `apitest:` lines (QEMU).
 Every FAIL is a place of docs/API.md that does not do what it says.
