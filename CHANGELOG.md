@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.2.38** (30 November 2026)
+  - The kernel given room, step 1: where the extension lies after the core is worked out by the assembler (`dd core_end`), not the number 0x17010 - the core may grow at its end. The same bytes. Measured: 8 bytes left on the disk, 12.8 KB in memory; steps 2 and 3 (suits above 1 MB) in TODO.md.
 - **v3.2.37** (30 November 2026)
   - Apitest test v5: DATA read from `font`; the relay asked under the box of the task that runs it. Findings and the one open fault (relay_take in shell mode) written into docs/API.md.
 - **v3.2.36** (30 November 2026)

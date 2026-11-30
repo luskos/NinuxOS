@@ -795,8 +795,8 @@ d_085ca:
         db 0x00, 0x00
         db 'NINUX-EXT-LOAD::'
 
-d_085dc:
-        db 0x10, 0x70, 0x01, 0x00
+d_085dc:                                ; where the extension lies once the boot sector has read the kernel: right after the core.
+        dd core_end                     ; v3.2.38: worked out by the assembler (it was the number 0x17010, so the core could not grow)
         db 'NINUX-IMG-SECT::'
 
 d_085f0:
@@ -15434,6 +15434,8 @@ d_16fc9:
 d_16fdd:
         db ' bytes: SHA-256 MISMATCH - system operations off', 10, 0
         db 0x00
+
+core_end:                               ; v3.2.38: the end of the core - the extension follows it on the disk and in memory
 
 section .ext vstart=0x50000 follows=.core align=1
 
