@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.2.51** (30 November 2026)
+  - `guest vbios`: the NVIDIA card's VBIOS read from the laptop's ACPI (_ROM) and kept as the object gpu_vbios, for the guest's driver.
 - **v3.2.50** (30 November 2026)
   - `guest linux`: Linux 6.12 started as NinuxOS's guest - 128 MB, a serial port printed in the shell, an x2APIC timer; ESC stops it.
 - **v3.2.49** (30 November 2026)

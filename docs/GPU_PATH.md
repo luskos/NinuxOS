@@ -27,7 +27,9 @@ on RTX 20/30/40 under NVIDIA's own driver; it drives nothing, and the Y520's GTX
 3. **Linux starts as the guest.** (v3.2.50: `guest linux`, kernel/GuestLinux.kasm; the guest tools/guest/ -> assets/guest/bzImage) - **works on the Y520**. A bzImage loaded straight (its boot protocol, no BIOS in the guest), a serial
    port emulated for its console, the timer and interrupts; its memory first at the same addresses it sees
    (so the card's own reads and writes land right even without the IOMMU), the IOMMU after.
-4. **The card handed over.** Its BARs mapped into the guest, its interrupts (MSI) passed in; if the firmware
+4. **The card handed over.** 4a (v3.2.51): `guest vbios` - its VBIOS from ACPI _ROM, kept as gpu_vbios. 4b: VT-d - the
+   card's own reads and writes kept inside the guest's memory (every other device passed through). 4c: its config space,
+   its BARs mapped, its MSI given to the guest. Its BARs mapped into the guest, its interrupts (MSI) passed in; if the firmware
    keeps it powered off, the ACPI method that powers it run first (acpi run).
 5. **The guest image.** A minimal Linux with NVIDIA's driver for Pascal (the 580 line) and a render server
    (EGL, headless); built here, carried as an object.

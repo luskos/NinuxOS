@@ -61,6 +61,8 @@ def main():
             _usbc()
         elif what == "guest":
             _gpu()
+        elif what == "gvbios":
+            _gpu_rom()
         else:
             print("acpi devices | acpi i2c | acpi touch | acpi wifi | guest | acpi run PATH [N ...] | acpi names [PART] | acpi dump | battery")
     except ValueError:
@@ -2436,3 +2438,88 @@ def _gpu():
         t = t + ln + chr(10)
     save_text("gpu_check", t)
     print("(kept in the object gpu_check)")
+
+
+# ---- v3.2.51, the GPU path, step 4a: the NVIDIA card's own firmware (VBIOS), kept as an object ---------------
+# On a laptop with two graphics (Optimus) the NVIDIA card has no ROM of its own that can be read: its VBIOS is in the
+# laptop's firmware, handed out by the ACPI method _ROM of the card's device (_ROM(offset, length), 4 KB at most at
+# a time). The guest Linux has no ACPI, so NinuxOS reads it here and keeps it as the object gpu_vbios; the guest's
+# driver is given it from there. A VBIOS begins with 55 AA; its images follow one another (the last says so).
+
+def _gpu_rom():
+    print("guest vbios: the NVIDIA card's VBIOS, from the laptop's ACPI (_ROM)")
+    found = []
+    for k in range(1, len(N_NAME)):
+        if N_KIND[k] == 0 and _child(k, "_ROM") >= 0:
+            found.append(k)
+    if len(found) == 0:
+        print("  no device of the ACPI tables has _ROM: this laptop does not hand out a VBIOS that way.")
+        return
+    for k in found:
+        print("  _ROM at " + _path(k))
+    best = []
+    bestk = -1
+    for k in found:
+        data = []
+        off = 0
+        while off < 0x40000:
+            try:
+                v = _method(k, "_ROM", [[1, off], [1, 0x1000]])
+            except ValueError:
+                break
+            if v is None:
+                break
+            part = _bytes_of(v)
+            if len(part) == 0:
+                break
+            for b in part:
+                data.append(b)
+            if len(part) < 0x1000:
+                break
+            off = off + 0x1000
+        if len(data) >= 2 and data[0] == 0x55 and data[1] == 0xAA and len(data) > len(best):
+            best = data
+            bestk = k
+        print("  " + _path(k) + ": " + str(len(data)) + " bytes, " + ("begins 55 AA" if len(data) >= 2 and data[0] == 0x55 and data[1] == 0xAA else "not a ROM"))
+    if bestk < 0:
+        print("  none of them gave a VBIOS (55 AA).")
+        return
+    size = _vbios_size(best)
+    if size > 0 and size < len(best):
+        best = best[:size]
+    name = ""
+    i = 0
+    while i + 4 < len(best) and i < 0x400:                  # its own name, as the card's makers wrote it
+        c = best[i]
+        if c >= 32 and c < 127:
+            name = name + chr(c)
+        elif len(name) >= 12:
+            break
+        else:
+            name = ""
+        i = i + 1
+    t = "".join([chr(b) for b in best])
+    meta = "type:data\nname:gpu_vbios\nkind:data\ndata:the NVIDIA card's VBIOS, " + str(len(best)) + " bytes, from ACPI " + _path(bestk) + "._ROM\ndesktop:no\nmade:guest vbios"
+    if save_object("gpu_vbios", t, meta) < 0:
+        print("  it could not be kept (no room in the cabinet?)")
+        return
+    print("  kept as the object gpu_vbios: " + str(len(best)) + " bytes" + (" - " + name if name != "" else ""))
+
+
+def _vbios_size(d):
+    """the length of the images of a ROM, one after the other (PCI data structure: its length, the last-image bit)"""
+    at = 0
+    n = 0
+    while at + 0x1a < len(d) and n < 8:
+        if d[at] != 0x55 or d[at + 1] != 0xAA:
+            break
+        p = at + (d[at + 0x18] | (d[at + 0x19] << 8))
+        if p + 0x16 > len(d) or d[p] != 0x50 or d[p + 1] != 0x43 or d[p + 2] != 0x49 or d[p + 3] != 0x52:   # "PCIR"
+            break
+        ln = (d[p + 0x10] | (d[p + 0x11] << 8)) * 512
+        last = d[p + 0x15] & 0x80
+        at = at + ln
+        n = n + 1
+        if last != 0 or ln == 0:
+            break
+    return at

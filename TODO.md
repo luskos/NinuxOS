@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.2.50 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.2.51 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1146,6 +1146,10 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.2.51** **The GPU path, step 4a: the card's VBIOS (30 November 2026).** On a laptop with two graphics the NVIDIA
+card's firmware is handed out by ACPI (_ROM of its device), and the guest has no ACPI: `guest vbios` (the object acpi)
+finds the devices with _ROM, reads 4 KB at a time, takes the one that begins 55 AA, measures its images (PCIR: length,
+the last one) and keeps it as the object gpu_vbios - for the guest's driver. Seen in QEMU (no _ROM there: said so).
 - [ ] **v3.2.50** **The GPU path, step 3: Linux as the guest (30 November 2026).** `guest linux` (kernel/GuestLinux.kasm):
 the object guestlinux (assets/guest/bzImage - Linux 6.12, busybox inside; tools/guest/build.sh, linux.config, init; in the
 drawer guestos) put into 128 MB of its own and started in 64 bits by Linux's boot protocol (boot_params, e820, the command
@@ -3659,7 +3663,7 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.50):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.51):
       106. *apitest (v3.2.35)*: open Apitest from the desk (or type `apitest` in the shell). Each line says a function, what it
 gave and ok / FAIL; the last line counts them. Photograph the window, or send the serial log's `apitest:` lines (QEMU).
 Every FAIL is a place of docs/API.md that does not do what it says.

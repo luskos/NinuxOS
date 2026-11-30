@@ -5083,10 +5083,15 @@ guest_command:                          ; v3.2.47: `guest` - can this machine le
         jmp near L_0b044
 guest_linux_word:
         cmp byte [r12],'l'              ; v3.2.50: `guest linux` - Linux as the guest (kernel/GuestLinux.kasm)
-        jnz guest_ask
+        jnz guest_vbios_word
         add rsp,0x8
         call guest_linux
         jmp near L_0b044
+guest_vbios_word:
+        cmp byte [r12],'v'              ; v3.2.51: `guest vbios` - the NVIDIA card's VBIOS from ACPI, kept (the object acpi)
+        jnz guest_ask
+        lea r12,[rel guest_vbios_text]
+        jmp near acpi_command
 guest_ask:
         lea r12,[rel guest_word]
         jmp near acpi_command
@@ -5666,6 +5671,8 @@ usbc_word:
         db 'usbc', 0
 guest_word:
         db 'guest', 0
+guest_vbios_text:
+        db 'gvbios', 0
 link_word:
         db 'link', 0
 import_word:
