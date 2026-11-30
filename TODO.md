@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.2.35 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.2.36 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1146,6 +1146,7 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.2.36** **Apitest test v4 (30 November 2026).** The owner ran Apitest on the Y520 in both modes. Found: a program has no DATA by design (data_len of a program is 0 - the test now reads the page `about`; docs/API.md); the relay check failed in both modes with every number looking right - now four lines (put, has, take with the text and its length, has after take). Lines numbered; window and task lines say "desktop only" in shell mode; the title shows the test version and the system version.
 - [ ] **v3.2.35** **Back on GitHub; the facets and the API written down (30 November 2026).** The project goes to GitHub plainly
 again (the owner: the old "archive only" was paranoia): `main` and every version tag, history cleaned of the chat zips and
 the 121 MB QEMU log. tools/release.py pushes the commit and its tag itself (`--sealed` for the locked archive as before);
@@ -3532,7 +3533,7 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.35):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.36):
       106. *apitest (v3.2.35)*: open Apitest from the desk (or type `apitest` in the shell). Each line says a function, what it
 gave and ok / FAIL; the last line counts them. Photograph the window, or send the serial log's `apitest:` lines (QEMU).
 Every FAIL is a place of docs/API.md that does not do what it says.

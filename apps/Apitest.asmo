@@ -1,4 +1,4 @@
-# Apitest.asmo - Apitest: every system function a program may call safely, called once (NinuxOS v3.2.36; A1 of
+# Apitest.asmo - Apitest, test v4: every system function a program may call safely, called once (NinuxOS v3.2.36; A1 of
 # docs/MODULES.md, the contract written in docs/API.md).
 #
 # What it is for: every program of NinuxOS reaches the machine only through the system's functions (docs/API.md).
@@ -16,7 +16,9 @@ wy = 0
 row = 0
 passed = 0
 failed = 0
+skipped = 0
 fails = []
+desk = 1
 
 
 def draw(x, y):
@@ -27,22 +29,35 @@ def draw(x, y):
 
 
 def _check(name, ok, wanted, got, meaning):
-    global row, passed, failed
+    _line(name, ok, wanted, got, meaning, 0)
+
+
+def _desk(name, ok, wanted, got, meaning):
+    _line(name, ok, wanted, got, meaning, 1)
+
+
+def _line(name, ok, wanted, got, meaning, deskonly):
+    global row, passed, failed, skipped
     verdict = "ok"
     colour = 0x2E7D32
-    if ok == 0:
+    if deskonly == 1 and desk == 0:
+        verdict = "desktop only"
+        colour = 0x55606A
+        skipped = skipped + 1
+    elif ok == 0:
         verdict = "FAIL"
         colour = 0xC62828
         failed = failed + 1
-        fails.append(name + ": " + meaning)
+        fails.append(str(row + 1) + ". " + name + ": " + meaning)
     else:
         passed = passed + 1
     y = wy + 58 + row * 18
-    text(wx + 12, y, name, 0x202020)
+    text(wx + 12, y, str(row + 1) + ".", 0x55606A)
+    text(wx + 40, y, name, 0x202020)
     text(wx + 200, y, wanted, 0x55606A)
     text(wx + 470, y, got, 0x202020)
     text(wx + 800, y, verdict, colour)
-    log("apitest: " + verdict + " " + name + " - wanted " + wanted + ", got " + got)
+    log("apitest: " + str(row + 1) + ". " + verdict + " " + name + " - wanted " + wanted + ", got " + got)
     row = row + 1
 
 
@@ -53,6 +68,10 @@ def _yes(c):
 
 
 def _run():
+    global desk
+    desk = 1
+    if window_w() <= 0:
+        desk = 0
     sw = screen_w()
     _check("screen_w", _yes(sw > 0), "more than 0", str(sw), "the width of the screen; every window is placed by it")
     sh = screen_h()
@@ -104,12 +123,12 @@ def _run():
     _check("battery", 1, "per cent, or -1", str(b), "the battery's state; the taskbar shows it")
     ww = window_w()
     wh = window_h()
-    _check("window_w/h", _yes(ww > 0 and wh > 0), "more than 0 each", str(ww) + " x " + str(wh), "how big my window is now; a window pulled by its corner stands on it")
+    _desk("window_w/h", _yes(ww > 0 and wh > 0), "more than 0 each", str(ww) + " x " + str(wh), "how big my window is now; a window pulled by its corner stands on it")
     tm = task_mine()
-    _check("task_mine", _yes(tm >= 0), "0 or more", str(tm), "which place of the multiplexer I run in")
+    _desk("task_mine", _yes(tm >= 0), "0 or more", str(tm), "which place of the multiplexer I run in")
     tf = task_focused()
     tc = tasks_changes()
-    _check("task_focused/changes", _yes(tf >= 0 and tc >= 0), "0 or more each", str(tf) + " / " + str(tc), "which program has the keys; the taskbar and the switcher stand on it")
+    _desk("task_focused/changes", _yes(tf >= 0 and tc >= 0), "0 or more each", str(tf) + " / " + str(tc), "which program has the keys; the taskbar and the switcher stand on it")
     rp = relay_put("apitest", "hi")
     rh = relay_has("apitest")
     rt = relay_take("apitest")
@@ -127,7 +146,7 @@ def _run():
 
 
 def open(sw, sh):
-    global wx, wy, row, passed, failed, fails
+    global wx, wy, row, passed, failed, skipped, fails
     ww = 880
     wh = 58 + 30 * 18 + 40 + 8 * 18 + 40
     wx = (sw - ww) // 2
@@ -137,9 +156,10 @@ def open(sw, sh):
     row = 0
     passed = 0
     failed = 0
+    skipped = 0
     fails = []
-    window(wx, wy, ww, wh, "Apitest - the system's functions, one by one")
-    text(wx + 12, wy + 38, "FUNCTION", 0x55606A)
+    window(wx, wy, ww, wh, "Apitest test v4 (NinuxOS " + system("version") + ")")
+    text(wx + 40, wy + 38, "FUNCTION", 0x55606A)
     text(wx + 200, wy + 38, "WANTED", 0x55606A)
     text(wx + 470, wy + 38, "GOT", 0x55606A)
     text(wx + 800, wy + 38, "RESULT", 0x55606A)
@@ -154,7 +174,10 @@ def open(sw, sh):
         while i < len(fails) and i < 7:
             text(wx + 12, fy + 18 + i * 18, fails[i], 0x202020)
             i = i + 1
-    summary = str(passed) + " ok, " + str(failed) + " FAIL"
+    mode = "desktop mode"
+    if desk == 0:
+        mode = "shell mode"
+    summary = "test v4, " + mode + ": " + str(passed) + " ok, " + str(failed) + " FAIL, " + str(skipped) + " desktop only"
     text(wx + 12, wy + wh - 22, summary + "    ESC: close", 0x202020)
     log("apitest: end - " + summary)
     running = 1

@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.2.36** (30 November 2026)
+  - Apitest test v4: numbered lines, the relay in four checks, DATA read from `about` (a program has none, by design), "desktop only" lines in shell mode, the versions in its title.
 - **v3.2.35** (30 November 2026)
   - The project on GitHub again (plain pushes from release.py); docs/MODULES.md (the facets) and docs/API.md (the system API) written; apitest calls every safe system function once.
 - **v3.2.34** (15 October 2026)
