@@ -1,4 +1,4 @@
-# Reader.asmo - Reader: the text of the documents of the cabinet (NinuxOS v3.2.45; T53 PDF, T54 the formats in use).
+# Reader.asmo - Reader: the text of the documents of the cabinet (NinuxOS v3.2.46; T53 PDF, T54 the formats in use).
 #
 # At the left the objects there is something to read in: PDF, .docx (Word), .odt (OpenDocument), and plain texts -
 # .txt, .md, .csv, .json (shown laid out), .xml; a text written in Npad too. At the right the chosen one's text,
@@ -239,7 +239,7 @@ def _resized():
 
 
 def open(sw, sh):
-    global WX, WY, side, status
+    global WX, WY, side, status, sel, dtop
     WX = (sw - WW) // 2
     WY = (sh - 34 - WH) // 2
     if WY < 0:
@@ -248,6 +248,16 @@ def open(sw, sh):
     asked = window_w()
     fill(WX + 4, WY + 34, WW - 8, WH - 38, _c("ground"))
     _collect()
+    if meta_of("reader_open", "type") != "":       # v3.2.46: a document Explorer asked to be opened
+        want = load_text("reader_open").strip()
+        save_text("reader_open", "")
+        j = 0
+        while j < len(DOCS):
+            if ob_meta(DOCS[j], "name") == want:
+                sel = j
+                if sel >= _rows():
+                    dtop = sel - _rows() + 1
+            j = j + 1
     if len(DOCS) > 0:
         _open_doc()
     else:

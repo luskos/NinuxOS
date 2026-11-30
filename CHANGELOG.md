@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.2.46** (30 November 2026)
+  - Npad nearer to Notepad++ (T49): line numbers, code colours, find, replace, go to line, undo, Ln/Col. Explorer (T50): the cabinet as folders, back and forward; opens programs, documents (Reader) and texts (Npad).
 - **v3.2.45** (30 November 2026)
   - Zipper (T46): ZIP archives unpacked into objects, objects packed into archives. Reader (T53, T54): the text of PDF, Word, OpenDocument and plain documents. Samples in the drawer `example`. save_object keeps every byte.
 - **v3.2.44** (30 November 2026)

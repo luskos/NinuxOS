@@ -1,0 +1,364 @@
+# Explorer.asmo - Explorer: the cabinet walked as folders, forward and back (NinuxOS v3.2.46; T50 of the owner's list).
+#
+# The drawers of the cabinet are its folders. At the top the path ("Cabinet > arcades"); under it what the drawer
+# holds - drawers first, then the rest - with what each is and how big; at the bottom the chosen one's META.
+#   Up / Down, PgUp / PgDn, Home / End, a click        choose
+#   Enter, a second click   a drawer: go in - a program: start it - a text: Npad - a document: Reader
+#   Backspace, Alt+Left     back (where you were before)       Alt+Right   forward again
+#   Alt+Up                  up to the drawer that holds this one (the top of the cabinet)
+#   letters                 jump to the first name that begins so
+#   ESC                     close
+# A drawer of a drawer is not made by the system yet: one level of drawers under the top, as the cabinet keeps them.
+
+from look import look_load, look_changed, look_colour, look_element, look_size, look_slider, look_frame, look_fit, look_c, look_renew
+META = {"type": "icon", "label": "Explorer", "kind": "app", "task": "T50", "about": "Explorer: the cabinet walked as folders, forward and back."}
+
+LK = []
+
+
+def _c(role):
+    return look_c(LK, role)
+
+
+def _look_new():
+    return look_renew(LK)
+
+
+WX = 0
+WY = 0
+WW = 820
+WH = 580
+ROWS = 18
+here = -1               # the drawer shown: -1 the top of the cabinet, else the number of its object
+BACK = []
+FWD = []
+IDX = []
+sel = 0
+top = 0
+status = ""
+DOCS = ["pdf", "docx", "odt", "md", "csv", "json", "xml", "txt"]
+TEXTS = ["text"]
+PROGRAMS = ["icon", "app", "desktop"]
+
+
+def draw(x, y):
+    fill_round(x + 24, y + 8, 48, 48, 0x1C1A32, 10)
+    fill_round(x + 30, y + 18, 36, 28, 0xFFB020, 4)
+    fill_round(x + 30, y + 14, 16, 8, 0xFFB020, 3)
+    fill_round(x + 30, y + 24, 36, 22, 0xFFC94D, 4)
+    text(x + 18, y + 59, "Explorer", 0x000000)
+    text(x + 17, y + 58, "Explorer", 0xFFFFFF)
+
+
+def _size(n):
+    if n < 1024:
+        return str(n) + " B"
+    if n < 1048576:
+        return str(n // 1024) + " KB"
+    return str(n // 1048576) + " MB"
+
+
+def _is_drawer(i):
+    return ob_meta(i, "type") == "cabinet" and drawer_first(i) >= 0
+
+
+def _what(i):
+    t = ob_meta(i, "type")
+    if _is_drawer(i):
+        return "drawer"
+    if t in PROGRAMS:
+        return "program"
+    if t == "kernel":
+        return "kernel suit"
+    if t in DOCS:
+        return "document (" + t + ")"
+    if t == "image":
+        return "picture"
+    if t == "page":
+        return "page"
+    return t
+
+
+def _collect():
+    global sel, top
+    while len(IDX) > 0:
+        IDX.pop()
+    first = 0
+    count = cabinet_top()
+    if here >= 0:
+        first = drawer_first(here)
+        count = drawer_count(here)
+    rest = []
+    i = first
+    while i < first + count:
+        if len(ob_meta(i, "name")) > 0:
+            if _is_drawer(i):
+                IDX.append(i)
+            else:
+                rest.append(i)
+        i = i + 1
+    for i in rest:
+        IDX.append(i)
+    sel = 0
+    top = 0
+
+
+def _path():
+    if here < 0:
+        return "Cabinet"
+    return "Cabinet  >  " + ob_meta(here, "name")
+
+
+def _head():
+    fill(WX + 12, WY + 38, WW - 24, 26, _c("panel"))
+    c = _c("text_dim")
+    if len(BACK) > 0:
+        c = _c("text")
+    text(WX + 20, WY + 43, "<", c)
+    c = _c("text_dim")
+    if len(FWD) > 0:
+        c = _c("text")
+    text(WX + 40, WY + 43, ">", c)
+    text(WX + 68, WY + 43, _path(), _c("on"))
+    text(WX + WW - 120, WY + 43, str(len(IDX)) + " objects", _c("text_dim"))
+
+
+def _row(r):
+    y = WY + 70 + r * 20
+    j = top + r
+    bg = _c("panel")
+    if j == sel:
+        bg = _c("panel_hi")
+    fill(WX + 12, y, WW - 24, 20, bg)
+    if j >= len(IDX):
+        return
+    i = IDX[j]
+    mark = "   "
+    if _is_drawer(i):
+        mark = "[+]"
+        fill_round(WX + 18, y + 4, 14, 11, 0xFFB020, 2)
+    text(WX + 40, y + 2, ob_meta(i, "name"), _c("text"))
+    text(WX + 240, y + 2, _what(i), _c("on"))
+    if _is_drawer(i):
+        text(WX + 440, y + 2, str(drawer_count(i)) + " inside", _c("text_dim"))
+    else:
+        text(WX + 440, y + 2, _size(ob_size(i)), _c("text_dim"))
+    lab = ob_meta(i, "label")
+    if len(lab) > 20:
+        lab = lab[:20]
+    text(WX + 560, y + 2, lab, _c("text_dim"))
+
+
+def _list():
+    r = 0
+    while r < ROWS:
+        _row(r)
+        r = r + 1
+
+
+def _about():
+    y0 = WY + 70 + ROWS * 20 + 6
+    fill(WX + 12, y0, WW - 24, 40, _c("ground"))
+    if len(IDX) == 0:
+        text(WX + 20, y0 + 4, "This drawer is empty.  Backspace: back", _c("text_dim"))
+        return
+    i = IDX[sel]
+    t = ob_meta(i, "about")
+    if len(t) == 0:
+        t = ob_meta(i, "data")
+    if len(t) > (WW - 40) // 8:
+        t = t[:(WW - 40) // 8 - 4] + " ..."
+    text(WX + 20, y0 + 4, t, _c("text"))
+    f = ob_meta(i, "file")
+    if len(f) > 0:
+        text(WX + 20, y0 + 22, "came as the file " + f, _c("text_dim"))
+
+
+def _status(s):
+    global status
+    status = s
+    fill(WX + 12, WY + WH - 44, WW - 24, 36, _c("ground"))
+    text(WX + 20, WY + WH - 42, status[:(WW - 40) // 8], _c("text"))
+    text(WX + 20, WY + WH - 24, "Enter: in / open   Backspace, Alt+Left: back   Alt+Right: forward   Alt+Up: up   ESC", _c("text_dim"))
+
+
+def _all():
+    _head()
+    _list()
+    _about()
+    _status(status)
+
+
+def _go(j):
+    global sel, top
+    if len(IDX) == 0:
+        return
+    if j < 0:
+        j = 0
+    if j >= len(IDX):
+        j = len(IDX) - 1
+    sel = j
+    if sel < top:
+        top = sel
+    if sel >= top + ROWS:
+        top = sel - ROWS + 1
+    _list()
+    _about()
+
+
+def _enter_drawer(d, remember):
+    global here
+    if remember == 1:
+        BACK.append(here)
+        while len(FWD) > 0:
+            FWD.pop()
+    here = d
+    _collect()
+    _all()
+
+
+def _back():
+    global here
+    if len(BACK) == 0:
+        _status("Nothing to go back to.")
+        return
+    FWD.append(here)
+    here = BACK.pop()
+    _collect()
+    _all()
+
+
+def _forward():
+    global here
+    if len(FWD) == 0:
+        _status("Nothing to go forward to.")
+        return
+    BACK.append(here)
+    here = FWD.pop()
+    _collect()
+    _all()
+
+
+def _open():
+    if len(IDX) == 0:
+        return
+    i = IDX[sel]
+    name = ob_meta(i, "name")
+    t = ob_meta(i, "type")
+    if _is_drawer(i):
+        _enter_drawer(i, 1)
+        _status("In the drawer " + name + ".")
+        return
+    if t in PROGRAMS:
+        if spawn(name) < 0:
+            _status(name + " does not start from here.")
+        else:
+            _status(name + " started.")
+        return
+    if t in DOCS:
+        save_text("reader_open", name)
+        if spawn("reader") < 0:
+            _status("Reader does not start.")
+        return
+    if t in TEXTS:
+        save_text("npad_open", name)
+        if spawn("npad") < 0:
+            _status("Npad does not start.")
+        return
+    _status(name + " is " + _what(i) + ": nothing opens it from here yet.")
+
+
+def _jump(k):
+    ch = chr(k).lower()
+    j = 0
+    while j < len(IDX):
+        n = ob_meta(IDX[j], "name").lower()
+        if len(n) > 0 and n[0] == ch:
+            _go(j)
+            return
+        j = j + 1
+
+
+def _resized():
+    global WW, WH, ROWS
+    WW = max(window_w(), 820)
+    WH = max(window_h(), 580)
+    ROWS = (WH - 70 - 96) // 20
+    window(WX, WY, WW, WH, "Explorer")
+    fill(WX + 4, WY + 34, WW - 8, WH - 38, _c("ground"))
+    _all()
+
+
+def open(sw, sh):
+    global WX, WY, status
+    WX = (sw - WW) // 2
+    WY = (sh - 34 - WH) // 2
+    if WY < 0:
+        WY = 0
+    window(WX, WY, WW, WH, "Explorer")
+    asked = window_w()
+    fill(WX + 4, WY + 34, WW - 8, WH - 38, _c("ground"))
+    _collect()
+    status = "The top of the cabinet. A drawer [+] is a folder: Enter goes in."
+    _all()
+    prev = 0
+    last_click = 0
+    while True:
+        e = poll()
+        if _look_new() == 1:
+            fill(WX + 4, WY + 34, WW - 8, WH - 38, _c("ground"))
+            _all()
+        if e == 3:
+            _resized()
+        if e == 1:
+            k = key()
+            alt = key_mods() & 4
+            if k == 27:
+                break
+            if alt == 4 and k == 0x82:
+                _back()
+            elif alt == 4 and k == 0x83:
+                _forward()
+            elif alt == 4 and k == 0x80:
+                if here >= 0:
+                    _enter_drawer(-1, 1)
+            elif k == 0x80:
+                _go(sel - 1)
+            elif k == 0x81:
+                _go(sel + 1)
+            elif k == 0x87:
+                _go(sel - ROWS)
+            elif k == 0x88:
+                _go(sel + ROWS)
+            elif k == 0x84:
+                _go(0)
+            elif k == 0x85:
+                _go(len(IDX) - 1)
+            elif k == 13 or k == 10 or k == 0x83:
+                _open()
+            elif k == 8 or k == 0x82:
+                _back()
+            elif (k >= 97 and k <= 122) or (k >= 65 and k <= 90) or (k >= 48 and k <= 57):
+                _jump(k)
+        elif e == 2:
+            mx = mouse_x()
+            my = mouse_y()
+            cursor_show(mx, my)
+            b = mouse_buttons()
+            if b == 1 and prev == 0:
+                if mx >= WX + WW - 26 and mx < WX + WW - 8 and my >= WY + 6 and my < WY + 24:
+                    break
+                if my >= WY + 38 and my < WY + 64 and mx < WX + 34:
+                    _back()
+                elif my >= WY + 38 and my < WY + 64 and mx < WX + 56:
+                    _forward()
+                elif my >= WY + 70 and my < WY + 70 + ROWS * 20:
+                    j = top + (my - WY - 70) // 20
+                    if j == sel and ticks() - last_click < 60:
+                        _open()
+                    else:
+                        _go(j)
+                    last_click = ticks()
+            prev = b
+    cursor_hide()
+    return 0

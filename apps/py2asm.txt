@@ -47,3 +47,4 @@ Construct.asmo strain
 Apitest.asmo  apitest
 Zipper.asmo  zipper
 Reader.asmo  reader
+Explorer.asmo explorer

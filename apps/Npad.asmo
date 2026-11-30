@@ -23,6 +23,9 @@
 #
 #
 # Type to write. Arrows, Home / End, PgUp / PgDn move; Backspace / Delete erase.
+# v3.2.46 (T49, nearer to Notepad++): Ctrl+F find (Enter: the next), Ctrl+H replace all (Tab: find / with),
+# Ctrl+G go to a line, Ctrl+Z undo (30 steps), Ctrl+L the numbers of the lines, Ctrl+K the colours of code
+# (on by themselves for PyTon: keywords, texts, numbers, comments); the line and column in the bar below.
 # Long lines wrap. Click the name box (or Tab) to type a name; F2 or Save keeps
 # the text as an object with that name, F3 or Open brings it back. New empties.
 # ESC closes (twice if the text was changed and not saved).
@@ -76,6 +79,19 @@ focus = 0
 changed = 0
 warned = 0
 status = "Type to write. F2 saves, F3 opens, F5 reads to you, Tab: the name."
+NUMS = 1        # v3.2.46 (T49): the numbers of the lines at the left (Ctrl+L)
+CODE = 0        # the colours of code (Ctrl+K; set by itself when a text is opened that looks like PyTon)
+GUT = 48        # how wide the numbers are
+UNDO = []       # [the text, the cursor] before each change (Ctrl+Z), 30 at most
+typing = 0      # 1 while letters are being typed: one step of undo for a whole word
+prompt = 0      # 1 find, 2 replace: what, 3 replace: with, 4 go to a line
+PF = []         # what is asked for
+PR = []         # what it is replaced with
+fresh = 0       # 1: what is asked for was taken from the marked text - the first letter typed replaces it
+LNUM = []       # the number of the line each row begins (0: the row goes on a line)
+KEYWORDS = ["def", "class", "if", "elif", "else", "while", "for", "in", "return", "import", "from", "as", "try",
+            "except", "raise", "break", "continue", "pass", "and", "or", "not", "is", "None", "True", "False",
+            "global", "lambda", "with", "yield", "del", "assert", "finally"]
 
 
 def draw(x, y):
@@ -95,8 +111,10 @@ def _status(s):
     global status
     status = s
     fill(WX + 12, WY + WH - 28, WW - 24, 18, 0x1C1C2A)
-    text(WX + 14, WY + WH - 27, status, _c("text_dim"))
+    text(WX + 14, WY + WH - 27, status[:(WW - 360) // 8], _c("text_dim"))
     fill(WX + WW - 11, WY + WH - 11, 8, 8, 0x5A6080)       # the corner the window is pulled by
+    if len(STARTS) > 0:
+        _where()
 
 
 def _bar():
@@ -170,6 +188,15 @@ def _layout():
     STARTS.append(start)
     LENS.append(col)
     rows = row + 1
+    while len(LNUM) > 0:
+        LNUM.pop()
+    line = 0
+    for st in STARTS:
+        if st == 0 or TX[st - 1] == 10:
+            line = line + 1
+            LNUM.append(line)
+        else:
+            LNUM.append(0)
 
 
 def _scroll():
@@ -203,10 +230,334 @@ def _text():
                 ib = e + 1
             if ia < ib and ia <= e:
                 fill(TX0 + (ia - s) * 8, TY0 + r * LH - 1, (ib - ia) * 8, 17, 0x2A4A7A)
-        textl(TX0, TY0 + r * LH, TX, s, LENS[top + r], 0xE6E8F2)
+        if NUMS == 1 and LNUM[top + r] > 0:
+            num = str(LNUM[top + r])
+            text(TX0 - 12 - len(num) * 8, TY0 + r * LH, num, 0x5A6080)
+        if CODE == 1:
+            _row_code(s, LENS[top + r], TY0 + r * LH)
+        else:
+            textl(TX0, TY0 + r * LH, TX, s, LENS[top + r], 0xE6E8F2)
         r = r + 1
+    if NUMS == 1:
+        fill(TX0 - 6, WY + 68, 1, R * LH + 8, 0x2A2E40)
     if focus == 0:
         fill(TX0 + ccol * 8, TY0 + (crow - top) * LH - 1, 2, 17, _c("on"))
+    _where()
+
+
+def _is_word(c):
+    return (c >= 97 and c <= 122) or (c >= 65 and c <= 90) or (c >= 48 and c <= 57) or c == 95
+
+
+def _row_code(s, n, y):
+    # v3.2.46 (T49): a row of code in colours - its line read from its start, so a comment or a text that
+    # began on the row before keeps its colour
+    ls = s
+    while ls > 0 and TX[ls - 1] != 10:
+        ls = ls - 1
+    e = s + n
+    cols = []
+    i = ls
+    quote = 0
+    while i < e:
+        c = TX[i]
+        if quote != 0:
+            k = 1
+            if c == 92 and i + 1 < e:
+                k = 2
+            elif c == quote:
+                quote = -1
+            j = 0
+            while j < k:
+                cols.append(_c("warn"))
+                j = j + 1
+            i = i + k
+            if quote == -1:
+                quote = 0
+            continue
+        if c == 35:
+            while i < e:
+                cols.append(0x6A7390)
+                i = i + 1
+            break
+        if c == 34 or c == 39:
+            quote = c
+            cols.append(_c("warn"))
+            i = i + 1
+            continue
+        if _is_word(c):
+            j = i
+            while j < e and _is_word(TX[j]):
+                j = j + 1
+            w = ""
+            k = i
+            while k < j:
+                w = w + chr(TX[k])
+                k = k + 1
+            colour = 0xE6E8F2
+            if w in KEYWORDS:
+                colour = _c("accent")
+            elif TX[i] >= 48 and TX[i] <= 57:
+                colour = _c("on")
+            elif j < len(TX) and TX[j] == 40:
+                colour = 0x8FD3FF
+            k = i
+            while k < j:
+                cols.append(colour)
+                k = k + 1
+            i = j
+            continue
+        cols.append(0xE6E8F2)
+        i = i + 1
+    # the runs of one colour, drawn at once
+    a = s
+    while a < e:
+        colour = cols[a - ls]
+        b = a + 1
+        while b < e and cols[b - ls] == colour:
+            b = b + 1
+        textl(TX0 + (a - s) * 8, y, TX, a, b - a, colour)
+        a = b
+
+
+def _where():
+    # the line and column, at the right of the bar below
+    line = 1
+    i = 0
+    col = 1
+    while i < cur and i < len(TX):
+        if TX[i] == 10:
+            line = line + 1
+            col = 1
+        else:
+            col = col + 1
+        i = i + 1
+    lines = 1
+    for c in TX:
+        if c == 10:
+            lines = lines + 1
+    t = "Ln " + str(line) + ", Col " + str(col) + "   " + str(lines) + " lines, " + str(len(TX)) + " letters"
+    if CODE == 1:
+        t = t + "   code"
+    fill(WX + WW - 12 - 330, WY + WH - 28, 318, 18, 0x1C1C2A)
+    text(WX + WW - 12 - len(t) * 8, WY + WH - 27, t, _c("text_dim"))
+
+
+def _gutter():
+    global TX0, C
+    g = 0
+    if NUMS == 1:
+        g = GUT
+    TX0 = WX + 20 + g
+    C = (WW - 40 - g) // 8
+    if C < 20:
+        C = 20
+
+
+def _snap():
+    copy = []
+    for c in TX:
+        copy.append(c)
+    UNDO.append([copy, cur])
+    if len(UNDO) > 30:
+        UNDO.pop(0)
+
+
+def _undo():
+    global cur, sel, changed, typing
+    if len(UNDO) == 0:
+        _status("Nothing to undo.")
+        return
+    last = UNDO.pop()
+    while len(TX) > 0:
+        TX.pop()
+    for c in last[0]:
+        TX.append(c)
+    cur = last[1]
+    if cur > len(TX):
+        cur = len(TX)
+    sel = -1
+    changed = 1
+    typing = 0
+    _text()
+    _bar()
+    _status("Undone (" + str(len(UNDO)) + " more steps back).")
+
+
+def _codes(t):
+    out = []
+    for ch in t:
+        out.append(ord(ch))
+    return out
+
+
+def _letters(L):
+    t = ""
+    for c in L:
+        t = t + chr(c)
+    return t
+
+
+def _ask():
+    # the question at the bottom: what is typed shows there
+    if prompt == 1:
+        _status("Find: " + _letters(PF) + "_      Enter: the next   ESC: done")
+    elif prompt == 2:
+        _status("Replace: " + _letters(PF) + "_   with: " + _letters(PR) + "      Tab: with   Enter: all   ESC: no")
+    elif prompt == 3:
+        _status("Replace: " + _letters(PF) + "   with: " + _letters(PR) + "_      Tab: what   Enter: all   ESC: no")
+    elif prompt == 4:
+        _status("Go to the line: " + _letters(PF) + "_      Enter: go   ESC: no")
+
+
+def _at(i):
+    # does what is asked for stand at i
+    n = len(PF)
+    if n == 0 or i + n > len(TX):
+        return 0
+    k = 0
+    while k < n:
+        if TX[i + k] != PF[k]:
+            return 0
+        k = k + 1
+    return 1
+
+
+def _find_next():
+    global cur, sel
+    n = len(TX)
+    if len(PF) == 0:
+        return
+    start = cur
+    i = start
+    while i < n:
+        if _at(i) == 1:
+            sel = i
+            cur = i + len(PF)
+            _text()
+            _ask()
+            return
+        i = i + 1
+    i = 0
+    while i < start:
+        if _at(i) == 1:
+            sel = i
+            cur = i + len(PF)
+            _text()
+            _status("Find: " + _letters(PF) + "_   (from the top again)   Enter: the next   ESC: done")
+            return
+        i = i + 1
+    _status("Find: " + _letters(PF) + "_   - not in the text.   ESC: done")
+
+
+def _replace_all():
+    global cur, sel, changed, prompt
+    if len(PF) == 0:
+        return
+    _snap()
+    out = []
+    i = 0
+    count = 0
+    n = len(TX)
+    while i < n:
+        if _at(i) == 1:
+            for c in PR:
+                out.append(c)
+            i = i + len(PF)
+            count = count + 1
+        else:
+            out.append(TX[i])
+            i = i + 1
+    while len(TX) > 0:
+        TX.pop()
+    for c in out:
+        TX.append(c)
+    if cur > len(TX):
+        cur = len(TX)
+    sel = -1
+    if count > 0:
+        changed = 1
+    prompt = 0
+    _text()
+    _bar()
+    _status(str(count) + " replaced (Ctrl+Z takes it back).")
+
+
+def _go_line():
+    global cur, sel, prompt
+    want = 0
+    for c in PF:
+        if c >= 48 and c <= 57:
+            want = want * 10 + c - 48
+    prompt = 0
+    if want < 1:
+        want = 1
+    line = 1
+    i = 0
+    while i < len(TX) and line < want:
+        if TX[i] == 10:
+            line = line + 1
+        i = i + 1
+    cur = i
+    sel = -1
+    _text()
+    _status("Line " + str(line) + ".")
+
+
+def _prompt_open(kind):
+    global prompt, fresh
+    prompt = kind
+    fresh = 0
+    if kind == 4:
+        while len(PF) > 0:
+            PF.pop()
+    elif sel >= 0 and sel != cur:
+        a = sel
+        b = cur
+        if a > b:
+            a = cur
+            b = sel
+        if b - a < 60:
+            while len(PF) > 0:
+                PF.pop()
+            k = a
+            while k < b:
+                PF.append(TX[k])
+                k = k + 1
+            fresh = 1
+    _ask()
+
+
+def _promptkey(k):
+    global prompt, fresh
+    if k == 27:
+        prompt = 0
+        _status("Type to write. Ctrl+F find, Ctrl+H replace, Ctrl+G a line, Ctrl+Z undo.")
+        return
+    field = PF
+    if prompt == 3:
+        field = PR
+    if k == 9 and (prompt == 2 or prompt == 3):
+        prompt = 5 - prompt
+    elif k == 13 or k == 10:
+        if prompt == 1:
+            _find_next()
+            return
+        if prompt == 4:
+            _go_line()
+            return
+        _replace_all()
+        return
+    elif k == 8 or k == 0x86:
+        if len(field) > 0:
+            field.pop()
+    elif k >= 32 and k < 127:
+        if fresh == 1 and field is PF:
+            while len(PF) > 0:
+                PF.pop()
+        field.append(k)
+    fresh = 0
+    _ask()
 
 
 def _frame():
@@ -285,6 +636,7 @@ def _open():
     changed = 0
     warned = 0
     _bar()
+    _code_guess()
     _text()
     _status("Opened '" + _name() + "' (" + str(n) + " characters).")
     return 1
@@ -336,7 +688,10 @@ def _copy_sel():
 
 def _clip(k):
     # v2.9.33: 3 = Ctrl+C, 24 = Ctrl+X, 22 = Ctrl+V; v2.9.40: 1 = Ctrl+A
-    global cur, sel, changed, warned
+    global cur, sel, changed, warned, typing
+    if k == 24 or k == 22:
+        _snap()
+        typing = 0
     if k == 1:
         sel = 0
         cur = len(TX)
@@ -415,7 +770,13 @@ def _row_col(row, col):
 
 
 def _edit(k):
-    global cur, sel, changed, warned
+    global cur, sel, changed, warned, typing
+    if not (k >= 0x80 and k <= 0x88 and k != 0x86):
+        # v3.2.46: a step of undo - one for a word typed, one for every other change
+        word = (k >= 97 and k <= 122) or (k >= 65 and k <= 90) or (k >= 48 and k <= 57)
+        if not (word and typing == 1):
+            _snap()
+        typing = 1 if word else 0
     n = len(TX)
     if k >= 0x80 and k <= 0x88 and k != 0x86:
         # a key that moves: with Shift it marks from where the cursor was
@@ -843,17 +1204,27 @@ def _resized():
     global WW, WH, C, R
     WW = window_w()
     WH = window_h()
-    C = (WW - 32) // 8
-    if C < 20:
-        C = 20
+    _gutter()
     R = (WH - 128) // LH
     if R < 3:
         R = 3
     _frame()
 
 
+def _code_guess():
+    # PyTon (or Python) code shows in colours by itself: a text that begins with # or has a def or an import
+    global CODE
+    t = ""
+    i = 0
+    while i < len(TX) and i < 3000:
+        t = t + chr(TX[i])
+        i = i + 1
+    if (len(t) > 0 and t[0] == "#") or t.find("def ") >= 0 or t.find("import ") >= 0:
+        CODE = 1
+
+
 def open(sw, sh):
-    global focus, warned
+    global focus, warned, NUMS, CODE
     if len(NM) == 0:
         NM.append(110)
         NM.append(111)
@@ -867,9 +1238,11 @@ def open(sw, sh):
                 NM.pop()
             for ch in want:
                 NM.append(ord(ch))
+    _gutter()
     _frame()
     if len(NM) > 0 and meta_of(_name(), "type") != "" and _name() != "note":
         _open()
+    _code_guess()
     asked = window_w()                  # a program that asks how big its window is can be pulled by its corner
     old_b = 0
     running = 1
@@ -881,7 +1254,9 @@ def open(sw, sh):
             _resized()
         elif e == 1:
             k = key()
-            if k == 27:
+            if prompt > 0:
+                _promptkey(k)
+            elif k == 27:
                 if changed == 1 and warned == 0:
                     warned = 1
                     _status("Not saved! ESC again closes anyway; F2 saves.")
@@ -896,6 +1271,21 @@ def open(sw, sh):
             elif k == 9 and focus == 0:
                 focus = 1
                 _bar()
+                _text()
+            elif focus == 0 and k == 6:                     # v3.2.46 (T49): Ctrl+F
+                _prompt_open(1)
+            elif focus == 0 and k == 8 and key_mods() & 2 == 2:  # Ctrl+H (Backspace is 8 too)
+                _prompt_open(2)
+            elif focus == 0 and k == 7:                     # Ctrl+G
+                _prompt_open(4)
+            elif focus == 0 and k == 26:                    # Ctrl+Z
+                _undo()
+            elif focus == 0 and k == 12:                    # Ctrl+L
+                NUMS = 1 - NUMS
+                _gutter()
+                _frame()
+            elif focus == 0 and k == 11:                    # Ctrl+K
+                CODE = 1 - CODE
                 _text()
             elif focus == 0 and (k == 1 or k == 3 or k == 22 or k == 24):
                 _clip(k)

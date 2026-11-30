@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.2.45 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.2.46 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -833,8 +833,8 @@ the formats and the rest we shall think of later." So these three stand before t
 - [x] **T46. Zipper for the person's own things** (v3.2.45: apps/Zipper.asmo) - today it works on the things of the system only (kept packed, Zipper loaded and waiting for what to unpack and hand over). A working Zipper for the user's things beside it.
 - [ ] **T47. Zipper among the system programs of the menu**
 - [ ] **T48. Bags like the bags of World of Warcraft** - not as pictured: a menu at the right of the taskbar; bags that open, are sorted, things dropped - here programs and functional objects. For clearing the desk; for programs kept under a password. As near a copy of WoW's inventory as can be.
-- [ ] **T49. Notepad nearer to Notepad++** - in what it does.
-- [ ] **T50. An Explorer** - walked forward and back with ease, as Windows Explorer on other systems.
+- [x] **T49. Notepad nearer to Notepad++** - in what it does. (v3.2.46: apps/Npad.asmo - line numbers, code colours, find, replace, go to line, undo, Ln/Col)
+- [x] **T50. An Explorer** - walked forward and back with ease, as Windows Explorer on other systems. (v3.2.46: apps/Explorer.asmo)
 - [ ] **T51. Mail - an update**
 - [ ] **T52. AIR, the AI relay - an update**
 
@@ -1146,7 +1146,13 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
-- [ ] **v3.2.45** **The TODO run, batch 3: the formats (30 November 2026).** *Zipper* (T46; apps/Zipper.asmo): the ZIP archives of the
+- [ ] **v3.2.46** **The TODO run, batch 4: programs (30 November 2026).** *Npad* (T49; apps/Npad.asmo) nearer to Notepad++: line
+numbers, colours for code, Ctrl+F find, Ctrl+H replace (all), Ctrl+G go to a line, Ctrl+Z undo, Ln / Col in the status line.
+*Explorer* (T50; apps/Explorer.asmo): the cabinet walked as folders - drawers first, Enter goes in, Backspace / Alt+Left back,
+Alt+Right forward, Alt+Up to the top; Enter on a program starts it, on a document opens it in Reader, on a text in Npad.
+Reader opens the document it is asked to (`reader_open`). Seen in QEMU: find / replace / undo in Npad; Explorer -> Reader
+with welcome.pdf on the desk.
+- [ ] **v3.2.45** **The TODO run, batch 3: the formats (30 November 2026) - seen working on the Y520 by the owner.** *Zipper* (T46; apps/Zipper.asmo): the ZIP archives of the
 cabinet - what is in one, one file or all unpacked into objects of their own (typed by the file's ending, `file:` its
 name); the person's own objects marked and packed into a new archive (stored). *Reader* (T53, T54; apps/Reader.asmo): the
 text of PDF, .docx, .odt and of .txt / .md / .csv / .json (laid out) / .xml objects, wrapped to the window, scrolled.
@@ -3623,7 +3629,7 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.45):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.46):
       106. *apitest (v3.2.35)*: open Apitest from the desk (or type `apitest` in the shell). Each line says a function, what it
 gave and ok / FAIL; the last line counts them. Photograph the window, or send the serial log's `apitest:` lines (QEMU).
 Every FAIL is a place of docs/API.md that does not do what it says.
