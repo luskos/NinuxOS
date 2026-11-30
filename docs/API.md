@@ -115,6 +115,12 @@ not know.
 0 the cabinet's own count (`cabinet_top`), 1 all objects, 2 (`rsi` = a drawer) its first object and how many
 (`drawer_first`, `drawer_count`), 4 an object's rating, 7 ... (not read).
 
+## Found by Apitest on the Y520 (30 November 2026)
+
+- A program compiled by py2asm has **no DATA**: its object's DATA and META start at the same place
+  (`obj_data:` `obj_meta:` in py2asm's `ninux_object`), so `data_len(program)` is 0 by design. Objects that
+  carry DATA are pages, pictures, texts, sounds.
+
 ## PyTon functions that do not reach the kernel
 
 `key`, `key_mods`, `mouse_x`, `mouse_y`, `mouse_buttons` (what the last `poll` kept), `picture`, `picture_strip`,

@@ -83,12 +83,12 @@ def _run():
     _check("cabinet_changes", _yes(c >= 0), "0 or more", str(c), "tells programs the cabinet changed, so they redraw")
     sz = ob_size(0)
     _check("ob_size(0)", _yes(sz > 0), "more than 0", str(sz), "the size of an object; Files and Device show it")
-    dl = data_len("apitest")
-    _check("data_len(apitest)", _yes(dl > 0), "more than 0", str(dl), "the length of an object's DATA, found by name; Npad, Pages and Source read objects with it")
-    dc = data_code("apitest", 0)
-    _check("data_code(apitest, 0)", _yes(dc >= 0 and dc <= 255), "a byte 0 to 255", str(dc), "one byte of an object's DATA")
+    dl = data_len("about")
+    _check("data_len(about)", _yes(dl > 0), "more than 0", str(dl), "the length of an object's DATA, found by name; Npad, Pages and Source read objects with it")
+    dc = data_code("about", 0)
+    _check("data_code(about, 0)", _yes(dc > 0 and dc <= 255), "a byte 1 to 255", str(dc), "one byte of an object's DATA")
     bx = wx + 12
-    by = wy + 58 + 27 * 18
+    by = wy + 58 + 30 * 18
     rs = rect_save(bx, by, 40, 20)
     fill(bx, by, 40, 20, 0xFF00FF)
     rect_restore(rs)
@@ -114,8 +114,10 @@ def _run():
     rh = relay_has("apitest")
     rt = relay_take("apitest")
     r2 = relay_has("apitest")
-    _check("relay put/has/take", _yes(rp == 3 and rh == 3 and rt == "hi" and r2 == 0), "3 3 hi 0",
-           str(rp) + " " + str(rh) + " " + rt + " " + str(r2), "a text handed from one running program to another; Notifier and Reach stand on it")
+    _check("relay_put(apitest, hi)", _yes(rp == 3), "3", str(rp), "leaving a text for another running program; Notifier and Reach stand on it")
+    _check("relay_has(apitest)", _yes(rh == 3), "3", str(rh), "asking whether a text waits, and how long it is")
+    _check("relay_take(apitest)", _yes(rt == "hi"), "'hi' (2 letters)", "'" + rt + "' (" + str(len(rt)) + " letters)", "taking the text that waited")
+    _check("relay_has after take", _yes(r2 == 0), "0", str(r2), "the box is empty once the text is taken")
     ss = shell_state()
     _check("shell_state", _yes(ss >= 0 and ss <= 2), "0, 1 or 2", str(ss), "a program asking the shell to do a line")
     br = base_room()
@@ -127,7 +129,7 @@ def _run():
 def open(sw, sh):
     global wx, wy, row, passed, failed, fails
     ww = 880
-    wh = 58 + 27 * 18 + 40 + 8 * 18 + 40
+    wh = 58 + 30 * 18 + 40 + 8 * 18 + 40
     wx = (sw - ww) // 2
     wy = (sh - 34 - wh) // 2
     if wy < 0:
@@ -143,7 +145,7 @@ def open(sw, sh):
     text(wx + 800, wy + 38, "RESULT", 0x55606A)
     log("apitest: begin")
     _run()
-    fy = wy + 58 + 27 * 18 + 34
+    fy = wy + 58 + 30 * 18 + 34
     if failed == 0:
         text(wx + 12, fy, "Nothing failed: every function did what docs/API.md says.", 0x2E7D32)
     else:
