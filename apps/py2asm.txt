@@ -44,3 +44,4 @@ Wordkit.asmo   wordkit
 Libtry.asmo    libtry
 Help.asmo      help
 Construct.asmo strain
+Apitest.asmo  apitest

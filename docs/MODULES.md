@@ -36,7 +36,7 @@ talks to the rest through (its **contract**), how it is tested by itself, and ho
 | K2 | Kernel additions | `kernel/New.kasm` (6 298) | K1's internal labels | appended at the end of the extension | as K1 | TIED to K1 |
 | K3 | Kernel suits | `kernel/suits/*.kasm`: Tools (0x30000), Sound (0x80000), USB12 (0x82000), Network (0x86000), Words (0x8E000), Chips/Rays (0x96000), Puffer, Tuner, Bench, Light | K1's functions, by address | each suit at its fixed address and size | NASM same bytes; the suit's shell word in QEMU | TIED |
 | K4 | Kernel seeds | `kernel/seed/` Seed, Trainman, Vatman | K1 | - | - | to be described |
-| A1 | **The system API** | `pyton/platform_ninux.inc` (223), `pyton/ninux_system.inc` (1 428) | K1 | slots of one table: `NINUX_API 0x10 ... 0x150` | `CoreTest.asmo` calling each slot | **not written down whole**: slots 0x118/0x110 do many things by `edi`; +0xA8, +0xF8 unknown |
+| A1 | **The system API** | `pyton/platform_ninux.inc` (223), `pyton/ninux_system.inc` (1 428); written down in **docs/API.md** | K1 | 44 places of one table, `+0x00 ... +0x158`, and the numbers of the multi-places | `apps/Apitest.asmo` | written down (v3.2.35); its open points are listed there |
 | T1 | PyTon compiler (x86-64) | `pyton/py2asm.py` (1 486), `prelude.py` (1 657), `runtime.inc` (1 176), `asm.py` | A1 (through the .inc) | PyTon in, ASMO v4 object out | `pyton/test.py`, the examples | OWN |
 | T2 | Other CPUs | `pyton/py2many.py`, `pyton/many/` (arm, arm64, avr, hppa, alpha ...), `asm2many.py` | T1's front | PyTon in, program for that CPU out | `pyton/many/RESULTS.md` | OWN |
 | T3 | Dialects | `pyton/clike.py` (716) + 5-line `c2asm`, `c++2asm`, `c#2asm`, `java2asm`, `js2asm` | T1 | a dialect in, PyTon out | `pyton/test_dialects.py` | OWN |
@@ -88,8 +88,7 @@ that needs the facets on the other side tested too.
 
 1. ~~**R1**: `release.py` pushes plainly to GitHub, no chat zip, no sealed archive by default.~~ Written; tested by
    the next release.
-2. **A1**: the API written down whole (`docs/API.md`): every slot, what goes in, what comes out, the unknown
-   ones found. A `CoreTest` that calls each slot once. No change to the system's behaviour.
+2. ~~**A1**: the API written down whole (`docs/API.md`)~~ Written, with `apps/Apitest.asmo`; to be run by the owner.
 3. **P4 clean-up**: the stale doubles out of the repo, compiled outputs out of git (the build makes them again).
 4. Then the owner's choice of direction:
    - **K1 made movable**: finish reading the kernel as code (the remaining bytes), so it can grow and be split

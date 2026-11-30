@@ -1,0 +1,147 @@
+# Apitest.asmo - Apitest: every system function a program may call safely, called once (NinuxOS v3.2.35; A1 of
+# docs/MODULES.md, the contract written in docs/API.md).
+#
+# Sockets: draw(x, y) for the desktop icon, open(w, h) runs the test.
+# Each line says the function, what it gave and "ok" or "FAIL"; the same lines go to the serial log
+# ("apitest: ..."), so a QEMU run can be read without a photograph. ESC closes.
+# Left out on purpose (they change the machine or other programs): power, kill, key_send, split, shell_ask,
+# language, net_ask, save_*, base_write, wire_put, hw (ring 0 only).
+
+META = {"type": "icon", "label": "Apitest", "kind": "app", "icon": "icon_widgets"}
+
+wx = 0
+wy = 0
+row = 0
+passed = 0
+failed = 0
+
+
+def draw(x, y):
+    fill_round(x + 24, y + 4, 48, 48, 0x2B3A4A, 8)
+    text(x + 33, y + 22, "API", 0xB8E0C8)
+    text(x + 25, y + 59, "Apitest", 0x000000)
+    text(x + 24, y + 58, "Apitest", 0xFFFFFF)
+
+
+def _check(name, ok, got):
+    global row, passed, failed
+    verdict = "ok"
+    colour = 0x2E7D32
+    if ok == 0:
+        verdict = "FAIL"
+        colour = 0xC62828
+        failed = failed + 1
+    else:
+        passed = passed + 1
+    line = name + " -> " + got
+    if row < 26:
+        col = 0
+        r = row
+        if row >= 13:
+            col = 1
+            r = row - 13
+        text(wx + 12 + col * 300, wy + 40 + r * 18, line, 0x202020)
+        text(wx + 250 + col * 300, wy + 40 + r * 18, verdict, colour)
+    log("apitest: " + verdict + " " + line)
+    row = row + 1
+
+
+def _yes(c):
+    if c:
+        return 1
+    return 0
+
+
+def _run():
+    sw = screen_w()
+    _check("screen_w", _yes(sw > 0), str(sw))
+    sh = screen_h()
+    _check("screen_h", _yes(sh > 0), str(sh))
+    t0 = ticks()
+    i = 0
+    while i < 200000:
+        i = i + 1
+    t1 = ticks()
+    _check("ticks", _yes(t1 >= t0 and t0 >= 0), str(t0) + ".." + str(t1))
+    r = random(10)
+    _check("random(10)", _yes(r >= 0 and r < 10), str(r))
+    n = ob_count()
+    _check("ob_count", _yes(n > 0), str(n))
+    top = cabinet_top()
+    _check("cabinet_top", _yes(top > 0 and top <= n), str(top))
+    ty = ob_meta(0, "type")
+    _check("ob_meta(0)", _yes(len(ty) > 0), ty)
+    me = meta("label")
+    _check("meta(label)", _yes(me == "Apitest"), me)
+    k = meta_of("apitest", "kind")
+    _check("meta_of", _yes(k == "app"), k)
+    s = system("year")
+    _check("system(year)", _yes(len(s) > 0), s)
+    ln = logline(0)
+    _check("logline(0)", 1, str(len(ln)) + " letters")
+    c = cabinet_changes()
+    _check("cabinet_changes", _yes(c >= 0), str(c))
+    sz = ob_size(0)
+    _check("ob_size(0)", _yes(sz > 0), str(sz))
+    dl = data_len("apitest")
+    _check("data_len(me)", _yes(dl > 0), str(dl))
+    dc = data_code("apitest", 0)
+    _check("data_code(me,0)", _yes(dc >= 0), str(dc))
+    rs = rect_save(wx + 12, wy + 520, 40, 20)
+    fill(wx + 12, wy + 520, 40, 20, 0xFF00FF)
+    rect_restore(rs)
+    _check("rect_save/restore", _yes(rs != 0), str(rs))
+    clip(wx + 12, wy + 520, 10, 10)
+    fill(wx + 12, wy + 520, 40, 20, 0xC62828)
+    clip_off()
+    _check("clip/clip_off", 1, "red square 10x10 only")
+    fill_round(wx + 40, wy + 520, 20, 20, 0x1565C0, 6)
+    text_big(wx + 70, wy + 518, "Aa", 0x202020, 2)
+    _check("fill_round/text_big", 1, "blue + big Aa")
+    b = battery()
+    _check("battery", 1, str(b))
+    ww = window_w()
+    wh = window_h()
+    _check("window_w/h", _yes(ww > 0 and wh > 0), str(ww) + "x" + str(wh))
+    tm = task_mine()
+    _check("task_mine", _yes(tm >= 0), str(tm))
+    tf = task_focused()
+    tc = tasks_changes()
+    _check("task_focused/changes", _yes(tf >= 0 and tc >= 0), str(tf) + " / " + str(tc))
+    rp = relay_put("apitest", "hi")
+    rh = relay_has("apitest")
+    rt = relay_take("apitest")
+    r2 = relay_has("apitest")
+    _check("relay put/has/take", _yes(rp == 3 and rh == 3 and rt == "hi" and r2 == 0),
+          str(rp) + " " + str(rh) + " " + rt + " " + str(r2))
+    ss = shell_state()
+    _check("shell_state", _yes(ss >= 0 and ss <= 2), str(ss))
+    br = base_room()
+    _check("base_room", _yes(br >= 0), str(br))
+    wi = wire_has()
+    _check("wire_has", _yes(wi >= -1 and wi <= 1), str(wi))
+
+
+def open(sw, sh):
+    global wx, wy, row, passed, failed
+    wx = (sw - 620) // 2
+    wy = (sh - 34 - 580) // 2
+    row = 0
+    passed = 0
+    failed = 0
+    window(wx, wy, 620, 580, "Apitest")
+    log("apitest: begin")
+    _run()
+    summary = str(passed) + " ok, " + str(failed) + " FAIL"
+    text(wx + 12, wy + 552, summary + "    ESC: close", 0x202020)
+    log("apitest: end - " + summary)
+    running = 1
+    while running == 1:
+        e = poll()
+        if e == 1:
+            if key() == 27:
+                running = 0
+        elif e == 2:
+            cursor_show(mouse_x(), mouse_y())
+    cursor_hide()
+    return 1
