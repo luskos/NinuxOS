@@ -117,6 +117,8 @@ not know.
 
 ## Found by Apitest on the Y520 (30 November 2026)
 
+**Test v5 (v3.2.37) passed whole on the Y520, in both modes (the owner, 30 November 2026).** The table holds.
+
 - A program compiled by py2asm has **no DATA**: its object's DATA and META start at the same place
   (`obj_data:` `obj_meta:` in py2asm's `ninux_object`), so `data_len(program)` is 0 by design. Objects that
   carry DATA are pages, pictures, texts, sounds.
