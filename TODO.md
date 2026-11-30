@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.2.46 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.2.47 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1146,7 +1146,13 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
-- [ ] **v3.2.46** **The TODO run, batch 4: programs (30 November 2026).** *Npad* (T49; apps/Npad.asmo) nearer to Notepad++: line
+- [ ] **v3.2.47** **The GPU path, step 1 (30 November 2026; the owner: batch 4 set aside, the GPU first).** The plan:
+docs/GPU_PATH.md - NinuxOS the host, a small Linux the guest that drives the NVIDIA card and hands back the frames.
+`guest` (the object acpi; apps/Acpi.asmo): VT-x and whether the BIOS locked it, EPT / VPID / unrestricted guest, the
+IOMMU (DMAR: units, what each guards, memory kept back), the graphics on the PCI bus, a port with nothing behind it;
+kept in the object gpu_check. Kernel (New.kasm): hw services 30 cpuid, 31 the VT-x registers, 32 an ACPI table by
+name. Seen in QEMU (AMD and Intel processors, with and without an IOMMU).
+- [ ] **v3.2.46** **The TODO run, batch 4: programs (30 November 2026) - seen working on the Y520 by the owner.** *Npad* (T49; apps/Npad.asmo) nearer to Notepad++: line
 numbers, colours for code, Ctrl+F find, Ctrl+H replace (all), Ctrl+G go to a line, Ctrl+Z undo, Ln / Col in the status line.
 *Explorer* (T50; apps/Explorer.asmo): the cabinet walked as folders - drawers first, Enter goes in, Backspace / Alt+Left back,
 Alt+Right forward, Alt+Up to the top; Enter on a program starts it, on a document opens it in Reader, on a text in Npad.
@@ -3629,7 +3635,7 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.46):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.47):
       106. *apitest (v3.2.35)*: open Apitest from the desk (or type `apitest` in the shell). Each line says a function, what it
 gave and ok / FAIL; the last line counts them. Photograph the window, or send the serial log's `apitest:` lines (QEMU).
 Every FAIL is a place of docs/API.md that does not do what it says.

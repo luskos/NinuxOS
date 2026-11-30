@@ -1,0 +1,31 @@
+# The GPU path - a small Linux as NinuxOS's guest, to draw (started v3.2.47)
+
+The owner's choice of 30 November 2026: batch 4 set aside, the GPU first ("heavy now for 3D").
+
+NinuxOS is the HOST. It turns on the processor's VT-x, gives a small Linux a block of memory of its own and
+hands it the NVIDIA card directly. The Intel graphics stay with NinuxOS for the screen. Linux, the GUEST, runs
+NVIDIA's driver and a small render server (later llama.cpp for LLMs). The two talk through memory both see:
+NinuxOS writes a scene (meshes, places, the camera) or a prompt; Linux draws and leaves the finished frame
+there; NinuxOS copies it to its screen (about 1 - 2 ms for 1920 x 1080).
+
+Not used: gpu-unlock (github.com/Zagitta/gpu-unlock) - a Linux module that lifts NVIDIA's half-speed FP16/BF16
+on RTX 20/30/40 under NVIDIA's own driver; it drives nothing, and the Y520's GTX 1050 (Pascal) is not among them.
+
+## Steps
+
+1. **v3.2.47 - `guest`: can this machine do it?** Processor (VT-x, locked by the BIOS or not, EPT, VPID,
+   unrestricted guest), the IOMMU (ACPI DMAR: its units and what each guards, memory kept back), the graphics on
+   the PCI bus (screen or 3D only, BARs, MSI / MSI-X), a PCI Express port with nothing behind it (a card powered
+   off). Kept in the object gpu_check. Kernel: hw services 30 cpuid, 31 the VT-x registers, 32 an ACPI table.
+2. **VMX on, one empty guest.** VMXON, a VMCS, EPT over a block of memory; a guest of a few instructions that
+   writes to a port and stops (a VM exit seen and answered). Tested in Bochs (built with VMX and EPT) - QEMU here
+   has no KVM and cannot emulate VT-x - then on the Y520.
+3. **Linux starts as the guest.** A bzImage loaded straight (its boot protocol, no BIOS in the guest), a serial
+   port emulated for its console, the timer and interrupts; its memory first at the same addresses it sees
+   (so the card's own reads and writes land right even without the IOMMU), the IOMMU after.
+4. **The card handed over.** Its BARs mapped into the guest, its interrupts (MSI) passed in; if the firmware
+   keeps it powered off, the ACPI method that powers it run first (acpi run).
+5. **The guest image.** A minimal Linux with NVIDIA's driver for Pascal (the 580 line) and a render server
+   (EGL, headless); built here, carried as an object.
+6. **The ring between them.** Scene in, frame out; a PyTon library (`guestgpu`) a program uses: the first 3D
+   program drawn by the GTX 1050 on the NinuxOS screen.

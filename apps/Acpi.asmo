@@ -59,8 +59,10 @@ def main():
             _wifi()
         elif what == "usbc":
             _usbc()
+        elif what == "guest":
+            _gpu()
         else:
-            print("acpi devices | acpi i2c | acpi touch | acpi wifi | acpi run PATH [N ...] | acpi names [PART] | acpi dump | battery")
+            print("acpi devices | acpi i2c | acpi touch | acpi wifi | guest | acpi run PATH [N ...] | acpi names [PART] | acpi dump | battery")
     except ValueError:
         print("acpi: stopped - " + G_ERR)
     return 0
@@ -2117,3 +2119,245 @@ def _xhci_debug(pci):
         n = n + 1
     return 0
 
+
+# ---- v3.2.47, the GPU path, step 1: can this machine lend its GPU to a guest? ---------------------
+# NinuxOS is to be the host of a small Linux that drives the GPU and hands back what it draws. For that the
+# processor must have VT-x (with EPT: the guest's memory mapped by the processor itself), the BIOS must not
+# have locked it off, an IOMMU (VT-d, the ACPI table DMAR) keeps the card's own reads and writes inside the
+# guest, and the GPU must answer on the PCI bus. `guest` says what of this the machine has; the same lines are
+# kept in the object gpu_check (Npad / Reader show it).
+
+GPU_OUT = []
+
+
+def _say(t):
+    print(t)
+    GPU_OUT.append(t)
+
+
+def _cpu_text(regs):
+    s = ""
+    for r in regs:
+        k = 0
+        while k < 4:
+            c = (r >> (k * 8)) & 255
+            if c >= 32 and c < 127:
+                s = s + chr(c)
+            k = k + 1
+    return s
+
+
+def _m8(a):
+    return hw(5, a, 8, 0)
+
+
+def _m16(a):
+    return hw(5, a, 16, 0)
+
+
+def _m32(a):
+    return hw(5, a, 32, 0)
+
+
+def _gpu_names(vendor, device):
+    known = [[0x8086, 0x591B, "Intel HD Graphics 630 (Kaby Lake, laptop)"], [0x8086, 0x5912, "Intel HD Graphics 630 (Kaby Lake)"],
+             [0x8086, 0x5916, "Intel HD Graphics 620"], [0x8086, 0x591E, "Intel HD Graphics 615"],
+             [0x8086, 0x191B, "Intel HD Graphics 530 (laptop)"], [0x8086, 0x1912, "Intel HD Graphics 530"],
+             [0x8086, 0x3E9B, "Intel UHD Graphics 630 (laptop)"], [0x8086, 0x3E92, "Intel UHD Graphics 630"],
+             [0x10DE, 0x1C8C, "NVIDIA GeForce GTX 1050 Ti (laptop, Pascal)"], [0x10DE, 0x1C8D, "NVIDIA GeForce GTX 1050 (laptop, Pascal)"],
+             [0x10DE, 0x1C81, "NVIDIA GeForce GTX 1050 (Pascal)"], [0x10DE, 0x1C82, "NVIDIA GeForce GTX 1050 Ti (Pascal)"],
+             [0x10DE, 0x1C20, "NVIDIA GeForce GTX 1060 (laptop, Pascal)"], [0x10DE, 0x1F99, "NVIDIA GeForce GTX 1650 (laptop, Turing)"],
+             [0x10DE, 0x1F91, "NVIDIA GeForce GTX 1650 (laptop, Turing)"]]
+    for k in known:
+        if k[0] == vendor and k[1] == device:
+            return k[2]
+    if vendor == 0x10DE:
+        return "an NVIDIA card"
+    if vendor == 0x8086:
+        return "an Intel graphics"
+    if vendor == 0x1002:
+        return "an AMD card"
+    return "a graphics card"
+
+
+def _pci_caps(pci):
+    """the capabilities a device lists: MSI, MSI-X, PCI Express, power management"""
+    out = ""
+    if ((hw(7, pci | 4, 32, 0) >> 16) & 0x10) == 0:
+        return out
+    at = hw(7, pci | 0x34, 8, 0) & 0xFC
+    n = 0
+    while at >= 0x40 and n < 24:
+        cid = hw(7, pci | at, 8, 0)
+        if cid == 0x01:
+            out = out + " PM"
+        elif cid == 0x05:
+            out = out + " MSI"
+        elif cid == 0x10:
+            out = out + " PCIe"
+        elif cid == 0x11:
+            out = out + " MSI-X"
+        at = hw(7, pci | (at + 1), 8, 0) & 0xFC
+        n = n + 1
+    return out
+
+
+def _gpu_cpu():
+    """the processor: VT-x and its EPT; [vmx usable, ept] as 0 / 1"""
+    v = [hw(30, 0, 0, 1), hw(30, 0, 0, 3), hw(30, 0, 0, 2)]
+    vendor = _cpu_text(v)
+    brand = ""
+    if hw(30, 0x80000000, 0, 0) >= 0x80000004:
+        leaf = 0x80000002
+        while leaf <= 0x80000004:
+            brand = brand + _cpu_text([hw(30, leaf, 0, 0), hw(30, leaf, 0, 1), hw(30, leaf, 0, 2), hw(30, leaf, 0, 3)])
+            leaf = leaf + 1
+    _say("Processor: " + brand.strip() + " (" + vendor + ")")
+    if vendor == "AuthenticAMD":
+        svm = (hw(30, 0x80000001, 0, 2) >> 2) & 1
+        if svm == 1:
+            _say("  AMD-V (SVM): yes - a guest is possible; this path is written for Intel VT-x first.")
+        else:
+            _say("  AMD-V (SVM): no")
+        return [0, 0]
+    if ((hw(30, 1, 0, 2) >> 5) & 1) == 0:
+        _say("  VT-x: NO - this processor cannot run a guest. The GPU path stops here on this machine.")
+        return [0, 0]
+    fc = hw(31, 0x3A, 0, 0)
+    usable = 1
+    if (fc & 1) == 1 and (fc & 4) == 0:
+        _say("  VT-x: yes, but the BIOS LOCKED IT OFF - turn on 'Intel Virtualization Technology' in the BIOS.")
+        usable = 0
+    elif (fc & 1) == 1:
+        _say("  VT-x: yes, and the BIOS left it ON.")
+    else:
+        _say("  VT-x: yes; the BIOS left it open - NinuxOS can turn it on itself.")
+    basic_hi = hw(31, 0x480, 1, 0)
+    _say("  VMCS revision " + str(hw(31, 0x480, 0, 0) & 0x7FFFFFFF) + ", region " + str(basic_hi & 0x1FFF) + " bytes, memory type " + str((basic_hi >> 18) & 15) + " (6 = write-back)")
+    ept = 0
+    if ((hw(31, 0x482, 1, 0) >> 31) & 1) == 1:
+        sec = hw(31, 0x48B, 1, 0)
+        ept = (sec >> 1) & 1
+        line = "  second controls: EPT " + ("yes" if ept == 1 else "NO") + ", VPID " + ("yes" if (sec >> 5) & 1 else "no") + ", unrestricted guest " + ("yes" if (sec >> 7) & 1 else "no")
+        _say(line)
+        if ept == 1 or ((sec >> 5) & 1) == 1:
+            cap = hw(31, 0x48C, 0, 0)
+            _say("  EPT: 4-level walk " + ("yes" if (cap >> 6) & 1 else "no") + ", write-back " + ("yes" if (cap >> 14) & 1 else "no") + ", 2 MB pages " + ("yes" if (cap >> 16) & 1 else "no") + ", 1 GB pages " + ("yes" if (cap >> 17) & 1 else "no"))
+    else:
+        _say("  second controls: none - no EPT.")
+    return [usable, ept]
+
+
+def _gpu_dmar():
+    """the IOMMU (VT-d), from the ACPI table DMAR; 1 if there is one"""
+    t = hw(32, 0x52414D44, 0, 0)
+    if t == 0:
+        _say("IOMMU (VT-d): NO DMAR table - the BIOS gives none (often a switch 'VT-d' in it), or the machine has none.")
+        _say("  Without it the guest can still be given the card, with its memory where it thinks it is (less safe).")
+        return 0
+    n = _m32(t + 4)
+    _say("IOMMU (VT-d): yes - DMAR, addresses of " + str(_m8(t + 36) + 1) + " bits, interrupt remapping " + ("yes" if (_m8(t + 37) & 1) else "no"))
+    at = t + 48
+    units = 0
+    while at + 4 <= t + n:
+        kind = _m16(at)
+        ln = _m16(at + 2)
+        if ln < 4:
+            break
+        if kind == 0:
+            units = units + 1
+            base = _m32(at + 8)
+            whole = _m8(at + 4) & 1
+            scope = ""
+            sp = at + 16
+            while sp + 6 <= at + ln:
+                sl = _m8(sp + 1)
+                if sl < 6:
+                    break
+                st = _m8(sp)
+                if st == 3:
+                    scope = scope + " the interrupt controller"
+                elif st == 4:
+                    scope = scope + " the HPET"
+                elif sp + 8 <= at + ln:
+                    scope = scope + " " + str(_m8(sp + 5)) + "." + str(_m8(sp + 6)) + "." + str(_m8(sp + 7))
+                sp = sp + sl
+            if whole == 1:
+                scope = " every other device"
+            _say("  unit " + str(units) + " at 0x" + _hex(base) + ": guards" + scope)
+        elif kind == 1:
+            lo = _m32(at + 8)
+            hi = _m32(at + 16)
+            _say("  memory kept back for a device (RMRR): 0x" + _hex(lo) + " - 0x" + _hex(hi))
+        at = at + ln
+    return 1
+
+
+def _gpu_cards():
+    """the graphics on the PCI bus, and the bridges whose bus has nothing behind it (a card powered off)"""
+    cards = 0
+    nvidia = 0
+    empty = []
+    for bus in range(16):
+        for dev in range(32):
+            for fn in range(8):
+                pci = (bus << 16) | (dev << 11) | (fn << 8)
+                ident = hw(7, pci, 32, 0)
+                if (ident & 0xFFFF) == 0xFFFF or ident == 0:
+                    if fn == 0:
+                        break
+                    continue
+                cls = hw(7, pci | 8, 32, 0) >> 16
+                vendor = ident & 0xFFFF
+                device = (ident >> 16) & 0xFFFF
+                if cls == 0x0604 and bus == 0:
+                    sec = (hw(7, pci | 0x18, 32, 0) >> 8) & 255
+                    if sec > 0 and (hw(7, sec << 16, 32, 0) & 0xFFFF) == 0xFFFF:
+                        empty.append(str(bus) + "." + str(dev) + "." + str(fn) + " (bus " + str(sec) + ")")
+                if (cls >> 8) == 0x03:
+                    cards = cards + 1
+                    if vendor == 0x10DE:
+                        nvidia = nvidia + 1
+                    kind = "draws the screen"
+                    if cls == 0x0302:
+                        kind = "3D only - no screen of its own"
+                    _say("GPU: " + _gpu_names(vendor, device) + " (" + _hex(vendor) + ":" + _hex(device) + ") at PCI " + str(bus) + "." + str(dev) + "." + str(fn) + ", " + kind)
+                    cmd = hw(7, pci | 4, 16, 0)
+                    bars = ""
+                    b = 0
+                    while b < 6:
+                        v = hw(7, pci | (0x10 + b * 4), 32, 0)
+                        if v != 0:
+                            bars = bars + " " + str(b) + ":" + _hex(v)
+                        b = b + 1
+                    _say("  memory " + ("on" if (cmd & 2) else "off") + ", bus master " + ("on" if (cmd & 4) else "off") + "; BARs" + bars + ";" + _pci_caps(pci))
+                if fn == 0 and ((hw(7, pci | 12, 32, 0) >> 16) & 0x80) == 0:
+                    break
+    if cards == 0:
+        _say("GPU: none answers on the PCI bus.")
+    for e in empty:
+        _say("  a PCI Express port with nothing behind it: " + e + " - a card the firmware has powered off?")
+    return nvidia
+
+
+def _gpu():
+    while len(GPU_OUT) > 0:
+        GPU_OUT.pop()
+    _say("NinuxOS v3.2.47 - guest: can this machine lend its GPU to a guest?")
+    c = _gpu_cpu()
+    io = _gpu_dmar()
+    nv = _gpu_cards()
+    if c[0] == 1 and c[1] == 1 and nv > 0:
+        if io == 1:
+            _say("So: YES - VT-x with EPT, an IOMMU, and an NVIDIA card to hand to the guest. Step 2 can begin.")
+        else:
+            _say("So: yes, without an IOMMU - VT-x with EPT and an NVIDIA card; the guest's memory will sit where it thinks.")
+    elif c[0] == 1 and c[1] == 1:
+        _say("So: the processor can; no NVIDIA card was seen (powered off? see the lines above).")
+    else:
+        _say("So: not yet - see the lines marked NO / LOCKED above.")
+    t = ""
+    for ln in GPU_OUT:
+        t = t + ln + chr(10)
+    save_text("gpu_check", t)
+    print("(kept in the object gpu_check)")

@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.2.47** (30 November 2026)
+  - The GPU path begins (docs/GPU_PATH.md): `guest` says whether this machine can lend its GPU to a guest - VT-x, EPT, the IOMMU, the graphics cards; kept in gpu_check.
 - **v3.2.46** (30 November 2026)
   - Npad nearer to Notepad++ (T49): line numbers, code colours, find, replace, go to line, undo, Ln/Col. Explorer (T50): the cabinet as folders, back and forward; opens programs, documents (Reader) and texts (Npad).
 - **v3.2.45** (30 November 2026)

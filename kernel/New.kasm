@@ -220,6 +220,7 @@ more_words:                             ; v3.2.20: a word of the shell and its f
         dd battery_word - $, battery_command - $
         dd wifi_word - $, wifi_command - $
         dd usbc_word - $, usbc_command - $
+        dd guest_word - $, guest_command - $
         dd link_word - $, link_command - $
         dd import_word - $, import_command - $
         dd 0
@@ -5074,6 +5075,9 @@ link_command:                           ; v3.0.74: two machines joined by a USB 
 usbc_command:                           ; v3.0.72: what could join this machine to another (the object acpi is asked "usbc")
         lea r12,[rel usbc_word]
         jmp near acpi_command
+guest_command:                          ; v3.2.47: `guest` - can this machine lend its GPU to a guest (the object acpi is asked "guest")
+        lea r12,[rel guest_word]
+        jmp near acpi_command
 wifi_command:                           ; v3.0.66: which Wi-Fi card (the object acpi is asked "wifi")
         lea r12,[rel wifi_word]
         jmp near acpi_command
@@ -5344,7 +5348,7 @@ lolz_files_same:
         retq
 
 hw_service:
-        cmp rdi,29
+        cmp rdi,32
         ja hw_nothing
         lea rax,[rel hw_jumps]
         jmp [rax+rdi*8]
@@ -5448,6 +5452,60 @@ hw_mem_out64:
         mov [rsi],rcx
         xor eax,eax
         retq
+; v3.2.47 (the GPU path): what the processor and the firmware say of lending a device to a guest
+hw_cpuid:                               ; 30: cpuid, leaf a, sub-leaf b; c = 0 eax, 1 ebx, 2 ecx, 3 edx
+        push rbx
+        mov r8,rcx
+        mov eax,esi
+        mov ecx,edx
+        cpuid
+        cmp r8,1
+        jnz hw_cpuid_c
+        mov eax,ebx
+        jmp hw_cpuid_out
+hw_cpuid_c:
+        cmp r8,2
+        jnz hw_cpuid_d
+        mov eax,ecx
+        jmp hw_cpuid_out
+hw_cpuid_d:
+        cmp r8,3
+        jnz hw_cpuid_out
+        mov eax,edx
+hw_cpuid_out:
+        mov eax,eax
+        pop rbx
+        retq
+hw_msr:                                 ; 31: a model register read, b = 0 its low half, 1 its high half. Only those of
+        cmp esi,0x3a                    ;   VT-x (0x3A, 0x480 - 0x48C) and only on a processor that has VT-x: -1 else
+        jz hw_msr_vmx
+        cmp esi,0x480
+        jc hw_nothing
+        cmp esi,0x48c
+        ja hw_nothing
+hw_msr_vmx:
+        push rbx
+        push rsi
+        push rdx
+        mov eax,0x1
+        cpuid
+        pop rdx
+        pop rsi
+        pop rbx
+        bt ecx,5
+        jnc hw_nothing
+        mov r8,rdx
+        mov ecx,esi
+        rdmsr
+        test r8,r8
+        jz hw_msr_low
+        mov eax,edx
+hw_msr_low:
+        mov eax,eax
+        retq
+hw_acpi_find:                           ; 32: where the ACPI table named a is (its four letters as a number); 0: none
+        mov edi,esi
+        jmp near acpi_table
 hw_pci_place:                           ; esi = bus<<16 | device<<11 | function<<8 | place: the address port set; edx = the data port
         mov eax,esi
         and eax,0x00fffffc
@@ -5562,6 +5620,7 @@ hw_jumps:
         dq hw_disk, hw_disk_byte, hw_out_begin, hw_out_add, hw_out_zero, hw_out_save
         dq hw_out_byte, hw_cwd_byte, hw_cwd_set, hw_battery, hw_alloc, hw_base, hw_out_take
         dq hw_out_whole, hw_strain_check, hw_kernel_write, hw_ob_where     ; 26 - 29 (v3.2.26, T136: vDNA's strains)
+        dq hw_cpuid, hw_msr, hw_acpi_find                                   ; 30 - 32 (v3.2.47: the GPU path, VT-x)
 hw_table:
         times 44 dq 0
 hw_tabs:
@@ -5593,6 +5652,8 @@ wifi_word:
         db 'wifi', 0
 usbc_word:
         db 'usbc', 0
+guest_word:
+        db 'guest', 0
 link_word:
         db 'link', 0
 import_word:
