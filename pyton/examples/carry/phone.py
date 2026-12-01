@@ -81,6 +81,16 @@ CNEW = 1
 CFIRST = 0
 CLEN = 30
 CTODAY = 0
+BTN = 0
+PEND = 0
+POSF = 0
+FPOS = 0
+FUP = 0
+LPX = 0
+LPY = 0
+TPX = 0
+TPY = 0
+SHOWT = 0
 TXT = 0
 CL = 0
 CR = 480
@@ -706,6 +716,9 @@ def draw():
         noteview(top)
     if CASTSL >= 0:
         castdraw()
+    if SHOWT > 0:
+        glass(TPX - 16, TPY - 16, 32, 32, 16, 0xFFFFFF, 90, 0)
+        glass(TPX - 5, TPY - 5, 10, 10, 5, 0x0A84FF, 256, 0)
     if ZM > 256:
         LINE = keep
         FB = real
@@ -723,10 +736,12 @@ def calscreen():
         ty = TY1
     box(tx - 24, ty - 2, 48, 4, rgb(255, 69, 58))
     box(tx - 2, ty - 24, 4, 48, rgb(255, 69, 58))
-    if CN > 0:
-        glass(tx + 14, ty + 14, 14, 14, 7, 0x30D158, 256, 0)
+    k = 0
+    while k < CN:
+        glass(tx + 14 + k * 20, ty + 14, 14, 14, 7, 0x30D158, 256, 0)
+        k = k + 1
     tclear()
-    tput("Tap the red cross twice")
+    tput("Tap the middle of the red cross 3 times")
     tdraw(0, W // 2, H // 2, 1, 0xFFFFFF, 256, 0)
     tclear()
     tput("NinuxOS Mobile - the touch")
@@ -866,7 +881,7 @@ def finger():
     if DRAG == 1:
         return 0
     if PAGE == 0:
-        if dy < -100 or DY > H - 150:
+        if dy < -100:
             return goto(1)
         if DY < 90 and dy > 60:
             if DX > W // 2:
@@ -888,6 +903,8 @@ def finger():
         return goto(1)
     if (PAGE == 2 or PAGE == 3) and dy < -60:
         return goto(1)
+    if iabs(dx) > 36 or iabs(dy) > 36:
+        return 0                                             # a slide that is no gesture is not a tap
     return tapat(UX, UY)
 
 
@@ -951,7 +968,7 @@ def caltap():
     SX = SX + PRX
     SY = SY + PRY
     CN = CN + 1
-    if CN < 2:
+    if CN < 3:
         return 0
     ax = SX // CN
     ay = SY // CN
@@ -966,6 +983,9 @@ def caltap():
         CRX = ax
         CBY = ay
         CAL = 2
+        if iabs(CRX - CLX) < 150 or iabs(CBY - CTY) < 150:
+            CAL = 0                                          # the two crosses felt too close: again
+            return 0
         poke(CALB, CLX)
         poke(CALB + 4, CRX)
         poke(CALB + 8, CTY)
@@ -1019,7 +1039,10 @@ def inputs():
 
 
 def pump():
+    # the touchscreen is read frame by frame (a frame ends with SYN_REPORT): the finger's place is known only at the
+    # frame's end - the phone sends "touched" BEFORE "where" - so a press and a lift are handled there, not at once
     global PRX, PRY, DOWN, DX, DY, UX, UY, CX, CY, DRAG, S0, NF, SLOTI, MTB, AX, AY, AZ, ACC, ZUSED, KDOWN
+    global BTN, PEND, POSF, FPOS, FUP, LPX, LPY, TPX, TPY, SHOWT
     hit = 0
     j = 0
     while j < NFD:
@@ -1055,23 +1078,27 @@ def pump():
                             poke(FID + SLOTI * 4, 0)
                         else:
                             poke(FID + SLOTI * 4, 1)
+                    if (co == 48 or co == 58) and v == 0:   # pressure / size 0: this finger is not on the glass
+                        FUP = 1
                     if co == 53:
                         poke(FX + idx * 4, v)
+                        FPOS = 1
                         if idx == 0:
                             PRX = v
+                            POSF = 1
                     if co == 54:
                         poke(FY + idx * 4, v)
+                        FPOS = 1
                         if idx == 0:
                             PRY = v
-                        if CAL == 2 and DOWN == 1:
-                            CX = scx(PRX)
-                            CY = scy(PRY)
-                            if moved() == 1:
-                                hit = 1
+                            POSF = 1
             if t == 0:
                 if co == 2:                                  # the end of one finger (protocol A)
-                    NF = NF + 1
-                if co == 0:                                  # the end of a frame: how many fingers
+                    if FPOS == 1 and FUP == 0:
+                        NF = NF + 1
+                    FPOS = 0
+                    FUP = 0
+                if co == 0:                                  # the end of a frame
                     n = NF
                     if MTB == 1:
                         n = 0
@@ -1079,45 +1106,88 @@ def pump():
                         while k < 16:
                             n = n + peek(FID + k * 4)
                             k = k + 1
+                    if n == 0 and POSF == 1 and BTN == 1 and FUP == 0:
+                        n = 1                                # a driver without SYN_MT_REPORT
+                    if n >= 1 and POSF == 1:
+                        LPX = PRX
+                        LPY = PRY
                     if frame(n) == 1:
                         hit = 1
+                    if touch() == 1:
+                        hit = 1
                     NF = 0
+                    POSF = 0
+                    FPOS = 0
+                    FUP = 0
             if t == 1:
                 if co == 330:
-                    if CAL < 2:
-                        if v == 0:
-                            caltap()
-                            hit = 1
-                    else:
-                        x = scx(PRX)
-                        y = scy(PRY)
-                        if v == 1:
-                            DOWN = 1
-                            DRAG = 0
-                            S0 = SCROLL
-                            DX = x
-                            DY = y
-                            CX = x
-                            CY = y
-                            if ROT != 0:
-                                KDOWN = keyat(lxof(x, y), lyof(x, y))
-                                hit = 1
-                        else:
-                            DOWN = 0
-                            UX = x
-                            UY = y
-                            KDOWN = -1
-                            if ZUSED == 1:
-                                ZUSED = 0                    # a pinch is not a tap
-                                hit = 1
-                            elif finger() == 1:
-                                hit = 1
-                            DRAG = 0
-                else:
                     if v == 1:
-                        if onkey(co) == 1:
-                            hit = 1
+                        BTN = 1
+                        PEND = 1
+                    else:
+                        BTN = 0
+                        if PEND == 1:
+                            PEND = 3                         # down and up in one frame: a quick tap
+                        else:
+                            PEND = 2
+                elif v == 1:
+                    if onkey(co) == 1:
+                        hit = 1
         j = j + 1
+    return hit
+
+
+def touch():
+    # at a frame's end: a press, a move, a lift - with the place this frame told
+    global DOWN, DX, DY, UX, UY, CX, CY, DRAG, S0, PEND, ZUSED, KDOWN, TPX, TPY, SHOWT
+    hit = 0
+    if CAL < 2:
+        if PEND >= 2:
+            caltap()
+            hit = 1
+        PEND = 0
+        return hit
+    x = scx(LPX)
+    y = scy(LPY)
+    if PEND == 1 or PEND == 3:
+        DOWN = 1
+        DRAG = 0
+        S0 = SCROLL
+        DX = x
+        DY = y
+        CX = x
+        CY = y
+        if ROT != 0:
+            KDOWN = keyat(lxof(x, y), lyof(x, y))
+            hit = 1
+        if PEND == 1:
+            PEND = 0
+            return hit
+        PEND = 2
+    if PEND == 2:
+        PEND = 0
+        DOWN = 0
+        UX = x
+        UY = y
+        KDOWN = -1
+        TPX = x
+        TPY = y
+        SHOWT = 12                                           # the dot where the phone felt the finger, 0.4 s
+        if ZUSED == 1:
+            ZUSED = 0                                        # a pinch is not a tap
+            hit = 1
+        elif finger() == 1:
+            hit = 1
+        else:
+            hit = 1                                          # (the dot is drawn anyway)
+        DRAG = 0
+        return hit
+    if DOWN == 1:
+        if CX != x or CY != y:
+            CX = x
+            CY = y
+            if moved() == 1:
+                hit = 1
     return hit
 
 
@@ -1959,7 +2029,7 @@ def loadpack():
 
 
 def main():
-    global FB, LINE, ROFF, GOFF, BOFF, M, W, H, SFD, LASTMIN, NIMG, OIMG, OPG, OSL, OFN, TXT, CR, COMP, NOTES
+    global SHOWT, FB, LINE, ROFF, GOFF, BOFF, M, W, H, SFD, LASTMIN, NIMG, OIMG, OPG, OSL, OFN, TXT, CR, COMP, NOTES
     TXT = TB
     sys(39, "/proc", 493, 0)
     sys6(21, "proc", "/proc", "proc", 0, 0, 0)
@@ -2014,6 +2084,10 @@ def main():
             hit = 1
         if elastic() == 1:
             hit = 1
+        if SHOWT > 0:
+            SHOWT = SHOWT - 1
+            if SHOWT == 0:
+                hit = 1
         m = now() // 60
         if m != LASTMIN:
             LASTMIN = m

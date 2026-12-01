@@ -7,6 +7,16 @@ Settings - so the owner always knows which build is on the phone. How to get it 
 
 Newest first.
 
+- **M0.3.01** (1 December 2026)
+  - The owner on the phone: "it opens different stuff when I click somewhere, not what is intended; whatever I touch
+    sometimes I get into Notifications". The cause was ours: the phone sends "touched" BEFORE "where", and the press
+    was taken at once - with the PREVIOUS touch's place. A tap then looked like a swipe from there (a swipe down from
+    the top = Notifications). Now the touchscreen is read frame by frame: a press, a move and a lift are handled at the
+    frame's end, with the place that frame told (and the lift with the last place the finger had).
+  - A tap must stay put (under 36 px); a slide that is no gesture does nothing. The lock screen unlocks only by the
+    swipe up (or Start) - a tap at its bottom no longer does.
+  - Calibration: three taps on each cross (averaged, the two crosses checked far enough apart, else again).
+  - A dot shows for 0.4 s where the phone felt the finger - so a faulty screen and a wrong tap can be told apart.
 - **M0.3.00** (1 December 2026)
   - The owner: "the form factor is a bit small ... 2 fingers to zoom the canvas before tapping, elastic zoom back after
     1.5 - 2 sec; the phone would be good to know horizontal from vertical ... in horizontal there's plenty of space for
