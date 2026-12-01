@@ -7,6 +7,22 @@ Settings - so the owner always knows which build is on the phone. How to get it 
 
 Newest first.
 
+- **M0.9.10** (1 December 2026)
+  - The owner: "writing SMS is a must ... it's enough to have pins matching - tell me that telephony is up".
+  - **Telephony, a process of its own** (as the sound's): it looks for the modem's AT channel - the MSM7x30's modem
+    talks over shared-memory channels (/dev/smd0 first, then every smd channel in /sys/class/tty) - each opened
+    without waiting, made raw, asked "AT"; the one that answers OK is the modem. Then: echo off, errors as numbers,
+    the radio on if it was off (AT+CFUN), text mode; every 15 s the SIM (AT+CPIN?), the signal (AT+CSQ), the
+    registration (AT+CREG?), the operator (AT+COPS?), and the messages that came (AT+CMGL "REC UNREAD" - into
+    Messages, then deleted from the SIM). The senses page: "Telephony: the modem answers on smd0", the SIM, the
+    operator, the signal and the whole conversation (blue) - or that no channel answers.
+  - **Writing an SMS**: Messages' corner has a pencil: the number with the keys of the page, the text with the
+    sideways keyboard (160 letters), Send - AT+CMGS, the modem's ">" prompt, the text, Ctrl-Z, its answer; a sent
+    message shows in Messages as "To <number>". With no modem reached, Send keeps it in Messages ("Not sent").
+    Tried here against a fake modem (a pseudo terminal answering as a modem does): the whole conversation, a
+    message received, one sent.
+  - Back (or Home) while writing closes the keyboard first on every page (it left the alarm's page before).
+  - If no smd channel answers AT on the phone, Sony's modem speaks only Qualcomm's RPC (ONCRPC / QMI) - the next step.
 - **M0.9.00** (1 December 2026)
   - The owner: "OK, sound works" (M0.8.03: the stream routed again after the start - that was it).
   - **Calendar events.** "+ New Event" at the right of EVENTS, or a tap on a day of the month: an event page (its

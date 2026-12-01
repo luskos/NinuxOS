@@ -334,6 +334,17 @@ EVI = 0
 EVTMP = bytes(64)
 EASEB = bytes(32)
 ANV = -1
+P_SMSNEW = 54
+TELB = 0
+TCHILD = 0
+MDMFD = -1
+TIOB = bytes(64)
+TTS = bytes(8)
+TRB = 0
+TLOGN = 0
+SMSTO = bytes(40)
+SMSTXT = bytes(200)
+SMSWAIT = 0
 ANT = 0
 ANDIR = 0
 TOX = 0
@@ -1081,6 +1092,8 @@ def drawpage():
             LINE = W * 4
         if PAGE == P_EVSET:
             evset()
+        if PAGE == P_SMSNEW:
+            smsnew()
         if PAGE == P_DIAG:
             diag()
         if PAGE == P_TORCH:
@@ -1449,6 +1462,8 @@ def codetap(x, y):
         return goto(BACKTO)
     if PAGE == P_EVSET:
         return evtap(x, y)
+    if PAGE == P_SMSNEW:
+        return smstap(x, y)
     if PAGE == P_ALSET:
         m = peek(ALD + 4 + ALIDX * 4)
         if y < 80:
@@ -1722,7 +1737,7 @@ def diag():
     tput("< Settings")
     tdraw(0, 20, 50, 0, 0x0A84FF, 256, 0)
     tclear()
-    tput("The phone's senses - M0.9.00")
+    tput("The phone's senses - M0.9.10")
     y = dline(100, 1, 0xFFFFFF)
     tclear()
     tput("Touch raw ")
@@ -1797,6 +1812,20 @@ def diag():
                 n = 8
             y = y + n * 22 + 4
         y = klog(y + 4) + 6
+    teltext(0)
+    y = dline(y + 4, 2, 0xE5E5EA)
+    if peek(TELB) == 2:
+        teltext(1)
+        y = dline(y - 4, 2, 0xE5E5EA)
+    if peek8(TELB + 512) != 0:
+        k = nlen(TELB + 512)
+        k = k - 300
+        if k < 0:
+            k = 0
+        n = wrap(TELB + 512 + k, 2, 440, 20, y, 22, 0, 5, 0x64D2FF, 0)
+        if n > 5:
+            n = 5
+        y = y + n * 22 + 2
     cardtext()
     y = dline(y + 4, 2, 0xE5E5EA)
     cardtext2()
@@ -2226,6 +2255,8 @@ def act(a, arg, x, sx, sw):
         return aladd()
     if a == 26:
         return evadd(-1)
+    if a == 27:
+        return goto(P_SMSNEW)
     return 0
 
 
@@ -2564,6 +2595,8 @@ def onkey(code):
         return 0
     if PAGE == P_RING:
         return ringstop()
+    if ROT != 0 and (code == 158 or code == 102):            # Back / Home while writing: kept, the keyboard closed
+        return edclose()
     if PAGE == P_XMB:
         if code == 158 or code == 102:
             return goto(1)
@@ -2592,6 +2625,8 @@ def onkey(code):
             evsort()
             evsave()
             return goto(P_CAL)
+        if PAGE == P_SMSNEW:
+            return goto(P_MSGS)
         return goto(BACKTO)
     if code == 102 and PAGE == P_TORCH:
         blight(LIGHT)
@@ -3616,6 +3651,8 @@ def editor():
         tput("Note")
     elif EDK == 3:
         tput("The event's name")
+    elif EDK == 4:
+        tput("The message")
     else:
         tput("The alarm's name")
     ltdraw(1, H // 2, 34, 1, 0xFFFFFF)
@@ -3699,6 +3736,8 @@ def edclose():
     elif EDK == 3:
         evsave()
         PAGE = P_EVSET
+    elif EDK == 4:
+        PAGE = P_SMSNEW
     else:
         alsave()
         PAGE = P_ALSET
@@ -4091,6 +4130,9 @@ def leave():
     if CHILD > 0:
         sys(37, CHILD, 9, 0)                                 # kill
         sys6(114, CHILD, 0, 0, 0, 0, 0)
+    if TCHILD > 0:
+        sys(37, TCHILD, 9, 0)                                # the telephony process too (it holds the modem)
+        sys6(114, TCHILD, 0, 0, 0, 0, 0)
     notessave()
     sys(1, 0, 0, 0)
     return 0
@@ -4611,7 +4653,7 @@ def loadpack():
     return receive()
 
 
-# ---- M0.9.00: themes, the gallery, files, Snake, Blocks ----------------------------------------------------------------
+# ---- M0.9.10: themes, the gallery, files, Snake, Blocks ----------------------------------------------------------------
 
 def th(k):
     # the chosen theme's colour k (0 background, 1 card, 2..5 accents, 6 text, 7 dim, 8..11 the combination)
@@ -5712,7 +5754,7 @@ def gamekey(code):
     return bdrop()
 
 
-# ---- the slide: the game menu (M0.9.00) ----------------------------------------------------------------------------
+# ---- the slide: the game menu (M0.9.10) ----------------------------------------------------------------------------
 # The PLAY's gamepad slides out: the phone is held sideways, and NinuxOS turns into a menu of its own for the D-pad -
 # categories across, their items down (as the PSP's), in the theme's colours. The slide closed: back to the phone.
 
@@ -6026,7 +6068,7 @@ def xmbfinger(dx, dy):
     return 0
 
 
-# ---- the sound's volume through ALSA's controls (M0.9.00) ----------------------------------------------------------
+# ---- the sound's volume through ALSA's controls (M0.9.10) ----------------------------------------------------------
 
 def mput(t):
     k = nlen(MIXP)
@@ -6209,7 +6251,7 @@ def mixer(sess, dev):
     sys(6, fd, 0, 0)
     return 1
 
-# ---- the SD card: found, named, read - nothing written (M0.9.00) ----------------------------------------------------
+# ---- the SD card: found, named, read - nothing written (M0.9.10) ----------------------------------------------------
 
 def cpath(suffix):
     # CPATH: /sys/block/<the card> + suffix
@@ -6435,7 +6477,7 @@ def cardtext3(k):
 
 
 
-# ---- the calendar's events (M0.9.00) ---------------------------------------------------------------------------------
+# ---- the calendar's events (M0.9.10) ---------------------------------------------------------------------------------
 # up to 16: each 64 bytes - its day (days since 1 January 1970), its minute of the day, its sound, rung, its name
 
 def evat(i):
@@ -6762,7 +6804,7 @@ def evring(m):
     return 0
 
 
-# ---- the life of the interface (M0.9.00): pages that slide in and settle, the press, the ripple ---------------------
+# ---- the life of the interface (M0.9.10): pages that slide in and settle, the press, the ripple ---------------------
 
 def cpw(d, src, n):
     e = d + n * 4
@@ -6961,6 +7003,522 @@ def hmaxof():
 
 
 
+# ---- telephony (M0.9.10): the modem reached through its AT channel, in a process of its own ------------------------
+# The MSM7x30's modem (Qualcomm's AMSS on its own processor) talks over shared-memory channels; Sony's Android speaks
+# Qualcomm's RPC to it, but many of these modems also answer the old AT commands on one of the smd channels. A process
+# of its own (an open of a channel can wait seconds) finds the one that answers "AT" with OK, asks the SIM, the
+# operator, the signal, takes messages that came, sends what Messages gives it. TELB, a shared page:
+#   0 state (1 looking, 2 found, 3 none found), 4 a request (1: send), 8 its result (1 sent, -1 refused), 12 channels
+#   tried, 16 the channel's name, 48 the SIM, 112 the operator, 176 the signal (0..31, 99 none), 180 registered (0..5),
+#   256 the number to send to, 288 the text, 512 the conversation (what was asked, what came back), 2048 messages
+#   that came: their count, then 256 each (from at +1, the text at +24, as Messages keeps them)
+
+def tsleep(ms):
+    poke(TTS, 0)
+    poke(TTS + 4, ms * 1000000)
+    sys(162, TTS, 0, 0)
+    return 0
+
+
+def tlog(t):
+    global TLOGN
+    i = 0
+    while peek8(t + i) != 0 and TLOGN < 1480:
+        c = peek8(t + i)
+        if c == 13 or c == 10:
+            c = 32
+        poke8(TELB + 512 + TLOGN, c)
+        TLOGN = TLOGN + 1
+        i = i + 1
+    poke8(TELB + 512 + TLOGN, 0)
+    return 0
+
+
+def tread(ms, want):
+    # what the modem says, into TRB, until a line ends in OK / ERROR (or want, a single letter such as >), or ms pass
+    n = 0
+    t0 = msnow()
+    while msnow() - t0 < ms and n < 3900:
+        r = sys(3, MDMFD, TRB + n, 3900 - n)
+        if r > 0:
+            n = n + r
+            poke8(TRB + n, 0)
+            if has(TRB, "ok") == 1 and n >= 4:
+                return 1
+            if has(TRB, "error") == 1:
+                return 0
+            if want != 0 and peek8(TRB + n - 1) == want:
+                return 1
+            if want != 0 and n >= 2 and peek8(TRB + n - 2) == want:
+                return 1
+        else:
+            tsleep(20)
+    poke8(TRB + n, 0)
+    return -1
+
+
+def tsay(cmd, ms):
+    # one AT command: written, its answer read and kept in the conversation
+    sys(4, MDMFD, cmd, nlen(cmd))
+    sys(4, MDMFD, "\r", 1)
+    r = tread(ms, 0)
+    tlog(" > ")
+    tlog(cmd)
+    tlog(": ")
+    if r < 0:
+        tlog("(no answer)")
+    else:
+        tlog(TRB)
+    return r
+
+
+def tline(dst, key, most):
+    # the text after key ("+CSQ:" ...) in TRB, to the line's end, into dst
+    poke8(dst, 0)
+    i = 0
+    while peek8(TRB + i) != 0:
+        k = 0
+        while peek8(key + k) != 0 and peek8(TRB + i + k) == peek8(key + k):
+            k = k + 1
+        if peek8(key + k) == 0:
+            j = 0
+            p = TRB + i + k
+            while peek8(p) == 32:
+                p = p + 1
+            while peek8(p + j) != 0 and peek8(p + j) != 13 and peek8(p + j) != 10 and j < most:
+                poke8(dst + j, peek8(p + j))
+                j = j + 1
+            poke8(dst + j, 0)
+            return 1
+        i = i + 1
+    return 0
+
+
+def topen(nm):
+    # /dev/<nm> made from /sys/class/tty/<nm>/dev, opened (no controlling tty, not waiting), made raw
+    pcopy(CPATH, "/sys/class/tty/")
+    pcopy(CPATH + 15, nm)
+    i = nlen(CPATH)
+    pcopy(CPATH + i, "/dev")
+    if readfile(CPATH) <= 0:
+        return -1
+    maj = numat(FBUF)
+    i = 0
+    while peek8(FBUF + i) != 58 and peek8(FBUF + i) != 0:
+        i = i + 1
+    mn = numat(FBUF + i + 1)
+    pcopy(CPATH, "/dev/")
+    pcopy(CPATH + 5, nm)
+    sys(14, CPATH, 8576, maj * 256 + mn)
+    fd = sys(5, CPATH, 2 | 256 | 2048, 0)
+    if fd < 0:
+        return fd
+    if sys(54, fd, 21505, TIOB) >= 0:                        # TCGETS
+        poke(TIOB, 0)                                        # c_iflag: nothing changed on the way in
+        poke(TIOB + 4, 0)                                    # c_oflag
+        poke(TIOB + 12, 0)                                   # c_lflag: no echo, no lines
+        poke8(TIOB + 17 + 6, 0)                              # VMIN
+        poke8(TIOB + 17 + 5, 0)                              # VTIME
+        sys(54, fd, 21506, TIOB)                             # TCSETS
+    return fd
+
+
+def ttry(nm):
+    global MDMFD
+    tlog(" | ")
+    tlog(nm)
+    fd = topen(nm)
+    poke(TELB + 12, peek(TELB + 12) + 1)
+    if fd < 0:
+        tlog(" (")
+        tlog(numtext(fd, 0))
+        tlog(")")
+        return 0
+    MDMFD = fd
+    sys(4, fd, "AT\r", 3)
+    if tread(800, 0) == 1:
+        pcopy(TELB + 16, nm)
+        tlog(" answers")
+        return 1
+    tlog(" silent")
+    sys(6, fd, 0, 0)
+    MDMFD = -1
+    return 0
+
+
+def tstatus():
+    if tsay("AT+CPIN?", 3000) >= 0:
+        if tline(TELB + 48, "+CPIN:", 40) == 0:
+            if has(TRB, "error") == 1:
+                pcopy(TELB + 48, "no SIM (or not seated)")
+    if tsay("AT+CSQ", 2000) == 1:
+        tline(TELB + 300, "+CSQ:", 10)
+        poke(TELB + 176, numat(TELB + 300))
+    if tsay("AT+CREG?", 2000) == 1:
+        tline(TELB + 300, "+CREG:", 10)
+        k = 0
+        while peek8(TELB + 300 + k) != 44 and peek8(TELB + 300 + k) != 0:
+            k = k + 1
+        if peek8(TELB + 300 + k) == 44:
+            poke(TELB + 180, numat(TELB + 301 + k))
+    if tsay("AT+COPS?", 5000) == 1:
+        if tline(TELB + 300, "+COPS:", 60) == 1:
+            k = 0
+            while peek8(TELB + 300 + k) != 34 and peek8(TELB + 300 + k) != 0:
+                k = k + 1
+            j = 0
+            if peek8(TELB + 300 + k) == 34:
+                k = k + 1
+                while peek8(TELB + 300 + k) != 34 and peek8(TELB + 300 + k) != 0 and j < 40:
+                    poke8(TELB + 112 + j, peek8(TELB + 300 + k))
+                    j = j + 1
+                    k = k + 1
+            poke8(TELB + 112 + j, 0)
+    poke8(TELB + 300, 0)
+    return 0
+
+
+def tinbox():
+    # messages that came (unread, on the SIM): handed to Messages, then deleted from the SIM
+    if peek(TELB + 2048) != 0:
+        return 0
+    if tsay("AT+CMGL=\"REC UNREAD\"", 8000) != 1:
+        return 0
+    n = 0
+    i = 0
+    while peek8(TRB + i) != 0 and n < 4:
+        if peek8(TRB + i) == 43 and peek8(TRB + i + 1) == 67 and peek8(TRB + i + 2) == 77 and peek8(TRB + i + 3) == 71 and peek8(TRB + i + 4) == 76:
+            idx = numat(TRB + i + 6)
+            e = TELB + 2052 + n * 256
+            k = 0
+            while k < 256:
+                poke8(e + k, 0)
+                k = k + 1
+            q = 0                                            # the sender: the third quoted field
+            j = i
+            while peek8(TRB + j) != 0 and peek8(TRB + j) != 10 and q < 3:
+                if peek8(TRB + j) == 34:
+                    q = q + 1
+                j = j + 1
+            k = 0
+            while peek8(TRB + j) != 34 and peek8(TRB + j) != 0 and k < 22:
+                poke8(e + 1 + k, peek8(TRB + j))
+                k = k + 1
+                j = j + 1
+            while peek8(TRB + j) != 10 and peek8(TRB + j) != 0:
+                j = j + 1
+            if peek8(TRB + j) == 10:
+                j = j + 1
+            k = 0
+            while peek8(TRB + j) != 13 and peek8(TRB + j) != 10 and peek8(TRB + j) != 0 and k < 230:
+                poke8(e + 24 + k, peek8(TRB + j))
+                k = k + 1
+                j = j + 1
+            poke8(e, 1)
+            poke(TELB + 4000 + n * 4, idx)
+            n = n + 1
+            i = j
+        else:
+            i = i + 1
+    k = 0
+    while k < n:
+        pcopy(TELB + 300, "AT+CMGD=")
+        pcopy(TELB + 308, numtext(peek(TELB + 4000 + k * 4), 0))
+        tsay(TELB + 300, 3000)
+        k = k + 1
+    poke(TELB + 2048, n)
+    return 0
+
+
+def tsend():
+    # Messages asked: the text to the number - AT+CMGS, the prompt ">", the text, Ctrl-Z, the modem's answer
+    tsay("AT+CMGF=1", 2000)
+    pcopy(TELB + 300, "AT+CMGS=\"")
+    pcopy(TELB + 309, TELB + 256)
+    k = nlen(TELB + 300)
+    pcopy(TELB + 300 + k, "\"\r")
+    sys(4, MDMFD, TELB + 300, nlen(TELB + 300))
+    r = tread(6000, 62)
+    tlog(" > send to ")
+    tlog(TELB + 256)
+    if r < 0:
+        tlog(": no prompt")
+        sys(4, MDMFD, "\x1b", 1)
+        poke(TELB + 8, -1)
+        return 0
+    sys(4, MDMFD, TELB + 288, nlen(TELB + 288))
+    sys(4, MDMFD, "\x1a", 1)
+    r = tread(60000, 0)
+    tlog(": ")
+    tlog(TRB)
+    if r == 1:
+        poke(TELB + 8, 1)
+    else:
+        poke(TELB + 8, -1)
+    return 1
+
+
+def telchild():
+    global TRB
+    TRB = sys6(192, 0, 4096, 3, 34, -1, 0)
+    poke(TELB, 1)
+    tlog("looking:")
+    found = ttry("smd0")
+    if found == 0:
+        fd = sys(5, "/sys/class/tty", 16384, 0)
+        n = 0
+        if fd >= 0:
+            n = sys(217, fd, TRB, 4000)
+            sys(6, fd, 0, 0)
+        o = 0
+        while o < n and found == 0:
+            rl = peek8(TRB + o + 16) | (peek8(TRB + o + 17) << 8)
+            nm = TRB + o + 19
+            if peek8(nm) == 115 and peek8(nm + 1) == 109 and peek8(nm + 2) == 100 and peek8(nm + 3) != 99:
+                if peek8(nm + 3) != 48 or peek8(nm + 4) != 0:
+                    pcopy(TELB + 300, nm)
+                    found = ttry(TELB + 300)
+                    n = sys(5, "/sys/class/tty", 16384, 0)    # (TRB was used by the answer: read the list again)
+                    if n >= 0:
+                        k = sys(217, n, TRB, 4000)
+                        sys(6, n, 0, 0)
+                        n = k
+            if rl <= 0:
+                o = n
+            o = o + rl
+    if found == 0:
+        poke(TELB, 3)
+        return 0
+    poke(TELB, 2)
+    tsay("ATE0", 2000)
+    tsay("AT+CMEE=1", 2000)
+    if tsay("AT+CFUN?", 3000) == 1 and has(TRB, "cfun: 0") == 1:
+        tsay("AT+CFUN=1", 15000)                             # the radio was off: on
+    tsay("AT+CMGF=1", 2000)
+    t = 0
+    while 1:
+        if peek(TELB + 4) == 1:
+            poke(TELB + 4, 0)
+            tsend()
+        if t % 750 == 0:                                     # every 15 s: the SIM, the signal, the operator, the inbox
+            tstatus()
+            tinbox()
+        tsleep(20)
+        t = t + 1
+    return 0
+
+
+def telstart():
+    global TCHILD
+    pid = sys(2, 0, 0, 0)
+    if pid == 0:
+        telchild()
+        sys(1, 0, 0, 0)
+    TCHILD = pid
+    return 0
+
+
+def teltext(k):
+    # the senses page's lines about telephony (k 0: the state, 1: the SIM and the network)
+    tclear()
+    st = peek(TELB)
+    if k == 0:
+        tput("Telephony: ")
+        if st == 0 or st == 1:
+            tput("looking for the modem's AT channel ...")
+        if st == 3:
+            tput("no smd channel answers AT (")
+            tnum(peek(TELB + 12), 0)
+            tput(" tried) - the RPC way is next")
+        if st == 2:
+            tput("the modem answers on ")
+            tput(TELB + 16)
+        return 0
+    if st != 2:
+        return 0
+    tput("    SIM: ")
+    tput(TELB + 48)
+    tput(" | ")
+    if peek8(TELB + 112) != 0:
+        tput(TELB + 112)
+    else:
+        tput("no operator")
+    tput(" | signal ")
+    tnum(peek(TELB + 176), 0)
+    tput("/31 | ")
+    tput(nth("not registered|home|looking|refused|unknown|roaming|", peek(TELB + 180) % 6))
+    return 0
+
+
+def telready():
+    if peek(TELB) == 2 and has(TELB + 48, "ready") == 1:
+        return 1
+    return 0
+
+
+def msgadd(name, text):
+    # a message added as the newest of the inbox (the oldest goes when all twelve are taken)
+    e = 0
+    while e < 12 and peek8(MSG + e * 256) != 0:
+        e = e + 1
+    if e == 12:
+        e = 0
+    i = e
+    while i < 11:
+        k = 0
+        while k < 256:
+            poke8(MSG + i * 256 + k, peek8(MSG + (i + 1) * 256 + k))
+            k = k + 1
+        i = i + 1
+    p = MSG + 11 * 256
+    k = 0
+    while k < 256:
+        poke8(p + k, 0)
+        k = k + 1
+    poke8(p, 1)
+    i = 0
+    while peek8(name + i) != 0 and i < 22:
+        poke8(p + 1 + i, peek8(name + i))
+        i = i + 1
+    i = 0
+    while peek8(text + i) != 0 and i < 230:
+        poke8(p + 24 + i, peek8(text + i))
+        i = i + 1
+    msgsave()
+    return 1
+
+
+def telpoll():
+    # messages the modem took: into Messages; a message being sent: its answer
+    global SMSWAIT
+    hit = 0
+    n = peek(TELB + 2048)
+    if n > 0:
+        k = 0
+        while k < n:
+            e = TELB + 2052 + k * 256
+            msgadd(e + 1, e + 24)
+            k = k + 1
+        poke(TELB + 2048, 0)
+        cast("A new message")
+        vibrate(300)
+        hit = 1
+    if SMSWAIT == 1 and peek(TELB + 8) != 0:
+        SMSWAIT = 0
+        if peek(TELB + 8) == 1:
+            pcopy(TELB + 300, "To ")
+            pcopy(TELB + 303, SMSTO)
+            msgadd(TELB + 300, SMSTXT)
+            poke8(SMSTXT, 0)
+            poke8(SMSTO, 0)
+            toast("Sent")
+            goto(P_MSGS)
+        else:
+            toast("The modem refused it - see the senses page")
+        hit = 1
+    return hit
+
+
+# ---- writing a message --------------------------------------------------------------------------------------------
+
+def smsnew():
+    pagebg()
+    tclear()
+    tput("< Messages")
+    tdraw(0, 20, 50, 0, th(2), 256, 0)
+    tclear()
+    tput("New message")
+    tdraw(1, W // 2, 50, 1, th(6), 256, 0)
+    glass(20, 82, 440, 60, 16, th(1), 256, 0)
+    tclear()
+    tput("To  ")
+    tdraw(2, 40, 119, 0, th(7), 256, 0)
+    tclear()
+    if peek8(SMSTO) == 0:
+        tput("the number, with the keys")
+        tdraw(2, 90, 119, 0, th(7), 256, 0)
+    else:
+        tput(SMSTO)
+        tdraw(0, 90, 120, 0, th(6), 256, 0)
+    k = 0
+    while k < 12:
+        x = 30 + (k % 3) * 144
+        y = 154 + (k // 3) * 60
+        button(x, y, 132, 52, nth("1|2|3|4|5|6|7|8|9|+|0|<|", k), th(1), th(6))
+        k = k + 1
+    glass(20, 400, 440, 150, 16, th(1), 256, 0)
+    if peek8(SMSTXT) == 0:
+        tclear()
+        tput("Tap to write the message (the keyboard sideways)")
+        tdraw(2, W // 2, 480, 1, th(7), 256, 0)
+    else:
+        wrap(SMSTXT, 2, 400, 40, 430, 22, 0, 5, th(6), 0)
+    tclear()
+    tnum(nlen(SMSTXT), 0)
+    tput(" / 160")
+    tdraw(2, 440, 572, 2, th(7), 256, 0)
+    tclear()
+    if telready() == 1:
+        tput("The modem is ready: ")
+        tput(TELB + 112)
+    elif peek(TELB) == 2:
+        tput("The SIM: ")
+        tput(TELB + 48)
+    elif peek(TELB) == 3:
+        tput("No modem reached yet: Send keeps it in Messages")
+    else:
+        tput("Looking for the modem ...")
+    tdraw(2, 40, 572, 0, th(7), 256, 0)
+    if SMSWAIT == 1:
+        button(30, 600, 420, 60, "Sending ...", th(1), th(6))
+    else:
+        button(30, 600, 420, 60, "Send", th(2), th(0))
+    return 0
+
+
+def smstap(x, y):
+    global SMSWAIT
+    if y < 76:
+        return goto(P_MSGS)
+    if SMSWAIT == 1:
+        return 0
+    if y >= 154 and y < 154 + 4 * 60:
+        k = ((y - 154) // 60) * 3 + (x - 24) // 144
+        if k < 0 or k > 11:
+            return 0
+        n = nlen(SMSTO)
+        if k == 11:
+            if n > 0:
+                poke8(SMSTO + n - 1, 0)
+            return 1
+        if n < 20:
+            poke8(SMSTO + n, peek8(nth("1|2|3|4|5|6|7|8|9|+|0|<|", k)))
+            poke8(SMSTO + n + 1, 0)
+        return 1
+    if y >= 400 and y < 550:
+        return startedit(SMSTXT, 160, 4)
+    if y >= 600 and y < 660:
+        if nlen(SMSTO) < 3:
+            return toast("The number first")
+        if peek8(SMSTXT) == 0:
+            return toast("The message is empty")
+        if telready() == 1:
+            pcopy(TELB + 256, SMSTO)
+            pcopy(TELB + 288, SMSTXT)
+            poke(TELB + 8, 0)
+            poke(TELB + 4, 1)
+            SMSWAIT = 1
+            return 1
+        pcopy(TELB + 300, "Not sent - to ")                  # no modem yet: kept, so nothing written is lost
+        pcopy(TELB + 314, SMSTO)
+        msgadd(TELB + 300, SMSTXT)
+        poke8(SMSTXT, 0)
+        toast("Kept in Messages - not sent: no modem yet")
+        return goto(P_MSGS)
+    return 0
+
+
+
 def themeinit():
     # each theme: background, card, four accents, text, dim, then the combination's own four colours - the
     # combinations are Sanzo Wada's (Haishoku Soukan, 1933-34: A Dictionary of Color Combinations), the colours as
@@ -7113,7 +7671,7 @@ def themeinit():
 
 
 def main():
-    global ANT, OLDB, NEWB, EVD, RIPT, SCROLL, WPF, WVEL, WPH, LBUF, MIXP, BGT, SH, SNDP, MSHOWN, TOASTT, LPF, ALD, MSG, TICK, IDLE, SHOWT, FB, LINE, ROFF, GOFF, BOFF, M, W, H, SFD, LASTMIN, NIMG, OIMG, OPG, OSL, OFN, TXT, CR, COMP, NOTES
+    global TELB, ANT, OLDB, NEWB, EVD, RIPT, SCROLL, WPF, WVEL, WPH, LBUF, MIXP, BGT, SH, SNDP, MSHOWN, TOASTT, LPF, ALD, MSG, TICK, IDLE, SHOWT, FB, LINE, ROFF, GOFF, BOFF, M, W, H, SFD, LASTMIN, NIMG, OIMG, OPG, OSL, OFN, TXT, CR, COMP, NOTES
     TXT = TB
     sys(39, "/proc", 493, 0)
     sys6(21, "proc", "/proc", "proc", 0, 0, 0)
@@ -7171,6 +7729,7 @@ def main():
     OLDB = sys6(192, 0, W * H * 4, 3, 34, -1, 0)           # the page sliding out, and the one sliding in
     NEWB = sys6(192, 0, W * H * 4, 3, 34, -1, 0)
     EVD = sys6(192, 0, 64 + 16 * 64, 3, 34, -1, 0)
+    TELB = sys6(192, 0, 8192, 3, 33, -1, 0)                  # shared with the telephony process
     evload()
     poke(EASEB, 120)                                         # a slide's six frames: quick, past the end, settled
     poke(EASEB + 4, 196)
@@ -7201,6 +7760,7 @@ def main():
     loadcal()
     inputs()
     cardfind()
+    telstart()
     draw()
     poke(TS, 0)
     poke(TS + 4, 30000000)
@@ -7267,6 +7827,10 @@ def main():
             hit = 1
         if ANT > 0:
             ANT = ANT - 1
+            hit = 1
+        if TICK % 30 == 0 and telpoll() == 1:
+            hit = 1
+        if (PAGE == P_SMSNEW or PAGE == P_DIAG) and TICK % 30 == 0:
             hit = 1
         if PAGE == 0 and TICK % 3 == 0 and tilttick() == 1:
             hit = 1

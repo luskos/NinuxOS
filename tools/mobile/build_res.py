@@ -50,7 +50,7 @@ F_SONG = 25
 F_BATT, F_BRIGHT, F_VOLUME, F_MEM, F_TODAY = 20, 21, 22, 23, 24
 A_GOTO, A_BACK, A_TOGGLE, A_SLIDER, A_CALC, A_LOCK, A_RECAL = range(1, 8)
 A_DARK, A_VIBRATE, A_EXIT, A_SWGO, A_SWRESET, A_ALARMSET = range(8, 14)
-A_DIAL, A_DIALDEL, A_CALL, A_PLAY, A_NEXT, A_PREV, A_TRACK, A_KSIDE, A_WRITE, A_EDIT, A_MSGBOX, A_ALADD, A_EVADD = range(14, 27)
+A_DIAL, A_DIALDEL, A_CALL, A_PLAY, A_NEXT, A_PREV, A_TRACK, A_KSIDE, A_WRITE, A_EDIT, A_MSGBOX, A_ALADD, A_EVADD, A_SMSNEW = range(14, 28)
 # variables (the switches): the same in the control centre and in Settings
 VAR = {'airplane': 0, 'wifi': 1, 'bluetooth': 2, 'cellular': 3, 'focus': 4, 'rotation': 5, 'flashlight': 6,
        'alarm1': 7, 'alarm2': 8, 'touches': 10, 'tapvib': 11, 'playing': 12, 'tilt': 13}
@@ -783,7 +783,15 @@ def note_live(pg, pack, full):
 def messages_live(pg, pack, full):
     # Messages: the program's own list (what came, kept; swiped left: the archive); the corner: the archive
     pg.evaluate("appViewBody.innerHTML = ''")
-    return [corner_hit(pg, '🗂', A_MSGBOX)]
+    # the corner: a new message (writing an SMS) and the archive
+    pg.evaluate("() => { const c = nx.q('.app-view-header').lastElementChild; "
+                "c.innerHTML = '<span id=\"mnew\">✏️</span><span id=\"mbox\" style=\"margin-left:18px\">🗂</span>'; "
+                "c.style.cssText = 'width:80px;color:#0a84ff;font-size:17px;text-align:right;white-space:nowrap;'; }")
+    out = []
+    for sel, act in (('#mnew', A_SMSNEW), ('#mbox', A_MSGBOX)):
+        x, y, w, h = pg.evaluate("nx.rect(nx.q(%r))" % sel)
+        out.append({'kind': 3, 'r': [x - 12, y - 12, w + 24, h + 24], 'action': act, 'arg': 0})
+    return out
 
 
 KEYS = [('1', ''), ('2', 'ABC'), ('3', 'DEF'), ('4', 'GHI'), ('5', 'JKL'), ('6', 'MNO'), ('7', 'PQRS'), ('8', 'TUV'),
