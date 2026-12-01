@@ -99,7 +99,7 @@ re-enter fastboot (Search + cable) to boot NinuxOS again.
 python tools/fastboot.py boot build/carry/ninux_play.img
 ```
 
-## NinuxOS Mobile (M0.2.00) - the owner's mockup as the phone's face
+## NinuxOS Mobile (M0.3.00) - the owner's mockup as the phone's face
 
 Three files make it: `build/carry/loader.img` (Sony's kernel + the constructor), `build/carry/phone.elf` (the program,
 57 KB - pyton/examples/carry/phone.py) and `build/carry/mobile.res` (its look, 2.2 MB - the mockup's screens, Inter,
@@ -112,6 +112,7 @@ python3 tools/mobile/build_res.py                     # the mockup -> build/carr
 python3 tools/mobile/preview.py build/carry/mobile.res /tmp/pv --hits    # every page as a PNG, the tap regions outlined
 python3 pyton/py2many.py pyton/examples/carry/phone.py --target armlinux --out build/ph
 ```
+Two fingers: pinch to zoom, it comes back by itself. Sideways (in Notes): the keyboard. The island: the cast (tap: notifications).
 On the phone: the lock screen - swipe up (or Start); the top of the screen - down from the left: notifications, from the
 right: the control centre (a tap there works too); up from the bottom bar: back; Back - back, on the lock screen to the
 constructor; Home - home. Long pages (Settings) scroll by dragging. Settings - Display & Brightness: the touch again.

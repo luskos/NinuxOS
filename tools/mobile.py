@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# mobile.py - NinuxOS Mobile onto the Xperia PLAY in ONE command (T125; NinuxOS Mobile M0.2.00).
+# mobile.py - NinuxOS Mobile onto the Xperia PLAY in ONE command (T125; NinuxOS Mobile M0.3.00).
 #
 #   python tools/mobile.py                    the constructor (build/carry/loader.img), then NinuxOS Mobile (phone.elf)
 #   python tools/mobile.py CONSTRUCT.elf      the constructor, then that construct instead
@@ -57,8 +57,8 @@ def main():
     print('mobile: the constructor starts on the phone; waiting for it on the cable (up to 60 s) ...')
     time.sleep(4)
     data = open(construct, 'rb').read()
-    if len(data) > 65020:
-        sys.exit('mobile: %s is %d bytes - the constructor takes at most 65020' % (construct, len(data)))
+    if len(data) > 524000:
+        sys.exit('mobile: %s is %d bytes - the constructor takes at most 524000' % (construct, len(data)))
     ps.send(data, 100)          # 100 x 0.5 s looking for the pipe each round
     if os.path.basename(construct) == 'phone.elf' and os.path.exists(pack):
         res = open(pack, 'rb').read()

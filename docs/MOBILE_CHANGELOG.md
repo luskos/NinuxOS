@@ -7,6 +7,24 @@ Settings - so the owner always knows which build is on the phone. How to get it 
 
 Newest first.
 
+- **M0.3.00** (1 December 2026)
+  - The owner: "the form factor is a bit small ... 2 fingers to zoom the canvas before tapping, elastic zoom back after
+    1.5 - 2 sec; the phone would be good to know horizontal from vertical ... in horizontal there's plenty of space for
+    a comfortable keyboard; the black rectangle has no meaning ... quality space that can be used for CASTS, where
+    something rotates as a new message or notification, like in Wall Street". So:
+  - **Two-finger zoom**: pinch any page up to 3x around the fingers; taps then land where they point; 1.6 s after the
+    fingers go it eases back. Both multi-touch protocols of Linux (A and B) are read.
+  - **Upright / sideways** from the accelerometer (the device that also reports Z; held a quarter of a second, Rotation
+    Lock in the control centre keeps it upright). Sideways is for typing.
+  - **The cast**: the island is a ticker now - the time and date, the battery, airplane mode, the notes (how many, the
+    last one), free memory, uptime, and news first (Note saved, Note deleted ...). Tapping it: the notifications.
+  - **Notes, the first app with nothing mocked**: the list is the notes you write (up to six for now); New note, or a
+    note, then turn the phone sideways: a full keyboard (letters, 123, shift with capitals after a full stop, delete,
+    space, return), Delete and Done; upright again: saved and shown. Kept in /notes.dat while the constructor runs (a
+    store that survives the power is the SD-card object, next).
+  - The mockup's sample badges (2, 3, 4) taken off the icons: only real counts come back.
+  - The constructor (loader.py) takes constructs up to 512 KB now (its file is the same 22 KB - the room is memory);
+    NinuxOS Mobile is 92 KB. **loader.img is new: mobile.py boots it.**
 - **M0.2.00** (1 December 2026)
   - **The look is the owner's mockup itself.** tools/mobile/build_res.py opens tools/mobile/mockup.html in a browser at
     the phone's size (480 x 854) with the font **Inter** (open, SIL OFL - close to Apple's SF) and **Noto Color Emoji**

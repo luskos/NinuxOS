@@ -81,6 +81,61 @@ CNEW = 1
 CFIRST = 0
 CLEN = 30
 CTODAY = 0
+TXT = 0
+CL = 0
+CR = 480
+ZM = 256
+ZSX = 0
+ZSY = 0
+ZCX = 0
+ZCY = 0
+Z0 = 256
+D0 = 1
+ZT = 0
+ZG = 0
+ZUSED = 0
+COMP = 0
+XT = bytes(2048)
+FX = bytes(64)
+FY = bytes(64)
+FID = bytes(64)
+NF = 0
+SLOTI = 0
+MTB = 0
+ACCF = bytes(16)
+AX = 0
+AY = 0
+AZ = 0
+ACC = 0
+ORI = 0
+ROT = 0
+RWANT = 0
+RCNT = 0
+NOEDIT = 0
+CASTB = bytes(512)
+CLN = 0
+CASTX = 0
+CASTW = 0
+CASTSL = -1
+CMSG = bytes(64)
+CMSGT = 0
+NOTES = 0
+NCOUNT = 0
+NCUR = 0
+NMAX = 6
+KSH = 0
+KNUM = 0
+KDOWN = -1
+WEX = 0
+WEY = 0
+P_NOTES = 15
+P_NOTE = 23
+L0 = "qwertyuiop"
+L1 = "asdfghjkl"
+L2 = "zxcvbnm"
+N0 = "1234567890"
+N1 = "-/:;()&@?"
+N2 = ".,!'#%+"
 DAYS = "Thursday|Friday|Saturday|Sunday|Monday|Tuesday|Wednesday|"
 MONS = "January|February|March|April|May|June|July|August|September|October|November|December|"
 
@@ -242,8 +297,8 @@ def twidth(f):
     fb = fontat(f)
     w = 0
     i = 0
-    while peek8(TB + i) != 0:
-        c = peek8(TB + i)
+    while peek8(TXT + i) != 0:
+        c = peek8(TXT + i)
         if c > 127:
             c = 127
         w = w + peek(fb + 16 + c * 24)
@@ -263,8 +318,8 @@ def tdraw(f, x, y, align, col, al, top):
     g = (col >> 8) & 255
     b = col & 255
     i = 0
-    while peek8(TB + i) != 0:
-        c = peek8(TB + i)
+    while peek8(TXT + i) != 0:
+        c = peek8(TXT + i)
         if c > 127:
             c = 127
         gl = fb + 16 + c * 24
@@ -283,7 +338,7 @@ def tdraw(f, x, y, align, col, al, top):
                     a = peek8(src + j * bw + k)
                     if a != 0:
                         xx = gx + k
-                        if xx >= 0 and xx < W:
+                        if xx >= CL and xx < CR:
                             a = (a * al) >> 8
                             p = row + xx * 4
                             poke(p, mix(peek(p), r, g, b, a))
@@ -588,12 +643,22 @@ def fillof(v):
 # ---- drawing a page -------------------------------------------------------------------------------------------------
 
 def draw():
-    global FB
-    FB = M + peek(VI + 20) * LINE + peek(VI + 16) * 4
+    global FB, LINE, CASTSL
+    real = M + peek(VI + 20) * LINE + peek(VI + 16) * 4
+    FB = real
     if CAL < 2:
         calscreen()
         sys(54, SFD, 17926, VI)
         return 0
+    if ROT != 0:
+        editor()
+        sys(54, SFD, 17926, VI)
+        return 0
+    keep = LINE
+    if ZM > 256:
+        FB = COMP                                            # zoomed: the page is made here, then magnified
+        LINE = W * 4
+    CASTSL = -1
     month()
     top = pagedata(1)
     if top > 0:
@@ -632,7 +697,19 @@ def draw():
                             poke8(TB + j, c - 32)
                         j = j + 1
                 tdraw(slot(i, 7), x, y, slot(i, 8), slot(i, 9), slot(i, 10) + 1, top)
+        elif k == 5:
+            CASTSL = i
         i = i + 1
+    if PAGE == P_NOTES:
+        noteslist(top)
+    if PAGE == P_NOTE:
+        noteview(top)
+    if CASTSL >= 0:
+        castdraw()
+    if ZM > 256:
+        LINE = keep
+        FB = real
+        zoomblit()
     sys(54, SFD, 17926, VI)
     return 0
 
@@ -742,7 +819,23 @@ def act(a, arg, x, sx, sw):
 
 
 def tapat(x, y):
+    global NCUR
+    if ZM > 256:
+        x = pgx(x)
+        y = pgy(y)
     top = pagedata(1)
+    if PAGE == P_NOTES and y >= top:
+        r = (y - top - 20) // 99
+        if r == 0:
+            n = newnote()
+            if n >= 0:
+                NCUR = n
+                return goto(P_NOTE)
+            return 1
+        if r >= 1 and r <= NCOUNT and r <= NMAX:
+            NCUR = NCOUNT - r
+            return goto(P_NOTE)
+        return 0
     yy = y
     if top > 0 and y >= top:
         yy = y + SCROLL
@@ -768,6 +861,8 @@ def finger():
     # the finger lifted: a swipe or a tap
     dy = UY - DY
     dx = UX - DX
+    if ROT != 0:
+        return edtap(UX, UY)
     if DRAG == 1:
         return 0
     if PAGE == 0:
@@ -800,7 +895,7 @@ def moved():
     # the finger moves while down: a page taller than the screen scrolls under its header
     global DRAG, SCROLL
     top = pagedata(1)
-    if top == 0:
+    if top == 0 or ZM > 256 or ZG == 1 or ROT != 0:
         return 0
     e = PK + OIMG + pagedata(0) * 16
     hmax = peek(e + 4) - H
@@ -883,6 +978,14 @@ def caltap():
 
 
 def onkey(code):
+    global ROT, NOEDIT, PAGE
+    if ROT != 0 and (code == 158 or code == 102):            # Back / Home while writing: kept, the keyboard closed
+        notessave()
+        ROT = 0
+        NOEDIT = 1
+        PAGE = P_NOTE
+        cast("Note saved")
+        return 1
     if code == 158:                                          # Back
         if PAGE == 0:
             sys(1, 0, 0, 0)                                  # on the lock screen: to the constructor
@@ -916,7 +1019,7 @@ def inputs():
 
 
 def pump():
-    global PRX, PRY, DOWN, DX, DY, UX, UY, CX, CY, DRAG, S0
+    global PRX, PRY, DOWN, DX, DY, UX, UY, CX, CY, DRAG, S0, NF, SLOTI, MTB, AX, AY, AZ, ACC, ZUSED, KDOWN
     hit = 0
     j = 0
     while j < NFD:
@@ -926,15 +1029,59 @@ def pump():
             co = peek8(EV + 10) | (peek8(EV + 11) << 8)
             v = peek(EV + 12)
             if t == 3:
-                if co == 53:
-                    PRX = v
-                if co == 54:
-                    PRY = v
-                if CAL == 2 and DOWN == 1:
-                    CX = (PRX - CLX) * (TX1 - TX0) // (CRX - CLX) + TX0
-                    CY = (PRY - CTY) * (TY1 - TY0) // (CBY - CTY) + TY0
-                    if moved() == 1:
+                if co <= 2:                                  # the tilt: the device that also tells Z
+                    if co == 2:
+                        poke8(ACCF + j, 1)
+                        ACC = 1
+                    if peek8(ACCF + j) == 1:
+                        if co == 0:
+                            AX = v
+                        if co == 1:
+                            AY = v
+                        if co == 2:
+                            AZ = v
+                else:
+                    idx = NF
+                    if MTB == 1:
+                        idx = SLOTI
+                    if idx > 15:
+                        idx = 15
+                    if co == 47:
+                        SLOTI = v
+                        MTB = 1
+                    if co == 57:
+                        MTB = 1
+                        if v < 0:
+                            poke(FID + SLOTI * 4, 0)
+                        else:
+                            poke(FID + SLOTI * 4, 1)
+                    if co == 53:
+                        poke(FX + idx * 4, v)
+                        if idx == 0:
+                            PRX = v
+                    if co == 54:
+                        poke(FY + idx * 4, v)
+                        if idx == 0:
+                            PRY = v
+                        if CAL == 2 and DOWN == 1:
+                            CX = scx(PRX)
+                            CY = scy(PRY)
+                            if moved() == 1:
+                                hit = 1
+            if t == 0:
+                if co == 2:                                  # the end of one finger (protocol A)
+                    NF = NF + 1
+                if co == 0:                                  # the end of a frame: how many fingers
+                    n = NF
+                    if MTB == 1:
+                        n = 0
+                        k = 0
+                        while k < 16:
+                            n = n + peek(FID + k * 4)
+                            k = k + 1
+                    if frame(n) == 1:
                         hit = 1
+                    NF = 0
             if t == 1:
                 if co == 330:
                     if CAL < 2:
@@ -942,8 +1089,8 @@ def pump():
                             caltap()
                             hit = 1
                     else:
-                        x = (PRX - CLX) * (TX1 - TX0) // (CRX - CLX) + TX0
-                        y = (PRY - CTY) * (TY1 - TY0) // (CBY - CTY) + TY0
+                        x = scx(PRX)
+                        y = scy(PRY)
                         if v == 1:
                             DOWN = 1
                             DRAG = 0
@@ -952,11 +1099,18 @@ def pump():
                             DY = y
                             CX = x
                             CY = y
+                            if ROT != 0:
+                                KDOWN = keyat(lxof(x, y), lyof(x, y))
+                                hit = 1
                         else:
                             DOWN = 0
                             UX = x
                             UY = y
-                            if finger() == 1:
+                            KDOWN = -1
+                            if ZUSED == 1:
+                                ZUSED = 0                    # a pinch is not a tap
+                                hit = 1
+                            elif finger() == 1:
                                 hit = 1
                             DRAG = 0
                 else:
@@ -965,6 +1119,748 @@ def pump():
                             hit = 1
         j = j + 1
     return hit
+
+
+def scx(raw):
+    return (raw - CLX) * (TX1 - TX0) // (CRX - CLX) + TX0
+
+
+def scy(raw):
+    return (raw - CTY) * (TY1 - TY0) // (CBY - CTY) + TY0
+
+
+def iabs(n):
+    if n < 0:
+        return 0 - n
+    return n
+
+
+# ---- two fingers: the zoom, and back elastically ---------------------------------------------------------------------
+
+def pgx(sx):
+    return ZCX + (sx - ZSX) * 256 // ZM
+
+
+def pgy(sy):
+    return ZCY + (sy - ZSY) * 256 // ZM
+
+
+def frame(n):
+    # one frame of the touchscreen with n fingers: two of them pinch the page bigger (up to 3 times)
+    global ZG, ZM, Z0, D0, ZCX, ZCY, ZSX, ZSY, ZT, ZUSED
+    if CAL < 2 or ROT != 0:
+        return 0
+    if n < 2:
+        ZG = 0
+        return 0
+    x0 = scx(peek(FX))
+    y0 = scy(peek(FY))
+    x1 = scx(peek(FX + 4))
+    y1 = scy(peek(FY + 4))
+    d = iabs(x1 - x0) + iabs(y1 - y0)
+    if d < 30:
+        d = 30
+    mx = (x0 + x1) // 2
+    my = (y0 + y1) // 2
+    if ZG == 0:
+        ZG = 1
+        D0 = d
+        Z0 = ZM
+        ZCX = pgx(mx)
+        ZCY = pgy(my)
+        ZSX = mx
+        ZSY = my
+    else:
+        z = Z0 * d // D0
+        if z < 256:
+            z = 256
+        if z > 768:
+            z = 768
+        ZM = z
+        ZSX = mx
+        ZSY = my
+    ZT = 55                                                  # 55 x 30 ms: held 1.6 s after the fingers go
+    ZUSED = 1
+    return 1
+
+
+def elastic():
+    # after the fingers go: held a moment, then back to the whole page, easing
+    global ZM, ZSX, ZSY, ZT
+    if ZG == 1 or ZM <= 256:
+        return 0
+    if ZT > 0:
+        ZT = ZT - 1
+        return 0
+    ZM = 256 + (ZM - 256) * 3 // 4
+    ZSX = ZSX + (ZCX - ZSX) // 3
+    ZSY = ZSY + (ZCY - ZSY) // 3
+    if ZM <= 262:
+        ZM = 256
+        ZSX = ZCX
+        ZSY = ZCY
+    return 1
+
+
+def zoomblit():
+    # COMP (the page) magnified onto the screen around the fingers
+    sx = 0
+    while sx < W:
+        px = pgx(sx)
+        if px < 0:
+            px = 0
+        if px >= W:
+            px = W - 1
+        poke(XT + sx * 4, px * 4)
+        sx = sx + 1
+    sy = 0
+    while sy < H:
+        py = pgy(sy)
+        if py < 0:
+            py = 0
+        if py >= H:
+            py = H - 1
+        s = COMP + py * W * 4
+        d = FB + sy * LINE
+        e = d + W * 4
+        t = XT
+        while d < e:
+            poke(d, peek(s + peek(t)))
+            d = d + 4
+            t = t + 4
+        sy = sy + 1
+    return 0
+
+
+# ---- the cast: the island's ticker -----------------------------------------------------------------------------------
+
+def cput(src):
+    global CLN
+    i = 0
+    while peek8(src + i) != 0 and peek8(src + i) != 124 and CLN < 500:
+        poke8(CASTB + CLN, peek8(src + i))
+        CLN = CLN + 1
+        i = i + 1
+    poke8(CASTB + CLN, 0)
+    return 0
+
+
+def csep():
+    # "   ·   " between the casts (the dot is glyph 127)
+    global CLN
+    poke8(CASTB + CLN, 32)
+    poke8(CASTB + CLN + 1, 32)
+    poke8(CASTB + CLN + 2, 32)
+    poke8(CASTB + CLN + 3, 127)
+    poke8(CASTB + CLN + 4, 32)
+    poke8(CASTB + CLN + 5, 32)
+    poke8(CASTB + CLN + 6, 32)
+    CLN = CLN + 7
+    poke8(CASTB + CLN, 0)
+    return 0
+
+
+def cast(msg):
+    # a message for the cast now: it runs first, once
+    global CMSGT, CASTW
+    i = 0
+    while peek8(msg + i) != 0 and i < 62:
+        poke8(CMSG + i, peek8(msg + i))
+        i = i + 1
+    poke8(CMSG + i, 0)
+    CMSGT = 1
+    CASTW = 0
+    return 0
+
+
+def castmake():
+    # what the cast says: the news first, then the phone's own state, round and round
+    global CLN, CMSGT, CASTW, TXT
+    CLN = 0
+    poke8(CASTB, 0)
+    if CMSGT == 1:
+        cput(CMSG)
+        csep()
+        CMSGT = 0
+    cput("NinuxOS Mobile")
+    csep()
+    value(1, 0)
+    cput(TB)
+    cput("  ")
+    value(2, 0)
+    cput(TB)
+    csep()
+    cput("Battery ")
+    value(5, 0)
+    cput(TB)
+    csep()
+    if peek8(VARS) == 1:
+        cput("Airplane mode on")
+        csep()
+    cput("Notes: ")
+    cput(numtext(NCOUNT, 0))
+    if NCOUNT > 0:
+        cput(" - ")
+        firstline(NOTES + (NCOUNT - 1) * 1024, 30)
+        cput(TB)
+    csep()
+    if PAGE == P_NOTES or PAGE == P_NOTE:
+        cput("Turn the phone sideways to type")
+        csep()
+    if peek8(VARS + 5) == 1:
+        cput("Rotation locked")
+        csep()
+    cput("Free memory ")
+    value(9, 0)
+    cput(TB)
+    csep()
+    cput("Up ")
+    value(10, 0)
+    cput(TB)
+    csep()
+    TXT = CASTB
+    CASTW = twidth(2)
+    TXT = TB
+    return 0
+
+
+def castdraw():
+    global CASTX, CL, CR, TXT
+    if CASTSL < 0:
+        return 0
+    x = slot(CASTSL, 2)
+    y = slot(CASTSL, 3)
+    w = slot(CASTSL, 4)
+    h = slot(CASTSL, 5)
+    glass(x, y, w, h, h // 2, 0x000000, 256, 0)
+    if CASTW == 0 or CASTX < 0 - CASTW:
+        castmake()
+        CASTX = w - 36
+    CL = x + 16
+    CR = x + w - 16
+    TXT = CASTB
+    tdraw(2, x + 16 + CASTX, y + h // 2 + 6, 0, 0xFFFFFF, 256, 0)
+    TXT = TB
+    CL = 0
+    CR = W
+    CASTX = CASTX - 2
+    return 0
+
+
+# ---- Notes: real notes, written sideways ------------------------------------------------------------------------------
+
+def notesload():
+    global NCOUNT
+    fd = sys(5, "/notes.dat", 0, 0)
+    if fd >= 0:
+        sys(3, fd, NOTES, NMAX * 1024)
+        sys(6, fd, 0, 0)
+    NCOUNT = 0
+    while NCOUNT < NMAX and peek8(NOTES + NCOUNT * 1024) != 0:
+        NCOUNT = NCOUNT + 1
+    return 0
+
+
+def notessave():
+    # the empty notes taken out, the rest kept in /notes.dat (while the constructor runs)
+    global NCOUNT, NCUR
+    i = 0
+    k = 0
+    while i < NCOUNT:
+        if peek8(NOTES + i * 1024) != 0:
+            if k != i:
+                j = 0
+                while j < 1024:
+                    poke8(NOTES + k * 1024 + j, peek8(NOTES + i * 1024 + j))
+                    j = j + 1
+                if NCUR == i:
+                    NCUR = k
+            k = k + 1
+        i = i + 1
+    while i < NMAX:
+        poke8(NOTES + i * 1024, 0)
+        i = i + 1
+    j = k
+    while j < NCOUNT:
+        poke8(NOTES + j * 1024, 0)
+        j = j + 1
+    NCOUNT = k
+    fd = sys(5, "/notes.dat", 577, 420)
+    if fd >= 0:
+        sys(4, fd, NOTES, NMAX * 1024)
+        sys(6, fd, 0, 0)
+    return 0
+
+
+def newnote():
+    global NCOUNT
+    if NCOUNT >= NMAX:
+        cast("Notes are full - six for now")
+        return -1
+    n = NCOUNT
+    poke8(NOTES + n * 1024, 0)
+    NCOUNT = NCOUNT + 1
+    return n
+
+
+def nlen(p):
+    n = 0
+    while peek8(p + n) != 0:
+        n = n + 1
+    return n
+
+
+def firstline(p, most):
+    # the first line of a note into TB (at most most letters)
+    tclear()
+    i = 0
+    while peek8(p + i) != 0 and peek8(p + i) != 10 and i < most:
+        poke8(TB + i, peek8(p + i))
+        i = i + 1
+    poke8(TB + i, 0)
+    return i
+
+
+def noteicon():
+    first = pagedata(3)
+    i = first
+    while i < first + pagedata(4):
+        if slot(i, 0) == 6:
+            return slot(i, 6)
+        i = i + 1
+    return -1
+
+
+def noterow(y, top, title, sub, ic):
+    glass(25, y, 430, 84, 17, 0x1C1C1E, 256, top)
+    if ic >= 0:
+        blit(ic, 44, y + 16, 0, top, H)
+    tclear()
+    tput(title)
+    tdraw(1, 109, y + 38, 0, 0xFFFFFF, 256, top)
+    tclear()
+    tput(sub)
+    tdraw(2, 109, y + 63, 0, 0x8E8E93, 256, top)
+    return 0
+
+
+def noteslist(top):
+    ic = noteicon()
+    noterow(top + 20, top, "New note", "Turn the phone sideways to write", ic)
+    r = 1
+    while r <= NCOUNT and r <= NMAX:
+        p = NOTES + (NCOUNT - r) * 1024
+        y = top + 20 + r * 99
+        glass(25, y, 430, 84, 17, 0x1C1C1E, 256, top)
+        if ic >= 0:
+            blit(ic, 44, y + 16, 0, top, H)
+        firstline(p, 26)
+        tdraw(1, 109, y + 38, 0, 0xFFFFFF, 256, top)
+        tclear()
+        tnum(nlen(p), 0)
+        tput(" letters - tap to read, sideways to edit")
+        tdraw(2, 109, y + 63, 0, 0x8E8E93, 256, top)
+        r = r + 1
+    return 0
+
+
+def wrap(p, f, maxw, x, y, lh, skip, most, col, mode):
+    # the text at p, word-wrapped to maxw: lines skip .. skip + most - 1 drawn (mode 0 upright, 1 sideways, -1 none);
+    # returns how many lines; WEX, WEY: where the text ends
+    global WEX, WEY, TXT
+    fb = fontat(f)
+    line = 0
+    s = 0
+    i = 0
+    wl = 0
+    sp = -1
+    WEX = x
+    WEY = y
+    while 1:
+        c = peek8(p + i)
+        brk = -1
+        if c == 0 or c == 10:
+            brk = i
+        else:
+            cc = c
+            if cc > 127:
+                cc = 127
+            wl = wl + peek(fb + 16 + cc * 24)
+            if c == 32:
+                sp = i
+            if wl > maxw:
+                brk = i
+                if sp > s:
+                    brk = sp
+        if brk >= 0:
+            if line >= skip and line < skip + most and mode >= 0:
+                n = brk - s
+                if n > 62:
+                    n = 62
+                k = 0
+                while k < n:
+                    poke8(TB + k, peek8(p + s + k))
+                    k = k + 1
+                poke8(TB + n, 0)
+                yy = y + (line - skip) * lh
+                if mode == 0:
+                    tdraw(f, x, yy, 0, col, 256, 0)
+                else:
+                    ltdraw(f, x, yy, 0, col)
+                WEX = x + twidth(f)
+                WEY = yy
+            if c == 0:
+                return line + 1
+            line = line + 1
+            s = brk
+            if peek8(p + s) == 32 or peek8(p + s) == 10:
+                s = s + 1
+            i = s
+            wl = 0
+            sp = -1
+            if line >= skip + most and mode >= 0:
+                WEX = x
+                WEY = y + (most - 1) * lh
+        else:
+            i = i + 1
+    return line
+
+
+def noteview(top):
+    p = NOTES + NCUR * 1024
+    if peek8(p) == 0:
+        tclear()
+        tput("An empty note.")
+        tdraw(0, 25, top + 50, 0, 0x8E8E93, 256, top)
+    else:
+        wrap(p, 0, 430, 25, top + 50, 30, 0, (H - top - 120) // 30, 0xFFFFFF, 0)
+    tclear()
+    tput("Turn the phone sideways to type")
+    tdraw(2, W // 2, H - 40, 1, 0x8E8E93, 256, 0)
+    return 0
+
+
+# ---- sideways: the screen turned, the keyboard -----------------------------------------------------------------------
+
+def lad(lx, ly):
+    # a point of the sideways screen (854 x 480) -> its address in the screen's memory
+    if ROT == 1:
+        return FB + (H - 1 - lx) * LINE + ly * 4
+    return FB + lx * LINE + (W - 1 - ly) * 4
+
+
+def lxof(x, y):
+    if ROT == 1:
+        return H - 1 - y
+    return y
+
+
+def lyof(x, y):
+    if ROT == 1:
+        return x
+    return W - 1 - x
+
+
+def lrect(lx, ly, w, h, rad, col):
+    c = rgb((col >> 16) & 255, (col >> 8) & 255, col & 255)
+    st = LINE
+    if ROT == 1:
+        st = 0 - LINE
+    j = 0
+    while j < h:
+        k = inset(j, h, rad)
+        a = lad(lx + k, ly + j)
+        n = w - 2 * k
+        while n > 0:
+            poke(a, c)
+            a = a + st
+            n = n - 1
+        j = j + 1
+    return 0
+
+
+def ltdraw(f, x, y, align, col):
+    fb = fontat(f)
+    data = fb + peek(fb + 4)
+    if align == 1:
+        x = x - twidth(f) // 2
+    if align == 2:
+        x = x - twidth(f)
+    r = (col >> 16) & 255
+    g = (col >> 8) & 255
+    b = col & 255
+    i = 0
+    while peek8(TXT + i) != 0:
+        c = peek8(TXT + i)
+        if c > 127:
+            c = 127
+        gl = fb + 16 + c * 24
+        bw = peek(gl + 12)
+        bh = peek(gl + 16)
+        gx = x + peek(gl + 4)
+        gy = y + peek(gl + 8)
+        src = data + peek(gl + 20)
+        j = 0
+        while j < bh:
+            yy = gy + j
+            if yy >= 0 and yy < W:
+                k = 0
+                while k < bw:
+                    a = peek8(src + j * bw + k)
+                    xx = gx + k
+                    if a != 0 and xx >= 0 and xx < H:
+                        q = lad(xx, yy)
+                        poke(q, mix(peek(q), r, g, b, a + 1))
+                    k = k + 1
+            j = j + 1
+        x = x + peek(gl)
+        i = i + 1
+    return 0
+
+
+KX = 0
+KY = 0
+KW = 0
+
+
+def keyrect(id):
+    # where key id is on the sideways keyboard: KX, KY, KW (all 60 high)
+    global KX, KY, KW
+    KW = 78
+    if id < 10:
+        KX = 10 + id * 84
+        KY = 204
+    elif id < 19:
+        KX = 52 + (id - 10) * 84
+        KY = 270
+    elif id < 26:
+        KX = 136 + (id - 19) * 84
+        KY = 336
+    elif id == 26:
+        KX = 12
+        KY = 336
+        KW = 118
+    elif id == 27:
+        KX = 724
+        KY = 336
+        KW = 118
+    elif id == 28:
+        KX = 12
+        KY = 402
+        KW = 118
+    elif id == 29:
+        KX = 136
+        KY = 402
+        KW = 540
+    else:
+        KX = 682
+        KY = 402
+        KW = 160
+    return 0
+
+
+def keyat(lx, ly):
+    id = 0
+    while id < 31:
+        keyrect(id)
+        if lx >= KX - 3 and lx < KX + KW + 3 and ly >= KY - 3 and ly < KY + 63:
+            return id
+        id = id + 1
+    return -1
+
+
+def keychar(id):
+    # the letter of a key (0: not a letter key)
+    if id < 10:
+        if KNUM == 1:
+            return peek8(N0 + id)
+        c = peek8(L0 + id)
+    elif id < 19:
+        if KNUM == 1:
+            return peek8(N1 + id - 10)
+        c = peek8(L1 + id - 10)
+    elif id < 26:
+        if KNUM == 1:
+            return peek8(N2 + id - 19)
+        c = peek8(L2 + id - 19)
+    else:
+        return 0
+    if KSH == 1:
+        c = c - 32
+    return c
+
+
+def keylabel(id):
+    tclear()
+    c = keychar(id)
+    if c != 0:
+        poke8(TB, c)
+        poke8(TB + 1, 0)
+    elif id == 26:
+        tput("shift")
+    elif id == 27:
+        tput("delete")
+    elif id == 28:
+        if KNUM == 1:
+            tput("ABC")
+        else:
+            tput("123")
+    elif id == 29:
+        tput("space")
+    else:
+        tput("return")
+    return 0
+
+
+def editor():
+    # the note being written, the phone sideways: the bar (Delete, Note, Done), the text, the keyboard
+    global TXT
+    TXT = TB
+    lrect(0, 0, H, W, 0, 0x000000)
+    lrect(0, 0, H, 52, 0, 0x1C1C1E)
+    tclear()
+    tput("Delete")
+    ltdraw(0, 18, 34, 0, 0xFF453A)
+    tclear()
+    tput("Note")
+    ltdraw(1, H // 2, 34, 1, 0xFFFFFF)
+    tclear()
+    tput("Done")
+    ltdraw(0, H - 18, 34, 2, 0x0A84FF)
+    p = NOTES + NCUR * 1024
+    if peek8(p) == 0:
+        tclear()
+        tput("Write here ...")
+        ltdraw(0, 18, 86, 0, 0x636366)
+        ex = 18
+        ey = 86
+    else:
+        n = wrap(p, 0, 818, 18, 86, 28, 0, 0, 0, -1)
+        skip = n - 4
+        if skip < 0:
+            skip = 0
+        wrap(p, 0, 818, 18, 86, 28, skip, 4, 0xFFFFFF, 1)
+        ex = WEX
+        ey = WEY
+    lrect(ex + 2, ey - 20, 3, 26, 0, 0x0A84FF)                # the caret
+    lrect(0, 196, H, W - 196, 0, 0x161618)
+    id = 0
+    while id < 31:
+        keyrect(id)
+        c = 0x48484A
+        if id >= 26:
+            c = 0x2C2C2E
+        if id == 26 and KSH == 1:
+            c = 0xE5E5EA
+        if id == KDOWN:
+            c = 0x8E8E93
+        lrect(KX, KY, KW, 60, 9, c)
+        keylabel(id)
+        col = 0xFFFFFF
+        if id == 26 and KSH == 1:
+            col = 0x000000
+        ltdraw(0, KX + KW // 2, KY + 38, 1, col)
+        id = id + 1
+    return 0
+
+
+def edtap(x, y):
+    # a tap on the sideways screen
+    global KSH, KNUM, ROT, NOEDIT, PAGE
+    lx = lxof(x, y)
+    ly = lyof(x, y)
+    p = NOTES + NCUR * 1024
+    n = nlen(p)
+    if ly < 56:
+        if lx < 140:
+            poke8(p, 0)                                      # Delete: the note emptied, then taken out
+            notessave()
+            cast("Note deleted")
+            ROT = 0
+            NOEDIT = 1
+            PAGE = P_NOTES
+            return 1
+        if lx > H - 140:
+            notessave()
+            cast("Note saved")
+            ROT = 0
+            NOEDIT = 1
+            PAGE = P_NOTE
+            return 1
+        return 0
+    id = keyat(lx, ly)
+    if id < 0:
+        return 0
+    c = keychar(id)
+    if id == 26:
+        KSH = 1 - KSH
+        return 1
+    if id == 28:
+        KNUM = 1 - KNUM
+        return 1
+    if id == 27:
+        if n > 0:
+            poke8(p + n - 1, 0)
+        return 1
+    if id == 29:
+        c = 32
+    if id == 30:
+        c = 10
+    if c != 0 and n < 1000:
+        poke8(p + n, c)
+        poke8(p + n + 1, 0)
+        KSH = 0
+        if c == 10 or (c == 32 and n > 0 and peek8(p + n - 1) == 46):
+            KSH = 1                                          # a capital after a full stop or a new line
+    return 1
+
+
+def orient():
+    # the tilt, every frame: sideways (1 or 2) or upright (0), held a quarter of a second before it counts
+    global RWANT, RCNT, ORI, ROT, NOEDIT, NCUR, KSH, KNUM, PAGE
+    if ACC == 0:
+        return 0
+    want = ORI
+    ax = iabs(AX)
+    ay = iabs(AY)
+    if peek8(VARS + 5) == 1:
+        want = 0
+    elif ax > ay * 2 and ax * 3 > iabs(AZ) * 2:
+        want = 1
+        if AX < 0:
+            want = 2
+    elif ay > ax * 2:
+        want = 0
+    if want != RWANT:
+        RWANT = want
+        RCNT = 0
+        return 0
+    RCNT = RCNT + 1
+    if RCNT != 8 or RWANT == ORI:
+        return 0
+    ORI = RWANT
+    if ORI == 0:
+        NOEDIT = 0
+        if ROT != 0:
+            notessave()
+            ROT = 0
+            PAGE = P_NOTE
+            cast("Note saved")
+        return 1
+    if NOEDIT == 0 and (PAGE == P_NOTES or PAGE == P_NOTE):
+        if PAGE == P_NOTES:
+            n = newnote()
+            if n < 0:
+                return 1
+            NCUR = n
+        PAGE = P_NOTE
+        ROT = ORI
+        KNUM = 0
+        KSH = 0
+        if peek8(NOTES + NCUR * 1024) == 0:
+            KSH = 1
+        return 1
+    return 0
 
 
 # ---- the pack: over the cable (or from /res.pack) -------------------------------------------------------------------
@@ -1063,7 +1959,8 @@ def loadpack():
 
 
 def main():
-    global FB, LINE, ROFF, GOFF, BOFF, M, W, H, SFD, LASTMIN, NIMG, OIMG, OPG, OSL, OFN
+    global FB, LINE, ROFF, GOFF, BOFF, M, W, H, SFD, LASTMIN, NIMG, OIMG, OPG, OSL, OFN, TXT, CR, COMP, NOTES
+    TXT = TB
     sys(39, "/proc", 493, 0)
     sys6(21, "proc", "/proc", "proc", 0, 0, 0)
     sys6(21, "sysfs", "/sys", "sysfs", 0, 0, 0)
@@ -1083,6 +1980,7 @@ def main():
     else:
         M = sys6(192, 0, LINE * H, 3, 1, SFD, 0)              # a PC: the file is the screen
     FB = M + peek(VI + 20) * LINE
+    CR = W
     setlight(200)
     box(0, 0, W, H, rgb(0, 0, 0))
     bar(0, 0)
@@ -1101,6 +1999,9 @@ def main():
     OFN = peek(PK + 32)
     poke8(VARS + 3, 1)                                       # cellular on, the alarm of the morning on
     poke8(VARS + 7, 1)
+    COMP = sys6(192, 0, W * H * 4, 3, 34, -1, 0)            # where a zoomed page is made
+    NOTES = sys6(192, 0, NMAX * 1024 + 1024, 3, 34, -1, 0)
+    notesload()
     loadcal()
     inputs()
     draw()
@@ -1109,10 +2010,16 @@ def main():
     while 1:
         sys(162, TS, 0, 0)
         hit = pump()
+        if orient() == 1:
+            hit = 1
+        if elastic() == 1:
+            hit = 1
         m = now() // 60
         if m != LASTMIN:
             LASTMIN = m
             hit = 1
         if hit == 1:
             draw()
+        elif CASTSL >= 0 and ROT == 0 and ZM == 256:
+            castdraw()                                       # the cast runs on, alone
     return 0

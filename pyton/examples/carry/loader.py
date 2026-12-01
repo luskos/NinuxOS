@@ -17,7 +17,7 @@ TS = bytes(8)
 KEV = bytes(16)
 KFD = bytes(40)
 KPATH = bytes(24)
-CBUF = bytes(65536)
+CBUF = bytes(524288)                                         # a construct up to 512 KB (bss: the file stays small)
 FB = 0
 LINE = 0
 BYTES = 0
@@ -173,7 +173,7 @@ def receive(dv):
     ln = peek8(CBUF) | (peek8(CBUF + 1) << 8) | (peek8(CBUF + 2) << 16) | (peek8(CBUF + 3) << 24)
     if ln <= 0:
         return 0 - 2
-    if ln > 65020:
+    if ln > 524000:
         return 0 - 3
     while got < 4 + ln:
         n = sys(3, dv, CBUF + got, 512)

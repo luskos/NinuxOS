@@ -53,7 +53,7 @@ APPS = ['Phone', 'Messages', 'Safari', 'Music', 'Camera', 'Photos', 'Mail', 'Set
         'Notes', 'Calculator', 'Calendar', 'Health', 'Wallet']
 P_LOCK, P_HOME, P_CC, P_NOTIF = 0, 1, 2, 3
 P_APP = {a: 4 + i for i, a in enumerate(APPS)}
-P_WIFI, P_BT, P_AIR = 20, 21, 22
+P_WIFI, P_BT, P_AIR, P_NOTE = 20, 21, 22, 23
 
 FONTFILE = {200: 'Inter-ExtraLight', 300: 'Inter-Light', 400: 'Inter-Regular', 500: 'Inter-Medium',
             600: 'Inter-SemiBold', 700: 'Inter-Bold'}
@@ -83,6 +83,8 @@ body{padding:0!important;display:block!important;font-family:'Inter',sans-serif!
 *{transition:none!important;animation:none!important}
 .lock-hint{opacity:.75!important}
 .app-view-body>*{flex-shrink:0!important}
+.dynamic-island::after{display:none!important}
+.app-badge{display:none!important}
 """
 
 JS = r"""
@@ -190,7 +192,10 @@ class Pack:
         self.fonts = {}           # (px, weight) -> index
         self.fontchars = []       # sets
         self.fontkeys = []
-        self.font(20, 500, ''.join(chr(c) for c in range(32, 127)))   # font 0: every letter (the phone's own words)
+        every = ''.join(chr(c) for c in range(32, 127)) + '·'
+        self.font(20, 500, every)          # font 0: every letter (the phone's own words, the keyboard)
+        self.font(17, 600, every)          # font 1: titles (a note's, a row's)
+        self.font(15, 400, every)          # font 2: small text (the cast, a row's second line)
 
     def image(self, img):
         self.images.append((img.width, img.height, qoi(img)))
@@ -229,6 +234,11 @@ class Pack:
                 self.slots.append([3, page, round(x), round(y) + shift, round(w), round(h), s['action'], s['arg'], 0, 0, 0, 0])
             elif k == 4:
                 self.slots.append([4, page, s['x'], s['y'] + shift, s['w'], s['h'], s['var'], s['image'], 0, 0, 0, 0])
+            elif k == 5:                      # CAST: the island - the phone runs its ticker there
+                x, y, w, h = s['r']
+                self.slots.append([5, page, round(x), round(y), round(w), round(h), 0, 0, 0, 0, 0, 0])
+            elif k == 6:                      # IMAGE: a picture the program stamps where it wants (a1 the image, a2 its tag)
+                self.slots.append([6, page, s['x'], s['y'], s['w'], s['h'], s['image'], s['tag'], 0, 0, 0, 0])
 
     def page(self, index, img, fixtop, parent, slots):
         while len(self.pages) <= index:
@@ -244,7 +254,7 @@ class Pack:
             glyphs = []
             data = bytearray()
             for c in range(128):
-                ch = chr(c) if c < 127 else '°'
+                ch = chr(c) if c < 127 else '·'
                 if ch not in self.fontchars[i] and not (c == 32):
                     glyphs.append((0, 0, 0, 0, 0, 0))
                     continue
@@ -373,6 +383,8 @@ def lock_page(pg, pack):
     ]""" % (V_TIME, CHARS[V_TIME], V_DATE, CHARS[V_DATE], V_TIME, CHARS[V_TIME], V_MEM, CHARS[V_MEM], V_UPTIME,
             CHARS[V_UPTIME], V_WEEKDAY, CHARS[V_WEEKDAY], V_DAYNUM, CHARS[V_DAYNUM], V_MONTH, CHARS[V_MONTH], V_BATT,
             CHARS[V_BATT], F_BATT, F_MEM, F_BATT, A_GOTO, P_APP['Camera']))
+    slots.append({'kind': 5, 'r': pg.evaluate("nx.rect(nx.q('#dynamicIsland'))")})
+    slots.insert(0, pg.evaluate("nx.hit(nx.q('#dynamicIsland'), %d, %d)" % (A_GOTO, P_NOTIF)))
     pack.page(P_LOCK, shot(pg), 0, P_LOCK, slots)
 
 
@@ -386,6 +398,8 @@ def home_page(pg, pack):
         hits.append("nx.hit(nx.qa('.dock .app-icon')[%d], %d, %d)" % (i, A_GOTO, P_APP[a]))
     slots = pg.evaluate("() => [nx.text(nx.q('#homeTimeStatus'), %d, %r), nx.fill(nx.q('#batteryLevel2'), %d), %s]"
                         % (V_TIME, CHARS[V_TIME], F_BATT, ', '.join(hits)))
+    slots.append({'kind': 5, 'r': pg.evaluate("nx.rect(nx.q('#dynamicIsland'))")})
+    slots.insert(0, pg.evaluate("nx.hit(nx.q('#dynamicIsland'), %d, %d)" % (A_GOTO, P_NOTIF)))
     pack.page(P_HOME, shot(pg), 0, P_LOCK, slots)
 
 
@@ -413,6 +427,7 @@ def cc_page(pg, pack):
     hits.append("nx.hit(nx.qa('.cc-slider-bar')[1], %d, %d)" % (A_SLIDER, F_VOLUME))
     hits.append("nx.hit(nx.q('#screen'), %d, 0)" % A_BACK)         # anywhere else: closed
     slots += pg.evaluate('() => [%s]' % ', '.join(hits))
+    slots.append({'kind': 5, 'r': pg.evaluate("nx.rect(nx.q('#dynamicIsland'))")})
     pack.page(P_CC, shot(pg), 0, P_HOME, slots)
     pg.evaluate('closeControlCenter()')
 
@@ -431,6 +446,7 @@ def notif_page(pg, pack):
     }""")
     pg.evaluate('openNotifCenter()')
     slots = pg.evaluate("() => [nx.hit(nx.q('#screen'), %d, 0)]" % A_BACK)
+    slots.append({'kind': 5, 'r': pg.evaluate("nx.rect(nx.q('#dynamicIsland'))")})
     pack.page(P_NOTIF, shot(pg), 0, P_HOME, slots)
     pg.evaluate('closeNotifCenter()')
 
@@ -514,6 +530,21 @@ def clock_live(pg, pack, full):
                                           ('.app-view-body .toggle[data-nx="1"]', VAR['alarm2'])])
 
 
+def grab(pg, pack, el_js, tag):
+    """a part of the page as a picture of its own, for the program to stamp (an IMAGE slot)"""
+    x, y, w, h = pg.evaluate('nx.rect(%s)' % el_js)
+    x0, y0, x1, y1 = int(x) - 1, int(y) - 1, int(x + w + 2), int(y + h + 2)
+    img = shot(pg).crop((x0, y0, x1, y1))
+    return {'kind': 6, 'x': x0, 'y': y0, 'w': x1 - x0, 'h': y1 - y0, 'image': pack.image(img), 'tag': tag}
+
+
+def notes_live(pg, pack, full):
+    # Notes is real: the list is the program's (the notes you write); from the mockup only its look - the row's icon
+    icon = grab(pg, pack, "nx.q('.card-row-icon')", 1)
+    pg.evaluate("appViewBody.innerHTML = ''")
+    return [icon]
+
+
 CAL_PREP = """() => {
   const b = appViewBody;
   b.children[0].textContent = 'September 2026';
@@ -562,6 +593,8 @@ def main():
                 live = clock_live
             elif a == 'Calendar':
                 live, prep = cal_live, CAL_PREP
+            elif a == 'Notes':
+                live = notes_live
             app_page(pg, pack, a, P_APP[a], P_HOME, prep, live)
         # the pages of Settings (each with "< Settings" back to Settings)
         for path, idx, var in (('wifi', P_WIFI, VAR['wifi']), ('bluetooth', P_BT, VAR['bluetooth']),
@@ -570,6 +603,8 @@ def main():
             html = pg.evaluate("(p) => { navigateSettings(p); return appViewBody.innerHTML; }", path)
             pg.evaluate('closeApp()')
             app_page(pg, pack, 'Settings', idx, P_APP['Settings'], None, sub_live(var), html)
+        # a note, read upright (written sideways: the program's own keyboard)
+        app_page(pg, pack, 'Notes', P_NOTE, P_APP['Notes'], "appViewTitle.textContent = 'Note'", None, '<div></div>')
         b.close()
     n = pack.write(out)
     print('build_res: %s - %d bytes: %d images, %d pages, %d slots, %d fonts %s'
