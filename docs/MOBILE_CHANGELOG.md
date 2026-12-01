@@ -7,6 +7,16 @@ Settings - so the owner always knows which build is on the phone. How to get it 
 
 Newest first.
 
+- **M0.9.42** (1 December 2026)
+  - The owner: "the typing keyboard is missing backspace - push it inside". Its delete sat at the end of the third
+    row, at the screen's very edge, where the PLAY's touch hardly reaches. A second delete is in the bottom row,
+    well inside, between space and return (space a little shorter).
+  - The radios (the owner's photograph of M0.9.41): fw_bcm4329.bin and bcm4329.hcd found in /system/etc/firmware;
+    the driver's load gave nothing to log - it was in already, loaded by M0.9.40 in the same power-on without its
+    paths (17). Now a module that is in already is taken out (delete_module) and loaded again with them, each step
+    logged. Every name in /system/etc/wifi is written (the calibration is one of its two files), and a .txt there is
+    taken as the calibration. The senses page shows 12 lines of the radios' log (the newest 700 letters), and the
+    telephony's conversation only while it is still looking.
 - **M0.9.41** (1 December 2026)
   - The owner: writing a message - "the keyboard is hidden but a keypress on the right spot gives the letters".
     It was: the system's own pages were drawn before the keyboard was looked for, so the keyboard worked unseen
