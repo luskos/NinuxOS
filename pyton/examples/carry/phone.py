@@ -129,6 +129,7 @@ TUNE = -1
 PCMCFG = bytes(32)
 SINE = bytes(256)
 ENRC = 0
+ZEROS = 0
 KLOG = 0
 SR = 22050
 SCH = 2
@@ -1493,7 +1494,7 @@ def diag():
     tput("< Settings")
     tdraw(0, 20, 50, 0, 0x0A84FF, 256, 0)
     tclear()
-    tput("The phone's senses - M0.6.02")
+    tput("The phone's senses - M0.6.03")
     y = dline(100, 1, 0xFFFFFF)
     tclear()
     tput("Touch raw ")
@@ -3699,7 +3700,7 @@ def soundopen():
     # the MSM7x30's PCM out: the speaker switched on (speaker()), then a ladder of settings - the device's own, 44100,
     # 22050, 48000, 8000 Hz - each opened, set, its session routed to the speaker and started; the first that starts
     # plays (the program makes 22050 and fits it to the rate). Every step's answer is written into SNDTX (the senses).
-    global SNDFD, SNDST, SNDBUF, SNDBUF2, SR, SCH
+    global SNDFD, SNDST, SNDBUF, SNDBUF2, SR, SCH, ZEROS
     if SNDFD >= 0:
         return 1
     poke8(SNDTX, 0)
@@ -3755,6 +3756,20 @@ def soundopen():
             poke(ROUTEB + 8, dev)
             sput(" route ")
             snum(sys(54, CTLFD, 1074553112, ROUTEB))         # AUDIO_ROUTE_STREAM
+        if ZEROS == 0:
+            ZEROS = sys6(192, 0, 65536, 3, 34, -1, 0)        # (anonymous memory: all zero - silence)
+        bs = peek(PCMCFG)                                    # the driver starts only with both its buffers full
+        bc = peek(PCMCFG + 4)                                # (Qualcomm's audio_out: "refuse to start if we're
+        if bs <= 0 or bs > 32768:                            # not ready") - so they are filled with silence first
+            bs = 4800
+        if bc <= 0 or bc > 8:
+            bc = 2
+        sput(" fill")
+        j = 0
+        while j < bc:
+            sput(" ")
+            snum(sys(4, fd, ZEROS, bs))
+            j = j + 1
         r = sys(54, fd, 1074028800, 0)                       # AUDIO_START
         sput(" start ")
         snum(r)

@@ -7,6 +7,12 @@ Settings - so the owner always knows which build is on the phone. How to get it 
 
 Newest first.
 
+- **M0.6.03** (1 December 2026)
+  - The kernel's words (the owner's photograph): "msm_snddev_poweramp_on: power on amplifier", "module AFETASK:
+    READY", the ALSA card "msm-audio (MSM-CARD)" - the speaker and the DSP are up (the enable's -16 is "already on").
+    The -5 at AUDIO_START is Qualcomm's audio_out refusing to start before both its buffers hold sound (Android's HAL
+    writes first, then starts). Now both buffers (the device's own 4800 x 2) are filled with silence first, then
+    started; the senses page shows "fill 4800 4800" before "start".
 - **M0.6.02** (1 December 2026)
   - The owner's photograph of the senses: touch cy8ctma300 (protocol B), tilt bma150, battery max17040 100% - all
     found right; the sound: the speaker speaker_stereo_rx (id 6) found, routed (0), but AUDIO_START refuses with -5

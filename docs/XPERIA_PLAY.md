@@ -36,7 +36,7 @@ beside this repo in `Ninux/phone/R800i/` (same place as `zadig-2.9.exe`), and go
 
 Ten input devices - more than the image's event0..7, which is why the tilt was never heard before M0.3.02.
 Battery: **max17040** (/sys/class/power_supply/max17040/capacity). Sound: /dev/msm_audio_dev_ctrl lists
-**speaker_stereo_rx (id 6)**; routing the PCM session to it answers 0; **AUDIO_START answers -5 (EIO) at every rate**.
+**speaker_stereo_rx (id 6)**; routing the PCM session to it answers 0; **AUDIO_START answers -5 (EIO) at every rate** - until both buffers are written first (M0.6.03). The kernel logs "power on amplifier", "AFETASK: READY" and an ALSA card "msm-audio (MSM-CARD)".
 
 ## Bootloader unlock (done - permanent)
 
