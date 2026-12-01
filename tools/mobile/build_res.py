@@ -62,7 +62,7 @@ P_APP = {a: 4 + i for i, a in enumerate(APPS)}
 P_WIFI, P_BT, P_AIR, P_NOTE = 20, 21, 22, 23
 P_DISPLAY, P_SOUNDS, P_GENERAL, P_HOME2, P_STOPWATCH = 24, 25, 26, 27, 28
 P_DIAG, P_TORCH, P_METRO, P_BENCH = 40, 41, 45, 46                 # drawn by the program itself (no picture)
-P_SNAKE, P_BLOCKS, P_GALLERY, P_THEMES, P_FILES = 47, 48, 49, 50, 51
+P_SNAKE, P_BLOCKS, P_GALLERY, P_THEMES, P_FILES, P_XMB = 47, 48, 49, 50, 51, 52
 
 FONTFILE = {200: 'Inter-ExtraLight', 300: 'Inter-Light', 400: 'Inter-Regular', 500: 'Inter-Medium',
             600: 'Inter-SemiBold', 700: 'Inter-Bold'}
@@ -433,7 +433,7 @@ def home_page(pg, pack):
 HOME2 = [('Torch', '🔦', '#ffd60a,#ff9500'), ('Senses', '🧭', '#636366,#3a3a3c'), ('Stopwatch', '⏱️', '#ff9500,#ff6b5a'),
          ('Constructor', '🔧', '#1c1c1e,#48484a'), ('Metronome', '🥁', '#af52de,#5856d6'), ('Bench', '📊', '#30d158,#0a84ff'),
          ('Snake', '🐍', '#34c759,#1a7444'), ('Blocks', '🧱', '#ff375f,#ffdd00'), ('Gallery', '🖼️', '#00978d,#1c4286'),
-         ('Themes', '🎨', '#e2625e,#ffdd00'), ('Files', '🗂️', '#0a84ff,#40456a')]
+         ('Themes', '🎨', '#e2625e,#ffdd00'), ('Files', '🗂️', '#0a84ff,#40456a'), ('Games', '🎮', '#5856d6,#1e0e3f')]
 
 
 def home2_page(pg, pack):
@@ -444,7 +444,7 @@ def home2_page(pg, pack):
                                                '%s</div><span class="app-name">%s</span></div>' % (c, e, n) for n, e, c in HOME2))
     pg.evaluate("nx.q('#homeTimeStatus').style.color = ''")
     act = [(A_GOTO, P_TORCH), (A_GOTO, P_DIAG), (A_GOTO, P_STOPWATCH), (A_EXIT, 0), (A_GOTO, P_METRO), (A_GOTO, P_BENCH),
-           (A_GOTO, P_SNAKE), (A_GOTO, P_BLOCKS), (A_GOTO, P_GALLERY), (A_GOTO, P_THEMES), (A_GOTO, P_FILES)]
+           (A_GOTO, P_SNAKE), (A_GOTO, P_BLOCKS), (A_GOTO, P_GALLERY), (A_GOTO, P_THEMES), (A_GOTO, P_FILES), (A_GOTO, P_XMB)]
     hits = ["nx.hit(nx.qa('.apps-grid .app')[%d], %d, %d)" % (i, a, g) for i, (a, g) in enumerate(act)]
     hits += ["nx.hit(nx.qa('.dock .app-icon')[%d], %d, %d)" % (i, A_GOTO, P_APP[a]) for i, a in enumerate(APPS[:4])]
     slots = pg.evaluate("() => [nx.text(nx.q('#homeTimeStatus'), %d, %r), nx.fill(nx.q('#batteryLevel2'), %d), %s]"

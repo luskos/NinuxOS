@@ -7,6 +7,27 @@ Settings - so the owner always knows which build is on the phone. How to get it 
 
 Newest first.
 
+- **M0.8.00** (1 December 2026)
+  - The owner: "I heard nothing" (M0.6.04) - and "it is primarily a gaming phone": a slide-only mode, a PSP-like
+    interface. The order agreed: the sound and the slide mode, then the SD card, then a PlayStation (1) emulator.
+  - **The sound's volume.** Everything that can be checked starts (speaker on, routed, started, the DSP's audpp
+    enabled) - and Android's audio layer for the 7x30 does one thing more: it sets each stream's volume and the
+    device's through ALSA's controls (/dev/snd/controlC0, the "msm-audio" card the kernel told of). Now, right after
+    the start, every control with "volume" in its name (not the voice's, the microphone's, the recording's) is set to
+    its most - a stream's volume with its session, the device's with the speaker's id - and all the card's control
+    names are written on the senses page (blue lines) with each answer.
+  - **The slide: the game menu.** The gamepad slid out (the kernel's switch, EV_SW; until one is heard, any D-pad or
+    cross / square / triangle press means it is open) turns NinuxOS sideways into a menu of its own for the D-pad:
+    Settings, Music, Games, Phone across (as the PSP's), their items down, in the theme's colours with a wave. Games:
+    Snake, Blocks (PlayStation games and a jumping game shown as coming); Music: the three classics, Stop; Settings:
+    the theme, the wallpaper, turning the picture over (if it stands on its head), the senses. Cross opens, Back or
+    closing the slide returns to the phone. Also on the second home page: "Games".
+  - **Snake and Blocks sideways**: a wide board (36 x 18) for Snake, the well in the middle for Blocks with the score
+    at the left and the next piece and the keys at the right. Any page can be drawn sideways now: it is made in a
+    buffer of 854 x 480 with the same drawing as everywhere and turned onto the screen; a touch is turned back.
+  - The senses page: the slide's switch (its number, its value, open / closed).
+  - Security note: there is no PIN yet, so the slide opens the menu as a swipe opens the phone; with the PIN
+    (MOBILE_CORE must 2) the slide will ask it first.
 - **M0.7.00** (1 December 2026)
   - The owner: "what else can come handy? ... different themes from this Japanese book about colours that complete
     each other ... wallpapers to browse a gallery, a file manager ... a game, Tetris, a Mario-like, Snake". Five new

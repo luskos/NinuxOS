@@ -28,7 +28,9 @@ first. Each line: what the object needs from the phone, and the risk.
 | 19 | Themes | REAL (M0.7.00): eleven of Sanzo Wada's colour combinations + NinuxOS's own, for the system's own pages | the mockup's pages (pictures) in a theme: the pack made once per theme (its size) | low |
 | 20 | Gallery | REAL (M0.7.00): 24 wallpapers made on the phone from the combinations; one as the background of the system's pages | photos: Photos (#8) | - |
 | 21 | Files | REAL (M0.7.00): the phone's whole file tree, read only (devices not opened) | the card (#3); copy / delete only after the PIN (security) | low |
-| 22 | A jumping game (platformer) | not yet | tiles, a scrolling world, the D-pad - code only, the Bench shows if it keeps 30 frames | low |
+| 22 | The slide's game menu (PSP-like) | REAL (M0.8.00): sideways, D-pad, Snake and Blocks sideways | PlayStation games in it (#29) | - |
+| 29 | PlayStation (1) games | not yet | the SD card (#3), the sound (#7), PCSX-ReARMed (open, made for ARM Linux handhelds without a GPU: the framebuffer, evdev) built for the PLAY; the owner's own discs and BIOS (or its own HLE BIOS). PSP games: no - MIPS, they need PPSSPP and the Adreno's closed user driver, and God of War is too heavy for this phone even on Android | medium |
+| 30 | A jumping game (platformer) | not yet | tiles, a scrolling world, the D-pad - code only, the Bench shows if it keeps 30 frames | low |
 | 23 | Sound recorder + player | not yet | the sound out first (#7), then the microphone (msm_pcm_in, the same driver family) | medium |
 | 24 | Archive | not yet | NinuxOS's own (ASMO objects packed into one, as the PC) - after the cabinet (MOBILE_CORE must 3) | low |
 | 25 | Messenger (Ninux to Ninux) | not yet | the handshake (MOBILE_CORE must 6); over the cable first, the network later | medium |

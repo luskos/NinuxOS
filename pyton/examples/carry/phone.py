@@ -266,7 +266,7 @@ P_FILES = 51
 THEME = 0
 WALL = -1
 TH = bytes(640)
-PREFB = bytes(8)
+PREFB = bytes(16)
 RNG = 20261201
 GIDX = 0
 GKEY = 0
@@ -274,8 +274,36 @@ GAX = 0
 GAY = 0
 GDT = -1
 GSW = 0
-SNK = bytes(2080)
-SOCC = bytes(520)
+SNK = bytes(2800)
+SOCC = bytes(700)
+SCOLS = 0
+SROWS = 0
+SX0 = 20
+SY0 = 148
+SGL = -1
+BX0 = 20
+BY0 = 108
+BCS = 30
+P_XMB = 52
+LAND = 0
+XSIDE = 0
+XC = 2
+XIS = bytes(8)
+XMBN = bytes(8)
+WPH = 0
+SLOPEN = 0
+SW0 = 0
+SWCUR = 0
+SWSEEN = 0
+SWLC = -1
+SWLV = 0
+SWB = bytes(16)
+LBUF = 0
+MIXP = 0
+MXL = bytes(72)
+MXI = bytes(272)
+MXV = bytes(720)
+MXIDS = 0
 SHEAD = 0
 SLEN = 0
 SDIR = 1
@@ -984,6 +1012,10 @@ def draw():
         calscreen()
         sys(54, SFD, 17926, VI)
         return 0
+    if PAGE >= 40 and landpage() == 1:
+        landdraw(real)
+        sys(54, SFD, 17926, VI)
+        return 0
     if PAGE >= 40:
         if PAGE == P_DIAG:
             diag()
@@ -1520,7 +1552,7 @@ def klog(y):
     poke8(KLOG + n, 0)
     found = 0
     i = n - 1
-    while i > 0 and found < 9:
+    while i > 0 and found < 5:
         if peek8(KLOG + i) == 10:
             poke8(KLOG + i, 0)
             ln = KLOG + i + 1
@@ -1573,7 +1605,7 @@ def diag():
     tput("< Settings")
     tdraw(0, 20, 50, 0, 0x0A84FF, 256, 0)
     tclear()
-    tput("The phone's senses - M0.7.00")
+    tput("The phone's senses - M0.8.00")
     y = dline(100, 1, 0xFFFFFF)
     tclear()
     tput("Touch raw ")
@@ -1642,7 +1674,25 @@ def diag():
         if n > 7:
             n = 7
         y = y + n * 22 + 4
+        if MIXP != 0 and peek8(MIXP) != 0:
+            n = wrap(MIXP, 2, 440, 20, y, 22, 0, 8, 0x64D2FF, 0)
+            if n > 8:
+                n = 8
+            y = y + n * 22 + 4
         y = klog(y + 4) + 6
+    tclear()
+    if SWSEEN == 0:
+        tput("The slide: no switch heard yet (the D-pad opens the game menu)")
+    else:
+        tput("The slide: switch ")
+        tnum(SWLC, 0)
+        tput(" = ")
+        tnum(SWLV, 0)
+        if SLOPEN == 1:
+            tput(" - open")
+        else:
+            tput(" - closed")
+    y = dline(y + 4, 2, 0xE5E5EA)
     tclear()
     tput("Input devices (event, role, events, name):")
     y = dline(y + 12, 1, 0xFFFFFF)
@@ -1850,8 +1900,12 @@ def calcpress(k):
 
 
 def goto(p):
-    global PAGE, SCROLL, BACKTO, EDPEND, SRUN, BRUN, FLOADED
+    global PAGE, SCROLL, BACKTO, EDPEND, SRUN, BRUN, FLOADED, LAND
     EDPEND = 0
+    if p == P_XMB:
+        LAND = 1                                             # the game menu: sideways, with what it opens
+    elif p != P_SNAKE and p != P_BLOCKS and p != P_DIAG:
+        LAND = 0
     if p != PAGE and SRUN == 1:
         SRUN = 2                                             # a game left is paused, not lost
     if p != PAGE and BRUN == 1:
@@ -2094,6 +2148,16 @@ def finger():
     dx = UX - DX
     if ROT != 0:
         return edtap(UX, UY)
+    if landpage() == 1:
+        if PAGE == P_XMB:
+            return xmbfinger(dx, dy)
+        if GSW == 1 and GDT == DOWNT:
+            return 1
+        if iabs(dx) > 40 or iabs(dy) > 40:
+            CX = UX
+            CY = UY
+            return gamemove()
+        return codetap(UX, UY)
     if PAGE >= 40:
         if DY > H - 60 and dy < -60:                          # up from the bottom: home, from any page
             stopsound()
@@ -2302,6 +2366,19 @@ def onkey(code):
         return 0
     if PAGE == P_RING:
         return ringstop()
+    if PAGE == P_XMB:
+        if code == 158 or code == 102:
+            return goto(1)
+        return xmbkey(code)
+    if LAND == 1 and (PAGE == P_SNAKE or PAGE == P_BLOCKS) and code == 158:
+        if SRUN == 1:
+            SRUN = 2
+        if BRUN == 1:
+            BRUN = 2
+        return goto(P_XMB)
+    if SWSEEN == 0 and PAGE < 40 and ROT == 0 and MENU == 0:
+        if code == 103 or code == 108 or code == 105 or code == 106 or code == 304 or code == 307 or code == 308:
+            return slideset(1)                               # the D-pad is under the slide: it is open
     if (PAGE == P_SNAKE or PAGE == P_BLOCKS) and code != 158 and code != 102:
         return gamekey(code)
     if (PAGE == P_SNAKE or PAGE == P_BLOCKS) and code == 158:
@@ -2391,7 +2468,7 @@ def classify(p):
 def inputs():
     # every input device the kernel has (/sys/class/input/eventN: its number and its name) - its node made if the
     # image has none (the image has event0..7 only; the PLAY has more), opened, and given its role by its name
-    global NFD, TOUCHDEV, ACCDEV
+    global NFD, TOUCHDEV, ACCDEV, SW0, SWCUR
     n = 0
     while n < 32 and NFD < 16:
         fd = sys(5, mkpath("/dev/input/event", n, ""), 2048, 0)
@@ -2408,6 +2485,10 @@ def inputs():
         if fd >= 0:
             poke(FDS + NFD * 4, fd)
             poke8(FEV + NFD, n)
+            poke(SWB, 0)
+            if sys(54, fd, -2146941669, SWB) > 0:            # EVIOCGSW: the switches as they are at the start
+                SW0 = SW0 | peek(SWB)
+                SWCUR = SW0
             nm = DEVN + NFD * 32
             poke8(nm, 0)
             k = readfile(mkpath("/sys/class/input/event", n, "/device/name"))
@@ -2431,7 +2512,7 @@ def pump():
     # the touchscreen is read frame by frame (a frame ends with SYN_REPORT): the finger's place is known only at the
     # frame's end - the phone sends "touched" BEFORE "where" - so a press and a lift are handled there, not at once
     global PRX, PRY, DOWN, DX, DY, UX, UY, CX, CY, DRAG, S0, NF, SLOTI, MTB, AX, AY, AZ, ACC, ZUSED, KDOWN
-    global BTN, PEND, POSF, FPOS, FUP, LPX, LPY, TPX, TPY, SHOWT, IDLE, TOUCHDEV, ACCDEV, NFL
+    global BTN, PEND, POSF, FPOS, FUP, LPX, LPY, TPX, TPY, SHOWT, IDLE, TOUCHDEV, ACCDEV, NFL, SWCUR, SWSEEN, SWLC, SWLV
     hit = 0
     j = 0
     while j < NFD:
@@ -2452,6 +2533,19 @@ def pump():
                 poke8(FCL + j, 2)                            # no accelerometer by name: the first with Z
                 ACCDEV = 1
                 cl = 2
+            if t == 5 and co < 32:                           # a switch (EV_SW): the slide
+                if v != 0:
+                    SWCUR = SWCUR | (1 << co)
+                else:
+                    SWCUR = SWCUR & (-1 - (1 << co))
+                SWSEEN = 1
+                SWLC = co
+                SWLV = v
+                if SWCUR != SW0:
+                    slideset(1)
+                else:
+                    slideset(0)
+                hit = 1
             if t == 3 and cl != 1 and cl != 2:
                 t = 99                                       # the touchpads', the compass's: not ours
             if t == 0 and cl != 1:
@@ -2559,6 +2653,14 @@ def touch():
         return hit
     x = scx(LPX)
     y = scy(LPY)
+    if landpage() == 1:
+        t = x
+        if XSIDE == 0:
+            x = y
+            y = W - 1 - t
+        else:
+            x = H - 1 - y
+            y = t
     if PEND == 1 or PEND == 3:
         DOWN = 1
         DRAG = 0
@@ -3900,6 +4002,7 @@ def soundopen():
         sput(" start ")
         snum(r)
         if r >= 0:
+            mixer(peek(SESS) & 65535, dev)
             SNDFD = fd
             SNDST = 4
             poke(SH + 36, 4)
@@ -4243,7 +4346,7 @@ def loadpack():
     return receive()
 
 
-# ---- M0.7.00: themes, the gallery, files, Snake, Blocks ----------------------------------------------------------------
+# ---- M0.8.00: themes, the gallery, files, Snake, Blocks ----------------------------------------------------------------
 
 def th(k):
     # the chosen theme's colour k (0 background, 1 card, 2..5 accents, 6 text, 7 dim, 8..11 the combination)
@@ -4278,21 +4381,24 @@ def rnd(n):
 def prefsave():
     poke(PREFB, THEME)
     poke(PREFB + 4, WALL)
+    poke(PREFB + 8, XSIDE)
     fd = sys(5, "/prefs.dat", 577, 420)
     if fd >= 0:
-        sys(4, fd, PREFB, 8)
+        sys(4, fd, PREFB, 12)
         sys(6, fd, 0, 0)
     return 0
 
 
 def prefload():
-    global THEME, WALL
+    global THEME, WALL, XSIDE
     fd = sys(5, "/prefs.dat", 0, 0)
     if fd < 0:
         return 0
-    n = sys(3, fd, PREFB, 8)
+    n = sys(3, fd, PREFB, 12)
     sys(6, fd, 0, 0)
-    if n == 8:
+    if n == 12:
+        XSIDE = peek(PREFB + 8) & 1
+    if n >= 8:
         THEME = peek(PREFB)
         WALL = peek(PREFB + 4)
         if THEME < 0 or THEME >= NTH:
@@ -4720,15 +4826,33 @@ def filescroll(d):
 
 # ---- Snake ---------------------------------------------------------------------------------------------------------
 
+def snakegeo():
+    # the board: upright 20 x 26, with the slide open (sideways) 36 x 18 - cells of 22
+    global SCOLS, SROWS, SX0, SY0, SGL
+    SGL = LAND
+    if LAND == 1:
+        SCOLS = 36
+        SROWS = 18
+        SX0 = 31
+        SY0 = 74
+    else:
+        SCOLS = 20
+        SROWS = 26
+        SX0 = 20
+        SY0 = 148
+    return 0
+
+
 def snakenew():
     global SHEAD, SLEN, SDIR, SNDIR, SSCORE, SRUN, SOVER
+    snakegeo()
     i = 0
-    while i < 520:
+    while i < 700:
         poke8(SOCC + i, 0)
         i = i + 1
     k = 0
     while k < 4:
-        c = 13 * 20 + 6 + k
+        c = (SROWS // 2) * SCOLS + 6 + k
         poke(SNK + k * 4, c)
         poke8(SOCC + c, 1)
         k = k + 1
@@ -4745,9 +4869,10 @@ def snakenew():
 
 def snakefood():
     global SFOOD
-    c = rnd(520)
+    n = SCOLS * SROWS
+    c = rnd(n)
     while peek8(SOCC + c) == 1:
-        c = (c + 1) % 520
+        c = (c + 1) % n
     SFOOD = c
     return 0
 
@@ -4766,8 +4891,8 @@ def snakestep():
     global SHEAD, SLEN, SDIR, SSCORE
     SDIR = SNDIR
     h = peek(SNK + SHEAD * 4)
-    r = h // 20
-    c = h % 20
+    r = h // SCOLS
+    c = h % SCOLS
     if SDIR == 0:
         r = r - 1
     if SDIR == 1:
@@ -4776,25 +4901,25 @@ def snakestep():
         r = r + 1
     if SDIR == 3:
         c = c - 1
-    if r < 0 or r >= 26 or c < 0 or c >= 20:
+    if r < 0 or r >= SROWS or c < 0 or c >= SCOLS:
         return snakeover()
-    n = r * 20 + c
+    n = r * SCOLS + c
     grow = 0
     if n == SFOOD:
         grow = 1
     if grow == 0:
-        ti = (SHEAD - SLEN + 1 + 520) % 520
+        ti = (SHEAD - SLEN + 1 + 700) % 700
         poke8(SOCC + peek(SNK + ti * 4), 0)                  # the tail moves on first: the head may take its place
     if peek8(SOCC + n) == 1:
         return snakeover()
-    SHEAD = (SHEAD + 1) % 520
+    SHEAD = (SHEAD + 1) % 700
     poke(SNK + SHEAD * 4, n)
     poke8(SOCC + n, 1)
     if grow == 1:
         SLEN = SLEN + 1
         SSCORE = SSCORE + 1
         vibrate(25)
-        if SLEN >= 518:
+        if SLEN >= SCOLS * SROWS - 2:
             return snakeover()
         snakefood()
     return 1
@@ -4814,37 +4939,57 @@ def snakedir(d):
     return 1
 
 
-def lastkey(y):
+def lastkey(x, y):
     if GKEY > 0:
         tclear()
         tput("the last key: ")
         tnum(GKEY, 0)
-        tdraw(2, W // 2, y, 1, th(7), 256, 0)
+        tdraw(2, x, y, 1, th(7), 256, 0)
     return 0
 
 
+def gameback():
+    # where "< ..." at the top of a game leads: the game menu with the slide open, the second home page else
+    if LAND == 1:
+        return goto(P_XMB)
+    return goto(P_HOME2)
+
+
 def snake():
+    global SRUN, SOVER, SLEN
+    if SGL != LAND or SCOLS == 0:
+        snakegeo()                                           # turned with a game on: a new board for the new shape
+        SRUN = 0
+        SOVER = 0
+        SLEN = 0
     box(0, 0, W, H, scr(th(0)))
-    header("Snake", "< Home")
     tclear()
     tput("Score ")
     tnum(SSCORE, 0)
     tput("      Best ")
     tnum(SBEST, 0)
-    tdraw(0, W // 2, 118, 1, th(6), 256, 0)
-    glass(16, 144, 448, 580, 14, th(1), 256, 0)
+    if LAND == 1:
+        tdraw(0, W - 24, 40, 2, th(6), 256, 0)
+        header("Snake", "< Games")
+        lastkey(W - 110, 62)
+    else:
+        tdraw(0, W // 2, 118, 1, th(6), 256, 0)
+        header("Snake", "< Home")
+        lastkey(W // 2, 760)
+    glass(SX0 - 4, SY0 - 4, SCOLS * 22 + 8, SROWS * 22 + 8, 14, th(1), 256, 0)
     k = 0
     while k < SLEN:
-        c = peek(SNK + ((SHEAD - k + 520) % 520) * 4)
+        c = peek(SNK + ((SHEAD - k + 700) % 700) * 4)
         col = th(3)
         if k == 0:
             col = th(2)
-        glass(20 + (c % 20) * 22 + 1, 148 + (c // 20) * 22 + 1, 20, 20, 6, col, 256, 0)
+        glass(SX0 + (c % SCOLS) * 22 + 1, SY0 + (c // SCOLS) * 22 + 1, 20, 20, 6, col, 256, 0)
         k = k + 1
     if SRUN != 0 or SOVER == 1:
-        glass(20 + (SFOOD % 20) * 22 + 2, 148 + (SFOOD // 20) * 22 + 2, 18, 18, 9, th(5), 256, 0)
+        glass(SX0 + (SFOOD % SCOLS) * 22 + 2, SY0 + (SFOOD // SCOLS) * 22 + 2, 18, 18, 9, th(5), 256, 0)
     if SRUN != 1:
-        glass(60, 340, 360, 130, 24, 0x000000, 170, 0)
+        cy = SY0 + SROWS * 11
+        glass(W // 2 - 190, cy - 65, 380, 130, 24, 0x000000, 170, 0)
         tclear()
         if SOVER == 1:
             tput("Game over - tap to play again")
@@ -4852,28 +4997,30 @@ def snake():
             tput("Paused - tap to go on")
         else:
             tput("Tap to play")
-        tdraw(0, W // 2, 400, 1, 0xFFFFFF, 256, 0)
+        tdraw(0, W // 2, cy - 5, 1, 0xFFFFFF, 256, 0)
         tclear()
-        tput("swipe, tap where to go, or the D-pad")
-        tdraw(2, W // 2, 436, 1, 0xC7C7CC, 256, 0)
-    lastkey(760)
+        if LAND == 1:
+            tput("the D-pad steers - cross starts")
+        else:
+            tput("swipe, tap where to go, or the D-pad")
+        tdraw(2, W // 2, cy + 31, 1, 0xC7C7CC, 256, 0)
     return 0
 
 
 def snaketap(x, y):
     global SRUN
-    if y < 100:
+    if (LAND == 0 and y < 100) or (LAND == 1 and y < 64 and x < 200):
         if SRUN == 1:
             SRUN = 2
-        return goto(P_HOME2)
+        return gameback()
     if SRUN == 0:
         return snakenew()
     if SRUN == 2:
         SRUN = 1
         return 1
     h = peek(SNK + SHEAD * 4)
-    hx = 20 + (h % 20) * 22 + 11
-    hy = 148 + (h // 20) * 22 + 11
+    hx = SX0 + (h % SCOLS) * 22 + 11
+    hy = SY0 + (h // SCOLS) * 22 + 11
     if SDIR == 0 or SDIR == 2:                               # going up or down: a tap turns it left or right
         if x < hx:
             return snakedir(3)
@@ -5089,32 +5236,63 @@ def bpiece(p, r, x0, y0, cs, al):
     return 0
 
 
+def bgeo():
+    # the well: upright cells of 30 at the left, sideways cells of 22 in the middle
+    global BX0, BY0, BCS
+    if LAND == 1:
+        BCS = 22
+        BX0 = 317
+        BY0 = 26
+    else:
+        BCS = 30
+        BX0 = 20
+        BY0 = 108
+    return 0
+
+
 def blocks():
+    bgeo()
     box(0, 0, W, H, scr(th(0)))
-    header("Blocks", "< Home")
-    glass(16, 104, 308, 608, 10, th(1), 256, 0)
+    sx = 340
+    sy = 270
+    nx = 340
+    ny = 130
+    if LAND == 1:
+        sx = 40
+        sy = 130
+        nx = 600
+        ny = 60
+        tclear()
+        tput("< Games")
+        tdraw(0, 20, 40, 0, th(2), 256, 0)
+        tclear()
+        tput("Blocks")
+        tdraw(1, 40, 90, 0, th(6), 256, 0)
+    else:
+        header("Blocks", "< Home")
+    glass(BX0 - 4, BY0 - 4, 10 * BCS + 8, 20 * BCS + 8, 10, th(1), 256, 0)
     i = 0
     while i < 200:
         v = peek8(BRD + i)
         if v != 0:
-            glass(20 + (i % 10) * 30 + 1, 108 + (i // 10) * 30 + 1, 28, 28, 6, pcol(v - 1), 256, 0)
+            glass(BX0 + (i % 10) * BCS + 1, BY0 + (i // 10) * BCS + 1, BCS - 2, BCS - 2, BCS // 5, pcol(v - 1), 256, 0)
         i = i + 1
     if BRUN != 0:
         gy = BY
         while bfits(BP, BR, BX, gy + 1) == 1:
             gy = gy + 1
         if gy > BY:
-            bpiece(BP, BR, 20 + BX * 30, 108 + gy * 30, 30, 60)   # where it will land
-        bpiece(BP, BR, 20 + BX * 30, 108 + BY * 30, 30, 256)
+            bpiece(BP, BR, BX0 + BX * BCS, BY0 + gy * BCS, BCS, 60)   # where it will land
+        bpiece(BP, BR, BX0 + BX * BCS, BY0 + BY * BCS, BCS, 256)
     tclear()
     tput("Next")
-    tdraw(2, 340, 130, 0, th(7), 256, 0)
-    bpiece(BNEXT, 0, 340, 142, 22, 256)
+    tdraw(2, nx, ny, 0, th(7), 256, 0)
+    bpiece(BNEXT, 0, nx, ny + 12, 22, 256)
     k = 0
     while k < 4:
         tclear()
         tput(nth("Score|Lines|Level|Best|", k))
-        tdraw(2, 340, 270 + k * 80, 0, th(7), 256, 0)
+        tdraw(2, sx, sy + k * 80, 0, th(7), 256, 0)
         tclear()
         if k == 0:
             tnum(BSC, 0)
@@ -5124,14 +5302,26 @@ def blocks():
             tnum(blevel(), 0)
         if k == 3:
             tnum(BBEST, 0)
-        tdraw(0, 340, 300 + k * 80, 0, th(6), 256, 0)
+        tdraw(0, sx, sy + 30 + k * 80, 0, th(6), 256, 0)
         k = k + 1
-    button(16, 724, 104, 58, "<", th(1), th(6))
-    button(128, 724, 104, 58, "Turn", th(1), th(6))
-    button(240, 724, 104, 58, ">", th(1), th(6))
-    button(352, 724, 112, 58, "Drop", th(1), th(6))
+    if LAND == 1:
+        k = 0
+        while k < 4:
+            tclear()
+            tput(nth("D-pad: move, down: fall|cross, triangle: turn|square: drop|Back: the game menu|", k))
+            tdraw(2, nx, 200 + k * 28, 0, th(7), 256, 0)
+            k = k + 1
+        lastkey(700, 400)
+    else:
+        button(16, 724, 104, 58, "<", th(1), th(6))
+        button(128, 724, 104, 58, "Turn", th(1), th(6))
+        button(240, 724, 104, 58, ">", th(1), th(6))
+        button(352, 724, 112, 58, "Drop", th(1), th(6))
+        lastkey(W // 2, 812)
     if BRUN != 1:
-        glass(30, 330, 280, 120, 24, 0x000000, 180, 0)
+        cx = BX0 + 5 * BCS
+        cy = BY0 + 10 * BCS
+        glass(cx - 130, cy - 60, 260, 120, 24, 0x000000, 180, 0)
         tclear()
         if BOVER == 1:
             tput("Game over")
@@ -5139,26 +5329,29 @@ def blocks():
             tput("Paused")
         else:
             tput("Blocks")
-        tdraw(1, 170, 380, 1, 0xFFFFFF, 256, 0)
+        tdraw(1, cx, cy - 10, 1, 0xFFFFFF, 256, 0)
         tclear()
-        tput("tap to play")
-        tdraw(2, 170, 414, 1, 0xC7C7CC, 256, 0)
-    lastkey(812)
+        if LAND == 1:
+            tput("tap, or cross, to play")
+        else:
+            tput("tap to play")
+        tdraw(2, cx, cy + 24, 1, 0xC7C7CC, 256, 0)
     return 0
 
 
 def blockstap(x, y):
     global BRUN
-    if y < 100:
+    bgeo()
+    if (LAND == 0 and y < 100) or (LAND == 1 and y < 64 and x < 200):
         if BRUN == 1:
             BRUN = 2
-        return goto(P_HOME2)
+        return gameback()
     if BRUN == 0:
         return bnew()
     if BRUN == 2:
         BRUN = 1
         return 1
-    if y >= 724 and y < 782:
+    if LAND == 0 and y >= 724 and y < 782:
         if x < 124:
             return bmove(-1)
         if x < 236:
@@ -5166,7 +5359,7 @@ def blockstap(x, y):
         if x < 348:
             return bmove(1)
         return bdrop()
-    if x < 324 and y >= 104 and y < 712:
+    if x >= BX0 and x < BX0 + 10 * BCS and y >= BY0 and y < BY0 + 20 * BCS:
         return brot()                                        # a tap on the well turns the piece
     return 0
 
@@ -5181,7 +5374,7 @@ def gamemove():
         GAX = DX
         GAY = DY
         GSW = 0
-    if DY > H - 60:
+    if LAND == 0 and DY > H - 60:
         return 0
     ddx = CX - GAX
     ddy = CY - GAY
@@ -5246,6 +5439,438 @@ def gamekey(code):
     if code == 103 or code == 304 or code == 308:            # up, cross, triangle: turn; square and the rest: drop
         return brot()
     return bdrop()
+
+
+# ---- the slide: the game menu (M0.8.00) ----------------------------------------------------------------------------
+# The PLAY's gamepad slides out: the phone is held sideways, and NinuxOS turns into a menu of its own for the D-pad -
+# categories across, their items down (as the PSP's), in the theme's colours. The slide closed: back to the phone.
+
+def landpage():
+    if LAND == 1 and (PAGE == P_XMB or PAGE == P_SNAKE or PAGE == P_BLOCKS):
+        return 1
+    return 0
+
+
+def landdraw(real):
+    # the page made sideways (854 x 480) in LBUF with the same drawing as everywhere, then turned onto the screen
+    global W, H, FB, LINE, CR
+    pw = W
+    ph = H
+    pl = LINE
+    W = ph
+    H = pw
+    FB = LBUF
+    LINE = ph * 4
+    CR = ph
+    if PAGE == P_XMB:
+        xmb()
+    if PAGE == P_SNAKE:
+        snake()
+    if PAGE == P_BLOCKS:
+        blocks()
+    if TOASTT > 0:
+        tclear()
+        tput(TOASTB)
+        tw = twidth(0) + 40
+        glass(W // 2 - tw // 2, H - 110, tw, 50, 25, 0x2C2C2E, 245, 0)
+        tdraw(0, W // 2, H - 78, 1, 0xFFFFFF, 256, 0)
+    W = pw
+    H = ph
+    LINE = pl
+    FB = real
+    CR = pw
+    ly = 0
+    while ly < pw:
+        src = LBUF + ly * ph * 4
+        e = src + ph * 4
+        if XSIDE == 0:
+            dst = FB + (pw - 1 - ly) * 4                     # the phone's top to the left
+            st = LINE
+        else:
+            dst = FB + (ph - 1) * LINE + ly * 4              # the phone's top to the right
+            st = 0 - LINE
+        while src < e:
+            poke(dst, peek(src))
+            src = src + 4
+            dst = dst + st
+        ly = ly + 1
+    return 0
+
+
+def slideset(o):
+    # the slide (the gamepad) out: the game menu; in: the phone
+    global LAND, SLOPEN
+    SLOPEN = o
+    if CAL < 2:
+        return 0
+    if o == 1 and PAGE != P_XMB and landpage() == 0:
+        if SLEEP == 1:
+            wake()
+        if ROT != 0:
+            edclose()
+        return goto(P_XMB)
+    if o == 0 and LAND == 1:
+        return goto(1)
+    return 0
+
+
+def xmbn(c):
+    return peek8(XMBN + c)
+
+
+def xmbtext(c, i, sub):
+    # the title (sub 0) or the line under it (sub 1) of item i of category c, into TB
+    tclear()
+    if c == 0:
+        if sub == 0:
+            tput(nth("Theme|Wallpaper|Turn the picture over|The phone's senses|", i))
+        elif i == 0:
+            tput(nth(THN, THEME))
+        elif i == 1:
+            if WALL < 0:
+                tput("none - the theme's own colour")
+            else:
+                tput("wallpaper ")
+                tnum(WALL + 1, 0)
+                tput(" of ")
+                tnum(NTH * 2, 0)
+        elif i == 2:
+            tput("if this menu stands on its head")
+        else:
+            tput("the sound, the keys, the slide (turn the phone upright)")
+    if c == 1:
+        if i < 3:
+            if sub == 0:
+                tput(nth(TNAMES, i))
+            else:
+                tput(nth(TBY, i))
+                if TRK == i and peek8(VARS + 12) == 1:
+                    tput(" - playing")
+        elif sub == 0:
+            tput("Stop")
+        else:
+            tput("PyNamp")
+    if c == 2:
+        if sub == 0:
+            tput(nth("Snake|Blocks|PlayStation games|A jumping game|", i))
+        elif i == 0:
+            tput("best ")
+            tnum(SBEST, 0)
+        elif i == 1:
+            tput("best ")
+            tnum(BBEST, 0)
+        elif i == 2:
+            tput("coming: the SD card first, then the emulator")
+        else:
+            tput("coming")
+    if c == 3:
+        if sub == 0:
+            tput("The phone's home screen")
+        else:
+            tput("closing the slide does the same")
+    return 0
+
+
+def xicon(c, x, y, s, col):
+    # a category's tile with a plain sign on it
+    glass(x - s // 2, y - s // 2, s, s, s // 4, col, 256, 0)
+    d = th(0)
+    if c == 0:
+        glass(x - s // 4, y - s // 4, s // 2, s // 2, s // 4, d, 256, 0)          # a ring: the settings
+        glass(x - s // 10, y - s // 10, s // 5, s // 5, s // 10, col, 256, 0)
+    if c == 1:
+        glass(x - s // 4, y + s // 12, s // 4, s // 4, s // 8, d, 256, 0)          # a note: the music
+        glass(x - s // 30, y - s // 4, s // 14 + 1, s // 3 + s // 10, 0, d, 256, 0)
+    if c == 2:
+        glass(x - s // 3, y - s // 7, s * 2 // 3, s * 2 // 7, s // 7, d, 256, 0)  # a pad: the games
+        glass(x - s // 5, y - s // 20, s // 10, s // 10, s // 20, col, 256, 0)
+        glass(x + s // 10, y - s // 20, s // 10, s // 10, s // 20, col, 256, 0)
+    if c == 3:
+        glass(x - s // 7, y - s // 4, s * 2 // 7, s // 2, s // 14, d, 256, 0)     # a phone: the phone
+        glass(x - s // 10, y - s // 5, s // 5, s // 3, s // 20, col, 256, 0)
+    return 0
+
+
+def xmb():
+    c0 = th(0)
+    c1 = lerpc(th(0), th(2), 1, 4)
+    y = 0
+    while y < H:
+        box(0, y, W, 1, scr(lerpc(c0, c1, y, H)))
+        y = y + 1
+    x = 0
+    while x < W:                                              # the wave
+        s = sine((x // 3 + WPH) & 255)
+        glass(x, 330 + s * 34 // 32000, 4, 22, 0, th(3), 34, 0)
+        glass(x, 338 + sine((x // 2 + WPH * 2 + 60) & 255) * 22 // 32000, 4, 10, 0, th(6), 22, 0)
+        x = x + 4
+    tclear()
+    tput("NinuxOS")
+    tdraw(1, 24, 38, 0, th(6), 256, 0)
+    value(1, 0)
+    tput("    ")
+    b = battery()
+    if b >= 0:
+        tnum(b, 0)
+        tput("%")
+    tdraw(0, W - 24, 38, 2, th(6), 256, 0)
+    k = 0
+    while k < 4:
+        cx = 150 + (k - XC) * 150
+        if k == XC:
+            xicon(k, cx, 120, 80, th(2 + k % 4))
+        else:
+            xicon(k, cx, 120, 56, lerpc(th(2 + k % 4), th(0), 2, 5))
+        k = k + 1
+    tclear()
+    tput(nth("Settings|Music|Games|Phone|", XC))
+    tdraw(1, 150, 186, 1, th(6), 256, 0)
+    n = xmbn(XC)
+    sel = peek8(XIS + XC)
+    i = sel
+    while i < n and i < sel + 4:
+        yy = 214 + (i - sel) * 62
+        if i == sel:
+            glass(96, yy - 6, 620, 60, 16, th(1), 170, 0)
+            glass(116, yy + 6, 36, 36, 10, th(2 + XC % 4), 256, 0)
+        else:
+            glass(122, yy + 12, 24, 24, 8, lerpc(th(2 + XC % 4), th(0), 1, 2), 256, 0)
+        xmbtext(XC, i, 0)
+        col = th(7)
+        if i == sel:
+            col = th(6)
+        tdraw(0, 170, yy + 20, 0, col, 256, 0)
+        if i == sel:
+            xmbtext(XC, i, 1)
+            tdraw(2, 170, yy + 42, 0, th(7), 256, 0)
+        i = i + 1
+    tclear()
+    tput("D-pad: move    cross: open    Back: the phone")
+    tdraw(2, W // 2, H - 12, 1, th(7), 256, 0)
+    return 0
+
+
+def xmbgo():
+    # the chosen item done
+    global THEME, WALL, XSIDE, BACKTO
+    i = peek8(XIS + XC)
+    if XC == 0:
+        if i == 0:
+            THEME = (THEME + 1) % NTH
+            prefsave()
+        if i == 1:
+            WALL = WALL + 1
+            if WALL >= NTH * 2:
+                WALL = -1
+            prefsave()
+        if i == 2:
+            XSIDE = 1 - XSIDE
+            prefsave()
+        if i == 3:
+            goto(P_DIAG)
+            BACKTO = P_XMB
+        return 1
+    if XC == 1:
+        if i < 3:
+            track(i)
+            poke8(VARS + 12, 1)
+            tune(i)
+        else:
+            poke8(VARS + 12, 0)
+            stopsound()
+        return 1
+    if XC == 2:
+        if i == 0:
+            return goto(P_SNAKE)
+        if i == 1:
+            return goto(P_BLOCKS)
+        return toast("Not yet - it comes after the SD card")
+    return goto(1)
+
+
+def xmbkey(code):
+    global XC, WPH
+    WPH = WPH + 9
+    i = peek8(XIS + XC)
+    if code == 105 and XC > 0:
+        XC = XC - 1
+    elif code == 106 and XC < 3:
+        XC = XC + 1
+    elif code == 103 and i > 0:
+        poke8(XIS + XC, i - 1)
+    elif code == 108 and i < xmbn(XC) - 1:
+        poke8(XIS + XC, i + 1)
+    elif code == 304 or code == 28 or code == 232 or code == 353:
+        return xmbgo()
+    return 1
+
+
+def xmbfinger(dx, dy):
+    global XC
+    if iabs(dx) > 60 and iabs(dx) > iabs(dy):
+        if dx < 0:
+            return xmbkey(106)
+        return xmbkey(105)
+    if iabs(dy) > 40:
+        if dy < 0:
+            return xmbkey(108)
+        return xmbkey(103)
+    if UY < 196:
+        k = XC + (UX - 75) // 150 - 0
+        if UX < 75:
+            k = XC - 1 - (75 - UX) // 150
+        if k >= 0 and k < 4:
+            XC = k
+        return 1
+    if UY >= 208:
+        sel = peek8(XIS + XC)
+        i = sel + (UY - 208) // 62
+        if i == sel:
+            return xmbgo()
+        if i < xmbn(XC):
+            poke8(XIS + XC, i)
+        return 1
+    return 0
+
+
+# ---- the sound's volume through ALSA's controls (M0.8.00) ----------------------------------------------------------
+
+def mput(t):
+    k = nlen(MIXP)
+    i = 0
+    while peek8(t + i) != 0 and k < 990:
+        poke8(MIXP + k, peek8(t + i))
+        k = k + 1
+        i = i + 1
+    poke8(MIXP + k, 0)
+    return 0
+
+
+def mnum(n):
+    mput(numtext(n, 0))
+    return 0
+
+
+def mixset(fd, id, sess, dev):
+    # one control: what it is (its count of values, its least and most), then set to its most - a stream's or a
+    # device's volume (two values: whose, how loud) gets the session or the device first
+    i = 0
+    while i < 272:
+        poke8(MXI + i, 0)
+        i = i + 1
+    i = 0
+    while i < 64:
+        poke8(MXI + i, peek8(id + i))
+        i = i + 1
+    ri = sys(54, fd, -1055894255, MXI)                       # SNDRV_CTL_IOCTL_ELEM_INFO
+    cnt = peek(MXI + 72)
+    lo = peek(MXI + 80)
+    mx = peek(MXI + 84)
+    if ri < 0 or mx <= 0 or mx > 100000:
+        mx = 100
+    nm = id + 16
+    mput(" | ")
+    mput(nm)
+    mput(" (")
+    mnum(cnt)
+    mput(": ")
+    mnum(lo)
+    mput("..")
+    mnum(mx)
+    mput(")")
+    pair = 0
+    if has(nm, "stream") == 1 or has(nm, "device") == 1 or nlen(nm) == 6:
+        pair = 1                                             # "Volume", "Stream Volume", "Device_Volume"
+    off = 72
+    tries = 0
+    r = -25
+    while tries < 2 and r == -25:
+        i = 0
+        while i < 720:
+            poke8(MXV + i, 0)
+            i = i + 1
+        i = 0
+        while i < 64:
+            poke8(MXV + i, peek8(id + i))
+            i = i + 1
+        if pair == 1 and cnt >= 2:
+            first = sess
+            if has(nm, "device") == 1:
+                first = dev
+            poke(MXV + off, first)
+            poke(MXV + off + 4, mx)
+        else:
+            k = 0
+            while k < cnt and k < 8:
+                poke(MXV + off + k * 4, mx)
+                k = k + 1
+        if tries == 0:
+            r = sys(54, fd, -1027058413, MXV)                # SNDRV_CTL_IOCTL_ELEM_WRITE (a value of 712 bytes)
+        else:
+            r = sys(54, fd, -1027320557, MXV)                # (708: a kernel that packs the union by 4)
+        off = 68
+        tries = tries + 1
+    mput(" set ")
+    mnum(r)
+    return r
+
+
+def mixer(sess, dev):
+    # Android's audio layer for the 7x30 sets each stream's volume and the device's through ALSA's controls
+    # (/dev/snd/controlC0) - never set, a stream may play at volume 0: the owner hears nothing though all starts.
+    # Every control with "volume" in its name (not the voice's, the microphone's or the recording's) is set to its
+    # most, and all the controls' names are written (the senses page shows them)
+    global MXIDS
+    poke8(MIXP, 0)
+    mput("mixer: ")
+    fd = sys(5, "/dev/snd/controlC0", 2, 0)
+    if fd < 0:
+        sys(39, "/dev/snd", 493, 0)
+        fd = mkmisc("/dev/snd/controlC0", "/sys/class/sound/controlC0/dev")
+    if fd < 0:
+        mput("no /dev/snd/controlC0 (")
+        mnum(fd)
+        mput(")")
+        return 0
+    i = 0
+    while i < 72:
+        poke8(MXL + i, 0)
+        i = i + 1
+    r = sys(54, fd, -1069001456, MXL)                        # SNDRV_CTL_IOCTL_ELEM_LIST: first the count
+    if r < 0:
+        mput("the controls could not be counted (")
+        mnum(r)
+        mput(")")
+        sys(6, fd, 0, 0)
+        return 0
+    n = peek(MXL + 12)
+    if n > 200:
+        n = 200
+    if MXIDS == 0:
+        MXIDS = sys6(192, 0, 12800, 3, 34, -1, 0)
+    poke(MXL, 0)
+    poke(MXL + 4, n)
+    poke(MXL + 16, MXIDS)
+    sys(54, fd, -1069001456, MXL)
+    used = peek(MXL + 8)
+    if used > n:
+        used = n
+    mnum(used)
+    mput(" controls")
+    k = 0
+    while k < used:
+        nm = MXIDS + k * 64 + 16
+        if has(nm, "volume") == 1 and has(nm, "voice") == 0 and has(nm, "mic") == 0 and has(nm, "tx") == 0 and has(nm, "rec") == 0:
+            mixset(fd, MXIDS + k * 64, sess, dev)
+        k = k + 1
+    mput(" | all:")
+    k = 0
+    while k < used:
+        mput(" ")
+        mput(MXIDS + k * 64 + 16)
+        k = k + 1
+    sys(6, fd, 0, 0)
+    return 1
 
 
 def themeinit():
@@ -5400,7 +6025,7 @@ def themeinit():
 
 
 def main():
-    global BGT, SH, SNDP, MSHOWN, TOASTT, LPF, ALD, MSG, TICK, IDLE, SHOWT, FB, LINE, ROFF, GOFF, BOFF, M, W, H, SFD, LASTMIN, NIMG, OIMG, OPG, OSL, OFN, TXT, CR, COMP, NOTES
+    global LBUF, MIXP, BGT, SH, SNDP, MSHOWN, TOASTT, LPF, ALD, MSG, TICK, IDLE, SHOWT, FB, LINE, ROFF, GOFF, BOFF, M, W, H, SFD, LASTMIN, NIMG, OIMG, OPG, OSL, OFN, TXT, CR, COMP, NOTES
     TXT = TB
     sys(39, "/proc", 493, 0)
     sys6(21, "proc", "/proc", "proc", 0, 0, 0)
@@ -5452,7 +6077,13 @@ def main():
     poke(AVC + 12, 0x8E8E93)
     SH = sys6(192, 0, 4096, 3, 33, -1, 0)                   # MAP_SHARED | MAP_ANONYMOUS: seen by the sound process too
     SNDP = SH + 256
+    MIXP = SH + 1024
     poke(SH, -1)
+    LBUF = sys6(192, 0, W * H * 4, 3, 34, -1, 0)           # where a sideways page is made
+    poke8(XMBN, 4)
+    poke8(XMBN + 1, 4)
+    poke8(XMBN + 2, 4)
+    poke8(XMBN + 3, 1)
     sinemake()
     themeinit()
     blocksinit()
