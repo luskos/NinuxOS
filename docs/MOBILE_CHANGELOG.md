@@ -7,6 +7,22 @@ Settings - so the owner always knows which build is on the phone. How to get it 
 
 Newest first.
 
+- **M0.9.40** (1 December 2026)
+  - The owner: "I want to test Bluetooth and Wi-Fi".
+  - **The radios, a process of their own.** At the start (only reading): the SDIO cards and their maker (TI 0x0097:
+    the WL1271; Broadcom 0x02d0), the radio switches (rfkill), the network interfaces - the senses page's "Radios"
+    and the radios' log (blue).
+  - **Wi-Fi switched on (Settings - Wi-Fi):** Android's /system (the NAND partition "system" in /proc/mtd, yaffs2)
+    mounted read only; from its modules only the Wi-Fi ones loaded (by name: compat, cfg80211, mac80211, wl12xx /
+    wl1271 / dhd), over a few rounds as they need one another; a helper answers the kernel's firmware requests
+    (/sys/class/firmware - the name from its uevent, the file from /system's firmware folders); wlan0 brought up;
+    a scan (SIOCSIWSCAN / SIOCGIWSCAN) and its results taken apart: each network's name, signal (dBm), channel,
+    locked or open - listed on the Wi-Fi page, searched again every 20 s. Nothing is joined yet.
+  - **Bluetooth switched on:** its power (the rfkill of type bluetooth), its UART (ttyHS0) raw at 115200 with RTS/CTS,
+    and HCI spoken straight to the chip: reset, its version and maker, its own address, the inquiry mode with names
+    (extended results), an inquiry of 10 s, the names asked of those that sent none - listed on the Bluetooth page
+    with their addresses and signals, every minute. Nothing is paired yet. Tried against a fake chip (a pseudo
+    terminal answering HCI as a chip does).
 - **M0.9.30** (1 December 2026)
   - The owner: "the file manager need not show anything of the OS, only the user's stuff".
   - **Files shows the owner's things only**: the card, Notes, Messages, Calendar events, Alarms (each with how many,

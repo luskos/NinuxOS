@@ -427,6 +427,28 @@ FSTK = bytes(256)
 FDEP = 0
 FMODE = 0
 FCUR = 0
+RADB = 0
+RCHILD = 0
+RLOGN = 0
+RCHIP = 0
+RSYS = 0
+WSOCK = -1
+BTFD = -1
+HN = 0
+HDONE = 0
+RDIR = 0
+RNAMES = bytes(3100)
+RP = bytes(256)
+FWN = bytes(1100)
+FWP = bytes(256)
+MODB = 0
+FWB = 0
+SCANB = 0
+IFR = bytes(40)
+IWR = bytes(32)
+RDONE = bytes(16)
+HB = bytes(4096)
+HCMD = bytes(32)
 FTX = bytes(8200)
 FN = 0
 FSCR = 0
@@ -1291,6 +1313,10 @@ def drawpage():
     if PAGE == P_CAL:
         caldots(top)
         evlist(top)
+    if PAGE == 20:
+        radlist(3)
+    if PAGE == 21:
+        radlist(4)
     if PAGE == P_NOTES:
         noteslist(top)
     if PAGE == P_NOTE:
@@ -1823,7 +1849,7 @@ def diag():
     tput("< Settings")
     tdraw(0, 20, 50, 0, 0x0A84FF, 256, 0)
     tclear()
-    tput("The phone's senses - M0.9.30")
+    tput("The phone's senses - M0.9.40")
     y = dline(100, 1, 0xFFFFFF)
     tclear()
     tput("Touch raw ")
@@ -1911,6 +1937,21 @@ def diag():
         n = wrap(TELB + 512 + k, 2, 440, 20, y, 22, 0, 5, 0x64D2FF, 0)
         if n > 5:
             n = 5
+        y = y + n * 22 + 2
+    tclear()
+    tput("Radios: ")
+    if peek8(RADB + 64) != 0:
+        tput(RADB + 64)
+    else:
+        tput("the chip not named yet (Wi-Fi on makes it show)")
+    y = dline(y + 4, 2, 0xE5E5EA)
+    if peek8(RADB + 1024) != 0:
+        k = nlen(RADB + 1024) - 360
+        if k < 0:
+            k = 0
+        n = wrap(RADB + 1024 + k, 2, 440, 20, y, 22, 0, 6, 0x64D2FF, 0)
+        if n > 6:
+            n = 6
         y = y + n * 22 + 2
     cardtext()
     y = dline(y + 4, 2, 0xE5E5EA)
@@ -4218,6 +4259,9 @@ def leave():
     if TCHILD > 0:
         sys(37, TCHILD, 9, 0)                                # the telephony process too (it holds the modem)
         sys6(114, TCHILD, 0, 0, 0, 0, 0)
+    if RCHILD > 0:
+        sys(37, RCHILD, 9, 0)                                # the radios' process (it holds the UART)
+        sys6(114, RCHILD, 0, 0, 0, 0, 0)
     if DCHILD > 0:
         sys(37, DCHILD, 9, 0)
         sys6(114, DCHILD, 0, 0, 0, 0, 0)
@@ -4741,7 +4785,7 @@ def loadpack():
     return receive()
 
 
-# ---- M0.9.30: themes, the gallery, files, Snake, Blocks ----------------------------------------------------------------
+# ---- M0.9.40: themes, the gallery, files, Snake, Blocks ----------------------------------------------------------------
 
 def th(k):
     # the chosen theme's colour k (0 background, 1 card, 2..5 accents, 6 text, 7 dim, 8..11 the combination)
@@ -4984,7 +5028,7 @@ def themetap(x, y):
     return 0
 
 
-# ---- Files: the owner's things only - his notes, messages, events, alarms, and the card (M0.9.30) --------------------
+# ---- Files: the owner's things only - his notes, messages, events, alarms, and the card (M0.9.40) --------------------
 # The system's own files are not shown. The card is read as it is: exFAT, read only (TODO T145, the first part) -
 # its boot sector, its FAT, its directories (file entries, stream entries, names in UTF-16), a file's first bytes.
 
@@ -6058,7 +6102,7 @@ def gamekey(code):
     return bdrop()
 
 
-# ---- the slide: the game menu (M0.9.30) ----------------------------------------------------------------------------
+# ---- the slide: the game menu (M0.9.40) ----------------------------------------------------------------------------
 # The PLAY's gamepad slides out: the phone is held sideways, and NinuxOS turns into a menu of its own for the D-pad -
 # categories across, their items down (as the PSP's), in the theme's colours. The slide closed: back to the phone.
 
@@ -6379,7 +6423,7 @@ def xmbfinger(dx, dy):
     return 0
 
 
-# ---- the sound's volume through ALSA's controls (M0.9.30) ----------------------------------------------------------
+# ---- the sound's volume through ALSA's controls (M0.9.40) ----------------------------------------------------------
 
 def mput(t):
     k = nlen(MIXP)
@@ -6562,7 +6606,7 @@ def mixer(sess, dev):
     sys(6, fd, 0, 0)
     return 1
 
-# ---- the SD card: found, named, read - nothing written (M0.9.30) ----------------------------------------------------
+# ---- the SD card: found, named, read - nothing written (M0.9.40) ----------------------------------------------------
 
 def cpath(suffix):
     # CPATH: /sys/block/<the card> + suffix
@@ -6788,7 +6832,7 @@ def cardtext3(k):
 
 
 
-# ---- the calendar's events (M0.9.30) ---------------------------------------------------------------------------------
+# ---- the calendar's events (M0.9.40) ---------------------------------------------------------------------------------
 # up to 16: each 64 bytes - its day (days since 1 January 1970), its minute of the day, its sound, rung, its name
 
 def evat(i):
@@ -7115,7 +7159,7 @@ def evring(m):
     return 0
 
 
-# ---- the life of the interface (M0.9.30): pages that slide in and settle, the press, the ripple ---------------------
+# ---- the life of the interface (M0.9.40): pages that slide in and settle, the press, the ripple ---------------------
 
 def cpw(d, src, n):
     e = d + n * 4
@@ -7316,7 +7360,7 @@ def hmaxof():
 
 
 
-# ---- telephony (M0.9.30): the modem reached through its AT channel, in a process of its own ------------------------
+# ---- telephony (M0.9.40): the modem reached through its AT channel, in a process of its own ------------------------
 # The MSM7x30's modem (Qualcomm's AMSS on its own processor) talks over shared-memory channels; Sony's Android speaks
 # Qualcomm's RPC to it, but many of these modems also answer the old AT commands on one of the smd channels. A process
 # of its own (an open of a channel can wait seconds) finds the one that answers "AT" with OK, asks the SIM, the
@@ -7831,7 +7875,7 @@ def smstap(x, y):
     return 0
 
 
-# ---- fast copies (M0.9.30): the kernel's own memcpy instead of a word at a time --------------------------------------
+# ---- fast copies (M0.9.40): the kernel's own memcpy instead of a word at a time --------------------------------------
 # A block written to the screen's device (pwrite on /dev/fb0) or to the memory file the page buffers live in (one
 # file in the RAM disk, mapped shared - the "arena") is copied by the kernel, many words a cycle. The PC system's
 # way (its blits are done by the hardware's own copy); here it makes a page's picture one call instead of 410 000
@@ -7903,7 +7947,7 @@ def abuf(k):
     return sys6(192, 0, W * H * 4, 3, 34, -1, 0)
 
 
-# ---- the effects over a saved page (M0.9.30): a ripple or a press is not a whole page drawn again ------------------
+# ---- the effects over a saved page (M0.9.40): a ripple or a press is not a whole page drawn again ------------------
 # After a page is drawn its picture is kept (CLEAN, in the arena - one kernel copy); a ripple's frame or a press puts
 # back only the rectangles the last effect covered, from CLEAN, and draws the new one over.
 
@@ -7981,7 +8025,7 @@ def fxframe():
     return 1
 
 
-# ---- the pictures decoded at the start by a process of their own (M0.9.30) ---------------------------------------
+# ---- the pictures decoded at the start by a process of their own (M0.9.40) ---------------------------------------
 # All of them (about 50 MB) in one shared memory: the program never stops to decode a page the first time it is
 # shown; a picture not yet ready is decoded where it is needed (the same bytes - the two cannot disagree).
 
@@ -8019,6 +8063,822 @@ def imgprep():
         sys(1, 0, 0, 0)
     DCHILD = pid
     return 1
+
+
+# ---- the radios: Wi-Fi and Bluetooth (M0.9.40), a process of their own --------------------------------------------
+# The PLAY's Wi-Fi + Bluetooth chip sits on its SDIO bus (Wi-Fi) and a high-speed UART (Bluetooth). Its drivers and
+# firmware are Android's, on the /system partition (NAND, yaffs2): mounted read only. Wi-Fi switched on in Settings:
+# the Wi-Fi modules loaded (only those - by their names), the firmware the driver asks for given (the kernel asks
+# through /sys/class/firmware; a helper answers), wlan0 brought up, a scan (the kernel's wireless calls), the networks
+# listed. Bluetooth switched on: its power (rfkill), the UART at 115200, HCI spoken straight: reset, the chip's version
+# and address, an inquiry (the devices around, with their names when they send them). Nothing is ever sent but a
+# scan and an inquiry - no joining, no pairing yet.
+# RADB (shared): 0 Wi-Fi wanted, 4 Bluetooth wanted, 8 Wi-Fi's state, 12 Bluetooth's state, 16 networks found,
+#   20 devices found, 64 the chip (text), 128 the networks (16 x 48: name 33, level at 36, channel 40, locked 44),
+#   1024 the log, 3072 Bluetooth's facts (text), 3200 the devices (16 x 48: address 6, rssi at 8, name at 16)
+
+def rlog(t):
+    global RLOGN
+    i = 0
+    while peek8(t + i) != 0 and RLOGN < 1990:
+        c = peek8(t + i)
+        if c == 10 or c == 13:
+            c = 32
+        poke8(RADB + 1024 + RLOGN, c)
+        RLOGN = RLOGN + 1
+        i = i + 1
+    poke8(RADB + 1024 + RLOGN, 0)
+    return 0
+
+
+def rnum(n):
+    rlog(numtext(n, 0))
+    return 0
+
+
+def pcat(d, src):
+    pcopy(d + nlen(d), src)
+    return d
+
+
+def dirnames(path, out, most):
+    # the names in a directory (not . and ..) as "a|b|c|" in out; how many
+    fd = sys(5, path, 16384, 0)
+    poke8(out, 0)
+    if fd < 0:
+        return 0
+    n = sys(217, fd, RDIR, 8000)
+    sys(6, fd, 0, 0)
+    o = 0
+    k = 0
+    j = 0
+    while o < n and k < most:
+        rl = peek8(RDIR + o + 16) | (peek8(RDIR + o + 17) << 8)
+        nm = RDIR + o + 19
+        if peek8(nm) != 46:
+            i = 0
+            while peek8(nm + i) != 0 and j < 3000:
+                poke8(out + j, peek8(nm + i))
+                i = i + 1
+                j = j + 1
+            poke8(out + j, 124)
+            j = j + 1
+            k = k + 1
+        if rl <= 0:
+            o = n
+        o = o + rl
+    poke8(out + j, 0)
+    return k
+
+
+def nthcopy(d, lst, k):
+    # the k-th name of a "a|b|" list into d
+    p = nth(lst, k)
+    i = 0
+    while peek8(p + i) != 124 and peek8(p + i) != 0:
+        poke8(d + i, peek8(p + i))
+        i = i + 1
+    poke8(d + i, 0)
+    return d
+
+
+def readbig(path, buf, most):
+    fd = sys(5, path, 0, 0)
+    if fd < 0:
+        return fd
+    n = 0
+    r = 1
+    while r > 0 and n < most:
+        r = sys(3, fd, buf + n, most - n)
+        if r > 0:
+            n = n + r
+    sys(6, fd, 0, 0)
+    return n
+
+
+def wfile(path, t, n):
+    fd = sys(5, path, 1, 0)
+    if fd < 0:
+        return fd
+    r = sys(4, fd, t, n)
+    sys(6, fd, 0, 0)
+    return r
+
+
+def rinv():
+    # what the kernel has: the SDIO cards (the chip's maker), the radio switches, the network interfaces
+    global RCHIP
+    rlog("sdio:")
+    k = dirnames("/sys/bus/sdio/devices", RNAMES, 8)
+    i = 0
+    while i < k:
+        pcopy(RP, "/sys/bus/sdio/devices/")
+        nthcopy(RP + nlen(RP), RNAMES, i)
+        rlog(" ")
+        rlog(RP + 22)
+        pcat(RP, "/vendor")
+        if readfile(RP) > 0:
+            rlog(" vendor ")
+            poke8(FBUF + 6, 0)
+            rlog(FBUF)
+            if has(FBUF, "0x0097") == 1:
+                pcopy(RADB + 64, "Texas Instruments WL1271 (Wi-Fi, Bluetooth, FM)")
+                RCHIP = 1
+            if has(FBUF, "0x02d0") == 1:
+                pcopy(RADB + 64, "Broadcom (Wi-Fi, Bluetooth)")
+                RCHIP = 2
+        i = i + 1
+    if k == 0:
+        rlog(" none yet")
+    rlog(" | rfkill:")
+    k = dirnames("/sys/class/rfkill", RNAMES, 8)
+    i = 0
+    while i < k:
+        pcopy(RP, "/sys/class/rfkill/")
+        nthcopy(RP + 18, RNAMES, i)
+        pcat(RP, "/type")
+        if readfile(RP) > 0:
+            rlog(" ")
+            poke8(FBUF + nlen(FBUF) - 1, 0)
+            rlog(FBUF)
+        i = i + 1
+    rlog(" | net:")
+    k = dirnames("/sys/class/net", RNAMES, 8)
+    i = 0
+    while i < k:
+        rlog(" ")
+        rlog(nthcopy(RP, RNAMES, i))
+        i = i + 1
+    return 0
+
+
+def rsystem():
+    # Android's /system (its drivers, its firmware) mounted read only: the NAND partition named "system" in /proc/mtd
+    global RSYS
+    if RSYS != 0:
+        return RSYS
+    RSYS = -1
+    n = readfile("/proc/mtd")
+    if n <= 0:
+        rlog(" | no /proc/mtd")
+        return RSYS
+    i = 0
+    num = -1
+    while i < n and num < 0:
+        if peek8(FBUF + i) == 34 and peek8(FBUF + i + 1) == 115 and peek8(FBUF + i + 2) == 121 and peek8(FBUF + i + 7) == 34:
+            j = i
+            while j > 0 and peek8(FBUF + j) != 10:
+                j = j - 1
+            if peek8(FBUF + j) == 10:
+                j = j + 1
+            num = numat(FBUF + j + 3)                        # "mtdN: ..."
+        i = i + 1
+    if num < 0:
+        rlog(" | no system partition in /proc/mtd")
+        return RSYS
+    sys(39, "/dev/block", 493, 0)
+    pcopy(RP, "/dev/block/mtdblock")
+    pcat(RP, numtext(num, 0))
+    sys(14, RP, 24960, 31 * 256 + num)
+    sys(39, "/system", 493, 0)
+    r = sys6(21, RP, "/system", "yaffs2", 1, 0, 0)            # MS_RDONLY
+    rlog(" | /system (mtd")
+    rnum(num)
+    rlog(") mounted: ")
+    rnum(r)
+    if r == 0 or r == -16:
+        RSYS = 1
+    return RSYS
+
+
+def wanted(nm):
+    # a module of Wi-Fi (by its name): the 802.11 stack, the chip's driver
+    if has(nm, "cfg80211") == 1 or has(nm, "mac80211") == 1 or has(nm, "compat") == 1 or has(nm, "wl12") == 1:
+        return 1
+    if has(nm, "wl1271") == 1 or has(nm, "dhd") == 1 or has(nm, "bcm4329") == 1 or has(nm, "tiwlan") == 1:
+        return 1
+    return 0
+
+
+def rmods():
+    # the Wi-Fi modules loaded - over a few rounds, as one needs the other's symbols (17: already in)
+    k = dirnames("/system/lib/modules", RNAMES, 40)
+    rlog(" | modules: ")
+    rnum(k)
+    if k == 0:
+        return 0
+    global MODB
+    if MODB == 0:
+        MODB = sys6(192, 0, 4194304, 3, 34, -1, 0)
+    poke(RDONE, 0)
+    poke(RDONE + 4, 0)
+    rd = 0
+    while rd < 4:
+        i = 0
+        while i < k:
+            nthcopy(RP + 128, RNAMES, i)
+            if wanted(RP + 128) == 1 and (peek(RDONE + (i // 32) * 4) & (1 << (i % 32))) == 0:
+                pcopy(RP, "/system/lib/modules/")
+                pcat(RP, RP + 128)
+                n = readbig(RP, MODB, 4194304)
+                r = -2
+                if n > 0:
+                    r = sys(128, MODB, n, "")              # init_module
+                if r == 0 or r == -17:
+                    poke(RDONE + (i // 32) * 4, peek(RDONE + (i // 32) * 4) | (1 << (i % 32)))
+                if rd == 3 or r == 0:
+                    rlog(" ")
+                    rlog(RP + 128)
+                    rlog("=")
+                    rnum(r)
+            i = i + 1
+        rd = rd + 1
+    return 1
+
+
+def findw(p, w):
+    # where the word w (small letters) is in the text at p, or -1
+    i = 0
+    while peek8(p + i) != 0:
+        k = 0
+        ok = 1
+        while ok == 1 and peek8(w + k) != 0:
+            c = peek8(p + i + k)
+            if c >= 65 and c <= 90:
+                c = c + 32
+            if c != peek8(w + k):
+                ok = 0
+            k = k + 1
+        if ok == 1:
+            return i
+        i = i + 1
+    return -1
+
+
+def fwhelper():
+    # a process of its own for two minutes: the kernel's firmware requests answered from /system's firmware folders
+    global FWB
+    if FWB == 0:
+        FWB = sys6(192, 0, 2097152, 3, 34, -1, 0)
+    t = 0
+    while t < 600:
+        k = dirnames("/sys/class/firmware", FWN, 8)
+        i = 0
+        while i < k:
+            nthcopy(FWP, FWN, i)
+            if has(FWP, "timeout") == 0:
+                pcopy(RP, "/sys/class/firmware/")
+                pcat(RP, FWP)
+                pcopy(RP + 128, RP)
+                pcat(RP, "/uevent")
+                n = readfile(RP)
+                q = findw(FBUF, "firmware=")
+                j = 0
+                if q < 0:
+                    q = n
+                else:
+                    q = q + 9
+                while q < n and peek8(FBUF + q) != 10 and j < 90:
+                    poke8(FWP + 100 + j, peek8(FBUF + q))
+                    j = j + 1
+                    q = q + 1
+                poke8(FWP + 100 + j, 0)
+                sz = -1
+                d = 0
+                while d < 4 and sz < 0:
+                    pcopy(RP, nth("/system/etc/firmware/|/system/etc/firmware/ti-connectivity/|/system/vendor/firmware/|/system/etc/|", d))
+                    k2 = 0
+                    while peek8(RP + k2) != 124:
+                        k2 = k2 + 1
+                    poke8(RP + k2, 0)
+                    pcat(RP, FWP + 100)
+                    sz = readbig(RP, FWB, 2097152)
+                    d = d + 1
+                pcopy(RP, RP + 128)
+                pcat(RP, "/loading")
+                if sz > 0:
+                    wfile(RP, "1", 1)
+                    pcopy(RP, RP + 128)
+                    pcat(RP, "/data")
+                    wfile(RP, FWB, sz)
+                    pcopy(RP, RP + 128)
+                    pcat(RP, "/loading")
+                    wfile(RP, "0", 1)
+                    rlog(" | firmware ")
+                    rlog(FWP + 100)
+                    rlog(" given (")
+                    rnum(sz)
+                    rlog(" bytes)")
+                else:
+                    wfile(RP, "-1", 2)
+                    rlog(" | firmware ")
+                    rlog(FWP + 100)
+                    rlog(" not found")
+            i = i + 1
+        tsleep(200)
+        t = t + 1
+    return 0
+
+
+def wlanup():
+    # wlan0 up (its firmware is given meanwhile by the helper)
+    global WSOCK
+    t = 0
+    while t < 75 and readfile("/sys/class/net/wlan0/address") <= 0:
+        tsleep(200)
+        t = t + 1
+    if readfile("/sys/class/net/wlan0/address") <= 0:
+        rlog(" | no wlan0 appeared")
+        return 0
+    poke8(FBUF + 17, 0)
+    rlog(" | wlan0 ")
+    rlog(FBUF)
+    if WSOCK < 0:
+        WSOCK = sys(281, 2, 2, 0)                             # socket(AF_INET, SOCK_DGRAM)
+    k = 0
+    while k < 40:
+        poke8(IFR + k, 0)
+        k = k + 1
+    pcopy(IFR, "wlan0")
+    sys(54, WSOCK, 35091, IFR)                               # SIOCGIFFLAGS
+    poke(IFR + 16, peek(IFR + 16) | 1)                       # IFF_UP
+    r = sys(54, WSOCK, 35092, IFR)                           # SIOCSIFFLAGS
+    rlog(" up: ")
+    rnum(r)
+    if r < 0:
+        return 0
+    return 1
+
+
+def wscan():
+    # a scan (SIOCSIWSCAN), its results read when ready (SIOCGIWSCAN) and taken apart: the access point, its name,
+    # its signal, its channel, whether it is locked
+    global SCANB
+    if SCANB == 0:
+        SCANB = sys6(192, 0, 65536, 3, 34, -1, 0)
+    k = 0
+    while k < 32:
+        poke8(IWR + k, 0)
+        k = k + 1
+    pcopy(IWR, "wlan0")
+    r = sys(54, WSOCK, 35608, IWR)                           # SIOCSIWSCAN
+    if r < 0:
+        rlog(" | scan: ")
+        rnum(r)
+        return 0
+    t = 0
+    n = -11
+    while t < 40 and n == -11:
+        tsleep(250)
+        poke(IWR + 16, SCANB)
+        poke(IWR + 20, 32767)                                # length (and flags 0)
+        n = sys(54, WSOCK, 35609, IWR)                       # SIOCGIWSCAN
+        t = t + 1
+    if n < 0:
+        rlog(" | results: ")
+        rnum(n)
+        return 0
+    ln = peek(IWR + 20) & 65535
+    nn = -1
+    p = 0
+    while p + 4 <= ln:
+        el = peek8(SCANB + p) | (peek8(SCANB + p + 1) << 8)
+        cmd = peek8(SCANB + p + 2) | (peek8(SCANB + p + 3) << 8)
+        if el < 4:
+            p = ln
+        else:
+            if cmd == 35605 and nn < 15:                     # SIOCGIWAP: a new network
+                nn = nn + 1
+                e = RADB + 128 + nn * 48
+                k = 0
+                while k < 48:
+                    poke8(e + k, 0)
+                    k = k + 1
+            if nn >= 0:
+                e = RADB + 128 + nn * 48
+                if cmd == 35611:                             # SIOCGIWESSID: length, flags, the name
+                    sl = peek8(SCANB + p + 4) | (peek8(SCANB + p + 5) << 8)
+                    if sl > 32:
+                        sl = 32
+                    k = 0
+                    while k < sl:
+                        c = peek8(SCANB + p + 8 + k)
+                        if c < 32 or c > 126:
+                            c = 127
+                        poke8(e + k, c)
+                        k = k + 1
+                    poke8(e + sl, 0)
+                if cmd == 35841:                             # IWEVQUAL: quality, level (dBm), noise
+                    lv = peek8(SCANB + p + 5)
+                    if lv > 127:
+                        lv = lv - 256
+                    poke(e + 36, lv)
+                if cmd == 35589:                             # SIOCGIWFREQ: a channel, or a frequency
+                    m = peek(SCANB + p + 4)
+                    ex = peek8(SCANB + p + 8)
+                    mhz = 0
+                    if ex == 0 and m < 200:
+                        poke(e + 40, m)
+                    if ex == 6:
+                        mhz = m
+                    if ex == 1:
+                        mhz = m // 100000
+                    if mhz >= 2412 and mhz <= 2472:
+                        poke(e + 40, (mhz - 2407) // 5)
+                    if mhz == 2484:
+                        poke(e + 40, 14)
+                if cmd == 35627:                             # SIOCGIWENCODE: locked or open
+                    fl = peek8(SCANB + p + 6) | (peek8(SCANB + p + 7) << 8)
+                    if (fl & 32768) == 0:
+                        poke(e + 44, 1)
+            p = p + el
+    poke(RADB + 16, nn + 1)
+    rlog(" | scan: ")
+    rnum(nn + 1)
+    rlog(" networks")
+    return 1
+
+
+def hsend(b, n):
+    return sys(4, BTFD, b, n)
+
+
+def hpump(ms, waitop):
+    # Bluetooth's answers read and taken apart, for ms (or until the command waitop completes)
+    global HN, HDONE
+    t0 = msnow()
+    HDONE = 0
+    while msnow() - t0 < ms and HDONE == 0:
+        r = sys(3, BTFD, HB + HN, 4000 - HN)
+        if r > 0:
+            HN = HN + r
+        else:
+            tsleep(20)
+        go = 1
+        while go == 1:
+            go = 0
+            if HN > 0 and peek8(HB) != 4:
+                hshift(1)
+                go = 1
+            elif HN >= 3 and HN >= 3 + peek8(HB + 2):
+                hevent(peek8(HB + 1), HB + 3, peek8(HB + 2), waitop)
+                hshift(3 + peek8(HB + 2))
+                go = 1
+    return HDONE
+
+
+def hshift(n):
+    global HN
+    i = 0
+    while i + n < HN:
+        poke8(HB + i, peek8(HB + i + n))
+        i = i + 1
+    HN = HN - n
+    return 0
+
+
+def hdev(a, rssi, name, nl):
+    # a device heard: kept (once), its signal, its name when it sent one
+    n = peek(RADB + 20)
+    i = 0
+    while i < n:
+        e = RADB + 3200 + i * 48
+        if peek8(e) == peek8(a) and peek8(e + 1) == peek8(a + 1) and peek8(e + 5) == peek8(a + 5) and peek8(e + 2) == peek8(a + 2):
+            if nl > 0:
+                hname(e, name, nl)
+            if rssi != 0:
+                poke(e + 8, rssi)
+            return i
+        i = i + 1
+    if n >= 16:
+        return -1
+    e = RADB + 3200 + n * 48
+    k = 0
+    while k < 48:
+        poke8(e + k, 0)
+        k = k + 1
+    k = 0
+    while k < 6:
+        poke8(e + k, peek8(a + k))
+        k = k + 1
+    poke(e + 8, rssi)
+    if nl > 0:
+        hname(e, name, nl)
+    poke(RADB + 20, n + 1)
+    return n
+
+
+def hname(e, name, nl):
+    if nl > 30:
+        nl = 30
+    k = 0
+    while k < nl and peek8(name + k) != 0:
+        c = peek8(name + k)
+        if c < 32 or c > 126:
+            c = 127
+        poke8(e + 16 + k, c)
+        k = k + 1
+    poke8(e + 16 + k, 0)
+    return 0
+
+
+def hevent(code, p, n, waitop):
+    global HDONE
+    if code == 14:                                           # Command Complete
+        op = peek8(p + 1) | (peek8(p + 2) << 8)
+        if op == 4097 and peek8(p + 3) == 0:                 # Read Local Version
+            pcopy(RADB + 3072, "HCI ")
+            pcat(RADB + 3072, numtext(peek8(p + 4), 0))
+            pcat(RADB + 3072, ", maker ")
+            mk = peek8(p + 8) | (peek8(p + 9) << 8)
+            if mk == 13:
+                pcat(RADB + 3072, "Texas Instruments")
+            elif mk == 15:
+                pcat(RADB + 3072, "Broadcom")
+            else:
+                pcat(RADB + 3072, numtext(mk, 0))
+        if op == 4105 and peek8(p + 3) == 0:                 # Read BD_ADDR: the chip's own address
+            pcat(RADB + 3072, ", address ")
+            k = 5
+            while k >= 0:
+                tclear()
+                hex2(peek8(p + 4 + k))
+                pcat(RADB + 3072, TB)
+                if k > 0:
+                    pcat(RADB + 3072, ":")
+                k = k - 1
+        if op == waitop:
+            HDONE = 1
+    if code == 15:                                           # Command Status
+        if (peek8(p + 2) | (peek8(p + 3) << 8)) == waitop:
+            if waitop != 1025 and waitop != 1049:
+                HDONE = 1                                    # (an inquiry, a name: their answer comes later)
+            if peek8(p) != 0:
+                HDONE = 3
+                rlog(" | refused ")
+                rnum(peek8(p))
+    if code == 1:                                            # Inquiry Complete
+        if waitop == 1025:
+            HDONE = 2
+    if code == 2 or code == 34:                              # Inquiry Result (with RSSI)
+        m = peek8(p)
+        i = 0
+        while i < m:
+            rs = 0
+            if code == 34:
+                rs = peek8(p + 1 + m * 13 + i)
+                if rs > 127:
+                    rs = rs - 256
+            hdev(p + 1 + i * 6, rs, 0, 0)
+            i = i + 1
+    if code == 47:                                           # Extended Inquiry Result: the name may be in it
+        rs = peek8(p + 14)
+        if rs > 127:
+            rs = rs - 256
+        q = p + 15
+        e = p + 15 + 240
+        nm = 0
+        nl = 0
+        while q < e and peek8(q) != 0:
+            if peek8(q + 1) == 9 or peek8(q + 1) == 8:
+                nm = q + 2
+                nl = peek8(q) - 1
+            q = q + peek8(q) + 1
+        hdev(p + 1, rs, nm, nl)
+    if code == 7 and peek8(p) == 0:                          # Remote Name Request Complete
+        hdev(p + 1, 0, p + 7, 248)
+        if waitop == 1049:
+            HDONE = 1
+    return 0
+
+
+def bton():
+    # Bluetooth's power (its rfkill), the UART raw at 115200 with flow control, then HCI: reset, version, address,
+    # the inquiry mode with names, an inquiry of 10 s, the names of those that sent none
+    global BTFD, HN
+    k = dirnames("/sys/class/rfkill", RNAMES, 8)
+    i = 0
+    while i < k:
+        pcopy(RP, "/sys/class/rfkill/")
+        nthcopy(RP + 18, RNAMES, i)
+        pcopy(RP + 128, RP)
+        pcat(RP, "/type")
+        if readfile(RP) > 0 and has(FBUF, "bluetooth") == 1:
+            pcopy(RP, RP + 128)
+            pcat(RP, "/state")
+            rlog(" | bt power: ")
+            rnum(wfile(RP, "1", 1))
+        i = i + 1
+    tsleep(300)
+    if BTFD < 0:
+        BTFD = topen("ttyHS0")
+    if BTFD < 0:
+        rlog(" | no ttyHS0 (")
+        rnum(BTFD)
+        rlog(")")
+        poke(RADB + 12, 9)
+        return 0
+    if sys(54, BTFD, 21505, TIOB) >= 0:                      # TCGETS: 115200, 8 bits, read on, no modem lines,
+        poke(TIOB + 8, 4098 | 48 | 128 | 2048 | (1 << 31))   # RTS/CTS flow (B115200 CS8 CREAD CLOCAL CRTSCTS)
+        sys(54, BTFD, 21506, TIOB)
+    HN = 0
+    pcopy(HCMD, "\x01\x03\x0c\x00")                          # HCI_Reset
+    hsend(HCMD, 4)
+    if hpump(2000, 3075) == 0:
+        rlog(" | bt: no answer to reset")
+        poke(RADB + 12, 9)
+        return 0
+    pcopy(HCMD, "\x01\x01\x10\x00")                          # Read Local Version Information
+    hsend(HCMD, 4)
+    hpump(1000, 4097)
+    pcopy(HCMD, "\x01\x09\x10\x00")                          # Read BD_ADDR
+    hsend(HCMD, 4)
+    hpump(1000, 4105)
+    rlog(" | bt: ")
+    rlog(RADB + 3072)
+    poke(RADB + 12, 2)
+    return 1
+
+
+def btscan():
+    # an inquiry (10 s, all devices that let themselves be found), then the names not heard in it
+    poke8(HCMD, 1)
+    poke8(HCMD + 1, 69)
+    poke8(HCMD + 2, 12)
+    poke8(HCMD + 3, 1)
+    poke8(HCMD + 4, 2)                                       # Write Inquiry Mode: extended (names in the answer)
+    hsend(HCMD, 5)
+    hpump(1000, 3141)
+    poke8(HCMD, 1)
+    poke8(HCMD + 1, 1)
+    poke8(HCMD + 2, 4)
+    poke8(HCMD + 3, 5)
+    poke8(HCMD + 4, 51)                                      # the general inquiry code 0x9E8B33
+    poke8(HCMD + 5, 139)
+    poke8(HCMD + 6, 158)
+    poke8(HCMD + 7, 8)
+    poke8(HCMD + 8, 0)
+    hsend(HCMD, 9)                                           # Inquiry: the general code, 8 x 1.28 s
+    hpump(15000, 1025)
+    i = 0
+    while i < peek(RADB + 20) and i < 6:
+        e = RADB + 3200 + i * 48
+        if peek8(e + 16) == 0:
+            poke8(HCMD, 1)
+            poke8(HCMD + 1, 25)
+            poke8(HCMD + 2, 4)
+            poke8(HCMD + 3, 10)
+            k = 0
+            while k < 6:
+                poke8(HCMD + 4 + k, peek8(e + k))
+                k = k + 1
+            poke8(HCMD + 10, 1)
+            poke8(HCMD + 11, 0)
+            poke8(HCMD + 12, 0)
+            poke8(HCMD + 13, 0)
+            hsend(HCMD, 14)                                  # Remote Name Request
+            hpump(6000, 1049)
+        i = i + 1
+    rlog(" | bt devices: ")
+    rnum(peek(RADB + 20))
+    poke(RADB + 12, 3)
+    return 1
+
+
+def radchild():
+    # the radios' process: the inventory now; each radio when it is switched on
+    global RLOGN
+    rinv()
+    wup = 0
+    bup = 0
+    t = 0
+    while 1:
+        if peek(RADB) == 1 and wup == 0:
+            wup = 1
+            poke(RADB + 8, 1)
+            rsystem()
+            pid = sys(2, 0, 0, 0)
+            if pid == 0:
+                fwhelper()
+                sys(1, 0, 0, 0)
+            rmods()
+            if wlanup() == 1:
+                poke(RADB + 8, 2)
+                wscan()
+                poke(RADB + 8, 3)
+            else:
+                poke(RADB + 8, 9)
+        if peek(RADB) == 1 and wup == 1 and peek(RADB + 8) == 3 and t % 100 == 0:
+            wscan()                                          # every 20 s, while Wi-Fi is on
+        if peek(RADB + 4) == 1 and bup == 0:
+            bup = 1
+            poke(RADB + 12, 1)
+            rsystem()
+            if bton() == 1:
+                btscan()
+        if peek(RADB + 4) == 1 and bup == 1 and peek(RADB + 12) == 3 and t % 300 == 0 and t > 0:
+            btscan()                                         # every minute, while Bluetooth is on
+        if peek(RADB) == 0 and wup == 1:
+            wup = 0
+            if WSOCK >= 0:
+                pcopy(IFR, "wlan0")
+                sys(54, WSOCK, 35091, IFR)
+                poke(IFR + 16, peek(IFR + 16) & (-2))
+                sys(54, WSOCK, 35092, IFR)                   # wlan0 down
+            poke(RADB + 8, 0)
+        if peek(RADB + 4) == 0 and bup == 1:
+            bup = 0
+            poke(RADB + 12, 0)
+        if RLOGN > 1900:
+            RLOGN = 0
+        tsleep(200)
+        t = t + 1
+    return 0
+
+
+def radstart():
+    global RCHILD
+    pid = sys(2, 0, 0, 0)
+    if pid == 0:
+        radchild()
+        sys(1, 0, 0, 0)
+    RCHILD = pid
+    return 0
+
+
+def radlist(tag):
+    # Settings - Wi-Fi / Bluetooth: the radio's state, what it found
+    k = anchor(tag)
+    if k < 0:
+        return 0
+    x = slot(k, 2)
+    y = slot(k, 3)
+    if pagedata(1) > 0 and y >= pagedata(1):
+        y = y - SCROLL
+    tclear()
+    if tag == 3:
+        st = peek(RADB + 8)
+        n = peek(RADB + 16)
+    else:
+        st = peek(RADB + 12)
+        n = peek(RADB + 20)
+    if st == 0:
+        tput("Off - switch it on to search")
+    if st == 1:
+        tput("Starting the chip ...")
+    if st == 2:
+        tput("Searching ...")
+    if st == 3:
+        tnum(n, 0)
+        if tag == 3:
+            tput(" networks found (it searches again every 20 s)")
+        else:
+            tput(" devices found (again every minute)")
+    if st == 9:
+        tput("It did not start - the senses page tells why")
+    tdraw(2, x + 8, y + 22, 0, 0x8E8E93, 256, 0)
+    i = 0
+    while i < n and i < 7:
+        ry = y + 40 + i * 70
+        glass(x, ry, 430, 62, 14, 0x1C1C1E, 256, 0)
+        tclear()
+        if tag == 3:
+            e = RADB + 128 + i * 48
+            if peek8(e) == 0:
+                tput("(a hidden network)")
+            else:
+                tput(e)
+            tdraw(0, x + 20, ry + 28, 0, 0xFFFFFF, 256, 0)
+            tclear()
+            tput("signal ")
+            tnum(peek(e + 36), 0)
+            tput(" dBm - channel ")
+            tnum(peek(e + 40), 0)
+            if peek(e + 44) == 1:
+                tput(" - locked")
+            else:
+                tput(" - open")
+        else:
+            e = RADB + 3200 + i * 48
+            if peek8(e + 16) == 0:
+                tput("(no name)")
+            else:
+                tput(e + 16)
+            tdraw(0, x + 20, ry + 28, 0, 0xFFFFFF, 256, 0)
+            tclear()
+            k = 5
+            while k >= 0:
+                hex2(peek8(e + k))
+                if k > 0:
+                    tput(":")
+                k = k - 1
+            if peek(e + 8) != 0:
+                tput("  ")
+                tnum(peek(e + 8), 0)
+                tput(" dBm")
+        tdraw(2, x + 20, ry + 50, 0, 0x8E8E93, 256, 0)
+        i = i + 1
+    return 0
 
 
 
@@ -8174,7 +9034,7 @@ def themeinit():
 
 
 def main():
-    global XDIR, ENTS, CLEAN, XBG, WPB, TELB, ANT, OLDB, NEWB, EVD, RIPT, SCROLL, WPF, WVEL, WPH, LBUF, MIXP, BGT, SH, SNDP, MSHOWN, TOASTT, LPF, ALD, MSG, TICK, IDLE, SHOWT, FB, LINE, ROFF, GOFF, BOFF, M, W, H, SFD, LASTMIN, NIMG, OIMG, OPG, OSL, OFN, TXT, CR, COMP, NOTES
+    global RADB, RDIR, XDIR, ENTS, CLEAN, XBG, WPB, TELB, ANT, OLDB, NEWB, EVD, RIPT, SCROLL, WPF, WVEL, WPH, LBUF, MIXP, BGT, SH, SNDP, MSHOWN, TOASTT, LPF, ALD, MSG, TICK, IDLE, SHOWT, FB, LINE, ROFF, GOFF, BOFF, M, W, H, SFD, LASTMIN, NIMG, OIMG, OPG, OSL, OFN, TXT, CR, COMP, NOTES
     TXT = TB
     sys(39, "/proc", 493, 0)
     sys6(21, "proc", "/proc", "proc", 0, 0, 0)
@@ -8240,6 +9100,8 @@ def main():
     XDIR = sys6(192, 0, 1048576 + 4096, 3, 34, -1, 0)       # a card directory's clusters
     ENTS = sys6(192, 0, 400 * 128, 3, 34, -1, 0)            # its entries
     TELB = sys6(192, 0, 8192, 3, 33, -1, 0)                  # shared with the telephony process
+    RADB = sys6(192, 0, 8192, 3, 33, -1, 0)                  # shared with the radios' process
+    RDIR = sys6(192, 0, 8192, 3, 34, -1, 0)
     evload()
     poke(EASEB, 120)                                         # a slide's six frames: quick, past the end, settled
     poke(EASEB + 4, 196)
@@ -8271,6 +9133,7 @@ def main():
     inputs()
     cardfind()
     telstart()
+    radstart()
     draw()
     poke(TS, 0)
     poke(TS + 4, 30000000)
@@ -8341,6 +9204,11 @@ def main():
             hit = 1
         if TICK % 30 == 0 and telpoll() == 1:
             hit = 1
+        if TICK % 10 == 0:
+            poke(RADB, peek8(VARS + 1))                      # Wi-Fi and Bluetooth as Settings has them
+            poke(RADB + 4, peek8(VARS + 2))
+            if (PAGE == 20 or PAGE == 21) and TICK % 30 == 0:
+                hit = 1
         if (PAGE == P_SMSNEW or PAGE == P_DIAG) and TICK % 30 == 0:
             hit = 1
         if PAGE == 0 and TICK % 3 == 0 and tilttick() == 1:

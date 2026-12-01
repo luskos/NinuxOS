@@ -630,14 +630,16 @@ def settings_live(pg, pack, full):
 
 def radio_html(icon, name, tid, what):
     return (back() + '<div class="set-group">' + row(icon, '#0a84ff', name, tog(tid)) + '</div>'
-            '<div class="set-section-title">Networks</div><div class="card-row"><div class="card-row-icon" '
-            'style="background:#636366;">🔎</div><div class="card-row-body"><strong>Not searching yet</strong>'
-            '<span>%s</span></div></div>' % what)
+            '<div class="set-section-title">%s</div><div id="rlist" style="height:560px;"></div>'
+            % ('Networks' if name == 'Wi-Fi' else 'Devices'))
 
 
 def sub_live(var, tid):
     def live(pg, pack, full):
         out = toggles(pg, pack, full, [('#' + tid, var)])
+        rl = pg.evaluate("nx.q('#rlist') ? nx.rect(nx.q('#rlist')) : null")
+        if rl:                                               # the radio's own list: drawn by the program
+            out.append({'kind': 7, 'r': rl, 'tag': 3 if var == VAR['wifi'] else 4})
         return out + pg.evaluate("() => [nx.hit(nx.qa('.app-view-back')[1], %d, %d)]" % (A_GOTO, P_APP['Settings']))
     return live
 
