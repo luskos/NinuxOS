@@ -7,6 +7,18 @@ Settings - so the owner always knows which build is on the phone. How to get it 
 
 Newest first.
 
+- **M0.3.02** (1 December 2026)
+  - The owner: "almost nothing runs 100% ... the keyboard doesn't arise because the phone doesn't recognise rotation".
+    The image makes only /dev/input/event0..7 and the PLAY has more input devices (touchscreen, keypad, the two game
+    touchpads, accelerometer, compass, proximity ...): the accelerometer was likely never opened, and the compass's
+    X/Y/Z or the touchpads' fingers could pass for the tilt or the touch. Now every device the kernel has is found
+    (/sys/class/input), its node made when missing, and given its ROLE by its NAME: touchscreen, accelerometer,
+    touchpad, other sensor - each read only for its role.
+  - **Settings - General: the phone's senses**, live: the touch (raw, on the screen, fingers, protocol), the
+    calibration, the tilt (X Y Z, upright / sideways), every input device with its role, its events and its name. A
+    photograph of it tells what to mend.
+  - **Power**: the screen dark / awake; **a double tap on the dark screen wakes it**; Home, Back, Start wake it too;
+    90 s untouched: dark by itself. Awake, it is the lock screen.
 - **M0.3.01** (1 December 2026)
   - The owner on the phone: "it opens different stuff when I click somewhere, not what is intended; whatever I touch
     sometimes I get into Notifications". The cause was ours: the phone sends "touched" BEFORE "where", and the press

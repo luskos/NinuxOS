@@ -99,7 +99,7 @@ re-enter fastboot (Search + cable) to boot NinuxOS again.
 python tools/fastboot.py boot build/carry/ninux_play.img
 ```
 
-## NinuxOS Mobile (M0.3.01) - the owner's mockup as the phone's face
+## NinuxOS Mobile (M0.3.02) - the owner's mockup as the phone's face
 
 Three files make it: `build/carry/loader.img` (Sony's kernel + the constructor), `build/carry/phone.elf` (the program,
 57 KB - pyton/examples/carry/phone.py) and `build/carry/mobile.res` (its look, 2.2 MB - the mockup's screens, Inter,

@@ -18,7 +18,7 @@ VI = bytes(160)
 FI = bytes(80)
 EV = bytes(16)
 FDS = bytes(40)
-PATH = bytes(32)
+PATH = bytes(64)
 LNK = bytes(64)
 FBUF = bytes(1024)
 CALB = bytes(16)
@@ -81,6 +81,20 @@ CNEW = 1
 CFIRST = 0
 CLEN = 30
 CTODAY = 0
+FCL = bytes(16)
+FEV = bytes(16)
+EVC = bytes(64)
+DEVN = bytes(512)
+TOUCHDEV = 0
+ACCDEV = 0
+P_DIAG = 24
+SLEEP = 0
+IDLE = 0
+TICK = 0
+LASTUP = -100
+NFL = 0
+LUX = 0
+LUY = 0
 BTN = 0
 PEND = 0
 POSF = 0
@@ -656,8 +670,16 @@ def draw():
     global FB, LINE, CASTSL
     real = M + peek(VI + 20) * LINE + peek(VI + 16) * 4
     FB = real
+    if SLEEP == 1:
+        box(0, 0, W, H, 0)
+        sys(54, SFD, 17926, VI)
+        return 0
     if CAL < 2:
         calscreen()
+        sys(54, SFD, 17926, VI)
+        return 0
+    if PAGE == P_DIAG:
+        diag()
         sys(54, SFD, 17926, VI)
         return 0
     if ROT != 0:
@@ -724,6 +746,101 @@ def draw():
         FB = real
         zoomblit()
     sys(54, SFD, 17926, VI)
+    return 0
+
+
+def dline(y, f, col):
+    tdraw(f, 20, y, 0, col, 256, 0)
+    return y + 26
+
+
+def diag():
+    # Settings - General: what the phone's senses tell, live - photographed, it shows what to mend
+    global TXT
+    TXT = TB
+    box(0, 0, W, H, 0)
+    tclear()
+    tput("< Settings")
+    tdraw(0, 20, 50, 0, 0x0A84FF, 256, 0)
+    tclear()
+    tput("The phone's senses - M0.3.02")
+    y = dline(100, 1, 0xFFFFFF)
+    tclear()
+    tput("Touch raw ")
+    tnum(PRX, 0)
+    tput(" ")
+    tnum(PRY, 0)
+    tput("  -> screen ")
+    tnum(scx(PRX), 0)
+    tput(" ")
+    tnum(scy(PRY), 0)
+    y = dline(y + 8, 2, 0xE5E5EA)
+    tclear()
+    tput("fingers ")
+    tnum(NFL, 0)
+    tput("  protocol ")
+    if MTB == 1:
+        tput("B")
+    else:
+        tput("A")
+    tput("  touch device ")
+    tnum(TOUCHDEV, 0)
+    y = dline(y, 2, 0xE5E5EA)
+    tclear()
+    tput("Calibration L ")
+    tnum(CLX, 0)
+    tput(" R ")
+    tnum(CRX, 0)
+    tput(" T ")
+    tnum(CTY, 0)
+    tput(" B ")
+    tnum(CBY, 0)
+    y = dline(y, 2, 0xE5E5EA)
+    tclear()
+    if ACC == 0:
+        tput("Tilt: no accelerometer heard from")
+    else:
+        tput("Tilt X ")
+        tnum(AX, 0)
+        tput(" Y ")
+        tnum(AY, 0)
+        tput(" Z ")
+        tnum(AZ, 0)
+        tput("  -> ")
+        if RWANT == 0:
+            tput("upright")
+        else:
+            tput("sideways ")
+            tnum(RWANT, 0)
+    if peek8(VARS + 5) == 1:
+        tput(" (locked)")
+    y = dline(y, 2, 0xE5E5EA)
+    tclear()
+    tput("Input devices (event, role, events, name):")
+    y = dline(y + 12, 1, 0xFFFFFF)
+    j = 0
+    while j < NFD:
+        tclear()
+        tnum(peek8(FEV + j), 0)
+        c = peek8(FCL + j)
+        if c == 1:
+            tput("  touch  ")
+        elif c == 2:
+            tput("  tilt  ")
+        elif c == 3:
+            tput("  pad  ")
+        elif c == 4:
+            tput("  sensor  ")
+        else:
+            tput("  keys  ")
+        tnum(peek(EVC + j * 4), 0)
+        tput("  ")
+        tput(DEVN + j * 32)
+        y = dline(y, 2, 0xC7C7CC)
+        j = j + 1
+    tclear()
+    tput("Photograph this page for the fixes")
+    tdraw(2, W // 2, H - 30, 1, 0x8E8E93, 256, 0)
     return 0
 
 
@@ -878,6 +995,10 @@ def finger():
     dx = UX - DX
     if ROT != 0:
         return edtap(UX, UY)
+    if PAGE == P_DIAG:
+        if UY < 120:
+            return goto(11)
+        return 1
     if DRAG == 1:
         return 0
     if PAGE == 0:
@@ -911,6 +1032,8 @@ def finger():
 def moved():
     # the finger moves while down: a page taller than the screen scrolls under its header
     global DRAG, SCROLL
+    if PAGE == P_DIAG:
+        return 0
     top = pagedata(1)
     if top == 0 or ZM > 256 or ZG == 1 or ROT != 0:
         return 0
@@ -997,8 +1120,49 @@ def caltap():
     return 0
 
 
+def blight(v):
+    # the backlight to v (0: off)
+    fd = sys(5, "/sys/class/leds/lcd-backlight/brightness", 1, 0)
+    if fd >= 0:
+        p = numtext(v, 0)
+        sys(4, fd, p, nlen(p))
+        sys(6, fd, 0, 0)
+    return 0
+
+
+def gosleep():
+    global SLEEP, ZM, ZG
+    SLEEP = 1
+    ZM = 256
+    ZG = 0
+    blight(0)
+    return 1
+
+
+def wake():
+    global SLEEP, PAGE, IDLE, ROT
+    SLEEP = 0
+    IDLE = 0
+    if ROT != 0:
+        notessave()
+        ROT = 0
+    PAGE = 0                                                 # awake on the lock screen, as a phone
+    blight(LIGHT)
+    return 1
+
+
 def onkey(code):
     global ROT, NOEDIT, PAGE
+    if code == 116:                                          # Power: dark / awake
+        if SLEEP == 1:
+            return wake()
+        return gosleep()
+    if SLEEP == 1:
+        if code == 102 or code == 158 or code == 28:         # Home, Back, Start wake it too
+            return wake()
+        return 0
+    if PAGE == P_DIAG and code == 158:
+        return goto(11)
     if ROT != 0 and (code == 158 or code == 102):            # Back / Home while writing: kept, the keyboard closed
         notessave()
         ROT = 0
@@ -1019,20 +1183,94 @@ def onkey(code):
     return 0
 
 
+def mkpath(a, n, b):
+    # a + the number n + b into PATH
+    i = 0
+    while peek8(a + i) != 0:
+        poke8(PATH + i, peek8(a + i))
+        i = i + 1
+    d = numtext(n, 0)
+    k = 0
+    while peek8(d + k) != 0:
+        poke8(PATH + i, peek8(d + k))
+        i = i + 1
+        k = k + 1
+    k = 0
+    while peek8(b + k) != 0:
+        poke8(PATH + i, peek8(b + k))
+        i = i + 1
+        k = k + 1
+    poke8(PATH + i, 0)
+    return PATH
+
+
+def has(p, w):
+    # does the text at p hold the word w (w in small letters; p of any case)
+    i = 0
+    while peek8(p + i) != 0:
+        k = 0
+        ok = 1
+        while ok == 1 and peek8(w + k) != 0:
+            c = peek8(p + i + k)
+            if c >= 65 and c <= 90:
+                c = c + 32
+            if c != peek8(w + k):
+                ok = 0
+            else:
+                k = k + 1
+        if ok == 1:
+            return 1
+        i = i + 1
+    return 0
+
+
+def classify(p):
+    # 1 the touchscreen, 2 the accelerometer, 3 a touchpad / keypad, 4 another sensor (its X/Y/Z are not the tilt)
+    if has(p, "pad") == 1:
+        return 3
+    if has(p, "akm") == 1 or has(p, "compass") == 1 or has(p, "mag") == 1 or has(p, "prox") == 1 or has(p, "light") == 1:
+        return 4
+    if has(p, "bma") == 1 or has(p, "accel") == 1 or has(p, "lis3") == 1 or has(p, "kxt") == 1 or has(p, "mma") == 1:
+        return 2
+    if has(p, "touch") == 1 or has(p, "cyttsp") == 1 or has(p, "clearpad") == 1 or has(p, "_ts") == 1:
+        return 1
+    return 0
+
+
 def inputs():
-    global NFD
-    tmpl = "/dev/input/event0"
+    # every input device the kernel has (/sys/class/input/eventN: its number and its name) - its node made if the
+    # image has none (the image has event0..7 only; the PLAY has more), opened, and given its role by its name
+    global NFD, TOUCHDEV, ACCDEV
     n = 0
-    while n < 10:
-        i = 0
-        while peek8(tmpl + i) != 0:
-            poke8(PATH + i, peek8(tmpl + i))
-            i = i + 1
-        poke8(PATH + i, 0)
-        poke8(PATH + i - 1, 48 + n)
-        fd = sys(5, PATH, 2048, 0)
+    while n < 32 and NFD < 16:
+        fd = sys(5, mkpath("/dev/input/event", n, ""), 2048, 0)
+        if fd < 0:
+            if readfile(mkpath("/sys/class/input/event", n, "/dev")) > 0:
+                maj = numat(FBUF)
+                i = 0
+                while peek8(FBUF + i) != 58 and peek8(FBUF + i) != 0:
+                    i = i + 1
+                mino = numat(FBUF + i + 1)
+                mkpath("/dev/input/event", n, "")
+                sys(14, PATH, 8576, maj * 256 + mino)               # mknod, a character device
+                fd = sys(5, PATH, 2048, 0)
         if fd >= 0:
             poke(FDS + NFD * 4, fd)
+            poke8(FEV + NFD, n)
+            nm = DEVN + NFD * 32
+            poke8(nm, 0)
+            k = readfile(mkpath("/sys/class/input/event", n, "/device/name"))
+            i = 0
+            while i < k and i < 31 and peek8(FBUF + i) != 10:
+                poke8(nm + i, peek8(FBUF + i))
+                i = i + 1
+            poke8(nm + i, 0)
+            c = classify(nm)
+            poke8(FCL + NFD, c)
+            if c == 1:
+                TOUCHDEV = 1
+            if c == 2:
+                ACCDEV = 1
             NFD = NFD + 1
         n = n + 1
     return 0
@@ -1042,7 +1280,7 @@ def pump():
     # the touchscreen is read frame by frame (a frame ends with SYN_REPORT): the finger's place is known only at the
     # frame's end - the phone sends "touched" BEFORE "where" - so a press and a lift are handled there, not at once
     global PRX, PRY, DOWN, DX, DY, UX, UY, CX, CY, DRAG, S0, NF, SLOTI, MTB, AX, AY, AZ, ACC, ZUSED, KDOWN
-    global BTN, PEND, POSF, FPOS, FUP, LPX, LPY, TPX, TPY, SHOWT
+    global BTN, PEND, POSF, FPOS, FUP, LPX, LPY, TPX, TPY, SHOWT, IDLE, TOUCHDEV, ACCDEV, NFL
     hit = 0
     j = 0
     while j < NFD:
@@ -1051,12 +1289,32 @@ def pump():
             t = peek8(EV + 8) | (peek8(EV + 9) << 8)
             co = peek8(EV + 10) | (peek8(EV + 11) << 8)
             v = peek(EV + 12)
+            poke(EVC + j * 4, peek(EVC + j * 4) + 1)
+            cl = peek8(FCL + j)
+            if t == 1:
+                IDLE = 0                                     # a key or a finger: the phone is in use
+            if cl == 0 and t == 3 and co >= 47 and TOUCHDEV == 0:
+                poke8(FCL + j, 1)                            # no touchscreen by name: the first with fingers
+                TOUCHDEV = 1
+                cl = 1
+            if cl == 0 and t == 3 and co == 2 and ACCDEV == 0:
+                poke8(FCL + j, 2)                            # no accelerometer by name: the first with Z
+                ACCDEV = 1
+                cl = 2
+            if t == 3 and cl != 1 and cl != 2:
+                t = 99                                       # the touchpads', the compass's: not ours
+            if t == 0 and cl != 1:
+                t = 99
+            if t == 1 and co == 330 and cl != 1:
+                t = 99
+            if t == 3 and cl == 2:
+                co = co + 1000                               # the tilt (below)
             if t == 3:
-                if co <= 2:                                  # the tilt: the device that also tells Z
-                    if co == 2:
-                        poke8(ACCF + j, 1)
-                        ACC = 1
-                    if peek8(ACCF + j) == 1:
+                if co >= 1000:                               # the tilt: the accelerometer's X, Y, Z
+                    co = co - 1000
+                    ACC = 1
+                    poke8(ACCF + j, 1)
+                    if co <= 2:
                         if co == 0:
                             AX = v
                         if co == 1:
@@ -1111,6 +1369,7 @@ def pump():
                     if n >= 1 and POSF == 1:
                         LPX = PRX
                         LPY = PRY
+                    NFL = n
                     if frame(n) == 1:
                         hit = 1
                     if touch() == 1:
@@ -1139,7 +1398,7 @@ def pump():
 
 def touch():
     # at a frame's end: a press, a move, a lift - with the place this frame told
-    global DOWN, DX, DY, UX, UY, CX, CY, DRAG, S0, PEND, ZUSED, KDOWN, TPX, TPY, SHOWT
+    global DOWN, DX, DY, UX, UY, CX, CY, DRAG, S0, PEND, ZUSED, KDOWN, TPX, TPY, SHOWT, LASTUP, LUX, LUY
     hit = 0
     if CAL < 2:
         if PEND >= 2:
@@ -1164,6 +1423,16 @@ def touch():
             PEND = 0
             return hit
         PEND = 2
+    if PEND == 2 and SLEEP == 1:
+        PEND = 0
+        DOWN = 0
+        if TICK - LASTUP < 18 and iabs(x - LUX) < 90 and iabs(y - LUY) < 90:
+            LASTUP = -100
+            return wake()                                    # a double tap on the dark screen: awake
+        LASTUP = TICK
+        LUX = x
+        LUY = y
+        return 0
     if PEND == 2:
         PEND = 0
         DOWN = 0
@@ -2029,7 +2298,7 @@ def loadpack():
 
 
 def main():
-    global SHOWT, FB, LINE, ROFF, GOFF, BOFF, M, W, H, SFD, LASTMIN, NIMG, OIMG, OPG, OSL, OFN, TXT, CR, COMP, NOTES
+    global TICK, IDLE, SHOWT, FB, LINE, ROFF, GOFF, BOFF, M, W, H, SFD, LASTMIN, NIMG, OIMG, OPG, OSL, OFN, TXT, CR, COMP, NOTES
     TXT = TB
     sys(39, "/proc", 493, 0)
     sys6(21, "proc", "/proc", "proc", 0, 0, 0)
@@ -2079,7 +2348,19 @@ def main():
     poke(TS + 4, 30000000)
     while 1:
         sys(162, TS, 0, 0)
+        TICK = TICK + 1
+        IDLE = IDLE + 1
         hit = pump()
+        if SLEEP == 1:
+            if hit == 1:
+                draw()
+            continue
+        if IDLE > 3000 and PAGE != P_DIAG and CAL == 2:     # 90 s untouched: dark (Power or a double tap wakes it)
+            gosleep()
+            draw()
+            continue
+        if PAGE == P_DIAG and TICK % 5 == 0:
+            hit = 1
         if orient() == 1:
             hit = 1
         if elastic() == 1:

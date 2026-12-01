@@ -53,7 +53,7 @@ APPS = ['Phone', 'Messages', 'Safari', 'Music', 'Camera', 'Photos', 'Mail', 'Set
         'Notes', 'Calculator', 'Calendar', 'Health', 'Wallet']
 P_LOCK, P_HOME, P_CC, P_NOTIF = 0, 1, 2, 3
 P_APP = {a: 4 + i for i, a in enumerate(APPS)}
-P_WIFI, P_BT, P_AIR, P_NOTE = 20, 21, 22, 23
+P_WIFI, P_BT, P_AIR, P_NOTE, P_DIAG = 20, 21, 22, 23, 24
 
 FONTFILE = {200: 'Inter-ExtraLight', 300: 'Inter-Light', 400: 'Inter-Regular', 500: 'Inter-Medium',
             600: 'Inter-SemiBold', 700: 'Inter-Bold'}
@@ -500,7 +500,8 @@ def settings_live(pg, pack, full):
       const rows = nx.qa('.set-row');
       const find = t => rows.find(r => r.textContent.includes(t));
       return [nx.hit(find('Airplane'), %d, %d), nx.hit(find('Wi-Fi'), %d, %d), nx.hit(find('Bluetooth'), %d, %d),
-              nx.hit(find('Display'), %d, 0)]; }""" % (A_GOTO, P_AIR, A_GOTO, P_WIFI, A_GOTO, P_BT, A_RECAL))
+              nx.hit(find('Display'), %d, 0), nx.hit(find('General'), %d, %d)]; }"""
+                             % (A_GOTO, P_AIR, A_GOTO, P_WIFI, A_GOTO, P_BT, A_RECAL, A_GOTO, P_DIAG))
 
 
 def sub_live(var):
