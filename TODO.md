@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.2.72 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.2.73 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -259,6 +259,41 @@ Npad's reader - T102 MarsCraft - T103 printer - T111 NVision - T112 Fast - T115 
   template. Kept once, the cabinet is 17 % smaller; in memory each running program carries its own copy of the
   runtime too. **The form**: a vDNA gene is a list of pieces by their hash; the pieces lie once, in the bakery; a
   strain carries only the pieces the machine does not have yet.
+
+- [ ] **T143. Scripts of many commands: `*command *command *command` (the owner, 1 December 2026; for later).** "running
+  multiple commands one after another for CMD scripts ... it's simple copy paste text into console or run from a file with
+  multiple commands, but separation is by line of execution, *command *command *command, executing in sequential manner
+  when copy pasting - when 1 command is done the next starts, it halts until then - on * (STAR), that's the command
+  delimiter; that's how you can make it do sequential work fast instead of copy pasting one liners or writing them by
+  hand." What is to be done:
+  - The star `*` at the start of a command is the delimiter: a line (pasted, typed, or a file) is cut at every `*` into
+    commands; empty pieces are skipped; a `*` inside quotes is a letter, not a cut.
+  - The commands run ONE AFTER ANOTHER: the next starts only when the one before has ENDED (a program run: when it
+    returns; `sys LINE`: when the kernel's answer is there; `wait N`: after N seconds). Nothing runs side by side unless
+    the command itself is `start NAME`.
+  - Where: Deskoff (as the desktop and in its window) and CMD on the desktop (Desk2's console) - the same cutter in both.
+    Pasting a text of many lines works too: every line is cut the same way, the lines in order.
+  - From a file: `run FILE` (or `FILE` alone) when FILE is a text, not a program - its lines and stars are carried out the
+    same way (a .ncmd or any text object; the autorun text of Deskoff becomes just such a file).
+  - On an error the rest stops and the console says which command failed (`*` scripts are for work done in order - a
+    failed step must not let the next ones run on a wrong state); ESC stops the rest too.
+  - Shown as it goes: `[2/5] run marscraft` before each command, so the screen tells where the script is.
+
+- [ ] **T144. To try on the Y520, for later: the key flow of v3.2.71 / v3.2.72 from a fresh stick (the owner, 1 December 2026:
+  "write for later testing of this, half-assing it through an already installed version doesn't run alright").** The
+  map, in this order, with nothing done on top of an older install:
+  1. Write a NEW stick with v3.2.72 or later (Puffus.exe) - not an update of the stick used before. Boot the Y520 from it
+     (F12, the stick). The start must say the version.
+  2. `key disks` - every disk but the stick: its number, its size, and whether it HOLDS A NINUXOS SYSTEM or the data.
+     Write down the number of the internal SSD (it should say it holds a system: the earlier install).
+  3. `key make` (only if the data is not locked yet - `key` alone says) - choose the PIN, WRITE DOWN THE RECOVERY CODE.
+  4. `key place N ERASE` (N = the SSD) - the system on the SSD is wiped (its first 80 MB and last 33 MB), the locked data
+     placed at sector 2048. It must say so; `key disks` again: the SSD now holds the data, no system.
+  5. Take the stick out, restart: the Y520 must start NOTHING from the SSD (no NinuxOS - "no bootable device" or the BIOS).
+  6. The stick back in, start: `key open` + the PIN -> master mode (the data on the SSD is opened and used).
+  7. Another stick (a second v3.2.72 stick, no key on it): it must start in GUEST mode - the SSD's data stays shut.
+  8. `key recover` on that other stick with the recovery code -> it becomes the key (master mode with it).
+  What to tell back: each step's words on the screen (a photo is enough), and where it differs from the above.
 
 - [ ] **T140. [v3.2.68: step 1 - the data locked to the stick + PIN, a recovery code; v3.2.71: step 2 - the data on the machine's disk, master / guest mode; left: (c) - (f), the whole disk] The key: NinuxOS lives on the stick, the machine keeps only data (the owner, 30 November 2026 - an architectural
       turn, for after the GPU path).** The owner's words, in short: the system is a key, like a car's - a pen drive (later
@@ -724,7 +759,7 @@ the formats and the rest we shall think of later." So these three stand before t
   new parts in PyTon, a thin layer of assembly for each architecture. A first step when it is taken up: RISC-V in
   QEMU. Belongs with "Every architecture" above.]
 
-- [ ] **T125. NinuxOS on a telephone, carried by the telephone's own Linux kernel (the owner, 14 October 2026; to be decided)** -
+- [ ] **T125. [v3.2.73: NinuxOS Mobile - the phone's own face after the owner's mockup (pyton/examples/carry/phone.py, docs/XPERIA_PLAY.md); next: the apps' ASMO objects] NinuxOS on a telephone, carried by the telephone's own Linux kernel (the owner, 14 October 2026; to be decided)** -
   "it will be hard, from the side of the corporations, to take Linux out of Android - it is a Linux kernel, if I am right ...
   can we find a minimal version, the kernel of Linux alone, that we use as the carry system: the telephone knows it and starts
   well, and from there on it loads our operating system?" [Claude: yes, and it is the realistic road - but the carrier has to be
@@ -1209,6 +1244,22 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.2.73** **T125: NinuxOS Mobile - the phone's own interface on the Xperia PLAY, after the owner's mockup (1 December
+2026; the owner: "deepseek mockup ... as I see it actually is a healthy backbone for starting, whole OS interfaces already
+done, only functional ASMO objects missing ... expect it perfected ... make it at least use the screen properly with
+calibrations and at first just load a functional carry of the mockup, then we progress").** pyton/examples/carry/phone.py
+(a construct, 60 KB, A32): the mockup's interface drawn by NinuxOS itself on the framebuffer of Sony's kernel - a lock
+screen (the time, the date, battery and system widgets, a notice, swipe up or Start), a home screen (12 apps in a grid with
+gradient icons, the dock, a search bar, page dots, the home bar; a wallpaper of gradients drawn once), an app's own view
+with the way back, the control centre (tap the right of the status bar: airplane / Wi-Fi / Bluetooth / cellular, the
+brightness slider) and the notifications (the left). Real already: the clock (the phone's own, the time zone in
+Settings), the battery (sysfs), the brightness (the backlight), Settings (the switches, the time zone, CALIBRATE TOUCH -
+the two crosses again, the kernel's version), Clock and a working Calculator; the other apps are their shape, waiting
+for their ASMO objects. The touch is calibrated as shell.py's (/cal; asked at the first start). Keys: Home, Back (on the
+lock screen: back to the constructor), Start. The names are NinuxOS's (NET, not Safari). build/carry/ninux_phone.img:
+the kernel + the constructor + phone as its first construct. The soft division of PyTon now rounds down for negative
+numbers too (a tap above or left of a calibration corner was wrong). Seen under qemu-arm with a simulated screen and
+touch; not yet on the phone.
 - [ ] **v3.2.72** **T140: the machine's disk must not start by itself (1 December 2026; the owner, v3.2.71 on the Y520: "i
 expected to encrypt the disk and be able to run only with pendrive ... ssd however ran fine the OS without pendrive").**
 `key place` moved only the data; the SSD still held a NinuxOS system installed on it before, so the machine started
@@ -3948,7 +3999,7 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.72):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.73):
       106. *apitest (v3.2.35)*: open Apitest from the desk (or type `apitest` in the shell). Each line says a function, what it
 gave and ok / FAIL; the last line counts them. Photograph the window, or send the serial log's `apitest:` lines (QEMU).
 Every FAIL is a place of docs/API.md that does not do what it says.

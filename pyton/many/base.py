@@ -374,10 +374,20 @@ def __getc():
 # shifting and taking away), for numbers that are not negative - which is all the language promises.
 SOFT_DIV = """
 def __div(a, b):
+    # v3.2.73: a negative number too, as Python divides (towards the floor) - the phone's touch, below its corner
     q = 0
     s = 1
     if b == 0:
         return 0
+    neg = 0
+    if a < 0:
+        a = 0 - a
+        neg = 1
+    if b < 0:
+        b = 0 - b
+        neg = 1 - neg
+    a0 = a
+    b0 = b
     while b <= a - b:
         b = b << 1
         s = s << 1
@@ -387,6 +397,10 @@ def __div(a, b):
             q = q | s
         b = b >> 1
         s = s >> 1
+    if neg == 1:
+        q = 0 - q
+        if a0 - (0 - q) * b0 != 0:
+            q = q - 1
     return q
 
 

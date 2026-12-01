@@ -55,6 +55,26 @@ re-enter fastboot (Search + cable) to boot NinuxOS again.
 python tools/fastboot.py boot build/carry/ninux_play.img
 ```
 
+## NinuxOS Mobile (v3.2.73) - the phone's own interface
+
+`pyton/examples/carry/phone.py` - the owner's mockup (iOS-17-like, HTML + CSS) drawn by NinuxOS itself: lock screen,
+home screen, apps, control centre, notifications, Settings (switches, brightness, time zone, CALIBRATE TOUCH), Clock,
+Calculator. Two ways onto the phone:
+
+```
+# A. the whole boot image: the kernel + the constructor + phone as its first construct (nothing is written)
+python tools/fastboot.py boot build/carry/ninux_phone.img
+# B. the constructor already running (loader.img booted): send the construct over the cable
+python tools/pipe_send.py build/carry/phone.elf
+```
+
+Rebuild: `python pyton/py2many.py pyton/examples/carry/phone.py --target armlinux --out build/ph`, then
+`python tools/carry.py kernel build/carry/loader.elf play.zImage` and
+`python tools/carry.py bootimg play.zImage LOADER_ELF build/carry/ninux_phone build/ph/armlinux/ninux_arm`.
+At the first start: tap the red cross twice (top left), then twice (bottom right). Swipe up (or Start) unlocks; the top
+right of the status bar opens the control centre, the top left the notifications; Home goes home; Back on the lock
+screen returns to the constructor (it waits for the next construct).
+
 **Use the `.img`, not the `.elf`.** This bootloader refuses the Sony-form ELF with `FAIL Not an android image`;
 it wants the Android boot image (`ANDROID!` header). `boot - OKAY` and the phone draws NINUXOS / CARRY and it
 stays, because there is no Android to redraw over it. (The unlock/boot cycle drops the phone out of fastboot -
