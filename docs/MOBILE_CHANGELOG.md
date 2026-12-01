@@ -7,6 +7,18 @@ Settings - so the owner always knows which build is on the phone. How to get it 
 
 Newest first.
 
+- **M0.8.02** (1 December 2026)
+  - The owner's photograph of M0.8.01: the speaker started, but **0 writes taken** - the DSP takes nothing; the
+    card's mixer has 53 controls, "Volume" has THREE values and was set (session, 100, 0): msm7kv2's Volume is
+    session, volume, factor - the kernel divides by the factor, so 0 made the stream silent even if it ran.
+    Now: (session, 100, 1). And the PCM out is opened **write only** and started in Android's own order (fill both
+    buffers, the session asked, the speaker switched on again, the stream routed, started): opened read + write,
+    Qualcomm's decoders take "non-tunnel" mode - the sound goes back to the reader instead of to the speaker, and
+    writes wait for a reader that never comes. The session's number is now on the yellow line too.
+  - The card (the owner's: mmcblk0 SD "APPSD", 125 GB, partition 1 from sector 32768, its file system not known):
+    the senses page now shows how many partitions, partition 1's type and size, how much of the card is free after
+    it, and the first 16 bytes of partition 1 - what it really is. The owner chose a part of the card for NinuxOS
+    (kept apart from Windows' files, able to grow later): docs/XPERIA_PLAY.md - "The card: a part for NinuxOS".
 - **M0.8.01** (1 December 2026)
   - The owner: the D-pad is "swapped up and down with left and right" in the menu and does not work in the games.
     The PLAY's keypad names its keys as the phone stands upright; held sideways they are a quarter turn off. Now,

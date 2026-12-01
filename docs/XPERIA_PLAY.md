@@ -208,3 +208,24 @@ The way from a demo to the real NinuxOS on the phone. Each step is tried on the 
 - [ ] **The rest of the hardware** - sound, the cameras, Wi-Fi/Bluetooth/the phone radio, the sensors - each later.
 - [ ] **Permanent install** - a flashmode writer (the counterpart of `fastboot.py boot`) to put NinuxOS into the
       phone for good, instead of booting from RAM; the FTF in the recovery pack stays, to restore Android if wanted.
+
+
+## The card: a part for NinuxOS (the owner's choice, 1 December 2026)
+
+The owner: "give NinuxOS an allocation, just in case - if it can re-allocate from the inside, nice". So the card is
+shared: Windows' own part (exFAT - music, photos, PlayStation discs later) and NinuxOS's part (its cabinet, the same
+format as the PC's, locked as the PC's disk is). NinuxOS will **only ever write into space no partition uses** - it
+adds its own partition there and never touches Windows' part.
+
+Making the room (in Windows - it cannot shrink an exFAT part, so the card is laid out again; **copy off what is on
+the card first**, everything on it is lost in step 3):
+1. The card in the PC (a reader, or the phone as a card reader under Android).
+2. Win + X - Disk Management; find the card (125 GB, removable) - be sure it is the card.
+3. Right click its volume - Delete Volume.
+4. Right click the free space - New Simple Volume - size **111 000 MB** (leaves about 16 GB at the end), exFAT.
+5. Leave the rest **Unallocated**. Copy the files back.
+
+The phone's senses page then shows "free after it: about 16 000 MB". The next NinuxOS Mobile asks (with a
+confirmation on the phone) to make NinuxOS's part there. Growing it later from inside NinuxOS: into free space after
+it, always; into Windows' part only where exFAT's own map says its last clusters are empty - checked first, never
+guessed.

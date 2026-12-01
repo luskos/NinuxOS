@@ -323,6 +323,10 @@ CARDMB = -1
 CBUF2 = 0
 LLRES = bytes(8)
 CPST = 0
+CPSZ = 0
+CPTY = 0
+CPN = 0
+CBOOT = bytes(16)
 SHEAD = 0
 SLEN = 0
 SDIR = 1
@@ -1629,7 +1633,7 @@ def diag():
     tput("< Settings")
     tdraw(0, 20, 50, 0, 0x0A84FF, 256, 0)
     tclear()
-    tput("The phone's senses - M0.8.01")
+    tput("The phone's senses - M0.8.02")
     y = dline(100, 1, 0xFFFFFF)
     tclear()
     tput("Touch raw ")
@@ -1708,6 +1712,11 @@ def diag():
     y = dline(y + 4, 2, 0xE5E5EA)
     cardtext2()
     y = dline(y - 4, 2, 0xE5E5EA)
+    if CARDS == 6:
+        cardtext3(0)
+        y = dline(y - 4, 2, 0xE5E5EA)
+        cardtext3(1)
+        y = dline(y - 4, 2, 0xE5E5EA)
     tclear()
     if SWSEEN == 0:
         tput("The slide: no switch yet (the D-pad opens the menu)")
@@ -4000,6 +4009,9 @@ def soundopen():
     while k < 5:
         rate = peek(RATES + k * 4)
         fd = mkmisc("/dev/msm_pcm_out", "/sys/class/misc/msm_pcm_out/dev")
+        if fd >= 0:
+            sys(6, fd, 0, 0)                                 # Android opens it write only: read + write is
+            fd = sys(5, "/dev/msm_pcm_out", 1, 0)            # Qualcomm's "non-tunnel" mode (the sound comes back)
         if fd < 0:
             sput(" | no msm_pcm_out (")
             snum(fd)
@@ -4033,14 +4045,6 @@ def soundopen():
             hz = rate
             sput(" set ")
             snum(sys(54, fd, 1074028804, PCMCFG))             # AUDIO_SET_CONFIG
-        poke(SESS, 0)
-        sys(54, fd, -2147327662, SESS)                        # AUDIO_GET_SESSION_ID
-        if dev >= 0:
-            poke(ROUTEB, 2)                                  # AUDIO_ROUTE_STREAM_PLAYBACK
-            poke(ROUTEB + 4, peek(SESS) & 65535)
-            poke(ROUTEB + 8, dev)
-            sput(" route ")
-            snum(sys(54, CTLFD, 1074553112, ROUTEB))         # AUDIO_ROUTE_STREAM
         if ZEROS == 0:
             ZEROS = sys6(192, 0, 65536, 3, 34, -1, 0)        # (anonymous memory: all zero - silence)
         bs = peek(PCMCFG)                                    # the driver starts only with both its buffers full
@@ -4055,6 +4059,18 @@ def soundopen():
             sput(" ")
             snum(sys(4, fd, ZEROS, bs))
             j = j + 1
+        poke(SESS, 0)
+        sys(54, fd, -2147327662, SESS)                        # AUDIO_GET_SESSION_ID
+        sput(" session ")
+        snum(peek(SESS) & 65535)
+        if dev >= 0:
+            poke(NUMB, dev)
+            sys(54, CTLFD, 1074028822, NUMB)                  # AUDIO_ENABLE_SND_DEVICE (again, as Android does)
+            poke(ROUTEB, 2)                                  # AUDIO_ROUTE_STREAM_PLAYBACK
+            poke(ROUTEB + 4, peek(SESS) & 65535)
+            poke(ROUTEB + 8, dev)
+            sput(" route ")
+            snum(sys(54, CTLFD, 1074553112, ROUTEB))         # AUDIO_ROUTE_STREAM
         r = sys(54, fd, 1074028800, 0)                       # AUDIO_START
         sput(" start ")
         snum(r)
@@ -4403,7 +4419,7 @@ def loadpack():
     return receive()
 
 
-# ---- M0.8.01: themes, the gallery, files, Snake, Blocks ----------------------------------------------------------------
+# ---- M0.8.02: themes, the gallery, files, Snake, Blocks ----------------------------------------------------------------
 
 def th(k):
     # the chosen theme's colour k (0 background, 1 card, 2..5 accents, 6 text, 7 dim, 8..11 the combination)
@@ -5501,7 +5517,7 @@ def gamekey(code):
     return bdrop()
 
 
-# ---- the slide: the game menu (M0.8.01) ----------------------------------------------------------------------------
+# ---- the slide: the game menu (M0.8.02) ----------------------------------------------------------------------------
 # The PLAY's gamepad slides out: the phone is held sideways, and NinuxOS turns into a menu of its own for the D-pad -
 # categories across, their items down (as the PSP's), in the theme's colours. The slide closed: back to the phone.
 
@@ -5807,7 +5823,7 @@ def xmbfinger(dx, dy):
     return 0
 
 
-# ---- the sound's volume through ALSA's controls (M0.8.01) ----------------------------------------------------------
+# ---- the sound's volume through ALSA's controls (M0.8.02) ----------------------------------------------------------
 
 def mput(t):
     k = nlen(MIXP)
@@ -5873,6 +5889,8 @@ def mixset(fd, id, sess, dev):
                 first = dev
             poke(MXV + off, first)
             poke(MXV + off + 4, mx)
+            if cnt == 3:
+                poke(MXV + off + 8, 1)                       # msm7kv2's "Volume": session, volume, factor
         else:
             k = 0
             while k < cnt and k < 8:
@@ -5946,7 +5964,7 @@ def mixer(sess, dev):
     sys(6, fd, 0, 0)
     return 1
 
-# ---- the SD card: found, named, read - nothing written (M0.8.01) ----------------------------------------------------
+# ---- the SD card: found, named, read - nothing written (M0.8.02) ----------------------------------------------------
 
 def cpath(suffix):
     # CPATH: /sys/block/<the card> + suffix
@@ -5998,7 +6016,7 @@ def fsname(p):
 def cardfind():
     # /sys/block: the first mmcblk whose device is an SD card; its node made (as the kernel numbers it - the old
     # probe guessed the number and got ENXIO), opened READ ONLY; its partition table and file system read
-    global CARDS, CARDSZ, CARDMAJ, CARDMIN, CBUF2, CPST
+    global CARDS, CARDSZ, CARDMAJ, CARDMIN, CBUF2, CPST, CPSZ, CPTY, CPN
     CARDS = 1
     if CBUF2 == 0:
         CBUF2 = sys6(192, 0, 65536, 3, 34, -1, 0)
@@ -6051,8 +6069,20 @@ def cardfind():
     st = 0
     if peek8(CBUF2 + 510) == 85 and peek8(CBUF2 + 511) == 170 and peek8(CBUF2 + 450) != 0:
         st = peek8(CBUF2 + 454) | (peek8(CBUF2 + 455) << 8) | (peek8(CBUF2 + 456) << 16) | (peek8(CBUF2 + 457) << 24)
+        CPSZ = peek8(CBUF2 + 458) | (peek8(CBUF2 + 459) << 8) | (peek8(CBUF2 + 460) << 16) | (peek8(CBUF2 + 461) << 24)
+        CPTY = peek8(CBUF2 + 450)
+        CPN = 0
+        k = 0
+        while k < 4:
+            if peek8(CBUF2 + 450 + k * 16) != 0:
+                CPN = CPN + 1
+            k = k + 1
     if st > 0 and cardseek(fd, st) >= 0 and sys(3, fd, CBUF2, 4096) >= 512:
         fsname(CBUF2)
+        k = 0
+        while k < 16:
+            poke8(CBOOT + k, peek8(CBUF2 + k))
+            k = k + 1
         CARDS = 6
         CPST = st
     else:
@@ -6122,6 +6152,40 @@ def cardtext2():
     if CARDS == 6:
         tput(", partition 1 from sector ")
         tnum(CPST, 0)
+    return 0
+
+
+def hex2(v):
+    tput(nth("0|1|2|3|4|5|6|7|8|9|a|b|c|d|e|f|", (v >> 4) & 15))
+    tput(nth("0|1|2|3|4|5|6|7|8|9|a|b|c|d|e|f|", v & 15))
+    return 0
+
+
+def cardtext3(k):
+    # the card's partitions (k 0) and its first partition's first bytes (k 1)
+    tclear()
+    if CARDS != 6:
+        return 0
+    tput("    ")
+    if k == 0:
+        tnum(CPN, 0)
+        tput(" partition(s); 1: type ")
+        hex2(CPTY)
+        tput(", ")
+        tnum(CPSZ // 2097152, 0)
+        tput(" GB; free after it: ")
+        f = CARDSZ - CPST - CPSZ
+        if f < 0:
+            f = 0
+        tnum(f // 2048, 0)
+        tput(" MB")
+        return 0
+    tput("its start: ")
+    i = 0
+    while i < 16:
+        hex2(peek8(CBOOT + i))
+        tput(" ")
+        i = i + 1
     return 0
 
 
