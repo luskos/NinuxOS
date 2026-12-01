@@ -25,7 +25,7 @@ CALB = bytes(16)
 TS = bytes(8)
 NOW = bytes(8)
 NB = bytes(32)
-TB = bytes(64)
+TB = bytes(128)
 QIX = bytes(256)
 IMGP = bytes(256)
 VARS = bytes(64)
@@ -491,7 +491,7 @@ def tput(s):
     # s (ending in 0 or |) added to the text being made in TB
     global TL
     i = 0
-    while peek8(s + i) != 0 and peek8(s + i) != 124 and TL < 62:
+    while peek8(s + i) != 0 and peek8(s + i) != 124 and TL < 126:
         poke8(TB + TL, peek8(s + i))
         TL = TL + 1
         i = i + 1
@@ -974,13 +974,17 @@ def value(v, cell):
         if SNDST == 3:
             tput("- see Settings, General, The phone's senses")
         if SNDST == 4:
-            tput("playing to ")
+            tput("to ")
             tput(SH + 64)
             tput(" at ")
             tnum(peek(SH + 44), 0)
             tput(" Hz, ")
             tnum(peek(SH + 48), 0)
-            tput(" writes taken")
+            tput(" taken")
+            if peek(SH + 52) != 0 and msnow() - peek(SH + 52) > 1000:
+                tput(", waits ")
+                tnum((msnow() - peek(SH + 52)) // 1000, 0)
+                tput(" s")
         if SNDST == 8:
             tput("open, but not routed to ")
             tput(SNDDEV)
@@ -1633,7 +1637,7 @@ def diag():
     tput("< Settings")
     tdraw(0, 20, 50, 0, 0x0A84FF, 256, 0)
     tclear()
-    tput("The phone's senses - M0.8.02")
+    tput("The phone's senses - M0.8.03")
     y = dline(100, 1, 0xFFFFFF)
     tclear()
     tput("Touch raw ")
@@ -4319,8 +4323,10 @@ def soundchild():
             else:
                 poke(SNDBUF2 + j * 4, v)
             j = j + 1
+        poke(SH + 52, msnow())
         if sys(4, SNDFD, SNDBUF2, fo * SCH * 2) > 0:         # waits for the speaker - here only
             poke(SH + 48, peek(SH + 48) + 1)
+        poke(SH + 52, 0)
     return 0
 
 
@@ -4419,7 +4425,7 @@ def loadpack():
     return receive()
 
 
-# ---- M0.8.02: themes, the gallery, files, Snake, Blocks ----------------------------------------------------------------
+# ---- M0.8.03: themes, the gallery, files, Snake, Blocks ----------------------------------------------------------------
 
 def th(k):
     # the chosen theme's colour k (0 background, 1 card, 2..5 accents, 6 text, 7 dim, 8..11 the combination)
@@ -5517,7 +5523,7 @@ def gamekey(code):
     return bdrop()
 
 
-# ---- the slide: the game menu (M0.8.02) ----------------------------------------------------------------------------
+# ---- the slide: the game menu (M0.8.03) ----------------------------------------------------------------------------
 # The PLAY's gamepad slides out: the phone is held sideways, and NinuxOS turns into a menu of its own for the D-pad -
 # categories across, their items down (as the PSP's), in the theme's colours. The slide closed: back to the phone.
 
@@ -5823,7 +5829,7 @@ def xmbfinger(dx, dy):
     return 0
 
 
-# ---- the sound's volume through ALSA's controls (M0.8.02) ----------------------------------------------------------
+# ---- the sound's volume through ALSA's controls (M0.8.03) ----------------------------------------------------------
 
 def mput(t):
     k = nlen(MIXP)
@@ -5907,6 +5913,37 @@ def mixset(fd, id, sess, dev):
     return r
 
 
+def mroute(fd, id, sess, dev):
+    r = -25
+    tries = 0
+    off = 72
+    while tries < 2 and r == -25:
+        i = 0
+        while i < 720:
+            poke8(MXV + i, 0)
+            i = i + 1
+        i = 0
+        while i < 64:
+            poke8(MXV + i, peek8(id + i))
+            i = i + 1
+        poke(MXV + off, sess)
+        poke(MXV + off + 4, dev)
+        poke(MXV + off + 8, 1)
+        if tries == 0:
+            r = sys(54, fd, -1027058413, MXV)
+        else:
+            r = sys(54, fd, -1027320557, MXV)
+        off = 68
+        tries = tries + 1
+    mput(" | Stream (")
+    mnum(sess)
+    mput(", ")
+    mnum(dev)
+    mput(", 1) ")
+    mnum(r)
+    return r
+
+
 def mixer(sess, dev):
     # Android's audio layer for the 7x30 sets each stream's volume and the device's through ALSA's controls
     # (/dev/snd/controlC0) - never set, a stream may play at volume 0: the owner hears nothing though all starts.
@@ -5955,6 +5992,17 @@ def mixer(sess, dev):
         if has(nm, "volume") == 1 and has(nm, "voice") == 0 and has(nm, "mic") == 0 and has(nm, "tx") == 0 and has(nm, "rec") == 0:
             mixset(fd, MXIDS + k * 64, sess, dev)
         k = k + 1
+    k = 0
+    while k < used:                                          # the stream routed again, now that it runs: ALSA's
+        nm = MXIDS + k * 64 + 16                             # "Stream" (session, device, 1) tells the stream its
+        if nlen(nm) == 6 and has(nm, "stream") == 1:         # device is ready (DEV_RDY) - the driver joins a
+            mroute(fd, MXIDS + k * 64, sess, dev)            # stream to the speaker only when it is running
+        k = k + 1
+    poke(ROUTEB, 2)
+    poke(ROUTEB + 4, sess)
+    poke(ROUTEB + 8, dev)
+    mput(" | route again ")
+    mnum(sys(54, CTLFD, 1074553112, ROUTEB))                 # and the ioctl's way too
     mput(" | all:")
     k = 0
     while k < used:
@@ -5964,7 +6012,7 @@ def mixer(sess, dev):
     sys(6, fd, 0, 0)
     return 1
 
-# ---- the SD card: found, named, read - nothing written (M0.8.02) ----------------------------------------------------
+# ---- the SD card: found, named, read - nothing written (M0.8.03) ----------------------------------------------------
 
 def cpath(suffix):
     # CPATH: /sys/block/<the card> + suffix
@@ -6000,7 +6048,7 @@ def cardseek(fd, sector):
 
 def fsname(p):
     # what file system a boot sector at p is
-    if peek8(p + 3) == 69 and peek8(p + 4) == 88 and peek8(p + 5) == 70 and peek8(p + 6) == 65:
+    if peek8(p + 4) == 88 and peek8(p + 5) == 70 and peek8(p + 6) == 65 and peek8(p + 7) == 84 and peek8(p + 8) == 32:
         return pcopy(CARDFS, "exFAT")
     if peek8(p + 3) == 78 and peek8(p + 4) == 84 and peek8(p + 5) == 70 and peek8(p + 6) == 83:
         return pcopy(CARDFS, "NTFS")

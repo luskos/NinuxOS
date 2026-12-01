@@ -7,6 +7,17 @@ Settings - so the owner always knows which build is on the phone. How to get it 
 
 Newest first.
 
+- **M0.8.03** (1 December 2026)
+  - The owner's photograph of M0.8.02: session 5 (the host PCM's), routed 0, started 0, Volume set 0 (accepted) -
+    and still 0 writes taken: the DSP asks for no buffer. Qualcomm's PCM out joins its stream to the speaker when the
+    device-ready news (DEV_RDY) comes while the stream RUNS; we routed before the start, so the news came too early.
+    Now, after the start, the stream is routed again both ways - ALSA's "Stream" control (session, device, 1), which
+    sends DEV_RDY itself, and the routing ioctl - each answer on the blue line.
+  - The speaker's line tells how long the first write has waited ("0 taken, waits 12 s").
+  - The texts can be 126 letters long (they were cut at 62).
+  - The card: the owner's partition 1 begins "52 52 61 41 58 46 41 54 20 20 20": exFAT's name ("XFAT   ") with its
+    first four bytes (the jump, EB 76 90, and the "E") overwritten by "RRaA" - FAT32's FSInfo mark. It is now named
+    exFAT by its name alone; the four bytes are noted (Windows' own check of the card may repair them).
 - **M0.8.02** (1 December 2026)
   - The owner's photograph of M0.8.01: the speaker started, but **0 writes taken** - the DSP takes nothing; the
     card's mixer has 53 controls, "Volume" has THREE values and was set (session, 100, 0): msm7kv2's Volume is

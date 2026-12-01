@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# mobile.py - NinuxOS Mobile onto the Xperia PLAY in ONE command (T125; NinuxOS Mobile M0.8.02).
+# mobile.py - NinuxOS Mobile onto the Xperia PLAY in ONE command (T125; NinuxOS Mobile M0.8.03).
 #
 #   python tools/mobile.py                    the constructor (build/carry/loader.img), then NinuxOS Mobile (phone.elf)
 #   python tools/mobile.py CONSTRUCT.elf      the constructor, then that construct instead
