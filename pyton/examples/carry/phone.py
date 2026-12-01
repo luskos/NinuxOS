@@ -1,5 +1,5 @@
 # phone.py - NinuxOS Mobile on the Xperia PLAY: the phone's own face (T125). NinuxOS Mobile has its OWN version line
-# (VERSION_MOBILE, M0.1.03 here; docs/MOBILE_CHANGELOG.md) - separate from the PC system's v3.x.xx. Raise it with
+# (VERSION_MOBILE, M0.1.04 here; docs/MOBILE_CHANGELOG.md) - separate from the PC system's v3.x.xx. Raise it with
 # every change to the phone; it is shown on the lock screen, in the control centre and at the foot of Settings.
 #
 # The owner (1 December 2026) gave a mockup of a phone's interface (HTML + CSS, after iOS 17) as "a healthy backbone
@@ -476,7 +476,7 @@ def lockscreen():
     glass(246, 300, 210, 110, 24, 255, 255, 255, 26)
     text("NINUXOS", 266, 318, 2, dim())
     text("MOBILE", 266, 348, 3, white())
-    text("M0.1.03", 266, 382, 2, dim())                          # NinuxOS Mobile's own version (VERSION_MOBILE)
+    text("M0.1.04", 266, 382, 2, dim())                          # NinuxOS Mobile's own version (VERSION_MOBILE)
     glass(24, 430, 432, 92, 24, 255, 255, 255, 26)
     rbox(42, 450, 52, 52, 14, rgb(10, 132, 255))
     text("N", 58, 462, 4, white())
@@ -591,7 +591,7 @@ def settings():
     if n > 0:
         poke8(FBUF + 34, 0)
         text(FBUF, 30, 136 + 9 * 62 + 4, 2, dim())
-    text("NINUXOS MOBILE M0.1.03 - XPERIA PLAY", -1, 136 + 9 * 62 + 34, 2, dim())
+    text("NINUXOS MOBILE M0.1.04 - XPERIA PLAY", -1, 136 + 9 * 62 + 34, 2, dim())
     return 0
 
 
@@ -668,7 +668,7 @@ def control():
     rbox(266, 270 - 130 * LIGHT // 255, 172, 130 * LIGHT // 255, 20, white())
     glass(24, 316, W - 48, 100, 26, 255, 255, 255, 40)
     text("NINUXOS MOBILE", 48, 340, 2, white())
-    text("M0.1.03 - THE CARRY ON XPERIA PLAY", 48, 372, 2, dim())
+    text("M0.1.04 - THE CARRY ON XPERIA PLAY", 48, 372, 2, dim())
     text("TAP OUTSIDE TO CLOSE", -1, 760, 2, dim())
     return 0
 

@@ -7,6 +7,9 @@ Settings - so the owner always knows which build is on the phone. How to get it 
 
 Newest first.
 
+- **M0.1.04** (1 December 2026)
+  - tools/usbwatch.py: what Windows sees on USB, live (every device that comes or goes, ID, name, driver) - the first
+    test of the cable and the port, before fastboot (the owner: "I don't get new devices on the computer").
 - **M0.1.03** (1 December 2026)
   - The owner: the script waited, the phone started Android by itself. While it waits, tools/fastboot.py (and so
     mobile.py) now prints every Sony USB device Windows sees, its ID and its driver: 0FCE:0DDE = fastboot (it needs
