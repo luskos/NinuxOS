@@ -7,6 +7,21 @@ Settings - so the owner always knows which build is on the phone. How to get it 
 
 Newest first.
 
+- **M0.6.00** (1 December 2026)
+  - **The keyboard the right way round**: the owner saw it upright and closing when turned sideways - this phone's
+    accelerometer has its X along the long side. The axes are swapped; Edit / Write (and an alarm's name) now wait for
+    the phone to be turned ("Turn the phone sideways to type") and the keyboard comes level whichever side it is
+    turned to; without the tilt (or with it off in Settings) it comes at once, turned as Settings says.
+  - **The sound, the 7x30's way**: the PCM out's commands were numbered wrong (their size is an int, not the
+    32-byte settings), and the MSM7x30 plays nothing until a sound device is switched on and the stream routed to it.
+    Now /dev/msm_audio_dev_ctrl lists the devices, the speaker ("speaker ... rx", else the handset) is switched on, the
+    PCM session routed to it, then started. The Music page, the Metronome and the senses page say which device plays,
+    or which step failed.
+  - **Metronome** (home's second page): 30 - 240 beats a minute, the first beat higher, four lights, vibrate on the
+    beat (it works even if the speaker does not).
+  - **Bench** (home's second page): what the phone does in a second - additions, MB copied, whole screens drawn; the
+    SD card once the storage object mounts it.
+  - The stopwatch's buttons: rounded rectangles.
 - **M0.5.00** (1 December 2026) - the owner's second list
   - **Battery**: the icon's bar filled to whole pixels (no empty row); the battery found where the kernel keeps it
     (the first power supply of type Battery - its name differs by phone), "--" if none (never a made-up 82%); the

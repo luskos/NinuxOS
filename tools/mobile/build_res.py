@@ -61,7 +61,7 @@ P_LOCK, P_HOME, P_CC, P_NOTIF = 0, 1, 2, 3
 P_APP = {a: 4 + i for i, a in enumerate(APPS)}
 P_WIFI, P_BT, P_AIR, P_NOTE = 20, 21, 22, 23
 P_DISPLAY, P_SOUNDS, P_GENERAL, P_HOME2, P_STOPWATCH = 24, 25, 26, 27, 28
-P_DIAG, P_TORCH = 40, 41                 # drawn by the program itself (no picture)
+P_DIAG, P_TORCH, P_METRO, P_BENCH = 40, 41, 45, 46                 # drawn by the program itself (no picture)
 
 FONTFILE = {200: 'Inter-ExtraLight', 300: 'Inter-Light', 400: 'Inter-Regular', 500: 'Inter-Medium',
             600: 'Inter-SemiBold', 700: 'Inter-Bold'}
@@ -430,7 +430,7 @@ def home_page(pg, pack):
 
 
 HOME2 = [('Torch', '🔦', '#ffd60a,#ff9500'), ('Senses', '🧭', '#636366,#3a3a3c'), ('Stopwatch', '⏱️', '#ff9500,#ff6b5a'),
-         ('Constructor', '🔧', '#1c1c1e,#48484a')]
+         ('Constructor', '🔧', '#1c1c1e,#48484a'), ('Metronome', '🥁', '#af52de,#5856d6'), ('Bench', '📊', '#30d158,#0a84ff')]
 
 
 def home2_page(pg, pack):
@@ -440,7 +440,7 @@ def home2_page(pg, pack):
                        "return k; }" % ''.join('<div class="app"><div class="app-icon" style="background:linear-gradient(135deg,%s)">'
                                                '%s</div><span class="app-name">%s</span></div>' % (c, e, n) for n, e, c in HOME2))
     pg.evaluate("nx.q('#homeTimeStatus').style.color = ''")
-    act = [(A_GOTO, P_TORCH), (A_GOTO, P_DIAG), (A_GOTO, P_STOPWATCH), (A_EXIT, 0)]
+    act = [(A_GOTO, P_TORCH), (A_GOTO, P_DIAG), (A_GOTO, P_STOPWATCH), (A_EXIT, 0), (A_GOTO, P_METRO), (A_GOTO, P_BENCH)]
     hits = ["nx.hit(nx.qa('.apps-grid .app')[%d], %d, %d)" % (i, a, g) for i, (a, g) in enumerate(act)]
     hits += ["nx.hit(nx.qa('.dock .app-icon')[%d], %d, %d)" % (i, A_GOTO, P_APP[a]) for i, a in enumerate(APPS[:4])]
     slots = pg.evaluate("() => [nx.text(nx.q('#homeTimeStatus'), %d, %r), nx.fill(nx.q('#batteryLevel2'), %d), %s]"
@@ -668,10 +668,10 @@ def general_live(pg, pack, full):
 
 STOPWATCH_HTML = ('<div style="text-align:center;padding:60px 0 30px;"><div id="sw" style="font-size:64px;font-weight:200;'
                   'letter-spacing:1px;">0:00.00</div></div><div style="display:flex;justify-content:space-around;">'
-                  '<div id="sw-reset" style="width:84px;height:84px;border-radius:50%;background:#333;display:flex;'
+                  '<div id="sw-reset" style="width:150px;height:58px;border-radius:16px;background:#333;display:flex;'
                   'align-items:center;justify-content:center;font-size:17px;">Reset</div>'
-                  '<div id="sw-go" style="width:84px;height:84px;border-radius:50%;background:#0a3d1a;color:#30d158;'
-                  'display:flex;align-items:center;justify-content:center;font-size:16px;">Go / Stop</div></div>')
+                  '<div id="sw-go" style="width:150px;height:58px;border-radius:16px;background:#0a3d1a;color:#30d158;'
+                  'display:flex;align-items:center;justify-content:center;font-size:17px;">Start / Stop</div></div>')
 
 
 def stopwatch_live(pg, pack, full):

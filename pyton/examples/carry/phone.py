@@ -128,6 +128,29 @@ STOTAL = 1
 TUNE = -1
 PCMCFG = bytes(32)
 SINE = bytes(256)
+P_METRO = 45
+P_BENCH = 46
+EDPEND = 0
+EDPP = 0
+EDPM = 0
+EDPK = 0
+CTLFD = -1
+SESS = bytes(8)
+NUMB = bytes(8)
+DLST = bytes(8)
+DEVL = 0
+SNDDEV = bytes(64)
+ROUTEB = bytes(16)
+MBPM = 100
+MON = 0
+MVIB = 0
+MBEAT = 0
+MSHOWN = -1
+MCNT = 0
+CLK = 0
+CPH = 0
+BRES = bytes(64)
+BDONE = 0
 P_DIAG = 40
 P_TORCH = 41
 P_ALSET = 42
@@ -830,7 +853,14 @@ def value(v, cell):
         if SNDST == 3:
             tput("it would not start")
         if SNDST == 4:
-            tput("open - playing through msm_pcm_out")
+            tput("playing to ")
+            tput(SNDDEV)
+        if SNDST == 8:
+            tput("open, but not routed to ")
+            tput(SNDDEV)
+        if SNDST == 9:
+            tput("open, no speaker: ")
+            tput(SNDDEV)
     elif v == 17:
         e = SWACC
         if SWRUN == 1:
@@ -890,6 +920,10 @@ def draw():
             ringpage()
         if PAGE == P_MSGV:
             msgview()
+        if PAGE == P_METRO:
+            metro()
+        if PAGE == P_BENCH:
+            bench()
         sys(54, SFD, 17926, VI)
         return 0
     if ROT != 0:
@@ -1162,6 +1196,14 @@ def codetap(x, y):
         if y < 120:
             return goto(P_MSGS)
         return 0
+    if PAGE == P_METRO:
+        return metrotap(x, y)
+    if PAGE == P_BENCH:
+        if y < 100:
+            return goto(P_HOME2)
+        if y >= 560 and y < 624:
+            return benchrun()
+        return 0
     if PAGE == P_TORCH or PAGE == P_RING:
         if PAGE == P_RING:
             return ringstop()
@@ -1172,7 +1214,7 @@ def codetap(x, y):
             alsave()
             return goto(P_CLOCK)
         if y >= 90 and y < 154:
-            return openedit(ALD + 64 + ALIDX * 32, 28, 2)
+            return startedit(ALD + 64 + ALIDX * 32, 28, 2)
         if y >= 300 and y < 360:
             if x < 240:
                 m = m - 60
@@ -1227,6 +1269,150 @@ def alarms():
     return 0
 
 
+def metro():
+    box(0, 0, W, H, 0)
+    tclear()
+    tput("< Home")
+    tdraw(0, 20, 50, 0, 0x0A84FF, 256, 0)
+    tclear()
+    tput("Metronome")
+    tdraw(1, W // 2, 50, 1, 0xFFFFFF, 256, 0)
+    tclear()
+    tnum(MBPM, 0)
+    tdraw(3, W // 2, 210, 1, 0xFFFFFF, 256, 0)
+    tclear()
+    tput("beats a minute")
+    tdraw(2, W // 2, 245, 1, 0x8E8E93, 256, 0)
+    button(20, 280, 100, 56, "- 10", 0x2C2C2E, 0xFFFFFF)
+    button(130, 280, 100, 56, "- 1", 0x2C2C2E, 0xFFFFFF)
+    button(250, 280, 100, 56, "+ 1", 0x2C2C2E, 0xFFFFFF)
+    button(360, 280, 100, 56, "+ 10", 0x2C2C2E, 0xFFFFFF)
+    k = 0
+    while k < 4:
+        c = 0x2C2C2E
+        if MON == 1 and k == MBEAT:
+            c = 0xFF9500
+            if k == 0:
+                c = 0xFF375F
+        glass(60 + k * 100, 380, 60, 60, 30, c, 256, 0)
+        k = k + 1
+    if MON == 1:
+        button(30, 480, 420, 64, "Stop", 0x3A1C1C, 0xFF453A)
+    else:
+        button(30, 480, 420, 64, "Start", 0x0A3D1A, 0x30D158)
+    if MVIB == 1:
+        button(30, 560, 420, 56, "Vibrate on the beat: on", 0x2C2C2E, 0xFFFFFF)
+    else:
+        button(30, 560, 420, 56, "Vibrate on the beat: off", 0x2C2C2E, 0x8E8E93)
+    value(23, 0)
+    tdraw(2, W // 2, 660, 1, 0x8E8E93, 256, 0)
+    return 0
+
+
+def metrotap(x, y):
+    global MBPM, MON, MVIB, MCNT, MBEAT, SNDT
+    if y < 100:
+        MON = 0
+        return goto(P_HOME2)
+    if y >= 280 and y < 336:
+        if x < 120:
+            MBPM = MBPM - 10
+        elif x < 240:
+            MBPM = MBPM - 1
+        elif x < 360:
+            MBPM = MBPM + 1
+        else:
+            MBPM = MBPM + 10
+        if MBPM < 30:
+            MBPM = 30
+        if MBPM > 240:
+            MBPM = 240
+        return 1
+    if y >= 480 and y < 544:
+        MON = 1 - MON
+        if MON == 1:
+            MCNT = 0
+            MBEAT = 3
+            SNDT = msnow()
+            soundopen()
+        return 1
+    if y >= 560 and y < 616:
+        MVIB = 1 - MVIB
+        return 1
+    return 0
+
+
+def bench():
+    box(0, 0, W, H, 0)
+    tclear()
+    tput("< Home")
+    tdraw(0, 20, 50, 0, 0x0A84FF, 256, 0)
+    tclear()
+    tput("Bench")
+    tdraw(1, W // 2, 50, 1, 0xFFFFFF, 256, 0)
+    tclear()
+    tput("What this phone does in a second")
+    tdraw(2, W // 2, 110, 1, 0x8E8E93, 256, 0)
+    y = 170
+    k = 0
+    while k < 4:
+        glass(20, y + k * 90, 440, 76, 16, 0x1C1C1E, 256, 0)
+        tclear()
+        tput(nth("The processor|The memory|The screen|The card (SD)|", k))
+        tdraw(1, 40, y + k * 90 + 32, 0, 0xFFFFFF, 256, 0)
+        tclear()
+        if BDONE == 0:
+            tput("-")
+        elif k == 3:
+            tput("not mounted yet (the storage object comes next)")
+        else:
+            tnum(peek(BRES + k * 4), 0)
+            tput(nth(" million additions| MB copied| whole screens drawn|", k))
+        tdraw(2, 40, y + k * 90 + 58, 0, 0x8E8E93, 256, 0)
+        k = k + 1
+    button(30, 560, 420, 64, "Run the bench", 0x0A84FF, 0xFFFFFF)
+    return 0
+
+
+def benchrun():
+    # each measure: as many rounds as fit in a quarter of a second, then made into a second
+    global BDONE
+    box(30, 560, 420, 64, 0)
+    button(30, 560, 420, 64, "Running ...", 0x2C2C2E, 0xFFFFFF)
+    sys(54, SFD, 17926, VI)
+    t0 = msnow()
+    n = 0
+    a = 1
+    while msnow() - t0 < 250:
+        i = 0
+        while i < 100000:
+            a = a + i
+            i = i + 1
+        n = n + 1
+    poke(BRES, n * 100000 * 4 // 1000000 + (a & 0))
+    m = sys6(192, 0, 4194304, 3, 34, -1, 0)
+    t0 = msnow()
+    n = 0
+    while msnow() - t0 < 250:
+        s = m
+        d = m + 2097152
+        e = d
+        while s < e:
+            poke(d, peek(s))
+            s = s + 4
+            d = d + 4
+        n = n + 1
+    poke(BRES + 4, n * 2 * 4)
+    t0 = msnow()
+    n = 0
+    while msnow() - t0 < 250:
+        box(0, 0, W, H, rgb(n & 255, 40, 80))
+        n = n + 1
+    poke(BRES + 8, n * 4)
+    BDONE = 1
+    return 1
+
+
 def dline(y, f, col):
     tdraw(f, 20, y, 0, col, 256, 0)
     return y + 26
@@ -1241,7 +1427,7 @@ def diag():
     tput("< Settings")
     tdraw(0, 20, 50, 0, 0x0A84FF, 256, 0)
     tclear()
-    tput("The phone's senses - M0.5.00")
+    tput("The phone's senses - M0.6.00")
     y = dline(100, 1, 0xFFFFFF)
     tclear()
     tput("Touch raw ")
@@ -1512,7 +1698,8 @@ def calcpress(k):
 
 
 def goto(p):
-    global PAGE, SCROLL, BACKTO
+    global PAGE, SCROLL, BACKTO, EDPEND
+    EDPEND = 0
     if p >= 40 and PAGE < 40:
         BACKTO = PAGE
     if p == P_TORCH:
@@ -1671,9 +1858,9 @@ def act(a, arg, x, sx, sw):
             return 1
         NCUR = n
         PAGE = P_NOTE
-        return openedit(NOTES + n * 1024, 1000, 1)
+        return startedit(NOTES + n * 1024, 1000, 1)
     if a == 23:
-        return openedit(NOTES + NCUR * 1024, 1000, 1)
+        return startedit(NOTES + NCUR * 1024, 1000, 1)
     if a == 24:
         MBOX = 3 - MBOX
         return 1
@@ -2931,6 +3118,20 @@ def editor():
     return 0
 
 
+def startedit(p, most, kind):
+    # the tilt known and in use: wait for the phone to be turned sideways (the keyboard then comes level that way);
+    # without it: at once, turned as Settings says
+    global EDPEND, EDPP, EDPM, EDPK
+    if ACC == 1 and peek8(VARS + 13) == 1 and ORI == 0:
+        EDPEND = 1
+        EDPP = p
+        EDPM = most
+        EDPK = kind
+        toast("Turn the phone sideways to type")
+        return 1
+    return openedit(p, most, kind)
+
+
 def openedit(p, most, kind):
     # the sideways keyboard on the text at p (kind 1 a note, 2 an alarm's name), turned as Settings says
     global EDP, EDMAX, EDK, ROT, KSH, KNUM
@@ -3010,17 +3211,17 @@ def edtap(x, y):
 
 def orient():
     # the tilt, every frame: sideways (1 or 2) or upright (0), held a quarter of a second before it counts
-    global RWANT, RCNT, ORI, ROT, NOEDIT, NCUR, KSH, KNUM, PAGE
+    global RWANT, RCNT, ORI, ROT, NOEDIT, NCUR, KSH, KNUM, PAGE, EDPEND
     if ACC == 0:
         return 0
     want = ORI
-    ax = iabs(AX)
-    ay = iabs(AY)
+    ax = iabs(AY)                                            # (the Xperia PLAY: X along the long side, Y across)
+    ay = iabs(AX)
     if peek8(VARS + 5) == 1 or peek8(VARS + 13) == 0:
         want = 0
     elif ax > ay * 2 and ax * 3 > iabs(AZ) * 2:
         want = 1
-        if AX < 0:
+        if AY < 0:
             want = 2
     elif ay > ax * 2:
         want = 0
@@ -3037,6 +3238,14 @@ def orient():
         if ROT != 0:
             edclose()
             NOEDIT = 0
+        return 1
+    if EDPEND == 1:
+        EDPEND = 0                                           # Edit / Write waited for the phone to be turned
+        openedit(EDPP, EDPM, EDPK)
+        if KSIDE == 1:
+            ROT = ORI
+        else:
+            ROT = 3 - ORI
         return 1
     if NOEDIT == 0 and (PAGE == P_NOTES or PAGE == P_NOTE):
         if PAGE == P_NOTES:
@@ -3337,33 +3546,97 @@ def stopsound():
     return 0
 
 
-def soundopen():
-    # the MSM7x30's PCM out (/dev/msm_pcm_out, a misc device): its node made, opened, set to 22050 Hz stereo, started
-    global SNDFD, SNDST, SNDBUF
-    if SNDFD >= 0:
-        return 1
-    fd = sys(5, "/dev/msm_pcm_out", 1, 0)
-    if fd < 0 and readfile("/sys/class/misc/msm_pcm_out/dev") > 0:
+def mkmisc(dev, sysdev):
+    # a misc device's node made from its number in sysfs (if the image has none), opened for writing
+    fd = sys(5, dev, 2, 0)
+    if fd < 0 and readfile(sysdev) > 0:
         maj = numat(FBUF)
         i = 0
         while peek8(FBUF + i) != 58 and peek8(FBUF + i) != 0:
             i = i + 1
-        sys(14, "/dev/msm_pcm_out", 8576, maj * 256 + numat(FBUF + i + 1))
-        fd = sys(5, "/dev/msm_pcm_out", 1, 0)
+        sys(14, dev, 8576, maj * 256 + numat(FBUF + i + 1))
+        fd = sys(5, dev, 2, 0)
+    return fd
+
+
+def speaker():
+    # /dev/msm_audio_dev_ctrl: the sound devices listed, the speaker (a "speaker ... rx") found and switched on;
+    # its id, or -1
+    global CTLFD, DEVL
+    if CTLFD < 0:
+        CTLFD = mkmisc("/dev/msm_audio_dev_ctrl", "/sys/class/misc/msm_audio_dev_ctrl/dev")
+    if CTLFD < 0:
+        pcopy(SNDDEV, "no msm_audio_dev_ctrl")
+        return -1
+    if sys(54, CTLFD, -2147196652, NUMB) < 0:                 # AUDIO_GET_NUM_SND_DEVICE
+        pcopy(SNDDEV, "the devices could not be counted")
+        return -1
+    n = peek(NUMB)
+    if n > 60:
+        n = 60
+    if DEVL == 0:
+        DEVL = sys6(192, 0, 8192, 3, 34, -1, 0)
+    poke(DLST, n)
+    poke(DLST + 4, DEVL)
+    if sys(54, CTLFD, -1073192683, DLST) < 0:                 # AUDIO_GET_SND_DEVICES
+        pcopy(SNDDEV, "the devices could not be listed")
+        return -1
+    st = 72                                                  # dev_name[64]; older kernels: dev_name[44] (52)
+    c = peek8(DEVL + 72 + 8)
+    if n > 1 and (c < 97 or c > 122):
+        st = 52
+    pick = -1
+    i = 0
+    while i < n:
+        nm = DEVL + i * st + 8
+        if pick < 0 and has(nm, "speaker") == 1 and has(nm, "rx") == 1:
+            pick = i
+        i = i + 1
+    i = 0
+    while i < n and pick < 0:
+        if has(DEVL + i * st + 8, "handset_rx") == 1:
+            pick = i
+        i = i + 1
+    if pick < 0:
+        pcopy(SNDDEV, "no speaker among the devices")
+        return -1
+    pcopy(SNDDEV, DEVL + pick * st + 8)
+    poke(NUMB, peek(DEVL + pick * st))
+    sys(54, CTLFD, 1074028822, NUMB)                         # AUDIO_ENABLE_SND_DEVICE
+    return peek(DEVL + pick * st)
+
+
+def soundopen():
+    # the MSM7x30's PCM out: opened, set to 22050 Hz stereo, its session routed to the speaker, started
+    global SNDFD, SNDST, SNDBUF
+    if SNDFD >= 0:
+        return 1
+    dev = speaker()
+    fd = mkmisc("/dev/msm_pcm_out", "/sys/class/misc/msm_pcm_out/dev")
     if fd < 0:
         SNDST = 1
         return 0
-    sys(54, fd, -2145361661, PCMCFG)                          # AUDIO_GET_CONFIG
+    sys(54, fd, -2147196669, PCMCFG)                          # AUDIO_GET_CONFIG
     poke(PCMCFG + 8, 2)
     poke(PCMCFG + 12, 22050)
-    if sys(54, fd, 1075863812, PCMCFG) < 0:                  # AUDIO_SET_CONFIG
+    SNDST = 4
+    if sys(54, fd, 1074028804, PCMCFG) < 0:                   # AUDIO_SET_CONFIG
         SNDST = 2
+    poke(SESS, 0)
+    sys(54, fd, -2147327662, SESS)                            # AUDIO_GET_SESSION_ID
+    if dev >= 0:
+        poke(ROUTEB, 2)                                      # AUDIO_ROUTE_STREAM_PLAYBACK
+        poke(ROUTEB + 4, peek(SESS) & 65535)
+        poke(ROUTEB + 8, dev)
+        if sys(54, CTLFD, 1074553112, ROUTEB) < 0:            # AUDIO_ROUTE_STREAM
+            SNDST = 8
+    else:
+        SNDST = 9
     if sys(54, fd, 1074028800, 0) < 0:                       # AUDIO_START
         SNDST = 3
         sys(6, fd, 0, 0)
         return 0
     SNDFD = fd
-    SNDST = 4
     if SNDBUF == 0:
         SNDBUF = sys6(192, 0, 65536, 3, 34, -1, 0)
     return 1
@@ -3417,8 +3690,8 @@ def nstep(n):
 
 def soundtick():
     # as many samples as the time since the last asks for: a soft bell (each note fading), into the PCM out
-    global NIDX, NREM, PHASE, PINC, ENV, SPLAYED, SNDT, TUNE
-    if TUNE < 0:
+    global NIDX, NREM, PHASE, PINC, ENV, SPLAYED, SNDT, TUNE, MCNT, MBEAT, CLK, CPH
+    if TUNE < 0 and MON == 0:
         return 0
     t = msnow()
     want = (t - SNDT) * 22050 // 1000
@@ -3427,12 +3700,36 @@ def soundtick():
     if want > 4000:
         want = 4000
     SNDT = SNDT + want * 1000 // 22050
-    m = melody(TUNE)
+    m = melody(0)
+    if TUNE >= 0:
+        m = melody(TUNE)
     vol = VOL
     if PAGE == P_RING:
         vol = 100
+    per = 22050 * 60 // MBPM
     i = 0
     while i < want:
+        s = 0
+        if MON == 1:                                         # the metronome: a click at every beat, the first higher
+            if MCNT <= 0:
+                MCNT = per
+                MBEAT = (MBEAT + 1) % 4
+                CLK = 700
+                if MVIB == 1:
+                    vibrate(40)
+            MCNT = MCNT - 1
+            if CLK > 0:
+                if MBEAT == 0:
+                    CPH = CPH + nstep(96)
+                else:
+                    CPH = CPH + nstep(88)
+                s = sine((CPH >> 16) & 255) * CLK // 700 * vol // 100
+                CLK = CLK - 1
+        if TUNE < 0:
+            if SNDFD >= 0:
+                poke(SNDBUF + i * 4, (s & 65535) | ((s & 65535) << 16))
+            i = i + 1
+            continue
         if NREM <= 0:
             if peek8(m + NIDX * 2) == 0:
                 if TUNE >= 3 or PAGE == P_RING:
@@ -3441,7 +3738,9 @@ def soundtick():
                 else:
                     poke8(VARS + 12, 0)                      # a song: at its end it stops
                     TUNE = -1
-                    return 1
+                    if MON == 0:
+                        return 1
+                    continue
             c = peek8(m + NIDX * 2)
             NREM = (peek8(m + NIDX * 2 + 1) - 48) * eighth(TUNE)
             PINC = 0
@@ -3449,10 +3748,9 @@ def soundtick():
                 PINC = nstep(c)
             ENV = 30000
             NIDX = NIDX + 1
-        s = 0
         if PINC > 0:
             PHASE = PHASE + PINC
-            s = sine((PHASE >> 16) & 255) * (ENV >> 7) // 256 * vol // 100
+            s = s + sine((PHASE >> 16) & 255) * (ENV >> 7) // 256 * vol // 100
             ENV = ENV - ENV // 6000 - 1
             if ENV < 0:
                 ENV = 0
@@ -3562,7 +3860,7 @@ def loadpack():
 
 
 def main():
-    global TOASTT, LPF, ALD, MSG, TICK, IDLE, SHOWT, FB, LINE, ROFF, GOFF, BOFF, M, W, H, SFD, LASTMIN, NIMG, OIMG, OPG, OSL, OFN, TXT, CR, COMP, NOTES
+    global MSHOWN, TOASTT, LPF, ALD, MSG, TICK, IDLE, SHOWT, FB, LINE, ROFF, GOFF, BOFF, M, W, H, SFD, LASTMIN, NIMG, OIMG, OPG, OSL, OFN, TXT, CR, COMP, NOTES
     TXT = TB
     sys(39, "/proc", 493, 0)
     sys6(21, "proc", "/proc", "proc", 0, 0, 0)
@@ -3643,6 +3941,11 @@ def main():
             hit = 1
         if PAGE == P_STOPW and SWRUN == 1 and TICK % 3 == 0:
             hit = 1
+        if MON == 1:
+            IDLE = 0
+            if PAGE == P_METRO and MBEAT != MSHOWN:
+                MSHOWN = MBEAT
+                hit = 1
         if PAGE == P_RING and TICK % 40 == 0:
             vibrate(700)
         if alarms() == 1:

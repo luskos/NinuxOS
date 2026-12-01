@@ -28,3 +28,14 @@ first. Each line: what the object needs from the phone, and the risk.
 
 Shared, all along: text input everywhere a field is (the sideways keyboard of Notes, made one object); the pinch
 zoom; the cast taking news from every object (a new message, an alarm, a low battery).
+
+## The 128 GB card and Vatman (the owner, 1 December 2026: "use the memory card for Vatman, to speed the system up?")
+
+Answered plainly: **no speed comes from the card.** Vatman's gains (test/vatman/RESULTS.md) come from a circuit turned
+into machine code (13 times), rows given to all the cores (4 times) and wide instructions (2.8 times) - and for rows far
+larger than the caches, "the memory is the limit". A microSD card behind this 2011 phone's controller reads perhaps 10 -
+20 MB a second; the phone's own RAM copies hundreds of MB a second (the Bench page measures it): computing out of the
+card would be tens of times SLOWER than out of RAM, and wear the card. What does fit the Xperia PLAY: Vatman's circuits
+as ARM code, and NEON (the Scorpion core's 128-bit wide instructions) for rows - one core only, so no cores to share.
+**The card IS worth having for storage**: the notes, messages and alarms that survive the power, music and pictures,
+Vatman's circuits and data kept between runs. That is #3 above (the card did not mount in v3.2.33 - errno 6), next.
