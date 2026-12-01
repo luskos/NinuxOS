@@ -360,6 +360,8 @@ TRB = 0
 TLOGN = 0
 SMSTO = bytes(40)
 SMSTXT = bytes(200)
+SMSPICK = 0
+PEOPLE = bytes(100)
 SMSWAIT = 0
 ANT = 0
 ANDIR = 0
@@ -447,6 +449,10 @@ SCANB = 0
 IFR = bytes(40)
 IWR = bytes(32)
 RDONE = bytes(16)
+BCMP = bytes(512)
+HCDP = bytes(256)
+WIF = bytes(16)
+FWB2 = 0
 HB = bytes(4096)
 HCMD = bytes(32)
 FTX = bytes(8200)
@@ -1186,6 +1192,10 @@ def drawpage():
         calscreen()
         sys(54, SFD, 17926, VI)
         return 0
+    if ROT != 0:
+        editor()                                             # writing: the keyboard, whatever page it was opened on
+        sys(54, SFD, 17926, VI)
+        return 0
     if PAGE >= 40 and landpage() == 1:
         landdraw(real)
         sys(54, SFD, 17926, VI)
@@ -1849,7 +1859,7 @@ def diag():
     tput("< Settings")
     tdraw(0, 20, 50, 0, 0x0A84FF, 256, 0)
     tclear()
-    tput("The phone's senses - M0.9.40")
+    tput("The phone's senses - M0.9.41")
     y = dline(100, 1, 0xFFFFFF)
     tclear()
     tput("Touch raw ")
@@ -2723,6 +2733,12 @@ def onkey(code):
         return ringstop()
     if ROT != 0 and (code == 158 or code == 102):            # Back / Home while writing: kept, the keyboard closed
         return edclose()
+    if code == 217 or code == 139 or code == 229:            # Search / Menu: send, on a message being written
+        if ROT != 0 and EDK == 4:
+            edclose()
+            return smssend()
+        if PAGE == P_SMSNEW:
+            return smssend()
     if PAGE == P_XMB:
         if code == 158 or code == 102:
             return goto(1)
@@ -3783,8 +3799,15 @@ def editor():
         tput("The alarm's name")
     ltdraw(1, H // 2, 34, 1, 0xFFFFFF)
     tclear()
-    tput("Done")
-    ltdraw(0, H - 18, 34, 2, 0x0A84FF)
+    if EDK == 4:
+        tput("Send")                                         # a message: sent from the keyboard itself
+        ltdraw(0, H - 18, 34, 2, 0x30D158)
+        tclear()
+        tput("Search key: send   Back: keep")
+        ltdraw(2, H // 2, W - 8, 1, 0x8E8E93)
+    else:
+        tput("Done")
+        ltdraw(0, H - 18, 34, 2, 0x0A84FF)
     p = EDP
     if peek8(p) == 0:
         tclear()
@@ -3889,6 +3912,9 @@ def edtap(x, y):
             PAGE = P_NOTES
             return 1
         if lx > H - 140:
+            if EDK == 4:
+                edclose()
+                return smssend()
             return edclose()
         return 0
     id = keyat(lx, ly)
@@ -4785,7 +4811,7 @@ def loadpack():
     return receive()
 
 
-# ---- M0.9.40: themes, the gallery, files, Snake, Blocks ----------------------------------------------------------------
+# ---- M0.9.41: themes, the gallery, files, Snake, Blocks ----------------------------------------------------------------
 
 def th(k):
     # the chosen theme's colour k (0 background, 1 card, 2..5 accents, 6 text, 7 dim, 8..11 the combination)
@@ -5028,7 +5054,7 @@ def themetap(x, y):
     return 0
 
 
-# ---- Files: the owner's things only - his notes, messages, events, alarms, and the card (M0.9.40) --------------------
+# ---- Files: the owner's things only - his notes, messages, events, alarms, and the card (M0.9.41) --------------------
 # The system's own files are not shown. The card is read as it is: exFAT, read only (TODO T145, the first part) -
 # its boot sector, its FAT, its directories (file entries, stream entries, names in UTF-16), a file's first bytes.
 
@@ -6102,7 +6128,7 @@ def gamekey(code):
     return bdrop()
 
 
-# ---- the slide: the game menu (M0.9.40) ----------------------------------------------------------------------------
+# ---- the slide: the game menu (M0.9.41) ----------------------------------------------------------------------------
 # The PLAY's gamepad slides out: the phone is held sideways, and NinuxOS turns into a menu of its own for the D-pad -
 # categories across, their items down (as the PSP's), in the theme's colours. The slide closed: back to the phone.
 
@@ -6423,7 +6449,7 @@ def xmbfinger(dx, dy):
     return 0
 
 
-# ---- the sound's volume through ALSA's controls (M0.9.40) ----------------------------------------------------------
+# ---- the sound's volume through ALSA's controls (M0.9.41) ----------------------------------------------------------
 
 def mput(t):
     k = nlen(MIXP)
@@ -6606,7 +6632,7 @@ def mixer(sess, dev):
     sys(6, fd, 0, 0)
     return 1
 
-# ---- the SD card: found, named, read - nothing written (M0.9.40) ----------------------------------------------------
+# ---- the SD card: found, named, read - nothing written (M0.9.41) ----------------------------------------------------
 
 def cpath(suffix):
     # CPATH: /sys/block/<the card> + suffix
@@ -6832,7 +6858,7 @@ def cardtext3(k):
 
 
 
-# ---- the calendar's events (M0.9.40) ---------------------------------------------------------------------------------
+# ---- the calendar's events (M0.9.41) ---------------------------------------------------------------------------------
 # up to 16: each 64 bytes - its day (days since 1 January 1970), its minute of the day, its sound, rung, its name
 
 def evat(i):
@@ -7159,7 +7185,7 @@ def evring(m):
     return 0
 
 
-# ---- the life of the interface (M0.9.40): pages that slide in and settle, the press, the ripple ---------------------
+# ---- the life of the interface (M0.9.41): pages that slide in and settle, the press, the ripple ---------------------
 
 def cpw(d, src, n):
     e = d + n * 4
@@ -7360,7 +7386,7 @@ def hmaxof():
 
 
 
-# ---- telephony (M0.9.40): the modem reached through its AT channel, in a process of its own ------------------------
+# ---- telephony (M0.9.41): the modem reached through its AT channel, in a process of its own ------------------------
 # The MSM7x30's modem (Qualcomm's AMSS on its own processor) talks over shared-memory channels; Sony's Android speaks
 # Qualcomm's RPC to it, but many of these modems also answer the old AT commands on one of the smd channels. A process
 # of its own (an open of a channel can wait seconds) finds the one that answers "AT" with OK, asks the SIM, the
@@ -7792,17 +7818,39 @@ def smsnew():
     tdraw(2, 40, 119, 0, th(7), 256, 0)
     tclear()
     if peek8(SMSTO) == 0:
-        tput("the number, with the keys")
+        tput("a number, or People")
         tdraw(2, 90, 119, 0, th(7), 256, 0)
     else:
         tput(SMSTO)
         tdraw(0, 90, 120, 0, th(6), 256, 0)
-    k = 0
-    while k < 12:
-        x = 30 + (k % 3) * 144
-        y = 154 + (k // 3) * 60
-        button(x, y, 132, 52, nth("1|2|3|4|5|6|7|8|9|+|0|<|", k), th(1), th(6))
-        k = k + 1
+    tclear()
+    if SMSPICK == 0:
+        tput("People >")
+    else:
+        tput("Keys >")
+    tdraw(2, 440, 119, 2, th(2), 256, 0)
+    if SMSPICK == 1:
+        n = people()
+        if n == 0:
+            tclear()
+            tput("Nobody yet - people come from your messages")
+            tdraw(2, W // 2, 250, 1, th(7), 256, 0)
+        k = 0
+        while k < n:
+            y = 154 + k * 60
+            glass(30, y, 420, 52, 14, th(1), 256, 0)
+            glass(44, y + 10, 32, 32, 16, peek(AVC + (k % 4) * 4), 256, 0)
+            tclear()
+            tput(PEOPLE + k * 24)
+            tdraw(0, 92, y + 33, 0, th(6), 256, 0)
+            k = k + 1
+    else:
+        k = 0
+        while k < 12:
+            x = 30 + (k % 3) * 144
+            y = 154 + (k // 3) * 60
+            button(x, y, 132, 52, nth("1|2|3|4|5|6|7|8|9|+|0|<|", k), th(1), th(6))
+            k = k + 1
     glass(20, 400, 440, 150, 16, th(1), 256, 0)
     if peek8(SMSTXT) == 0:
         tclear()
@@ -7826,6 +7874,9 @@ def smsnew():
     else:
         tput("Looking for the modem ...")
     tdraw(2, 40, 572, 0, th(7), 256, 0)
+    tclear()
+    tput("the Search key sends too")
+    tdraw(2, W // 2, 690, 1, th(7), 256, 0)
     if SMSWAIT == 1:
         button(30, 600, 420, 60, "Sending ...", th(1), th(6))
     else:
@@ -7833,12 +7884,60 @@ def smsnew():
     return 0
 
 
+def people():
+    # the people already in Messages (who wrote, to whom was written), each once: up to four, newest first
+    n = 0
+    i = 11
+    while i >= 0 and n < 4:
+        p = MSG + i * 256
+        if peek8(p) != 0:
+            nm = p + 1
+            if peek8(nm) == 84 and peek8(nm + 1) == 111 and peek8(nm + 2) == 32:
+                nm = nm + 3                                  # "To ..."
+            if peek8(nm) == 78 and peek8(nm + 1) == 111 and peek8(nm + 2) == 116:
+                nm = nm + 14                                 # "Not sent - to ..."
+            if (peek8(nm) >= 48 and peek8(nm) <= 57) or peek8(nm) == 43:
+                k = 0
+                dup = 0
+                while k < n:
+                    if same(PEOPLE + k * 24, nm) == 1:
+                        dup = 1
+                    k = k + 1
+                if dup == 0:
+                    k = 0
+                    while peek8(nm + k) != 0 and k < 22:
+                        poke8(PEOPLE + n * 24 + k, peek8(nm + k))
+                        k = k + 1
+                    poke8(PEOPLE + n * 24 + k, 0)
+                    n = n + 1
+        i = i - 1
+    return n
+
+
+def same(a, b):
+    i = 0
+    while peek8(a + i) == peek8(b + i):
+        if peek8(a + i) == 0:
+            return 1
+        i = i + 1
+    return 0
+
+
 def smstap(x, y):
-    global SMSWAIT
+    global SMSWAIT, SMSPICK
     if y < 76:
         return goto(P_MSGS)
     if SMSWAIT == 1:
         return 0
+    if y >= 82 and y < 142 and x > 330:
+        SMSPICK = 1 - SMSPICK
+        return 1
+    if SMSPICK == 1 and y >= 154 and y < 154 + 4 * 60:
+        k = (y - 154) // 60
+        if k < people():
+            pcopy(SMSTO, PEOPLE + k * 24)
+            SMSPICK = 0
+        return 1
     if y >= 154 and y < 154 + 4 * 60:
         k = ((y - 154) // 60) * 3 + (x - 24) // 144
         if k < 0 or k > 11:
@@ -7855,6 +7954,16 @@ def smstap(x, y):
     if y >= 400 and y < 550:
         return startedit(SMSTXT, 160, 4)
     if y >= 600 and y < 660:
+        return smssend()
+    return 0
+
+
+def smssend():
+    # the message sent (from the page's Send, the keyboard's Send, or the Search key)
+    global SMSWAIT
+    if SMSWAIT == 1:
+        return 1
+    if 1 == 1:
         if nlen(SMSTO) < 3:
             return toast("The number first")
         if peek8(SMSTXT) == 0:
@@ -7875,7 +7984,7 @@ def smstap(x, y):
     return 0
 
 
-# ---- fast copies (M0.9.40): the kernel's own memcpy instead of a word at a time --------------------------------------
+# ---- fast copies (M0.9.41): the kernel's own memcpy instead of a word at a time --------------------------------------
 # A block written to the screen's device (pwrite on /dev/fb0) or to the memory file the page buffers live in (one
 # file in the RAM disk, mapped shared - the "arena") is copied by the kernel, many words a cycle. The PC system's
 # way (its blits are done by the hardware's own copy); here it makes a page's picture one call instead of 410 000
@@ -7947,7 +8056,7 @@ def abuf(k):
     return sys6(192, 0, W * H * 4, 3, 34, -1, 0)
 
 
-# ---- the effects over a saved page (M0.9.40): a ripple or a press is not a whole page drawn again ------------------
+# ---- the effects over a saved page (M0.9.41): a ripple or a press is not a whole page drawn again ------------------
 # After a page is drawn its picture is kept (CLEAN, in the arena - one kernel copy); a ripple's frame or a press puts
 # back only the rectangles the last effect covered, from CLEAN, and draws the new one over.
 
@@ -8025,7 +8134,7 @@ def fxframe():
     return 1
 
 
-# ---- the pictures decoded at the start by a process of their own (M0.9.40) ---------------------------------------
+# ---- the pictures decoded at the start by a process of their own (M0.9.41) ---------------------------------------
 # All of them (about 50 MB) in one shared memory: the program never stops to decode a page the first time it is
 # shown; a picture not yet ready is decoded where it is needed (the same bytes - the two cannot disagree).
 
@@ -8065,7 +8174,7 @@ def imgprep():
     return 1
 
 
-# ---- the radios: Wi-Fi and Bluetooth (M0.9.40), a process of their own --------------------------------------------
+# ---- the radios: Wi-Fi and Bluetooth (M0.9.41), a process of their own --------------------------------------------
 # The PLAY's Wi-Fi + Bluetooth chip sits on its SDIO bus (Wi-Fi) and a high-speed UART (Bluetooth). Its drivers and
 # firmware are Android's, on the /system partition (NAND, yaffs2): mounted read only. Wi-Fi switched on in Settings:
 # the Wi-Fi modules loaded (only those - by their names), the firmware the driver asks for given (the kernel asks
@@ -8251,6 +8360,51 @@ def rsystem():
     return RSYS
 
 
+def bcmfiles():
+    # the BCM4329's firmware (fw_bcm4329.bin, not the access-point one) and its calibration (nvram / .cal / .txt)
+    # in /system's firmware folders: "firmware_path=... nvram_path=..." into BCMP
+    poke8(BCMP, 0)
+    f = 0
+    while f < 4:
+        pcopy(RP + 128, nth("/system/vendor/firmware|/system/etc/firmware|/system/etc/wifi|/system/etc|", f))
+        k2 = 0
+        while peek8(RP + 128 + k2) != 124:
+            k2 = k2 + 1
+        poke8(RP + 128 + k2, 0)
+        k = dirnames(RP + 128, RNAMES, 60)
+        rlog(" | ")
+        rlog(RP + 128)
+        rlog(": ")
+        rnum(k)
+        i = 0
+        while i < k:
+            nthcopy(RP, RNAMES, i)
+            if has(RP, "4329") == 1 or has(RP, "nvram") == 1 or has(RP, "bcm") == 1 or has(RP, ".hcd") == 1:
+                rlog(" ")
+                rlog(RP)
+            if has(RP, "4329") == 1 and ext(RP, "bin") == 1 and has(RP, "apsta") == 0 and has(RP, "_p2p") == 0 and findw(BCMP, "firmware_path") < 0:
+                pcat(BCMP, "firmware_path=")
+                pcat(BCMP, RP + 128)
+                pcat(BCMP, "/")
+                pcat(BCMP, RP)
+                pcat(BCMP, " ")
+            if (has(RP, "nvram") == 1 or ext(RP, "cal") == 1 or (has(RP, "4329") == 1 and ext(RP, "txt") == 1)) and findw(BCMP, "nvram_path") < 0:
+                pcat(BCMP, "nvram_path=")
+                pcat(BCMP, RP + 128)
+                pcat(BCMP, "/")
+                pcat(BCMP, RP)
+                pcat(BCMP, " ")
+            if ext(RP, "hcd") == 1 and peek8(HCDP) == 0:
+                pcopy(HCDP, RP + 128)
+                pcat(HCDP, "/")
+                pcat(HCDP, RP)
+            i = i + 1
+        f = f + 1
+    rlog(" | given: ")
+    rlog(BCMP)
+    return 0
+
+
 def wanted(nm):
     # a module of Wi-Fi (by its name): the 802.11 stack, the chip's driver
     if has(nm, "cfg80211") == 1 or has(nm, "mac80211") == 1 or has(nm, "compat") == 1 or has(nm, "wl12") == 1:
@@ -8267,6 +8421,7 @@ def rmods():
     rnum(k)
     if k == 0:
         return 0
+    bcmfiles()
     global MODB
     if MODB == 0:
         MODB = sys6(192, 0, 4194304, 3, 34, -1, 0)
@@ -8283,7 +8438,10 @@ def rmods():
                 n = readbig(RP, MODB, 4194304)
                 r = -2
                 if n > 0:
-                    r = sys(128, MODB, n, "")              # init_module
+                    if has(RP + 128, "bcm") == 1 or has(RP + 128, "dhd") == 1:
+                        r = sys(128, MODB, n, BCMP)          # init_module, with the firmware and calibration
+                    else:
+                        r = sys(128, MODB, n, "")            # init_module
                 if r == 0 or r == -17:
                     poke(RDONE + (i // 32) * 4, peek(RDONE + (i // 32) * 4) | (1 << (i % 32)))
                 if rd == 3 or r == 0:
@@ -8384,14 +8542,19 @@ def wlanup():
     # wlan0 up (its firmware is given meanwhile by the helper)
     global WSOCK
     t = 0
-    while t < 75 and readfile("/sys/class/net/wlan0/address") <= 0:
+    while t < 75 and readfile("/sys/class/net/wlan0/address") <= 0 and readfile("/sys/class/net/eth0/address") <= 0:
         tsleep(200)
         t = t + 1
+    pcopy(WIF, "wlan0")
     if readfile("/sys/class/net/wlan0/address") <= 0:
-        rlog(" | no wlan0 appeared")
-        return 0
+        pcopy(WIF, "eth0")
+        if readfile("/sys/class/net/eth0/address") <= 0:
+            rlog(" | no wlan0 (or eth0) appeared")
+            return 0
     poke8(FBUF + 17, 0)
-    rlog(" | wlan0 ")
+    rlog(" | ")
+    rlog(WIF)
+    rlog(" ")
     rlog(FBUF)
     if WSOCK < 0:
         WSOCK = sys(281, 2, 2, 0)                             # socket(AF_INET, SOCK_DGRAM)
@@ -8399,7 +8562,7 @@ def wlanup():
     while k < 40:
         poke8(IFR + k, 0)
         k = k + 1
-    pcopy(IFR, "wlan0")
+    pcopy(IFR, WIF)
     sys(54, WSOCK, 35091, IFR)                               # SIOCGIFFLAGS
     poke(IFR + 16, peek(IFR + 16) | 1)                       # IFF_UP
     r = sys(54, WSOCK, 35092, IFR)                           # SIOCSIFFLAGS
@@ -8420,7 +8583,7 @@ def wscan():
     while k < 32:
         poke8(IWR + k, 0)
         k = k + 1
-    pcopy(IWR, "wlan0")
+    pcopy(IWR, WIF)
     r = sys(54, WSOCK, 35608, IWR)                           # SIOCSIWSCAN
     if r < 0:
         rlog(" | scan: ")
@@ -8688,6 +8851,11 @@ def bton():
         rlog(" | bt: no answer to reset")
         poke(RADB + 12, 9)
         return 0
+    if peek8(HCDP) == 0:
+        rsystem()
+        bcmfiles()
+    if peek8(HCDP) != 0:
+        bcmpatch()
     pcopy(HCMD, "\x01\x01\x10\x00")                          # Read Local Version Information
     hsend(HCMD, 4)
     hpump(1000, 4097)
@@ -8697,6 +8865,43 @@ def bton():
     rlog(" | bt: ")
     rlog(RADB + 3072)
     poke(RADB + 12, 2)
+    return 1
+
+
+def bcmpatch():
+    # Broadcom's patch RAM: "download minidriver" (0xFC2E), then the .hcd file - itself a row of HCI commands
+    # (opcode, length, what follows) - each sent and waited for, then the chip restarts into it and is reset
+    global HN
+    n = readbig(HCDP, FWB2, 65536)
+    rlog(" | bt patch ")
+    rlog(HCDP)
+    rlog(": ")
+    rnum(n)
+    if n <= 0:
+        return 0
+    pcopy(HCMD, "\x01\x2e\xfc\x00")
+    hsend(HCMD, 4)
+    hpump(2000, 64558)
+    tsleep(50)
+    p = 0
+    c = 0
+    while p + 3 <= n:
+        op = peek8(FWB2 + p) | (peek8(FWB2 + p + 1) << 8)
+        ln = peek8(FWB2 + p + 2)
+        poke8(HCMD, 1)
+        hsend(HCMD, 1)
+        hsend(FWB2 + p, 3 + ln)
+        hpump(2000, op)
+        p = p + 3 + ln
+        c = c + 1
+    rlog(" (")
+    rnum(c)
+    rlog(" records)")
+    tsleep(250)
+    HN = 0
+    pcopy(HCMD, "\x01\x03\x0c\x00")
+    hsend(HCMD, 4)
+    hpump(2000, 3075)
     return 1
 
 
@@ -8719,7 +8924,14 @@ def btscan():
     poke8(HCMD + 7, 8)
     poke8(HCMD + 8, 0)
     hsend(HCMD, 9)                                           # Inquiry: the general code, 8 x 1.28 s
-    hpump(15000, 1025)
+    r = hpump(15000, 1025)
+    rlog(" | inquiry: ")
+    if r == 2:
+        rlog("done")
+    elif r == 3:
+        rlog("refused")
+    else:
+        rlog("no end heard")
     i = 0
     while i < peek(RADB + 20) and i < 6:
         e = RADB + 3200 + i * 48
@@ -8747,7 +8959,8 @@ def btscan():
 
 def radchild():
     # the radios' process: the inventory now; each radio when it is switched on
-    global RLOGN
+    global RLOGN, FWB2
+    FWB2 = sys6(192, 0, 65536, 3, 34, -1, 0)
     rinv()
     wup = 0
     bup = 0
@@ -8781,7 +8994,7 @@ def radchild():
         if peek(RADB) == 0 and wup == 1:
             wup = 0
             if WSOCK >= 0:
-                pcopy(IFR, "wlan0")
+                pcopy(IFR, WIF)
                 sys(54, WSOCK, 35091, IFR)
                 poke(IFR + 16, peek(IFR + 16) & (-2))
                 sys(54, WSOCK, 35092, IFR)                   # wlan0 down

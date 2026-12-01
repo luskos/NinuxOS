@@ -7,6 +7,22 @@ Settings - so the owner always knows which build is on the phone. How to get it 
 
 Newest first.
 
+- **M0.9.41** (1 December 2026)
+  - The owner: writing a message - "the keyboard is hidden but a keypress on the right spot gives the letters".
+    It was: the system's own pages were drawn before the keyboard was looked for, so the keyboard worked unseen
+    (the alarm's and the event's names too). Now the keyboard is drawn first, on whatever page it was opened.
+  - **The number: by the keys, or "People >"** - the people already in Messages (who wrote, to whom was written),
+    newest first, a tap picks one.
+  - **Send from the keyboard**: writing a message, its bar's right word is "Send" (green); the **Search key** sends
+    too (on the keyboard and on the message's page; Menu as well); Back keeps the text.
+  - **The radios, from the owner's photograph of M0.9.40**: the chip is **Broadcom's BCM4329** (Bluetooth answered:
+    HCI 4, maker Broadcom, its address), not TI's. Its Wi-Fi driver (bcm4329.ko) loaded but no interface came:
+    Broadcom's driver must be given its firmware and calibration when it loads - now found in /system's firmware
+    folders (fw_bcm4329*.bin, not the access point's; nvram / .cal / .txt) and given as "firmware_path= nvram_path=";
+    the interface may be wlan0 or eth0. Bluetooth found nobody: Broadcom's chips work on a patch loaded first
+    (Android's hciattach does it) - now the .hcd file is found and sent (download minidriver, then its HCI records),
+    the chip reset, then the inquiry; its end (done / refused) is in the log. Each step's folders and files are in
+    the radios' log on the senses page.
 - **M0.9.40** (1 December 2026)
   - The owner: "I want to test Bluetooth and Wi-Fi".
   - **The radios, a process of their own.** At the start (only reading): the SDIO cards and their maker (TI 0x0097:
