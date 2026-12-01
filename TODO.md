@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.2.57 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.2.58 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1146,11 +1146,19 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.2.58** **The GPU path: the guest's timer on before its first worker (30 November 2026).** The guest's Linux is built
+SMP now (CONFIG_SMP, NR_CPUS 4; one processor in the MP table): with an MP table its LAPIC timer (the TSC deadline) is put
+on in smp_prepare_cpus(), the first thing kernel_init does - before workqueue_init() and its sleep of one tick. The numbers
+of the tasks' walk are made from each build: tools/guest/guest_syms.py -> kernel/GuestSyms.kasm (and System.map); build.sh
+runs it. Seen in QEMU: the timer put on at smp_prepare_cpus (QEMU's TCG has no TSC deadline, so there it fails).
 - [ ] **v3.2.57** **The GPU path: the guest's tasks read out of its memory (30 November 2026).** At the end of `guest linux`
 NinuxOS walks the guest's own page tables (its CR3) and its list of tasks (init_task, tasks, __state, comm, thread.sp - the
 numbers of this build of the guest's kernel; tools/guest/System.map kept beside it) and says, for each task, its name, its
 state and the kernel's code addresses on its stack - looked up in System.map, they say who waits and on what. The walk
 checked here on a memory image of the same kernel in QEMU: swapper in rest_init, kthreadd, the kworkers, ksoftirqd ...
+**Seen on the Y520**: pid 1 in create_worker -> wait_task_inactive -> schedule_hrtimeout_range_clock - it waits one tick for
+the new kworker to go off the processor, on an hrtimer, and there is no timer yet: a UP kernel puts the LAPIC timer on only
+in up_late_init(), after that.
 - [ ] **v3.2.56** **The GPU path: the guest's time goes (30 November 2026).** Why it stood still (Linux 6.12, apic_needs_pit()):
 with neither an MP table nor ACPI ("virtual wire, no configuration") and with no ARAT in CPUID leaf 6, Linux takes the
 PIT for its clock - and this machine has no PIT: its jiffies never went on, the first task that slept slept for good, the
@@ -3704,7 +3712,7 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.57):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.58):
       106. *apitest (v3.2.35)*: open Apitest from the desk (or type `apitest` in the shell). Each line says a function, what it
 gave and ok / FAIL; the last line counts them. Photograph the window, or send the serial log's `apitest:` lines (QEMU).
 Every FAIL is a place of docs/API.md that does not do what it says.

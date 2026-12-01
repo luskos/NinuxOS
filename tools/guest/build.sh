@@ -21,3 +21,4 @@ sed "s#^CONFIG_INITRAMFS_SOURCE=.*#CONFIG_INITRAMFS_SOURCE=\"$W/initramfs\"#" "$
 make -C "$W/linux" ARCH=x86_64 olddefconfig
 make -C "$W/linux" ARCH=x86_64 -j"$(nproc)" bzImage
 cp "$W/linux/arch/x86/boot/bzImage" "$HERE/../../assets/guest/bzImage"
+python3 "$HERE/guest_syms.py" "$W/linux"                 # (v3.2.58: kernel/GuestSyms.kasm, System.map)

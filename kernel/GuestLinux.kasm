@@ -2008,13 +2008,7 @@ gl_mp_end:
 ; init_task, and in a task_struct the list of tasks, its state, its name, its saved stack pointer. For each task:
 ; its name, its state (0 running, 1 sleeping, 2 not to be woken by signals), and the kernel's code addresses on its
 ; stack - which the owner photographs and Claude looks up in System.map.
-GL_INIT_TASK  equ 0xffffffff8181d5c0
-GL_T_TASKS    equ 640
-GL_T_STATE    equ 24
-GL_T_COMM     equ 1240
-GL_T_SP       equ 1944
-GL_TEXT_LO    equ 0xffffffff81000000
-GL_TEXT_HI    equ 0xffffffff81600000
+%include "GuestSyms.kasm"              ; (v3.2.58: made by tools/guest/guest_syms.py with each build of the guest)
 
 gl_gva:                                 ; rdi = a virtual address of the guest -> rax = where it lies here, 0: nowhere
         push rbx

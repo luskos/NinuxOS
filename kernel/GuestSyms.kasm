@@ -1,0 +1,8 @@
+; GuestSyms.kasm - made by tools/guest/guest_syms.py from the guest's kernel as it is built (assets/guest/bzImage)
+GL_INIT_TASK  equ 0xffffffff81808b40
+GL_T_TASKS    equ 768
+GL_T_STATE    equ 24
+GL_T_COMM     equ 1448
+GL_T_SP       equ 2136
+GL_TEXT_LO    equ 0xffffffff81000000
+GL_TEXT_HI    equ 0xffffffff81600000

@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.2.58** (30 November 2026)
+  - The guest's Linux built SMP, so its timer goes on before its first worker thread (it waited a tick with no timer); the tasks' walk numbers made with each build.
 - **v3.2.57** (30 November 2026)
   - `guest linux`: at the end, the guest's tasks read out of its memory - each one's name, state and the code it waits in.
 - **v3.2.56** (30 November 2026)
