@@ -57,7 +57,7 @@ in the control centre and at the foot of Settings.
 Nothing below writes to the phone: `fastboot boot` runs from RAM once; a restart brings Android back.
 Commands are typed in a console in `C:\Users\Vatlot\Desktop\Ninux\NinuxOS_v3`.
 
-**THE RULE (M0.1.04): the PC script runs FIRST, then the phone goes in.** Sony's bootloader keeps the blue light only
+**THE RULE (M0.2.00): the PC script runs FIRST, then the phone goes in.** Sony's bootloader keeps the blue light only
 while the PC talks to it; if nothing answers the moment the cable goes in, it blinks blue once and leaves. So the script
 must already be waiting. Every command of tools/fastboot.py now waits up to 90 s for the phone, and one script does all:
 
@@ -73,7 +73,7 @@ or the port (try each port of the laptop, no hub). Only when a 0FCE line comes i
    **found the phone** (the light is blue and stays). Let go.
 4. The script boots the constructor (`fastboot: boot - OKAY`, the light goes off), waits for it on the cable and sends
    NinuxOS Mobile (`pipe_send: write ok`). The phone shows the calibration cross.
-5. Calibrate: tap the red cross twice (top left), then twice (bottom right). The lock screen says M0.1.04.
+5. Calibrate: tap the red cross twice (top left), then twice (bottom right). The lock screen says M0.2.00.
 6. Back on the lock screen returns to the constructor; `python tools/pipe_send.py build/carry/phone.elf` sends it again.
 
 The one image instead (NinuxOS Mobile inside it, nothing sent after; new, not yet tried on the phone):
@@ -99,25 +99,22 @@ re-enter fastboot (Search + cable) to boot NinuxOS again.
 python tools/fastboot.py boot build/carry/ninux_play.img
 ```
 
-## NinuxOS Mobile (v3.2.73) - the phone's own interface
+## NinuxOS Mobile (M0.2.00) - the owner's mockup as the phone's face
 
-`pyton/examples/carry/phone.py` - the owner's mockup (iOS-17-like, HTML + CSS) drawn by NinuxOS itself: lock screen,
-home screen, apps, control centre, notifications, Settings (switches, brightness, time zone, CALIBRATE TOUCH), Clock,
-Calculator. Two ways onto the phone:
+Three files make it: `build/carry/loader.img` (Sony's kernel + the constructor), `build/carry/phone.elf` (the program,
+57 KB - pyton/examples/carry/phone.py) and `build/carry/mobile.res` (its look, 2.2 MB - the mockup's screens, Inter,
+the slots). `python tools/mobile.py` sends all three in order. The phone keeps the look as /res.pack while the
+constructor runs, so `python tools/pipe_send.py build/carry/phone.elf` alone starts it again after Back.
 
+Rebuild (here, not on Windows - it needs playwright and Chromium):
 ```
-# A. the whole boot image: the kernel + the constructor + phone as its first construct (nothing is written)
-python tools/fastboot.py boot build/carry/ninux_phone.img
-# B. the constructor already running (loader.img booted): send the construct over the cable
-python tools/pipe_send.py build/carry/phone.elf
+python3 tools/mobile/build_res.py                     # the mockup -> build/carry/mobile.res
+python3 tools/mobile/preview.py build/carry/mobile.res /tmp/pv --hits    # every page as a PNG, the tap regions outlined
+python3 pyton/py2many.py pyton/examples/carry/phone.py --target armlinux --out build/ph
 ```
-
-Rebuild: `python pyton/py2many.py pyton/examples/carry/phone.py --target armlinux --out build/ph`, then
-`python tools/carry.py kernel build/carry/loader.elf play.zImage` and
-`python tools/carry.py bootimg play.zImage LOADER_ELF build/carry/ninux_phone build/ph/armlinux/ninux_arm`.
-At the first start: tap the red cross twice (top left), then twice (bottom right). Swipe up (or Start) unlocks; the top
-right of the status bar opens the control centre, the top left the notifications; Home goes home; Back on the lock
-screen returns to the constructor (it waits for the next construct).
+On the phone: the lock screen - swipe up (or Start); the top of the screen - down from the left: notifications, from the
+right: the control centre (a tap there works too); up from the bottom bar: back; Back - back, on the lock screen to the
+constructor; Home - home. Long pages (Settings) scroll by dragging. Settings - Display & Brightness: the touch again.
 
 **Use the `.img`, not the `.elf`.** This bootloader refuses the Sony-form ELF with `FAIL Not an android image`;
 it wants the Android boot image (`ANDROID!` header). `boot - OKAY` and the phone draws NINUXOS / CARRY and it

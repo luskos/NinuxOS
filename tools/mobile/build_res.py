@@ -1,0 +1,580 @@
+#!/usr/bin/env python3
+# build_res.py - NinuxOS Mobile's look, made from the owner's mockup itself (T125; M0.2.00).
+#
+# The mockup (tools/mobile/mockup.html, HTML + CSS after iOS 17, given by the owner on 1 December 2026) is opened in a
+# browser at the phone's own size (480 x 854: 390 CSS pixels wide, x 1.2308), with the font Inter (an open font, close
+# to Apple's) and Noto's colour emoji (open, Apache/OFL), and the names made NinuxOS's. Every screen is photographed:
+# the lock screen, home, the control centre, the notifications, every app, the pages of Settings. What changes on the
+# phone (the time, the date, the battery, the switches, the sliders, the calculator, the calendar) is left EMPTY in the
+# photograph and written down as a SLOT - where it is, in which font, what it shows; a switch's other state is a small
+# second photograph (a PATCH); everything that can be tapped is a HIT region with its action. The phone (phone.py)
+# shows the photographs and draws only the slots - so it looks exactly as the mockup, and every part is a live object.
+#
+#   python3 tools/mobile/build_res.py [OUT]      default build/carry/mobile.res  (needs playwright + Chromium + PIL)
+#
+# The pack (little-endian int32 words; phone.py reads it with peek):
+#   head  'NXR1', nimages, npages, nslots, nfonts, off_images, off_pages, off_slots, off_fonts, total, 0, 0   (12)
+#   image w, h, off, len                                     (4 each; the data is QOI - qoiformat.org - lossless)
+#   page  image, fixtop, parent, first slot, nslots, 0, 0, 0 (8 each; fixtop: rows above it do not scroll)
+#   slot  kind, page, x, y, w, h, a1, a2, a3, a4, a5, a6     (12 each)
+#         1 TEXT  x,y = anchor and baseline; a1 value, a2 font, a3 align (0 left 1 centre 2 right), a4 colour 0xRRGGBB,
+#                 a5 alpha, a6 flags (1 capitals) | cell << 8
+#         2 FILL  the rectangle; a1 value, a2 colour, a3 radius, a4 alpha, a5 mode (0 width by value, 1 today's cell),
+#                 a6 cell
+#         3 HIT   the rectangle; a1 action, a2 argument
+#         4 PATCH the rectangle; a1 the variable (shown when it is 1), a2 image
+#   font  px, first glyph offset, 0, 0; then 128 glyphs x (adv, bx, by, bw, bh, off) - alpha bytes at off (from the
+#         font's own start)
+
+import os
+import struct
+import sys
+
+from PIL import Image, ImageFont
+from playwright.sync_api import sync_playwright
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.dirname(os.path.dirname(HERE))
+MOCK = os.path.join(HERE, 'mockup.html')
+VERSION = 'M' + open(os.path.join(REPO, 'VERSION_MOBILE')).read().strip()
+S = 480 / 390                         # CSS pixel -> the phone's pixel
+W, H = 480, 854
+CSSH = 694                            # 854 / S
+
+# ---- what the slots show (the same numbers in phone.py) ----------------------------------------------------------
+V_TIME, V_DATE, V_WEEKDAY, V_DAYNUM, V_BATT, V_CALC, V_MONTHYEAR, V_CELL, V_MEM, V_UPTIME, V_MONTH, V_BRIGHT = range(1, 13)
+F_BATT, F_BRIGHT, F_VOLUME, F_MEM, F_TODAY = 20, 21, 22, 23, 24
+A_GOTO, A_BACK, A_TOGGLE, A_SLIDER, A_CALC, A_LOCK, A_RECAL = range(1, 8)
+# variables (the switches): the same in the control centre and in Settings
+VAR = {'airplane': 0, 'wifi': 1, 'bluetooth': 2, 'cellular': 3, 'focus': 4, 'rotation': 5, 'flashlight': 6,
+       'alarm1': 7, 'alarm2': 8}
+
+APPS = ['Phone', 'Messages', 'Safari', 'Music', 'Camera', 'Photos', 'Mail', 'Settings', 'Weather', 'Clock', 'Maps',
+        'Notes', 'Calculator', 'Calendar', 'Health', 'Wallet']
+P_LOCK, P_HOME, P_CC, P_NOTIF = 0, 1, 2, 3
+P_APP = {a: 4 + i for i, a in enumerate(APPS)}
+P_WIFI, P_BT, P_AIR = 20, 21, 22
+
+FONTFILE = {200: 'Inter-ExtraLight', 300: 'Inter-Light', 400: 'Inter-Regular', 500: 'Inter-Medium',
+            600: 'Inter-SemiBold', 700: 'Inter-Bold'}
+CHARS = {V_TIME: '0123456789:', V_DATE: 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz, 0123456789',
+         V_WEEKDAY: 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz', V_DAYNUM: '0123456789',
+         V_BATT: '0123456789%', V_CALC: '0123456789-.,E', V_MONTHYEAR: 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz 0123456789',
+         V_CELL: '0123456789', V_MEM: '0123456789 MB', V_UPTIME: '0123456789 hmdins', V_MONTH: 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz',
+         V_BRIGHT: '0123456789%'}
+
+# ---- the names made NinuxOS's (nothing of Apple's on the phone) ----------------------------------------------------
+RENAME = [
+    ('Apple Intelligence & Siri', 'Assistant'), ('Wallet & Apple Pay', 'Wallet'),
+    ('Apple ID, iCloud, Media & Purchases', 'The key, the cabinets, the objects'), ('Apple ID', 'NinuxOS'),
+    ('iOS 17.4 · Model iPhone 15 Pro', 'NinuxOS Mobile %s · Xperia PLAY R800i' % VERSION), ('Apple Card', 'Ninux Card'),
+    ('Apple Pay', 'Pay'), ('Apple Park', 'Work'), ('Your receipt from the App Store is ready.', 'The constructor loaded NinuxOS Mobile.'),
+    ('Safari', 'NET'), ('Cupertino', 'Sample city'), ('WWDC 2025', 'events'), ('AirPods Pro', 'Headphones'),
+    ('Apple Watch', 'Watch'), ('HomePod mini', 'Speaker'), ('Midnight City', 'PyNamp'), ('M83 · Hurry Up', 'Nothing playing'),
+    ('Tap around to explore this mockup', 'Its ASMO object is attached next'), ('Notification Center', 'Notifications'), ('🍎', '🔷'), ('Apple', 'NinuxOS'), ('Clipper Card', 'Transit card'), ('App concepts for 2025', 'Ideas for NinuxOS'),
+]
+
+CSS = """
+body{padding:0!important;display:block!important;font-family:'Inter',sans-serif!important;min-height:0!important}
+.ios-screen{max-width:none!important;width:390px!important;height:694px!important;aspect-ratio:auto!important;
+  border-radius:0!important;box-shadow:none!important}
+.app-view{border-radius:0!important}
+.kb-hint,.toast{display:none!important}
+*{transition:none!important;animation:none!important}
+.lock-hint{opacity:.75!important}
+.app-view-body>*{flex-shrink:0!important}
+"""
+
+JS = r"""
+window.nx = {
+  S: %f,
+  rect(el) { const r = el.getBoundingClientRect(); return [r.left*this.S, r.top*this.S, r.width*this.S, r.height*this.S]; },
+  alpha(el) { let a = 1; for (let e = el; e && e.nodeType === 1; e = e.parentElement) a *= parseFloat(getComputedStyle(e).opacity); return a; },
+  colour(el) {
+    const m = getComputedStyle(el).color.match(/[\d.]+/g).map(Number);
+    return [(m[0]<<16)|(m[1]<<8)|m[2], Math.round(255 * (m.length > 3 ? m[3] : 1) * this.alpha(el))];
+  },
+  text(el, value, chars, extra) {
+    // where the text is (its anchor and baseline), its font; then it is made invisible - the phone draws it
+    const cs = getComputedStyle(el);
+    const range = document.createRange(); range.selectNodeContents(el);
+    const r = range.getBoundingClientRect();
+    const mark = document.createElement('span');
+    mark.style.cssText = 'display:inline-block;width:0;height:0;vertical-align:baseline';
+    el.appendChild(mark);
+    const base = mark.getBoundingClientRect().top;
+    mark.remove();
+    let align = cs.textAlign === 'center' ? 1 : (cs.textAlign === 'right' || cs.textAlign === 'end') ? 2 : 0;
+    if (extra && extra.align !== undefined) align = extra.align;
+    const ax = align === 1 ? (r.left + r.right) / 2 : align === 2 ? r.right : r.left;
+    const [col, a] = this.colour(el);
+    const out = {kind: 1, x: ax*this.S, y: base*this.S, w: r.width*this.S, h: r.height*this.S, value: value,
+      px: parseFloat(cs.fontSize)*this.S, weight: parseInt(cs.fontWeight), align: align, colour: col, alpha: a,
+      upper: cs.textTransform === 'uppercase' ? 1 : 0, cell: (extra && extra.cell) || 0, chars: chars};
+    el.style.color = 'transparent'; el.style.textShadow = 'none';
+    for (const c of el.querySelectorAll('*')) { c.style.color = 'transparent'; c.style.textShadow = 'none'; }
+    return out;
+  },
+  fill(el, value, extra) {
+    // a bar (or a dot) the phone fills: its track; the page is photographed with it empty
+    const track = (extra && extra.track) || el.parentElement;
+    const cs = getComputedStyle(el);
+    const m = cs.backgroundColor.match(/[\d.]+/g).map(Number);
+    const tc = getComputedStyle(track), tr = track.getBoundingClientRect();
+    const pl = parseFloat(tc.paddingLeft)||0, pt = parseFloat(tc.paddingTop)||0, pr = parseFloat(tc.paddingRight)||0, pb = parseFloat(tc.paddingBottom)||0;
+    const box = (extra && extra.track) ? this.rect(track) :
+      [(tr.left+pl)*this.S, (tr.top+pt)*this.S, (tr.width-pl-pr)*this.S, (tr.height-pt-pb)*this.S];
+    const out = {kind: 2, r: box, value: value, colour: (m[0]<<16)|(m[1]<<8)|m[2],
+      alpha: Math.round(255 * (m.length > 3 ? m[3] : 1)), radius: parseFloat(cs.borderRadius)*this.S || 0,
+      mode: (extra && extra.mode) || 0, cell: (extra && extra.cell) || 0};
+    if (out.mode === 0) el.style.width = '0'; else el.style.background = 'transparent';
+    return out;
+  },
+  hit(el, action, arg) { return {kind: 3, r: this.rect(el), action: action, arg: arg || 0}; },
+  rename(map) {
+    const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    const nodes = []; while (walk.nextNode()) nodes.push(walk.currentNode);
+    for (const n of nodes) for (const [a, b] of map) if (n.nodeValue.includes(a)) n.nodeValue = n.nodeValue.split(a).join(b);
+  },
+  q(sel, root) { return (root || document).querySelector(sel); },
+  qa(sel, root) { return Array.from((root || document).querySelectorAll(sel)); },
+};
+""" % S
+
+
+def qoi(img):
+    """QOI, lossless (qoiformat.org): RGBA pixels -> bytes"""
+    px = img.convert('RGBA').tobytes()
+    w, h = img.size
+    out = bytearray(b'qoif' + struct.pack('>IIBB', w, h, 4, 0))
+    index = [(0, 0, 0, 0)] * 64
+    pr, pg, pb, pa = 0, 0, 0, 255
+    run = 0
+    n = w * h
+    for i in range(n):
+        r, g, b, a = px[4 * i], px[4 * i + 1], px[4 * i + 2], px[4 * i + 3]
+        if (r, g, b, a) == (pr, pg, pb, pa):
+            run += 1
+            if run == 62 or i == n - 1:
+                out.append(0xC0 | (run - 1))
+                run = 0
+            continue
+        if run:
+            out.append(0xC0 | (run - 1))
+            run = 0
+        h6 = (r * 3 + g * 5 + b * 7 + a * 11) % 64
+        if index[h6] == (r, g, b, a):
+            out.append(h6)
+        else:
+            index[h6] = (r, g, b, a)
+            if a == pa:
+                dr, dg, db = (r - pr + 128) % 256 - 128, (g - pg + 128) % 256 - 128, (b - pb + 128) % 256 - 128
+                dr_dg, db_dg = dr - dg, db - dg
+                if -2 <= dr <= 1 and -2 <= dg <= 1 and -2 <= db <= 1:
+                    out.append(0x40 | (dr + 2) << 4 | (dg + 2) << 2 | (db + 2))
+                elif -32 <= dg <= 31 and -8 <= dr_dg <= 7 and -8 <= db_dg <= 7:
+                    out += bytes([0x80 | (dg + 32), (dr_dg + 8) << 4 | (db_dg + 8)])
+                else:
+                    out += bytes([0xFE, r, g, b])
+            else:
+                out += bytes([0xFF, r, g, b, a])
+        pr, pg, pb, pa = r, g, b, a
+    return bytes(out + b'\x00' * 7 + b'\x01')
+
+
+class Pack:
+    def __init__(self):
+        self.images = []          # (w, h, qoi bytes)
+        self.pages = []           # [image, fixtop, parent, first, n]
+        self.slots = []           # 12 ints
+        self.fonts = {}           # (px, weight) -> index
+        self.fontchars = []       # sets
+        self.fontkeys = []
+        self.font(20, 500, ''.join(chr(c) for c in range(32, 127)))   # font 0: every letter (the phone's own words)
+
+    def image(self, img):
+        self.images.append((img.width, img.height, qoi(img)))
+        return len(self.images) - 1
+
+    def font(self, px, weight, chars):
+        ks = sorted(FONTFILE)
+        if weight in FONTFILE:
+            w = weight
+        elif weight < 400:                     # as CSS chooses: lighter first, then heavier
+            w = max([k for k in ks if k <= weight] or [ks[0]])
+        else:
+            w = min([k for k in ks if k >= weight] or [ks[-1]])
+        key = (round(px), w)
+        if key not in self.fonts:
+            self.fonts[key] = len(self.fontkeys)
+            self.fontkeys.append(key)
+            self.fontchars.append(set())
+        i = self.fonts[key]
+        self.fontchars[i] |= set(chars)
+        return i
+
+    def add_slots(self, page, slots, shift=0):
+        for s in slots:
+            k = s['kind']
+            if k == 1:
+                f = self.font(s['px'], s['weight'], s['chars'] + (s['chars'].upper() if s['upper'] else ''))
+                self.slots.append([1, page, round(s['x']), round(s['y']) + shift, round(s['w']), round(s['h']), s['value'],
+                                   f, s['align'], s['colour'], s['alpha'], s['upper'] | (s['cell'] << 8)])
+            elif k == 2:
+                x, y, w, h = s['r']
+                self.slots.append([2, page, round(x), round(y) + shift, round(w), round(h), s['value'], s['colour'],
+                                   round(s['radius']), s['alpha'], s['mode'], s['cell']])
+            elif k == 3:
+                x, y, w, h = s['r']
+                self.slots.append([3, page, round(x), round(y) + shift, round(w), round(h), s['action'], s['arg'], 0, 0, 0, 0])
+            elif k == 4:
+                self.slots.append([4, page, s['x'], s['y'] + shift, s['w'], s['h'], s['var'], s['image'], 0, 0, 0, 0])
+
+    def page(self, index, img, fixtop, parent, slots):
+        while len(self.pages) <= index:
+            self.pages.append(None)
+        first = len(self.slots)
+        self.add_slots(index, slots)
+        self.pages[index] = [self.image(img), fixtop, parent, first, len(self.slots) - first]
+
+    def fontdata(self):
+        out = []
+        for i, (px, w) in enumerate(self.fontkeys):
+            f = ImageFont.truetype('/usr/share/fonts/opentype/inter/%s.otf' % FONTFILE[w], px)
+            glyphs = []
+            data = bytearray()
+            for c in range(128):
+                ch = chr(c) if c < 127 else '°'
+                if ch not in self.fontchars[i] and not (c == 32):
+                    glyphs.append((0, 0, 0, 0, 0, 0))
+                    continue
+                adv = round(f.getlength(ch))
+                bb = f.getbbox(ch, anchor='ls')       # relative to the baseline at the pen
+                bw, bh = max(0, bb[2] - bb[0]), max(0, bb[3] - bb[1])
+                off = len(data)
+                if bw and bh:
+                    m = f.getmask(ch, mode='L', anchor='ls')
+                    im = Image.frombytes('L', m.size, bytes(m))
+                    im = im.crop((0, 0, bw, bh)) if im.size != (bw, bh) else im
+                    data += im.tobytes()
+                glyphs.append((adv, bb[0], bb[1], bw, bh, off))
+            head = struct.pack('<4i', px, 16 + 128 * 24, 0, 0)
+            table = b''.join(struct.pack('<6i', *g) for g in glyphs)
+            out.append(head + table + bytes(data) + b'\0' * (-len(data) % 4))
+        return out
+
+    def write(self, path):
+        fonts = self.fontdata()
+        head_n = 12 * 4
+        off_images = head_n
+        off_pages = off_images + 16 * len(self.images)
+        off_slots = off_pages + 32 * len(self.pages)
+        off_fonts = off_slots + 48 * len(self.slots)
+        off_ftab = off_fonts
+        off_fdata = off_ftab + 4 * len(fonts)
+        blob = bytearray()
+        ftab = []
+        at = off_fdata
+        for f in fonts:
+            ftab.append(at)
+            blob += f
+            at += len(f)
+        imtab = []
+        for (w, h, q) in self.images:
+            imtab.append((w, h, at, len(q)))
+            blob += q + b'\0' * (-len(q) % 4)
+            at += len(q) + (-len(q) % 4)
+        out = bytearray(struct.pack('<12i', 0x3152584E, len(self.images), len(self.pages), len(self.slots), len(fonts),
+                                    off_images, off_pages, off_slots, off_fonts, at, 0, 0))
+        for t in imtab:
+            out += struct.pack('<4i', *t)
+        for p in self.pages:
+            out += struct.pack('<8i', *(p + [0, 0, 0]))
+        for s in self.slots:
+            out += struct.pack('<12i', *s)
+        for a in ftab:
+            out += struct.pack('<i', a)
+        out += blob
+        assert len(out) == at, (len(out), at)
+        open(path, 'wb').write(out)
+        return len(out)
+
+
+def shot(pg, height=None):
+    import io
+    b = pg.screenshot(clip={'x': 0, 'y': 0, 'width': 390, 'height': height or CSSH}, scale='device')
+    return Image.open(io.BytesIO(b)).convert('RGB')
+
+
+def patch(pg, pack, el_js, on_js, off_js, var, height=None):
+    """the switch at el_js photographed ON: a small image the phone puts over the page when the variable is 1"""
+    pg.evaluate(on_js)
+    x, y, w, h = pg.evaluate('nx.rect(%s)' % el_js)
+    x0, y0, x1, y1 = int(x) - 1, int(y) - 1, int(x + w + 2), int(y + h + 2)
+    img = shot(pg, height).crop((x0, y0, x1, y1))
+    pg.evaluate(off_js)
+    return {'kind': 4, 'x': x0, 'y': y0, 'w': x1 - x0, 'h': y1 - y0, 'var': var, 'image': pack.image(img)}
+
+
+def setup(pg):
+    pg.goto('file://' + MOCK)
+    pg.add_style_tag(content=CSS)
+    pg.evaluate(JS)
+    pg.evaluate('nx.rename(%r)' % [list(x) for x in RENAME])
+    pg.wait_for_timeout(200)
+
+
+def lock_page(pg, pack):
+    # the lock screen's widgets: live ones (the system's, not the mockup's samples)
+    pg.evaluate("""() => {
+      const w = nx.q('.lock-widgets');
+      w.innerHTML = `
+      <div class="lw-col">
+        <div class="lw-card">
+          <div class="lw-inline"><div class="lw-icon">🔷</div>
+            <div class="lw-text"><div class="lw-title">NinuxOS</div><div class="lw-big">Mobile</div></div></div>
+          <div class="lw-row" style="margin-top:8px;"><span>%s</span><span>Xperia PLAY</span></div>
+        </div>
+        <div class="lw-card">
+          <div class="lw-row"><span style="font-size:12px;font-weight:600;">Memory free</span><span id="nxMem">312 MB</span></div>
+          <div class="lw-progress"><div class="lw-progress-fill" id="nxMemBar" style="width:72%%;background:#0a84ff;"></div></div>
+          <div class="lw-row" style="margin-top:8px;"><span style="font-size:12px;font-weight:600;">Up</span><span id="nxUp">1h 12m</span></div>
+        </div>
+      </div>
+      <div class="lw-col right">
+        <div class="lw-card">
+          <div class="lw-title" style="margin-bottom:2px;" id="nxWd">Tuesday</div>
+          <div class="lw-medium" id="nxDn">28</div>
+          <div class="lw-row" style="margin-top:6px;font-size:11px;" id="nxMo">December</div>
+        </div>
+        <div class="lw-card">
+          <div class="lw-row"><span style="font-size:12px;font-weight:600;">Battery</span><span style="font-size:13px;font-weight:600;" id="nxBat">82%%</span></div>
+          <div class="lw-progress"><div class="lw-progress-fill" id="nxBatBar" style="width:82%%;background:#30d158;"></div></div>
+          <div style="font-size:11px;opacity:.6;margin-top:6px;">Xperia PLAY</div>
+        </div>
+      </div>`;
+    }""" % VERSION)
+    pg.evaluate("nx.q('#lockTimeStatus').textContent='12:58'; nx.q('#lockTimeBig').textContent='12:58'; "
+                "nx.q('#lockDate').textContent='Wednesday, September 28'")
+    slots = pg.evaluate("""() => [
+      nx.text(nx.q('#lockTimeStatus'), %d, %r),
+      nx.text(nx.q('#lockDate'), %d, %r),
+      nx.text(nx.q('#lockTimeBig'), %d, %r),
+      nx.text(nx.q('#nxMem'), %d, %r),
+      nx.text(nx.q('#nxUp'), %d, %r),
+      nx.text(nx.q('#nxWd'), %d, %r),
+      nx.text(nx.q('#nxDn'), %d, %r),
+      nx.text(nx.q('#nxMo'), %d, %r, {align: 0}),
+      nx.text(nx.q('#nxBat'), %d, %r),
+      nx.fill(nx.q('#batteryLevel'), %d),
+      nx.fill(nx.q('#nxMemBar'), %d),
+      nx.fill(nx.q('#nxBatBar'), %d),
+      nx.hit(nx.qa('.lock-action')[1], %d, %d),
+    ]""" % (V_TIME, CHARS[V_TIME], V_DATE, CHARS[V_DATE], V_TIME, CHARS[V_TIME], V_MEM, CHARS[V_MEM], V_UPTIME,
+            CHARS[V_UPTIME], V_WEEKDAY, CHARS[V_WEEKDAY], V_DAYNUM, CHARS[V_DAYNUM], V_MONTH, CHARS[V_MONTH], V_BATT,
+            CHARS[V_BATT], F_BATT, F_MEM, F_BATT, A_GOTO, P_APP['Camera']))
+    pack.page(P_LOCK, shot(pg), 0, P_LOCK, slots)
+
+
+def home_page(pg, pack):
+    pg.evaluate('unlockScreen()')
+    pg.evaluate("nx.q('#homeTimeStatus').textContent='12:58'")
+    hits = []
+    for i, a in enumerate(APPS):
+        hits.append("nx.hit(nx.qa('.apps-grid .app')[%d], %d, %d)" % (i, A_GOTO, P_APP[a]))
+    for i, a in enumerate(APPS[:4]):
+        hits.append("nx.hit(nx.qa('.dock .app-icon')[%d], %d, %d)" % (i, A_GOTO, P_APP[a]))
+    slots = pg.evaluate("() => [nx.text(nx.q('#homeTimeStatus'), %d, %r), nx.fill(nx.q('#batteryLevel2'), %d), %s]"
+                        % (V_TIME, CHARS[V_TIME], F_BATT, ', '.join(hits)))
+    pack.page(P_HOME, shot(pg), 0, P_LOCK, slots)
+
+
+def cc_page(pg, pack):
+    pg.evaluate("nx.qa('.cc-tile').forEach(t => t.classList.remove('active','active-blue','active-green','active-orange'))")
+    pg.evaluate('openControlCenter()')
+    tiles = pg.evaluate("nx.qa('.cc-tile').map(t => (t.querySelector('.cc-label')||{}).textContent || '')")
+    slots = pg.evaluate("() => [nx.fill(nx.qa('.cc-slider-fill')[0], %d), nx.fill(nx.qa('.cc-slider-fill')[1], %d)]"
+                        % (F_BRIGHT, F_VOLUME))
+    names = {'Airplane': 'airplane', 'Wi-Fi': 'wifi', 'Bluetooth': 'bluetooth', 'Cellular': 'cellular',
+             'Focus · Sleep': 'focus', 'Rotation Lock': 'rotation', 'Flashlight': 'flashlight'}
+    goto = {'Calculator': P_APP['Calculator'], 'Camera': P_APP['Camera'], 'Timer': P_APP['Clock']}
+    hits = []
+    for i, t in enumerate(tiles):
+        el = "nx.qa('.cc-tile')[%d]" % i
+        if t in names:
+            v = VAR[names[t]]
+            slots.append(patch(pg, pack, el, "%s.classList.add('active')" % el, "%s.classList.remove('active')" % el, v))
+            hits.append("nx.hit(%s, %d, %d)" % (el, A_TOGGLE, v))
+        elif t in goto:
+            hits.append("nx.hit(%s, %d, %d)" % (el, A_GOTO, goto[t]))
+        elif t == 'Close':
+            hits.append("nx.hit(%s, %d, 0)" % (el, A_BACK))
+    hits.append("nx.hit(nx.qa('.cc-slider-bar')[0], %d, %d)" % (A_SLIDER, F_BRIGHT))
+    hits.append("nx.hit(nx.qa('.cc-slider-bar')[1], %d, %d)" % (A_SLIDER, F_VOLUME))
+    hits.append("nx.hit(nx.q('#screen'), %d, 0)" % A_BACK)         # anywhere else: closed
+    slots += pg.evaluate('() => [%s]' % ', '.join(hits))
+    pack.page(P_CC, shot(pg), 0, P_HOME, slots)
+    pg.evaluate('closeControlCenter()')
+
+
+def notif_page(pg, pack):
+    pg.evaluate("""() => {
+      const items = nx.qa('.notif-item');
+      const set = (i, app, title, text, time) => { const it = items[i];
+        it.querySelector('.ni-app').textContent = app; it.querySelector('.ni-title').textContent = title;
+        it.querySelector('.ni-text').textContent = text; it.querySelector('.ni-time').textContent = time; };
+      set(0, 'NinuxOS', 'Welcome', 'NinuxOS Mobile runs on the Xperia PLAY - no Android under it.', 'now');
+      set(1, 'Constructor', 'Loaded', 'The constructor loaded NinuxOS Mobile over the cable.', 'now');
+      set(2, 'Photos', 'Camera', 'The camera waits for its ASMO object.', 'later');
+      set(3, 'Phone', 'Calls', 'The modem waits for its ASMO object.', 'later');
+      set(4, 'Health', 'Steps', 'The accelerometer can count them - an object to come.', 'later');
+    }""")
+    pg.evaluate('openNotifCenter()')
+    slots = pg.evaluate("() => [nx.hit(nx.q('#screen'), %d, 0)]" % A_BACK)
+    pack.page(P_NOTIF, shot(pg), 0, P_HOME, slots)
+    pg.evaluate('closeNotifCenter()')
+
+
+def app_page(pg, pack, name, index, parent, prepare=None, live=None, body_html=None):
+    """an app's view, photographed whole (it may be taller than the screen: the phone scrolls it under its header)"""
+    emoji = pg.evaluate("(n) => { const a = nx.qa('.apps-grid .app').find(x => x.querySelector('.app-name').textContent"
+                        " === n); return a ? a.querySelector('.app-icon').firstChild.textContent.trim() : ''; }",
+                        'NET' if name == 'Safari' else name)
+    desc = {'Phone': 'Calls wait for the modem object.', 'Mail': 'Mail waits for the network object.'}.get(name, '')
+    pg.evaluate("([n, e, c, d]) => { isAppOpen = false; openApp(n, e, c, d); }", [name, emoji, 'app-' + name.lower(), desc])
+    if body_html:
+        pg.evaluate('(h) => { appViewBody.innerHTML = h; }', body_html)
+    pg.evaluate('nx.rename(%r)' % [list(x) for x in RENAME])
+    if prepare:
+        pg.evaluate(prepare)
+    head = pg.evaluate("nx.q('.app-view-header').getBoundingClientRect().bottom")
+    full = pg.evaluate("Math.max(%d, nx.q('.app-view-header').getBoundingClientRect().bottom + appViewBody.scrollHeight)" % CSSH)
+    full = int(full + 0.999)
+    if full > CSSH:
+        pg.set_viewport_size({'width': 390, 'height': full})
+        pg.evaluate("nx.q('#screen').style.setProperty('height', '%dpx', 'important')" % full)
+    slots = pg.evaluate("() => [nx.hit(nx.q('.app-view-back'), %d, 0)]" % A_BACK)
+    if live:
+        slots += live(pg, pack, full)
+    img = shot(pg, full)
+    pack.page(index, img, round(head * S), parent, slots)
+    if full > CSSH:
+        pg.evaluate("nx.q('#screen').style.setProperty('height', '%dpx', 'important')" % CSSH)
+        pg.set_viewport_size({'width': 390, 'height': CSSH})
+    pg.evaluate('closeApp()')
+
+
+def toggles(pg, pack, full, pairs, row=True):
+    """pairs: (css selector of the toggle, variable) - a patch for ON, and a hit (its whole row, or the switch only)"""
+    out = []
+    for sel, v in pairs:
+        el = "nx.q(%r)" % sel
+        pg.evaluate("%s.classList.remove('on')" % el)
+        out.append(patch(pg, pack, el, "%s.classList.add('on')" % el, "%s.classList.remove('on')" % el, v, full))
+        tgt = "(%s.closest('.set-row') || %s)" % (el, el) if row else el
+        out += pg.evaluate("() => [nx.hit(%s, %d, %d)]" % (tgt, A_TOGGLE, v))
+    return out
+
+
+def settings_live(pg, pack, full):
+    pg.evaluate("nx.q('.set-header-avatar').textContent = 'N'")
+    out = toggles(pg, pack, full, [('.set-group .toggle', VAR['airplane'])], row=False)
+    # the rows that open their pages (after the switch: a tap on the switch switches); Display: the touch again
+    return out + pg.evaluate("""() => {
+      const rows = nx.qa('.set-row');
+      const find = t => rows.find(r => r.textContent.includes(t));
+      return [nx.hit(find('Airplane'), %d, %d), nx.hit(find('Wi-Fi'), %d, %d), nx.hit(find('Bluetooth'), %d, %d),
+              nx.hit(find('Display'), %d, 0)]; }""" % (A_GOTO, P_AIR, A_GOTO, P_WIFI, A_GOTO, P_BT, A_RECAL))
+
+
+def sub_live(var):
+    def live(pg, pack, full):
+        out = pg.evaluate("() => [nx.hit(nx.qa('.app-view-back')[1], %d, %d)]" % (A_GOTO, P_APP['Settings']))
+        return out + toggles(pg, pack, full, [('.app-view-body .toggle', var)])
+    return live
+
+
+def calc_live(pg, pack, full):
+    keys = pg.evaluate("nx.qa('.app-view-body > div:nth-child(2) > div').map(d => d.textContent)")
+    code = {'AC': 'C', '±': 'n', '%': '%', '÷': '/', '×': '*', '−': '-', '+': '+', '=': '=', '.': '.'}
+    out = pg.evaluate("() => [nx.text(nx.q('.app-view-body > div:nth-child(1)'), %d, %r)]" % (V_CALC, CHARS[V_CALC]))
+    for i, k in enumerate(keys):
+        c = code.get(k, k)
+        out += pg.evaluate("() => [nx.hit(nx.qa('.app-view-body > div:nth-child(2) > div')[%d], %d, %d)]" % (i, A_CALC, ord(c)))
+    return out
+
+
+def clock_live(pg, pack, full):
+    out = pg.evaluate("""() => { const b = appViewBody.firstElementChild;
+      b.children[0].textContent = '12:58'; b.children[1].textContent = 'Wednesday, September 28';
+      return [nx.text(b.children[0], %d, %r), nx.text(b.children[1], %d, %r)]; }"""
+                      % (V_TIME, CHARS[V_TIME], V_DATE, CHARS[V_DATE]))
+    pg.evaluate("nx.qa('.app-view-body .toggle').forEach((t, i) => t.setAttribute('data-nx', i))")
+    return out + toggles(pg, pack, full, [('.app-view-body .toggle[data-nx="0"]', VAR['alarm1']),
+                                          ('.app-view-body .toggle[data-nx="1"]', VAR['alarm2'])])
+
+
+CAL_PREP = """() => {
+  const b = appViewBody;
+  b.children[0].textContent = 'September 2026';
+  const grid = b.children[2];
+  grid.innerHTML = Array.from({length: 42}, (_, i) =>
+    `<div style="padding:8px 0;border-radius:50%;" data-cell="${i}">28</div>`).join('');
+  const rows = nx.qa('.set-group .set-row', b);
+  rows.forEach((r, i) => { if (i) r.remove(); });
+  rows[0].querySelector('.set-icon').textContent = '📅';
+  rows[0].querySelector('.set-label').textContent = 'No events - the Calendar object is to come';
+  rows[0].querySelector('.set-value').textContent = '';
+}"""
+
+
+def cal_live(pg, pack, full):
+    out = pg.evaluate("() => [nx.text(appViewBody.children[0], %d, %r)]" % (V_MONTHYEAR, CHARS[V_MONTHYEAR]))
+    for i in range(42):
+        el = "nx.q('[data-cell=\"%d\"]')" % i
+        r = pg.evaluate("nx.rect(%s)" % el)
+        # today: a red disc as tall as the cell, centred (the slot draws it), then the number over it
+        d = round(r[3])
+        out.append({'kind': 2, 'r': [r[0] + (r[2] - d) / 2, r[1], d, d], 'value': F_TODAY, 'colour': 0xFF3B30,
+                    'alpha': 255, 'radius': d / 2, 'mode': 1, 'cell': i})
+        out += pg.evaluate("() => [nx.text(%s, %d, %r, {cell: %d})]" % (el, V_CELL, CHARS[V_CELL], i))
+    return out
+
+
+def main():
+    out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(REPO, 'build', 'carry', 'mobile.res')
+    pack = Pack()
+    with sync_playwright() as p:
+        b = p.chromium.launch()
+        pg = b.new_page(viewport={'width': 390, 'height': CSSH}, device_scale_factor=S)
+        setup(pg)
+        lock_page(pg, pack)
+        home_page(pg, pack)
+        cc_page(pg, pack)
+        notif_page(pg, pack)
+        for a in APPS:
+            live, prep = None, None
+            if a == 'Settings':
+                live = settings_live
+            elif a == 'Calculator':
+                live = calc_live
+            elif a == 'Clock':
+                live = clock_live
+            elif a == 'Calendar':
+                live, prep = cal_live, CAL_PREP
+            app_page(pg, pack, a, P_APP[a], P_HOME, prep, live)
+        # the pages of Settings (each with "< Settings" back to Settings)
+        for path, idx, var in (('wifi', P_WIFI, VAR['wifi']), ('bluetooth', P_BT, VAR['bluetooth']),
+                               ('airplane', P_AIR, VAR['airplane'])):
+            pg.evaluate("isAppOpen=false; openApp('Settings', '', 'app-settings', '')")
+            html = pg.evaluate("(p) => { navigateSettings(p); return appViewBody.innerHTML; }", path)
+            pg.evaluate('closeApp()')
+            app_page(pg, pack, 'Settings', idx, P_APP['Settings'], None, sub_live(var), html)
+        b.close()
+    n = pack.write(out)
+    print('build_res: %s - %d bytes: %d images, %d pages, %d slots, %d fonts %s'
+          % (out, n, len(pack.images), len(pack.pages), len(pack.slots), len(pack.fontkeys), pack.fontkeys))
+
+
+if __name__ == '__main__':
+    main()

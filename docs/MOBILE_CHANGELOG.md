@@ -7,6 +7,19 @@ Settings - so the owner always knows which build is on the phone. How to get it 
 
 Newest first.
 
+- **M0.2.00** (1 December 2026)
+  - **The look is the owner's mockup itself.** tools/mobile/build_res.py opens tools/mobile/mockup.html in a browser at
+    the phone's size (480 x 854) with the font **Inter** (open, SIL OFL - close to Apple's SF) and **Noto Color Emoji**
+    (open), the names NinuxOS's (NET, not Safari; nothing of Apple's), and photographs every screen: the lock screen,
+    home, the control centre, the notifications, all 16 apps, the pages of Settings. What is live is left empty and
+    written down as a slot: a text (time, date, weekday, battery, memory, uptime, calculator, calendar days), a fill
+    (battery bars, sliders, today), a patch (a switch ON), a hit (what a tap does). The pack: build/carry/mobile.res
+    (2.2 MB: QOI pictures, Inter as alpha, 204 slots). tools/mobile/preview.py draws it on the PC.
+  - phone.py written anew as the pack's player: it gets the pack over the cable right after itself (mobile.py sends
+    both) and keeps it as /res.pack; decodes the pictures, draws the slots with Inter; long pages scroll by dragging.
+    Live: the clock and date, battery, free memory, uptime, the calendar of the month (today marked), the calculator,
+    brightness (the backlight) and volume sliders, the switches (one state for the control centre and Settings;
+    airplane turns the radios off), Settings - Display & Brightness calibrates the touch again.
 - **M0.1.04** (1 December 2026)
   - tools/usbwatch.py: what Windows sees on USB, live (every device that comes or goes, ID, name, driver) - the first
     test of the cable and the port, before fastboot (the owner: "I don't get new devices on the computer").

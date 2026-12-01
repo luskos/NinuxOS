@@ -1,57 +1,62 @@
-# phone.py - NinuxOS Mobile on the Xperia PLAY: the phone's own face (T125). NinuxOS Mobile has its OWN version line
-# (VERSION_MOBILE, M0.1.04 here; docs/MOBILE_CHANGELOG.md) - separate from the PC system's v3.x.xx. Raise it with
-# every change to the phone; it is shown on the lock screen, in the control centre and at the foot of Settings.
+# phone.py - NinuxOS Mobile on the Xperia PLAY: the owner's mockup as the phone's own face (T125). NinuxOS Mobile has
+# its OWN version line (VERSION_MOBILE; docs/MOBILE_CHANGELOG.md), apart from the PC system's v3.x.xx.
 #
-# The owner (1 December 2026) gave a mockup of a phone's interface (HTML + CSS, after iOS 17) as "a healthy backbone
-# for starting - the interfaces done, only the functional ASMO objects missing to attach them to functions". This is
-# that interface drawn by NinuxOS itself on the phone's framebuffer - no browser, no Android: a lock screen (the time,
-# the date, widgets, swipe up), a home screen (a grid of apps, a dock, the page dots, the home bar), an app's own view
-# (a header with the way back), the control centre (tap the right of the status bar) and the notifications (the left).
-# What already works for real: the clock (the phone's own), the battery (sysfs), the brightness (the backlight),
-# Settings (airplane / Wi-Fi / Bluetooth switches kept, the time zone, About: the kernel, the memory), Clock and a
-# Calculator. Every other app is its shape, waiting for its ASMO object. The names are NinuxOS's, not Apple's.
+# M0.2.00: the look is the mockup ITSELF. tools/mobile/build_res.py opens the owner's HTML + CSS in a browser at the
+# phone's size (480 x 854) with the font Inter and open colour emoji, photographs every screen and writes the pack
+# (build/carry/mobile.res): the pictures (QOI, lossless), the fonts (Inter, as alpha), and the SLOTS - where the live
+# things are: a text (the time, the date, the battery ...), a fill (a bar, a slider, today in the calendar), a patch
+# (a switch's ON picture), a hit (what a tap there does). This program only shows the pictures and draws the slots, so
+# the phone looks as the mockup and every part of it is live. The pack comes over the same cable right after this
+# program (python tools/mobile.py sends both) and is kept as /res.pack while the constructor lives.
 #
-# A construct for the constructor (loader.py): python pyton/py2many.py pyton/examples/carry/phone.py --target armlinux
-# then python tools/pipe_send.py build/carry/armlinux/ninux_arm - or inside the boot image (tools/carry.py bootimg).
-# The touchscreen's calibration is shell.py's (/cal); without one it is asked first (tap the cross twice, two corners).
-# Keys: Home (102) - home; Back (158) - back (on the lock screen: back to the constructor); Start (28) - unlock.
-# On a PC (qemu-arm): /dev/fb0 a plain file of 480 x 854 x 4 bytes is used as the screen (the ioctls fail on it).
+# A construct for the constructor (loader.py), at most 65020 bytes:
+#   python pyton/py2many.py pyton/examples/carry/phone.py --target armlinux --out build/ph
+# Keys: Home - home; Back - back (on the lock screen: to the constructor); Start - unlock.
+# On a PC (qemu-arm -L PREFIX): /dev/fb0 a plain file of 480 x 854 x 4 bytes is the screen, PREFIX/res.pack the pack.
 
 VI = bytes(160)
 FI = bytes(80)
-FONT = bytes(336)
 EV = bytes(16)
 FDS = bytes(40)
-PATH = bytes(24)
+PATH = bytes(32)
+LNK = bytes(64)
 FBUF = bytes(1024)
 CALB = bytes(16)
 TS = bytes(8)
 NOW = bytes(8)
 NB = bytes(32)
-APPC = bytes(128)
-DISP = bytes(24)
+TB = bytes(64)
+QIX = bytes(256)
+IMGP = bytes(256)
+VARS = bytes(64)
 NFD = 0
 FB = 0
 M = 0
 LINE = 0
-BYTES = 4
 ROFF = 16
 GOFF = 8
 BOFF = 0
-RLEN = 8
-GLEN = 8
-BLEN = 8
 W = 480
 H = 854
 SFD = 0
-WALL = 0
+PK = 0
+NIMG = 0
+OIMG = 0
+OPG = 0
+OSL = 0
+OFN = 0
 PRX = 0
 PRY = 0
 DX = 0
 DY = 0
 UX = 0
 UY = 0
+CX = 0
+CY = 0
 DOWN = 0
+DRAG = 0
+SCROLL = 0
+S0 = 0
 CAL = 0
 CLX = 0
 CRX = 0
@@ -64,38 +69,37 @@ TX0 = 96
 TY0 = 170
 TX1 = 384
 TY1 = 683
-SCR = 0
-APP = 0
+PAGE = 0
 LASTMIN = -1
-AIR = 0
-WIFI = 0
-BT = 0
-CELL = 1
 LIGHT = 200
+VOL = 58
 TZ = 2
 CV = 0
 CACC = 0
 COP = 0
 CNEW = 1
-
-KEYS = "NIUXOSCARY0123456789BDEFGHJKLMPQTVWZ:.-%<>+/*="
-HEXF = "111915131111110E04040404040E1111111111110E11110A040A11110E11111111110E0F10100E01011E0E11101010110E0E11111F1111111E11111E14121111110A040404040E11131519110E040C040404040E0E11010204081F0E11010601110E02060A121F02021F101E0101110E0E10101E11110E1F0102040808080E11110E11110E0E11110F01010E1E11111E11111E1E11111111111E1F10101E10101F1F10101E1010100E11101711110E1111111F1111110702020202120C111214181412111010101010101F111B15151111111E11111E1010100E11111115120D1F04040404040411111111110A0411111115151B111F01020408101F000C0C000C0C0000000000000C0C0000001F0000001819020408130302040810080402080402010204080004041F0404000101020408101000150E1F0E150000001F001F0000"
-NAMES = "PHONE|MESSAGES|NET|MUSIC|CAMERA|PHOTOS|MAIL|SETTINGS|WEATHER|CLOCK|MAPS|NOTES|CALC|CALENDAR|HEALTH|WALLET|"
-SHORT = "PHMSNTMUCAPHMLSTWECLMPNOCCCAHEWA"
-COLS = "30D15828A74534C75930B04C0A84FF0066CCFF375FE0304F636366484848FF9500FFCC000A84FF007AFF8E8E936363660A84FF5AC8FA1C1C1E2C2C2E30D15830B04CFFD60AFF9500636366333333FF3B30FF6B5AFF375FFF6B8A2C2C2E484848"
-DAYS = "THURSDAY|FRIDAY|SATURDAY|SUNDAY|MONDAY|TUESDAY|WEDNESDAY|"
-MONS = "JANUARY|FEBRUARY|MARCH|APRIL|MAY|JUNE|JULY|AUGUST|SEPTEMBER|OCTOBER|NOVEMBER|DECEMBER|"
-CALK = "789/456*123-C0=+"
+CFIRST = 0
+CLEN = 30
+CTODAY = 0
+DAYS = "Thursday|Friday|Saturday|Sunday|Monday|Tuesday|Wednesday|"
+MONS = "January|February|March|April|May|June|July|August|September|October|November|December|"
 
 
 # ---- the screen ---------------------------------------------------------------------------------------------------
 
 def rgb(r, g, b):
-    return ((r >> (8 - RLEN)) << ROFF) | ((g >> (8 - GLEN)) << GOFF) | ((b >> (8 - BLEN)) << BOFF)
+    return (r << ROFF) | (g << GOFF) | (b << BOFF)
 
 
-def hexrgb(c):
-    return rgb((c >> 16) & 255, (c >> 8) & 255, c & 255)
+def mix(c, r, g, b, al):
+    # the pixel c (of the screen) and the colour r g b, al / 256 of it
+    cr = (c >> ROFF) & 255
+    cg = (c >> GOFF) & 255
+    cb = (c >> BOFF) & 255
+    cr = cr + (((r - cr) * al) >> 8)
+    cg = cg + (((g - cg) * al) >> 8)
+    cb = cb + (((b - cb) * al) >> 8)
+    return (cr << ROFF) | (cg << GOFF) | (cb << BOFF)
 
 
 def box(x, y, w, h, c):
@@ -120,17 +124,6 @@ def box(x, y, w, h, c):
     return 0
 
 
-def mix(c, r, g, b, al):
-    # the pixel c (of the screen) and the colour r g b, al / 256 of it
-    cr = (c >> ROFF) & 255
-    cg = (c >> GOFF) & 255
-    cb = (c >> BOFF) & 255
-    cr = cr + (((r - cr) * al) >> 8)
-    cg = cg + (((g - cg) * al) >> 8)
-    cb = cb + (((b - cb) * al) >> 8)
-    return (cr << ROFF) | (cg << GOFF) | (cb << BOFF)
-
-
 def isq(n):
     r = 0
     while (r + 1) * (r + 1) <= n:
@@ -150,57 +143,25 @@ def inset(j, h, rad):
     return rad - isq(rad * rad - d * d)
 
 
-def rbox(x, y, w, h, rad, c):
+def glass(x, y, w, h, rad, col, al, top):
+    # a rounded box of the colour col (0xRRGGBB), al / 256 of it over what is there; rows above top are not touched
+    r = (col >> 16) & 255
+    g = (col >> 8) & 255
+    b = col & 255
+    if rad * 2 > h:
+        rad = h // 2
     j = 0
     while j < h:
-        k = inset(j, h, rad)
-        box(x + k, y + j, w - 2 * k, 1, c)
-        j = j + 1
-    return 0
-
-
-def gbox(x, y, w, h, rad, c1, c2):
-    # a rounded box, its colour from c1 at the top to c2 at the bottom (0xRRGGBB)
-    j = 0
-    while j < h:
-        k = inset(j, h, rad)
-        r = ((c1 >> 16) & 255) + ((((c2 >> 16) & 255) - ((c1 >> 16) & 255)) * j) // h
-        g = ((c1 >> 8) & 255) + ((((c2 >> 8) & 255) - ((c1 >> 8) & 255)) * j) // h
-        b = (c1 & 255) + (((c2 & 255) - (c1 & 255)) * j) // h
-        box(x + k, y + j, w - 2 * k, 1, rgb(r, g, b))
-        j = j + 1
-    return 0
-
-
-def glass(x, y, w, h, rad, r, g, b, al):
-    # a rounded box of glass: what lies under it shows through, tinted
-    j = 0
-    while j < h:
-        if y + j >= 0 and y + j < H:
+        if y + j >= top and y + j < H:
             k = inset(j, h, rad)
-            a = FB + (y + j) * LINE + (x + k) * 4
-            e = a + (w - 2 * k) * 4
-            while a < e:
-                poke(a, mix(peek(a), r, g, b, al))
-                a = a + 4
-        j = j + 1
-    return 0
-
-
-def disc(cx, cy, rad, r, g, b, al):
-    j = 0 - rad
-    while j <= rad:
-        k = isq(rad * rad - j * j)
-        y = cy + j
-        if y >= 0 and y < H:
-            x0 = cx - k
-            x1 = cx + k
+            x0 = x + k
+            x1 = x + w - k
             if x0 < 0:
                 x0 = 0
             if x1 > W:
                 x1 = W
-            a = FB + y * LINE + x0 * 4
-            e = FB + y * LINE + x1 * 4
+            a = FB + (y + j) * LINE + x0 * 4
+            e = FB + (y + j) * LINE + x1 * 4
             while a < e:
                 poke(a, mix(peek(a), r, g, b, al))
                 a = a + 4
@@ -208,70 +169,7 @@ def disc(cx, cy, rad, r, g, b, al):
     return 0
 
 
-# ---- letters --------------------------------------------------------------------------------------------------------
-
-def hexval(ch):
-    if ch <= 57:
-        return ch - 48
-    return ch - 55
-
-
-def fontload():
-    i = 0
-    while i < 322:
-        poke8(FONT + i, hexval(peek8(HEXF + i * 2)) * 16 + hexval(peek8(HEXF + i * 2 + 1)))
-        i = i + 1
-    i = 0
-    while i < 32:
-        v = 0
-        k = 0
-        while k < 6:
-            v = v * 16 + hexval(peek8(COLS + i * 6 + k))
-            k = k + 1
-        poke(APPC + i * 4, v)
-        i = i + 1
-    return 0
-
-
-def letter(ch, x, y, s, c):
-    if ch >= 97 and ch <= 122:
-        ch = ch - 32
-    k = 0
-    while peek8(KEYS + k) != ch:
-        if peek8(KEYS + k) == 0:
-            return 0
-        k = k + 1
-    g = FONT + k * 7
-    row = 0
-    while row < 7:
-        b = peek8(g + row)
-        col = 0
-        while col < 5:
-            if ((b >> (4 - col)) & 1) != 0:
-                box(x + col * s, y + row * s, s, s, c)
-            col = col + 1
-        row = row + 1
-    return 0
-
-
-def tlen(t):
-    n = 0
-    while peek8(t + n) != 0 and peek8(t + n) != 124:
-        n = n + 1
-    return n
-
-
-def text(t, x, y, s, c):
-    # a text (ended by 0 or |); x < 0: centred on the screen
-    n = tlen(t)
-    if x < 0:
-        x = (W - n * 6 * s) // 2
-    i = 0
-    while i < n:
-        letter(peek8(t + i), x + i * 6 * s, y, s, c)
-        i = i + 1
-    return 0
-
+# ---- texts ----------------------------------------------------------------------------------------------------------
 
 def nth(t, i):
     # the i-th piece of a text cut by |
@@ -303,41 +201,207 @@ def numtext(n, two):
     return NB + i
 
 
-def white():
-    return rgb(255, 255, 255)
+TL = 0
 
 
-def dim():
-    return rgb(150, 155, 170)
+def tput(s):
+    # s (ending in 0 or |) added to the text being made in TB
+    global TL
+    i = 0
+    while peek8(s + i) != 0 and peek8(s + i) != 124 and TL < 62:
+        poke8(TB + TL, peek8(s + i))
+        TL = TL + 1
+        i = i + 1
+    poke8(TB + TL, 0)
+    return 0
 
 
-# ---- the time and the machine ---------------------------------------------------------------------------------------
+def tnum(n, two):
+    tput(numtext(n, two))
+    return 0
+
+
+def tclear():
+    global TL
+    TL = 0
+    poke8(TB, 0)
+    return 0
+
+
+# ---- the pack -------------------------------------------------------------------------------------------------------
+
+def slot(i, k):
+    return peek(PK + OSL + i * 48 + k * 4)
+
+
+def fontat(f):
+    return PK + peek(PK + OFN + f * 4)
+
+
+def twidth(f):
+    fb = fontat(f)
+    w = 0
+    i = 0
+    while peek8(TB + i) != 0:
+        c = peek8(TB + i)
+        if c > 127:
+            c = 127
+        w = w + peek(fb + 16 + c * 24)
+        i = i + 1
+    return w
+
+
+def tdraw(f, x, y, align, col, al, top):
+    # the text in TB in the font f, its baseline at y; align 0 left, 1 centre, 2 right of x
+    fb = fontat(f)
+    data = fb + peek(fb + 4)
+    if align == 1:
+        x = x - twidth(f) // 2
+    if align == 2:
+        x = x - twidth(f)
+    r = (col >> 16) & 255
+    g = (col >> 8) & 255
+    b = col & 255
+    i = 0
+    while peek8(TB + i) != 0:
+        c = peek8(TB + i)
+        if c > 127:
+            c = 127
+        gl = fb + 16 + c * 24
+        bw = peek(gl + 12)
+        bh = peek(gl + 16)
+        gx = x + peek(gl + 4)
+        gy = y + peek(gl + 8)
+        src = data + peek(gl + 20)
+        j = 0
+        while j < bh:
+            yy = gy + j
+            if yy >= top and yy < H:
+                k = 0
+                row = FB + yy * LINE
+                while k < bw:
+                    a = peek8(src + j * bw + k)
+                    if a != 0:
+                        xx = gx + k
+                        if xx >= 0 and xx < W:
+                            a = (a * al) >> 8
+                            p = row + xx * 4
+                            poke(p, mix(peek(p), r, g, b, a))
+                    k = k + 1
+            j = j + 1
+        x = x + peek(gl)
+        i = i + 1
+    return 0
+
+
+def qoi(src, n, dst):
+    # a QOI picture (qoiformat.org) into dst, in the screen's own colour order
+    w = (peek8(src + 4) << 24) | (peek8(src + 5) << 16) | (peek8(src + 6) << 8) | peek8(src + 7)
+    h = (peek8(src + 8) << 24) | (peek8(src + 9) << 16) | (peek8(src + 10) << 8) | peek8(src + 11)
+    i = 0
+    while i < 64:
+        poke(QIX + i * 4, 0)
+        i = i + 1
+    p = src + 14
+    r = 0
+    g = 0
+    b = 0
+    a = 255
+    run = 0
+    d = dst
+    e = dst + w * h * 4
+    while d < e:
+        if run > 0:
+            run = run - 1
+        else:
+            b1 = peek8(p)
+            p = p + 1
+            if b1 == 254:
+                r = peek8(p)
+                g = peek8(p + 1)
+                b = peek8(p + 2)
+                p = p + 3
+            elif b1 == 255:
+                r = peek8(p)
+                g = peek8(p + 1)
+                b = peek8(p + 2)
+                a = peek8(p + 3)
+                p = p + 4
+            else:
+                t = b1 & 192
+                if t == 0:
+                    v = peek(QIX + b1 * 4)
+                    r = v & 255
+                    g = (v >> 8) & 255
+                    b = (v >> 16) & 255
+                    a = (v >> 24) & 255
+                elif t == 64:
+                    r = (r + ((b1 >> 4) & 3) - 2) & 255
+                    g = (g + ((b1 >> 2) & 3) - 2) & 255
+                    b = (b + (b1 & 3) - 2) & 255
+                elif t == 128:
+                    b2 = peek8(p)
+                    p = p + 1
+                    vg = (b1 & 63) - 32
+                    r = (r + vg - 8 + ((b2 >> 4) & 15)) & 255
+                    g = (g + vg) & 255
+                    b = (b + vg - 8 + (b2 & 15)) & 255
+                else:
+                    run = b1 & 63
+            poke(QIX + ((r * 3 + g * 5 + b * 7 + a * 11) & 63) * 4, r | (g << 8) | (b << 16) | (a << 24))
+        poke(d, (r << ROFF) | (g << GOFF) | (b << BOFF))
+        d = d + 4
+    return 0
+
+
+def image(i):
+    # the picture i, decoded once (on its first showing) into memory of its own
+    m = peek(IMGP + i * 4)
+    if m != 0:
+        return m
+    e = PK + OIMG + i * 16
+    m = sys6(192, 0, peek(e) * peek(e + 4) * 4, 3, 34, -1, 0)
+    qoi(PK + peek(e + 8), peek(e + 12), m)
+    poke(IMGP + i * 4, m)
+    return m
+
+
+def blit(i, x, y, srow, top, bottom):
+    # the picture i at x, y on the screen, from its row srow on; only screen rows top .. bottom - 1
+    e = PK + OIMG + i * 16
+    w = peek(e)
+    h = peek(e + 4)
+    m = image(i)
+    j = srow
+    while j < h:
+        yy = y + j - srow
+        if yy >= bottom:
+            return 0
+        if yy >= top:
+            s = m + j * w * 4
+            se = s + w * 4
+            d = FB + yy * LINE + x * 4
+            while s < se:
+                poke(d, peek(s))
+                s = s + 4
+                d = d + 4
+        j = j + 1
+    return 0
+
+
+def pagedata(k):
+    return peek(PK + OPG + PAGE * 32 + k * 4)
+
+
+# ---- the live values ------------------------------------------------------------------------------------------------
 
 def now():
     sys(263, 0, NOW, 0)
     return peek(NOW) + TZ * 3600
 
 
-def hhmm(t, x, y, s, c):
-    m = (t // 60) % 60
-    h = (t // 3600) % 24
-    p = numtext(h, 0)
-    n = tlen(p)
-    poke8(DISP, peek8(p))
-    if n > 1:
-        poke8(DISP + 1, peek8(p + 1))
-    poke8(DISP + n, 58)
-    p = numtext(m, 1)
-    poke8(DISP + n + 1, peek8(p))
-    poke8(DISP + n + 2, peek8(p + 1))
-    poke8(DISP + n + 3, 0)
-    text(DISP, x, y, s, c)
-    return 0
-
-
-def datetext(t, y, s, c):
-    days = t // 86400
-    wd = days % 7
+def civil(days):
+    # days since 1 Jan 1970 -> year * 10000 + month * 100 + day
     z = days + 719468
     era = z // 146097
     doe = z - era * 146097
@@ -346,19 +410,43 @@ def datetext(t, y, s, c):
     mp = (5 * doy + 2) // 153
     d = doy - (153 * mp + 2) // 5 + 1
     mo = mp + 3
+    y = yoe + era * 400
     if mo > 12:
         mo = mo - 12
-    w1 = nth(DAYS, wd)
-    w2 = nth(MONS, mo - 1)
-    n1 = tlen(w1)
-    p = numtext(d, 0)
-    n2 = tlen(p)
-    n3 = tlen(w2)
-    x = (W - (n1 + 1 + n2 + 1 + n3) * 6 * s) // 2
-    text(w1, x, y, s, c)
-    text(p, x + (n1 + 1) * 6 * s, y, s, c)
-    text(w2, x + (n1 + n2 + 2) * 6 * s, y, s, c)
-    return 0
+        y = y + 1
+    return y * 10000 + mo * 100 + d
+
+
+def daysof(y, m, d):
+    # the other way: a date -> days since 1 Jan 1970
+    if m <= 2:
+        y = y - 1
+    era = y // 400
+    yoe = y - era * 400
+    mp = m + 9
+    if m > 2:
+        mp = m - 3
+    doy = (153 * mp + 2) // 5 + d - 1
+    doe = yoe * 365 + yoe // 4 - yoe // 100 + doy
+    return era * 146097 + doe - 719468
+
+
+def month():
+    # the calendar of this month: CFIRST - the cell of the 1st (Sunday first), CLEN days, CTODAY's cell
+    global CFIRST, CLEN, CTODAY
+    t = now() // 86400
+    c = civil(t)
+    y = c // 10000
+    m = (c // 100) % 100
+    d1 = daysof(y, m, 1)
+    if m == 12:
+        d2 = daysof(y + 1, 1, 1)
+    else:
+        d2 = daysof(y, m + 1, 1)
+    CFIRST = (d1 + 4) % 7
+    CLEN = d2 - d1
+    CTODAY = CFIRST + (c % 100) - 1
+    return c
 
 
 def readfile(path):
@@ -373,15 +461,43 @@ def readfile(path):
     return n
 
 
+def numat(p):
+    v = 0
+    while peek8(p) == 32:
+        p = p + 1
+    while peek8(p) >= 48 and peek8(p) <= 57:
+        v = v * 10 + peek8(p) - 48
+        p = p + 1
+    return v
+
+
 def battery():
     if readfile("/sys/class/power_supply/battery/capacity") == 0:
         return 82
-    v = 0
+    return numat(FBUF)
+
+
+def meminfo(which):
+    # /proc/meminfo: which 0 - free + cached (kB), 1 - the whole (kB)
+    if readfile("/proc/meminfo") == 0:
+        return 0
+    total = 0
+    free = 0
     i = 0
-    while peek8(FBUF + i) >= 48 and peek8(FBUF + i) <= 57:
-        v = v * 10 + peek8(FBUF + i) - 48
+    while peek8(FBUF + i) != 0:
+        if i == 0 or peek8(FBUF + i - 1) == 10:
+            c0 = peek8(FBUF + i)
+            c3 = peek8(FBUF + i + 3)
+            if c0 == 77 and c3 == 84:                           # MemTotal
+                total = numat(FBUF + i + 9)
+            if c0 == 77 and c3 == 70:                           # MemFree
+                free = free + numat(FBUF + i + 8)
+            if c0 == 67 and peek8(FBUF + i + 1) == 97:          # Cached
+                free = free + numat(FBUF + i + 7)
         i = i + 1
-    return v
+    if which == 1:
+        return total
+    return free
 
 
 def setlight(v):
@@ -394,354 +510,150 @@ def setlight(v):
     fd = sys(5, "/sys/class/leds/lcd-backlight/brightness", 1, 0)
     if fd >= 0:
         p = numtext(v, 0)
-        sys(4, fd, p, tlen(p))
+        n = 0
+        while peek8(p + n) != 0:
+            n = n + 1
+        sys(4, fd, p, n)
         sys(6, fd, 0, 0)
     return 0
 
 
-# ---- what is drawn --------------------------------------------------------------------------------------------------
-
-def wallpaper():
-    # once, into its own memory: a deep blue gradient and three soft blobs (the mockup's), then copied for each frame
-    global FB
-    keep = FB
-    FB = WALL
-    j = 0
-    while j < H:
-        box(0, j, W, 1, rgb(43 - 29 * j // H, 58 - 39 * j // H, 79 - 53 * j // H))
-        j = j + 1
-    k = 0
-    while k < 6:
-        disc(40, 60, 210 - k * 30, 58, 95, 138, 22)
-        disc(450, 600, 200 - k * 28, 106, 61, 138, 18)
-        disc(150, 420, 150 - k * 22, 42, 122, 90, 14)
-        k = k + 1
-    FB = keep
-    return 0
-
-
-def ground():
-    a = 0
-    n = LINE * H
-    while a < n:
-        poke(FB + a, peek(WALL + a))
-        a = a + 4
-    return 0
-
-
-def batteryicon(x, y, pc):
-    rbox(x, y, 30, 15, 4, white())
-    rbox(x + 2, y + 2, 26, 11, 3, rgb(30, 34, 44))
-    c = white()
-    if pc < 20:
-        c = rgb(255, 69, 58)
-    box(x + 3, y + 3, 24 * pc // 100, 9, c)
-    box(x + 31, y + 4, 3, 7, white())
-    return 0
-
-
-def statusbar():
+def value(v, cell):
+    # the text of the slot's value into TB; 0 if there is none
+    tclear()
     t = now()
-    hhmm(t, 26, 16, 2, white())
-    pc = battery()
-    p = numtext(pc, 0)
-    text(p, W - 78 - tlen(p) * 12, 16, 2, white())
-    text("%", W - 78, 16, 2, white())
-    batteryicon(W - 58, 15, pc)
-    j = 0
-    while j < 4:                                            # the signal: four bars
-        c = white()
-        if j == 3:
-            c = dim()
-        if CELL == 0 or AIR == 1:
-            c = dim()
-        box(W - 170 + j * 6, 30 - j * 4, 4, 4 + j * 4, c)
-        j = j + 1
-    rbox(W // 2 - 70, 10, 140, 34, 17, rgb(0, 0, 0))         # the island
+    if v == 1:
+        tnum((t // 3600) % 24, 0)
+        tput(":")
+        tnum((t // 60) % 60, 1)
+    elif v == 2 or v == 3 or v == 4 or v == 7 or v == 11:
+        c = civil(t // 86400)
+        if v == 2 or v == 3:
+            tput(nth(DAYS, (t // 86400) % 7))
+        if v == 2:
+            tput(", ")
+        if v == 2 or v == 7 or v == 11:
+            tput(nth(MONS, (c // 100) % 100 - 1))
+        if v == 2:
+            tput(" ")
+        if v == 2 or v == 4:
+            tnum(c % 100, 0)
+        if v == 7:
+            tput(" ")
+            tnum(c // 10000, 0)
+    elif v == 5:
+        tnum(battery(), 0)
+        tput("%")
+    elif v == 6:
+        tnum(CV, 0)
+    elif v == 8:
+        d = cell - CFIRST + 1
+        if d >= 1 and d <= CLEN:
+            tnum(d, 0)
+    elif v == 9:
+        tnum(meminfo(0) // 1024, 0)
+        tput(" MB")
+    elif v == 10:
+        u = 0
+        if readfile("/proc/uptime") > 0:
+            u = numat(FBUF)
+        if u >= 86400:
+            tnum(u // 86400, 0)
+            tput("d ")
+        tnum((u // 3600) % 24, 0)
+        tput("h ")
+        tnum((u // 60) % 60, 0)
+        tput("m")
+    elif v == 12:
+        tnum(LIGHT * 100 // 255, 0)
+        tput("%")
+    return TL
+
+
+def fillof(v):
+    # how full a bar is, of 100
+    if v == 20:
+        return battery()
+    if v == 21:
+        return LIGHT * 100 // 255
+    if v == 22:
+        return VOL
+    if v == 23:
+        t = meminfo(1)
+        if t > 0:
+            return meminfo(0) * 100 // t
     return 0
 
 
-def lockscreen():
-    t = now()
-    datetext(t, 120, 2, white())
-    hhmm(t, -1, 160, 13, white())
-    glass(24, 300, 210, 110, 24, 255, 255, 255, 26)
-    text("BATTERY", 44, 318, 2, dim())
-    pc = battery()
-    p = numtext(pc, 0)
-    text(p, 44, 346, 5, white())
-    text("%", 44 + tlen(p) * 30 + 6, 360, 3, white())
-    rbox(44, 392, 170, 6, 3, rgb(70, 74, 90))
-    rbox(44, 392, 170 * pc // 100, 6, 3, white())
-    glass(246, 300, 210, 110, 24, 255, 255, 255, 26)
-    text("NINUXOS", 266, 318, 2, dim())
-    text("MOBILE", 266, 348, 3, white())
-    text("M0.1.04", 266, 382, 2, dim())                          # NinuxOS Mobile's own version (VERSION_MOBILE)
-    glass(24, 430, 432, 92, 24, 255, 255, 255, 26)
-    rbox(42, 450, 52, 52, 14, rgb(10, 132, 255))
-    text("N", 58, 462, 4, white())
-    text("NINUXOS", 110, 452, 2, dim())
-    text("WELCOME - SWIPE UP", 110, 476, 2, white())
-    text("NO ANDROID UNDER IT", 110, 498, 2, dim())
-    glass(52, 700, 64, 64, 32, 255, 255, 255, 34)
-    text("+", 72, 720, 4, white())
-    glass(W - 116, 700, 64, 64, 32, 255, 255, 255, 34)
-    text("C", W - 96, 720, 4, white())
-    text("SWIPE UP TO UNLOCK", -1, 800, 2, dim())
-    rbox(W // 2 - 70, 836, 140, 6, 3, white())
-    return 0
-
-
-def icon(i, x, y, sz):
-    c1 = peek(APPC + i * 8)
-    c2 = peek(APPC + i * 8 + 4)
-    gbox(x, y + 4, sz, sz, sz * 22 // 100, 0, 0)               # its shadow
-    gbox(x, y, sz, sz, sz * 22 // 100, c1, c2)
-    poke8(DISP, peek8(SHORT + i * 2))
-    poke8(DISP + 1, peek8(SHORT + i * 2 + 1))
-    poke8(DISP + 2, 0)
-    s = sz // 19
-    text(DISP, x + (sz - 11 * s) // 2, y + (sz - 7 * s) // 2, s, white())
-    if i == 1:                                                # a badge: three messages
-        rbox(x + sz - 18, y - 6, 26, 26, 13, rgb(255, 59, 48))
-        text("3", x + sz - 10, y + 1, 2, white())
-    return 0
-
-
-def homescreen():
-    glass(20, 60, W - 40, 40, 20, 255, 255, 255, 30)
-    text("SEARCH", -1, 74, 2, dim())
-    i = 0
-    while i < 12:
-        x = 24 + (i % 4) * 112
-        y = 124 + (i // 4) * 130
-        icon(i + 4, x + 6, y, 76)
-        p = nth(NAMES, i + 4)
-        n = tlen(p)
-        text(p, x + 44 - n * 6, y + 86, 2, white())
-        i = i + 1
-    box(W // 2 - 14, 532, 8, 8, white())
-    box(W // 2 + 6, 532, 8, 8, dim())
-    glass(14, 640, W - 28, 120, 34, 255, 255, 255, 40)
-    i = 0
-    while i < 4:
-        icon(i, 34 + i * 112, 662, 76)
-        i = i + 1
-    rbox(W // 2 - 70, 836, 140, 6, 3, white())
-    return 0
-
-
-def header(t):
-    box(0, 0, W, H, rgb(0, 0, 0))
-    box(0, 52, W, 64, rgb(20, 20, 24))
-    text("<", 16, 74, 3, rgb(10, 132, 255))
-    text("HOME", 40, 76, 2, rgb(10, 132, 255))
-    text(t, -1, 74, 3, white())
-    return 0
-
-
-def row(n, label, value, c):
-    y = 136 + n * 62
-    rbox(16, y, W - 32, 56, 12, rgb(28, 28, 30))
-    rbox(30, y + 12, 32, 32, 8, c)
-    text(label, 76, y + 21, 2, white())
-    if value != 0:
-        text(value, W - 40 - tlen(value) * 12, y + 21, 2, dim())
-    return 0
-
-
-def toggle(n, on):
-    y = 136 + n * 62 + 12
-    c = rgb(58, 58, 60)
-    if on == 1:
-        c = rgb(48, 209, 88)
-    rbox(W - 100, y, 64, 32, 16, c)
-    k = W - 98
-    if on == 1:
-        k = W - 66
-    rbox(k, y + 2, 28, 28, 14, white())
-    return 0
-
-
-def slider(y, v):
-    rbox(40, y, W - 80, 10, 5, rgb(58, 58, 60))
-    rbox(40, y, (W - 80) * v // 255, 10, 5, white())
-    rbox(40 + (W - 80) * v // 255 - 12, y - 7, 24, 24, 12, white())
-    return 0
-
-
-def settings():
-    header("SETTINGS")
-    row(0, "AIRPLANE MODE", 0, rgb(255, 149, 0))
-    toggle(0, AIR)
-    row(1, "WI-FI", 0, rgb(10, 132, 255))
-    toggle(1, WIFI)
-    row(2, "BLUETOOTH", 0, rgb(10, 132, 255))
-    toggle(2, BT)
-    row(3, "CELLULAR", 0, rgb(48, 209, 88))
-    toggle(3, CELL)
-    row(4, "BRIGHTNESS", 0, rgb(99, 99, 102))
-    slider(136 + 5 * 62 - 20, LIGHT)
-    p = numtext(TZ, 0)
-    row(6, "TIME ZONE  -  +", p, rgb(90, 200, 250))
-    p = numtext(battery(), 0)
-    row(7, "BATTERY %", p, rgb(48, 209, 88))
-    row(8, "CALIBRATE TOUCH", ">", rgb(142, 142, 147))
-    n = readfile("/proc/version")
-    if n > 0:
-        poke8(FBUF + 34, 0)
-        text(FBUF, 30, 136 + 9 * 62 + 4, 2, dim())
-    text("NINUXOS MOBILE M0.1.04 - XPERIA PLAY", -1, 136 + 9 * 62 + 34, 2, dim())
-    return 0
-
-
-def clockapp():
-    header("CLOCK")
-    t = now()
-    hhmm(t, -1, 260, 12, white())
-    datetext(t, 400, 2, dim())
-    p = numtext(TZ, 0)
-    text("UTC +", 170, 470, 2, dim())
-    text(p, 236, 470, 2, dim())
-    return 0
-
-
-def calcapp():
-    header("CALC")
-    rbox(16, 140, W - 32, 110, 16, rgb(28, 28, 30))
-    p = numtext(CV, 0)
-    text(p, W - 40 - tlen(p) * 30, 168, 5, white())
-    i = 0
-    while i < 16:
-        x = 16 + (i % 4) * 114
-        y = 280 + (i // 4) * 114
-        c = rgb(51, 51, 51)
-        k = peek8(CALK + i)
-        if k == 47 or k == 42 or k == 45 or k == 43 or k == 61:
-            c = rgb(255, 149, 0)
-        if k == 67:
-            c = rgb(165, 165, 165)
-        rbox(x + 4, y + 4, 106, 106, 53, c)
-        letter(k, x + 42, y + 36, 5, white())
-        i = i + 1
-    return 0
-
-
-def shapeapp():
-    p = nth(NAMES, APP)
-    header(p)
-    icon(APP, W // 2 - 60, 180, 120)
-    text(p, -1, 330, 3, white())
-    rbox(16, 400, W - 32, 150, 16, rgb(28, 28, 30))
-    text("ITS SHAPE IS HERE", -1, 430, 2, white())
-    text("ITS ASMO OBJECT IS", -1, 470, 2, dim())
-    text("TO BE ATTACHED NEXT", -1, 500, 2, dim())
-    return 0
-
-
-def control():
-    glass(0, 0, W, H, 0, 0, 0, 0, 150)
-    k = 0
-    while k < 4:
-        on = AIR
-        c = rgb(255, 149, 0)
-        if k == 1:
-            on = WIFI
-            c = rgb(10, 132, 255)
-        if k == 2:
-            on = BT
-            c = rgb(10, 132, 255)
-        if k == 3:
-            on = CELL
-            c = rgb(48, 209, 88)
-        x = 24 + (k % 2) * 112
-        y = 80 + (k // 2) * 112
-        if on == 1:
-            rbox(x, y, 100, 100, 26, c)
-        else:
-            glass(x, y, 100, 100, 26, 255, 255, 255, 40)
-        letter(peek8("AWBC" + k), x + 36, y + 30, 5, white())
-        k = k + 1
-    glass(248, 80, 208, 212, 26, 255, 255, 255, 40)
-    text("BRIGHTNESS", 266, 100, 2, white())
-    rbox(266, 140, 172, 130, 20, rgb(60, 60, 64))
-    rbox(266, 270 - 130 * LIGHT // 255, 172, 130 * LIGHT // 255, 20, white())
-    glass(24, 316, W - 48, 100, 26, 255, 255, 255, 40)
-    text("NINUXOS MOBILE", 48, 340, 2, white())
-    text("M0.1.04 - THE CARRY ON XPERIA PLAY", 48, 372, 2, dim())
-    text("TAP OUTSIDE TO CLOSE", -1, 760, 2, dim())
-    return 0
-
-
-def notes():
-    glass(0, 0, W, H, 0, 0, 0, 0, 150)
-    text("NOTIFICATIONS", 24, 70, 3, white())
-    k = 0
-    while k < 3:
-        y = 130 + k * 110
-        glass(16, y, W - 32, 96, 22, 255, 255, 255, 34)
-        ic = 1
-        if k == 1:
-            ic = 7
-        if k == 2:
-            ic = 8
-        icon(ic, 30, y + 18, 56)
-        if k == 0:
-            text("MESSAGES", 104, y + 18, 2, dim())
-            text("THE FIRST NOTE", 104, y + 46, 2, white())
-        if k == 1:
-            text("SETTINGS", 104, y + 18, 2, dim())
-            text("THE CARRY IS UP", 104, y + 46, 2, white())
-        if k == 2:
-            text("NINUXOS", 104, y + 18, 2, dim())
-            text("APPS WAIT FOR OBJECTS", 104, y + 46, 2, white())
-        k = k + 1
-    text("TAP TO CLOSE", -1, 760, 2, dim())
-    return 0
-
-
-def calscreen():
-    box(0, 0, W, H, rgb(10, 14, 24))
-    tx = TX0
-    ty = TY0
-    if CAL == 1:
-        tx = TX1
-        ty = TY1
-    box(tx - 24, ty - 4, 48, 8, rgb(240, 90, 90))
-    box(tx - 4, ty - 24, 8, 48, rgb(240, 90, 90))
-    if CN > 0:
-        box(tx + 12, ty + 12, 12, 12, rgb(90, 220, 120))
-    text("TAP THE CROSS TWICE", -1, H // 2, 3, white())
-    return 0
-
+# ---- drawing a page -------------------------------------------------------------------------------------------------
 
 def draw():
     global FB
     FB = M + peek(VI + 20) * LINE + peek(VI + 16) * 4
     if CAL < 2:
         calscreen()
+        sys(54, SFD, 17926, VI)
+        return 0
+    month()
+    top = pagedata(1)
+    if top > 0:
+        blit(pagedata(0), 0, 0, 0, 0, top)                  # the header, fixed
+        blit(pagedata(0), 0, top, top + SCROLL, top, H)     # the part under it, scrolled
     else:
-        if SCR == 0 or SCR == 1 or SCR == 3 or SCR == 4:
-            ground()
-        if SCR == 0:
-            lockscreen()
-        if SCR == 1:
-            homescreen()                                      # (the overlays lie on the wallpaper alone: no icons under the glass)
-        if SCR == 3:
-            control()
-        if SCR == 4:
-            notes()
-        if SCR == 2:
-            if APP == 7:
-                settings()
-            elif APP == 9:
-                clockapp()
-            elif APP == 12:
-                calcapp()
+        blit(pagedata(0), 0, 0, 0, 0, H)
+    first = pagedata(3)
+    n = pagedata(4)
+    i = first
+    while i < first + n:
+        k = slot(i, 0)
+        x = slot(i, 2)
+        y = slot(i, 3)
+        if top > 0 and y >= top:
+            y = y - SCROLL
+        if k == 4:
+            if peek8(VARS + slot(i, 6)) == 1:
+                blit(slot(i, 7), x, y, 0, top, H)
+        elif k == 2:
+            v = slot(i, 6)
+            if slot(i, 10) == 1:
+                if slot(i, 11) == CTODAY:
+                    glass(x, y, slot(i, 4), slot(i, 5), slot(i, 8), slot(i, 7), 256, top)
             else:
-                shapeapp()
-        statusbar()
+                w = slot(i, 4) * fillof(v) // 100
+                if w > 0:
+                    glass(x, y, w, slot(i, 5), slot(i, 8), slot(i, 7), slot(i, 9) + 1, top)
+        elif k == 1:
+            if value(slot(i, 6), slot(i, 11) >> 8) > 0:
+                if slot(i, 11) & 1:
+                    j = 0
+                    while j < TL:
+                        c = peek8(TB + j)
+                        if c >= 97 and c <= 122:
+                            poke8(TB + j, c - 32)
+                        j = j + 1
+                tdraw(slot(i, 7), x, y, slot(i, 8), slot(i, 9), slot(i, 10) + 1, top)
+        i = i + 1
     sys(54, SFD, 17926, VI)
+    return 0
+
+
+def calscreen():
+    box(0, 0, W, H, rgb(14, 19, 26))
+    tx = TX0
+    ty = TY0
+    if CAL == 1:
+        tx = TX1
+        ty = TY1
+    box(tx - 24, ty - 2, 48, 4, rgb(255, 69, 58))
+    box(tx - 2, ty - 24, 4, 48, rgb(255, 69, 58))
+    if CN > 0:
+        glass(tx + 14, ty + 14, 14, 14, 7, 0x30D158, 256, 0)
+    tclear()
+    tput("Tap the red cross twice")
+    tdraw(0, W // 2, H // 2, 1, 0xFFFFFF, 256, 0)
+    tclear()
+    tput("NinuxOS Mobile - the touch")
+    tdraw(0, W // 2, H // 2 + 40, 1, 0x8E8E93, 256, 0)
     return 0
 
 
@@ -753,14 +665,22 @@ def calcpress(k):
         if CNEW == 1:
             CV = 0
             CNEW = 0
-        if CV < 10000000 and CV > -10000000:
+        if CV < 100000000 and CV > -100000000:
             CV = CV * 10 + (k - 48)
         return 0
-    if k == 67:
+    if k == 67:                                              # AC
         CV = 0
         CACC = 0
         COP = 0
         CNEW = 1
+        return 0
+    if k == 110:                                             # +/-
+        CV = 0 - CV
+        return 0
+    if k == 37:                                              # %
+        CV = CV // 100
+        return 0
+    if k == 46:                                              # . (whole numbers for now)
         return 0
     if COP == 43:
         CV = CACC + CV
@@ -779,100 +699,127 @@ def calcpress(k):
     return 0
 
 
-def tapat(x, y):
-    global SCR, APP, AIR, WIFI, BT, CELL, TZ
-    if SCR == 3 or SCR == 4:
-        if SCR == 3 and x >= 24 and x < 236 and y >= 80 and y < 292:
-            k = (x - 24) // 112 + ((y - 80) // 112) * 2
-            if k == 0:
-                AIR = 1 - AIR
-            if k == 1:
-                WIFI = 1 - WIFI
-            if k == 2:
-                BT = 1 - BT
-            if k == 3:
-                CELL = 1 - CELL
-            return 1
-        if SCR == 3 and x >= 266 and x < 438 and y >= 140 and y < 270:
-            setlight((270 - y) * 255 // 130)
-            return 1
-        SCR = 1
+def goto(p):
+    global PAGE, SCROLL
+    PAGE = p
+    SCROLL = 0
+    return 1
+
+
+def act(a, arg, x, sx, sw):
+    global VOL
+    if a == 1:
+        return goto(arg)
+    if a == 2:
+        return goto(pagedata(2))
+    if a == 3:
+        poke8(VARS + arg, 1 - peek8(VARS + arg))
+        if arg == 0 and peek8(VARS) == 1:                    # airplane: the radios off
+            poke8(VARS + 1, 0)
+            poke8(VARS + 2, 0)
+            poke8(VARS + 3, 0)
         return 1
-    if y < 52:
-        if SCR != 0:
-            if x > W // 2:
-                SCR = 3
-            else:
-                SCR = 4
-            return 1
-        return 0
-    if SCR == 1:
-        if y >= 124 and y < 124 + 3 * 130:
-            APP = 4 + (x - 24) // 112 + ((y - 124) // 130) * 4
-            if APP > 15:
-                APP = 15
-            SCR = 2
-            return 1
-        if y >= 640 and y < 760:
-            APP = (x - 14) // 112
-            if APP > 3:
-                APP = 3
-            SCR = 2
-            return 1
-        return 0
-    if SCR == 2:
-        if y < 116:
-            if x < 150:
-                SCR = 1
-                return 1
-            return 0
-        if APP == 7:
-            n = (y - 136) // 62
-            if n == 0:
-                AIR = 1 - AIR
-            if n == 1:
-                WIFI = 1 - WIFI
-            if n == 2:
-                BT = 1 - BT
-            if n == 3:
-                CELL = 1 - CELL
-            if n == 4:
-                setlight((x - 40) * 255 // (W - 80))
-            if n == 8:
-                recal()
-            if n == 6:
-                if x < W // 2:
-                    TZ = TZ - 1
-                else:
-                    TZ = TZ + 1
-                if TZ < -12:
-                    TZ = -12
-                if TZ > 14:
-                    TZ = 14
-            return 1
-        if APP == 12:
-            if y >= 280 and y < 280 + 4 * 114:
-                k = (x - 16) // 114 + ((y - 280) // 114) * 4
-                if k >= 0 and k < 16:
-                    calcpress(peek8(CALK + k))
-                    return 1
-        return 0
+    if a == 4:
+        v = (x - sx) * 100 // sw
+        if v < 0:
+            v = 0
+        if v > 100:
+            v = 100
+        if arg == 21:
+            setlight(v * 255 // 100)
+        if arg == 22:
+            VOL = v
+        return 1
+    if a == 5:
+        calcpress(arg)
+        return 1
+    if a == 6:
+        return goto(0)
+    if a == 7:
+        recal()
+        return 1
+    return 0
+
+
+def tapat(x, y):
+    top = pagedata(1)
+    yy = y
+    if top > 0 and y >= top:
+        yy = y + SCROLL
+    first = pagedata(3)
+    n = pagedata(4)
+    i = first
+    while i < first + n:
+        if slot(i, 0) == 3:
+            sx = slot(i, 2)
+            sy = slot(i, 3)
+            sw = slot(i, 4)
+            sh = slot(i, 5)
+            ty = yy
+            if top > 0 and sy < top:
+                ty = y
+            if x >= sx and x < sx + sw and ty >= sy and ty < sy + sh:
+                return act(slot(i, 6), slot(i, 7), x, sx, sw)
+        i = i + 1
     return 0
 
 
 def finger():
     # the finger lifted: a swipe or a tap
-    global SCR
     dy = UY - DY
-    if SCR == 0:
-        if dy < -120 or DY > H - 160:
-            SCR = 1
-            return 1
+    dx = UX - DX
+    if DRAG == 1:
         return 0
-    if DY > H - 70 and dy < -60:                              # up from the home bar: home
-        SCR = 1
-        return 1
+    if PAGE == 0:
+        if dy < -100 or DY > H - 150:
+            return goto(1)
+        if DY < 90 and dy > 60:
+            if DX > W // 2:
+                return goto(2)
+            return goto(3)
+        return tapat(UX, UY)
+    if PAGE == 1 or PAGE == 0:
+        if DY < 90 and dy > 60:
+            if DX > W // 2:
+                return goto(2)
+            return goto(3)
+        if DY < 56 and dy < 20 and dy > -20 and dx < 20 and dx > -20:
+            if DX > W // 2:
+                return goto(2)
+            return goto(3)
+    if DY > H - 60 and dy < -60:                              # up from the home bar
+        if PAGE == 1:
+            return goto(0)
+        return goto(1)
+    if (PAGE == 2 or PAGE == 3) and dy < -60:
+        return goto(1)
     return tapat(UX, UY)
+
+
+def moved():
+    # the finger moves while down: a page taller than the screen scrolls under its header
+    global DRAG, SCROLL
+    top = pagedata(1)
+    if top == 0:
+        return 0
+    e = PK + OIMG + pagedata(0) * 16
+    hmax = peek(e + 4) - H
+    if hmax <= 0:
+        return 0
+    d = CY - DY
+    if DRAG == 0 and (d > 14 or d < -14):
+        DRAG = 1
+    if DRAG == 0:
+        return 0
+    s = S0 - d
+    if s < 0:
+        s = 0
+    if s > hmax:
+        s = hmax
+    if s == SCROLL:
+        return 0
+    SCROLL = s
+    return 1
 
 
 # ---- the touchscreen and the keys -----------------------------------------------------------------------------------
@@ -895,7 +842,7 @@ def loadcal():
 
 
 def recal():
-    # Settings - calibrate touch: the two crosses again (the old calibration is replaced when both are tapped)
+    # Settings - Display: the two crosses again (the old calibration is replaced when both are tapped)
     global CAL, SX, SY, CN
     CAL = 0
     SX = 0
@@ -936,21 +883,16 @@ def caltap():
 
 
 def onkey(code):
-    global SCR
-    if code == 158:
-        if SCR == 0:
-            sys(1, 0, 0, 0)                                   # Back on the lock screen: to the constructor
-        if SCR == 1:
-            SCR = 0
-        else:
-            SCR = 1
-        return 1
-    if code == 102:
-        SCR = 1
-        return 1
-    if code == 28 and SCR == 0:
-        SCR = 1
-        return 1
+    if code == 158:                                          # Back
+        if PAGE == 0:
+            sys(1, 0, 0, 0)                                  # on the lock screen: to the constructor
+        if PAGE == 1:
+            return goto(0)
+        return goto(pagedata(2))
+    if code == 102:                                          # Home
+        return goto(1)
+    if code == 28 and PAGE == 0:                             # Start
+        return goto(1)
     return 0
 
 
@@ -974,7 +916,7 @@ def inputs():
 
 
 def pump():
-    global PRX, PRY, DOWN, DX, DY, UX, UY
+    global PRX, PRY, DOWN, DX, DY, UX, UY, CX, CY, DRAG, S0
     hit = 0
     j = 0
     while j < NFD:
@@ -988,6 +930,11 @@ def pump():
                     PRX = v
                 if co == 54:
                     PRY = v
+                if CAL == 2 and DOWN == 1:
+                    CX = (PRX - CLX) * (TX1 - TX0) // (CRX - CLX) + TX0
+                    CY = (PRY - CTY) * (TY1 - TY0) // (CBY - CTY) + TY0
+                    if moved() == 1:
+                        hit = 1
             if t == 1:
                 if co == 330:
                     if CAL < 2:
@@ -999,14 +946,19 @@ def pump():
                         y = (PRY - CTY) * (TY1 - TY0) // (CBY - CTY) + TY0
                         if v == 1:
                             DOWN = 1
+                            DRAG = 0
+                            S0 = SCROLL
                             DX = x
                             DY = y
+                            CX = x
+                            CY = y
                         else:
                             DOWN = 0
                             UX = x
                             UY = y
                             if finger() == 1:
                                 hit = 1
+                            DRAG = 0
                 else:
                     if v == 1:
                         if onkey(co) == 1:
@@ -1015,9 +967,103 @@ def pump():
     return hit
 
 
+# ---- the pack: over the cable (or from /res.pack) -------------------------------------------------------------------
+
+def adbfd():
+    # the constructor's pipe, which this program inherited (/dev/android_adb); on a PC the file itself
+    fd = 3
+    while fd < 16:
+        tmpl = "/proc/self/fd/"
+        i = 0
+        while peek8(tmpl + i) != 0:
+            poke8(PATH + i, peek8(tmpl + i))
+            i = i + 1
+        if fd >= 10:
+            poke8(PATH + i, 49)
+            i = i + 1
+        poke8(PATH + i, 48 + fd % 10)
+        poke8(PATH + i + 1, 0)
+        n = sys(85, PATH, LNK, 60)
+        if n > 10:
+            if peek8(LNK + n - 1) == 98 and peek8(LNK + n - 2) == 100 and peek8(LNK + n - 3) == 97:   # ...adb
+                return fd
+        fd = fd + 1
+    return sys(5, "/dev/android_adb", 0, 0)
+
+
+def bar(done, tot):
+    box(60, H // 2 - 3, W - 120, 6, rgb(44, 44, 46))
+    if tot > 0:
+        box(60, H // 2 - 3, (W - 120) * (done // 1024) // (tot // 1024 + 1), 6, rgb(10, 132, 255))
+    sys(54, SFD, 17926, VI)
+    return 0
+
+
+def receive():
+    # 4 bytes of length, then the pack - read in whole 512-byte packets, as this phone's USB wants
+    global PK
+    dv = adbfd()
+    if dv < 0:
+        return 0
+    head = FBUF
+    got = 0
+    while got < 4:
+        n = sys(3, dv, head + got, 512)
+        if n <= 0:
+            return 0
+        got = got + n
+    ln = peek(head)
+    if ln < 48 or ln > 64000000:
+        return 0
+    PK = sys6(192, 0, ln + 1024, 3, 34, -1, 0)
+    i = 4
+    while i < got:
+        poke8(PK + i - 4, peek8(head + i))
+        i = i + 1
+    got = got - 4
+    step = 0
+    while got < ln:
+        n = sys(3, dv, PK + got, 512)
+        if n <= 0:
+            return 0
+        got = got + n
+        step = step + n
+        if step >= 65536:
+            step = 0
+            bar(got, ln)
+    fd = sys(5, "/res.pack", 577, 420)                     # kept while the constructor lives
+    if fd >= 0:
+        sys(4, fd, PK, ln)
+        sys(6, fd, 0, 0)
+    return ln
+
+
+def loadpack():
+    global PK
+    fd = sys(5, "/res.pack", 0, 0)
+    if fd >= 0:
+        n = sys(3, fd, FBUF, 48)
+        if n == 48 and peek(FBUF) == 827480142:
+            ln = peek(FBUF + 36)
+            PK = sys6(192, 0, ln + 1024, 3, 34, -1, 0)
+            sys(19, fd, 0, 0)                                # lseek to 0
+            got = 0
+            while got < ln:
+                want = ln - got
+                if want > 65536:
+                    want = 65536
+                n = sys(3, fd, PK + got, want)
+                if n <= 0:
+                    n = ln
+                got = got + n
+            sys(6, fd, 0, 0)
+            return ln
+        sys(6, fd, 0, 0)
+    return receive()
+
+
 def main():
-    global FB, LINE, ROFF, RLEN, GOFF, GLEN, BOFF, BLEN, M, W, H, SFD, WALL, LASTMIN
-    fontload()
+    global FB, LINE, ROFF, GOFF, BOFF, M, W, H, SFD, LASTMIN, NIMG, OIMG, OPG, OSL, OFN
     sys(39, "/proc", 493, 0)
     sys6(21, "proc", "/proc", "proc", 0, 0, 0)
     sys6(21, "sysfs", "/sys", "sysfs", 0, 0, 0)
@@ -1030,21 +1076,33 @@ def main():
         W = peek(VI)
         H = peek(VI + 4)
         ROFF = peek(VI + 32)
-        RLEN = peek(VI + 36)
         GOFF = peek(VI + 44)
-        GLEN = peek(VI + 48)
         BOFF = peek(VI + 56)
-        BLEN = peek(VI + 60)
         LINE = peek(FI + 44)
         M = sys6(192, 0, peek(FI + 20), 3, 1, SFD, 0)
     else:
         M = sys6(192, 0, LINE * H, 3, 1, SFD, 0)              # a PC: the file is the screen
-    WALL = sys6(192, 0, LINE * H, 3, 34, -1, 0)                # the wallpaper's own memory (anonymous)
-    FB = M
+    FB = M + peek(VI + 20) * LINE
     setlight(200)
+    box(0, 0, W, H, rgb(0, 0, 0))
+    bar(0, 0)
+    if loadpack() == 0 or peek(PK) != 827480142:
+        box(0, 0, W, H, rgb(120, 20, 20))                   # no pack: red - Back returns to the constructor
+        sys(54, SFD, 17926, VI)
+        inputs()
+        poke(TS + 4, 50000000)
+        while 1:
+            sys(162, TS, 0, 0)
+            pump()
+    NIMG = peek(PK + 4)
+    OIMG = peek(PK + 20)
+    OPG = peek(PK + 24)
+    OSL = peek(PK + 28)
+    OFN = peek(PK + 32)
+    poke8(VARS + 3, 1)                                       # cellular on, the alarm of the morning on
+    poke8(VARS + 7, 1)
     loadcal()
     inputs()
-    wallpaper()
     draw()
     poke(TS, 0)
     poke(TS + 4, 30000000)

@@ -1,0 +1,1432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>iOS 17 · full mockup</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; user-select:none; -webkit-tap-highlight-color:transparent; }
+  body {
+    background:#000;
+    display:flex; align-items:center; justify-content:center;
+    min-height:100vh;
+    font-family: system-ui, -apple-system, 'SF Pro Display', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    padding:12px; overflow:hidden;
+    color:#fff;
+  }
+
+  /* ============= SCREEN ============= */
+  .ios-screen {
+    position:relative;
+    width:100%; max-width:390px;
+    aspect-ratio:390/844;
+    background:#000;
+    border-radius:52px;
+    overflow:hidden;
+    box-shadow: 0 0 0 8px #1c1c1e, 0 30px 60px rgba(0,0,0,0.8), 0 0 0 2px #3a3a3c inset;
+    touch-action:none;
+    isolation:isolate;
+  }
+
+  /* ============= WALLPAPERS ============= */
+  .wallpaper {
+    position:absolute; inset:0; z-index:0;
+    background: radial-gradient(circle at 25% 15%, #2b3a4f, #0e131a 70%);
+    transition: filter .6s ease, transform .6s ease;
+  }
+  .wallpaper.home { filter: brightness(1.25) saturate(1.15); }
+  .wallpaper .blob {
+    position:absolute; border-radius:50%; filter: blur(50px); opacity:.55;
+  }
+  .blob.b1 { width:280px; height:280px; background:#3a5f8a; top:-40px; left:-60px; }
+  .blob.b2 { width:260px; height:260px; background:#6a3d8a; bottom:80px; right:-80px; opacity:.4; }
+  .blob.b3 { width:200px; height:200px; background:#2a7a5a; top:280px; left:40px; opacity:.3; }
+
+  /* ============= DYNAMIC ISLAND ============= */
+  .dynamic-island {
+    position:absolute; top:12px; left:50%; transform:translateX(-50%);
+    width:122px; height:35px;
+    background:#000;
+    border-radius:22px;
+    z-index:500;
+    box-shadow: 0 0 0 1px rgba(255,255,255,0.08), 0 4px 16px rgba(0,0,0,0.6);
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer; overflow:hidden;
+    transition: width .45s cubic-bezier(.34,1.56,.64,1), height .45s cubic-bezier(.34,1.56,.64,1), border-radius .4s;
+  }
+  .dynamic-island::after {
+    content:''; width:44px; height:5px; background:#1c1c1e; border-radius:20px; opacity:.6;
+    transition: opacity .2s;
+  }
+  .dynamic-island.expanded { width:348px; height:112px; border-radius:38px; }
+  .dynamic-island.expanded::after { opacity:0; }
+  .di-pill { position:absolute; inset:0; display:flex; align-items:center; padding:0 18px; gap:12px; opacity:0; transition:opacity .25s; pointer-events:none; }
+  .dynamic-island.expanded .di-pill { opacity:1; }
+  .di-icon { width:48px; height:48px; border-radius:14px; background:linear-gradient(135deg,#ff375f,#e0304f); display:flex; align-items:center; justify-content:center; font-size:24px; flex-shrink:0; }
+  .di-text { display:flex; flex-direction:column; gap:2px; overflow:hidden; }
+  .di-title { font-size:14px; font-weight:600; }
+  .di-sub { font-size:12px; color:rgba(255,255,255,.55); }
+  .di-progress { position:absolute; bottom:14px; left:18px; right:18px; height:3px; background:rgba(255,255,255,.15); border-radius:3px; overflow:hidden; }
+  .di-progress-fill { height:100%; width:38%; background:linear-gradient(90deg,#ff375f,#ff6b8a); border-radius:3px; animation: progressMove 8s linear infinite; }
+  @keyframes progressMove { 0% { width:38%; } 50% { width:70%; } 100% { width:38%; } }
+
+  /* ============= STATUS BAR ============= */
+  .status-bar {
+    position:relative; z-index:450;
+    display:flex; justify-content:space-between; align-items:center;
+    padding:18px 26px 4px;
+    font-weight:600; font-size:15px; letter-spacing:.2px;
+    text-shadow:0 1px 4px rgba(0,0,0,.3);
+    pointer-events:none;
+  }
+  .status-left { display:flex; align-items:center; gap:4px; font-size:16px; font-weight:500; }
+  .status-right { display:flex; align-items:center; gap:7px; }
+  .signal { display:flex; gap:2px; align-items:flex-end; }
+  .signal span { width:3px; background:#fff; border-radius:1px; }
+  .signal span:nth-child(1) { height:4px; }
+  .signal span:nth-child(2) { height:8px; }
+  .signal span:nth-child(3) { height:11px; }
+  .signal span:nth-child(4) { height:14px; opacity:.35; }
+  .wifi-svg { width:16px; height:12px; }
+  .battery-icon {
+    width:26px; height:13px; border:1.5px solid rgba(255,255,255,.85); border-radius:4px;
+    position:relative; display:flex; align-items:center; padding:1.5px;
+  }
+  .battery-icon::after { content:''; position:absolute; right:-4px; width:2px; height:5px; background:rgba(255,255,255,.85); border-radius:0 2px 2px 0; }
+  .battery-level { height:100%; background:#fff; border-radius:2px; transition:width .5s, background .3s; }
+  .battery-level.low { background:#ff453a; }
+
+  /* ============= LOCK SCREEN ============= */
+  .lock-screen {
+    position:absolute; inset:0; z-index:100;
+    display:flex; flex-direction:column;
+    transition: transform .6s cubic-bezier(.4,0,.2,1), opacity .4s ease;
+    overflow:hidden;
+  }
+  .lock-screen.unlocked { transform:translateY(-100%); opacity:0; pointer-events:none; }
+
+  .lock-content { text-align:center; padding:20px 20px 0; text-shadow:0 2px 16px rgba(0,0,0,.5); }
+  .lock-date { font-size:19px; font-weight:500; letter-spacing:.4px; opacity:.95; text-transform:uppercase; margin-bottom:2px; }
+  .lock-time { font-size:88px; font-weight:250; letter-spacing:-3px; line-height:1; margin-top:-4px; }
+
+  /* Lock widgets layout */
+  .lock-widgets {
+    display:flex; justify-content:space-between; gap:10px;
+    padding:16px 18px 6px;
+    text-shadow:0 1px 6px rgba(0,0,0,.3);
+  }
+  .lw-col { display:flex; flex-direction:column; gap:10px; flex:1; }
+  .lw-col.right { flex:0 0 108px; }
+
+  .lw-card {
+    background:rgba(255,255,255,.07);
+    backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+    border-radius:22px;
+    padding:12px 14px;
+    border:.5px solid rgba(255,255,255,.14);
+    box-shadow:0 6px 24px rgba(0,0,0,.25);
+    transition: transform .15s, background .15s;
+    cursor:pointer;
+  }
+  .lw-card:active { transform:scale(.97); background:rgba(255,255,255,.13); }
+  .lw-inline { display:flex; align-items:center; gap:10px; }
+  .lw-icon { font-size:22px; line-height:1; }
+  .lw-text { display:flex; flex-direction:column; gap:1px; }
+  .lw-title { font-size:12px; font-weight:600; opacity:.9; text-transform:uppercase; letter-spacing:.3px; }
+  .lw-sub { font-size:13px; font-weight:400; opacity:.7; }
+  .lw-big { font-size:34px; font-weight:280; letter-spacing:-1px; line-height:1; }
+  .lw-medium { font-size:18px; font-weight:500; }
+  .lw-row { display:flex; justify-content:space-between; align-items:center; font-size:12px; font-weight:500; opacity:.8; }
+  .lw-progress { height:4px; background:rgba(255,255,255,.15); border-radius:3px; overflow:hidden; margin-top:6px; }
+  .lw-progress-fill { height:100%; background:#fff; border-radius:3px; }
+
+  /* Mini bar chart for battery / steps */
+  .lw-bars { display:flex; align-items:flex-end; gap:3px; height:22px; margin-top:4px; }
+  .lw-bars div { flex:1; background:rgba(255,255,255,.85); border-radius:2px; }
+
+  /* Lock bottom actions */
+  .lock-actions {
+    display:flex; justify-content:space-between; align-items:center;
+    padding:0 42px; margin-top:auto; margin-bottom:8px;
+    z-index:120;
+  }
+  .lock-action {
+    width:46px; height:46px; border-radius:50%;
+    background:rgba(255,255,255,.13);
+    backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    display:flex; align-items:center; justify-content:center;
+    font-size:20px;
+    cursor:pointer;
+    border:.5px solid rgba(255,255,255,.1);
+    transition: transform .15s, background .15s;
+  }
+  .lock-action:active { transform:scale(.9); background:rgba(255,255,255,.25); }
+
+  .lock-hint {
+    text-align:center; color:rgba(255,255,255,.55); font-size:13px;
+    margin-bottom:14px; z-index:120;
+    animation: pulse 2.4s infinite;
+  }
+  @keyframes pulse { 0%,100% { opacity:.5; } 50% { opacity:1; } }
+
+  /* ============= HOME SCREEN ============= */
+  .home-screen {
+    position:absolute; inset:0; z-index:50;
+    display:flex; flex-direction:column;
+    opacity:0; transform:scale(1.06); pointer-events:none;
+    transition: opacity .45s, transform .45s;
+  }
+  .home-screen.active { opacity:1; transform:scale(1); pointer-events:auto; }
+
+  /* Spotlight bar */
+  .spotlight {
+    position:absolute; top:54px; left:16px; right:16px; z-index:130;
+    height:36px; border-radius:100px;
+    background:rgba(255,255,255,.15);
+    backdrop-filter: blur(30px); -webkit-backdrop-filter: blur(30px);
+    display:flex; align-items:center; justify-content:center; gap:6px;
+    font-size:13px; font-weight:500; color:rgba(255,255,255,.85);
+    border:.5px solid rgba(255,255,255,.12);
+    opacity:.7;
+  }
+  .spotlight:active { opacity:1; }
+
+  /* Home pages dots */
+  .page-dots {
+    position:absolute; bottom:135px; left:0; right:0; z-index:60;
+    display:flex; justify-content:center; gap:7px;
+  }
+  .page-dots .dot { width:7px; height:7px; border-radius:50%; background:rgba(255,255,255,.35); }
+  .page-dots .dot.active { background:#fff; }
+
+  .apps-grid {
+    flex:1;
+    display:grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap:18px 14px;
+    padding: 100px 20px 0;
+    align-content:start;
+    overflow-y:auto; scrollbar-width:none;
+  }
+  .apps-grid::-webkit-scrollbar { display:none; }
+
+  .app { display:flex; flex-direction:column; align-items:center; gap:6px; cursor:pointer; transition: transform .15s; }
+  .app:active { transform:scale(.88); }
+  .app-icon {
+    width:60px; height:60px; border-radius:16px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:28px;
+    box-shadow:0 6px 16px rgba(0,0,0,.35);
+    transition: transform .2s;
+    position:relative;
+  }
+  .app-badge {
+    position:absolute; top:-4px; right:-4px;
+    min-width:20px; height:20px; padding:0 6px;
+    background:#ff3b30; border-radius:10px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:11px; font-weight:700; color:#fff;
+    border:1.5px solid #000;
+  }
+  .app-name { color:#fff; font-size:11px; font-weight:400; text-shadow:0 1px 3px rgba(0,0,0,.6); }
+
+  .app-phone { background:linear-gradient(135deg,#30d158,#28a745); }
+  .app-messages { background:linear-gradient(135deg,#34c759,#30b04c); }
+  .app-safari { background:linear-gradient(135deg,#0a84ff,#0066cc); }
+  .app-music { background:linear-gradient(135deg,#ff375f,#e0304f); }
+  .app-camera { background:linear-gradient(135deg,#636366,#48484a); }
+  .app-photos { background:linear-gradient(135deg,#ff9500,#ffcc00); }
+  .app-settings { background:linear-gradient(135deg,#8e8e93,#636366); }
+  .app-mail { background:linear-gradient(135deg,#0a84ff,#007aff); }
+  .app-weather { background:linear-gradient(135deg,#0a84ff,#5ac8fa); }
+  .app-clock { background:linear-gradient(135deg,#1c1c1e,#2c2c2e); }
+  .app-maps { background:linear-gradient(135deg,#30d158,#30b04c); }
+  .app-notes { background:linear-gradient(135deg,#ffd60a,#ff9500); }
+  .app-calculator { background:linear-gradient(135deg,#636366,#3a3a3c); }
+  .app-calendar { background:linear-gradient(135deg,#ff3b30,#ff6b5a); }
+  .app-health { background:linear-gradient(135deg,#ff375f,#ff6b8a); }
+  .app-wallet { background:linear-gradient(135deg,#1c1c1e,#48484a); }
+
+  /* ============= DOCK ============= */
+  .dock {
+    position:absolute; bottom:34px; left:16px; right:16px; z-index:70;
+    padding:12px 14px;
+    border-radius:34px;
+    background:rgba(255,255,255,.13);
+    backdrop-filter: blur(40px); -webkit-backdrop-filter: blur(40px);
+    border:.5px solid rgba(255,255,255,.15);
+    display:flex; justify-content:space-around; gap:10px;
+    box-shadow: 0 8px 30px rgba(0,0,0,.4);
+  }
+  .dock .app-icon { width:60px; height:60px; border-radius:16px; cursor:pointer; }
+  .dock .app-icon:active { transform:scale(.9); }
+
+  /* home bar */
+  .home-bar-container {
+    position:absolute; bottom:9px; left:0; right:0; z-index:80;
+    display:flex; justify-content:center;
+    pointer-events:none;
+  }
+  .home-bar {
+    width:134px; height:5px; background:#fff; border-radius:100px; opacity:.9;
+    box-shadow:0 0 10px rgba(255,255,255,.4);
+  }
+
+  /* ============= NOTIFICATION CENTER ============= */
+  .notif-center {
+    position:absolute; inset:0; z-index:200;
+    background:rgba(0,0,0,.4);
+    backdrop-filter: blur(30px); -webkit-backdrop-filter: blur(30px);
+    padding:60px 16px 20px;
+    transform:translateY(-100%); opacity:0;
+    transition: transform .4s ease, opacity .4s ease;
+    overflow-y:auto;
+  }
+  .notif-center.open { transform:translateY(0); opacity:1; }
+  .notif-center-title { font-size:28px; font-weight:700; margin-bottom:20px; padding:0 4px; }
+  .notif-item {
+    background:rgba(255,255,255,.1);
+    backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    border-radius:20px; padding:14px 16px; margin-bottom:10px;
+    display:flex; gap:12px; align-items:flex-start;
+    border:.5px solid rgba(255,255,255,.1);
+    animation: slideNotif .4s ease;
+  }
+  @keyframes slideNotif { from { transform:translateX(-20px); opacity:0; } to { transform:translateX(0); opacity:1; } }
+  .ni-icon { width:38px; height:38px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:18px; flex-shrink:0; }
+  .ni-body { flex:1; display:flex; flex-direction:column; gap:3px; }
+  .ni-app { font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:.4px; opacity:.55; }
+  .ni-title { font-size:14px; font-weight:600; }
+  .ni-text { font-size:13px; opacity:.75; line-height:1.35; }
+  .ni-time { font-size:11px; opacity:.45; margin-top:2px; }
+
+  /* ============= CONTROL CENTER ============= */
+  .control-center {
+    position:absolute; top:0; left:0; right:0; z-index:210;
+    background:rgba(22,22,24,.8);
+    backdrop-filter: blur(45px); -webkit-backdrop-filter: blur(45px);
+    border-radius:0 0 44px 44px;
+    padding:64px 16px 20px;
+    transform:translateY(-100%);
+    transition: transform .45s cubic-bezier(.4,0,.2,1);
+    display:grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-auto-rows: min-content;
+    gap:10px;
+    box-shadow: 0 20px 60px rgba(0,0,0,.5);
+  }
+  .control-center.open { transform:translateY(0); }
+
+  .cc-tile {
+    background:rgba(255,255,255,.13);
+    border-radius:18px; padding:12px;
+    color:#fff;
+    display:flex; flex-direction:column; gap:6px;
+    cursor:pointer;
+    transition: background .2s, transform .1s;
+    border:.5px solid rgba(255,255,255,.08);
+  }
+  .cc-tile:active { transform:scale(.96); }
+  .cc-tile.active { background:rgba(10,132,255,.65); }
+  .cc-tile.active-blue { background:rgba(10,132,255,.65); }
+  .cc-tile.active-green { background:rgba(48,209,88,.6); }
+  .cc-tile.active-orange { background:rgba(255,149,0,.65); }
+  .cc-icon { font-size:22px; line-height:1; }
+  .cc-label { font-size:11px; font-weight:500; opacity:.9; line-height:1.2; }
+
+  .cc-wide { grid-column: span 2; }
+  .cc-full { grid-column: span 4; }
+  .cc-medium { grid-column: span 2; }
+
+  .cc-slider-wrap { display:flex; flex-direction:column; gap:8px; }
+  .cc-slider {
+    display:flex; align-items:center; gap:8px;
+  }
+  .cc-slider-bar {
+    flex:1; height:30px;
+    background:rgba(255,255,255,.18);
+    border-radius:100px; overflow:hidden; position:relative;
+    cursor:pointer;
+  }
+  .cc-slider-fill {
+    height:100%; background:rgba(255,255,255,.95); border-radius:100px;
+    transition: width .12s;
+  }
+  .cc-slider-icon { font-size:16px; width:20px; text-align:center; }
+
+  /* Media player tile */
+  .cc-media {
+    grid-column: span 4;
+    background:rgba(255,255,255,.13);
+    border-radius:22px; padding:14px;
+    display:flex; gap:12px; align-items:center;
+    border:.5px solid rgba(255,255,255,.08);
+  }
+  .cc-media-art {
+    width:56px; height:56px; border-radius:12px;
+    background:linear-gradient(135deg,#ff375f,#e0304f);
+    display:flex; align-items:center; justify-content:center; font-size:26px;
+    flex-shrink:0;
+  }
+  .cc-media-info { flex:1; display:flex; flex-direction:column; gap:2px; overflow:hidden; }
+  .cc-media-title { font-size:14px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .cc-media-artist { font-size:12px; opacity:.55; }
+  .cc-media-controls { display:flex; gap:8px; align-items:center; }
+  .cc-media-btn {
+    width:32px; height:32px; border-radius:50%;
+    background:rgba(255,255,255,.12);
+    display:flex; align-items:center; justify-content:center;
+    font-size:14px; cursor:pointer;
+  }
+  .cc-media-btn.play { background:#fff; color:#000; width:38px; height:38px; font-size:16px; }
+  .cc-media-btn:active { transform:scale(.9); }
+
+  /* ============= APP VIEW ============= */
+  .app-view {
+    position:absolute; inset:0; z-index:600;
+    background:#000; color:#fff;
+    border-radius:52px;
+    transform:translateY(100%);
+    transition: transform .5s cubic-bezier(.4,0,.2,1);
+    display:flex; flex-direction:column;
+    overflow:hidden;
+  }
+  .app-view.open { transform:translateY(0); }
+  .app-view-header {
+    padding:18px 20px 12px;
+    display:flex; align-items:center; justify-content:space-between;
+    background:rgba(28,28,30,.95);
+    backdrop-filter: blur(20px);
+    flex-shrink:0;
+    border-bottom:.5px solid rgba(255,255,255,.08);
+  }
+  .app-view-back {
+    color:#0a84ff; font-size:17px; cursor:pointer; padding:6px 10px;
+    border-radius:8px; transition:background .15s; margin-left:-8px;
+    display:flex; align-items:center; gap:2px;
+  }
+  .app-view-back:active { background:rgba(10,132,255,.2); }
+  .app-view-title { font-size:17px; font-weight:600; }
+  .app-view-body {
+    flex:1; padding:16px 20px 30px;
+    overflow-y:auto; display:flex; flex-direction:column; gap:12px;
+    scrollbar-width:none;
+  }
+  .app-view-body::-webkit-scrollbar { display:none; }
+
+  /* Settings rows */
+  .set-group {
+    background:#1c1c1e; border-radius:14px; overflow:hidden;
+    display:flex; flex-direction:column;
+  }
+  .set-row {
+    display:flex; align-items:center; gap:12px;
+    padding:12px 16px;
+    border-bottom:.5px solid rgba(255,255,255,.07);
+    cursor:pointer;
+    transition:background .15s;
+  }
+  .set-row:last-child { border-bottom:none; }
+  .set-row:active { background:rgba(255,255,255,.06); }
+  .set-icon {
+    width:30px; height:30px; border-radius:7px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:15px; flex-shrink:0;
+  }
+  .set-label { flex:1; font-size:15px; font-weight:400; }
+  .set-value { font-size:14px; color:rgba(255,255,255,.45); }
+  .set-arrow { color:rgba(255,255,255,.3); font-size:15px; }
+  .set-section-title {
+    font-size:12px; font-weight:600; text-transform:uppercase;
+    letter-spacing:.6px; color:rgba(255,255,255,.45);
+    padding:16px 4px 6px;
+  }
+  .set-header {
+    display:flex; align-items:center; gap:14px;
+    padding:14px 16px;
+    background:#1c1c1e; border-radius:14px; margin-bottom:10px;
+  }
+  .set-header-avatar {
+    width:56px; height:56px; border-radius:50%;
+    background:linear-gradient(135deg,#0a84ff,#5ac8fa);
+    display:flex; align-items:center; justify-content:center;
+    font-size:24px; font-weight:600;
+  }
+  .set-header-info { display:flex; flex-direction:column; gap:2px; }
+  .set-header-name { font-size:17px; font-weight:600; }
+  .set-header-sub { font-size:13px; color:rgba(255,255,255,.5); }
+
+  .toggle {
+    width:50px; height:30px; border-radius:16px;
+    background:rgba(120,120,128,.32);
+    position:relative; cursor:pointer;
+    transition:background .2s;
+    flex-shrink:0;
+  }
+  .toggle::after {
+    content:''; position:absolute; top:2px; left:2px;
+    width:26px; height:26px; border-radius:50%;
+    background:#fff;
+    box-shadow:0 2px 4px rgba(0,0,0,.3);
+    transition:transform .2s cubic-bezier(.4,0,.2,1);
+  }
+  .toggle.on { background:#30d158; }
+  .toggle.on::after { transform:translateX(20px); }
+
+  .slider-track {
+    height:30px; border-radius:15px;
+    background:rgba(120,120,128,.3);
+    position:relative; overflow:hidden;
+    cursor:pointer; flex:1;
+  }
+  .slider-fill {
+    height:100%; background:#fff; border-radius:15px;
+    transition:width .1s;
+  }
+
+  /* search field in settings */
+  .search-field {
+    background:#1c1c1e; border-radius:11px;
+    padding:8px 14px; display:flex; align-items:center; gap:8px;
+    color:rgba(255,255,255,.4); font-size:15px;
+    margin-bottom:14px;
+  }
+
+  /* App content helpers */
+  .app-h2 { font-size:24px; font-weight:700; }
+  .app-sub { font-size:13px; color:rgba(255,255,255,.5); }
+  .card-row {
+    background:#1c1c1e; border-radius:14px; padding:14px 16px;
+    display:flex; align-items:center; gap:12px;
+  }
+  .card-row-icon {
+    width:40px; height:40px; border-radius:10px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:18px; flex-shrink:0;
+  }
+  .card-row-body { display:flex; flex-direction:column; gap:1px; flex:1; }
+  .card-row-body strong { font-size:14px; font-weight:600; }
+  .card-row-body span { font-size:12px; color:rgba(255,255,255,.5); }
+
+  /* keyboard shortcut hint */
+  .kb-hint {
+    position:absolute; bottom:-42px; left:0; right:0;
+    text-align:center; font-size:11px; color:rgba(255,255,255,.25);
+    letter-spacing:.3px;
+  }
+
+  /* ============= SWIPE GESTURE HELPERS ============= */
+  .drag-handle {
+    position:absolute; top:0; left:0; right:0; height:40px; z-index:999;
+    pointer-events:none;
+  }
+
+  /* ============= TOAST ============= */
+  .toast {
+    position:absolute; bottom:120px; left:50%; transform:translate(-50%,20px);
+    background:rgba(28,28,30,.95);
+    backdrop-filter: blur(30px);
+    border-radius:22px; padding:10px 18px;
+    font-size:13px; font-weight:500;
+    opacity:0; pointer-events:none;
+    transition:opacity .3s, transform .3s;
+    z-index:800;
+    border:.5px solid rgba(255,255,255,.1);
+    box-shadow:0 8px 30px rgba(0,0,0,.5);
+    white-space:nowrap;
+  }
+  .toast.show { opacity:1; transform:translate(-50%,0); }
+
+  @media (max-height:700px) {
+    .lock-time { font-size:70px; }
+    .apps-grid { gap:14px; padding-top:96px; }
+  }
+</style>
+</head>
+<body>
+<div class="ios-screen" id="screen">
+
+  <!-- WALLPAPER -->
+  <div class="wallpaper" id="wallpaper">
+    <div class="blob b1"></div>
+    <div class="blob b2"></div>
+    <div class="blob b3"></div>
+  </div>
+
+  <!-- DYNAMIC ISLAND -->
+  <div class="dynamic-island" id="dynamicIsland" onclick="toggleDynamicIsland()">
+    <div class="di-pill">
+      <div class="di-icon">🎵</div>
+      <div class="di-text">
+        <div class="di-title">Midnight City</div>
+        <div class="di-sub">M83 · Hurry Up, We're Dreaming</div>
+      </div>
+      <div class="di-progress"><div class="di-progress-fill"></div></div>
+    </div>
+  </div>
+
+  <!-- LOCK SCREEN -->
+  <div class="lock-screen" id="lockScreen">
+    <div class="status-bar">
+      <div class="status-left"><span id="lockTimeStatus">9:41</span></div>
+      <div class="status-right">
+        <div class="signal"><span></span><span></span><span></span><span></span></div>
+        <svg class="wifi-svg" viewBox="0 0 16 12" fill="white"><path d="M8 10.5a1 1 0 100-2 1 1 0 000 2zM8 2C5.5 2 3.2 3 1.5 4.6l1.2 1.2C4 4.4 5.9 3.7 8 3.7c2.1 0 4 .7 5.3 2.1l1.2-1.2C12.8 3 10.5 2 8 2zm0 3c-1.5 0-2.9.5-4 1.5l1.2 1.2C6 6.9 7 6.5 8 6.5c1 0 2 .4 2.8 1.2l1.2-1.2c-1.1-1-2.5-1.5-4-1.5z"/></svg>
+        <div class="battery-icon"><div class="battery-level" id="batteryLevel" style="width:82%"></div></div>
+      </div>
+    </div>
+
+    <div class="lock-content">
+      <div class="lock-date" id="lockDate">Monday, June 9</div>
+      <div class="lock-time" id="lockTimeBig">9:41</div>
+    </div>
+
+    <!-- Lock screen widgets -->
+    <div class="lock-widgets">
+      <div class="lw-col">
+        <div class="lw-card" onclick="toast('🌤 Weather: 72° and sunny, clear skies all day')">
+          <div class="lw-inline">
+            <div class="lw-icon">☀️</div>
+            <div class="lw-text">
+              <div class="lw-title">Cupertino</div>
+              <div class="lw-big">72°</div>
+            </div>
+          </div>
+          <div class="lw-row" style="margin-top:8px;"><span>H: 76°</span><span>L: 58°</span></div>
+        </div>
+        <div class="lw-card" onclick="toast('💪 Activity: 6,842 steps · 320 active cal')">
+          <div class="lw-row"><span style="font-size:12px;font-weight:600;">Move</span><span>72%</span></div>
+          <div class="lw-progress"><div class="lw-progress-fill" style="width:72%;background:#ff375f;"></div></div>
+          <div class="lw-row" style="margin-top:6px;"><span style="font-size:12px;font-weight:600;">Steps</span><span>6,842</span></div>
+          <div class="lw-bars">
+            <div style="height:30%"></div><div style="height:55%"></div><div style="height:40%"></div>
+            <div style="height:75%"></div><div style="height:60%"></div><div style="height:90%"></div>
+            <div style="height:45%"></div>
+          </div>
+        </div>
+      </div>
+      <div class="lw-col right">
+        <div class="lw-card" onclick="toast('📅 Calendar: 3 events today')">
+          <div class="lw-title" style="margin-bottom:2px;">Monday</div>
+          <div class="lw-medium">9</div>
+          <div class="lw-row" style="margin-top:6px;font-size:11px;"><span style="width:5px;height:5px;border-radius:50%;background:#ff375f;display:inline-block;margin-right:4px;"></span>Design</div>
+          <div class="lw-row" style="font-size:11px;"><span style="width:5px;height:5px;border-radius:50%;background:#0a84ff;display:inline-block;margin-right:4px;"></span>Standup</div>
+          <div class="lw-row" style="font-size:11px;"><span style="width:5px;height:5px;border-radius:50%;background:#30d158;display:inline-block;margin-right:4px;"></span>Review</div>
+        </div>
+        <div class="lw-card" onclick="toast('🔋 Battery: 82% · charged to 100% at 6 PM')">
+          <div class="lw-row"><span style="font-size:12px;font-weight:600;">Battery</span><span style="font-size:13px;font-weight:600;">82%</span></div>
+          <div class="lw-progress"><div class="lw-progress-fill" style="width:82%;background:#30d158;"></div></div>
+          <div style="font-size:11px;opacity:.6;margin-top:6px;">Last charge 6:14 PM</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="lock-actions">
+      <div class="lock-action" onclick="toast('🔦 Flashlight toggled')">🔦</div>
+      <div class="lock-action" onclick="toast('📷 Camera opened')">📷</div>
+    </div>
+
+    <div class="lock-hint" id="lockHint">Swipe up to unlock</div>
+  </div>
+
+  <!-- HOME SCREEN -->
+  <div class="home-screen" id="homeScreen">
+    <div class="status-bar">
+      <div class="status-left"><span id="homeTimeStatus">9:41</span></div>
+      <div class="status-right">
+        <div class="signal"><span></span><span></span><span></span><span></span></div>
+        <svg class="wifi-svg" viewBox="0 0 16 12" fill="white"><path d="M8 10.5a1 1 0 100-2 1 1 0 000 2zM8 2C5.5 2 3.2 3 1.5 4.6l1.2 1.2C4 4.4 5.9 3.7 8 3.7c2.1 0 4 .7 5.3 2.1l1.2-1.2C12.8 3 10.5 2 8 2zm0 3c-1.5 0-2.9.5-4 1.5l1.2 1.2C6 6.9 7 6.5 8 6.5c1 0 2 .4 2.8 1.2l1.2-1.2c-1.1-1-2.5-1.5-4-1.5z"/></svg>
+        <div class="battery-icon"><div class="battery-level" id="batteryLevel2" style="width:82%"></div></div>
+      </div>
+    </div>
+
+    <div class="spotlight" onclick="toast('🔍 Spotlight Search: type to search apps, contacts & web')">
+      🔍 <span>Search</span>
+    </div>
+
+    <div class="apps-grid">
+      <div class="app" onclick="openApp('Phone','📞','app-phone','Recent calls will appear here.')">
+        <div class="app-icon app-phone">📞<div class="app-badge">2</div></div>
+        <span class="app-name">Phone</span>
+      </div>
+      <div class="app" onclick="openApp('Messages','💬','app-messages','3 unread messages from Sarah and Alex.')">
+        <div class="app-icon app-messages">💬<div class="app-badge">3</div></div>
+        <span class="app-name">Messages</span>
+      </div>
+      <div class="app" onclick="openApp('Safari','🌐','app-safari','Browse the web. Tap to start searching.')">
+        <div class="app-icon app-safari">🌐</div>
+        <span class="app-name">Safari</span>
+      </div>
+      <div class="app" onclick="openApp('Music','🎵','app-music','Now playing: Midnight City · M83')">
+        <div class="app-icon app-music">🎵</div>
+        <span class="app-name">Music</span>
+      </div>
+      <div class="app" onclick="openApp('Camera','📷','app-camera','Camera ready. Point and shoot.')">
+        <div class="app-icon app-camera">📷</div>
+        <span class="app-name">Camera</span>
+      </div>
+      <div class="app" onclick="openApp('Photos','🖼️','app-photos','Your photo library. 1,243 photos.')">
+        <div class="app-icon app-photos">🖼️</div>
+        <span class="app-name">Photos</span>
+      </div>
+      <div class="app" onclick="openApp('Mail','✉️','app-mail','4 unread emails. Inbox is up to date.')">
+        <div class="app-icon app-mail">✉️<div class="app-badge">4</div></div>
+        <span class="app-name">Mail</span>
+      </div>
+      <div class="app" onclick="openApp('Settings','⚙️','app-settings','iOS 17.4 · General · Privacy & Security')">
+        <div class="app-icon app-settings">⚙️</div>
+        <span class="app-name">Settings</span>
+      </div>
+      <div class="app" onclick="openApp('Weather','☀️','app-weather','72° and sunny · Cupertino')">
+        <div class="app-icon app-weather">☀️</div>
+        <span class="app-name">Weather</span>
+      </div>
+      <div class="app" onclick="openApp('Clock','⏰','app-clock','Alarm, Stopwatch, Timer, World Clock')">
+        <div class="app-icon app-clock">⏰</div>
+        <span class="app-name">Clock</span>
+      </div>
+      <div class="app" onclick="openApp('Maps','🗺️','app-maps','Navigate your world.')">
+        <div class="app-icon app-maps">🗺️</div>
+        <span class="app-name">Maps</span>
+      </div>
+      <div class="app" onclick="openApp('Notes','📝','app-notes','All your notes in one place.')">
+        <div class="app-icon app-notes">📝</div>
+        <span class="app-name">Notes</span>
+      </div>
+      <div class="app" onclick="openApp('Calculator','🧮','app-calculator','Basic and scientific calculator')">
+        <div class="app-icon app-calculator">🧮</div>
+        <span class="app-name">Calculator</span>
+      </div>
+      <div class="app" onclick="openApp('Calendar','📅','app-calendar','3 events today')">
+        <div class="app-icon app-calendar">📅</div>
+        <span class="app-name">Calendar</span>
+      </div>
+      <div class="app" onclick="openApp('Health','❤️','app-health','6,842 steps · 320 active cal')">
+        <div class="app-icon app-health">❤️</div>
+        <span class="app-name">Health</span>
+      </div>
+      <div class="app" onclick="openApp('Wallet','💳','app-wallet','Apple Pay · Cards · Tickets')">
+        <div class="app-icon app-wallet">💳</div>
+        <span class="app-name">Wallet</span>
+      </div>
+    </div>
+
+    <div class="page-dots">
+      <div class="dot active"></div>
+      <div class="dot"></div>
+    </div>
+
+    <div class="dock">
+      <div class="app-icon app-phone" onclick="openApp('Phone','📞','app-phone','Recent calls will appear here.')">📞</div>
+      <div class="app-icon app-messages" onclick="openApp('Messages','💬','app-messages','3 unread messages.')">💬</div>
+      <div class="app-icon app-safari" onclick="openApp('Safari','🌐','app-safari','Browse the web.')">🌐</div>
+      <div class="app-icon app-music" onclick="openApp('Music','🎵','app-music','Now playing: Midnight City · M83')">🎵</div>
+    </div>
+  </div>
+
+  <!-- HOME BAR -->
+  <div class="home-bar-container" id="homeBarContainer" style="opacity:0;transition:opacity .3s;">
+    <div class="home-bar"></div>
+  </div>
+
+  <!-- NOTIFICATION CENTER -->
+  <div class="notif-center" id="notifCenter">
+    <div class="notif-center-title">Notification Center</div>
+    <div class="notif-item">
+      <div class="ni-icon" style="background:linear-gradient(135deg,#34c759,#30b04c);">💬</div>
+      <div class="ni-body">
+        <div class="ni-app">Messages</div>
+        <div class="ni-title">Sarah</div>
+        <div class="ni-text">Hey! Are we still on for tonight?</div>
+        <div class="ni-time">now</div>
+      </div>
+    </div>
+    <div class="notif-item">
+      <div class="ni-icon" style="background:linear-gradient(135deg,#0a84ff,#0066cc);">✉️</div>
+      <div class="ni-body">
+        <div class="ni-app">Mail</div>
+        <div class="ni-title">Apple</div>
+        <div class="ni-text">Your receipt from the App Store is ready.</div>
+        <div class="ni-time">12m ago</div>
+      </div>
+    </div>
+    <div class="notif-item">
+      <div class="ni-icon" style="background:linear-gradient(135deg,#ff9500,#ffcc00);">📸</div>
+      <div class="ni-body">
+        <div class="ni-app">Photos</div>
+        <div class="ni-title">Memory</div>
+        <div class="ni-text">You have a new memory from last summer.</div>
+        <div class="ni-time">1h ago</div>
+      </div>
+    </div>
+    <div class="notif-item">
+      <div class="ni-icon" style="background:linear-gradient(135deg,#30d158,#28a745);">📞</div>
+      <div class="ni-body">
+        <div class="ni-app">Phone</div>
+        <div class="ni-title">Missed Call</div>
+        <div class="ni-text">Alex called at 8:14 AM</div>
+        <div class="ni-time">2h ago</div>
+      </div>
+    </div>
+    <div class="notif-item">
+      <div class="ni-icon" style="background:linear-gradient(135deg,#ff375f,#e0304f);">❤️</div>
+      <div class="ni-body">
+        <div class="ni-app">Health</div>
+        <div class="ni-title">Activity</div>
+        <div class="ni-text">You closed your Move ring! 72% complete.</div>
+        <div class="ni-time">3h ago</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTROL CENTER -->
+  <div class="control-center" id="controlCenter">
+    <div class="cc-tile active-blue" onclick="toggleCC(this)">
+      <div class="cc-icon">✈️</div>
+      <div class="cc-label">Airplane</div>
+    </div>
+    <div class="cc-tile active-blue" onclick="toggleCC(this)">
+      <div class="cc-icon">📶</div>
+      <div class="cc-label">Wi-Fi</div>
+    </div>
+    <div class="cc-tile active-blue" onclick="toggleCC(this)">
+      <div class="cc-icon">🔵</div>
+      <div class="cc-label">Bluetooth</div>
+    </div>
+    <div class="cc-tile" onclick="toggleCC(this)">
+      <div class="cc-icon">📡</div>
+      <div class="cc-label">Cellular</div>
+    </div>
+
+    <div class="cc-media">
+      <div class="cc-media-art">🎵</div>
+      <div class="cc-media-info">
+        <div class="cc-media-title">Midnight City</div>
+        <div class="cc-media-artist">M83 · Hurry Up</div>
+      </div>
+      <div class="cc-media-controls">
+        <div class="cc-media-btn" onclick="event.stopPropagation();toast('⏮ Previous track')">⏮</div>
+        <div class="cc-media-btn play" onclick="event.stopPropagation();toast('⏸ Paused')">⏸</div>
+        <div class="cc-media-btn" onclick="event.stopPropagation();toast('⏭ Next track')">⏭</div>
+      </div>
+    </div>
+
+    <div class="cc-tile cc-wide" onclick="toggleCC(this)">
+      <div class="cc-icon">🔕</div>
+      <div class="cc-label">Focus · Sleep</div>
+    </div>
+    <div class="cc-tile cc-wide" onclick="toggleCC(this)">
+      <div class="cc-icon">🔄</div>
+      <div class="cc-label">Rotation Lock</div>
+    </div>
+
+    <div class="cc-tile cc-full" style="background:transparent;border:none;padding:6px 4px;cursor:default;">
+      <div class="cc-slider-wrap">
+        <div class="cc-slider">
+          <div class="cc-slider-icon">🔆</div>
+          <div class="cc-slider-bar" onclick="adjustSlider(event,this)">
+            <div class="cc-slider-fill" style="width:72%"></div>
+          </div>
+        </div>
+        <div class="cc-slider">
+          <div class="cc-slider-icon">🔊</div>
+          <div class="cc-slider-bar" onclick="adjustSlider(event,this)">
+            <div class="cc-slider-fill" style="width:58%"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cc-tile" onclick="toggleCC(this)">
+      <div class="cc-icon">🔦</div>
+      <div class="cc-label">Flashlight</div>
+    </div>
+    <div class="cc-tile" onclick="toggleCC(this)">
+      <div class="cc-icon">🧮</div>
+      <div class="cc-label">Calculator</div>
+    </div>
+    <div class="cc-tile" onclick="toggleCC(this)">
+      <div class="cc-icon">📷</div>
+      <div class="cc-label">Camera</div>
+    </div>
+    <div class="cc-tile" onclick="toggleCC(this)">
+      <div class="cc-icon">⏱️</div>
+      <div class="cc-label">Timer</div>
+    </div>
+
+    <div class="cc-tile cc-full" onclick="closeControlCenter()" style="justify-content:center;align-items:center;flex-direction:row;gap:8px;padding:14px;">
+      <span style="font-size:16px;">▲</span> <span class="cc-label">Close</span>
+    </div>
+  </div>
+
+  <!-- APP VIEW -->
+  <div class="app-view" id="appView">
+    <div class="app-view-header">
+      <div class="app-view-back" onclick="closeApp()">‹ Back</div>
+      <div class="app-view-title" id="appViewTitle">App</div>
+      <div style="width:60px;"></div>
+    </div>
+    <div class="app-view-body" id="appViewBody"></div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast"></div>
+
+</div>
+
+<div class="kb-hint" style="position:fixed;bottom:8px;left:0;right:0;text-align:center;color:#555;font-size:11px;">
+  Keys: L lock/unlock · C control center · N notifications · Esc back · Click island to expand
+</div>
+
+<script>
+// ==================== STATE ====================
+let isLocked = true;
+let isAppOpen = false;
+let isCCOpen = false;
+let isNotifOpen = false;
+let startY = 0, startX = 0, startT = 0;
+let dragMoved = false;
+let settingsPath = ['root'];
+
+// ==================== DOM ====================
+const screenEl = document.getElementById('screen');
+const lockScreen = document.getElementById('lockScreen');
+const homeScreen = document.getElementById('homeScreen');
+const wallpaper = document.getElementById('wallpaper');
+const homeBarContainer = document.getElementById('homeBarContainer');
+const appView = document.getElementById('appView');
+const appViewBody = document.getElementById('appViewBody');
+const appViewTitle = document.getElementById('appViewTitle');
+const controlCenter = document.getElementById('controlCenter');
+const notifCenter = document.getElementById('notifCenter');
+const dynamicIsland = document.getElementById('dynamicIsland');
+const toastEl = document.getElementById('toast');
+
+// ==================== TIME ====================
+function updateTime() {
+  const now = new Date();
+  const h = now.getHours();
+  const m = now.getMinutes().toString().padStart(2,'0');
+  const str = `${h}:${m}`;
+  document.getElementById('lockTimeStatus').textContent = str;
+  document.getElementById('lockTimeBig').textContent = str;
+  document.getElementById('homeTimeStatus').textContent = str;
+
+  const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  document.getElementById('lockDate').textContent = `${days[now.getDay()]}, ${months[now.getMonth()]} ${now.getDate()}`;
+}
+updateTime();
+setInterval(updateTime, 10000);
+
+// ==================== BATTERY ====================
+function updateBattery() {
+  if (navigator.getBattery) {
+    navigator.getBattery().then(b => {
+      const pct = Math.round(b.level * 100);
+      const l1 = document.getElementById('batteryLevel');
+      const l2 = document.getElementById('batteryLevel2');
+      l1.style.width = pct + '%'; l2.style.width = pct + '%';
+      l1.classList.toggle('low', pct < 20);
+      l2.classList.toggle('low', pct < 20);
+    });
+  }
+}
+updateBattery();
+if (navigator.getBattery) navigator.getBattery().then(b => b.addEventListener('levelchange', updateBattery));
+
+// ==================== TOAST ====================
+let toastTimer;
+function toast(msg) {
+  toastEl.textContent = msg;
+  toastEl.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
+}
+
+// ==================== GESTURES ====================
+screenEl.addEventListener('touchstart', onStart, {passive:false});
+screenEl.addEventListener('touchmove', onMove, {passive:false});
+screenEl.addEventListener('touchend', onEnd);
+screenEl.addEventListener('mousedown', onStart);
+screenEl.addEventListener('mousemove', onMove);
+screenEl.addEventListener('mouseup', onEnd);
+screenEl.addEventListener('mouseleave', onEnd);
+
+function getPoint(e) {
+  if (e.touches && e.touches[0]) return {x:e.touches[0].clientX, y:e.touches[0].clientY};
+  return {x:e.clientX, y:e.clientY};
+}
+
+function onStart(e) {
+  if (isAppOpen) return;
+  const p = getPoint(e);
+  startY = p.y; startX = p.x;
+  startT = Date.now();
+  dragMoved = false;
+}
+
+function onMove(e) {
+  if (isAppOpen) return;
+  const p = getPoint(e);
+  const dy = startY - p.y;
+  const dx = p.x - startX;
+  if (Math.abs(dy) > 8 || Math.abs(dx) > 8) dragMoved = true;
+
+  // Lock screen: swipe up to unlock
+  if (isLocked && !isNotifOpen && dy > 40 && Math.abs(dx) < Math.abs(dy) * 0.7) {
+    e.preventDefault();
+    unlockScreen();
+  }
+  // Lock screen: swipe down from top for notification center
+  if (isLocked && dy < -40 && startY < 120 && !isNotifOpen) {
+    e.preventDefault();
+    openNotifCenter();
+  }
+  // Lock screen: swipe down from top for control center (right side)
+  if (isLocked && dy < -40 && startY < 120 && p.x > 200 && !isCCOpen && !isNotifOpen) {
+    e.preventDefault();
+    openControlCenter();
+  }
+  // Home screen: swipe up from bottom to lock
+  if (!isLocked && !isAppOpen && dy < -80 && startY > 740 && !isCCOpen && !isNotifOpen) {
+    e.preventDefault();
+    lockScreenAgain();
+  }
+  // Home: swipe down from top for control center
+  if (!isLocked && !isAppOpen && dy < -40 && startY < 80 && p.x > 200 && !isCCOpen && !isNotifOpen) {
+    e.preventDefault();
+    openControlCenter();
+  }
+  // Home: swipe down from top left for notification center
+  if (!isLocked && !isAppOpen && dy < -40 && startY < 80 && p.x <= 200 && !isCCOpen && !isNotifOpen) {
+    e.preventDefault();
+    openNotifCenter();
+  }
+  // Notification center: swipe up to close
+  if (isNotifOpen && dy > 60) {
+    e.preventDefault();
+    closeNotifCenter();
+  }
+  // Control center: swipe up to close
+  if (isCCOpen && dy > 60) {
+    e.preventDefault();
+    closeControlCenter();
+  }
+}
+
+function onEnd(e) {
+  if (!dragMoved) return;
+  // nothing extra needed
+}
+
+// ==================== LOCK / UNLOCK ====================
+function unlockScreen() {
+  if (!isLocked) return;
+  isLocked = false;
+  lockScreen.classList.add('unlocked');
+  homeScreen.classList.add('active');
+  wallpaper.classList.add('home');
+  homeBarContainer.style.opacity = '1';
+  document.getElementById('lockHint').style.opacity = '0';
+}
+
+function lockScreenAgain() {
+  if (isLocked) return;
+  isLocked = true;
+  lockScreen.classList.remove('unlocked');
+  homeScreen.classList.remove('active');
+  wallpaper.classList.remove('home');
+  homeBarContainer.style.opacity = '0';
+  document.getElementById('lockHint').style.opacity = '1';
+}
+
+// ==================== NOTIFICATION CENTER ====================
+function openNotifCenter() {
+  if (isNotifOpen) return;
+  isNotifOpen = true;
+  notifCenter.classList.add('open');
+}
+function closeNotifCenter() {
+  isNotifOpen = false;
+  notifCenter.classList.remove('open');
+}
+
+// ==================== CONTROL CENTER ====================
+function openControlCenter() {
+  if (isCCOpen) return;
+  isCCOpen = true;
+  controlCenter.classList.add('open');
+}
+function closeControlCenter() {
+  isCCOpen = false;
+  controlCenter.classList.remove('open');
+}
+function toggleCC(el) {
+  el.classList.toggle('active');
+  const lbl = el.querySelector('.cc-label')?.textContent || 'Toggle';
+  toast(`${lbl} toggled`);
+}
+function adjustSlider(e, barEl) {
+  e.stopPropagation();
+  const rect = barEl.getBoundingClientRect();
+  const x = Math.max(0, Math.min(e.clientX - rect.left, rect.width));
+  const fill = barEl.querySelector('.cc-slider-fill');
+  fill.style.width = (x / rect.width * 100) + '%';
+}
+
+// ==================== DYNAMIC ISLAND ====================
+function toggleDynamicIsland() {
+  dynamicIsland.classList.toggle('expanded');
+}
+
+// ==================== APP VIEW ====================
+function openApp(name, emoji, colorClass, description) {
+  if (isAppOpen) return;
+  isAppOpen = true;
+  settingsPath = ['root'];
+
+  appViewTitle.textContent = name;
+
+  const colors = {
+    'app-phone':'#30d158','app-messages':'#34c759','app-safari':'#0a84ff',
+    'app-music':'#ff375f','app-camera':'#636366','app-photos':'#ff9500',
+    'app-settings':'#8e8e93','app-mail':'#0a84ff','app-weather':'#0a84ff',
+    'app-clock':'#1c1c1e','app-maps':'#30d158','app-notes':'#ffd60a',
+    'app-calculator':'#636366','app-calendar':'#ff3b30','app-health':'#ff375f',
+    'app-wallet':'#1c1c1e'
+  };
+  const bg = colors[colorClass] || '#0a84ff';
+
+  let body = '';
+  switch (name) {
+    case 'Settings':
+      body = renderSettings('root');
+      break;
+    case 'Messages':
+      body = `
+        <div class="card-row"><div class="card-row-icon" style="background:#30b04c;">S</div><div class="card-row-body"><strong>Sarah</strong><span>Hey! Are we still on for tonight?</span></div><span style="color:rgba(255,255,255,.3);">now</span></div>
+        <div class="card-row"><div class="card-row-icon" style="background:#0a84ff;">A</div><div class="card-row-body"><strong>Alex</strong><span>Just sent you the photos 📸</span></div><span style="color:rgba(255,255,255,.3);">12m</span></div>
+        <div class="card-row"><div class="card-row-icon" style="background:#ff9500;">M</div><div class="card-row-body"><strong>Mom</strong><span>Call me when you're free ❤️</span></div><span style="color:rgba(255,255,255,.3);">1h</span></div>
+        <div class="card-row"><div class="card-row-icon" style="background:#8e8e93;">T</div><div class="card-row-body"><strong>Team</strong><span>Design review at 3 PM</span></div><span style="color:rgba(255,255,255,.3);">2h</span></div>
+      `;
+      break;
+    case 'Music':
+      body = `
+        <div class="card-row"><div class="card-row-icon" style="background:linear-gradient(135deg,#ff375f,#e0304f);">▶️</div><div class="card-row-body"><strong>Midnight City</strong><span>M83 · Hurry Up, We're Dreaming</span></div><span>▶️</span></div>
+        <div class="card-row"><div class="card-row-icon" style="background:linear-gradient(135deg,#1c1c1e,#2c2c2e);">🎧</div><div class="card-row-body"><strong>Up Next</strong><span>Outro · M83</span></div></div>
+        <div class="card-row"><div class="card-row-icon" style="background:linear-gradient(135deg,#0a84ff,#5ac8fa);">🎵</div><div class="card-row-body"><strong>Recently Played</strong><span>Kids · MGMT</span></div></div>
+        <div class="card-row"><div class="card-row-icon" style="background:linear-gradient(135deg,#30d158,#28a745);">💚</div><div class="card-row-body"><strong>Favorites</strong><span>12 songs</span></div></div>
+      `;
+      break;
+    case 'Weather':
+      body = `
+        <div style="text-align:center;padding:24px 0;">
+          <div class="app-sub">Cupertino</div>
+          <div style="font-size:72px;font-weight:200;letter-spacing:-2px;line-height:1;">72°</div>
+          <div style="font-size:17px;font-weight:500;opacity:.85;margin-bottom:20px;">Sunny</div>
+          <div style="font-size:14px;opacity:.6;">H: 76° · L: 58°</div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:0 4px;">
+          <div style="background:rgba(255,255,255,.08);border-radius:14px;padding:12px;text-align:center;"><div style="font-size:11px;opacity:.6;font-weight:600;">10AM</div><div style="font-size:20px;margin:4px 0;">☀️</div><div style="font-size:14px;">72°</div></div>
+          <div style="background:rgba(255,255,255,.08);border-radius:14px;padding:12px;text-align:center;"><div style="font-size:11px;opacity:.6;font-weight:600;">12PM</div><div style="font-size:20px;margin:4px 0;">☀️</div><div style="font-size:14px;">75°</div></div>
+          <div style="background:rgba(255,255,255,.08);border-radius:14px;padding:12px;text-align:center;"><div style="font-size:11px;opacity:.6;font-weight:600;">2PM</div><div style="font-size:20px;margin:4px 0;">🌤</div><div style="font-size:14px;">76°</div></div>
+        </div>
+      `;
+      break;
+    case 'Clock':
+      body = `
+        <div style="text-align:center;padding:20px 0;">
+          <div style="font-size:44px;font-weight:200;letter-spacing:1px;">${new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}</div>
+          <div class="app-sub" style="margin-top:4px;">Cupertino · ${new Date().toLocaleDateString()}</div>
+        </div>
+        <div class="set-section-title">Alarms</div>
+        <div class="set-group">
+          <div class="set-row"><div class="set-icon" style="background:#30d158;">🌅</div><div class="set-label">Morning</div><div class="set-value">6:30 AM</div><div class="toggle on" onclick="toggleSwitch(this)"></div></div>
+          <div class="set-row"><div class="set-icon" style="background:#0a84ff;">☕</div><div class="set-label">Coffee</div><div class="set-value">9:00 AM</div><div class="toggle" onclick="toggleSwitch(this)"></div></div>
+        </div>
+        <div class="set-section-title">Timers</div>
+        <div class="set-group">
+          <div class="set-row"><div class="set-icon" style="background:#ff9500;">⏱️</div><div class="set-label">Sleep timer</div><div class="set-value">45 min</div><div class="set-arrow">›</div></div>
+        </div>
+      `;
+      break;
+    case 'Maps':
+      body = `
+        <div style="height:180px;border-radius:16px;background:linear-gradient(135deg,#1a3a2a,#0e2a1a);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;margin-bottom:4px;">
+          <div style="position:absolute;inset:0;background:radial-gradient(circle at 60% 40%,#30d15833,transparent 70%);"></div>
+          <div style="font-size:40px;z-index:1;">📍</div>
+        </div>
+        <div class="card-row"><div class="card-row-icon" style="background:#30d158;">🏠</div><div class="card-row-body"><strong>Home</strong><span>12 min · 4.2 mi · Light traffic</span></div></div>
+        <div class="card-row"><div class="card-row-icon" style="background:#0a84ff;">🏢</div><div class="card-row-body"><strong>Apple Park</strong><span>28 min · 14.8 mi</span></div></div>
+        <div class="card-row"><div class="card-row-icon" style="background:#ff9500;">☕</div><div class="card-row-body"><strong>Blue Bottle Coffee</strong><span>5 min · 1.1 mi</span></div></div>
+      `;
+      break;
+    case 'Notes':
+      body = `
+        <div class="card-row"><div class="card-row-icon" style="background:#ffd60a;color:#000;">📝</div><div class="card-row-body"><strong>Meeting Notes</strong><span>Design review · Today</span></div></div>
+        <div class="card-row"><div class="card-row-icon" style="background:#ffd60a;color:#000;">🛒</div><div class="card-row-body"><strong>Grocery List</strong><span>Milk, eggs, bread…</span></div></div>
+        <div class="card-row"><div class="card-row-icon" style="background:#ffd60a;color:#000;">💡</div><div class="card-row-body"><strong>Ideas</strong><span>App concepts for 2025</span></div></div>
+      `;
+      break;
+    case 'Calculator':
+      body = `
+        <div style="background:#1c1c1e;border-radius:16px;padding:20px;text-align:right;font-size:44px;font-weight:300;margin-bottom:10px;">0</div>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;">
+          ${['AC','±','%','÷','7','8','9','×','4','5','6','−','1','2','3','+','0','.','='].map(b => 
+            `<div style="background:${['AC','±','%','÷','×','−','+','='].includes(b)?'#ff9500':['0','.','1','2','3','4','5','6','7','8','9'].includes(b)?'#2c2c2e':'#3a3a3c'};border-radius:12px;padding:16px 0;text-align:center;font-size:20px;font-weight:500;cursor:pointer;">${b}</div>`
+          ).join('')}
+        </div>
+      `;
+      break;
+    case 'Calendar':
+      body = `
+        <div style="font-size:24px;font-weight:700;margin-bottom:4px;">June 2025</div>
+        <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center;font-size:11px;opacity:.5;margin-bottom:6px;">
+          ${['S','M','T','W','T','F','S'].map(d=>`<div>${d}</div>`).join('')}
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center;font-size:13px;">
+          ${Array.from({length:35},(_,i)=> {
+            const day = i - 5;
+            const today = day === 9;
+            return `<div style="padding:8px 0;border-radius:50%;${today?'background:#ff3b30;color:#fff;font-weight:600;':''}${day<1||day>30?'opacity:.15;':''}">${day>=1&&day<=30?day:''}</div>`;
+          }).join('')}
+        </div>
+        <div class="set-section-title">Today</div>
+        <div class="set-group">
+          <div class="set-row"><div class="set-icon" style="background:#ff375f;">🎨</div><div class="set-label">Design Review</div><div class="set-value">10:00</div></div>
+          <div class="set-row"><div class="set-icon" style="background:#0a84ff;">💻</div><div class="set-label">Engineering Standup</div><div class="set-value">14:00</div></div>
+        </div>
+      `;
+      break;
+    case 'Health':
+      body = `
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div style="background:#1c1c1e;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:4px;">
+            <div style="font-size:11px;font-weight:600;color:#ff375f;">MOVE</div>
+            <div style="font-size:28px;font-weight:300;">320<span style="font-size:13px;color:rgba(255,255,255,.4);"> cal</span></div>
+            <div class="lw-progress"><div class="lw-progress-fill" style="width:72%;background:#ff375f;"></div></div>
+          </div>
+          <div style="background:#1c1c1e;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:4px;">
+            <div style="font-size:11px;font-weight:600;color:#30d158;">STEPS</div>
+            <div style="font-size:28px;font-weight:300;">6,842</div>
+            <div class="lw-progress"><div class="lw-progress-fill" style="width:65%;background:#30d158;"></div></div>
+          </div>
+          <div style="background:#1c1c1e;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:4px;">
+            <div style="font-size:11px;font-weight:600;color:#0a84ff;">HEART</div>
+            <div style="font-size:28px;font-weight:300;">72<span style="font-size:13px;color:rgba(255,255,255,.4);"> bpm</span></div>
+            <div class="lw-progress"><div class="lw-progress-fill" style="width:45%;background:#0a84ff;"></div></div>
+          </div>
+          <div style="background:#1c1c1e;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:4px;">
+            <div style="font-size:11px;font-weight:600;color:#ff9500;">SLEEP</div>
+            <div style="font-size:28px;font-weight:300;">7h 12m</div>
+            <div class="lw-progress"><div class="lw-progress-fill" style="width:88%;background:#ff9500;"></div></div>
+          </div>
+        </div>
+      `;
+      break;
+    case 'Wallet':
+      body = `
+        <div style="background:linear-gradient(135deg,#1c1c1e,#2c2c2e);border-radius:16px;padding:20px;margin-bottom:8px;position:relative;overflow:hidden;">
+          <div style="font-size:11px;opacity:.5;text-transform:uppercase;letter-spacing:1px;">Apple Card</div>
+          <div style="font-size:22px;font-weight:600;margin-top:4px;">•••• 8492</div>
+          <div style="font-size:13px;opacity:.5;margin-top:2px;">Available: $4,280.00</div>
+        </div>
+        <div class="card-row"><div class="card-row-icon" style="background:#0a84ff;">💳</div><div class="card-row-body"><strong>Apple Pay</strong><span>Ready to pay · Double-click</span></div></div>
+        <div class="card-row"><div class="card-row-icon" style="background:#ff375f;">🎫</div><div class="card-row-body"><strong>Tickets</strong><span>2 passes · WWDC 2025</span></div></div>
+        <div class="card-row"><div class="card-row-icon" style="background:#30d158;">🚇</div><div class="card-row-body"><strong>Transit</strong><span>Clipper Card · $24.50</span></div></div>
+      `;
+      break;
+    case 'Safari':
+      body = `
+        <div class="search-field">🔍 <span>Search or enter website</span></div>
+        <div class="set-section-title">Favorites</div>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;">
+          ${['🍎','📰','🎬','🛒'].map((e,i)=>{
+            const names=['Apple','News','TV','Shop'];
+            return `<div style="text-align:center;cursor:pointer;"><div style="width:52px;height:52px;border-radius:12px;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;font-size:22px;margin:0 auto 4px;">${e}</div><div style="font-size:10px;opacity:.7;">${names[i]}</div></div>`;
+          }).join('')}
+        </div>
+        <div class="set-section-title">Privacy Report</div>
+        <div class="card-row"><div class="card-row-icon" style="background:#0a84ff;">🛡️</div><div class="card-row-body"><strong>12 trackers blocked</strong><span>In the last 7 days</span></div></div>
+      `;
+      break;
+    case 'Camera':
+      body = `
+        <div style="height:240px;border-radius:16px;background:linear-gradient(135deg,#2a2a2e,#0a0a0c);position:relative;overflow:hidden;margin-bottom:10px;display:flex;align-items:center;justify-content:center;">
+          <div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,#3a3a3e33,transparent 70%);"></div>
+          <div style="font-size:48px;opacity:.4;">📷</div>
+        </div>
+        <div style="display:flex;justify-content:space-around;padding:10px 0;">
+          <div style="font-size:12px;font-weight:600;color:#ffd60a;">VIDEO</div>
+          <div style="font-size:12px;font-weight:600;">PHOTO</div>
+          <div style="font-size:12px;font-weight:600;">PORTRAIT</div>
+        </div>
+      `;
+      break;
+    case 'Photos':
+      body = `
+        <div class="set-section-title">Library</div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px;">
+          ${Array.from({length:9},(_,i)=>{
+            const colors=['#ff9500','#30d158','#0a84ff','#ff375f','#5ac8fa','#ffd60a','#af52de','#ff6b5a','#636366'];
+            return `<div style="aspect-ratio:1;background:${colors[i]};border-radius:6px;"></div>`;
+          }).join('')}
+        </div>
+        <div class="set-section-title">Albums</div>
+        <div class="card-row"><div class="card-row-icon" style="background:#ff9500;">📸</div><div class="card-row-body"><strong>Recents</strong><span>1,243 photos</span></div></div>
+      `;
+      break;
+    default:
+      body = `
+        <div style="display:flex;align-items:center;gap:16px;margin-bottom:16px;">
+          <div style="width:64px;height:64px;border-radius:18px;background:${bg};display:flex;align-items:center;justify-content:center;font-size:32px;box-shadow:0 8px 24px rgba(0,0,0,.4);">${emoji}</div>
+          <div><h2 class="app-h2">${name}</h2><p class="app-sub">${description}</p></div>
+        </div>
+        <div class="card-row"><div class="card-row-icon" style="background:${bg};">${emoji}</div><div class="card-row-body"><strong>Welcome to ${name}</strong><span>Tap around to explore this mockup</span></div></div>
+      `;
+  }
+
+  appViewBody.innerHTML = body;
+  appView.classList.add('open');
+}
+
+function closeApp() {
+  isAppOpen = false;
+  appView.classList.remove('open');
+}
+
+// ==================== SETTINGS RENDERER ====================
+function renderSettings(path) {
+  if (path === 'root') {
+    return `
+      <div class="search-field">🔍 <span>Search</span></div>
+      <div class="set-header">
+        <div class="set-header-avatar">A</div>
+        <div class="set-header-info">
+          <div class="set-header-name">Apple ID</div>
+          <div class="set-header-sub">Apple ID, iCloud, Media & Purchases</div>
+        </div>
+        <div class="set-arrow">›</div>
+      </div>
+      <div class="set-group">
+        <div class="set-row" onclick="navigateSettings('airplane')"><div class="set-icon" style="background:#ff9500;">✈️</div><div class="set-label">Airplane Mode</div><div class="toggle" onclick="event.stopPropagation();toggleSwitch(this)"></div></div>
+        <div class="set-row" onclick="navigateSettings('wifi')"><div class="set-icon" style="background:#0a84ff;">📶</div><div class="set-label">Wi-Fi</div><div class="set-value">Home</div><div class="set-arrow">›</div></div>
+        <div class="set-row" onclick="navigateSettings('bluetooth')"><div class="set-icon" style="background:#0a84ff;">🔵</div><div class="set-label">Bluetooth</div><div class="set-value">On</div><div class="set-arrow">›</div></div>
+        <div class="set-row"><div class="set-icon" style="background:#30d158;">📡</div><div class="set-label">Cellular</div><div class="set-arrow">›</div></div>
+        <div class="set-row"><div class="set-icon" style="background:#30d158;">📶</div><div class="set-label">Personal Hotspot</div><div class="set-arrow">›</div></div>
+      </div>
+      <div class="set-group">
+        <div class="set-row"><div class="set-icon" style="background:#ff3b30;">🔔</div><div class="set-label">Notifications</div><div class="set-arrow">›</div></div>
+        <div class="set-row"><div class="set-icon" style="background:#ff375f;">🔊</div><div class="set-label">Sounds & Haptics</div><div class="set-arrow">›</div></div>
+        <div class="set-row"><div class="set-icon" style="background:#0a84ff;">🌙</div><div class="set-label">Focus</div><div class="set-arrow">›</div></div>
+        <div class="set-row"><div class="set-icon" style="background:#5ac8fa;">⏳</div><div class="set-label">Screen Time</div><div class="set-arrow">›</div></div>
+      </div>
+      <div class="set-group">
+        <div class="set-row"><div class="set-icon" style="background:#8e8e93;">⚙️</div><div class="set-label">General</div><div class="set-arrow">›</div></div>
+        <div class="set-row"><div class="set-icon" style="background:#636366;">🎨</div><div class="set-label">Display & Brightness</div><div class="set-arrow">›</div></div>
+        <div class="set-row"><div class="set-icon" style="background:#30d158;">🏠</div><div class="set-label">Home Screen</div><div class="set-arrow">›</div></div>
+        <div class="set-row"><div class="set-icon" style="background:#0a84ff;">♿</div><div class="set-label">Accessibility</div><div class="set-arrow">›</div></div>
+        <div class="set-row"><div class="set-icon" style="background:#1c1c1e;border:1px solid #3a3a3c;">📱</div><div class="set-label">Wallpaper</div><div class="set-arrow">›</div></div>
+        <div class="set-row"><div class="set-icon" style="background:#ff9500;">🔒</div><div class="set-label">Privacy & Security</div><div class="set-arrow">›</div></div>
+      </div>
+      <div class="set-group">
+        <div class="set-row"><div class="set-icon" style="background:#30d158;">🍎</div><div class="set-label">Apple Intelligence & Siri</div><div class="set-arrow">›</div></div>
+        <div class="set-row"><div class="set-icon" style="background:#0a84ff;">📷</div><div class="set-label">Camera</div><div class="set-arrow">›</div></div>
+        <div class="set-row"><div class="set-icon" style="background:#ff375f;">❤️</div><div class="set-label">Health</div><div class="set-arrow">›</div></div>
+        <div class="set-row"><div class="set-icon" style="background:#1c1c1e;border:1px solid #3a3a3c;">💳</div><div class="set-label">Wallet & Apple Pay</div><div class="set-arrow">›</div></div>
+      </div>
+      <div style="text-align:center;font-size:11px;color:rgba(255,255,255,.25);padding:10px;">iOS 17.4 · Model iPhone 15 Pro</div>
+    `;
+  }
+  if (path === 'wifi') {
+    return `
+      <div class="search-field">🔍 <span>Search</span></div>
+      <div class="set-group">
+        <div class="set-row"><div class="set-icon" style="background:#0a84ff;">📶</div><div class="set-label">Wi-Fi</div><div class="toggle on" onclick="toggleSwitch(this)"></div></div>
+      </div>
+      <div class="set-section-title">My Networks</div>
+      <div class="set-group">
+        <div class="set-row"><div class="set-icon" style="background:#0a84ff;">🏠</div><div class="set-label">Home</div><span style="color:#0a84ff;font-size:14px;">✓</span><div class="set-arrow">ⓘ</div></div>
+        <div class="set-row"><div class="set-icon" style="background:#30d158;">☕</div><div class="set-label">Blue Bottle Guest</div><div class="set-arrow">ⓘ</div></div>
+      </div>
+      <div class="set-section-title">Other Networks</div>
+      <div class="set-group">
+        <div class="set-row"><div class="set-icon" style="background:#636366;">📶</div><div class="set-label">Starbucks</div></div>
+        <div class="set-row"><div class="set-icon" style="background:#636366;">📶</div><div class="set-label">Airport Free WiFi</div></div>
+        <div class="set-row"><div class="set-icon" style="background:#636366;">📶</div><div class="set-label">Neighbor_5G</div></div>
+      </div>
+    `;
+  }
+  if (path === 'bluetooth') {
+    return `
+      <div class="set-group">
+        <div class="set-row"><div class="set-icon" style="background:#0a84ff;">🔵</div><div class="set-label">Bluetooth</div><div class="toggle on" onclick="toggleSwitch(this)"></div></div>
+      </div>
+      <div class="set-section-title">My Devices</div>
+      <div class="set-group">
+        <div class="set-row"><div class="set-icon" style="background:#636366;">🎧</div><div class="set-label">AirPods Pro</div><span style="font-size:12px;color:rgba(255,255,255,.4);">82%</span><div class="set-arrow">ⓘ</div></div>
+        <div class="set-row"><div class="set-icon" style="background:#636366;">⌚</div><div class="set-label">Apple Watch</div><span style="font-size:12px;color:rgba(255,255,255,.4);">67%</span><div class="set-arrow">ⓘ</div></div>
+      </div>
+      <div class="set-section-title">Other Devices</div>
+      <div class="set-group">
+        <div class="set-row"><div class="set-icon" style="background:#636366;">🔊</div><div class="set-label">HomePod mini</div></div>
+      </div>
+    `;
+  }
+  if (path === 'airplane') {
+    return `
+      <div class="set-group">
+        <div class="set-row"><div class="set-icon" style="background:#ff9500;">✈️</div><div class="set-label">Airplane Mode</div><div class="toggle" onclick="toggleSwitch(this)"></div></div>
+      </div>
+      <div style="padding:14px 16px;font-size:13px;color:rgba(255,255,255,.5);line-height:1.5;">
+        When Airplane Mode is on, cellular, Wi-Fi, and Bluetooth are disabled. You can re-enable them individually.
+      </div>
+    `;
+  }
+  return `<div style="padding:20px;color:rgba(255,255,255,.5);">Not available</div>`;
+}
+
+function navigateSettings(path) {
+  settingsPath = [path];
+  appViewBody.innerHTML = `
+    <div class="app-view-back" style="margin-bottom:8px;display:inline-flex;" onclick="renderSettingsPage('root')">‹ Settings</div>
+    ${renderSettings(path)}
+  `;
+}
+
+function renderSettingsPage(path) {
+  settingsPath = [path];
+  appViewBody.innerHTML = renderSettings(path);
+}
+
+function toggleSwitch(el) {
+  el.classList.toggle('on');
+  toast(el.classList.contains('on') ? 'On' : 'Off');
+}
+
+// ==================== KEYBOARD ====================
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    if (isAppOpen) closeApp();
+    else if (isCCOpen) closeControlCenter();
+    else if (isNotifOpen) closeNotifCenter();
+    else if (dynamicIsland.classList.contains('expanded')) dynamicIsland.classList.remove('expanded');
+    else if (!isLocked) lockScreenAgain();
+  }
+  if (e.key === 'l' || e.key === 'L') isLocked ? unlockScreen() : lockScreenAgain();
+  if (e.key === 'c' || e.key === 'C') isCCOpen ? closeControlCenter() : openControlCenter();
+  if (e.key === 'n' || e.key === 'N') isNotifOpen ? closeNotifCenter() : openNotifCenter();
+});
+
+// ==================== INIT ====================
+setTimeout(() => toast('👋 Welcome! Swipe up to unlock · L lock · C control center · N notifications'), 800);
+
+document.addEventListener('contextmenu', e => e.preventDefault());
+document.body.addEventListener('touchmove', e => {
+  if (e.target.closest('.apps-grid') || e.target.closest('.app-view-body') || e.target.closest('.notif-center')) return;
+  e.preventDefault();
+}, {passive:false});
+</script>
+</body>
+</html>
