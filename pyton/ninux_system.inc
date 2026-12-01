@@ -1084,6 +1084,95 @@ ninux_gpu_name_have:
         call ninux_gpu_ask
         mov rax, [rel ninux_gpu_name]
         ret
+sys_auth_get:                           ; (a field) -> my own value of it, kept by the system (T130); "" if none (v3.2.67)
+        push rbx
+        mov rbx, rdi
+        call ninux_auth_room
+        mov rdx, rax
+        mov rsi, rbx
+        mov ecx, 1024
+        xor r8d, r8d
+        xor r9d, r9d
+        xor edi, edi
+        call ninux_auth_ask
+        test rax, rax
+        jns ninux_auth_got
+        mov rax, [rel ninux_auth_buf]
+        mov byte [rax], 0
+ninux_auth_got:
+        mov rax, [rel ninux_auth_buf]
+        pop rbx
+        ret
+sys_auth_fields:                        ; (an object) -> the names of the fields it has, "a,b" (a program of the system only)
+        push rbx
+        mov rbx, rdi
+        call ninux_auth_room
+        mov rdx, rax
+        mov rsi, rbx
+        mov ecx, 1024
+        xor r8d, r8d
+        xor r9d, r9d
+        mov edi, 2
+        call ninux_auth_ask
+        test rax, rax
+        jns ninux_auth_got
+        mov rax, [rel ninux_auth_buf]
+        mov byte [rax], 0
+        jmp ninux_auth_got
+sys_auth_machine:                       ; -> this machine's identity: its public key, 64 hex letters
+        push rbx
+        call ninux_auth_room
+        mov rsi, rax
+        mov byte [rax], 0
+        xor edx, edx
+        xor ecx, ecx
+        xor r8d, r8d
+        xor r9d, r9d
+        mov edi, 3
+        call ninux_auth_ask
+        jmp ninux_auth_got
+sys_auth_set:                           ; (object, field, value, the administrator's password) -> 1; -2 not allowed, -3 wrong password
+        mov r8, rcx
+        mov rcx, rdx
+        mov rdx, rsi
+        mov rsi, rdi
+        xor r9d, r9d
+        mov edi, 1
+        jmp ninux_auth_ask
+sys_auth_clear:                         ; (object, the password) -> 1: all its fields gone
+        mov r8, rsi
+        mov rsi, rdi
+        xor edx, edx
+        xor ecx, ecx
+        xor r9d, r9d
+        mov edi, 5
+        jmp ninux_auth_ask
+sys_auth_verify:                        ; (message, signature: 128 hex, public key: 64 hex) -> 1: signed by that key
+        mov r8, 0
+        mov rcx, rdx
+        mov rdx, rsi
+        mov rsi, rdi
+        xor r9d, r9d
+        mov edi, 4
+ninux_auth_ask:                         ; edi = what; rsi, rdx, rcx, r8, r9 by it
+        sub rsp, 56
+        mov [rsp], rdi
+        mov [rsp + 8], rsi
+        mov [rsp + 16], rdx
+        mov [rsp + 24], rcx
+        mov [rsp + 32], r8
+        mov [rsp + 40], r9
+        mov edi, 0x22
+        mov rsi, rsp
+        mov rax, [rel ninux_api]
+        call [rax + 0x118]
+        add rsp, 56
+        ret
+ninux_auth_room:                        ; -> rax = a new room of 1032 bytes for the answer (a text the program keeps)
+        mov edi, 1032
+        call rt_alloc
+        mov [rel ninux_auth_buf], rax
+        ret
 sys_wire_put:                           ; (a text): sent on the wire -> how many letters went; -1: this machine has no wire (v3.1.94)
         sub rsp, 24
         mov [rsp], rdi
@@ -1516,4 +1605,5 @@ ninux_picture_kept: dq 0
 ninux_gpu_room: dq 0
 ninux_gpu_size: dq 0
 ninux_gpu_name: dq 0
+ninux_auth_buf: dq 0
 %endmacro

@@ -1,0 +1,969 @@
+; Vault.kasm - v3.2.67 (T130, T138): Auth at the level of the system - the secrets of every object, kept locked.
+;
+; The owner (14 October 2026): "a right click on a functional object, a menu Auth: login / password / API keys / a
+; serial key - entered ONCE and locked"; (1 December 2026) "verification sockets ... you shove them inside with a right
+; click, and the verification is automatic". So: what a program needs to say who it is (a login, a password, an API
+; key and its secret, a serial number) is typed once into the desk's form (Desk2: right button, "Auth ..."); it is
+; kept here, sealed by this machine's own key; the program asks for its own fields when it runs and never sees anyone
+; else's; the desk then calls the program's socket `verify`, if it has one.
+;
+; Why not inside the object's own bytes (T138): every object of the system is signed (the Sentinel's list); a
+; secret written into it would break its signature, and a copy of the object would carry the secret away. The vault
+; keeps them beside the object, by its name - to the program it is the same: its own Auth, asked by field.
+;
+; The vault is the object `vault` (type data: not shown on the desk): 'NXVAULT1', the length, a seal (32 bytes),
+; then the entries hidden. The key: SHA-256("NinuxOS vault 1" | the machine's secret key, the object netkey) - the
+; vault of one machine opens on no other. The stream: block n of 32 bytes = SHA-256(key | n). The seal: SHA-256(key |
+; the entries | key). The entries: "object\0field\0value\0" one after another.
+;
+; +0x118 number 0x22, rsi = six values: what, then by it -
+;   0  my own field: a = its name, b = memory, c = bytes        -> the value's length, -1: none (the caller: this_object)
+;   1  set a field: a = object, b = field, c = value, d = the administrator's password (an empty value: the field gone)
+;                                                               -> 1; -2 not a program of the system, -3 wrong password,
+;                                                                  -4 no room, -5 no machine key
+;   2  the fields an object has (names only): a = object, b = memory, c = bytes -> the length; -2 as above
+;   3  this machine's identity (its public key, 64 hex letters) into a (65 bytes) -> 64
+;   4  a signature checked: a = the message (text), b = the signature (128 hex), c = the public key (64 hex) -> 1 / 0
+;   5  every field of an object gone: a = object, d = the password -> 1; -2, -3 as above
+
+VAULT_ROOM  equ 16384                   ; the entries
+VAULT_MEM   equ 0x10000                 ; entries 0, a scratch 0x4800, the object 0x9800, a block 0xF000
+
+vault_service:
+        push rbx
+        push r12
+        push r13
+        push r14
+        push r15
+        mov rbx,rsi
+        mov rdi,rbx
+        mov esi,48
+        call memory_ok
+        test eax,eax
+        jz near vs_no
+        call vault_load
+        test eax,eax
+        jz near vs_nokey
+        mov rax,[rbx]
+        test rax,rax
+        jz near vs_get
+        cmp rax,1
+        jz near vs_set
+        cmp rax,2
+        jz near vs_fields
+        cmp rax,3
+        jz near vs_machine
+        cmp rax,4
+        jz near vs_verify
+        cmp rax,5
+        jz near vs_clear
+        jmp near vs_no
+
+vs_get:                                 ; the caller's own field
+        mov rdi,[rel this_object]
+        test rdi,rdi
+        jz near vs_no
+        lea rsi,[rel vt_name]
+        call api_ob_meta
+        test rax,rax
+        jz near vs_no
+        lea rdi,[rel vt_obj]
+        mov rsi,rax
+        mov ecx,63
+        call vt_copy_k                  ; (the object's own name: kernel memory or its copy - read as it is)
+        mov rdi,[rbx + 8]
+        lea rsi,[rel vt_field]
+        call vt_take                    ; the field's name, from the program
+        test eax,eax
+        jz near vs_no
+        call vault_find
+        test rax,rax
+        jz near vs_no
+        mov r12,rax                     ; the value
+        mov rdi,[rbx + 16]
+        mov rsi,[rbx + 24]
+        test rsi,rsi
+        jz near vs_no
+        call memory_ok
+        test eax,eax
+        jz near vs_no
+        mov rdi,[rbx + 16]
+        mov rcx,[rbx + 24]
+        dec rcx
+        xor edx,edx
+vs_get_c:
+        mov al,[r12 + rdx]
+        test al,al
+        jz vs_get_e
+        cmp rdx,rcx
+        jae vs_get_e
+        mov [rdi + rdx],al
+        inc rdx
+        jmp vs_get_c
+vs_get_e:
+        mov byte [rdi + rdx],0
+        mov rax,rdx
+        jmp near vs_out
+
+vs_set:
+        call vault_known
+        test eax,eax
+        jz near vs_notsys
+        mov rdi,[rbx + 8]
+        lea rsi,[rel vt_obj]
+        call vt_take
+        test eax,eax
+        jz near vs_no
+        mov rdi,[rbx + 16]
+        lea rsi,[rel vt_field]
+        call vt_take
+        test eax,eax
+        jz near vs_no
+        mov rdi,[rbx + 32]
+        call vault_password
+        test eax,eax
+        jz near vs_wrong
+        mov rdi,[rbx + 24]              ; the value (up to 1000 letters)
+        mov rsi,[rel vault_mem]
+        add rsi,0xF000
+        mov ecx,1000
+        call vt_take_n
+        test eax,eax
+        jz near vs_no
+        call vault_remove
+        mov rsi,[rel vault_mem]
+        cmp byte [rsi + 0xF000],0
+        jz vs_set_saved                 ; an empty value: the field is gone
+        call vault_append
+        test eax,eax
+        jz near vs_room
+vs_set_saved:
+        call vault_save
+        mov eax,1
+        jmp near vs_out
+
+vs_clear:
+        call vault_known
+        test eax,eax
+        jz near vs_notsys
+        mov rdi,[rbx + 8]
+        lea rsi,[rel vt_obj]
+        call vt_take
+        test eax,eax
+        jz near vs_no
+        mov rdi,[rbx + 32]
+        call vault_password
+        test eax,eax
+        jz near vs_wrong
+vs_clear_next:
+        mov byte [rel vt_field],0       ; any field of it
+        call vault_first_of
+        test rax,rax
+        jz vs_clear_done
+        call vault_cut                  ; rax = the entry
+        jmp vs_clear_next
+vs_clear_done:
+        call vault_save
+        mov eax,1
+        jmp near vs_out
+
+vs_fields:
+        call vault_known
+        test eax,eax
+        jz near vs_notsys
+        mov rdi,[rbx + 8]
+        lea rsi,[rel vt_obj]
+        call vt_take
+        test eax,eax
+        jz near vs_no
+        mov rdi,[rbx + 16]
+        mov rsi,[rbx + 24]
+        test rsi,rsi
+        jz near vs_no
+        call memory_ok
+        test eax,eax
+        jz near vs_no
+        mov r13,[rbx + 16]              ; where they go
+        mov r14,[rbx + 24]
+        dec r14
+        xor r15d,r15d                   ; how many letters written
+        mov r12,[rel vault_mem]         ; every entry
+        mov rcx,[rel vault_len]
+        add rcx,r12
+        mov [rel vt_end],rcx
+vs_f_entry:
+        cmp r12,[rel vt_end]
+        jae vs_f_done
+        mov rdi,r12
+        lea rsi,[rel vt_obj]
+        call vt_same
+        mov r8d,eax
+        mov rdi,r12
+        call vt_skip                    ; past the object's name: the field's
+        mov r12,rax
+        test r8d,r8d
+        jz vs_f_skip
+        test r15,r15
+        jz vs_f_put
+        cmp r15,r14
+        jae vs_f_skip
+        mov byte [r13 + r15],','
+        inc r15
+vs_f_put:
+        mov rsi,r12
+vs_f_c:
+        mov al,[rsi]
+        test al,al
+        jz vs_f_skip
+        cmp r15,r14
+        jae vs_f_skip
+        mov [r13 + r15],al
+        inc r15
+        inc rsi
+        jmp vs_f_c
+vs_f_skip:
+        mov rdi,r12
+        call vt_skip                    ; past the field: the value
+        mov rdi,rax
+        call vt_skip                    ; past the value: the next entry
+        mov r12,rax
+        jmp vs_f_entry
+vs_f_done:
+        mov byte [r13 + r15],0
+        mov rax,r15
+        jmp near vs_out
+
+vs_machine:
+        mov rdi,[rbx + 8]
+        mov esi,65
+        call memory_ok
+        test eax,eax
+        jz near vs_no
+        lea rdi,[rel vault_mpub]
+        mov rsi,[rbx + 8]
+        mov ecx,32
+        call vt_hex_out
+        mov eax,64
+        jmp near vs_out
+
+vs_verify:
+        mov rdi,[rbx + 16]              ; the signature: 128 hex letters -> 64 bytes
+        lea rsi,[rel vt_sig]
+        mov ecx,64
+        call vt_hex_in
+        test eax,eax
+        jz near vs_zero
+        mov rdi,[rbx + 24]              ; the public key: 64 hex letters -> 32 bytes
+        lea rsi,[rel vt_pub]
+        mov ecx,32
+        call vt_hex_in
+        test eax,eax
+        jz near vs_zero
+        mov rdi,[rbx + 8]               ; the message (up to 1000 letters)
+        mov rsi,[rel vault_mem]
+        add rsi,0xF000
+        mov ecx,1000
+        call vt_take_n
+        test eax,eax
+        jz near vs_zero
+        mov rsi,[rel vault_mem]
+        add rsi,0xF000
+        xor edx,edx
+vs_v_len:
+        cmp byte [rsi + rdx],0
+        jz vs_v_go
+        inc rdx
+        jmp vs_v_len
+vs_v_go:
+        lea rdi,[rel vt_sig]
+        lea rcx,[rel vt_pub]
+        call ed25519_verify
+        test eax,eax
+        jz near vs_zero
+        mov eax,1
+        jmp near vs_out
+vs_zero:
+        xor eax,eax
+        jmp near vs_out
+vs_notsys:
+        mov rax,-2
+        jmp near vs_out
+vs_wrong:
+        mov rax,-3
+        jmp near vs_out
+vs_room:
+        mov rax,-4
+        jmp near vs_out
+vs_nokey:
+        mov rax,-5
+        jmp near vs_out
+vs_no:
+        mov rax,-1
+vs_out:
+        pop r15
+        pop r14
+        pop r13
+        pop r12
+        pop rbx
+        retq
+
+; ---- the entries ---------------------------------------------------------------------------------------------
+vault_find:                             ; vt_obj, vt_field -> rax = its value, 0: none
+        call vault_first_of
+        test rax,rax
+        jz vf_none
+        mov rdi,rax
+        call vt_skip
+        mov rdi,rax
+        jmp near vt_skip                ; (past the field: the value)
+vf_none:
+        retq
+
+vault_first_of:                         ; -> rax = the first entry of vt_obj (with vt_field, unless vt_field is ""), 0: none
+        push r12
+        mov r12,[rel vault_mem]
+        mov rcx,[rel vault_len]
+        add rcx,r12
+        mov [rel vt_end],rcx
+vfo_next:
+        cmp r12,[rel vt_end]
+        jae vfo_none
+        mov rdi,r12
+        lea rsi,[rel vt_obj]
+        call vt_same
+        test eax,eax
+        jz vfo_skip
+        cmp byte [rel vt_field],0
+        jz vfo_found
+        mov rdi,r12
+        call vt_skip
+        mov rdi,rax
+        lea rsi,[rel vt_field]
+        call vt_same
+        test eax,eax
+        jnz vfo_found
+vfo_skip:
+        mov rdi,r12
+        call vt_skip
+        mov rdi,rax
+        call vt_skip
+        mov rdi,rax
+        call vt_skip
+        mov r12,rax
+        jmp vfo_next
+vfo_found:
+        mov rax,r12
+        pop r12
+        retq
+vfo_none:
+        xor eax,eax
+        pop r12
+        retq
+
+vault_remove:                           ; the entry of vt_obj / vt_field, if there is one, cut out
+        cmp byte [rel vt_field],0
+        jz vr_out
+        call vault_first_of
+        test rax,rax
+        jz vr_out
+        jmp near vault_cut
+vr_out:
+        retq
+
+vault_cut:                              ; rax = an entry: cut out, what follows moved up
+        push r12
+        mov r12,rax
+        mov rdi,rax
+        call vt_skip
+        mov rdi,rax
+        call vt_skip
+        mov rdi,rax
+        call vt_skip                    ; rax = the next entry
+        mov rsi,rax
+        mov rdi,r12
+        mov rcx,[rel vault_mem]
+        add rcx,[rel vault_len]
+        sub rcx,rsi                     ; what follows
+        mov rdx,rsi
+        sub rdx,r12                     ; how long the entry was
+        sub [rel vault_len],rdx
+        rep movsb
+        pop r12
+        retq
+
+vault_append:                           ; vt_obj, vt_field and the value at vault_mem + 0xF000 put at the end -> eax = 0: no room
+        mov rsi,[rel vault_mem]
+        add rsi,0xF000
+        lea rdi,[rel vt_obj]
+        call vt_len
+        mov rcx,rax
+        lea rdi,[rel vt_field]
+        call vt_len
+        add rcx,rax
+        mov rdi,[rel vault_mem]
+        add rdi,0xF000
+        call vt_len
+        add rcx,rax
+        add rcx,3
+        add rcx,[rel vault_len]
+        cmp rcx,VAULT_ROOM
+        ja va_full
+        mov rdi,[rel vault_mem]
+        add rdi,[rel vault_len]
+        lea rsi,[rel vt_obj]
+        call vt_put
+        lea rsi,[rel vt_field]
+        call vt_put
+        mov rsi,[rel vault_mem]
+        add rsi,0xF000
+        call vt_put
+        sub rdi,[rel vault_mem]
+        mov [rel vault_len],rdi
+        mov eax,1
+        retq
+va_full:
+        xor eax,eax
+        retq
+
+; ---- the vault opened and kept ---------------------------------------------------------------------------------
+vault_load:                             ; eax = 1: the vault is in memory (made empty if there is none); 0: no machine key
+        cmp byte [rel vault_on],0
+        jnz vl_yes
+        cmp qword [rel vault_mem],0
+        jnz vl_have
+        mov edi,VAULT_MEM
+        call api_memory
+        test rax,rax
+        jz vl_no
+        mov [rel vault_mem],rax
+vl_have:
+        lea rdi,[rel vt_netkey]         ; the machine's secret key -> the vault's key, and its public key
+        call ob_find
+        test rax,rax
+        jz vl_no
+        mov rsi,[rax + 0x10]
+        add rsi,rax
+        mov r8,[rel vault_mem]          ; "NinuxOS vault 1" | the secret
+        lea r9,[r8 + 0x4800]
+        lea rdi,[rel vt_salt]
+        mov ecx,16
+vl_s:
+        mov al,[rdi]
+        mov [r9],al
+        inc rdi
+        inc r9
+        dec ecx
+        jnz vl_s
+        push rsi
+        mov rdi,r9
+        mov ecx,32
+        rep movsb
+        mov rdi,r8
+        add rdi,0x4800
+        mov esi,48
+        lea rdx,[rel vault_key]
+        call sha256
+        pop rsi
+        lea rdi,[rel vault_mpub]
+        call ed25519_public
+        mov rdi,[rel vault_mem]         ; the scratch wiped (the secret was in it)
+        add rdi,0x4800
+        xor eax,eax
+        mov ecx,48
+        rep stosb
+        mov qword [rel vault_len],0
+        mov byte [rel vault_on],1
+        lea rdi,[rel vt_vault]          ; the object vault, if there is one
+        call ob_find
+        test rax,rax
+        jz vl_yes
+        mov rsi,[rax + 0x10]
+        add rsi,rax
+        mov rcx,[rax + 0x58]
+        cmp rcx,48
+        jc vl_bad
+        cmp dword [rsi],0x5856584E      ; "NXVA"
+        jnz vl_bad
+        cmp dword [rsi + 4],0x31544C55  ; "ULT1"
+        jnz vl_bad
+        mov rdx,[rsi + 8]
+        cmp rdx,VAULT_ROOM
+        ja vl_bad
+        lea rax,[rdx + 48]
+        cmp rax,rcx
+        ja vl_bad
+        push rsi
+        mov rdi,[rel vault_mem]
+        lea rsi,[rsi + 48]
+        mov rcx,rdx
+        rep movsb
+        pop rsi
+        mov [rel vault_len],rdx
+        push rsi
+        call vault_stream               ; the entries opened
+        call vault_seal                 ; and their seal reckoned
+        pop rsi
+        lea rdi,[rsi + 16]
+        lea rsi,[rel vt_seal]
+        mov ecx,32
+        repe cmpsb
+        jz vl_yes
+vl_bad:
+        mov qword [rel vault_len],0     ; not this machine's, or broken: nothing is given out of it
+        mov byte [rel vault_broken],1
+        lea rdi,[rel vt_t_broken]
+        call api_log
+vl_yes:
+        mov eax,1
+        retq
+vl_no:
+        xor eax,eax
+        retq
+
+vault_stream:                           ; the entries hidden / opened in place (the same work both ways)
+        push rbx
+        push r12
+        xor ebx,ebx                     ; the block
+vst_block:
+        mov rax,rbx
+        shl rax,5
+        cmp rax,[rel vault_len]
+        jae vst_done
+        mov r12,[rel vault_mem]         ; key | n -> 32 bytes at + 0xF800
+        lea rdi,[r12 + 0xF800]
+        lea rsi,[rel vault_key]
+        mov ecx,32
+        rep movsb
+        mov [rdi],rbx
+        lea rdi,[r12 + 0xF800]
+        mov esi,40
+        lea rdx,[r12 + 0xF840]
+        call sha256
+        mov rax,rbx
+        shl rax,5
+        xor ecx,ecx
+vst_byte:
+        lea rdx,[rax + rcx]
+        cmp rdx,[rel vault_len]
+        jae vst_next
+        mov r8b,[r12 + 0xF840 + rcx]
+        xor [r12 + rdx],r8b
+        inc ecx
+        cmp ecx,32
+        jc vst_byte
+vst_next:
+        inc rbx
+        jmp vst_block
+vst_done:
+        pop r12
+        pop rbx
+        retq
+
+vault_seal:                             ; vt_seal = SHA-256(key | the entries, open | key)
+        mov r8,[rel vault_mem]
+        lea rdi,[r8 + 0x4800]
+        lea rsi,[rel vault_key]
+        mov ecx,32
+        rep movsb
+        mov rsi,r8
+        mov rcx,[rel vault_len]
+        rep movsb
+        lea rsi,[rel vault_key]
+        mov ecx,32
+        rep movsb
+        lea rdi,[r8 + 0x4800]
+        mov rsi,[rel vault_len]
+        add rsi,64
+        lea rdx,[rel vt_seal]
+        call sha256
+        mov rdi,[rel vault_mem]         ; (the scratch wiped)
+        add rdi,0x4800
+        mov rcx,[rel vault_len]
+        add rcx,64
+        xor eax,eax
+        rep stosb
+        retq
+
+vault_save:                             ; the vault written as the object `vault`
+        push rbx
+        push r12
+        push r14
+        call vault_seal
+        mov rbx,[rel vault_mem]
+        add rbx,0x9800                  ; the object: a head, DATA, META, the end
+        mov r14,[rel vault_len]
+        add r14,48                      ; the DATA's length
+        mov rdi,rbx
+        xor eax,eax
+        mov ecx,0x68
+        rep stosb
+        mov dword [rbx],0x41534D4F
+        mov dword [rbx + 0x04],4
+        mov qword [rbx + 0x10],0x68
+        mov qword [rbx + 0x38],1
+        mov dword [rbx + 0x48],2
+        mov [rbx + 0x58],r14
+        mov dword [rbx + 0x68],0x5856584E
+        mov dword [rbx + 0x6C],0x31544C55
+        mov rax,[rel vault_len]
+        mov [rbx + 0x70],rax
+        lea rdi,[rbx + 0x78]
+        lea rsi,[rel vt_seal]
+        mov ecx,32
+        rep movsb
+        call vault_stream               ; hidden, copied, opened again
+        mov rsi,[rel vault_mem]
+        lea rdi,[rbx + 0x98]
+        mov rcx,[rel vault_len]
+        rep movsb
+        call vault_stream
+        lea r12,[r14 + 0x70]
+        and r12,-8                      ; META
+        mov [rbx + 0x18],r12
+        lea rdi,[rbx + 0x68]
+        add rdi,r14
+        lea rcx,[rbx + r12]
+        sub rcx,rdi
+        xor eax,eax
+        rep stosb
+        lea rdi,[rbx + r12]
+        lea rsi,[rel vt_meta]
+        mov ecx,vt_meta_end - vt_meta
+        rep movsb
+        mov rax,rdi
+        sub rax,rbx
+        add rax,0x17
+        and rax,-8
+        mov rcx,rax
+        mov [rbx + 0x08],rcx
+        lea rax,[rbx + rcx - 0x10]
+        mov [rax],rcx
+        mov dword [rax + 8],0x4F4D5341
+        mov rdi,[rel vault_mem]         ; (the name, too, in memory a program could hand over: api_ob_save
+        add rdi,0xFF00                  ;  asks memory_ok of it, and the kernel's own is below 2 MB)
+        lea rsi,[rel vt_vault]
+        call vt_put
+        mov rdi,[rel vault_mem]
+        add rdi,0xFF00
+        mov rsi,rbx
+        mov rdx,rcx
+        call api_ob_save
+        pop r14
+        pop r12
+        pop rbx
+        retq
+
+; ---- who asks, and the administrator's password ------------------------------------------------------------------
+vault_known:                            ; eax = 1: the code that runs is a program of the system (in the Sentinel's list)
+        mov rdi,[rel this_object]       ;   (as api_guard asks it)
+        test rdi,rdi
+        jz vk_kernel
+        pushfq
+        cli
+        mov rax,cr3
+        push rax
+        mov eax,0x18000
+        mov cr3,rax
+        push rdi
+        call ob_known
+        pop rdi
+        test eax,eax
+        jnz vk_asked
+        call guard_copy_of
+        test rax,rax
+        jz vk_asked
+        mov rdi,rax
+        call ob_known
+vk_asked:
+        pop rcx
+        mov cr3,rcx
+        popfq
+        retq
+vk_kernel:
+        mov eax,1
+        retq
+
+vault_password:                         ; rdi = the password a program hands over -> eax = 1: it is the administrator's
+        push rbx                        ;   (or there is none yet). Reckoned as admin_ask does; nothing of it is kept
+        mov rbx,rdi
+        call password_there
+        cmp dword [rax + 0x1c],0
+        jz vp_none
+        lea rdi,[rel d_521d0]
+        xor eax,eax
+        mov ecx,0x28
+        rep stosb
+        mov rdi,rbx
+        lea rsi,[rel d_521d0]
+        mov ecx,39
+        call vt_take_n
+        test eax,eax
+        jz vp_wrong
+        lea rsi,[rel d_521d0]
+        lea rdi,[rel d_521f8]
+        mov ecx,0x28
+        rep movsb
+        mov byte [rel d_510e5],0x1
+        lea rdi,[rel d_521d0]
+        call password_salt
+        call password_wipe
+        call password_there
+        lea rsi,[rel d_52298]
+        mov rdi,rax
+        mov ecx,0x1c
+        repe cmpsb
+        jz vp_right
+        mov byte [rel d_510e5],0x0      ; (the older form of the hash)
+        lea rdi,[rel d_521f8]
+        call password_salt
+        mov byte [rel d_510e5],0x1
+        call password_there
+        lea rsi,[rel d_52298]
+        mov rdi,rax
+        mov ecx,0x20
+        repe cmpsb
+        jz vp_right
+vp_wrong:
+        call password_wipe_all
+        lea rdi,[rel vt_t_wrong]
+        call api_log
+        xor eax,eax
+        pop rbx
+        retq
+vp_right:
+        call password_wipe_all
+vp_none:
+        mov eax,1
+        pop rbx
+        retq
+
+; ---- small helpers ----------------------------------------------------------------------------------------------
+vt_take:                                ; rdi = a program's text, rsi = 64 bytes of the kernel -> eax = 1 (copied, ended)
+        mov ecx,63
+vt_take_n:                              ; ecx = at most so many letters (the room holds one more)
+        push rbx
+        push r12
+        push r13
+        mov rbx,rdi
+        mov r12,rsi
+        mov r13d,ecx
+        xor ecx,ecx
+vtt_next:
+        cmp ecx,r13d
+        jae vtt_no
+        lea rax,[rbx + rcx]
+        test ecx,ecx
+        jz vtt_check
+        test eax,0xFFF
+        jnz vtt_read
+vtt_check:
+        push rcx
+        lea rdi,[rbx + rcx]
+        mov esi,1
+        call memory_ok
+        pop rcx
+        test eax,eax
+        jz vtt_no
+vtt_read:
+        mov al,[rbx + rcx]
+        mov [r12 + rcx],al
+        test al,al
+        jz vtt_yes
+        inc ecx
+        jmp vtt_next
+vtt_yes:
+        mov eax,1
+        jmp vtt_out
+vtt_no:
+        mov byte [r12],0
+        xor eax,eax
+vtt_out:
+        pop r13
+        pop r12
+        pop rbx
+        retq
+
+vt_copy_k:                              ; a text of the kernel: rsi -> rdi, at most ecx letters, ended
+        mov al,[rsi]
+        test al,al
+        jz vtc_end
+        test ecx,ecx
+        jz vtc_end
+        mov [rdi],al
+        inc rsi
+        inc rdi
+        dec ecx
+        jmp vt_copy_k
+vtc_end:
+        mov byte [rdi],0
+        retq
+
+vt_same:                                ; eax = 1 if the texts at rdi and rsi are the same
+        mov al,[rdi]
+        cmp al,[rsi]
+        jnz vts_no
+        test al,al
+        jz vts_yes
+        inc rdi
+        inc rsi
+        jmp vt_same
+vts_yes:
+        mov eax,1
+        retq
+vts_no:
+        xor eax,eax
+        retq
+
+vt_skip:                                ; rdi = a text -> rax = past its 0
+        mov rax,rdi
+vtk_next:
+        cmp byte [rax],0
+        jz vtk_end
+        inc rax
+        jmp vtk_next
+vtk_end:
+        inc rax
+        retq
+
+vt_len:                                 ; rdi = a text -> rax = its length (rcx, rsi kept)
+        xor eax,eax
+vtl_next:
+        cmp byte [rdi + rax],0
+        jz vtl_end
+        inc rax
+        jmp vtl_next
+vtl_end:
+        retq
+
+vt_put:                                 ; the text at rsi to rdi with its 0; rdi left after it
+        mov al,[rsi]
+        mov [rdi],al
+        inc rdi
+        inc rsi
+        test al,al
+        jnz vt_put
+        retq
+
+vt_hex_out:                             ; ecx bytes at rdi -> hex letters at rsi, ended
+        movzx eax,byte [rdi]
+        mov edx,eax
+        shr eax,4
+        and edx,15
+        lea r8,[rel gx_hexd]
+        mov al,[r8 + rax]
+        mov [rsi],al
+        mov al,[r8 + rdx]
+        mov [rsi + 1],al
+        add rsi,2
+        inc rdi
+        dec ecx
+        jnz vt_hex_out
+        mov byte [rsi],0
+        retq
+
+vt_hex_in:                              ; a program's text of hex at rdi -> ecx bytes at rsi; eax = 1: exactly so many
+        push rbx
+        push r12
+        push r13
+        mov rbx,rsi
+        mov r13d,ecx
+        mov rsi,[rel vault_mem]
+        add rsi,0xF000
+        mov ecx,200
+        call vt_take_n
+        test eax,eax
+        jz vhi_no
+        mov r12,[rel vault_mem]
+        add r12,0xF000
+        xor ecx,ecx                     ; bytes made
+vhi_byte:
+        cmp ecx,r13d
+        jae vhi_end
+        movzx eax,byte [r12]
+        call vt_nibble
+        jc vhi_no
+        mov edx,eax
+        shl edx,4
+        movzx eax,byte [r12 + 1]
+        call vt_nibble
+        jc vhi_no
+        or eax,edx
+        mov [rbx + rcx],al
+        add r12,2
+        inc ecx
+        jmp vhi_byte
+vhi_end:
+        cmp byte [r12],0                ; nothing after them
+        jnz vhi_no
+        mov eax,1
+        jmp vhi_out
+vhi_no:
+        xor eax,eax
+vhi_out:
+        pop r13
+        pop r12
+        pop rbx
+        retq
+
+vt_nibble:                              ; al = a hex letter -> eax = 0 .. 15; carry: not one
+        cmp eax,'0'
+        jc vtn_no
+        cmp eax,'9' + 1
+        jc vtn_digit
+        or eax,0x20
+        cmp eax,'a'
+        jc vtn_no
+        cmp eax,'f' + 1
+        jnc vtn_no
+        sub eax,'a' - 10
+        clc
+        retq
+vtn_digit:
+        sub eax,'0'
+        clc
+        retq
+vtn_no:
+        stc
+        retq
+
+vt_name:
+        db 'name', 0
+vt_netkey:
+        db 'netkey', 0
+vt_vault:
+        db 'vault', 0
+vt_salt:
+        db 'NinuxOS vault 1', 0
+vt_t_broken:
+        db '[vault] the vault is not this machine', 39, 's, or broken: nothing is given out of it', 0
+vt_t_wrong:
+        db '[vault] a wrong administrator password', 0
+vt_meta:
+        db 'type:data', 0, 'kind:vault', 0, 'data:the Auth of the objects, sealed by the machine', 39, 's key (T130)', 0, 0
+vt_meta_end:
+vt_obj:
+        times 64 db 0
+vt_field:
+        times 64 db 0
+vt_sig:
+        times 64 db 0
+vt_pub:
+        times 32 db 0
+vt_seal:
+        times 32 db 0
+vault_key:
+        times 32 db 0
+vault_mpub:
+        times 32 db 0
+        align 8, db 0
+vault_mem:
+        dq 0
+vault_len:
+        dq 0
+vt_end:
+        dq 0
+vault_on:
+        db 0
+vault_broken:
+        db 0
+        align 8, db 0

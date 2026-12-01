@@ -112,6 +112,8 @@ SYSTEM = {
     'image_part': ('iisi', 'i'), 'look_tell': ('l', 'i'),      # v3.1.89: a picture inside an object's DATA (an element of the theme), mixed in
     'relay_put': ('ss', 'i'), 'relay_has': ('s', 'i'), 'relay_take': ('s', 's'),       # v3.1.76 (T119): a text handed to another running program
     'wire_put': ('s', 'i'), 'wire_has': ('', 'i'), 'wire_take': ('', 's'),     # v3.1.94: the wire to the relay program of another machine (pyton/reach.py)
+    'auth_get': ('s', 's'), 'auth_fields': ('s', 's'), 'auth_machine': ('', 's'), 'auth_set': ('ssss', 'i'),      # v3.2.67 (T130): Auth kept by the system
+    'auth_clear': ('ss', 'i'), 'auth_verify': ('sss', 'i'),
     'gpu_state': ('', 'i'), 'gpu_send': ('lii', 'i'), 'gpu_frame': ('i', 'i'), 'gpu_name': ('', 's'), 'gpu_started': ('', 'i'),     # v3.2.65: the GPU of the guest (pyton/gpu.py)
     'source_read': ('ii', 'i'),         # v3.1.96: sectors of the locked source container of the stick, into my memory (peek reads them)
     'task_name': ('i', 's'), 'task_focus': ('i', 'n'), 'tasks_changes': ('', 'i'), 'task_focused': ('', 'i'),

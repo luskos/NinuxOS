@@ -1,0 +1,68 @@
+# Unlock.asmo - a program with a serial number: how Auth unlocks a demo (v3.2.67; T130, T138).
+#
+# The owner (1 December 2026): "when someone makes software or a game and you fill the serial number socket ... the
+# verification is automatic ... demos or subscription-based software can unlock that way."
+# Unlock is a demo until it has a serial for THIS machine. Its META asks the system for one field (auth: serial): a
+# right click on its icon, "Auth ...", Enter on serial, type it (or Tab: take it from a text object), the
+# administrator's password - the desk then calls its socket `verify`, and it says verified or not. From then on it
+# opens as the full version by itself, never asking again.
+# The serial is the maker's Ed25519 signature of "unlock:" and the machine's identity (what the form shows as "this
+# machine"); the program carries only the maker's public key (MAKER). Made on the PC: python tools/serial.py MACHINE
+# (the demo maker's key is written in that file - a real maker keeps his own). A serial of another machine is refused.
+
+META = {"type": "icon", "label": "Unlock", "kind": "app", "auth": "serial",
+        "about": "A demo that a serial number for this machine unlocks (Auth, T130)"}
+
+MAKER = "410017eb30efefde53895cd569969f6c5d0d130807fc3b68d7fa64ad9dc2396f"
+
+
+def draw(x, y):
+    fill_round(x + 24, y + 8, 48, 48, 0x20304A, 10)
+    fill_round(x + 38, y + 14, 20, 20, 0xE0B040, 10)
+    fill_round(x + 42, y + 18, 12, 12, 0x20304A, 6)
+    fill_round(x + 32, y + 28, 32, 22, 0xE0B040, 4)
+    text(x + 22, y + 58, "Unlock", 0xFFFFFF)
+
+
+def verify(a, b):
+    # 1: the serial kept for me (Auth) is the maker's signature for this machine; 0: not
+    s = auth_get("serial")
+    if len(s) == 0:
+        return 0
+    return auth_verify("unlock:" + auth_machine(), s.strip().lower(), MAKER)
+
+
+def open(sw, sh):
+    w = 680
+    h = 300
+    x = (sw - w) // 2
+    y = (sh - h) // 2
+    window(x, y, w, h, "Unlock")
+    fill(x + 12, y + 40, w - 24, h - 52, 0x141826)
+    full = verify(0, 0)
+    if full == 1:
+        text_big(x + 30, y + 56, "The full version", 0x60E080, 2)
+        text(x + 30, y + 100, "The serial kept in Auth is signed for this machine: nothing is asked.", 0xFFFFFF)
+        i = 0
+        while i < 12:                                   # what the full version has that the demo has not
+            fill_round(x + 40 + i * 44, y + 140 + (i % 3) * 18, 30, 30, 0x3060C0 + i * 0x081008, 8)
+            i = i + 1
+    else:
+        text_big(x + 30, y + 56, "Demo", 0xFFB020, 2)
+        s = auth_get("serial")
+        if len(s) > 0:
+            text(x + 30, y + 100, "The serial in Auth is not valid for this machine.", 0xFF6060)
+        else:
+            text(x + 30, y + 100, "No serial yet.", 0xFFFFFF)
+        text(x + 30, y + 124, "Right click on Unlock's icon - Auth ... - serial: the maker's serial for", 0xC0C0D0)
+        text(x + 30, y + 142, "this machine. It is checked at once, and then every time by itself.", 0xC0C0D0)
+        me = auth_machine()
+        text(x + 30, y + 176, "This machine (give it to the maker):", 0xC0C0D0)
+        text(x + 30, y + 196, me[:32], 0xFFFFFF)
+        text(x + 30, y + 214, me[32:], 0xFFFFFF)
+        fill_round(x + 40, y + 240, 30, 30, 0x3060C0, 8)
+    text(x + 30, y + h - 24, "ESC closes", 0x9AA0B6)
+    while 1:
+        if poll() == 1:
+            if key() == 27:
+                return 1

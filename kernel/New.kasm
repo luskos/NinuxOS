@@ -827,6 +827,8 @@ split_service:                          ; stands for the end of the programs fun
         je near source_service
         cmp rdi,0x21                    ; v3.2.65: the GPU of the guest on its own core (kernel/GuestCore.kasm)
         je near gpu_service
+        cmp rdi,0x22                    ; v3.2.67 (T130): Auth - the secrets of the objects (kernel/Vault.kasm)
+        je near vault_service
         cmp rdi,0x15                    ; v3.1.02: how big the program's window is now
         je near window_service
         cmp rdi,0x16
@@ -6437,3 +6439,4 @@ fm_other:
         db 0
 [bits 64]
 %include "Guest.kasm"                   ; v3.2.49: the GPU path, step 2 - VT-x and the first guest
+%include "Vault.kasm"                    ; v3.2.67 (T130, T138): Auth at the level of the system

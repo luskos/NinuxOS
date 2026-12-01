@@ -1890,7 +1890,12 @@ gl_save_in:
         lea rax,[rbx + rcx - 0x10]
         mov [rax],rcx
         mov dword [rax + 8],0x4F4D5341
-        lea rdi,[rel gl_log_name]
+        push rcx                        ; v3.2.67: the name where api_ob_save takes it (memory_ok: not the kernel's
+        lea rdi,[rbx + GL_LOG_ROOM + 0x1000 - 32]       ;   own, below 2 MB - so guest_log was never kept before)
+        lea rsi,[rel gl_log_name]
+        call vt_put
+        pop rcx
+        lea rdi,[rbx + GL_LOG_ROOM + 0x1000 - 32]
         mov rsi,rbx
         mov rdx,rcx
         call api_ob_save

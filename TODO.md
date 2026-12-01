@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.2.66 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.2.67 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -231,7 +231,7 @@ Npad's reader - T102 MarsCraft - T103 printer - T111 NVision - T112 Fast - T115 
   shell; programs started by name; PyTon's `from X import` (only the libraries of pyton/ - a Python package is not
   PyTon: T54-like porting); the start already runs the desk by itself (T15) - deskoff would be the same seat for a
   console program with an autostart list; T125 for the telephone.]
-- [ ] **T138. Auth in the ASMO object itself (with T130).** The owner (14 Oct): "a new version of ASMO objects that
+- [x] **T138. [v3.2.67: done as the vault beside the object - see the v3.2.67 entry for why not inside its bytes] Auth in the ASMO object itself (with T130).** The owner (14 Oct): "a new version of ASMO objects that
   holds Auth: an application that needs, say, an API authentication with a name and a password - it is entered once,
   and it authenticates itself wherever it must, with what it must, because Auth are special extra data that are
   asked for, written once, you have them always, asked automatically; and a field for a serial key you fill in, and
@@ -791,7 +791,7 @@ the formats and the rest we shall think of later." So these three stand before t
   times in v3.2.04 - v3.2.06 (Source pushed off the desk, the drawer system full). To decide: how a program in the
   database is started and found by its name (the kernel finds objects in the cabinet), how the Sentinel judges what
   lies there, how its sums are kept (base_check does it for the tables already), what the desk shows of it.]
-- [ ] **T130. Auth at the level of the system (the owner, 14 October 2026; to talk through).** "A right click on a
+- [x] **T130. [v3.2.67: done - the vault, Desk2's "Auth ...", verify sockets; to come: a PIN / biometrics instead of the administrator's password, subscriptions' end dates] Auth at the level of the system (the owner, 14 October 2026; to talk through).** "A right click on a
   functional object, a menu Auth: login / password / API keys / a serial key - entered ONCE and locked, never again; the
   desk version authenticates with a password, a phone with biometrics, a PIN, a face ... at the level of the system:
   one password or your own biometrics; the program has its Auth loaded and locked, in case someone asks it of the
@@ -1209,6 +1209,26 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.2.67** **T130 + T138: Auth at the level of the system, and the verification sockets (1 December 2026; the owner:
+"t130 and t138 then t140 and t137 work on all of them").** *The vault* (kernel/Vault.kasm, +0x118 number 0x22): the Auth of
+every object - its login, password, API key, secret, serial ... - kept by the kernel in the object `vault` (type data,
+not on the desk), hidden by a stream of SHA-256 and sealed (SHA-256 of key | entries | key) with a key made from this
+machine's own secret key (`netkey`): the vault of one machine opens on no other. A program reads only its OWN fields
+(`auth_get(field)`: the kernel knows who asks - this_object, the object whose code runs); changing them is for programs
+of the system only (the Sentinel's list) and asks the administrator's password, checked by the kernel as admin_ask does
+(none set yet: none asked). Why not inside the object's bytes (T138): every object is signed, a secret written into it
+would break its signature and a copy of it would carry the secret away - beside it, by its name, it is the object's
+own all the same. *The verification sockets*: an object names the fields it wants in its META (`auth: serial` or
+`auth: api_key, secret`); Desk2's right button has "Auth ..." - the fields, set or not, Enter types one (password and
+secret shown as stars), Tab takes it from a text object (a licence file), Del empties it, then the administrator's
+password; at once the desk calls the object's socket `verify`, and shows what it says (verified / NOT valid); the
+machine's identity is shown for the maker. Also `auth_machine()` (the machine's public key, 64 hex) and
+`auth_verify(message, signature, public key)` (Ed25519, the kernel's own). *Unlock* (apps/Unlock.asmo, arcades): a demo
+until a serial signed for THIS machine is in its Auth - tools/serial.py MACHINE makes one with the demo maker's key.
+Seen in QEMU: the demo; the serial typed into Auth -> "verified"; a wrong administrator password refused; a serial made
+for another machine "NOT valid"; the full version - and again after a restart of the same disk (the vault read back and
+its seal checked). Found on the way: api_ob_save refuses a name lying in the kernel's own memory (below 2 MB), so the
+object guest_log was never really kept - mended (the name copied into the object's room).
 - [ ] **v3.2.66** **Models kept on the card, and MarsCraft begun on them (1 December 2026; the owner: "tested it works ...
 gpu3d works ... what next?" - "ok go").** nxgpu keeps models from one request to the next: MODEL id (up to 64, each a
 vertex buffer on the card), DRAW id, FREE id; a free eye, VIEW x y z yaw pitch (a first-person camera); FOG colour near
@@ -3856,7 +3876,7 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.66):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.67):
       106. *apitest (v3.2.35)*: open Apitest from the desk (or type `apitest` in the shell). Each line says a function, what it
 gave and ok / FAIL; the last line counts them. Photograph the window, or send the serial log's `apitest:` lines (QEMU).
 Every FAIL is a place of docs/API.md that does not do what it says.

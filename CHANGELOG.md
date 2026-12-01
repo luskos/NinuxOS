@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.2.67** (1 December 2026)
+  - T130 / T138: Auth kept by the system, sealed by the machine's key; right button "Auth ..." on an object, its verification socket called at once; Unlock, a demo a serial for this machine unlocks. guest_log is really kept now.
 - **v3.2.66** (1 December 2026)
   - Models kept on the GPU (g3_model / g3_show), a first-person eye and fog; MarsCraft begun: a block world of Mars drawn by the GPU, walk, dig and build.
 - **v3.2.65** (1 December 2026)

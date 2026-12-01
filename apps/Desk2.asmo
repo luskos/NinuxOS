@@ -603,6 +603,153 @@ def _card(n):
     return 1
 
 
+# v3.2.67 (T130, T138): the Auth of an object. The owner: "a right click on a functional object, a menu Auth: login /
+# password / API keys / a serial key - entered ONCE and locked"; "verification sockets ... you shove them inside with a
+# right click, and the verification is automatic". The fields are the ones its META names (auth: serial, api_key ...),
+# else the usual five. What is typed goes to the kernel's vault (kernel/Vault.kasm), sealed by this machine's key, and
+# only the object itself can read it back (auth_get); the administrator's password is asked to change it. Then the
+# object's socket `verify` is called, if it has one, and what it says is shown.
+def _auth_form(n):
+    i = ITEMS[n]
+    name = ob_meta(i, "name")
+    lab = ob_meta(i, "label")
+    if len(lab) == 0:
+        lab = name
+    want = ob_meta(i, "auth")
+    fields = []
+    if len(want) > 0:
+        for f in want.split(","):
+            f = f.strip()
+            if len(f) > 0:
+                fields.append(f)
+    if len(fields) == 0:
+        fields = ["login", "password", "api_key", "secret", "serial"]
+    me = auth_machine()
+    sel = 0
+    mode = 0            # 0 choose a field, 1 its value is typed, 2 the administrator's password, 3 from an object
+    value = ""
+    pw = ""
+    said = "Up/down a field, Enter type it, Tab from an object, Del empty, ESC done"
+    saidc = _c("text_dim")
+    w = 640
+    h = 120 + len(fields) * 22 + 60
+    _over_open((sw - w) // 2, (sh - h) // 2, w, h, 2)
+    while 1:
+        have = auth_fields(name).split(",")
+        x = over_x + 14
+        y = over_y + 10
+        fill(over_x + 6, over_y + 6, w - 12, h - 12, _c("panel"))
+        text(x, y, "Auth of " + lab + " (" + name + ")", 0xFFFFFF)
+        text(x, y + 20, "kept by the system, sealed by this machine's key; only " + name + " reads it", _c("text_dim"))
+        j = 0
+        while j < len(fields):
+            f = fields[j]
+            st = "-"
+            if f in have:
+                st = "set"
+            c = _c("text")
+            if j == sel:
+                fill_round(x - 6, y + 46 + j * 22, w - 16, 20, _c("accent"), 6)
+                c = 0xFFFFFF
+            text(x, y + 48 + j * 22, f, c)
+            text(x + 200, y + 48 + j * 22, st, c)
+            if j == sel and mode == 1:
+                shown = value
+                if f == "password" or f == "secret":
+                    shown = "*" * len(value)
+                if len(shown) > 36:
+                    shown = "..." + shown[len(shown) - 33:]
+                text(x + 250, y + 48 + j * 22, shown + "_", 0xFFFFFF)
+            if j == sel and mode == 3:
+                text(x + 250, y + 48 + j * 22, "object: " + value + "_", 0xFFFFFF)
+            j = j + 1
+        yy = y + 56 + len(fields) * 22
+        if mode == 2:
+            text(x, yy, "Administrator's password: " + "*" * len(pw) + "_", 0xFFFFFF)
+        text(x, yy + 22, said, saidc)
+        text(x, yy + 44, "this machine: " + me[:32], _c("text_dim"))
+        text(x + 112, yy + 62, me[32:], _c("text_dim"))
+        e = poll()
+        while e != 1:
+            e = poll()
+        k = key()
+        if mode == 0:
+            if k == 27:
+                break
+            elif k == 0x80 and sel > 0:
+                sel = sel - 1
+            elif k == 0x81 and sel < len(fields) - 1:
+                sel = sel + 1
+            elif k == 10 or k == 13:
+                mode = 1
+                value = ""
+            elif k == 9:
+                mode = 3
+                value = ""
+            elif k == 0x86:
+                mode = 2
+                value = ""
+                pw = ""
+                said = "Empty " + fields[sel] + ": the administrator's password, Enter (ESC: no)."
+        elif mode == 1 or mode == 3:
+            if k == 27:
+                mode = 0
+            elif k == 10 or k == 13:
+                if mode == 3:
+                    got = load_text(value)
+                    if len(got) == 0:
+                        said = "There is no text object '" + value + "'."
+                        saidc = _c("warn")
+                        mode = 0
+                        continue
+                    value = got.strip()
+                mode = 2
+                pw = ""
+                said = "The administrator's password, Enter (ESC: no)."
+                saidc = _c("text_dim")
+            elif k == 8:
+                if len(value) > 0:
+                    value = value[:len(value) - 1]
+            elif k >= 32 and k < 127 and len(value) < 900:
+                value = value + chr(k)
+        else:
+            if k == 27:
+                mode = 0
+                pw = ""
+                said = "Not changed."
+            elif k == 10 or k == 13:
+                said = "Checking ..."
+                r = auth_set(name, fields[sel], value, pw)
+                pw = ""
+                mode = 0
+                if r == 1:
+                    said = fields[sel] + " kept."
+                    saidc = _c("on")
+                    v = ob_call(name, "verify", 0, 0)           # the automatic verification, if it has one
+                    if v == 1:
+                        said = fields[sel] + " kept - " + name + " says: verified."
+                    elif v == 0:
+                        said = fields[sel] + " kept - " + name + " says: NOT valid."
+                        saidc = _c("warn")
+                elif r == -3:
+                    said = "That is not the administrator's password: nothing changed."
+                    saidc = _c("warn")
+                elif r == -2:
+                    said = "Only a program of the system may change Auth."
+                    saidc = _c("warn")
+                else:
+                    said = "Not kept (" + str(r) + ")."
+                    saidc = _c("warn")
+                value = ""
+            elif k == 8:
+                if len(pw) > 0:
+                    pw = pw[:len(pw) - 1]
+            elif k >= 32 and k < 127 and len(pw) < 39:
+                pw = pw + chr(k)
+    _over_close()
+    return 0
+
+
 def _bag(n):
     # what is inside the bag n, in a panel over the desk; 0: it is empty or a vault (its own program opens)
     name = ob_meta(ITEMS[n], "name")
@@ -942,6 +1089,8 @@ def _do(act):
             _say("data dump: " + str(got) + " bytes are now the object '" + out + "'.")
     elif act == "about":
         _card(n)
+    elif act == "auth" and n >= 0:              # v3.2.67 (T130): its Auth - typed once, kept by the system
+        _auth_form(n)
     elif act == "system":
         # the menu of the system itself: NET shows the page "context" and does what is chosen there
         cursor_hide()
@@ -1126,8 +1275,8 @@ def _right(mx, my):
     menu_y = my
     n = _at(mx, my)
     if n >= 0 and KIND[n] != 4:
-        _menu(mx, my, ["Open", "Data dump", "About it", "The system's menu ..."],
-              ["open", "dump", "about", "system"], n)
+        _menu(mx, my, ["Open", "Data dump", "About it", "Auth ...", "The system's menu ..."],
+              ["open", "dump", "about", "auth", "system"], n)
     elif drawer >= 0:
         _menu(mx, my, ["Back to the cabinet", "Settings", "Files", "The shell"],
               ["root", "settings", "files", "shell"], -1)
