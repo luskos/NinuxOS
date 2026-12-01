@@ -7,6 +7,12 @@ Settings - so the owner always knows which build is on the phone. How to get it 
 
 Newest first.
 
+- **M0.6.02** (1 December 2026)
+  - The owner's photograph of the senses: touch cy8ctma300 (protocol B), tilt bma150, battery max17040 100% - all
+    found right; the sound: the speaker speaker_stereo_rx (id 6) found, routed (0), but AUDIO_START refuses with -5
+    (EIO) at every rate. The answer to switching the speaker on is now written too ("on N"), and the senses page shows
+    **the kernel's own words about the sound** (its log, the last lines about audio / adsp / audpp / snddev / pcm /
+    codec / acdb / afe) - the driver says there why it refuses. docs/XPERIA_PLAY.md: the phone's ten input devices.
 - **M0.6.01** (1 December 2026)
   - The owner: "The speaker: it would not start". The PCM out opens but refuses AUDIO_START. Now a ladder: the
     device's own settings, then 44100, 22050, 48000, 8000 Hz - each opened, set, routed to the speaker, started; the

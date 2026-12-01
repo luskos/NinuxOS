@@ -20,6 +20,24 @@ beside this repo in `Ninux/phone/R800i/` (same place as `zadig-2.9.exe`), and go
 | Serial (fastboot) | **CB5A1DHEGD** |
 | Bootloader | unlock-allowed, and **UNLOCKED** on 15 Oct 2026 |
 
+## What the phone itself says it has (seen on it, 1 December 2026 - M0.6.01's senses page)
+
+| event | role | name |
+|---|---|---|
+| 0 | keys | msm_pmic_pwr_key (Power) |
+| 1 | pad | keypad-game-zeus (the slide-out game keys) |
+| 2 | pad | synaptics_touchpad (the two round touchpads) |
+| 3 | touch | **cy8ctma300_touch** (Cypress; multi-touch protocol B) |
+| 4 | pad | keypad-zeus (Back, Home, Menu, Search, volume) |
+| 5 | tilt | **bma150** (1 g = about 117; X runs along the long side) |
+| 6 | keys | gp2ap002a00f (the proximity / light sensor) |
+| 7, 8 | keys | simple_remote, simple_remote_appkey (the headset's buttons) |
+| 9 | sensor | compass |
+
+Ten input devices - more than the image's event0..7, which is why the tilt was never heard before M0.3.02.
+Battery: **max17040** (/sys/class/power_supply/max17040/capacity). Sound: /dev/msm_audio_dev_ctrl lists
+**speaker_stereo_rx (id 6)**; routing the PCM session to it answers 0; **AUDIO_START answers -5 (EIO) at every rate**.
+
 ## Bootloader unlock (done - permanent)
 
 The owner chose to unlock and boot our own kernel (not to root Android). It is done and cannot be undone.

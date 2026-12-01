@@ -128,6 +128,8 @@ STOTAL = 1
 TUNE = -1
 PCMCFG = bytes(32)
 SINE = bytes(256)
+ENRC = 0
+KLOG = 0
 SR = 22050
 SCH = 2
 SNDTX = bytes(256)
@@ -1422,6 +1424,61 @@ def benchrun():
     return 1
 
 
+def klog(y):
+    # the kernel's log (syslog: read all), the last lines about the sound - what the driver says when it refuses
+    global KLOG, TXT
+    if KLOG == 0:
+        KLOG = sys6(192, 0, 131072, 3, 34, -1, 0)
+    n = sys(103, 3, KLOG, 131000)
+    if n <= 0:
+        tclear()
+        tput("The kernel's log: not readable (")
+        tnum(n, 0)
+        tput(")")
+        tdraw(2, 20, y, 0, 0xFF9F0A, 256, 0)
+        return y + 24
+    poke8(KLOG + n, 0)
+    found = 0
+    i = n - 1
+    while i > 0 and found < 9:
+        if peek8(KLOG + i) == 10:
+            poke8(KLOG + i, 0)
+            ln = KLOG + i + 1
+            if snd(ln) == 1:
+                poke(KPTR + found * 4, ln)
+                found = found + 1
+        i = i - 1
+    tclear()
+    tput("The kernel's words about the sound (newest first):")
+    tdraw(2, 20, y, 0, 0xFFFFFF, 256, 0)
+    y = y + 24
+    k = 0
+    while k < found:
+        ln = peek(KPTR + k * 4)
+        j = 0
+        while peek8(ln + j) != 0 and peek8(ln + j) != 93 and j < 24:
+            j = j + 1
+        if peek8(ln + j) == 93:
+            ln = ln + j + 1
+        TXT = ln
+        tdraw(2, 20, y, 0, 0xFF9F0A, 256, 0)
+        TXT = TB
+        y = y + 22
+        k = k + 1
+    return y
+
+
+KPTR = bytes(64)
+
+
+def snd(p):
+    if has(p, "audio") == 1 or has(p, "adsp") == 1 or has(p, "audpp") == 1 or has(p, "snddev") == 1:
+        return 1
+    if has(p, "pcm") == 1 or has(p, "codec") == 1 or has(p, "acdb") == 1 or has(p, "afe") == 1:
+        return 1
+    return 0
+
+
 def dline(y, f, col):
     tdraw(f, 20, y, 0, col, 256, 0)
     return y + 26
@@ -1436,7 +1493,7 @@ def diag():
     tput("< Settings")
     tdraw(0, 20, 50, 0, 0x0A84FF, 256, 0)
     tclear()
-    tput("The phone's senses - M0.6.01")
+    tput("The phone's senses - M0.6.02")
     y = dline(100, 1, 0xFFFFFF)
     tclear()
     tput("Touch raw ")
@@ -1505,6 +1562,7 @@ def diag():
         if n > 7:
             n = 7
         y = y + n * 22 + 4
+        y = klog(y + 4) + 6
     tclear()
     tput("Input devices (event, role, events, name):")
     y = dline(y + 12, 1, 0xFFFFFF)
@@ -3616,7 +3674,8 @@ def speaker():
         return -1
     pcopy(SNDDEV, DEVL + pick * st + 8)
     poke(NUMB, peek(DEVL + pick * st))
-    sys(54, CTLFD, 1074028822, NUMB)                         # AUDIO_ENABLE_SND_DEVICE
+    global ENRC
+    ENRC = sys(54, CTLFD, 1074028822, NUMB)                  # AUDIO_ENABLE_SND_DEVICE
     return peek(DEVL + pick * st)
 
 
@@ -3650,7 +3709,8 @@ def soundopen():
     if dev >= 0:
         sput(" (id ")
         snum(dev)
-        sput(")")
+        sput(") on ")
+        snum(ENRC)
     k = 0
     while k < 5:
         rate = peek(RATES + k * 4)
