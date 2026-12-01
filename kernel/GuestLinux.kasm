@@ -1914,6 +1914,7 @@ gl_rep_where:
         call print_hex
         lea rdi,[rel vmx_t_nl]
         call api_print
+        call gl_tasks                   ; v3.2.57: the guest's tasks and what their stacks hold
         pop r12
         pop rbx
         retq
@@ -2001,5 +2002,181 @@ gl_mp_table:
         dd 0, 0
         db 1, 0, 'PCI   '               ; a bus: 0, PCI
 gl_mp_end:
+
+; ---- v3.2.57: the guest's own tasks, read out of its memory - who waits, and on what ---------------------------
+; The numbers below are of the guest's kernel as it is built (assets/guest/bzImage; tools/guest/System.map):
+; init_task, and in a task_struct the list of tasks, its state, its name, its saved stack pointer. For each task:
+; its name, its state (0 running, 1 sleeping, 2 not to be woken by signals), and the kernel's code addresses on its
+; stack - which the owner photographs and Claude looks up in System.map.
+GL_INIT_TASK  equ 0xffffffff8181d5c0
+GL_T_TASKS    equ 640
+GL_T_STATE    equ 24
+GL_T_COMM     equ 1240
+GL_T_SP       equ 1944
+GL_TEXT_LO    equ 0xffffffff81000000
+GL_TEXT_HI    equ 0xffffffff81600000
+
+gl_gva:                                 ; rdi = a virtual address of the guest -> rax = where it lies here, 0: nowhere
+        push rbx
+        push rcx
+        push rdx
+        mov edx,0x6802                  ; the guest's CR3
+        call vmx_r
+        mov rbx,0x000FFFFFFFFFF000
+        and rax,rbx
+        mov ecx,39                      ; four levels: 39, 30, 21, 12
+gl_gva_level:
+        cmp rax,GL_RAM
+        jae gl_gva_none
+        add rax,[rel gl_ram]
+        mov rdx,rdi
+        shr rdx,cl
+        and edx,511
+        mov rax,[rax + rdx * 8]
+        test al,1
+        jz gl_gva_none
+        cmp ecx,12
+        jz gl_gva_page
+        test al,0x80                    ; a large page (1 GB at 30, 2 MB at 21)
+        jz gl_gva_down
+        mov rdx,1
+        shl rdx,cl
+        dec rdx                         ; the offset's mask
+        and rax,rbx
+        not rdx
+        and rax,rdx
+        not rdx
+        and rdx,rdi
+        or rax,rdx
+        jmp gl_gva_phys
+gl_gva_down:
+        and rax,rbx
+        sub ecx,9
+        jmp gl_gva_level
+gl_gva_page:
+        and rax,rbx
+        mov rdx,rdi
+        and edx,0xFFF
+        or rax,rdx
+gl_gva_phys:
+        cmp rax,GL_RAM
+        jae gl_gva_none
+        add rax,[rel gl_ram]
+        pop rdx
+        pop rcx
+        pop rbx
+        retq
+gl_gva_none:
+        xor eax,eax
+        pop rdx
+        pop rcx
+        pop rbx
+        retq
+
+gl_tasks:
+        push rbx
+        push r12
+        push r13
+        push r14
+        push r15
+        lea rdi,[rel gl_r_tasks]
+        call api_print
+        mov r12,GL_INIT_TASK            ; the task being said
+        xor r15d,r15d                   ; how many
+gl_task_next:
+        mov rdi,r12
+        call gl_gva
+        test rax,rax
+        jz near gl_tasks_end
+        mov r13,rax                     ; the task_struct, here
+        lea rdi,[rel gl_r_task]
+        call api_print
+        xor ebx,ebx                     ; its name
+gl_task_name:
+        movzx edi,byte [r13 + GL_T_COMM + rbx]
+        test edi,edi
+        jz gl_task_named
+        push rbx
+        call api_put_letter
+        pop rbx
+        inc ebx
+        cmp ebx,16
+        jc gl_task_name
+gl_task_named:
+        lea rdi,[rel gg_t_colon]
+        call api_print
+        mov edi,[r13 + GL_T_STATE]
+        call print_number
+        lea rdi,[rel gl_r_stack]
+        call api_print
+        mov rdi,[r13 + GL_T_SP]         ; its stack, from where it was saved: the code addresses on it
+        call gl_gva
+        test rax,rax
+        jz gl_task_after
+        mov r14,rax
+        xor ebx,ebx                     ; qwords looked at
+        xor ecx,ecx                     ; addresses said
+gl_task_word:
+        mov rax,r14
+        and eax,0xFFF
+        cmp eax,0xFF8                   ; (not past its page: the next one may lie elsewhere)
+        ja gl_task_after
+        mov rax,[r14]
+        mov rdx,GL_TEXT_LO
+        cmp rax,rdx
+        jb gl_task_skip
+        mov rdx,GL_TEXT_HI
+        cmp rax,rdx
+        jae gl_task_skip
+        push rcx
+        push rbx
+        push r14
+        mov rdi,rax
+        shl rdi,32                      ; (said short: the low 8 hex digits, ffffffff before them)
+        shr rdi,32
+        call print_hex
+        lea rdi,[rel gg_t_sp]
+        call api_print
+        pop r14
+        pop rbx
+        pop rcx
+        inc ecx
+        cmp ecx,9
+        jae gl_task_after
+gl_task_skip:
+        add r14,8
+        inc ebx
+        cmp ebx,200
+        jc gl_task_word
+gl_task_after:
+        inc r15d
+        cmp r15d,12
+        jae gl_tasks_end
+        mov rdi,r12                     ; the next task: tasks.next - offset of tasks
+        add rdi,GL_T_TASKS
+        call gl_gva
+        test rax,rax
+        jz gl_tasks_end
+        mov r12,[rax]
+        sub r12,GL_T_TASKS
+        mov rax,GL_INIT_TASK
+        cmp r12,rax
+        jnz gl_task_next
+gl_tasks_end:
+        lea rdi,[rel vmx_t_nl]
+        call api_print
+        pop r15
+        pop r14
+        pop r13
+        pop r12
+        pop rbx
+        retq
+
+gl_r_tasks:
+        db '  the guest', 39, 's tasks (name: state - 0 running, 1 sleeping, 2 waiting; the code on its stack):', 0
+gl_r_task:
+        db 10, '    ', 0
+gl_r_stack:
+        db ' ', 0
 
 %include "GuestGpu.kasm"                ; v3.2.52: the GPU handed to the guest
