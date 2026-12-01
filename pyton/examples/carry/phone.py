@@ -438,6 +438,7 @@ WSOCK = -1
 BTFD = -1
 HN = 0
 HDONE = 0
+HEVN = 99
 RDIR = 0
 RNAMES = bytes(3100)
 RP = bytes(256)
@@ -1859,7 +1860,7 @@ def diag():
     tput("< Settings")
     tdraw(0, 20, 50, 0, 0x0A84FF, 256, 0)
     tclear()
-    tput("The phone's senses - M0.9.42")
+    tput("The phone's senses - M0.9.43")
     y = dline(100, 1, 0xFFFFFF)
     tclear()
     tput("Touch raw ")
@@ -4815,7 +4816,7 @@ def loadpack():
     return receive()
 
 
-# ---- M0.9.42: themes, the gallery, files, Snake, Blocks ----------------------------------------------------------------
+# ---- M0.9.43: themes, the gallery, files, Snake, Blocks ----------------------------------------------------------------
 
 def th(k):
     # the chosen theme's colour k (0 background, 1 card, 2..5 accents, 6 text, 7 dim, 8..11 the combination)
@@ -5058,7 +5059,7 @@ def themetap(x, y):
     return 0
 
 
-# ---- Files: the owner's things only - his notes, messages, events, alarms, and the card (M0.9.42) --------------------
+# ---- Files: the owner's things only - his notes, messages, events, alarms, and the card (M0.9.43) --------------------
 # The system's own files are not shown. The card is read as it is: exFAT, read only (TODO T145, the first part) -
 # its boot sector, its FAT, its directories (file entries, stream entries, names in UTF-16), a file's first bytes.
 
@@ -6132,7 +6133,7 @@ def gamekey(code):
     return bdrop()
 
 
-# ---- the slide: the game menu (M0.9.42) ----------------------------------------------------------------------------
+# ---- the slide: the game menu (M0.9.43) ----------------------------------------------------------------------------
 # The PLAY's gamepad slides out: the phone is held sideways, and NinuxOS turns into a menu of its own for the D-pad -
 # categories across, their items down (as the PSP's), in the theme's colours. The slide closed: back to the phone.
 
@@ -6453,7 +6454,7 @@ def xmbfinger(dx, dy):
     return 0
 
 
-# ---- the sound's volume through ALSA's controls (M0.9.42) ----------------------------------------------------------
+# ---- the sound's volume through ALSA's controls (M0.9.43) ----------------------------------------------------------
 
 def mput(t):
     k = nlen(MIXP)
@@ -6636,7 +6637,7 @@ def mixer(sess, dev):
     sys(6, fd, 0, 0)
     return 1
 
-# ---- the SD card: found, named, read - nothing written (M0.9.42) ----------------------------------------------------
+# ---- the SD card: found, named, read - nothing written (M0.9.43) ----------------------------------------------------
 
 def cpath(suffix):
     # CPATH: /sys/block/<the card> + suffix
@@ -6862,7 +6863,7 @@ def cardtext3(k):
 
 
 
-# ---- the calendar's events (M0.9.42) ---------------------------------------------------------------------------------
+# ---- the calendar's events (M0.9.43) ---------------------------------------------------------------------------------
 # up to 16: each 64 bytes - its day (days since 1 January 1970), its minute of the day, its sound, rung, its name
 
 def evat(i):
@@ -7189,7 +7190,7 @@ def evring(m):
     return 0
 
 
-# ---- the life of the interface (M0.9.42): pages that slide in and settle, the press, the ripple ---------------------
+# ---- the life of the interface (M0.9.43): pages that slide in and settle, the press, the ripple ---------------------
 
 def cpw(d, src, n):
     e = d + n * 4
@@ -7390,7 +7391,7 @@ def hmaxof():
 
 
 
-# ---- telephony (M0.9.42): the modem reached through its AT channel, in a process of its own ------------------------
+# ---- telephony (M0.9.43): the modem reached through its AT channel, in a process of its own ------------------------
 # The MSM7x30's modem (Qualcomm's AMSS on its own processor) talks over shared-memory channels; Sony's Android speaks
 # Qualcomm's RPC to it, but many of these modems also answer the old AT commands on one of the smd channels. A process
 # of its own (an open of a channel can wait seconds) finds the one that answers "AT" with OK, asks the SIM, the
@@ -7988,7 +7989,7 @@ def smssend():
     return 0
 
 
-# ---- fast copies (M0.9.42): the kernel's own memcpy instead of a word at a time --------------------------------------
+# ---- fast copies (M0.9.43): the kernel's own memcpy instead of a word at a time --------------------------------------
 # A block written to the screen's device (pwrite on /dev/fb0) or to the memory file the page buffers live in (one
 # file in the RAM disk, mapped shared - the "arena") is copied by the kernel, many words a cycle. The PC system's
 # way (its blits are done by the hardware's own copy); here it makes a page's picture one call instead of 410 000
@@ -8060,7 +8061,7 @@ def abuf(k):
     return sys6(192, 0, W * H * 4, 3, 34, -1, 0)
 
 
-# ---- the effects over a saved page (M0.9.42): a ripple or a press is not a whole page drawn again ------------------
+# ---- the effects over a saved page (M0.9.43): a ripple or a press is not a whole page drawn again ------------------
 # After a page is drawn its picture is kept (CLEAN, in the arena - one kernel copy); a ripple's frame or a press puts
 # back only the rectangles the last effect covered, from CLEAN, and draws the new one over.
 
@@ -8138,7 +8139,7 @@ def fxframe():
     return 1
 
 
-# ---- the pictures decoded at the start by a process of their own (M0.9.42) ---------------------------------------
+# ---- the pictures decoded at the start by a process of their own (M0.9.43) ---------------------------------------
 # All of them (about 50 MB) in one shared memory: the program never stops to decode a page the first time it is
 # shown; a picture not yet ready is decoded where it is needed (the same bytes - the two cannot disagree).
 
@@ -8178,7 +8179,7 @@ def imgprep():
     return 1
 
 
-# ---- the radios: Wi-Fi and Bluetooth (M0.9.42), a process of their own --------------------------------------------
+# ---- the radios: Wi-Fi and Bluetooth (M0.9.43), a process of their own --------------------------------------------
 # The PLAY's Wi-Fi + Bluetooth chip sits on its SDIO bus (Wi-Fi) and a high-speed UART (Bluetooth). Its drivers and
 # firmware are Android's, on the /system partition (NAND, yaffs2): mounted read only. Wi-Fi switched on in Settings:
 # the Wi-Fi modules loaded (only those - by their names), the firmware the driver asks for given (the kernel asks
@@ -8392,7 +8393,7 @@ def bcmfiles():
                 pcat(BCMP, "/")
                 pcat(BCMP, RP)
                 pcat(BCMP, " ")
-            if (has(RP, "nvram") == 1 or ext(RP, "cal") == 1 or (has(RP, "4329") == 1 and ext(RP, "txt") == 1) or (f == 2 and ext(RP, "txt") == 1 and has(RP, "supplicant") == 0)) and findw(BCMP, "nvram_path") < 0:
+            if (has(RP, "nvram") == 1 or ext(RP, "cal") == 1 or (has(RP, "4329") == 1 and ext(RP, "txt") == 1) or (f == 2 and has(RP, "supplicant") == 0 and has(RP, "calib") == 1) or (f == 2 and ext(RP, "txt") == 1 and has(RP, "supplicant") == 0)) and findw(BCMP, "nvram_path") < 0:
                 pcat(BCMP, "nvram_path=")
                 pcat(BCMP, RP + 128)
                 pcat(BCMP, "/")
@@ -8420,12 +8421,12 @@ def wanted(nm):
 
 def rmods():
     # the Wi-Fi modules loaded - over a few rounds, as one needs the other's symbols (17: already in)
+    bcmfiles()                                               # first: it lists folders into the same RNAMES
     k = dirnames("/system/lib/modules", RNAMES, 40)
     rlog(" | modules: ")
     rnum(k)
     if k == 0:
         return 0
-    bcmfiles()
     global MODB
     if MODB == 0:
         MODB = sys6(192, 0, 4194304, 3, 34, -1, 0)
@@ -8766,7 +8767,17 @@ def hname(e, name, nl):
 
 
 def hevent(code, p, n, waitop):
-    global HDONE
+    global HDONE, HEVN
+    if HEVN < 12:
+        rlog(" e")
+        rnum(code)
+        if code == 14 or code == 15:
+            rlog("/")
+            if code == 14:
+                rnum(peek8(p + 3))
+            else:
+                rnum(peek8(p))
+    HEVN = HEVN + 1
     if code == 14:                                           # Command Complete
         op = peek8(p + 1) | (peek8(p + 2) << 8)
         if op == 4097 and peek8(p + 3) == 0:                 # Read Local Version
@@ -8927,11 +8938,14 @@ def bcmpatch():
 
 def btscan():
     # an inquiry (10 s, all devices that let themselves be found), then the names not heard in it
+    global HEVN
     poke8(HCMD, 1)
     poke8(HCMD + 1, 69)
     poke8(HCMD + 2, 12)
     poke8(HCMD + 3, 1)
     poke8(HCMD + 4, 2)                                       # Write Inquiry Mode: extended (names in the answer)
+    HEVN = 0
+    rlog(" | mode:")
     hsend(HCMD, 5)
     hpump(1000, 3141)
     poke8(HCMD, 1)
@@ -8943,15 +8957,23 @@ def btscan():
     poke8(HCMD + 6, 158)
     poke8(HCMD + 7, 8)
     poke8(HCMD + 8, 0)
+    HEVN = 0
+    rlog(" | inquiry:")
     hsend(HCMD, 9)                                           # Inquiry: the general code, 8 x 1.28 s
     r = hpump(15000, 1025)
-    rlog(" | inquiry: ")
+    rlog(" | ")
     if r == 2:
         rlog("done")
     elif r == 3:
         rlog("refused")
     else:
-        rlog("no end heard")
+        rlog("no end heard (")
+        rnum(HEVN)
+        rlog(" replies) - still there? ")
+        HEVN = 99
+        pcopy(HCMD, "\x01\x09\x10\x00")
+        hsend(HCMD, 4)
+        rnum(hpump(1500, 4105))
     i = 0
     while i < peek(RADB + 20) and i < 6:
         e = RADB + 3200 + i * 48

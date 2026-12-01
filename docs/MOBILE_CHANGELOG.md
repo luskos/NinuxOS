@@ -7,6 +7,15 @@ Settings - so the owner always knows which build is on the phone. How to get it 
 
 Newest first.
 
+- **M0.9.43** (1 December 2026)
+  - The owner's photograph of M0.9.42. Wi-Fi: the driver was never loaded since M0.9.41 - the firmware search
+    listed its folders into the same name list the modules were then read from, so the module loop saw /system/etc's
+    names; now the search runs first. The calibration is Sony's /system/etc/wifi/calibration (the folder's other
+    file is wpa_supplicant.conf): given as nvram_path.
+  - Bluetooth: the patch went in (bcm4329.hcd, 103 records), the chip answers after it (HCI 4, Broadcom, its
+    address), the inquiry starts - but its end never came. Now every reply during the inquiry mode and the inquiry
+    is written to the log (e14/0: a command done, e15/0: started, e47 / e34 / e2: a device, e1: the end), and if the
+    end does not come, whether the chip still answers at all.
 - **M0.9.42** (1 December 2026)
   - The owner: "the typing keyboard is missing backspace - push it inside". Its delete sat at the end of the third
     row, at the screen's very edge, where the PLAY's touch hardly reaches. A second delete is in the bottom row,
