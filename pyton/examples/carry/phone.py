@@ -128,6 +128,10 @@ STOTAL = 1
 TUNE = -1
 PCMCFG = bytes(32)
 SINE = bytes(256)
+SR = 22050
+SCH = 2
+SNDTX = bytes(256)
+SNDBUF2 = 0
 P_METRO = 45
 P_BENCH = 46
 EDPEND = 0
@@ -851,10 +855,15 @@ def value(v, cell):
         if SNDST == 2:
             tput("its settings were refused")
         if SNDST == 3:
-            tput("it would not start")
+            tput("it would not start ")
+        if SNDST == 3:
+            tput("- see Settings, General, The phone's senses")
         if SNDST == 4:
             tput("playing to ")
             tput(SNDDEV)
+            tput(" at ")
+            tnum(SR, 0)
+            tput(" Hz")
         if SNDST == 8:
             tput("open, but not routed to ")
             tput(SNDDEV)
@@ -1427,7 +1436,7 @@ def diag():
     tput("< Settings")
     tdraw(0, 20, 50, 0, 0x0A84FF, 256, 0)
     tclear()
-    tput("The phone's senses - M0.6.00")
+    tput("The phone's senses - M0.6.01")
     y = dline(100, 1, 0xFFFFFF)
     tclear()
     tput("Touch raw ")
@@ -1491,6 +1500,11 @@ def diag():
     y = dline(y, 2, 0xE5E5EA)
     value(23, 0)
     y = dline(y, 2, 0xE5E5EA)
+    if peek8(SNDTX) != 0:
+        n = wrap(SNDTX, 2, 440, 20, y, 22, 0, 7, 0xFFD60A, 0)
+        if n > 7:
+            n = 7
+        y = y + n * 22 + 4
     tclear()
     tput("Input devices (event, role, events, name):")
     y = dline(y + 12, 1, 0xFFFFFF)
@@ -3606,40 +3620,102 @@ def speaker():
     return peek(DEVL + pick * st)
 
 
+def sput(t):
+    k = nlen(SNDTX)
+    i = 0
+    while peek8(t + i) != 0 and k < 250:
+        poke8(SNDTX + k, peek8(t + i))
+        k = k + 1
+        i = i + 1
+    poke8(SNDTX + k, 0)
+    return 0
+
+
+def snum(n):
+    sput(numtext(n, 0))
+    return 0
+
+
 def soundopen():
-    # the MSM7x30's PCM out: opened, set to 22050 Hz stereo, its session routed to the speaker, started
-    global SNDFD, SNDST, SNDBUF
+    # the MSM7x30's PCM out: the speaker switched on (speaker()), then a ladder of settings - the device's own, 44100,
+    # 22050, 48000, 8000 Hz - each opened, set, its session routed to the speaker and started; the first that starts
+    # plays (the program makes 22050 and fits it to the rate). Every step's answer is written into SNDTX (the senses).
+    global SNDFD, SNDST, SNDBUF, SNDBUF2, SR, SCH
     if SNDFD >= 0:
         return 1
+    poke8(SNDTX, 0)
     dev = speaker()
-    fd = mkmisc("/dev/msm_pcm_out", "/sys/class/misc/msm_pcm_out/dev")
-    if fd < 0:
-        SNDST = 1
-        return 0
-    sys(54, fd, -2147196669, PCMCFG)                          # AUDIO_GET_CONFIG
-    poke(PCMCFG + 8, 2)
-    poke(PCMCFG + 12, 22050)
-    SNDST = 4
-    if sys(54, fd, 1074028804, PCMCFG) < 0:                   # AUDIO_SET_CONFIG
-        SNDST = 2
-    poke(SESS, 0)
-    sys(54, fd, -2147327662, SESS)                            # AUDIO_GET_SESSION_ID
+    sput("speaker: ")
+    sput(SNDDEV)
     if dev >= 0:
-        poke(ROUTEB, 2)                                      # AUDIO_ROUTE_STREAM_PLAYBACK
-        poke(ROUTEB + 4, peek(SESS) & 65535)
-        poke(ROUTEB + 8, dev)
-        if sys(54, CTLFD, 1074553112, ROUTEB) < 0:            # AUDIO_ROUTE_STREAM
-            SNDST = 8
-    else:
-        SNDST = 9
-    if sys(54, fd, 1074028800, 0) < 0:                       # AUDIO_START
-        SNDST = 3
+        sput(" (id ")
+        snum(dev)
+        sput(")")
+    k = 0
+    while k < 5:
+        rate = peek(RATES + k * 4)
+        fd = mkmisc("/dev/msm_pcm_out", "/sys/class/misc/msm_pcm_out/dev")
+        if fd < 0:
+            sput(" | no msm_pcm_out (")
+            snum(fd)
+            sput(")")
+            SNDST = 1
+            return 0
+        r = sys(54, fd, -2147196669, PCMCFG)                  # AUDIO_GET_CONFIG
+        if k == 0:
+            sput(" | its own: ")
+            snum(peek(PCMCFG))
+            sput(" x ")
+            snum(peek(PCMCFG + 4))
+            sput(", ")
+            snum(peek(PCMCFG + 8))
+            sput(" ch, ")
+            snum(peek(PCMCFG + 12))
+            sput(" Hz (")
+            snum(r)
+            sput(")")
+        ch = peek(PCMCFG + 8)
+        hz = peek(PCMCFG + 12)
+        sput(" | ")
+        if rate == 0:
+            sput("own")
+        else:
+            snum(rate)
+            poke(PCMCFG + 8, 2)
+            poke(PCMCFG + 12, rate)
+            ch = 2
+            hz = rate
+            sput(" set ")
+            snum(sys(54, fd, 1074028804, PCMCFG))             # AUDIO_SET_CONFIG
+        poke(SESS, 0)
+        sys(54, fd, -2147327662, SESS)                        # AUDIO_GET_SESSION_ID
+        if dev >= 0:
+            poke(ROUTEB, 2)                                  # AUDIO_ROUTE_STREAM_PLAYBACK
+            poke(ROUTEB + 4, peek(SESS) & 65535)
+            poke(ROUTEB + 8, dev)
+            sput(" route ")
+            snum(sys(54, CTLFD, 1074553112, ROUTEB))         # AUDIO_ROUTE_STREAM
+        r = sys(54, fd, 1074028800, 0)                       # AUDIO_START
+        sput(" start ")
+        snum(r)
+        if r >= 0:
+            SNDFD = fd
+            SNDST = 4
+            SR = hz
+            SCH = ch
+            if SR < 8000 or SR > 48000:
+                SR = 44100
+            if SNDBUF == 0:
+                SNDBUF = sys6(192, 0, 65536, 3, 34, -1, 0)
+                SNDBUF2 = sys6(192, 0, 65536, 3, 34, -1, 0)
+            return 1
         sys(6, fd, 0, 0)
-        return 0
-    SNDFD = fd
-    if SNDBUF == 0:
-        SNDBUF = sys6(192, 0, 65536, 3, 34, -1, 0)
-    return 1
+        k = k + 1
+    SNDST = 3
+    return 0
+
+
+RATES = bytes(20)
 
 
 SINEHEX = "00000311062209320C410F4D1257155F18631B631E5F2157244927362A1C2CFD2FD632A8357238343AED3D9D404342E0457247FA4A764CE74F4D51A653F2563158635A885C9E5EA760A0628B6467663367EF699B6B376CC36E3D6FA771007247737C74A075B176B1779E7879794179F67A997B297BA67C0F7C667CA97CD97CF6"
@@ -3760,7 +3836,22 @@ def soundtick():
         SPLAYED = SPLAYED + 1
         i = i + 1
     if SNDFD >= 0:
-        sys(4, SNDFD, SNDBUF, want * 4)
+        if SR == 22050 and SCH == 2:
+            sys(4, SNDFD, SNDBUF, want * 4)
+        else:
+            n = want * SR // 22050
+            if n > 16000:
+                n = 16000
+            j = 0
+            while j < n:
+                v = peek(SNDBUF + (j * 22050 // SR) * 4)
+                if SCH == 1:
+                    poke8(SNDBUF2 + j * 2, v & 255)
+                    poke8(SNDBUF2 + j * 2 + 1, (v >> 8) & 255)
+                else:
+                    poke(SNDBUF2 + j * 4, v)
+                j = j + 1
+            sys(4, SNDFD, SNDBUF2, n * SCH * 2)
     return 1
 
 
@@ -3911,6 +4002,11 @@ def main():
     poke(AVC + 8, 0xFF9500)
     poke(AVC + 12, 0x8E8E93)
     sinemake()
+    poke(RATES, 0)                                           # the sound's ladder: its own, then these
+    poke(RATES + 4, 44100)
+    poke(RATES + 8, 22050)
+    poke(RATES + 12, 48000)
+    poke(RATES + 16, 8000)
     poke(DARKT, 1000)                                        # dark after 30 s, 90 s, 5 min, never
     poke(DARKT + 4, 3000)
     poke(DARKT + 8, 10000)

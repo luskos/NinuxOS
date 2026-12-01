@@ -7,6 +7,15 @@ Settings - so the owner always knows which build is on the phone. How to get it 
 
 Newest first.
 
+- **M0.6.01** (1 December 2026)
+  - The owner: "The speaker: it would not start". The PCM out opens but refuses AUDIO_START. Now a ladder: the
+    device's own settings, then 44100, 22050, 48000, 8000 Hz - each opened, set, routed to the speaker, started; the
+    first that starts plays (the program makes 22050 Hz and fits it to the rate and the channels taken). Every step's
+    answer (the speaker found, its id, the device's own buffer / channels / rate, set / route / start with their
+    error numbers) is written on Settings - General - The phone's senses, in yellow - one photograph says what to mend.
+  - docs/MOBILE_CORE.md: the owner's security answer (the cable lifted and the "cable flipper", updates from NinuxOS
+    as the repository) and the ecosystem (old phones given a maintained system: the bootloader is the gate, each model
+    its carry once, newer kernels easier).
 - **M0.6.00** (1 December 2026)
   - **The keyboard the right way round**: the owner saw it upright and closing when turned sideways - this phone's
     accelerometer has its X along the long side. The axes are swapped; Edit / Write (and an alarm's name) now wait for

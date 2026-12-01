@@ -53,6 +53,45 @@ and storage formats, the same protocols - carried out by a NinuxOS layer that si
    cabinet's writes) and the apps above it that can only ask it. Linux's own users and permissions do the guarding
    (the guarded part as root, the apps as an unprivileged user that cannot open the card or the key).
 
+## The owner's security answer (1 December 2026)
+
+> "this phone is as vulnerable as the Linux core it carries ... if it be a cable issue, then lift the cable - drop if
+> connected and forced; a cable flipper RSODs the device if tinkered with; ideally updates should come from NinuxOS to
+> NinuxOS Mobile, connecting to a repo ... once we manage connectivity on Ninux we can update mobile as a sister OS."
+
+Put into the musts:
+- **Know the holes of the carry.** Sony's 2.6.32 kernel has public holes (privilege escalations of its age). They
+  matter only to code that runs on the phone - so the defence is that nothing runs on it but signed NinuxOS (must 1)
+  and that nothing listens: no adb daemon, no network service, no Android. The list of the kernel's known holes is
+  to be written down beside this paper, each with why it is (or is not) reachable.
+- **The cable lifted (the "cable flipper").** Once NinuxOS Mobile runs, the cable pipe is closed: the constructor
+  takes nothing more until the owner opens it on the phone (Settings - General - "Take an update", with the PIN).
+  A construct pushed while it is closed, or one with a bad signature: dropped, the USB gadget switched off, and after
+  three such tries the keys are forgotten (the data key wiped from RAM, the card stays locked) and the phone goes
+  dark - an RSOD as the PC's floor 0 does: the one who tinkers learns nothing, the owner's log says why.
+- **Updates from NinuxOS, not Windows.** The PC's NinuxOS is the phone's repository: it keeps the signed constructs,
+  packs and vDNA strains of NinuxOS Mobile, and a phone that has shaken hands with it (must 6) takes them from it -
+  over the cable today, over the network when NinuxOS has one. Windows (mobile.py) is the stand-in until then.
+
+## The ecosystem: old phones given a life (the owner's thought)
+
+The owner: a large part of the world's smart devices are thrown away because their Android no longer gets security
+fixes, though their hardware is still capable. NinuxOS Mobile's way - the device's own kernel as the carry, NinuxOS
+over it, nothing of Android left running - is exactly a way to give such a device a maintained system. What it takes,
+plainly:
+- **The gate is the bootloader.** A device whose bootloader can be unlocked (Sony, Google Pixel, OnePlus, Xiaomi,
+  Motorola and others mostly allow it; many Samsung and carrier models do not) can carry NinuxOS; a locked one cannot,
+  and NinuxOS will not break locks.
+- **Each model needs its carry once**: its own kernel taken from its firmware (as tools/carry.py takes the PLAY's),
+  and its senses learnt (what M0.3.02 started: every input device by name and role; the sound, the battery, the
+  screen found by asking the kernel, not assumed). The more of the phone is found by asking, the less each new model
+  costs - so every fix made for the PLAY "by asking the kernel" is a fix for the next phone too.
+- **Newer kernels make it easier, not harder**: a modern Android 13 phone runs a Linux 5.x kernel with the standard
+  interfaces (DRM for the screen, ALSA for sound, IIO for the sensors, the same input events), where the PLAY's 2011
+  kernel has Qualcomm's private ones. One NinuxOS Mobile can learn both families.
+- **Then they are Ninux devices**: each with its handle and key, handshaking with the owner's other Ninux devices,
+  updated from NinuxOS as a sister system.
+
 ## SHOULD - after the musts
 
 - **The sound** (in progress - see below), the **modem** (SMS, calls), **Wi-Fi** - the phone's hardware objects.
