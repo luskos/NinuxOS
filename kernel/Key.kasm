@@ -628,6 +628,8 @@ kbi_out:
 ; stays noise and programs get the stick's own place - GUEST mode. A new stick: `key recover` with the code.
 DV_AT    equ 2048
 DV_MARK  equ 0x41544144                 ; "DATA" at +200 of the head: a volume placed on a disk
+DV_WIPE  equ 163840                     ; v3.2.72: ERASE - the first 80 MB, where a NinuxOS system lies on a disk
+DV_TAIL  equ 67584                      ;   and the last 33 MB
 
 dv_io:                                  ; rdi = a disk of the list, r8 = a sector, rsi = memory, edx = sectors, ecx = 1: write
         push r14
@@ -687,6 +689,46 @@ dvf_out:
         pop rbx
         retq
 
+dv_zero:                                ; disk r13, sectors rdi .. rsi written with the zeros of key_room -> eax = 0: failed
+        push rbx
+        push r12
+        mov rbx,rdi
+        mov r12,rsi
+dz_next:
+        cmp rbx,r12
+        jae dz_done
+        mov rdx,r12
+        sub rdx,rbx
+        cmp rdx,64
+        jbe dz_n
+        mov edx,64
+dz_n:
+        mov rdi,r13
+        mov r8,rbx
+        mov rsi,[rel key_room]
+        push rdx
+        mov ecx,1
+        call dv_io
+        pop rdx
+        test eax,eax
+        jz dz_fail
+        add rbx,rdx
+        test ebx,0x3FFF                 ; a dot every 8 MB
+        jnz dz_next
+        mov edi,'.'
+        call api_put_letter
+        jmp dz_next
+dz_done:
+        mov eax,1
+        pop r12
+        pop rbx
+        retq
+dz_fail:
+        xor eax,eax
+        pop r12
+        pop rbx
+        retq
+
 key_disks:                              ; the disks of the machine: number, size, name, and which holds the data
         xor ebx,ebx
 kd_next:
@@ -716,6 +758,24 @@ kd_next:
         lea rdi,[rel kt_d_boot]
         call api_print
 kd_notboot:
+        mov rdi,rbx                     ; v3.2.72: a NinuxOS system of its own on it (it would start without the key)?
+        mov r8,481
+        mov rsi,[rel key_room]
+        mov edx,1
+        xor ecx,ecx
+        call dv_io
+        test eax,eax
+        jz kd_nosys
+        mov rsi,[rel key_room]
+        cmp dword [rsi],0x4e424143
+        jnz kd_nosys
+        mov rdi,rbx
+        call install_is_boot_disk
+        test eax,eax
+        jnz kd_nosys
+        lea rdi,[rel kt_d_sys]
+        call api_print
+kd_nosys:
         cmp rbx,[rel dv_disk]
         jnz kd_nl
         lea rdi,[rel kt_d_data]
@@ -726,19 +786,7 @@ kd_nl:
         inc rbx
         jmp kd_next
 
-key_place:                              ; `key place N GO`: the open data moved onto disk N
-        cmp qword [rel dv_disk],-1
-        jz kpl_free
-        lea rdi,[rel kt_p_already]
-        call api_print
-        jmp near key_out
-kpl_free:
-        cmp byte [rel key_state],2
-        jz kpl_open
-        lea rdi,[rel kt_p_open]
-        call api_print
-        jmp near key_out
-kpl_open:
+key_place:                              ; `key place N GO` / `key place N ERASE`: the open data moved onto disk N
         call word_split_r12             ; the number
         test rax,rax
         jz near kpl_usage
@@ -754,11 +802,35 @@ kpl_num:
         inc r12
         jmp kpl_num
 kpl_num_end:
-        call word_split_r12             ; GO
+        call word_split_r12             ; GO or ERASE
         test rax,rax
         jz near kpl_usage
+        xor r15d,r15d                   ; r15 = 1: ERASE - the system on that disk wiped off it first (v3.2.72)
+        cmp dword [rax],0x53415245      ; "ERAS"
+        jnz kpl_go
+        mov r15d,1
+        jmp kpl_word
+kpl_go:
         cmp word [rax],0x4F47           ; "GO"
         jnz near kpl_usage
+kpl_word:
+        cmp qword [rel dv_disk],-1      ; the data placed already: only ERASE, on that same disk
+        jz kpl_free
+        test r15,r15
+        jnz kpl_free                    ; ERASE: the system wiped off that disk (the data, if it is there, kept)
+kpl_already:
+        lea rdi,[rel kt_p_already]
+        call api_print
+        jmp near key_out
+kpl_free:
+        cmp qword [rel dv_disk],-1
+        jnz kpl_checks
+        cmp byte [rel key_state],2
+        jz kpl_checks
+        lea rdi,[rel kt_p_open]
+        call api_print
+        jmp near key_out
+kpl_checks:
         call install_disks_count
         cmp r13,rax
         jae near kpl_nodisk
@@ -768,8 +840,65 @@ kpl_num_end:
         jnz near kpl_boot
         mov rdi,r13
         call install_disk_sectors
-        cmp rax,DV_AT + BASE_SIZE
+        cmp rax,DV_WIPE + DV_TAIL + 2048
         jc near kpl_small
+        mov [rel dv_sectors],rax
+        ; --- v3.2.72: a NinuxOS system on that disk starts by itself, without the key: GO refuses it, ERASE wipes it
+        mov rdi,r13
+        mov r8,481                      ; where the table of a cabinet lies ('CABN')
+        mov rsi,[rel key_room]
+        mov edx,1
+        xor ecx,ecx
+        call dv_io
+        mov rsi,[rel key_room]
+        cmp dword [rsi],0x4e424143
+        jnz kpl_nosys
+        test r15,r15
+        jnz kpl_nosys
+        lea rdi,[rel kt_p_system]
+        call api_print
+        jmp near key_out
+kpl_nosys:
+        test r15,r15
+        jz kpl_copy_go
+        lea rdi,[rel kt_p_erasing]
+        call api_print
+        mov rdi,[rel key_room]
+        xor eax,eax
+        mov ecx,64 * 512
+        rep stosb
+        xor edi,edi                     ; the first 80 MB - but for the data, if it is there already
+        mov esi,DV_AT
+        call dv_zero
+        test eax,eax
+        jz near key_ioerr
+        mov edi,DV_AT
+        mov esi,DV_AT + BASE_SIZE
+        cmp r13,[rel dv_disk]
+        jz kpl_keep_vol
+        call dv_zero
+        test eax,eax
+        jz near key_ioerr
+kpl_keep_vol:
+        mov edi,DV_AT + BASE_SIZE
+        mov esi,DV_WIPE
+        call dv_zero
+        test eax,eax
+        jz near key_ioerr
+        mov rdi,[rel dv_sectors]        ; and the last 33 MB (a copy of the partition table, an older system kept)
+        sub rdi,DV_TAIL
+        mov rsi,[rel dv_sectors]
+        call dv_zero
+        test eax,eax
+        jz near key_ioerr
+        mov edi,10
+        call api_put_letter
+        cmp qword [rel dv_disk],-1      ; the data lives on a disk already: nothing to copy
+        jz kpl_copy_go
+        lea rdi,[rel kt_p_erased]
+        call api_print
+        jmp near key_out
+kpl_copy_go:
         lea rdi,[rel kt_p_copy]
         call api_print
         xor ebx,ebx                     ; every sector of the place but the head, as it is (hidden), stick -> disk
@@ -1137,13 +1266,25 @@ kt_d_boot:
         db '   (the system runs from it)', 0
 kt_d_data:
         db '   <- the data (key)', 0
+kt_d_sys:
+        db '   HAS A NINUXOS SYSTEM (it starts without the key: key place N ERASE)', 0
+kt_p_system:
+        db '  That disk holds a NinuxOS system of its own: the machine would start from it without the key.', 10
+        db '  key place N ERASE wipes the system off it (its first 80 MB and last 33 MB), then puts the data there.', 10, 0
+kt_p_erasing:
+        db '  Wiping the system off the disk ', 0
+kt_p_erased:
+        db '  The system is wiped off that disk; the data stays where it is. The machine starts only from the key.', 10, 0
 kt_p_already:
         db '  The data is on the machine', 39, 's disk already (key disks).', 10, 0
 kt_p_open:
         db '  First the data must be locked and open: key make (or key open).', 10, 0
 kt_p_usage:
         db '  key place N GO - the data onto disk N of the machine (key disks names them). Its first MB stays;', 10
-        db '  16 MB after it are written over. Then the stick keeps only the key.', 10, 0
+        db '  16 MB after it are written over. Then the stick keeps only the key.', 10
+        db '  key place N ERASE - the same, but first a NinuxOS system on that disk is wiped off it (80 MB at its', 10
+        db '  start, 33 MB at its end): the machine then starts only from the key. With the data on a disk already,', 10
+        db '  ERASE only wipes the system off disk N - the data stays where it is.', 10, 0
 kt_p_nodisk:
         db '  No such disk (key disks).', 10, 0
 kt_p_boot:
@@ -1247,6 +1388,8 @@ key_rdrand:
         dd 0
 dv_disk:                                ; v3.2.71: the disk the data lives on, -1: the stick
         dq -1
+dv_sectors:
+        dq 0
 key_state:                              ; 0 not locked, 1 locked, 2 open
         db 0
 key_probed:

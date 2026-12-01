@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.2.72** (1 December 2026)
+  - `key place N ERASE`: a NinuxOS system on the machine's disk wiped off it (so the machine starts only from the key), the data kept or placed; `key disks` shows which disk holds a system.
 - **v3.2.71** (1 December 2026)
   - T140 step 2: `key disks`, `key place N GO` - the locked data on the machine's own disk; the stick keeps only the key; this stick + PIN: master mode, any other stick: guest mode.
 - **v3.2.70** (1 December 2026)

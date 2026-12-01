@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.2.71 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.2.72 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1209,6 +1209,16 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.2.72** **T140: the machine's disk must not start by itself (1 December 2026; the owner, v3.2.71 on the Y520: "i
+expected to encrypt the disk and be able to run only with pendrive ... ssd however ran fine the OS without pendrive").**
+`key place` moved only the data; the SSD still held a NinuxOS system installed on it before, so the machine started
+from it without the key. Now `key disks` says of every disk (not the one the system runs from) whether it HAS A NINUXOS
+SYSTEM (the table of a cabinet at its sector 481); `key place N GO` refuses such a disk; **`key place N ERASE`** wipes the
+system off it first - its first 80 MB and its last 33 MB, where `install` and `update` put it - and then places the data;
+with the data on a disk already, ERASE only wipes the system off disk N and keeps the data where it is. Seen in QEMU: a
+disk holding a whole system: GO refused, ERASE wiped and placed (sectors 0, 1, 481, the tail zero; the head there);
+that disk alone then starts nothing; a disk with the data AND a system written back in front of it: ERASE wiped the
+system, the data's head untouched.
 - [ ] **v3.2.71** **T140, step 2: the data on the machine's own disk; master and guest mode (1 December 2026; the owner: "it
 doesn't have windows, the goal is to have 1 OS ... you use the pendrive as engine start, the engine however is the stick +
 hardware, data on hdd ssd is waiting for proper key for master mode or can run in guest mode").** kernel/Key.kasm:
@@ -3938,7 +3948,7 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.71):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.72):
       106. *apitest (v3.2.35)*: open Apitest from the desk (or type `apitest` in the shell). Each line says a function, what it
 gave and ok / FAIL; the last line counts them. Photograph the window, or send the serial log's `apitest:` lines (QEMU).
 Every FAIL is a place of docs/API.md that does not do what it says.
