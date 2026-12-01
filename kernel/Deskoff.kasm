@@ -1,0 +1,443 @@
+; Deskoff.kasm - v3.2.69 (T137): deskoff, the console as a mode of its own that runs scripts and keeps them running.
+;
+; The owner (14 October 2026): "to start a bot on a mobile device that is always with me and always runs in the
+; background ... when I restart it the script starts by itself at once ... after a restart it starts straight away
+; with given values from a bat-like file". So: the text object `deskoff` is that file - its first line `on` or `off`,
+; then one line of the shell after another. When it is on, the start does not go to the desk: it says so, waits a
+; second (ESC: not run - the way out if a line goes wrong), and carries out the lines in order, as if they were typed;
+; then the console stays (the Windows key twice still goes to the desk). A line that begins with `keep ` is started
+; again whenever it ends - a bot that must always run (ESC in the two seconds before it starts again stops it).
+;
+;   deskoff                 on or off, and the lines
+;   deskoff on / off        at the start: the lines (on) or the desk (off)
+;   deskoff add LINE        a line more (e.g. `deskoff add keep run mybot`)
+;   deskoff clear           no lines
+;   deskoff run             carry the lines out now
+; The file can be written in Npad too (the object deskoff, a text).
+
+DO_ROOM equ 4096
+
+deskoff_command:
+        add rsp,0x8
+        call deskoff_run_word
+        jmp near L_0b044
+deskoff_word:
+        db 'deskoff', 0
+
+deskoff_run_word:                       ; r12 = what follows the word
+        push rbx
+        push r12
+        push r13
+        push r14
+        call do_load
+        mov al,[r12]
+        cmp al,'a'
+        jz near do_add
+        cmp al,'c'
+        jz near do_clear
+        cmp al,'r'
+        jz near do_run_now
+        cmp al,'o'
+        jnz near do_show
+        cmp byte [r12 + 1],'n'
+        jz do_on
+        cmp byte [r12 + 1],'f'
+        jz do_off
+        jmp near do_show
+do_on:
+        mov byte [rel do_text],'o'
+        mov byte [rel do_text + 1],'n'
+        mov byte [rel do_text + 2],' '
+        call do_save
+        lea rdi,[rel dt_on]
+        call api_print
+        jmp near do_out
+do_off:
+        mov byte [rel do_text],'o'
+        mov byte [rel do_text + 1],'f'
+        mov byte [rel do_text + 2],'f'
+        call do_save
+        lea rdi,[rel dt_off]
+        call api_print
+        jmp near do_out
+do_add:
+        call word_split_r12             ; r12 = the line after `add`
+        test rax,rax
+        jz near do_show
+        mov r12,rax
+        mov rdi,r12
+        call vt_len
+        mov r13,rax
+        mov rax,[rel do_len]
+        add rax,r13
+        inc rax
+        cmp rax,DO_ROOM - 1
+        ja near do_full
+        lea rdi,[rel do_text]
+        add rdi,[rel do_len]
+        mov rsi,r12
+        mov rcx,r13
+        rep movsb
+        mov byte [rdi],10
+        inc rdi
+        lea rax,[rel do_text]
+        sub rdi,rax
+        mov [rel do_len],rdi
+        call do_save
+        jmp near do_show
+do_clear:
+        mov qword [rel do_len],4        ; only the first line: "on " / "off" and its end
+        mov byte [rel do_text + 3],10
+        call do_save
+        jmp near do_show
+do_run_now:
+        call do_lines
+        jmp near do_out
+do_show:
+        lea rdi,[rel dt_is]
+        call api_print
+        lea rdi,[rel dt_is_off]
+        cmp byte [rel do_text + 1],'n'
+        jnz do_show_s
+        lea rdi,[rel dt_is_on]
+do_show_s:
+        call api_print
+        lea rsi,[rel do_text]           ; the lines after the first
+        call do_next_line
+        mov rbx,rax
+do_show_line:
+        test rbx,rbx
+        jz do_out
+        cmp byte [rbx],0
+        jz do_out
+        lea rdi,[rel dt_line]
+        call api_print
+do_show_c:
+        movzx edi,byte [rbx]
+        test edi,edi
+        jz do_out
+        inc rbx
+        cmp edi,10
+        jz do_show_nl
+        call api_put_letter
+        jmp do_show_c
+do_show_nl:
+        mov edi,10
+        call api_put_letter
+        jmp do_show_line
+do_full:
+        lea rdi,[rel dt_full]
+        call api_print
+do_out:
+        pop r14
+        pop r13
+        pop r12
+        pop rbx
+        retq
+
+word_split_r12:                         ; past the first word at r12 -> rax = the rest (0: none)
+        mov rdi,r12
+        mov rax,rdi
+wsr_w:
+        mov dl,[rax]
+        test dl,dl
+        jz wsr_none
+        cmp dl,' '
+        jz wsr_sp
+        inc rax
+        jmp wsr_w
+wsr_sp:
+        inc rax
+        cmp byte [rax],' '
+        jz wsr_sp
+        cmp byte [rax],0
+        jz wsr_none
+        retq
+wsr_none:
+        xor eax,eax
+        retq
+
+do_next_line:                           ; rsi = in do_text -> rax = the start of the next line, 0: none
+        lea rcx,[rel do_text]
+        add rcx,[rel do_len]
+dnl_c:
+        cmp rsi,rcx
+        jae dnl_none
+        cmp byte [rsi],10
+        jz dnl_found
+        inc rsi
+        jmp dnl_c
+dnl_found:
+        lea rax,[rsi + 1]
+        cmp rax,rcx
+        jae dnl_none
+        retq
+dnl_none:
+        xor eax,eax
+        retq
+
+; ---- the start: deskoff on -> the lines instead of the desk -------------------------------------------------------
+deskoff_boot:                           ; eax = 1: deskoff ran (the desk is not started)
+        call do_load
+        cmp byte [rel do_text],'o'
+        jnz dob_no
+        cmp byte [rel do_text + 1],'n'
+        jnz dob_no
+        lea rdi,[rel dt_boot]
+        call api_print
+        push rbx
+        mov rbx,[rel clock_ticks]
+dob_wait:
+        call api_poll
+        cmp rax,0x1
+        jnz dob_time
+        cmp edx,0x1b
+        jz dob_skip
+dob_time:
+        mov rax,[rel clock_ticks]
+        sub rax,rbx
+        cmp rax,100
+        jc dob_wait
+        pop rbx
+        call do_lines
+        lea rdi,[rel dt_done]
+        call api_print
+        mov eax,1
+        retq
+dob_skip:
+        pop rbx
+        lea rdi,[rel dt_skipped]
+        call api_print
+        mov eax,1
+        retq
+dob_no:
+        xor eax,eax
+        retq
+
+do_lines:                               ; every line after the first carried out, as if typed
+        push rbx
+        push r12
+        lea rsi,[rel do_text]
+        call do_next_line
+        mov rbx,rax
+dl_line:
+        test rbx,rbx
+        jz dl_done
+        lea rdi,[rel do_cur]            ; the line into a room of its own (ended), and where the next begins
+        xor ecx,ecx
+dl_c:
+        mov al,[rbx + rcx]
+        cmp al,10
+        jz dl_c_end
+        test al,al
+        jz dl_c_end
+        cmp ecx,75
+        jae dl_c_skip
+        mov [rdi + rcx],al
+dl_c_skip:
+        inc ecx
+        jmp dl_c
+dl_c_end:
+        mov r12d,ecx
+        cmp ecx,75
+        jbe dl_c_len
+        mov ecx,75
+dl_c_len:
+        mov byte [rdi + rcx],0
+        lea rsi,[rbx + r12]             ; the next line
+        call do_next_line
+        mov rbx,rax
+        cmp byte [rel do_cur],0
+        jz dl_line
+        mov byte [rel do_keep],0        ; `keep LINE`: again whenever it ends
+        cmp dword [rel do_cur],0x7065656B       ; "keep"
+        jnz dl_once
+        cmp byte [rel do_cur + 4],' '
+        jnz dl_once
+        mov byte [rel do_keep],1
+dl_once:
+        call do_one
+        cmp byte [rel do_keep],0
+        jz dl_line
+        lea rdi,[rel dt_again]
+        call api_print
+        push rbx
+        mov rbx,[rel clock_ticks]       ; two seconds, and again - ESC in them: no more keeping
+dl_wait:
+        call api_poll
+        cmp rax,0x1
+        jnz dl_wait_t
+        cmp edx,0x1b
+        jz dl_stop
+dl_wait_t:
+        mov rax,[rel clock_ticks]
+        sub rax,rbx
+        cmp rax,200
+        jc dl_wait
+        pop rbx
+        jmp dl_once
+dl_stop:
+        pop rbx
+        lea rdi,[rel dt_stopped]
+        call api_print
+        jmp dl_line
+dl_done:
+        pop r12
+        pop rbx
+        retq
+
+do_one:                                 ; do_cur (without `keep `) said and carried out by the shell
+        lea rsi,[rel do_cur]
+        cmp byte [rel do_keep],0
+        jz do1_s
+        add rsi,5
+do1_s:
+        push rsi
+        lea rdi,[rel dt_runs]
+        call api_print
+        pop rsi
+        push rsi
+        mov rdi,rsi
+        call api_print
+        mov edi,10
+        call api_put_letter
+        pop rsi
+        lea rdi,[rel d_11a20]           ; the line of the shell
+        call vt_put
+        jmp near shell_command
+
+; ---- the file: the object deskoff ----------------------------------------------------------------------------------
+do_load:                                ; do_text, do_len from the object (or "off" if there is none)
+        lea rdi,[rel do_name]
+        call ob_find
+        test rax,rax
+        jz dol_none
+        mov rsi,[rax + 0x10]
+        add rsi,rax
+        mov rcx,[rax + 0x58]
+        cmp rcx,DO_ROOM - 1
+        jbe dol_fits
+        mov ecx,DO_ROOM - 1
+dol_fits:
+        mov [rel do_len],rcx
+        lea rdi,[rel do_text]
+        rep movsb
+        mov byte [rdi],0
+        cmp qword [rel do_len],3
+        jae dol_out
+dol_none:
+        lea rsi,[rel dt_default]
+        lea rdi,[rel do_text]
+        call vt_put
+        mov qword [rel do_len],4
+dol_out:
+        retq
+
+do_save:                                ; do_text written as the text object deskoff (made in memory a program could hand over)
+        push rbx
+        push r12
+        push r14
+        cmp qword [rel do_mem],0
+        jnz dos_have
+        mov edi,DO_ROOM + 0x400
+        call api_memory
+        test rax,rax
+        jz dos_out
+        mov [rel do_mem],rax
+dos_have:
+        mov rbx,[rel do_mem]
+        mov r14,[rel do_len]
+        mov rdi,rbx
+        xor eax,eax
+        mov ecx,0x68
+        rep stosb
+        mov dword [rbx],0x41534D4F
+        mov dword [rbx + 0x04],4
+        mov qword [rbx + 0x10],0x68
+        mov qword [rbx + 0x38],1
+        mov dword [rbx + 0x48],2
+        mov [rbx + 0x58],r14
+        lea rsi,[rel do_text]
+        lea rdi,[rbx + 0x68]
+        mov rcx,r14
+        rep movsb
+        lea r12,[r14 + 0x70]
+        and r12,-8
+        mov [rbx + 0x18],r12
+        lea rcx,[rbx + r12]
+        sub rcx,rdi
+        xor eax,eax
+        rep stosb
+        lea rdi,[rbx + r12]
+        lea rsi,[rel do_meta]
+        mov ecx,do_meta_end - do_meta
+        rep movsb
+        mov rax,rdi
+        sub rax,rbx
+        add rax,0x17
+        and rax,-8
+        mov rcx,rax
+        mov [rbx + 0x08],rcx
+        lea rax,[rbx + rcx - 0x10]
+        mov [rax],rcx
+        mov dword [rax + 8],0x4F4D5341
+        push rcx
+        lea rdi,[rbx + DO_ROOM + 0x300]
+        lea rsi,[rel do_name]
+        call vt_put
+        pop rcx
+        lea rdi,[rbx + DO_ROOM + 0x300]
+        mov rsi,rbx
+        mov rdx,rcx
+        call api_ob_save
+dos_out:
+        pop r14
+        pop r12
+        pop rbx
+        retq
+
+do_name:
+        db 'deskoff', 0
+do_meta:
+        db 'type:text', 0, 'kind:text', 0, 'data:deskoff: on / off, then the lines the start carries out (T137)', 0, 0
+do_meta_end:
+dt_default:
+        db 'off', 10, 0
+dt_on:
+        db '  deskoff is on: the next start carries out its lines and stays in the console (no desk).', 10, 0
+dt_off:
+        db '  deskoff is off: the next start goes to the desk, as before.', 10, 0
+dt_is:
+        db '  deskoff is ', 0
+dt_is_on:
+        db 'ON - at the start these lines run, then the console stays:', 10, 0
+dt_is_off:
+        db 'off (deskoff on: these lines at the start instead of the desk):', 10, 0
+dt_line:
+        db '    ', 0
+dt_full:
+        db '  The deskoff file is full (4 KB).', 10, 0
+dt_boot:
+        db 'deskoff: the console mode - the lines of deskoff run in a second (ESC: not now) ...', 10, 0
+dt_skipped:
+        db 'deskoff: not run now (ESC). The console is yours.', 10, 0
+dt_done:
+        db 'deskoff: done - the console is yours (the Windows key twice: the desk).', 10, 0
+dt_runs:
+        db '> ', 0
+dt_again:
+        db 'deskoff: it ended - kept: again in two seconds (ESC now: no more)', 10, 0
+dt_stopped:
+        db 'deskoff: no more keeping it.', 10, 0
+do_cur:
+        times 80 db 0
+do_text:
+        times DO_ROOM + 8 db 0
+        align 8, db 0
+do_len:
+        dq 0
+do_mem:
+        dq 0
+do_keep:
+        db 0
+        align 8, db 0

@@ -222,6 +222,7 @@ more_words:                             ; v3.2.20: a word of the shell and its f
         dd usbc_word - $, usbc_command - $
         dd guest_word - $, guest_command - $
         dd key_word - $, key_command - $
+        dd deskoff_word - $, deskoff_command - $
         dd link_word - $, link_command - $
         dd import_word - $, import_command - $
         dd 0
@@ -3236,6 +3237,9 @@ desk_first:                             ; stands for: call boot_desktop_ask
         jnz near L_0b834                ; "did not get through its first 10 seconds": said there, the mark cleared
         cmp byte [rel maint_on],0x0
         jnz short desk_first_out
+        call deskoff_boot               ; v3.2.69 (T137): deskoff on - its lines instead of the desk
+        test eax,eax
+        jnz near desk_first_out
         lea rdi,[rel desk_says_first]
         call api_print
         push rbx
@@ -6443,3 +6447,4 @@ fm_other:
 %include "Guest.kasm"                   ; v3.2.49: the GPU path, step 2 - VT-x and the first guest
 %include "Vault.kasm"                    ; v3.2.67 (T130, T138): Auth at the level of the system
 %include "Key.kasm"                      ; v3.2.68 (T140, step 1): the data locked to the key
+%include "Deskoff.kasm"                  ; v3.2.69 (T137): deskoff - the console that runs scripts at the start

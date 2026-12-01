@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.2.68 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.2.69 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -217,7 +217,7 @@ Npad's reader - T102 MarsCraft - T103 printer - T111 NVision - T112 Fast - T115 
   11 MB, enciphered anew by every build) are not as the build left them - strains do not carry them: carry them
   (11 MB each time) or leave them out of the map's check - the owner's choice. Under QEMU's emulation a strain of
   245 KB takes some minutes (PyTon unpacks and hashes the kernel a byte at a time).
-- [ ] **T137. deskoff: the console as a mode of its own that runs scripts and keeps them running.** The owner (14 Oct):
+- [ ] **T137. [v3.2.69: step 1 done - `deskoff`, lines at the start, `keep`; to come: background while the console is used, portware imports] deskoff: the console as a mode of its own that runs scripts and keeps them running.** The owner (14 Oct):
   "the aim of the console, as I see it: Python packages ported - say I want to run a trading bot, as you saw in our
   talks - load the packages it needs through Python; and if the device is not switched off, the console works in a
   deskoff mode - a console mode that always runs with the start if set so: after a restart it starts straight away
@@ -1209,6 +1209,17 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.2.69** **T137: deskoff, the console mode that runs scripts at the start (1 December 2026).** kernel/Deskoff.kasm,
+the shell's word `deskoff`. The "bat-like file" is the text object `deskoff`: its first line `on` or `off`, then lines of
+the shell. On: the start does not go to the desk - it says "deskoff: the console mode", waits a second (ESC: not run, the
+way out if a line goes wrong) and carries the lines out in order, as if typed; then the console stays (the Windows key
+twice: the desk). A line `keep LINE` is started again whenever it ends (two seconds between; ESC in them stops the
+keeping) - a bot that must always run. `deskoff` shows it; `deskoff on / off`, `deskoff add LINE`, `deskoff clear`,
+`deskoff run` (now); the file can be written in Npad too. With `guest start` among the lines the GPU runs beside it on
+its own core. Seen in QEMU: lines added, `deskoff on`, a restart ran `key`, `guest status`, `keep run unlock` - Unlock
+closed and started again, ESC in the two seconds ended the keeping, `deskoff off`. **Not yet** (T137 asks for it):
+programs kept running in the background while the console is used (the multiplexer runs only under the desk - a console
+desk under the multiplexer, or programs on the other cores as the guest is), and Python packages as portware (`import`).
 - [ ] **v3.2.68** **T140, step 1: the data locked to the key (1 December 2026).** kernel/Key.kasm, the shell's word `key`.
 The database's own place (BASE_SIZE sectors - what Base and every program keep there) is hidden sector by sector (block
 b of sector s: SHA-256(data key | s | b)) by a data key that is kept only wrapped: by THIS STICK's own secret (netkey)
@@ -3894,7 +3905,7 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.68):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.69):
       106. *apitest (v3.2.35)*: open Apitest from the desk (or type `apitest` in the shell). Each line says a function, what it
 gave and ok / FAIL; the last line counts them. Photograph the window, or send the serial log's `apitest:` lines (QEMU).
 Every FAIL is a place of docs/API.md that does not do what it says.
