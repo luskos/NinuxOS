@@ -7,6 +7,24 @@ Settings - so the owner always knows which build is on the phone. How to get it 
 
 Newest first.
 
+- **M0.9.00** (1 December 2026)
+  - The owner: "OK, sound works" (M0.8.03: the stream routed again after the start - that was it).
+  - **Calendar events.** "+ New Event" at the right of EVENTS, or a tap on a day of the month: an event page (its
+    name written sideways, the day: a day / a week either way, the time: an hour / ten minutes, the sound: Bells,
+    Lullaby, Beeps, vibration only, silent), saved in time order; the list under the month, a red dot under every
+    day that has one; at its minute it rings as an alarm does (the phone woken). Kept in /events.dat.
+  - **The life of the interface** (the owner's list): pages slide in and settle with a little bounce (deeper from
+    the right, back from the left, the curtains from above, unlocking from below - the old page drifts a third);
+    the place pressed darkens while the finger is on it; a ripple from a tap; a page scrolls past its ends with
+    resistance and springs back; the lock screen's picture follows the tilt a little (the clock stays still over
+    it); the switches flip in three frames between off and on, recorded from the mockup's own CSS at build time
+    (Settings' switches by their knob and colour, the control centre's tiles by their own CSS transitions). The
+    slides can be turned off: the game menu - Settings - Page slides.
+  - **The zoom for reading**: two fingers zoom any upright page (the system's own too: Files, Themes, the senses);
+    zoomed past 1.15 times it stays, one finger moves the page, taps land where they point; pinch back to leave
+    (a page change leaves it too).
+  - The plan: SMS writing, Wi-Fi, exFAT / FAT / NTFS and the cabinet on the card (TODO T145 - for the PC's Files
+    too), the camera, and why a virtual SIM cannot be: docs/MOBILE_ROADMAP.md.
 - **M0.8.03** (1 December 2026)
   - The owner's photograph of M0.8.02: session 5 (the host PCM's), routed 0, started 0, Volume set 0 (accepted) -
     and still 0 writes taken: the DSP asks for no buffer. Qualcomm's PCM out joins its stream to the speaker when the

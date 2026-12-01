@@ -50,7 +50,7 @@ F_SONG = 25
 F_BATT, F_BRIGHT, F_VOLUME, F_MEM, F_TODAY = 20, 21, 22, 23, 24
 A_GOTO, A_BACK, A_TOGGLE, A_SLIDER, A_CALC, A_LOCK, A_RECAL = range(1, 8)
 A_DARK, A_VIBRATE, A_EXIT, A_SWGO, A_SWRESET, A_ALARMSET = range(8, 14)
-A_DIAL, A_DIALDEL, A_CALL, A_PLAY, A_NEXT, A_PREV, A_TRACK, A_KSIDE, A_WRITE, A_EDIT, A_MSGBOX, A_ALADD = range(14, 26)
+A_DIAL, A_DIALDEL, A_CALL, A_PLAY, A_NEXT, A_PREV, A_TRACK, A_KSIDE, A_WRITE, A_EDIT, A_MSGBOX, A_ALADD, A_EVADD = range(14, 27)
 # variables (the switches): the same in the control centre and in Settings
 VAR = {'airplane': 0, 'wifi': 1, 'bluetooth': 2, 'cellular': 3, 'focus': 4, 'rotation': 5, 'flashlight': 6,
        'alarm1': 7, 'alarm2': 8, 'touches': 10, 'tapvib': 11, 'playing': 12, 'tilt': 13}
@@ -86,18 +86,18 @@ RENAME = [
     ('Tap around to explore this mockup', 'Its ASMO object is attached next'), ('Notification Center', 'Notifications'), ('🍎', '🔷'), ('Apple', 'NinuxOS'), ('Clipper Card', 'Transit card'), ('App concepts for 2025', 'Ideas for NinuxOS'),
 ]
 
+STILL = "*{transition:none!important;animation:none!important}*::before,*::after{transition:none!important;animation:none!important}"
 CSS = """
 body{padding:0!important;display:block!important;font-family:'Inter',sans-serif!important;min-height:0!important}
 .ios-screen{max-width:none!important;width:390px!important;height:694px!important;aspect-ratio:auto!important;
   border-radius:0!important;box-shadow:none!important}
 .app-view{border-radius:0!important}
 .kb-hint,.toast{display:none!important}
-*{transition:none!important;animation:none!important}
-*::before,*::after{transition:none!important;animation:none!important}
 .lock-hint{opacity:.75!important}
 .app-view-body>*{flex-shrink:0!important}
 .dynamic-island{display:none!important}
 .app-badge{display:none!important}
+.nxmid{background:var(--nxbg)!important}.nxmid::after{transform:translateX(var(--nxk))!important}
 """
 
 JS = r"""
@@ -251,7 +251,9 @@ class Pack:
                 x, y, w, h = s['r']
                 self.slots.append([3, page, round(x), round(y) + shift, round(w), round(h), s['action'], s['arg'], 0, 0, 0, 0])
             elif k == 4:
-                self.slots.append([4, page, s['x'], s['y'] + shift, s['w'], s['h'], s['var'], s['image'], 0, 0, 0, 0])
+                fr = s.get('frames', [])
+                self.slots.append([4, page, s['x'], s['y'] + shift, s['w'], s['h'], s['var'], s['image'],
+                                   fr[0] if fr else 0, len(fr), 0, 0])
             elif k == 5:                      # CAST: the island - the phone runs its ticker there
                 x, y, w, h = s['r']
                 self.slots.append([5, page, round(x), round(y), round(w), round(h), 0, 0, 0, 0, 0, 0])
@@ -344,12 +346,43 @@ def patch(pg, pack, el_js, on_js, off_js, var, height=None):
     x0, y0, x1, y1 = int(x) - 1, int(y) - 1, int(x + w + 2), int(y + h + 2)
     img = shot(pg, height).crop((x0, y0, x1, y1))
     pg.evaluate(off_js)
-    return {'kind': 4, 'x': x0, 'y': y0, 'w': x1 - x0, 'h': y1 - y0, 'var': var, 'image': pack.image(img)}
+    # the switch flipping, as the mockup's own CSS moves it: its transition let run, paused at a quarter, a half and
+    # three quarters, each photographed (the phone shows them in turn when the switch is flipped)
+    frames = []
+    if pg.evaluate("%s.classList.contains('toggle')" % el_js):
+        # a switch of Settings: its knob and colour set between OFF and ON by hand, as its CSS eases them
+        for e in (0.35, 0.75, 0.94):
+            pg.evaluate("""([el, e]) => { el.classList.add('nxmid'); el.style.setProperty('--nxk', (20 * e) + 'px');
+              el.style.setProperty('--nxbg', `color-mix(in srgb, #30d158 ${Math.round(e * 100)}%, rgba(120,120,128,.32))`); }""",
+                        [pg.evaluate_handle(el_js), e])
+            frames.append(pack.image(shot(pg, height).crop((x0, y0, x1, y1))))
+        pg.evaluate("(el) => { el.classList.remove('nxmid'); }", pg.evaluate_handle(el_js))
+        return {'kind': 4, 'x': x0, 'y': y0, 'w': x1 - x0, 'h': y1 - y0, 'var': var, 'image': pack.image(img),
+                'frames': frames}
+    pg.evaluate("document.getElementById('nxstill').disabled = true")
+    pg.wait_for_timeout(30)
+    pg.evaluate(on_js)
+    n = pg.evaluate("document.getAnimations().filter(a => a instanceof CSSTransition).length")
+    if n:
+        for f in (0.25, 0.5, 0.75):
+            pg.evaluate("""(f) => document.getAnimations().filter(a => a instanceof CSSTransition).forEach(a => { a.pause();
+              const d = a.effect.getComputedTiming().duration; a.currentTime = (+d || 300) * f; })""", f)
+            frames.append(pack.image(shot(pg, height).crop((x0, y0, x1, y1))))
+        pg.evaluate("document.getAnimations().filter(a => a instanceof CSSTransition).forEach(a => a.finish())")
+    pg.evaluate(off_js)
+    pg.evaluate("document.getAnimations().filter(a => a instanceof CSSTransition).forEach(a => a.finish())")
+    pg.evaluate("document.getElementById('nxstill').disabled = false")
+    # the images of the frames follow one another in the pack: the first one's index and how many
+    frames = frames if frames and frames == list(range(frames[0], frames[0] + len(frames))) else []
+    return {'kind': 4, 'x': x0, 'y': y0, 'w': x1 - x0, 'h': y1 - y0, 'var': var, 'image': pack.image(img),
+            'frames': frames}
 
 
 def setup(pg):
     pg.goto('file://' + MOCK)
     pg.add_style_tag(content=CSS)
+    pg.add_style_tag(content=STILL)                          # still: no transitions (but a switch's, when it is recorded)
+    pg.evaluate("document.querySelectorAll('style')[document.querySelectorAll('style').length - 1].id = 'nxstill'")
     pg.evaluate(JS)
     pg.evaluate('nx.rename(%r)' % [list(x) for x in RENAME])
     pg.wait_for_timeout(200)
@@ -832,16 +865,21 @@ CAL_PREP = """() => {
   const grid = b.children[2];
   grid.innerHTML = Array.from({length: 42}, (_, i) =>
     `<div style="padding:8px 0;border-radius:50%;" data-cell="${i}">28</div>`).join('');
-  const rows = nx.qa('.set-group .set-row', b);
-  rows.forEach((r, i) => { if (i) r.remove(); });
-  rows[0].querySelector('.set-icon').textContent = '📅';
-  rows[0].querySelector('.set-label').textContent = 'No events - the Calendar object is to come';
-  rows[0].querySelector('.set-value').textContent = '';
+  nx.qa('.set-group', b).forEach(g => g.remove());
+  Array.from(b.querySelectorAll('*')).filter(e => e.children.length === 0 && e.textContent.trim().toUpperCase() === 'TODAY').forEach(e => e.remove());
+  const h = document.createElement('div');
+  h.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;padding:18px 4px 8px;">' +
+    '<span style="font-size:13px;letter-spacing:.04em;color:rgba(255,255,255,.5);">EVENTS</span>' +
+    '<span id="evadd" style="color:#0a84ff;font-size:17px;font-weight:500;">+ New Event</span></div>' +
+    '<div id="elist" style="height:430px;"></div>';
+  b.appendChild(h);
 }"""
 
 
 def cal_live(pg, pack, full):
-    out = pg.evaluate("() => [nx.text(appViewBody.children[0], %d, %r)]" % (V_MONTHYEAR, CHARS[V_MONTHYEAR]))
+    out = pg.evaluate("() => [nx.text(appViewBody.children[0], %d, %r), nx.hit(nx.q('#evadd'), %d, 0)]"
+                      % (V_MONTHYEAR, CHARS[V_MONTHYEAR], A_EVADD))
+    out.append({'kind': 7, 'r': pg.evaluate("nx.rect(nx.q('#elist'))"), 'tag': 2})
     for i in range(42):
         el = "nx.q('[data-cell=\"%d\"]')" % i
         r = pg.evaluate("nx.rect(%s)" % el)

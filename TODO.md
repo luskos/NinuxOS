@@ -260,6 +260,17 @@ Npad's reader - T102 MarsCraft - T103 printer - T111 NVision - T112 Fast - T115 
   runtime too. **The form**: a vDNA gene is a list of pieces by their hash; the pieces lie once, in the bakery; a
   strain carries only the pieces the machine does not have yet.
 
+- [ ] **T145. Other file systems on external memory - a MUST, for the PC's Files too (the owner, 1 December 2026).**
+  "exFAT support, NTFS support and NinuxOS's native database support for external memory - this is something even
+  the file manager on the desktop version can have, so in its todo support for other file systems of external
+  memory is a must." What is to be done, the same code for both (PyTon, one module, built for x86-64 and for ARM):
+  (a) exFAT read (boot sector, FAT, allocation bitmap, directory entry sets with their checksums, long names in
+  UTF-16), then write (with the bitmap and the checksums kept right); (b) FAT32 / FAT16 read and write (cards and
+  sticks up to 32 GB); (c) NTFS read (MFT, runs, resident / non-resident data) - write only later and carefully;
+  (d) the native NinuxOS cabinet + database (docs/BAZA.md) on a partition of a card or stick, the same bytes on the
+  PC and the phone; (e) Files on the PC and on the phone browse all of them alike. Found so far (the phone's
+  M0.8.02): the owner's 125 GB card, one exFAT partition from sector 32768 (its first four bytes odd: "RRaA").
+
 - [ ] **T143. Scripts of many commands: `*command *command *command` (the owner, 1 December 2026; for later).** "running
   multiple commands one after another for CMD scripts ... it's simple copy paste text into console or run from a file with
   multiple commands, but separation is by line of execution, *command *command *command, executing in sequential manner

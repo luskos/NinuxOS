@@ -266,7 +266,7 @@ P_FILES = 51
 THEME = 0
 WALL = -1
 TH = bytes(640)
-PREFB = bytes(16)
+PREFB = bytes(24)
 RNG = 20261201
 GIDX = 0
 GKEY = 0
@@ -327,6 +327,35 @@ CPSZ = 0
 CPTY = 0
 CPN = 0
 CBOOT = bytes(16)
+P_CAL = 17
+P_EVSET = 53
+EVD = 0
+EVI = 0
+EVTMP = bytes(64)
+EASEB = bytes(32)
+ANV = -1
+ANT = 0
+ANDIR = 0
+TOX = 0
+TOY = 0
+RINGK = 0
+RINGE = 0
+SDAYS = "Thu|Fri|Sat|Sun|Mon|Tue|Wed|"
+SMONS = "Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec|"
+EVSND = "Bells|Lullaby|Beeps|Vibration only|Silent|"
+LASTP = -1
+TRDIR = 0
+OLDB = 0
+NEWB = 0
+DRAWTO = 0
+TRON = 1
+PRESSK = -1
+RIPT = 0
+RIPX = 0
+RIPY = 0
+PANT = -1
+PANX = 0
+PANY = 0
 SHEAD = 0
 SLEN = 0
 SDIR = 1
@@ -1026,9 +1055,11 @@ def fillof(v):
 
 # ---- drawing a page -------------------------------------------------------------------------------------------------
 
-def draw():
+def drawpage():
     global FB, LINE, CASTSL
     real = M + peek(VI + 20) * LINE + peek(VI + 16) * 4
+    if DRAWTO != 0:
+        real = DRAWTO
     FB = real
     CASTSL = -1
     if SLEEP == 1:
@@ -1044,6 +1075,12 @@ def draw():
         sys(54, SFD, 17926, VI)
         return 0
     if PAGE >= 40:
+        keep = LINE
+        if ZM > 256:
+            FB = COMP                                        # zoomed: made here, then magnified
+            LINE = W * 4
+        if PAGE == P_EVSET:
+            evset()
         if PAGE == P_DIAG:
             diag()
         if PAGE == P_TORCH:
@@ -1074,6 +1111,12 @@ def draw():
             tw = twidth(0) + 40
             glass(W // 2 - tw // 2, H - 230, tw, 50, 25, 0x2C2C2E, 245, 0)
             tdraw(0, W // 2, H - 198, 1, 0xFFFFFF, 256, 0)
+        if RIPT > 0:
+            pressfx(0)
+        if ZM > 256:
+            LINE = keep
+            FB = real
+            zoomblit()
         sys(54, SFD, 17926, VI)
         return 0
     if ROT != 0:
@@ -1087,9 +1130,21 @@ def draw():
     CASTSL = -1
     month()
     top = pagedata(1)
-    if top > 0:
+    if PAGE == 0 and (TOX != 0 or TOY != 0):
+        lockblit(pagedata(0))
+    elif top > 0:
         blit(pagedata(0), 0, 0, 0, 0, top)                  # the header, fixed
-        blit(pagedata(0), 0, top, top + SCROLL, top, H)     # the part under it, scrolled
+        if SCROLL < 0:                                       # pulled past its top: the gap, then the page lower
+            m = image(pagedata(0))
+            box(0, top, W, 0 - SCROLL, peek(m + top * W * 4 + 8))
+            blit(pagedata(0), 0, top - SCROLL, top, top, H)
+        else:
+            blit(pagedata(0), 0, top, top + SCROLL, top, H)     # the part under it, scrolled
+            hm = hmaxof()
+            if SCROLL > hm:                                  # past its end: the gap in its last row's colour
+                m = image(pagedata(0))
+                e = PK + OIMG + pagedata(0) * 16
+                box(0, H - (SCROLL - hm), W, SCROLL - hm, peek(m + (peek(e + 4) - 1) * W * 4 + 8))
     else:
         blit(pagedata(0), 0, 0, 0, 0, H)
     first = pagedata(3)
@@ -1102,7 +1157,13 @@ def draw():
         if top > 0 and y >= top:
             y = y - SCROLL
         if k == 4:
-            if peek8(VARS + slot(i, 6)) == 1:
+            nf = slot(i, 9)
+            if ANT > 0 and slot(i, 6) == ANV and nf > 0 and 4 - ANT < nf:
+                f = 4 - ANT                                  # the switch on its way (the mockup's own CSS frames)
+                if ANDIR == 0:
+                    f = nf - 1 - f
+                blit(slot(i, 8) + f, x, y, 0, top, H)
+            elif peek8(VARS + slot(i, 6)) == 1:
                 blit(slot(i, 7), x, y, 0, top, H)
         elif k == 2:
             v = slot(i, 6)
@@ -1130,12 +1191,16 @@ def draw():
         msglist(top)
     if PAGE == P_CLOCK:
         alarmlist()
+    if PAGE == P_CAL:
+        caldots(top)
+        evlist(top)
     if PAGE == P_NOTES:
         noteslist(top)
     if PAGE == P_NOTE:
         noteview(top)
     if CASTSL >= 0:
         castdraw()
+    pressfx(top)
     if MENU == 1:
         menudraw()
     if TOASTT > 0:
@@ -1316,6 +1381,20 @@ def aldel(i):
 def ringpage():
     box(0, 0, W, H, rgb(255, 149, 0))
     tclear()
+    if RINGK == 1:
+        box(0, 0, W, H, rgb(255, 59, 48))
+        tput("Event")
+        tdraw(1, W // 2, 220, 1, 0xFFFFFF, 256, 0)
+        tclear()
+        evtime(peek(evat(RINGE) + 4))
+        tdraw(3, W // 2, 360, 1, 0xFFFFFF, 256, 0)
+        tclear()
+        tput(evat(RINGE) + 16)
+        tdraw(1, W // 2, 420, 1, 0xFFFFFF, 256, 0)
+        tclear()
+        tput("Tap anywhere to stop")
+        tdraw(0, W // 2, 600, 1, 0xFFFFFF, 256, 0)
+        return 0
     tput("Alarm")
     tdraw(1, W // 2, 220, 1, 0xFFFFFF, 256, 0)
     value(16, RINGT)
@@ -1368,6 +1447,8 @@ def codetap(x, y):
         if PAGE == P_RING:
             return ringstop()
         return goto(BACKTO)
+    if PAGE == P_EVSET:
+        return evtap(x, y)
     if PAGE == P_ALSET:
         m = peek(ALD + 4 + ALIDX * 4)
         if y < 80:
@@ -1404,14 +1485,17 @@ def codetap(x, y):
 
 def alarms():
     # at every new minute: an alarm on, its time now - it rings (the phone woken), its tune played
-    global RINGT, RUNG
+    global RINGT, RUNG, RINGK
     t = now()
     m = (t // 60) % 1440
     if m == RUNG:
         return 0
+    if evring(m) == 1:
+        return 1
     k = 0
     while k < peek(ALD):
         if peek8(ALD + 36 + k) == 1 and peek(ALD + 4 + k * 4) == m:
+            RINGK = 0
             RUNG = m
             RINGT = k
             if SLEEP == 1:
@@ -1426,6 +1510,7 @@ def alarms():
                 tune(4)
             return 1
         k = k + 1
+    RUNG = m
     return 0
 
 
@@ -1637,7 +1722,7 @@ def diag():
     tput("< Settings")
     tdraw(0, 20, 50, 0, 0x0A84FF, 256, 0)
     tclear()
-    tput("The phone's senses - M0.8.03")
+    tput("The phone's senses - M0.9.00")
     y = dline(100, 1, 0xFFFFFF)
     tclear()
     tput("Touch raw ")
@@ -1941,8 +2026,23 @@ def calcpress(k):
 
 
 def goto(p):
-    global PAGE, SCROLL, BACKTO, EDPEND, SRUN, BRUN, FLOADED, LAND
+    global PAGE, SCROLL, BACKTO, EDPEND, SRUN, BRUN, FLOADED, LAND, TRDIR, ZM, ZG, PRESSK
     EDPEND = 0
+    PRESSK = -1
+    if p != PAGE:
+        ZM = 256
+        ZG = 0
+        TRDIR = 1                                            # deeper: from the right
+        if p == pagedata(2) or p == BACKTO or (p == 1 and PAGE >= 4 and PAGE != P_HOME2) or (p == 1 and PAGE == P_HOME2):
+            TRDIR = -1                                       # back: from the left
+        if p == 2 or p == 3:
+            TRDIR = 2                                        # the curtains: from above
+        if (PAGE == 2 or PAGE == 3) and p < 4:
+            TRDIR = 3
+        if PAGE == 0 and p == 1:
+            TRDIR = 3                                        # unlocked: up from below
+        if p == 0:
+            TRDIR = 2
     if p == P_XMB:
         LAND = 1                                             # the game menu: sideways, with what it opens
     elif p != P_SNAKE and p != P_BLOCKS and p != P_DIAG:
@@ -2020,13 +2120,16 @@ def vibrate(ms):
 
 
 def act(a, arg, x, sx, sw):
-    global VOL, AUTOD, SWRUN, SWACC, SWST, ALIDX, KSIDE, NCUR, PAGE, MBOX
+    global ANV, ANT, ANDIR, VOL, AUTOD, SWRUN, SWACC, SWST, ALIDX, KSIDE, NCUR, PAGE, MBOX
     if a == 1:
         return goto(arg)
     if a == 2:
         return goto(pagedata(2))
     if a == 3:
         poke8(VARS + arg, 1 - peek8(VARS + arg))
+        ANV = arg                                            # the switch flips: its frames shown in turn
+        ANT = 4
+        ANDIR = peek8(VARS + arg)
         if arg == 0 and peek8(VARS) == 1:                    # airplane: the radios off
             poke8(VARS + 1, 0)
             poke8(VARS + 2, 0)
@@ -2121,11 +2224,13 @@ def act(a, arg, x, sx, sw):
         return 1
     if a == 25:
         return aladd()
+    if a == 26:
+        return evadd(-1)
     return 0
 
 
 def tapat(x, y):
-    global NCUR, MCUR, ALIDX
+    global NCUR, MCUR, ALIDX, EVI
     if ZM > 256:
         x = pgx(x)
         y = pgy(y)
@@ -2137,6 +2242,19 @@ def tapat(x, y):
             MCUR = m
             return goto(P_MSGV)
         return 0
+    if PAGE == P_CAL:
+        k = anchor(2)
+        if k >= 0:
+            ky = slot(k, 3)
+            if top > 0 and ky >= top:
+                ky = ky - SCROLL
+            if y >= ky and y < ky + 5 * 84:
+                r = (y - ky) // 84
+                if r < peek(EVD):
+                    EVI = r
+                    return goto(P_EVSET)
+        if caltapday(x, y, top) == 1:
+            return 1
     if PAGE == P_CLOCK:
         k = anchor(1)
         if k >= 0 and y >= slot(k, 3) and y < slot(k, 3) + slot(k, 5):
@@ -2189,6 +2307,10 @@ def finger():
     dx = UX - DX
     if ROT != 0:
         return edtap(UX, UY)
+    if ZM > 256 and (iabs(dx) > 36 or iabs(dy) > 36):
+        return 0
+    if ZM > 256 and PAGE >= 40:
+        return codetap(pgx(UX), pgy(UY))
     if landpage() == 1:
         if PAGE == P_XMB:
             return xmbfinger(dx, dy)
@@ -2274,6 +2396,8 @@ def moved():
     global DRAG, SCROLL
     if PAGE == P_SNAKE or PAGE == P_BLOCKS:
         return gamemove()
+    if ZM > 256 and ZG == 0:
+        return zpan()
     if PAGE >= 40:
         return 0
     top = pagedata(1)
@@ -2292,9 +2416,13 @@ def moved():
         return 0
     s = S0 - d
     if s < 0:
-        s = 0
+        s = s // 2                                           # past the top: it follows half as far
+        if s < -110:
+            s = -110
     if s > hmax:
-        s = hmax
+        s = hmax + (s - hmax) // 2
+        if s > hmax + 110:
+            s = hmax + 110
     if s == SCROLL:
         return 0
     SCROLL = s
@@ -2460,6 +2588,10 @@ def onkey(code):
     if PAGE >= 40 and code == 158:
         if PAGE == P_ALSET:
             return goto(P_CLOCK)
+        if PAGE == P_EVSET:
+            evsort()
+            evsave()
+            return goto(P_CAL)
         return goto(BACKTO)
     if code == 102 and PAGE == P_TORCH:
         blight(LIGHT)
@@ -2713,7 +2845,7 @@ def pump():
 
 def touch():
     # at a frame's end: a press, a move, a lift - with the place this frame told
-    global DOWN, DX, DY, UX, UY, CX, CY, DRAG, S0, PEND, ZUSED, KDOWN, TPX, TPY, SHOWT, LASTUP, LUX, LUY, DOWNT, LPF, SLID
+    global DOWN, DX, DY, UX, UY, CX, CY, DRAG, S0, PEND, ZUSED, KDOWN, TPX, TPY, SHOWT, LASTUP, LUX, LUY, DOWNT, LPF, SLID, PRESSK, RIPT, RIPX, RIPY
     hit = 0
     if CAL < 2:
         if PEND >= 2:
@@ -2750,6 +2882,9 @@ def touch():
             if k >= 0 and slot(k, 6) == 4:                    # a slider: it follows the finger from here
                 SLID = k
                 slide(slot(k, 7), x, slot(k, 2), slot(k, 4))
+                hit = 1
+            elif k >= 0 and PAGE != 0:
+                PRESSK = k                                   # pressed: shown darker until the finger lifts
                 hit = 1
         if PEND == 1:
             PEND = 0
@@ -2788,12 +2923,22 @@ def touch():
             hit = 1
         elif MENU == 1:
             hit = menutap(x, y)
-        elif finger() == 1:
-            hit = 1
-            if peek8(VARS + 11) == 1:
-                vibrate(35)
         else:
-            hit = 1                                          # (the dot is drawn anyway)
+            was = PAGE
+            pk = PRESSK
+            PRESSK = -1
+            if finger() == 1:
+                hit = 1
+                if peek8(VARS + 11) == 1:
+                    vibrate(35)
+                if PAGE == was and SLEEP == 0 and ROT == 0 and LAND == 0:
+                    RIPT = 9                                 # a ripple from the tap
+                    RIPX = x
+                    RIPY = y
+            elif pk >= 0:
+                hit = 1
+            else:
+                hit = 1                                      # (the dot is drawn anyway)
         DRAG = 0
         return hit
     if DOWN == 1:
@@ -2835,7 +2980,7 @@ def pgy(sy):
 def frame(n):
     # one frame of the touchscreen with n fingers: two of them pinch the page bigger (up to 3 times)
     global ZG, ZM, Z0, D0, ZCX, ZCY, ZSX, ZSY, ZT, ZUSED
-    if CAL < 2 or ROT != 0:
+    if CAL < 2 or ROT != 0 or landpage() == 1 or PAGE == P_SNAKE or PAGE == P_BLOCKS or PAGE == P_XMB:
         return 0
     if n < 2:
         ZG = 0
@@ -2866,9 +3011,43 @@ def frame(n):
         ZM = z
         ZSX = mx
         ZSY = my
+        if ZM < 288 and Z0 >= 296:
+            ZT = 0
     ZT = 55                                                  # 55 x 30 ms: held 1.6 s after the fingers go
     ZUSED = 1
     return 1
+
+
+def zpan():
+    # one finger on a zoomed page: the page under it moves with it (kept inside the screen)
+    global PANT, PANX, PANY, ZSX, ZSY
+    if PANT != DOWNT:
+        PANT = DOWNT
+        PANX = DX
+        PANY = DY
+    ZSX = ZSX + CX - PANX
+    ZSY = ZSY + CY - PANY
+    PANX = CX
+    PANY = CY
+    zclamp()
+    return 1
+
+
+def zclamp():
+    global ZSX, ZSY
+    a = ZCX * ZM // 256
+    if ZSX > a:
+        ZSX = a
+    b = W - (W - ZCX) * ZM // 256
+    if ZSX < b:
+        ZSX = b
+    a = ZCY * ZM // 256
+    if ZSY > a:
+        ZSY = a
+    b = H - (H - ZCY) * ZM // 256
+    if ZSY < b:
+        ZSY = b
+    return 0
 
 
 def elastic():
@@ -2876,6 +3055,8 @@ def elastic():
     global ZM, ZSX, ZSY, ZT
     if ZG == 1 or ZM <= 256:
         return 0
+    if ZM >= 296:
+        return 0                                             # zoomed for reading: it stays (pinch back to leave)
     if ZT > 0:
         ZT = ZT - 1
         return 0
@@ -3433,6 +3614,8 @@ def editor():
     tclear()
     if EDK == 1:
         tput("Note")
+    elif EDK == 3:
+        tput("The event's name")
     else:
         tput("The alarm's name")
     ltdraw(1, H // 2, 34, 1, 0xFFFFFF)
@@ -3513,6 +3696,9 @@ def edclose():
         notessave()
         cast("Note saved")
         PAGE = P_NOTE
+    elif EDK == 3:
+        evsave()
+        PAGE = P_EVSET
     else:
         alsave()
         PAGE = P_ALSET
@@ -3529,7 +3715,7 @@ def edtap(x, y):
     if ly < 56:
         if lx < 140:
             poke8(p, 0)                                      # Delete: the note emptied, then taken out
-            if EDK == 2:
+            if EDK >= 2:
                 return 1
             notessave()
             cast("Note deleted")
@@ -4425,7 +4611,7 @@ def loadpack():
     return receive()
 
 
-# ---- M0.8.03: themes, the gallery, files, Snake, Blocks ----------------------------------------------------------------
+# ---- M0.9.00: themes, the gallery, files, Snake, Blocks ----------------------------------------------------------------
 
 def th(k):
     # the chosen theme's colour k (0 background, 1 card, 2..5 accents, 6 text, 7 dim, 8..11 the combination)
@@ -4462,23 +4648,26 @@ def prefsave():
     poke(PREFB + 4, WALL)
     poke(PREFB + 8, XSIDE)
     poke(PREFB + 12, DROTA)
+    poke(PREFB + 16, 1 - TRON)
     fd = sys(5, "/prefs.dat", 577, 420)
     if fd >= 0:
-        sys(4, fd, PREFB, 16)
+        sys(4, fd, PREFB, 20)
         sys(6, fd, 0, 0)
     return 0
 
 
 def prefload():
-    global THEME, WALL, XSIDE, DROTA
+    global THEME, WALL, XSIDE, DROTA, TRON
     fd = sys(5, "/prefs.dat", 0, 0)
     if fd < 0:
         return 0
-    n = sys(3, fd, PREFB, 16)
+    n = sys(3, fd, PREFB, 20)
+    if n == 20:
+        TRON = 1 - (peek(PREFB + 16) & 1)
     sys(6, fd, 0, 0)
     if n >= 12:
         XSIDE = peek(PREFB + 8) & 1
-    if n == 16:
+    if n >= 16:
         DROTA = peek(PREFB + 12) & 3
     if n >= 8:
         THEME = peek(PREFB)
@@ -5523,7 +5712,7 @@ def gamekey(code):
     return bdrop()
 
 
-# ---- the slide: the game menu (M0.8.03) ----------------------------------------------------------------------------
+# ---- the slide: the game menu (M0.9.00) ----------------------------------------------------------------------------
 # The PLAY's gamepad slides out: the phone is held sideways, and NinuxOS turns into a menu of its own for the D-pad -
 # categories across, their items down (as the PSP's), in the theme's colours. The slide closed: back to the phone.
 
@@ -5610,7 +5799,7 @@ def xmbtext(c, i, sub):
     tclear()
     if c == 0:
         if sub == 0:
-            tput(nth("Theme|Wallpaper|Turn the picture over|Turn the D-pad|The phone's senses|", i))
+            tput(nth("Theme|Wallpaper|Turn the picture over|Turn the D-pad|Page slides|The phone's senses|", i))
         elif i == 0:
             tput(nth(THN, THEME))
         elif i == 1:
@@ -5627,6 +5816,11 @@ def xmbtext(c, i, sub):
             tput("if up does not go up: a quarter turn each time (")
             tnum(DROTA, 0)
             tput(")")
+        elif i == 4:
+            if TRON == 1:
+                tput("on - pages slide in and settle")
+            else:
+                tput("off - pages change at once")
         else:
             tput("the sound, the keys, the slide (turn the phone upright)")
     if c == 1:
@@ -5743,7 +5937,7 @@ def xmb():
 
 def xmbgo():
     # the chosen item done
-    global THEME, WALL, XSIDE, BACKTO, DROTA
+    global THEME, WALL, XSIDE, BACKTO, DROTA, TRON
     i = peek8(XIS + XC)
     if XC == 0:
         if i == 0:
@@ -5761,6 +5955,9 @@ def xmbgo():
             DROTA = (DROTA + 1) % 4
             prefsave()
         if i == 4:
+            TRON = 1 - TRON
+            prefsave()
+        if i == 5:
             goto(P_DIAG)
             BACKTO = P_XMB
         return 1
@@ -5829,7 +6026,7 @@ def xmbfinger(dx, dy):
     return 0
 
 
-# ---- the sound's volume through ALSA's controls (M0.8.03) ----------------------------------------------------------
+# ---- the sound's volume through ALSA's controls (M0.9.00) ----------------------------------------------------------
 
 def mput(t):
     k = nlen(MIXP)
@@ -6012,7 +6209,7 @@ def mixer(sess, dev):
     sys(6, fd, 0, 0)
     return 1
 
-# ---- the SD card: found, named, read - nothing written (M0.8.03) ----------------------------------------------------
+# ---- the SD card: found, named, read - nothing written (M0.9.00) ----------------------------------------------------
 
 def cpath(suffix):
     # CPATH: /sys/block/<the card> + suffix
@@ -6238,6 +6435,532 @@ def cardtext3(k):
 
 
 
+# ---- the calendar's events (M0.9.00) ---------------------------------------------------------------------------------
+# up to 16: each 64 bytes - its day (days since 1 January 1970), its minute of the day, its sound, rung, its name
+
+def evat(i):
+    return EVD + 64 + i * 64
+
+
+def evsave():
+    fd = sys(5, "/events.dat", 577, 420)
+    if fd >= 0:
+        sys(4, fd, EVD, 64 + 16 * 64)
+        sys(6, fd, 0, 0)
+    return 0
+
+
+def evload():
+    fd = sys(5, "/events.dat", 0, 0)
+    if fd >= 0:
+        sys(3, fd, EVD, 64 + 16 * 64)
+        sys(6, fd, 0, 0)
+    return 0
+
+
+def evkey(i):
+    return peek(evat(i)) * 1440 + peek(evat(i) + 4)
+
+
+def evswap(a, b):
+    k = 0
+    while k < 64:
+        poke8(EVTMP + k, peek8(evat(a) + k))
+        poke8(evat(a) + k, peek8(evat(b) + k))
+        poke8(evat(b) + k, peek8(EVTMP + k))
+        k = k + 1
+    return 0
+
+
+def evsort():
+    # in time order; EVI follows its event
+    global EVI
+    n = peek(EVD)
+    i = 1
+    while i < n:
+        j = i
+        while j > 0 and evkey(j) < evkey(j - 1):
+            evswap(j, j - 1)
+            if EVI == j:
+                EVI = j - 1
+            elif EVI == j - 1:
+                EVI = j
+            j = j - 1
+        i = i + 1
+    return 0
+
+
+def evadd(day):
+    global EVI
+    n = peek(EVD)
+    if n >= 16:
+        toast("Sixteen events are the most for now")
+        return 1
+    t = now()
+    if day < 0:
+        day = t // 86400
+    e = evat(n)
+    i = 0
+    while i < 64:
+        poke8(e + i, 0)
+        i = i + 1
+    poke(e, day)
+    m = ((t // 60) % 1440) // 60 * 60 + 60                   # the next whole hour
+    if m >= 1440:
+        m = 1380
+    poke(e + 4, m)
+    pcopy(e + 16, "Event")
+    poke(EVD, n + 1)
+    EVI = n
+    evsave()
+    return goto(P_EVSET)
+
+
+def evdel(i):
+    n = peek(EVD)
+    while i < n - 1:
+        evswap(i, i + 1)
+        i = i + 1
+    poke(EVD, n - 1)
+    evsave()
+    cast("Event deleted")
+    return 1
+
+
+def evdate(day):
+    # "Wed 2 Dec" into TB (added)
+    c = civil(day)
+    tput(nth(SDAYS, day % 7))
+    tput(" ")
+    tnum(c % 100, 0)
+    tput(" ")
+    tput(nth(SMONS, (c // 100) % 100 - 1))
+    return 0
+
+
+def evtime(m):
+    tnum(m // 60, 0)
+    tput(":")
+    tnum(m % 60, 1)
+    return 0
+
+
+def evlist(top):
+    # the events under the month: when, what, its sound - the past ones dimmed
+    k = anchor(2)
+    if k < 0:
+        return 0
+    x = slot(k, 2)
+    y = slot(k, 3)
+    if top > 0 and y >= top:
+        y = y - SCROLL
+    n = peek(EVD)
+    if n == 0:
+        tclear()
+        tput("No events - + New Event, or tap a day")
+        tdraw(2, W // 2, y + 40, 1, 0x8E8E93, 256, top)
+        return 0
+    nowk = (now() // 60)
+    i = 0
+    while i < n and i < 5:
+        ry = y + i * 84
+        e = evat(i)
+        past = 0
+        if peek(e) * 1440 + peek(e + 4) < nowk:
+            past = 1
+        glass(x, ry, 430, 76, 16, 0x1C1C1E, 256, top)
+        glass(x + 14, ry + 14, 6, 48, 3, 0xFF3B30 - past * 0x700000, 256, top)
+        tclear()
+        evdate(peek(e))
+        tput("   ")
+        evtime(peek(e + 4))
+        col = 0xFFFFFF
+        if past == 1:
+            col = 0x8E8E93
+        tdraw(0, x + 32, ry + 32, 0, col, 256, top)
+        tclear()
+        tput(e + 16)
+        tput(" - ")
+        tput(nth(EVSND, peek8(e + 8)))
+        if past == 1:
+            tput(" (past)")
+        tdraw(2, x + 32, ry + 58, 0, 0x8E8E93, 256, top)
+        i = i + 1
+    return 0
+
+
+def caldots(top):
+    # a dot under every day of this month that has an event
+    c = civil(now() // 86400)
+    d1 = daysof(c // 10000, (c // 100) % 100, 1)
+    n = peek(EVD)
+    first = pagedata(3)
+    i = first
+    while i < first + pagedata(4):
+        if slot(i, 0) == 2 and slot(i, 10) == 1:
+            day = d1 + slot(i, 11) - CFIRST
+            if slot(i, 11) >= CFIRST and slot(i, 11) < CFIRST + CLEN:
+                k = 0
+                while k < n:
+                    if peek(evat(k)) == day:
+                        y = slot(i, 3)
+                        if top > 0 and y >= top:
+                            y = y - SCROLL
+                        glass(slot(i, 2) + slot(i, 4) // 2 - 3, y + slot(i, 5) - 2, 7, 7, 3, 0xFF453A, 256, top)
+                        k = n
+                    k = k + 1
+        i = i + 1
+    return 0
+
+
+def caltapday(x, y, top):
+    # a tap on a day of the month: a new event that day
+    c = civil(now() // 86400)
+    d1 = daysof(c // 10000, (c // 100) % 100, 1)
+    first = pagedata(3)
+    i = first
+    while i < first + pagedata(4):
+        if slot(i, 0) == 2 and slot(i, 10) == 1:
+            sy = slot(i, 3)
+            if top > 0 and sy >= top:
+                sy = sy - SCROLL
+            if x >= slot(i, 2) and x < slot(i, 2) + slot(i, 4) and y >= sy and y < sy + slot(i, 5):
+                cell = slot(i, 11)
+                if cell >= CFIRST and cell < CFIRST + CLEN:
+                    return evadd(d1 + cell - CFIRST)
+                return 0
+        i = i + 1
+    return 0
+
+
+def evset():
+    # an event: its name (written sideways), its day, its time, its sound; saved / deleted
+    e = evat(EVI)
+    pagebg()
+    tclear()
+    tput("< Calendar")
+    tdraw(0, 20, 50, 0, th(2), 256, 0)
+    tclear()
+    tput("Event")
+    tdraw(1, W // 2, 50, 1, th(6), 256, 0)
+    glass(20, 86, 440, 64, 16, th(1), 256, 0)
+    tclear()
+    tput("Name  ")
+    tdraw(2, 40, 125, 0, th(7), 256, 0)
+    tclear()
+    tput(e + 16)
+    tdraw(1, 110, 126, 0, th(6), 256, 0)
+    tclear()
+    tput("write >")
+    tdraw(2, 440, 125, 2, th(2), 256, 0)
+    tclear()
+    evdate(peek(e))
+    c = civil(peek(e))
+    tput(" ")
+    tnum(c // 10000, 0)
+    tdraw(1, W // 2, 190, 1, th(6), 256, 0)
+    button(30, 208, 190, 52, "- 1 day", th(1), th(6))
+    button(260, 208, 190, 52, "+ 1 day", th(1), th(6))
+    button(30, 268, 190, 52, "- 1 week", th(1), th(6))
+    button(260, 268, 190, 52, "+ 1 week", th(1), th(6))
+    tclear()
+    evtime(peek(e + 4))
+    tdraw(3, W // 2, 392, 1, th(6), 256, 0)
+    button(30, 410, 190, 52, "- 1 hour", th(1), th(6))
+    button(260, 410, 190, 52, "+ 1 hour", th(1), th(6))
+    button(30, 470, 190, 52, "- 10 min", th(1), th(6))
+    button(260, 470, 190, 52, "+ 10 min", th(1), th(6))
+    glass(20, 538, 440, 58, 16, th(1), 256, 0)
+    tclear()
+    tput("Sound  ")
+    tdraw(2, 40, 574, 0, th(7), 256, 0)
+    tclear()
+    tput(nth(EVSND, peek8(e + 8)))
+    tdraw(1, 110, 575, 0, th(6), 256, 0)
+    tclear()
+    tput("change >")
+    tdraw(2, 440, 574, 2, th(2), 256, 0)
+    button(30, 616, 420, 56, "Save the event", th(2), th(0))
+    button(30, 686, 420, 56, "Delete the event", 0x3A1C1C, 0xFF453A)
+    return 0
+
+
+def evtap(x, y):
+    e = evat(EVI)
+    if y < 80:
+        evsort()
+        evsave()
+        return goto(P_CAL)
+    if y >= 86 and y < 150:
+        return startedit(e + 16, 38, 3)
+    d = peek(e)
+    m = peek(e + 4)
+    if y >= 208 and y < 260:
+        if x < 240:
+            d = d - 1
+        else:
+            d = d + 1
+    if y >= 268 and y < 320:
+        if x < 240:
+            d = d - 7
+        else:
+            d = d + 7
+    if y >= 410 and y < 462:
+        if x < 240:
+            m = m - 60
+        else:
+            m = m + 60
+    if y >= 470 and y < 522:
+        if x < 240:
+            m = m - 10
+        else:
+            m = m + 10
+    if y >= 538 and y < 596:
+        poke8(e + 8, (peek8(e + 8) + 1) % 5)
+        return 1
+    if y >= 616 and y < 672:
+        poke8(e + 9, 0)
+        evsort()
+        evsave()
+        cast("Event saved")
+        return goto(P_CAL)
+    if y >= 686 and y < 742:
+        evdel(EVI)
+        return goto(P_CAL)
+    m = (m + 1440) % 1440
+    poke(e, d)
+    poke(e + 4, m)
+    poke8(e + 9, 0)
+    return 1
+
+
+def evring(m):
+    # at a new minute: an event of today at this minute, not rung yet - it rings as an alarm does
+    global RINGK, RINGE, RUNG
+    today = now() // 86400
+    k = 0
+    while k < peek(EVD):
+        e = evat(k)
+        if peek(e) == today and peek(e + 4) == m and peek8(e + 9) == 0:
+            poke8(e + 9, 1)
+            evsave()
+            RINGK = 1
+            RINGE = k
+            RUNG = m
+            if SLEEP == 1:
+                wake()
+            goto(P_RING)
+            sn = peek8(e + 8)
+            if sn == 0:
+                tune(3)
+            if sn == 1:
+                tune(0)
+            if sn == 2:
+                tune(4)
+            return 1
+        k = k + 1
+    return 0
+
+
+# ---- the life of the interface (M0.9.00): pages that slide in and settle, the press, the ripple ---------------------
+
+def cpw(d, src, n):
+    e = d + n * 4
+    while d < e:
+        poke(d, peek(src))
+        d = d + 4
+        src = src + 4
+    return 0
+
+
+def fillw(d, v, n):
+    e = d + n * 4
+    while d < e:
+        poke(d, v)
+        d = d + 4
+    return 0
+
+
+def transok():
+    if TRON == 0 or LASTP < 0 or TRDIR == 0 or SLEEP == 1 or CAL < 2 or ROT != 0 or ZM != 256 or LAND == 1:
+        return 0
+    if landpage() == 1 or PAGE == P_RING or PAGE == P_TORCH or LASTP == P_TORCH or LASTP == P_XMB:
+        return 0
+    return 1
+
+
+def ease(f):
+    # a slide's place at frame f of 6, in 1/256: quick, a little past the end, then settled
+    return peek(EASEB + f * 4)
+
+
+def transit(real):
+    # the old page (still on the screen) and the new one (made in NEWB) - the new slides over, the old drifts a third
+    global FB
+    ww = W
+    f = 0
+    while f < 6:
+        e = ease(f)
+        y = 0
+        while y < H:
+            d = real + y * LINE
+            nr = NEWB + y * ww * 4
+            orw = OLDB + y * ww * 4
+            if TRDIR == 1 or TRDIR == -1:
+                if TRDIR == 1:
+                    o = ww - ww * e // 256                   # the new page's left edge
+                    if o > 0:
+                        sh = (ww - o) // 3
+                        cpw(d, orw + sh * 4, o)
+                        cpw(d + o * 4, nr, ww - o)
+                    else:
+                        cpw(d, nr - o * 4, ww + o)
+                        fillw(d + (ww + o) * 4, peek(nr + (ww - 1) * 4), 0 - o)
+                else:
+                    o = ww * e // 256 - ww                   # the new page's left edge (from the left)
+                    if o < 0:
+                        sh = (ww + o) // 3
+                        cpw(d, nr - o * 4, ww + o)
+                        cpw(d + (ww + o) * 4, orw + (ww + o - sh) * 4, 0 - o)
+                    else:
+                        fillw(d, peek(nr), o)
+                        cpw(d + o * 4, nr, ww - o)
+            y = y + 1
+        if TRDIR == 2 or TRDIR == 3:
+            if TRDIR == 2:
+                o = H * e // 256 - H                         # the new page's top (from above)
+            else:
+                o = H - H * e // 256                         # (from below)
+            y = 0
+            while y < H:
+                d = real + y * LINE
+                sy = y - o
+                if sy >= 0 and sy < H:
+                    cpw(d, NEWB + sy * ww * 4, ww)
+                elif sy < 0:
+                    if TRDIR == 3:
+                        cpw(d, OLDB + y * ww * 4, ww)
+                    else:
+                        cpw(d, NEWB, ww)
+                else:
+                    if TRDIR == 2:
+                        cpw(d, OLDB + y * ww * 4, ww)
+                    else:
+                        cpw(d, NEWB + (H - 1) * ww * 4, ww)
+                y = y + 1
+        sys(54, SFD, 17926, VI)
+        f = f + 1
+    y = 0
+    while y < H:
+        cpw(real + y * LINE, NEWB + y * ww * 4, ww)
+        y = y + 1
+    return 0
+
+
+def draw():
+    # every page drawn: when the page changed, the new one is made aside and slides in
+    global LASTP, DRAWTO, LINE, TRDIR
+    real = M + peek(VI + 20) * LINE + peek(VI + 16) * 4
+    if PAGE != LASTP and transok() == 1 and NEWB != 0:
+        y = 0
+        while y < H:
+            cpw(OLDB + y * W * 4, real + y * LINE, W)        # the old page as it is on the screen
+            y = y + 1
+        keep = LINE
+        DRAWTO = NEWB
+        LINE = W * 4
+        drawpage()
+        LINE = keep
+        DRAWTO = 0
+        LASTP = PAGE
+        transit(real)
+        TRDIR = 0
+        return 0
+    LASTP = PAGE
+    TRDIR = 0
+    return drawpage()
+
+
+def pressfx(top):
+    # the place pressed, darkened while the finger is on it; the ripple where a tap was
+    if PRESSK >= 0 and DOWN == 1 and ZM == 256:
+        x = slot(PRESSK, 2)
+        y = slot(PRESSK, 3)
+        if top > 0 and y >= top:
+            y = y - SCROLL
+        w = slot(PRESSK, 4)
+        h = slot(PRESSK, 5)
+        r = w
+        if h < r:
+            r = h
+        glass(x, y, w, h, r // 4, 0x000000, 80, top)
+    if RIPT > 0:
+        r = 18 + (9 - RIPT) * 12
+        glass(RIPX - r, RIPY - r, r * 2, r * 2, r, 0xFFFFFF, RIPT * 9, 0)
+    return 0
+
+
+def lockblit(i):
+    # the lock screen's picture moved TOX, TOY points (its edges repeated into the gap)
+    e = PK + OIMG + i * 16
+    w = peek(e)
+    h = peek(e + 4)
+    m = image(i)
+    y = 0
+    while y < H:
+        sy = y - TOY
+        if sy < 0:
+            sy = 0
+        if sy >= h:
+            sy = h - 1
+        src = m + sy * w * 4
+        d = FB + y * LINE
+        if TOX >= 0:
+            fillw(d, peek(src), TOX)
+            cpw(d + TOX * 4, src, W - TOX)
+        else:
+            cpw(d, src - TOX * 4, W + TOX)
+            fillw(d + (W + TOX) * 4, peek(src + (W - 1) * 4), 0 - TOX)
+        y = y + 1
+    return 0
+
+
+def tilttick():
+    # the tilt, smoothed, as the lock screen's shift: up to 14 points sideways, 10 up and down
+    global TOX, TOY
+    if ACC == 0:
+        return 0
+    tx = 0 - AY * 14 // 117
+    ty = (AX - 60) * 10 // 117
+    if tx > 14:
+        tx = 14
+    if tx < -14:
+        tx = -14
+    if ty > 10:
+        ty = 10
+    if ty < -10:
+        ty = -10
+    ox = TOX
+    oy = TOY
+    TOX = TOX + (tx - TOX) // 3
+    TOY = TOY + (ty - TOY) // 3
+    if TOX != ox or TOY != oy:
+        return 1
+    return 0
+
+
+def hmaxof():
+    # how far the page scrolls (0: it does not)
+    if PAGE >= 40 or pagedata(1) == 0:
+        return 0
+    e = PK + OIMG + pagedata(0) * 16
+    m = peek(e + 4) - H
+    if m < 0:
+        m = 0
+    return m
+
+
+
 def themeinit():
     # each theme: background, card, four accents, text, dim, then the combination's own four colours - the
     # combinations are Sanzo Wada's (Haishoku Soukan, 1933-34: A Dictionary of Color Combinations), the colours as
@@ -6390,7 +7113,7 @@ def themeinit():
 
 
 def main():
-    global WPF, WVEL, WPH, LBUF, MIXP, BGT, SH, SNDP, MSHOWN, TOASTT, LPF, ALD, MSG, TICK, IDLE, SHOWT, FB, LINE, ROFF, GOFF, BOFF, M, W, H, SFD, LASTMIN, NIMG, OIMG, OPG, OSL, OFN, TXT, CR, COMP, NOTES
+    global ANT, OLDB, NEWB, EVD, RIPT, SCROLL, WPF, WVEL, WPH, LBUF, MIXP, BGT, SH, SNDP, MSHOWN, TOASTT, LPF, ALD, MSG, TICK, IDLE, SHOWT, FB, LINE, ROFF, GOFF, BOFF, M, W, H, SFD, LASTMIN, NIMG, OIMG, OPG, OSL, OFN, TXT, CR, COMP, NOTES
     TXT = TB
     sys(39, "/proc", 493, 0)
     sys6(21, "proc", "/proc", "proc", 0, 0, 0)
@@ -6445,7 +7168,17 @@ def main():
     MIXP = SH + 1024
     poke(SH, -1)
     LBUF = sys6(192, 0, W * H * 4, 3, 34, -1, 0)           # where a sideways page is made
-    poke8(XMBN, 5)
+    OLDB = sys6(192, 0, W * H * 4, 3, 34, -1, 0)           # the page sliding out, and the one sliding in
+    NEWB = sys6(192, 0, W * H * 4, 3, 34, -1, 0)
+    EVD = sys6(192, 0, 64 + 16 * 64, 3, 34, -1, 0)
+    evload()
+    poke(EASEB, 120)                                         # a slide's six frames: quick, past the end, settled
+    poke(EASEB + 4, 196)
+    poke(EASEB + 8, 240)
+    poke(EASEB + 12, 266)
+    poke(EASEB + 16, 261)
+    poke(EASEB + 20, 256)
+    poke8(XMBN, 6)
     poke8(XMBN + 1, 4)
     poke8(XMBN + 2, 4)
     poke8(XMBN + 3, 1)
@@ -6529,6 +7262,25 @@ def main():
             TOASTT = TOASTT - 1
             if TOASTT == 0:
                 hit = 1
+        if RIPT > 0:
+            RIPT = RIPT - 1
+            hit = 1
+        if ANT > 0:
+            ANT = ANT - 1
+            hit = 1
+        if PAGE == 0 and TICK % 3 == 0 and tilttick() == 1:
+            hit = 1
+        if DOWN == 0 and PAGE < 40 and (SCROLL < 0 or SCROLL > hmaxof()):
+            hm = hmaxof()                                    # let go past an end: it springs back
+            if SCROLL < 0:
+                SCROLL = SCROLL * 2 // 3
+            else:
+                SCROLL = hm + (SCROLL - hm) * 2 // 3
+            if SCROLL > -3 and SCROLL < 0:
+                SCROLL = 0
+            if SCROLL > hm and SCROLL < hm + 3:
+                SCROLL = hm
+            hit = 1
         shsync()
         if soundtick() == 1 and (PAGE == P_MUSIC or PAGE == 2) and TICK % 15 == 0:
             hit = 1
