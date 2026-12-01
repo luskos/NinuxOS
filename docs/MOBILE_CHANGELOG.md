@@ -7,6 +7,29 @@ Settings - so the owner always knows which build is on the phone. How to get it 
 
 Newest first.
 
+- **M0.7.00** (1 December 2026)
+  - The owner: "what else can come handy? ... different themes from this Japanese book about colours that complete
+    each other ... wallpapers to browse a gallery, a file manager ... a game, Tetris, a Mario-like, Snake". Five new
+    apps on the second home page, all drawn by the program (no pictures added to the pack):
+    - **Snake**: steered by a swipe, a tap on the side to turn to, or the PLAY's D-pad; faster as it grows; paused when
+      left, the best kept while the program runs.
+    - **Blocks** (falling blocks): the seven pieces, turns with a step aside at the walls, the landing place shown,
+      rows cleared 100 / 300 / 500 / 800 x the level, faster every 10 rows. Touch: drag sideways to move, down to fall,
+      tap the well to turn, the four buttons; the PLAY's keys: D-pad left / right / down, up / cross / triangle turn,
+      square drops. Both games print "the last key" - if a PLAY button does nothing, its number is there.
+    - **Themes**: the colour combinations of **Sanzo Wada** (Haishoku Soukan, 1933-34 - "A Dictionary of Color
+      Combinations"): eleven of his four-colour combinations chosen for a dark screen, plus NinuxOS's own. The
+      darkest colour of a combination becomes the background, the others the accents. It colours the system's own
+      pages (the games, Files, Themes, Metronome, Bench); the mockup's pictures stay as they are.
+    - **Gallery**: 24 wallpapers made on the phone from the same combinations (gradients with soft moons, and blocks
+      the way Wada's own plates set colours side by side); "Set as background" puts one behind the system's pages.
+    - **Files**: the phone's whole file tree (/, /proc, /sys, the ramdisk), folders first, a file shown as text (the
+      first 8000 bytes). Read only, and devices, descriptors and the kernel's message pipe are never opened (reading
+      them could take the cable's pipe or wait for ever).
+    - The theme and the wallpaper are kept (/prefs.dat, while the constructor lives).
+  - The sound (the owner's photograph of M0.6.04: "start 0", the DSP's audpp enabled): the senses page named no
+    speaker and said 22050 Hz because those lived in the sound process only. Now that process publishes its speaker,
+    its rate and **how many writes the speaker has taken** - a number that grows means the DSP takes the sound.
 - **M0.6.04** (1 December 2026)
   - The owner: "the phone hanged when I tried to play anything". A write to the PCM out waits until the speaker takes
     the sound - and it waited in the one process that also draws the screen and reads the touch. Now **the sound is a

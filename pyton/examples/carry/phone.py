@@ -258,6 +258,61 @@ L2 = "zxcvbnm"
 N0 = "1234567890"
 N1 = "-/:;()&@?"
 N2 = ".,!'#%+"
+P_SNAKE = 47
+P_BLOCKS = 48
+P_GALLERY = 49
+P_THEMES = 50
+P_FILES = 51
+THEME = 0
+WALL = -1
+TH = bytes(640)
+PREFB = bytes(8)
+RNG = 20261201
+GIDX = 0
+GKEY = 0
+GAX = 0
+GAY = 0
+GDT = -1
+GSW = 0
+SNK = bytes(2080)
+SOCC = bytes(520)
+SHEAD = 0
+SLEN = 0
+SDIR = 1
+SNDIR = 1
+SFOOD = 0
+SSCORE = 0
+SBEST = 0
+SRUN = 0
+SOVER = 0
+BRD = bytes(200)
+PCS = bytes(112)
+BPTS = bytes(20)
+BKICK = bytes(20)
+BP = 0
+BR = 0
+BX = 0
+BY = 0
+BNEXT = 0
+BSC = 0
+BLN = 0
+BRUN = 0
+BOVER = 0
+BBEST = 0
+BGT = 0
+FPATH = bytes(256)
+FP2 = bytes(256)
+FDIR = bytes(32768)
+FENT = bytes(2000)
+FTX = bytes(8200)
+FN = 0
+FSCR = 0
+FVIEW = 0
+FLEN = 0
+FLINES = 0
+FLOADED = 0
+THN = "NinuxOS - the system's own|No. 247 - Apricot Yellow, Raw Sienna|No. 284 - Apricot Yellow, Sea Green|No. 298 - Lemon Yellow, Peach Red|No. 256 - Vinaceous Cinnamon, Orange|No. 265 - Apricot Yellow, Olive Yellow|No. 340 - Neutral Gray, Sea Green|No. 325 - Naples Yellow, Yellow Ocher|No. 342 - Cream Yellow, Corinthian Pink|No. 339 - Light Glaucous Blue, Ochraceous Salmon|No. 248 - Grayish Lavender - A, Eosine Pink|No. 189 - Lemon Yellow, Venice Green|"
+NTH = 12
 DAYS = "Thursday|Friday|Saturday|Sunday|Monday|Tuesday|Wednesday|"
 MONS = "January|February|March|April|May|June|July|August|September|October|November|December|"
 
@@ -869,10 +924,12 @@ def value(v, cell):
             tput("- see Settings, General, The phone's senses")
         if SNDST == 4:
             tput("playing to ")
-            tput(SNDDEV)
+            tput(SH + 64)
             tput(" at ")
-            tnum(SR, 0)
-            tput(" Hz")
+            tnum(peek(SH + 44), 0)
+            tput(" Hz, ")
+            tnum(peek(SH + 48), 0)
+            tput(" writes taken")
         if SNDST == 8:
             tput("open, but not routed to ")
             tput(SNDDEV)
@@ -942,6 +999,22 @@ def draw():
             metro()
         if PAGE == P_BENCH:
             bench()
+        if PAGE == P_SNAKE:
+            snake()
+        if PAGE == P_BLOCKS:
+            blocks()
+        if PAGE == P_GALLERY:
+            gallery()
+        if PAGE == P_THEMES:
+            themes()
+        if PAGE == P_FILES:
+            files()
+        if TOASTT > 0:
+            tclear()
+            tput(TOASTB)
+            tw = twidth(0) + 40
+            glass(W // 2 - tw // 2, H - 230, tw, 50, 25, 0x2C2C2E, 245, 0)
+            tdraw(0, W // 2, H - 198, 1, 0xFFFFFF, 256, 0)
         sys(54, SFD, 17926, VI)
         return 0
     if ROT != 0:
@@ -1216,6 +1289,16 @@ def codetap(x, y):
         return 0
     if PAGE == P_METRO:
         return metrotap(x, y)
+    if PAGE == P_SNAKE:
+        return snaketap(x, y)
+    if PAGE == P_BLOCKS:
+        return blockstap(x, y)
+    if PAGE == P_GALLERY:
+        return gallerytap(x, y)
+    if PAGE == P_THEMES:
+        return themetap(x, y)
+    if PAGE == P_FILES:
+        return filestap(x, y)
     if PAGE == P_BENCH:
         if y < 100:
             return goto(P_HOME2)
@@ -1288,13 +1371,8 @@ def alarms():
 
 
 def metro():
-    box(0, 0, W, H, 0)
-    tclear()
-    tput("< Home")
-    tdraw(0, 20, 50, 0, 0x0A84FF, 256, 0)
-    tclear()
-    tput("Metronome")
-    tdraw(1, W // 2, 50, 1, 0xFFFFFF, 256, 0)
+    pagebg()
+    header("Metronome", "< Home")
     tclear()
     tnum(MBPM, 0)
     tdraw(3, W // 2, 210, 1, 0xFFFFFF, 256, 0)
@@ -1361,13 +1439,8 @@ def metrotap(x, y):
 
 
 def bench():
-    box(0, 0, W, H, 0)
-    tclear()
-    tput("< Home")
-    tdraw(0, 20, 50, 0, 0x0A84FF, 256, 0)
-    tclear()
-    tput("Bench")
-    tdraw(1, W // 2, 50, 1, 0xFFFFFF, 256, 0)
+    pagebg()
+    header("Bench", "< Home")
     tclear()
     tput("What this phone does in a second")
     tdraw(2, W // 2, 110, 1, 0x8E8E93, 256, 0)
@@ -1500,7 +1573,7 @@ def diag():
     tput("< Settings")
     tdraw(0, 20, 50, 0, 0x0A84FF, 256, 0)
     tclear()
-    tput("The phone's senses - M0.6.04")
+    tput("The phone's senses - M0.7.00")
     y = dline(100, 1, 0xFFFFFF)
     tclear()
     tput("Touch raw ")
@@ -1777,8 +1850,17 @@ def calcpress(k):
 
 
 def goto(p):
-    global PAGE, SCROLL, BACKTO, EDPEND
+    global PAGE, SCROLL, BACKTO, EDPEND, SRUN, BRUN, FLOADED
     EDPEND = 0
+    if p != PAGE and SRUN == 1:
+        SRUN = 2                                             # a game left is paused, not lost
+    if p != PAGE and BRUN == 1:
+        BRUN = 2
+    if p == P_FILES and FLOADED == 0:
+        FLOADED = 1
+        poke8(FPATH, 47)
+        poke8(FPATH + 1, 0)
+        fload()
     if p >= 40 and PAGE < 40:
         BACKTO = PAGE
     if p == P_TORCH:
@@ -2007,6 +2089,7 @@ def tapat(x, y):
 
 def finger():
     # the finger lifted: a swipe or a tap
+    global CX, CY
     dy = UY - DY
     dx = UX - DX
     if ROT != 0:
@@ -2016,6 +2099,21 @@ def finger():
             stopsound()
             vibrate(0)
             return goto(1)
+        if PAGE == P_SNAKE or PAGE == P_BLOCKS:
+            if GSW == 1 and GDT == DOWNT:
+                return 1                                     # the finger steered as it moved: no tap
+            if iabs(dx) > 40 or iabs(dy) > 40:
+                CX = UX
+                CY = UY
+                return gamemove()
+        if PAGE == P_GALLERY and iabs(dx) > 80 and iabs(dy) < 80:
+            if dx < 0:
+                return gallerytap(W - 10, H - 130)
+            return gallerytap(10, H - 130)
+        if PAGE == P_FILES and iabs(dy) > 60 and iabs(dx) < 80:
+            if dy < 0:
+                return filescroll(1)
+            return filescroll(-1)
         return codetap(UX, UY)
     if DY > H - 60 and dy < -60 and PAGE != 0:              # up from the home bar - before any scroll
         if PAGE == 1 or PAGE == P_HOME2:
@@ -2069,6 +2167,8 @@ def finger():
 def moved():
     # the finger moves while down: a page taller than the screen scrolls under its header
     global DRAG, SCROLL
+    if PAGE == P_SNAKE or PAGE == P_BLOCKS:
+        return gamemove()
     if PAGE >= 40:
         return 0
     top = pagedata(1)
@@ -2191,7 +2291,7 @@ def wake():
 
 
 def onkey(code):
-    global ROT, NOEDIT, PAGE, MENU
+    global ROT, NOEDIT, PAGE, MENU, SRUN, BRUN
     if code == 116:                                          # Power: dark / awake
         if SLEEP == 1:
             return wake()
@@ -2202,6 +2302,14 @@ def onkey(code):
         return 0
     if PAGE == P_RING:
         return ringstop()
+    if (PAGE == P_SNAKE or PAGE == P_BLOCKS) and code != 158 and code != 102:
+        return gamekey(code)
+    if (PAGE == P_SNAKE or PAGE == P_BLOCKS) and code == 158:
+        gamekey(0)
+        if SRUN == 1:
+            SRUN = 2
+        if BRUN == 1:
+            BRUN = 2
     if PAGE >= 40 and code == 158:
         if PAGE == P_ALSET:
             return goto(P_CLOCK)
@@ -3996,6 +4104,8 @@ def soundchild():
         bs = 4800
     fo = bs // (2 * SCH)                                     # frames per write at the device's rate
     fi = fo * 22050 // SR                                    # the same time at 22050
+    pcopy(SH + 64, SNDDEV)                                   # what the screen's side shows
+    poke(SH + 44, SR)
     while 1:
         if peek(SH + 32) != CSEQ:
             CSEQ = peek(SH + 32)
@@ -4033,7 +4143,8 @@ def soundchild():
             else:
                 poke(SNDBUF2 + j * 4, v)
             j = j + 1
-        sys(4, SNDFD, SNDBUF2, fo * SCH * 2)                 # waits for the speaker - here only
+        if sys(4, SNDFD, SNDBUF2, fo * SCH * 2) > 0:         # waits for the speaker - here only
+            poke(SH + 48, peek(SH + 48) + 1)
     return 0
 
 
@@ -4132,8 +4243,1164 @@ def loadpack():
     return receive()
 
 
+# ---- M0.7.00: themes, the gallery, files, Snake, Blocks ----------------------------------------------------------------
+
+def th(k):
+    # the chosen theme's colour k (0 background, 1 card, 2..5 accents, 6 text, 7 dim, 8..11 the combination)
+    return peek(TH + THEME * 48 + k * 4)
+
+
+def thc(t, k):
+    return peek(TH + t * 48 + k * 4)
+
+
+def scr(c):
+    return rgb((c >> 16) & 255, (c >> 8) & 255, c & 255)
+
+
+def lerpc(a, b, t, n):
+    # a colour t / n of the way from a to b (both 0xRRGGBB)
+    ar = (a >> 16) & 255
+    ag = (a >> 8) & 255
+    ab = a & 255
+    r = ar + ((((b >> 16) & 255) - ar) * t) // n
+    g = ag + ((((b >> 8) & 255) - ag) * t) // n
+    bl = ab + (((b & 255) - ab) * t) // n
+    return (r << 16) | (g << 8) | bl
+
+
+def rnd(n):
+    global RNG
+    RNG = RNG * 1103515245 + 12345
+    return ((RNG >> 16) & 32767) % n
+
+
+def prefsave():
+    poke(PREFB, THEME)
+    poke(PREFB + 4, WALL)
+    fd = sys(5, "/prefs.dat", 577, 420)
+    if fd >= 0:
+        sys(4, fd, PREFB, 8)
+        sys(6, fd, 0, 0)
+    return 0
+
+
+def prefload():
+    global THEME, WALL
+    fd = sys(5, "/prefs.dat", 0, 0)
+    if fd < 0:
+        return 0
+    n = sys(3, fd, PREFB, 8)
+    sys(6, fd, 0, 0)
+    if n == 8:
+        THEME = peek(PREFB)
+        WALL = peek(PREFB + 4)
+        if THEME < 0 or THEME >= NTH:
+            THEME = 0
+        if WALL < -1 or WALL >= NTH * 2:
+            WALL = -1
+    return 0
+
+
+def pagebg():
+    # the background of the system's own pages: the theme's, or the chosen wallpaper, dimmed
+    if WALL >= 0:
+        return wallpaper(WALL, 80)
+    box(0, 0, W, H, scr(th(0)))
+    return 0
+
+
+def header(title, back):
+    tclear()
+    tput(back)
+    tdraw(0, 20, 50, 0, th(2), 256, 0)
+    tclear()
+    tput(title)
+    tdraw(1, W // 2, 50, 1, th(6), 256, 0)
+    return 0
+
+
+def dimc(c, d):
+    return lerpc(0, c, d, 256)
+
+
+def wallpaper(i, d):
+    # wallpaper i, made here (nothing stored): the colours of combination i % NTH, the way i // NTH - d / 256 bright
+    t = i % NTH
+    s0 = dimc(thc(t, 8), d)
+    s1 = dimc(thc(t, 9), d)
+    s2 = dimc(thc(t, 10), d)
+    s3 = dimc(thc(t, 11), d)
+    if i // NTH == 0:
+        # a gradient through the colours, three soft moons over it
+        y = 0
+        while y < H:
+            if y < H // 2:
+                c = lerpc(s0, s1, y, H // 2)
+            else:
+                c = lerpc(s1, s2, y - H // 2, H - H // 2)
+            box(0, y, W, 1, scr(c))
+            y = y + 1
+        glass(250, 120, 300, 300, 150, s3, 120, 0)
+        glass(-90, 430, 260, 260, 130, s2, 90, 0)
+        glass(300, 620, 160, 160, 80, s3, 150, 0)
+        return 0
+    # Wada's own plates: the colours side by side as blocks
+    a = 300 + (t * 37) % 140
+    b = a + 120 + (t * 53) % 90
+    box(0, 0, W, a, scr(s3))
+    box(0, a, W, b - a, scr(s1))
+    box(0, b, W, H - b, scr(s0))
+    box(300 - (t * 29) % 160, a - 130, 180, 260, scr(s2))
+    glass(40, b + 60, 150, 150, 75, s2, 256, 0)
+    return 0
+
+
+# ---- the gallery: wallpapers to browse ---------------------------------------------------------------------------
+
+def gallery():
+    wallpaper(GIDX, 256)
+    glass(0, 0, W, 100, 0, 0x000000, 120, 0)
+    tclear()
+    tput("< Home")
+    tdraw(0, 20, 50, 0, 0xFFFFFF, 256, 0)
+    tclear()
+    tnum(GIDX + 1, 0)
+    tput(" of ")
+    tnum(NTH * 2, 0)
+    tdraw(1, W // 2, 50, 1, 0xFFFFFF, 256, 0)
+    tclear()
+    if GIDX % NTH == 0:
+        tput("The NinuxOS colours")
+    else:
+        tput("Sanzo Wada's combination ")
+        tput(nth(THN, GIDX % NTH))
+    tdraw(2, W // 2, 82, 1, 0xE5E5EA, 256, 0)
+    glass(0, H - 170, W, 170, 0, 0x000000, 120, 0)
+    button(20, H - 160, 90, 56, "<", 0x2C2C2E, 0xFFFFFF)
+    button(370, H - 160, 90, 56, ">", 0x2C2C2E, 0xFFFFFF)
+    if WALL == GIDX:
+        button(120, H - 160, 240, 56, "The background now", 0x30D158, 0x000000)
+    else:
+        button(120, H - 160, 240, 56, "Set as background", 0xFFFFFF, 0x000000)
+    tclear()
+    tput("Swipe for the next - the system's own pages use it")
+    tdraw(2, W // 2, H - 76, 1, 0xC7C7CC, 256, 0)
+    return 0
+
+
+def gallerytap(x, y):
+    global GIDX, WALL
+    if y < 100:
+        return goto(P_HOME2)
+    if y >= H - 160 and y < H - 104:
+        if x < 115:
+            GIDX = (GIDX + NTH * 2 - 1) % (NTH * 2)
+        elif x > 365:
+            GIDX = (GIDX + 1) % (NTH * 2)
+        elif WALL == GIDX:
+            WALL = -1
+            prefsave()
+            toast("The theme's own background")
+        else:
+            WALL = GIDX
+            prefsave()
+            toast("Wallpaper set")
+        return 1
+    return 0
+
+
+# ---- themes --------------------------------------------------------------------------------------------------------
+
+def themes():
+    pagebg()
+    header("Themes", "< Home")
+    tclear()
+    tput("Colour combinations by Sanzo Wada, 1933")
+    tdraw(2, W // 2, 90, 1, th(7), 256, 0)
+    k = 0
+    while k < NTH:
+        x = 16 + (k % 2) * 228
+        y = 110 + (k // 2) * 106
+        if k == THEME:
+            glass(x - 4, y - 4, 228, 104, 20, th(2), 256, 0)
+        glass(x, y, 220, 96, 16, thc(k, 0), 256, 0)
+        j = 0
+        while j < 4:
+            glass(x + 16 + j * 48, y + 14, 40, 40, 12, thc(k, 8 + j), 256, 0)
+            j = j + 1
+        tclear()
+        p = nth(THN, k)
+        n = 0
+        while peek8(p + n) != 0 and peek8(p + n) != 124 and peek8(p + n) != 32:
+            n = n + 1
+        if k == 0:
+            tput("NinuxOS")
+        else:
+            tput("No.")
+            tput(p + n)
+        q = 0
+        while peek8(TB + q) != 0:
+            if peek8(TB + q) == 32 and peek8(TB + q + 1) == 45:
+                poke8(TB + q, 0)                             # "No. 247" only: the names are written below
+            q = q + 1
+        tdraw(2, x + 16, y + 80, 0, thc(k, 6), 256, 0)
+        k = k + 1
+    tclear()
+    tput(nth(THN, THEME))
+    tdraw(2, W // 2, 760, 1, th(6), 256, 0)
+    return 0
+
+
+def themetap(x, y):
+    global THEME
+    if y < 100:
+        return goto(P_HOME2)
+    if y < 110 or y >= 110 + 6 * 106:
+        return 0
+    k = ((y - 110) // 106) * 2 + (x - 12) // 228
+    if k >= 0 and k < NTH:
+        THEME = k
+        prefsave()
+        return 1
+    return 0
+
+
+# ---- files: the phone's own file tree, read only -----------------------------------------------------------------
+
+def dotname(nm):
+    if peek8(nm) != 46:
+        return 0
+    if peek8(nm + 1) == 0:
+        return 1
+    if peek8(nm + 1) == 46 and peek8(nm + 2) == 0:
+        return 1
+    return 0
+
+
+def fkey(o):
+    # folders first
+    t = peek8(FDIR + o + 18)
+    if t == 4:
+        return 0
+    return 1
+
+
+def fless(a, b):
+    ka = fkey(a)
+    kb = fkey(b)
+    if ka < kb:
+        return 1
+    if ka > kb:
+        return 0
+    p = FDIR + a + 19
+    q = FDIR + b + 19
+    i = 0
+    while peek8(p + i) != 0 and peek8(p + i) == peek8(q + i):
+        i = i + 1
+    if peek8(p + i) < peek8(q + i):
+        return 1
+    return 0
+
+
+def fload():
+    global FN, FSCR, FVIEW
+    FN = 0
+    FSCR = 0
+    FVIEW = 0
+    fd = sys(5, FPATH, 16384 | 2048, 0)                      # O_DIRECTORY | O_NONBLOCK
+    if fd < 0:
+        FN = -1
+        return 0
+    tot = 0
+    n = 1
+    while n > 0 and tot < 30000:
+        n = sys(217, fd, FDIR + tot, 32768 - tot)            # getdents64
+        if n > 0:
+            tot = tot + n
+    sys(6, fd, 0, 0)
+    o = 0
+    while o < tot and FN < 500:
+        rl = peek8(FDIR + o + 16) | (peek8(FDIR + o + 17) << 8)
+        if rl <= 0:
+            o = tot
+        else:
+            if dotname(FDIR + o + 19) == 0:
+                poke(FENT + FN * 4, o)
+                FN = FN + 1
+            o = o + rl
+    i = 1
+    while i < FN:                                            # in order: folders, then by name
+        v = peek(FENT + i * 4)
+        j = i - 1
+        while j >= 0 and fless(v, peek(FENT + j * 4)):
+            poke(FENT + (j + 1) * 4, peek(FENT + j * 4))
+            j = j - 1
+        poke(FENT + (j + 1) * 4, v)
+        i = i + 1
+    return 1
+
+
+def fjoin(nm):
+    # FP2: FPATH / nm
+    pcopy(FP2, FPATH)
+    i = 0
+    while peek8(FP2 + i) != 0:
+        i = i + 1
+    if i > 1:
+        poke8(FP2 + i, 47)
+        i = i + 1
+    k = 0
+    while peek8(nm + k) != 0 and i < 250:
+        poke8(FP2 + i, peek8(nm + k))
+        i = i + 1
+        k = k + 1
+    poke8(FP2 + i, 0)
+    return 0
+
+
+def fup():
+    i = 0
+    last = 0
+    while peek8(FPATH + i) != 0:
+        if peek8(FPATH + i) == 47:
+            last = i
+        i = i + 1
+    if last == 0:
+        poke8(FPATH + 1, 0)
+    else:
+        poke8(FPATH + last, 0)
+    return fload()
+
+
+def fopen():
+    # a file shown as text: a device, a pipe and the program's own descriptors are not opened (reading them could
+    # take what is not ours, or wait for ever); nothing is ever written
+    global FVIEW, FLEN, FSCR
+    FVIEW = 1
+    FSCR = 0
+    FLEN = -2
+    if has(FP2, "/dev/") == 1 or has(FP2, "/fd/") == 1 or has(FP2, "kmsg") == 1:
+        return 1
+    fd = sys(5, FP2, 2048, 0)                                 # O_RDONLY | O_NONBLOCK
+    if fd < 0:
+        FLEN = -1
+        return 1
+    n = sys(3, fd, FTX, 8000)
+    sys(6, fd, 0, 0)
+    if n < 0:
+        n = 0
+    i = 0
+    while i < n:
+        c = peek8(FTX + i)
+        if c == 9 or c == 13:
+            poke8(FTX + i, 32)
+        elif (c < 32 and c != 10) or c > 126:
+            poke8(FTX + i, 127)
+        i = i + 1
+    poke8(FTX + n, 0)
+    FLEN = n
+    return 1
+
+
+def files():
+    global CR, FLINES
+    pagebg()
+    if FVIEW == 1:
+        header("", "< Folder")
+        tclear()
+        k = 0
+        i = 0
+        while peek8(FP2 + i) != 0:
+            if peek8(FP2 + i) == 47:
+                k = i + 1
+            i = i + 1
+        tput(FP2 + k)
+        tdraw(1, W // 2, 50, 1, th(6), 256, 0)
+        tclear()
+        if FLEN == -2:
+            tput("A device or a descriptor - not opened")
+        elif FLEN == -1:
+            tput("It could not be opened")
+        elif FLEN == 0:
+            tput("Empty (or it gives nothing to read)")
+        else:
+            tnum(FLEN, 0)
+            tput(" bytes read (the first 8000 at most)")
+        tdraw(2, W // 2, 88, 1, th(7), 256, 0)
+        if FLEN > 0:
+            FLINES = wrap(FTX, 2, 440, 20, 130, 22, FSCR, 29, th(6), 0)
+        return 0
+    header("Files", "< Home")
+    tclear()
+    tput(FPATH)
+    tdraw(2, W // 2, 88, 1, th(7), 256, 0)
+    up = 0
+    if peek8(FPATH + 1) != 0:
+        up = 1
+    if FN < 0:
+        tclear()
+        tput("This folder could not be opened")
+        tdraw(0, W // 2, 200, 1, th(6), 256, 0)
+        return 0
+    r = 0
+    CR = 455
+    while r < 11 and FSCR + r < FN + up:
+        v = FSCR + r
+        y = 106 + r * 58
+        glass(12, y, 456, 52, 12, th(1), 256, 0)
+        tclear()
+        if up == 1 and v == 0:
+            glass(24, y + 10, 32, 32, 10, th(7), 256, 0)
+            tput("..   up one folder")
+            tdraw(0, 70, y + 33, 0, th(7), 256, 0)
+        else:
+            o = peek(FENT + (v - up) * 4)
+            t = peek8(FDIR + o + 18)
+            c = th(3)
+            if t == 4:
+                c = th(2)
+            if t == 10:
+                c = th(4)
+            glass(24, y + 10, 32, 32, 10, c, 256, 0)
+            tput(FDIR + o + 19)
+            tdraw(0, 70, y + 33, 0, th(6), 256, 0)
+        r = r + 1
+    CR = W
+    tclear()
+    tnum(FN, 0)
+    tput(" here - swipe up / down - read only")
+    tdraw(2, W // 2, H - 76, 1, th(7), 256, 0)
+    return 0
+
+
+def filestap(x, y):
+    global FVIEW
+    if y < 100:
+        if FVIEW == 1:
+            FVIEW = 0
+            return 1
+        return goto(P_HOME2)
+    if FVIEW == 1 or FN < 0 or y < 106:
+        return 0
+    up = 0
+    if peek8(FPATH + 1) != 0:
+        up = 1
+    v = FSCR + (y - 106) // 58
+    if v >= FN + up:
+        return 0
+    if up == 1 and v == 0:
+        return fup()
+    o = peek(FENT + (v - up) * 4)
+    fjoin(FDIR + o + 19)
+    t = peek8(FDIR + o + 18)
+    if t == 4 or t == 10 or t == 0:
+        fd = sys(5, FP2, 16384 | 2048, 0)
+        if fd >= 0:
+            sys(6, fd, 0, 0)
+            pcopy(FPATH, FP2)
+            return fload()
+    return fopen()
+
+
+def filescroll(d):
+    global FSCR
+    if FVIEW == 1:
+        FSCR = FSCR + d * 10
+        if FSCR > FLINES - 10:
+            FSCR = FLINES - 10
+    else:
+        FSCR = FSCR + d * 8
+        if FSCR > FN - 6:
+            FSCR = FN - 6
+    if FSCR < 0:
+        FSCR = 0
+    return 1
+
+
+# ---- Snake ---------------------------------------------------------------------------------------------------------
+
+def snakenew():
+    global SHEAD, SLEN, SDIR, SNDIR, SSCORE, SRUN, SOVER
+    i = 0
+    while i < 520:
+        poke8(SOCC + i, 0)
+        i = i + 1
+    k = 0
+    while k < 4:
+        c = 13 * 20 + 6 + k
+        poke(SNK + k * 4, c)
+        poke8(SOCC + c, 1)
+        k = k + 1
+    SHEAD = 3
+    SLEN = 4
+    SDIR = 1
+    SNDIR = 1
+    SSCORE = 0
+    SOVER = 0
+    SRUN = 1
+    snakefood()
+    return 1
+
+
+def snakefood():
+    global SFOOD
+    c = rnd(520)
+    while peek8(SOCC + c) == 1:
+        c = (c + 1) % 520
+    SFOOD = c
+    return 0
+
+
+def snakeover():
+    global SRUN, SOVER, SBEST
+    SRUN = 0
+    SOVER = 1
+    if SSCORE > SBEST:
+        SBEST = SSCORE
+    vibrate(250)
+    return 1
+
+
+def snakestep():
+    global SHEAD, SLEN, SDIR, SSCORE
+    SDIR = SNDIR
+    h = peek(SNK + SHEAD * 4)
+    r = h // 20
+    c = h % 20
+    if SDIR == 0:
+        r = r - 1
+    if SDIR == 1:
+        c = c + 1
+    if SDIR == 2:
+        r = r + 1
+    if SDIR == 3:
+        c = c - 1
+    if r < 0 or r >= 26 or c < 0 or c >= 20:
+        return snakeover()
+    n = r * 20 + c
+    grow = 0
+    if n == SFOOD:
+        grow = 1
+    if grow == 0:
+        ti = (SHEAD - SLEN + 1 + 520) % 520
+        poke8(SOCC + peek(SNK + ti * 4), 0)                  # the tail moves on first: the head may take its place
+    if peek8(SOCC + n) == 1:
+        return snakeover()
+    SHEAD = (SHEAD + 1) % 520
+    poke(SNK + SHEAD * 4, n)
+    poke8(SOCC + n, 1)
+    if grow == 1:
+        SLEN = SLEN + 1
+        SSCORE = SSCORE + 1
+        vibrate(25)
+        if SLEN >= 518:
+            return snakeover()
+        snakefood()
+    return 1
+
+
+def snakespeed():
+    s = 7 - SSCORE // 5
+    if s < 3:
+        s = 3
+    return s
+
+
+def snakedir(d):
+    global SNDIR
+    if (d + 2) % 4 != SDIR:
+        SNDIR = d
+    return 1
+
+
+def lastkey(y):
+    if GKEY > 0:
+        tclear()
+        tput("the last key: ")
+        tnum(GKEY, 0)
+        tdraw(2, W // 2, y, 1, th(7), 256, 0)
+    return 0
+
+
+def snake():
+    box(0, 0, W, H, scr(th(0)))
+    header("Snake", "< Home")
+    tclear()
+    tput("Score ")
+    tnum(SSCORE, 0)
+    tput("      Best ")
+    tnum(SBEST, 0)
+    tdraw(0, W // 2, 118, 1, th(6), 256, 0)
+    glass(16, 144, 448, 580, 14, th(1), 256, 0)
+    k = 0
+    while k < SLEN:
+        c = peek(SNK + ((SHEAD - k + 520) % 520) * 4)
+        col = th(3)
+        if k == 0:
+            col = th(2)
+        glass(20 + (c % 20) * 22 + 1, 148 + (c // 20) * 22 + 1, 20, 20, 6, col, 256, 0)
+        k = k + 1
+    if SRUN != 0 or SOVER == 1:
+        glass(20 + (SFOOD % 20) * 22 + 2, 148 + (SFOOD // 20) * 22 + 2, 18, 18, 9, th(5), 256, 0)
+    if SRUN != 1:
+        glass(60, 340, 360, 130, 24, 0x000000, 170, 0)
+        tclear()
+        if SOVER == 1:
+            tput("Game over - tap to play again")
+        elif SRUN == 2:
+            tput("Paused - tap to go on")
+        else:
+            tput("Tap to play")
+        tdraw(0, W // 2, 400, 1, 0xFFFFFF, 256, 0)
+        tclear()
+        tput("swipe, tap where to go, or the D-pad")
+        tdraw(2, W // 2, 436, 1, 0xC7C7CC, 256, 0)
+    lastkey(760)
+    return 0
+
+
+def snaketap(x, y):
+    global SRUN
+    if y < 100:
+        if SRUN == 1:
+            SRUN = 2
+        return goto(P_HOME2)
+    if SRUN == 0:
+        return snakenew()
+    if SRUN == 2:
+        SRUN = 1
+        return 1
+    h = peek(SNK + SHEAD * 4)
+    hx = 20 + (h % 20) * 22 + 11
+    hy = 148 + (h // 20) * 22 + 11
+    if SDIR == 0 or SDIR == 2:                               # going up or down: a tap turns it left or right
+        if x < hx:
+            return snakedir(3)
+        return snakedir(1)
+    if y < hy:
+        return snakedir(0)
+    return snakedir(2)
+
+
+# ---- Blocks (falling blocks) ---------------------------------------------------------------------------------------
+
+def blocksinit():
+    # the seven pieces in their four turns, each a 4 x 4 mask (the top left is the highest bit)
+    poke(PCS + 0, 0x0F00)
+    poke(PCS + 4, 0x2222)
+    poke(PCS + 8, 0x00F0)
+    poke(PCS + 12, 0x4444)
+    poke(PCS + 16, 0x8E00)
+    poke(PCS + 20, 0x6440)
+    poke(PCS + 24, 0x0E20)
+    poke(PCS + 28, 0x44C0)
+    poke(PCS + 32, 0x2E00)
+    poke(PCS + 36, 0x4460)
+    poke(PCS + 40, 0x0E80)
+    poke(PCS + 44, 0xC440)
+    poke(PCS + 48, 0x6600)
+    poke(PCS + 52, 0x6600)
+    poke(PCS + 56, 0x6600)
+    poke(PCS + 60, 0x6600)
+    poke(PCS + 64, 0x6C00)
+    poke(PCS + 68, 0x4620)
+    poke(PCS + 72, 0x06C0)
+    poke(PCS + 76, 0x8C40)
+    poke(PCS + 80, 0x4E00)
+    poke(PCS + 84, 0x4640)
+    poke(PCS + 88, 0x0E40)
+    poke(PCS + 92, 0x4C40)
+    poke(PCS + 96, 0xC600)
+    poke(PCS + 100, 0x2640)
+    poke(PCS + 104, 0x0C60)
+    poke(PCS + 108, 0x4C80)
+    poke(BPTS + 4, 100)                                      # a row, two, three, four at once
+    poke(BPTS + 8, 300)
+    poke(BPTS + 12, 500)
+    poke(BPTS + 16, 800)
+    poke(BKICK + 4, -1)                                      # a turn against a wall: tried a step aside
+    poke(BKICK + 8, 1)
+    poke(BKICK + 12, -2)
+    poke(BKICK + 16, 2)
+    return 0
+
+
+def bmask(p, r):
+    return peek(PCS + (p * 4 + r) * 4)
+
+
+def bfits(p, r, x, y):
+    m = bmask(p, r)
+    i = 0
+    while i < 16:
+        if (m >> (15 - i)) & 1:
+            cx = x + i % 4
+            cy = y + i // 4
+            if cx < 0 or cx >= 10 or cy >= 20:
+                return 0
+            if cy >= 0 and peek8(BRD + cy * 10 + cx) != 0:
+                return 0
+        i = i + 1
+    return 1
+
+
+def bnew():
+    global BSC, BLN, BRUN, BOVER, BNEXT, BGT
+    i = 0
+    while i < 200:
+        poke8(BRD + i, 0)
+        i = i + 1
+    BSC = 0
+    BLN = 0
+    BOVER = 0
+    BGT = 0
+    BNEXT = rnd(7)
+    BRUN = 1
+    bspawn()
+    return 1
+
+
+def bspawn():
+    global BP, BR, BX, BY, BNEXT, BRUN, BOVER, BBEST
+    BP = BNEXT
+    BNEXT = rnd(7)
+    BR = 0
+    BX = 3
+    BY = 0
+    if bfits(BP, BR, BX, BY) == 0:
+        BRUN = 0
+        BOVER = 1
+        if BSC > BBEST:
+            BBEST = BSC
+        vibrate(300)
+    return 0
+
+
+def blevel():
+    return 1 + BLN // 10
+
+
+def block():
+    # the piece set down; full rows taken away; the next piece
+    global BSC, BLN
+    m = bmask(BP, BR)
+    i = 0
+    while i < 16:
+        if (m >> (15 - i)) & 1:
+            cy = BY + i // 4
+            if cy >= 0:
+                poke8(BRD + cy * 10 + BX + i % 4, BP + 1)
+        i = i + 1
+    n = 0
+    r = 19
+    while r >= 0:
+        full = 1
+        c = 0
+        while c < 10:
+            if peek8(BRD + r * 10 + c) == 0:
+                full = 0
+            c = c + 1
+        if full == 1:
+            n = n + 1
+            q = r
+            while q > 0:
+                c = 0
+                while c < 10:
+                    poke8(BRD + q * 10 + c, peek8(BRD + (q - 1) * 10 + c))
+                    c = c + 1
+                q = q - 1
+            c = 0
+            while c < 10:
+                poke8(BRD + c, 0)
+                c = c + 1
+        else:
+            r = r - 1
+    if n > 0:
+        BSC = BSC + peek(BPTS + n * 4) * blevel()
+        BLN = BLN + n
+        vibrate(40 * n)
+    bspawn()
+    return 1
+
+
+def bmove(d):
+    global BX
+    if BRUN == 1 and bfits(BP, BR, BX + d, BY) == 1:
+        BX = BX + d
+    return 1
+
+
+def brot():
+    global BR, BX
+    if BRUN != 1:
+        return 0
+    nr = (BR + 1) % 4
+    k = 0
+    while k < 5:
+        d = peek(BKICK + k * 4)
+        if bfits(BP, nr, BX + d, BY) == 1:
+            BR = nr
+            BX = BX + d
+            return 1
+        k = k + 1
+    return 1
+
+
+def bdown():
+    global BY
+    if BRUN != 1:
+        return 0
+    if bfits(BP, BR, BX, BY + 1) == 1:
+        BY = BY + 1
+        return 1
+    block()
+    return 0
+
+
+def bdrop():
+    global BSC
+    while BRUN == 1 and bdown() == 1:
+        BSC = BSC + 2
+    return 1
+
+
+def bspeed():
+    s = 22 - blevel() * 2
+    if s < 3:
+        s = 3
+    return s
+
+
+def pcol(k):
+    c = th(2 + k % 4)
+    if k >= 4:
+        c = lerpc(c, 0xFFFFFF, 2, 5)
+    return c
+
+
+def bpiece(p, r, x0, y0, cs, al):
+    m = bmask(p, r)
+    i = 0
+    while i < 16:
+        if (m >> (15 - i)) & 1:
+            glass(x0 + (i % 4) * cs + 1, y0 + (i // 4) * cs + 1, cs - 2, cs - 2, cs // 5, pcol(p), al, 0)
+        i = i + 1
+    return 0
+
+
+def blocks():
+    box(0, 0, W, H, scr(th(0)))
+    header("Blocks", "< Home")
+    glass(16, 104, 308, 608, 10, th(1), 256, 0)
+    i = 0
+    while i < 200:
+        v = peek8(BRD + i)
+        if v != 0:
+            glass(20 + (i % 10) * 30 + 1, 108 + (i // 10) * 30 + 1, 28, 28, 6, pcol(v - 1), 256, 0)
+        i = i + 1
+    if BRUN != 0:
+        gy = BY
+        while bfits(BP, BR, BX, gy + 1) == 1:
+            gy = gy + 1
+        if gy > BY:
+            bpiece(BP, BR, 20 + BX * 30, 108 + gy * 30, 30, 60)   # where it will land
+        bpiece(BP, BR, 20 + BX * 30, 108 + BY * 30, 30, 256)
+    tclear()
+    tput("Next")
+    tdraw(2, 340, 130, 0, th(7), 256, 0)
+    bpiece(BNEXT, 0, 340, 142, 22, 256)
+    k = 0
+    while k < 4:
+        tclear()
+        tput(nth("Score|Lines|Level|Best|", k))
+        tdraw(2, 340, 270 + k * 80, 0, th(7), 256, 0)
+        tclear()
+        if k == 0:
+            tnum(BSC, 0)
+        if k == 1:
+            tnum(BLN, 0)
+        if k == 2:
+            tnum(blevel(), 0)
+        if k == 3:
+            tnum(BBEST, 0)
+        tdraw(0, 340, 300 + k * 80, 0, th(6), 256, 0)
+        k = k + 1
+    button(16, 724, 104, 58, "<", th(1), th(6))
+    button(128, 724, 104, 58, "Turn", th(1), th(6))
+    button(240, 724, 104, 58, ">", th(1), th(6))
+    button(352, 724, 112, 58, "Drop", th(1), th(6))
+    if BRUN != 1:
+        glass(30, 330, 280, 120, 24, 0x000000, 180, 0)
+        tclear()
+        if BOVER == 1:
+            tput("Game over")
+        elif BRUN == 2:
+            tput("Paused")
+        else:
+            tput("Blocks")
+        tdraw(1, 170, 380, 1, 0xFFFFFF, 256, 0)
+        tclear()
+        tput("tap to play")
+        tdraw(2, 170, 414, 1, 0xC7C7CC, 256, 0)
+    lastkey(812)
+    return 0
+
+
+def blockstap(x, y):
+    global BRUN
+    if y < 100:
+        if BRUN == 1:
+            BRUN = 2
+        return goto(P_HOME2)
+    if BRUN == 0:
+        return bnew()
+    if BRUN == 2:
+        BRUN = 1
+        return 1
+    if y >= 724 and y < 782:
+        if x < 124:
+            return bmove(-1)
+        if x < 236:
+            return brot()
+        if x < 348:
+            return bmove(1)
+        return bdrop()
+    if x < 324 and y >= 104 and y < 712:
+        return brot()                                        # a tap on the well turns the piece
+    return 0
+
+
+# ---- the games' fingers and keys -----------------------------------------------------------------------------------
+
+def gamemove():
+    # the finger moving on a game: every 40 points of it is one step (Snake turns, Blocks moves / falls)
+    global GAX, GAY, GDT, GSW
+    if GDT != DOWNT:
+        GDT = DOWNT
+        GAX = DX
+        GAY = DY
+        GSW = 0
+    if DY > H - 60:
+        return 0
+    ddx = CX - GAX
+    ddy = CY - GAY
+    if iabs(ddx) < 40 and iabs(ddy) < 40:
+        return 0
+    GSW = 1
+    GAX = CX
+    GAY = CY
+    if PAGE == P_SNAKE:
+        if SRUN != 1:
+            return 0
+        if iabs(ddx) > iabs(ddy):
+            if ddx > 0:
+                return snakedir(1)
+            return snakedir(3)
+        if ddy > 0:
+            return snakedir(2)
+        return snakedir(0)
+    if PAGE == P_BLOCKS and BRUN == 1:
+        if iabs(ddx) > iabs(ddy):
+            if ddx > 0:
+                return bmove(1)
+            return bmove(-1)
+        if ddy > 0:
+            return bdown()
+        return brot()
+    return 0
+
+
+def gamekey(code):
+    # the PLAY's own game keys: the D-pad 103 up, 108 down, 105 left, 106 right, cross 304, square 307, triangle 308
+    global GKEY, SRUN, BRUN
+    GKEY = code
+    if PAGE == P_SNAKE:
+        if SRUN != 1:
+            if code != 103 and code != 108 and code != 105 and code != 106:
+                if SRUN == 0:
+                    return snakenew()
+                SRUN = 1
+            return 1
+        if code == 103:
+            return snakedir(0)
+        if code == 106:
+            return snakedir(1)
+        if code == 108:
+            return snakedir(2)
+        if code == 105:
+            return snakedir(3)
+        return 1
+    if BRUN != 1:
+        if code != 103 and code != 108 and code != 105 and code != 106:
+            if BRUN == 0:
+                return bnew()
+            BRUN = 1
+        return 1
+    if code == 105:
+        return bmove(-1)
+    if code == 106:
+        return bmove(1)
+    if code == 108:
+        return bdown()
+    if code == 103 or code == 304 or code == 308:            # up, cross, triangle: turn; square and the rest: drop
+        return brot()
+    return bdrop()
+
+
+def themeinit():
+    # each theme: background, card, four accents, text, dim, then the combination's own four colours - the
+    # combinations are Sanzo Wada's (Haishoku Soukan, 1933-34: A Dictionary of Color Combinations), the colours as
+    # the open data set github.com/mattdesl/dictionary-of-colour-combinations gives them
+    poke(TH + 0, 0x000000)
+    poke(TH + 4, 0x1C1C1E)
+    poke(TH + 8, 0x0A84FF)
+    poke(TH + 12, 0x30D158)
+    poke(TH + 16, 0xFF9500)
+    poke(TH + 20, 0xFF375F)
+    poke(TH + 24, 0xFFFFFF)
+    poke(TH + 28, 0x8E8E93)
+    poke(TH + 32, 0x0A84FF)
+    poke(TH + 36, 0x30D158)
+    poke(TH + 40, 0xFF9500)
+    poke(TH + 44, 0xFF375F)
+    poke(TH + 48, 0x050C1A)
+    poke(TH + 52, 0x0C1E3E)
+    poke(TH + 56, 0xFFDD00)
+    poke(TH + 60, 0xBB7125)
+    poke(TH + 64, 0x00978D)
+    poke(TH + 68, 0xFFEC72)
+    poke(TH + 72, 0xFFDD00)
+    poke(TH + 76, 0x8E7E0B)
+    poke(TH + 80, 0x1C4286)
+    poke(TH + 84, 0x00978D)
+    poke(TH + 88, 0xBB7125)
+    poke(TH + 92, 0xFFDD00)
+    poke(TH + 96, 0x001A17)
+    poke(TH + 100, 0x003E36)
+    poke(TH + 104, 0xFFDD00)
+    poke(TH + 108, 0x00B49B)
+    poke(TH + 112, 0xE2625E)
+    poke(TH + 116, 0xFFEC72)
+    poke(TH + 120, 0xFFDD00)
+    poke(TH + 124, 0x8C850A)
+    poke(TH + 128, 0x004F46)
+    poke(TH + 132, 0xE2625E)
+    poke(TH + 136, 0x00B49B)
+    poke(TH + 140, 0xFFDD00)
+    poke(TH + 144, 0x16181A)
+    poke(TH + 148, 0x343A3E)
+    poke(TH + 152, 0xF8ED43)
+    poke(TH + 156, 0xF15A30)
+    poke(TH + 160, 0xBB7125)
+    poke(TH + 164, 0xFBF597)
+    poke(TH + 168, 0xF8ED43)
+    poke(TH + 172, 0x928D30)
+    poke(TH + 176, 0x111314)
+    poke(TH + 180, 0xBB7125)
+    poke(TH + 184, 0xF15A30)
+    poke(TH + 188, 0xF8ED43)
+    poke(TH + 192, 0x16181A)
+    poke(TH + 196, 0x343A3E)
+    poke(TH + 200, 0xEEA78C)
+    poke(TH + 204, 0xF37420)
+    poke(TH + 208, 0x009465)
+    poke(TH + 212, 0xF5CEBF)
+    poke(TH + 216, 0xF2F2F2)
+    poke(TH + 220, 0x8F8F90)
+    poke(TH + 224, 0x111314)
+    poke(TH + 228, 0x009465)
+    poke(TH + 232, 0xF37420)
+    poke(TH + 236, 0xEEA78C)
+    poke(TH + 240, 0x0C051A)
+    poke(TH + 244, 0x1D0D3E)
+    poke(TH + 248, 0xFFDD00)
+    poke(TH + 252, 0xA6A159)
+    poke(TH + 256, 0xD46D7A)
+    poke(TH + 260, 0xFFEC72)
+    poke(TH + 264, 0xFFDD00)
+    poke(TH + 268, 0x917B0B)
+    poke(TH + 272, 0x1E0E3F)
+    poke(TH + 276, 0xD46D7A)
+    poke(TH + 280, 0xA6A159)
+    poke(TH + 284, 0xFFDD00)
+    poke(TH + 288, 0x16181A)
+    poke(TH + 292, 0x343A3E)
+    poke(TH + 296, 0xB6BFC1)
+    poke(TH + 300, 0x00B49B)
+    poke(TH + 304, 0xF15A30)
+    poke(TH + 308, 0xD6DBDC)
+    poke(TH + 312, 0xF2F2F2)
+    poke(TH + 316, 0x8F8F90)
+    poke(TH + 320, 0x111314)
+    poke(TH + 324, 0xF15A30)
+    poke(TH + 328, 0x00B49B)
+    poke(TH + 332, 0xB6BFC1)
+    poke(TH + 336, 0x091A18)
+    poke(TH + 340, 0x163E3A)
+    poke(TH + 344, 0xFBE6A0)
+    poke(TH + 348, 0xE2B540)
+    poke(TH + 352, 0xDA525D)
+    poke(TH + 356, 0xFCF1CA)
+    poke(TH + 360, 0xFBE6A0)
+    poke(TH + 364, 0x8E8A62)
+    poke(TH + 368, 0x112F2C)
+    poke(TH + 372, 0xDA525D)
+    poke(TH + 376, 0xE2B540)
+    poke(TH + 380, 0xFBE6A0)
+    poke(TH + 384, 0x131A12)
+    poke(TH + 388, 0x2E3E2B)
+    poke(TH + 392, 0xFDBF68)
+    poke(TH + 396, 0xF8B6BA)
+    poke(TH + 400, 0x986F2D)
+    poke(TH + 404, 0xFDDBAB)
+    poke(TH + 408, 0xF2F2F2)
+    poke(TH + 412, 0x8D908D)
+    poke(TH + 416, 0x253122)
+    poke(TH + 420, 0x986F2D)
+    poke(TH + 424, 0xF8B6BA)
+    poke(TH + 428, 0xFDBF68)
+    poke(TH + 432, 0x0F101A)
+    poke(TH + 436, 0x25283E)
+    poke(TH + 440, 0xA5C8D1)
+    poke(TH + 444, 0xD8A37B)
+    poke(TH + 448, 0xD96629)
+    poke(TH + 452, 0xCDE0E5)
+    poke(TH + 456, 0xF2F2F2)
+    poke(TH + 460, 0x8B8C90)
+    poke(TH + 464, 0x40456A)
+    poke(TH + 468, 0xD96629)
+    poke(TH + 472, 0xD8A37B)
+    poke(TH + 476, 0xA5C8D1)
+    poke(TH + 480, 0x1A0F14)
+    poke(TH + 484, 0x3E2530)
+    poke(TH + 488, 0xB5B1D8)
+    poke(TH + 492, 0xF37F94)
+    poke(TH + 496, 0xBC892B)
+    poke(TH + 500, 0xD6D4E9)
+    poke(TH + 504, 0xF2F2F2)
+    poke(TH + 508, 0x908B8E)
+    poke(TH + 512, 0x704357)
+    poke(TH + 516, 0xBC892B)
+    poke(TH + 520, 0xF37F94)
+    poke(TH + 524, 0xB5B1D8)
+    poke(TH + 528, 0x131A12)
+    poke(TH + 532, 0x2E3E2B)
+    poke(TH + 536, 0xF8ED43)
+    poke(TH + 540, 0x62C6BF)
+    poke(TH + 544, 0xFBF597)
+    poke(TH + 548, 0xFBF597)
+    poke(TH + 552, 0xF8ED43)
+    poke(TH + 556, 0x908E2C)
+    poke(TH + 560, 0x253122)
+    poke(TH + 564, 0x62C6BF)
+    poke(TH + 568, 0xF8ED43)
+    poke(TH + 572, 0xFBF597)
+    return 0
+
+
 def main():
-    global SH, SNDP, MSHOWN, TOASTT, LPF, ALD, MSG, TICK, IDLE, SHOWT, FB, LINE, ROFF, GOFF, BOFF, M, W, H, SFD, LASTMIN, NIMG, OIMG, OPG, OSL, OFN, TXT, CR, COMP, NOTES
+    global BGT, SH, SNDP, MSHOWN, TOASTT, LPF, ALD, MSG, TICK, IDLE, SHOWT, FB, LINE, ROFF, GOFF, BOFF, M, W, H, SFD, LASTMIN, NIMG, OIMG, OPG, OSL, OFN, TXT, CR, COMP, NOTES
     TXT = TB
     sys(39, "/proc", 493, 0)
     sys6(21, "proc", "/proc", "proc", 0, 0, 0)
@@ -4187,6 +5454,9 @@ def main():
     SNDP = SH + 256
     poke(SH, -1)
     sinemake()
+    themeinit()
+    blocksinit()
+    prefload()
     poke(RATES, 0)                                           # the sound's ladder: its own, then these
     poke(RATES + 4, 44100)
     poke(RATES + 8, 22050)
@@ -4222,6 +5492,18 @@ def main():
             hit = 1
         if PAGE == P_STOPW and SWRUN == 1 and TICK % 3 == 0:
             hit = 1
+        if PAGE == P_SNAKE and SRUN == 1:
+            IDLE = 0
+            if TICK % snakespeed() == 0:
+                snakestep()
+                hit = 1
+        if PAGE == P_BLOCKS and BRUN == 1:
+            IDLE = 0
+            BGT = BGT + 1
+            if BGT >= bspeed():
+                BGT = 0
+                bdown()
+                hit = 1
         if MON == 1:
             IDLE = 0
             if PAGE == P_METRO and MBEAT != MSHOWN:

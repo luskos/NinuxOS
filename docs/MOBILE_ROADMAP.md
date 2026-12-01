@@ -22,9 +22,19 @@ first. Each line: what the object needs from the phone, and the risk.
 | 13 | NET, Mail, Weather, Maps | picture | the network: Wi-Fi (the chip's driver and firmware in Sony's kernel, WPA) or the modem's data; then NinuxOS's own NET | high |
 | 14 | Camera | picture | the MSM camera driver - closed and complicated | very high |
 | 15 | Wallet | picture | the NinuxOS key (T140) as the phone's own: the key, not money | medium |
-
 | 16 | Search (home) | picture | search the apps and the notes by name (the sideways keyboard) | low |
 | 17 | Torch | REAL (M0.4.00): the screen (the PLAY has no flash) | - | - |
+| 18 | Snake, Blocks (falling blocks) | REAL (M0.7.00): touch and the PLAY's own D-pad / cross / square / triangle | - | - |
+| 19 | Themes | REAL (M0.7.00): eleven of Sanzo Wada's colour combinations + NinuxOS's own, for the system's own pages | the mockup's pages (pictures) in a theme: the pack made once per theme (its size) | low |
+| 20 | Gallery | REAL (M0.7.00): 24 wallpapers made on the phone from the combinations; one as the background of the system's pages | photos: Photos (#8) | - |
+| 21 | Files | REAL (M0.7.00): the phone's whole file tree, read only (devices not opened) | the card (#3); copy / delete only after the PIN (security) | low |
+| 22 | A jumping game (platformer) | not yet | tiles, a scrolling world, the D-pad - code only, the Bench shows if it keeps 30 frames | low |
+| 23 | Sound recorder + player | not yet | the sound out first (#7), then the microphone (msm_pcm_in, the same driver family) | medium |
+| 24 | Archive | not yet | NinuxOS's own (ASMO objects packed into one, as the PC) - after the cabinet (MOBILE_CORE must 3) | low |
+| 25 | Messenger (Ninux to Ninux) | not yet | the handshake (MOBILE_CORE must 6); over the cable first, the network later | medium |
+| 26 | SIM manager | not yet | the modem (#11): the SIM is reached only through it (PIN, contacts on the SIM, the operator) | high |
+| 27 | Security manager | not yet | the musts' own page: signed constructs, the PIN, the cable lock, the log of refused tries | low |
+| 28 | QR reader | not yet | the camera (#14) | very high |
 
 Shared, all along: text input everywhere a field is (the sideways keyboard of Notes, made one object); the pinch
 zoom; the cast taking news from every object (a new message, an alarm, a low battery).
