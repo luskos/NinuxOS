@@ -260,6 +260,41 @@ Npad's reader - T102 MarsCraft - T103 printer - T111 NVision - T112 Fast - T115 
   runtime too. **The form**: a vDNA gene is a list of pieces by their hash; the pieces lie once, in the bakery; a
   strain carries only the pieces the machine does not have yet.
 
+- [ ] **T140. The key: NinuxOS lives on the stick, the machine keeps only data (the owner, 30 November 2026 - an architectural
+      turn, for after the GPU path).** The owner's words, in short: the system is a key, like a car's - a pen drive (later
+      perhaps a device of its own, NFC to say who you are) that the machine starts from; nothing of the system is ever put on
+      the machine's disks. The disks hold only data - cabinets and the database, no file system - bound to the key: without
+      it the machine is an empty shell and its disks unreadable; with it the system runs from memory until the power goes.
+      Lose or break the key: the programs are lost, not the data - make a new key, set it up, go on. Programs are installed
+      onto the key. A guest's key (a cousin reading his mail) starts the machine too, with the machine's processor and
+      screen but not its data: the disk opens only to a key signed by the master key. Unlocking where the key alone is not
+      enough: something the owner has (passport / ID) or where the machine is (GPS - home).
+      What NinuxOS has for it already: it starts from a stick and runs from memory; the cabinet and the database's place
+      are its own formats; the Sentinel and Ed25519 signatures (the build's key) to say who signed what; the backup pool.
+      **Claude's notes (to weigh, not decided):**
+      1. *Encryption is what keeps the disk safe, and its key must not live only on the stick* - else losing the stick
+         loses the data too, the opposite of the aim. Usual shape: the data is encrypted with a data key (AES-256-XTS or
+         ChaCha20 for sectors); the data key is kept on the disk wrapped by the key's secret AND by a recovery code printed
+         on paper (or a second master key in a drawer). A new key is then made by unwrapping with the recovery code.
+      2. *A stick can be copied*: a secret kept as a file on it is only as safe as the stick in the pocket. Better: a
+         passphrase or PIN with it (two things: what you have + what you know), and later a secure element (a chip that
+         signs but never gives its key out - a smart card, a YubiKey-like device; NFC fits here well).
+      3. *NFC is for saying who you are, not for loading*: it carries a few hundred kbit/s - the system comes from USB
+         (or a card), the NFC tap unlocks it.
+      4. *"Nothing to hack while it is off" is true of the disks, but not of the machine's firmware* (UEFI, the management
+         engine): someone with the machine for an hour could change it to catch the key next time. So the key should check
+         what it starts on (measured start: the TPM's records, or at least a sum of the firmware it can see), and the
+         running system is attacked as any other while it runs (the network, what it opens) - the key does not change that.
+      5. *GPS*: easy to fake and weak indoors, and most laptops have none - good as one more condition, not as the only one.
+      6. *Guest keys*: the guest's system has its own place (a cache in memory, or a guest area of its own on the disk,
+         encrypted with the guest's key); the owner's data stays sealed - the disk's header says which keys may open what.
+      7. Known relatives to learn from: live sticks (Tails), ChromeOS's verified start, disk encryption bound to a token
+         (LUKS with a FIDO2 / smart-card key). None is a functional-object system that keeps only data on the machine.
+      **Steps when it is begun:** (a) key mode - NinuxOS never installs, the internal disk gets a NinuxOS data volume (its
+      header, the cabinet, the database); (b) the data key, wrapped by the key + PIN and by a recovery code; sectors
+      encrypted; (c) the master key signs guest keys, the disk's header lists who may open what; (d) programs installed onto
+      the key; (e) a secure element / NFC; (f) the extra conditions (ID, place).
+
 ## What the system is for - read this first
 
 `docs/OPISANIE.md` (in Bulgarian, v3.0.40): the aim, the five ideas it stands on, META, how it
