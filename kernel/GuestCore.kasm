@@ -1,0 +1,373 @@
+; GuestCore.kasm - v3.2.64: the Linux guest on a CPU core of its own, beside the shell and the desk.
+;
+;   guest start    the memory is made here (the kernel, the initrd, the guest area read from the disk), then the
+;                  first free core of the others takes the guest: VT-x on that core, the card's MSI sent to it,
+;                  the VMX-preemption timer for an exit every millisecond. The shell is back at once.
+;   guest status   running or ended: its exits, frames, lines - and the last lines it wrote
+;   guest stop     asks the core to stop the guest, waits for it, then keeps the log (the object guest_log)
+;
+; On that core nothing is printed: what the host would say goes into the guest's log with what the guest writes
+; (gx_print and the others below), and `guest status` shows the end of it. The 3D test's frames are still drawn
+; at the top right of the screen. `guest linux` is as before: on this core, ESC stops it.
+; The other cores wait in the kernel's loop of the cores (Kernel.kasm, L_61050): gc_go = 1 there makes the first
+; to see it take the guest (gc_take).
+
+gc_take:                                ; on a core of the others, interrupts off; ebx = its APIC ID
+        mov al,1
+        mov cl,2
+        lock cmpxchg [rel gc_go],cl     ; 1 -> 2: this core has it
+        jnz gc_take_no
+        mov [rel gc_core],rbx
+        mov byte [rel gc_state],1
+        mov byte [rel gc_quiet],1
+        mov byte [rel gc_phase],2
+        call gl_body
+        mov byte [rel gc_phase],0
+        mov byte [rel gc_quiet],0
+        mov byte [rel gc_go],0
+        mov byte [rel gc_state],2       ; ended (the shell keeps the log: guest status / stop)
+gc_take_no:
+        retq
+
+gc_busy:                                ; carry set: the guest has (or is being given) a core of its own
+        cmp byte [rel gc_state],1
+        jz gc_busy_yes
+        cmp byte [rel gc_go],0
+        jnz gc_busy_yes
+        clc
+        retq
+gc_busy_yes:
+        stc
+        retq
+gc_busy_say:
+        lea rdi,[rel gc_t_running]
+        jmp near api_print
+
+guest_core_word:                        ; r12 = what follows `guest s`: start, status or stop
+        cmp byte [r12 + 2],'o'
+        jz near guest_stop
+        cmp byte [r12 + 3],'r'
+        jz guest_start
+        jmp near guest_status
+
+guest_start:
+        cmp byte [rel gc_state],1
+        jnz gc_st_free
+        lea rdi,[rel gc_t_running]
+        jmp near api_print
+gc_st_free:
+        cmp byte [rel gc_go],0
+        jnz near gc_st_busy
+        mov qword [rel gl_log_len],0
+        mov qword [rel gl_line_len],0
+        mov qword [rel gl_lines],0
+        mov qword [rel gl_hidden],0
+        mov qword [rel gl_more],0
+        mov byte [rel gc_state],0
+        mov byte [rel gc_stop],0
+        mov byte [rel gc_saved],0
+        mov byte [rel gc_ready],0
+        cmp qword [rel gl_log_buf],0    ; the log's room taken here (not on the other core)
+        jnz gc_st_log
+        mov rdi,GL_LOG_ROOM + 0x1000
+        call api_memory
+        test rax,rax
+        jz near gc_st_nolog
+        mov [rel gl_log_buf],rax
+gc_st_log:
+        mov byte [rel gc_phase],1       ; the guest's memory made, on this core
+        call gl_body
+        mov byte [rel gc_phase],0
+        cmp byte [rel gc_ready],1
+        jnz near gc_st_out
+        mov byte [rel gc_go],1          ; a core wanted: the others woken (as cores_do wakes them)
+        mov rax,[rel d_623e0]
+        mov ecx,0x186a0
+gc_st_ipi:
+        test dword [rax+0x300],0x1000
+        jz gc_st_send
+        pause
+        dec ecx
+        jnz gc_st_ipi
+gc_st_send:
+        mov dword [rax+0x310],0x0
+        mov dword [rax+0x300],0xc40f0
+        mov rbx,[rel clock_ticks]       ; a second for one of them to take it
+        mov r8d,0x8000000               ; (and a count of its own, if the clock stands)
+gc_st_wait:
+        cmp byte [rel gc_go],2
+        jz gc_st_taken
+        pause
+        dec r8d
+        jz gc_st_none
+        mov rax,[rel clock_ticks]
+        sub rax,rbx
+        cmp rax,100
+        jc gc_st_wait
+gc_st_none:
+        mov al,1                        ; none: the wish taken back (unless one took it just now)
+        xor ecx,ecx
+        lock cmpxchg [rel gc_go],cl
+        jnz gc_st_taken
+        lea rdi,[rel gc_t_nocore]
+        jmp near api_print
+gc_st_taken:
+        lea rdi,[rel gc_t_started]
+        call api_print
+        mov rdi,[rel gc_core]
+        call print_number
+        lea rdi,[rel gc_t_started2]
+        jmp near api_print
+gc_st_busy:
+        lea rdi,[rel gc_t_busy]
+        jmp near api_print
+gc_st_nolog:
+        lea rdi,[rel gl_t_no_ram]
+        jmp near api_print
+gc_st_out:
+        retq
+
+guest_stop:
+        cmp byte [rel gc_state],1
+        jnz near guest_status
+        mov byte [rel gc_stop],1
+        lea rdi,[rel gc_t_stopping]
+        call api_print
+        mov rbx,[rel clock_ticks]       ; five seconds for the core to end it
+        mov r8d,0x30000000
+gc_sp_wait:
+        cmp byte [rel gc_state],2
+        jz guest_status
+        pause
+        dec r8d
+        jz gc_sp_stuck
+        mov rax,[rel clock_ticks]
+        sub rax,rbx
+        cmp rax,500
+        jc gc_sp_wait
+gc_sp_stuck:
+        lea rdi,[rel gc_t_stuck]
+        jmp near api_print
+
+guest_status:
+        push rbx
+        push r12
+        movzx eax,byte [rel gc_state]
+        lea rdi,[rel gc_t_none]
+        test eax,eax
+        jz near gc_ss_say
+        lea rdi,[rel gc_t_runs]
+        cmp eax,1
+        jz gc_ss_head
+        lea rdi,[rel gc_t_ended]
+gc_ss_head:
+        call api_print
+        mov rdi,[rel gc_core]
+        call print_number
+        lea rdi,[rel gc_t_exits]
+        call api_print
+        mov rdi,[rel vmx_exits]
+        call print_number
+        lea rdi,[rel gc_t_frames]
+        call api_print
+        mov rdi,[rel gl_frames]
+        call print_number
+        lea rdi,[rel gc_t_msis]
+        call api_print
+        mov rdi,[rel gg_msis]
+        call print_number
+        lea rdi,[rel gc_t_lines]
+        call api_print
+        mov rdi,[rel gl_lines]
+        call print_number
+        lea rdi,[rel gc_t_lines2]
+        call api_print
+        mov rbx,[rel gl_log_buf]        ; the last 12 lines of the log
+        test rbx,rbx
+        jz gc_ss_kept
+        add rbx,0x68
+        mov rcx,[rel gl_log_len]
+        mov r12,rcx
+        xor edx,edx
+gc_ss_back:
+        test rcx,rcx
+        jz gc_ss_from
+        dec rcx
+        cmp byte [rbx + rcx],10
+        jnz gc_ss_back
+        lea rax,[rcx + 1]               ; (a new line at the very end does not count)
+        cmp rax,r12
+        jz gc_ss_back
+        inc edx
+        cmp edx,12
+        jc gc_ss_back
+        inc rcx
+gc_ss_from:
+        cmp rcx,r12
+        jae gc_ss_shown
+        movzx edi,byte [rbx + rcx]
+        push rcx
+        call api_put_letter
+        pop rcx
+        inc rcx
+        jmp gc_ss_from
+gc_ss_shown:
+        mov edi,10
+        call api_put_letter
+gc_ss_kept:
+        cmp byte [rel gc_state],2       ; ended: the log kept once, as `guest linux` keeps it
+        jnz gc_ss_out
+        cmp byte [rel gc_saved],0
+        jnz gc_ss_out
+        mov byte [rel gc_saved],1
+        call gl_save_log
+        jmp gc_ss_out
+gc_ss_say:
+        call api_print
+gc_ss_out:
+        pop r12
+        pop rbx
+        retq
+
+; ---- what the guest's code says: printed, or on a core of its own put into the guest's log --------------------
+gx_print:                               ; rdi = a text
+        cmp byte [rel gc_quiet],0
+        jz near api_print
+        push rsi
+        mov rsi,rdi
+gx_pr_next:
+        movzx eax,byte [rsi]
+        test eax,eax
+        jz gx_pr_done
+        call gx_put
+        inc rsi
+        jmp gx_pr_next
+gx_pr_done:
+        pop rsi
+        retq
+gx_letter:                              ; edi = a letter
+        cmp byte [rel gc_quiet],0
+        jz near api_put_letter
+        mov eax,edi
+        jmp near gx_put
+gx_num:                                 ; rdi = a number, in tens
+        cmp byte [rel gc_quiet],0
+        jz near print_number
+        push rbx
+        push rsi
+        lea rsi,[rel gx_digits + 24]
+        mov rax,rdi
+        mov ebx,10
+gx_num_next:
+        xor edx,edx
+        div rbx
+        add edx,'0'
+        dec rsi
+        mov [rsi],dl
+        test rax,rax
+        jnz gx_num_next
+gx_num_out:
+        movzx eax,byte [rsi]
+        test eax,eax
+        jz gx_num_done
+        call gx_put
+        inc rsi
+        jmp gx_num_out
+gx_num_done:
+        pop rsi
+        pop rbx
+        retq
+gx_hex:                                 ; rdi = a number, in sixteens (as print_hex: 8 digits, 16 if it needs them)
+        cmp byte [rel gc_quiet],0
+        jz near print_hex
+        push rbx
+        push r12
+        mov rbx,rdi
+        mov eax,'0'
+        call gx_put
+        mov eax,'x'
+        call gx_put
+        mov r12d,28
+        mov rax,rbx
+        shr rax,32
+        jz gx_hex_next
+        mov r12d,60
+gx_hex_next:
+        mov rax,rbx
+        mov ecx,r12d
+        shr rax,cl
+        and eax,15
+        lea rdx,[rel gx_hexd]
+        movzx eax,byte [rdx + rax]
+        call gx_put
+        sub r12d,4
+        jns gx_hex_next
+        pop r12
+        pop rbx
+        retq
+gx_put:                                 ; al = a letter, into the guest's log (rax, rcx, rdx changed)
+        mov rcx,[rel gl_log_buf]
+        test rcx,rcx
+        jz gx_put_out
+        mov rdx,[rel gl_log_len]
+        cmp rdx,GL_LOG_ROOM
+        jae gx_put_out
+        mov [rcx + 0x68 + rdx],al
+        inc qword [rel gl_log_len]
+        cmp al,10
+        jnz gx_put_out
+        inc qword [rel gl_lines]
+gx_put_out:
+        retq
+
+gc_t_running:
+        db '  the guest runs already (guest status, guest stop)', 10, 0
+gc_t_busy:
+        db '  a core is being given the guest - wait a moment', 10, 0
+gc_t_nocore:
+        db '  no other core took the guest (one core, or the others are not started): guest linux runs it here', 10, 0
+gc_t_started:
+        db '  the guest runs on core ', 0
+gc_t_started2:
+        db ' - the shell is yours. guest status shows it, guest stop ends it', 10, 0
+gc_t_stopping:
+        db '  the guest is asked to stop...', 10, 0
+gc_t_stuck:
+        db '  the core did not end the guest in 5 s (guest status says what it does)', 10, 0
+gc_t_none:
+        db '  no guest started (guest start)', 10, 0
+gc_t_runs:
+        db '  the guest runs on core ', 0
+gc_t_ended:
+        db '  the guest ended, on core ', 0
+gc_t_exits:
+        db ': ', 0
+gc_t_frames:
+        db ' exits, ', 0
+gc_t_msis:
+        db ' frames, ', 0
+gc_t_lines:
+        db ' interrupts of the card, ', 0
+gc_t_lines2:
+        db ' lines. Its last:', 10, 0
+gx_hexd:
+        db '0123456789abcdef'
+gx_digits:
+        times 25 db 0
+gc_go:                                  ; 1: a core is wanted, 2: one has it
+        db 0
+gc_state:                               ; 0 none, 1 runs, 2 ended
+        db 0
+gc_quiet:                               ; 1 while the guest runs on the other core: the guest's code prints nothing
+        db 0
+gc_phase:                               ; 1: `guest start` makes the memory here, 2: the other core runs the guest
+        db 0
+gc_stop:
+        db 0
+gc_ready:
+        db 0
+gc_saved:
+        db 0
+        align 8, db 0
+gc_core:
+        dq 0

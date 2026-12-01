@@ -5082,6 +5082,12 @@ guest_command:                          ; v3.2.47: `guest` - can this machine le
         call guest_test
         jmp near L_0b044
 guest_linux_word:
+        cmp byte [r12],'s'              ; v3.2.64: `guest start / status / stop` - the guest on a core of its own
+        jnz guest_linux_word2
+        add rsp,0x8
+        call guest_core_word
+        jmp near L_0b044
+guest_linux_word2:
         cmp byte [r12],'l'              ; v3.2.50: `guest linux` - Linux as the guest (kernel/GuestLinux.kasm)
         jnz guest_vbios_word
         add rsp,0x8

@@ -30,6 +30,9 @@ GL_INITRD equ 0x8000000                 ;                 v3.2.52: the initrd (t
 VMX_MSRS  equ VMX_AREA + 0xB000         ; the MSR bitmap (4 KB)
 
 guest_linux:                            ; v3.2.53: the guest, then its whole log kept as the object guest_log
+        call gc_busy                    ; v3.2.64: not while the guest has a core of its own (guest start)
+        jc near gc_busy_say
+        mov byte [rel gc_state],0       ; (what `guest status` says is of the guest on another core only)
         mov qword [rel gl_log_len],0
         mov qword [rel gl_line_len],0
         mov qword [rel gl_lines],0
@@ -66,7 +69,9 @@ gl_body:
         rep stosq
         mov qword [rel gl_poll_next],0
         lea rdi,[rel gl_t_begin]
-        call api_print
+        call gx_print
+        cmp byte [rel gc_phase],2       ; v3.2.64: on a core of its own (`guest start`): the memory is made already
+        jz near gl_on_core
         lea rdi,[rel gl_name]           ; the kernel to start: the object guestlinux
         call api_ob_by_name
         test rax,rax
@@ -160,11 +165,16 @@ gl_sects:
         mov rax,0xC0000083
         mov [rbx + GL_PDPT + 24],rax
         lea rdi,[rel gl_t_loaded]
-        call api_print
+        call gx_print
         mov rdi,[rel gl_khz]
-        call print_number
+        call gx_num
         lea rdi,[rel gl_t_khz]
-        call api_print
+        call gx_print
+        cmp byte [rel gc_phase],1       ; v3.2.64: `guest start` - the memory is ready; the rest on the other core
+        jnz gl_on_core
+        mov byte [rel gc_ready],1
+        jmp near vmx_out
+gl_on_core:
         call gg_prepare                 ; v3.2.52: the NVIDIA card, if there is one
         ; --- VT-x on (as step 2 does) ------------------------------------------------------------------------
         mov eax,0x1
@@ -304,9 +314,24 @@ gl_pass_done:
         mov ecx,0x48D
 gl_pin:
         mov ebx,0x1                     ; pin: the host's interrupts exit
+        cmp byte [rel gc_phase],2       ; v3.2.64: on its own core also the VMX-preemption timer - an exit every ms
+        jnz gl_pin_set
+        mov ebx,0x41
+gl_pin_set:
         call vmx_ctl
         mov edx,0x4000
         call vmx_w
+        test eax,0x40
+        jz gl_pin_done
+        mov ecx,0x485                   ; the timer counts the TSC shifted right by MSR 0x485 [4:0]
+        rdmsr
+        and eax,0x1f
+        mov ecx,eax
+        mov rax,[rel gl_khz]
+        shr rax,cl
+        mov edx,0x482E
+        call vmx_w
+gl_pin_done:
         mov ecx,0x482
         bt qword [rel gl_basic_hi],23
         jnc gl_proc
@@ -461,7 +486,7 @@ gl_segs_done:
         cmp qword [rel vmx_bad],0
         jnz near vmx_write_failed
         lea rdi,[rel gl_t_launch]
-        call api_print
+        call gx_print
         call gg_iommu_on                ; v3.2.52: VT-d for the card (without it the card is not handed over)
         call gg_idt_on                  ;          and the handler of its interrupts
         mov qword [rel gl_active],1     ; (from here the end puts the host's MSRs back)
@@ -543,6 +568,8 @@ gl_no_vectoring:
         jz near gl_triple
         cmp eax,48
         jz near gl_ept_violation
+        cmp eax,52                      ; v3.2.64: the VMX-preemption timer (on a core of its own)
+        jz near gl_resume
         jmp near vmx_other_exit
 
 gl_on_interrupt:                        ; one of the host's interrupts: served by the host, and on
@@ -656,7 +683,7 @@ gl_resume:                              ; the guest's timer given if its time ca
         db 0x0F, 0x01, 0xC3             ; vmresume
         mov rsp,[rel vmx_rsp]
         lea rdi,[rel vmx_t_resume]
-        call api_print
+        call gx_print
         jmp near vmx_say_error
 gl_enter_first:
         mov rax,[rel vmx_g + 0]
@@ -680,54 +707,54 @@ gl_enter_first:
 gl_halted:                              ; HLT with interrupts off: Linux has stopped (poweroff, or a panic)
         mov rsp,[rel vmx_rsp]
         lea rdi,[rel gl_t_halted]
-        call api_print
+        call gx_print
         jmp near gl_end
 gl_stopped:                             ; ESC
         mov rsp,[rel vmx_rsp]
         lea rdi,[rel gl_t_esc]
-        call api_print
+        call gx_print
         jmp near gl_end
 gl_triple:
         mov rsp,[rel vmx_rsp]
         lea rdi,[rel gl_t_triple]
-        call api_print
+        call gx_print
         call gl_where
         jmp near gl_end
 gl_ept_violation:
         mov rsp,[rel vmx_rsp]
         lea rdi,[rel gl_t_ept]
-        call api_print
+        call gx_print
         mov edx,0x2400                  ; the guest-physical address
         call vmx_r
         mov rdi,rax
-        call print_hex
+        call gx_hex
         call gl_where
         jmp near gl_end
 gl_end:                                 ; (the report is said in vmx_off, while the VMCS is still there: gl_report)
         jmp near vmx_off
 gl_no_object:
         lea rdi,[rel gl_t_no_object]
-        call api_print
+        call gx_print
         jmp near vmx_out
 gl_bad_image:
         lea rdi,[rel gl_t_bad_image]
-        call api_print
+        call gx_print
         jmp near vmx_out
 gl_no_ram:
         lea rdi,[rel gl_t_no_ram]
-        call api_print
+        call gx_print
         jmp near vmx_out
 
 ; ---- helpers ------------------------------------------------------------------------------------------------
 gl_where:                               ; ", the guest at RIP" and a new line
         lea rdi,[rel vmx_t_at]
-        call api_print
+        call gx_print
         mov edx,0x681E
         call vmx_r
         mov rdi,rax
-        call print_hex
+        call gx_hex
         lea rdi,[rel vmx_t_nl]
-        jmp near api_print
+        jmp near gx_print
 
 gl_advance:                             ; the guest's RIP past the instruction that exited
         mov edx,0x681E
@@ -740,6 +767,12 @@ gl_advance:                             ; the guest's RIP past the instruction t
         jmp near vmx_w
 
 gl_esc:                                 ; a key pressed? ESC stops the guest (this returns only if not)
+        cmp byte [rel gc_quiet],0       ; v3.2.64: on a core of its own `guest stop` stops it, not a key
+        jz gl_esc_keys
+        cmp byte [rel gc_stop],0
+        jnz near gl_stopped
+        retq
+gl_esc_keys:
         mov rax,[rel gl_poll_next]
         rdtsc
         shl rdx,32
@@ -874,11 +907,11 @@ gl_initrd_in:
         lea rdi,[rbx + GL_INITRD]
         rep movsb
         lea rdi,[rel gl_t_initrd]
-        call api_print
+        call gx_print
         jmp gl_initrd_fs
 gl_initrd_none:
         lea rdi,[rel gl_t_no_initrd]
-        call api_print
+        call gx_print
         mov rbx,[rel gl_ram]            ; (no VBIOS: the guest area alone, from its own place)
         cmp qword [rel gl_fs_len],0
         jz gl_initrd_out
@@ -917,11 +950,11 @@ gl_guestfs:                             ; v3.2.61: the guest area of the boot di
         ja gl_fs_none
         mov [rel gl_fs_len],rax
         lea rdi,[rel gl_t_fs]
-        call api_print
+        call gx_print
         mov rdi,[rel gl_fs_len]
-        call print_number
+        call gx_num
         lea rdi,[rel gl_t_fs2]
-        call api_print
+        call gx_print
         mov edi,GUEST_AT + 1            ; its sectors, into the guest's memory
         mov rsi,[rel gl_ram]
         add rsi,GL_GUESTFS
@@ -934,13 +967,13 @@ gl_guestfs:                             ; v3.2.61: the guest area of the boot di
         jnz gl_fs_done
         mov qword [rel gl_fs_len],0
         lea rdi,[rel gl_t_fs_bad]
-        jmp near api_print
+        jmp near gx_print
 gl_fs_done:
         lea rdi,[rel gl_t_fs3]
-        jmp near api_print
+        jmp near gx_print
 gl_fs_none:
         lea rdi,[rel gl_t_fs_none]
-        jmp near api_print
+        jmp near gx_print
 
 gl_cpuid:                               ; eax = the leaf, ecx = the sub-leaf -> what the guest is told
         cmp eax,0x40000000
@@ -1259,7 +1292,7 @@ gl_po_e9:
         cmp edx,0xE9
         jnz gl_po_done
         movzx edi,al
-        jmp near api_put_letter
+        jmp near gx_letter
 
 gl_port_in:                             ; edx = the port, ecx = size - 1 -> eax
         call gg_port_in
@@ -1433,6 +1466,15 @@ gl_host_state:                          ; the host's half of the VMCS, as it is 
         shl rdx,32
         or rax,rdx
         mov [rel gl_host_efer],rax
+        cmp qword [rel vmx_tr],0        ; v3.2.64: a core without a TSS of its own: one made up (VT-x wants a TR)
+        jnz gl_hs_tr
+        mov eax,0x40
+        mov edx,0x0C0C
+        call vmx_w
+        mov rax,VMX_AREA + 0x8000
+        mov edx,0x6C0A
+        call vmx_w
+gl_hs_tr:
         mov rax,VMX_STK
         mov edx,0x6C14
         call vmx_w
@@ -1686,6 +1728,13 @@ gl_gc_have:
         mov [rcx + 0x68 + rax],dil      ; (0x68: where an object's DATA begins - the log is made an object in place)
         inc qword [rel gl_log_len]
 gl_gc_line:
+        cmp byte [rel gc_quiet],0       ; v3.2.64: on a core of its own nothing is shown - `guest status` shows the end
+        jz gl_gc_shown
+        cmp edi,10
+        jnz gl_gc_out
+        inc qword [rel gl_lines]
+        retq
+gl_gc_shown:
         mov rax,[rel gl_line_len]
         cmp edi,10
         jz gl_gc_end
@@ -1732,7 +1781,7 @@ gl_gc_show:
         jz gl_gc_show2
         mov qword [rel gl_hidden],0
         mov edi,10
-        call api_put_letter
+        call gx_letter
 gl_gc_show2:
         lea rsi,[rel gl_line]
 gl_gc_put:
@@ -1740,13 +1789,13 @@ gl_gc_put:
         test edi,edi
         jz gl_gc_nl
         push rsi
-        call api_put_letter
+        call gx_letter
         pop rsi
         inc rsi
         jmp gl_gc_put
 gl_gc_nl:
         mov edi,10
-        jmp near api_put_letter
+        jmp near gx_letter
 gl_gc_hide:                             ; not shown: a dot for every 20 lines, so it is seen that it goes on
         inc qword [rel gl_hidden]
         mov rax,[rel gl_lines]
@@ -1756,7 +1805,7 @@ gl_gc_hide:                             ; not shown: a dot for every 20 lines, s
         test edx,edx
         jnz gl_gc_out
         mov edi,'.'
-        jmp near api_put_letter
+        jmp near gx_letter
 gl_gc_out:
         retq
 
@@ -1839,11 +1888,11 @@ gl_save_in:
         mov rdx,rcx
         call api_ob_save
         lea rdi,[rel gl_t_log]
-        call api_print
+        call gx_print
         mov rdi,[rel gl_lines]
-        call print_number
+        call gx_num
         lea rdi,[rel gl_t_log2]
-        jmp near api_print
+        jmp near gx_print
 gl_sl_none:
         retq
 
@@ -1882,7 +1931,7 @@ gl_report:
         push rbx
         push r12
         lea rdi,[rel gl_r_tail]         ; the last 15 lines it wrote
-        call api_print
+        call gx_print
         mov rbx,[rel gl_log_buf]
         test rbx,rbx
         jz gl_rep_state
@@ -1905,65 +1954,65 @@ gl_rep_from:
         jae gl_rep_state
         movzx edi,byte [rbx + rcx]
         push rcx
-        call api_put_letter
+        call gx_letter
         pop rcx
         inc rcx
         jmp gl_rep_from
 gl_rep_state:
         lea rdi,[rel gl_r_exits]        ; exits: all, and by reason
-        call api_print
+        call gx_print
         mov rdi,[rel vmx_exits]
-        call print_number
+        call gx_num
         lea rdi,[rel gl_r_by]
-        call api_print
+        call gx_print
         xor r12d,r12d
 gl_rep_reason:
         lea rax,[rel gl_counts]
         cmp qword [rax + r12 * 8],0
         jz gl_rep_next
         lea rdi,[rel gg_t_sp]
-        call api_print
+        call gx_print
         mov rdi,r12
-        call print_number
+        call gx_num
         lea rdi,[rel gg_t_colon]
-        call api_print
+        call gx_print
         lea rax,[rel gl_counts]
         mov rdi,[rax + r12 * 8]
-        call print_number
+        call gx_num
 gl_rep_next:
         inc r12d
         cmp r12d,64
         jc gl_rep_reason
         lea rdi,[rel gl_r_given]        ; interrupts given; the card's; MSRs not known
-        call api_print
+        call gx_print
         mov rdi,[rel gl_given]
-        call print_number
+        call gx_num
         lea rdi,[rel gg_t_msis]
-        call api_print
+        call gx_print
         mov rdi,[rel gg_msis]
-        call print_number
+        call gx_num
         lea rdi,[rel gl_t_unknown]
-        call api_print
+        call gx_print
         mov rdi,[rel gl_unknown]
-        call print_number
+        call gx_num
         lea rdi,[rel gl_t_last]
-        call api_print
+        call gx_print
         mov rdi,[rel gl_last_msr]
-        call print_hex
+        call gx_hex
         lea rdi,[rel gl_r_frames]       ; v3.2.61: the 3D test's frames put on the screen
-        call api_print
+        call gx_print
         mov rdi,[rel gl_frames]
-        call print_number
+        call gx_num
         lea rdi,[rel gl_r_timer]        ; the timer: its LVT, its deadline
-        call api_print
+        call gx_print
         mov rdi,[rel gl_lvt]
-        call print_hex
+        call gx_hex
         lea rdi,[rel gl_r_deadline]
-        call api_print
+        call gx_print
         cmp qword [rel gl_deadline],0
         jnz gl_rep_dl
         lea rdi,[rel gl_r_none]
-        call api_print
+        call gx_print
         jmp gl_rep_where
 gl_rep_dl:
         rdtsc
@@ -1977,36 +2026,36 @@ gl_rep_dl:
         mov ecx,2500                    ; (TSC ticks -> about microseconds at 2.5 GHz)
         div rcx
         mov rdi,rax
-        call print_number
+        call gx_num
         lea rdi,[rel gl_r_us]
-        call api_print
+        call gx_print
         jmp gl_rep_where
 gl_rep_past:
         lea rdi,[rel gl_r_past]
-        call api_print
+        call gx_print
 gl_rep_where:
         lea rdi,[rel gl_r_rip]          ; where the guest was, its RFLAGS, what waits
-        call api_print
+        call gx_print
         mov edx,0x681E
         call vmx_r
         mov rdi,rax
-        call print_hex
+        call gx_hex
         lea rdi,[rel gl_r_flags]
-        call api_print
+        call gx_print
         mov edx,0x6820
         call vmx_r
         mov rdi,rax
-        call print_hex
+        call gx_hex
         lea rdi,[rel gl_r_irr]
-        call api_print
+        call gx_print
         mov rdi,[rel gl_irr + 24]
-        call print_hex
+        call gx_hex
         lea rdi,[rel gg_t_sp]
-        call api_print
+        call gx_print
         mov rdi,[rel gl_irr + 16]
-        call print_hex
+        call gx_hex
         lea rdi,[rel vmx_t_nl]
-        call api_print
+        call gx_print
         call gl_tasks                   ; v3.2.57: the guest's tasks and what their stacks hold
         pop r12
         pop rbx
@@ -2169,7 +2218,7 @@ gl_tasks:
         push r14
         push r15
         lea rdi,[rel gl_r_tasks]
-        call api_print
+        call gx_print
         mov r12,GL_INIT_TASK            ; the task being said
         xor r15d,r15d                   ; how many
 gl_task_next:
@@ -2179,25 +2228,25 @@ gl_task_next:
         jz near gl_tasks_end
         mov r13,rax                     ; the task_struct, here
         lea rdi,[rel gl_r_task]
-        call api_print
+        call gx_print
         xor ebx,ebx                     ; its name
 gl_task_name:
         movzx edi,byte [r13 + GL_T_COMM + rbx]
         test edi,edi
         jz gl_task_named
         push rbx
-        call api_put_letter
+        call gx_letter
         pop rbx
         inc ebx
         cmp ebx,16
         jc gl_task_name
 gl_task_named:
         lea rdi,[rel gg_t_colon]
-        call api_print
+        call gx_print
         mov edi,[r13 + GL_T_STATE]
-        call print_number
+        call gx_num
         lea rdi,[rel gl_r_stack]
-        call api_print
+        call gx_print
         mov rdi,[r13 + GL_T_SP]         ; its stack, from where it was saved: the code addresses on it
         call gl_gva
         test rax,rax
@@ -2223,9 +2272,9 @@ gl_task_word:
         mov rdi,rax
         shl rdi,32                      ; (said short: the low 8 hex digits, ffffffff before them)
         shr rdi,32
-        call print_hex
+        call gx_hex
         lea rdi,[rel gg_t_sp]
-        call api_print
+        call gx_print
         pop r14
         pop rbx
         pop rcx
@@ -2253,7 +2302,7 @@ gl_task_after:
         jnz gl_task_next
 gl_tasks_end:
         lea rdi,[rel vmx_t_nl]
-        call api_print
+        call gx_print
         pop r15
         pop r14
         pop r13
@@ -2362,3 +2411,4 @@ gl_frames_done:
         dq 0
 
 %include "GuestGpu.kasm"                ; v3.2.52: the GPU handed to the guest
+%include "GuestCore.kasm"               ; v3.2.64: the guest on a core of its own (guest start / status / stop)

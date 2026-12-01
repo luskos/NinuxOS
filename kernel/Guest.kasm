@@ -24,6 +24,8 @@ VMX_STK  equ VMX_AREA + 0xA000          ; the host's stack at an exit (grows dow
 VMX_TAB  equ VMX_AREA + 0xA000          ; sgdt / sidt land here
 
 guest_test:
+        call gc_busy                    ; v3.2.64: not while the guest has a core of its own (guest start)
+        jc near gc_busy_say
         push rbx
         push rbp
         push r12
@@ -36,7 +38,7 @@ guest_test:
         mov qword [rel vmx_exits],0
         mov qword [rel vmx_vmxon],0
         lea rdi,[rel vmx_t_begin]
-        call api_print
+        call gx_print
         ; --- 1. can it, and VT-x on --------------------------------------------------------------
         mov eax,0x1
         cpuid
@@ -97,7 +99,7 @@ vmx_fc_ok:
         jbe near vmx_on_failed
         mov qword [rel vmx_vmxon],1
         lea rdi,[rel vmx_t_on]
-        call api_print
+        call gx_print
         mov qword [rel vmx_page],VMX_CS
         lea rax,[rel vmx_page]
         db 0x66, 0x0F, 0xC7, 0x30       ; vmclear [rax]
@@ -355,7 +357,7 @@ vmx_segs_done:
         cmp qword [rel vmx_bad],0
         jnz near vmx_write_failed
         lea rdi,[rel vmx_t_launch]
-        call api_print
+        call gx_print
         ; --- 3. run it ---------------------------------------------------------------------------------
         xor eax,eax
         xor ebx,ebx
@@ -401,7 +403,7 @@ vmx_on_io:
         cmp eax,0xe9
         jnz vmx_skip
         movzx edi,byte [rel vmx_g]
-        call api_put_letter
+        call gx_letter
         jmp vmx_skip
 vmx_on_cpuid:
         mov eax,[rel vmx_g]
@@ -437,100 +439,100 @@ vmx_skip:                               ; past the instruction that exited, and 
         db 0x0F, 0x01, 0xC3             ; vmresume
         mov rsp,[rel vmx_rsp]
         lea rdi,[rel vmx_t_resume]
-        call api_print
+        call gx_print
         jmp near vmx_say_error
 vmx_on_hlt:
         mov rsp,[rel vmx_rsp]
         lea rdi,[rel vmx_t_hlt]
-        call api_print
+        call gx_print
         mov rdi,[rel vmx_exits]
-        call print_number
+        call gx_num
         lea rdi,[rel vmx_t_hlt2]
-        call api_print
+        call gx_print
         jmp near vmx_off
 
 vmx_other_exit:
         mov rsp,[rel vmx_rsp]
         lea rdi,[rel vmx_t_other]
-        call api_print
+        call gx_print
         mov rdi,[rel vmx_reason]
-        call print_number
+        call gx_num
         lea rdi,[rel vmx_t_qual]
-        call api_print
+        call gx_print
         mov edx,0x6400
         call vmx_r
         mov rdi,rax
-        call print_hex
+        call gx_hex
         lea rdi,[rel vmx_t_at]
-        call api_print
+        call gx_print
         mov edx,0x681E
         call vmx_r
         mov rdi,rax
-        call print_hex
+        call gx_hex
         lea rdi,[rel vmx_t_nl]
-        call api_print
+        call gx_print
         jmp near vmx_off
 vmx_too_many:
         mov rsp,[rel vmx_rsp]
         lea rdi,[rel vmx_t_many]
-        call api_print
+        call gx_print
         jmp near vmx_off
 vmx_entry_failed:
         mov rsp,[rel vmx_rsp]
         lea rdi,[rel vmx_t_entry]
-        call api_print
+        call gx_print
         mov rdi,[rel vmx_reason]
         and edi,0xffff
-        call print_number
+        call gx_num
         lea rdi,[rel vmx_t_entry2]
-        call api_print
+        call gx_print
         mov edx,0x6400
         call vmx_r
         mov rdi,rax
-        call print_number
+        call gx_num
         lea rdi,[rel vmx_t_nl]
-        call api_print
+        call gx_print
         jmp near vmx_off
 
 vmx_launch_failed:
         mov rsp,[rel vmx_rsp]
         lea rdi,[rel vmx_t_launch_no]
-        call api_print
+        call gx_print
 vmx_say_error:
         mov edx,0x4400                  ; VMX's own error number
         call vmx_r
         mov rdi,rax
-        call print_number
+        call gx_num
         lea rdi,[rel vmx_t_nl]
-        call api_print
+        call gx_print
         jmp vmx_off
 vmx_write_failed:
         lea rdi,[rel vmx_t_write]
-        call api_print
+        call gx_print
         mov rdi,[rel vmx_bad]
-        call print_hex
+        call gx_hex
         lea rdi,[rel vmx_t_nl]
-        call api_print
+        call gx_print
         jmp vmx_off
 vmx_no_ept:
         lea rdi,[rel vmx_t_no_ept]
-        call api_print
+        call gx_print
         jmp vmx_off
 vmx_cs_failed:
         lea rdi,[rel vmx_t_cs]
-        call api_print
+        call gx_print
         jmp vmx_off
 vmx_on_failed:
         lea rdi,[rel vmx_t_on_no]
-        call api_print
+        call gx_print
         jmp vmx_cr4_back
 vmx_no_vmx:
         lea rdi,[rel vmx_t_no_vmx]
-        call api_print
+        call gx_print
         jmp vmx_out
 vmx_bios_off:
         lea rdi,[rel vmx_t_bios]
-        call api_print
+        call gx_print
         jmp vmx_out
 ; --- 4. VT-x off again --------------------------------------------------------------------------------
 vmx_off:
@@ -544,7 +546,7 @@ vmx_off_now:
         mov qword [rel vmx_vmxon],0
         call gl_msrs_back               ; (v3.2.50: after a Linux guest, the host's syscall MSRs)
         lea rdi,[rel vmx_t_off]
-        call api_print
+        call gx_print
 vmx_cr4_back:
         mov rax,[rel vmx_cr4_was]
         mov cr4,rax

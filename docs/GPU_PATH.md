@@ -38,3 +38,10 @@ on RTX 20/30/40 under NVIDIA's own driver; it drives nothing, and the Y520's GTX
    (EGL, headless); built here, carried as an object.
 6. **The ring between them.** Scene in, frame out; a PyTon library (`guestgpu`) a program uses: the first 3D
    program drawn by the GTX 1050 on the NinuxOS screen.
+
+## v3.2.64: the guest on a core of its own
+
+`guest start` prepares the guest's memory on the first core, then the first free other core takes the guest
+(kernel/GuestCore.kasm). VT-x runs there, the card's MSI goes to that core, and the VMX-preemption timer gives an
+exit every millisecond. `guest status` shows the counters and the last lines of the log; `guest stop` ends it.
+Next: the `gpu` library for PyTon programs.

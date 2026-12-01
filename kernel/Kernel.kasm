@@ -31320,6 +31320,11 @@ L_61041:
 
 L_61050:
         cli
+        cmp byte [rel gc_go],0x1        ; v3.2.64: `guest start` wants a core: the first free one takes the guest
+        jnz short L_61050_on
+        call gc_take
+        db 0x66, 0x90                   ; (a 2-byte nop: what follows stays on its 16)
+L_61050_on:
         mov rax,[rel d_61150]
         lea rcx,[rel d_61160]
         cmp rax,[rcx+rbx*8]
@@ -31360,7 +31365,8 @@ L_6109b:
 
 L_610c5:
         lock dec qword [rel d_62c68]
-        jmp short L_61050
+        jmp near L_61050
+        times 13 db 0xCC                ; (v3.2.64: what follows stays on its 16)
 
 ; a part of smp (named by where it lies; not read yet)
 ; a kept setting of the processor put on this core (what every other core does when it starts follows it)

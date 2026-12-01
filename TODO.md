@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.2.63 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.2.64 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1181,6 +1181,16 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.2.64** **The guest on a core of its own (1 December 2026; the owner: "it's running cube more than once what's next
+it's working lets go").** `guest start` makes the guest's memory on the first core (the kernel, the initrd, the guest
+area read from the stick), then the first free core of the others takes it (Kernel.kasm, the loop of the cores: gc_go;
+kernel/GuestCore.kasm, gc_take): VT-x on that core, the card's MSI sent to that core, the VMX-preemption timer for an exit
+every millisecond (that core has no clock of its own). The shell is free at once; the cube's frames are still drawn at the
+top right. `guest status` says running or ended, the exits, frames, the card's interrupts, lines - and the last 12 lines
+of the log; once ended it keeps guest_log. `guest stop` ends it. On that core nothing is printed: what the host would say
+goes into the guest's log (gx_print and the others). A core without a TSS gets one made up for VT-x. `guest linux` is
+as before (ESC). Tried here in QEMU with 4 cores (no VT-x there): the hand-over to core 3, status, the log. Next: the
+`gpu` library for PyTon programs (a ring of commands and frames shared with a render daemon in the guest).
 - [ ] **v3.2.63** **T141: the card fresh for every run (1 December 2026; the owner: "ok go").** A second `guest linux` in the
 same start did not repeat the cube: the guest's nouveau leaves the card as it left it at poweroff, and the next one did not
 take it again (a restart did - the firmware resets it). Now (kernel/GuestGpu.kasm, gg_reset): the first run after a start
@@ -3790,7 +3800,7 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.63):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.64):
       106. *apitest (v3.2.35)*: open Apitest from the desk (or type `apitest` in the shell). Each line says a function, what it
 gave and ok / FAIL; the last line counts them. Photograph the window, or send the serial log's `apitest:` lines (QEMU).
 Every FAIL is a place of docs/API.md that does not do what it says.

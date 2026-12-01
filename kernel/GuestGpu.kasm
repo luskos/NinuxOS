@@ -46,7 +46,7 @@ gg_find_skip:
         cmp ebx,0x100000                ; buses 0 - 15
         jc gg_find_next
         lea rdi,[rel gg_t_none]
-        jmp near api_print
+        jmp near gx_print
 gg_found:
         mov [rel gg_bdf],rbx
         mov qword [rel gg_have],1
@@ -59,12 +59,12 @@ gg_found_again:
 gg_found_ready:
         mov qword [rel gg_used],1
         lea rdi,[rel gg_t_found]
-        call api_print
+        call gx_print
         mov rdi,[rel gg_bdf]
         shr rdi,16
-        call print_number
+        call gx_num
         lea rdi,[rel gg_t_found2]
-        call api_print
+        call gx_print
         mov esi,[rel gg_bdf]            ; the command register, kept; decoding off while the BARs are measured
         or esi,4
         call gg_real_rd16
@@ -130,7 +130,7 @@ gg_cap_next:
         jnz gg_cap_next
 gg_cap_none:
         lea rdi,[rel gg_t_no_msi]
-        call api_print
+        call gx_print
         mov qword [rel gg_have],0
         retq
 gg_cap_msi:
@@ -147,7 +147,7 @@ gg_shadow_next:
         cmp r12d,0x100
         jc gg_shadow_next
         lea rdi,[rel gg_t_bars]         ; the BARs said
-        call api_print
+        call gx_print
         xor r12d,r12d
 gg_say_bar:
         lea rdi,[rel gg_bar]
@@ -155,20 +155,20 @@ gg_say_bar:
         test eax,eax
         jz gg_say_skip
         lea rdi,[rel gg_t_sp]
-        call api_print
+        call gx_print
         mov rdi,r12
-        call print_number
+        call gx_num
         lea rdi,[rel gg_t_colon]
-        call api_print
+        call gx_print
         lea rdi,[rel gg_bar]
         mov edi,[rdi + r12 * 4]
-        call print_hex
+        call gx_hex
 gg_say_skip:
         inc r12d
         cmp r12d,6
         jc gg_say_bar
         lea rdi,[rel vmx_t_nl]
-        jmp near api_print
+        jmp near gx_print
 
 ; ---- EPT: the card's memory BARs at the same addresses, uncached; its I/O BAR's ports noted ---------------------
 gg_ept:
@@ -237,7 +237,7 @@ gg_ept_done:
         retq
 gg_ept_low:
         lea rdi,[rel gg_t_low]
-        call api_print
+        call gx_print
         jmp gg_ept_skip
 
 ; ---- VT-d on: every device as before, but the card into the guest's memory -------------------------------------
@@ -395,16 +395,16 @@ gg_iotlb_done:
         jz near gg_unit_slow
         mov qword [rel gg_iommu],1
         lea rdi,[rel gg_t_iommu]
-        call api_print
+        call gx_print
         mov rdi,[rel gg_unit]
-        call print_hex
+        call gx_hex
         lea rdi,[rel gg_t_iommu2]
-        call api_print
+        call gx_print
         mov rdi,[rel gg_aw]
         add rdi,2
-        call print_number
+        call gx_num
         lea rdi,[rel gg_t_iommu3]
-        jmp near api_print
+        jmp near gx_print
 
 gg_gcmd:                                ; eax = the command bit: written with what is on already; eax = 0: no answer
         mov ecx,[rbx + 0x1C]
@@ -459,7 +459,7 @@ gg_no_aw:
 gg_unit_slow:
         lea rdi,[rel gg_t_slow]
 gg_not_given:                           ; no IOMMU: the guest goes on without the card
-        call api_print
+        call gx_print
         mov qword [rel gg_have],0
         retq
 
@@ -1032,7 +1032,7 @@ gg_rs_skip:
         cmp ebx,0x10000
         jc gg_rs_find
         lea rdi,[rel gg_t_no_bridge]
-        jmp near api_print
+        jmp near gx_print
 gg_rs_bridge:
         mov [rel gg_bridge],rbx
         mov esi,ebx                     ; the secondary bus reset: on 2 ms, off, then the card is given 300 ms
@@ -1063,7 +1063,7 @@ gg_rs_wait:
         dec r12d
         jnz gg_rs_wait
         lea rdi,[rel gg_t_reset_no]
-        jmp near api_print
+        jmp near gx_print
 gg_rs_back:
         mov r12d,0x0C                   ; its config as the firmware made it: 0C, the BARs, the ROM, 3C, then the command
 gg_rs_put:
@@ -1089,7 +1089,7 @@ gg_rs_put:
         and eax,0xFFFF
         call gg_real_wr16
         lea rdi,[rel gg_t_reset]
-        jmp near api_print
+        jmp near gx_print
 
 gg_ms:                                  ; edi = thousandths of a second, waited on the TSC
         mov eax,edi

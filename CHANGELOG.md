@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.2.64** (1 December 2026)
+  - `guest start / status / stop`: the Linux guest (and the GPU) on a CPU core of its own; the shell stays free.
 - **v3.2.63** (1 December 2026)
   - The card reset between runs (a secondary bus reset by its PCI Express port, its config put back), so `guest linux` works again without a restart.
 - **v3.2.62** (30 November 2026)
