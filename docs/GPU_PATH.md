@@ -33,7 +33,8 @@ on RTX 20/30/40 under NVIDIA's own driver; it drives nothing, and the Y520's GTX
    keeps it powered off, the ACPI method that powers it run first (acpi run).
 5. **The guest image.** 5a (v3.2.60): the card's firmware (nvidia/gp107) in the guest - nouveau's graphics engine.
    5b (v3.2.61): the 3D test - Mesa (nouveau, no LLVM) and nxgl in the stick's guest area (sector 0xB800); every frame
-   shown on NinuxOS's screen (port 0xEC, the frame at guest-physical 0x1F000000). A minimal Linux with NVIDIA's driver for Pascal (the 580 line) and a render server
+   shown on NinuxOS's screen (port 0xEC, the frame at guest-physical 0x1F000000). **v3.2.62: the cube seen on the Y520 -
+   3D drawn by the GTX 1050 Ti for NinuxOS, 168 frames a second with every frame read back.** A minimal Linux with NVIDIA's driver for Pascal (the 580 line) and a render server
    (EGL, headless); built here, carried as an object.
 6. **The ring between them.** Scene in, frame out; a PyTon library (`guestgpu`) a program uses: the first 3D
    program drawn by the GTX 1050 on the NinuxOS screen.

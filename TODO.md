@@ -1184,6 +1184,9 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 - [ ] **v3.2.62** **The GPU path: the frames reach NinuxOS's screen (30 November 2026).** Why the cube was not seen: the guest's
 kernel had no CONFIG_X86_IOPL_IOPERM (tinyconfig leaves it out), so nxgl's iopl(3) was refused and it never said "a frame is
 there" on port 0xEC - it drew and read back all the same. The kernel built with it; nxgl now says whether NinuxOS is told.
+**Seen working on the Y520 by the owner, first time: the cube on NinuxOS's screen - drawn by the GTX 1050 Ti in the guest
+(hardware acceleration).** But a second `guest linux` in the same start does not repeat it (a restart does): the card is
+left as nouveau left it at poweroff - to mend (T141: reset the card between runs).
 - [ ] **v3.2.61** **The GPU path, step 5b: the 3D test (30 November 2026).** Mesa 25.2.8 built here from Ubuntu's source with
 only what nouveau needs (gallium nouveau, EGL, GBM, GLES 2; no LLVM): 23 MB; with glibc, libstdc++, zlib, zstd, libdrm and
 the test nxgl (tools/guest/nxgl/nxgl.c, build.sh) a cpio packed with xz, 7.0 MB: assets/guest/guestfs.cpio.xz. The cabinet
