@@ -7,6 +7,21 @@ Settings - so the owner always knows which build is on the phone. How to get it 
 
 Newest first.
 
+- **M0.8.01** (1 December 2026)
+  - The owner: the D-pad is "swapped up and down with left and right" in the menu and does not work in the games.
+    The PLAY's keypad names its keys as the phone stands upright; held sideways they are a quarter turn off. Now,
+    sideways, the D-pad is turned back (by the side the picture is turned to); the game menu's Settings has "Turn
+    the D-pad" (a quarter more each time, kept) in case the guess is the wrong quarter.
+  - The waves: a slow drift of their own when nothing is pressed, pushed faster by the D-pad, slowing again (with
+    inertia); they never take more than a third of the phone's time (each frame's drawing is timed), and rest after
+    90 s untouched.
+  - **The SD card, found and read - nothing written.** /sys/block's first mmcblk whose device is an SD card; its node
+    made with the number the kernel gives (the old probe of v3.2.33 guessed it - its ENXIO, errno 6); opened read
+    only; its size, name, partition table and file system (exFAT, FAT32, FAT, NTFS, ext) on the senses page; the
+    Bench reads 16 MB of it and tells the speed. Writing NinuxOS's cabinet comes next, and only with the owner's word
+    on where (the whole card is erased, or a part of it is given).
+  - The sound: the owner reports the player stays at 0:00 - the sound process's first write never returns: the DSP
+    takes nothing. The senses page (its yellow and blue lines, "writes taken") is what decides the next step.
 - **M0.8.00** (1 December 2026)
   - The owner: "I heard nothing" (M0.6.04) - and "it is primarily a gaming phone": a slide-only mode, a PSP-like
     interface. The order agreed: the sound and the slide mode, then the SD card, then a PlayStation (1) emulator.

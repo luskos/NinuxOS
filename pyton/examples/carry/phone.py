@@ -304,6 +304,25 @@ MXL = bytes(72)
 MXI = bytes(272)
 MXV = bytes(720)
 MXIDS = 0
+DROTA = 0
+WPF = 0
+WVEL = 6
+WLAST = 0
+WGAP = 150
+CARDN = bytes(32)
+CARDP = bytes(96)
+CPATH = bytes(96)
+CARDS = 0
+CARDSZ = 0
+CARDMAJ = 0
+CARDMIN = 0
+CARDFS = bytes(64)
+CARDTY = bytes(16)
+CARDNM = bytes(16)
+CARDMB = -1
+CBUF2 = 0
+LLRES = bytes(8)
+CPST = 0
 SHEAD = 0
 SLEN = 0
 SDIR = 1
@@ -1487,7 +1506,11 @@ def bench():
         if BDONE == 0:
             tput("-")
         elif k == 3:
-            tput("not mounted yet (the storage object comes next)")
+            if CARDMB < 0:
+                cardtext()
+            else:
+                tnum(CARDMB, 0)
+                tput(" MB read a second (16 MB from its start)")
         else:
             tnum(peek(BRES + k * 4), 0)
             tput(nth(" million additions| MB copied| whole screens drawn|", k))
@@ -1532,6 +1555,7 @@ def benchrun():
         box(0, 0, W, H, rgb(n & 255, 40, 80))
         n = n + 1
     poke(BRES + 8, n * 4)
+    cardspeed()
     BDONE = 1
     return 1
 
@@ -1605,7 +1629,7 @@ def diag():
     tput("< Settings")
     tdraw(0, 20, 50, 0, 0x0A84FF, 256, 0)
     tclear()
-    tput("The phone's senses - M0.8.00")
+    tput("The phone's senses - M0.8.01")
     y = dline(100, 1, 0xFFFFFF)
     tclear()
     tput("Touch raw ")
@@ -1680,9 +1704,13 @@ def diag():
                 n = 8
             y = y + n * 22 + 4
         y = klog(y + 4) + 6
+    cardtext()
+    y = dline(y + 4, 2, 0xE5E5EA)
+    cardtext2()
+    y = dline(y - 4, 2, 0xE5E5EA)
     tclear()
     if SWSEEN == 0:
-        tput("The slide: no switch heard yet (the D-pad opens the game menu)")
+        tput("The slide: no switch yet (the D-pad opens the menu)")
     else:
         tput("The slide: switch ")
         tnum(SWLC, 0)
@@ -2354,8 +2382,37 @@ def wake():
     return 1
 
 
+def dmap(code):
+    # sideways, the PLAY's keypad still names the D-pad's keys as the phone stands upright: turned back here
+    # (a quarter turn by the side the picture is turned to; Settings in the game menu turns it more if it is wrong)
+    d = -1
+    if code == 103:
+        d = 0
+    if code == 106:
+        d = 1
+    if code == 108:
+        d = 2
+    if code == 105:
+        d = 3
+    if d < 0:
+        return code
+    k = 3
+    if XSIDE == 1:
+        k = 1
+    d = (d + k + DROTA) % 4
+    if d == 0:
+        return 103
+    if d == 1:
+        return 106
+    if d == 2:
+        return 108
+    return 105
+
+
 def onkey(code):
     global ROT, NOEDIT, PAGE, MENU, SRUN, BRUN
+    if LAND == 1:
+        code = dmap(code)
     if code == 116:                                          # Power: dark / awake
         if SLEEP == 1:
             return wake()
@@ -4346,7 +4403,7 @@ def loadpack():
     return receive()
 
 
-# ---- M0.8.00: themes, the gallery, files, Snake, Blocks ----------------------------------------------------------------
+# ---- M0.8.01: themes, the gallery, files, Snake, Blocks ----------------------------------------------------------------
 
 def th(k):
     # the chosen theme's colour k (0 background, 1 card, 2..5 accents, 6 text, 7 dim, 8..11 the combination)
@@ -4382,22 +4439,25 @@ def prefsave():
     poke(PREFB, THEME)
     poke(PREFB + 4, WALL)
     poke(PREFB + 8, XSIDE)
+    poke(PREFB + 12, DROTA)
     fd = sys(5, "/prefs.dat", 577, 420)
     if fd >= 0:
-        sys(4, fd, PREFB, 12)
+        sys(4, fd, PREFB, 16)
         sys(6, fd, 0, 0)
     return 0
 
 
 def prefload():
-    global THEME, WALL, XSIDE
+    global THEME, WALL, XSIDE, DROTA
     fd = sys(5, "/prefs.dat", 0, 0)
     if fd < 0:
         return 0
-    n = sys(3, fd, PREFB, 12)
+    n = sys(3, fd, PREFB, 16)
     sys(6, fd, 0, 0)
-    if n == 12:
+    if n >= 12:
         XSIDE = peek(PREFB + 8) & 1
+    if n == 16:
+        DROTA = peek(PREFB + 12) & 3
     if n >= 8:
         THEME = peek(PREFB)
         WALL = peek(PREFB + 4)
@@ -5441,7 +5501,7 @@ def gamekey(code):
     return bdrop()
 
 
-# ---- the slide: the game menu (M0.8.00) ----------------------------------------------------------------------------
+# ---- the slide: the game menu (M0.8.01) ----------------------------------------------------------------------------
 # The PLAY's gamepad slides out: the phone is held sideways, and NinuxOS turns into a menu of its own for the D-pad -
 # categories across, their items down (as the PSP's), in the theme's colours. The slide closed: back to the phone.
 
@@ -5453,7 +5513,8 @@ def landpage():
 
 def landdraw(real):
     # the page made sideways (854 x 480) in LBUF with the same drawing as everywhere, then turned onto the screen
-    global W, H, FB, LINE, CR
+    global W, H, FB, LINE, CR, WLAST, WGAP
+    t0 = msnow()
     pw = W
     ph = H
     pl = LINE
@@ -5494,6 +5555,10 @@ def landdraw(real):
             src = src + 4
             dst = dst + st
         ly = ly + 1
+    WLAST = msnow()
+    WGAP = (WLAST - t0) * 2                                  # the waves never take more than a third of the time
+    if WGAP < 100:
+        WGAP = 100
     return 0
 
 
@@ -5523,7 +5588,7 @@ def xmbtext(c, i, sub):
     tclear()
     if c == 0:
         if sub == 0:
-            tput(nth("Theme|Wallpaper|Turn the picture over|The phone's senses|", i))
+            tput(nth("Theme|Wallpaper|Turn the picture over|Turn the D-pad|The phone's senses|", i))
         elif i == 0:
             tput(nth(THN, THEME))
         elif i == 1:
@@ -5536,6 +5601,10 @@ def xmbtext(c, i, sub):
                 tnum(NTH * 2, 0)
         elif i == 2:
             tput("if this menu stands on its head")
+        elif i == 3:
+            tput("if up does not go up: a quarter turn each time (")
+            tnum(DROTA, 0)
+            tput(")")
         else:
             tput("the sound, the keys, the slide (turn the phone upright)")
     if c == 1:
@@ -5652,7 +5721,7 @@ def xmb():
 
 def xmbgo():
     # the chosen item done
-    global THEME, WALL, XSIDE, BACKTO
+    global THEME, WALL, XSIDE, BACKTO, DROTA
     i = peek8(XIS + XC)
     if XC == 0:
         if i == 0:
@@ -5667,6 +5736,9 @@ def xmbgo():
             XSIDE = 1 - XSIDE
             prefsave()
         if i == 3:
+            DROTA = (DROTA + 1) % 4
+            prefsave()
+        if i == 4:
             goto(P_DIAG)
             BACKTO = P_XMB
         return 1
@@ -5689,8 +5761,10 @@ def xmbgo():
 
 
 def xmbkey(code):
-    global XC, WPH
-    WPH = WPH + 9
+    global XC, WVEL
+    WVEL = WVEL + 40
+    if WVEL > 200:
+        WVEL = 200
     i = peek8(XIS + XC)
     if code == 105 and XC > 0:
         XC = XC - 1
@@ -5733,7 +5807,7 @@ def xmbfinger(dx, dy):
     return 0
 
 
-# ---- the sound's volume through ALSA's controls (M0.8.00) ----------------------------------------------------------
+# ---- the sound's volume through ALSA's controls (M0.8.01) ----------------------------------------------------------
 
 def mput(t):
     k = nlen(MIXP)
@@ -5871,6 +5945,185 @@ def mixer(sess, dev):
         k = k + 1
     sys(6, fd, 0, 0)
     return 1
+
+# ---- the SD card: found, named, read - nothing written (M0.8.01) ----------------------------------------------------
+
+def cpath(suffix):
+    # CPATH: /sys/block/<the card> + suffix
+    pcopy(CPATH, "/sys/block/")
+    i = nlen(CPATH)
+    k = 0
+    while peek8(CARDN + k) != 0:
+        poke8(CPATH + i, peek8(CARDN + k))
+        i = i + 1
+        k = k + 1
+    poke8(CPATH + i, 0)
+    pcopy(CPATH + i, suffix)
+    return CPATH
+
+
+def cardline(dst, suffix, most):
+    # the first line of a sysfs file of the card into dst
+    poke8(dst, 0)
+    if readfile(cpath(suffix)) <= 0:
+        return 0
+    i = 0
+    while i < most and peek8(FBUF + i) != 10 and peek8(FBUF + i) != 0:
+        poke8(dst + i, peek8(FBUF + i))
+        i = i + 1
+    poke8(dst + i, 0)
+    return i
+
+
+def cardseek(fd, sector):
+    # to a sector of the card (a 128 GB card is past what a 32-bit offset reaches: _llseek)
+    return sys6(140, fd, sector >> 23, sector << 9, LLRES, 0, 0)
+
+
+def fsname(p):
+    # what file system a boot sector at p is
+    if peek8(p + 3) == 69 and peek8(p + 4) == 88 and peek8(p + 5) == 70 and peek8(p + 6) == 65:
+        return pcopy(CARDFS, "exFAT")
+    if peek8(p + 3) == 78 and peek8(p + 4) == 84 and peek8(p + 5) == 70 and peek8(p + 6) == 83:
+        return pcopy(CARDFS, "NTFS")
+    if peek8(p + 82) == 70 and peek8(p + 83) == 65 and peek8(p + 84) == 84 and peek8(p + 85) == 51:
+        return pcopy(CARDFS, "FAT32")
+    if peek8(p + 54) == 70 and peek8(p + 55) == 65 and peek8(p + 56) == 84:
+        return pcopy(CARDFS, "FAT (12/16)")
+    if peek8(p + 1080) == 83 and peek8(p + 1081) == 239:
+        return pcopy(CARDFS, "ext2/3/4 (Linux)")
+    return pcopy(CARDFS, "no file system known")
+
+
+def cardfind():
+    # /sys/block: the first mmcblk whose device is an SD card; its node made (as the kernel numbers it - the old
+    # probe guessed the number and got ENXIO), opened READ ONLY; its partition table and file system read
+    global CARDS, CARDSZ, CARDMAJ, CARDMIN, CBUF2, CPST
+    CARDS = 1
+    if CBUF2 == 0:
+        CBUF2 = sys6(192, 0, 65536, 3, 34, -1, 0)
+    fd = sys(5, "/sys/block", 16384, 0)
+    if fd < 0:
+        return 0
+    n = sys(217, fd, CBUF2, 8192)
+    sys(6, fd, 0, 0)
+    o = 0
+    got = 0
+    while o < n and got < 2:
+        rl = peek8(CBUF2 + o + 16) | (peek8(CBUF2 + o + 17) << 8)
+        nm = CBUF2 + o + 19
+        if peek8(nm) == 109 and peek8(nm + 1) == 109 and peek8(nm + 2) == 99:      # mmc...
+            pcopy(CARDN, nm)
+            cardline(CARDTY, "/device/type", 8)
+            got = 1
+            if has(CARDTY, "sd") == 1 and nlen(CARDTY) == 2:
+                got = 2
+        if rl <= 0:
+            o = n
+        o = o + rl
+    if got == 0:
+        return 0
+    CARDS = 2
+    cardline(CARDNM, "/device/name", 12)
+    if readfile(cpath("/size")) > 0:
+        CARDSZ = numat(FBUF)                                 # in sectors of 512 (a 128 GB card: 250 million)
+    if readfile(cpath("/dev")) <= 0:
+        return 0
+    CARDMAJ = numat(FBUF)
+    i = 0
+    while peek8(FBUF + i) != 58 and peek8(FBUF + i) != 0:
+        i = i + 1
+    CARDMIN = numat(FBUF + i + 1)
+    sys(39, "/dev/block", 493, 0)
+    pcopy(CARDP, "/dev/block/")
+    pcopy(CARDP + 11, CARDN)
+    sys(14, CARDP, 24960, CARDMAJ * 256 + CARDMIN)          # mknod, a block device (rw for root)
+    fd = sys(5, CARDP, 0, 0)                                 # O_RDONLY: nothing is ever written to the card here
+    if fd < 0:
+        CARDS = 3
+        return 0
+    r = sys(3, fd, CBUF2, 4096)
+    if r < 512:
+        CARDS = 4
+        sys(6, fd, 0, 0)
+        return 0
+    CARDS = 5
+    st = 0
+    if peek8(CBUF2 + 510) == 85 and peek8(CBUF2 + 511) == 170 and peek8(CBUF2 + 450) != 0:
+        st = peek8(CBUF2 + 454) | (peek8(CBUF2 + 455) << 8) | (peek8(CBUF2 + 456) << 16) | (peek8(CBUF2 + 457) << 24)
+    if st > 0 and cardseek(fd, st) >= 0 and sys(3, fd, CBUF2, 4096) >= 512:
+        fsname(CBUF2)
+        CARDS = 6
+        CPST = st
+    else:
+        cardseek(fd, 0)
+        sys(3, fd, CBUF2, 4096)
+        fsname(CBUF2)
+    sys(6, fd, 0, 0)
+    return 1
+
+
+def cardspeed():
+    # 16 MB read from the card's start, timed (the Bench's fourth line)
+    global CARDMB
+    if CARDS < 5:
+        return 0
+    fd = sys(5, CARDP, 0, 0)
+    if fd < 0:
+        return 0
+    t0 = msnow()
+    k = 0
+    while k < 256:
+        if sys(3, fd, CBUF2, 65536) <= 0:
+            k = 256
+        k = k + 1
+    t = msnow() - t0
+    sys(6, fd, 0, 0)
+    if t < 1:
+        t = 1
+    CARDMB = 16 * 1000 // t
+    return 1
+
+
+def cardtext():
+    # one line about the card into TB
+    tclear()
+    tput("The card: ")
+    if CARDS <= 1:
+        tput("none seen in /sys/block (no mmcblk)")
+        return 0
+    tput(CARDN)
+    tput(" ")
+    tput(CARDTY)
+    tput(" ")
+    tput(CARDNM)
+    if CARDSZ != 0:
+        tput(", ")
+        tnum(CARDSZ // 2097152, 0)
+        tput(" GB")
+    if CARDS == 3:
+        tput(" - would not open")
+    if CARDS == 4:
+        tput(" - would not read")
+    return 0
+
+
+def cardtext2():
+    tclear()
+    if CARDS < 5:
+        tput("    (the node ")
+        tnum(CARDMAJ, 0)
+        tput(":")
+        tnum(CARDMIN, 0)
+        tput(")")
+        return 0
+    tput("    holds: ")
+    tput(CARDFS)
+    if CARDS == 6:
+        tput(", partition 1 from sector ")
+        tnum(CPST, 0)
+    return 0
+
 
 
 def themeinit():
@@ -6025,7 +6278,7 @@ def themeinit():
 
 
 def main():
-    global LBUF, MIXP, BGT, SH, SNDP, MSHOWN, TOASTT, LPF, ALD, MSG, TICK, IDLE, SHOWT, FB, LINE, ROFF, GOFF, BOFF, M, W, H, SFD, LASTMIN, NIMG, OIMG, OPG, OSL, OFN, TXT, CR, COMP, NOTES
+    global WPF, WVEL, WPH, LBUF, MIXP, BGT, SH, SNDP, MSHOWN, TOASTT, LPF, ALD, MSG, TICK, IDLE, SHOWT, FB, LINE, ROFF, GOFF, BOFF, M, W, H, SFD, LASTMIN, NIMG, OIMG, OPG, OSL, OFN, TXT, CR, COMP, NOTES
     TXT = TB
     sys(39, "/proc", 493, 0)
     sys6(21, "proc", "/proc", "proc", 0, 0, 0)
@@ -6080,7 +6333,7 @@ def main():
     MIXP = SH + 1024
     poke(SH, -1)
     LBUF = sys6(192, 0, W * H * 4, 3, 34, -1, 0)           # where a sideways page is made
-    poke8(XMBN, 4)
+    poke8(XMBN, 5)
     poke8(XMBN + 1, 4)
     poke8(XMBN + 2, 4)
     poke8(XMBN + 3, 1)
@@ -6102,6 +6355,7 @@ def main():
     notesload()
     loadcal()
     inputs()
+    cardfind()
     draw()
     poke(TS, 0)
     poke(TS + 4, 30000000)
@@ -6123,6 +6377,12 @@ def main():
             hit = 1
         if PAGE == P_STOPW and SWRUN == 1 and TICK % 3 == 0:
             hit = 1
+        if PAGE == P_XMB and IDLE < 3000:
+            WPF = WPF + WVEL                                 # the waves: their own slow drift, and inertia
+            WVEL = 6 + (WVEL - 6) * 15 // 16
+            if (WPF >> 4) != WPH and msnow() - WLAST >= WGAP:
+                WPH = WPF >> 4
+                hit = 1
         if PAGE == P_SNAKE and SRUN == 1:
             IDLE = 0
             if TICK % snakespeed() == 0:
