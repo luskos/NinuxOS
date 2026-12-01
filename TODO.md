@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.2.70 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.2.71 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -260,7 +260,7 @@ Npad's reader - T102 MarsCraft - T103 printer - T111 NVision - T112 Fast - T115 
   runtime too. **The form**: a vDNA gene is a list of pieces by their hash; the pieces lie once, in the bakery; a
   strain carries only the pieces the machine does not have yet.
 
-- [ ] **T140. [v3.2.68: step 1 done - the data locked to the stick + PIN, a recovery code; step 2 (the internal disk) waits for the owner] The key: NinuxOS lives on the stick, the machine keeps only data (the owner, 30 November 2026 - an architectural
+- [ ] **T140. [v3.2.68: step 1 - the data locked to the stick + PIN, a recovery code; v3.2.71: step 2 - the data on the machine's disk, master / guest mode; left: (c) - (f), the whole disk] The key: NinuxOS lives on the stick, the machine keeps only data (the owner, 30 November 2026 - an architectural
       turn, for after the GPU path).** The owner's words, in short: the system is a key, like a car's - a pen drive (later
       perhaps a device of its own, NFC to say who you are) that the machine starts from; nothing of the system is ever put on
       the machine's disks. The disks hold only data - cabinets and the database, no file system - bound to the key: without
@@ -1209,6 +1209,21 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.2.71** **T140, step 2: the data on the machine's own disk; master and guest mode (1 December 2026; the owner: "it
+doesn't have windows, the goal is to have 1 OS ... you use the pendrive as engine start, the engine however is the stick +
+hardware, data on hdd ssd is waiting for proper key for master mode or can run in guest mode").** kernel/Key.kasm:
+`key disks` lists the machine's disks (number, MB, name; which one the system runs from; which holds the data);
+`key place N GO` (the data locked and open) copies the place as it is - still hidden - onto disk N, 2048 sectors in
+(the first MB is left alone), its head last, marked 'DATA' and read back; then the stick's place is wiped - the stick
+keeps only its key. At every start the disks are looked at first: a volume found IS the data. This stick and its PIN
+(`key open`) open it - MASTER mode; without them it stays noise and programs get the stick's own place - GUEST mode;
+`key` says which. Another stick: `key recover` with the code and a new PIN binds the machine's data to it. Seen in QEMU
+(the stick as IDE, a 64 MB disk on AHCI as the machine's): key make, key place 0 GO, the head and a sector of the disk
+opened by an independent reckoning from the recovery code (zeros), the stick's head wiped; a restart: GUEST, key open:
+MASTER; a second, new stick with the same disk: GUEST, "NOT this one", its key open refused, key recover with the code:
+MASTER, bound to the new stick. **Left of T140**: the volume as big as the disk (Base still has 16 MB - its size is the
+engine's: basedisk / the tables), guest keys signed by the master key (c), programs installed onto the key (d), a secure
+element / NFC (e), ID / place (f), a seal per sector (XTS or a MAC).
 - [ ] **v3.2.70** **T137 again: deskoff is a desktop, not the kernel's shell (1 December 2026; the owner: "deskoff is NOT
 KERNEL SHELL as it's dangerous, it's just desktop that's black and essentially CMD program but in full screen, so we lift
 from the basement where kernel can be hurt from script itself ... just simply run my_pyton_script.ptn ... as with any
@@ -3923,7 +3938,7 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.70):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.71):
       106. *apitest (v3.2.35)*: open Apitest from the desk (or type `apitest` in the shell). Each line says a function, what it
 gave and ok / FAIL; the last line counts them. Photograph the window, or send the serial log's `apitest:` lines (QEMU).
 Every FAIL is a place of docs/API.md that does not do what it says.

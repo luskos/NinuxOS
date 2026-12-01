@@ -19,6 +19,8 @@
 ;   key open        the PIN: the data opened for this run
 ;   key close       the data key forgotten
 ;   key recover     the recovery code, then a new PIN: the data bound to THIS stick (a new stick, a forgotten PIN)
+;   key disks       the machine's disks, and the one the data lives on (v3.2.71)
+;   key place N GO  the data onto disk N of the machine - master mode with this stick, guest mode without (v3.2.71)
 
 KEY_ROUNDS equ 100000
 
@@ -45,6 +47,10 @@ key_run:                                ; r12 = what follows `key`
         jz near key_close
         cmp al,'r'
         jz near key_recover
+        cmp al,'d'
+        jz near key_disks
+        cmp al,'p'
+        jz near key_place
 key_status:
         cmp byte [rel key_state],0
         jnz ks_made
@@ -58,6 +64,21 @@ ks_made:
         lea rdi,[rel kt_open]
 ks_say:
         call api_print
+        cmp qword [rel dv_disk],-1      ; v3.2.71: on the machine's own disk?
+        jz ks_stick
+        lea rdi,[rel kt_on_disk]
+        call api_print
+        mov rdi,[rel dv_disk]
+        call print_number
+        lea rdi,[rel kt_on_disk2]
+        call api_print
+        lea rdi,[rel kt_master]
+        cmp byte [rel key_state],2
+        jz ks_mode
+        lea rdi,[rel kt_guest]
+ks_mode:
+        call api_print
+ks_stick:
         lea rdi,[rel kt_by]
         call api_print
         mov rsi,[rel key_head]
@@ -361,6 +382,13 @@ key_probe:                              ; key_state from the head (read once); k
         add rax,0x400
         mov [rel key_room],rax
 kp_have:
+        call dv_find                    ; v3.2.71: a data volume on one of the machine's disks comes first
+        cmp qword [rel dv_disk],-1
+        jz kp_stick
+        mov byte [rel key_probed],1
+        mov byte [rel key_state],1
+        retq
+kp_stick:
         mov rdi,BASE_SIZE - 1
         mov rsi,[rel key_head]
         mov edx,1
@@ -393,6 +421,14 @@ kp_out:
         retq
 
 key_io:                                 ; rdi = a sector of the place, rsi = memory, edx = sectors, ecx = 1: write -> eax
+        cmp qword [rel dv_disk],-1      ; v3.2.71: the place on the machine's own disk (key place)
+        jz key_io_stick
+        add rdi,DV_AT
+        push rdi
+        mov rdi,[rel dv_disk]
+        pop r8
+        jmp near dv_io                  ; rdi = the disk, r8 = its sector, rsi, edx, ecx as here
+key_io_stick:
         add rdi,[rel table_sector]
         add rdi,BASE_AT - 481
         jmp near disk_io
@@ -515,7 +551,21 @@ key_base_io:                            ; rdi = a sector, rsi = memory, rdx = se
         cmp byte [rel key_state],0
         jz kbi_plain
         cmp byte [rel key_state],2
-        jnz kbi_no                      ; locked: nothing
+        jz kbi_open
+        cmp qword [rel dv_disk],-1      ; v3.2.71: the machine's data locked - guest mode: the stick's own place, plain
+        jz kbi_no                       ; locked: nothing
+        lea rax,[rbx + r13]
+        cmp rax,BASE_SIZE - 1
+        ja kbi_no
+        mov rdi,rbx
+        add rdi,[rel table_sector]
+        add rdi,BASE_AT - 481
+        mov rsi,r12
+        mov rdx,r13
+        mov ecx,r14d
+        call disk_io
+        jmp kbi_out
+kbi_open:
         lea rax,[rbx + r13]
         cmp rax,BASE_SIZE - 1           ; never the head
         ja kbi_no
@@ -567,6 +617,258 @@ kbi_out:
         pop r12
         pop rbx
         retq
+
+;  ---- v3.2.71 (T140, step 2): the data on the machine's own disk ---------------------------------------------------
+; The owner (1 December 2026): "the goal is to have 1 OS ... the pendrive as engine start, the engine however is the
+; stick + hardware; data on hdd ssd is waiting for the proper key for master mode, or can run in guest mode".
+; `key place N GO` moves the locked data from the stick onto disk N of the machine (`key disks` names them): the same
+; place - BASE_SIZE sectors, its head last - DV_AT sectors into the disk (the first MB is left alone), copied as it is
+; (hidden), then the stick's place is wiped: the stick keeps only its key. At every start the disks are looked at
+; first: a volume found is the data; with this stick and the PIN (`key open`) it opens - MASTER mode; without, the data
+; stays noise and programs get the stick's own place - GUEST mode. A new stick: `key recover` with the code.
+DV_AT    equ 2048
+DV_MARK  equ 0x41544144                 ; "DATA" at +200 of the head: a volume placed on a disk
+
+dv_io:                                  ; rdi = a disk of the list, r8 = a sector, rsi = memory, edx = sectors, ecx = 1: write
+        push r14
+        push r15
+        push r9
+        mov r14,rdi
+        test ecx,ecx
+        jnz dvio_w
+        mov rdi,r8
+        call install_read
+        jmp dvio_out
+dvio_w:
+        mov r15,r8
+        mov r9,rdx
+        call install_write
+dvio_out:
+        pop r9
+        pop r15
+        pop r14
+        retq
+
+dv_find:                                ; dv_disk = the first disk (not the one the system runs from) that holds a volume
+        push rbx                        ;   (its head in key_head), -1: none
+        mov qword [rel dv_disk],-1
+        xor ebx,ebx
+dvf_next:
+        call install_disks_count
+        cmp rbx,rax
+        jae dvf_out
+        mov rdi,rbx
+        call install_is_boot_disk
+        test eax,eax
+        jnz dvf_skip
+        mov rdi,rbx
+        call install_disk_sectors
+        cmp rax,DV_AT + BASE_SIZE
+        jc dvf_skip
+        mov rdi,rbx
+        mov r8,DV_AT + BASE_SIZE - 1
+        mov rsi,[rel key_head]
+        mov edx,1
+        xor ecx,ecx
+        call dv_io
+        test eax,eax
+        jz dvf_skip
+        mov rsi,[rel key_head]
+        cmp dword [rsi],0x454B584E
+        jnz dvf_skip
+        cmp dword [rsi + 200],DV_MARK
+        jnz dvf_skip
+        mov [rel dv_disk],rbx
+        jmp dvf_out
+dvf_skip:
+        inc rbx
+        jmp dvf_next
+dvf_out:
+        pop rbx
+        retq
+
+key_disks:                              ; the disks of the machine: number, size, name, and which holds the data
+        xor ebx,ebx
+kd_next:
+        call install_disks_count
+        cmp rbx,rax
+        jae near key_out
+        lea rdi,[rel kt_d_pad]
+        call api_print
+        mov rdi,rbx
+        call print_number
+        lea rdi,[rel kt_d_sep]
+        call api_print
+        mov rdi,rbx
+        call install_disk_sectors
+        shr rax,11                      ; MB
+        mov rdi,rax
+        call print_number
+        lea rdi,[rel kt_d_mb]
+        call api_print
+        mov rdi,rbx
+        call install_disks_say
+        call api_print
+        mov rdi,rbx
+        call install_is_boot_disk
+        test eax,eax
+        jz kd_notboot
+        lea rdi,[rel kt_d_boot]
+        call api_print
+kd_notboot:
+        cmp rbx,[rel dv_disk]
+        jnz kd_nl
+        lea rdi,[rel kt_d_data]
+        call api_print
+kd_nl:
+        mov edi,10
+        call api_put_letter
+        inc rbx
+        jmp kd_next
+
+key_place:                              ; `key place N GO`: the open data moved onto disk N
+        cmp qword [rel dv_disk],-1
+        jz kpl_free
+        lea rdi,[rel kt_p_already]
+        call api_print
+        jmp near key_out
+kpl_free:
+        cmp byte [rel key_state],2
+        jz kpl_open
+        lea rdi,[rel kt_p_open]
+        call api_print
+        jmp near key_out
+kpl_open:
+        call word_split_r12             ; the number
+        test rax,rax
+        jz near kpl_usage
+        mov r12,rax
+        xor r13d,r13d
+kpl_num:
+        movzx eax,byte [r12]
+        sub eax,'0'
+        cmp eax,9
+        ja kpl_num_end
+        imul r13,r13,10
+        add r13,rax
+        inc r12
+        jmp kpl_num
+kpl_num_end:
+        call word_split_r12             ; GO
+        test rax,rax
+        jz near kpl_usage
+        cmp word [rax],0x4F47           ; "GO"
+        jnz near kpl_usage
+        call install_disks_count
+        cmp r13,rax
+        jae near kpl_nodisk
+        mov rdi,r13
+        call install_is_boot_disk
+        test eax,eax
+        jnz near kpl_boot
+        mov rdi,r13
+        call install_disk_sectors
+        cmp rax,DV_AT + BASE_SIZE
+        jc near kpl_small
+        lea rdi,[rel kt_p_copy]
+        call api_print
+        xor ebx,ebx                     ; every sector of the place but the head, as it is (hidden), stick -> disk
+kpl_copy:
+        cmp rbx,BASE_SIZE - 1
+        jae kpl_head
+        mov rax,BASE_SIZE - 1
+        sub rax,rbx
+        mov edx,64
+        cmp rax,64
+        jae kpl_n
+        mov edx,eax
+kpl_n:
+        mov [rel key_n],rdx
+        mov rdi,rbx
+        add rdi,[rel table_sector]
+        add rdi,BASE_AT - 481
+        mov rsi,[rel key_room]
+        xor ecx,ecx
+        call disk_io
+        test eax,eax
+        jz near key_ioerr
+        mov rdi,r13
+        lea r8,[rbx + DV_AT]
+        mov rsi,[rel key_room]
+        mov rdx,[rel key_n]
+        mov ecx,1
+        call dv_io
+        test eax,eax
+        jz near key_ioerr
+        add rbx,[rel key_n]
+        test ebx,0x7FF
+        jnz kpl_copy
+        mov edi,'.'
+        call api_put_letter
+        jmp kpl_copy
+kpl_head:                               ; the head last, marked as placed, and read back
+        mov rsi,[rel key_head]
+        mov dword [rsi + 200],DV_MARK
+        mov rdi,r13
+        mov r8,DV_AT + BASE_SIZE - 1
+        mov edx,1
+        mov ecx,1
+        call dv_io
+        test eax,eax
+        jz near key_ioerr
+        mov rdi,r13
+        mov r8,DV_AT + BASE_SIZE - 1
+        mov rsi,[rel key_room]
+        mov edx,1
+        xor ecx,ecx
+        call dv_io
+        mov rsi,[rel key_room]
+        mov rdi,[rel key_head]
+        mov ecx,512
+        repe cmpsb
+        jnz near key_ioerr
+        mov edi,10
+        call api_put_letter
+        lea rdi,[rel kt_p_wipe]          ; the stick's place wiped: the stick keeps only its key
+        call api_print
+        mov rdi,[rel key_room]
+        xor eax,eax
+        mov ecx,64 * 512
+        rep stosb
+        xor ebx,ebx
+kpl_wipe:
+        cmp rbx,BASE_SIZE
+        jae kpl_done
+        mov rdi,rbx
+        add rdi,[rel table_sector]
+        add rdi,BASE_AT - 481
+        mov rsi,[rel key_room]
+        mov edx,64
+        mov ecx,1
+        call disk_io
+        add rbx,64
+        jmp kpl_wipe
+kpl_done:
+        mov [rel dv_disk],r13
+        lea rdi,[rel kt_p_done]
+        call api_print
+        jmp near key_out
+kpl_usage:
+        lea rdi,[rel kt_p_usage]
+        call api_print
+        jmp near key_out
+kpl_nodisk:
+        lea rdi,[rel kt_p_nodisk]
+        call api_print
+        jmp near key_out
+kpl_boot:
+        lea rdi,[rel kt_p_boot]
+        call api_print
+        jmp near key_out
+kpl_small:
+        lea rdi,[rel kt_p_small]
+        call api_print
+        jmp near key_out
 
 ; ---- the wrapping ---------------------------------------------------------------------------------------------------
 key_kek_pin:                            ; rsi = the PIN -> key_kek
@@ -817,6 +1119,44 @@ kh_next:
 
 kt_title:
         db 'The key', 0
+kt_on_disk:
+        db '  The data lives on disk ', 0
+kt_on_disk2:
+        db ' of this machine (key disks) - ', 0
+kt_master:
+        db 'MASTER mode: this stick opened it.', 10, 0
+kt_guest:
+        db 'GUEST mode: it stays shut; programs get this stick', 39, 's own place.', 10, 0
+kt_d_pad:
+        db '  ', 0
+kt_d_sep:
+        db '   ', 0
+kt_d_mb:
+        db ' MB  ', 0
+kt_d_boot:
+        db '   (the system runs from it)', 0
+kt_d_data:
+        db '   <- the data (key)', 0
+kt_p_already:
+        db '  The data is on the machine', 39, 's disk already (key disks).', 10, 0
+kt_p_open:
+        db '  First the data must be locked and open: key make (or key open).', 10, 0
+kt_p_usage:
+        db '  key place N GO - the data onto disk N of the machine (key disks names them). Its first MB stays;', 10
+        db '  16 MB after it are written over. Then the stick keeps only the key.', 10, 0
+kt_p_nodisk:
+        db '  No such disk (key disks).', 10, 0
+kt_p_boot:
+        db '  That is the disk the system runs from - the data goes onto the machine', 39, 's own disk.', 10, 0
+kt_p_small:
+        db '  That disk is too small.', 10, 0
+kt_p_copy:
+        db '  The data onto the disk (16 MB, still hidden) ', 0
+kt_p_wipe:
+        db '  The stick', 39, 's place wiped - it keeps only the key.', 10, 0
+kt_p_done:
+        db '  Done: the data is on the machine', 39, 's disk; this stick and the PIN open it (MASTER), another stick', 10
+        db '  starts the machine as a GUEST, its data shut. The recovery code opens it with a new stick.', 10, 0
 kt_pin1:
         db 'A PIN for the data (it opens them with this stick):', 0
 kt_pin2:
@@ -905,6 +1245,8 @@ key_count:
         dq 0
 key_rdrand:
         dd 0
+dv_disk:                                ; v3.2.71: the disk the data lives on, -1: the stick
+        dq -1
 key_state:                              ; 0 not locked, 1 locked, 2 open
         db 0
 key_probed:
