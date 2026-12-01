@@ -57,34 +57,27 @@ in the control centre and at the foot of Settings.
 Nothing below writes to the phone: `fastboot boot` runs from RAM once; a restart brings Android back.
 Commands are typed in a console in `C:\Users\Vatlot\Desktop\Ninux\NinuxOS_v3`.
 
-**1. Into fastboot (the blue light must STAY on)**
-1. Unplug the cable. Take the battery out, wait 10 seconds, put it back. Do not press Power.
-2. Hold **Search** (the magnifier key) and keep holding it.
-3. Still holding, plug the cable into the laptop. Keep holding until the light is **blue and steady** (3-5 seconds),
-   then let go. It stays blue for as long as fastboot waits.
-4. Check: `python tools/fastboot.py devices` must answer `product R800i`.
+**THE RULE (M0.1.02): the PC script runs FIRST, then the phone goes in.** Sony's bootloader keeps the blue light only
+while the PC talks to it; if nothing answers the moment the cable goes in, it blinks blue once and leaves. So the script
+must already be waiting. Every command of tools/fastboot.py now waits up to 90 s for the phone, and one script does all:
 
-**If the light only blinks blue once and goes off**, the phone saw the key but left fastboot again. In this order:
-- *The key let go too soon* - hold Search from before the cable goes in until the light is steady; plug the phone end
-  last (the cable already in the laptop) so the moment of contact is exact.
-- *The battery is flat* - the likeliest after many NinuxOS starts: NinuxOS does not charge the battery yet, and Sony's
-  bootloader will not stay in fastboot on a near-empty one. Start Android normally (Power), plug in a charger, charge an
-  hour (until the light is green), power off, try again.
-- *The USB port* - Sony's 2011 bootloader is unreliable on USB 3 ports; use a USB 2 port if there is one, or a USB 2
-  hub / a short cable; no other hubs.
-- *The driver* - in Device Manager the phone must show as "S1Boot Fastboot" with WinUSB (Zadig, 0FCE 0DDE). If it shows
-  with a yellow mark, run Zadig again on it while it is blue.
+**1. One command - NinuxOS Mobile onto the phone**
+1. Unplug the cable from the phone (it may stay in the laptop). Battery out, 10 seconds, battery in. Do not press Power.
+2. In the console: `python tools/mobile.py` - it says "waiting for the phone".
+3. NOW hold **Search** (the magnifier) and put the cable into the phone. Keep holding until the console says
+   **found the phone** (the light is blue and stays). Let go.
+4. The script boots the constructor (`fastboot: boot - OKAY`, the light goes off), waits for it on the cable and sends
+   NinuxOS Mobile (`pipe_send: write ok`). The phone shows the calibration cross.
+5. Calibrate: tap the red cross twice (top left), then twice (bottom right). The lock screen says M0.1.02.
+6. Back on the lock screen returns to the constructor; `python tools/pipe_send.py build/carry/phone.elf` sends it again.
 
-**2a. The proven way: the constructor first, then NinuxOS Mobile over the cable**
-1. `python tools/fastboot.py boot build/carry/loader.img` - `OKAY`; the screen shows the constructor waiting.
-   (The light goes off - fastboot is over, the phone now runs our system.)
-2. `python tools/pipe_send.py build/carry/phone.elf` - it is sent, the constructor runs it.
-3. Calibrate: tap the red cross twice (top left), then the cross twice (bottom right).
-4. Back on the lock screen returns to the constructor; send phone.elf (or any construct) again - no fastboot needed.
+The one image instead (NinuxOS Mobile inside it, nothing sent after; new, not yet tried on the phone):
+`python tools/mobile.py --image build/carry/ninux_phone.img`, then steps 3 and 5.
 
-**2b. One image: NinuxOS Mobile comes up by itself**
-1. `python tools/fastboot.py boot build/carry/ninux_phone.img` - the constructor starts with phone inside it.
-2. Calibrate as above. (If this image resets to Android, use 2a - this one is new, 2a is proven.)
+**If it still blinks once**, with the script waiting: the battery (NinuxOS does not charge it yet - charge it in
+Android an hour), the key let go too soon, a USB 3 port (try another port / a USB 2 hub), or the driver (Device
+Manager while blue: "S1Boot Fastboot" with WinUSB; if not, Zadig on it). If the console says found but the boot fails,
+send its words.
 
 **3. Back to Android**: take the battery out and put it back, press Power.
 

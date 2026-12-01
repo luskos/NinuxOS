@@ -7,6 +7,10 @@ Settings - so the owner always knows which build is on the phone. How to get it 
 
 Newest first.
 
+- **M0.1.02** (1 December 2026)
+  - The single blue blink: the bootloader is answered only if the PC is already listening. tools/fastboot.py now WAITS
+    up to 90 s for the phone (run it first, then Search + cable); **tools/mobile.py** does it all in one command - waits,
+    boots the constructor, waits for its pipe, sends NinuxOS Mobile. The step-by-step in docs/XPERIA_PLAY.md rewritten.
 - **M0.1.01** (1 December 2026)
   - Its own version line: VERSION_MOBILE, this file; the version on the lock screen, the control centre and Settings.
 - **M0.1.00** (1 December 2026; it was shipped inside the PC's v3.2.73)

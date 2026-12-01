@@ -759,7 +759,7 @@ the formats and the rest we shall think of later." So these three stand before t
   new parts in PyTon, a thin layer of assembly for each architecture. A first step when it is taken up: RISC-V in
   QEMU. Belongs with "Every architecture" above.]
 
-- [ ] **T125. [NinuxOS Mobile is its own line since M0.1.01 (VERSION_MOBILE, docs/MOBILE_CHANGELOG.md); v3.2.73: NinuxOS Mobile - the phone's own face after the owner's mockup (pyton/examples/carry/phone.py, docs/XPERIA_PLAY.md); next: the apps' ASMO objects] NinuxOS on a telephone, carried by the telephone's own Linux kernel (the owner, 14 October 2026; to be decided)** -
+- [ ] **T125. [NinuxOS Mobile is its own line since M0.1.01 (VERSION_MOBILE, docs/MOBILE_CHANGELOG.md); M0.1.02: `python tools/mobile.py` - run first, then Search + cable; v3.2.73: NinuxOS Mobile - the phone's own face after the owner's mockup (pyton/examples/carry/phone.py, docs/XPERIA_PLAY.md); next: the apps' ASMO objects] NinuxOS on a telephone, carried by the telephone's own Linux kernel (the owner, 14 October 2026; to be decided)** -
   "it will be hard, from the side of the corporations, to take Linux out of Android - it is a Linux kernel, if I am right ...
   can we find a minimal version, the kernel of Linux alone, that we use as the carry system: the telephone knows it and starts
   well, and from there on it loads our operating system?" [Claude: yes, and it is the realistic road - but the carrier has to be

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # fastboot.py - our own fastboot for Windows: a telephone in fastboot mode, spoken to through WinUSB (T125; v3.2.28 - not yet tried on a telephone).
 #
+#   (every command WAITS up to 90 s for the phone: run it FIRST, then hold Search and put the cable in)
 #   python tools/fastboot.py devices                 is a telephone in fastboot mode there? (its answer to getvar)
 #   python tools/fastboot.py boot FILE               FILE sent and started once - NOTHING is written to the telephone
 #   python tools/fastboot.py getvar NAME             one of the bootloader's values (version, product, ...)
@@ -22,6 +23,7 @@
 import ctypes
 import ctypes.wintypes as wt
 import sys
+import time
 import winreg
 
 SONY = 0x0FCE
@@ -209,18 +211,47 @@ class Phone:
         k32.CloseHandle(self.file)
 
 
-def phone():
-    ps = paths()
-    if not ps:
-        sys.exit('fastboot: no Sony telephone in fastboot mode found. The telephone off, then held its key while the cable\n'
-                 '          goes in (the light turns blue); its driver must be WinUSB (Zadig: "S1Boot Fastboot", 0FCE 0DDE)')
+def phone(wait=90):
+    """the telephone in fastboot mode. The bootloader keeps the blue light only while the PC talks to it - a light that
+    blinks once and goes off is a bootloader nobody answered. So this WAITS: start the command FIRST, then hold Search
+    and put the cable in; the moment Windows shows the phone it is opened and spoken to."""
+    t0 = time.time()
+    told = False
     last = None
-    for p in ps:
-        try:
-            return Phone(p)
-        except OSError as e:
-            last = e
-    sys.exit('fastboot: %s' % last)
+    while True:
+        for p in paths():
+            try:
+                return Phone(p)
+            except OSError as e:
+                last = e
+        if time.time() - t0 > wait:
+            break
+        if not told:
+            print('fastboot: waiting for the phone (%d s) - NOW: phone off, hold Search, put the cable in, keep holding\n'
+                  '          until this says it found it' % wait)
+            told = True
+        time.sleep(0.2)
+    if last:
+        sys.exit('fastboot: %s' % last)
+    sys.exit('fastboot: no Sony telephone in fastboot mode came. The telephone off, then held its key while the cable\n'
+             '          goes in (the light turns blue); its driver must be WinUSB (Zadig: "S1Boot Fastboot", 0FCE 0DDE)')
+
+
+def boot(t, path):
+    """FILE sent and started once (nothing written to the phone)"""
+    data = open(path, 'rb').read()
+    kind, rest = t.command('download:%08x' % len(data))
+    if kind != 'DATA':
+        sys.exit('fastboot: the telephone will not take %d bytes: %s %s' % (len(data), kind, rest))
+    print('fastboot: sending %s (%d bytes)' % (path, len(data)))
+    t.write(data)
+    kind, rest = t.answer()
+    if kind != 'OKAY':
+        sys.exit('fastboot: sending failed: %s %s' % (kind, rest))
+    kind, rest = t.command('boot')
+    print('fastboot: boot - %s %s' % (kind, rest))
+    if kind != 'OKAY':
+        sys.exit(1)
 
 
 def main():
@@ -228,6 +259,7 @@ def main():
     if not a or a[0] not in ('devices', 'boot', 'getvar', 'oem', 'flash', 'reboot'):
         sys.exit('fastboot: devices | boot FILE | getvar NAME | oem unlock 0xKEY | flash PART FILE | reboot')
     t = phone()
+    print('fastboot: found the phone')
     try:
         if a[0] == 'devices':
             for v in ('version', 'product', 'serialno'):
@@ -261,19 +293,7 @@ def main():
             if kind != 'OKAY':
                 sys.exit(1)
         else:
-            data = open(a[1], 'rb').read()
-            kind, rest = t.command('download:%08x' % len(data))
-            if kind != 'DATA':
-                sys.exit('fastboot: the telephone will not take %d bytes: %s %s' % (len(data), kind, rest))
-            print('fastboot: sending %s (%d bytes)' % (a[1], len(data)))
-            t.write(data)
-            kind, rest = t.answer()
-            if kind != 'OKAY':
-                sys.exit('fastboot: sending failed: %s %s' % (kind, rest))
-            kind, rest = t.command('boot')
-            print('fastboot: boot - %s %s' % (kind, rest))
-            if kind != 'OKAY':
-                sys.exit(1)
+            boot(t, a[1])
     finally:
         t.close()
 

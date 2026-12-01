@@ -10,9 +10,9 @@ import time
 import fastboot as fb      # our WinUSB opener (paths(), Phone)
 
 
-def find_adb():
+def find_adb(tries=12):
     # the adb interface is FF/42/01; enumeration is flaky, so retry for a few seconds
-    for _ in range(12):
+    for _ in range(tries):
         for p in fb.paths():
             try:
                 t = fb.Phone(p)
@@ -33,10 +33,14 @@ def main():
 
     # the constructor announces "RDY" when its pipe is open, then expects a 4-byte little-endian length and that many
     # bytes of the construct (an armlinux ELF). The 2011 phone's USB is flaky, so retry (re-find the interface each round).
+    return send(data)
+
+
+def send(data, tries=12):
     head = len(data).to_bytes(4, 'little')
     print('pipe_send: sending a construct of %d bytes (+4 length)' % len(data))
     for attempt in range(8):
-        t = find_adb()
+        t = find_adb(tries)
         if not t:
             print('pipe_send: attempt %d - no adb interface' % attempt)
             continue
@@ -52,7 +56,7 @@ def main():
             except OSError:
                 pass
             time.sleep(0.6)
-    sys.exit('pipe_send: could not send after retries')
+    sys.exit('pipe_send: could not send after retries (is the constructor on the screen? its driver WinUSB - Zadig?)')
 
 
 if __name__ == '__main__':
