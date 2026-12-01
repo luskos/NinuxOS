@@ -229,6 +229,170 @@ gc_ss_out:
         pop rbx
         retq
 
+; ---- v3.2.65: the GPU for NinuxOS's programs (+0x118, number 0x21; pyton/gpu.py) --------------------------------
+; The guest's servant nxgpu (tools/guest/nxgl/nxgpu.c) watches a place of the guest's memory: the head at guest-
+; physical GP_AT, the commands 4 KB on, the picture 4 MB on. rsi = four values: what, then three by it:
+;   0  -> 0 no guest on a core of its own, 1 it starts (no servant yet), 2 ready, 3 drawing
+;   1  the commands (an address, their bytes, width << 16 | height) handed over -> the number of the request; -1: not ready
+;   2  the last picture into a picture of the program's own (its address: width, height, dots) -> how many pictures
+;      the servant has made; 0: not yet / still drawing
+;   3  the name of what draws into 96 bytes -> 1
+GP_AT    equ 0x1F000000
+GP_CMDS  equ 0x3FF000
+GP_FRAME equ 0x400000
+
+gpu_service:
+        push rbx
+        push r12
+        push r13
+        mov rbx,rsi
+        mov rdi,rbx
+        mov esi,32
+        call memory_ok
+        test eax,eax
+        jz near gp_no
+        xor eax,eax
+        cmp byte [rel gc_state],1
+        jnz near gp_out_rax
+        mov r12,[rel gl_ram]
+        add r12,GP_AT                   ; the head
+        mov rax,[rbx]
+        test rax,rax
+        jz gp_state
+        cmp rax,1
+        jz near gp_send
+        cmp rax,2
+        jz near gp_frame
+        cmp rax,3
+        jz near gp_name
+        jmp near gp_no
+gp_state:
+        mov eax,1
+        cmp dword [r12],0x5047584E      ; 'NXGP'
+        jnz near gp_out_rax
+        mov eax,2
+        mov ecx,[r12 + 4]
+        cmp ecx,[r12 + 8]
+        jz near gp_out_rax
+        mov eax,3
+        jmp near gp_out_rax
+gp_send:
+        cmp dword [r12],0x5047584E
+        jnz near gp_no
+        mov ecx,[r12 + 4]
+        cmp ecx,[r12 + 8]
+        jnz near gp_no
+        mov r13,[rbx + 16]              ; the bytes
+        cmp r13,GP_CMDS
+        ja near gp_no
+        mov rdi,[rbx + 8]
+        mov rsi,r13
+        call memory_ok
+        test eax,eax
+        jz near gp_no
+        mov rsi,[rbx + 8]
+        lea rdi,[r12 + 0x1000]
+        mov rcx,r13
+        rep movsb
+        mov [r12 + 12],r13d
+        mov rax,[rbx + 24]
+        mov ecx,eax
+        and ecx,0xFFFF
+        shr eax,16
+        and eax,0xFFFF
+        mov [r12 + 16],eax              ; width
+        mov [r12 + 20],ecx              ; height
+        mfence
+        mov eax,[r12 + 8]
+        inc eax
+        mov [r12 + 4],eax               ; asked
+        jmp near gp_out_rax
+gp_frame:
+        xor eax,eax
+        cmp dword [r12],0x5047584E
+        jnz near gp_out_rax
+        mov ecx,[r12 + 4]
+        cmp ecx,[r12 + 8]
+        jnz near gp_out_rax
+        cmp dword [r12 + 36],0          ; no picture made yet
+        jz near gp_out_rax
+        mov r13,[rbx + 8]               ; the program's picture
+        mov rdi,r13
+        mov esi,16
+        call memory_ok
+        test eax,eax
+        jz near gp_no
+        mov rsi,[r13]
+        imul rsi,[r13 + 8]
+        shl rsi,2
+        add rsi,16
+        mov rdi,r13
+        call memory_ok
+        test eax,eax
+        jz near gp_no
+        mov r8d,[r12 + 24]              ; the picture's width, height
+        mov r9d,[r12 + 28]
+        mov r10,[r13]                   ; as much as both have
+        cmp r10,r8
+        jbe gp_fw
+        mov r10,r8
+gp_fw:
+        mov r11,[r13 + 8]
+        cmp r11,r9
+        jbe gp_fh
+        mov r11,r9
+gp_fh:
+        xor edx,edx                     ; the row of the program's picture
+gp_row:
+        cmp rdx,r11
+        jae gp_rows_done
+        mov rax,r9                      ; the servant's row: from the bottom (as OpenGL reads it)
+        sub rax,rdx
+        dec rax
+        imul rax,r8
+        shl rax,2
+        lea rsi,[r12 + GP_FRAME]
+        add rsi,rax
+        mov rax,rdx
+        imul rax,[r13]
+        shl rax,2
+        lea rdi,[r13 + 16]
+        add rdi,rax
+        xor ecx,ecx
+gp_dot:
+        mov eax,[rsi + rcx * 4]         ; R G B A in memory -> 0x00RRGGBB
+        bswap eax
+        shr eax,8
+        mov [rdi + rcx * 4],eax
+        inc rcx
+        cmp rcx,r10
+        jb gp_dot
+        inc rdx
+        jmp gp_row
+gp_rows_done:
+        mov eax,[r12 + 36]              ; how many pictures it has made
+        jmp near gp_out_rax
+gp_name:
+        mov rdi,[rbx + 8]
+        mov esi,96
+        call memory_ok
+        test eax,eax
+        jz near gp_no
+        mov rdi,[rbx + 8]
+        lea rsi,[r12 + 48]
+        mov ecx,95
+        rep movsb
+        mov byte [rdi],0
+        mov eax,1
+        jmp near gp_out_rax
+gp_no:
+        mov rax,-1
+gp_out_rax:
+        pop r13
+        pop r12
+        pop rbx
+        retq
+
 ; ---- what the guest's code says: printed, or on a core of its own put into the guest's log --------------------
 gx_print:                               ; rdi = a text
         cmp byte [rel gc_quiet],0

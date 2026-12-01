@@ -1,0 +1,123 @@
+# Gpu3d.asmo - the GPU from a program of NinuxOS (v3.2.65; the GPU path, pyton/gpu.py).
+#
+# A scene is built here, in PyTon - cubes turning over a floor - and drawn by the NVIDIA card that the Linux guest
+# holds (`guest start` in the shell first: the guest on a core of its own, its servant nxgpu waits). Every frame
+# comes back as a picture of this program's own and is shown twice as big in its window.
+# Keys: left / right turn the view, up / down bring it nearer or farther, space stops or starts the turning,
+# ESC closes.
+
+from gpu import g3_ready, g3_state, g3_name, g3_scene, g3_camera, g3_turn, g3_move, g3_cube, g3_tri, g3_draw
+
+META = {"type": "icon", "label": "Gpu3d", "kind": "app"}
+
+PW = 320        # the picture the GPU draws, shown DOT times as big
+PH = 240
+DOT = 2
+WX = 0
+WY = 0
+
+
+def draw(x, y):
+    fill_round(x + 24, y + 4, 48, 48, 0x102040, 10)
+    text(x + 30, y + 20, "GPU", 0x60C0FF)
+    text(x + 28, y + 58, "Gpu3d", 0xFFFFFF)
+
+
+def _scene(spin, view, dist):
+    S = g3_scene(0x0C1426)
+    g3_camera(S, 55, dist)
+    g3_turn(S, 20, view, 0)
+    g3_move(S, 0, -1.2, 0)
+    k = 0
+    while k < 6:                                    # the floor: squares, two triangles each, a chess board of them
+        j = 0
+        while j < 6:
+            x0 = k - 3
+            z0 = j - 3
+            c = 0x284868
+            if (k + j) % 2 == 1:
+                c = 0x18304C
+            g3_tri(S, x0, 0, z0, x0 + 1, 0, z0, x0 + 1, 0, z0 + 1, c)
+            g3_tri(S, x0, 0, z0, x0 + 1, 0, z0 + 1, x0, 0, z0 + 1, c)
+            j = j + 1
+        k = k + 1
+    g3_turn(S, spin, spin * 1.5 + view, 0)          # the big cube in the middle
+    g3_move(S, 0, 0.3, 0)
+    g3_cube(S, 0.9)
+    i = 0
+    while i < 4:                                    # four small ones around it
+        g3_turn(S, spin * 2, spin * 3 + i * 40 + view, spin)
+        if i == 0:
+            g3_move(S, 2, 0, 0)
+        elif i == 1:
+            g3_move(S, -2, 0, 0)
+        elif i == 2:
+            g3_move(S, 0, 0, 2)
+        else:
+            g3_move(S, 0, 0, -2)
+        g3_cube(S, 0.35)
+        i = i + 1
+    return S
+
+
+def _say(t, c):
+    fill(WX, WY + PH * DOT + 2, PW * DOT, 20, 0x101018)
+    text(WX + 4, WY + PH * DOT + 4, t, c)
+
+
+def open(sw, sh):
+    global WX, WY
+    WX = (sw - PW * DOT) // 2
+    WY = (sh - PH * DOT) // 2 - 10
+    window(WX - 8, WY - 34, PW * DOT + 16, PH * DOT + 66, "Gpu3d - the GPU of the guest")
+    if g3_ready() == 0:
+        fill(WX, WY, PW * DOT, PH * DOT, 0x101018)
+        text(WX + 20, WY + 40, "No GPU yet: type  guest start  in the shell (the guest on a core of its own),", 0xFFFFFF)
+        text(WX + 20, WY + 60, "wait for nxgpu: ready, then open Gpu3d again.  State now: " + str(g3_state()), 0xFFFFFF)
+        text(WX + 20, WY + 90, "ESC closes.", 0xA0A0A0)
+        while 1:
+            if poll() == 1:
+                if key() == 27:
+                    return 1
+    name = g3_name()
+    P = picture(PW, PH)
+    spin = 0
+    view = 0
+    dist = 7
+    turning = 1
+    frames = 0
+    t0 = ticks()
+    fps = 0
+    running = 1
+    while running == 1:
+        e = poll()
+        if e == 1:
+            k = key()
+            if k == 27:
+                running = 0
+            elif k == 0x82:
+                view = view - 5
+            elif k == 0x83:
+                view = view + 5
+            elif k == 0x80:
+                dist = max(3, dist - 0.5)
+            elif k == 0x81:
+                dist = min(20, dist + 0.5)
+            elif k == 32:
+                turning = 1 - turning
+        if running == 1:
+            n = g3_draw(_scene(spin, view, dist), P, PW, PH)
+            if n == 0:
+                _say("The GPU did not answer (guest status in the shell says why)", 0xFF6060)
+            else:
+                picture_show(P, WX, WY, DOT)
+                frames = frames + 1
+                if ticks() - t0 >= 100:
+                    fps = frames * 100 // (ticks() - t0)
+                    frames = 0
+                    t0 = ticks()
+                    _say(name + "   " + str(fps) + " frames a second   (arrows, space, ESC)", 0x80FF80)
+            if turning == 1:
+                spin = (spin + 2) % 360
+    log("Gpu3d closed")
+    return 1

@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.2.64 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.2.65 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -785,6 +785,19 @@ the formats and the rest we shall think of later." So these three stand before t
   system for its own secret by its socket and never sees the others' (the relay rule); the right-click menu is the
   desk's (Desk2) - the system sockets of an object (VIEW, HIDE, LOCK ...) get AUTH beside them. Joins T110
   (Authenticator) and T109 (biometrics).]
+  **The owner again (1 December 2026) - verification sockets**: "any functional object, for example a game, can have
+  extra sockets - verification sockets: a right click and fields for an API key and Secret and a Serial Number. When
+  someone makes software or a game and you fill the serial number socket, or a bot needs an API key and secret, you
+  shove them inside with a right click and the verification is automatic. Launchers sometimes need verification - it
+  could be automated or semi-automatic if the carrying object holds the information and verifies internally instead
+  of asking all the time; demos or subscription-based software can unlock that way." [Claude: the object declares
+  its verification sockets in META (`auth:serial`, `auth:api_key`, `auth:secret` - which fields, and the socket that
+  checks them); Desk2's right-click menu shows a form for those fields only; what is entered goes into the object's
+  locked Auth part (T130), bound to the machine's key (`whoami`) so it does not work copied elsewhere; at start the
+  object's own check socket runs by itself - offline (a signature from the maker over serial + machine key) or online
+  through the relay (Ask / NET) - and answers full / demo / expired; a subscription keeps its end date in the same part
+  and is checked again only when that date passes. A launcher's login becomes the same thing: asked once, then
+  presented by the object itself.]
 - **Decided by the owner (14 October 2026)**: the small games (Sudoku, Solitaire, Chess ...) and full-screen 3D programs
   belong to META, not to NET (NET is instead of a browser) - they are NOT made into NET pages under T122.
 
@@ -1181,6 +1194,21 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.2.65** **The GPU for NinuxOS's programs: the `gpu` library (1 December 2026; the owner: "all tested in 64 version
+all works we continue ... keep with gpu step as intended").** `guest start` now tells the guest "nxserve" and its init
+(tools/guest/init, now also in the guest area so it overrides the kernel's own) runs **nxgpu** (tools/guest/nxgl/nxgpu.c)
+instead of the cube test: it watches the 16 MB at guest-physical 0x1F000000 - a head ('NXGP', ask, done, the size), the
+commands 4 KB on, the picture 4 MB on - draws each request on the card (EGL / GBM / GLES2 into a framebuffer object, up
+to 1600 x 1200) and reads it back. The commands: CLEAR, CAMERA, TURN, MOVE, TRIS, CUBE (16.16 numbers). The kernel
+carries both ways: +0x118 number 0x21 (kernel/GuestCore.kasm, gpu_service: the state, the commands in, the picture out
+into the program's own picture - flipped and turned to 0x00RRGGBB -, the renderer's name). PyTon: `gpu_state`,
+`gpu_send`, `gpu_frame`, `gpu_name` (pyton/ninux_system.inc) and the library **pyton/gpu.py** (`g3_scene`, `g3_camera`,
+`g3_turn`, `g3_move`, `g3_cube`, `g3_tri`, `g3_draw`, `g3_ready`, `g3_name`). **Gpu3d** (apps/Gpu3d.asmo, the drawer
+arcades): a floor and five turning cubes built in PyTon, drawn by the GTX 1050 Ti, shown twice as big, the frames a
+second at the bottom. Also: `picture_show` from a program run in the shell (no multiplexer) now draws straight onto the
+screen (New.kasm, picture_direct) - before it drew nothing there. Tried here: nxgpu on Mesa's llvmpipe with a file for
+the memory (the scene of Gpu3d drawn right); the whole road kernel -> other core -> picture in QEMU with a stand-in for
+the servant. On the Y520: `guest start`, wait for "nxgpu: ready" (guest status), then `run gpu3d` or Gpu3d from arcades.
 - [ ] **v3.2.64** **The guest on a core of its own (1 December 2026; the owner: "it's running cube more than once what's next
 it's working lets go").** `guest start` makes the guest's memory on the first core (the kernel, the initrd, the guest
 area read from the stick), then the first free core of the others takes it (Kernel.kasm, the loop of the cores: gc_go;
@@ -3800,7 +3828,7 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.64):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.65):
       106. *apitest (v3.2.35)*: open Apitest from the desk (or type `apitest` in the shell). Each line says a function, what it
 gave and ok / FAIL; the last line counts them. Photograph the window, or send the serial log's `apitest:` lines (QEMU).
 Every FAIL is a place of docs/API.md that does not do what it says.

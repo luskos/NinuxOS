@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.2.65** (1 December 2026)
+  - The `gpu` library: PyTon programs draw on the GPU of the guest (pyton/gpu.py, nxgpu in the guest, +0x118 0x21); Gpu3d shows it. `picture_show` works from the shell too.
 - **v3.2.64** (1 December 2026)
   - `guest start / status / stop`: the Linux guest (and the GPU) on a CPU core of its own; the shell stays free.
 - **v3.2.63** (1 December 2026)

@@ -825,6 +825,8 @@ split_service:                          ; stands for the end of the programs fun
         je near wire_service
         cmp rdi,0x20                    ; v3.1.96: the locked source container of the stick, read
         je near source_service
+        cmp rdi,0x21                    ; v3.2.65: the GPU of the guest on its own core (kernel/GuestCore.kasm)
+        je near gpu_service
         cmp rdi,0x15                    ; v3.1.02: how big the program's window is now
         je near window_service
         cmp rdi,0x16
@@ -2882,7 +2884,7 @@ picture_service:
         jz short picture_service_no
         call mux_this_task
         test rax,rax
-        jz short picture_service_no
+        jz near picture_direct          ; v3.2.65: no multiplexer (a program run from the shell): straight onto the screen
         call mux_window_frame
         mov eax,0x9
         xor ecx,ecx
@@ -2908,6 +2910,59 @@ picture_service:
         retq
 picture_service_no:
         mov rax,0xffffffffffffffff
+        pop r12
+        pop rbx
+        retq
+
+picture_direct:                         ; rbx = x, y, width, height, dots, times - drawn on the screen as it is, cut at its edges
+        push r13
+        push r14
+        push r15
+        xor r8d,r8d                     ; the row of the screen, from the top of the picture
+        mov r9,[rbx+24]
+        imul r9,[rbx+40]                ; rows to draw
+        mov r10,[rbx+16]
+        imul r10,[rbx+40]               ; dots of a row
+pd_row:
+        cmp r8,r9
+        jae pd_done
+        mov r11,[rbx+8]
+        add r11,r8                      ; the screen's row
+        cmp r11,[rel screen_height]
+        jae pd_done
+        mov rax,r8                      ; the picture's row
+        xor edx,edx
+        div qword [rbx+40]
+        imul rax,[rbx+16]
+        shl rax,2
+        mov r13,[rbx+32]
+        add r13,rax
+        mov r14,r11
+        imul r14,[rel screen_line_bytes]
+        add r14,[rel screen_memory]
+        xor ecx,ecx
+pd_dot:
+        cmp rcx,r10
+        jae pd_next
+        mov r15,[rbx]
+        add r15,rcx
+        cmp r15,[rel screen_width]
+        jae pd_next
+        mov rax,rcx
+        xor edx,edx
+        div qword [rbx+40]
+        mov eax,[r13+rax*4]
+        mov [r14+r15*4],eax
+        inc rcx
+        jmp pd_dot
+pd_next:
+        inc r8
+        jmp pd_row
+pd_done:
+        pop r15
+        pop r14
+        pop r13
+        xor eax,eax
         pop r12
         pop rbx
         retq

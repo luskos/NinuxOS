@@ -1,5 +1,5 @@
 #!/bin/sh
-# the guest of NinuxOS (v3.2.52): says what it is, what PCI shows it and what the GPU's driver made of it, stops
+# the guest of NinuxOS (v3.2.52; v3.2.65: also in the guest area, so it overrides the kernel's own): says what it is, what PCI shows it and what the GPU's driver made of it, stops
 mount -t devtmpfs dev /dev 2>/dev/null
 exec >/dev/kmsg 2>&1
 mount -t proc proc /proc
@@ -14,6 +14,10 @@ grep -i nouveau /proc/interrupts | sed 's/^/NinuxOS guest: interrupts /'
 echo "NinuxOS guest: --- what nouveau said (with the card's firmware, nvidia/gp107) ---"
 dmesg | grep -i nouveau | tail -n 25 | sed 's/^/NinuxOS guest: /'
 ls /sys/class/drm 2>/dev/null | sed 's/^/NinuxOS guest: drm: /'
+if grep -q nxserve /proc/cmdline && [ -x /usr/bin/nxgpu ]; then   # v3.2.65: `guest start` - serve NinuxOS's programs
+    echo "NinuxOS guest: --- serving the GPU: nxgpu (until guest stop) ---"
+    exec /usr/bin/nxgpu
+fi
 if [ -x /usr/bin/nxgl ]; then                    # v3.2.61: the 3D test (Mesa from the guest area of the disk)
     echo "NinuxOS guest: --- the 3D test: nxgl ---"
     /usr/bin/nxgl

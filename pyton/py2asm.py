@@ -112,6 +112,7 @@ SYSTEM = {
     'image_part': ('iisi', 'i'), 'look_tell': ('l', 'i'),      # v3.1.89: a picture inside an object's DATA (an element of the theme), mixed in
     'relay_put': ('ss', 'i'), 'relay_has': ('s', 'i'), 'relay_take': ('s', 's'),       # v3.1.76 (T119): a text handed to another running program
     'wire_put': ('s', 'i'), 'wire_has': ('', 'i'), 'wire_take': ('', 's'),     # v3.1.94: the wire to the relay program of another machine (pyton/reach.py)
+    'gpu_state': ('', 'i'), 'gpu_send': ('lii', 'i'), 'gpu_frame': ('i', 'i'), 'gpu_name': ('', 's'),     # v3.2.65: the GPU of the guest (pyton/gpu.py)
     'source_read': ('ii', 'i'),         # v3.1.96: sectors of the locked source container of the stick, into my memory (peek reads them)
     'task_name': ('i', 's'), 'task_focus': ('i', 'n'), 'tasks_changes': ('', 'i'), 'task_focused': ('', 'i'),
 }
@@ -139,7 +140,7 @@ RUNTIME_NEEDS = ['_add', '_sub', '_mul', '_truediv', '_floordiv', '_mod', '_pow'
 KINDS = {'int': [0, 7], 'bool': [7], 'str': [1], 'list': [2], 'dict': [3], 'float': [4], 'tuple': [5], 'set': [9]}
 # the libraries written in PyTon that a program may ask for: `from NAME import ...` (pyton/NAME.py).
 # Only the functions that are called get into the program.
-LIBRARIES = ('formats', 'tables', 'notices', 'packed', 'sql', 'basedisk', 'based', 'basehere', 'parcels', 'parcelhere', 'look', 'reach', 'locked', 'serve', 'vdna')
+LIBRARIES = ('formats', 'tables', 'notices', 'packed', 'sql', 'basedisk', 'based', 'basehere', 'parcels', 'parcelhere', 'look', 'reach', 'locked', 'serve', 'vdna', 'gpu')
 
 NOT_YET = {ast.Import: 'import', ast.With: 'with', ast.Yield: 'yield',
            ast.YieldFrom: 'yield', ast.AsyncFunctionDef: 'async', ast.Await: 'await',

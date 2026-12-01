@@ -108,6 +108,7 @@ not know.
 | 0x1D | the look that is on, told to the kernel | `look_tell` | |
 | 0x1E / 0x1F | the wire to another machine's relay: send / has, take | `wire_put`, `wire_has`, `wire_take` | |
 | 0x20 | sectors of the locked source container of the stick | `source_read` | |
+| 0x21 | v3.2.65: the GPU of the guest (`rsi` = 4 values: 0 state, 1 commands in, 2 the picture out, 3 the renderer's name) | `gpu_state`, `gpu_send`, `gpu_frame`, `gpu_name` (pyton/gpu.py) | |
 | other | -1 (`split_service`: "no such number") | | |
 
 ### +0x110 - the cabinet (the number in `rdi`)

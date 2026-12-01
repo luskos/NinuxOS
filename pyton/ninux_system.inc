@@ -996,6 +996,88 @@ ninux_source_out:
         pop r12
         pop rbx
         ret
+sys_gpu_state:                          ; -> 0 no guest on a core of its own, 1 it starts, 2 ready, 3 drawing (v3.2.65)
+        xor esi, esi
+        xor edx, edx
+        xor ecx, ecx
+ninux_gpu_ask:                          ; esi = what; rdx, rcx, r8: by it
+        sub rsp, 40
+        mov [rsp], rsi
+        mov [rsp + 8], rdx
+        mov [rsp + 16], rcx
+        mov [rsp + 24], r8
+        mov edi, 0x21
+        mov rsi, rsp
+        mov rax, [rel ninux_api]
+        call [rax + 0x118]
+        add rsp, 40
+        ret
+sys_gpu_send:                           ; (a list of numbers: the commands, width, height) -> the request's number; -1: not ready
+        push rbx
+        push r12
+        push r13
+        mov rbx, rdi
+        mov r12, rsi
+        mov r13, rdx
+        mov rax, -1
+        test bl, 1
+        jnz ninux_gpu_send_out
+        mov rdi, [rbx + 8]              ; 4 bytes a number, in a room of my own kept for it
+        shl rdi, 2
+        add rdi, 8
+        cmp rdi, [rel ninux_gpu_size]
+        jbe ninux_gpu_have
+        mov [rel ninux_gpu_size], rdi
+        call rt_alloc
+        mov [rel ninux_gpu_room], rax
+ninux_gpu_have:
+        mov rdi, [rel ninux_gpu_room]
+        mov rsi, [rbx + 24]
+        mov rcx, [rbx + 8]
+        xor edx, edx
+ninux_gpu_word:
+        cmp rdx, rcx
+        jae ninux_gpu_words
+        mov rax, [rsi + rdx * 8]
+        sar rax, 1
+        mov [rdi + rdx * 4], eax
+        inc rdx
+        jmp ninux_gpu_word
+ninux_gpu_words:
+        mov rdx, rdi
+        shl rcx, 2
+        mov r8, r12
+        shl r8, 16
+        or r8, r13
+        mov esi, 1
+        call ninux_gpu_ask
+ninux_gpu_send_out:
+        pop r13
+        pop r12
+        pop rbx
+        ret
+sys_gpu_frame:                          ; (a picture of my own) -> how many pictures the GPU has made (the last is in it); 0: not yet
+        mov rdx, rdi
+        xor ecx, ecx
+        xor r8d, r8d
+        mov esi, 2
+        jmp ninux_gpu_ask
+sys_gpu_name:                           ; -> what draws (the GPU's renderer), "" if no guest serves it
+        mov rax, [rel ninux_gpu_name]
+        test rax, rax
+        jnz ninux_gpu_name_have
+        mov edi, 104
+        call rt_alloc
+        mov [rel ninux_gpu_name], rax
+ninux_gpu_name_have:
+        mov byte [rax], 0
+        mov rdx, rax
+        xor ecx, ecx
+        xor r8d, r8d
+        mov esi, 3
+        call ninux_gpu_ask
+        mov rax, [rel ninux_gpu_name]
+        ret
 sys_wire_put:                           ; (a text): sent on the wire -> how many letters went; -1: this machine has no wire (v3.1.94)
         sub rsp, 24
         mov [rsp], rdi
@@ -1425,4 +1507,7 @@ ninux_shell_room: dq 0
 ninux_data_kept: dq 0
 ninux_source_room: dq 0
 ninux_picture_kept: dq 0
+ninux_gpu_room: dq 0
+ninux_gpu_size: dq 0
+ninux_gpu_name: dq 0
 %endmacro

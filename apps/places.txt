@@ -33,3 +33,4 @@ chess      arcades
 doom       arcades
 asmoncraft arcades
 airxonix   arcades     # v3.2.43 (T33)
+gpu3d      arcades     # v3.2.65: the GPU of the guest from a program (pyton/gpu.py)

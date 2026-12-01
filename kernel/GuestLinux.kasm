@@ -149,6 +149,11 @@ gl_sects:
         call gl_decimal
         lea rsi,[rel gl_cmd_b]
         call gl_copy
+        cmp byte [rel gc_phase],1       ; v3.2.65: on a core of its own the guest serves the GPU (tools/guest/init: nxgpu)
+        jnz gl_cmd_end
+        lea rsi,[rel gl_cmd_serve]
+        call gl_copy
+gl_cmd_end:
         mov byte [rdi],0
         call gl_mptable                 ; v3.2.56: an MP table - one processor (without one Linux wants the PIT)
         mov rbx,[rel gl_ram]
@@ -1621,6 +1626,8 @@ gl_t_no_initrd:
         db '  no gpu_initrd: the guest gets no VBIOS (`guest vbios` makes it)', 10, 0
 gl_cmd_a:
         db 'console=ttyS0 earlyprintk=serial,ttyS0 noapic acpi=off nokaslr panic=-1 printk.devkmsg=on 8250.nr_uarts=1 nouveau.config=NvBios=vbios.rom nouveau.runpm=0 tsc=reliable tsc_early_khz=', 0
+gl_cmd_serve:
+        db ' nxserve', 0
 gl_cmd_b:
         db 0
 gl_t_begin:
