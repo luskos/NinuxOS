@@ -268,7 +268,8 @@ Npad's reader - T102 MarsCraft - T103 printer - T111 NVision - T112 Fast - T115 
   UTF-16), then write (with the bitmap and the checksums kept right); (b) FAT32 / FAT16 read and write (cards and
   sticks up to 32 GB); (c) NTFS read (MFT, runs, resident / non-resident data) - write only later and carefully;
   (d) the native NinuxOS cabinet + database (docs/BAZA.md) on a partition of a card or stick, the same bytes on the
-  PC and the phone; (e) Files on the PC and on the phone browse all of them alike. Found so far (the phone's
+  PC and the phone; (e) Files on the PC and on the phone browse all of them alike. *Done: (a) exFAT read on the
+  phone (M0.9.30 - pyton/examples/carry/phone.py, xinit / xreaddir / xopen).* Found so far (the phone's
   M0.8.02): the owner's 125 GB card, one exFAT partition from sector 32768 (its first four bytes odd: "RRaA").
 
 - [ ] **T143. Scripts of many commands: `*command *command *command` (the owner, 1 December 2026; for later).** "running

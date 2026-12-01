@@ -409,8 +409,24 @@ BBEST = 0
 BGT = 0
 FPATH = bytes(256)
 FP2 = bytes(256)
-FDIR = bytes(32768)
-FENT = bytes(2000)
+XOK = 0
+XWHY = 0
+XBPS = 9
+XSPC = 0
+XFAT = 0
+XHEAP = 0
+XCNT = 0
+XROOT = 0
+XCLB = 512
+CFD = -1
+FATSEC = -1
+FATB = bytes(4096)
+XDIR = 0
+ENTS = 0
+FSTK = bytes(256)
+FDEP = 0
+FMODE = 0
+FCUR = 0
 FTX = bytes(8200)
 FN = 0
 FSCR = 0
@@ -1807,7 +1823,7 @@ def diag():
     tput("< Settings")
     tdraw(0, 20, 50, 0, 0x0A84FF, 256, 0)
     tclear()
-    tput("The phone's senses - M0.9.20")
+    tput("The phone's senses - M0.9.30")
     y = dline(100, 1, 0xFFFFFF)
     tclear()
     tput("Touch raw ")
@@ -2125,7 +2141,7 @@ def calcpress(k):
 
 
 def goto(p):
-    global PAGE, SCROLL, BACKTO, EDPEND, SRUN, BRUN, FLOADED, LAND, TRDIR, ZM, ZG, PRESSK
+    global PAGE, SCROLL, BACKTO, EDPEND, SRUN, BRUN, FLOADED, LAND, TRDIR, ZM, ZG, PRESSK, FMODE
     EDPEND = 0
     PRESSK = -1
     if p != PAGE:
@@ -2152,9 +2168,8 @@ def goto(p):
         BRUN = 2
     if p == P_FILES and FLOADED == 0:
         FLOADED = 1
-        poke8(FPATH, 47)
-        poke8(FPATH + 1, 0)
-        fload()
+        FMODE = 0
+        xinit()
     if p >= 40 and PAGE < 40:
         BACKTO = PAGE
     if p == P_TORCH:
@@ -4726,7 +4741,7 @@ def loadpack():
     return receive()
 
 
-# ---- M0.9.20: themes, the gallery, files, Snake, Blocks ----------------------------------------------------------------
+# ---- M0.9.30: themes, the gallery, files, Snake, Blocks ----------------------------------------------------------------
 
 def th(k):
     # the chosen theme's colour k (0 background, 1 card, 2..5 accents, 6 text, 7 dim, 8..11 the combination)
@@ -4969,249 +4984,454 @@ def themetap(x, y):
     return 0
 
 
-# ---- files: the phone's own file tree, read only -----------------------------------------------------------------
+# ---- Files: the owner's things only - his notes, messages, events, alarms, and the card (M0.9.30) --------------------
+# The system's own files are not shown. The card is read as it is: exFAT, read only (TODO T145, the first part) -
+# its boot sector, its FAT, its directories (file entries, stream entries, names in UTF-16), a file's first bytes.
 
-def dotname(nm):
-    if peek8(nm) != 46:
+def xsec(sec, n, buf):
+    # n sectors of the partition from sec (the volume's own sector size) into buf
+    k = 1 << (XBPS - 9)
+    if cardseek(CFD, CPST + sec * k) < 0:
+        return -1
+    return sys(3, CFD, buf, n << XBPS)
+
+
+def xinit():
+    # the card opened (read only), its exFAT boot sector read and checked
+    global CFD, XOK, XBPS, XSPC, XFAT, XHEAP, XCNT, XROOT, XCLB, XWHY
+    XOK = 0
+    if CARDS != 6:
+        XWHY = 1                                             # no card, or no partition found on it
         return 0
-    if peek8(nm + 1) == 0:
-        return 1
-    if peek8(nm + 1) == 46 and peek8(nm + 2) == 0:
-        return 1
-    return 0
-
-
-def fkey(o):
-    # folders first
-    t = peek8(FDIR + o + 18)
-    if t == 4:
+    if CFD < 0:
+        CFD = sys(5, CARDP, 0, 0)                            # O_RDONLY: nothing is written to the card
+    if CFD < 0:
+        XWHY = 2
         return 0
+    if cardseek(CFD, CPST) < 0 or sys(3, CFD, XDIR, 512) < 512:
+        XWHY = 2
+        return 0
+    if peek8(XDIR + 4) != 88 or peek8(XDIR + 5) != 70 or peek8(XDIR + 6) != 65 or peek8(XDIR + 7) != 84:
+        XWHY = 3                                             # not exFAT (FAT32 and NTFS: T145's next parts)
+        return 0
+    XFAT = peek(XDIR + 80)
+    XHEAP = peek(XDIR + 88)
+    XCNT = peek(XDIR + 92)
+    XROOT = peek(XDIR + 96)
+    XBPS = peek8(XDIR + 108)
+    XSPC = peek8(XDIR + 109)
+    if XBPS < 9 or XBPS > 12 or XSPC > 25 - XBPS or XROOT < 2:
+        XWHY = 4
+        return 0
+    XCLB = 1 << (XBPS + XSPC)
+    XOK = 1
     return 1
 
 
-def fless(a, b):
-    ka = fkey(a)
-    kb = fkey(b)
-    if ka < kb:
-        return 1
-    if ka > kb:
-        return 0
-    p = FDIR + a + 19
-    q = FDIR + b + 19
-    i = 0
-    while peek8(p + i) != 0 and peek8(p + i) == peek8(q + i):
-        i = i + 1
-    if peek8(p + i) < peek8(q + i):
-        return 1
-    return 0
+def xnext(c):
+    # the next cluster of a chain (the FAT, one sector of it kept)
+    global FATSEC
+    s = XFAT + ((c * 4) >> XBPS)
+    if s != FATSEC:
+        xsec(s, 1, FATB)
+        FATSEC = s
+    return peek(FATB + ((c * 4) & ((1 << XBPS) - 1)))
 
 
-def fload():
-    global FN, FSCR, FVIEW
+def xclus(c, buf, most):
+    # cluster c (or its first most bytes, in whole sectors) into buf
+    n = XCLB
+    if most < n:
+        n = most
+    ns = (n + (1 << XBPS) - 1) >> XBPS
+    return xsec(XHEAP + ((c - 2) << XSPC), ns, buf)
+
+
+def xreaddir(c, nofat, ln):
+    # a directory's entries: the clusters read (by its chain, or one run), then its file entry sets taken apart
+    global FN, FSCR
     FN = 0
     FSCR = 0
-    FVIEW = 0
-    fd = sys(5, FPATH, 16384 | 2048, 0)                      # O_DIRECTORY | O_NONBLOCK
-    if fd < 0:
-        FN = -1
-        return 0
     tot = 0
-    n = 1
-    while n > 0 and tot < 30000:
-        n = sys(217, fd, FDIR + tot, 32768 - tot)            # getdents64
-        if n > 0:
-            tot = tot + n
-    sys(6, fd, 0, 0)
-    o = 0
-    while o < tot and FN < 500:
-        rl = peek8(FDIR + o + 16) | (peek8(FDIR + o + 17) << 8)
-        if rl <= 0:
-            o = tot
-        else:
-            if dotname(FDIR + o + 19) == 0:
-                poke(FENT + FN * 4, o)
+    if nofat == 1:
+        n = (ln + XCLB - 1) // XCLB
+        while n > 0 and tot + XCLB <= 1048576:
+            xclus(c, XDIR + tot, XCLB)
+            tot = tot + XCLB
+            c = c + 1
+            n = n - 1
+    else:
+        while c >= 2 and c <= XCNT + 1 and tot + XCLB <= 1048576:
+            xclus(c, XDIR + tot, XCLB)
+            tot = tot + XCLB
+            c = xnext(c)
+    p = XDIR
+    e = XDIR + tot
+    while p < e and FN < 400:
+        t = peek8(p)
+        if t == 0:
+            p = e                                            # the end of the directory
+        elif t == 133 and peek8(p + 32) == 192:               # a file entry, its stream entry, its names
+            sc = peek8(p + 1)
+            at = peek8(p + 4) | (peek8(p + 5) << 8)
+            if (at & 6) == 0:                                 # hidden and system ones are not the owner's
+                r = ENTS + FN * 128
+                poke(r, at)
+                poke(r + 4, peek(p + 52))
+                poke(r + 8, peek(p + 56))
+                poke(r + 12, peek(p + 60))
+                poke(r + 16, (peek8(p + 33) >> 1) & 1)
+                nl = peek8(p + 35)
+                if nl > 100:
+                    nl = 100
+                k = 0
+                while k < nl:
+                    q = p + 64 + (k // 15) * 32 + 2 + (k % 15) * 2
+                    ch = peek8(q) | (peek8(q + 1) << 8)
+                    if ch == 0 or ch > 126:
+                        ch = 127
+                    poke8(r + 20 + k, ch)
+                    k = k + 1
+                poke8(r + 20 + nl, 0)
                 FN = FN + 1
-            o = o + rl
+            p = p + (sc + 1) * 32
+        else:
+            p = p + 32
     i = 1
-    while i < FN:                                            # in order: folders, then by name
-        v = peek(FENT + i * 4)
-        j = i - 1
-        while j >= 0 and fless(v, peek(FENT + j * 4)):
-            poke(FENT + (j + 1) * 4, peek(FENT + j * 4))
+    while i < FN:                                            # folders first, then by name
+        j = i
+        while j > 0 and xless(ENTS + j * 128, ENTS + (j - 1) * 128) == 1:
+            xswap(j, j - 1)
             j = j - 1
-        poke(FENT + (j + 1) * 4, v)
         i = i + 1
-    return 1
+    return FN
 
 
-def fjoin(nm):
-    # FP2: FPATH / nm
-    pcopy(FP2, FPATH)
+def xless(a, b):
+    da = peek(a) & 16
+    db = peek(b) & 16
+    if da != db:
+        if da != 0:
+            return 1
+        return 0
     i = 0
-    while peek8(FP2 + i) != 0:
+    while 1:
+        ca = peek8(a + 20 + i)
+        cb = peek8(b + 20 + i)
+        if ca >= 65 and ca <= 90:
+            ca = ca + 32
+        if cb >= 65 and cb <= 90:
+            cb = cb + 32
+        if ca != cb:
+            if ca < cb:
+                return 1
+            return 0
+        if ca == 0:
+            return 0
         i = i + 1
-    if i > 1:
-        poke8(FP2 + i, 47)
-        i = i + 1
-    k = 0
-    while peek8(nm + k) != 0 and i < 250:
-        poke8(FP2 + i, peek8(nm + k))
-        i = i + 1
-        k = k + 1
-    poke8(FP2 + i, 0)
     return 0
 
 
-def fup():
-    i = 0
-    last = 0
-    while peek8(FPATH + i) != 0:
-        if peek8(FPATH + i) == 47:
-            last = i
-        i = i + 1
-    if last == 0:
-        poke8(FPATH + 1, 0)
-    else:
-        poke8(FPATH + last, 0)
-    return fload()
+def xswap(a, b):
+    k = 0
+    while k < 128:
+        t = peek8(ENTS + a * 128 + k)
+        poke8(ENTS + a * 128 + k, peek8(ENTS + b * 128 + k))
+        poke8(ENTS + b * 128 + k, t)
+        k = k + 1
+    return 0
 
 
-def fopen():
-    # a file shown as text: a device, a pipe and the program's own descriptors are not opened (reading them could
-    # take what is not ours, or wait for ever); nothing is ever written
-    global FVIEW, FLEN, FSCR
-    FVIEW = 1
+def xopen(i):
+    # a folder: in; a file: its first bytes read for a look
+    global FDEP, FMODE, FCUR, FLEN, FSCR
+    r = ENTS + i * 128
+    if (peek(r) & 16) != 0:
+        if FDEP >= 15:
+            return toast("Folders deeper than 15 are not followed")
+        FDEP = FDEP + 1
+        poke(FSTK + FDEP * 16, peek(r + 4))
+        poke(FSTK + FDEP * 16 + 4, peek(r + 16))
+        poke(FSTK + FDEP * 16 + 8, peek(r + 8))
+        pathadd(r + 20)
+        xreaddir(peek(r + 4), peek(r + 16), peek(r + 8))
+        return 1
+    FCUR = i
+    FMODE = 2
     FSCR = 0
-    FLEN = -2
-    if has(FP2, "/dev/") == 1 or has(FP2, "/fd/") == 1 or has(FP2, "kmsg") == 1:
-        return 1
-    fd = sys(5, FP2, 2048, 0)                                 # O_RDONLY | O_NONBLOCK
-    if fd < 0:
-        FLEN = -1
-        return 1
-    n = sys(3, fd, FTX, 8000)
-    sys(6, fd, 0, 0)
-    if n < 0:
-        n = 0
-    i = 0
-    while i < n:
-        c = peek8(FTX + i)
-        if c == 9 or c == 13:
-            poke8(FTX + i, 32)
-        elif (c < 32 and c != 10) or c > 126:
-            poke8(FTX + i, 127)
-        i = i + 1
-    poke8(FTX + n, 0)
-    FLEN = n
+    pcopy(FP2, r + 20)
+    FLEN = 0
+    if ftype(r + 20) == 1 or ftype(r + 20) == 0:
+        n = peek(r + 8)
+        if peek(r + 12) != 0 or n > 8000:
+            n = 8000
+        if n > 0 and peek(r + 4) >= 2:
+            xclus(peek(r + 4), FTX, n)
+            k = 0
+            while k < n:
+                c = peek8(FTX + k)
+                if c == 9 or c == 13:
+                    poke8(FTX + k, 32)
+                elif (c < 32 and c != 10) or c > 126:
+                    poke8(FTX + k, 127)
+                k = k + 1
+            poke8(FTX + n, 0)
+            FLEN = n
     return 1
+
+
+def pathadd(nm):
+    i = nlen(FPATH)
+    if i < 200:
+        poke8(FPATH + i, 47)
+        pcopy(FPATH + i + 1, nm)
+    return 0
+
+
+def xup():
+    global FDEP, FMODE
+    if FDEP == 0:
+        FMODE = 0
+        return 1
+    FDEP = FDEP - 1
+    i = nlen(FPATH)
+    while i > 0 and peek8(FPATH + i) != 47:
+        i = i - 1
+    poke8(FPATH + i, 0)
+    xreaddir(peek(FSTK + FDEP * 16), peek(FSTK + FDEP * 16 + 4), peek(FSTK + FDEP * 16 + 8))
+    return 1
+
+
+def ext(nm, e):
+    # does the name end in .e (e in small letters)
+    n = nlen(nm)
+    k = nlen(e)
+    if n <= k + 1 or peek8(nm + n - k - 1) != 46:
+        return 0
+    i = 0
+    while i < k:
+        c = peek8(nm + n - k + i)
+        if c >= 65 and c <= 90:
+            c = c + 32
+        if c != peek8(e + i):
+            return 0
+        i = i + 1
+    return 1
+
+
+def ftype(nm):
+    # 1 text, 2 a picture, 3 music, 4 a PlayStation disc, 5 a video, 6 an archive, 0 other
+    if ext(nm, "txt") or ext(nm, "md") or ext(nm, "csv") or ext(nm, "log") or ext(nm, "json") or ext(nm, "xml") or ext(nm, "html") or ext(nm, "ini") or ext(nm, "py"):
+        return 1
+    if ext(nm, "jpg") or ext(nm, "jpeg") or ext(nm, "png") or ext(nm, "gif") or ext(nm, "bmp") or ext(nm, "webp"):
+        return 2
+    if ext(nm, "mp3") or ext(nm, "ogg") or ext(nm, "wav") or ext(nm, "flac") or ext(nm, "m4a") or ext(nm, "aac"):
+        return 3
+    if ext(nm, "bin") or ext(nm, "cue") or ext(nm, "iso") or ext(nm, "pbp") or ext(nm, "img") or ext(nm, "chd"):
+        return 4
+    if ext(nm, "mp4") or ext(nm, "3gp") or ext(nm, "avi") or ext(nm, "mkv"):
+        return 5
+    if ext(nm, "zip") or ext(nm, "7z") or ext(nm, "rar"):
+        return 6
+    return 0
+
+
+def fsize(lo, hi):
+    # a size as people say it, added to TB
+    if hi != 0 or lo < 0:
+        tnum(hi * 4 + ((lo >> 30) & 3), 0)
+        tput(" GB")
+        return 0
+    if lo < 1024:
+        tnum(lo, 0)
+        tput(" bytes")
+    elif lo < 1048576:
+        tnum(lo // 1024, 0)
+        tput(" KB")
+    else:
+        tnum(lo // 1048576, 0)
+        tput(".")
+        tnum((lo % 1048576) * 10 // 1048576, 0)
+        tput(" MB")
+    return 0
+
+
+def frow(y, col, title, sub):
+    glass(12, y, 456, 58, 14, th(1), 256, 0)
+    glass(24, y + 13, 32, 32, 10, col, 256, 0)
+    tclear()
+    tput(title)
+    tdraw(0, 70, y + 26, 0, th(6), 256, 0)
+    if sub != 0:
+        tclear()
+        tput(sub)
+        tdraw(2, 70, y + 47, 0, th(7), 256, 0)
+    return 0
 
 
 def files():
-    global CR, FLINES
+    global CR
     pagebg()
-    if FVIEW == 1:
+    if FMODE == 0:
+        header("Files", "< Home")
+        tclear()
+        tput("Your things - the system's own files are not shown")
+        tdraw(2, W // 2, 88, 1, th(7), 256, 0)
+        glass(12, 106, 456, 64, 14, th(1), 256, 0)
+        glass(24, 122, 32, 32, 10, th(2), 256, 0)
+        tclear()
+        tput("The card")
+        tdraw(0, 70, 134, 0, th(6), 256, 0)
+        tclear()
+        if XOK == 1:
+            tnum(CARDSZ // 2097152, 0)
+            tput(" GB - exFAT, read only for now")
+        elif XWHY == 1:
+            tput("no card found")
+        elif XWHY == 3:
+            tput("not exFAT - FAT32 and NTFS come next (T145)")
+        else:
+            tput("could not be read")
+        tdraw(2, 70, 157, 0, th(7), 256, 0)
+        k = 0
+        while k < 4:
+            y = 180 + k * 68
+            glass(12, y, 456, 60, 14, th(1), 256, 0)
+            glass(24, y + 14, 32, 32, 10, th(3 + k % 3), 256, 0)
+            tclear()
+            tput(nth("Notes|Messages|Calendar events|Alarms|", k))
+            tdraw(0, 70, y + 27, 0, th(6), 256, 0)
+            tclear()
+            if k == 0:
+                tnum(NCOUNT, 0)
+                tput(" notes")
+            if k == 1:
+                n = 0
+                i = 0
+                while i < 12:
+                    if peek8(MSG + i * 256) != 0:
+                        n = n + 1
+                    i = i + 1
+                tnum(n, 0)
+                tput(" messages")
+            if k == 2:
+                tnum(peek(EVD), 0)
+                tput(" events")
+            if k == 3:
+                tnum(peek(ALD), 0)
+                tput(" alarms")
+            tdraw(2, 70, y + 49, 0, th(7), 256, 0)
+            k = k + 1
+        return 0
+    if FMODE == 2:
         header("", "< Folder")
         tclear()
-        k = 0
-        i = 0
-        while peek8(FP2 + i) != 0:
-            if peek8(FP2 + i) == 47:
-                k = i + 1
-            i = i + 1
-        tput(FP2 + k)
+        tput(FP2)
         tdraw(1, W // 2, 50, 1, th(6), 256, 0)
+        r = ENTS + FCUR * 128
         tclear()
-        if FLEN == -2:
-            tput("A device or a descriptor - not opened")
-        elif FLEN == -1:
-            tput("It could not be opened")
-        elif FLEN == 0:
-            tput("Empty (or it gives nothing to read)")
-        else:
-            tnum(FLEN, 0)
-            tput(" bytes read (the first 8000 at most)")
+        fsize(peek(r + 8), peek(r + 12))
+        t = ftype(FP2)
+        if t > 0:
+            tput(nth(" - text| - a picture| - music| - a PlayStation disc| - a video| - an archive|", t - 1))
         tdraw(2, W // 2, 88, 1, th(7), 256, 0)
         if FLEN > 0:
-            FLINES = wrap(FTX, 2, 440, 20, 130, 22, FSCR, 29, th(6), 0)
+            wrap(FTX, 2, 440, 20, 130, 22, FSCR, 29, th(6), 0)
+            return 0
+        tclear()
+        tput(nth("||Photos shows it once it can decode JPEG / PNG|PyNamp plays it once it can decode MP3 / OGG|for the PlayStation emulator to come|a video player is for later|opened once the archive object comes|", t))
+        tdraw(2, W // 2, 200, 1, th(7), 256, 0)
         return 0
-    header("Files", "< Home")
+    header("Card", "< Back")
     tclear()
-    tput(FPATH)
+    if FDEP == 0:
+        tput("/")
+    else:
+        tput(FPATH + 1)
     tdraw(2, W // 2, 88, 1, th(7), 256, 0)
-    up = 0
-    if peek8(FPATH + 1) != 0:
-        up = 1
-    if FN < 0:
+    if FN == 0:
         tclear()
-        tput("This folder could not be opened")
-        tdraw(0, W // 2, 200, 1, th(6), 256, 0)
+        tput("This folder is empty")
+        tdraw(0, W // 2, 200, 1, th(7), 256, 0)
         return 0
-    r = 0
     CR = 455
-    while r < 11 and FSCR + r < FN + up:
-        v = FSCR + r
-        y = 106 + r * 58
-        glass(12, y, 456, 52, 12, th(1), 256, 0)
+    rr = 0
+    while rr < 11 and FSCR + rr < FN:
+        r = ENTS + (FSCR + rr) * 128
+        y = 106 + rr * 62
         tclear()
-        if up == 1 and v == 0:
-            glass(24, y + 10, 32, 32, 10, th(7), 256, 0)
-            tput("..   up one folder")
-            tdraw(0, 70, y + 33, 0, th(7), 256, 0)
+        if (peek(r) & 16) != 0:
+            frow(y, th(2), r + 20, "folder")
         else:
-            o = peek(FENT + (v - up) * 4)
-            t = peek8(FDIR + o + 18)
-            c = th(3)
+            fsize(peek(r + 8), peek(r + 12))
+            pcopy(FP2, TB)
+            t = ftype(r + 20)
+            col = th(7)
+            if t == 1:
+                col = th(3)
+            if t == 2:
+                col = th(4)
+            if t == 3:
+                col = th(5)
             if t == 4:
-                c = th(2)
-            if t == 10:
-                c = th(4)
-            glass(24, y + 10, 32, 32, 10, c, 256, 0)
-            tput(FDIR + o + 19)
-            tdraw(0, 70, y + 33, 0, th(6), 256, 0)
-        r = r + 1
+                col = 0x0A84FF
+            frow(y, col, r + 20, FP2)
+        rr = rr + 1
     CR = W
     tclear()
     tnum(FN, 0)
-    tput(" here - swipe up / down - read only")
+    tput(" here - swipe up / down")
     tdraw(2, W // 2, H - 76, 1, th(7), 256, 0)
     return 0
 
 
 def filestap(x, y):
-    global FVIEW
+    global FMODE, FDEP
     if y < 100:
-        if FVIEW == 1:
-            FVIEW = 0
+        if FMODE == 2:
+            FMODE = 1
             return 1
+        if FMODE == 1:
+            return xup()
         return goto(P_HOME2)
-    if FVIEW == 1 or FN < 0 or y < 106:
+    if FMODE == 0:
+        if y >= 106 and y < 170:
+            if XOK == 0:
+                xinit()
+            if XOK == 0:
+                return toast("The card cannot be read yet")
+            FMODE = 1
+            FDEP = 0
+            poke8(FPATH, 0)
+            poke(FSTK, XROOT)
+            poke(FSTK + 4, 0)
+            poke(FSTK + 8, 0)
+            xreaddir(XROOT, 0, 0)
+            return 1
+        k = (y - 180) // 68
+        if y >= 180 and k >= 0 and k < 4:
+            if k == 0:
+                return goto(P_NOTES)
+            if k == 1:
+                return goto(P_MSGS)
+            if k == 2:
+                return goto(P_CAL)
+            return goto(P_CLOCK)
         return 0
-    up = 0
-    if peek8(FPATH + 1) != 0:
-        up = 1
-    v = FSCR + (y - 106) // 58
-    if v >= FN + up:
+    if FMODE == 2:
         return 0
-    if up == 1 and v == 0:
-        return fup()
-    o = peek(FENT + (v - up) * 4)
-    fjoin(FDIR + o + 19)
-    t = peek8(FDIR + o + 18)
-    if t == 4 or t == 10 or t == 0:
-        fd = sys(5, FP2, 16384 | 2048, 0)
-        if fd >= 0:
-            sys(6, fd, 0, 0)
-            pcopy(FPATH, FP2)
-            return fload()
-    return fopen()
+    if y < 106:
+        return 0
+    v = FSCR + (y - 106) // 62
+    if v < FN:
+        return xopen(v)
+    return 0
 
 
 def filescroll(d):
     global FSCR
-    if FVIEW == 1:
+    if FMODE == 2:
         FSCR = FSCR + d * 10
-        if FSCR > FLINES - 10:
-            FSCR = FLINES - 10
     else:
         FSCR = FSCR + d * 8
         if FSCR > FN - 6:
@@ -5838,7 +6058,7 @@ def gamekey(code):
     return bdrop()
 
 
-# ---- the slide: the game menu (M0.9.20) ----------------------------------------------------------------------------
+# ---- the slide: the game menu (M0.9.30) ----------------------------------------------------------------------------
 # The PLAY's gamepad slides out: the phone is held sideways, and NinuxOS turns into a menu of its own for the D-pad -
 # categories across, their items down (as the PSP's), in the theme's colours. The slide closed: back to the phone.
 
@@ -6159,7 +6379,7 @@ def xmbfinger(dx, dy):
     return 0
 
 
-# ---- the sound's volume through ALSA's controls (M0.9.20) ----------------------------------------------------------
+# ---- the sound's volume through ALSA's controls (M0.9.30) ----------------------------------------------------------
 
 def mput(t):
     k = nlen(MIXP)
@@ -6342,7 +6562,7 @@ def mixer(sess, dev):
     sys(6, fd, 0, 0)
     return 1
 
-# ---- the SD card: found, named, read - nothing written (M0.9.20) ----------------------------------------------------
+# ---- the SD card: found, named, read - nothing written (M0.9.30) ----------------------------------------------------
 
 def cpath(suffix):
     # CPATH: /sys/block/<the card> + suffix
@@ -6568,7 +6788,7 @@ def cardtext3(k):
 
 
 
-# ---- the calendar's events (M0.9.20) ---------------------------------------------------------------------------------
+# ---- the calendar's events (M0.9.30) ---------------------------------------------------------------------------------
 # up to 16: each 64 bytes - its day (days since 1 January 1970), its minute of the day, its sound, rung, its name
 
 def evat(i):
@@ -6895,7 +7115,7 @@ def evring(m):
     return 0
 
 
-# ---- the life of the interface (M0.9.20): pages that slide in and settle, the press, the ripple ---------------------
+# ---- the life of the interface (M0.9.30): pages that slide in and settle, the press, the ripple ---------------------
 
 def cpw(d, src, n):
     e = d + n * 4
@@ -7096,7 +7316,7 @@ def hmaxof():
 
 
 
-# ---- telephony (M0.9.20): the modem reached through its AT channel, in a process of its own ------------------------
+# ---- telephony (M0.9.30): the modem reached through its AT channel, in a process of its own ------------------------
 # The MSM7x30's modem (Qualcomm's AMSS on its own processor) talks over shared-memory channels; Sony's Android speaks
 # Qualcomm's RPC to it, but many of these modems also answer the old AT commands on one of the smd channels. A process
 # of its own (an open of a channel can wait seconds) finds the one that answers "AT" with OK, asks the SIM, the
@@ -7611,7 +7831,7 @@ def smstap(x, y):
     return 0
 
 
-# ---- fast copies (M0.9.20): the kernel's own memcpy instead of a word at a time --------------------------------------
+# ---- fast copies (M0.9.30): the kernel's own memcpy instead of a word at a time --------------------------------------
 # A block written to the screen's device (pwrite on /dev/fb0) or to the memory file the page buffers live in (one
 # file in the RAM disk, mapped shared - the "arena") is copied by the kernel, many words a cycle. The PC system's
 # way (its blits are done by the hardware's own copy); here it makes a page's picture one call instead of 410 000
@@ -7683,7 +7903,7 @@ def abuf(k):
     return sys6(192, 0, W * H * 4, 3, 34, -1, 0)
 
 
-# ---- the effects over a saved page (M0.9.20): a ripple or a press is not a whole page drawn again ------------------
+# ---- the effects over a saved page (M0.9.30): a ripple or a press is not a whole page drawn again ------------------
 # After a page is drawn its picture is kept (CLEAN, in the arena - one kernel copy); a ripple's frame or a press puts
 # back only the rectangles the last effect covered, from CLEAN, and draws the new one over.
 
@@ -7761,7 +7981,7 @@ def fxframe():
     return 1
 
 
-# ---- the pictures decoded at the start by a process of their own (M0.9.20) ---------------------------------------
+# ---- the pictures decoded at the start by a process of their own (M0.9.30) ---------------------------------------
 # All of them (about 50 MB) in one shared memory: the program never stops to decode a page the first time it is
 # shown; a picture not yet ready is decoded where it is needed (the same bytes - the two cannot disagree).
 
@@ -7954,7 +8174,7 @@ def themeinit():
 
 
 def main():
-    global CLEAN, XBG, WPB, TELB, ANT, OLDB, NEWB, EVD, RIPT, SCROLL, WPF, WVEL, WPH, LBUF, MIXP, BGT, SH, SNDP, MSHOWN, TOASTT, LPF, ALD, MSG, TICK, IDLE, SHOWT, FB, LINE, ROFF, GOFF, BOFF, M, W, H, SFD, LASTMIN, NIMG, OIMG, OPG, OSL, OFN, TXT, CR, COMP, NOTES
+    global XDIR, ENTS, CLEAN, XBG, WPB, TELB, ANT, OLDB, NEWB, EVD, RIPT, SCROLL, WPF, WVEL, WPH, LBUF, MIXP, BGT, SH, SNDP, MSHOWN, TOASTT, LPF, ALD, MSG, TICK, IDLE, SHOWT, FB, LINE, ROFF, GOFF, BOFF, M, W, H, SFD, LASTMIN, NIMG, OIMG, OPG, OSL, OFN, TXT, CR, COMP, NOTES
     TXT = TB
     sys(39, "/proc", 493, 0)
     sys6(21, "proc", "/proc", "proc", 0, 0, 0)
@@ -8017,6 +8237,8 @@ def main():
     WPB = abuf(5)                                            # the wallpaper, made once
     CLEAN = abuf(6)                                          # the page as drawn, for the effects
     EVD = sys6(192, 0, 64 + 16 * 64, 3, 34, -1, 0)
+    XDIR = sys6(192, 0, 1048576 + 4096, 3, 34, -1, 0)       # a card directory's clusters
+    ENTS = sys6(192, 0, 400 * 128, 3, 34, -1, 0)            # its entries
     TELB = sys6(192, 0, 8192, 3, 33, -1, 0)                  # shared with the telephony process
     evload()
     poke(EASEB, 120)                                         # a slide's six frames: quick, past the end, settled

@@ -7,6 +7,18 @@ Settings - so the owner always knows which build is on the phone. How to get it 
 
 Newest first.
 
+- **M0.9.30** (1 December 2026)
+  - The owner: "the file manager need not show anything of the OS, only the user's stuff".
+  - **Files shows the owner's things only**: the card, Notes, Messages, Calendar events, Alarms (each with how many,
+    each opening its app). The system's own tree (/, /proc, /sys) is gone from it.
+  - **The card read as exFAT, read only** (TODO T145, its first part): the partition's boot sector (its fields, not
+    its jump - the owner's card has "RRaA" where the jump should be), the FAT followed cluster by cluster (or a run
+    when a file says it has no chain), the directories' entry sets (file, stream, names in UTF-16), hidden and system
+    entries left out (Windows' "System Volume Information"); folders first, by name; a file's size and kind (text,
+    picture, music, a PlayStation disc, video, archive) and a text file's first 8000 bytes. Tried on a test card
+    made by mkfs.exfat and tools/mobile/exfat_testcard.py.
+  - The owner's photograph of M0.9.20: no smd channel answers AT (smd0, smd7, smd36 silent; smd21, smd27 refuse) -
+    Sony's modem speaks only Qualcomm's RPC; that is telephony's next step.
 - **M0.9.20** (1 December 2026)
   - The owner: "refactoring and optimisations - it feels sluggish; maybe sub-GPU tricks from the mother system?"
   - **A bug found on the way, there since M0.9.00**: the table of decoded pictures (IMGP) held 64, and the switches'
