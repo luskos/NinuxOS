@@ -128,6 +128,12 @@ STOTAL = 1
 TUNE = -1
 PCMCFG = bytes(32)
 SINE = bytes(256)
+SH = 0
+SNDP = 0
+CHILD = 0
+SEQ = 0
+CSEQ = 0
+RINGF = 0
 ENRC = 0
 ZEROS = 0
 KLOG = 0
@@ -1346,7 +1352,7 @@ def metrotap(x, y):
             MCNT = 0
             MBEAT = 3
             SNDT = msnow()
-            soundopen()
+            soundstart()
         return 1
     if y >= 560 and y < 616:
         MVIB = 1 - MVIB
@@ -1494,7 +1500,7 @@ def diag():
     tput("< Settings")
     tdraw(0, 20, 50, 0, 0x0A84FF, 256, 0)
     tclear()
-    tput("The phone's senses - M0.6.03")
+    tput("The phone's senses - M0.6.04")
     y = dline(100, 1, 0xFFFFFF)
     tclear()
     tput("Touch raw ")
@@ -1558,8 +1564,8 @@ def diag():
     y = dline(y, 2, 0xE5E5EA)
     value(23, 0)
     y = dline(y, 2, 0xE5E5EA)
-    if peek8(SNDTX) != 0:
-        n = wrap(SNDTX, 2, 440, 20, y, 22, 0, 7, 0xFFD60A, 0)
+    if SNDP != 0 and peek8(SNDP) != 0:
+        n = wrap(SNDP, 2, 440, 20, y, 22, 0, 7, 0xFFD60A, 0)
         if n > 7:
             n = 7
         y = y + n * 22 + 4
@@ -1879,8 +1885,7 @@ def act(a, arg, x, sx, sw):
         vibrate(400)
         return 1
     if a == 10:
-        notessave()
-        sys(1, 0, 0, 0)                                      # to the constructor
+        leave()                                              # to the constructor
     if a == 11:
         if SWRUN == 1:
             SWACC = SWACC + msnow() - SWST
@@ -2210,7 +2215,7 @@ def onkey(code):
         return 1
     if code == 158:                                          # Back
         if PAGE == 0:
-            sys(1, 0, 0, 0)                                  # on the lock screen: to the constructor
+            leave()                                          # on the lock screen: to the constructor
         if PAGE == 1:
             return goto(0)
         return goto(pagedata(2))
@@ -3572,7 +3577,8 @@ def eighth(t):
 
 
 def track(t):
-    global TRK, SPLAYED, STOTAL, NIDX, NREM
+    global TRK, SPLAYED, STOTAL, NIDX, NREM, SEQ
+    SEQ = SEQ + 1
     if t < 0:
         t = 2
     if t > 2:
@@ -3601,16 +3607,27 @@ def playpause():
 
 def tune(t):
     # start playing melody t from where it is (a song) or from its start (an alarm's tune: 3 bells, 4 beeps, 0 lullaby)
-    global TUNE, SNDT, NIDX, NREM, SPLAYED, STOTAL
+    global TUNE, SNDT, NIDX, NREM, SPLAYED, STOTAL, SEQ
     if t >= 3 or PAGE == P_RING:
         NIDX = 0
         NREM = 0
         SPLAYED = 0
         STOTAL = mellen(t)
+        SEQ = SEQ + 1
     TUNE = t
     SNDT = msnow()
-    soundopen()
+    soundstart()
     return 1
+
+
+def leave():
+    # to the constructor: the sound process is ended first (it holds the speaker)
+    if CHILD > 0:
+        sys(37, CHILD, 9, 0)                                 # kill
+        sys6(114, CHILD, 0, 0, 0, 0, 0)
+    notessave()
+    sys(1, 0, 0, 0)
+    return 0
 
 
 def stopsound():
@@ -3681,13 +3698,13 @@ def speaker():
 
 
 def sput(t):
-    k = nlen(SNDTX)
+    k = nlen(SNDP)
     i = 0
     while peek8(t + i) != 0 and k < 250:
-        poke8(SNDTX + k, peek8(t + i))
+        poke8(SNDP + k, peek8(t + i))
         k = k + 1
         i = i + 1
-    poke8(SNDTX + k, 0)
+    poke8(SNDP + k, 0)
     return 0
 
 
@@ -3703,7 +3720,7 @@ def soundopen():
     global SNDFD, SNDST, SNDBUF, SNDBUF2, SR, SCH, ZEROS
     if SNDFD >= 0:
         return 1
-    poke8(SNDTX, 0)
+    poke8(SNDP, 0)
     dev = speaker()
     sput("speaker: ")
     sput(SNDDEV)
@@ -3721,6 +3738,7 @@ def soundopen():
             snum(fd)
             sput(")")
             SNDST = 1
+            poke(SH + 36, 1)
             return 0
         r = sys(54, fd, -2147196669, PCMCFG)                  # AUDIO_GET_CONFIG
         if k == 0:
@@ -3776,6 +3794,7 @@ def soundopen():
         if r >= 0:
             SNDFD = fd
             SNDST = 4
+            poke(SH + 36, 4)
             SR = hz
             SCH = ch
             if SR < 8000 or SR > 48000:
@@ -3787,6 +3806,7 @@ def soundopen():
         sys(6, fd, 0, 0)
         k = k + 1
     SNDST = 3
+    poke(SH + 36, 3)
     return 0
 
 
@@ -3839,23 +3859,15 @@ def nstep(n):
     return f * 761 // 1024                                   # (256 * 65536 / 22050 = 760.9 per hertz)
 
 
-def soundtick():
-    # as many samples as the time since the last asks for: a soft bell (each note fading), into the PCM out
-    global NIDX, NREM, PHASE, PINC, ENV, SPLAYED, SNDT, TUNE, MCNT, MBEAT, CLK, CPH
-    if TUNE < 0 and MON == 0:
-        return 0
-    t = msnow()
-    want = (t - SNDT) * 22050 // 1000
-    if want <= 0:
-        return 0
-    if want > 4000:
-        want = 4000
-    SNDT = SNDT + want * 1000 // 22050
+def gen(want):
+    # want samples at 22050 Hz of what plays (the melody, the metronome's clicks) into SNDBUF (if there is one);
+    # the melody's place moves on (TUNE -1 at a song's end)
+    global NIDX, NREM, PHASE, PINC, ENV, SPLAYED, TUNE, MCNT, MBEAT, CLK, CPH
     m = melody(0)
     if TUNE >= 0:
         m = melody(TUNE)
     vol = VOL
-    if PAGE == P_RING:
+    if RINGF == 1:
         vol = 100
     per = 22050 * 60 // MBPM
     i = 0
@@ -3877,13 +3889,13 @@ def soundtick():
                 s = sine((CPH >> 16) & 255) * CLK // 700 * vol // 100
                 CLK = CLK - 1
         if TUNE < 0:
-            if SNDFD >= 0:
+            if SNDBUF != 0:
                 poke(SNDBUF + i * 4, (s & 65535) | ((s & 65535) << 16))
             i = i + 1
             continue
         if NREM <= 0:
             if peek8(m + NIDX * 2) == 0:
-                if TUNE >= 3 or PAGE == P_RING:
+                if TUNE >= 3 or RINGF == 1:
                     NIDX = 0                                 # an alarm: again and again
                     SPLAYED = 0
                 else:
@@ -3905,29 +3917,124 @@ def soundtick():
             ENV = ENV - ENV // 6000 - 1
             if ENV < 0:
                 ENV = 0
-        if SNDFD >= 0:
+        if SNDBUF != 0:
             poke(SNDBUF + i * 4, (s & 65535) | ((s & 65535) << 16))
         NREM = NREM - 1
         SPLAYED = SPLAYED + 1
         i = i + 1
-    if SNDFD >= 0:
-        if SR == 22050 and SCH == 2:
-            sys(4, SNDFD, SNDBUF, want * 4)
-        else:
-            n = want * SR // 22050
-            if n > 16000:
-                n = 16000
-            j = 0
-            while j < n:
-                v = peek(SNDBUF + (j * 22050 // SR) * 4)
-                if SCH == 1:
-                    poke8(SNDBUF2 + j * 2, v & 255)
-                    poke8(SNDBUF2 + j * 2 + 1, (v >> 8) & 255)
-                else:
-                    poke(SNDBUF2 + j * 4, v)
-                j = j + 1
-            sys(4, SNDFD, SNDBUF2, n * SCH * 2)
     return 1
+
+
+def soundtick():
+    # the screen's side. With the sound process playing: its place and its beat, read from the shared page. Without
+    # it (no speaker): the melody's place moved on by the clock, silently - so the player and the metronome still go.
+    global SNDT, SPLAYED, MBEAT, TUNE, SNDST
+    if CHILD > 0:
+        SNDST = peek(SH + 36)
+    if CHILD > 0 and SNDST == 4:
+        if TUNE >= 0:
+            SPLAYED = peek(SH + 16)
+            if peek(SH + 40) == 1:
+                poke(SH + 40, 0)
+                poke8(VARS + 12, 0)
+                TUNE = -1
+        MBEAT = peek(SH + 24)
+        if TUNE >= 0 or MON == 1:
+            return 1
+        return 0
+    if TUNE < 0 and MON == 0:
+        return 0
+    t = msnow()
+    want = (t - SNDT) * 22050 // 1000
+    if want <= 0:
+        return 0
+    if want > 4000:
+        want = 4000
+    SNDT = SNDT + want * 1000 // 22050
+    gen(want)
+    return 1
+
+
+def shsync():
+    # what the screen's side wants, written for the sound process to read
+    if SH == 0:
+        return 0
+    poke(SH, TUNE)
+    poke(SH + 4, MON)
+    poke(SH + 8, MBPM)
+    poke(SH + 12, VOL)
+    poke(SH + 20, MVIB)
+    r = 0
+    if PAGE == P_RING:
+        r = 1
+    poke(SH + 28, r)
+    poke(SH + 32, SEQ)
+    return 0
+
+
+def soundstart():
+    # the sound process, started once (fork): it opens the speaker and plays; a write that waits for the speaker
+    # waits there, never in the screen's side - the phone does not hang on the sound
+    global CHILD
+    shsync()
+    if CHILD != 0:
+        return 0
+    pid = sys(2, 0, 0, 0)                                    # fork
+    if pid == 0:
+        soundchild()
+        sys(1, 0, 0, 0)
+    CHILD = pid
+    return 1
+
+
+def soundchild():
+    global TUNE, MON, MBPM, VOL, MVIB, RINGF, CSEQ, NIDX, NREM, SPLAYED, STOTAL
+    if soundopen() == 0:
+        return 0
+    bs = peek(PCMCFG)
+    if bs <= 0 or bs > 16000:
+        bs = 4800
+    fo = bs // (2 * SCH)                                     # frames per write at the device's rate
+    fi = fo * 22050 // SR                                    # the same time at 22050
+    while 1:
+        if peek(SH + 32) != CSEQ:
+            CSEQ = peek(SH + 32)
+            NIDX = 0
+            NREM = 0
+            SPLAYED = 0
+        t = peek(SH)
+        if t != TUNE and t >= 0 and TUNE < 0:
+            STOTAL = mellen(t)
+        TUNE = t
+        MON = peek(SH + 4)
+        MBPM = peek(SH + 8)
+        VOL = peek(SH + 12)
+        MVIB = peek(SH + 20)
+        RINGF = peek(SH + 28)
+        if TUNE < 0 and MON == 0:
+            j = 0
+            while j < fi:
+                poke(SNDBUF + j * 4, 0)
+                j = j + 1
+        else:
+            was = TUNE
+            gen(fi)
+            if was >= 0 and TUNE < 0:
+                poke(SH, -1)
+                poke(SH + 40, 1)                             # the song ended
+        poke(SH + 16, SPLAYED)
+        poke(SH + 24, MBEAT)
+        j = 0
+        while j < fo:
+            v = peek(SNDBUF + (j * fi // fo) * 4)
+            if SCH == 1:
+                poke8(SNDBUF2 + j * 2, v & 255)
+                poke8(SNDBUF2 + j * 2 + 1, (v >> 8) & 255)
+            else:
+                poke(SNDBUF2 + j * 4, v)
+            j = j + 1
+        sys(4, SNDFD, SNDBUF2, fo * SCH * 2)                 # waits for the speaker - here only
+    return 0
 
 
 # ---- the pack: over the cable (or from /res.pack) -------------------------------------------------------------------
@@ -4026,7 +4133,7 @@ def loadpack():
 
 
 def main():
-    global MSHOWN, TOASTT, LPF, ALD, MSG, TICK, IDLE, SHOWT, FB, LINE, ROFF, GOFF, BOFF, M, W, H, SFD, LASTMIN, NIMG, OIMG, OPG, OSL, OFN, TXT, CR, COMP, NOTES
+    global SH, SNDP, MSHOWN, TOASTT, LPF, ALD, MSG, TICK, IDLE, SHOWT, FB, LINE, ROFF, GOFF, BOFF, M, W, H, SFD, LASTMIN, NIMG, OIMG, OPG, OSL, OFN, TXT, CR, COMP, NOTES
     TXT = TB
     sys(39, "/proc", 493, 0)
     sys6(21, "proc", "/proc", "proc", 0, 0, 0)
@@ -4076,6 +4183,9 @@ def main():
     poke(AVC + 4, 0x0A84FF)
     poke(AVC + 8, 0xFF9500)
     poke(AVC + 12, 0x8E8E93)
+    SH = sys6(192, 0, 4096, 3, 33, -1, 0)                   # MAP_SHARED | MAP_ANONYMOUS: seen by the sound process too
+    SNDP = SH + 256
+    poke(SH, -1)
     sinemake()
     poke(RATES, 0)                                           # the sound's ladder: its own, then these
     poke(RATES + 4, 44100)
@@ -4134,6 +4244,7 @@ def main():
             TOASTT = TOASTT - 1
             if TOASTT == 0:
                 hit = 1
+        shsync()
         if soundtick() == 1 and (PAGE == P_MUSIC or PAGE == 2) and TICK % 15 == 0:
             hit = 1
         if SHOWT > 0:

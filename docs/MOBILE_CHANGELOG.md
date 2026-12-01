@@ -7,6 +7,13 @@ Settings - so the owner always knows which build is on the phone. How to get it 
 
 Newest first.
 
+- **M0.6.04** (1 December 2026)
+  - The owner: "the phone hanged when I tried to play anything". A write to the PCM out waits until the speaker takes
+    the sound - and it waited in the one process that also draws the screen and reads the touch. Now **the sound is a
+    process of its own** (forked at the first play): it opens the speaker, fills, starts and writes; a write that
+    waits, waits there. The screen's side tells it what to play through a shared page (the tune, the metronome, the
+    volume, a new start) and reads back where it is (the place, the beat, the end of a song) and its log. Leaving to
+    the constructor ends it first (it holds the speaker).
 - **M0.6.03** (1 December 2026)
   - The kernel's words (the owner's photograph): "msm_snddev_poweramp_on: power on amplifier", "module AFETASK:
     READY", the ALSA card "msm-audio (MSM-CARD)" - the speaker and the DSP are up (the enable's -16 is "already on").
