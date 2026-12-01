@@ -8,8 +8,13 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 W=${W:-/tmp/ninux-guest}
 mkdir -p "$W/initramfs/bin" "$W/initramfs/dev" "$W/initramfs/proc" "$W/initramfs/sys"
 cp /bin/busybox "$W/initramfs/bin/"                       # (busybox-static)
-for t in sh mount echo cat ls uname dmesg poweroff sleep cut grep sed basename readlink; do ln -sf busybox "$W/initramfs/bin/$t"; done
+for t in sh mount echo cat ls uname dmesg poweroff sleep cut grep sed basename readlink tail; do ln -sf busybox "$W/initramfs/bin/$t"; done
 cp "$HERE/init" "$W/initramfs/init"; chmod +x "$W/initramfs/init"
+if [ ! -d "$W/initramfs/lib/firmware/nvidia/gp107" ]; then               # v3.2.60: the card's firmware (Ubuntu's package)
+    mkdir -p "$W/fw" && (cd "$W/fw" && apt-get download linux-firmware-nvidia-graphics && dpkg-deb -x linux-firmware-nvidia-graphics*.deb x)
+    mkdir -p "$W/initramfs/lib/firmware/nvidia" && cp -rL "$W/fw/x/lib/firmware/nvidia/gp107" "$W/initramfs/lib/firmware/nvidia/"
+    find "$W/initramfs/lib/firmware/nvidia/gp107" -name "*.zst" -exec zstd -d -q --rm {} \;
+fi
 [ -e "$W/initramfs/dev/console" ] || mknod -m 600 "$W/initramfs/dev/console" c 5 1
 [ -e "$W/initramfs/dev/null" ] || mknod -m 666 "$W/initramfs/dev/null" c 1 3
 [ -e "$W/initramfs/dev/kmsg" ] || mknod -m 600 "$W/initramfs/dev/kmsg" c 1 11

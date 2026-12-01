@@ -31,7 +31,8 @@ on RTX 20/30/40 under NVIDIA's own driver; it drives nothing, and the Y520's GTX
    card's own reads and writes kept inside the guest's memory (every other device passed through). 4c (v3.2.52): its config
    space, its BARs mapped, its MSI given to the guest (kernel/GuestGpu.kasm); nouveau in the guest, the VBIOS as an initrd. Its BARs mapped into the guest, its interrupts (MSI) passed in; if the firmware
    keeps it powered off, the ACPI method that powers it run first (acpi run).
-5. **The guest image.** A minimal Linux with NVIDIA's driver for Pascal (the 580 line) and a render server
+5. **The guest image.** 5a (v3.2.60): the card's firmware (nvidia/gp107) in the guest - nouveau's graphics engine.
+   5b: a 3D test (Mesa + an EGL program; a place on the stick past the cabinet). A minimal Linux with NVIDIA's driver for Pascal (the 580 line) and a render server
    (EGL, headless); built here, carried as an object.
 6. **The ring between them.** Scene in, frame out; a PyTon library (`guestgpu`) a program uses: the first 3D
    program drawn by the GTX 1050 on the NinuxOS screen.

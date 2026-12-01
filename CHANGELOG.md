@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.2.60** (30 November 2026)
+  - The card's firmware (nvidia/gp107) inside the guest, so nouveau can turn its graphics engine on; the guest says at the end what nouveau said.
 - **v3.2.59** (30 November 2026)
   - At the guest's end: an MSI the card sent at the last moment is taken by our handler before it goes (it came to an empty gate: a fault, vector 0xEB).
 - **v3.2.58** (30 November 2026)
