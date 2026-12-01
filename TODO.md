@@ -1150,7 +1150,10 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 SMP now (CONFIG_SMP, NR_CPUS 4; one processor in the MP table): with an MP table its LAPIC timer (the TSC deadline) is put
 on in smp_prepare_cpus(), the first thing kernel_init does - before workqueue_init() and its sleep of one tick. The numbers
 of the tasks' walk are made from each build: tools/guest/guest_syms.py -> kernel/GuestSyms.kasm (and System.map); build.sh
-runs it. Seen in QEMU: the timer put on at smp_prepare_cpus (QEMU's TCG has no TSC deadline, so there it fails).
+runs it. The guest's kernel packed with xz (3.10 MB, was 3.64 with gzip: the SMP one no longer fit its place in the cabinet
+and went past 0x8000, where the UEFI start lies). Seen in QEMU: the timer put on at smp_prepare_cpus (QEMU's TCG has no
+TSC deadline, so there it fails). *To do*: the cabinet ends at sector ~31 900 of 32 768 - the guest's larger things (NVIDIA's
+driver, its firmware) need a place of their own on the stick, past the UEFI start.
 - [ ] **v3.2.57** **The GPU path: the guest's tasks read out of its memory (30 November 2026).** At the end of `guest linux`
 NinuxOS walks the guest's own page tables (its CR3) and its list of tasks (init_task, tasks, __state, comm, thread.sp - the
 numbers of this build of the guest's kernel; tools/guest/System.map kept beside it) and says, for each task, its name, its
