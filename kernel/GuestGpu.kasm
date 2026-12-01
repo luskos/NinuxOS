@@ -50,6 +50,14 @@ gg_find_skip:
 gg_found:
         mov [rel gg_bdf],rbx
         mov qword [rel gg_have],1
+        cmp qword [rel gg_used],0       ; v3.2.63: the first run after a start takes the card as the firmware left it
+        jnz gg_found_again              ;   (and keeps its config as it is); every later one resets it first
+        call gg_keep_fresh
+        jmp gg_found_ready
+gg_found_again:
+        call gg_reset
+gg_found_ready:
+        mov qword [rel gg_used],1
         lea rdi,[rel gg_t_found]
         call api_print
         mov rdi,[rel gg_bdf]
@@ -977,3 +985,141 @@ gg_msis:
         dq 0
 gg_shadow:
         times 256 db 0
+
+; ---- v3.2.63: the card fresh for every run --------------------------------------------------------------------------
+; At its poweroff the guest's nouveau leaves the card as it left it, and the next run's nouveau did not take it again
+; (a restart of the machine did: the firmware resets it). So from the second run on the card is reset here the way
+; the firmware does: a secondary bus reset by the PCI Express port above it (its bridge control, bit 6), then its
+; config put back as the firmware had made it (kept at the first run): BARs, ROM, cache line, interrupt line, command.
+; nouveau then starts it from the VBIOS (gpu_initrd) as from cold.
+gg_keep_fresh:
+        xor r12d,r12d
+gg_kf_next:
+        mov esi,r12d
+        or esi,[rel gg_bdf]
+        call gg_real_rd32
+        lea rdi,[rel gg_fresh]
+        mov [rdi + r12],eax
+        add r12d,4
+        cmp r12d,0x40
+        jc gg_kf_next
+        retq
+
+gg_reset:
+        xor ebx,ebx                     ; the bridge on bus 0 whose secondary bus is the card's
+        mov r13,[rel gg_bdf]
+        shr r13,16
+gg_rs_find:
+        mov esi,ebx
+        call gg_real_rd32
+        cmp ax,0xFFFF
+        jz gg_rs_skip
+        mov esi,ebx
+        or esi,8
+        call gg_real_rd32
+        shr eax,16
+        cmp eax,0x0604
+        jnz gg_rs_skip
+        mov esi,ebx
+        or esi,0x18
+        call gg_real_rd32
+        shr eax,8
+        and eax,0xFF
+        cmp rax,r13
+        jz gg_rs_bridge
+gg_rs_skip:
+        add ebx,0x100                   ; the next function on bus 0
+        cmp ebx,0x10000
+        jc gg_rs_find
+        lea rdi,[rel gg_t_no_bridge]
+        jmp near api_print
+gg_rs_bridge:
+        mov [rel gg_bridge],rbx
+        mov esi,ebx                     ; the secondary bus reset: on 2 ms, off, then the card is given 300 ms
+        or esi,0x3E
+        call gg_real_rd16
+        mov [rel gg_bctl],rax
+        or eax,0x40
+        mov esi,[rel gg_bridge]
+        or esi,0x3E
+        call gg_real_wr16
+        mov edi,2
+        call gg_ms
+        mov esi,[rel gg_bridge]
+        or esi,0x3E
+        mov eax,[rel gg_bctl]
+        and eax,0xFFBF
+        call gg_real_wr16
+        mov edi,300
+        call gg_ms
+        mov r12d,100                    ; and up to a second more, until it answers
+gg_rs_wait:
+        mov esi,[rel gg_bdf]
+        call gg_real_rd32
+        cmp ax,0x10DE
+        jz gg_rs_back
+        mov edi,10
+        call gg_ms
+        dec r12d
+        jnz gg_rs_wait
+        lea rdi,[rel gg_t_reset_no]
+        jmp near api_print
+gg_rs_back:
+        mov r12d,0x0C                   ; its config as the firmware made it: 0C, the BARs, the ROM, 3C, then the command
+gg_rs_put:
+        mov esi,r12d
+        or esi,[rel gg_bdf]
+        lea rdi,[rel gg_fresh]
+        mov eax,[rdi + r12]
+        call gg_real_wr32
+        add r12d,4
+        cmp r12d,0x28
+        jc gg_rs_put
+        mov esi,[rel gg_bdf]
+        or esi,0x30
+        mov eax,[rel gg_fresh + 0x30]
+        call gg_real_wr32
+        mov esi,[rel gg_bdf]
+        or esi,0x3C
+        mov eax,[rel gg_fresh + 0x3C]
+        call gg_real_wr32
+        mov esi,[rel gg_bdf]
+        or esi,4
+        mov eax,[rel gg_fresh + 4]
+        and eax,0xFFFF
+        call gg_real_wr16
+        lea rdi,[rel gg_t_reset]
+        jmp near api_print
+
+gg_ms:                                  ; edi = thousandths of a second, waited on the TSC
+        mov eax,edi
+        imul rax,[rel gl_khz]
+        mov rcx,rax
+        rdtsc
+        shl rdx,32
+        or rax,rdx
+        add rcx,rax
+gg_ms_wait:
+        db 0xF3, 0x90                   ; pause
+        rdtsc
+        shl rdx,32
+        or rax,rdx
+        cmp rax,rcx
+        jc gg_ms_wait
+        retq
+
+gg_t_reset:
+        db '  the card reset (a secondary bus reset by its PCI Express port) and set up as the firmware had it', 10, 0
+gg_t_reset_no:
+        db '  the card did not answer after its reset - the guest may not get it working (a restart will)', 10, 0
+gg_t_no_bridge:
+        db '  no PCI Express port above the card was found: it is not reset (the guest may not take it again)', 10, 0
+        align 8, db 0
+gg_used:
+        dq 0
+gg_bridge:
+        dq 0
+gg_bctl:
+        dq 0
+gg_fresh:
+        times 64 db 0

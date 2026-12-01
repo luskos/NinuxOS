@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.2.62 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.2.63 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1181,6 +1181,13 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.2.63** **T141: the card fresh for every run (1 December 2026; the owner: "ok go").** A second `guest linux` in the
+same start did not repeat the cube: the guest's nouveau leaves the card as it left it at poweroff, and the next one did not
+take it again (a restart did - the firmware resets it). Now (kernel/GuestGpu.kasm, gg_reset): the first run after a start
+takes the card as the firmware left it and keeps its config (0x00 - 0x3F); every later one resets it first - a secondary
+bus reset by the PCI Express port above it (bridge control bit 6: 2 ms on, then 300 ms, then until it answers, a second at
+most) - and puts back its config as the firmware made it (BARs, ROM, cache line, interrupt line, command). nouveau then
+starts it from the VBIOS (gpu_initrd) as from cold.
 - [ ] **v3.2.62** **The GPU path: the frames reach NinuxOS's screen (30 November 2026).** Why the cube was not seen: the guest's
 kernel had no CONFIG_X86_IOPL_IOPERM (tinyconfig leaves it out), so nxgl's iopl(3) was refused and it never said "a frame is
 there" on port 0xEC - it drew and read back all the same. The kernel built with it; nxgl now says whether NinuxOS is told.
@@ -3783,7 +3790,7 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.62):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.63):
       106. *apitest (v3.2.35)*: open Apitest from the desk (or type `apitest` in the shell). Each line says a function, what it
 gave and ok / FAIL; the last line counts them. Photograph the window, or send the serial log's `apitest:` lines (QEMU).
 Every FAIL is a place of docs/API.md that does not do what it says.

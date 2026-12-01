@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.2.63** (1 December 2026)
+  - The card reset between runs (a secondary bus reset by its PCI Express port, its config put back), so `guest linux` works again without a restart.
 - **v3.2.62** (30 November 2026)
   - The 3D test's frames reach NinuxOS's screen: the guest's kernel lets nxgl use the I/O port (iopl). The GTX 1050 Ti drew 168 frames a second under v3.2.61.
 - **v3.2.61** (30 November 2026)
