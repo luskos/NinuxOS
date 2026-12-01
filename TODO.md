@@ -120,7 +120,7 @@ only, proved start, self-check, signed updates, closed network, keys to the fron
 leaks, rowhammer, wiping, limits, undo, the refusal log, lock, honesty, random numbers) - T91 room in the kernel ->
 suits - T92 GPU kernels in PyTon - T93 / T96 / T105 / T128 Vatman (circuits in memory, fast, on the SSD, the engine's
 own instructions) - T94 work and current - T95 floors - T97 / T126 the 3D engine - T98 the bar `|` (texts left) -
-T117 paging - T120 many channels - T121 a kernel for every architecture - T125 a telephone - T127 the memory zipper.
+T117 paging - T120 many channels - T142 the GPU path, what is left (textures, frames without a copy, the GPU at boot) - T121 a kernel for every architecture - T125 a telephone - T127 the memory zipper.
 
 **Functions of the OS** (services, formats, protocols, data - for every program): T12 - T14 XML / JSON / CSV
 (an interface drawn from them) - T24 - T26, T67, T68 languages - T46 / T47 Zipper - T53 PDF - T54 the formats in use -
@@ -294,6 +294,21 @@ Npad's reader - T102 MarsCraft - T103 printer - T111 NVision - T112 Fast - T115 
       header, the cabinet, the database); (b) the data key, wrapped by the key + PIN and by a recovery code; sectors
       encrypted; (c) the master key signs guest keys, the disk's header lists who may open what; (d) programs installed onto
       the key; (e) a secure element / NFC; (f) the extra conditions (ID, place).
+
+- [ ] **T142. The GPU path, what is left for later (the owner, 1 December 2026: "we have acceleration, this was the
+      main thing ... 1-4 left for later in todo").** Where it stands: v3.2.66 - the guest on a core of its own (`guest
+      start`), nxgpu on the GTX 1050 Ti, the `gpu` library (models kept on the card, a free eye, fog), Gpu3d and
+      MarsCraft seen working on the Y520. Left, in the order Claude proposed:
+      1. *Textures*: pictures on the faces (rock, dust, layered stone for MarsCraft), for every program by pyton/gpu.py
+         (a TEXTURE command: a picture sent once and kept, like a model; corners get u, v).
+      2. *Frames without the kernel's copy*: nxgpu writes the picture straight into the program's own picture (its
+         pages lent to the guest by EPT for the time it runs), not into the guest's memory for the kernel to copy.
+      3. *The GPU ready by itself*: a setting that starts the guest at boot (`guest start` after the desk is up), so a
+         program finds the GPU without the shell; `guest vbios` once, kept.
+      4. *MarsCraft grows* (T102, the owner says what it is): the world kept and loaded, the mouse to look, a bigger
+         world loaded piece by piece as one walks, more kinds of blocks.
+      Later still: NVIDIA's own driver (580: the owner downloads the .run; room on the stick), the desk's windows
+      composed on the GPU (on the Y520 the screen hangs on the Intel side, so it gains less than it sounds).
 
 ## What the system is for - read this first
 
