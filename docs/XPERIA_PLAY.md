@@ -46,7 +46,13 @@ Driver (Windows 11): Google's drivers will not bind these, so **Zadig** (`Ninux/
 ID ends **615D**. Our `tools/fastboot.py` and `tools/adb.py` then find the phone by Sony's VID 0FCE - no
 Google driver, nothing to install. `python tools/fastboot.py devices` should answer `product R800i`.
 
-## Step by step - NinuxOS Mobile onto the phone (v3.2.74)
+## NinuxOS Mobile has its own version
+
+Since M0.1.01 the phone's system has its own version line - `VERSION_MOBILE` (M0.x.xx), its history in
+docs/MOBILE_CHANGELOG.md - apart from the PC's v3.x.xx. The version is on the phone's lock screen (the right widget),
+in the control centre and at the foot of Settings.
+
+## Step by step - NinuxOS Mobile onto the phone
 
 Nothing below writes to the phone: `fastboot boot` runs from RAM once; a restart brings Android back.
 Commands are typed in a console in `C:\Users\Vatlot\Desktop\Ninux\NinuxOS_v3`.
