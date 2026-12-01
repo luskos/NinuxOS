@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.2.60 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.2.61 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1146,12 +1146,26 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.2.61** **The GPU path, step 5b: the 3D test (30 November 2026).** Mesa 25.2.8 built here from Ubuntu's source with
+only what nouveau needs (gallium nouveau, EGL, GBM, GLES 2; no LLVM): 23 MB; with glibc, libstdc++, zlib, zstd, libdrm and
+the test nxgl (tools/guest/nxgl/nxgl.c, build.sh) a cpio packed with xz, 7.0 MB: assets/guest/guestfs.cpio.xz. The cabinet
+has no room for it: tools/build_disk.py puts it in the stick's free stretch behind the UEFI volume - the guest area, sector
+0xB800 ('NXGUEST1', its length, its SHA-256, then the bytes; its own line in the table of partitions, type 0xDA, and in the
+disk's map; the UEFI line measured by its own volume now). `guest linux`: 512 MB; the guest area read in (disk_io) to
+144 MB and given with the VBIOS as one initrd (Linux unpacks one archive after the other); the last 16 MB of its memory
+not RAM to Linux: nxgl draws a turning cube on the GPU (EGL on GBM, renderD128, a framebuffer object 640 x 480), reads each
+frame back into that place (/dev/mem) and says so with an OUT to port 0xEC: NinuxOS puts it on its screen, top right, the
+right way up. At the end nxgl says GL_RENDERER, the frames, the frames a second. printk.devkmsg=on: the guest's lines all
+come. Seen in QEMU: the disk's map whole with the guest area, the area read in (6 968 900 bytes); the guest with both
+archives in QEMU: vbios.rom and nxgl there, nxgl runs (no GPU there: "no DRM device").
 - [ ] **v3.2.60** **The GPU path, step 5a: the card's firmware in the guest (30 November 2026; the owner: "can we run an
 accelerated test now").** On Pascal nouveau turns the graphics engine on only with NVIDIA's signed firmware (ACR, GR, SEC2,
 NVDEC's scrubber): nvidia/gp107 from Ubuntu's linux-firmware-nvidia-graphics, unpacked (376 KB), inside the guest's
 initramfs (/lib/firmware/nvidia/gp107; build.sh fetches it). The init says at the end what nouveau said (its last 25 lines
 of nouveau / drm) and the DRM devices. Step 5b (next): a 3D test - Mesa's nouveau driver and a small EGL program in the
 guest that draws and hands the picture to NinuxOS; it needs a place on the stick past the cabinet (Mesa is tens of MB).
+**Seen on the Y520**: PCI 00:01.0 10de:1c8c driver nouveau, DRM card0 and renderD128, 839 interrupts given (the card's: 9),
+poweroff clean. (nouveau's own lines did not come: /dev/kmsg lets only ten lines a burst through - mended in v3.2.61.)
 - [ ] **v3.2.59** **The GPU path: the card's last interrupt (30 November 2026).** The Y520 with v3.2.58: the guest ran through
 to its poweroff (R14 0xFEE1DEAD, Linux's reboot magic) - and then NinuxOS stopped: a general protection fault at vmx_out+8,
 error 0x75B = the IDT's entry 0xEB: the card had sent an MSI (so its driver had turned them on) that waited in the LAPIC
@@ -3727,7 +3741,7 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.60):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.61):
       106. *apitest (v3.2.35)*: open Apitest from the desk (or type `apitest` in the shell). Each line says a function, what it
 gave and ok / FAIL; the last line counts them. Photograph the window, or send the serial log's `apitest:` lines (QEMU).
 Every FAIL is a place of docs/API.md that does not do what it says.

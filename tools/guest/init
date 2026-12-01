@@ -11,9 +11,15 @@ done
 ls /lib/firmware >/dev/null 2>&1 && echo "NinuxOS guest: firmware: $(ls /lib/firmware)"
 for c in /sys/class/drm/card*; do [ -e "$c" ] && echo "NinuxOS guest: DRM $c"; done
 grep -i nouveau /proc/interrupts | sed 's/^/NinuxOS guest: interrupts /'
-echo "NinuxOS guest: --- what nouveau said (v3.2.60: with the card's firmware, nvidia/gp107) ---"
-dmesg | grep -iE "nouveau|drm" | grep -ivE "^.{0,20}$" | tail -n 25 | sed 's/^/NinuxOS guest: /'
+echo "NinuxOS guest: --- what nouveau said (with the card's firmware, nvidia/gp107) ---"
+dmesg | grep -i nouveau | tail -n 25 | sed 's/^/NinuxOS guest: /'
 ls /sys/class/drm 2>/dev/null | sed 's/^/NinuxOS guest: drm: /'
+if [ -x /usr/bin/nxgl ]; then                    # v3.2.61: the 3D test (Mesa from the guest area of the disk)
+    echo "NinuxOS guest: --- the 3D test: nxgl ---"
+    /usr/bin/nxgl
+else
+    echo "NinuxOS guest: no nxgl (no guest area): no 3D test"
+fi
 sleep 3
 grep -i nouveau /proc/interrupts | sed 's/^/NinuxOS guest: interrupts 3 s later /'
 echo "NinuxOS guest: done - powering off"

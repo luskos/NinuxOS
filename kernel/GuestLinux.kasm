@@ -16,7 +16,10 @@
 ; ESC stops the guest. Linux's `poweroff` (a HLT with interrupts off) ends it too.
 ; What is not expected stops the guest and says why: the exit's reason, where the guest was, the address.
 
-GL_RAM    equ 0x10000000                ; the guest's memory: 256 MB (v3.2.52: was 128)
+GL_RAM    equ 0x20000000                ; the guest's memory: 512 MB (v3.2.61; 256 in v3.2.52, 128 before)
+GL_FRAME  equ 0x1F000000                ;   its last 16 MB not RAM to Linux: where the 3D test leaves its frames
+GL_GUESTFS equ 0x9000000                ; guest-physical: the files of the guest area (the second initrd), at 144 MB
+GUEST_AT  equ 0xB800                    ; v3.2.61: the guest area on the boot disk (tools/build_disk.py, guest_area)
 GL_BP     equ 0x7000                    ; guest-physical: boot_params ("the zero page")
 GL_GDT    equ 0x8000                    ;                 the GDT of the start
 GL_PML4   equ 0x9000                    ;                 the page tables of the start (1 GB pages, 4 GB)
@@ -51,6 +54,8 @@ gl_body:
         mov qword [rel gl_unknown],0
         mov qword [rel gl_chars],0
         mov qword [rel gl_given],0
+        mov qword [rel gl_frames],0
+        mov qword [rel gl_frames_done],0
         lea rdi,[rel gl_counts]
         xor eax,eax
         mov ecx,64
@@ -86,12 +91,13 @@ gl_body:
         and rax,-0x200000
         mov [rel gl_ram],rax
 gl_have_ram:
-        cli
-        ; --- the guest's memory: emptied, the kernel in, boot_params, the command line, a GDT, page tables
-        mov rdi,[rel gl_ram]
+        mov rdi,[rel gl_ram]            ; the guest's memory emptied
         mov rcx,GL_RAM / 8
         xor eax,eax
         rep stosq
+        call gl_guestfs                 ; v3.2.61: the guest area read in (with interrupts on: the disk may want them)
+        cli
+        ; --- the kernel in, boot_params, the command line, a GDT, page tables
         mov rsi,[rel gl_image]
         movzx eax,byte [rsi + 0x1f1]    ; setup_sects (0 means 4)
         test eax,eax
@@ -127,7 +133,7 @@ gl_sects:
         mov qword [rbx + 0x2d8],0x9f000
         mov dword [rbx + 0x2e0],1
         mov qword [rbx + 0x2e4],0x100000
-        mov qword [rbx + 0x2ec],GL_RAM - 0x100000
+        mov qword [rbx + 0x2ec],GL_FRAME - 0x100000      ; (v3.2.61: up to the frames' place)
         mov dword [rbx + 0x2f4],1
         mov rdi,[rel gl_ram]            ; the command line, with the processor's speed in it
         add rdi,GL_CMD
@@ -868,9 +874,72 @@ gl_initrd_in:
         lea rdi,[rbx + GL_INITRD]
         rep movsb
         lea rdi,[rel gl_t_initrd]
-        jmp near api_print
+        call api_print
+        jmp gl_initrd_fs
 gl_initrd_none:
         lea rdi,[rel gl_t_no_initrd]
+        call api_print
+        mov rbx,[rel gl_ram]            ; (no VBIOS: the guest area alone, from its own place)
+        cmp qword [rel gl_fs_len],0
+        jz gl_initrd_out
+        mov dword [rbx + GL_BP + 0x218],GL_GUESTFS
+        mov eax,[rel gl_fs_len]
+        mov [rbx + GL_BP + 0x21c],eax
+        retq
+gl_initrd_fs:                           ; v3.2.61: the guest area after it - one initrd from 128 MB to its end (Linux
+        cmp qword [rel gl_fs_len],0     ;   unpacks one archive after another, the zeros between them passed over)
+        jz gl_initrd_out
+        mov eax,GL_GUESTFS - GL_INITRD
+        add eax,[rel gl_fs_len]
+        mov [rbx + GL_BP + 0x21c],eax
+gl_initrd_out:
+        retq
+
+gl_guestfs:                             ; v3.2.61: the guest area of the boot disk -> guest-physical GL_GUESTFS
+        mov qword [rel gl_fs_len],0
+        lea rsi,[rel gl_fs_head]        ; its first sector: 'NXGUEST1', the length, the sectors
+        mov edi,GUEST_AT
+        mov edx,1
+        xor ecx,ecx
+        call disk_io
+        test eax,eax
+        jz gl_fs_none
+        lea rsi,[rel gl_fs_head]
+        cmp dword [rsi],0x5547584E      ; "NXGU"
+        jnz gl_fs_none
+        cmp dword [rsi + 4],0x31545345  ; "EST1"
+        jnz gl_fs_none
+        mov rax,[rsi + 8]               ; its length: at most up to the frames' place
+        test rax,rax
+        jz gl_fs_none
+        mov rdx,GL_FRAME - GL_GUESTFS
+        cmp rax,rdx
+        ja gl_fs_none
+        mov [rel gl_fs_len],rax
+        lea rdi,[rel gl_t_fs]
+        call api_print
+        mov rdi,[rel gl_fs_len]
+        call print_number
+        lea rdi,[rel gl_t_fs2]
+        call api_print
+        mov edi,GUEST_AT + 1            ; its sectors, into the guest's memory
+        mov rsi,[rel gl_ram]
+        add rsi,GL_GUESTFS
+        mov rdx,[rel gl_fs_len]
+        add rdx,511
+        shr rdx,9
+        xor ecx,ecx
+        call disk_io
+        test eax,eax
+        jnz gl_fs_done
+        mov qword [rel gl_fs_len],0
+        lea rdi,[rel gl_t_fs_bad]
+        jmp near api_print
+gl_fs_done:
+        lea rdi,[rel gl_t_fs3]
+        jmp near api_print
+gl_fs_none:
+        lea rdi,[rel gl_t_fs_none]
         jmp near api_print
 
 gl_cpuid:                               ; eax = the leaf, ecx = the sub-leaf -> what the guest is told
@@ -1152,6 +1221,11 @@ gl_mw_unknown:
         retq
 
 gl_port_out:                            ; edx = the port, eax = the value (al), ecx = size - 1
+        cmp edx,0xEC                    ; v3.2.61: the 3D test - a frame is there (a 32-bit OUT: where it lies)
+        jnz gl_po_not_frame
+        cmp ecx,3
+        jz near gl_frame
+gl_po_not_frame:
         call gg_port_out                ; v3.2.52: the guest's PCI, the card's ports
         jc gl_po_done
         cmp edx,0x3F8
@@ -1484,16 +1558,31 @@ gl_name:
         db 'guestlinux', 0
 gl_initrd_name:
         db 'gpu_initrd', 0
+gl_t_fs:
+        db '  the guest area of the disk (sector 0xB800): ', 0
+gl_t_fs2:
+        db ' bytes (Mesa, the 3D test) ...', 0
+gl_t_fs3:
+        db ' read in', 10, 0
+gl_t_fs_bad:
+        db ' - the disk did not give them', 10, 0
+gl_t_fs_none:
+        db '  no guest area on this disk: the guest runs without Mesa and the 3D test', 10, 0
+        align 8, db 0
+gl_fs_len:
+        dq 0
+gl_fs_head:
+        times 512 db 0
 gl_t_initrd:
         db '  the VBIOS given to the guest (gpu_initrd: /lib/firmware/vbios.rom)', 10, 0
 gl_t_no_initrd:
         db '  no gpu_initrd: the guest gets no VBIOS (`guest vbios` makes it)', 10, 0
 gl_cmd_a:
-        db 'console=ttyS0 earlyprintk=serial,ttyS0 noapic acpi=off nokaslr panic=-1 8250.nr_uarts=1 nouveau.config=NvBios=vbios.rom nouveau.runpm=0 tsc=reliable tsc_early_khz=', 0
+        db 'console=ttyS0 earlyprintk=serial,ttyS0 noapic acpi=off nokaslr panic=-1 printk.devkmsg=on 8250.nr_uarts=1 nouveau.config=NvBios=vbios.rom nouveau.runpm=0 tsc=reliable tsc_early_khz=', 0
 gl_cmd_b:
         db 0
 gl_t_begin:
-        db 'guest linux: Linux as the guest of NinuxOS (256 MB, a serial port, an x2APIC timer, the GPU; ESC stops it)', 10, 0
+        db 'guest linux: Linux as the guest of NinuxOS (512 MB, a serial port, an x2APIC timer, the GPU; ESC stops it)', 10, 0
 gl_t_loaded:
         db '  the kernel put in at 16 MB, boot_params and the command line written; the TSC: ', 0
 gl_t_khz:
@@ -1519,7 +1608,7 @@ gl_t_no_object:
 gl_t_bad_image:
         db '  guestlinux is not a 64-bit Linux kernel (bzImage)', 10, 0
 gl_t_no_ram:
-        db '  256 MB for the guest could not be found', 10, 0
+        db '  512 MB for the guest could not be found', 10, 0
 gl_digits:
         times 21 db 0
 gl_uart:
@@ -1759,7 +1848,7 @@ gl_sl_none:
         retq
 
 gl_words:                               ; a line with one of these is shown (and every line is in guest_log)
-        db 'NinuxOS', 0, 'nouveau', 0, 'rror', 0, 'panic', 0, 'BUG', 0, 'ail', 0, 'Oops', 0
+        db 'NinuxOS', 0, 'nxgl', 0, 'nouveau', 0, 'rror', 0, 'panic', 0, 'BUG', 0, 'ail', 0, 'Oops', 0
         db '[drm]', 0, 'Call Trace', 0, 'RIP:', 0, 'Linux version', 0, 'PCI', 0, 'firmware', 0, 0
 gl_log_name:
         db 'guest_log', 0
@@ -1861,6 +1950,10 @@ gl_rep_next:
         call api_print
         mov rdi,[rel gl_last_msr]
         call print_hex
+        lea rdi,[rel gl_r_frames]       ; v3.2.61: the 3D test's frames put on the screen
+        call api_print
+        mov rdi,[rel gl_frames]
+        call print_number
         lea rdi,[rel gl_r_timer]        ; the timer: its LVT, its deadline
         call api_print
         mov rdi,[rel gl_lvt]
@@ -1927,6 +2020,8 @@ gl_r_by:
         db ', by reason (1 interrupt, 7 window, 10 CPUID, 12 HLT, 30 I/O, 31/32 MSR, 48 EPT):', 0
 gl_r_given:
         db 10, '  interrupts given to the guest: ', 0
+gl_r_frames:
+        db ', frames of the 3D test shown: ', 0
 gl_r_timer:
         db 10, '  its timer: LVT ', 0
 gl_r_deadline:
@@ -2172,5 +2267,98 @@ gl_r_task:
         db 10, '    ', 0
 gl_r_stack:
         db ' ', 0
+
+; ---- v3.2.61: the 3D test's frames on NinuxOS's screen ------------------------------------------------------------
+; nxgl (tools/guest/nxgl) draws on the GPU, reads the frame back into the guest's memory at GL_FRAME: a page of its
+; own first ('NXFR', width, height, the frame's number, ms, frames a second x 10, done; the renderer's name), the dots
+; from the next page - RGBA, the bottom line first, as OpenGL reads them. Here they are put on the screen, the right
+; way up, at its top right corner.
+gl_frame:                               ; eax = guest-physical: the frame's page
+        mov r8d,eax
+        cmp r8,GL_FRAME
+        jb gl_fr_out
+        mov rax,GL_RAM - 0x2000
+        cmp r8,rax
+        jae gl_fr_out
+        mov rsi,[rel gl_ram]
+        add rsi,r8
+        cmp dword [rsi],0x5246584E      ; 'NXFR'
+        jnz gl_fr_out
+        mov r9d,[rsi + 4]               ; width
+        mov r10d,[rsi + 8]              ; height
+        test r9d,r9d
+        jz gl_fr_out
+        test r10d,r10d
+        jz gl_fr_out
+        cmp r9d,1024
+        ja gl_fr_out
+        cmp r10d,768
+        ja gl_fr_out
+        mov eax,r9d                     ; its dots inside the guest's memory?
+        imul eax,r10d
+        shl rax,2
+        add rax,r8
+        add rax,0x1000
+        cmp rax,GL_RAM
+        ja gl_fr_out
+        cmp dword [rsi + 24],0          ; the last one: said, nothing to draw
+        jnz gl_fr_done
+        inc qword [rel gl_frames]
+        add rsi,0x1000                  ; the dots
+        mov r11,[rel screen_memory]
+        test r11,r11
+        jz gl_fr_out
+        mov rax,[rel screen_width]      ; x0: from the right edge, 16 dots in
+        sub rax,r9
+        sub rax,16
+        jns gl_fr_x
+        xor eax,eax
+gl_fr_x:
+        shl rax,2
+        add r11,rax
+        mov rax,[rel screen_line_bytes]
+        imul rax,rax,48                 ; y0: 48 lines down
+        add r11,rax
+        xor ecx,ecx                     ; the line on the screen
+gl_fr_line:
+        cmp rcx,r10
+        jae gl_fr_drawn
+        mov rax,rcx
+        add rax,48
+        cmp rax,[rel screen_height]
+        jae gl_fr_drawn
+        mov rax,r10                     ; the guest's line: from the bottom (OpenGL's order)
+        sub rax,rcx
+        dec rax
+        imul rax,r9
+        lea rdx,[rsi + rax * 4]
+        mov rax,[rel screen_line_bytes]
+        imul rax,rcx
+        lea rdi,[r11 + rax]
+        push rcx
+        mov ecx,r9d
+gl_fr_dot:
+        mov eax,[rdx]                   ; R G B A -> 00 RR GG BB
+        bswap eax
+        shr eax,8
+        mov [rdi],eax
+        add rdx,4
+        add rdi,4
+        dec ecx
+        jnz gl_fr_dot
+        pop rcx
+        inc rcx
+        jmp gl_fr_line
+gl_fr_drawn:
+gl_fr_out:
+        retq
+gl_fr_done:
+        mov qword [rel gl_frames_done],1
+        retq
+        align 8, db 0
+gl_frames:
+        dq 0
+gl_frames_done:
+        dq 0
 
 %include "GuestGpu.kasm"                ; v3.2.52: the GPU handed to the guest

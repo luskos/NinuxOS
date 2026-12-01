@@ -889,6 +889,31 @@ def uefi_volume(nasm, img, tables, changed):
     changed.append('the UEFI start (boot/Uefi.kasm, %d bytes) in a FAT volume at sector 0x%X' % (len(efi), EFI_AT))
 
 
+GUEST_AT = 0xB800                       # v3.2.61: the guest's area - its files (assets/guest/guestfs.cpio.xz), in the
+GUEST_END = 65536                       # free stretch behind the UEFI volume, up to the backup pool
+
+
+def guest_area(img, changed):
+    """v3.2.61 (the GPU path, step 5b): the files of the guest Linux - Mesa, its libraries, the 3D test - a cpio packed
+    with xz, too big for the cabinet: a sector 'NXGUEST1' + its length at GUEST_AT, the bytes from the next sector;
+    its line in the table of partitions (type 0xDA, data). `guest linux` reads it in as the guest's second initrd."""
+    path = os.path.join(ROOT, 'assets', 'guest', 'guestfs.cpio.xz')
+    if not os.path.exists(path):
+        return
+    data = open(path, 'rb').read()
+    sectors = 1 + (len(data) + SECTOR - 1) // SECTOR
+    if GUEST_AT + sectors > GUEST_END:
+        sys.exit('build: the guest area (%d sectors) would reach the backup pool at %d' % (sectors, GUEST_END))
+    end = (GUEST_AT + sectors) * SECTOR
+    if len(img) < end:
+        img += bytes(end - len(img))
+    head = b'NXGUEST1' + struct.pack('<QQ', len(data), sectors) + hashlib.sha256(data).digest()
+    img[GUEST_AT * SECTOR:(GUEST_AT + 1) * SECTOR] = head + bytes(SECTOR - len(head))
+    img[(GUEST_AT + 1) * SECTOR:(GUEST_AT + 1) * SECTOR + len(data)] = data
+    img[0x1DE:0x1EE] = bytes([0, 0xFE, 0xFF, 0xFF, 0xDA, 0xFE, 0xFF, 0xFF]) + struct.pack('<II', GUEST_AT, sectors)
+    changed.append('the guest area: %d bytes (assets/guest/guestfs.cpio.xz) at sector 0x%X' % (len(data), GUEST_AT))
+
+
 def new_suits(img, tables, changed):
     """a suit the base image has no object for: one is made like k_tools' (its META, its form),
     with its own name and slot; suit_sources puts the code in. Returns lines for the Sentinel."""
@@ -1079,7 +1104,15 @@ def disk_map(img, texts, version, uefi):
     text += line('table', TABLE_AT // SECTOR, 8, 'the table of the cabinet, kept twice')
     text += line('cabinet', TABLE_AT // SECTOR + 8, EFI_AT - TABLE_AT // SECTOR - 8, 'the objects of the cabinet: each by the lists of the Sentinel')
     if uefi:
-        text += line('uefi', EFI_AT, end - EFI_AT, 'the start for UEFI machines (a FAT volume)', img[EFI_AT * SECTOR:])
+        efi_end = EFI_AT + struct.unpack_from('<H', img, EFI_AT * SECTOR + 19)[0]      # (its own count of sectors)
+        text += line('uefi', EFI_AT, efi_end - EFI_AT, 'the start for UEFI machines (a FAT volume)', img[EFI_AT * SECTOR:efi_end * SECTOR])
+        if img[GUEST_AT * SECTOR:GUEST_AT * SECTOR + 8] == b'NXGUEST1':
+            gs = struct.unpack_from('<Q', img, GUEST_AT * SECTOR + 16)[0]
+            text += line('free', efi_end, GUEST_AT - efi_end, 'nothing yet')
+            text += line('guest', GUEST_AT, gs, 'the guest Linux: its files (Mesa, the 3D test); its own sum in its first sector')
+            end = GUEST_AT + gs
+        else:
+            end = efi_end
     text += line('free', end, 65536 - end, 'nothing yet')
     text += line('pool', 65536, 32768, 'the silent backup of what is saved')
     text += line('base', 98304, 32768, 'the place of the database: its list kept twice, a sum for each table')
@@ -1377,6 +1410,7 @@ def main():
         tmp = bytearray(img)
         if uefi:
             uefi_volume(nasm, tmp, all_tables(tmp), [])
+            guest_area(tmp, [])
         mapped = disk_map(tmp, texts, open(os.path.join(ROOT, 'VERSION')).read().strip(), uefi)
         said, line = add_object(img, tables, make_object(mapped, ['type:text', 'name:diskmap', 'label:diskmap', 'kind:text',
                                 'data:the map of the disk: who has which stretch, and its sum', 'desktop:no', 'made:build_disk.py'], level=0),
@@ -1397,6 +1431,7 @@ def main():
     if not a.plain_kernel and not a.old_boot:
         note = []
         uefi_volume(nasm, img, all_tables(img), note)
+        guest_area(img, note)
         for n in note:
             print('build:   ' + n)
     if mapped is not None and mapped != disk_map(img, texts, open(os.path.join(ROOT, 'VERSION')).read().strip(), uefi):
