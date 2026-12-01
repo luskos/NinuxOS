@@ -7,6 +7,30 @@ Settings - so the owner always knows which build is on the phone. How to get it 
 
 Newest first.
 
+- **M0.5.00** (1 December 2026) - the owner's second list
+  - **Battery**: the icon's bar filled to whole pixels (no empty row); the battery found where the kernel keeps it
+    (the first power supply of type Battery - its name differs by phone), "--" if none (never a made-up 82%); the
+    senses page says where it reads it.
+  - **Airplane and the radios**: a radio switched on turns airplane mode off.
+  - **Sliders follow the finger** (brightness, volume) - press and drag.
+  - **Vibrate on tap**: 35 ms (15 ms was too short to feel).
+  - **Holding a finger: a menu** (a note: Delete; a message: Archive / Delete; an alarm: Delete).
+  - **Notes: Write and Edit** in the header open the sideways keyboard at once - no tilt needed. Settings - Display:
+    "Sideways keyboard by tilt" (on / off) and "Keyboard turned" (left / right): the keyboard comes level whichever
+    way the phone is held.
+  - **Messages, real on the phone**: the messages kept (two from the system to start); swipe one left: to the archive
+    (and back); the box icon at the top right: the archive; tap: read it; hold: Archive / Delete. Sending and
+    receiving come with the modem object.
+  - **Phone: a real dial pad** (the number typed, delete); the call says plainly it needs the modem object.
+  - **Alarms, a real app**: as many as eight, + Add, each with a name (written sideways), a time, a tune (Bells,
+    Lullaby, Beeps, vibration only); the switch on each row; hold: Delete; at its time: the phone wakes, the alarm's
+    page, its tune and the vibrator.
+  - **PyNamp plays**: Brahms' Lullaby (1868), Beethoven's Ode to Joy (1824), Mozart's Variations K. 265 (1781) -
+    made by the phone itself (a soft bell, note by note), sent to the MSM7x30's PCM out; play / pause, next, previous,
+    the time and its bar; the control centre shows what really plays (nothing at a fresh start). If the speaker does
+    not open, the Music page and the senses page say why.
+  - A toast for short answers (as the mockup's own), the swipe up from the bottom works on every page, and long
+    pages no longer take that swipe for a scroll.
 - **M0.4.00** (1 December 2026) - the owner's list, gone through
   - **Settings' switches sat wrong**: the mockup animates a switch's knob, and its ON picture was taken mid-way (the knob
     still at the left). Now nothing moves when the pictures are taken - every switch is where it is.

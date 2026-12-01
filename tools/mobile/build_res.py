@@ -26,6 +26,7 @@
 #   font  px, first glyph offset, 0, 0; then 128 glyphs x (adv, bx, by, bw, bh, off) - alpha bytes at off (from the
 #         font's own start)
 
+import math
 import os
 import struct
 import sys
@@ -44,12 +45,15 @@ CSSH = 694                            # 854 / S
 # ---- what the slots show (the same numbers in phone.py) ----------------------------------------------------------
 V_TIME, V_DATE, V_WEEKDAY, V_DAYNUM, V_BATT, V_CALC, V_MONTHYEAR, V_CELL, V_MEM, V_UPTIME, V_MONTH, V_BRIGHT = range(1, 13)
 V_ONOFF, V_AUTODARK, V_KERNEL, V_ALARM, V_SW = range(13, 18)
+V_DIAL, V_TRACK, V_ARTIST, V_SONGT, V_KSIDE, V_SOUND = range(18, 24)
+F_SONG = 25
 F_BATT, F_BRIGHT, F_VOLUME, F_MEM, F_TODAY = 20, 21, 22, 23, 24
 A_GOTO, A_BACK, A_TOGGLE, A_SLIDER, A_CALC, A_LOCK, A_RECAL = range(1, 8)
 A_DARK, A_VIBRATE, A_EXIT, A_SWGO, A_SWRESET, A_ALARMSET = range(8, 14)
+A_DIAL, A_DIALDEL, A_CALL, A_PLAY, A_NEXT, A_PREV, A_TRACK, A_KSIDE, A_WRITE, A_EDIT, A_MSGBOX, A_ALADD = range(14, 26)
 # variables (the switches): the same in the control centre and in Settings
 VAR = {'airplane': 0, 'wifi': 1, 'bluetooth': 2, 'cellular': 3, 'focus': 4, 'rotation': 5, 'flashlight': 6,
-       'alarm1': 7, 'alarm2': 8, 'touches': 10, 'tapvib': 11}
+       'alarm1': 7, 'alarm2': 8, 'touches': 10, 'tapvib': 11, 'playing': 12, 'tilt': 13}
 
 APPS = ['Phone', 'Messages', 'Safari', 'Music', 'Camera', 'Photos', 'Mail', 'Settings', 'Weather', 'Clock', 'Maps',
         'Notes', 'Calculator', 'Calendar', 'Health', 'Wallet']
@@ -66,7 +70,9 @@ CHARS = {V_TIME: '0123456789:', V_DATE: 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklm
          V_BATT: '0123456789%', V_CALC: '0123456789-.,Error', V_MONTHYEAR: 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz 0123456789',
          V_CELL: '0123456789', V_MEM: '0123456789 MB', V_UPTIME: '0123456789 hmdins', V_MONTH: 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz',
          V_BRIGHT: '0123456789%', V_ONOFF: 'OnOf', V_AUTODARK: '0123456789 smiNevr', V_KERNEL: '0123456789.-perfLinux',
-         V_ALARM: '0123456789:', V_SW: '0123456789:.'}
+         V_ALARM: '0123456789:', V_SW: '0123456789:.', V_DIAL: '0123456789*#+ ', V_SONGT: '0123456789:/ ',
+         V_KSIDE: 'LeftRigh', V_SOUND: ''.join(chr(c) for c in range(32, 127)),
+         V_TRACK: ''.join(chr(c) for c in range(32, 127)), V_ARTIST: ''.join(chr(c) for c in range(32, 127))}
 
 # ---- the names made NinuxOS's (nothing of Apple's on the phone) ----------------------------------------------------
 RENAME = [
@@ -203,6 +209,7 @@ class Pack:
         self.font(17, 600, every)          # font 1: titles (a note's, a row's)
         self.font(15, 400, every)          # font 2: small text (a row's second line)
         self.font(54, 200, '0123456789:+- hm')   # font 3: big numbers (setting an alarm)
+        self.font(34, 300, '0123456789:')        # font 4: an alarm's time in the list
 
     def image(self, img):
         self.images.append((img.width, img.height, qoi(img)))
@@ -232,8 +239,11 @@ class Pack:
                 f = self.font(s['px'], s['weight'], s['chars'] + (s['chars'].upper() if s['upper'] else ''))
                 self.slots.append([1, page, round(s['x']), round(s['y']) + shift, round(s['w']), round(s['h']), s['value'],
                                    f, s['align'], s['colour'], s['alpha'], s['upper'] | (s['cell'] << 8)])
-            elif k == 2:
+            elif k == 2:                      # (outward to whole pixels: no row of the bar left empty)
                 x, y, w, h = s['r']
+                X, Y = math.floor(x + 0.25), math.floor(y + 0.25)
+                w, h = math.ceil(x + w - 0.25) - X, math.ceil(y + h - 0.25) - Y
+                x, y = X, Y
                 self.slots.append([2, page, round(x), round(y) + shift, round(w), round(h), s['value'], s['colour'],
                                    round(s['radius']), s['alpha'], s['mode'], s['cell']])
             elif k == 3:
@@ -244,6 +254,9 @@ class Pack:
             elif k == 5:                      # CAST: the island - the phone runs its ticker there
                 x, y, w, h = s['r']
                 self.slots.append([5, page, round(x), round(y), round(w), round(h), 0, 0, 0, 0, 0, 0])
+            elif k == 7:                      # ANCHOR: where the program draws a list of its own (a1 its tag)
+                x, y, w, h = s['r']
+                self.slots.append([7, page, round(x), round(y), round(w), round(h), s['tag'], 0, 0, 0, 0, 0])
             elif k == 6:                      # IMAGE: a picture the program stamps where it wants (a1 the image, a2 its tag)
                 self.slots.append([6, page, s['x'], s['y'], s['w'], s['h'], s['image'], s['tag'], 0, 0, 0, 0])
 
@@ -458,6 +471,15 @@ def cc_page(pg, pack):
             hits.append("nx.hit(%s, %d, %d)" % (el, A_GOTO, goto[t]))
         elif t == 'Close':
             hits.append("nx.hit(%s, %d, 0)" % (el, A_BACK))
+    pg.evaluate("nx.qa('.cc-media-btn')[1].textContent = '▶'")
+    slots.append(patch(pg, pack, "nx.qa('.cc-media-btn')[1]", "nx.qa('.cc-media-btn')[1].textContent = '⏸'",
+                       "nx.qa('.cc-media-btn')[1].textContent = '▶'", VAR['playing']))
+    slots += pg.evaluate("() => [nx.text(nx.q('.cc-media-title'), %d, %r), nx.text(nx.q('.cc-media-artist'), %d, %r)]"
+                         % (V_TRACK, CHARS[V_TRACK], V_ARTIST, CHARS[V_ARTIST]))
+    hits.append("nx.hit(nx.qa('.cc-media-btn')[0], %d, 0)" % A_PREV)
+    hits.append("nx.hit(nx.qa('.cc-media-btn')[1], %d, 0)" % A_PLAY)
+    hits.append("nx.hit(nx.qa('.cc-media-btn')[2], %d, 0)" % A_NEXT)
+    hits.append("nx.hit(nx.q('.cc-media'), %d, %d)" % (A_GOTO, P_APP['Music']))
     hits.append("nx.hit(nx.qa('.cc-slider-bar')[0], %d, %d)" % (A_SLIDER, F_BRIGHT))
     hits.append("nx.hit(nx.qa('.cc-slider-bar')[1], %d, %d)" % (A_SLIDER, F_VOLUME))
     hits.append("nx.hit(nx.q('#screen'), %d, 0)" % A_BACK)         # anywhere else: closed
@@ -491,6 +513,7 @@ def app_page(pg, pack, name, index, parent, prepare=None, live=None, body_html=N
                         'NET' if name == 'Safari' else name)
     desc = {'Phone': 'Calls wait for the modem object.', 'Mail': 'Mail waits for the network object.'}.get(name, '')
     pg.evaluate("([n, e, c, d]) => { isAppOpen = false; openApp(n, e, c, d); }", [name, emoji, 'app-' + name.lower(), desc])
+    pg.evaluate("nx.q('.app-view-header').lastElementChild.innerHTML = ''")
     if body_html:
         pg.evaluate('(h) => { appViewBody.innerHTML = h; }', body_html)
     pg.evaluate('nx.rename(%r)' % [list(x) for x in RENAME])
@@ -586,11 +609,16 @@ DISPLAY_HTML = (back() + '<div class="set-section-title">Brightness</div><div cl
                 '<div class="slider-track" id="sl-b"><div class="slider-fill" style="width:60%"></div></div></div></div>'
                 '<div class="set-group">' + row('🌙', '#5856d6', 'Dark by itself after', val('v-dark', '90 s'), 'r-dark')
                 + row('🎯', '#ff9500', 'Calibrate the touch', rid='r-cal')
-                + row('👆', '#0a84ff', 'Show touches', tog('t-touch'), 'r-touch') + '</div>')
+                + row('👆', '#0a84ff', 'Show touches', tog('t-touch'), 'r-touch') + '</div>'
+                '<div class="set-section-title">Typing</div><div class="set-group">'
+                + row('🔄', '#30d158', 'Sideways keyboard by tilt', tog('t-tilt'), 'r-tilt')
+                + row('⌨️', '#636366', 'Keyboard turned', val('v-side', 'Left'), 'r-side') + '</div>')
 
 
 def display_live(pg, pack, full):
-    out = toggles(pg, pack, full, [('#t-touch', VAR['touches'])])
+    out = toggles(pg, pack, full, [('#t-touch', VAR['touches']), ('#t-tilt', VAR['tilt'])])
+    out += pg.evaluate("() => [nx.text(nx.q('#v-side'), %d, %r), nx.hit(nx.q('#r-side'), %d, 0)]"
+                       % (V_KSIDE, CHARS[V_KSIDE], A_KSIDE))
     return out + pg.evaluate("""() => [nx.fill(nx.q('#sl-b .slider-fill'), %d), nx.hit(nx.q('#sl-b'), %d, %d),
       nx.text(nx.q('#v-dark'), %d, %r), nx.hit(nx.q('#r-dark'), %d, 0), nx.hit(nx.q('#r-cal'), %d, 0),
       nx.hit(nx.qa('.app-view-back')[1], %d, %d)]"""
@@ -692,11 +720,106 @@ def grab(pg, pack, el_js, tag):
     return {'kind': 6, 'x': x0, 'y': y0, 'w': x1 - x0, 'h': y1 - y0, 'image': pack.image(img), 'tag': tag}
 
 
+def corner(pg, text):
+    # the header's right corner: a word the page's own action answers to
+    pg.evaluate("(t) => { const c = nx.q('.app-view-header').lastElementChild; c.innerHTML = t; "
+                "c.style.cssText = 'width:60px;color:#0a84ff;font-size:17px;text-align:right;'; }", text)
+    return pg.evaluate("nx.rect(nx.q('.app-view-header').lastElementChild)")
+
+
+def corner_hit(pg, text, action):
+    x, y, w, h = corner(pg, text)
+    return {'kind': 3, 'r': [x - 20, y - 12, w + 26, h + 24], 'action': action, 'arg': 0}
+
+
 def notes_live(pg, pack, full):
     # Notes is real: the list is the program's (the notes you write); from the mockup only its look - the row's icon
     icon = grab(pg, pack, "nx.q('.card-row-icon')", 1)
     pg.evaluate("appViewBody.innerHTML = ''")
-    return [icon]
+    return [icon, corner_hit(pg, 'Write', A_WRITE)]
+
+
+def note_live(pg, pack, full):
+    return [corner_hit(pg, 'Edit', A_EDIT)]
+
+
+def messages_live(pg, pack, full):
+    # Messages: the program's own list (what came, kept; swiped left: the archive); the corner: the archive
+    pg.evaluate("appViewBody.innerHTML = ''")
+    return [corner_hit(pg, '🗂', A_MSGBOX)]
+
+
+KEYS = [('1', ''), ('2', 'ABC'), ('3', 'DEF'), ('4', 'GHI'), ('5', 'JKL'), ('6', 'MNO'), ('7', 'PQRS'), ('8', 'TUV'),
+        ('9', 'WXYZ'), ('*', ''), ('0', '+'), ('#', '')]
+PHONE_HTML = ('<div id="dial" style="text-align:center;font-size:34px;font-weight:300;height:46px;margin:6px 0 10px;">'
+              '0123456789</div><div style="display:grid;grid-template-columns:repeat(3,76px);gap:14px 26px;'
+              'justify-content:center;">' + ''.join(
+                  '<div class="dk" style="width:76px;height:76px;border-radius:50%%;background:#333;display:flex;'
+                  'flex-direction:column;align-items:center;justify-content:center;"><div style="font-size:32px;'
+                  'font-weight:400;line-height:1;">%s</div><div style="font-size:10px;letter-spacing:2px;opacity:.8;'
+                  'height:12px;">%s</div></div>' % k for k in KEYS) +
+              '<div></div><div id="call" style="width:76px;height:76px;border-radius:50%;background:#30d158;display:flex;'
+              'align-items:center;justify-content:center;font-size:30px;">📞</div><div id="del" style="width:76px;'
+              'height:76px;display:flex;align-items:center;justify-content:center;font-size:17px;color:#8e8e93;">'
+              'delete</div></div><div style="text-align:center;font-size:12px;color:rgba(255,255,255,.4);'
+              'margin-top:14px;">Calls, recents and contacts come with the modem object.</div>')
+
+
+def phone_live(pg, pack, full):
+    out = pg.evaluate("() => [nx.text(nx.q('#dial'), %d, %r)]" % (V_DIAL, CHARS[V_DIAL]))
+    for i, (k, _) in enumerate(KEYS):
+        out += pg.evaluate("() => [nx.hit(nx.qa('.dk')[%d], %d, %d)]" % (i, A_DIAL, ord(k)))
+    return out + pg.evaluate("() => [nx.hit(nx.q('#call'), %d, 0), nx.hit(nx.q('#del'), %d, 0)]" % (A_CALL, A_DIALDEL))
+
+
+TRACKS = [('Lullaby (Wiegenlied), Op. 49 No. 4', 'Johannes Brahms, 1868'),
+          ('Ode to Joy (Symphony No. 9)', 'Ludwig van Beethoven, 1824'),
+          ('Twelve Variations, K. 265', 'Wolfgang Amadeus Mozart, 1781')]
+MUSIC_HTML = ('<div style="background:#1c1c1e;border-radius:18px;padding:18px;display:flex;flex-direction:column;'
+              'align-items:center;gap:8px;"><div style="width:150px;height:150px;border-radius:20px;background:'
+              'linear-gradient(135deg,#ff375f,#e0304f);display:flex;align-items:center;justify-content:center;'
+              'font-size:64px;">🎵</div><div id="mt" style="font-size:17px;font-weight:600;text-align:center;width:100%;">'
+              'Lullaby</div><div id="ma" style="font-size:13px;color:rgba(255,255,255,.55);text-align:center;width:100%;">'
+              'Brahms</div><div style="width:100%;height:4px;border-radius:2px;background:rgba(255,255,255,.15);'
+              'margin-top:6px;" id="mbar"><div id="mfill" style="height:100%;width:40%;background:#fff;'
+              'border-radius:2px;"></div></div><div id="mtime" style="font-size:12px;color:rgba(255,255,255,.5);'
+              'width:100%;text-align:center;">0:12 / 0:45</div><div style="display:flex;gap:34px;align-items:center;'
+              'margin-top:4px;"><div id="mprev" style="font-size:26px;">⏮</div><div id="mplay" style="width:58px;'
+              'height:58px;border-radius:50%;background:#fff;color:#000;display:flex;align-items:center;'
+              'justify-content:center;font-size:24px;">▶</div><div id="mnext" style="font-size:26px;">⏭</div></div>'
+              '</div><div class="set-section-title">Classics - played by the phone itself</div><div class="set-group">'
+              + ''.join('<div class="set-row mtr"><div class="set-icon" style="background:#ff375f;">🎼</div>'
+                        '<div class="set-label" style="font-size:14px;">%s<div style="font-size:12px;'
+                        'color:rgba(255,255,255,.45);">%s</div></div></div>' % t for t in TRACKS) +
+              '</div><div id="msound" style="padding:10px 4px;font-size:12px;color:rgba(255,255,255,.45);">'
+              'The speaker: not opened yet</div>')
+
+
+def music_live(pg, pack, full):
+    pl = "nx.q('#mplay')"
+    out = [patch(pg, pack, pl, "%s.textContent = '⏸'" % pl, "%s.textContent = '▶'" % pl, VAR['playing'], full)]
+    out += pg.evaluate("""() => [nx.text(nx.q('#mt'), %d, %r), nx.text(nx.q('#ma'), %d, %r), nx.fill(nx.q('#mfill'), %d),
+      nx.text(nx.q('#mtime'), %d, %r), nx.text(nx.q('#msound'), %d, %r), nx.hit(nx.q('#mprev'), %d, 0),
+      nx.hit(nx.q('#mplay'), %d, 0), nx.hit(nx.q('#mnext'), %d, 0),
+      nx.hit(nx.qa('.mtr')[0], %d, 0), nx.hit(nx.qa('.mtr')[1], %d, 1), nx.hit(nx.qa('.mtr')[2], %d, 2)]"""
+                       % (V_TRACK, CHARS[V_TRACK], V_ARTIST, CHARS[V_ARTIST], F_SONG, V_SONGT, CHARS[V_SONGT], V_SOUND,
+                          CHARS[V_SOUND], A_PREV, A_PLAY, A_NEXT, A_TRACK, A_TRACK, A_TRACK))
+    return out
+
+
+CLOCK_HTML = ('<div style="text-align:center;padding:14px 0 8px;"><div id="ct" style="font-size:44px;font-weight:200;">'
+              '12:58</div><div id="cd" class="app-sub" style="margin-top:4px;">Wednesday, September 28</div></div>'
+              '<div class="set-group">' '<div class="set-row" id="r-sw"><div class="set-icon" style="background:#ff9500;">'
+              '⏱️</div><div class="set-label">Stopwatch</div><div class="set-arrow">›</div></div></div>'
+              '<div style="display:flex;justify-content:space-between;align-items:center;">'
+              '<div class="set-section-title">Alarms</div><div id="aladd" style="color:#0a84ff;font-size:17px;'
+              'padding:16px 4px 6px;">+ Add</div></div><div id="alist" style="height:420px;"></div>')
+
+
+def clock_live(pg, pack, full):
+    return pg.evaluate("""() => [nx.text(nx.q('#ct'), %d, %r), nx.text(nx.q('#cd'), %d, %r), nx.hit(nx.q('#r-sw'), %d, %d),
+      nx.hit(nx.q('#aladd'), %d, 0)]""" % (V_TIME, CHARS[V_TIME], V_DATE, CHARS[V_DATE], A_GOTO, P_STOPWATCH, A_ALADD)) + \
+        [{'kind': 7, 'r': pg.evaluate("nx.rect(nx.q('#alist'))"), 'tag': 1}]
 
 
 CAL_PREP = """() => {
@@ -750,7 +873,14 @@ def main():
                 live, prep = cal_live, CAL_PREP
             elif a == 'Notes':
                 live = notes_live
-            body = {'Settings': SETTINGS_HTML, 'Camera': CAMERA_HTML}.get(a)
+            elif a == 'Messages':
+                live = messages_live
+            elif a == 'Phone':
+                live = phone_live
+            elif a == 'Music':
+                live = music_live
+            body = {'Settings': SETTINGS_HTML, 'Camera': CAMERA_HTML, 'Phone': PHONE_HTML, 'Music': MUSIC_HTML,
+                    'Clock': CLOCK_HTML}.get(a)
             app_page(pg, pack, a, P_APP[a], P_HOME, prep, live, body)
         # the pages of Settings (each with "< Settings" back to Settings)
         sub = [(P_WIFI, 'Wi-Fi', radio_html('📶', 'Wi-Fi', 't-wifi', 'Finding networks needs the Wi-Fi object (the chip and'
@@ -765,7 +895,7 @@ def main():
         for idx, title, html, live in sub:
             app_page(pg, pack, 'Settings', idx, P_APP['Settings'], "appViewTitle.textContent = %r" % title, live, html)
         # a note, read upright (written sideways: the program's own keyboard)
-        app_page(pg, pack, 'Notes', P_NOTE, P_APP['Notes'], "appViewTitle.textContent = 'Note'", None, '<div></div>')
+        app_page(pg, pack, 'Notes', P_NOTE, P_APP['Notes'], "appViewTitle.textContent = 'Note'", note_live, '<div></div>')
         app_page(pg, pack, 'Clock', P_STOPWATCH, P_APP['Clock'], "appViewTitle.textContent = 'Stopwatch'", stopwatch_live,
                  STOPWATCH_HTML)
         b.close()

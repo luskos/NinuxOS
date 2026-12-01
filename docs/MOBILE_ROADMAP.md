@@ -10,15 +10,15 @@ first. Each line: what the object needs from the phone, and the risk.
 | 1 | Lock screen, home, control centre, cast | REAL (M0.3.00) | - | - |
 | 2 | Notes | REAL (M0.3.00), kept while the constructor runs | a store that survives power: #3 | - |
 | 3 | **Storage** (the SD card / the flash) | not yet | the microSD did not mount (errno 6 in v3.2.33): find its block device and mmc host; or a partition of the internal flash of our own | low |
-| 4 | Clock: alarms that ring, timer, stopwatch | REAL (M0.4.00): alarms ring with the vibrator, stopwatch | the sound of an alarm (#7); a countdown timer | low |
+| 4 | Clock: alarms that ring, timer, stopwatch | REAL (M0.5.00): up to 8 alarms, named, tunes, stopwatch | the sound of an alarm (#7); a countdown timer | low |
 | 5 | Calculator | REAL (M0.4.00), exact to the hundredth | more places, a memory | low |
 | 6 | Calendar | the month is real | events: an object with dates, written with the sideways keyboard | low |
-| 7 | Music (PyNamp) | picture | the sound out (msm_pcm / the audio of the MSM7x30 in Sony's kernel), files from #3 | medium |
+| 7 | Music (PyNamp) | REAL player (M0.5.00), three classics synthesised; the speaker to be confirmed on the phone | the sound out (msm_pcm / the audio of the MSM7x30 in Sony's kernel), files from #3 | medium |
 | 8 | Photos | picture | pictures from #3, decoded (JPEG) | medium |
 | 9 | Health | picture | steps from the accelerometer (already read); the rest is not measurable here | low |
 | 10 | Settings | REAL rows only (M0.4.00): display, sounds, general, the senses | Wi-Fi / Bluetooth / cellular made to switch the real radios (#11-#13) | - |
-| 11 | Messages (SMS) | picture | the modem: Qualcomm's AMSS behind the shared-memory channels (smd) - AT commands for SMS | high |
-| 12 | Phone (calls) | picture | the modem as #11, plus the call's sound path | high |
+| 11 | Messages (SMS) | REAL on the phone (M0.5.00): kept, archive, delete; sending / receiving | the modem: Qualcomm's AMSS behind the shared-memory channels (smd) - AT commands for SMS | high |
+| 12 | Phone (calls) | dial pad REAL (M0.5.00); calls | the modem as #11, plus the call's sound path | high |
 | 13 | NET, Mail, Weather, Maps | picture | the network: Wi-Fi (the chip's driver and firmware in Sony's kernel, WPA) or the modem's data; then NinuxOS's own NET | high |
 | 14 | Camera | picture | the MSM camera driver - closed and complicated | very high |
 | 15 | Wallet | picture | the NinuxOS key (T140) as the phone's own: the key, not money | medium |

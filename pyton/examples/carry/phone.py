@@ -87,6 +87,47 @@ EVC = bytes(64)
 DEVN = bytes(512)
 TOUCHDEV = 0
 ACCDEV = 0
+P_PHONE = 4
+P_MSGS = 5
+P_MUSIC = 7
+P_MSGV = 44
+BATP = bytes(96)
+BATS = 0
+DIRB = bytes(1024)
+SLID = -1
+DOWNT = 0
+LPF = 0
+MENU = 0
+MENUN = 0
+MENUT = 0
+MTGT = 0
+MENUL = bytes(128)
+TOASTB = bytes(64)
+TOASTT = 0
+DIAL = bytes(32)
+MSG = 0
+MBOX = 1
+MCUR = 0
+EDP = 0
+EDMAX = 1000
+EDK = 1
+KSIDE = 1
+ALD = 0
+TRK = 0
+NIDX = 0
+NREM = 0
+PHASE = 0
+PINC = 0
+ENV = 0
+SNDFD = -1
+SNDST = 0
+SNDBUF = 0
+SNDT = 0
+SPLAYED = 0
+STOTAL = 1
+TUNE = -1
+PCMCFG = bytes(32)
+SINE = bytes(256)
 P_DIAG = 40
 P_TORCH = 41
 P_ALSET = 42
@@ -574,9 +615,54 @@ def numat(p):
 
 
 def battery():
-    if readfile("/sys/class/power_supply/battery/capacity") == 0:
-        return 82
+    # the battery's own capacity: the first power supply of the kernel whose type is Battery (the name differs from
+    # phone to phone); -1 when there is none
+    global BATS
+    if BATS == 0:
+        BATS = 2
+        fd = sys(5, "/sys/class/power_supply", 16384, 0)       # O_DIRECTORY
+        if fd >= 0:
+            n = sys(217, fd, DIRB, 1000)                     # getdents64
+            sys(6, fd, 0, 0)
+            o = 0
+            while o < n and BATS == 2:
+                rl = peek8(DIRB + o + 16) | (peek8(DIRB + o + 17) << 8)
+                nm = DIRB + o + 19
+                if peek8(nm) != 46:
+                    i = 0
+                    t = "/sys/class/power_supply/"
+                    while peek8(t + i) != 0:
+                        poke8(BATP + i, peek8(t + i))
+                        i = i + 1
+                    k = 0
+                    while peek8(nm + k) != 0 and i < 70:
+                        poke8(BATP + i, peek8(nm + k))
+                        i = i + 1
+                        k = k + 1
+                    poke8(BATP + i, 0)
+                    q = BATP + i
+                    pcopy(q, "/type")
+                    if readfile(BATP) > 0 and has(FBUF, "batt") == 1:
+                        pcopy(q, "/capacity")
+                        if readfile(BATP) > 0:
+                            BATS = 1
+                if rl <= 0:
+                    o = n
+                o = o + rl
+    if BATS != 1:
+        return -1
+    if readfile(BATP) == 0:
+        return -1
     return numat(FBUF)
+
+
+def pcopy(d, src):
+    i = 0
+    while peek8(src + i) != 0:
+        poke8(d + i, peek8(src + i))
+        i = i + 1
+    poke8(d + i, 0)
+    return 0
 
 
 def meminfo(which):
@@ -620,6 +706,13 @@ def setlight(v):
     return 0
 
 
+def tsecs(t):
+    tnum(t // 60, 0)
+    tput(":")
+    tnum(t % 60, 1)
+    return 0
+
+
 def msnow():
     sys(263, 1, NOW, 0)                                      # CLOCK_MONOTONIC
     return (peek(NOW) % 1000000) * 1000 + peek(NOW + 4) // 1000000
@@ -650,8 +743,12 @@ def value(v, cell):
             tput(" ")
             tnum(c // 10000, 0)
     elif v == 5:
-        tnum(battery(), 0)
-        tput("%")
+        b = battery()
+        if b < 0:
+            tput("--")
+        else:
+            tnum(b, 0)
+            tput("%")
     elif v == 6:
         calctext()
     elif v == 8:
@@ -697,10 +794,43 @@ def value(v, cell):
         poke8(TB + i, 0)
         TL = i
     elif v == 16:
-        m = peek(ALM + cell * 4)
+        m = peek(ALD + 4 + cell * 4)
         tnum(m // 60, 1)
         tput(":")
         tnum(m % 60, 1)
+    elif v == 18:
+        tput(DIAL)
+    elif v == 19:
+        if TUNE < 0 and peek8(VARS + 12) == 0 and SPLAYED == 0:
+            tput("PyNamp")
+        else:
+            tput(nth(TNAMES, TRK))
+    elif v == 20:
+        if TUNE < 0 and peek8(VARS + 12) == 0 and SPLAYED == 0:
+            tput("Nothing playing")
+        else:
+            tput(nth(TBY, TRK))
+    elif v == 21:
+        tsecs(SPLAYED // 22050)
+        tput(" / ")
+        tsecs(STOTAL // 22050)
+    elif v == 22:
+        if KSIDE == 1:
+            tput("Left")
+        else:
+            tput("Right")
+    elif v == 23:
+        tput("The speaker: ")
+        if SNDST == 0:
+            tput("not tried yet (press play)")
+        if SNDST == 1:
+            tput("no device msm_pcm_out")
+        if SNDST == 2:
+            tput("its settings were refused")
+        if SNDST == 3:
+            tput("it would not start")
+        if SNDST == 4:
+            tput("open - playing through msm_pcm_out")
     elif v == 17:
         e = SWACC
         if SWRUN == 1:
@@ -717,7 +847,12 @@ def value(v, cell):
 def fillof(v):
     # how full a bar is, of 100
     if v == 20:
-        return battery()
+        b = battery()
+        if b < 0:
+            return 0
+        return b
+    if v == 25:
+        return SPLAYED * 100 // STOTAL
     if v == 21:
         return LIGHT * 100 // 255
     if v == 22:
@@ -753,6 +888,8 @@ def draw():
             alset()
         if PAGE == P_RING:
             ringpage()
+        if PAGE == P_MSGV:
+            msgview()
         sys(54, SFD, 17926, VI)
         return 0
     if ROT != 0:
@@ -805,12 +942,24 @@ def draw():
         elif k == 5:
             CASTSL = i
         i = i + 1
+    if PAGE == P_MSGS:
+        msglist(top)
+    if PAGE == P_CLOCK:
+        alarmlist()
     if PAGE == P_NOTES:
         noteslist(top)
     if PAGE == P_NOTE:
         noteview(top)
     if CASTSL >= 0:
         castdraw()
+    if MENU == 1:
+        menudraw()
+    if TOASTT > 0:
+        tclear()
+        tput(TOASTB)
+        tw = twidth(0) + 40
+        glass(W // 2 - tw // 2, H - 170, tw, 50, 25, 0x2C2C2E, 245, 0)
+        tdraw(0, W // 2, H - 138, 1, 0xFFFFFF, 256, 0)
     if SHOWT > 0 and peek8(VARS + 10) == 1:
         glass(TPX - 16, TPY - 16, 32, 32, 16, 0xFFFFFF, 90, 0)
         glass(TPX - 5, TPY - 5, 10, 10, 5, 0x0A84FF, 256, 0)
@@ -840,25 +989,144 @@ def button(x, y, w, h, label, col, tcol):
 
 
 def alset():
-    # setting an alarm: the time big, an hour or ten minutes either way, Done
+    # an alarm: its name (written sideways), its time (an hour or ten minutes either way), its tune; saved / deleted
     box(0, 0, W, H, 0)
     tclear()
     tput("< Clock")
     tdraw(0, 20, 50, 0, 0x0A84FF, 256, 0)
+    glass(20, 90, 440, 64, 16, 0x1C1C1E, 256, 0)
     tclear()
-    if ALIDX == 0:
-        tput("Morning")
-    else:
-        tput("Coffee")
-    tdraw(1, W // 2, 140, 1, 0xFFFFFF, 256, 0)
+    tput("Name  ")
+    tdraw(2, 40, 129, 0, 0x8E8E93, 256, 0)
+    tclear()
+    tput(ALD + 64 + ALIDX * 32)
+    tdraw(1, 110, 130, 0, 0xFFFFFF, 256, 0)
+    tclear()
+    tput("write >")
+    tdraw(2, 440, 129, 2, 0x0A84FF, 256, 0)
     value(16, ALIDX)
-    tdraw(3, W // 2, 300, 1, 0xFFFFFF, 256, 0)
-    button(30, 380, 190, 64, "- 1 hour", 0x2C2C2E, 0xFFFFFF)
-    button(260, 380, 190, 64, "+ 1 hour", 0x2C2C2E, 0xFFFFFF)
-    button(30, 470, 190, 64, "- 10 min", 0x2C2C2E, 0xFFFFFF)
-    button(260, 470, 190, 64, "+ 10 min", 0x2C2C2E, 0xFFFFFF)
-    button(30, 600, 420, 64, "Set the alarm", 0x0A84FF, 0xFFFFFF)
+    tdraw(3, W // 2, 260, 1, 0xFFFFFF, 256, 0)
+    button(30, 300, 190, 60, "- 1 hour", 0x2C2C2E, 0xFFFFFF)
+    button(260, 300, 190, 60, "+ 1 hour", 0x2C2C2E, 0xFFFFFF)
+    button(30, 375, 190, 60, "- 10 min", 0x2C2C2E, 0xFFFFFF)
+    button(260, 375, 190, 60, "+ 10 min", 0x2C2C2E, 0xFFFFFF)
+    glass(20, 460, 440, 64, 16, 0x1C1C1E, 256, 0)
+    tclear()
+    tput("Tune  ")
+    tdraw(2, 40, 499, 0, 0x8E8E93, 256, 0)
+    tclear()
+    tput(nth(TUNES, peek8(ALD + 44 + ALIDX)))
+    tdraw(1, 110, 500, 0, 0xFFFFFF, 256, 0)
+    tclear()
+    tput("change >")
+    tdraw(2, 440, 499, 2, 0x0A84FF, 256, 0)
+    button(30, 570, 420, 62, "Save the alarm", 0x0A84FF, 0xFFFFFF)
+    button(30, 650, 420, 62, "Delete the alarm", 0x3A1C1C, 0xFF453A)
     return 0
+
+
+TUNES = "Bells|Lullaby|Beeps|Vibration only|"
+
+
+def alarmlist():
+    # the alarms under Clock's "+ Add": their time, name, a switch each
+    k = anchor(1)
+    if k < 0:
+        return 0
+    x = slot(k, 2)
+    y = slot(k, 3)
+    n = peek(ALD)
+    if n == 0:
+        tclear()
+        tput("No alarms - + Add makes one")
+        tdraw(2, W // 2, y + 40, 1, 0x8E8E93, 256, 0)
+    i = 0
+    while i < n:
+        ry = y + i * 92
+        on = peek8(ALD + 36 + i)
+        glass(x, ry, 430, 82, 17, 0x1C1C1E, 256, 0)
+        value(16, i)
+        col = 0x8E8E93
+        if on == 1:
+            col = 0xFFFFFF
+        tdraw(4, x + 20, ry + 46, 0, col, 256, 0)
+        tclear()
+        tput(ALD + 64 + i * 32)
+        tput(" - ")
+        tput(nth(TUNES, peek8(ALD + 44 + i)))
+        tdraw(2, x + 20, ry + 70, 0, 0x8E8E93, 256, 0)
+        c = 0x39393D
+        kx = x + 340
+        if on == 1:
+            c = 0x30D158
+            kx = x + 365
+        glass(x + 338, ry + 22, 64, 38, 19, c, 256, 0)
+        glass(kx, ry + 25, 32, 32, 16, 0xFFFFFF, 256, 0)
+        i = i + 1
+    return 0
+
+
+def anchor(tag):
+    first = pagedata(3)
+    i = first
+    while i < first + pagedata(4):
+        if slot(i, 0) == 7 and slot(i, 6) == tag:
+            return i
+        i = i + 1
+    return -1
+
+
+def alsave():
+    fd = sys(5, "/alarms.dat", 577, 420)
+    if fd >= 0:
+        sys(4, fd, ALD, 512)
+        sys(6, fd, 0, 0)
+    return 0
+
+
+def alload():
+    fd = sys(5, "/alarms.dat", 0, 0)
+    if fd >= 0:
+        sys(3, fd, ALD, 512)
+        sys(6, fd, 0, 0)
+        return 0
+    poke(ALD, 2)                                             # the first time: two alarms, as the mockup had
+    poke(ALD + 4, 390)
+    poke(ALD + 8, 540)
+    poke8(ALD + 36, 1)
+    pcopy(ALD + 64, "Morning")
+    pcopy(ALD + 96, "Coffee")
+    return 0
+
+
+def aladd():
+    global ALIDX
+    n = peek(ALD)
+    if n >= 8:
+        toast("Eight alarms are the most for now")
+        return 1
+    poke(ALD + 4 + n * 4, 420)
+    poke8(ALD + 36 + n, 1)
+    poke8(ALD + 44 + n, 0)
+    pcopy(ALD + 64 + n * 32, "Alarm")
+    poke(ALD, n + 1)
+    ALIDX = n
+    alsave()
+    return goto(P_ALSET)
+
+
+def aldel(i):
+    n = peek(ALD)
+    while i < n - 1:
+        poke(ALD + 4 + i * 4, peek(ALD + 8 + i * 4))
+        poke8(ALD + 36 + i, peek8(ALD + 37 + i))
+        poke8(ALD + 44 + i, peek8(ALD + 45 + i))
+        pcopy(ALD + 64 + i * 32, ALD + 96 + i * 32)
+        i = i + 1
+    poke(ALD, n - 1)
+    alsave()
+    cast("Alarm deleted")
+    return 1
 
 
 def ringpage():
@@ -869,6 +1137,9 @@ def ringpage():
     value(16, RINGT)
     tdraw(3, W // 2, 360, 1, 0xFFFFFF, 256, 0)
     tclear()
+    tput(ALD + 64 + RINGT * 32)
+    tdraw(1, W // 2, 420, 1, 0xFFFFFF, 256, 0)
+    tclear()
     tput("Tap anywhere to stop")
     tdraw(0, W // 2, 600, 1, 0xFFFFFF, 256, 0)
     return 0
@@ -876,6 +1147,7 @@ def ringpage():
 
 def ringstop():
     vibrate(0)
+    stopsound()
     return goto(BACKTO)
 
 
@@ -886,49 +1158,70 @@ def codetap(x, y):
         if y < 120:
             return goto(BACKTO)
         return 1
+    if PAGE == P_MSGV:
+        if y < 120:
+            return goto(P_MSGS)
+        return 0
     if PAGE == P_TORCH or PAGE == P_RING:
         if PAGE == P_RING:
             return ringstop()
         return goto(BACKTO)
     if PAGE == P_ALSET:
-        m = peek(ALM + ALIDX * 4)
-        if y < 120:
+        m = peek(ALD + 4 + ALIDX * 4)
+        if y < 80:
+            alsave()
             return goto(P_CLOCK)
-        if y >= 380 and y < 444:
+        if y >= 90 and y < 154:
+            return openedit(ALD + 64 + ALIDX * 32, 28, 2)
+        if y >= 300 and y < 360:
             if x < 240:
                 m = m - 60
             else:
                 m = m + 60
-        if y >= 470 and y < 534:
+        if y >= 375 and y < 435:
             if x < 240:
                 m = m - 10
             else:
                 m = m + 10
-        if y >= 600 and y < 664:
-            poke8(VARS + 7 + ALIDX, 1)
+        if y >= 460 and y < 524:
+            poke8(ALD + 44 + ALIDX, (peek8(ALD + 44 + ALIDX) + 1) % 4)
+            return 1
+        if y >= 570 and y < 632:
+            poke8(ALD + 36 + ALIDX, 1)
+            alsave()
             cast("Alarm set")
             return goto(P_CLOCK)
+        if y >= 650 and y < 712:
+            aldel(ALIDX)
+            return goto(P_CLOCK)
         m = (m + 1440) % 1440
-        poke(ALM + ALIDX * 4, m)
+        poke(ALD + 4 + ALIDX * 4, m)
         return 1
     return 0
 
 
 def alarms():
-    # at every new minute: an alarm on, its time now - it rings (the phone woken)
+    # at every new minute: an alarm on, its time now - it rings (the phone woken), its tune played
     global RINGT, RUNG
     t = now()
     m = (t // 60) % 1440
     if m == RUNG:
         return 0
     k = 0
-    while k < 2:
-        if peek8(VARS + 7 + k) == 1 and peek(ALM + k * 4) == m:
+    while k < peek(ALD):
+        if peek8(ALD + 36 + k) == 1 and peek(ALD + 4 + k * 4) == m:
             RUNG = m
             RINGT = k
             if SLEEP == 1:
                 wake()
             goto(P_RING)
+            tn = peek8(ALD + 44 + k)
+            if tn == 0:
+                tune(3)
+            if tn == 1:
+                tune(0)
+            if tn == 2:
+                tune(4)
             return 1
         k = k + 1
     return 0
@@ -948,7 +1241,7 @@ def diag():
     tput("< Settings")
     tdraw(0, 20, 50, 0, 0x0A84FF, 256, 0)
     tclear()
-    tput("The phone's senses - M0.4.00")
+    tput("The phone's senses - M0.5.00")
     y = dline(100, 1, 0xFFFFFF)
     tclear()
     tput("Touch raw ")
@@ -999,6 +1292,18 @@ def diag():
             tnum(RWANT, 0)
     if peek8(VARS + 5) == 1:
         tput(" (locked)")
+    y = dline(y, 2, 0xE5E5EA)
+    tclear()
+    tput("Battery: ")
+    b = battery()
+    if b < 0:
+        tput("no battery found in /sys/class/power_supply")
+    else:
+        tnum(b, 0)
+        tput("% from ")
+        tput(BATP + 24)
+    y = dline(y, 2, 0xE5E5EA)
+    value(23, 0)
     y = dline(y, 2, 0xE5E5EA)
     tclear()
     tput("Input devices (event, role, events, name):")
@@ -1219,6 +1524,49 @@ def goto(p):
     return 1
 
 
+def slide(arg, x, sx, sw):
+    global VOL
+    v = (x - sx) * 100 // sw
+    if v < 0:
+        v = 0
+    if v > 100:
+        v = 100
+    if arg == 21:
+        setlight(v * 255 // 100)
+    if arg == 22:
+        VOL = v
+    return 1
+
+
+def findhit(x, y):
+    # the hit slot under x, y of the page (scrolled as it is); -1 none
+    top = pagedata(1)
+    yy = y
+    if top > 0 and y >= top:
+        yy = y + SCROLL
+    first = pagedata(3)
+    n = pagedata(4)
+    i = first
+    while i < first + n:
+        if slot(i, 0) == 3:
+            sx = slot(i, 2)
+            sy = slot(i, 3)
+            ty = yy
+            if top > 0 and sy < top:
+                ty = y
+            if x >= sx and x < sx + slot(i, 4) and ty >= sy and ty < sy + slot(i, 5):
+                return i
+        i = i + 1
+    return -1
+
+
+def toast(msg):
+    global TOASTT
+    pcopy(TOASTB, msg)
+    TOASTT = 70
+    return 1
+
+
 def vibrate(ms):
     fd = sys(5, "/sys/class/timed_output/vibrator/enable", 1, 0)
     if fd >= 0:
@@ -1229,7 +1577,7 @@ def vibrate(ms):
 
 
 def act(a, arg, x, sx, sw):
-    global VOL, AUTOD, SWRUN, SWACC, SWST, ALIDX
+    global VOL, AUTOD, SWRUN, SWACC, SWST, ALIDX, KSIDE, NCUR, PAGE, MBOX
     if a == 1:
         return goto(arg)
     if a == 2:
@@ -1240,8 +1588,12 @@ def act(a, arg, x, sx, sw):
             poke8(VARS + 1, 0)
             poke8(VARS + 2, 0)
             poke8(VARS + 3, 0)
+        if arg >= 1 and arg <= 3 and peek8(VARS + arg) == 1:
+            poke8(VARS, 0)                                   # a radio on: airplane mode off
         return 1
     if a == 4:
+        return slide(arg, x, sx, sw)
+    if a == 9999:
         v = (x - sx) * 100 // sw
         if v < 0:
             v = 0
@@ -1284,15 +1636,77 @@ def act(a, arg, x, sx, sw):
     if a == 13:
         ALIDX = arg
         return goto(P_ALSET)
+    if a == 14:
+        n = nlen(DIAL)
+        if n < 20:
+            poke8(DIAL + n, arg)
+            poke8(DIAL + n + 1, 0)
+        return 1
+    if a == 15:
+        n = nlen(DIAL)
+        if n > 0:
+            poke8(DIAL + n - 1, 0)
+        return 1
+    if a == 16:
+        if nlen(DIAL) > 0:
+            toast("Calling needs the modem object - not in yet")
+        return 1
+    if a == 17:
+        return playpause()
+    if a == 18:
+        return track(TRK + 1)
+    if a == 19:
+        return track(TRK - 1)
+    if a == 20:
+        track(arg)
+        if peek8(VARS + 12) == 0:
+            playpause()
+        return 1
+    if a == 21:
+        KSIDE = 3 - KSIDE
+        return 1
+    if a == 22:
+        n = newnote()
+        if n < 0:
+            return 1
+        NCUR = n
+        PAGE = P_NOTE
+        return openedit(NOTES + n * 1024, 1000, 1)
+    if a == 23:
+        return openedit(NOTES + NCUR * 1024, 1000, 1)
+    if a == 24:
+        MBOX = 3 - MBOX
+        return 1
+    if a == 25:
+        return aladd()
     return 0
 
 
 def tapat(x, y):
-    global NCUR
+    global NCUR, MCUR, ALIDX
     if ZM > 256:
         x = pgx(x)
         y = pgy(y)
     top = pagedata(1)
+    if PAGE == P_MSGS and y >= top:
+        r = (y - top - 20) // 99
+        m = msgat(r)
+        if m >= 0:
+            MCUR = m
+            return goto(P_MSGV)
+        return 0
+    if PAGE == P_CLOCK:
+        k = anchor(1)
+        if k >= 0 and y >= slot(k, 3) and y < slot(k, 3) + slot(k, 5):
+            r = (y - slot(k, 3)) // 92
+            if r < peek(ALD):
+                if x > 360:
+                    poke8(ALD + 36 + r, 1 - peek8(ALD + 36 + r))
+                    alsave()
+                    return 1
+                ALIDX = r
+                return goto(P_ALSET)
+            return 0
     if PAGE == P_NOTES and y >= top:
         r = (y - top - 20) // 99
         if r == 0:
@@ -1333,7 +1747,15 @@ def finger():
     if ROT != 0:
         return edtap(UX, UY)
     if PAGE >= 40:
+        if DY > H - 60 and dy < -60:                          # up from the bottom: home, from any page
+            stopsound()
+            vibrate(0)
+            return goto(1)
         return codetap(UX, UY)
+    if DY > H - 60 and dy < -60 and PAGE != 0:              # up from the home bar - before any scroll
+        if PAGE == 1 or PAGE == P_HOME2:
+            return goto(0)
+        return goto(1)
     if DRAG == 1:
         return 0
     if PAGE == 1 and dx < -80 and iabs(dy) < 70:
@@ -1363,6 +1785,17 @@ def finger():
         return goto(1)
     if (PAGE == 2 or PAGE == 3) and dy < -60:
         return goto(1)
+    if PAGE == P_MSGS and dx < -80 and iabs(dy) < 60 and DY >= pagedata(1):
+        m = msgat((DY - pagedata(1) - 20) // 99)             # a message swiped away: to the archive (and back)
+        if m >= 0:
+            if peek8(MSG + m * 256) == 1:
+                poke8(MSG + m * 256, 2)
+                cast("Message archived")
+            else:
+                poke8(MSG + m * 256, 1)
+                cast("Message back in the inbox")
+            msgsave()
+        return 1
     if iabs(dx) > 36 or iabs(dy) > 36:
         return 0                                             # a slide that is no gesture is not a tap
     return tapat(UX, UY)
@@ -1381,6 +1814,8 @@ def moved():
     if hmax <= 0:
         return 0
     d = CY - DY
+    if DY > H - 60:
+        return 0                                             # from the home bar: a gesture, not a scroll
     if DRAG == 0 and (d > 14 or d < -14):
         DRAG = 1
     if DRAG == 0:
@@ -1491,7 +1926,7 @@ def wake():
 
 
 def onkey(code):
-    global ROT, NOEDIT, PAGE
+    global ROT, NOEDIT, PAGE, MENU
     if code == 116:                                          # Power: dark / awake
         if SLEEP == 1:
             return wake()
@@ -1509,11 +1944,9 @@ def onkey(code):
     if code == 102 and PAGE == P_TORCH:
         blight(LIGHT)
     if ROT != 0 and (code == 158 or code == 102):            # Back / Home while writing: kept, the keyboard closed
-        notessave()
-        ROT = 0
-        NOEDIT = 1
-        PAGE = P_NOTE
-        cast("Note saved")
+        return edclose()
+    if MENU == 1 and code == 158:
+        MENU = 0
         return 1
     if code == 158:                                          # Back
         if PAGE == 0:
@@ -1743,7 +2176,7 @@ def pump():
 
 def touch():
     # at a frame's end: a press, a move, a lift - with the place this frame told
-    global DOWN, DX, DY, UX, UY, CX, CY, DRAG, S0, PEND, ZUSED, KDOWN, TPX, TPY, SHOWT, LASTUP, LUX, LUY
+    global DOWN, DX, DY, UX, UY, CX, CY, DRAG, S0, PEND, ZUSED, KDOWN, TPX, TPY, SHOWT, LASTUP, LUX, LUY, DOWNT, LPF, SLID
     hit = 0
     if CAL < 2:
         if PEND >= 2:
@@ -1761,9 +2194,18 @@ def touch():
         DY = y
         CX = x
         CY = y
+        DOWNT = TICK
+        LPF = 0
+        SLID = -1
         if ROT != 0:
             KDOWN = keyat(lxof(x, y), lyof(x, y))
             hit = 1
+        elif PAGE < 40 and MENU == 0 and ZM == 256:
+            k = findhit(x, y)
+            if k >= 0 and slot(k, 6) == 4:                    # a slider: it follows the finger from here
+                SLID = k
+                slide(slot(k, 7), x, slot(k, 2), slot(k, 4))
+                hit = 1
         if PEND == 1:
             PEND = 0
             return hit
@@ -1793,10 +2235,18 @@ def touch():
         if ZUSED == 1:
             ZUSED = 0                                        # a pinch is not a tap
             hit = 1
+        elif SLID >= 0:
+            SLID = -1                                        # the slider let go
+            hit = 1
+        elif LPF == 1:
+            LPF = 0                                          # a long press was its own act
+            hit = 1
+        elif MENU == 1:
+            hit = menutap(x, y)
         elif finger() == 1:
             hit = 1
             if peek8(VARS + 11) == 1:
-                vibrate(15)
+                vibrate(35)
         else:
             hit = 1                                          # (the dot is drawn anyway)
         DRAG = 0
@@ -1805,7 +2255,10 @@ def touch():
         if CX != x or CY != y:
             CX = x
             CY = y
-            if moved() == 1:
+            if SLID >= 0:
+                slide(slot(SLID, 7), x, slot(SLID, 2), slot(SLID, 4))
+                hit = 1
+            elif moved() == 1:
                 hit = 1
     return hit
 
@@ -2427,15 +2880,21 @@ def editor():
     lrect(0, 0, H, W, 0, 0x000000)
     lrect(0, 0, H, 52, 0, 0x1C1C1E)
     tclear()
-    tput("Delete")
+    if EDK == 1:
+        tput("Delete")
+    else:
+        tput("Clear")
     ltdraw(0, 18, 34, 0, 0xFF453A)
     tclear()
-    tput("Note")
+    if EDK == 1:
+        tput("Note")
+    else:
+        tput("The alarm's name")
     ltdraw(1, H // 2, 34, 1, 0xFFFFFF)
     tclear()
     tput("Done")
     ltdraw(0, H - 18, 34, 2, 0x0A84FF)
-    p = NOTES + NCUR * 1024
+    p = EDP
     if peek8(p) == 0:
         tclear()
         tput("Write here ...")
@@ -2472,16 +2931,47 @@ def editor():
     return 0
 
 
+def openedit(p, most, kind):
+    # the sideways keyboard on the text at p (kind 1 a note, 2 an alarm's name), turned as Settings says
+    global EDP, EDMAX, EDK, ROT, KSH, KNUM
+    EDP = p
+    EDMAX = most
+    EDK = kind
+    ROT = KSIDE
+    KNUM = 0
+    KSH = 0
+    if peek8(p) == 0:
+        KSH = 1
+    return 1
+
+
+def edclose():
+    # Done (or upright again, or Back): kept, the keyboard closed
+    global ROT, NOEDIT, PAGE
+    ROT = 0
+    NOEDIT = 1
+    if EDK == 1:
+        notessave()
+        cast("Note saved")
+        PAGE = P_NOTE
+    else:
+        alsave()
+        PAGE = P_ALSET
+    return 1
+
+
 def edtap(x, y):
     # a tap on the sideways screen
     global KSH, KNUM, ROT, NOEDIT, PAGE
     lx = lxof(x, y)
     ly = lyof(x, y)
-    p = NOTES + NCUR * 1024
+    p = EDP
     n = nlen(p)
     if ly < 56:
         if lx < 140:
             poke8(p, 0)                                      # Delete: the note emptied, then taken out
+            if EDK == 2:
+                return 1
             notessave()
             cast("Note deleted")
             ROT = 0
@@ -2489,12 +2979,7 @@ def edtap(x, y):
             PAGE = P_NOTES
             return 1
         if lx > H - 140:
-            notessave()
-            cast("Note saved")
-            ROT = 0
-            NOEDIT = 1
-            PAGE = P_NOTE
-            return 1
+            return edclose()
         return 0
     id = keyat(lx, ly)
     if id < 0:
@@ -2514,7 +2999,7 @@ def edtap(x, y):
         c = 32
     if id == 30:
         c = 10
-    if c != 0 and n < 1000:
+    if c != 0 and n < EDMAX:
         poke8(p + n, c)
         poke8(p + n + 1, 0)
         KSH = 0
@@ -2531,7 +3016,7 @@ def orient():
     want = ORI
     ax = iabs(AX)
     ay = iabs(AY)
-    if peek8(VARS + 5) == 1:
+    if peek8(VARS + 5) == 1 or peek8(VARS + 13) == 0:
         want = 0
     elif ax > ay * 2 and ax * 3 > iabs(AZ) * 2:
         want = 1
@@ -2550,10 +3035,8 @@ def orient():
     if ORI == 0:
         NOEDIT = 0
         if ROT != 0:
-            notessave()
-            ROT = 0
-            PAGE = P_NOTE
-            cast("Note saved")
+            edclose()
+            NOEDIT = 0
         return 1
     if NOEDIT == 0 and (PAGE == P_NOTES or PAGE == P_NOTE):
         if PAGE == P_NOTES:
@@ -2562,13 +3045,425 @@ def orient():
                 return 1
             NCUR = n
         PAGE = P_NOTE
-        ROT = ORI
-        KNUM = 0
-        KSH = 0
-        if peek8(NOTES + NCUR * 1024) == 0:
-            KSH = 1
+        openedit(NOTES + NCUR * 1024, 1000, 1)
+        if KSIDE == 1:
+            ROT = ORI
+        else:
+            ROT = 3 - ORI
         return 1
     return 0
+
+
+# ---- Messages: kept on the phone, archived by a swipe -----------------------------------------------------------------
+
+def msgload():
+    fd = sys(5, "/msgs.dat", 0, 0)
+    if fd >= 0:
+        sys(3, fd, MSG, 12 * 256)
+        sys(6, fd, 0, 0)
+        return 0
+    poke8(MSG, 1)                                            # the first time: what the system itself has to say
+    pcopy(MSG + 1, "NinuxOS")
+    pcopy(MSG + 24, "Welcome to NinuxOS Mobile. Messages from people arrive here once the modem object is in. Swipe a message left to archive it; hold it for more.")
+    poke8(MSG + 256, 1)
+    pcopy(MSG + 257, "Constructor")
+    pcopy(MSG + 280, "NinuxOS Mobile was loaded over the cable. Back on the lock screen returns to the constructor.")
+    return 0
+
+
+def msgsave():
+    fd = sys(5, "/msgs.dat", 577, 420)
+    if fd >= 0:
+        sys(4, fd, MSG, 12 * 256)
+        sys(6, fd, 0, 0)
+    return 0
+
+
+def msgat(r):
+    # the r-th message of the box being shown (newest first); -1 none
+    if r < 0:
+        return -1
+    i = 11
+    while i >= 0:
+        if peek8(MSG + i * 256) == MBOX:
+            if r == 0:
+                return i
+            r = r - 1
+        i = i - 1
+    return -1
+
+
+def msglist(top):
+    # the header says which box; the rows: who, the first words
+    if MBOX == 2:
+        e = PK + OIMG + pagedata(0) * 16
+        hc = peek(image(pagedata(0)) + (20 * peek(e) + 240) * 4)
+        box(150, 15, 180, 50, hc)
+        tclear()
+        tput("Archive")
+        tdraw(1, W // 2, 48, 1, 0xFFFFFF, 256, 0)
+    r = 0
+    m = msgat(0)
+    if m < 0:
+        tclear()
+        if MBOX == 1:
+            tput("No messages")
+        else:
+            tput("The archive is empty")
+        tdraw(0, W // 2, top + 80, 1, 0x8E8E93, 256, 0)
+    while m >= 0 and r < 7:
+        y = top + 20 + r * 99
+        p = MSG + m * 256
+        glass(25, y, 430, 84, 17, 0x1C1C1E, 256, top)
+        glass(44, y + 17, 50, 50, 25, peek(AVC + (m % 4) * 4), 256, top)
+        tclear()
+        poke8(TB, peek8(p + 1))
+        poke8(TB + 1, 0)
+        tdraw(1, 69, y + 49, 1, 0xFFFFFF, 256, top)
+        tclear()
+        tput(p + 1)
+        tdraw(1, 109, y + 38, 0, 0xFFFFFF, 256, top)
+        firstline(p + 24, 34)
+        tdraw(2, 109, y + 63, 0, 0x8E8E93, 256, top)
+        r = r + 1
+        m = msgat(r)
+    return 0
+
+
+def msgview():
+    box(0, 0, W, H, 0)
+    tclear()
+    tput("< Messages")
+    tdraw(0, 20, 50, 0, 0x0A84FF, 256, 0)
+    p = MSG + MCUR * 256
+    tclear()
+    tput(p + 1)
+    tdraw(1, 25, 120, 0, 0xFFFFFF, 256, 0)
+    wrap(p + 24, 0, 430, 25, 170, 30, 0, 18, 0xE5E5EA, 0)
+    return 0
+
+
+AVC = bytes(16)
+
+
+# ---- holding a finger: a menu ------------------------------------------------------------------------------------------
+
+def longpress(x, y):
+    # what is under the held finger gets a menu (a note, a message, an alarm)
+    global MENU, MENUN, MENUT, MTGT
+    top = pagedata(1)
+    MENUN = 0
+    if PAGE == P_NOTES and y >= top:
+        r = (y - top - 20) // 99
+        if r >= 1 and r <= NCOUNT:
+            MTGT = NCOUNT - r
+            MENUT = 1
+            menuitems("Delete the note|Cancel|")
+    if PAGE == P_MSGS and y >= top:
+        m = msgat((y - top - 20) // 99)
+        if m >= 0:
+            MTGT = m
+            MENUT = 2
+            if MBOX == 1:
+                menuitems("Archive|Delete the message|Cancel|")
+            else:
+                menuitems("Back to the inbox|Delete the message|Cancel|")
+    if PAGE == P_CLOCK:
+        k = anchor(1)
+        if k >= 0 and y >= slot(k, 3):
+            r = (y - slot(k, 3)) // 92
+            if r < peek(ALD):
+                MTGT = r
+                MENUT = 3
+                menuitems("Delete the alarm|Cancel|")
+    if MENUN > 0:
+        MENU = 1
+        vibrate(30)
+        return 1
+    return 0
+
+
+def menuitems(t):
+    global MENUN
+    MENUN = 0
+    i = 0
+    while peek8(t + i) != 0:
+        k = 0
+        while peek8(t + i) != 124 and peek8(t + i) != 0:
+            if k < 30:
+                poke8(MENUL + MENUN * 32 + k, peek8(t + i))
+            k = k + 1
+            i = i + 1
+        poke8(MENUL + MENUN * 32 + k, 0)
+        MENUN = MENUN + 1
+        if peek8(t + i) == 124:
+            i = i + 1
+    return 0
+
+
+def menudraw():
+    glass(0, 0, W, H, 0, 0x000000, 140, 0)
+    y0 = H - 30 - MENUN * 70
+    i = 0
+    while i < MENUN:
+        y = y0 + i * 70
+        glass(20, y, 440, 62, 16, 0x2C2C2E, 256, 0)
+        tclear()
+        tput(MENUL + i * 32)
+        col = 0x0A84FF
+        if has(TB, "delete") == 1:
+            col = 0xFF453A
+        tdraw(0, W // 2, y + 39, 1, col, 256, 0)
+        i = i + 1
+    return 0
+
+
+def menutap(x, y):
+    global MENU, NCUR
+    MENU = 0
+    y0 = H - 30 - MENUN * 70
+    i = (y - y0) // 70
+    if y < y0 or i >= MENUN:
+        return 1
+    if i == MENUN - 1:
+        return 1                                             # Cancel
+    if MENUT == 1:
+        poke8(NOTES + MTGT * 1024, 0)
+        notessave()
+        cast("Note deleted")
+    if MENUT == 2:
+        p = MSG + MTGT * 256
+        if i == 0:
+            poke8(p, 3 - peek8(p))
+            cast("Moved")
+        else:
+            poke8(p, 0)
+            cast("Message deleted")
+        msgsave()
+    if MENUT == 3:
+        aldel(MTGT)
+    return 1
+
+
+# ---- PyNamp: music the phone plays itself -------------------------------------------------------------------------------
+# A melody: pairs of letters - the note (MIDI number as a letter: chr(n)) and its length in eighths ('1' ..). Brahms 1868,
+# Beethoven 1824, Mozart 1781 - all long free.
+
+TNAMES = "Lullaby (Wiegenlied), Op. 49 No. 4|Ode to Joy|Twelve Variations, K. 265|"
+TBY = "Johannes Brahms|Ludwig van Beethoven|Wolfgang Amadeus Mozart|"
+MEL0 = "@1@1C4@1@1C4@1C1H2G3E1E2C2>1@1A2>2>1@1A4>1A1G1E1C2G2H6<1<1H4E1A1C4@1<1A2C2E2C4<1<1H4E1A1C4@1<1A2@1>1<6"
+MEL1 = "@2@2A2C2C2A2@2>2<2<2>2@2@3>1>4@2@2A2C2C2A2@2>2<2<2>2@2>3<1<4"
+MEL2 = "<2<2C2C2E2E2C4A2A2@2@2>2>2<4C2C2A2A2@2@2>4C2C2A2A2@2@2>4<2<2C2C2E2E2C4A2A2@2@2>2>2<4"
+MEL3 = "H1L1O1T2 2H1L1O1T2 2H1L1O1T2 2"
+MEL4 = "Q1 1Q1 1Q1 4"
+
+
+def melody(t):
+    if t == 0:
+        return MEL0
+    if t == 1:
+        return MEL1
+    if t == 2:
+        return MEL2
+    if t == 3:
+        return MEL3
+    return MEL4
+
+
+def mellen(t):
+    # a melody's length in samples (22050 a second; an eighth 0.3 s for the lullaby, 0.25 s else)
+    m = melody(t)
+    n = 0
+    i = 0
+    while peek8(m + i) != 0:
+        n = n + peek8(m + i + 1) - 48
+        i = i + 2
+    return n * eighth(t)
+
+
+def eighth(t):
+    if t == 0:
+        return 6615
+    if t >= 3:
+        return 3300
+    return 5512
+
+
+def track(t):
+    global TRK, SPLAYED, STOTAL, NIDX, NREM
+    if t < 0:
+        t = 2
+    if t > 2:
+        t = 0
+    TRK = t
+    SPLAYED = 0
+    NIDX = 0
+    NREM = 0
+    STOTAL = mellen(t)
+    if peek8(VARS + 12) == 1:
+        tune(t)
+    return 1
+
+
+def playpause():
+    if peek8(VARS + 12) == 1:
+        poke8(VARS + 12, 0)
+        stopsound()
+        return 1
+    if STOTAL <= 1:
+        track(TRK)
+    poke8(VARS + 12, 1)
+    tune(TRK)
+    return 1
+
+
+def tune(t):
+    # start playing melody t from where it is (a song) or from its start (an alarm's tune: 3 bells, 4 beeps, 0 lullaby)
+    global TUNE, SNDT, NIDX, NREM, SPLAYED, STOTAL
+    if t >= 3 or PAGE == P_RING:
+        NIDX = 0
+        NREM = 0
+        SPLAYED = 0
+        STOTAL = mellen(t)
+    TUNE = t
+    SNDT = msnow()
+    soundopen()
+    return 1
+
+
+def stopsound():
+    global TUNE
+    TUNE = -1
+    return 0
+
+
+def soundopen():
+    # the MSM7x30's PCM out (/dev/msm_pcm_out, a misc device): its node made, opened, set to 22050 Hz stereo, started
+    global SNDFD, SNDST, SNDBUF
+    if SNDFD >= 0:
+        return 1
+    fd = sys(5, "/dev/msm_pcm_out", 1, 0)
+    if fd < 0 and readfile("/sys/class/misc/msm_pcm_out/dev") > 0:
+        maj = numat(FBUF)
+        i = 0
+        while peek8(FBUF + i) != 58 and peek8(FBUF + i) != 0:
+            i = i + 1
+        sys(14, "/dev/msm_pcm_out", 8576, maj * 256 + numat(FBUF + i + 1))
+        fd = sys(5, "/dev/msm_pcm_out", 1, 0)
+    if fd < 0:
+        SNDST = 1
+        return 0
+    sys(54, fd, -2145361661, PCMCFG)                          # AUDIO_GET_CONFIG
+    poke(PCMCFG + 8, 2)
+    poke(PCMCFG + 12, 22050)
+    if sys(54, fd, 1075863812, PCMCFG) < 0:                  # AUDIO_SET_CONFIG
+        SNDST = 2
+    if sys(54, fd, 1074028800, 0) < 0:                       # AUDIO_START
+        SNDST = 3
+        sys(6, fd, 0, 0)
+        return 0
+    SNDFD = fd
+    SNDST = 4
+    if SNDBUF == 0:
+        SNDBUF = sys6(192, 0, 65536, 3, 34, -1, 0)
+    return 1
+
+
+SINEHEX = "00000311062209320C410F4D1257155F18631B631E5F2157244927362A1C2CFD2FD632A8357238343AED3D9D404342E0457247FA4A764CE74F4D51A653F2563158635A885C9E5EA760A0628B6467663367EF699B6B376CC36E3D6FA771007247737C74A075B176B1779E7879794179F67A997B297BA67C0F7C667CA97CD97CF6"
+
+
+def sinemake():
+    # a quarter of a sine (64 steps, 0 .. 32000) from its table; the rest by symmetry
+    i = 0
+    while i < 64:
+        v = 0
+        k = 0
+        while k < 4:
+            c = peek8(SINEHEX + i * 4 + k)
+            d = c - 48
+            if c >= 65:
+                d = c - 55
+            v = v * 16 + d
+            k = k + 1
+        poke(SINE + i * 4, v)
+        i = i + 1
+    return 0
+
+
+def sine(ph):
+    # ph 0 .. 255 -> -32000 .. 32000
+    q = ph // 64
+    k = ph % 64
+    if q == 0:
+        return peek(SINE + k * 4)
+    if q == 1:
+        return peek(SINE + (63 - k) * 4)
+    if q == 2:
+        return 0 - peek(SINE + k * 4)
+    return 0 - peek(SINE + (63 - k) * 4)
+
+
+def nstep(n):
+    # the phase step (of 256 per wave, in 1/65536) of MIDI note n at 22050 Hz: 440 Hz is n 69
+    f = 440 * 1024
+    while n > 69:
+        f = f * 1059 // 1000
+        n = n - 1
+    while n < 69:
+        f = f * 1000 // 1059
+        n = n + 1
+    return f * 761 // 1024                                   # (256 * 65536 / 22050 = 760.9 per hertz)
+
+
+def soundtick():
+    # as many samples as the time since the last asks for: a soft bell (each note fading), into the PCM out
+    global NIDX, NREM, PHASE, PINC, ENV, SPLAYED, SNDT, TUNE
+    if TUNE < 0:
+        return 0
+    t = msnow()
+    want = (t - SNDT) * 22050 // 1000
+    if want <= 0:
+        return 0
+    if want > 4000:
+        want = 4000
+    SNDT = SNDT + want * 1000 // 22050
+    m = melody(TUNE)
+    vol = VOL
+    if PAGE == P_RING:
+        vol = 100
+    i = 0
+    while i < want:
+        if NREM <= 0:
+            if peek8(m + NIDX * 2) == 0:
+                if TUNE >= 3 or PAGE == P_RING:
+                    NIDX = 0                                 # an alarm: again and again
+                    SPLAYED = 0
+                else:
+                    poke8(VARS + 12, 0)                      # a song: at its end it stops
+                    TUNE = -1
+                    return 1
+            c = peek8(m + NIDX * 2)
+            NREM = (peek8(m + NIDX * 2 + 1) - 48) * eighth(TUNE)
+            PINC = 0
+            if c != 32:
+                PINC = nstep(c)
+            ENV = 30000
+            NIDX = NIDX + 1
+        s = 0
+        if PINC > 0:
+            PHASE = PHASE + PINC
+            s = sine((PHASE >> 16) & 255) * (ENV >> 7) // 256 * vol // 100
+            ENV = ENV - ENV // 6000 - 1
+            if ENV < 0:
+                ENV = 0
+        if SNDFD >= 0:
+            poke(SNDBUF + i * 4, (s & 65535) | ((s & 65535) << 16))
+        NREM = NREM - 1
+        SPLAYED = SPLAYED + 1
+        i = i + 1
+    if SNDFD >= 0:
+        sys(4, SNDFD, SNDBUF, want * 4)
+    return 1
 
 
 # ---- the pack: over the cable (or from /res.pack) -------------------------------------------------------------------
@@ -2667,7 +3562,7 @@ def loadpack():
 
 
 def main():
-    global TICK, IDLE, SHOWT, FB, LINE, ROFF, GOFF, BOFF, M, W, H, SFD, LASTMIN, NIMG, OIMG, OPG, OSL, OFN, TXT, CR, COMP, NOTES
+    global TOASTT, LPF, ALD, MSG, TICK, IDLE, SHOWT, FB, LINE, ROFF, GOFF, BOFF, M, W, H, SFD, LASTMIN, NIMG, OIMG, OPG, OSL, OFN, TXT, CR, COMP, NOTES
     TXT = TB
     sys(39, "/proc", 493, 0)
     sys6(21, "proc", "/proc", "proc", 0, 0, 0)
@@ -2708,8 +3603,16 @@ def main():
     poke8(VARS + 3, 1)                                       # cellular on, the alarm of the morning on
     poke8(VARS + 7, 1)
     poke8(VARS + 10, 1)                                      # show touches: on (for now, to see the touch)
-    poke(ALM, 390)                                           # the alarms: 06:30, 09:00
-    poke(ALM + 4, 540)
+    poke8(VARS + 13, 1)                                      # the sideways keyboard by tilt: on
+    ALD = sys6(192, 0, 1024, 3, 34, -1, 0)
+    alload()
+    MSG = sys6(192, 0, 12 * 256 + 64, 3, 34, -1, 0)
+    msgload()
+    poke(AVC, 0x30B04C)
+    poke(AVC + 4, 0x0A84FF)
+    poke(AVC + 8, 0xFF9500)
+    poke(AVC + 12, 0x8E8E93)
+    sinemake()
     poke(DARKT, 1000)                                        # dark after 30 s, 90 s, 5 min, never
     poke(DARKT + 4, 3000)
     poke(DARKT + 8, 10000)
@@ -2747,6 +3650,17 @@ def main():
         if orient() == 1:
             hit = 1
         if elastic() == 1:
+            hit = 1
+        if DOWN == 1 and LPF == 0 and SLID < 0 and DRAG == 0 and ROT == 0 and ZG == 0 and PAGE < 40 and MENU == 0 and TICK - DOWNT >= 20:
+            if iabs(CX - DX) < 24 and iabs(CY - DY) < 24:
+                LPF = 1
+                if longpress(DX, DY) == 1:
+                    hit = 1
+        if TOASTT > 0:
+            TOASTT = TOASTT - 1
+            if TOASTT == 0:
+                hit = 1
+        if soundtick() == 1 and (PAGE == P_MUSIC or PAGE == 2) and TICK % 15 == 0:
             hit = 1
         if SHOWT > 0:
             SHOWT = SHOWT - 1

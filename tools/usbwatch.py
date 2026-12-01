@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # usbwatch.py - what Windows sees on USB, live: every device that comes or goes, with its ID, name and driver
-# (T125; NinuxOS Mobile M0.4.00). The first test of the phone's cable: run it, then plug and unplug the phone.
+# (T125; NinuxOS Mobile M0.5.00). The first test of the phone's cable: run it, then plug and unplug the phone.
 #   python tools/usbwatch.py
 # A device that is plugged in and shows NOTHING here never reached Windows: the cable (a charge-only cable has no data
 # wires), the port, or the phone. Sony's phones are VID 0FCE: 0DDE fastboot, ADDE flashmode, anything else Android.
