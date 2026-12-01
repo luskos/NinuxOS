@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.2.58 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.2.59 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1146,6 +1146,12 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.2.59** **The GPU path: the card's last interrupt (30 November 2026).** The Y520 with v3.2.58: the guest ran through
+to its poweroff (R14 0xFEE1DEAD, Linux's reboot magic) - and then NinuxOS stopped: a general protection fault at vmx_out+8,
+error 0x75B = the IDT's entry 0xEB: the card had sent an MSI (so its driver had turned them on) that waited in the LAPIC
+while interrupts were off; the card's MSI was turned off and our handler taken out of the IDT, and when popfq turned
+interrupts on it came to an empty gate. Now, the card's MSI off, interrupts are let in a moment while the handler is still
+there; then the handler goes.
 - [ ] **v3.2.58** **The GPU path: the guest's timer on before its first worker (30 November 2026).** The guest's Linux is built
 SMP now (CONFIG_SMP, NR_CPUS 4; one processor in the MP table): with an MP table its LAPIC timer (the TSC deadline) is put
 on in smp_prepare_cpus(), the first thing kernel_init does - before workqueue_init() and its sleep of one tick. The numbers
@@ -3715,7 +3721,7 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.58):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.59):
       106. *apitest (v3.2.35)*: open Apitest from the desk (or type `apitest` in the shell). Each line says a function, what it
 gave and ok / FAIL; the last line counts them. Photograph the window, or send the serial log's `apitest:` lines (QEMU).
 Every FAIL is a place of docs/API.md that does not do what it says.
