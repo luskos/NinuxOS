@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.2.61 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.2.62 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1146,6 +1146,9 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.2.62** **The GPU path: the frames reach NinuxOS's screen (30 November 2026).** Why the cube was not seen: the guest's
+kernel had no CONFIG_X86_IOPL_IOPERM (tinyconfig leaves it out), so nxgl's iopl(3) was refused and it never said "a frame is
+there" on port 0xEC - it drew and read back all the same. The kernel built with it; nxgl now says whether NinuxOS is told.
 - [ ] **v3.2.61** **The GPU path, step 5b: the 3D test (30 November 2026).** Mesa 25.2.8 built here from Ubuntu's source with
 only what nouveau needs (gallium nouveau, EGL, GBM, GLES 2; no LLVM): 23 MB; with glibc, libstdc++, zlib, zstd, libdrm and
 the test nxgl (tools/guest/nxgl/nxgl.c, build.sh) a cpio packed with xz, 7.0 MB: assets/guest/guestfs.cpio.xz. The cabinet
@@ -1157,7 +1160,8 @@ not RAM to Linux: nxgl draws a turning cube on the GPU (EGL on GBM, renderD128, 
 frame back into that place (/dev/mem) and says so with an OUT to port 0xEC: NinuxOS puts it on its screen, top right, the
 right way up. At the end nxgl says GL_RENDERER, the frames, the frames a second. printk.devkmsg=on: the guest's lines all
 come. Seen in QEMU: the disk's map whole with the guest area, the area read in (6 968 900 bytes); the guest with both
-archives in QEMU: vbios.rom and nxgl there, nxgl runs (no GPU there: "no DRM device").
+archives in QEMU: vbios.rom and nxgl there, nxgl runs (no GPU there: "no DRM device"). **Seen on the Y520 by the owner**:
+nxgl drew 2016 frames in 12 s - 168 frames a second, each read back - on the GTX 1050 Ti; but no cube on the screen.
 - [ ] **v3.2.60** **The GPU path, step 5a: the card's firmware in the guest (30 November 2026; the owner: "can we run an
 accelerated test now").** On Pascal nouveau turns the graphics engine on only with NVIDIA's signed firmware (ACR, GR, SEC2,
 NVDEC's scrubber): nvidia/gp107 from Ubuntu's linux-firmware-nvidia-graphics, unpacked (376 KB), inside the guest's
@@ -3741,7 +3745,7 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.61):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.62):
       106. *apitest (v3.2.35)*: open Apitest from the desk (or type `apitest` in the shell). Each line says a function, what it
 gave and ok / FAIL; the last line counts them. Photograph the window, or send the serial log's `apitest:` lines (QEMU).
 Every FAIL is a place of docs/API.md that does not do what it says.

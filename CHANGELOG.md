@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.2.62** (30 November 2026)
+  - The 3D test's frames reach NinuxOS's screen: the guest's kernel lets nxgl use the I/O port (iopl). The GTX 1050 Ti drew 168 frames a second under v3.2.61.
 - **v3.2.61** (30 November 2026)
   - The 3D test: Mesa (nouveau) and nxgl in a guest area of the stick; nxgl draws a turning cube on the GTX 1050 Ti and NinuxOS shows every frame on its screen.
 - **v3.2.60** (30 November 2026)

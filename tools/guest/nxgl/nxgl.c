@@ -122,7 +122,9 @@ int main(void)
         if (m != MAP_FAILED) { fr = m; px = (unsigned char *)m + 4096; }
     }
     if (!fr) printf("nxgl: /dev/mem at 0x%lx not open: the frames stay in the guest\n", NXFR_AT);
-    int port = iopl(3) == 0;
+    int port = iopl(3) == 0;            /* (the guest's kernel needs CONFIG_X86_IOPL_IOPERM for it - v3.2.62) */
+    if (!port) printf("nxgl: iopl(3) refused: NinuxOS is not told of the frames (they are drawn all the same)\n");
+    else printf("nxgl: every frame goes to NinuxOS's screen (port 0xEC, 0x%lx)\n", NXFR_AT);
     if (fr) { memset((void *)fr, 0, sizeof *fr); fr->magic = 0x5246584E; fr->width = W; fr->height = H;
               strncpy((char *)fr->renderer, ren ? ren : "?", sizeof fr->renderer - 1); }
 
