@@ -43,25 +43,30 @@ CSSH = 694                            # 854 / S
 
 # ---- what the slots show (the same numbers in phone.py) ----------------------------------------------------------
 V_TIME, V_DATE, V_WEEKDAY, V_DAYNUM, V_BATT, V_CALC, V_MONTHYEAR, V_CELL, V_MEM, V_UPTIME, V_MONTH, V_BRIGHT = range(1, 13)
+V_ONOFF, V_AUTODARK, V_KERNEL, V_ALARM, V_SW = range(13, 18)
 F_BATT, F_BRIGHT, F_VOLUME, F_MEM, F_TODAY = 20, 21, 22, 23, 24
 A_GOTO, A_BACK, A_TOGGLE, A_SLIDER, A_CALC, A_LOCK, A_RECAL = range(1, 8)
+A_DARK, A_VIBRATE, A_EXIT, A_SWGO, A_SWRESET, A_ALARMSET = range(8, 14)
 # variables (the switches): the same in the control centre and in Settings
 VAR = {'airplane': 0, 'wifi': 1, 'bluetooth': 2, 'cellular': 3, 'focus': 4, 'rotation': 5, 'flashlight': 6,
-       'alarm1': 7, 'alarm2': 8}
+       'alarm1': 7, 'alarm2': 8, 'touches': 10, 'tapvib': 11}
 
 APPS = ['Phone', 'Messages', 'Safari', 'Music', 'Camera', 'Photos', 'Mail', 'Settings', 'Weather', 'Clock', 'Maps',
         'Notes', 'Calculator', 'Calendar', 'Health', 'Wallet']
 P_LOCK, P_HOME, P_CC, P_NOTIF = 0, 1, 2, 3
 P_APP = {a: 4 + i for i, a in enumerate(APPS)}
-P_WIFI, P_BT, P_AIR, P_NOTE, P_DIAG = 20, 21, 22, 23, 24
+P_WIFI, P_BT, P_AIR, P_NOTE = 20, 21, 22, 23
+P_DISPLAY, P_SOUNDS, P_GENERAL, P_HOME2, P_STOPWATCH = 24, 25, 26, 27, 28
+P_DIAG, P_TORCH = 40, 41                 # drawn by the program itself (no picture)
 
 FONTFILE = {200: 'Inter-ExtraLight', 300: 'Inter-Light', 400: 'Inter-Regular', 500: 'Inter-Medium',
             600: 'Inter-SemiBold', 700: 'Inter-Bold'}
 CHARS = {V_TIME: '0123456789:', V_DATE: 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz, 0123456789',
          V_WEEKDAY: 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz', V_DAYNUM: '0123456789',
-         V_BATT: '0123456789%', V_CALC: '0123456789-.,E', V_MONTHYEAR: 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz 0123456789',
+         V_BATT: '0123456789%', V_CALC: '0123456789-.,Error', V_MONTHYEAR: 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz 0123456789',
          V_CELL: '0123456789', V_MEM: '0123456789 MB', V_UPTIME: '0123456789 hmdins', V_MONTH: 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz',
-         V_BRIGHT: '0123456789%'}
+         V_BRIGHT: '0123456789%', V_ONOFF: 'OnOf', V_AUTODARK: '0123456789 smiNevr', V_KERNEL: '0123456789.-perfLinux',
+         V_ALARM: '0123456789:', V_SW: '0123456789:.'}
 
 # ---- the names made NinuxOS's (nothing of Apple's on the phone) ----------------------------------------------------
 RENAME = [
@@ -81,9 +86,10 @@ body{padding:0!important;display:block!important;font-family:'Inter',sans-serif!
 .app-view{border-radius:0!important}
 .kb-hint,.toast{display:none!important}
 *{transition:none!important;animation:none!important}
+*::before,*::after{transition:none!important;animation:none!important}
 .lock-hint{opacity:.75!important}
 .app-view-body>*{flex-shrink:0!important}
-.dynamic-island::after{display:none!important}
+.dynamic-island{display:none!important}
 .app-badge{display:none!important}
 """
 
@@ -195,7 +201,8 @@ class Pack:
         every = ''.join(chr(c) for c in range(32, 127)) + '·'
         self.font(20, 500, every)          # font 0: every letter (the phone's own words, the keyboard)
         self.font(17, 600, every)          # font 1: titles (a note's, a row's)
-        self.font(15, 400, every)          # font 2: small text (the cast, a row's second line)
+        self.font(15, 400, every)          # font 2: small text (a row's second line)
+        self.font(54, 200, '0123456789:+- hm')   # font 3: big numbers (setting an alarm)
 
     def image(self, img):
         self.images.append((img.width, img.height, qoi(img)))
@@ -334,6 +341,13 @@ def setup(pg):
     pg.wait_for_timeout(200)
 
 
+def castslot(pg, timesel, rightsel):
+    r = pg.evaluate("""([a, b]) => { const t = nx.q(a).getBoundingClientRect(), s = nx.q(b).getBoundingClientRect();
+      return [(t.right + 12) * nx.S, (t.top - 3) * nx.S, (s.left - t.right - 24) * nx.S, (t.height + 6) * nx.S]; }""",
+                    [timesel, rightsel])
+    return {'kind': 5, 'r': r}
+
+
 def lock_page(pg, pack):
     # the lock screen's widgets: live ones (the system's, not the mockup's samples)
     pg.evaluate("""() => {
@@ -380,11 +394,11 @@ def lock_page(pg, pack):
       nx.fill(nx.q('#nxMemBar'), %d),
       nx.fill(nx.q('#nxBatBar'), %d),
       nx.hit(nx.qa('.lock-action')[1], %d, %d),
+      nx.hit(nx.qa('.lock-action')[0], %d, %d),
     ]""" % (V_TIME, CHARS[V_TIME], V_DATE, CHARS[V_DATE], V_TIME, CHARS[V_TIME], V_MEM, CHARS[V_MEM], V_UPTIME,
             CHARS[V_UPTIME], V_WEEKDAY, CHARS[V_WEEKDAY], V_DAYNUM, CHARS[V_DAYNUM], V_MONTH, CHARS[V_MONTH], V_BATT,
-            CHARS[V_BATT], F_BATT, F_MEM, F_BATT, A_GOTO, P_APP['Camera']))
-    slots.append({'kind': 5, 'r': pg.evaluate("nx.rect(nx.q('#dynamicIsland'))")})
-    slots.insert(0, pg.evaluate("nx.hit(nx.q('#dynamicIsland'), %d, %d)" % (A_GOTO, P_NOTIF)))
+            CHARS[V_BATT], F_BATT, F_MEM, F_BATT, A_GOTO, P_APP['Camera'], A_GOTO, P_TORCH))
+    slots.append(castslot(pg, '#lockTimeStatus', '#lockScreen .status-right'))
     pack.page(P_LOCK, shot(pg), 0, P_LOCK, slots)
 
 
@@ -398,9 +412,30 @@ def home_page(pg, pack):
         hits.append("nx.hit(nx.qa('.dock .app-icon')[%d], %d, %d)" % (i, A_GOTO, P_APP[a]))
     slots = pg.evaluate("() => [nx.text(nx.q('#homeTimeStatus'), %d, %r), nx.fill(nx.q('#batteryLevel2'), %d), %s]"
                         % (V_TIME, CHARS[V_TIME], F_BATT, ', '.join(hits)))
-    slots.append({'kind': 5, 'r': pg.evaluate("nx.rect(nx.q('#dynamicIsland'))")})
-    slots.insert(0, pg.evaluate("nx.hit(nx.q('#dynamicIsland'), %d, %d)" % (A_GOTO, P_NOTIF)))
+    slots.append(castslot(pg, '#homeTimeStatus', '#homeScreen .status-right'))
     pack.page(P_HOME, shot(pg), 0, P_LOCK, slots)
+
+
+HOME2 = [('Torch', '🔦', '#ffd60a,#ff9500'), ('Senses', '🧭', '#636366,#3a3a3c'), ('Stopwatch', '⏱️', '#ff9500,#ff6b5a'),
+         ('Constructor', '🔧', '#1c1c1e,#48484a')]
+
+
+def home2_page(pg, pack):
+    # the second page of home (the dots): the system's own tools
+    keep = pg.evaluate("() => { const g = nx.q('.apps-grid'); const k = g.innerHTML; g.innerHTML = %r; "
+                       "const d = nx.qa('.page-dots .dot'); d[0].classList.remove('active'); d[1].classList.add('active'); "
+                       "return k; }" % ''.join('<div class="app"><div class="app-icon" style="background:linear-gradient(135deg,%s)">'
+                                               '%s</div><span class="app-name">%s</span></div>' % (c, e, n) for n, e, c in HOME2))
+    pg.evaluate("nx.q('#homeTimeStatus').style.color = ''")
+    act = [(A_GOTO, P_TORCH), (A_GOTO, P_DIAG), (A_GOTO, P_STOPWATCH), (A_EXIT, 0)]
+    hits = ["nx.hit(nx.qa('.apps-grid .app')[%d], %d, %d)" % (i, a, g) for i, (a, g) in enumerate(act)]
+    hits += ["nx.hit(nx.qa('.dock .app-icon')[%d], %d, %d)" % (i, A_GOTO, P_APP[a]) for i, a in enumerate(APPS[:4])]
+    slots = pg.evaluate("() => [nx.text(nx.q('#homeTimeStatus'), %d, %r), nx.fill(nx.q('#batteryLevel2'), %d), %s]"
+                        % (V_TIME, CHARS[V_TIME], F_BATT, ', '.join(hits)))
+    slots.append(castslot(pg, '#homeTimeStatus', '#homeScreen .status-right'))
+    pack.page(P_HOME2, shot(pg), 0, P_LOCK, slots)
+    pg.evaluate("(k) => { nx.q('.apps-grid').innerHTML = k; const d = nx.qa('.page-dots .dot'); "
+                "d[1].classList.remove('active'); d[0].classList.add('active'); }", keep)
 
 
 def cc_page(pg, pack):
@@ -410,8 +445,8 @@ def cc_page(pg, pack):
     slots = pg.evaluate("() => [nx.fill(nx.qa('.cc-slider-fill')[0], %d), nx.fill(nx.qa('.cc-slider-fill')[1], %d)]"
                         % (F_BRIGHT, F_VOLUME))
     names = {'Airplane': 'airplane', 'Wi-Fi': 'wifi', 'Bluetooth': 'bluetooth', 'Cellular': 'cellular',
-             'Focus · Sleep': 'focus', 'Rotation Lock': 'rotation', 'Flashlight': 'flashlight'}
-    goto = {'Calculator': P_APP['Calculator'], 'Camera': P_APP['Camera'], 'Timer': P_APP['Clock']}
+             'Focus · Sleep': 'focus', 'Rotation Lock': 'rotation'}
+    goto = {'Calculator': P_APP['Calculator'], 'Camera': P_APP['Camera'], 'Timer': P_STOPWATCH, 'Flashlight': P_TORCH}
     hits = []
     for i, t in enumerate(tiles):
         el = "nx.qa('.cc-tile')[%d]" % i
@@ -427,7 +462,6 @@ def cc_page(pg, pack):
     hits.append("nx.hit(nx.qa('.cc-slider-bar')[1], %d, %d)" % (A_SLIDER, F_VOLUME))
     hits.append("nx.hit(nx.q('#screen'), %d, 0)" % A_BACK)         # anywhere else: closed
     slots += pg.evaluate('() => [%s]' % ', '.join(hits))
-    slots.append({'kind': 5, 'r': pg.evaluate("nx.rect(nx.q('#dynamicIsland'))")})
     pack.page(P_CC, shot(pg), 0, P_HOME, slots)
     pg.evaluate('closeControlCenter()')
 
@@ -446,7 +480,6 @@ def notif_page(pg, pack):
     }""")
     pg.evaluate('openNotifCenter()')
     slots = pg.evaluate("() => [nx.hit(nx.q('#screen'), %d, 0)]" % A_BACK)
-    slots.append({'kind': 5, 'r': pg.evaluate("nx.rect(nx.q('#dynamicIsland'))")})
     pack.page(P_NOTIF, shot(pg), 0, P_HOME, slots)
     pg.evaluate('closeNotifCenter()')
 
@@ -492,23 +525,135 @@ def toggles(pg, pack, full, pairs, row=True):
     return out
 
 
+def row(icon, bg, label, right='<div class="set-arrow">›</div>', rid=''):
+    return ('<div class="set-row" %s><div class="set-icon" style="background:%s;">%s</div><div class="set-label">%s</div>%s</div>'
+            % ('id="%s"' % rid if rid else '', bg, icon, label, right))
+
+
+def tog(tid, on=False):
+    return '<div class="toggle%s" id="%s"></div>' % (' on' if on else '', tid)
+
+
+def val(vid, text):
+    return '<div class="set-value" id="%s">%s</div><div class="set-arrow">›</div>' % (vid, text)
+
+
+def back(to='Settings'):
+    return '<div class="app-view-back" style="margin-bottom:8px;display:inline-flex;">‹ %s</div>' % to
+
+
+SETTINGS_HTML = (
+    '<div class="set-header" id="r-about"><div class="set-header-avatar">N</div><div class="set-header-info">'
+    '<div class="set-header-name">NinuxOS</div><div class="set-header-sub">Xperia PLAY · NinuxOS Mobile %s</div></div>'
+    '<div class="set-arrow">›</div></div>'
+    '<div class="set-group">' + row('✈️', '#ff9500', 'Airplane Mode', tog('t-air'), 'r-air')
+    + row('📶', '#0a84ff', 'Wi-Fi', val('v-wifi', 'Off'), 'r-wifi')
+    + row('🔵', '#0a84ff', 'Bluetooth', val('v-bt', 'Off'), 'r-bt')
+    + row('📡', '#30d158', 'Cellular', tog('t-cell'), 'r-cell') + '</div>'
+    '<div class="set-group">' + row('🔆', '#636366', 'Display & Brightness', rid='r-disp')
+    + row('🔊', '#ff375f', 'Sounds & Haptics', rid='r-snd') + '</div>'
+    '<div class="set-group">' + row('⚙️', '#8e8e93', 'General', rid='r-gen') + '</div>'
+    '<div style="text-align:center;font-size:11px;color:rgba(255,255,255,.25);padding:10px;">NinuxOS Mobile %s · Xperia PLAY R800i</div>'
+) % (VERSION, VERSION)
+
+
 def settings_live(pg, pack, full):
-    pg.evaluate("nx.q('.set-header-avatar').textContent = 'N'")
-    out = toggles(pg, pack, full, [('.set-group .toggle', VAR['airplane'])], row=False)
-    # the rows that open their pages (after the switch: a tap on the switch switches); Display: the touch again
-    return out + pg.evaluate("""() => {
-      const rows = nx.qa('.set-row');
-      const find = t => rows.find(r => r.textContent.includes(t));
-      return [nx.hit(find('Airplane'), %d, %d), nx.hit(find('Wi-Fi'), %d, %d), nx.hit(find('Bluetooth'), %d, %d),
-              nx.hit(find('Display'), %d, 0), nx.hit(find('General'), %d, %d)]; }"""
-                             % (A_GOTO, P_AIR, A_GOTO, P_WIFI, A_GOTO, P_BT, A_RECAL, A_GOTO, P_DIAG))
+    out = toggles(pg, pack, full, [('#t-air', VAR['airplane']), ('#t-cell', VAR['cellular'])])
+    out += pg.evaluate("""() => [nx.text(nx.q('#v-wifi'), %d, %r, {cell: 1}), nx.text(nx.q('#v-bt'), %d, %r, {cell: 2}),
+      nx.hit(nx.q('#r-wifi'), %d, %d), nx.hit(nx.q('#r-bt'), %d, %d), nx.hit(nx.q('#r-disp'), %d, %d),
+      nx.hit(nx.q('#r-snd'), %d, %d), nx.hit(nx.q('#r-gen'), %d, %d), nx.hit(nx.q('#r-about'), %d, %d)]"""
+                       % (V_ONOFF, CHARS[V_ONOFF], V_ONOFF, CHARS[V_ONOFF], A_GOTO, P_WIFI, A_GOTO, P_BT, A_GOTO, P_DISPLAY,
+                          A_GOTO, P_SOUNDS, A_GOTO, P_GENERAL, A_GOTO, P_GENERAL))
+    return out
 
 
-def sub_live(var):
+def radio_html(icon, name, tid, what):
+    return (back() + '<div class="set-group">' + row(icon, '#0a84ff', name, tog(tid)) + '</div>'
+            '<div class="set-section-title">Networks</div><div class="card-row"><div class="card-row-icon" '
+            'style="background:#636366;">🔎</div><div class="card-row-body"><strong>Not searching yet</strong>'
+            '<span>%s</span></div></div>' % what)
+
+
+def sub_live(var, tid):
     def live(pg, pack, full):
-        out = pg.evaluate("() => [nx.hit(nx.qa('.app-view-back')[1], %d, %d)]" % (A_GOTO, P_APP['Settings']))
-        return out + toggles(pg, pack, full, [('.app-view-body .toggle', var)])
+        out = toggles(pg, pack, full, [('#' + tid, var)])
+        return out + pg.evaluate("() => [nx.hit(nx.qa('.app-view-back')[1], %d, %d)]" % (A_GOTO, P_APP['Settings']))
     return live
+
+
+DISPLAY_HTML = (back() + '<div class="set-section-title">Brightness</div><div class="set-group">'
+                '<div class="set-row"><div class="set-icon" style="background:#636366;">🔆</div>'
+                '<div class="slider-track" id="sl-b"><div class="slider-fill" style="width:60%"></div></div></div></div>'
+                '<div class="set-group">' + row('🌙', '#5856d6', 'Dark by itself after', val('v-dark', '90 s'), 'r-dark')
+                + row('🎯', '#ff9500', 'Calibrate the touch', rid='r-cal')
+                + row('👆', '#0a84ff', 'Show touches', tog('t-touch'), 'r-touch') + '</div>')
+
+
+def display_live(pg, pack, full):
+    out = toggles(pg, pack, full, [('#t-touch', VAR['touches'])])
+    return out + pg.evaluate("""() => [nx.fill(nx.q('#sl-b .slider-fill'), %d), nx.hit(nx.q('#sl-b'), %d, %d),
+      nx.text(nx.q('#v-dark'), %d, %r), nx.hit(nx.q('#r-dark'), %d, 0), nx.hit(nx.q('#r-cal'), %d, 0),
+      nx.hit(nx.qa('.app-view-back')[1], %d, %d)]"""
+                             % (F_BRIGHT, A_SLIDER, F_BRIGHT, V_AUTODARK, CHARS[V_AUTODARK], A_DARK, A_RECAL, A_GOTO,
+                                P_APP['Settings']))
+
+
+SOUNDS_HTML = (back() + '<div class="set-section-title">Volume</div><div class="set-group">'
+               '<div class="set-row"><div class="set-icon" style="background:#ff375f;">🔊</div>'
+               '<div class="slider-track" id="sl-v"><div class="slider-fill" style="width:60%"></div></div></div></div>'
+               '<div class="set-group">' + row('📳', '#ff9500', 'Vibrate on tap', tog('t-vib'), 'r-vib')
+               + row('🔔', '#30d158', 'Test the vibration', rid='r-test') + '</div>'
+               '<div style="padding:10px 16px;font-size:13px;color:rgba(255,255,255,.5);">The sound itself comes with the'
+               ' Music object (the speaker of the MSM7x30).</div>')
+
+
+def sounds_live(pg, pack, full):
+    out = toggles(pg, pack, full, [('#t-vib', VAR['tapvib'])])
+    return out + pg.evaluate("""() => [nx.fill(nx.q('#sl-v .slider-fill'), %d), nx.hit(nx.q('#sl-v'), %d, %d),
+      nx.hit(nx.q('#r-test'), %d, 0), nx.hit(nx.qa('.app-view-back')[1], %d, %d)]"""
+                             % (F_VOLUME, A_SLIDER, F_VOLUME, A_VIBRATE, A_GOTO, P_APP['Settings']))
+
+
+def info(icon, bg, label, vid, text):
+    return row(icon, bg, label, '<div class="set-value" id="%s">%s</div>' % (vid, text))
+
+
+GENERAL_HTML = (back() + '<div class="set-section-title">About</div><div class="set-group">'
+                + info('📱', '#636366', 'Phone', 'v-model', 'Xperia PLAY R800i')
+                + info('🔷', '#0a84ff', 'NinuxOS Mobile', 'v-ver', VERSION)
+                + info('🐧', '#30d158', 'Kernel (the carry)', 'v-kern', '2.6.32.9-perf')
+                + info('🧠', '#5856d6', 'Memory free', 'v-mem', '312 MB')
+                + info('⏱️', '#ff9500', 'Up', 'v-up', '1h 12m')
+                + info('🔋', '#30d158', 'Battery', 'v-bat', '82%') + '</div>'
+                '<div class="set-section-title">Tools</div><div class="set-group">'
+                + row('🧭', '#636366', "The phone's senses", rid='r-sense')
+                + row('🔧', '#1c1c1e', 'Back to the constructor', rid='r-exit') + '</div>')
+
+
+def general_live(pg, pack, full):
+    return pg.evaluate("""() => [nx.text(nx.q('#v-kern'), %d, %r), nx.text(nx.q('#v-mem'), %d, %r),
+      nx.text(nx.q('#v-up'), %d, %r), nx.text(nx.q('#v-bat'), %d, %r), nx.hit(nx.q('#r-sense'), %d, %d),
+      nx.hit(nx.q('#r-exit'), %d, 0), nx.hit(nx.qa('.app-view-back')[1], %d, %d)]"""
+                       % (V_KERNEL, CHARS[V_KERNEL], V_MEM, CHARS[V_MEM], V_UPTIME, CHARS[V_UPTIME], V_BATT, CHARS[V_BATT],
+                          A_GOTO, P_DIAG, A_EXIT, A_GOTO, P_APP['Settings']))
+
+
+STOPWATCH_HTML = ('<div style="text-align:center;padding:60px 0 30px;"><div id="sw" style="font-size:64px;font-weight:200;'
+                  'letter-spacing:1px;">0:00.00</div></div><div style="display:flex;justify-content:space-around;">'
+                  '<div id="sw-reset" style="width:84px;height:84px;border-radius:50%;background:#333;display:flex;'
+                  'align-items:center;justify-content:center;font-size:17px;">Reset</div>'
+                  '<div id="sw-go" style="width:84px;height:84px;border-radius:50%;background:#0a3d1a;color:#30d158;'
+                  'display:flex;align-items:center;justify-content:center;font-size:16px;">Go / Stop</div></div>')
+
+
+def stopwatch_live(pg, pack, full):
+    return pg.evaluate("() => [nx.text(nx.q('#sw'), %d, %r), nx.hit(nx.q('#sw-go'), %d, 0), nx.hit(nx.q('#sw-reset'), %d, 0)]"
+                       % (V_SW, CHARS[V_SW], A_SWGO, A_SWRESET))
+
+
+CAMERA_HTML = ('<div class="card-row"><div class="card-row-icon" style="background:#636366;">📷</div><div class="card-row-body">'
+               '<strong>The camera needs its driver object</strong><span>The MSM camera of the Xperia PLAY - on the road '
+               'map (docs/MOBILE_ROADMAP.md). The torch is in the control centre.</span></div></div>')
 
 
 def calc_live(pg, pack, full):
@@ -526,9 +671,17 @@ def clock_live(pg, pack, full):
       b.children[0].textContent = '12:58'; b.children[1].textContent = 'Wednesday, September 28';
       return [nx.text(b.children[0], %d, %r), nx.text(b.children[1], %d, %r)]; }"""
                       % (V_TIME, CHARS[V_TIME], V_DATE, CHARS[V_DATE]))
-    pg.evaluate("nx.qa('.app-view-body .toggle').forEach((t, i) => t.setAttribute('data-nx', i))")
-    return out + toggles(pg, pack, full, [('.app-view-body .toggle[data-nx="0"]', VAR['alarm1']),
-                                          ('.app-view-body .toggle[data-nx="1"]', VAR['alarm2'])])
+    pg.evaluate("""() => { nx.qa('.app-view-body .toggle').forEach((t, i) => t.setAttribute('data-nx', i));
+      const v = nx.qa('.app-view-body .set-value'); v[0].textContent = '06:30'; v[1].textContent = '09:00';
+      v[2].parentElement.querySelector('.set-label').textContent = 'Stopwatch'; v[2].textContent = '';
+      nx.qa('.app-view-body .set-section-title')[1].textContent = 'Tools'; }""")
+    out += toggles(pg, pack, full, [('.app-view-body .toggle[data-nx="0"]', VAR['alarm1']),
+                                    ('.app-view-body .toggle[data-nx="1"]', VAR['alarm2'])], row=False)
+    out += pg.evaluate("""() => { const v = nx.qa('.app-view-body .set-value'); const r = nx.qa('.app-view-body .set-row');
+      return [nx.text(v[0], %d, %r, {cell: 0}), nx.text(v[1], %d, %r, {cell: 1}),
+              nx.hit(r[0], %d, 0), nx.hit(r[1], %d, 1), nx.hit(r[2], %d, %d)]; }"""
+                       % (V_ALARM, CHARS[V_ALARM], V_ALARM, CHARS[V_ALARM], A_ALARMSET, A_ALARMSET, A_GOTO, P_STOPWATCH))
+    return out
 
 
 def grab(pg, pack, el_js, tag):
@@ -582,6 +735,7 @@ def main():
         setup(pg)
         lock_page(pg, pack)
         home_page(pg, pack)
+        home2_page(pg, pack)
         cc_page(pg, pack)
         notif_page(pg, pack)
         for a in APPS:
@@ -596,16 +750,24 @@ def main():
                 live, prep = cal_live, CAL_PREP
             elif a == 'Notes':
                 live = notes_live
-            app_page(pg, pack, a, P_APP[a], P_HOME, prep, live)
+            body = {'Settings': SETTINGS_HTML, 'Camera': CAMERA_HTML}.get(a)
+            app_page(pg, pack, a, P_APP[a], P_HOME, prep, live, body)
         # the pages of Settings (each with "< Settings" back to Settings)
-        for path, idx, var in (('wifi', P_WIFI, VAR['wifi']), ('bluetooth', P_BT, VAR['bluetooth']),
-                               ('airplane', P_AIR, VAR['airplane'])):
-            pg.evaluate("isAppOpen=false; openApp('Settings', '', 'app-settings', '')")
-            html = pg.evaluate("(p) => { navigateSettings(p); return appViewBody.innerHTML; }", path)
-            pg.evaluate('closeApp()')
-            app_page(pg, pack, 'Settings', idx, P_APP['Settings'], None, sub_live(var), html)
+        sub = [(P_WIFI, 'Wi-Fi', radio_html('📶', 'Wi-Fi', 't-wifi', 'Finding networks needs the Wi-Fi object (the chip and'
+                                             ' its driver) - it comes with the network.'), sub_live(VAR['wifi'], 't-wifi')),
+               (P_BT, 'Bluetooth', radio_html('🔵', 'Bluetooth', 't-bt', 'Finding devices needs the Bluetooth object - it'
+                                              ' comes after Wi-Fi.'), sub_live(VAR['bluetooth'], 't-bt')),
+               (P_AIR, 'Airplane Mode', back() + '<div class="set-group">' + row('✈️', '#ff9500', 'Airplane Mode', tog('t-air2'))
+                + '</div>', sub_live(VAR['airplane'], 't-air2')),
+               (P_DISPLAY, 'Display & Brightness', DISPLAY_HTML, display_live),
+               (P_SOUNDS, 'Sounds & Haptics', SOUNDS_HTML, sounds_live),
+               (P_GENERAL, 'General', GENERAL_HTML, general_live)]
+        for idx, title, html, live in sub:
+            app_page(pg, pack, 'Settings', idx, P_APP['Settings'], "appViewTitle.textContent = %r" % title, live, html)
         # a note, read upright (written sideways: the program's own keyboard)
         app_page(pg, pack, 'Notes', P_NOTE, P_APP['Notes'], "appViewTitle.textContent = 'Note'", None, '<div></div>')
+        app_page(pg, pack, 'Clock', P_STOPWATCH, P_APP['Clock'], "appViewTitle.textContent = 'Stopwatch'", stopwatch_live,
+                 STOPWATCH_HTML)
         b.close()
     n = pack.write(out)
     print('build_res: %s - %d bytes: %d images, %d pages, %d slots, %d fonts %s'

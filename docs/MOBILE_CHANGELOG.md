@@ -7,6 +7,26 @@ Settings - so the owner always knows which build is on the phone. How to get it 
 
 Newest first.
 
+- **M0.4.00** (1 December 2026) - the owner's list, gone through
+  - **Settings' switches sat wrong**: the mockup animates a switch's knob, and its ON picture was taken mid-way (the knob
+    still at the left). Now nothing moves when the pictures are taken - every switch is where it is.
+  - **A press before the touchscreen was known** was lost (when its name is not one we know) and the lift then looked
+    like a swipe from the top: Notifications. The first device with a finger is the touchscreen at once; a lift with
+    no press seen is a plain tap.
+  - **Settings only what is real**: Airplane (turns the radios off), Wi-Fi and Bluetooth (On / Off shown live, their
+    pages say plainly that finding networks comes with the network object), Cellular; **Display & Brightness** (the
+    backlight slider, dark by itself after 30 s / 90 s / 5 min / never, calibrate the touch, show touches); **Sounds &
+    Haptics** (volume, vibrate on tap, test the vibration - the real vibrator); **General** (the phone, the version,
+    the kernel, free memory, uptime, battery - all live; the phone's senses; back to the constructor). The rows
+    without anything behind them are gone.
+  - **The island is gone**; the cast runs right to left in the status bar, from the clock to the signal.
+  - **The torch**: the Xperia PLAY has no camera flash - the screen itself, white at full light (the lock screen's
+    button, the control centre, home's second page); a tap turns it off.
+  - **Home's second page** (the dots): swipe left - Torch, Senses, Stopwatch, Constructor; swipe right: back.
+  - **The calculator is exact to the hundredth**: decimals, 7 / 2 = 3.5, 1.23 x 4 = 4.92, overflow and / 0: Error.
+  - **Alarms ring**: their times live and set (an hour or ten minutes either way); at the minute the phone wakes, a
+    full screen and the vibrator until tapped. **A stopwatch** (the control centre's Timer, Clock - Stopwatch).
+  - **The camera page says plainly** that the camera needs its driver object (on the road map).
 - **M0.3.02** (1 December 2026)
   - The owner: "almost nothing runs 100% ... the keyboard doesn't arise because the phone doesn't recognise rotation".
     The image makes only /dev/input/event0..7 and the PLAY has more input devices (touchscreen, keypad, the two game

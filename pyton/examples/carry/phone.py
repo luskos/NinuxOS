@@ -87,7 +87,28 @@ EVC = bytes(64)
 DEVN = bytes(512)
 TOUCHDEV = 0
 ACCDEV = 0
-P_DIAG = 24
+P_DIAG = 40
+P_TORCH = 41
+P_ALSET = 42
+P_RING = 43
+P_HOME2 = 27
+P_STOPW = 28
+P_CLOCK = 13
+P_SETTINGS = 11
+BACKTO = 1
+AUTOD = 1
+ALM = bytes(8)
+DARKT = bytes(16)
+ALIDX = 0
+RINGT = 0
+RUNG = -1
+SWRUN = 0
+SWACC = 0
+SWST = 0
+ENT = 0
+ED = 0
+CDOT = 0
+CERR = 0
 SLEEP = 0
 IDLE = 0
 TICK = 0
@@ -469,6 +490,8 @@ def blit(i, x, y, srow, top, bottom):
 
 
 def pagedata(k):
+    if PAGE >= 40:
+        return 0
     return peek(PK + OPG + PAGE * 32 + k * 4)
 
 
@@ -597,8 +620,14 @@ def setlight(v):
     return 0
 
 
+def msnow():
+    sys(263, 1, NOW, 0)                                      # CLOCK_MONOTONIC
+    return (peek(NOW) % 1000000) * 1000 + peek(NOW + 4) // 1000000
+
+
 def value(v, cell):
     # the text of the slot's value into TB; 0 if there is none
+    global TL
     tclear()
     t = now()
     if v == 1:
@@ -624,7 +653,7 @@ def value(v, cell):
         tnum(battery(), 0)
         tput("%")
     elif v == 6:
-        tnum(CV, 0)
+        calctext()
     elif v == 8:
         d = cell - CFIRST + 1
         if d >= 1 and d <= CLEN:
@@ -646,6 +675,42 @@ def value(v, cell):
     elif v == 12:
         tnum(LIGHT * 100 // 255, 0)
         tput("%")
+    elif v == 13:
+        if peek8(VARS + cell) == 1:
+            tput("On")
+        else:
+            tput("Off")
+    elif v == 14:
+        tput(nth("30 s|90 s|5 min|Never|", AUTOD))
+    elif v == 15:
+        n = readfile("/proc/version")
+        k = 0
+        sp = 0
+        while k < n and sp < 2:
+            if peek8(FBUF + k) == 32:
+                sp = sp + 1
+            k = k + 1
+        i = 0
+        while k + i < n and peek8(FBUF + k + i) != 32 and i < 30:
+            poke8(TB + i, peek8(FBUF + k + i))
+            i = i + 1
+        poke8(TB + i, 0)
+        TL = i
+    elif v == 16:
+        m = peek(ALM + cell * 4)
+        tnum(m // 60, 1)
+        tput(":")
+        tnum(m % 60, 1)
+    elif v == 17:
+        e = SWACC
+        if SWRUN == 1:
+            e = e + msnow() - SWST
+        cs = e // 10
+        tnum(cs // 6000, 0)
+        tput(":")
+        tnum((cs // 100) % 60, 1)
+        tput(".")
+        tnum(cs % 100, 1)
     return TL
 
 
@@ -670,6 +735,7 @@ def draw():
     global FB, LINE, CASTSL
     real = M + peek(VI + 20) * LINE + peek(VI + 16) * 4
     FB = real
+    CASTSL = -1
     if SLEEP == 1:
         box(0, 0, W, H, 0)
         sys(54, SFD, 17926, VI)
@@ -678,8 +744,15 @@ def draw():
         calscreen()
         sys(54, SFD, 17926, VI)
         return 0
-    if PAGE == P_DIAG:
-        diag()
+    if PAGE >= 40:
+        if PAGE == P_DIAG:
+            diag()
+        if PAGE == P_TORCH:
+            torch()
+        if PAGE == P_ALSET:
+            alset()
+        if PAGE == P_RING:
+            ringpage()
         sys(54, SFD, 17926, VI)
         return 0
     if ROT != 0:
@@ -738,7 +811,7 @@ def draw():
         noteview(top)
     if CASTSL >= 0:
         castdraw()
-    if SHOWT > 0:
+    if SHOWT > 0 and peek8(VARS + 10) == 1:
         glass(TPX - 16, TPY - 16, 32, 32, 16, 0xFFFFFF, 90, 0)
         glass(TPX - 5, TPY - 5, 10, 10, 5, 0x0A84FF, 256, 0)
     if ZM > 256:
@@ -746,6 +819,118 @@ def draw():
         FB = real
         zoomblit()
     sys(54, SFD, 17926, VI)
+    return 0
+
+
+def torch():
+    # no flash on the Xperia PLAY: the screen itself, white and at full light
+    box(0, 0, W, H, rgb(255, 255, 255))
+    tclear()
+    tput("Tap to turn the torch off")
+    tdraw(2, W // 2, H - 40, 1, 0x8E8E93, 256, 0)
+    return 0
+
+
+def button(x, y, w, h, label, col, tcol):
+    glass(x, y, w, h, h // 2, col, 256, 0)
+    tclear()
+    tput(label)
+    tdraw(0, x + w // 2, y + h // 2 + 7, 1, tcol, 256, 0)
+    return 0
+
+
+def alset():
+    # setting an alarm: the time big, an hour or ten minutes either way, Done
+    box(0, 0, W, H, 0)
+    tclear()
+    tput("< Clock")
+    tdraw(0, 20, 50, 0, 0x0A84FF, 256, 0)
+    tclear()
+    if ALIDX == 0:
+        tput("Morning")
+    else:
+        tput("Coffee")
+    tdraw(1, W // 2, 140, 1, 0xFFFFFF, 256, 0)
+    value(16, ALIDX)
+    tdraw(3, W // 2, 300, 1, 0xFFFFFF, 256, 0)
+    button(30, 380, 190, 64, "- 1 hour", 0x2C2C2E, 0xFFFFFF)
+    button(260, 380, 190, 64, "+ 1 hour", 0x2C2C2E, 0xFFFFFF)
+    button(30, 470, 190, 64, "- 10 min", 0x2C2C2E, 0xFFFFFF)
+    button(260, 470, 190, 64, "+ 10 min", 0x2C2C2E, 0xFFFFFF)
+    button(30, 600, 420, 64, "Set the alarm", 0x0A84FF, 0xFFFFFF)
+    return 0
+
+
+def ringpage():
+    box(0, 0, W, H, rgb(255, 149, 0))
+    tclear()
+    tput("Alarm")
+    tdraw(1, W // 2, 220, 1, 0xFFFFFF, 256, 0)
+    value(16, RINGT)
+    tdraw(3, W // 2, 360, 1, 0xFFFFFF, 256, 0)
+    tclear()
+    tput("Tap anywhere to stop")
+    tdraw(0, W // 2, 600, 1, 0xFFFFFF, 256, 0)
+    return 0
+
+
+def ringstop():
+    vibrate(0)
+    return goto(BACKTO)
+
+
+def codetap(x, y):
+    # a tap on a page the program draws itself
+    global ALM
+    if PAGE == P_DIAG:
+        if y < 120:
+            return goto(BACKTO)
+        return 1
+    if PAGE == P_TORCH or PAGE == P_RING:
+        if PAGE == P_RING:
+            return ringstop()
+        return goto(BACKTO)
+    if PAGE == P_ALSET:
+        m = peek(ALM + ALIDX * 4)
+        if y < 120:
+            return goto(P_CLOCK)
+        if y >= 380 and y < 444:
+            if x < 240:
+                m = m - 60
+            else:
+                m = m + 60
+        if y >= 470 and y < 534:
+            if x < 240:
+                m = m - 10
+            else:
+                m = m + 10
+        if y >= 600 and y < 664:
+            poke8(VARS + 7 + ALIDX, 1)
+            cast("Alarm set")
+            return goto(P_CLOCK)
+        m = (m + 1440) % 1440
+        poke(ALM + ALIDX * 4, m)
+        return 1
+    return 0
+
+
+def alarms():
+    # at every new minute: an alarm on, its time now - it rings (the phone woken)
+    global RINGT, RUNG
+    t = now()
+    m = (t // 60) % 1440
+    if m == RUNG:
+        return 0
+    k = 0
+    while k < 2:
+        if peek8(VARS + 7 + k) == 1 and peek(ALM + k * 4) == m:
+            RUNG = m
+            RINGT = k
+            if SLEEP == 1:
+                wake()
+            goto(P_RING)
+            return 1
+        k = k + 1
     return 0
 
 
@@ -763,7 +948,7 @@ def diag():
     tput("< Settings")
     tdraw(0, 20, 50, 0, 0x0A84FF, 256, 0)
     tclear()
-    tput("The phone's senses - M0.3.02")
+    tput("The phone's senses - M0.4.00")
     y = dline(100, 1, 0xFFFFFF)
     tclear()
     tput("Touch raw ")
@@ -868,55 +1053,183 @@ def calscreen():
 
 # ---- what a touch does ----------------------------------------------------------------------------------------------
 
+def p10(n):
+    if n == 0:
+        return 1
+    if n == 1:
+        return 10
+    return 100
+
+
+def cmul(a, b):
+    # a * b of hundredths, exact; CERR when too big
+    global CERR
+    neg = 0
+    if a < 0:
+        a = 0 - a
+        neg = 1 - neg
+    if b < 0:
+        b = 0 - b
+        neg = 1 - neg
+    hi = a // 100
+    lo = a % 100
+    if hi > 0 and b > 2000000000 // hi:
+        CERR = 1
+        return 0
+    r = hi * b
+    if lo > 0 and b > 2000000000 // lo:
+        CERR = 1
+        return 0
+    r2 = lo * b // 100
+    if r > 2000000000 - r2:
+        CERR = 1
+        return 0
+    r = r + r2
+    if neg == 1:
+        return 0 - r
+    return r
+
+
+def cdiv(a, b):
+    # a / b of hundredths, to the hundredth (rounded down)
+    global CERR
+    if b == 0:
+        CERR = 1
+        return 0
+    neg = 0
+    if a < 0:
+        a = 0 - a
+        neg = 1 - neg
+    if b < 0:
+        b = 0 - b
+        neg = 1 - neg
+    q = a // b
+    r = a % b
+    if q > 20000000:
+        CERR = 1
+        return 0
+    if b <= 20000000:
+        f = r * 100 // b
+    else:
+        f = r // (b // 100)
+    q = q * 100 + f
+    if neg == 1:
+        return 0 - q
+    return q
+
+
+def calctext():
+    # CV (hundredths) as it is read: 3.5, 12, -0.25, Error; while a number is typed, as typed (3. / 3.50)
+    if CERR == 1:
+        tput("Error")
+        return 0
+    v = CV
+    if v < 0:
+        tput("-")
+        v = 0 - v
+    tnum(v // 100, 0)
+    f = v % 100
+    d = 0
+    if CNEW == 0 and CDOT == 1:
+        d = ED
+        tput(".")
+    elif f != 0:
+        d = 2
+        if f % 10 == 0:
+            d = 1
+        tput(".")
+    if d == 1:
+        tnum(f // 10, 0)
+    if d == 2:
+        tnum(f, 1)
+    return 0
+
+
 def calcpress(k):
-    global CV, CACC, COP, CNEW
+    global CV, CACC, COP, CNEW, ENT, ED, CDOT, CERR
+    if CERR == 1 and k != 67:
+        return 0
     if k >= 48 and k <= 57:
         if CNEW == 1:
-            CV = 0
+            ENT = 0
+            ED = 0
+            CDOT = 0
             CNEW = 0
-        if CV < 100000000 and CV > -100000000:
-            CV = CV * 10 + (k - 48)
+        if CDOT == 0:
+            if ENT * 10 + (k - 48) < 10000000:
+                ENT = ENT * 10 + (k - 48)
+        elif ED < 2:
+            ENT = ENT * 10 + (k - 48)
+            ED = ED + 1
+        CV = ENT * (100 // p10(ED))
+        return 0
+    if k == 46:                                              # .
+        if CNEW == 1:
+            ENT = 0
+            ED = 0
+            CNEW = 0
+            CV = 0
+        CDOT = 1
         return 0
     if k == 67:                                              # AC
         CV = 0
         CACC = 0
         COP = 0
         CNEW = 1
+        CERR = 0
+        CDOT = 0
         return 0
     if k == 110:                                             # +/-
         CV = 0 - CV
+        ENT = 0 - ENT
         return 0
     if k == 37:                                              # %
         CV = CV // 100
-        return 0
-    if k == 46:                                              # . (whole numbers for now)
+        CNEW = 1
         return 0
     if COP == 43:
         CV = CACC + CV
     if COP == 45:
         CV = CACC - CV
     if COP == 42:
-        CV = CACC * CV
+        CV = cmul(CACC, CV)
     if COP == 47:
-        if CV != 0:
-            CV = CACC // CV
+        CV = cdiv(CACC, CV)
+    if CV > 2000000000 or CV < -2000000000:
+        CERR = 1
     COP = 0
     if k != 61:
         COP = k
     CACC = CV
     CNEW = 1
+    CDOT = 0
     return 0
 
 
 def goto(p):
-    global PAGE, SCROLL
+    global PAGE, SCROLL, BACKTO
+    if p >= 40 and PAGE < 40:
+        BACKTO = PAGE
+    if p == P_TORCH:
+        blight(255)
+    if PAGE == P_TORCH and p != P_TORCH:
+        blight(LIGHT)
     PAGE = p
     SCROLL = 0
     return 1
 
 
+def vibrate(ms):
+    fd = sys(5, "/sys/class/timed_output/vibrator/enable", 1, 0)
+    if fd >= 0:
+        p = numtext(ms, 0)
+        sys(4, fd, p, nlen(p))
+        sys(6, fd, 0, 0)
+    return 0
+
+
 def act(a, arg, x, sx, sw):
-    global VOL
+    global VOL, AUTOD, SWRUN, SWACC, SWST, ALIDX
     if a == 1:
         return goto(arg)
     if a == 2:
@@ -947,6 +1260,30 @@ def act(a, arg, x, sx, sw):
     if a == 7:
         recal()
         return 1
+    if a == 8:
+        AUTOD = (AUTOD + 1) % 4
+        return 1
+    if a == 9:
+        vibrate(400)
+        return 1
+    if a == 10:
+        notessave()
+        sys(1, 0, 0, 0)                                      # to the constructor
+    if a == 11:
+        if SWRUN == 1:
+            SWACC = SWACC + msnow() - SWST
+            SWRUN = 0
+        else:
+            SWST = msnow()
+            SWRUN = 1
+        return 1
+    if a == 12:
+        SWRUN = 0
+        SWACC = 0
+        return 1
+    if a == 13:
+        ALIDX = arg
+        return goto(P_ALSET)
     return 0
 
 
@@ -995,12 +1332,14 @@ def finger():
     dx = UX - DX
     if ROT != 0:
         return edtap(UX, UY)
-    if PAGE == P_DIAG:
-        if UY < 120:
-            return goto(11)
-        return 1
+    if PAGE >= 40:
+        return codetap(UX, UY)
     if DRAG == 1:
         return 0
+    if PAGE == 1 and dx < -80 and iabs(dy) < 70:
+        return goto(P_HOME2)                                 # home: its second page, to the left
+    if PAGE == P_HOME2 and dx > 80 and iabs(dy) < 70:
+        return goto(1)
     if PAGE == 0:
         if dy < -100:
             return goto(1)
@@ -1009,7 +1348,7 @@ def finger():
                 return goto(2)
             return goto(3)
         return tapat(UX, UY)
-    if PAGE == 1 or PAGE == 0:
+    if PAGE == 1 or PAGE == 0 or PAGE == P_HOME2:
         if DY < 90 and dy > 60:
             if DX > W // 2:
                 return goto(2)
@@ -1019,7 +1358,7 @@ def finger():
                 return goto(2)
             return goto(3)
     if DY > H - 60 and dy < -60:                              # up from the home bar
-        if PAGE == 1:
+        if PAGE == 1 or PAGE == P_HOME2:
             return goto(0)
         return goto(1)
     if (PAGE == 2 or PAGE == 3) and dy < -60:
@@ -1032,7 +1371,7 @@ def finger():
 def moved():
     # the finger moves while down: a page taller than the screen scrolls under its header
     global DRAG, SCROLL
-    if PAGE == P_DIAG:
+    if PAGE >= 40:
         return 0
     top = pagedata(1)
     if top == 0 or ZM > 256 or ZG == 1 or ROT != 0:
@@ -1161,8 +1500,14 @@ def onkey(code):
         if code == 102 or code == 158 or code == 28:         # Home, Back, Start wake it too
             return wake()
         return 0
-    if PAGE == P_DIAG and code == 158:
-        return goto(11)
+    if PAGE == P_RING:
+        return ringstop()
+    if PAGE >= 40 and code == 158:
+        if PAGE == P_ALSET:
+            return goto(P_CLOCK)
+        return goto(BACKTO)
+    if code == 102 and PAGE == P_TORCH:
+        blight(LIGHT)
     if ROT != 0 and (code == 158 or code == 102):            # Back / Home while writing: kept, the keyboard closed
         notessave()
         ROT = 0
@@ -1293,7 +1638,7 @@ def pump():
             cl = peek8(FCL + j)
             if t == 1:
                 IDLE = 0                                     # a key or a finger: the phone is in use
-            if cl == 0 and t == 3 and co >= 47 and TOUCHDEV == 0:
+            if cl == 0 and TOUCHDEV == 0 and ((t == 3 and co >= 47) or (t == 1 and co == 330)):
                 poke8(FCL + j, 1)                            # no touchscreen by name: the first with fingers
                 TOUCHDEV = 1
                 cl = 1
@@ -1435,6 +1780,9 @@ def touch():
         return 0
     if PEND == 2:
         PEND = 0
+        if DOWN == 0:                                        # a lift with no press seen: a tap where it is
+            DX = x
+            DY = y
         DOWN = 0
         UX = x
         UY = y
@@ -1447,6 +1795,8 @@ def touch():
             hit = 1
         elif finger() == 1:
             hit = 1
+            if peek8(VARS + 11) == 1:
+                vibrate(15)
         else:
             hit = 1                                          # (the dot is drawn anyway)
         DRAG = 0
@@ -1658,8 +2008,27 @@ def castmake():
     cput(TB)
     csep()
     TXT = CASTB
-    CASTW = twidth(2)
+    CASTW = twidth(1)
     TXT = TB
+    return 0
+
+
+def pagerect(x, y, w, h):
+    # a part of the page's own picture back on the screen (where the cast runs)
+    i = pagedata(0)
+    e = PK + OIMG + i * 16
+    iw = peek(e)
+    m = image(i)
+    j = 0
+    while j < h:
+        s = m + ((y + j) * iw + x) * 4
+        d = FB + (y + j) * LINE + x * 4
+        se = s + w * 4
+        while s < se:
+            poke(d, peek(s))
+            s = s + 4
+            d = d + 4
+        j = j + 1
     return 0
 
 
@@ -1671,14 +2040,14 @@ def castdraw():
     y = slot(CASTSL, 3)
     w = slot(CASTSL, 4)
     h = slot(CASTSL, 5)
-    glass(x, y, w, h, h // 2, 0x000000, 256, 0)
+    pagerect(x, y, w, h)
     if CASTW == 0 or CASTX < 0 - CASTW:
         castmake()
-        CASTX = w - 36
-    CL = x + 16
-    CR = x + w - 16
+        CASTX = w
+    CL = x
+    CR = x + w
     TXT = CASTB
-    tdraw(2, x + 16 + CASTX, y + h // 2 + 6, 0, 0xFFFFFF, 256, 0)
+    tdraw(1, x + CASTX, y + h // 2 + 7, 0, 0xFFFFFF, 256, 0)
     TXT = TB
     CL = 0
     CR = W
@@ -2338,6 +2707,13 @@ def main():
     OFN = peek(PK + 32)
     poke8(VARS + 3, 1)                                       # cellular on, the alarm of the morning on
     poke8(VARS + 7, 1)
+    poke8(VARS + 10, 1)                                      # show touches: on (for now, to see the touch)
+    poke(ALM, 390)                                           # the alarms: 06:30, 09:00
+    poke(ALM + 4, 540)
+    poke(DARKT, 1000)                                        # dark after 30 s, 90 s, 5 min, never
+    poke(DARKT + 4, 3000)
+    poke(DARKT + 8, 10000)
+    poke(DARKT + 12, 0)
     COMP = sys6(192, 0, W * H * 4, 3, 34, -1, 0)            # where a zoomed page is made
     NOTES = sys6(192, 0, NMAX * 1024 + 1024, 3, 34, -1, 0)
     notesload()
@@ -2355,11 +2731,18 @@ def main():
             if hit == 1:
                 draw()
             continue
-        if IDLE > 3000 and PAGE != P_DIAG and CAL == 2:     # 90 s untouched: dark (Power or a double tap wakes it)
+        lim = peek(DARKT + AUTOD * 4)
+        if lim > 0 and IDLE > lim and PAGE < 40 and CAL == 2 and SWRUN == 0:   # untouched: dark (Power / double tap)
             gosleep()
             draw()
             continue
         if PAGE == P_DIAG and TICK % 5 == 0:
+            hit = 1
+        if PAGE == P_STOPW and SWRUN == 1 and TICK % 3 == 0:
+            hit = 1
+        if PAGE == P_RING and TICK % 40 == 0:
+            vibrate(700)
+        if alarms() == 1:
             hit = 1
         if orient() == 1:
             hit = 1
