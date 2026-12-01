@@ -317,6 +317,7 @@ class Pack:
             imtab.append((w, h, at, len(q)))
             blob += q + b'\0' * (-len(q) % 4)
             at += len(q) + (-len(q) % 4)
+        assert len(self.images) <= 512, 'the phone keeps at most 512 pictures (IMGP in phone.py)'
         out = bytearray(struct.pack('<12i', 0x3152584E, len(self.images), len(self.pages), len(self.slots), len(fonts),
                                     off_images, off_pages, off_slots, off_fonts, at, 0, 0))
         for t in imtab:

@@ -27,7 +27,7 @@ NOW = bytes(8)
 NB = bytes(32)
 TB = bytes(128)
 QIX = bytes(256)
-IMGP = bytes(256)
+IMGP = bytes(2048)
 VARS = bytes(64)
 NFD = 0
 FB = 0
@@ -335,6 +335,22 @@ EVTMP = bytes(64)
 EASEB = bytes(32)
 ANV = -1
 P_SMSNEW = 54
+FBW = 0
+FBSZ = 0
+AFD = -1
+ABASE = 0
+ASIZE = 0
+XBG = 0
+XBGK = -1
+WPB = 0
+WPK = -1
+TMPW = bytes(8)
+CLEAN = 0
+FXOK = 0
+FXR = bytes(32)
+FXN = 0
+IMGR = 0
+DCHILD = 0
 TELB = 0
 TCHILD = 0
 MDMFD = -1
@@ -436,13 +452,34 @@ def box(x, y, w, h, c):
         w = W - x
     if y + h > H:
         h = H - y
-    j = 0
+    if w <= 0 or h <= 0:
+        return 0
+    a = FB + y * LINE + x * 4
+    e = a + w * 4
+    while a < e:
+        poke(a, c)
+        a = a + 4
+    a = FB + y * LINE + x * 4
+    if h == 1:
+        return 0
+    if w * h < 2048:
+        j = 1
+        while j < h:
+            cpw(a + j * LINE, a, w)
+            j = j + 1
+        return 0
+    if x == 0 and w == W and LINE == W * 4:
+        k = 1                                                # the rows doubled: 1, 2, 4, 8 ... (a dozen calls)
+        while k < h:
+            n = k
+            if k + n > h:
+                n = h - k
+            fcopy(a + k * LINE, a, n * LINE)
+            k = k + n
+        return 0
+    j = 1
     while j < h:
-        a = FB + (y + j) * LINE + x * 4
-        e = a + w * 4
-        while a < e:
-            poke(a, c)
-            a = a + 4
+        fcopy(a + j * LINE, a, w * 4)
         j = j + 1
     return 0
 
@@ -473,6 +510,31 @@ def glass(x, y, w, h, rad, col, al, top):
     b = col & 255
     if rad * 2 > h:
         rad = h // 2
+    if al >= 256:
+        c = rgb(r, g, b)
+        mid = 0
+        j = 0
+        while j < h:
+            if y + j >= top and y + j < H:
+                k = inset(j, h, rad)
+                x0 = x + k
+                x1 = x + w - k
+                if x0 < 0:
+                    x0 = 0
+                if x1 > W:
+                    x1 = W
+                a = FB + (y + j) * LINE + x0 * 4
+                if k == 0 and mid != 0 and x1 - x0 >= 64:
+                    fcopy(a, mid, (x1 - x0) * 4)
+                else:
+                    e = FB + (y + j) * LINE + x1 * 4
+                    while a < e:
+                        poke(a, c)
+                        a = a + 4
+                    if k == 0 and mid == 0:
+                        mid = FB + (y + j) * LINE + x0 * 4
+            j = j + 1
+        return 0
     j = 0
     while j < h:
         if y + j >= top and y + j < H:
@@ -597,6 +659,8 @@ def tdraw(f, x, y, align, col, al, top):
         gy = y + peek(gl + 8)
         src = data + peek(gl + 20)
         j = 0
+        if gx + bw <= CL or gx >= CR:
+            j = bh                                           # outside the clip: skipped whole
         while j < bh:
             yy = gy + j
             if yy >= top and yy < H:
@@ -680,6 +744,12 @@ def qoi(src, n, dst):
 def image(i):
     # the picture i, decoded once (on its first showing) into memory of its own
     m = peek(IMGP + i * 4)
+    if IMGR != 0:
+        if peek8(IMGR + i) == 0:
+            e = PK + OIMG + i * 16
+            qoi(PK + peek(e + 8), peek(e + 12), m)
+            poke8(IMGR + i, 1)
+        return m
     if m != 0:
         return m
     e = PK + OIMG + i * 16
@@ -695,20 +765,17 @@ def blit(i, x, y, srow, top, bottom):
     w = peek(e)
     h = peek(e + 4)
     m = image(i)
-    j = srow
-    while j < h:
-        yy = y + j - srow
-        if yy >= bottom:
-            return 0
-        if yy >= top:
-            s = m + j * w * 4
-            se = s + w * 4
-            d = FB + yy * LINE + x * 4
-            while s < se:
-                poke(d, peek(s))
-                s = s + 4
-                d = d + 4
-        j = j + 1
+    j0 = srow                                                # the picture's rows that land in top .. bottom - 1
+    if y < top:
+        j0 = srow + top - y
+    j1 = h
+    if srow + bottom - y < j1:
+        j1 = srow + bottom - y
+    if j0 < 0:
+        j0 = 0
+    if j1 <= j0:
+        return 0
+    rows(FB + (y + j0 - srow) * LINE + x * 4, LINE, m + j0 * w * 4, w * 4, w * 4, j1 - j0)
     return 0
 
 
@@ -1124,12 +1191,13 @@ def drawpage():
             tw = twidth(0) + 40
             glass(W // 2 - tw // 2, H - 230, tw, 50, 25, 0x2C2C2E, 245, 0)
             tdraw(0, W // 2, H - 198, 1, 0xFFFFFF, 256, 0)
-        if RIPT > 0:
-            pressfx(0)
         if ZM > 256:
             LINE = keep
             FB = real
             zoomblit()
+        elif DRAWTO == 0:
+            fxsnap()
+            fxdraw(0)
         sys(54, SFD, 17926, VI)
         return 0
     if ROT != 0:
@@ -1213,7 +1281,6 @@ def drawpage():
         noteview(top)
     if CASTSL >= 0:
         castdraw()
-    pressfx(top)
     if MENU == 1:
         menudraw()
     if TOASTT > 0:
@@ -1229,6 +1296,9 @@ def drawpage():
         LINE = keep
         FB = real
         zoomblit()
+    elif DRAWTO == 0:
+        fxsnap()
+        fxdraw(top)
     sys(54, SFD, 17926, VI)
     return 0
 
@@ -1737,7 +1807,7 @@ def diag():
     tput("< Settings")
     tdraw(0, 20, 50, 0, 0x0A84FF, 256, 0)
     tclear()
-    tput("The phone's senses - M0.9.10")
+    tput("The phone's senses - M0.9.20")
     y = dline(100, 1, 0xFFFFFF)
     tclear()
     tput("Touch raw ")
@@ -2920,7 +2990,8 @@ def touch():
                 hit = 1
             elif k >= 0 and PAGE != 0:
                 PRESSK = k                                   # pressed: shown darker until the finger lifts
-                hit = 1
+                if fxframe() == 0:
+                    hit = 1
         if PEND == 1:
             PEND = 0
             return hit
@@ -2970,8 +3041,11 @@ def touch():
                     RIPT = 9                                 # a ripple from the tap
                     RIPX = x
                     RIPY = y
+                    if hit == 1 and FXOK == PAGE + 1:
+                        hit = 1
             elif pk >= 0:
-                hit = 1
+                if fxframe() == 0:
+                    hit = 1
             else:
                 hit = 1                                      # (the dot is drawn anyway)
         DRAG = 0
@@ -3117,20 +3191,25 @@ def zoomblit():
         poke(XT + sx * 4, px * 4)
         sx = sx + 1
     sy = 0
+    last = -1
     while sy < H:
         py = pgy(sy)
         if py < 0:
             py = 0
         if py >= H:
             py = H - 1
-        s = COMP + py * W * 4
         d = FB + sy * LINE
-        e = d + W * 4
-        t = XT
-        while d < e:
-            poke(d, peek(s + peek(t)))
-            d = d + 4
-            t = t + 4
+        if py == last:
+            fcopy(d, d - LINE, W * 4)
+        else:
+            s = COMP + py * W * 4
+            e = d + W * 4
+            t = XT
+            while d < e:
+                poke(d, peek(s + peek(t)))
+                d = d + 4
+                t = t + 4
+        last = py
         sy = sy + 1
     return 0
 
@@ -3233,16 +3312,7 @@ def pagerect(x, y, w, h):
     e = PK + OIMG + i * 16
     iw = peek(e)
     m = image(i)
-    j = 0
-    while j < h:
-        s = m + ((y + j) * iw + x) * 4
-        d = FB + (y + j) * LINE + x * 4
-        se = s + w * 4
-        while s < se:
-            poke(d, peek(s))
-            s = s + 4
-            d = d + 4
-        j = j + 1
+    rows(FB + y * LINE + x * 4, LINE, m + (y * iw + x) * 4, iw * 4, w * 4, h)
     return 0
 
 
@@ -4133,6 +4203,9 @@ def leave():
     if TCHILD > 0:
         sys(37, TCHILD, 9, 0)                                # the telephony process too (it holds the modem)
         sys6(114, TCHILD, 0, 0, 0, 0, 0)
+    if DCHILD > 0:
+        sys(37, DCHILD, 9, 0)
+        sys6(114, DCHILD, 0, 0, 0, 0, 0)
     notessave()
     sys(1, 0, 0, 0)
     return 0
@@ -4653,7 +4726,7 @@ def loadpack():
     return receive()
 
 
-# ---- M0.9.10: themes, the gallery, files, Snake, Blocks ----------------------------------------------------------------
+# ---- M0.9.20: themes, the gallery, files, Snake, Blocks ----------------------------------------------------------------
 
 def th(k):
     # the chosen theme's colour k (0 background, 1 card, 2..5 accents, 6 text, 7 dim, 8..11 the combination)
@@ -4722,9 +4795,20 @@ def prefload():
 
 
 def pagebg():
-    # the background of the system's own pages: the theme's, or the chosen wallpaper, dimmed
+    # the background of the system's own pages: the theme's, or the chosen wallpaper, dimmed (made once, then copied)
+    global WPK, FB, LINE
     if WALL >= 0:
-        return wallpaper(WALL, 80)
+        if WPK != WALL:
+            keep = FB
+            kl = LINE
+            FB = WPB
+            LINE = W * 4
+            wallpaper(WALL, 80)
+            FB = keep
+            LINE = kl
+            WPK = WALL
+        rows(FB, LINE, WPB, W * 4, W * 4, H)
+        return 0
     box(0, 0, W, H, scr(th(0)))
     return 0
 
@@ -5754,7 +5838,7 @@ def gamekey(code):
     return bdrop()
 
 
-# ---- the slide: the game menu (M0.9.10) ----------------------------------------------------------------------------
+# ---- the slide: the game menu (M0.9.20) ----------------------------------------------------------------------------
 # The PLAY's gamepad slides out: the phone is held sideways, and NinuxOS turns into a menu of its own for the D-pad -
 # categories across, their items down (as the PSP's), in the theme's colours. The slide closed: back to the phone.
 
@@ -5919,12 +6003,19 @@ def xicon(c, x, y, s, col):
 
 
 def xmb():
-    c0 = th(0)
-    c1 = lerpc(th(0), th(2), 1, 4)
-    y = 0
-    while y < H:
-        box(0, y, W, 1, scr(lerpc(c0, c1, y, H)))
-        y = y + 1
+    global XBGK, FB
+    if XBGK != THEME:                                        # the gradient made once for the theme, kept
+        keep = FB
+        FB = XBG
+        c0 = th(0)
+        c1 = lerpc(th(0), th(2), 1, 4)
+        y = 0
+        while y < H:
+            box(0, y, W, 1, scr(lerpc(c0, c1, y, H)))
+            y = y + 1
+        FB = keep
+        XBGK = THEME
+    rows(FB, LINE, XBG, W * 4, W * 4, H)
     x = 0
     while x < W:                                              # the wave
         s = sine((x // 3 + WPH) & 255)
@@ -6068,7 +6159,7 @@ def xmbfinger(dx, dy):
     return 0
 
 
-# ---- the sound's volume through ALSA's controls (M0.9.10) ----------------------------------------------------------
+# ---- the sound's volume through ALSA's controls (M0.9.20) ----------------------------------------------------------
 
 def mput(t):
     k = nlen(MIXP)
@@ -6251,7 +6342,7 @@ def mixer(sess, dev):
     sys(6, fd, 0, 0)
     return 1
 
-# ---- the SD card: found, named, read - nothing written (M0.9.10) ----------------------------------------------------
+# ---- the SD card: found, named, read - nothing written (M0.9.20) ----------------------------------------------------
 
 def cpath(suffix):
     # CPATH: /sys/block/<the card> + suffix
@@ -6477,7 +6568,7 @@ def cardtext3(k):
 
 
 
-# ---- the calendar's events (M0.9.10) ---------------------------------------------------------------------------------
+# ---- the calendar's events (M0.9.20) ---------------------------------------------------------------------------------
 # up to 16: each 64 bytes - its day (days since 1 January 1970), its minute of the day, its sound, rung, its name
 
 def evat(i):
@@ -6804,7 +6895,7 @@ def evring(m):
     return 0
 
 
-# ---- the life of the interface (M0.9.10): pages that slide in and settle, the press, the ripple ---------------------
+# ---- the life of the interface (M0.9.20): pages that slide in and settle, the press, the ripple ---------------------
 
 def cpw(d, src, n):
     e = d + n * 4
@@ -6844,6 +6935,8 @@ def transit(real):
     while f < 6:
         e = ease(f)
         y = 0
+        if TRDIR == 2 or TRDIR == 3:
+            y = H
         while y < H:
             d = real + y * LINE
             nr = NEWB + y * ww * 4
@@ -6853,61 +6946,59 @@ def transit(real):
                     o = ww - ww * e // 256                   # the new page's left edge
                     if o > 0:
                         sh = (ww - o) // 3
-                        cpw(d, orw + sh * 4, o)
-                        cpw(d + o * 4, nr, ww - o)
+                        fcopy(d, orw + sh * 4, o * 4)
+                        fcopy(d + o * 4, nr, (ww - o) * 4)
                     else:
-                        cpw(d, nr - o * 4, ww + o)
+                        fcopy(d, nr - o * 4, (ww + o) * 4)
                         fillw(d + (ww + o) * 4, peek(nr + (ww - 1) * 4), 0 - o)
                 else:
                     o = ww * e // 256 - ww                   # the new page's left edge (from the left)
                     if o < 0:
                         sh = (ww + o) // 3
-                        cpw(d, nr - o * 4, ww + o)
-                        cpw(d + (ww + o) * 4, orw + (ww + o - sh) * 4, 0 - o)
+                        fcopy(d, nr - o * 4, (ww + o) * 4)
+                        fcopy(d + (ww + o) * 4, orw + (ww + o - sh) * 4, (0 - o) * 4)
                     else:
                         fillw(d, peek(nr), o)
-                        cpw(d + o * 4, nr, ww - o)
+                        fcopy(d + o * 4, nr, (ww - o) * 4)
             y = y + 1
         if TRDIR == 2 or TRDIR == 3:
             if TRDIR == 2:
                 o = H * e // 256 - H                         # the new page's top (from above)
             else:
                 o = H - H * e // 256                         # (from below)
-            y = 0
-            while y < H:
-                d = real + y * LINE
-                sy = y - o
-                if sy >= 0 and sy < H:
-                    cpw(d, NEWB + sy * ww * 4, ww)
-                elif sy < 0:
-                    if TRDIR == 3:
-                        cpw(d, OLDB + y * ww * 4, ww)
-                    else:
-                        cpw(d, NEWB, ww)
-                else:
-                    if TRDIR == 2:
-                        cpw(d, OLDB + y * ww * 4, ww)
-                    else:
-                        cpw(d, NEWB + (H - 1) * ww * 4, ww)
-                y = y + 1
+            y0 = o
+            if y0 < 0:
+                y0 = 0
+            y1 = o + H
+            if y1 > H:
+                y1 = H
+            rows(real + y0 * LINE, LINE, NEWB + (y0 - o) * ww * 4, ww * 4, ww * 4, y1 - y0)
+            if TRDIR == 3 and y0 > 0:
+                rows(real, LINE, OLDB, ww * 4, ww * 4, y0)   # the old page, still above the new one
+            if TRDIR == 2 and y1 < H:
+                rows(real + y1 * LINE, LINE, OLDB + y1 * ww * 4, ww * 4, ww * 4, H - y1)
+            if TRDIR == 2 and y0 > 0:
+                k = 0
+                while k < y0:
+                    fcopy(real + k * LINE, NEWB, ww * 4)
+                    k = k + 1
+            if TRDIR == 3 and y1 < H:
+                k = y1
+                while k < H:
+                    fcopy(real + k * LINE, NEWB + (H - 1) * ww * 4, ww * 4)
+                    k = k + 1
         sys(54, SFD, 17926, VI)
         f = f + 1
-    y = 0
-    while y < H:
-        cpw(real + y * LINE, NEWB + y * ww * 4, ww)
-        y = y + 1
+    rows(real, LINE, NEWB, ww * 4, ww * 4, H)
     return 0
 
 
 def draw():
     # every page drawn: when the page changed, the new one is made aside and slides in
-    global LASTP, DRAWTO, LINE, TRDIR
+    global LASTP, DRAWTO, LINE, TRDIR, FB
     real = M + peek(VI + 20) * LINE + peek(VI + 16) * 4
     if PAGE != LASTP and transok() == 1 and NEWB != 0:
-        y = 0
-        while y < H:
-            cpw(OLDB + y * W * 4, real + y * LINE, W)        # the old page as it is on the screen
-            y = y + 1
+        rows(OLDB, W * 4, real, LINE, W * 4, H)              # the old page as it is on the screen
         keep = LINE
         DRAWTO = NEWB
         LINE = W * 4
@@ -6917,6 +7008,8 @@ def draw():
         LASTP = PAGE
         transit(real)
         TRDIR = 0
+        FB = real
+        fxsnap()                                             # the page as it settled: the effects draw over it
         return 0
     LASTP = PAGE
     TRDIR = 0
@@ -6959,9 +7052,9 @@ def lockblit(i):
         d = FB + y * LINE
         if TOX >= 0:
             fillw(d, peek(src), TOX)
-            cpw(d + TOX * 4, src, W - TOX)
+            fcopy(d + TOX * 4, src, (W - TOX) * 4)
         else:
-            cpw(d, src - TOX * 4, W + TOX)
+            fcopy(d, src - TOX * 4, (W + TOX) * 4)
             fillw(d + (W + TOX) * 4, peek(src + (W - 1) * 4), 0 - TOX)
         y = y + 1
     return 0
@@ -7003,7 +7096,7 @@ def hmaxof():
 
 
 
-# ---- telephony (M0.9.10): the modem reached through its AT channel, in a process of its own ------------------------
+# ---- telephony (M0.9.20): the modem reached through its AT channel, in a process of its own ------------------------
 # The MSM7x30's modem (Qualcomm's AMSS on its own processor) talks over shared-memory channels; Sony's Android speaks
 # Qualcomm's RPC to it, but many of these modems also answer the old AT commands on one of the smd channels. A process
 # of its own (an open of a channel can wait seconds) finds the one that answers "AT" with OK, asks the SIM, the
@@ -7518,6 +7611,196 @@ def smstap(x, y):
     return 0
 
 
+# ---- fast copies (M0.9.20): the kernel's own memcpy instead of a word at a time --------------------------------------
+# A block written to the screen's device (pwrite on /dev/fb0) or to the memory file the page buffers live in (one
+# file in the RAM disk, mapped shared - the "arena") is copied by the kernel, many words a cycle. The PC system's
+# way (its blits are done by the hardware's own copy); here it makes a page's picture one call instead of 410 000
+# stores.
+
+def fcopy(d, src, n):
+    # n bytes from src to d
+    if n <= 0:
+        return 0
+    if n >= 256:
+        o = d - M
+        if FBW == 1 and o >= 0 and o + n <= FBSZ:
+            if sys6(181, SFD, src, n, 0, o, 0) == n:
+                return 1
+        o = d - ABASE
+        if AFD >= 0 and o >= 0 and o + n <= ASIZE:
+            if sys6(181, AFD, src, n, 0, o, 0) == n:
+                return 1
+    cpw(d, src, n // 4)
+    return 0
+
+
+def rows(d, dl, src, sl, nb, n):
+    # n rows of nb bytes: d (rows dl bytes apart) from src (rows sl apart) - one call when both are contiguous
+    if n <= 0:
+        return 0
+    if dl == nb and sl == nb:
+        return fcopy(d, src, nb * n)
+    j = 0
+    while j < n:
+        fcopy(d + j * dl, src + j * sl, nb)
+        j = j + 1
+    return 0
+
+
+def fastinit():
+    # does the screen take a pwrite? (written, read back); the arena: one file, mapped shared, for the page buffers
+    global FBW, FBSZ, AFD, ABASE, ASIZE
+    FBSZ = peek(FI + 20)
+    if FBSZ <= 0:
+        FBSZ = LINE * H
+    keep = peek(M)
+    poke(TMPW, 0x00123456)
+    if sys6(181, SFD, TMPW, 4, 0, 0, 0) == 4 and peek(M) == 0x00123456:
+        FBW = 1
+    poke(M, keep)
+    ASIZE = W * H * 4 * 7
+    fd = sys(5, "/nx.arena", 578, 384)
+    if fd < 0:
+        return 0
+    sys(10, "/nx.arena", 0, 0)                               # unlinked: it lives while the program does
+    if sys(93, fd, ASIZE, 0) < 0:                            # ftruncate
+        sys(6, fd, 0, 0)
+        return 0
+    a = sys6(192, 0, ASIZE, 3, 1, fd, 0)                     # MAP_SHARED
+    if a < 0 and a > -4096:
+        sys(6, fd, 0, 0)
+        return 0
+    AFD = fd
+    ABASE = a
+    return 1
+
+
+def abuf(k):
+    # page buffer k (0 the zoom's, 1 the old page, 2 the new page, 3 the sideways page, 4 the menu's background, 5 the
+    # wallpaper): in the arena, or memory of its own when there is no arena
+    if AFD >= 0:
+        return ABASE + k * W * H * 4
+    return sys6(192, 0, W * H * 4, 3, 34, -1, 0)
+
+
+# ---- the effects over a saved page (M0.9.20): a ripple or a press is not a whole page drawn again ------------------
+# After a page is drawn its picture is kept (CLEAN, in the arena - one kernel copy); a ripple's frame or a press puts
+# back only the rectangles the last effect covered, from CLEAN, and draws the new one over.
+
+def fxsnap():
+    global FXOK, FXN
+    if CLEAN == 0 or LAND == 1 or ZM != 256:
+        FXOK = 0
+        return 0
+    rows(CLEAN, W * 4, FB, LINE, W * 4, H)
+    FXOK = PAGE + 1
+    FXN = 0
+    return 0
+
+
+def fxrect(x, y, w, h):
+    # a rectangle (clipped to the screen) the effect covers: kept, to be put back next frame
+    global FXN
+    if x < 0:
+        w = w + x
+        x = 0
+    if y < 0:
+        h = h + y
+        y = 0
+    if x + w > W:
+        w = W - x
+    if y + h > H:
+        h = H - y
+    if w <= 0 or h <= 0 or FXN >= 2:
+        return 0
+    poke(FXR + FXN * 16, x)
+    poke(FXR + FXN * 16 + 4, y)
+    poke(FXR + FXN * 16 + 8, w)
+    poke(FXR + FXN * 16 + 12, h)
+    FXN = FXN + 1
+    return 0
+
+
+def fxdraw(top):
+    # the press (darkened) and the ripple, drawn now (their rectangles kept)
+    if PRESSK >= 0 and DOWN == 1 and ZM == 256 and PAGE < 40:
+        x = slot(PRESSK, 2)
+        y = slot(PRESSK, 3)
+        if top > 0 and y >= top:
+            y = y - SCROLL
+        w = slot(PRESSK, 4)
+        h = slot(PRESSK, 5)
+        r = w
+        if h < r:
+            r = h
+        glass(x, y, w, h, r // 4, 0x000000, 80, top)
+        fxrect(x, y, w, h)
+    if RIPT > 0:
+        r = 18 + (9 - RIPT) * 12
+        glass(RIPX - r, RIPY - r, r * 2, r * 2, r, 0xFFFFFF, RIPT * 9, 0)
+        fxrect(RIPX - r, RIPY - r, r * 2, r * 2)
+    return 0
+
+
+def fxframe():
+    # one frame of the effects alone: what they covered put back, then drawn anew; 0 when a whole draw is needed
+    global FB, FXN
+    if FXOK != PAGE + 1 or SLEEP == 1 or ROT != 0 or LAND == 1 or ZM != 256 or MENU == 1:
+        return 0
+    real = M + peek(VI + 20) * LINE + peek(VI + 16) * 4
+    FB = real
+    k = 0
+    while k < FXN:
+        x = peek(FXR + k * 16)
+        y = peek(FXR + k * 16 + 4)
+        rows(FB + y * LINE + x * 4, LINE, CLEAN + (y * W + x) * 4, W * 4, peek(FXR + k * 16 + 8) * 4, peek(FXR + k * 16 + 12))
+        k = k + 1
+    FXN = 0
+    fxdraw(pagedata(1))
+    sys(54, SFD, 17926, VI)
+    return 1
+
+
+# ---- the pictures decoded at the start by a process of their own (M0.9.20) ---------------------------------------
+# All of them (about 50 MB) in one shared memory: the program never stops to decode a page the first time it is
+# shown; a picture not yet ready is decoded where it is needed (the same bytes - the two cannot disagree).
+
+def imgprep():
+    global IMGR, DCHILD
+    n = NIMG
+    if n > 512:
+        n = 512                                              # (IMGP holds 512)
+    tot = 0
+    i = 0
+    while i < n:
+        e = PK + OIMG + i * 16
+        tot = tot + peek(e) * peek(e + 4) * 4
+        i = i + 1
+    a = sys6(192, 0, tot + 4096, 3, 33, -1, 0)              # MAP_SHARED | MAP_ANONYMOUS
+    if a < 0 and a > -4096:
+        return 0
+    IMGR = a
+    p = a + 4096
+    i = 0
+    while i < n:
+        e = PK + OIMG + i * 16
+        poke(IMGP + i * 4, p)
+        p = p + peek(e) * peek(e + 4) * 4
+        i = i + 1
+    pid = sys(2, 0, 0, 0)
+    if pid == 0:
+        i = 0
+        while i < n:
+            if peek8(IMGR + i) == 0:
+                e = PK + OIMG + i * 16
+                qoi(PK + peek(e + 8), peek(e + 12), peek(IMGP + i * 4))
+                poke8(IMGR + i, 1)
+            i = i + 1
+        sys(1, 0, 0, 0)
+    DCHILD = pid
+    return 1
+
+
 
 def themeinit():
     # each theme: background, card, four accents, text, dim, then the combination's own four colours - the
@@ -7671,7 +7954,7 @@ def themeinit():
 
 
 def main():
-    global TELB, ANT, OLDB, NEWB, EVD, RIPT, SCROLL, WPF, WVEL, WPH, LBUF, MIXP, BGT, SH, SNDP, MSHOWN, TOASTT, LPF, ALD, MSG, TICK, IDLE, SHOWT, FB, LINE, ROFF, GOFF, BOFF, M, W, H, SFD, LASTMIN, NIMG, OIMG, OPG, OSL, OFN, TXT, CR, COMP, NOTES
+    global CLEAN, XBG, WPB, TELB, ANT, OLDB, NEWB, EVD, RIPT, SCROLL, WPF, WVEL, WPH, LBUF, MIXP, BGT, SH, SNDP, MSHOWN, TOASTT, LPF, ALD, MSG, TICK, IDLE, SHOWT, FB, LINE, ROFF, GOFF, BOFF, M, W, H, SFD, LASTMIN, NIMG, OIMG, OPG, OSL, OFN, TXT, CR, COMP, NOTES
     TXT = TB
     sys(39, "/proc", 493, 0)
     sys6(21, "proc", "/proc", "proc", 0, 0, 0)
@@ -7693,6 +7976,7 @@ def main():
         M = sys6(192, 0, LINE * H, 3, 1, SFD, 0)              # a PC: the file is the screen
     FB = M + peek(VI + 20) * LINE
     CR = W
+    fastinit()
     setlight(200)
     box(0, 0, W, H, rgb(0, 0, 0))
     bar(0, 0)
@@ -7709,9 +7993,10 @@ def main():
     OPG = peek(PK + 24)
     OSL = peek(PK + 28)
     OFN = peek(PK + 32)
+    imgprep()
     poke8(VARS + 3, 1)                                       # cellular on, the alarm of the morning on
     poke8(VARS + 7, 1)
-    poke8(VARS + 10, 1)                                      # show touches: on (for now, to see the touch)
+    poke8(VARS + 10, 0)                                      # show touches: off (Settings - Display turns it on)
     poke8(VARS + 13, 1)                                      # the sideways keyboard by tilt: on
     ALD = sys6(192, 0, 1024, 3, 34, -1, 0)
     alload()
@@ -7725,9 +8010,12 @@ def main():
     SNDP = SH + 256
     MIXP = SH + 1024
     poke(SH, -1)
-    LBUF = sys6(192, 0, W * H * 4, 3, 34, -1, 0)           # where a sideways page is made
-    OLDB = sys6(192, 0, W * H * 4, 3, 34, -1, 0)           # the page sliding out, and the one sliding in
-    NEWB = sys6(192, 0, W * H * 4, 3, 34, -1, 0)
+    LBUF = abuf(3)                                           # where a sideways page is made
+    OLDB = abuf(1)                                           # the page sliding out, and the one sliding in
+    NEWB = abuf(2)
+    XBG = abuf(4)                                            # the game menu's background, made once
+    WPB = abuf(5)                                            # the wallpaper, made once
+    CLEAN = abuf(6)                                          # the page as drawn, for the effects
     EVD = sys6(192, 0, 64 + 16 * 64, 3, 34, -1, 0)
     TELB = sys6(192, 0, 8192, 3, 33, -1, 0)                  # shared with the telephony process
     evload()
@@ -7754,7 +8042,7 @@ def main():
     poke(DARKT + 4, 3000)
     poke(DARKT + 8, 10000)
     poke(DARKT + 12, 0)
-    COMP = sys6(192, 0, W * H * 4, 3, 34, -1, 0)            # where a zoomed page is made
+    COMP = abuf(0)                                           # where a zoomed page is made
     NOTES = sys6(192, 0, NMAX * 1024 + 1024, 3, 34, -1, 0)
     notesload()
     loadcal()
@@ -7778,7 +8066,7 @@ def main():
             gosleep()
             draw()
             continue
-        if PAGE == P_DIAG and TICK % 5 == 0:
+        if PAGE == P_DIAG and TICK % 20 == 0:
             hit = 1
         if PAGE == P_STOPW and SWRUN == 1 and TICK % 3 == 0:
             hit = 1
@@ -7824,7 +8112,8 @@ def main():
                 hit = 1
         if RIPT > 0:
             RIPT = RIPT - 1
-            hit = 1
+            if hit == 0 and fxframe() == 0:
+                hit = 1
         if ANT > 0:
             ANT = ANT - 1
             hit = 1

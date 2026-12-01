@@ -7,6 +7,26 @@ Settings - so the owner always knows which build is on the phone. How to get it 
 
 Newest first.
 
+- **M0.9.20** (1 December 2026)
+  - The owner: "refactoring and optimisations - it feels sluggish; maybe sub-GPU tricks from the mother system?"
+  - **A bug found on the way, there since M0.9.00**: the table of decoded pictures (IMGP) held 64, and the switches'
+    recorded frames brought the pack to 79 pictures - the ones past 64 wrote over the memory after the table,
+    which is where the switches' states live (VARS). Now it holds 512, and the pack builder refuses more.
+  - **The kernel's copy instead of a word at a time** (the PC system's way: its blits are the hardware's own copy):
+    the screen takes a block written to its device (pwrite on /dev/fb0 - tried at the start, read back), and the
+    page buffers (the zoom's, the slide's two, the sideways page, the menu's background, the wallpaper, the clean
+    page) live in one memory file of the RAM disk mapped shared - "the arena" - which a pwrite fills the same way.
+    A page's picture is one call instead of 410 000 stores; a slide's frame a row in two calls; a full-width box
+    is one row filled and doubled (a dozen calls); an opaque card is one row filled and copied; the zoom copies a
+    row that repeats the one above.
+  - **Effects over a saved page**: after a page is drawn it is kept (one copy); the ripple's nine frames and the
+    press's darkening put back only the rectangles they covered and draw over them - no whole page drawn again.
+  - **All pictures decoded at the start by a process of their own** into one shared memory (about 50 MB): no page
+    stops to decode itself the first time it is shown.
+  - The scrolling cast draws only the letters inside its window (it drew its whole line every 30 ms); the game
+    menu's gradient and the wallpaper are made once and copied; the senses page refreshes every 0.6 s, not 0.15 s;
+    the tap's dot of the calibration days is off by default (Settings - Display - Show touches).
+  - In the emulator a page change now completes in 0.05 - 0.09 s (0.11 - 0.12 s before).
 - **M0.9.10** (1 December 2026)
   - The owner: "writing SMS is a must ... it's enough to have pins matching - tell me that telephony is up".
   - **Telephony, a process of its own** (as the sound's): it looks for the modem's AT channel - the MSM7x30's modem
