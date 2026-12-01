@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.2.73 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.2.74 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1244,6 +1244,12 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.2.74** **T125: how to get NinuxOS Mobile onto the phone, written out step by step (1 December 2026; the owner:
+"need better instructions ... the blue light was glowing, while now it just blinks once when I remove the battery, put it
+back, hold Search and plug the cable").** docs/XPERIA_PLAY.md: a new first part, "Step by step": the two ways (the
+constructor booted, then phone sent over the cable - the way already proven; or the one image with phone inside), each
+key, each light and each command in order, and what a single blue blink means and what to do about it (the key released
+too soon, a USB 3 port, a flat battery after many NinuxOS starts - NinuxOS does not charge it yet).
 - [ ] **v3.2.73** **T125: NinuxOS Mobile - the phone's own interface on the Xperia PLAY, after the owner's mockup (1 December
 2026; the owner: "deepseek mockup ... as I see it actually is a healthy backbone for starting, whole OS interfaces already
 done, only functional ASMO objects missing ... expect it perfected ... make it at least use the screen properly with
@@ -3999,7 +4005,7 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.73):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.74):
       106. *apitest (v3.2.35)*: open Apitest from the desk (or type `apitest` in the shell). Each line says a function, what it
 gave and ok / FAIL; the last line counts them. Photograph the window, or send the serial log's `apitest:` lines (QEMU).
 Every FAIL is a place of docs/API.md that does not do what it says.

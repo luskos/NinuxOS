@@ -46,6 +46,42 @@ Driver (Windows 11): Google's drivers will not bind these, so **Zadig** (`Ninux/
 ID ends **615D**. Our `tools/fastboot.py` and `tools/adb.py` then find the phone by Sony's VID 0FCE - no
 Google driver, nothing to install. `python tools/fastboot.py devices` should answer `product R800i`.
 
+## Step by step - NinuxOS Mobile onto the phone (v3.2.74)
+
+Nothing below writes to the phone: `fastboot boot` runs from RAM once; a restart brings Android back.
+Commands are typed in a console in `C:\Users\Vatlot\Desktop\Ninux\NinuxOS_v3`.
+
+**1. Into fastboot (the blue light must STAY on)**
+1. Unplug the cable. Take the battery out, wait 10 seconds, put it back. Do not press Power.
+2. Hold **Search** (the magnifier key) and keep holding it.
+3. Still holding, plug the cable into the laptop. Keep holding until the light is **blue and steady** (3-5 seconds),
+   then let go. It stays blue for as long as fastboot waits.
+4. Check: `python tools/fastboot.py devices` must answer `product R800i`.
+
+**If the light only blinks blue once and goes off**, the phone saw the key but left fastboot again. In this order:
+- *The key let go too soon* - hold Search from before the cable goes in until the light is steady; plug the phone end
+  last (the cable already in the laptop) so the moment of contact is exact.
+- *The battery is flat* - the likeliest after many NinuxOS starts: NinuxOS does not charge the battery yet, and Sony's
+  bootloader will not stay in fastboot on a near-empty one. Start Android normally (Power), plug in a charger, charge an
+  hour (until the light is green), power off, try again.
+- *The USB port* - Sony's 2011 bootloader is unreliable on USB 3 ports; use a USB 2 port if there is one, or a USB 2
+  hub / a short cable; no other hubs.
+- *The driver* - in Device Manager the phone must show as "S1Boot Fastboot" with WinUSB (Zadig, 0FCE 0DDE). If it shows
+  with a yellow mark, run Zadig again on it while it is blue.
+
+**2a. The proven way: the constructor first, then NinuxOS Mobile over the cable**
+1. `python tools/fastboot.py boot build/carry/loader.img` - `OKAY`; the screen shows the constructor waiting.
+   (The light goes off - fastboot is over, the phone now runs our system.)
+2. `python tools/pipe_send.py build/carry/phone.elf` - it is sent, the constructor runs it.
+3. Calibrate: tap the red cross twice (top left), then the cross twice (bottom right).
+4. Back on the lock screen returns to the constructor; send phone.elf (or any construct) again - no fastboot needed.
+
+**2b. One image: NinuxOS Mobile comes up by itself**
+1. `python tools/fastboot.py boot build/carry/ninux_phone.img` - the constructor starts with phone inside it.
+2. Calibrate as above. (If this image resets to Android, use 2a - this one is new, 2a is proven.)
+
+**3. Back to Android**: take the battery out and put it back, press Power.
+
 ## Boot NinuxOS on it
 
 `fastboot boot` loads to RAM and runs once - **nothing is written to the phone**. A reboot brings Android back;

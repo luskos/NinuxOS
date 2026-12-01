@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.2.74** (1 December 2026)
+  - docs/XPERIA_PLAY.md: NinuxOS Mobile onto the phone step by step, and what to do when the blue light only blinks once.
 - **v3.2.73** (1 December 2026)
   - T125: NinuxOS Mobile on the Xperia PLAY - the owner's mockup as the phone's own interface (lock, home, control centre, notifications, Settings, Clock, Calculator), calibrated touch; build/carry/ninux_phone.img. TODO: T143 (`*` scripts), T144 (the key test map).
 - **v3.2.72** (1 December 2026)
