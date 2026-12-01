@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.2.56** (30 November 2026)
+  - The guest's time goes: an MP table and ARAT given to it, so Linux takes the x2APIC's TSC deadline, not the PIT this machine has not.
 - **v3.2.55** (30 November 2026)
   - `guest linux`: at the end, what the guest was doing - its last lines, its exits by reason, its timer, where it stood.
 - **v3.2.54** (30 November 2026)

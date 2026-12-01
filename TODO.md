@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.2.55 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.2.56 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1146,10 +1146,17 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.2.56** **The GPU path: the guest's time goes (30 November 2026).** Why it stood still (Linux 6.12, apic_needs_pit()):
+with neither an MP table nor ACPI ("virtual wire, no configuration") and with no ARAT in CPUID leaf 6, Linux takes the
+PIT for its clock - and this machine has no PIT: its jiffies never went on, the first task that slept slept for good, the
+processor went idle for ever. QEMU's firmware gives an MP table and its processor ARAT, so there it went on. Now the guest
+is given an MP table at 0xF0000 (spec 1.4: one processor, x2APIC 0, the boot one; one PCI bus; the checksums made when it
+is put in) and leaf 6 says ARAT: Linux takes the path of any PC - no PIT, the x2APIC's TSC deadline.
 - [ ] **v3.2.55** **The GPU path: when the guest stops, it says what it was doing (30 November 2026).** At every end (ESC,
 poweroff, an exit not expected) NinuxOS shows, while the VMCS is still there: the last 15 lines the guest wrote; its exits,
 all and by reason; the interrupts given to it, the card's, the MSRs not known; its timer (LVT, the deadline: how far, or
-passed); where it was (RIP), its RFLAGS, the vectors waiting. One photograph says why it stood still.
+passed); where it was (RIP), its RFLAGS, the vectors waiting. One photograph says why it stood still. **Seen on the Y520**:
+the guest in default_idle (one HLT, interrupts on), its LVT as at power-on, no deadline, 0 interrupts given.
 - [ ] **v3.2.54** **The GPU path: the guest's Oops mended (30 November 2026).** The Y520 with v3.2.53: the card handed over
 (bus 1 -> 00:01.0, its BARs, VT-d on the unit at FED91000, 4 levels), then the guest's Linux: BUG, a page fault at
 ffffffffff7fd030 in native_apic_mem_read - init_bsp_APIC() reads the APIC through memory before Linux has put on its
@@ -3691,7 +3698,7 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.55):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.56):
       106. *apitest (v3.2.35)*: open Apitest from the desk (or type `apitest` in the shell). Each line says a function, what it
 gave and ok / FAIL; the last line counts them. Photograph the window, or send the serial log's `apitest:` lines (QEMU).
 Every FAIL is a place of docs/API.md that does not do what it says.

@@ -139,6 +139,7 @@ gl_sects:
         lea rsi,[rel gl_cmd_b]
         call gl_copy
         mov byte [rdi],0
+        call gl_mptable                 ; v3.2.56: an MP table - one processor (without one Linux wants the PIT)
         mov rbx,[rel gl_ram]
         mov rax,0x00AF9A000000FFFF      ; the GDT: 0x10 code (64-bit), 0x18 data - as the boot protocol wants
         mov [rbx + GL_GDT + 0x10],rax
@@ -888,6 +889,8 @@ gl_cpuid:                               ; eax = the leaf, ecx = the sub-leaf -> 
         jz gl_cpuid_out
         cmp r8d,4
         jz gl_cpuid_4
+        cmp r8d,6                       ; v3.2.56: leaf 6 - only ARAT (the APIC timer runs in every C-state:
+        jz gl_cpuid_6                   ;   without it Linux wants the PIT, which this machine has not)
         cmp r8d,7
         jz gl_cpuid_7
         cmp r8d,0x15
@@ -926,6 +929,12 @@ gl_cpuid_1:
         retq
 gl_cpuid_4:
         and eax,0x00003FFF              ; one core, one thread to each cache
+        retq
+gl_cpuid_6:
+        mov eax,4
+        xor ebx,ebx
+        xor ecx,ecx
+        xor edx,edx
         retq
 gl_cpuid_7:
         test r9d,r9d                    ; sub-leaf 0 only
@@ -1938,5 +1947,59 @@ gl_counts:
         times 64 dq 0
 gl_given:
         dq 0
+
+; ---- v3.2.56: an MP table for the guest (Intel MP spec 1.4): one processor (x2APIC 0, the boot one), one PCI bus ----
+; With neither an MP table nor ACPI Linux takes the machine for an old PC whose only clock is the PIT - and this one
+; has none: its time never went on. With this table it goes as on any PC: the TSC deadline of the x2APIC.
+gl_mptable:
+        mov rdi,[rel gl_ram]
+        add rdi,0xF0000
+        lea rsi,[rel gl_mp]
+        mov ecx,gl_mp_end - gl_mp
+        rep movsb
+        mov rbx,[rel gl_ram]
+        add rbx,0xF0000
+        mov rsi,rbx                     ; the floating pointer's checksum (16 bytes sum to 0)
+        mov ecx,16
+        call gl_sum
+        neg al
+        mov [rbx + 10],al
+        lea rsi,[rbx + 16]              ; the table's (its base length)
+        movzx ecx,word [rbx + 16 + 4]
+        call gl_sum
+        neg al
+        mov [rbx + 16 + 7],al
+        retq
+gl_sum:
+        xor eax,eax
+gl_sum_next:
+        add al,[rsi]
+        inc rsi
+        dec ecx
+        jnz gl_sum_next
+        retq
+
+gl_mp:                                  ; at guest-physical 0xF0000
+        db '_MP_'                       ; the floating pointer
+        dd 0xF0010                      ;   the table
+        db 1, 4, 0, 0, 0, 0, 0, 0       ;   16 bytes, spec 1.4, checksum, features (0: a table is there)
+gl_mp_table:
+        db 'PCMP'
+        dw gl_mp_end - gl_mp_table      ; its length
+        db 4, 0                         ; spec 1.4, checksum
+        db 'NINUXOS '                   ; OEM
+        db 'GUEST       '               ; product
+        dd 0
+        dw 0
+        dw 2                            ; two entries
+        dd 0xFEE00000                   ; the LAPIC (x2APIC here: its MSRs)
+        dw 0
+        db 0, 0
+        db 0, 0, 0x14, 3                ; a processor: APIC ID 0, version 0x14, enabled and the boot one
+        dd 0x000906E9
+        dd 0
+        dd 0, 0
+        db 1, 0, 'PCI   '               ; a bus: 0, PCI
+gl_mp_end:
 
 %include "GuestGpu.kasm"                ; v3.2.52: the GPU handed to the guest
