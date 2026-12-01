@@ -57,7 +57,7 @@ in the control centre and at the foot of Settings.
 Nothing below writes to the phone: `fastboot boot` runs from RAM once; a restart brings Android back.
 Commands are typed in a console in `C:\Users\Vatlot\Desktop\Ninux\NinuxOS_v3`.
 
-**THE RULE (M0.1.02): the PC script runs FIRST, then the phone goes in.** Sony's bootloader keeps the blue light only
+**THE RULE (M0.1.03): the PC script runs FIRST, then the phone goes in.** Sony's bootloader keeps the blue light only
 while the PC talks to it; if nothing answers the moment the cable goes in, it blinks blue once and leaves. So the script
 must already be waiting. Every command of tools/fastboot.py now waits up to 90 s for the phone, and one script does all:
 
@@ -68,11 +68,15 @@ must already be waiting. Every command of tools/fastboot.py now waits up to 90 s
    **found the phone** (the light is blue and stays). Let go.
 4. The script boots the constructor (`fastboot: boot - OKAY`, the light goes off), waits for it on the cable and sends
    NinuxOS Mobile (`pipe_send: write ok`). The phone shows the calibration cross.
-5. Calibrate: tap the red cross twice (top left), then twice (bottom right). The lock screen says M0.1.02.
+5. Calibrate: tap the red cross twice (top left), then twice (bottom right). The lock screen says M0.1.03.
 6. Back on the lock screen returns to the constructor; `python tools/pipe_send.py build/carry/phone.elf` sends it again.
 
 The one image instead (NinuxOS Mobile inside it, nothing sent after; new, not yet tried on the phone):
 `python tools/mobile.py --image build/carry/ninux_phone.img`, then steps 3 and 5.
+
+**While it waits it says what Windows sees**: `Windows sees 0FCE:0DDE FASTBOOT` = right (with driver WinUSB; if
+not, Zadig at that moment); any other 0FCE:xxxx = the phone is in Android / charging, it did not go into fastboot;
+nothing at all = Windows sees no phone (the cable, the port).
 
 **If it still blinks once**, with the script waiting: the battery (NinuxOS does not charge it yet - charge it in
 Android an hour), the key let go too soon, a USB 3 port (try another port / a USB 2 hub), or the driver (Device

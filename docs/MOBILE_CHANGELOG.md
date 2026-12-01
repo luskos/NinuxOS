@@ -7,6 +7,10 @@ Settings - so the owner always knows which build is on the phone. How to get it 
 
 Newest first.
 
+- **M0.1.03** (1 December 2026)
+  - The owner: the script waited, the phone started Android by itself. While it waits, tools/fastboot.py (and so
+    mobile.py) now prints every Sony USB device Windows sees, its ID and its driver: 0FCE:0DDE = fastboot (it needs
+    WinUSB - Zadig), anything else = Android / charging (the phone did not go into fastboot: the key).
 - **M0.1.02** (1 December 2026)
   - The single blue blink: the bootloader is answered only if the PC is already listening. tools/fastboot.py now WAITS
     up to 90 s for the phone (run it first, then Search + cable); **tools/mobile.py** does it all in one command - waits,

@@ -81,6 +81,68 @@ wusb.WinUsb_ReadPipe.argtypes = wusb.WinUsb_WritePipe.argtypes
 wusb.WinUsb_Free.argtypes = [ctypes.c_void_p]
 
 
+class DEVINFO(ctypes.Structure):
+    _fields_ = [('size', wt.DWORD), ('guid', GUID), ('inst', wt.DWORD), ('reserved', ctypes.c_void_p)]
+
+
+sapi.SetupDiEnumDeviceInfo.argtypes = [ctypes.c_void_p, wt.DWORD, ctypes.POINTER(DEVINFO)]
+sapi.SetupDiGetDeviceInstanceIdW.argtypes = [ctypes.c_void_p, ctypes.POINTER(DEVINFO), ctypes.c_wchar_p, wt.DWORD,
+                                             ctypes.c_void_p]
+sapi.SetupDiGetDeviceRegistryPropertyW.argtypes = [ctypes.c_void_p, ctypes.POINTER(DEVINFO), wt.DWORD, ctypes.c_void_p,
+                                                   ctypes.c_void_p, wt.DWORD, ctypes.c_void_p]
+MODES = {0x0DDE: 'FASTBOOT (blue)', 0xADDE: 'flashmode (green)'}
+
+
+def seen():
+    """every Sony USB device Windows sees right now: (its ID, its name, its driver) - to tell what the phone is in"""
+    out = []
+    try:
+        h = sapi.SetupDiGetClassDevsW(None, 'USB', None, 0x6)          # present, all classes, on the USB bus
+        if not h or h == ctypes.c_void_p(-1).value:
+            return out
+        i = 0
+        while i < 64:
+            d = DEVINFO()
+            d.size = ctypes.sizeof(DEVINFO)
+            if not sapi.SetupDiEnumDeviceInfo(h, i, ctypes.byref(d)):
+                break
+            i += 1
+            buf = ctypes.create_unicode_buffer(512)
+            if not sapi.SetupDiGetDeviceInstanceIdW(h, ctypes.byref(d), buf, 512, None):
+                continue
+            iid = buf.value
+            if ('VID_%04X' % SONY) not in iid.upper():
+                continue
+            props = []
+            for prop in (0, 4):                                          # SPDRP_DEVICEDESC, SPDRP_SERVICE
+                b = ctypes.create_unicode_buffer(256)
+                if sapi.SetupDiGetDeviceRegistryPropertyW(h, ctypes.byref(d), prop, None, b, 512, None):
+                    props.append(b.value)
+                else:
+                    props.append('-')
+            out.append((iid, props[0], props[1]))
+        sapi.SetupDiDestroyDeviceInfoList(h)
+    except Exception as e:                                               # (only a help: never stop the wait for it)
+        out.append(('?', str(e), '-'))
+    return out
+
+
+def describe(dev):
+    iid, name, driver = dev
+    pid = 0
+    u = iid.upper()
+    if 'PID_' in u:
+        try:
+            pid = int(u[u.index('PID_') + 4:u.index('PID_') + 8], 16)
+        except ValueError:
+            pass
+    mode = MODES.get(pid, 'Android / charging (not fastboot)')
+    tip = ''
+    if pid == 0x0DDE and driver.lower() != 'winusb':
+        tip = '  <- FASTBOOT, but its driver is not WinUSB: run Zadig now (List All Devices, S1Boot Fastboot, WinUSB)'
+    return '  Windows sees %04X:%04X  %s  "%s", driver %s%s' % (SONY, pid, mode, name, driver, tip)
+
+
 def guids():
     """the GUIDs the drivers of Sony's devices gave them (Zadig writes its own), and Google's"""
     out = [ANDROID_GUID]
@@ -218,7 +280,15 @@ def phone(wait=90):
     t0 = time.time()
     told = False
     last = None
+    shown = None
     while True:
+        now = seen()
+        if now != shown:
+            if not now and shown:
+                print('  Windows sees no Sony device now (the cable out, or the phone went off)')
+            for dev in now:
+                print(describe(dev))
+            shown = now
         for p in paths():
             try:
                 return Phone(p)
