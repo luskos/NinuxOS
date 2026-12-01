@@ -19,6 +19,12 @@
  *   4 MOVE x y z                        and moved so far (16.16)
  *   5 TRIS n  then n x 3 corners: x y z colour      (x y z 16.16)
  *   6 CUBE size                         a cube, a colour a face, of that half-size (16.16)
+ *   v3.2.66 - kept on the card from one request to the next:
+ *   7 MODEL id n  then n x 3 corners    a model (id 0 .. 63) kept on the GPU (a vertex buffer); its old one is gone
+ *   8 DRAW id                           a kept model drawn, turned and moved as TURN and MOVE say
+ *   9 FREE id                           a kept model given up
+ *  10 VIEW x y z yaw pitch              the eye: where it stands, where it looks (degrees; yaw 0 looks along -z)
+ *  11 FOG colour near far               things fade into the colour from near to far (far 0: no fog)
  *   0 END
  */
 #include <EGL/egl.h>
@@ -42,12 +48,14 @@
 #define MAXW 1600
 #define MAXH 1200
 #define MAXV 200000                     /* corners in one request */
+#define MODELS 64
 
 struct nxgp {
     uint32_t magic, ask, done, len;     /* 'NXGP' */
     uint32_t width, height, fwidth, fheight;
     uint32_t alive, frames, ms_last, err;
     char renderer[96];
+    uint32_t models, start;             /* v3.2.66: models kept so far; a number new at every start of nxgpu */
 };
 
 static float V[MAXV * 3], C[MAXV * 3];
@@ -140,15 +148,20 @@ int main(void)
 
     GLuint p = glCreateProgram();
     glAttachShader(p, shader(GL_VERTEX_SHADER,
-        "attribute vec3 pos; attribute vec3 col; uniform mat4 mvp; varying vec3 c;"
-        "void main() { c = col; gl_Position = mvp * vec4(pos, 1.0); }"));
+        "attribute vec3 pos; attribute vec3 col; uniform mat4 mvp; varying vec3 c; varying float d;"
+        "void main() { c = col; gl_Position = mvp * vec4(pos, 1.0); d = gl_Position.w; }"));
     glAttachShader(p, shader(GL_FRAGMENT_SHADER,
-        "precision mediump float; varying vec3 c; void main() { gl_FragColor = vec4(c, 1.0); }"));
+        "precision mediump float; varying vec3 c; varying float d; uniform vec3 fogc; uniform vec2 fogr;"
+        "void main() { float f = fogr.y > fogr.x ? clamp((d - fogr.x) / (fogr.y - fogr.x), 0.0, 1.0) : 0.0;"
+        " gl_FragColor = vec4(mix(c, fogc, f), 1.0); }"));
     glBindAttribLocation(p, 0, "pos");
     glBindAttribLocation(p, 1, "col");
     glLinkProgram(p);
     glUseProgram(p);
     GLint mvp_at = glGetUniformLocation(p, "mvp");
+    GLint fogc_at = glGetUniformLocation(p, "fogc"), fogr_at = glGetUniformLocation(p, "fogr");
+    static GLuint vbo[MODELS][2];
+    static int vcount[MODELS];
     glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 0, V);
     glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 0, C);
     glEnableVertexAttribArray(0);
@@ -171,6 +184,7 @@ int main(void)
     unsigned char *px = (unsigned char *)m + NXFRAME_OFF;
     memset((void *)g, 0, sizeof *g);
     strncpy((char *)g->renderer, ren ? ren : "?", sizeof g->renderer - 1);
+    g->start = (uint32_t)(now() * 1000);
     __sync_synchronize();
     g->magic = 0x5047584E;              /* 'NXGP': ready */
     printf("nxgpu: ready - NinuxOS's programs draw on the GPU (gpu library)\n");
@@ -198,8 +212,11 @@ int main(void)
         if (len > NXGP_CMDS) len = NXGP_CMDS;
         double t0 = now();
         frame_size(w, h);
-        float pr[16], mv[16], rot[16], mvp[16];
-        ident(pr); ident(mv); ident(rot);
+        float pr[16], mv[16], rot[16], mvp[16], view[16], vt[16];
+        ident(pr); ident(mv); ident(rot); ident(view);
+        view[14] = -5;
+        glUniform3f(fogc_at, 0, 0, 0);
+        glUniform2f(fogr_at, 0, 0);
         float camz = 5, mx = 0, my = 0, mz = 0;
         {
             float f = 1.0f / tanf(30 * 3.14159265f / 180), asp = (float)w / h, zn = 0.1f, zf = 100;
@@ -218,6 +235,7 @@ int main(void)
                 glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
             } else if (op == 2 && i + 2 <= n) {
                 float fov = fx(cmd[i]); camz = fx(cmd[i + 1]); i += 2;
+                ident(view); view[14] = -camz;
                 if (fov < 5) fov = 5;
                 if (fov > 170) fov = 170;
                 float f = 1.0f / tanf(fov * 3.14159265f / 360), asp = (float)w / h, zn = 0.1f, zf = 100 + camz * 2;
@@ -233,10 +251,56 @@ int main(void)
                 mul(rot, ry, rx); mul(rot, rot, rz);
             } else if (op == 4 && i + 3 <= n) {
                 mx = fx(cmd[i]); my = fx(cmd[i + 1]); mz = fx(cmd[i + 2]); i += 3;
+            } else if (op == 7 && i + 2 <= n) {
+                uint32_t id = cmd[i], k = cmd[i + 1];
+                i += 2;
+                if (id >= MODELS || k > MAXV / 3 || i + k * 12 > n) { err = 3; break; }
+                nv = 0;
+                for (uint32_t j = 0; j < k * 3; j++, i += 4) corner(fx(cmd[i]), fx(cmd[i + 1]), fx(cmd[i + 2]), cmd[i + 3], 1);
+                if (!vbo[id][0]) glGenBuffers(2, vbo[id]);
+                glBindBuffer(GL_ARRAY_BUFFER, vbo[id][0]);
+                glBufferData(GL_ARRAY_BUFFER, nv * 12, V, GL_STATIC_DRAW);
+                glBindBuffer(GL_ARRAY_BUFFER, vbo[id][1]);
+                glBufferData(GL_ARRAY_BUFFER, nv * 12, C, GL_STATIC_DRAW);
+                glBindBuffer(GL_ARRAY_BUFFER, 0);
+                vcount[id] = nv;
+                g->models++;
+            } else if (op == 8 && i + 1 <= n) {
+                uint32_t id = cmd[i++];
+                if (id >= MODELS || !vcount[id]) continue;
+                float tr[16];
+                ident(tr); tr[12] = mx; tr[13] = my; tr[14] = mz;
+                mul(mv, tr, rot); mul(vt, view, mv); mul(mvp, pr, vt);
+                glUniformMatrix4fv(mvp_at, 1, GL_FALSE, mvp);
+                glBindBuffer(GL_ARRAY_BUFFER, vbo[id][0]);
+                glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 0, 0);
+                glBindBuffer(GL_ARRAY_BUFFER, vbo[id][1]);
+                glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 0, 0);
+                glDrawArrays(GL_TRIANGLES, 0, vcount[id]);
+                glBindBuffer(GL_ARRAY_BUFFER, 0);
+                glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 0, V);
+                glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 0, C);
+            } else if (op == 9 && i + 1 <= n) {
+                uint32_t id = cmd[i++];
+                if (id < MODELS && vbo[id][0]) { glDeleteBuffers(2, vbo[id]); vbo[id][0] = vbo[id][1] = 0; vcount[id] = 0; }
+            } else if (op == 10 && i + 5 <= n) {
+                float ex = fx(cmd[i]), ey = fx(cmd[i + 1]), ez = fx(cmd[i + 2]);
+                float yw = fx(cmd[i + 3]) * 3.14159265f / 180, pt = -fx(cmd[i + 4]) * 3.14159265f / 180;
+                i += 5;
+                float rx[16] = { 1,0,0,0, 0,cosf(pt),sinf(pt),0, 0,-sinf(pt),cosf(pt),0, 0,0,0,1 };
+                float ry[16] = { cosf(yw),0,-sinf(yw),0, 0,1,0,0, sinf(yw),0,cosf(yw),0, 0,0,0,1 };
+                float tp[16];
+                ident(tp); tp[12] = -ex; tp[13] = -ey; tp[14] = -ez;
+                mul(view, rx, ry); mul(view, view, tp);
+            } else if (op == 11 && i + 3 <= n) {
+                uint32_t c = cmd[i];
+                glUniform3f(fogc_at, ((c >> 16) & 255) / 255.0f, ((c >> 8) & 255) / 255.0f, (c & 255) / 255.0f);
+                glUniform2f(fogr_at, fx(cmd[i + 1]), fx(cmd[i + 2]));
+                i += 3;
             } else if ((op == 5 && i + 1 <= n) || (op == 6 && i + 1 <= n)) {
                 float tr[16];
-                ident(tr); tr[12] = mx; tr[13] = my; tr[14] = mz - camz;
-                mul(mv, tr, rot); mul(mvp, pr, mv);
+                ident(tr); tr[12] = mx; tr[13] = my; tr[14] = mz;
+                mul(mv, tr, rot); mul(vt, view, mv); mul(mvp, pr, vt);
                 glUniformMatrix4fv(mvp_at, 1, GL_FALSE, mvp);
                 nv = 0;
                 if (op == 5) {

@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.2.66** (1 December 2026)
+  - Models kept on the GPU (g3_model / g3_show), a first-person eye and fog; MarsCraft begun: a block world of Mars drawn by the GPU, walk, dig and build.
 - **v3.2.65** (1 December 2026)
   - The `gpu` library: PyTon programs draw on the GPU of the guest (pyton/gpu.py, nxgpu in the guest, +0x118 0x21); Gpu3d shows it. `picture_show` works from the shell too.
 - **v3.2.64** (1 December 2026)

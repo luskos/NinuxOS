@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.2.65 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.2.66 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1194,6 +1194,19 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.2.66** **Models kept on the card, and MarsCraft begun on them (1 December 2026; the owner: "tested it works ...
+gpu3d works ... what next?" - "ok go").** nxgpu keeps models from one request to the next: MODEL id (up to 64, each a
+vertex buffer on the card), DRAW id, FREE id; a free eye, VIEW x y z yaw pitch (a first-person camera); FOG colour near
+far (in the shader). Its head says how many models it keeps and a number taken at its start (+0x118 0x21, what 4:
+`gpu_started`) - a new one means the models are gone. pyton/gpu.py: `g3_model`, `g3_show`, `g3_free`, `g3_view`,
+`g3_fog`, `g3_start`. **MarsCraft (T102) is begun** (apps/MarsCraft.asmo; out of the drawer planned, into arcades): a
+piece of Mars 48 x 48 columns of blocks - hills of value noise, a crater in the middle, the colours of Mars by height -
+built in PyTon into nine models of 16 x 16 columns sent once (three a frame); then every frame is about 30 numbers
+(the eye, nine DRAWs), the butterscotch sky and its dust as fog. Arrows walk and turn (a wall higher than the eye stops
+you), Q / A look up and down, space digs the block ahead, B builds one - only that model is made and sent again. What
+MarsCraft is to become stays the owner's to say. Tried here: nxgpu on llvmpipe drew the world and kept its models (the
+second frame drew the same from 31 numbers); in QEMU MarsCraft ran against a stand-in servant and the commands found in
+the guest's memory were right (CLEAR, FOG, VIEW 24.5 9 33.5 0 -12, DRAW 0 .. 8).
 - [ ] **v3.2.65** **The GPU for NinuxOS's programs: the `gpu` library (1 December 2026; the owner: "all tested in 64 version
 all works we continue ... keep with gpu step as intended").** `guest start` now tells the guest "nxserve" and its init
 (tools/guest/init, now also in the guest area so it overrides the kernel's own) runs **nxgpu** (tools/guest/nxgl/nxgpu.c)
@@ -3828,7 +3841,7 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.65):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.66):
       106. *apitest (v3.2.35)*: open Apitest from the desk (or type `apitest` in the shell). Each line says a function, what it
 gave and ok / FAIL; the last line counts them. Photograph the window, or send the serial log's `apitest:` lines (QEMU).
 Every FAIL is a place of docs/API.md that does not do what it says.

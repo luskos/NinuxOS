@@ -237,6 +237,7 @@ gc_ss_out:
 ;   2  the last picture into a picture of the program's own (its address: width, height, dots) -> how many pictures
 ;      the servant has made; 0: not yet / still drawing
 ;   3  the name of what draws into 96 bytes -> 1
+;   4  the number the servant took at its start (v3.2.66: a new one = its kept models are gone)
 GP_AT    equ 0x1F000000
 GP_CMDS  equ 0x3FF000
 GP_FRAME equ 0x400000
@@ -265,7 +266,13 @@ gpu_service:
         jz near gp_frame
         cmp rax,3
         jz near gp_name
-        jmp near gp_no
+        cmp rax,4                       ; v3.2.66: the number the servant took at its start
+        jnz near gp_no
+        xor eax,eax
+        cmp dword [r12],0x5047584E
+        jnz near gp_out_rax
+        mov eax,[r12 + 148]
+        jmp near gp_out_rax
 gp_state:
         mov eax,1
         cmp dword [r12],0x5047584E      ; 'NXGP'

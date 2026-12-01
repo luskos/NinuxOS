@@ -9,4 +9,3 @@ cloud
 webcam
 ftp
 vps
-marscraft

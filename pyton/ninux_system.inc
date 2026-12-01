@@ -1056,6 +1056,12 @@ ninux_gpu_send_out:
         pop r12
         pop rbx
         ret
+sys_gpu_started:                        ; -> a number the servant takes at its start (v3.2.66: its kept models go with it)
+        xor edx, edx
+        xor ecx, ecx
+        xor r8d, r8d
+        mov esi, 4
+        jmp ninux_gpu_ask
 sys_gpu_frame:                          ; (a picture of my own) -> how many pictures the GPU has made (the last is in it); 0: not yet
         mov rdx, rdi
         xor ecx, ecx

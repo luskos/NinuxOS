@@ -53,3 +53,10 @@ scene with pyton/gpu.py (`g3_scene`, `g3_camera`, `g3_turn`, `g3_move`, `g3_cube
 to the kernel (+0x118, 0x21), which writes it into the guest's memory at 0x1F001000; nxgpu draws it on the card and
 leaves the picture at 0x1F400000, and the kernel copies it into the program's picture. Gpu3d is the example.
 Next: textures and a vertex buffer kept in the guest (send a model once, then only its moves), zero-copy frames.
+
+## v3.2.66: models kept on the card
+
+nxgpu keeps up to 64 models as vertex buffers (MODEL / DRAW / FREE), has a free eye (VIEW) and fog (FOG). A program
+sends a model once (`g3_model`) and then only `g3_show` in each scene; `g3_start()` changes if the servant started
+again and the models must be sent anew. MarsCraft (apps/MarsCraft.asmo) is the first program built on it.
+Next: textures, and the picture written straight into the program's memory (no copy by the kernel).

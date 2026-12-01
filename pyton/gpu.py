@@ -20,6 +20,9 @@
 #   g3_ready()      1: the GPU is there and waits; 0: no guest on a core of its own (`guest start`), or not yet
 #   g3_state()      0 no guest, 1 it starts, 2 ready, 3 drawing
 #   g3_name()       what draws: the renderer Mesa names ("NV137" for the GTX 1050 Ti)
+#   v3.2.66: g3_model(S, id, corners) keeps a model on the card - sent once, then g3_show(S, id) in every scene;
+#   g3_view(S, x, y, z, yaw, pitch) a free eye (a first-person camera); g3_fog(S, colour, near, far);
+#   g3_start() changes when the servant starts again (its models are gone then)
 # Numbers go to the GPU as 16.16 (times 65536): a length or an angle can be a fraction.
 
 
@@ -78,6 +81,54 @@ def g3_tri(S, x1, y1, z1, x2, y2, z2, x3, y3, z3, colour):
     n = len(S)
     for i in [n - 12, n - 11, n - 10, n - 8, n - 7, n - 6, n - 4, n - 3, n - 2]:
         S[i] = _fx(S[i])
+
+
+def g3_model(S, id, C):
+    # a model kept on the GPU (id 0 .. 63): C = corners, four numbers each (x, y, z, colour), three a triangle.
+    # Sent once; then g3_show(S, id) draws it in every scene, as g3_turn and g3_move place it (v3.2.66)
+    n = len(C) // 12
+    S.append(7)
+    S.append(id)
+    S.append(n)
+    i = 0
+    while i < n * 12:
+        S.append(_fx(C[i]))
+        S.append(_fx(C[i + 1]))
+        S.append(_fx(C[i + 2]))
+        S.append(C[i + 3])
+        i = i + 4
+
+
+def g3_show(S, id):
+    S.append(8)
+    S.append(id)
+
+
+def g3_free(S, id):
+    S.append(9)
+    S.append(id)
+
+
+def g3_view(S, x, y, z, yaw, pitch):
+    # the eye: where it stands and where it looks (degrees; yaw 0 looks along -z, 90 along +x; pitch up)
+    S.append(10)
+    S.append(_fx(x))
+    S.append(_fx(y))
+    S.append(_fx(z))
+    S.append(_fx(yaw))
+    S.append(_fx(pitch))
+
+
+def g3_fog(S, colour, near, far):
+    S.append(11)
+    S.append(colour)
+    S.append(_fx(near))
+    S.append(_fx(far))
+
+
+def g3_start():
+    # a number the GPU's servant takes anew when it starts: if it changes, the kept models are gone - send them again
+    return gpu_started()
 
 
 def g3_draw(S, P, w, h):

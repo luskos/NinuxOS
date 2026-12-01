@@ -1,24 +1,29 @@
-# MarsCraft.asmo - MarsCraft (T102): a place kept for it. A game: MarsCraft.
+# MarsCraft.asmo - MarsCraft (T102): a block world of Mars, drawn by the GPU (v3.2.66; the GPU path).
 #
-# The program is not written yet. The owner (12 October 2026): the new programs are to be inside, named,
-# with META that says what they are; each is worked on when its time comes. So this is the program's
-# place: its name, its icon, what it is to be - and nothing else. When it is begun, this file is where.
-# (Made by tools/planned.py; once the first line no longer says "a place kept", that tool leaves it alone.)
+# The first piece. A piece of Mars, 48 x 48 columns of blocks, its hills made anew every time; you walk on it and dig
+# or build. The world is built here, in PyTon, into nine models (16 x 16 columns each) kept on the NVIDIA card that the
+# Linux guest holds (pyton/gpu.py, g3_model): every frame sends only where the eye is, and the card draws them all with
+# the dust of Mars as fog. A block dug or built makes its model again and sends only that one.
+# First `guest start` in the shell (the guest on a core of its own), then MarsCraft.
+# Keys: left / right turn, up / down walk, Q / A look up / down, space digs the block ahead, B builds one, ESC closes.
+# What MarsCraft is to become is the owner's to say (T102): more kinds of blocks, a sky with Phobos, a rover ...
 
-from look import look_load, look_changed, look_colour, look_element, look_size, look_slider, look_frame, look_fit, look_c, look_renew
-META = {"type": "icon", "label": "MarsCraft", "kind": "app", "state": "planned", "task": "T102", "about": "A game: MarsCraft."}
+from gpu import g3_ready, g3_state, g3_name, g3_scene, g3_view, g3_fog, g3_model, g3_show, g3_draw, g3_start
 
-LK = []         # the look of the system, as it was last read (pyton/look.py): no colour here is this program's own
+META = {"type": "icon", "label": "MarsCraft", "kind": "app", "task": "T102", "about": "A block world of Mars, drawn by the GPU."}
 
+N = 48          # the world: N x N columns
+CH = 16         # a model: CH x CH columns
+PW = 320        # the picture the GPU draws, shown DOT times as big
+PH = 240
+DOT = 2
+WX = 0
+WY = 0
+SKY = 0xC08A62  # the butterscotch sky of Mars, and its dust
+H = []          # the height of every column (blocks)
+SEED = [0]
 
-def _c(role):
-    return look_c(LK, role)
-
-
-def _look_new():
-    # has Settings changed the look since it was read: then it is read anew, and 1
-    return look_renew(LK)
-
+SIN = [0, 1144, 2287, 3430, 4572, 5712, 6850, 7987, 9121, 10252, 11380, 12505, 13626, 14742, 15855, 16962, 18064, 19161, 20252, 21336, 22415, 23486, 24550, 25607, 26656, 27697, 28729, 29753, 30767, 31772, 32768, 33754, 34729, 35693, 36647, 37590, 38521, 39441, 40348, 41243, 42126, 42995, 43852, 44695, 45525, 46341, 47143, 47930, 48703, 49461, 50203, 50931, 51643, 52339, 53020, 53684, 54332, 54963, 55578, 56175, 56756, 57319, 57865, 58393, 58903, 59396, 59870, 60326, 60764, 61183, 61584, 61966, 62328, 62672, 62997, 63303, 63589, 63856, 64104, 64332, 64540, 64729, 64898, 65048, 65177, 65287, 65376, 65446, 65496, 65526, 65536, 65526, 65496, 65446, 65376, 65287, 65177, 65048, 64898, 64729, 64540, 64332, 64104, 63856, 63589, 63303, 62997, 62672, 62328, 61966, 61584, 61183, 60764, 60326, 59870, 59396, 58903, 58393, 57865, 57319, 56756, 56175, 55578, 54963, 54332, 53684, 53020, 52339, 51643, 50931, 50203, 49461, 48703, 47930, 47143, 46341, 45525, 44695, 43852, 42995, 42126, 41243, 40348, 39441, 38521, 37590, 36647, 35693, 34729, 33754, 32768, 31772, 30767, 29753, 28729, 27697, 26656, 25607, 24550, 23486, 22415, 21336, 20252, 19161, 18064, 16962, 15855, 14742, 13626, 12505, 11380, 10252, 9121, 7987, 6850, 5712, 4572, 3430, 2287, 1144, 0, -1144, -2287, -3430, -4572, -5712, -6850, -7987, -9121, -10252, -11380, -12505, -13626, -14742, -15855, -16962, -18064, -19161, -20252, -21336, -22415, -23486, -24550, -25607, -26656, -27697, -28729, -29753, -30767, -31772, -32768, -33754, -34729, -35693, -36647, -37590, -38521, -39441, -40348, -41243, -42126, -42995, -43852, -44695, -45525, -46341, -47143, -47930, -48703, -49461, -50203, -50931, -51643, -52339, -53020, -53684, -54332, -54963, -55578, -56175, -56756, -57319, -57865, -58393, -58903, -59396, -59870, -60326, -60764, -61183, -61584, -61966, -62328, -62672, -62997, -63303, -63589, -63856, -64104, -64332, -64540, -64729, -64898, -65048, -65177, -65287, -65376, -65446, -65496, -65526, -65536, -65526, -65496, -65446, -65376, -65287, -65177, -65048, -64898, -64729, -64540, -64332, -64104, -63856, -63589, -63303, -62997, -62672, -62328, -61966, -61584, -61183, -60764, -60326, -59870, -59396, -58903, -58393, -57865, -57319, -56756, -56175, -55578, -54963, -54332, -53684, -53020, -52339, -51643, -50931, -50203, -49461, -48703, -47930, -47143, -46341, -45525, -44695, -43852, -42995, -42126, -41243, -40348, -39441, -38521, -37590, -36647, -35693, -34729, -33754, -32768, -31772, -30767, -29753, -28729, -27697, -26656, -25607, -24550, -23486, -22415, -21336, -20252, -19161, -18064, -16962, -15855, -14742, -13626, -12505, -11380, -10252, -9121, -7987, -6850, -5712, -4572, -3430, -2287, -1144]          # sin of every degree, times 65536
 
 
 def draw(x, y):
@@ -30,30 +35,232 @@ def draw(x, y):
     text(x + 12, y + 58, "MarsCraft", 0xFFFFFF)
 
 
+def _hash(x, z):
+    v = (x * 374761393 + z * 668265263 + SEED[0] * 1442695041) % 2147483648
+    v = (v ^ (v // 8192)) * 1274126177 % 2147483648
+    return v % 1024
+
+
+def _noise(x, z, size):
+    # value noise: the corners of a grid of that size, mixed in between (0 .. 1023)
+    gx = x // size
+    gz = z // size
+    fx = (x % size) * 1024 // size
+    fz = (z % size) * 1024 // size
+    a = _hash(gx, gz)
+    b = _hash(gx + 1, gz)
+    c = _hash(gx, gz + 1)
+    d = _hash(gx + 1, gz + 1)
+    ab = a + (b - a) * fx // 1024
+    cd = c + (d - c) * fx // 1024
+    return ab + (cd - ab) * fz // 1024
+
+
+def _make_world():
+    while len(H) > 0:
+        H.pop()
+    x = 0
+    while x < N:
+        z = 0
+        while z < N:
+            n = _noise(x, z, 16) * 3 + _noise(x, z, 8) * 2 + _noise(x, z, 4)
+            h = 1 + n * 10 // 6144
+            dx = x - N // 2         # a crater in the middle
+            dz = z - N // 2
+            r = dx * dx + dz * dz
+            if r < 36:
+                h = max(1, h - 4 + r // 12)
+            elif r < 64:
+                h = h + 2
+            H.append(h)
+            z = z + 1
+        x = x + 1
+
+
+def _h(x, z):
+    if x < 0 or z < 0 or x >= N or z >= N:
+        return 0
+    return H[x * N + z]
+
+
+def _colour(y, top, shade):
+    c = 0x6E3220
+    if y >= 11:
+        c = 0xE2B08A
+    elif y >= 8:
+        c = 0xC8703F
+    elif y >= 5:
+        c = 0xA9502C
+    elif y >= 3:
+        c = 0x8C4026
+    if top == 1 and (y * 7 + 3) % 5 == 0:
+        c = c + 0x0A0604
+    r = (c // 65536) % 256 * shade // 100
+    g = (c // 256) % 256 * shade // 100
+    b = c % 256 * shade // 100
+    return r * 65536 + g * 256 + b
+
+
+def _quad(C, ax, ay, az, bx, by, bz, cx, cy, cz, dx, dy, dz, col):
+    for v in [ax, ay, az, col, bx, by, bz, col, cx, cy, cz, col, ax, ay, az, col, cx, cy, cz, col, dx, dy, dz, col]:
+        C.append(v)
+
+
+def _side(C, x, z, h, nh, dx, dz, shade):
+    # the faces of column (x, z) toward its neighbour, from its height nh up to h, a block at a time
+    y = nh
+    while y < h:
+        col = _colour(y, 0, shade)
+        if dx == 1:
+            _quad(C, x + 1, y, z, x + 1, y + 1, z, x + 1, y + 1, z + 1, x + 1, y, z + 1, col)
+        elif dx == -1:
+            _quad(C, x, y, z + 1, x, y + 1, z + 1, x, y + 1, z, x, y, z, col)
+        elif dz == 1:
+            _quad(C, x + 1, y, z + 1, x + 1, y + 1, z + 1, x, y + 1, z + 1, x, y, z + 1, col)
+        else:
+            _quad(C, x, y, z, x, y + 1, z, x + 1, y + 1, z, x + 1, y, z, col)
+        y = y + 1
+
+
+def _chunk(cx, cz):
+    C = []
+    x = cx * CH
+    while x < cx * CH + CH:
+        z = cz * CH
+        while z < cz * CH + CH:
+            h = _h(x, z)
+            _quad(C, x, h, z, x, h, z + 1, x + 1, h, z + 1, x + 1, h, z, _colour(h - 1, 1, 100))
+            nh = _h(x + 1, z)
+            if nh < h:
+                _side(C, x, z, h, nh, 1, 0, 78)
+            nh = _h(x - 1, z)
+            if nh < h:
+                _side(C, x, z, h, nh, -1, 0, 70)
+            nh = _h(x, z + 1)
+            if nh < h:
+                _side(C, x, z, h, nh, 0, 1, 62)
+            nh = _h(x, z - 1)
+            if nh < h:
+                _side(C, x, z, h, nh, 0, -1, 86)
+            z = z + 1
+        x = x + 1
+    return C
+
+
+def _say(t, c):
+    fill(WX, WY + PH * DOT + 2, PW * DOT, 20, 0x101018)
+    text(WX + 4, WY + PH * DOT + 4, t, c)
+
+
+def _no_gpu():
+    fill(WX, WY, PW * DOT, PH * DOT, 0x1C1A32)
+    text_big(WX + 20, WY + 30, "MarsCraft", 0xD0603A, 2)
+    text(WX + 20, WY + 80, "MarsCraft is drawn by the GPU of the Linux guest.", 0xFFFFFF)
+    text(WX + 20, WY + 100, "Type  guest start  in the shell, wait for nxgpu: ready (guest status),", 0xFFFFFF)
+    text(WX + 20, WY + 120, "then open MarsCraft again.   State now: " + str(g3_state()), 0xFFFFFF)
+    text(WX + 20, WY + 150, "ESC closes.", 0xA0A0A0)
+    while 1:
+        if poll() == 1:
+            if key() == 27:
+                return 1
+
+
 def open(sw, sh):
-    wx = (sw - 480) // 2
-    wy = (sh - 34 - 220) // 2
-    window(wx, wy, 480, 220, "MarsCraft")
-    fill(wx + 12, wy + 40, 456, 168, _c("ground"))
-    text_big(wx + 24, wy + 48, "MarsCraft", 0xD0603A, 2)
-    text(wx + 24, wy + 92, "A game: MarsCraft.", _c("text"))
-    text(wx + 24, wy + 114, "The owner has not yet said what it is.", _c("text_dim"))
-    text(wx + 24, wy + 148, "Planned (T102 of the list): the program is not written yet.", _c("warn"))
-    text(wx + 24, wy + 180, "ESC closes", _c("text_dim"))
-    prev = 0
-    while True:
+    global WX, WY
+    WX = (sw - PW * DOT) // 2
+    WY = (sh - PH * DOT) // 2 - 10
+    window(WX - 8, WY - 34, PW * DOT + 16, PH * DOT + 66, "MarsCraft - drawn by the GPU")
+    if g3_ready() == 0:
+        return _no_gpu()
+    fill(WX, WY, PW * DOT, PH * DOT, 0x1C1A32)
+    text(WX + 20, WY + 20, "Making a piece of Mars ...", 0xFFFFFF)
+    SEED[0] = random(100000)
+    _make_world()
+    name = g3_name()
+    P = picture(PW, PH)
+    dirty = [0, 1, 2, 3, 4, 5, 6, 7, 8]     # the models still to send
+    start = g3_start()
+    px = (N // 2) * 65536 + 32768           # where you stand (16.16): on the crater's rim, looking into it
+    pz = (N // 2 + 9) * 65536 + 32768
+    yaw = 0
+    pitch = -12
+    eye = (_h(px // 65536, pz // 65536) + 2) * 65536
+    frames = 0
+    t0 = ticks()
+    fps = 0
+    note = ""
+    running = 1
+    while running == 1:
         e = poll()
         if e == 1:
-            if key() == 27:
-                break
-        elif e == 2:
-            mx = mouse_x()
-            my = mouse_y()
-            cursor_show(mx, my)
-            b = mouse_buttons()
-            if b == 1 and prev == 0:
-                if mx >= wx + 454 and mx < wx + 472 and my >= wy + 6 and my < wy + 24:
-                    break
-            prev = b
-    cursor_hide()
-    return 0
+            k = key()
+            if k == 27:
+                running = 0
+            elif k == 0x82:
+                yaw = (yaw + 355) % 360
+            elif k == 0x83:
+                yaw = (yaw + 5) % 360
+            elif k == 0x80 or k == 0x81:
+                step = 26000
+                if k == 0x81:
+                    step = -26000
+                nx = px + SIN[yaw] * step // 65536
+                nz = pz - SIN[(yaw + 90) % 360] * step // 65536
+                if nx > 0 and nz > 0 and nx < N * 65536 and nz < N * 65536:
+                    if _h(nx // 65536, nz // 65536) * 65536 <= eye:     # a wall higher than the eye stops you
+                        px = nx
+                        pz = nz
+            elif k == 113 or k == 81:
+                pitch = min(80, pitch + 4)
+            elif k == 97 or k == 65:
+                pitch = max(-80, pitch - 4)
+            elif k == 32 or k == 98 or k == 66:
+                tx = (px + SIN[yaw] * 2) // 65536                     # the column two blocks ahead
+                tz = (pz - SIN[(yaw + 90) % 360] * 2) // 65536
+                if tx >= 0 and tz >= 0 and tx < N and tz < N:
+                    if k == 32 and H[tx * N + tz] > 1:
+                        H[tx * N + tz] = H[tx * N + tz] - 1
+                        note = "dug"
+                    elif k != 32 and H[tx * N + tz] < 20:
+                        H[tx * N + tz] = H[tx * N + tz] + 1
+                        note = "built"
+                    for c in [(tx // CH) * 3 + tz // CH, ((tx + 1) // CH) * 3 + tz // CH, ((tx - 1) // CH) * 3 + tz // CH,
+                              (tx // CH) * 3 + (tz + 1) // CH, (tx // CH) * 3 + (tz - 1) // CH]:
+                        if c >= 0 and c < 9 and c not in dirty:
+                            dirty.append(c)
+        if running == 1:
+            want = (_h(px // 65536, pz // 65536) + 2) * 65536          # the eye follows the ground, gently
+            eye = eye + (want - eye) // 4
+            s = g3_start()
+            if s != start:                                              # the servant started again: everything anew
+                start = s
+                dirty = [0, 1, 2, 3, 4, 5, 6, 7, 8]
+            S = g3_scene(SKY)
+            g3_fog(S, SKY, 16, 48)
+            sent = 0
+            while len(dirty) > 0 and sent < 3:                          # at most three models a frame
+                c = dirty[0]
+                dirty = dirty[1:]
+                cx = c // 3
+                cz = c % 3
+                if cx < 3 and cz < 3:
+                    g3_model(S, c, _chunk(cx, cz))
+                sent = sent + 1
+            g3_view(S, px / 65536, eye / 65536, pz / 65536, yaw, pitch)
+            c = 0
+            while c < 9:
+                g3_show(S, c)
+                c = c + 1
+            n = g3_draw(S, P, PW, PH)
+            if n == 0:
+                _say("The GPU did not answer (guest status in the shell says why)", 0xFF6060)
+            else:
+                picture_show(P, WX, WY, DOT)
+                frames = frames + 1
+                if ticks() - t0 >= 100:
+                    fps = frames * 100 // (ticks() - t0)
+                    frames = 0
+                    t0 = ticks()
+                    _say(name + "  " + str(fps) + " fps   " + note + "   arrows, Q/A look, space digs, B builds, ESC", 0xF0C090)
+    log("MarsCraft closed")
+    return 1
