@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.2.67 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.2.68 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -260,7 +260,7 @@ Npad's reader - T102 MarsCraft - T103 printer - T111 NVision - T112 Fast - T115 
   runtime too. **The form**: a vDNA gene is a list of pieces by their hash; the pieces lie once, in the bakery; a
   strain carries only the pieces the machine does not have yet.
 
-- [ ] **T140. The key: NinuxOS lives on the stick, the machine keeps only data (the owner, 30 November 2026 - an architectural
+- [ ] **T140. [v3.2.68: step 1 done - the data locked to the stick + PIN, a recovery code; step 2 (the internal disk) waits for the owner] The key: NinuxOS lives on the stick, the machine keeps only data (the owner, 30 November 2026 - an architectural
       turn, for after the GPU path).** The owner's words, in short: the system is a key, like a car's - a pen drive (later
       perhaps a device of its own, NFC to say who you are) that the machine starts from; nothing of the system is ever put on
       the machine's disks. The disks hold only data - cabinets and the database, no file system - bound to the key: without
@@ -1209,6 +1209,24 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.2.68** **T140, step 1: the data locked to the key (1 December 2026).** kernel/Key.kasm, the shell's word `key`.
+The database's own place (BASE_SIZE sectors - what Base and every program keep there) is hidden sector by sector (block
+b of sector s: SHA-256(data key | s | b)) by a data key that is kept only wrapped: by THIS STICK's own secret (netkey)
+together with a PIN, and by a RECOVERY CODE (20 letters, shown once at `key make` - for paper). The wrapping: SHA-256 a
+hundred thousand times over (label | salt | the stick's secret | the PIN) or (label | salt | the code). The head of the
+volume is the place's last sector ('NXKEY1': the salt, both wrapped keys and their checks, the stick it is bound to).
+`key` says not locked / locked / open and whether it is bound to this stick; `key make` (a PIN twice, every sector
+hidden, the code shown); `key open` (the PIN; open until the power goes); `key close`; `key recover` (the code, then a
+new PIN: bound to THIS stick - a new stick or a forgotten PIN). While locked, base_read / base_write give programs
+nothing; open, they read and write as before (New.kasm, base_service -> key_base_io). Seen in QEMU: make (a marker
+written before into sector 5 was hidden on the disk - and opened again by an independent Python reckoning from the
+recovery code: "NINUX MARKER 1234", the empty sectors open to zeros), close, a wrong PIN refused, the right one opens,
+recover with the code and a new PIN, open with the new PIN; after a restart the data is locked. Found on the way:
+ob_find changes r8; cpuid changes rbx (that one wrote into the page tables). **Step 2, with the owner's word** (it
+writes onto the machine's own disk): the same volume on the internal disk of the machine instead of the stick - which
+disk, which part of it (nothing of Windows touched), the driver for it (the Y520's SATA / NVMe); then guest keys (c),
+programs installed onto the key (d), a secure element / NFC (e), ID / place (f). Weak spots to know: the stream has no
+seal per sector yet (XTS or a MAC to come); a copied stick with a watched PIN opens the data - a secure element ends that.
 - [ ] **v3.2.67** **T130 + T138: Auth at the level of the system, and the verification sockets (1 December 2026; the owner:
 "t130 and t138 then t140 and t137 work on all of them").** *The vault* (kernel/Vault.kasm, +0x118 number 0x22): the Auth of
 every object - its login, password, API key, secret, serial ... - kept by the kernel in the object `vault` (type data,
@@ -3876,7 +3894,7 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.67):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.68):
       106. *apitest (v3.2.35)*: open Apitest from the desk (or type `apitest` in the shell). Each line says a function, what it
 gave and ok / FAIL; the last line counts them. Photograph the window, or send the serial log's `apitest:` lines (QEMU).
 Every FAIL is a place of docs/API.md that does not do what it says.

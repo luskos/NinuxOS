@@ -221,6 +221,7 @@ more_words:                             ; v3.2.20: a word of the shell and its f
         dd wifi_word - $, wifi_command - $
         dd usbc_word - $, usbc_command - $
         dd guest_word - $, guest_command - $
+        dd key_word - $, key_command - $
         dd link_word - $, link_command - $
         dd import_word - $, import_command - $
         dd 0
@@ -4186,7 +4187,8 @@ base_service:
         cmp rax,[rel ata_sectors]
         ja near base_service_none
 base_service_there:
-        mov eax,BASE_SIZE
+        call key_base_size              ; v3.2.68 (T140): one sector less when the data is locked to a key
+        mov [rel base_size_now],rax
         cmp r12,0x18
         je near base_service_out
         mov rdi,rbx
@@ -4196,13 +4198,13 @@ base_service_there:
         jz near base_service_none
         mov rdx,[rbx+16]                ; 1 .. BASE_SIZE sectors, all of them inside the place
         lea rax,[rdx-1]
-        cmp rax,BASE_SIZE
+        cmp rax,[rel base_size_now]
         jnc near base_service_none
         mov rax,[rbx]
-        cmp rax,BASE_SIZE
+        cmp rax,[rel base_size_now]
         jnc near base_service_none
         add rax,rdx
-        cmp rax,BASE_SIZE
+        cmp rax,[rel base_size_now]
         ja near base_service_none
         mov rdi,[rbx+8]
         mov rsi,rdx
@@ -4210,15 +4212,13 @@ base_service_there:
         call memory_ok
         test eax,eax
         jz near base_service_none
-        mov rdi,[rbx]
-        add rdi,[rel table_sector]
-        add rdi,BASE_AT - 481
+        mov rdi,[rbx]                   ; v3.2.68: through the key - opened, hidden, or refused (kernel/Key.kasm)
         mov rsi,[rbx+8]
         mov rdx,[rbx+16]
         xor ecx,ecx
         cmp r12,0x1a
         sete cl
-        call disk_io
+        call key_base_io
         test eax,eax
         jz near base_service_none
         mov rax,[rbx+16]
@@ -4226,6 +4226,8 @@ base_service_out:
         pop r12
         pop rbx
         retq
+base_size_now:
+        dq BASE_SIZE
 base_service_none:
         xor eax,eax
         jmp short base_service_out
@@ -6440,3 +6442,4 @@ fm_other:
 [bits 64]
 %include "Guest.kasm"                   ; v3.2.49: the GPU path, step 2 - VT-x and the first guest
 %include "Vault.kasm"                    ; v3.2.67 (T130, T138): Auth at the level of the system
+%include "Key.kasm"                      ; v3.2.68 (T140, step 1): the data locked to the key

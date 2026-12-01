@@ -1,0 +1,914 @@
+; Key.kasm - v3.2.68 (T140, step 1): the data locked to the key.
+;
+; The owner (30 November 2026): NinuxOS is a key, like a car's; the machine keeps only data - "without the key the
+; machine is an empty shell and its disks unreadable ... lose or break the key: the programs are lost, not the data".
+; Step 1: the database's own place (the data of every program: Base, the tables - BASE_SIZE sectors) is locked by a
+; data key, and the data key is kept only wrapped:
+;   by the KEY: this stick's own secret (netkey) and a PIN the owner types - both are needed;
+;   by a RECOVERY CODE, shown once at `key make`, to be written on paper - with it alone a NEW stick opens the data
+;   (`key recover`), so a lost stick loses nothing.
+; The wrapping: KEK = SHA-256 a hundred thousand times over ("NinuxOS key 1" | salt | the stick's secret | PIN) - or
+; ("NinuxOS recovery 1" | salt | the code); the wrapped key = the data key XOR SHA-256(KEK | "w"); a check =
+; SHA-256(KEK | "c"), its first 16 bytes. Every sector of the place is hidden by its own stream: block b (32 bytes) of
+; sector s = SHA-256(data key | s | b). The head of the volume is the place's LAST sector ('NXKEY1'), so nothing moves.
+; While it is locked, programs get nothing from the place (base_read / base_write answer 0); `key open` opens it until
+; the power goes. Step 2 (to come, with the owner's word): the same volume on the machine's own disk, not the stick.
+;
+;   key             what the data is: not locked / locked / open, and by which stick
+;   key make        lock the data (a PIN twice; the recovery code is shown - write it down)
+;   key open        the PIN: the data opened for this run
+;   key close       the data key forgotten
+;   key recover     the recovery code, then a new PIN: the data bound to THIS stick (a new stick, a forgotten PIN)
+
+KEY_ROUNDS equ 100000
+
+key_command:
+        add rsp,0x8
+        call key_run
+        jmp near L_0b044
+key_word:
+        db 'key', 0
+
+key_run:                                ; r12 = what follows `key`
+        push rbx
+        push r12
+        push r13
+        push r14
+        push r15
+        call key_probe
+        mov al,[r12]
+        cmp al,'m'
+        jz near key_make
+        cmp al,'o'
+        jz near key_open
+        cmp al,'c'
+        jz near key_close
+        cmp al,'r'
+        jz near key_recover
+key_status:
+        cmp byte [rel key_state],0
+        jnz ks_made
+        lea rdi,[rel kt_none]
+        call api_print
+        jmp near key_out
+ks_made:
+        lea rdi,[rel kt_locked]
+        cmp byte [rel key_state],2
+        jnz ks_say
+        lea rdi,[rel kt_open]
+ks_say:
+        call api_print
+        lea rdi,[rel kt_by]
+        call api_print
+        mov rsi,[rel key_head]
+        lea rdi,[rsi + 120]             ; the stick it is bound to: the first 8 bytes of its identity
+        call key_hex8
+        call vault_load                 ; (this stick's identity: vault_mpub)
+        mov rsi,[rel key_head]
+        lea rsi,[rsi + 120]
+        lea rdi,[rel vault_mpub]
+        mov ecx,16
+        repe cmpsb
+        lea rdi,[rel kt_this]
+        jz ks_this
+        lea rdi,[rel kt_other]
+ks_this:
+        call api_print
+        jmp near key_out
+
+key_make:
+        cmp byte [rel key_state],0
+        jz km_go
+        lea rdi,[rel kt_already]
+        call api_print
+        jmp near key_out
+km_go:
+        cmp byte [rel key_blank],1      ; the last sector must be empty: it becomes the head
+        jz km_blank
+        lea rdi,[rel kt_notblank]
+        call api_print
+        jmp near key_out
+km_blank:
+        call vault_load
+        test eax,eax
+        jz near key_nostick
+        lea rdi,[rel kt_pin1]
+        call key_ask
+        test eax,eax
+        jz near key_cancel
+        lea rsi,[rel d_521d0]
+        lea rdi,[rel key_pin]
+        mov ecx,40
+        rep movsb
+        call password_wipe
+        lea rdi,[rel kt_pin2]
+        call key_ask
+        test eax,eax
+        jz near key_cancel
+        lea rsi,[rel d_521d0]
+        lea rdi,[rel key_pin]
+        mov ecx,40
+        repe cmpsb
+        jnz near key_differ
+        call password_wipe
+        cmp byte [rel key_pin],0
+        jz near key_cancel
+        ; --- the data key, the salt, the recovery code: from the machine's noise
+        lea rdi,[rel key_data]
+        call key_random
+        lea rdi,[rel key_salt32]
+        call key_random
+        lea rdi,[rel key_code32]
+        call key_random
+        call key_code_text              ; key_code: 20 letters of A-Z 2-7
+        ; --- the head
+        mov rbx,[rel key_head]
+        mov rdi,rbx
+        xor eax,eax
+        mov ecx,512
+        rep stosb
+        mov dword [rbx],0x454B584E      ; "NXKE"
+        mov dword [rbx + 4],0x00003159  ; "Y1"
+        lea rsi,[rel key_salt32]
+        lea rdi,[rbx + 8]
+        mov ecx,16
+        rep movsb
+        mov dword [rbx + 136],KEY_ROUNDS
+        lea rsi,[rel vault_mpub]
+        lea rdi,[rbx + 120]
+        mov ecx,16
+        rep movsb
+        lea rdi,[rel kt_wrapping]
+        call api_print
+        lea rsi,[rel key_pin]
+        call key_kek_pin
+        lea rdi,[rbx + 24]
+        call key_wrap
+        lea rsi,[rel key_code]
+        call key_kek_code
+        lea rdi,[rbx + 72]
+        call key_wrap
+        call key_wipe_pin
+        ; --- every sector of the place hidden, then the head written last
+        lea rdi,[rel kt_hiding]
+        call api_print
+        call key_hide_all
+        test eax,eax
+        jz near key_ioerr
+        mov rdi,BASE_SIZE - 1
+        mov rsi,[rel key_head]
+        mov edx,1
+        mov ecx,1
+        call key_io
+        test eax,eax
+        jz near key_ioerr
+        mov byte [rel key_state],2
+        lea rdi,[rel kt_made]
+        call api_print
+        lea rdi,[rel key_code_shown]
+        call api_print
+        lea rdi,[rel kt_made2]
+        call api_print
+        jmp near key_out
+
+key_open:
+        cmp byte [rel key_state],1
+        jz ko_go
+        call key_status_short
+        jmp near key_out
+ko_go:
+        call vault_load
+        test eax,eax
+        jz near key_nostick
+        lea rdi,[rel kt_pin]
+        call key_ask
+        test eax,eax
+        jz near key_cancel
+        lea rsi,[rel d_521d0]
+        lea rdi,[rel key_pin]
+        mov ecx,40
+        rep movsb
+        call password_wipe
+        lea rsi,[rel key_pin]
+        call key_kek_pin
+        call key_wipe_pin
+        mov rdi,[rel key_head]
+        add rdi,24
+        call key_unwrap
+        test eax,eax
+        jz near key_wrongpin
+        mov byte [rel key_state],2
+        lea rdi,[rel kt_opened]
+        call api_print
+        jmp near key_out
+
+key_close:
+        cmp byte [rel key_state],2
+        jnz kc_not
+        lea rdi,[rel key_data]
+        xor eax,eax
+        mov ecx,32
+        rep stosb
+        mov byte [rel key_state],1
+        lea rdi,[rel kt_closed]
+        call api_print
+        jmp near key_out
+kc_not:
+        call key_status_short
+        jmp near key_out
+
+key_recover:
+        cmp byte [rel key_state],0
+        jnz kr_go
+        call key_status_short
+        jmp near key_out
+kr_go:
+        call vault_load
+        test eax,eax
+        jz near key_nostick
+        lea rdi,[rel kt_code]
+        call key_ask_open
+        test eax,eax
+        jz near key_cancel
+        lea rsi,[rel d_521d0]           ; the code as typed: letters and digits only, big
+        lea rdi,[rel key_code]
+        xor ecx,ecx
+kr_c:
+        mov al,[rsi]
+        inc rsi
+        test al,al
+        jz kr_c_end
+        cmp al,'a'
+        jc kr_c_up
+        cmp al,'z' + 1
+        jnc kr_c_up
+        sub al,0x20
+kr_c_up:
+        cmp al,'2'
+        jc kr_c
+        cmp al,'7' + 1
+        jc kr_c_keep
+        cmp al,'A'
+        jc kr_c
+        cmp al,'Z' + 1
+        jnc kr_c
+kr_c_keep:
+        cmp ecx,20
+        jae kr_c
+        mov [rdi + rcx],al
+        inc ecx
+        jmp kr_c
+kr_c_end:
+        mov byte [rdi + rcx],0
+        call password_wipe
+        lea rdi,[rel kt_wrapping]
+        call api_print
+        lea rsi,[rel key_code]
+        call key_kek_code
+        mov rdi,[rel key_head]
+        add rdi,72
+        call key_unwrap
+        test eax,eax
+        jz near key_wrongcode
+        lea rdi,[rel kt_newpin]         ; the data key is in hand: wrapped anew for this stick and a new PIN
+        call key_ask
+        test eax,eax
+        jz near key_cancel
+        lea rsi,[rel d_521d0]
+        lea rdi,[rel key_pin]
+        mov ecx,40
+        rep movsb
+        call password_wipe
+        mov rbx,[rel key_head]
+        lea rsi,[rel vault_mpub]
+        lea rdi,[rbx + 120]
+        mov ecx,16
+        rep movsb
+        lea rsi,[rel key_pin]
+        call key_kek_pin
+        call key_wipe_pin
+        lea rdi,[rbx + 24]
+        call key_wrap
+        mov rdi,BASE_SIZE - 1
+        mov rsi,rbx
+        mov edx,1
+        mov ecx,1
+        call key_io
+        test eax,eax
+        jz near key_ioerr
+        mov byte [rel key_state],2
+        lea rdi,[rel kt_recovered]
+        call api_print
+        jmp near key_out
+
+key_status_short:
+        lea rdi,[rel kt_none]
+        cmp byte [rel key_state],0
+        jz kss
+        lea rdi,[rel kt_locked]
+        cmp byte [rel key_state],1
+        jz kss
+        lea rdi,[rel kt_open]
+kss:
+        jmp near api_print
+
+key_differ:
+        call password_wipe
+        call key_wipe_pin
+        lea rdi,[rel kt_differ]
+        jmp key_say
+key_wrongpin:
+        lea rdi,[rel kt_wrongpin]
+        jmp key_say
+key_wrongcode:
+        lea rdi,[rel kt_wrongcode]
+        jmp key_say
+key_cancel:
+        call key_wipe_pin
+        lea rdi,[rel kt_cancel]
+        jmp key_say
+key_nostick:
+        lea rdi,[rel kt_nostick]
+        jmp key_say
+key_ioerr:
+        lea rdi,[rel kt_ioerr]
+key_say:
+        call api_print
+key_out:
+        call key_wipe_pin
+        lea rdi,[rel key_kek32]
+        xor eax,eax
+        mov ecx,32
+        rep stosb
+        pop r15
+        pop r14
+        pop r13
+        pop r12
+        pop rbx
+        retq
+
+; ---- the place and its head ------------------------------------------------------------------------------------
+key_probe:                              ; key_state from the head (read once); key_blank = 1 if the last sector is empty
+        cmp byte [rel key_probed],0
+        jnz kp_out
+        cmp qword [rel key_head],0
+        jnz kp_have
+        mov edi,0x10400                 ; the head (512), the work room (64 sectors) after it
+        call api_memory
+        test rax,rax
+        jz kp_out
+        mov [rel key_head],rax
+        add rax,0x400
+        mov [rel key_room],rax
+kp_have:
+        mov rdi,BASE_SIZE - 1
+        mov rsi,[rel key_head]
+        mov edx,1
+        xor ecx,ecx
+        call key_io
+        test eax,eax
+        jz kp_out
+        mov byte [rel key_probed],1
+        mov rsi,[rel key_head]
+        cmp dword [rsi],0x454B584E
+        jnz kp_none
+        cmp dword [rsi + 4],0x00003159
+        jnz kp_none
+        mov byte [rel key_state],1
+        retq
+kp_none:
+        mov byte [rel key_state],0
+        mov byte [rel key_blank],1
+        xor ecx,ecx
+kp_b:
+        cmp byte [rsi + rcx],0
+        jnz kp_notblank
+        inc ecx
+        cmp ecx,512
+        jc kp_b
+        retq
+kp_notblank:
+        mov byte [rel key_blank],0
+kp_out:
+        retq
+
+key_io:                                 ; rdi = a sector of the place, rsi = memory, edx = sectors, ecx = 1: write -> eax
+        add rdi,[rel table_sector]
+        add rdi,BASE_AT - 481
+        jmp near disk_io
+
+key_hide_all:                           ; every sector but the head, read, hidden, written; eax = 0: the disk failed
+        push rbx
+        xor ebx,ebx
+kha_next:
+        cmp rbx,BASE_SIZE - 1
+        jae kha_done
+        mov rdi,rbx
+        mov rsi,[rel key_room]
+        mov edx,64
+        mov rax,BASE_SIZE - 1
+        sub rax,rbx
+        cmp rax,64
+        jae kha_n
+        mov edx,eax
+kha_n:
+        mov [rel key_n],rdx
+        xor ecx,ecx
+        call key_io
+        test eax,eax
+        jz kha_fail
+        mov rdi,rbx
+        mov rsi,[rel key_room]
+        mov rdx,[rel key_n]
+        call key_stream
+        mov rdi,rbx
+        mov rsi,[rel key_room]
+        mov rdx,[rel key_n]
+        mov ecx,1
+        call key_io
+        test eax,eax
+        jz kha_fail
+        add rbx,[rel key_n]
+        test ebx,0x7FF                  ; a dot every 2048 sectors (1 MB)
+        jnz kha_next
+        mov edi,'.'
+        call api_put_letter
+        jmp kha_next
+kha_done:
+        mov edi,10
+        call api_put_letter
+        mov eax,1
+        pop rbx
+        retq
+kha_fail:
+        xor eax,eax
+        pop rbx
+        retq
+
+key_stream:                             ; rdi = the first sector of the place, rsi = memory, rdx = sectors: hidden / opened
+        push rbx
+        push r12
+        push r13
+        push r14
+        mov rbx,rdi
+        mov r12,rsi
+        mov r13,rdx
+ks_sector:
+        test r13,r13
+        jz ks_done
+        xor r14d,r14d                   ; the block of 32 bytes
+ks_block:
+        lea rdi,[rel key_in]            ; data key | sector | block -> 32 bytes
+        lea rsi,[rel key_data]
+        mov ecx,32
+        rep movsb
+        mov [rdi],rbx
+        mov [rdi + 8],r14b
+        lea rdi,[rel key_in]
+        mov esi,41
+        lea rdx,[rel key_out32]
+        call sha256
+        mov rax,r14
+        shl rax,5
+        xor ecx,ecx
+        lea r8,[rel key_out32]
+ks_x:
+        mov rdx,[r8 + rcx]
+        xor [r12 + rax],rdx
+        add rax,8
+        add ecx,8
+        cmp ecx,32
+        jc ks_x
+        inc r14
+        cmp r14,16
+        jc ks_block
+        inc rbx
+        add r12,512
+        dec r13
+        jmp ks_sector
+ks_done:
+        pop r14
+        pop r13
+        pop r12
+        pop rbx
+        retq
+
+; ---- the base place through the key (New.kasm, base_service, asks these) -------------------------------------------
+key_base_size:                          ; rax = how many sectors programs may use: one less when the head is there
+        call key_probe
+        mov eax,BASE_SIZE
+        cmp byte [rel key_state],0
+        jz kbs_out
+        dec eax
+kbs_out:
+        retq
+
+key_base_io:                            ; rdi = a sector, rsi = memory, rdx = sectors, ecx = 1: write -> eax (0: refused)
+        push rbx
+        push r12
+        push r13
+        push r14
+        mov rbx,rdi
+        mov r12,rsi
+        mov r13,rdx
+        mov r14d,ecx
+        cmp byte [rel key_state],0
+        jz kbi_plain
+        cmp byte [rel key_state],2
+        jnz kbi_no                      ; locked: nothing
+        lea rax,[rbx + r13]
+        cmp rax,BASE_SIZE - 1           ; never the head
+        ja kbi_no
+        test r14d,r14d
+        jz kbi_read
+        mov rdi,rbx                     ; a write: hidden in the program's memory, written, opened again
+        mov rsi,r12
+        mov rdx,r13
+        call key_stream
+        mov rdi,rbx
+        mov rsi,r12
+        mov rdx,r13
+        mov ecx,1
+        call key_io
+        push rax
+        mov rdi,rbx
+        mov rsi,r12
+        mov rdx,r13
+        call key_stream
+        pop rax
+        jmp kbi_out
+kbi_read:
+        mov rdi,rbx
+        mov rsi,r12
+        mov rdx,r13
+        xor ecx,ecx
+        call key_io
+        test eax,eax
+        jz kbi_out
+        push rax
+        mov rdi,rbx
+        mov rsi,r12
+        mov rdx,r13
+        call key_stream
+        pop rax
+        jmp kbi_out
+kbi_plain:
+        mov rdi,rbx
+        mov rsi,r12
+        mov rdx,r13
+        mov ecx,r14d
+        call key_io
+        jmp kbi_out
+kbi_no:
+        xor eax,eax
+kbi_out:
+        pop r14
+        pop r13
+        pop r12
+        pop rbx
+        retq
+
+; ---- the wrapping ---------------------------------------------------------------------------------------------------
+key_kek_pin:                            ; rsi = the PIN -> key_kek
+        lea rdi,[rel kt_salt_pin]
+        mov r8,rsi
+        mov r9,1                        ; with the stick's secret
+        jmp key_kek
+key_kek_code:                           ; rsi = the recovery code -> key_kek
+        lea rdi,[rel kt_salt_code]
+        mov r8,rsi
+        xor r9d,r9d
+key_kek:                                ; rdi = a label (16 bytes), r8 = a text, r9 = 1: the stick's secret too
+        push rbx
+        push r12
+        mov r12,[rel key_room]          ; label 16 | salt 16 | secret 32 | the text
+        mov rsi,rdi
+        mov rdi,r12
+        mov ecx,16
+        rep movsb
+        mov rsi,[rel key_head]
+        add rsi,8
+        mov ecx,16
+        rep movsb
+        test r9,r9
+        jz kk_text
+        push rdi
+        push r8                         ; (ob_find changes r8: the text must not be lost)
+        lea rdi,[rel vt_netkey]
+        call ob_find
+        pop r8
+        pop rdi
+        test rax,rax
+        jz kk_text
+        mov rsi,[rax + 0x10]
+        add rsi,rax
+        mov ecx,32
+        rep movsb
+kk_text:
+        mov rsi,r8
+        xor ecx,ecx
+kk_t:
+        mov al,[rsi + rcx]
+        test al,al
+        jz kk_t_end
+        mov [rdi + rcx],al
+        inc ecx
+        cmp ecx,40
+        jc kk_t
+kk_t_end:
+        add rdi,rcx
+        mov rsi,rdi
+        sub rsi,r12
+        mov rdi,r12
+        lea rdx,[rel key_kek32]
+        call sha256
+        mov ebx,KEY_ROUNDS - 1
+kk_round:
+        lea rsi,[rel key_kek32]         ; again: the last | the label
+        mov rdi,r12
+        mov ecx,32
+        rep movsb
+        lea rsi,[rel kt_salt_pin]
+        mov ecx,16
+        rep movsb
+        mov rdi,r12
+        mov esi,48
+        lea rdx,[rel key_kek32]
+        call sha256
+        dec ebx
+        jnz kk_round
+        mov rdi,r12                     ; the work room wiped (the secret and the PIN were in it)
+        xor eax,eax
+        mov ecx,256
+        rep stosb
+        pop r12
+        pop rbx
+        retq
+
+key_kek_with:                           ; al = 'w' or 'c' -> key_out32 = SHA-256(key_kek | al)
+        lea rdi,[rel key_in]
+        lea rsi,[rel key_kek32]
+        mov ecx,32
+        rep movsb
+        mov [rdi],al
+        lea rdi,[rel key_in]
+        mov esi,33
+        lea rdx,[rel key_out32]
+        jmp near sha256
+
+key_wrap:                               ; rdi = 48 bytes of the head: the wrapped data key, its check
+        push rbx
+        mov rbx,rdi
+        mov al,'w'
+        call key_kek_with
+        xor ecx,ecx
+        lea r8,[rel key_data]
+        lea r9,[rel key_out32]
+kw_x:
+        mov al,[r8 + rcx]
+        xor al,[r9 + rcx]
+        mov [rbx + rcx],al
+        inc ecx
+        cmp ecx,32
+        jc kw_x
+        mov al,'c'
+        call key_kek_with
+        lea rsi,[rel key_out32]
+        lea rdi,[rbx + 32]
+        mov ecx,16
+        rep movsb
+        pop rbx
+        retq
+
+key_unwrap:                             ; rdi = 48 bytes of the head -> key_data, eax = 1 if the check holds
+        push rbx
+        mov rbx,rdi
+        mov al,'c'
+        call key_kek_with
+        lea rsi,[rel key_out32]
+        lea rdi,[rbx + 32]
+        mov ecx,16
+        repe cmpsb
+        jnz ku_no
+        mov al,'w'
+        call key_kek_with
+        xor ecx,ecx
+        lea r8,[rel key_data]
+        lea r9,[rel key_out32]
+ku_x:
+        mov al,[rbx + rcx]
+        xor al,[r9 + rcx]
+        mov [r8 + rcx],al
+        inc ecx
+        cmp ecx,32
+        jc ku_x
+        mov eax,1
+        pop rbx
+        retq
+ku_no:
+        xor eax,eax
+        pop rbx
+        retq
+
+key_wipe_pin:                           ; the PIN forgotten (the KEK is forgotten at key_out)
+        lea rdi,[rel key_pin]
+        xor eax,eax
+        mov ecx,40
+        rep stosb
+        retq
+
+; ---- the noise of the machine, and the code ------------------------------------------------------------------------
+key_random:                             ; rdi = 32 bytes: SHA-256 of the time stamp, RDRAND (if there is one), a count
+        push rbx
+        push r12
+        mov r12,rdi
+        mov eax,1                       ; (cpuid changes rbx: asked before rbx is set)
+        cpuid
+        mov [rel key_rdrand],ecx
+        lea rbx,[rel key_in]
+        xor r8d,r8d
+kr_fill:
+        rdtsc
+        mov [rbx + r8],eax
+        bt dword [rel key_rdrand],30
+        jnc kr_no_rd
+        rdrand eax
+kr_no_rd:
+        xor [rbx + r8],eax
+        add r8d,4
+        cmp r8d,32
+        jc kr_fill
+        mov rax,[rel clock_ticks]
+        xor [rbx],rax
+        inc qword [rel key_count]
+        mov rax,[rel key_count]
+        mov [rbx + 32],rax
+        mov rdi,rbx
+        mov esi,40
+        mov rdx,r12
+        call sha256
+        pop r12
+        pop rbx
+        retq
+
+key_code_text:                          ; key_code32 -> key_code (20 letters of A-Z 2-7) and key_code_shown (in fours)
+        lea rsi,[rel key_code32]
+        lea rdi,[rel key_code]
+        lea r8,[rel key_code_shown]
+        lea r9,[rel kt_b32]
+        xor ecx,ecx
+kct_next:
+        movzx eax,byte [rsi + rcx]
+        and eax,31
+        mov al,[r9 + rax]
+        mov [rdi + rcx],al
+        mov [r8],al
+        inc r8
+        inc ecx
+        test ecx,3
+        jnz kct_more
+        cmp ecx,20
+        jae kct_more
+        mov byte [r8],'-'
+        inc r8
+kct_more:
+        cmp ecx,20
+        jc kct_next
+        mov byte [rdi + rcx],0
+        mov byte [r8],10
+        mov byte [r8 + 1],0
+        retq
+
+key_ask:                                ; rdi = the question -> eax = 1: typed (hidden), in d_521d0
+        mov rsi,rdi
+        lea rdi,[rel kt_title]
+        mov edx,2
+        xor ecx,ecx
+        jmp near sysop_ask
+key_ask_open:                           ; the same (the recovery code)
+        mov rsi,rdi
+        lea rdi,[rel kt_title]
+        mov edx,2
+        xor ecx,ecx
+        jmp near sysop_ask
+
+key_hex8:                               ; rdi = 8 bytes, printed in hex
+        push rbx
+        push r12
+        mov rbx,rdi
+        xor r12d,r12d
+kh_next:
+        movzx eax,byte [rbx + r12]
+        shr eax,4
+        lea rdx,[rel gx_hexd]
+        movzx edi,byte [rdx + rax]
+        call api_put_letter
+        movzx eax,byte [rbx + r12]
+        and eax,15
+        lea rdx,[rel gx_hexd]
+        movzx edi,byte [rdx + rax]
+        call api_put_letter
+        inc r12d
+        cmp r12d,8
+        jc kh_next
+        pop r12
+        pop rbx
+        retq
+
+kt_title:
+        db 'The key', 0
+kt_pin1:
+        db 'A PIN for the data (it opens them with this stick):', 0
+kt_pin2:
+        db 'The PIN again:', 0
+kt_pin:
+        db 'The PIN of the data:', 0
+kt_newpin:
+        db 'The recovery code is right. A new PIN:', 0
+kt_code:
+        db 'The recovery code (as written down):', 0
+kt_none:
+        db '  The data is not locked to a key yet (key make locks it).', 10, 0
+kt_locked:
+        db '  The data is LOCKED: key open, and its PIN.', 10, 0
+kt_open:
+        db '  The data is open (key close locks it again).', 10, 0
+kt_by:
+        db '  Bound to the stick ', 0
+kt_this:
+        db ' - this one.', 10, 0
+kt_other:
+        db ' - NOT this one: key recover, with the recovery code, binds it to this stick.', 10, 0
+kt_already:
+        db '  The data is locked already (key, key open, key recover).', 10, 0
+kt_notblank:
+        db '  The last sector of the data', 39, 's place is not empty: it cannot be the head - nothing done.', 10, 0
+kt_wrapping:
+        db '  Reckoning the keys (a hundred thousand rounds) ...', 10, 0
+kt_hiding:
+        db '  Hiding every sector of the data (16 MB) ', 0
+kt_made:
+        db '  The data is locked to this stick and the PIN, and open now. The RECOVERY CODE - write it down,', 10
+        db '  it is shown only now; with it a new stick opens the data if this one is lost:', 10, 10, '      ', 0
+kt_made2:
+        db 10, '  Without the stick and the PIN, or the code, the data is noise.', 10, 0
+kt_opened:
+        db '  The data is open until the power goes (key close locks it).', 10, 0
+kt_closed:
+        db '  The data is locked again: its key is forgotten.', 10, 0
+kt_recovered:
+        db '  The data is open, and bound to THIS stick and the new PIN. The recovery code stays the same.', 10, 0
+kt_differ:
+        db '  The two PINs differ: nothing done.', 10, 0
+kt_wrongpin:
+        db '  Not the PIN (or not the stick) the data was locked with.', 10, 0
+kt_wrongcode:
+        db '  That is not the recovery code.', 10, 0
+kt_cancel:
+        db '  Nothing done.', 10, 0
+kt_nostick:
+        db '  This stick has no secret key of its own (netkey): nothing can be locked to it.', 10, 0
+kt_ioerr:
+        db '  The disk refused - nothing more done.', 10, 0
+kt_b32:
+        db 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'
+kt_salt_pin:
+        db 'NinuxOS key 1', 0, 0, 0
+kt_salt_code:
+        db 'NinuxOS recov 1', 0
+key_pin:
+        times 40 db 0
+key_code:
+        times 24 db 0
+key_code_shown:
+        times 32 db 0
+key_data:
+        times 32 db 0
+key_salt32:
+        times 32 db 0
+key_code32:
+        times 32 db 0
+key_kek32:
+        times 32 db 0
+key_out32:
+        times 32 db 0
+key_in:
+        times 64 db 0
+        align 8, db 0
+key_head:
+        dq 0
+key_room:
+        dq 0
+key_n:
+        dq 0
+key_count:
+        dq 0
+key_rdrand:
+        dd 0
+key_state:                              ; 0 not locked, 1 locked, 2 open
+        db 0
+key_probed:
+        db 0
+key_blank:
+        db 0
+        align 8, db 0

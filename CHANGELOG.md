@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.2.68** (1 December 2026)
+  - T140 step 1: `key make / open / close / recover` - the data (the database's place) locked to this stick and a PIN, with a recovery code for a new stick.
 - **v3.2.67** (1 December 2026)
   - T130 / T138: Auth kept by the system, sealed by the machine's key; right button "Auth ..." on an object, its verification socket called at once; Unlock, a demo a serial for this machine unlocks. guest_log is really kept now.
 - **v3.2.66** (1 December 2026)
