@@ -1,0 +1,322 @@
+# Deskoff.asmo - deskoff: the black desktop that is a console (v3.2.70; T137).
+#
+# The owner (1 December 2026): "deskoff is NOT the kernel shell, as it's dangerous - it's just a desktop that's black
+# and essentially a CMD program but in full screen, so we lift from the basement where the kernel can be hurt by the
+# script itself ... just simply run my_pyton_script.ptn ... as with any script you can run on cmd in windows; that's
+# also the goal of CMD in desktop mode." So Deskoff is a program like any other, in ring 3, under the multiplexer:
+#   as the DESKTOP (`deskoff` in the shell, or at the start when `deskoff on`): the whole screen, black, a prompt;
+#   as a WINDOW on Desk2 (its icon): the same console in a window - ESC closes it.
+# At the start it carries out the lines of the text `autorun` (after its first line, on / off) - its own commands,
+# not the kernel's. A line `keep run NAME` starts NAME again whenever it ends (two seconds between, ESC stops it).
+# Commands: help, cls, ls, run NAME (it takes the screen until it ends - NAME.ptn works too, and a bare NAME is run),
+# start NAME (in a window beside: it goes on while the console is used), tasks, kill NAME, sys LINE (a word of the
+# system - guest start, key, cores ... - carried out by the kernel for a program of the system, what it says shown
+# here), echo TEXT, wait N, autorun, exit (to the kernel's shell). Up: the last line again.
+# Its META says type desktop (so the kernel runs it under the multiplexer, its first socket `run`) and kind app (so
+# Desk2 shows its icon and opens it in a window, by its socket `open`).
+
+META = {"type": "desktop", "label": "Deskoff", "kind": "app", "sockets": "run,open,draw",
+        "about": "deskoff: a console as a desktop - scripts, programs, the system's words (T137)"}
+
+LINES = []      # what the console shows
+COLS = []       # their colours
+HIST = [""]
+X0 = 0
+Y0 = 0
+W = 0
+H = 0
+FULL = 0
+GREEN = 0x60E080
+GREY = 0xB0B4C4
+WHITE = 0xFFFFFF
+RED = 0xFF6060
+
+
+def draw(x, y):
+    fill_round(x + 24, y + 8, 48, 48, 0x000000, 10)
+    fill_round(x + 25, y + 9, 46, 46, 0x10131A, 9)
+    text(x + 30, y + 22, ">_", GREEN)
+    text(x + 18, y + 58, "Deskoff", 0xFFFFFF)
+
+
+def _say(t, c):
+    for part in t.split("\n"):
+        while len(part) > (W - 16) // 8:
+            n = (W - 16) // 8
+            LINES.append(part[:n])
+            COLS.append(c)
+            part = part[n:]
+        LINES.append(part)
+        COLS.append(c)
+    while len(LINES) > 400:
+        LINES.pop(0)
+        COLS.pop(0)
+
+
+def _rows():
+    return (H - 40) // 18
+
+
+def _paint(line):
+    fill(X0, Y0, W, H, 0x000000)
+    n = _rows()
+    first = len(LINES) - n
+    if first < 0:
+        first = 0
+    i = first
+    y = Y0 + 8
+    while i < len(LINES):
+        text(X0 + 8, y, LINES[i], COLS[i])
+        y = y + 18
+        i = i + 1
+    _line(line)
+
+
+def _line(line):
+    y = Y0 + H - 28
+    fill(X0, y - 4, W, 24, 0x000000)
+    shown = line
+    n = (W - 16) // 8 - 10
+    if len(shown) > n:
+        shown = shown[len(shown) - n:]
+    text(X0 + 8, y, "deskoff> " + shown + "_", WHITE)
+
+
+def _name(w):
+    if w.endswith(".ptn") or w.endswith(".py"):
+        w = w[:w.rfind(".")]
+    return w
+
+
+def _run(name):
+    # NAME takes the whole screen (or the window) until it ends; then the console is drawn again
+    name = _name(name)
+    if len(meta_of(name, "name")) == 0:
+        _say("no program '" + name + "' in the cabinet (ls lists them)", RED)
+        return 0
+    cursor_hide()
+    r = ob_call(name, "open", screen_w(), screen_h())
+    if r == -1:
+        r = ob_call(name, "run", 0, 0)
+    if r == -1:
+        _say(name + " has no socket open or run: it cannot be run", RED)
+    return 1
+
+
+def _sys(line):
+    if shell_ask(line) < 0:
+        _say("the system refused the line (only a program of the system may ask it)", RED)
+        return 0
+    t = ticks()
+    while shell_state() != 2:
+        if ticks() - t > 3000:
+            _say("no answer in 30 seconds", RED)
+            return 0
+        poll()
+    _say(shell_answer(), GREY)
+    return 1
+
+
+def _keep(name):
+    while 1:
+        _say("keep: " + name, GREEN)
+        _run(name)
+        _say("keep: " + name + " ended - again in two seconds (ESC: no more)", GREY)
+        _paint("")
+        t = ticks()
+        while ticks() - t < 200:
+            if poll() == 1:
+                if key() == 27:
+                    _say("keep: stopped", GREY)
+                    return 0
+
+
+def _ls():
+    n = ob_count()
+    out = ""
+    i = 0
+    while i < n:
+        if ob_meta(i, "type") == "icon":
+            nm = ob_meta(i, "name")
+            if len(out) + len(nm) + 2 > (W - 16) // 8:
+                _say(out, GREY)
+                out = ""
+            out = out + nm + "  "
+        i = i + 1
+    if len(out) > 0:
+        _say(out, GREY)
+
+
+def _tasks():
+    i = 1
+    found = 0
+    while i < 8:
+        nm = task_name(i)
+        if len(nm) > 0:
+            _say("  " + str(i) + "  " + nm, GREY)
+            found = 1
+        i = i + 1
+    if found == 0:
+        _say("  no programs beside the console", GREY)
+
+
+def _help():
+    _say("deskoff - the console desktop. Commands:", WHITE)
+    _say("  run NAME     run a program or script here (NAME.ptn too; a bare NAME runs it)", GREY)
+    _say("  start NAME   start it in a window beside - it goes on while you type", GREY)
+    _say("  tasks        what runs beside;  kill NAME  close one", GREY)
+    _say("  sys LINE     a word of the system (guest start, guest status, key, cores ...)", GREY)
+    _say("  ls           the programs;  cls  clear;  echo TEXT;  wait N (seconds)", GREY)
+    _say("  autorun      the lines run at the start (the text autorun: on / off, then lines)", GREY)
+    _say("  keep run NAME  run it again whenever it ends (for a bot)", GREY)
+    _say("  exit         to the kernel's shell (deskoff as the desktop)", GREY)
+
+
+def _do(line):
+    # one line of the console; 1: leave
+    line = line.strip()
+    if len(line) == 0:
+        return 0
+    sp = line.find(" ")
+    w = line
+    rest = ""
+    if sp > 0:
+        w = line[:sp]
+        rest = line[sp + 1:].strip()
+    if w == "help" or w == "?":
+        _help()
+    elif w == "cls" or w == "clear":
+        while len(LINES) > 0:
+            LINES.pop()
+            COLS.pop()
+    elif w == "exit":
+        return 1
+    elif w == "echo":
+        _say(rest, WHITE)
+    elif w == "ls":
+        _ls()
+    elif w == "tasks":
+        _tasks()
+    elif w == "kill":
+        if kill(rest) < 0:
+            _say("not closed: " + rest, RED)
+    elif w == "start":
+        if spawn(_name(rest)) < 0:
+            _say("could not start " + rest, RED)
+        else:
+            task_focus(0)                       # the keys stay with the console
+            _say(rest + " runs beside (tasks; its window takes the keys when clicked)", GREY)
+    elif w == "run":
+        _run(rest)
+    elif w == "keep":
+        if rest.startswith("run "):
+            rest = rest[4:].strip()
+        _keep(rest)
+    elif w == "sys":
+        _sys(rest)
+    elif w == "wait":
+        t = ticks()
+        n = int(rest) * 100
+        while ticks() - t < n:
+            poll()
+    elif w == "autorun":
+        a = load_text("autorun")
+        if len(a) == 0:
+            _say("no text autorun yet: deskoff on (in the shell) or write it in Npad - first line on / off, then lines", GREY)
+        else:
+            _say(a, GREY)
+    elif len(meta_of(_name(w), "name")) > 0:
+        _run(w)
+    else:
+        _say("? " + w + " - help lists the commands", RED)
+    return 0
+
+
+def _autorun():
+    a = load_text("autorun")
+    if len(a) == 0:
+        return 0
+    ls = a.split("\n")
+    if len(ls) == 0 or ls[0].strip() != "on":
+        return 0
+    _say("autorun: the lines of the text autorun", GREEN)
+    i = 1
+    while i < len(ls):
+        l = ls[i].strip()
+        if len(l) > 0:
+            _say("deskoff> " + l, WHITE)
+            _paint("")
+            if _do(l) == 1:
+                return 1
+        i = i + 1
+    return 0
+
+
+def _console():
+    _say("NinuxOS deskoff - a console as the desktop (help: the commands)", GREEN)
+    line = ""
+    hp = 0
+    if FULL == 1:
+        if _autorun() == 1:
+            return 1
+    _paint(line)
+    while 1:
+        e = poll()
+        if e == 1:
+            k = key()
+            if k == 27:
+                if FULL == 0:
+                    return 1
+            elif k == 10 or k == 13:
+                _say("deskoff> " + line, WHITE)
+                if len(line) > 0:
+                    HIST.append(line)
+                hp = len(HIST)
+                if _do(line) == 1:
+                    return 1
+                line = ""
+                _paint(line)
+            elif k == 8:
+                if len(line) > 0:
+                    line = line[:len(line) - 1]
+                _line(line)
+            elif k == 0x80:
+                if hp > 1:
+                    hp = hp - 1
+                line = ""
+                if hp < len(HIST):
+                    line = HIST[hp]
+                _line(line)
+            elif k >= 32 and k < 127 and len(line) < 200:
+                line = line + chr(k)
+                _line(line)
+        elif e == 3:
+            _paint(line)
+
+
+def run(a, b):
+    # as the desktop: the whole screen
+    global X0, Y0, W, H, FULL
+    X0 = 0
+    Y0 = 0
+    W = screen_w()
+    H = screen_h()
+    FULL = 1
+    cursor_hide()
+    log("[deskoff] started")
+    _console()
+    log("[deskoff] closed")
+    return 1
+
+
+def open(sw, sh):
+    # as a window on the desk: the same console
+    global X0, Y0, W, H, FULL
+    W = 760
+    H = 480
+    X0 = (sw - W) // 2
+    Y0 = (sh - H) // 2
+    FULL = 0
+    window(X0 - 6, Y0 - 32, W + 12, H + 38, "Deskoff - the console")
+    _console()
+    return 1

@@ -178,7 +178,7 @@ def _collect():
         if ob_flags(i) % 2 == 0 and not (len(bagged) > 0 and ob_meta(i, "name") in bagged):
             t = ob_meta(i, "type")
             k = -1
-            if t == "icon":
+            if t == "icon" or (t == "desktop" and ob_meta(i, "kind") == "app"):     # v3.2.70: a desktop that is also an app (Deskoff)
                 k = 0
             elif t == "script":
                 k = 1

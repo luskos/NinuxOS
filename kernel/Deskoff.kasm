@@ -1,19 +1,15 @@
-; Deskoff.kasm - v3.2.69 (T137): deskoff, the console as a mode of its own that runs scripts and keeps them running.
+; Deskoff.kasm - T137: deskoff. v3.2.69 ran the lines in the kernel's shell; v3.2.70 (the owner: "deskoff is NOT the
+; kernel shell, as it's dangerous - it's just a desktop that's black and essentially a CMD program in full screen, so we
+; lift from the basement where the kernel can be hurt by the script itself") the kernel only CHOOSES: the desktop at the
+; start is the program deskoff (apps/Deskoff.asmo, ring 3, under the multiplexer) instead of Desk2, and that program
+; carries out the lines of the text `autorun` itself - its own commands, not the kernel's.
 ;
-; The owner (14 October 2026): "to start a bot on a mobile device that is always with me and always runs in the
-; background ... when I restart it the script starts by itself at once ... after a restart it starts straight away
-; with given values from a bat-like file". So: the text object `deskoff` is that file - its first line `on` or `off`,
-; then one line of the shell after another. When it is on, the start does not go to the desk: it says so, waits a
-; second (ESC: not run - the way out if a line goes wrong), and carries out the lines in order, as if they were typed;
-; then the console stays (the Windows key twice still goes to the desk). A line that begins with `keep ` is started
-; again whenever it ends - a bot that must always run (ESC in the two seconds before it starts again stops it).
-;
-;   deskoff                 on or off, and the lines
-;   deskoff on / off        at the start: the lines (on) or the desk (off)
-;   deskoff add LINE        a line more (e.g. `deskoff add keep run mybot`)
+;   deskoff                 the console desktop now (the program deskoff as the desktop)
+;   deskoff on / off        at the start: deskoff (on) or Desk2 (off) - the first line of the text autorun
+;   deskoff add LINE        a line more for deskoff to run at its start (run NAME, keep run NAME, start NAME, sys LINE)
 ;   deskoff clear           no lines
-;   deskoff run             carry the lines out now
-; The file can be written in Npad too (the object deskoff, a text).
+;   deskoff show            on or off, and the lines
+; The text autorun can be written in Npad too.
 
 DO_ROOM equ 4096
 
@@ -31,12 +27,12 @@ deskoff_run_word:                       ; r12 = what follows the word
         push r14
         call do_load
         mov al,[r12]
+        test al,al
+        jz near do_desk                 ; alone: the console desktop now
         cmp al,'a'
         jz near do_add
         cmp al,'c'
         jz near do_clear
-        cmp al,'r'
-        jz near do_run_now
         cmp al,'o'
         jnz near do_show
         cmp byte [r12 + 1],'n'
@@ -90,8 +86,8 @@ do_clear:
         mov byte [rel do_text + 3],10
         call do_save
         jmp near do_show
-do_run_now:
-        call do_lines
+do_desk:
+        call deskoff_go
         jmp near do_out
 do_show:
         lea rdi,[rel dt_is]
@@ -177,7 +173,7 @@ dnl_none:
         retq
 
 ; ---- the start: deskoff on -> the lines instead of the desk -------------------------------------------------------
-deskoff_boot:                           ; eax = 1: deskoff ran (the desk is not started)
+deskoff_boot:                           ; eax = 1: deskoff was the desktop (Desk2 is not started)
         call do_load
         cmp byte [rel do_text],'o'
         jnz dob_no
@@ -199,9 +195,7 @@ dob_time:
         cmp rax,100
         jc dob_wait
         pop rbx
-        call do_lines
-        lea rdi,[rel dt_done]
-        call api_print
+        call deskoff_go
         mov eax,1
         retq
 dob_skip:
@@ -214,97 +208,19 @@ dob_no:
         xor eax,eax
         retq
 
-do_lines:                               ; every line after the first carried out, as if typed
-        push rbx
-        push r12
-        lea rsi,[rel do_text]
-        call do_next_line
-        mov rbx,rax
-dl_line:
-        test rbx,rbx
-        jz dl_done
-        lea rdi,[rel do_cur]            ; the line into a room of its own (ended), and where the next begins
-        xor ecx,ecx
-dl_c:
-        mov al,[rbx + rcx]
-        cmp al,10
-        jz dl_c_end
-        test al,al
-        jz dl_c_end
-        cmp ecx,75
-        jae dl_c_skip
-        mov [rdi + rcx],al
-dl_c_skip:
-        inc ecx
-        jmp dl_c
-dl_c_end:
-        mov r12d,ecx
-        cmp ecx,75
-        jbe dl_c_len
-        mov ecx,75
-dl_c_len:
-        mov byte [rdi + rcx],0
-        lea rsi,[rbx + r12]             ; the next line
-        call do_next_line
-        mov rbx,rax
-        cmp byte [rel do_cur],0
-        jz dl_line
-        mov byte [rel do_keep],0        ; `keep LINE`: again whenever it ends
-        cmp dword [rel do_cur],0x7065656B       ; "keep"
-        jnz dl_once
-        cmp byte [rel do_cur + 4],' '
-        jnz dl_once
-        mov byte [rel do_keep],1
-dl_once:
-        call do_one
-        cmp byte [rel do_keep],0
-        jz dl_line
-        lea rdi,[rel dt_again]
-        call api_print
-        push rbx
-        mov rbx,[rel clock_ticks]       ; two seconds, and again - ESC in them: no more keeping
-dl_wait:
-        call api_poll
-        cmp rax,0x1
-        jnz dl_wait_t
-        cmp edx,0x1b
-        jz dl_stop
-dl_wait_t:
-        mov rax,[rel clock_ticks]
-        sub rax,rbx
-        cmp rax,200
-        jc dl_wait
-        pop rbx
-        jmp dl_once
-dl_stop:
-        pop rbx
-        lea rdi,[rel dt_stopped]
-        call api_print
-        jmp dl_line
-dl_done:
-        pop r12
-        pop rbx
-        retq
-
-do_one:                                 ; do_cur (without `keep `) said and carried out by the shell
-        lea rsi,[rel do_cur]
-        cmp byte [rel do_keep],0
-        jz do1_s
-        add rsi,5
-do1_s:
-        push rsi
-        lea rdi,[rel dt_runs]
-        call api_print
-        pop rsi
-        push rsi
-        mov rdi,rsi
-        call api_print
-        mov edi,10
-        call api_put_letter
-        pop rsi
-        lea rdi,[rel d_11a20]           ; the line of the shell
+deskoff_go:                             ; the program deskoff as the desktop, as desk_go starts Desk2
+        call switches_boot
+        lea rdi,[rel do_cmdbuf]          ; (a room of its own: the shell's d_11a70 holds 8 letters)
+        lea rsi,[rel do_prog]
         call vt_put
-        jmp near shell_command
+        mov byte [rel desk_any],0x1      ; (as `desk NAME`: the shell's own run finds it, in a drawer too)
+        lea rdi,[rel do_cmdbuf]
+        call ob_run_as_command
+        mov byte [rel desk_any],0x0
+        retq
+dg_none:
+        lea rdi,[rel dt_noprog]
+        jmp near api_print
 
 ; ---- the file: the object deskoff ----------------------------------------------------------------------------------
 do_load:                                ; do_text, do_len from the object (or "off" if there is none)
@@ -397,30 +313,34 @@ dos_out:
         retq
 
 do_name:
-        db 'deskoff', 0
+        db 'autorun', 0
+do_prog:
+        db 'deskoff', 0                 ; (type desktop: under the multiplexer, its first socket - run - the whole screen)
 do_meta:
-        db 'type:text', 0, 'kind:text', 0, 'data:deskoff: on / off, then the lines the start carries out (T137)', 0, 0
+        db 'type:text', 0, 'kind:text', 0, 'data:autorun: on / off, then the lines the program deskoff runs at its start (T137)', 0, 0
 do_meta_end:
 dt_default:
         db 'off', 10, 0
 dt_on:
-        db '  deskoff is on: the next start carries out its lines and stays in the console (no desk).', 10, 0
+        db '  deskoff is on: the next start goes to the console desktop deskoff (not Desk2), which runs these lines.', 10, 0
 dt_off:
-        db '  deskoff is off: the next start goes to the desk, as before.', 10, 0
+        db '  deskoff is off: the next start goes to Desk2, as before. (deskoff alone: the console desktop now.)', 10, 0
+dt_noprog:
+        db '  The program deskoff is not in the cabinet.', 10, 0
 dt_is:
         db '  deskoff is ', 0
 dt_is_on:
-        db 'ON - at the start these lines run, then the console stays:', 10, 0
+        db 'ON - the start goes to the console desktop, and it runs these lines (the text autorun):', 10, 0
 dt_is_off:
-        db 'off (deskoff on: these lines at the start instead of the desk):', 10, 0
+        db 'off - deskoff alone starts the console desktop now; its lines at the start (the text autorun):', 10, 0
 dt_line:
         db '    ', 0
 dt_full:
         db '  The deskoff file is full (4 KB).', 10, 0
 dt_boot:
-        db 'deskoff: the console mode - the lines of deskoff run in a second (ESC: not now) ...', 10, 0
+        db 'deskoff: the console desktop in a second (ESC: the shell) ...', 10, 0
 dt_skipped:
-        db 'deskoff: not run now (ESC). The console is yours.', 10, 0
+        db 'deskoff: not now (ESC) - the shell. deskoff starts it, the Windows key twice: Desk2.', 10, 0
 dt_done:
         db 'deskoff: done - the console is yours (the Windows key twice: the desk).', 10, 0
 dt_runs:
@@ -431,6 +351,8 @@ dt_stopped:
         db 'deskoff: no more keeping it.', 10, 0
 do_cur:
         times 80 db 0
+do_cmdbuf:
+        times 32 db 0
 do_text:
         times DO_ROOM + 8 db 0
         align 8, db 0

@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.2.69 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.2.70 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -217,7 +217,7 @@ Npad's reader - T102 MarsCraft - T103 printer - T111 NVision - T112 Fast - T115 
   11 MB, enciphered anew by every build) are not as the build left them - strains do not carry them: carry them
   (11 MB each time) or leave them out of the map's check - the owner's choice. Under QEMU's emulation a strain of
   245 KB takes some minutes (PyTon unpacks and hashes the kernel a byte at a time).
-- [ ] **T137. [v3.2.69: step 1 done - `deskoff`, lines at the start, `keep`; to come: background while the console is used, portware imports] deskoff: the console as a mode of its own that runs scripts and keeps them running.** The owner (14 Oct):
+- [x] **T137. [v3.2.70: done as the Deskoff desktop - run, start beside, sys, keep, autorun; to come: Python packages as portware (`import`)] deskoff: the console as a mode of its own that runs scripts and keeps them running.** The owner (14 Oct):
   "the aim of the console, as I see it: Python packages ported - say I want to run a trading bot, as you saw in our
   talks - load the packages it needs through Python; and if the device is not switched off, the console works in a
   deskoff mode - a console mode that always runs with the start if set so: after a restart it starts straight away
@@ -1209,6 +1209,24 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.2.70** **T137 again: deskoff is a desktop, not the kernel's shell (1 December 2026; the owner: "deskoff is NOT
+KERNEL SHELL as it's dangerous, it's just desktop that's black and essentially CMD program but in full screen, so we lift
+from the basement where kernel can be hurt from script itself ... just simply run my_pyton_script.ptn ... as with any
+script that you can run on cmd in windows; that's also the goal of CMD in desktop mode").** **Deskoff** (apps/Deskoff.asmo,
+a PyTon program in ring 3, at the top of the cabinet): its META says type desktop (so the kernel runs it under the
+multiplexer as task 0, its socket `run`: the whole screen, black) and kind app (so Desk2 shows its icon - Desk2's
+_collect takes such desktops too - and opens it in a window by its socket `open`: the same console, ESC closes).
+Its commands: `run NAME` (the program takes the screen until it ends; `NAME.ptn` and a bare `NAME` work too), `start
+NAME` (in a window beside - it goes on while the console is used: the background T137 asked for), `tasks`, `kill NAME`,
+`sys LINE` (a word of the system - guest start, guest status, key, cores ... - carried out by the kernel for a program of
+the system through shell_ask, what it says shown), `ls`, `cls`, `echo`, `wait N`, `autorun`, `keep run NAME` (again
+whenever it ends, ESC in the two seconds stops it), `exit`; Up repeats. At its start it runs the lines of the text
+`autorun` (first line on / off) - its own commands, not the kernel's. The kernel (kernel/Deskoff.kasm) only chooses now:
+`deskoff` alone starts the console desktop, `deskoff on / off` makes it the desktop of the start instead of Desk2,
+`deskoff add LINE / clear / show` keep the text autorun. Seen in QEMU: the console desktop, autorun's `echo` and
+`sys guest status` (its answer shown), `unlock.ptn` run and back, `start gpu3d` in a window beside while the console
+takes the keys, `tasks`, `sys key`. **The cabinet is full**: the top, every drawer; one more object fits only where
+one goes - T139 (the bakery: the runtime every program carries, kept once) is now what makes room.
 - [ ] **v3.2.69** **T137: deskoff, the console mode that runs scripts at the start (1 December 2026).** kernel/Deskoff.kasm,
 the shell's word `deskoff`. The "bat-like file" is the text object `deskoff`: its first line `on` or `off`, then lines of
 the shell. On: the start does not go to the desk - it says "deskoff: the console mode", waits a second (ESC: not run, the
@@ -3905,7 +3923,7 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.69):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.70):
       106. *apitest (v3.2.35)*: open Apitest from the desk (or type `apitest` in the shell). Each line says a function, what it
 gave and ok / FAIL; the last line counts them. Photograph the window, or send the serial log's `apitest:` lines (QEMU).
 Every FAIL is a place of docs/API.md that does not do what it says.

@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.2.70** (1 December 2026)
+  - Deskoff: the console as a desktop of its own in ring 3 (run NAME / NAME.ptn, start NAME beside, tasks, sys LINE, keep, autorun); the kernel only chooses it at the start (`deskoff on`).
 - **v3.2.69** (1 December 2026)
   - T137: `deskoff` - the console mode; at the start the lines of the text deskoff run instead of the desk, `keep LINE` restarts a program whenever it ends.
 - **v3.2.68** (1 December 2026)
