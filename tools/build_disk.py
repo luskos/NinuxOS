@@ -1262,15 +1262,25 @@ def main():
         added.append(line)
     # v3.3.00: the smooth letters of the new look (tools/smooth_letters.py made the file; text() and text_ui() of
     # every program draw with them while the object is there - pyton/ninux_system.inc, ninux_letters)
+    # (a drawer of its own, `visuals`: the drawer system has no place left - the owner's build of 2 December 2026 stopped
+    # on it: "no free place for diskmap"), with the two looks of iOS as style objects (assets/looks)
     lpath = os.path.join(ROOT, 'assets', 'letters', 'letters.bin')
     if os.path.exists(lpath):
+        visuals = project_drawer(img, tables, b'visuals')
         lt = make_object(open(lpath, 'rb').read(),
                          ['type:data', 'name:letters', 'kind:letters', 'label:Letters',
                           'data:smooth letters - 5 faces: mono (8 x 16, the cell of text()), Inter ui, title, big, small',
                           'desktop:no', 'made:tools/smooth_letters.py'], level=5)
-        said, line = add_object(img, tables, lt, 'letters', glass_drawer)
-        changed.append('the smooth letters, in the drawer system: ' + said)
+        said, line = add_object(img, tables, lt, 'letters', visuals)
+        changed.append('the smooth letters, in the drawer visuals: ' + said)
         added.append(line)
+        for nm, label in (('theme_ios', 'iOS'), ('theme_iosday', 'iOS day')):
+            css = open(os.path.join(ROOT, 'assets', 'looks', nm + '.css'), 'rb').read()
+            st = make_object(css, ['type:style', 'name:' + nm, 'label:' + label, 'kind:style', 'lang:css',
+                                   'data:CSS style sheet', 'standard:P1', 'desktop:no', 'made:build_disk.py'], level=5)
+            said, line = add_object(img, tables, st, nm, visuals)
+            changed.append('the look %s, in the drawer visuals: %s' % (label, said))
+            added.append(line)
     sys.path.insert(0, os.path.join(ROOT, 'tools', 'qemu'))
     import sheet                                # its reader of PNG (8 bits, RGB or RGBA)
     for path in sorted(glob.glob(os.path.join(ROOT, 'pictures', '*.png'))):

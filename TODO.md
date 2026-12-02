@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.3.00 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.3.01 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1256,6 +1256,16 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.3.01** **The build of v3.3.00 stopped on the owner's PC: "no free place for diskmap - the cabinet and every drawer are full"
+(2 December 2026).** The object `letters` took the last place of the drawer `system`, where the map of the disk goes
+after it. Now the letters and the two looks of iOS have a drawer of their own, `visuals` (made as `guestos` and
+`example` are). The looks are style objects made by the build from assets/looks/theme_ios.css and theme_iosday.css
+(as pages they would have become pages, not styles). *Found on the way*: there is no object `theme` in the cabinet at
+all - the first start's Setup makes it; Setup now puts iOS on before anything is picked, and offers iOS and iOS day
+first (pages/Theme.asmo is back as it was - an old copy no table speaks of). *Built here to a throwaway image (a
+passphrase made for the trial only, then deleted - nothing of it kept)*: the build ends well, the letters in
+`visuals` at sector 17776, the map of the disk at sector 32740. **The room**: the cabinet now ends 28 sectors before
+the UEFI start (32768) - the open question of moving the UEFI start further out is near (the letters are 160 KB).
 - [ ] **v3.3.00** **The look of NinuxOS Mobile on the desk - step 1: smooth letters, the iOS looks, the Bulgarian frame (2 December
 2026; the owner: "updating the visuals of desktop and desk2 and all the system appearance to the standards of the
 mobile version as iOS spirit and feel ... same font and same structure for windows ... close, enclose and enlarge to
@@ -4047,7 +4057,7 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.00):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.01):
       107. *The new look (v3.3.00)*: start the desk. The window frames dark grey, their buttons white, green, red; the titles and the
 names under the icons in a smooth, proportional face; the text inside the programs smooth (the same places as before).
 Settings > Screen: try iOS day (the frames light), then Letters: Classic and Smooth. Photograph the desk with a program

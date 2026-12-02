@@ -27,6 +27,8 @@
       <h2>1. Pick a look</h2>
       <p class="muted">Every page uses the style object <b>theme</b>. Picking one copies it there.</p>
       <div class="row">
+        <button onclick="ios()">iOS</button>
+        <button onclick="iosday()">iOS day</button>
         <button onclick="night()">Night</button>
         <button onclick="day()">Day</button>
         <button onclick="ocean()">Ocean</button>
@@ -57,10 +59,21 @@ set_text("m_screen", system("screen"))
 set_text("m_gfx", system("graphics"))
 set_text("m_disk", system("disk"))
 set_text("m_ver", system("version"))
+use_theme("theme_ios")
 
 def pick(name):
+    if name == "iosday":
+        save_object("frame_look", "settings", "light")
+    else:
+        save_object("frame_look", "settings", "dark")
     use_theme("theme_" + name)
     reload()
+
+def ios():
+    pick("ios")
+
+def iosday():
+    pick("iosday")
 
 def night():
     pick("night")
