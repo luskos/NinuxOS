@@ -1,4 +1,4 @@
-% NinuxOS_Architecture.tex - the system and the files of the project, as of v3.3.03.
+% NinuxOS_Architecture.tex - the system and the files of the project, as of v3.3.04.
 % Written anew on 10 October 2026 from the running system and its disk image; the old
 % document was lost with the disk.   pdflatex NinuxOS_Architecture.tex  (twice, for the contents)
 \documentclass[11pt,a4paper]{article}
@@ -16,7 +16,7 @@
 \setlist{itemsep=2pt,topsep=4pt}
 
 \title{NinuxOS\\[4pt]\large Architecture of the system and of the project\\[2pt]
-\normalsize project version 3.3.03 \quad (the system on the disk: the v2.9.59 kernel)}
+\normalsize project version 3.3.04 \quad (the system on the disk: the v2.9.59 kernel)}
 \author{}
 \date{10 October 2026}
 
@@ -929,6 +929,15 @@ Windows has.
 \end{itemize}
 
 \subsection{Where new kernel code may go}
+
+\textbf{v3.3.04 (K2, K3).} The body of the core - the kernel's main loop, the shell, the cabinet, the drivers, the API -
+lies at 1 MB now, inside the extension's section right after its head (\texttt{NXEXT1}, its length, \texttt{NXEXTT} and
+the distance to the extension's own part, which alone its SHA-256 covers). The low core (0x7E00, 4~752 bytes) keeps the
+16-bit loader, the switch to 64 bits, the UEFI door, \texttt{ext\_up} and the extension's SHA-256. The packed extension
+waits at \texttt{EXT\_STAGE} = 16 MB (the BIOS loader's \texttt{loader\_ext\_stage}, and the UEFI start), and
+\texttt{ext\_up} unpacks it to 1 MB. New kernel code may go anywhere in the body or the extension; code put into old code
+is a multiple of 16 bytes long (the build checks every old name's place modulo 16). The whole account:
+\file{docs/CORE.md}.
 
 The \emph{core} must stay as it is: its size is a number the loader uses, and the 16-bit loader
 is part of it. The \emph{extension} can be moved from v3.0.18: the compiled kernel was read

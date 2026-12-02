@@ -1402,9 +1402,12 @@ def main():
         seed = build_key()
         kernel = kernel[:key_at] + public_key(seed) + kernel[key_at + 32:]
     ext_size = struct.unpack_from('<Q', kernel, ext_at + 8)[0]
-    if a.plain_kernel and 0x50000 + ext_size > 0x80000:   # (packed, it is measured below)
-        sys.exit('build: the extension of the kernel is %d bytes - it would run into the suits at 0x80000' % ext_size)
-    new_hash = hashlib.sha256(kernel[ext_at:ext_at + ext_size]).digest()
+    if a.plain_kernel and ext_size > 0x100000:    # (packed, it is measured below; v3.3.04: it waits at 16 MB)
+        sys.exit('build: the extension of the kernel is %d bytes - more than its 1 MB at 16 MB' % ext_size)
+    tail = 0                                    # v3.3.04 (K2): the body of the core lies at the extension's start; the hash is
+    if kernel[ext_at + 16:ext_at + 24] == b'NXEXTT\0\0':    # of the extension's own part, behind it (the kernel's ext_log)
+        tail = struct.unpack_from('<Q', kernel, ext_at + 24)[0]
+    new_hash = hashlib.sha256(kernel[ext_at + tail:ext_at + ext_size]).digest()
     if new_hash != old_hash:
         kernel = kernel[:hash_at] + new_hash + kernel[hash_at + 32:]
     if not a.plain_kernel:                      # v3.2.42 (K1 step 2c): the extension goes onto the disk packed
@@ -1412,8 +1415,8 @@ def main():
         packed = nx_pack(plain)
         if nx_unpack(packed) != plain:
             sys.exit('build: the packed extension does not come back whole - not built')
-        if 0x50000 + len(packed) > 0x7F000:     # it comes in through 0x50000, under the 64-bit stack at 0x80000
-            sys.exit('build: the packed extension is %d bytes - it would reach the stack at 0x80000' % len(packed))
+        if len(packed) > 0x100000:              # v3.3.04 (K3): it waits at 16 MB (EXT_STAGE) - 1 MB of room before 17 MB
+            sys.exit('build: the packed extension is %d bytes - more than its 1 MB at 16 MB' % len(packed))
         if ext_size > 0x100000:                 # EXT_ROOM: the extension runs at 1 MB, the objects begin at 2 MB
             sys.exit('build: the extension is %d bytes - more than its room of 1 MB' % ext_size)
         kernel = kernel[:ext_at] + packed + kernel[ext_at + ext_size:]

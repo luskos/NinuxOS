@@ -29,7 +29,8 @@ default rel
 %define KERNEL_SECTORS 480
 %endif
 TEXT_RVA  equ 0x1000
-LOW_LIMIT equ 0x1000000                 ; everything of ours must lie above what we fill in later (16 MB)
+LOW_LIMIT equ 0x1100000                 ; everything of ours must lie above what we fill in later (v3.3.04: 17 MB - the
+EXT_STAGE equ 0x1000000                 ; packed extension waits for the kernel at 16 MB, as the BIOS loader puts it: K3)
 OBJ_BASE  equ 0x200000                  ; v3.2.40: the objects lie from 2 MB (the kernel moves its extension to 1 MB itself)
 
 ; ---- the headers ---------------------------------------------------------------------------------
@@ -570,7 +571,7 @@ finish_screen:
         mov rsi,[kbuf]                  ; its extension
         add rsi,[ext_off]
         mov ecx,[rsi+0x8]
-        mov edi,0x50000
+        mov edi,EXT_STAGE
         rep movsb
         mov rsi,[obuf]                  ; the objects, and the sectors kept
         mov edi,OBJ_BASE

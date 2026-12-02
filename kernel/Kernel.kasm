@@ -10,6 +10,8 @@
 EXT_BASE equ 0x100000                  ; v3.2.40: the extension runs at 1 MB (was 0x50000)
 EXT_ROOM equ 0x100000                  ; and may be 1 MB
 OBJ_BASE equ 0x200000                  ; the objects of the cabinet begin at 2 MB (were at 1 MB)
+EXT_STAGE equ 0x1000000                ; v3.3.04 (K3): where the packed extension waits for ext_up - at 16 MB, above every
+                                       ; object (the loader stops them at 16 MB); it was 0x50000, under the stack (192 KB at most)
 
 section .core vstart=0x7E00 align=1
 [bits 16]
@@ -45,11 +47,11 @@ core_start:
         jmp word 0x8:word L_08360
 
 ; a part of loader (named by where it lies; not read yet)
-; the loader: the extension copied up to 0x50000
+; the loader: the extension copied up to 0x50000 (v3.3.04, K3: to EXT_STAGE, by loader_ext_stage - the old way left
+; where it lay, so that nothing before the UEFI door moves)
 loader_ext_place:
-        push ds
-        push es
-        pushad
+        jmp near loader_ext_stage
+        nop
         mov eax,[d_085dc]
         test eax,eax
         jz short L_07ea7
@@ -638,7 +640,7 @@ L_0840b:
         mov fs,eax
         mov gs,eax
         mov esp,0x80000
-        jmp near L_08754
+        jmp near go_up
         cli
         cld
         mov esp,0x80000
@@ -698,7 +700,9 @@ L_084ce:
 
 d_08506:
         db 0x66, 0xB8, 0x10, 0x00, 0x8E, 0xD8, 0x8E, 0xC0, 0x8E, 0xD0, 0x8E, 0xE0, 0x8E, 0xE8, 0xBC, 0x00
-        db 0x00, 0x08, 0x00, 0xE9, 0x36, 0x02, 0x00, 0x00, 0x90, 0x90
+        db 0x00, 0x08, 0x00
+        jmp near go_up                ; v3.3.04 (K2): the same 5 bytes, by name (it was E9 and a number)
+        db 0x90, 0x90
         db 0x4E
         db 0x49
         db 0x4E
@@ -852,6 +856,179 @@ d_08657:
         db 0x0D, 0x0A
         db 'No cabinet found', 13, 10, 0
 
+; v3.3.04 (K2): the first thing of 64 bits after the switch - it stays low, the body lies at 1 MB only after ext_up
+go_up:
+        jmp near ext_up                 ; v3.2.40: the extension moved to 1 MB first (the same 5 bytes; no stack is used)
+
+[bits 16]
+loader_ext_stage:                       ; v3.3.04 (K3): the packed extension (right after the core, as the boot sector read
+        push ds                         ; it) copied up to EXT_STAGE by the BIOS's move (int 15h, 87h), 32 KB at a time:
+        push es                         ; it may be as large as 1 MB now (under 0x50000 it could be 192 KB)
+        pushad
+        mov eax,[d_085dc]
+        test eax,eax
+        jz short .done
+        mov esi,eax
+        shr eax,byte 0x4
+        mov ds,ax
+        mov ebp,[ds:0x8]                ; its length, from its head (NXPAK1 or NXEXT1)
+        xor ax,ax
+        mov ds,ax
+        mov edi,EXT_STAGE
+.next:
+        test ebp,ebp
+        jz short .done
+        mov ecx,ebp
+        cmp ecx,0x8000
+        jna short .some
+        mov ecx,0x8000
+.some:
+        sub ebp,ecx
+        inc ecx                         ; the move counts in words: an odd length goes up by one
+        and ecx,0xfffffffe
+        call loader_copy_up
+        add esi,ecx
+        add edi,ecx
+        cmp ebp,0x7fffffff
+        ja short .done
+        jmp short .next
+.done:
+        popad
+        pop es
+        pop ds
+        ret
+[bits 64]
+        times ((0x100000 + 0x14a75 - 0x7E00) - ($ - $$)) % 16 db 0x90   ; (K2) the tail of the core keeps its place modulo 16
+
+; 1: the extension passed its SHA-256 check
+ext_ok:
+        db 0x00, 0x90, 0x90
+        db 'NINUX-EXT-HASH::'
+
+ext_sha256:
+        db 0x4F, 0x3A, 0xDC, 0x54, 0xE7, 0x1C, 0x30, 0x9E, 0xDE, 0x1F, 0x9D, 0xCB, 0x33, 0x92, 0x3C, 0xF9
+        db 0x66, 0xA3, 0x86
+        db 0x77
+        db 0x31
+        db 0x44
+        db 0x67, 0x35, 0x66, 0x71, 0x71, 0x09, 0x55, 0xC8, 0xCA, 0xB3
+
+d_16e78:
+        times 32 db 0x00
+
+d_16e98:
+        db 'This command lives in the kernel extension, which failed its SHA-256 check.', 10, 0
+        db 'Kernel: test build (core and extension linked together).', 10, 0
+
+d_16f1f:
+        db 'Kernel: core ', 0
+
+d_16f2d:
+        db ' bytes + extension ', 0
+
+d_16f41:
+        db ' bytes (SHA-256 verified).', 10, 0
+
+d_16f5d:
+        db ' bytes - THE EXTENSION FAILED ITS SHA-256 CHECK: system operations are off.', 10, 0
+
+d_16faa:
+        db '[ext] core ', 0
+
+d_16fb6:
+        db ' bytes, extension ', 0
+
+d_16fc9:
+        db ' bytes: SHA-256 ok', 10, 0
+
+d_16fdd:
+        db ' bytes: SHA-256 MISMATCH - system operations off', 10, 0
+        db 0x00
+
+; ---- v3.2.40 (K1 step 2b): the extension runs at 1 MB ----------------------------------------------
+; The loader (16 bits) still copies the extension out of the read kernel to 0x50000 - the page tables are made over
+; where it was read - and the UEFI start puts it there too. The first thing in 64 bits moves it to EXT_BASE, where it is
+; assembled to run. The objects begin at OBJ_BASE above it; the first 2 MB are closed to ring 3, memory_ok and the gate
+; refuse addresses below OBJ_BASE. 0x50000 - 0x9F000 is free after the move.
+[bits 64]
+        times (0x1000 - (($ - $$ + 0x7E00) % 0x1000)) % 0x1000 db 0   ; a page of its own (by the address: the core begins at 0x7E00): code beside data written often (the state of sha256) makes every
+                                        ; such write slow where code is watched (QEMU ran the start ten times slower)
+ext_up:
+        mov esi,EXT_STAGE               ; v3.3.04 (K3): staged at 16 MB (was 0x50000)
+        mov edi,EXT_BASE
+        cld
+        cmp dword [rsi],0x4150584e      ; 'NXPA': v3.2.42 (K1 step 2c) - the build packs it (tools/build_disk.py, nx_pack)
+        je short ext_up_packed
+        mov ecx,[rsi+0x8]               ; as it is: the extension's length, from its head (NXEXT1)
+        rep movsb
+        jmp short ext_up_done
+ext_up_packed:                          ; 'NXPAK1' 0 0, the length of it all, the length unpacked, then: a token (letters
+        mov r8d,[rsi+0x10]              ; as they are << 4 | the copy's length - 4), more of both lengths by 255s, the
+        add r8,rdi                      ; letters, the copy's place (2 bytes back) - until the length unpacked is there
+        add rsi,24
+ext_up_token:
+        movzx eax,byte [rsi]
+        inc rsi
+        mov ecx,eax
+        shr ecx,4
+        cmp ecx,15
+        jne short ext_up_letters
+ext_up_more_letters:
+        movzx edx,byte [rsi]
+        inc rsi
+        add ecx,edx
+        cmp edx,255
+        je short ext_up_more_letters
+ext_up_letters:
+        rep movsb
+        cmp rdi,r8
+        jae short ext_up_done
+        movzx edx,word [rsi]
+        add rsi,2
+        and eax,15
+        mov ecx,eax
+        cmp ecx,15
+        jne short ext_up_copy
+ext_up_more_copy:
+        movzx ebx,byte [rsi]
+        inc rsi
+        add ecx,ebx
+        cmp ebx,255
+        je short ext_up_more_copy
+ext_up_copy:
+        add ecx,4
+        mov r9,rsi
+        mov rsi,rdi
+        sub rsi,rdx
+        rep movsb                       ; byte after byte: a copy may overlap what it makes (as the Python unpacker)
+        mov rsi,r9
+        jmp short ext_up_token
+ext_up_done:
+        mov edi,0x41000                 ; what the jump stood for
+        jmp near ext_up_back
+
+        align 16, db 0                  ; the loader finds the extension as a segment (address / 16): it must begin on 16
+core_end:                               ; v3.2.38: the end of the core - the extension follows it on the disk and in memory
+
+section .ext vstart=0x100000 follows=.core align=1    ; = EXT_BASE (v3.2.40; the assembler of NinuxOS takes a number here)
+
+ext_start:
+        db 'NXEXT1', 0
+        db 0x00
+        dq ext_end - ext_start
+        db 'NXEXTT', 0, 0               ; v3.3.04 (K2): where the extension's own part begins (after the body of the core): its
+        dq ext_tail - ext_start         ; SHA-256 is of that part - the body has data the start writes before the check
+[bits 64]
+
+; ==== v3.3.04 (K2): THE BODY OF THE CORE - moved here from the low core ======================================
+; The owner (2 December 2026): "a new core that can do everything the same but is not stagnant to v2.9.59's
+; constraints". Everything of the core that is not needed before 64 bits begin - the kernel's main loop, the shell,
+; the cabinet, the drivers, the API - lay between 0x8600 and 0x15100, under the page tables at 0x18000: it could not
+; grow. It is here now, in the extension's room at 1 MB (packed on the disk, unpacked by ext_up like the rest): it
+; can grow as the extension can. Only the loader (16 and 32 bits), the switch to 64 bits, the UEFI door, ext_up and
+; the extension's SHA-256 stay low, where they must be. Not one instruction changed: the same code, at a new place.
+; Every name keeps its place modulo 16 (the build checks it: data the processor wants on 16).
+        times ((0x100000 + 0x866c) - ($ - $$)) % 16 db 0x90
 ; a part of the core (named by where it lies; not read yet)
 ; 0x5AB bytes of code copied to the place they run from (v_4ec38)
 start_code_copy:
@@ -922,9 +1099,7 @@ L_0874e:
         pop r12
         pop rbx
         retq
-
-L_08754:
-        jmp near ext_up                 ; v3.2.40: the extension moved to 1 MB first (the same 5 bytes; no stack is used)
+        times 5 db 0x90                 ; v3.3.04 (K2): where go_up lay (it stays low): the 5 bytes kept, so that the rest keeps its place modulo 16
 ext_up_back:
         mov ecx,0xec40
         xor eax,eax
@@ -1195,11 +1370,13 @@ L_08b55:
         db 0x90, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90
 
 d_08b60:
-        db 0xD4, 0x8B, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xF5, 0xEC, 0xEC, 0x00, 0xFF, 0xC3, 0x6F, 0x00
-        db 0xA6, 0x93, 0x7F, 0x00, 0x1E, 0x0A, 0x0C, 0x00, 0xDC, 0x8B, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
+        dq d_08bd0 + 4                 ; v3.3.04 (K2): was the number 0x8bd4 - a name, so that it moves with the body
+        db 0xF5, 0xEC, 0xEC, 0x00, 0xFF, 0xC3, 0x6F, 0x00, 0xA6, 0x93, 0x7F, 0x00, 0x1E, 0x0A, 0x0C, 0x00
+        dq d_08bd0 + 12                 ; v3.3.04 (K2): was the number 0x8bdc - a name, so that it moves with the body
         db 0x6A, 0xFF, 0x39, 0x00, 0xC8, 0xFF, 0xB6, 0x00, 0x3F, 0x8F, 0x1F, 0x00, 0x04, 0x0A, 0x02, 0x00
-        db 0xE3, 0x8B, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xB0, 0xFF, 0x00, 0x6A, 0xD3, 0xFF, 0x00
-        db 0x00, 0x6A, 0x9A, 0x00, 0x00, 0x08, 0x0D, 0x00, 0xE9, 0x8B, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
+        dq d_08bd0 + 19                 ; v3.3.04 (K2): was the number 0x8be3 - a name, so that it moves with the body
+        db 0x00, 0xB0, 0xFF, 0x00, 0x6A, 0xD3, 0xFF, 0x00, 0x00, 0x6A, 0x9A, 0x00, 0x00, 0x08, 0x0D, 0x00
+        dq d_08bd0 + 25                 ; v3.3.04 (K2): was the number 0x8be9 - a name, so that it moves with the body
         db 0x1F, 0x1B, 0x1B, 0x00, 0xD0, 0x57, 0x0B, 0x00, 0x76, 0x6B, 0x6B, 0x00, 0xE8, 0xF0, 0xF2, 0x00
         db 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
 
@@ -12349,6 +12526,9 @@ ext_log:
         mov esi,[rdi+0x8]
         cmp esi,(ext_end - ext_start)
         jnz short L_106df
+        lea rdi,[rel ext_tail]          ; v3.3.04 (K2): the extension's own part - from the end of the body of the core
+        mov esi,(ext_end - ext_tail)
+        times 4 db 0x90                 ; (16 bytes put in: what follows keeps its place modulo 16)
         lea rdx,[rel d_16e78]
         call sha256
         lea rsi,[rel d_16e78]
@@ -15405,123 +15585,10 @@ d_16dea:
 d_16e44:
         db 0x00
 
-; 1: the extension passed its SHA-256 check
-ext_ok:
-        db 0x00, 0x90, 0x90
-        db 'NINUX-EXT-HASH::'
+        align 16, db 0x90
+; ==== the end of the body of the core (K2) ==================================================================
+ext_tail:
 
-ext_sha256:
-        db 0x4F, 0x3A, 0xDC, 0x54, 0xE7, 0x1C, 0x30, 0x9E, 0xDE, 0x1F, 0x9D, 0xCB, 0x33, 0x92, 0x3C, 0xF9
-        db 0x66, 0xA3, 0x86
-        db 0x77
-        db 0x31
-        db 0x44
-        db 0x67, 0x35, 0x66, 0x71, 0x71, 0x09, 0x55, 0xC8, 0xCA, 0xB3
-
-d_16e78:
-        times 32 db 0x00
-
-d_16e98:
-        db 'This command lives in the kernel extension, which failed its SHA-256 check.', 10, 0
-        db 'Kernel: test build (core and extension linked together).', 10, 0
-
-d_16f1f:
-        db 'Kernel: core ', 0
-
-d_16f2d:
-        db ' bytes + extension ', 0
-
-d_16f41:
-        db ' bytes (SHA-256 verified).', 10, 0
-
-d_16f5d:
-        db ' bytes - THE EXTENSION FAILED ITS SHA-256 CHECK: system operations are off.', 10, 0
-
-d_16faa:
-        db '[ext] core ', 0
-
-d_16fb6:
-        db ' bytes, extension ', 0
-
-d_16fc9:
-        db ' bytes: SHA-256 ok', 10, 0
-
-d_16fdd:
-        db ' bytes: SHA-256 MISMATCH - system operations off', 10, 0
-        db 0x00
-
-; ---- v3.2.40 (K1 step 2b): the extension runs at 1 MB ----------------------------------------------
-; The loader (16 bits) still copies the extension out of the read kernel to 0x50000 - the page tables are made over
-; where it was read - and the UEFI start puts it there too. The first thing in 64 bits moves it to EXT_BASE, where it is
-; assembled to run. The objects begin at OBJ_BASE above it; the first 2 MB are closed to ring 3, memory_ok and the gate
-; refuse addresses below OBJ_BASE. 0x50000 - 0x9F000 is free after the move.
-[bits 64]
-        times (0x1000 - (($ - $$ + 0x7E00) % 0x1000)) % 0x1000 db 0   ; a page of its own (by the address: the core begins at 0x7E00): code beside data written often (the state of sha256) makes every
-                                        ; such write slow where code is watched (QEMU ran the start ten times slower)
-ext_up:
-        mov esi,0x50000
-        mov edi,EXT_BASE
-        cld
-        cmp dword [rsi],0x4150584e      ; 'NXPA': v3.2.42 (K1 step 2c) - the build packs it (tools/build_disk.py, nx_pack)
-        je short ext_up_packed
-        mov ecx,[rsi+0x8]               ; as it is: the extension's length, from its head (NXEXT1)
-        rep movsb
-        jmp short ext_up_done
-ext_up_packed:                          ; 'NXPAK1' 0 0, the length of it all, the length unpacked, then: a token (letters
-        mov r8d,[rsi+0x10]              ; as they are << 4 | the copy's length - 4), more of both lengths by 255s, the
-        add r8,rdi                      ; letters, the copy's place (2 bytes back) - until the length unpacked is there
-        add rsi,24
-ext_up_token:
-        movzx eax,byte [rsi]
-        inc rsi
-        mov ecx,eax
-        shr ecx,4
-        cmp ecx,15
-        jne short ext_up_letters
-ext_up_more_letters:
-        movzx edx,byte [rsi]
-        inc rsi
-        add ecx,edx
-        cmp edx,255
-        je short ext_up_more_letters
-ext_up_letters:
-        rep movsb
-        cmp rdi,r8
-        jae short ext_up_done
-        movzx edx,word [rsi]
-        add rsi,2
-        and eax,15
-        mov ecx,eax
-        cmp ecx,15
-        jne short ext_up_copy
-ext_up_more_copy:
-        movzx ebx,byte [rsi]
-        inc rsi
-        add ecx,ebx
-        cmp ebx,255
-        je short ext_up_more_copy
-ext_up_copy:
-        add ecx,4
-        mov r9,rsi
-        mov rsi,rdi
-        sub rsi,rdx
-        rep movsb                       ; byte after byte: a copy may overlap what it makes (as the Python unpacker)
-        mov rsi,r9
-        jmp short ext_up_token
-ext_up_done:
-        mov edi,0x41000                 ; what the jump stood for
-        jmp near ext_up_back
-
-        align 16, db 0                  ; the loader finds the extension as a segment (address / 16): it must begin on 16
-core_end:                               ; v3.2.38: the end of the core - the extension follows it on the disk and in memory
-
-section .ext vstart=0x100000 follows=.core align=1    ; = EXT_BASE (v3.2.40; the assembler of NinuxOS takes a number here)
-
-ext_start:
-        db 'NXEXT1', 0
-        db 0x00
-        dq ext_end - ext_start
-[bits 64]
 
 ; in the extension: what api_extension does
 api_extension_ext:

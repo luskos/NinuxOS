@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.3.04** (2 December 2026)
+  - K2, K3: the body of the kernel's core moved to 1 MB (free to grow), the packed extension staged at 16 MB - the same kernel, tested side by side in QEMU (BIOS and UEFI); docs/CORE.md.
 - **v3.3.03** (2 December 2026)
   - Written down: T154 - the cabinet for the system, the store (the database grown) for everything else, with no limits.
 - **v3.3.02** (2 December 2026)

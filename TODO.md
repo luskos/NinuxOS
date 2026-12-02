@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.3.03 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.3.04 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -71,7 +71,7 @@ but PyTon builds a long text by adding letter to letter, square time: a linear w
 - [ ] **R5**: long functions of the big programs (Desk2's run loop, Acpi, Pages, Base) split by what they do.
 - **Asked of the owner**: the programs of v2.9.59 still in apps/ that no build compiles (Ask, Calc, Chronos, Console,
   ... 21, and two `*.other@0x...` copies) - keep them as they are, or move them out of apps/? Not touched.
-- Not refactored: kernel/Kernel.kasm (the core of v2.9.59, disassembled: it cannot move).
+- Not refactored: kernel/Kernel.kasm (the core of v2.9.59, disassembled). *v3.3.04 (K2, K3): its body moved to 1 MB and is free to grow - docs/CORE.md.*
 
 **Since then (session 0b369c3f, 14 October 2026)**: the DeepSeek talks read for the engine (docs/ENGINE_IDEAS.md,
 T126), a Python Photon with 20 trials (test/photon_lab, docs/ENGINE_LAB.md), **v3.2.04** Photon key 7 `lit` (suit
@@ -1256,6 +1256,25 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.3.04** **K2 and K3: the core of the kernel freed from v2.9.59's limits - the same kernel, tested the same (2 December 2026;
+the owner: "a new core that can do everything the same but is not stagnant to v2.9.59 constraints ... take notes what is
+done how ... test everything is consistent and up and running the same as latest").** The whole account: docs/CORE.md.
+**K2**: the body of the core - the kernel's main loop, the shell, the cabinet, the drivers, the API, 49 KB and 7 666
+names - lay at 0x8600 - 0x15100 under the page tables at 0x18000 and could not grow. It is moved into the extension's
+room at 1 MB (packed on the disk, unpacked by ext_up), not one instruction changed. The low core keeps only the loader,
+the switch to 64 bits, the UEFI door, ext_up and the extension's SHA-256: 53 904 bytes -> 4 752. Put right on the way:
+two places that were numbers (the UEFI path's jump - now `jmp near go_up`; the four names of `colors`), every old name
+kept in its place modulo 16 (the build's check), the extension's SHA-256 now of its own part only (from `ext_tail`; the
+head says where: `NXEXTT`). **K3**: the packed extension waits at 16 MB (`EXT_STAGE`), copied there by the BIOS's move
+(`loader_ext_stage`) and by the UEFI start - 1 MB of room instead of 192 KB under the stack. **Tested here**, old and new
+built side by side (a key and a passphrase made for the trial, then deleted): q_v3_core.txt (new: the start, version,
+sentinel, colors, cores, room, ls, autotest, help, desktop, a menu) - the serial logs line for line the same, the
+pictures the same but for a measured speed, an address in memory, one digit of a size; a UEFI start - "SHA-256 ok",
+"all genuine"; Photon (4 cores), cores and bench, Base - the same; a window of Desk2 - the new look of v3.3.00 seen
+working (the frame, its white, green, red buttons, Inter, the smooth text). tools/qemu/compare_runs.py compares two
+runs. **Now free**: the body can grow as the extension can (1 MB, then OBJ_BASE moves); the cabinet's format is code in
+the body - T154 can change it. **Still of v2.9.59** (docs/CORE.md, 4): 480 sectors on the disk (168 KB used), the suits'
+fixed slots under 1 MB, the disassembler's names, the old data's place modulo 16.
 - [ ] **v3.3.03** **Written down at the owner's word (2 December 2026)**: T154 - why the limits of 2.9.59 are still there (its kernel
 core carries the cabinet's format and cannot move; v3 built around it in fixed regions of the disk) and the plan
 past them: the cabinet for the system, given room; the database's place grown into the store of everything of the
@@ -4068,7 +4087,11 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.03):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.04):
+      108. *The new core (v3.3.04)*: start from the stick (BIOS, and UEFI if the Y520 starts so): the start's lines must say
+"[ext] core 4752 bytes, extension ... SHA-256 ok" (or "Kernel: core 4752 bytes + extension ... (SHA-256 verified)") and
+the Sentinel "all genuine"; then the desk, a program, the shell's `colors matrix` / `colors classic`, `cores`, `autotest`.
+Anything that worked in v3.3.03 and does not now: say which.
       107. *The new look (v3.3.00)*: start the desk. The window frames dark grey, their buttons white, green, red; the titles and the
 names under the icons in a smooth, proportional face; the text inside the programs smooth (the same places as before).
 Settings > Screen: try iOS day (the frames light), then Letters: Classic and Smooth. Photograph the desk with a program
