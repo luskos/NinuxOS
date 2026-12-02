@@ -1588,6 +1588,455 @@ ninux_meta_data_end:
 ninux_meta_image:
         db 'type:image', 0, 'kind:image', 0, 'data:a picture saved by a PyTon program', 0, 0
 ninux_meta_image_end:
+; ---- v3.3.00: smooth letters and the new frame (the look of the mobile version) --------------------------------
+; The object `letters` (tools/smooth_letters.py; its form is written there): faces of smooth letters, a byte of
+; how solid each dot is. text() draws with face 0 - the kernel's own cell, 8 x 16, so nothing moves; text_ui()
+; with the faces of Inter. A letter is tinted once for each colour asked and kept (a picture of the system's own:
+; width, height, 4 bytes a dot, the top byte how solid), then drawn mixed with what is under it (+0x20, way 2) -
+; one picture for one letter. The pictures are kept: what a window was told to draw is drawn later, from where it
+; lies (the multiplexer keeps a note of the place, not a copy), so a letter is never made in a place used again.
+; The classic letters: the object `letters_way` saying "classic" (Settings), or no object `letters`.
+ninux_letters:                          ; -> rax = the DATA of `letters`, or 0: the classic letters
+        mov rax, [rel ninux_api]
+        call [rax + 0xF0]               ; looked for again only when the cabinet changed
+        cmp rax, [rel ninux_lt_seen]
+        je .have
+        mov [rel ninux_lt_seen], rax
+        mov qword [rel ninux_lt_data], 0
+        lea rdi, [rel ninux_lt_way]
+        mov rax, [rel ninux_api]
+        call [rax + 0x68]
+        test rax, rax
+        jz .find
+        cmp qword [rax + 0x58], 0
+        je .find
+        mov rdx, rax
+        add rdx, [rax + 0x10]
+        cmp byte [rdx], 'c'
+        je .have
+.find:
+        lea rdi, [rel ninux_lt_name]
+        mov rax, [rel ninux_api]
+        call [rax + 0x68]
+        test rax, rax
+        jz .have
+        cmp qword [rax + 0x58], 64
+        jb .have
+        mov rdx, rax
+        add rdx, [rax + 0x10]
+        cmp dword [rdx], 0x314C584E     ; 'NXL1'
+        jne .have
+        mov [rel ninux_lt_data], rdx
+.have:
+        mov rax, [rel ninux_lt_data]
+        ret
+
+ninux_lt_slot:                          ; edi = a colour -> rax = its 8 x 256 places for tinted letters; 0: no room left
+        and edi, 0xFFFFFF
+        lea rdx, [rel ninux_lt_cols]
+        xor ecx, ecx
+.look:
+        cmp rcx, [rel ninux_lt_used]
+        jae .new
+        cmp edi, [rdx + rcx*4]
+        je .found
+        inc rcx
+        jmp .look
+.found:
+        lea rdx, [rel ninux_lt_tabs]
+        mov rax, [rdx + rcx*8]
+        ret
+.new:
+        cmp rcx, 24                     ; at most 24 colours: after them the classic letters
+        jae .full
+        push rbx
+        push r12
+        mov ebx, edi
+        mov r12, rcx
+        mov edi, 16384
+        mov rax, [rel ninux_api]
+        call [rax + 0xB0]
+        test rax, rax
+        jz .nomem
+        push rdi
+        mov rdi, rax
+        mov ecx, 2048
+        mov rdx, rax
+        xor eax, eax
+        rep stosq
+        mov rax, rdx
+        pop rdi
+        lea rdx, [rel ninux_lt_cols]
+        mov [rdx + r12*4], ebx
+        lea rdx, [rel ninux_lt_tabs]
+        mov [rdx + r12*8], rax
+        inc qword [rel ninux_lt_used]
+        pop r12
+        pop rbx
+        ret
+.nomem:
+        pop r12
+        pop rbx
+.full:
+        xor eax, eax
+        ret
+
+ninux_lt_glyph:                         ; rdi, rsi = x, y; edx = the face; ecx = the letter -> rax = how far the pen
+        push rbx                        ; moves. The colour is ninux_lt_tint, its places ninux_lt_table.
+        push rbp
+        push r12
+        push r13
+        push r14
+        push r15
+        mov r12, rdi
+        mov r13, rsi
+        mov r14, [rel ninux_lt_data]
+        mov eax, edx
+        shl eax, 4
+        mov ebx, [r14 + rax + 16]       ; the face's table (8 + 16 x face + 8)
+        add rbx, r14
+        mov eax, ecx
+        imul eax, eax, 12
+        add rbx, rax                    ; the letter's line in it
+        movzx r15d, byte [rbx + 8]      ; how far the pen moves
+        movzx eax, byte [rbx + 4]
+        test eax, eax
+        jz .done                        ; nothing to draw (the space)
+        mov eax, edx
+        shl eax, 8
+        add eax, ecx
+        mov rbp, [rel ninux_lt_table]
+        lea rbp, [rbp + rax*8]          ; where its tinted picture is kept
+        mov rax, [rbp]
+        test rax, rax
+        jnz .draw
+        movzx eax, byte [rbx + 4]
+        movzx ecx, byte [rbx + 5]
+        imul eax, ecx
+        push rax
+        lea rdi, [rax*4 + 8]
+        mov rax, [rel ninux_api]
+        call [rax + 0xB0]
+        pop rcx
+        test rax, rax
+        jz .done
+        mov [rbp], rax
+        movzx edx, byte [rbx + 4]
+        mov [rax], edx
+        movzx edx, byte [rbx + 5]
+        mov [rax + 4], edx
+        mov esi, [rbx]
+        add rsi, r14
+        lea rdi, [rax + 8]
+        mov edx, [rel ninux_lt_tint]
+.tint:
+        movzx eax, byte [rsi]
+        shl eax, 24
+        or eax, edx
+        mov [rdi], eax
+        inc rsi
+        add rdi, 4
+        dec rcx
+        jnz .tint
+        mov rax, [rbp]
+.draw:
+        movsx rdi, byte [rbx + 6]
+        add rdi, r12
+        movsx rsi, byte [rbx + 7]
+        add rsi, r13
+        mov rdx, rax
+        mov ecx, 2
+        mov rax, [rel ninux_api]
+        call [rax + 0x20]
+.done:
+        mov rax, r15
+        pop r15
+        pop r14
+        pop r13
+        pop r12
+        pop rbp
+        pop rbx
+        ret
+
+ninux_lt_string:                        ; rdi, rsi = x, y; rdx = a text; ecx = the colour; r8d = the face; r9d = 1 draw,
+        push rbx                        ; 0 only measure -> rax = its width in dots; -1: the classic letters (nothing drawn)
+        push rbp
+        push r12
+        push r13
+        push r14
+        push r15
+        mov r12, rdi
+        mov r13, rsi
+        mov rbx, rdx
+        mov r14d, ecx
+        mov r15d, r8d
+        mov ebp, r9d
+        call ninux_letters
+        test rax, rax
+        jz .classic
+        cmp r15d, [rax + 4]
+        jae .classic
+        test ebp, ebp
+        jz .measure
+        mov edi, r14d
+        call ninux_lt_slot
+        test rax, rax
+        jz .classic
+        mov [rel ninux_lt_table], rax
+        and r14d, 0xFFFFFF
+        mov [rel ninux_lt_tint], r14d
+        mov rbp, r12                    ; where it began
+.next:
+        movzx ecx, byte [rbx]
+        test ecx, ecx
+        jz .end
+        inc rbx
+        mov rdi, r12
+        mov rsi, r13
+        mov edx, r15d
+        call ninux_lt_glyph
+        add r12, rax
+        jmp .next
+.end:
+        mov rax, r12
+        sub rax, rbp
+        jmp .out
+.measure:
+        mov edx, r15d
+        shl edx, 4
+        mov edx, [rax + rdx + 16]
+        add rdx, rax                    ; the face's table
+        xor eax, eax
+.m:
+        movzx ecx, byte [rbx]
+        test ecx, ecx
+        jz .out
+        inc rbx
+        imul ecx, ecx, 12
+        movzx ecx, byte [rdx + rcx + 8]
+        add rax, rcx
+        jmp .m
+.classic:
+        mov rax, -1
+.out:
+        pop r15
+        pop r14
+        pop r13
+        pop r12
+        pop rbp
+        pop rbx
+        ret
+
+ninux_len8:                             ; rdi = a text -> rax = 8 x its length (the classic letters' width; at most 200)
+        xor eax, eax
+.l:
+        cmp byte [rdi + rax], 0
+        je .e
+        inc rax
+        cmp rax, 200
+        jb .l
+.e:
+        shl rax, 3
+        ret
+
+sys_text_ui:                            ; (x, y, text, colour, face) -> its width: Inter (face 1 the words of an interface,
+        push rdi                        ; 2 titles, 3 big, 4 small; 0 the mono of text()); the classic letters if there are none
+        push rsi
+        push rdx
+        push rcx
+        push r8
+        mov r9d, 1
+        call ninux_lt_string
+        pop r8
+        pop rcx
+        pop rdx
+        pop rsi
+        pop rdi
+        cmp rax, -1
+        jne .done
+        push rdx
+        mov r8, -1
+        mov rax, [rel ninux_api]
+        call [rax + 0x30]
+        pop rdi
+        call ninux_len8
+.done:
+        ret
+
+sys_text_ui_w:                          ; (text, face) -> how wide text_ui draws it
+        push rdi
+        mov rdx, rdi
+        mov r8d, esi
+        xor r9d, r9d
+        call ninux_lt_string
+        pop rdi
+        cmp rax, -1
+        jne .done
+        call ninux_len8
+.done:
+        ret
+
+ninux_frame_light:                      ; -> eax = 1 when the object `frame_look` says "light" (Settings, the look iOS day)
+        lea rdi, [rel ninux_fr_name]
+        mov rax, [rel ninux_api]
+        call [rax + 0x68]
+        test rax, rax
+        jz .no
+        cmp qword [rax + 0x58], 0
+        je .no
+        mov rdx, rax
+        add rdx, [rax + 0x10]
+        cmp byte [rdx], 'l'
+        jne .no
+        mov eax, 1
+        ret
+.no:
+        xor eax, eax
+        ret
+
+ninux_fill:                             ; rdi, rsi, rdx, rcx = x, y, w, h; r8d = colour; r9d = radius (0: square)
+        mov rax, [rel ninux_api]
+        test r9d, r9d
+        jz .sq
+        jmp [rax + 0x140]
+.sq:
+        jmp [rax + 0x18]
+
+sys_window:                             ; (x, y, w, h, title): the kernel's frame (the multiplexer keeps the window by
+        push rbx                        ; it, and its three buttons answer where they are), then its title in Inter;
+        push rbp                        ; in the look of the day the whole frame drawn light over it (v3.3.00)
+        push r12
+        push r13
+        push r14
+        push r15
+        mov r12, rdi
+        mov r13, rsi
+        mov r14, rdx
+        mov rbp, rcx
+        mov rbx, r8
+        mov rax, [rel ninux_api]
+        call [rax + 0x38]
+        call ninux_letters
+        test rax, rax
+        jz .out                         ; the classic letters: the kernel's frame as it is
+        mov r15d, 0x2C2C2E              ; the colour of the title bar (the kernel's, dark)
+        call ninux_frame_light
+        test eax, eax
+        jz .cover
+        mov r15d, 0xF7F7F9
+        mov rdi, r12                    ; the look of the day: border, body, bar, its line, the three buttons
+        mov rsi, r13
+        mov rdx, r14
+        mov rcx, rbp
+        mov r8d, 0xC7C7CC
+        mov r9d, 12
+        call ninux_fill
+        lea rdi, [r12 + 1]
+        lea rsi, [r13 + 1]
+        lea rdx, [r14 - 2]
+        lea rcx, [rbp - 2]
+        mov r8d, 0xF2F2F7
+        mov r9d, 11
+        call ninux_fill
+        lea rdi, [r12 + 1]
+        lea rsi, [r13 + 1]
+        lea rdx, [r14 - 2]
+        mov ecx, 0x28
+        mov r8d, r15d
+        mov r9d, 11
+        call ninux_fill
+        lea rdi, [r12 + 1]
+        lea rsi, [r13 + 0x1d]
+        lea rdx, [r14 - 2]
+        mov ecx, 12
+        mov r8d, 0xF2F2F7
+        xor r9d, r9d
+        call ninux_fill
+        lea rdi, [r12 + 1]
+        lea rsi, [r13 + 0x1d]
+        lea rdx, [r14 - 2]
+        mov ecx, 1
+        mov r8d, 0xD1D1D6
+        xor r9d, r9d
+        call ninux_fill
+        lea rdi, [r12 + 12]             ; white (enclose), with a rim so that it is seen on the light bar
+        lea rsi, [r13 + 9]
+        mov edx, 12
+        mov ecx, 12
+        mov r8d, 0xB4B4BA
+        mov r9d, 6
+        call ninux_fill
+        lea rdi, [r12 + 13]
+        lea rsi, [r13 + 10]
+        mov edx, 10
+        mov ecx, 10
+        mov r8d, 0xFFFFFF
+        mov r9d, 5
+        call ninux_fill
+        lea rdi, [r12 + 0x1e]           ; green (enlarge)
+        lea rsi, [r13 + 9]
+        mov edx, 12
+        mov ecx, 12
+        mov r8d, 0x00966E
+        mov r9d, 6
+        call ninux_fill
+        lea rdi, [r12 + 0x30]           ; red (close)
+        lea rsi, [r13 + 9]
+        mov edx, 12
+        mov ecx, 12
+        mov r8d, 0xD62612
+        mov r9d, 6
+        call ninux_fill
+        jmp .title
+.cover:
+        mov rdi, rbx                    ; the kernel's title covered where it drew it: x + max(0x46, (w - 8n) / 2), y + 7
+        call ninux_len8
+        mov rdx, rax
+        mov rdi, r14
+        sub rdi, rax
+        sar rdi, 1
+        cmp rdi, 0x46
+        jge .at
+        mov edi, 0x46
+.at:
+        add rdi, r12
+        lea rsi, [r13 + 6]
+        mov ecx, 18
+        mov r8d, r15d
+        xor r9d, r9d
+        call ninux_fill
+.title:
+        mov rdx, rbx                    ; its width in Inter SemiBold, then it, in the middle of the bar
+        mov r8d, 2
+        xor r9d, r9d
+        call ninux_lt_string
+        mov rdi, r14
+        sub rdi, rax
+        sar rdi, 1
+        cmp rdi, 0x46
+        jge .at2
+        mov edi, 0x46
+.at2:
+        add rdi, r12
+        lea rsi, [r13 + 6]
+        mov rdx, rbx
+        mov ecx, 0xF2F2F7
+        cmp r15d, 0x2C2C2E
+        je .ink
+        mov ecx, 0x1C1C1E
+.ink:
+        mov r8d, 2
+        mov r9d, 1
+        call ninux_lt_string
+.out:
+        pop r15
+        pop r14
+        pop r13
+        pop r12
+        pop rbp
+        pop rbx
+        ret
+
 ninux_key_name: db 'name', 0
 ninux_font_name: db 'font', 0
 ninux_own_name: times 16 db 0
@@ -1606,4 +2055,15 @@ ninux_gpu_room: dq 0
 ninux_gpu_size: dq 0
 ninux_gpu_name: dq 0
 ninux_auth_buf: dq 0
+ninux_lt_seen:  dq -1                   ; v3.3.00, the smooth letters: the cabinet's counter when last looked
+ninux_lt_data:  dq 0
+ninux_lt_used:  dq 0
+ninux_lt_table: dq 0
+ninux_lt_tabs:  times 24 dq 0
+ninux_lt_cols:  times 24 dd 0
+ninux_lt_tint:  dd 0, 0
+ninux_lt_name:  db 'letters', 0
+ninux_lt_way:   db 'letters_way', 0
+ninux_fr_name:  db 'frame_look', 0
+        align 8
 %endmacro

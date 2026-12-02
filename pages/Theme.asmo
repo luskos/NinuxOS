@@ -1,27 +1,27 @@
-/* look: glass
-prefix: gl
-accent: #2F7BFF
-on: #22C9A0
-text: #F4F6FB
-text_dim: #A9B0C3
-ground: #10121C
-panel: #1B1F2E
-panel_hi: #2A3350
-line: #3A4160
-warn: #FFB340
-bad: #FF5C5C
+/* look: ios
+prefix: 
+accent: #0A84FF
+on: #00966E
+text: #F2F2F7
+text_dim: #8E8E93
+ground: #1C1C1E
+panel: #2C2C2E
+panel_hi: #3A3A3C
+line: #38383A
+warn: #FF9F0A
+bad: #D62612
 */
-/* theme_glass - the look of the theme glass, for the pages NET shows (use_theme("theme_glass")).
-   NET has no round corners and no see-through yet: this is the theme's colours, not its glass. */
-body { background: #10121C; color: #F4F6FB; margin: 0; }
-.top { background: #1B1F2E; padding: 14px 24px; border-bottom: 2px solid #2F7BFF; }
-.top h1 { color: #F4F6FB; margin: 0; }
-.muted { color: #A9B0C3; }
+/* theme - the look that is on (v3.3.00: iOS, the look of NinuxOS Mobile, by default; it was glass) - a copy of theme_ios: the colours of iOS at night, the window's
+   buttons white, green, red - the flag of Bulgaria. Settings > Screen > iOS copies it to "theme". */
+body { background: #1C1C1E; color: #F2F2F7; margin: 0; }
+.top { background: #2C2C2E; padding: 14px 24px; border-bottom: 1px solid #38383A; }
+.top h1 { color: #F2F2F7; margin: 0; }
+.muted { color: #8E8E93; }
 .wrap { padding: 8px 24px; }
 .cards { display: flex; gap: 16px; }
-.card { border-radius: 28px; background: #1B1F2E; border: 1px solid #3A4160; padding: 12px; width: 300px; }
-.card h3 { color: #2F7BFF; margin-top: 0; }
-button { border-radius: 22px; background: #2F7BFF; color: #FFFFFF; border: 1px solid #8FB6FF; }
-a { color: #2F7BFF; }
-.gold { color: #22C9A0; }
-input { border-radius: 14px; background: #0B0D15; color: #F4F6FB; border: 1px solid #3A4160; }
+.card { border-radius: 14px; background: #2C2C2E; border: 1px solid #38383A; padding: 12px; width: 300px; }
+.card h3 { color: #F2F2F7; margin-top: 0; }
+button { border-radius: 10px; background: #0A84FF; color: #FFFFFF; border: 1px solid #0A84FF; }
+a { color: #0A84FF; }
+.gold { color: #FF9F0A; }
+input { border-radius: 10px; background: #2C2C2E; color: #F2F2F7; border: 1px solid #38383A; }

@@ -39,12 +39,21 @@
   <div id="p_screen" class="part">
     <h2>Screen</h2>
     <div class="row"><span>Look:</span>
+      <button onclick="ios()">iOS</button>
+      <button onclick="iosday()">iOS day</button>
       <button onclick="glass()">Glass</button>
       <button onclick="night()">Night</button>
       <button onclick="day()">Day</button>
       <button onclick="ocean()">Ocean</button>
     </div>
-    <p class="muted">Every page uses the style object <b>theme</b>; picking a look copies it there.</p>
+    <div class="row"><span>Letters:</span>
+      <button onclick="smooth()">Smooth</button>
+      <button onclick="classic()">Classic</button>
+      <span id="lt" class="muted"></span>
+    </div>
+    <p class="muted">Every page uses the style object <b>theme</b>; picking a look copies it there. iOS day also draws the
+    windows light. Letters: Smooth - the faces of NinuxOS Mobile (Inter, JetBrains Mono); Classic - the kernel's own.
+    Programs open after the change take it.</p>
     <p class="muted">The display off and on again: <b>Alt + *</b> (the star of the number keys), in the shell and on the desktop.</p>
     <p class="later">Wallpaper, the size of the letters, brightness: no function for a page yet. In the shell: colors NAME.</p>
   </div>
@@ -131,8 +140,26 @@ def go_power():
     only("p_power")
 
 def pick(look):
+    if look == "iosday":
+        save_object("frame_look", "settings", "light")
+    else:
+        save_object("frame_look", "settings", "dark")
     use_theme("theme_" + look)
     reload()
+
+def ios():
+    pick("ios")
+
+def iosday():
+    pick("iosday")
+
+def smooth():
+    save_object("letters_way", "settings", "smooth")
+    set_text("lt", "Smooth: programs opened from now on.")
+
+def classic():
+    save_object("letters_way", "settings", "classic")
+    set_text("lt", "Classic: programs opened from now on.")
 
 def glass():
     pick("glass")

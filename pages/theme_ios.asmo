@@ -1,0 +1,27 @@
+/* look: ios
+prefix: 
+accent: #0A84FF
+on: #00966E
+text: #F2F2F7
+text_dim: #8E8E93
+ground: #1C1C1E
+panel: #2C2C2E
+panel_hi: #3A3A3C
+line: #38383A
+warn: #FF9F0A
+bad: #D62612
+*/
+/* theme_ios - the look of NinuxOS Mobile on the desk, dark (v3.3.00): the colours of iOS at night, the window's
+   buttons white, green, red - the flag of Bulgaria. Settings > Screen > iOS copies it to "theme". */
+body { background: #1C1C1E; color: #F2F2F7; margin: 0; }
+.top { background: #2C2C2E; padding: 14px 24px; border-bottom: 1px solid #38383A; }
+.top h1 { color: #F2F2F7; margin: 0; }
+.muted { color: #8E8E93; }
+.wrap { padding: 8px 24px; }
+.cards { display: flex; gap: 16px; }
+.card { border-radius: 14px; background: #2C2C2E; border: 1px solid #38383A; padding: 12px; width: 300px; }
+.card h3 { color: #F2F2F7; margin-top: 0; }
+button { border-radius: 10px; background: #0A84FF; color: #FFFFFF; border: 1px solid #0A84FF; }
+a { color: #0A84FF; }
+.gold { color: #FF9F0A; }
+input { border-radius: 10px; background: #2C2C2E; color: #F2F2F7; border: 1px solid #38383A; }

@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.3.00** (2 December 2026)
+  - The look of NinuxOS Mobile on the desk: smooth letters (Inter, JetBrains Mono) for every program, the iOS looks (dark by default, light), the window's buttons white, green, red - the flag of Bulgaria; options: classic letters, a light frame.
 - **v3.2.74** (1 December 2026)
   - docs/XPERIA_PLAY.md: NinuxOS Mobile onto the phone step by step, and what to do when the blue light only blinks once.
 - **v3.2.73** (1 December 2026)

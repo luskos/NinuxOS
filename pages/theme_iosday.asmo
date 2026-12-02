@@ -1,0 +1,28 @@
+/* look: iosday
+prefix: 
+accent: #007AFF
+on: #00966E
+text: #1C1C1E
+text_dim: #6E6E73
+ground: #F2F2F7
+panel: #FFFFFF
+panel_hi: #E5E5EA
+line: #D1D1D6
+warn: #FF9500
+bad: #D62612
+*/
+/* theme_iosday - the look of NinuxOS Mobile on the desk, light (v3.3.00): the colours of iOS by day; the window's
+   frame drawn light too (the object frame_look says "light"). Programs that ask for their colours by role turn
+   light with it; those that still have colours of their own keep them (TODO.md, T147). */
+body { background: #F2F2F7; color: #1C1C1E; margin: 0; }
+.top { background: #FFFFFF; padding: 14px 24px; border-bottom: 1px solid #D1D1D6; }
+.top h1 { color: #1C1C1E; margin: 0; }
+.muted { color: #6E6E73; }
+.wrap { padding: 8px 24px; }
+.cards { display: flex; gap: 16px; }
+.card { border-radius: 14px; background: #FFFFFF; border: 1px solid #D1D1D6; padding: 12px; width: 300px; }
+.card h3 { color: #1C1C1E; margin-top: 0; }
+button { border-radius: 10px; background: #007AFF; color: #FFFFFF; border: 1px solid #007AFF; }
+a { color: #007AFF; }
+.gold { color: #FF9500; }
+input { border-radius: 10px; background: #FFFFFF; color: #1C1C1E; border: 1px solid #D1D1D6; }

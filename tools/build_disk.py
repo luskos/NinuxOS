@@ -1260,6 +1260,17 @@ def main():
         said, line = add_object(img, tables, make_object(data, lines, level=5), name, glass_drawer)
         changed.append('the theme glass, in the drawer system: ' + said)
         added.append(line)
+    # v3.3.00: the smooth letters of the new look (tools/smooth_letters.py made the file; text() and text_ui() of
+    # every program draw with them while the object is there - pyton/ninux_system.inc, ninux_letters)
+    lpath = os.path.join(ROOT, 'assets', 'letters', 'letters.bin')
+    if os.path.exists(lpath):
+        lt = make_object(open(lpath, 'rb').read(),
+                         ['type:data', 'name:letters', 'kind:letters', 'label:Letters',
+                          'data:smooth letters - 5 faces: mono (8 x 16, the cell of text()), Inter ui, title, big, small',
+                          'desktop:no', 'made:tools/smooth_letters.py'], level=5)
+        said, line = add_object(img, tables, lt, 'letters', glass_drawer)
+        changed.append('the smooth letters, in the drawer system: ' + said)
+        added.append(line)
     sys.path.insert(0, os.path.join(ROOT, 'tools', 'qemu'))
     import sheet                                # its reader of PNG (8 bits, RGB or RGBA)
     for path in sorted(glob.glob(os.path.join(ROOT, 'pictures', '*.png'))):

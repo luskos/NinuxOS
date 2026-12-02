@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.2.74 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.3.00 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -129,7 +129,7 @@ T55 - T60 protocols (messages, comments, pictures, video, sound, links) - T61 th
 T108 / T119 the database, its engine behind a relay - T109 biometrics - T118 NET / META with no IP - T129 drawers for
 the system, the user's things in Base - T130 Auth at the level of the system.
 
-**Interface** (the desk, windows, what is seen): T03 more desks when split - T05 every window resizable - T08 - T11
+**Interface** (the desk, windows, what is seen): **v3.3.00: the look of the mobile (smooth letters, iOS looks, the Bulgarian buttons) - next T147 colours by role everywhere, T148 the buttons on the right (option), T149 the scale for 1920 x 1080, T150 windows that feel like iOS, T151 the page shared by the mobile and the desk** - T03 more desks when split - T05 every window resizable - T08 - T11
 sliding (to decide: freely or by a grid) - T17 a loading screen - T18 a login screen - T104 two programs in one
 window - T106 a double click makes every window whole - T114 the desk put together from objects - **T132 [v3.2.20]**
 flat icons of the theme on the taskbar: the network, Bluetooth, battery, sound - **T133 [v3.2.20; part of T48]** Bags
@@ -1256,6 +1256,36 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.3.00** **The look of NinuxOS Mobile on the desk - step 1: smooth letters, the iOS looks, the Bulgarian frame (2 December
+2026; the owner: "updating the visuals of desktop and desk2 and all the system appearance to the standards of the
+mobile version as iOS spirit and feel ... same font and same structure for windows ... close, enclose and enlarge to
+stay with colors White Green Red - it is a nationality pride thing for Bulgaria"; "work your way through the list
+uninterrupted; if there is a choice, consider both as option 1, option 2").**
+*The letters*: a new object `letters` (system drawer; tools/smooth_letters.py makes assets/letters/letters.bin from
+the open fonts in assets/fonts - Inter, JetBrains Mono): five faces of smooth letters, a byte of how solid each dot
+is - face 0 JetBrains Mono in the kernel's own cell (8 x 16: every program keeps its columns, nothing moves), 1 Inter
+15 px (the words of an interface), 2 Inter SemiBold 15 (titles), 3 Inter Light 28 (big), 4 Inter 12 (small); the
+letters of Windows-1251 (Bulgarian, Russian) and the Spanish places of tools/lang.py. **text() of every program draws
+with face 0** (pyton/platform_ninux.inc), **text_ui(x, y, text, colour, face) -> width** and **text_ui_w(text, face)**
+are new functions of PyTon (pyton/ninux_system.inc): a letter is tinted once per colour and kept, then drawn as one
+picture mixed with what is under it (+0x20, way 2) - kept, because the multiplexer draws a window's notes later from
+where the picture lies. **Option 1 / option 2**: Settings > Screen > Letters: Smooth (the default) or Classic (the
+kernel's own; the object `letters_way` says which; no object `letters` is classic too).
+*The frame*: the kernel's window (api_window) in the colours of iOS at night - rim #3A3A3C, body #1C1C1E, bar
+#2C2C2E - and its three buttons **white (enclose), green #00966E (enlarge), red #D62612 (close): the flag of
+Bulgaria**, where they always were (their clicks unchanged); the title in Inter SemiBold over the kernel's (sys_window).
+**Option 1 / option 2**: the frame dark (iOS) or light (iOS day: the object `frame_look` says "light"; the whole frame
+drawn light over the kernel's, the white button with a rim).
+*The looks*: theme_ios (dark) and theme_iosday (light) - the colours of iOS by role, green and red of the flag for
+"on" and "bad"; **iOS is the look by default now** (the object `theme`); Glass, Night, Day, Ocean are still there.
+Settings > Screen: iOS, iOS day, Glass, Night, Day, Ocean; Letters: Smooth, Classic.
+*Desk2*: the icons' names, the taskbar's programs, its message, the menus and the notices in Inter (text_ui).
+*Seen here, not in the system*: tools/look_preview.py draws the new look the way the system draws it (the kernel's
+geometry, the same letters) - build/work/look_v33.png. Both assemblers give the same bytes for the programs.
+*Left for the next steps (new tasks)*: T147 the programs that still have colours of their own, so that iOS day turns
+them light too; T148 the buttons on the right (option 2 - the kernel's clicks must move with them); T149 the scale for
+1920 x 1080 (option 1 x1.25, option 2 x1.5); T150 windows that feel like iOS - shadows, slides, bounce (the multiplexer
+already gives every window a surface of its own); T151 the page as the one unit of the mobile and the desk (symbiosis).
 - [ ] **v3.2.74** **T125: how to get NinuxOS Mobile onto the phone, written out step by step (1 December 2026; the owner:
 "need better instructions ... the blue light was glowing, while now it just blinks once when I remove the battery, put it
 back, hold Search and plug the cable").** docs/XPERIA_PLAY.md: a new first part, "Step by step": the two ways (the
@@ -4017,7 +4047,11 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.2.74):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.00):
+      107. *The new look (v3.3.00)*: start the desk. The window frames dark grey, their buttons white, green, red; the titles and the
+names under the icons in a smooth, proportional face; the text inside the programs smooth (the same places as before).
+Settings > Screen: try iOS day (the frames light), then Letters: Classic and Smooth. Photograph the desk with a program
+open - and say what is too small, too thin, or out of place.
       106. *apitest (v3.2.35)*: open Apitest from the desk (or type `apitest` in the shell). Each line says a function, what it
 gave and ok / FAIL; the last line counts them. Photograph the window, or send the serial log's `apitest:` lines (QEMU).
 Every FAIL is a place of docs/API.md that does not do what it says.
@@ -5287,3 +5321,18 @@ py2asm (up to v3.21) are in the repository PypyOS.
 A35/laptop it is not yet heard well. Next: the self tests' results, then a tone ladder (each of the 19 tones sung
 slowly, the page drawing how loud each arrived) to fit the tones to what the two devices pass; the PLAY's microphone
 may carry Qualcomm's voice processing (noise suppression) that eats steady tones.
+- [ ] **T147: every program's colours by role, so that the light look turns them light too (v3.3.00).** iOS day draws
+the frames light; a program that asks for its colours by role (look_c) follows; one that still has numbers of its own
+(Files: 0x1C1C2A, ...) stays dark inside a light frame. Go through apps/*.asmo: every fill/text colour a role.
+- [ ] **T148: the window's buttons on the right - option 2 (v3.3.00).** Option 1 (now): white, green, red on the
+left, where the kernel answers their clicks. Option 2: on the right (close at the far right); the frame draws them
+there and the multiplexer's hit test must move with them (kernel/Kernel.kasm, mux; room: a suit).
+- [ ] **T149: the scale for the Y520's 1920 x 1080 (v3.3.00).** The desk and the programs are laid out for 1024 x 768.
+Option 1: x1.25, option 2: x1.5 - as the mobile scales 390 to 480; the letters have the faces for it (a face per scale).
+- [ ] **T150: windows that feel like iOS (v3.3.00).** The multiplexer already gives every window a surface of its own
+and composes them: shadows that follow the window, a window that slides open and closed, a bounce at the end of a
+pull, the press darkening a button (the mobile has all of them: pyton/examples/carry/phone.py, transit/fxframe).
+- [ ] **T151: the page as the one unit of the mobile and the desk - the symbiosis (v3.3.00; the owner: "symbiosis
+eventually is preferable").** A program's interface written once as a page (PARADIGM 5.1): a full screen on the phone,
+a window on the desk; touch and the mouse one pointer, keys named actions. New programs this way first; the old ones
+moved when they are touched anyway. Needs T123 (the shower of pages).

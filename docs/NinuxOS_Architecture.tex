@@ -1,4 +1,4 @@
-% NinuxOS_Architecture.tex - the system and the files of the project, as of v3.2.74.
+% NinuxOS_Architecture.tex - the system and the files of the project, as of v3.3.00.
 % Written anew on 10 October 2026 from the running system and its disk image; the old
 % document was lost with the disk.   pdflatex NinuxOS_Architecture.tex  (twice, for the contents)
 \documentclass[11pt,a4paper]{article}
@@ -16,7 +16,7 @@
 \setlist{itemsep=2pt,topsep=4pt}
 
 \title{NinuxOS\\[4pt]\large Architecture of the system and of the project\\[2pt]
-\normalsize project version 3.2.74 \quad (the system on the disk: the v2.9.59 kernel)}
+\normalsize project version 3.3.00 \quad (the system on the disk: the v2.9.59 kernel)}
 \author{}
 \date{10 October 2026}
 
@@ -679,6 +679,13 @@ runs that object (a program opens in its window).
 \item \textbf{The programs} of v2.9.59: Ask, ASMONCRAFT, Bags, Calc, Chronos, Console, Copycat,
       Device, Greet, Interfacer, Keys, Mail, Nest, NET, Notepad, Paint, Phone, Projector, PyNamp,
       Search, Studio, Widgets; full screen: Photon, Tuner, the META launcher; and Puffer.
+\item \textbf{The look} (v3.3.00): the look of NinuxOS Mobile. The object \texttt{letters}
+      (\file{tools/smooth\_letters.py}): five faces of smooth letters - JetBrains Mono in the kernel's cell (8 x 16) for
+      \texttt{text()}, Inter for \texttt{text\_ui(x, y, text, colour, face)} (1 words, 2 titles, 3 big, 4 small) and
+      \texttt{text\_ui\_w}. A letter is tinted once per colour and kept as a picture; the classic letters when the object
+      \texttt{letters\_way} says ``classic''. The kernel's window in the colours of iOS, its buttons white, green, red (the
+      flag of Bulgaria); \texttt{frame\_look} = ``light'' draws it light. The looks \texttt{theme\_ios} (the default) and
+      \texttt{theme\_iosday}.
 \end{itemize}
 
 % ------------------------------------------------------------------------------------------

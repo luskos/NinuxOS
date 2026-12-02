@@ -2564,7 +2564,7 @@ L_09ba7:
 L_09bb1:
         retq
 
-api_window:
+api_window:                             ; v3.3.00: the colours of the new look (iOS dark; the buttons white, green, red - the flag of Bulgaria)
         push rbx
         push rbp
         push r12
@@ -2624,34 +2624,34 @@ L_09c8c:
         mov rsi,r13
         mov rdx,r14
         mov rcx,rbp
-        mov r8d,0x34314a
+        mov r8d,0x3a3a3c
         mov r9d,0xc
         call api_fill_round
         lea rdi,[r12+0x1]
         lea rsi,[r13+0x1]
         lea rdx,[r14-0x2]
         lea rcx,[rbp-0x2]
-        mov r8d,0x17161f
+        mov r8d,0x1c1c1e
         mov r9d,0xb
         call api_fill_round
         lea rdi,[r12+0x1]
         lea rsi,[r13+0x1]
         lea rdx,[r14-0x2]
         mov ecx,0x28
-        mov r8d,0x24223a
+        mov r8d,0x2c2c2e
         mov r9d,0xb
         call api_fill_round
         lea rdi,[r12+0x1]
         lea rsi,[r13+0x1d]
         lea rdx,[r14-0x2]
         mov ecx,0xc
-        mov r8d,0x17161f
+        mov r8d,0x1c1c1e
         call api_fill
         lea rdi,[r12+0x1]
         lea rsi,[r13+0x1d]
         lea rdx,[r14-0x2]
         mov ecx,0x1
-        mov r8d,0x34314a
+        mov r8d,0x38383a
         call api_fill
         test byte [rel d_117dc],0x1
         jz short L_09d55
@@ -2659,7 +2659,7 @@ L_09c8c:
         lea rsi,[r13+0x9]
         mov edx,0xc
         mov ecx,0xc
-        mov r8d,0xf5f4ff
+        mov r8d,0xffffff
         mov r9d,0x6
         call api_fill_round
 
@@ -2670,7 +2670,7 @@ L_09d55:
         lea rsi,[r13+0x9]
         mov edx,0xc
         mov ecx,0xc
-        mov r8d,0x28c840
+        mov r8d,0x00966e
         mov r9d,0x6
         call api_fill_round
 
@@ -2681,7 +2681,7 @@ L_09d82:
         lea rsi,[r13+0x9]
         mov edx,0xc
         mov ecx,0xc
-        mov r8d,0xff5f57
+        mov r8d,0xd62612
         mov r9d,0x6
         call api_fill_round
 
@@ -2708,7 +2708,7 @@ L_09dd8:
         add rdi,r12
         lea rsi,[r13+0x7]
         mov rdx,rbx
-        mov ecx,0xececf5
+        mov ecx,0xf2f2f7
         mov r8,0xffffffffffffffff
         call api_text
         pop r14

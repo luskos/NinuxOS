@@ -164,11 +164,24 @@ sys_fill:                               ; (x, y, w, h, colour)
         NINUX_API 0x18
 sys_fill_round:                         ; (x, y, w, h, colour, radius)
         NINUX_API 0x140
-sys_text:                               ; (x, y, text, colour)
+sys_text:                               ; (x, y, text, colour): the smooth letters of the object `letters` (face 0, the
+        push rdi                        ; kernel's own cell, 8 x 16: nothing moves), else the kernel's (v3.3.00)
+        push rsi
+        push rdx
+        push rcx
+        xor r8d, r8d
+        mov r9d, 1
+        call ninux_lt_string
+        pop rcx
+        pop rdx
+        pop rsi
+        pop rdi
+        cmp rax, -1
+        jne .done
         mov r8, -1
         NINUX_API 0x30
-sys_window:                             ; (x, y, w, h, title)
-        NINUX_API 0x38
+.done:
+        ret
 sys_cursor_show:                        ; (x, y)
         NINUX_API 0x48
 sys_cursor_hide:

@@ -231,9 +231,23 @@ def _at(mx, my):
 # ---------------------------------------------------------------- drawing
 
 def _label(x, y, s):
-    if len(s) > 11:
-        s = s[:11]
-    text(x + 48 - len(s) * 4, y + 58, s, 0xFFFFFF)        # (over the wallpaper, whatever the look: white)
+    # v3.3.00: in Inter (face 1, text_ui), as the mobile's home screen: white with a soft shadow, cut to the tile's room
+    if len(s) > 14:
+        s = s[:14]
+    w = text_ui_w(s, 1)
+    while w > 94 and len(s) > 3:
+        s = s[:len(s) - 1]
+        w = text_ui_w(s + "..", 1)
+    if w > text_ui_w(s, 1) + 2:
+        s = s + ".."
+        w = text_ui_w(s, 1)
+    text_ui(x + 48 - w // 2 + 1, y + 57, s, 0x000000, 1)
+    text_ui(x + 48 - w // 2, y + 56, s, 0xFFFFFF, 1)   # (over the wallpaper, whatever the look: white)
+
+
+def _ui_mid(cx, y, s, colour):
+    # a text of the interface in the middle of cx (v3.3.00)
+    text_ui(cx - text_ui_w(s, 1) // 2, y, s, colour, 1)
 
 
 def _tile(x, y, colour, letter):
@@ -414,7 +428,7 @@ def _taskbar():
                     image(x, sh - TB + 5, "gls_chip")
             else:
                 fill_round(x, sh - TB + 5, 104, 24, c, 8)
-            text(x + 52 - len(name) * 4, sh - TB + 9, name, _c("text"))
+            _ui_mid(x + 52, sh - TB + 7, name, _c("text"))
             TASKS.append(slot)
             x = x + 112
         slot = slot + 1
@@ -422,7 +436,7 @@ def _taskbar():
     room = (sw - 232 - x) // 8
     if drawer < 0:                              # which desktop, and the way to the next
         t = "< " + str(page + 1) + "/" + str(pages) + " >"
-        text(sw - 214, sh - TB + 9, t, _c("text"))
+        text_ui(sw - 214, sh - TB + 7, t, _c("text"), 1)
     if room < 0:
         room = 0
     if len(m) > room:
@@ -430,7 +444,7 @@ def _taskbar():
     ink = _c("warn")
     if gl == 1:
         ink = 0xFFFFFF
-    text(x + 8, sh - TB + 9, m, ink)
+    text_ui(x + 8, sh - TB + 7, m, ink, 1)
     _clock_draw()
 
 
@@ -480,8 +494,8 @@ def _toast(t):
         fill_round(sw - 388, 12, 376, 48, _c("accent"), 10)
         fill_round(sw - 387, 13, 374, 46, _c("panel"), 9)
     fill_round(sw - 380, 20, 6, 32, _c("on"), 3)
-    text(sw - 366, 18, "Notice", _c("text_dim"))
-    text(sw - 366, 36, s, _c("text"))
+    text_ui(sw - 366, 17, "Notice", _c("text_dim"), 4)
+    text_ui(sw - 366, 33, s, _c("text"), 1)
     toast_on = 1
     toast_t = ticks()
     return 1
@@ -551,11 +565,17 @@ def _menu(x, y, lines, acts, target):
         if len(lines[i]) > w:
             w = len(lines[i])
         i = i + 1
-    _over_open(x, y, w * 8 + 28, len(MENU) * 24 + 12, 1)
+    w = 0
+    i = 0
+    while i < len(MENU):
+        if text_ui_w(MENU[i], 1) > w:
+            w = text_ui_w(MENU[i], 1)
+        i = i + 1
+    _over_open(x, y, w + 32, len(MENU) * 24 + 12, 1)
     menu_for = target
     i = 0
     while i < len(MENU):
-        text(over_x + 14, over_y + 10 + i * 24, MENU[i], _c("text"))
+        text_ui(over_x + 14, over_y + 8 + i * 24, MENU[i], _c("text"), 1)
         i = i + 1
 
 
