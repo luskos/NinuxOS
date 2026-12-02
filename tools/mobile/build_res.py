@@ -469,7 +469,7 @@ HOME2 = [('Torch', '🔦', '#ffd60a,#ff9500'), ('Senses', '🧭', '#636366,#3a3a
          ('Constructor', '🔧', '#1c1c1e,#48484a'), ('Metronome', '🥁', '#af52de,#5856d6'), ('Bench', '📊', '#30d158,#0a84ff'),
          ('Snake', '🐍', '#34c759,#1a7444'), ('Blocks', '🧱', '#ff375f,#ffdd00'), ('Gallery', '🖼️', '#00978d,#1c4286'),
          ('Themes', '🎨', '#e2625e,#ffdd00'), ('Files', '🗂️', '#0a84ff,#40456a'), ('Games', '🎮', '#5856d6,#1e0e3f'),
-         ('Tones', '🎵', '#ff9f0a,#bf5af2')]
+         ('Screacher', '📣', '#ff9f0a,#bf5af2')]
 
 
 def home2_page(pg, pack):

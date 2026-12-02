@@ -140,18 +140,17 @@ it wants the Android boot image (`ANDROID!` header). `boot - OKAY` and the phone
 stays, because there is no Android to redraw over it. (The unlock/boot cycle drops the phone out of fastboot -
 give it a moment on the Sony logo and re-enter.)
 
-## Ninux Tones - talking to another phone by sound (M0.9.50)
+## Screacher - talking to another device by sound (M0.9.51)
 
-1. Copy `tools/mobile/tones.html` to the other phone (the A35: by cable into Download, or send it to yourself).
-2. Open it there in Chrome (Files -> Download -> tones.html -> Chrome). Tap **Listen** and allow the microphone.
-3. On the PLAY: home, second page, **Tones** -> "Sing hello". Hold the phones 10-30 cm apart, speaker to microphone,
-   in a quiet room, the PLAY's volume up.
-4. The page shows what it heard (with a tick if the CRC matched) and sings "OK: ..." back. The PLAY cannot hear it
-   yet - its microphone comes next.
+1. Copy `tools/mobile/screacher.html` to the other device (the A35, a laptop) and open it in Chrome. Tap **Listen**
+   and allow the microphone. **Self test** there first: it sings and hears itself - then its microphone works.
+2. On the PLAY: home, second page, **Screacher** -> **Listen**, then **Self test** (the PLAY hears its own speaker).
+3. Then between the two: "Sing hello" on one, the other shows it; with "Answer" on it sings "OK: ..." back.
+   10-30 cm apart, speaker to microphone, a quiet room, the volume up.
 
-If nothing is heard: the bars on the page should jump while the PLAY sings; if they do not, raise the volume or bring
-the phones closer. If Chrome will not give the microphone to a file, put the page on any https address (or GitHub
-Pages) and open it there.
+Other sounds move the page's bars a little but are never read: only the call (A B A B) opens a message. If the PLAY's
+microphone does not open, its steps are on the Screacher page - photograph it. If Chrome will not give the microphone
+to a file, put the page on any https address (GitHub Pages) and open it there.
 
 ## Rebuild the boot image from source
 

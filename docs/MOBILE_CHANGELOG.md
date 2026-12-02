@@ -7,6 +7,29 @@ Settings - so the owner always knows which build is on the phone. How to get it 
 
 Newest first.
 
+- **M0.9.51** (2 December 2026)
+  - The owner: "call the Ninux Tones Screacher; it should listen for its own tonalities ... any sound is making it
+    dance; Screacher on the phone should be able to listen too". Renamed: **Screacher** (the app, the page:
+    tools/mobile/screacher.html; the protocol Screacher v1, unchanged from M0.9.50's).
+  - **The PLAY listens**: an ear process opens the microphone (msm_pcm_in: the handset's "tx" device switched on,
+    16000 Hz mono asked for, its session routed to the microphone - the ioctl's way and ALSA's "Record" - then
+    started). Every 10 ms the 18 tones' strengths over 30 ms, in integers; a tone counts only when it stands 3 times
+    over the others and 4 times over the room's noise - speech, music, a knock read as nothing. A B A B opens a
+    message; its length and CRC close it. The page shows the tone heard, the tones as they come (< > for the
+    markers), the last message (whole or garbled) and the microphone's steps when it does not open.
+  - Self test (phone and page): sing and listen at once - the device hears its own speaker. Answer: on sings back
+    "OK: ..." (never to an "OK:" - no endless ping-pong).
+  - The page: the bars are measured against the room's noise, not against the loudest sound - noise stays low,
+    only its own tones light; "a call heard - reading" when A B A B comes.
+  - Tested: in the emulator the PLAY's ear read a recording of noise, a chord, a knock, the PLAY's own song and the
+    page's answer: 2 messages, both whole, nothing false. The page: the same, and 20 s of noise and sweeping tones
+    gave no message.
+  - Wi-Fi (the owner's photograph of M0.9.44: START 0, CSCAN 0, 0 networks): Broadcom's scan answers at once and
+    takes 2 - 4 s; the results were read before it ended. Now they are waited for (up to 12 s, until there is
+    something), and their size and time logged. The PLAY's Wi-Fi is 2.4 GHz only: the A35's hotspot must be on 2.4 GHz.
+  - Bluetooth (the inquiry starts, its end never comes): after the patch the chip's sleep mode is switched off
+    (Broadcom's 0xFC27, mode 0) - asleep, it waits for a wake line nothing drives here; and the bytes heard during
+    the inquiry are counted (none at all, or some not understood).
 - **M0.9.50** (2 December 2026)
   - The owner: Wi-Fi and Bluetooth keep tripping on their age - "like in Transformers, the ninux sends a melody and
     the A35 listens and gives a melody back ... in time this page could be a relay page". **Ninux Tones**: devices

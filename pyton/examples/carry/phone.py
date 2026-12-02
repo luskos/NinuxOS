@@ -336,6 +336,41 @@ EASEB = bytes(32)
 ANV = -1
 P_SMSNEW = 54
 P_TONES = 55
+EARB = 0
+EARPID = 0
+EFD = -1
+ESR = 16000
+ECH = 1
+EBS = 2048
+EBUF = 0
+ECNT = 0
+EHN = 0
+ECUR = -1
+ERUN = 0
+EFL = 0
+EST = 0
+EL4 = 0
+ENIB = 0
+ELEN = 0
+EHI = 0
+EHN0 = 0
+EHOK = 0
+ESELF = 0
+ERANS = 0
+ECFG = bytes(32)
+ESESS = bytes(8)
+ESIN = bytes(1024)
+EINC = bytes(72)
+EPH = bytes(72)
+EACI = bytes(72)
+EACQ = bytes(72)
+EBI = bytes(216)
+EBQ = bytes(216)
+EMSG = bytes(132)
+EHEARD = bytes(132)
+ETXT = bytes(64)
+ENT = bytes(16)
+HEXD = "0123456789ABCDEF"
 TONTXT = bytes(128)
 TONT0 = 0
 TONN = 0
@@ -465,6 +500,7 @@ WIF = bytes(16)
 FWB2 = 0
 HB = bytes(4096)
 HCMD = bytes(32)
+HRAW = 0
 FTX = bytes(8200)
 FN = 0
 FSCR = 0
@@ -1873,7 +1909,7 @@ def diag():
     tput("< Settings")
     tdraw(0, 20, 50, 0, 0x0A84FF, 256, 0)
     tclear()
-    tput("The phone's senses - M0.9.50")
+    tput("The phone's senses - M0.9.51")
     y = dline(100, 1, 0xFFFFFF)
     tclear()
     tput("Touch raw ")
@@ -3814,7 +3850,7 @@ def editor():
     elif EDK == 4:
         tput("The message")
     elif EDK == 5:
-        tput("What to sing")
+        tput("What Screacher sings")
     else:
         tput("The alarm's name")
     ltdraw(1, H // 2, 34, 1, 0xFFFFFF)
@@ -4556,7 +4592,7 @@ def nstep(n):
 
 
 def tonegen(want):
-    # NinuxTone v1 (tools/mobile/tones.html is its other end): the tones written by tonesend in the shared page
+    # Screacher v1 (tools/mobile/screacher.html is its other end): the tones written by tonesend in the shared page
     # (SH + 2048: how many, then each tone's Hz, 0 a silence), 80 ms each (1764 samples at 22050) with 5 ms ramps
     global NIDX, NREM, PHASE, PINC, SPLAYED, TUNE
     n = peek(SH + 2048)
@@ -4872,7 +4908,7 @@ def loadpack():
     return receive()
 
 
-# ---- M0.9.50: themes, the gallery, files, Snake, Blocks ----------------------------------------------------------------
+# ---- M0.9.51: themes, the gallery, files, Snake, Blocks ----------------------------------------------------------------
 
 def th(k):
     # the chosen theme's colour k (0 background, 1 card, 2..5 accents, 6 text, 7 dim, 8..11 the combination)
@@ -5115,7 +5151,7 @@ def themetap(x, y):
     return 0
 
 
-# ---- Files: the owner's things only - his notes, messages, events, alarms, and the card (M0.9.50) --------------------
+# ---- Files: the owner's things only - his notes, messages, events, alarms, and the card (M0.9.51) --------------------
 # The system's own files are not shown. The card is read as it is: exFAT, read only (TODO T145, the first part) -
 # its boot sector, its FAT, its directories (file entries, stream entries, names in UTF-16), a file's first bytes.
 
@@ -6189,7 +6225,7 @@ def gamekey(code):
     return bdrop()
 
 
-# ---- the slide: the game menu (M0.9.50) ----------------------------------------------------------------------------
+# ---- the slide: the game menu (M0.9.51) ----------------------------------------------------------------------------
 # The PLAY's gamepad slides out: the phone is held sideways, and NinuxOS turns into a menu of its own for the D-pad -
 # categories across, their items down (as the PSP's), in the theme's colours. The slide closed: back to the phone.
 
@@ -6510,7 +6546,7 @@ def xmbfinger(dx, dy):
     return 0
 
 
-# ---- the sound's volume through ALSA's controls (M0.9.50) ----------------------------------------------------------
+# ---- the sound's volume through ALSA's controls (M0.9.51) ----------------------------------------------------------
 
 def mput(t):
     k = nlen(MIXP)
@@ -6693,7 +6729,7 @@ def mixer(sess, dev):
     sys(6, fd, 0, 0)
     return 1
 
-# ---- the SD card: found, named, read - nothing written (M0.9.50) ----------------------------------------------------
+# ---- the SD card: found, named, read - nothing written (M0.9.51) ----------------------------------------------------
 
 def cpath(suffix):
     # CPATH: /sys/block/<the card> + suffix
@@ -6919,7 +6955,7 @@ def cardtext3(k):
 
 
 
-# ---- the calendar's events (M0.9.50) ---------------------------------------------------------------------------------
+# ---- the calendar's events (M0.9.51) ---------------------------------------------------------------------------------
 # up to 16: each 64 bytes - its day (days since 1 January 1970), its minute of the day, its sound, rung, its name
 
 def evat(i):
@@ -7246,7 +7282,7 @@ def evring(m):
     return 0
 
 
-# ---- the life of the interface (M0.9.50): pages that slide in and settle, the press, the ripple ---------------------
+# ---- the life of the interface (M0.9.51): pages that slide in and settle, the press, the ripple ---------------------
 
 def cpw(d, src, n):
     e = d + n * 4
@@ -7447,7 +7483,7 @@ def hmaxof():
 
 
 
-# ---- telephony (M0.9.50): the modem reached through its AT channel, in a process of its own ------------------------
+# ---- telephony (M0.9.51): the modem reached through its AT channel, in a process of its own ------------------------
 # The MSM7x30's modem (Qualcomm's AMSS on its own processor) talks over shared-memory channels; Sony's Android speaks
 # Qualcomm's RPC to it, but many of these modems also answer the old AT commands on one of the smd channels. A process
 # of its own (an open of a channel can wait seconds) finds the one that answers "AT" with OK, asks the SIM, the
@@ -8045,7 +8081,7 @@ def smssend():
     return 0
 
 
-# ---- fast copies (M0.9.50): the kernel's own memcpy instead of a word at a time --------------------------------------
+# ---- fast copies (M0.9.51): the kernel's own memcpy instead of a word at a time --------------------------------------
 # A block written to the screen's device (pwrite on /dev/fb0) or to the memory file the page buffers live in (one
 # file in the RAM disk, mapped shared - the "arena") is copied by the kernel, many words a cycle. The PC system's
 # way (its blits are done by the hardware's own copy); here it makes a page's picture one call instead of 410 000
@@ -8117,7 +8153,7 @@ def abuf(k):
     return sys6(192, 0, W * H * 4, 3, 34, -1, 0)
 
 
-# ---- the effects over a saved page (M0.9.50): a ripple or a press is not a whole page drawn again ------------------
+# ---- the effects over a saved page (M0.9.51): a ripple or a press is not a whole page drawn again ------------------
 # After a page is drawn its picture is kept (CLEAN, in the arena - one kernel copy); a ripple's frame or a press puts
 # back only the rectangles the last effect covered, from CLEAN, and draws the new one over.
 
@@ -8195,7 +8231,7 @@ def fxframe():
     return 1
 
 
-# ---- the pictures decoded at the start by a process of their own (M0.9.50) ---------------------------------------
+# ---- the pictures decoded at the start by a process of their own (M0.9.51) ---------------------------------------
 # All of them (about 50 MB) in one shared memory: the program never stops to decode a page the first time it is
 # shown; a picture not yet ready is decoded where it is needed (the same bytes - the two cannot disagree).
 
@@ -8235,7 +8271,7 @@ def imgprep():
     return 1
 
 
-# ---- the radios: Wi-Fi and Bluetooth (M0.9.50), a process of their own --------------------------------------------
+# ---- the radios: Wi-Fi and Bluetooth (M0.9.51), a process of their own --------------------------------------------
 # The PLAY's Wi-Fi + Bluetooth chip sits on its SDIO bus (Wi-Fi) and a high-speed UART (Bluetooth). Its drivers and
 # firmware are Android's, on the /system partition (NAND, yaffs2): mounted read only. Wi-Fi switched on in Settings:
 # the Wi-Fi modules loaded (only those - by their names), the firmware the driver asks for given (the kernel asks
@@ -8721,17 +8757,26 @@ def wscan():
         return 0
     t = 0
     n = -11
-    while t < 40 and n == -11:
-        tsleep(250)
-        poke(IWR + 16, SCANB)
+    ln = 0
+    while t < 48 and (n == -11 or (n >= 0 and ln < 24)):
+        tsleep(250)                                          # Broadcom's CSCAN answers 0 at once and scans for
+        poke(IWR + 16, SCANB)                                # 2 - 4 s: an empty answer before that is not the end
         poke(IWR + 20, 32767)                                # length (and flags 0)
         n = sys(54, WSOCK, 35609, IWR)                       # SIOCGIWSCAN
+        ln = 0
+        if n >= 0:
+            ln = peek(IWR + 20) & 65535
         t = t + 1
-    if n < 0:
-        rlog(" | results: ")
+    if WSLOG < 6:
+        rlog(" | results ")
         rnum(n)
+        rlog(": ")
+        rnum(ln)
+        rlog(" bytes after ")
+        rnum(t * 250)
+        rlog(" ms")
+    if n < 0:
         return 0
-    ln = peek(IWR + 20) & 65535
     nn = -1
     p = 0
     while p + 4 <= ln:
@@ -8786,9 +8831,11 @@ def wscan():
                         poke(e + 44, 1)
             p = p + el
     poke(RADB + 16, nn + 1)
-    rlog(" | scan: ")
-    rnum(nn + 1)
-    rlog(" networks")
+    if WSLOG < 6 or nn >= 0:
+        rlog(" | scan: ")
+        rnum(nn + 1)
+        rlog(" networks")
+    WSLOG = WSLOG + 1
     return 1
 
 
@@ -8798,13 +8845,14 @@ def hsend(b, n):
 
 def hpump(ms, waitop):
     # Bluetooth's answers read and taken apart, for ms (or until the command waitop completes)
-    global HN, HDONE
+    global HN, HDONE, HRAW
     t0 = msnow()
     HDONE = 0
     while msnow() - t0 < ms and HDONE == 0:
         r = sys(3, BTFD, HB + HN, 4000 - HN)
         if r > 0:
             HN = HN + r
+            HRAW = HRAW + r
         else:
             tsleep(20)
         go = 1
@@ -9011,7 +9059,7 @@ def bton():
 def bcmpatch():
     # Broadcom's patch RAM: "download minidriver" (0xFC2E), then the .hcd file - itself a row of HCI commands
     # (opcode, length, what follows) - each sent and waited for, then the chip restarts into it and is reset
-    global HN
+    global HN, HEVN
     n = readbig(HCDP, FWB2, 65536)
     rlog(" | bt patch ")
     rlog(HCDP)
@@ -9042,12 +9090,24 @@ def bcmpatch():
     pcopy(HCMD, "\x01\x03\x0c\x00")
     hsend(HCMD, 4)
     hpump(2000, 3075)
+    k = 0
+    while k < 16:
+        poke8(HCMD + k, 0)
+        k = k + 1
+    poke8(HCMD, 1)
+    poke8(HCMD + 1, 39)
+    poke8(HCMD + 2, 252)
+    poke8(HCMD + 3, 12)                                      # Broadcom's sleep mode 0x0027: mode 0 (never asleep) -
+    hsend(HCMD, 16)                                          # asleep, it waits for a wake line nothing here drives
+    rlog(" | sleep off:")
+    HEVN = 0
+    hpump(1000, 64551)
     return 1
 
 
 def btscan():
     # an inquiry (10 s, all devices that let themselves be found), then the names not heard in it
-    global HEVN
+    global HEVN, HRAW
     poke8(HCMD, 1)
     poke8(HCMD + 1, 69)
     poke8(HCMD + 2, 12)
@@ -9068,8 +9128,11 @@ def btscan():
     poke8(HCMD + 8, 0)
     HEVN = 0
     rlog(" | inquiry:")
+    HRAW = 0
     hsend(HCMD, 9)                                           # Inquiry: the general code, 8 x 1.28 s
     r = hpump(15000, 1025)
+    rlog(" | bytes heard ")
+    rnum(HRAW)
     rlog(" | ")
     if r == 2:
         rlog("done")
@@ -9246,8 +9309,8 @@ def radlist(tag):
 
 
 
-# ---- Ninux Tones (M0.9.50): devices talking by sound, speaker to microphone -------------------------------------
-# NinuxTone v1, the same as tools/mobile/tones.html (the page the A35 listens and answers with): 16 tones of 4 bits
+# ---- Screacher (M0.9.51 as Ninux Tones; M0.9.51): devices talking by sound, speaker to microphone -------------------------------------
+# Screacher v1, the same as tools/mobile/screacher.html (the page the A35 listens and answers with): 16 tones of 4 bits
 # (2000 + 200 k Hz), the markers A 1600 and B 5400 Hz, 80 ms each. A message: A B A B, its bytes (length, the text,
 # CRC-8 of both; the high 4 bits first), B A. About 6 letters a second: for a handshake, a key, a Wi-Fi password,
 # a short message - between any two devices that have a speaker and a microphone, whatever their age.
@@ -9320,43 +9383,91 @@ def tonesend(t):
 
 
 def tones():
+    # Screacher: sing (the sound process), listen (the ear process), what was heard
     pagebg()
-    header("Ninux Tones", "< Home")
+    header("Screacher", "< Home")
     tclear()
-    tput("Talking by sound - to any device with a microphone")
+    tput("Ninux devices talking by sound")
     tdraw(2, W // 2, 90, 1, th(7), 256, 0)
     sf = -1
     if TUNE == 50 and CHILD > 0:
         sy = peek(SH + 16) // 1764
         if sy < peek(SH + 2048):
             sf = peek8(SH + 2052 + sy * 2) | (peek8(SH + 2053 + sy * 2) << 8)
+    lab = -1
+    fl = 1
+    if EARPID > 0:
+        lab = peek(EARB + 12)
+        fl = peek(EARB + 40)
+        if fl < 1:
+            fl = 1
     k = 0
-    while k < 18:                                            # the 18 tones, the one sounding lit
+    while k < 18:                                            # the 18 tones: dim, the one sounding or heard lit
         x = 24 + k * 24
-        h = 30
-        c = lerpc(th(2), th(0), 1, 2)
+        h = 6
+        if EARPID > 0:
+            h = peek(EARB + 1300 + k * 4) // fl * 3
+            if h > 60:
+                h = 60
+            if h < 4:
+                h = 4
+        c = lerpc(th(2), th(0), 1, 3)
         if k >= 16:
-            c = lerpc(th(4), th(0), 1, 2)
-        if (k < 16 and sf == 2000 + 200 * k) or (k == 16 and sf == 1600) or (k == 17 and sf == 5400):
+            c = lerpc(th(4), th(0), 1, 3)
+        if (k < 16 and sf == 2000 + 200 * k) or (k == 16 and sf == 1600) or (k == 17 and sf == 5400) or k == lab:
             h = 70
             c = th(2)
             if k >= 16:
                 c = th(4)
         glass(x, 190 - h, 18, h, 4, c, 256, 0)
         k = k + 1
-    glass(20, 210, 440, 130, 16, th(1), 256, 0)
+    tclear()
+    if EARPID == 0:
+        tput("not listening")
+    elif peek(EARB) < 0:
+        tput("the microphone did not open - its steps below")
+    elif peek(EARB + 20) == 1:
+        tput("a call heard - reading it ...")
+    elif peek(EARB) == 2 or peek(EARB) == 3:
+        tput("listening ")
+        tnum(peek(EARB + 28), 0)
+        tput(" Hz - only for its own tones")
+    else:
+        tput("opening the microphone ...")
+    tdraw(2, W // 2, 210, 1, th(6), 256, 0)
+    glass(20, 226, 440, 76, 14, th(1), 256, 0)
     if peek8(TONTXT) == 0:
         tclear()
         tput("Tap to write what to sing")
-        tdraw(2, W // 2, 280, 1, th(7), 256, 0)
+        tdraw(2, W // 2, 270, 1, th(7), 256, 0)
     else:
-        wrap(TONTXT, 2, 400, 40, 240, 22, 0, 5, th(6), 0)
+        wrap(TONTXT, 2, 400, 40, 248, 22, 0, 2, th(6), 0)
     if TUNE == 50:
-        button(30, 356, 420, 58, "Singing ...", th(1), th(6))
+        button(30, 314, 420, 54, "Singing ...", th(1), th(6))
     else:
-        button(30, 356, 420, 58, "Sing it", th(2), th(0))
-    button(30, 426, 205, 52, "Sing hello", th(1), th(6))
-    button(245, 426, 205, 52, "Sing a test", th(1), th(6))
+        button(30, 314, 420, 54, "Sing it", th(2), th(0))
+    if EARPID > 0:
+        button(30, 378, 205, 50, "Stop listening", th(4), th(0))
+    else:
+        button(30, 378, 205, 50, "Listen", th(1), th(6))
+    button(245, 378, 205, 50, "Self test", th(1), th(6))
+    button(30, 438, 205, 50, "Sing hello", th(1), th(6))
+    if ERANS == 1:
+        button(245, 438, 205, 50, "Answer: on", th(1), th(6))
+    else:
+        button(245, 438, 205, 50, "Answer: off", th(1), th(6))
+    tclear()
+    if peek8(EHEARD) != 0:
+        tput("heard ")
+        tnum(EHN0, 0)
+        if EHOK == 1:
+            tput(": ")
+        else:
+            tput(", garbled: ")
+        tput(EHEARD)
+    else:
+        tput("heard: nothing yet")
+    tdraw(2, W // 2, 512, 1, th(6), 256, 0)
     tclear()
     if TUNE == 50:
         tput("singing ")
@@ -9371,33 +9482,522 @@ def tones():
     if CHILD > 0 and peek(SH + 44) > 0 and peek(SH + 44) < 16000:
         tclear()
         tput("the speaker opened at 8000 Hz: too low for the high tones")
-    tdraw(2, W // 2, 506, 1, th(6), 256, 0)
-    k = 0
-    while k < 5:
+    tdraw(2, W // 2, 540, 1, th(7), 256, 0)
+    if EARPID > 0:
         tclear()
-        tput(nth("The A35 listens with tools/mobile/tones.html: copy it|to the A35's Downloads, open it in Chrome, tap Listen.|It answers what it hears, in tones too. The PLAY|listens once its microphone is opened (next).|Speaker to microphone, 10 to 30 cm, a quiet room.|", k))
-        tdraw(2, W // 2, 560 + k * 26, 1, th(7), 256, 0)
+        tput("tones: ")
+        tput(EARB + 1200)
+        tdraw(2, W // 2, 568, 1, th(7), 256, 0)
+    k = 0
+    while k < 3:
+        tclear()
+        tput(nth("The other end: tools/mobile/screacher.html in Chrome|(the A35, a laptop): Listen there. Self test: the PLAY|sings and hears itself. 10 to 30 cm, a quiet room.|", k))
+        tdraw(2, W // 2, 604 + k * 24, 1, th(7), 256, 0)
         k = k + 1
+    if EARPID > 0:
+        wrap(EARB + 256, 2, 440, 20, 690, 20, 0, 7, th(7), 0)
     return 0
 
 
 def tonestap(x, y):
+    global ERANS, ESELF
     if y < 76:
         return goto(P_HOME2)
+    if y >= 378 and y < 428:
+        if x < 240:
+            if EARPID > 0:
+                return earstop()
+            return earstart()
+        if TUNE == 50:
+            return 0
+        earstart()
+        ESELF = 1
+        return tonesend("Screacher self test")
+    if y >= 438 and y < 488 and x >= 240:
+        ERANS = 1 - ERANS
+        return 1
     if TUNE == 50:
         return 0
-    if y >= 210 and y < 340:
+    if y >= 226 and y < 302:
         return startedit(TONTXT, 120, 5)
-    if y >= 356 and y < 414:
+    if y >= 314 and y < 368:
         if peek8(TONTXT) == 0:
             return toast("Write something to sing first")
         return tonesend(TONTXT)
-    if y >= 426 and y < 478:
-        if x < 240:
-            return tonesend("Hello from NinuxOS on the Xperia PLAY")
-        return tonesend("0123456789 ABCDEFGHIJ abcdefghij !?")
+    if y >= 438 and y < 488:
+        return tonesend("Hello from NinuxOS on the Xperia PLAY")
     return 0
 
+
+# ---- Screacher's ear (M0.9.51): the microphone (msm_pcm_in) heard in its own process ---------------------------------
+# Every 10 ms the 18 tones' strength over the last 30 ms (a sine and a cosine summed against each, in integers); the
+# strongest is "heard" only when it stands 3 times over the rest and 4 times over the room's noise - so speech, music,
+# a knock move nothing. Runs of one tone become symbols by their length (80 ms each); A B A B opens a message.
+# Shared page EARB: 0 state (1 opening, 2 the microphone, 3 a test file, -1 failed), 4 run (1) / stop (0), 8 level,
+# 12 the tone heard (-1), 16 messages, 20 reading one, 28 the rate, 32 the last one whole, 36 symbols, 40 the noise,
+# 256 the steps (text), 1024 the last message, 1200 the last tones (text), 1300 the 18 strengths
+
+def eput(t):
+    k = nlen(EARB + 256)
+    i = 0
+    while peek8(t + i) != 0 and k < 700:
+        poke8(EARB + 256 + k, peek8(t + i))
+        k = k + 1
+        i = i + 1
+    poke8(EARB + 256 + k, 0)
+    return 0
+
+
+def enum(n):
+    eput(numtext(n, 0))
+    return 0
+
+
+def earstart():
+    global EARPID, EHN0
+    if EARPID > 0 or EARB == 0:
+        return 0
+    k = 0
+    while k < 2048:
+        poke(EARB + k * 4, 0)
+        k = k + 1
+    poke(EARB + 12, -1)
+    poke(EARB + 4, 1)
+    poke(EARB, 1)
+    EHN0 = 0
+    pid = sys(2, 0, 0, 0)
+    if pid == 0:
+        earchild()
+        sys(1, 0, 0, 0)
+    EARPID = pid
+    return 1
+
+
+def earstop():
+    global EARPID
+    if EARPID > 0:
+        poke(EARB + 4, 0)                                    # the ear closes the microphone and ends
+        sys(114, EARPID, 0, 1)                               # (wait4, not waiting: no zombie left when it has)
+    EARPID = 0
+    return 1
+
+
+def earmic():
+    # the microphone among the sound devices: a handset's "tx" first, then the speakerphone's, then any "tx"
+    global CTLFD, DEVL
+    if CTLFD < 0:
+        CTLFD = mkmisc("/dev/msm_audio_dev_ctrl", "/sys/class/misc/msm_audio_dev_ctrl/dev")
+    if CTLFD < 0:
+        eput("no msm_audio_dev_ctrl")
+        return -1
+    if sys(54, CTLFD, -2147196652, NUMB) < 0:
+        eput("the devices could not be counted")
+        return -1
+    n = peek(NUMB)
+    if n > 60:
+        n = 60
+    if DEVL == 0:
+        DEVL = sys6(192, 0, 8192, 3, 34, -1, 0)
+    poke(DLST, n)
+    poke(DLST + 4, DEVL)
+    if sys(54, CTLFD, -1073192683, DLST) < 0:
+        eput("the devices could not be listed")
+        return -1
+    st = 72
+    c = peek8(DEVL + 72 + 8)
+    if n > 1 and (c < 97 or c > 122):
+        st = 52
+    pick = -1
+    w = 0
+    while w < 3:
+        i = 0
+        while i < n and pick < 0:
+            nm = DEVL + i * st + 8
+            if has(nm, "tx") == 1 and has(nm, "voice") == 0 and has(nm, "bt") == 0 and has(nm, "fm") == 0:
+                if (w == 0 and has(nm, "handset") == 1) or (w == 1 and has(nm, "speaker") == 1) or w == 2:
+                    pick = i
+            i = i + 1
+        w = w + 1
+    if pick < 0:
+        eput("no microphone among the devices")
+        return -1
+    eput("mic: ")
+    eput(DEVL + pick * st + 8)
+    poke(NUMB, peek(DEVL + pick * st))
+    eput(" on ")
+    enum(sys(54, CTLFD, 1074028822, NUMB))                    # AUDIO_ENABLE_SND_DEVICE
+    return peek(DEVL + pick * st)
+
+
+def earroute(sess, dev):
+    # ALSA's "Record" (session, device, 1): the recording joined to the microphone, as Android's audio does
+    global MXIDS
+    fd = sys(5, "/dev/snd/controlC0", 2, 0)
+    if fd < 0:
+        eput(" | no controlC0")
+        return 0
+    k = 0
+    while k < 72:
+        poke8(MXL + k, 0)
+        k = k + 1
+    if sys(54, fd, -1069001456, MXL) < 0:
+        sys(6, fd, 0, 0)
+        return 0
+    n = peek(MXL + 12)
+    if n > 200:
+        n = 200
+    if MXIDS == 0:
+        MXIDS = sys6(192, 0, 12800, 3, 34, -1, 0)
+    poke(MXL, 0)
+    poke(MXL + 4, n)
+    poke(MXL + 16, MXIDS)
+    sys(54, fd, -1069001456, MXL)
+    used = peek(MXL + 8)
+    if used > n:
+        used = n
+    done = 0
+    k = 0
+    while k < used:
+        nm = MXIDS + k * 64 + 16
+        if done == 0 and nlen(nm) == 6 and has(nm, "record") == 1:
+            eput(" | Record ")
+            enum(mroute(fd, MXIDS + k * 64, sess, dev))
+            done = 1
+        k = k + 1
+    if done == 0:
+        eput(" | no Record control")
+    sys(6, fd, 0, 0)
+    return done
+
+
+def earopen():
+    # 1 with the microphone open and started (EFD, ESR, ECH, EBS), or 0
+    global EFD, ESR, ECH, EBS
+    fd = sys(5, "/ear.test.pcm", 0, 0)                       # the emulator's test: a recording (16000 Hz, mono)
+    if fd >= 0:
+        EFD = fd
+        ESR = 16000
+        ECH = 1
+        EBS = 640
+        eput("a test recording")
+        poke(EARB, 3)
+        return 1
+    dev = earmic()
+    fd = mkmisc("/dev/msm_pcm_in", "/sys/class/misc/msm_pcm_in/dev")
+    if fd < 0:
+        eput(" | no msm_pcm_in (")
+        enum(fd)
+        eput(")")
+        return 0
+    sys(54, fd, -2147196669, ECFG)                           # AUDIO_GET_CONFIG
+    eput(" | its own: ")
+    enum(peek(ECFG))
+    eput(" x ")
+    enum(peek(ECFG + 4))
+    eput(", ")
+    enum(peek(ECFG + 12))
+    eput(" Hz")
+    k = 0
+    r = -1
+    while k < 5 and r < 0:
+        rate = nthnum("16000|22050|11025|44100|48000|", k)
+        poke(ECFG + 8, 1)
+        poke(ECFG + 12, rate)
+        r = sys(54, fd, 1074028804, ECFG)                    # AUDIO_SET_CONFIG: mono, the rate
+        eput(" | ")
+        enum(rate)
+        eput(" set ")
+        enum(r)
+        k = k + 1
+    sys(54, fd, -2147196669, ECFG)
+    ESR = peek(ECFG + 12)
+    ECH = peek(ECFG + 8)
+    EBS = peek(ECFG)
+    if ESR < 11025 or ESR > 48000:
+        ESR = 16000
+    if ECH < 1 or ECH > 2:
+        ECH = 1
+    if EBS <= 0 or EBS > 16384:
+        EBS = 2048
+    eput(" -> ")
+    enum(EBS)
+    eput(" bytes, ")
+    enum(ECH)
+    eput(" ch, ")
+    enum(ESR)
+    eput(" Hz")
+    poke(ESESS, 0)
+    sys(54, fd, -2147327662, ESESS)                          # AUDIO_GET_SESSION_ID
+    ss = peek(ESESS) & 65535
+    eput(" | session ")
+    enum(ss)
+    if dev >= 0:
+        poke(ROUTEB, 3)                                      # AUDIO_ROUTE_STREAM_REC
+        poke(ROUTEB + 4, ss)
+        poke(ROUTEB + 8, dev)
+        eput(" route ")
+        enum(sys(54, CTLFD, 1074553112, ROUTEB))
+        earroute(ss, dev)
+    r = sys(54, fd, 1074028800, 0)                           # AUDIO_START
+    eput(" | start ")
+    enum(r)
+    if r < 0:
+        sys(6, fd, 0, 0)
+        return 0
+    EFD = fd
+    poke(EARB, 2)
+    return 1
+
+
+def nthnum(lst, k):
+    nthcopy(ENT, lst, k)
+    return numat(ENT)
+
+
+def earchild():
+    global EBUF, ECNT, EHN, ECUR, ERUN, EFL, EST
+    if earopen() == 0:
+        poke(EARB, -1)
+        while peek(EARB + 4) == 1:
+            tsleep(200)
+        return 0
+    poke(EARB + 28, ESR)
+    EBUF = sys6(192, 0, 65536, 3, 34, -1, 0)
+    k = 0
+    while k < 256:
+        poke(ESIN + k * 4, sine(k) // 256)                   # -125 .. 125
+        k = k + 1
+    k = 0
+    while k < 18:
+        f = 1600
+        if k < 16:
+            f = 2000 + 200 * k
+        if k == 17:
+            f = 5400
+        poke(EINC + k * 4, f * 65536 // ESR * 256)
+        poke(EPH + k * 4, 0)
+        poke(EACI + k * 4, 0)
+        poke(EACQ + k * 4, 0)
+        k = k + 1
+    hop = ESR // 100
+    ECNT = 0
+    EHN = 0
+    ECUR = -1
+    ERUN = 0
+    EFL = 0
+    EST = 0
+    poke8(EARB + 1200, 0)
+    step = 2 * ECH
+    while peek(EARB + 4) == 1:
+        n = sys(3, EFD, EBUF, EBS)
+        if n <= 0:
+            if peek(EARB) == 3:
+                earemit(ECUR, ERUN)                          # the test recording's end
+                ECUR = -1
+                ERUN = 0
+                poke(EARB + 44, 1)
+            else:
+                eput(" | read ")
+                enum(n)
+            tsleep(100)
+        else:
+            i = 0
+            while i + 1 < n:
+                v = peek8(EBUF + i) | (peek8(EBUF + i + 1) << 8)
+                if v >= 32768:
+                    v = v - 65536
+                x = v >> 4
+                b = 0
+                while b < 18:
+                    ph = peek(EPH + b * 4) + peek(EINC + b * 4)
+                    poke(EPH + b * 4, ph)
+                    ix = (ph >> 16) & 255
+                    poke(EACI + b * 4, peek(EACI + b * 4) + x * peek(ESIN + ((ix + 64) & 255) * 4))
+                    poke(EACQ + b * 4, peek(EACQ + b * 4) + x * peek(ESIN + ix * 4))
+                    b = b + 1
+                ECNT = ECNT + 1
+                if ECNT >= hop:
+                    ECNT = 0
+                    earhop()
+                i = i + step
+    if peek(EARB) != 3:
+        sys(54, EFD, 1074028801, 0)                          # AUDIO_STOP
+    sys(6, EFD, 0, 0)
+    return 0
+
+
+def earhop():
+    # 10 ms more: the 18 strengths over the last 30 ms, the tone heard (or none), runs into symbols
+    global EHN, ECUR, ERUN, EFL
+    sl = EHN % 3
+    best = -1
+    bv = 0
+    sm = 0
+    b = 0
+    while b < 18:
+        poke(EBI + (b * 3 + sl) * 4, peek(EACI + b * 4))
+        poke(EBQ + (b * 3 + sl) * 4, peek(EACQ + b * 4))
+        poke(EACI + b * 4, 0)
+        poke(EACQ + b * 4, 0)
+        si = peek(EBI + b * 12) + peek(EBI + b * 12 + 4) + peek(EBI + b * 12 + 8)
+        sq = peek(EBQ + b * 12) + peek(EBQ + b * 12 + 4) + peek(EBQ + b * 12 + 8)
+        if si < 0:
+            si = 0 - si
+        if sq < 0:
+            sq = 0 - sq
+        m = si + sq // 2                                     # the strength: the larger and half the smaller
+        if sq > si:
+            m = sq + si // 2
+        m = m >> 4
+        poke(EARB + 1300 + b * 4, m)
+        sm = sm + m
+        if m > bv:
+            bv = m
+            best = b
+        b = b + 1
+    EHN = EHN + 1
+    poke(EARB + 24, EHN)
+    if EHN < 3:
+        return 0
+    rest = (sm - bv) // 17
+    lo = rest
+    if bv < lo:
+        lo = bv
+    if EFL == 0:
+        EFL = lo + 1
+    EFL = EFL + (lo - EFL) // 64
+    if EFL < 1:
+        EFL = 1
+    poke(EARB + 40, EFL)
+    lab = -1
+    if bv > 1200 and bv > 3 * rest and bv > 4 * EFL:
+        lab = best
+    poke(EARB + 12, lab)
+    if lab == ECUR:
+        ERUN = ERUN + 1
+        if lab < 0 and EST == 1 and ERUN == 60:
+            earfinish()                                      # a message cut off: what came of it
+    else:
+        earemit(ECUR, ERUN)
+        ECUR = lab
+        ERUN = 1
+    return 1
+
+
+def earemit(lab, hops):
+    if lab < 0 or hops < 3:
+        return 0
+    n = (hops + 4) // 8
+    if n < 1:
+        n = 1
+    while n > 0:
+        earsym(lab)
+        n = n - 1
+    return 1
+
+
+def earsym(sy):
+    global EL4, EST, ENIB, ELEN, EHI
+    poke(EARB + 36, peek(EARB + 36) + 1)
+    k = nlen(EARB + 1200)
+    if k >= 40:
+        i = 0
+        while i < 39:
+            poke8(EARB + 1200 + i, peek8(EARB + 1201 + i))
+            i = i + 1
+        k = 39
+    c = 60                                                   # A <, B >, the data 0 .. F
+    if sy == 17:
+        c = 62
+    if sy < 16:
+        c = peek8(HEXD + sy)
+    poke8(EARB + 1200 + k, c)
+    poke8(EARB + 1201 + k, 0)
+    EL4 = ((EL4 << 5) | sy) & 1048575
+    if EL4 == 542225:                                        # A B A B: a message begins
+        EST = 1
+        ENIB = 0
+        ELEN = 0
+        poke(EARB + 20, 1)
+        return 1
+    if EST == 0:
+        return 0
+    if sy >= 16:
+        if ENIB > 0:
+            earfinish()                                      # its end (B A) - or one cut short
+        return 0
+    if (ENIB & 1) == 0:
+        EHI = sy
+    else:
+        v = EHI * 16 + sy
+        if ENIB // 2 < 128:
+            poke8(EMSG + ENIB // 2, v)
+        if ENIB == 1:
+            ELEN = v
+    ENIB = ENIB + 1
+    if ENIB >= 2 and ENIB == 2 * (ELEN + 2):
+        earfinish()
+    return 1
+
+
+def earfinish():
+    global EST
+    nb = ENIB // 2
+    ok = 0
+    if nb >= 2 and nb == ELEN + 2:
+        c = 0
+        i = 0
+        while i <= ELEN:
+            c = tcrc(c, peek8(EMSG + i))
+            i = i + 1
+        if c == peek8(EMSG + ELEN + 1):
+            ok = 1
+    tl = ELEN
+    if tl > nb - 1:
+        tl = nb - 1
+    if tl > 120:
+        tl = 120
+    i = 0
+    while i < tl:
+        c = peek8(EMSG + 1 + i)
+        if c < 32 or c > 126:
+            c = 63
+        poke8(EARB + 1024 + i, c)
+        i = i + 1
+    poke8(EARB + 1024 + i, 0)
+    EST = 0
+    if tl > 0:
+        poke(EARB + 32, ok)
+        poke(EARB + 16, peek(EARB + 16) + 1)
+    poke(EARB + 20, 0)
+    return 1
+
+
+def eartick():
+    # the screen's side: a new message heard - kept, told, answered if asked
+    global EHN0, EHOK, ESELF
+    if EARPID <= 0:
+        return 0
+    n = peek(EARB + 16)
+    if n == EHN0:
+        return 0
+    EHN0 = n
+    pcopy(EHEARD, EARB + 1024)
+    EHOK = peek(EARB + 32)
+    if ESELF == 1 and EHOK == 1 and findw(EHEARD, "self test") >= 0:
+        ESELF = 0
+        toast("Self test passed: the PLAY heard itself")
+    elif PAGE != P_TONES:
+        toast("Screacher heard a message")
+    if ERANS == 1 and EHOK == 1 and TUNE != 50 and peek8(EHEARD) != 79 and findw(EHEARD, "self test") < 0:
+        pcopy(ETXT, "OK: ")
+        i = 0
+        while i < 40 and peek8(EHEARD + i) != 0:
+            poke8(ETXT + 4 + i, peek8(EHEARD + i))
+            i = i + 1
+        poke8(ETXT + 4 + i, 0)
+        tonesend(ETXT)
+    return 1
 
 
 def themeinit():
@@ -9552,7 +10152,7 @@ def themeinit():
 
 
 def main():
-    global RADB, RDIR, XDIR, ENTS, CLEAN, XBG, WPB, TELB, ANT, OLDB, NEWB, EVD, RIPT, SCROLL, WPF, WVEL, WPH, LBUF, MIXP, BGT, SH, SNDP, MSHOWN, TOASTT, LPF, ALD, MSG, TICK, IDLE, SHOWT, FB, LINE, ROFF, GOFF, BOFF, M, W, H, SFD, LASTMIN, NIMG, OIMG, OPG, OSL, OFN, TXT, CR, COMP, NOTES
+    global RADB, EARB, RDIR, XDIR, ENTS, CLEAN, XBG, WPB, TELB, ANT, OLDB, NEWB, EVD, RIPT, SCROLL, WPF, WVEL, WPH, LBUF, MIXP, BGT, SH, SNDP, MSHOWN, TOASTT, LPF, ALD, MSG, TICK, IDLE, SHOWT, FB, LINE, ROFF, GOFF, BOFF, M, W, H, SFD, LASTMIN, NIMG, OIMG, OPG, OSL, OFN, TXT, CR, COMP, NOTES
     TXT = TB
     sys(39, "/proc", 493, 0)
     sys6(21, "proc", "/proc", "proc", 0, 0, 0)
@@ -9619,6 +10219,7 @@ def main():
     ENTS = sys6(192, 0, 400 * 128, 3, 34, -1, 0)            # its entries
     TELB = sys6(192, 0, 8192, 3, 33, -1, 0)                  # shared with the telephony process
     RADB = sys6(192, 0, 8192, 3, 33, -1, 0)                  # shared with the radios' process
+    EARB = sys6(192, 0, 8192, 3, 33, -1, 0)                  # shared with Screacher's ear
     RDIR = sys6(192, 0, 8192, 3, 34, -1, 0)
     evload()
     poke(EASEB, 120)                                         # a slide's six frames: quick, past the end, settled
@@ -9729,8 +10330,10 @@ def main():
                 hit = 1
         if (PAGE == P_SMSNEW or PAGE == P_DIAG) and TICK % 30 == 0:
             hit = 1
-        if PAGE == P_TONES and TUNE == 50 and TICK % 3 == 0:
-            hit = 1                                          # the lit tone follows the song
+        if PAGE == P_TONES and (TUNE == 50 or EARPID > 0) and TICK % 3 == 0:
+            hit = 1                                          # the lit tone follows the song, and the ear
+        if EARPID > 0 and eartick() == 1:
+            hit = 1
         if PAGE == 0 and TICK % 3 == 0 and tilttick() == 1:
             hit = 1
         if DOWN == 0 and PAGE < 40 and (SCROLL < 0 or SCROLL > hmaxof()):

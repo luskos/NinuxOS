@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Ninux Tones</title>
+<title>Screacher</title>
 <style>
 /* A listening instrument: one tuning strip of the 18 tones across the top, the conversation below it. */
 :root {
@@ -53,26 +53,30 @@ label.tick { display: flex; gap: 8px; align-items: center; color: var(--dim); }
 <body>
 <main>
   <header>
-    <h1>Ninux Tones</h1>
-    <p class="sub">Listens to a Ninux device singing, and sings back. NinuxTone v1: 16 tones of 4 bits, 2000 to 5000 Hz, 80 ms each.</p>
+    <h1>Screacher</h1>
+    <p class="sub">Ninux devices talking by sound. It listens only for its own tones (16 tones of 4 bits, 2000 to 5000 Hz, 80 ms each,
+    opened by the call A B A B); other sounds move the bars a little and are never read.</p>
   </header>
 
   <section class="panel" aria-label="What the microphone hears">
     <div class="strip" id="strip"></div>
     <div class="scale" id="scale"></div>
     <p class="state" id="state">Not listening. Tap Listen, then allow the microphone.</p>
+    <p class="state" id="syms">tones: -</p>
     <div class="row">
       <button id="listen">Listen</button>
+      <button id="selftest" class="ghost">Self test</button>
       <label class="tick"><input type="checkbox" id="auto" checked> Answer what it hears</label>
     </div>
   </section>
 
   <section class="panel">
     <div class="row">
-      <input type="text" id="text" maxlength="120" value="Hello from the A35" aria-label="Message to sing">
+      <input type="text" id="text" maxlength="120" value="Hello from Screacher" aria-label="Message to sing">
       <button id="sing">Sing</button>
     </div>
-    <p class="note">Hold the phones 10 to 30 cm apart, speaker to microphone, in a quiet room. About 6 letters a second.</p>
+    <p class="note">Hold the devices 10 to 30 cm apart, speaker to microphone, in a quiet room. About 6 letters a second.
+    Self test: this device sings and hears itself (its own speaker to its own microphone) - if that works, it can hear the PLAY.</p>
   </section>
 
   <section class="panel">
@@ -81,7 +85,7 @@ label.tick { display: flex; gap: 8px; align-items: center; color: var(--dim); }
 </main>
 
 <script id="core">
-// NinuxTone v1 - the same on the phone (pyton/examples/carry/phone.py) and here.
+// Screacher v1 - the same on the phone (pyton/examples/carry/phone.py) and here.
 // A message: marker A B A B, then bytes (length, the text, a CRC-8 of both) as two tones each (the high 4 bits
 // first), then B A. Data tone k: 2000 + 200 k Hz; A 1600 Hz, B 5400 Hz; each tone 80 ms with 5 ms ramps.
 var NT = (function () {
@@ -131,11 +135,11 @@ var NT = (function () {
   // The listener: every 10 ms, the power of the 18 tones over the last 30 ms (Goertzel); the strongest one, when it
   // stands well above the rest, is "heard". Runs of the same tone become symbols by their length (80 ms each), so no
   // clock is needed; the markers frame the message.
-  function Listener(sr, onMessage, onLevels) {
+  function Listener(sr, onMessage, onLevels, onSym, onCall) {
     var hop = Math.round(sr * 0.010), win = Math.round(sr * 0.030);
     var buf = new Float32Array(win * 4), fill = 0, since = 0;
     var coef = FREQS.map(function (f) { return 2 * Math.cos(2 * Math.PI * f / sr); });
-    var cur = -2, run = 0, syms = [], floor = 1e-6;
+    var cur = -2, run = 0, syms = [], floor = 1e-6, callAt = -1;
     function goertzel(start) {
       var p = new Array(18);
       for (var t = 0; t < 18; t++) {
@@ -150,13 +154,14 @@ var NT = (function () {
     function emit(label, hops) {
       if (label < 0 || hops < 3) return;
       var n = Math.max(1, Math.round(hops / 8));
-      for (var i = 0; i < n; i++) syms.push(label);
+      for (var i = 0; i < n; i++) { syms.push(label); if (onSym) onSym(label); }
       decode();
     }
     function decode() {
       // find A B A B; read the length, then 2 (length + 2) data symbols
       for (var i = 0; i + 3 < syms.length; i++) {
         if (syms[i] === A && syms[i + 1] === B && syms[i + 2] === A && syms[i + 3] === B) {
+          if (onCall && callAt !== i) { callAt = i; onCall(); }
           var d = [], j = i + 4;
           while (j < syms.length && syms[j] < 16) { d.push(syms[j]); j++; }
           if (d.length >= 2) {
@@ -167,6 +172,7 @@ var NT = (function () {
               var ok = bytes.length === len + 2 && crc8(bytes.slice(0, len + 1)) === bytes[len + 1];
               var text = String.fromCharCode.apply(null, bytes.slice(1, 1 + len));
               syms = syms.slice(j);
+              callAt = -1;
               onMessage(text, ok);
               return;
             }
@@ -189,7 +195,7 @@ var NT = (function () {
           var rest = (sum - bv) / 17;
           floor = 0.995 * floor + 0.005 * Math.min(rest, bv);
           var label = (bv > 8 * rest && bv > 20 * floor) ? best : -1;
-          if (onLevels) onLevels(p, label);
+          if (onLevels) onLevels(p, label, floor);
           if (label === cur) run++;
           else { emit(cur, run); cur = label; run = 1; }
         }
@@ -215,7 +221,8 @@ if (typeof module !== "undefined") module.exports = NT;
     l.textContent = i < 16 ? i.toString(16).toUpperCase() : (i === 16 ? "A" : "B");
     scale.appendChild(l);
   });
-  var ctx = null, listener = null, singing = false, first = true;
+  var ctx = null, listener = null, singing = false, first = true, selfTest = false, symText = "";
+  var symsEl = document.getElementById("syms");
 
   function addLog(kind, who, text) {
     if (first) { logEl.textContent = ""; first = false; }
@@ -237,11 +244,22 @@ if (typeof module !== "undefined") module.exports = NT;
     var src = ctx.createBufferSource();
     src.buffer = ab;
     src.connect(ctx.destination);
-    singing = true;                                  // not listening to itself
+    singing = true;                                  // not listening to itself (unless it is the self test)
     src.onended = function () { singing = false; if (listener) listener.flush(); };
     src.start();
     addLog("out", "sung", text);
   }
+
+  var SELF = "Screacher self test", pendingSelf = false;
+  function runSelf() {
+    selfTest = true;
+    setTimeout(function () { selfTest = false; }, 12000);
+    sing(SELF);
+  }
+  document.getElementById("selftest").addEventListener("click", function () {
+    if (listener) runSelf();
+    else { pendingSelf = true; document.getElementById("listen").click(); }
+  });
 
   document.getElementById("sing").addEventListener("click", function () {
     var t = document.getElementById("text").value.trim();
@@ -260,21 +278,35 @@ if (typeof module !== "undefined") module.exports = NT;
         var srcNode = ctx.createMediaStreamSource(stream);
         var proc = ctx.createScriptProcessor(2048, 1, 1);
         listener = new NT.Listener(ctx.sampleRate, function (text, ok) {
+          stateEl.textContent = "Listening at " + ctx.sampleRate + " Hz - waiting for a call.";
           if (!ok) { addLog("bad", "heard (garbled)", text); return; }
+          if (selfTest && text === SELF) {
+            selfTest = false;
+            addLog("in", "self test passed - this device heard itself", text);
+            return;
+          }
           addLog("in", "heard", text);
-          if (document.getElementById("auto").checked) setTimeout(function () { sing("OK: " + text.slice(0, 40)); }, 700);
-        }, function (p, label) {
-          var max = Math.max.apply(null, p) || 1;
+          if (document.getElementById("auto").checked && text.indexOf("OK:") !== 0)
+            setTimeout(function () { sing("OK: " + text.slice(0, 40)); }, 700);
+        }, function (p, label, floor) {
           for (var i = 0; i < 18; i++) {
-            bars[i].style.height = Math.max(2, Math.sqrt(p[i] / max) * 100) + "%";
+            // against the room's noise, not against the loudest: noise stays low, only its own tones light
+            var h = Math.sqrt(p[i] / (40 * floor + 1e-12)) * 100;
+            bars[i].style.height = Math.max(2, Math.min(100, h)) + "%";
             bars[i].classList.toggle("on", i === label);
           }
+        }, function (label) {
+          symText = (symText + (label < 16 ? label.toString(16).toUpperCase() : label === 16 ? "<" : ">")).slice(-48);
+          symsEl.textContent = "tones: " + symText;
+        }, function () {
+          stateEl.textContent = "A call heard (< > < >) - reading the message ...";
         });
-        proc.onaudioprocess = function (e) { if (!singing) listener.feed(e.inputBuffer.getChannelData(0)); };
+        proc.onaudioprocess = function (e) { if (!singing || selfTest) listener.feed(e.inputBuffer.getChannelData(0)); };
         srcNode.connect(proc);
         proc.connect(ctx.destination);
-        stateEl.textContent = "Listening at " + ctx.sampleRate + " Hz.";
+        stateEl.textContent = "Listening at " + ctx.sampleRate + " Hz - waiting for a call.";
         btn.disabled = true;
+        if (pendingSelf) { pendingSelf = false; runSelf(); }
       })
       .catch(function (err) {
         stateEl.textContent = "The microphone was refused (" + err.name + "). Allow it in the browser, then tap Listen again.";
