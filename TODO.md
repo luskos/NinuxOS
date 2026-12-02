@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.3.02 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.3.03 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1256,6 +1256,12 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.3.03** **Written down at the owner's word (2 December 2026)**: T154 - why the limits of 2.9.59 are still there (its kernel
+core carries the cabinet's format and cannot move; v3 built around it in fixed regions of the disk) and the plan
+past them: the cabinet for the system, given room; the database's place grown into the store of everything of the
+user - the size of the disk, a list with no end, big things in runs, PNG / MP3 / AVI as they are, drawers in drawers
+with no limit; programs started from the store; locked by the key. No code changed; waiting for the owner's yes to
+step 1 (it moves the UEFI start: a stick made before must be made again).
 - [ ] **v3.3.02** **Written down at the owner's word (2 December 2026)**: T152 - infrastructure nodes (the village's digital telephone
 exchange - 5917, numbers 5917-361-362, registering with the nearest node through the router, presence and Ghost
 Mode, relaying 5917 -> 1000 Sofia -> 1000-1, 1000-2) and the pension mode that makes a device one; T153 - what makes
@@ -4062,7 +4068,7 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.02):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.03):
       107. *The new look (v3.3.00)*: start the desk. The window frames dark grey, their buttons white, green, red; the titles and the
 names under the icons in a smooth, proportional face; the text inside the programs smooth (the same places as before).
 Settings > Screen: try iOS day (the frames light), then Letters: Classic and Smooth. Photograph the desk with a program
@@ -5403,3 +5409,38 @@ much further out (e.g. 1 GB, after the source) - the kernel and the build name i
 cabinet goes on after the UEFI volume (a second region the tables may point into) - nothing moves, but disk_find_room
 must learn the hole; option 3 (with either): drawers inside drawers read by the kernel, and room freed by a moved
 object used again.
+- [ ] **T154: past the limits of 2.9.59 - the cabinet for the system, the store for everything else (the owner, 2
+December 2026: "why do we inherit 2.9.59 limitations still ... we're up for limitless drawers but secure for the OS,
+and a database or database-like structure for the HDD or SSD ... functional objects and other simple formats - png,
+avi, mp3 or any - stored in database manner, as this is actually very fast and does not require a specific system
+with overheads; we even have such a facet in the system").** It takes T129 (decided 14 October: the drawers for the
+system only, everything of the user in the database) and T153 into one plan.
+*Why the limits are still there*: the core of the kernel is v2.9.59's, disassembled - it cannot move, has a few
+bytes free, and the cabinet's format is written into its code (63 places a table, drawers one deep, an object one
+run of sectors). v3 chose not to rewrite the core (PARADIGM 7.3) and built around it: suits for new kernel code, and
+regions of their own for new things - the backup pool, the database's place, the guest, the texts. So the cabinet kept
+its old shape, and the disk was cut into fixed stretches (docs: the object `diskmap`): cabinet 489 - 32767 (16 MB),
+the UEFI volume from 32768, the guest 47104 - 65535, the pool 65536 - 98303 (16 MB), the database 98304 - 131071 (16
+MB), the texts 64 MB in, the source 1 GB in.
+*The plan - each part does what it is best at*:
+1. **The cabinet stays the system's, and is given room**: locked, signed (the Sentinel), only the build and the
+   Administrator write it; 63 places a drawer are enough for what ships with NinuxOS. Its end moves out: the UEFI volume
+   and the guest go behind the texts (the kernel names the UEFI start in one place, the build in one), so the cabinet
+   has 489 - 65535 (32 MB). Option 2: up to the database (48 MB) with the pool moved too.
+2. **The store - the database's place made the home of everything of the user**: it already is a database on the
+   disk (pyton/basedisk.py: a list kept twice, pieces that grow by steps and move, a write all or nothing, a sum for
+   each, checked at every start). What it needs to hold everything: (a) **its size the rest of the disk** - on a stick
+   what is left behind the source, on the machine's disk (T140) all of it, instead of 16 MB; (b) **a list with no
+   end** - now a text in 16 sectors (a few hundred names): the two fixed copies only point to the list, which is a
+   piece itself and grows like any table; (c) **big things in runs** - a film of 2 GB in many pieces, so nothing needs
+   one stretch of the disk; (d) **every entry an object or a plain file as it is** - a PNG, an MP3, an AVI kept as their
+   bytes with a small head (name, type, size, sum); no conversion, no file system: names and types, no paths;
+   (e) **drawers with no limit** - a drawer in the store is an entry that lists others, so drawers in drawers, as deep
+   and as wide as wanted.
+3. **Programs from the store**: a program that does not ship with NinuxOS lives there; the desk shows the store beside
+   the cabinet; starting one copies it into memory and hands it to the multiplexer (a function in a suit); it runs as a
+   user's program (no system rights), its sum checked first; the Sentinel keeps judging the cabinet alone.
+4. **Locked by the key (T140)**: the store on the machine's disk encrypted with the data key; the cabinet on the stick.
+*Not changed*: no file system (PARADIGM 1.2), objects whole (1.3), the database's own place (its owner's exception) -
+it only grows to be the place.
+*Order*: 1 first (it unblocks the system now: 28 sectors are left), then 2 (a, b, d), then 3, then 2 (c, e), then 4.
