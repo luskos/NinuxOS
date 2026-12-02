@@ -5282,3 +5282,8 @@ docs (ASMO_SPEC, GUIDELINES, MAINFRAME, SECURITY_REVIEW, V2_ASSESSMENT), lab/pho
 lab/py3d, Editor, the old tests' harness (test/harness.c), tools/asmo_gen.py, tools/make_font.py,
 tools/relay/ninux_relay.py (Ask needs it). vDNA is safe in its own repository; the ancestors of
 py2asm (up to v3.21) are in the repository PypyOS.
+- [ ] **T146: Screacher, the mobile's talk by sound, made to work between real devices (2 December 2026; the owner:
+"leave it for mobile todo, fix calling first").** v2 (M0.9.53) is right in simulation; between the PLAY and the
+A35/laptop it is not yet heard well. Next: the self tests' results, then a tone ladder (each of the 19 tones sung
+slowly, the page drawing how loud each arrived) to fit the tones to what the two devices pass; the PLAY's microphone
+may carry Qualcomm's voice processing (noise suppression) that eats steady tones.

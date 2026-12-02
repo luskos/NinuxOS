@@ -57,8 +57,8 @@ def main():
     print('mobile: the constructor starts on the phone; waiting for it on the cable (up to 60 s) ...')
     time.sleep(4)
     data = open(construct, 'rb').read()
-    if len(data) > 524000:
-        sys.exit('mobile: %s is %d bytes - the constructor takes at most 524000' % (construct, len(data)))
+    if len(data) > 1048000:
+        sys.exit('mobile: %s is %d bytes - the constructor takes at most 1048000 (M0.9.54; before it 524000)' % (construct, len(data)))
     ps.send(data, 100)          # 100 x 0.5 s looking for the pipe each round
     if os.path.basename(construct) == 'phone.elf' and os.path.exists(pack):
         res = open(pack, 'rb').read()

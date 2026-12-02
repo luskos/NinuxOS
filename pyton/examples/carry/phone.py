@@ -414,6 +414,12 @@ DCHILD = 0
 TELB = 0
 TCHILD = 0
 MDMFD = -1
+TMB = bytes(8)
+TNB = bytes(8)
+TUB = bytes(520)
+P_CALL = 56
+CALLPV = 0
+CALLT5 = 0
 TIOB = bytes(64)
 TTS = bytes(8)
 TRB = 0
@@ -1286,6 +1292,8 @@ def drawpage():
             alset()
         if PAGE == P_RING:
             ringpage()
+        if PAGE == P_CALL:
+            callpage()
         if PAGE == P_MSGV:
             msgview()
         if PAGE == P_METRO:
@@ -1657,6 +1665,8 @@ def codetap(x, y):
         return smstap(x, y)
     if PAGE == P_TONES:
         return tonestap(x, y)
+    if PAGE == P_CALL:
+        return calltap(x, y)
     if PAGE == P_ALSET:
         m = peek(ALD + 4 + ALIDX * 4)
         if y < 80:
@@ -1930,7 +1940,7 @@ def diag():
     tput("< Settings")
     tdraw(0, 20, 50, 0, 0x0A84FF, 256, 0)
     tclear()
-    tput("The phone's senses - M0.9.53")
+    tput("The phone's senses - M0.9.54")
     y = dline(100, 1, 0xFFFFFF)
     tclear()
     tput("Touch raw ")
@@ -2010,14 +2020,17 @@ def diag():
     if peek(TELB) == 2:
         teltext(1)
         y = dline(y - 4, 2, 0xE5E5EA)
-    if peek8(TELB + 512) != 0 and peek(TELB) != 3:
+    if peek8(TELB + 512) != 0:
         k = nlen(TELB + 512)
         k = k - 300
-        if k < 0:
-            k = 0
-        n = wrap(TELB + 512 + k, 2, 440, 20, y, 22, 0, 5, 0x64D2FF, 0)
-        if n > 5:
-            n = 5
+        if k < 0 or peek(TELB) == 3:
+            k = 0                                            # none answered: from the start (the RPC list, each try)
+        mx = 5
+        if peek(TELB) == 3:
+            mx = 10
+        n = wrap(TELB + 512 + k, 2, 440, 20, y, 22, 0, mx, 0x64D2FF, 0)
+        if n > mx:
+            n = mx
         y = y + n * 22 + 2
     tclear()
     tput("Radios: ")
@@ -2430,7 +2443,7 @@ def act(a, arg, x, sx, sw):
         return 1
     if a == 16:
         if nlen(DIAL) > 0:
-            toast("Calling needs the modem object - not in yet")
+            return calldial(DIAL)
         return 1
     if a == 17:
         return playpause()
@@ -4757,7 +4770,7 @@ def shsync():
     poke(SH + 12, VOL)
     poke(SH + 20, MVIB)
     r = 0
-    if PAGE == P_RING:
+    if PAGE == P_RING or (PAGE == P_CALL and TELB != 0 and peek(TELB + 200) == 4):
         r = 1
     poke(SH + 28, r)
     poke(SH + 32, SEQ)
@@ -4929,7 +4942,7 @@ def loadpack():
     return receive()
 
 
-# ---- M0.9.53: themes, the gallery, files, Snake, Blocks ----------------------------------------------------------------
+# ---- M0.9.54: themes, the gallery, files, Snake, Blocks ----------------------------------------------------------------
 
 def th(k):
     # the chosen theme's colour k (0 background, 1 card, 2..5 accents, 6 text, 7 dim, 8..11 the combination)
@@ -5172,7 +5185,7 @@ def themetap(x, y):
     return 0
 
 
-# ---- Files: the owner's things only - his notes, messages, events, alarms, and the card (M0.9.53) --------------------
+# ---- Files: the owner's things only - his notes, messages, events, alarms, and the card (M0.9.54) --------------------
 # The system's own files are not shown. The card is read as it is: exFAT, read only (TODO T145, the first part) -
 # its boot sector, its FAT, its directories (file entries, stream entries, names in UTF-16), a file's first bytes.
 
@@ -6246,7 +6259,7 @@ def gamekey(code):
     return bdrop()
 
 
-# ---- the slide: the game menu (M0.9.53) ----------------------------------------------------------------------------
+# ---- the slide: the game menu (M0.9.54) ----------------------------------------------------------------------------
 # The PLAY's gamepad slides out: the phone is held sideways, and NinuxOS turns into a menu of its own for the D-pad -
 # categories across, their items down (as the PSP's), in the theme's colours. The slide closed: back to the phone.
 
@@ -6567,7 +6580,7 @@ def xmbfinger(dx, dy):
     return 0
 
 
-# ---- the sound's volume through ALSA's controls (M0.9.53) ----------------------------------------------------------
+# ---- the sound's volume through ALSA's controls (M0.9.54) ----------------------------------------------------------
 
 def mput(t):
     k = nlen(MIXP)
@@ -6750,7 +6763,7 @@ def mixer(sess, dev):
     sys(6, fd, 0, 0)
     return 1
 
-# ---- the SD card: found, named, read - nothing written (M0.9.53) ----------------------------------------------------
+# ---- the SD card: found, named, read - nothing written (M0.9.54) ----------------------------------------------------
 
 def cpath(suffix):
     # CPATH: /sys/block/<the card> + suffix
@@ -6976,7 +6989,7 @@ def cardtext3(k):
 
 
 
-# ---- the calendar's events (M0.9.53) ---------------------------------------------------------------------------------
+# ---- the calendar's events (M0.9.54) ---------------------------------------------------------------------------------
 # up to 16: each 64 bytes - its day (days since 1 January 1970), its minute of the day, its sound, rung, its name
 
 def evat(i):
@@ -7303,7 +7316,7 @@ def evring(m):
     return 0
 
 
-# ---- the life of the interface (M0.9.53): pages that slide in and settle, the press, the ripple ---------------------
+# ---- the life of the interface (M0.9.54): pages that slide in and settle, the press, the ripple ---------------------
 
 def cpw(d, src, n):
     e = d + n * 4
@@ -7504,7 +7517,7 @@ def hmaxof():
 
 
 
-# ---- telephony (M0.9.53): the modem reached through its AT channel, in a process of its own ------------------------
+# ---- telephony (M0.9.54): the modem reached through its AT channel, in a process of its own ------------------------
 # The MSM7x30's modem (Qualcomm's AMSS on its own processor) talks over shared-memory channels; Sony's Android speaks
 # Qualcomm's RPC to it, but many of these modems also answer the old AT commands on one of the smd channels. A process
 # of its own (an open of a channel can wait seconds) finds the one that answers "AT" with OK, asks the SIM, the
@@ -7636,11 +7649,21 @@ def ttry(nm):
         tlog(")")
         return 0
     MDMFD = fd
-    sys(4, fd, "AT\r", 3)
-    if tread(800, 0) == 1:
-        pcopy(TELB + 16, nm)
-        tlog(" answers")
-        return 1
+    poke(TMB, 6)
+    tlog(" dtr ")
+    tlog(numtext(sys(54, fd, 21526, TMB), 0))             # TIOCMBIS DTR | RTS: a modem's AT port is deaf without DTR
+    tsleep(300)
+    k = 0
+    while k < 3:
+        sys(4, fd, "\rAT\r", 4)
+        if tread(1200, 0) == 1:
+            pcopy(TELB + 16, nm)
+            tlog(" answers")
+            return 1
+        k = k + 1
+    if peek8(TRB) != 0:
+        tlog(" said: ")
+        tlog(TRB)
     tlog(" silent")
     sys(6, fd, 0, 0)
     MDMFD = -1
@@ -7763,7 +7786,8 @@ def telchild():
     global TRB
     TRB = sys6(192, 0, 4096, 3, 34, -1, 0)
     poke(TELB, 1)
-    tlog("looking:")
+    trpcinv()
+    tlog(" | looking:")
     found = ttry("smd0")
     if found == 0:
         fd = sys(5, "/sys/class/tty", 16384, 0)
@@ -7796,17 +7820,310 @@ def telchild():
     if tsay("AT+CFUN?", 3000) == 1 and has(TRB, "cfun: 0") == 1:
         tsay("AT+CFUN=1", 15000)                             # the radio was off: on
     tsay("AT+CMGF=1", 2000)
+    tsay("AT+CLIP=1", 2000)                                  # an incoming call's number with its RING
+    tsay("AT+CRC=1", 2000)
     t = 0
     while 1:
-        if peek(TELB + 4) == 1:
+        rq = peek(TELB + 4)
+        if rq != 0:
             poke(TELB + 4, 0)
-            tsend()
-        if t % 750 == 0:                                     # every 15 s: the SIM, the signal, the operator, the inbox
+            if rq == 1:
+                tsend()
+            if rq == 2:
+                tdial()
+            if rq == 3:
+                tanswer()
+            if rq == 4:
+                thang()
+        turc()
+        cs = peek(TELB + 200)
+        if cs >= 1 and cs <= 4:
+            if t % 50 == 0:
+                tclcc()                                      # in a call: its state every second
+        elif t % 750 == 0:                                   # every 15 s: the SIM, the signal, the operator, the inbox
             tstatus()
             tinbox()
         tsleep(20)
         t = t + 1
     return 0
+
+
+# ---- calls (M0.9.54): dial, answer, hang up; the call's state from the modem (+CLCC, RING, NO CARRIER) --------------
+# TELB: 200 the call (0 none, 1 dialing, 2 ringing there, 3 talking, 4 ringing here, 5 ended), 204 when it rang,
+# 208 the number (dialed, or the caller's), 236 when talking began, 240 why it ended, 4500 the voice's route (text)
+
+def tq(cmd, ms):
+    # an AT command not written into the conversation (the call's state, every second)
+    sys(4, MDMFD, cmd, nlen(cmd))
+    sys(4, MDMFD, "\r", 1)
+    r = tread(ms, 0)
+    tscan(TRB)
+    return r
+
+
+def tend(why):
+    poke(TELB + 200, 5)
+    pcopy(TELB + 240, why)
+    tlog(" | call ")
+    tlog(why)
+    return 0
+
+
+def tdial():
+    if peek8(TELB + 208) == 0:
+        return 0
+    poke(TELB + 200, 1)
+    poke(TELB + 236, 0)
+    poke(TELB + 204, msnow())
+    poke8(TELB + 240, 0)
+    pcopy(TELB + 300, "ATD")
+    pcat(TELB + 300, TELB + 208)
+    pcat(TELB + 300, ";")
+    pcopy(TELB + 6000, TELB + 300)
+    r = tsay(TELB + 6000, 4000)
+    tscan(TRB)
+    if r == 0 and peek(TELB + 200) == 1:
+        tend("refused by the network")
+    return r
+
+
+def tanswer():
+    r = tsay("ATA", 6000)
+    if r == 1 or peek(TELB + 200) == 4:
+        tlive()
+    return r
+
+
+def thang():
+    if tsay("ATH", 3000) != 1:
+        tsay("AT+CHUP", 3000)
+    if peek(TELB + 200) != 5:
+        tend("ended")
+    return 1
+
+
+def tlive():
+    # the call talks: the time from now, the voice joined to the earpiece and the microphone
+    if peek(TELB + 200) != 3:
+        poke(TELB + 200, 3)
+        poke(TELB + 236, msnow())
+        tvoice()
+    return 0
+
+
+def tscan(b):
+    # unsolicited lines among what the modem said: RING, +CRING, +CLIP, NO CARRIER, BUSY, NO ANSWER
+    cs = peek(TELB + 200)
+    if has(b, "ring") == 1 and (cs == 0 or cs == 5):
+        poke(TELB + 200, 4)
+        poke8(TELB + 208, 0)
+        poke8(TELB + 240, 0)
+        poke(TELB + 236, 0)
+        tlog(" | RING")
+        cs = 4
+    if cs == 4:
+        if has(b, "ring") == 1:
+            poke(TELB + 204, msnow())
+        k = findw(b, "+clip:")
+        if k >= 0:
+            tquoted(b + k, TELB + 208)
+    if cs >= 1 and cs <= 4:
+        if has(b, "no carrier") == 1:
+            tend("ended")
+        elif has(b, "busy") == 1:
+            tend("busy")
+        elif has(b, "no answer") == 1:
+            tend("no answer")
+    return 0
+
+
+def tquoted(p, d):
+    # the first "..." after p into d
+    i = 0
+    while peek8(p + i) != 34 and peek8(p + i) != 0 and peek8(p + i) != 10:
+        i = i + 1
+    poke8(d, 0)
+    if peek8(p + i) != 34:
+        return 0
+    i = i + 1
+    j = 0
+    while peek8(p + i + j) != 34 and peek8(p + i + j) != 0 and j < 24:
+        poke8(d + j, peek8(p + i + j))
+        j = j + 1
+    poke8(d + j, 0)
+    return 1
+
+
+def turc():
+    # what the modem says by itself between commands
+    r = sys(3, MDMFD, TUB, 500)
+    if r > 0:
+        poke8(TUB + r, 0)
+        tscan(TUB)
+    return r
+
+
+def tclcc():
+    cs = peek(TELB + 200)
+    r = tq("AT+CLCC", 2000)
+    if r != 1:
+        if cs == 4 and msnow() - peek(TELB + 204) > 9000:
+            tend("missed")                                   # no RING for 9 s: the caller gave up
+        return 0
+    k = findw(TRB, "+clcc:")
+    if k < 0:
+        if cs == 4 and msnow() - peek(TELB + 204) > 9000:
+            tend("missed")
+        if (cs == 1 or cs == 2) and msnow() - peek(TELB + 204) > 3000:
+            tend("ended")                                    # no call any more
+        if cs == 3:
+            tend("ended")
+        return 0
+    p = TRB + k + 6                                          # +CLCC: id,dir,stat,mode,mpty[,"number",type]
+    f = 0
+    st = -1
+    while peek8(p) != 0 and peek8(p) != 13 and f < 3:
+        if peek8(p) == 44:
+            f = f + 1
+            if f == 2:
+                st = numat(p + 1)
+        p = p + 1
+    if st == 0 or st == 1:
+        tlive()
+    elif st == 2:
+        poke(TELB + 200, 1)
+    elif st == 3:
+        poke(TELB + 200, 2)
+    elif st == 4 or st == 5:
+        if cs != 4:
+            poke(TELB + 200, 4)
+            poke(TELB + 204, msnow())
+        if peek8(TELB + 208) == 0:
+            tquoted(TRB + k, TELB + 208)
+    return 1
+
+
+def tdevid(a, b):
+    # the sound device whose name holds a and b: its id (its name into TELB + 4400), or -1
+    st = 72
+    c = peek8(DEVL + 72 + 8)
+    if peek(NUMB + 4) > 1 and (c < 97 or c > 122):
+        st = 52
+    i = 0
+    while i < peek(NUMB + 4):
+        nm = DEVL + i * st + 8
+        if has(nm, a) == 1 and has(nm, b) == 1 and has(nm, "fm") == 0:
+            pcopy(TELB + 4400, nm)
+            return peek(DEVL + i * st)
+        i = i + 1
+    return -1
+
+
+def vput(t):
+    k = nlen(TELB + 4500)
+    i = 0
+    while peek8(t + i) != 0 and k < 1400:
+        poke8(TELB + 4500 + k, peek8(t + i))
+        k = k + 1
+        i = i + 1
+    poke8(TELB + 4500 + k, 0)
+    return 0
+
+
+def tvoice():
+    # the 7x30's voice path, as Android's audio does it: the earpiece (handset_rx) and the microphone (handset_tx)
+    # switched on, then ALSA's "Voice" (rx, tx, 1) joins them to the call; every control with "voice" in its name
+    # is written down (the senses page shows them)
+    global CTLFD, DEVL, MXIDS
+    poke8(TELB + 4500, 0)
+    if CTLFD < 0:
+        CTLFD = mkmisc("/dev/msm_audio_dev_ctrl", "/sys/class/misc/msm_audio_dev_ctrl/dev")
+    if CTLFD < 0:
+        vput("voice: no msm_audio_dev_ctrl")
+        return 0
+    sys(54, CTLFD, -2147196652, NUMB)
+    n = peek(NUMB)
+    if n > 60:
+        n = 60
+    poke(NUMB + 4, n)
+    if DEVL == 0:
+        DEVL = sys6(192, 0, 8192, 3, 34, -1, 0)
+    poke(DLST, n)
+    poke(DLST + 4, DEVL)
+    sys(54, CTLFD, -1073192683, DLST)
+    rx = tdevid("handset", "rx")
+    vput("voice: ")
+    vput(TELB + 4400)
+    tx = tdevid("handset", "tx")
+    vput(" + ")
+    vput(TELB + 4400)
+    if rx < 0 or tx < 0:
+        vput(" - not found")
+        return 0
+    poke(TNB, rx)
+    vput(" on ")
+    vput(numtext(sys(54, CTLFD, 1074028822, TNB), 0))
+    poke(TNB, tx)
+    vput(", ")
+    vput(numtext(sys(54, CTLFD, 1074028822, TNB), 0))
+    fd = sys(5, "/dev/snd/controlC0", 2, 0)
+    if fd < 0:
+        vput(" | no controlC0")
+        return 0
+    k = 0
+    while k < 72:
+        poke8(MXL + k, 0)
+        k = k + 1
+    sys(54, fd, -1069001456, MXL)
+    m = peek(MXL + 12)
+    if m > 200:
+        m = 200
+    if MXIDS == 0:
+        MXIDS = sys6(192, 0, 12800, 3, 34, -1, 0)
+    poke(MXL, 0)
+    poke(MXL + 4, m)
+    poke(MXL + 16, MXIDS)
+    sys(54, fd, -1069001456, MXL)
+    used = peek(MXL + 8)
+    if used > m:
+        used = m
+    vput(" | controls:")
+    k = 0
+    while k < used:
+        nm = MXIDS + k * 64 + 16
+        if has(nm, "voice") == 1:
+            vput(" ")
+            vput(nm)
+            if nlen(nm) == 5:
+                vput("=")
+                vput(numtext(mroute(fd, MXIDS + k * 64, rx, tx), 0))
+        k = k + 1
+    sys(6, fd, 0, 0)
+    tlog(" | ")
+    tlog(TELB + 4500)
+    return 1
+
+
+def trpcinv():
+    # Qualcomm's RPC programs the modem offers (/sys/class/oncrpc: program:version) - the other way to the modem
+    lst = sys6(192, 0, 8192, 3, 34, -1, 0)
+    n = dirnames("/sys/class/oncrpc", lst, 200)
+    tlog("rpc: ")
+    tlog(numtext(n, 0))
+    tlog(" programs")
+    k = 0
+    c = 0
+    while k < n:
+        nthcopy(TELB + 300, lst, k)
+        if peek8(TELB + 300) == 51 and peek8(TELB + 301) == 48 and peek8(TELB + 302) == 48 and peek8(TELB + 303) == 48 and peek8(TELB + 304) == 48:
+            if c < 24:                                       # 3000xxxx: the modem's own services (cm, wms, pbm ...)
+                tlog(" ")
+                tlog(TELB + 302)
+            c = c + 1
+        k = k + 1
+    if n > 0:
+        poke(TELB + 196, n)
+    return n
 
 
 def telstart():
@@ -7849,6 +8166,120 @@ def teltext(k):
     tput("/31 | ")
     tput(nth("not registered|home|looking|refused|unknown|roaming|", peek(TELB + 180) % 6))
     return 0
+
+
+# ---- the call's screen (M0.9.54) ---------------------------------------------------------------------------------
+
+def calldial(num):
+    st = peek(TELB)
+    if st == 0 or st == 1:
+        return toast("Still looking for the modem - a moment")
+    if st != 2:
+        return toast("No modem channel answers - see Settings, the phone's senses")
+    if peek(TELB + 200) >= 1 and peek(TELB + 200) <= 4:
+        return goto(P_CALL)
+    pcopy(TELB + 208, num)
+    poke8(TELB + 240, 0)
+    poke(TELB + 236, 0)
+    poke(TELB + 204, msnow())
+    poke(TELB + 200, 1)
+    poke(TELB + 4, 2)
+    return goto(P_CALL)
+
+
+def callpage():
+    cs = peek(TELB + 200)
+    box(0, 0, W, H, rgb(18, 20, 28))
+    tclear()
+    if peek8(TELB + 208) != 0:
+        tput(TELB + 208)
+    else:
+        tput("Unknown number")
+    tdraw(1, W // 2, 200, 1, 0xFFFFFF, 256, 0)
+    tclear()
+    if cs == 1:
+        tput("Calling ...")
+    elif cs == 2:
+        tput("Ringing ...")
+    elif cs == 3:
+        sec = (msnow() - peek(TELB + 236)) // 1000
+        tnum(sec // 60, 1)
+        tput(":")
+        tnum(sec % 60, 1)
+    elif cs == 4:
+        tput("Incoming call")
+    elif cs == 5:
+        tput("Call ended")
+        if peek8(TELB + 240) != 0 and has(TELB + 240, "ended") == 0:
+            tput(": ")
+            tput(TELB + 240)
+    else:
+        tput("No call")
+    tdraw(0, W // 2, 270, 1, 0xAEAEB2, 256, 0)
+    if cs == 4:
+        button(40, 640, 180, 80, "Decline", rgb(255, 59, 48), 0xFFFFFF)
+        button(260, 640, 180, 80, "Answer", rgb(48, 209, 88), 0xFFFFFF)
+    elif cs >= 1 and cs <= 3:
+        button(140, 640, 200, 80, "End", rgb(255, 59, 48), 0xFFFFFF)
+    tclear()
+    if cs == 3 and peek8(TELB + 4500) != 0:
+        tput("Back keeps the call - Phone brings it here again")
+    tdraw(2, W // 2, 760, 1, 0x8E8E93, 256, 0)
+    return 0
+
+
+def calltap(x, y):
+    cs = peek(TELB + 200)
+    if cs == 4 and y >= 640 and y < 720:
+        stopsound()
+        vibrate(0)
+        if x < 240:
+            poke(TELB + 4, 4)
+        else:
+            poke(TELB + 4, 3)
+        return 1
+    if cs >= 1 and cs <= 3 and y >= 640 and y < 720 and x >= 140 and x < 340:
+        poke(TELB + 4, 4)
+        return 1
+    if cs == 0 or cs == 5:
+        return goto(BACKTO)
+    return 0
+
+
+def teltick():
+    # every frame: a call ringing here brings its screen (and the ring); one ended leaves it after 3 s
+    global CALLPV, CALLT5
+    if TELB == 0:
+        return 0
+    cs = peek(TELB + 200)
+    hit = 0
+    if cs != CALLPV:
+        if cs == 4:
+            if SLEEP == 1:
+                wake()
+            goto(P_CALL)
+            tune(3)
+        if CALLPV == 4:
+            stopsound()
+            vibrate(0)
+        if cs == 5:
+            CALLT5 = msnow()
+        CALLPV = cs
+        hit = 1
+    if cs == 4:
+        if TUNE < 0:
+            tune(3)                                          # the ring again and again
+        if TICK % 40 == 0:
+            vibrate(600)
+    if cs == 5 and msnow() - CALLT5 > 3000:
+        poke(TELB + 200, 0)
+        CALLPV = 0
+        if PAGE == P_CALL:
+            goto(BACKTO)
+        hit = 1
+    if PAGE == P_CALL and TICK % 15 == 0:
+        hit = 1
+    return hit
 
 
 def telready():
@@ -8102,7 +8533,7 @@ def smssend():
     return 0
 
 
-# ---- fast copies (M0.9.53): the kernel's own memcpy instead of a word at a time --------------------------------------
+# ---- fast copies (M0.9.54): the kernel's own memcpy instead of a word at a time --------------------------------------
 # A block written to the screen's device (pwrite on /dev/fb0) or to the memory file the page buffers live in (one
 # file in the RAM disk, mapped shared - the "arena") is copied by the kernel, many words a cycle. The PC system's
 # way (its blits are done by the hardware's own copy); here it makes a page's picture one call instead of 410 000
@@ -8174,7 +8605,7 @@ def abuf(k):
     return sys6(192, 0, W * H * 4, 3, 34, -1, 0)
 
 
-# ---- the effects over a saved page (M0.9.53): a ripple or a press is not a whole page drawn again ------------------
+# ---- the effects over a saved page (M0.9.54): a ripple or a press is not a whole page drawn again ------------------
 # After a page is drawn its picture is kept (CLEAN, in the arena - one kernel copy); a ripple's frame or a press puts
 # back only the rectangles the last effect covered, from CLEAN, and draws the new one over.
 
@@ -8252,7 +8683,7 @@ def fxframe():
     return 1
 
 
-# ---- the pictures decoded at the start by a process of their own (M0.9.53) ---------------------------------------
+# ---- the pictures decoded at the start by a process of their own (M0.9.54) ---------------------------------------
 # All of them (about 50 MB) in one shared memory: the program never stops to decode a page the first time it is
 # shown; a picture not yet ready is decoded where it is needed (the same bytes - the two cannot disagree).
 
@@ -8292,7 +8723,7 @@ def imgprep():
     return 1
 
 
-# ---- the radios: Wi-Fi and Bluetooth (M0.9.53), a process of their own --------------------------------------------
+# ---- the radios: Wi-Fi and Bluetooth (M0.9.54), a process of their own --------------------------------------------
 # The PLAY's Wi-Fi + Bluetooth chip sits on its SDIO bus (Wi-Fi) and a high-speed UART (Bluetooth). Its drivers and
 # firmware are Android's, on the /system partition (NAND, yaffs2): mounted read only. Wi-Fi switched on in Settings:
 # the Wi-Fi modules loaded (only those - by their names), the firmware the driver asks for given (the kernel asks
@@ -9330,7 +9761,7 @@ def radlist(tag):
 
 
 
-# ---- Screacher: devices talking by sound, speaker to microphone (M0.9.50; v2 M0.9.53) -------------------------------
+# ---- Screacher: devices talking by sound, speaker to microphone (M0.9.50; v2 M0.9.54) -------------------------------
 # Screacher v2, the same as tools/mobile/screacher.html. 17 data tones 1000 + 125 k Hz (k 0..16), the markers L 700 and
 # H 3300 Hz - all under 3400 Hz, what a phone's microphone passes, and under half of 8000 Hz, the recorder's own rate.
 # 80 ms a tone. A frame: HELLO (L H L H L), the data, BYE (H L H L H). The data: bytes [kind << 4 | seq, length,
@@ -10560,6 +10991,8 @@ def main():
         if PAGE == P_TONES and (TUNE == 50 or EARPID > 0) and TICK % 3 == 0:
             hit = 1                                          # the lit tone follows the song, and the ear
         if eartick() == 1:
+            hit = 1
+        if teltick() == 1:
             hit = 1
         if PAGE == 0 and TICK % 3 == 0 and tilttick() == 1:
             hit = 1

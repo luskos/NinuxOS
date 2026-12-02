@@ -552,7 +552,7 @@ def app_page(pg, pack, name, index, parent, prepare=None, live=None, body_html=N
     emoji = pg.evaluate("(n) => { const a = nx.qa('.apps-grid .app').find(x => x.querySelector('.app-name').textContent"
                         " === n); return a ? a.querySelector('.app-icon').firstChild.textContent.trim() : ''; }",
                         'NET' if name == 'Safari' else name)
-    desc = {'Phone': 'Calls wait for the modem object.', 'Mail': 'Mail waits for the network object.'}.get(name, '')
+    desc = {'Phone': 'Calls through the modem.', 'Mail': 'Mail waits for the network object.'}.get(name, '')
     pg.evaluate("([n, e, c, d]) => { isAppOpen = false; openApp(n, e, c, d); }", [name, emoji, 'app-' + name.lower(), desc])
     pg.evaluate("nx.q('.app-view-header').lastElementChild.innerHTML = ''")
     if body_html:
@@ -813,7 +813,7 @@ PHONE_HTML = ('<div id="dial" style="text-align:center;font-size:34px;font-weigh
               'align-items:center;justify-content:center;font-size:30px;">📞</div><div id="del" style="width:76px;'
               'height:76px;display:flex;align-items:center;justify-content:center;font-size:17px;color:#8e8e93;">'
               'delete</div></div><div style="text-align:center;font-size:12px;color:rgba(255,255,255,.4);'
-              'margin-top:14px;">Calls, recents and contacts come with the modem object.</div>')
+              'margin-top:14px;">Calls go through the modem - Settings, senses, shows it.</div>')
 
 
 def phone_live(pg, pack, full):

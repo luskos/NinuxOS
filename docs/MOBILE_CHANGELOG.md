@@ -7,6 +7,26 @@ Settings - so the owner always knows which build is on the phone. How to get it 
 
 Newest first.
 
+- **M0.9.54** (2 December 2026)
+  - The owner: "fix my calling and receiving calls first - a phone that can't call or receive calls is nothing";
+    the dial button said "Calling needs the modem object". Screacher goes to the mobile TODO (T146).
+  - **Calls**, through the modem's AT channel (the telephony process):
+    - Dial: the Phone app's green button sends ATD<number>; the call's screen shows Calling, Ringing, then the
+      time talking; End hangs up (ATH, or AT+CHUP).
+    - Receive: RING / +CRING with the caller's number (+CLIP) bring the call's screen from any page (the screen
+      woken), the phone rings and vibrates; Answer (ATA) or Decline. A caller who gives up: "missed" after 9 s.
+    - The call's state is asked every second (+CLCC: dialing, ringing there, talking, ringing here); NO CARRIER,
+      BUSY, NO ANSWER end it, with the reason on the screen.
+    - The voice: when the call talks, the earpiece (handset_rx) and the microphone (handset_tx) are switched on and
+      ALSA's "Voice" (rx, tx, 1) joins them to the call; every control with "voice" in its name is logged.
+  - **The modem's channel, looked for harder**: DTR and RTS raised on each smd channel before asking (a modem's AT
+    port is deaf without DTR), AT asked three times, whatever a channel said is logged; and the RPC programs the
+    modem offers (/sys/class/oncrpc, the 3000xxxx ones: call manager, messages ...) are listed - if no channel
+    answers AT, these are the other way to the modem. The senses page now shows that log even when none answers.
+  - The constructor takes up to 1 MB (it was 512 KB; NinuxOS Mobile is 535 KB now): build/carry/loader.img and
+    tools/mobile.py changed with it.
+  - Seen in the emulator with a modem simulated: a call dialed, ringing, talking (the time), ended; a call coming
+    in (its number), answered, talking, ended. On the PLAY it works only if one of its smd channels answers AT.
 - **M0.9.53** (2 December 2026)
   - The owner: "they don't listen to each other well, there is no distinct start listen, end listen tone, like
     hello-bye ... do it proper, design it well"; the PLAY's microphone: "handset_tx on 0, its own 2048 x 8, 8000 Hz".
