@@ -1909,7 +1909,7 @@ def diag():
     tput("< Settings")
     tdraw(0, 20, 50, 0, 0x0A84FF, 256, 0)
     tclear()
-    tput("The phone's senses - M0.9.51")
+    tput("The phone's senses - M0.9.52")
     y = dline(100, 1, 0xFFFFFF)
     tclear()
     tput("Touch raw ")
@@ -4908,7 +4908,7 @@ def loadpack():
     return receive()
 
 
-# ---- M0.9.51: themes, the gallery, files, Snake, Blocks ----------------------------------------------------------------
+# ---- M0.9.52: themes, the gallery, files, Snake, Blocks ----------------------------------------------------------------
 
 def th(k):
     # the chosen theme's colour k (0 background, 1 card, 2..5 accents, 6 text, 7 dim, 8..11 the combination)
@@ -5151,7 +5151,7 @@ def themetap(x, y):
     return 0
 
 
-# ---- Files: the owner's things only - his notes, messages, events, alarms, and the card (M0.9.51) --------------------
+# ---- Files: the owner's things only - his notes, messages, events, alarms, and the card (M0.9.52) --------------------
 # The system's own files are not shown. The card is read as it is: exFAT, read only (TODO T145, the first part) -
 # its boot sector, its FAT, its directories (file entries, stream entries, names in UTF-16), a file's first bytes.
 
@@ -6225,7 +6225,7 @@ def gamekey(code):
     return bdrop()
 
 
-# ---- the slide: the game menu (M0.9.51) ----------------------------------------------------------------------------
+# ---- the slide: the game menu (M0.9.52) ----------------------------------------------------------------------------
 # The PLAY's gamepad slides out: the phone is held sideways, and NinuxOS turns into a menu of its own for the D-pad -
 # categories across, their items down (as the PSP's), in the theme's colours. The slide closed: back to the phone.
 
@@ -6546,7 +6546,7 @@ def xmbfinger(dx, dy):
     return 0
 
 
-# ---- the sound's volume through ALSA's controls (M0.9.51) ----------------------------------------------------------
+# ---- the sound's volume through ALSA's controls (M0.9.52) ----------------------------------------------------------
 
 def mput(t):
     k = nlen(MIXP)
@@ -6729,7 +6729,7 @@ def mixer(sess, dev):
     sys(6, fd, 0, 0)
     return 1
 
-# ---- the SD card: found, named, read - nothing written (M0.9.51) ----------------------------------------------------
+# ---- the SD card: found, named, read - nothing written (M0.9.52) ----------------------------------------------------
 
 def cpath(suffix):
     # CPATH: /sys/block/<the card> + suffix
@@ -6955,7 +6955,7 @@ def cardtext3(k):
 
 
 
-# ---- the calendar's events (M0.9.51) ---------------------------------------------------------------------------------
+# ---- the calendar's events (M0.9.52) ---------------------------------------------------------------------------------
 # up to 16: each 64 bytes - its day (days since 1 January 1970), its minute of the day, its sound, rung, its name
 
 def evat(i):
@@ -7282,7 +7282,7 @@ def evring(m):
     return 0
 
 
-# ---- the life of the interface (M0.9.51): pages that slide in and settle, the press, the ripple ---------------------
+# ---- the life of the interface (M0.9.52): pages that slide in and settle, the press, the ripple ---------------------
 
 def cpw(d, src, n):
     e = d + n * 4
@@ -7483,7 +7483,7 @@ def hmaxof():
 
 
 
-# ---- telephony (M0.9.51): the modem reached through its AT channel, in a process of its own ------------------------
+# ---- telephony (M0.9.52): the modem reached through its AT channel, in a process of its own ------------------------
 # The MSM7x30's modem (Qualcomm's AMSS on its own processor) talks over shared-memory channels; Sony's Android speaks
 # Qualcomm's RPC to it, but many of these modems also answer the old AT commands on one of the smd channels. A process
 # of its own (an open of a channel can wait seconds) finds the one that answers "AT" with OK, asks the SIM, the
@@ -8081,7 +8081,7 @@ def smssend():
     return 0
 
 
-# ---- fast copies (M0.9.51): the kernel's own memcpy instead of a word at a time --------------------------------------
+# ---- fast copies (M0.9.52): the kernel's own memcpy instead of a word at a time --------------------------------------
 # A block written to the screen's device (pwrite on /dev/fb0) or to the memory file the page buffers live in (one
 # file in the RAM disk, mapped shared - the "arena") is copied by the kernel, many words a cycle. The PC system's
 # way (its blits are done by the hardware's own copy); here it makes a page's picture one call instead of 410 000
@@ -8153,7 +8153,7 @@ def abuf(k):
     return sys6(192, 0, W * H * 4, 3, 34, -1, 0)
 
 
-# ---- the effects over a saved page (M0.9.51): a ripple or a press is not a whole page drawn again ------------------
+# ---- the effects over a saved page (M0.9.52): a ripple or a press is not a whole page drawn again ------------------
 # After a page is drawn its picture is kept (CLEAN, in the arena - one kernel copy); a ripple's frame or a press puts
 # back only the rectangles the last effect covered, from CLEAN, and draws the new one over.
 
@@ -8231,7 +8231,7 @@ def fxframe():
     return 1
 
 
-# ---- the pictures decoded at the start by a process of their own (M0.9.51) ---------------------------------------
+# ---- the pictures decoded at the start by a process of their own (M0.9.52) ---------------------------------------
 # All of them (about 50 MB) in one shared memory: the program never stops to decode a page the first time it is
 # shown; a picture not yet ready is decoded where it is needed (the same bytes - the two cannot disagree).
 
@@ -8271,7 +8271,7 @@ def imgprep():
     return 1
 
 
-# ---- the radios: Wi-Fi and Bluetooth (M0.9.51), a process of their own --------------------------------------------
+# ---- the radios: Wi-Fi and Bluetooth (M0.9.52), a process of their own --------------------------------------------
 # The PLAY's Wi-Fi + Bluetooth chip sits on its SDIO bus (Wi-Fi) and a high-speed UART (Bluetooth). Its drivers and
 # firmware are Android's, on the /system partition (NAND, yaffs2): mounted read only. Wi-Fi switched on in Settings:
 # the Wi-Fi modules loaded (only those - by their names), the firmware the driver asks for given (the kernel asks
@@ -9309,7 +9309,7 @@ def radlist(tag):
 
 
 
-# ---- Screacher (M0.9.51 as Ninux Tones; M0.9.51): devices talking by sound, speaker to microphone -------------------------------------
+# ---- Screacher (M0.9.52 as Ninux Tones; M0.9.52): devices talking by sound, speaker to microphone -------------------------------------
 # Screacher v1, the same as tools/mobile/screacher.html (the page the A35 listens and answers with): 16 tones of 4 bits
 # (2000 + 200 k Hz), the markers A 1600 and B 5400 Hz, 80 ms each. A message: A B A B, its bytes (length, the text,
 # CRC-8 of both; the high 4 bits first), B A. About 6 letters a second: for a handshake, a key, a Wi-Fi password,
@@ -9529,7 +9529,7 @@ def tonestap(x, y):
     return 0
 
 
-# ---- Screacher's ear (M0.9.51): the microphone (msm_pcm_in) heard in its own process ---------------------------------
+# ---- Screacher's ear (M0.9.52): the microphone (msm_pcm_in) heard in its own process ---------------------------------
 # Every 10 ms the 18 tones' strength over the last 30 ms (a sine and a cosine summed against each, in integers); the
 # strongest is "heard" only when it stands 3 times over the rest and 4 times over the room's noise - so speech, music,
 # a knock move nothing. Runs of one tone become symbols by their length (80 ms each); A B A B opens a message.
@@ -9625,7 +9625,10 @@ def earmic():
     eput(DEVL + pick * st + 8)
     poke(NUMB, peek(DEVL + pick * st))
     eput(" on ")
-    enum(sys(54, CTLFD, 1074028822, NUMB))                    # AUDIO_ENABLE_SND_DEVICE
+    r = sys(54, CTLFD, 1074028822, NUMB)                     # AUDIO_ENABLE_SND_DEVICE
+    enum(r)
+    if r == -16:
+        eput(" (already on)")
     return peek(DEVL + pick * st)
 
 
@@ -9684,6 +9687,10 @@ def earopen():
         return 1
     dev = earmic()
     fd = mkmisc("/dev/msm_pcm_in", "/sys/class/misc/msm_pcm_in/dev")
+    if fd >= 0 or fd == -13:                                 # the node is there: opened again for reading only -
+        if fd >= 0:                                          # the 7x30's recorder refuses read + write (-13,
+            sys(6, fd, 0, 0)                                 # "non tunnel encoding is not supported")
+        fd = sys(5, "/dev/msm_pcm_in", 0, 0)
     if fd < 0:
         eput(" | no msm_pcm_in (")
         enum(fd)

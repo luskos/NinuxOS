@@ -7,6 +7,11 @@ Settings - so the owner always knows which build is on the phone. How to get it 
 
 Newest first.
 
+- **M0.9.52** (2 December 2026)
+  - The owner, Screacher on the PLAY: "mic: handset_tx on -16, no msm_pcm_in -13". The 7x30's recorder
+    (qdsp5v2 audio_pcm_in) takes only a read-only open - read + write is refused with -13 ("non tunnel encoding
+    is not supported"); it is now opened for reading only. -16 on the microphone: it was on already (the second
+    Listen) - said so, and nothing else changes.
 - **M0.9.51** (2 December 2026)
   - The owner: "call the Ninux Tones Screacher; it should listen for its own tonalities ... any sound is making it
     dance; Screacher on the phone should be able to listen too". Renamed: **Screacher** (the app, the page:
