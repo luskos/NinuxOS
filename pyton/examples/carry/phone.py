@@ -335,6 +335,10 @@ EVTMP = bytes(64)
 EASEB = bytes(32)
 ANV = -1
 P_SMSNEW = 54
+P_TONES = 55
+TONTXT = bytes(128)
+TONT0 = 0
+TONN = 0
 FBW = 0
 FBSZ = 0
 AFD = -1
@@ -1215,6 +1219,8 @@ def drawpage():
             evset()
         if PAGE == P_SMSNEW:
             smsnew()
+        if PAGE == P_TONES:
+            tones()
         if PAGE == P_DIAG:
             diag()
         if PAGE == P_TORCH:
@@ -1592,6 +1598,8 @@ def codetap(x, y):
         return evtap(x, y)
     if PAGE == P_SMSNEW:
         return smstap(x, y)
+    if PAGE == P_TONES:
+        return tonestap(x, y)
     if PAGE == P_ALSET:
         m = peek(ALD + 4 + ALIDX * 4)
         if y < 80:
@@ -1865,7 +1873,7 @@ def diag():
     tput("< Settings")
     tdraw(0, 20, 50, 0, 0x0A84FF, 256, 0)
     tclear()
-    tput("The phone's senses - M0.9.44")
+    tput("The phone's senses - M0.9.50")
     y = dline(100, 1, 0xFFFFFF)
     tclear()
     tput("Touch raw ")
@@ -3805,6 +3813,8 @@ def editor():
         tput("The event's name")
     elif EDK == 4:
         tput("The message")
+    elif EDK == 5:
+        tput("What to sing")
     else:
         tput("The alarm's name")
     ltdraw(1, H // 2, 34, 1, 0xFFFFFF)
@@ -3897,6 +3907,8 @@ def edclose():
         PAGE = P_EVSET
     elif EDK == 4:
         PAGE = P_SMSNEW
+    elif EDK == 5:
+        PAGE = P_TONES
     else:
         alsave()
         PAGE = P_ALSET
@@ -4543,10 +4555,49 @@ def nstep(n):
     return f * 761 // 1024                                   # (256 * 65536 / 22050 = 760.9 per hertz)
 
 
+def tonegen(want):
+    # NinuxTone v1 (tools/mobile/tones.html is its other end): the tones written by tonesend in the shared page
+    # (SH + 2048: how many, then each tone's Hz, 0 a silence), 80 ms each (1764 samples at 22050) with 5 ms ramps
+    global NIDX, NREM, PHASE, PINC, SPLAYED, TUNE
+    n = peek(SH + 2048)
+    i = 0
+    while i < want:
+        if NREM <= 0:
+            if NIDX >= n:
+                TUNE = -1                                    # all sung: the rest silence
+                while i < want:
+                    if SNDBUF != 0:
+                        poke(SNDBUF + i * 4, 0)
+                    i = i + 1
+                return 1
+            f = peek8(SH + 2052 + NIDX * 2) | (peek8(SH + 2053 + NIDX * 2) << 8)
+            PINC = f * 761                                   # Hz to the phase step (256 x 65536 a wave, 22050 Hz)
+            NREM = 1764
+            NIDX = NIDX + 1
+        pos = 1764 - NREM
+        env = 256
+        if pos < 110:
+            env = pos * 256 // 110
+        if NREM < 110:
+            env = NREM * 256 // 110
+        v = 0
+        if PINC > 0:
+            PHASE = PHASE + PINC
+            v = sine((PHASE >> 16) & 255) * env // 256
+        if SNDBUF != 0:
+            poke(SNDBUF + i * 4, (v & 65535) | ((v & 65535) << 16))
+        NREM = NREM - 1
+        SPLAYED = SPLAYED + 1
+        i = i + 1
+    return 1
+
+
 def gen(want):
     # want samples at 22050 Hz of what plays (the melody, the metronome's clicks) into SNDBUF (if there is one);
     # the melody's place moves on (TUNE -1 at a song's end)
     global NIDX, NREM, PHASE, PINC, ENV, SPLAYED, TUNE, MCNT, MBEAT, CLK, CPH
+    if TUNE == 50:
+        return tonegen(want)
     m = melody(0)
     if TUNE >= 0:
         m = melody(TUNE)
@@ -4689,7 +4740,7 @@ def soundchild():
             NREM = 0
             SPLAYED = 0
         t = peek(SH)
-        if t != TUNE and t >= 0 and TUNE < 0:
+        if t != TUNE and t >= 0 and TUNE < 0 and t != 50:
             STOTAL = mellen(t)
         TUNE = t
         MON = peek(SH + 4)
@@ -4821,7 +4872,7 @@ def loadpack():
     return receive()
 
 
-# ---- M0.9.44: themes, the gallery, files, Snake, Blocks ----------------------------------------------------------------
+# ---- M0.9.50: themes, the gallery, files, Snake, Blocks ----------------------------------------------------------------
 
 def th(k):
     # the chosen theme's colour k (0 background, 1 card, 2..5 accents, 6 text, 7 dim, 8..11 the combination)
@@ -5064,7 +5115,7 @@ def themetap(x, y):
     return 0
 
 
-# ---- Files: the owner's things only - his notes, messages, events, alarms, and the card (M0.9.44) --------------------
+# ---- Files: the owner's things only - his notes, messages, events, alarms, and the card (M0.9.50) --------------------
 # The system's own files are not shown. The card is read as it is: exFAT, read only (TODO T145, the first part) -
 # its boot sector, its FAT, its directories (file entries, stream entries, names in UTF-16), a file's first bytes.
 
@@ -6138,7 +6189,7 @@ def gamekey(code):
     return bdrop()
 
 
-# ---- the slide: the game menu (M0.9.44) ----------------------------------------------------------------------------
+# ---- the slide: the game menu (M0.9.50) ----------------------------------------------------------------------------
 # The PLAY's gamepad slides out: the phone is held sideways, and NinuxOS turns into a menu of its own for the D-pad -
 # categories across, their items down (as the PSP's), in the theme's colours. The slide closed: back to the phone.
 
@@ -6459,7 +6510,7 @@ def xmbfinger(dx, dy):
     return 0
 
 
-# ---- the sound's volume through ALSA's controls (M0.9.44) ----------------------------------------------------------
+# ---- the sound's volume through ALSA's controls (M0.9.50) ----------------------------------------------------------
 
 def mput(t):
     k = nlen(MIXP)
@@ -6642,7 +6693,7 @@ def mixer(sess, dev):
     sys(6, fd, 0, 0)
     return 1
 
-# ---- the SD card: found, named, read - nothing written (M0.9.44) ----------------------------------------------------
+# ---- the SD card: found, named, read - nothing written (M0.9.50) ----------------------------------------------------
 
 def cpath(suffix):
     # CPATH: /sys/block/<the card> + suffix
@@ -6868,7 +6919,7 @@ def cardtext3(k):
 
 
 
-# ---- the calendar's events (M0.9.44) ---------------------------------------------------------------------------------
+# ---- the calendar's events (M0.9.50) ---------------------------------------------------------------------------------
 # up to 16: each 64 bytes - its day (days since 1 January 1970), its minute of the day, its sound, rung, its name
 
 def evat(i):
@@ -7195,7 +7246,7 @@ def evring(m):
     return 0
 
 
-# ---- the life of the interface (M0.9.44): pages that slide in and settle, the press, the ripple ---------------------
+# ---- the life of the interface (M0.9.50): pages that slide in and settle, the press, the ripple ---------------------
 
 def cpw(d, src, n):
     e = d + n * 4
@@ -7396,7 +7447,7 @@ def hmaxof():
 
 
 
-# ---- telephony (M0.9.44): the modem reached through its AT channel, in a process of its own ------------------------
+# ---- telephony (M0.9.50): the modem reached through its AT channel, in a process of its own ------------------------
 # The MSM7x30's modem (Qualcomm's AMSS on its own processor) talks over shared-memory channels; Sony's Android speaks
 # Qualcomm's RPC to it, but many of these modems also answer the old AT commands on one of the smd channels. A process
 # of its own (an open of a channel can wait seconds) finds the one that answers "AT" with OK, asks the SIM, the
@@ -7994,7 +8045,7 @@ def smssend():
     return 0
 
 
-# ---- fast copies (M0.9.44): the kernel's own memcpy instead of a word at a time --------------------------------------
+# ---- fast copies (M0.9.50): the kernel's own memcpy instead of a word at a time --------------------------------------
 # A block written to the screen's device (pwrite on /dev/fb0) or to the memory file the page buffers live in (one
 # file in the RAM disk, mapped shared - the "arena") is copied by the kernel, many words a cycle. The PC system's
 # way (its blits are done by the hardware's own copy); here it makes a page's picture one call instead of 410 000
@@ -8066,7 +8117,7 @@ def abuf(k):
     return sys6(192, 0, W * H * 4, 3, 34, -1, 0)
 
 
-# ---- the effects over a saved page (M0.9.44): a ripple or a press is not a whole page drawn again ------------------
+# ---- the effects over a saved page (M0.9.50): a ripple or a press is not a whole page drawn again ------------------
 # After a page is drawn its picture is kept (CLEAN, in the arena - one kernel copy); a ripple's frame or a press puts
 # back only the rectangles the last effect covered, from CLEAN, and draws the new one over.
 
@@ -8144,7 +8195,7 @@ def fxframe():
     return 1
 
 
-# ---- the pictures decoded at the start by a process of their own (M0.9.44) ---------------------------------------
+# ---- the pictures decoded at the start by a process of their own (M0.9.50) ---------------------------------------
 # All of them (about 50 MB) in one shared memory: the program never stops to decode a page the first time it is
 # shown; a picture not yet ready is decoded where it is needed (the same bytes - the two cannot disagree).
 
@@ -8184,7 +8235,7 @@ def imgprep():
     return 1
 
 
-# ---- the radios: Wi-Fi and Bluetooth (M0.9.44), a process of their own --------------------------------------------
+# ---- the radios: Wi-Fi and Bluetooth (M0.9.50), a process of their own --------------------------------------------
 # The PLAY's Wi-Fi + Bluetooth chip sits on its SDIO bus (Wi-Fi) and a high-speed UART (Bluetooth). Its drivers and
 # firmware are Android's, on the /system partition (NAND, yaffs2): mounted read only. Wi-Fi switched on in Settings:
 # the Wi-Fi modules loaded (only those - by their names), the firmware the driver asks for given (the kernel asks
@@ -9195,6 +9246,160 @@ def radlist(tag):
 
 
 
+# ---- Ninux Tones (M0.9.50): devices talking by sound, speaker to microphone -------------------------------------
+# NinuxTone v1, the same as tools/mobile/tones.html (the page the A35 listens and answers with): 16 tones of 4 bits
+# (2000 + 200 k Hz), the markers A 1600 and B 5400 Hz, 80 ms each. A message: A B A B, its bytes (length, the text,
+# CRC-8 of both; the high 4 bits first), B A. About 6 letters a second: for a handshake, a key, a Wi-Fi password,
+# a short message - between any two devices that have a speaker and a microphone, whatever their age.
+
+def tset(k, f):
+    poke8(SH + 2052 + k * 2, f & 255)
+    poke8(SH + 2053 + k * 2, (f >> 8) & 255)
+    return k + 1
+
+
+def tbyte(k, b):
+    k = tset(k, 2000 + 200 * ((b >> 4) & 15))
+    return tset(k, 2000 + 200 * (b & 15))
+
+
+def tcrc(c, b):
+    c = c ^ b
+    j = 0
+    while j < 8:
+        if (c & 128) != 0:
+            c = ((c << 1) ^ 7) & 255
+        else:
+            c = (c << 1) & 255
+        j = j + 1
+    return c
+
+
+def tonesend(t):
+    # the text as tones into the shared page, the sound process told to sing them
+    global TUNE, SEQ, SNDT, NIDX, NREM, SPLAYED, STOTAL, TONT0, TONN
+    if SH == 0:
+        return 0
+    n = nlen(t)
+    if n > 120:
+        n = 120
+    k = 0
+    k = tset(k, 0)
+    k = tset(k, 0)                                           # two silences: the speaker and the listener settle
+    k = tset(k, 1600)
+    k = tset(k, 5400)
+    k = tset(k, 1600)
+    k = tset(k, 5400)
+    c = tcrc(0, n)
+    k = tbyte(k, n)
+    i = 0
+    while i < n:
+        b = peek8(t + i)
+        if b < 32 or b > 126:
+            b = 63
+        c = tcrc(c, b)
+        k = tbyte(k, b)
+        i = i + 1
+    k = tbyte(k, c)
+    k = tset(k, 5400)
+    k = tset(k, 1600)
+    k = tset(k, 0)
+    poke(SH + 2048, k)
+    NIDX = 0
+    NREM = 0
+    SPLAYED = 0
+    STOTAL = k * 1764
+    SEQ = SEQ + 1
+    TUNE = 50
+    SNDT = msnow()
+    TONT0 = msnow()
+    TONN = n
+    poke8(VARS + 12, 1)
+    soundstart()
+    return 1
+
+
+def tones():
+    pagebg()
+    header("Ninux Tones", "< Home")
+    tclear()
+    tput("Talking by sound - to any device with a microphone")
+    tdraw(2, W // 2, 90, 1, th(7), 256, 0)
+    sf = -1
+    if TUNE == 50 and CHILD > 0:
+        sy = peek(SH + 16) // 1764
+        if sy < peek(SH + 2048):
+            sf = peek8(SH + 2052 + sy * 2) | (peek8(SH + 2053 + sy * 2) << 8)
+    k = 0
+    while k < 18:                                            # the 18 tones, the one sounding lit
+        x = 24 + k * 24
+        h = 30
+        c = lerpc(th(2), th(0), 1, 2)
+        if k >= 16:
+            c = lerpc(th(4), th(0), 1, 2)
+        if (k < 16 and sf == 2000 + 200 * k) or (k == 16 and sf == 1600) or (k == 17 and sf == 5400):
+            h = 70
+            c = th(2)
+            if k >= 16:
+                c = th(4)
+        glass(x, 190 - h, 18, h, 4, c, 256, 0)
+        k = k + 1
+    glass(20, 210, 440, 130, 16, th(1), 256, 0)
+    if peek8(TONTXT) == 0:
+        tclear()
+        tput("Tap to write what to sing")
+        tdraw(2, W // 2, 280, 1, th(7), 256, 0)
+    else:
+        wrap(TONTXT, 2, 400, 40, 240, 22, 0, 5, th(6), 0)
+    if TUNE == 50:
+        button(30, 356, 420, 58, "Singing ...", th(1), th(6))
+    else:
+        button(30, 356, 420, 58, "Sing it", th(2), th(0))
+    button(30, 426, 205, 52, "Sing hello", th(1), th(6))
+    button(245, 426, 205, 52, "Sing a test", th(1), th(6))
+    tclear()
+    if TUNE == 50:
+        tput("singing ")
+        tnum(TONN, 0)
+        tput(" letters - ")
+        tnum((msnow() - TONT0) // 1000, 0)
+        tput(" s")
+    elif TONN > 0:
+        tput("sung: ")
+        tnum(TONN, 0)
+        tput(" letters")
+    if CHILD > 0 and peek(SH + 44) > 0 and peek(SH + 44) < 16000:
+        tclear()
+        tput("the speaker opened at 8000 Hz: too low for the high tones")
+    tdraw(2, W // 2, 506, 1, th(6), 256, 0)
+    k = 0
+    while k < 5:
+        tclear()
+        tput(nth("The A35 listens with tools/mobile/tones.html: copy it|to the A35's Downloads, open it in Chrome, tap Listen.|It answers what it hears, in tones too. The PLAY|listens once its microphone is opened (next).|Speaker to microphone, 10 to 30 cm, a quiet room.|", k))
+        tdraw(2, W // 2, 560 + k * 26, 1, th(7), 256, 0)
+        k = k + 1
+    return 0
+
+
+def tonestap(x, y):
+    if y < 76:
+        return goto(P_HOME2)
+    if TUNE == 50:
+        return 0
+    if y >= 210 and y < 340:
+        return startedit(TONTXT, 120, 5)
+    if y >= 356 and y < 414:
+        if peek8(TONTXT) == 0:
+            return toast("Write something to sing first")
+        return tonesend(TONTXT)
+    if y >= 426 and y < 478:
+        if x < 240:
+            return tonesend("Hello from NinuxOS on the Xperia PLAY")
+        return tonesend("0123456789 ABCDEFGHIJ abcdefghij !?")
+    return 0
+
+
+
 def themeinit():
     # each theme: background, card, four accents, text, dim, then the combination's own four colours - the
     # combinations are Sanzo Wada's (Haishoku Soukan, 1933-34: A Dictionary of Color Combinations), the colours as
@@ -9524,6 +9729,8 @@ def main():
                 hit = 1
         if (PAGE == P_SMSNEW or PAGE == P_DIAG) and TICK % 30 == 0:
             hit = 1
+        if PAGE == P_TONES and TUNE == 50 and TICK % 3 == 0:
+            hit = 1                                          # the lit tone follows the song
         if PAGE == 0 and TICK % 3 == 0 and tilttick() == 1:
             hit = 1
         if DOWN == 0 and PAGE < 40 and (SCROLL < 0 or SCROLL > hmaxof()):

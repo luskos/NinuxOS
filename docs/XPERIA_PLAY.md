@@ -140,6 +140,19 @@ it wants the Android boot image (`ANDROID!` header). `boot - OKAY` and the phone
 stays, because there is no Android to redraw over it. (The unlock/boot cycle drops the phone out of fastboot -
 give it a moment on the Sony logo and re-enter.)
 
+## Ninux Tones - talking to another phone by sound (M0.9.50)
+
+1. Copy `tools/mobile/tones.html` to the other phone (the A35: by cable into Download, or send it to yourself).
+2. Open it there in Chrome (Files -> Download -> tones.html -> Chrome). Tap **Listen** and allow the microphone.
+3. On the PLAY: home, second page, **Tones** -> "Sing hello". Hold the phones 10-30 cm apart, speaker to microphone,
+   in a quiet room, the PLAY's volume up.
+4. The page shows what it heard (with a tick if the CRC matched) and sings "OK: ..." back. The PLAY cannot hear it
+   yet - its microphone comes next.
+
+If nothing is heard: the bars on the page should jump while the PLAY sings; if they do not, raise the volume or bring
+the phones closer. If Chrome will not give the microphone to a file, put the page on any https address (or GitHub
+Pages) and open it there.
+
 ## Rebuild the boot image from source
 
 The init program is `pyton/examples/carry/screen.py`, compiled for `armlinux` (A32 as a Linux program).

@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ninux Tones</title>
+<style>
+/* A listening instrument: one tuning strip of the 18 tones across the top, the conversation below it. */
+:root {
+  --bg: #f3f2ef; --panel: #ffffff; --ink: #1b1d22; --dim: #6b6f78; --line: #dcdad4;
+  --tone: #2f6df0; --mark: #e0662b; --ok: #1f9d55; --bad: #c93a3a;
+  --display: "Space Grotesk", system-ui, sans-serif; --body: "Inter", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #111317; --panel: #1a1d23; --ink: #eceef2; --dim: #9096a2; --line: #2a2e36;
+          --tone: #6d9bff; --mark: #ff8a4c; --ok: #3ccf7f; --bad: #ff6b6b; color-scheme: dark; }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.5 var(--body);
+       padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+                max(24px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
+main { max-width: 640px; margin: 0 auto; display: grid; gap: 16px; }
+h1 { font: 600 26px/1.1 var(--display); margin: 4px 0 0; letter-spacing: -0.01em; }
+.sub { color: var(--dim); margin: 0; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
+.strip { display: grid; grid-template-columns: repeat(18, 1fr); gap: 3px; align-items: end; height: 92px; }
+.bar { background: var(--tone); border-radius: 3px 3px 0 0; height: 2%; opacity: .35; transition: height 60ms linear; }
+.bar.mk { background: var(--mark); }
+.bar.on { opacity: 1; }
+.scale { display: grid; grid-template-columns: repeat(18, 1fr); gap: 3px; font: 10px var(--mono); color: var(--dim);
+         text-align: center; margin-top: 4px; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+button { font: 600 15px var(--body); border: 0; border-radius: 10px; padding: 12px 16px; cursor: pointer;
+         background: var(--tone); color: #fff; }
+button.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+button:disabled { opacity: .45; cursor: default; }
+button:focus-visible, input:focus-visible { outline: 3px solid var(--mark); outline-offset: 2px; }
+input[type=text] { flex: 1 1 220px; min-width: 0; font: 15px var(--body); padding: 12px; border-radius: 10px;
+                   border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+.state { font: 13px var(--mono); color: var(--dim); }
+.log { display: grid; gap: 8px; }
+.msg { border-left: 3px solid var(--tone); padding: 6px 10px; background: var(--bg); border-radius: 0 8px 8px 0; }
+.msg.out { border-color: var(--mark); }
+.msg.bad { border-color: var(--bad); color: var(--dim); }
+.msg b { font: 600 12px var(--mono); color: var(--dim); display: block; }
+.msg span { overflow-wrap: anywhere; }
+label.tick { display: flex; gap: 8px; align-items: center; color: var(--dim); }
+.note { color: var(--dim); font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Ninux Tones</h1>
+    <p class="sub">Listens to a Ninux device singing, and sings back. NinuxTone v1: 16 tones of 4 bits, 2000 to 5000 Hz, 80 ms each.</p>
+  </header>
+
+  <section class="panel" aria-label="What the microphone hears">
+    <div class="strip" id="strip"></div>
+    <div class="scale" id="scale"></div>
+    <p class="state" id="state">Not listening. Tap Listen, then allow the microphone.</p>
+    <div class="row">
+      <button id="listen">Listen</button>
+      <label class="tick"><input type="checkbox" id="auto" checked> Answer what it hears</label>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="row">
+      <input type="text" id="text" maxlength="120" value="Hello from the A35" aria-label="Message to sing">
+      <button id="sing">Sing</button>
+    </div>
+    <p class="note">Hold the phones 10 to 30 cm apart, speaker to microphone, in a quiet room. About 6 letters a second.</p>
+  </section>
+
+  <section class="panel">
+    <div class="log" id="log"><p class="note">Messages heard and sung appear here.</p></div>
+  </section>
+</main>
+
+<script id="core">
+// NinuxTone v1 - the same on the phone (pyton/examples/carry/phone.py) and here.
+// A message: marker A B A B, then bytes (length, the text, a CRC-8 of both) as two tones each (the high 4 bits
+// first), then B A. Data tone k: 2000 + 200 k Hz; A 1600 Hz, B 5400 Hz; each tone 80 ms with 5 ms ramps.
+var NT = (function () {
+  var SYM = 0.080, RAMP = 0.005;
+  var FREQS = [];
+  for (var k = 0; k < 16; k++) FREQS.push(2000 + 200 * k);
+  FREQS.push(1600); FREQS.push(5400);          // 16: A, 17: B
+  var A = 16, B = 17;
+
+  function crc8(bytes) {
+    var c = 0;
+    for (var i = 0; i < bytes.length; i++) {
+      c ^= bytes[i];
+      for (var j = 0; j < 8; j++) c = (c & 0x80) ? ((c << 1) ^ 0x07) & 255 : (c << 1) & 255;
+    }
+    return c;
+  }
+  function symbols(text) {
+    var b = [];
+    for (var i = 0; i < text.length && b.length < 120; i++) {
+      var c = text.charCodeAt(i);
+      b.push(c >= 32 && c < 127 ? c : 63);
+    }
+    var all = [b.length].concat(b);
+    all.push(crc8(all));
+    var s = [-1, -1, A, B, A, B];                // two silent tones first: the speaker and the listener settle
+    all.forEach(function (x) { s.push(x >> 4, x & 15); });
+    s.push(B, A, -1);
+    return s;
+  }
+  function render(text, sr) {
+    var s = symbols(text), n = Math.round(SYM * sr), r = Math.round(RAMP * sr);
+    var out = new Float32Array(s.length * n), ph = 0;
+    for (var i = 0; i < s.length; i++) {
+      if (s[i] < 0) continue;
+      var w = 2 * Math.PI * FREQS[s[i]] / sr;
+      for (var j = 0; j < n; j++) {
+        var e = 1;
+        if (j < r) e = j / r;
+        if (n - j < r) e = (n - j) / r;
+        ph += w;
+        out[i * n + j] = 0.6 * e * Math.sin(ph);
+      }
+    }
+    return out;
+  }
+  // The listener: every 10 ms, the power of the 18 tones over the last 30 ms (Goertzel); the strongest one, when it
+  // stands well above the rest, is "heard". Runs of the same tone become symbols by their length (80 ms each), so no
+  // clock is needed; the markers frame the message.
+  function Listener(sr, onMessage, onLevels) {
+    var hop = Math.round(sr * 0.010), win = Math.round(sr * 0.030);
+    var buf = new Float32Array(win * 4), fill = 0, since = 0;
+    var coef = FREQS.map(function (f) { return 2 * Math.cos(2 * Math.PI * f / sr); });
+    var cur = -2, run = 0, syms = [], floor = 1e-6;
+    function goertzel(start) {
+      var p = new Array(18);
+      for (var t = 0; t < 18; t++) {
+        var s1 = 0, s2 = 0, c = coef[t];
+        for (var i = 0; i < win; i++) {
+          var s0 = buf[start + i] + c * s1 - s2; s2 = s1; s1 = s0;
+        }
+        p[t] = s1 * s1 + s2 * s2 - c * s1 * s2;
+      }
+      return p;
+    }
+    function emit(label, hops) {
+      if (label < 0 || hops < 3) return;
+      var n = Math.max(1, Math.round(hops / 8));
+      for (var i = 0; i < n; i++) syms.push(label);
+      decode();
+    }
+    function decode() {
+      // find A B A B; read the length, then 2 (length + 2) data symbols
+      for (var i = 0; i + 3 < syms.length; i++) {
+        if (syms[i] === A && syms[i + 1] === B && syms[i + 2] === A && syms[i + 3] === B) {
+          var d = [], j = i + 4;
+          while (j < syms.length && syms[j] < 16) { d.push(syms[j]); j++; }
+          if (d.length >= 2) {
+            var len = d[0] * 16 + d[1], need = 2 * (len + 2);
+            if (d.length >= need || (j < syms.length && syms[j] === B)) {
+              var bytes = [];
+              for (var k = 0; k + 1 < d.length && bytes.length < len + 2; k += 2) bytes.push(d[k] * 16 + d[k + 1]);
+              var ok = bytes.length === len + 2 && crc8(bytes.slice(0, len + 1)) === bytes[len + 1];
+              var text = String.fromCharCode.apply(null, bytes.slice(1, 1 + len));
+              syms = syms.slice(j);
+              onMessage(text, ok);
+              return;
+            }
+          }
+          if (i > 0) syms = syms.slice(i);
+          return;
+        }
+      }
+      if (syms.length > 400) syms = syms.slice(-8);
+    }
+    this.feed = function (x) {
+      for (var i = 0; i < x.length; i++) {
+        if (fill === buf.length) { buf.copyWithin(0, buf.length - win); fill = win; }
+        buf[fill++] = x[i];
+        since++;
+        if (since >= hop && fill >= win) {
+          since = 0;
+          var p = goertzel(fill - win), best = -1, bv = 0, sum = 0;
+          for (var t = 0; t < 18; t++) { sum += p[t]; if (p[t] > bv) { bv = p[t]; best = t; } }
+          var rest = (sum - bv) / 17;
+          floor = 0.995 * floor + 0.005 * Math.min(rest, bv);
+          var label = (bv > 8 * rest && bv > 20 * floor) ? best : -1;
+          if (onLevels) onLevels(p, label);
+          if (label === cur) run++;
+          else { emit(cur, run); cur = label; run = 1; }
+        }
+      }
+    };
+    this.flush = function () { emit(cur, run); cur = -2; run = 0; };
+  }
+  return { FREQS: FREQS, symbols: symbols, render: render, Listener: Listener, crc8: crc8 };
+})();
+if (typeof module !== "undefined") module.exports = NT;
+</script>
+
+<script>
+(function () {
+  var strip = document.getElementById("strip"), scale = document.getElementById("scale");
+  var stateEl = document.getElementById("state"), logEl = document.getElementById("log");
+  var bars = [];
+  NT.FREQS.forEach(function (f, i) {
+    var d = document.createElement("div");
+    d.className = "bar" + (i >= 16 ? " mk" : "");
+    strip.appendChild(d); bars.push(d);
+    var l = document.createElement("div");
+    l.textContent = i < 16 ? i.toString(16).toUpperCase() : (i === 16 ? "A" : "B");
+    scale.appendChild(l);
+  });
+  var ctx = null, listener = null, singing = false, first = true;
+
+  function addLog(kind, who, text) {
+    if (first) { logEl.textContent = ""; first = false; }
+    var m = document.createElement("div");
+    m.className = "msg" + (kind === "out" ? " out" : kind === "bad" ? " bad" : "");
+    var b = document.createElement("b");
+    b.textContent = who + " - " + new Date().toLocaleTimeString();
+    var s = document.createElement("span");
+    s.textContent = text;
+    m.appendChild(b); m.appendChild(s);
+    logEl.insertBefore(m, logEl.firstChild);
+  }
+
+  function sing(text) {
+    if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+    var data = NT.render(text, ctx.sampleRate);
+    var ab = ctx.createBuffer(1, data.length, ctx.sampleRate);
+    ab.copyToChannel(data, 0);
+    var src = ctx.createBufferSource();
+    src.buffer = ab;
+    src.connect(ctx.destination);
+    singing = true;                                  // not listening to itself
+    src.onended = function () { singing = false; if (listener) listener.flush(); };
+    src.start();
+    addLog("out", "sung", text);
+  }
+
+  document.getElementById("sing").addEventListener("click", function () {
+    var t = document.getElementById("text").value.trim();
+    if (t) sing(t);
+  });
+
+  document.getElementById("listen").addEventListener("click", function () {
+    var btn = this;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      stateEl.textContent = "This browser gives no microphone here. Open the file in Chrome from the phone's own storage.";
+      return;
+    }
+    if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+    navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } })
+      .then(function (stream) {
+        var srcNode = ctx.createMediaStreamSource(stream);
+        var proc = ctx.createScriptProcessor(2048, 1, 1);
+        listener = new NT.Listener(ctx.sampleRate, function (text, ok) {
+          if (!ok) { addLog("bad", "heard (garbled)", text); return; }
+          addLog("in", "heard", text);
+          if (document.getElementById("auto").checked) setTimeout(function () { sing("OK: " + text.slice(0, 40)); }, 700);
+        }, function (p, label) {
+          var max = Math.max.apply(null, p) || 1;
+          for (var i = 0; i < 18; i++) {
+            bars[i].style.height = Math.max(2, Math.sqrt(p[i] / max) * 100) + "%";
+            bars[i].classList.toggle("on", i === label);
+          }
+        });
+        proc.onaudioprocess = function (e) { if (!singing) listener.feed(e.inputBuffer.getChannelData(0)); };
+        srcNode.connect(proc);
+        proc.connect(ctx.destination);
+        stateEl.textContent = "Listening at " + ctx.sampleRate + " Hz.";
+        btn.disabled = true;
+      })
+      .catch(function (err) {
+        stateEl.textContent = "The microphone was refused (" + err.name + "). Allow it in the browser, then tap Listen again.";
+      });
+  });
+})();
+</script>
+</body>
+</html>

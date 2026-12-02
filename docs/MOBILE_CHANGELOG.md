@@ -7,6 +7,23 @@ Settings - so the owner always knows which build is on the phone. How to get it 
 
 Newest first.
 
+- **M0.9.50** (2 December 2026)
+  - The owner: Wi-Fi and Bluetooth keep tripping on their age - "like in Transformers, the ninux sends a melody and
+    the A35 listens and gives a melody back ... in time this page could be a relay page". **Ninux Tones**: devices
+    talking by sound, speaker to microphone. NinuxTone v1: 16 tones of 4 bits each (2000 + 200 k Hz), two markers
+    (A 1600 Hz, B 5400 Hz), 80 ms a tone with 5 ms ramps; a message is A B A B, then its bytes (the length, the
+    text, a CRC-8 of both - the high 4 bits first), then B A. About 6 letters a second, checked end to end.
+  - The phone: a new app on home's second page (Tones): write a text, "Sing it" (or "Sing hello", "Sing a test");
+    the sound process got a data mode that sings the tones exactly (22050 Hz, the same sine as the melodies),
+    the 18 bars show which tone sounds. The speaker must open at 22050 Hz or more (at 8000 Hz the high tones
+    cannot exist - the page says so).
+  - The other end: tools/mobile/tones.html, one page with no server and nothing to install, for any phone or PC
+    with Chrome: Listen (the microphone, its echo cancelling and noise suppression off), it decodes what it hears
+    and answers in tones ("OK: " and what it heard), Sing to send its own text. Tested in simulation: the PLAY's
+    exact samples, fitted to 44100, 48000 and 22050 Hz as the phone does it, quieter, with an echo and noise -
+    decoded whole each time.
+  - Next: the PLAY listens (its microphone, msm_pcm_in) - then both ways; later the page relays (to the internet,
+    to the PC).
 - **M0.9.44** (2 December 2026)
   - The owner's photograph of M0.9.43: **Wi-Fi is up** - bcm4329.ko loaded with its firmware and Sony's calibration
     (0), the interface eth0 came (00:90:4c:11:22:33), brought up (0) - but every scan answered -22. Broadcom's
