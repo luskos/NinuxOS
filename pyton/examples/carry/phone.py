@@ -450,6 +450,11 @@ SCANB = 0
 IFR = bytes(40)
 IWR = bytes(32)
 RDONE = bytes(16)
+WCMD = bytes(128)
+WCMD2 = bytes(32)
+WCSCAN = 0
+WSTART = 0
+WSLOG = 0
 BCMP = bytes(512)
 HCDP = bytes(256)
 WIF = bytes(16)
@@ -1860,7 +1865,7 @@ def diag():
     tput("< Settings")
     tdraw(0, 20, 50, 0, 0x0A84FF, 256, 0)
     tclear()
-    tput("The phone's senses - M0.9.43")
+    tput("The phone's senses - M0.9.44")
     y = dline(100, 1, 0xFFFFFF)
     tclear()
     tput("Touch raw ")
@@ -4816,7 +4821,7 @@ def loadpack():
     return receive()
 
 
-# ---- M0.9.43: themes, the gallery, files, Snake, Blocks ----------------------------------------------------------------
+# ---- M0.9.44: themes, the gallery, files, Snake, Blocks ----------------------------------------------------------------
 
 def th(k):
     # the chosen theme's colour k (0 background, 1 card, 2..5 accents, 6 text, 7 dim, 8..11 the combination)
@@ -5059,7 +5064,7 @@ def themetap(x, y):
     return 0
 
 
-# ---- Files: the owner's things only - his notes, messages, events, alarms, and the card (M0.9.43) --------------------
+# ---- Files: the owner's things only - his notes, messages, events, alarms, and the card (M0.9.44) --------------------
 # The system's own files are not shown. The card is read as it is: exFAT, read only (TODO T145, the first part) -
 # its boot sector, its FAT, its directories (file entries, stream entries, names in UTF-16), a file's first bytes.
 
@@ -6133,7 +6138,7 @@ def gamekey(code):
     return bdrop()
 
 
-# ---- the slide: the game menu (M0.9.43) ----------------------------------------------------------------------------
+# ---- the slide: the game menu (M0.9.44) ----------------------------------------------------------------------------
 # The PLAY's gamepad slides out: the phone is held sideways, and NinuxOS turns into a menu of its own for the D-pad -
 # categories across, their items down (as the PSP's), in the theme's colours. The slide closed: back to the phone.
 
@@ -6454,7 +6459,7 @@ def xmbfinger(dx, dy):
     return 0
 
 
-# ---- the sound's volume through ALSA's controls (M0.9.43) ----------------------------------------------------------
+# ---- the sound's volume through ALSA's controls (M0.9.44) ----------------------------------------------------------
 
 def mput(t):
     k = nlen(MIXP)
@@ -6637,7 +6642,7 @@ def mixer(sess, dev):
     sys(6, fd, 0, 0)
     return 1
 
-# ---- the SD card: found, named, read - nothing written (M0.9.43) ----------------------------------------------------
+# ---- the SD card: found, named, read - nothing written (M0.9.44) ----------------------------------------------------
 
 def cpath(suffix):
     # CPATH: /sys/block/<the card> + suffix
@@ -6863,7 +6868,7 @@ def cardtext3(k):
 
 
 
-# ---- the calendar's events (M0.9.43) ---------------------------------------------------------------------------------
+# ---- the calendar's events (M0.9.44) ---------------------------------------------------------------------------------
 # up to 16: each 64 bytes - its day (days since 1 January 1970), its minute of the day, its sound, rung, its name
 
 def evat(i):
@@ -7190,7 +7195,7 @@ def evring(m):
     return 0
 
 
-# ---- the life of the interface (M0.9.43): pages that slide in and settle, the press, the ripple ---------------------
+# ---- the life of the interface (M0.9.44): pages that slide in and settle, the press, the ripple ---------------------
 
 def cpw(d, src, n):
     e = d + n * 4
@@ -7391,7 +7396,7 @@ def hmaxof():
 
 
 
-# ---- telephony (M0.9.43): the modem reached through its AT channel, in a process of its own ------------------------
+# ---- telephony (M0.9.44): the modem reached through its AT channel, in a process of its own ------------------------
 # The MSM7x30's modem (Qualcomm's AMSS on its own processor) talks over shared-memory channels; Sony's Android speaks
 # Qualcomm's RPC to it, but many of these modems also answer the old AT commands on one of the smd channels. A process
 # of its own (an open of a channel can wait seconds) finds the one that answers "AT" with OK, asks the SIM, the
@@ -7989,7 +7994,7 @@ def smssend():
     return 0
 
 
-# ---- fast copies (M0.9.43): the kernel's own memcpy instead of a word at a time --------------------------------------
+# ---- fast copies (M0.9.44): the kernel's own memcpy instead of a word at a time --------------------------------------
 # A block written to the screen's device (pwrite on /dev/fb0) or to the memory file the page buffers live in (one
 # file in the RAM disk, mapped shared - the "arena") is copied by the kernel, many words a cycle. The PC system's
 # way (its blits are done by the hardware's own copy); here it makes a page's picture one call instead of 410 000
@@ -8061,7 +8066,7 @@ def abuf(k):
     return sys6(192, 0, W * H * 4, 3, 34, -1, 0)
 
 
-# ---- the effects over a saved page (M0.9.43): a ripple or a press is not a whole page drawn again ------------------
+# ---- the effects over a saved page (M0.9.44): a ripple or a press is not a whole page drawn again ------------------
 # After a page is drawn its picture is kept (CLEAN, in the arena - one kernel copy); a ripple's frame or a press puts
 # back only the rectangles the last effect covered, from CLEAN, and draws the new one over.
 
@@ -8139,7 +8144,7 @@ def fxframe():
     return 1
 
 
-# ---- the pictures decoded at the start by a process of their own (M0.9.43) ---------------------------------------
+# ---- the pictures decoded at the start by a process of their own (M0.9.44) ---------------------------------------
 # All of them (about 50 MB) in one shared memory: the program never stops to decode a page the first time it is
 # shown; a picture not yet ready is decoded where it is needed (the same bytes - the two cannot disagree).
 
@@ -8179,7 +8184,7 @@ def imgprep():
     return 1
 
 
-# ---- the radios: Wi-Fi and Bluetooth (M0.9.43), a process of their own --------------------------------------------
+# ---- the radios: Wi-Fi and Bluetooth (M0.9.44), a process of their own --------------------------------------------
 # The PLAY's Wi-Fi + Bluetooth chip sits on its SDIO bus (Wi-Fi) and a high-speed UART (Bluetooth). Its drivers and
 # firmware are Android's, on the /system partition (NAND, yaffs2): mounted read only. Wi-Fi switched on in Settings:
 # the Wi-Fi modules loaded (only those - by their names), the firmware the driver asks for given (the kernel asks
@@ -8594,10 +8599,57 @@ def wlanup():
     return 1
 
 
+def wpriv(cmd, n):
+    # a private command of Broadcom's Android driver (as Android's wpa_supplicant sends them): SIOCSIWPRIV, the
+    # command's bytes in an iw_point
+    k = 0
+    while k < n:
+        poke8(WCMD + k, peek8(cmd + k))
+        k = k + 1
+    poke8(WCMD + n, 0)
+    k = 0
+    while k < 32:
+        poke8(IWR + k, 0)
+        k = k + 1
+    pcopy(IWR, WIF)
+    poke(IWR + 16, WCMD)
+    poke(IWR + 20, n)                                        # length (flags 0)
+    return sys(54, WSOCK, 35596, IWR)                        # SIOCSIWPRIV
+
+
+def cscan():
+    # "START" (the chip woken, once), then "CSCAN " + the TLV head ('S', version 1, 0, 0) + the broadcast SSID ('S', 0)
+    global WCSCAN, WSTART
+    if WSTART == 0:
+        WSTART = 1
+        rlog(" | START: ")
+        rnum(wpriv("START", 5))
+        tsleep(1500)
+    pcopy(WCMD2, "CSCAN ")
+    poke8(WCMD2 + 6, 83)                                     # 'S'
+    poke8(WCMD2 + 7, 1)
+    poke8(WCMD2 + 8, 0)
+    poke8(WCMD2 + 9, 0)
+    poke8(WCMD2 + 10, 83)                                    # 'S' and length 0: any network
+    poke8(WCMD2 + 11, 0)
+    r = wpriv(WCMD2, 12)
+    if WCSCAN == 0:
+        rlog(" | CSCAN: ")
+        rnum(r)
+    if r >= 0:
+        WCSCAN = 1
+    k = 0
+    while k < 32:
+        poke8(IWR + k, 0)
+        k = k + 1
+    pcopy(IWR, WIF)
+    return r
+
+
 def wscan():
     # a scan (SIOCSIWSCAN), its results read when ready (SIOCGIWSCAN) and taken apart: the access point, its name,
     # its signal, its channel, whether it is locked
-    global SCANB
+    global SCANB, WSLOG
     if SCANB == 0:
         SCANB = sys6(192, 0, 65536, 3, 34, -1, 0)
     k = 0
@@ -8605,10 +8657,16 @@ def wscan():
         poke8(IWR + k, 0)
         k = k + 1
     pcopy(IWR, WIF)
-    r = sys(54, WSOCK, 35608, IWR)                           # SIOCSIWSCAN
+    r = -22
+    if WCSCAN == 0:
+        r = sys(54, WSOCK, 35608, IWR)                       # SIOCSIWSCAN (the standard one)
+    if r == -22:
+        r = cscan()                                          # Broadcom's Android driver: only its own command
     if r < 0:
-        rlog(" | scan: ")
-        rnum(r)
+        if WSLOG < 3:
+            rlog(" | scan: ")
+            rnum(r)
+        WSLOG = WSLOG + 1
         return 0
     t = 0
     n = -11

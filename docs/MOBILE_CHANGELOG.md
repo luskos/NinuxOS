@@ -7,6 +7,14 @@ Settings - so the owner always knows which build is on the phone. How to get it 
 
 Newest first.
 
+- **M0.9.44** (2 December 2026)
+  - The owner's photograph of M0.9.43: **Wi-Fi is up** - bcm4329.ko loaded with its firmware and Sony's calibration
+    (0), the interface eth0 came (00:90:4c:11:22:33), brought up (0) - but every scan answered -22. Broadcom's
+    Android driver (dhd, built with CSCAN) refuses the standard SIOCSIWSCAN on purpose: it takes only the private
+    commands Android's wpa_supplicant sends through SIOCSIWPRIV. Now: "START" (the chip woken, once), then
+    "CSCAN " with its TLV head ('S', 1, 0, 0) and the broadcast SSID ('S', 0); the results are read as before
+    (SIOCGIWSCAN). The standard scan is tried first and dropped once CSCAN works; a failing scan is logged three
+    times only (it filled the log).
 - **M0.9.43** (1 December 2026)
   - The owner's photograph of M0.9.42. Wi-Fi: the driver was never loaded since M0.9.41 - the firmware search
     listed its folders into the same name list the modules were then read from, so the module loop saw /system/etc's
