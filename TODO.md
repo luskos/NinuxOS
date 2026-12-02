@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.3.01 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.3.02 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1256,6 +1256,11 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.3.02** **Written down at the owner's word (2 December 2026)**: T152 - infrastructure nodes (the village's digital telephone
+exchange - 5917, numbers 5917-361-362, registering with the nearest node through the router, presence and Ghost
+Mode, relaying 5917 -> 1000 Sofia -> 1000-1, 1000-2) and the pension mode that makes a device one; T153 - what makes
+the cabinet's room short (63 places a table, drawers one deep, 15.7 MB before the UEFI start, no room reused) and
+three ways out. No code changed.
 - [ ] **v3.3.01** **The build of v3.3.00 stopped on the owner's PC: "no free place for diskmap - the cabinet and every drawer are full"
 (2 December 2026).** The object `letters` took the last place of the drawer `system`, where the map of the disk goes
 after it. Now the letters and the two looks of iOS have a drawer of their own, `visuals` (made as `guestos` and
@@ -4057,7 +4062,7 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.01):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.02):
       107. *The new look (v3.3.00)*: start the desk. The window frames dark grey, their buttons white, green, red; the titles and the
 names under the icons in a smooth, proportional face; the text inside the programs smooth (the same places as before).
 Settings > Screen: try iOS day (the frames light), then Letters: Classic and Smooth. Photograph the desk with a program
@@ -5346,3 +5351,55 @@ pull, the press darkening a button (the mobile has all of them: pyton/examples/c
 eventually is preferable").** A program's interface written once as a page (PARADIGM 5.1): a full screen on the phone,
 a window on the desk; touch and the mouse one pointer, keys named actions. New programs this way first; the old ones
 moved when they are touched anyway. Needs T123 (the shower of pages).
+- [ ] **T152: infrastructure nodes, and the pension mode that makes a device one (the owner, 2 December 2026).**
+*The owner's words, kept*: "we consider pension mode for infrastructure nodes, so there's an option to make it an
+infrastructure node ... for example a digital phone relay - in Bulgaria those occupied a whole room in the building
+where the village's mayoralty works; now obsolete, because analogue, but the same infrastructure model can be used.
+Locally the network of the village can be the areal infrastructure node 5917, as the postal area codes - my number
+could be 5917-361-362. My Wi-Fi could be any router, free or private; with Ninux Mobile it roots to the node 5917, so
+when I call a friend from the same node, whenever he is near an access point or online through his SIM, I see he is
+online, or on a call - or whatever his privacy says: Ghost Mode, not exactly blocked. Whenever a phone has a net
+connection it registers to the nearest node, by asking the Wi-Fi router which is the local node, and registers
+wherever that is held - in the mayor's house - and we call normally, cheaply or free over Wi-Fi. The relay can be
+just a tablet, enough for the traffic: it ping-pongs devices to see whether they are awake and reachable. If need
+be, 5917 relays to 1000 for a call to Sofia, and 1000 serves the local network of Sofia - 1000-1 for Zone B, 1000-2
+Reduta, as the relays need: localizing the whole capital is hard, not impossible with the right planning. So the
+analogue way becomes the same thing, but digital, within Ninux."
+*What it is, in the system's own terms (Claude's reading, to be confirmed by the owner)*:
+- **Pension mode**: a setting of a device (an old phone, a tablet, a PC) that retires it from personal use into
+  serving: it runs no desk for a person, only the node - screen off, on the mains, up all the time. Option 1: chosen
+  at Setup; option 2: a mode switched on later (Settings > Power).
+- **A node** is a relay (PARADIGM 6.5: between two programs stands a relay - here between two people's devices)
+  with a number: the postal code of its area (5917), a sub-zone after a dash where one code is too much for one node
+  (1000-1 Zone B, 1000-2 Reduta). It keeps who is registered with it now and how they can be reached, answers
+  "is 5917-361-362 awake?", carries a call's sound between the two (or only introduces them and lets them talk
+  directly when they can), and relays up to another node for a number outside its area (5917 -> 1000).
+- **A number** is the node's code and the device's own (5917-361-362). It is not an account (DIRECTIVE: no accounts):
+  it is bound to the device's key (T130, Auth sealed by the machine's key), so a node knows the device, not a person
+  with a password.
+- **Registering**: a device with a connection asks the network it is on "which is the local node?" - option 1: the
+  node announces itself on the local network (a broadcast every few seconds; any router carries it, free or private);
+  option 2: the router itself is told the node's address (a name a router's settings can hold). Over a SIM's data,
+  where no local announcement reaches, the device asks the node of its home code (5917) on the internet.
+- **Presence**: online, on a call, away - or **Ghost Mode**: reachable for calls from those it allows, seen as
+  offline by the rest; not blocked. The device says which; the node only repeats it.
+- **The call**: sound over the network (Wi-Fi, a SIM's data) between NinuxOS devices - no modem needed, so it is
+  also the way NinuxOS Mobile calls while its modem stays closed (T125).
+*Questions for the owner before it is built*: who gives out the numbers under a code (the node itself, first come;
+or its keeper); how a node finds the node of another code (a list kept by each, or asking up a chain 5917 -> 1000 ->
+...); whether a call is carried by the node or only introduced; the sound's packing for slow links; what a node
+must never keep (who called whom - privacy by default: nothing written to its disk).
+*Not in scope, said plainly*: calls to ordinary telephone numbers and emergency numbers need the telephone network
+(its operators); this is NinuxOS to NinuxOS.
+- [ ] **T153: the room of the cabinet (the owner asked, 2 December 2026, what makes the drawers' size a problem).**
+Three things of the disk's design (v2.9.59) meet: (1) every table - the cabinet's top and every drawer - has 63
+places, a fixed 2 KB, and the kernel reads drawers only one deep (a drawer inside a drawer is not read), so the
+count is 63 + 63 for every drawer in the top; (2) every object lies in one run of sectors between sector 490 and the
+UEFI start at sector 32768 (0x8000, where the build puts the FAT volume the firmware starts from) - 15.7 MB in all,
+while the stick has gigabytes (the locked source lies 64 MB in); (3) an object that grows is moved behind the last
+one and its old room is not used again by the build, and the kernel's disk_find_room knows no end: it would write
+past 0x8000 into the UEFI start. As of v3.3.01 the cabinet ends 28 sectors before it. Option 1: move the UEFI start
+much further out (e.g. 1 GB, after the source) - the kernel and the build name it in one place each; option 2: the
+cabinet goes on after the UEFI volume (a second region the tables may point into) - nothing moves, but disk_find_room
+must learn the hole; option 3 (with either): drawers inside drawers read by the kernel, and room freed by a moved
+object used again.

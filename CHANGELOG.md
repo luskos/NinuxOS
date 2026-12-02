@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.3.02** (2 December 2026)
+  - Written down: T152 infrastructure nodes and the pension mode (the owner's village exchange, made digital), T153 the room of the cabinet.
 - **v3.3.01** (2 December 2026)
   - The build stopped on a full drawer system: the smooth letters and the iOS looks in a drawer of their own (visuals); Setup puts on iOS at the first start.
 - **v3.3.00** (2 December 2026)
