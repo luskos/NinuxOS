@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Screacher</title>
 <style>
-/* A listening instrument: one tuning strip of the 18 tones across the top, the conversation below it. */
+/* A listening instrument: the 19 tones across the top, the conversation's state, the talk below. */
 :root {
   --bg: #f3f2ef; --panel: #ffffff; --ink: #1b1d22; --dim: #6b6f78; --line: #dcdad4;
   --tone: #2f6df0; --mark: #e0662b; --ok: #1f9d55; --bad: #c93a3a;
@@ -13,7 +13,7 @@
   --mono: "JetBrains Mono", ui-monospace, monospace;
 }
 @media (prefers-color-scheme: dark) {
-  :root { --bg: #111317; --panel: #1a1d23; --ink: #eceef2; --dim: #9096a2; --line: #2a2e36;
+  :root:not([data-theme="light"]) { --bg: #111317; --panel: #1a1d23; --ink: #eceef2; --dim: #9096a2; --line: #2a2e36;
           --tone: #6d9bff; --mark: #ff8a4c; --ok: #3ccf7f; --bad: #ff6b6b; color-scheme: dark; }
 }
 * { box-sizing: border-box; }
@@ -23,14 +23,19 @@ body { background: var(--bg); color: var(--ink); font: 15px/1.5 var(--body);
                 max(24px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
 main { max-width: 640px; margin: 0 auto; display: grid; gap: 16px; }
 h1 { font: 600 26px/1.1 var(--display); margin: 4px 0 0; letter-spacing: -0.01em; }
-.sub { color: var(--dim); margin: 0; }
+.sub { color: var(--dim); margin: 4px 0 0; }
 .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
-.strip { display: grid; grid-template-columns: repeat(18, 1fr); gap: 3px; align-items: end; height: 92px; }
-.bar { background: var(--tone); border-radius: 3px 3px 0 0; height: 2%; opacity: .35; transition: height 60ms linear; }
+.strip { display: grid; grid-template-columns: repeat(19, 1fr); gap: 3px; align-items: end; height: 92px; }
+.bar { background: var(--tone); border-radius: 3px 3px 0 0; height: 2%; opacity: .3; transition: height 60ms linear; }
 .bar.mk { background: var(--mark); }
 .bar.on { opacity: 1; }
-.scale { display: grid; grid-template-columns: repeat(18, 1fr); gap: 3px; font: 10px var(--mono); color: var(--dim);
+.scale { display: grid; grid-template-columns: repeat(19, 1fr); gap: 3px; font: 10px var(--mono); color: var(--dim);
          text-align: center; margin-top: 4px; }
+.mode { display: flex; gap: 6px; flex-wrap: wrap; margin: 12px 0 4px; }
+.mode span { font: 600 12px var(--mono); padding: 4px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--dim); }
+.mode span.on { background: var(--tone); border-color: var(--tone); color: #fff; }
+.mode span.on.good { background: var(--ok); border-color: var(--ok); }
+.mode span.on.warn { background: var(--bad); border-color: var(--bad); }
 .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
 button { font: 600 15px var(--body); border: 0; border-radius: 10px; padding: 12px 16px; cursor: pointer;
          background: var(--tone); color: #fff; }
@@ -39,44 +44,49 @@ button:disabled { opacity: .45; cursor: default; }
 button:focus-visible, input:focus-visible { outline: 3px solid var(--mark); outline-offset: 2px; }
 input[type=text] { flex: 1 1 220px; min-width: 0; font: 15px var(--body); padding: 12px; border-radius: 10px;
                    border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
-.state { font: 13px var(--mono); color: var(--dim); }
+.state { font: 13px var(--mono); color: var(--dim); margin: 6px 0; overflow-wrap: anywhere; }
 .log { display: grid; gap: 8px; }
 .msg { border-left: 3px solid var(--tone); padding: 6px 10px; background: var(--bg); border-radius: 0 8px 8px 0; }
 .msg.out { border-color: var(--mark); }
+.msg.good { border-color: var(--ok); }
 .msg.bad { border-color: var(--bad); color: var(--dim); }
 .msg b { font: 600 12px var(--mono); color: var(--dim); display: block; }
 .msg span { overflow-wrap: anywhere; }
 label.tick { display: flex; gap: 8px; align-items: center; color: var(--dim); }
-.note { color: var(--dim); font-size: 13px; }
+.note { color: var(--dim); font-size: 13px; margin: 8px 0 0; }
 </style>
 </head>
 <body>
 <main>
   <header>
     <h1>Screacher</h1>
-    <p class="sub">Ninux devices talking by sound. It listens only for its own tones (16 tones of 4 bits, 2000 to 5000 Hz, 80 ms each,
-    opened by the call A B A B); other sounds move the bars a little and are never read.</p>
+    <p class="sub">Ninux devices talking by sound. A message opens with a hello trill and closes with a bye trill;
+    between them nothing but its own tones is read. Each message is confirmed, or sung again.</p>
   </header>
 
   <section class="panel" aria-label="What the microphone hears">
     <div class="strip" id="strip"></div>
     <div class="scale" id="scale"></div>
+    <div class="mode" id="mode">
+      <span data-m="off">off</span><span data-m="idle">waiting for hello</span><span data-m="notes">taking notes</span>
+      <span data-m="sing">singing</span><span data-m="wait">waiting for OK</span>
+    </div>
     <p class="state" id="state">Not listening. Tap Listen, then allow the microphone.</p>
     <p class="state" id="syms">tones: -</p>
     <div class="row">
       <button id="listen">Listen</button>
       <button id="selftest" class="ghost">Self test</button>
-      <label class="tick"><input type="checkbox" id="auto" checked> Answer what it hears</label>
+      <label class="tick"><input type="checkbox" id="confirm" checked> Confirm what it hears</label>
     </div>
   </section>
 
   <section class="panel">
     <div class="row">
-      <input type="text" id="text" maxlength="120" value="Hello from Screacher" aria-label="Message to sing">
+      <input type="text" id="text" maxlength="100" value="Hello from Screacher" aria-label="Message to sing">
       <button id="sing">Sing</button>
     </div>
-    <p class="note">Hold the devices 10 to 30 cm apart, speaker to microphone, in a quiet room. About 6 letters a second.
-    Self test: this device sings and hears itself (its own speaker to its own microphone) - if that works, it can hear the PLAY.</p>
+    <p class="note">10 to 30 cm apart, speaker to microphone, a quiet room. All tones lie between 700 and 3300 Hz -
+    what a phone's microphone passes. Self test: this device sings and hears itself.</p>
   </section>
 
   <section class="panel">
@@ -85,39 +95,49 @@ label.tick { display: flex; gap: 8px; align-items: center; color: var(--dim); }
 </main>
 
 <script id="core">
-// Screacher v1 - the same on the phone (pyton/examples/carry/phone.py) and here.
-// A message: marker A B A B, then bytes (length, the text, a CRC-8 of both) as two tones each (the high 4 bits
-// first), then B A. Data tone k: 2000 + 200 k Hz; A 1600 Hz, B 5400 Hz; each tone 80 ms with 5 ms ramps.
+// Screacher v2 - the same on the phone (pyton/examples/carry/phone.py) and here.
+//
+// Tones: 17 data tones, 1000 + 125 k Hz (k 0..16), and two markers, L 700 Hz and H 3300 Hz. Each tone 80 ms, 5 ms ramps.
+// A frame:  silence, HELLO = L H L H L, the data, BYE = H L H L H, silence.
+// The data: bytes [kind << 4 | seq, length, text..., CRC-16 high, low] (CRC-16/CCITT over the bytes before it), each
+// byte as two 4-bit values (high first). A value v is sent as tone t = (previous + 1 + v) mod 17, the previous
+// starting at 0: no tone is ever followed by itself, so every change of tone is one symbol and no clock is needed.
+// Kinds: 0 a message, 1 OK (heard whole), 2 again (heard broken). A message not confirmed is sung again (3 tries).
 var NT = (function () {
-  var SYM = 0.080, RAMP = 0.005;
+  var SYM = 0.080, RAMP = 0.005, L = 17, H = 18, ND = 17;
   var FREQS = [];
-  for (var k = 0; k < 16; k++) FREQS.push(2000 + 200 * k);
-  FREQS.push(1600); FREQS.push(5400);          // 16: A, 17: B
-  var A = 16, B = 17;
+  for (var k = 0; k < ND; k++) FREQS.push(1000 + 125 * k);
+  FREQS.push(700); FREQS.push(3300);
+  var HELLO = [L, H, L, H, L], BYE = [H, L, H, L, H];
 
-  function crc8(bytes) {
-    var c = 0;
-    for (var i = 0; i < bytes.length; i++) {
-      c ^= bytes[i];
-      for (var j = 0; j < 8; j++) c = (c & 0x80) ? ((c << 1) ^ 0x07) & 255 : (c << 1) & 255;
+  function crc16(b) {
+    var c = 0xFFFF;
+    for (var i = 0; i < b.length; i++) {
+      c ^= b[i] << 8;
+      for (var j = 0; j < 8; j++) c = (c & 0x8000) ? ((c << 1) ^ 0x1021) & 0xFFFF : (c << 1) & 0xFFFF;
     }
     return c;
   }
-  function symbols(text) {
+  function frameBytes(kind, seq, text) {
     var b = [];
-    for (var i = 0; i < text.length && b.length < 120; i++) {
+    for (var i = 0; i < text.length && b.length < 100; i++) {
       var c = text.charCodeAt(i);
       b.push(c >= 32 && c < 127 ? c : 63);
     }
-    var all = [b.length].concat(b);
-    all.push(crc8(all));
-    var s = [-1, -1, A, B, A, B];                // two silent tones first: the speaker and the listener settle
-    all.forEach(function (x) { s.push(x >> 4, x & 15); });
-    s.push(B, A, -1);
-    return s;
+    var all = [((kind & 15) << 4) | (seq & 15), b.length].concat(b);
+    var c = crc16(all);
+    all.push(c >> 8, c & 255);
+    return all;
   }
-  function render(text, sr) {
-    var s = symbols(text), n = Math.round(SYM * sr), r = Math.round(RAMP * sr);
+  function symbols(kind, seq, text) {
+    var s = [-1, -1].concat(HELLO), prev = 0;
+    frameBytes(kind, seq, text).forEach(function (x) {
+      [x >> 4, x & 15].forEach(function (v) { prev = (prev + 1 + v) % ND; s.push(prev); });
+    });
+    return s.concat(BYE, [-1]);
+  }
+  function render(kind, seq, text, sr) {
+    var s = symbols(kind, seq, text), n = Math.round(SYM * sr), r = Math.round(RAMP * sr);
     var out = new Float32Array(s.length * n), ph = 0;
     for (var i = 0; i < s.length; i++) {
       if (s[i] < 0) continue;
@@ -132,56 +152,84 @@ var NT = (function () {
     }
     return out;
   }
-  // The listener: every 10 ms, the power of the 18 tones over the last 30 ms (Goertzel); the strongest one, when it
-  // stands well above the rest, is "heard". Runs of the same tone become symbols by their length (80 ms each), so no
-  // clock is needed; the markers frame the message.
-  function Listener(sr, onMessage, onLevels, onSym, onCall) {
+
+  // The listener. Every 10 ms the 19 tones' power over the last 30 ms (Goertzel); the strongest is "heard" when it
+  // stands well over the others and the room's noise. Two modes:
+  //   idle  - only the hello trill is looked for (4 alternations of L and H), with strict thresholds;
+  //   notes - after the hello: looser thresholds, each new data tone (held 30 ms or more) one symbol, until the
+  //           frame's length is read, the bye trill comes, or 1.2 s pass with nothing new.
+  function Listener(sr, cb) {
     var hop = Math.round(sr * 0.010), win = Math.round(sr * 0.030);
-    var buf = new Float32Array(win * 4), fill = 0, since = 0;
+    var buf = new Float32Array(win * 4), fill = 0, since = 0, NB = FREQS.length;
     var coef = FREQS.map(function (f) { return 2 * Math.cos(2 * Math.PI * f / sr); });
-    var cur = -2, run = 0, syms = [], floor = 1e-6, callAt = -1;
+    var floor = 1e-6, mode = "idle", cur = -1, run = 0, marks = [], gap = 0;
+    var last = -1, quiet = 0, nibs = [], prev = 0, byeRun = [], ignore = 0;
+    function setMode(m) { mode = m; if (cb.mode) cb.mode(m); }
     function goertzel(start) {
-      var p = new Array(18);
-      for (var t = 0; t < 18; t++) {
+      var p = new Array(NB);
+      for (var t = 0; t < NB; t++) {
         var s1 = 0, s2 = 0, c = coef[t];
-        for (var i = 0; i < win; i++) {
-          var s0 = buf[start + i] + c * s1 - s2; s2 = s1; s1 = s0;
-        }
+        for (var i = 0; i < win; i++) { var s0 = buf[start + i] + c * s1 - s2; s2 = s1; s1 = s0; }
         p[t] = s1 * s1 + s2 * s2 - c * s1 * s2;
       }
       return p;
     }
-    function emit(label, hops) {
-      if (label < 0 || hops < 3) return;
-      var n = Math.max(1, Math.round(hops / 8));
-      for (var i = 0; i < n; i++) { syms.push(label); if (onSym) onSym(label); }
-      decode();
+    function bytesOf() {
+      var b = [];
+      for (var i = 0; i + 1 < nibs.length; i += 2) b.push(nibs[i] * 16 + nibs[i + 1]);
+      return b;
     }
-    function decode() {
-      // find A B A B; read the length, then 2 (length + 2) data symbols
-      for (var i = 0; i + 3 < syms.length; i++) {
-        if (syms[i] === A && syms[i + 1] === B && syms[i + 2] === A && syms[i + 3] === B) {
-          if (onCall && callAt !== i) { callAt = i; onCall(); }
-          var d = [], j = i + 4;
-          while (j < syms.length && syms[j] < 16) { d.push(syms[j]); j++; }
-          if (d.length >= 2) {
-            var len = d[0] * 16 + d[1], need = 2 * (len + 2);
-            if (d.length >= need || (j < syms.length && syms[j] === B)) {
-              var bytes = [];
-              for (var k = 0; k + 1 < d.length && bytes.length < len + 2; k += 2) bytes.push(d[k] * 16 + d[k + 1]);
-              var ok = bytes.length === len + 2 && crc8(bytes.slice(0, len + 1)) === bytes[len + 1];
-              var text = String.fromCharCode.apply(null, bytes.slice(1, 1 + len));
-              syms = syms.slice(j);
-              callAt = -1;
-              onMessage(text, ok);
-              return;
-            }
-          }
-          if (i > 0) syms = syms.slice(i);
-          return;
+    function finish(why) {
+      var b = bytesOf(), res = { ok: false, kind: -1, seq: -1, text: "", why: why };
+      if (b.length >= 2) {
+        res.kind = b[0] >> 4; res.seq = b[0] & 15;
+        var len = b[1];
+        var tb = b.slice(2, 2 + Math.min(len, Math.max(0, b.length - 2)));
+        res.text = String.fromCharCode.apply(null, tb.map(function (x) { return x >= 32 && x < 127 ? x : 63; }));
+        if (b.length === len + 4) {
+          var c = crc16(b.slice(0, len + 2));
+          res.ok = c === (b[len + 2] * 256 + b[len + 3]);
         }
       }
-      if (syms.length > 400) syms = syms.slice(-8);
+      nibs = []; last = -1; prev = 0; marks = []; byeRun = [];
+      ignore = 60;                                            // the bye's trill still sounding: not a new hello
+      setMode("idle");
+      if (b.length > 0 && cb.message) cb.message(res);
+    }
+    function need() {
+      if (nibs.length < 4) return 1e9;
+      return 2 * (bytesOf()[1] + 4);
+    }
+    function onRun(label, hops) {
+      // a run of one tone ended (label -1: silence or noise)
+      if (mode === "idle") {
+        if (ignore > 0) return;
+        if (label === L || label === H) {
+          if (hops >= 3 && hops <= 20) {
+            if (marks.length && marks[marks.length - 1] === label) marks = [];
+            marks.push(label); gap = 0;
+            if (marks.length >= 4) { marks = []; nibs = []; last = -1; prev = 0; quiet = 0; byeRun = []; setMode("notes"); }
+          }
+        } else if (label >= 0 && hops >= 3) marks = [];
+        return;
+      }
+      // taking notes
+      if (label < 0 || hops < 3) return;
+      if (label === L || label === H) {
+        if (nibs.length === 0) return;                         // the hello's last tones
+        if (!byeRun.length || byeRun[byeRun.length - 1] !== label) byeRun.push(label);
+        if (byeRun.length >= 2) finish("bye");
+        return;
+      }
+      byeRun = [];
+      if (label === last) return;                              // the same tone, broken by a dip: one symbol
+      last = label; quiet = 0;
+      var v = (label - prev - 1 + 2 * ND) % ND;
+      prev = label;
+      if (v > 15) v = 15;                                      // (impossible when heard right; the CRC tells)
+      nibs.push(v);
+      if (cb.symbol) cb.symbol(label, v);
+      if (nibs.length >= need()) finish("length");
     }
     this.feed = function (x) {
       for (var i = 0; i < x.length; i++) {
@@ -191,19 +239,25 @@ var NT = (function () {
         if (since >= hop && fill >= win) {
           since = 0;
           var p = goertzel(fill - win), best = -1, bv = 0, sum = 0;
-          for (var t = 0; t < 18; t++) { sum += p[t]; if (p[t] > bv) { bv = p[t]; best = t; } }
-          var rest = (sum - bv) / 17;
+          for (var t = 0; t < NB; t++) { sum += p[t]; if (p[t] > bv) { bv = p[t]; best = t; } }
+          var rest = (sum - bv) / (NB - 1);
           floor = 0.995 * floor + 0.005 * Math.min(rest, bv);
-          var label = (bv > 8 * rest && bv > 20 * floor) ? best : -1;
-          if (onLevels) onLevels(p, label, floor);
+          var strict = mode === "idle";
+          var label = (bv > (strict ? 10 : 5) * rest && bv > (strict ? 25 : 8) * floor) ? best : -1;
+          if (cb.levels) cb.levels(p, label, floor);
           if (label === cur) run++;
-          else { emit(cur, run); cur = label; run = 1; }
+          else { onRun(cur, run); cur = label; run = 1; }
+          if (ignore > 0) ignore--;
+          if (mode === "notes") { quiet++; if (quiet > 120) finish("silence"); }
+          if (mode === "idle" && marks.length) { gap++; if (gap > 40) marks = []; }
         }
       }
     };
-    this.flush = function () { emit(cur, run); cur = -2; run = 0; };
+    this.flush = function () { onRun(cur, run); cur = -1; run = 0; if (mode === "notes") finish("end"); };
+    this.reset = function () { cur = -1; run = 0; marks = []; nibs = []; last = -1; prev = 0; byeRun = []; ignore = 0; setMode("idle"); };
   }
-  return { FREQS: FREQS, symbols: symbols, render: render, Listener: Listener, crc8: crc8 };
+  return { FREQS: FREQS, L: L, H: H, symbols: symbols, render: render, Listener: Listener, crc16: crc16,
+           frameBytes: frameBytes };
 })();
 if (typeof module !== "undefined") module.exports = NT;
 </script>
@@ -212,106 +266,163 @@ if (typeof module !== "undefined") module.exports = NT;
 (function () {
   var strip = document.getElementById("strip"), scale = document.getElementById("scale");
   var stateEl = document.getElementById("state"), logEl = document.getElementById("log");
+  var symsEl = document.getElementById("syms"), modeEl = document.getElementById("mode");
   var bars = [];
   NT.FREQS.forEach(function (f, i) {
     var d = document.createElement("div");
-    d.className = "bar" + (i >= 16 ? " mk" : "");
+    d.className = "bar" + (i >= 17 ? " mk" : "");
     strip.appendChild(d); bars.push(d);
     var l = document.createElement("div");
-    l.textContent = i < 16 ? i.toString(16).toUpperCase() : (i === 16 ? "A" : "B");
+    l.textContent = i < 17 ? i.toString(17).toUpperCase() : (i === NT.L ? "L" : "H");
     scale.appendChild(l);
   });
-  var ctx = null, listener = null, singing = false, first = true, selfTest = false, symText = "";
-  var symsEl = document.getElementById("syms");
+  var ctx = null, listener = null, singing = false, first = true, selfText = null, symText = "";
+  var heardMode = "off", seq = Math.floor(Math.random() * 16);
+  var pending = null;                                   // {seq, text, tries, timer}
+  var lastIn = { seq: -1, text: null };
 
+  function showMode() {
+    var m = singing ? "sing" : pending && pending.waiting ? "wait" : heardMode;
+    modeEl.querySelectorAll("span").forEach(function (s) { s.classList.toggle("on", s.dataset.m === m); });
+  }
   function addLog(kind, who, text) {
     if (first) { logEl.textContent = ""; first = false; }
     var m = document.createElement("div");
-    m.className = "msg" + (kind === "out" ? " out" : kind === "bad" ? " bad" : "");
+    m.className = "msg " + kind;
     var b = document.createElement("b");
     b.textContent = who + " - " + new Date().toLocaleTimeString();
     var s = document.createElement("span");
     s.textContent = text;
     m.appendChild(b); m.appendChild(s);
     logEl.insertBefore(m, logEl.firstChild);
+    return m;
   }
-
-  function sing(text) {
+  function play(kind, sq, text, done) {
     if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
-    var data = NT.render(text, ctx.sampleRate);
+    var data = NT.render(kind, sq, text, ctx.sampleRate);
     var ab = ctx.createBuffer(1, data.length, ctx.sampleRate);
     ab.copyToChannel(data, 0);
     var src = ctx.createBufferSource();
     src.buffer = ab;
     src.connect(ctx.destination);
-    singing = true;                                  // not listening to itself (unless it is the self test)
-    src.onended = function () { singing = false; if (listener) listener.flush(); };
+    singing = true; showMode();
+    src.onended = function () {
+      singing = false;
+      if (listener && selfText === null) listener.reset();      // what it heard of itself is dropped
+      showMode();
+      if (done) done();
+    };
     src.start();
-    addLog("out", "sung", text);
   }
-
-  var SELF = "Screacher self test", pendingSelf = false;
-  function runSelf() {
-    selfTest = true;
-    setTimeout(function () { selfTest = false; }, 12000);
-    sing(SELF);
+  function send(text) {
+    if (pending) clearTimeout(pending.timer);
+    seq = (seq + 1) % 16;
+    pending = { seq: seq, text: text, tries: 0, el: addLog("out", "sung", text) };
+    attempt();
   }
-  document.getElementById("selftest").addEventListener("click", function () {
-    if (listener) runSelf();
-    else { pendingSelf = true; document.getElementById("listen").click(); }
-  });
+  function attempt() {
+    var p = pending;
+    p.tries++;
+    p.waiting = false;
+    p.el.querySelector("b").textContent = "sung, try " + p.tries + " of 3 - " + new Date().toLocaleTimeString();
+    play(0, p.seq, p.text, function () {
+      if (pending !== p) return;
+      if (!listener) { p.el.querySelector("b").textContent += " - not listening, so not confirmed"; pending = null; return; }
+      p.waiting = true; showMode();
+      p.timer = setTimeout(function () {                          // no OK within 4 s: again
+        if (pending !== p) return;
+        if (p.tries < 3) attempt();
+        else { p.el.className = "msg bad"; p.el.querySelector("b").textContent += " - never confirmed"; pending = null; showMode(); }
+      }, 4000);
+    });
+  }
+  function onMessage(r) {
+    if (selfText !== null && singing) {
+      var good = r.ok && r.text === selfText;
+      addLog(good ? "good" : "bad", good ? "self test passed - it heard itself" : "self test: heard broken", r.text);
+      selfText = null;
+      return;
+    }
+    if (r.kind === 1 || r.kind === 2) {
+      if (pending && pending.waiting && r.seq === pending.seq) {
+        clearTimeout(pending.timer);
+        if (r.kind === 1 && r.ok) {
+          pending.el.className = "msg good";
+          pending.el.querySelector("b").textContent += " - confirmed";
+          pending = null;
+        } else if (pending.tries < 3) attempt();
+      }
+      showMode();
+      return;
+    }
+    if (!r.ok) {
+      addLog("bad", "heard broken (" + r.why + ")", r.text);
+      if (r.seq >= 0 && document.getElementById("confirm").checked) setTimeout(function () { play(2, r.seq, ""); }, 400);
+      return;
+    }
+    var again = r.seq === lastIn.seq && r.text === lastIn.text;
+    lastIn = { seq: r.seq, text: r.text };
+    if (!again) addLog("in", "heard", r.text);
+    if (document.getElementById("confirm").checked) setTimeout(function () { play(1, r.seq, ""); }, 400);
+  }
 
   document.getElementById("sing").addEventListener("click", function () {
     var t = document.getElementById("text").value.trim();
-    if (t) sing(t);
+    if (t) send(t);
   });
-
-  document.getElementById("listen").addEventListener("click", function () {
-    var btn = this;
+  function startListening(then) {
+    if (listener) { if (then) then(); return; }
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      stateEl.textContent = "This browser gives no microphone here. Open the file in Chrome from the phone's own storage.";
+      stateEl.textContent = "This browser gives no microphone here. Open the file in Chrome.";
       return;
     }
     if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+    ctx.resume();
     navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } })
       .then(function (stream) {
         var srcNode = ctx.createMediaStreamSource(stream);
         var proc = ctx.createScriptProcessor(2048, 1, 1);
-        listener = new NT.Listener(ctx.sampleRate, function (text, ok) {
-          stateEl.textContent = "Listening at " + ctx.sampleRate + " Hz - waiting for a call.";
-          if (!ok) { addLog("bad", "heard (garbled)", text); return; }
-          if (selfTest && text === SELF) {
-            selfTest = false;
-            addLog("in", "self test passed - this device heard itself", text);
-            return;
+        listener = new NT.Listener(ctx.sampleRate, {
+          message: onMessage,
+          mode: function (m) {
+            heardMode = m; showMode();
+            if (m === "notes") { symText = ""; stateEl.textContent = "Hello heard - taking notes ..."; }
+            else stateEl.textContent = "Listening at " + ctx.sampleRate + " Hz - waiting for a hello.";
+          },
+          symbol: function (label, v) {
+            symText = (symText + v.toString(16).toUpperCase()).slice(-60);
+            symsEl.textContent = "tones: " + symText;
+          },
+          levels: function (p, label, floor) {
+            for (var i = 0; i < p.length; i++) {
+              var h = Math.sqrt(p[i] / (60 * floor + 1e-12)) * 100;    // against the room's noise
+              bars[i].style.height = Math.max(2, Math.min(100, h)) + "%";
+              bars[i].classList.toggle("on", i === label);
+            }
           }
-          addLog("in", "heard", text);
-          if (document.getElementById("auto").checked && text.indexOf("OK:") !== 0)
-            setTimeout(function () { sing("OK: " + text.slice(0, 40)); }, 700);
-        }, function (p, label, floor) {
-          for (var i = 0; i < 18; i++) {
-            // against the room's noise, not against the loudest: noise stays low, only its own tones light
-            var h = Math.sqrt(p[i] / (40 * floor + 1e-12)) * 100;
-            bars[i].style.height = Math.max(2, Math.min(100, h)) + "%";
-            bars[i].classList.toggle("on", i === label);
-          }
-        }, function (label) {
-          symText = (symText + (label < 16 ? label.toString(16).toUpperCase() : label === 16 ? "<" : ">")).slice(-48);
-          symsEl.textContent = "tones: " + symText;
-        }, function () {
-          stateEl.textContent = "A call heard (< > < >) - reading the message ...";
         });
-        proc.onaudioprocess = function (e) { if (!singing || selfTest) listener.feed(e.inputBuffer.getChannelData(0)); };
+        proc.onaudioprocess = function (e) { if (!singing || selfText !== null) listener.feed(e.inputBuffer.getChannelData(0)); };
         srcNode.connect(proc);
         proc.connect(ctx.destination);
-        stateEl.textContent = "Listening at " + ctx.sampleRate + " Hz - waiting for a call.";
-        btn.disabled = true;
-        if (pendingSelf) { pendingSelf = false; runSelf(); }
+        heardMode = "idle"; showMode();
+        stateEl.textContent = "Listening at " + ctx.sampleRate + " Hz - waiting for a hello.";
+        document.getElementById("listen").disabled = true;
+        if (then) then();
       })
       .catch(function (err) {
-        stateEl.textContent = "The microphone was refused (" + err.name + "). Allow it in the browser, then tap Listen again.";
+        stateEl.textContent = "The microphone was refused (" + err.name + "). Allow it, then tap Listen again.";
       });
+  }
+  document.getElementById("listen").addEventListener("click", function () { startListening(); });
+  document.getElementById("selftest").addEventListener("click", function () {
+    startListening(function () {
+      selfText = "Screacher self test";
+      play(0, 0, selfText, function () { setTimeout(function () {
+        if (selfText !== null) { addLog("bad", "self test: heard nothing of itself", "raise the volume"); selfText = null; }
+      }, 1500); });
+    });
   });
+  showMode();
 })();
 </script>
 </body>

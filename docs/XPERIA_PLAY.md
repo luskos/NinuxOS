@@ -140,12 +140,13 @@ it wants the Android boot image (`ANDROID!` header). `boot - OKAY` and the phone
 stays, because there is no Android to redraw over it. (The unlock/boot cycle drops the phone out of fastboot -
 give it a moment on the Sony logo and re-enter.)
 
-## Screacher - talking to another device by sound (M0.9.51)
+## Screacher - talking to another device by sound (v2, M0.9.53)
 
 1. Copy `tools/mobile/screacher.html` to the other device (the A35, a laptop) and open it in Chrome. Tap **Listen**
    and allow the microphone. **Self test** there first: it sings and hears itself - then its microphone works.
 2. On the PLAY: home, second page, **Screacher** -> **Listen**, then **Self test** (the PLAY hears its own speaker).
-3. Then between the two: "Sing hello" on one, the other shows it; with "Answer" on it sings "OK: ..." back.
+3. Then between the two: "Sing hello" on one; the other takes notes after the hello trill, shows the message and
+   sings OK; the singer shows "confirmed" - or sings it again (3 tries). Both sides must be v2 (M0.9.53 and today's page).
    10-30 cm apart, speaker to microphone, a quiet room, the volume up.
 
 Other sounds move the page's bars a little but are never read: only the call (A B A B) opens a message. If the PLAY's

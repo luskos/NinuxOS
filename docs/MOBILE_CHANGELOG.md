@@ -7,6 +7,29 @@ Settings - so the owner always knows which build is on the phone. How to get it 
 
 Newest first.
 
+- **M0.9.53** (2 December 2026)
+  - The owner: "they don't listen to each other well, there is no distinct start listen, end listen tone, like
+    hello-bye ... do it proper, design it well"; the PLAY's microphone: "handset_tx on 0, its own 2048 x 8, 8000 Hz".
+    That rate was the main fault: half of v1's tones (4000 - 5400 Hz) cannot exist in a recording of 8000 Hz.
+  - **Screacher v2**, designed as a conversation:
+    - All tones between 700 and 3300 Hz - what a phone's microphone passes, under half of 8000 Hz. 17 data tones
+      (1000 + 125 k Hz) and two markers, L 700 and H 3300 Hz.
+    - **Hello** (L H L H L) opens a frame, **bye** (H L H L H) closes it. The listener has two modes: waiting for a
+      hello (strict - only the trill opens anything) and taking notes (looser, until the length is read, the bye
+      comes or 1.2 s pass); after a frame the bye's trill is not taken for a new hello.
+    - No clock: a value is sung as the tone (previous + 1 + value) mod 17, so a tone never follows itself and each
+      change of tone is exactly one symbol - v1 counted a repeated tone by its length, the first thing echo broke.
+    - Each frame: kind and number, length, the text, a CRC-16. Kinds: a message, OK, again. The listener answers
+      OK (whole) or "again" (broken); the singer, with no OK in 4 s, sings it again - 3 tries, then "never
+      confirmed". A message sung again because its OK was lost is not shown twice.
+    - Neither listens to itself while singing (but in the self test); the PLAY's ear is deaf to its own song and
+      300 ms after it.
+  - The PLAY's ear now asks for 8000 Hz first (its own); the page shows the mode (off, hello?, notes, singing, OK?).
+  - Tested: the codec at 8000, 16000, 48000 Hz, quiet and loud, noise, echo: 52 of 54 whole (the two others broken
+    and so sung again); 30 s of noise and stray marker-like tones: nothing; a message followed by its OK: both read.
+    The PLAY in the emulator: a recording of a chord, talk-like sweeps, the PLAY's song, the page's OK and the
+    page's own message - both messages read whole, the OK sung back, nothing false; no OK: tries 1, 2, 3, then
+    "never confirmed".
 - **M0.9.52** (2 December 2026)
   - The owner, Screacher on the PLAY: "mic: handset_tx on -16, no msm_pcm_in -13". The 7x30's recorder
     (qdsp5v2 audio_pcm_in) takes only a read-only open - read + write is refused with -13 ("non tunnel encoding
