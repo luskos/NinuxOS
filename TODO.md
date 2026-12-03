@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.3.13 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.3.14 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1262,6 +1262,24 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.3.14** **The store, step 2: its form - root, list, pieces, seals, wiping, one step back (T154; the owner, 2 December 2026:
+"t154 - store, like storage store ... design it good, 2, and here is about privacy again and security most than
+anything").** The design is docs/STORE.md; the form is pyton/storedisk.py, a library of PyTon like basedisk. *What it
+keeps*: two roots (a change writes into the older slot: a cut leaves the other whole), the list - a line a thing:
+path, kind, length, pieces - lying among the pieces at no fixed place, and the pieces, at most 64 KB each, wherever
+there is room (a film needs no free stretch of its own). Paths are drawers as deep as one likes (music/2026/song);
+st_list shows what lies right inside one; st_drawer makes an empty one. *Security*: every piece, the list and the root
+carry a seal reckoned by the system with a key no program sees (the seal call - the kernel's HMAC-SHA-256 in step 3);
+a piece's seal takes in its path, its number and its place, so a piece edited, moved or renamed on the disk fails, and
+a store made with another key is not taken at all. What is dropped or written over is wiped as soon as neither kept
+list needs it; st_undo turns the store back one step (T86). All or nothing: pieces, then the list, then the root. The
+known limit is said in the design: an older sealed root copied back turns the store back (closed in step 6 by a
+counter outside it). **Tested** (pyton/examples/storedisk_example.py, under Python): deep drawers, a 198 890-byte
+thing in four pieces, found again after a start, dropped and brought back, the old version wiped, a changed piece
+found (st_bad), another key's store refused, the power cut after 0 .. 7 writes of a save - the old found 4 times, the
+new 4, never neither; a torn root - the other taken. Compiled and assembled by PyTon (83 functions); not run as a
+program here (it is a Windows program: pyton/test.py runs both on the owner's machine). Next, step 3: the kernel's
+part - the store's stretch behind the source, its calls through the data key, the seal call.
 - [ ] **v3.3.13** **Zipper among the system programs of the menu (T47).** The drawer `system` was full (63 places); the pages donate
 and qr_donate - opened by name, never from that drawer - went to the archive, and Zipper took the room (apps/places.txt).
 Seen in QEMU: N > System programs shows Copycat, Calc, Chronos, Paint, Theme, Zipper.
@@ -4218,7 +4236,9 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.13):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.14):
+      118. *The store's form (v3.3.14)*: on the PC, `python pyton/test.py storedisk_example` - the two runs (Python and the
+compiled program) must say the same; docs/STORE.md is the design to read and say yes or no to.
       117. *Zipper in the menu (v3.3.13)*: N > System programs - Zipper is there and opens; the Donate page still opens by its name.
       116. *The buttons (v3.3.12)*: any window - white, light green, orange-red, each a small bead lit from above. Say if
 the colours or the volume should go further or back.
