@@ -1098,6 +1098,22 @@ sys_window_h:                           ; how tall
 sys_shell_state:                        ; 0 nothing asked, 1 on its way, 2 the answer is there
         mov edi, 0x13
         NINUX_API 0x118
+sys_stick_list:                         ; -> the last folder of a stick `files` listed, as it said it (v3.3.11, T145)
+        mov rax, [rel ninux_stick_room]
+        test rax, rax
+        jnz .have
+        mov edi, 0x2000
+        call rt_alloc
+        mov [rel ninux_stick_room], rax
+.have:
+        mov byte [rax], 0
+        mov edi, 0x25
+        mov rsi, rax
+        mov edx, 0x2000
+        mov rax, [rel ninux_api]
+        call [rax + 0x118]
+        mov rax, [rel ninux_stick_room]
+        ret
 sys_shell_answer:                       ; -> what the shell said, a text (16 KB of room, taken once)
         mov rax, [rel ninux_shell_room]
         test rax, rax
@@ -2403,6 +2419,7 @@ ninux_lt_way:   db 'letters_way', 0
 ninux_fr_name:  db 'frame_look', 0
 ninux_fs_name:  db 'frame_side', 0
         align 8
+ninux_stick_room: dq 0
 ninux_flat_stride: dq 0
 ninux_flat_hw:  dq 0
 ninux_flat_hh:  dq 0

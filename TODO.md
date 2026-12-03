@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.3.10 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.3.11 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1262,6 +1262,18 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.3.11** **Explorer walks a USB stick or card - FAT, exFAT, NTFS, ext (T145 e; the owner: "even the file manager on the desktop
+version can have" it).** At the top of the cabinet Explorer has a first row **USB stick**: Enter wakes the USB (the
+first time), reads the stick and shows its folder as it shows a drawer - folders first with their mark, files with
+their sizes, the path above ("USB stick > exFAT volume, the folder /DOCS"); Enter on a folder goes in, Backspace goes up,
+and from the stick's top back to the cabinet; Enter on a file asks for it to come into the cabinet (files get - in
+maintenance mode); letters jump. *What made it possible*: the system reads these volumes since v3.0.67 (`files`; the
+object lolz for all but FAT32), but what lolz printed while the desk ran went to the log, never to the program that had
+asked. Now lolz also hands the kernel the folder it listed (hw 33, hw_list_keep - 8 KB) and a program of the desk reads
+it with `stick_list()` (the programs function 0x25). **Tested in QEMU** with test/lolz/exfat.img as a USB stick: the
+top folder (DOCS, big.bin, hello.txt, Кирилица.txt), into DOCS (a long name with spaces, notes.txt). Not yet: what
+`files get` answers comes back the same way (Explorer says it was asked); writing to such a stick; the cabinet of
+NinuxOS on a card (T145 a, b, d).
 - [ ] **v3.3.10** **Windows that feel like the phone, part 2 (T150): a pressed button darkens, a new window opens from its middle (2
 December 2026; the owner: "ok keep working on it").** *The press*: a click on the white, green or red button of a
 window's bar darkens that button to 60 per cent for 90 ms, then puts it back and does what it does (close, put away,
@@ -4195,7 +4207,9 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.10):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.11):
+      115. *Explorer and a stick (v3.3.11)*: a stick or card in (any of FAT32, exFAT, NTFS), Explorer, the first row USB stick:
+its folders and files; into a folder and back; the names in Cyrillic too.
       114. *The window buttons and the opening (v3.3.10)*: open a program - outlines grow from its middle; press the white,
 green, red buttons - each darkens for a moment before it acts. Say whether it feels right or too slow.
       113. *Scripts with stars (v3.3.09)*: in the shell `echo a *version *echo b` - three in order, each said as [*N]; in Deskoff

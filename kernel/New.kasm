@@ -837,6 +837,8 @@ split_service:                          ; stands for the end of the programs fun
         je near look_ink_service
         cmp rdi,0x24                    ; v3.3.06 (T18): the login screen asks for the administrator's password
         je near login_service
+        cmp rdi,0x25                    ; v3.3.11 (T145): the last folder of a stick lolz listed
+        je near stick_service
         cmp rdi,0x15                    ; v3.1.02: how big the program's window is now
         je near window_service
         cmp rdi,0x16
@@ -6779,7 +6781,7 @@ lolz_files_same:
         retq
 
 hw_service:
-        cmp rdi,32
+        cmp rdi,33
         ja hw_nothing
         lea rax,[rel hw_jumps]
         jmp [rax+rdi*8]
@@ -7052,6 +7054,7 @@ hw_jumps:
         dq hw_out_byte, hw_cwd_byte, hw_cwd_set, hw_battery, hw_alloc, hw_base, hw_out_take
         dq hw_out_whole, hw_strain_check, hw_kernel_write, hw_ob_where     ; 26 - 29 (v3.2.26, T136: vDNA's strains)
         dq hw_cpuid, hw_msr, hw_acpi_find                                   ; 30 - 32 (v3.2.47: the GPU path, VT-x)
+        dq hw_list_keep                                                     ; 33 (v3.3.11, T145: the folder of a stick, kept)
 hw_table:
         times 44 dq 0
 hw_tabs:
@@ -7362,6 +7365,60 @@ hw_cwd_byte:
         lea rax,[rel lolz_cwd]
         movzx eax,byte [rax+rsi]
         retq
+hw_list_keep:                           ; v3.3.11 (T145): rsi = the folder lolz has just listed, as it said it - kept
+        lea rdi,[rel stick_list]        ; for the programs of the desk (the programs function 0x25): what lolz
+        mov ecx,8190                    ; prints while the desk runs reaches the log, not a program that asked
+hw_list_letter:
+        mov al,[rsi]
+        mov [rdi],al
+        test al,al
+        jz hw_list_done
+        inc rsi
+        inc rdi
+        dec ecx
+        jnz hw_list_letter
+        mov byte [rdi],0x0
+hw_list_done:
+        inc qword [rel stick_list_n]
+        xor eax,eax
+        retq
+
+stick_service:                          ; the programs function 0x25: rsi = room, rdx = its size -> the last folder of a
+        push rbx                        ; stick lolz listed, copied there (a zero after it); rax = how many lists so far
+        push r12
+        mov rbx,rsi
+        mov r12,rdx
+        mov rdi,rsi
+        mov rsi,rdx
+        call memory_ok
+        test eax,eax
+        jz stick_service_no
+        cmp r12,0x2
+        jb stick_service_no
+        lea rsi,[rel stick_list]
+        mov rdi,rbx
+        lea rcx,[r12-1]
+stick_service_letter:
+        mov al,[rsi]
+        mov [rdi],al
+        test al,al
+        jz stick_service_done
+        inc rsi
+        inc rdi
+        dec rcx
+        jnz stick_service_letter
+        mov byte [rdi],0x0
+stick_service_done:
+        mov rax,[rel stick_list_n]
+        pop r12
+        pop rbx
+        retq
+stick_service_no:
+        mov rax,-1
+        pop r12
+        pop rbx
+        retq
+
 hw_cwd_set:
         lea rdi,[rel lolz_cwd]
         mov ecx,254
@@ -7380,6 +7437,10 @@ hw_cwd_done:
         retq
 
         align 8, db 0
+stick_list_n:
+        dq 0
+stick_list:
+        times 8192 db 0
 hw_buf:
         dq 0
 hw_out:

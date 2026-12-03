@@ -537,16 +537,22 @@ def _do(what):
     label = ["", "the Windows volume (NTFS)", "the exFAT volume", "the Linux volume (ext)", "the FAT volume"][FS]
     if what == "":
         items = _list(recs[len(recs) - 1])
-        print("On " + label + ", the folder " + (shown if shown != "" else "/") + ":")
+        head = "On " + label + ", the folder " + (shown if shown != "" else "/") + ":"
+        print(head)
+        kept = head + "\n"                     # v3.3.11 (T145): the same lines kept for the desk's programs (Explorer)
         n = 0
         for e in items:
             n = n + 1
             if n <= 300:
                 num = ("   " + str(n))[-4:]
                 if e[2]:
-                    print(num + "  [folder]      " + e[0])
+                    line = num + "  [folder]      " + e[0]
                 else:
-                    print(num + "  " + ("            " + str(e[3]))[-12:] + "  " + e[0])
+                    line = num + "  " + ("            " + str(e[3]))[-12:] + "  " + e[0]
+                print(line)
+                if len(kept) + len(line) < 8000:
+                    kept = kept + line + "\n"
+        hw_text(33, kept)
         if n > 300:
             print("  ... and " + str(n - 300) + " more (they can be named all the same).")
         if n == 0:
