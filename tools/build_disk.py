@@ -506,6 +506,10 @@ def put(img, tables, e, data):
     need = (len(data) + SECTOR - 1) // SECTOR
     if need > sectors:
         lba = free_sector(img, tables)
+        if lba < EFI_AT and lba + room(need) > EFI_AT:  # v3.3.05 (T154): the first stretch full - the second one
+            lba = max(lba, CAB2_AT)
+        if lba >= CAB2_AT and lba + room(need) > CAB2_END:
+            sys.exit('build: the cabinet is full - both its stretches (to sector %d and %d - %d)' % (EFI_AT, CAB2_AT, CAB2_END))
         if (lba + need) * SECTOR > len(img):
             img.extend(b'\0' * ((lba + need) * SECTOR - len(img)))
         sectors = need
@@ -811,15 +815,18 @@ def suits(img, tables):
 
 
 EFI_AT = 0x8000                         # where the small FAT volume of the UEFI start begins (the kernel looks there)
+EFI_SECTORS = 6144                      # v3.3.05 (T154): the volume only as big as it must be (FAT16: 6005 clusters)
+CAB2_AT = EFI_AT + EFI_SECTORS          # v3.3.05 (T154): the cabinet's second stretch, behind the UEFI volume ...
+CAB2_END = 0xC800                       # ... up to the guest's area (the kernel: CAB2_AT, CAB2_END, cab_find_room)
 
 
 def uefi_volume(nasm, img, tables, changed):
-    """boot/Uefi.kasm -> EFI/BOOT/BOOTX64.EFI in a FAT16 volume marked NINUXEFI at sector 0x8000, to the end
-    of the image; and its line in the table of partitions, so that a UEFI firmware finds it."""
-    total = len(img) // SECTOR - EFI_AT
-    if total < 6000:
-        changed.append('no room in the image for the UEFI start (it wants the image to reach past sector 0x8000)')
-        return
+    """boot/Uefi.kasm -> EFI/BOOT/BOOTX64.EFI in a FAT16 volume marked NINUXEFI at sector 0x8000, EFI_SECTORS long
+    (v3.3.05: it reached to the end of the image; behind it now lies the cabinet's second stretch); and its line in the
+    table of partitions, so that a UEFI firmware finds it."""
+    total = EFI_SECTORS
+    if len(img) < (EFI_AT + total) * SECTOR:
+        img += bytes((EFI_AT + total) * SECTOR - len(img))
     font = None
     for t in tables:
         for e, n, lba, sectors, ident in t.entries(img):
@@ -837,9 +844,11 @@ def uefi_volume(nasm, img, tables, changed):
         if r.returncode != 0:
             sys.exit('build: nasm stopped on boot/Uefi.kasm' + chr(10) + r.stderr[:3000])
     efi = open(out, 'rb').read()
-    last = max(lba + sectors for t in tables for e, n, lba, sectors, ident in t.entries(img))
-    if last > EFI_AT:
-        sys.exit('build: the cabinet reaches sector %d - past 0x8000, where the UEFI start lies' % last)
+    for t in tables:
+        for e, n, lba, sectors, ident in t.entries(img):
+            if lba < CAB2_AT and lba + sectors > EFI_AT:
+                sys.exit('build: the object %s (sectors %d - %d) lies across the UEFI start (%d - %d)'
+                         % (n, lba, lba + sectors, EFI_AT, CAB2_AT))
     fat_sectors = 53
     root_sectors = 32
     first = 1 + 2 * fat_sectors + root_sectors                # the sector of cluster 2
@@ -882,15 +891,16 @@ def uefi_volume(nasm, img, tables, changed):
     put(4, efi)
     v[SECTOR:SECTOR + len(fat)] = fat
     v[SECTOR + len(fat):SECTOR + 2 * len(fat)] = fat
-    img[EFI_AT * SECTOR:] = v
+    img[EFI_AT * SECTOR:(EFI_AT + total) * SECTOR] = v
     # the table of partitions: NinuxOS's own up to the volume, then the volume as an EFI system partition
     struct.pack_into('<II', img, 0x1BE + 8, 1, EFI_AT - 1)
     img[0x1CE:0x1DE] = bytes([0, 0xFE, 0xFF, 0xFF, 0xEF, 0xFE, 0xFF, 0xFF]) + struct.pack('<II', EFI_AT, total)
     changed.append('the UEFI start (boot/Uefi.kasm, %d bytes) in a FAT volume at sector 0x%X' % (len(efi), EFI_AT))
 
 
-GUEST_AT = 0xB800                       # v3.2.61: the guest's area - its files (assets/guest/guestfs.cpio.xz), in the
-GUEST_END = 65536                       # free stretch behind the UEFI volume, up to the backup pool
+GUEST_AT = 0xC800                       # v3.2.61: the guest's area - its files (assets/guest/guestfs.cpio.xz), in the
+GUEST_END = 65536                       # free stretch behind the UEFI volume, up to the backup pool (v3.3.05: behind the
+                                        # cabinet's second stretch; it lay at 0xB800 - the kernel's GuestLinux says so too)
 
 
 def guest_area(img, changed):
@@ -1106,9 +1116,9 @@ def disk_map(img, texts, version, uefi):
     if uefi:
         efi_end = EFI_AT + struct.unpack_from('<H', img, EFI_AT * SECTOR + 19)[0]      # (its own count of sectors)
         text += line('uefi', EFI_AT, efi_end - EFI_AT, 'the start for UEFI machines (a FAT volume)', img[EFI_AT * SECTOR:efi_end * SECTOR])
+        text += line('cabinet2', CAB2_AT, CAB2_END - CAB2_AT, 'the cabinet, its second stretch (v3.3.05): each object by the lists of the Sentinel')
         if img[GUEST_AT * SECTOR:GUEST_AT * SECTOR + 8] == b'NXGUEST1':
             gs = struct.unpack_from('<Q', img, GUEST_AT * SECTOR + 16)[0]
-            text += line('free', efi_end, GUEST_AT - efi_end, 'nothing yet')
             text += line('guest', GUEST_AT, gs, 'the guest Linux: its files (Mesa, the 3D test); its own sum in its first sector')
             end = GUEST_AT + gs
         else:
@@ -1446,8 +1456,8 @@ def main():
         signed = sign_suits(img, tables, seed)
         sealed = '%d kernel suits signed; ' % signed + seal(img, base, tables, seed, old_public, added)
 
-    if free_sector(img, tables) >= 65536:        # the backup pool starts there (kernel: POOL_AT)
-        sys.exit('build: the objects of the cabinet reach sector 65536, where the backup pool starts')
+    if free_sector(img, tables) > CAB2_END:      # v3.3.05: the guest's area starts there (then the pool, at 65536)
+        sys.exit('build: the objects of the cabinet reach past sector %d, where the guest\'s area starts' % CAB2_END)
     # the table of the cabinet twice: the copy lies right behind it (the kernel keeps it so from v3.0.24)
     table_bytes = struct.unpack_from('<H', img, TABLE_AT + 8)[0] * SECTOR
     if TABLE_AT + 2 * table_bytes <= 490 * SECTOR:

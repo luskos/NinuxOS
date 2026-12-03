@@ -187,7 +187,7 @@ L_323fa:
         cmp byte [rel suit_start + (d_658d4 - 0x3c800)],0x0
         jz short L_32444
 L_32403:
-        cmp r15,0xc000
+        cmp r15,0xc800                  ; v3.3.05 (T154): up to the end of the cabinet's second stretch
         jnc short L_32444
         mov rdi,r15
         mov rsi,rbx

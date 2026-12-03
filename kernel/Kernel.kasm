@@ -7658,7 +7658,7 @@ L_0d260:
         mov rdi,r15
         call fib_at_least
         mov rdi,rax
-        call disk_find_room
+        call cab_find_room              ; v3.3.05 (T154): the cabinet's two stretches (was disk_find_room: no end)
         mov rbp,rax
         test rax,rax
         mov eax,0x3
@@ -35365,7 +35365,7 @@ L_657ce:
         jmp short L_657af
 
 L_657d3:
-        cmp rbp,0x8000
+        cmp rbp,0xc800                  ; v3.3.05 (T154): the cabinet may reach the second stretch's end (was 0x8000)
         ja near L_6586c
         mov rdi,rbp
         shl rdi,byte 0x9
@@ -35645,7 +35645,7 @@ L_65b4c:
         jz short L_65b9b
 
 L_65b55:
-        cmp r15,0xc000
+        cmp r15,0xc800                  ; v3.3.05 (T154): up to the second stretch's end (was 0xc000)
         jnc short L_65b9b
         mov rdi,r15
         mov rsi,rbx
@@ -51789,6 +51789,100 @@ L_76930:
 %ifndef PLAIN_KERNEL
 %include "New.kasm"                     ; what was written after the recovery
 %endif
+
+; ---- v3.3.05 (T154, step 1): the cabinet has two stretches of the disk ------------------------------------------
+; 489 .. CAB_EFI_AT (16 MB, as ever) and CAB2_AT .. CAB2_END (6 MB more): the UEFI volume between them is cut to what
+; it holds (6144 sectors), the guest's files moved behind (to CAB2_END). Before, disk_find_room knew no end: an
+; object too big for what was left was put across the UEFI start. Now a place is only given inside one stretch.
+CAB_EFI_AT  equ 0x8000
+CAB2_AT     equ 0x9800
+CAB2_END    equ 0xC800
+
+cab_room_ok:                            ; rdi = the first sector, rsi = how many -> eax = 1 when they lie whole in one stretch
+        lea rax,[rdi+rsi]
+        cmp rax,[rel ata_sectors]
+        ja .no
+        cmp rax,CAB_EFI_AT
+        jbe .yes
+        cmp rdi,CAB2_AT
+        jb .no
+        cmp rax,CAB2_END
+        ja .no
+.yes:
+        mov eax,0x1
+        ret
+.no:
+        xor eax,eax
+        ret
+
+cab_find_room:                          ; rdi = sectors -> rax = the lowest place with that much free in a stretch; 0: none
+        push rbx                        ; (as disk_find_room: the places tried are the cabinet's first sector, the second
+        push rbp                        ; stretch's first, and behind every object's room; a place is free when no
+        push r12                        ; object's room crosses it)
+        push r13
+        push r14
+        push r15
+        mov r12,rdi
+        call api_ob_count
+        mov r13,rax
+        xor r15d,r15d
+        mov rbx,-2
+.cand:
+        cmp rbx,-2
+        jne .c1
+        call objects_first_sector
+        mov r14,rax
+        jmp .try
+.c1:
+        cmp rbx,-1
+        jne .c2
+        mov r14d,CAB2_AT
+        jmp .try
+.c2:
+        cmp rbx,r13
+        jae .done
+        mov rdi,rbx
+        call entry_room
+        mov r14,rdx
+.try:
+        test r15,r15
+        jz .t1
+        cmp r14,r15
+        jae .next
+.t1:
+        mov rdi,r14
+        mov rsi,r12
+        call cab_room_ok
+        test eax,eax
+        jz .next
+        xor ebp,ebp
+.ov:
+        cmp rbp,r13
+        jae .free
+        mov rdi,rbp
+        call entry_room
+        inc rbp
+        cmp r14,rdx
+        jae .ov
+        lea rcx,[r14+r12]
+        cmp rcx,rax
+        jbe .ov
+        jmp .next
+.free:
+        mov r15,r14
+.next:
+        inc rbx
+        jmp .cand
+.done:
+        mov rax,r15
+        pop r15
+        pop r14
+        pop r13
+        pop r12
+        pop rbp
+        pop rbx
+        ret
+
 ext_end:
 
 ; ---- memory outside the file: the variables of the kernel, in the order they lie

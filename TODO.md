@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.3.04 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.3.05 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1256,6 +1256,19 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.3.05** **T154 step 1: the cabinet has room again - a second stretch of the disk (2 December 2026; the owner: "t154 yes").**
+The UEFI volume reached from sector 32768 to the end of the image (13 368 sectors at the build); it is cut to what it
+holds - 6144 sectors (FAT16, 6005 clusters, BOOTX64.EFI). Behind it the cabinet's **second stretch**: sectors 38912 -
+51200 (6 MB; 16 MB before the UEFI start, as ever). The guest's files moved behind it, from 0xB800 to 0xC800
+(GuestLinux.kasm says so too). **The kernel** gives an object a place only inside one stretch: `cab_find_room` (in place
+of v2.9.59's disk_find_room, which knew no end - an object too big for what was left went across the UEFI start); install
+and Puffer copy the system up to the second stretch's end (0xC800, was 0xC000). **The build** puts an object into the
+second stretch when the first is full, refuses one across the UEFI volume, writes the volume only over its own 6144
+sectors; the map of the disk has a line `cabinet2`. **Tested in QEMU** (a key made for the test only): BIOS and UEFI
+start ("SHA-256 ok", "[map] whole"); q_v3_core.txt the same as v3.3.03 but for the version and the moments the pictures
+were taken; `copy guestlinux gl2` in maintenance mode (3 MB, no room left in the first stretch) put gl2 at sector 38912,
+the first of the second stretch, the UEFI volume and the guest's area untouched; the build grew an object past the
+first stretch into the second. Next of T154: the store (the database's place) for everything of the user.
 - [ ] **v3.3.04** **K2 and K3: the core of the kernel freed from v2.9.59's limits - the same kernel, tested the same (2 December 2026;
 the owner: "a new core that can do everything the same but is not stagnant to v2.9.59 constraints ... take notes what is
 done how ... test everything is consistent and up and running the same as latest").** The whole account: docs/CORE.md.
@@ -4087,7 +4100,9 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.04):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.05):
+      109. *The cabinet's second stretch (v3.3.05)*: a stick made anew. It must start as before (BIOS and UEFI); `sentinel` all
+genuine; the map of the disk whole ("[map] whole" in the start's lines, or no complaint).
       108. *The new core (v3.3.04)*: start from the stick (BIOS, and UEFI if the Y520 starts so): the start's lines must say
 "[ext] core 4752 bytes, extension ... SHA-256 ok" (or "Kernel: core 4752 bytes + extension ... (SHA-256 verified)") and
 the Sentinel "all genuine"; then the desk, a program, the shell's `colors matrix` / `colors classic`, `cores`, `autotest`.

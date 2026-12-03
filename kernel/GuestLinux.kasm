@@ -19,7 +19,7 @@
 GL_RAM    equ 0x20000000                ; the guest's memory: 512 MB (v3.2.61; 256 in v3.2.52, 128 before)
 GL_FRAME  equ 0x1F000000                ;   its last 16 MB not RAM to Linux: where the 3D test leaves its frames
 GL_GUESTFS equ 0x9000000                ; guest-physical: the files of the guest area (the second initrd), at 144 MB
-GUEST_AT  equ 0xB800                    ; v3.2.61: the guest area on the boot disk (tools/build_disk.py, guest_area)
+GUEST_AT  equ 0xC800                    ; v3.2.61: the guest area on the boot disk (tools/build_disk.py, guest_area; v3.3.05: moved from 0xB800 - T154)
 GL_BP     equ 0x7000                    ; guest-physical: boot_params ("the zero page")
 GL_GDT    equ 0x8000                    ;                 the GDT of the start
 GL_PML4   equ 0x9000                    ;                 the page tables of the start (1 GB pages, 4 GB)
@@ -1606,7 +1606,7 @@ gl_name:
 gl_initrd_name:
         db 'gpu_initrd', 0
 gl_t_fs:
-        db '  the guest area of the disk (sector 0xB800): ', 0
+        db '  the guest area of the disk (sector 0xC800): ', 0
 gl_t_fs2:
         db ' bytes (Mesa, the 3D test) ...', 0
 gl_t_fs3:
