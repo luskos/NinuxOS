@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.3.06** (2 December 2026)
+  - Window buttons left, right or mirrored (a setting); the desk scaled 125/133/150% for large screens, smooth or sharp; an outline while a window is pulled by its corner; every desk icon named in Inter.
 - **v3.3.05** (2 December 2026)
   - T154 step 1: the cabinet gets a second stretch of the disk (6 MB behind a UEFI volume cut to its size); the kernel never again places an object across the UEFI start.
 - **v3.3.04** (2 December 2026)

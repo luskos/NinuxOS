@@ -33,7 +33,7 @@ def draw(x, y):
     fill_round(x + 34, y + 4, 28, 50, 0x1C2030, 6)
     fill_round(x + 37, y + 9, 22, 34, 0x00D6B4, 3)
     fill_round(x + 45, y + 46, 6, 4, 0x9AA0B6, 2)
-    text(x + 28, y + 58, "Phone", 0xFFFFFF)
+    icon_name(x, y, "Phone")
 
 
 def _status(s):

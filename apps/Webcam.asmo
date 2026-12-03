@@ -26,8 +26,7 @@ def draw(x, y):
     fill_round(x + 28, y + 12, 40, 40, 0x66D17A, 8)
     fill_round(x + 32, y + 16, 32, 32, 0x1C1A32, 6)
     text_big(x + 40, y + 16, "W", 0x66D17A, 2)
-    text(x + 24 + 1, y + 59, "Webcam", 0x000000)
-    text(x + 24, y + 58, "Webcam", 0xFFFFFF)
+    icon_name(x, y, "Webcam")
 
 
 def open(sw, sh):

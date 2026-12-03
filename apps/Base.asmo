@@ -85,8 +85,7 @@ def draw(x, y):
         fill(x + 28, y + 24 + i * 10, 12, 7, 0x00D6B4)
         fill(x + 42, y + 24 + i * 10, 26, 7, 0x33305A)
         i = i + 1
-    text(x + 33, y + 59, "Base", 0x000000)
-    text(x + 32, y + 58, "Base", 0xFFFFFF)
+    icon_name(x, y, "Base")
 
 
 def _value(s):

@@ -49,8 +49,7 @@ def draw(x, y):
         fill(x + 29 + i * 8, y + 50 - h, 6, h, 0x00D6B4)
         i = i + 1
     fill(x + 28, y + 14, 40, 3, 0xFFB020)
-    text(x + 9, y + 59, "Benchmarks", 0x000000)
-    text(x + 8, y + 58, "Benchmarks", 0xFFFFFF)
+    icon_name(x, y, "Benchmarks")
 
 
 def _sh(line):

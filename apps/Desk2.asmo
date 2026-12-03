@@ -283,7 +283,10 @@ def _icon(n):
         image(x + 24, y + 4, icon)
         _label(x, y, lab)
     elif k == 0 and "draw" in ob_meta(i, "sockets"):
-        ob_call(name, "draw", x, y)             # it draws itself, its name too
+        clip(x, y, 96, 55)                      # it draws itself - its picture; v3.3.06: its name is written here,
+        ob_call(name, "draw", x, y)             # as every other one (the old objects wrote it in the kernel's letters)
+        clip_off()
+        _label(x, y, lab)
     else:
         c = code(lab, 0)
         if c >= 97 and c <= 122:

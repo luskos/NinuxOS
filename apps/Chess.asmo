@@ -47,8 +47,7 @@ def draw(x, y):
             c = 0x7B5CFF
         fill(x + 26 + (i % 4) * 11, y + 8 + (i // 4) * 11, 11, 11, c)
         i = i + 1
-    text(x + 29, y + 59, "Chess", 0x000000)
-    text(x + 28, y + 58, "Chess", 0xFFFFFF)
+    icon_name(x, y, "Chess")
 
 
 def _white(p):

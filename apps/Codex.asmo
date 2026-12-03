@@ -42,8 +42,7 @@ def draw(x, y):
     fill_round(x + 24, y + 8, 48, 48, 0x1C1A32, 10)
     fill_round(x + 30, y + 14, 36, 36, 0x7B5CFF, 6)
     text_big(x + 34, y + 18, "{}", 0xFFFFFF, 2)
-    text(x + 26, y + 59, "Codex", 0x000000)
-    text(x + 25, y + 58, "Codex", 0xFFFFFF)
+    icon_name(x, y, "Codex")
 
 
 def _size(n):

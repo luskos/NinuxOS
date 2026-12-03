@@ -21,7 +21,7 @@ def draw(x, y):
     fill_round(x + 38, y + 14, 20, 20, 0xE0B040, 10)
     fill_round(x + 42, y + 18, 12, 12, 0x20304A, 6)
     fill_round(x + 32, y + 28, 32, 22, 0xE0B040, 4)
-    text(x + 22, y + 58, "Unlock", 0xFFFFFF)
+    icon_name(x, y, "Unlock")
 
 
 def verify(a, b):

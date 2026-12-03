@@ -2832,7 +2832,11 @@ L_09c8c:
         call api_fill
         test byte [rel d_117dc],0x1
         jz short L_09d55
+%ifdef PLAIN_KERNEL
         lea rdi,[r12+0xc]
+%else
+        call near window_btn_1           ; v3.3.06 (T148): left, right or mirrored, as the object frame_side says
+%endif
         lea rsi,[r13+0x9]
         mov edx,0xc
         mov ecx,0xc
@@ -2843,7 +2847,11 @@ L_09c8c:
 L_09d55:
         test byte [rel d_117dc],0x2
         jz short L_09d82
+%ifdef PLAIN_KERNEL
         lea rdi,[r12+0x1e]
+%else
+        call near window_btn_2           ; v3.3.06 (T148): left, right or mirrored, as the object frame_side says
+%endif
         lea rsi,[r13+0x9]
         mov edx,0xc
         mov ecx,0xc
@@ -2854,7 +2862,11 @@ L_09d55:
 L_09d82:
         test byte [rel d_117dc],0x4
         jz short L_09daf
+%ifdef PLAIN_KERNEL
         lea rdi,[r12+0x30]
+%else
+        call near window_btn_3           ; v3.3.06 (T148): left, right or mirrored, as the object frame_side says
+%endif
         lea rsi,[r13+0x9]
         mov edx,0xc
         mov ecx,0xc
@@ -2877,9 +2889,14 @@ L_09dc1:
         mov rdi,r14
         sub rdi,rcx
         sar rdi,1
+%ifdef PLAIN_KERNEL
         cmp rdi,0x46
         jnl short L_09dd8
         mov edi,0x46
+%else
+        call near window_title_x        ; v3.3.06 (T148): kept clear of the buttons on either side (11 bytes)
+        times 6 nop
+%endif
 
 L_09dd8:
         add rdi,r12
@@ -2888,6 +2905,7 @@ L_09dd8:
         mov ecx,0xf2f2f7
         mov r8,0xffffffffffffffff
         call api_text
+api_window_end:                         ; (v3.3.06: window_title_x comes here for a title that begins with 1)
         pop r14
         pop r13
         pop r12
@@ -20270,7 +20288,11 @@ L_54698:
 L_546ab:
         mov rdi,[rel mux_mouse_x]
         mov rsi,[rel mux_mouse_y]
+%ifdef PLAIN_KERNEL
         call api_cursor_show
+%else
+        call scale_repaint_show         ; v3.3.06 (T149): and the repainted part shown enlarged when the desk is scaled
+%endif
 
 L_546be:
         pop r15
@@ -21704,8 +21726,13 @@ L_557ac:
         times 9 nop
 %endif
         jnl near L_558e4
+%ifdef PLAIN_KERNEL
         mov rcx,r12
         sub rcx,[rbx+0x80]
+%else
+        call near window_hit_x          ; v3.3.06 (T148): the click as if the buttons were on the left (10 bytes)
+        times 5 nop
+%endif
         cmp rdx,0x5
         jl near L_558b6
         cmp rdx,0x19

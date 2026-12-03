@@ -67,8 +67,7 @@ def draw(x, y):
     fill_round(x + 43, y + 21, 10, 14, 0x1A1F33, 5)
     fill_round(x + 33, y + 28, 30, 22, 0x2F7BFF, 5)
     fill(x + 46, y + 35, 4, 8, 0xE8ECF8)
-    text(x + 25, y + 59, "Source", 0x000000)
-    text(x + 24, y + 58, "Source", 0xFFFFFF)
+    icon_name(x, y, "Source")
 
 
 def _c(role):

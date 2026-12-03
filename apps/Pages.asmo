@@ -67,8 +67,7 @@ def draw(x, y):
     fill(x + 30, y + 28, 22, 5, 0x0B4F86)
     fill(x + 30, y + 37, 30, 5, 0x0B4F86)
     fill(x + 30, y + 46, 16, 5, 0x0B4F86)
-    text(x + 29, y + 59, "Pages", 0x000000)
-    text(x + 28, y + 58, "Pages", 0xFFFFFF)
+    icon_name(x, y, "Pages")
 
 
 # ------------------------------------------------------------------ reading HTML

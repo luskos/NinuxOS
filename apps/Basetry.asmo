@@ -28,8 +28,7 @@ def draw(x, y):
     fill_round(x + 24, y + 8, 48, 48, 0x1C1A32, 6)
     fill(x + 30, y + 20, 36, 6, 0x7B5CFF)
     fill(x + 30, y + 32, 24, 6, 0x00D6B4)
-    text(x + 21, y + 59, "Basetry", 0x000000)
-    text(x + 20, y + 58, "Basetry", 0xFFFFFF)
+    icon_name(x, y, "Basetry")
 
 
 def _show():

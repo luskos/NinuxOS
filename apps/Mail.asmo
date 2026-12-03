@@ -43,7 +43,7 @@ def draw(x, y):
     fill(x + 34, y + 18, 28, 2, 0x2FB7FF)
     fill(x + 40, y + 24, 16, 2, 0x9AA0B6)
     fill(x + 40, y + 30, 16, 2, 0x9AA0B6)
-    text(x + 32, y + 58, "Mail", 0xFFFFFF)
+    icon_name(x, y, "Mail")
 
 
 def _me():

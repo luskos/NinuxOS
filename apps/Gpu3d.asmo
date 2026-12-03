@@ -20,7 +20,7 @@ WY = 0
 def draw(x, y):
     fill_round(x + 24, y + 4, 48, 48, 0x102040, 10)
     text(x + 30, y + 20, "GPU", 0x60C0FF)
-    text(x + 28, y + 58, "Gpu3d", 0xFFFFFF)
+    icon_name(x, y, "Gpu3d")
 
 
 def _scene(spin, view, dist):

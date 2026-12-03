@@ -51,8 +51,7 @@ def draw(x, y):
     fill(x + 54, y + 38, 6, 6, 0x1A1A24)
     fill(x + 62, y + 46, 6, 6, 0x1A1A24)
     fill(x + 46, y + 28, 5, 5, 0x1A1A24)
-    text(x + 41, y + 59, "QR", 0x000000)
-    text(x + 40, y + 58, "QR", 0xFFFFFF)
+    icon_name(x, y, "QR")
 
 
 def _field():

@@ -284,6 +284,37 @@ sys_text_meta:                          ; (x of the middle, y, key, colour): a v
         call [rax + 0x70]
         test rax, rax
         jz ninux_text_meta_out
+        push rax                        ; v3.3.06: in Inter, as Desk2's own labels (white: with its soft shadow)
+        mov rdx, rax
+        mov r8d, 1
+        xor r9d, r9d
+        call ninux_lt_string
+        pop rdx
+        cmp rax, -1
+        je ninux_text_meta_mono
+        shr rax, 1
+        sub rbx, rax
+        sub r12, 2
+        cmp r13d, 0xFFFFFF
+        jne ninux_text_meta_ink
+        push rdx
+        lea rdi, [rbx + 1]
+        lea rsi, [r12 + 1]
+        xor ecx, ecx
+        mov r8d, 1
+        mov r9d, 1
+        call ninux_lt_string
+        pop rdx
+ninux_text_meta_ink:
+        mov rdi, rbx
+        mov rsi, r12
+        mov ecx, r13d
+        mov r8d, 1
+        mov r9d, 1
+        call ninux_lt_string
+        jmp ninux_text_meta_out
+ninux_text_meta_mono:
+        mov rax, rdx
         xor ecx, ecx
 ninux_text_meta_length:
         cmp byte [rax + rcx], 0
@@ -1863,6 +1894,53 @@ sys_text_ui:                            ; (x, y, text, colour, face) -> its widt
 .done:
         ret
 
+sys_icon_name:                          ; (x, y, name): the name under a desk icon (the tile at x, y), as Desk2 writes its own
+        push rbx                        ; - Inter, white with a soft shadow, in the middle of the 96 dots (v3.3.06); the
+        push r12                        ; classic letters if there are none
+        push r13
+        mov rbx, rdi
+        mov r12, rsi
+        mov r13, rdx
+        mov r8d, 1
+        xor r9d, r9d
+        call ninux_lt_string
+        cmp rax, -1
+        je .mono
+        shr rax, 1
+        lea rdi, [rbx + 48]
+        sub rdi, rax
+        mov rbx, rdi
+        inc rdi
+        lea rsi, [r12 + 57]
+        mov rdx, r13
+        xor ecx, ecx
+        mov r8d, 1
+        mov r9d, 1
+        call ninux_lt_string
+        mov rdi, rbx
+        lea rsi, [r12 + 56]
+        mov rdx, r13
+        mov ecx, 0xFFFFFF
+        mov r8d, 1
+        mov r9d, 1
+        call ninux_lt_string
+        jmp .out
+.mono:
+        mov rdi, r13
+        call ninux_len8
+        shr rax, 1
+        lea rdi, [rbx + 48]
+        sub rdi, rax
+        lea rsi, [r12 + 58]
+        mov rdx, r13
+        mov ecx, 0xFFFFFF
+        call sys_text
+.out:
+        pop r13
+        pop r12
+        pop rbx
+        ret
+
 sys_text_ui_w:                          ; (text, face) -> how wide text_ui draws it
         push rdi
         mov rdx, rdi
@@ -1894,6 +1972,62 @@ ninux_frame_light:                      ; -> eax = 1 when the object `frame_look
         xor eax, eax
         ret
 
+ninux_frame_side:                       ; -> eax = 0 left, 1 right, 2 mirror: the object `frame_side` (Settings)
+        lea rdi, [rel ninux_fs_name]
+        mov rax, [rel ninux_api]
+        call [rax + 0x68]
+        test rax, rax
+        jz .no
+        cmp qword [rax + 0x58], 0
+        je .no
+        mov rdx, rax
+        add rdx, [rax + 0x10]
+        mov eax, 1
+        cmp byte [rdx], 'r'
+        je .yes
+        mov eax, 2
+        cmp byte [rdx], 'm'
+        je .yes
+.no:
+        xor eax, eax
+.yes:
+        ret
+
+ninux_btn:                              ; edi = a button's place on the left -> rdi = its x (sys_window: r12 x, r14 w)
+        mov eax, [rel ninux_side_v]
+        cmp eax, 1
+        jb .left
+        ja .mirror
+        lea rdi, [rdi + r14 - 0x48]
+        jmp .left
+.mirror:
+        neg rdi
+        lea rdi, [rdi + r14 - 0xc]
+.left:
+        add rdi, r12
+        ret
+
+ninux_title_clamp:                      ; rdi = the title's place from the middle, rdx = its width -> rdi kept clear
+        cmp dword [rel ninux_side_v], 0 ; of the buttons (as the kernel's window_title_x)
+        jne .right
+        cmp rdi, 0x46
+        jge .ok
+        mov edi, 0x46
+        ret
+.right:
+        mov rax, r14
+        sub rax, 0x46
+        sub rax, rdx
+        cmp rdi, rax
+        jle .low
+        mov rdi, rax
+.low:
+        cmp rdi, 8
+        jge .ok
+        mov edi, 8
+.ok:
+        ret
+
 ninux_fill:                             ; rdi, rsi, rdx, rcx = x, y, w, h; r8d = colour; r9d = radius (0: square)
         mov rax, [rel ninux_api]
         test r9d, r9d
@@ -1914,11 +2048,40 @@ sys_window:                             ; (x, y, w, h, title): the kernel's fram
         mov r14, rdx
         mov rbp, rcx
         mov rbx, r8
-        mov rax, [rel ninux_api]
-        call [rax + 0x38]
         call ninux_letters
         test rax, rax
-        jz .out                         ; the classic letters: the kernel's frame as it is
+        jnz .smooth
+        mov rdi, r12                    ; the classic letters: the kernel's frame as it is
+        mov rsi, r13
+        mov rdx, r14
+        mov rcx, rbp
+        mov r8, rbx
+        mov rax, [rel ninux_api]
+        call [rax + 0x38]
+        jmp .out
+.smooth:
+        lea rdi, [rel ninux_win_title]  ; v3.3.06: the title given to the kernel begins with 1 - "no title of yours"
+        mov byte [rdi], 1               ; (kernel: window_title_x); its own drawn here, in Inter. Before, the kernel's
+        xor ecx, ecx                    ; was covered by a block of the bar's colour, seen when the bar had a shine.
+.copy:
+        mov al, [rbx + rcx]
+        mov [rdi + rcx + 1], al
+        test al, al
+        jz .copied
+        inc ecx
+        cmp ecx, 250
+        jb .copy
+        mov byte [rdi + rcx + 1], 0
+.copied:
+        mov r8, rdi
+        mov rdi, r12
+        mov rsi, r13
+        mov rdx, r14
+        mov rcx, rbp
+        mov rax, [rel ninux_api]
+        call [rax + 0x38]
+        call ninux_frame_side           ; v3.3.06 (T148): left, right or mirrored (the kernel draws and answers so too)
+        mov [rel ninux_side_v], eax
         mov r15d, 0x2C2C2E              ; the colour of the title bar (the kernel's, dark)
         call ninux_frame_light
         test eax, eax
@@ -1959,28 +2122,33 @@ sys_window:                             ; (x, y, w, h, title): the kernel's fram
         mov r8d, 0xD1D1D6
         xor r9d, r9d
         call ninux_fill
-        lea rdi, [r12 + 12]             ; white (enclose), with a rim so that it is seen on the light bar
+        mov edi, 12             ; white (enclose), with a rim so that it is seen on the light bar
+        call ninux_btn
         lea rsi, [r13 + 9]
         mov edx, 12
         mov ecx, 12
         mov r8d, 0xB4B4BA
         mov r9d, 6
         call ninux_fill
-        lea rdi, [r12 + 13]
+        mov edi, 12
+        call ninux_btn
+        inc rdi
         lea rsi, [r13 + 10]
         mov edx, 10
         mov ecx, 10
         mov r8d, 0xFFFFFF
         mov r9d, 5
         call ninux_fill
-        lea rdi, [r12 + 0x1e]           ; green (enlarge)
+        mov edi, 0x1e           ; green (enlarge)
+        call ninux_btn
         lea rsi, [r13 + 9]
         mov edx, 12
         mov ecx, 12
         mov r8d, 0x00966E
         mov r9d, 6
         call ninux_fill
-        lea rdi, [r12 + 0x30]           ; red (close)
+        mov edi, 0x30           ; red (close)
+        call ninux_btn
         lea rsi, [r13 + 9]
         mov edx, 12
         mov ecx, 12
@@ -1989,22 +2157,6 @@ sys_window:                             ; (x, y, w, h, title): the kernel's fram
         call ninux_fill
         jmp .title
 .cover:
-        mov rdi, rbx                    ; the kernel's title covered where it drew it: x + max(0x46, (w - 8n) / 2), y + 7
-        call ninux_len8
-        mov rdx, rax
-        mov rdi, r14
-        sub rdi, rax
-        sar rdi, 1
-        cmp rdi, 0x46
-        jge .at
-        mov edi, 0x46
-.at:
-        add rdi, r12
-        lea rsi, [r13 + 6]
-        mov ecx, 18
-        mov r8d, r15d
-        xor r9d, r9d
-        call ninux_fill
 .title:
         mov rdx, rbx                    ; its width in Inter SemiBold, then it, in the middle of the bar
         mov r8d, 2
@@ -2013,9 +2165,10 @@ sys_window:                             ; (x, y, w, h, title): the kernel's fram
         mov rdi, r14
         sub rdi, rax
         sar rdi, 1
-        cmp rdi, 0x46
-        jge .at2
-        mov edi, 0x46
+        push rdx
+        mov rdx, rax
+        call ninux_title_clamp
+        pop rdx
 .at2:
         add rdi, r12
         lea rsi, [r13 + 6]
@@ -2065,5 +2218,9 @@ ninux_lt_tint:  dd 0, 0
 ninux_lt_name:  db 'letters', 0
 ninux_lt_way:   db 'letters_way', 0
 ninux_fr_name:  db 'frame_look', 0
+ninux_fs_name:  db 'frame_side', 0
+        align 4
+ninux_side_v:   dd 0
+ninux_win_title: times 256 db 0
         align 8
 %endmacro

@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.3.05 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.3.06 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -869,7 +869,7 @@ the formats and the rest we shall think of later." So these three stand before t
 - [x] **T02. Studio and Interfacer lose parts of their window while they are moved** - horizontal bands of the window missing; they come back when the window is let go; only while moving. [Mended in v3.0.94; the owner: "the problem is mended, it no longer tears".]
 - [ ] **T03. More desks when the screen is split (multibox)** - split in 4 or 9 the owner sees one desk only and does not know how to start more. Wanted: a function of the system that starts a multibox - several desks, each in its part. [Today a part shows a running program's window; there is one desk, task 0.]
 - [x] **T04. Drag and drop** - not sure it works as wanted: an icon taken hold of sticks to the mouse and goes with it. [v3.1.02: written in Desk2; to be seen by the owner.]
-- [ ] **T05. Resizing of windows** [v3.1.02: the kernel can, for a program that asks for its size; Files does - seen by the owner on v3.1.03. Left: then the other programs, one by one, and an outline while the corner is held.]
+- [ ] **T05. Resizing of windows** [v3.1.02: the kernel can, for a program that asks for its size; Files does - seen by the owner on v3.1.03. Left: then the other programs, one by one. v3.3.06: the outline while the corner is held.]
 - [x] **T06. Snapping of windows** - to an edge, to one another. [v3.1.02: written; to be seen by the owner.]
 - [x] **T07. Alt + Tab** - from window to window. [v3.1.02: written; to be seen by the owner.]
 - [ ] **T08. The interface can slide** - the system cannot slide anything yet (lists, pages, panels).
@@ -1256,6 +1256,30 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.3.06** **Windows: the buttons on either side (T148), the desk scaled for 1920 x 1080 (T149), an outline while a window is
+pulled (T05), every desk icon's name in Inter (2 December 2026; the owner: "t148 stay but as a setting for windows ...
+t149 do scaling properly ... i vouch for better resolution handled").** *T148 - a setting*: Settings (Curtain, Screen)
+has a row **Window buttons: Left / Right / Right, close outside**; it writes the object `frame_side` ("left", "right",
+"mirror"). Option 1 *Right*: white, green, red in the same order at the right end of the bar (the flag reads the same);
+option 2 *Right, close outside*: mirrored, the white (close) at the far right. The kernel draws them so (api_window:
+window_btn_1/2/3) and answers the clicks so (mux_input: window_hit_x reads the click as if they were on the left); it
+reads `frame_side` again only when the cabinet has changed, so every window follows at once; PyTon's frame (the light
+look too) the same. *T149 - the scale*: the GPU is not the matter (on the Y520 the picture hangs on the Intel side): the
+desk was laid out for 1024 x 768. Settings, Screen: **Scale 100% / 125% / 133% / 150%** (object `screen_scale`) and
+**Edges when scaled: Smooth / Sharp** (`scale_edges`). When the desk starts with a scale, the system draws everything -
+desk, windows, the arrow, the old programs too - into memory of the smaller size (1920 x 1080 at 150%: 1280 x 720) as if
+it were the screen, and shows what changed on the real screen enlarged: smooth mixes the four nearest dots (bilinear),
+sharp repeats the nearest. The mouse moves over the smaller screen; the shell keeps the real one (kernel/New.kasm,
+scale_begin, scale_present, scale_end; mux_repaint shows its part, the arrow both its places). *T05*: while a window is
+held by its corner a blue outline (0x0A84FF) shows the size it will get. *Desk icons*: the objects that draw their own
+icon (the old ones in the kernel's letters, PyTon ones in text()) draw only the picture now - Desk2 clips them and
+writes every name in Inter as its own; new `icon_name(x, y, name)` for PyTon; text_meta in Inter. *Window titles*:
+PyTon gives the kernel the title marked with a 1 in front, so the kernel draws none and the program's Inter title is
+alone (before, the kernel's was covered by a block of the bar's colour, seen where the glass look shines). **Tested in
+QEMU** (a key made for the test only): the buttons on the right and mirrored, a click on the mirrored white closed
+Settings; 1920 x 1080 with 150%: Setup says "Screen: 1280 x 720", everything larger and smooth, a click lands where the
+arrow is; Files pulled by its corner shows the outline, takes the size, a double click makes it whole; q_v3_core.txt the
+same as v3.3.05 but for the version and the objects added. tools/qemu/qrun.py: `home`, `press`, `release`.
 - [ ] **v3.3.05** **T154 step 1: the cabinet has room again - a second stretch of the disk (2 December 2026; the owner: "t154 yes").**
 The UEFI volume reached from sector 32768 to the end of the image (13 368 sectors at the build); it is cut to what it
 holds - 6144 sectors (FAT16, 6005 clusters, BOOTX64.EFI). Behind it the cabinet's **second stretch**: sectors 38912 -
@@ -4100,7 +4124,13 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.05):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.06):
+      110. *Windows and the scale (v3.3.06)*: (a) Settings > Screen > Window buttons: Right, then Right, close outside - every
+open window moves its three buttons at once, and a click on each still does what it did (white closes, green puts away,
+red enlarges); Left puts them back. (b) Scale 150%, then leave the desk (the `>_` button) and type `desktop`: on the
+Y520's 1920 x 1080 everything is half again as large; try Smooth and Sharp; Setup > This machine says the screen is
+1280 x 720. Say which looks best, and whether the mouse lands where it should. 100% puts it back. (c) Files pulled by its
+lower right corner: a blue outline follows the mouse.
       109. *The cabinet's second stretch (v3.3.05)*: a stick made anew. It must start as before (BIOS and UEFI); `sentinel` all
 genuine; the map of the disk whole ("[map] whole" in the start's lines, or no complaint).
       108. *The new core (v3.3.04)*: start from the stick (BIOS, and UEFI if the Y520 starts so): the start's lines must say
@@ -5383,10 +5413,10 @@ may carry Qualcomm's voice processing (noise suppression) that eats steady tones
 - [ ] **T147: every program's colours by role, so that the light look turns them light too (v3.3.00).** iOS day draws
 the frames light; a program that asks for its colours by role (look_c) follows; one that still has numbers of its own
 (Files: 0x1C1C2A, ...) stays dark inside a light frame. Go through apps/*.asmo: every fill/text colour a role.
-- [ ] **T148: the window's buttons on the right - option 2 (v3.3.00).** Option 1 (now): white, green, red on the
+- [x] **T148: the window's buttons on the right - option 2 (v3.3.00; done in v3.3.06 as a setting: Left / Right / Right, close outside).** Option 1 (now): white, green, red on the
 left, where the kernel answers their clicks. Option 2: on the right (close at the far right); the frame draws them
 there and the multiplexer's hit test must move with them (kernel/Kernel.kasm, mux; room: a suit).
-- [ ] **T149: the scale for the Y520's 1920 x 1080 (v3.3.00).** The desk and the programs are laid out for 1024 x 768.
+- [ ] **T149: the scale for the Y520's 1920 x 1080 (v3.3.00; v3.3.06: the desk scaled 125/133/150%, smooth or sharp - to be seen on the Y520; later: letters drawn at the larger size for the programs that can, crisp instead of enlarged).** The desk and the programs are laid out for 1024 x 768.
 Option 1: x1.25, option 2: x1.5 - as the mobile scales 390 to 480; the letters have the faces for it (a face per scale).
 - [ ] **T150: windows that feel like iOS (v3.3.00).** The multiplexer already gives every window a surface of its own
 and composes them: shadows that follow the window, a window that slides open and closed, a bounce at the end of a

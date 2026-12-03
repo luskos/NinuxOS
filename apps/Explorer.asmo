@@ -46,8 +46,7 @@ def draw(x, y):
     fill_round(x + 30, y + 18, 36, 28, 0xFFB020, 4)
     fill_round(x + 30, y + 14, 16, 8, 0xFFB020, 3)
     fill_round(x + 30, y + 24, 36, 22, 0xFFC94D, 4)
-    text(x + 18, y + 59, "Explorer", 0x000000)
-    text(x + 17, y + 58, "Explorer", 0xFFFFFF)
+    icon_name(x, y, "Explorer")
 
 
 def _size(n):

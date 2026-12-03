@@ -51,9 +51,31 @@
       <button onclick="classic()">Classic</button>
       <span id="lt" class="muted"></span>
     </div>
+    <div class="row"><span>Window buttons:</span>
+      <button onclick="btn_left()">Left</button>
+      <button onclick="btn_right()">Right</button>
+      <button onclick="btn_mirror()">Right, close outside</button>
+      <span id="wb" class="muted"></span>
+    </div>
+    <div class="row"><span>Scale:</span>
+      <button onclick="sc_off()">100%</button>
+      <button onclick="sc_125()">125%</button>
+      <button onclick="sc_133()">133%</button>
+      <button onclick="sc_150()">150%</button>
+      <span id="sc" class="muted"></span>
+    </div>
+    <div class="row"><span>Edges when scaled:</span>
+      <button onclick="ed_smooth()">Smooth</button>
+      <button onclick="ed_sharp()">Sharp</button>
+      <span id="ed" class="muted"></span>
+    </div>
     <p class="muted">Every page uses the style object <b>theme</b>; picking a look copies it there. iOS day also draws the
     windows light. Letters: Smooth - the faces of NinuxOS Mobile (Inter, JetBrains Mono); Classic - the kernel's own.
-    Programs open after the change take it.</p>
+    Programs open after the change take it. Window buttons: Left - white, green, red where they always were; Right - the
+    same three in the same order at the right of the bar; Right, close outside - mirrored, so that the white (close) is
+    at the far right. Every window follows at once. Scale: for a large screen (1920 x 1080: 150% shows the desk as
+    1280 x 720 would be, 125% as 1536 x 864) - everything drawn larger, the old programs too; it is taken when the
+    desk starts again (leave the desk and come back, or start anew). Smooth edges mix the dots, sharp ones repeat them.</p>
     <p class="muted">The display off and on again: <b>Alt + *</b> (the star of the number keys), in the shell and on the desktop.</p>
     <p class="later">Wallpaper, the size of the letters, brightness: no function for a page yet. In the shell: colors NAME.</p>
   </div>
@@ -160,6 +182,44 @@ def smooth():
 def classic():
     save_object("letters_way", "settings", "classic")
     set_text("lt", "Classic: programs opened from now on.")
+
+def btn_side(side, said):
+    save_object("frame_side", "settings", side)
+    set_text("wb", said)
+    reload()
+
+def btn_left():
+    btn_side("left", "Left.")
+
+def btn_right():
+    btn_side("right", "Right: white, green, red.")
+
+def btn_mirror():
+    btn_side("mirror", "Right: close at the far right.")
+
+def scale_to(n, said):
+    save_object("screen_scale", "settings", n)
+    set_text("sc", said)
+
+def sc_off():
+    scale_to("off", "100%: from the next start of the desk.")
+
+def sc_125():
+    scale_to("125", "125%: from the next start of the desk.")
+
+def sc_133():
+    scale_to("133", "133%: from the next start of the desk.")
+
+def sc_150():
+    scale_to("150", "150%: from the next start of the desk.")
+
+def ed_smooth():
+    save_object("scale_edges", "settings", "smooth")
+    set_text("ed", "Smooth.")
+
+def ed_sharp():
+    save_object("scale_edges", "settings", "sharp")
+    set_text("ed", "Sharp.")
 
 def glass():
     pick("glass")

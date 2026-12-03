@@ -61,7 +61,7 @@ wy = 0
 
 def draw(x, y):
     image(x + 24, y + 4, "icon_interfacer")
-    text(x + 48 - 10 * 4, y + 58, "Interfacer", 0xFFFFFF)
+    icon_name(x, y, "Interfacer")
 
 
 def _c(role):

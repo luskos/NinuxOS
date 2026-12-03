@@ -41,7 +41,7 @@ def draw(x, y):
     fill_round(x + 32, y + 14, 32, 22, 0x7B5CFF, 8)
     fill(x + 40, y + 34, 8, 6, 0x7B5CFF)
     text(x + 42, y + 17, "?", 0xFFFFFF)
-    text(x + 36, y + 58, "Ask", 0xFFFFFF)
+    icon_name(x, y, "Ask")
 
 
 def _set(L, s):

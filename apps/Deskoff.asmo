@@ -36,7 +36,7 @@ def draw(x, y):
     fill_round(x + 24, y + 8, 48, 48, 0x000000, 10)
     fill_round(x + 25, y + 9, 46, 46, 0x10131A, 9)
     text(x + 30, y + 22, ">_", GREEN)
-    text(x + 18, y + 58, "Deskoff", 0xFFFFFF)
+    icon_name(x, y, "Deskoff")
 
 
 def _say(t, c):

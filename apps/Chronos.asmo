@@ -80,7 +80,7 @@ SKY = 0x2FB7FF
 
 def draw(x, y):
     fill(x + 24, y + 4, 48, 48, 0x23415E)
-    text(x + 20, y + 58, "Chronos", 0xFFFFFF)
+    icon_name(x, y, "Chronos")
 
 
 def _two(n):

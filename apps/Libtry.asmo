@@ -8,8 +8,7 @@ def draw(x, y):
     fill_round(x + 30, y + 16, 36, 30, 0x7FC97F, 4)
     fill(x + 36, y + 24, 24, 3, 0x1C1A32)
     fill(x + 36, y + 32, 24, 3, 0x1C1A32)
-    text(x + 21, y + 59, "Libtry", 0x000000)
-    text(x + 20, y + 58, "Libtry", 0xFFFFFF)
+    icon_name(x, y, "Libtry")
 
 
 def open(sw, sh):

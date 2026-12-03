@@ -441,7 +441,7 @@ def _draw_now():
 def draw(x, y):
     fill_round(x + 24, y + 4, 48, 48, 0x3A0A0A, 10)
     text(x + 32, y + 20, "DOOM", 0xFF5030)
-    text(x + 32, y + 58, "Doom", 0xFFFFFF)
+    icon_name(x, y, "Doom")
 
 
 def open(sw, sh):

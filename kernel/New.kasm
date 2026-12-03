@@ -95,6 +95,7 @@ display_dark:
 ; Three places of the old code call in here; each call is as long as what it stands for.
 mux_leave:                              ; the desktop has ended. Stands for: mov ebx,0x1
         call split_off                  ; (v3.0.32: the screen is whole again)
+        call scale_end                  ; (v3.3.06, T149: and drawn at its own size again)
         xor ecx,ecx
         mov ebx,0x1
 mux_leave_count:
@@ -126,6 +127,7 @@ mux_keep:
         jmp near L_53f1a
 
 mux_begin:                              ; the desktop starts. Stands for: call mux_init
+        call scale_begin                ; (v3.3.06, T149: the desk drawn smaller and shown larger, if Settings say so)
         mov byte [rel mux_again],0x0
         cmp byte [rel mux_kept],0x0
         jz near mux_init                ; nothing kept: a clean table, as before
@@ -1096,6 +1098,7 @@ split_show_arrow:                       ; the mouse: a small white square with a
         cld
         rep movsd
 split_show_done:
+        call scale_present_all          ; (v3.3.06, T149)
         pop r15
         pop r14
         pop r13
@@ -1367,6 +1370,536 @@ paint_done_out:
         pop r15
         jmp rax
 
+;; ---- v3.3.06 (T149): the desk scaled for a large screen ------------------------------------------------------
+;; The Y520's screen is 1920 x 1080; the desk and the programs were laid out for 1024 x 768, so on it everything is
+;; small. Settings (Curtain, Screen) write the object `screen_scale` - "125", "133" or "150" (or "off") - and
+;; `scale_edges` - "smooth" or "sharp". When the desk starts, the system then draws everything - the desk, every
+;; window, the arrow - into memory of the smaller size (1920 x 1080 at 150: 1280 x 720), as if that were the screen,
+;; and shows what changed on the real screen enlarged: smooth (each dot of the screen mixed from the four nearest -
+;; bilinear) or sharp (the nearest one). Every program is larger at once, the old ones too, and the mouse moves over
+;; the smaller screen. When the desk ends the shell has the real screen again. The GPU is not needed for it: the
+;; Y520's picture hangs on the Intel side; one full screen enlarged is some 2 million dots, done only where a
+;; change was (the repainted part of mux_repaint, the arrow's old and new place).
+SCALE_ARROW_W equ 12
+SCALE_ARROW_H equ 19
+
+scale_begin:                            ; every register kept
+        cmp byte [rel scale_on],0x0
+        jne near scale_begin_out
+        cmp qword [rel screen_on],0x0
+        je near scale_begin_out
+        push rax
+        push rbx
+        push rcx
+        push rdx
+        push rsi
+        push rdi
+        push r8
+        push r9
+        push r10
+        push r11
+        push r12
+        push r13
+        lea rdi,[rel scale_name]
+        call ob_find
+        test rax,rax
+        jz near scale_begin_no
+        cmp qword [rax+0x58],0x0
+        je near scale_begin_no
+        mov rsi,rax
+        add rsi,[rax+0x10]
+        mov rcx,[rax+0x58]
+        xor ebx,ebx                     ; the per cent, read from its digits
+scale_begin_digit:
+        test rcx,rcx
+        jz short scale_begin_read
+        movzx eax,byte [rsi]
+        sub eax,'0'
+        cmp eax,9
+        ja short scale_begin_read
+        imul ebx,ebx,10
+        add ebx,eax
+        inc rsi
+        dec rcx
+        cmp ebx,1000
+        jb short scale_begin_digit
+scale_begin_read:
+        cmp ebx,101
+        jb near scale_begin_no
+        cmp ebx,300
+        ja near scale_begin_no
+        mov r12,[rel screen_width]      ; the smaller size: w * 100 / per cent (even), h * 100 / per cent
+        imul rax,r12,100
+        xor edx,edx
+        div rbx
+        and eax,0xfffffffe
+        mov r10,rax
+        mov r13,[rel screen_height]
+        imul rax,r13,100
+        xor edx,edx
+        div rbx
+        mov r11,rax
+        cmp r10,640
+        jb near scale_begin_no
+        cmp r11,480
+        jb near scale_begin_no
+        mov rdi,r10
+        imul rdi,r11
+        shl rdi,2
+        push rdi
+        call api_memory
+        pop rcx
+        test rax,rax
+        jz near scale_begin_no
+        mov [rel scale_virt],rax
+        mov rdi,rax                     ; black to begin with
+        shr rcx,3
+        xor eax,eax
+        cld
+        rep stosq
+        mov rdi,r12
+        shl rdi,2
+        call api_memory
+        test rax,rax
+        jz near scale_begin_nox
+        mov [rel scale_xtab],rax
+        mov byte [rel scale_sharp],0x0  ; the edges: smooth unless the object says sharp
+        push r10
+        push r11
+        lea rdi,[rel scale_edges_name]
+        call ob_find
+        pop r11
+        pop r10
+        test rax,rax
+        jz short scale_begin_set
+        cmp qword [rax+0x58],0x0
+        je short scale_begin_set
+        mov rdx,rax
+        add rdx,[rax+0x10]
+        cmp byte [rdx],'s'
+        jne short scale_begin_set
+        cmp byte [rdx+1],'h'
+        jne short scale_begin_set
+        mov byte [rel scale_sharp],0x1
+scale_begin_set:
+        mov rax,[rel screen_memory]     ; the real screen kept
+        mov [rel scale_real],rax
+        mov [rel scale_rw],r12
+        mov [rel scale_rh],r13
+        mov rax,[rel screen_line_bytes]
+        mov [rel scale_rline],rax
+        mov [rel scale_lw],r10
+        mov [rel scale_lh],r11
+        mov rax,[rel scale_virt]        ; ... and the memory is the screen now
+        mov [rel screen_memory],rax
+        mov [rel screen_width],r10
+        mov [rel screen_height],r11
+        lea rax,[r10*4]
+        mov [rel screen_line_bytes],rax
+        mov [rel scale_lline],rax
+        mov rax,r10                     ; the steps, 16.16: how far in the memory one dot of the screen is
+        shl rax,16
+        xor edx,edx
+        div r12
+        mov [rel scale_stepx],rax
+        mov rax,r11
+        shl rax,16
+        xor edx,edx
+        div r13
+        mov [rel scale_stepy],rax
+        mov rdi,[rel scale_xtab]        ; for every column of the screen: its column in the memory, the weight of the next
+        xor ecx,ecx
+scale_begin_col:
+        cmp rcx,r12
+        jae short scale_begin_mouse
+        mov rax,[rel scale_stepx]
+        mov rdx,r10
+        call scale_at
+        mov [rdi+rcx*4],eax
+        inc rcx
+        jmp short scale_begin_col
+scale_begin_mouse:
+        mov rax,[rel mouse_at_x]        ; the mouse: the same place on the smaller screen
+        imul rax,r10
+        xor edx,edx
+        div r12
+        mov [rel mouse_at_x],rax
+        mov rax,[rel mouse_at_y]
+        imul rax,r11
+        xor edx,edx
+        div r13
+        mov [rel mouse_at_y],rax
+        call clip_all
+        mov byte [rel scale_on],0x1
+        lea rdi,[rel scale_says_on]
+        call api_log
+        jmp short scale_begin_no
+scale_begin_nox:
+        mov rdi,[rel scale_virt]
+        mov qword [rel scale_virt],0x0
+        call mem_free
+scale_begin_no:
+        pop r13
+        pop r12
+        pop r11
+        pop r10
+        pop r9
+        pop r8
+        pop rdi
+        pop rsi
+        pop rdx
+        pop rcx
+        pop rbx
+        pop rax
+scale_begin_out:
+        retq
+
+scale_at:                               ; rcx = a dot of the screen, rax = the step (16.16), rdx = the memory's size
+        push rbx                        ; that way -> eax = its dot there | the weight of the next << 16 | next << 24
+        push rcx
+        push rdx
+        mov rbx,rax
+        imul rax,rcx
+        shr rbx,1                       ; the middle of the dot: f = n * step + step / 2 - 1/2
+        add rax,rbx
+        sub rax,0x8000
+        jns short scale_at_pos
+        xor eax,eax
+scale_at_pos:
+        dec rdx                         ; the last dot of the memory
+        mov rcx,rax
+        shr rcx,16
+        cmp rcx,rdx
+        jb short scale_at_inside
+        mov eax,edx                     ; at the end: the last dot, no next
+        jmp short scale_at_out
+scale_at_inside:
+        shr rax,8
+        and eax,0xff
+        shl eax,16
+        or eax,ecx
+        or eax,0x1000000
+scale_at_out:
+        pop rdx
+        pop rcx
+        pop rbx
+        retq
+
+scale_end:                              ; every register kept
+        cmp byte [rel scale_on],0x0
+        je near scale_end_out
+        push rax
+        push rcx
+        push rdx
+        push rsi
+        push rdi
+        push r8
+        push r9
+        push r10
+        push r11
+        mov byte [rel scale_on],0x0
+        mov rax,[rel scale_real]
+        mov [rel screen_memory],rax
+        mov rax,[rel scale_rw]
+        mov [rel screen_width],rax
+        mov rax,[rel scale_rh]
+        mov [rel screen_height],rax
+        mov rax,[rel scale_rline]
+        mov [rel screen_line_bytes],rax
+        mov rax,[rel mouse_at_x]
+        imul rax,[rel scale_rw]
+        xor edx,edx
+        div qword [rel scale_lw]
+        mov [rel mouse_at_x],rax
+        mov rax,[rel mouse_at_y]
+        imul rax,[rel scale_rh]
+        xor edx,edx
+        div qword [rel scale_lh]
+        mov [rel mouse_at_y],rax
+        call clip_all
+        mov rdi,[rel scale_virt]
+        mov qword [rel scale_virt],0x0
+        call mem_free
+        mov rdi,[rel scale_xtab]
+        mov qword [rel scale_xtab],0x0
+        call mem_free
+        pop r11
+        pop r10
+        pop r9
+        pop r8
+        pop rdi
+        pop rsi
+        pop rdx
+        pop rcx
+        pop rax
+scale_end_out:
+        retq
+
+scale_cursor_show:                      ; stands for api_cursor_show (rdi, rsi = the mouse): and both places of the arrow
+        cmp byte [rel scale_on],0x0     ; shown enlarged
+        je near api_cursor_show
+        push qword [rel d_11868]
+        push qword [rel d_11860]
+        push rsi
+        push rdi
+        call api_cursor_show
+        pop rdi
+        pop rsi
+        lea rdx,[rdi+SCALE_ARROW_W]
+        lea rcx,[rsi+SCALE_ARROW_H]
+        call scale_present
+        pop rdi
+        pop rsi
+        lea rdx,[rdi+SCALE_ARROW_W]
+        lea rcx,[rsi+SCALE_ARROW_H]
+        jmp near scale_present
+
+scale_repaint_show:                     ; the end of mux_repaint. Stands for: call api_cursor_show
+        call scale_cursor_show
+        cmp byte [rel scale_on],0x0
+        je short scale_repaint_out
+        mov rdi,[rel d_56578]
+        mov rsi,[rel d_56580]
+        mov rdx,[rel d_56588]
+        mov rcx,[rel d_56590]
+        jmp near scale_present
+scale_repaint_out:
+        retq
+
+scale_present_all:
+        cmp byte [rel scale_on],0x0
+        je short scale_repaint_out
+        xor edi,edi
+        xor esi,esi
+        mov rdx,[rel scale_lw]
+        mov rcx,[rel scale_lh]
+        jmp near scale_present
+
+scale_clamp:                            ; rax = a place, rdx = the most -> rax within 0 .. rdx
+        test rax,rax
+        jns short scale_clamp_hi
+        xor eax,eax
+scale_clamp_hi:
+        cmp rax,rdx
+        jle short scale_clamp_ok
+        mov rax,rdx
+scale_clamp_ok:
+        retq
+
+scale_present:                          ; rdi, rsi, rdx, rcx = x0, y0, x1, y1 on the smaller screen: that part shown on
+        cmp byte [rel scale_on],0x0     ; the real one, enlarged. Every register kept.
+        je near scale_present_out
+        push rax
+        push rbx
+        push rcx
+        push rdx
+        push rsi
+        push rdi
+        push rbp
+        push r8
+        push r9
+        push r10
+        push r11
+        push r12
+        push r13
+        push r14
+        push r15
+        mov r8,rdi
+        mov r9,rsi
+        mov r10,rdx
+        mov r11,rcx
+        mov rax,r8                      ; x0 on the real screen: x0 * rw / lw - 1
+        mov rdx,[rel scale_lw]
+        call scale_clamp
+        imul rax,[rel scale_rw]
+        xor edx,edx
+        div qword [rel scale_lw]
+        test rax,rax
+        jz short scale_present_x0
+        dec rax
+scale_present_x0:
+        mov r12,rax
+        mov rax,r10                     ; x1: rounded up, and one more
+        mov rdx,[rel scale_lw]
+        call scale_clamp
+        imul rax,[rel scale_rw]
+        add rax,[rel scale_lw]
+        dec rax
+        xor edx,edx
+        div qword [rel scale_lw]
+        inc rax
+        mov rdx,[rel scale_rw]
+        call scale_clamp
+        mov r13,rax
+        mov rax,r9                      ; y0
+        mov rdx,[rel scale_lh]
+        call scale_clamp
+        imul rax,[rel scale_rh]
+        xor edx,edx
+        div qword [rel scale_lh]
+        test rax,rax
+        jz short scale_present_y0
+        dec rax
+scale_present_y0:
+        mov r14,rax
+        mov rax,r11                     ; y1
+        mov rdx,[rel scale_lh]
+        call scale_clamp
+        imul rax,[rel scale_rh]
+        add rax,[rel scale_lh]
+        dec rax
+        xor edx,edx
+        div qword [rel scale_lh]
+        inc rax
+        mov rdx,[rel scale_rh]
+        call scale_clamp
+        mov r15,rax
+        cmp r12,r13
+        jge near scale_present_done
+scale_present_row:
+        cmp r14,r15
+        jge near scale_present_done
+        mov rcx,r14                     ; this row's place in the memory: its row, the weight of the next, and the next
+        mov rax,[rel scale_stepy]
+        mov rdx,[rel scale_lh]
+        call scale_at
+        mov ebx,eax
+        and ebx,0xffff
+        imul rbx,[rel scale_lline]
+        mov rsi,[rel scale_virt]
+        add rsi,rbx                     ; rsi: the row of the memory
+        xor ebp,ebp
+        test eax,0x1000000
+        jz short scale_present_one
+        mov rbp,[rel scale_lline]       ; rbp: from it to the next row
+scale_present_one:
+        shr eax,16
+        and eax,0xff
+        mov [rel scale_wy],rax
+        cmp byte [rel scale_sharp],0x0
+        je short scale_present_dst
+        cmp eax,0x80                    ; sharp: the nearer of the two rows
+        jb short scale_present_near
+        add rsi,rbp
+scale_present_near:
+        xor ebp,ebp
+scale_present_dst:
+        mov rdi,r14
+        imul rdi,[rel scale_rline]
+        add rdi,[rel scale_real]
+        lea rdi,[rdi+r12*4]
+        mov rbx,r12
+scale_present_dot:
+        cmp rbx,r13
+        jge near scale_present_next
+        mov r8,[rel scale_xtab]
+        mov r8d,[r8+rbx*4]
+        mov r9d,r8d
+        and r9d,0xffff
+        lea r9,[rsi+r9*4]               ; the dot of the memory
+        mov r10d,r8d
+        shr r10d,24
+        shl r10d,2                      ; to the next one: 4 or 0
+        mov r11d,r8d
+        shr r11d,16
+        and r11d,0xff                   ; its weight
+        cmp byte [rel scale_sharp],0x0
+        je short scale_present_mix
+        cmp r11d,0x80
+        jb short scale_present_take
+        add r9,r10
+scale_present_take:
+        mov eax,[r9]
+        jmp short scale_present_put
+scale_present_mix:
+        mov eax,[r9]
+        mov edx,[r9+r10]
+        mov ecx,r11d
+        call scale_lerp
+        push rax
+        mov eax,[r9+rbp]
+        add r9,rbp
+        mov edx,[r9+r10]
+        mov ecx,r11d
+        call scale_lerp
+        mov edx,eax
+        pop rax
+        mov rcx,[rel scale_wy]
+        call scale_lerp
+scale_present_put:
+        mov [rdi],eax
+        add rdi,4
+        inc rbx
+        jmp near scale_present_dot
+scale_present_next:
+        inc r14
+        jmp near scale_present_row
+scale_present_done:
+        pop r15
+        pop r14
+        pop r13
+        pop r12
+        pop r11
+        pop r10
+        pop r9
+        pop r8
+        pop rbp
+        pop rdi
+        pop rsi
+        pop rdx
+        pop rcx
+        pop rbx
+        pop rax
+scale_present_out:
+        retq
+
+scale_lerp:                             ; eax, edx = two dots, ecx = the weight of the second (0 .. 255) -> eax mixed
+        push rbx
+        push r8
+        push r9
+        mov r8d,256
+        sub r8d,ecx
+        mov ebx,eax
+        and ebx,0xff00ff
+        imul rbx,r8
+        mov r9d,edx
+        and r9d,0xff00ff
+        imul r9,rcx
+        add rbx,r9
+        shr rbx,8
+        and ebx,0xff00ff
+        and eax,0xff00
+        imul rax,r8
+        and edx,0xff00
+        imul rdx,rcx
+        add rax,rdx
+        shr rax,8
+        and eax,0xff00
+        or eax,ebx
+        pop r9
+        pop r8
+        pop rbx
+        retq
+
+        align 8, db 0
+scale_real:     dq 0
+scale_rw:       dq 0
+scale_rh:       dq 0
+scale_rline:    dq 0
+scale_virt:     dq 0
+scale_lw:       dq 0
+scale_lh:       dq 0
+scale_lline:    dq 0
+scale_stepx:    dq 0
+scale_stepy:    dq 0
+scale_xtab:     dq 0
+scale_wy:       dq 0
+scale_on:       db 0
+scale_sharp:    db 0
+scale_name:     db 'screen_scale', 0
+scale_edges_name: db 'scale_edges', 0
+scale_says_on:  db '[scale] the desk is drawn smaller and shown larger (Settings, Screen: Scale)', 10, 0
+
         align 8, db 0
 paint_back:
         dq 0
@@ -1538,14 +2071,15 @@ window_corner_no:
         retq
 
 window_sizing:                          ; the mouse moved (r12, r13; r14 = its buttons)
-        call api_cursor_show
+        call scale_cursor_show          ; (v3.3.06: api_cursor_show, and shown larger when the desk is scaled)
         cmp qword [rel window_sized],0xffffffffffffffff
         jne short window_sizing_on
         retq
 window_sizing_on:
         add rsp,0x8                     ; this move is used up
         test r14b,0x1
-        jnz near L_559a3                ; still held
+        jnz near window_outline         ; still held: v3.3.06 (T05) - an outline of the new size follows the mouse
+        call window_outline_off
         mov rdi,[rel window_sized]
         mov qword [rel window_sized],0xffffffffffffffff
         push rdi
@@ -1611,6 +2145,298 @@ window_sizing_gone:
         jmp near L_559a3
 window_sized:
         dq 0xffffffffffffffff
+
+;; v3.3.06 (T05): while a window is held by its corner, an outline shows the size it will have when let go (before,
+;; nothing was seen until the button was let go). Drawn straight onto the multiplexer's screen, two dots wide, in the
+;; blue of the look (0x0A84FF, iOS); taken away by repainting where it was.
+window_outline:                         ; r12, r13 = the mouse
+        mov rdi,[rel window_sized]
+        call mux_task
+        mov rbx,rax
+        call window_outline_off
+        mov rax,[rbx+0x80]
+        mov [rel outline_x],rax
+        mov rax,[rbx+0x88]
+        mov [rel outline_y],rax
+        mov rdx,r12                     ; the size, as window_sizing_on will take it
+        sub rdx,[rbx+0x80]
+        cmp rdx,WINDOW_LEAST_W
+        jge short window_outline_w
+        mov edx,WINDOW_LEAST_W
+window_outline_w:
+        mov rax,[rel mux_screen_width]
+        sub rax,[rbx+0x80]
+        cmp rdx,rax
+        jle short window_outline_w2
+        mov rdx,rax
+window_outline_w2:
+        mov [rel outline_w],rdx
+        mov rdx,r13
+        sub rdx,[rbx+0x88]
+        cmp rdx,WINDOW_LEAST_H
+        jge short window_outline_h
+        mov edx,WINDOW_LEAST_H
+window_outline_h:
+        mov rax,[rel mux_screen_height]
+        sub rax,0x22
+        sub rax,[rbx+0x88]
+        cmp rdx,rax
+        jle short window_outline_h2
+        mov rdx,rax
+window_outline_h2:
+        mov [rel outline_h],rdx
+        call api_cursor_hide
+        mov rdi,[rel outline_x]         ; top, bottom, left, right
+        mov rsi,[rel outline_y]
+        mov rdx,[rel outline_w]
+        mov ecx,2
+        call outline_strip
+        mov rdi,[rel outline_x]
+        mov rsi,[rel outline_y]
+        add rsi,[rel outline_h]
+        sub rsi,2
+        mov rdx,[rel outline_w]
+        mov ecx,2
+        call outline_strip
+        mov rdi,[rel outline_x]
+        mov rsi,[rel outline_y]
+        mov edx,2
+        mov rcx,[rel outline_h]
+        call outline_strip
+        mov rdi,[rel outline_x]
+        add rdi,[rel outline_w]
+        sub rdi,2
+        mov rsi,[rel outline_y]
+        mov edx,2
+        mov rcx,[rel outline_h]
+        call outline_strip
+        mov rdi,[rel mux_mouse_x]
+        mov rsi,[rel mux_mouse_y]
+        call scale_cursor_show
+        jmp near L_559a3
+
+outline_strip:                          ; rdi, rsi, rdx, rcx = x, y, w, h: filled with the blue on the screen (and shown)
+        push rdi
+        push rsi
+        push rdx
+        push rcx
+        mov r8,rdi
+        add r8,rdx
+        cmp r8,[rel mux_screen_width]
+        jle short outline_strip_r
+        mov r8,[rel mux_screen_width]
+outline_strip_r:
+        mov r9,rsi
+        add r9,rcx
+        cmp r9,[rel mux_screen_height]
+        jle short outline_strip_b
+        mov r9,[rel mux_screen_height]
+outline_strip_b:
+        test rdi,rdi
+        jns short outline_strip_l
+        xor edi,edi
+outline_strip_l:
+        test rsi,rsi
+        jns short outline_strip_t
+        xor esi,esi
+outline_strip_t:
+        mov r10,rsi
+outline_strip_row:
+        cmp r10,r9
+        jge short outline_strip_done
+        mov r11,r10
+        imul r11,[rel mux_screen_line_bytes]
+        add r11,[rel mux_screen]
+        mov rcx,rdi
+outline_strip_dot:
+        cmp rcx,r8
+        jge short outline_strip_next
+        mov dword [r11+rcx*4],0x0a84ff
+        inc rcx
+        jmp short outline_strip_dot
+outline_strip_next:
+        inc r10
+        jmp short outline_strip_row
+outline_strip_done:
+        mov rdx,r8
+        mov rcx,r9
+        call scale_present
+        pop rcx
+        pop rdx
+        pop rsi
+        pop rdi
+        retq
+
+window_outline_off:                     ; the outline taken away, if there is one (every register but rax, rcx, rdx,
+        cmp qword [rel outline_w],0x0   ; rsi, rdi, r8 - r11 kept)
+        je near window_outline_none
+        mov rdi,[rel outline_x]         ; its four sides repainted from what lies there
+        mov rsi,[rel outline_y]
+        lea rdx,[rdi+0x2]
+        add rdx,[rel outline_w]
+        lea rcx,[rsi+0x2]
+        add rcx,[rel outline_h]
+        mov qword [rel outline_w],0x0
+        push rdi
+        push rsi
+        push rdx
+        push rcx
+        lea rcx,[rsi+0x2]               ; the top
+        call mux_repaint
+        mov rdi,[rsp+0x18]              ; the bottom
+        mov rsi,[rsp]
+        sub rsi,0x4
+        mov rdx,[rsp+0x8]
+        mov rcx,[rsp]
+        call mux_repaint
+        mov rdi,[rsp+0x18]              ; the left
+        mov rsi,[rsp+0x10]
+        lea rdx,[rdi+0x2]
+        mov rcx,[rsp]
+        call mux_repaint
+        mov rdi,[rsp+0x8]               ; the right
+        sub rdi,0x4
+        mov rsi,[rsp+0x10]
+        mov rdx,[rsp+0x8]
+        mov rcx,[rsp]
+        call mux_repaint
+        add rsp,0x20
+window_outline_none:
+        retq
+
+        align 8, db 0
+outline_x:      dq 0
+outline_y:      dq 0
+outline_w:      dq 0
+outline_h:      dq 0
+
+;; v3.3.06 (T148): the window's three buttons where Settings put them - the object `frame_side` (Curtain, Screen):
+;;   "left" (or no object): white, green, red at x + 12, 0x1E, 0x30, as ever
+;;   "right": the same three in the same order at the right end of the bar (the flag reads the same)
+;;   "mirror": mirrored, the white (close) at the far right
+;; read again only when the cabinet has changed (cabinet_changes), so a frame costs one compare.
+window_side_now:                        ; -> eax = 0 left, 1 right, 2 mirror; every other register kept
+        mov rax,[rel cabinet_changes]
+        cmp rax,[rel window_side_seen]
+        je short window_side_kept
+        push rdi
+        push rsi
+        push rdx
+        push rcx
+        push r8
+        push r9
+        push r10
+        push r11
+        mov [rel window_side_seen],rax
+        lea rdi,[rel window_side_name]
+        call ob_find
+        xor ecx,ecx
+        test rax,rax
+        jz short window_side_put
+        cmp qword [rax+0x58],0x0
+        je short window_side_put
+        mov rdx,rax
+        add rdx,[rax+0x10]
+        cmp byte [rdx],'r'
+        jne short window_side_m
+        mov ecx,0x1
+window_side_m:
+        cmp byte [rdx],'m'
+        jne short window_side_put
+        mov ecx,0x2
+window_side_put:
+        mov [rel window_side_is],cl
+        pop r11
+        pop r10
+        pop r9
+        pop r8
+        pop rcx
+        pop rdx
+        pop rsi
+        pop rdi
+window_side_kept:
+        movzx eax,byte [rel window_side_is]
+        retq
+
+window_btn_1:                           ; api_window: rdi = the x of a button (r12 = the window's x, r14 its width)
+        mov edi,0xc
+        jmp short window_btn_at
+window_btn_2:
+        mov edi,0x1e
+        jmp short window_btn_at
+window_btn_3:
+        mov edi,0x30
+window_btn_at:                          ; edi = its place on the left
+        push rax
+        call window_side_now
+        cmp eax,0x1
+        jb short window_btn_left
+        ja short window_btn_mirror
+        lea rdi,[rdi+r14-0x48]          ; right: moved as a group, its right end 12 from the side
+        jmp short window_btn_left
+window_btn_mirror:
+        neg rdi
+        lea rdi,[rdi+r14-0xc]           ; mirrored: x + w - 12 - o
+window_btn_left:
+        add rdi,r12
+        pop rax
+        retq
+
+window_title_x:                         ; api_window: rdi = the title's place from the middle, rcx = its width, r14 = w
+        cmp byte [rbx],0x1              ; a title that begins with 1: the program writes its own (PyTon, in Inter) -
+        jne short window_title_mine     ; the kernel draws none
+        add rsp,0x8
+        jmp near api_window_end
+window_title_mine:
+        push rax
+        call window_side_now
+        test eax,eax
+        jnz short window_title_right
+        cmp rdi,0x46
+        jge short window_title_ok
+        mov edi,0x46
+        jmp short window_title_ok
+window_title_right:
+        mov rax,r14
+        sub rax,0x46
+        sub rax,rcx
+        cmp rdi,rax
+        jle short window_title_low
+        mov rdi,rax
+window_title_low:
+        cmp rdi,0x8
+        jge short window_title_ok
+        mov edi,0x8
+window_title_ok:
+        pop rax
+        retq
+
+window_hit_x:                           ; mux_input: rcx = where the click is from the window's left, read as if the
+        mov rcx,r12                     ; buttons stood on the left (rbx = the record: +0x80 x, +0x70 width)
+        sub rcx,[rbx+0x80]
+        push rax
+        call window_side_now
+        cmp eax,0x1
+        jb short window_hit_left
+        ja short window_hit_mirror
+        sub rcx,[rbx+0x70]
+        add rcx,0x48
+        jmp short window_hit_left
+window_hit_mirror:
+        neg rcx
+        add rcx,[rbx+0x70]
+        dec rcx
+window_hit_left:
+        pop rax
+        retq
+
+window_side_seen:
+        dq 0xffffffffffffffff
+window_side_is:
+        db 0
+window_side_name:
+        db 'frame_side', 0
+        align 8, db 0
 
 window_service:                         ; the programs function, 0x15: how wide, 0x16: how tall my window is
         push rdi

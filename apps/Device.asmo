@@ -42,7 +42,7 @@ def draw(x, y):
     fill(x + 44, y + 17, 8, 3, 0x2A2440)
     fill(x + 44, y + 25, 8, 3, 0x2A2440)
     fill(x + 44, y + 34, 8, 3, 0x2A2440)
-    text(x + 24, y + 58, "Device", 0xFFFFFF)
+    icon_name(x, y, "Device")
 
 
 def _kind(i):

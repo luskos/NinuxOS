@@ -54,7 +54,7 @@ def draw(x, y):
     fill(x + 32, y + 24, 14, 18, 0x7B5CFF)
     fill(x + 50, y + 24, 14, 8, 0x00D6B4)
     fill(x + 50, y + 34, 14, 8, 0xFFB020)
-    text(x + 8, y + 58, "Interfacer", 0xFFFFFF)
+    icon_name(x, y, "Interfacer")
 
 
 def _name():

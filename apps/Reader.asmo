@@ -49,8 +49,7 @@ def draw(x, y):
         fill(x + 37, y + 20 + i * 6, 22 - (i % 2) * 6, 2, 0x4A4F63)
         i = i + 1
     fill(x + 32, y + 12, 32, 5, 0xFF4D6D)
-    text(x + 25, y + 59, "Reader", 0x000000)
-    text(x + 24, y + 58, "Reader", 0xFFFFFF)
+    icon_name(x, y, "Reader")
 
 
 def _bytes(name):

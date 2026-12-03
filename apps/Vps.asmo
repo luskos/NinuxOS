@@ -26,8 +26,7 @@ def draw(x, y):
     fill_round(x + 28, y + 12, 40, 40, 0x8892B0, 8)
     fill_round(x + 32, y + 16, 32, 32, 0x1C1A32, 6)
     text_big(x + 40, y + 16, "V", 0x8892B0, 2)
-    text(x + 36 + 1, y + 59, "Vps", 0x000000)
-    text(x + 36, y + 58, "Vps", 0xFFFFFF)
+    icon_name(x, y, "Vps")
 
 
 def open(sw, sh):

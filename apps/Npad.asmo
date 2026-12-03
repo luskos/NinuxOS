@@ -100,7 +100,7 @@ def draw(x, y):
     fill(x + 34, y + 22, 28, 3, 0x9AA0B6)
     fill(x + 34, y + 30, 22, 3, 0x9AA0B6)
     fill(x + 34, y + 38, 26, 3, 0x9AA0B6)
-    text(x + 30, y + 58, "Npad", 0xFFFFFF)
+    icon_name(x, y, "Npad")
 
 
 def _name():

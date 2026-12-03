@@ -496,7 +496,7 @@ def draw(x, y):
     fill(x + 34, y + 23, 28, 19, 0x8A5A2B)
     fill(x + 40, y + 28, 6, 6, 0x6B4420)
     fill(x + 52, y + 34, 6, 6, 0x6B4420)
-    text(x + 8, y + 58, "ASMONCRAFT", 0xFFFFFF)
+    icon_name(x, y, "ASMONCRAFT")
 
 
 def open(sw, sh):

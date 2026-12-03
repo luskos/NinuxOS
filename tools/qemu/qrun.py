@@ -17,6 +17,9 @@
 #   moveto X Y           move the mouse to the point X Y of the screen
 #   click / rclick       press and let go the left / right button
 #   drag X Y             hold the left button and move to X Y
+#   press / release      hold the left button down / let it go (with moveto between: a pull that can be seen)
+#   home                 the next moveto goes to the top left corner first again (after the screen changed its size:
+#                        the desk scaled, v3.3.06 - the system moved the arrow to the same place of the new size)
 #   # ...                a comment
 # The serial log of the run is saved next to the pictures as serial.log.
 
@@ -189,6 +192,12 @@ def run(script, img, out, show):
             elif word == 'moveto':
                 x, y = rest.split()
                 m.moveto(int(x), int(y))
+            elif word == 'press':
+                m.button(1)
+            elif word == 'release':
+                m.button(0)
+            elif word == 'home':
+                m.x = m.y = None
             elif word == 'click':
                 m.button(1)
                 m.button(0)

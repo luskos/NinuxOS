@@ -61,8 +61,7 @@ def draw(x, y):
     fill(x + 62, y + 12, 6, 40, 0x00D6B4)
     fill(x + 34, y + 30, 18, 4, 0xFFB020)
     fill_round(x + 50, y + 22, 8, 8, 0xFF4D6D, 4)
-    text(x + 16 + 1, y + 59, "Airxonix", 0x000000)
-    text(x + 16, y + 58, "Airxonix", 0xFFFFFF)
+    icon_name(x, y, "Airxonix")
 
 
 def _colour(v):

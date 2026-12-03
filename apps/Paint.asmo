@@ -50,7 +50,7 @@ def draw(x, y):
     fill(x + 46, y + 16, 10, 10, 0xFDD835)
     fill(x + 34, y + 28, 10, 10, 0x1E88E5)
     fill(x + 46, y + 28, 10, 10, 0x43A047)
-    text(x + 24, y + 58, "Paint", 0xFFFFFF)
+    icon_name(x, y, "Paint")
 
 
 def _name():

@@ -24,8 +24,7 @@ desk = 1
 def draw(x, y):
     fill_round(x + 24, y + 4, 48, 48, 0x2B3A4A, 8)
     text(x + 33, y + 22, "API", 0xB8E0C8)
-    text(x + 25, y + 59, "Apitest", 0x000000)
-    text(x + 24, y + 58, "Apitest", 0xFFFFFF)
+    icon_name(x, y, "Apitest")
 
 
 def _check(name, ok, wanted, got, meaning):

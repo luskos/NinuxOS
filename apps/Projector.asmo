@@ -33,7 +33,7 @@ def draw(x, y):
     fill(x + 42, y + 20, 18, 2, 0x7B5CFF)
     fill(x + 42, y + 26, 18, 2, 0x9AA0B6)
     fill(x + 42, y + 32, 12, 2, 0x9AA0B6)
-    text(x + 12, y + 58, "Projector", 0xFFFFFF)
+    icon_name(x, y, "Projector")
 
 
 def _status(s):

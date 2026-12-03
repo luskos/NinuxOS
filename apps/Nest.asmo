@@ -36,7 +36,7 @@ def draw(x, y):
     fill_round(x + 48, y + 22, 10, 12, 0x00D6B4, 3)
     fill(x + 59, y + 27, 4, 2, 0xECECF5)
     fill_round(x + 64, y + 22, 4, 12, 0xFFB020, 2)
-    text(x + 32, y + 58, "Nest", 0xFFFFFF)
+    icon_name(x, y, "Nest")
 
 
 def _name():
