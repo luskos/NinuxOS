@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.3.15 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.3.16 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1262,6 +1262,17 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.3.16** **The store, step 4: Base works in the store (T154).** `db_open()` (pyton/basehere.py) hands the store to
+`db_start` (pyton/based.py). The first time, every table of Base's old 16 MB place is copied into the store's drawer
+`base`, each read back and compared; only when all are whole does `base/.from` say so and the store take over. If one
+does not come back whole the store is not used and Base goes on in its old place. The old place is not written again
+and not wiped - the copy can always be made anew from it until the owner retires it. Base, Basetry and every program of
+the database now name storedisk among their imports; `db_used`, `db_size`, `db_fresh` speak of whichever place is in
+use; Base says "(the store, T154)". *Puffus*: a source container larger than 3 GiB is left out - it would reach the
+store at 4 GiB. **Tested**: under Python (pyton/examples/based_example.py: two tables copied, asked, written to, a second
+start copies nothing again); in QEMU on a disk of 4.7 GB - Base opened (base/.from written), a table made in Base
+(base/people in the store, seen by Storetry). Next: programs added to the store start from it, each only its own (step
+5, with T73).
 - [ ] **v3.3.15** **The store, step 3: the kernel's part (T154).** The store lies on the stick from 4 GiB past the start of the system
 to the end of the disk (at most 1 TB): the cabinet, the pool, Base, the texts and the container lie before it - the
 container Puffus writes must stay under 3 GiB. The programs function 0x26 its size, 0x27 read, 0x28 write (1 .. 256
@@ -4250,7 +4261,9 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.15):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.16):
+      120. *Base in the store (v3.3.16)*: on a stick of more than 4 GiB, open Base: its tables are where they were; Base says
+"(the store, T154)" when listing them; `run storetry` in Deskoff shows Base's drawer with them and "copied N tables".
       119. *The store (v3.3.15)*: on a stick of more than 4 GiB, Deskoff `run storetry` - its lines must end with "not what was
 written: 0"; run it twice: the second finds generation 4. With the data locked (`key make`), `key open` first; without
 it Storetry says there is no store.

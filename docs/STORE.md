@@ -59,7 +59,7 @@ head, or the TPM where there is one (step 6).
 | 1 | the cabinet's second stretch (behind the UEFI volume): the system's room grows past 16 MB | v3.3.05 |
 | 2 | the store's form: root, list, pieces, seals, wipe, step back, power-cut safe - pyton/storedisk.py, tested in Python, compiled by PyTon | v3.3.14 |
 | 3 | the kernel's part: the store's stretch behind the source, the calls (size, read, write) through the data key with a stream of its own, the seal call | v3.3.15 |
-| 4 | Base's 16 MB copied into the store once, checked, the old place retired | to come |
+| 4 | Base's tables copied into the store once, each read back and compared; then Base works in the store (its drawer `base`); the old place left untouched until the owner retires it | v3.3.16 |
 | 5 | programs added to the store start from it; each program only its own paths (T73) | to come |
 | 6 | the roll-back closed (a counter outside the store); the store on the machine's own disk (T140 step 2's way) | to come |
 
@@ -88,3 +88,13 @@ For now the things are texts (as Base's tables are); pictures and sound as bytes
   on purpose.
 - **Tried** (apps/Storetry.asmo, in the archive; QEMU, a disk of 4.7 GB): kept, read, listed, dropped, one step back,
   opened again - by a second run of the program too, which found the store at its generation 4.
+
+## 6. Base in the store (step 4, v3.3.16 - pyton/based.py, pyton/basehere.py)
+
+`db_open()` hands `db_start` the store too (`st_here()`). The first time, every table of Base's old place is copied
+into the drawer `base` of the store, each read back and compared with what was read; only when all came back whole is
+`base/.from` written ("copied N tables from Base's old place") and the store taken. If one does not come back whole the
+store is not used and Base goes on in the old place, as before. The old place is not written again and not wiped: until
+the owner retires it, the copy can be made anew from it (drop `base/.from` and start Base). Base says where its tables
+are: "... sectors are taken (the store, T154)". Tried in QEMU (4.7 GB disk): Base opened - `base/.from` written; a table
+`people` made in Base - `base/people` in the store, seen by Storetry.

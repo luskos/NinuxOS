@@ -77,6 +77,7 @@ class PuffusForm : Form
     const int SECTOR = 512;
     const int CHUNK = 1 << 20;
     const long SOURCE_AT = 1L << 30;            // the source container: 1 GiB from the start of the stick
+    const long STORE_AT = 4L << 30;             // v3.3.16: the store (T154) begins at 4 GiB - the container must end before it
     // v3.1.97: disk.img reaches past 64 MB now (the texts of the project lie there). Between sector 65536 and
     // sector 131072 the image holds nothing, and the stick holds the silent backup and the database's place:
     // they are left as they are on the stick, as they were when the image was shorter than that.
@@ -338,6 +339,8 @@ class PuffusForm : Form
                     byte[] box = File.ReadAllBytes(source);
                     if (box.Length % SECTOR != 0 || SOURCE_AT + box.Length > u.Size)
                         worker.ReportProgress(100, "The source container does not fit on this stick - left out.");
+                    else if (SOURCE_AT + box.Length > STORE_AT)
+                        worker.ReportProgress(100, "The source container is larger than 3 GiB: it would reach the store (at 4 GiB) - left out.");
                     else
                     {
                         worker.ReportProgress(100, string.Format("Writing the source container ({0:0.0} MB) ...", box.Length / 1048576.0));

@@ -49,6 +49,7 @@ def _try():
     e = st_here()
     _say("opened again: " + ", ".join(st_list(e, "notes")) + "; read: " + str(st_load(e, "notes/second")))
     _say("not what was written: " + str(len(st_bad(e))) + "; used " + str(st_used(e)) + " sectors")
+    _say("Base's drawer: " + ", ".join(st_list(e, "base")) + " - " + str(st_load(e, "base/.from")))
     return 1
 
 

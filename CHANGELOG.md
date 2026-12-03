@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.3.16** (3 December 2026)
+  - Base keeps its tables in the store: copied there once from its old place, each checked; the old place is left as it was.
 - **v3.3.15** (3 December 2026)
   - The store is there on sticks larger than 4 GiB: programs keep things in it through the system - hidden by the key, every piece sealed.
 - **v3.3.14** (3 December 2026)

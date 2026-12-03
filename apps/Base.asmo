@@ -26,7 +26,8 @@
 # cabinet at once - except between BEGIN and COMMIT, when nothing is written until COMMIT (and ROLLBACK
 # leaves the cabinet as it was). A table named in a statement is fetched from the cabinet by itself.
 
-from based import db_start, db_ask, db_where, db_text, db_put, db_request, db_parse_request, db_reply, db_reply_id, db_parse_reply
+from based import db_start, db_ask, db_where, db_text, db_put, db_request, db_parse_request, db_reply, db_reply_id, db_parse_reply, db_used, db_size, db_fresh
+from storedisk import st_open, st_here, st_save, st_load, st_drop, st_list, st_kind, st_fresh, st_used, st_size
 from basedisk import bd_open, bd_load, bd_save, bd_drop, bd_names, bd_used, bd_size, bd_fresh
 from basehere import db_open, db_now, db_engine_start, db_engine
 from formats import json_read, json_write
@@ -505,7 +506,8 @@ def ask():
 
 def tables():
     # a socket: the tables of the database
-    d = db_open()["place"]
+    s = db_open()
+    d = s["place"]
     if d is None:
         _put_out("This disk has no place for the database: tables are texts of the cabinet.")
         return 0
@@ -516,7 +518,9 @@ def tables():
         n = n + 1
     if n == 0:
         said = said + "  (none yet: create table NAME (COLUMNS) in the lower field)" + chr(10)
-    said = said + str(bd_used(d)) + " of its " + str(bd_size(d)) + " sectors are taken"
+    said = said + str(db_used(s)) + " of its " + str(db_size(s)) + " sectors are taken"
+    if "store" in d:
+        said = said + " (the store, T154)"
     _put_out(said)
     return n
 
@@ -542,7 +546,7 @@ def _answered():
         for nm in names:
             DB[0].pop(nm)
         if _place() is not None:
-            bd_fresh(_place())
+            db_fresh(_sess())
     if mode >= 2 and name != "" and _has(name) == 1:
         try:
             TB.pop()
@@ -588,7 +592,7 @@ def _open_table():
         if d is None:
             note = "in the cabinet: this disk has no database place"
         elif name in d["tables"]:
-            note = "in the database's place: " + str(bd_used(d)) + " of its " + str(bd_size(d)) + " sectors are taken"
+            note = "in the database's place: " + str(db_used(_sess())) + " of its " + str(db_size(_sess())) + " sectors are taken"
         else:
             note = "still a text of the cabinet: it goes to the database's place when it is written"
     else:

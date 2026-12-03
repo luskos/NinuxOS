@@ -11,6 +11,13 @@
 #   db_tables(s)                 the names that lie in the place
 #   db_where(s, name)            1 in the place, 2 a text of the cabinet, 0 nowhere
 #   db_text(s, name), db_put(s, name, text)      a table as its text, read and written
+#   db_used(s), db_size(s), db_fresh(s)          the place: sectors taken, sectors there are, another wrote since
+#
+# v3.3.16 (T154, step 4): s = db_start(io, cab, store) - with the store (pyton/storedisk.py) the tables live in its
+# drawer "base". The first time, every table of Base's 16 MB is copied into it, each read back and compared; only
+# when all are whole does "base/.from" say so and the store take over. Base's old place is left as it was (not
+# written again, not wiped): the copy can always be made anew from it until the owner retires it. If one table does
+# not come back whole, the store is not used and Base goes on in its old place.
 #
 # On NinuxOS a program does not make io and cab itself: `s = db_open()` of pyton/basehere.py does, and
 # `db_now()` there is the clock. This file knows nothing of the system, so pyton/test.py runs it over a disk and
@@ -18,7 +25,8 @@
 #
 # It is also where the relay will stand: when the engine is a program of its own, db_ask will hand the statement
 # to it and wait for the answer - and the programs that call db_open and db_ask stay as they are.
-from basedisk import bd_open, bd_load, bd_save, bd_drop, bd_names, bd_fresh
+from basedisk import bd_open, bd_load, bd_save, bd_drop, bd_names, bd_fresh, bd_used, bd_size
+from storedisk import st_save, st_load, st_drop, st_list, st_kind, st_fresh, st_used, st_size
 from formats import json_read, json_write
 from sql import sql
 from tables import table_text, table_from
@@ -88,17 +96,85 @@ def db_parse_reply(t):
     raise ValueError("the engine of the database gave no answer that can be read")
 
 
-def db_start(io, cab):
+def db_start(io, cab, store=None):
     place = None
     if io is not None:
         place = bd_open(io)
+    if store is not None:
+        place = _bs_store(place, store)
     return {"place": place, "cab": cab, "db": {}}
+
+
+def _bs_names(st):
+    # the tables in the store's drawer base: {name: 1} (the notes beginning with a dot are not tables)
+    out = {}
+    for nm in st_list(st, "base"):
+        if len(nm) > 0 and nm[0] != "." and nm[len(nm) - 1] != "/":
+            out[nm] = 1
+    return out
+
+
+def _bs_store(old, st):
+    # the place in the store - its tables copied from Base's old place the first time, each compared; None ... old
+    if st_kind(st, "base/.from") == "":
+        n = 0
+        if old is not None:
+            for name in bd_names(old):
+                t = bd_load(old, name)
+                if t is not None:
+                    if not st_save(st, "base/" + name, t, "table"):
+                        return old
+                    if st_load(st, "base/" + name) != t:
+                        return old
+                    n = n + 1
+        if not st_save(st, "base/.from", "copied " + str(n) + " tables from Base's old place", "note"):
+            return old
+    return {"store": st, "tables": _bs_names(st)}
+
+
+def _bs_in_store(d):
+    return d is not None and "store" in d
 
 
 def db_tables(s):
     if s["place"] is None:
         return []
+    if _bs_in_store(s["place"]):
+        out = []
+        for nm in s["place"]["tables"]:
+            out.append(nm)
+        return out
     return bd_names(s["place"])
+
+
+def db_used(s):
+    d = s["place"]
+    if d is None:
+        return 0
+    if _bs_in_store(d):
+        return st_used(d["store"])
+    return bd_used(d)
+
+
+def db_size(s):
+    d = s["place"]
+    if d is None:
+        return 0
+    if _bs_in_store(d):
+        return st_size(d["store"])
+    return bd_size(d)
+
+
+def db_fresh(s):
+    d = s["place"]
+    if d is None:
+        return False
+    if _bs_in_store(d):
+        if st_fresh(d["store"]):
+            d["tables"] = _bs_names(d["store"])
+            return True
+        return False
+    return bd_fresh(d)
 
 
 def db_where(s, name):
@@ -115,7 +191,12 @@ def db_where(s, name):
 def db_text(s, name):
     d = s["place"]
     if d is not None:
-        t = bd_load(d, name)
+        t = None
+        if _bs_in_store(d):
+            if name in d["tables"]:
+                t = st_load(d["store"], "base/" + name)
+        else:
+            t = bd_load(d, name)
         if t is not None:
             return t
     if s["cab"] is not None:
@@ -130,7 +211,11 @@ def db_put(s, name, text):
     # into the place; if there is none, or no room in it, into the cabinet: 1, 2 - or 0, kept nowhere
     d = s["place"]
     if d is not None:
-        if bd_save(d, name, text):
+        if _bs_in_store(d):
+            if st_save(d["store"], "base/" + name, text, "table"):
+                d["tables"][name] = 1
+                return 1
+        elif bd_save(d, name, text):
             return 1
     if s["cab"] is not None:
         save = s["cab"][2]
@@ -170,7 +255,7 @@ def _bs_fetch(s, name):
 def db_ask(s, text, clock=None):
     db = s["db"]
     if s["place"] is not None and "" not in db:
-        if bd_fresh(s["place"]):        # another program has written: what is in hand is old
+        if db_fresh(s):                 # another program has written: what is in hand is old
             names = []
             for name in db:
                 names.append(name)
@@ -202,5 +287,9 @@ def db_ask(s, text, clock=None):
         if s["place"] is not None:
             for name in before:         # a table that was dropped leaves the place
                 if name != "" and name not in db:
-                    bd_drop(s["place"], name)
+                    if _bs_in_store(s["place"]):
+                        if st_drop(s["place"]["store"], "base/" + name):
+                            s["place"]["tables"].pop(name)
+                    else:
+                        bd_drop(s["place"], name)
     return got[0]

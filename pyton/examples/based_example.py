@@ -2,6 +2,7 @@
 # Runs the same under real Python (see pyton/test.py).
 from based import db_start, db_ask, db_tables, db_where, db_text, db_put
 from basedisk import bd_used
+from storedisk import st_open, st_load, st_list, st_kind
 from sql import sql
 from tables import table_text
 
@@ -124,3 +125,40 @@ print("in the cabinet:", "small" in CAB, " in the place:", db_tables(g))
 h = db_start(None, CABINET)
 ask(h, "select sum(n) from small")
 print("by hand:", db_put(h, "raw", "x") == 2, db_text(h, "raw"), db_text(h, "none"))
+
+print("-- v3.3.16 (T154): the store takes the place over - the tables copied the first time, each compared")
+SDISK = {}
+
+
+def s_size():
+    return 20000
+
+
+def s_read(at, sectors):
+    if at in SDISK:
+        return SDISK[at]
+    return ""
+
+
+def s_write(at, text):
+    SDISK[at] = text
+    return (len(text) + 512) // 512
+
+
+def s_seal(text):
+    h = 4242
+    for ch in text:
+        h = ((h * 1099511) ^ ord(ch)) & 0xFFFFFFFFFFFF
+    return str(h)
+
+
+SIO = [s_size, s_read, s_write, s_seal]
+k = db_start(IO, CABINET, st_open(SIO))
+st = k["place"]["store"]
+print("copied:", sorted(db_tables(k)), st_load(st, "base/.from"))
+ask(k, "select what from notes")
+ask(k, "insert into notes (what) values ('in the store')")
+k2 = db_start(IO, CABINET, st_open(SIO))
+print("a second start copies nothing again:", st_load(k2["place"]["store"], "base/.from"), sorted(db_tables(k2)))
+ask(k2, "select what from notes")
+print("in the store:", st_list(st_open(SIO), "base"))
