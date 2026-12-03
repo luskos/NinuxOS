@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.3.09 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.3.10 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1262,6 +1262,16 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.3.10** **Windows that feel like the phone, part 2 (T150): a pressed button darkens, a new window opens from its middle (2
+December 2026; the owner: "ok keep working on it").** *The press*: a click on the white, green or red button of a
+window's bar darkens that button to 60 per cent for 90 ms, then puts it back and does what it does (close, put away,
+enlarge) - on whichever side the buttons stand (window_press, called from window_hit_x, so it reads the click as the
+buttons' side says). *The opening*: when a program's window first appears, four outlines in the blue of the look grow
+from its middle - a quarter, a half, three quarters, whole - 25 ms each, then the window (window_open_zoom, in place of
+mux_place_window). The waits go by the clock, or by a count if the clock should stand still there (press_wait).
+**Tested in QEMU**: Files opens, the green button puts it away (on the taskbar), no fault. The moment itself is shorter
+than a picture can catch here - to be seen on the Y520. Left of T150: the closing the other way round, and the bounce at
+the end of a pull.
 - [ ] **v3.3.09** **Scripts of many commands: `*A *B *C` (T143; the owner, 1 December 2026: "on * (STAR), that's the command delimiter
 ... when 1 command is done the next starts, it halts until then").** *The kernel's shell*: a line with a star is cut at
 every star (a star between quotes is a letter, empty pieces are skipped); shell_line then hands the shell the pieces one
@@ -4185,7 +4195,9 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.09):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.10):
+      114. *The window buttons and the opening (v3.3.10)*: open a program - outlines grow from its middle; press the white,
+green, red buttons - each darkens for a moment before it acts. Say whether it feels right or too slow.
       113. *Scripts with stars (v3.3.09)*: in the shell `echo a *version *echo b` - three in order, each said as [*N]; in Deskoff
 the same, and a wrong word among them stops the rest; a text object with lines of commands run by `run NAME` in
 Deskoff.
@@ -5490,7 +5502,7 @@ left, where the kernel answers their clicks. Option 2: on the right (close at th
 there and the multiplexer's hit test must move with them (kernel/Kernel.kasm, mux; room: a suit).
 - [ ] **T149: the scale for the Y520's 1920 x 1080 (v3.3.00; v3.3.06: the desk scaled 125/133/150%, smooth or sharp - to be seen on the Y520; later: letters drawn at the larger size for the programs that can, crisp instead of enlarged).** The desk and the programs are laid out for 1024 x 768.
 Option 1: x1.25, option 2: x1.5 - as the mobile scales 390 to 480; the letters have the faces for it (a face per scale).
-- [ ] **T150: windows that feel like iOS (v3.3.00; v3.3.07: the shadow - left: slides, bounce, the press darkening).** The multiplexer already gives every window a surface of its own
+- [ ] **T150: windows that feel like iOS (v3.3.00; v3.3.07: the shadow; v3.3.10: the press darkening, the opening - left: the closing, the bounce).** The multiplexer already gives every window a surface of its own
 and composes them: shadows that follow the window, a window that slides open and closed, a bounce at the end of a
 pull, the press darkening a button (the mobile has all of them: pyton/examples/carry/phone.py, transit/fxframe).
 - [ ] **T151: the page as the one unit of the mobile and the desk - the symbiosis (v3.3.00; the owner: "symbiosis

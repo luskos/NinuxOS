@@ -2366,6 +2366,13 @@ window_outline_h:
 window_outline_h2:
         mov [rel outline_h],rdx
         call api_cursor_hide
+        call outline_draw
+        mov rdi,[rel mux_mouse_x]
+        mov rsi,[rel mux_mouse_y]
+        call scale_cursor_show
+        jmp near L_559a3
+
+outline_draw:                           ; the outline at outline_x, _y, _w, _h (v3.3.10: also when a window opens)
         mov rdi,[rel outline_x]         ; top, bottom, left, right
         mov rsi,[rel outline_y]
         mov rdx,[rel outline_w]
@@ -2389,11 +2396,7 @@ window_outline_h2:
         mov rsi,[rel outline_y]
         mov edx,2
         mov rcx,[rel outline_h]
-        call outline_strip
-        mov rdi,[rel mux_mouse_x]
-        mov rsi,[rel mux_mouse_y]
-        call scale_cursor_show
-        jmp near L_559a3
+        jmp near outline_strip
 
 outline_strip:                          ; rdi, rsi, rdx, rcx = x, y, w, h: filled with the blue on the screen (and shown)
         push rdi
@@ -2607,7 +2610,188 @@ window_hit_mirror:
         add rcx,[rbx+0x70]
         dec rcx
 window_hit_left:
+        call window_press               ; v3.3.10 (T150): a button pressed darkens a moment, as on the phone
         pop rax
+        retq
+
+;; ---- v3.3.10 (T150): windows that feel like the phone - a pressed button darkens, a new window opens from its middle
+PRESS_MS equ 90
+
+press_wait:                             ; edi = milliseconds: waited by the clock - or by a count, if the clock stands
+        push rax                        ; (every register kept)
+        push rcx
+        push rdx
+        mov eax,edi
+        xor edx,edx
+        mov ecx,10
+        div ecx
+        inc rax
+        add rax,[rel clock_ticks]
+        mov ecx,4000000
+press_wait_more:
+        cmp [rel clock_ticks],rax
+        jae short press_wait_out
+        pause
+        dec ecx
+        jnz short press_wait_more
+press_wait_out:
+        pop rdx
+        pop rcx
+        pop rax
+        retq
+
+window_press:                           ; rcx = the click from the left (as if the buttons stood there), rdx = from the top,
+        cmp rdx,0x5                     ; rbx = the record: a button there (its word in +0x190) is darkened PRESS_MS
+        jl near window_press_out
+        cmp rdx,0x19
+        jge near window_press_out
+        push rax
+        push rcx
+        push rdx
+        push rsi
+        push rdi
+        push r8
+        push r9
+        push r10
+        push r11
+        mov edi,0xc                     ; which: white (1), green (2), red (4)
+        mov esi,0x1
+        cmp rcx,0x8
+        jl near window_press_none
+        cmp rcx,0x1b
+        jl near window_press_which
+        mov edi,0x1e
+        mov esi,0x2
+        cmp rcx,0x2d
+        jl near window_press_which
+        mov edi,0x30
+        mov esi,0x4
+        cmp rcx,0x3f
+        jge near window_press_none
+window_press_which:
+        test [rbx+0x190],rsi
+        jz near window_press_none
+        push r12                        ; its place on the screen, as window_btn_at finds it (r12 x, r14 width there)
+        push r14
+        mov r12,[rbx+0x80]
+        mov r14,[rbx+0x70]
+        call window_btn_at
+        pop r14
+        pop r12
+        mov r8,rdi                      ; x
+        mov r9,[rbx+0x88]
+        add r9,0x9                      ; y
+        xor r10d,r10d                   ; the rows of the 12 x 12 circle
+window_press_row:
+        cmp r10,0xc
+        jae near window_press_shown
+        mov rax,r9
+        add rax,r10
+        cmp rax,[rel mux_screen_height]
+        jae near window_press_next
+        imul rax,[rel mux_screen_line_bytes]
+        add rax,[rel mux_screen]
+        xor r11d,r11d
+window_press_dot:
+        cmp r11,0xc
+        jae near window_press_next
+        mov rcx,r11                     ; (2x - 11)^2 + (2y - 11)^2 <= 144: inside the circle
+        shl rcx,1
+        sub rcx,0xb
+        imul rcx,rcx
+        mov rdx,r10
+        shl rdx,1
+        sub rdx,0xb
+        imul rdx,rdx
+        add rcx,rdx
+        cmp rcx,144
+        ja near window_press_skip
+        mov rcx,r8
+        add rcx,r11
+        cmp rcx,[rel mux_screen_width]
+        jae near window_press_skip
+        mov edx,[rax+rcx*4]             ; 60 per cent of itself: darker
+        mov esi,edx
+        and edx,0xff00ff
+        and esi,0x00ff00
+        imul edx,edx,154
+        imul esi,esi,154
+        shr edx,8
+        shr esi,8
+        and edx,0xff00ff
+        and esi,0x00ff00
+        or edx,esi
+        mov [rax+rcx*4],edx
+window_press_skip:
+        inc r11
+        jmp near window_press_dot
+window_press_next:
+        inc r10
+        jmp near window_press_row
+window_press_shown:
+        mov rdi,r8
+        mov rsi,r9
+        lea rdx,[r8+0xc]
+        lea rcx,[r9+0xc]
+        call scale_present
+        mov edi,PRESS_MS
+        call press_wait
+        mov rdi,r8                      ; and as it was again (what the click does comes next)
+        mov rsi,r9
+        lea rdx,[r8+0xc]
+        lea rcx,[r9+0xc]
+        call mux_repaint
+window_press_none:
+        pop r11
+        pop r10
+        pop r9
+        pop r8
+        pop rdi
+        pop rsi
+        pop rdx
+        pop rcx
+        pop rax
+window_press_out:
+        retq
+
+window_open_zoom:                       ; stands for: call mux_place_window (rdi = the record of the new window)
+        push rdi
+        call mux_place_window
+        pop rdi
+        push rbx
+        mov rbx,rdi
+        mov rcx,1                       ; four outlines, a quarter, a half, three quarters, whole - 25 ms each
+window_open_step:
+        cmp rcx,4
+        ja short window_open_done
+        push rcx
+        mov rax,[rbx+0x70]              ; the size of this step
+        imul rax,rcx
+        shr rax,2
+        mov [rel outline_w],rax
+        mov rdx,[rbx+0x70]
+        sub rdx,rax
+        shr rdx,1
+        add rdx,[rbx+0x80]
+        mov [rel outline_x],rdx
+        mov rax,[rbx+0x78]
+        imul rax,rcx
+        shr rax,2
+        mov [rel outline_h],rax
+        mov rdx,[rbx+0x78]
+        sub rdx,rax
+        shr rdx,1
+        add rdx,[rbx+0x88]
+        mov [rel outline_y],rdx
+        call outline_draw
+        mov edi,25
+        call press_wait
+        call window_outline_off
+        pop rcx
+        inc rcx
+        jmp short window_open_step
+window_open_done:
+        pop rbx
         retq
 
 window_side_seen:

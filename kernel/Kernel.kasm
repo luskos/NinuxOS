@@ -21240,7 +21240,11 @@ p_5514e:
         mov rax,[rsp+0x18]
         mov [rbx+0x98],rax
         mov rdi,rbx
+%ifdef PLAIN_KERNEL
         call mux_place_window
+%else
+        call window_open_zoom           ; v3.3.10 (T150): the same, and the window opens from its middle
+%endif
         mov qword [rbx+0xa0],0x2
         lea rdi,[rbx+0x120]
         mov rsi,[rsp]
