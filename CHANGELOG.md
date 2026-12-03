@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.3.18** (3 December 2026)
+  - The relay network (T155) written up: docs/RELAY_NET.md and a section of the README.
 - **v3.3.17** (3 December 2026)
   - Programs reach the store only through the keeper, each in a drawer of its own name; the system says who asks.
 - **v3.3.16** (3 December 2026)

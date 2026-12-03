@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.3.17 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.3.18 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1262,6 +1262,11 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.3.18** **T155 written down: the relay network** (the owner's design: reach a person by a Ninux number over Wi-Fi relays;
+the protocol negotiated at every handshake from a family of variants; a breach answered by a signed patch wave relay
+to relay - "you don't patch the ship, you make the water dry"). docs/RELAY_NET.md: the number, the tree of relays, a
+call step by step, negotiation and diversity, end-to-end sealing, the patch wave, and what is still to be decided. The
+README has a section on it. Nothing built: design only.
 - [ ] **v3.3.17** **The store, step 5: the keeper - each program only its own (T154, T73).** A program no longer runs the store
 itself: it asks the keeper (apps/Keeper.asmo, a part of the system the kernel runs in ring 0, as Lolz) through
 `store_ask` (the programs function 0x2A; pyton/storehere.py: sh_save, sh_load, sh_list, sh_drop, sh_drawer, sh_kind,
@@ -4275,7 +4280,8 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.17):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.18):
+      122. *The relay network (v3.3.18)*: read docs/RELAY_NET.md - a design, nothing to run yet.
       121. *The keeper (v3.3.17)*: on a stick of more than 4 GiB, open Base and make a table, then `run storetry` in
 Deskoff: "its sectors asked directly ... 0", the steps all True, and Base's drawer with ".from, people".
       120. *Base in the store (v3.3.16)*: on a stick of more than 4 GiB, open Base: its tables are where they were; Base says
@@ -5690,3 +5696,13 @@ MB), the texts 64 MB in, the source 1 GB in.
 *Not changed*: no file system (PARADIGM 1.2), objects whole (1.3), the database's own place (its owner's exception) -
 it only grows to be the place.
 *Order*: 1 first (it unblocks the system now: 28 sectors are left), then 2 (a, b, d), then 3, then 2 (c, e), then 4.
+- [ ] **T155: the relay network - reach a person by number, over Wi-Fi relays (the owner, 3 December 2026: "you
+don't patch the ship, you make the water dry instead so we don't get wet all of us").** A Ninux number per user
+(`00359-5917-361-362`: country, region, a personal part generated from the details asked at registration), registered
+at a home relay (the user's router with relay firmware); on a compatible guest relay the device tells its home relay
+where it is, so a call to the number is forwarded there. Calls, texts, images, GIFs, files and functional objects go
+the same way. Relays negotiate the protocol at every handshake from a family of variants and keep a cache of their
+states; a breach starts a signed patch wave relay to relay (sessions on the broken protocol paused or dropped) until no
+link is exposed - the network is patched, not every device. A tree of master relays: country, county, city,
+neighbourhood, building. Written up in docs/RELAY_NET.md (with what is to be decided: who signs patches, home relays
+behind home connections, abuse, emergency calls, law). Joins T118. Not begun: the owner decides when.

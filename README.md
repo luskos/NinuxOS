@@ -108,4 +108,22 @@ by identification.
 Kernel core is responsible for building
 and admin access is defaulting, desk/meta mode doesnt have reach, elevation type protection. 
 
+## The relay network: reach a person, not an address (design, T155)
 
+Every user gets a **Ninux number**, e.g. `00359-5917-361-362`: a country and region prefix, for routing only, then a
+personal part generated once from the details asked at registration. Behind it stands a key pair kept on the device,
+so nobody can take over a number. The number is registered at a **home relay**, the user's own Wi-Fi router running
+relay firmware. On any compatible **guest relay**, the device quietly tells its home relay where it is, and anyone who
+dials the number is forwarded there. Calls, texts, images, GIFs, files and functional objects all travel as sealed
+parcels, end to end between the two people. Relays carry them but cannot read them.
+
+Relays form a tree: country, county, city, neighbourhood, building, home. They route by number prefix and hold no
+list of where people are. The protocol between two relays is not fixed: it is **negotiated at every handshake** from
+a large family of variants built from vetted cryptographic parts, so one breach exposes only the links that use that
+variant. When a breach is found, a **signed patch spreads relay to relay** like a wave. Sessions on the broken
+variant are paused or dropped, and the wave ends when no link is exposed. Devices need no update: they simply meet
+relays that no longer offer the broken protocol.
+
+*You don't patch every ship - you make the water dry, so nobody gets wet.*
+
+Full design, open questions and build steps: [docs/RELAY_NET.md](docs/RELAY_NET.md).
