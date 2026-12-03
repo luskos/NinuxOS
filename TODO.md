@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.3.11 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.3.12 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1262,6 +1262,14 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.3.12** **The window's three buttons with volume, in balanced colours (2 December 2026; the owner: "light green were better
+and a bit orange red ... enough to make a point but balanced, check the japanese book color scheme ... make them
+volumed as like 3d or 2.5d, i don't like them flat").** The colours from the traditional Japanese names (nippon no
+iro): white - shiro 0xFFFFFF (white is white); green - midori 0x3EB370, lighter than the flag's 0x00966E; red - beni-hi
+0xF35336, a scarlet leaning to orange, softer than 0xD62612. Each button is drawn with volume (kernel/New.kasm,
+window_button_draw, in place of the one flat fill; PyTon's light frame the same - ninux_btn3d): a rim of its own colour
+at 72 per cent (on the light bar the white has a grey one), the body inside it, a shade over its lower half and a shine
+across its top - as a small bead lit from above. Seen in QEMU (the dark frame of Files).
 - [ ] **v3.3.11** **Explorer walks a USB stick or card - FAT, exFAT, NTFS, ext (T145 e; the owner: "even the file manager on the desktop
 version can have" it).** At the top of the cabinet Explorer has a first row **USB stick**: Enter wakes the USB (the
 first time), reads the stick and shows its folder as it shows a drawer - folders first with their mark, files with
@@ -4207,7 +4215,9 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.11):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.12):
+      116. *The buttons (v3.3.12)*: any window - white, light green, orange-red, each a small bead lit from above. Say if
+the colours or the volume should go further or back.
       115. *Explorer and a stick (v3.3.11)*: a stick or card in (any of FAT32, exFAT, NTFS), Explorer, the first row USB stick:
 its folders and files; into a folder and back; the names in Cyrillic too.
       114. *The window buttons and the opening (v3.3.10)*: open a program - outlines grow from its middle; press the white,

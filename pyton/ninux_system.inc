@@ -2206,6 +2206,58 @@ ninux_btn:                              ; edi = a button's place on the left -> 
         add rdi, r12
         ret
 
+ninux_btn3d:                            ; rdi = x of a button, r13 = the window's y, r8d = its colour: a rim (darker; on the
+        push rbx                        ; light bar 0xB4B4BA for the white), the body, a shade below, a shine above
+        push r12
+        mov rbx, rdi
+        mov r12d, r8d
+        mov eax, r8d
+        mov ecx, eax
+        and eax, 0xff00ff
+        and ecx, 0x00ff00
+        imul eax, eax, 184
+        imul ecx, ecx, 184
+        shr eax, 8
+        shr ecx, 8
+        and eax, 0xff00ff
+        and ecx, 0x00ff00
+        or eax, ecx
+        cmp r12d, 0xFFFFFF
+        jne .rim
+        mov eax, 0xB4B4BA
+.rim:
+        mov r8d, eax
+        mov rdi, rbx
+        lea rsi, [r13 + 9]
+        mov edx, 12
+        mov ecx, 12
+        mov r9d, 6
+        call ninux_fill
+        lea rdi, [rbx + 1]
+        lea rsi, [r13 + 10]
+        mov edx, 10
+        mov ecx, 10
+        mov r8d, r12d
+        mov r9d, 5
+        call ninux_fill
+        lea rdi, [rbx + 2]
+        lea rsi, [r13 + 15]
+        mov edx, 8
+        mov ecx, 5
+        mov r8d, 0x26000000
+        mov r9d, 3
+        call ninux_fill
+        lea rdi, [rbx + 3]
+        lea rsi, [r13 + 11]
+        mov edx, 6
+        mov ecx, 3
+        mov r8d, 0x99FFFFFF
+        mov r9d, 1
+        call ninux_fill
+        pop r12
+        pop rbx
+        ret
+
 ninux_title_clamp:                      ; rdi = the title's place from the middle, rdx = its width -> rdi kept clear
         cmp dword [rel ninux_side_v], 0 ; of the buttons (as the kernel's window_title_x)
         jne .right
@@ -2321,39 +2373,18 @@ sys_window:                             ; (x, y, w, h, title): the kernel's fram
         mov r8d, 0xD1D1D6
         xor r9d, r9d
         call ninux_fill
-        mov edi, 12             ; white (enclose), with a rim so that it is seen on the light bar
+        mov edi, 12                     ; white, green, red - with volume, as the kernel draws them (v3.3.12)
         call ninux_btn
-        lea rsi, [r13 + 9]
-        mov edx, 12
-        mov ecx, 12
-        mov r8d, 0xB4B4BA
-        mov r9d, 6
-        call ninux_fill
-        mov edi, 12
-        call ninux_btn
-        inc rdi
-        lea rsi, [r13 + 10]
-        mov edx, 10
-        mov ecx, 10
         mov r8d, 0xFFFFFF
-        mov r9d, 5
-        call ninux_fill
-        mov edi, 0x1e           ; green (enlarge)
+        call ninux_btn3d
+        mov edi, 0x1e
         call ninux_btn
-        lea rsi, [r13 + 9]
-        mov edx, 12
-        mov ecx, 12
-        mov r8d, 0x00966E
-        mov r9d, 6
-        call ninux_fill
-        mov edi, 0x30           ; red (close)
+        mov r8d, 0x3EB370
+        call ninux_btn3d
+        mov edi, 0x30
         call ninux_btn
-        lea rsi, [r13 + 9]
-        mov edx, 12
-        mov ecx, 12
-        mov r8d, 0xD62612
-        mov r9d, 6
-        call ninux_fill
+        mov r8d, 0xF35336
+        call ninux_btn3d
         jmp .title
 .cover:
 .title:

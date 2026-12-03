@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.3.12** (2 December 2026)
+  - The window buttons in lighter green and orange-leaning red, drawn with volume - lit from above.
 - **v3.3.11** (2 December 2026)
   - Explorer walks USB sticks and cards (FAT, exFAT, NTFS, ext) as it walks the drawers.
 - **v3.3.10** (2 December 2026)

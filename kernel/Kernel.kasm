@@ -2840,9 +2840,13 @@ L_09c8c:
         lea rsi,[r13+0x9]
         mov edx,0xc
         mov ecx,0xc
-        mov r8d,0xffffff
+        mov r8d,0xffffff                 ; v3.3.12: the colours of the button, balanced (nippon no iro)
         mov r9d,0x6
+%ifdef PLAIN_KERNEL
         call api_fill_round
+%else
+        call window_button_draw         ; v3.3.12: with volume - a rim, a body, a glow below, a shine above
+%endif
 
 L_09d55:
         test byte [rel d_117dc],0x2
@@ -2855,9 +2859,13 @@ L_09d55:
         lea rsi,[r13+0x9]
         mov edx,0xc
         mov ecx,0xc
-        mov r8d,0x00966e
+        mov r8d,0x3eb370                 ; v3.3.12: the colours of the button, balanced (nippon no iro)
         mov r9d,0x6
+%ifdef PLAIN_KERNEL
         call api_fill_round
+%else
+        call window_button_draw         ; v3.3.12: with volume - a rim, a body, a glow below, a shine above
+%endif
 
 L_09d82:
         test byte [rel d_117dc],0x4
@@ -2870,9 +2878,13 @@ L_09d82:
         lea rsi,[r13+0x9]
         mov edx,0xc
         mov ecx,0xc
-        mov r8d,0xd62612
+        mov r8d,0xf35336                 ; v3.3.12: the colours of the button, balanced (nippon no iro)
         mov r9d,0x6
+%ifdef PLAIN_KERNEL
         call api_fill_round
+%else
+        call window_button_draw         ; v3.3.12: with volume - a rim, a body, a glow below, a shine above
+%endif
 
 L_09daf:
         xor ecx,ecx
