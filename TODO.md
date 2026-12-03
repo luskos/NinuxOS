@@ -271,6 +271,12 @@ Npad's reader - T102 MarsCraft - T103 printer - T111 NVision - T112 Fast - T115 
   PC and the phone; (e) Files on the PC and on the phone browse all of them alike. *Done: (a) exFAT read on the
   phone (M0.9.30 - pyton/examples/carry/phone.py, xinit / xreaddir / xopen).* Found so far (the phone's
   M0.8.02): the owner's 125 GB card, one exFAT partition from sector 32768 (its first four bytes odd: "RRaA").
+  *On the desktop (found 2 December 2026)*: reading is there since v3.0.67 - `files` reads FAT32 itself and hands NTFS,
+  exFAT, ext and FAT12/16 to the object lolz (seen again in QEMU on test/lolz/exfat.img: the folders, a long name, a
+  Cyrillic one). Tried for (e), Explorer walking the stick by asking the shell (shell_ask "files", "files cd #N"):
+  `usb on` comes back, but what lolz says while the desk runs is not in the answer (it goes to the log) - so a program
+  of the desk cannot list a stick yet. To be done first: lolz's listing kept where a program can read it (or the
+  capture of the shell's letters followed into hw_call), then Explorer's "USB stick" row (written once, set aside).
 
 - [x] **T143. Scripts of many commands: `*command *command *command` (the owner, 1 December 2026; for later).** "running
   multiple commands one after another for CMD scripts ... it's simple copy paste text into console or run from a file with
