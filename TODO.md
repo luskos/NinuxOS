@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.3.12 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.3.13 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -947,7 +947,7 @@ the formats and the rest we shall think of later." So these three stand before t
 - [ ] **T44. Interfacer - an update**
 - [ ] **T45. PyNamp like Winamp** - it looks nothing like what was asked - the structure of Winamp. As made it is fine for a built-in player; the menus, the whole interface and what Winamp does are carried over so that it looks and works like it.
 - [x] **T46. Zipper for the person's own things** (v3.2.45: apps/Zipper.asmo) - today it works on the things of the system only (kept packed, Zipper loaded and waiting for what to unpack and hand over). A working Zipper for the user's things beside it.
-- [ ] **T47. Zipper among the system programs of the menu**
+- [x] **T47. Zipper among the system programs of the menu** (v3.3.13)
 - [ ] **T48. Bags like the bags of World of Warcraft** - not as pictured: a menu at the right of the taskbar; bags that open, are sorted, things dropped - here programs and functional objects. For clearing the desk; for programs kept under a password. As near a copy of WoW's inventory as can be.
 - [x] **T49. Notepad nearer to Notepad++** - in what it does. (v3.2.46: apps/Npad.asmo - line numbers, code colours, find, replace, go to line, undo, Ln/Col)
 - [x] **T50. An Explorer** - walked forward and back with ease, as Windows Explorer on other systems. (v3.2.46: apps/Explorer.asmo)
@@ -1262,6 +1262,9 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.3.13** **Zipper among the system programs of the menu (T47).** The drawer `system` was full (63 places); the pages donate
+and qr_donate - opened by name, never from that drawer - went to the archive, and Zipper took the room (apps/places.txt).
+Seen in QEMU: N > System programs shows Copycat, Calc, Chronos, Paint, Theme, Zipper.
 - [ ] **v3.3.12** **The window's three buttons with volume, in balanced colours (2 December 2026; the owner: "light green were better
 and a bit orange red ... enough to make a point but balanced, check the japanese book color scheme ... make them
 volumed as like 3d or 2.5d, i don't like them flat").** The colours from the traditional Japanese names (nippon no
@@ -4215,7 +4218,8 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.12):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.13):
+      117. *Zipper in the menu (v3.3.13)*: N > System programs - Zipper is there and opens; the Donate page still opens by its name.
       116. *The buttons (v3.3.12)*: any window - white, light green, orange-red, each a small bead lit from above. Say if
 the colours or the volume should go further or back.
       115. *Explorer and a stick (v3.3.11)*: a stick or card in (any of FAT32, exFAT, NTFS), Explorer, the first row USB stick:
