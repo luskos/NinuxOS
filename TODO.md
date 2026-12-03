@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.3.08 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.3.09 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -272,7 +272,7 @@ Npad's reader - T102 MarsCraft - T103 printer - T111 NVision - T112 Fast - T115 
   phone (M0.9.30 - pyton/examples/carry/phone.py, xinit / xreaddir / xopen).* Found so far (the phone's
   M0.8.02): the owner's 125 GB card, one exFAT partition from sector 32768 (its first four bytes odd: "RRaA").
 
-- [ ] **T143. Scripts of many commands: `*command *command *command` (the owner, 1 December 2026; for later).** "running
+- [x] **T143. Scripts of many commands: `*command *command *command` (the owner, 1 December 2026; for later).** "running
   multiple commands one after another for CMD scripts ... it's simple copy paste text into console or run from a file with
   multiple commands, but separation is by line of execution, *command *command *command, executing in sequential manner
   when copy pasting - when 1 command is done the next starts, it halts until then - on * (STAR), that's the command
@@ -1256,6 +1256,18 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.3.09** **Scripts of many commands: `*A *B *C` (T143; the owner, 1 December 2026: "on * (STAR), that's the command delimiter
+... when 1 command is done the next starts, it halts until then").** *The kernel's shell*: a line with a star is cut at
+every star (a star between quotes is a letter, empty pieces are skipped); shell_line then hands the shell the pieces one
+at a time instead of reading keys, so each starts only when the one before has ended - the shell's own order. Before
+each the shell says `[*N] piece`. (The line of the shell holds 76 letters, so a long script goes into Deskoff or a text.)
+*Deskoff* (the console desktop, and its window on the desk): the same cutting; `[2/5] command` before each; a command
+that fails (it says so in red - an unknown word, a program not in the cabinet, a refused `sys` line, a `kill` or `start`
+that did not happen) stops the rest - "[3/4] failed: ... - the rest not run"; ESC between two commands stops them too;
+`run TEXT` (or TEXT alone, or NAME.ncmd) carries out a text object's lines and their stars the same way; the autorun's
+lines go through it too; `help` says so. Pasted text of many lines: every line is a command line, in order. **Tested in
+QEMU**: in the shell `echo a *version *echo "x*y" *echo b` - four commands in order, the quoted star kept; in Deskoff
+`echo one *echo two *nosuch *echo three` - two ran, the third failed, the fourth not run.
 - [ ] **v3.3.08** **Doom has its textures: the walls, the floors and the ceilings (T99; 2 December 2026, the owner: "leave MarsCraft ... you
 can keep working on Doom instead").** MarsCraft is not touched. *The data* (tools/doom_pack.py): three lumps of our own
 beside the map's - **NXTEX**, every wall texture E1M1 names put together from its patches as the game does it (32
@@ -4167,7 +4179,10 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.08):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.09):
+      113. *Scripts with stars (v3.3.09)*: in the shell `echo a *version *echo b` - three in order, each said as [*N]; in Deskoff
+the same, and a wrong word among them stops the rest; a text object with lines of commands run by `run NAME` in
+Deskoff.
       112. *Doom (v3.3.08)*: arcades > Doom: the walls, the floor and the ceiling have their textures; walk (up, down) and turn
 (left, right) - say how fast it draws on the Y520.
       111. *The taskbar, the light look, the login (v3.3.07)*: (a) the taskbar's right end: Wi-Fi, Bluetooth, sound, the battery

@@ -30,6 +30,7 @@ GREEN = 0x60E080
 GREY = 0xB0B4C4
 WHITE = 0xFFFFFF
 RED = 0xFF6060
+FAILED = [0]    # v3.3.08 (T143): set when a command said something in red - a script stops there
 
 
 def draw(x, y):
@@ -40,6 +41,8 @@ def draw(x, y):
 
 
 def _say(t, c):
+    if c == RED:
+        FAILED[0] = 1
     for part in t.split("\n"):
         while len(part) > (W - 16) // 8:
             n = (W - 16) // 8
@@ -88,12 +91,66 @@ def _name(w):
     return w
 
 
+def _cut(line):
+    # v3.3.08 (T143): a line cut at every star into commands (a star between quotes is a letter); empty pieces skipped
+    out = []
+    cur = ""
+    q = 0
+    i = 0
+    while i < len(line):
+        c = line[i]
+        if c == "\"":
+            q = 1 - q
+        if c == "*" and q == 0:
+            if len(cur.strip()) > 0:
+                out.append(cur.strip())
+            cur = ""
+        else:
+            cur = cur + c
+        i = i + 1
+    if len(cur.strip()) > 0:
+        out.append(cur.strip())
+    return out
+
+
+def _script(lines):
+    # the commands of the lines (each cut at its stars), one after another: the next only when the one before has
+    # ended; a failed one (it said so in red) or ESC stops the rest. -> 1: exit was among them
+    cmds = []
+    for l in lines:
+        for c in _cut(l):
+            cmds.append(c)
+    n = len(cmds)
+    i = 0
+    while i < n:
+        if poll() == 1 and key() == 27:
+            _say("[" + str(i + 1) + "/" + str(n) + "] stopped by ESC - the rest not run", RED)
+            return 0
+        _say("[" + str(i + 1) + "/" + str(n) + "] " + cmds[i], GREEN)
+        _paint("")
+        FAILED[0] = 0
+        if _do(cmds[i]) == 1:
+            return 1
+        if FAILED[0] == 1:
+            _say("[" + str(i + 1) + "/" + str(n) + "] failed: " + cmds[i] + " - the rest not run", RED)
+            return 0
+        i = i + 1
+    if n > 1:
+        _say("done: " + str(n) + " commands", GREEN)
+    return 0
+
+
 def _run(name):
-    # NAME takes the whole screen (or the window) until it ends; then the console is drawn again
+    # NAME takes the whole screen (or the window) until it ends; then the console is drawn again. v3.3.08 (T143): a
+    # text (a .ncmd, any text object) is a script - its lines and their stars carried out in order
     name = _name(name)
+    if name.endswith(".ncmd"):
+        name = name[:len(name) - 5]
     if len(meta_of(name, "name")) == 0:
         _say("no program '" + name + "' in the cabinet (ls lists them)", RED)
         return 0
+    if meta_of(name, "type") == "text":
+        return _script(load_text(name).split("\n"))
     cursor_hide()
     r = ob_call(name, "open", screen_w(), screen_h())
     if r == -1:
@@ -169,6 +226,8 @@ def _help():
     _say("  ls           the programs;  cls  clear;  echo TEXT;  wait N (seconds)", GREY)
     _say("  autorun      the lines run at the start (the text autorun: on / off, then lines)", GREY)
     _say("  keep run NAME  run it again whenever it ends (for a bot)", GREY)
+    _say("  *A *B *C     A, then B when A has ended, then C (a failed step or ESC stops the rest);", GREY)
+    _say("               run TEXT carries out a text's lines the same way", GREY)
     _say("  exit         to the kernel's shell (deskoff as the desktop)", GREY)
 
 
@@ -240,16 +299,7 @@ def _autorun():
     if len(ls) == 0 or ls[0].strip() != "on":
         return 0
     _say("autorun: the lines of the text autorun", GREEN)
-    i = 1
-    while i < len(ls):
-        l = ls[i].strip()
-        if len(l) > 0:
-            _say("deskoff> " + l, WHITE)
-            _paint("")
-            if _do(l) == 1:
-                return 1
-        i = i + 1
-    return 0
+    return _script(ls[1:])
 
 
 def _console():
@@ -272,7 +322,10 @@ def _console():
                 if len(line) > 0:
                     HIST.append(line)
                 hp = len(HIST)
-                if _do(line) == 1:
+                if "*" in line:                         # v3.3.08 (T143): commands one after another
+                    if _script([line]) == 1:
+                        return 1
+                elif _do(line) == 1:
                     return 1
                 line = ""
                 _paint(line)

@@ -4337,18 +4337,146 @@ switches_boot_no_umip:
         retq
 
 shell_line:                             ; stands for: call console_read_line (the line of the shell itself)
+        cmp byte [rel star_on],0x0      ; v3.3.08 (T143): the next command of a line cut by stars, before any key
+        jne near star_next
         mov byte [rel desk_wanted],0x0
         mov byte [rel shell_reading],0x1
         call console_read_line
         mov byte [rel shell_reading],0x0
         cmp byte [rel desk_wanted],0x0
-        jz short shell_line_out
+        jz short shell_line_star
         mov byte [rel desk_wanted],0x0
         mov byte [rel d_11a20],0x0      ; what was typed so far is not a command
         call desk_go
         xor eax,eax
 shell_line_out:
         retq
+shell_line_star:                        ; a star in the line: it is cut, the pieces run one after another
+        lea rsi,[rel d_11a20]
+        xor ecx,ecx
+shell_line_look:
+        mov al,[rsi+rcx]
+        test al,al
+        jz short shell_line_out
+        cmp al,'*'
+        je short shell_line_cut
+        inc ecx
+        cmp ecx,0x4c
+        jb short shell_line_look
+        retq
+shell_line_cut:
+        lea rdi,[rel star_buf]          ; the whole line kept; the first piece comes now
+        mov ecx,0x4c
+        cld
+        rep movsb
+        mov byte [rel star_buf+0x4c],0x0
+        mov qword [rel star_at],0x0
+        mov qword [rel star_n],0x0
+        mov byte [rel star_on],0x1
+
+;; ---- v3.3.08 (T143): `*command *command *command` - the owner (1 December 2026): "on * (STAR), that's the command
+;; delimiter ... when 1 command is done the next starts, it halts until then". A line of the shell with a star in it
+;; is cut at every star (a star between quotes is a letter); each piece is a command, run when the one before has
+;; ended - the shell's own order: shell_line gives the next piece instead of reading keys until none is left. Empty
+;; pieces are skipped. Before each the shell says `[*N] piece`. (Deskoff does the same, and stops at a failed step.)
+star_next:                              ; the next piece of star_buf into the shell's line (d_11a20); none: star_on 0
+        push rbx
+        lea rsi,[rel star_buf]
+        mov rbx,[rel star_at]
+star_skip:
+        mov al,[rsi+rbx]
+        test al,al
+        jz near star_done
+        cmp al,'*'
+        je short star_skip_one
+        cmp al,' '
+        jne short star_take
+star_skip_one:
+        inc rbx
+        jmp short star_skip
+star_take:
+        lea rdi,[rel d_11a20]
+        xor ecx,ecx
+        xor edx,edx                     ; between quotes
+star_copy:
+        mov al,[rsi+rbx]
+        test al,al
+        jz short star_end
+        cmp al,'"'
+        jne short star_not_quote
+        xor edx,0x1
+star_not_quote:
+        cmp al,'*'
+        jne short star_letter
+        test edx,edx
+        jz short star_end
+star_letter:
+        mov [rdi+rcx],al
+        inc ecx
+        inc rbx
+        cmp ecx,0x4b
+        jb short star_copy
+star_end:
+        test ecx,ecx                    ; the spaces at its end let go
+        jz short star_put
+        cmp byte [rdi+rcx-1],' '
+        jne short star_put
+        dec ecx
+        jmp short star_end
+star_put:
+        mov byte [rdi+rcx],0x0
+        mov [rel star_at],rbx
+star_ahead:                             ; nothing but stars and spaces left: this piece is the last
+        mov al,[rsi+rbx]
+        test al,al
+        jz short star_last
+        cmp al,'*'
+        je short star_ahead_on
+        cmp al,' '
+        jne short star_more
+star_ahead_on:
+        inc rbx
+        jmp short star_ahead
+star_last:
+        mov byte [rel star_on],0x0
+star_more:
+        inc qword [rel star_n]
+        lea rdi,[rel star_says]         ; [*N] piece
+        call api_print
+        mov rax,[rel star_n]
+        add al,'0'
+        cmp al,'9'
+        jbe short star_digit
+        mov al,'+'
+star_digit:
+        mov [rel star_num],al
+        lea rdi,[rel star_num]
+        call api_print
+        lea rdi,[rel star_says2]
+        call api_print
+        lea rdi,[rel d_11a20]
+        call api_print
+        lea rdi,[rel star_nl]
+        call api_print
+        pop rbx
+        mov eax,0x1
+        retq
+star_done:
+        mov byte [rel star_on],0x0
+        mov byte [rel d_11a20],0x0
+        pop rbx
+        xor eax,eax
+        retq
+
+star_on:        db 0
+star_num:       db '1', 0
+star_says:      db '[*', 0
+star_says2:     db '] ', 0
+star_nl:        db 10, 0
+        align 8, db 0
+star_at:        dq 0
+star_n:         dq 0
+star_buf:       times 0x50 db 0
 
 shell_poll:                             ; stands for: call api_poll (inside console_read_line)
         call work_sample                ; v3.1.06 (T94)

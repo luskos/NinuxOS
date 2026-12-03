@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.3.09** (2 December 2026)
+  - A star cuts a line into commands that run one after another, in the shell and in Deskoff (a failed step stops the rest there); a text can be run as such a script.
 - **v3.3.08** (2 December 2026)
   - Doom draws its walls, floors and ceilings with their textures, in the game's own lightings.
 - **v3.3.07** (2 December 2026)
