@@ -1602,6 +1602,145 @@ ninux_base_write_done:
         pop r12
         pop rbx
         ret
+; v3.3.15 (T154, step 3): the store - the same three calls as Base, on the store (pyton/storedisk.py), and a seal
+sys_store_room:                         ; -> how many sectors the store has; 0: none on this disk, or locked
+        push rbx
+        mov edi, 0x26
+        mov rax, [rel ninux_api]
+        call [rax + 0x118]
+        test rax, rax
+        jle ninux_store_none
+        mov rbx, rax
+        mov edi, 512
+        call rt_alloc                   ; its last sector is read: a disk that does not reach so far has none
+        sub rsp, 32
+        lea rcx, [rbx - 1]
+        mov [rsp], rcx
+        mov [rsp + 8], rax
+        mov qword [rsp + 16], 1
+        mov edi, 0x27
+        mov rsi, rsp
+        mov rax, [rel ninux_api]
+        call [rax + 0x118]
+        add rsp, 32
+        test rax, rax
+        jle ninux_store_none
+        mov rax, rbx
+        pop rbx
+        ret
+ninux_store_none:
+        xor eax, eax
+        pop rbx
+        ret
+sys_store_read:                         ; (sector, sectors 1 .. 256) -> what lies there, as a text ("" if not read)
+        push rbx
+        push r12
+        push r13
+        mov rbx, rdi
+        mov r12, rsi
+        dec rsi
+        cmp rsi, 0x100
+        jb ninux_store_read_some
+        mov r12d, 1                     ; nothing asked: an empty text
+        mov rbx, -1
+ninux_store_read_some:
+        mov rdi, r12
+        shl rdi, 9
+        add rdi, 8
+        call rt_alloc
+        mov r13, rax
+        sub rsp, 32
+        mov [rsp], rbx
+        mov [rsp + 8], r13
+        mov [rsp + 16], r12
+        mov edi, 0x27
+        mov rsi, rsp
+        mov rax, [rel ninux_api]
+        call [rax + 0x118]
+        add rsp, 32
+        test rax, rax
+        jg ninux_store_read_done
+        mov byte [r13], 0
+ninux_store_read_done:
+        mov rax, r13
+        pop r13
+        pop r12
+        pop rbx
+        ret
+sys_store_write:                        ; (sector, text) -> how many sectors were written; 0: not done
+        push rbx
+        push r12
+        push r13
+        mov rbx, rdi
+        mov r12, rsi
+        xor ecx, ecx
+ninux_store_write_long:
+        cmp byte [r12 + rcx], 0
+        je ninux_store_write_sized
+        inc rcx
+        jmp ninux_store_write_long
+ninux_store_write_sized:
+        lea r13, [rcx + 512]            ; whole sectors, the zero that ends the text among them
+        shr r13, 9
+        mov rdi, r13
+        shl rdi, 9
+        call rt_alloc
+        mov rdi, rax
+        mov rsi, r12
+        mov r12, rax
+ninux_store_write_copy:
+        lodsb
+        test al, al
+        jz ninux_store_write_copied
+        stosb
+        jmp ninux_store_write_copy
+ninux_store_write_copied:
+        sub rsp, 32
+        mov [rsp], rbx
+        mov [rsp + 8], r12
+        mov [rsp + 16], r13
+        mov edi, 0x28
+        mov rsi, rsp
+        mov rax, [rel ninux_api]
+        call [rax + 0x118]
+        add rsp, 32
+        test rax, rax
+        jg ninux_store_write_done
+        xor eax, eax
+ninux_store_write_done:
+        pop r13
+        pop r12
+        pop rbx
+        ret
+sys_store_seal:                         ; (text) -> its seal: 32 letters only the system can reckon ("" none)
+        push rbx
+        push r12
+        mov rbx, rdi
+        xor ecx, ecx
+.long:
+        cmp byte [rbx + rcx], 0
+        je .sized
+        inc rcx
+        jmp .long
+.sized:
+        mov r12, rcx
+        mov edi, 40
+        call rt_alloc
+        mov byte [rax], 0
+        sub rsp, 32
+        mov [rsp], rbx
+        mov [rsp + 8], r12
+        mov [rsp + 16], rax
+        mov rbx, rax
+        mov edi, 0x29
+        mov rsi, rsp
+        mov rax, [rel ninux_api]
+        call [rax + 0x118]
+        add rsp, 32
+        mov rax, rbx
+        pop r12
+        pop rbx
+        ret
 sys_language:                           ; (0): the system speaks English again (v3.0.98)
         mov rsi, rdi
         mov edi, 0x11

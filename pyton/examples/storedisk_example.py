@@ -26,7 +26,7 @@ def d_write(at, text):
         return 0
     LEFT[0] = LEFT[0] - 1
     DISK[at] = text
-    return (len(text) + 511) // 512
+    return (len(text) + 512) // 512     # (the system writes a zero after the text: one sector more when it fills them)
 
 
 def d_seal(text):
@@ -81,7 +81,7 @@ st_save(a, "secret", "the first words", "text")
 first_at = a["things"]["secret"][2][0][0]
 st_save(a, "secret", "the second words", "text")
 st_save(a, "other", "x", "text")
-print("the old version wiped:", DISK[first_at][0:5] == "     ", st_load(a, "secret"))
+print("the old version wiped:", DISK[first_at][0:5] == "     ", len(DISK[first_at]), st_load(a, "secret"))
 
 # changed behind the system's back: a piece edited on the disk, and a root made without the key
 clear()

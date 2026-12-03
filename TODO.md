@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.3.14 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.3.15 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1262,6 +1262,20 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.3.15** **The store, step 3: the kernel's part (T154).** The store lies on the stick from 4 GiB past the start of the system
+to the end of the disk (at most 1 TB): the cabinet, the pool, Base, the texts and the container lie before it - the
+container Puffus writes must stay under 3 GiB. The programs function 0x26 its size, 0x27 read, 0x28 write (1 .. 256
+sectors, all inside it), 0x29 a seal; in PyTon store_room, store_read, store_write, store_seal, and st_here() opens
+it (pyton/storedisk.py). *Hidden*: with the data locked to the key (T140) and opened, every sector goes under the data
+key with the store's own stream (sector + 2^62: never the stream of a sector of Base); locked and not opened, there is
+no store. *The seal*: SHA-256(K | SHA-256(K | text)), 32 letters; K = SHA-256("NXSEAL1" | the data key) when the data is
+open, SHA-256("NXSEAL0" | the stick's secret, netkey) when it is not locked - no program ever sees K. *Found and put
+right on the way*: the system writes a zero after a text - a text that fills its sectors takes one more - so a wipe of
+one sector wrote over the next (the second thing of the try came back empty); the library now counts sectors as the
+system writes them, and a piece holds 65 535 letters (128 sectors). **Tested in QEMU** on a disk of 4.7 GB with
+apps/Storetry.asmo (in the archive): kept two things in a drawer, read, listed, dropped one, took the step back, opened
+the store again - all there, no seal failed; a second run found the store at its generation 4 and did it again. The
+example under Python as before (the power cut at every write). Next: Base's 16 MB copied into the store (step 4).
 - [ ] **v3.3.14** **The store, step 2: its form - root, list, pieces, seals, wiping, one step back (T154; the owner, 2 December 2026:
 "t154 - store, like storage store ... design it good, 2, and here is about privacy again and security most than
 anything").** The design is docs/STORE.md; the form is pyton/storedisk.py, a library of PyTon like basedisk. *What it
@@ -4236,7 +4250,10 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.14):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.15):
+      119. *The store (v3.3.15)*: on a stick of more than 4 GiB, Deskoff `run storetry` - its lines must end with "not what was
+written: 0"; run it twice: the second finds generation 4. With the data locked (`key make`), `key open` first; without
+it Storetry says there is no store.
       118. *The store's form (v3.3.14)*: on the PC, `python pyton/test.py storedisk_example` - the two runs (Python and the
 compiled program) must say the same; docs/STORE.md is the design to read and say yes or no to.
       117. *Zipper in the menu (v3.3.13)*: N > System programs - Zipper is there and opens; the Donate page still opens by its name.

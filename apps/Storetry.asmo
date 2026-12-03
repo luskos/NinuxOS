@@ -1,0 +1,69 @@
+# Storetry.asmo - Storetry: the store tried on this machine (NinuxOS v3.3.15; T154, step 3). It opens the store
+# (pyton/storedisk.py over the system's calls), keeps two things in a drawer, reads one back, lists the drawer, drops
+# one and takes the step back - and says each step, here and in the log. ESC closes.
+
+from storedisk import st_here, st_save, st_load, st_list, st_drop, st_undo, st_used, st_size, st_bad
+META = {"type": "icon", "label": "Storetry", "kind": "app"}
+
+said = []
+wx = 0
+wy = 0
+WW = 620
+WH = 300
+
+
+def draw(x, y):
+    fill_round(x + 24, y + 8, 48, 48, 0x1C1A32, 6)
+    fill_round(x + 32, y + 18, 32, 8, 0x3EB370, 3)
+    fill_round(x + 32, y + 30, 32, 8, 0x0A84FF, 3)
+    fill_round(x + 32, y + 42, 32, 8, 0xF35336, 3)
+    icon_name(x, y, "Storetry")
+
+
+def _say(t):
+    said.append(t)
+    log("[storetry] " + t)
+
+
+def _show():
+    window(wx, wy, WW, WH, "Storetry")
+    fill(wx + 12, wy + 36, WW - 24, WH - 48, 0x101018)
+    y = wy + 44
+    for ln in said:
+        text(wx + 20, y, ln[0:(WW - 40) // 8], 0xE6E6F0)
+        y = y + 18
+
+
+def _try():
+    d = st_here()
+    if d is None:
+        _say("no store on this disk (it must be larger than 4 GiB; locked data must be opened: key open)")
+        return 0
+    _say("the store: " + str(st_size(d)) + " sectors, " + str(st_used(d)) + " used, generation " + str(d["gen"]))
+    _say("kept notes/first: " + str(st_save(d, "notes/first", "Hello, store.", "text")))
+    _say("kept notes/second: " + str(st_save(d, "notes/second", "The second one.", "text")))
+    _say("read notes/first: " + str(st_load(d, "notes/first")))
+    _say("in notes: " + ", ".join(st_list(d, "notes")))
+    _say("dropped notes/second: " + str(st_drop(d, "notes/second")) + " - now: " + ", ".join(st_list(d, "notes")))
+    _say("one step back: " + str(st_undo(d)) + " - now: " + ", ".join(st_list(d, "notes")))
+    e = st_here()
+    _say("opened again: " + ", ".join(st_list(e, "notes")) + "; read: " + str(st_load(e, "notes/second")))
+    _say("not what was written: " + str(len(st_bad(e))) + "; used " + str(st_used(e)) + " sectors")
+    return 1
+
+
+def open(sw, sh):
+    global wx, wy
+    wx = (sw - WW) // 2
+    wy = (sh - WH) // 2
+    _say("Storetry - ESC closes")
+    _show()
+    _try()
+    _show()
+    while True:
+        e = poll()
+        if e == 1:
+            if key() == 27:
+                return 0
+        elif e == 3:
+            _show()

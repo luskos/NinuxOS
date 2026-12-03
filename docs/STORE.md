@@ -58,7 +58,7 @@ head, or the TPM where there is one (step 6).
 |---|---|---|
 | 1 | the cabinet's second stretch (behind the UEFI volume): the system's room grows past 16 MB | v3.3.05 |
 | 2 | the store's form: root, list, pieces, seals, wipe, step back, power-cut safe - pyton/storedisk.py, tested in Python, compiled by PyTon | v3.3.14 |
-| 3 | the kernel's part: the store's stretch behind the source, the calls (size, read, write) through the data key with a stream of its own, the seal call (HMAC-SHA-256) | to come |
+| 3 | the kernel's part: the store's stretch behind the source, the calls (size, read, write) through the data key with a stream of its own, the seal call | v3.3.15 |
 | 4 | Base's 16 MB copied into the store once, checked, the old place retired | to come |
 | 5 | programs added to the store start from it; each program only its own paths (T73) | to come |
 | 6 | the roll-back closed (a counter outside the store); the store on the machine's own disk (T140 step 2's way) | to come |
@@ -69,4 +69,22 @@ The library, for a program:
     st_save(d, "music/2026/song", text, "sound")    st_load(d, path)      st_list(d, "music")
     st_drawer(d, "photos")    st_drop(d, path)    st_undo(d)    st_bad(d)    st_used(d)    st_size(d)
 
-For now the things are texts (as Base's tables are); pictures and sound as bytes need the system's calls of step 3.
+For now the things are texts (as Base's tables are); pictures and sound as bytes need calls that carry bytes.
+
+## 5. The kernel's part (step 3, v3.3.15 - kernel/New.kasm, store_service)
+
+- **Where**: on the stick, from 4 GiB past the start of the system to the end of the disk (at most 1 TB). Before it
+  lie the cabinet, the pool, Base, the texts (64 MB) and the whole container (1 GiB) - **the container Puffus writes
+  must stay under 3 GiB**. A stick of 4 GiB or less has no store; the store on the machine's own disk is step 6.
+- **The calls** (the programs function): 0x26 its size, 0x27 read, 0x28 write (1 .. 256 sectors, all inside), 0x29 a
+  seal. In PyTon: `store_room()`, `store_read(at, n)`, `store_write(at, text)`, `store_seal(text)`; `st_here()` opens
+  the store with them.
+- **Hidden**: with the data locked to the key and opened (`key open`), every sector is hidden by the data key - the
+  store's own stream (sector + 2^62), never the stream of a sector of Base. Locked and not opened: the store is not
+  there (size 0).
+- **The seal**: SHA-256(K | SHA-256(K | text)), its first 16 bytes as 32 letters; K = SHA-256("NXSEAL1" | the data
+  key) when the data is open, SHA-256("NXSEAL0" | the stick's secret, netkey) when it is not locked. No program sees K.
+  A stick without a netkey has no secret to seal with: its seals still find a piece changed by chance, not one changed
+  on purpose.
+- **Tried** (apps/Storetry.asmo, in the archive; QEMU, a disk of 4.7 GB): kept, read, listed, dropped, one step back,
+  opened again - by a second run of the program too, which found the store at its generation 4.

@@ -839,6 +839,11 @@ split_service:                          ; stands for the end of the programs fun
         je near login_service
         cmp rdi,0x25                    ; v3.3.11 (T145): the last folder of a stick lolz listed
         je near stick_service
+        cmp rdi,0x26                    ; v3.3.15 (T154, step 3): the store - its size, read, write, a seal
+        jb short split_not_store
+        cmp rdi,0x29
+        jbe near store_service
+split_not_store:
         cmp rdi,0x15                    ; v3.1.02: how big the program's window is now
         je near window_service
         cmp rdi,0x16
@@ -5639,6 +5644,241 @@ base_size_now:
 base_service_none:
         xor eax,eax
         jmp short base_service_out
+
+;; ---- v3.3.15 (T154, step 3): the store - the kernel's part (docs/STORE.md; its form: pyton/storedisk.py) ----------
+;; The store is the stretch of the stick from STORE_AT sectors past the start of the system (4 GiB: the texts at 64 MB
+;; and the whole container at 1 GiB lie before it) to the end of the disk. The kernel only carries sectors, sees that a
+;; program stays inside, and hides them: when the data is locked to a key (T140) every sector goes under the data key -
+;; its own stream, (1 << 62) + the sector, so that no block of it is ever the stream of a sector of Base; locked and
+;; not opened, the store gives nothing. And it seals: a keyed check of a text that no program can reckon itself -
+;; SHA-256(K | SHA-256(K | text)), K = SHA-256("NXSEAL1" | the data key) when the data is open, SHA-256("NXSEAL0" |
+;; this stick's secret, netkey) when it is not locked. Not yet: the store on the machine's own disk (step 6).
+;;   0x26                                        -> how many sectors the store has; 0: none here (or locked)
+;;   0x27  rsi = sector, memory, sectors (3 x 8)  read   -> the sectors; 0: not done (1 .. 256 sectors a call)
+;;   0x28  the same                               write
+;;   0x29  rsi = text, its length, 33 bytes        seal   -> 32 letters (hex) and a zero there; rax 32, 0: none
+STORE_AT equ 8388608
+STORE_MOST equ 0x80000000               ; 1 TB at most
+
+store_service:
+        push rbx
+        push r12
+        push r13
+        mov r12,rdi
+        mov rbx,rsi
+        call key_probe
+        cmp byte [rel key_state],1      ; locked and not opened: nothing (open: 2, not locked: 0)
+        je near store_none
+        cmp r12,0x29
+        je near store_seal
+        call store_size
+        test rax,rax
+        jz near store_none
+        mov r13,rax
+        cmp r12,0x26
+        je near store_out
+        mov rdi,rbx
+        mov esi,24
+        call memory_ok
+        test eax,eax
+        jz near store_none
+        mov rdx,[rbx+16]                ; 1 .. 256 sectors, all inside the store
+        lea rax,[rdx-1]
+        cmp rax,256
+        jae near store_none
+        mov rax,[rbx]
+        cmp rax,r13
+        jae near store_none
+        add rax,rdx
+        cmp rax,r13
+        ja near store_none
+        mov rdi,[rbx+8]
+        mov rsi,rdx
+        shl rsi,9
+        call memory_ok
+        test eax,eax
+        jz near store_none
+        cmp r12,0x28
+        jne short store_read
+        cmp byte [rel key_state],2      ; a write: hidden in the program's memory, written, opened again
+        jne short store_write_plain
+        call store_stream
+        call store_io
+        push rax
+        call store_stream
+        pop rax
+        jmp short store_done
+store_write_plain:
+        call store_io
+        jmp short store_done
+store_read:
+        call store_io
+        test eax,eax
+        jz short store_done
+        cmp byte [rel key_state],2
+        jne short store_done
+        push rax
+        call store_stream
+        pop rax
+store_done:
+        test eax,eax
+        jz near store_none
+        mov rax,[rbx+16]
+store_out:
+        pop r13
+        pop r12
+        pop rbx
+        retq
+store_none:
+        xor eax,eax
+        jmp short store_out
+
+store_size:                             ; rax = the sectors of the store on this disk; 0: none (no size known, too small,
+        cmp qword [rel dv_disk],-1      ; or the data lives on the machine's own disk - the store there is step 6)
+        jne short store_size_none
+        cmp byte [rel disk_writable],0x0
+        jz short store_size_none
+        mov rax,[rel ata_sectors]
+        test rax,rax
+        jz short store_size_none
+        mov rcx,[rel table_sector]
+        add rcx,STORE_AT - 481
+        add rcx,[rel disk_base]
+        sub rax,rcx
+        jbe short store_size_none
+        cmp rax,2048                    ; less than a megabyte is no store
+        jb short store_size_none
+        mov rcx,STORE_MOST
+        cmp rax,rcx
+        jbe short store_size_ok
+        mov rax,rcx
+store_size_ok:
+        retq
+store_size_none:
+        xor eax,eax
+        retq
+
+store_io:                               ; rbx -> sector, memory, sectors; r12 = 0x28: write -> eax
+        mov rdi,[rbx]
+        add rdi,[rel table_sector]
+        add rdi,STORE_AT - 481
+        mov rsi,[rbx+8]
+        mov rdx,[rbx+16]
+        xor ecx,ecx
+        cmp r12,0x28
+        sete cl
+        jmp near disk_io
+
+store_stream:                           ; the sectors in memory hidden / opened by the data key, the store's own stream
+        mov rdi,[rbx]
+        bts rdi,62
+        mov rsi,[rbx+8]
+        mov rdx,[rbx+16]
+        jmp near key_stream
+
+store_seal:                             ; rbx -> text, length, 33 bytes for the answer
+        mov rdi,rbx
+        mov esi,24
+        call memory_ok
+        test eax,eax
+        jz near store_none
+        mov rdi,[rbx]
+        mov rsi,[rbx+8]
+        cmp rsi,0x1000000               ; 16 MB at most
+        ja near store_none
+        call memory_ok
+        test eax,eax
+        jz near store_none
+        mov rdi,[rbx+16]
+        mov esi,33
+        call memory_ok
+        test eax,eax
+        jz near store_none
+        lea rdi,[rel seal_in]           ; K: the label, then the data key or the stick's secret
+        mov rax,'NXSEAL1'
+        mov [rdi],rax
+        lea rdi,[rel seal_in+8]
+        cmp byte [rel key_state],2
+        jne short store_seal_stick
+        lea rsi,[rel key_data]
+        mov ecx,32
+        rep movsb
+        jmp short store_seal_k
+store_seal_stick:
+        mov byte [rel seal_in+6],'0'
+        lea rdi,[rel vt_netkey]
+        call ob_find
+        mov rdx,rax
+        lea rdi,[rel seal_in+8]
+        xor eax,eax
+        mov ecx,32
+        rep stosb
+        mov rax,rdx
+        test rax,rax                    ; (no secret on this stick: the seal still says if a piece changed by chance,
+        jz short store_seal_k           ;  not against one who wants to change it)
+        mov rsi,[rax+0x10]
+        add rsi,rax
+        lea rdi,[rel seal_in+8]
+        mov ecx,32
+        rep movsb
+store_seal_k:
+        lea rdi,[rel seal_in]
+        mov esi,40
+        lea rdx,[rel seal_k]
+        call sha256
+        mov rdi,[rbx+8]                 ; K | text, then K | that
+        add rdi,64
+        call api_memory
+        test rax,rax
+        jz near store_none
+        mov r13,rax
+        mov rdi,rax
+        lea rsi,[rel seal_k]
+        mov ecx,32
+        rep movsb
+        mov rsi,[rbx]
+        mov rcx,[rbx+8]
+        rep movsb
+        mov rdi,r13
+        mov rsi,[rbx+8]
+        add rsi,32
+        lea rdx,[rel seal_k+32]
+        call sha256
+        mov rdi,r13
+        lea rsi,[rel seal_k]
+        mov ecx,64
+        rep movsb
+        mov rdi,r13
+        mov esi,64
+        lea rdx,[rel seal_out]
+        call sha256
+        mov rdi,r13
+        call mem_free
+        mov rdi,[rbx+16]                ; the first 16 bytes, as 32 letters
+        lea rsi,[rel seal_out]
+        xor ecx,ecx
+store_seal_hex:
+        movzx eax,byte [rsi+rcx]
+        mov edx,eax
+        shr eax,4
+        and edx,0xf
+        lea r8,[rel seal_digits]
+        mov al,[r8+rax]
+        mov dl,[r8+rdx]
+        mov [rdi+rcx*2],al
+        mov [rdi+rcx*2+1],dl
+        inc ecx
+        cmp ecx,16
+        jb short store_seal_hex
+        mov byte [rdi+32],0
+        mov eax,32
+        jmp near store_out
+
+seal_digits:    db '0123456789abcdef'
+        align 8, db 0
+seal_in:        times 40 db 0
+seal_k:         times 64 db 0
+seal_out:       times 32 db 0
 
 ; v3.1.96, v3.1.97: the source of the project, locked, in two places of the disk the system started from -
 ;   the TEXTS in the image itself, 131072 sectors from the start of the system (tools/build_disk.py puts them there);

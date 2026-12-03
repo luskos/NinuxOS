@@ -8,7 +8,7 @@
 # rest. Like pyton/basedisk.py it is handed the calls as functions, so the same code runs over a disk played by a dict
 # (pyton/examples/storedisk_example.py: the power cut at every single write).
 #
-#   d = st_open([size, read, write, seal])    None if there is no store on this disk
+#   d = st_open([size, read, write, seal])    None if there is no store on this disk; st_here(): the system's own
 #   st_save(d, path, text, kind) -> True / False   path: "music/2026/song" - drawers as deep as one likes
 #   st_load(d, path) -> text or None (None also when it is not what was written: st_bad(d) names it)
 #   st_list(d, drawer) -> what lies right inside a drawer ("" the top): drawers end with "/"
@@ -38,7 +38,7 @@
 #     wrote what it should not have - the owner's T86: "a program that rewrites many things at once").
 #   - all or nothing: the new pieces and the new list are written first into free room, the root last.
 
-# a piece holds at most 128 sectors (64 KB): st_save cuts a thing so
+# a piece holds at most 65 535 letters - 128 sectors with the zero after it: st_save cuts a thing so
 
 
 def _sd_split(s, mark):
@@ -68,7 +68,8 @@ def _sd_int(s):
 
 
 def _sd_sectors(n):
-    return (n + 511) // 512
+    # the sectors a text takes when written: the system writes its zero after it too (as base_write)
+    return (n + 512) // 512
 
 
 def _sd_root_parse(d, text):
@@ -234,11 +235,11 @@ def _sd_has(things, piece):
 
 
 def _sd_blank(n):
-    # n sectors of spaces (what a wiped sector holds - under the data key no one can tell it from any other)
+    # n sectors of spaces, the last letter left for the zero the system writes after a text (what a wiped sector holds - under the data key no one can tell it from any other)
     z = " "
     while len(z) < n * 512:
         z = z + z
-    return z[0:n * 512]
+    return z[0:n * 512 - 1]
 
 
 def _sd_wipe(d, gone, gone_ref, keep_a, keep_b):
@@ -314,7 +315,7 @@ def st_save(d, path, text, kind):
     k = 0
     i = 0
     while i < len(text):
-        part = text[i:i + 65536]
+        part = text[i:i + 65535]
         n = _sd_sectors(len(part))
         at = _sd_free(d, n, things, taken)
         if at < 0:
@@ -429,3 +430,26 @@ def st_used(d):
 
 def st_size(d):
     return d["size"]
+
+
+# the store of this machine: the system's own calls (v3.3.15, step 3 - kernel/New.kasm, store_service)
+def _sh_room():
+    return store_room()
+
+
+def _sh_read(at, sectors):
+    return store_read(at, sectors)
+
+
+def _sh_write(at, text):
+    return store_write(at, text)
+
+
+def _sh_seal(text):
+    return store_seal(text)
+
+
+def st_here():
+    # the store of the disk the system started from; None if there is none (no size known, smaller than 4 GiB and a
+    # megabyte, the data locked and not opened, or the data on the machine's own disk - step 6)
+    return st_open([_sh_room, _sh_read, _sh_write, _sh_seal])
