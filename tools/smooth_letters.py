@@ -14,6 +14,11 @@
 #   face 2  title   Inter SemiBold 15 px - window titles, headings
 #   face 3  big     Inter Light 28 px - large numbers and headings (the clock, a page's name)
 #   face 4  small   Inter Regular 12 px - small print under a label
+#   face 5  icons   v3.3.06 (T132): the flat icons of the taskbar, drawn here smooth as the mobile's status bar -
+#                   w x y z: Wi-Fi with 0..3 bars lit (z all), n: no Wi-Fi, b: Bluetooth, s: sound, m: no sound,
+#                   B: a battery's outline (the level filled inside by Desk2: 3..22 x 3..9), c: charging, X: none,
+#                   g: the bags (T133); N M T U: notices, mail, messages, updates (the login screen, T18)
+#   face 6  clock   Inter Light 76 px, the digits and ':' only - the clock of the login screen (T18)
 #
 # A letter is one byte, in the order the system already uses (Windows-1251, Latin and Cyrillic, with the Spanish
 # letters in the places tools/lang.py gives them). The 32 bytes under the space and those a face has no letter for
@@ -49,6 +54,7 @@ FACES = [('mono', 'jetbrains/JetBrainsMono-Regular.ttf', 13.4),
          ('title', 'inter/Inter-SemiBold.otf', 15),
          ('big', 'inter/Inter-Light.otf', 28),
          ('small', 'inter/Inter-Regular.otf', 12)]
+CLOCK = ('clock', 'inter/Inter-Light.otf', 76)   # face 6 (v3.3.06, T18): the login screen's clock - digits and ':' only
 
 
 def letter_of(b):
@@ -148,9 +154,184 @@ def ui_face(path, px, kf):
     return line, asc, out
 
 
+SS = 8     # drawn 8 times larger, then made small: the edges smooth
+
+
+def _icon(w, h, paint):
+    """an icon: paint(draw, k) draws it k times larger on a canvas of w*k x h*k -> (w, h, 0, 0, w + 4, dots)"""
+    big = Image.new('L', (w * SS, h * SS), 0)
+    paint(ImageDraw.Draw(big), SS)
+    small = big.resize((w, h), Image.LANCZOS)
+    return (w, h, 0, 0, w + 4, small.tobytes())
+
+
+def _wifi(lit):
+    """iOS's fan: a dot and two bands around it, a quarter of a circle each; lit: how many of the three are bright"""
+    def paint(d, k):
+        cx, cy = 9 * k, 13 * k                      # the point of the fan, at the bottom in the middle
+        bands = [(0, 3.2), (5.0, 8.2), (10.0, 13.2)]
+        for i, (r0, r1) in enumerate(bands):
+            fill = 255 if i < lit else 70
+            box = [cx - r1 * k, cy - r1 * k, cx + r1 * k, cy + r1 * k]
+            d.pieslice(box, 225, 315, fill=fill)
+            if r0 > 0:
+                d.pieslice([cx - r0 * k, cy - r0 * k, cx + r0 * k, cy + r0 * k], 0, 360, fill=0)
+        for i, (r0, r1) in enumerate(reversed(bands)):
+            pass
+    # the bands are cut by drawing from the outside in: done in order below
+    def paint2(d, k):
+        cx, cy = 9 * k, 13 * k
+        bands = [(10.0, 13.2), (5.0, 8.2), (0, 3.2)]
+        for j, (r0, r1) in enumerate(bands):
+            i = 2 - j
+            fill = 255 if i < lit else 70
+            d.pieslice([cx - r1 * k, cy - r1 * k, cx + r1 * k, cy + r1 * k], 225, 315, fill=fill)
+            if r0 > 0:
+                d.pieslice([cx - r0 * k, cy - r0 * k, cx + r0 * k, cy + r0 * k], 220, 320, fill=0)
+    return _icon(18, 14, paint2)
+
+
+def _no_wifi():
+    def paint(d, k):
+        cx, cy = 9 * k, 13 * k
+        for r0, r1 in [(10.0, 13.2), (5.0, 8.2), (0, 3.2)]:
+            d.pieslice([cx - r1 * k, cy - r1 * k, cx + r1 * k, cy + r1 * k], 225, 315, fill=70)
+            if r0 > 0:
+                d.pieslice([cx - r0 * k, cy - r0 * k, cx + r0 * k, cy + r0 * k], 220, 320, fill=0)
+        d.line([2 * k, 1 * k, 16 * k, 13 * k], fill=255, width=int(1.6 * k))
+    return _icon(18, 14, paint)
+
+
+def _bluetooth():
+    def paint(d, k):
+        w = int(1.5 * k)
+        p = lambda x, y: (x * k, y * k)
+        d.line([p(5, 1), p(5, 15)], fill=255, width=w)
+        d.line([p(5, 1), p(9, 4.5), p(1.5, 11)], fill=255, width=w, joint='curve')
+        d.line([p(5, 15), p(9, 11.5), p(1.5, 5)], fill=255, width=w, joint='curve')
+    return _icon(11, 16, paint)
+
+
+def _sound(on):
+    def paint(d, k):
+        p = lambda x, y: (x * k, y * k)
+        d.rounded_rectangle([p(1, 5), p(5, 10)], radius=1 * k, fill=255)
+        d.polygon([p(4, 5), p(9, 1.5), p(9, 13.5), p(4, 10)], fill=255)
+        if on:
+            w = int(1.4 * k)
+            d.arc([p(7, 3.5), p(13, 11.5)], 300, 60, fill=255, width=w)
+            d.arc([p(8.5, 1.2), p(16.8, 13.8)], 300, 60, fill=255, width=w)
+        else:
+            w = int(1.5 * k)
+            d.line([p(11.5, 4.5), p(16.5, 10.5)], fill=255, width=w)
+            d.line([p(16.5, 4.5), p(11.5, 10.5)], fill=255, width=w)
+    return _icon(18, 15, paint)
+
+
+def _battery():
+    def paint(d, k):
+        p = lambda x, y: (x * k, y * k)
+        d.rounded_rectangle([p(0.5, 0.5), p(24.5, 11.5)], radius=3.4 * k, outline=150, width=int(1.1 * k))
+        d.rounded_rectangle([p(25.6, 4), p(27.4, 8)], radius=0.9 * k, fill=150)
+    return _icon(28, 12, paint)
+
+
+def _charging():
+    def paint(d, k):
+        p = lambda x, y: (x * k, y * k)
+        d.polygon([p(6, 0), p(1, 7), p(4.6, 7), p(3.6, 12), p(9, 4.6), p(5.4, 4.6), p(6.6, 0)], fill=255)
+    return _icon(10, 12, paint)
+
+
+def _none():
+    def paint(d, k):
+        p = lambda x, y: (x * k, y * k)
+        d.rounded_rectangle([p(0.5, 0.5), p(24.5, 11.5)], radius=3.4 * k, outline=150, width=int(1.1 * k))
+        d.rounded_rectangle([p(25.6, 4), p(27.4, 8)], radius=0.9 * k, fill=150)
+        d.line([p(4, 10), p(21, 2)], fill=255, width=int(1.5 * k))
+    return _icon(28, 12, paint)
+
+
+def _bag():
+    """a pouch tied at the neck - the bag of an inventory"""
+    def paint(d, k):
+        p = lambda x, y: (x * k, y * k)
+        d.ellipse([p(1.2, 5.2), p(14.8, 15.8)], fill=255)
+        d.polygon([p(4.6, 1.2), p(11.4, 1.2), p(10, 5.8), p(6, 5.8)], fill=255)
+        d.line([p(4.8, 5.4), p(11.2, 5.4)], fill=0, width=int(1.1 * k))
+        d.ellipse([p(10.2, 3.2), p(13.2, 5.6)], outline=255, width=int(1.0 * k))
+    return _icon(16, 16, paint)
+
+
+def _bell():
+    def paint(d, k):
+        p = lambda x, y: (x * k, y * k)
+        d.chord([p(3, 1.5), p(15, 17)], 180, 360, fill=255)
+        d.rectangle([p(3, 9), p(15, 13)], fill=255)
+        d.polygon([p(3, 12), p(15, 12), p(16.6, 14.6), p(1.4, 14.6)], fill=255)
+        d.ellipse([p(7, 14.8), p(11, 17.6)], fill=255)
+    return _icon(18, 18, paint)
+
+
+def _envelope():
+    def paint(d, k):
+        p = lambda x, y: (x * k, y * k)
+        d.rounded_rectangle([p(1, 3), p(17, 15)], radius=2 * k, fill=255)
+        d.line([p(1.8, 4.2), p(9, 10), p(16.2, 4.2)], fill=0, width=int(1.4 * k), joint='curve')
+    return _icon(18, 18, paint)
+
+
+def _bubble():
+    def paint(d, k):
+        p = lambda x, y: (x * k, y * k)
+        d.ellipse([p(1, 2), p(17, 14)], fill=255)
+        d.polygon([p(3.5, 11), p(7, 13), p(2, 17)], fill=255)
+    return _icon(18, 18, paint)
+
+
+def _update():
+    def paint(d, k):
+        p = lambda x, y: (x * k, y * k)
+        d.arc([p(2, 2), p(16, 16)], 300, 210, fill=255, width=int(1.7 * k))
+        d.polygon([p(1, 5.2), p(6.4, 4.4), p(3.2, 9.4)], fill=255)
+        d.polygon([p(8.2, 5.4), p(9.8, 5.4), p(9.8, 10), p(8.2, 10)], fill=255)
+        d.polygon([p(8.2, 9), p(12, 11.4), p(11.2, 12.6), p(8.2, 10.6)], fill=255)
+    return _icon(18, 18, paint)
+
+
+def clock_face():
+    font = ImageFont.truetype(os.path.join(FONTS, CLOCK[1]), CLOCK[2])
+    asc, desc = font.getmetrics()
+    line = asc + desc
+    out = []
+    for b in range(256):
+        ch = chr(b)
+        if ch not in '0123456789:':
+            out.append((0, 0, 0, 0, 0, b''))
+            continue
+        adv = max(1, round(font.getlength(ch)))
+        pad = 4
+        im = Image.new('L', (adv + 2 * pad + 20, line + 8), 0)
+        ImageDraw.Draw(im).text((pad, asc + 4), ch, font=font, fill=255, anchor='ls')
+        box = im.getbbox()
+        x0, y0, x1, y1 = box
+        out.append((x1 - x0, y1 - y0, x0 - pad, y0 - 4, adv, im.crop(box).tobytes()))
+    return line, asc, out
+
+
+def icon_face():
+    out = [(0, 0, 0, 0, 8, b'')] * 256
+    for ch, g in (('w', _wifi(0)), ('x', _wifi(1)), ('y', _wifi(2)), ('z', _wifi(3)), ('n', _no_wifi()),
+                  ('b', _bluetooth()), ('s', _sound(1)), ('m', _sound(0)), ('B', _battery()), ('c', _charging()),
+                  ('X', _none()), ('g', _bag()), ('N', _bell()), ('M', _envelope()),
+                  ('T', _bubble()), ('U', _update())):
+        out[ord(ch)] = g
+    return 16, 13, out
+
+
 def build():
     kf = kernel_font()
-    faces = [mono_face(kf)] + [ui_face(p, px, kf) for _, p, px in FACES[1:]]
+    faces = [mono_face(kf)] + [ui_face(p, px, kf) for _, p, px in FACES[1:]] + [icon_face(), clock_face()]
     head = struct.pack('<4sI', b'NXL1', len(faces))
     tables_at = len(head) + 16 * len(faces)
     dots_at = tables_at + 256 * 12 * len(faces)

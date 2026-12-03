@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.3.06 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.3.07 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -882,7 +882,7 @@ the formats and the rest we shall think of later." So these three stand before t
 - [x] **T15. The desk starts first** - "I am tired of typing desktop": the system starts into the desk; who needs the shell goes in from the menu; with no desk - the shell. [Done in v3.0.95; the owner: "the desk is first at the start".]
 - [x] **T16. From the shell into the desk by the Windows key** - the other way: tapped twice, so that it is not done by chance. [Done in v3.0.95; the owner: "the double key works".]
 - [x] **T17. A loading screen** (the owner, 30 November 2026: keep the lines of the start as they are - no loading screen.)
-- [ ] **T18. A login screen** - with the picture of the person from Socials.asmo; under it a few icons: new notifications, new mail, new messages, new updates.
+- [x] **T18. A login screen** (v3.3.07: apps/Login.asmo; Settings > Screen > Login screen) - with the picture of the person from Socials.asmo; under it a few icons: new notifications, new mail, new messages, new updates.
 - [x] **T19. Notifications** - the system supports them.
 - [x] **T20. An icon for the battery** - the per cent and the charging/low colour were there since v3.0.69, and a
   small crossed battery where the machine has none since v3.1.50, but the icon itself (v3.1.46: "an icon in place
@@ -1256,6 +1256,34 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.3.07** **The taskbar's icons as the mobile's (T132, T133), the light look reaches the smooth letters (T147), windows with a
+shadow (T150), the login screen (T18) (2 December 2026; the owner: "t132 yes better visuals like those on the mobile
+ninux, they are pretty for wifi, battery bluetooth etc ... t147 has green light ... t17/t18 ok maybe you can generate
+something pretty").** *T132 / T133*: the object `letters` has two new faces (tools/smooth_letters.py): **face 5,
+icons**, drawn 8 times larger and made small so their edges are smooth, tinted to any colour - Wi-Fi as iOS's fan
+(struck through when there is none), Bluetooth, sound (and muted), the battery as an outline with the level filled
+inside (green while it charges, with a bolt; red under 20%), a crossed battery when the machine has none, a pouch for
+the bags (B), and bell, envelope, bubble, update for the login screen; **face 6, clock**: Inter Light 76 px, the
+digits. Desk2's taskbar draws them (the 1-bit glyphs are gone; the classic letters fall back to plain letters).
+*T147*: the kernel already drew every program's blocks and its own letters by the look (v3.1.91, look_fills /
+look_inks); the smooth letters, drawn by the program itself, went past it - now they ask (the programs function 0x23,
+look_ink_service), so iOS day turns them dark as it turns the blocks light. White that must stay white on the
+wallpaper (the names under the icons) is 0xFFFFFE, which no look changes. Seen in QEMU: Files in iOS day - light
+frame, light body, dark letters. *T150*: the multiplexer darkens what lies under every framed window around it - a
+soft shadow 4 dots lower, fading over 10 (window_shadow; the parts repainted when a window moves or opens take it in,
+so none is left behind). Not yet: a window that slides open and closed, a bounce at the end of a pull, the press
+darkening a button. *T18*: **the login screen** (apps/Login.asmo, the object `login`, run by Desk2 in its place when
+the desk starts): the wallpaper darkened, the time large, the date, the person - the picture `me` if there is one,
+else a circle with the first letter - the name (Setup's), four tiles with how many notices, mail, messages and updates
+are new (a red dot when any), "Click or press Enter"; with an administrator's password the kernel asks for it in its
+own window (the programs function 0x24, login_service: admin_ask) and the desk opens only when it is right. Settings,
+Screen: **Login screen: With a password (the usual) / Always / Never** (object `login_screen`). *T17*: as the owner
+said on 30 November - the lines of the start stay; the login screen is the first picture. *T134*: `help` already
+lists every word (115, in seven columns; checked against the kernel's tables - none missing). **Found**: Desk2 is run by
+its first function without _ (run) - a helper named without _ before it is run instead and the desk ends at once.
+**Tested in QEMU**: the taskbar's icons; iOS day; the shadow, a window moved leaves none; the login screen with
+Always, Enter opens the desk; q_v3_core.txt as v3.3.06 but for the version and the object login. Not tried here: the
+login with a password (the test image has none; the kernel's window is the one Auth uses).
 - [ ] **v3.3.06** **Windows: the buttons on either side (T148), the desk scaled for 1920 x 1080 (T149), an outline while a window is
 pulled (T05), every desk icon's name in Inter (2 December 2026; the owner: "t148 stay but as a setting for windows ...
 t149 do scaling properly ... i vouch for better resolution handled").** *T148 - a setting*: Settings (Curtain, Screen)
@@ -4124,7 +4152,13 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.06):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.07):
+      111. *The taskbar, the light look, the login (v3.3.07)*: (a) the taskbar's right end: Wi-Fi, Bluetooth, sound, the battery
+(its level inside; green with a bolt on the charger) and the bag - smooth. (b) Settings > Screen > Look: iOS day -
+Files and the other programs light, their letters dark. (c) Windows have a soft shadow; move one - nothing left behind.
+(d) With the administrator's password set (Setup), restart: the login screen - the time, your name, four tiles; Enter
+asks the password in the kernel's window; a wrong one says so and asks again. Settings > Screen > Login screen:
+Never turns it off.
       110. *Windows and the scale (v3.3.06)*: (a) Settings > Screen > Window buttons: Right, then Right, close outside - every
 open window moves its three buttons at once, and a click on each still does what it did (white closes, green puts away,
 red enlarges); Left puts them back. (b) Scale 150%, then leave the desk (the `>_` button) and type `desktop`: on the
@@ -5410,7 +5444,7 @@ py2asm (up to v3.21) are in the repository PypyOS.
 A35/laptop it is not yet heard well. Next: the self tests' results, then a tone ladder (each of the 19 tones sung
 slowly, the page drawing how loud each arrived) to fit the tones to what the two devices pass; the PLAY's microphone
 may carry Qualcomm's voice processing (noise suppression) that eats steady tones.
-- [ ] **T147: every program's colours by role, so that the light look turns them light too (v3.3.00).** iOS day draws
+- [x] **T147: every program's colours by role, so that the light look turns them light too (v3.3.00; v3.3.07: the smooth letters follow the look too).** iOS day draws
 the frames light; a program that asks for its colours by role (look_c) follows; one that still has numbers of its own
 (Files: 0x1C1C2A, ...) stays dark inside a light frame. Go through apps/*.asmo: every fill/text colour a role.
 - [x] **T148: the window's buttons on the right - option 2 (v3.3.00; done in v3.3.06 as a setting: Left / Right / Right, close outside).** Option 1 (now): white, green, red on the
@@ -5418,7 +5452,7 @@ left, where the kernel answers their clicks. Option 2: on the right (close at th
 there and the multiplexer's hit test must move with them (kernel/Kernel.kasm, mux; room: a suit).
 - [ ] **T149: the scale for the Y520's 1920 x 1080 (v3.3.00; v3.3.06: the desk scaled 125/133/150%, smooth or sharp - to be seen on the Y520; later: letters drawn at the larger size for the programs that can, crisp instead of enlarged).** The desk and the programs are laid out for 1024 x 768.
 Option 1: x1.25, option 2: x1.5 - as the mobile scales 390 to 480; the letters have the faces for it (a face per scale).
-- [ ] **T150: windows that feel like iOS (v3.3.00).** The multiplexer already gives every window a surface of its own
+- [ ] **T150: windows that feel like iOS (v3.3.00; v3.3.07: the shadow - left: slides, bounce, the press darkening).** The multiplexer already gives every window a surface of its own
 and composes them: shadows that follow the window, a window that slides open and closed, a bounce at the end of a
 pull, the press darkening a button (the mobile has all of them: pyton/examples/carry/phone.py, transit/fxframe).
 - [ ] **T151: the page as the one unit of the mobile and the desk - the symbiosis (v3.3.00; the owner: "symbiosis

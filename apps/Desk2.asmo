@@ -88,15 +88,6 @@ seen_notes = -1 # how long the text `notices` was when it was last looked at (v3
 toast_on = 0    # 1 while a notice is shown at the upper right
 toast_t = 0
 # v3.2.20 (T132): the flat icons of the taskbar, 16 x 16 dots, drawn in the theme's colours (bright: there, dim: not)
-WIFI_ROWS = ["................", "................", "....########....", "..##........##..", ".#....####....#.",
-             "#...##....##...#", "...#........#...", "......####......", ".....#....#.....", "................",
-             ".......##.......", "......####......", ".......##.......", "................"]
-BT_ROWS = ["........#.......", "........##......", "........#.#.....", "....#...#..#....", ".....#..#...#...",
-           "......#.#..#....", ".......###......", "........#.......", ".......###......", "......#.#..#....",
-           ".....#..#...#...", "....#...#..#....", "........#.#.....", "........##......", "........#......."]
-SOUND_ROWS = ["................", ".....#..........", "....##......#...", "...###...#...#..", "####.#....#...#.",
-              "#..#.#..#..#..#.", "#..#.#...#.#..#.", "#..#.#...#.#..#.", "#..#.#..#..#..#.", "####.#....#...#.",
-              "...###...#...#..", "....##......#...", ".....#..........", "................"]
 # v3.2.20 (T133): the bags on the taskbar - the object bags keeps its 27 places in bags_bag (the lock, then a line a
 # place); B at the right end opens them as a panel over the desk (over 5): no title bar, slots, things shown small
 BAG = "bags"
@@ -242,7 +233,7 @@ def _label(x, y, s):
         s = s + ".."
         w = text_ui_w(s, 1)
     text_ui(x + 48 - w // 2 + 1, y + 57, s, 0x000000, 1)
-    text_ui(x + 48 - w // 2, y + 56, s, 0xFFFFFF, 1)   # (over the wallpaper, whatever the look: white)
+    text_ui(x + 48 - w // 2, y + 56, s, 0xFFFFFE, 1)   # (over the wallpaper, whatever the look: white - 0xFFFFFE, which no look changes)
 
 
 def _ui_mid(cx, y, s, colour):
@@ -338,31 +329,19 @@ def _clock_draw():
     if over == 5:
         bc = _c("accent")
     fill_round(sw - 40, sh - TB + 5, 32, 24, bc, 8)
-    text(sw - 28, sh - TB + 9, "B", _c("text"))
-    if _glass() == 0:
-        fill(sw - 150, sh - TB + 5, 106, 24, _c("panel"))
-    _glyph(sw - 146, sh - TB + 9, WIFI_ROWS, _tray(_net_status("wifi_status")))
-    _glyph(sw - 122, sh - TB + 9, BT_ROWS, _tray(_net_status("bt_status")))
-    _glyph(sw - 98, sh - TB + 9, SOUND_ROWS, _c("text"))
-    b = battery()                               # v3.0.69: how full the battery is (v3.2.15: an icon, filled to the pct)
-    iy = sh - TB + 10
-    fill_round(sw - 76, iy, 24, 14, _c("text_dim"), 3)
-    fill(sw - 74, iy + 2, 20, 10, _c("panel"))
-    fill(sw - 52, iy + 4, 3, 6, _c("text_dim"))
+    if text_ui_w("g", 5) > 0:
+        text_ui(sw - 32, sh - TB + 9, "g", _c("text"), 5)  # v3.3.06 (T133): the bag, drawn as the other icons
+    else:
+        text(sw - 28, sh - TB + 9, "B", _c("text"))
+    if text_ui_w("z", 5) > 0:                    # v3.3.06 (T132): the flat icons of the mobile's status bar, smooth
+        return _tray_icons()
+    if _glass() == 0:                           # the classic letters: the four as letters
+        fill(sw - 174, sh - TB + 5, 132, 24, _c("panel"))
+    text(sw - 170, sh - TB + 9, "W", _tray(_net_status("wifi_status")))
+    text(sw - 150, sh - TB + 9, "B", _tray(_net_status("bt_status")))
+    b = battery()
     if b >= 0:
-        pct = b & 255
-        st = b >> 8
-        c = _c("on")
-        if (st & 2) == 0 and pct < 15:
-            c = _c("bad")
-        lvl = (20 * pct) // 100
-        if lvl > 0:
-            fill(sw - 74, iy + 2, lvl, 10, c)
-    else:                                       # v3.1.50: no battery in the machine - said by a small crossed battery
-        i = 0
-        while i < 8:
-            fill(sw - 73 + i * 2, iy + 11 - i, 3, 2, _c("bad"))
-            i = i + 1
+        text(sw - 130, sh - TB + 9, str(b & 255) + "%", _c("text"))
 
 
 def _tray(on):
@@ -371,21 +350,43 @@ def _tray(on):
     return _c("text_dim")
 
 
-def _glyph(x, y, rows, colour):
-    # a flat icon of the taskbar: rows of 16 dots, "#" drawn - a run of them one fill
-    r = 0
-    for row in rows:
-        c = 0
-        n = len(row)
-        while c < n:
-            if row[c] == "#":
-                s = c
-                while c < n and row[c] == "#":
-                    c = c + 1
-                fill(x + s, y + r, c - s, 1, colour)
-            else:
-                c = c + 1
-        r = r + 1
+def _tray_icons():
+    # v3.3.06 (T132): the icons are face 5 of the object letters (tools/smooth_letters.py): drawn smooth, in any colour
+    # - Wi-Fi (the fan; struck through when there is none), Bluetooth, sound, the battery as iOS draws it: an outline,
+    # the level filled inside, a bolt beside it while it charges
+    y = sh - TB + 10
+    if _glass() == 0:
+        fill(sw - 174, sh - TB + 5, 132, 24, _c("panel"))
+    on = _c("text")
+    off = _c("text_dim")
+    if _net_status("wifi_status") == 1:
+        text_ui(sw - 170, y, "z", on, 5)
+    else:
+        text_ui(sw - 170, y, "n", off, 5)
+    if _net_status("bt_status") == 1:
+        text_ui(sw - 146, y - 1, "b", on, 5)
+    else:
+        text_ui(sw - 146, y - 1, "b", off, 5)
+    text_ui(sw - 129, y - 1, "s", on, 5)
+    b = battery()
+    if b < 0:
+        text_ui(sw - 104, y + 1, "X", off, 5)
+        return 0
+    text_ui(sw - 104, y + 1, "B", on, 5)
+    pct = b & 255
+    st = b >> 8
+    c = on
+    if (st & 2) != 0:
+        c = 0x34C759                            # charging: green, as iOS
+    elif pct < 20:
+        c = 0xFF3B30
+    lvl = (19 * pct) // 100
+    if lvl < 2:
+        lvl = 2
+    fill_round(sw - 101, y + 4, lvl, 6, c, 2)
+    if (st & 2) != 0:
+        text_ui(sw - 73, y + 1, "c", 0x34C759, 5)
+    return 1
 
 
 def _taskbar():
@@ -436,10 +437,10 @@ def _taskbar():
             x = x + 112
         slot = slot + 1
     m = msg
-    room = (sw - 232 - x) // 8
+    room = (sw - 248 - x) // 8
     if drawer < 0:                              # which desktop, and the way to the next
         t = "< " + str(page + 1) + "/" + str(pages) + " >"
-        text_ui(sw - 214, sh - TB + 7, t, _c("text"), 1)
+        text_ui(sw - 230, sh - TB + 7, t, _c("text"), 1)
     if room < 0:
         room = 0
     if len(m) > room:
@@ -468,6 +469,35 @@ def _all():
     _taskbar()
     seen_cabinet = cabinet_changes()
     seen_tasks = tasks_changes()
+
+
+# ---------------------------------------------------------------- the login screen (v3.3.06, T18)
+# The owner (14 October): "a login screen with the picture of the person from Socials; under it a few icons: new
+# notifications, new mail, new messages, new updates". Shown when the desk starts - by the object login_screen:
+# "always", "never", or (no object, the usual) when an administrator's password is set. As the mobile's lock screen:
+# the wallpaper darkened, the time large, the date, the person - the picture `me` if there is one (Socials), else a
+# circle with the first letter - the name (settings: user=), four icons with how many are new, then a click or Enter:
+# with a password the kernel asks for it in its own window (admin_check), and the desk opens only when it is right.
+# The screen itself is the object login (apps/Login.asmo), run in the desk's place (Desk2 cannot grow past ~104 KB).
+
+def _login_wanted():
+    w = ""
+    if meta_of("login_screen", "type") != "":
+        w = load_text("login_screen")
+    if w[:6] == "always":
+        return 1
+    if w[:5] == "never":
+        return 0
+    if _admin_set() == 1:
+        return 1
+    return 0
+
+
+def _admin_set():
+    # is an administrator's password set (the kernel says, asking nothing)
+    if admin_check(0) == 1:
+        return 1
+    return 0
 
 
 def _notes():
@@ -1317,6 +1347,9 @@ def run(a, b):
     rows = (sh - TB - 18) // CH
     if rows < 1:
         rows = 1
+    if _login_wanted() == 1:                    # v3.3.06 (T18): the login screen first
+        log("[desk2] the login screen")
+        ob_call("login", "show", sw, sh)        # (apps/Login.asmo: it returns when the desk may open)
     _places_load()
     _collect()
     _all()

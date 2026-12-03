@@ -57,6 +57,12 @@
       <button onclick="btn_mirror()">Right, close outside</button>
       <span id="wb" class="muted"></span>
     </div>
+    <div class="row"><span>Login screen:</span>
+      <button onclick="lg_pw()">With a password</button>
+      <button onclick="lg_always()">Always</button>
+      <button onclick="lg_never()">Never</button>
+      <span id="lg" class="muted"></span>
+    </div>
     <div class="row"><span>Scale:</span>
       <button onclick="sc_off()">100%</button>
       <button onclick="sc_125()">125%</button>
@@ -196,6 +202,18 @@ def btn_right():
 
 def btn_mirror():
     btn_side("mirror", "Right: close at the far right.")
+
+def lg_pw():
+    save_object("login_screen", "settings", "password")
+    set_text("lg", "When an administrator's password is set (the usual).")
+
+def lg_always():
+    save_object("login_screen", "settings", "always")
+    set_text("lg", "Always, when the desk starts.")
+
+def lg_never():
+    save_object("login_screen", "settings", "never")
+    set_text("lg", "Never.")
 
 def scale_to(n, said):
     save_object("screen_scale", "settings", n)

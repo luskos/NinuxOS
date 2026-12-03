@@ -20233,8 +20233,13 @@ mux_repaint_task:
         mov rsi,[rax+0x88]
         mov rdx,[rax+0x70]
         mov rcx,[rax+0x78]
+%ifdef PLAIN_KERNEL
         add rdx,rdi
         add rcx,rsi
+%else
+        call near shadow_rect           ; v3.3.06 (T150): the same, and the part its shadow covers
+        nop
+%endif
         jmp short mux_repaint
 
 ; rdi, rsi, rdx, rcx = left, top, right, bottom: draw that part of the screen again from the windows
@@ -20419,7 +20424,12 @@ L_547f6:
         add r14,[rbx+0x70]
         mov r15,r13
         add r15,[rbx+0x78]
+%ifdef PLAIN_KERNEL
         cmp r12,[rel d_56578]
+%else
+        call near window_shadow         ; v3.3.06 (T150): its shadow on what lies under it, then the same compare
+        times 2 nop
+%endif
         cmovl r12,[rel d_56578]
         cmp r13,[rsp]
         cmovl r13,[rsp]
@@ -21291,7 +21301,12 @@ mux_clip_of:
         mov rax,[rdi+0x88]
         mov [rel d_565c0],rax
         add rax,[rdi+0x78]
+%ifdef PLAIN_KERNEL
         mov [rel d_565d0],rax
+%else
+        call near shadow_clip           ; v3.3.06 (T150): the same, and the part its shadow covers
+        times 2 nop
+%endif
 
 L_5529a:
         retq

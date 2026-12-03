@@ -1,0 +1,144 @@
+# Login.asmo - the login screen (NinuxOS v3.3.06, T18): run by Desk2 in its place when the desk starts.
+#
+# The owner (14 October 2026): "a login screen - with the picture of the person from Socials; under it a few icons:
+# new notifications, new mail, new messages, new updates". As the mobile's lock screen: the wallpaper darkened, the
+# time large (face 6 of the object letters), the date, the person - the picture `me` if there is one, else a circle
+# with the first letter - the name (settings: user=), four icons with how many are new (face 5), then a click or
+# Enter: with an administrator's password the kernel asks for it in its own window (admin_check(1)); the screen
+# returns only when it was right. Desk2 decides whether it is shown (the object login_screen; Settings, Screen).
+#
+# main comes first and the helpers begin with _ : the first function without one is the socket Desk2 calls.
+
+sw = 1024
+sh = 768
+
+
+def main():
+    return 0
+
+
+def show(w, h):
+    global sw, sh
+    sw = w
+    sh = h
+    return _login()
+
+
+def _notes():
+    if meta_of("notices", "type") == "text":
+        return load_text("notices")
+    return ""
+
+
+def _who():
+    name = ""
+    if meta_of("settings", "type") != "":
+        for line in load_text("settings").split("\n"):
+            if line[:5] == "user=" and len(line) > 5:
+                name = line[5:]
+    return name
+
+
+def _count_new():
+    # how many: notices (lines), mail (objects of type mail), messages (Socials keeps them as p_...), updates
+    c = [0, 0, 0, 0]
+    for line in _notes().split("\n"):
+        if len(line) > 0:
+            c[0] = c[0] + 1
+    n = ob_count()
+    i = 0
+    while i < n:
+        t = ob_meta(i, "type")
+        if t == "mail":
+            c[1] = c[1] + 1
+        nm = ob_meta(i, "name")
+        if nm[:2] == "p_":
+            c[2] = c[2] + 1
+        i = i + 1
+    if meta_of("update_ready", "type") != "":
+        c[3] = 1
+    return c
+
+
+def _login_draw(said):
+    cursor_hide()
+    image_fit(0, 0, sw, sh, "desktop")
+    fill_round(0, 0, sw, sh, 0x70000000, 1)             # the wallpaper darkened (a shade: see-through)
+    t = system("time")
+    hm = "--:--"
+    day = ""
+    if len(t) >= 16:
+        hm = t[11:16]
+        day = t[0:10]
+    cx = sw // 2
+    w = text_ui_w(hm, 6)
+    if w > 0:
+        text_ui(cx - w // 2, sh // 8, hm, 0xFFFFFE, 6)
+    else:
+        text_big(cx - 60, sh // 8 + 20, hm, 0xFFFFFE, 3)
+    text_ui(cx - text_ui_w(day, 1) // 2, sh // 8 + 96, day, 0xEBEBF0, 1)
+    ay = sh // 8 + 140                                  # the person
+    if meta_of("me", "type") == "image":
+        image_fit(cx - 48, ay, 96, 96, "me")
+    else:
+        fill_round(cx - 48, ay, 96, 96, 0x0A84FF, 48)
+        who = _who()
+        ini = "N"
+        if len(who) > 0:
+            ini = who[:1]
+        iw = text_ui_w(ini, 3)
+        text_ui(cx - iw // 2, ay + 30, ini, 0xFFFFFE, 3)
+    who = _who()
+    if len(who) == 0:
+        who = "NinuxOS"
+    text_ui(cx - text_ui_w(who, 2) // 2, ay + 110, who, 0xFFFFFE, 2)
+    c = _count_new()                                    # the four: notices, mail, messages, updates
+    icons = ["N", "M", "T", "U"]
+    names = ["Notices", "Mail", "Messages", "Updates"]
+    x = cx - 2 * 88
+    i = 0
+    while i < 4:
+        fill_round(x + 8, ay + 150, 72, 72, 0x40FFFFFF, 18)
+        if text_ui_w("N", 5) > 0:
+            text_ui(x + 35, ay + 166, icons[i], 0xFFFFFE, 5)
+        n = str(c[i])
+        text_ui(x + 44 - text_ui_w(n, 2) // 2, ay + 190, n, 0xFFFFFE, 2)
+        text_ui(x + 44 - text_ui_w(names[i], 4) // 2, ay + 228, names[i], 0xEBEBF0, 4)
+        if c[i] > 0:
+            fill_round(x + 68, ay + 144, 16, 16, 0xFF3B30, 8)
+        x = x + 88
+        i = i + 1
+    hint = "Click or press Enter"
+    if said != "":
+        hint = said
+    text_ui(cx - text_ui_w(hint, 1) // 2, sh - 70, hint, 0xEBEBF0, 1)
+
+
+def _login():
+    said = ""
+    _login_draw(said)
+    last = ticks()
+    old_b = 0
+    while True:
+        e = poll()
+        go = 0
+        if e == 1:
+            k = key()
+            if k == 10 or k == 13 or k == 32:
+                go = 1
+        elif e == 2:
+            b = mouse_buttons()
+            if b == 1 and old_b == 0:
+                go = 1
+            old_b = b
+        if go == 1:
+            r = admin_check(1)
+            if r != 0:
+                return 1
+            said = "That was not the administrator's password - click to try again"
+            _login_draw(said)
+        if ticks() - last >= 500:                       # the clock: drawn anew every 5 seconds
+            last = ticks()
+            _login_draw(said)
+
+

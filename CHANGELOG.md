@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.3.07** (2 December 2026)
+  - Smooth flat icons on the taskbar as the mobile has them; the light look turns the smooth letters dark; windows cast a soft shadow; a login screen with the time, the person and what is new.
 - **v3.3.06** (2 December 2026)
   - Window buttons left, right or mirrored (a setting); the desk scaled 125/133/150% for large screens, smooth or sharp; an outline while a window is pulled by its corner; every desk icon named in Inter.
 - **v3.3.05** (2 December 2026)

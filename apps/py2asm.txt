@@ -51,3 +51,4 @@ Explorer.asmo explorer
 Gpu3d.asmo    gpu3d
 Unlock.asmo   unlock
 Deskoff.asmo  deskoff
+Login.asmo    login

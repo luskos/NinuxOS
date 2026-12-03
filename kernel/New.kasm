@@ -833,6 +833,10 @@ split_service:                          ; stands for the end of the programs fun
         je near gpu_service
         cmp rdi,0x22                    ; v3.2.67 (T130): Auth - the secrets of the objects (kernel/Vault.kasm)
         je near vault_service
+        cmp rdi,0x23                    ; v3.3.06 (T147): a colour of letters as the look draws it (smooth letters)
+        je near look_ink_service
+        cmp rdi,0x24                    ; v3.3.06 (T18): the login screen asks for the administrator's password
+        je near login_service
         cmp rdi,0x15                    ; v3.1.02: how big the program's window is now
         je near window_service
         cmp rdi,0x16
@@ -1369,6 +1373,182 @@ paint_done_out:
         add rsp,0x10
         pop r15
         jmp rax
+
+;; ---- v3.3.06 (T150): windows with a shadow, as iOS draws them ----------------------------------------------------
+;; The multiplexer composes the windows from the bottom up (mux_paint); before a framed window (+0xA0 = 2) is laid on,
+;; what lies under it is darkened around it: a soft shadow, 4 dots lower than the window, fading over SHADOW dots
+;; (a table, the square of the distance). The parts repainted when a window moves or opens take the shadow in
+;; (mux_clip_of, mux_repaint_task), so none is left behind.
+SHADOW equ 10
+SHADOW_DOWN equ 4
+
+shadow_clip:                            ; stands for: mov [rel d_565d0],rax (rdi = the record)
+        mov [rel d_565d0],rax
+        cmp qword [rdi+0xa0],0x2
+        jne short shadow_clip_out
+        sub qword [rel d_565b8],SHADOW
+        sub qword [rel d_565c0],SHADOW - SHADOW_DOWN
+        add qword [rel d_565c8],SHADOW
+        add qword [rel d_565d0],SHADOW + SHADOW_DOWN
+        cmp qword [rel d_565b8],0x0
+        jge short shadow_clip_y
+        mov qword [rel d_565b8],0x0
+shadow_clip_y:
+        cmp qword [rel d_565c0],0x0
+        jge short shadow_clip_out
+        mov qword [rel d_565c0],0x0
+shadow_clip_out:
+        retq
+
+shadow_rect:                            ; stands for: add rdx,rdi / add rcx,rsi (rax = the record)
+        add rdx,rdi
+        add rcx,rsi
+        cmp qword [rax+0xa0],0x2
+        jne short shadow_rect_out
+        sub rdi,SHADOW
+        sub rsi,SHADOW - SHADOW_DOWN
+        add rdx,SHADOW
+        add rcx,SHADOW + SHADOW_DOWN
+        test rdi,rdi
+        jns short shadow_rect_y
+        xor edi,edi
+shadow_rect_y:
+        test rsi,rsi
+        jns short shadow_rect_out
+        xor esi,esi
+shadow_rect_out:
+        retq
+
+window_shadow:                          ; in mux_paint: rbx = the window's record, r12, r13 - r14, r15 its corners;
+        cmp qword [rbx+0xa0],0x2        ; the band painted: [rsp+8] .. [rsp+16]. Ends with: cmp r12,[rel d_56578]
+        jne near window_shadow_out
+        push rax
+        push rcx
+        push rdx
+        push rsi
+        push rdi
+        push r8
+        push r9
+        push r10
+        push r11
+        push rbp
+        mov r8,r12                      ; r8 .. r9: the columns, r10 .. r11: the rows of the shadow
+        sub r8,SHADOW
+        cmp r8,[rel d_56578]
+        jge short window_shadow_x0
+        mov r8,[rel d_56578]
+window_shadow_x0:
+        mov r9,r14
+        add r9,SHADOW
+        cmp r9,[rel d_56588]
+        jle short window_shadow_x1
+        mov r9,[rel d_56588]
+window_shadow_x1:
+        mov r10,r13
+        sub r10,SHADOW - SHADOW_DOWN
+        cmp r10,[rsp+88]
+        jge short window_shadow_y0
+        mov r10,[rsp+88]
+window_shadow_y0:
+        mov r11,r15
+        add r11,SHADOW + SHADOW_DOWN
+        cmp r11,[rsp+96]
+        jle short window_shadow_row
+        mov r11,[rsp+96]
+window_shadow_row:
+        cmp r10,r11
+        jge near window_shadow_done
+        mov rax,r10                     ; rbp: how far this row is above or below the window (lowered), 0 beside it
+        sub rax,SHADOW_DOWN
+        xor ebp,ebp
+        cmp rax,r13
+        jge short window_shadow_below
+        mov rbp,r13
+        sub rbp,rax
+        jmp short window_shadow_dy
+window_shadow_below:
+        cmp rax,r15
+        jl short window_shadow_dy
+        mov rbp,rax
+        sub rbp,r15
+        inc rbp
+window_shadow_dy:
+        cmp rbp,SHADOW
+        jge near window_shadow_next
+        mov rdi,r10
+        imul rdi,[rel mux_screen_line_bytes]
+        add rdi,[rel paint_to]
+        mov rsi,r8                      ; the column
+window_shadow_dot:
+        cmp rsi,r9
+        jge near window_shadow_next
+        xor edx,edx                     ; rdx: how far the column is beside the window
+        cmp rsi,r12
+        jge short window_shadow_right
+        mov rdx,r12
+        sub rdx,rsi
+        jmp short window_shadow_dx
+window_shadow_right:
+        cmp rsi,r14
+        jl short window_shadow_in
+        mov rdx,rsi
+        sub rdx,r14
+        inc rdx
+        jmp short window_shadow_dx
+window_shadow_in:
+        test rbp,rbp                    ; under the window itself: it covers this, on to its right side
+        jnz short window_shadow_dx
+        mov rsi,r14
+        jmp short window_shadow_dot
+window_shadow_dx:
+        mov rax,rdx                     ; the distance: the larger, and half the smaller
+        mov rcx,rbp
+        cmp rax,rcx
+        jge short window_shadow_big
+        xchg rax,rcx
+window_shadow_big:
+        shr rcx,1
+        add rax,rcx
+        cmp rax,SHADOW
+        jge short window_shadow_skip
+        lea rcx,[rel shadow_table]
+        movzx ecx,byte [rcx+rax]        ; how much darker (of 256)
+        mov eax,[rdi+rsi*4]
+        mov edx,eax
+        and eax,0xff00ff
+        and edx,0x00ff00
+        neg ecx
+        add ecx,256
+        imul eax,ecx
+        imul edx,ecx
+        shr eax,8
+        shr edx,8
+        and eax,0xff00ff
+        and edx,0x00ff00
+        or eax,edx
+        mov [rdi+rsi*4],eax
+window_shadow_skip:
+        inc rsi
+        jmp near window_shadow_dot
+window_shadow_next:
+        inc r10
+        jmp near window_shadow_row
+window_shadow_done:
+        pop rbp
+        pop r11
+        pop r10
+        pop r9
+        pop r8
+        pop rdi
+        pop rsi
+        pop rdx
+        pop rcx
+        pop rax
+window_shadow_out:
+        cmp r12,[rel d_56578]
+        retq
+shadow_table:
+        db 84, 68, 54, 41, 30, 21, 13, 7, 3, 1
 
 ;; ---- v3.3.06 (T149): the desk scaled for a large screen ------------------------------------------------------
 ;; The Y520's screen is 1920 x 1080; the desk and the programs were laid out for 1024 x 768, so on it everything is
@@ -4748,6 +4928,33 @@ look_map:                               ; r8d = the colour of a block -> by the 
         pop rsi
         pop rax
 look_map_out:
+        retq
+
+login_service:                          ; the programs function 0x24: rax = -1 no administrator's password is set (nothing
+        push rsi                        ; asked); else rsi = 0: 1 (one is set - only said), rsi = 1: the kernel asks
+        call password_there             ; for it in its own window: 1 right, 0 not
+        pop rsi
+        cmp dword [rax+0x1c],0x0
+        je short login_service_none
+        test rsi,rsi
+        jz short login_service_yes
+        call admin_ask
+        test eax,eax
+        jnz short login_service_no
+login_service_yes:
+        mov eax,0x1
+        retq
+login_service_no:
+        xor eax,eax
+        retq
+login_service_none:
+        mov rax,0xffffffffffffffff
+        retq
+
+look_ink_service:                       ; the programs function 0x23: rsi = a colour of letters -> rax = by the look.
+        mov ecx,esi                     ; The smooth letters (PyTon, the object letters) are drawn by the program
+        call look_ink                   ; itself, not by api_text: they ask here, so that the light look turns
+        mov eax,ecx                     ; them dark as it does the kernel's (v3.3.06, T147)
         retq
 
 look_ink:                               ; ecx = the colour of letters -> by the look

@@ -116,7 +116,7 @@ SYSTEM = {
     'auth_clear': ('ss', 'i'), 'auth_verify': ('sss', 'i'),
     'gpu_state': ('', 'i'), 'gpu_send': ('lii', 'i'), 'gpu_frame': ('i', 'i'), 'gpu_name': ('', 's'), 'gpu_started': ('', 'i'),     # v3.2.65: the GPU of the guest (pyton/gpu.py)
     'source_read': ('ii', 'i'),         # v3.1.96: sectors of the locked source container of the stick, into my memory (peek reads them)
-    'text_ui': ('iisii', 'i'), 'text_ui_w': ('si', 'i'), 'icon_name': ('iis', 'n'),   # v3.3.06: a desk icon's name      # v3.3.00: Inter, smooth (the object `letters`)
+    'text_ui': ('iisii', 'i'), 'text_ui_w': ('si', 'i'), 'icon_name': ('iis', 'n'), 'admin_check': ('i', 'i'),   # v3.3.06: a desk icon's name      # v3.3.00: Inter, smooth (the object `letters`)
     'task_name': ('i', 's'), 'task_focus': ('i', 'n'), 'tasks_changes': ('', 'i'), 'task_focused': ('', 'i'),
 }
 

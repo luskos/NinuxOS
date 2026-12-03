@@ -34,6 +34,10 @@
 ;       net_state (Ask) - written after the runtime of those four programs.
 
 %macro NINUX_SYSTEM_CODE 0
+sys_admin_check:                        ; (ask) -> -1: no administrator's password is set; ask 0: 1 (one is set); ask 1:
+        mov esi, edi                    ; the kernel asks for it in its own window - 1 right, 0 not (v3.3.06, T18)
+        mov edi, 0x24
+        NINUX_API 0x118
 sys_battery:                            ; () -> per cent | state << 8 (1 in use, 2 charging, 128 on the mains); -1: no battery known
         mov edi, 0x10
         NINUX_API 0x118
@@ -305,6 +309,7 @@ sys_text_meta:                          ; (x of the middle, y, key, colour): a v
         mov r9d, 1
         call ninux_lt_string
         pop rdx
+        mov r13d, 0xFFFFFE              ; (a name on the wallpaper: white whatever the look)
 ninux_text_meta_ink:
         mov rdi, rbx
         mov rsi, r12
@@ -1809,6 +1814,14 @@ ninux_lt_string:                        ; rdi, rsi = x, y; rdx = a text; ecx = t
         jae .classic
         test ebp, ebp
         jz .measure
+        mov edi, 0x23                   ; v3.3.06 (T147): the colour as the look draws letters (light look: dark)
+        mov esi, r14d
+        mov rax, [rel ninux_api]
+        call [rax + 0x118]
+        cmp rax, -1
+        je .inked
+        mov r14d, eax
+.inked:
         mov edi, r14d
         call ninux_lt_slot
         test rax, rax
@@ -1920,7 +1933,7 @@ sys_icon_name:                          ; (x, y, name): the name under a desk ic
         mov rdi, rbx
         lea rsi, [r12 + 56]
         mov rdx, r13
-        mov ecx, 0xFFFFFF
+        mov ecx, 0xFFFFFE               ; (white no look changes: it lies on the wallpaper)
         mov r8d, 1
         mov r9d, 1
         call ninux_lt_string

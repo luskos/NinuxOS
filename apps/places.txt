@@ -36,3 +36,4 @@ airxonix   arcades     # v3.2.43 (T33)
 gpu3d      arcades     # v3.2.65: the GPU of the guest from a program (pyton/gpu.py)
 marscraft  arcades     # v3.2.66: begun - a block world of Mars drawn by the GPU
 unlock     arcades     # v3.2.67 (T130): a demo a serial for this machine unlocks
+login      archive     # v3.3.06 (T18): the login screen, run by Desk2 in its place when the desk starts
