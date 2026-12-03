@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.3.07 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.3.08 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1256,6 +1256,21 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.3.08** **Doom has its textures: the walls, the floors and the ceilings (T99; 2 December 2026, the owner: "leave MarsCraft ... you
+can keep working on Doom instead").** MarsCraft is not touched. *The data* (tools/doom_pack.py): three lumps of our own
+beside the map's - **NXTEX**, every wall texture E1M1 names put together from its patches as the game does it (32
+textures, 345 KB, a byte a dot, column after column); **NXPAL**, the game's 32 lightings (COLORMAP) as colours;
+**NXFLAT**, its floors and ceilings (64 x 64). The object doom_e1m1 is 513 KB. *The drawing* (apps/Doom.asmo): the walls
+perspective-correct along their length (u / z and 1 / z go evenly across the screen, the length of each wall from its
+two ends), pegged to the ceiling or the floor by the line's flags (upper / lower unpegged) as r_segs.c does, the side's
+offsets; the floors and ceilings a dot at a time down each column - the distance from the row, the place on the floor
+from the column's direction, the flat's dot there (r_plane.c does it by rows; by columns it fits the walls' order);
+both in the game's lightings: darker where the room is darker and farther away. The sky keeps its colour. Two new
+functions of the system for it, in the program's own picture (pyton/ninux_system.inc): `picture_tex` (a texture's
+column, repeated downwards, in a lighting) and `picture_flat` (a floor or ceiling down a column). **Seen in QEMU**: the
+first room of E1M1 as the game shows it - the hexagons of the floor, the ceiling's beams, the blue carpet, the brown and
+grey walls; walked and turned. Next for Doom: the sky, the things (barrels, monsters), doors, walls that stop the
+player.
 - [ ] **v3.3.07** **The taskbar's icons as the mobile's (T132, T133), the light look reaches the smooth letters (T147), windows with a
 shadow (T150), the login screen (T18) (2 December 2026; the owner: "t132 yes better visuals like those on the mobile
 ninux, they are pretty for wifi, battery bluetooth etc ... t147 has green light ... t17/t18 ok maybe you can generate
@@ -4152,7 +4167,9 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.07):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.08):
+      112. *Doom (v3.3.08)*: arcades > Doom: the walls, the floor and the ceiling have their textures; walk (up, down) and turn
+(left, right) - say how fast it draws on the Y520.
       111. *The taskbar, the light look, the login (v3.3.07)*: (a) the taskbar's right end: Wi-Fi, Bluetooth, sound, the battery
 (its level inside; green with a bolt on the charger) and the bag - smooth. (b) Settings > Screen > Look: iOS day -
 Files and the other programs light, their letters dark. (c) Windows have a soft shadow; move one - nothing left behind.

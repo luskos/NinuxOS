@@ -11,9 +11,13 @@
 #   column by column between what is still open of each column (two rows a column: how far the
 #   ceilings have come down, how far the floors have come up) - so nothing is drawn twice;
 #   a wall with a room behind it draws only its upper and lower steps and lets the view through.
-# Not yet: textures (every wall and floor has the average colour of its texture, darker where
-# the room is darker), the things and monsters, doors that open, walking into walls being
-# stopped, sound. The view is drawn into a picture of the program's own, 320 x 200 dots as the
+# v3.3.08: the walls have their textures (r_segs.c): put together by the build (tools/doom_pack.py,
+# NXTEX), drawn a column at a time by picture_tex, perspective-correct along the wall (u / z and 1 / z
+# go evenly across the screen), pegged to the ceiling or the floor as the game pegs them (the flags
+# of the line: upper and lower unpegged), in the game's own 32 lightings (NXPAL, from COLORMAP) -
+# darker where the room is darker and farther away. Not yet: the floors and ceilings with theirs
+# (they keep the average colour), the things and monsters, doors that open, walking into walls
+# being stopped, sound. The view is drawn into a picture of the program's own, 320 x 200 dots as the
 # game has it, and shown with one call (v3.1.19, T101), twice as big.
 # Keys: up, down - walk; left, right - turn; Tab - the map from above; ESC - leave.
 # The data: the object `doom_e1m1`, made by the build from the shareware data file of the game
@@ -58,6 +62,20 @@ S_FC = []
 S_CC = []
 S_LT = []
 S_SKY = []
+SEG_O = []      # v3.3.08: where along its line a wall begins, and how long it is
+SEG_N = []
+SD_X = []       # the sides: their textures (-1: none) above, below, in the middle; how far they are moved
+SD_Y = []
+SD_UT = []
+SD_LT = []
+SD_MT = []
+S_FT = []       # the rooms' floors and ceilings: which flat (-1: none, the sky)
+S_CT = []
+FLAT_A = []     # where the flats' dots are
+TEX_W = []      # the textures: width, height, where their dots are
+TEX_H = []
+TEX_A = []
+PALA = 0        # where the 32 lightings are
 CT = []         # for every column: the last row the ceilings have taken, the first the floors have
 CB = []
 px = 0
@@ -99,6 +117,73 @@ def _name8(i):
     return textof(w)
 
 
+def _isqrt(n):
+    if n <= 0:
+        return 0
+    x = n
+    y = (x + 1) // 2
+    while y < x:
+        x = y
+        y = (x + n // x) // 2
+    return x
+
+
+def _tex(x, y0, y1, t, top, u, z, light, colour):
+    # rows y0 .. y1 - 1 of column x: the texture t, its row 0 at the height top, at u along it; z: how far
+    global fills
+    if y1 <= y0:
+        return 0
+    if t < 0 or PALA == 0:
+        _strip(x, y0, y1, colour)
+        return 0
+    w = TEX_W[t]
+    h = TEX_H[t]
+    uu = u % w
+    if uu < 0:
+        uu = uu + w
+    dv = z * 65536 // HW
+    v0 = (top - vz) * 65536 - (HH - y0) * dv
+    hh = h * 65536
+    v0 = v0 % hh
+    if v0 < 0:
+        v0 = v0 + hh
+    level = (255 - light) // 8 + z // 160
+    if level > 31:
+        level = 31
+    if level < 0:
+        level = 0
+    picture_tex(P, x, y0 + y1 * 65536 + h * 4294967296, TEX_A[t] + uu * h, PALA + level * 1024, v0 + dv * 4294967296)
+    fills = fills + 1
+    return 1
+
+
+def _flat(x, y0, y1, f, h, light, colour):
+    # rows y0 .. y1 - 1 of column x: the floor or ceiling f at the height h, seen down this column (v3.3.08)
+    global fills
+    if y1 <= y0:
+        return 0
+    dh = vz - h
+    if f < 0 or PALA == 0 or dh == 0 or dh > 30000 or dh < -30000:
+        _strip(x, y0, y1, colour)
+        return 0
+    sn = pa % 360
+    sin_a = SIN[sn]
+    cos_a = SIN[(sn + 90) % 360]
+    rx = (x - HW) * 65536 // HW                 # this column's way: ahead, and as much to the right
+    dx = cos_a + sin_a * rx // 65536
+    dy = sin_a - cos_a * rx // 65536
+    level = (255 - light) // 8
+    if level < 0:
+        level = 0
+    if y0 < 0:
+        y0 = 0
+    rows = y0 + y1 * 512 + (dx + 524288) * 262144 + (dy + 524288) * 274877906944
+    where = (px + 32768) + (py + 32768) * 65536 + (dh + 32768) * 4294967296 + level * 281474976710656
+    picture_flat(P, x, rows, FLAT_A[f], PALA, where)
+    fills = fills + 1
+    return 1
+
+
 def _shade(colour, light):
     r = ((colour >> 16) & 255) * light // 255
     g = ((colour >> 8) & 255) * light // 255
@@ -108,7 +193,7 @@ def _shade(colour, light):
 
 def _load():
     # the directory of the data file, then the map's lumps into lists
-    global D, px, py, pa, P
+    global D, px, py, pa, P, PALA
     D = data_take("doom_e1m1")
     if D == 0:
         return 0
@@ -120,6 +205,27 @@ def _load():
         LUMP_AT[n] = _u32(at + k * 16)
         LUMP_N[n] = _u32(at + k * 16 + 4)
         k = k + 1
+    texn = {}
+    if LUMP_AT.get("NXTEX", -1) >= 0 and LUMP_AT.get("NXPAL", -1) >= 0:   # v3.3.08: the textures, the lightings
+        at = LUMP_AT["NXTEX"]
+        k = 0
+        while k < _u32(at):
+            i = at + 4 + k * 16
+            texn[_name8(i)] = k
+            TEX_W.append(_u16(i + 8))
+            TEX_H.append(_u16(i + 10))
+            TEX_A.append(D + at + _u32(i + 12))
+            k = k + 1
+        PALA = D + LUMP_AT["NXPAL"]
+    flatn = {}
+    if LUMP_AT.get("NXFLAT", -1) >= 0:
+        at = LUMP_AT["NXFLAT"]
+        k = 0
+        while k < _u32(at):
+            i = at + 4 + k * 16
+            flatn[_name8(i)] = k
+            FLAT_A.append(D + at + _u32(i + 8))
+            k = k + 1
     colours = {}
     at = LUMP_AT["NXCOLORS"]
     k = 0
@@ -145,7 +251,9 @@ def _load():
         S_F.append(_i16(i))
         S_C.append(_i16(i + 2))
         S_FC.append(_shade(colours.get(_name8(i + 4), 0x606060), light))
+        S_FT.append(flatn.get(_name8(i + 4), -1))
         cn = _name8(i + 12)
+        S_CT.append(flatn.get(cn, -1))
         if cn == "F_SKY1":
             S_SKY.append(1)
             S_CC.append(0x5A6C8C)
@@ -164,6 +272,11 @@ def _load():
         SD_L.append(_shade(colours.get(_name8(i + 12), 0x707070), light))
         SD_M.append(_shade(colours.get(_name8(i + 20), 0x707070), light))
         SD_S.append(sec)
+        SD_X.append(_i16(i))
+        SD_Y.append(_i16(i + 2))
+        SD_UT.append(texn.get(_name8(i + 4), -1))
+        SD_LT.append(texn.get(_name8(i + 12), -1))
+        SD_MT.append(texn.get(_name8(i + 20), -1))
         k = k + 1
     at = LUMP_AT["LINEDEFS"]
     k = 0
@@ -183,6 +296,10 @@ def _load():
         SEG_B.append(_u16(i + 2))
         SEG_L.append(_u16(i + 6))
         SEG_S.append(_u16(i + 8))
+        SEG_O.append(_u16(i + 10))
+        ddx = VX[_u16(i + 2)] - VX[_u16(i)]
+        ddy = VY[_u16(i + 2)] - VY[_u16(i)]
+        SEG_N.append(_isqrt(ddx * ddx + ddy * ddy))
         k = k + 1
     at = LUMP_AT["SSECTORS"]
     k = 0
@@ -272,11 +389,15 @@ def _wall(s):
     x2 = (dx * sin_a - dy * cos_a) // 65536
     if z1 < NEAR and z2 < NEAR:
         return 0
+    ua = SEG_O[s] + SD_X[front]                 # where along the texture the two ends are (v3.3.08)
+    ub = ua + SEG_N[s]
     if z1 < NEAR:
         x1 = x1 + (x2 - x1) * (NEAR - z1) // (z2 - z1)
+        ua = ua + (ub - ua) * (NEAR - z1) // (z2 - z1)
         z1 = NEAR
     if z2 < NEAR:
         x2 = x2 + (x1 - x2) * (NEAR - z2) // (z1 - z2)
+        ub = ub + (ua - ub) * (NEAR - z2) // (z1 - z2)
         z2 = NEAR
     sx1 = HW + x1 * HW // z1
     sx2 = HW + x2 * HW // z2
@@ -286,9 +407,11 @@ def _wall(s):
     solid = 1
     bc = 0
     bf = 0
+    bc0 = 0
     if back >= 0:
         bs = SD_S[back]
         bc = S_C[bs]
+        bc0 = bc
         bf = S_F[bs]
         if bc > bf:
             solid = 0
@@ -315,6 +438,25 @@ def _wall(s):
         ls = (HH * 256 - (bf - vz) * HW * 256 // z2 - l1) // span
     ccol = S_CC[fs]
     fcol = S_FC[fs]
+    q1 = 16777216 // z1                         # 1 / z and u / z go evenly across the screen
+    q2 = 16777216 // z2
+    uq1 = ua * q1
+    uq2 = ub * q2
+    lt = S_LT[fs]
+    flags = L_F[ln]
+    yo = SD_Y[front]
+    mt = SD_MT[front]
+    top_m = S_C[fs] + yo                        # how the textures are pegged (r_segs.c)
+    if (flags & 16) != 0 and mt >= 0:
+        top_m = S_F[fs] + TEX_H[mt] + yo
+    ut = SD_UT[front]
+    top_u = S_C[fs] + yo
+    if (flags & 8) == 0 and ut >= 0:
+        top_u = bc0 + TEX_H[ut] + yo
+    lo = SD_LT[front]
+    top_l = bf + yo
+    if (flags & 16) != 0:
+        top_l = S_C[fs] + yo
     x = sx1
     if x < 0:
         x = 0
@@ -336,10 +478,16 @@ def _wall(s):
                 yf = bot
             if yf < yc:
                 yf = yc
-            _strip(x, top, yc, ccol)
-            _strip(x, yf, bot, fcol)
+            if S_SKY[fs] == 1:
+                _strip(x, top, yc, ccol)
+            else:
+                _flat(x, top, yc, S_CT[fs], S_C[fs], lt, ccol)
+            _flat(x, yf, bot, S_FT[fs], S_F[fs], lt, fcol)
+            q = q1 + (q2 - q1) * k // span
+            u = (uq1 + (uq2 - uq1) * k // span) // q
+            z = 16777216 // q
             if solid == 1:
-                _strip(x, yc, yf, SD_M[front])
+                _tex(x, yc, yf, mt, top_m, u, z, lt, SD_M[front])
                 CT[x] = ROWS
                 CB[x] = 0
                 open_cols = open_cols - 1
@@ -349,13 +497,13 @@ def _wall(s):
                 if yu > yf:
                     yu = yf
                 if yu > yc:
-                    _strip(x, yc, yu, SD_U[front])
+                    _tex(x, yc, yu, ut, top_u, u, z, lt, SD_U[front])
                 else:
                     yu = yc
                 if yl < yu:
                     yl = yu
                 if yl < yf:
-                    _strip(x, yl, yf, SD_L[front])
+                    _tex(x, yl, yf, lo, top_l, u, z, lt, SD_L[front])
                 else:
                     yl = yf
                 CT[x] = yu - 1

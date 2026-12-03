@@ -726,6 +726,176 @@ sys_picture:                            ; (wide, tall) -> a picture of my own: t
         pop r12
         pop rbx
         ret
+sys_picture_tex:                        ; (picture, x, rows, column, colours, v): v3.3.08 (T99) - a column of a texture into
+        push rbx                        ; column x of the picture: rows = y0 | y1 << 16 | the texture's height << 32;
+        push r12                        ; column = where its dots are (a byte each, `height` of them); colours = 256 of
+        push r13                        ; 4 bytes (a lighting of the game); v = where in the column row y0 begins (16.16)
+        push r14                        ; | how far a row moves in it (16.16) << 32. The texture repeats downwards.
+        cmp rsi, [rdi]
+        jae .out
+        mov r10, rdx
+        and r10d, 0xFFFF                ; y0
+        mov r11, rdx
+        shr r11, 16
+        and r11d, 0xFFFF                ; y1
+        cmp r11, [rdi + 8]
+        jbe .y1
+        mov r11, [rdi + 8]
+.y1:
+        cmp r10, r11
+        jae .out
+        mov r12, rdx
+        shr r12, 32
+        shl r12, 16                     ; the height, 16.16
+        test r12, r12
+        jz .out
+        mov r13, r9
+        mov eax, r13d
+        mov r13, rax                    ; v
+        mov r14, r9
+        shr r14, 32                     ; its step
+        mov rbx, [rdi]
+        mov rax, r10
+        imul rax, rbx
+        add rax, rsi
+        lea r9, [rdi + rax * 4 + 16]    ; the first dot
+        shl rbx, 2                      ; a row further
+        sub r11, r10                    ; how many
+.next:
+        cmp r13, r12
+        jb .in
+        sub r13, r12
+        jmp .next
+.in:
+        mov rax, r13
+        shr rax, 16
+        movzx eax, byte [rcx + rax]
+        mov eax, [r8 + rax * 4]
+        mov [r9], eax
+        add r9, rbx
+        add r13, r14
+        dec r11
+        jnz .next
+.out:
+        pop r14
+        pop r13
+        pop r12
+        pop rbx
+        ret
+sys_picture_flat:                       ; (picture, x, rows, flat, colours, where): v3.3.08 (T99) - a floor or a ceiling
+        push rbx                        ; seen in column x (the game's way: the view's middle row is the picture's, its
+        push rbp                        ; focus half its width). rows = y0 | y1 << 9 | (the column's direction x, 16.16,
+        push r12                        ; + 2^19) << 18 | (its y + 2^19) << 38; flat = 64 x 64 bytes; colours = the 32
+        push r13                        ; lightings, 1024 bytes each; where = (x + 32768) | (y + 32768) << 16 | (the eye's
+        push r14                        ; height over the plane + 32768) << 32 | the lighting of the room << 48
+        push r15
+        cmp rsi, [rdi]
+        jae .out
+        mov r10, rdx
+        and r10d, 0x1FF                 ; y0
+        mov r11, rdx
+        shr r11, 9
+        and r11d, 0x1FF                 ; y1
+        cmp r11, [rdi + 8]
+        jbe .y1
+        mov r11, [rdi + 8]
+.y1:
+        cmp r10, r11
+        jae .out
+        mov r12, rdx
+        shr r12, 18
+        and r12d, 0xFFFFF
+        sub r12, 0x80000                ; the direction: x
+        mov r13, rdx
+        shr r13, 38
+        and r13d, 0xFFFFF
+        sub r13, 0x80000                ; y
+        mov rbx, [rdi]
+        mov rax, r10
+        imul rax, rbx
+        add rax, rsi
+        lea r14, [rdi + rax * 4 + 16]   ; the first dot
+        mov [rel ninux_flat_stride], rbx
+        shl qword [rel ninux_flat_stride], 2
+        mov rax, rbx                    ; the focus: half the width
+        shr rax, 1
+        mov [rel ninux_flat_hw], rax
+        mov rax, [rdi + 8]
+        shr rax, 1
+        mov [rel ninux_flat_hh], rax
+        mov [rel ninux_flat_y1], r11
+        mov rax, r9
+        movzx edx, ax
+        sub rdx, 32768
+        mov [rel ninux_flat_px], rdx
+        mov rdx, r9
+        shr rdx, 16
+        movzx edx, dx
+        sub rdx, 32768
+        mov [rel ninux_flat_py], rdx
+        mov rdx, r9
+        shr rdx, 32
+        movzx edx, dx
+        sub rdx, 32768
+        mov r15, rdx                    ; the height of the eye over the plane
+        shr r9, 48
+        and r9d, 0xFF                   ; the lighting
+.row:
+        cmp r10, [rel ninux_flat_y1]
+        jae .out
+        mov rbp, r10                    ; 2 (y - the middle) + 1
+        sub rbp, [rel ninux_flat_hh]
+        shl rbp, 1
+        inc rbp
+        mov rax, r15                    ; z (16.16) = height x 2 x focus / that
+        imul rax, [rel ninux_flat_hw]
+        shl rax, 17
+        cqo
+        idiv rbp
+        test rax, rax
+        jle .skip
+        mov rbp, rax                    ; z
+        mov rax, r12
+        imul rax, rbp
+        sar rax, 32
+        add rax, [rel ninux_flat_px]
+        and eax, 63
+        mov rsi, rax                    ; the flat's column
+        mov rax, r13
+        imul rax, rbp
+        sar rax, 32
+        add rax, [rel ninux_flat_py]
+        neg rax
+        and eax, 63
+        shl eax, 6
+        add rsi, rax
+        movzx esi, byte [rcx + rsi]     ; its dot
+        mov rax, rbp                    ; darker farther: a lighting per 160 of distance
+        shr rax, 16
+        xor edx, edx
+        mov ebx, 160
+        div rbx
+        add rax, r9
+        cmp rax, 31
+        jbe .lit
+        mov eax, 31
+.lit:
+        shl rax, 10
+        add rax, r8
+        mov eax, [rax + rsi * 4]
+        mov [r14], eax
+.skip:
+        add r14, [rel ninux_flat_stride]
+        inc r10
+        jmp .row
+.out:
+        pop r15
+        pop r14
+        pop r13
+        pop r12
+        pop rbp
+        pop rbx
+        ret
 sys_picture_strip:                      ; (picture, x, y0, y1, colour): the dots y0 .. y1 - 1 of column x
         cmp rsi, [rdi]
         jae ninux_picture_out
@@ -2232,6 +2402,13 @@ ninux_lt_name:  db 'letters', 0
 ninux_lt_way:   db 'letters_way', 0
 ninux_fr_name:  db 'frame_look', 0
 ninux_fs_name:  db 'frame_side', 0
+        align 8
+ninux_flat_stride: dq 0
+ninux_flat_hw:  dq 0
+ninux_flat_hh:  dq 0
+ninux_flat_y1:  dq 0
+ninux_flat_px:  dq 0
+ninux_flat_py:  dq 0
         align 4
 ninux_side_v:   dd 0
 ninux_win_title: times 256 db 0

@@ -6,7 +6,7 @@
 # The data file of Doom (a WAD: a head, lumps of data, and a directory of them at the end) is 4 MB;
 # the first piece of the port needs one map of it. This writes a WAD that holds only that map's
 # lumps - THINGS, LINEDEFS, SIDEDEFS, VERTEXES, SEGS, SSECTORS, NODES, SECTORS, as they are - and
-# one lump of our own, NXCOLORS: for every wall texture and every flat the map names, the colour
+# lumps of our own - NXTEX, the wall textures put together (v3.3.08), NXPAL, the lightings as colours - and NXCOLORS: for every wall texture and every flat the map names, the colour
 # it has on average (12 bytes each: the name, red, green, blue, 0). Until walls are drawn with
 # their textures they are drawn in that colour. The build puts the result into the cabinet as the
 # object `doom_e1m1` (tools/build_disk.py), if assets/doom/doom1.wad is there.
@@ -59,6 +59,79 @@ def average(dots, palette):
     return (r, g, b)
 
 
+def textures_made(wad, lumps, names, patches):
+    """v3.3.08 (T99, the walls with their textures): every wall texture the map names, its patches put together as
+    the game does it (r_data.c, R_GenerateComposite), column by column, a byte a dot (the number of the palette).
+    NXTEX: how many (4), then per texture 16 bytes - the name (8), width (2), height (2), where its dots begin in the
+    lump (4) - then the dots: column after column, each `height` bytes. What no patch covers is 0."""
+    heads = []
+    body = bytearray()
+    for tl in ('TEXTURE1', 'TEXTURE2'):
+        t = lump(wad, lumps, tl)
+        if t is None:
+            continue
+        for k in range(struct.unpack_from('<I', t, 0)[0]):
+            at = struct.unpack_from('<I', t, 4 + k * 4)[0]
+            name = name8(t[at:at + 8])
+            if name not in names or any(h[0] == name for h in heads):
+                continue
+            w, h = struct.unpack_from('<HH', t, at + 12)
+            dots = bytearray(w * h)
+            for p in range(struct.unpack_from('<H', t, at + 20)[0]):
+                ox, oy, pn = struct.unpack_from('<hhH', t, at + 22 + p * 10)
+                data = lump(wad, lumps, patches[pn])
+                if not data:
+                    continue
+                pw = struct.unpack_from('<H', data, 0)[0]
+                for x in range(pw):
+                    tx = ox + x
+                    if tx < 0 or tx >= w:
+                        continue
+                    c = struct.unpack_from('<I', data, 8 + x * 4)[0]
+                    while data[c] != 0xFF:
+                        top, n = data[c], data[c + 1]
+                        for i in range(n):
+                            ty = oy + top + i
+                            if 0 <= ty < h:
+                                dots[tx * h + ty] = data[c + 3 + i]
+                        c += n + 4
+            heads.append((name, w, h, len(body)))
+            body += dots
+    first = 4 + 16 * len(heads)
+    out = struct.pack('<I', len(heads))
+    for name, w, h, at in heads:
+        out += name.encode('latin-1').ljust(8, b'\0') + struct.pack('<HHI', w, h, first + at)
+    return out + bytes(body)
+
+
+def flats_kept(wad, lumps, names):
+    """NXFLAT (v3.3.08): every floor and ceiling the map names, 64 x 64 bytes as the game keeps them (row after row).
+    How many (4), then 16 bytes each - the name (8), where its dots are in the lump (4), 0 (4) - then the dots."""
+    have = []
+    for name in sorted(names):
+        data = lump(wad, lumps, name)
+        if data is not None and len(data) >= 4096 and name != 'F_SKY1':
+            have.append((name, data[:4096]))
+    first = 4 + 16 * len(have)
+    out = struct.pack('<I', len(have))
+    for k, (name, data) in enumerate(have):
+        out += name.encode('latin-1').ljust(8, b'\0') + struct.pack('<II', first + k * 4096, 0)
+    return out + b''.join(d for _, d in have)
+
+
+def light_tables(wad, lumps):
+    """NXPAL: the game's 32 lightings (COLORMAP) as colours: 32 x 256 dots of 4 bytes, 0x00RRGGBB - the darker the
+    later; a dot of a texture is drawn as table[light][its number]"""
+    pal = lump(wad, lumps, 'PLAYPAL')[:768]
+    cmap = lump(wad, lumps, 'COLORMAP')
+    out = bytearray()
+    for level in range(32):
+        for i in range(256):
+            j = cmap[level * 256 + i]
+            out += struct.pack('<I', (pal[j * 3] << 16) | (pal[j * 3 + 1] << 8) | pal[j * 3 + 2])
+    return bytes(out)
+
+
 def pack(wad, which='E1M1'):
     lumps = directory(wad)
     start = next((i for i, l in enumerate(lumps) if l[0] == which), None)
@@ -104,6 +177,9 @@ def pack(wad, which='E1M1'):
         data = lump(wad, lumps, name)
         colours += name.encode('latin-1').ljust(8, b'\0') + bytes(average(list(data[:4096]) if data else [], palette)) + b'\0'
     out.append(('NXCOLORS', colours))
+    out.append(('NXTEX', textures_made(wad, lumps, walls, patches)))
+    out.append(('NXPAL', light_tables(wad, lumps)))
+    out.append(('NXFLAT', flats_kept(wad, lumps, flats)))
     body = b''
     entries = b''
     for n, data in out:

@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.3.08** (2 December 2026)
+  - Doom draws its walls, floors and ceilings with their textures, in the game's own lightings.
 - **v3.3.07** (2 December 2026)
   - Smooth flat icons on the taskbar as the mobile has them; the light look turns the smooth letters dark; windows cast a soft shadow; a login screen with the time, the person and what is new.
 - **v3.3.06** (2 December 2026)
