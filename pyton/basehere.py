@@ -13,7 +13,7 @@
 # real Python.
 
 
-from storedisk import st_here
+from storehere import sh_save, sh_load, sh_list, sh_kind, sh_drop, sh_info
 
 
 def _bh_room():
@@ -42,7 +42,7 @@ def _bh_save(name, text):
 
 
 def db_open():
-    return db_start([_bh_room, _bh_read, _bh_write], [_bh_has, _bh_load, _bh_save], st_here())  # v3.3.16: the store
+    return db_start([_bh_room, _bh_read, _bh_write], [_bh_has, _bh_load, _bh_save], [sh_save, sh_load, sh_list, sh_kind, sh_drop, sh_info])  # v3.3.17: the store, by its keeper
 
 
 def db_now():

@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.3.16 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.3.17 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1262,6 +1262,20 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.3.17** **The store, step 5: the keeper - each program only its own (T154, T73).** A program no longer runs the store
+itself: it asks the keeper (apps/Keeper.asmo, a part of the system the kernel runs in ring 0, as Lolz) through
+`store_ask` (the programs function 0x2A; pyton/storehere.py: sh_save, sh_load, sh_list, sh_drop, sh_drawer, sh_kind,
+sh_length, sh_info, sh_undo, sh_bad, sh_why). The kernel says who asks - the object whose code is running (`this_object`,
+the record api_guard reads), by its name in the cabinet's table, never a name the program gives; code that is not an
+object of the cabinet gets no answer. The keeper roots every program in the drawer of its own name: Base asks for
+`people` and gets `base/people`, and cannot name anything outside `base/`. Explorer, Files and Storetry see the whole
+store (their work is to show it) and only they may take it a step back. The store's sectors (0x26 - 0x29) answer only
+while the keeper runs - a program calling them directly finds no store. Nothing of what is asked goes to the log.
+pyton/based.py takes the store as its calls; Base's tables of v3.3.16 stay where they were. **Tested** in QEMU on a disk
+of 4.7 GB: Base rooted in base/; Storetry through the keeper - kept, read, listed, dropped, one step back, read again;
+the sectors asked directly: 0. Found on the way: the task's name is the window's title ("Deskoff - the ..." for
+everything run from Deskoff, and a title anyone can choose) - so it is not who asks. Next (5b): what the user hands a
+program, and programs added to the store started from it with a user's rights.
 - [ ] **v3.3.16** **The store, step 4: Base works in the store (T154).** `db_open()` (pyton/basehere.py) hands the store to
 `db_start` (pyton/based.py). The first time, every table of Base's old 16 MB place is copied into the store's drawer
 `base`, each read back and compared; only when all are whole does `base/.from` say so and the store take over. If one
@@ -4261,7 +4275,9 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.16):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.17):
+      121. *The keeper (v3.3.17)*: on a stick of more than 4 GiB, open Base and make a table, then `run storetry` in
+Deskoff: "its sectors asked directly ... 0", the steps all True, and Base's drawer with ".from, people".
       120. *Base in the store (v3.3.16)*: on a stick of more than 4 GiB, open Base: its tables are where they were; Base says
 "(the store, T154)" when listing them; `run storetry` in Deskoff shows Base's drawer with them and "copied N tables".
       119. *The store (v3.3.15)*: on a stick of more than 4 GiB, Deskoff `run storetry` - its lines must end with "not what was

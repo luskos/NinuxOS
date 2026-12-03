@@ -39,3 +39,4 @@ unlock     arcades     # v3.2.67 (T130): a demo a serial for this machine unlock
 login      archive     # v3.3.06 (T18): the login screen, run by Desk2 in its place when the desk starts
 zipper     system      # v3.3.13 (T47): among the system programs of the menu (donate, qr_donate - pages opened by name - went to the archive for its room)
 storetry   archive     # v3.3.15 (T154 step 3): the store tried on this machine
+keeper     archive     # v3.3.17 (T154 step 5, T73): the keeper of the store, run by the kernel

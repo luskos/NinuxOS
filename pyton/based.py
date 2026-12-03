@@ -13,8 +13,9 @@
 #   db_text(s, name), db_put(s, name, text)      a table as its text, read and written
 #   db_used(s), db_size(s), db_fresh(s)          the place: sectors taken, sectors there are, another wrote since
 #
-# v3.3.16 (T154, step 4): s = db_start(io, cab, store) - with the store (pyton/storedisk.py) the tables live in its
-# drawer "base". The first time, every table of Base's 16 MB is copied into it, each read back and compared; only
+# v3.3.16 (T154, step 4): s = db_start(io, cab, store) - with the store the tables live in it; since v3.3.17 the store
+# is handed as its calls, [save(path, text, kind), load(path), list(drawer), kind(path), drop(path), info()] - on
+# NinuxOS those of pyton/storehere.py: the keeper roots Base in its own drawer, base/ (T73). The first time, every table of Base's 16 MB is copied into it, each read back and compared; only
 # when all are whole does "base/.from" say so and the store take over. Base's old place is left as it was (not
 # written again, not wiped): the copy can always be made anew from it until the owner retires it. If one table does
 # not come back whole, the store is not used and Base goes on in its old place.
@@ -26,7 +27,6 @@
 # It is also where the relay will stand: when the engine is a program of its own, db_ask will hand the statement
 # to it and wait for the answer - and the programs that call db_open and db_ask stay as they are.
 from basedisk import bd_open, bd_load, bd_save, bd_drop, bd_names, bd_fresh, bd_used, bd_size
-from storedisk import st_save, st_load, st_drop, st_list, st_kind, st_fresh, st_used, st_size
 from formats import json_read, json_write
 from sql import sql
 from tables import table_text, table_from
@@ -105,31 +105,40 @@ def db_start(io, cab, store=None):
     return {"place": place, "cab": cab, "db": {}}
 
 
-def _bs_names(st):
-    # the tables in the store's drawer base: {name: 1} (the notes beginning with a dot are not tables)
+def _bs_names(ops):
+    # the tables in the store: {name: 1} (the notes beginning with a dot, and drawers, are not tables)
     out = {}
-    for nm in st_list(st, "base"):
+    for nm in ops[2](""):
         if len(nm) > 0 and nm[0] != "." and nm[len(nm) - 1] != "/":
             out[nm] = 1
     return out
 
 
-def _bs_store(old, st):
+def _bs_gen(ops):
+    i = ops[5]()
+    if i is None:
+        return -1
+    return i[2]
+
+
+def _bs_store(old, ops):
     # the place in the store - its tables copied from Base's old place the first time, each compared; None ... old
-    if st_kind(st, "base/.from") == "":
+    if ops[5]() is None:
+        return old
+    if ops[3](".from") == "":
         n = 0
         if old is not None:
             for name in bd_names(old):
                 t = bd_load(old, name)
                 if t is not None:
-                    if not st_save(st, "base/" + name, t, "table"):
+                    if not ops[0](name, t, "table"):
                         return old
-                    if st_load(st, "base/" + name) != t:
+                    if ops[1](name) != t:
                         return old
                     n = n + 1
-        if not st_save(st, "base/.from", "copied " + str(n) + " tables from Base's old place", "note"):
+        if not ops[0](".from", "copied " + str(n) + " tables from Base's old place", "note"):
             return old
-    return {"store": st, "tables": _bs_names(st)}
+    return {"store": ops, "tables": _bs_names(ops), "gen": _bs_gen(ops)}
 
 
 def _bs_in_store(d):
@@ -152,7 +161,10 @@ def db_used(s):
     if d is None:
         return 0
     if _bs_in_store(d):
-        return st_used(d["store"])
+        i = d["store"][5]()
+        if i is None:
+            return 0
+        return i[0]
     return bd_used(d)
 
 
@@ -161,7 +173,10 @@ def db_size(s):
     if d is None:
         return 0
     if _bs_in_store(d):
-        return st_size(d["store"])
+        i = d["store"][5]()
+        if i is None:
+            return 0
+        return i[1]
     return bd_size(d)
 
 
@@ -170,7 +185,9 @@ def db_fresh(s):
     if d is None:
         return False
     if _bs_in_store(d):
-        if st_fresh(d["store"]):
+        g = _bs_gen(d["store"])
+        if g != d["gen"]:
+            d["gen"] = g
             d["tables"] = _bs_names(d["store"])
             return True
         return False
@@ -194,7 +211,7 @@ def db_text(s, name):
         t = None
         if _bs_in_store(d):
             if name in d["tables"]:
-                t = st_load(d["store"], "base/" + name)
+                t = d["store"][1](name)
         else:
             t = bd_load(d, name)
         if t is not None:
@@ -212,8 +229,9 @@ def db_put(s, name, text):
     d = s["place"]
     if d is not None:
         if _bs_in_store(d):
-            if st_save(d["store"], "base/" + name, text, "table"):
+            if d["store"][0](name, text, "table"):
                 d["tables"][name] = 1
+                d["gen"] = _bs_gen(d["store"])
                 return 1
         elif bd_save(d, name, text):
             return 1
@@ -288,8 +306,9 @@ def db_ask(s, text, clock=None):
             for name in before:         # a table that was dropped leaves the place
                 if name != "" and name not in db:
                     if _bs_in_store(s["place"]):
-                        if st_drop(s["place"]["store"], "base/" + name):
+                        if s["place"]["store"][4](name):
                             s["place"]["tables"].pop(name)
+                            s["place"]["gen"] = _bs_gen(s["place"]["store"])
                     else:
                         bd_drop(s["place"], name)
     return got[0]

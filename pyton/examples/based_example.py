@@ -2,7 +2,7 @@
 # Runs the same under real Python (see pyton/test.py).
 from based import db_start, db_ask, db_tables, db_where, db_text, db_put
 from basedisk import bd_used
-from storedisk import st_open, st_load, st_list, st_kind
+from storedisk import st_open, st_save, st_load, st_list, st_kind, st_drop, st_used, st_size
 from sql import sql
 from tables import table_text
 
@@ -153,12 +153,22 @@ def s_seal(text):
 
 
 SIO = [s_size, s_read, s_write, s_seal]
-k = db_start(IO, CABINET, st_open(SIO))
-st = k["place"]["store"]
+
+
+def kept(root):
+    # what the keeper hands Base (v3.3.17): the store's calls rooted at Base's own drawer
+    d = st_open(SIO)
+    return [lambda p, t, k: st_save(d, root + p, t, k), lambda p: st_load(d, root + p),
+            lambda p: st_list(d, root + p), lambda p: st_kind(d, root + p), lambda p: st_drop(d, root + p),
+            lambda: [st_used(d), st_size(d), d["gen"]]]
+
+
+k = db_start(IO, CABINET, kept("base/"))
+st = st_open(SIO)
 print("copied:", sorted(db_tables(k)), st_load(st, "base/.from"))
 ask(k, "select what from notes")
 ask(k, "insert into notes (what) values ('in the store')")
-k2 = db_start(IO, CABINET, st_open(SIO))
-print("a second start copies nothing again:", st_load(k2["place"]["store"], "base/.from"), sorted(db_tables(k2)))
+k2 = db_start(IO, CABINET, kept("base/"))
+print("a second start copies nothing again:", st_load(st_open(SIO), "base/.from"), sorted(db_tables(k2)))
 ask(k2, "select what from notes")
 print("in the store:", st_list(st_open(SIO), "base"))

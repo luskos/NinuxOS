@@ -1,0 +1,109 @@
+# Keeper.asmo - the keeper of the store (NinuxOS v3.3.17; T154 step 5, T73).
+#
+# A part of the system: the kernel runs this object itself, in ring 0 (kernel/New.kasm, keeper_service), when a
+# program asks the store something (pyton/storehere.py). The kernel hands it the question with, on the first line, the
+# name of the program that asks - the object of the cabinet whose code made the call, not anything it said. No program
+# reaches the store's sectors but through here (store_service answers only while the keeper runs).
+#
+# T73, "a program sees only what is its own": every program is rooted in a drawer of its own name - Base asks for
+# "people" and gets base/people; it cannot name anything outside base/. A few programs of the system whose work is to
+# show the user his store (WHOLE below) see all of it, and only they may take the store a step back (undo).
+#
+# The question: who \n what \t path \t kind \n the text.   The answer: "ok\n" and what was asked, or "no\n" and why.
+#   save PATH KIND + text   load PATH   list DRAWER   drop PATH   drawer PATH   kind PATH   length PATH
+#   info (used size generation)   bad   undo
+#
+# main comes first and the helpers begin with _ : the first function without one is the socket the kernel calls.
+
+from storedisk import st_here, st_save, st_load, st_list, st_drop, st_drawer, st_kind, st_length, st_used, st_size, st_bad, st_undo
+
+WHOLE = ["explorer", "files", "storetry"]
+
+
+def main():
+    q = _asked()
+    hw_text(34, _answer(q))
+    return 0
+
+
+def _asked():
+    s = ""
+    i = 0
+    while True:
+        c = hw(12, i, 0, 0)
+        if c == 0:
+            break
+        s = s + chr(c)
+        i = i + 1
+    return s
+
+
+def _line(s, at):
+    # [the line from at, where the next begins]
+    k = at
+    while k < len(s) and s[k] != "\n":
+        k = k + 1
+    return [s[at:k], k + 1]
+
+
+def _answer(q):
+    a = _line(q, 0)
+    who = a[0].strip().lower()
+    b = _line(q, a[1])
+    text = ""
+    if b[1] <= len(q):
+        text = q[b[1]:]
+    f = b[0].split("\t")
+    what = f[0]
+    path = ""
+    kind = "text"
+    if len(f) > 1:
+        path = f[1]
+    if len(f) > 2 and len(f[2]) > 0:
+        kind = f[2]
+    whole = who in WHOLE
+    full = path
+    if not whole:                       # rooted in its own drawer: nothing outside it can be named
+        if len(path) > 0:
+            full = who + "/" + path
+        else:
+            full = who
+    d = st_here()                       # (nothing of what is asked goes to the log: the names are the user's)
+    if d is None:
+        return "no\nno store on this disk (more than 4 GiB is needed; locked data must be opened: key open)"
+    if what == "save":
+        if st_save(d, full, text, kind):
+            return "ok\n"
+        return "no\nnot kept (no room, or a name that may not be)"
+    if what == "load":
+        t = st_load(d, full)
+        if t is None:
+            if full in st_bad(d):
+                return "no\nnot what was written: refused"
+            return "no\nnot there"
+        return "ok\n" + t
+    if what == "list":
+        return "ok\n" + "\n".join(st_list(d, full))
+    if what == "drop":
+        if st_drop(d, full):
+            return "ok\n"
+        return "no\nnot there"
+    if what == "drawer":
+        if st_drawer(d, full):
+            return "ok\n"
+        return "no\nnot made"
+    if what == "kind":
+        return "ok\n" + st_kind(d, full)
+    if what == "length":
+        return "ok\n" + str(st_length(d, full))
+    if what == "info":
+        return "ok\n" + str(st_used(d)) + " " + str(st_size(d)) + " " + str(d["gen"])
+    if what == "bad":
+        return "ok\n" + "\n".join(st_bad(d))
+    if what == "undo":
+        if not whole:
+            return "no\nonly the programs that show the whole store may take it a step back"
+        if st_undo(d):
+            return "ok\n"
+        return "no\nno step to go back to"
+    return "no\nnot a question the keeper knows: " + what

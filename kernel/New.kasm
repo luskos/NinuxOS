@@ -843,6 +843,8 @@ split_service:                          ; stands for the end of the programs fun
         jb short split_not_store
         cmp rdi,0x29
         jbe near store_service
+        cmp rdi,0x2a                    ; v3.3.17 (T154 step 5, T73): a program asks the keeper of the store
+        je near keeper_service
 split_not_store:
         cmp rdi,0x15                    ; v3.1.02: how big the program's window is now
         je near window_service
@@ -5666,6 +5668,8 @@ store_service:
         push r13
         mov r12,rdi
         mov rbx,rsi
+        cmp byte [rel keeper_on],0x0    ; v3.3.17 (T73): the store's sectors only for its keeper - no program
+        je near store_none               ; reaches them but through it
         call key_probe
         cmp byte [rel key_state],1      ; locked and not opened: nothing (open: 2, not locked: 0)
         je near store_none
@@ -5873,6 +5877,149 @@ store_seal_hex:
         mov byte [rdi+32],0
         mov eax,32
         jmp near store_out
+
+;; ---- v3.3.17 (T154 step 5, T73): the keeper of the store ----------------------------------------------------------
+;; The owner: "privacy again and security most than anything" - and T73: a program sees only what is its own. No
+;; program reads or writes the store's sectors itself any more (store_service answers only while the keeper runs);
+;; a program asks the KEEPER - the object `keeper` (apps/Keeper.asmo), which the kernel runs itself, in ring 0, as it
+;; runs lolz - and the kernel tells the keeper WHO asks: the name of the running program, taken from its record, not
+;; from anything the program says. The keeper roots every program in a drawer of its own name ("base" sees only
+;; base/...), a few programs of the system that show the user his store see all of it (Keeper.asmo says which).
+;;   0x2A  rsi = the question, its length, memory for the answer, its size  -> the answer's length + 1; 0: none
+;; The question: "what\tpath\tkind\n" and the text (pyton/storehere.py makes it); the answer: "ok\n..." / "no\n...".
+KEEPER_ROOM equ 0x200000                ; 2 MB: the longest question (and answer) a program may give
+
+keeper_service:
+        push rbx
+        push r12
+        push r13
+        push r14
+        mov rbx,rsi
+        mov rdi,rbx
+        mov esi,32
+        call memory_ok
+        test eax,eax
+        jz near keeper_none
+        mov rdi,[rbx]
+        mov rsi,[rbx+8]
+        cmp rsi,KEEPER_ROOM - 64
+        jae near keeper_none
+        call memory_ok
+        test eax,eax
+        jz near keeper_none
+        mov rdi,[rbx+16]
+        mov rsi,[rbx+24]
+        test rsi,rsi
+        jz near keeper_none
+        call memory_ok
+        test eax,eax
+        jz near keeper_none
+        cmp byte [rel keeper_on],0x0    ; (the keeper asking itself: never)
+        jne near keeper_none
+        mov rax,[rel keeper_room]
+        test rax,rax
+        jnz short keeper_have
+        mov edi,KEEPER_ROOM * 2         ; the question, then the answer
+        call api_memory
+        test rax,rax
+        jz near keeper_none
+        mov [rel keeper_room],rax
+keeper_have:
+        mov rdi,[rel this_object]       ; who asks: the object whose code is running (the kernel's own record,
+        test rdi,rdi                    ; as api_guard reads it) - its name in the cabinet's table, not anything
+        jz near keeper_none             ; the program said. None, or not an object of the cabinet: not answered
+        call ob_number_of
+        cmp rax,-1
+        je near keeper_none
+        mov rdi,rax
+        call cabinet_entry
+        test rax,rax
+        jz near keeper_none
+        mov rdi,[rel keeper_room]
+        xor ecx,ecx
+keeper_who:
+        mov dl,[rax+rcx]                ; the object's name in the table of the cabinet
+        test dl,dl
+        jz short keeper_who_done
+        cmp dl,'A'
+        jb short keeper_who_put
+        cmp dl,'Z'
+        ja short keeper_who_put
+        or dl,0x20
+keeper_who_put:
+        mov [rdi],dl
+        inc rdi
+        inc ecx
+        cmp ecx,16
+        jb short keeper_who
+keeper_who_done:
+        mov byte [rdi],10               ; who, a line; then the question as it was given
+        inc rdi
+        mov rsi,[rbx]
+        mov rcx,[rbx+8]
+        rep movsb
+        mov byte [rdi],0
+        mov rax,[rel keeper_room]       ; no answer yet
+        mov byte [rax+KEEPER_ROOM],0
+        mov qword [rel keeper_said],0
+        mov byte [rel keeper_on],0x1
+        lea rdi,[rel keeper_object]
+        mov rsi,[rel keeper_room]
+        call hw_call
+        mov byte [rel keeper_on],0x0
+        mov rsi,[rel keeper_room]       ; the answer into the program's memory (cut to its size)
+        add rsi,KEEPER_ROOM
+        mov rdi,[rbx+16]
+        mov rcx,[rbx+24]
+        dec rcx
+        mov rax,[rel keeper_said]
+        cmp rax,rcx
+        jbe short keeper_fits
+        mov rax,rcx
+keeper_fits:
+        mov rcx,rax
+        mov r12,rax
+        rep movsb
+        mov byte [rdi],0
+        lea rax,[r12+1]
+        jmp short keeper_out
+keeper_none:
+        xor eax,eax
+keeper_out:
+        pop r14
+        pop r13
+        pop r12
+        pop rbx
+        retq
+
+hw_keeper_says:                         ; hw 34: rsi = the keeper's answer (a text) - kept for the program that asked
+        mov rdi,[rel keeper_room]
+        test rdi,rdi
+        jz short hw_keeper_none
+        add rdi,KEEPER_ROOM
+        xor ecx,ecx
+hw_keeper_letter:
+        mov al,[rsi+rcx]
+        mov [rdi+rcx],al
+        test al,al
+        jz short hw_keeper_done
+        inc rcx
+        cmp rcx,KEEPER_ROOM - 1
+        jb short hw_keeper_letter
+        mov byte [rdi+rcx],0
+hw_keeper_done:
+        mov [rel keeper_said],rcx
+        xor eax,eax
+        retq
+hw_keeper_none:
+        mov rax,-1
+        retq
+
+keeper_object:  db 'keeper', 0
+keeper_on:      db 0
+        align 8, db 0
+keeper_room:    dq 0
+keeper_said:    dq 0
 
 seal_digits:    db '0123456789abcdef'
         align 8, db 0
@@ -7078,7 +7225,7 @@ lolz_files_same:
         retq
 
 hw_service:
-        cmp rdi,33
+        cmp rdi,34
         ja hw_nothing
         lea rax,[rel hw_jumps]
         jmp [rax+rdi*8]
@@ -7352,6 +7499,7 @@ hw_jumps:
         dq hw_out_whole, hw_strain_check, hw_kernel_write, hw_ob_where     ; 26 - 29 (v3.2.26, T136: vDNA's strains)
         dq hw_cpuid, hw_msr, hw_acpi_find                                   ; 30 - 32 (v3.2.47: the GPU path, VT-x)
         dq hw_list_keep                                                     ; 33 (v3.3.11, T145: the folder of a stick, kept)
+        dq hw_keeper_says                                                   ; 34 (v3.3.17, T154/T73: the keeper's answer)
 hw_table:
         times 44 dq 0
 hw_tabs:

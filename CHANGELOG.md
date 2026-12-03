@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.3.17** (3 December 2026)
+  - Programs reach the store only through the keeper, each in a drawer of its own name; the system says who asks.
 - **v3.3.16** (3 December 2026)
   - Base keeps its tables in the store: copied there once from its old place, each checked; the old place is left as it was.
 - **v3.3.15** (3 December 2026)

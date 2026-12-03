@@ -1741,6 +1741,62 @@ sys_store_seal:                         ; (text) -> its seal: 32 letters only th
         pop r12
         pop rbx
         ret
+sys_store_ask:                          ; (question) -> the keeper's answer (v3.3.17, T154 step 5 / T73: pyton/storehere.py)
+        push rbx                        ; the answer comes into a room of 2 MB taken once from the system, then
+        push r12                        ; is copied into a text of its own length
+        push r13
+        mov rbx, rdi
+        xor ecx, ecx
+.long:
+        cmp byte [rbx + rcx], 0
+        je .sized
+        inc rcx
+        jmp .long
+.sized:
+        mov r12, rcx
+        mov rax, [rel ninux_keeper_room]
+        test rax, rax
+        jnz .have
+        mov edi, 0x200000
+        mov rax, [rel ninux_api]
+        call [rax + 0xB0]
+        mov [rel ninux_keeper_room], rax
+        test rax, rax
+        jz .none
+.have:
+        sub rsp, 32
+        mov [rsp], rbx
+        mov [rsp + 8], r12
+        mov [rsp + 16], rax
+        mov qword [rsp + 24], 0x200000
+        mov edi, 0x2A
+        mov rsi, rsp
+        mov rax, [rel ninux_api]
+        call [rax + 0x118]
+        add rsp, 32
+        test rax, rax
+        jz .none
+        mov r13, rax                    ; its length + 1
+        mov rdi, rax
+        call rt_alloc
+        mov rdi, rax
+        mov rsi, [rel ninux_keeper_room]
+        mov rcx, r13
+        mov rbx, rax
+        rep movsb
+        mov rax, rbx
+        pop r13
+        pop r12
+        pop rbx
+        ret
+.none:
+        mov edi, 8
+        call rt_alloc
+        mov byte [rax], 0
+        pop r13
+        pop r12
+        pop rbx
+        ret
 sys_language:                           ; (0): the system speaks English again (v3.0.98)
         mov rsi, rdi
         mov edi, 0x11
@@ -2590,6 +2646,7 @@ ninux_fr_name:  db 'frame_look', 0
 ninux_fs_name:  db 'frame_side', 0
         align 8
 ninux_stick_room: dq 0
+ninux_keeper_room: dq 0
 ninux_flat_stride: dq 0
 ninux_flat_hw:  dq 0
 ninux_flat_hh:  dq 0

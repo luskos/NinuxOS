@@ -27,7 +27,7 @@
 # leaves the cabinet as it was). A table named in a statement is fetched from the cabinet by itself.
 
 from based import db_start, db_ask, db_where, db_text, db_put, db_request, db_parse_request, db_reply, db_reply_id, db_parse_reply, db_used, db_size, db_fresh
-from storedisk import st_open, st_here, st_save, st_load, st_drop, st_list, st_kind, st_fresh, st_used, st_size
+from storehere import sh_save, sh_load, sh_list, sh_kind, sh_drop, sh_info
 from basedisk import bd_open, bd_load, bd_save, bd_drop, bd_names, bd_used, bd_size, bd_fresh
 from basehere import db_open, db_now, db_engine_start, db_engine
 from formats import json_read, json_write

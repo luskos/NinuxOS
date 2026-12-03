@@ -53,3 +53,4 @@ Unlock.asmo   unlock
 Deskoff.asmo  deskoff
 Login.asmo    login
 Storetry.asmo  storetry
+Keeper.asmo   keeper

@@ -11,7 +11,7 @@ again and security most than anything."*
 | holds | the system: the kernel's objects, the programs that come with it, its pages and pictures | everything that is the user's: programs added, pictures, music, texts, films, the tables of Base |
 | size | 16 MB + 6 MB (sectors 489 - 51199) | the rest of the disk behind the source |
 | drawers | 63 places a table, one level | none of that: a path, as deep as one likes (`music/2026/song`) |
-| who writes | the build, and maintenance mode | the programs, through the system - each only what is its own (T73, to come) |
+| who writes | the build, and maintenance mode | the programs, through the keeper - each only what is its own (T73, v3.3.17) |
 | checked | at every start (the Sentinel: every system object's SHA-256) | every piece, the list and the root carry a seal (below) |
 
 Why option 2 (the owner's choice): the store is new, behind the source - the 16 MB of Base (BASE_AT) stay where they
@@ -44,9 +44,12 @@ any moment leaves the old store or the new one, whole (tested at every single wr
    as soon as neither of the two kept lists needs it.
 4. **One step back** - the list before is kept with all its pieces; `st_undo` turns the store back to it. After a
    program wrote what it should not have (the owner's T86, "a program that rewrites many things at once").
-5. **Each program its own** (step 5, with T73) - a program reaches the store only through the system, which gives it
-   the paths under its own drawer and the things the user handed to it; programs added to the store start from there
-   with a user's rights, their SHA-256 checked as the Sentinel checks the system's.
+5. **Each program its own** (step 5, T73 - v3.3.17) - a program reaches the store only through the keeper, which roots
+   it in the drawer of its own name: Base asks for `people` and gets `base/people`, and has no way to name anything
+   outside `base/`. Who asks is the kernel's own record of the object whose code is running - never a name the program
+   gives. The store's sectors answer only while the keeper runs. Still to come: the things the user hands a program
+   (a picture opened in Paint from Explorer), and programs added to the store started from it with a user's rights,
+   their SHA-256 checked as the Sentinel checks the system's.
 
 Known limit, said plainly: an older root, whole and sealed, copied back by someone who has the disk, turns the store
 back to that older state (a roll-back). Closing it needs a counter kept outside the store - in the cabinet's own sealed
@@ -60,7 +63,8 @@ head, or the TPM where there is one (step 6).
 | 2 | the store's form: root, list, pieces, seals, wipe, step back, power-cut safe - pyton/storedisk.py, tested in Python, compiled by PyTon | v3.3.14 |
 | 3 | the kernel's part: the store's stretch behind the source, the calls (size, read, write) through the data key with a stream of its own, the seal call | v3.3.15 |
 | 4 | Base's tables copied into the store once, each read back and compared; then Base works in the store (its drawer `base`); the old place left untouched until the owner retires it | v3.3.16 |
-| 5 | programs added to the store start from it; each program only its own paths (T73) | to come |
+| 5 | the keeper: each program only its own drawer (T73); Base, Storetry through it | v3.3.17 |
+| 5b | what the user hands a program; programs added to the store start from it with a user's rights | to come |
 | 6 | the roll-back closed (a counter outside the store); the store on the machine's own disk (T140 step 2's way) | to come |
 
 The library, for a program:
@@ -98,3 +102,24 @@ store is not used and Base goes on in the old place, as before. The old place is
 the owner retires it, the copy can be made anew from it (drop `base/.from` and start Base). Base says where its tables
 are: "... sectors are taken (the store, T154)". Tried in QEMU (4.7 GB disk): Base opened - `base/.from` written; a table
 `people` made in Base - `base/people` in the store, seen by Storetry.
+
+## 7. The keeper (step 5, v3.3.17 - apps/Keeper.asmo, pyton/storehere.py, kernel/New.kasm keeper_service)
+
+- **The way in**: a program asks with `store_ask(question)` (the programs function 0x2A); pyton/storehere.py wraps it:
+  `sh_save(path, text, kind)`, `sh_load`, `sh_list`, `sh_drop`, `sh_drawer`, `sh_kind`, `sh_length`, `sh_info`,
+  `sh_undo`, `sh_bad`, `sh_why(what, path)`. Nothing of storedisk runs in the program any more.
+- **Who asks**: the kernel takes `this_object` - the object whose code is running, the record api_guard reads - finds
+  its line in the cabinet's table and puts its name, lowercased, on the first line of the question. Code that is not an
+  object of the cabinet is not answered. (The first try took the name of the task, and that is the window's title:
+  "Deskoff - the ..." for every program run from Deskoff - and a title any program can choose. Not used.)
+- **The keeper** is an object of the system the kernel runs itself, in ring 0 (as Lolz). It opens the store, roots the
+  path in the asker's drawer, does the one thing asked and answers "ok" or "no" with why. While it runs - and only
+  then - `store_service` (0x26 - 0x29) reaches the store's sectors; a program calling them gets nothing (size 0).
+- **The programs that see all**: Explorer, Files and Storetry - their work is to show the user his store. Only they
+  may take the store a step back.
+- **Nothing in the log**: the keeper writes none of what is asked to the log - the names of the things are the user's.
+- **Base** (pyton/based.py) now takes the store as its calls, `[save, load, list, kind, drop, info]`; on NinuxOS those
+  of storehere, rooted by the keeper in `base/` - so the tables written in v3.3.16 (`base/...`) are where they were.
+- **Tried** (QEMU, 4.7 GB disk): Base opened - the keeper rooted it in `base/` (`.from`, `people`); Storetry: the top of
+  the store `base/`, its sectors asked directly 0, kept, read, listed, dropped, one step back, read again, Base's drawer
+  `.from, people`.

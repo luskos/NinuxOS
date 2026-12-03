@@ -1,8 +1,8 @@
-# Storetry.asmo - Storetry: the store tried on this machine (NinuxOS v3.3.15; T154, step 3). It opens the store
-# (pyton/storedisk.py over the system's calls), keeps two things in a drawer, reads one back, lists the drawer, drops
+# Storetry.asmo - Storetry: the store tried on this machine (NinuxOS v3.3.15; T154, step 3; since v3.3.17 through
+# the keeper, T73 - it is one of the programs that see the whole store), keeps two things in a drawer, reads one back, lists the drawer, drops
 # one and takes the step back - and says each step, here and in the log. ESC closes.
 
-from storedisk import st_here, st_save, st_load, st_list, st_drop, st_undo, st_used, st_size, st_bad
+from storehere import sh_save, sh_load, sh_list, sh_drop, sh_undo, sh_info, sh_bad, sh_why, sh_list_of
 META = {"type": "icon", "label": "Storetry", "kind": "app"}
 
 said = []
@@ -35,21 +35,23 @@ def _show():
 
 
 def _try():
-    d = st_here()
-    if d is None:
-        _say("no store on this disk (it must be larger than 4 GiB; locked data must be opened: key open)")
+    i = sh_info()
+    if i is None:
+        _say("no store on this disk (it must be larger than 4 GiB; locked data must be opened: key open) - " + sh_why("info", ""))
         return 0
-    _say("the store: " + str(st_size(d)) + " sectors, " + str(st_used(d)) + " used, generation " + str(d["gen"]))
-    _say("kept notes/first: " + str(st_save(d, "notes/first", "Hello, store.", "text")))
-    _say("kept notes/second: " + str(st_save(d, "notes/second", "The second one.", "text")))
-    _say("read notes/first: " + str(st_load(d, "notes/first")))
-    _say("in notes: " + ", ".join(st_list(d, "notes")))
-    _say("dropped notes/second: " + str(st_drop(d, "notes/second")) + " - now: " + ", ".join(st_list(d, "notes")))
-    _say("one step back: " + str(st_undo(d)) + " - now: " + ", ".join(st_list(d, "notes")))
-    e = st_here()
-    _say("opened again: " + ", ".join(st_list(e, "notes")) + "; read: " + str(st_load(e, "notes/second")))
-    _say("not what was written: " + str(len(st_bad(e))) + "; used " + str(st_used(e)) + " sectors")
-    _say("Base's drawer: " + ", ".join(st_list(e, "base")) + " - " + str(st_load(e, "base/.from")))
+    _say("the store: " + str(i[1]) + " sectors, " + str(i[0]) + " used, generation " + str(i[2]))
+    _say("the top of the store: " + ", ".join(sh_list("")))
+    _say("its sectors asked directly, past the keeper: " + str(store_room()) + " (0: only the keeper reaches them)")
+    _say("kept notes/first: " + str(sh_save("notes/first", "Hello, store.", "text")))
+    _say("kept notes/second: " + str(sh_save("notes/second", "The second one.", "text")))
+    _say("read notes/first: " + str(sh_load("notes/first")))
+    _say("in notes: " + ", ".join(sh_list("notes")))
+    _say("dropped notes/second: " + str(sh_drop("notes/second")) + " - now: " + ", ".join(sh_list("notes")))
+    _say("one step back: " + str(sh_undo()) + " - now: " + ", ".join(sh_list("notes")))
+    _say("read again: " + str(sh_load("notes/second")) + "; not what was written: " + str(len(sh_bad())))
+    _say("Base's drawer: " + ", ".join(sh_list("base")) + " - " + str(sh_load("base/.from")))
+    i = sh_info()
+    _say("used " + str(i[0]) + " sectors, generation " + str(i[2]))
     return 1
 
 
