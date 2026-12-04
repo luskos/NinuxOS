@@ -283,3 +283,10 @@ No program has a `keys` line yet, so nothing changes until one is given. To try:
 - [ ] **a USB keyboard put in while the desk runs**: the screen says "[usb] a new keyboard - its keys are taken in
   3 seconds"; keys typed at once are lost, after 3 seconds they come. The keyboard in at the start: no wait.
   **Result:**
+
+### v3.3.71 - the first sectors only from the shell itself (T74) - to try
+- [ ] **`install`, `update GO`, `install N BESIDE` typed in the shell** work as before.
+  **Result:**
+- [ ] **in the desk**: saving files, `strain` of a signed kernel, the cabinet's compact - as before; nothing says
+  "[disk] a write to the first sectors ... refused". An `install` asked from a desk window is refused with that line.
+  **Result:**

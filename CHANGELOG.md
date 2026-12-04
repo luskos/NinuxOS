@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.3.71** (4 December 2026)
+  - disk_write refuses the loader and kernel sectors except for a line typed in the shell or a signed kernel (T74).
 - **v3.3.70** (4 December 2026)
   - rect_save only for programs the Sentinel knows (T79); a USB keyboard new while the desk runs is said and held 3 seconds (T80).
 - **v3.3.69** (4 December 2026)

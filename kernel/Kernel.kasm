@@ -1199,7 +1199,11 @@ L_08914:
 %else
         call near shell_line            ; v3.0.95: the shell's own line (the same 5 bytes)
 %endif
+%ifdef PLAIN_KERNEL
         call shell_command
+%else
+        call near shell_typed           ; v3.3.71 (T74): the line the person typed - it alone may write the first sectors
+%endif
         jmp short L_088e9
 
 ; a part of the core (named by where it lies; not read yet)
@@ -7226,7 +7230,13 @@ L_0cda2:
 ; says: '[ata] write error'
 ; rdi = sector, rsi = memory, rdx = sectors (at most 0x80)
 disk_write:
+%ifdef PLAIN_KERNEL
         add rdi,[rel disk_base]
+%else
+        call disk_write_gate            ; v3.3.71 (T74): the first sectors only from the shell itself
+        nop
+        nop
+%endif
         cmp byte [rel d_154a9],0x0
         jz short L_0cdc2
         mov ecx,0x1

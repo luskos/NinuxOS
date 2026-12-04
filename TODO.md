@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.3.70 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.3.71 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1373,7 +1373,10 @@ other ways round." A task for each fence; each says what it stops. [Claude's lis
   META: the search gives it only objects that lie in those drawers ("top": the top of the cabinet), with the kinds
   of `keys` if it has both (key_filter: ob_number_of, cabinet_entry_find, the drawer's own line; key_in_list).] [v3.3.68: (4) made - Switches, K: every program of the cabinet with its kinds and drawers.
   Left: (1) the data only through doors (with `ownpages on`), (3) another's data through the relay, the part asked.]
-- [ ] **T74. The start is proved from the first sector on** - the boot sector checks the kernel, the kernel its suits and the Sentinel's list (this last is done); nothing a program can reach may write the first sectors. On UEFI: our own key for Secure Boot. Stops a kit that settles under the system.
+- [ ] **T74. The start is proved from the first sector on** - the boot sector checks the kernel, the kernel its suits and the Sentinel's list (this last is done); nothing a program can reach may write the first sectors. On UEFI: our own key for Secure Boot. Stops a kit that settles under the system. [v3.3.71: disk_write refuses the sectors below the cabinet's table (the loader, the kernel) unless the
+  line was typed in the shell itself (no program running, no desk) or the kernel is the build's signed one (`strain`);
+  desk_asks and the autorun can no longer reach them, a refusal is said and logged. Left: the boot sector checking
+  the kernel's sum, the kernel its suits, our own Secure Boot key.]
 - [ ] **T75. The kernel looks at itself while it runs** - now and then the Sentinel's sums are taken again of the kernel's code in memory and of the tables programs call through; a change is said and the machine stops. Stops what hides inside the kernel. [v3.3.31: the cellar (T95) watches api_table and the IDT once a second - a changed line must lead into the kernel, else the machine stops; only while the floors stand (`floors on`). Left: the kernel's code itself (it mixes data, so a sum of it changes rightly), the floors on by default.]
 - [ ] **T76. Updates and packages only signed, never older** - what comes by NET to be run is taken by the build's signature alone, and never a version older than the one in place (an old fault brought back). [nx.update, nx.pack.] [v3.3.31: the build signs its version into the Sentinel's list; `update` from a stick refuses an older system (seen in QEMU). Left: the same for what comes by NET, when nx.update is written.]
 - [ ] **T77. The network closed unless opened** - nothing listens until the person says so (so it is: the inbox is closed); what comes in is measured before it is read - every length against what truly arrived; a ceiling on how much one stranger may send in a time; a parcel is taken once (its number and time), so an old one cannot be played again.
@@ -1662,6 +1665,11 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.3.71** **T74, a first step: the first sectors are written only from the shell itself.** The loader and the kernel lie
+below the cabinet's table; a write there is now refused unless the person typed the line in the shell (no program
+running, no desk) or the kernel being written is the build's signed one (`strain`). A program asking the shell
+(desk_asks, the autorun) or any slip of the cabinet can no longer settle a kit under the system; the refusal is said
+and logged. Built in a copy, not tried in QEMU (docs/QC.md).
 - [ ] **v3.3.70** **T79 and T80: no looking over the shoulder, no stick that types.** A program may keep what the screen shows (and so
 read it) only if the Sentinel knows it - one from the store is refused and the log says so. A USB keyboard that
 appears while the desk runs is said on the screen and its keys are not taken for 3 seconds: a stick that pretends to
@@ -5013,7 +5021,7 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.70):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.71):
       126. *A program started from the store (v3.3.22)*: Explorer - archive - "storetry" - F4; The store - programs - Enter on
 storetry: it runs, sees an empty store top, "one step back: False"; the cabinet's Storetry then shows "@storetry/".
       125. *A program kept in the store (v3.3.21)*: Explorer - archive - type "storetry" - F4: "kept in the store as

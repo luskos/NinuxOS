@@ -1447,6 +1447,47 @@ hid_hold_out:
         add rsp,0x8                     ; not back into hid_key_send: out of it, as its jz did
         retq
 
+; ---- v3.3.71 (T74): the first sectors - the loader and the kernel, all below the cabinet's table - are written only
+; for a line the person typed in the shell (no program running, no desk), or by the build's signed kernel (`strain`,
+; strain_ok). A program's way to the shell (desk_asks, the autorun) and any slip of the cabinet are refused and said.
+boot_open:      db 0
+boot_said:      db 0
+boot_says:      db '[disk] a write to the first sectors (the loader, the kernel) refused - only from the shell itself (T74)', 10, 0
+shell_typed:                            ; stands for: call shell_command (the line typed in the shell)
+        mov byte [rel boot_open],0x1
+        call shell_command
+        mov byte [rel boot_open],0x0
+        retq
+disk_write_gate:                        ; stands for: add rdi,[rel disk_base] at the head of disk_write
+        add rdi,[rel disk_base]
+        cmp byte [rel strain_ok],0x0
+        jnz disk_write_on
+        push rax
+        mov rax,[rel table_sector]
+        add rax,[rel disk_base]
+        cmp rdi,rax
+        pop rax
+        jae disk_write_on
+        cmp byte [rel boot_open],0x0
+        jz disk_write_no
+        cmp byte [rel mux_on],0x0
+        jnz disk_write_no
+        cmp qword [rel this_object],0x0
+        jnz disk_write_no
+disk_write_on:
+        retq
+disk_write_no:
+        add rsp,8                       ; disk_write itself returns: eax = 0, it failed
+        cmp byte [rel boot_said],16
+        jae disk_write_quiet
+        inc byte [rel boot_said]
+        lea rdi,[rel boot_says]
+        call api_log
+        lea rdi,[rel boot_says]
+        call api_print
+disk_write_quiet:
+        xor eax,eax
+        retq
 door_free:                              ; a program with memory of its own gives back only what lies in it: a block of the
         push rdi                        ; kernel's open heap given back by a program would be used again by the kernel
         call mux_this_task              ; while the kernel still holds it (v3.3.63, T71)
