@@ -32,12 +32,15 @@ W = 480
 H = 854
 SFD = -1
 MB = 0
-PIPE = 4
+PIPE = -1
 STUCK = 1
 TB = bytes(160)
 TB2 = bytes(200)
 ST4 = bytes(8)
 KLOG = 0
+LBUF = bytes(1700)
+LN = 0
+RES = bytes(16)
 ROW = 0
 KEYS = "NIUXOSCARY0123456789BDEFGHJKLMPQTVWZ"
 HEXF = "111915131111110E04040404040E1111111111110E11110A040A11110E11111111110E0F10100E01011E0E11101010110E0E11111F1111111E11111E14121111110A040404040E11131519110E040C040404040E0E11010204081F0E11010601110E02060A121F02021F101E0101110E0E10101E11110E1F0102040808080E11110E11110E0E11110F01010E1E11111E11111E1E11111111111E1F10101E10101F1F10101E1010100E11101711110E1111111F1111110702020202120C111214181412111010101010101F111B15151111111E11111E1010100E11111115120D1F04040404040411111111110A0411111115151B111F01020408101F"
@@ -503,6 +506,8 @@ def xswap(a, b):
 
 def tell(t):
     # a line to the PC down the pipe
+    if PIPE < 0:
+        return 0
     pcopy(TB2, t)
     k = nlen(TB2)
     poke8(TB2 + k, 10)
@@ -543,6 +548,87 @@ def klog():
     if n > 0:
         sys(4, PIPE, KLOG, n)
     tell("KLOG END")
+    return 0
+
+
+def lowc(c):
+    if c >= 65 and c <= 90:
+        return c + 32
+    return c
+
+
+def hasw(p, n, w):
+    # the line at p (n long) holds the word w (small letters), any case
+    i = 0
+    while i < n:
+        j = 0
+        while peek8(w + j) != 0 and i + j < n and lowc(peek8(p + i + j)) == peek8(w + j):
+            j = j + 1
+        if peek8(w + j) == 0:
+            return 1
+        i = i + 1
+    return 0
+
+
+def keep(p, n):
+    # a kernel line kept (the last 40), in capitals, at most 40 letters, the <6>[ 1.23] head left out
+    global LN
+    a = 0
+    while a < n and peek8(p + a) != 93:
+        a = a + 1
+    if a < n:
+        p = p + a + 1
+        n = n - a - 1
+    d = LBUF + (LN % 40) * 41
+    k = 0
+    while k < n and k < 40:
+        c = peek8(p + k)
+        if c >= 97 and c <= 122:
+            c = c - 32
+        poke8(d + k, c)
+        k = k + 1
+    poke8(d + k, 0)
+    LN = LN + 1
+    return 0
+
+
+def screenlog():
+    # only the first picture after the start reaches the panel (4 Dec 2026), so everything goes into one:
+    # what was found, then the kernel's lines about the screen
+    global KLOG, LN
+    if KLOG == 0:
+        KLOG = sys6(192, 0, 262144, 3, 34, -1, 0)
+    n = sys(103, 3, KLOG, 262144)
+    LN = 0
+    o = 0
+    while o < n:
+        e = o
+        while e < n and peek8(KLOG + e) != 10:
+            e = e + 1
+        q = KLOG + o
+        m = e - o
+        if hasw(q, m, "mdp") == 1 or hasw(q, m, "mddi") == 1 or hasw(q, m, "fb") == 1 or hasw(q, m, "lcd") == 1 or hasw(q, m, "panel") == 1 or hasw(q, m, "timeout") == 1 or hasw(q, m, "fail") == 1 or hasw(q, m, "error") == 1 or hasw(q, m, "novatek") == 1 or hasw(q, m, "display") == 1:
+            keep(q, m)
+        o = e + 1
+    box(0, 0, W, H, colour(8, 12, 20))
+    word("NINUXOS CARD", 6, 8, 3, colour(255, 255, 255))
+    word("CARD", 6, 40, 2, colour(220, 230, 240))
+    shownum(CARDS, 66, 40, 2, colour(120, 220, 120))
+    word("FILES", 120, 40, 2, colour(220, 230, 240))
+    shownum(FN, 192, 40, 2, colour(120, 220, 120))
+    word("PHONE", 260, 40, 2, colour(220, 230, 240))
+    shownum(peek(RES), 332, 40, 2, colour(120, 220, 120))
+    word("LOG", 6, 64, 2, colour(220, 230, 240))
+    shownum(n, 54, 64, 2, colour(120, 220, 120))
+    word("LINES", 160, 64, 2, colour(220, 230, 240))
+    shownum(LN, 232, 64, 2, colour(120, 220, 120))
+    first = 0
+    if LN > 40:
+        first = LN - 40
+    r = 0
+    while first + r < LN:
+        word(LBUF + ((first + r) % 40) * 41, 6, 92 + r * 18, 2, colour(230, 220, 120))
+        r = r + 1
     return 0
 
 
@@ -749,9 +835,7 @@ def inner():
 
 
 def main():
-    global FB, LINE, BYTES, ROFF, RLEN, GOFF, GLEN, BOFF, BLEN, W, H, SFD, XDIR, ENTS, MB
-    tell("CARDBOOT RUNS")
-    klog()
+    global FB, LINE, BYTES, ROFF, RLEN, GOFF, GLEN, BOFF, BLEN, W, H, SFD, XDIR, ENTS, MB, STUCK
     sys(39, "/sys", 493, 0)
     sys6(21, "sysfs", "/sys", "sysfs", 0, 0, 0)
     sys(39, "/dev", 493, 0)
@@ -806,6 +890,7 @@ def main():
             say("FILES", FN, 1)
             n = take("MOBILE.RES", "/res.pack", 420)
             p = take("PHONE.ELF", "/phone", 493)
+            poke(RES, p)
             say("PHONE.ELF", p, 1)
             if p > 0:
                 ok = 1
@@ -814,15 +899,17 @@ def main():
     if ok == 0:
         say("PHONE MEMORY", 0, 0)
         mark(50)
-        if inner() > 0:
+        q = inner()
+        poke(RES, q)
+        if q > 0:
             ok = 1
+    screenlog()
+    STUCK = 0
+    show(0)
     if ok == 0:
-        klog()
-        say("NO PHONE.ELF", 0, 0)
-        pause(5)
+        pause(3600)
         return 0
-    klog()
-    say("START", 0, 0)
+    pause(20)
     sys(6, SFD, 0, 0)
     poke(AV, "/phone")
     poke(AV + 4, 0)
