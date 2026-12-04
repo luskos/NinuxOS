@@ -6422,6 +6422,9 @@ floor_beat:                             ; stands for: inc qword [rel clock_ticks
         pop rcx
         mov cr4,rcx
         inc qword [rel floor_beats]
+        lea rdi,[rel floor_says_cpu]    ; v3.3.72 (T75): the processor's guards turned off
+        test eax,0x10
+        jnz near floor_beat_judge
         test eax,0x2                    ; v3.1.21: the table of segments is watched and counted, no more: on the
         jz short floor_beat_key         ; owner's machine the processor itself changes it (the machine went out
         inc qword [rel floor_segments]  ; when the desk was entered)
@@ -6473,6 +6476,8 @@ floor_fault_out:
         retq
 floor_says_key:
         db 10, 'THE CELLAR: the key the system is signed with was changed in memory. The machine is stopped.', 10, 0
+floor_says_cpu:
+        db 10, 'THE CELLAR: the processor', 39, 's guards (WP, NX, SYSCALL) were changed. The machine is stopped.', 10, 0
 floor_says_tables:
         db 10, 'THE CELLAR: a table the kernel is called through leads out of the kernel. The machine is stopped.', 10, 0
 
@@ -6578,7 +6583,30 @@ floor_code_api_next:
         jmp short floor_code_out
 floor_code_away:
         or r14d,0x8
-floor_code_out:
+floor_code_out:                         ; v3.3.72 (T75): the processor's own guards - WP and NX not turned off, no
+        mov ecx,0xc0000080              ;   SYSCALL door opened that the kernel never opened
+        rdmsr
+        and eax,0x801                   ; EFER: NXE, SCE
+        mov rdx,cr0
+        and edx,0x10000                 ; CR0: WP
+        or eax,edx
+        test r13d,r13d
+        jz short floor_code_cpu_keep
+        mov edx,[r12+0x4020]            ; as they stood
+        mov ecx,eax
+        not ecx
+        and ecx,edx
+        test ecx,0x10800                ; a guard that stood is down
+        jnz short floor_code_cpu_bad
+        mov ecx,edx
+        not ecx
+        and ecx,eax
+        test ecx,0x1                    ; SYSCALL opened
+        jz short floor_code_cpu_keep
+floor_code_cpu_bad:
+        or r14d,0x10
+floor_code_cpu_keep:
+        mov [r12+0x4020],eax            ; (one turned on later is guarded from then on)
         mov eax,r14d
         pop r14
         pop r13

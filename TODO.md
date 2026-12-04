@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.3.71 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.3.72 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1348,6 +1348,12 @@ other ways round." A task for each fence; each says what it stops. [Claude's lis
   256 MB refused). With this every address the 43 doors take is asked over all of it: texts to their 0, pictures,
   objects, mem_free's block. T71's doors done; left in T71: the extension's services (api_extension, rcx 0x80
   bytes - memory_ok already), and a new door is to say its kind in door_texts or door_check when it is made.]
+  - [ ] **T71a. The bouncer (the owner's idea, v3.3.72)** - at the kernel's door only whoever's turn it is may talk:
+    (1) the keys and the mouse only for the window in front (no program reads another's typing); (2) each program a
+    measure of calls a tick - one that floods the door waits, the others go on; (3) one call through the door at a
+    time per program (no second core slipping in between the check and the use, for when there are more cores).
+    [Claude: (1) is partly so already (the desk hands keys to the window in front - to be checked that api_poll
+    cannot be asked by one behind); (2) and (3) to do.]
 - [ ] **T72. A fence at the end of every stack and bank** - a page nobody may touch after each stack and between banks, and a number at the foot of a frame that must still be there on the way back: an overrun stops at once instead of becoming somebody's way in. [v3.3.36: a page nobody may touch under every program's stack (256 KB; `switches` counts the fences). Left: the kernel's stack of each task (in the kernel's 2 MB pages), fences between the blocks of a program's memory (a page each - costly for many small ones; the PyTon heap is one block), the number at the foot of a frame (a cost on every call; PyTon checks its bounds itself).] [v3.3.69: the fence under
   each task's kernel stack - its lowest page of the pool made not there (kstack_alloc; the 2 MB split into 4 KB
   pages once, kpage_present), lifted when the stack is given back (kstack_free). With `ownpages on` only, until the
@@ -1377,7 +1383,9 @@ other ways round." A task for each fence; each says what it stops. [Claude's lis
   line was typed in the shell itself (no program running, no desk) or the kernel is the build's signed one (`strain`);
   desk_asks and the autorun can no longer reach them, a refusal is said and logged. Left: the boot sector checking
   the kernel's sum, the kernel its suits, our own Secure Boot key.]
-- [ ] **T75. The kernel looks at itself while it runs** - now and then the Sentinel's sums are taken again of the kernel's code in memory and of the tables programs call through; a change is said and the machine stops. Stops what hides inside the kernel. [v3.3.31: the cellar (T95) watches api_table and the IDT once a second - a changed line must lead into the kernel, else the machine stops; only while the floors stand (`floors on`). Left: the kernel's code itself (it mixes data, so a sum of it changes rightly), the floors on by default.]
+- [ ] **T75. The kernel looks at itself while it runs** - now and then the Sentinel's sums are taken again of the kernel's code in memory and of the tables programs call through; a change is said and the machine stops. Stops what hides inside the kernel. [v3.3.31: the cellar (T95) watches api_table and the IDT once a second - a changed line must lead into the kernel, else the machine stops; only while the floors stand (`floors on`). Left: the kernel's code itself (it mixes data, so a sum of it changes rightly), the floors on by default.] [v3.3.72: the cellar
+  also watches the processor's own guards - CR0.WP and EFER.NXE may not go off, EFER.SCE (a SYSCALL door the kernel
+  never opens) may not come on; otherwise the machine stops. Left as before.]
 - [ ] **T76. Updates and packages only signed, never older** - what comes by NET to be run is taken by the build's signature alone, and never a version older than the one in place (an old fault brought back). [nx.update, nx.pack.] [v3.3.31: the build signs its version into the Sentinel's list; `update` from a stick refuses an older system (seen in QEMU). Left: the same for what comes by NET, when nx.update is written.]
 - [ ] **T77. The network closed unless opened** - nothing listens until the person says so (so it is: the inbox is closed); what comes in is measured before it is read - every length against what truly arrived; a ceiling on how much one stranger may send in a time; a parcel is taken once (its number and time), so an old one cannot be played again.
 - [ ] **T78. Nobody in the middle** - the machines of the local net are not believed by their word (ARP, DHCP can lie): what matters is signed and closed end to end (PROTOCOLS, part 5), and a machine is known by its key, not by its address. [The pin.]
@@ -1665,6 +1673,11 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.3.72** **T75: the cellar watches the processor's own guards.** Once a second, while the floors stand, the cellar now also
+looks at WP (the kernel may not write over what is marked read only), NX (data is never run) and SYSCALL (a second
+door into the kernel, which NinuxOS never opens). A guard that goes off, or that door opening, stops the machine -
+the first things a kit that hides in a kernel does. And the owner's bouncer - only whoever's turn it is talks to the
+kernel - is written in as T71a. Built in a copy, not tried in QEMU (docs/QC.md).
 - [ ] **v3.3.71** **T74, a first step: the first sectors are written only from the shell itself.** The loader and the kernel lie
 below the cabinet's table; a write there is now refused unless the person typed the line in the shell (no program
 running, no desk) or the kernel being written is the build's signed one (`strain`). A program asking the shell
@@ -5021,7 +5034,7 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.71):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.72):
       126. *A program started from the store (v3.3.22)*: Explorer - archive - "storetry" - F4; The store - programs - Enter on
 storetry: it runs, sees an empty store top, "one step back: False"; the cabinet's Storetry then shows "@storetry/".
       125. *A program kept in the store (v3.3.21)*: Explorer - archive - type "storetry" - F4: "kept in the store as

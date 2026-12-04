@@ -290,3 +290,8 @@ No program has a `keys` line yet, so nothing changes until one is given. To try:
 - [ ] **in the desk**: saving files, `strain` of a signed kernel, the cabinet's compact - as before; nothing says
   "[disk] a write to the first sectors ... refused". An `install` asked from a desk window is refused with that line.
   **Result:**
+
+### v3.3.72 - the cellar watches the processor's guards (T75) - to try
+- [ ] **`floors on`, then the desk, a game, `switches`, the Linux guest**: nothing says "THE CELLAR: the processor's
+  guards (WP, NX, SYSCALL) were changed"; the machine runs on as before.
+  **Result:**
