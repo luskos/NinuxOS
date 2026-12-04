@@ -2,6 +2,8 @@
 # everything is a constructor that looks for what it needs"). Built into the boot image as /construct, run by the
 # loader at start: it finds the SD card (any card, read only - nothing is written to it), reads its exFAT, takes
 # PHONE.ELF and MOBILE.RES from the card's top folder into RAM (/phone, /res.pack) and starts NinuxOS Mobile.
+# No card with them: it looks in the phone's own memory (every mtdblock, mounted READ ONLY) for
+# local/tmp/PHONE.ELF - where Android's adb puts files without a card reader (mobile2.py internal).
 # Every step is written on the screen. If it finds nothing it says why and leaves - the loader then waits on the
 # cable (PIPE ... WAIT) as before.
 #   python pyton/py2many.py pyton/examples/carry/cardboot.py --target armlinux --out build/cardboot
@@ -63,6 +65,10 @@ XDIR = 0
 ENTS = 0
 FN = 0
 FSCR = 0
+SP = bytes(96)
+MP = bytes(96)
+DBUF = 0
+CPB = 0
 
 
 def colour(r, g, b):
@@ -540,6 +546,70 @@ def take(w, path, mode):
     return -1
 
 
+def copyf(src, dst, mode):
+    # a file of the mounted memory -> RAM; its length, or -1
+    fd = sys(5, src, 0, 0)
+    if fd < 0:
+        return -1
+    out = sys(5, dst, 577, mode)
+    if out < 0:
+        sys(6, fd, 0, 0)
+        return -1
+    tot = 0
+    n = sys(3, fd, CPB, 65536)
+    while n > 0:
+        sys(4, out, CPB, n)
+        tot = tot + n
+        n = sys(3, fd, CPB, 65536)
+    sys(6, fd, 0, 0)
+    sys(6, out, 0, 0)
+    return tot
+
+
+def inner():
+    # the phone's own memory: each mtdblock mounted read only (yaffs2), local/tmp/PHONE.ELF looked for
+    global DBUF, CPB
+    if DBUF == 0:
+        DBUF = sys6(192, 0, 8192, 3, 34, -1, 0)
+        CPB = sys6(192, 0, 65536, 3, 34, -1, 0)
+    sys(39, "/m", 493, 0)
+    sys(39, "/dev/block", 493, 0)
+    fd = sys(5, "/sys/block", 16384, 0)
+    if fd < 0:
+        return -1
+    n = sys(217, fd, DBUF, 8192)
+    sys(6, fd, 0, 0)
+    o = 0
+    while o < n:
+        rl = peek8(DBUF + o + 16) | (peek8(DBUF + o + 17) << 8)
+        nm = DBUF + o + 19
+        if peek8(nm) == 109 and peek8(nm + 1) == 116 and peek8(nm + 2) == 100 and peek8(nm + 3) == 98:   # mtdb...
+            pcopy(SP, "/sys/block/")
+            pcat(SP, nm)
+            pcat(SP, "/dev")
+            if readfile(SP) > 0:
+                mj = numat(FBUF)
+                i = 0
+                while peek8(FBUF + i) != 58 and peek8(FBUF + i) != 0:
+                    i = i + 1
+                mn = numat(FBUF + i + 1)
+                pcopy(MP, "/dev/block/")
+                pcat(MP, nm)
+                sys(14, MP, 24960, mj * 256 + mn)
+                if sys6(21, MP, "/m", "yaffs2", 1, 0, 0) == 0:          # MS_RDONLY: nothing written
+                    p = copyf("/m/local/tmp/PHONE.ELF", "/phone", 493)
+                    if p > 0:
+                        say("MEMORY", mn, 1)
+                        say("MOBILE.RES", copyf("/m/local/tmp/MOBILE.RES", "/res.pack", 420), 1)
+                        sys(52, "/m", 0, 0)
+                        return p
+                    sys(52, "/m", 0, 0)
+        if rl <= 0:
+            o = n
+        o = o + rl
+    return -1
+
+
 def main():
     global FB, LINE, BYTES, ROFF, RLEN, GOFF, GLEN, BOFF, BLEN, W, H, SFD, XDIR, ENTS
     sys(39, "/sys", 493, 0)
@@ -569,29 +639,31 @@ def main():
     sys(54, SFD, 17926, VI)
     XDIR = sys6(192, 0, 1048576 + 65536, 3, 34, -1, 0)
     ENTS = sys6(192, 0, 400 * 128, 3, 34, -1, 0)
+    ok = 0
     t = 0
-    while t < 20 and CARDS != 6:
+    while t < 10 and CARDS != 6:
         cardfind()
         if CARDS != 6:
             pause(1)
         t = t + 1
     say("CARD", CARDS, 1)
-    if CARDS != 6:
-        say("NO CARD", 0, 0)
-        pause(5)
-        return 0
-    if xinit() == 0:
-        say("NOT EXFAT", XWHY, 1)
-        pause(5)
-        return 0
-    say("EXFAT", 0, 0)
-    xreaddir(XROOT, 0, 0)
-    say("FILES", FN, 1)
-    n = take("MOBILE.RES", "/res.pack", 420)
-    say("MOBILE.RES", n, 1)
-    p = take("PHONE.ELF", "/phone", 493)
-    say("PHONE.ELF", p, 1)
-    if p <= 0:
+    if CARDS == 6:
+        if xinit() == 1:
+            say("EXFAT", 0, 0)
+            xreaddir(XROOT, 0, 0)
+            say("FILES", FN, 1)
+            n = take("MOBILE.RES", "/res.pack", 420)
+            p = take("PHONE.ELF", "/phone", 493)
+            say("PHONE.ELF", p, 1)
+            if p > 0:
+                ok = 1
+        else:
+            say("NOT EXFAT", XWHY, 1)
+    if ok == 0:
+        say("PHONE MEMORY", 0, 0)
+        if inner() > 0:
+            ok = 1
+    if ok == 0:
         say("NO PHONE.ELF", 0, 0)
         pause(5)
         return 0

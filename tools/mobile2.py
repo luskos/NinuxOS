@@ -9,6 +9,9 @@
 #                                     (cardboot) - NinuxOS Mobile itself is taken from the SD card: PHONE.ELF and
 #                                     MOBILE.RES in the card's top folder (any card, exFAT, read only)
 #   python tools/mobile2.py install-card   ninux_card.img WRITTEN into the boot partition
+#   python tools/mobile2.py internal  no card reader: ninux_card.img written, Android started once from RAM, its adb
+#                                     puts PHONE.ELF and MOBILE.RES into the phone's memory (/data/local/tmp),
+#                                     a restart - the card constructor finds them there
 #   python tools/mobile2.py android   Android's own boot (from Ninux/phone/R800i/kernel.sin) written back
 #
 # Every command that talks to the phone waits for it with no end (Ctrl+C stops it), so there is no hurry:
@@ -144,6 +147,8 @@ def main():
         path = a[1]
         print('mobile2: this WRITES %s into the phone\'s boot partition' % path)
         return go('install', path)
+    if a and a[0] == 'internal':
+        return internal(card())
     if a and a[0] in ('card', 'install-card'):
         path = card()
         if a[0] == 'card':
@@ -167,6 +172,56 @@ def main():
         what = 'NinuxOS Mobile' if a[0] == 'install' else "Android's own boot"
         print('mobile2: this WRITES %s into the phone\'s boot partition (Android\'s system and data stay)' % what)
     return go(a[0], path)
+
+
+def internal(path):
+    import adb
+    while any('PID_0DDE' in d[0].upper() for d in fb.seen()):
+        print('mobile2: the phone is on the blue light already')
+        break
+    else:
+        steps()
+    t = fb.phone(10 ** 9)
+    print('mobile2: found the phone; 5 seconds before anything (the owner, 4 Dec 2026)')
+    time.sleep(5)
+    for _ in range(15):
+        try:
+            t.command('getvar:version')
+            break
+        except OSError:
+            t.close()
+            time.sleep(1)
+            t = fb.phone(10)
+    data = open(path, 'rb').read()
+    kind, rest = t.command('download:%08x' % len(data))
+    t.write(data)
+    print('mobile2: card constructor sent - %s %s' % t.answer())
+    kind, rest = t.command('flash:boot')
+    print('mobile2: flash boot - %s %s' % (kind, rest))
+    if kind != 'OKAY':
+        sys.exit('mobile2: the phone refused to write it')
+    fb.boot(t, STOCK if os.path.exists(STOCK) else android())      # Android once, from RAM: nothing written
+    t.close()
+    print('mobile2: Android is starting (its screen may be garbage - it does not matter); waiting for its adb')
+    a = None
+    end = time.time() + 300
+    while a is None and time.time() < end:
+        time.sleep(3)
+        try:
+            a = adb.Adb()
+        except (SystemExit, OSError):
+            a = None
+    if a is None:
+        sys.exit('mobile2: no adb from Android in 5 minutes (the card constructor is written; Power: it looks anyway)')
+    print('mobile2: adb - %s' % a.banner)
+    for name in ('PHONE.ELF', 'MOBILE.RES'):
+        a.push(open(os.path.join(CARRY, 'card', name), 'rb').read(), '/data/local/tmp/' + name, 0o100644)
+        print('mobile2: %s put into the phone memory' % name)
+    a.shell('ls -l /data/local/tmp; cat /proc/mtd; grep yaffs /proc/filesystems', 10)
+    a.shell('reboot', 3)
+    a.close()
+    print('mobile2: restarting - the card constructor takes NinuxOS Mobile from the phone memory')
+    return 0
 
 
 def go(what, path):
