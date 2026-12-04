@@ -47,9 +47,10 @@ any moment leaves the old store or the new one, whole (tested at every single wr
 5. **Each program its own** (step 5, T73 - v3.3.17) - a program reaches the store only through the keeper, which roots
    it in the drawer of its own name: Base asks for `people` and gets `base/people`, and has no way to name anything
    outside `base/`. Who asks is the kernel's own record of the object whose code is running - never a name the program
-   gives. The store's sectors answer only while the keeper runs. Still to come: the things the user hands a program
-   (a picture opened in Paint from Explorer), and programs added to the store started from it with a user's rights,
-   their SHA-256 checked as the Sentinel checks the system's.
+   gives. The store's sectors answer only while the keeper runs. What the user hands a program (a text of the store
+   opened in Npad from Explorer) it reaches, and nothing else outside its drawer: v3.3.20, section 8. Still to come:
+   programs added to the store started from it with a user's rights, their SHA-256 checked as the Sentinel checks the
+   system's.
 
 Known limit, said plainly: an older root, whole and sealed, copied back by someone who has the disk, turns the store
 back to that older state (a roll-back). Closing it needs a counter kept outside the store - in the cabinet's own sealed
@@ -64,7 +65,7 @@ head, or the TPM where there is one (step 6).
 | 3 | the kernel's part: the store's stretch behind the source, the calls (size, read, write) through the data key with a stream of its own, the seal call | v3.3.15 |
 | 4 | Base's tables copied into the store once, each read back and compared; then Base works in the store (its drawer `base`); the old place left untouched until the owner retires it | v3.3.16 |
 | 5 | the keeper: each program only its own drawer (T73); Base, Storetry through it | v3.3.17 |
-| 5b | what the user hands a program; programs added to the store start from it with a user's rights | to come |
+| 5b | what the user hands a program (v3.3.20); programs added to the store start from it with a user's rights (to come) | half |
 | 6 | the roll-back closed (a counter outside the store); the store on the machine's own disk (T140 step 2's way) | to come |
 
 The library, for a program:
@@ -123,3 +124,31 @@ are: "... sectors are taken (the store, T154)". Tried in QEMU (4.7 GB disk): Bas
 - **Tried** (QEMU, 4.7 GB disk): Base opened - the keeper rooted it in `base/` (`.from`, `people`); Storetry: the top of
   the store `base/`, its sectors asked directly 0, kept, read, listed, dropped, one step back, read again, Base's drawer
   `.from, people`.
+
+## 8. What the user hands a program (step 5b, first half, v3.3.20 - apps/Keeper.asmo, apps/Explorer.asmo, apps/Npad.asmo)
+
+- **The way**: Explorer has a second row at the top of the cabinet, *The store*: everything of the user's, walked by its
+  drawers as deep as they go (Backspace goes up a drawer, from the top back to the cabinet). Enter on a text hands it to
+  Npad: Explorer asks the keeper `hand PATH` with `npad` in the place of the kind, then starts Npad.
+- **The note**: the keeper keeps "npad - that path" in the kernel's memory (hw 35 writes the notes, hw 36 reads a letter
+  of them; both answer only while the keeper runs), never in the store - it is gone at the next start, and a step back
+  of the store does not take it or bring an old one back. One thing a program; a newer hand replaces it.
+- **The receiver**: Npad, rooted in `npad/` as every program is, may reach that one thing and nothing else outside its
+  drawer: `sh_handed()` (its path and kind), `sh_hload()`, `sh_hsave(text)` (its kind kept), `sh_hdone()`. Npad takes it
+  when it opens ("From the store: notes/first"), F2 keeps it back where it was, and when Npad closes it lets it go. A
+  name typed into Npad's name box turns F2 back to the cabinet.
+- **Who may hand**: only the programs that show the whole store (Explorer, Files, Storetry) - the user's choice is made
+  there. A rooted program asking `hand` is refused.
+- **Found on the way, and closed**: a program started by `spawn` (from Explorer, the desk, a menu) runs a *copy* of its
+  object in memory of its own (mux_object_fresh), at an address no line of the cabinet names - so in v3.3.17 the keeper
+  found no name for it and never answered it: only programs run by `ob_call` (Deskoff's `run`) reached the store. Who it
+  is is not taken from the copy's head (that lies in the program's own memory, and a program could write another's
+  identity there): the kernel now notes in the task's record, when it starts the task, the number of the object of the
+  cabinet it copied (kernel/Kernel.kasm, the same 11 bytes, `mux_task_whose`; the record's place 0x1F8), and the keeper
+  takes that number only for the copy the task that has the turn runs (`keeper_task_whose`).
+- **Not yet**: Reader, Paint and the other programs take no handed thing (Paint is still the object of v2.9.59); things
+  are texts (pictures and sound as bytes need calls that carry bytes).
+- **Tried** (QEMU, a disk of 4.7 GB; test/qemu/store_hand.txt): Storetry kept notes/first and notes/second; Explorer
+  showed the store and notes/; Enter on first - Npad showed "Hello, store." from the store; typed, F2 - "Kept in the
+  store: notes/first (28"; Npad closed; first handed again - the edited text; Npad run plainly afterwards - its own empty
+  note, nothing handed. test/qemu/store_base.txt again: Base and Storetry as in v3.3.17.

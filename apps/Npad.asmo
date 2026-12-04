@@ -38,6 +38,7 @@
 # Delete remove it.
 
 from look import look_load, look_changed, look_colour, look_element, look_size, look_slider, look_frame, look_fit, look_c, look_renew, look_dropdown, look_list
+from storehere import sh_handed, sh_hload, sh_hsave, sh_hdone
 META = {"type": "icon", "label": "Npad", "kind": "app", "icon": "icon_notepad"}
 
 LK = []         # the look of the system, as it was last read (pyton/look.py): no colour here is this program's own
@@ -79,6 +80,8 @@ focus = 0
 changed = 0
 warned = 0
 status = "Type to write. F2 saves, F3 opens, F5 reads to you, Tab: the name."
+handed = ""     # v3.3.20 (T154 5b): the thing of the store the user handed Npad (Explorer) - F2 keeps it there
+got_hand = 0    # 1: Npad took a handed thing, and lets it go when it closes
 NUMS = 1        # v3.2.46 (T49): the numbers of the lines at the left (Ctrl+L)
 CODE = 0        # the colours of code (Ctrl+K; set by itself when a text is opened that looks like PyTon)
 GUT = 48        # how wide the numbers are
@@ -574,6 +577,15 @@ def _clear():
 
 def _save():
     global changed, warned
+    if len(handed) > 0:                 # v3.3.20: a thing of the store the user handed Npad goes back where it was
+        if sh_hsave(textof(TX)):
+            changed = 0
+            warned = 0
+            _bar()
+            _status("Kept in the store: " + handed + " (" + str(len(TX)) + " characters).")
+            return 0
+        _status("The store did not keep " + handed + ".")
+        return 1
     if len(NM) == 0:
         _status("Type a name first (click the name box or press Tab).")
         return 0
@@ -639,6 +651,34 @@ def _open():
     _code_guess()
     _text()
     _status("Opened '" + _name() + "' (" + str(n) + " characters).")
+    return 1
+
+
+def _take_handed():
+    # v3.3.20 (T154 5b): a thing of the store the user handed Npad in Explorer - taken, shown; 1 if there was one
+    global handed, got_hand, cur, top, changed, warned
+    h = sh_handed()
+    if h is None:
+        return 0
+    s = sh_hload()
+    got_hand = 1
+    if s is None:
+        _status("Handed " + h[0] + ", but the store does not give it (not there, or not what was written).")
+        return 1
+    handed = h[0]
+    _clear()
+    i = 0
+    while i < len(s) and i < MAXN:
+        TX.append(code(s, i))
+        i = i + 1
+    cur = 0
+    top = 0
+    changed = 0
+    warned = 0
+    _bar()
+    _code_guess()
+    _text()
+    _status("From the store: " + handed + " (" + str(len(s)) + " characters). F2 keeps it there.")
     return 1
 
 
@@ -839,7 +879,8 @@ def _edit(k):
 
 
 def _namekey(k):
-    global focus
+    global focus, handed
+    handed = ""                         # a name typed: F2 keeps the text in the cabinet under it, not in the store
     if k == 8:
         if len(NM) > 0:
             NM.pop()
@@ -1240,7 +1281,7 @@ def open(sw, sh):
                 NM.append(ord(ch))
     _gutter()
     _frame()
-    if len(NM) > 0 and meta_of(_name(), "type") != "" and _name() != "note":
+    if _take_handed() == 0 and len(NM) > 0 and meta_of(_name(), "type") != "" and _name() != "note":
         _open()
     _code_guess()
     asked = window_w()                  # a program that asks how big its window is can be pulled by its corner
@@ -1298,6 +1339,8 @@ def open(sw, sh):
             if b == 1 and old_b == 0:
                 _click(mouse_x(), mouse_y())
             old_b = b
+    if got_hand == 1:
+        sh_hdone()                      # what the user handed is let go: Npad reaches it no more
     log("Npad closed")
     return 1
  

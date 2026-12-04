@@ -13,7 +13,12 @@
 # way, whatever it holds - FAT, exFAT, NTFS, ext (the system's `files` reads them: kernel/suits/Tools.kasm, the object
 # lolz); Enter on a folder goes in, on a file brings it into the cabinet (files get: in maintenance mode), Backspace
 # goes up, and from the stick's top back to the cabinet.
+# v3.3.20 (T154 step 5b): a second row at the top, "The store": everything of the user's, walked by its drawers, as deep
+# as they go (Explorer is one of the programs that see the whole store - apps/Keeper.asmo). Enter on a text HANDS it to
+# Npad: the keeper notes it, and Npad - rooted in its own drawer like every program - may reach that one thing, read it
+# and keep it back, until it closes. Backspace goes up a drawer, and from the store's top back to the cabinet.
 
+from storehere import sh_list, sh_kind, sh_length, sh_hand, sh_info
 from look import look_load, look_changed, look_colour, look_element, look_size, look_slider, look_frame, look_fit, look_c, look_renew
 META = {"type": "icon", "label": "Explorer", "kind": "app", "task": "T50", "about": "Explorer: the cabinet walked as folders, forward and back."}
 
@@ -48,6 +53,10 @@ ST_NAME = []            # what the stick's folder holds: names, sizes (-1: a fol
 ST_SIZE = []
 st_where = ""
 st_on = 0               # `usb on` asked already
+STORE = -3              # the row of the store, at the top of the cabinet (v3.3.20, T154 5b)
+SO_NAME = []            # what the drawer of the store holds ("name/" a drawer)
+so_where = ""           # the drawer of the store shown: "" its top, else "music/2026"
+HAND_TO = ["text", "note", "csv", "json", "xml", "md", "txt", "table"]     # kinds Npad is handed
 
 
 def draw(x, y):
@@ -164,8 +173,17 @@ def _collect():
         sel = 0
         top = 0
         return
+    if here == STORE:
+        k = 0
+        while k < len(SO_NAME):
+            IDX.append(k)
+            k = k + 1
+        sel = 0
+        top = 0
+        return
     if here == -1:
         IDX.append(STICK)
+        IDX.append(STORE)
     first = 0
     count = cabinet_top()
     if here >= 0:
@@ -186,7 +204,28 @@ def _collect():
     top = 0
 
 
+def _store_read():
+    # the drawer so_where of the store read again; the count, -1 when there is no store here
+    while len(SO_NAME) > 0:
+        SO_NAME.pop()
+    if sh_info() is None:
+        return -1
+    for nm in sh_list(so_where):
+        SO_NAME.append(nm)
+    return len(SO_NAME)
+
+
+def _store_full(nm):
+    if len(so_where) == 0:
+        return nm
+    return so_where + "/" + nm
+
+
 def _path():
+    if here == STORE:
+        if len(so_where) == 0:
+            return "The store"
+        return "The store  >  " + so_where.replace("/", "  >  ")
     if here == STICK:
         return "USB stick  >  " + st_where
     if here < 0:
@@ -229,6 +268,26 @@ def _row(r):
         if len(n) > 23:
             n = n[:21] + ".."
         text(WX + 40, y + 2, n, _c("text"))
+        return
+    if here == STORE:                           # a thing of the store
+        n = SO_NAME[i]
+        if n.endswith("/"):
+            fill_round(WX + 18, y + 4, 14, 11, 0xFFB020, 2)
+            text(WX + 240, y + 2, "drawer", _c("on"))
+            n = n[:len(n) - 1]
+        else:
+            full = _store_full(n)
+            text(WX + 240, y + 2, sh_kind(full), _c("on"))
+            text(WX + 440, y + 2, _size(sh_length(full)), _c("text_dim"))
+        if len(n) > 23:
+            n = n[:21] + ".."
+        text(WX + 40, y + 2, n, _c("text"))
+        return
+    if i == STORE:
+        fill_round(WX + 18, y + 3, 14, 13, 0x3EB370, 3)
+        text(WX + 40, y + 2, "The store", _c("text"))
+        text(WX + 240, y + 2, "everything of yours", _c("on"))
+        text(WX + 440, y + 2, "hidden, sealed (T154)", _c("text_dim"))
         return
     if i == STICK:
         fill_round(WX + 18, y + 3, 14, 13, 0x2FB7FF, 3)
@@ -273,6 +332,19 @@ def _about():
         else:
             t = t + " - " + _size(ST_SIZE[i]) + ": Enter brings it into the cabinet (in maintenance mode)"
         text(WX + 20, y0 + 4, t[:(WW - 40) // 8], _c("text"))
+        return
+    if here == STORE:
+        t = SO_NAME[i]
+        if t.endswith("/"):
+            t = t + " - a drawer: Enter goes in"
+        elif sh_kind(_store_full(t)) in HAND_TO:
+            t = t + " - Enter opens it in Npad (handed to it: Npad may read it and keep it back)"
+        else:
+            t = t + " - " + sh_kind(_store_full(t)) + ": nothing opens it from here yet"
+        text(WX + 20, y0 + 4, t[:(WW - 40) // 8], _c("text"))
+        return
+    if i == STORE:
+        text(WX + 20, y0 + 4, "Everything of yours, hidden by the key and sealed: Enter goes in.", _c("text"))
         return
     if i == STICK:
         text(WX + 20, y0 + 4, "A USB stick or card, whatever it holds: Enter goes in.", _c("text"))
@@ -332,7 +404,24 @@ def _enter_drawer(d, remember):
 
 
 def _back():
-    global here
+    global here, so_where
+    if here == STORE:                           # in the store: up a drawer, from its top to the cabinet
+        if len(so_where) == 0:
+            here = -1
+            _collect()
+            _all()
+            _status("The top of the cabinet.")
+            return
+        k = so_where.rfind("/")
+        if k < 0:
+            so_where = ""
+        else:
+            so_where = so_where[:k]
+        _store_read()
+        _collect()
+        _all()
+        _status("")
+        return
     if here == STICK:                           # on the stick: up a folder, from its top to the cabinet
         if st_where.endswith(" /") or st_where.endswith("folder /") or len(st_where) == 0:
             here = -1
@@ -366,10 +455,42 @@ def _forward():
 
 
 def _open():
-    global here
+    global here, so_where
     if len(IDX) == 0:
         return
     i = IDX[sel]
+    if i == STORE and here != STORE:
+        here = STORE
+        so_where = ""
+        n = _store_read()
+        _collect()
+        _all()
+        if n < 0:
+            _status("No store on this disk (more than 4 GiB is needed; locked data must be opened: key open).")
+        else:
+            _status("The store: " + str(n) + " at its top.")
+        return
+    if here == STORE:
+        nm = SO_NAME[i]
+        if nm.endswith("/"):
+            so_where = _store_full(nm[:len(nm) - 1])
+            _store_read()
+            _collect()
+            _all()
+            _status("In the drawer " + so_where + ".")
+            return
+        full = _store_full(nm)
+        if sh_kind(full) not in HAND_TO:
+            _status(nm + " is " + sh_kind(full) + ": nothing opens it from here yet.")
+            return
+        if not sh_hand(full, "npad"):
+            _status("The keeper did not hand " + full + " to Npad.")
+            return
+        if spawn("npad") < 0:
+            _status("Npad does not start.")
+        else:
+            _status(full + " handed to Npad.")
+        return
     if i == STICK and here != STICK:
         here = STICK
         s = _stick("")
@@ -420,8 +541,12 @@ def _jump(k):
     while j < len(IDX):
         if here == STICK:
             n = ST_NAME[IDX[j]].lower()
+        elif here == STORE:
+            n = SO_NAME[IDX[j]].lower()
         elif IDX[j] == STICK:
             n = "usb"
+        elif IDX[j] == STORE:
+            n = "store"
         else:
             n = ob_meta(IDX[j], "name").lower()
         if len(n) > 0 and n[0] == ch:

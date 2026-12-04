@@ -1,0 +1,50 @@
+qemu -smp 2 -m 2G -cpu max
+# v3.3.20 (T154 step 5b): a thing of the store handed by the user (Explorer) to Npad - read, edited, kept back;
+# after Npad closed, a plain Npad has nothing handed. Needs a disk past 4 GiB (see docs/HANDOFF.md, 4).
+waitlog [chain] the system started 120
+wait 6
+moveto 447 323
+click
+click
+wait 8
+type run storetry
+wait 60
+snap h_00_storetry
+key esc
+wait 4
+type run explorer
+wait 20
+key down
+wait 2
+key ret
+wait 20
+snap h_01_store_top
+text n
+wait 4
+key ret
+wait 20
+snap h_02_notes
+key ret
+wait 40
+snap h_03_npad_handed
+text Edited in Npad.
+wait 4
+key f2
+wait 20
+snap h_04_kept
+key esc
+wait 6
+snap h_05_npad_closed
+# back in Explorer: the same thing handed again shows what Npad kept
+key ret
+wait 40
+snap h_06_handed_again
+key esc
+wait 6
+key esc
+wait 6
+snap h_07_explorer_closed
+# Npad started plainly (Deskoff's run): nothing is handed to it any more - it opens its own "note"
+type run npad
+wait 30
+snap h_08_npad_plain

@@ -13,11 +13,20 @@
 #   save PATH KIND + text   load PATH   list DRAWER   drop PATH   drawer PATH   kind PATH   length PATH
 #   info (used size generation)   bad   undo
 #
+# v3.3.20 (T154 step 5b): what the USER hands a program. The user chooses a thing in a program that shows the whole
+# store (Explorer) and opens it in another (a text in Npad): Explorer asks `hand PATH` with the receiver's name in the
+# place of the kind. The keeper notes "this thing is handed to npad" - in the kernel's memory (hw 35 / 36), never in the
+# store, so it is gone at the next start and a step back does not take it - and Npad, wherever its own drawer is, may
+# then reach that one thing and no other:
+#   handed (-> "PATH\tKIND")   hload   hsave + text (the kind kept)   hdone (let it go)
+# Only the programs that see all may hand; a thing is handed to one program at a time, a newer hand replaces it.
+#
 # main comes first and the helpers begin with _ : the first function without one is the socket the kernel calls.
 
 from storedisk import st_here, st_save, st_load, st_list, st_drop, st_drawer, st_kind, st_length, st_used, st_size, st_bad, st_undo
 
 WHOLE = ["explorer", "files", "storetry"]
+HANDING = ["hand", "handed", "hload", "hsave", "hdone"]
 
 
 def main():
@@ -46,6 +55,81 @@ def _line(s, at):
     return [s[at:k], k + 1]
 
 
+def _notes():
+    # the keeper's notes in the kernel's memory: a line a handed thing, "receiver \t path"
+    s = ""
+    i = 0
+    while i < 4095:
+        c = hw(36, i, 0, 0)
+        if c <= 0:
+            break
+        s = s + chr(c)
+        i = i + 1
+    return s
+
+
+def _handed_to(who):
+    # the path handed to who, "" when none
+    for ln in _notes().split("\n"):
+        f = ln.split("\t")
+        if len(f) == 2 and f[0] == who:
+            return f[1]
+    return ""
+
+
+def _note(who, path):
+    # who is handed path ("": nothing any more); the other lines kept
+    out = []
+    for ln in _notes().split("\n"):
+        f = ln.split("\t")
+        if len(f) == 2 and f[0] != who:
+            out.append(ln)
+    if len(path) > 0:
+        out.append(who + "\t" + path)
+    s = "\n".join(out)
+    if len(s) > 4000:                   # (never more than a few lines: one a program; the oldest go first)
+        s = s[len(s) - 4000:]
+        s = s[s.find("\n") + 1:]
+    hw_text(35, s)
+
+
+def _handing(d, who, whole, what, path, text):
+    # the questions of v3.3.20 (T154 5b): a thing the user hands a program
+    if what == "hand":
+        if not whole:
+            return "no\nonly the programs that show the whole store may hand a thing to another"
+        to = path[1].strip().lower()
+        if len(to) == 0 or len(to) > 16 or to.find("\t") >= 0:
+            return "no\nhanded to whom?"
+        if st_length(d, path[0]) < 0 or st_kind(d, path[0]) == "drawer":
+            return "no\nnot there"
+        _note(to, path[0])
+        return "ok\n"
+    got = _handed_to(who)
+    if len(got) == 0:
+        return "no\nnothing is handed to this program"
+    if what == "handed":
+        return "ok\n" + got + "\t" + st_kind(d, got)
+    if what == "hload":
+        t = st_load(d, got)
+        if t is None:
+            if got in st_bad(d):
+                return "no\nnot what was written: refused"
+            return "no\nnot there any more"
+        return "ok\n" + t
+    if what == "hsave":
+        k = st_kind(d, got)
+        if len(k) == 0:
+            k = "text"
+        if st_save(d, got, text, k):
+            return "ok\n"
+        return "no\nnot kept (no room)"
+    if what == "hdone":
+        _note(who, "")
+        return "ok\n"
+    return ""
+
+
 def _answer(q):
     a = _line(q, 0)
     who = a[0].strip().lower()
@@ -71,6 +155,8 @@ def _answer(q):
     d = st_here()                       # (nothing of what is asked goes to the log: the names are the user's)
     if d is None:
         return "no\nno store on this disk (more than 4 GiB is needed; locked data must be opened: key open)"
+    if what in HANDING:
+        return _handing(d, who, whole, what, [path, kind], text)
     if what == "save":
         if st_save(d, full, text, kind):
             return "ok\n"

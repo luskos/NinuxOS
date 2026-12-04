@@ -5930,7 +5930,11 @@ keeper_have:
         jz near keeper_none             ; the program said. None, or not an object of the cabinet: not answered
         call ob_number_of
         cmp rax,-1
+        jne short keeper_known
+        call keeper_task_whose          ; v3.3.20: a program started by spawn runs a copy of its object
+        cmp rax,-1
         je near keeper_none
+keeper_known:
         mov rdi,rax
         call cabinet_entry
         test rax,rax
@@ -5992,6 +5996,42 @@ keeper_out:
         pop rbx
         retq
 
+;; v3.3.20 (T154 5b): a program started by spawn (from Explorer, the desk ...) runs a COPY of its object in memory of
+;; its own (mux_object_fresh), at an address no line of the cabinet speaks of - so the keeper found no name for it and
+;; never answered it. Who it is is not read from the copy (its head lies in the program's own memory, and a program
+;; could write another's identity there): the kernel notes it in the task's record when it starts the task - the number
+;; of the object of the cabinet it was copied from (+1; 0: none) - and the keeper takes it only for the copy that task
+;; runs, while that task has the turn.
+MUX_TASK_WHOSE equ 0x1f8
+
+mux_task_whose:                         ; rdx = the record of the new task, rbp = the number of its object (L_561a4)
+        mov qword [rdx+0x198],0xffffffffffffffff
+        lea rax,[rbp+1]
+        mov [rdx+MUX_TASK_WHOSE],rax
+        retq
+
+keeper_task_whose:                      ; this_object -> rax = the number of the object of the cabinet the running
+        mov rdi,[rel mux_turn_of]       ; task's copy was made from; -1 when it is not such a copy
+        cmp rdi,8
+        jae short keeper_task_none
+        call mux_task
+        cmp qword [rax],0x0
+        je short keeper_task_none
+        mov rdx,[rel this_object]
+        cmp rdx,[rax+0x40]
+        je short keeper_task_copy
+        cmp rdx,[rax+0x48]
+        jne short keeper_task_none
+keeper_task_copy:
+        mov rax,[rax+MUX_TASK_WHOSE]
+        test rax,rax
+        jz short keeper_task_none
+        dec rax
+        retq
+keeper_task_none:
+        mov rax,-1
+        retq
+
 hw_keeper_says:                         ; hw 34: rsi = the keeper's answer (a text) - kept for the program that asked
         mov rdi,[rel keeper_room]
         test rdi,rdi
@@ -6015,6 +6055,40 @@ hw_keeper_none:
         mov rax,-1
         retq
 
+;; v3.3.20 (T154 step 5b): the keeper's notes - what the user handed to which program - kept in the kernel's memory,
+;; never in the store (gone at the next start; a step back of the store does not take them). Only while the keeper
+;; runs: lolz and the other parts of ring 0 neither read nor write them.
+hw_keeper_note:                         ; hw 35: rsi = the notes, a text (at most 4095 letters) - kept, the old ones gone
+        cmp byte [rel keeper_on],0x0
+        je short hw_keeper_none
+        lea rdi,[rel keeper_notes]
+        xor ecx,ecx
+hw_keeper_note_letter:
+        mov al,[rsi+rcx]
+        mov [rdi+rcx],al
+        test al,al
+        jz short hw_keeper_note_done
+        inc ecx
+        cmp ecx,4095
+        jb short hw_keeper_note_letter
+        mov byte [rdi+rcx],0
+hw_keeper_note_done:
+        xor eax,eax
+        retq
+
+hw_keeper_notes:                        ; hw 36: rsi = which letter of the notes -> it (0: the end); -1 not the keeper
+        cmp byte [rel keeper_on],0x0
+        je short hw_keeper_none
+        cmp rsi,4095
+        jae short hw_keeper_notes_end
+        lea rax,[rel keeper_notes]
+        movzx eax,byte [rax+rsi]
+        retq
+hw_keeper_notes_end:
+        xor eax,eax
+        retq
+
+keeper_notes:   times 4096 db 0
 keeper_object:  db 'keeper', 0
 keeper_on:      db 0
         align 8, db 0
@@ -7225,7 +7299,7 @@ lolz_files_same:
         retq
 
 hw_service:
-        cmp rdi,34
+        cmp rdi,36
         ja hw_nothing
         lea rax,[rel hw_jumps]
         jmp [rax+rdi*8]
@@ -7500,6 +7574,7 @@ hw_jumps:
         dq hw_cpuid, hw_msr, hw_acpi_find                                   ; 30 - 32 (v3.2.47: the GPU path, VT-x)
         dq hw_list_keep                                                     ; 33 (v3.3.11, T145: the folder of a stick, kept)
         dq hw_keeper_says                                                   ; 34 (v3.3.17, T154/T73: the keeper's answer)
+        dq hw_keeper_note, hw_keeper_notes                                  ; 35 - 36 (v3.3.20, T154 5b: what is handed to whom)
 hw_table:
         times 44 dq 0
 hw_tabs:

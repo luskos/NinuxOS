@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.3.19 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.3.20 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1262,6 +1262,20 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.3.20** **The store, step 5b (first half): what the user hands a program (T154, T73).** Explorer has a second row at the top of
+the cabinet, *The store*: everything of the user's, walked by its drawers as deep as they go. Enter on a text hands it to
+Npad: the keeper notes "npad - that path" in the kernel's memory (hw 35 / 36, only while the keeper runs; never in the
+store, so it is gone at the next start and a step back does not touch it), and Npad - rooted in npad/ like every
+program - may reach that one thing and nothing else: sh_handed, sh_hload, sh_hsave (its kind kept), sh_hdone
+(pyton/storehere.py). Npad shows it ("From the store: notes/first"), F2 keeps it back there, closing lets it go. Only the
+programs that see the whole store may hand. **Found and closed on the way**: a program started by `spawn` runs a copy of
+its object at an address the cabinet does not name, so since v3.3.17 the keeper never answered it (only `run` from
+Deskoff reached the store). The kernel now notes in the task's record, when it starts the task, which object of the
+cabinet it copied (kernel/Kernel.kasm, the same 11 bytes -> mux_task_whose, the record's place 0x1F8); the keeper takes it
+only for the copy the running task runs - never the copy's own head, which the program could write. **Tested** in QEMU on
+a disk of 4.7 GB (test/qemu/store_hand.txt): handed, shown, edited, kept back, handed again with the edit, a plain Npad
+afterwards has nothing; store_base.txt as before. docs/STORE.md, section 8. Next (5b, second half): programs added to the
+store started from it with a user's rights, their SHA-256 checked.
 - [ ] **v3.3.19** **The handoff written down: docs/HANDOFF.md.** Where the work stands at v3.3.18, the owner's standing rules, the
 layout of the sources and the PyTon traps, how to build and test in QEMU with a throwaway key, what comes next in
 order (T154 step 5b and 6, T150, T145 writing, Doom, T05 / T106, T135, T140, T142, security T69 - T90), and a first
@@ -4285,7 +4299,10 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.19):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.20):
+      124. *What the user hands a program (v3.3.20)*: on a stick of more than 4 GiB, `run storetry` in Deskoff, then Explorer -
+"The store" - notes - Enter on first: Npad shows "Hello, store."; type, F2: "Kept in the store"; close, Enter on it again: the
+edited text.
       123. *The handoff (v3.3.19)*: read docs/HANDOFF.md; its section 6 is the first message for the next session.
       122. *The relay network (v3.3.18)*: read docs/RELAY_NET.md - a design, nothing to run yet.
       121. *The keeper (v3.3.17)*: on a stick of more than 4 GiB, open Base and make a table, then `run storetry` in

@@ -97,3 +97,39 @@ def sh_list_of(r):
             if len(nm) > 0:
                 out.append(nm)
     return out
+
+
+# v3.3.20 (T154 step 5b): what the user hands a program - one thing at a time, chosen by the user in a program that shows
+# the whole store (Explorer), wherever it lies: the receiver reaches that one thing and nothing else outside its drawer.
+#   sh_hand(path, "npad")   -> True / False   (only the programs that see all)
+#   sh_handed()             -> [path, kind] of what was handed to this program, or None
+#   sh_hload()              -> its text, or None        sh_hsave(text) -> True / False (its kind kept)
+#   sh_hdone()              -> let it go
+
+def sh_hand(path, to):
+    return _sh_ask("hand", path, to, "")[0]
+
+
+def sh_handed():
+    r = _sh_ask("handed", "", "", "")
+    if not r[0]:
+        return None
+    f = r[1].split("\t")
+    if len(f) < 2:
+        return [r[1], ""]
+    return [f[0], f[1]]
+
+
+def sh_hload():
+    r = _sh_ask("hload", "", "", "")
+    if r[0]:
+        return r[1]
+    return None
+
+
+def sh_hsave(text):
+    return _sh_ask("hsave", "", "", text)[0]
+
+
+def sh_hdone():
+    return _sh_ask("hdone", "", "", "")[0]

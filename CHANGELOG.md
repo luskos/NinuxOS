@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.3.20** (4 December 2026)
+  - The store in Explorer: a text of yours opened there is handed to Npad, which may read it and keep it back - and nothing else of yours.
 - **v3.3.19** (4 December 2026)
   - docs/HANDOFF.md: where the work stands and how to go on, for the next session.
 - **v3.3.18** (3 December 2026)
