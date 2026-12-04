@@ -832,6 +832,7 @@ api_guard_says:
 
 guard_say_who:                          ; v3.3.23 (T87): the refusal, and who asked - the object of the cabinet, or @NAME
         lea rdi,[rel api_guard_says]    ; of the store (the kernel's own records, as the keeper takes them)
+guard_say_who_this:                     ; v3.3.60: rdi = another refusal's words
         call api_log
         lea rdi,[rel guard_who]
         mov byte [rdi],'?'
@@ -945,8 +946,43 @@ memory_pages_yes:
         test eax,eax
         retq
 memory_pages_no:
+        cmp qword [rel memory_refused],16       ; v3.3.60 (T87): the first 16 refusals said, with who asked
+        jae short memory_pages_quiet
+        inc qword [rel memory_refused]
+        push rbx
+        push rbp
+        push rsi
+        push rdi
+        push r8
+        push r9
+        push r10
+        push r11
+        push r12
+        push r13
+        push r14
+        push r15
+        lea rdi,[rel memory_refused_says]
+        call guard_say_who_this
+        pop r15
+        pop r14
+        pop r13
+        pop r12
+        pop r11
+        pop r10
+        pop r9
+        pop r8
+        pop rdi
+        pop rsi
+        pop rbp
+        pop rbx
+memory_pages_quiet:
         xor eax,eax
         retq
+        align 8, db 0
+memory_refused:
+        dq 0
+memory_refused_says:
+        db '[shield] a program handed the system memory that is not its own: refused - ', 0
 
 ct_equal32:                             ; v3.3.58 (T90): 32 bytes (a MAC, a hash) compared in even time - rsi, rdi
         mov ecx,0x20

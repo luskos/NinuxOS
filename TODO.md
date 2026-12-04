@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.3.59 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.3.60 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1339,7 +1339,10 @@ other ways round." A task for each fence; each says what it stops. [Claude's lis
 - [ ] **T84. What a program leaves behind is wiped** - memory given back is cleared (Trainman does), so is the picture memory a program drew in, and at switching off the keys in memory. Stops reading what the one before left - in RAM and in the GPU.
 - [ ] **T85. One that takes everything is held** - memory by a share (Trainman), the processor by turns that cannot be kept, the disk by a share, the number of programs by a ceiling (8 today). A program that only burns the processor (a miner) is seen in `tasks` with how much it took. Stops the machine being stopped or used for another's gain.
 - [ ] **T86. What is written over can be had back** - a program that rewrites many objects in a short time (as one that locks them for ransom would) is held and said; the backup pool keeps the old ones and no program can write there (so it is since v3.0.25) - to be made surely unreachable from a program.
-- [ ] **T87. Everything refused is written down** - the log that cannot be rewritten (chainlog) gets every refusal of the guard, of the Sentinel, of the conductor and of the network, with who asked. One place to look when something tried.
+- [ ] **T87. Everything refused is written down** - the log that cannot be rewritten (chainlog) gets every refusal of the guard, of the Sentinel, of the conductor and of the network, with who asked. One place to look when something tried. [v3.3.60: memory_ok's refusals behind the shield said in the
+  log with who asked (guard_say_who_this), the first 16 of a start - a program probing the kernel's memory cannot fill
+  the log. Already said since v3.3.23: the guard's refusals of power, the extension, another program. Left: the
+  Sentinel's, the conductor's and the network's into the same words.]
 - [ ] **T88. The machine under lock** - a login before the desk and after a time away; the cabinet enciphered on the disk by a key from the person's password, so that a disk taken out says nothing.
 - [ ] **T89. What is under us, said plainly** - the firmware (UEFI, SMM, Intel ME, the chips of the devices) runs before and beneath the system and no system can clean it. What can be done: start measured (TPM) so that a change is seen; say at the start what could not be checked.
 - [ ] **T90. Numbers that cannot be guessed, comparisons that tell nothing** - one source of chance for all keys (the processor's, mixed with the times of keys and of the network), and secrets compared in the same time whatever they are. [v3.3.58: the network's MAC (HMAC-SHA256 of
@@ -1608,6 +1611,9 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.3.60** **T87: a program that hands the system memory not its own is written down.** The refusal of memory_ok behind the
+shield is said in the log with who asked - the first 16 of a start, so a program that keeps trying cannot fill the
+log. Built in a copy, not tried in QEMU (docs/QC.md).
 - [ ] **v3.3.59** **T71: the kernel no longer writes into its own tables for a program.** memory_ok, which says whether what a program
 hands the system is its own, asked behind the shield only about the first and the last byte. A block that began and
 ended in the program's pages but ran over the kernel's closed pool between - its tables of pages, its stacks - was
@@ -4914,7 +4920,7 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.59):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.60):
       126. *A program started from the store (v3.3.22)*: Explorer - archive - "storetry" - F4; The store - programs - Enter on
 storetry: it runs, sees an empty store top, "one step back: False"; the cabinet's Storetry then shows "@storetry/".
       125. *A program kept in the store (v3.3.21)*: Explorer - archive - type "storetry" - F4: "kept in the store as

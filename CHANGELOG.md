@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.3.60** (4 December 2026)
+  - memory_ok's refusals are said in the log with who asked, the first 16 a start (T87).
 - **v3.3.59** (4 December 2026)
   - memory_ok asks about every page of a block, not only its first and last byte - a block over the kernel's pool is refused (T71).
 - **v3.3.58** (4 December 2026)

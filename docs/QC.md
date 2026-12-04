@@ -233,3 +233,6 @@ In a window of up to 300 000 dots (e.g. 760 x 390 for the view; bigger: as v3.3.
 - [ ] **programs as before**: Npad (open, save a long text), Engine (Save), Doom, Langley - nothing refused that was
   not before (a big picture, a long text handed to the system pass).
   **Result:**
+- [ ] **(v3.3.60) a refusal is said**: `log` after the session - no "[shield] a program handed the system memory
+  that is not its own" line when all ran well; if there is one, its name says which program to look at.
+  **Result:**
