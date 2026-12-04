@@ -1366,6 +1366,7 @@ def run(a, b):
     if _login_wanted() == 1:                    # v3.3.06 (T18): the login screen first
         log("[desk2] the login screen")
         ob_call("login", "show", sw, sh)        # (apps/Login.asmo: it returns when the desk may open)
+    ob_call("switches", "start", 0, 0)          # v3.3.45 (T169): the `sys` lines of autorun, once a start (apps/Switches.asmo)
     _places_load()
     _collect()
     _all()

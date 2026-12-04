@@ -150,3 +150,26 @@ each line, and the lines that pass are moved to test/qemu/RESULTS.md.
   Storetry (the store, through the keeper), Langs, Explorer ran and closed, the floors' beat with them (99 looks),
   nothing stopped. Seen in passing: Langs left its soft shadow on the desk after it closed (T163). Not tried:
   `cores all` (the other cores' turns), the GPU core, a guest.
+
+## Switches (T169, built on the branch t169-switches - not tried)
+
+- [ ] **Switches opens on the desk** (its icon, two ticks drawn): the rows are drawn in the look of Settings; the window
+  pulled bigger and smaller follows (rows scroll with the arrows when it is small); ESC and the cross close it.
+  **Result:**
+- [ ] **greyed with the reason**: in QEMU (no NVIDIA card) the GPU row is grey, "no NVIDIA card on the PCI bus here";
+  the backup row is grey, "always on ..."; on the Y520 the GPU row is NOT grey (`pci` shows 10de:).
+  **Result:**
+- [ ] **now**: tick "now" on the network row - `net on` is carried out, its first line shown green at the bottom; the
+  floors row on and off (`floors on` / `floors off`); a word that fails is shown red and the tick stays as it was.
+  Keys: arrows, left / right between the columns, space and Enter turn the tick.
+  **Result:**
+- [ ] **at every start = autorun**: tick "at every start" on the network and the cores rows; Npad shows the text
+  `autorun` with `sys net on` and `sys cores all` after its first line; lines written there by hand (run NAME ...)
+  are kept; unticking takes only its own line away. `deskoff show` says the same lines.
+  **Result:**
+- [ ] **the start carries them out**: with Desk2 as the desktop (first line off), restart - the log
+  "[switches] at the start: net on", the network is up; leave the desk for the shell and come back - NOT run again
+  (the relay box desk2.autorun). With the Deskoff row ticked (first line on) the start goes to Deskoff, which runs them.
+  **Result:**
+- [ ] **the GPU at every start on the Y520**: the GPU row ticked - after a restart the guest runs (`guest status`).
+  **Result:**

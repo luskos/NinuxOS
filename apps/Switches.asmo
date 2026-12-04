@@ -1,0 +1,434 @@
+# Switches.asmo - Switches: what starts with the system, on and off by ticks, on one page (T169, v3.3.45).
+#
+# The owner (4 December 2026): "a list of settings turned on and off with ticks, one page made well - and the new
+# function may be the autorun". A row for every thing that can start with the system or be switched; each has two ticks:
+#   now            the shell's own word carried out at once (shell_ask - the road Deskoff's `sys` takes), its answer shown
+#   at every start the same word as a line `sys WORD` of the text `autorun` - the text the start already reads
+# Nothing hidden: the page writes only lines a person could type into the shell or into autorun in Npad, and it reads
+# back whatever is there. The first line of autorun (on / off) is Deskoff as the desktop - the row of its own; when it
+# is on, Deskoff carries the lines out at its start; when it is off, Desk2 asks this object (its socket `start`) to
+# carry out the `sys` lines once after each start of the machine.
+# A row whose device is not on the PCI bus here (the answer of `pci`) is greyed, with the reason.
+#   click a tick; arrows choose (left / right: now or at every start), space or Enter turns it; ESC closes.
+
+from look import look_load, look_changed, look_element, look_frame, look_fit, look_c
+
+META = {"type": "icon", "label": "Switches", "kind": "app", "task": "T169",
+        "about": "Switches: what starts with the system, and what runs now - two ticks a row, written into autorun."}
+
+wx = 0
+wy = 0
+X0 = 0
+Y0 = 0
+WW = 760
+WH = 560
+LK = []
+sel = 0         # the row chosen by the keys
+col = 1         # 0: now, 1: at every start
+top = 0         # the first row shown (a small window scrolls)
+said = "the ticks of \"at every start\" are lines of the text autorun - Npad shows the same"
+said_c = 0
+RH = 40         # the height of a row
+
+LBL = ["The GPU through the guest (the GTX 1050)", "The network (e1000, DHCP)", "The floors of protection",
+       "The processor's own guards", "Programs on every core", "Sound", "USB keyboard and mouse",
+       "Deskoff as the desktop", "The silent backup"]
+ON = ["guest start", "net on", "floors on", "switches", "cores all", "sound", "usb on", "", ""]
+OFF = ["guest stop", "", "floors off", "", "cores one", "", "", "", ""]
+NEED = ["gpu", "net", "", "", "", "sound", "usb", "", ""]
+NOW = [0, 0, 0, 0, 0, 0, 0, 0, 0]
+BOOT = [0, 0, 0, 0, 0, 0, 0, 0, 0]
+WHY = ["", "", "", "", "", "", "", "", "always on: every save is written twice (backup get N brings one back)"]
+NOWHY = ["", "", "", "", "", "", "", "takes its place at the next start", ""]
+FIRST = ["off"]     # the first line of autorun
+OTHER = []          # its other lines that are not this page's (run NAME, start NAME ...) - kept as they are
+
+
+def draw(x, y):
+    fill_round(x + 24, y + 8, 48, 48, 0x1A1F33, 12)
+    fill_round(x + 30, y + 16, 36, 14, 0x2F7BFF, 7)
+    fill_round(x + 50, y + 18, 14, 10, 0xE8ECF8, 5)
+    fill_round(x + 30, y + 34, 36, 14, 0x3A4060, 7)
+    fill_round(x + 32, y + 36, 14, 10, 0xE8ECF8, 5)
+    icon_name(x, y, "Switches")
+
+
+def _c(role):
+    return look_c(LK, role)
+
+
+# ---- the shell, asked as a program of the system asks it -------------------------------------------------------------
+
+def _ask(line):
+    # -> what the shell said; "" and said set in red when it could not be asked
+    global said, said_c
+    if shell_ask(line) < 0:
+        said = "the system refused the line (only a program of the system may ask it)"
+        said_c = 1
+        return ""
+    t = ticks()
+    while shell_state() != 2:
+        if ticks() - t > 3000:
+            said = line + ": no answer in 30 seconds"
+            said_c = 1
+            return ""
+        poll()
+    return shell_answer()
+
+
+def _first_line(a):
+    a = a.strip()
+    n = a.find("\n")
+    if n >= 0:
+        a = a[:n]
+    if len(a) > 80:
+        a = a[:80] + " ..."
+    return a
+
+
+def _bad(a):
+    # does the answer say it could not be done
+    low = a.lower()
+    if low.startswith("no ") or low.find("not found") >= 0 or low.find("refused") >= 0 or low.find("unknown") >= 0:
+        return 1
+    return 0
+
+
+def _devices():
+    # the rows whose device is not on the bus here are greyed, with the reason (`pci` only looks)
+    a = _ask("pci")
+    if len(a) == 0:
+        return 0
+    low = a.lower()
+    i = 0
+    while i < len(NEED):
+        n = NEED[i]
+        if n == "gpu" and low.find("10de:") < 0:
+            WHY[i] = "no NVIDIA card on the PCI bus here"
+        elif n == "net" and low.find("network controller") < 0:
+            WHY[i] = "no network card on the PCI bus here"
+        elif n == "sound" and low.find("sound") < 0:
+            WHY[i] = "no sound device on the PCI bus here (HD Audio or AC97)"
+        elif n == "usb" and low.find("usb controller") < 0:
+            WHY[i] = "no USB controller on the PCI bus here"
+        i = i + 1
+    return 1
+
+
+# ---- autorun: the text the start already reads ---------------------------------------------------------------------
+
+def _mine(l):
+    # -> the row a line of autorun is, or -1
+    l = l.strip()
+    if not l.startswith("sys "):
+        return -1
+    w = l[4:].strip()
+    i = 0
+    while i < len(ON):
+        if len(ON[i]) > 0 and w == ON[i]:
+            return i
+        i = i + 1
+    return -1
+
+
+def _read():
+    while len(OTHER) > 0:
+        OTHER.pop()
+    i = 0
+    while i < len(BOOT):
+        BOOT[i] = 0
+        i = i + 1
+    a = load_text("autorun")
+    FIRST[0] = "off"
+    if len(a) == 0:
+        return 0
+    ls = a.split("\n")
+    if len(ls) > 0 and ls[0].strip() == "on":
+        FIRST[0] = "on"
+    BOOT[7] = 0
+    if FIRST[0] == "on":
+        BOOT[7] = 1
+    j = 1
+    while j < len(ls):
+        l = ls[j].strip()
+        r = _mine(l)
+        if r >= 0:
+            BOOT[r] = 1
+        elif len(l) > 0:
+            OTHER.append(l)
+        j = j + 1
+    return 1
+
+
+def _write():
+    global said, said_c
+    a = FIRST[0]
+    i = 0
+    while i < len(ON):
+        if BOOT[i] == 1 and len(ON[i]) > 0:
+            a = a + "\nsys " + ON[i]
+        i = i + 1
+    for l in OTHER:
+        a = a + "\n" + l
+    if save_text("autorun", a + "\n") < 0:
+        said = "autorun could not be written"
+        said_c = 1
+        return 0
+    return 1
+
+
+# ---- the page ------------------------------------------------------------------------------------------------------
+
+def _rows():
+    n = (WH - 196) // RH
+    if n < 1:
+        n = 1
+    return n
+
+
+def _grey(i, c):
+    # is this tick greyed (c: 0 now, 1 at every start) -> the reason, or ""
+    if len(WHY[i]) > 0:
+        return WHY[i]
+    if c == 0:
+        return NOWHY[i]
+    return ""
+
+
+def _all():
+    L = LK[0]
+    fill(wx + 2, wy + 34, WW - 4, WH - 36, _c("ground"))
+    text_big(wx + 24, wy + 46, "Switches", _c("text"), 2)
+    text(wx + 24, wy + 84, "what starts with the system, and what runs now - the same words as the shell", _c("text_dim"))
+    fw = look_fit(WW - 48)
+    fh = look_fit(WH - 160)
+    look_frame(L, wx + 24, wy + 108, fw, fh)
+    cn = wx + WW - 200          # the column "now"
+    cs = wx + WW - 110          # the column "at every start"
+    text(cn - 4, wy + 120, "now", _c("text_dim"))
+    text(cs - 22, wy + 120, "every start", _c("text_dim"))
+    n = _rows()
+    r = 0
+    while r < n and top + r < len(LBL):
+        i = top + r
+        y = wy + 142 + r * RH
+        if i == sel:
+            fill_round(wx + 36, y - 4, WW - 72, RH - 4, _c("panel_hi"), 8)
+        ink = _c("text")
+        if len(WHY[i]) > 0:
+            ink = _c("text_dim")
+        text(wx + 48, y + 2, LBL[i], ink)
+        sub = ""
+        if len(WHY[i]) > 0:
+            sub = WHY[i]
+        elif len(ON[i]) > 0:
+            sub = ON[i]
+            if len(OFF[i]) > 0:
+                sub = sub + "  /  " + OFF[i]
+        else:
+            sub = "deskoff on / off - the first line of autorun"
+        text(wx + 48, y + 18, sub, _c("text_dim"))
+        c = 0
+        while c < 2:
+            x = cn
+            v = NOW[i]
+            if c == 1:
+                x = cs
+                v = BOOT[i]
+            if len(_grey(i, c)) > 0:
+                fill_round(x, y, 28, 28, _c("panel"), 6)
+                text(x + 10, y + 6, "-", _c("text_dim"))
+            else:
+                look_element(L, x, y, "tick", v)
+            if i == sel and c == col:
+                fill(x - 4, y + 32, 36, 2, _c("accent"))
+            c = c + 1
+        r = r + 1
+    ink = _c("text_dim")
+    if said_c == 1:
+        ink = _c("bad")
+    elif said_c == 2:
+        ink = _c("on")
+    text(wx + 24, wy + WH - 46, said, ink)
+    text(wx + 24, wy + WH - 26, "arrows choose   space / Enter turns   click a tick   ESC closes", _c("text_dim"))
+
+
+def _see():
+    global top
+    n = _rows()
+    if sel < top:
+        top = sel
+    if sel >= top + n:
+        top = sel - n + 1
+
+
+def _turn(i, c):
+    global said, said_c
+    g = _grey(i, c)
+    if len(g) > 0:
+        said = LBL[i] + ": " + g
+        said_c = 0
+        return 0
+    if c == 1:
+        BOOT[i] = 1 - BOOT[i]
+        if i == 7:
+            FIRST[0] = "off"
+            if BOOT[i] == 1:
+                FIRST[0] = "on"
+        if _write() == 1:
+            said_c = 2
+            if i == 7:
+                d = "Desk2"
+                if BOOT[i] == 1:
+                    d = "Deskoff"
+                said = "autorun: first line " + FIRST[0] + " - at the next start the desktop is " + d
+            elif BOOT[i] == 1:
+                said = "autorun: + sys " + ON[i] + "  (at every start)"
+            else:
+                said = "autorun: - sys " + ON[i]
+        return 1
+    w = ON[i]
+    if NOW[i] == 1:
+        w = OFF[i]
+        if len(w) == 0:
+            said = LBL[i] + ": the system has no word to turn it off now - it is off at the next start"
+            said_c = 0
+            return 0
+    said = w + " ..."
+    said_c = 0
+    _all()
+    a = _ask(w)
+    if len(a) == 0 and said_c == 1:
+        return 0
+    if _bad(a) == 1:
+        said = w + ": " + _first_line(a)
+        said_c = 1
+        return 0
+    NOW[i] = 1 - NOW[i]
+    said = w + ": " + _first_line(a)
+    said_c = 2
+    return 1
+
+
+def _resized():
+    global wx, wy, WW, WH
+    WW = window_w()
+    WH = window_h()
+    if WW < 560:
+        WW = 560
+    if WH < 320:
+        WH = 320
+    window(X0, Y0, WW, WH, "Switches")
+    wx = X0
+    wy = Y0
+    _see()
+    _all()
+
+
+def _inside(mx, my, x, y, w, h):
+    return mx >= x and mx < x + w and my >= y and my < y + h
+
+
+def _click(mx, my):
+    global sel, col
+    cn = wx + WW - 200
+    cs = wx + WW - 110
+    n = _rows()
+    r = 0
+    while r < n and top + r < len(LBL):
+        i = top + r
+        y = wy + 142 + r * RH
+        if _inside(mx, my, wx + 36, y - 4, WW - 72, RH - 4):
+            sel = i
+            if _inside(mx, my, cn - 6, y - 4, 40, 36):
+                col = 0
+                _turn(i, 0)
+            elif _inside(mx, my, cs - 6, y - 4, 40, 36):
+                col = 1
+                _turn(i, 1)
+            return 1
+        r = r + 1
+    return 0
+
+
+def open(sw, sh):
+    global wx, wy, X0, Y0, sel, col, said, said_c
+    wx = (sw - WW) // 2
+    wy = (sh - 34 - WH) // 2
+    X0 = wx
+    Y0 = wy
+    window(X0, Y0, WW, WH, "Switches")
+    LK.append(look_load())
+    _read()
+    said = "looking at the devices (pci) ..."
+    _all()
+    _devices()
+    if said_c == 0:
+        said = "the ticks of \"at every start\" are lines of the text autorun - Npad shows the same"
+    _all()
+    prev = 0
+    while True:
+        e = poll()
+        if e == 3:
+            _resized()
+        if look_changed(LK[0]):
+            LK.pop()
+            LK.append(look_load())
+            _all()
+        if e == 1:
+            k = key()
+            if k == 27:
+                break
+            if k == 0x80 and sel > 0:
+                sel = sel - 1
+            elif k == 0x81 and sel < len(LBL) - 1:
+                sel = sel + 1
+            elif k == 0x82:
+                col = 0
+            elif k == 0x83:
+                col = 1
+            elif k == 32 or k == 13 or k == 10:
+                _turn(sel, col)
+            _see()
+            _all()
+        elif e == 2:
+            mx = mouse_x()
+            my = mouse_y()
+            cursor_show(mx, my)
+            b = mouse_buttons()
+            if b == 1 and prev == 0:
+                if _inside(mx, my, X0 + WW - 26, Y0 + 6, 18, 18):
+                    break
+                cursor_hide()
+                _click(mx, my)
+                _all()
+                cursor_show(mx, my)
+            prev = b
+    cursor_hide()
+    return 0
+
+
+# ---- at the start: Desk2 asks for the `sys` lines when Deskoff is not the desktop ------------------------------------
+
+def start(a, b):
+    # once after each start of the machine: the relay box desk2.autorun (memory of the system, empty after a start)
+    # says it was done already - Desk2 coming back from the shell does not run the lines again
+    t = load_text("autorun")
+    if len(t) == 0:
+        return 0
+    ls = t.split("\n")
+    if len(ls) == 0 or ls[0].strip() == "on":
+        return 0                                # Deskoff is the desktop: it carries the lines out itself
+    if relay_has("desk2.autorun") > 0:
+        return 0
+    relay_put("desk2.autorun", "done")
+    n = 0
+    j = 1
+    while j < len(ls):
+        l = ls[j].strip()
+        if l.startswith("sys ") and len(l) > 4:
+            log("[switches] at the start: " + l[4:])
+            _ask(l[4:])
+            n = n + 1
+        j = j + 1
+    return n

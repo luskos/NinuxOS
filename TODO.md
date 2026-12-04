@@ -1168,6 +1168,11 @@ the formats and the rest we shall think of later." So these three stand before t
   `autorun`, the kernel's own start list), so the page and the shell's words stay one and the same thing, nothing
   hidden. A switch that cannot be turned (no such device here) shows why, greyed. Joins T144 (the Y520), T142 (the
   GPU path), T95 (the floors on from the start - this page is where the owner turns them on), T168.]
+  **Status (branch t169-switches, not tried in QEMU):** apps/Switches.asmo made - a row each for the guest's GPU,
+  the network, the floors, the guards (`switches`), the cores, sound, USB, Deskoff as the desktop, the backup (greyed:
+  always on); "now" asks the shell (shell_ask, as Deskoff's `sys`), "at every start" writes `sys WORD` lines into the
+  text autorun (its first line stays Deskoff on / off). With Desk2 as the desktop, Desk2 calls the socket `start` of
+  switches once a start (one line in Desk2). No kernel change. docs/QC.md: Switches.
 - [ ] **T166. RelayPlay: a game run on the strong machine, played on the weak one over Wi-Fi (the owner, 4 December
   2026)** - *his words*: "the capable A35 will run the GPU stuff and present the framebuffer over wifi with a
   considered protocol for the mobile ninux and ping-pong controls, ninux will play the game, A35 will do hard stuff
