@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.3.47 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.3.48 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1204,7 +1204,9 @@ the formats and the rest we shall think of later." So these three stand before t
   0-is-success read the wrong way round, (f) short jumps that stop reaching as code grows - each a search, then a
   line here. v3.3.47: (e) swept - Engine, Notepad, Npad and Projector read 0 as kept; Langs and Switches took only a
   number below 0 as a failure - now any number but 0 is. (f) needs no sweep: nasm stops the build on a short jump
-  that no longer reaches, it cannot hide. (c) is held by the build. Left: (a), (b) = T106, (d) = T70.]
+  that no longer reaches, it cannot hide. (c) is held by the build. v3.3.48: (a) swept - the whole build compiles every program, so no text that cp1251 cannot
+  hold is left; no program reads bytes as UTF-8 (no 0xD0 / 0xD1 / 0xC3 tests) - Npad's was the only one. Left: (b) = T106,
+  (d) = T70. The sweep goes on with every bug fixed from now on.]
 - [ ] **T166. RelayPlay: a game run on the strong machine, played on the weak one over Wi-Fi (the owner, 4 December
   2026)** - *his words*: "the capable A35 will run the GPU stuff and present the framebuffer over wifi with a
   considered protocol for the mobile ninux and ping-pong controls, ninux will play the game, A35 will do hard stuff
@@ -1521,6 +1523,11 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.3.48** **Langs is Langley now (the owner's wish), the texts list gathered anew, T170's text sweep done.** The languages
+program is called Langley (`start langley`; the drawer system). lang/texts.tsv and the four language files took in
+the texts of the programs made since (Engine, Printer, Switches ...) - 4123 texts, what was written in Russian kept
+(235). T170 (a): no text left that cp1251 cannot hold, and no program reads text as UTF-8 bytes. Built in a copy,
+not tried in QEMU.
 - [ ] **v3.3.47** **T170 goes on: how programs read "was it kept".** save_text answers 0 when the object is kept. Engine, Notepad, Npad
 and Projector read it so; Langs and Switches took only a number below 0 as a failure, so another failure would have
 been shown as kept - now any answer but 0 is a failure. Short jumps cannot hide a bug (the build stops on them), and
@@ -4771,7 +4778,7 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.47):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.48):
       126. *A program started from the store (v3.3.22)*: Explorer - archive - "storetry" - F4; The store - programs - Enter on
 storetry: it runs, sees an empty store top, "one step back: False"; the cabinet's Storetry then shows "@storetry/".
       125. *A program kept in the store (v3.3.21)*: Explorer - archive - type "storetry" - F4: "kept in the store as

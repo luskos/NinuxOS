@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.3.48** (4 December 2026)
+  - Langs renamed Langley; the texts list gathered anew (4123 texts); T170's text sweep done.
 - **v3.3.47** (4 December 2026)
   - Langs and Switches now take any non-zero answer of save_text as a failure (T170).
 - **v3.3.46** (4 December 2026)

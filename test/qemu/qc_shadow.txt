@@ -8,7 +8,7 @@ moveto 447 323
 click
 click
 wait 8
-type start langs
+type start langley
 wait 40
 moveto 600 400
 click

@@ -22,7 +22,7 @@ snap s_01_after_esc
 moveto 447 323
 click
 wait 3
-type start langs
+type start langley
 wait 40
 snap s_02_langs
 moveto 600 400

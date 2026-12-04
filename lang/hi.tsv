@@ -608,6 +608,176 @@ bd6d3e1f	NXFLAT
 a0395743	THINGS	
 9b1b6cc7	The object doom_e1m1 is not in the cabinet.	
 0aa2ac5a	VERTEXES	
+11cdba9f	 FPS   /	
+ba129707	 FPS   Perspective   	
+481c0909	 dots, shown 	
+931fbe32	1. draw fewer dots, show them bigger        - here: Settings, Upscale	
+0d742430	2. colour kept on photons, shaded in turns - 52.6 dB at 30% of the work	
+f972f7c7	3. a frame between two, made backward      - 32.8 dB, no shading	
+af07200b	4. a True Frame when the meter says < 40 dB	
+4e48a1b1	5. the Intel chip mixes, the CPU only plans	
+3db89233	: folders open next (T126)	
+84433285	: read only. Next (T126): nodes edited, run as PyTon.	
+6b21fb79	About	
+e525fa72	Add Tag	
+ec4bdde0	Add audio source*	
+f6ed42ce	Add collider*	
+b6d071b0	Add particle system*	
+bafb5e19	Add rigid body*	
+28cf6546	Add script*	
+a5427f8e	Barrel	
+06992d2c	Blueprint	
+9e4544f1	Blueprint of 	
+239ca576	Box	
+358553fc	BoxCollision	
+bbd80cf7	Build	
+9c83312d	COMPONENTS	
+48c69633	CONSOLE	
+4da9c9af	Camera	
+c7625c27	Camera view	
+f6199185	CameraComponent	
+bf8def11	CameraManager	
+b6f59f08	Characters	
+c92c529e	Component	
+de24a2eb	Cook	
+af74f7c5	Copy	
+2180b3e7	Crate	
+717e1e93	Del	
+8f0556ef	Directional	
+c97e2ede	DirectionalLight	
+bfa50c7a	Draw	
+972d5737	Duplicate	
+ceb739df	Dynamic	
+5301648d	Edit	
+c1f65ddb	Engine	
+912ee7fa	Engine Studio - 	
+a65f6dee	Engine Studio - NinuxOS, T126: the 3D engine's studio, drawn by the CPU	
+fe5795c1	Engine Studio: the scene, its view, its objects - the 3D engine's studio.	
+d443a118	Environment	
+a95e7af3	Event Begin	
+83db0400	Event Tick	
+1399fe5a	Export FBX*	
+2c3cafa4	File	
+049e623d	Float: sin	
+7db82f74	Floor	
+9d4f41c9	Floor tiles 100	
+fd5e239a	Floor tiles 200	
+72ec338f	GAME - through Camera	
+e3e82846	Game	
+5d20193d	GameObject	
+701c483f	Grid	
+143e94af	Ground	
+c3c7d250	Group into folder*	
+78595439	HIERARCHY	
+3703cd21	Health	
+6efefa7e	HealthPickup	
+c47ae153	Help	
+fddc50c7	INSPECTOR	
+1a9d4704	Import FBX*	
+c131a462	Intel chip (eu)*	
+e6c11c12	Is playing	
+f055f18a	Layers	
+a36ef8ab	Light	
+6153deda	Lighting	
+7c730a29	Lit	
+3d52a6d8	Logic	
+d7f68286	Logic (Blueprint)	
+e8fef4b9	Loot	
+107a3f70	MESH & MATERIALS	
+babe3050	Manager	
+d8169782	Material	
+873132a7	Mesh	
+1aa7e97e	MeshComponent	
+26d54591	Metallic	
+76cdb950	Move	
+2d79abc4	MyScene	
+4fc6e7f7	Native	
+2e2d9b12	New scene	
+7ca72b5d	No scene kept yet: File, Save	
+93509bf6	Nothing to undo	
+549a0132	PROFILER	
+44764e9a	Perspective 53	
+146431db	Photon light*	
+a51122c1	Pickup	
+f138ad2a	PlaneCollision	
+62f8b6db	PlayerCharacter	
+298c3905	Playing	
+f8010478	Position X	
+0d24b892	Position Y	
+fd6369e8	Position Z	
+45ec1894	PostProcessVolume	
+31da1961	Profiler	
+fe1c23fc	Ray traced shadows*	
+20c7c552	Ready	
+3ddf13c6	Reset camera	
+272607a7	Revert	
+87b85dca	Rotate	
+906fe506	Rotation	
+739872ac	Roughness	
+bba1c5be	SM_Plane tiles	
+a29f0256	Scale	
+6f4142fb	Scale X	
+d9f420db	Scale Y	
+9382707f	Scale Z	
+33446003	Scene	
+ee6d6afa	Script	
+85982229	Select	
+0d344638	Show console	
+8d0ce5b1	Show hierarchy	
+b79225d9	Show inspector	
+b3d97fd6	Sky	
+c646016a	SkyComponent	
+b8ec3f90	SkySphere	
+455673bb	Snap	
+5f71eb64	Stand still	
+af92969a	Static	
+48c98cab	Sun	
+73bade75	TAGS & LAYERS	
+fee9b509	TRANSFORM	
+930746da	Temporal frames*	
+61c9d2a7	The cabinet did not keep it	
+e41af249	The road to our own DLSS (T126, docs/ENGINE_LAB.md):	
+d3f06a58	Trigger	
+4e5bef6e	Trigger box	
+cc361feb	Trigger volume	
+b122ff1c	TriggerBox	
+8e29026f	TriggerZone	
+b668603b	Turn by 3	
+11bda724	Unlit	
+03f16fa9	Upscale 2x	
+ffca6e30	Upscale 3x	
+820cc385	Upscale: 2x	
+005c85a7	Upscale: 3x	
+5e9a7421	Upscale: native	
+3b18e8e3	Volume	
+c4633c09	Wall	
+41dfc0a6	Window	
+e121daf5	[build] the scene kept; built into an ASMO object: not yet (T126)	
+034e96fb	[cook] photon maps baked per phase: not yet (T126 idea 1, ENGINE_LAB)	
+d01ef7ca	[edit] copied: 	
+f7f081c0	[edit] taken out: 	
+c4fdd0d9	[edit] undone	
+24b32761	[object] added: 	
+1bf45a06	[play] started	
+96b92421	[play] stopped: everything back where it was	
+7134c2d3	[render] a ninth of the dots drawn, shown three times as big	
+7ef35cfc	[render] a quarter of the dots drawn, shown twice as big	
+ee363e02	[render] native: every dot drawn	
+9a1b4e37	[render] the CPU draws the view; Settings: Upscale (the first step to our DLSS)	
+55d089d5	[scene] a new scene: the floor, the sun, the camera	
+b9f10947	[scene] kept as the object engine_scene	
+0ad2b369	[scene] read: engine_scene	
+455b009b	[scene] read: engine_scene, 	
+68e66728	[scene] the sample scene: 15 objects, 3 folders	
+eb9d9782	] not yet (T126)	
+4e4a1170	] not yet - the place is here (T126)	
+276f9caf	arrows: camera  + -: zoom  Tab: next  1-4: modes  WASD RF QE: the object  Space: play	
+e58b71d0	click: next	
+a9d7bc93	drawn at       	
+23574dce	faces drawn    	
+28f3bc79	not saved	
+ab7b6459	turned away    	
+25a4bc78	zoom  full  	
 8eec276e	 - Enter opens it in Npad (handed to it: Npad may read it and keep it back)	
 9b0b74b5	 - a drawer: Enter goes in	
 e7d9bb79	 - a folder: Enter goes in	
@@ -846,7 +1016,6 @@ c82176e9	' (its design is inside it). Show tries it, Code opens it in Studio.
 3ff5b6d3	<link rel="stylesheet" href="theme">	
 519107a0	<script type="pyton">	
 e0cbb877	><button onclick="	
-239ca576	Box	
 adac6937	Code	
 12be89e1	Delete = take the part away	
 c326a466	Field	
@@ -900,19 +1069,18 @@ f5846aef	no\nnot made
 e9f669dc	no\nonly the programs that show the whole store may take it a step back	
 07081b7b	no\nwhich object?	
 e30eff92	Alt	
-717e1e93	Del	
 1f7a4f9e	Esc	
 fe06eb64	Tab	
 afbe779c	  (L: the next of 	
-39cc67e4	 of them (made by Langs from 	
+16b1178e	 of them (made by Langley from 	
 fee939a8	 texts in 	
 aa122fa2	 texts written	
 089ed409	 texts. `language 	
 bd6b002c	Changed - F2 keeps the tree and speaks it.	
 89db04cf	Kept, and spoken now: 	
 14b3ff9a	L: language   Tab: programs / texts   Enter: change   F2: keep and speak it   ESC: close	
-1f4c4bdd	Langs	
-3a1cd06d	Langs: the languages of the system - a program's texts changed by the one who speaks them.	
+90b91485	Langley	
+a713a22d	Langley: the languages of the system - a program's texts changed by the one who speaks them.	
 db58c01d	NXLG	
 6e290d85	No language tree in the cabinet (the build makes one for each language: tree_XX).	
 fe666d1b	The tree could not be kept (no room in the cabinet?).	
@@ -920,7 +1088,6 @@ dc083cfb	The tree is kept; its table could not be (no room in the cabinet?).
 25e31bb6	Type the text in this language   Enter: keep it   ESC: not   Backspace: a letter back	
 c97f37fa	` in the shell speaks it.	
 80a775f1	data:the texts of the system: 	
-f055f18a	Layers	
 55f2ccd4	What is under shows through.	
 18c4c092	Libtry	
 9c093312	adder(5)(10) = 	
@@ -1104,6 +1271,7 @@ dc4d72f6	 - Space stops, arrows: speed and back, ESC: the text
 adb454dd	 - a letter stays 	
 f11585f2	 a minute	
 5c5a9d09	 characters). F2 keeps it there.	
+1551e7aa	 de la que el en y los del las un por con una su para es al lo o pero sus le ha me sin sobre este ya entre todo esta ser son fue era muy hasta desde mi porque han yo hay vez puede todos nos ni tiene uno donde bien tiempo mismo ese ahora cada vida otro te otros aunque esa eso hace otra tan durante siempre tanto ella tres dijo sido gran menos 	
 46090718	 more steps back).	
 e3dd165a	 replaced (Ctrl+Z takes it back).	
 2826c65e	 the of and a to in is you that it he was for on are as with his they i at be this have from or one had by word but not what all were we when your can said there use an each which she do how their if will up other about out many then them these so some her would make like him into time has look two more write go see number no way could people my than first water been call who oil its now find long down day did get come made may part 	
@@ -1111,7 +1279,10 @@ e3dd165a	 replaced (Ctrl+Z takes it back).
 011522e8	. The cursor stands there.	
 2edf1aac	From the store: 	
 35c44f55	Go to the line: 	
+223ccf84	Handed to 	
 d01b7a93	Kept in the store: 	
+e649af66	Not joined: Alt + J joins this window with the one beside it, then F6 hands it the text.	
+f1203e9f	Not taken by 	
 a3a6046f	Nothing to read: mark a text, or put the cursor before it.	
 e7735f1b	Nothing to undo.	
 1c0283fa	Npad	
@@ -1151,6 +1322,46 @@ c4d3f22b	no object called
 036034ec	padding:5px 14px 5px 14px;border:1px solid #7B9CC0;background:#E6EEF8;color:#10202E;border-radius:6px	
 ce776e54	white-space:pre;margin:6px 0 6px 0	
 cf6c07e7	Pen	
+7f06af16	 (port 9100 gives no answer back).	
+1bf93b29	 letters to 	
+ae7155a8	 printers kept.	
+8b877f60	. The sheet should be coming out.	
+5a846735	A port is 1 - 65535 (most printers: 9100).	
+151aca50	ADD A PRINTER	
+61cc55aa	Add	
+9ca48803	Add a printer first.	
+a41c03c9	Added and kept: 	
+9739d751	Added, but the cabinet did not keep it.	
+d70f93df	Address	
+406e72a2	An object	
+a45a5e82	Eight printers are kept for now.	
+c3f19630	Give the printer a name.	
+79c99062	If this sheet came out, the printer is joined:	
+4f28490a	Its address:  	
+b803264e	NinuxOS - the test page of Printer	
+06352f6a	No object named 	
+59e25589	None yet: add one on the right.	
+9e4d7e62	Not sent: is the network on? (the shell: net on)	
+2846507a	Nothing to print.	
+5747acfd	On the network, port 9100. A printer on USB: not yet.	
+0c1d35e1	PCL	
+7081e9a1	PRINT	
+bdb28422	PRINTERS	
+fe035157	Port	
+5b221e9c	Print	
+d9ae2721	Print it	
+058303c8	Printer	
+432733da	Printers on the network: kept, chosen, a text sent to one.	
+e963907d	Remove	
+89652958	Sent as:      	
+c165de17	Sent to 	
+c39afb27	Speaks	
+9dd22c5b	Test page	
+0e0dfb93	The address is four numbers with dots: 192.168.1.50	
+8ac51978	The clipboard	
+a8ec06aa	The printer:  	
+aff979b7	Type a printer's name and address, then Add.	
+024ef32d	the network, its port, and the language it was sent in.	
 da34f362	Type a text and press Enter.	
 62c79d8e	too long: 84 letters at most	
 74d2479e	type, Enter: the square   ESC closes	
@@ -1256,6 +1467,47 @@ ef983452	Solved. N: a new puzzle.
 bc3caaac	Sudoku	
 47f2d791	arrows, 1-9, 0 empties, N new, ESC closes	
 31d9f6eb	the puzzle is solved	
+b16c04ba	  (at every start)	
+75db4fd8	 - at the next start the desktop is 	
+3bc5b386	: no answer in 30 seconds	
+0c109be1	: the system has no word to turn it off now - it is off at the next start	
+4cf7d27c	Deskoff as the desktop	
+ce152c21	Programs on every core	
+b4e3efeb	Sound	
+521fb709	Switches	
+b1cda621	Switches: what starts with the system, and what runs now - two ticks a row, written into autorun.	
+84e76128	The GPU through the guest (the GTX 1050)	
+1782a6dc	The floors of protection	
+953c221d	The network (e1000, DHCP)	
+061e244a	The processor's own guards	
+6655e72e	The silent backup	
+601198eb	USB keyboard and mouse	
+cc0a19fd	[switches] at the start: 	
+f9731328	always on: every save is written twice (backup get N brings one back)	
+8e1aea9d	arrows choose   space / Enter turns   click a tick   ESC closes	
+f9557167	autorun could not be written	
+c4271ac0	autorun: + sys 	
+fad6c4e9	autorun: - sys 	
+a2ee5b71	autorun: first line 	
+dee747e0	cores all	
+07bf986d	cores one	
+78791d68	deskoff on / off - the first line of autorun	
+ceb60821	every start	
+7776febb	floors off	
+d4e40911	floors on	
+0078af1d	guest start	
+070b7eea	guest stop	
+13b78875	looking at the devices (pci) ...	
+dfb09b29	network controller	
+9789d77d	no NVIDIA card on the PCI bus here	
+24573642	no USB controller on the PCI bus here	
+582e5c7d	no network card on the PCI bus here	
+925d13f3	no sound device on the PCI bus here (HD Audio or AC97)	
+094b763b	not found	
+9983eaaa	takes its place at the next start	
+2167bd8f	the ticks of "at every start" are lines of the text autorun - Npad shows the same	
+920eca45	usb controller	
+11d64eb1	what starts with the system, and what runs now - the same words as the shell	
 addaf790	A demo that a serial number for this machine unlocks (Auth, T130)	
 e52c854d	Demo	
 73dbd821	No serial yet.	
@@ -2179,6 +2431,7 @@ f160cb4e	The key
 4d8b3aa2	The recovery code (as written down):	
 142ce58d	The recovery code is right. A new PIN:	
 1795df34	\nDone, in the free space of the disk: no partition, no line in the table. The first\nsector starts NinuxOS; on a disk that started another system a key pressed in the first\nthree seconds starts that one. (`install winboot`, typed here once it runs from that\ndisk, puts the old first sector back.)\n	
+2c51f073	\nTHE CELLAR: a table the kernel is called through leads out of the kernel. The machine is stopped.\n	
 b413b52d	\nTHE CELLAR: the key the system is signed with was changed in memory. The machine is stopped.\n	
 e695a0dc	  a PS/2 keyboard (PNP0303)                	
 3179f190	  a PS/2 mouse or touchpad (PNP0F13)       	
@@ -2218,11 +2471,13 @@ bee845e4	Usage: desk NAME   runs the object NAME as the desktop ('desktop' runs 
 fdef83f0	Usage: tasks | tasks close N   (N = the number tasks shows)\n	
 2fb5294b	What this machine says it has (ACPI, the DSDT of 	
 e70aef22	[keeper] a program of the store whose SHA-256 is not the one kept with it: not started\n	
+d0e25aaf	[kpool] the kernel's own pages, closed to ring 3: tables of pages, stacks, keys, the rings of devices\n	
 48b66e8e	[mux] new task from the store, with a user's rights: 	
 32585b5e	[mux] the desktop was left: the programs that run are kept\n	
 cf1f57b5	[mux] the kept programs are taken up again\n	
 80586697	[scale] the desk is drawn smaller and shown larger (Settings, Screen: Scale)\n	
 f21355fb	[shield] a program the Sentinel does not know asked for power, a service of the extension or another program: refused - 	
+4b8cd8cf	[shield] the doors moved to a page of the kernel's own: ring 3 reads and runs them, never writes\n	
 dd4114a5	` (a part of the system written in PyTon) is not in the cabinet, or the Sentinel does not know it.\n	
 9e9bca92	`files` reads that partition now (FAT32, NTFS, exFAT, ext): files, files cd NAME, files get NAME.\n`lolz off` gives it the USB stick back.\n	
 93c29aa9	`files` reads the USB stick again.\n	
@@ -2627,6 +2882,7 @@ c868cdcd	update: the kernel on the stick does not fit the place this disk keeps 
 dc2bd84d	update: the kernel read from the stick is not the one its list signs (read twice).\nNothing was written. Write disk.img to the stick again.\n	
 c9fc7704	update: the list on the stick is not signed by this system's build key - refused.\n	
 8a236f73	update: the stick could not be read.\n	
+eb1c6f9d	update: the system on the stick is OLDER than this one - refused (an old fault would come back).\n`update back` returns to the backup the last update made.\n	
 7f0946c9	update: the system on this disk is bigger than 32 MB - no backup can be made.\n	
 e44c3fd2	update: this disk (or partition) has no room at its end for a backup.\n	
 2fb0179a	uproot GO (maint) moves this system - the kernel, every object, the passwords, its identity\nand its key - onto the USB stick that is in. EVERYTHING on the stick is lost. Unlike\n`puffer CLONE` the stick is not a child: it IS this machine. Start the other machine from\nit and type `root` there. This machine stays as it was, marked as uprooted.\n	
@@ -2724,10 +2980,11 @@ bec64e4b	  - NOT written (the stick or this disk did not give or take it)\n
 a0fe2b73	  - written\n	
 ec8693a4	  16 KB (fits the first cache): 	
 276fd38d	  16 MB (larger than the caches): 	
-5b8b213b	  NX    data is not carried out (the switch; pages not marked yet):	
+75aca8e5	  NX    data is not carried out (a program's heap and stack):     	
 e2d1eb49	  SMAP  the kernel never touches a program's memory by mistake:	
 f3fb5980	  SMEP  the kernel never carries out a program's memory:       	
 04351db8	  THE LATCH DOES NOT HOLD THREE TIMES THE TICKS.\n	
+af9e398c	  The kernel's own pages (tables of pages, kernel stacks): 	
 fd660cdc	  UMIP  a program cannot ask where the kernel's tables lie:    	
 fe96123c	  WP    the kernel cannot write a page marked not to be written:	
 78304571	  and carried out 	
@@ -2775,6 +3032,8 @@ e838aafc	 million cycles (
 db7392ec	 million instructions\n	
 ea2384af	 million ticks a second\n	
 06ff6e8f	 of before v3.2.01 (no sum yet: saved again, they get one)	
+3e8c955b	 of its 2048 pages may run (	
+95be7ede	 of them closed to writing), the rest are data; fences: 	
 4724b772	 pictures of 320 x 200 dots in 5 seconds (	
 14e531e3	 stretches by the signed map.\n	
 ee37387d	 tables whole by their sums	
@@ -2783,10 +3042,11 @@ e5d32763	 the disk refused a writing: it may be only partly empty.\n
 1a190b18	 this processor has none\n	
 966ee9ed	 times (watched, not acted on).\n	
 e059135a	 times since the start (about once a second).\nThe key the system is signed with: as it was. The processor's table of segments: found changed 	
+80472df5	 times;\na line of them leading out of the kernel stops the machine.\n	
 2a43dd97	 times; the last time at 	
 150952a4	 whole (	
 29cdd9eb	 words run; what they said, in bytes: 	
-e8d64f3b	(UMIP and WP are turned on when the desk starts. SMEP is not: the desk itself is started by the kernel from\n a program's memory, and stops with it. `switches smep` turns SMEP on to try: the desk must not be\n entered after it.)\n	
+a65dd289	(UMIP and WP are turned on when the desk starts; SMEP is on for the turn of every program with memory of\n its own, and of the desk while it runs in ring 3 behind the shield (v3.3.42). `switches smep` turns it\n on for the kernel's own work too, to try.)\n	
 d98881ec	, 128 bits 	
 9c140411	, 256 bits 	
 7310540a	, 4 at once 	
@@ -2814,6 +3074,7 @@ bf714ed2	CHANGED\n
 4950f199	Not yet: these kinds as elements of a circuit that is made into code; a matrix times a matrix.\n	
 11dcf183	Noughts over the places of a NinuxOS (80 MB, the head of a container, 33 MB at the end) 	
 e2605956	Now:  install N ERASE  - the system itself. Then switch off, take the stick out, start from that disk.\n	
+1f0b2768	OPEN to ring 3\n  The doors programs call the system by: 	
 e8fccdc0	Programs that run, by the turns they have had (none listed: none runs):\n	
 8f3503c6	QUIET: a reach into floor 0 or the cellar puts the machine out, saying nothing. `floors loud` says again.\n`floors test` reaches into the cellar.\n	
 bb1c3ff5	Reached into from above: 	
@@ -2824,9 +3085,11 @@ f59a85c5	Source:
 0400d599	The floors are not made. `floors on` makes them (the cellar and floor 0: 6 MB at the top of the memory under 4 GB);\nthen start the desk and the programs, and `floors` says whether anything reached into them.\n	
 7029840d	The next start sets every stretch against the map of the disk.\n	
 7c757ac6	The rest of the disk - what on the stick is no object:\n	
+8b7ef8cf	The tables the kernel is called through (by programs, by interrupts): changed, still into the kernel, 	
 bc4898f5	To format:  maint, then  format N GO   (N = the disk number above)\nEVERYTHING NinuxOS keeps on that disk is lost: the system, the cabinet with all that was made,\nthe database, the backups. Other partitions of that disk are overwritten where NinuxOS lies\n(its first 80 MB, 1 GiB in, its last 33 MB). Then:  install N ERASE  writes the system.\n	
 2e35d852	Turned on for this run, on the first core: WP, and UMIP if this processor has it.\n	
 7adc0716	Vatman on this machine - each way worked for one second, on one core.\nA circuit, the full adder of five gates (inputs 12, 10 and 0):\n	
+474acbc1	WRITABLE by ring 3\n	
 7f82526f	[base] CHANGED\n	
 6d9a50bb	[base] whole\n	
 a4847b0f	[map] CHANGED\n	
@@ -2841,6 +3104,7 @@ ee151a2c	chips ring
 370f6fe1	chips sixteen	
 a7b19d21	chips time	
 31f27112	chips xor	
+1987d0a5	closed to ring 3\n  The doors programs call the system by: 	
 23126d39	data:what the words of the system said, gathered by autotest	
 d7845745	format: a disk made empty for a new NinuxOS. The disks:\n	
 a11f00b3	format: no SATA, NVMe or IDE disk that can be written was found.\n	
@@ -2849,6 +3113,7 @@ a11f00b3	format: no SATA, NVMe or IDE disk that can be written was found.\n
 caae66c5	format: that is the disk NinuxOS is running from. Start from the stick to format it.\n	
 23c89ef8	no memory for three such rows\n	
 1bf4eabf	not read\n	
+43e4b65a	read only to ring 3\n	
 83246fbf	shapes: no memory for the picture.\n	
 390464df	shapes: three spheres joined smoothly, drawn by rays - 	
 938c3647	tether: A PHONE THAT SHARES ITS NETWORK IS SEEN on USB. It is not started: `net on` starts it.\n	
@@ -3580,7 +3845,6 @@ cf3e9a41	Sharp
 8655b8c0	Sleep and the lid: not in the system yet (TODO.md).	
 7f93ca7e	Smooth	
 56878973	Smooth: programs opened from now on.	
-b4e3efeb	Sound	
 f7a0992a	The battery: needs the machine's ACPI tables read (TODO.md).	
 0bdb32a9	The display off and on again:	
 cc20d7f1	The wired network is set by itself. In the shell: net, ping ADDRESS.	

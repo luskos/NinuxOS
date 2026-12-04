@@ -507,7 +507,7 @@ f73293af	apps/Desk2.asmo	1	yes	Not changed.
 5256ffff	apps/Desk2.asmo	1	maybe	Notice
 36e745ec	apps/Desk2.asmo	1	yes	Npad is not in the cabinet: the text cannot be shown.
 5cd83b82	apps/Desk2.asmo	1	yes	Only a program of the system may change Auth.
-c7f73bb5	apps/Desk2.asmo	6	yes	Settings
+c7f73bb5	apps/Desk2.asmo	7	yes	Settings
 bdc1fd5d	apps/Desk2.asmo	4	yes	Shell
 25cd42f7	apps/Desk2.asmo	1	yes	Studio is not in the cabinet.
 8fc42add	apps/Desk2.asmo	1	yes	Studio is not in the cabinet: the script cannot be run.
@@ -549,7 +549,7 @@ b344fd3b	apps/Deskoff.asmo	1	yes	 ended - again in two seconds (ESC: no more)
 be8d2494	apps/Deskoff.asmo	1	yes	 has no socket open or run: it cannot be run
 0aaa1e3b	apps/Deskoff.asmo	1	yes	 runs beside (tasks; its window takes the keys when clicked)
 7c207188	apps/Deskoff.asmo	1	yes	' in the cabinet (ls lists them)
-844393cf	apps/Deskoff.asmo	2	maybe	Deskoff
+844393cf	apps/Deskoff.asmo	3	maybe	Deskoff
 1ea8b4b5	apps/Deskoff.asmo	1	yes	Deskoff - the console
 b44054d7	apps/Deskoff.asmo	1	yes	NinuxOS deskoff - a console as the desktop (help: the commands)
 83019c12	apps/Deskoff.asmo	1	log	[deskoff] closed
@@ -565,7 +565,7 @@ ccf60ebc	apps/Deskoff.asmo	1	yes	] stopped by ESC - the rest not run
 cd948676	apps/Deskoff.asmo	1	yes	no program '
 2476a1b9	apps/Deskoff.asmo	1	yes	no text autorun yet: deskoff on (in the shell) or write it in Npad - first line on / off, then lines
 7ef26ad2	apps/Deskoff.asmo	1	yes	not closed: 
-dc86bafb	apps/Deskoff.asmo	1	yes	the system refused the line (only a program of the system may ask it)
+dc86bafb	apps/Deskoff.asmo	2	yes	the system refused the line (only a program of the system may ask it)
 6a720856	apps/Device.asmo	1	maybe	All
 d1958be4	apps/Dock.asmo	1	yes	 things stand in that Dock. Tab, then Enter fetches one.
 ab66d26b	apps/Dock.asmo	1	yes	' from 
@@ -590,7 +590,7 @@ f513eb7c	apps/Dock.asmo	1	yes	The name of the object to put into the Dock, Enter
 2bc2bcea	apps/Dock.asmo	1	yes	There: the Dock of 
 a0c9fdac	apps/Dock.asmo	1	yes	Turning the network on ...
 aca13c8d	apps/Dock.asmo	1	yes	data:a link-icon: it knows where its thing is and fetches it
-2eeacdf9	apps/Dock.asmo	1	yes	net on
+2eeacdf9	apps/Dock.asmo	2	yes	net on
 70208491	apps/Doom.asmo	1	maybe	DOOM
 b3e6719c	apps/Doom.asmo	2	maybe	Doom
 4e3a0267	apps/Doom.asmo	1	yes	Doom - E1M1
@@ -608,6 +608,176 @@ bd6d3e1f	apps/Doom.asmo	2	maybe	NXFLAT
 a0395743	apps/Doom.asmo	2	maybe	THINGS
 9b1b6cc7	apps/Doom.asmo	1	yes	The object doom_e1m1 is not in the cabinet.
 0aa2ac5a	apps/Doom.asmo	2	maybe	VERTEXES
+11cdba9f	apps/Engine.asmo	1	yes	 FPS   /
+ba129707	apps/Engine.asmo	1	yes	 FPS   Perspective   
+481c0909	apps/Engine.asmo	1	yes	 dots, shown 
+931fbe32	apps/Engine.asmo	1	yes	1. draw fewer dots, show them bigger        - here: Settings, Upscale
+0d742430	apps/Engine.asmo	1	yes	2. colour kept on photons, shaded in turns - 52.6 dB at 30% of the work
+f972f7c7	apps/Engine.asmo	1	yes	3. a frame between two, made backward      - 32.8 dB, no shading
+af07200b	apps/Engine.asmo	1	yes	4. a True Frame when the meter says < 40 dB
+4e48a1b1	apps/Engine.asmo	1	yes	5. the Intel chip mixes, the CPU only plans
+3db89233	apps/Engine.asmo	1	yes	: folders open next (T126)
+84433285	apps/Engine.asmo	1	yes	: read only. Next (T126): nodes edited, run as PyTon.
+6b21fb79	apps/Engine.asmo	2	maybe	About
+e525fa72	apps/Engine.asmo	3	yes	Add Tag
+ec4bdde0	apps/Engine.asmo	1	yes	Add audio source*
+f6ed42ce	apps/Engine.asmo	1	yes	Add collider*
+b6d071b0	apps/Engine.asmo	1	yes	Add particle system*
+bafb5e19	apps/Engine.asmo	1	yes	Add rigid body*
+28cf6546	apps/Engine.asmo	1	yes	Add script*
+a5427f8e	apps/Engine.asmo	1	maybe	Barrel
+06992d2c	apps/Engine.asmo	5	maybe	Blueprint
+9e4544f1	apps/Engine.asmo	1	yes	Blueprint of 
+239ca576	apps/Engine.asmo	4	maybe	Box
+358553fc	apps/Engine.asmo	1	maybe	BoxCollision
+bbd80cf7	apps/Engine.asmo	2	maybe	Build
+9c83312d	apps/Engine.asmo	1	maybe	COMPONENTS
+48c69633	apps/Engine.asmo	1	maybe	CONSOLE
+4da9c9af	apps/Engine.asmo	10	maybe	Camera
+c7625c27	apps/Engine.asmo	2	yes	Camera view
+f6199185	apps/Engine.asmo	1	maybe	CameraComponent
+bf8def11	apps/Engine.asmo	2	maybe	CameraManager
+b6f59f08	apps/Engine.asmo	1	maybe	Characters
+c92c529e	apps/Engine.asmo	1	maybe	Component
+de24a2eb	apps/Engine.asmo	2	maybe	Cook
+af74f7c5	apps/Engine.asmo	3	maybe	Copy
+2180b3e7	apps/Engine.asmo	1	maybe	Crate
+717e1e93	apps/Engine.asmo	4	maybe	Del
+8f0556ef	apps/Engine.asmo	1	maybe	Directional
+c97e2ede	apps/Engine.asmo	2	maybe	DirectionalLight
+bfa50c7a	apps/Engine.asmo	1	maybe	Draw
+972d5737	apps/Engine.asmo	2	maybe	Duplicate
+ceb739df	apps/Engine.asmo	2	maybe	Dynamic
+5301648d	apps/Engine.asmo	4	maybe	Edit
+c1f65ddb	apps/Engine.asmo	2	maybe	Engine
+912ee7fa	apps/Engine.asmo	1	yes	Engine Studio - 
+a65f6dee	apps/Engine.asmo	1	yes	Engine Studio - NinuxOS, T126: the 3D engine's studio, drawn by the CPU
+fe5795c1	apps/Engine.asmo	1	yes	Engine Studio: the scene, its view, its objects - the 3D engine's studio.
+d443a118	apps/Engine.asmo	1	maybe	Environment
+a95e7af3	apps/Engine.asmo	1	yes	Event Begin
+83db0400	apps/Engine.asmo	2	yes	Event Tick
+1399fe5a	apps/Engine.asmo	1	yes	Export FBX*
+2c3cafa4	apps/Engine.asmo	1	maybe	File
+049e623d	apps/Engine.asmo	1	yes	Float: sin
+7db82f74	apps/Engine.asmo	4	maybe	Floor
+9d4f41c9	apps/Engine.asmo	2	yes	Floor tiles 100
+fd5e239a	apps/Engine.asmo	2	yes	Floor tiles 200
+72ec338f	apps/Engine.asmo	1	yes	GAME - through Camera
+e3e82846	apps/Engine.asmo	1	maybe	Game
+5d20193d	apps/Engine.asmo	1	maybe	GameObject
+701c483f	apps/Engine.asmo	3	maybe	Grid
+143e94af	apps/Engine.asmo	2	maybe	Ground
+c3c7d250	apps/Engine.asmo	1	yes	Group into folder*
+78595439	apps/Engine.asmo	1	maybe	HIERARCHY
+3703cd21	apps/Engine.asmo	2	maybe	Health
+6efefa7e	apps/Engine.asmo	1	maybe	HealthPickup
+c47ae153	apps/Engine.asmo	1	maybe	Help
+fddc50c7	apps/Engine.asmo	1	maybe	INSPECTOR
+1a9d4704	apps/Engine.asmo	1	yes	Import FBX*
+c131a462	apps/Engine.asmo	1	yes	Intel chip (eu)*
+e6c11c12	apps/Engine.asmo	2	yes	Is playing
+f055f18a	apps/Engine.asmo	5	maybe	Layers
+a36ef8ab	apps/Engine.asmo	7	maybe	Light
+6153deda	apps/Engine.asmo	3	maybe	Lighting
+7c730a29	apps/Engine.asmo	1	maybe	Lit
+3d52a6d8	apps/Engine.asmo	1	maybe	Logic
+d7f68286	apps/Engine.asmo	5	yes	Logic (Blueprint)
+e8fef4b9	apps/Engine.asmo	1	maybe	Loot
+107a3f70	apps/Engine.asmo	1	yes	MESH & MATERIALS
+babe3050	apps/Engine.asmo	1	maybe	Manager
+d8169782	apps/Engine.asmo	3	maybe	Material
+873132a7	apps/Engine.asmo	2	maybe	Mesh
+1aa7e97e	apps/Engine.asmo	2	maybe	MeshComponent
+26d54591	apps/Engine.asmo	1	maybe	Metallic
+76cdb950	apps/Engine.asmo	3	maybe	Move
+2d79abc4	apps/Engine.asmo	1	maybe	MyScene
+4fc6e7f7	apps/Engine.asmo	1	maybe	Native
+2e2d9b12	apps/Engine.asmo	2	yes	New scene
+7ca72b5d	apps/Engine.asmo	1	yes	No scene kept yet: File, Save
+93509bf6	apps/Engine.asmo	1	yes	Nothing to undo
+549a0132	apps/Engine.asmo	1	maybe	PROFILER
+44764e9a	apps/Engine.asmo	1	yes	Perspective 53
+146431db	apps/Engine.asmo	1	yes	Photon light*
+a51122c1	apps/Engine.asmo	2	maybe	Pickup
+f138ad2a	apps/Engine.asmo	1	maybe	PlaneCollision
+62f8b6db	apps/Engine.asmo	1	maybe	PlayerCharacter
+298c3905	apps/Engine.asmo	1	maybe	Playing
+f8010478	apps/Engine.asmo	1	yes	Position X
+0d24b892	apps/Engine.asmo	1	yes	Position Y
+fd6369e8	apps/Engine.asmo	1	yes	Position Z
+45ec1894	apps/Engine.asmo	1	maybe	PostProcessVolume
+31da1961	apps/Engine.asmo	3	maybe	Profiler
+fe1c23fc	apps/Engine.asmo	1	yes	Ray traced shadows*
+20c7c552	apps/Engine.asmo	1	maybe	Ready
+3ddf13c6	apps/Engine.asmo	2	yes	Reset camera
+272607a7	apps/Engine.asmo	2	maybe	Revert
+87b85dca	apps/Engine.asmo	3	maybe	Rotate
+906fe506	apps/Engine.asmo	1	maybe	Rotation
+739872ac	apps/Engine.asmo	1	maybe	Roughness
+bba1c5be	apps/Engine.asmo	1	yes	SM_Plane tiles
+a29f0256	apps/Engine.asmo	3	maybe	Scale
+6f4142fb	apps/Engine.asmo	1	yes	Scale X
+d9f420db	apps/Engine.asmo	1	yes	Scale Y
+9382707f	apps/Engine.asmo	1	yes	Scale Z
+33446003	apps/Engine.asmo	1	maybe	Scene
+ee6d6afa	apps/Engine.asmo	2	maybe	Script
+85982229	apps/Engine.asmo	2	maybe	Select
+0d344638	apps/Engine.asmo	2	yes	Show console
+8d0ce5b1	apps/Engine.asmo	2	yes	Show hierarchy
+b79225d9	apps/Engine.asmo	2	yes	Show inspector
+b3d97fd6	apps/Engine.asmo	2	maybe	Sky
+c646016a	apps/Engine.asmo	1	maybe	SkyComponent
+b8ec3f90	apps/Engine.asmo	2	maybe	SkySphere
+455673bb	apps/Engine.asmo	3	maybe	Snap
+5f71eb64	apps/Engine.asmo	1	yes	Stand still
+af92969a	apps/Engine.asmo	10	maybe	Static
+48c98cab	apps/Engine.asmo	1	maybe	Sun
+73bade75	apps/Engine.asmo	1	yes	TAGS & LAYERS
+fee9b509	apps/Engine.asmo	1	maybe	TRANSFORM
+930746da	apps/Engine.asmo	1	yes	Temporal frames*
+61c9d2a7	apps/Engine.asmo	1	yes	The cabinet did not keep it
+e41af249	apps/Engine.asmo	1	yes	The road to our own DLSS (T126, docs/ENGINE_LAB.md):
+d3f06a58	apps/Engine.asmo	2	maybe	Trigger
+4e5bef6e	apps/Engine.asmo	1	yes	Trigger box
+cc361feb	apps/Engine.asmo	3	yes	Trigger volume
+b122ff1c	apps/Engine.asmo	1	maybe	TriggerBox
+8e29026f	apps/Engine.asmo	1	maybe	TriggerZone
+b668603b	apps/Engine.asmo	2	yes	Turn by 3
+11bda724	apps/Engine.asmo	1	maybe	Unlit
+03f16fa9	apps/Engine.asmo	1	yes	Upscale 2x
+ffca6e30	apps/Engine.asmo	1	yes	Upscale 3x
+820cc385	apps/Engine.asmo	2	yes	Upscale: 2x
+005c85a7	apps/Engine.asmo	2	yes	Upscale: 3x
+5e9a7421	apps/Engine.asmo	2	yes	Upscale: native
+3b18e8e3	apps/Engine.asmo	2	maybe	Volume
+c4633c09	apps/Engine.asmo	5	maybe	Wall
+41dfc0a6	apps/Engine.asmo	1	maybe	Window
+e121daf5	apps/Engine.asmo	1	log	[build] the scene kept; built into an ASMO object: not yet (T126)
+034e96fb	apps/Engine.asmo	1	log	[cook] photon maps baked per phase: not yet (T126 idea 1, ENGINE_LAB)
+d01ef7ca	apps/Engine.asmo	1	log	[edit] copied: 
+f7f081c0	apps/Engine.asmo	1	log	[edit] taken out: 
+c4fdd0d9	apps/Engine.asmo	1	log	[edit] undone
+24b32761	apps/Engine.asmo	1	log	[object] added: 
+1bf45a06	apps/Engine.asmo	1	log	[play] started
+96b92421	apps/Engine.asmo	1	log	[play] stopped: everything back where it was
+7134c2d3	apps/Engine.asmo	1	log	[render] a ninth of the dots drawn, shown three times as big
+7ef35cfc	apps/Engine.asmo	1	log	[render] a quarter of the dots drawn, shown twice as big
+ee363e02	apps/Engine.asmo	1	log	[render] native: every dot drawn
+9a1b4e37	apps/Engine.asmo	1	log	[render] the CPU draws the view; Settings: Upscale (the first step to our DLSS)
+55d089d5	apps/Engine.asmo	1	log	[scene] a new scene: the floor, the sun, the camera
+b9f10947	apps/Engine.asmo	1	log	[scene] kept as the object engine_scene
+0ad2b369	apps/Engine.asmo	1	log	[scene] read: engine_scene
+455b009b	apps/Engine.asmo	1	log	[scene] read: engine_scene, 
+68e66728	apps/Engine.asmo	1	log	[scene] the sample scene: 15 objects, 3 folders
+eb9d9782	apps/Engine.asmo	1	yes	] not yet (T126)
+4e4a1170	apps/Engine.asmo	1	yes	] not yet - the place is here (T126)
+276f9caf	apps/Engine.asmo	1	yes	arrows: camera  + -: zoom  Tab: next  1-4: modes  WASD RF QE: the object  Space: play
+e58b71d0	apps/Engine.asmo	1	yes	click: next
+a9d7bc93	apps/Engine.asmo	1	yes	drawn at       
+23574dce	apps/Engine.asmo	1	yes	faces drawn    
+28f3bc79	apps/Engine.asmo	1	yes	not saved
+ab7b6459	apps/Engine.asmo	1	yes	turned away    
+25a4bc78	apps/Engine.asmo	1	yes	zoom  full  
 8eec276e	apps/Explorer.asmo	1	yes	 - Enter opens it in Npad (handed to it: Npad may read it and keep it back)
 9b0b74b5	apps/Explorer.asmo	1	yes	 - a drawer: Enter goes in
 e7d9bb79	apps/Explorer.asmo	1	yes	 - a folder: Enter goes in
@@ -662,7 +832,7 @@ fcde11c3	apps/Explorer.asmo	1	yes	document (
 6e5e31c0	apps/Explorer.asmo	1	yes	files get #
 fd5a93f2	apps/Explorer.asmo	1	yes	folder /
 19c41943	apps/Explorer.asmo	1	yes	hidden, sealed (T154)
-98384c25	apps/Explorer.asmo	1	yes	usb on
+98384c25	apps/Explorer.asmo	2	yes	usb on
 ed60c4ad	apps/Files.asmo	1	yes	 are now the object '
 1311e410	apps/Files.asmo	1	yes	' cannot be opened from here.
 68cf6f17	apps/Files.asmo	1	yes	Enter: open.  D: data dump.  T: one type.  ESC: close.
@@ -846,7 +1016,6 @@ c82176e9	apps/Interfacer.asmo	1	yes	' (its design is inside it). Show tries it, 
 3ff5b6d3	apps/Interfacer.asmo	1	yes	<link rel="stylesheet" href="theme">
 519107a0	apps/Interfacer.asmo	1	yes	<script type="pyton">
 e0cbb877	apps/Interfacer.asmo	1	yes	><button onclick="
-239ca576	apps/Interfacer.asmo	2	maybe	Box
 adac6937	apps/Interfacer.asmo	1	maybe	Code
 12be89e1	apps/Interfacer.asmo	1	yes	Delete = take the part away
 c326a466	apps/Interfacer.asmo	1	maybe	Field
@@ -900,27 +1069,25 @@ f5846aef	apps/Keeper.asmo	1	yes	no\nnot made
 e9f669dc	apps/Keeper.asmo	1	yes	no\nonly the programs that show the whole store may take it a step back
 07081b7b	apps/Keeper.asmo	1	yes	no\nwhich object?
 e30eff92	apps/Keys.asmo	1	maybe	Alt
-717e1e93	apps/Keys.asmo	1	maybe	Del
 1f7a4f9e	apps/Keys.asmo	1	maybe	Esc
 fe06eb64	apps/Keys.asmo	1	maybe	Tab
-afbe779c	apps/Langs.asmo	1	yes	  (L: the next of 
-39cc67e4	apps/Langs.asmo	1	yes	 of them (made by Langs from 
-fee939a8	apps/Langs.asmo	1	yes	 texts in 
-aa122fa2	apps/Langs.asmo	1	yes	 texts written
-089ed409	apps/Langs.asmo	1	yes	 texts. `language 
-bd6b002c	apps/Langs.asmo	1	yes	Changed - F2 keeps the tree and speaks it.
-89db04cf	apps/Langs.asmo	1	yes	Kept, and spoken now: 
-14b3ff9a	apps/Langs.asmo	1	yes	L: language   Tab: programs / texts   Enter: change   F2: keep and speak it   ESC: close
-1f4c4bdd	apps/Langs.asmo	4	maybe	Langs
-3a1cd06d	apps/Langs.asmo	1	yes	Langs: the languages of the system - a program's texts changed by the one who speaks them.
-db58c01d	apps/Langs.asmo	1	maybe	NXLG
-6e290d85	apps/Langs.asmo	1	yes	No language tree in the cabinet (the build makes one for each language: tree_XX).
-fe666d1b	apps/Langs.asmo	1	yes	The tree could not be kept (no room in the cabinet?).
-dc083cfb	apps/Langs.asmo	1	yes	The tree is kept; its table could not be (no room in the cabinet?).
-25e31bb6	apps/Langs.asmo	1	yes	Type the text in this language   Enter: keep it   ESC: not   Backspace: a letter back
-c97f37fa	apps/Langs.asmo	1	yes	` in the shell speaks it.
-80a775f1	apps/Langs.asmo	1	yes	data:the texts of the system: 
-f055f18a	apps/Layers.asmo	2	maybe	Layers
+afbe779c	apps/Langley.asmo	1	yes	  (L: the next of 
+16b1178e	apps/Langley.asmo	1	yes	 of them (made by Langley from 
+fee939a8	apps/Langley.asmo	1	yes	 texts in 
+aa122fa2	apps/Langley.asmo	1	yes	 texts written
+089ed409	apps/Langley.asmo	1	yes	 texts. `language 
+bd6b002c	apps/Langley.asmo	1	yes	Changed - F2 keeps the tree and speaks it.
+89db04cf	apps/Langley.asmo	1	yes	Kept, and spoken now: 
+14b3ff9a	apps/Langley.asmo	1	yes	L: language   Tab: programs / texts   Enter: change   F2: keep and speak it   ESC: close
+90b91485	apps/Langley.asmo	4	maybe	Langley
+a713a22d	apps/Langley.asmo	1	yes	Langley: the languages of the system - a program's texts changed by the one who speaks them.
+db58c01d	apps/Langley.asmo	1	maybe	NXLG
+6e290d85	apps/Langley.asmo	1	yes	No language tree in the cabinet (the build makes one for each language: tree_XX).
+fe666d1b	apps/Langley.asmo	1	yes	The tree could not be kept (no room in the cabinet?).
+dc083cfb	apps/Langley.asmo	1	yes	The tree is kept; its table could not be (no room in the cabinet?).
+25e31bb6	apps/Langley.asmo	1	yes	Type the text in this language   Enter: keep it   ESC: not   Backspace: a letter back
+c97f37fa	apps/Langley.asmo	1	yes	` in the shell speaks it.
+80a775f1	apps/Langley.asmo	1	yes	data:the texts of the system: 
 55f2ccd4	apps/Layers.asmo	1	yes	What is under shows through.
 18c4c092	apps/Libtry.asmo	3	maybe	Libtry
 9c093312	apps/Libtry.asmo	1	yes	adder(5)(10) = 
@@ -1104,6 +1271,7 @@ dc4d72f6	apps/Npad.asmo	1	yes	 - Space stops, arrows: speed and back, ESC: the t
 adb454dd	apps/Npad.asmo	1	yes	 - a letter stays 
 f11585f2	apps/Npad.asmo	1	yes	 a minute
 5c5a9d09	apps/Npad.asmo	1	yes	 characters). F2 keeps it there.
+1551e7aa	apps/Npad.asmo	1	yes	 de la que el en y los del las un por con una su para es al lo o pero sus le ha me sin sobre este ya entre todo esta ser son fue era muy hasta desde mi porque han yo hay vez puede todos nos ni tiene uno donde bien tiempo mismo ese ahora cada vida otro te otros aunque esa eso hace otra tan durante siempre tanto ella tres dijo sido gran menos 
 46090718	apps/Npad.asmo	1	yes	 more steps back).
 e3dd165a	apps/Npad.asmo	1	yes	 replaced (Ctrl+Z takes it back).
 2826c65e	apps/Npad.asmo	1	yes	 the of and a to in is you that it he was for on are as with his they i at be this have from or one had by word but not what all were we when your can said there use an each which she do how their if will up other about out many then them these so some her would make like him into time has look two more write go see number no way could people my than first water been call who oil its now find long down day did get come made may part 
@@ -1111,7 +1279,10 @@ e3dd165a	apps/Npad.asmo	1	yes	 replaced (Ctrl+Z takes it back).
 011522e8	apps/Npad.asmo	1	yes	. The cursor stands there.
 2edf1aac	apps/Npad.asmo	1	yes	From the store: 
 35c44f55	apps/Npad.asmo	1	yes	Go to the line: 
+223ccf84	apps/Npad.asmo	2	yes	Handed to 
 d01b7a93	apps/Npad.asmo	1	yes	Kept in the store: 
+e649af66	apps/Npad.asmo	1	yes	Not joined: Alt + J joins this window with the one beside it, then F6 hands it the text.
+f1203e9f	apps/Npad.asmo	1	yes	Not taken by 
 a3a6046f	apps/Npad.asmo	1	yes	Nothing to read: mark a text, or put the cursor before it.
 e7735f1b	apps/Npad.asmo	1	yes	Nothing to undo.
 1c0283fa	apps/Npad.asmo	3	maybe	Npad
@@ -1151,6 +1322,46 @@ c4d3f22b	apps/Pages.asmo	1	yes	no object called
 036034ec	apps/Pages.asmo	1	yes	padding:5px 14px 5px 14px;border:1px solid #7B9CC0;background:#E6EEF8;color:#10202E;border-radius:6px
 ce776e54	apps/Pages.asmo	1	yes	white-space:pre;margin:6px 0 6px 0
 cf6c07e7	apps/Paint.asmo	1	maybe	Pen
+7f06af16	apps/Printer.asmo	1	yes	 (port 9100 gives no answer back).
+1bf93b29	apps/Printer.asmo	1	yes	 letters to 
+ae7155a8	apps/Printer.asmo	1	yes	 printers kept.
+8b877f60	apps/Printer.asmo	1	yes	. The sheet should be coming out.
+5a846735	apps/Printer.asmo	1	yes	A port is 1 - 65535 (most printers: 9100).
+151aca50	apps/Printer.asmo	1	yes	ADD A PRINTER
+61cc55aa	apps/Printer.asmo	1	maybe	Add
+9ca48803	apps/Printer.asmo	1	yes	Add a printer first.
+a41c03c9	apps/Printer.asmo	1	yes	Added and kept: 
+9739d751	apps/Printer.asmo	1	yes	Added, but the cabinet did not keep it.
+d70f93df	apps/Printer.asmo	1	maybe	Address
+406e72a2	apps/Printer.asmo	1	yes	An object
+a45a5e82	apps/Printer.asmo	1	yes	Eight printers are kept for now.
+c3f19630	apps/Printer.asmo	1	yes	Give the printer a name.
+79c99062	apps/Printer.asmo	1	yes	If this sheet came out, the printer is joined:
+4f28490a	apps/Printer.asmo	1	yes	Its address:  
+b803264e	apps/Printer.asmo	1	yes	NinuxOS - the test page of Printer
+06352f6a	apps/Printer.asmo	1	yes	No object named 
+59e25589	apps/Printer.asmo	1	yes	None yet: add one on the right.
+9e4d7e62	apps/Printer.asmo	1	yes	Not sent: is the network on? (the shell: net on)
+2846507a	apps/Printer.asmo	1	yes	Nothing to print.
+5747acfd	apps/Printer.asmo	1	yes	On the network, port 9100. A printer on USB: not yet.
+0c1d35e1	apps/Printer.asmo	2	maybe	PCL
+7081e9a1	apps/Printer.asmo	1	maybe	PRINT
+bdb28422	apps/Printer.asmo	1	maybe	PRINTERS
+fe035157	apps/Printer.asmo	1	maybe	Port
+5b221e9c	apps/Printer.asmo	1	maybe	Print
+d9ae2721	apps/Printer.asmo	1	yes	Print it
+058303c8	apps/Printer.asmo	3	maybe	Printer
+432733da	apps/Printer.asmo	1	yes	Printers on the network: kept, chosen, a text sent to one.
+e963907d	apps/Printer.asmo	1	maybe	Remove
+89652958	apps/Printer.asmo	1	yes	Sent as:      
+c165de17	apps/Printer.asmo	1	yes	Sent to 
+c39afb27	apps/Printer.asmo	1	maybe	Speaks
+9dd22c5b	apps/Printer.asmo	1	yes	Test page
+0e0dfb93	apps/Printer.asmo	1	yes	The address is four numbers with dots: 192.168.1.50
+8ac51978	apps/Printer.asmo	1	yes	The clipboard
+a8ec06aa	apps/Printer.asmo	1	yes	The printer:  
+aff979b7	apps/Printer.asmo	1	yes	Type a printer's name and address, then Add.
+024ef32d	apps/Printer.asmo	1	yes	the network, its port, and the language it was sent in.
 da34f362	apps/QR.asmo	1	yes	Type a text and press Enter.
 62c79d8e	apps/QR.asmo	1	yes	too long: 84 letters at most
 74d2479e	apps/QR.asmo	1	yes	type, Enter: the square   ESC closes
@@ -1256,6 +1467,47 @@ ef983452	apps/Sudoku.asmo	1	yes	Solved. N: a new puzzle.
 bc3caaac	apps/Sudoku.asmo	5	maybe	Sudoku
 47f2d791	apps/Sudoku.asmo	1	yes	arrows, 1-9, 0 empties, N new, ESC closes
 31d9f6eb	apps/Sudoku.asmo	1	yes	the puzzle is solved
+b16c04ba	apps/Switches.asmo	1	yes	  (at every start)
+75db4fd8	apps/Switches.asmo	1	yes	 - at the next start the desktop is 
+3bc5b386	apps/Switches.asmo	1	yes	: no answer in 30 seconds
+0c109be1	apps/Switches.asmo	1	yes	: the system has no word to turn it off now - it is off at the next start
+4cf7d27c	apps/Switches.asmo	1	yes	Deskoff as the desktop
+ce152c21	apps/Switches.asmo	1	yes	Programs on every core
+b4e3efeb	apps/Switches.asmo	3	yes	Sound
+521fb709	apps/Switches.asmo	5	maybe	Switches
+b1cda621	apps/Switches.asmo	1	yes	Switches: what starts with the system, and what runs now - two ticks a row, written into autorun.
+84e76128	apps/Switches.asmo	1	yes	The GPU through the guest (the GTX 1050)
+1782a6dc	apps/Switches.asmo	1	yes	The floors of protection
+953c221d	apps/Switches.asmo	1	yes	The network (e1000, DHCP)
+061e244a	apps/Switches.asmo	1	yes	The processor's own guards
+6655e72e	apps/Switches.asmo	1	yes	The silent backup
+601198eb	apps/Switches.asmo	1	yes	USB keyboard and mouse
+cc0a19fd	apps/Switches.asmo	1	log	[switches] at the start: 
+f9731328	apps/Switches.asmo	1	yes	always on: every save is written twice (backup get N brings one back)
+8e1aea9d	apps/Switches.asmo	1	yes	arrows choose   space / Enter turns   click a tick   ESC closes
+f9557167	apps/Switches.asmo	1	yes	autorun could not be written
+c4271ac0	apps/Switches.asmo	1	yes	autorun: + sys 
+fad6c4e9	apps/Switches.asmo	1	yes	autorun: - sys 
+a2ee5b71	apps/Switches.asmo	1	yes	autorun: first line 
+dee747e0	apps/Switches.asmo	1	yes	cores all
+07bf986d	apps/Switches.asmo	1	yes	cores one
+78791d68	apps/Switches.asmo	1	yes	deskoff on / off - the first line of autorun
+ceb60821	apps/Switches.asmo	1	yes	every start
+7776febb	apps/Switches.asmo	1	yes	floors off
+d4e40911	apps/Switches.asmo	1	yes	floors on
+0078af1d	apps/Switches.asmo	1	yes	guest start
+070b7eea	apps/Switches.asmo	1	yes	guest stop
+13b78875	apps/Switches.asmo	1	yes	looking at the devices (pci) ...
+dfb09b29	apps/Switches.asmo	1	yes	network controller
+9789d77d	apps/Switches.asmo	1	yes	no NVIDIA card on the PCI bus here
+24573642	apps/Switches.asmo	1	yes	no USB controller on the PCI bus here
+582e5c7d	apps/Switches.asmo	1	yes	no network card on the PCI bus here
+925d13f3	apps/Switches.asmo	1	yes	no sound device on the PCI bus here (HD Audio or AC97)
+094b763b	apps/Switches.asmo	1	yes	not found
+9983eaaa	apps/Switches.asmo	1	yes	takes its place at the next start
+2167bd8f	apps/Switches.asmo	2	yes	the ticks of "at every start" are lines of the text autorun - Npad shows the same
+920eca45	apps/Switches.asmo	1	yes	usb controller
+11d64eb1	apps/Switches.asmo	1	yes	what starts with the system, and what runs now - the same words as the shell
 addaf790	apps/Unlock.asmo	1	yes	A demo that a serial number for this machine unlocks (Auth, T130)
 e52c854d	apps/Unlock.asmo	1	maybe	Demo
 73dbd821	apps/Unlock.asmo	1	yes	No serial yet.
@@ -1608,7 +1860,7 @@ c0d4159f	kernel/Kernel.kasm	1	yes	Compiling programs (type:script) to native obj
 e7d4bfe0	kernel/Kernel.kasm	1	yes	DATA injected into 
 909e4486	kernel/Kernel.kasm	1	yes	DATA zeroed: 
 61a76ed9	kernel/Kernel.kasm	1	yes	DATA: 
-bd604d99	kernel/Kernel.kasm	1	yes	Debug
+bd604d99	kernel/Kernel.kasm	4	yes	Debug
 532c67fe	kernel/Kernel.kasm	3	yes	Desktop
 2d48ec34	kernel/Kernel.kasm	1	yes	Device not available
 2dc8a97e	kernel/Kernel.kasm	1	yes	Disk error (see the serial log).\n
@@ -1703,7 +1955,7 @@ aa2c9ca2	kernel/Kernel.kasm	1	yes	NVMe SSD
 e24d4ebc	kernel/Kernel.kasm	1	yes	NVMe disk controllers on this PC: 
 4f32b5f9	kernel/Kernel.kasm	1	yes	NXEXT1
 9902f0b9	kernel/Kernel.kasm	1	yes	NXEXTT
-709a2322	kernel/Kernel.kasm	1	yes	Name
+709a2322	kernel/Kernel.kasm	2	yes	Name
 ed09025b	kernel/Kernel.kasm	1	yes	Name of the copy:
 63662898	kernel/Kernel.kasm	1	yes	Names are 1-16 characters, no spaces.\n
 1ac91938	kernel/Kernel.kasm	1	yes	Native: 
@@ -2179,6 +2431,7 @@ f160cb4e	kernel/Key.kasm	1	yes	The key
 4d8b3aa2	kernel/Key.kasm	1	yes	The recovery code (as written down):
 142ce58d	kernel/Key.kasm	1	yes	The recovery code is right. A new PIN:
 1795df34	kernel/New.kasm	1	yes	\nDone, in the free space of the disk: no partition, no line in the table. The first\nsector starts NinuxOS; on a disk that started another system a key pressed in the first\nthree seconds starts that one. (`install winboot`, typed here once it runs from that\ndisk, puts the old first sector back.)\n
+2c51f073	kernel/New.kasm	1	yes	\nTHE CELLAR: a table the kernel is called through leads out of the kernel. The machine is stopped.\n
 b413b52d	kernel/New.kasm	1	yes	\nTHE CELLAR: the key the system is signed with was changed in memory. The machine is stopped.\n
 e695a0dc	kernel/New.kasm	1	yes	  a PS/2 keyboard (PNP0303)                
 3179f190	kernel/New.kasm	1	yes	  a PS/2 mouse or touchpad (PNP0F13)       
@@ -2218,11 +2471,13 @@ bee845e4	kernel/New.kasm	1	yes	Usage: desk NAME   runs the object NAME as the de
 fdef83f0	kernel/New.kasm	1	yes	Usage: tasks | tasks close N   (N = the number tasks shows)\n
 2fb5294b	kernel/New.kasm	1	yes	What this machine says it has (ACPI, the DSDT of 
 e70aef22	kernel/New.kasm	1	log	[keeper] a program of the store whose SHA-256 is not the one kept with it: not started\n
+d0e25aaf	kernel/New.kasm	1	log	[kpool] the kernel's own pages, closed to ring 3: tables of pages, stacks, keys, the rings of devices\n
 48b66e8e	kernel/New.kasm	1	log	[mux] new task from the store, with a user's rights: 
 32585b5e	kernel/New.kasm	1	log	[mux] the desktop was left: the programs that run are kept\n
 cf1f57b5	kernel/New.kasm	1	log	[mux] the kept programs are taken up again\n
 80586697	kernel/New.kasm	1	log	[scale] the desk is drawn smaller and shown larger (Settings, Screen: Scale)\n
 f21355fb	kernel/New.kasm	1	log	[shield] a program the Sentinel does not know asked for power, a service of the extension or another program: refused - 
+4b8cd8cf	kernel/New.kasm	1	log	[shield] the doors moved to a page of the kernel's own: ring 3 reads and runs them, never writes\n
 dd4114a5	kernel/New.kasm	1	yes	` (a part of the system written in PyTon) is not in the cabinet, or the Sentinel does not know it.\n
 9e9bca92	kernel/New.kasm	1	yes	`files` reads that partition now (FAT32, NTFS, exFAT, ext): files, files cd NAME, files get NAME.\n`lolz off` gives it the USB stick back.\n
 93c29aa9	kernel/New.kasm	1	yes	`files` reads the USB stick again.\n
@@ -2627,6 +2882,7 @@ c868cdcd	kernel/suits/Tools.kasm	1	yes	update: the kernel on the stick does not 
 dc2bd84d	kernel/suits/Tools.kasm	1	yes	update: the kernel read from the stick is not the one its list signs (read twice).\nNothing was written. Write disk.img to the stick again.\n
 c9fc7704	kernel/suits/Tools.kasm	1	yes	update: the list on the stick is not signed by this system's build key - refused.\n
 8a236f73	kernel/suits/Tools.kasm	1	yes	update: the stick could not be read.\n
+eb1c6f9d	kernel/suits/Tools.kasm	1	yes	update: the system on the stick is OLDER than this one - refused (an old fault would come back).\n`update back` returns to the backup the last update made.\n
 7f0946c9	kernel/suits/Tools.kasm	1	yes	update: the system on this disk is bigger than 32 MB - no backup can be made.\n
 e44c3fd2	kernel/suits/Tools.kasm	1	yes	update: this disk (or partition) has no room at its end for a backup.\n
 2fb0179a	kernel/suits/Tools.kasm	1	yes	uproot GO (maint) moves this system - the kernel, every object, the passwords, its identity\nand its key - onto the USB stick that is in. EVERYTHING on the stick is lost. Unlike\n`puffer CLONE` the stick is not a child: it IS this machine. Start the other machine from\nit and type `root` there. This machine stays as it was, marked as uprooted.\n
@@ -2724,10 +2980,11 @@ bec64e4b	kernel/suits/Words.kasm	1	yes	  - NOT written (the stick or this disk d
 a0fe2b73	kernel/suits/Words.kasm	1	yes	  - written\n
 ec8693a4	kernel/suits/Words.kasm	1	yes	  16 KB (fits the first cache): 
 276fd38d	kernel/suits/Words.kasm	1	yes	  16 MB (larger than the caches): 
-5b8b213b	kernel/suits/Words.kasm	1	yes	  NX    data is not carried out (the switch; pages not marked yet):
+75aca8e5	kernel/suits/Words.kasm	1	yes	  NX    data is not carried out (a program's heap and stack):     
 e2d1eb49	kernel/suits/Words.kasm	1	yes	  SMAP  the kernel never touches a program's memory by mistake:
 f3fb5980	kernel/suits/Words.kasm	1	yes	  SMEP  the kernel never carries out a program's memory:       
 04351db8	kernel/suits/Words.kasm	1	yes	  THE LATCH DOES NOT HOLD THREE TIMES THE TICKS.\n
+af9e398c	kernel/suits/Words.kasm	1	yes	  The kernel's own pages (tables of pages, kernel stacks): 
 fd660cdc	kernel/suits/Words.kasm	1	yes	  UMIP  a program cannot ask where the kernel's tables lie:    
 fe96123c	kernel/suits/Words.kasm	1	yes	  WP    the kernel cannot write a page marked not to be written:
 78304571	kernel/suits/Words.kasm	1	yes	  and carried out 
@@ -2775,6 +3032,8 @@ e838aafc	kernel/suits/Words.kasm	1	yes	 million cycles (
 db7392ec	kernel/suits/Words.kasm	1	yes	 million instructions\n
 ea2384af	kernel/suits/Words.kasm	1	yes	 million ticks a second\n
 06ff6e8f	kernel/suits/Words.kasm	1	yes	 of before v3.2.01 (no sum yet: saved again, they get one)
+3e8c955b	kernel/suits/Words.kasm	1	yes	 of its 2048 pages may run (
+95be7ede	kernel/suits/Words.kasm	1	yes	 of them closed to writing), the rest are data; fences: 
 4724b772	kernel/suits/Words.kasm	1	yes	 pictures of 320 x 200 dots in 5 seconds (
 14e531e3	kernel/suits/Words.kasm	1	yes	 stretches by the signed map.\n
 ee37387d	kernel/suits/Words.kasm	1	yes	 tables whole by their sums
@@ -2783,10 +3042,11 @@ e5d32763	kernel/suits/Words.kasm	1	yes	 the disk refused a writing: it may be on
 1a190b18	kernel/suits/Words.kasm	1	yes	 this processor has none\n
 966ee9ed	kernel/suits/Words.kasm	1	yes	 times (watched, not acted on).\n
 e059135a	kernel/suits/Words.kasm	1	yes	 times since the start (about once a second).\nThe key the system is signed with: as it was. The processor's table of segments: found changed 
+80472df5	kernel/suits/Words.kasm	1	yes	 times;\na line of them leading out of the kernel stops the machine.\n
 2a43dd97	kernel/suits/Words.kasm	1	yes	 times; the last time at 
 150952a4	kernel/suits/Words.kasm	1	yes	 whole (
 29cdd9eb	kernel/suits/Words.kasm	1	yes	 words run; what they said, in bytes: 
-e8d64f3b	kernel/suits/Words.kasm	1	yes	(UMIP and WP are turned on when the desk starts. SMEP is not: the desk itself is started by the kernel from\n a program's memory, and stops with it. `switches smep` turns SMEP on to try: the desk must not be\n entered after it.)\n
+a65dd289	kernel/suits/Words.kasm	1	yes	(UMIP and WP are turned on when the desk starts; SMEP is on for the turn of every program with memory of\n its own, and of the desk while it runs in ring 3 behind the shield (v3.3.42). `switches smep` turns it\n on for the kernel's own work too, to try.)\n
 d98881ec	kernel/suits/Words.kasm	1	yes	, 128 bits 
 9c140411	kernel/suits/Words.kasm	1	yes	, 256 bits 
 7310540a	kernel/suits/Words.kasm	1	yes	, 4 at once 
@@ -2814,6 +3074,7 @@ bf714ed2	kernel/suits/Words.kasm	1	yes	CHANGED\n
 4950f199	kernel/suits/Words.kasm	1	yes	Not yet: these kinds as elements of a circuit that is made into code; a matrix times a matrix.\n
 11dcf183	kernel/suits/Words.kasm	1	yes	Noughts over the places of a NinuxOS (80 MB, the head of a container, 33 MB at the end) 
 e2605956	kernel/suits/Words.kasm	1	yes	Now:  install N ERASE  - the system itself. Then switch off, take the stick out, start from that disk.\n
+1f0b2768	kernel/suits/Words.kasm	1	yes	OPEN to ring 3\n  The doors programs call the system by: 
 e8fccdc0	kernel/suits/Words.kasm	1	yes	Programs that run, by the turns they have had (none listed: none runs):\n
 8f3503c6	kernel/suits/Words.kasm	1	yes	QUIET: a reach into floor 0 or the cellar puts the machine out, saying nothing. `floors loud` says again.\n`floors test` reaches into the cellar.\n
 bb1c3ff5	kernel/suits/Words.kasm	1	yes	Reached into from above: 
@@ -2824,9 +3085,11 @@ f59a85c5	kernel/suits/Words.kasm	1	yes	Source:
 0400d599	kernel/suits/Words.kasm	1	yes	The floors are not made. `floors on` makes them (the cellar and floor 0: 6 MB at the top of the memory under 4 GB);\nthen start the desk and the programs, and `floors` says whether anything reached into them.\n
 7029840d	kernel/suits/Words.kasm	1	yes	The next start sets every stretch against the map of the disk.\n
 7c757ac6	kernel/suits/Words.kasm	1	yes	The rest of the disk - what on the stick is no object:\n
+8b7ef8cf	kernel/suits/Words.kasm	1	yes	The tables the kernel is called through (by programs, by interrupts): changed, still into the kernel, 
 bc4898f5	kernel/suits/Words.kasm	1	yes	To format:  maint, then  format N GO   (N = the disk number above)\nEVERYTHING NinuxOS keeps on that disk is lost: the system, the cabinet with all that was made,\nthe database, the backups. Other partitions of that disk are overwritten where NinuxOS lies\n(its first 80 MB, 1 GiB in, its last 33 MB). Then:  install N ERASE  writes the system.\n
 2e35d852	kernel/suits/Words.kasm	1	yes	Turned on for this run, on the first core: WP, and UMIP if this processor has it.\n
 7adc0716	kernel/suits/Words.kasm	1	yes	Vatman on this machine - each way worked for one second, on one core.\nA circuit, the full adder of five gates (inputs 12, 10 and 0):\n
+474acbc1	kernel/suits/Words.kasm	1	yes	WRITABLE by ring 3\n
 7f82526f	kernel/suits/Words.kasm	1	log	[base] CHANGED\n
 6d9a50bb	kernel/suits/Words.kasm	1	log	[base] whole\n
 a4847b0f	kernel/suits/Words.kasm	1	log	[map] CHANGED\n
@@ -2841,6 +3104,7 @@ ee151a2c	kernel/suits/Words.kasm	1	yes	chips ring
 370f6fe1	kernel/suits/Words.kasm	1	yes	chips sixteen
 a7b19d21	kernel/suits/Words.kasm	1	yes	chips time
 31f27112	kernel/suits/Words.kasm	1	yes	chips xor
+1987d0a5	kernel/suits/Words.kasm	1	yes	closed to ring 3\n  The doors programs call the system by: 
 23126d39	kernel/suits/Words.kasm	1	yes	data:what the words of the system said, gathered by autotest
 d7845745	kernel/suits/Words.kasm	1	yes	format: a disk made empty for a new NinuxOS. The disks:\n
 a11f00b3	kernel/suits/Words.kasm	1	yes	format: no SATA, NVMe or IDE disk that can be written was found.\n
@@ -2849,6 +3113,7 @@ a11f00b3	kernel/suits/Words.kasm	1	yes	format: no SATA, NVMe or IDE disk that ca
 caae66c5	kernel/suits/Words.kasm	1	yes	format: that is the disk NinuxOS is running from. Start from the stick to format it.\n
 23c89ef8	kernel/suits/Words.kasm	1	yes	no memory for three such rows\n
 1bf4eabf	kernel/suits/Words.kasm	1	yes	not read\n
+43e4b65a	kernel/suits/Words.kasm	1	yes	read only to ring 3\n
 83246fbf	kernel/suits/Words.kasm	1	yes	shapes: no memory for the picture.\n
 390464df	kernel/suits/Words.kasm	1	yes	shapes: three spheres joined smoothly, drawn by rays - 
 938c3647	kernel/suits/Words.kasm	1	yes	tether: A PHONE THAT SHARES ITS NETWORK IS SEEN on USB. It is not started: `net on` starts it.\n
@@ -2884,7 +3149,7 @@ f13d56f6	objects/Console.asmo.kasm	2	yes	' (help lists the commands)
 2a87435d	objects/Console.asmo.kasm	2	yes	' runs (program 
 7e6b782f	objects/Console.asmo.kasm	2	yes	' runs.
 f6660773	objects/Console.asmo.kasm	2	yes	' was closed.
-9f3341d3	objects/Console.asmo.kasm	4	yes	Console
+9f3341d3	objects/Console.asmo.kasm	7	yes	Console
 5bff7e0e	objects/Console.asmo.kasm	2	yes	Console closed
 8d2afe7d	objects/Console.asmo.kasm	2	yes	Could not run '
 7bc0b2e4	objects/Console.asmo.kasm	2	yes	NinuxOS console - your rights only. 'help' lists the commands.
@@ -2931,7 +3196,7 @@ a5a74a6d	objects/Device.asmo.kasm	4	yes	Device
 5e219ee1	objects/Device.asmo.kasm	1	yes	Disk:   
 29a29350	objects/Device.asmo.kasm	2	yes	Drawers
 b37c356d	objects/Device.asmo.kasm	1	yes	Find: 
-cf9b7706	objects/Device.asmo.kasm	7	yes	Open
+cf9b7706	objects/Device.asmo.kasm	10	yes	Open
 6e6a6f20	objects/Device.asmo.kasm	2	yes	Other
 600584c2	objects/Device.asmo.kasm	4	yes	Pages
 935edbe9	objects/Device.asmo.kasm	3	yes	Pictures
@@ -2962,7 +3227,7 @@ ea76183f	objects/Interfacer.asmo.kasm	2	yes	Added. Drag it into place; type to c
 794145f0	objects/Interfacer.asmo.kasm	5	yes	Button
 f28563a4	objects/Interfacer.asmo.kasm	3	yes	Colour
 f378066f	objects/Interfacer.asmo.kasm	3	yes	Could not save the page '
-f6fdbe48	objects/Interfacer.asmo.kasm	5	yes	Delete
+f6fdbe48	objects/Interfacer.asmo.kasm	7	yes	Delete
 03e44cd6	objects/Interfacer.asmo.kasm	7	yes	Interfacer
 472b2bf1	objects/Interfacer.asmo.kasm	3	yes	Interfacer closed
 ddcb77ff	objects/Interfacer.asmo.kasm	5	yes	Load
@@ -2970,11 +3235,11 @@ fd3fb33f	objects/Interfacer.asmo.kasm	5	yes	Loaded '
 a285add5	objects/Interfacer.asmo.kasm	2	yes	No design called '
 c53d8d32	objects/Interfacer.asmo.kasm	1	yes	Page:
 4f95342f	objects/Interfacer.asmo.kasm	3	yes	Pick a part first.
-efc007a3	objects/Interfacer.asmo.kasm	10	yes	Save
+efc007a3	objects/Interfacer.asmo.kasm	12	yes	Save
 93409978	objects/Interfacer.asmo.kasm	3	yes	Saved: the page '
 02091ab9	objects/Interfacer.asmo.kasm	2	yes	Tab = type the page's name
 89e011ba	objects/Interfacer.asmo.kasm	3	yes	Taken away.
-c3328c39	objects/Interfacer.asmo.kasm	3	yes	Text
+c3328c39	objects/Interfacer.asmo.kasm	5	yes	Text
 417634ce	objects/Interfacer.asmo.kasm	3	yes	The page is full (
 bff160bb	objects/Interfacer.asmo.kasm	2	yes	The picked part
 768e0c1c	objects/Interfacer.asmo.kasm	5	yes	Title
@@ -3178,15 +3443,15 @@ cc9b688e	objects/PyNamp.asmo.kasm	2	yes	48 000 Hz, 16 bits, stereo, not compress
 9b379a37	objects/PyNamp.asmo.kasm	2	yes	Bring a WAV from a FAT32 stick, in the shell:
 bc981983	objects/PyNamp.asmo.kasm	2	yes	Next
 0448cee8	objects/PyNamp.asmo.kasm	2	yes	No sound objects in the cabinet.
-781961bc	objects/PyNamp.asmo.kasm	4	yes	Pause
-5d12bd53	objects/PyNamp.asmo.kasm	3	yes	Play
+781961bc	objects/PyNamp.asmo.kasm	7	yes	Pause
+5d12bd53	objects/PyNamp.asmo.kasm	6	yes	Play
 5d88ca0d	objects/PyNamp.asmo.kasm	1	yes	Playing 
 e96fea52	objects/PyNamp.asmo.kasm	2	yes	Prev
 9f927966	objects/PyNamp.asmo.kasm	5	yes	PyNamp
 b90f7633	objects/PyNamp.asmo.kasm	2	yes	PyNamp closed
 56e3badc	objects/PyNamp.asmo.kasm	2	yes	Refresh
 37917c61	objects/PyNamp.asmo.kasm	2	yes	Space = play / pause, Enter = this song, N / P = next / previous.
-9e253470	objects/PyNamp.asmo.kasm	4	yes	Stop
+9e253470	objects/PyNamp.asmo.kasm	6	yes	Stop
 8fcc7be3	objects/PyNamp.asmo.kasm	1	yes	Stopped.
 be9a012a	objects/PyNamp.asmo.kasm	2	yes	The list is over.
 2189c5bc	objects/Readme.asmo.kasm	1	yes	Click anywhere or press ESC to close
@@ -3362,7 +3627,7 @@ cdeb67f6	objects/chronos.asmo.kasm	2	yes	This PC's clock shows the time in
 5c5afe43	objects/chronos.asmo.kasm	2	yes	Timer: the time is up
 6960a199	objects/chronos.asmo.kasm	2	yes	Tokyo JP
 13cc1dd8	objects/chronos.asmo.kasm	1	yes	UTC 
-70c07ec1	objects/chronos.asmo.kasm	2	yes	World
+70c07ec1	objects/chronos.asmo.kasm	3	yes	World
 ed06e9fc	objects/chronos.asmo.kasm	2	yes	World tab: pick the zone of this PC's clock.   ESC closes.
 750a9f17	objects/chronos.asmo.kasm	2	yes	it becomes this
 89ad5948	objects/copycat.asmo.kasm	2	yes	(nothing copied yet)
@@ -3398,7 +3663,7 @@ dfce3201	objects/keys.asmo.kasm	2	yes	Bksp
 fb6abc7b	objects/keys.asmo.kasm	2	yes	Caps
 dd6a02a5	objects/keys.asmo.kasm	2	yes	Ctrl
 2b9eceb7	objects/keys.asmo.kasm	2	yes	Enter
-e5651c68	objects/keys.asmo.kasm	3	yes	Keys
+e5651c68	objects/keys.asmo.kasm	5	yes	Keys
 924d5618	objects/keys.asmo.kasm	2	yes	Keys - a click types into the window under this one
 410129b3	objects/keys.asmo.kasm	2	yes	Keys closed
 8f8cb5ca	objects/keys.asmo.kasm	1	yes	QWERTYUIOP{}
@@ -3452,7 +3717,7 @@ ea967600	objects/paint.asmo.kasm	2	yes	Line
 56d7f824	objects/paint.asmo.kasm	4	yes	Paint
 099b21a3	objects/paint.asmo.kasm	2	yes	Paint closed
 d29a653d	objects/paint.asmo.kasm	2	yes	Rect
-39fc7212	objects/paint.asmo.kasm	2	yes	Undo
+39fc7212	objects/paint.asmo.kasm	5	yes	Undo
 b6ce06e8	objects/paint.asmo.kasm	2	yes	Undone. (Undo again puts it back.)
 b63d42e4	objects/photon.asmo.kasm	1	yes	Photon
 10c5db3a	objects/photon.asmo.kasm	1	yes	Starts the Photon engine full screen: points of light, every CPU core, no GPU driver.
@@ -3580,7 +3845,6 @@ cf3e9a41	pages/Curtain.asmo	1	yes	Sharp
 8655b8c0	pages/Curtain.asmo	1	yes	Sleep and the lid: not in the system yet (TODO.md).
 7f93ca7e	pages/Curtain.asmo	2	yes	Smooth
 56878973	pages/Curtain.asmo	1	yes	Smooth: programs opened from now on.
-b4e3efeb	pages/Curtain.asmo	2	yes	Sound
 f7a0992a	pages/Curtain.asmo	1	yes	The battery: needs the machine's ACPI tables read (TODO.md).
 0bdb32a9	pages/Curtain.asmo	1	yes	The display off and on again:
 cc20d7f1	pages/Curtain.asmo	1	yes	The wired network is set by itself. In the shell: net, ping ADDRESS.

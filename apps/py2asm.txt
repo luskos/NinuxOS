@@ -54,7 +54,7 @@ Deskoff.asmo  deskoff
 Login.asmo    login
 Storetry.asmo  storetry
 Keeper.asmo   keeper
-Langs.asmo    langs
+Langley.asmo  langley
 Engine.asmo    engine
 Printer.asmo   printer
 Switches.asmo  switches

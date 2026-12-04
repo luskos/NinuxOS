@@ -114,7 +114,7 @@ def program_of(where):
 
 def tree(code):
     """v3.3.30 (T156): the language as a TREE the user can change - a text object, a section a program, a line a text:
-    the English, a tab, the text in that language (empty: not written yet, shown in English). Langs (T157) opens it,
+    the English, a tab, the text in that language (empty: not written yet, shown in English). Langley (T157) opens it,
     changes a line and makes the table lang_XX anew from it; Npad can open it too. The bytes are the system's
     (Windows-1251, the Spanish letters in their places); a new line inside a text is written \\n, a tab \\t."""
     shown = {}
@@ -129,7 +129,7 @@ def tree(code):
             said.setdefault(shown[p[0]], []).append((p[1], p[2] if len(p) > 2 else ''))
     name = NAMES.get(code, code)
     out = bytearray(('# The texts of NinuxOS in %s (%s): a language tree. [a program], then a line a text - the English,\n'
-                     '# a tab, the text in %s; an empty one is shown in English. Langs changes it (or Npad).\n'
+                     '# a tab, the text in %s; an empty one is shown in English. Langley changes it (or Npad).\n'
                      % (name, code, name)).encode('cp1251'))
     for prog in sorted(said):
         out += ('[%s]\n' % prog).encode('cp1251')
@@ -205,7 +205,7 @@ def make(default=None, say=print):
         open(out, 'wb').write(build_disk.make_object(data, meta))
         made.append((code, count))
         tmeta = ['type:text', 'name:tree_%s' % code, 'kind:langtree', 'lang:%s' % code,
-                 'data:the language tree of %s - every program, its texts and theirs (Langs changes it)' % NAMES.get(code, code),
+                 'data:the language tree of %s - every program, its texts and theirs (Langley changes it)' % NAMES.get(code, code),
                  'desktop:no', 'made:lang.py']
         open(os.path.join(ADD, 'lang_tree_%s.asmo' % code), 'wb').write(build_disk.make_object(tree(code), tmeta))
         if code == default:

@@ -1,10 +1,10 @@
-# Langs.asmo - Langs: the languages of the system, opened and changed by the one who speaks them (NinuxOS v3.3.30;
+# Langley.asmo - Langley: the languages of the system, opened and changed by the one who speaks them (NinuxOS v3.3.30;
 # T156, T157 - the owner, 4 December 2026: "special program of the os that can open a language pack of a program ...
 # and can edit and replace, what needed, like movie sub change easy and peasy").
 #
 # A language is a TREE (tools/lang.py makes one for each, the object tree_XX in the drawer locales): a section for
 # every program, and in it a line a text - the English, a tab, the text in that language; an empty one is shown in
-# English. Langs shows the programs at the left and the chosen program's texts at the right; a text is changed in a
+# English. Langley shows the programs at the left and the chosen program's texts at the right; a text is changed in a
 # line at the foot, F2 keeps the tree and makes the language's table (lang_XX, what the system looks texts up in)
 # anew from it, and switches the language on - every program speaks it at once, no new build.
 #   L the next language    Tab: the programs / the texts    Up / Down, PgUp / PgDn
@@ -12,7 +12,7 @@
 # The tree is a text: Npad opens it too, and a tree a person wrote is shared as it is.
 
 from look import look_load, look_changed, look_colour, look_element, look_size, look_slider, look_frame, look_fit, look_c, look_renew
-META = {"type": "icon", "label": "Langs", "kind": "app", "task": "T157", "about": "Langs: the languages of the system - a program's texts changed by the one who speaks them."}
+META = {"type": "icon", "label": "Langley", "kind": "app", "task": "T157", "about": "Langley: the languages of the system - a program's texts changed by the one who speaks them."}
 
 LK = []
 
@@ -52,7 +52,7 @@ def draw(x, y):
     fill_round(x + 40, y + 28, 26, 18, 0x3EB370, 5)
     text(x + 36, y + 17, "A", 0xFFFFFF)
     text(x + 48, y + 31, "Я", 0xFFFFFF)
-    icon_name(x, y, "Langs")
+    icon_name(x, y, "Langley")
 
 
 def _rows():
@@ -156,7 +156,7 @@ def _head():
 
 def _list():
     text_as_is(1)           # the names and the texts of the tree shown as written, not in the language the system
-    r = 0                   # speaks (Langs' own words around them are translated)
+    r = 0                   # speaks (Langley' own words around them are translated)
     while r < _rows():
         y = WY + 66 + r * 18
         j = ptop + r
@@ -260,7 +260,7 @@ def _keep():
         status = "The tree could not be kept (no room in the cabinet?)."
         return
     tb = _table()
-    meta = "type:data" + chr(10) + "name:lang_" + code + chr(10) + "kind:language" + chr(10) + "data:the texts of the system: " + str(tb[1]) + " of them (made by Langs from " + TREES[tree] + ")" + chr(10) + "desktop:no" + chr(10) + "made:langs"
+    meta = "type:data" + chr(10) + "name:lang_" + code + chr(10) + "kind:language" + chr(10) + "data:the texts of the system: " + str(tb[1]) + " of them (made by Langley from " + TREES[tree] + ")" + chr(10) + "desktop:no" + chr(10) + "made:langley"
     if save_object("lang_" + code, tb[0], meta) < 0:
         status = "The tree is kept; its table could not be (no room in the cabinet?)."
         return
@@ -331,7 +331,7 @@ def _resized():
     global WW, WH
     WW = window_w()
     WH = window_h()
-    window(WX, WY, WW, WH, "Langs")
+    window(WX, WY, WW, WH, "Langley")
     fill(WX + 4, WY + 34, WW - 8, WH - 38, _c("ground"))
     _all()
 
@@ -342,7 +342,7 @@ def open(sw, sh):
     WY = (sh - 34 - WH) // 2
     if WY < 0:
         WY = 0
-    window(WX, WY, WW, WH, "Langs")
+    window(WX, WY, WW, WH, "Langley")
     asked = window_w()
     fill(WX + 4, WY + 34, WW - 8, WH - 38, _c("ground"))
     _collect()

@@ -27,7 +27,7 @@ wait 6
 type help
 wait 4
 snap l_03_ru_help
-type run langs
+type run langley
 wait 25
 snap l_05_langs
 key tab
