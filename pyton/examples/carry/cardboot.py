@@ -492,11 +492,11 @@ def xswap(a, b):
     return 0
 
 def mark(n):
-    # where the constructor is now: a number at the top right, drawn over the one before (a hang shows its place)
+    # where the constructor is now: a number under the title, drawn over the one before (a hang shows its place)
     if SFD < 0:
         return 0
-    box(300, 40, 170, 50, colour(8, 12, 20))
-    shownum(n, 300, 40, 6, colour(255, 200, 60))
+    box(18, 70, 200, 40, colour(8, 12, 20))
+    shownum(n, 18, 70, 5, colour(255, 200, 60))
     sys(54, SFD, 17926, VI)
     return 0
 
@@ -504,9 +504,9 @@ def mark(n):
 def say(t, n, shown):
     # one line of what is happening, under the ones before
     global ROW
-    word(t, 18, 120 + ROW * 44, 4, colour(220, 230, 240))
+    word(t, 18, 130 + ROW * 34, 3, colour(220, 230, 240))
     if shown == 1:
-        shownum(n, 18 + (nlen(t) + 1) * 24, 120 + ROW * 44, 4, colour(120, 220, 120))
+        shownum(n, 18 + (nlen(t) + 1) * 18, 130 + ROW * 34, 3, colour(120, 220, 120))
     ROW = ROW + 1
     sys(54, SFD, 17926, VI)
     return 0
@@ -653,7 +653,7 @@ def main():
     m = sys6(192, 0, peek(FI + 20), 3, 1, SFD, 0)
     FB = m + peek(VI + 16) * LINE
     box(0, 0, W, H, colour(8, 12, 20))
-    word("NINUXOS CARD", 18, 40, 6, colour(255, 255, 255))
+    word("NINUXOS CARD", 18, 30, 3, colour(255, 255, 255))
     sys(54, SFD, 17926, VI)
     mark(1)
     XDIR = sys6(192, 0, 1048576 + 65536, 3, 34, -1, 0)
