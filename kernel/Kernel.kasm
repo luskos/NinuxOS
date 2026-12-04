@@ -18993,7 +18993,12 @@ random_bytes:
         shl rdx,byte 0x20
         or rax,rdx
         mov [rel d_539f0],rax
+%ifdef PLAIN_KERNEL
         mov rax,[rel clock_ticks]
+%else
+        call random_mix                 ; v3.3.58 (T90): the clock, and the processor's own chance (RDRAND)
+        times 2 nop
+%endif
         mov [rel d_539f8],rax
         inc qword [rel d_53a00]
         lea rdi,[rel d_539d0]

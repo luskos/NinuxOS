@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.3.58** (4 December 2026)
+  - The network's MAC compared in even time; random_bytes mixes RDRAND with the clock (T90).
 - **v3.3.57** (4 December 2026)
   - Engine: the frame between two - a moving camera carries the last picture by each dot's depth, a quarter drawn anew (T126); picture_reproject, picture_holes in PyTon.
 - **v3.3.56** (4 December 2026)

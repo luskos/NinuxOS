@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.3.57 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.3.58 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1338,7 +1338,11 @@ other ways round." A task for each fence; each says what it stops. [Claude's lis
 - [ ] **T87. Everything refused is written down** - the log that cannot be rewritten (chainlog) gets every refusal of the guard, of the Sentinel, of the conductor and of the network, with who asked. One place to look when something tried.
 - [ ] **T88. The machine under lock** - a login before the desk and after a time away; the cabinet enciphered on the disk by a key from the person's password, so that a disk taken out says nothing.
 - [ ] **T89. What is under us, said plainly** - the firmware (UEFI, SMM, Intel ME, the chips of the devices) runs before and beneath the system and no system can clean it. What can be done: start measured (TPM) so that a change is seen; say at the start what could not be checked.
-- [ ] **T90. Numbers that cannot be guessed, comparisons that tell nothing** - one source of chance for all keys (the processor's, mixed with the times of keys and of the network), and secrets compared in the same time whatever they are.
+- [ ] **T90. Numbers that cannot be guessed, comparisons that tell nothing** - one source of chance for all keys (the processor's, mixed with the times of keys and of the network), and secrets compared in the same time whatever they are. [v3.3.58: the network's MAC (HMAC-SHA256 of
+  the secure channel) compared in even time (ct_equal32; repe cmpsb stopped at the first wrong byte, and how long it
+  took told how much was right). The other repe cmpsb compare what is not secret (names, public keys, a PIN with its
+  own repetition, sectors). random_bytes takes the processor's own chance too (RDRAND where CPUID says it, XORed into
+  the clock's word before the hash). Left: the times of keys and of the network mixed in.]
 
 ### H. Last of all (the owner, 11 October 2026: "leave Chinese and Hindi for later, at the end of the list - it loses priority now")
 
@@ -1600,6 +1604,10 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.3.58** **T90: the secure channel's MAC compared in even time, and the processor's own chance in every key.** The network
+compared a message's MAC byte by byte and stopped at the first wrong one - how long it took told how much of it was
+right; now every byte is looked at whatever differs. random_bytes mixed only the clock; now it mixes the processor's
+own chance too (RDRAND, where it has it). Built in a copy, not tried in QEMU.
 - [ ] **v3.3.57** **Engine: the frame made between two (T126, the DLSS road).** When only the camera moves, Temporal 2x no longer draws
 the whole view: the last full picture is carried dot by dot to where the new eye sees it - by each dot's depth, kept
 in a picture beside it - a quarter of the columns is drawn exactly, and the holes the move opens are filled from
@@ -4897,7 +4905,7 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.57):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.58):
       126. *A program started from the store (v3.3.22)*: Explorer - archive - "storetry" - F4; The store - programs - Enter on
 storetry: it runs, sees an empty store top, "one step back: False"; the cabinet's Storetry then shows "@storetry/".
       125. *A program kept in the store (v3.3.21)*: Explorer - archive - type "storetry" - F4: "kept in the store as

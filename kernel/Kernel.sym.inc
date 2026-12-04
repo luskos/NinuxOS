@@ -6091,3 +6091,4 @@ kpool_base equ 0x0
 kpool_map equ 0x0
 kpool_pages equ 0x0
 kpool_alloc equ 0x0
+ct_equal32 equ 0x0

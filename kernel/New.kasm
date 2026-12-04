@@ -920,6 +920,50 @@ ct_equal_done:
         pop rax
         retq
 
+ct_equal32:                             ; v3.3.58 (T90): 32 bytes (a MAC, a hash) compared in even time - rsi, rdi
+        mov ecx,0x20
+        jmp ct_equal
+
+; v3.3.58 (T90): the processor's own chance mixed into random_bytes - the clock alone could be guessed near enough
+; (a machine started the same way). RDRAND where CPUID 1 says it (ECX bit 30), tried ten times; XORed into the
+; clock's word the hash takes, so a broken RDRAND (all ones) can only add nothing, never take away.
+rdrand_known:   db 0
+rdrand_has:     db 0
+random_mix:                             ; stands for: mov rax,[rel clock_ticks] in random_bytes
+        cmp byte [rel rdrand_known],0x0
+        jne near random_mix_known
+        push rbx
+        push rcx
+        push rdx
+        mov eax,0x1
+        cpuid
+        bt ecx,30
+        setc byte [rel rdrand_has]
+        mov byte [rel rdrand_known],0x1
+        pop rdx
+        pop rcx
+        pop rbx
+random_mix_known:
+        mov rax,[rel clock_ticks]
+        cmp byte [rel rdrand_has],0x0
+        je near random_mix_out
+        push rcx
+        push rdx
+        mov ecx,10
+random_mix_try:
+        rdrand rdx
+        jc near random_mix_got
+        dec ecx
+        jnz near random_mix_try
+        jmp near random_mix_none
+random_mix_got:
+        xor rax,rdx
+random_mix_none:
+        pop rdx
+        pop rcx
+random_mix_out:
+        retq
+
 guard_who:      times 20 db 0
 guard_who_end:  db 10, 0
 

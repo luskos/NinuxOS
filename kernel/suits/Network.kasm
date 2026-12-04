@@ -2382,8 +2382,8 @@ mnet_session_key:
         call hmac_sha256
         lea rsi,[rbx+r12]
         lea rdi,[rel suit_start + (d_53a88 - 0x86000)]
-        mov ecx,0x20
-        repe cmpsb
+        call ct_equal32                 ; v3.3.58 (T90): the MAC in even time (repe cmpsb told how much was right)
+        times 2 nop
         jnz short L_880fc
         mov rdi,rbx
         mov rsi,r12
