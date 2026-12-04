@@ -957,7 +957,7 @@ the formats and the rest we shall think of later." So these three stand before t
 ### F. Formats
 
 - [x] **T53. PDF** - loaded and shown. (v3.2.45: its text, in apps/Reader.asmo)
-- [ ] **T54. The file formats most in use** - supported. (v3.2.45: .docx, .odt, .txt, .md, .csv, .json, .xml read by Reader; ZIP by Zipper)
+- [x] **T54. The file formats most in use** - supported. (v3.2.45: .docx, .odt, .txt, .md, .csv, .json, .xml read by Reader; ZIP by Zipper; v3.3.28: .xlsx, .pptx, .epub, .html, .rtf, .gz, .ods, .odp; v3.3.29: UTF-8 shown in the system's letters, Cyrillic as written. What a new format asks for later is a task of its own.)
 
 ### G. NET, META, between machines
 

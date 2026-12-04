@@ -1,11 +1,11 @@
-# NinuxOS - handoff (4 December 2026, v3.3.27)
+# NinuxOS - handoff (4 December 2026, v3.3.29)
 
 For whoever picks the work up next - another assistant, another session, or the owner himself. Read this first,
 then the top of `TODO.md`, then the documents it names for the task at hand.
 
 ## 1. Where we are
 
-- **Version 3.3.27**, branch `main` of `github.com/luskos/NinuxOS`; the owner's copy is
+- **Version 3.3.29**, branch `main` of `github.com/luskos/NinuxOS`; the owner's copy is
   `C:\Users\Vatlot\Desktop\Ninux\NinuxOS_v3`. Every release is a commit; `CHANGELOG.md` has one line a release,
   `TODO.md` the long note of each (newest at the top of the release list) and the open tasks (`- [ ] **Tnnn`).
 - **115 tasks open, 34 closed.** The full list with the owner's own words is in `TODO.md`.
@@ -28,9 +28,12 @@ then the top of `TODO.md`, then the documents it names for the task at hand.
     say who; secrets compared in even time; the Ask relay checks memory (T71); the keeper holds a program that writes
     more than 200 things a minute (T86); keys forgotten at power-off and restart (T84). QC batch run - `docs/QC.md`.
   - **v3.3.26 - v3.3.27, interface**: more windows follow their size (T05/T106; tools/planned.py's template), a window
-    closes into its middle (T150); QC batch run. **Next by the owner's order: formats, languages, kernel, programs**,
+    closes into its middle (T150); QC batch run.
+  - **v3.3.28 - v3.3.29, formats** (T54 done): Reader reads .xlsx, .pptx, .epub, .html, .rtf, .gz, .ods, .odp
+    (pyton/packed.py), and UTF-8 is shown in the system's letters (Windows-1251) - Bulgarian as written. QC run.
+    T12 - T14 wait for Interfacer (a locked text). **Next by the owner's order: languages, kernel, programs**,
     then low priority; on hold stays on hold. QC goes in batches: add to `docs/QC.md`, run it at the end of a group.
-- **Nothing is half-done in the sources**: v3.3.27 is committed and pushed, its sources in the owner's folder; his signed build (Puffus) is still to be made.
+- **Nothing is half-done in the sources**: v3.3.29 is committed and pushed, its sources in the owner's folder; his signed build (Puffus) is still to be made.
 
 ## 2. The owner's standing rules (keep them)
 
@@ -108,7 +111,7 @@ owner then builds with Puffus on his PC.
 ## 6. A first message for the next session (paste it)
 
 > We continue NinuxOS (github.com/luskos/NinuxOS, my copy at C:\Users\Vatlot\Desktop\Ninux\NinuxOS_v3). Read
-> docs/HANDOFF.md first, then DIRECTIVE.md and docs/PARADIGM.md, then the top of TODO.md. We are at v3.3.27. Keep my
+> docs/HANDOFF.md first, then DIRECTIVE.md and docs/PARADIGM.md, then the top of TODO.md. We are at v3.3.29. Keep my
 > rules in HANDOFF section 2 - above all: the version goes up with every change, test in QEMU with a throwaway key
 > (never my key), don't touch MarsCraft. Go on with section 5 from item 1 (T154 step 6), release each step, and keep
 > going down the list without asking unless something cannot be undone.
