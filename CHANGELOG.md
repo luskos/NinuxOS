@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.3.26** (4 December 2026)
+  - More windows follow their size (T05/T106): the ten planned programs, Notifier, Storetry; tools/planned.py's template brought up to date.
 - **v3.3.25** (4 December 2026)
   - Security QC batch run in QEMU (docs/QC.md: what passed, what was not run); the keeper's refusals now reach the log (a wrong length since v3.3.23).
 - **v3.3.24** (4 December 2026)

@@ -56,14 +56,25 @@ def add(o, b):
     return n
 
 
+def _show(wx, wy, ww, wh, lines):
+    window(wx, wy, ww, wh, "Notifier")
+    fill(wx + 12, wy + 36, ww - 24, wh - 48, _c("ground"))
+    text(wx + 20, wy + 44, "The notices of the system, the newest last. ESC closes."[0:(ww - 40) // 8], _c("text_dim"))
+    y = wy + 70
+    for ln in lines:
+        if y + 18 > wy + wh - 12:
+            break
+        text(wx + 20, y, ln[0:(ww - 40) // 8], _c("text"))
+        y = y + 18
+    if len(lines) == 0:
+        text(wx + 20, y, "(no notices yet)", _c("text_dim"))
+
+
 def open(sw, sh):
     ww = 640
     wh = 420
     wx = (sw - ww) // 2
     wy = (sh - 34 - wh) // 2
-    window(wx, wy, ww, wh, "Notifier")
-    fill(wx + 12, wy + 36, ww - 24, wh - 48, _c("ground"))
-    text(wx + 20, wy + 44, "The notices of the system, the newest last. ESC closes.", _c("text_dim"))
     lines = []
     if meta_of("notices", "type") == "text":
         one = ""
@@ -73,14 +84,14 @@ def open(sw, sh):
                 one = ""
             else:
                 one = one + ch
-    y = wy + 70
-    for ln in lines:
-        text(wx + 20, y, ln[0:(ww - 40) // 8], _c("text"))
-        y = y + 18
-    if len(lines) == 0:
-        text(wx + 20, y, "(no notices yet)", _c("text_dim"))
+    _show(wx, wy, ww, wh, lines)
+    asked = window_w()                  # v3.3.26 (T05): it can be pulled by its corner, made whole (T106)
     while True:
         e = poll()
         if e == 1 and key() == 27:
             break
+        if e == 3:
+            ww = window_w()
+            wh = window_h()
+            _show(wx, wy, ww, wh, lines)
     return 0

@@ -31,7 +31,20 @@ TEMPLATE = '''# {name}.asmo - {name} ({task}): a place kept for it. {what}
 # place: its name, its icon, what it is to be - and nothing else. When it is begun, this file is where.
 # (Made by tools/planned.py; once the first line no longer says "a place kept", that tool leaves it alone.)
 
+from look import look_load, look_changed, look_colour, look_element, look_size, look_slider, look_frame, look_fit, look_c, look_renew
 META = {{"type": "icon", "label": "{name}", "kind": "app", "state": "planned", "task": "{task}", "about": "{what}"}}
+
+LK = []         # the look of the system, as it was last read (pyton/look.py): no colour here is this program's own
+
+
+def _c(role):
+    return look_c(LK, role)
+
+
+def _look_new():
+    # has Settings changed the look since it was read: then it is read anew, and 1
+    return look_renew(LK)
+
 
 
 def draw(x, y):
@@ -39,23 +52,33 @@ def draw(x, y):
     fill_round(x + 28, y + 12, 40, 40, {colour}, 8)
     fill_round(x + 32, y + 16, 32, 32, 0x1C1A32, 6)
     text_big(x + 40, y + 16, "{letter}", {colour}, 2)
-    text(x + {lx} + 1, y + 59, "{name}", 0x000000)
-    text(x + {lx}, y + 58, "{name}", 0xFFFFFF)
+    icon_name(x, y, "{name}")
+
+
+def _show(wx, wy, ww, wh):
+    window(wx, wy, ww, wh, "{name}")
+    fill(wx + 12, wy + 40, ww - 24, wh - 52, _c("ground"))
+    text_big(wx + 24, wy + 48, "{name}", {colour}, 2)
+    text(wx + 24, wy + 92, "{what}", _c("text"))
+    text(wx + 24, wy + 114, "{more}", _c("text_dim"))
+    text(wx + 24, wy + 148, "Planned ({task} of the list): the program is not written yet.", _c("warn"))
+    text(wx + 24, wy + wh - 40, "ESC closes", _c("text_dim"))
 
 
 def open(sw, sh):
     wx = (sw - 480) // 2
     wy = (sh - 34 - 220) // 2
-    window(wx, wy, 480, 220, "{name}")
-    fill(wx + 12, wy + 40, 456, 168, 0x0C0B16)
-    text_big(wx + 24, wy + 48, "{name}", {colour}, 2)
-    text(wx + 24, wy + 92, "{what}", 0xECECF5)
-    text(wx + 24, wy + 114, "{more}", 0xC9CEDE)
-    text(wx + 24, wy + 148, "Planned ({task} of the list): the program is not written yet.", 0xFFB020)
-    text(wx + 24, wy + 180, "ESC closes", 0x7A8794)
-    prev = 0
+    ww = 480
+    wh = 220
+    _show(wx, wy, ww, wh)
+    asked = window_w()                  # (T05) a program that asks how big its window is can be pulled by its corner;
+    prev = 0                            # a double click on its title makes it whole (T106)
     while True:
         e = poll()
+        if _look_new() == 1 or e == 3:
+            ww = window_w()
+            wh = window_h()
+            _show(wx, wy, ww, wh)
         if e == 1:
             if key() == 27:
                 break
@@ -65,7 +88,7 @@ def open(sw, sh):
             cursor_show(mx, my)
             b = mouse_buttons()
             if b == 1 and prev == 0:
-                if mx >= wx + 454 and mx < wx + 472 and my >= wy + 6 and my < wy + 24:
+                if mx >= wx + ww - 26 and mx < wx + ww - 8 and my >= wy + 6 and my < wy + 24:
                     break
             prev = b
     cursor_hide()

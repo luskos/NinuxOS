@@ -30,6 +30,8 @@ def _show():
     fill(wx + 12, wy + 36, WW - 24, WH - 48, 0x101018)
     y = wy + 44
     for ln in said:
+        if y + 18 > wy + WH - 12:
+            break
         text(wx + 20, y, ln[0:(WW - 40) // 8], 0xE6E6F0)
         y = y + 18
 
@@ -56,17 +58,20 @@ def _try():
 
 
 def open(sw, sh):
-    global wx, wy
+    global wx, wy, WW, WH
     wx = (sw - WW) // 2
     wy = (sh - WH) // 2
     _say("Storetry - ESC closes")
     _show()
     _try()
     _show()
+    asked = window_w()                  # v3.3.26 (T05): it can be pulled by its corner, made whole (T106)
     while True:
         e = poll()
         if e == 1:
             if key() == 27:
                 return 0
         elif e == 3:
+            WW = window_w()
+            WH = window_h()
             _show()

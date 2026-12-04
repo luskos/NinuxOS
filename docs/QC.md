@@ -33,3 +33,9 @@ each line, and the lines that pass are moved to test/qemu/RESULTS.md.
 - [ ] **v3.3.24 - keys forgotten at power-off** (T84): `key open`, then `restart` - the machine restarts as before; a
   test build that skips the port writes - after power-off the key says locked, `key open` opens it again.
   **Result:** PASSED in part: `sys restart` resets (QEMU runs with -no-reboot and ends there); `sys shutdown` powers off with the key open. The locked-after-a-failed-power-off case: not run (needs a build that skips the ports).
+
+## Interface (v3.3.26 - )
+
+- [ ] **v3.3.26 - windows that follow their size** (T05/T106): Cloud (drawer planned), Notifier and Storetry - pulled
+  by the lower right corner, bigger and smaller: drawn anew to the new size, nothing outside the window; a double click
+  on the title makes it whole and back; ESC and the close button still close.

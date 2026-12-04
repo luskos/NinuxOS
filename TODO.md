@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.3.25 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.3.26 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1262,6 +1262,11 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.3.26** **T05 / T106, more windows that follow their size.** The ten planned programs (Nizon, Nether, Vedit, Vplay, Blender,
+Bible, Cloud, Webcam, Ftp, Vps) can be pulled by their corner and made whole by a double click; tools/planned.py's
+template is now what those files are (the look, icon_name, the window that follows its size), so running it again loses
+nothing. Notifier and Storetry the same. The locked texts (Search, Keys, Ask, PyNamp, Chronos, Calc and the others) are
+not touched. Not run: docs/QC.md, Interface.
 - [ ] **v3.3.25** **The security QC batch (docs/QC.md; the owner: "finish the tasks, then test everything in one good batch").** Run in
 QEMU on a debug image of the worktree with a throwaway key (test/qemu/qc_security.txt, qc_key.txt; store_base and
 store_hand again): a program of the store with a wrong SHA-256 is not started; the shield says who it refused
@@ -4346,7 +4351,7 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.25):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.26):
       126. *A program started from the store (v3.3.22)*: Explorer - archive - "storetry" - F4; The store - programs - Enter on
 storetry: it runs, sees an empty store top, "one step back: False"; the cabinet's Storetry then shows "@storetry/".
       125. *A program kept in the store (v3.3.21)*: Explorer - archive - type "storetry" - F4: "kept in the store as
