@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.3.54 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.3.55 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -892,6 +892,11 @@ the formats and the rest we shall think of later." So these three stand before t
   Grid, Lighting, Debug (edges). The first real step to our DLSS: Settings - Upscale 2x / 3x draws a quarter or a
   ninth of the dots and shows them bigger. Next on that road (docs/ENGINE_LAB.md): the photons that keep their
   colour, shading in turns, a frame made between two, the meter that calls a True Frame, the Intel chip mixing.
+  v3.3.55: the second step on that road - Temporal 2x (Settings, Upscale): while anything moves a quarter of the dots
+  is drawn and shown twice as big; once the view stands still the full picture is drawn in two turns of every other
+  column, then only shown - a still scene costs nothing (the T axis of ENGINE_LAB: exact with a still camera). A key
+  of the eye, every thing and the switches says when anything changed. Next: the turns while moving too (the colour
+  kept from the last turn, moved by the camera's step - the frame made between two), then the meter.
 
 - [ ] **T127. A memory "zipper" (the owner, 14 October 2026).** "Can a zipper go through the data of a bank and zip it,
   with a database of bit patterns written beforehand ... shortening the information would raise the MT/s." [Claude:
@@ -1578,6 +1583,10 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.3.55** **Engine: Temporal 2x, the next step on the road to our DLSS (T126).** Settings - Upscale - temporal 2x: while
+anything moves, a quarter of the dots is drawn and shown twice as big; when the view stands still, the full picture
+is drawn in two turns of every other column and then only shown - a scene that does not change costs nothing. The
+Profiler counts the frames shown with nothing drawn. Compiled, not tried in QEMU (docs/QC.md).
 - [ ] **v3.3.54** **SMAP's last steps planned closer (T70).** One thing more stands before the bit: the desk and the kernel's own round
 run on the kernel's tables, where the heap is still open to ring 3 - with SMAP on they would stop. So first the desk
 gets tables of its own and the kernel's close; then one guard pair at the doors instead of one per function, a CLAC
@@ -4862,7 +4871,7 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.54):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.55):
       126. *A program started from the store (v3.3.22)*: Explorer - archive - "storetry" - F4; The store - programs - Enter on
 storetry: it runs, sees an empty store top, "one step back: False"; the cabinet's Storetry then shows "@storetry/".
       125. *A program kept in the store (v3.3.21)*: Explorer - archive - type "storetry" - F4: "kept in the store as

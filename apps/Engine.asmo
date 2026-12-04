@@ -70,7 +70,7 @@ FOLDERS = ["Environment", "Characters", "UI"]
 COLOURS = [0xB0B4C8, 0x8A6A44, 0x5D8CFF, 0x3FB27F, 0xD0503A, 0xE0B040, 0x9A5CD8, 0x606878]
 TABS = ["Scene", "Game", "Blueprint", "Profiler"]
 FIELDS = ["Position X", "Position Y", "Position Z", "Rotation", "Scale X", "Scale Y", "Scale Z"]
-UPS = ["Native", "Upscale 2x", "Upscale 3x"]
+UPS = ["Native", "Upscale 2x", "Upscale 3x", "Temporal 2x"]
 MENUS = ["File", "Edit", "GameObject", "Component", "Window", "Help", "Play", "Pause", "Stop", "Build", "Cook", "Settings"]
 ITEMS = [["New scene", "Open", "Save", "Revert", "-", "Export FBX*", "Import FBX*"],
          ["Undo", "Redo*", "-", "Duplicate", "Delete", "-", "Preferences*"],
@@ -79,7 +79,7 @@ ITEMS = [["New scene", "Open", "Save", "Revert", "-", "Export FBX*", "Import FBX
          ["Show hierarchy", "Show inspector", "Show console", "-", "Camera view", "Blueprint", "Profiler"],
          ["Keys", "About", "Documentation*"],
          [], [], [], [], [],
-         ["Upscale: native", "Upscale: 2x", "Upscale: 3x", "-", "Floor tiles 100", "Floor tiles 200", "-",
+         ["Upscale: native", "Upscale: 2x", "Upscale: 3x", "Upscale: temporal 2x", "-", "Floor tiles 100", "Floor tiles 200", "-",
           "Photon light*", "Temporal frames*", "Ray traced shadows*", "Intel chip (eu)*"]]
 TOOLS = ["Select", "Move", "Rotate", "Scale", "|", "Snap", "Grid", "|", "Camera", "Lighting", "|", "Script", "Material",
          "Blueprint", "|", "Debug", "Console"]
@@ -132,6 +132,17 @@ BH = 0
 CY = 0
 P = 0
 PW = 0
+# v3.3.55 (T126, the DLSS road): Temporal 2x - moving, a quarter of the dots drawn and shown twice as big; still,
+# the full picture PF is drawn in two turns of every other column (CS = 2, CP = the turn), then only shown: a scene
+# that does not change costs nothing. The key says whether anything changed (the eye, a thing, the choice).
+PF = 0
+PFW = 0
+PFH = 0
+CS = 1
+CP = 0
+tkey = -1
+tdone = 0
+tsaved = 0
 PH = 0
 FOC = 300
 FD = []
@@ -362,6 +373,8 @@ def _fill_quad(f):
         x1 = PW - 1
     col = FC[f]
     x = x0
+    if CS > 1:
+        x = x0 + (CP - x0 % CS + CS) % CS
     while x <= x1:
         lo = 100000
         hi = -100000
@@ -391,7 +404,7 @@ def _fill_quad(f):
             e = e + 1
         if lo <= hi:
             picture_strip(P, x, lo, hi + 1, col)
-        x = x + 1
+        x = x + CS
 
 
 def _line(x0, y0, x1, y1, col):
@@ -408,7 +421,7 @@ def _line(x0, y0, x1, y1, col):
     while i <= n:
         x = x0 + dx * i // n
         y = y0 + dy * i // n
-        if x >= 0 and x < PW and y >= 0 and y < PH:
+        if x >= 0 and x < PW and y >= 0 and y < PH and (CS == 1 or x % CS == CP):
             picture_dot(P, x, y, col)
         i = i + 1
     return 1
@@ -463,12 +476,18 @@ def _render():
             sky = _shade(COL[i], 420)
         i = i + 1
     horizon = (PH >> 1) - FOC * _sin(pitch) // (_cos(pitch) + 1)
-    picture_fill(P, 0x0E0E16)
+    if CS == 1:
+        picture_fill(P, 0x0E0E16)
+    else:
+        x = CP
+        while x < PW:
+            picture_strip(P, x, 0, PH, 0x0E0E16)
+            x = x + CS
     if horizon > 0:
-        x = 0
+        x = CP
         while x < PW:
             picture_strip(P, x, 0, horizon, sky)
-            x = x + 1
+            x = x + CS
     xs = []
     ys = []
     zs = []
@@ -557,9 +576,9 @@ def _render():
         if sel < len(NAME) and KIND[sel] != 3 and KIND[sel] != 5 and KIND[sel] != 6:
             _box(sel, xs, ys, zs)
             _wire(sel, xs, ys, zs, 0xFFB020)
-        ax = 30 // up + 6
-        ay = PH - 30 // up - 6
-        n = 24 // up + 4
+        ax = 30 * PW // VW + 6
+        ay = PH - 30 * PH // VH - 6
+        n = 24 * PW // VW + 4
         _dir(1024, 0, 0)
         _line(ax, ay, ax + QX * n // 1024, ay - QY * n // 1024, 0xE04848)
         _dir(0, 1024, 0)
@@ -600,7 +619,7 @@ def _pill(x, y, label, fg, bg):
 
 
 def _layout():
-    global LX, LWW, RX, RWW, VX, VY, VW, VH, BY, BH, CY, P, PW, PH, FOC
+    global LX, LWW, RX, RWW, VX, VY, VW, VH, BY, BH, CY, P, PW, PH, FOC, PF, PFW, PFH, tkey
     BY = WY + 36 + 24 + 30             # under the title, the menu, the tools
     BH = WH - 36 - 24 - 30 - 24        # down to the line of state
     LWW = 0
@@ -622,8 +641,13 @@ def _layout():
         VW = 160
     if VH < 100:
         VH = 100
-    w = VW // up
-    h = VH // up
+    w = VW // _uf()
+    h = VH // _uf()
+    if up == 4 and (PF == 0 or PFW != VW or PFH != VH):
+        PF = picture(VW, VH)
+        PFW = VW
+        PFH = VH
+        tkey = -1
     if P == 0 or PW != w or PH != h:
         P = picture(w, h)
         PW = w
@@ -927,7 +951,8 @@ def _show_profiler():
     lines = ["frame          " + str(frame_ms) + " ms   (" + str(1000 // frame_ms) + " FPS)",
              "faces drawn    " + str(faces) + "   triangles " + str(faces * 2),
              "turned away    " + str(culled),
-             "drawn at       " + str(PW) + " x " + str(PH) + " dots, shown " + str(PW * up) + " x " + str(PH * up),
+             "drawn at       " + str(PW) + " x " + str(PH) + " dots, shown " + str(PW * _uf()) + " x " + str(PH * _uf()),
+             "still frames   " + str(tsaved) + " shown with nothing drawn (Temporal 2x)",
              "upscale        " + UPS[up - 1],
              "frames         " + str(frames),
              "objects        " + str(len(NAME))]
@@ -938,7 +963,7 @@ def _show_profiler():
     y = VY + 40 + len(lines) * 20 + 10
     fill(VX + 16, y, VW - 32, 1, _c("line"))
     text(VX + 16, y + 10, "The road to our own DLSS (T126, docs/ENGINE_LAB.md):", _c("text_dim"))
-    road = ["1. draw fewer dots, show them bigger        - here: Settings, Upscale",
+    road = ["1. draw fewer dots, show them bigger        - here: Settings, Upscale (Temporal 2x: still = free)",
             "2. colour kept on photons, shaded in turns - 52.6 dB at 30% of the work",
             "3. a frame between two, made backward      - 32.8 dB, no shading",
             "4. a True Frame when the meter says < 40 dB",
@@ -950,6 +975,65 @@ def _show_profiler():
             col = _c("on")
         text(VX + 16, y + 30 + j * 18, road[j], col)
         j = j + 1
+
+
+def _uf():
+    # how many times bigger the small picture is shown: temporal moves at 2x
+    if up == 4:
+        return 2
+    return up
+
+
+def _tkey():
+    # everything that changes the view, in one number: the eye, every thing, the choice, the switches
+    k = yaw * 7 + pitch * 131 + dist * 17 + TX * 3 + TY * 5 + TZ * 11 + sel * 977 + tab * 31
+    k = k + lighting * 41 + grid * 43 + debug * 47 + tile * 53 + len(NAME) * 59
+    i = 0
+    while i < len(NAME):
+        k = (k * 31 + OX[i] * 3 + OY[i] * 5 + OZ[i] * 7 + SX[i] + SY[i] * 13 + SZ[i] * 19 + ROT[i] * 23) & 0xFFFFFFF
+        k = (k * 31 + COL[i] + MET[i] * 29 + RGH[i] * 37 + KIND[i]) & 0xFFFFFFF
+        i = i + 1
+    return k
+
+
+def _temporal():
+    # Temporal 2x: moving - the small picture; still - two turns of the full one, then it is only shown
+    global P, PW, PH, FOC, CS, CP, tkey, tdone, tsaved, frame_ms
+    k = _tkey()
+    if k != tkey:
+        tkey = k
+        tdone = 0
+        _render()
+        picture_show(P, VX, VY, 2)
+        return 0
+    if tdone >= 2:
+        tsaved = tsaved + 1
+        frame_ms = 1
+        picture_show(PF, VX, VY, 1)
+        return 0
+    sp = P
+    sw = PW
+    sh = PH
+    sf = FOC
+    P = PF
+    PW = PFW
+    PH = PFH
+    FOC = PFH
+    CS = 2
+    CP = tdone
+    _render()
+    CS = 1
+    CP = 0
+    P = sp
+    PW = sw
+    PH = sh
+    FOC = sf
+    tdone = tdone + 1
+    if tdone >= 2:
+        picture_show(PF, VX, VY, 1)
+    else:
+        picture_show(P, VX, VY, 2)
+    return 0
 
 
 def _show_view():
@@ -974,10 +1058,14 @@ def _show_view():
     else:
         if tab == 1:
             _game_eye(1)
-        _render()
+        if up == 4:
+            _temporal()
+        else:
+            _render()
         if tab == 1:
             _game_eye(0)
-        picture_show(P, VX, VY, up)
+        if up != 4:
+            picture_show(P, VX, VY, up)
         if tab == 1:
             text(VX + 10, VY + 8, "GAME - through Camera", _c("text_dim"))
     fy = VY + VH
@@ -1238,6 +1326,9 @@ def _act(t):
     elif t == "Upscale: 3x":
         up = 3
         _log("[render] a ninth of the dots drawn, shown three times as big")
+    elif t == "Upscale: temporal 2x":
+        up = 4
+        _log("[render] temporal: moving at a quarter, still made sharp in two turns, then shown for nothing")
     elif t == "Floor tiles 100":
         tile = 100
     elif t == "Floor tiles 200":

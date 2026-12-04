@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.3.55** (4 December 2026)
+  - Engine: Temporal 2x - moving at a quarter of the dots, still made sharp in two turns and then shown for nothing (T126).
 - **v3.3.54** (4 December 2026)
   - T70: SMAP's steps 2b - 5 written out - the desk's own tables and the kernel's closed come before the bit.
 - **v3.3.53** (4 December 2026)

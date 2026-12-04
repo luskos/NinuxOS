@@ -206,3 +206,14 @@ Off at every start; nothing changes until it is turned on. In the shell (or the 
   **Result:**
 - [ ] **`ownpages off`**: programs started after it are as before.
   **Result:**
+
+### v3.3.55 - Engine: Temporal 2x (T126, the DLSS road) - to try
+- [ ] **Settings - Upscale: temporal 2x**: the console says "[render] temporal ..."; turning the camera (arrows,
+  mouse) the view is soft (a quarter of the dots, shown 2x) and quick; let go - within two frames it is sharp, as
+  Native; the Profiler counts "still frames shown with nothing drawn" going up while nothing moves.
+  **Result:**
+- [ ] **changes wake it**: choose another thing, move one in the Inspector, Play (things float) - the view follows
+  at once (soft while moving), never an old picture left; the Game tab the same; the window made bigger - right.
+  **Result:**
+- [ ] **the axes in the corner** are the same size in Native, 2x, 3x and Temporal.
+  **Result:**
