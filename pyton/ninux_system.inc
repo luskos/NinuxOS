@@ -1133,6 +1133,9 @@ ninux_shell_have:
 sys_task_mine:                          ; -> the place of the multiplexer this program runs in (v3.1.77)
         mov edi, 6
         NINUX_API 0x118
+sys_join_place:                         ; -> the place of my other half in a joined window, -1: not joined (v3.3.41, T104)
+        mov edi, 0x2b
+        NINUX_API 0x118
 sys_relay_put:                          ; (a name, a text): left under that name for another program -> its length + 1; 0: not taken (v3.1.76)
         sub rsp, 24
         mov [rsp], rdi

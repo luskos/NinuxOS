@@ -1,0 +1,71 @@
+qemu -smp 2 -m 2G -cpu max
+# QC (docs/QC.md, interface): v3.3.41 - two programs joined in one window (T104). The network on; Printer started and
+# a printer added (10.0.2.2, the host: test/qemu/printer_listen.py); Npad started over it, a text typed; Alt + J joins
+# Npad (clicked last) with Printer (clicked before it) beside it; F6 hands Npad's text to Printer, which prints it (the listener must get it); the
+# divider pulled left; the pair moved by Npad's bar (Printer follows); Alt + J stands Printer below; Alt + J parts them.
+waitlog [chain] the system started 120
+wait 6
+moveto 447 323
+click
+click
+wait 8
+type sys net on
+wait 12
+type start printer
+wait 25
+moveto 650 228
+click
+wait 2
+text office
+moveto 650 262
+click
+wait 2
+text 10.0.2.2
+moveto 660 370
+click
+wait 4
+moveto 300 600
+click
+wait 2
+type start npad
+wait 25
+moveto 500 400
+click
+wait 2
+text Hello from Npad through the joined window.
+wait 2
+moveto 836 400
+click
+wait 2
+moveto 500 400
+click
+wait 2
+snap j_00_two
+key alt-j
+wait 6
+snap j_10_joined
+key f6
+wait 12
+snap j_20_handed
+moveto 636 300
+press
+moveto 600 300
+moveto 560 300
+wait 2
+snap j_30_divider_held
+release
+wait 6
+snap j_40_divider_let
+moveto 300 82
+press
+moveto 320 120
+moveto 340 150
+release
+wait 6
+snap j_50_moved
+key alt-j
+wait 6
+snap j_60_below
+key alt-j
+wait 6
+snap j_70_apart

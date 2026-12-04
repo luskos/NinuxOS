@@ -13,9 +13,11 @@
 # The network must be on (the shell: `net on`). Not yet: a printer on USB (the printer class: a device
 # that takes a stream of bytes - its driver is the next piece), IPP, PostScript, pictures; a program
 # handing its text to Printer through the relay.
+# Joined with another program (Alt + J, T104), Printer prints what that program hands it (Npad: F6).
 # Keys: Tab - the next field; Enter - add the printer typed; Up, Down - choose; ESC - leave.
 
 from look import look_load, look_changed, look_colour, look_element, look_size, look_slider, look_frame, look_fit, look_c, look_renew
+from join import join_other, join_has, join_take
 META = {"type": "icon", "label": "Printer", "kind": "app", "task": "T103", "about": "Printers on the network: kept, chosen, a text sent to one."}
 
 LK = []
@@ -407,6 +409,12 @@ def open(sw, sh):
             prev = b
         if _watch() == 1:
             redo = 1
+        if sending == 0 and join_has() > 0:          # v3.3.41 (T104): what my other half hands me is printed
+            t = join_take()
+            if len(t) > 0:
+                _send(t)
+                says = says + " (from " + join_other() + ")"
+                redo = 1
         if redo == 1:
             _show()
     cursor_hide()

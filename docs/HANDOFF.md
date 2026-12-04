@@ -1,4 +1,4 @@
-# NinuxOS - handoff (4 December 2026, v3.3.40)
+# NinuxOS - handoff (4 December 2026, v3.3.41)
 
 For whoever picks the work up next - another assistant, another session, or the owner himself. Read this first,
 then the top of `TODO.md`, then the documents it names for the task at hand.
@@ -44,6 +44,9 @@ then the top of `TODO.md`, then the documents it names for the task at hand.
     files of every format), T162 (the suit of the system - facets worn in slots, WoW's character window).
   - **v3.3.32, kernel batch 2** (T70): SMEP on for every program's turn; off for the ring-0 desk and around hw_call.
     QC run. New, written only: T163 (shadows left after a window closes - seen in QC too), T164 (Bags' icons).
+  - **v3.3.41**: join_* in New.kasm (T104: Alt + J, the divider through window_corner / window_sizing, the
+    other half following through window_snap -> join_follow; programs function 0x2B; pyton/join.ptn); Engine Studio
+    laid out as the owner's picture (T126). **The owner tests himself now: no QEMU runs, only builds that compile.**
   - **v3.3.40**: programs, no kernel change: apps/Engine.asmo (T126, the studio of the 3D engine - the owner asked
     for it with a picture; next: Photon draws its view), apps/Printer.asmo (T103, port 9100), Npad (T100), Layers (T106).
     The owner's order for the P list: T91, T95, T99, T100, T103, T104, T106, T108, T114, (T125 on hold), T126.
@@ -65,7 +68,7 @@ then the top of `TODO.md`, then the documents it names for the task at hand.
     **Next**: what is left of the kernel needs a new layout of memory (T69 NX: code apart from data in a program's
     8 MB; T72 fences; SMAP; the desk as a ring-3 task) - then programs,
     then low priority; on hold stays on hold. QC goes in batches: add to `docs/QC.md`, run it at the end of a group.
-- **Nothing is half-done in the sources**: v3.3.40 is committed and pushed, its sources in the owner's folder; his signed build (Puffus) is still to be made.
+- **Nothing is half-done in the sources**: v3.3.41 is committed and pushed, its sources in the owner's folder; his signed build (Puffus) is still to be made.
 
 ## 2. The owner's standing rules (keep them)
 
@@ -143,7 +146,7 @@ owner then builds with Puffus on his PC.
 ## 6. A first message for the next session (paste it)
 
 > We continue NinuxOS (github.com/luskos/NinuxOS, my copy at C:\Users\Vatlot\Desktop\Ninux\NinuxOS_v3). Read
-> docs/HANDOFF.md first, then DIRECTIVE.md and docs/PARADIGM.md, then the top of TODO.md. We are at v3.3.40. Keep my
+> docs/HANDOFF.md first, then DIRECTIVE.md and docs/PARADIGM.md, then the top of TODO.md. We are at v3.3.41. Keep my
 > rules in HANDOFF section 2 - above all: the version goes up with every change, test in QEMU with a throwaway key
 > (never my key), don't touch MarsCraft. Go on with section 5 from item 1 (T154 step 6), release each step, and keep
 > going down the list without asking unless something cannot be undone.

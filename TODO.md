@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.3.40 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.3.41 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -659,7 +659,16 @@ the formats and the rest we shall think of later." So these three stand before t
   side hands over messages (bytes with a length), neither sees the other's memory, the system carries them and may
   look at them; a program gets a channel only to the one it is joined with, and only because the person joined them.
   What it must not be: shared memory, or one program driving the other's keys. First step: the frame and the divider
-  for any two programs; then `join_send` / `join_take` for PyTon; then the console as the lower half.]
+  for any two programs; then `join_send` / `join_take` for PyTon; then the console as the lower half.
+  v3.3.41: the first two steps made (kernel/New.kasm, "two programs joined in one window"): Alt + J joins the window
+  in front with the highest one under it - the other stands right beside it, as tall if it draws by its size (both
+  kept on the screen); Alt + J again stands it below, once more parts them; either taken by its bar moves both; the
+  last 8 dots of the first, by the side of the second, are the divider - held, a blue bar shows it, let go, both take
+  their sizes. The channel: the programs function 0x2B (my other half's place), pyton/join.ptn (join_other,
+  join_send, join_has, join_take) over the relay boxes NAME.join. Used: Npad's F6 hands the marked text (or all) to its
+  other half; Printer prints what its other half hands it. Seen in QEMU: Npad joined with the console Deskoff (the
+  owner's example - the console beside, then below). Left: the divider drawn between the two (now the desk shows in
+  the gap), joining by dragging one window onto another, more than one pair, the console following its size.]
 - [ ] **T105. Vatman on the SSD (the owner, 12 October 2026)** - "the SSD is almost RAM ... is there a way to put Vatman
   there too?" [Claude: a row can lie on the disk as well as in memory - a circuit's row element then names sectors,
   and the controller brings a piece of the row into memory, works it and writes it back, piece after piece: rows far
@@ -848,6 +857,19 @@ the formats and the rest we shall think of later." So these three stand before t
   scene kept as the text object `engine_scene`. Next for it, in this order: Photon draws the view (its keys already
   work: photon maps, the T axis), shapes other than boxes (the spheres of T97), collision (idea 4), a scene as an
   object with DATA in PARADIGM's common language instead of text, scripts of a thing in PyTon.
+  The owner, on seeing it (4 December 2026): "it does not look like an engine ... at least leave the stubs with the
+  menus as you were shown ... it has to be seen, tested, worked on in that direction ... we are after DLSS 5".
+  v3.3.41: Engine Studio laid out as the picture, every part in its place - the menu File, Edit, GameObject,
+  Component, Window, Help | Play, Pause, Stop | Build, Cook, Settings with its lists (what is not made yet is marked *
+  and says so in the console); the tools Select, Move, Rotate, Scale | Snap, Grid | Camera, Lighting | Script,
+  Material, Blueprint | Debug, Console; Hierarchy with the picture's 15 objects, their marks (Static, BP, C++), the
+  folders, + Del Copy; the view's tabs Scene, Game (through the camera object), Blueprint (the chosen object's
+  logic as nodes, read only), Profiler (the frame's cost and the road to our DLSS); under the view triangles, FPS,
+  Perspective, Lit, World; Inspector: Transform, Mesh & Materials (Metallic, Roughness - metal mirrors the sky),
+  Components (Edit / Open), Tags & Layers; the console; the line of state. Undo (Ctrl+Z), Duplicate, Delete, Snap,
+  Grid, Lighting, Debug (edges). The first real step to our DLSS: Settings - Upscale 2x / 3x draws a quarter or a
+  ninth of the dots and shows them bigger. Next on that road (docs/ENGINE_LAB.md): the photons that keep their
+  colour, shading in turns, a frame made between two, the meter that calls a True Frame, the Intel chip mixing.
 
 - [ ] **T127. A memory "zipper" (the owner, 14 October 2026).** "Can a zipper go through the data of a bank and zip it,
   with a database of bit patterns written beforehand ... shortening the information would raise the MT/s." [Claude:
@@ -1420,6 +1442,15 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.3.41** **Two programs in one window (T104); Engine Studio as the owner's picture (T126).** The owner (4 December 2026): "go
+on with T104, then come back to this step and finish it as a mockup, at least the menus as they should be ... we are
+after DLSS 5". (1) T104: Alt + J joins the window in front with the one under it - side by side, Alt + J again one
+below the other, once more apart; the two move as one; the divider between them is pulled (a blue bar while held);
+the channel between the two halves: the programs function 0x2B and pyton/join.ptn over the relay (Npad F6 hands its
+text, Printer prints what it is handed). (2) Engine Studio: the menu with its lists, the tools, Hierarchy with the
+picture's objects, marks and folders, the tabs Scene, Game, Blueprint, Profiler, the Inspector with Mesh & Materials,
+Components, Tags & Layers, the console, the line of state; Undo, Duplicate, Snap, Grid, Lighting, Debug; Upscale 2x /
+3x, the first step to our own DLSS. Tried in QEMU (docs/QC.md, Interface and Programs).
 - [ ] **v3.3.40** **Engine, the studio of the 3D engine (T126); Printer (T103); Npad's reader in four languages (T100); Layers follows
 its size (T106).** The owner (4 December 2026), with a picture of an engine's studio: "take the engine on as a Ninux
 program ... T126 is exactly for the engine", and to work the P list in its order. (1) apps/Engine.asmo, the object
@@ -4628,7 +4659,7 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.40):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.41):
       126. *A program started from the store (v3.3.22)*: Explorer - archive - "storetry" - F4; The store - programs - Enter on
 storetry: it runs, sees an empty store top, "one step back: False"; the cabinet's Storetry then shows "@storetry/".
       125. *A program kept in the store (v3.3.21)*: Explorer - archive - type "storetry" - F4: "kept in the store as

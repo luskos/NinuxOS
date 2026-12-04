@@ -1,0 +1,32 @@
+# join.ptn - the channel between the two halves of a joined window (T104; NinuxOS v3.3.41).
+# The person joins two windows (Alt + J); then each program may hand the other texts. They go through
+# the relay into the box NAME.join of the other half: neither sees the other's memory, the system carries
+# every text, and the channel is there only while the two are joined.
+#   join_other()      the name of my other half, "" when my window is not joined
+#   join_send(text)   a text to my other half -> its length + 1; 0: not joined, or not taken
+#   join_has()        how long the first text waiting for me is (+ 1); 0: nothing
+#   join_take()       that text ("" when nothing waits)
+
+
+def join_other():
+    p = join_place()
+    if p < 0:
+        return ""
+    return task_name(p).strip()
+
+
+def join_send(text):
+    n = join_other()
+    if n == "":
+        return 0
+    return relay_put(n + ".join", text)
+
+
+def join_has():
+    return relay_has(task_name(task_mine()).strip() + ".join")
+
+
+def join_take():
+    if join_has() == 0:
+        return ""
+    return relay_take(task_name(task_mine()).strip() + ".join")

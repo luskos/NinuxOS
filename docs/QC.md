@@ -63,6 +63,16 @@ each line, and the lines that pass are moved to test/qemu/RESULTS.md.
   bytes, lines ended by CR LF and a form feed after. Not tried: Npad's other languages (no Cyrillic keyboard in the
   script), Layers pulled bigger (the same code as Storetry's), a real printer, PCL.
 
+- [ ] **v3.3.41 - two programs in one window** (T104; test/qemu/qc_join.txt, the listener test/qemu/printer_listen.py).
+  To try: Alt + J on the window in front - the highest window under it stands beside it; Alt + J below; Alt + J apart;
+  either moved by its bar takes the other along; the divider (the last 8 dots of the first) pulled; Npad F6 hands
+  its text to a joined Printer, which prints it. Seen by Claude before the owner took the testing over: the join, the
+  move together, the divider, below and apart worked with Npad and the console Deskoff; Printer as the other half
+  and its print through the channel were not seen (the script joined the console).
+- [ ] **v3.3.41 - Engine Studio as the owner's picture** (T126; test/qemu/qc_engine.txt). To try: every menu opens its
+  list, the tools switch, Hierarchy chooses, Game / Blueprint / Profiler, Inspector - and +, Metallic, Roughness,
+  Settings - Upscale 2x and 3x, Undo, Save and Open. Not seen yet.
+
 ## Formats (v3.3.28 - )
 
 - [x] **v3.3.28 - more formats in Reader** (T54): pyton/examples/formats_more_example.py the same under Python and

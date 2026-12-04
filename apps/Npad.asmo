@@ -39,6 +39,7 @@
 
 from look import look_load, look_changed, look_colour, look_element, look_size, look_slider, look_frame, look_fit, look_c, look_renew, look_dropdown, look_list
 from storehere import sh_handed, sh_hload, sh_hsave, sh_hdone
+from join import join_other, join_send
 META = {"type": "icon", "label": "Npad", "kind": "app", "icon": "icon_notepad"}
 
 LK = []         # the look of the system, as it was last read (pyton/look.ptn): no colour here is this program's own
@@ -1249,6 +1250,28 @@ STARTS = []
 LENS = []
 
 
+def _hand():
+    # v3.3.41 (T104): what is marked - or the whole text - handed to the program my window is joined with
+    other = join_other()
+    if other == "":
+        _status("Not joined: Alt + J joins this window with the one beside it, then F6 hands it the text.")
+        return 0
+    a = 0
+    b = len(TX)
+    if sel >= 0 and sel != cur:
+        a = sel
+        b = cur
+        if a > b:
+            a = cur
+            b = sel
+    t = textof(TX[a:b])
+    if join_send(t) > 0:
+        _status("Handed to " + other + ": " + str(len(t)) + " letters.")
+    else:
+        _status("Not taken by " + other + ".")
+    return 1
+
+
 def _settings():
     # v3.3.40 (T100): the reader's pace as it was left - words a minute, a letter's time, by letters or by words
     global wpm, lms, by_letter
@@ -1338,6 +1361,8 @@ def open(sw, sh):
                 _open()
             elif k == 0x95:
                 _read()
+            elif k == 0x96:                                 # v3.3.41 (T104): F6 - the text to my other half
+                _hand()
             elif k == 9 and focus == 0:
                 focus = 1
                 _bar()
