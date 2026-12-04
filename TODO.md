@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.3.63 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.3.64 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1339,9 +1339,23 @@ other ways round." A task for each fence; each says what it stops. [Claude's lis
   api_image / api_image_fit (their width x height), mem_free (only a block of the program's own heap).] [v3.3.63:
   mem_free at the door: a program with memory of its own gives back only a block inside its own 8 MB (door_free) -
   before, any address its tables let it touch passed, and a block of the kernel's open heap given back would have
-  been handed out again while the kernel still used it. The desk (no memory of its own yet) as before.]
+  been handed out again while the kernel still used it. The desk (no memory of its own yet) as before.] [v3.3.64: the
+  pictures of api_image (rdx) and api_image_fit (r8) asked whole at the door - the head, then width x height x 4 of
+  dots (door_picture_ok; a side over 16384 refused). Left at the doors: the objects of ob_meta, ob_call, api_ob_call,
+  meta_lines - their head's length to be read first, then asked whole; with T73's keys they are asked once more:
+  is this object of a kind the program has a key to.]
 - [ ] **T72. A fence at the end of every stack and bank** - a page nobody may touch after each stack and between banks, and a number at the foot of a frame that must still be there on the way back: an overrun stops at once instead of becoming somebody's way in. [v3.3.36: a page nobody may touch under every program's stack (256 KB; `switches` counts the fences). Left: the kernel's stack of each task (in the kernel's 2 MB pages), fences between the blocks of a program's memory (a page each - costly for many small ones; the PyTon heap is one block), the number at the foot of a frame (a cost on every call; PyTon checks its bounds itself).]
-- [ ] **T73. A program sees its own objects and no others** - today a program of the desk can read any object of the cabinet. Each should reach its own, and another's only through the relay. Stops the stealing of what a person keeps.
+- [ ] **T73. A program sees its own objects and no others** - today a program of the desk can read any object of the cabinet. Each should reach its own, and another's only through the relay. Stops the stealing of what a person keeps. [The owner,
+  4 December 2026 - the keymaker of the Matrix, the corridors of doors: every program is an object with data, and a
+  program is bound to the kinds of data its work is. A viewer of pictures opens pictures; an editor takes a picture's
+  data from another object relationally, through its door - not the object whole; a program whose aim is not zip
+  files has no key to a zip's blob and cannot work with it. A program reaches only the drawer it is given to look
+  in, and only the objects of its kinds: no key to the path where they lie, no key to work with what is in them.
+  Claude: so a program's META says its keys - the kinds it opens (picture, text, zip ...), the drawers it may look
+  in, what it may write; the system's search and open (ob_by_name, ob_by_number, ob_meta, ob_call, load_text,
+  data_take) answer it only with objects its keys fit, the rest as if they were not there; another's data only
+  through a door (the relay, T119) that hands the part asked, never the blob. The Sentinel signs the keys with the
+  program, so a program cannot give itself more. The settings page (T169) shows each program's keys.]
 - [ ] **T74. The start is proved from the first sector on** - the boot sector checks the kernel, the kernel its suits and the Sentinel's list (this last is done); nothing a program can reach may write the first sectors. On UEFI: our own key for Secure Boot. Stops a kit that settles under the system.
 - [ ] **T75. The kernel looks at itself while it runs** - now and then the Sentinel's sums are taken again of the kernel's code in memory and of the tables programs call through; a change is said and the machine stops. Stops what hides inside the kernel. [v3.3.31: the cellar (T95) watches api_table and the IDT once a second - a changed line must lead into the kernel, else the machine stops; only while the floors stand (`floors on`). Left: the kernel's code itself (it mixes data, so a sum of it changes rightly), the floors on by default.]
 - [ ] **T76. Updates and packages only signed, never older** - what comes by NET to be run is taken by the build's signature alone, and never a version older than the one in place (an old fault brought back). [nx.update, nx.pack.] [v3.3.31: the build signs its version into the Sentinel's list; `update` from a stick refuses an older system (seen in QEMU). Left: the same for what comes by NET, when nx.update is written.]
@@ -1627,6 +1641,12 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.3.64** **T71: pictures checked whole at the door; T73 gets the owner's keymaker.** A picture handed to the system to draw is
+asked whole - its head, then all its dots - so it cannot run over into the kernel's memory and show it. T73 now holds
+the owner's design: a program has keys only to the kinds of data its work is and the drawers it is given; the rest is
+as if it were not there, another's data only through a door. T171 notes: the other assemblies when there is hardware
+to try them on; PyTon's win64 target makes Windows programs of PyTon, it runs none on NinuxOS. Built in a copy, not
+tried in QEMU.
 - [ ] **v3.3.63** **T71: a program gives back only its own memory.** The door of mem_free let a program give back any block it could
 touch - one of the kernel's open heap too, which the kernel would then hand out again while still using it. Now a
 program with memory of its own may give back only what lies in its own 8 MB. Built in a copy, not tried in QEMU.
@@ -4949,7 +4969,7 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.63):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.64):
       126. *A program started from the store (v3.3.22)*: Explorer - archive - "storetry" - F4; The store - programs - Enter on
 storetry: it runs, sees an empty store top, "one step back: False"; the cabinet's Storetry then shows "@storetry/".
       125. *A program kept in the store (v3.3.21)*: Explorer - archive - type "storetry" - F4: "kept in the store as
@@ -6389,7 +6409,9 @@ behind home connections, abuse, emergency calls, law). Joins T118. Not begun: th
 - [ ] **T171. Every kind of assembly** - "is support for all variations of assembly added?" [Claude: today one: x86-64
   in NASM's Intel syntax (the kernel, the suits, what py2asm writes; PyTon's targets ninux and win64). To add: the
   other spellings of x86 (GAS / AT&T, MASM, FASM) read and turned into NASM; then other processors (ARM64, RISC-V) -
-  with T121 (a kernel for every architecture).]
+  with T121 (a kernel for every architecture).] [The owner: later - there is nothing for them to run on yet; when
+  there is, they are tested. PyTon's win64 target builds a PyTon program as a Windows program (to try PyTon on the
+  owner's PC); it does not run Windows programs on NinuxOS.]
 - [ ] **T172. The world's languages turned into ours: CyTon, SharpTon, JasTon, JayTon ...** - "on languages like C,
   C#, Ruby, JavaScript, Java, the most spread back-ends, add transpilers - CyTon, SharpTon, JasTon, JayTon". [Claude:
   each a transpiler into PyTon (or straight into ASMO), as PyTon is into asm: CyTon (C), SharpTon (C#), JasTon

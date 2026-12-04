@@ -1000,6 +1000,10 @@ door_check:                             ; r11 = the door; rdi, rsi, rdx, rcx as 
         push rax
         cmp r11,23                      ; v3.3.63: mem_free - only a block of the program's own 8 MB
         je near door_free
+        cmp r11,4                       ; v3.3.64: a picture (width, height, dots) - asked whole
+        je near door_image
+        cmp r11,5
+        je near door_image_fit
         lea rax,[rel door_texts]
         movzx eax,byte [rax+r11]
         test eax,eax
@@ -1039,6 +1043,54 @@ door_check_no:
         pop rax
         add rsp,0x8                     ; not back into the door: its refusal, as for a wrong address
         jmp near L_0ed08
+
+door_image:                             ; api_image: rdx = the picture
+        mov rax,rdx
+        call door_picture_ok
+        jz near door_free_no
+        jmp near door_check_fine
+door_image_fit:                         ; api_image_fit: r8 = the picture
+        mov rax,r8
+        call door_picture_ok
+        jz near door_free_no
+        jmp near door_check_fine
+
+door_picture_ok:                        ; rax = a picture (0: none) -> ZF = 0 when its head and all its dots are the
+        test rax,rax                    ; program's own (8 bytes, then width x height x 4)
+        jz near door_picture_yes
+        push rcx
+        push rdx
+        push rsi
+        push rdi
+        mov rdi,rax
+        mov esi,8
+        call memory_pages_ok
+        jz near door_picture_no
+        mov eax,[rdi]
+        mov ecx,[rdi+0x4]
+        cmp eax,16384
+        ja near door_picture_no
+        cmp ecx,16384
+        ja near door_picture_no
+        imul rax,rcx
+        lea rsi,[rax*4+8]
+        call memory_pages_ok
+        jz near door_picture_no
+        pop rdi
+        pop rsi
+        pop rdx
+        pop rcx
+door_picture_yes:
+        mov eax,0x1
+        test eax,eax
+        retq
+door_picture_no:
+        pop rdi
+        pop rsi
+        pop rdx
+        pop rcx
+        xor eax,eax
+        retq
 
 door_free:                              ; a program with memory of its own gives back only what lies in it: a block of the
         push rdi                        ; kernel's open heap given back by a program would be used again by the kernel

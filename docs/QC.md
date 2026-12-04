@@ -244,3 +244,6 @@ In a window of up to 300 000 dots (e.g. 760 x 390 for the view; bigger: as v3.3.
 - [ ] **(v3.3.63) memory given back**: a program run long (Engine Play a minute, Doom a level) - no "[shield]"
   refusal in `log`, memory in `tasks` does not keep growing.
   **Result:**
+- [ ] **(v3.3.64) pictures through the door**: the desk's icons and pictures, a picture object opened, Doom's
+  pictures - all drawn as before, no "[shield]" refusal in `log`.
+  **Result:**
