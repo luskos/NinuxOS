@@ -93,9 +93,9 @@ toast_t = 0
 BAG = "bags"
 BSLOT = []
 BCOLS = 9
-BS = 44         # a slot
-BW = 9 * 44 + 24
-BH = 3 * 44 + 72
+BS = 58         # a slot (v3.3.34: 58, so a program's own 48-dot drawing fits, T164)
+BW = 9 * BS + 24
+BH = 3 * BS + 72
 bag_hover = -1
 peek_lit = 0    # v3.2.21: the mouse is on the peek of the curtain
 
@@ -824,11 +824,7 @@ def _bag(n):
         x = over_x + 12 + (j % 3) * 88
         y = over_y + 36 + (j // 3) * 96
         fill_round(x, y, 84, 90, _c("panel_hi"), 12)
-        icon = meta_of(BAGN[j], "icon")
-        if len(icon) > 0 and len(meta_of(icon, "type")) > 0:
-            image(x + 18, y + 6, icon)
-        else:
-            fill_round(x + 18, y + 6, 48, 48, 0x2FB7FF, 12)
+        _small_icon(BAGN[j], x + 18, y + 6, 48)
         t = meta_of(BAGN[j], "label")
         if len(t) == 0:
             t = BAGN[j]
@@ -1015,28 +1011,48 @@ def _bags_draw():
         fill_round(x + 2, y + 2, BS - 4, BS - 4, c, 8)
         nm = BSLOT[i]
         if nm != "":
-            icon = meta_of(nm, "icon")
-            if len(icon) > 0 and len(meta_of(icon, "type")) > 0:
-                image_fit(x + 8, y + 8, BS - 16, BS - 16, icon)
-            else:
-                lab = meta_of(nm, "label")
-                if len(lab) == 0:
-                    lab = nm
-                ch = code(lab, 0)
-                if ch >= 97 and ch <= 122:
-                    ch = ch - 32
-                fill_round(x + 8, y + 8, BS - 16, BS - 16, _bag_colour(nm), 6)
-                text(x + BS // 2 - 4, y + BS // 2 - 8, char(ch), _c("ground"))
+            _small_icon(nm, x + 5, y + 5, BS - 10)
         i = i + 1
 
 
-def _bag_colour(name):
-    # the same colour every time for the same name
-    h = 0
-    for ch in name:
-        h = (h * 31 + ord(ch)) % 65536
-    p = [_c("accent"), _c("on"), _c("warn"), 0x2FB7FF, 0xA3E635, 0xFF3D8B]
-    return p[h % 6]
+def _kind_colour(nm):
+    # the colour of a thing's letter tile on the desk, by its type (as _icon draws it)
+    t = meta_of(nm, "type")
+    if t == "script":
+        return 0xA3E635
+    if t == "cabinet":
+        return _c("warn")
+    if t == "page":
+        return _c("on")
+    if t == "link":
+        return 0xFF3D8B
+    return 0x2FB7FF
+
+
+def _small_icon(nm, x, y, s):
+    # v3.3.34 (T164; the owner: "bags show same icons but smaller, fit"): a thing drawn as the desk draws it - its
+    # picture, or the program's own drawing, or the desk's letter tile - fitted into s x s at x, y
+    icon = meta_of(nm, "icon")
+    if len(icon) > 0 and len(meta_of(icon, "type")) > 0:
+        image_fit(x, y, s, s, icon)
+        return 1
+    if s >= 48 and "draw" in meta_of(nm, "sockets"):
+        clip(x, y, s, s)
+        ob_call(nm, "draw", x - 24 + (s - 48) // 2, y - 4 + (s - 48) // 2)
+        clip_off()
+        return 1
+    lab = meta_of(nm, "label")
+    if len(lab) == 0:
+        lab = nm
+    ch = code(lab, 0)
+    if ch >= 97 and ch <= 122:
+        ch = ch - 32
+    r = s // 4
+    fill_round(x, y, s, s, _c("panel"), r)
+    m = s // 12
+    fill_round(x + m, y + m, s - 2 * m, s - 2 * m, _kind_colour(nm), r - 1)
+    text(x + s // 2 - 4, y + s // 2 - 8, char(ch), _c("ground"))
+    return 1
 
 
 def _start(name):

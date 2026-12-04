@@ -67,23 +67,27 @@ def draw(x, y):
                 px = x + 28 + (shown % 3) * 14
                 py = y + 8 + (shown // 3) * 14
                 icon = meta_of(name, "icon")
-                if len(icon) > 0:
+                if len(icon) > 0 and len(meta_of(icon, "type")) > 0:
                     image_fit(px, py, 12, 12, icon)     # its own picture, small
                 else:
-                    fill_round(px, py, 12, 12, _colour(name), 3)
+                    fill_round(px, py, 12, 12, _kind_colour(name), 3)
                 shown = shown + 1
             i = i + 1
     text_meta(x + 48, y + 58, "label", 0xFFFFFF)
 
 
-def _colour(name):
-    # the same colour the icon gives this name
-    h = 0
-    i = 0
-    while i < len(name):
-        h = (h * 31 + code(name, i)) % 16777216
-        i = i + 1
-    return PAL[h % 8]
+def _kind_colour(nm):
+    # v3.3.34 (T164): the colour the desk gives a thing's letter tile, by its type (Desk2's _icon)
+    t = meta_of(nm, "type")
+    if t == "script":
+        return 0xA3E635
+    if t == "cabinet":
+        return _c("warn")
+    if t == "page":
+        return _c("on")
+    if t == "link":
+        return 0xFF3D8B
+    return 0x2FB7FF
 
 
 def _hash(s):
@@ -152,10 +156,15 @@ def _things():
                 c = c - 32
             fill_round(gx, gy, 104, 104, _c("panel_hi"), 16)
             icon = meta_of(name, "icon")
-            if len(icon) > 0:
+            if len(icon) > 0 and len(meta_of(icon, "type")) > 0:
                 image(gx + 28, gy + 12, icon)           # the program's own picture, 48 x 48
+            elif "draw" in meta_of(name, "sockets"):
+                clip(gx + 28, gy + 12, 48, 48)          # v3.3.34 (T164): it draws its own icon, as on the desk
+                ob_call(name, "draw", gx + 4, gy + 8)
+                clip_off()
             else:
-                fill_round(gx + 28, gy + 12, 48, 48, _colour(name), 12)
+                fill_round(gx + 28, gy + 12, 48, 48, _c("panel"), 12)     # the desk's letter tile (T164)
+                fill_round(gx + 32, gy + 16, 40, 40, _kind_colour(name), 10)
                 text(gx + 48, gy + 28, char(c), _c("ground"))
             text(gx + 52 - len(lab) * 4, gy + 72, lab, _c("text"))
         i = i + 1

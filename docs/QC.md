@@ -47,6 +47,10 @@ each line, and the lines that pass are moved to test/qemu/RESULTS.md.
 - [x] **v3.3.27 - a window closes into its middle** (T150): ESC on Storetry - four outlines shrink, nothing left on the
   desk after. **Result:** PASSED (qc_interface.txt, i_05_closed).
 
+- [x] **v3.3.34 - Bags show the programs' own icons** (T164; test/qemu/qc_bags.txt): two programs dragged from the
+  desk onto the B of the taskbar, the bags opened. **Result:** PASSED: Reader and Picture in their places with the
+  drawings they have on the desk (before: a bare blue letter); the panel 9 x 3 places of 58 dots fits the screen.
+
 - [x] **v3.3.33 - no ghost when a window closes** (T163; test/qemu/qc_shadow.txt): Langs (960 x 600) and Storetry
   started from Deskoff and closed with ESC. **Result:** PASSED: before, Langs left a pale ghost of its whole window on
   the desk (seen in the SMEP run of v3.3.32); now the desk is as it was. Not tried: minimising.

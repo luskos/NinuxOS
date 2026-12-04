@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.3.34** (4 December 2026)
+  - Bags show each program with the icon it has on the desk, fitted to the slot (T164).
 - **v3.3.33** (4 December 2026)
   - A closed window leaves no shadow or ghost on the desk: the screen is composed again whole (T163).
 - **v3.3.32** (4 December 2026)

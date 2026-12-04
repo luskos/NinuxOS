@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.3.33 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.3.34 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1017,7 +1017,7 @@ the formats and the rest we shall think of later." So these three stand before t
   language, a look). Joins T48 (Bags: the facets not worn wait there) and T91 (suits). [Claude: the cards can be made
   from each facet's META and MODULES.md; "needs" stops a slot from being emptied while something worn needs it.
   Not begun.]
-- [ ] **T164. Bags show the programs' own icons, smaller (the owner, 4 December 2026)** - *his words*: "i'd like
+- [x] **T164 [v3.3.34]. Bags show the programs' own icons, smaller (the owner, 4 December 2026)** - *his words*: "i'd like
   bagz to show same icons but smaller, fit to programs inside so they can be properly viewed". A program dropped into
   a bag keeps the icon it has on the desk (the same picture of the look), scaled to the slot, so it is known at a
   glance; its name when the mouse rests on it (T48).
@@ -1376,6 +1376,11 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.3.34** **Bags show the programs' own icons (T164; the owner: "bagz to show same icons but smaller, fit to programs
+inside").** A thing in a bag is drawn as the desk draws it: its picture fitted to the slot, or the program's own
+drawing (its draw socket), or the desk's letter tile in the desk's colour of its kind - before, a bare letter in one
+colour. The bags of the taskbar have larger places (58 dots, 9 x 3) so a program's 48-dot drawing fits whole; the
+bag on the desk and the program Bags draw the same way. Seen in QEMU (docs/QC.md, Interface).
 - [ ] **v3.3.33** **No ghost left when a window closes (T163; the owner: "shadows left after programs were closed or minimized so hard
 refresh after").** mux_free_task drew again only the closed window's own place - not its shadow's band - and a large
 window (Langs) left a pale ghost of itself on the desk. Now the whole screen is composed again from the windows when
@@ -4518,7 +4523,7 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.33):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.34):
       126. *A program started from the store (v3.3.22)*: Explorer - archive - "storetry" - F4; The store - programs - Enter on
 storetry: it runs, sees an empty store top, "one step back: False"; the cabinet's Storetry then shows "@storetry/".
       125. *A program kept in the store (v3.3.21)*: Explorer - archive - type "storetry" - F4: "kept in the store as

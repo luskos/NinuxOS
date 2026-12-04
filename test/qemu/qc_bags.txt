@@ -1,0 +1,26 @@
+qemu -smp 2 -m 2G -cpu max
+# QC (docs/QC.md, interface): v3.3.34 - the bags show the things as the desk does, smaller (T164): the top icon of the
+# desk dragged onto the bags of the taskbar (the B at the right) four times; the bags opened.
+waitlog [chain] the system started 120
+wait 6
+snap b_00_desk
+moveto 64 45
+drag 1000 750
+wait 4
+moveto 64 45
+drag 1000 750
+wait 4
+moveto 64 45
+drag 1000 750
+wait 4
+moveto 64 45
+drag 1000 750
+wait 4
+snap b_01_dropped
+moveto 1000 750
+click
+wait 4
+snap b_02_bags
+moveto 30 40
+wait 2
+moveto 1000 750
