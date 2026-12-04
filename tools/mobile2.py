@@ -5,6 +5,10 @@
 #                                     its look (/res.pack) all inside - the phone needs nothing from the cable
 #   python tools/mobile2.py try       ninux_full.img started from RAM once (nothing written; a restart: as before)
 #   python tools/mobile2.py install   ninux_full.img WRITTEN into the boot partition - Power starts NinuxOS Mobile
+#   python tools/mobile2.py card      build/carry/ninux_card.img: Sony's kernel, the loader and the card constructor
+#                                     (cardboot) - NinuxOS Mobile itself is taken from the SD card: PHONE.ELF and
+#                                     MOBILE.RES in the card's top folder (any card, exFAT, read only)
+#   python tools/mobile2.py install-card   ninux_card.img WRITTEN into the boot partition
 #   python tools/mobile2.py android   Android's own boot (from Ninux/phone/R800i/kernel.sin) written back
 #
 # Every command that talks to the phone waits for it with no end (Ctrl+C stops it), so there is no hurry:
@@ -31,6 +35,9 @@ PACK = os.path.join(CARRY, 'mobile.res')            # its look (tools/mobile/bui
 FULL = os.path.join(CARRY, 'ninux_full.img')
 SIN = os.path.join(os.path.dirname(HERE), 'phone', 'R800i', 'kernel.sin')
 STOCK = os.path.join(CARRY, 'android_boot.img')
+LOADER = os.path.join(CARRY, 'loader.img')         # Sony's kernel + the loader alone (proven: PIPE 4 ... WAIT)
+CARDBOOT = os.path.join(HERE, 'build', 'cardboot', 'armlinux', 'ninux_arm')   # pyton/examples/carry/cardboot.py
+CARD = os.path.join(CARRY, 'ninux_card.img')
 GOOD = os.path.join(CARRY, 'ninux_m0952.img')       # M0.9.52 with its look inside: the last seen on the phone (4 Dec 2026;
                                                     # M0.9.53/54 stop at the white line). `install FILE` for another
 
@@ -75,6 +82,17 @@ def make():
     print('mobile2: %s - %d bytes (the kernel %d, the ramdisk %d with the look %d KB inside)'
           % (FULL, len(img), len(kernel), len(rd2), len(pack) // 1024))
     return img
+
+
+def card():
+    """the loader's image with the card constructor as /construct: a small ramdisk, the system comes from the card"""
+    kernel, rd = pieces(open(LOADER, 'rb').read())
+    ent = [e for e in entries(gzip.decompress(rd)) if e[0] not in ('construct', 'res.pack')]
+    ent.insert(len(ent) - 1, ('construct', 0o100755, open(CARDBOOT, 'rb').read(), (0, 0)))
+    img = carry.bootimg(kernel, gzip.compress(carry.cpio(ent), mtime=0))
+    open(CARD, 'wb').write(img)
+    print('mobile2: %s - %d bytes; on the card top folder: PHONE.ELF and MOBILE.RES' % (CARD, len(img)))
+    return CARD
 
 
 def android():
@@ -125,6 +143,12 @@ def main():
     if a and a[0] == 'install' and len(a) > 1:                     # install FILE: another full image (an older build)
         path = a[1]
         print('mobile2: this WRITES %s into the phone\'s boot partition' % path)
+        return go('install', path)
+    if a and a[0] in ('card', 'install-card'):
+        path = card()
+        if a[0] == 'card':
+            return 0
+        print('mobile2: this WRITES the card constructor into the boot partition')
         return go('install', path)
     if not a or a[0] not in ('make', 'try', 'install', 'android'):
         sys.exit(__doc__ if __doc__ else 'mobile2: make | try | install | android')

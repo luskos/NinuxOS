@@ -1,0 +1,606 @@
+# cardboot.py - the constructor that looks for the system on the card (the owner, 4 Dec 2026: "as in the Matrix -
+# everything is a constructor that looks for what it needs"). Built into the boot image as /construct, run by the
+# loader at start: it finds the SD card (any card, read only - nothing is written to it), reads its exFAT, takes
+# PHONE.ELF and MOBILE.RES from the card's top folder into RAM (/phone, /res.pack) and starts NinuxOS Mobile.
+# Every step is written on the screen. If it finds nothing it says why and leaves - the loader then waits on the
+# cable (PIPE ... WAIT) as before.
+#   python pyton/py2many.py pyton/examples/carry/cardboot.py --target armlinux --out build/cardboot
+#   python tools/mobile2.py card      (the boot image: Sony's kernel + the loader + this)
+
+VI = bytes(160)
+FI = bytes(80)
+NUM = bytes(16)
+FONT = bytes(252)
+AV = bytes(8)
+EV = bytes(4)
+TS = bytes(8)
+FB = 0
+LINE = 0
+BYTES = 0
+ROFF = 0
+RLEN = 0
+GOFF = 0
+GLEN = 0
+BOFF = 0
+BLEN = 0
+W = 480
+H = 854
+SFD = -1
+ROW = 0
+KEYS = "NIUXOSCARY0123456789BDEFGHJKLMPQTVWZ"
+HEXF = "111915131111110E04040404040E1111111111110E11110A040A11110E11111111110E0F10100E01011E0E11101010110E0E11111F1111111E11111E14121111110A040404040E11131519110E040C040404040E0E11010204081F0E11010601110E02060A121F02021F101E0101110E0E10101E11110E1F0102040808080E11110E11110E0E11110F01010E1E11111E11111E1E11111111111E1F10101E10101F1F10101E1010100E11101711110E1111111F1111110702020202120C111214181412111010101010101F111B15151111111E11111E1010100E11111115120D1F04040404040411111111110A0411111115151B111F01020408101F"
+FBUF = bytes(1024)
+CPATH = bytes(96)
+CARDN = bytes(32)
+CARDP = bytes(96)
+CARDS = 0
+CARDSZ = 0
+CARDMAJ = 0
+CARDMIN = 0
+CARDFS = bytes(64)
+CARDTY = bytes(16)
+CARDNM = bytes(16)
+CBUF2 = 0
+LLRES = bytes(8)
+CPST = 0
+CPSZ = 0
+CPTY = 0
+CPN = 0
+CBOOT = bytes(16)
+XOK = 0
+XWHY = 0
+XBPS = 9
+XSPC = 0
+XFAT = 0
+XHEAP = 0
+XCNT = 0
+XROOT = 0
+XCLB = 512
+CFD = -1
+FATSEC = -1
+FATB = bytes(4096)
+XDIR = 0
+ENTS = 0
+FN = 0
+FSCR = 0
+
+
+def colour(r, g, b):
+    return ((r >> (8 - RLEN)) << ROFF) | ((g >> (8 - GLEN)) << GOFF) | ((b >> (8 - BLEN)) << BOFF)
+
+def box(x, y, w, h, c):
+    j = 0
+    while j < h:
+        a = FB + (y + j) * LINE + x * BYTES
+        i = 0
+        while i < w:
+            if BYTES == 4:
+                poke(a, c)
+            else:
+                poke8(a, c & 255)
+                poke8(a + 1, (c >> 8) & 255)
+                if BYTES == 3:
+                    poke8(a + 2, (c >> 16) & 255)
+            a = a + BYTES
+            i = i + 1
+        j = j + 1
+    return 0
+
+def hexval(ch):
+    if ch <= 57:
+        return ch - 48
+    return ch - 55
+
+def fontload():
+    i = 0
+    while i < 252:
+        poke8(FONT + i, hexval(peek8(HEXF + i * 2)) * 16 + hexval(peek8(HEXF + i * 2 + 1)))
+        i = i + 1
+    return 0
+
+def letter(ch, x, y, s, c):
+    k = 0
+    while peek8(KEYS + k) != ch:
+        if peek8(KEYS + k) == 0:
+            return 0
+        k = k + 1
+    g = FONT + k * 7
+    row = 0
+    while row < 7:
+        b = peek8(g + row)
+        col = 0
+        while col < 5:
+            if ((b >> (4 - col)) & 1) != 0:
+                box(x + col * s, y + row * s, s, s, c)
+            col = col + 1
+        row = row + 1
+    return 0
+
+def word(t, x, y, s, c):
+    i = 0
+    while peek8(t + i) != 0:
+        letter(peek8(t + i), x + i * 6 * s, y, s, c)
+        i = i + 1
+    return 0
+
+def shownum(n, x, y, s, c):
+    if n < 0:
+        n = 0 - n
+    d = 100000
+    on = 0
+    while d > 0:
+        k = (n // d) % 10
+        if k != 0 or d == 1 or on == 1:
+            letter(48 + k, x, y, s, c)
+            x = x + 6 * s
+            on = 1
+        d = d // 10
+    return 0
+
+def opened():
+    fd = sys(5, "/dev/fb0", 2, 0)
+    if fd < 0:
+        fd = sys(5, "/dev/graphics/fb0", 2, 0)
+    return fd
+
+def light():
+    sys6(21, "sysfs", "/sys", "sysfs", 0, 0, 0)
+    fd = sys(5, "/sys/class/leds/lcd-backlight/brightness", 1, 0)
+    if fd >= 0:
+        sys(4, fd, "255", 3)
+        sys(6, fd, 0, 0)
+    return 0
+
+def readfile(path):
+    fd = sys(5, path, 0, 0)
+    if fd < 0:
+        return 0
+    n = sys(3, fd, FBUF, 1000)
+    sys(6, fd, 0, 0)
+    if n < 0:
+        return 0
+    poke8(FBUF + n, 0)
+    return n
+
+def numat(p):
+    v = 0
+    while peek8(p) == 32:
+        p = p + 1
+    while peek8(p) >= 48 and peek8(p) <= 57:
+        v = v * 10 + peek8(p) - 48
+        p = p + 1
+    return v
+
+def pcopy(d, src):
+    i = 0
+    while peek8(src + i) != 0:
+        poke8(d + i, peek8(src + i))
+        i = i + 1
+    poke8(d + i, 0)
+    return 0
+
+def has(p, w):
+    # does the text at p hold the word w (w in small letters; p of any case)
+    i = 0
+    while peek8(p + i) != 0:
+        k = 0
+        ok = 1
+        while ok == 1 and peek8(w + k) != 0:
+            c = peek8(p + i + k)
+            if c >= 65 and c <= 90:
+                c = c + 32
+            if c != peek8(w + k):
+                ok = 0
+            else:
+                k = k + 1
+        if ok == 1:
+            return 1
+        i = i + 1
+    return 0
+
+def nlen(p):
+    n = 0
+    while peek8(p + n) != 0:
+        n = n + 1
+    return n
+
+def cpath(suffix):
+    # CPATH: /sys/block/<the card> + suffix
+    pcopy(CPATH, "/sys/block/")
+    i = nlen(CPATH)
+    k = 0
+    while peek8(CARDN + k) != 0:
+        poke8(CPATH + i, peek8(CARDN + k))
+        i = i + 1
+        k = k + 1
+    poke8(CPATH + i, 0)
+    pcopy(CPATH + i, suffix)
+    return CPATH
+
+def pcat(d, src):
+    pcopy(d + nlen(d), src)
+    return d
+
+def cardline(dst, suffix, most):
+    # the first line of a sysfs file of the card into dst
+    poke8(dst, 0)
+    if readfile(cpath(suffix)) <= 0:
+        return 0
+    i = 0
+    while i < most and peek8(FBUF + i) != 10 and peek8(FBUF + i) != 0:
+        poke8(dst + i, peek8(FBUF + i))
+        i = i + 1
+    poke8(dst + i, 0)
+    return i
+
+def cardseek(fd, sector):
+    # to a sector of the card (a 128 GB card is past what a 32-bit offset reaches: _llseek)
+    return sys6(140, fd, sector >> 23, sector << 9, LLRES, 0, 0)
+
+def fsname(p):
+    # what file system a boot sector at p is
+    if peek8(p + 4) == 88 and peek8(p + 5) == 70 and peek8(p + 6) == 65 and peek8(p + 7) == 84 and peek8(p + 8) == 32:
+        return pcopy(CARDFS, "exFAT")
+    if peek8(p + 3) == 78 and peek8(p + 4) == 84 and peek8(p + 5) == 70 and peek8(p + 6) == 83:
+        return pcopy(CARDFS, "NTFS")
+    if peek8(p + 82) == 70 and peek8(p + 83) == 65 and peek8(p + 84) == 84 and peek8(p + 85) == 51:
+        return pcopy(CARDFS, "FAT32")
+    if peek8(p + 54) == 70 and peek8(p + 55) == 65 and peek8(p + 56) == 84:
+        return pcopy(CARDFS, "FAT (12/16)")
+    if peek8(p + 1080) == 83 and peek8(p + 1081) == 239:
+        return pcopy(CARDFS, "ext2/3/4 (Linux)")
+    return pcopy(CARDFS, "no file system known")
+
+def cardfind():
+    # /sys/block: the first mmcblk whose device is an SD card; its node made (as the kernel numbers it - the old
+    # probe guessed the number and got ENXIO), opened READ ONLY; its partition table and file system read
+    global CARDS, CARDSZ, CARDMAJ, CARDMIN, CBUF2, CPST, CPSZ, CPTY, CPN
+    CARDS = 1
+    if CBUF2 == 0:
+        CBUF2 = sys6(192, 0, 65536, 3, 34, -1, 0)
+    fd = sys(5, "/sys/block", 16384, 0)
+    if fd < 0:
+        return 0
+    n = sys(217, fd, CBUF2, 8192)
+    sys(6, fd, 0, 0)
+    o = 0
+    got = 0
+    while o < n and got < 2:
+        rl = peek8(CBUF2 + o + 16) | (peek8(CBUF2 + o + 17) << 8)
+        nm = CBUF2 + o + 19
+        if peek8(nm) == 109 and peek8(nm + 1) == 109 and peek8(nm + 2) == 99:      # mmc...
+            pcopy(CARDN, nm)
+            cardline(CARDTY, "/device/type", 8)
+            got = 1
+            if has(CARDTY, "sd") == 1 and nlen(CARDTY) == 2:
+                got = 2
+        if rl <= 0:
+            o = n
+        o = o + rl
+    if got == 0:
+        return 0
+    CARDS = 2
+    cardline(CARDNM, "/device/name", 12)
+    if readfile(cpath("/size")) > 0:
+        CARDSZ = numat(FBUF)                                 # in sectors of 512 (a 128 GB card: 250 million)
+    if readfile(cpath("/dev")) <= 0:
+        return 0
+    CARDMAJ = numat(FBUF)
+    i = 0
+    while peek8(FBUF + i) != 58 and peek8(FBUF + i) != 0:
+        i = i + 1
+    CARDMIN = numat(FBUF + i + 1)
+    sys(39, "/dev/block", 493, 0)
+    pcopy(CARDP, "/dev/block/")
+    pcopy(CARDP + 11, CARDN)
+    sys(14, CARDP, 24960, CARDMAJ * 256 + CARDMIN)          # mknod, a block device (rw for root)
+    fd = sys(5, CARDP, 0, 0)                                 # O_RDONLY: nothing is ever written to the card here
+    if fd < 0:
+        CARDS = 3
+        return 0
+    r = sys(3, fd, CBUF2, 4096)
+    if r < 512:
+        CARDS = 4
+        sys(6, fd, 0, 0)
+        return 0
+    CARDS = 5
+    st = 0
+    if peek8(CBUF2 + 510) == 85 and peek8(CBUF2 + 511) == 170 and peek8(CBUF2 + 450) != 0:
+        st = peek8(CBUF2 + 454) | (peek8(CBUF2 + 455) << 8) | (peek8(CBUF2 + 456) << 16) | (peek8(CBUF2 + 457) << 24)
+        CPSZ = peek8(CBUF2 + 458) | (peek8(CBUF2 + 459) << 8) | (peek8(CBUF2 + 460) << 16) | (peek8(CBUF2 + 461) << 24)
+        CPTY = peek8(CBUF2 + 450)
+        CPN = 0
+        k = 0
+        while k < 4:
+            if peek8(CBUF2 + 450 + k * 16) != 0:
+                CPN = CPN + 1
+            k = k + 1
+    if st > 0 and cardseek(fd, st) >= 0 and sys(3, fd, CBUF2, 4096) >= 512:
+        fsname(CBUF2)
+        k = 0
+        while k < 16:
+            poke8(CBOOT + k, peek8(CBUF2 + k))
+            k = k + 1
+        CARDS = 6
+        CPST = st
+    else:
+        cardseek(fd, 0)
+        sys(3, fd, CBUF2, 4096)
+        fsname(CBUF2)
+    sys(6, fd, 0, 0)
+    return 1
+
+def xsec(sec, n, buf):
+    # n sectors of the partition from sec (the volume's own sector size) into buf
+    k = 1 << (XBPS - 9)
+    if cardseek(CFD, CPST + sec * k) < 0:
+        return -1
+    return sys(3, CFD, buf, n << XBPS)
+
+def xinit():
+    # the card opened (read only), its exFAT boot sector read and checked
+    global CFD, XOK, XBPS, XSPC, XFAT, XHEAP, XCNT, XROOT, XCLB, XWHY
+    XOK = 0
+    if CARDS != 6:
+        XWHY = 1                                             # no card, or no partition found on it
+        return 0
+    if CFD < 0:
+        CFD = sys(5, CARDP, 0, 0)                            # O_RDONLY: nothing is written to the card
+    if CFD < 0:
+        XWHY = 2
+        return 0
+    if cardseek(CFD, CPST) < 0 or sys(3, CFD, XDIR, 512) < 512:
+        XWHY = 2
+        return 0
+    if peek8(XDIR + 4) != 88 or peek8(XDIR + 5) != 70 or peek8(XDIR + 6) != 65 or peek8(XDIR + 7) != 84:
+        XWHY = 3                                             # not exFAT (FAT32 and NTFS: T145's next parts)
+        return 0
+    XFAT = peek(XDIR + 80)
+    XHEAP = peek(XDIR + 88)
+    XCNT = peek(XDIR + 92)
+    XROOT = peek(XDIR + 96)
+    XBPS = peek8(XDIR + 108)
+    XSPC = peek8(XDIR + 109)
+    if XBPS < 9 or XBPS > 12 or XSPC > 25 - XBPS or XROOT < 2:
+        XWHY = 4
+        return 0
+    XCLB = 1 << (XBPS + XSPC)
+    XOK = 1
+    return 1
+
+def xnext(c):
+    # the next cluster of a chain (the FAT, one sector of it kept)
+    global FATSEC
+    s = XFAT + ((c * 4) >> XBPS)
+    if s != FATSEC:
+        xsec(s, 1, FATB)
+        FATSEC = s
+    return peek(FATB + ((c * 4) & ((1 << XBPS) - 1)))
+
+def xclus(c, buf, most):
+    # cluster c (or its first most bytes, in whole sectors) into buf
+    n = XCLB
+    if most < n:
+        n = most
+    ns = (n + (1 << XBPS) - 1) >> XBPS
+    return xsec(XHEAP + ((c - 2) << XSPC), ns, buf)
+
+def xreaddir(c, nofat, ln):
+    # a directory's entries: the clusters read (by its chain, or one run), then its file entry sets taken apart
+    global FN, FSCR
+    FN = 0
+    FSCR = 0
+    tot = 0
+    if nofat == 1:
+        n = (ln + XCLB - 1) // XCLB
+        while n > 0 and tot + XCLB <= 1048576:
+            xclus(c, XDIR + tot, XCLB)
+            tot = tot + XCLB
+            c = c + 1
+            n = n - 1
+    else:
+        while c >= 2 and c <= XCNT + 1 and tot + XCLB <= 1048576:
+            xclus(c, XDIR + tot, XCLB)
+            tot = tot + XCLB
+            c = xnext(c)
+    p = XDIR
+    e = XDIR + tot
+    while p < e and FN < 400:
+        t = peek8(p)
+        if t == 0:
+            p = e                                            # the end of the directory
+        elif t == 133 and peek8(p + 32) == 192:               # a file entry, its stream entry, its names
+            sc = peek8(p + 1)
+            at = peek8(p + 4) | (peek8(p + 5) << 8)
+            if (at & 6) == 0:                                 # hidden and system ones are not the owner's
+                r = ENTS + FN * 128
+                poke(r, at)
+                poke(r + 4, peek(p + 52))
+                poke(r + 8, peek(p + 56))
+                poke(r + 12, peek(p + 60))
+                poke(r + 16, (peek8(p + 33) >> 1) & 1)
+                nl = peek8(p + 35)
+                if nl > 100:
+                    nl = 100
+                k = 0
+                while k < nl:
+                    q = p + 64 + (k // 15) * 32 + 2 + (k % 15) * 2
+                    ch = peek8(q) | (peek8(q + 1) << 8)
+                    if ch == 0 or ch > 126:
+                        ch = 127
+                    poke8(r + 20 + k, ch)
+                    k = k + 1
+                poke8(r + 20 + nl, 0)
+                FN = FN + 1
+            p = p + (sc + 1) * 32
+        else:
+            p = p + 32
+    i = 1
+    while i < FN:                                            # folders first, then by name
+        j = i
+        while j > 0 and xless(ENTS + j * 128, ENTS + (j - 1) * 128) == 1:
+            xswap(j, j - 1)
+            j = j - 1
+        i = i + 1
+    return FN
+
+def xless(a, b):
+    da = peek(a) & 16
+    db = peek(b) & 16
+    if da != db:
+        if da != 0:
+            return 1
+        return 0
+    i = 0
+    while 1:
+        ca = peek8(a + 20 + i)
+        cb = peek8(b + 20 + i)
+        if ca >= 65 and ca <= 90:
+            ca = ca + 32
+        if cb >= 65 and cb <= 90:
+            cb = cb + 32
+        if ca != cb:
+            if ca < cb:
+                return 1
+            return 0
+        if ca == 0:
+            return 0
+        i = i + 1
+    return 0
+
+def xswap(a, b):
+    k = 0
+    while k < 128:
+        t = peek8(ENTS + a * 128 + k)
+        poke8(ENTS + a * 128 + k, peek8(ENTS + b * 128 + k))
+        poke8(ENTS + b * 128 + k, t)
+        k = k + 1
+    return 0
+
+def say(t, n, shown):
+    # one line of what is happening, under the ones before
+    global ROW
+    word(t, 18, 120 + ROW * 44, 4, colour(220, 230, 240))
+    if shown == 1:
+        shownum(n, 18 + (nlen(t) + 1) * 24, 120 + ROW * 44, 4, colour(120, 220, 120))
+    ROW = ROW + 1
+    sys(54, SFD, 17926, VI)
+    return 0
+
+
+def pause(s):
+    poke(TS, s)
+    poke(TS + 4, 0)
+    sys(162, TS, 0, 0)
+    return 0
+
+
+def same(a, w):
+    # the entry's name at a is the word w (w in capitals; the card's name of any case)
+    i = 0
+    while peek8(w + i) != 0:
+        c = peek8(a + i)
+        if c >= 97 and c <= 122:
+            c = c - 32
+        if c != peek8(w + i):
+            return 0
+        i = i + 1
+    if peek8(a + i) != 0:
+        return 0
+    return 1
+
+
+def take(w, path, mode):
+    # the file named w in the card's top folder -> path in RAM; its length, or -1
+    k = 0
+    while k < FN:
+        r = ENTS + k * 128
+        if same(r + 20, w) == 1 and (peek(r) & 16) == 0:
+            c = peek(r + 4)
+            ln = peek(r + 8)
+            nofat = peek(r + 16)
+            buf = sys6(192, 0, ln + XCLB, 3, 34, -1, 0)
+            got = 0
+            while got < ln and c >= 2 and c <= XCNT + 1:
+                xclus(c, buf + got, XCLB)
+                got = got + XCLB
+                if nofat == 1:
+                    c = c + 1
+                else:
+                    c = xnext(c)
+            if got < ln:
+                return -1
+            fd = sys(5, path, 577, mode)
+            if fd < 0:
+                return -1
+            sys(4, fd, buf, ln)
+            sys(6, fd, 0, 0)
+            return ln
+        k = k + 1
+    return -1
+
+
+def main():
+    global FB, LINE, BYTES, ROFF, RLEN, GOFF, GLEN, BOFF, BLEN, W, H, SFD, XDIR, ENTS
+    sys(39, "/sys", 493, 0)
+    sys6(21, "sysfs", "/sys", "sysfs", 0, 0, 0)
+    sys(39, "/dev", 493, 0)
+    fontload()
+    light()
+    SFD = opened()
+    if SFD < 0:
+        return 0
+    sys(54, SFD, 17920, VI)
+    sys(54, SFD, 17922, FI)
+    W = peek(VI)
+    H = peek(VI + 4)
+    BYTES = peek(VI + 24) // 8
+    ROFF = peek(VI + 32)
+    RLEN = peek(VI + 36)
+    GOFF = peek(VI + 44)
+    GLEN = peek(VI + 48)
+    BOFF = peek(VI + 56)
+    BLEN = peek(VI + 60)
+    LINE = peek(FI + 44)
+    m = sys6(192, 0, peek(FI + 20), 3, 1, SFD, 0)
+    FB = m + peek(VI + 16) * LINE
+    box(0, 0, W, H, colour(8, 12, 20))
+    word("NINUXOS CARD", 18, 40, 6, colour(255, 255, 255))
+    sys(54, SFD, 17926, VI)
+    XDIR = sys6(192, 0, 1048576 + 65536, 3, 34, -1, 0)
+    ENTS = sys6(192, 0, 400 * 128, 3, 34, -1, 0)
+    t = 0
+    while t < 20 and CARDS != 6:
+        cardfind()
+        if CARDS != 6:
+            pause(1)
+        t = t + 1
+    say("CARD", CARDS, 1)
+    if CARDS != 6:
+        say("NO CARD", 0, 0)
+        pause(5)
+        return 0
+    if xinit() == 0:
+        say("NOT EXFAT", XWHY, 1)
+        pause(5)
+        return 0
+    say("EXFAT", 0, 0)
+    xreaddir(XROOT, 0, 0)
+    say("FILES", FN, 1)
+    n = take("MOBILE.RES", "/res.pack", 420)
+    say("MOBILE.RES", n, 1)
+    p = take("PHONE.ELF", "/phone", 493)
+    say("PHONE.ELF", p, 1)
+    if p <= 0:
+        say("NO PHONE.ELF", 0, 0)
+        pause(5)
+        return 0
+    say("START", 0, 0)
+    sys(6, SFD, 0, 0)
+    poke(AV, "/phone")
+    poke(AV + 4, 0)
+    poke(EV, 0)
+    sys(11, "/phone", AV, EV)
+    say("NO START", 0, 0)
+    pause(5)
+    return 0
