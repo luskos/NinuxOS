@@ -1,0 +1,44 @@
+qemu -smp 2 -m 2G -cpu max
+# QC (docs/QC.md, kernel): v3.3.32 - SMEP on for the turn of every program with its own memory (T70); the desk keeps
+# running in ring 0. Programs started in windows of their own and inside Deskoff, the floors' beat with them, a
+# program of the store's kind (Storetry) - nothing may stop.
+waitlog [chain] the system started 120
+wait 6
+moveto 447 323
+click
+click
+wait 8
+type sys floors on
+wait 4
+type start storetry
+wait 25
+snap s_00_storetry
+moveto 500 450
+click
+wait 2
+key esc
+wait 6
+snap s_01_after_esc
+moveto 447 323
+click
+wait 3
+type start langs
+wait 40
+snap s_02_langs
+moveto 600 400
+click
+wait 2
+key esc
+wait 8
+snap s_03_after_esc
+moveto 447 323
+click
+wait 3
+type run explorer
+wait 20
+snap s_04_explorer
+key esc
+wait 6
+type sys floors
+wait 6
+snap s_05_floors

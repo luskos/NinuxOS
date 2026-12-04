@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.3.31 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.3.32 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -135,7 +135,7 @@ window - T106 a double click makes every window whole - T114 the desk put togeth
 flat icons of the theme on the taskbar: the network, Bluetooth, battery, sound - **T133 [v3.2.20; part of T48]** Bags
 on the taskbar: a small B at the far right, past the clock; a click opens the bags as a widget - no title bar, a
 rounded panel of the theme with slots; programs dragged onto it go in and take a slot as items do in WoW, shown
-small, as icons only; the mouse resting on one shows its name above its META - **T134 [v3.2.20]** `help` lists every
+small, as icons only; the mouse resting on one shows its name above its META - **T163** no shadows left when a window closes or goes down - **T164** Bags show the programs' own icons, smaller - **T134 [v3.2.20]** `help` lists every
 word of the shell (it shows only the words of v2.9.59 now) in columns; `help WORD` says what it does and what for.
 
 **Programs**: T28 Nizon - T29 Nether - T30 / T31 video editor, player - T33 Airxonix - T36 Blender - T37 Codex - T38
@@ -913,6 +913,13 @@ the formats and the rest we shall think of later." So these three stand before t
 
 - [ ] **T66. Gearbox** (the owner, 11 October 2026) - so that drivers need not be written: on a Windows machine the driver that is loaded there (NVIDIA's, say) is cloned; in NinuxOS a program, the gearbox, loads the clone and gives it everything it needs - the driver is Windows' own and believes it runs on Windows; the gearbox makes only what it asks for and passes it a stream of what is to be worked on: a tunnel in and out of the closed clone. [Claude: the idea is real and has been done - for the drivers of network cards (ndiswrapper on Linux ran Windows' Wi-Fi drivers for years), because a network driver speaks to Windows through one small, written-down gate (NDIS: some hundreds of functions). There it is the best way to Wi-Fi without a driver for every chip, and worth doing. For a GPU it is another size of thing: a graphics driver is two halves (one in the kernel, one inside every program that draws) that lean on the whole of Windows - its memory manager, its scheduler, its graphics kernel with thousands of calls, Direct3D above - and are signed and check where they run; to carry one is to write a large part of Windows anew, which ReactOS has tried for twenty-five years. Surer roads to a GPU: the picture the firmware gives (as now); the makers' open drivers of Linux read and written anew (Intel, AMD; NVIDIA has opened its kernel part); virtio-gpu in a virtual machine. A cloned driver is the maker's: a person may carry his own from his own Windows, the system may not come with it. To decide: begin the gearbox with Wi-Fi.]
 
+- [ ] **T163. No shadows left behind (the owner, 4 December 2026)** - *his words*: "there is shadows left after
+  programs were closed or minimized so hard refresh after or bug clearance". When a window closes or goes down to the
+  taskbar, the place it stood - and its soft shadow (window_shadow, 4 dots lower, 10 wide), and the outlines of the
+  closing (T150) - must be drawn anew from what lies under it: the desk's picture, the icons, the windows behind. First
+  find which way leaves them (close by ESC, by the red button, by kill, minimised, a program that ends by itself), then
+  one repaint of the whole place with its shadow's margin; a full repaint of the desk as the last resort.
+
 ### B. Languages
 
 - [ ] **T24. Support for more languages laid in** - a list is made and every language is kept, as far as can be.
@@ -1004,6 +1011,10 @@ the formats and the rest we shall think of later." So these three stand before t
   language, a look). Joins T48 (Bags: the facets not worn wait there) and T91 (suits). [Claude: the cards can be made
   from each facet's META and MODULES.md; "needs" stops a slot from being emptied while something worn needs it.
   Not begun.]
+- [ ] **T164. Bags show the programs' own icons, smaller (the owner, 4 December 2026)** - *his words*: "i'd like
+  bagz to show same icons but smaller, fit to programs inside so they can be properly viewed". A program dropped into
+  a bag keeps the icon it has on the desk (the same picture of the look), scaled to the slot, so it is known at a
+  glance; its name when the mouse rests on it (T48).
 - [x] **T49. Notepad nearer to Notepad++** - in what it does. (v3.2.46: apps/Npad.asmo - line numbers, code colours, find, replace, go to line, undo, Ln/Col)
 - [x] **T50. An Explorer** - walked forward and back with ease, as Windows Explorer on other systems. (v3.2.46: apps/Explorer.asmo)
 - [ ] **T51. Mail - an update**
@@ -1047,8 +1058,8 @@ The owner: "everything you know of how software is broken into and of the danger
 protection; not for all of it perhaps, but for the bulk of what can make us trouble: CPU, GPU, RAM, the network and
 other ways round." A task for each fence; each says what it stops. [Claude's list.]
 
-- [ ] **T69. Data is never carried out, code is never written** - the processor's own switch for it (NX) on every page of data, and pages of code closed to writing - the kernel's own first. Stops the commonest way in: bytes smuggled in as data and then run. [Trainman's second rule, kept by the processor.]
-- [ ] **T70. The kernel's own switches of the processor turned on** - SMEP (the kernel never carries out a program's memory), SMAP (never reads it by mistake), UMIP (a program cannot ask where the kernel's tables lie), write-protect in ring 0. Each is one bit; each closes a family of attacks.
+- [ ] **T69. Data is never carried out, code is never written** - the processor's own switch for it (NX) on every page of data, and pages of code closed to writing - the kernel's own first. Stops the commonest way in: bytes smuggled in as data and then run. [Trainman's second rule, kept by the processor.] [v3.3.32, read: a program's code lies in its own 8 MB together with its heap and stack (the object is copied there; the store's programs and libload's libraries too), so NX needs the code apart first - a layout of a program's memory with code pages and data pages, then EFER.NXE.]
+- [ ] **T70. The kernel's own switches of the processor turned on** - SMEP (the kernel never carries out a program's memory), SMAP (never reads it by mistake), UMIP (a program cannot ask where the kernel's tables lie), write-protect in ring 0. Each is one bit; each closes a family of attacks. [v3.3.32: SMEP is on for the turn of every program with memory of its own (work_turn) and off for the desk's (task 0 runs in ring 0 from a program's memory) and around the build's own objects the kernel runs in ring 0 (hw_call: the keeper, acpi ...); found in QEMU - the keeper stopped the machine before. WP and UMIP on since v3.1.50. Left: SMEP for the desk (the desk as a ring-3 task), SMAP (a guard around every reach into a program's memory).]
 - [ ] **T71. Every address a program hands the system is looked at** - the system does for a program what the program may not do itself only if every pointer and length it is given lies in that program's own memory (the confused deputy). A walk through every function of the system's table. [`memory_ok` is there for some.]
 - [ ] **T72. A fence at the end of every stack and bank** - a page nobody may touch after each stack and between banks, and a number at the foot of a frame that must still be there on the way back: an overrun stops at once instead of becoming somebody's way in.
 - [ ] **T73. A program sees its own objects and no others** - today a program of the desk can read any object of the cabinet. Each should reach its own, and another's only through the relay. Stops the stealing of what a person keeps.
@@ -1330,6 +1341,13 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.3.32** **Kernel, second batch: SMEP for the programs (T70).** The processor's SMEP (the kernel never carries out a program's
+memory) is on for the turn of every program that has memory of its own (work_turn sets it before the turn and clears
+it after); the desk keeps it off for its own turn - it is started from a program's memory and runs in ring 0 - and
+hw_call lowers it around the build's own objects the kernel runs in ring 0 (the keeper, acpi ...). Found in QEMU:
+without that the keeper stopped the machine during Storetry's turn. The cellar's beat lowers it for its own code.
+Read, not changed: NX (T69) needs a program's code apart from its data first. New from the owner, written only: T163
+(no shadows left when a window closes), T164 (Bags with the programs' own icons). Tried in QEMU (docs/QC.md, Kernel).
 - [ ] **v3.3.31** **Kernel, first batch (T75, T76; the owner's order: "... Languages, Kernel, programs").** (1) **T75**: the cellar
 (floor -1, T95) watches the tables the kernel is called through - the one programs call (api_table) and the
 interrupts' (the IDT, as the processor holds it) - beside the build's key and the table of segments. They change
@@ -4459,7 +4477,7 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.31):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.32):
       126. *A program started from the store (v3.3.22)*: Explorer - archive - "storetry" - F4; The store - programs - Enter on
 storetry: it runs, sees an empty store top, "one step back: False"; the cabinet's Storetry then shows "@storetry/".
       125. *A program kept in the store (v3.3.21)*: Explorer - archive - type "storetry" - F4: "kept in the store as

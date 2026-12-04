@@ -79,3 +79,9 @@ each line, and the lines that pass are moved to test/qemu/RESULTS.md.
   the cellar looks 44 times and more, the machine goes on. `update GO` with the older stick: "update: the system on
   the stick is OLDER than this one - refused". Not tried: a table line made to lead out of the kernel (the stop
   itself), `floors on` before the desk starts.
+- [x] **v3.3.32 - SMEP for the programs' turns** (T70; test/qemu/qc_smep.txt). **Result:** PASSED after one fix: the
+  first run stopped with a page fault in the object keeper (ERR 0x11 - the kernel carried out an object's code in
+  ring 0 during Storetry's turn, as hw_call does); hw_call now lowers SMEP around the build's own objects. Then
+  Storetry (the store, through the keeper), Langs, Explorer ran and closed, the floors' beat with them (99 looks),
+  nothing stopped. Seen in passing: Langs left its soft shadow on the desk after it closed (T163). Not tried:
+  `cores all` (the other cores' turns), the GPU core, a guest.

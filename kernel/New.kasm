@@ -3158,6 +3158,14 @@ work_start_out:
         retq
 
 work_turn:                              ; stands for: call mux_switch in mux_turn (rbx = the record of the task whose turn it is)
+        cmp byte [rel smep_turns],0x0   ; v3.3.32 (T70): SMEP for the turn of a program with its own memory - while
+        jz short work_turn_go           ; it runs (and the kernel works for it) the kernel can carry out nothing of a
+        cmp qword [rbx+0x170],0x0       ; program's memory. The desk (task 0, the kernel's tables) is started from a
+        jz short work_turn_go           ; program's memory and runs in ring 0, so for its turn SMEP stays off.
+        mov rax,cr4
+        or eax,0x100000
+        mov cr4,rax
+work_turn_go:
         rdtsc                           ; the processor's clock of cycles before the turn ...
         shl rdx,32
         or rax,rdx
@@ -3167,7 +3175,16 @@ work_turn:                              ; stands for: call mux_switch in mux_tur
         shl rdx,32
         or rax,rdx
         add [rbx+0x1c8],rax
+        cmp byte [rel smep_turns],0x0
+        jz short work_turn_out
+        mov rax,cr4
+        and eax,0xffefffff
+        mov cr4,rax
+work_turn_out:
         retq
+smep_turns:
+        db 0                            ; 1: the processor has SMEP and the guards were turned on at the start
+        align 8, db 0
 
 work_sample_now:
         mov qword [rel work_next],0x0
@@ -4233,6 +4250,10 @@ floor_beat:                             ; stands for: inc qword [rel clock_ticks
         jz near floor_beat_out
         test byte [rel clock_ticks],0x7f
         jnz near floor_beat_out
+        mov rax,cr4                     ; v3.3.32: the cellar's code is carried out with SMEP off (a program's turn has
+        push rax                        ; it on, and the cellar's pages are not marked the kernel's)
+        and eax,0xffefffff
+        mov cr4,rax
         mov rax,cr3
         push rax
         mov rax,[rel floor_cellar]
@@ -4243,6 +4264,8 @@ floor_beat:                             ; stands for: inc qword [rel clock_ticks
         call rax
         pop rcx
         mov cr3,rcx                     ; and gone again
+        pop rcx
+        mov cr4,rcx
         inc qword [rel floor_beats]
         test eax,0x2                    ; v3.1.21: the table of segments is watched and counted, no more: on the
         jz short floor_beat_key         ; owner's machine the processor itself changes it (the machine went out
@@ -4931,12 +4954,16 @@ switches_boot_have:
         mov cr0,rax
         mov rax,cr4                     ; SMEP is NOT turned on here: the desk is started by the kernel itself from
                                         ; memory that is a program's (ob_run_as_command) - with SMEP the start stops
-                                        ; at the desk's first instruction (seen in QEMU, v3.1.50). First that way
-                                        ; of starting the desk has to change.
+                                        ; at the desk's first instruction (seen in QEMU, v3.1.50). v3.3.32: it is on
+                                        ; for the turn of every other program instead (work_turn).
         test r9d,0x4
         jz short switches_boot_no_umip
         or eax,0x800
 switches_boot_no_umip:
+        test r8d,0x80                   ; v3.3.32 (T70): SMEP for the turns of the programs (work_turn)
+        jz short switches_boot_no_smep
+        mov byte [rel smep_turns],0x1
+switches_boot_no_smep:
         mov cr4,rax
         pop rbx
         retq
@@ -7995,6 +8022,10 @@ hw_call:                                ; rdi = the name of an object, rsi = wha
         mov [rel hw_stack],rax
 hw_call_go:
         inc qword [rbx+0x40]
+        mov rax,cr4                     ; v3.3.32 (T70): the build's own object (ob_known) is carried out in ring 0
+        push rax                        ; from the memory of the objects - so SMEP, on for a program's turn, is off
+        and eax,0xffefffff              ; while it runs, and as it was after
+        mov cr4,rax
         mov [rel hw_rsp],rsp
         mov rsp,[rel hw_stack]
         add rsp,0x7fff0
@@ -8004,6 +8035,8 @@ hw_call_go:
         xor ecx,ecx
         call r13
         mov rsp,[rel hw_rsp]
+        pop rax
+        mov cr4,rax
         dec qword [rbx+0x40]
         mov eax,0x1
 hw_call_out:
