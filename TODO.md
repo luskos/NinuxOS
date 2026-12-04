@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.3.45 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.3.46 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1190,6 +1190,19 @@ the formats and the rest we shall think of later." So these three stand before t
   always on); "now" asks the shell (shell_ask, as Deskoff's `sys`), "at every start" writes `sys WORD` lines into the
   text autorun (its first line stays Deskoff on / off). With Desk2 as the desktop, Desk2 calls the socket `start` of
   switches once a start (one line in Desk2). No kernel change. docs/QC.md: Switches.
+- [ ] **T170. Every bug fixed in one place is looked for everywhere (the owner, 4 December 2026)** - "if we had a
+  bug somewhere, we check whether it is not a global bug - whether bugs are not always everywhere but not yet shown."
+  [Claude: the way: for each bug fixed (CHANGELOG, the T-lines marked fixed), name its kind, then search the whole
+  tree for that kind - the kernel, the suits, PyTon's library, the programs. Some are a program's own and stay so.
+  Done so far (v3.3.46): the kind of T168 - a suit jumping to a fixed kernel address from v2.9.59/v3.0, which moved
+  as the kernel grew. Searched: every jmp/call/jcc to a bare number in kernel/ and pyton/*.inc, every [0x.....] in the
+  suits. Found one more: k_net (Network) called X25519 as `call 0x6b87a` four times - now at 0x127DAA, so the key
+  exchange (SSH, TLS) would have run into other code; now `call L_6b853 + 0x27`, a name the build keeps true. The
+  suits' `dq` headers and Chips' register numbers are not addresses. Next kinds to sweep: (a) PyTon text in cp1251
+  vs UTF-8 (Npad), (b) a program that does not follow its size (T106), (c) the 16-byte alignment of the old code
+  (the build checks it since v3.1.17), (d) the closed heap / NX / SMEP reaches (T70's SMAP pass), (e) save_text's
+  0-is-success read the wrong way round, (f) short jumps that stop reaching as code grows - each a search, then a
+  line here.]
 - [ ] **T166. RelayPlay: a game run on the strong machine, played on the weak one over Wi-Fi (the owner, 4 December
   2026)** - *his words*: "the capable A35 will run the GPU stuff and present the framebuffer over wifi with a
   considered protocol for the mobile ninux and ping-pong controls, ninux will play the game, A35 will do hard stuff
@@ -1506,6 +1519,10 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.3.46** **Tuner's bug looked for everywhere (T170): Network had it too.** k_net called the kernel's X25519 at its old fixed
+address (0x6b87a) four times; the kernel has grown, so SSH's and TLS's key exchange would have run into other code.
+Now it calls a name the build keeps true. T170 is the owner's rule written down: every bug fixed in one place is
+looked for in the whole system - the kinds still to sweep are listed there. Built, not tried in QEMU.
 - [ ] **v3.3.45** **Tuner crashes no more (T168); Switches, one page of ticks for what starts with the system (T169).** (1) Tuner's
 speed governor jumped to an old fixed kernel address from v3.0 (0x61105); it now jumps to a kernel name the build
 keeps true. (2) Switches: a row for each thing that can be switched - each with "now" and "at every start"; what is
@@ -4748,7 +4765,7 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.45):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.46):
       126. *A program started from the store (v3.3.22)*: Explorer - archive - "storetry" - F4; The store - programs - Enter on
 storetry: it runs, sees an empty store top, "one step back: False"; the cabinet's Storetry then shows "@storetry/".
       125. *A program kept in the store (v3.3.21)*: Explorer - archive - type "storetry" - F4: "kept in the store as

@@ -2275,7 +2275,7 @@ L_87f06:
         lea rdi,[r15+0x28]
         lea rsi,[rel d_8aa20]
         lea rdx,[rel d_89490]
-        call 0x6b87a
+        call L_6b853 + 0x27              ; was `call 0x6b87a` (X25519 in v2.9.59) - the kernel has grown, see T170
         mov [r15+0x88],r14d
         lea rdi,[r12+0x24]
         lea rsi,[r15+0x28]
@@ -2292,7 +2292,7 @@ L_87f06:
         lea rdi,[rel d_8aa80]
         lea rsi,[rel d_8aa20]
         lea rdx,[r12+0x24]
-        call 0x6b87a
+        call L_6b853 + 0x27              ; was `call 0x6b87a` (X25519 in v2.9.59) - the kernel has grown, see T170
         lea rsi,[r12+0x24]
         lea rdx,[r15+0x28]
         call mnet_hash
@@ -2571,7 +2571,7 @@ L_88321:
         lea rdi,[rel d_8ab6c]
         lea rsi,[rel d_8aa40]
         lea rdx,[rel d_89490]
-        call 0x6b87a
+        call L_6b853 + 0x27              ; was `call 0x6b87a` (X25519 in v2.9.59) - the kernel has grown, see T170
         lea rsi,[rel d_8ab48]
         mov edx,0x44
         call net_data_keep
@@ -2649,7 +2649,7 @@ L_88483:
         lea rdi,[rel d_8aa80]
         lea rsi,[rel d_8aa40]
         lea rdx,[r15+0x28]
-        call 0x6b87a
+        call L_6b853 + 0x27              ; was `call 0x6b87a` (X25519 in v2.9.59) - the kernel has grown, see T170
         lea rsi,[rel d_8ab6c]
         lea rdx,[r15+0x28]
         call mnet_hash

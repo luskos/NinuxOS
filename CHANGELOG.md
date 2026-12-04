@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.3.46** (4 December 2026)
+  - Network called X25519 at a stale fixed kernel address, like Tuner did - fixed; T170: every fixed bug is looked for everywhere.
 - **v3.3.45** (4 December 2026)
   - Tuner's governor no longer jumps to a stale kernel address (T168); Switches, a page of ticks: now and at every start, written into the autorun (T169).
 - **v3.3.44** (4 December 2026)

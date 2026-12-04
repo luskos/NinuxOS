@@ -41652,7 +41652,7 @@ L_6b853:
         cmp ecx,0x5
         jc short L_6b853
         retq
-        push rbx
+        push rbx                        ; X25519: k_net comes in here as L_6b853 + 0x27 (keep the loop above as it is)
         push r12
         push r13
         mov r12,rdi
