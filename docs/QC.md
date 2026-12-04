@@ -241,3 +241,6 @@ In a window of up to 300 000 dots (e.g. 760 x 390 for the view; bigger: as v3.3.
 - [ ] **programs that write and log**: Npad, Engine (its console), Printer, the shell's words from Deskoff - texts
   shown and names found as before; `log` has no "[shield]" refusal for them.
   **Result:**
+- [ ] **(v3.3.63) memory given back**: a program run long (Engine Play a minute, Doom a level) - no "[shield]"
+  refusal in `log`, memory in `tasks` does not keep growing.
+  **Result:**

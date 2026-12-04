@@ -998,6 +998,8 @@ door_check:                             ; r11 = the door; rdi, rsi, rdx, rcx as 
         cmp r11,43
         jae near api_guard
         push rax
+        cmp r11,23                      ; v3.3.63: mem_free - only a block of the program's own 8 MB
+        je near door_free
         lea rax,[rel door_texts]
         movzx eax,byte [rax+r11]
         test eax,eax
@@ -1036,6 +1038,27 @@ door_check_no:
         pop rbx
         pop rax
         add rsp,0x8                     ; not back into the door: its refusal, as for a wrong address
+        jmp near L_0ed08
+
+door_free:                              ; a program with memory of its own gives back only what lies in it: a block of the
+        push rdi                        ; kernel's open heap given back by a program would be used again by the kernel
+        call mux_this_task              ; while the kernel still holds it (v3.3.63, T71)
+        pop rdi
+        test rax,rax
+        jz near door_check_fine         ; (no task: the kernel's own round - as before)
+        mov rax,[rax+0x160]
+        test rax,rax
+        jz near door_check_fine         ; (the desk: no memory of its own yet - as before)
+        test rdi,rdi
+        jz near door_check_fine
+        cmp rdi,rax
+        jb near door_free_no
+        add rax,0x800000
+        cmp rdi,rax
+        jb near door_check_fine
+door_free_no:
+        pop rax
+        add rsp,0x8
         jmp near L_0ed08
 
 door_text_ok:                           ; rax = a text (0: none) -> ZF = 0: it ends in the program's own pages

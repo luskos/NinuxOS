@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.3.63** (4 December 2026)
+  - mem_free through the door only for a block in the program's own 8 MB (T71).
 - **v3.3.62** (4 December 2026)
   - The doors walk a program's texts to their 0 page by page before the call (T71); the second list in TODO: T171 - T174.
 - **v3.3.61** (4 December 2026)

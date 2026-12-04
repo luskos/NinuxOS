@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.3.62 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.3.63 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1336,7 +1336,10 @@ other ways round." A task for each fence; each says what it stops. [Claude's lis
   text, and door_check walks it to its 0 a page at a time (memory_user_ok, up to 1 MB) before the call - a text that
   runs out of the program's pages is refused at the door. Left: the objects handed to ob_meta, ob_call,
   api_ob_call, meta_lines (the kernel reads their header and length - to be asked as a whole), the pictures of
-  api_image / api_image_fit (their width x height), mem_free (only a block of the program's own heap).]
+  api_image / api_image_fit (their width x height), mem_free (only a block of the program's own heap).] [v3.3.63:
+  mem_free at the door: a program with memory of its own gives back only a block inside its own 8 MB (door_free) -
+  before, any address its tables let it touch passed, and a block of the kernel's open heap given back would have
+  been handed out again while the kernel still used it. The desk (no memory of its own yet) as before.]
 - [ ] **T72. A fence at the end of every stack and bank** - a page nobody may touch after each stack and between banks, and a number at the foot of a frame that must still be there on the way back: an overrun stops at once instead of becoming somebody's way in. [v3.3.36: a page nobody may touch under every program's stack (256 KB; `switches` counts the fences). Left: the kernel's stack of each task (in the kernel's 2 MB pages), fences between the blocks of a program's memory (a page each - costly for many small ones; the PyTon heap is one block), the number at the foot of a frame (a cost on every call; PyTon checks its bounds itself).]
 - [ ] **T73. A program sees its own objects and no others** - today a program of the desk can read any object of the cabinet. Each should reach its own, and another's only through the relay. Stops the stealing of what a person keeps.
 - [ ] **T74. The start is proved from the first sector on** - the boot sector checks the kernel, the kernel its suits and the Sentinel's list (this last is done); nothing a program can reach may write the first sectors. On UEFI: our own key for Secure Boot. Stops a kit that settles under the system.
@@ -1624,6 +1627,9 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.3.63** **T71: a program gives back only its own memory.** The door of mem_free let a program give back any block it could
+touch - one of the kernel's open heap too, which the kernel would then hand out again while still using it. Now a
+program with memory of its own may give back only what lies in its own 8 MB. Built in a copy, not tried in QEMU.
 - [ ] **v3.3.62** **T71: the doors walk a program's texts to their end; the second list begun in TODO.** Six of the system's doors read
 a text on to its 0 - print, text, the search by name, two words compared, the log, big letters; the door asked only
 whether its first byte was the program's, so a text could run on into the kernel's memory and be shown. Now each is
@@ -4943,7 +4949,7 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.62):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.63):
       126. *A program started from the store (v3.3.22)*: Explorer - archive - "storetry" - F4; The store - programs - Enter on
 storetry: it runs, sees an empty store top, "one step back: False"; the cabinet's Storetry then shows "@storetry/".
       125. *A program kept in the store (v3.3.21)*: Explorer - archive - type "storetry" - F4: "kept in the store as
