@@ -27,7 +27,7 @@ suit_table_end:
         push rbx
         push r12
         mov edi,0x102000
-        call api_memory
+        call kpool_alloc                ; v3.3.52 (T70 SMAP 1): the sound card's list and buffer (DMA) - not ring 3's to write
         test rax,rax
         jz short L_800e4
         add rax,0xfff

@@ -187,3 +187,11 @@ each line, and the lines that pass are moved to test/qemu/RESULTS.md.
   **Result:**
 - [ ] **install / the copy (Puffer)**: on a spare stick only - install runs to the end and the copy starts.
   **Result:**
+
+### v3.3.52 - the Sentinel's read, USB 1/2, GPU and sound rings in the closed pool (T70, SMAP step 1) - to try
+- [ ] **the start**: the Sentinel checks the kernel and says it is whole, as before (`log`).
+  **Result:**
+- [ ] **USB 1/2**: an old stick or keyboard on a USB 2 port (on the Y520 too) - it answers, a stick's files read.
+  **Result:**
+- [ ] **sound and the GPU**: a sound plays; Chips' ring starts (`chips` as before).
+  **Result:**

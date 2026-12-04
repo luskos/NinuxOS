@@ -29689,7 +29689,7 @@ L_5df74:
 sentinel_kernel_read:
         push rbx
         mov edi,0x200
-        call api_memory
+        call kpool_alloc                ; v3.3.52 (T70 SMAP 1): the Sentinel's read of the kernel - no program changes it between read and check
         test rax,rax
         jz near L_5e050
         mov rbx,rax
@@ -29712,7 +29712,7 @@ sentinel_kernel_read:
         mov [rel d_5f584],rdx
         mov rdi,rdx
         shl rdi,byte 0x9
-        call api_memory
+        call kpool_alloc                ; v3.3.52 (T70 SMAP 1): the Sentinel's read of the kernel - no program changes it between read and check
         test rax,rax
         jz short L_5e050
         mov rbx,rax
@@ -35629,7 +35629,7 @@ L_6587a:
 efi_volume_there:
         push rbx
         mov edi,0x1000
-        call api_memory
+        call kpool_alloc                ; v3.3.52 (T70 SMAP 1): the EFI volume's sector
         test rax,rax
         jz short L_658d0
         mov rbx,rax
@@ -39479,7 +39479,7 @@ L_68d0c:
         cmp byte [rel d_6b130],0x0
         jz short L_68d51
         mov edi,0x1000
-        call api_memory
+        call kpool_alloc                ; v3.3.52 (T70 SMAP 1): a USB stick's answer
         test rax,rax
         jz near L_68e74
         push rax
@@ -41068,7 +41068,7 @@ L_6b07b:
         cmp byte [rel d_6b130],0x0
         jz near L_6b12f
         mov edi,0x1000
-        call api_memory
+        call kpool_alloc                ; v3.3.52 (T70 SMAP 1): a USB stick's sectors
         test rax,rax
         jz near L_6b12f
         push rax

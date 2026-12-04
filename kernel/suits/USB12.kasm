@@ -139,7 +139,7 @@ L_821c4:
         cmp qword [rel d_82878],0x0
         jnz short L_821f4
         mov edi,0x2000
-        call api_memory
+        call kpool_alloc                ; v3.3.52 (T70 SMAP 1): the controller's rings (it reads them by DMA) - not ring 3's to write
         test rax,rax
         jz near L_8233d
         add rax,0xfff
@@ -457,7 +457,7 @@ L_825bc:
         cmp qword [rel suit_start + (d_6b199 - 0x82000)],0x0
         jnz short L_8269c
         mov edi,0x20000
-        call api_memory
+        call kpool_alloc                ; v3.3.52 (T70 SMAP 1): the controller's rings (it reads them by DMA) - not ring 3's to write
         test rax,rax
         jz short L_826dc
         add rax,0xffff
@@ -736,7 +736,7 @@ L_82c78:
         jmp near L_82e0f
 L_82c98:
         mov edi,0x3000
-        call api_memory
+        call kpool_alloc                ; v3.3.52 (T70 SMAP 1): the controller's rings (it reads them by DMA) - not ring 3's to write
         test rax,rax
         jz near L_82e0f
         add rax,0xfff
@@ -1443,7 +1443,7 @@ L_83c92:
         jmp near L_83e93
 L_83cae:
         mov edi,0x3000
-        call api_memory
+        call kpool_alloc                ; v3.3.52 (T70 SMAP 1): the controller's rings (it reads them by DMA) - not ring 3's to write
         test rax,rax
         jz near L_83e93
         add rax,0xfff

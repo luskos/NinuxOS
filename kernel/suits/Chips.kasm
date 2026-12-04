@@ -418,7 +418,7 @@ chips_put:                              ; esi = a register, edx = what to write
 
 chips_ring:
         mov edi,0x5000
-        call api_memory
+        call kpool_alloc                ; v3.3.52 (T70 SMAP 1): the GPU's ring (read by DMA) - not ring 3's to write
         test rax,rax
         jnz short chips_ring_have
         lea rdi,[rel chips_says_no_memory]

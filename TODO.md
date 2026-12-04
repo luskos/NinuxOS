@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.3.51 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.3.52 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1269,7 +1269,14 @@ other ways round." A task for each fence; each says what it stops. [Claude's lis
   the program's stack (d_16228 - ring 3 runs on it), the doors' page (made read-only v3.3.39), the objects the
   shell's words make (auto_room, src_room in Words: they become objects of the cabinet), the screen-sized buffers,
   the language table. Not yet sure, to look at deeper: the disk's read buffers in Kernel.kasm (shl rdi,9 - about 15:
-  read into, then given as an object or copied?), USB12's rings (4), Chips' (3), Sound's ring, Bench's buffer.]
+  read into, then given as an object or copied?), USB12's rings (4), Chips' (3), Sound's ring, Bench's buffer.] [v3.3.52: the deeper look done. Moved:
+  the Sentinel's two reads of the kernel (a program could have changed the kernel's bytes between read and check),
+  the EFI volume's sector, a USB stick's answer and its sectors, and the rings a device reads by DMA - USB 1/2's
+  four, the GPU's (Chips), the sound card's list and buffer: a program writing a DMA ring could send the device to
+  write anywhere. The rest of the disk's buffers are freed in the same function (a temporary - next, as they are
+  small or after a size limit: copy, recover, room_load, the install's whole disk stays open: too big). To watch:
+  the old USB controllers take only addresses under 4 GB - the pool is taken early, low; if a machine with much
+  memory gives it high, USB 1/2 stops (QC). Step (1) is done but for the temporaries; step (2) is next.]
 - [ ] **T71. Every address a program hands the system is looked at** - the system does for a program what the program may not do itself only if every pointer and length it is given lies in that program's own memory (the confused deputy). A walk through every function of the system's table. [`memory_ok` is there for some.]
 - [ ] **T72. A fence at the end of every stack and bank** - a page nobody may touch after each stack and between banks, and a number at the foot of a frame that must still be there on the way back: an overrun stops at once instead of becoming somebody's way in. [v3.3.36: a page nobody may touch under every program's stack (256 KB; `switches` counts the fences). Left: the kernel's stack of each task (in the kernel's 2 MB pages), fences between the blocks of a program's memory (a page each - costly for many small ones; the PyTon heap is one block), the number at the foot of a frame (a cost on every call; PyTon checks its bounds itself).]
 - [ ] **T73. A program sees its own objects and no others** - today a program of the desk can read any object of the cabinet. Each should reach its own, and another's only through the relay. Stops the stealing of what a person keeps.
@@ -1551,6 +1558,11 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.3.52** **SMAP step 1 nearly done: the Sentinel's read and the devices' DMA rings closed to ring 3 (T70).** The Sentinel
+reads the kernel into the closed pool now - no program can change the bytes between the read and the check. The rings
+the USB 1/2 controllers, the GPU and the sound card read by DMA left the open heap too: a program that wrote one could
+have sent the device to write anywhere in memory. The EFI sector and the USB stick's sectors went with them. Built in
+a copy, not tried in QEMU (docs/QC.md).
 - [ ] **v3.3.51** **SMAP step 1 goes on: install's copy and the FAT reader closed to ring 3 (T70).** The buffer install and the copy
 (Puffer) carry the system through - the machine's own keys among it - and the FAT reader's sector, table and cluster
 memory now come from the kernel's closed pool. All 105 places that take the open heap were looked at: which are the
@@ -4820,7 +4832,7 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.51):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.52):
       126. *A program started from the store (v3.3.22)*: Explorer - archive - "storetry" - F4; The store - programs - Enter on
 storetry: it runs, sees an empty store top, "one step back: False"; the cabinet's Storetry then shows "@storetry/".
       125. *A program kept in the store (v3.3.21)*: Explorer - archive - type "storetry" - F4: "kept in the store as

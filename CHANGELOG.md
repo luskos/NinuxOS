@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.3.52** (4 December 2026)
+  - The Sentinel's read of the kernel and the USB 1/2, GPU and sound DMA rings moved to the closed pool (T70, SMAP step 1).
 - **v3.3.51** (4 December 2026)
   - Install's copy buffer (the machine's keys pass through it) and the FAT reader's memory moved to the closed pool (T70, SMAP step 1).
 - **v3.3.50** (4 December 2026)
