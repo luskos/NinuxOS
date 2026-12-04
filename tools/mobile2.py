@@ -120,6 +120,10 @@ def flash(t, path, part='boot'):
 
 def main():
     a = sys.argv[1:]
+    if a and a[0] == 'install' and len(a) > 1:                     # install FILE: another full image (an older build)
+        path = a[1]
+        print('mobile2: this WRITES %s into the phone\'s boot partition' % path)
+        return go('install', path)
     if not a or a[0] not in ('make', 'try', 'install', 'android'):
         sys.exit(__doc__ if __doc__ else 'mobile2: make | try | install | android')
     if a[0] == 'make':
@@ -134,17 +138,32 @@ def main():
     if a[0] != 'try':
         what = 'NinuxOS Mobile' if a[0] == 'install' else "Android's own boot"
         print('mobile2: this WRITES %s into the phone\'s boot partition (Android\'s system and data stay)' % what)
+    return go(a[0], path)
+
+
+def go(what, path):
+    while any('PID_0DDE' in d[0].upper() for d in fb.seen()):      # an old link Windows still shows: the cable out
+        time.sleep(0.3)
     steps()
     t = fb.phone(10 ** 9)
-    print('mobile2: found the phone - you may let go of Search')
+    print('mobile2: found the phone - you may let go of Search; 5 seconds before anything (the owner, 4 Dec 2026)')
+    time.sleep(5)
+    for _ in range(15):                                           # the first word may fall on a link not yet steady
+        try:
+            t.command('getvar:version')
+            break
+        except OSError:
+            t.close()
+            time.sleep(1)
+            t = fb.phone(10)
     try:
-        if a[0] == 'try':
+        if what == 'try':
             fb.boot(t, path)
             print('mobile2: started from RAM - NinuxOS Mobile comes up with its look, no cable needed')
         else:
             flash(t, path)
             print('mobile2: done - the cable may come out; Power starts %s from now on'
-                  % ('NinuxOS Mobile' if a[0] == 'install' else 'Android'))
+                  % ('NinuxOS Mobile' if what == 'install' else 'Android'))
     finally:
         try:
             t.close()
