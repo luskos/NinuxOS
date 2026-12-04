@@ -33,7 +33,7 @@ H = 854
 SFD = -1
 MB = 0
 PIPE = 4
-STUCK = 0
+STUCK = 1
 TB = bytes(160)
 TB2 = bytes(200)
 ST4 = bytes(8)
@@ -548,6 +548,8 @@ def klog():
 
 def show(k):
     # the screen told to show what was drawn - in a child; the parent waits at most 1.5 s for it
+    # (STUCK starts at 1 for now: the phone's whole USB went away after the first update - 4 Dec 2026 - so this
+    # build never asks the screen and only talks to the PC)
     global STUCK
     if STUCK == 1:
         return 0
@@ -748,6 +750,8 @@ def inner():
 
 def main():
     global FB, LINE, BYTES, ROFF, RLEN, GOFF, GLEN, BOFF, BLEN, W, H, SFD, XDIR, ENTS, MB
+    tell("CARDBOOT RUNS")
+    klog()
     sys(39, "/sys", 493, 0)
     sys6(21, "sysfs", "/sys", "sysfs", 0, 0, 0)
     sys(39, "/dev", 493, 0)
@@ -780,8 +784,6 @@ def main():
     tellnum("VIRTUAL H", peek(VI + 12))
     tellnum("FB BYTES", peek(FI + 20))
     show(0)
-    tell("FIRST UPDATE DONE")
-    klog()
     colours()
     mark(1)
     XDIR = sys6(192, 0, 1048576 + 65536, 3, 34, -1, 0)
