@@ -1,0 +1,15 @@
+qemu -smp 2 -m 2G -cpu max
+waitlog [chain] the system started 120
+wait 6
+moveto 447 323
+click
+click
+wait 8
+type run storetry
+wait 60
+snap s_00_storetry
+key esc
+wait 4
+type run storetry
+wait 60
+snap s_01_again

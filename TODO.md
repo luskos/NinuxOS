@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.3.18 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.3.19 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1262,6 +1262,11 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.3.19** **The handoff written down: docs/HANDOFF.md.** Where the work stands at v3.3.18, the owner's standing rules, the
+layout of the sources and the PyTon traps, how to build and test in QEMU with a throwaway key, what comes next in
+order (T154 step 5b and 6, T150, T145 writing, Doom, T05 / T106, T135, T140, T142, security T69 - T90), and a first
+message to paste into the next session. The QEMU scripts of the last tests kept in test/qemu (store_keeper.txt,
+store_base.txt). docs/NEXT_SESSION.md points to it.
 - [ ] **v3.3.18** **T155 written down: the relay network** (the owner's design: reach a person by a Ninux number over Wi-Fi relays;
 the protocol negotiated at every handshake from a family of variants; a breach answered by a signed patch wave relay
 to relay - "you don't patch the ship, you make the water dry"). docs/RELAY_NET.md: the number, the tree of relays, a
@@ -4280,7 +4285,8 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.18):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.19):
+      123. *The handoff (v3.3.19)*: read docs/HANDOFF.md; its section 6 is the first message for the next session.
       122. *The relay network (v3.3.18)*: read docs/RELAY_NET.md - a design, nothing to run yet.
       121. *The keeper (v3.3.17)*: on a stick of more than 4 GiB, open Base and make a table, then `run storetry` in
 Deskoff: "its sectors asked directly ... 0", the steps all True, and Base's drawer with ".from, people".

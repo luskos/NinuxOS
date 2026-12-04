@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.3.19** (4 December 2026)
+  - docs/HANDOFF.md: where the work stands and how to go on, for the next session.
 - **v3.3.18** (3 December 2026)
   - The relay network (T155) written up: docs/RELAY_NET.md and a section of the README.
 - **v3.3.17** (3 December 2026)
