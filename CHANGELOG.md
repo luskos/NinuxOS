@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.3.54** (4 December 2026)
+  - T70: SMAP's steps 2b - 5 written out - the desk's own tables and the kernel's closed come before the bit.
 - **v3.3.53** (4 December 2026)
   - `ownpages on`: programs started after it see only their own memory and the doors (T70, SMAP step 2); off by default; a row in Switches.
 - **v3.3.52** (4 December 2026)
