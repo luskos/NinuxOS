@@ -133,9 +133,7 @@ def main():
         path = android()
     if a[0] != 'try':
         what = 'NinuxOS Mobile' if a[0] == 'install' else "Android's own boot"
-        print('mobile2: this WRITES %s into the phone\'s boot partition (Android\'s system and data stay).' % what)
-        if input('mobile2: type YES to go on: ').strip() != 'YES':
-            sys.exit('mobile2: nothing done')
+        print('mobile2: this WRITES %s into the phone\'s boot partition (Android\'s system and data stay)' % what)
     steps()
     t = fb.phone(10 ** 9)
     print('mobile2: found the phone - you may let go of Search')
