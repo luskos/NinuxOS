@@ -148,7 +148,7 @@ L_32330:
 L_32375:
         call machine_keys_back
         mov edi,0x10000
-        call api_memory
+        call kpool_alloc                ; v3.3.51 (T70 SMAP 1): what is copied (the machine's keys among it) - closed to ring 3
         test rax,rax
         jz near L_32494
         mov rbx,rax

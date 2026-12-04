@@ -1914,17 +1914,17 @@ lolz_t1:
         jnz short L_32ff0
         lea rdx,[rel d_33921]
         mov edi,0x1000
-        call api_memory
+        call kpool_alloc                ; v3.3.51 (T70 SMAP 1): a stick's sectors read - the kernel's own
         test rax,rax
         jz near L_33173
         mov [rel fat_sector_memory],rax
         mov edi,0x1000
-        call api_memory
+        call kpool_alloc                ; v3.3.51 (T70 SMAP 1): a stick's sectors read - the kernel's own
         test rax,rax
         jz near L_33173
         mov [rel fat_table_memory],rax
         mov edi,0x10000
-        call api_memory
+        call kpool_alloc                ; v3.3.51 (T70 SMAP 1): a stick's sectors read - the kernel's own
         test rax,rax
         jz near L_33173
         mov [rel fat_cluster_memory],rax

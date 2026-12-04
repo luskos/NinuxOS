@@ -35816,7 +35816,7 @@ L_65a8c:
 L_65acb:
         call machine_keys_back
         mov edi,0x10000
-        call api_memory
+        call kpool_alloc                ; v3.3.51 (T70 SMAP 1): what install copies (the machine's keys among it) - closed to ring 3
         test rax,rax
         jz near L_65d0a
         mov rbx,rax

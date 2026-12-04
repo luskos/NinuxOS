@@ -181,3 +181,9 @@ each line, and the lines that pass are moved to test/qemu/RESULTS.md.
 - [ ] **the shell's said words still come back**: a program that asks the shell (Deskoff's run line, `ask`) gets what
   the line said, as before.
   **Result:**
+
+### v3.3.51 - install's copy and the FAT reader in the closed pool (T70, SMAP step 1) - to try
+- [ ] **a stick read**: a FAT stick put in - its files listed and one taken into the cabinet, as before.
+  **Result:**
+- [ ] **install / the copy (Puffer)**: on a spare stick only - install runs to the end and the copy starts.
+  **Result:**
