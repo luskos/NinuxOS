@@ -1,6 +1,7 @@
 qemu -smp 2 -m 2G -cpu max
 # QC (docs/QC.md, formats): Reader, each document of its list clicked in turn - the samples of assets/samples, among them the
-# kinds of v3.3.28 (T54): .epub, .gz, .rtf, .html, .xlsx, .pptx - a picture of each.
+# kinds of v3.3.28 (T54): .epub, .gz, .rtf, .html, .xlsx, .pptx - a picture of each; last zdravei.txt, Cyrillic in
+# UTF-8 shown in the system's letters (v3.3.29).
 waitlog [chain] the system started 120
 wait 6
 moveto 447 323
@@ -45,3 +46,7 @@ moveto 100 303
 click
 wait 8
 snap f_09
+moveto 100 321
+click
+wait 8
+snap f_10

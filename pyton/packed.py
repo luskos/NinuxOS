@@ -19,6 +19,7 @@
 #                                 (Tj, TJ, ', "; a new line on Td/TD/T*/ET) - for PDFs whose fonts keep letters as letters
 #   office_text(data)          -> the text of a .docx (word/document.xml) or an .odt (content.xml)     (v3.2.45, T53/T54)
 #   gzip_unpack, html_text, rtf_text, xlsx_text, pptx_text, epub_text: v3.3.28 (T54), written at their place below
+#   cp_letter, utf8_text: v3.3.29 - the letters of UTF-8 in the system's own (Windows-1251), at the end
 #
 # What is wrong in the data is said: ValueError("...").
 # The file is plain PyTon and plain Python: pyton/test.py runs examples/packed_example.py by both.
@@ -717,7 +718,7 @@ def office_text(data):
     for name in ["word/document.xml", "content.xml"]:
         part = zip_read(data, name)
         if part is not None:
-            return _xml_text(bytes_text(part))
+            return _xml_text(utf8_text(part))
     raise ValueError("neither a .docx nor an .odt (no word/document.xml, no content.xml)")
 
 
@@ -793,10 +794,7 @@ def _ml_entity(x, i, out):
     if v < 0:
         out.append("&")
         return i + 1
-    if v > 255:
-        out.append("?")
-    else:
-        out.append(chr(v))
+    out.append(cp_letter(v))            # (v3.3.29: in the system's letters)
     return j + 1
 
 
@@ -855,6 +853,7 @@ def html_text(x):
 def rtf_text(x):
     skip = ["fonttbl", "colortbl", "stylesheet", "info", "pict", "header", "footer", "listtable", "listoverridetable", "themedata", "datastore", "xmlnstbl", "generator"]
     out = []
+    cyr = x.find(chr(92) + "ansicpg1251") >= 0
     depth = 0
     hidden = -1                         # the depth of a group not shown (-1: none)
     after_u = 0
@@ -889,8 +888,10 @@ def rtf_text(x):
                 if hidden < 0 and v >= 0:
                     if after_u > 0:
                         after_u = after_u - 1
+                    elif cyr or v < 128:
+                        out.append(chr(v))      # a document in Cyrillic (ansicpg1251): its bytes are ours
                     else:
-                        out.append(chr(v))
+                        out.append(cp_letter(v))   # else Western (1252), much as Latin-1
                 i = i + 4
                 continue
             j = i + 1
@@ -923,10 +924,7 @@ def rtf_text(x):
                     v = int(num)
                     if v < 0:
                         v = v + 65536
-                    if v > 255:
-                        out.append("?")
-                    else:
-                        out.append(chr(v))
+                    out.append(cp_letter(v))
                     after_u = 1
             continue
         if hidden < 0:
@@ -1005,7 +1003,7 @@ def xlsx_text(data):
     shared = []
     part = zip_read(data, "xl/sharedStrings.xml")
     if part is not None:
-        sx = bytes_text(part)
+        sx = utf8_text(part)
         for si in _ml_tags(sx, "si"):
             shared.append(si)
     out = []
@@ -1014,7 +1012,7 @@ def xlsx_text(data):
         part = zip_read(data, "xl/worksheets/sheet" + str(s) + ".xml")
         if part is None:
             break
-        x = bytes_text(part)
+        x = utf8_text(part)
         out.append("== sheet " + str(s))
         at = 0
         while True:
@@ -1067,7 +1065,7 @@ def pptx_text(data):
         part = zip_read(data, "ppt/slides/slide" + str(s) + ".xml")
         if part is None:
             break
-        x = bytes_text(part)
+        x = utf8_text(part)
         out.append("== slide " + str(s))
         at = 0
         while True:
@@ -1131,7 +1129,80 @@ def epub_text(data):
             if ids[k] == idref:
                 part = zip_read(data, base + hrefs[k])
                 if part is not None:
-                    out.append(html_text(bytes_text(part)))
+                    out.append(html_text(utf8_text(part)))
                 break
             k = k + 1
     return (chr(10) + chr(10)).join(out)
+
+
+# ---- v3.3.29 (T54): the letters of the world in the letters of the system ---------------------------------------
+# NinuxOS keeps a letter in one byte, as Windows-1251 (Cyrillic at 0xC0 - 0xFF); the documents of the world keep
+# theirs as UTF-8 (.docx, .odt, .xlsx, .pptx, .epub always). These turn the one into the other:
+#   cp_letter(code)            -> the system's letter for a code of Unicode ("?" when it has none; a Latin letter with
+#                                 a mark is given without it: e for e-acute)
+#   utf8_text(data)            -> the text of bytes in UTF-8, in the system's letters; bytes that are not UTF-8 are
+#                                 taken as they are (a text written here already)
+
+def cp_letter(v):
+    if v < 128:
+        return chr(v)
+    if v >= 0x410 and v <= 0x44F:
+        return chr(v - 0x410 + 0xC0)
+    if v >= 0xC0 and v <= 0xFF:
+        return "AAAAAAACEEEEIIIIDNOOOOOxOUUUUYPsaaaaaaaceeeeiiiidnooooo/ouuuuypy"[v - 0xC0]
+    codes = [0x401, 0x451, 0x2013, 0x2014, 0x2018, 0x2019, 0x201A, 0x201C, 0x201D, 0x201E, 0x2020, 0x2021, 0x2022,
+             0x2026, 0x2030, 0x2039, 0x203A, 0x20AC, 0x2116, 0x2122, 0x402, 0x403, 0x404, 0x405, 0x406, 0x407, 0x408,
+             0x409, 0x40A, 0x40B, 0x40C, 0x40E, 0x40F, 0x452, 0x453, 0x454, 0x455, 0x456, 0x457, 0x458, 0x459, 0x45A,
+             0x45B, 0x45C, 0x45E, 0x45F, 0x490, 0x491, 0xA0, 0xA4, 0xA6, 0xA7, 0xA9, 0xAB, 0xAC, 0xAD, 0xAE, 0xB0, 0xB1,
+             0xB5, 0xB6, 0xB7, 0xBB]
+    bytes_ = [0xA8, 0xB8, 0x96, 0x97, 0x91, 0x92, 0x82, 0x93, 0x94, 0x84, 0x86, 0x87, 0x95,
+              0x85, 0x89, 0x8B, 0x9B, 0x88, 0xB9, 0x99, 0x80, 0x81, 0xAA, 0xBD, 0xB2, 0xAF, 0xA3,
+              0x8A, 0x8C, 0x8E, 0x8D, 0xA1, 0x8F, 0x90, 0x83, 0xBA, 0xBE, 0xB3, 0xBF, 0xBC, 0x9A, 0x9C,
+              0x9E, 0x9D, 0xA2, 0x9F, 0xA5, 0xB4, 0xA0, 0xA4, 0xA6, 0xA7, 0xA9, 0xAB, 0xAC, 0xAD, 0xAE, 0xB0, 0xB1,
+              0xB5, 0xB6, 0xB7, 0xBB]
+    i = 0
+    while i < len(codes):
+        if codes[i] == v:
+            return chr(bytes_[i])
+        i = i + 1
+    return "?"
+
+
+def utf8_text(data):
+    out = []
+    i = 0
+    n = len(data)
+    many = 0
+    while i < n:
+        b = data[i]
+        if b < 128:
+            out.append(chr(b))
+            i = i + 1
+            continue
+        k = 0
+        v = 0
+        if b >= 0xC2 and b <= 0xDF:
+            k = 1
+            v = b & 0x1F
+        elif b >= 0xE0 and b <= 0xEF:
+            k = 2
+            v = b & 0x0F
+        elif b >= 0xF0 and b <= 0xF4:
+            k = 3
+            v = b & 0x07
+        if k == 0 or i + k >= n:
+            return bytes_text(data)     # not UTF-8: the bytes as they are
+        j = 1
+        while j <= k:
+            c = data[i + j]
+            if c < 0x80 or c > 0xBF:
+                return bytes_text(data)
+            v = (v << 6) | (c & 0x3F)
+            j = j + 1
+        if v == 0xFEFF and many == 0 and len(out) == 0:
+            i = i + k + 1               # the mark of UTF-8 at the start: not a letter
+            continue
+        out.append(cp_letter(v))
+        many = many + 1
+        i = i + k + 1
+    return "".join(out)

@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.3.28 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.3.29 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1262,6 +1262,13 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.3.29** **T54, the letters of the world in the system's own.** NinuxOS keeps a letter in a byte (Windows-1251, Cyrillic at
+0xC0 - 0xFF); the documents of the world keep theirs in UTF-8 - .docx, .odt, .xlsx, .pptx and .epub always - so a
+Bulgarian document was shown as noise. pyton/packed.py: `utf8_text(data)` (a text that is not UTF-8 is kept as it is),
+`cp_letter(code)` (Cyrillic, the quotes, dashes, euro, No. and the rest of 1251; a Latin letter with a mark without it;
+"?" for what it has not). Used by every format of Reader, by HTML's &#NNNN; and by RTF's \uN (\'hh kept as it is in a
+document of \ansicpg1251). A sample in Bulgarian, assets/samples/zdravei.txt. Tried: the example the same under
+Python and PyTon; Reader in QEMU shows the Bulgarian text as written (docs/QC.md, Formats).
 - [ ] **v3.3.28** **T54, more of the formats in use, read by Reader** (pyton/packed.py, PyTon and Python both): **.xlsx** (the cells, a
 row a line, shared and inline texts), **.pptx** (slide after slide), **.epub** (the chapters in the book's order),
 **.html / .htm** (marks, scripts and styles out, entities read), **.rtf** (control words out, \par, \'hh, \uN),
@@ -4364,7 +4371,7 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.28):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.29):
       126. *A program started from the store (v3.3.22)*: Explorer - archive - "storetry" - F4; The store - programs - Enter on
 storetry: it runs, sees an empty store top, "one step back: False"; the cabinet's Storetry then shows "@storetry/".
       125. *A program kept in the store (v3.3.21)*: Explorer - archive - type "storetry" - F4: "kept in the store as

@@ -1,7 +1,7 @@
 # formats_more_example.py - v3.3.28 (T54): gzip, HTML, RTF, .xlsx, .pptx and .epub read by pyton/packed.py.
 # The archives are made here by zip_write (stored), so the test needs no file. Runs the same under real Python
 # (see pyton/test.py).
-from packed import gzip_unpack, html_text, rtf_text, xlsx_text, pptx_text, epub_text, zip_write, text_bytes, bytes_text
+from packed import gzip_unpack, html_text, rtf_text, xlsx_text, pptx_text, epub_text, zip_write, text_bytes, bytes_text, utf8_text, cp_letter, office_text
 
 
 def plain(ln):
@@ -72,3 +72,15 @@ try:
     epub_text(P)
 except ValueError as err:
     print("refused:", err)
+
+# v3.3.29: the letters of UTF-8 in the system's own (Windows-1251): "Здравей, свят – €5" and the rest
+U = [208, 151, 208, 180, 209, 128, 208, 176, 208, 178, 208, 181, 208, 185, 44, 32, 209, 129, 208, 178, 209, 143, 209, 130, 32, 226, 128, 147, 32, 226, 130, 172, 53]
+show("utf-8", utf8_text(U))
+show("utf-8 with its mark, e-acute, a sign it has not", utf8_text([239, 187, 191, 99, 97, 102, 195, 169, 32, 226, 152, 131]))
+show("not utf-8: as it is", utf8_text([200, 226, 224, 237]))
+show("entities", html_text("<p>&#1041;&#1098;&#1083;&#1075;&#1072;&#1088;&#1080;&#1103; &#x2116;1</p>"))
+show("rtf unicode", rtf_text("{" + chr(92) + "rtf1 " + chr(92) + "u1040?" + chr(92) + "u1041?}"))
+show("rtf cyrillic", rtf_text("{" + chr(92) + "rtf1" + chr(92) + "ansi" + chr(92) + "ansicpg1251 " + chr(92) + "'c0" + chr(92) + "'e1}"))
+D = zip_write([["word/document.xml", U[0:14] + text_bytes("<w:p/>")]])
+show("docx in utf-8", office_text(D))
+print("letters:", ord(cp_letter(1040)), ord(cp_letter(1105)), ord(cp_letter(8364)), cp_letter(9731))

@@ -10,7 +10,7 @@
 # The PDF's text: pyton/packed.py pdf_text - for PDFs whose fonts keep letters as letters (most made from text);
 # a scanned page has no text to read, only a picture.
 
-from packed import pdf_text, office_text, bytes_text, gzip_unpack, html_text, rtf_text, xlsx_text, pptx_text, epub_text
+from packed import pdf_text, office_text, bytes_text, utf8_text, gzip_unpack, html_text, rtf_text, xlsx_text, pptx_text, epub_text
 from formats import json_read, json_write
 from look import look_load, look_changed, look_colour, look_element, look_size, look_slider, look_frame, look_fit, look_c, look_renew
 META = {"type": "icon", "label": "Reader", "kind": "app", "task": "T53", "about": "Reader: the text of PDF, Word, OpenDocument and plain text documents."}
@@ -122,15 +122,15 @@ def _text_of(i):
         return epub_text(data)
     if t == "gz":
         data = gzip_unpack(data)
-        s = bytes_text(data)
+        s = utf8_text(data)
         if s.lower().find("<html") >= 0:
             return html_text(s)
         return s
     if t == "html" or t == "htm":
-        return html_text(bytes_text(data))
+        return html_text(utf8_text(data))
     if t == "rtf":
         return rtf_text(bytes_text(data))
-    s = bytes_text(data)
+    s = utf8_text(data)                 # v3.3.29: a text in UTF-8 in the system's letters (Cyrillic too)
     if t == "json":
         try:
             return json_write(json_read(s), 2)
