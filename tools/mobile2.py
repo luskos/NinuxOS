@@ -1,0 +1,159 @@
+#!/usr/bin/env python3
+# mobile2.py - NinuxOS Mobile kept on the Xperia PLAY for good: no cable, no PC at each start (T125; v3.3.81).
+#
+#   python tools/mobile2.py make      build/carry/ninux_full.img: Sony's kernel, the constructor, NinuxOS Mobile AND
+#                                     its look (/res.pack) all inside - the phone needs nothing from the cable
+#   python tools/mobile2.py try       ninux_full.img started from RAM once (nothing written; a restart: as before)
+#   python tools/mobile2.py install   ninux_full.img WRITTEN into the boot partition - Power starts NinuxOS Mobile
+#   python tools/mobile2.py android   Android's own boot (from Ninux/phone/R800i/kernel.sin) written back
+#
+# Every command that talks to the phone waits for it with no end (Ctrl+C stops it), so there is no hurry:
+#   1. the cable OUT of the phone, the battery out and in, do not press Power;
+#   2. run the command;
+#   3. hold Search (the magnifier) FIRST, then put the cable in; keep holding until it says "found the phone".
+# Only the boot partition is written - Android's system and data stay where they are; fastboot lives in its own
+# partition, so Search + cable always comes back, whatever is in the boot partition.
+
+import gzip
+import os
+import struct
+import sys
+import time
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import carry                   # noqa: E402  (the boot image and the ramdisk)
+import fastboot as fb          # noqa: E402  (our WinUSB fastboot)
+
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+CARRY = os.path.join(HERE, 'build', 'carry')
+PHONE = os.path.join(CARRY, 'ninux_phone.img')      # Sony's kernel + the constructor + NinuxOS Mobile
+PACK = os.path.join(CARRY, 'mobile.res')            # its look (tools/mobile/build_res.py)
+FULL = os.path.join(CARRY, 'ninux_full.img')
+SIN = os.path.join(os.path.dirname(HERE), 'phone', 'R800i', 'kernel.sin')
+STOCK = os.path.join(CARRY, 'android_boot.img')
+
+
+def pieces(img):
+    """an Android boot image -> (kernel, ramdisk)"""
+    if img[:8] != b'ANDROID!':
+        sys.exit('mobile2: not an Android boot image')
+    ks, _, rs = struct.unpack_from('<3I', img, 8)
+    page = struct.unpack_from('<I', img, 36)[0]
+    k_at = page
+    r_at = page + (ks + page - 1) // page * page
+    return img[k_at:k_at + ks], img[r_at:r_at + rs]
+
+
+def entries(cp):
+    """a newc cpio -> [(name, mode, data, (major, minor))], the trailer left out"""
+    out, p = [], 0
+    while p < len(cp) and cp[p:p + 6] == b'070701':
+        mode, fs = int(cp[p + 14:p + 22], 16), int(cp[p + 54:p + 62], 16)
+        rmaj, rmin, ns = int(cp[p + 78:p + 86], 16), int(cp[p + 86:p + 94], 16), int(cp[p + 94:p + 102], 16)
+        name = cp[p + 110:p + 110 + ns - 1].decode()
+        p += 110 + ns
+        p += -p % 4
+        data = cp[p:p + fs]
+        p += fs
+        p += -p % 4
+        if name == 'TRAILER!!!':
+            break
+        out.append((name, mode, data, (rmaj, rmin)))
+    return out
+
+
+def make():
+    kernel, rd = pieces(open(PHONE, 'rb').read())
+    ent = [e for e in entries(gzip.decompress(rd)) if e[0] != 'res.pack']
+    pack = open(PACK, 'rb').read()
+    ent.insert(len(ent) - 1, ('res.pack', 0o100644, pack, (0, 0)))   # NinuxOS Mobile reads /res.pack before the cable
+    rd2 = gzip.compress(carry.cpio(ent), mtime=0)
+    img = carry.bootimg(kernel, rd2)
+    open(FULL, 'wb').write(img)
+    print('mobile2: %s - %d bytes (the kernel %d, the ramdisk %d with the look %d KB inside)'
+          % (FULL, len(img), len(kernel), len(rd2), len(pack) // 1024))
+    return img
+
+
+def android():
+    """Android's own boot from Sony's kernel.sin: its kernel and its ramdisk, unchanged"""
+    sin = open(SIN, 'rb').read()
+    kernel = carry.kernel_of(sin)
+    e = sin[sin.find(b'\x7fELF'):]
+    phoff, phn = struct.unpack_from('<I', e, 28)[0], struct.unpack_from('<H', e, 44)[0]
+    rd = b''
+    for i in range(phn):
+        typ, off, va, pa, fsz, msz, fl = struct.unpack_from('<7I', e, phoff + 32 * i)
+        if typ == 1 and fl == 0x80000000:
+            rd = e[off:off + fsz]
+    if not rd:
+        sys.exit('mobile2: no Android ramdisk in %s' % SIN)
+    img = carry.bootimg(kernel, rd)
+    open(STOCK, 'wb').write(img)
+    print('mobile2: %s - Android\'s own boot (%d bytes)' % (STOCK, len(img)))
+    return STOCK
+
+
+def steps():
+    print('mobile2: 1. the cable OUT of the phone; the battery out and in; do not press Power')
+    print('         2. hold Search (the magnifier) FIRST, then put the cable in; keep holding until "found the phone"')
+    print('         (waiting with no end - Ctrl+C stops it)')
+
+
+def flash(t, path, part='boot'):
+    data = open(path, 'rb').read()
+    kind, rest = t.command('download:%08x' % len(data))
+    if kind != 'DATA':
+        sys.exit('mobile2: the phone will not take %d bytes: %s %s (nothing written)' % (len(data), kind, rest))
+    print('mobile2: sending %s (%d bytes)' % (os.path.basename(path), len(data)))
+    t.write(data)
+    kind, rest = t.answer()
+    if kind != 'OKAY':
+        sys.exit('mobile2: sending failed: %s %s (nothing written)' % (kind, rest))
+    kind, rest = t.command('flash:' + part)
+    print('mobile2: flash %s - %s %s' % (part, kind, rest))
+    if kind != 'OKAY':
+        sys.exit('mobile2: the phone refused to write it - the boot partition is as it was')
+    kind, rest = t.command('reboot')
+    print('mobile2: reboot - %s %s' % (kind, rest))
+
+
+def main():
+    a = sys.argv[1:]
+    if not a or a[0] not in ('make', 'try', 'install', 'android'):
+        sys.exit(__doc__ if __doc__ else 'mobile2: make | try | install | android')
+    if a[0] == 'make':
+        make()
+        return 0
+    if a[0] in ('try', 'install'):
+        if not os.path.exists(FULL) or os.path.getmtime(FULL) < max(os.path.getmtime(PHONE), os.path.getmtime(PACK)):
+            make()
+        path = FULL
+    else:
+        path = android()
+    if a[0] != 'try':
+        what = 'NinuxOS Mobile' if a[0] == 'install' else "Android's own boot"
+        print('mobile2: this WRITES %s into the phone\'s boot partition (Android\'s system and data stay).' % what)
+        if input('mobile2: type YES to go on: ').strip() != 'YES':
+            sys.exit('mobile2: nothing done')
+    steps()
+    t = fb.phone(10 ** 9)
+    print('mobile2: found the phone - you may let go of Search')
+    try:
+        if a[0] == 'try':
+            fb.boot(t, path)
+            print('mobile2: started from RAM - NinuxOS Mobile comes up with its look, no cable needed')
+        else:
+            flash(t, path)
+            print('mobile2: done - the cable may come out; Power starts %s from now on'
+                  % ('NinuxOS Mobile' if a[0] == 'install' else 'Android'))
+    finally:
+        try:
+            t.close()
+        except OSError:
+            pass
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())
