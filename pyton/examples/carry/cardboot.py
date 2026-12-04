@@ -28,6 +28,7 @@ BLEN = 0
 W = 480
 H = 854
 SFD = -1
+MB = 0
 ROW = 0
 KEYS = "NIUXOSCARY0123456789BDEFGHJKLMPQTVWZ"
 HEXF = "111915131111110E04040404040E1111111111110E11110A040A11110E11111111110E0F10100E01011E0E11101010110E0E11111F1111111E11111E14121111110A040404040E11131519110E040C040404040E0E11010204081F0E11010601110E02060A121F02021F101E0101110E0E10101E11110E1F0102040808080E11110E11110E0E11110F01010E1E11111E11111E1E11111111111E1F10101E10101F1F10101E1010100E11101711110E1111111F1111110702020202120C111214181412111010101010101F111B15151111111E11111E1010100E11111115120D1F04040404040411111111110A0411111115151B111F01020408101F"
@@ -491,13 +492,58 @@ def xswap(a, b):
         k = k + 1
     return 0
 
+def show(k):
+    # the screen told to show what was drawn: k 0 the pan (as the loader), 1 the settings put again with FORCE
+    if k == 0:
+        sys(54, SFD, 17926, VI)
+    else:
+        poke(VI + 84, 128)
+        sys(54, SFD, 17921, VI)
+        poke(VI + 84, 0)
+    return 0
+
+
+def refresh():
+    show(0)
+    show(1)
+    return 0
+
+
+def colours():
+    # the screen test (4 Dec 2026: only the first picture seemed to come): red by the pan, green by FORCE,
+    # blue on the second half (yoffset flipped) - the owner says which colours he saw
+    global FB
+    pause(1)
+    box(0, 0, W, H, colour(220, 0, 0))
+    word("RED", 18, 300, 6, colour(255, 255, 255))
+    show(0)
+    pause(2)
+    box(0, 0, W, H, colour(0, 200, 0))
+    word("GREEN", 18, 300, 6, colour(255, 255, 255))
+    show(1)
+    pause(2)
+    if peek(VI + 12) >= 2 * H and peek(FI + 20) >= 2 * H * LINE:
+        FB = MB + H * LINE
+        box(0, 0, W, H, colour(0, 0, 220))
+        word("BLUE", 18, 300, 6, colour(255, 255, 255))
+        poke(VI + 20, H)
+        show(0)
+        pause(2)
+        FB = MB
+        poke(VI + 20, 0)
+    box(0, 0, W, H, colour(8, 12, 20))
+    word("NINUXOS CARD", 18, 30, 3, colour(255, 255, 255))
+    refresh()
+    return 0
+
+
 def mark(n):
     # where the constructor is now: a number under the title, drawn over the one before (a hang shows its place)
     if SFD < 0:
         return 0
     box(18, 70, 200, 40, colour(8, 12, 20))
     shownum(n, 18, 70, 5, colour(255, 200, 60))
-    sys(54, SFD, 17926, VI)
+    refresh()
     return 0
 
 
@@ -508,7 +554,7 @@ def say(t, n, shown):
     if shown == 1:
         shownum(n, 18 + (nlen(t) + 1) * 18, 130 + ROW * 34, 3, colour(120, 220, 120))
     ROW = ROW + 1
-    sys(54, SFD, 17926, VI)
+    refresh()
     return 0
 
 
@@ -629,7 +675,7 @@ def inner():
 
 
 def main():
-    global FB, LINE, BYTES, ROFF, RLEN, GOFF, GLEN, BOFF, BLEN, W, H, SFD, XDIR, ENTS
+    global FB, LINE, BYTES, ROFF, RLEN, GOFF, GLEN, BOFF, BLEN, W, H, SFD, XDIR, ENTS, MB
     sys(39, "/sys", 493, 0)
     sys6(21, "sysfs", "/sys", "sysfs", 0, 0, 0)
     sys(39, "/dev", 493, 0)
@@ -651,10 +697,13 @@ def main():
     BLEN = peek(VI + 60)
     LINE = peek(FI + 44)
     m = sys6(192, 0, peek(FI + 20), 3, 1, SFD, 0)
-    FB = m + peek(VI + 16) * LINE
+    MB = m
+    poke(VI + 20, 0)
+    FB = m
     box(0, 0, W, H, colour(8, 12, 20))
     word("NINUXOS CARD", 18, 30, 3, colour(255, 255, 255))
     sys(54, SFD, 17926, VI)
+    colours()
     mark(1)
     XDIR = sys6(192, 0, 1048576 + 65536, 3, 34, -1, 0)
     ENTS = sys6(192, 0, 400 * 128, 3, 34, -1, 0)
