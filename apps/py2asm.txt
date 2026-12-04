@@ -57,3 +57,4 @@ Keeper.asmo   keeper
 Langs.asmo    langs
 Engine.asmo    engine
 Printer.asmo   printer
+Switches.asmo  switches
