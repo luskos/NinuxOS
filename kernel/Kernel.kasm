@@ -31658,7 +31658,7 @@ L_610f4:
 
 L_61104:
         retq
-        call core_setting_apply
+        call core_setting_apply         ; T168: k_tuner comes in here as L_61104 + 1 (keep L_61104 a lone retq just above)
         lock inc qword [rel d_61150]
         cmp qword [rel d_623d8],0x1
         jna short L_6114f

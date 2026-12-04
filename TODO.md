@@ -1156,6 +1156,23 @@ the formats and the rest we shall think of later." So these three stand before t
   are a reach of k_tuner into memory that is now closed or not runnable, and the guest's drivers holding what Tuner
   reads (the processor's MSRs, its clocks). Needed from the owner: what he did before it crashed (opened Tuner from
   the desk? `tuner` in the shell?), with the guest started or not, and what the screen or `log` said.]
+  [Claude, 4 December 2026, read in the code (no QEMU): **the cause found and fixed**. (1) Fixed: Tuner's governor
+  (`tune_govern`, kernel/suits/Tuner.kasm) puts a new setting on all cores by `jmp 0x61105` - a number, the address
+  the kernel's routine had in v3.0 (after `core_setting_apply`). The kernel has grown since: that routine is now at
+  about 0x11D565, and 0x61105 is the middle of other code, so the first time Tuner changes the processor's speed
+  (a mode A / M / S / N, `+` / `-`, or the auto mode on its own) the machine ran into nothing. Now `jmp L_61104 + 1`
+  (L_61104 is the lone `retq` just before it; a name, so the build keeps it where the kernel puts it). Built in a
+  copy: it assembles, 11 suits signed. Why "it did not crash before": the code at 0x61105 changed as the kernel grew
+  (the closed heap, NX, SMEP versions added code before it) - what was there happened to survive, now it does not.
+  The guest is likely not the cause. (2) Ruled out: SMEP (the first 2 MB, where k_tuner lies, are the kernel's own,
+  supervisor pages); the MSRs Tuner reads (0x198, 0x19C, 0x1A0, 0x1A2, 0x1AD, 0xCE, 0xE7/0xE8, 0x606, 0x610/0x611,
+  0x64F, 0x1FC, 0x770/0x771/0x774) are all on the Y520's Kaby Lake. (3) Still a suspect, weaker: with the guest on
+  a core of its own, `L` (load on all cores) and the setting put on all cores send an IPI (0xF0) to every other core,
+  the guest's too - that core leaves the guest and serves it, it should hold, but it is not tried. (4) The same
+  kind of bug elsewhere, not touched: kernel/suits/Network.kasm `call 0x6b87a` (4 places) - also a v3.0 number with
+  no name in the kernel now; to be looked at as its own task.
+  To try (the owner): open Tuner from the desk and from the shell (`tune`), press A, M, S, N, `+`, `-`, then `L`;
+  once with the guest off, once after `guest start`. Ask the owner: did it crash at once on opening, or on a key?]
 - [ ] **T169. A page of switches: what starts with the system, on and off by ticks (the owner, 4 December 2026)** -
   "make these things start - access to the 1050 is expected, why should it not be automatic; there are settings in
   the shell, but why not a new function: a list of settings turned on and off with ticks, one page made well - and

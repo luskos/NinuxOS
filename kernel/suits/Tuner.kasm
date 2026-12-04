@@ -454,7 +454,9 @@ L_35021:
 L_35031:
         mov [rel suit_start + (d_61158 - 0x38000)],ecx
         mov [rel suit_start + (d_6115c - 0x38000)],eax
-        jmp 0x61105
+        jmp L_61104 + 1                 ; T168: was `jmp 0x61105`, the v3.0 kernel's address - the kernel has grown
+                                        ; since, so it ran into the middle of other code (Tuner crashed on a mode).
+                                        ; L_61104 is the kernel's lone retq just before the setting is put on all cores.
 L_35042:
         retq
 
