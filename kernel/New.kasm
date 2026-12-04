@@ -5309,6 +5309,38 @@ work_start_out:
         pop rax
         retq
 
+; ---- v3.3.73 (T82): Spectre's kin - the processor guesses where a jump goes from what it saw before, so a program
+; can teach it a wrong guess that the kernel then follows (and the other way). IBPB makes it forget all it learned:
+; done when a program's turn begins and when it ends, if the processor offers it (CPUID 7: EDX bit 26). A few
+; thousand cycles a turn, a hundred turns a second: nothing one feels. `switches` does not turn it off (yet).
+ibpb_ok:        db 0
+ibpb_boot:
+        push rbx
+        push rcx
+        push rdx
+        xor eax,eax
+        cpuid
+        cmp eax,0x7
+        jb short ibpb_boot_out
+        mov eax,0x7
+        xor ecx,ecx
+        cpuid
+        bt edx,26
+        setc byte [rel ibpb_ok]
+ibpb_boot_out:
+        pop rdx
+        pop rcx
+        pop rbx
+        retq
+ibpb_now:                               ; rax, rcx, rdx changed
+        cmp byte [rel ibpb_ok],0x0
+        je short ibpb_now_out
+        mov ecx,0x49                    ; IA32_PRED_CMD
+        mov eax,0x1                     ; IBPB
+        xor edx,edx
+        wrmsr
+ibpb_now_out:
+        retq
 work_turn:                              ; stands for: call mux_switch in mux_turn (rbx = the record of the task whose turn it is)
         cmp byte [rel smep_turns],0x0   ; v3.3.32 (T70): SMEP for the turn of a program with its own memory - while
         jz short work_turn_go           ; it runs (and the kernel works for it) the kernel can carry out nothing of a
@@ -5321,6 +5353,7 @@ work_turn_smep:
         or eax,0x100000
         mov cr4,rax
 work_turn_go:
+        call ibpb_now                   ; v3.3.73 (T82): the kernel's guesses forgotten before the program runs ...
         rdtsc                           ; the processor's clock of cycles before the turn ...
         shl rdx,32
         or rax,rdx
@@ -5330,6 +5363,7 @@ work_turn_go:
         shl rdx,32
         or rax,rdx
         add [rbx+0x1c8],rax
+        call ibpb_now                   ; ... and the program's before the kernel goes on (v3.3.73)
         cmp byte [rel smep_turns],0x0
         jz short work_turn_out
         mov rax,cr4
@@ -7206,6 +7240,7 @@ desk_go_copy:
 ; (`switches` says what is on, `switches on` turns them on by hand). The first core only, as the word.
 switches_boot:
         push rbx
+        call ibpb_boot                  ; v3.3.73 (T82): can the processor forget its guesses
         mov eax,0x80000000              ; v3.3.35 (T69): NX - the processor runs nothing from a page marked data
         cpuid                           ; (EFER.NXE; when the firmware hides it, the programs' pages stay as before)
         cmp eax,0x80000001
