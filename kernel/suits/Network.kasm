@@ -113,7 +113,7 @@ L_861a9:
         cmp qword [rel d_89350],0x0
         jnz short L_861e9
         mov edi,0x17000
-        call api_memory
+        call kpool_alloc                ; v3.3.39: the card's rings (it reads and writes them by itself) - the kernel's own pages
         test rax,rax
         jz near L_862df
         add rax,0xfff
@@ -207,7 +207,7 @@ L_8635e:
         cmp qword [rel d_89350],0x0
         jnz short L_863a1
         mov edi,0x17000
-        call api_memory
+        call kpool_alloc                ; v3.3.39: the card's rings (it reads and writes them by itself) - the kernel's own pages
         test rax,rax
         jz near L_86490
         add rax,0xfff
@@ -531,7 +531,7 @@ net_phone_say:
         cmp qword [rel d_893a0],0x0
         jnz short L_86846
         mov edi,0x20000
-        call api_memory
+        call kpool_alloc                ; v3.3.39: the card's rings (it reads and writes them by itself) - the kernel's own pages
         test rax,rax
         jz near L_86b39
         add rax,0xffff
@@ -1493,7 +1493,7 @@ L_874cf:
         jnz short L_87516
         push rax
         mov edi,0x20000
-        call api_memory
+        call kpool_alloc                ; v3.3.39: the card's rings (it reads and writes them by itself) - the kernel's own pages
         mov rdx,rax
         pop rax
         test rdx,rdx

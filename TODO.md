@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.3.38 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.3.39 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -133,7 +133,7 @@ T117 paging - T120 many channels - T142 the GPU path, what is left (textures, fr
 T55 - T60 protocols (messages, comments, pictures, video, sound, links) - T61 the link-icon - T62 updating by itself
 - T63 NET with no search field - T64 the Dock socket - T65 a part kept for the infrastructure - T107 GPS and maps -
 T108 / T119 the database, its engine behind a relay - T109 biometrics - T118 NET / META with no IP - T129 drawers for
-the system, the user's things in Base - T130 Auth at the level of the system - T161 naked files: the formats of the world opened as they are (JPEG, GIF, MP3 ...) - T166 RelayPlay (the picture, sound and controls of a program carried between machines).
+the system, the user's things in Base - T130 Auth at the level of the system - T161 naked files: the formats of the world opened as they are (JPEG, GIF, MP3 ...) - T166 RelayPlay (the picture, sound and controls of a program carried between machines) - T167 console mode (an old machine as a games console, a market of what it can run).
 
 **Interface** (the desk, windows, what is seen): **v3.3.00: the look of the mobile (smooth letters, iOS looks, the Bulgarian buttons) - next T147 colours by role everywhere, T148 the buttons on the right (option), T149 the scale for 1920 x 1080, T150 windows that feel like iOS, T151 the page shared by the mobile and the desk** - T03 more desks when split - T05 every window resizable - T08 - T11
 sliding (to decide: freely or by a grid) - T17 a loading screen - T18 a login screen - T104 two programs in one
@@ -1068,6 +1068,22 @@ the formats and the rest we shall think of later." So these three stand before t
   sealed object, the owner tests it, the source never leaves the maker. Also named, not chosen ("not sure that's the
   path I want to take"): running Windows games' .exe natively in a nest of their own - not a virtual machine, a space
   where they reside (a loader of PE files and the Windows calls they make, as Wine does).
+- [ ] **T167. Console mode: an old machine made a games console, its own market of what it can run (the owner,
+  4 December 2026)** - *his words*: "console mode of the system where it's connecting to private company markets and
+  you play games on hardware that's obsolete like my bareback 1050 Y520 Lenovo ... if you just hook it online and with
+  a controller you are set, you open a console market and you play on a trash console ... it has built in
+  console-ware system menu where you turn to special market where you play what you can run with thrashware console
+  of sort". NinuxOS started as a console: a menu for the television and a controller (no keyboard needed), the
+  market of games (T154 the store; companies' own markets beside ours, each signed - T76), and the market shows only
+  what this machine can run - each game says what it needs (processor, memory, the GPU's kind, the screen), the
+  machine knows what it has (`system`, the benchmarks), the rest is not offered. [Claude: possible, and the old
+  machine is the point - NinuxOS asks little of it. What it takes: (1) controllers - USB HID game pads and the XInput
+  kind (an Xbox pad), Bluetooth later; (2) the menu - Desk2 in a large, pad-driven form; (3) the market's side: games
+  as signed ASMO objects (the kit of T165 for their makers), a list per market with what each needs; (4) the GPU - the
+  GTX 1050 of the Y520 has no open documentation for 3D (as nouveau knows), so at first the games draw by the
+  processor on the screen the firmware gives (an i7-7700HQ does 2D and light 3D well), the GPU's own path later (T142);
+  (5) the net - the Y520's wired Realtek and its Intel Wi-Fi. Joins T166 RelayPlay (a stronger machine plays, the
+  console shows). Not begun.]
 - [ ] **T166. RelayPlay: a game run on the strong machine, played on the weak one over Wi-Fi (the owner, 4 December
   2026)** - *his words*: "the capable A35 will run the GPU stuff and present the framebuffer over wifi with a
   considered protocol for the mobile ninux and ping-pong controls, ninux will play the game, A35 will do hard stuff
@@ -1102,7 +1118,7 @@ protection; not for all of it perhaps, but for the bulk of what can make us trou
 other ways round." A task for each fence; each says what it stops. [Claude's list.]
 
 - [ ] **T69. Data is never carried out, code is never written** - the processor's own switch for it (NX) on every page of data, and pages of code closed to writing - the kernel's own first. Stops the commonest way in: bytes smuggled in as data and then run. [Trainman's second rule, kept by the processor.] [v3.3.32, read: a program's code lies in its own 8 MB together with its heap and stack (the object is copied there; the store's programs and libload's libraries too), so NX needs the code apart first - a layout of a program's memory with code pages and data pages, then EFER.NXE.] [v3.3.35: done for a program's own 8 MB - 4 KB pages, all NX but the pages code is copied into (the object, a store program, a library by libload); `switches` counts them. Left: code pages closed to writing (py2asm keeps a program's values beside its code - they need pages of their own first), the kernel's own memory, the desk (task 0, the kernel's tables).] [v3.3.36: a PyTon program's code pages are closed to writing and its values' pages never run (py2asm puts the values in pages of their own, 'CODE' says where). Left: the programs of the store and libraries of libload (no 'CODE': only NX), and the kernel and the desk - they run in the kernel's tables of 2 MB pages, where code and data share pages; the desk needs tables of its own first (as for SMEP, T70).]
-- [ ] **T70. The kernel's own switches of the processor turned on** - SMEP (the kernel never carries out a program's memory), SMAP (never reads it by mistake), UMIP (a program cannot ask where the kernel's tables lie), write-protect in ring 0. Each is one bit; each closes a family of attacks. [v3.3.32: SMEP is on for the turn of every program with memory of its own (work_turn) and off for the desk's (task 0 runs in ring 0 from a program's memory) and around the build's own objects the kernel runs in ring 0 (hw_call: the keeper, acpi ...); found in QEMU - the keeper stopped the machine before. WP and UMIP on since v3.1.50. Left: SMEP for the desk (the desk as a ring-3 task), SMAP (a guard around every reach into a program's memory).] [v3.3.37: the desk does run in ring 3 (through the shield), but in the kernel's tables, where every page over 2 MB is open to ring 3 - the kernel's tables of pages for programs and the tasks' kernel stacks are now in 4 MB closed to it (kpool). SMEP for the desk's turn stops the machine (QEMU resets once the first program starts; seen twice) - something of the kernel still runs from the open pages in the desk's turn; to be found. Left also: the kernel's heap itself is open to ring 3 (windows' pictures, lists, the network's buffers) - it needs two heaps, the objects' (open) and the kernel's (closed).] [v3.3.38: the closed heap (kpool, 16 MB) holds besides the keys, the Sentinel's lists, the ring-0 stack of hw_call, the keeper's rooms, the list of windows and the rings of AHCI, USB, the GPU. Left open, as they must be: the cabinet's objects, the programs' memory, the windows' pictures (the runtime draws into its own), the shield's doors (writable by ring 3 - a page of their own, read-only, next). Not moved yet: the network's buffers, the photon, the split and scale buffers - each to be checked for a reader in ring 3 first.]
+- [ ] **T70. The kernel's own switches of the processor turned on** - SMEP (the kernel never carries out a program's memory), SMAP (never reads it by mistake), UMIP (a program cannot ask where the kernel's tables lie), write-protect in ring 0. Each is one bit; each closes a family of attacks. [v3.3.32: SMEP is on for the turn of every program with memory of its own (work_turn) and off for the desk's (task 0 runs in ring 0 from a program's memory) and around the build's own objects the kernel runs in ring 0 (hw_call: the keeper, acpi ...); found in QEMU - the keeper stopped the machine before. WP and UMIP on since v3.1.50. Left: SMEP for the desk (the desk as a ring-3 task), SMAP (a guard around every reach into a program's memory).] [v3.3.37: the desk does run in ring 3 (through the shield), but in the kernel's tables, where every page over 2 MB is open to ring 3 - the kernel's tables of pages for programs and the tasks' kernel stacks are now in 4 MB closed to it (kpool). SMEP for the desk's turn stops the machine (QEMU resets once the first program starts; seen twice) - something of the kernel still runs from the open pages in the desk's turn; to be found. Left also: the kernel's heap itself is open to ring 3 (windows' pictures, lists, the network's buffers) - it needs two heaps, the objects' (open) and the kernel's (closed).] [v3.3.38: the closed heap (kpool, 16 MB) holds besides the keys, the Sentinel's lists, the ring-0 stack of hw_call, the keeper's rooms, the list of windows and the rings of AHCI, USB, the GPU. Left open, as they must be: the cabinet's objects, the programs' memory, the windows' pictures (the runtime draws into its own), the shield's doors (writable by ring 3 - a page of their own, read-only, next). Not moved yet: the network's buffers, the photon, the split and scale buffers - each to be checked for a reader in ring 3 first.] [v3.3.39: the doors moved to a page ring 3 reads and runs but cannot write; the network card's rings in the closed heap. Left: the floors on from the start (off since v3.1.24: the desk did not start with them on the Y520 - to be tried there with `floors on`), SMEP for the desk's turn, the photon, the split and scale buffers.]
 - [ ] **T71. Every address a program hands the system is looked at** - the system does for a program what the program may not do itself only if every pointer and length it is given lies in that program's own memory (the confused deputy). A walk through every function of the system's table. [`memory_ok` is there for some.]
 - [ ] **T72. A fence at the end of every stack and bank** - a page nobody may touch after each stack and between banks, and a number at the foot of a frame that must still be there on the way back: an overrun stops at once instead of becoming somebody's way in. [v3.3.36: a page nobody may touch under every program's stack (256 KB; `switches` counts the fences). Left: the kernel's stack of each task (in the kernel's 2 MB pages), fences between the blocks of a program's memory (a page each - costly for many small ones; the PyTon heap is one block), the number at the foot of a frame (a cost on every call; PyTon checks its bounds itself).]
 - [ ] **T73. A program sees its own objects and no others** - today a program of the desk can read any object of the cabinet. Each should reach its own, and another's only through the relay. Stops the stealing of what a person keeps.
@@ -1384,6 +1400,16 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.3.39** **The shield's doors closed to writing, the network's rings to ring 3 (the owner: "nothing is reaching kernel ... no
+program or anything can reach down the floors - that's the concept"; "do your best to shield the system").** (1) The
+doors a program calls the system through - the table, the 43 little doors (int 0x80), the way back (int 0x81) - lay
+in a page of the heap ring 3 could write: a program could have changed the doors of every other. They are moved into
+a page of the kernel's own that ring 3 reads and runs but never writes (that 2 MB of the closed heap is mapped in
+4 KB pages, all closed to ring 3 but the doors'). (2) The rings the network card reads and writes by itself are in
+the kernel's own pages too. `switches` says both. (3) The floors are not yet on from the start: on the owner's Y520
+the desk did not start with them (v3.1.24), and why is not known - `floors on` there, then the desk, and `floors`
+says what reached in. New, written only: T167 console mode (an old machine as a games console, a market of what it
+can run). Tried in QEMU (docs/QC.md, Kernel).
 - [ ] **v3.3.38** **The heap split: the kernel's own pages, closed to ring 3, for what only the kernel touches (the owner: "Yes, split
 the heap").** The pool of v3.3.37 grows into a heap of its own - 16 MB (8 or 4 when memory is short), its map in its
 own first pages, closed to ring 3 in the kernel's tables and closed again after the shield opens every page over 2 MB.
@@ -4569,7 +4595,7 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.38):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.39):
       126. *A program started from the store (v3.3.22)*: Explorer - archive - "storetry" - F4; The store - programs - Enter on
 storetry: it runs, sees an empty store top, "one step back: False"; the cabinet's Storetry then shows "@storetry/".
       125. *A program kept in the store (v3.3.21)*: Explorer - archive - type "storetry" - F4: "kept in the store as

@@ -2267,12 +2267,38 @@ sw_kpool_free:
         lea rdi,[rel sw_says_kpool_3]
         call api_print
         mov rax,[rel kpool_base]
+        mov rcx,rax
         shr rax,21
+        mov rax,[rax*8+0x1a000]
         lea rdi,[rel sw_says_kpool_closed]
-        test qword [rax*8+0x1a000],0x4
+        test eax,0x80                   ; v3.3.39: a 2 MB page - or a table of 4 KB ones (the doors' 2 MB)
+        jnz short sw_kpool_large
+        and rax,0xfffffffffffff000
+        shr rcx,12
+        and ecx,0x1ff
+        mov rax,[rax+rcx*8]
+sw_kpool_large:
+        test eax,0x4
         jz short sw_kpool_say
         lea rdi,[rel sw_says_kpool_open]
 sw_kpool_say:
+        call api_print
+        mov rax,[rel d_16230]           ; v3.3.39: the doors' page as ring 3 sees it
+        mov rcx,rax
+        shr rax,21
+        mov rax,[rax*8+0x1a000]
+        test eax,0x80
+        jnz short sw_doors_large
+        and rax,0xfffffffffffff000
+        shr rcx,12
+        and ecx,0x1ff
+        mov rax,[rax+rcx*8]
+sw_doors_large:
+        lea rdi,[rel sw_says_doors_ro]
+        test eax,0x2
+        jz short sw_doors_say
+        lea rdi,[rel sw_says_doors_rw]
+sw_doors_say:
         call api_print
         pop rbx
 sw_kpool_out:
@@ -2284,9 +2310,15 @@ sw_says_kpool_2:
 sw_says_kpool_3:
         db ' used, ', 0
 sw_says_kpool_closed:
-        db 'closed to ring 3', 10, 0
+        db 'closed to ring 3', 10
+        db '  The doors programs call the system by: ', 0
+sw_says_doors_ro:
+        db 'read only to ring 3', 10, 0
+sw_says_doors_rw:
+        db 'WRITABLE by ring 3', 10, 0
 sw_says_kpool_open:
-        db 'OPEN to ring 3', 10, 0
+        db 'OPEN to ring 3', 10
+        db '  The doors programs call the system by: ', 0
 
 sw_nx_pages:                            ; v3.3.35 (T69): for each program with memory of its own, how many of its
         cmp byte [rel nx_on],0x0        ; 2048 pages may be run (its code) - the others are data, never run

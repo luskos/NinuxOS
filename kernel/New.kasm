@@ -1877,9 +1877,87 @@ kpool_close_out:
 
 kpool_reclose:                          ; stands for: mov rax,cr3 / mov cr3,rax at the end of shield_map (which
         call kpool_close                ; opens every page over 2 MB to ring 3)
+        call doors_move
         mov rax,cr3
         mov cr3,rax
         retq
+
+; v3.3.39 (the owner: "nothing is reaching kernel ... no program or anything can reach down the floors"): the shield's
+; doors - the table a program calls the system through, the 43 little doors (int 0x80), the way back (int 0x81) -
+; lay in a page of the heap that ring 3 could write: a program could have changed the doors of every other. They
+; are moved into a page of the kernel's own (kpool) that ring 3 may read and run but not write: that 2 MB of the
+; pool is mapped in 4 KB pages by a table of its own, every page closed to ring 3 but the doors'.
+doors_move:
+        push rbx
+        push rcx
+        push rdx
+        push rsi
+        push rdi
+        push r8
+        mov rbx,[rel d_16230]           ; the doors as shield_start made them
+        test rbx,rbx
+        jz near doors_out
+        mov edi,0x1000
+        call kpool_alloc                ; (the pool made now, if not yet)
+        mov r8,rax                      ; the doors' new page
+        mov rdi,rax
+        call kpool_in
+        jnc near doors_out              ; (no pool: the doors stay where they are)
+        mov edi,0x1000
+        call kpool_alloc                ; and a table for its 2 MB
+        mov rdx,rax                     ; the table
+        mov rdi,rax
+        call kpool_in
+        jnc near doors_out
+        mov rdi,r8                      ; the doors copied ...
+        mov rsi,rbx
+        mov ecx,0x200
+        rep movsq
+        mov rcx,r8
+        sub rcx,rbx                     ; ... and every address of them moved as far
+        xor esi,esi
+doors_rebase:
+        add [r8+rsi*8],rcx
+        inc esi
+        cmp esi,0x2b
+        jb near doors_rebase
+        add [rel d_16238],rcx
+        add [rel d_16240],rcx
+        mov [rel d_16230],r8
+        mov rax,r8                      ; the table of the 2 MB: the kernel's pages, and the doors read and run
+        and rax,0xffffffffffe00000
+        mov rsi,rax
+        xor ecx,ecx
+doors_page:
+        lea rdi,[rsi+0x3]               ; there, written - the kernel's alone
+        cmp rsi,r8
+        jne near doors_page_set
+        lea rdi,[rsi+0x5]               ; the doors: there, ring 3's - not written
+doors_page_set:
+        mov [rdx+rcx*8],rdi
+        add rsi,0x1000
+        inc ecx
+        cmp ecx,512
+        jb near doors_page
+        shr rax,21
+        lea rdi,[rdx+0x7]
+        mov [rax*8+0x1a000],rdi
+        mov rax,cr3
+        mov cr3,rax
+        mov rdi,rbx                     ; the old page given back
+        call mem_free
+        lea rdi,[rel doors_says]
+        call api_log
+doors_out:
+        pop r8
+        pop rdi
+        pop rsi
+        pop rdx
+        pop rcx
+        pop rbx
+        retq
+doors_says:
+        db '[shield] the doors moved to a page of the kernel', 39, 's own: ring 3 reads and runs them, never writes', 10, 0
 
 kpool_in:                               ; rdi = an address: CF set if it is the pool's (rax, rcx = its page)
         mov rax,[rel kpool_base]

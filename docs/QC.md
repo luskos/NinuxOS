@@ -87,6 +87,11 @@ each line, and the lines that pass are moved to test/qemu/RESULTS.md.
   the cellar looks 44 times and more, the machine goes on. `update GO` with the older stick: "update: the system on
   the stick is OLDER than this one - refused". Not tried: a table line made to lead out of the kernel (the stop
   itself), `floors on` before the desk starts.
+- [x] **v3.3.39 - the doors read only, the network's rings closed** (test/qemu/qc_shield.txt, qc_bags.txt).
+  **Result:** PASSED: Libtry, Storetry, Paint, Explorer through the moved doors as before; `net on`: the e1000 card,
+  an address by DHCP, frames in and out; `switches`: the kernel's pages closed to ring 3, "the doors programs call
+  the system by: read only to ring 3"; the bags as before; no stop. Not tried: a program that writes into the doors.
+
 - [x] **v3.3.38 - the closed kernel heap** (test/qemu/qc_nx.txt, qc_bags.txt, qc_heap.txt - q35, the disk on AHCI).
   **Result:** PASSED: all programs, the desk and the bags as before, no stop and no wrong free in the log; `switches`:
   1562 of 4096 pages (1564 on q35) used, closed to ring 3 - on q35 the pool is made before the shield (the AHCI rings)

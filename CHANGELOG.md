@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.3.39** (4 December 2026)
+  - The shield's doors read-only to programs, the network card's rings out of their reach; T167 console mode in TODO.
 - **v3.3.38** (4 December 2026)
   - A closed kernel heap: keys, the Sentinel's lists, ring-0 stacks and device rings moved out of ring 3's reach.
 - **v3.3.37** (4 December 2026)

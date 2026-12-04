@@ -1,0 +1,41 @@
+qemu -smp 2 -m 2G -cpu max
+# QC (docs/QC.md, kernel): v3.3.39 - the shield's doors in a page ring 3 reads and runs but cannot write, and the
+# network card's rings in the kernel's own pages. Programs started beside Deskoff (they call through the doors),
+# the network started (`net on`: the card, DHCP of QEMU; `net` says it), `switches` says the doors are read only.
+waitlog [chain] the system started 120
+wait 6
+moveto 447 323
+click
+click
+wait 8
+type start libtry
+wait 25
+snap s_00_libtry
+moveto 300 600
+click
+wait 2
+type start storetry
+wait 25
+snap s_10_storetry
+moveto 300 600
+click
+wait 2
+type start paint
+wait 25
+snap s_20_paint
+moveto 300 600
+click
+wait 2
+type sys net on
+wait 25
+type sys net
+wait 20
+snap s_40_net
+type sys switches
+wait 6
+snap s_50_switches
+type run explorer
+wait 20
+snap s_60_explorer
+key esc
+wait 6
