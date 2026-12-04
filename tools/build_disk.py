@@ -642,6 +642,12 @@ def locales(img, tables, paths, changed):
         changed.append('added, in the drawer locales: ' + said)
 
 
+def version_number():
+    """VERSION as one number, signed into the Sentinel's list: 3.3.31 -> 30331 (`update` refuses a smaller one, T76)"""
+    a, b, c = (int(x) for x in open(os.path.join(ROOT, 'VERSION')).read().strip().split('.'))
+    return a * 10000 + b * 100 + c
+
+
 REMOVED = set()                         # the lines of the Sentinel's list that speak of objects the build took out
 
 
@@ -1091,6 +1097,7 @@ def seal(img, base, tables, seed, old_public, added):
             sys.exit('build: the object %s that was added is not in the cabinet any more - no line for the Sentinel' % n)
         new += n.encode('latin-1').ljust(16, bytes(1)) + h
     struct.pack_into('<I', new, 4, count + len(more))
+    struct.pack_into('<I', new, 8, version_number())     # v3.3.31 (T76): `update` takes no older system than it is
     signature = sign(seed, bytes(new))
     if not verify(public_key(seed), bytes(new), signature):
         sys.exit('build: the signature just made does not check - not built')

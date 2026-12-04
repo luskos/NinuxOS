@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.3.30 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.3.31 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -127,7 +127,7 @@ T117 paging - T120 many channels - T142 the GPU path, what is left (textures, fr
 T55 - T60 protocols (messages, comments, pictures, video, sound, links) - T61 the link-icon - T62 updating by itself
 - T63 NET with no search field - T64 the Dock socket - T65 a part kept for the infrastructure - T107 GPS and maps -
 T108 / T119 the database, its engine behind a relay - T109 biometrics - T118 NET / META with no IP - T129 drawers for
-the system, the user's things in Base - T130 Auth at the level of the system.
+the system, the user's things in Base - T130 Auth at the level of the system - T161 naked files: the formats of the world opened as they are (JPEG, GIF, MP3 ...).
 
 **Interface** (the desk, windows, what is seen): **v3.3.00: the look of the mobile (smooth letters, iOS looks, the Bulgarian buttons) - next T147 colours by role everywhere, T148 the buttons on the right (option), T149 the scale for 1920 x 1080, T150 windows that feel like iOS, T151 the page shared by the mobile and the desk** - T03 more desks when split - T05 every window resizable - T08 - T11
 sliding (to decide: freely or by a grid) - T17 a loading screen - T18 a login screen - T104 two programs in one
@@ -141,7 +141,7 @@ word of the shell (it shows only the words of v2.9.59 now) in columns; `help WOR
 **Programs**: T28 Nizon - T29 Nether - T30 / T31 video editor, player - T33 Airxonix - T36 Blender - T37 Codex - T38
 Bible (parked: branch wip-bible) - T39 cloud - T40 webcam - T41 FTP - T42 VPS - T43 / T123 Studio and NET anew - T44
 Interfacer - T45 PyNamp - T48 Bags (WoW) - T49 Notepad++ - T50 Explorer - T51 Mail - T52 AIR - T99 Doom - T100
-Npad's reader - T102 MarsCraft - T103 printer - T111 NVision - T112 Fast - T115 TV and radio from the air.
+Npad's reader - T102 MarsCraft - T103 printer - T111 NVision - T112 Fast - T115 TV and radio from the air - T160 the open programs of the world ported (Blender, LibreOffice ...) - T162 the suit of the system (facets worn in slots).
 
 **Across all of them**: T131 refactoring (the order now - see the top).
 
@@ -966,6 +966,25 @@ the formats and the rest we shall think of later." So these three stand before t
 - [ ] **T41. FTP** - the function.
 - [ ] **T42. A virtual private server** - the function.
 
+- [ ] **T160. The programs of the world, ported (the owner, 4 December 2026)** - *his words*: "open source products
+  that are for most use like Blender, LibreOffice ... we are doing Ninux versions by directly porting code as a
+  Program". Each is a program of its own (an ASMO object), its code carried over, not written anew. The list, by what
+  people use most (licence in brackets - GPL / AGPL ones keep their source open in NinuxOS too):
+  office - LibreOffice (MPL 2.0), OnlyOffice (AGPL), AbiWord (GPL), Gnumeric (GPL), Scribus (GPL), Calibre (GPL),
+  Zotero (AGPL), Anki (AGPL); pictures - GIMP (GPL), Krita (GPL), Inkscape (GPL), darktable (GPL), RawTherapee (GPL),
+  digiKam (GPL), Tux Paint (GPL); 3D and making - Blender (GPL), FreeCAD (LGPL), OpenSCAD (GPL), KiCad (GPL),
+  Godot (MIT); sound and video - VLC (GPL / LGPL), mpv (GPL / LGPL), FFmpeg (LGPL / GPL), Audacity (GPL), Ardour
+  (GPL), LMMS (GPL), MuseScore (GPL), OBS Studio (GPL), Kdenlive (GPL), Shotcut (GPL), HandBrake (GPL); the net -
+  Firefox (MPL 2.0), Thunderbird (MPL 2.0), FileZilla (GPL), qBittorrent (GPL), Pidgin (GPL), Wireshark (GPL);
+  tools - 7-Zip (LGPL, its unRAR part is not free), Notepad++ (GPL), Code - OSS (MIT), Git (GPL), KeePassXC (GPL),
+  SQLite (public domain), PostgreSQL (PostgreSQL licence), Python (PSF), QGIS (GPL), Stellarium (GPL); games - 0 A.D.,
+  SuperTuxKart, The Battle for Wesnoth (GPL).
+  [Claude: the big ones are millions of lines over a C / C++ library world (Qt, GTK, Boost, a whole libc) - a port
+  needs pyton/c2asm and c++2asm to take real C / C++ and a libc of NinuxOS under them first. So the order: the small
+  self-standing libraries that read the formats (T161) - they prove the C path and are needed by everything after -
+  then SQLite, Lua, QuickJS, mupdf (AGPL), FreeType; then a whole program of middle size (7-Zip, mpv); the giants
+  (LibreOffice, Blender, GIMP, Firefox) last, perhaps one part at a time. Not begun.]
+
 ### E. Programs to update or make anew
 
 - [ ] **T43. Studio - an update**
@@ -974,6 +993,17 @@ the formats and the rest we shall think of later." So these three stand before t
 - [x] **T46. Zipper for the person's own things** (v3.2.45: apps/Zipper.asmo) - today it works on the things of the system only (kept packed, Zipper loaded and waiting for what to unpack and hand over). A working Zipper for the user's things beside it.
 - [x] **T47. Zipper among the system programs of the menu** (v3.3.13)
 - [ ] **T48. Bags like the bags of World of Warcraft** - not as pictured: a menu at the right of the taskbar; bags that open, are sorted, things dropped - here programs and functional objects. For clearing the desk; for programs kept under a password. As near a copy of WoW's inventory as can be.
+- [ ] **T162. The suit of the system: facets put on and taken off as armour (the owner, 4 December 2026)** - *his
+  words*: "in WoW there's the Suit Window of the Character where armor goes, we can have such program where we can
+  facet off and on stuff to make the build as we like it by dropping in and out facets into slots, they also have
+  descriptions what options they open when worn". A program like the character window: the system as a figure,
+  slots around it (the kernel's suits, the drivers, the services, the languages, the looks, the programs of the
+  desk); a facet (docs/MODULES.md) is dragged into a slot or out of it; the mouse resting on one shows its card -
+  what it opens when worn, what it takes (memory, room), what it needs beside it. The build follows what is worn
+  (build_disk.py takes the list), and what can be put on while the system runs is put on at once (a suit, a
+  language, a look). Joins T48 (Bags: the facets not worn wait there) and T91 (suits). [Claude: the cards can be made
+  from each facet's META and MODULES.md; "needs" stops a slot from being emptied while something worn needs it.
+  Not begun.]
 - [x] **T49. Notepad nearer to Notepad++** - in what it does. (v3.2.46: apps/Npad.asmo - line numbers, code colours, find, replace, go to line, undo, Ln/Col)
 - [x] **T50. An Explorer** - walked forward and back with ease, as Windows Explorer on other systems. (v3.2.46: apps/Explorer.asmo)
 - [ ] **T51. Mail - an update**
@@ -983,6 +1013,19 @@ the formats and the rest we shall think of later." So these three stand before t
 
 - [x] **T53. PDF** - loaded and shown. (v3.2.45: its text, in apps/Reader.asmo)
 - [x] **T54. The file formats most in use** - supported. (v3.2.45: .docx, .odt, .txt, .md, .csv, .json, .xml read by Reader; ZIP by Zipper; v3.3.28: .xlsx, .pptx, .epub, .html, .rtf, .gz, .ods, .odp; v3.3.29: UTF-8 shown in the system's letters, Cyrillic as written. What a new format asks for later is a task of its own.)
+
+- [ ] **T161. Naked files: the formats of the world opened as they are (the owner, 4 December 2026)** - *his words*:
+  "supporting of naked files not ninux objects, like jpg ... a jpg viewer, supporting as many common or rare file
+  formats from the get go". A file that is not an ASMO object (from a stick, the store, the net) is opened by a viewer
+  for its kind, as Reader opens documents (T54). By kind, the first wave: pictures - JPEG, PNG (done), BMP (done),
+  GIF, WebP, TIFF, ICO, TGA, PPM / PGM, PSD (the flat picture), HEIC / AVIF (later: their decoders are large), SVG;
+  sound - WAV, MP3, FLAC, OGG / Vorbis, Opus; video - the containers (MP4, MKV, WebM, AVI) and their pictures later;
+  archives - ZIP (done), GZ (done), TAR, 7Z, XZ, ZSTD, BZ2; documents - what Reader has, PDF (more of it), EPUB (done),
+  CSV / JSON / XML (done); fonts - TTF / OTF; rare ones as they come (PCX, XPM, MIDI, MOD / XM trackers, RTF done).
+  Explorer and the stick list hand a file to the viewer of its kind. [Claude: the free decoders that are small and
+  self-standing are the way in - stb_image (JPEG, GIF, TGA, PSD, PPM; public domain), libwebp (BSD), minimp3 and
+  dr_flac / dr_wav (public domain), stb_vorbis, libopus (BSD), zstd / lz4 (BSD), xz (public domain), FreeType (FTL).
+  Each in PyTon as packed.ptn was done, or by the C path of T160. Not begun.]
 
 ### G. NET, META, between machines
 
@@ -1010,8 +1053,8 @@ other ways round." A task for each fence; each says what it stops. [Claude's lis
 - [ ] **T72. A fence at the end of every stack and bank** - a page nobody may touch after each stack and between banks, and a number at the foot of a frame that must still be there on the way back: an overrun stops at once instead of becoming somebody's way in.
 - [ ] **T73. A program sees its own objects and no others** - today a program of the desk can read any object of the cabinet. Each should reach its own, and another's only through the relay. Stops the stealing of what a person keeps.
 - [ ] **T74. The start is proved from the first sector on** - the boot sector checks the kernel, the kernel its suits and the Sentinel's list (this last is done); nothing a program can reach may write the first sectors. On UEFI: our own key for Secure Boot. Stops a kit that settles under the system.
-- [ ] **T75. The kernel looks at itself while it runs** - now and then the Sentinel's sums are taken again of the kernel's code in memory and of the tables programs call through; a change is said and the machine stops. Stops what hides inside the kernel.
-- [ ] **T76. Updates and packages only signed, never older** - what comes by NET to be run is taken by the build's signature alone, and never a version older than the one in place (an old fault brought back). [nx.update, nx.pack.]
+- [ ] **T75. The kernel looks at itself while it runs** - now and then the Sentinel's sums are taken again of the kernel's code in memory and of the tables programs call through; a change is said and the machine stops. Stops what hides inside the kernel. [v3.3.31: the cellar (T95) watches api_table and the IDT once a second - a changed line must lead into the kernel, else the machine stops; only while the floors stand (`floors on`). Left: the kernel's code itself (it mixes data, so a sum of it changes rightly), the floors on by default.]
+- [ ] **T76. Updates and packages only signed, never older** - what comes by NET to be run is taken by the build's signature alone, and never a version older than the one in place (an old fault brought back). [nx.update, nx.pack.] [v3.3.31: the build signs its version into the Sentinel's list; `update` from a stick refuses an older system (seen in QEMU). Left: the same for what comes by NET, when nx.update is written.]
 - [ ] **T77. The network closed unless opened** - nothing listens until the person says so (so it is: the inbox is closed); what comes in is measured before it is read - every length against what truly arrived; a ceiling on how much one stranger may send in a time; a parcel is taken once (its number and time), so an old one cannot be played again.
 - [ ] **T78. Nobody in the middle** - the machines of the local net are not believed by their word (ARP, DHCP can lie): what matters is signed and closed end to end (PROTOCOLS, part 5), and a machine is known by its key, not by its address. [The pin.]
 - [ ] **T79. Keys and the screen belong to the program in front** - only it gets the keys (so it is); sending keys to another, taking a picture of the screen or of another's window - only for a program the Sentinel knows, and said in the log. Stops listening to the keyboard and looking over the shoulder.
@@ -1287,6 +1330,15 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.3.31** **Kernel, first batch (T75, T76; the owner's order: "... Languages, Kernel, programs").** (1) **T75**: the cellar
+(floor -1, T95) watches the tables the kernel is called through - the one programs call (api_table) and the
+interrupts' (the IDT, as the processor holds it) - beside the build's key and the table of segments. They change
+rightly (the desk puts its functions in, a driver its interrupt), so a change is read line by line: each line must
+lead into the kernel (0x7E00 - 2 MB, its code and its suits); then it is counted and its sum kept - a line leading
+anywhere else stops the machine, as a changed key does. `floors` says how many times. The cellar stands only after
+`floors on` (since v3.1.24). (2) **T76**: the build signs its version into the Sentinel's list (after 'NXSN' and the
+count: 3.3.31 is 30331); `update` refuses a stick whose system is older than the one running - an image before
+v3.3.31 has none and counts as older; `update back` still returns to the backup. Tried in QEMU (docs/QC.md, Kernel).
 - [ ] **v3.3.30** **The languages reach the programs; Langs; PyTon's files are .ptn (T68, T156 - T159).** `language es` said there was no
 such language: the build put the drawer `project` with the languages inside another drawer while the top of the
 cabinet was full, and the kernel sees the drawers of the top only. Now the languages lie in a drawer of their own at
@@ -4407,7 +4459,7 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.30):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.31):
       126. *A program started from the store (v3.3.22)*: Explorer - archive - "storetry" - F4; The store - programs - Enter on
 storetry: it runs, sees an empty store top, "one step back: False"; the cabinet's Storetry then shows "@storetry/".
       125. *A program kept in the store (v3.3.21)*: Explorer - archive - type "storetry" - F4: "kept in the store as

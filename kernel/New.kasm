@@ -4103,6 +4103,11 @@ mem_limit_have:
 ; and the processor's table of segments (the GDT) - a sum of each, taken when the cellar is made.
 ; That is little, on purpose: only what is known never to change is watched; more comes as it is
 ; looked into (the table programs call through, the interrupts' table, the Sentinel's list).
+; v3.3.31 (T75): the table programs call through (api_table) and the interrupts' table (the IDT) are
+; watched too. They change rightly - the desk puts its own functions in, a driver its interrupt -
+; so a change is looked at line by line: every line must lead into the kernel (below 2 MB, where its
+; code and its suits lie). Then it is counted and its new sum kept; a line that leads anywhere else
+; (into a program's memory, say) stops the machine as a changed key does.
 ; `floors` in the shell says how it stands; `floors test` reaches into the cellar - and the
 ; machine goes out.
 floor_start:                            ; at the start (desk_first): the floors made
@@ -4225,9 +4230,9 @@ floor_start_out:
 floor_beat:                             ; stands for: inc qword [rel clock_ticks] (in the clock's interrupt)
         inc qword [rel clock_ticks]
         cmp byte [rel floor_on],0x0
-        jz short floor_beat_out
+        jz near floor_beat_out
         test byte [rel clock_ticks],0x7f
-        jnz short floor_beat_out
+        jnz near floor_beat_out
         mov rax,cr3
         push rax
         mov rax,[rel floor_cellar]
@@ -4242,15 +4247,24 @@ floor_beat:                             ; stands for: inc qword [rel clock_ticks
         test eax,0x2                    ; v3.1.21: the table of segments is watched and counted, no more: on the
         jz short floor_beat_key         ; owner's machine the processor itself changes it (the machine went out
         inc qword [rel floor_segments]  ; when the desk was entered)
+floor_beat_tables:
+        test eax,0x4                    ; v3.3.31 (T75): the tables changed, and still lead into the kernel
+        jz short floor_beat_away
+        inc qword [rel floor_tables]
+floor_beat_away:
+        lea rdi,[rel floor_says_tables]
+        test eax,0x8                    ; a line of them leads out of the kernel
+        jnz short floor_beat_judge
 floor_beat_key:
+        lea rdi,[rel floor_says_key]
         test eax,0x1
         jz short floor_beat_out
+floor_beat_judge:
         cmp byte [rel floor_quiet],0x0  ; the key the build is signed with was changed
         jz short floor_beat_say
         xor edi,edi
         jmp near api_power
 floor_beat_say:
-        lea rdi,[rel floor_says_key]
         call api_print
 floor_beat_stop:
         cli
@@ -4281,6 +4295,8 @@ floor_fault_out:
         retq
 floor_says_key:
         db 10, 'THE CELLAR: the key the system is signed with was changed in memory. The machine is stopped.', 10, 0
+floor_says_tables:
+        db 10, 'THE CELLAR: a table the kernel is called through leads out of the kernel. The machine is stopped.', 10, 0
 
 ; The cellar's code: copied into the cellar, run only there. rdi = the cellar, esi = 0: take the
 ; sums, 1: compare them -> eax = which have changed: 1 the key, 2 the table of segments (its new
@@ -4316,16 +4332,87 @@ floor_code_segments:
         test r13d,r13d
         jz short floor_code_segments_keep
         cmp [r12+0x4008],rax
-        je short floor_code_out
+        je short floor_code_api
         or r14d,0x2
 floor_code_segments_keep:
         mov [r12+0x4008],rax
+floor_code_api:                         ; v3.3.31 (T75): the table programs call through
+        mov ebx,api_table
+        mov ecx,d_11220 - api_table
+        call floor_code_sum
+        test r13d,r13d
+        jz short floor_code_api_keep
+        cmp [r12+0x4010],rax
+        je short floor_code_idt
+        or r14d,0x4
+floor_code_api_keep:
+        mov [r12+0x4010],rax
+floor_code_idt:                         ; and the interrupts' table
+        sub rsp,16
+        sidt [rsp]
+        movzx ecx,word [rsp]
+        inc ecx
+        mov rbx,[rsp+2]
+        add rsp,16
+        push rbx
+        push rcx
+        call floor_code_sum
+        pop rcx
+        pop rbx
+        test r13d,r13d
+        jz short floor_code_idt_keep
+        cmp [r12+0x4018],rax
+        je short floor_code_out
+        or r14d,0x4
+floor_code_idt_keep:
+        mov [r12+0x4018],rax
+        test r14d,0x4
+        jz short floor_code_out
+        shr ecx,4                       ; changed: each line there is must lead into the kernel
+floor_code_idt_line:
+        test byte [rbx+5],0x80
+        jz short floor_code_idt_next
+        movzx eax,word [rbx]
+        movzx edx,word [rbx+6]
+        shl edx,16
+        or eax,edx
+        mov edx,[rbx+8]
+        shl rdx,32
+        or rax,rdx
+        call floor_code_in
+        jc short floor_code_away
+floor_code_idt_next:
+        add rbx,16
+        dec ecx
+        jnz short floor_code_idt_line
+        mov ebx,api_table
+        mov ecx,(d_11220 - api_table) / 8
+floor_code_api_line:
+        mov rax,[rbx]
+        test rax,rax
+        jz short floor_code_api_next
+        call floor_code_in
+        jc short floor_code_away
+floor_code_api_next:
+        add rbx,8
+        dec ecx
+        jnz short floor_code_api_line
+        jmp short floor_code_out
+floor_code_away:
+        or r14d,0x8
 floor_code_out:
         mov eax,r14d
         pop r14
         pop r13
         pop r12
         pop rbx
+        retq
+floor_code_in:                          ; rax = where a line leads -> carry clear when it is inside the kernel (0x7E00 - 2 MB)
+        cmp rax,0x7e00
+        jc short floor_code_in_out
+        cmp rax,OBJ_BASE
+        cmc
+floor_code_in_out:
         retq
 floor_code_sum:                         ; rbx = where, ecx = how many bytes -> rax = their sum (FNV-1a, 64 bits)
         mov rax,0xcbf29ce484222325
@@ -4358,6 +4445,8 @@ floor_beats:
         dq 0
 floor_segments:
         dq 0                            ; how many times the table of segments was found changed
+floor_tables:
+        dq 0                            ; v3.3.31 (T75): how many times the call and interrupt tables changed, within the kernel
 floor_reached:
         dq 0
 floor_reached_at:

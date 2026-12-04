@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.3.31** (4 December 2026)
+  - The cellar watches the call and interrupt tables (a line leading out of the kernel stops the machine), and `update` refuses a system older than the one running (T75, T76).
 - **v3.3.30** (4 December 2026)
   - The languages reach the programs' own texts (the drawer locales; the kernel translates for a program); Langs edits a language tree and speaks it at once; PyTon's libraries are .ptn (T68, T156 - T159).
 - **v3.3.29** (4 December 2026)

@@ -1171,24 +1171,24 @@ update_check:
         lea rdx,[rel d_31b05]
         mov rax,[rel d_31580]
         cmp dword [rax],0x41534d4f
-        jnz short L_3124d
+        jnz near L_3124d
         mov rsi,[rel d_31588]
         shl rsi,byte 0x9
         mov rcx,[rax+0x10]
         lea rdi,[rcx+0x4c]
         cmp rdi,rsi
-        ja short L_3124d
+        ja near L_3124d
         add rcx,rax
         cmp dword [rcx+0x40],0x4e53584e
-        jnz short L_3124d
+        jnz near L_3124d
         mov edi,[rcx+0x44]
         cmp edi,0x400
-        ja short L_3124d
+        ja near L_3124d
         imul rdi,rdi,0x30
         add rdi,[rax+0x10]
         add rdi,0x4c
         cmp rdi,rsi
-        ja short L_3124d
+        ja near L_3124d
         mov [rel d_31590],rcx
         mov rdi,rcx
         lea rsi,[rcx+0x40]
@@ -1199,7 +1199,24 @@ update_check:
         call ed25519_verify
         lea rdx,[rel d_31b55]
         test eax,eax
-        jz short L_3124d
+        jz near L_3124d
+        mov rcx,[rel d_31590]           ; v3.3.31 (T76): never an older system - the list's signed version
+        mov ecx,[rcx+0x48]              ; (the build writes it after 'NXSN' and the count) against this one's
+        push rcx
+        lea rdi,[rel suit_start + (d_5f2c8 - 0x30000)]
+        call ob_find
+        pop rcx
+        test rax,rax
+        jz short update_not_older
+        mov rdx,[rax+0x10]
+        add rdx,rax
+        cmp dword [rdx+0x40],0x4e53584e
+        jnz short update_not_older
+        cmp ecx,[rdx+0x48]
+        jae short update_not_older
+        lea rdx,[rel update_older_says]
+        jmp near L_3124d
+update_not_older:
         mov eax,0x1
         pop rbx
         retq
@@ -1563,6 +1580,9 @@ d_31b05:
         db 'update: the image on the stick has no Sentinel list - it is older than v2.9.1.', 10, 0
 d_31b55:
         db 'update: the list on the stick is not signed by this system', 39, 's build key - refused.', 10, 0
+update_older_says:
+        db 'update: the system on the stick is OLDER than this one - refused (an old fault would come back).', 10
+        db '`update back` returns to the backup the last update made.', 10, 0
 d_31ba8:
         db 'update: not enough memory.', 10, 0
 d_31bc4:

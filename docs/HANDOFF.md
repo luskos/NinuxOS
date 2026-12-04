@@ -1,11 +1,11 @@
-# NinuxOS - handoff (4 December 2026, v3.3.30)
+# NinuxOS - handoff (4 December 2026, v3.3.31)
 
 For whoever picks the work up next - another assistant, another session, or the owner himself. Read this first,
 then the top of `TODO.md`, then the documents it names for the task at hand.
 
 ## 1. Where we are
 
-- **Version 3.3.30**, branch `main` of `github.com/luskos/NinuxOS`; the owner's copy is
+- **Version 3.3.31**, branch `main` of `github.com/luskos/NinuxOS`; the owner's copy is
   `C:\Users\Vatlot\Desktop\Ninux\NinuxOS_v3`. Every release is a commit; `CHANGELOG.md` has one line a release,
   `TODO.md` the long note of each (newest at the top of the release list) and the open tasks (`- [ ] **Tnnn`).
 - **115 tasks open, 34 closed.** The full list with the owner's own words is in `TODO.md`.
@@ -37,9 +37,15 @@ then the top of `TODO.md`, then the documents it names for the task at hand.
     235 texts each in Spanish and Russian; a language TREE per language and Langs (drawer system) to change it -
     "like a subtitle file"; PyTon's libraries are .ptn (pyton/ptn.py runs them under Python). Every release that
     adds screen texts runs tools/texts.py and writes the new ones (T159). Left of T156: a program's section out as a
-    pack of its own and in again. **Next by the owner's order: kernel, programs**,
+    pack of its own and in again.
+  - **v3.3.31, kernel batch 1** (T75, T76): the cellar watches api_table and the IDT (a line out of the kernel stops
+    the machine; only after `floors on`); the build signs its version into the Sentinel's list and `update` refuses an
+    older system. QC run. New from the owner, written only: T160 (open programs of the world ported), T161 (naked
+    files of every format), T162 (the suit of the system - facets worn in slots, WoW's character window).
+    **Next by the owner's order: the rest of the kernel (T69 NX, T70 SMEP/SMAP, T72 fences - each a new layout of
+    memory), then programs**,
     then low priority; on hold stays on hold. QC goes in batches: add to `docs/QC.md`, run it at the end of a group.
-- **Nothing is half-done in the sources**: v3.3.30 is committed and pushed, its sources in the owner's folder; his signed build (Puffus) is still to be made.
+- **Nothing is half-done in the sources**: v3.3.31 is committed and pushed, its sources in the owner's folder; his signed build (Puffus) is still to be made.
 
 ## 2. The owner's standing rules (keep them)
 
@@ -117,7 +123,7 @@ owner then builds with Puffus on his PC.
 ## 6. A first message for the next session (paste it)
 
 > We continue NinuxOS (github.com/luskos/NinuxOS, my copy at C:\Users\Vatlot\Desktop\Ninux\NinuxOS_v3). Read
-> docs/HANDOFF.md first, then DIRECTIVE.md and docs/PARADIGM.md, then the top of TODO.md. We are at v3.3.30. Keep my
+> docs/HANDOFF.md first, then DIRECTIVE.md and docs/PARADIGM.md, then the top of TODO.md. We are at v3.3.31. Keep my
 > rules in HANDOFF section 2 - above all: the version goes up with every change, test in QEMU with a throwaway key
 > (never my key), don't touch MarsCraft. Go on with section 5 from item 1 (T154 step 6), release each step, and keep
 > going down the list without asking unless something cannot be undone.

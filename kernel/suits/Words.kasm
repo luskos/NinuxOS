@@ -1841,6 +1841,12 @@ floors_say:
         call print_number
         lea rdi,[rel floors_says_3]
         call api_print
+        lea rdi,[rel floors_says_tables]    ; v3.3.31 (T75)
+        call api_print
+        mov rdi,[rel floor_tables]
+        call print_number
+        lea rdi,[rel floors_says_tables_2]
+        call api_print
         lea rdi,[rel floors_says_reached]
         call api_print
         mov rdi,[rel floor_reached]
@@ -1878,6 +1884,10 @@ floors_says_nl:
 floors_says_none:
         db 'The floors are not made. `floors on` makes them (the cellar and floor 0: 6 MB at the top of the memory under 4 GB);', 10
         db 'then start the desk and the programs, and `floors` says whether anything reached into them.', 10, 0
+floors_says_tables:
+        db 'The tables the kernel is called through (by programs, by interrupts): changed, still into the kernel, ', 0
+floors_says_tables_2:
+        db ' times;', 10, 'a line of them leading out of the kernel stops the machine.', 10, 0
 floors_says_reached:
         db 'Reached into from above: ', 0
 floors_says_by:

@@ -1,0 +1,45 @@
+# QC (docs/QC.md, kernel): v3.3.31 - the cellar watches the tables the kernel is called through (T75): `floors on`,
+# programs run, `floors` says how often the tables changed (still into the kernel) and the machine goes on;
+# `update GO` from a stick that holds an OLDER system (an image of v3.3.30 - no version signed) is refused (T76).
+# STICK is replaced by the older image's path before the run (snapshot=on: nothing is written to it).
+# The administrator's password typed here is this test machine's own, chosen at this very moment.
+qemu -smp 2 -m 2G -cpu max -device qemu-xhci -drive if=none,id=stick,format=raw,snapshot=on,file=STICK -device usb-storage,drive=stick
+waitlog [chain] the system started 120
+wait 6
+moveto 447 323
+click
+click
+wait 8
+type sys floors on
+wait 4
+snap k_00_floors_on
+type run explorer
+wait 20
+key esc
+wait 4
+type run reader
+wait 20
+key esc
+wait 4
+type sys floors
+wait 6
+snap k_01_floors
+type sys usb on
+wait 8
+type sys maint
+wait 4
+text qemutest
+enter
+wait 3
+text qemutest
+enter
+wait 4
+snap k_02_maint
+type sys update GO
+wait 60
+snap k_03_update_older
+wait 90
+snap k_03b_update_older
+type sys floors
+wait 6
+snap k_04_floors_after

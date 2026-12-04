@@ -69,3 +69,13 @@ each line, and the lines that pass are moved to test/qemu/RESULTS.md.
   F2 asks for the administrator's password before the table of a system language is written (a fresh image has none
   yet - the dialog to choose one came; not typed in the run). Not tried: the table written and spoken after F2 (needs
   the password typed), a real document's words (a text that is not a whole line of the table stays English).
+
+## Kernel (v3.3.31 - )
+
+- [x] **v3.3.31 - the cellar watches the call tables; update takes no older system** (T75, T76;
+  test/qemu/qc_kernel.txt - STICK is an image built with the same throwaway key and VERSION 3.3.29).
+  **Result:** PASSED: `floors on` makes the floors and `floors` has the new line (the tables changed, still into the
+  kernel: 0 times - the desk had put its functions in before the floors stood); Explorer and Reader run and close,
+  the cellar looks 44 times and more, the machine goes on. `update GO` with the older stick: "update: the system on
+  the stick is OLDER than this one - refused". Not tried: a table line made to lead out of the kernel (the stop
+  itself), `floors on` before the desk starts.
