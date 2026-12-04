@@ -325,3 +325,9 @@ No program has a `keys` line yet, so nothing changes until one is given. To try:
   `key open` again. Typing now and then (PS/2 and USB) keeps it open. NOTE: a program that writes to Base by itself
   while nobody types loses that write after the 15 minutes - to be watched.
   **Result:**
+
+### v3.3.78 - the bouncer walked (T71a) - to try
+- [ ] **a store program in a window behind that asks for keys in a loop (poll), and typing into Npad in front**:
+  does every letter reach Npad, none the program behind? If letters go missing in Npad or the one behind gets
+  them, door 8 behind the shield reads the keyboard itself - T71a's fix is then due.
+  **Result:**

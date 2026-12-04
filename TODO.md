@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.3.77 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.3.78 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1352,8 +1352,15 @@ other ways round." A task for each fence; each says what it stops. [Claude's lis
     (1) the keys and the mouse only for the window in front (no program reads another's typing); (2) each program a
     measure of calls a tick - one that floods the door waits, the others go on; (3) one call through the door at a
     time per program (no second core slipping in between the check and the use, for when there are more cores).
-    [Claude: (1) is partly so already (the desk hands keys to the window in front - to be checked that api_poll
-    cannot be asked by one behind); (2) and (3) to do.]
+    [v3.3.78, walked: (3) is so already - every call through the door takes kernel_lock and gives it back at its
+    end, one at a time for the whole machine. And on one core only the program whose turn it is can call at all -
+    the clock's turns are the bouncer; (2) adds nothing until there are more cores (a program that floods the door
+    only spends its own turn). (1): the desk's own table (p_554d2) gives a program only its own queue, and the
+    desk puts keys only into the queue of the window in front (mux_focused). Open: the door table of a program
+    behind the shield (d_16230) leads door 8 straight to api_poll - the keyboard itself, not the program's queue.
+    To try (docs/QC.md v3.3.78) whether a store program behind can take keys typed into another; if it can, the
+    fix is ready in thought: door 8 under the desk led to the program's own queue (as p_554d2, without mux_yield -
+    the door holds kernel_lock).]
 - [ ] **T72. A fence at the end of every stack and bank** - a page nobody may touch after each stack and between banks, and a number at the foot of a frame that must still be there on the way back: an overrun stops at once instead of becoming somebody's way in. [v3.3.36: a page nobody may touch under every program's stack (256 KB; `switches` counts the fences). Left: the kernel's stack of each task (in the kernel's 2 MB pages), fences between the blocks of a program's memory (a page each - costly for many small ones; the PyTon heap is one block), the number at the foot of a frame (a cost on every call; PyTon checks its bounds itself).] [v3.3.69: the fence under
   each task's kernel stack - its lowest page of the pool made not there (kstack_alloc; the 2 MB split into 4 KB
   pages once, kpage_present), lifted when the stack is given back (kstack_free). With `ownpages on` only, until the
@@ -1691,6 +1698,11 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.3.78** **T71a, the owner's bouncer, walked.** One call through the kernel's door at a time is so already (kernel_lock), and
+on one core only the program whose turn it is can call at all - the clock's turns are the bouncer; a measure of
+calls a tick adds nothing until there are more cores. The keys: the desk puts them only into the queue of the window
+in front, but the door table of a program behind the shield leads "poll" straight to the keyboard - a trial in
+docs/QC.md says whether a program behind can take another's typing; the fix is written in T71a. No code changed.
 - [ ] **v3.3.77** **T88: the data closes itself after a time away.** The data is enciphered by the key and a PIN since v3.2.68; now,
 open and no key typed for 15 minutes, the data key is forgotten as by `key close` - a machine left alone says no
 more of the data than a locked one; `key open` opens it again. T81, T83 and T89 are written as they stand: what each
@@ -5077,7 +5089,7 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.77):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.78):
       126. *A program started from the store (v3.3.22)*: Explorer - archive - "storetry" - F4; The store - programs - Enter on
 storetry: it runs, sees an empty store top, "one step back: False"; the cabinet's Storetry then shows "@storetry/".
       125. *A program kept in the store (v3.3.21)*: Explorer - archive - type "storetry" - F4: "kept in the store as

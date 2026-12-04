@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.3.78** (4 December 2026)
+  - T71a walked: one door call at a time (kernel_lock), turns as the bouncer; door 8 behind the shield to be tried.
 - **v3.3.77** (4 December 2026)
   - the data key forgotten after 15 minutes without a key typed (T88); T81, T83, T89 noted.
 - **v3.3.76** (4 December 2026)
