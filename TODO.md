@@ -1148,6 +1148,26 @@ the formats and the rest we shall think of later." So these three stand before t
   processor on the screen the firmware gives (an i7-7700HQ does 2D and light 3D well), the GPU's own path later (T142);
   (5) the net - the Y520's wired Realtek and its Intel Wi-Fi. Joins T166 RelayPlay (a stronger machine plays, the
   console shows). Not begun.]
+- [ ] **T168. Tuner crashes (the owner, 4 December 2026)** - "Tuner crashes; before it did not crash - but before I had
+  no access to the Linux drivers." [Claude: to be found on the owner's machine, not in QEMU. What changed since it
+  last worked: the guest with Linux's drivers (the GPU path, T142; `guest start`), and, in this run of the work, the
+  closed kernel heap (v3.3.37 - v3.3.39), NX and W^X on programs' memory (v3.3.35 - v3.3.36), SMEP for the desk's
+  turn (v3.3.42). Tuner is the kernel suit k_tuner (ring 0, at 0x38000) with a panel in the desk: the first suspects
+  are a reach of k_tuner into memory that is now closed or not runnable, and the guest's drivers holding what Tuner
+  reads (the processor's MSRs, its clocks). Needed from the owner: what he did before it crashed (opened Tuner from
+  the desk? `tuner` in the shell?), with the guest started or not, and what the screen or `log` said.]
+- [ ] **T169. A page of switches: what starts with the system, on and off by ticks (the owner, 4 December 2026)** -
+  "make these things start - access to the 1050 is expected, why should it not be automatic; there are settings in
+  the shell, but why not a new function: a list of settings turned on and off with ticks, one page made well - and
+  the new function may be the autorun; so on one page we can turn things on and off as the user wants, as would be
+  expected." [Claude: one page (a program of the system, in the look of Settings) with a row for every thing that
+  can start with the system or be switched: the GPU through the guest (the 1050 on the Y520, `guest start`), the
+  network (`net on`), the floors (`floors on`), the processor's guards (`switches on`), sound, USB, Deskoff as the
+  desktop, the cores (`cores all`), the backup ... each a tick: on now / off now, and a second tick: at every start.
+  What is ticked "at every start" is written into the autorun (the text the start already reads - Deskoff's
+  `autorun`, the kernel's own start list), so the page and the shell's words stay one and the same thing, nothing
+  hidden. A switch that cannot be turned (no such device here) shows why, greyed. Joins T144 (the Y520), T142 (the
+  GPU path), T95 (the floors on from the start - this page is where the owner turns them on), T168.]
 - [ ] **T166. RelayPlay: a game run on the strong machine, played on the weak one over Wi-Fi (the owner, 4 December
   2026)** - *his words*: "the capable A35 will run the GPU stuff and present the framebuffer over wifi with a
   considered protocol for the mobile ninux and ping-pong controls, ninux will play the game, A35 will do hard stuff
