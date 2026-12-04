@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.3.24** (4 December 2026)
+  - Security: the Ask relay refuses pointers outside a program's memory (T71); the keeper holds a program that writes or drops more than 200 things a minute (T86); the keys are forgotten before power-off and restart (T84).
 - **v3.3.23** (4 December 2026)
   - Security: the Sentinel no longer trusts everything when it has no disk or no list; refusals say who asked; secrets are compared in even time. docs/QC.md: what the QC batch tests.
 - **v3.3.22** (4 December 2026)

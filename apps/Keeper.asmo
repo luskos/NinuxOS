@@ -38,6 +38,8 @@ from storedisk import st_here, st_save, st_load, st_list, st_drop, st_drawer, st
 WHOLE = ["explorer", "files", "storetry"]
 HANDING = ["hand", "handed", "hload", "hsave", "hdone"]
 HEX = "0123456789abcdef"
+WRITES = ["save", "drop", "drawer", "hsave"]
+HOLD_AT = 200
 
 
 def main():
@@ -98,7 +100,7 @@ def _note(who, path):
     out = []
     for ln in _notes().split("\n"):
         f = ln.split("\t")
-        if len(f) == 2 and f[0] != who:
+        if len(f) >= 2 and f[0] != who:
             out.append(ln)
     if len(path) > 0:
         out.append(who + "\t" + path)
@@ -107,6 +109,30 @@ def _note(who, path):
         s = s[len(s) - 4000:]
         s = s[s.find("\n") + 1:]
     hw_text(35, s)
+
+
+def _held(who, whole, what):
+    # v3.3.24 (T86): a program not of the system that rewrites or drops many things in a short time - as one that locks
+    # them for ransom would - is held until its minute is over; the step back (st_undo) and the pieces of the list before
+    # stay. The count lives in the keeper's notes in the kernel's memory, "#who \t count \t since".
+    if whole or what not in WRITES:
+        return False
+    now = ticks()
+    n = 0
+    since = now
+    for ln in _notes().split("\n"):
+        f = ln.split("\t")
+        if len(f) == 3 and f[0] == "#" + who:
+            n = int(f[1])
+            since = int(f[2])
+    if now - since > 6000:              # a minute (100 ticks a second)
+        n = 0
+        since = now
+    n = n + 1
+    _note("#" + who, str(n) + "\t" + str(since))
+    if n == HOLD_AT + 1:
+        log("[keeper] held " + who + ": more than " + str(HOLD_AT) + " things written or dropped in a minute (T86)")
+    return n > HOLD_AT
 
 
 def _keep(d, whole, name):
@@ -226,6 +252,8 @@ def _answer(q):
     d = st_here()                       # (nothing of what is asked goes to the log: the names are the user's)
     if d is None:
         return "no\nno store on this disk (more than 4 GiB is needed; locked data must be opened: key open)"
+    if _held(who, whole, what):
+        return "no\nheld: too many things written or dropped in a minute - wait, or the user takes the store a step back"
     if what in HANDING:
         return _handing(d, who, whole, what, [path, kind], text)
     if what == "keep":

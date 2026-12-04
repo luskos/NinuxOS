@@ -866,7 +866,30 @@ guard_who_say:
         call api_log
         retq
 
-ct_equal:                               ; v3.3.23 (T90): rsi, rdi, rcx bytes -> ZF = 1 when they are the same; the time
+;; v3.3.24 (T84): before the power goes or the machine restarts, the secrets the kernel holds are forgotten - the data
+;; key (key_data), the vault's key, the seal's key and the typed password - so nothing of them waits in memory for one
+;; who reads it after (a warm restart keeps the memory). rdi = what api_log says, kept for it.
+power_wipe_log:
+        push rdi
+        xor eax,eax
+        lea rdi,[rel key_data]
+        mov ecx,32
+        rep stosb
+        lea rdi,[rel vault_key]
+        mov ecx,32
+        rep stosb
+        lea rdi,[rel seal_k]
+        mov ecx,64
+        rep stosb
+        call password_wipe
+        cmp byte [rel key_state],2      ; open: locked now (if the power does not go, nothing is written with a
+        jne power_wipe_said             ; key of zeros - the user opens it again)
+        mov byte [rel key_state],1
+power_wipe_said:
+        pop rdi
+        jmp api_log
+
+ct_equal:                             ; v3.3.23 (T90): rsi, rdi, rcx bytes -> ZF = 1 when they are the same; the time
         push rax                        ; is the same whichever byte differs (repe cmpsb stops at the first, and how
         push rdx                        ; long it took tells how much of a secret was right)
         xor eax,eax
@@ -3179,6 +3202,17 @@ ask_service:
         lea rdi,[rel ask_line]
         mov ecx,76
 ask_copy:
+        push rdi                        ; v3.3.24 (T71): every letter read from the program's own memory only -
+        push rsi                        ; never the kernel's, carried out as a "question"
+        push rcx
+        mov rdi,rsi
+        mov esi,1
+        call memory_ok
+        pop rcx
+        pop rsi
+        pop rdi
+        test eax,eax
+        jz near ask_no
         mov al,[rsi]
         mov [rdi],al
         test al,al
@@ -3205,6 +3239,15 @@ ask_answer:
         jne short ask_no
         test rdx,rdx
         jz short ask_no
+        push rsi                        ; v3.3.24 (T71): the answer written only into the program's own memory - it
+        push rdx                        ; could name the kernel's, and the kernel would write there for it
+        mov rdi,rsi
+        mov rsi,rdx
+        call memory_ok
+        pop rdx
+        pop rsi
+        test eax,eax
+        jz near ask_no
         mov rdi,rsi
         mov rsi,[rel ask_room]
         mov rcx,[rel ask_length]

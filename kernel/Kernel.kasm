@@ -5278,7 +5278,11 @@ api_power:
         test rdi,rdi
         jnz near L_0b954
         lea rdi,[rel d_11e28]
+%ifdef PLAIN_KERNEL
         call api_log
+%else
+        call power_wipe_log             ; v3.3.24 (T84): the keys forgotten before the power goes
+%endif
         call acpi_power_gate
         mov ax,0x2000
         push rdx
@@ -5330,7 +5334,11 @@ L_0b951:
 
 L_0b954:
         lea rdi,[rel d_11e3b]
+%ifdef PLAIN_KERNEL
         call api_log
+%else
+        call power_wipe_log             ; v3.3.24 (T84): and before a restart
+%endif
         cli
         mov al,0x2
         push rdx

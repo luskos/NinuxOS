@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.3.23 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.3.24 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1262,6 +1262,14 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.3.24** **Security, second batch.** (1) **T71**: the Ask relay checks what a program hands it - ask_service checks each letter
+of the question with memory_ok, and ask_answer checks where the answer goes - so a pointer outside the program's own
+memory is refused, not read or written by the kernel. The other calls of the core (43 functions, 11 with memory_ok) are
+not all read yet: left in T71. (2) **T86**: the keeper holds a program not of the system that writes or drops more than
+200 things in a minute (as one that locks them for ransom would) until its minute is over; said once in the log
+("[keeper] held NAME"); the step back stays with the user. (3) **T84**: before power-off and restart the kernel forgets
+the data key, the vault's key, the seal's key and the typed password (power_wipe_log, two hooks of the same length in
+api_power), and the key is locked if the power does not go. Not run: docs/QC.md.
 - [ ] **v3.3.23** **Security, first batch (T69 - T90; the owner, 4 December 2026: "respect the security weakness you found ... go with
 security, then QC in QEMU").** (1) **The Sentinel fails closed**: where no disk can be read it answered "known" to every
 object, and with no signed list in the cabinet (state 1) too - so dropping the list gave every program the system's
@@ -4331,7 +4339,7 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.23):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.24):
       126. *A program started from the store (v3.3.22)*: Explorer - archive - "storetry" - F4; The store - programs - Enter on
 storetry: it runs, sees an empty store top, "one step back: False"; the cabinet's Storetry then shows "@storetry/".
       125. *A program kept in the store (v3.3.21)*: Explorer - archive - type "storetry" - F4: "kept in the store as
