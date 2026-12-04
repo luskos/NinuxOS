@@ -250,3 +250,15 @@ In a window of up to 300 000 dots (e.g. 760 x 390 for the view; bigger: as v3.3.
 - [ ] **(v3.3.65) objects through the door**: the desk opens objects (double click), a program run from the desk,
   the shell's `run` - as before, no "[shield]" refusal in `log`.
   **Result:**
+
+### v3.3.66 - keys: a program finds only the kinds of objects it has a key to (T73) - to try
+No program has a `keys` line yet, so nothing changes until one is given. To try: in apps/Npad.asmo's META add
+`"keys": "text"`, build, open Npad:
+- [ ] **its own kinds**: text objects are found and opened as before.
+  **Result:**
+- [ ] **the others are not there**: asking Npad to open a picture or a program by name says there is none; `log`
+  has "[keys] a program asked for an object its keys do not fit" with Npad's name (the first 16).
+  **Result:**
+- [ ] **what it needs besides** (its letters, the look, its settings `npad_reader`): if one stops working, its
+  type goes into the keys too (`"keys": "text, data"`) - say which.
+  **Result:**

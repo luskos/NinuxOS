@@ -997,6 +997,10 @@ door_check:                             ; r11 = the door; rdi, rsi, rdx, rcx as 
         je near api_guard
         cmp r11,43
         jae near api_guard
+        cmp r11,12                      ; v3.3.66 (T73): the search by number and by name - through the program's keys
+        je near door_keyed
+        cmp r11,13
+        je near door_keyed
         push rax
         cmp r11,23                      ; v3.3.63: mem_free - only a block of the program's own 8 MB
         je near door_free
@@ -1126,6 +1130,130 @@ door_picture_no:
         pop rcx
         xor eax,eax
         retq
+
+; v3.3.66 (T73, the owner's keymaker): a program is bound to the kinds of data its work is. A line `keys:` in its
+; META (picture,text ...) says which kinds it has a key to; the search by number and by name then gives it only its
+; own object and objects whose `type:` is among its keys - the others are as if they were not there (0). A program
+; with no `keys:` line is as before. The Sentinel signs the META with the program: it cannot give itself more.
+door_keyed:
+        call api_guard
+        lea r10,[rel keyed_doors - 12 * 8]
+        retq
+keyed_doors:
+        dq key_by_number, key_by_name
+key_by_number:
+        call api_ob_by_number
+        jmp near key_filter
+key_by_name:
+        call api_ob_by_name
+key_filter:                             ; rax = the object found (0: none) -> it, or 0 if the asker has no key to it
+        test rax,rax
+        jz near key_filter_ret
+        push rbx
+        push rcx
+        push rdx
+        push rsi
+        push rdi
+        push r8
+        push r9
+        push r12
+        mov r12,rax
+        mov rdi,[rel this_object]
+        test rdi,rdi
+        jz near key_filter_yes
+        cmp rdi,r12
+        je near key_filter_yes          ; its own object
+        lea rsi,[rel key_word_keys]
+        call api_ob_meta
+        test rax,rax
+        jz near key_filter_yes          ; no keys said: as before
+        mov rbx,rax                     ; the keys
+        mov rdi,r12
+        lea rsi,[rel key_word_type]
+        call api_ob_meta
+        test rax,rax
+        jz near key_filter_no           ; an object of no kind: no key fits it
+key_item:                               ; rbx = an item of the keys, rax = the kind
+        cmp byte [rbx],' '              ; ("picture, text": the space after the comma is not the item)
+        jne short key_item_at
+        inc rbx
+        jmp short key_item
+key_item_at:
+        mov rsi,rbx
+        mov rdi,rax
+key_cmp:
+        mov cl,[rsi]
+        mov dl,[rdi]
+        call key_end_cl
+        jz near key_cmp_cl_end
+        cmp cl,dl
+        jne near key_skip
+        inc rsi
+        inc rdi
+        jmp near key_cmp
+key_cmp_cl_end:                         ; the item ended: the kind must end too
+        mov cl,dl
+        call key_end_cl
+        jz near key_filter_yes
+key_skip:                               ; on to the next item: past this one and its comma
+        mov cl,[rbx]
+        test cl,cl
+        jz near key_filter_no
+        cmp cl,10
+        je near key_filter_no
+        inc rbx
+        cmp cl,','
+        jne near key_skip
+        jmp near key_item
+key_filter_no:
+        cmp qword [rel key_refused],16
+        jae near key_filter_quiet
+        inc qword [rel key_refused]
+        push r10
+        push r11
+        push r13
+        push r14
+        push r15
+        push rbp
+        lea rdi,[rel key_says]
+        call guard_say_who_this
+        pop rbp
+        pop r15
+        pop r14
+        pop r13
+        pop r11
+        pop r10
+key_filter_quiet:
+        xor r12d,r12d
+key_filter_yes:
+        mov rax,r12
+        pop r12
+        pop r9
+        pop r8
+        pop rdi
+        pop rsi
+        pop rdx
+        pop rcx
+        pop rbx
+key_filter_ret:
+        retq
+key_end_cl:                             ; ZF = 1 if cl ends an item or a kind (0, a new line, a comma, a space, CR)
+        test cl,cl
+        jz short key_end_out
+        cmp cl,10
+        je short key_end_out
+        cmp cl,13
+        je short key_end_out
+        cmp cl,','
+        je short key_end_out
+        cmp cl,' '
+key_end_out:
+        retq
+key_word_keys:  db 'keys', 0
+key_word_type:  db 'type', 0
+        align 8, db 0
+key_refused:    dq 0
+key_says:       db '[keys] a program asked for an object its keys do not fit: not given - ', 0
 
 door_free:                              ; a program with memory of its own gives back only what lies in it: a block of the
         push rdi                        ; kernel's open heap given back by a program would be used again by the kernel
