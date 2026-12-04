@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.3.44** (4 December 2026)
+  - TODO: Tuner crashes since the Linux drivers (T168); a page of switches with ticks that writes the autorun (T169).
 - **v3.3.43** (4 December 2026)
   - Several joined pairs, a window dropped with Shift onto another is joined (T104); the shield's buffers decided, SMAP planned (T70); T108 and T114 brought up to date.
 - **v3.3.42** (4 December 2026)
