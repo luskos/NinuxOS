@@ -1296,6 +1296,115 @@ key_word_top:   db 'top', 0
 key_refused:    dq 0
 key_says:       db '[keys] a program asked for an object its keys do not fit: not given - ', 0
 
+; v3.3.69 (T72): a fence under every task's kernel stack. The stack is 256 KB of the kernel's pool and grows down
+; from its top; its lowest page is now not there (the 2 MB of the pool it lies in split into 4 KB pages once, in the
+; kernel's tables), so a stack that runs over its end stops the machine at once instead of writing quietly into the
+; next block of the pool (another task's stack, a table of pages). The stack keeps 252 KB. Given back - there again.
+kstack_alloc:                           ; edi = bytes -> rax = the block (as kpool_alloc), its first page fenced
+        call kpool_alloc
+        test rax,rax
+        jz near kstack_out
+        cmp byte [rel own_on],0x0       ; (on with `ownpages on`, the trial of the guards, until the owner has run it)
+        je near kstack_out
+        push rcx
+        push rdi
+        push rax
+        mov rdi,rax
+        call kpool_in                   ; (rdi -> CF; it changes rax, rcx)
+        pop rax
+        pop rdi
+        pop rcx
+        jnc near kstack_out             ; (from the heap: no fence there)
+        push rsi
+        push rdi
+        mov rdi,rax
+        xor esi,esi
+        call kpage_present
+        pop rdi
+        pop rsi
+kstack_out:
+        retq
+kstack_free:                            ; rdi = a block of kstack_alloc -> its fence away, then given back
+        test rdi,rdi
+        jz near kpool_free
+        push rax
+        push rsi
+        mov esi,0x1
+        call kpage_present
+        pop rsi
+        pop rax
+        jmp near kpool_free
+
+kpage_present:                          ; rdi = a page of the pool, esi = 1 there / 0 not there (keeps all but flags)
+        push rax
+        push rbx
+        push rcx
+        push rdx
+        push rdi
+        push rsi
+        push r8
+        call kpool_in                   ; (only the pool's own pages)
+        jnc near kpage_out
+        mov r8,rdi
+        shr r8,21
+        cmp r8,2048
+        jae near kpage_out
+        mov rdx,[r8*8+0x1a000]          ; its 2 MB in the kernel's tables
+        test edx,0x1
+        jz near kpage_out
+        test edx,0x80
+        jz near kpage_table             ; already in 4 KB pages
+        test esi,esi
+        jnz near kpage_out              ; a whole 2 MB page: every page there already
+        push rdi
+        mov edi,0x1000
+        call kpool_alloc                ; a table for this 2 MB
+        pop rdi
+        test rax,rax
+        jz near kpage_out
+        mov rbx,rdx
+        mov rcx,0x8000000000000f7f      ; its flags but "2 MB" (bit 7) - and not the PAT of a 2 MB page (bit 12)
+        and rbx,rcx
+        mov rcx,rdx
+        and rcx,0x000fffffffe00000      ; where the 2 MB begins
+        push rdi
+        xor edi,edi
+kpage_fill:
+        lea rsi,[rcx+rbx]
+        mov [rax+rdi*8],rsi
+        add rcx,0x1000
+        inc edi
+        cmp edi,512
+        jb near kpage_fill
+        pop rdi
+        or rax,rbx                      ; the 2 MB now through the table
+        mov [r8*8+0x1a000],rax
+        mov rdx,rax
+        xor esi,esi
+kpage_table:
+        and rdx,0x000ffffffffff000      ; the table
+        mov rcx,rdi
+        shr rcx,12
+        and ecx,0x1ff
+        test esi,esi
+        jz near kpage_off
+        or qword [rdx+rcx*8],0x1
+        jmp near kpage_flush
+kpage_off:
+        and qword [rdx+rcx*8],0xfffffffffffffffe
+kpage_flush:
+        mov rax,cr3
+        mov cr3,rax
+kpage_out:
+        pop r8
+        pop rsi
+        pop rdi
+        pop rdx
+        pop rcx
+        pop rbx
+        pop rax
+        retq
+
 door_free:                              ; a program with memory of its own gives back only what lies in it: a block of the
         push rdi                        ; kernel's open heap given back by a program would be used again by the kernel
         call mux_this_task              ; while the kernel still holds it (v3.3.63, T71)
@@ -6461,7 +6570,7 @@ own_made:
 own_word:
         db 'ownpages', 0
 own_says_on:
-        db '[ownpages] on: programs started from now on see only their own pages', 10, 0
+        db '[ownpages] on: programs started from now on see only their own pages; their kernel stacks fenced', 10, 0
 own_says_off:
         db '[ownpages] off: programs started from now on see the open heap as before', 10, 0
 own_says_how:

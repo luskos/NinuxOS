@@ -268,3 +268,10 @@ No program has a `keys` line yet, so nothing changes until one is given. To try:
 - [ ] **(v3.3.68) Switches, K**: a page of the programs with their kinds (keys) and drawers; "every kind (no keys)"
   for those without; K again - the switches. A program given keys (as above) shows them.
   **Result:**
+
+### v3.3.69 - a fence under every task's kernel stack (T72) - with `ownpages on` - to try
+- [ ] **`ownpages on`, then programs started**: they run as before; the machine does not stop. Close them and start
+  others several times (the fence lifted and set again).
+  **Result:**
+- [ ] **without `ownpages on`**: nothing is different (no fence made).
+  **Result:**

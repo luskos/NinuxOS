@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.3.69** (4 December 2026)
+  - A fence page under every task's kernel stack, with `ownpages on` (T72).
 - **v3.3.68** (4 December 2026)
   - Switches: K shows every program's keys and drawers (T73).
 - **v3.3.67** (4 December 2026)

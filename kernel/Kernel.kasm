@@ -19813,7 +19813,7 @@ mux_task_stacks:
         mov [rbx+0x10],rax
 %else
         mov edi,0x40000
-        call kpool_alloc                ; v3.3.37: the task's kernel stack in the kernel's own pages
+        call kstack_alloc               ; v3.3.37: the task's kernel stack in the kernel's own pages; v3.3.69: fenced
         mov [rbx+0x10],rax
 %endif
         test rax,rax
@@ -20148,7 +20148,7 @@ mux_free_task:
         call mem_free
 %else
         mov rdi,[rbx+0x10]
-        call kpool_free
+        call kstack_free                ; v3.3.69 (T72): its fence taken away first
         mov rdi,[rbx+0xb0]
         call kpool_free
 %endif
