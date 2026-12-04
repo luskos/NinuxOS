@@ -256,7 +256,7 @@ def _table():
 def _keep():
     global status, changed
     code = _code()
-    if save_text(TREES[tree], chr(10).join(LINES)) < 0:
+    if save_text(TREES[tree], chr(10).join(LINES)) != 0:
         status = "The tree could not be kept (no room in the cabinet?)."
         return
     tb = _table()

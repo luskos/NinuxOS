@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.3.47** (4 December 2026)
+  - Langs and Switches now take any non-zero answer of save_text as a failure (T170).
 - **v3.3.46** (4 December 2026)
   - Network called X25519 at a stale fixed kernel address, like Tuner did - fixed; T170: every fixed bug is looked for everywhere.
 - **v3.3.45** (4 December 2026)
