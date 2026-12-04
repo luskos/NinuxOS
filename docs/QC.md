@@ -331,3 +331,19 @@ No program has a `keys` line yet, so nothing changes until one is given. To try:
   does every letter reach Npad, none the program behind? If letters go missing in Npad or the one behind gets
   them, door 8 behind the shield reads the keyboard itself - T71a's fix is then due.
   **Result:**
+
+### v3.3.79 - QC run in QEMU of the security pass (v3.3.70 - v3.3.78), by Claude at the owner's word
+- [x] **v3.3.72 (T75), v3.3.73 (T82), v3.3.74 (T84)**: `sys floors on`, `sys ownpages on`, Explorer, Npad with
+  typing - all ran; the cellar looked 24 times (the processor's guards with it) and stopped nothing.
+  **Result:** OK in QEMU (-cpu max, 2 GB).
+- [x] **v3.3.76 (T77, T78)**: `sys net on`, `sys ping 10.0.2.2` - an address by DHCP, the gateway answers.
+  **Result:** OK in QEMU.
+- [x] **keys to the window in front**: letters typed went to Npad in front, none lost.
+  **Result:** OK in QEMU (the store-program-behind trial of v3.3.78 still open).
+- [x] **v3.3.71 (T74) found in the QC script**: `sys update GO` / `sys install` from the desk's console go through
+  the shell asked by a program - T74 refused their writes. Fixed in v3.3.79: maintenance mode (the administrator's
+  password, which update and install need anyway) opens the first sectors.
+  **Result:** fixed, built; not run (needs a newer stick image).
+- [ ] still for the owner: T80 (a USB keyboard put in), T86 (a store program saving in a loop), T88 (15 minutes
+  away), v3.3.78 (a store program behind asking for keys), `update` from the desk with a newer stick.
+  **Result:**

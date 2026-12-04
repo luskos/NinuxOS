@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.3.79** (4 December 2026)
+  - QC run of v3.3.70-v3.3.78; maintenance mode opens the first sectors (update from the desk); T176 widgets.
 - **v3.3.78** (4 December 2026)
   - T71a walked: one door call at a time (kernel_lock), turns as the bouncer; door 8 behind the shield to be tried.
 - **v3.3.77** (4 December 2026)

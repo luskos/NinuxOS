@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.3.78 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.3.79 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1386,7 +1386,8 @@ other ways round." A task for each fence; each says what it stops. [Claude's lis
   META: the search gives it only objects that lie in those drawers ("top": the top of the cabinet), with the kinds
   of `keys` if it has both (key_filter: ob_number_of, cabinet_entry_find, the drawer's own line; key_in_list).] [v3.3.68: (4) made - Switches, K: every program of the cabinet with its kinds and drawers.
   Left: (1) the data only through doors (with `ownpages on`), (3) another's data through the relay, the part asked.]
-- [ ] **T74. The start is proved from the first sector on** - the boot sector checks the kernel, the kernel its suits and the Sentinel's list (this last is done); nothing a program can reach may write the first sectors. On UEFI: our own key for Secure Boot. Stops a kit that settles under the system. [v3.3.71: disk_write refuses the sectors below the cabinet's table (the loader, the kernel) unless the
+- [ ] **T74. The start is proved from the first sector on** - the boot sector checks the kernel, the kernel its suits and the Sentinel's list (this last is done); nothing a program can reach may write the first sectors. On UEFI: our own key for Secure Boot. Stops a kit that settles under the system. [v3.3.71: disk_write refuses the sectors below the cabinet's table (the loader, the kernel) unless the [v3.3.79: maintenance mode opens the first sectors too - `sys update GO` from the desk's console
+  (found by QC: T74 had refused it).]
   line was typed in the shell itself (no program running, no desk) or the kernel is the build's signed one (`strain`);
   desk_asks and the autorun can no longer reach them, a refusal is said and logged. Left: the boot sector checking
   the kernel's sum, the kernel its suits, our own Secure Boot key.]
@@ -1698,6 +1699,12 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.3.79** **QC of the security pass, and one fix it found.** Run in QEMU: with the floors and own pages on, programs run, the
+cellar watched the processor's guards and stopped nothing, the network gets its address and the gateway answers,
+typed letters reach the window in front. The run's script showed T74 had shut `sys update GO` from the desk's
+console out of the first sectors - maintenance mode (the administrator's password, which update and install need
+anyway) opens them now. And the owner's widgets - rounded, no buttons, chosen in the settings, an analog clock first
+- are in the second list as T176.
 - [ ] **v3.3.78** **T71a, the owner's bouncer, walked.** One call through the kernel's door at a time is so already (kernel_lock), and
 on one core only the program whose turn it is can call at all - the clock's turns are the bouncer; a measure of
 calls a tick adds nothing until there are more cores. The keys: the desk puts them only into the queue of the window
@@ -5089,7 +5096,7 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.78):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.79):
       126. *A program started from the store (v3.3.22)*: Explorer - archive - "storetry" - F4; The store - programs - Enter on
 storetry: it runs, sees an empty store top, "one step back: False"; the cabinet's Storetry then shows "@storetry/".
       125. *A program kept in the store (v3.3.21)*: Explorer - archive - type "storetry" - F4: "kept in the store as
@@ -6556,3 +6563,9 @@ behind home connections, abuse, emergency calls, law). Joins T118. Not begun: th
   C compiler on NinuxOS) and a frame clock, sound and pad of ours. Games: only those whose rights the maker gives
   (trashjam, homebrew) - old games' ROMs belong to their makers. Joins T171, T172, T173 (speed), T174 (the stick
   start), T50 (the store), the Bench suit (trashmeter).]
+- [ ] **T176. Widgets - small things that live on the screen, not programs (the owner, v3.3.79)** - no buttons, no
+  bar, no close: rounded rectangles (as on iOS), little sub-applications one puts on an empty place of the screen to
+  watch all the time. Which are seen is chosen in the system's settings (Switches or Looks), not by opening them.
+  The first, to try the way: an analog clock. [Claude: the desk draws them under the windows, on the desk's own
+  layer; each a small object (META `kind: widget`, its place and size kept), drawn by the desk at its own pace
+  (a clock once a second) - no task of its own, no window frame.]

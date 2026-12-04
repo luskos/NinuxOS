@@ -1529,7 +1529,7 @@ hid_hold_out:
         retq
 
 ; ---- v3.3.71 (T74): the first sectors - the loader and the kernel, all below the cabinet's table - are written only
-; for a line the person typed in the shell (no program running, no desk), or by the build's signed kernel (`strain`,
+; for a line the person typed in the shell (no program running, no desk), in maintenance mode (v3.3.79), or by the build's signed kernel (`strain`,
 ; strain_ok). A program's way to the shell (desk_asks, the autorun) and any slip of the cabinet are refused and said.
 boot_open:      db 0
 boot_said:      db 0
@@ -1549,6 +1549,8 @@ disk_write_gate:                        ; stands for: add rdi,[rel disk_base] at
         cmp rdi,rax
         pop rax
         jae disk_write_on
+        cmp byte [rel maint_on],0x0      ; v3.3.79: maintenance mode (the administrator's password) - `sys update GO`
+        jnz disk_write_on               ;   and `sys install` from the desk's console, as before T74
         cmp byte [rel boot_open],0x0
         jz disk_write_no
         cmp byte [rel mux_on],0x0
