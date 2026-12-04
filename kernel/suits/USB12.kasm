@@ -1134,7 +1134,7 @@ L_83158:
         call uhci_hid_ask
         cmp r13d,0x1
         jnz short L_8326a
-        call ps2_off_for_usb
+        call hid_new                    ; v3.3.70 (T80): ps2_off_for_usb, and a keyboard new while the system runs held
         lea rdi,[rel d_83662]
         jmp short L_83271
 L_8326a:

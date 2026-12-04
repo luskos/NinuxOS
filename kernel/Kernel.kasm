@@ -38549,7 +38549,7 @@ L_680f4:
         lea rdi,[rel d_6aa4b]
         cmp qword [r13+0x8],0x1
         jnz short L_6813d
-        call ps2_off_for_usb
+        call hid_new                    ; v3.3.70 (T80): ps2_off_for_usb, and a keyboard new while the system runs held
         lea rdi,[rel d_6aa4b]
         jmp short L_68155
 
@@ -40020,10 +40020,15 @@ L_692c7:
 ; a part of usb (named by where it lies; not read yet)
 ; edi = that code (bit 7: an E0 key), sil = 1: let go - handed on as a PS/2 keyboard would
 hid_key_send:
+%ifdef PLAIN_KERNEL
         test edi,edi
         jz short L_692f7
         push rsi
         push rdi
+%else
+        call hid_hold                   ; v3.3.70 (T80): no key, or a keyboard still held - back; else the two pushes
+        nop
+%endif
         test edi,0x80
         jz short L_692e4
         mov eax,0xe0

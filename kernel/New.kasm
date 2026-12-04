@@ -676,6 +676,8 @@ kb_names:                               ; the key, the length of its name, the n
 api_guard:                              ; r11 = the number of the function asked for. Stands for: lea r10,[rel api_table]
         cmp r11,0x1d                    ; +0xE8
         je api_guard_ask
+        cmp r11,0x1a                    ; +0xD0 rect_save - v3.3.70 (T79): what the screen shows, kept and handed to the
+        je api_guard_ask                ; program - only for a program the Sentinel knows (no looking over the shoulder)
         cmp r11,0x21                    ; +0x108
         je api_guard_ask
         cmp r11,0x23                    ; +0x118
@@ -1403,6 +1405,46 @@ kpage_out:
         pop rcx
         pop rbx
         pop rax
+        retq
+
+; v3.3.70 (T80, the stick that types): a keyboard that appears while the system runs (the multiplexer on) is said on
+; the screen and its keys are not taken for 3 seconds - a stick that says it is a keyboard and types a command at
+; once types into nothing, and the person sees it come. One at the start (before the desk) is taken at once.
+hid_since:      dq 0
+hid_held:       dq 0
+hid_says:       db '[usb] a new keyboard - its keys are taken in 3 seconds (T80)', 10, 0
+hid_new:                                ; stands for: call ps2_off_for_usb (a USB keyboard made ready)
+        call ps2_off_for_usb
+        cmp byte [rel mux_on],0x0
+        je near hid_new_out
+        push rax
+        push rdi
+        mov rax,[rel clock_ticks]
+        add rax,300                     ; 100 a second
+        mov [rel hid_since],rax
+        lea rdi,[rel hid_says]
+        call api_print
+        pop rdi
+        pop rax
+hid_new_out:
+        retq
+hid_hold:                               ; stands for: test edi,edi / jz (out) / push rsi / push rdi in hid_key_send
+        test edi,edi
+        jz near hid_hold_out
+        push rax
+        mov rax,[rel clock_ticks]
+        cmp rax,[rel hid_since]
+        pop rax
+        jb near hid_hold_drop
+        xchg rsi,[rsp]                  ; rsi = where to go back to; in its place on the stack: rsi (the first push)
+        push rdi                        ; the second push
+        push rsi
+        mov rsi,[rsp+0x10]              ; rsi as it was
+        retq
+hid_hold_drop:
+        inc qword [rel hid_held]
+hid_hold_out:
+        add rsp,0x8                     ; not back into hid_key_send: out of it, as its jz did
         retq
 
 door_free:                              ; a program with memory of its own gives back only what lies in it: a block of the

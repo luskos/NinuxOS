@@ -275,3 +275,11 @@ No program has a `keys` line yet, so nothing changes until one is given. To try:
   **Result:**
 - [ ] **without `ownpages on`**: nothing is different (no fence made).
   **Result:**
+
+### v3.3.70 - the screen kept only for known programs (T79); a new keyboard held 3 seconds (T80) - to try
+- [ ] **Npad, Desk2 menus that keep what is under them** work as before (they are the build's, the Sentinel knows
+  them).
+  **Result:**
+- [ ] **a USB keyboard put in while the desk runs**: the screen says "[usb] a new keyboard - its keys are taken in
+  3 seconds"; keys typed at once are lost, after 3 seconds they come. The keyboard in at the start: no wait.
+  **Result:**

@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.3.69 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.3.70 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1378,8 +1378,12 @@ other ways round." A task for each fence; each says what it stops. [Claude's lis
 - [ ] **T76. Updates and packages only signed, never older** - what comes by NET to be run is taken by the build's signature alone, and never a version older than the one in place (an old fault brought back). [nx.update, nx.pack.] [v3.3.31: the build signs its version into the Sentinel's list; `update` from a stick refuses an older system (seen in QEMU). Left: the same for what comes by NET, when nx.update is written.]
 - [ ] **T77. The network closed unless opened** - nothing listens until the person says so (so it is: the inbox is closed); what comes in is measured before it is read - every length against what truly arrived; a ceiling on how much one stranger may send in a time; a parcel is taken once (its number and time), so an old one cannot be played again.
 - [ ] **T78. Nobody in the middle** - the machines of the local net are not believed by their word (ARP, DHCP can lie): what matters is signed and closed end to end (PROTOCOLS, part 5), and a machine is known by its key, not by its address. [The pin.]
-- [ ] **T79. Keys and the screen belong to the program in front** - only it gets the keys (so it is); sending keys to another, taking a picture of the screen or of another's window - only for a program the Sentinel knows, and said in the log. Stops listening to the keyboard and looking over the shoulder.
-- [ ] **T80. A stick that says it is a keyboard** - a new keyboard or mouse that appears while the system runs is said on the screen and takes nothing for a few seconds; a stick's programs never start by themselves (so it is). Stops the stick that types.
+- [ ] **T79. Keys and the screen belong to the program in front** - only it gets the keys (so it is); sending keys to another, taking a picture of the screen or of another's window - only for a program the Sentinel knows, and said in the log. [v3.3.70: rect_save (what the screen shows, kept and handed to the program) only for a
+  program the Sentinel knows (api_guard, door 0x1a) - a program of the store is refused and said in the log. Left:
+  sending keys to another program, a picture of another's window (none exists today).] Stops listening to the keyboard and looking over the shoulder.
+- [ ] **T80. A stick that says it is a keyboard** - a new keyboard or mouse that appears while the system runs is said on the screen and takes nothing for a few seconds; a stick's programs never start by themselves (so it is). Stops the stick that types. [v3.3.70: a USB keyboard made ready while the multiplexer runs is said
+  on the screen and its keys are not taken for 3 seconds (hid_new at both ready places, hid_hold in hid_key_send);
+  one at the start is taken at once.]
 - [ ] **T81. Ports that reach memory by themselves** - Thunderbolt, USB4, FireWire, a card in a slot can read all memory past the processor. The processor's fence for devices (VT-d / AMD-Vi) set up so that a device reaches only what it was given; until then such ports are not started. Stops the cable that reads the machine.
 - [ ] **T82. The processor's own leaks** - Spectre, Meltdown and their kin: the maker's microcode loaded at the start; the kernel's memory not mapped while a program runs (so it mostly is: programs have their own tables); the switches the processor offers (IBRS, IBPB, STIBP, SSBD) turned on; what was guessed forgotten when the turn passes to another program; a word to switch the second thread of a core off. Stops one program reading another through the processor's guessing.
 - [ ] **T83. Memory that is hammered** - rows of memory read so fast that bits beside them turn (Rowhammer): a program that does little else is seen by the counters of the processor and slowed; what must not turn (page tables, the Sentinel's list) kept apart from what programs own.
@@ -1658,6 +1662,11 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.3.70** **T79 and T80: no looking over the shoulder, no stick that types.** A program may keep what the screen shows (and so
+read it) only if the Sentinel knows it - one from the store is refused and the log says so. A USB keyboard that
+appears while the desk runs is said on the screen and its keys are not taken for 3 seconds: a stick that pretends to
+be a keyboard and types a command at once types into nothing, and the person sees it come. Built in a copy, not
+tried in QEMU (docs/QC.md).
 - [ ] **v3.3.69** **T72: a fence under every task's kernel stack (with `ownpages on`).** A task's kernel stack is 256 KB of the kernel's
 pool; its lowest page is now made not there, so a stack that runs over its end stops the machine at once instead of
 writing quietly into the next block - another task's stack or a table of pages. The fence is lifted when the stack is
@@ -5004,7 +5013,7 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.69):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.70):
       126. *A program started from the store (v3.3.22)*: Explorer - archive - "storetry" - F4; The store - programs - Enter on
 storetry: it runs, sees an empty store top, "one step back: False"; the cabinet's Storetry then shows "@storetry/".
       125. *A program kept in the store (v3.3.21)*: Explorer - archive - type "storetry" - F4: "kept in the store as
