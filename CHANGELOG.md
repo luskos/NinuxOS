@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.3.43** (4 December 2026)
+  - Several joined pairs, a window dropped with Shift onto another is joined (T104); the shield's buffers decided, SMAP planned (T70); T108 and T114 brought up to date.
 - **v3.3.42** (4 December 2026)
   - SMEP for the desk's ring-3 turns; the divider of joined windows drawn, Deskoff as a joined half (T104); Deskoff and Interfacer follow their size (T106).
 - **v3.3.41** (4 December 2026)

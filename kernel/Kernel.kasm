@@ -21764,7 +21764,12 @@ L_556b3:
         jmp near L_559a3
 
 L_55704:
+%ifdef PLAIN_KERNEL
         mov qword [rel mux_dragged],0xffffffffffffffff
+%else
+        call near join_drop             ; v3.3.43 (T104): the same, and a window let go over another with Shift held is joined to it
+        times 6 nop
+%endif
         jmp near L_559a3
 
 L_55714:

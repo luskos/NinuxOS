@@ -3019,7 +3019,11 @@ window_sized:
 ;                (pyton/join.ptn: join_partner, join_send, join_has, join_take) - neither sees the other's
 ;                memory, the system carries every text, and a program has the channel only because the
 ;                person joined the two.
-; One pair at a time; a partner that ends undoes the join.
+; v3.3.43: up to JOIN_PAIRS pairs at once (a window stands in one pair at most), each kept in the tables
+; join_pa / _pb / _ps and loaded into join_a / _b / _side while it is worked on; and a window dragged by its bar
+; with Shift held and let go over another joins it (over its lower quarter: below it, else beside it).
+; A partner that ends undoes its pair.
+JOIN_PAIRS equ 4
 JOIN_GAP equ 6
 JOIN_GRIP equ 8
         align 8, db 0
@@ -3031,6 +3035,100 @@ join_side:
         dq 0                            ; 0: side by side, 1: the second below the first
 join_dragging:
         dq 0
+join_cur:
+        dq 0                            ; which pair join_a / _b / _side are
+join_pa:
+        times JOIN_PAIRS dq 0
+join_pb:
+        times JOIN_PAIRS dq 0
+join_ps:
+        times JOIN_PAIRS dq 0
+
+join_load:                              ; rdi = a pair: it becomes the one worked on (rax lost)
+        mov [rel join_cur],rdi
+        lea rax,[rel join_pa]
+        mov rax,[rax+rdi*8]
+        mov [rel join_a],rax
+        lea rax,[rel join_pb]
+        mov rax,[rax+rdi*8]
+        mov [rel join_b],rax
+        lea rax,[rel join_ps]
+        mov rax,[rax+rdi*8]
+        mov [rel join_side],rax
+        retq
+
+join_save:                              ; the pair worked on put back in its place (rax lost)
+        push rdi
+        push rcx
+        mov rdi,[rel join_cur]
+        mov rax,[rel join_a]
+        lea rcx,[rel join_pa]
+        mov [rcx+rdi*8],rax
+        mov rax,[rel join_b]
+        lea rcx,[rel join_pb]
+        mov [rcx+rdi*8],rax
+        mov rax,[rel join_side]
+        lea rcx,[rel join_ps]
+        mov [rcx+rdi*8],rax
+        pop rcx
+        pop rdi
+        retq
+
+join_find:                              ; rdi = a place -> rax = the pair it stands in (then the one worked on), -1 (rdi, r8, r9 lost)
+        push rbx
+        push r12
+        mov r12,rdi
+        xor ebx,ebx
+join_find_next:
+        cmp rbx,JOIN_PAIRS
+        jnc short join_find_none
+        mov rdi,rbx
+        inc rbx
+        call join_load
+        call join_check
+        push rax
+        call join_save
+        pop rax
+        test eax,eax
+        jz short join_find_next
+        cmp r12,[rel join_a]
+        je short join_find_yes
+        cmp r12,[rel join_b]
+        jne short join_find_next
+join_find_yes:
+        lea rax,[rbx-0x1]
+        jmp short join_find_out
+join_find_none:
+        mov rax,0xffffffffffffffff
+join_find_out:
+        pop r12
+        pop rbx
+        retq
+
+join_free:                              ; -> rax = a pair not in use (then the one worked on), -1 (rdi, r8, r9 lost)
+        push rbx
+        xor ebx,ebx
+join_free_next:
+        cmp rbx,JOIN_PAIRS
+        jnc short join_free_none
+        mov rdi,rbx
+        inc rbx
+        call join_load
+        call join_check
+        push rax
+        call join_save
+        pop rax
+        test eax,eax
+        jnz short join_free_next
+        lea rdi,[rbx-0x1]
+        call join_load
+        mov rax,[rel join_cur]
+        jmp short join_free_out
+join_free_none:
+        mov rax,0xffffffffffffffff
+join_free_out:
+        pop rbx
+        retq
 
 join_live:                              ; rdi = a place -> rax = its record if it shows a window, else 0
         call mux_task
@@ -3063,7 +3161,6 @@ join_check:                             ; -> eax = 1: both still there (r8 = the
 join_check_off:
         mov qword [rel join_a],0x0
         mov qword [rel join_b],0x0
-        mov qword [rel join_dragging],0x0
 join_check_no:
         xor eax,eax
         retq
@@ -3181,9 +3278,16 @@ join_key:                               ; Alt + J: join, stand below, apart (eve
         push r13
         push r14
         push r15
+        mov r13,[rel mux_focused]       ; the window in front: in a pair already - below, or apart
+        test r13,r13
+        jz near join_key_done
+        mov rdi,r13
+        call join_find
+        cmp rax,0xffffffffffffffff
+        je near join_key_new
         call join_check
         test eax,eax
-        jz near join_key_new
+        jz near join_key_saved
         cmp qword [rel join_side],0x0
         jne short join_key_off
         mov qword [rel join_side],0x1
@@ -3209,13 +3313,18 @@ join_key_below_up:
         mov [r8+0x88],rax
 join_key_below_fits:
         call join_put_b
+        call join_save
         call join_repaint
         jmp near join_key_done
 join_key_off:
         mov qword [rel join_a],0x0
         mov qword [rel join_b],0x0
         mov qword [rel join_side],0x0
+        call join_save
         call join_repaint
+        jmp near join_key_done
+join_key_saved:
+        call join_save
         jmp near join_key_done
 join_key_new:
         mov r13,[rel mux_focused]
@@ -3242,11 +3351,19 @@ join_key_look:                          ; the other: the highest window but the 
         pop rdi
         test rax,rax
         jz short join_key_look
+        push rdi
+        call join_find                  ; one in a pair already is not taken
+        pop rdi
+        cmp rax,0xffffffffffffffff
+        jne short join_key_look
         mov r12,rdi
         jmp short join_key_look
 join_key_found:
         test r12,r12
         jz near join_key_done
+        call join_free
+        cmp rax,0xffffffffffffffff
+        je near join_key_done
         mov [rel join_a],r13
         mov [rel join_b],r12
         mov qword [rel join_side],0x0
@@ -3287,6 +3404,7 @@ join_key_w2:
         pop r9
         pop r8
         call join_put_b
+        call join_save
         call join_repaint
 join_key_done:
         pop r15
@@ -3310,13 +3428,24 @@ join_follow:                            ; stands for mux_keep_on_screen at the e
         push r12
         push r13
         push r14
+        push r15
+        xor r15d,r15d
+join_follow_pair:                       ; the pair the moved window stands in
+        cmp r15,JOIN_PAIRS
+        jnc near join_follow_done
+        mov rdi,r15
+        inc r15
+        call join_load
         call join_check
+        push rax
+        call join_save
+        pop rax
         test eax,eax
-        jz near join_follow_done
+        jz short join_follow_pair
         cmp rbx,r8
         je short join_follow_first
         cmp rbx,r9
-        jne near join_follow_done
+        jne short join_follow_pair
         mov r12,r8                      ; the second was moved: the first follows
         mov r13,[rel join_a]
         xor r14d,r14d
@@ -3355,6 +3484,7 @@ join_follow_moved:
         pop qword [rel d_565c0]
         pop qword [rel d_565b8]
 join_follow_done:
+        pop r15
         pop r14
         pop r13
         pop r12
@@ -3365,11 +3495,22 @@ join_grab:                              ; from window_corner: rbx = the window c
         push rdi
         push r8
         push r9
+        push r15
+        xor r15d,r15d
+join_grab_pair:
+        cmp r15,JOIN_PAIRS
+        jnc short join_grab_no
+        mov rdi,r15
+        inc r15
+        call join_load
         call join_check
+        push rax
+        call join_save
+        pop rax
         test eax,eax
-        jz short join_grab_no
+        jz short join_grab_pair
         cmp rbx,r8
-        jne short join_grab_no
+        jne short join_grab_pair
         cmp qword [rel join_side],0x0
         jne short join_grab_under
         mov rax,[r8+0x80]
@@ -3391,6 +3532,7 @@ join_grab_yes:
 join_grab_no:
         xor edx,edx
 join_grab_out:
+        pop r15
         pop r9
         pop r8
         pop rdi
@@ -3400,6 +3542,8 @@ join_grab_out:
 join_drag:                              ; from window_sizing while the divider is held: r12, r13 the mouse, r14 its buttons
         add rsp,0x8                     ; this move is used up
         call window_outline_off
+        mov rdi,[rel join_cur]          ; the pair whose divider is held
+        call join_load
         call join_check
         test eax,eax
         jz near join_drag_off
@@ -3429,7 +3573,7 @@ join_drag_bar:
         mov rdi,[rel mux_mouse_x]
         mov rsi,[rel mux_mouse_y]
         call scale_cursor_show
-        jmp near L_559a3
+        jmp near join_drag_exit
 join_drag_let:                          ; let go: the two take their new sizes
         mov qword [rel join_dragging],0x0
         cmp qword [rel join_side],0x0
@@ -3489,12 +3633,42 @@ join_drag_b:
         jz short join_drag_off
         call join_put_b
         call join_repaint
-        jmp near L_559a3
+        jmp near join_drag_exit
 join_drag_off:
         mov qword [rel join_dragging],0x0
+        jmp near join_drag_exit
+join_drag_exit:
+        call join_save
         jmp near L_559a3
 
-join_bar:                               ; the divider painted into the part of the screen mux_repaint drew (every register kept)
+join_bar:                               ; the dividers painted into the part of the screen mux_repaint drew (every register kept;
+        push rax                        ; the pair worked on too - this runs in the middle of moving one)
+        push rdi
+        push rbx
+        push qword [rel join_a]
+        push qword [rel join_b]
+        push qword [rel join_side]
+        push qword [rel join_cur]
+        xor ebx,ebx
+join_bar_pair:
+        cmp rbx,JOIN_PAIRS
+        jnc short join_bar_all
+        mov rdi,rbx
+        inc rbx
+        call join_load
+        call join_bar_one
+        jmp short join_bar_pair
+join_bar_all:
+        pop qword [rel join_cur]
+        pop qword [rel join_side]
+        pop qword [rel join_b]
+        pop qword [rel join_a]
+        pop rbx
+        pop rdi
+        pop rax
+        retq
+
+join_bar_one:                           ; the divider of the pair worked on
         push rax
         push rcx
         push rdx
@@ -3606,24 +3780,158 @@ join_bar_out:
 join_service:                           ; the programs function 0x2B: my other half's place, -1: not joined
         push r8
         push r9
+        push rbx
+        push qword [rel join_a]
+        push qword [rel join_b]
+        push qword [rel join_side]
+        push qword [rel join_cur]
         call mux_this_task
         test rax,rax
         jz short join_service_no
         mov rcx,rax
+        xor ebx,ebx
+join_service_pair:
+        cmp rbx,JOIN_PAIRS
+        jnc short join_service_no
+        mov rdi,rbx
+        inc rbx
+        call join_load
         call join_check
         test eax,eax
-        jz short join_service_no
+        jz short join_service_pair
         mov rax,[rel join_b]
         cmp rcx,r8
         je short join_service_done
         mov rax,[rel join_a]
         cmp rcx,r9
         je short join_service_done
+        jmp short join_service_pair
 join_service_no:
         mov rax,0xffffffffffffffff
 join_service_done:
+        pop qword [rel join_cur]
+        pop qword [rel join_side]
+        pop qword [rel join_b]
+        pop qword [rel join_a]
+        pop rbx
         pop r9
         pop r8
+        retq
+
+join_drop:                              ; stands for: mov qword [rel mux_dragged],-1 - a window let go after a drag. With
+        push rax                        ; Shift held, over another window: the two joined (over its lower quarter: the one
+        push rbx                        ; dropped stands below it, else beside it). Every register kept.
+        push rcx
+        push rdx
+        push rsi
+        push rdi
+        push r8
+        push r9
+        push r10
+        push r11
+        push r12
+        push r13
+        push r14
+        push r15
+        cmp byte [rel key_shift],0x0
+        je near join_drop_out
+        mov r13,[rel mux_dragged]
+        cmp r13,0xffffffffffffffff
+        je near join_drop_out
+        mov rdi,r13
+        call join_live
+        test rax,rax
+        jz near join_drop_out
+        mov rdi,r13
+        call join_find
+        cmp rax,0xffffffffffffffff
+        jne near join_drop_out
+        xor ebx,ebx
+        xor r12d,r12d
+join_drop_look:                         ; the highest window under the mouse but the one dropped
+        cmp rbx,[rel mux_order_count]
+        jnc short join_drop_found
+        lea rax,[rel mux_order_list]
+        mov rdi,[rax+rbx*8]
+        inc rbx
+        test rdi,rdi
+        jz short join_drop_look
+        cmp rdi,r13
+        je short join_drop_look
+        push rdi
+        call join_live
+        pop rdi
+        test rax,rax
+        jz short join_drop_look
+        mov rcx,[rel mux_mouse_x]
+        sub rcx,[rax+0x80]
+        cmp rcx,[rax+0x70]
+        jae short join_drop_look
+        mov rcx,[rel mux_mouse_y]
+        sub rcx,[rax+0x88]
+        cmp rcx,[rax+0x78]
+        jae short join_drop_look
+        mov r12,rdi
+        mov r15,rcx                     ; how far down it was let go
+        mov r14,[rax+0x78]
+        jmp short join_drop_look
+join_drop_found:
+        test r12,r12
+        jz near join_drop_out
+        mov rdi,r12
+        call join_find
+        cmp rax,0xffffffffffffffff
+        jne near join_drop_out
+        call join_free
+        cmp rax,0xffffffffffffffff
+        je near join_drop_out
+        mov [rel join_a],r12
+        mov [rel join_b],r13
+        mov qword [rel join_side],0x0
+        lea rax,[r15*4]
+        lea rcx,[r14*2+r14]
+        cmp rax,rcx
+        jl short join_drop_side
+        mov qword [rel join_side],0x1
+join_drop_side:
+        call join_check
+        test eax,eax
+        jz short join_drop_saved
+        mov rdi,r13                     ; the one dropped as tall (beside) or as wide (below) as the other
+        mov rsi,[r9+0x70]
+        mov rdx,[r8+0x78]
+        cmp qword [rel join_side],0x0
+        je short join_drop_size
+        mov rsi,[r8+0x70]
+        mov rdx,[r9+0x78]
+join_drop_size:
+        push r8
+        push r9
+        call join_resize
+        pop r9
+        pop r8
+        call join_put_b
+        call join_save
+        call join_repaint
+        jmp short join_drop_out
+join_drop_saved:
+        call join_save
+join_drop_out:
+        mov qword [rel mux_dragged],0xffffffffffffffff
+        pop r15
+        pop r14
+        pop r13
+        pop r12
+        pop r11
+        pop r10
+        pop r9
+        pop r8
+        pop rdi
+        pop rsi
+        pop rdx
+        pop rcx
+        pop rbx
+        pop rax
         retq
 
 ;; v3.3.06 (T05): while a window is held by its corner, an outline shows the size it will have when let go (before,

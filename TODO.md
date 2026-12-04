@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.3.42 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.3.43 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -672,7 +672,11 @@ the formats and the rest we shall think of later." So these three stand before t
   v3.3.42: the divider is drawn (a dark bar with the accent in its middle, painted at the end of every repaint, so
   nothing wipes it); the console Deskoff draws by its size, so as a joined half it takes the height (beside) or the
   width (below) of the other; the pair below is lifted when the lower half would fall off the screen. Left: joining
-  by dragging one window onto another, more than one pair.]
+  by dragging one window onto another, more than one pair.
+  v3.3.43: both made - up to four pairs at once (a window in one pair at most; Alt + J works on the pair of the window
+  in front), and a window dragged by its bar with Shift held and let go over another is joined to it (over its lower
+  quarter: below it, else beside it), as tall or as wide as it if it draws by its size. Left: a pair of pairs (three
+  programs in one window), the divider of a pair pulled while the other pair stands beside.]
 - [ ] **T105. Vatman on the SSD (the owner, 12 October 2026)** - "the SSD is almost RAM ... is there a way to put Vatman
   there too?" [Claude: a row can lie on the disk as well as in memory - a circuit's row element then names sectors,
   and the controller brings a piece of the row into memory, works it and writes it back, piece after piece: rows far
@@ -691,7 +695,12 @@ the formats and the rest we shall think of later." So these three stand before t
   somewhere?" [Claude: there are - OpenStreetMap's, free to use and to carry along (the whole of Bulgaria is some
   hundreds of MB as raw data, far less cut and packed). Two parts: a receiver (USB or serial ones speak plain lines of
   text, NMEA - easy to read; a laptop has none built in) and the maps drawn from OSM's data in our own form.]
-- [ ] **T108. Databases (the owner, 12 October 2026)** - "we need support for databases." [Claude: to be said which: a
+- [ ] **T108. Databases (the owner, 12 October 2026)** - "we need support for databases." [4 December 2026: this
+  line was never brought up to date - the owner decided long ago (v3.1.53 - v3.1.54, docs/BAZA.md: the language of
+  PostgreSQL, strict or free tables, transactions) and it was made in v3.1.52 - v3.1.75: pyton/sql.ptn, Base speaks
+  SQL (joins, groups, indexes, views, REFERENCES, dates and sequences, DEFAULT / CHECK / RETURNING, COPY with CSV), a
+  place of its own on the disk (v3.1.65), db_open / db_ask for any program (v3.1.75). Left: the engine behind a relay
+  (T119), SQLite's file read (a port, only if the owner wants it).] [Claude, before: to be said which: a
   store of the system's own - tables of objects with keys, searched and kept safe over a power cut - or the speaking
   of the ones the world uses (SQLite's file, the SQL language). The first fits the cabinet; the second is a port.]
 - [ ] **T109. Biometrics (the owner; for later, a nicety at this stage)** - a finger, a face. [Wants the devices'
@@ -730,7 +739,13 @@ the formats and the rest we shall think of later." So these three stand before t
   a program like Bags (take out, put in, drag to an edge, tick flags), and a ready look ("one bar", "Desk2",
   "the middle") is just a configuration object that can be sent to another machine. To be decided by the owner before
   it is begun: do elements run inside the desk (fast, but a faulty one takes the desk with it) or each as a program
-  of its own behind a relay; what of today's Desk2 is taken apart first; where the flags live. Not begun.]
+  of its own behind a relay; what of today's Desk2 is taken apart first; where the flags live. Not begun.] [4 December 2026, by the standing rule "when there is a choice, the safe one first" - to be confirmed by the
+  owner before code: (1) elements as objects of their own, run as ring-3 programs behind the relay (a faulty clock
+  cannot take the desk down - the floors' rule); the desk asks them to draw into pictures of their own and lays the
+  pictures out (picture_show, the joined windows' way); (2) first taken out of Desk2: the bar at the bottom (the row
+  of running programs, the clock, the tray) - it is already a strip of its own; (3) the flags in one text object,
+  `desk_layout` (an element a line: its name, its edge or place, its flags), so a look is sent to another machine as
+  one object; Bags' way to take out and put in.]
 - [ ] **T115. Television and radio from the air (the owner, 12 October 2026; a question, for the list)** - "can the
   laptop, with what it has as an adapter, catch BNT, which is broadcast over the air? It would be great to watch BNT
   on the laptop straight from the air - decode the signal and show it in an application ... maybe not with the
@@ -1167,7 +1182,7 @@ protection; not for all of it perhaps, but for the bulk of what can make us trou
 other ways round." A task for each fence; each says what it stops. [Claude's list.]
 
 - [ ] **T69. Data is never carried out, code is never written** - the processor's own switch for it (NX) on every page of data, and pages of code closed to writing - the kernel's own first. Stops the commonest way in: bytes smuggled in as data and then run. [Trainman's second rule, kept by the processor.] [v3.3.32, read: a program's code lies in its own 8 MB together with its heap and stack (the object is copied there; the store's programs and libload's libraries too), so NX needs the code apart first - a layout of a program's memory with code pages and data pages, then EFER.NXE.] [v3.3.35: done for a program's own 8 MB - 4 KB pages, all NX but the pages code is copied into (the object, a store program, a library by libload); `switches` counts them. Left: code pages closed to writing (py2asm keeps a program's values beside its code - they need pages of their own first), the kernel's own memory, the desk (task 0, the kernel's tables).] [v3.3.36: a PyTon program's code pages are closed to writing and its values' pages never run (py2asm puts the values in pages of their own, 'CODE' says where). Left: the programs of the store and libraries of libload (no 'CODE': only NX), and the kernel and the desk - they run in the kernel's tables of 2 MB pages, where code and data share pages; the desk needs tables of its own first (as for SMEP, T70).]
-- [ ] **T70. The kernel's own switches of the processor turned on** - SMEP (the kernel never carries out a program's memory), SMAP (never reads it by mistake), UMIP (a program cannot ask where the kernel's tables lie), write-protect in ring 0. Each is one bit; each closes a family of attacks. [v3.3.32: SMEP is on for the turn of every program with memory of its own (work_turn) and off for the desk's (task 0 runs in ring 0 from a program's memory) and around the build's own objects the kernel runs in ring 0 (hw_call: the keeper, acpi ...); found in QEMU - the keeper stopped the machine before. WP and UMIP on since v3.1.50. Left: SMEP for the desk (the desk as a ring-3 task), SMAP (a guard around every reach into a program's memory).] [v3.3.37: the desk does run in ring 3 (through the shield), but in the kernel's tables, where every page over 2 MB is open to ring 3 - the kernel's tables of pages for programs and the tasks' kernel stacks are now in 4 MB closed to it (kpool). SMEP for the desk's turn stops the machine (QEMU resets once the first program starts; seen twice) - something of the kernel still runs from the open pages in the desk's turn; to be found. Left also: the kernel's heap itself is open to ring 3 (windows' pictures, lists, the network's buffers) - it needs two heaps, the objects' (open) and the kernel's (closed).] [v3.3.38: the closed heap (kpool, 16 MB) holds besides the keys, the Sentinel's lists, the ring-0 stack of hw_call, the keeper's rooms, the list of windows and the rings of AHCI, USB, the GPU. Left open, as they must be: the cabinet's objects, the programs' memory, the windows' pictures (the runtime draws into its own), the shield's doors (writable by ring 3 - a page of their own, read-only, next). Not moved yet: the network's buffers, the photon, the split and scale buffers - each to be checked for a reader in ring 3 first.] [v3.3.39: the doors moved to a page ring 3 reads and runs but cannot write; the network card's rings in the closed heap. Left: the floors on from the start (off since v3.1.24: the desk did not start with them on the Y520 - to be tried there with `floors on`), SMEP for the desk's turn, the photon, the split and scale buffers.] [v3.3.42: SMEP for the desk's turn while it runs in ring 3 behind the shield (work_turn: d_16250); the trial passed four QEMU runs. Left: SMAP, the photon, the split and scale buffers, the floors on from the start.]
+- [ ] **T70. The kernel's own switches of the processor turned on** - SMEP (the kernel never carries out a program's memory), SMAP (never reads it by mistake), UMIP (a program cannot ask where the kernel's tables lie), write-protect in ring 0. Each is one bit; each closes a family of attacks. [v3.3.32: SMEP is on for the turn of every program with memory of its own (work_turn) and off for the desk's (task 0 runs in ring 0 from a program's memory) and around the build's own objects the kernel runs in ring 0 (hw_call: the keeper, acpi ...); found in QEMU - the keeper stopped the machine before. WP and UMIP on since v3.1.50. Left: SMEP for the desk (the desk as a ring-3 task), SMAP (a guard around every reach into a program's memory).] [v3.3.37: the desk does run in ring 3 (through the shield), but in the kernel's tables, where every page over 2 MB is open to ring 3 - the kernel's tables of pages for programs and the tasks' kernel stacks are now in 4 MB closed to it (kpool). SMEP for the desk's turn stops the machine (QEMU resets once the first program starts; seen twice) - something of the kernel still runs from the open pages in the desk's turn; to be found. Left also: the kernel's heap itself is open to ring 3 (windows' pictures, lists, the network's buffers) - it needs two heaps, the objects' (open) and the kernel's (closed).] [v3.3.38: the closed heap (kpool, 16 MB) holds besides the keys, the Sentinel's lists, the ring-0 stack of hw_call, the keeper's rooms, the list of windows and the rings of AHCI, USB, the GPU. Left open, as they must be: the cabinet's objects, the programs' memory, the windows' pictures (the runtime draws into its own), the shield's doors (writable by ring 3 - a page of their own, read-only, next). Not moved yet: the network's buffers, the photon, the split and scale buffers - each to be checked for a reader in ring 3 first.] [v3.3.39: the doors moved to a page ring 3 reads and runs but cannot write; the network card's rings in the closed heap. Left: the floors on from the start (off since v3.1.24: the desk did not start with them on the Y520 - to be tried there with `floors on`), SMEP for the desk's turn, the photon, the split and scale buffers.] [v3.3.42: SMEP for the desk's turn while it runs in ring 3 behind the shield (work_turn: d_16250); the trial passed four QEMU runs. Left: SMAP, the photon, the split and scale buffers, the floors on from the start.. The photon, split and scale buffers stay in the open heap, decided (4 December 2026): they hold only dots - written by ring 3 they could spoil the picture, never give it a way down; and they are big (a screen each, the photon's 22) - in the closed heap's 16 MB they would push out what must be there (tables of pages, stacks, keys, which then would fall back to the open heap). SMAP: every place the kernel reads or writes a program's memory (memory_ok and the copies after it, the doors, the relay, the pictures) must be opened by STAC and closed by CLAC first - a pass over all of them, then the bit, tried on the Y520]
 - [ ] **T71. Every address a program hands the system is looked at** - the system does for a program what the program may not do itself only if every pointer and length it is given lies in that program's own memory (the confused deputy). A walk through every function of the system's table. [`memory_ok` is there for some.]
 - [ ] **T72. A fence at the end of every stack and bank** - a page nobody may touch after each stack and between banks, and a number at the foot of a frame that must still be there on the way back: an overrun stops at once instead of becoming somebody's way in. [v3.3.36: a page nobody may touch under every program's stack (256 KB; `switches` counts the fences). Left: the kernel's stack of each task (in the kernel's 2 MB pages), fences between the blocks of a program's memory (a page each - costly for many small ones; the PyTon heap is one block), the number at the foot of a frame (a cost on every call; PyTon checks its bounds itself).]
 - [ ] **T73. A program sees its own objects and no others** - today a program of the desk can read any object of the cabinet. Each should reach its own, and another's only through the relay. Stops the stealing of what a person keeps.
@@ -1449,6 +1464,14 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.3.43** **Joined windows: several pairs, and a window dropped onto another (T104); the shield's open questions answered;
+T108 brought up to date.** (1) Up to four pairs of joined windows at once; Alt + J works on the pair of the window in
+front; a window dragged by its bar with Shift held and let go over another is joined to it - over its lower quarter
+below it, else beside it. (2) The photon, split and scale buffers stay in the open heap, decided: dots only, no way
+down from them, and too big for the closed heap's 16 MB; SMAP written out as a pass over every reach into a program's
+memory (T70). (3) T108 was made in v3.1.52 - v3.1.75 (SQL in the language of PostgreSQL, a place on the disk,
+db_open / db_ask) - its line says so now; T114 has the safe road written for the owner to confirm. Built, not tried
+in QEMU (docs/QC.md).
 - [ ] **v3.3.42** **The unfinished finished (the owner: "fix what is unfinished").** (1) SMEP for the desk: while the desk runs in ring
 3 behind the shield, its turn has SMEP on like every program's - the kernel can carry out nothing of ring 3's memory
 then (the trial of v3.3.39 passed qc_shield, qc_bags, qc_smep, qc_shadow); `switches` says so. (2) T104: the divider
@@ -4673,7 +4696,7 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.42):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.43):
       126. *A program started from the store (v3.3.22)*: Explorer - archive - "storetry" - F4; The store - programs - Enter on
 storetry: it runs, sees an empty store top, "one step back: False"; the cabinet's Storetry then shows "@storetry/".
       125. *A program kept in the store (v3.3.21)*: Explorer - archive - type "storetry" - F4: "kept in the store as

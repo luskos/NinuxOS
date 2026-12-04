@@ -78,6 +78,11 @@ each line, and the lines that pass are moved to test/qemu/RESULTS.md.
   height (beside) or width (below), a bar with a violet middle stands between them; the desk with programs opened and
   closed (SMEP on for its turn - `sys switches` says it); Interfacer and Deskoff pulled by their corner.
 
+- [ ] **v3.3.43 - several joined pairs; a window dropped onto another** (T104). To try: two pairs at once (Alt + J on
+  two windows, then on two others) - each moves as one, each has its divider; Shift held while a window is dragged by
+  its bar and let go over another - beside it, or below it over its lower quarter; Alt + J on a joined window turns
+  its own pair (below, apart), not the other.
+
 ## Formats (v3.3.28 - )
 
 - [x] **v3.3.28 - more formats in Reader** (T54): pyton/examples/formats_more_example.py the same under Python and
