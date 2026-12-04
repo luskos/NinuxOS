@@ -87,6 +87,12 @@ each line, and the lines that pass are moved to test/qemu/RESULTS.md.
   the cellar looks 44 times and more, the machine goes on. `update GO` with the older stick: "update: the system on
   the stick is OLDER than this one - refused". Not tried: a table line made to lead out of the kernel (the stop
   itself), `floors on` before the desk starts.
+- [x] **v3.3.37 - the kernel's own pages out of ring 3** (test/qemu/qc_nx.txt, qc_bags.txt). **Result:** PASSED after
+  one fix (the pool read its size from the wrong place of its stack: the desk's kernel stack was given again, RIP 3):
+  Deskoff, Libtry, Storetry, Paint, Explorer, Langs and the bags as before; `switches`: 373 of 1024 pages used, closed
+  to ring 3. Tried and left: SMEP for the desk's turn - QEMU resets after the first program starts (twice). Not
+  tried: a program that reaches for its tables (none of ours does).
+
 - [x] **v3.3.36 - code closed to writing, a fence under every stack** (T69, T72; test/qemu/qc_nx.txt, the same
   run). **Result:** PASSED: Libtry, Storetry, Paint, Explorer and Langs as before, no fault in the log; `switches`:
   Deskoff 11 pages to run (10 closed to writing), Libtry 12 (8), Paint 9 (8), Storetry 16 (0: a program of the store

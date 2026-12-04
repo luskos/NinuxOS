@@ -19768,14 +19768,26 @@ mux_task:
 mux_task_stacks:
         push rbx
         mov rbx,rdi
+%ifdef PLAIN_KERNEL
         mov edi,0x40000
         call api_memory
         mov [rbx+0x10],rax
+%else
+        mov edi,0x40000
+        call kpool_alloc                ; v3.3.37: the task's kernel stack in the kernel's own pages
+        mov [rbx+0x10],rax
+%endif
         test rax,rax
         jz near L_540c8
+%ifdef PLAIN_KERNEL
         mov edi,0x800
         call api_memory
         mov [rbx+0xb0],rax
+%else
+        mov edi,0x800
+        call kpool_alloc                ; v3.3.37: (its saved registers too)
+        mov [rbx+0xb0],rax
+%endif
         test rax,rax
         jz near L_540c8
         mov qword [rbx+0xb8],0x0
@@ -20090,10 +20102,17 @@ mux_free_task:
         push qword [rbx+0x78]
         mov rdi,[rbx+0x68]
         call mem_free
+%ifdef PLAIN_KERNEL
         mov rdi,[rbx+0x10]
         call mem_free
         mov rdi,[rbx+0xb0]
         call mem_free
+%else
+        mov rdi,[rbx+0x10]
+        call kpool_free
+        mov rdi,[rbx+0xb0]
+        call kpool_free
+%endif
         cmp qword [rbx+0x160],0x0
         jnz short L_5441e
         mov rdi,[rbx+0x18]
@@ -23163,7 +23182,7 @@ mux_memory:
         mov [rbx+0x168],rax
 %else
         mov edi,0xc000                  ; v3.3.35 (T69): and 4 tables of 4 KB pages for the program's 8 MB (NX)
-        call api_memory
+        call kpool_alloc                ; v3.3.37: from the kernel's own pages - no program reaches its tables
         test rax,rax
         jz near L_56b14
         mov [rbx+0x168],rax
@@ -23240,8 +23259,13 @@ mux_memory_free:
         call mux_memory_guard
 
 L_56b34:
+%ifdef PLAIN_KERNEL
         mov rdi,[rbx+0x168]
         call mem_free
+%else
+        mov rdi,[rbx+0x168]
+        call kpool_free
+%endif
         mov rdi,[rbx+0x158]
         call mem_free
         xor eax,eax

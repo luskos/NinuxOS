@@ -2235,9 +2235,51 @@ sw_say:
         shr edx,11
         call sw_line
         call sw_nx_pages                ; v3.3.35 (T69)
+        call sw_kpool                   ; v3.3.37
         lea rdi,[rel sw_says_how]
         call api_print
         jmp near L_0b044
+
+sw_kpool:                               ; v3.3.37: the kernel's own pages - how many are used, and closed to ring 3?
+        mov rax,[rel kpool_base]
+        test rax,rax
+        jz near sw_kpool_out
+        push rbx
+        xor ebx,ebx
+        xor ecx,ecx
+sw_kpool_count:
+        bt [rel kpool_map],rcx
+        jnc short sw_kpool_free
+        inc rbx
+sw_kpool_free:
+        inc ecx
+        cmp ecx,1024
+        jb short sw_kpool_count
+        lea rdi,[rel sw_says_kpool]
+        call api_print
+        mov rdi,rbx
+        call print_number
+        lea rdi,[rel sw_says_kpool_2]
+        call api_print
+        mov rax,[rel kpool_base]
+        shr rax,21
+        lea rdi,[rel sw_says_kpool_closed]
+        test qword [rax*8+0x1a000],0x4
+        jz short sw_kpool_say
+        lea rdi,[rel sw_says_kpool_open]
+sw_kpool_say:
+        call api_print
+        pop rbx
+sw_kpool_out:
+        retq
+sw_says_kpool:
+        db '  The kernel', 39, 's own pages (tables of pages, kernel stacks): ', 0
+sw_says_kpool_2:
+        db ' of 1024 used, ', 0
+sw_says_kpool_closed:
+        db 'closed to ring 3', 10, 0
+sw_says_kpool_open:
+        db 'OPEN to ring 3', 10, 0
 
 sw_nx_pages:                            ; v3.3.35 (T69): for each program with memory of its own, how many of its
         cmp byte [rel nx_on],0x0        ; 2048 pages may be run (its code) - the others are data, never run

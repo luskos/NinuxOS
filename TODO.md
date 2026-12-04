@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.3.36 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.3.37 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1102,7 +1102,7 @@ protection; not for all of it perhaps, but for the bulk of what can make us trou
 other ways round." A task for each fence; each says what it stops. [Claude's list.]
 
 - [ ] **T69. Data is never carried out, code is never written** - the processor's own switch for it (NX) on every page of data, and pages of code closed to writing - the kernel's own first. Stops the commonest way in: bytes smuggled in as data and then run. [Trainman's second rule, kept by the processor.] [v3.3.32, read: a program's code lies in its own 8 MB together with its heap and stack (the object is copied there; the store's programs and libload's libraries too), so NX needs the code apart first - a layout of a program's memory with code pages and data pages, then EFER.NXE.] [v3.3.35: done for a program's own 8 MB - 4 KB pages, all NX but the pages code is copied into (the object, a store program, a library by libload); `switches` counts them. Left: code pages closed to writing (py2asm keeps a program's values beside its code - they need pages of their own first), the kernel's own memory, the desk (task 0, the kernel's tables).] [v3.3.36: a PyTon program's code pages are closed to writing and its values' pages never run (py2asm puts the values in pages of their own, 'CODE' says where). Left: the programs of the store and libraries of libload (no 'CODE': only NX), and the kernel and the desk - they run in the kernel's tables of 2 MB pages, where code and data share pages; the desk needs tables of its own first (as for SMEP, T70).]
-- [ ] **T70. The kernel's own switches of the processor turned on** - SMEP (the kernel never carries out a program's memory), SMAP (never reads it by mistake), UMIP (a program cannot ask where the kernel's tables lie), write-protect in ring 0. Each is one bit; each closes a family of attacks. [v3.3.32: SMEP is on for the turn of every program with memory of its own (work_turn) and off for the desk's (task 0 runs in ring 0 from a program's memory) and around the build's own objects the kernel runs in ring 0 (hw_call: the keeper, acpi ...); found in QEMU - the keeper stopped the machine before. WP and UMIP on since v3.1.50. Left: SMEP for the desk (the desk as a ring-3 task), SMAP (a guard around every reach into a program's memory).]
+- [ ] **T70. The kernel's own switches of the processor turned on** - SMEP (the kernel never carries out a program's memory), SMAP (never reads it by mistake), UMIP (a program cannot ask where the kernel's tables lie), write-protect in ring 0. Each is one bit; each closes a family of attacks. [v3.3.32: SMEP is on for the turn of every program with memory of its own (work_turn) and off for the desk's (task 0 runs in ring 0 from a program's memory) and around the build's own objects the kernel runs in ring 0 (hw_call: the keeper, acpi ...); found in QEMU - the keeper stopped the machine before. WP and UMIP on since v3.1.50. Left: SMEP for the desk (the desk as a ring-3 task), SMAP (a guard around every reach into a program's memory).] [v3.3.37: the desk does run in ring 3 (through the shield), but in the kernel's tables, where every page over 2 MB is open to ring 3 - the kernel's tables of pages for programs and the tasks' kernel stacks are now in 4 MB closed to it (kpool). SMEP for the desk's turn stops the machine (QEMU resets once the first program starts; seen twice) - something of the kernel still runs from the open pages in the desk's turn; to be found. Left also: the kernel's heap itself is open to ring 3 (windows' pictures, lists, the network's buffers) - it needs two heaps, the objects' (open) and the kernel's (closed).]
 - [ ] **T71. Every address a program hands the system is looked at** - the system does for a program what the program may not do itself only if every pointer and length it is given lies in that program's own memory (the confused deputy). A walk through every function of the system's table. [`memory_ok` is there for some.]
 - [ ] **T72. A fence at the end of every stack and bank** - a page nobody may touch after each stack and between banks, and a number at the foot of a frame that must still be there on the way back: an overrun stops at once instead of becoming somebody's way in. [v3.3.36: a page nobody may touch under every program's stack (256 KB; `switches` counts the fences). Left: the kernel's stack of each task (in the kernel's 2 MB pages), fences between the blocks of a program's memory (a page each - costly for many small ones; the PyTon heap is one block), the number at the foot of a frame (a cost on every call; PyTon checks its bounds itself).]
 - [ ] **T73. A program sees its own objects and no others** - today a program of the desk can read any object of the cabinet. Each should reach its own, and another's only through the relay. Stops the stealing of what a person keeps.
@@ -1384,6 +1384,15 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.3.37** **The kernel's own pages out of ring 3 (the owner: "the desk next").** Looking at the desk showed it already runs in
+ring 3 through the shield like every program - but in the kernel's tables, and these leave every page over 2 MB open
+to ring 3 (shield_map: the cabinet's objects, the programs' memory and the kernel's heap lie together), and each
+program's tables are copies of them. So a program, or the desk, could have written its own tables of pages or
+another task's kernel stack - the way to everything. Now 4 MB of the kernel's own are taken once (two 2 MB pages
+closed to ring 3 in the kernel's tables before any program's are copied) and from them come each task's kernel stack
+and saved registers and each program's tables of pages; when they are full, the heap as before. `switches` says how
+many of the 1024 pages are used and that they are closed to ring 3. SMEP for the desk's turn was tried and stops the
+machine (QEMU resets; seen twice) - left off, written in T70. Tried in QEMU (docs/QC.md, Kernel).
 - [ ] **v3.3.36** **Code never written, a fence under every stack (T69 second part, T72 first part; the owner: "Yes T72 and what's
 left of previous").** (1) py2asm lays a program out anew: its code first, its values (the program's variables, the
 runtime's, the texts) after it in pages of their own, and 'CODE' with the place they start just before the end. When
@@ -4550,7 +4559,7 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.36):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.37):
       126. *A program started from the store (v3.3.22)*: Explorer - archive - "storetry" - F4; The store - programs - Enter on
 storetry: it runs, sees an empty store top, "one step back: False"; the cabinet's Storetry then shows "@storetry/".
       125. *A program kept in the store (v3.3.21)*: Explorer - archive - type "storetry" - F4: "kept in the store as

@@ -1740,6 +1740,125 @@ mux_program_stack:                      ; as mux_program_memory, for a stack
 nx_stack_ret:
         retq
 
+; v3.3.37 (the owner: "the desk next"): the kernel's tables leave every page over 2 MB open to ring 3 (shield_map:
+; the objects of the cabinet, the programs' memory and the kernel's heap share it) and a program's tables are copies
+; of them - so a program, or the desk, could write its own tables of pages or another task's kernel stack. These
+; now come from 4 MB of the kernel's own (taken once, 2 MB pages closed to ring 3 in the kernel's tables before any
+; program's tables are copied): each task's kernel stack and saved registers, each program's tables. When it is
+; full, the heap as before.
+KPOOL_PAGES equ 1024
+        align 8, db 0
+kpool_base:     dq 0
+kpool_tried:    dq 0
+kpool_map:      times KPOOL_PAGES / 64 dq 0
+kpool_len:      times KPOOL_PAGES dw 0
+
+kpool_alloc:                            ; rdi = bytes -> rax = whole pages, zeroed, of the kernel's own (0: none)
+        push rbx
+        push rcx
+        push rdx
+        push rsi
+        push rdi
+        push r8
+        cmp qword [rel kpool_tried],0x0
+        jne near kpool_alloc_have
+        mov qword [rel kpool_tried],0x1
+        mov edi,0x600000
+        call api_memory
+        test rax,rax
+        jz near kpool_alloc_have
+        add rax,0x1fffff
+        and rax,0xffffffffffe00000
+        mov [rel kpool_base],rax
+        shr rax,21
+        and qword [rax*8+0x1a000],0xfffffffffffffffb   ; closed to ring 3: not the programs'
+        and qword [rax*8+0x1a008],0xfffffffffffffffb
+        mov rax,cr3
+        mov cr3,rax
+        lea rdi,[rel kpool_says]
+        call api_log
+kpool_alloc_have:
+        mov rdi,[rsp+0x8]               ; (the bytes asked: rdi, pushed before r8)
+        mov rbx,[rel kpool_base]
+        test rbx,rbx
+        jz near kpool_alloc_heap
+        lea rsi,[rdi+0xfff]
+        shr rsi,12                      ; pages wanted
+        jz near kpool_alloc_heap
+        xor ecx,ecx                     ; where a free run starts
+        xor edx,edx                     ; how long it is
+kpool_alloc_look:
+        cmp ecx,KPOOL_PAGES
+        jae near kpool_alloc_heap
+        lea r8,[rcx+rdx]
+        cmp r8,KPOOL_PAGES
+        jae near kpool_alloc_heap
+        bt [rel kpool_map],r8
+        jc near kpool_alloc_used
+        inc rdx
+        cmp rdx,rsi
+        jb near kpool_alloc_look
+        mov rdx,rcx                     ; found: taken
+kpool_alloc_take:
+        bts [rel kpool_map],rdx
+        inc rdx
+        lea r8,[rcx+rsi]
+        cmp rdx,r8
+        jb near kpool_alloc_take
+        lea r8,[rel kpool_len]
+        mov [r8+rcx*2],si
+        shl rcx,12
+        lea rdi,[rbx+rcx]
+        mov rbx,rdi
+        mov rcx,rsi
+        shl rcx,9
+        xor eax,eax
+        rep stosq
+        mov rax,rbx
+        jmp near kpool_alloc_out
+kpool_alloc_used:
+        lea rcx,[rcx+rdx+1]
+        xor edx,edx
+        jmp near kpool_alloc_look
+kpool_alloc_heap:
+        mov rdi,[rsp+0x8]
+        call api_memory
+kpool_alloc_out:
+        pop r8
+        pop rdi
+        pop rsi
+        pop rdx
+        pop rcx
+        pop rbx
+        retq
+kpool_says:
+        db '[kpool] 4 MB of the kernel', 39, 's own: tables of pages and kernel stacks out of ring 3', 10, 0
+
+kpool_free:                             ; rdi = what kpool_alloc gave (or the heap's: given to mem_free)
+        mov rax,[rel kpool_base]
+        test rax,rax
+        jz near mem_free
+        cmp rdi,rax
+        jb near mem_free
+        lea rdx,[rax+KPOOL_PAGES*0x1000]
+        cmp rdi,rdx
+        jae near mem_free
+        mov rcx,rdi
+        sub rcx,rax
+        shr rcx,12
+        lea rdx,[rel kpool_len]
+        movzx esi,word [rdx+rcx*2]
+        mov word [rdx+rcx*2],0x0
+kpool_free_page:
+        test esi,esi
+        jz near kpool_free_out
+        btr [rel kpool_map],rcx
+        inc rcx
+        dec esi
+        jmp near kpool_free_page
+kpool_free_out:
+        retq
+
 nx_alloc:                               ; 0xB0: rdi = bytes -> rax; bit 62 of rdi: the memory is for code (libload)
         btr rdi,62
         jnc near p_56c67
