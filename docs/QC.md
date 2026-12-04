@@ -306,3 +306,8 @@ No program has a `keys` line yet, so nothing changes until one is given. To try:
   or draws wrong. (If something does, a piece of the kernel read a block after giving it back - it read old data
   before and zeros now: the log's last lines say where.)
   **Result:**
+
+### v3.3.75 - one that rewrites many objects fast is held (T86) - to try
+- [ ] **Npad, Painter, games saving as usual**: nothing held. A program that saves in a loop (a test of the store
+  kind): after 30 in 10 seconds "[guard] a program rewrites many objects fast - held for 10 seconds" with its name.
+  **Result:**

@@ -1016,6 +1016,8 @@ door_check:                             ; r11 = the door; rdi, rsi, rdx, rcx as 
         cmp r11,13
         je near door_keyed
         push rax
+        cmp r11,28                      ; v3.3.75 (T86): ob_save - not many in a short time
+        je near door_save
         cmp r11,23                      ; v3.3.63: mem_free - only a block of the program's own 8 MB
         je near door_free
         cmp r11,4                       ; v3.3.64: a picture (width, height, dots) - asked whole
@@ -1030,6 +1032,7 @@ door_check:                             ; r11 = the door; rdi, rsi, rdx, rcx as 
         je near door_object
         cmp r11,5
         je near door_image_fit
+door_check_texts:
         lea rax,[rel door_texts]
         movzx eax,byte [rax+r11]
         test eax,eax
@@ -1068,6 +1071,67 @@ door_check_no:
         pop rbx
         pop rax
         add rsp,0x8                     ; not back into the door: its refusal, as for a wrong address
+        jmp near L_0ed08
+
+; ---- v3.3.75 (T86): one that rewrites many objects in a short time - as one that locks them for ransom would - is
+; held: more than SAVE_MOST saves in 10 seconds and the rest of those 10 seconds it is refused, said on the screen and
+; in the log (once). 8 programs are counted at a time, each by its object.
+SAVE_MOST equ 30
+save_next:      db 0
+save_says:      db '[guard] a program rewrites many objects fast - held for 10 seconds (T86): ', 0
+                align 8, db 0
+save_marks:     times 8*24 db 0         ; the object, when its 10 seconds began, how many in them
+door_save:
+        push rbx
+        push rcx
+        push rdx
+        mov rax,[rel this_object]
+        lea rbx,[rel save_marks]
+        mov ecx,8
+door_save_find:
+        cmp [rbx],rax
+        je short door_save_have
+        add rbx,24
+        dec ecx
+        jnz short door_save_find
+        movzx ecx,byte [rel save_next]  ; not counted yet: in the next place round
+        inc byte [rel save_next]
+        and ecx,7
+        imul ecx,ecx,24
+        lea rbx,[rel save_marks]
+        add rbx,rcx
+        mov [rbx],rax
+        mov qword [rbx+8],0
+        mov qword [rbx+16],0
+door_save_have:
+        mov rax,[rel clock_ticks]
+        mov rdx,rax
+        sub rdx,[rbx+8]
+        cmp rdx,1000
+        jb short door_save_count
+        mov [rbx+8],rax
+        mov qword [rbx+16],0
+door_save_count:
+        inc qword [rbx+16]
+        cmp qword [rbx+16],SAVE_MOST
+        ja short door_save_held
+        pop rdx
+        pop rcx
+        pop rbx
+        jmp near door_check_texts       ; and its texts asked as before
+door_save_held:
+        cmp qword [rbx+16],SAVE_MOST+1
+        jne short door_save_quiet
+        lea rdi,[rel save_says]
+        call api_print
+        lea rdi,[rel save_says]
+        call guard_say_who_this
+door_save_quiet:
+        pop rdx
+        pop rcx
+        pop rbx
+        pop rax
+        add rsp,0x8                     ; not back into the door: its refusal
         jmp near L_0ed08
 
 door_image:                             ; api_image: rdx = the picture

@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.3.74 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.3.75 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1403,8 +1403,12 @@ other ways round." A task for each fence; each says what it stops. [Claude's lis
 - [ ] **T84. What a program leaves behind is wiped** - memory given back is cleared (Trainman does), so is the picture memory a program drew in, and at switching off the keys in memory. Stops reading what the one before left - in RAM and in the GPU. [v3.3.24: the keys forgotten before the power goes (power_wipe_log). v3.3.74: a block given back is
   cleared at once (mem_free_wipe), not only when next taken. Left: the picture memory of a GPU (no GPU driver of
   ours holds a program's pictures yet - when one does).]
-- [ ] **T85. One that takes everything is held** - memory by a share (Trainman), the processor by turns that cannot be kept, the disk by a share, the number of programs by a ceiling (8 today). A program that only burns the processor (a miner) is seen in `tasks` with how much it took. Stops the machine being stopped or used for another's gain.
-- [ ] **T86. What is written over can be had back** - a program that rewrites many objects in a short time (as one that locks them for ransom would) is held and said; the backup pool keeps the old ones and no program can write there (so it is since v3.0.25) - to be made surely unreachable from a program.
+- [ ] **T85. One that takes everything is held** - memory by a share (Trainman), the processor by turns that cannot be kept, the disk by a share, the number of programs by a ceiling (8 today). A program that only burns the processor (a miner) is seen in `tasks` with how much it took. Stops the machine being stopped or used for another's gain. [So it stands (v3.3.75): memory by a share (Trainman, the 8 MB own), the processor by the clock's turns
+  and counted for each program (v3.1.13, `tasks`), 8 programs at most. Left: the disk by a share; a program that
+  burns the processor long said on its own, not only in `tasks`.]
+- [ ] **T86. What is written over can be had back** - a program that rewrites many objects in a short time (as one that locks them for ransom would) is held and said; the backup pool keeps the old ones and no program can write there (so it is since v3.0.25) - to be made surely unreachable from a program. [v3.3.75: a program behind the shield that saves more than 30 objects in 10 seconds is refused the
+  rest of those 10 seconds, said on the screen and in the log with its name. Left: the backup pool made surely
+  unreachable from a program (checked by the floors).]
 - [ ] **T87. Everything refused is written down** - the log that cannot be rewritten (chainlog) gets every refusal of the guard, of the Sentinel, of the conductor and of the network, with who asked. One place to look when something tried. [v3.3.60: memory_ok's refusals behind the shield said in the
   log with who asked (guard_say_who_this), the first 16 of a start - a program probing the kernel's memory cannot fill
   the log. Already said since v3.3.23: the guard's refusals of power, the extension, another program. Left: the
@@ -1677,6 +1681,11 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.3.75** **T86: one that rewrites many objects fast is held.** A program that saves more than 30 objects in 10 seconds -
+as one that locks them for ransom would - is refused the rest of those 10 seconds; the screen and the log say which.
+T85 is written as it stands (memory by a share, the processor counted, 8 programs). And the owner's TrashStation -
+a console of old iron, its trashmeter and trashjam - is in the second list as T175, with where emulators' sources
+stand. Built in a copy, not tried in QEMU (docs/QC.md).
 - [ ] **v3.3.74** **T84: what a program leaves behind is cleared at once.** Memory was cleared when it was next taken; between being
 given back and being taken again, what a program left lay there to be read. Now it is cleared the moment it is given
 back. With the keys forgotten at switching off (v3.3.24), T84 is done for memory; the GPU's picture memory waits for
@@ -5047,7 +5056,7 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.74):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.75):
       126. *A program started from the store (v3.3.22)*: Explorer - archive - "storetry" - F4; The store - programs - Enter on
 storetry: it runs, sees an empty store top, "one step back: False"; the cabinet's Storetry then shows "@storetry/".
       125. *A program kept in the store (v3.3.21)*: Explorer - archive - type "storetry" - F4: "kept in the store as
@@ -6502,3 +6511,15 @@ behind home connections, abuse, emergency calls, law). Joins T118. Not begun: th
   pushing foundation is written into the computer, and the whole system loads when the stick is put in the port; we
   will talk it through". [Claude: to talk through with the owner first. Joins T74 (the start proved), T140 (the data
   locked to the stick), T88.]
+- [ ] **T175. TrashStation - a console of old iron (the owner, v3.3.75; to talk through, it has a side of hardware)** -
+  a version of NinuxOS for old machines: an old laptop out of its case (as the Y520) goes into a printed TrashStation
+  box, starts from a signed stick, takes controllers, runs emulators and games. Crossbreed: also installed beside a
+  working system. The **trashmeter**: a benchmark says what the machine can play, the market offers that. A
+  **trashjam** fills the market - every game with its sources, kept, and its maker paid. Only the system sold; the
+  rest made by users (boxes for the printer, stands); a kit: the stick, a Wi-Fi adapter, a controller, a stand, the
+  box. Needs of the system: network drivers, controllers (USB HID game pads), sound, the screen; no more.
+  [Claude: emulators with open sources exist - for SNES bsnes/higan and Mesen (GPL 3: may be sold, its sources then
+  open with it), snes9x (its licence forbids selling - not for a sold system). Porting one needs C (T172 CyTon or a
+  C compiler on NinuxOS) and a frame clock, sound and pad of ours. Games: only those whose rights the maker gives
+  (trashjam, homebrew) - old games' ROMs belong to their makers. Joins T171, T172, T173 (speed), T174 (the stick
+  start), T50 (the store), the Bench suit (trashmeter).]
