@@ -10188,7 +10188,7 @@ L_0ecf0:
 %ifdef PLAIN_KERNEL
         lea r10,[rel api_table]
 %else
-        call near api_guard             ; v3.0.35: a program the Sentinel does not know is not handed everything
+        call near door_check            ; v3.3.62 (T71): the texts walked to their end, then api_guard (v3.0.35)
         times 2 nop
 %endif
         call qword near [r10+r11*8]

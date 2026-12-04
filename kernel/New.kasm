@@ -984,6 +984,98 @@ memory_refused:
 memory_refused_says:
         db '[shield] a program handed the system memory that is not its own: refused - ', 0
 
+; v3.3.62 (T71): the door (d_0ebd1) asks of an address only its first byte. A text the function reads on to its 0 -
+; print, text, a name, two words, the log, big letters - could run from the program's last page into the kernel's,
+; and the kernel would show or compare what lies there. Each such text is walked here a page at a time to its 0,
+; every page asked memory_user_ok, up to 1 MB; a text that leaves the program's own is refused at the door.
+door_texts:                             ; a byte a door: which of rdi 1, rsi 2, rdx 4, rcx 8 is a text
+        db 0x01, 0, 0, 0, 0, 0, 0x04, 0, 0, 0, 0, 0, 0, 0x01, 0, 0
+        db 0, 0, 0, 0x03, 0, 0, 0, 0, 0x01, 0, 0, 0, 0, 0, 0, 0x04
+        db 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+door_check:                             ; r11 = the door; rdi, rsi, rdx, rcx as the program gave them -> on to api_guard
+        cmp byte [rel d_16250],0x0      ; (only behind the shield, as the door's own checks)
+        je near api_guard
+        cmp r11,43
+        jae near api_guard
+        push rax
+        lea rax,[rel door_texts]
+        movzx eax,byte [rax+r11]
+        test eax,eax
+        jz near door_check_fine
+        push rbx
+        mov ebx,eax
+        test bl,0x1
+        jz short door_check_rsi
+        mov rax,rdi
+        call door_text_ok
+        jz near door_check_no
+door_check_rsi:
+        test bl,0x2
+        jz short door_check_rdx
+        mov rax,rsi
+        call door_text_ok
+        jz near door_check_no
+door_check_rdx:
+        test bl,0x4
+        jz short door_check_rcx
+        mov rax,rdx
+        call door_text_ok
+        jz near door_check_no
+door_check_rcx:
+        test bl,0x8
+        jz short door_check_ok
+        mov rax,rcx
+        call door_text_ok
+        jz near door_check_no
+door_check_ok:
+        pop rbx
+door_check_fine:
+        pop rax
+        jmp near api_guard
+door_check_no:
+        pop rbx
+        pop rax
+        add rsp,0x8                     ; not back into the door: its refusal, as for a wrong address
+        jmp near L_0ed08
+
+door_text_ok:                           ; rax = a text (0: none) -> ZF = 0: it ends in the program's own pages
+        test rax,rax
+        jz short door_text_yes
+        push rcx
+        push rdx
+        push rsi
+        mov rsi,rax
+        mov edx,256                     ; at most 256 pages: 1 MB
+door_text_page:
+        mov rax,rsi
+        call memory_user_ok
+        jz short door_text_no
+        mov rcx,rsi
+        or rcx,0xfff
+        inc rcx                         ; the next page
+door_text_byte:
+        cmp byte [rsi],0x0
+        je short door_text_end
+        inc rsi
+        cmp rsi,rcx
+        jb short door_text_byte
+        dec edx
+        jnz short door_text_page
+door_text_no:
+        pop rsi
+        pop rdx
+        pop rcx
+        xor eax,eax
+        retq
+door_text_end:
+        pop rsi
+        pop rdx
+        pop rcx
+door_text_yes:
+        mov eax,0x1
+        test eax,eax
+        retq
+
 ct_equal32:                             ; v3.3.58 (T90): 32 bytes (a MAC, a hash) compared in even time - rsi, rdi
         mov ecx,0x20
         jmp ct_equal

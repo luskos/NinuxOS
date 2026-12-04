@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.3.61 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.3.62 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1330,7 +1330,13 @@ other ways round." A task for each fence; each says what it stops. [Claude's lis
   its FIRST byte, as memory_ok did before v3.3.59: api_text / api_print read on to the string's 0, api_rect_save,
   api_random, api_clip, api_poll write a length - over the program's last page into the kernel's pool. Next, the
   door's second byte a function: which argument is the length (or a fixed size, or "a string: up to 4 KB"), and the
-  door asks memory_pages_ok over the whole of it. Each function's signature to be read from Kernel.kasm first.]
+  door asks memory_pages_ok over the whole of it. Each function's signature to be read from Kernel.kasm first.] [v3.3.62: read - api_rect_save, api_clip, api_random, api_poll take no address
+  (x, y, sizes, or nothing), so they write nowhere a program names. The texts done: door_texts says which argument
+  of print (rdi), text (rdx), the search by name (rdi), two words (rdi, rsi), the log (rdi), big letters (rdx) is a
+  text, and door_check walks it to its 0 a page at a time (memory_user_ok, up to 1 MB) before the call - a text that
+  runs out of the program's pages is refused at the door. Left: the objects handed to ob_meta, ob_call,
+  api_ob_call, meta_lines (the kernel reads their header and length - to be asked as a whole), the pictures of
+  api_image / api_image_fit (their width x height), mem_free (only a block of the program's own heap).]
 - [ ] **T72. A fence at the end of every stack and bank** - a page nobody may touch after each stack and between banks, and a number at the foot of a frame that must still be there on the way back: an overrun stops at once instead of becoming somebody's way in. [v3.3.36: a page nobody may touch under every program's stack (256 KB; `switches` counts the fences). Left: the kernel's stack of each task (in the kernel's 2 MB pages), fences between the blocks of a program's memory (a page each - costly for many small ones; the PyTon heap is one block), the number at the foot of a frame (a cost on every call; PyTon checks its bounds itself).]
 - [ ] **T73. A program sees its own objects and no others** - today a program of the desk can read any object of the cabinet. Each should reach its own, and another's only through the relay. Stops the stealing of what a person keeps.
 - [ ] **T74. The start is proved from the first sector on** - the boot sector checks the kernel, the kernel its suits and the Sentinel's list (this last is done); nothing a program can reach may write the first sectors. On UEFI: our own key for Secure Boot. Stops a kit that settles under the system.
@@ -1618,6 +1624,12 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.3.62** **T71: the doors walk a program's texts to their end; the second list begun in TODO.** Six of the system's doors read
+a text on to its 0 - print, text, the search by name, two words compared, the log, big letters; the door asked only
+whether its first byte was the program's, so a text could run on into the kernel's memory and be shown. Now each is
+walked a page at a time to its end before the call. And TODO has a second list for after the first: every kind of
+assembly (T171), CyTon, SharpTon, JasTon, JayTon (T172), tricks of speed (T173), the foundation start (T174, to talk
+through). Built in a copy, not tried in QEMU (docs/QC.md).
 - [ ] **v3.3.61** **T71: the walk through the system's functions made.** The programs' functions 0x10 - 0x2B all ask whether an address
 is the program's own. The 43 doors are guarded at the door, but by the first byte only - a function that reads a
 string or writes a length could run past the program's last page. The next step is written in T71: the door told
@@ -4931,7 +4943,7 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.61):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.62):
       126. *A program started from the store (v3.3.22)*: Explorer - archive - "storetry" - F4; The store - programs - Enter on
 storetry: it runs, sees an empty store top, "one step back: False"; the cabinet's Storetry then shows "@storetry/".
       125. *A program kept in the store (v3.3.21)*: Explorer - archive - type "storetry" - F4: "kept in the store as
@@ -6365,3 +6377,22 @@ states; a breach starts a signed patch wave relay to relay (sessions on the brok
 link is exposed - the network is patched, not every device. A tree of master relays: country, county, city,
 neighbourhood, building. Written up in docs/RELAY_NET.md (with what is to be decided: who signs patches, home relays
 behind home connections, abuse, emergency calls, law). Joins T118. Not begun: the owner decides when.
+
+## 10. The second list (the owner, 4 December 2026) - begun when the first is done
+
+- [ ] **T171. Every kind of assembly** - "is support for all variations of assembly added?" [Claude: today one: x86-64
+  in NASM's Intel syntax (the kernel, the suits, what py2asm writes; PyTon's targets ninux and win64). To add: the
+  other spellings of x86 (GAS / AT&T, MASM, FASM) read and turned into NASM; then other processors (ARM64, RISC-V) -
+  with T121 (a kernel for every architecture).]
+- [ ] **T172. The world's languages turned into ours: CyTon, SharpTon, JasTon, JayTon ...** - "on languages like C,
+  C#, Ruby, JavaScript, Java, the most spread back-ends, add transpilers - CyTon, SharpTon, JasTon, JayTon". [Claude:
+  each a transpiler into PyTon (or straight into ASMO), as PyTon is into asm: CyTon (C), SharpTon (C#), JasTon
+  (JavaScript), JayTon (Java), and one for Ruby (a name from the owner). The most spread back-ends first - the owner
+  to say which. With T160 (the programs of the world ported) and T165.]
+- [ ] **T173. Tricks of speed for the CPU, the GPU, memory and the disk** - the owner, the same day. [Claude: to be
+  listed with measures - e.g. the CPU: SIMD in PyTon's hot loops, the cores (`cores all`); the GPU: T142, T92; memory:
+  big pages, the zipper (T127); the disk: reading ahead, the cabinet's objects in order.]
+- [ ] **T174. The foundation start: the computer keeps only a foundation, the system comes with the stick** - "only a
+  pushing foundation is written into the computer, and the whole system loads when the stick is put in the port; we
+  will talk it through". [Claude: to talk through with the owner first. Joins T74 (the start proved), T140 (the data
+  locked to the stick), T88.]

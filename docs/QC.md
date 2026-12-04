@@ -236,3 +236,8 @@ In a window of up to 300 000 dots (e.g. 760 x 390 for the view; bigger: as v3.3.
 - [ ] **(v3.3.60) a refusal is said**: `log` after the session - no "[shield] a program handed the system memory
   that is not its own" line when all ran well; if there is one, its name says which program to look at.
   **Result:**
+
+### v3.3.62 - the doors walk a program's texts to their end (T71) - to try
+- [ ] **programs that write and log**: Npad, Engine (its console), Printer, the shell's words from Deskoff - texts
+  shown and names found as before; `log` has no "[shield]" refusal for them.
+  **Result:**
