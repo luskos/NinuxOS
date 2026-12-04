@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.3.55 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.3.56 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -897,6 +897,16 @@ the formats and the rest we shall think of later." So these three stand before t
   column, then only shown - a still scene costs nothing (the T axis of ENGINE_LAB: exact with a still camera). A key
   of the eye, every thing and the switches says when anything changed. Next: the turns while moving too (the colour
   kept from the last turn, moved by the camera's step - the frame made between two), then the meter.
+  v3.3.56, the turns while moving looked at before they are made: the studio's camera goes ROUND a point (yaw, pitch,
+  dist about T), it does not turn in place - so a dot moves on the screen by FOC x the step x (1 - dist / its depth):
+  the things at the point stand, the far ones go one way, the near ones the other. The last picture cannot be moved as
+  a whole; each dot needs its depth. The road, in order: (a) a depth picture beside the colour one - _fill_quad writes
+  the face's depth with the same strip (faces are drawn far to near, so the nearest stays), only in Temporal;
+  (b) `picture_reproject(new, old, depth, the step)` in the runtime (asm, ring 3, pyton/ninux_system.inc): every dot
+  of the last picture carried to where the new eye sees it (camera space from its depth, the step's turn, back to
+  the screen), the nearer kept where two meet; (c) the holes it leaves (what the last eye did not see) drawn in the
+  turn's columns, the rest kept - a frame between two at a fraction of the work; (d) then the meter - a few dots drawn
+  exactly each frame, compared with the carried ones: below 40 dB a True Frame (the whole picture drawn).
 
 - [ ] **T127. A memory "zipper" (the owner, 14 October 2026).** "Can a zipper go through the data of a bank and zip it,
   with a database of bit patterns written beforehand ... shortening the information would raise the MT/s." [Claude:
@@ -1583,6 +1593,10 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.3.56** **Engine: the frame between two looked at before it is made (T126).** The studio's camera goes round a point, so when
+it turns the near and the far things move opposite ways on the screen - the last picture cannot be moved as a whole.
+The road is written in T126: a depth picture beside the colour one, a reprojection of every dot in the runtime, the
+holes drawn in turns, then the meter that calls a True Frame. TODO only, no code.
 - [ ] **v3.3.55** **Engine: Temporal 2x, the next step on the road to our DLSS (T126).** Settings - Upscale - temporal 2x: while
 anything moves, a quarter of the dots is drawn and shown twice as big; when the view stands still, the full picture
 is drawn in two turns of every other column and then only shown - a scene that does not change costs nothing. The
@@ -4871,7 +4885,7 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.55):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.56):
       126. *A program started from the store (v3.3.22)*: Explorer - archive - "storetry" - F4; The store - programs - Enter on
 storetry: it runs, sees an empty store top, "one step back: False"; the cabinet's Storetry then shows "@storetry/".
       125. *A program kept in the store (v3.3.21)*: Explorer - archive - type "storetry" - F4: "kept in the store as
