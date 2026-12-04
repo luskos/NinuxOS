@@ -181,7 +181,7 @@ def internal(path):
         break
     else:
         steps()
-    t = fb.phone(10 ** 9)
+    t = blue()
     print('mobile2: found the phone; 5 seconds before anything (the owner, 4 Dec 2026)')
     time.sleep(5)
     for _ in range(15):
@@ -224,11 +224,19 @@ def internal(path):
     return 0
 
 
+def blue():
+    """the phone on the blue light only: the loader's own link (E15D, WinUSB too) is not fastboot"""
+    while True:
+        if any('PID_0DDE' in d[0].upper() for d in fb.seen()):
+            return fb.phone(30)
+        time.sleep(0.5)
+
+
 def go(what, path):
     while any('PID_0DDE' in d[0].upper() for d in fb.seen()):      # an old link Windows still shows: the cable out
         time.sleep(0.3)
     steps()
-    t = fb.phone(10 ** 9)
+    t = blue()
     print('mobile2: found the phone - you may let go of Search; 5 seconds before anything (the owner, 4 Dec 2026)')
     time.sleep(5)
     for _ in range(15):                                           # the first word may fall on a link not yet steady
