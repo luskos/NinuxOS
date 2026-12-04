@@ -303,6 +303,7 @@ def _autorun():
 
 
 def _console():
+    global W, H
     _say("NinuxOS deskoff - a console as the desktop (help: the commands)", GREEN)
     line = ""
     hp = 0
@@ -344,6 +345,9 @@ def _console():
                 line = line + chr(k)
                 _line(line)
         elif e == 3:
+            if FULL == 0:                           # v3.3.42 (T05, T104): the window was pulled, made whole, or joined
+                W = window_w() - 12
+                H = window_h() - 38
             _paint(line)
 
 
@@ -371,5 +375,6 @@ def open(sw, sh):
     Y0 = (sh - H) // 2
     FULL = 0
     window(X0 - 6, Y0 - 32, W + 12, H + 38, "Deskoff - the console")
+    asked = window_w()                  # v3.3.42: it draws by its size - pulled, made whole, the half of a joined window
     _console()
     return 1

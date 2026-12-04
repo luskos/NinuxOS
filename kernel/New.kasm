@@ -2503,6 +2503,7 @@ scale_cursor_show:                      ; stands for api_cursor_show (rdi, rsi =
         jmp near scale_present
 
 scale_repaint_show:                     ; the end of mux_repaint. Stands for: call api_cursor_show
+        call join_bar                   ; v3.3.42 (T104): the divider of two joined windows, where it was drawn again
         call scale_cursor_show
         cmp byte [rel scale_on],0x0
         je short scale_repaint_out
@@ -3493,6 +3494,115 @@ join_drag_off:
         mov qword [rel join_dragging],0x0
         jmp near L_559a3
 
+join_bar:                               ; the divider painted into the part of the screen mux_repaint drew (every register kept)
+        push rax
+        push rcx
+        push rdx
+        push rsi
+        push rdi
+        push r8
+        push r9
+        push r10
+        push r11
+        call join_check
+        test eax,eax
+        jz near join_bar_out
+        cmp qword [rel join_side],0x0
+        jne short join_bar_under
+        mov rdi,[r8+0x80]               ; side by side: the gap right of the first, as tall as it
+        add rdi,[r8+0x70]
+        mov rsi,[r8+0x88]
+        lea rdx,[rdi+JOIN_GAP]
+        mov rcx,rsi
+        add rcx,[r8+0x78]
+        jmp short join_bar_clip
+join_bar_under:
+        mov rdi,[r8+0x80]               ; below: the gap under the first, as wide as it
+        mov rsi,[r8+0x88]
+        add rsi,[r8+0x78]
+        mov rdx,rdi
+        add rdx,[r8+0x70]
+        lea rcx,[rsi+JOIN_GAP]
+join_bar_clip:                          ; inside what was drawn again, inside the screen
+        cmp rdi,[rel d_56578]
+        jge short join_bar_c1
+        mov rdi,[rel d_56578]
+join_bar_c1:
+        cmp rsi,[rel d_56580]
+        jge short join_bar_c2
+        mov rsi,[rel d_56580]
+join_bar_c2:
+        cmp rdx,[rel d_56588]
+        jle short join_bar_c3
+        mov rdx,[rel d_56588]
+join_bar_c3:
+        cmp rcx,[rel d_56590]
+        jle short join_bar_c4
+        mov rcx,[rel d_56590]
+join_bar_c4:
+        cmp rdx,[rel mux_screen_width]
+        jle short join_bar_c5
+        mov rdx,[rel mux_screen_width]
+join_bar_c5:
+        cmp rcx,[rel mux_screen_height]
+        jle short join_bar_c6
+        mov rcx,[rel mux_screen_height]
+join_bar_c6:
+        test rdi,rdi
+        jns short join_bar_c7
+        xor edi,edi
+join_bar_c7:
+        test rsi,rsi
+        jns short join_bar_row
+        xor esi,esi
+join_bar_row:
+        cmp rsi,rcx
+        jge short join_bar_out
+        mov r10,rsi
+        imul r10,[rel mux_screen_line_bytes]
+        add r10,[rel mux_screen]
+        mov r11,rdi
+join_bar_dot:
+        cmp r11,rdx
+        jge short join_bar_next
+        mov eax,0x2a2840                ; the bar, its middle two dots in the colour of the accent
+        mov r9,r11
+        sub r9,[r8+0x80]
+        cmp qword [rel join_side],0x0
+        je short join_bar_mid
+        mov r9,rsi
+        sub r9,[r8+0x88]
+join_bar_mid:
+        sub r9,[r8+0x70]
+        cmp qword [rel join_side],0x0
+        je short join_bar_mid2
+        add r9,[r8+0x70]
+        sub r9,[r8+0x78]
+join_bar_mid2:
+        cmp r9,0x2
+        jl short join_bar_put
+        cmp r9,0x4
+        jge short join_bar_put
+        mov eax,0x7b5cff
+join_bar_put:
+        mov [r10+r11*4],eax
+        inc r11
+        jmp short join_bar_dot
+join_bar_next:
+        inc rsi
+        jmp short join_bar_row
+join_bar_out:
+        pop r11
+        pop r10
+        pop r9
+        pop r8
+        pop rdi
+        pop rsi
+        pop rdx
+        pop rcx
+        pop rax
+        retq
+
 join_service:                           ; the programs function 0x2B: my other half's place, -1: not joined
         push r8
         push r9
@@ -4223,7 +4333,10 @@ work_turn:                              ; stands for: call mux_switch in mux_tur
         cmp byte [rel smep_turns],0x0   ; v3.3.32 (T70): SMEP for the turn of a program with its own memory - while
         jz short work_turn_go           ; it runs (and the kernel works for it) the kernel can carry out nothing of a
         cmp qword [rbx+0x170],0x0       ; program's memory. The desk (task 0, the kernel's tables) is started from a
-        jz short work_turn_go           ; program's memory and runs in ring 0, so for its turn SMEP stays off.
+        jnz short work_turn_smep        ; program's memory: v3.3.42 - when it runs in ring 3 through the shield
+        cmp byte [rel d_16250],0x0      ; (d_16250), SMEP is on for its turn too (tried in QEMU, v3.3.39 trial:
+        jz short work_turn_go           ; qc_shield, qc_bags, qc_smep, qc_shadow - nothing stopped); in ring 0, off.
+work_turn_smep:
         mov rax,cr4
         or eax,0x100000
         mov cr4,rax

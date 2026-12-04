@@ -759,15 +759,20 @@ def _drag(mx, my):
 
 
 def open(sw, sh):
-    global wx, wy, mode
+    global wx, wy, mode, WW, WH
     wx = (sw - WW) // 2
     wy = (sh - 34 - WH) // 2
     if wy < 0:
         wy = 0
     _frame()
+    asked = window_w()                  # v3.3.42 (T05, T106): pulled by its corner, made whole by a double click on its bar
     prev = 0
     while True:
         e = poll()
+        if e == 3:                      # the page keeps its size; the window's edges, the line of state follow
+            WW = window_w()
+            WH = window_h()
+            _frame()
         if len(LK) > 0 and look_changed(LK[0]):
             LK.pop()
             LK.append(look_load())

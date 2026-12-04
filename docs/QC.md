@@ -73,6 +73,11 @@ each line, and the lines that pass are moved to test/qemu/RESULTS.md.
   list, the tools switch, Hierarchy chooses, Game / Blueprint / Profiler, Inspector - and +, Metallic, Roughness,
   Settings - Upscale 2x and 3x, Undo, Save and Open. Not seen yet.
 
+- [ ] **v3.3.42 - the divider drawn, the console as a joined half; SMEP for the desk; Interfacer, Deskoff by their size**
+  (T104, T70, T106; test/qemu/qc_join.txt, qc_smep.txt). To try: Alt + J with Deskoff - the console takes the other's
+  height (beside) or width (below), a bar with a violet middle stands between them; the desk with programs opened and
+  closed (SMEP on for its turn - `sys switches` says it); Interfacer and Deskoff pulled by their corner.
+
 ## Formats (v3.3.28 - )
 
 - [x] **v3.3.28 - more formats in Reader** (T54): pyton/examples/formats_more_example.py the same under Python and

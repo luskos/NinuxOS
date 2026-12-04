@@ -2452,9 +2452,9 @@ sw_says_off:
 sw_says_is_on:
         db ' ON', 10, 0
 sw_says_how:
-        db '(UMIP and WP are turned on when the desk starts. SMEP is not: the desk itself is started by the kernel from', 10
-        db ' a program', 39, 's memory, and stops with it. `switches smep` turns SMEP on to try: the desk must not be', 10
-        db ' entered after it.)', 10, 0
+        db '(UMIP and WP are turned on when the desk starts; SMEP is on for the turn of every program with memory of', 10
+        db ' its own, and of the desk while it runs in ring 3 behind the shield (v3.3.42). `switches smep` turns it', 10
+        db ' on for the kernel', 39, 's own work too, to try.)', 10, 0
 
 ; ---- v3.1.51: `tether` - a phone that shares its network over the USB cable: how far it got (T21) ----------
 ; The owner: "it is time to let at least phone tethering into the system and try connectivity - that at least
