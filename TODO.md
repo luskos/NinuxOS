@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.3.44 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.3.45 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1506,6 +1506,11 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.3.45** **Tuner crashes no more (T168); Switches, one page of ticks for what starts with the system (T169).** (1) Tuner's
+speed governor jumped to an old fixed kernel address from v3.0 (0x61105); it now jumps to a kernel name the build
+keeps true. (2) Switches: a row for each thing that can be switched - each with "now" and "at every start"; what is
+ticked for every start is written into the autorun the start already reads, so the page and the shell's words stay
+one thing; in the desk's menu. Built, not tried in QEMU (docs/QC.md, T168's steps).
 - [ ] **v3.3.44** **Two new lines from the owner: Tuner crashes (T168), and a page of switches with ticks (T169).** (1) Tuner crashes
 now, where it did not before the Linux drivers came (the guest, T142) - the suspects and what is needed from the
 owner are written in T168. (2) One well-made page where what starts with the system is turned on and off by ticks
@@ -4743,7 +4748,7 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.44):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.45):
       126. *A program started from the store (v3.3.22)*: Explorer - archive - "storetry" - F4; The store - programs - Enter on
 storetry: it runs, sees an empty store top, "one step back: False"; the cabinet's Storetry then shows "@storetry/".
       125. *A program kept in the store (v3.3.21)*: Explorer - archive - type "storetry" - F4: "kept in the store as
