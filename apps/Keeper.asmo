@@ -42,7 +42,12 @@ HEX = "0123456789abcdef"
 
 def main():
     q = _asked()
-    hw_text(34, _answer(q))
+    a = _answer(q)
+    if a[0:22] == "no\nonly the programs ":   # v3.3.23 (T87): a refusal of rights said in the log - who and what
+        w = _line(q, 0)                        # only, never a path or a name of the user's things
+        f = _line(q, w[1])[0].split("\t")
+        log("[keeper] refused " + w[0].strip().lower() + ": " + f[0])
+    hw_text(34, a)
     return 0
 
 

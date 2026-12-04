@@ -735,8 +735,7 @@ api_guard_asked:
 api_guard_have:
         test eax,eax
         jnz api_guard_known
-        lea rdi,[rel api_guard_says]
-        call api_log
+        call guard_say_who              ; v3.3.23 (T87): who was refused, said in the log
         pop r11
         pop r9
         pop r8
@@ -818,7 +817,77 @@ api_guard_marks:
 api_guard_answer:
         dd 0
 api_guard_says:
-        db '[shield] a program the Sentinel does not know asked for power, a service of the extension or another program: refused', 10, 0
+        db '[shield] a program the Sentinel does not know asked for power, a service of the extension or another program: refused - ', 0
+
+guard_say_who:                          ; v3.3.23 (T87): the refusal, and who asked - the object of the cabinet, or @NAME
+        lea rdi,[rel api_guard_says]    ; of the store (the kernel's own records, as the keeper takes them)
+        call api_log
+        lea rdi,[rel guard_who]
+        mov byte [rdi],'?'
+        mov byte [rdi+1],0
+        mov rdi,[rel this_object]
+        test rdi,rdi
+        jz guard_who_say
+        call ob_number_of
+        cmp rax,-1
+        jne guard_who_cabinet
+        call keeper_task_whose
+        cmp rax,-1
+        je guard_who_say
+        cmp rax,-2
+        jne guard_who_cabinet
+        lea rdi,[rel guard_who]
+        mov byte [rdi],'@'
+        inc rdi
+        mov rsi,rdx
+        jmp guard_who_copy
+guard_who_cabinet:
+        mov rdi,rax
+        call cabinet_entry
+        test rax,rax
+        jz guard_who_say
+        mov rsi,rax
+        lea rdi,[rel guard_who]
+guard_who_copy:
+        xor ecx,ecx
+guard_who_letter:
+        mov al,[rsi+rcx]
+        mov [rdi+rcx],al
+        test al,al
+        jz guard_who_say
+        inc ecx
+        cmp ecx,16
+        jb guard_who_letter
+        mov byte [rdi+rcx],0
+guard_who_say:
+        lea rdi,[rel guard_who]
+        call api_log
+        lea rdi,[rel guard_who_end]
+        call api_log
+        retq
+
+ct_equal:                               ; v3.3.23 (T90): rsi, rdi, rcx bytes -> ZF = 1 when they are the same; the time
+        push rax                        ; is the same whichever byte differs (repe cmpsb stops at the first, and how
+        push rdx                        ; long it took tells how much of a secret was right)
+        xor eax,eax
+ct_equal_next:
+        test rcx,rcx
+        jz ct_equal_done
+        mov dl,[rsi]
+        xor dl,[rdi]
+        or al,dl
+        inc rsi
+        inc rdi
+        dec rcx
+        jmp ct_equal_next
+ct_equal_done:
+        test al,al
+        pop rdx
+        pop rax
+        retq
+
+guard_who:      times 20 db 0
+guard_who_end:  db 10, 0
 
 ; ---- v3.0.32: the screen split in 4 or 9 --------------------------------------------------
 ; Every program that runs, and the desk, each in a part of the screen, all at once, made small

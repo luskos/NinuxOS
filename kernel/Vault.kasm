@@ -506,7 +506,7 @@ vl_s:
         lea rdi,[rsi + 16]
         lea rsi,[rel vt_seal]
         mov ecx,32
-        repe cmpsb
+        call ct_equal                   ; v3.3.23 (T90): in even time, whatever differs
         jz vl_yes
 vl_bad:
         mov qword [rel vault_len],0     ; not this machine's, or broken: nothing is given out of it
@@ -711,7 +711,7 @@ vault_password:                         ; rdi = the password a program hands ove
         lea rsi,[rel d_52298]
         mov rdi,rax
         mov ecx,0x1c
-        repe cmpsb
+        call ct_equal                   ; v3.3.23 (T90): in even time, whatever differs
         jz vp_right
         mov byte [rel d_510e5],0x0      ; (the older form of the hash)
         lea rdi,[rel d_521f8]
@@ -721,7 +721,7 @@ vault_password:                         ; rdi = the password a program hands ove
         lea rsi,[rel d_52298]
         mov rdi,rax
         mov ecx,0x20
-        repe cmpsb
+        call ct_equal                   ; v3.3.23 (T90): in even time, whatever differs
         jz vp_right
 vp_wrong:
         call password_wipe_all

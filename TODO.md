@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.3.22 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.3.23 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1262,6 +1262,17 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.3.23** **Security, first batch (T69 - T90; the owner, 4 December 2026: "respect the security weakness you found ... go with
+security, then QC in QEMU").** (1) **The Sentinel fails closed**: where no disk can be read it answered "known" to every
+object, and with no signed list in the cabinet (state 1) too - so dropping the list gave every program the system's
+rights. Now both answer "not known" (kernel/Kernel.kasm, sentinel_knows, two hooks of the same length). (2) **T87**: the
+shield's refusal says who asked - the object of the cabinet, or @NAME of the store, from the kernel's own records
+(guard_say_who); the keeper's refusals of rights are logged with the program and the question, never a path.
+(3) **T90**: the key's check value, the vault's seal and the passwords' hashes are compared in even time (ct_equal) -
+repe cmpsb stopped at the first byte that differed. **Read, not changed** (written in TODO): T69 - EFER.NXE is off and
+programs keep code and data in the same 2 MB pages, so NX needs a new layout of a program's memory; T70 - write-protect
+and UMIP are on, SMEP waits for the desk to start as a program, SMAP needs a guard around every reach into a program's
+memory. Not run: everything is in docs/QC.md (new) for the QC batch.
 - [ ] **v3.3.22** **The store, step 5b done: a program kept in the store started from it, with a user's rights (T154, T73).** In Explorer,
 the store, Enter on a program: the keeper's `start` hands the kernel its name, SHA-256 and bytes (hw 40); the kernel
 makes a task as for an object of the cabinet, but the bytes go straight into the task's own memory and are checked there
@@ -4320,7 +4331,7 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.22):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.23):
       126. *A program started from the store (v3.3.22)*: Explorer - archive - "storetry" - F4; The store - programs - Enter on
 storetry: it runs, sees an empty store top, "one step back: False"; the cabinet's Storetry then shows "@storetry/".
       125. *A program kept in the store (v3.3.21)*: Explorer - archive - type "storetry" - F4: "kept in the store as

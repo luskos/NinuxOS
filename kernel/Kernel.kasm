@@ -29743,7 +29743,11 @@ sentinel_knows:
         push r13
         mov r12,rdi
         cmp byte [rel ata_there],0x0
+%ifdef PLAIN_KERNEL
         jz near L_5e207
+%else
+        jz near L_5e1ad                 ; v3.3.23 (T69 - T90): no disk to check against - judged by the list alone, not "known"
+%endif
         mov rax,[rel cabinet_changes]
         cmp rax,[rel d_5ee88]
         jz short L_5e1ad
@@ -29756,7 +29760,11 @@ sentinel_knows:
 
 L_5e1ad:
         cmp qword [rel sentinel_state],0x1
+%ifdef PLAIN_KERNEL
         jz short L_5e207
+%else
+        jz short L_5e20e                ; v3.3.23: no signed list in the cabinet - nothing is known (it was: everything)
+%endif
         cmp qword [rel sentinel_state],0x0
         jnz short L_5e20e
         call api_ob_count

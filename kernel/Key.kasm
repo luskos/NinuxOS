@@ -1119,7 +1119,7 @@ key_unwrap:                             ; rdi = 48 bytes of the head -> key_data
         lea rsi,[rel key_out32]
         lea rdi,[rbx + 32]
         mov ecx,16
-        repe cmpsb
+        call ct_equal                   ; v3.3.23 (T90): in even time, whatever differs
         jnz ku_no
         mov al,'w'
         call key_kek_with
