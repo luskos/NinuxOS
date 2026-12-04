@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.3.66 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.3.67 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1366,7 +1366,9 @@ other ways round." A task for each fence; each says what it stops. [Claude's lis
   the shield only. Left: (1) the program reaches the object's memory itself today (the cabinet is open to ring 3) -
   with `ownpages on` (T70) it cannot, and data comes only through doors: data_take / load_text to copy what its keys
   fit; (2) drawers: `"drawers": "pictures"` - only objects in those; (3) another's data through the relay, the part
-  asked; (4) the keys shown in Switches (T169).]
+  asked; (4) the keys shown in Switches (T169).] [v3.3.67: (2) made - `"drawers": "pictures, texts"` in a program's
+  META: the search gives it only objects that lie in those drawers ("top": the top of the cabinet), with the kinds
+  of `keys` if it has both (key_filter: ob_number_of, cabinet_entry_find, the drawer's own line; key_in_list).]
 - [ ] **T74. The start is proved from the first sector on** - the boot sector checks the kernel, the kernel its suits and the Sentinel's list (this last is done); nothing a program can reach may write the first sectors. On UEFI: our own key for Secure Boot. Stops a kit that settles under the system.
 - [ ] **T75. The kernel looks at itself while it runs** - now and then the Sentinel's sums are taken again of the kernel's code in memory and of the tables programs call through; a change is said and the machine stops. Stops what hides inside the kernel. [v3.3.31: the cellar (T95) watches api_table and the IDT once a second - a changed line must lead into the kernel, else the machine stops; only while the floors stand (`floors on`). Left: the kernel's code itself (it mixes data, so a sum of it changes rightly), the floors on by default.]
 - [ ] **T76. Updates and packages only signed, never older** - what comes by NET to be run is taken by the build's signature alone, and never a version older than the one in place (an old fault brought back). [nx.update, nx.pack.] [v3.3.31: the build signs its version into the Sentinel's list; `update` from a stick refuses an older system (seen in QEMU). Left: the same for what comes by NET, when nx.update is written.]
@@ -1652,6 +1654,9 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.3.67** **T73, the second lock: drawers.** A program's META may name the drawers it may look in - `"drawers": "pictures"`; the
+system's search gives it only objects that lie there (and its own), together with the kinds of its `keys`. No line -
+anywhere, as before. Built in a copy, not tried in QEMU (docs/QC.md).
 - [ ] **v3.3.66** **T73, the first lock of the keymaker: a program finds only the kinds of objects it has a key to.** A program's META
 may say which kinds of data its work is - `"keys": "picture, text"`; the system's search by number and by name then
 gives it only its own object and objects of those kinds, the rest as if they were not there, and the log says what
@@ -4989,7 +4994,7 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.66):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.67):
       126. *A program started from the store (v3.3.22)*: Explorer - archive - "storetry" - F4; The store - programs - Enter on
 storetry: it runs, sees an empty store top, "one step back: False"; the cabinet's Storetry then shows "@storetry/".
       125. *A program kept in the store (v3.3.21)*: Explorer - archive - type "storetry" - F4: "kept in the store as

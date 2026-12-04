@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.3.67** (4 December 2026)
+  - Keys (T73): `drawers` in a program's META - it finds only objects in those drawers.
 - **v3.3.66** (4 December 2026)
   - Keys (T73): a program whose META says `keys` finds only its own object and objects of those types; the log says what was refused.
 - **v3.3.65** (4 December 2026)

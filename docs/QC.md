@@ -262,3 +262,6 @@ No program has a `keys` line yet, so nothing changes until one is given. To try:
 - [ ] **what it needs besides** (its letters, the look, its settings `npad_reader`): if one stops working, its
   type goes into the keys too (`"keys": "text, data"`) - say which.
   **Result:**
+- [ ] **(v3.3.67) drawers**: with `"drawers": "texts"` (a drawer of yours) in Npad's META - Npad finds only what
+  lies in that drawer (and its own object); `"drawers": "top"` - only the top of the cabinet. Without the line - all.
+  **Result:**

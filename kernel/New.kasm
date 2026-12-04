@@ -1156,24 +1156,87 @@ key_filter:                             ; rax = the object found (0: none) -> it
         push rdi
         push r8
         push r9
+        push r10
+        push r11
         push r12
+        push r13
+        push r14
+        push r15
+        push rbp
         mov r12,rax
         mov rdi,[rel this_object]
         test rdi,rdi
         jz near key_filter_yes
         cmp rdi,r12
         je near key_filter_yes          ; its own object
+        mov r13,rdi                     ; the asker
         lea rsi,[rel key_word_keys]
         call api_ob_meta
         test rax,rax
-        jz near key_filter_yes          ; no keys said: as before
+        jz near key_filter_drawers      ; no kinds said: any kind
         mov rbx,rax                     ; the keys
         mov rdi,r12
         lea rsi,[rel key_word_type]
         call api_ob_meta
         test rax,rax
         jz near key_filter_no           ; an object of no kind: no key fits it
-key_item:                               ; rbx = an item of the keys, rax = the kind
+        call key_in_list
+        jnz near key_filter_no
+key_filter_drawers:                     ; v3.3.67: `"drawers": "pictures, texts"` - only objects that lie in those
+        mov rdi,r13
+        lea rsi,[rel key_word_drawers]
+        call api_ob_meta
+        test rax,rax
+        jz near key_filter_yes          ; no drawers said: anywhere
+        mov rbx,rax
+        mov rdi,r12
+        call ob_number_of
+        cmp rax,-1
+        je near key_filter_no           ; not in the cabinet: in no drawer it was given
+        mov rdi,rax
+        call cabinet_entry_find
+        test rax,rax
+        jz near key_filter_no
+        lea rax,[rel key_word_top]      ; on the top of the cabinet: the drawer "top"
+        test rdx,rdx
+        jz near key_filter_where
+        mov rdi,rcx
+        call cabinet_entry              ; the drawer's own line: its name first
+        test rax,rax
+        jz near key_filter_no
+key_filter_where:
+        call key_in_list
+        jz near key_filter_yes
+key_filter_no:
+        cmp qword [rel key_refused],16
+        jae near key_filter_quiet
+        inc qword [rel key_refused]
+        lea rdi,[rel key_says]
+        call guard_say_who_this
+key_filter_quiet:
+        xor r12d,r12d
+key_filter_yes:
+        mov rax,r12
+        pop rbp
+        pop r15
+        pop r14
+        pop r13
+        pop r12
+        pop r11
+        pop r10
+        pop r9
+        pop r8
+        pop rdi
+        pop rsi
+        pop rdx
+        pop rcx
+        pop rbx
+key_filter_ret:
+        retq
+
+key_in_list:                            ; rbx = a list (a, b, c), rax = a word -> ZF = 1 if the word is one of it
+        push rbx                        ; (uses rcx, rdx, rsi, rdi)
+key_item:
         cmp byte [rbx],' '              ; ("picture, text": the space after the comma is not the item)
         jne short key_item_at
         inc rbx
@@ -1185,57 +1248,33 @@ key_cmp:
         mov cl,[rsi]
         mov dl,[rdi]
         call key_end_cl
-        jz near key_cmp_cl_end
+        jz short key_cmp_cl_end
         cmp cl,dl
-        jne near key_skip
+        jne short key_skip
         inc rsi
         inc rdi
-        jmp near key_cmp
-key_cmp_cl_end:                         ; the item ended: the kind must end too
+        jmp short key_cmp
+key_cmp_cl_end:                         ; the item ended: the word must end too
         mov cl,dl
         call key_end_cl
-        jz near key_filter_yes
+        jz short key_in_yes
 key_skip:                               ; on to the next item: past this one and its comma
         mov cl,[rbx]
         test cl,cl
-        jz near key_filter_no
+        jz short key_in_no
         cmp cl,10
-        je near key_filter_no
+        je short key_in_no
         inc rbx
         cmp cl,','
-        jne near key_skip
-        jmp near key_item
-key_filter_no:
-        cmp qword [rel key_refused],16
-        jae near key_filter_quiet
-        inc qword [rel key_refused]
-        push r10
-        push r11
-        push r13
-        push r14
-        push r15
-        push rbp
-        lea rdi,[rel key_says]
-        call guard_say_who_this
-        pop rbp
-        pop r15
-        pop r14
-        pop r13
-        pop r11
-        pop r10
-key_filter_quiet:
-        xor r12d,r12d
-key_filter_yes:
-        mov rax,r12
-        pop r12
-        pop r9
-        pop r8
-        pop rdi
-        pop rsi
-        pop rdx
-        pop rcx
+        jne short key_skip
+        jmp short key_item
+key_in_yes:
         pop rbx
-key_filter_ret:
+        xor ecx,ecx                     ; ZF = 1
+        retq
+key_in_no:
+        pop rbx
+        or ecx,1                        ; ZF = 0
         retq
 key_end_cl:                             ; ZF = 1 if cl ends an item or a kind (0, a new line, a comma, a space, CR)
         test cl,cl
@@ -1251,6 +1290,8 @@ key_end_out:
         retq
 key_word_keys:  db 'keys', 0
 key_word_type:  db 'type', 0
+key_word_drawers: db 'drawers', 0
+key_word_top:   db 'top', 0
         align 8, db 0
 key_refused:    dq 0
 key_says:       db '[keys] a program asked for an object its keys do not fit: not given - ', 0
