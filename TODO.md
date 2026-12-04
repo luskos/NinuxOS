@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.3.76 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.3.77 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1399,11 +1399,14 @@ other ways round." A task for each fence; each says what it stops. [Claude's lis
 - [ ] **T80. A stick that says it is a keyboard** - a new keyboard or mouse that appears while the system runs is said on the screen and takes nothing for a few seconds; a stick's programs never start by themselves (so it is). Stops the stick that types. [v3.3.70: a USB keyboard made ready while the multiplexer runs is said
   on the screen and its keys are not taken for 3 seconds (hid_new at both ready places, hid_hold in hid_key_send);
   one at the start is taken at once.]
-- [ ] **T81. Ports that reach memory by themselves** - Thunderbolt, USB4, FireWire, a card in a slot can read all memory past the processor. The processor's fence for devices (VT-d / AMD-Vi) set up so that a device reaches only what it was given; until then such ports are not started. Stops the cable that reads the machine.
+- [ ] **T81. Ports that reach memory by themselves** - Thunderbolt, USB4, FireWire, a card in a slot can read all memory past the processor. The processor's fence for devices (VT-d / AMD-Vi) set up so that a device reaches only what it was given; until then such ports are not started. Stops the cable that reads the machine. [v3.3.77: NinuxOS starts no Thunderbolt, USB4 or FireWire controller of its own (there is no driver);
+  what the firmware started stays as it left it. Left: the VT-d / AMD-Vi fence (DMAR table), then the bus-master bit
+  cleared for devices we do not drive - both to be tried on the machine first (a blank screen if the GPU is one).]
 - [ ] **T82. The processor's own leaks** - Spectre, Meltdown and their kin: the maker's microcode loaded at the start; the kernel's memory not mapped while a program runs (so it mostly is: programs have their own tables); the switches the processor offers (IBRS, IBPB, STIBP, SSBD) turned on; what was guessed forgotten when the turn passes to another program; a word to switch the second thread of a core off. Stops one program reading another through the processor's guessing. [v3.3.73: IBPB (the processor forgets what it guessed of jumps) when a program's turn begins and
   when it ends, where CPUID 7 EDX bit 26 offers it. Left: STIBP and SSBD (they cost speed always - a switch for them),
   the microcode at the start, the second thread's word, IBPB in `switches`.]
-- [ ] **T83. Memory that is hammered** - rows of memory read so fast that bits beside them turn (Rowhammer): a program that does little else is seen by the counters of the processor and slowed; what must not turn (page tables, the Sentinel's list) kept apart from what programs own.
+- [ ] **T83. Memory that is hammered** - rows of memory read so fast that bits beside them turn (Rowhammer): a program that does little else is seen by the counters of the processor and slowed; what must not turn (page tables, the Sentinel's list) kept apart from what programs own. [v3.3.77: not started - needs the processor's counters per program (cache misses) read at each turn;
+  the page tables already lie in the kernel's own pages (kpool, v3.3.37), apart from programs' memory.]
 - [ ] **T84. What a program leaves behind is wiped** - memory given back is cleared (Trainman does), so is the picture memory a program drew in, and at switching off the keys in memory. Stops reading what the one before left - in RAM and in the GPU. [v3.3.24: the keys forgotten before the power goes (power_wipe_log). v3.3.74: a block given back is
   cleared at once (mem_free_wipe), not only when next taken. Left: the picture memory of a GPU (no GPU driver of
   ours holds a program's pictures yet - when one does).]
@@ -1417,8 +1420,11 @@ other ways round." A task for each fence; each says what it stops. [Claude's lis
   log with who asked (guard_say_who_this), the first 16 of a start - a program probing the kernel's memory cannot fill
   the log. Already said since v3.3.23: the guard's refusals of power, the extension, another program. Left: the
   Sentinel's, the conductor's and the network's into the same words.]
-- [ ] **T88. The machine under lock** - a login before the desk and after a time away; the cabinet enciphered on the disk by a key from the person's password, so that a disk taken out says nothing.
-- [ ] **T89. What is under us, said plainly** - the firmware (UEFI, SMM, Intel ME, the chips of the devices) runs before and beneath the system and no system can clean it. What can be done: start measured (TPM) so that a change is seen; say at the start what could not be checked.
+- [ ] **T88. The machine under lock** - a login before the desk and after a time away; the cabinet enciphered on the disk by a key from the person's password, so that a disk taken out says nothing. [So it stands: the data enciphered by the key and a PIN (Key.kasm, v3.2.68, T140). v3.3.77: open and
+  no key typed for 15 minutes, the data key is forgotten as by `key close`. Left: a login screen before the desk and
+  when one comes back (today `key open` in the shell); the mouse counted as somebody here; the time as a setting.]
+- [ ] **T89. What is under us, said plainly** - the firmware (UEFI, SMM, Intel ME, the chips of the devices) runs before and beneath the system and no system can clean it. What can be done: start measured (TPM) so that a change is seen; say at the start what could not be checked. [v3.3.77: not started - TPM's measured start needs a TPM driver (T74's sums would be its first
+  measurements); to say at the start what could not be checked is one line once T74's sums exist.]
 - [ ] **T90. Numbers that cannot be guessed, comparisons that tell nothing** - one source of chance for all keys (the processor's, mixed with the times of keys and of the network), and secrets compared in the same time whatever they are. [v3.3.58: the network's MAC (HMAC-SHA256 of
   the secure channel) compared in even time (ct_equal32; repe cmpsb stopped at the first wrong byte, and how long it
   took told how much was right). The other repe cmpsb compare what is not secret (names, public keys, a PIN with its
@@ -1685,6 +1691,11 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.3.77** **T88: the data closes itself after a time away.** The data is enciphered by the key and a PIN since v3.2.68; now,
+open and no key typed for 15 minutes, the data key is forgotten as by `key close` - a machine left alone says no
+more of the data than a locked one; `key open` opens it again. T81, T83 and T89 are written as they stand: what each
+needs (the device fence, the processor's counters, a TPM driver) and why it waits for a trial on the machine. Built in
+a copy, not tried in QEMU (docs/QC.md).
 - [ ] **v3.3.76** **T77, T78: the network measures what came, and believes no ARP liar.** An IP packet said how long it was and the
 network believed it - a short packet was read on past its end; now its length is held against what truly came, a
 frame against the buffer, DHCP's options against the message. And the one in the middle: a machine already known
@@ -5066,7 +5077,7 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.76):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.77):
       126. *A program started from the store (v3.3.22)*: Explorer - archive - "storetry" - F4; The store - programs - Enter on
 storetry: it runs, sees an empty store top, "one step back: False"; the cabinet's Storetry then shows "@storetry/".
       125. *A program kept in the store (v3.3.21)*: Explorer - archive - type "storetry" - F4: "kept in the store as

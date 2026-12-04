@@ -16,6 +16,10 @@
 ; adapter does not obey them keeps its picture; the lamp behind a laptop's screen stays on
 ; (that needs the graphics driver or ACPI: TODO.md, "sleep, the lid, brightness").
 display_key:                            ; al = the key that went down (its scan code)
+        push rdx                        ; v3.3.77 (T88): somebody is here
+        mov rdx,[rel clock_ticks]
+        mov [rel away_last],rdx
+        pop rdx
         cmp byte [rel kb_on],0x0        ; (v3.0.23: with the keyboard on the screen, a key that is typed
         jz display_key_look             ; takes the mouse arrow away - the text may scroll under it)
         cmp byte [rel mux_on],0x0
@@ -1509,6 +1513,7 @@ hid_hold:                               ; stands for: test edi,edi / jz (out) / 
         jz near hid_hold_out
         push rax
         mov rax,[rel clock_ticks]
+        mov [rel away_last],rax         ; v3.3.77 (T88): somebody is here
         cmp rax,[rel hid_since]
         pop rax
         jb near hid_hold_drop
@@ -6509,8 +6514,40 @@ floor_start_out:
         pop rax
         retq
 
+; ---- v3.3.77 (T88): the data closed after a time away - open (`key open`) and no key typed for AWAY_TICKS (15
+; minutes), the data key is forgotten as by `key close`: a machine left alone says nothing more of the data than a
+; locked one. `key open` (the PIN) opens it again. Keys only - a mouse alone does not keep it open.
+AWAY_TICKS equ 15*60*100
+away_last:      dq 0
+away_closed:    dq 0                    ; how many times (`key` would tell)
+away_check:
+        cmp byte [rel key_state],2
+        jne short away_check_out
+        test byte [rel clock_ticks],0x7f
+        jnz short away_check_out
+        push rax
+        mov rax,[rel clock_ticks]
+        sub rax,[rel away_last]
+        cmp rax,AWAY_TICKS
+        pop rax
+        jb short away_check_out
+        push rdi
+        push rcx
+        push rax
+        lea rdi,[rel key_data]
+        xor eax,eax
+        mov ecx,32
+        rep stosb
+        pop rax
+        pop rcx
+        pop rdi
+        mov byte [rel key_state],1
+        inc qword [rel away_closed]
+away_check_out:
+        retq
 floor_beat:                             ; stands for: inc qword [rel clock_ticks] (in the clock's interrupt)
         inc qword [rel clock_ticks]
+        call away_check
         cmp byte [rel floor_on],0x0
         jz near floor_beat_out
         test byte [rel clock_ticks],0x7f

@@ -319,3 +319,9 @@ No program has a `keys` line yet, so nothing changes until one is given. To try:
 - [ ] **a router started again / another machine taking an address** (if it ever happens): one that changed its card
   keeps the old word until the network is started again - said in the log.
   **Result:**
+
+### v3.3.77 - the data closed after 15 minutes away (T88) - to try
+- [ ] **`key open`, then nothing typed for 15 minutes**: `key` says locked; a program's Base gives nothing until
+  `key open` again. Typing now and then (PS/2 and USB) keeps it open. NOTE: a program that writes to Base by itself
+  while nobody types loses that write after the 15 minutes - to be watched.
+  **Result:**
