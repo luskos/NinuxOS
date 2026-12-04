@@ -1,4 +1,4 @@
-# storedisk_example.py - pyton/storedisk.py (T154: the store) over a disk played by a dict: things kept in drawers as
+# storedisk_example.py - pyton/storedisk.ptn (T154: the store) over a disk played by a dict: things kept in drawers as
 # deep as one likes, read back, dropped and wiped, one step back; a piece changed behind the system's back and a root
 # made by someone without the key - found; and the power cut at every single write of a save.
 # Runs the same under real Python (see pyton/test.py).

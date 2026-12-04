@@ -3,7 +3,7 @@
 # The owner: "I told you to make an application that shows it as a demo."
 # What it shows is the theme that is on now (the style object `theme`, the one Settings changes): its name, its
 # colours by role, and every kind of element in every state. Nothing here is a number of this program's own -
-# every colour is asked for by role, every element drawn by kind (pyton/look.py). Change the look in Settings
+# every colour is asked for by role, every element drawn by kind (pyton/look.ptn). Change the look in Settings
 # while this is open: it draws itself anew by the new one.
 #   click a tick, a switch, a tab or a button: it answers; drag the slider; T opens Settings, where the look is changed.
 

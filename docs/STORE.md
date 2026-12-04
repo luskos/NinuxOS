@@ -18,7 +18,7 @@ Why option 2 (the owner's choice): the store is new, behind the source - the 16 
 are and are copied across once, checked, and only then retired. Nothing that is the user's moves before a whole copy
 exists.
 
-## 2. What the store keeps (pyton/storedisk.py)
+## 2. What the store keeps (pyton/storedisk.ptn)
 
 - **The root**, twice (sectors 0 and 1 of the store): its generation, where the list lies (and its length and seal),
   where the list before lies, and the root's own seal. A change writes the new root into the slot of the older one.
@@ -61,7 +61,7 @@ head, or the TPM where there is one (step 6).
 | step | what | state |
 |---|---|---|
 | 1 | the cabinet's second stretch (behind the UEFI volume): the system's room grows past 16 MB | v3.3.05 |
-| 2 | the store's form: root, list, pieces, seals, wipe, step back, power-cut safe - pyton/storedisk.py, tested in Python, compiled by PyTon | v3.3.14 |
+| 2 | the store's form: root, list, pieces, seals, wipe, step back, power-cut safe - pyton/storedisk.ptn, tested in Python, compiled by PyTon | v3.3.14 |
 | 3 | the kernel's part: the store's stretch behind the source, the calls (size, read, write) through the data key with a stream of its own, the seal call | v3.3.15 |
 | 4 | Base's tables copied into the store once, each read back and compared; then Base works in the store (its drawer `base`); the old place left untouched until the owner retires it | v3.3.16 |
 | 5 | the keeper: each program only its own drawer (T73); Base, Storetry through it | v3.3.17 |
@@ -94,7 +94,7 @@ For now the things are texts (as Base's tables are); pictures and sound as bytes
 - **Tried** (apps/Storetry.asmo, in the archive; QEMU, a disk of 4.7 GB): kept, read, listed, dropped, one step back,
   opened again - by a second run of the program too, which found the store at its generation 4.
 
-## 6. Base in the store (step 4, v3.3.16 - pyton/based.py, pyton/basehere.py)
+## 6. Base in the store (step 4, v3.3.16 - pyton/based.ptn, pyton/basehere.ptn)
 
 `db_open()` hands `db_start` the store too (`st_here()`). The first time, every table of Base's old place is copied
 into the drawer `base` of the store, each read back and compared with what was read; only when all came back whole is
@@ -104,9 +104,9 @@ the owner retires it, the copy can be made anew from it (drop `base/.from` and s
 are: "... sectors are taken (the store, T154)". Tried in QEMU (4.7 GB disk): Base opened - `base/.from` written; a table
 `people` made in Base - `base/people` in the store, seen by Storetry.
 
-## 7. The keeper (step 5, v3.3.17 - apps/Keeper.asmo, pyton/storehere.py, kernel/New.kasm keeper_service)
+## 7. The keeper (step 5, v3.3.17 - apps/Keeper.asmo, pyton/storehere.ptn, kernel/New.kasm keeper_service)
 
-- **The way in**: a program asks with `store_ask(question)` (the programs function 0x2A); pyton/storehere.py wraps it:
+- **The way in**: a program asks with `store_ask(question)` (the programs function 0x2A); pyton/storehere.ptn wraps it:
   `sh_save(path, text, kind)`, `sh_load`, `sh_list`, `sh_drop`, `sh_drawer`, `sh_kind`, `sh_length`, `sh_info`,
   `sh_undo`, `sh_bad`, `sh_why(what, path)`. Nothing of storedisk runs in the program any more.
 - **Who asks**: the kernel takes `this_object` - the object whose code is running, the record api_guard reads - finds
@@ -119,7 +119,7 @@ are: "... sectors are taken (the store, T154)". Tried in QEMU (4.7 GB disk): Bas
 - **The programs that see all**: Explorer, Files and Storetry - their work is to show the user his store. Only they
   may take the store a step back.
 - **Nothing in the log**: the keeper writes none of what is asked to the log - the names of the things are the user's.
-- **Base** (pyton/based.py) now takes the store as its calls, `[save, load, list, kind, drop, info]`; on NinuxOS those
+- **Base** (pyton/based.ptn) now takes the store as its calls, `[save, load, list, kind, drop, info]`; on NinuxOS those
   of storehere, rooted by the keeper in `base/` - so the tables written in v3.3.16 (`base/...`) are where they were.
 - **Tried** (QEMU, 4.7 GB disk): Base opened - the keeper rooted it in `base/` (`.from`, `people`); Storetry: the top of
   the store `base/`, its sectors asked directly 0, kept, read, listed, dropped, one step back, read again, Base's drawer

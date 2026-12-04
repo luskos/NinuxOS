@@ -6,7 +6,7 @@
 #              into an object of its own, A unpacks all of them, Left goes back.
 #   Pack       the objects that are the person's own (brought in, written, drawn - not the system's).
 #              Space marks one, P packs the marked into a new archive (packN), stored as they are.
-# ESC closes. pyton/packed.py does the work (zip_names, zip_read, zip_write); the DATA keeps every byte (v3.2.45).
+# ESC closes. pyton/packed.ptn does the work (zip_names, zip_read, zip_write); the DATA keeps every byte (v3.2.45).
 
 from packed import zip_names, zip_read, zip_write, bytes_text, text_bytes
 from look import look_load, look_changed, look_colour, look_element, look_size, look_slider, look_frame, look_fit, look_c, look_renew

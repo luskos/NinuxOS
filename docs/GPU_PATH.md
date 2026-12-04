@@ -49,7 +49,7 @@ Next: the `gpu` library for PyTon programs.
 ## v3.2.65: the `gpu` library
 
 On a core of its own the guest runs nxgpu (tools/guest/nxgl/nxgpu.c) instead of the cube test. A program builds a
-scene with pyton/gpu.py (`g3_scene`, `g3_camera`, `g3_turn`, `g3_move`, `g3_cube`, `g3_tri`) and `g3_draw` hands it
+scene with pyton/gpu.ptn (`g3_scene`, `g3_camera`, `g3_turn`, `g3_move`, `g3_cube`, `g3_tri`) and `g3_draw` hands it
 to the kernel (+0x118, 0x21), which writes it into the guest's memory at 0x1F001000; nxgpu draws it on the card and
 leaves the picture at 0x1F400000, and the kernel copies it into the program's picture. Gpu3d is the example.
 Next: textures and a vertex buffer kept in the guest (send a model once, then only its moves), zero-copy frames.

@@ -1,7 +1,22 @@
 # Russian - the third column is the text in that language; an empty one is not translated yet
 # mark	English	Russian
 19193a47	    - it has the debug capability: on one port it can be a DEVICE to another host	
+238e8145	    under it: 	
 f6cde2a8	  (the controller's _REG stopped: 	
+0911d033	  ACPI: no device of the tables stands for the port 0.1.0.	
+905c472d	  ACPI: stopped - 	
+153c4f04	  ACPI: the port 0.1.0 is 	
+c2be884e	  AMD-V (SVM): no	
+5322df47	  AMD-V (SVM): yes - a guest is possible; this path is written for Intel VT-x first.	
+549a78ae	  EPT: 4-level walk 	
+90a01f67	  VMCS revision 	
+9dbdd710	  VT-x: NO - this processor cannot run a guest. The GPU path stops here on this machine.	
+ef14fe92	  VT-x: yes, and the BIOS left it ON.	
+7848c1be	  VT-x: yes, but the BIOS LOCKED IT OFF - turn on 'Intel Virtualization Technology' in the BIOS.	
+d013c7eb	  VT-x: yes; the BIOS left it open - NinuxOS can turn it on itself.	
+12da9a6c	  Without it the guest can still be given the card, with its memory where it thinks it is (less safe).	
+5b5f3ab8	  _ROM at 	
+d1b5df7a	  a PCI Express port with nothing behind it: 	
 bc60378c	  a Thunderbolt controller (	
 ab32d1db	  a USB controller that can be a DEVICE (	
 55b2ffbc	  a USB4 controller (	
@@ -11,48 +26,95 @@ f6bc734f	  a network card (
 826b6bb4	  a network card, Realtek RTL8111 / 8168 (	
 5c76426e	  a network card, Realtek RTL8139 (	
 caadddbf	  a report:	
+1680ca31	  and as gpu_initrd (	
 3f80658e	  at address 0x	
+95ae545b	  bus 0:	
 d0a080ac	  it answers: HID 	
 a50ae106	  it cannot be talked to: the controller is not there, or the place is not told.	
+743b9be6	  it could not be kept (no room in the cabinet?)	
 0444495d	  it describes itself at register 0x	
 0b8d9605	  its interrupt: 	
 86e4a664	  its interrupt: pin 	
 befaeda9	  its maker's firmware: 	
+321c36e9	  kept as the object gpu_vbios: 	
+4684eff1	  memory kept back for a device (RMRR): 0x	
 5a746edb	  needs no firmware file, or it is not known here.	
+b1b2a10d	  no device of the ACPI tables has _ROM: this laptop does not hand out a VBIOS that way.	
+62f158c0	  none of them gave a VBIOS (55 AA).	
+df5426ad	  second controls: EPT 	
+0a7c94e2	  second controls: none - no EPT.	
 209b5302	  that controller is not in the tables.	
 b340cb68	  the controller is not of the kind this knows (it says 0x	
 5b231c26	  the controller: PCI device 	
 93233e87	  the device does not answer on the bus.	
 494197fb	  the firmware manages the USB-C ports (UCSI, 	
+efccec2f	  the guest's initrd could not be kept	
+76c4ec57	 (6 = write-back)	
 7d84dd03	 (a file the card must be handed before it does anything)	
 cdcbf953	 (made for 	
+24eecb0f	 - a card the firmware has powered off?	
 44660bff	 V now, made for 	
+9a5a993d	 bits, interrupt remapping 	
+50454e32	 bytes\ndesktop:no\nmade:guest vbios	
+f2199b29	 bytes): the guest's driver finds it as /lib/firmware/vbios.rom	
 813ede64	 bytes, described in 	
+de6f54d7	 bytes, from ACPI 	
+a1b2bc4d	 bytes, memory type 	
+14acf784	 every other device	
 081e600c	 of the I2C controller 	
 90ade51f	 table(s) written to the serial log.	
+fdd33b26	 the HPET	
+69947539	 the interrupt controller	
 099694c9	(a place)	
+4cb2d945	(kept in the object gpu_check)	
 a091891d	) - `net on`	
 79968e58	) - it can join two hosts, with a driver of its own	
 dd8960a5	) - no driver for it yet	
 2e144acc	) - this machine can be the answering side	
 fcc9d871	) at PCI 	
 ffae5167	): it can be asked to swap the roles	
+cf87b49f	, 1 GB pages 	
+cd5c07d2	, 2 MB pages 	
 a72de0a1	, NEARLY EMPTY	
+40380e9b	, VPID 	
+2bba101e	, bus master 	
 cc490b16	, charging	
 3c9a5a39	, in use	
 12239c08	, its registers at 0x	
 398d9c2d	, product 	
+186c241c	, region 	
 a8ebb45f	, resting	
+bdff6276	, unrestricted guest 	
 2479dfc9	, vendor 	
 797b4205	, which holds none	
+fb08708e	, write-back 	
+3bc276e4	._ROM\ndesktop:no\nmade:guest vbios	
+f27a60c7	3D only - no screen of its own	
+42c8136d	: PEG 0.1.0 	
+1f9f4ad1	: could not be read	
+6f51bb3e	: guards	
 8346d31a	: it could not be asked - 	
 ef2f1825	: not in the machine.	
+c7615d37	; BARs	
 cac173b5	; it does not say where it stands.	
 56da933c	; its reports are 	
+48d17f27	AuthenticAMD	
 920802cf	Broadcom BCM43142	
 8ee1f8b6	Broadcom BCM4352	
 fadc3848	Broadcom BCM4360	
 32c081f7	CreateByteField and its kin: a name for some bits of a buffer	
+987cb129	GPU: none answers on the PCI bus.	
+1ba34565	HIDDEN	
+c06269cf	IOMMU (VT-d): NO DMAR table - the BIOS gives none (often a switch 'VT-d' in it), or the machine has none.	
+95ecdca0	IOMMU (VT-d): yes - DMAR, addresses of 	
+3148b186	Intel HD Graphics 530	
+d88597db	Intel HD Graphics 530 (laptop)	
+bf5b1ed1	Intel HD Graphics 615	
+7ca1edf7	Intel HD Graphics 620	
+7e394bd8	Intel HD Graphics 630 (Kaby Lake)	
+bfe54f16	Intel HD Graphics 630 (Kaby Lake, laptop)	
+f6c35db9	Intel UHD Graphics 630	
+cb933df3	Intel UHD Graphics 630 (laptop)	
 d6b3f244	Intel Wi-Fi 6 AX200	
 df7e42eb	Intel Wi-Fi 6E AX210	
 28839b31	Intel Wireless-AC 3165	
@@ -66,7 +128,14 @@ ad799fc0	Intel Wireless-AC 9560
 5487aa5f	MediaTek MT7921	
 084ffaaa	Microsoft Windows NT	
 cfa8a7b9	NOT fitted, the firmware says	
+b6c16fa7	NVIDIA GeForce GTX 1050 (Pascal)	
+a2ca17fc	NVIDIA GeForce GTX 1050 (laptop, Pascal)	
+1a1eefd4	NVIDIA GeForce GTX 1050 Ti (Pascal)	
+19d3146e	NVIDIA GeForce GTX 1050 Ti (laptop, Pascal)	
+bb836a31	NVIDIA GeForce GTX 1060 (laptop, Pascal)	
+12d520e3	NVIDIA GeForce GTX 1650 (laptop, Turing)	
 d1cfdd87	NinuxOS has no driver for Wi-Fi yet: it wants that firmware carried as an object, the card's own	
+87ee3edf	NinuxOS v3.2.48 - guest: can this machine lend its GPU to a guest?	
 d1178ede	No Wi-Fi card answers on the PCI bus (one on USB would not be seen here).	
 38481921	No controller here can be a device: over a plain USB cable this machine can only ask, never answer.	
 8ca9c0c0	No controller made to be a device - but the host controller's debug capability can stand in for one:	
@@ -85,6 +154,10 @@ f93e45f2	Realtek RTL8821AE
 bf3545c0	Realtek RTL8822BE	
 f6c6e2c4	Realtek RTL8822CE	
 8d776106	Realtek RTL8852AE	
+a3f4111d	So: YES - VT-x with EPT, an IOMMU, and an NVIDIA card to hand to the guest. Step 2 can begin.	
+4583d78f	So: not yet - see the lines marked NO / LOCKED above.	
+350b8a67	So: the processor can; no NVIDIA card was seen (powered off? see the lines above).	
+37298ebe	So: yes, without an IOMMU - VT-x with EPT and an NVIDIA card; the guest's memory will sit where it thinks.	
 6e97653b	The lid could not be asked - 	
 34cfa5c6	The lid is closed.	
 2761f42e	The lid is open.	
@@ -100,11 +173,13 @@ d5de4774	USB 2 (EHCI)
 4bbd3cd8	USB 3 (xHCI)	
 a65bb0ea	USB-C cable where the ports allow it). The driver for that is not written yet.	
 8ec9d487	What could join this machine to another one:	
+41714104	Where is the NVIDIA card? Host bridge DEVEN 0x	
 26d9c28d	Windows	
 37d75064	`bits` bits from bit `bit` of a list of bytes: a number, or the bytes if it is too wide	
 fefc49b2	a card this does not know by name	
 c19945f4	a device's _CRS read: [bus address, speed, the controller's name, interrupt, a GPIO pin, its chip]	
 fa614ac7	a field lies in a kind of place this cannot reach (space 	
+ec4efdf4	a graphics card	
 b4792b1d	a name is used that is not there: 	
 f7d0bc3c	a number is divided by nothing	
 3c692550	a number written the way lengths are (the width of a field)	
@@ -112,52 +187,139 @@ a19ebb8a	a piece of code this does not know: 0x
 b0e26896	a piece of code this does not know: 0x5B 0x	
 66412d5d	a value is stored into a name that is not there: 	
 b1422085	a value was stored into 	
-a01686bf	acpi devices | acpi i2c | acpi touch | acpi wifi | acpi run PATH [N ...] | acpi names [PART] | acpi dump | battery	
+4fb26831	acpi devices | acpi i2c | acpi touch | acpi wifi | guest | acpi run PATH [N ...] | acpi names [PART] | acpi dump | battery	
 f9c9d6d1	acpi run PATH [N ...]   for example  acpi run \\_SB.PCI0._STA	
 51707327	acpi: a table was read only in part - 	
 afb2eb25	acpi: stopped - 	
+1da9d9b0	an AMD card	
+c77b17d2	an Intel graphics	
+05cfa5fe	an NVIDIA card	
 27484af8	an operation on two numbers with a place for the result	
 2ef45254	ath10k QCA6174	
 352cb492	ath10k QCA9377	
+983c0889	begins 55 AA	
 e6cf9fcd	commands, the 802.11 frames, and joining a network (WPA2). The wired network and a phone on USB work.	
 508c9ed7	compare two values: 0x93 the same, 0x94 the first greater, 0x95 the first less	
 6266b17f	does this xHCI controller have the debug capability (number 10 in its list of extras)	
+647fc77a	draws the screen	
+7bea9d1f	every device on bus 0 in one or two lines, and the host bridge's DEVEN (which ports the firmware left on)	
 9d589a03	every table's code into T, one after another; then the tree of names	
 e4c46601	fields behind an index that is not there	
 7b5c0d80	fields of a region that is not there	
 63c0b7f2	fields of a region that is not there: 	
 74dd2018	for the desk's taskbar: the first battery that is there - per cent and state - handed to the kernel	
+f1deb82f	guest vbios: the NVIDIA card's VBIOS, from the laptop's ACPI (_ROM)	
 818e0564	how full is not told	
 306498b3	methods call one another too deep	
+dbd807ad	not a ROM	
+50464102	one entry of a cpio archive in the "newc" form (what Linux unpacks as an initrd)	
 74e1442d	run the method (or read the name) `name` of a device; None if it has none	
 20c4a589	run the term at p; G_P = after it. What it is worth comes back (None: nothing).	
 fdb7978d	store `value` into what stands at p (a name, a local, an argument, a place, nothing)	
+020806fb	the ACPI device of the port 0.1.0 (_ADR 0x00010000), what of it can power the card, and its state (only read)	
 97de71eb	the I2C controller named in the tables: [its node, its place on PCI, where its registers are]	
+5669e15d	the IOMMU (VT-d), from the ACPI table DMAR; 1 if there is one	
 ccc5b664	the bytes that hold a field, read unit by unit: [first byte's number, the bytes]	
+1a38527e	the capabilities a device lists: MSI, MSI-X, PCI Express, power management	
 73524b40	the code ran too long (a loop that does not end?)	
 42d0d7ad	the device's _DSM asked where it describes itself (function 1 of HID over I2C); -1: it does not say	
 1cc10396	the embedded controller does not answer	
 876f05fb	the firmware's code said: fatal	
+f11fa7a2	the graphics on the PCI bus, and the bridges whose bus has nothing behind it (a card powered off)	
+488f7202	the length of the images of a ROM, one after the other (PCI data structure: its length, the last-image bit)	
 84c975e2	the length written at p: where what it measures ends; G_P = after the length itself	
 5d1d930f	the list of fields at p: each a name and a width, with gaps between	
 ea3518b8	the name at p: [from the root, steps up, its parts]	
 9112f461	the node a name means, -1: none. One part alone is looked for upwards.	
+27929f65	the processor: VT-x and its EPT; [vmx usable, ept] as 0 / 1	
 5611096b	the term at p as a value that can be used (a place is looked into)	
 db9f467e	the terms from p to end, one after another, in the scope `scope`	
 22fd3a84	the terms that begin with 0x5B	
 d60d1c1c	the thing 	
 8f34381f	the value of a named thing	
 5d308d19	the vendor and device of the first PCI thing of this class (bus.subclass, as hw(7,...) gives it); [] if none	
+ff5d93f5	type:data\nname:gpu_initrd\nkind:data\ndata:the VBIOS as an initrd for the guest (cpio newc: /lib/firmware/vbios.rom), 	
+c6b91615	type:data\nname:gpu_vbios\nkind:data\ndata:the NVIDIA card's VBIOS, 	
 d2eb28dc	wait for a bit of the controller's state; 0: it did not come	
 b4442c99	what stands at p as a thing to act on: [what, which] - 1 a local, 2 an argument, 3 a node, 4 a place	
 be439156	where on the PCI bus the device stands whose settings this region is	
 bf19d331	with it this machine answers as a plain device with one pipe each way (a USB 3 cable from A to A, or a	
 0bcebdaa	write the bytes `out` to the device at `addr`, then read `count` bytes from it; None: no answer	
-0f82a773	A game for META.	
+038a95ad	 % of 75   Score 	
 cf18fbf3	A game: a clone of Airxonix.	
 d69b21b5	Airxonix	
-794bfe03	ESC closes	
-d51cea30	Planned (T33 of the list): the program is not written yet.	
+824d640e	Arrows move, Space stops, P pause, N new game, ESC close	
+2cd2ac0f	Paused - P goes on	
+cdab7806	The game is over - N for a new one, ESC to close	
+65ce0523	the game is over - score 	
+3e499b52	    ESC: close	
+d1199539	 - wanted 	
+fc8ddbb4	 desktop only	
+53113185	'hi' (2 letters)	
+6b8c4ed4	, got 	
+964e9a0c	0 or more	
+cb1e23a2	0 or more each	
+d93d10ff	API	
+9c6891e3	Apitest	
+36517fea	Apitest test v5 (NinuxOS 	
+fd6a5ecb	FAIL	
+63425456	FUNCTION	
+de49aad8	GOT	
+a9f7b7f9	Nothing failed: every function did what docs/API.md says.	
+da4b6b1d	RESULT	
+a5eefe7c	WANTED	
+651b650d	What failed - what each one is for (tell Claude these lines):	
+27023ca0	a byte 0 to 255	
+b24c0fef	a growing count	
+5be58fa0	a number, not 0	
+1a1c9615	a program asking the shell to do a line	
+b2a5bd92	a program reading its own META	
+7081f2ba	a text	
+fbe0b376	a year	
+86affb07	an object's META found by its name	
+5d48d16e	any text	
+6fd1c800	apitest: begin	
+19fc80ac	apitest: end - 	
+557b5589	asking whether a text waits, and how long it is	
+c50d0111	blue square + big Aa	
+facb900b	data_code(font, 0)	
+46923803	desktop mode	
+cb3eba71	desktop only	
+a7c6f27a	drawing only inside a rectangle; scrolling lists stand on it	
+d98ecf17	how big my window is now; a window pulled by its corner stands on it	
+e30138a3	how many objects the cabinet has; Files and the desk stand on it	
+a64d7e49	keeping what is under a menu and putting it back; menus and the curtain stand on it	
+b37da82d	leaving a text for another running program; Notifier and Reach stand on it	
+3d6abd6c	meta_of(apitest, kind)	
+3d603c95	more than 0	
+5d17e2a7	more than 0 each	
+95783507	ob_meta(0, type)	
+8564911b	one byte of an object's DATA	
+81f6b3a0	per cent, or -1	
+0fd27f99	random numbers; games stand on it	
+1fbf5cc2	reading another object's META; the tooltips and Files stand on it	
+95012101	red square 10x10 only	
+6536a29f	relay_has after take	
+48cbbc43	round corners and big letters; the glass look stands on it	
+983f72fe	see the box below	
+01b6a4b7	shell mode	
+3623e289	taking the text that waited	
+d00a6395	tells programs the cabinet changed, so they redraw	
+453e32aa	test v5, 	
+806a45b6	the battery's state; the taskbar shows it	
+d7aface6	the box is empty once the text is taken	
+6d98e3b8	the clock (100 a second); Chronos, games and timers stand on it	
+2f55b585	the database's own place on the disk; Base stands on it	
+e7e0dada	the height of the screen	
+70b60a6c	the length of an object's DATA, found by name; Npad, Pages and Source read objects with it	
+196b3d27	the objects outside drawers; the desk's icons stand on it	
+0d5c6775	the size of an object; Files and Device show it	
+9b0fb2c3	the system's log; Log and Help read it	
+08d637db	the system's texts (date, time, cpu ...); the clock on the bar stands on it	
+9f3e3636	the width of the screen; every window is placed by it	
+6af6c9a2	the wire to another machine; Reach stands on it	
+dee46b57	which place of the multiplexer I run in	
+4ac3ae18	which program has the keys; the taskbar and the switcher stand on it	
 3562777b	Ask	
 6403f2b7	New	
 a8323a2a	Web	
@@ -192,6 +354,7 @@ a976822a	            5. ESC, open Base again, type  people : the table is there
 67907747	  (none yet: create table NAME (COLUMNS) in the lower field)	
 887bb38a	  (the text `	
 fc52cd9b	 (...) values (...)	
+43f74783	 (the store, T154)	
 c295a91d	 of its 	
 8240be78	 rows are shown)	
 678f07ac	 rows more)	
@@ -259,6 +422,7 @@ e68e8a46	the owner's bench
 b147f563	the owner's own bench of v2.9.59	
 21f02291	the processor	
 ae7a4a81	Bible	
+794bfe03	ESC closes	
 60685a05	Holy Bible - an ASMO program, just to be there.	
 2aaf6424	Planned (T38 of the list): the program is not written yet.	
 0bae509e	Who does not want it hides it.	
@@ -284,10 +448,20 @@ e3de5ab0	Off
 b2efeaa1	Cloud	
 51a17703	Planned (T39 of the list): the program is not written yet.	
 bab112ae	Stands on NET: objects kept on other machines.	
-4b099b34	As Python has packages; fetched over NET.	
-7797c2fd	Asmodian Codex: ASMO objects, pieces of code, packages.	
+bb44218b	 does not start from here.	
+2ade8f0e	 of DATA in 	
+847c0775	A kernel suit: the kernel puts it on by itself when one of its words is typed in the shell.	
+aaaa3c49	A library: a program takes it with  from libload import lib_load  and lib_load("	
+732216eb	Asmodian Codex: the code of the cabinet - programs, libraries, kernel suits.	
 2c5d5b88	Codex	
-d22bbf77	Planned (T37 of the list): the program is not written yet.	
+3bf977c8	Codex - 	
+580393f5	DATA	
+59e6860a	Enter: start a program / how a library or a suit is used     ESC: close	
+7b03f4bd	Nothing here: Tab for another kind, Backspace to find less.	
+3f7e4e7d	Tab: kind   letters: find	
+e401642b	all the code	
+f0021c28	kernel suit	
+555934c1	kernel suits	
 8c31730b	  phase one done: restart, then type `strain` - the rest of the strain is written then	
 f0380e05	  strain NAME: the strain kept as the object NAME checked and applied (help strain)	
 2e5b2394	  strain: `	
@@ -302,66 +476,119 @@ b8e94b44	 cannot be grown (a piece is missing or it does not check) - nothing wr
 9ac1a743	` (bring it from a stick: files get NAME)	
 c869539b	` is no strain of vDNA (no signature line)	
 62919156	 bytes are now the object '	
+c3658039	 kept - 	
 1e8cdafc	 of them DATA	
+abb3262c	 reads it	
+d7be7992	 says: NOT valid.	
+b4067249	 says: verified.	
 ef5957a7	' has no DATA to take out.	
+59806e91	: the administrator's password, Enter (ESC: no).	: пароль администратора, Enter (ESC: нет).
 a34e2a11	About it	О нём
+5c9a22f9	Administrator's password: 	Пароль администратора:
 2d4258fa	All at once: 4	Всё сразу: 4
 377e13e4	All at once: 9	Всё сразу: 9
-1357fe04	Alt + * : the display off and on	
+1357fe04	Alt + * : the display off and on	Alt + * : выключить и включить экран
+90f8323f	Auth ...	
+6a075e01	Auth of 	
 4a3e9ee0	Back to the cabinet	Назад в шкаф
 c3b41488	Bluetooth	
+b0d5e7ec	Checking ...	Проверка ...
 1948ca03	Data dump	Дамп данных
 0e19bf90	Desk2: the new desktop. Right button: a menu.	Desk2: новый рабочий стол. Правая кнопка: меню.
-ce8c5b59	Dock is not in the cabinet: the link cannot be followed.	
+ce8c5b59	Dock is not in the cabinet: the link cannot be followed.	Dock нет в шкафу: по ссылке не пройти.
 6ce6c512	Files	
 568396ae	Files is not in the cabinet.	Files нет в шкафу.
-839e0bf1	Inject by a click on another object is not in Desk2 yet: use the old desktop for it.	
+839e0bf1	Inject by a click on another object is not in Desk2 yet: use the old desktop for it.	Вставка щелчком по другому объекту ещё не в Desk2: используйте старый рабочий стол.
 dab01b1d	Into the bags: 	
-dcabdc1e	NET is not in the cabinet: the page cannot be shown.	
-73858e03	NET is not in the cabinet: the system's menu cannot be shown.	
+dcabdc1e	NET is not in the cabinet: the page cannot be shown.	NET нет в шкафу: страницу не показать.
+73858e03	NET is not in the cabinet: the system's menu cannot be shown.	NET нет в шкафу: меню системы не показать.
+f73293af	Not changed.	Ничего не изменено.
+02f838ba	Not kept (	
 5256ffff	Notice	
-36e745ec	Npad is not in the cabinet: the text cannot be shown.	
+36e745ec	Npad is not in the cabinet: the text cannot be shown.	Npad нет в шкафу: текст не показать.
+5cd83b82	Only a program of the system may change Auth.	Только программа системы может менять Auth.
 c7f73bb5	Settings	Настройки
 bdc1fd5d	Shell	Консоль
 25cd42f7	Studio is not in the cabinet.	Studio нет в шкафу.
-8fc42add	Studio is not in the cabinet: the script cannot be run.	
-6f718044	System programs	
-82849379	The bags are full (27 places).	
-da423026	The bags are locked, and Bags is not in the cabinet.	
-d5081ebe	The bags are locked: open Bags to unlock them.	
-c685d29b	The page of the settings (curtain) is not in the cabinet.	
-2ad2ecdf	The screen could not be split (no memory, or the kernel is an older one).	
+8fc42add	Studio is not in the cabinet: the script cannot be run.	Studio нет в шкафу: сценарий не запустить.
+6f718044	System programs	Программы системы
+dcb11d87	That is not the administrator's password: nothing changed.	Это не пароль администратора: ничего не изменено.
+47073ff9	The administrator's password, Enter (ESC: no).	Пароль администратора, Enter (ESC: нет).
+82849379	The bags are full (27 places).	Сумки полны (27 мест).
+da423026	The bags are locked, and Bags is not in the cabinet.	Сумки заперты, а Bags нет в шкафу.
+d5081ebe	The bags are locked: open Bags to unlock them.	Сумки заперты: откройте Bags, чтобы их отпереть.
+c685d29b	The page of the settings (curtain) is not in the cabinet.	Страницы настроек (шторки) нет в шкафу.
+2ad2ecdf	The screen could not be split (no memory, or the kernel is an older one).	Экран не разделить (нет памяти, или ядро старее).
 28983e4c	The shell	Консоль
 70291105	The system's menu ...	Меню системы ...
+a2febb4a	There is no text object '	
 f48c911c	Tidy	
 cd9a07b1	Tidy the icons	Упорядочить значки
+6cd34bb3	Up/down a field, Enter type it, Tab from an object, Del empty, ESC done	Вверх/вниз поле, Enter ввести, Tab из объекта, Del очистить, ESC готово
 49004fdd	[desk2] closed	
 c5039806	[desk2] started	
+09a329b4	[desk2] the login screen	
 4a370dee	data dump: 	
-a48208a2	drag programs in; click: start; right: out	
+a48208a2	drag programs in; click: start; right: out	перетащите программы сюда; щелчок: запуск; правая: убрать
+b977de4e	kept by the system, sealed by this machine's key; only 	
+e886b071	this machine: 	
+605f332b	               run TEXT carries out a text's lines the same way	               run TEXT выполняет строки текста так же
+908033e6	  *A *B *C     A, then B when A has ended, then C (a failed step or ESC stops the rest);	  *A *B *C     A, затем B, когда A закончится, затем C (ошибка или ESC останавливает остальное);
+5bbb15fb	  autorun      the lines run at the start (the text autorun: on / off, then lines)	  autorun      строки, выполняемые при запуске (текст autorun: on / off, затем строки)
+2ced8a84	  exit         to the kernel's shell (deskoff as the desktop)	  exit         в оболочку ядра (deskoff как рабочий стол)
+f1cdf9bc	  keep run NAME  run it again whenever it ends (for a bot)	  keep run NAME  запускать снова, когда закончится (для бота)
+bc0ead53	  ls           the programs;  cls  clear;  echo TEXT;  wait N (seconds)	  ls           программы;  cls  очистить;  echo TEXT;  wait N (секунды)
+44b26507	  no programs beside the console	  рядом с консолью нет программ
+dde972f5	  run NAME     run a program or script here (NAME.ptn too; a bare NAME runs it)	  run NAME     запустить программу или сценарий здесь (и NAME.ptn; просто NAME запускает)
+17612a80	  start NAME   start it in a window beside - it goes on while you type	  start NAME   запустить в окне рядом - работает, пока вы пишете
+11dbca7b	  sys LINE     a word of the system (guest start, guest status, key, cores ...)	  sys LINE     слово системы (guest start, guest status, key, cores ...)
+8956c366	  tasks        what runs beside;  kill NAME  close one	  tasks        что работает рядом;  kill NAME  закрыть одно
+59723c40	 - help lists the commands	
+5761731a	 - the rest not run	
+b344fd3b	 ended - again in two seconds (ESC: no more)	
+be8d2494	 has no socket open or run: it cannot be run	
+0aaa1e3b	 runs beside (tasks; its window takes the keys when clicked)	
+7c207188	' in the cabinet (ls lists them)	
+844393cf	Deskoff	
+1ea8b4b5	Deskoff - the console	Deskoff - консоль
+b44054d7	NinuxOS deskoff - a console as the desktop (help: the commands)	NinuxOS deskoff - консоль как рабочий стол (help: команды)
+83019c12	[deskoff] closed	
+41a3568a	[deskoff] started	
+f76964b7	] failed: 	
+ccf60ebc	] stopped by ESC - the rest not run	
+48fe4ea3	autorun: the lines of the text autorun	autorun: строки текста autorun
+67684305	could not start 	
+268a5737	deskoff - the console desktop. Commands:	deskoff - консольный рабочий стол. Команды:
+04284814	deskoff: a console as a desktop - scripts, programs, the system's words (T137)	deskoff: консоль как рабочий стол - сценарии, программы, слова системы (T137)
+01d27bd9	keep: stopped	keep: остановлено
+07805171	no answer in 30 seconds	нет ответа за 30 секунд
+cd948676	no program '	
+2476a1b9	no text autorun yet: deskoff on (in the shell) or write it in Npad - first line on / off, then lines	текста autorun ещё нет: deskoff on (в оболочке) или напишите в Npad - первая строка on / off, затем строки
+7ef26ad2	not closed: 	
+dc86bafb	the system refused the line (only a program of the system may ask it)	система отклонила строку (её может задать только программа системы)
 6a720856	All	
 d1958be4	 things stand in that Dock. Tab, then Enter fetches one.	
 ab66d26b	' from 	
 0e524f39	. Enter looks into its Dock.	
 ab2df12d	. It stands on the desk; opened, it fetches '	
-7f86767d	A link is kept to a thing of another machine: choose one under There first.	
-579383d9	A machine wants a name and an address: mira 192.168.1.20	
-da3ac37b	A name and the address (mira 192.168.1.20), Enter:	
+7f86767d	A link is kept to a thing of another machine: choose one under There first.	Ссылка хранится на вещь другой машины: сначала выберите её в Там.
+579383d9	A machine wants a name and an address: mira 192.168.1.20	Машине нужны имя и адрес: mira 192.168.1.20
+da3ac37b	A name and the address (mira 192.168.1.20), Enter:	Имя и адрес (mira 192.168.1.20), Enter:
 e8b5cbf9	Dock	
-0a59bf48	Dock closed	
+0a59bf48	Dock closed	Dock закрыт
 b3bab7c9	Fetching '	
-48bb7d5d	Here: what this machine gives out	
+48bb7d5d	Here: what this machine gives out	Здесь: что эта машина отдаёт
 64f77b31	Kept: the link-icon 	
 58d98927	Known from now on: 	
 014bcd65	Links	
 0dd84fcf	Looking into the Dock of 	
 2940ff1e	Machines	
-981061c2	Nothing typed: nothing done.	
-2639e930	Tab: the next list.  Enter: look / fetch.  S share  A add a machine  L link  ESC close	
-f513eb7c	The name of the object to put into the Dock, Enter:	
+981061c2	Nothing typed: nothing done.	Ничего не набрано: ничего не сделано.
+2639e930	Tab: the next list.  Enter: look / fetch.  S share  A add a machine  L link  ESC close	Tab: следующий список.  Enter: смотреть / взять.  S поделиться  A добавить машину  L ссылка  ESC закрыть
+f513eb7c	The name of the object to put into the Dock, Enter:	Имя объекта для Dock, Enter:
 02a81a8e	There	
 2bc2bcea	There: the Dock of 	
-a0c9fdac	Turning the network on ...	
+a0c9fdac	Turning the network on ...	Включаю сеть ...
 aca13c8d	data:a link-icon: it knows where its thing is and fetches it	
 2eeacdf9	net on	
 70208491	DOOM	
@@ -371,6 +598,9 @@ e24a8c51	Doom closed
 6eb6a837	LINEDEFS	
 72b0d932	NODES	
 63404b15	NXCOLORS	
+bd6d3e1f	NXFLAT	
+3797748f	NXPAL	
+9b7ed86a	NXTEX	
 3522eeb3	SECTORS	
 43fb860c	SEGS	
 91bd97a9	SIDEDEFS	
@@ -378,18 +608,79 @@ e24a8c51	Doom closed
 a0395743	THINGS	
 9b1b6cc7	The object doom_e1m1 is not in the cabinet.	
 0aa2ac5a	VERTEXES	
+8eec276e	 - Enter opens it in Npad (handed to it: Npad may read it and keep it back)	
+9b0b74b5	 - a drawer: Enter goes in	
+e7d9bb79	 - a folder: Enter goes in	
+7befbd13	 - a program kept in the store: Enter starts it, with a user's rights	
+1f05cc14	 at its top.	
+36798548	 handed to Npad.	
+a0e0717a	 in the store ...	
+96ad5cc9	 kept in the store as 	
+3306c46f	 started from the store - a user's rights, its own drawer @	
+f8ab9dcc	 to Npad.	
+5931c63e	 was not kept: 	
+43312f48	 was not started: 	
+34e438a2	, SHA-256 	
+61b418b2	/ only.	
+042899d6	: Enter brings it into the cabinet (in maintenance mode)	
+7dc2d1c6	: asked to come into the cabinet (in maintenance mode) - Files shows it when it came.	
+98ea4024	: nothing opens it from here yet	
+20b0664a	: nothing opens it from here yet.	
+d2a439f9	A USB stick or card, whatever it holds: Enter goes in.	USB-флешка или карта, что бы на ней ни было: Enter - войти.
+6c41e7bb	Cabinet	
+e63bf604	Cabinet  >  	
+301e2a52	Enter: in / open   Backspace, Alt+Left: back   Alt+Right: forward   Alt+Up: up   ESC	Enter: войти / открыть   Backspace, Alt+Влево: назад   Alt+Вправо: вперёд   Alt+Вверх: выше   ESC
+de5d5dee	Everything of yours, hidden by the key and sealed: Enter goes in.	Всё ваше, скрытое ключом и запечатанное: Enter - войти.
+8b3ee457	Explorer	
+800cce1d	Explorer: the cabinet walked as folders, forward and back.	Explorer: шкаф как папки, вперёд и назад.
+acfcfd11	F4 keeps a program of the cabinet in the store: choose a program.	F4 сохраняет программу шкафа в хранилище: выберите программу.
+dc464277	FAT, exFAT, NTFS, ext	
+cc8b3b3c	In the drawer 	
+dd8c05e4	No answer from the stick.	Флешка не отвечает.
+ff487b88	No store on this disk (more than 4 GiB is needed; locked data must be opened: key open).	На этом диске нет хранилища (нужно больше 4 ГиБ; запертые данные нужно открыть: key open).
+2456dbe0	Nothing to go back to.	Некуда вернуться.
+85210a1d	Nothing to go forward to.	Некуда идти вперёд.
+fac2e5ce	Npad does not start.	Npad не запускается.
+af658e01	On the 	
+a9c5f7bf	Reader does not start.	Reader не запускается.
+68925792	Reading the stick ...	Читаю флешку ...
+c6cdc693	The keeper did not hand 	
+9d897786	The store	Хранилище
+f7e9c67b	The store  >  	
+8e8929da	The store: 	
+abaad82b	The top of the cabinet.	Верх шкафа.
+52fed48e	The top of the cabinet. A drawer [+] is a folder: Enter goes in.	Верх шкафа. Ящик [+] - это папка: Enter - войти.
+6f7715b7	This drawer is empty.  Backspace: back	Этот ящик пуст.  Backspace: назад
+64848e15	USB stick  >  	
+0326eddf	Waking the USB ...	Пробуждаю USB ...
+3feefcc5	came as the file 	
+fcde11c3	document (	
+76ca26b3	everything of yours	всё ваше
+671e2eec	external memory	внешняя память
+5d927aec	files cd #	
+1d9e662d	files cd ..	
+6e5e31c0	files get #	
+fd5a93f2	folder /	
+19c41943	hidden, sealed (T154)	скрыто, запечатано (T154)
+98384c25	usb on	
 ed60c4ad	 are now the object '	
-2ade8f0e	 of DATA in 	
 1311e410	' cannot be opened from here.	
-580393f5	DATA	
-68cf6f17	Enter: open.  D: data dump.  T: one type.  ESC: close.	
-90d60070	Files closed	
+68cf6f17	Enter: open.  D: data dump.  T: one type.  ESC: close.	Enter: открыть.  D: дамп данных.  T: один тип.  ESC: закрыть.
+90d60070	Files closed	Files закрыт
 d5204fe4	every type	все типы
 3fad5270	written in 	
 5da51ed1	A relay to the old internet.	
 69f3e681	FTP: files to and from the machines of the world.	
 4175ffff	Ftp	
 4ac50691	Planned (T41 of the list): the program is not written yet.	
+f853773a	 frames a second   (arrows, space, ESC)	
+d43431b6	ESC closes.	
+a6a63185	GPU	
+f82a8a96	Gpu3d - the GPU of the guest	
+30fddb93	Gpu3d closed	
+047a6c5f	No GPU yet: type  guest start  in the shell (the guest on a core of its own),	
+5d5ac0c6	The GPU did not answer (guest status in the shell says why)	
+af241bd3	wait for nxgpu: ready, then open Gpu3d again.  State now: 	
 b7abe238	  No word `	
 33571200	 words. help WORD: what a word does and what it is for. A program is started by its name too.	
 74ef7fa3	` in the shell. `help` lists them all; an object of that name is started by it.	
@@ -414,6 +705,7 @@ b50c8b82	cores one|all    programs on the first core only (the default) / on eve
 868faadb	cores solo       shared drawing work on the first core alone, on / off	
 21dcf7af	crash            test the crash screen	
 46fe7e2b	desk NAME        another object as the desktop (desk desk2 ...)	
+33c3f70c	deskoff [on|off|add LINE|clear|show]  the console desktop (T137): alone it starts now; on: the start goes to it instead of Desk2; it runs the lines of the text autorun (run NAME, keep run NAME, start NAME, sys LINE)	
 6d139040	desktop          the desktop; programs open side by side in windows (v1.14)	
 8274e214	disk             boot disk, slots, gaps and free space	
 f0c8d400	drawer NAME      a new drawer for 63 more objects (maint)	
@@ -424,6 +716,7 @@ a17cb4de	echo TEXT        print text
 71ec00c1	files [cd NAME|get NAME]  a Windows / Mac / Linux pen drive (FAT32): list, folder, bring a file in	
 d974b812	floors [on|off]  the floors of protection: a lift that only goes up	
 61ae420f	for: Vatman (T93, T96): work done by circuits laid in memory	
+e1b18850	for: a bot or a script that starts by itself and always runs - a program in ring 3, not the kernel shell	
 83f5227e	for: a disk an update cannot fix - formatted, then installed anew	
 566d2c18	for: an object saved over or lost - the save before is still there	
 14588347	for: battery, lid, touchpad, the devices beside the PCI bus	
@@ -437,12 +730,14 @@ fb808b1b	for: how much work and current the system has taken (T94)
 cb0e9372	for: protection the processor itself gives (T70)	
 5964fc14	for: reading the disk of Windows or Linux (NTFS, exFAT, ext4) - reading only	
 fa4011bd	for: seeing on a new machine at once what works and what does not	
+bc062c16	for: the GPU path - a small Linux as the guest that draws (kept in the object gpu_check)	
 c315df56	for: the Relay - two machines joined by a cable	
 be1c6403	for: the Relay, the real wire between machines	
 3d25ea92	for: the battery's state (the desk shows it on the taskbar)	
 aa90aa37	for: the first piece of the 3D engine (T97)	
 8e09ac02	for: the network through a phone when there is no Wi-Fi driver	
 0597964f	for: the system in Spanish or Russian; Alt + E or `english` always brings English back	
+807f006c	for: the system is a key - without it the data is noise	
 a8838c59	for: the way back from a language one cannot read	
 72d1635d	for: trying a new desktop beside the usual one	
 e00da410	for: typing when the real keyboard is missing or its keys are not read	
@@ -452,6 +747,7 @@ fd70840a	for: what a program may do, by the floor it stands on (T95)
 3b9ba6f4	gpu [on|cursor]  virtio-gpu: the GPU shows the screen; cursor = hardware pointer	
 b8ec902f	gpu probe        read-only: each display device, NVIDIA chip ID, engines, clock	
 71633bd0	gpu trace on|off|save   record what the GPU driver does (the GPU lab)	
+2bc1a725	guest [test|linux|start|status|stop|vbios]  lend the GPU to a guest; test: a small guest; linux: Linux as the guest here (ESC); start: on a core of its own, the shell stays yours; status: its last lines; stop: end it; vbios: the card's firmware kept	
 99fd62f4	help [WORD]      every word of the shell in columns; help WORD: what it does and what it is for	
 d0f87115	hide / show NAME STATE 2: hidden from the desktop; show asks the admin password	
 7840076f	id NAME          the object's RGBA identity	
@@ -460,6 +756,7 @@ ab1723bb	import PATH      a file of another system's disk into the cabinet by it
 e1098449	install [N ERASE] put NinuxOS on SATA disk N (erases it) - boot from it after	
 625bc204	kasm             the suits of the kernel (k_words, k_tools ...): which is on	
 4bbcfbd1	kbd              the keyboard layout: EN / BG phonetic	
+1610ce61	key [make|open|close|recover|disks|place N GO]  the data locked to this stick and a PIN (T140); make: lock it, the recovery code shown once; open: the PIN; recover: the code, then a new PIN (a new stick); disks / place: the data onto the machine's own disk - master mode with this stick, guest mode without	
 3323dd51	keyboard         a keyboard on the screen of the shell	
 1008bb5e	kill NAME        close a program in a window by its name (v2.9)	
 3b1ca0dd	language [es|ru|en]  the language of the system's texts (language alone says which is on)	
@@ -576,10 +873,53 @@ adba6371	drag = move   corner = size
 9ec8af24	its name: letters, digits, _	
 e01ee305	its text	
 d73b48e9	what it DOES (a function, or object.socket)	
+1f1ea3d5	 things written or dropped in a minute (T86)	
+c3818ca7	: more than 	
+763f2592	[keeper] held 	
+f32342e6	[keeper] refused 	
+d9b2cbe1	no\nhanded to whom?	
+c5d4dc40	no\nheld: too many things written or dropped in a minute - wait, or the user takes the store a step back	
+9040148b	no\nno step to go back to	
+bec0f759	no\nno store on this disk (more than 4 GiB is needed; locked data must be opened: key open)	
+f9ce8672	no\nno such object in the cabinet, or it was not read from the disk	
+db6e2bc0	no\nnot a program kept by the keeper	
+48aeb6ee	no\nnot a program of the store	
+76c30f34	no\nnot a question the keeper knows: 	
+573554df	no\nnot kept (no room)	
+64717d82	no\nnot kept (no room, or a name that may not be)	
+f5846aef	no\nnot made	
+7a9ddd1b	no\nnot started (its SHA-256 is not the one kept with it, or there was no room)	
+816bff32	no\nnot there	
+9ae1c41d	no\nnot there any more	
+19be5a33	no\nnot what was written: refused	
+6acd0e02	no\nnothing is handed to this program	
+0d1bf319	no\nonly the programs 	
+8f795bfc	no\nonly the programs that show the whole store may hand a thing to another	
+2e77235e	no\nonly the programs that show the whole store may keep a program in it	
+4b09bbc9	no\nonly the programs that show the whole store may start a program of it	
+e9f669dc	no\nonly the programs that show the whole store may take it a step back	
+07081b7b	no\nwhich object?	
 e30eff92	Alt	
 717e1e93	Del	
 1f7a4f9e	Esc	
 fe06eb64	Tab	
+afbe779c	  (L: the next of 	
+39cc67e4	 of them (made by Langs from 	
+fee939a8	 texts in 	
+aa122fa2	 texts written	
+089ed409	 texts. `language 	
+bd6b002c	Changed - F2 keeps the tree and speaks it.	Изменено: F2 сохраняет дерево и говорит на нём.
+89db04cf	Kept, and spoken now: 	
+14b3ff9a	L: language   Tab: programs / texts   Enter: change   F2: keep and speak it   ESC: close	L: язык   Tab: программы / тексты   Enter: изменить   F2: сохранить и говорить   ESC: закрыть
+1f4c4bdd	Langs	
+3a1cd06d	Langs: the languages of the system - a program's texts changed by the one who speaks them.	
+db58c01d	NXLG	
+6e290d85	No language tree in the cabinet (the build makes one for each language: tree_XX).	В шкафу нет дерева языка (сборка делает по одному на язык: tree_XX).
+fe666d1b	The tree could not be kept (no room in the cabinet?).	Дерево не удалось сохранить (нет места в шкафу?).
+dc083cfb	The tree is kept; its table could not be (no room in the cabinet?).	Дерево сохранено; его таблица - нет (нет места в шкафу?).
+25e31bb6	Type the text in this language   Enter: keep it   ESC: not   Backspace: a letter back	Напишите текст на этом языке   Enter: сохранить   ESC: нет   Backspace: букву назад
+c97f37fa	` in the shell speaks it.	
+80a775f1	data:the texts of the system: 	
 f055f18a	Layers	
 55f2ccd4	What is under shows through.	
 18c4c092	Libtry	
@@ -596,7 +936,6 @@ ca2e5b3b	, address
 caa47d1d	Heard (	
 f101de91	Join the two machines - a USB 3 cable from A to A is the sure one - and type `link` to see how far it is.	
 7c555f37	Joined: the other machine has taken the device (port 	
-7a856f11	NinuxOS	
 09d4554d	NinuxOS link	
 c0b6e938	Nothing came in two seconds. (The place for it stays open: `link hear` again.)	
 1d04dafc	The link is off.	
@@ -621,6 +960,10 @@ d5ad6342	link: the other machine has not taken the device yet (`link` says how f
 ef46fc0b	the first USB 3 controller that has the debug capability: its registers into BASE	
 9775d4f3	the next event of the ring: [its kind, how it ended, bytes not carried]; None if none comes in `wait` ms	
 a8984a2e	what changed at the port is taken note of, so that the next change shows	
+48c458c0	Click or press Enter	
+e94865d4	Notices	
+e56e67ef	That was not the administrator's password - click to try again	
+c76d1807	Updates	
 fbc993c9	 bytes).  `build 	
 ae107587	 dots, see-through where the PNG is.	
 42bf4899	 file(s) of this folder brought in.	
@@ -725,17 +1068,22 @@ f02cba34	the table of files is not where the volume says
 d4ac9c7e	what a folder holds: [name, record, 1 if a folder, size]	
 6a17cce8	what an attribute holds, as bytes (a list of other records is never long)	
 070727b5	where in the record the first attribute of that kind without a name is; -1: none	
-cc62bb23	(a look of before: no name in it)	
+cc62bb23	(a look of before: no name in it)	(прежний вид: без имени)
 138a104b	Act	
 34118050	Plain	
 a797e309	Theme	
-ad095d7e	click what can be pressed   drag the slider   T: Settings, to change the look   ESC closes	
-01f4e749	the look that is on now - Settings changes it (T opens Settings)	
-ddd4fdda	type here	
-c332709a	A game: MarsCraft.	
+ad095d7e	click what can be pressed   drag the slider   T: Settings, to change the look   ESC closes	щёлкните то, что нажимается   тяните ползунок   T: Settings, чтобы сменить вид   ESC закрывает
+01f4e749	the look that is on now - Settings changes it (T opens Settings)	вид, включённый сейчас - Settings меняет его (T открывает Settings)
+ddd4fdda	type here	пишите здесь
+39558cfc	   arrows, Q/A look, space digs, B builds, ESC	
+f025883a	A block world of Mars, drawn by the GPU.	
+96be863e	Making a piece of Mars ...	
 bbb31936	MarsCraft	
-edda32e2	Planned (T102 of the list): the program is not written yet.	
-42f99b3c	The owner has not yet said what it is.	
+a121a86f	MarsCraft - drawn by the GPU	
+d3a52dbc	MarsCraft closed	
+aa782d36	MarsCraft is drawn by the GPU of the Linux guest.	
+5431e06e	Type  guest start  in the shell, wait for nxgpu: ready (guest status),	
+1f0b0474	then open MarsCraft again.   State now: 	
 cc9db3a7	Red	
 b1b39260	Run	
 0a41dac4	A program for second-hand things, like eBay.	
@@ -749,19 +1097,37 @@ d6a25cdc	Nizon
 934b3089	(no notices yet)	
 b2e17488	Notifier	
 0e340ba1	The notices of the system, the newest last. ESC closes.	
+a3ccb75e	      Tab: with   Enter: all   ESC: no	
 1f55ce7d	 - STOPPED (Space goes on)	
 dc4d72f6	 - Space stops, arrows: speed and back, ESC: the text	
 294e276e	 - Space, arrows, Tab: by words, ESC	
 adb454dd	 - a letter stays 	
 f11585f2	 a minute	
+5c5a9d09	 characters). F2 keeps it there.	
+46090718	 more steps back).	
+e3dd165a	 replaced (Ctrl+Z takes it back).	
 2826c65e	 the of and a to in is you that it he was for on are as with his they i at be this have from or one had by word but not what all were we when your can said there use an each which she do how their if will up other about out many then them these so some her would make like him into time has look two more write go see number no way could people my than first water been call who oil its now find long down day did get come made may part 	
+808702af	, but the store does not give it (not there, or not what was written).	
 011522e8	. The cursor stands there.	
-a3a6046f	Nothing to read: mark a text, or put the cursor before it.	
+2edf1aac	From the store: 	
+35c44f55	Go to the line: 	
+d01b7a93	Kept in the store: 	
+a3a6046f	Nothing to read: mark a text, or put the cursor before it.	Нечего читать: выделите текст или поставьте курсор перед ним.
+e7735f1b	Nothing to undo.	Нечего отменять.
 1c0283fa	Npad	
-144a8bbf	Npad closed	
+144a8bbf	Npad closed	Npad закрыт
 852b438f	Read	
 68501b3d	Read to word 	
-42c1e960	Type to write. F2 saves, F3 opens, F5 reads to you, Tab: the name.	
+ab143441	The store did not keep 	
+6d3e3231	Type to write. Ctrl+F find, Ctrl+H replace, Ctrl+G a line, Ctrl+Z undo.	Пишите. Ctrl+F найти, Ctrl+H заменить, Ctrl+G строка, Ctrl+Z отменить.
+42c1e960	Type to write. F2 saves, F3 opens, F5 reads to you, Tab: the name.	Пишите. F2 сохраняет, F3 открывает, F5 читает вслух, Tab: имя.
+c531f11f	Undone (	
+7a4740dd	_      Enter: go   ESC: no	
+9f350b0a	_      Enter: the next   ESC: done	
+2ea57d6c	_      Tab: what   Enter: all   ESC: no	
+5b4750ad	_   (from the top again)   Enter: the next   ESC: done	
+343dc0e8	_   - not in the text.   ESC: done	
+5d1d0414	_   with: 	
 8bfec2d3	 or no socket 	
 08dca4cd	 was asked; no answer came (it may still be working)	
 bfb7fc29	(the list)	
@@ -798,6 +1164,13 @@ f3b2eaae	The wire did not take it: this machine has no wire to a relay.
 47b72993	Type an address and press Enter.	
 399048ad	asked who is there ...	
 e144ccb7	this machine has no wire	
+8d121dce	(This PDF has no text that can be read - perhaps its pages are pictures, or its fonts keep the letters in a way of their own.)	(В этом PDF нет читаемого текста - возможно, его страницы - картинки, или шрифты хранят буквы по-своему.)
+e354ec71	No documents in the cabinet yet: `files get NAME.pdf` brings one from a disk or a stick,	В шкафу ещё нет документов: `files get NAME.pdf` приносит его с диска или флешки,
+b1e64785	No documents yet.	Документов ещё нет.
+ac5bbe82	Reader	
+56b818d9	Reader: the text of PDF, Word, OpenDocument and plain text documents.	Reader: текст документов PDF, Word, OpenDocument и простого текста.
+eea91b5e	Up / Down choose   Tab: the text (Up / Down, PgUp / PgDn, Home / End)   ESC: close	Вверх / Вниз выбор   Tab: текст (Вверх / Вниз, PgUp / PgDn, Home / End)   ESC: закрыть
+374d2d89	Zipper unpacks them from an archive.	Zipper распаковывает их из архива.
 0d95bf7c	 (or send) carries it.	
 975c1d21	'to' wants a handle: name@machine.	
 9816cb70	. In the shell: share p_	
@@ -851,6 +1224,27 @@ f0699907	This thing lies squeezed in the container (
 05f10f2b	Type to narrow the list; Enter opens a thing; ESC closes.	
 3bfd359a	WHOLE	
 32a5186a	it is no text to be read here. The PC takes it out:	
+ad034d57	 (0: only the keeper reaches them)	
+0348aa94	 - now: 	
+140bafdd	 sectors, generation 	
+e588eb3a	 used, generation 	
+508f4125	; not what was written: 	
+779fc457	Base's drawer: 	
+66dbe4fd	Hello, store.	
+1ccf9884	Storetry	
+3acadfc8	Storetry - ESC closes	
+81b8c73d	The second one.	
+57d51300	dropped notes/second: 	
+1e0a135f	in notes: 	
+940a0424	its sectors asked directly, past the keeper: 	
+d63e5854	kept notes/first: 	
+6532ee0c	kept notes/second: 	
+ea348cc5	no store on this disk (it must be larger than 4 GiB; locked data must be opened: key open) - 	
+c3558c89	one step back: 	
+3f25e97f	read again: 	
+b4bf9253	read notes/first: 	
+254be83c	the store: 	
+d533bd36	the top of the store: 	
 5d603318	Stranger	
 10933aad	[stranger] asking the system to switch the machine off	
 2c8ce0a8	[stranger] still here: it was refused	
@@ -862,6 +1256,15 @@ ef983452	Solved. N: a new puzzle.
 bc3caaac	Sudoku	
 47f2d791	arrows, 1-9, 0 empties, N new, ESC closes	
 31d9f6eb	the puzzle is solved	
+addaf790	A demo that a serial number for this machine unlocks (Auth, T130)	
+e52c854d	Demo	
+73dbd821	No serial yet.	
+ed535a36	Right click on Unlock's icon - Auth ... - serial: the maker's serial for	
+e3f36195	The full version	
+7650ab2c	The serial in Auth is not valid for this machine.	
+7da34b08	The serial kept in Auth is signed for this machine: nothing is asked.	
+5e660b02	This machine (give it to the maker):	
+06f799fd	this machine. It is checked at once, and then every time by itself.	
 0d6393a1	A video editor.	
 42cd5306	Planned (T30 of the list): the program is not written yet.	
 8fe4b2fb	Vedit	
@@ -879,6 +1282,132 @@ dd23b998	Vps
 d216db01	Wants a driver for cameras on USB first.	
 6f5d3190	Webcam	
 94255537	Wordkit	
+9a000bff	 -> the object 	
+fbe20788	 archives in the cabinet. A .zip comes in by `files get NAME.zip` (the shell).	
+1e0435f3	 bytes, from 	
+c314a272	 could not be kept (no room in the cabinet?).	
+f3bacf3f	 files unpacked from 	
+afb660dd	 files. Enter unpacks one, A all, Left goes back.	
+e2c783ea	 is a folder - nothing to unpack.	
+746a60d3	 is not in the archive.	
+3534edfa	 objects packed into 	
+1ca06503	Enter / Right: open   ESC: close	Enter / Вправо: открыть   ESC: закрыть
+a9b9757a	Enter: unpack it   A: unpack all   Left: back   ESC: close	Enter: распаковать   A: всё   Влево: назад   ESC: закрыть
+ea7a54a6	Nothing is marked: Space marks an object.	Ничего не отмечено: Пробел отмечает объект.
+530cabdf	Pack: your objects, 	
+e88b8e72	Space: mark   P: pack the marked into a new archive   ESC: close	Пробел: отметить   P: упаковать отмеченное в новый архив   ESC: закрыть
+a342c1a7	Tab: archives / pack	Tab: архивы / упаковка
+e3613098	The archive could not be kept (no room in the cabinet?).	Архив не сохранить (нет места в шкафу?).
+6ac590de	Zipper	
+6c5c6384	Zipper: ZIP archives unpacked into objects, objects packed into ZIP archives.	Zipper: ZIP-архивы распаковываются в объекты, объекты упаковываются в ZIP-архивы.
+398c165d	data:a ZIP archive of 	
+ed846bb2	  The deskoff file is full (4 KB).\n	
+64d0596d	  The program deskoff is not in the cabinet.\n	
+6311d245	  deskoff is 	
+ea93d715	  deskoff is off: the next start goes to Desk2, as before. (deskoff alone: the console desktop now.)\n	
+339c8d50	  deskoff is on: the next start goes to the console desktop deskoff (not Desk2), which runs these lines.\n	
+ae39eb20	ON - the start goes to the console desktop, and it runs these lines (the text autorun):\n	
+fbeba254	data:autorun: on / off, then the lines the program deskoff runs at its start (T137)	
+ca6d934a	deskoff: done - the console is yours (the Windows key twice: the desk).\n	
+63f3029b	deskoff: it ended - kept: again in two seconds (ESC now: no more)\n	
+4a5a9690	deskoff: no more keeping it.\n	
+a752a209	deskoff: not now (ESC) - the shell. deskoff starts it, the Windows key twice: Desk2.\n	
+e5e66719	deskoff: the console desktop in a second (ESC: the shell) ...\n	
+45d2ed7b	off - deskoff alone starts the console desktop now; its lines at the start (the text autorun):\n	
+155cdff1	\n  VMRESUME refused, VMX error 	
+307a0c69	\n  an exit not expected, reason 	
+08decf63	\n  more than 400 exits: the guest stopped by force\n	
+11b33dde	  VM entry refused, reason 	
+f1002bc7	  VMCLEAR / VMPTRLD refused\n	
+09eabcc8	  VMCS ready: host and guest written - VMLAUNCH\n	
+a6192986	  VMLAUNCH refused, VMX error 	
+00c5a8a7	  VMWRITE refused for the field 	
+b6410afb	  VMXOFF: VT-x off again, the shell goes on\n	
+04559fd7	  VMXON refused (CR0 / CR4, or VT-x already in use?)\n	
+8d355fd4	  VMXON: VT-x is on\n	
+55dd361f	  VT-x is locked off by the BIOS\n	
+9996d520	  the guest stopped (HLT) after 	
+298e4a20	  this processor has no EPT or no unrestricted guest\n	
+96a23f90	  this processor has no VT-x\n	
+2c39bb20	 (33: the guest state, 34: MSR loading); qualification 	
+ae94759d	 exits - each OUT and its CPUID answered by NinuxOS. Step 2 works.\n	
+eb551eb3	, guest at 	
+ce9d346c	, qualification 	
+42ab545b	guest test: VT-x on, one small guest (real mode, 8 KB of memory by EPT)\n	
+2e7b105c	  a core is being given the guest - wait a moment\n	
+9dfa7afb	  no guest started (guest start)\n	
+acdb3e8b	  no other core took the guest (one core, or the others are not started): guest linux runs it here\n	
+ec82ad55	  the core did not end the guest in 5 s (guest status says what it does)\n	
+27600fb1	  the guest ended, on core 	
+457e0ce6	  the guest is asked to stop...\n	
+447e3f69	  the guest runs already (guest status, guest stop)\n	
+46000047	  the guest runs on core 	
+0c6c3654	 - the shell is yours. guest status shows it, guest stop ends it\n	
+92061cea	 interrupts of the card, 	
+9d88947f	 lines. Its last:\n	
+0ae13b0d	  VT-d on (the unit at 	
+bd70f90d	  a BAR below 2 GB: not mapped\n	
+77135331	  no IOMMU unit for the card: it is not handed over\n	
+0c1d52c0	  no NVIDIA card on the PCI bus: the guest runs without one\n	
+7581fe32	  no PCI Express port above the card was found: it is not reset (the guest may not take it again)\n	
+8e9ed967	  the IOMMU cannot pass the other devices through: the card is not handed over\n	
+c693e74e	  the IOMMU did not answer: the card is not handed over\n	
+970b61c8	  the IOMMU has no 2 MB pages: the card is not handed over (not written yet)\n	
+2d6031ba	  the IOMMU has no table depth known here: the card is not handed over\n	
+236eea93	  the IOMMU is already on (by the firmware?): the card is not handed over\n	
+9ad7d124	  the NVIDIA card (on bus 	
+739c667a	  the card did not answer after its reset - the guest may not get it working (a restart will)\n	
+a65491c6	  the card has no MSI: not handed over (the guest has no interrupt controller for its pin)\n	
+4d0b2794	  the card reset (a secondary bus reset by its PCI Express port) and set up as the firmware had it\n	
+c5582b4c	 its BARs	
+7dc30441	 levels): the card reaches only the guest's memory, every other device as before\n	
+d0366e22	) is handed to the guest as 00:01.0;	
+9ab104fd	, the card's interrupts: 	
+78f451c4	\n  ---- the last lines the guest wrote ----\n	
+2a5ee444	\n  ESC: the guest stopped\n	
+a56f44dc	\n  interrupts given to the guest: 	
+25ba3c20	\n  its timer: LVT 	
+3d9b5b7b	\n  the guest at 	
+7cca3d3c	\n  the guest failed (a triple fault)	
+49c7e604	\n  the guest stopped (HLT with interrupts off: poweroff, or a panic above)\n	
+5485b25e	\n  the guest touched memory it does not have: 	
+69adab92	  ---- exits: 	
+817c9b34	  512 MB for the guest could not be found\n	
+6244c0e9	  VT-x on, the VMCS written - Linux starts:\n	
+a74b3466	  guestlinux is not a 64-bit Linux kernel (bzImage)\n	
+8f4663e8	  no gpu_initrd: the guest gets no VBIOS (`guest vbios` makes it)\n	
+581cb2da	  no guest area on this disk: the guest runs without Mesa and the 3D test\n	
+c2d9d7ed	  the VBIOS given to the guest (gpu_initrd: /lib/firmware/vbios.rom)\n	
+bb96e76f	  the guest area of the disk (sector 0xC800): 	
+2416e0d5	  the guest's tasks (name: state - 0 running, 1 sleeping, 2 waiting; the code on its stack):	
+8706566e	  the kernel put in at 16 MB, boot_params and the command line written; the TSC: 	
+0befac4d	  the whole of what the guest wrote (	
+49133b00	  there is no object guestlinux (assets/guest/bzImage in the build)\n	
+2925e24b	 - the disk did not give them\n	
+1ba880f9	 bytes (Mesa, the 3D test) ...	
+dbc0dec8	 lines) kept as the object guest_log - Npad or Reader shows it\n	
+b0faa488	 read in\n	
+06db85cd	 us from now	
+85d0641d	, MSRs not known here: 	
+7f7fd1e0	, RFLAGS 	
+cfd7eda2	, by reason (1 interrupt, 7 window, 10 CPUID, 12 HLT, 30 I/O, 31/32 MSR, 48 EPT):	
+9669447a	, deadline 	
+b89d54af	, frames of the 3D test shown: 	
+f081754d	, the last of them: 	
+f71b4771	, vectors waiting (255-192, 191-128): 	
+d654ec80	Call Trace	
+065f1e3b	Linux version	
+29eaf6f2	NINUXOS GUEST       	
+7a856f11	NinuxOS	
+c8e633f4	Oops	
+bd939294	PCI   	
+76b1c08c	PCMP	
+d59d1103	RIP:	
+7f81c94e	console=ttyS0 earlyprintk=serial,ttyS0 noapic acpi=off nokaslr panic=-1 printk.devkmsg=on 8250.nr_uarts=1 nouveau.config=NvBios=vbios.rom nouveau.runpm=0 tsc=reliable tsc_early_khz=	
+751d8cb3	data:what the Linux guest wrote on its serial port (guest linux)	
+6588257f	guest linux: Linux as the guest of NinuxOS (512 MB, a serial port, an x2APIC timer, the GPU; ESC stops it)\n	
+ef374c57	not set	
+025dbd5a	passed (not given yet)	
 04b0c0cd	      in object '	
 1865b896	      in the kernel\n	
 65b08039	      memory window BAR	
@@ -914,6 +1443,7 @@ c6531596	  The details are also on the serial port (QEMU: -serial stdio).\n  Res
 5722775c	  disk      : 	
 7376ce60	  graphics  : 	
 e4256154	  help             this list, a page at a time\n  NAME             (v2.9) an object's name alone runs it; an app (NET, calc ...) opens\n  kill NAME        close a program in a window by its name (v2.9)\n  sentinel         check every system object against the build's signed list (v2.9)\n  sentinel trust NAME   run a CHANGED system object anyway, until the next start (admin)\n  whoami           this machine's identity: ID, role, generation, parent (v2.9.2)\n  ls [all|DRAWER]  objects in the cabinet / everything / one drawer\n  room [free]      the storage room: cabinet + drawers; free = unload idle ones\n  drawer NAME      a new drawer for 63 more objects (maint)\n  stow NAME DRAWER / unstow NAME   move an object into / out of a drawer (maint)\n  id NAME          the object's RGBA identity\n  cores [test]     the CPU cores; test = a picture drawn by one core, then all\n  update [GO]      what is new on a USB stick with a newer disk.img; GO = back up, then write it (maint)\n  update back      the system as it was before the last update (maint; then it restarts)\n  puffer [GO|CLONE]  make a USB stick that starts NinuxOS: GO = a fresh system, CLONE = this one\n  files [cd NAME|get NAME]  a Windows / Mac / Linux pen drive (FAT32): list, folder, bring a file in\n  spaces           META: the full-screen programs on this machine (Photon ...), pick one to start\n  bench            one performance test of everything: processor, memory, screen, disk, cores (8 s)\n  cores one|all    programs on the first core only (the default) / on every core\n  cores solo       shared drawing work on the first core alone, on / off\n  cores beat       three 'alive' squares at the top right, on / off\n  pci              the devices on the PCI bus\n  usb [on]         USB controllers; on = USB keyboard and mouse (xHCI)\n  usb boot on|off  start USB at every boot (maint)\n  mnt              look at the USB ports again: a stick put in after the start\n  shot             keep the screen as a picture object (the PrtSc key does it anywhere)\n  away             lock the screen until the administrator password (Ctrl + Alt + L anywhere)\n  login on|off     ask the password at every start\n  user [add NAME LEVEL | del NAME]  people: each a password and a level (maint)\n  tune [auto|max|safe|min|off]  the processor's clock: charts, turbo, a governor ('tune x' = help)\n  uproot / root    move this whole system to another machine by a stick ('uproot' explains)\n  build refresh keep media | discard media   back to a new build's state (maint)\n  colors [matrix|amber|paper|classic]  the shell's colour scheme\n  level [18|16|12|7|0]  ratings: the highest rating that opens on this machine (password)\n  rate NAME N      an object's rating: 0, 7, 12, 16, 18 (maint)\n  gpu [on|cursor]  virtio-gpu: the GPU shows the screen; cursor = hardware pointer\n  gpu trace on|off|save   record what the GPU driver does (the GPU lab)\n  gpu probe        read-only: each display device, NVIDIA chip ID, engines, clock\n  sgpu [test|bench|demo|photon|ptest|wc on|off]  the SUB-GPU: every core draws like a GPU\n  machine          the processor, cores, memory, screen, graphics and disk\n  sound / play [HZ MS | NAME]   the sound device / a tune, a tone, a sound object\n  screen [W H|auto] the screen modes; W H = use that size from the next start (maint)\n  net [on|ip A.B.C.D [MASK [GW]]]  the network (e1000; DHCP); ping A.B.C.D\n  serve [on|off] / get A.B.C.D NAME [AS]   Meta Net: give / fetch shared objects\n  share [NAME] / unshare NAME / look A.B.C.D   the public directory here / there\n  send A.B.C.D NAME / serve inbox on|off   transfer an object / accept transfers\n  subscribe / unsubscribe A.B.C.D / broadcast NAME   broadcasts to subscribers\n  install [N ERASE] put NinuxOS on SATA disk N (erases it) - boot from it after\n  meta NAME        show an object's metadata\n  view NAME        ASMO viewer: META, then DATA as text or hex\n  NAME/TYPE        same name, pick by META type: view calc/source\n  run NAME [SOCK]  call an object's socket (default: first)\n  desktop          the desktop; programs open side by side in windows (v1.14)\n  echo TEXT        print text\n  mem / memtest    memory map and allocator self-test\n  uptime           time since boot\n  log TEXT         write text to the serial log\n  crash            test the crash screen\n  sources          PyTon source objects and whether they are compiled\n  build [NAME]     compile programs (type:script) to native objects (maint)\n  maint            maintenance mode on/off (the cabinet can be changed)\n  copy / rename / delete NAME ...   change the cabinet (maint)\n  disk             boot disk, slots, gaps and free space\n  scan [fix]       find every object by reading the disk; fix = list them again (maint)\n  recover LBA NAME bring back a deleted object found by scan (maint)\n  compact          close the gaps between objects (maint)\n  hide / show NAME STATE 2: hidden from the desktop; show asks the admin password\n  erase NAME       zero the object on disk and remove it - for good (maint)\n  dropdata / cleandata / cleansockets NAME   empty or zero parts (maint)\n  inject NAME SRC  put the DATA of SRC into NAME (maint)\n  passwd           set or change the administrator password\n  lock / unlock NAME   encrypt the DATA with a passphrase / decrypt it (maint)\n  shutdown / restart  power off or restart (also the power button on the desktop)\n  shield on|off|test  run objects in ring 3, protected from the kernel (v1.8)\n  cls / info / version\n	
+27aa4132	  help: every word of the shell is in the object help (v3.2.39: the old list left the kernel to give it room)\n	
 ee72df82	  memory    : 	
 4441bc8d	  memory windows switched off (the BIOS did not wake it; left as it is)\n	
 9413a772	  processor : 	
@@ -1172,6 +1702,7 @@ e20fef5c	NINUX-EXT-LOAD::
 aa2c9ca2	NVMe SSD 	
 e24d4ebc	NVMe disk controllers on this PC: 	
 4f32b5f9	NXEXT1	
+9902f0b9	NXEXTT	
 709a2322	Name	
 ed09025b	Name of the copy:	
 63662898	Names are 1-16 characters, no spaces.\n	
@@ -1186,6 +1717,7 @@ a6a475f3	NinuxOS v2.9.59
 9fea07ed	NinuxOS v2.9.59 - loading cabinet 	
 64d21232	NinuxOS v2.9.59 -Functional Objects (DATA + META + SOCKETS)\n	
 f219847c	NinuxOS v2.9.59 with ASMO v4 objects (v2.9.50: Studio's panel and tabs, a program as wallpaper, people; v2.9.49: NET on the whole screen, login, Phone; v2.9.48: install for UEFI, the screen above 4 GB, level strict; v2.9.47: move mode (Alt+M); an uprooted system is sealed, uproot BURN; v2.9.45: Copycat, games on the whole screen; v2.9.44: the Realtek network card, ratings; v2.9.43: colors; the UEFI start takes the biggest screen; v2.9.42: the UEFI start; v2.9.41: tune asks every core; v2.9.40: mnt tries harder, games swap with the desktop, Shift marks text; v2.9.39: Alt + the Ngage key swaps a program and the desktop; a new look for Studio; v2.9.38: the chained record, uproot / root; v2.9.37: fastback - letters drawn from ready answers; v2.9.36: tune steers through Speed Shift, says who holds the processor back; v2.9.34: tune - the processor's clock: turbo, charts, the EMA governor; v2.9.33: PrtSc, Ctrl+Alt+L, Ctrl keys, alarms, PyNamp / Search / Projector / Bags / Widgets; v2.9.32: mnt - a USB stick put in after the start; v2.9.31: security - maint asks the password, only verified code runs on the kernel's page tables; v2.9.30:the tools are a kernel suit (k_tools) - the extension has room again; v2.9.29: bench - one performance test; v2.9.28: Mail (name@ninux), search in Device; v2.9.27: every core gets its own stack at the start, Nest, Device; v2.9.26: update keeps a backup - update back returns to it; v2.9.25: every start tries all cores again, cores says who does the shared work; v2.9.24: ASMONCRAFT, the first META game; v2.9.23: Interfacer - build a NET page with the mouse; v2.9.22: Paint - brush sizes and Undo; v2.9.21: META the launcher, a late core parks itself, labels centred; v2.9.20: menus over every window, Cyrillic in Notepad, a line a core in cores; v2.9.19: the letters are in every build now, EN / BG in the dock, the Windows key closes the menu; v2.9.18: files from FAT32 pen drives, WAV in play; v2.9.17: its own letters with Cyrillic, BG keyboard (Alt+Shift), the Windows key; v2.9.16: Puffer makes bootable USB sticks; v2.9.15: the mouse no longer lags behind the hand; v2.9.14: the build signs the kernel as it is on the disk - update can replace it; v2.9.13: shared work can't hang (solo after 5 s), update writes the kernel first and checks it; v2.9.12: the other cores get their caches on, help in pages, cores solo; v2.9.11: update from a USB stick, restart fixed, one core by default; v2.9.10: the safe start, 'cores one / all / beat'; v2.9.9: Photon from the desktop, the floor as a plane; v2.9.8: the Photon engine in the SUB-GPU; v2.9.7: the log ring; v2.9.6: Notepad, Console, summer time; v2.9.5: machine keys, the Sentinel checks the kernel; v2.9.4: Paint; v2.9.3: programs on every CPU core at once; v2.9.2: the Sentinel refuses changed objects, machine identity; v2.9: window buttons per app, minimise, DesktopStone, kill, NET, Chronos, the PC clock) (every program an .asmo, the kernel in .kasm parts, a system cabinet only the system reads, the stencil look: rounded see-through glass), a storage room of cabinets and drawers, RGBA identities, a split kernel, the Multiplexer (programs side by side in windows), system sockets, locked objects, PyTon (text, lists, dicts, floats, functions; compiled to native code inside NinuxOS), every CPU core, USB keyboards and mice (every xHCI controller, report-protocol mice; UHCI and OHCI too, v2.2), USB sticks on xHCI and EHCI, sound (HD Audio, AC97) and screen modes (v2.3), the network and Meta Net with signed, encrypted pages (v2.4) with share / transfer / broadcast / subscribe (v2.5); kernel suits (KASM objects) put on when needed (v2.6), SATA (AHCI) and NVMe disks and an installer onto them, ACPI power-off, a virtio-gpu driver and the GPU lab, a taskbar and Studio drawn as pages, memory and page tables per program with time slices (v2.1), apps, Studio, HTML + CSS pages with PyTon scripts, shield\n	
+c0b227f8	NinuxOS v2.9.59 with ASMO v4 objects - every version and what it brought: view changelog\n	
 da6aff83	No ATA disk found (booted from USB?). The cabinet is read-only.\n	
 9ca50a0a	No PS/2 mouse answered. A USB mouse: type  usb on  (maint + 'usb boot on' = every boot).\n	
 df0ef869	No SATA (AHCI) or NVMe disk that can be used was found.\n	
@@ -1597,6 +2129,55 @@ c7f4b004	unexpected text at the end of the line
 9c5a391a	wc off	
 3b313cb9	x86-64 processor	
 43cd92f6	x87 floating point	
+855bf51b	\n  Without the stick and the PIN, or the code, the data is noise.\n	
+008afe2a	   (the system runs from it)	
+745b8344	   <- the data (key)	
+8f8b471d	   HAS A NINUXOS SYSTEM (it starts without the key: key place N ERASE)	
+75853c64	  Bound to the stick 	
+4f634a49	  Done: the data is on the machine's disk; this stick and the PIN open it (MASTER), another stick\n  starts the machine as a GUEST, its data shut. The recovery code opens it with a new stick.\n	
+e07e7f08	  First the data must be locked and open: key make (or key open).\n	
+2769a532	  Hiding every sector of the data (16 MB) 	
+5aa67646	  No such disk (key disks).\n	
+36474acc	  Not the PIN (or not the stick) the data was locked with.\n	
+acc16df1	  Nothing done.\n	
+5d501db2	  Reckoning the keys (a hundred thousand rounds) ...\n	
+a7da638e	  That disk holds a NinuxOS system of its own: the machine would start from it without the key.\n  key place N ERASE wipes the system off it (its first 80 MB and last 33 MB), then puts the data there.\n	
+389dadc4	  That disk is too small.\n	
+c936bb49	  That is not the recovery code.\n	
+dbef3a7d	  That is the disk the system runs from - the data goes onto the machine's own disk.\n	
+0c5af06a	  The data is LOCKED: key open, and its PIN.\n	
+53ccbf38	  The data is locked again: its key is forgotten.\n	
+a864121f	  The data is locked already (key, key open, key recover).\n	
+a2e57226	  The data is locked to this stick and the PIN, and open now. The RECOVERY CODE - write it down,\n  it is shown only now; with it a new stick opens the data if this one is lost:\n\n      	
+26f9e2e4	  The data is not locked to a key yet (key make locks it).\n	
+3704680f	  The data is on the machine's disk already (key disks).\n	
+939ce7c1	  The data is open (key close locks it again).\n	
+563fbf0b	  The data is open until the power goes (key close locks it).\n	
+9d577b12	  The data is open, and bound to THIS stick and the new PIN. The recovery code stays the same.\n	
+ea077622	  The data lives on disk 	
+4a8d3e25	  The data onto the disk (16 MB, still hidden) 	
+3d10d749	  The disk refused - nothing more done.\n	
+8e4408b3	  The last sector of the data's place is not empty: it cannot be the head - nothing done.\n	
+ec450390	  The stick's place wiped - it keeps only the key.\n	
+77a4a08d	  The system is wiped off that disk; the data stays where it is. The machine starts only from the key.\n	
+efd16d13	  The two PINs differ: nothing done.\n	
+02899255	  This stick has no secret key of its own (netkey): nothing can be locked to it.\n	
+e19ee560	  Wiping the system off the disk 	
+b722bbfb	  key place N GO - the data onto disk N of the machine (key disks names them). Its first MB stays;\n  16 MB after it are written over. Then the stick keeps only the key.\n  key place N ERASE - the same, but first a NinuxOS system on that disk is wiped off it (80 MB at its\n  start, 33 MB at its end): the machine then starts only from the key. With the data on a disk already,\n  ERASE only wipes the system off disk N - the data stays where it is.\n	
+6780120a	 - NOT this one: key recover, with the recovery code, binds it to this stick.\n	
+eed5020c	 - this one.\n	
+d9a79a33	 of this machine (key disks) - 	
+e55b5c22	A PIN for the data (it opens them with this stick):	
+6a40fbb3	ABCDEFGHIJKLMNOPQRSTUVWXYZ234567	
+5fad7875	GUEST mode: it stays shut; programs get this stick's own place.\n	
+babf0d93	MASTER mode: this stick opened it.\n	
+43fa634d	NinuxOS key 1	
+5628acb1	NinuxOS recov 1	
+a3e11c16	The PIN again:	
+c4ffbbf5	The PIN of the data:	
+f160cb4e	The key	
+4d8b3aa2	The recovery code (as written down):	
+142ce58d	The recovery code is right. A new PIN:	
 1795df34	\nDone, in the free space of the disk: no partition, no line in the table. The first\nsector starts NinuxOS; on a disk that started another system a key pressed in the first\nthree seconds starts that one. (`install winboot`, typed here once it runs from that\ndisk, puts the old first sector back.)\n	
 b413b52d	\nTHE CELLAR: the key the system is signed with was changed in memory. The machine is stopped.\n	
 e695a0dc	  a PS/2 keyboard (PNP0303)                	
@@ -1636,9 +2217,12 @@ eced0a06	They wait until the desktop is started again. tasks close N closes one.
 bee845e4	Usage: desk NAME   runs the object NAME as the desktop ('desktop' runs the usual one)\n	
 fdef83f0	Usage: tasks | tasks close N   (N = the number tasks shows)\n	
 2fb5294b	What this machine says it has (ACPI, the DSDT of 	
+e70aef22	[keeper] a program of the store whose SHA-256 is not the one kept with it: not started\n	
+48b66e8e	[mux] new task from the store, with a user's rights: 	
 32585b5e	[mux] the desktop was left: the programs that run are kept\n	
 cf1f57b5	[mux] the kept programs are taken up again\n	
-2ebdcfbd	[shield] a program the Sentinel does not know asked for power, a service of the extension or another program: refused\n	
+80586697	[scale] the desk is drawn smaller and shown larger (Settings, Screen: Scale)\n	
+f21355fb	[shield] a program the Sentinel does not know asked for power, a service of the extension or another program: refused - 	
 dd4114a5	` (a part of the system written in PyTon) is not in the cabinet, or the Sentinel does not know it.\n	
 9e9bca92	`files` reads that partition now (FAT32, NTFS, exFAT, ext): files, files cd NAME, files get NAME.\n`lolz off` gives it the USB stick back.\n	
 93c29aa9	`files` reads the USB stick again.\n	
@@ -1646,6 +2230,10 @@ b43555d0	battery brief
 1d1f2ae9	import PATH   a file of the other stick (or of the partition `lolz P` chose) comes in:\n              NAME.py as the object NAME (type:script), which `build NAME` compiles; any other file as it is.\n              The path is counted from the top: import docs/prog.py\n	
 e0134ae4	lolz P     partition P of the list `parts` showed last is what `files` reads\nlolz off   the USB stick again\n	
 2a8dac07	not named\n	
+16484a6c	NinuxOS vault 1	
+140ff820	[vault] a wrong administrator password	
+f6551df0	[vault] the vault is not this machine's, or broken: nothing is given out of it	
+2b31600e	data:the Auth of the objects, sealed by the machine's key (T130)	
 20382105	  (no 256 MB of memory free: left out)\n	
 8611b6ef	  (no AVX2 + FMA on this processor: the fraction trials are left out)\n	
 3c291f23	  (the disk is small or its size unknown: no write trial - it would come near the container of the source)\n	
@@ -2311,20 +2899,20 @@ d3f1c106	 million steps/s\n
 0141214c	Runs pure work in ring 3 and shows the core it runs on.	
 7acaa27c	[coretest] program 	
 481ef5a0	label:Core test	
-c0bbb01e	  MOVE MODE: carry an icon to its place - Alt + M when done  	
+c0bbb01e	  MOVE MODE: carry an icon to its place - Alt + M when done  	  РЕЖИМ ПЕРЕНОСА: перенесите значок на место - Alt + M в конце
 294c6082	" onclick="task.	
-7ce85133	(no name)	
-b112e763	* procket: lucky start! (30%)	
+7ce85133	(no name)	(без имени)
+b112e763	* procket: lucky start! (30%)	* procket: удачный старт! (30%)
 4bf39c36	<span class="task	
-8010f77a	ESC or >_ : the shell	
-224d78a2	Functional Objects desktop	
-bf9b0764	Inject cancelled	
-effb61ea	Inject: click the object whose DATA to copy in (right-click or ESC cancels)	
-039883ca	Locked: right-click it and choose Unlock...	
+8010f77a	ESC or >_ : the shell	ESC или >_ : оболочка
+224d78a2	Functional Objects desktop	Рабочий стол функциональных объектов
+bf9b0764	Inject cancelled	Вставка отменена
+effb61ea	Inject: click the object whose DATA to copy in (right-click or ESC cancels)	Вставка: щёлкните объект, чьи DATA скопировать (правая кнопка или ESC отменяет)
+039883ca	Locked: right-click it and choose Unlock...	Заперто: щёлкните правой кнопкой и выберите Unlock...
 efcf97af	Not on the desk: 	
 b134bd55	Restart	Перезапуск
 e7503965	Shut down	Выключить
-8cb43039	The desktop needs a graphics mode (no 32-bit VESA mode was found).\n	
+8cb43039	The desktop needs a graphics mode (no 32-bit VESA mode was found).\n	Рабочему столу нужен графический режим (32-битный режим VESA не найден).\n
 665e4879	[desktop] closed\n	
 3c5a6918	[desktop] drawer opened\n	
 faee44d8	[desktop] no studio object in the cabinet\n	
@@ -2950,27 +3538,48 @@ f4018045	Counter
 cb7b52b2	&nbsp;&nbsp;&nbsp; Graphics:	
 66be1183	&nbsp;&nbsp;&nbsp; Memory:	
 8b611353	(the star of the number keys), in the shell and on the desktop.	
-73cc2ba1	; picking a look copies it there.	
+75c19e4e	100%: from the next start of the desk.	
+913b3152	125%: from the next start of the desk.	
+70ef3daf	133%: from the next start of the desk.	
+bf0ec3a6	150%: from the next start of the desk.	
+138e7c04	; picking a look copies it there. iOS day also draws the windows light. Letters: Smooth - the faces of NinuxOS Mobile (Inter, JetBrains Mono); Classic - the kernel's own. Programs open after the change take it. Window buttons: Left - white, green, red where they always were; Right - the same three in the same order at the right of the bar; Right, close outside - mirrored, so that the white (close) is at the far right. Every window follows at once. Scale: for a large screen (1920 x 1080: 150% shows the desk as 1280 x 720 would be, 125% as 1536 x 864) - everything drawn larger, the old programs too; it is taken when the desk starts again (leave the desk and come back, or start anew). Smooth edges mix the dots, sharp ones repeat them.	
+a91bcce8	Always	
+64e52ad5	Always, when the desk starts.	
 0fec2dec	At most five people on one machine. In the shell: user add NAME, user del NAME, whoami.	
+130cd7fe	Classic	
+2a8835f0	Classic: programs opened from now on.	
 c750effd	Cores:	
 987b9ced	Day	
 c6997aeb	Disk:	
+2968d2df	Edges when scaled:	
 bd5ba3b5	Every page uses the style object	
 745b5a48	Glass	
 466fc492	Keep	
+8ae1c34b	Left	
+235bf589	Letters:	
+9b221061	Login screen:	
 b0ec7b3f	Look:	
 962d7a63	Loudness and the device that plays: no function for a page yet. In the shell: sound, sound test.	
 65bb1b78	Machine	
 53ebc572	Network	
+80c3052d	Never	
 1097b553	Night	
 76022a00	Ocean	
 b37554f6	People	
 7548ab52	Power	
 6ac8a0c3	Processor:	
+954daa8b	Right	
+7f7f4710	Right, close outside	
+89a0e158	Right: close at the far right.	
+84c6c0ae	Right: white, green, red.	
+20ae8c38	Scale:	
 5cc847f9	Screen	
 cfc02688	Screen:	
 9fd9e385	Set the administrator password...	
+cf3e9a41	Sharp	
 8655b8c0	Sleep and the lid: not in the system yet (TODO.md).	
+7f93ca7e	Smooth	
+56878973	Smooth: programs opened from now on.	
 b4e3efeb	Sound	
 f7a0992a	The battery: needs the machine's ACPI tables read (TODO.md).	
 0bdb32a9	The display off and on again:	
@@ -2979,7 +3588,12 @@ cc20d7f1	The wired network is set by itself. In the shell: net, ping ADDRESS.
 4b4e841a	To the shell	
 8e0001c3	Type a name first.	
 b15fa7ad	Wallpaper, the size of the letters, brightness: no function for a page yet. In the shell: colors NAME.	
+3a08ce7b	When an administrator's password is set (the usual).	
 cd98df69	Wi-Fi, Bluetooth, tether from another device: not in the system yet (TODO.md).	
+d41d7cdf	Window buttons:	
+c6f78b9f	With a password	
+6413e837	iOS	
+b36e7443	iOS day	
 2d329a9a	Administrator password...	
 f4f0df18	Desktop menu	
 2f0625a1	Hide them again	
@@ -3228,6 +3842,8 @@ f2c43e32	Run bounce
 cffa50a3	and	
 746565ba	no JavaScript	
 a9b333e2	programs, object sockets and functions from the page's own	
+03d427e4	/* look: ios prefix: accent: #0A84FF on: #00966E text: #F2F2F7 text_dim: #8E8E93 ground: #1C1C1E panel: #2C2C2E panel_hi: #3A3A3C line: #38383A warn: #FF9F0A bad: #D62612 */ /* theme_ios - the look of NinuxOS Mobile on the desk, dark (v3.3.00): the colours of iOS at night, the window's buttons white, green, red - the flag of Bulgaria. Settings > Screen > iOS copies it to "theme". */ body { background: #1C1C1E; color: #F2F2F7; margin: 0; } .top { background: #2C2C2E; padding: 14px 24px; border-bottom: 1px solid #38383A; } .top h1 { color: #F2F2F7; margin: 0; } .muted { color: #8E8E93; } .wrap { padding: 8px 24px; } .cards { display: flex; gap: 16px; } .card { border-radius: 14px; background: #2C2C2E; border: 1px solid #38383A; padding: 12px; width: 300px; } .card h3 { color: #F2F2F7; margin-top: 0; } button { border-radius: 10px; background: #0A84FF; color: #FFFFFF; border: 1px solid #0A84FF; } a { color: #0A84FF; } .gold { color: #FF9F0A; } input { border-radius: 10px; background: #2C2C2E; color: #F2F2F7; border: 1px solid #38383A; }	
+42f3e371	/* look: iosday prefix: accent: #007AFF on: #00966E text: #1C1C1E text_dim: #6E6E73 ground: #F2F2F7 panel: #FFFFFF panel_hi: #E5E5EA line: #D1D1D6 warn: #FF9500 bad: #D62612 */ /* theme_iosday - the look of NinuxOS Mobile on the desk, light (v3.3.00): the colours of iOS by day; the window's frame drawn light too (the object frame_look says "light"). Programs that ask for their colours by role turn light with it; those that still have colours of their own keep them (TODO.md, T147). */ body { background: #F2F2F7; color: #1C1C1E; margin: 0; } .top { background: #FFFFFF; padding: 14px 24px; border-bottom: 1px solid #D1D1D6; } .top h1 { color: #1C1C1E; margin: 0; } .muted { color: #6E6E73; } .wrap { padding: 8px 24px; } .cards { display: flex; gap: 16px; } .card { border-radius: 14px; background: #FFFFFF; border: 1px solid #D1D1D6; padding: 12px; width: 300px; } .card h3 { color: #1C1C1E; margin-top: 0; } button { border-radius: 10px; background: #007AFF; color: #FFFFFF; border: 1px solid #007AFF; } a { color: #007AFF; } .gold { color: #FF9500; } input { border-radius: 10px; background: #FFFFFF; color: #1C1C1E; border: 1px solid #D1D1D6; }	
 67a1f560	Bouncing square - ESC stops it	
 ad67d360	bounced for 	
 eb4e9125	Colours	

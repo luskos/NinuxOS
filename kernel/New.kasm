@@ -3550,9 +3550,81 @@ lang_english:                           ; keeps every register
 
 lang_service:
         test rsi,rsi
-        jnz short lang_service_no
+        jnz short lang_service_text
         call lang_english
         xor eax,eax
+        retq
+; v3.3.30 (T156): a program's own text in the chosen language. A PyTon program draws its letters itself
+; (the smooth letters, in its own memory), so it never passes the kernel's door; it asks here first:
+;       rsi = 1, rdx = four numbers in its memory: the text, its length (a zero after it), a place, its size
+;       -> the length of the translation written there (zero-ended), or -1: none (English, or not in the table)
+; All three places must be the program's own (memory_ok): a text named in the kernel is never read for it.
+lang_service_text:
+        cmp rsi,0x1
+        jne near lang_service_no
+        cmp qword [rel lang_table],0x0
+        jz near lang_service_no
+        push rbx
+        push r12
+        push r13
+        push r14
+        push r15
+        mov rbx,rdx
+        mov rdi,rbx
+        mov esi,0x20
+        call memory_ok
+        test eax,eax
+        jz near lang_service_none
+        mov r12,[rbx]
+        mov r15,[rbx+0x8]
+        mov r13,[rbx+0x10]
+        mov r14,[rbx+0x18]
+        cmp r15,0x1000
+        ja near lang_service_none
+        cmp r14,0x2
+        jb near lang_service_none
+        cmp r14,0x10000
+        ja near lang_service_none
+        mov rdi,r12
+        lea rsi,[r15+0x1]
+        call memory_ok
+        test eax,eax
+        jz near lang_service_none
+        cmp byte [r12+r15],0x0
+        jne near lang_service_none
+        mov rdi,r13
+        mov rsi,r14
+        call memory_ok
+        test eax,eax
+        jz near lang_service_none
+        mov rax,r12
+        call lang_find
+        cmp rax,r12
+        je near lang_service_none
+        lea rdx,[r14-0x1]
+        xor ecx,ecx
+lang_service_copy:
+        cmp rcx,rdx
+        jae short lang_service_end
+        movzx ebx,byte [rax+rcx]
+        mov [r13+rcx],bl
+        test ebx,ebx
+        jz short lang_service_given
+        inc rcx
+        jmp short lang_service_copy
+lang_service_end:
+        mov byte [r13+rcx],0x0
+lang_service_given:
+        mov rax,rcx
+        jmp short lang_service_back
+lang_service_none:
+        mov rax,0xffffffffffffffff
+lang_service_back:
+        pop r15
+        pop r14
+        pop r13
+        pop r12
+        pop rbx
         retq
 lang_service_no:
         mov rax,0xffffffffffffffff
@@ -5019,7 +5091,7 @@ BASE_SIZE equ 32768
 ; sectors, BASE_AT sectors from the start of the system: the cabinet lies below, the backup pool ends
 ; where it begins. The kernel only carries sectors and sees that a program stays inside the place; what
 ; lies in it - the list of the tables, kept twice, their pieces, the order of the writes - is
-; pyton/basedisk.py. The programs function:
+; pyton/basedisk.ptn. The programs function:
 ;   0x18                                       -> how many sectors the place has, 0: this disk has none
 ;   0x19  rsi = sector, memory, sectors (3 x 8)  read  -> the sectors, 0: not done
 ;   0x1A  the same                               write
@@ -5841,7 +5913,7 @@ base_service_none:
         xor eax,eax
         jmp short base_service_out
 
-;; ---- v3.3.15 (T154, step 3): the store - the kernel's part (docs/STORE.md; its form: pyton/storedisk.py) ----------
+;; ---- v3.3.15 (T154, step 3): the store - the kernel's part (docs/STORE.md; its form: pyton/storedisk.ptn) ----------
 ;; The store is the stretch of the stick from STORE_AT sectors past the start of the system (4 GiB: the texts at 64 MB
 ;; and the whole container at 1 GiB lie before it) to the end of the disk. The kernel only carries sectors, sees that a
 ;; program stays inside, and hides them: when the data is locked to a key (T140) every sector goes under the data key -
@@ -6080,7 +6152,7 @@ store_seal_hex:
 ;; from anything the program says. The keeper roots every program in a drawer of its own name ("base" sees only
 ;; base/...), a few programs of the system that show the user his store see all of it (Keeper.asmo says which).
 ;;   0x2A  rsi = the question, its length, memory for the answer, its size  -> the answer's length + 1; 0: none
-;; The question: "what\tpath\tkind\n" and the text (pyton/storehere.py makes it); the answer: "ok\n..." / "no\n...".
+;; The question: "what\tpath\tkind\n" and the text (pyton/storehere.ptn makes it); the answer: "ok\n..." / "no\n...".
 KEEPER_ROOM equ 0x200000                ; 2 MB: the longest question (and answer) a program may give
 
 keeper_service:

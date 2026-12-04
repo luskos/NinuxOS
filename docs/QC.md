@@ -57,3 +57,15 @@ each line, and the lines that pass are moved to test/qemu/RESULTS.md.
 - [x] **v3.3.29 - UTF-8 in the system's letters** (T54): the example (Cyrillic, quotes, dash, euro, a BOM, a text not in
   UTF-8 kept as it is, entities, RTF \uN and \ansicpg1251) the same under Python and PyTon. **Result:** PASSED; in
   QEMU Reader shows zdravei.txt in Bulgarian, "Здравей, свят!", quotes, dash, euro and No. as written.
+
+## Languages (v3.3.30 - )
+
+- [x] **v3.3.30 - the languages reach the programs; Langs** (T68, T156 - T159): `sys language es`, then Deskoff's help,
+  Explorer, Desk2's line; `sys language ru`, Reader, help; Langs - a line changed, F2; `sys language en`
+  (test/qemu/qc_languages.txt). **Result:** PASSED: the language is found (the drawer `locales` at the top); Deskoff's
+  help, Explorer's lines and Desk2's line in Spanish, then in Russian - the programs' own texts too (they ask the
+  kernel, programs function 0x11 with 1). Langs: the trees of es and ru, the programs with "written / all", a line
+  changed ("QC hola") and kept in the tree; its own words in the system's language, the English column as written.
+  F2 asks for the administrator's password before the table of a system language is written (a fresh image has none
+  yet - the dialog to choose one came; not typed in the run). Not tried: the table written and spoken after F2 (needs
+  the password typed), a real document's words (a text that is not a whole line of the table stays English).

@@ -1,4 +1,4 @@
-# packed_example.py - pyton/packed.py: deflate unpacked, a ZIP archive and PNG pictures read, a BMP written.
+# packed_example.py - pyton/packed.ptn: deflate unpacked, a ZIP archive and PNG pictures read, a BMP written.
 # The data below was packed by real Python's zlib and zipfile (build/work/make_packed_example.py).
 # Runs the same under real Python (see pyton/test.py).
 from packed import inflate, zlib_unpack, zip_names, zip_read, png_read, bmp_write, bytes_text, text_bytes

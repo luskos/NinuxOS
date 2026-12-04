@@ -4,7 +4,7 @@
 #   W = lib_load("wordkit")          -> {name: function}
 #   W["shout"]("hi")                 -> "HI!"
 # and its code is copied into the program and called directly - nothing is compiled into the program, nothing is
-# asked by the relay (that is the other way: pyton/serve.py). Libtry shows it at work.
+# asked by the relay (that is the other way: pyton/serve.ptn). Libtry shows it at work.
 META = {"type": "library", "label": "Wordkit"}
 
 

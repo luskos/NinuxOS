@@ -1,4 +1,4 @@
-# formats_more_example.py - v3.3.28 (T54): gzip, HTML, RTF, .xlsx, .pptx and .epub read by pyton/packed.py.
+# formats_more_example.py - v3.3.28 (T54): gzip, HTML, RTF, .xlsx, .pptx and .epub read by pyton/packed.ptn.
 # The archives are made here by zip_write (stored), so the test needs no file. Runs the same under real Python
 # (see pyton/test.py).
 from packed import gzip_unpack, html_text, rtf_text, xlsx_text, pptx_text, epub_text, zip_write, text_bytes, bytes_text, utf8_text, cp_letter, office_text

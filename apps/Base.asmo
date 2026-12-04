@@ -1,26 +1,26 @@
 # Base.asmo - Base: tables kept on the disk, looked at and changed (NinuxOS v3.1.45; T108).
-# v3.1.65 - the tables lie in the database's own place on the disk (pyton/basedisk.py): a region kept for
+# v3.1.65 - the tables lie in the database's own place on the disk (pyton/basedisk.ptn): a region kept for
 # them alone, where each has a piece that grows, and a write is whole or not at all. A table that is still a
 # text of the cabinet is read from there and goes to the place the first time it is written. A disk that
 # has no such place (smaller than 64 MB): the cabinet, as before.
 # v3.1.69 - Q: `copy NAME to OBJECT` writes a table (or a view) as CSV into a text of the cabinet, `copy NAME from
 # OBJECT` adds the rows of such a text (its first line: the names of the columns). The first screen names the
 # tables that lie in the database's place. A statement may name several tables not fetched yet.
-# v3.1.75 - finding, fetching and writing the tables is pyton/based.py now (db_open, db_ask): what Base did for
+# v3.1.75 - finding, fetching and writing the tables is pyton/based.ptn now (db_open, db_ask): what Base did for
 # itself any program can do with two calls. Base is the first program on it.
 # v3.2.05 - P: Base as a page (T122): the object basepage (pages/Basepage.asmo) is the interface; its buttons are
 # the sockets tables, show and ask of this object, which write their answer into a copy of the page (basepage_out).
 # v3.2.07 - Based is folded into Base (T122): while Base runs it is the engine of the database - other programs ask
 # it by the relay of the kernel (the box "Base") or by the two texts of the cabinet `dbask` / `dbans` (the owner,
-# v3.1.76: "both, we shall see which works better"; pyton/basehere.py: db_far, db_ask_far); the key R is gone.
+# v3.1.76: "both, we shall see which works better"; pyton/basehere.ptn: db_far, db_ask_far); the key R is gone.
 #
-# The first program on pyton/tables.py. A table is one text object of the cabinet; Base opens it by its
+# The first program on pyton/tables.ptn. A table is one text object of the cabinet; Base opens it by its
 # name, or makes it: type a name; if there is no such table, type the names of its columns, a space between.
 # In the table: up / down a row, left / right a column, A a new row (a value for each column, Enter after
 # each), E or Enter change the value under the mark, D delete the row, S sort by the column of the mark
 # (again: the other way), O another table, ESC closes. Every change is written to the cabinet at once.
 # A value typed as a whole number is kept as a number, anything else as a text; nothing typed is "no value".
-# v3.1.61 - Q: a line of SQL, the language of PostgreSQL (pyton/sql.py): select ... from ... where ... order by,
+# v3.1.61 - Q: a line of SQL, the language of PostgreSQL (pyton/sql.ptn): select ... from ... where ... order by,
 # insert, update, delete, create table (... ) [strict], drop table, begin / commit / rollback. What a SELECT
 # gives is shown in the table's place; any other statement changes the tables, and they are written to the
 # cabinet at once - except between BEGIN and COMMIT, when nothing is written until COMMIT (and ROLLBACK
@@ -41,7 +41,7 @@ from tables import table_new, table_add, table_get, table_set, table_del, table_
 from look import look_load, look_changed, look_colour, look_element, look_size, look_slider, look_frame, look_fit, look_c, look_renew
 META = {"type": "icon", "label": "Base", "kind": "app"}
 
-LK = []         # the look of the system, as it was last read (pyton/look.py): no colour here is this program's own
+LK = []         # the look of the system, as it was last read (pyton/look.ptn): no colour here is this program's own
 
 
 def _c(role):

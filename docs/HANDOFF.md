@@ -1,11 +1,11 @@
-# NinuxOS - handoff (4 December 2026, v3.3.29)
+# NinuxOS - handoff (4 December 2026, v3.3.30)
 
 For whoever picks the work up next - another assistant, another session, or the owner himself. Read this first,
 then the top of `TODO.md`, then the documents it names for the task at hand.
 
 ## 1. Where we are
 
-- **Version 3.3.29**, branch `main` of `github.com/luskos/NinuxOS`; the owner's copy is
+- **Version 3.3.30**, branch `main` of `github.com/luskos/NinuxOS`; the owner's copy is
   `C:\Users\Vatlot\Desktop\Ninux\NinuxOS_v3`. Every release is a commit; `CHANGELOG.md` has one line a release,
   `TODO.md` the long note of each (newest at the top of the release list) and the open tasks (`- [ ] **Tnnn`).
 - **115 tasks open, 34 closed.** The full list with the owner's own words is in `TODO.md`.
@@ -18,7 +18,7 @@ then the top of `TODO.md`, then the documents it names for the task at hand.
   - Explorer browses USB sticks: FAT and exFAT, reading only (T145, part)
   - **the store (T154), steps 2 - 5** - see `docs/STORE.md`: a sealed, hidden, power-cut-safe store from 4 GiB to the
     end of the stick; Base keeps its tables in it; programs reach it only through **the keeper**
-    (`apps/Keeper.asmo`, `pyton/storehere.py`), each in a drawer of its own name, who asks told by the kernel
+    (`apps/Keeper.asmo`, `pyton/storehere.ptn`), each in a drawer of its own name, who asks told by the kernel
   - **T155, the relay network** - the owner's design written up in `docs/RELAY_NET.md` and the README. Design only.
   - **v3.3.20, T154 step 5b (first half)** - Explorer shows the store and hands a text to Npad (`docs/STORE.md`, 8);
     programs started by `spawn` are now known to the keeper (they were not answered at all before).
@@ -30,10 +30,16 @@ then the top of `TODO.md`, then the documents it names for the task at hand.
   - **v3.3.26 - v3.3.27, interface**: more windows follow their size (T05/T106; tools/planned.py's template), a window
     closes into its middle (T150); QC batch run.
   - **v3.3.28 - v3.3.29, formats** (T54 done): Reader reads .xlsx, .pptx, .epub, .html, .rtf, .gz, .ods, .odp
-    (pyton/packed.py), and UTF-8 is shown in the system's letters (Windows-1251) - Bulgarian as written. QC run.
-    T12 - T14 wait for Interfacer (a locked text). **Next by the owner's order: languages, kernel, programs**,
+    (pyton/packed.ptn), and UTF-8 is shown in the system's letters (Windows-1251) - Bulgarian as written. QC run.
+    T12 - T14 wait for Interfacer (a locked text).
+  - **v3.3.30, languages** (T156 - T159): the languages in the drawer `locales` at the top (the kernel sees only the
+    top's drawers); the programs' own texts translated (they ask the kernel: programs function 0x11 with 1);
+    235 texts each in Spanish and Russian; a language TREE per language and Langs (drawer system) to change it -
+    "like a subtitle file"; PyTon's libraries are .ptn (pyton/ptn.py runs them under Python). Every release that
+    adds screen texts runs tools/texts.py and writes the new ones (T159). Left of T156: a program's section out as a
+    pack of its own and in again. **Next by the owner's order: kernel, programs**,
     then low priority; on hold stays on hold. QC goes in batches: add to `docs/QC.md`, run it at the end of a group.
-- **Nothing is half-done in the sources**: v3.3.29 is committed and pushed, its sources in the owner's folder; his signed build (Puffus) is still to be made.
+- **Nothing is half-done in the sources**: v3.3.30 is committed and pushed, its sources in the owner's folder; his signed build (Puffus) is still to be made.
 
 ## 2. The owner's standing rules (keep them)
 
@@ -72,7 +78,7 @@ PyTon traps worth knowing before the first line:
 - A library may have no module-level constants or state.
 - A program must name in its own imports the names its libraries use.
 - The first function of an object without `_` in its name is the socket the kernel calls - name helpers `_like_this`.
-- Some files are CRLF (`pyton/basehere.py`) - keep their line endings.
+- Some files are CRLF (`pyton/basehere.ptn`) - keep their line endings.
 - Short jumps out of range: make them `near`.
 
 ## 4. How to build and test (on a Linux box)
@@ -111,7 +117,7 @@ owner then builds with Puffus on his PC.
 ## 6. A first message for the next session (paste it)
 
 > We continue NinuxOS (github.com/luskos/NinuxOS, my copy at C:\Users\Vatlot\Desktop\Ninux\NinuxOS_v3). Read
-> docs/HANDOFF.md first, then DIRECTIVE.md and docs/PARADIGM.md, then the top of TODO.md. We are at v3.3.29. Keep my
+> docs/HANDOFF.md first, then DIRECTIVE.md and docs/PARADIGM.md, then the top of TODO.md. We are at v3.3.30. Keep my
 > rules in HANDOFF section 2 - above all: the version goes up with every change, test in QEMU with a throwaway key
 > (never my key), don't touch MarsCraft. Go on with section 5 from item 1 (T154 step 6), release each step, and keep
 > going down the list without asking unless something cannot be undone.

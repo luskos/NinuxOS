@@ -79,7 +79,7 @@ def main():
     g['_filter']()
     say([g['NAMES'][i] for i in g['SHOWN']] == [n for n in g['NAMES'] if 'locked' in n] and len(g['SHOWN']) > 0,
         'narrowed by "locked": ' + ', '.join(g['NAMES'][i] for i in g['SHOWN']))
-    for name in ('pyton/locked.py', 'docs/OPISANIE.md', 'DIRECTIVE.md', 'docs/OBZOR.md', 'kernel/New.kasm'):
+    for name in ('pyton/locked.ptn', 'docs/OPISANIE.md', 'DIRECTIVE.md', 'docs/OBZOR.md', 'kernel/New.kasm'):
         g['flt'] = name
         g['_filter']()
         g['sel'] = 0

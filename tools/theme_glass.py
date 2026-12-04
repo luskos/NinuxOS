@@ -348,7 +348,7 @@ input { border-radius: 14px; background: #0B0D15; color: %(text)s; border: 1px s
 
 
 def look_head(name, prefix, numbers):
-    """the first lines of a style sheet: the name of the look and its colours by role (pyton/look.py reads them)"""
+    """the first lines of a style sheet: the name of the look and its colours by role (pyton/look.ptn reads them)"""
     roles = ('accent', 'on', 'text', 'text_dim', 'ground', 'panel', 'panel_hi', 'line', 'warn', 'bad')
     s = '/* look: %s' % name + chr(10) + 'prefix: %s' % prefix + chr(10)
     for r in roles:

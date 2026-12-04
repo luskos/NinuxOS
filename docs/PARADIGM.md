@@ -152,9 +152,9 @@ page/socket rule was never meant for them. 9.2's libraries are left for later, a
     inside; every interface drawn by hand; state in loose variables. Against 5.1, 6.2, 6.4.
     *Base: v3.2.06 a page of its own with sockets tables, show, ask; v3.2.07 Based folded into it (one object for the
     database: its page, its sockets, the engine for others by the relay and the cabinet).*
-9.2 `pyton/sql.py`, `tables.py`, `basedisk.py`, `based.py`, `basehere.py`, `parcels.py`, `parcelhere.py`,
+9.2 `pyton/sql.ptn`, `tables.py`, `basedisk.py`, `based.py`, `basehere.py`, `parcels.py`, `parcelhere.py`,
     `packed.py`, `notices.py`: source compiled into each program. Against 6.3.
-    *v3.2.11-12: both ways out are there - an object that serves by the relay (pyton/serve.py; Notifier is the first)
+    *v3.2.11-12: both ways out are there - an object that serves by the relay (pyton/serve.ptn; Notifier is the first)
     and a library as an object of compiled code loaded into the program (py2asm `--library` or META "type":
     "library"; `from libload import lib_load`; Wordkit, Libtry). The libraries above are not moved yet.*
 9.3 The tables of the database: text in the region of the disk, with no header, no META, no `parts:`. Against

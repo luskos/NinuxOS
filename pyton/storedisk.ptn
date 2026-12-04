@@ -5,7 +5,7 @@
 # again and security most than anything". The cabinet stays the system's - small, locked, checked at every start. What
 # is the user's - programs added, pictures, music, texts, a film - goes into the store: a stretch of the disk of its
 # own, read and written through calls of the system that see only that a program stays inside it. This library is the
-# rest. Like pyton/basedisk.py it is handed the calls as functions, so the same code runs over a disk played by a dict
+# rest. Like pyton/basedisk.ptn it is handed the calls as functions, so the same code runs over a disk played by a dict
 # (pyton/examples/storedisk_example.py: the power cut at every single write).
 #
 #   d = st_open([size, read, write, seal])    None if there is no store on this disk; st_here(): the system's own

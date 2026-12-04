@@ -1,0 +1,399 @@
+# Langs.asmo - Langs: the languages of the system, opened and changed by the one who speaks them (NinuxOS v3.3.30;
+# T156, T157 - the owner, 4 December 2026: "special program of the os that can open a language pack of a program ...
+# and can edit and replace, what needed, like movie sub change easy and peasy").
+#
+# A language is a TREE (tools/lang.py makes one for each, the object tree_XX in the drawer locales): a section for
+# every program, and in it a line a text - the English, a tab, the text in that language; an empty one is shown in
+# English. Langs shows the programs at the left and the chosen program's texts at the right; a text is changed in a
+# line at the foot, F2 keeps the tree and makes the language's table (lang_XX, what the system looks texts up in)
+# anew from it, and switches the language on - every program speaks it at once, no new build.
+#   L the next language    Tab: the programs / the texts    Up / Down, PgUp / PgDn
+#   Enter: change the text (Enter keeps it, ESC not)    F2: keep, and speak it    ESC: close
+# The tree is a text: Npad opens it too, and a tree a person wrote is shared as it is.
+
+from look import look_load, look_changed, look_colour, look_element, look_size, look_slider, look_frame, look_fit, look_c, look_renew
+META = {"type": "icon", "label": "Langs", "kind": "app", "task": "T157", "about": "Langs: the languages of the system - a program's texts changed by the one who speaks them."}
+
+LK = []
+
+
+def _c(role):
+    return look_c(LK, role)
+
+
+def _look_new():
+    return look_renew(LK)
+
+
+WX = 0
+WY = 0
+WW = 960
+WH = 600
+LEFT = 200
+TREES = []              # the names of the trees: tree_es, tree_ru ...
+LINES = []              # the tree, a line each (the head, [program], english \t theirs)
+PROGS = []              # [name, its first line, how many lines, how many written]
+ROWS = []               # the lines of the chosen program (numbers into LINES)
+tree = 0
+sel = 0
+ptop = 0
+row = 0
+rtop = 0
+side = 0
+editing = 0
+typed = ""
+status = ""
+changed = 0
+
+
+def draw(x, y):
+    fill_round(x + 24, y + 8, 48, 48, 0x1C1A32, 10)
+    fill_round(x + 30, y + 14, 26, 18, 0x0A84FF, 5)
+    fill_round(x + 40, y + 28, 26, 18, 0x3EB370, 5)
+    text(x + 36, y + 17, "A", 0xFFFFFF)
+    text(x + 48, y + 31, "Я", 0xFFFFFF)
+    icon_name(x, y, "Langs")
+
+
+def _rows():
+    return (WH - 66 - 70) // 18
+
+
+def _code():
+    return TREES[tree][5:]
+
+
+def _in_form(t):
+    # a text as the tree writes it (\n, \t, \\) -> as it is
+    out = []
+    i = 0
+    while i < len(t):
+        if t[i] == chr(92) and i + 1 < len(t):
+            c = t[i + 1]
+            if c == "n":
+                out.append(chr(10))
+            elif c == "t":
+                out.append(chr(9))
+            else:
+                out.append(c)
+            i = i + 2
+        else:
+            out.append(t[i])
+            i = i + 1
+    return "".join(out)
+
+
+def _collect():
+    while len(TREES) > 0:
+        TREES.pop()
+    n = ob_count()
+    i = 0
+    while i < n:
+        if ob_meta(i, "kind") == "langtree":
+            TREES.append(ob_meta(i, "name"))
+        i = i + 1
+
+
+def _load():
+    global sel, ptop, row, rtop, changed, status
+    while len(LINES) > 0:
+        LINES.pop()
+    while len(PROGS) > 0:
+        PROGS.pop()
+    sel = 0
+    ptop = 0
+    row = 0
+    rtop = 0
+    changed = 0
+    if len(TREES) == 0:
+        status = "No language tree in the cabinet (the build makes one for each language: tree_XX)."
+        return
+    for ln in load_text(TREES[tree]).split(chr(10)):
+        LINES.append(ln)
+    i = 0
+    while i < len(LINES):
+        ln = LINES[i]
+        if len(ln) > 2 and ln[0] == "[" and ln[len(ln) - 1] == "]":
+            PROGS.append([ln[1:len(ln) - 1], i + 1, 0, 0])
+        elif len(PROGS) > 0 and ln.find(chr(9)) >= 0:
+            p = PROGS[len(PROGS) - 1]
+            p[2] = p[2] + 1
+            if len(ln) > ln.find(chr(9)) + 1:
+                p[3] = p[3] + 1
+        i = i + 1
+    status = TREES[tree] + ": " + str(len(PROGS)) + " programs"
+    _rows_of()
+
+
+def _rows_of():
+    while len(ROWS) > 0:
+        ROWS.pop()
+    if len(PROGS) == 0:
+        return
+    p = PROGS[sel]
+    i = p[1]
+    while i < len(LINES) and not (len(LINES[i]) > 0 and LINES[i][0] == "["):
+        if LINES[i].find(chr(9)) >= 0:
+            ROWS.append(i)
+        i = i + 1
+
+
+def _parts(i):
+    ln = LINES[i]
+    k = ln.find(chr(9))
+    return [ln[0:k], ln[k + 1:]]
+
+
+def _head():
+    fill(WX + 12, WY + 38, WW - 24, 22, _c("ground"))
+    if len(TREES) > 0:
+        said = "Language: " + _code() + "  (L: the next of " + str(len(TREES)) + ")"
+        text(WX + 20, WY + 42, said, _c("on"))
+        if len(PROGS) > 0:
+            p = PROGS[sel]
+            text(WX + 20 + 8 * len(said) + 32, WY + 42, p[0] + ": " + str(p[3]) + " of " + str(p[2]) + " texts written", _c("text_dim"))
+
+
+def _list():
+    text_as_is(1)           # the names and the texts of the tree shown as written, not in the language the system
+    r = 0                   # speaks (Langs' own words around them are translated)
+    while r < _rows():
+        y = WY + 66 + r * 18
+        j = ptop + r
+        bg = _c("panel")
+        if j == sel:
+            bg = _c("panel_hi")
+        fill(WX + 12, y, LEFT - 8, 18, bg)
+        if j < len(PROGS):
+            p = PROGS[j]
+            text(WX + 18, y + 1, p[0][:14], _c("text"))
+            text(WX + LEFT - 64, y + 1, str(p[3]) + "/" + str(p[2]), _c("on"))
+        r = r + 1
+    text_as_is(0)
+
+
+def _page():
+    x = WX + LEFT + 12
+    w = WW - LEFT - 24
+    fill(x, WY + 66, w, _rows() * 18, _c("panel"))
+    if side == 1:
+        fill(x, WY + 66, 3, _rows() * 18, _c("accent"))
+    half = (w - 24) // 16
+    text_as_is(1)
+    r = 0
+    while r < _rows() and rtop + r < len(ROWS):
+        y = WY + 66 + r * 18
+        if rtop + r == row and side == 1:
+            fill(x + 4, y, w - 8, 18, _c("panel_hi"))
+        pr = _parts(ROWS[rtop + r])
+        text(x + 12, y + 1, pr[0][:half], _c("text_dim"))
+        if len(pr[1]) > 0:
+            text(x + 20 + half * 8, y + 1, pr[1][:half], _c("text"))
+        else:
+            text(x + 20 + half * 8, y + 1, "-", _c("text_dim"))
+        r = r + 1
+    text_as_is(0)
+
+
+def _foot():
+    fill(WX + 12, WY + WH - 66, WW - 24, 58, _c("ground"))
+    if editing == 1:
+        pr = _parts(ROWS[row])
+        text_as_is(1)
+        text(WX + 20, WY + WH - 64, pr[0][:(WW - 40) // 8], _c("text_dim"))
+        fill(WX + 16, WY + WH - 46, WW - 32, 18, _c("panel_hi"))
+        text(WX + 20, WY + WH - 45, (typed + "_")[-((WW - 48) // 8):], _c("text"))
+        text_as_is(0)
+        text(WX + 20, WY + WH - 24, "Type the text in this language   Enter: keep it   ESC: not   Backspace: a letter back", _c("text_dim"))
+        return
+    text(WX + 20, WY + WH - 62, status[:(WW - 40) // 8], _c("text"))
+    text(WX + 20, WY + WH - 24, "L: language   Tab: programs / texts   Enter: change   F2: keep and speak it   ESC: close", _c("text_dim"))
+
+
+def _all():
+    _head()
+    _list()
+    _page()
+    _foot()
+
+
+def _fnv(t):
+    h = 0x811C9DC5
+    for ch in t:
+        h = ((h ^ (ord(ch) & 255)) * 0x01000193) & 0xFFFFFFFF
+    return h
+
+
+def _u32(v):
+    return chr(v & 255) + chr((v >> 8) & 255) + chr((v >> 16) & 255) + chr((v >> 24) & 255)
+
+
+def _table():
+    # the tree -> the table the kernel looks texts up in ('NXLG', how many, the numbers and places, the texts) -
+    # as tools/lang.py makes it
+    said = {}
+    keys = []
+    for ln in LINES:
+        k = ln.find(chr(9))
+        if k <= 0 or ln[0] == "#" or k + 1 >= len(ln):
+            continue
+        h = _fnv(_in_form(ln[0:k]))
+        if str(h) not in said:
+            keys.append(h)
+        said[str(h)] = _in_form(ln[k + 1:])
+    keys = sorted(keys)
+    at = 8 + 8 * len(keys)
+    head = []
+    body = []
+    for h in keys:
+        t = said[str(h)]
+        head.append(_u32(h) + _u32(at))
+        body.append(t + chr(0))
+        at = at + len(t) + 1
+    return ["NXLG" + _u32(len(keys)) + "".join(head) + "".join(body), len(keys)]
+
+
+def _keep():
+    global status, changed
+    code = _code()
+    if save_text(TREES[tree], chr(10).join(LINES)) < 0:
+        status = "The tree could not be kept (no room in the cabinet?)."
+        return
+    tb = _table()
+    meta = "type:data" + chr(10) + "name:lang_" + code + chr(10) + "kind:language" + chr(10) + "data:the texts of the system: " + str(tb[1]) + " of them (made by Langs from " + TREES[tree] + ")" + chr(10) + "desktop:no" + chr(10) + "made:langs"
+    if save_object("lang_" + code, tb[0], meta) < 0:
+        status = "The tree is kept; its table could not be (no room in the cabinet?)."
+        return
+    changed = 0
+    if shell_ask("language " + code) < 0:
+        status = "Kept: " + str(tb[1]) + " texts. `language " + code + "` in the shell speaks it."
+        return
+    t = ticks()
+    while shell_state() != 2 and ticks() - t < 500:
+        poll()
+    status = "Kept, and spoken now: " + str(tb[1]) + " texts in " + code + "."
+
+
+def _choose(j):
+    global sel, ptop, row, rtop
+    if j < 0 or j >= len(PROGS):
+        return
+    sel = j
+    if sel < ptop:
+        ptop = sel
+    if sel >= ptop + _rows():
+        ptop = sel - _rows() + 1
+    row = 0
+    rtop = 0
+    _rows_of()
+    _all()
+
+
+def _go(j):
+    global row, rtop
+    if len(ROWS) == 0:
+        return
+    if j < 0:
+        j = 0
+    if j >= len(ROWS):
+        j = len(ROWS) - 1
+    row = j
+    if row < rtop:
+        rtop = row
+    if row >= rtop + _rows():
+        rtop = row - _rows() + 1
+    _page()
+
+
+def _edit_key(k):
+    global editing, typed, changed, status
+    if k == 27:
+        editing = 0
+    elif k == 13 or k == 10:
+        pr = _parts(ROWS[row])
+        LINES[ROWS[row]] = pr[0] + chr(9) + typed
+        p = PROGS[sel]
+        if len(pr[1]) == 0 and len(typed) > 0:
+            p[3] = p[3] + 1
+        elif len(pr[1]) > 0 and len(typed) == 0:
+            p[3] = p[3] - 1
+        changed = 1
+        status = "Changed - F2 keeps the tree and speaks it."
+        editing = 0
+    elif k == 8:
+        typed = typed[0:len(typed) - 1]
+    elif k >= 32 and (k < 0x80 or k >= 0xA0) and k < 256:
+        typed = typed + chr(k)
+    _all()
+
+
+def _resized():
+    global WW, WH
+    WW = window_w()
+    WH = window_h()
+    window(WX, WY, WW, WH, "Langs")
+    fill(WX + 4, WY + 34, WW - 8, WH - 38, _c("ground"))
+    _all()
+
+
+def open(sw, sh):
+    global WX, WY, side, tree, editing, typed
+    WX = (sw - WW) // 2
+    WY = (sh - 34 - WH) // 2
+    if WY < 0:
+        WY = 0
+    window(WX, WY, WW, WH, "Langs")
+    asked = window_w()
+    fill(WX + 4, WY + 34, WW - 8, WH - 38, _c("ground"))
+    _collect()
+    _load()
+    _all()
+    while True:
+        e = poll()
+        if _look_new() == 1:
+            fill(WX + 4, WY + 34, WW - 8, WH - 38, _c("ground"))
+            _all()
+        if e == 3:
+            _resized()
+        if e == 1:
+            k = key()
+            if editing == 1:
+                _edit_key(k)
+                continue
+            if k == 27:
+                break
+            if k == 9:
+                side = 1 - side
+                _all()
+            elif (k == ord("l") or k == ord("L")) and len(TREES) > 1:
+                tree = (tree + 1) % len(TREES)
+                _load()
+                _all()
+            elif k == 0x92:
+                _keep()
+                _all()
+            elif side == 0 and k == 0x80:
+                _choose(sel - 1)
+            elif side == 0 and k == 0x81:
+                _choose(sel + 1)
+            elif side == 0 and k == 0x87:
+                _choose(sel - _rows() + 1)
+            elif side == 0 and k == 0x88:
+                _choose(sel + _rows() - 1)
+            elif side == 0 and (k == 13 or k == 10):
+                side = 1
+                _all()
+            elif side == 1 and k == 0x80:
+                _go(row - 1)
+            elif side == 1 and k == 0x81:
+                _go(row + 1)
+            elif side == 1 and k == 0x87:
+                _go(row - _rows() + 1)
+            elif side == 1 and k == 0x88:
+                _go(row + _rows() - 1)
+            elif side == 1 and (k == 13 or k == 10) and len(ROWS) > 0:
+                editing = 1
+                typed = _parts(ROWS[row])[1]
+                _all()
+    cursor_hide()
+    return 0

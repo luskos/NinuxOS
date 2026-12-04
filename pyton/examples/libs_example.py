@@ -1,4 +1,4 @@
-# libs_example.py - a library loaded as an object of compiled code and called directly (T122 way 2, pyton/libload.py)
+# libs_example.py - a library loaded as an object of compiled code and called directly (T122 way 2, pyton/libload.ptn)
 from libload import lib_load
 
 L = lib_load("wordkit")

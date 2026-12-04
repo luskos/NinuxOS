@@ -1,4 +1,4 @@
-# vdna_example.py - pyton/vdna.py: a strain grown into its objects; the machine's own objects give the pieces they have
+# vdna_example.py - pyton/vdna.ptn: a strain grown into its objects; the machine's own objects give the pieces they have
 from vdna import vdna_split, vdna_needs, vdna_grow
 from formats import json_read
 

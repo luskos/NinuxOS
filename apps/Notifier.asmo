@@ -1,7 +1,7 @@
 # Notifier.asmo - Notifier: the notices of the system as an object that serves every program (NinuxOS v3.2.11; T19,
 # PARADIGM 6.3 - a thing several programs need is an object with sockets, not source copied into each).
-# A program says: notify("Chess", "mate - you have won") (pyton/notices.py), which hands the line to this object by
-# the relay (pyton/serve.py) and starts its socket `add`. The socket adds every line waiting to the text object
+# A program says: notify("Chess", "mate - you have won") (pyton/notices.ptn), which hands the line to this object by
+# the relay (pyton/serve.ptn) and starts its socket `add`. The socket adds every line waiting to the text object
 # `notices` (the last twenty kept); the desk shows the newest at the upper right for five seconds, as before.
 # Opened from the drawer, Notifier shows the notices kept. ESC closes.
 

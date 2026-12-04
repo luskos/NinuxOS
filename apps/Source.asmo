@@ -8,7 +8,7 @@
 # from the container ... everything must be closed with the administrator's passphrase, the source most of all."
 # The container (tools/source_container.py, 'NINUXSRC3') lies 1 GiB from the start of the stick. The kernel only
 # hands its sectors over (source_read); what they hold is noise until the passphrase has made the key
-# (pyton/locked.py). The passphrase is typed here, kept nowhere, and forgotten as soon as the key is made.
+# (pyton/locked.ptn). The passphrase is typed here, kept nowhere, and forgotten as soon as the key is made.
 #   the passphrase, Enter      then: type to narrow the list, up / down a line, left / right a screen, Enter opens
 #   Tab (before a thing is open): the texts in the build <-> the whole container of the stick
 #   in a thing: up / down, left / right; Tab reckons its sum and sets it against the list's; ESC goes back

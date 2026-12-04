@@ -100,6 +100,48 @@ def table(code):
     return b'NXLG' + struct.pack('<I', len(keys)) + head + body, len(keys), bad
 
 
+def out_form(text):
+    """in_form's other way: a new line written \\n, a tab \\t, a backslash \\\\"""
+    return text.replace('\\', '\\\\').replace('\n', '\\n').replace('\t', '\\t')
+
+
+def program_of(where):
+    """apps/Npad.asmo -> npad, objects/chronos.asmo.kasm -> chronos, kernel/... -> kernel, pages/Guide.asmo -> guide"""
+    if where.startswith('kernel/') or where.startswith('boot/'):
+        return 'kernel'
+    return os.path.basename(where).split('.')[0].lower()
+
+
+def tree(code):
+    """v3.3.30 (T156): the language as a TREE the user can change - a text object, a section a program, a line a text:
+    the English, a tab, the text in that language (empty: not written yet, shown in English). Langs (T157) opens it,
+    changes a line and makes the table lang_XX anew from it; Npad can open it too. The bytes are the system's
+    (Windows-1251, the Spanish letters in their places); a new line inside a text is written \\n, a tab \\t."""
+    shown = {}
+    for line in open(os.path.join(LANG, 'texts.tsv'), encoding='utf-8'):
+        p = line.rstrip('\n').split('\t')
+        if len(p) >= 5 and p[0][:1] != '#' and p[3] == 'yes':
+            shown[p[0]] = program_of(p[1])
+    said = {}
+    for line in open(os.path.join(LANG, code + '.tsv'), encoding='utf-8'):
+        p = line.rstrip('\n').split('\t')
+        if len(p) >= 2 and p[0][:1] != '#' and p[0] in shown:
+            said.setdefault(shown[p[0]], []).append((p[1], p[2] if len(p) > 2 else ''))
+    name = NAMES.get(code, code)
+    out = bytearray(('# The texts of NinuxOS in %s (%s): a language tree. [a program], then a line a text - the English,\n'
+                     '# a tab, the text in %s; an empty one is shown in English. Langs changes it (or Npad).\n'
+                     % (name, code, name)).encode('cp1251'))
+    for prog in sorted(said):
+        out += ('[%s]\n' % prog).encode('cp1251')
+        for english, other in said[prog]:
+            try:
+                tail = to_bytes(other)          # (already written as \n, \t, \\ in lang/XX.tsv - kept so)
+            except UnicodeEncodeError:
+                tail = b''
+            out += english.encode('cp1251', 'replace') + b'\t' + tail + b'\n'
+    return bytes(out)
+
+
 def letters(font):
     """the font (256 x 16 bytes) with the Spanish letters put together in their places"""
     font = bytearray(font)
@@ -162,6 +204,10 @@ def make(default=None, say=print):
                 'data:the texts of the system in %s: %d of them' % (NAMES.get(code, code), count), 'desktop:no', 'made:lang.py']
         open(out, 'wb').write(build_disk.make_object(data, meta))
         made.append((code, count))
+        tmeta = ['type:text', 'name:tree_%s' % code, 'kind:langtree', 'lang:%s' % code,
+                 'data:the language tree of %s - every program, its texts and theirs (Langs changes it)' % NAMES.get(code, code),
+                 'desktop:no', 'made:lang.py']
+        open(os.path.join(ADD, 'lang_tree_%s.asmo' % code), 'wb').write(build_disk.make_object(tree(code), tmeta))
         if code == default:
             meta[1] = 'name:lang'
             open(os.path.join(ADD, 'lang.asmo'), 'wb').write(build_disk.make_object(data, meta))

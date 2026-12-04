@@ -24,7 +24,7 @@
 #   s[i], s[-1], s[a:b:c], f"...{x:>8.2f}...", [x for ...], {x for ...}, {k: v for ...}
 #   print len str int float bool repr chr ord abs min max sum any all sorted reversed enumerate
 #   zip map filter range list tuple dict set divmod round pow input
-#   the methods of texts, lists, dicts and sets that prelude.py has (_m_NAME)
+#   the methods of texts, lists, dicts and sets that prelude.ptn has (_m_NAME)
 # Never: class - NinuxOS programs are made of objects (ASMO), not of classes.
 # Not yet: import, with, yield, **kwargs, nonlocal.
 # Different from Python: whole numbers are 63 bits; memory is not given back; a fraction prints
@@ -52,7 +52,7 @@ def compiler_print():
     changed - an update need not write again what was not touched (the version made all 41 programs differ each time)"""
     import hashlib
     h = hashlib.sha256()
-    for name in ('py2asm.py', 'prelude.py', 'runtime.inc', 'platform_ninux.inc', 'ninux_system.inc', 'libload.inc'):
+    for name in ('py2asm.py', 'prelude.ptn', 'runtime.inc', 'platform_ninux.inc', 'ninux_system.inc', 'libload.inc'):
         h.update(open(os.path.join(HERE, name), 'rb').read().replace(b'\r\n', b'\n'))
     return 'compiler ' + h.hexdigest()[:8]
 
@@ -61,7 +61,7 @@ def fail(node, text):
     raise CompileError('line %d: %s' % (getattr(node, 'lineno', 0), text))
 
 
-# name in prelude.py -> (the label in runtime.inc, how many values it takes)
+# name in prelude.ptn -> (the label in runtime.inc, how many values it takes)
 INTRINSICS = {
     '_type': ('i_type', 1), '_str_new': ('i_str_new', 1), '_sget': ('i_sget', 2), '_sset': ('i_sset', 3),
     '_list_new': ('i_list_new', 1), '_push': ('rt_list_push', 2), '_lget': ('i_lget', 2), '_heap': ('i_heap', 0),
@@ -103,24 +103,24 @@ SYSTEM = {
     'picture_fill': ('ii', 'n'), 'picture_show': ('iiii', 'n'), 'picture_tex': ('iiiiii', 'n'), 'picture_flat': ('iiiiii', 'n'),                                # of my own, shown with one call
     'data_take': ('s', 'i'), 'peek': ('i', 'i'),            # v3.1.16: an object's DATA copied into my memory once, read a byte at a time
     'hw': ('iiii', 'i'), 'hw_text': ('is', 'i'), 'battery': ('', 'i'),          # v3.0.65: the machine itself - only for a part of the system the kernel runs in ring 0
-    'text_big': ('iisii', 'n'), 'split': ('i', 'i'), 'language': ('i', 'i'),
+    'text_big': ('iisii', 'n'), 'split': ('i', 'i'), 'language': ('i', 'i'), 'text_as_is': ('i', 'n'),
     'window_w': ('', 'i'), 'window_h': ('', 'i'),          # v3.1.02: how big my window is now (poll() says 3 when it was pulled)
     'shell_ask': ('s', 'i'), 'shell_state': ('', 'i'), 'shell_answer': ('', 's'),      # v3.0.99: a line of the shell carried out for a program
     'ob_call_on': ('sssi', 'i'), 'ob_text': ('ss', 's'),
-    'base_room': ('', 'i'), 'base_read': ('ii', 's'), 'base_write': ('is', 'i'), 'store_room': ('', 'i'), 'store_read': ('ii', 's'), 'store_write': ('is', 'i'), 'store_seal': ('s', 's'), 'store_ask': ('s', 's'),       # v3.1.65 (T108): the database's own place on the disk (pyton/basedisk.py)
+    'base_room': ('', 'i'), 'base_read': ('ii', 's'), 'base_write': ('is', 'i'), 'store_room': ('', 'i'), 'store_read': ('ii', 's'), 'store_write': ('is', 'i'), 'store_seal': ('s', 's'), 'store_ask': ('s', 's'),       # v3.1.65 (T108): the database's own place on the disk (pyton/basedisk.ptn)
     'task_mine': ('', 'i'),
     'image_part': ('iisi', 'i'), 'look_tell': ('l', 'i'),      # v3.1.89: a picture inside an object's DATA (an element of the theme), mixed in
     'relay_put': ('ss', 'i'), 'relay_has': ('s', 'i'), 'relay_take': ('s', 's'),       # v3.1.76 (T119): a text handed to another running program
-    'wire_put': ('s', 'i'), 'wire_has': ('', 'i'), 'wire_take': ('', 's'),     # v3.1.94: the wire to the relay program of another machine (pyton/reach.py)
+    'wire_put': ('s', 'i'), 'wire_has': ('', 'i'), 'wire_take': ('', 's'),     # v3.1.94: the wire to the relay program of another machine (pyton/reach.ptn)
     'auth_get': ('s', 's'), 'auth_fields': ('s', 's'), 'auth_machine': ('', 's'), 'auth_set': ('ssss', 'i'),      # v3.2.67 (T130): Auth kept by the system
     'auth_clear': ('ss', 'i'), 'auth_verify': ('sss', 'i'),
-    'gpu_state': ('', 'i'), 'gpu_send': ('lii', 'i'), 'gpu_frame': ('i', 'i'), 'gpu_name': ('', 's'), 'gpu_started': ('', 'i'),     # v3.2.65: the GPU of the guest (pyton/gpu.py)
+    'gpu_state': ('', 'i'), 'gpu_send': ('lii', 'i'), 'gpu_frame': ('i', 'i'), 'gpu_name': ('', 's'), 'gpu_started': ('', 'i'),     # v3.2.65: the GPU of the guest (pyton/gpu.ptn)
     'source_read': ('ii', 'i'),         # v3.1.96: sectors of the locked source container of the stick, into my memory (peek reads them)
     'text_ui': ('iisii', 'i'), 'text_ui_w': ('si', 'i'), 'icon_name': ('iis', 'n'), 'admin_check': ('i', 'i'), 'stick_list': ('', 's'),   # v3.3.06: a desk icon's name      # v3.3.00: Inter, smooth (the object `letters`)
     'task_name': ('i', 's'), 'task_focus': ('i', 'n'), 'tasks_changes': ('', 'i'), 'task_focused': ('', 'i'),
 }
 
-# a built-in function of Python -> the function of prelude.py that does it
+# a built-in function of Python -> the function of prelude.ptn that does it
 BUILTINS = {
     'str': '_str', 'repr': '_repr', 'int': '_int', 'float': '_float', 'bool': '_bool', 'chr': '_chr',
     'ord': '_ord', 'abs': '_abs', 'sum': '_sum', 'any': '_any', 'all': '_all', 'sorted': '_sorted',
@@ -135,7 +135,7 @@ BINOPS = {ast.Add: 'rt_add', ast.Sub: 'rt_sub', ast.Mult: 'rt_mul', ast.Div: 'rt
 CMPOPS = {ast.Eq: 'rt_eq', ast.NotEq: 'rt_ne', ast.Lt: 'rt_lt', ast.LtE: 'rt_le', ast.Gt: 'rt_gt',
           ast.GtE: 'rt_ge', ast.In: 'rt_in', ast.NotIn: 'rt_notin', ast.Is: 'rt_is', ast.IsNot: 'rt_isnot'}
 
-# the functions of prelude.py that runtime.inc calls by itself
+# the functions of prelude.ptn that runtime.inc calls by itself
 RUNTIME_NEEDS = ['_add', '_sub', '_mul', '_truediv', '_floordiv', '_mod', '_pow', '_neg', '_eq', '_lt',
                  '_le', '_contains', '_dict_get', '_dict_set', '_bitop']
 
@@ -304,7 +304,7 @@ class Compiler:
         fail(node, 'the name %s is used but never given a value' % name)
 
     def find(self, name):
-        """the function a call by this name goes to, or None. prelude.py has its own names ('p:' + name):
+        """the function a call by this name goes to, or None. prelude.ptn has its own names ('p:' + name):
         a program may have a _helper of its own with the same name"""
         if self.fn.prelude:
             return 'p:' + name if 'p:' + name in self.funcs else None
@@ -1137,15 +1137,15 @@ class Compiler:
         if module in self.libraries_in:
             return
         self.libraries_in.add(module)
-        rest = self.add_source(open(os.path.join(HERE, module + '.py'), encoding='utf-8').read(), module + '.py',
+        rest = self.add_source(open(os.path.join(HERE, module + '.ptn'), encoding='utf-8').read(), module + '.ptn',
                                False, True)
         for st in rest:
             if isinstance(st, ast.ImportFrom) and st.module in LIBRARIES and not st.level:
                 self.add_library(st.module)
 
     def compile(self, source, filename):
-        prelude = open(os.path.join(HERE, 'prelude.py'), encoding='utf-8').read()
-        self.add_source(prelude, 'prelude.py', True)
+        prelude = open(os.path.join(HERE, 'prelude.ptn'), encoding='utf-8').read()
+        self.add_source(prelude, 'prelude.ptn', True)
         before = set(self.funcs)
         main_body = self.add_source(source, filename, False)
         user = [n for n in self.funcs if n not in before]
@@ -1295,7 +1295,7 @@ class Compiler:
             return o
         o += ['        align 8', 'rt_lib_blobs:']             # Windows: every library named, put in here
         for name in self.lib_names:
-            where = [os.path.join(self.source_dir, name + '.py'), os.path.join(HERE, name + '.py')]
+            where = [os.path.join(d, name + x) for d in (self.source_dir, HERE) for x in ('.ptn', '.py')]   # v3.3.30 (T158): PyTon's own are .ptn
             where = [w for w in where if os.path.exists(w)]
             if not where:
                 continue                                    # lib_load gives None, as the system does
@@ -1315,8 +1315,8 @@ class Compiler:
 
     def library(self, source, filename):
         """a library: its functions compiled into code of its own -> the bytes of its DATA (pyton/libload.inc)"""
-        prelude = open(os.path.join(HERE, 'prelude.py'), encoding='utf-8').read()
-        self.add_source(prelude, 'prelude.py', True)
+        prelude = open(os.path.join(HERE, 'prelude.ptn'), encoding='utf-8').read()
+        self.add_source(prelude, 'prelude.ptn', True)
         before = set(self.funcs)
         body = self.add_source(source, filename, False)
         user = [n for n in self.funcs if n not in before]

@@ -1,4 +1,4 @@
-# sql_example.py - pyton/sql.py: the language of PostgreSQL over tables kept as PyTon values.
+# sql_example.py - pyton/sql.ptn: the language of PostgreSQL over tables kept as PyTon values.
 # Runs the same under real Python (see pyton/test.py).
 from sql import sql
 

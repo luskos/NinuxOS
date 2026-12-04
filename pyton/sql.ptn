@@ -9,7 +9,7 @@
 # The engine under the language is ours and grows step by step. This is the first step:
 #
 #   from sql import sql
-#   db = {}                          a database: a dict of tables (each as pyton/tables.py keeps it)
+#   db = {}                          a database: a dict of tables (each as pyton/tables.ptn keeps it)
 #   r = sql(db, "select name, age from people where age > 30 order by age desc limit 5")
 #   r["columns"], r["rows"], r["note"]     ("SELECT 2", "INSERT 0 3" - as PostgreSQL says them)
 #

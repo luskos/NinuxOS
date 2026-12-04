@@ -1,4 +1,4 @@
-# parcels_example.py - pyton/parcels.py: the protocols of NET as code. Runs the same under real Python (pyton/test.py).
+# parcels_example.py - pyton/parcels.ptn: the protocols of NET as code. Runs the same under real Python (pyton/test.py).
 from parcels import sha256_hex, parcel_new, parcel_get, parcel_data, parcel_text, parcel_from, parcel_ok, parcel_pieces, parcel_join
 from parcels import msg_text, msg_seen, cmt_text, pic_image, snd_clip, link_to, video_frame, video_short, video_ad, who_hello
 

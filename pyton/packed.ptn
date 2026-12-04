@@ -2,7 +2,7 @@
 #
 # Most of the formats in use are something simple squeezed by one method, "deflate": ZIP archives, PNG
 # pictures, the streams inside PDF, .docx / .xlsx / .odt (which are ZIP archives of XML - and XML is read by
-# pyton/formats.py), gzip. So the first thing the system needs to read them is this method. Here it is,
+# pyton/formats.ptn), gzip. So the first thing the system needs to read them is this method. Here it is,
 # and the two containers nearest to hand. Bytes are lists of numbers 0 .. 255.
 #
 #   inflate(data, at=0)        -> the bytes unpacked from a deflate stream that begins at data[at]

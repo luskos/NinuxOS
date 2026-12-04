@@ -1,4 +1,4 @@
-# basedisk_example.py - pyton/basedisk.py over a disk played by a dict: tables kept, grown, moved, dropped -
+# basedisk_example.py - pyton/basedisk.ptn over a disk played by a dict: tables kept, grown, moved, dropped -
 # and the power cut at every single write, with a look at what is found afterwards.
 # Runs the same under real Python (see pyton/test.py).
 from basedisk import bd_open, bd_names, bd_load, bd_save, bd_drop, bd_used, bd_size

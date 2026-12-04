@@ -1,7 +1,7 @@
 # Keeper.asmo - the keeper of the store (NinuxOS v3.3.17; T154 step 5, T73).
 #
 # A part of the system: the kernel runs this object itself, in ring 0 (kernel/New.kasm, keeper_service), when a
-# program asks the store something (pyton/storehere.py). The kernel hands it the question with, on the first line, the
+# program asks the store something (pyton/storehere.ptn). The kernel hands it the question with, on the first line, the
 # name of the program that asks - the object of the cabinet whose code made the call, not anything it said. No program
 # reaches the store's sectors but through here (store_service answers only while the keeper runs).
 #

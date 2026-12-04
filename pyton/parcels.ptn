@@ -19,7 +19,7 @@
 # The number of a parcel (`id`) is the first 16 hex letters of the SHA-256 of its envelope lines and its DATA, as
 # the document asks. Not here yet: `sig` (the kernel has Ed25519 for itself, a program has no call for it) and the
 # closing of the DATA to others (part 5). How a parcel goes from one program to another on the same machine is the
-# relay (pyton/parcelhere.py); between machines it is Meta Net's part.
+# relay (pyton/parcelhere.ptn); between machines it is Meta Net's part.
 
 def _pc_rot(x, n):
     return ((x >> n) | (x << (32 - n))) & 0xFFFFFFFF

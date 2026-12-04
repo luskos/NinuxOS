@@ -229,7 +229,7 @@ gc_ss_out:
         pop rbx
         retq
 
-; ---- v3.2.65: the GPU for NinuxOS's programs (+0x118, number 0x21; pyton/gpu.py) --------------------------------
+; ---- v3.2.65: the GPU for NinuxOS's programs (+0x118, number 0x21; pyton/gpu.ptn) --------------------------------
 ; The guest's servant nxgpu (tools/guest/nxgl/nxgpu.c) watches a place of the guest's memory: the head at guest-
 ; physical GP_AT, the commands 4 KB on, the picture 4 MB on. rsi = four values: what, then three by it:
 ;   0  -> 0 no guest on a core of its own, 1 it starts (no servant yet), 2 ready, 3 drawing

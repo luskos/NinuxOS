@@ -1,4 +1,4 @@
-# json_csv_xml.py - JSON, CSV and XML (pyton/formats.py) read and written.
+# json_csv_xml.py - JSON, CSV and XML (pyton/formats.ptn) read and written.
 # Runs the same under real Python (see pyton/test.py).
 from formats import json_read, json_write, csv_read, csv_write, xml_read, xml_write, xml_element, xml_find, xml_all
 

@@ -1,0 +1,56 @@
+qemu -smp 2 -m 2G -cpu max
+# QC (docs/QC.md, languages): the texts of the desk's programs in Spanish, then Russian (T68, v3.3.30) - Deskoff's
+# help, Explorer, Reader; Langs (T157): a line changed and kept with F2; `sys language en` back to English at the end.
+waitlog [chain] the system started 120
+wait 6
+moveto 447 323
+click
+click
+wait 8
+type sys language es
+wait 4
+type help
+wait 4
+snap l_00_es_help
+type run explorer
+wait 25
+snap l_01_es_explorer
+key esc
+wait 6
+type sys language ru
+wait 4
+type run reader
+wait 25
+snap l_02_ru_reader
+key esc
+wait 6
+type help
+wait 4
+snap l_03_ru_help
+type run langs
+wait 25
+snap l_05_langs
+key tab
+wait 2
+key ret
+wait 2
+key backspace
+key backspace
+key backspace
+key backspace
+key backspace
+key backspace
+key backspace
+key backspace
+text QC hola
+key ret
+wait 2
+snap l_06_langs_edit
+key f2
+wait 15
+snap l_07_langs_kept
+key esc
+wait 6
+type sys language en
+wait 4
+snap l_04_en

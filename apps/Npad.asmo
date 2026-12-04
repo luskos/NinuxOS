@@ -41,7 +41,7 @@ from look import look_load, look_changed, look_colour, look_element, look_size, 
 from storehere import sh_handed, sh_hload, sh_hsave, sh_hdone
 META = {"type": "icon", "label": "Npad", "kind": "app", "icon": "icon_notepad"}
 
-LK = []         # the look of the system, as it was last read (pyton/look.py): no colour here is this program's own
+LK = []         # the look of the system, as it was last read (pyton/look.ptn): no colour here is this program's own
 
 
 def _c(role):

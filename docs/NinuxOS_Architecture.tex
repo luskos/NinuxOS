@@ -1,4 +1,4 @@
-% NinuxOS_Architecture.tex - the system and the files of the project, as of v3.3.29.
+% NinuxOS_Architecture.tex - the system and the files of the project, as of v3.3.30.
 % Written anew on 10 October 2026 from the running system and its disk image; the old
 % document was lost with the disk.   pdflatex NinuxOS_Architecture.tex  (twice, for the contents)
 \documentclass[11pt,a4paper]{article}
@@ -16,7 +16,7 @@
 \setlist{itemsep=2pt,topsep=4pt}
 
 \title{NinuxOS\\[4pt]\large Architecture of the system and of the project\\[2pt]
-\normalsize project version 3.3.29 \quad (the system on the disk: the v2.9.59 kernel)}
+\normalsize project version 3.3.30 \quad (the system on the disk: the v2.9.59 kernel)}
 \author{}
 \date{10 October 2026}
 
@@ -523,7 +523,7 @@ syntax is exactly Python's, and writes assembly in NASM's syntax, which the asse
 
 \paragraph{The three layers.}
 \file{pyton/runtime.inc} is a small core in assembly: memory, whole numbers, comparing, lists,
-dicts, functions as values, exceptions. \file{pyton/prelude.py} is the rest of the language written
+dicts, functions as values, exceptions. \file{pyton/prelude.ptn} is the rest of the language written
 in PyTon itself --- texts, fractions, \texttt{str()}, slices, sorting, every method --- and is
 compiled together with each program; only the functions a program needs go into it. A platform
 file connects the two to the outside.
@@ -725,7 +725,7 @@ lie, the bytes as they were, 1 if it is squeezed (deflate; only things of 1 MB a
 16 MB), its SHA-256 - parted by tabs. The key is PBKDF2 with HMAC-SHA-256 of the owner's passphrase (the line of
 \file{build/key/archive.pass}, never in git, never on the stick) and the salt; block $B$ (32 bytes) of the stream
 that hides thing $F$ is SHA-256(key, $F$, $B$), the two numbers as 4 bytes with the big end first - so any part of a
-thing is opened without the parts before it. \file{pyton/locked.py} is the same reckoning in PyTon
+thing is opened without the parts before it. \file{pyton/locked.ptn} is the same reckoning in PyTon
 (\texttt{lk\_key}, \texttt{lk\_check}, \texttt{lk\_open}, \texttt{lk\_sum\_new/add/end}); the tool checks itself
 against it. It is checked without the passphrase and read only with it.
 
@@ -1363,7 +1363,7 @@ corner and \texttt{window\_sizing} gives it, when the button is let go, a pictur
 
 \subsection{JSON, CSV and XML (v3.1.03)}\label{sec:formats}
 
-\file{pyton/formats.py} is a library written in PyTon: \texttt{json\_read}, \texttt{json\_write},
+\file{pyton/formats.ptn} is a library written in PyTon: \texttt{json\_read}, \texttt{json\_write},
 \texttt{csv\_read}, \texttt{csv\_write}, \texttt{xml\_read}, \texttt{xml\_write}. A program asks
 for it with \texttt{from formats import ...}; \file{py2asm.py} adds the file as a source whose
 functions are compiled only when they are called. An XML element is a dict with \texttt{tag},

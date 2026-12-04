@@ -34,7 +34,7 @@ TEMPLATE = '''# {name}.asmo - {name} ({task}): a place kept for it. {what}
 from look import look_load, look_changed, look_colour, look_element, look_size, look_slider, look_frame, look_fit, look_c, look_renew
 META = {{"type": "icon", "label": "{name}", "kind": "app", "state": "planned", "task": "{task}", "about": "{what}"}}
 
-LK = []         # the look of the system, as it was last read (pyton/look.py): no colour here is this program's own
+LK = []         # the look of the system, as it was last read (pyton/look.ptn): no colour here is this program's own
 
 
 def _c(role):

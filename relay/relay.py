@@ -8,7 +8,7 @@
 #   python relay.py --wire tcp:127.0.0.1:5599       the wire is QEMU's second serial port (the trial)
 #   python relay.py --wire tcp:127.0.0.1:5599 --once    ... and end when the wire is closed
 #
-# One wire, to one NinuxOS. On it only frames of ours go: a line "~LENGTH", then a parcel (pyton/parcels.py: an
+# One wire, to one NinuxOS. On it only frames of ours go: a line "~LENGTH", then a parcel (pyton/parcels.ptn: an
 # envelope of lines key:value, an empty line, the DATA). The relay answers the proto `nx.far/1`
 # (docs/PROTOCOLS.md, part 10):
 #   hello -> here      who it is

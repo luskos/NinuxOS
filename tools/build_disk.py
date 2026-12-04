@@ -629,6 +629,19 @@ def project_drawer(img, tables, called=b'project'):
     sys.exit('build: the empty drawer `samples` is not as expected - a new drawer cannot be made from it')
 
 
+def locales(img, tables, paths, changed):
+    """v3.3.30: the languages (lang_XX) in a drawer of their own at the TOP of the cabinet, `locales`. They were in
+    the drawer project, made while the top was still full - so project lay inside another drawer, where the kernel
+    (it knows the drawers of the top only) never found them: `language es` said there was no such language. Called
+    after the sources are closed, when the top has room again."""
+    if not paths:
+        return
+    drawer = project_drawer(img, tables, b'locales')
+    for path in paths:
+        said, line = add_object(img, tables, open(path, 'rb').read(), os.path.splitext(os.path.basename(path))[0], drawer)
+        changed.append('added, in the drawer locales: ' + said)
+
+
 REMOVED = set()                         # the lines of the Sentinel's list that speak of objects the build took out
 
 
@@ -1357,7 +1370,7 @@ def main():
     planned = [r.strip() for r in open(planned).read().splitlines() if r.strip() and not r.startswith('#')] if os.path.exists(planned) else []
     kept = project_drawer(img, tables, b'planned') if planned else None
     for path in sorted(glob.glob(os.path.join(ROOT, 'build', 'add', '*.asmo'))):      # (the languages) goes into the drawer project
-        if os.path.basename(path).startswith('lang') and not a.nothing_inside:
+        if os.path.basename(path).startswith('lang_') and not a.nothing_inside:
             later.append(path)
             continue
         if os.path.splitext(os.path.basename(path))[0] in planned + ['based']:       # (v3.1.76: Based too - the top of the cabinet is full, and a program is found by its name wherever it lies)
@@ -1387,9 +1400,6 @@ def main():
     if not a.nothing_inside:
         drawer = project_drawer(img, tables)
         project_inside(img, tables, drawer, changed, a.source_inside, a.sources_clear)
-        for path in later:
-            said, line = add_object(img, tables, open(path, 'rb').read(), os.path.splitext(os.path.basename(path))[0], drawer)
-            changed.append('added, in the drawer project: ' + said)
     if a.compare:
         compare_programs(nasm, img, tables, project_drawer(img, tables, b'compare'), changed)
 
@@ -1436,11 +1446,16 @@ def main():
     img[SECTOR:SECTOR + KERNEL_ROOM] = kernel + bytes(KERNEL_ROOM - len(kernel))
     uefi = not a.plain_kernel and not a.old_boot
     mapped = None
+    if later and not (changed and not a.no_seal):
+        locales(img, tables, later, changed)
+        later = []
     if changed and not a.no_seal:
         # v3.1.98: the map of the disk. The UEFI start and the boot sector are made after the seal (the seal may
         # move an object); what they will be is made here on a copy, and looked at again when they are there
         if not a.sources_clear:
             close_sources(img, tables, changed)
+        locales(img, tables, later, changed)
+        later = []
         tmp = bytearray(img)
         if uefi:
             uefi_volume(nasm, tmp, all_tables(tmp), [])

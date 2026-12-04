@@ -3348,7 +3348,7 @@ take_says_done:
 ; ---- v3.2.01: the tables of the database, checked at every start --------------------------------------
 ; The place of the database (32768 sectors, 98304 from the start of the system) begins with its list, kept twice
 ; (sectors 0 .. 15 and 16 .. 31): a text - "NXBASE1 serial", a line "name start room sectors sum" a table, "END
-; serial" (pyton/basedisk.py). The sum is over the letters of the table as they lie, up to the zero that ends
+; serial" (pyton/basedisk.ptn). The sum is over the letters of the table as they lie, up to the zero that ends
 ; them: s = s * 31 + letter, kept to 32 bits. Here every table that has a sum is read and reckoned again.
 ; rbx = 64 KB of room: the list in its first 16 KB, a table 32 KB at a time behind them.
 BASE_IN equ 98304

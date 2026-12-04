@@ -61,8 +61,9 @@ def main():
         src = os.path.join(EX, name + '.py')
         asm = os.path.join(OUT, name + '.asm')
         exe = os.path.join(OUT, name + '.exe')
-        env = dict(os.environ, PYTHONPATH=HERE)             # the libraries of PyTon (pyton/formats.py) are Python too
-        want = subprocess.run([sys.executable, src], capture_output=True, text=True, encoding='utf-8', env=env)
+        env = dict(os.environ, PYTHONPATH=HERE)             # the libraries of PyTon (pyton/formats.ptn) are Python too:
+        want = subprocess.run([sys.executable, os.path.join(HERE, 'ptn.py'), src],     # ptn.py finds .ptn (T158)
+                              capture_output=True, text=True, encoding='utf-8', env=env)
         r = subprocess.run([sys.executable, os.path.join(HERE, 'py2asm.py'), src, '-o', asm],
                            capture_output=True, text=True)
         if r.returncode != 0:

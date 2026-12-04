@@ -4,9 +4,9 @@
 # fetch it when a statement first names it, write the tables back after every statement that is not inside a
 # transaction, free the place of one that was dropped - is here, for any program:
 #
-#   s = db_start(io, cab)        io = [room, read, write] of the place (pyton/basedisk.py), or None: no place
+#   s = db_start(io, cab)        io = [room, read, write] of the place (pyton/basedisk.ptn), or None: no place
 #                                cab = [has(name), load(name), save(name, text)] of the cabinet, or None
-#   r = db_ask(s, text, clock)   one statement of SQL (pyton/sql.py): {"columns", "rows", "note"};
+#   r = db_ask(s, text, clock)   one statement of SQL (pyton/sql.ptn): {"columns", "rows", "note"};
 #                                a refusal is a ValueError that says what PostgreSQL would say
 #   db_tables(s)                 the names that lie in the place
 #   db_where(s, name)            1 in the place, 2 a text of the cabinet, 0 nowhere
@@ -15,12 +15,12 @@
 #
 # v3.3.16 (T154, step 4): s = db_start(io, cab, store) - with the store the tables live in it; since v3.3.17 the store
 # is handed as its calls, [save(path, text, kind), load(path), list(drawer), kind(path), drop(path), info()] - on
-# NinuxOS those of pyton/storehere.py: the keeper roots Base in its own drawer, base/ (T73). The first time, every table of Base's 16 MB is copied into it, each read back and compared; only
+# NinuxOS those of pyton/storehere.ptn: the keeper roots Base in its own drawer, base/ (T73). The first time, every table of Base's 16 MB is copied into it, each read back and compared; only
 # when all are whole does "base/.from" say so and the store take over. Base's old place is left as it was (not
 # written again, not wiped): the copy can always be made anew from it until the owner retires it. If one table does
 # not come back whole, the store is not used and Base goes on in its old place.
 #
-# On NinuxOS a program does not make io and cab itself: `s = db_open()` of pyton/basehere.py does, and
+# On NinuxOS a program does not make io and cab itself: `s = db_open()` of pyton/basehere.ptn does, and
 # `db_now()` there is the clock. This file knows nothing of the system, so pyton/test.py runs it over a disk and
 # a cabinet played by dicts.
 #
@@ -35,7 +35,7 @@ from tables import table_text, table_from
 # v3.1.76 - the engine as a program of its own (apps/Based.asmo) is asked with a text and answers with one:
 #   db_request(id, clock, text) -> the question          db_parse_request(t) -> [id, clock, text] or None
 #   db_reply(id, r, why) -> the answer (r None: refused) db_parse_reply(t) -> r, or the refusal as a ValueError
-# How the texts travel - the relay of the kernel, or two texts of the cabinet - is pyton/basehere.py.
+# How the texts travel - the relay of the kernel, or two texts of the cabinet - is pyton/basehere.ptn.
 
 
 def _bs_cut(t):

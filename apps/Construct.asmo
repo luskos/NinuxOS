@@ -7,7 +7,7 @@
 # and the update goes on in a second phase"):
 #   1. the strain read; its signature checked by the kernel (hw 27: ed25519, the build's key the Sentinel trusts) - a
 #      strain not signed by this system's build key, or changed after, is refused and nothing is written
-#   2. every gene grown (pyton/vdna.py): the strain's own pieces unpacked, the others taken from this machine's objects
+#   2. every gene grown (pyton/vdna.ptn): the strain's own pieces unpacked, the others taken from this machine's objects
 #      where the strain says they lie; each gene's SHA-256 checked before anything is written
 #   3. phase one - if the kernel changed: the kernel (hw 28) and the Sentinel's list written; the rest waits in the
 #      object strain_next (the strain's name); `restart`, and `strain` alone goes on with phase two

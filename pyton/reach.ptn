@@ -6,7 +6,7 @@
 # for win/mac/linux/android."
 #
 # So this machine knows no IP, no DNS, no TCP, no TLS. It has one wire (wire_put, wire_has, wire_take - the
-# kernel's) and on it only parcels of ours (pyton/parcels.py) go, each in a frame:
+# kernel's) and on it only parcels of ours (pyton/parcels.ptn) go, each in a frame:
 #
 #       ~LENGTH            a line: the sign ~ and how many letters the parcel has
 #       the parcel         its envelope, an empty line, its DATA

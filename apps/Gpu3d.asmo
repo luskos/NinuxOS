@@ -1,4 +1,4 @@
-# Gpu3d.asmo - the GPU from a program of NinuxOS (v3.2.65; the GPU path, pyton/gpu.py).
+# Gpu3d.asmo - the GPU from a program of NinuxOS (v3.2.65; the GPU path, pyton/gpu.ptn).
 #
 # A scene is built here, in PyTon - cubes turning over a floor - and drawn by the NVIDIA card that the Linux guest
 # holds (`guest start` in the shell first: the guest on a core of its own, its servant nxgpu waits). Every frame

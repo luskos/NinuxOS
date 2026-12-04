@@ -1602,7 +1602,7 @@ ninux_base_write_done:
         pop r12
         pop rbx
         ret
-; v3.3.15 (T154, step 3): the store - the same three calls as Base, on the store (pyton/storedisk.py), and a seal
+; v3.3.15 (T154, step 3): the store - the same three calls as Base, on the store (pyton/storedisk.ptn), and a seal
 sys_store_room:                         ; -> how many sectors the store has; 0: none on this disk, or locked
         push rbx
         mov edi, 0x26
@@ -1741,7 +1741,7 @@ sys_store_seal:                         ; (text) -> its seal: 32 letters only th
         pop r12
         pop rbx
         ret
-sys_store_ask:                          ; (question) -> the keeper's answer (v3.3.17, T154 step 5 / T73: pyton/storehere.py)
+sys_store_ask:                          ; (question) -> the keeper's answer (v3.3.17, T154 step 5 / T73: pyton/storehere.ptn)
         push rbx                        ; the answer comes into a room of 2 MB taken once from the system, then
         push r12                        ; is copied into a text of its own length
         push r13
@@ -2188,6 +2188,8 @@ ninux_lt_string:                        ; rdi, rsi = x, y; rdx = a text; ecx = t
         mov r14d, ecx
         mov r15d, r8d
         mov ebp, r9d
+        call ninux_lang_text            ; v3.3.30 (T156): the text in the system's language, if it has one
+        mov rbx, rax
         call ninux_letters
         test rax, rax
         jz .classic
@@ -2250,6 +2252,42 @@ ninux_lt_string:                        ; rdi, rsi = x, y; rdx = a text; ecx = t
         pop r12
         pop rbp
         pop rbx
+        ret
+
+ninux_lang_text:                        ; rbx = a text -> rax = it in the language the system speaks, or rbx itself
+        cmp byte [rel ninux_lang_off], 0 ; (v3.3.30, T156): the kernel looks it up in lang_XX and writes the
+        jne .same                       ; translation into ninux_lang_room; a program that shows English as
+        xor r9d, r9d                    ; written (Langs) says text_as_is(1)
+.len:
+        cmp byte [rbx + r9], 0
+        je .ask
+        inc r9
+        cmp r9, 0x1000
+        jb .len
+        jmp .same
+.ask:
+        test r9, r9
+        jz .same
+        lea rdx, [rel ninux_lang_ask]   ; the text, its length, the room, its size
+        mov [rdx], rbx
+        mov [rdx + 8], r9
+        lea rcx, [rel ninux_lang_room]
+        mov [rdx + 16], rcx
+        mov qword [rdx + 24], 1024
+        mov edi, 0x11
+        mov esi, 1
+        mov rax, [rel ninux_api]
+        call [rax + 0x118]
+        cmp rax, -1
+        je .same
+        lea rax, [rel ninux_lang_room]
+        ret
+.same:
+        mov rax, rbx
+        ret
+
+sys_text_as_is:                         ; (1): my texts shown as written, never translated; (0) translated again
+        mov [rel ninux_lang_off], dil
         ret
 
 ninux_len8:                             ; rdi = a text -> rax = 8 x its length (the classic letters' width; at most 200)
@@ -2646,6 +2684,9 @@ ninux_fr_name:  db 'frame_look', 0
 ninux_fs_name:  db 'frame_side', 0
         align 8
 ninux_stick_room: dq 0
+ninux_lang_off: dq 0
+ninux_lang_ask: times 4 dq 0
+ninux_lang_room: times 1024 db 0
 ninux_keeper_room: dq 0
 ninux_flat_stride: dq 0
 ninux_flat_hw:  dq 0

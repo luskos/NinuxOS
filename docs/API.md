@@ -108,7 +108,7 @@ not know.
 | 0x1D | the look that is on, told to the kernel | `look_tell` | |
 | 0x1E / 0x1F | the wire to another machine's relay: send / has, take | `wire_put`, `wire_has`, `wire_take` | |
 | 0x20 | sectors of the locked source container of the stick | `source_read` | |
-| 0x21 | v3.2.65: the GPU of the guest (`rsi` = 4 values: 0 state, 1 commands in, 2 the picture out, 3 the renderer's name, 4 the servant's start number - v3.2.66) | `gpu_state`, `gpu_send`, `gpu_frame`, `gpu_name` (pyton/gpu.py) | |
+| 0x21 | v3.2.65: the GPU of the guest (`rsi` = 4 values: 0 state, 1 commands in, 2 the picture out, 3 the renderer's name, 4 the servant's start number - v3.2.66) | `gpu_state`, `gpu_send`, `gpu_frame`, `gpu_name` (pyton/gpu.ptn) | |
 | 0x22 | v3.2.67 (T130): Auth - the vault (kernel/Vault.kasm; `rsi` = 6 values: 0 my own field, 1 set one (system programs, the administrator's password), 2 an object's field names, 3 the machine's identity, 4 an Ed25519 signature checked, 5 all of an object's fields gone) | `auth_get`, `auth_set`, `auth_fields`, `auth_machine`, `auth_verify`, `auth_clear` | 1, 2, 5: the kernel checks the Sentinel's list itself |
 | other | -1 (`split_service`: "no such number") | | |
 

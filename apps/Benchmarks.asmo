@@ -13,7 +13,7 @@
 from look import look_load, look_changed, look_colour, look_c, look_renew
 META = {"type": "icon", "label": "Benchmarks", "kind": "app"}   # (the label must be the name: the shield knows a program by it)
 
-LK = []         # the look of the system, as it was last read (pyton/look.py)
+LK = []         # the look of the system, as it was last read (pyton/look.ptn)
 
 
 def _c(role):

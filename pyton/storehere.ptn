@@ -12,7 +12,7 @@
 # Every call is a question to the keeper (apps/Keeper.asmo), which the kernel runs itself and tells who asks: the
 # program sees only the drawer of its own name - "letters/to mother" asked by Npad is npad/letters/to mother in the
 # store. The programs that show the whole store (Explorer, Files) see all of it. This file calls the system, so it is
-# not run under real Python; pyton/storedisk.py is the store itself.
+# not run under real Python; pyton/storedisk.ptn is the store itself.
 
 def _sh_ask(what, path, kind, text):
     a = store_ask(what + "\t" + path + "\t" + kind + "\n" + text)

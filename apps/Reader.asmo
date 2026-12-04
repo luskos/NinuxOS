@@ -7,7 +7,7 @@
 # an archive by Zipper.
 #   Up / Down choose a document (at the left) - Tab to the text, where Up / Down, PgUp / PgDn, Home / End scroll
 #   ESC closes
-# The PDF's text: pyton/packed.py pdf_text - for PDFs whose fonts keep letters as letters (most made from text);
+# The PDF's text: pyton/packed.ptn pdf_text - for PDFs whose fonts keep letters as letters (most made from text);
 # a scanned page has no text to read, only a picture.
 
 from packed import pdf_text, office_text, bytes_text, utf8_text, gzip_unpack, html_text, rtf_text, xlsx_text, pptx_text, epub_text

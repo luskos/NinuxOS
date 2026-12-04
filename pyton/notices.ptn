@@ -13,7 +13,7 @@
 
 
 def notify(who, what):
-    # v3.2.11: handed to the object Notifier (pyton/serve.py), which keeps it; with no Notifier, kept here as before
+    # v3.2.11: handed to the object Notifier (pyton/serve.ptn), which keeps it; with no Notifier, kept here as before
     if relay_put("Notifier", chr(10) + who + ": " + what) != 0:
         if open_with("notifier", "add", "notifier") >= 0:
             return 1

@@ -1,4 +1,4 @@
-# tables_example.py - the tables of pyton/tables.py: made, changed, searched, sorted, written and read back.
+# tables_example.py - the tables of pyton/tables.ptn: made, changed, searched, sorted, written and read back.
 # Runs the same under real Python (see pyton/test.py).
 from tables import table_new, table_add, table_get, table_set, table_del, table_find, table_where, table_sort, table_count, table_columns, table_text, table_from
 

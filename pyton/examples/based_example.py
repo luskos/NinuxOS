@@ -1,4 +1,4 @@
-# based_example.py - pyton/based.py over a disk and a cabinet played by dicts: the database as two calls.
+# based_example.py - pyton/based.ptn over a disk and a cabinet played by dicts: the database as two calls.
 # Runs the same under real Python (see pyton/test.py).
 from based import db_start, db_ask, db_tables, db_where, db_text, db_put
 from basedisk import bd_used

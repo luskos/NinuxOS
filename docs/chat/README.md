@@ -140,7 +140,7 @@ In short, in the order it happened:
 228. v3.2.21: The curtain slides, its clock ticks; chat history off git; vDNA paper
 227. v3.2.20: help lists every word in columns; flat taskbar icons; the bags (B) on the taskbar
 226. v3.2.19: Refactoring R2: texts built in linear time; tasks by kind
-225. v3.2.18: Refactoring R1: the look helpers in one place (pyton/look.py)
+225. v3.2.18: Refactoring R1: the look helpers in one place (pyton/look.ptn)
 224. v3.2.17: Pages: answers visible and kept line by line; v3.2.08 - 16 checked in QEMU
 223. v3.2.16: T20 put right (no more clipped switcher); T21 and T22: Wi-Fi/Bluetooth badges in the curtain
 222. v3.2.15: T20 finished: a real battery icon on the taskbar, filled to the per cent
@@ -162,7 +162,7 @@ In short, in the order it happened:
 206. v3.1.99: `update GO` takes the whole disk; the kernel no longer lays small new objects over the copy of the cabinet's table
 205. v3.1.98: the map of the disk (the object diskmap) with the sums of the fixed stretches, checked at every start
 204. v3.1.97: the texts of the project inside the build itself (disk.img, 64 MB in); Source on the desk reads them as text
-203. v3.1.96: the source read inside NinuxOS: container NINUXSRC3, pyton/locked.py, the program Source, the check of the container at every start
+203. v3.1.96: the source read inside NinuxOS: container NINUXSRC3, pyton/locked.ptn, the program Source, the check of the container at every start
 202. v3.1.95: the source container on the stick is locked (OpenPGP AES-256); program sources no longer in the clear inside the image
 201. v3.1.94: Reach and relay/relay.py: the outside through the relay program of another machine (QEMU trial wire)
 200. v3.1.93: the build places objects as the kernel does: top, then the first drawer with room
@@ -179,7 +179,7 @@ In short, in the order it happened:
 189. v3.1.82: docs/PHOTON.md: the Photon engine described
 188. v3.1.81: Photon restored; PhotonLab beside it
 187. v3.1.80: Photon: all the ways of 3D in one program
-186. v3.1.79: pyton/parcels.py: the protocols of NET as code
+186. v3.1.79: pyton/parcels.ptn: the protocols of NET as code
 185. v3.1.78: five more programs follow their window
 184. v3.1.77: the relay: letter boxes with rights
 183. v3.1.76: the relay between programs; Based, the engine of the database
@@ -193,7 +193,7 @@ In short, in the order it happened:
 175. v3.1.68: Base follows the size of its window
 174. v3.1.67: SQL: views, INSERT ... SELECT, SELECT with no FROM
 173. v3.1.66: SQL: CASE, BETWEEN, ILIKE, 29 functions, TRUNCATE, savepoints
-172. v3.1.65: the database keeps its tables in a place of its own on the disk (pyton/basedisk.py)
+172. v3.1.65: the database keeps its tables in a place of its own on the disk (pyton/basedisk.ptn)
 171. v3.1.64: SQL: sub-queries, IN / NOT IN / EXISTS, UNION [ALL], ALTER TABLE
 170. v3.1.63: SQL: indexes (unique or not), NOT NULL / UNIQUE / PRIMARY KEY, EXPLAIN; joins look partners up - 370 times faster on 1500 x 1500
 169. v3.1.62: SQL: joins, groups with aggregates, DISTINCT, multi-key ORDER BY, OFFSET; the Y520 saw chips picture and the new programs work
@@ -255,7 +255,7 @@ In short, in the order it happened:
 113. v3.1.06: `work` - energy and work counted by the processor (T94); Vatman's gain measured (T96); `chips` (T92); floors: the machine goes out (T95)
 112. v3.1.05: Vatman - circuits in memory, driven and checked (T93); `parts` out of the kernel (T91)
 111. v3.1.04: the reader of AML out of the kernel into k_tools (T91); T92 GPU kernels in PyTon, T93 virtual circuits in memory (Vatman)
-110. v3.1.03: JSON, CSV and XML in PyTon (pyton/formats.py); `from formats import`, isinstance (T12, T13, T14)
+110. v3.1.03: JSON, CSV and XML in PyTon (pyton/formats.ptn); `from formats import`, isinstance (T12, T13, T14)
 109. v3.1.02: Alt + Tab, windows that stick, windows pulled by a corner (Files), the icon that goes with the mouse (T07, T06, T05, T04)
 108. v3.1.01: the system's programs into the drawer `system` and the menu (T23); the conversations with DeepSeek catalogued
 107. v3.1.00: room at the top of the cabinet (apps/places.txt); the list of protection, 22 tasks

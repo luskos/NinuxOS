@@ -29,7 +29,7 @@
 # administrator and look at the source from the container ... the check of the container at every start."
 #
 # The container, 'NINUXSRC3' (v3.1.96): made so that NinuxOS itself can open any one file of it without the
-# others (the program Source; pyton/locked.py is the same reckoning in PyTon). One sector of header:
+# others (the program Source; pyton/locked.ptn is the same reckoning in PyTon). One sector of header:
 #   0   'NINUXSRC3', 0      16  8 bytes: how many bytes follow the header     24  32 bytes: their SHA-256
 #   64  the version, 0      96  the day, 0        128 how it is locked, 0
 #   192 16 bytes of salt    208 the rounds of the key (4 bytes)      212 how many things (4 bytes)
@@ -119,8 +119,10 @@ def hide(key, thing, data, at=0):
 
 
 def self_check():
-    """the PC's reckoning and pyton/locked.py are one: else what is made here could not be opened in NinuxOS"""
+    """the PC's reckoning and pyton/locked.ptn are one: else what is made here could not be opened in NinuxOS"""
     sys.path.insert(0, os.path.join(ROOT, 'pyton'))
+    import ptn                          # v3.3.30 (T158): locked.ptn is PyTon's own file
+    ptn.install()
     import locked
     L = locked.lk_new()
     salt = bytes(range(16))
@@ -129,7 +131,7 @@ def self_check():
     if (bytes(locked.lk_key(L, 'a trial', list(salt), 3)) != key
             or bytes(locked.lk_open(L, list(key), 5, 64, list(data))) != hide(key, 5, data, 64)
             or bytes(locked.lk_check(L, list(key))) != hashlib.sha256(key + b'check').digest()[:16]):
-        sys.exit('source: this tool and pyton/locked.py do not reckon the same - nothing was made')
+        sys.exit('source: this tool and pyton/locked.ptn do not reckon the same - nothing was made')
 
 
 def is_text(path):

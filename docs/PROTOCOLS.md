@@ -173,7 +173,7 @@ is done and `shell_answer()` gives what the shell said. Only a program the Senti
 
 ## 9. Third writing (v3.1.79): the envelope as code, and the relay that is there now
 
-**`pyton/parcels.py`** makes, writes, reads and checks a parcel as parts 1 and 3 describe it: `parcel_new`,
+**`pyton/parcels.ptn`** makes, writes, reads and checks a parcel as parts 1 and 3 describe it: `parcel_new`,
 `parcel_text` (the envelope as lines `key:value`, an empty line, the DATA), `parcel_from`, `parcel_ok` (is the
 `id` still the sum of what the parcel carries), `parcel_pieces` / `parcel_join` (a parcel too big to go at once,
 as `nx.file/1 piece` with `part` n/of and the SHA-256 of the whole in the last). The `id` is now what part 1
@@ -191,7 +191,7 @@ in PyTon, the same as the known answers). One function for each kind:
 | `nx.who/1` | `hello` | `who_hello` | |
 
 **Part 4, the first way, exists**: the relay of the kernel (v3.1.76 - v3.1.77) is letter boxes - anyone puts a
-text into the box of a program by its name, only that program takes it out. `pyton/parcelhere.py`:
+text into the box of a program by its name, only that program takes it out. `pyton/parcelhere.ptn`:
 `parcel_send(program, p)`, `parcel_next()`, `parcel_me()`. It is not a socket `take` of a relay object, as part 4
 first had it: a socket carries two numbers and runs on the caller's memory, so the relay became a part of the
 kernel instead.
@@ -218,7 +218,7 @@ no TLS: those are the business of the machine that has them. The kernel gives a 
 | `nx.far/1` | `got` | that part of the answer, as text | `re` names the ask; lines `state`, `what` (the kind of thing), `size` (letters in all), `skip`, `charset` |
 | `nx.far/1` | `no` | why it could not be had | `re` names the ask |
 
-`pyton/reach.py` is the NinuxOS end (`reach_hello`, `reach_ask`, `reach_step`), `apps/Reach.asmo` the program
+`pyton/reach.ptn` is the NinuxOS end (`reach_hello`, `reach_ask`, `reach_step`), `apps/Reach.asmo` the program
 that asks and shows, `relay/relay.py` the relay (Python alone; it reads the envelope with the system's own
 `parcels.py`). A page is given as its words, not its tags: NinuxOS has no browser and is to have none.
 

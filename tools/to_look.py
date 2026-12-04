@@ -4,7 +4,7 @@
 #   python tools/to_look.py apps/NAME.asmo [...]     rewrites the sources where they stand; says what it did
 #
 # The owner: "if the programs have to be rewritten by the standard for this to happen by itself, then you will
-# rewrite them." A program must not carry colours: it asks the look for a role (pyton/look.py). This goes through a
+# rewrite them." A program must not carry colours: it asks the look for a role (pyton/look.ptn). This goes through a
 # PyTon source and
 #   - puts in `from look import ...`, the list LK and the two functions _c(role) and _look_new();
 #   - turns every colour it knows (MAP below) into _c("role") - everywhere but in draw(), the program's own icon,
@@ -32,7 +32,7 @@ for role, colours in {
         MAP[c] = role
 INK = {'ECECF5': 'text', 'FFFFFF': 'text', 'F5F4FF': 'text'}     # only as the ink of a text
 
-HEAD = '''LK = []         # the look of the system, as it was last read (pyton/look.py): no colour here is this program's own
+HEAD = '''LK = []         # the look of the system, as it was last read (pyton/look.ptn): no colour here is this program's own
 
 
 def _c(role):

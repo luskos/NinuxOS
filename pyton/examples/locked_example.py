@@ -1,4 +1,4 @@
-# locked_example.py - pyton/locked.py: the key from a passphrase, the stream that hides, the sum.
+# locked_example.py - pyton/locked.ptn: the key from a passphrase, the stream that hides, the sum.
 # Runs the same under real Python (pyton/test.py); the answers are the known ones of SHA-256 and PBKDF2.
 from locked import lk_new, lk_key, lk_check, lk_open, lk_sum, lk_sum_new, lk_sum_add, lk_sum_end, lk_hex
 

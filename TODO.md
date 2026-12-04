@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.3.29 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.3.30 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -55,7 +55,7 @@ owner's choice: move the UEFI start further out (the old open question), or pack
 but PyTon builds a long text by adding letter to letter, square time: a linear way to make text is needed first).
 **The order now (the owner, 14 Oct): refactoring - T131.** Each step changes no behaviour and is proved so:
 - [x] **R1 (v3.2.18)**: the look helpers copied into 34 programs (`_c` x31 + 3, `_look_new` x27, two more inline)
-  are `look_c(LK, role)` / `look_renew(LK)` in pyton/look.py; look.py reads the theme's head in one place, and by
+  are `look_c(LK, role)` / `look_renew(LK)` in pyton/look.ptn; look.py reads the theme's head in one place, and by
   find/split instead of letter by letter. Proof: Python, old and new look_load give the same; QEMU, the same
   screens pixel for pixel (q_v3_verify_3208).
 - [x] **R2 (v3.2.19)**: text built in linear time - `"".join`, `.replace`, `repr` of lists and dicts (prelude) make
@@ -94,7 +94,7 @@ mic recording is tested: terrible quality, but the file is tiny - a "deducer" (r
 made specially for human speech, to clean it up. Wait for the files, then make the task.
 
 **T122, the libraries as objects (v3.2.11 - 12)**: both ways the owner asked for ("make both, why not have options")
-are written: way 1 - an object that serves (pyton/serve.py, Notifier); way 2 - a library as an object of compiled code
+are written: way 1 - an object that serves (pyton/serve.ptn, Notifier); way 2 - a library as an object of compiled code
 (py2asm --library, pyton/libload.inc: copied into the program, linked to its runtime by name, called directly; Wordkit +
 Libtry in the drawer archive; proved natively on Windows by pyton/test.py libs_example). **Next**: move the libraries
 of PARADIGM 9.2 (formats, tables, sql ...) to one of the two ways where it pays; then the Relay.
@@ -352,7 +352,7 @@ Npad's reader - T102 MarsCraft - T103 printer - T111 NVision - T112 Fast - T115 
       main thing ... 1-4 left for later in todo").** Where it stands: v3.2.66 - the guest on a core of its own (`guest
       start`), nxgpu on the GTX 1050 Ti, the `gpu` library (models kept on the card, a free eye, fog), Gpu3d and
       MarsCraft seen working on the Y520. Left, in the order Claude proposed:
-      1. *Textures*: pictures on the faces (rock, dust, layered stone for MarsCraft), for every program by pyton/gpu.py
+      1. *Textures*: pictures on the faces (rock, dust, layered stone for MarsCraft), for every program by pyton/gpu.ptn
          (a TEXTURE command: a picture sent once and kept, like a model; corners get u, v).
       2. *Frames without the kernel's copy*: nxgpu writes the picture straight into the program's own picture (its
          pages lent to the guest by EPT for the time it runs), not into the guest's memory for the kernel to copy.
@@ -882,7 +882,7 @@ the formats and the rest we shall think of later." So these three stand before t
 - [ ] **T09. The desk slides** - Shift held, an empty place of the desk pressed, and the desk is slid as on a phone, in any direction.
 - [ ] **T10. The desk slides freely or by a grid** - a choice.
 - [ ] **T11. The desk without an end, with parallax** - as in games; an option that is on only if one wants it so.
-- [ ] **T12. XML** - a format that helps make the interface fluid. [v3.1.03: read and written in PyTon (pyton/formats.py), tried. Left: an interface drawn from such a description - with T45, Interfacer.]
+- [ ] **T12. XML** - a format that helps make the interface fluid. [v3.1.03: read and written in PyTon (pyton/formats.ptn), tried. Left: an interface drawn from such a description - with T45, Interfacer.]
 - [ ] **T13. JSON** - the same. [v3.1.03: as T12.]
 - [ ] **T14. CSV** - the same. [v3.1.03: as T12.]
 - [x] **T15. The desk starts first** - "I am tired of typing desktop": the system starts into the desk; who needs the shell goes in from the menu; with no desk - the shell. [Done in v3.0.95; the owner: "the desk is first at the start".]
@@ -917,6 +917,31 @@ the formats and the rest we shall think of later." So these three stand before t
 
 - [ ] **T24. Support for more languages laid in** - a list is made and every language is kept, as far as can be.
 - [ ] **T25. The first languages** - those most people speak, to cover more of the world now: Spanish, Russian, Mandarin, Hindi (beside English and Bulgarian). [v3.0.97: Spanish and Russian begun - the way is made, 125 texts each, seen by the owner: "the languages are tried and work"; Mandarin and Hindi wait for letters of more than one byte - their letters are fetched (v3.0.98).]
+- [ ] **T156. A program's language is its own pack, the user's to change (the owner, 4 December 2026)** - *his words*:
+  "each program can have .lang or other file easy to get user modified or language tree and users can fit their own
+  language easy, not like hardcoded so much ... it's a pain for a program to be always english and people can't
+  properly use it just because they can't enforce their own language if they so want ... like movie sub change easy
+  and peasy." So: every program carries its texts as a pack of its own (English and the translation, line by line, as
+  a subtitle file is), packed for it when it has none; a fan's or user's pack is enough to share it; the system picks
+  it up without a new build. [v3.3.30: begun - the build makes a language TREE for each language (tree_es, tree_ru:
+  a section a program, a line "English, a tab, the translation", like a subtitle file), in the drawer `locales`; Langs
+  changes it and makes the table lang_XX from it, no build; the programs' own texts now pass the translation (the
+  kernel's door, programs function 0x11 with 1). Left: a program's section taken out as a pack of its own to share,
+  and taken in again.]
+- [x] **T157. Langs - the system's program that opens a program's language pack** (the owner, 4 December 2026: "special
+  program of the os that can open a language pack of a program ... and can edit and replace, what needed") - a program
+  chosen, its pack shown English beside the translation, a line edited, the pack kept and the program speaks it at once.
+  [v3.3.30: apps/Langs.asmo, in the drawer system - L the next language, Tab programs / texts, Enter changes a line, F2
+  keeps the tree and speaks it (the table of a system language is changed only with the administrator's password).]
+- [x] **T158. PyTon's own files called .ptn** (the owner, 4 December 2026: "call and retrieve all system .py files as
+  .ptn PyTon to distinguish and get distinct from the Python a bit") - the libraries of the system written in PyTon
+  (pyton/look.ptn, formats.py, packed.py, storehere.py ...) become .ptn; py2asm finds them so; real Python still runs
+  them for pyton/test.py. The compilers and tools stay .py: they are Python. [v3.3.30: the 20 libraries are .ptn;
+  py2asm takes them (and a program's own library, .ptn or .py); pyton/ptn.py teaches real Python .ptn - pyton/test.py
+  runs the examples through it, tools/source_container.py takes locked.ptn so.]
+- [ ] **T159. Languages kept up with every change (the owner, 4 December 2026: "make it recurrent language update when
+  you do something")** - each release that adds or changes texts on the screen brings lang/ up to it (tools/texts.py)
+  and writes the new texts in the languages there are. [v3.3.30: kept so - 235 texts each in Spanish and Russian.]
 - [ ] **T26. One file with everything the system writes on the screen** - so that the system is translated by translating that file, not piece by piece. [v3.0.96: the file is made - lang/texts.tsv, 2427 texts, and a file for each of the four languages; the system does not use them yet. Needs letters beyond the 256 of the font object.]
 
 ### C. The disks
@@ -1262,14 +1287,25 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.3.30** **The languages reach the programs; Langs; PyTon's files are .ptn (T68, T156 - T159).** `language es` said there was no
+such language: the build put the drawer `project` with the languages inside another drawer while the top of the
+cabinet was full, and the kernel sees the drawers of the top only. Now the languages lie in a drawer of their own at
+the top, `locales`, made after the sources are closed. The programs' own texts were never translated - a PyTon program
+draws its letters itself and never passes the kernel's door; it now asks the kernel first (programs function 0x11
+with 1: the text and a place in its own memory, both checked to be its own), so Desk2, Explorer, Reader and the rest
+speak the language. 104 more texts each in Spanish and Russian (235). The build makes a language TREE for each
+language (tree_XX: a section a program, a line "English, tab, translation"); Langs (drawer system) opens it, a line
+changed, F2 keeps it and makes lang_XX anew - the program speaks it at once, no build. The PyTon libraries of the
+system are .ptn (pyton/look.ptn, formats.ptn ...); pyton/ptn.py lets real Python run them. Tried in QEMU
+(docs/QC.md, Languages); pyton/test.py 15 of 16 (storedisk_example did not end before this change either).
 - [ ] **v3.3.29** **T54, the letters of the world in the system's own.** NinuxOS keeps a letter in a byte (Windows-1251, Cyrillic at
 0xC0 - 0xFF); the documents of the world keep theirs in UTF-8 - .docx, .odt, .xlsx, .pptx and .epub always - so a
-Bulgarian document was shown as noise. pyton/packed.py: `utf8_text(data)` (a text that is not UTF-8 is kept as it is),
+Bulgarian document was shown as noise. pyton/packed.ptn: `utf8_text(data)` (a text that is not UTF-8 is kept as it is),
 `cp_letter(code)` (Cyrillic, the quotes, dashes, euro, No. and the rest of 1251; a Latin letter with a mark without it;
 "?" for what it has not). Used by every format of Reader, by HTML's &#NNNN; and by RTF's \uN (\'hh kept as it is in a
 document of \ansicpg1251). A sample in Bulgarian, assets/samples/zdravei.txt. Tried: the example the same under
 Python and PyTon; Reader in QEMU shows the Bulgarian text as written (docs/QC.md, Formats).
-- [ ] **v3.3.28** **T54, more of the formats in use, read by Reader** (pyton/packed.py, PyTon and Python both): **.xlsx** (the cells, a
+- [ ] **v3.3.28** **T54, more of the formats in use, read by Reader** (pyton/packed.ptn, PyTon and Python both): **.xlsx** (the cells, a
 row a line, shared and inline texts), **.pptx** (slide after slide), **.epub** (the chapters in the book's order),
 **.html / .htm** (marks, scripts and styles out, entities read), **.rtf** (control words out, \par, \'hh, \uN),
 **.gz** (gzip, its CRC-32 and length checked); .ods / .odp through the OpenDocument path already there. Explorer opens
@@ -1339,7 +1375,7 @@ the cabinet, *The store*: everything of the user's, walked by its drawers as dee
 Npad: the keeper notes "npad - that path" in the kernel's memory (hw 35 / 36, only while the keeper runs; never in the
 store, so it is gone at the next start and a step back does not touch it), and Npad - rooted in npad/ like every
 program - may reach that one thing and nothing else: sh_handed, sh_hload, sh_hsave (its kind kept), sh_hdone
-(pyton/storehere.py). Npad shows it ("From the store: notes/first"), F2 keeps it back there, closing lets it go. Only the
+(pyton/storehere.ptn). Npad shows it ("From the store: notes/first"), F2 keeps it back there, closing lets it go. Only the
 programs that see the whole store may hand. **Found and closed on the way**: a program started by `spawn` runs a copy of
 its object at an address the cabinet does not name, so since v3.3.17 the keeper never answered it (only `run` from
 Deskoff reached the store). The kernel now notes in the task's record, when it starts the task, which object of the
@@ -1360,20 +1396,20 @@ call step by step, negotiation and diversity, end-to-end sealing, the patch wave
 README has a section on it. Nothing built: design only.
 - [ ] **v3.3.17** **The store, step 5: the keeper - each program only its own (T154, T73).** A program no longer runs the store
 itself: it asks the keeper (apps/Keeper.asmo, a part of the system the kernel runs in ring 0, as Lolz) through
-`store_ask` (the programs function 0x2A; pyton/storehere.py: sh_save, sh_load, sh_list, sh_drop, sh_drawer, sh_kind,
+`store_ask` (the programs function 0x2A; pyton/storehere.ptn: sh_save, sh_load, sh_list, sh_drop, sh_drawer, sh_kind,
 sh_length, sh_info, sh_undo, sh_bad, sh_why). The kernel says who asks - the object whose code is running (`this_object`,
 the record api_guard reads), by its name in the cabinet's table, never a name the program gives; code that is not an
 object of the cabinet gets no answer. The keeper roots every program in the drawer of its own name: Base asks for
 `people` and gets `base/people`, and cannot name anything outside `base/`. Explorer, Files and Storetry see the whole
 store (their work is to show it) and only they may take it a step back. The store's sectors (0x26 - 0x29) answer only
 while the keeper runs - a program calling them directly finds no store. Nothing of what is asked goes to the log.
-pyton/based.py takes the store as its calls; Base's tables of v3.3.16 stay where they were. **Tested** in QEMU on a disk
+pyton/based.ptn takes the store as its calls; Base's tables of v3.3.16 stay where they were. **Tested** in QEMU on a disk
 of 4.7 GB: Base rooted in base/; Storetry through the keeper - kept, read, listed, dropped, one step back, read again;
 the sectors asked directly: 0. Found on the way: the task's name is the window's title ("Deskoff - the ..." for
 everything run from Deskoff, and a title anyone can choose) - so it is not who asks. Next (5b): what the user hands a
 program, and programs added to the store started from it with a user's rights.
-- [ ] **v3.3.16** **The store, step 4: Base works in the store (T154).** `db_open()` (pyton/basehere.py) hands the store to
-`db_start` (pyton/based.py). The first time, every table of Base's old 16 MB place is copied into the store's drawer
+- [ ] **v3.3.16** **The store, step 4: Base works in the store (T154).** `db_open()` (pyton/basehere.ptn) hands the store to
+`db_start` (pyton/based.ptn). The first time, every table of Base's old 16 MB place is copied into the store's drawer
 `base`, each read back and compared; only when all are whole does `base/.from` say so and the store take over. If one
 does not come back whole the store is not used and Base goes on in its old place. The old place is not written again
 and not wiped - the copy can always be made anew from it until the owner retires it. Base, Basetry and every program of
@@ -1387,7 +1423,7 @@ start copies nothing again); in QEMU on a disk of 4.7 GB - Base opened (base/.fr
 to the end of the disk (at most 1 TB): the cabinet, the pool, Base, the texts and the container lie before it - the
 container Puffus writes must stay under 3 GiB. The programs function 0x26 its size, 0x27 read, 0x28 write (1 .. 256
 sectors, all inside it), 0x29 a seal; in PyTon store_room, store_read, store_write, store_seal, and st_here() opens
-it (pyton/storedisk.py). *Hidden*: with the data locked to the key (T140) and opened, every sector goes under the data
+it (pyton/storedisk.ptn). *Hidden*: with the data locked to the key (T140) and opened, every sector goes under the data
 key with the store's own stream (sector + 2^62: never the stream of a sector of Base); locked and not opened, there is
 no store. *The seal*: SHA-256(K | SHA-256(K | text)), 32 letters; K = SHA-256("NXSEAL1" | the data key) when the data is
 open, SHA-256("NXSEAL0" | the stick's secret, netkey) when it is not locked - no program ever sees K. *Found and put
@@ -1399,7 +1435,7 @@ the store again - all there, no seal failed; a second run found the store at its
 example under Python as before (the power cut at every write). Next: Base's 16 MB copied into the store (step 4).
 - [ ] **v3.3.14** **The store, step 2: its form - root, list, pieces, seals, wiping, one step back (T154; the owner, 2 December 2026:
 "t154 - store, like storage store ... design it good, 2, and here is about privacy again and security most than
-anything").** The design is docs/STORE.md; the form is pyton/storedisk.py, a library of PyTon like basedisk. *What it
+anything").** The design is docs/STORE.md; the form is pyton/storedisk.ptn, a library of PyTon like basedisk. *What it
 keeps*: two roots (a change writes into the older slot: a cut leaves the other whole), the list - a line a thing:
 path, kind, length, pieces - lying among the pieces at no fixed place, and the pieces, at most 64 KB each, wherever
 there is room (a film needs no free stretch of its own). Paths are drawers as deep as one likes (music/2026/song);
@@ -1728,7 +1764,7 @@ object guest_log was never really kept - mended (the name copied into the object
 gpu3d works ... what next?" - "ok go").** nxgpu keeps models from one request to the next: MODEL id (up to 64, each a
 vertex buffer on the card), DRAW id, FREE id; a free eye, VIEW x y z yaw pitch (a first-person camera); FOG colour near
 far (in the shader). Its head says how many models it keeps and a number taken at its start (+0x118 0x21, what 4:
-`gpu_started`) - a new one means the models are gone. pyton/gpu.py: `g3_model`, `g3_show`, `g3_free`, `g3_view`,
+`gpu_started`) - a new one means the models are gone. pyton/gpu.ptn: `g3_model`, `g3_show`, `g3_free`, `g3_view`,
 `g3_fog`, `g3_start`. **MarsCraft (T102) is begun** (apps/MarsCraft.asmo; out of the drawer planned, into arcades): a
 piece of Mars 48 x 48 columns of blocks - hills of value noise, a crater in the middle, the colours of Mars by height -
 built in PyTon into nine models of 16 x 16 columns sent once (three a frame); then every frame is about 30 numbers
@@ -1745,7 +1781,7 @@ commands 4 KB on, the picture 4 MB on - draws each request on the card (EGL / GB
 to 1600 x 1200) and reads it back. The commands: CLEAR, CAMERA, TURN, MOVE, TRIS, CUBE (16.16 numbers). The kernel
 carries both ways: +0x118 number 0x21 (kernel/GuestCore.kasm, gpu_service: the state, the commands in, the picture out
 into the program's own picture - flipped and turned to 0x00RRGGBB -, the renderer's name). PyTon: `gpu_state`,
-`gpu_send`, `gpu_frame`, `gpu_name` (pyton/ninux_system.inc) and the library **pyton/gpu.py** (`g3_scene`, `g3_camera`,
+`gpu_send`, `gpu_frame`, `gpu_name` (pyton/ninux_system.inc) and the library **pyton/gpu.ptn** (`g3_scene`, `g3_camera`,
 `g3_turn`, `g3_move`, `g3_cube`, `g3_tri`, `g3_draw`, `g3_ready`, `g3_name`). **Gpu3d** (apps/Gpu3d.asmo, the drawer
 arcades): a floor and five turning cubes built in PyTon, drawn by the GTX 1050 Ti, shown twice as big, the frames a
 second at the bottom. Also: `picture_show` from a program run in the shell (no multiplexer) now draws straight onto the
@@ -1898,7 +1934,7 @@ with welcome.pdf on the desk.
 cabinet - what is in one, one file or all unpacked into objects of their own (typed by the file's ending, `file:` its
 name); the person's own objects marked and packed into a new archive (stored). *Reader* (T53, T54; apps/Reader.asmo): the
 text of PDF, .docx, .odt and of .txt / .md / .csv / .json (laid out) / .xml objects, wrapped to the window, scrolled.
-*pyton/packed.py*: crc32, zip_write, pdf_text (the streams unpacked, Tj / TJ / ' / " read, a big step back in a TJ a space),
+*pyton/packed.ptn*: crc32, zip_write, pdf_text (the streams unpacked, Tj / TJ / ' / " read, a big step back in a TJ a space),
 office_text. *PyTon*: str.rfind (prelude.py). *The runtime*: save_object keeps the DATA's own length - a text with zeros in
 it (an archive, a picture) is no longer cut at its first zero (ninux_system.inc). *The build*: every file of assets/samples
 an object in the new drawer `example` (welcome.pdf, letter.docx, notes.odt, archive.zip, readme.md; a name taken gets its
@@ -2067,7 +2103,7 @@ form and Android's boot.img). **Waits for the owner**: Sony's own kernel of his 
 telephone - nothing is written to it. Next: the keys (/dev/input), then the seed and the full PyTon over armlinux.
 - [ ] **v3.2.26** **vDNA step 3: `strain NAME` - a strain applied inside NinuxOS, in two phases; seen in QEMU end to end.** The owner
 (14 Oct): "it updates, restarts by itself, and the update goes on in a second phase". **The word `strain NAME`**: the
-kernel runs the object strain (apps/Construct.asmo, PyTon, with pyton/vdna.py) on the strain kept as the object NAME
+kernel runs the object strain (apps/Construct.asmo, PyTon, with pyton/vdna.ptn) on the strain kept as the object NAME
 (brought from a stick with `files get`). **Four services of the kernel** (kernel/New.kasm, hw 26 - 29): 27 checks the
 strain's signature with the build's key the Sentinel trusts (the kernel's own ed25519); only after it, in the same run,
 26 writes a whole object by name and 28 writes the kernel's sectors; 29 says where an object lies (the constructor takes
@@ -2081,12 +2117,12 @@ diskmap and notifier written; a third start - "151 system objects checked - all 
 system byte for byte, and the kernel. A strain made for another system is refused before anything is written. Open: the
 map of the disk still marks the texts (the locked sources, enciphered anew by every build) - to carry them or to leave
 them out of the check is the owner's choice. tools/vdna.py: a strain no longer points into the old kernel's sectors.
-- [ ] **v3.2.25** **vDNA, step 2: the constructor in PyTon (pyton/vdna.py); the strain's final form.** The strain (tools/vdna.py) is now one
+- [ ] **v3.2.25** **vDNA, step 2: the constructor in PyTon (pyton/vdna.ptn); the strain's final form.** The strain (tools/vdna.py) is now one
 line of JSON and a line `sig <base64>` - the build's signature over the first line exactly as it is, so the constructor
 checks those bytes and never has to write the JSON again in the same form; and a piece the machine already has is given
 by where it lies there (`where`: the object, from which byte, how many) - the constructor takes it from its own object
 and need not cut 7 MB into pieces itself. v3.2.22 -> v3.2.23: 163 KB, 5 genes, 332 pieces in it, 626 taken from the
-machine; still byte for byte, a changed strain refused. **pyton/vdna.py** (PyTon and Python): `vdna_split` (the body and
+machine; still byte for byte, a changed strain refused. **pyton/vdna.ptn** (PyTon and Python): `vdna_split` (the body and
 the signature), `vdna_needs` (which objects of the machine give pieces), `vdna_grow` (a gene grown from the strain's
 pieces - base64, then unpacked by packed.py - and the machine's own, its SHA-256 checked by parcels.py). The signature
 itself is the kernel's to check (ed25519 wants 256-bit numbers; PyTon's are 63) - with the Sentinel's code and the
@@ -2107,7 +2143,7 @@ every PyTon program carries, the 13 planned programs from one template), packed 
 -> v3.2.23 is 134 KB of text (the image 79 MB) and holds exactly what changed: the kernel (its version text), desk2,
 npad, diskmap and the Sentinel's list; the old image + the strain = every object and the kernel of the new one byte for
 byte; a strain changed by one letter is refused. Next: `update` in NinuxOS takes a strain.
-- [ ] **v3.2.23** **A dropdown for every program (pyton/look.py); Npad's age is one; Readme opens from Desk2.** The owner (14 Oct): "a
+- [ ] **v3.2.23** **A dropdown for every program (pyton/look.ptn); Npad's age is one; Readme opens from Desk2.** The owner (14 Oct): "a
 dropdown menu is missing - in Npad the rating of the file is a button that changes; that is not serious where it can be
 a dropdown or a slider"; "Readme does not open on Desk2". **look.py**: `look_dropdown(L, x, y, w, label, opened)` - a
 box of the theme with the chosen value and an arrow (down, up while open) - and `look_list(L, x, y, w, items, chosen)`
@@ -2162,7 +2198,7 @@ q_v3_help.txt (the columns, help format, help copy, an unknown word, tasks and u
 (the tray, the bags empty, Chess dragged in, its name and META, taken out); an object still starts by its name.
 - [ ] **v3.2.19** **T131 refactoring, R2: texts built in linear time; the open tasks split by kind.** PyTon made a text by adding piece
 after piece, and every + copies everything before it - square time: `"".join`, `.replace` and `repr` of lists and
-dicts (pyton/prelude.py) did so, as did `bytes_text` (packed.py), the table text of tables.py (every save of a table
+dicts (pyton/prelude.ptn) did so, as did `bytes_text` (packed.py), the table text of tables.py (every save of a table
 in Base) and the quoting and REPLACE of sql.py. Now the prelude makes the result once at its full length
 (`_join_list`, `_scopy`), and the libraries build a list and join it. 40 000 pieces joined: 16.8 s -> 1.4 s, and the
 gap grows with the size. Proof: pyton/test.py 13 of 13 the same as Python; the old and the new tables.py give the
@@ -2172,7 +2208,7 @@ T133 Bags as a widget on the taskbar (part of T48), T134 a `help` that lists eve
 - [ ] **v3.2.18** **T131 refactoring, R1: the look helpers in one place.** The owner (14 Oct): "the priority now is the refactoring". The
 two helpers every themed program carried - `_c(role)` (a colour by role, the look loaded the first time) in 34
 programs and `_look_new()` (Settings changed the look: load it anew) in 27, plus the same three lines inline in Reach
-and Source - are now `look_c(LK, role)` and `look_renew(LK)` in pyton/look.py; each program's `_c` / `_look_new` is one
+and Source - are now `look_c(LK, role)` and `look_renew(LK)` in pyton/look.ptn; each program's `_c` / `_look_new` is one
 line that calls them, so nothing that calls them changed. look.py itself reads the theme's head in one function
 (`_lk_head`, it was written out twice) and by find/split, no longer a letter at a time. Proof that nothing changed:
 under Python the old and the new look_load give the same look; in QEMU (q_v3_verify_3208.txt) the desk, Base and
@@ -2227,15 +2263,15 @@ exports:..., its DATA the code. **A program says** `from libload import lib_load
 Windows within 2 GB of the program, runnable), gives every fix-up the address of that name in this program (each
 program that loads libraries carries the table of its runtime's names) and calls the library's entry, a function the
 compiler made: `return {"shout": shout, ...}`. What the library makes lives in the program's heap. Under Python
-(pyton/libload.py) the library is the module of that name. **New objects (drawer archive)**: Wordkit (a library:
+(pyton/libload.ptn) the library is the module of that name. **New objects (drawer archive)**: Wordkit (a library:
 shout, count_words, total, adder) and Libtry (loads it and shows the answers). **Next**: the libraries of PARADIGM 9.2
 moved to one of the two ways where it pays; then the Relay.
 - [ ] **v3.2.11** **T122, the libraries as objects - way 1: an object that serves (the owner, 14 October 2026: "make both, why not have
-options").** NOT RUN IN QEMU. **pyton/serve.py**: a thing several programs need is a program of the cabinet with a
+options").** NOT RUN IN QEMU. **pyton/serve.ptn**: a thing several programs need is a program of the cabinet with a
 socket, asked by the relay of the kernel - svc_call(OBJECT, LABEL, SOCKET, TEXT) hands the text over and starts the
 socket as a task; svc_ask(..., TICKS) also waits for the answer in the asker's own box; the serving socket takes the
 questions with svc_next(LABEL) and answers with svc_reply. Nothing is written to the disk on the way. **The first such
-object: Notifier** (apps/Notifier.asmo, in the drawer archive): `notify()` (pyton/notices.py) hands the line to it, its
+object: Notifier** (apps/Notifier.asmo, in the drawer archive): `notify()` (pyton/notices.ptn) hands the line to it, its
 socket `add` keeps every line waiting among the notices (the text `notices` the desk shows); opened, it lists them.
 With no Notifier, notify keeps the line itself as before. (The database is already such an object: Base, v3.2.07.)
 Way 2 - a library as an object of compiled code loaded into the program and called directly - comes next.
@@ -2250,7 +2286,7 @@ objects with sockets (PARADIGM 6.3); then the Relay.
 under Python). The owner's rule of 13 October - a system theme is followed everywhere by itself - and PARADIGM 5.2/5.5:
 in Pages every `<button>` is drawn as the theme's element `PREFIX_button` (gl_button in glass) and every `<input>` as
 `PREFIX_field` - the picture for its state (a button that has the keys: down; a field that has them: focus), the words
-in the middle in the theme's ink, through pyton/look.py (look_element, look_size: the element's pictures read from its
+in the middle in the theme's ink, through pyton/look.ptn (look_element, look_size: the element's pictures read from its
 `parts:`). **A page may name its element object**, as it names a picture: `<button src="gl_go" onclick="...">` - drawn as
 that object (PARADIGM 5.5, the way NET names `src` and `href`). A label too long for the element's picture, or a theme
 with no element objects, falls back to the page's CSS as before. *Checked under Python* (build/work/pages_try.py with no
@@ -2285,7 +2321,7 @@ questions of other programs by both roads the owner wanted ("both, we shall see 
 the kernel (the letter box "Base": anyone puts, only Base takes; the answer goes into the asker's own box) and the two
 texts of the cabinet (`dbask` / `dbans`). An answer to another program that changed a table makes Base read its
 tables again. Base's bar says `answered another program (N): ...`. Based and the key R are gone (Base asking itself
-by the relay would only wait for itself). pyton/basehere.py: the box is "Base", the error says "is Base running?".
+by the relay would only wait for itself). pyton/basehere.ptn: the box is "Base", the error says "is Base running?".
 **Basetry** (apps/Basetry.asmo, in the drawer `archive`): a small program that asks Base a line of SQL by the relay (1)
 or by the cabinet (2) and shows what came back - the proof that another program reaches the engine. *Seen in QEMU*
 (test/qemu/q_v3_basetry.txt): Base open with a table `people`; Basetry 1 -> by the relay: Ivan | 9, Maria | 34,
@@ -2432,7 +2468,7 @@ base 1 writes the number N with N marks; what can make the kernel smaller on the
 loader at the start.
 - [ ] **v3.2.01** **Every table of the database has a sum, checked at every start (the owner: "everything that takes room will have a checksum, and at loading everything is checked").**
 The place of the database was one of the two stretches of the map of the disk that change and had no sum. *Now*
-the line of a table in the place's list (pyton/basedisk.py) is `name start room sectors sum`: the sum is reckoned
+the line of a table in the place's list (pyton/basedisk.ptn) is `name start room sectors sum`: the sum is reckoned
 over the letters of the table as they lie - s = s * 31 + letter, kept to 32 bits - and written with the table in
 the same turn of the list (all or nothing, as before). `bd_load` reckons it again when a table is read and
 `bd_bad(d)` names the tables that were not what was written (the text is still handed over as it lies: nothing is
@@ -2455,7 +2491,7 @@ todo, directive, protocols, tests, opisanie, paradigm). *Now* `tools/build_disk.
 source objects out of the tables **and wipes their sectors**, drops their lines from the Sentinel's list, and no
 longer puts the papers in; all of it is among the locked texts 64 MB into the image, and the program Source shows
 it to the one who has the passphrase. `--sources-clear` builds an image as before. *Looked for in disk.img*: the
-first lines of calc, notepad, PARADIGM.md, DIRECTIVE.md, pyton/locked.py - none is found in the clear. *Seen in
+first lines of calc, notepad, PARADIGM.md, DIRECTIVE.md, pyton/locked.ptn - none is found in the clear. *Seen in
 QEMU*: `Sentinel: 141 system objects checked - all genuine`, the map whole, the desk starts. DIRECTIVE.md says the
 new way. **What follows from it**: Studio and `build NAME` no longer find the texts of those twenty programs inside
 the system - they are read in Source, and changed on the PC. **What a clone still shows, said plainly**: the
@@ -2542,7 +2578,7 @@ both and says a line for each: `Source: the texts of the project in this build, 
 give it a place at the top); it opens the texts of the build first; Tab, before a thing is open, goes over to the
 whole container of the stick and back (the passphrase is asked again: each has its own key). *Seen in QEMU*
 (q_v3_source0/1.txt on build/work/stick_trial.img, trial passphrase): the start says both whole; Source on the desk,
-a wrong passphrase refused, the list of the texts, pyton/locked.py and docs/OPISANIE.md read, a sum reckoned, Tab,
+a wrong passphrase refused, the list of the texts, pyton/locked.ptn and docs/OPISANIE.md read, a sum reckoned, Tab,
 the list of the whole container. *Proved under Python*: test/try/source_check.py, 22 checks. The tool:
 `check / list / unpack IMAGE --texts` read the texts out of an image. **Not seen on the Y520.** The rest of the
 owner's order (the map of the disk, the whole disk, the cabinet closed) follows in the next versions.
@@ -2554,7 +2590,7 @@ build/key/archive.pass) with 16 bytes of salt and 20000 rounds; block B of the s
 SHA-256(key | F | B); the list keeps for every thing its sector, its length and its SHA-256. A text under 16 MB is
 never squeezed (kernel/Kernel.kasm is read as it lies); other things from 1 MB on are (deflate). The header's sum over
 everything that follows is as before: `check` needs no passphrase. The containers of before (`NINUXSRC1`, `NINUXSRC2`)
-are still read by the tool. **`pyton/locked.py`** is the same reckoning in PyTon (lk_key, lk_check, lk_open,
+are still read by the tool. **`pyton/locked.ptn`** is the same reckoning in PyTon (lk_key, lk_check, lk_open,
 lk_sum_*), a library of py2asm; the tool checks itself against it before it makes anything.
 **The object described (PARADIGM 8.2)** - `source`, a program (type icon, kind app, label Source) in the drawer
 `system`; sockets draw and open; no DATA of its own, nothing kept: the passphrase lives in memory until the key is
@@ -2575,7 +2611,7 @@ disk`, or `NOT checked` when the disk did not give it. *Seen in QEMU* (test/qemu
 build/work/stick_trial.img, which `python test/try/source_check.py --stick` makes with a TRIAL passphrase - never
 the owner's): the start says "249 MB ... whole (37 s)"; a stick with one byte changed says CHANGED; disk.img alone
 says no container; Source refuses a wrong passphrase, opens the list of 1251 things with the right one, narrows it,
-shows pyton/locked.py and docs/OPISANIE.md (Cyrillic), reckons a sum (pictures: docs/pictures/source_*.png).
+shows pyton/locked.ptn and docs/OPISANIE.md (Cyrillic), reckons a sum (pictures: docs/pictures/source_*.png).
 *Proved under Python* (test/try/source_check.py, 17 checks): the program's own functions against the files of the
 project, a changed byte found. pyton/test.py locked_example: the same by Python and compiled. The key takes 1.8 s
 as a Windows program, about half a minute in QEMU. `pack --all` (with the history, 737 MB) made, checked and its
@@ -2612,7 +2648,7 @@ nothing was deleted from the PC or from GitHub.
 NinuxOS knows no IP, DNS, TCP or TLS. It has **one wire** and on it only parcels of ours go (docs/PROTOCOLS.md,
 part 10, proto `nx.far/1`: hello / here, ask / got / no; a frame is a line `~LENGTH` and the parcel).
 **The kernel**: programs function 0x1E / 0x1F, `wire_service` - a text sent on the wire, what has come taken
-from it; PyTon has `wire_put`, `wire_has`, `wire_take`. **`pyton/reach.py`**: `reach_hello`, `reach_ask`,
+from it; PyTon has `wire_put`, `wire_has`, `wire_take`. **`pyton/reach.ptn`**: `reach_hello`, `reach_ask`,
 `reach_step`. **`apps/Reach.asmo`** (the program Reach, on the desk): an address typed, Enter asks; the text that
 came, with up / down / left / right; down at the end brings the next part; Tab keeps it as a text object.
 **`relay/relay.py`** (Python alone, so the same file is the relay for Windows, Linux and macOS): fetches the
@@ -2710,7 +2746,7 @@ rewriting by the standard (T122, T123), not a touch-up. *Not run*: on the Y520 -
 **How it is made.** One place says what the system looks like: the style object `theme` - the one Settings has
 always changed (Screen > Look). Its first lines now name the look and give its colours by ROLE (accent, on, text,
 text_dim, ground, panel, panel_hi, line, warn, bad) and the prefix of its elements. **A program carries no colour
-of its own**: it asks for a role, and draws an element by its kind (`pyton/look.py`: look_load, look_colour,
+of its own**: it asks for a role, and draws an element by its kind (`pyton/look.ptn`: look_load, look_colour,
 look_element, look_slider, look_frame, look_changed); the elements are the theme's objects, their pictures drawn
 straight from where they lie in the object (`image_part`, mixed with what is under them by the kernel's own
 picture call). A look that has no element objects (night, day, ocean) still works: the element is drawn from its
@@ -2736,7 +2772,7 @@ themselves; (4) inside the programs the elements are still drawn by hand - only 
 and fields as element objects come with each program's rewriting by the standard (T122); (5) the menus of the desk
 are plain blocks in every look, not glass. *Found on the way*: a look laid into the cabinet by the build made the
 kernel ask for the administrator at every change - so the build lays none, and the first choice makes it the
-user's own; `pyton/look.py` is source compiled into each program, which the standard (6.3) does not want - it
+user's own; `pyton/look.ptn` is source compiled into each program, which the standard (6.3) does not want - it
 becomes a function of the system with the shower of pages. *Not run*: on the Y520.
 - [ ] **v3.1.88** **The theme glass harnessed in the system (the owner: "I like the theme, but I do not see it harnessed in the system in the last update").**
 He was right: v3.1.87 only laid the theme's objects in the cabinet. Now it is at work where today's system can show
@@ -2825,7 +2861,7 @@ has JavaScript; between programs a relay; everything an object of the cabinet):
   **Closed, 14 October 2026 (v3.2.12)**: Base is a page of its own with sockets (v3.2.06); Based folded into Base
   as the one engine object (v3.2.07); the five small programs are not made into NET pages - the owner decided
   (14 Oct) the small games and full-screen 3D programs belong to META, not NET, so that step does not apply; the
-  libraries as objects are written both ways he asked for - an object that serves (pyton/serve.py, Notifier,
+  libraries as objects are written both ways he asked for - an object that serves (pyton/serve.ptn, Notifier,
   v3.2.11) and a library of compiled code loaded and called directly (py2asm --library, lib_load, Wordkit +
   Libtry, v3.2.12). **Next, by the owner's own word of 14 Oct: the Relay (the real USB wire, through Link).**
 **The first step, made and tried (a trial, behind the key P of Base; nothing taken away):** Base writes its
@@ -2947,7 +2983,7 @@ finished picture goes, how it ends): the word itself must be tried again there t
 as shaders (T97: not made anywhere yet); the chip's picture straight on the screen with no copy; more than three
 spheres - the kernels are for three.
 - [ ] **v3.1.79** **The protocols of NET as code: parcels (T55 - T60).**
-`pyton/parcels.py`: the envelope docs/PROTOCOLS.md describes, made, written, read and checked - `parcel_new`,
+`pyton/parcels.ptn`: the envelope docs/PROTOCOLS.md describes, made, written, read and checked - `parcel_new`,
 `parcel_text`, `parcel_from`, `parcel_ok` (is its number still the sum of what it carries), `parcel_pieces` /
 `parcel_join` (a parcel too big to go at once, as pieces, in any order; a missing or a changed piece is said). The
 number of a parcel is now what the document asks - the first 16 hex letters of the **SHA-256** of its envelope and
@@ -2956,7 +2992,7 @@ a message and "seen" (T55: `msg_text`, `msg_seen`), a comment, which is always a
 nx.cmt/1), a picture (T57: `pic_image`), video - a frame, a short video, an advertisement that says of what (T58:
 `video_frame`, `video_short`, `video_ad`), a sound (T59: `snd_clip`, nx.snd/1), a link - the name of a thing and
 the machine that has it (T60: `link_to`, nx.link/1). **From program to program on one machine**:
-`pyton/parcelhere.py` - `parcel_send(program, p)`, `parcel_next()` - over the relay's letter boxes; that was "the
+`pyton/parcelhere.ptn` - `parcel_send(program, p)`, `parcel_next()` - over the relay's letter boxes; that was "the
 first way" of the document's part 4, and it exists now. docs/PROTOCOLS.md has a part 9 saying so.
 *Proved*: `pyton/examples/parcels_example.py` - the sums against the known answers, a message written and read,
 one changed on the way found out (the data, the receiver), what is no parcel refused, every kind, a long letter in
@@ -2982,7 +3018,7 @@ owner's "rights through the relay, no users and no passwords": who a program is,
 32 places of 64 KB now; **when all are taken the oldest text gives its place**, so a box nobody empties cannot
 fill the relay. PyTon: `task_mine()` - the place this program runs in. **The database over it**: a question goes
 into the box "Based", the answer into the asker's own box ("Base.3"), which only the asker opens
-(pyton/basehere.py). **Keys pressed while a program waits for an answer are kept** (`f["keys"]`) and Base acts
+(pyton/basehere.ptn). **Keys pressed while a program waits for an answer are kept** (`f["keys"]`) and Base acts
 on them afterwards. *Proved in QEMU* (`q_v3_relay1.txt`): on switching to the relay Base puts a text into its own
 box and into another's and asks for both - "my box opens: 2, another's: 0"; then the same questions as before -
 3 through the relay, 1 through the cabinet, the sum right. *Not made*: the one who waits is not woken (it asks in a
@@ -2999,10 +3035,10 @@ time of 64 KB at most, the room taken once; 384 bytes of the kernel. PyTon: **`r
 answers statements of SQL that reach it by either road - the relay, or **(a) two texts of the cabinet** (`dbask`,
 `dbans`), which needs nothing of the kernel and costs two writes to the disk for every question. Its window counts
 the questions by each road and says the last one. **For a program**: `f = db_far(1 or 2)`, `r = db_ask_far(f,
-"select ...")` (pyton/basehere.py); the words of question and answer are pyton/based.py's (`db_request`,
+"select ...")` (pyton/basehere.ptn); the words of question and answer are pyton/based.ptn's (`db_request`,
 `db_reply` ...: an id, the clock, the statement; the answer as JSON, a refusal as PostgreSQL's message).
 **Base, R: who answers** - Base itself, Based through the relay, Based through the cabinet; R starts Based if it
-does not run. **Two programs may have the database's place open**: `bd_fresh` (pyton/basedisk.py) reads the list
+does not run. **Two programs may have the database's place open**: `bd_fresh` (pyton/basedisk.ptn) reads the list
 again before a save or a drop, and `db_ask` lets go of tables in hand that another has written since.
 *Proved*: the words of question and answer and `bd_fresh` under real Python and compiled (9 of 9); in QEMU
 (`q_v3_relay1.txt`, a writable 80 MB copy): Base starts Based, an INSERT ... RETURNING, a SELECT and a refused
@@ -3018,8 +3054,8 @@ the Y520.
 - [ ] **v3.1.75** **The database as two calls for any program: db_open, db_ask (T108) - and what the relay still needs (T119).**
 What Base did for itself - find a table in the database's place or among the texts of the cabinet, fetch it when a
 statement first names it, write the tables after every statement that is not inside a transaction, free the place
-of a dropped one - is the library **`pyton/based.py`** now: `s = db_start(io, cab)`, **`r = db_ask(s, text,
-clock)`**, `db_tables`, `db_where`, `db_text`, `db_put`; and **`pyton/basehere.py`** joins it to the system:
+of a dropped one - is the library **`pyton/based.ptn`** now: `s = db_start(io, cab)`, **`r = db_ask(s, text,
+clock)`**, `db_tables`, `db_where`, `db_text`, `db_put`; and **`pyton/basehere.ptn`** joins it to the system:
 **`s = db_open()`**, `db_now()`. A program of NinuxOS has the whole database with
 
     from based import db_ask
@@ -3048,7 +3084,7 @@ Base was moved. *Not run*: on the Y520.
   open a channel to whom. Claude's proposal: (b), and until then `db_ask` is the one door - when the relay is
   there only based.py changes, the programs stay as they are. To decide (the owner): (a) now or (b) first.
 - [ ] **v3.1.74** **The database: dates and sequences (T108; the owner: "go on with dates and sequences").**
-`pyton/sql.py`. **Dates**: a date is a text written 2026-10-12, a moment 2026-10-12 17:05:09 - so they compare, sort
+`pyton/sql.ptn`. **Dates**: a date is a text written 2026-10-12, a moment 2026-10-12 17:05:09 - so they compare, sort
 and fit BETWEEN as they are. `now()`, `current_timestamp`, `current_date`, `current_time` (the clock is handed to
 `sql(db, text, [year, month, day, hour, minute, second])` with the statement; Base hands the system's); **date +
 days, date - days, date - date** (the days between); `extract(part from x)` and `date_part('part', x)` for year,
@@ -3056,7 +3092,7 @@ month, day, hour, minute, second, dow (Sunday 0), doy, epoch; `date_trunc('year'
 `make_date(y, m, d)`; a column of kind `date` or `timestamp` with `DEFAULT current_date`; in a strict table such a
 column takes text. A date that is none is refused (invalid input syntax for type date). **Sequences**: `CREATE
 SEQUENCE name [START [WITH] n] [INCREMENT [BY] n]`, `DROP SEQUENCE`, `nextval('s')`, `currval('s')`, `setval('s',
-n)`, `DEFAULT nextval('s')` for a column - a sequence is a table of one row marked "seq" (`pyton/tables.py`), so it
+n)`, `DEFAULT nextval('s')` for a column - a sequence is a table of one row marked "seq" (`pyton/tables.ptn`), so it
 lies in the database's place and goes on after a start. *Proved*: the example, 320 statements, the same under real
 Python and compiled (8 of 8); in QEMU on a writable 80 MB copy (`q_v3_basedates1.txt`, then
 `q_v3_basedates2.txt`): a table whose rows take their number from a sequence and their day from the clock; **after
@@ -3064,12 +3100,12 @@ a new start the next row gets the next number** (100, 101 - then 102). *Not as P
 sequence back too (there it never goes back); there is no kind "interval" (`now() - interval '1 day'`), no time
 zones, no week of the year, no to_char. *Not run*: on the Y520.
 - [ ] **v3.1.73** **The database: REFERENCES - one table points at another (T108).**
-`pyton/sql.py`: a column's **REFERENCES other [(column)] [ON DELETE RESTRICT | CASCADE | SET NULL]**. A row added
+`pyton/sql.ptn`: a column's **REFERENCES other [(column)] [ON DELETE RESTRICT | CASCADE | SET NULL]**. A row added
 or changed that points at nothing is refused (insert or update on table "cars" violates foreign key constraint
 "cars_owner_fkey"); a DELETE of a row others point at is refused (RESTRICT, as PostgreSQL does unless told
 otherwise), or takes the rows that point along (CASCADE), or leaves them pointing at nothing (SET NULL); DROP TABLE
 of a table others point at is refused. The table that points keeps whom it points at, the one pointed at keeps
-the names of those that point (`pyton/tables.py`: "fk:..." and "kid:..." in the first line) - so after a start a
+the names of those that point (`pyton/tables.ptn`: "fk:..." and "kid:..." in the first line) - so after a start a
 DELETE in a table knows there are others to ask, **and Base fetches them by itself** (the engine names the one it
 misses; Base fetches it and asks again). *Proved*: the example, 287 statements, the same under real Python and
 compiled (8 of 8); in QEMU on a writable 80 MB copy (`q_v3_baserefs1.txt`, then `q_v3_baserefs2.txt`): three tables
@@ -3085,18 +3121,18 @@ CHECK made in Base, rows added with RETURNING, a row refused by the CHECK; **aft
 refuses, the DEFAULT (a text with a space and a colon) still fills, ON CONFLICT DO NOTHING leaves the double out,
 and a SELECT with two inner SELECTs that look at the row outside them is answered. *Not run*: on the Y520.
 - [ ] **v3.1.71** **The database: DEFAULT, CHECK, ON CONFLICT DO NOTHING, RETURNING (T108).**
-`pyton/sql.py`: a column's **DEFAULT** expression (worked out when a row is added without that column) and
+`pyton/sql.ptn`: a column's **DEFAULT** expression (worked out when a row is added without that column) and
 **CHECK (expression)** (a row added or changed that makes it false is refused: new row for relation "t" violates
 check constraint "t_c_check"; the statement leaves the table as it was); **INSERT ... ON CONFLICT DO NOTHING** (a
 row that would break a unique rule is left out, the others go in); **RETURNING** * | expressions after INSERT,
 UPDATE and DELETE - the rows added, changed or removed come back as an answer. The defaults and the checks are
-kept as text with the table (`pyton/tables.py`: "df:column:expression", "ck:name:expression" in its first line),
+kept as text with the table (`pyton/tables.ptn`: "df:column:expression", "ck:name:expression" in its first line),
 so they hold after a start. *Proved*: the example, 257 statements, the same under real Python and compiled (8 of
 8); a table with a default and a check written to text and read back under real Python. *Not made*: CHECK for the
 whole table (after the columns), FOREIGN KEY, ON CONFLICT DO UPDATE, DEFAULT in a VALUES list; ALTER TABLE does
 not carry a default or a check to a renamed column. *Not run*: in Base, in QEMU or on the Y520.
 - [ ] **v3.1.70** **The database: a SELECT that looks at the row outside it (T108).**
-`pyton/sql.py`: the "correlated" sub-query - `where pay = (select max(pay) from staff where dept = s.dept)`,
+`pyton/sql.ptn`: the "correlated" sub-query - `where pay = (select max(pay) from staff where dept = s.dept)`,
 `(select count(*) from staff where dept = depts.name)` in the list of a SELECT, `[NOT] EXISTS (select ... where
 x = outer.y)`, `x [NOT] IN (select ... where ... outer.y)`, also in the WHERE of UPDATE and DELETE, and one inside
 another. How: an inner SELECT is still carried out once, when read; only if it names a column it has not is it
@@ -3108,7 +3144,7 @@ and DELETE the outer column is named plainly, not as table.column. *Not run*: in
 Base, Q: **`copy NAME to OBJECT`** writes a table or a view as CSV into a text of the cabinet (the first line: the
 names of the columns); **`copy NAME from OBJECT`** adds the rows of such a text to a table (a column `id` is left
 out: the rows get numbers of their own; nothing typed is NULL, a whole number a number, the rest text) - as one
-INSERT, so all of them or none. The CSV is `pyton/formats.py`'s. **The first screen names the tables that lie in
+INSERT, so all of them or none. The CSV is `pyton/formats.ptn`'s. **The first screen names the tables that lie in
 the database's place.** **A statement may name several tables not fetched yet** (one was the limit). *Proved*: in
 QEMU on a writable 80 MB copy (`q_v3_basecopy1.txt`, then `q_v3_basecopy2.txt`): a table copied to a text, the text
 copied into another table (a name with an apostrophe among them), a join over both; after a new start the first
@@ -3121,8 +3157,8 @@ lines), the line of SQL as many letters as fit. *Proved*: in QEMU (`q_v3_basewho
 shown over the whole screen, put back by another double click. *Not run*: on the Y520. *Left of T05*: the other
 programs, one by one (Files, Npad and Base follow their size now).
 - [ ] **v3.1.67** **The database: views, INSERT ... SELECT, SELECT with no FROM, ORDER BY a place (T108).**
-`pyton/sql.py`: **CREATE VIEW** name AS SELECT ..., **DROP VIEW** - a view is kept as a table of one row, the text of
-its SELECT, marked "view" (`pyton/tables.py` keeps the mark in the table's first line), so it lies in the
+`pyton/sql.ptn`: **CREATE VIEW** name AS SELECT ..., **DROP VIEW** - a view is kept as a table of one row, the text of
+its SELECT, marked "view" (`pyton/tables.ptn` keeps the mark in the table's first line), so it lies in the
 database's place like any table and is found after a start; a SELECT that names it carries its SELECT out; INSERT,
 UPDATE, DELETE, TRUNCATE, ALTER, DROP TABLE and CREATE INDEX refuse it ("x" is not a table). **INSERT ... SELECT**.
 **SELECT with no FROM** (select 1 + 1). **ORDER BY 2** - by a column of the answer, by its place. *Proved*: the
@@ -3132,7 +3168,7 @@ again after a new start**. *Not made*: a view is worked out anew every time it i
 columns counts the columns after `id`, so `insert into t select *` from a like table gives one value too many;
 sequences, COPY, MERGE, dates, correlated sub-queries. *Not run*: on the Y520.
 - [ ] **v3.1.66** **The database: CASE, BETWEEN, functions, TRUNCATE, savepoints (T108).**
-`pyton/sql.py`: **CASE** [x] WHEN ... THEN ... [ELSE ...] END (also inside sum(), GROUP BY, WHERE); **[NOT] BETWEEN**
+`pyton/sql.ptn`: **CASE** [x] WHEN ... THEN ... [ELSE ...] END (also inside sum(), GROUP BY, WHERE); **[NOT] BETWEEN**
 a AND b; **NOT LIKE**, **ILIKE**; **29 functions** - upper lower length char_length substr substring trim btrim
 ltrim rtrim replace strpos left right repeat reverse concat, abs sign mod floor ceil ceiling round trunc, coalesce
 nullif greatest least - with PostgreSQL's care for NULL (a NULL in gives NULL out, except coalesce, concat,
@@ -3153,14 +3189,14 @@ is the list turned to it - a list that does not end with its own number was cut 
 other copy is taken. *Where it is*: the kernel only carries sectors and sees that a program stays inside the
 region (`base_service` in New.kasm, the programs function 0x18 size / 0x19 read / 0x1A write; PyTon:
 `base_room()`, `base_read(sector, sectors)`, `base_write(sector, text)`); everything else is the library
-`pyton/basedisk.py` (`bd_open`, `bd_save`, `bd_load`, `bd_drop`, `bd_names`, `bd_used`, `bd_size`). **Base**
+`pyton/basedisk.ptn` (`bd_open`, `bd_save`, `bd_load`, `bd_drop`, `bd_names`, `bd_used`, `bd_size`). **Base**
 keeps its tables there now; a table that is still a text of the cabinet is read from there and goes to the place
 the first time it is written; DROP TABLE frees its piece; the line under the table says where it lies.
 *Why 16 MB and why there*: an installed system has 64 MB of the disk for itself (`install` takes 0x20000 sectors),
 so the place had to lie inside them - **the backup pool is 16 MB now, not 32** (a pool made before, whose next
 save would go past the new end, begins anew by itself; saves that lay in its upper half are gone once the
 database writes there). The list has a number for its format (NXBASE1): a larger place is a later step.
-*Also*: `FROM a, b` and `CROSS JOIN` in pyton/sql.py (they were silently not read).
+*Also*: `FROM a, b` and `CROSS JOIN` in pyton/sql.ptn (they were silently not read).
 *Proved*: `pyton/examples/basedisk_example.py` over a disk played by a dict - tables kept, grown, moved, dropped,
 found after a start, the power cut after 0, 1, 2, 3 writes of one save (the old text or the new, never neither),
 a torn list - the same under real Python and compiled (8 of 8). In QEMU on a writable copy of the image made
@@ -3171,7 +3207,7 @@ the image as it is (23 MB, `q_v3_baseplace0.txt`): no place, Base keeps the tabl
 is found by reading its last sector). *Not made*: the engine as a program of its own behind a relay; a table
 is still written whole at every change.
 - [ ] **v3.1.64** **The database: a SELECT inside a statement, UNION, ALTER TABLE (T108).**
-`pyton/sql.py`: **a SELECT inside another statement** - `(select ...)` as one value (in SELECT, WHERE, UPDATE ... SET),
+`pyton/sql.ptn`: **a SELECT inside another statement** - `(select ...)` as one value (in SELECT, WHERE, UPDATE ... SET),
 `x IN (select ...)`, `x NOT IN (select ...)`, `x [NOT] IN (a, b, c)`, `EXISTS (select ...)`; with PostgreSQL's care
 for NULL (x NOT IN a list that holds a NULL is never true) and its refusals (more than one row returned by a
 subquery used as an expression; subquery has too many columns). The inner SELECT is worked out once, before the
@@ -3187,7 +3223,7 @@ unions; INSERT, UPDATE, DELETE), tables (CREATE, ALTER, DROP, indexes, rules), t
 ROLLBACK) - what is left is views, sequences, TRUNCATE, COPY, MERGE, savepoints, CASE, the functions of texts and
 numbers, dates; and under it the two things that are not SQL: the place of its own on the disk and the relay.
 - [ ] **v3.1.63** **The database: indexes, and the rules of a column (T108).**
-`pyton/sql.py`: **`CREATE [UNIQUE] INDEX [name] ON table (column)`**, **`DROP INDEX`**; in `CREATE TABLE` a column may
+`pyton/sql.ptn`: **`CREATE [UNIQUE] INDEX [name] ON table (column)`**, **`DROP INDEX`**; in `CREATE TABLE` a column may
 say **`NOT NULL`**, **`UNIQUE`**, **`PRIMARY KEY`** (both at once; the index named as PostgreSQL names it:
 table_pkey, table_column_key). An index is the column's values kept in order and found by halving - the work
 PostgreSQL's B-tree does; it is put in order anew (by merging) when next asked after the table was changed. **What
@@ -3197,7 +3233,7 @@ SELECT ...`** says how each table is read: "Index Scan using NAME on TABLE" or "
 hold**: a unique index refuses a second row with the same value (NULL may come many times, as in PostgreSQL), a
 NOT NULL column an empty one - "duplicate key value violates unique constraint ...", "null value in column ...
 violates not-null constraint" - and **the statement that tried leaves the table as it was** (an INSERT of three
-rows whose third breaks a rule adds none). Indexes and rules are kept in the table's text (`pyton/tables.py`:
+rows whose third breaks a rule adds none). Indexes and rules are kept in the table's text (`pyton/tables.ptn`:
 "ix:name:column:u" in the first line, "!" after the kind of a column that may not be empty), so they are there
 when Base opens the table again. *Proved*: the example, 100 statements now, the same under real Python and
 compiled (7 of 7). *Measured, under real Python*: two tables of 1500 rows joined on a number - 2.90 seconds
@@ -3209,7 +3245,7 @@ that is written to between every two questions.
 - [ ] **v3.1.62** **Seen by the owner on the Y520: `chips picture`, the new programs, the notices, `autotest` - "all is well there". The database: tables joined, groups, DISTINCT, ORDER BY several things, OFFSET (T108). Puffus with F1 / F2 is in place.**
 **The owner**: "that is tried, everything is all right there" - of `chips picture` (v3.1.40: the two pictures against
 the tearing, 30 seconds / ESC, the measures), Sudoku, Auth, Solitaire, Chess, QR, Base, the notices and
-`autotest`. **SQL grown** (`pyton/sql.py`): **several tables in one SELECT** - `FROM a [x] JOIN b [y] ON ...`, `LEFT
+`autotest`. **SQL grown** (`pyton/sql.ptn`): **several tables in one SELECT** - `FROM a [x] JOIN b [y] ON ...`, `LEFT
 JOIN` (a row with no partner still comes, the partner's columns NULL), `INNER JOIN`, any number of them; a column
 said as `x.name`, or plainly where only one table has it - where two have it PostgreSQL's own refusal: column
 reference "name" is ambiguous. **Groups**: `GROUP BY` one or several things, `HAVING`, and `count(*)`, `count(x)`,
@@ -3222,12 +3258,12 @@ that is what indexes are for (next); a column that is neither grouped by nor ins
 the group's first row where PostgreSQL would refuse the statement. **Puffus.exe** with F1 = Look again, F2 = Write
 is in the project folder now (the owner closed the old one).
 - [ ] **v3.1.61** **Base speaks SQL (T108). Puffus: F1 and F2.**
-**Base** (`apps/Base.asmo`): Q opens a line for SQL - the language of PostgreSQL as `pyton/sql.py` has it. What a
+**Base** (`apps/Base.asmo`): Q opens a line for SQL - the language of PostgreSQL as `pyton/sql.ptn` has it. What a
 SELECT gives is shown in the table's place (its columns, the first 14 rows; any key goes back); every other
 statement changes the tables and they are written to the cabinet at once - **except between BEGIN and COMMIT, when
 nothing is written until COMMIT, and ROLLBACK leaves the cabinet as it was**: all or nothing on the disk too. A
 table named in a statement and not yet in hand is fetched from the cabinet by itself. An error is said in
-PostgreSQL's words on the table's line. **The table's text keeps what SQL knows of it** (`pyton/tables.py`): the
+PostgreSQL's words on the table's line. **The table's text keeps what SQL knows of it** (`pyton/tables.ptn`): the
 first line says "strict" and each column its kind ("age:integer"), so a strict table is still strict when it is
 opened again; a table without kinds is written as before. *Seen in QEMU* (test/qemu/q_v3_basesql.txt): the table
 `people` made; `insert into people (name, town, age) values (...), (...), (...)` - three rows; `select name, age *
@@ -3348,7 +3384,7 @@ rows*: "exactly so" - the simple way that was proposed: one writer on a copy, re
 the new one is written. (5) *Where a table lies*: "the table has a place of its own, kept for it; it may take
 more dynamically if it needs more room. A special place on the disk is kept for it - nothing else can get in
 there." (6) *Kinds of columns*: "I do not know that they must be strict - it can be a feature: both make sense,
-the database can be strictly typed or not." **Made now** (`pyton/sql.py`): **a table is strict or free** -
+the database can be strictly typed or not." **Made now** (`pyton/sql.ptn`): **a table is strict or free** -
 `CREATE TABLE name (...) STRICT` holds every column to its kind (integer, real / numeric, text, boolean; NULL
 always may be), refusing in PostgreSQL's words (column "age" is of type integer but expression is of type text);
 without STRICT a column takes any value. **Transactions the simple way**: BEGIN (START TRANSACTION) keeps the
@@ -3378,7 +3414,7 @@ where it cannot. It ends with six things for the owner to decide. The groupings,
 nothing of PostgreSQL's text is copied. **Not made yet**: the walk through the engine's own source with notes of
 how each part is made (its B-tree, its versions of rows, its log, its planner - src/backend has a README for
 each): that is the next piece, after the owner has said what is in and what is out.
-- [ ] **v3.1.52** **The database begun as the owner wants it - on PostgreSQL: its language first. `pyton/sql.py` (T108).**
+- [ ] **v3.1.52** **The database begun as the owner wants it - on PostgreSQL: its language first. `pyton/sql.ptn` (T108).**
 The owner put PostgreSQL's source beside the project (Ninux/postgre: postgresql-19beta4, still packed): "so that we
 make a database as it should be for the system, basing it on this one - this will be Base when we are done, and
 top-notch in function; you will explain if something specific is to be decided because of our system." **What
@@ -3394,7 +3430,7 @@ value reckoned from the row as it was), DELETE; expressions with + - * / ||, com
 NULL, LIKE; **NULL as PostgreSQL has it** (a comparison with it is neither true nor false and such a row is not
 chosen; NULL sorts last); whole numbers divide towards nought; a quote doubled inside a text; names not case
 sensitive; the messages in PostgreSQL's words (relation "x" does not exist, column "y" does not exist, syntax
-error at or near "z", division by zero). A database is a dict of tables in the form `pyton/tables.py` keeps, so
+error at or near "z", division by zero). A database is a dict of tables in the form `pyton/tables.ptn` keeps, so
 each table is still one object of the cabinet. *Proved*: `pyton/examples/sql_example.py`, 25 statements, prints the
 same under real Python and compiled by py2asm (`python pyton/test.py`: 7 of 7). **Not yet, each a step of its
 own**: Base does not speak it yet (a line for SQL in Base is next); joins; GROUP BY and the other aggregates;
@@ -3461,8 +3497,8 @@ seen `switches on` and then the desk and the programs work on the Y520, the next
 start. Until then this is a guard that must be put on by hand - said plainly.
 - [ ] **v3.1.48** **Formats: the ground under most of them - deflate unpacked, ZIP archives and PNG pictures read, BMP written, in PyTon (T54; the first step to T53).**
 Most of the formats in use are something simple squeezed by one method, "deflate": ZIP, PNG, the streams inside
-PDF, .docx / .xlsx / .odt (ZIP archives of XML - and XML is read already, pyton/formats.py), gzip. So that method
-first. `pyton/packed.py` (`from packed import ...`; bytes are lists of numbers): `inflate(data, at)` - all three
+PDF, .docx / .xlsx / .odt (ZIP archives of XML - and XML is read already, pyton/formats.ptn), gzip. So that method
+first. `pyton/packed.ptn` (`from packed import ...`; bytes are lists of numbers): `inflate(data, at)` - all three
 kinds of block (not packed, the fixed code books, books that come with the block); `zlib_unpack`; `zip_names`,
 `zip_read(data, name)` (kept as they are, or deflated; found through the list at the archive's end); `png_read` ->
 width, height, dots 0xAARRGGBB (8 bits a channel: grey, grey + alpha, colour, colour + alpha, palette with its
@@ -3492,7 +3528,7 @@ state:planned, task:T28, about:A program for shopping.; the Sentinel: 137 system
 tasks stay open in the list: a place is not the program.
 - [ ] **v3.1.46** **Notices: a program tells the person something, the desk shows it (T19). The battery in the bar (T20) was there already.**
 **How**: no call of the system was added. A notice is a line "who: what" added to the text object `notices` of the
-cabinet (the last twenty kept) - `pyton/notices.py`: `from notices import notify`, `notify("Chess", "mate - you
+cabinet (the last twenty kept) - `pyton/notices.ptn`: `from notices import notify`, `notify("Chess", "mate - you
 have won")`. The desk (Desk2) already looks whether the cabinet has changed; now it also looks whether `notices`
 has grown, and shows the new line at the upper right for five seconds; `view notices` shows them all. So any
 program that may write a text may give a notice, and a notice is an object like everything else. **Who gives
@@ -3510,13 +3546,13 @@ what is left of T20.
 the table is opened, or - a new name - made from the names of its columns. Arrows move a mark over the cells; A a
 new row (a value for each column), E or Enter change the value under the mark, D delete the row, S sort by the
 mark's column (again: the other way; a number sorts as a number), O another table. Every change is written to the
-cabinet at once, as one text object (`pyton/tables.py`). A whole number typed is kept a number, anything else a
+cabinet at once, as one text object (`pyton/tables.ptn`). A whole number typed is kept a number, anything else a
 text, nothing typed is "no value". *Seen in QEMU*: the table `people` made with three columns, three rows typed
 (one with no town), sorted by age - 9, 34, 51 -, a value changed, a row deleted, the program closed, opened again:
 the two rows left were there. It is also the first program compiled with a library of PyTon and with try / except
 in it. **T117 (the owner, new)**: paging, and a pager for Vatman - in section P, with the answer given.
 - [ ] **v3.1.44** **The list, on: tables - the system's own small database, a library of PyTon (T108, the first kind).**
-`pyton/tables.py`: `from tables import table_new, table_add, table_find ...` - a table is a value of PyTon, its rows
+`pyton/tables.ptn`: `from tables import table_new, table_add, table_find ...` - a table is a value of PyTon, its rows
 dicts, and the whole table is one text, so it is kept as one object of the cabinet (`save_text(name,
 table_text(t))`, `table_from(load_text(name))`): nothing installed, no server. `table_new(columns)`, `table_add`
 (every row gets a number of its own, never used twice), `table_get`, `table_set`, `table_del`, `table_find(column,
@@ -4145,7 +4181,7 @@ suits: point 16 (d) was wrong.) A seventh kernel suit, k_words; `chips` reads th
 - [x] **v3.1.06** **(`work` and `chips` seen by the owner on the Y520.) `work`: the energy and the work of the processor, counted by itself (T94); what Vatman could gain, measured (T96); `chips` (T92, the first step).** *None of the three words has been seen: they read a real processor and a real bus - to be tried on the Y520.* **T94.** At the start the kernel looks whether the processor is an Intel Core of the fourth generation or newer and not a machine inside a machine (`work_start`); if so it reads the processor's own count of energy every ten seconds and keeps what was added (`work_sample`, in the system's round and in the shell's waiting - the registers are 32 bits and go round within the hour), and turns on the counter of instructions. `work` (the suit k_tools, entry 23) says: seconds since the start; the processor's joules, watt-hours and watts on average; on the sixth to ninth generation its cores and the memory apart; the cycles of the core the shell runs on and the MHz that makes on average; the instructions it carried out; the screen, the disks and the board **as an estimate** (12 W, a number written in the suit); and the sum. Not yet: per program, the other cores' cycles, a panel in Tuner. *A risk said plainly*: `work_start` reads and sets registers of the processor at every start; on a processor that refuses one of them the system would stop at the start - if the Y520 does not start with v3.1.06, that is where to look. **T96.** `python test/vatman/bench.py` (test/vatman/RESULTS.md) ran the same work each way on this machine's processor (an i5-11320H under Windows). A row XORed: as Vatman's loop is written now 9 GB a second; a plain loop 16 - 23; the wide instructions 65 while the row fits the first cache (2.8 times the plain loop, 7 times Vatman as it is) but only 18 for a row of 1 MB (1.1 times); on four threads 73 - 99 (4.2 - 4.5 times); and **for a row far larger than the caches everything gives the same 4.2 GB a second** - there the memory itself is the limit and neither wide instructions nor cores help. A circuit of gates: 87 million ticks a second driven element by element, 1117 million as straight machine code - 13 times. [Claude had said 4 - 8 times for wide instructions and 2 - 4 for cores before measuring: the first holds only against Vatman as it is and in the first cache; the second holds while the rows fit the caches.] So what is worth making, in this order: a checked circuit turned into machine code; rows cut to the size of the caches and given to the cores; wide instructions inside that. **T92.** `gpu` was a word of the kernel already (the screen of a machine inside a machine), so the new word is `chips`: every graphics chip of the PCI bus - whose, which, where its registers and its window of memory lie; for Intel's the generation of its execution units and the memory the firmware kept. It reads the bus's settings only. What it says on the Y520 decides the next step (the registers mapped and the chip woken). pyton/asm.py now refuses a name that stands at two places (it went round 200 times instead). The kernel: 239480 bytes, 6280 free; k_tools 30908 of 32768 - **the suit is nearly full: the next word wants a suit of its own.** The same bytes by pyton/asm.py and NASM.
 - [ ] **v3.1.05** **Vatman, the driver of circuits in memory (T93, begun); `parts` out of the kernel (T91).** *Vatman* (`kernel/seed/Vatman.asmo`, low PyTon, compiled with the seed beside Trainman): a circuit is a bank of the conductor that holds a row of elements - `[what it does] [link a] [link b] [its nest] [what a latch takes next]` - and a link is the number of another element, as a wire would be. Nothing in a circuit is code: Vatman, the controller, does what each element does and puts the result into its nest, one walk along the row a tick. Fifteen kinds: a constant, an input, and, or, xor, not, add, sub, less, choose, **a latch** (the only one that remembers and the only one a loop may go through), and four that work **whole rows of memory where they lie** (row and, or, xor, not: the nests hold where the rows are - the part that is processing in memory proper). Before a circuit runs it is read through (`vt_check`): its mark, every kind, every link inside the row, no loop but through a latch, every row a bank of the circuit's own owner and long enough; one that does not pass is not driven. Words: `vt_new`, `vt_set`, `vt_put`, `vt_get`, `vt_check`, `vt_run`, `vt_list`. The seed (0.4) has the word `vatman`: a full adder of five gates (1 + 1 + 1: sum 1, carry 1; with words in its inputs as many adders as a word has bits), a latch and an adder counting by 3 for ten ticks (30), two rows XORed into a third (8 of 8 words right), and three circuits refused - a link past the row, a loop through no latch, a row that is another owner's bank; then the conductor finds 0 faults. *Tried*: `python test/seed/run_seed.py` - the seed with `vatman` typed says on 27 machines in QEMU, letter for letter, what the model of low PyTon says (on the two AVR boards Trainman has no memory to give, so Vatman says so and drives nothing); test/objects (25 machines take the three objects) and test/full (27) pass as before. *What it is not*: faster than the processor doing the same - the processor still does every element's work; the gain of real PIM (the data never leaves the chip) is not here. *Next, when the owner says*: the rows worked by the wide instructions of the processor and by more cores; a circuit handed in by an object that comes later; circuits in the kernel of the PC beside the seed. **`parts`** (the partitions of a SATA disk, 1.5 KB) is entry 22 of the suit k_tools; the kernel keeps the number of the disk (`lolz P` reads it) and the lines that put the suit on. The kernel is 238840 bytes: 6920 free; k_tools 28018 of 32768. The same bytes by pyton/asm.py and by NASM; the plain kernel still the 220000 of v2.9.59. *Not seen*: `parts` and `acpi devices` typed in the shell must say what they said before. **T92** (kernels for the GPU in PyTon) waits for the owner's word on which chip: nothing of it can be tried on this machine without a chip chosen.
 - [ ] **v3.1.04** **Room in the kernel: the reader of AML out into the suit k_tools (T91, begun); what the owner has seen; two new tasks first.** The owner: "then move things into suits". `acpi devices` - 500 lines that go through the DSDT and the SSDTs - is a word of the shell and nothing the kernel stands on: it is entry 21 of k_tools now (kernel/suits/Tools.kasm); the kernel keeps the finding of the tables and a few lines that put the suit on and jump into it. The kernel is 240376 bytes (it was 242280): 5384 free of its 480 sectors. The plain kernel is the 220000 bytes of v2.9.59 still; pyton/asm.py and NASM give the same bytes for the kernel and the suit. *Not seen*: `acpi devices` typed in the shell must say what it said before. **The owner has seen working on v3.1.03**: System programs in the menu (T23), Alt + Tab (T07), windows that stick (T06), Files pulled by its corner (T05), the icon that goes with the mouse (T04). **New, before everything else** (section P): T92, kernels for the GPU written in PyTon (the owner's question about CUTLASS), and T93, processing in memory with virtual circuits and a Vatman beside Trainman (the owner's idea).
-- [x] **v3.1.03** **JSON, CSV and XML in PyTon (T13, T14, T12).** `pyton/formats.py`, a library written in PyTon itself: `json_read(text)` gives a dict, a list, a text, a number, True, False or None, `json_write(value, indent)` the text again; `csv_read(text, sep)` a list of rows, `csv_write(rows, sep)` the text (quotes, a separator and a new line inside a field are kept); `xml_read(text)` an element - `{tag, attrs, children, text}` - with comments, `<?...?>`, CDATA and `&lt;`-names understood, `xml_write(element, indent)`, and `xml_element`, `xml_find`, `xml_all` to make and to look. What is wrong in a text is refused with its place (`ValueError: ... at letter N`). A program says `from formats import json_read, ...` and py2asm puts in only the functions that are called (a program that reads JSON and XML: 46 KB; one that asks for nothing gets nothing). For it py2asm learned two things: **`from NAME import ...`** for a library of PyTon (`LIBRARIES`; any other import is refused as before) and **`isinstance(x, int / float / str / bool / list / tuple / dict / set)`**, one kind or several. *Tried*: `pyton/examples/json_csv_xml.py` gives the same 79 lines compiled by PyTon as run by Python (pyton/test.py: 4 of 4 the same); under Python the library was held against Python's own: 3000 random values through `json` both ways, 20000 random tables through `csv` both ways, an element through ElementTree - none different. It compiles for NinuxOS too; **no program of the system uses it yet** - that is the next step of these tasks: an interface described in such a text and drawn from it (Interfacer, T45), which is what the owner wants the formats for. The order between letters and children inside one XML element is not kept. Not in the low PyTon of the other processors yet.
+- [x] **v3.1.03** **JSON, CSV and XML in PyTon (T13, T14, T12).** `pyton/formats.ptn`, a library written in PyTon itself: `json_read(text)` gives a dict, a list, a text, a number, True, False or None, `json_write(value, indent)` the text again; `csv_read(text, sep)` a list of rows, `csv_write(rows, sep)` the text (quotes, a separator and a new line inside a field are kept); `xml_read(text)` an element - `{tag, attrs, children, text}` - with comments, `<?...?>`, CDATA and `&lt;`-names understood, `xml_write(element, indent)`, and `xml_element`, `xml_find`, `xml_all` to make and to look. What is wrong in a text is refused with its place (`ValueError: ... at letter N`). A program says `from formats import json_read, ...` and py2asm puts in only the functions that are called (a program that reads JSON and XML: 46 KB; one that asks for nothing gets nothing). For it py2asm learned two things: **`from NAME import ...`** for a library of PyTon (`LIBRARIES`; any other import is refused as before) and **`isinstance(x, int / float / str / bool / list / tuple / dict / set)`**, one kind or several. *Tried*: `pyton/examples/json_csv_xml.py` gives the same 79 lines compiled by PyTon as run by Python (pyton/test.py: 4 of 4 the same); under Python the library was held against Python's own: 3000 random values through `json` both ways, 20000 random tables through `csv` both ways, an element through ElementTree - none different. It compiles for NinuxOS too; **no program of the system uses it yet** - that is the next step of these tasks: an interface described in such a text and drawn from it (Interfacer, T45), which is what the owner wants the formats for. The order between letters and children inside one XML element is not kept. Not in the low PyTon of the other processors yet.
 - [x] **v3.1.02** **(Seen by the owner on v3.1.03: "1 to 5 tested, everything works".) From window to window (T07), windows that stick (T06), windows pulled by a corner (T05), the icon that goes with the mouse (T04).** *Written without QEMU; none of it seen.* In the kernel (kernel/New.kasm, 976 bytes; three places of the old code changed, each as long as it was - the plain kernel is still the 220000 bytes of v2.9.59; pyton/asm.py and NASM give the same 242280 bytes). **Alt + Tab**: the window that lies lowest comes to the top and gets the keys - pressed again and again it goes round all of them; one that was put away comes back. **Sticking**: a window that is moved and comes within 12 dots of an edge of the screen, of the taskbar or of another window's side (if the two stand beside or over one another) goes right up to it. **A new size**: a program that asks how big its window is - `window_w()`, `window_h()` in PyTon, the programs function 0x15 and 0x16 - says by asking that it draws itself by the answer; such a window can be taken by its lower right corner (16 dots), and when the button is let go it has the size the mouse showed (not under 320 x 240, not past the screen); the program gets `poll() == 3` and draws itself anew. Nothing is shown while the corner is held - the new size appears when it is let go (an outline that follows the mouse: not made). **Files** is the first program that can: its list has as many rows as fit, a small square marks the corner. The other programs keep the size they asked for until each is taught (their layout is written in numbers). **The icon** (Desk2): an icon held and moved more than 8 dots is drawn under the mouse and goes with it (what was under it is kept and put back), and stands where it is let go; before, it only jumped there at the end. The kernel has 3480 bytes of room left on the disk: what comes next in it needs room first.
 - [x] **v3.1.01** **(Seen by the owner on v3.1.03.) The system's own programs out of the desk, into the menu (T23); the conversations with DeepSeek catalogued.** *T23, written without QEMU; not seen*: copycat, calc, chronos, notepad and paint no longer stand at the top of the cabinet - apps/places.txt sends them into the drawer `system` (the top holds 52 of 63 now) - and the menu of the taskbar in Desk2 has a first line **System programs**, which opens that drawer on the desk as any drawer opens (its programs and pages are seen; `back` leads out). They are still found by their names everywhere (the shell, `spawn`). Zipper is no object of the cabinet yet, so it is not there (T47). **The owner has seen working**: the desk first at the start (T15), the Windows key twice from the shell (T16), Alt + E. **The conversations with DeepSeek** (the owner's export, 124 MB, 1127 conversations from 2025-01-26 to 2026-10-09) are laid out in `Ninux/deepseek/` - beside the project, not in it: `talks/` every conversation whole as a text; `code/` every piece of code of each as a file of its own (25647 pieces, 1.63 million lines); `INDEX.md` and `index.csv` all of them with date, length, code and themes; `THEMES.md` by theme; **`OVERVIEW.md` the lines of work in the order they happened**, each conversation with the way to its largest pieces of code: the operating system from "Python OS" (31 July 2026) on, 23 conversations; py2asm and PyTon, 18 (the old transpiler in its versions, up to files of 1670 lines); ASMO objects, 8; vDNA, 3; MORT / LEAP / PIM / TESS, 142; screen, GPU and shaders, 28; trading and crypto, 417. `python catalog.py --find word word` looks for words. Nothing of it is read into the project yet: it is there for the owner to make tasks from and to take his tried code back.
 - [x] **v3.1.00** **Room in the cabinet; the list of protection.** *Why 63*: a table of the cabinet is four sectors - a head of 16 bytes and lines of 32 - so 63 places; that is the top of the cabinet. Every drawer is such a table again, 63 more, and an object is found by its name wherever it lies; the system itself puts a new object into the first drawer with room when the top is full. So the cabinet has no end but the top has: 63, of which 4 are the drawers themselves. The build knew only the top, and stopped when Dock made it full (v3.0.99). **Now**: `apps/places.txt` says which objects need not stand at the top and into which drawer they go, and the build moves their lines (only the line moves; nothing else changes): the demos and tests of v2.9.59 - hello, greet, probe, tasktest, coretest - are in the drawer `archive`. The top holds 57 of 63; the image is the same otherwise and its tables count right. (The drawer `samples` must stay empty: new drawers are made after it.) To take the ceiling of the top itself away - a table of more sectors - the core of the kernel would have to change (it has the 63 written in it in several places): not now; the drawers are the system's own answer, and T23 (system programs into a drawer and the menu) frees the rest. **The list of protection**: 22 tasks, T69 - T90, under "I. Protection" - each a fence and what it stops: code smuggled in as data, the kernel's switches of the processor, addresses handed to the system, overruns, a program reading others' objects, the start proved, the kernel looking at itself, signed updates, the network, a man in the middle, keys and the screen, the stick that types, ports that reach memory, the processor's leaks, hammered memory, what is left behind, one that takes everything, ransom, the log, the lock, the firmware, chance. None begun. The Dock waits to be tried until two machines are joined (the owner).
@@ -4164,12 +4200,12 @@ suits: point 16 (d) was wrong.) A seventh kernel suit, k_words; `chips` reads th
 - [ ] **Known before it runs** (the owner asked, 11 October 2026: instructions whose answer is known need not be carried out - a preprocessor?). Three places where that is done: (1) *when compiling* - what is made only of known numbers is worked out then and the program carries the answer (front.py does it for low PyTon: FOLD; py2asm proper only for a sign before a number) - to add to py2asm: whole expressions of constants, a function called with known numbers and no effects worked out at the build, tables made at the build; (2) *in the processor* - it already keeps instructions decoded, guesses jumps and runs ahead: not ours to change, but code can be written so that it guesses well; (3) *when running* - an answer once found is kept and looked up (a table by the arguments) - fits pure functions of the system and, across machines, the blocks of NET (what one machine worked out, another need not).
 - [x] **v3.0.88** **An assembler of our own** (the second step of standing on its own; the owner: no dependence on tools fetched from the internet). `pyton/asm.py` reads what NASM reads and makes the bytes NASM makes - a flat image, as `nasm -f bin`. Three parts: a preprocessor (%include, %define with and without arguments, %macro with %1 and %%names, %ifdef / %ifndef / %else / %endif, names given from outside); a reader of lines (names of places with their dotted ones, equ, db dw dd dq with texts and `__utf16__`, times, align, resb, incbin, bits 16 / 32 / 64, org, default rel, sections with start, vstart, follows and align); and a table of the forms of some 480 instructions (the whole of what the kernel and py2asm use and around it: the general ones in 16, 32 and 64 bits with every way of addressing, the system ones, SSE and SSE2, the x87), tried in NASM's order over as many passes as it takes for the places to come to rest - so a jump is two bytes where NASM makes it two, a number is one byte where it fits, `mov rax, 5` is `mov eax, 5`. Three habits of NASM had to be kept to the letter, since the bytes depend on them: which of two registers in an address is the base (the first written; but by the order of their names once two numbers were added in the address), `[reg*2]` written as `[reg + reg]`, and a number taken as fitting a byte by its low 32 bits. **Proved** (`python test/asm/run_asm.py`, test/asm/RESULTS.md): **54 sources, every one the same bytes as NASM 3.02 makes** - the boot sector, the kernel both as it is built and plain (239144 and 220000 bytes), the six suits, the UEFI start, 33 objects written as source (up to 1.3 MB), three programs for Windows and the eight of apps/py2asm.txt. **The build no longer calls NASM**: tools/build_disk.py assembles everything with pyton/asm.py and takes the kernel's names from it for kernel/Kernel.sym.inc; `--nasm` is the old way. The image built both ways is the same file, byte for byte (23621632 bytes). pyton/test.py and test_dialects.py assemble with it too (`--nasm` there as well). It takes about as long as NASM (the whole proof: 12 s and 11 s). **Not run by me**: the system itself in QEMU (the image is the same bytes as NASM's, so nothing new is there to see), pyton/test.py. **What still leans on others**: (1) pyton/asm2many.py asks NASM's preprocessor to open the macros (`nasm -E`) - `asm.opened` does the same and can take its place; (2) tools/kdis (the tools that read the old kernel back) call NASM and ndisasm - they are tools of the recovery, not of the build; (3) the assembler is Python on a PC: inside NinuxOS it must be a program of NinuxOS, which waits for the full PyTon (it is written without classes of its own but one, with plain lists and tuples, so that it can be carried over); (4) QEMU stays a tool of the PC. Not read by it, because nothing of ours uses them: %if with an expression, %rep, %assign, struc, AVX and later instructions, the object formats (ELF, COFF) - each is refused with a line that says so.
 - [x] **v3.0.87** **Standing on its own** (the owner, 11 October 2026: no dependence on MSYS2 and assemblers fetched from the internet; what is needed is made here and put into the system, so that the work can go on from inside it). First step: the x86 back (pyton/many/x86.py) packs the bytes of its instructions itself (`encode`, `own_bytes`), as the other backs always did; the 176 bytes that switch to long mode are kept as bytes with their source beside them. So **the seed for every one of the twenty targets is built by Python alone** - no NASM, no GNU as. The texts for NASM, YASM, FASM and GNU as are still written and each is still tried with its own assembler where that one is found (`python test/seed/run_seed.py x86`: the packed image and all five texts start and say the same, for 64 and 32 bits). **What still leans on others, to be taken one by one**: (1) the kernel proper (kernel/*.kasm, 240 KB) and py2asm proper with its runtime are assembled by NASM - an assembler of our own for the whole of what they use (61 kinds of instruction, macros, sections) is the next and the larger step; (2) the build itself is Python on a PC - to build from inside NinuxOS the compiler must be a program of NinuxOS, which is the road of the full PyTon; (3) QEMU is how everything is tried, and stays a tool of the PC.
-- [x] **v3.0.86** **Three more processors** (the owner: "what is not made you will make; add every architecture; a full kernel everywhere"). **PowerPC of 32 bits** (QEMU's 40p, an IBM PReP board with a 604: the image in the place of the firmware at 0xFFF00000, code and texts in the ROM, what is written to in memory; the 16550 port at 0x800003F8) - the one left undone in v3.0.85; **SPARC V8** (LEON3: no sliding windows of registers used, the serial port APBUART of whole words); **OpenRISC 1000** (or1k-sim). Twenty targets pass `python test/seed/run_seed.py`. **Still to make, in this order**: (1) the processors QEMU has and the seed does not: m68k, Alpha, PA-RISC, MicroBlaze, SPARC64, SuperH, RX, TriCore, Hexagon; and the older A32 instructions of ARM (what ARM7 and ARM9 run - old phones - since Thumb-2 came only with ARMv7); (2) **the full kernel everywhere**, which is a road of many versions and begins with the full PyTon (strings, lists, dicts - pyton/prelude.py is PyTon already) laid over low PyTon, then objects as separate ASMO files the seed loads, then for each machine its screen and its drivers. **The owner's idea, 11 October 2026: old devices woken** - old phones (a Sony Ericsson Walkman W610i), a PSP, a Canon EOS 550D, the ports of their time; flash NinuxOS on them, a battery and a charger are all they need. What it takes, said plainly: the processor is not the wall (ARM9, MIPS, ARM: backs are there, ARM9 wants A32); the wall is the way in - such devices start signed firmware only, and one gets in through what somebody found for that very model (it exists for the PSP, for Canon cameras as Magic Lantern, for Sony Ericsson's A2 phones); then every device is a world of its own - screen, keys, flash and battery are chips without papers - so the seed on two or three well-studied models is real, "any device" is not; the radio (GSM) is a processor of its own with closed firmware and stays untouched. Old ports: serial is there (the seed speaks through it), USB 1.1/2.0 is in the x86 kernel; parallel, PS/2 beyond the keyboard, IrDA are not. The first to try would be the PSP: MIPS, fully opened long ago, well described, with a screen, keys and a card.
+- [x] **v3.0.86** **Three more processors** (the owner: "what is not made you will make; add every architecture; a full kernel everywhere"). **PowerPC of 32 bits** (QEMU's 40p, an IBM PReP board with a 604: the image in the place of the firmware at 0xFFF00000, code and texts in the ROM, what is written to in memory; the 16550 port at 0x800003F8) - the one left undone in v3.0.85; **SPARC V8** (LEON3: no sliding windows of registers used, the serial port APBUART of whole words); **OpenRISC 1000** (or1k-sim). Twenty targets pass `python test/seed/run_seed.py`. **Still to make, in this order**: (1) the processors QEMU has and the seed does not: m68k, Alpha, PA-RISC, MicroBlaze, SPARC64, SuperH, RX, TriCore, Hexagon; and the older A32 instructions of ARM (what ARM7 and ARM9 run - old phones - since Thumb-2 came only with ARMv7); (2) **the full kernel everywhere**, which is a road of many versions and begins with the full PyTon (strings, lists, dicts - pyton/prelude.ptn is PyTon already) laid over low PyTon, then objects as separate ASMO files the seed loads, then for each machine its screen and its drivers. **The owner's idea, 11 October 2026: old devices woken** - old phones (a Sony Ericsson Walkman W610i), a PSP, a Canon EOS 550D, the ports of their time; flash NinuxOS on them, a battery and a charger are all they need. What it takes, said plainly: the processor is not the wall (ARM9, MIPS, ARM: backs are there, ARM9 wants A32); the wall is the way in - such devices start signed firmware only, and one gets in through what somebody found for that very model (it exists for the PSP, for Canon cameras as Magic Lantern, for Sony Ericsson's A2 phones); then every device is a world of its own - screen, keys, flash and battery are chips without papers - so the seed on two or three well-studied models is real, "any device" is not; the radio (GSM) is a processor of its own with closed firmware and stays untouched. Old ports: serial is there (the seed speaks through it), USB 1.1/2.0 is in the x86 kernel; parallel, PS/2 beyond the keyboard, IrDA are not. The first to try would be the PSP: MIPS, fully opened long ago, well described, with a screen, keys and a card.
 - [x] **v3.0.85** **More kinds of the processors of the list** (the owner: "fix these if you can"). Five targets more, each started in QEMU and compared byte for byte like the others: **MIPS little-endian** (mipsel), **MIPS64** big- and little-endian (a word of 64 bits: daddu, ld, sd, dmult, ddiv; the image lies where a 32-bit address reaches, as kernels of MIPS64 do, and a number given to it must fit 32 bits), **ARM of 32 bits** (ARMv7-A, a Cortex-A15 on QEMU's virt: the Thumb-2 back on another machine - the older A32 instructions are not written), and **AVR ATmega1280** (a call leaves two bytes of the way back there, three on the 2560). Seventeen targets in all pass `python test/seed/run_seed.py`. Not made: PowerPC of 32 bits (the boards QEMU has for it want their memory mapped before the serial port can be touched - a piece of work of its own); a real ESP32 (this QEMU has no such machine; Xtensa runs on Tensilica's simulated board); processors outside the list (SPARC, m68k, Alpha ... - a back each, when asked for). And what no work here can do: a run on real hardware.
 - [x] **v3.0.84** **The text for FASM tried** (the owner put flat assembler 1.73.35 beside the project; only its console program FASM.EXE is unpacked, to ../FASM/win/, where the tests find it - or FASM_DIR). The seed for x86-64 and x86-32 assembled by FASM starts in QEMU and says the same as expected; `basics` and `more` made by FASM run and print what NASM's print; layers, lolz, desk2 and acpi assemble. One fault found and mended: FASM, like MASM and GNU as Intel, wants the size said on a call or jump through memory (`call qword [ExitProcess]`). So four of the five texts are proved by their own assemblers: YASM, FASM, GNU as Intel, GNU as AT&T. **MASM is the one left**: ml64.exe is not on the machine (Visual Studio Build Tools without the C++ tools).
 - [x] **v3.0.83** **The x86 texts tried with their own assemblers** (the owner installed MSYS2: GNU as 2.46, ld, objcopy, YASM 1.3.0). `python test/seed/run_seed.py` now also assembles the seed's texts for YASM, GNU as Intel and GNU as AT&T with those assemblers, for x86-64 and x86-32, starts each image in QEMU and compares all it says: **all six the same as expected**. `python test/syntax/run_syntax.py` assembles what asm2many.py wrote from py2asm: the two programs for Windows (basics, more), made by YASM, by GNU as from the Intel text and by GNU as from the AT&T text, **run and print byte for byte what NASM's print**; the four objects of NinuxOS (layers, lolz, desk2, acpi) **assemble** with all three (they are not run here - that wants the object put into the cabinet, a step not made). One fault was found and mended: GNU as wants `.fill` given a number known at once, so data repeated from a place not yet seen is written with `.rept`. The bytes are not compared between assemblers: each chooses its own encoding of the same instruction (NASM shortens `mov rax, 5`, GNU as does not), so the proof is what the program does. **Still unproved**: the text for FASM (fasm.exe was not found on the disk) and for MASM (Visual Studio Build Tools are there without the C++ tools, so no ml64.exe).
 - [x] **v3.0.82** **py2asm for the other assemblers of x86** (the first of the "one by one" after the bulk; the owner: both syntaxes, and MASM, GAS, FASM, YASM). `pyton/asm2many.py` takes what py2asm wrote for NASM, asks NASM's own preprocessor to open the runtime, the platform file and their macros into plain lines (`nasm -E`), reads every line into what it is - a name of a place, a number with a name, data, an instruction with its operands (61 kinds of instruction, addresses with a base, a scaled register, places and `rel`) - and writes it out for **YASM, FASM, MASM, GNU as with Intel syntax and GNU as with AT&T syntax**. `python pyton/py2asm.py prog.py --syntax all` (or one name) does it in one go; `python pyton/asm2many.py prog.asm` alone too. What each syntax wants is written as it wants it: `QWORD PTR`, `OFFSET`, `DUP`, `0FFh` for MASM; `[rip + place]`, `movabs`, `.fill` for GNU as; source first, `%rax`, `$5`, `place(%rip)`, `40(%r10,%rcx,8)` and the letter of the size (`movq`, `cmpb`, `movzbl`, `cvtsi2sdq`) for AT&T; `=`, `shl`, `mod` for FASM. NASM's sections that follow one another become one flat run in the same order; names that begin with a dot are written whole. **Proved here** (`python test/syntax/run_syntax.py`, test/syntax/RESULTS.md): for six programs - two for Windows, four objects of NinuxOS (layers, lolz, desk2, acpi; up to 117 KB) - the lines read are written back for NASM and assemble to the very bytes of the original; so nothing is lost or misread on the way in. **Not proved**: what YASM, FASM, MASM and GNU as make of their texts - none of them is on this machine. YASM's text is NASM's and should assemble as it is; the others are written by their rules as known, and in each object four operands made of several places (a difference of two places as a number) are counted as worth a look for MASM and GNU as Intel. The texts go to build/syntax/ (not kept in git: 20 MB).
-- [x] **v3.0.81** **Other processors: the whole list starts.** Three more backs of py2asm for many machines: **ARM Cortex-M3** (Thumb-2; the image is the flash of an lm3s6965evb with its table of vectors), **Xtensa** (core dc232b on QEMU's sim board; numbers that do not fit an instruction lie in a pool before the code; the console through SIMCALL; a jump at the processor's reset address, since that board starts there whatever the ELF says) and **AVR** (ATmega2560: a processor of 8 bits, so a word is two registers and 16 bits, the texts are copied from the flash into memory at the start, and multiplying, dividing and shifting are small routines of its own). With them every processor the owner named is there: x86-64, x86-32, RISC-V (64 and 32), ARM64, ARM Cortex-M, MIPS, PowerPC64, AVR, Xtensa, LoongArch, s390x - **twelve targets, all pass** `python test/seed/run_seed.py` (test/seed/RESULTS.md). docs/OPISANIE.md and a new section of the LaTeX document describe the road. What this is not, said again: the seed is some 300 lines of low PyTon; the kernel proper stays x86-64. **Next, one by one** (the owner: "after the bulk, attention to each"): (1) the five x86 texts tried with their own assemblers (MASM, FASM, YASM, GNU as - none is on this machine); (2) py2asm proper writing those syntaxes too (a converter of its NASM text); (3) objects as separate ASMO files loaded by the seed, not functions linked into it; (4) the full PyTon (strings, lists, objects - pyton/prelude.py is PyTon already) laid over low PyTon, so that programs of NinuxOS compile for every machine; (5) a real board for each family (a Raspberry Pi, an ESP32, an Arduino Mega are the cheap ones); (6) big-endian and 16-bit care in programs that look at the bytes of a word; (7) division and shifts of negative numbers the same on every machine.
+- [x] **v3.0.81** **Other processors: the whole list starts.** Three more backs of py2asm for many machines: **ARM Cortex-M3** (Thumb-2; the image is the flash of an lm3s6965evb with its table of vectors), **Xtensa** (core dc232b on QEMU's sim board; numbers that do not fit an instruction lie in a pool before the code; the console through SIMCALL; a jump at the processor's reset address, since that board starts there whatever the ELF says) and **AVR** (ATmega2560: a processor of 8 bits, so a word is two registers and 16 bits, the texts are copied from the flash into memory at the start, and multiplying, dividing and shifting are small routines of its own). With them every processor the owner named is there: x86-64, x86-32, RISC-V (64 and 32), ARM64, ARM Cortex-M, MIPS, PowerPC64, AVR, Xtensa, LoongArch, s390x - **twelve targets, all pass** `python test/seed/run_seed.py` (test/seed/RESULTS.md). docs/OPISANIE.md and a new section of the LaTeX document describe the road. What this is not, said again: the seed is some 300 lines of low PyTon; the kernel proper stays x86-64. **Next, one by one** (the owner: "after the bulk, attention to each"): (1) the five x86 texts tried with their own assemblers (MASM, FASM, YASM, GNU as - none is on this machine); (2) py2asm proper writing those syntaxes too (a converter of its NASM text); (3) objects as separate ASMO files loaded by the seed, not functions linked into it; (4) the full PyTon (strings, lists, objects - pyton/prelude.ptn is PyTon already) laid over low PyTon, so that programs of NinuxOS compile for every machine; (5) a real board for each family (a Raspberry Pi, an ESP32, an Arduino Mega are the cheap ones); (6) big-endian and 16-bit care in programs that look at the bytes of a word; (7) division and shifts of negative numbers the same on every machine.
 - [x] **v3.0.80** **Other processors, begun** (the owner's list: x86 32-bit, ARM64, ARM Cortex-M, RISC-V, MIPS, PowerPC/POWER, AVR, Xtensa, LoongArch, s390x; x86 in both syntaxes and for MASM, GAS, FASM, YASM). The road: `pyton/many/` - **py2asm for many machines**. `front.py` turns *low PyTon* (the part of PyTon that needs no runtime: whole numbers of the machine's word, functions, if / while / for-range, memory by address, texts as addresses) into some thirty steps that name no processor; a *back* for each processor turns the steps into its instructions - and, since no assembler but NASM is on this machine, packs the bytes of every instruction itself and writes the same instruction as text beside them. `kernel/seed/Seed.asmo` is **the seed of the kernel**: one source that starts on the bare machine, speaks through its serial line, keeps a cabinet of objects (name, type, META, DATA, a socket) and has a shell (`list`, `show`, `meta`, NAME [text], `selftest`, `off`). A machine's console is a prelude in low PyTon too (a 16550 or PL011 port is two addresses; POWER and IBM Z ask their hypervisor - `hcall`, `servc`). **Nine machines pass** (`python test/seed/run_seed.py`, test/seed/RESULTS.md): the seed is compiled, started in QEMU of that processor, typed to, and all it wrote compared byte for byte with what the same steps write when walked on this machine with a word of the same size: x86-64 and x86-32 (multiboot), RISC-V 64 and 32 (virt), ARM64 (virt, Cortex-A57), MIPS32 big-endian (malta), LoongArch64 (virt), PowerPC64 (pseries, in the place of its firmware), s390x (s390-ccw-virtio). **x86 in six ways of writing**: the x86 back keeps instructions as they are and writes them out for NASM, YASM, FASM, MASM, GNU as with Intel syntax and GNU as with AT&T syntax (build/seed/x86_64/seed.*.asm, .s). Only the NASM text is assembled here (and is what runs); the five others could not be tried - none of those assemblers is on this machine - and are to be checked where they are. Still to come of the list: ARM Cortex-M, Xtensa, AVR. And said plainly: this is the seed, not the kernel - what the x86-64 kernel has beyond it (the desktop, the Sentinel, drivers, the full PyTon with its objects and lists) is not carried over; it is to be laid on this, piece by piece. py2asm itself (the one programs of NinuxOS are compiled with) still writes NASM only; its text in the other syntaxes is a converter yet to be written.
 - [x] **v3.0.79** **The system in unallocated space** (the owner's third priority): **`install N FREE`**. The system goes into the free space after the last partition (a megabyte further, 64 MB of it or 16) and no line is written in the table - no partition, no volume, nothing another system lists. The code of the disk's first sector (0x1B8 bytes) becomes a loader of ours (`free_mbr` in kernel/New.kasm, marked NXFREE); the disk's mark and its table stay byte for byte. The first sector as it was is kept in the sector before the system. On a disk that started another system the loader says so and waits three seconds: a key starts that one, no key starts NinuxOS. `install winboot`, typed in the system so started, puts the old code back. The kernel needed no change to run there: it counts every sector from where the system begins since v2.0.5 (`disk_base`) - the TODO said otherwise and was wrong. **Seen in QEMU**, five scripts on a disk with a made "other system" (q_v3_free_a..e): installed, `parts 0` still shows the one partition; started from that disk; a key - "THE OTHER SYSTEM STARTED"; `install winboot`; the other system starts by itself again. Limits: it wants a free entry in the table though it uses none (the place-finder of BESIDE is used as it is); the place must lie below 2 TB; on a GPT disk the machine must start by BIOS/CSM (or by the UEFI start of v3.0.75, which looks for the system at the beginning of the disk only - not yet in the free space); unallocated is unprotected - a partitioning tool may give the space away.
 - [x] **v3.0.78** **PNG with transparency** (the owner's second priority). A picture's dot may now say how solid it is in its top byte: bit 1 of the way `api_image` draws mixes every dot with what lies under it (`image_dot` in kernel/New.kasm; 255 solid, 0 not there). A picture object says so with `alpha:yes` in its META, and PyTon's `image(x, y, name)` reads that and draws the right way - programs change nothing. PNG files become pictures in two places: at the build, every `pictures/*.png` (tools/build_disk.py), and inside the system, `import pic.png` or `files get pic.png` - the object lolz unpacks the PNG itself (deflate, the five filters; 8 bits a colour, grey / colour / palette, with or without alpha, not interlaced), all written in PyTon; hw_service 25 hands it the bytes of the file just read. The program **Layers** (apps/Layers.asmo) draws balls of light over colours and over one another. **Seen in QEMU** (q_v3_layers, q_v3_import: `import ball.png` - "96x96 dots, see-through where the PNG is") and checked dot for dot on this machine (test/lolz/test_lolz.py, two PNGs: fixed and made tables, stored blocks, all five filters). Not yet: `image_fit` (a stretched picture) does not mix; interlaced and 16-bit PNGs are refused; the memory a PNG is unpacked in is not given back (it is small, and import is rare).
@@ -4371,7 +4407,7 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.29):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.30):
       126. *A program started from the store (v3.3.22)*: Explorer - archive - "storetry" - F4; The store - programs - Enter on
 storetry: it runs, sees an empty store top, "one step back: False"; the cabinet's Storetry then shows "@storetry/".
       125. *A program kept in the store (v3.3.21)*: Explorer - archive - type "storetry" - F4: "kept in the store as
@@ -5779,7 +5815,7 @@ MB), the texts 64 MB in, the source 1 GB in.
    and the guest go behind the texts (the kernel names the UEFI start in one place, the build in one), so the cabinet
    has 489 - 65535 (32 MB). Option 2: up to the database (48 MB) with the pool moved too.
 2. **The store - the database's place made the home of everything of the user**: it already is a database on the
-   disk (pyton/basedisk.py: a list kept twice, pieces that grow by steps and move, a write all or nothing, a sum for
+   disk (pyton/basedisk.ptn: a list kept twice, pieces that grow by steps and move, a write all or nothing, a sum for
    each, checked at every start). What it needs to hold everything: (a) **its size the rest of the disk** - on a stick
    what is left behind the source, on the machine's disk (T140) all of it, instead of 16 MB; (b) **a list with no
    end** - now a text in 16 sectors (a few hundred names): the two fixed copies only point to the list, which is a
