@@ -4833,7 +4833,7 @@ ask_run:                                ; in the system's own round: the line ca
         test rax,rax
         jnz short ask_run_have
         mov edi,0x4000
-        call api_memory
+        call kpool_alloc                ; v3.3.50 (T70 SMAP step 1): what the shell says is the kernel's own - closed to ring 3
         mov [rel ask_room],rax
         test rax,rax
         jz short ask_run_done
@@ -6773,7 +6773,7 @@ chan_may:
         test rax,rax
         jnz short chan_have
         mov edi,CHAN_SLOTS * CHAN_SIZE
-        call api_memory
+        call kpool_alloc                ; v3.3.50 (T70 SMAP step 1): the relay's boxes - no program reads another's text
         mov [rel chan_room],rax
         test rax,rax
         jz near chan_none

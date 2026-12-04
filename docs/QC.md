@@ -173,3 +173,11 @@ each line, and the lines that pass are moved to test/qemu/RESULTS.md.
   **Result:**
 - [ ] **the GPU at every start on the Y520**: the GPU row ticked - after a restart the guest runs (`guest status`).
   **Result:**
+
+### v3.3.50 - the shell's capture and the relay's boxes in the closed pool (T70, SMAP step 1) - to try
+- [ ] **the relay still carries**: Npad F6 to a joined Printer (or any two joined windows) - the text arrives; Switches
+  ticks "now" and the shell runs them (the relay box desk2.autorun). `log` shows "[kpool]" at the start.
+  **Result:**
+- [ ] **the shell's said words still come back**: a program that asks the shell (Deskoff's run line, `ask`) gets what
+  the line said, as before.
+  **Result:**
