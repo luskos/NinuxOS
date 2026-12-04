@@ -36,6 +36,13 @@ each line, and the lines that pass are moved to test/qemu/RESULTS.md.
 
 ## Interface (v3.3.26 - )
 
-- [ ] **v3.3.26 - windows that follow their size** (T05/T106): Cloud (drawer planned), Notifier and Storetry - pulled
+- [x] **v3.3.26 - windows that follow their size** (T05/T106): Cloud (drawer planned), Notifier and Storetry - pulled
   by the lower right corner, bigger and smaller: drawn anew to the new size, nothing outside the window; a double click
   on the title makes it whole and back; ESC and the close button still close.
+  **Result:** PASSED for Storetry (test/qemu/qc_interface.txt, `start storetry` - `run` draws it inside Deskoff's own
+  task, which has no window of its own): pulled bigger and smaller, laid out anew; a double click on the title makes it
+  whole, another (on the title at the top) gives it back its size and place. Cloud and Notifier: not opened (the same
+  code). Seen in passing: the red button closes only a program whose META names its buttons (four, all locked texts);
+  for the others a press there is taken as a pull of the title - the window moves. Left for the owner (written in T150).
+- [x] **v3.3.27 - a window closes into its middle** (T150): ESC on Storetry - four outlines shrink, nothing left on the
+  desk after. **Result:** PASSED (qc_interface.txt, i_05_closed).

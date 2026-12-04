@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.3.26 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.3.27 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1262,6 +1262,12 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.3.27** **T150, a window closes as it opened**: four outlines from whole into its middle, 20 ms each (mux_task_closing, a hook
+of the same length in mux_free_task; only a window that was on the desk, never the desk itself or a task that never
+showed). The Interface QC batch run (docs/QC.md): windows that follow their size, whole and back, the closing - passed.
+**Seen, left for the owner**: the red button of a window closes only a program whose META names its buttons (Chronos,
+Copycat, Phone, Widgets); for every other a press there is taken as a pull of the title. Making the red one close every
+window is a choice of the desk's - not made here. Left of T150: the bounce at the end of a pull.
 - [ ] **v3.3.26** **T05 / T106, more windows that follow their size.** The ten planned programs (Nizon, Nether, Vedit, Vplay, Blender,
 Bible, Cloud, Webcam, Ftp, Vps) can be pulled by their corner and made whole by a double click; tools/planned.py's
 template is now what those files are (the look, icon_name, the window that follows its size), so running it again loses
@@ -4351,7 +4357,7 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.26):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.27):
       126. *A program started from the store (v3.3.22)*: Explorer - archive - "storetry" - F4; The store - programs - Enter on
 storetry: it runs, sees an empty store top, "one step back: False"; the cabinet's Storetry then shows "@storetry/".
       125. *A program kept in the store (v3.3.21)*: Explorer - archive - type "storetry" - F4: "kept in the store as

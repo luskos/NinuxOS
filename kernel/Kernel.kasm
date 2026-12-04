@@ -20074,7 +20074,11 @@ mux_free_task:
         push rbx
         push r12
         mov r12,rdi
+%ifdef PLAIN_KERNEL
         call mux_task
+%else
+        call mux_task_closing           ; v3.3.27 (T150): the same, and a window closes into its middle
+%endif
         mov rbx,rax
         push qword [rbx+0x80]
         push qword [rbx+0x88]

@@ -2979,6 +2979,61 @@ window_open_done:
         pop rbx
         retq
 
+mux_task_closing:                       ; v3.3.27 (T150): stands for call mux_task (rdi = the task's number) in mux_free_task:
+        call mux_task                   ; a window that was on the desk (state 2) closes as it opened - four outlines,
+        cmp qword [rax+0xa0],0x2        ; whole, three quarters, a half, a quarter, 20 ms each; rax kept
+        jne near window_close_out
+        cmp qword [rax+0x70],0x10
+        jb near window_close_out
+        cmp qword [rax+0x78],0x10
+        jb near window_close_out
+        push rax
+        push rbx
+        push rcx
+        push rdx
+        push rsi
+        push rdi
+        mov rbx,rax
+        mov rcx,4
+window_close_step:
+        test rcx,rcx
+        jz short window_close_done
+        push rcx
+        mov rax,[rbx+0x70]
+        imul rax,rcx
+        shr rax,2
+        mov [rel outline_w],rax
+        mov rdx,[rbx+0x70]
+        sub rdx,rax
+        shr rdx,1
+        add rdx,[rbx+0x80]
+        mov [rel outline_x],rdx
+        mov rax,[rbx+0x78]
+        imul rax,rcx
+        shr rax,2
+        mov [rel outline_h],rax
+        mov rdx,[rbx+0x78]
+        sub rdx,rax
+        shr rdx,1
+        add rdx,[rbx+0x88]
+        mov [rel outline_y],rdx
+        call outline_draw
+        mov edi,20
+        call press_wait
+        call window_outline_off
+        pop rcx
+        dec rcx
+        jmp short window_close_step
+window_close_done:
+        pop rdi
+        pop rsi
+        pop rdx
+        pop rcx
+        pop rbx
+        pop rax
+window_close_out:
+        retq
+
 window_side_seen:
         dq 0xffffffffffffffff
 window_side_is:

@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.3.27** (4 December 2026)
+  - A window closes into its middle as it opened (T150); the Interface QC batch (docs/QC.md).
 - **v3.3.26** (4 December 2026)
   - More windows follow their size (T05/T106): the ten planned programs, Notifier, Storetry; tools/planned.py's template brought up to date.
 - **v3.3.25** (4 December 2026)

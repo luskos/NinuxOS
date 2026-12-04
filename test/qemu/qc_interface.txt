@@ -1,0 +1,36 @@
+qemu -smp 2 -m 2G -cpu max
+# QC (docs/QC.md, interface): Storetry (620 x 300, at 202 234) pulled by its corner bigger and smaller (T05), a double
+# click on its title makes it whole and back (T106), ESC closes it - into its middle (T150, v3.3.27).
+waitlog [chain] the system started 120
+wait 6
+moveto 447 323
+click
+click
+wait 8
+type start storetry
+wait 30
+snap i_00_storetry
+moveto 500 400
+click
+wait 2
+moveto 820 532
+drag 980 720
+wait 4
+snap i_01_bigger
+moveto 975 715
+drag 700 450
+wait 4
+snap i_02_smaller
+moveto 420 246
+click
+click
+wait 4
+snap i_03_whole
+moveto 420 10
+click
+click
+wait 4
+snap i_04_back
+key esc
+wait 3
+snap i_05_closed
