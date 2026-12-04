@@ -143,6 +143,20 @@ CP = 0
 tkey = -1
 tdone = 0
 tsaved = 0
+# v3.3.57 (T126): the frame between two - when only the eye moved, the last full picture is carried dot by dot to
+# where the new eye sees it (picture_reproject, by each dot's depth in ZB), a quarter of the columns drawn exactly
+# (the turn TP of 4), the holes filled from the row (picture_holes). Up to RP_MAX dots: four full pictures must fit.
+RP_MAX = 300000
+ZB = 0
+PF2 = 0
+ZB2 = 0
+RS = 0
+ZON = 0
+TP = 0
+pfok = 0
+tckey = -1
+carried = 0
+ceye = [0, 0, 0, 0, 0, 0]
 PH = 0
 FOC = 300
 FD = []
@@ -404,6 +418,8 @@ def _fill_quad(f):
             e = e + 1
         if lo <= hi:
             picture_strip(P, x, lo, hi + 1, col)
+            if ZON == 1:
+                picture_strip(ZB, x, lo, hi + 1, FD[f])
         x = x + CS
 
 
@@ -478,10 +494,14 @@ def _render():
     horizon = (PH >> 1) - FOC * _sin(pitch) // (_cos(pitch) + 1)
     if CS == 1:
         picture_fill(P, 0x0E0E16)
+        if ZON == 1:
+            picture_fill(ZB, 0)
     else:
         x = CP
         while x < PW:
             picture_strip(P, x, 0, PH, 0x0E0E16)
+            if ZON == 1:
+                picture_strip(ZB, x, 0, PH, 0)
             x = x + CS
     if horizon > 0:
         x = CP
@@ -619,7 +639,7 @@ def _pill(x, y, label, fg, bg):
 
 
 def _layout():
-    global LX, LWW, RX, RWW, VX, VY, VW, VH, BY, BH, CY, P, PW, PH, FOC, PF, PFW, PFH, tkey
+    global LX, LWW, RX, RWW, VX, VY, VW, VH, BY, BH, CY, P, PW, PH, FOC, PF, PFW, PFH, tkey, pfok, ZB, PF2, ZB2, RS
     BY = WY + 36 + 24 + 30             # under the title, the menu, the tools
     BH = WH - 36 - 24 - 30 - 24        # down to the line of state
     LWW = 0
@@ -648,6 +668,16 @@ def _layout():
         PFW = VW
         PFH = VH
         tkey = -1
+        pfok = 0
+        ZB = 0
+        PF2 = 0
+        ZB2 = 0
+        if VW * VH <= RP_MAX:
+            ZB = picture(VW, VH)
+            PF2 = picture(VW, VH)
+            ZB2 = picture(VW, VH)
+        if RS == 0:
+            RS = picture(16, 1)
     if P == 0 or PW != w or PH != h:
         P = picture(w, h)
         PW = w
@@ -953,6 +983,7 @@ def _show_profiler():
              "turned away    " + str(culled),
              "drawn at       " + str(PW) + " x " + str(PH) + " dots, shown " + str(PW * _uf()) + " x " + str(PH * _uf()),
              "still frames   " + str(tsaved) + " shown with nothing drawn (Temporal 2x)",
+             "carried frames " + str(carried) + " made from the last one (the eye moved)",
              "upscale        " + UPS[up - 1],
              "frames         " + str(frames),
              "objects        " + str(len(NAME))]
@@ -984,9 +1015,14 @@ def _uf():
     return up
 
 
+def _ckey():
+    # the eye alone
+    return (yaw * 7 + pitch * 131 + dist * 17 + TX * 3 + TY * 5 + TZ * 11) & 0xFFFFFFF
+
+
 def _tkey():
-    # everything that changes the view, in one number: the eye, every thing, the choice, the switches
-    k = yaw * 7 + pitch * 131 + dist * 17 + TX * 3 + TY * 5 + TZ * 11 + sel * 977 + tab * 31
+    # everything else that changes the view, in one number: every thing, the choice, the switches
+    k = sel * 977 + tab * 31
     k = k + lighting * 41 + grid * 43 + debug * 47 + tile * 53 + len(NAME) * 59
     i = 0
     while i < len(NAME):
@@ -996,21 +1032,53 @@ def _tkey():
     return k
 
 
-def _temporal():
-    # Temporal 2x: moving - the small picture; still - two turns of the full one, then it is only shown
-    global P, PW, PH, FOC, CS, CP, tkey, tdone, tsaved, frame_ms
-    k = _tkey()
-    if k != tkey:
-        tkey = k
-        tdone = 0
-        _render()
-        picture_show(P, VX, VY, 2)
-        return 0
-    if tdone >= 2:
-        tsaved = tsaved + 1
-        frame_ms = 1
-        picture_show(PF, VX, VY, 1)
-        return 0
+def _rot(yw, pt, R):
+    # the eye's turn as 9 numbers (1024 = 1), as _cam turns a point
+    cy = _cos(yw)
+    sy = _sin(yw)
+    cp = _cos(pt)
+    sp = _sin(pt)
+    R[0] = cy
+    R[1] = 0
+    R[2] = -sy
+    R[3] = (sp * sy) >> 10
+    R[4] = cp
+    R[5] = (sp * cy) >> 10
+    R[6] = (cp * sy) >> 10
+    R[7] = -sp
+    R[8] = (cp * cy) >> 10
+
+
+def _step():
+    # the step from the eye the picture was made with (ceye) to this one, as picture_reproject wants it
+    A = [0, 0, 0, 0, 0, 0, 0, 0, 0]
+    B = [0, 0, 0, 0, 0, 0, 0, 0, 0]
+    _rot(ceye[0], ceye[1], A)
+    _rot(yaw, pitch, B)
+    ex = ceye[3] - TX
+    ey = ceye[4] - TY
+    ez = ceye[5] - TZ
+    picture_dot(RS, 0, 0, PFW >> 1)
+    picture_dot(RS, 1, 0, PFH >> 1)
+    picture_dot(RS, 2, 0, PFH)
+    r = 0
+    while r < 3:
+        m0 = (B[r * 3] * A[0] + B[r * 3 + 1] * A[1] + B[r * 3 + 2] * A[2]) >> 10
+        m1 = (B[r * 3] * A[3] + B[r * 3 + 1] * A[4] + B[r * 3 + 2] * A[5]) >> 10
+        m2 = (B[r * 3] * A[6] + B[r * 3 + 1] * A[7] + B[r * 3 + 2] * A[8]) >> 10
+        t = ((B[r * 3] * ex + B[r * 3 + 1] * ey + B[r * 3 + 2] * ez) >> 10) - ((m2 * ceye[2]) >> 10)
+        if r == 2:
+            t = t + dist
+        picture_dot(RS, 3 + r * 4, 0, m0)
+        picture_dot(RS, 4 + r * 4, 0, m1)
+        picture_dot(RS, 5 + r * 4, 0, m2 * PFH)
+        picture_dot(RS, 6 + r * 4, 0, t)
+        r = r + 1
+
+
+def _full_turn():
+    # one turn of 4 columns of the full picture, its depths beside it, with this eye
+    global P, PW, PH, FOC, CS, CP, ZON, TP
     sp = P
     sw = PW
     sh = PH
@@ -1019,17 +1087,67 @@ def _temporal():
     PW = PFW
     PH = PFH
     FOC = PFH
-    CS = 2
-    CP = tdone
+    CS = 4
+    CP = TP
+    if ZB != 0:
+        ZON = 1
     _render()
+    ZON = 0
     CS = 1
     CP = 0
     P = sp
     PW = sw
     PH = sh
     FOC = sf
+    TP = (TP + 1) & 3
+    ceye[0] = yaw
+    ceye[1] = pitch
+    ceye[2] = dist
+    ceye[3] = TX
+    ceye[4] = TY
+    ceye[5] = TZ
+
+
+def _temporal():
+    # Temporal 2x: a thing changed - the small picture; only the eye moved - the last picture carried, a quarter drawn
+    # exactly, the holes filled; still - the turns go on until all 4 are exact, then the picture is only shown
+    global PF, PF2, ZB, ZB2, tkey, tckey, tdone, tsaved, frame_ms, pfok, carried
+    k = _tkey()
+    kc = _ckey()
+    if k != tkey or (kc != tckey and (pfok == 0 or ZB == 0)):
+        tkey = k
+        tckey = kc
+        tdone = 0
+        pfok = 0
+        _render()
+        picture_show(P, VX, VY, 2)
+        return 0
+    if kc != tckey:
+        tckey = kc
+        _step()
+        picture_reproject(PF2, PF, ZB, ZB2, RS)
+        t = PF
+        PF = PF2
+        PF2 = t
+        t = ZB
+        ZB = ZB2
+        ZB2 = t
+        _full_turn()
+        picture_holes(PF, ZB)
+        tdone = 1
+        carried = carried + 1
+        picture_show(PF, VX, VY, 1)
+        return 0
+    if tdone >= 4:
+        tsaved = tsaved + 1
+        frame_ms = 1
+        picture_show(PF, VX, VY, 1)
+        return 0
+    _full_turn()
     tdone = tdone + 1
-    if tdone >= 2:
+    if tdone >= 4:
+        pfok = 1
+    if pfok == 1:
         picture_show(PF, VX, VY, 1)
     else:
         picture_show(P, VX, VY, 2)

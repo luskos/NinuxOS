@@ -940,6 +940,246 @@ sys_picture_fill:                       ; (picture, colour): every dot
         lea rdi, [rdi + 16]
         rep stosd
         ret
+; v3.3.57 (T126, the DLSS road): the last picture carried to where a new eye sees it. (new, old, old depths, new
+; depths, the step): every dot of `old` whose depth (a picture of the same size: the eye's distance, 0 = sky, not
+; carried) is known goes to where the new eye sees it - the nearer kept where two meet; the rest of `new` keeps
+; depth -1 (a hole, picture_holes fills it). The step is a picture of 15 numbers (32 bits each, signed): the middle
+; x, y, the focus, then for x, y, z of the new eye: a, b, c, t - so that, u = x - mid x, v = mid y - y, z = depth:
+; R = z * (a u + b v + c) + t * focus * 1024; then x' = mid x + R.x * focus / R.z, y' = mid y - R.y * focus / R.z,
+; depth' = R.z / (focus * 1024). (The Engine works a, b, c, t out from the two eyes; c is already times the focus.)
+sys_picture_reproject:
+        push rbx
+        push rbp
+        push r12
+        push r13
+        push r14
+        push r15
+        sub rsp, 88
+        mov [rsp], rdi                  ; new
+        mov [rsp + 8], rsi              ; old
+        mov [rsp + 16], rdx             ; old depths
+        mov [rsp + 24], rcx             ; new depths
+        lea r15, [r8 + 16]              ; the step's numbers
+        mov rax, [rsi]
+        mov [rsp + 32], rax             ; wide
+        mov rbx, [rsi + 8]
+        mov [rsp + 40], rbx             ; tall
+        cmp rax, [rdi]                  ; all four the same size, else nothing
+        jne .out
+        cmp rax, [rdx]
+        jne .out
+        cmp rax, [rcx]
+        jne .out
+        cmp rbx, [rdi + 8]
+        jne .out
+        cmp rbx, [rdx + 8]
+        jne .out
+        cmp rbx, [rcx + 8]
+        jne .out
+        movsxd rax, dword [r15 + 8]     ; the focus
+        test rax, rax
+        jle .out
+        shl rax, 10
+        mov [rsp + 48], rax             ; K = focus * 1024
+        mov rcx, rax
+        mov rax, 1
+        shl rax, 40
+        xor edx, edx
+        div rcx
+        mov [rsp + 56], rax             ; 2^40 / K
+        mov rax, [rsp + 48]
+        imul rax, rax, 24
+        mov [rsp + 64], rax             ; nearer than 24: not carried
+        mov rdi, [rsp + 24]             ; the new depths: all holes
+        mov rcx, [rsp + 32]
+        imul rcx, [rsp + 40]
+        add rdi, 16
+        mov eax, -1
+        rep stosd
+        xor r12d, r12d                  ; y
+.row:
+        cmp r12, [rsp + 40]
+        jae .out
+        xor r13d, r13d                  ; x
+.dot:
+        cmp r13, [rsp + 32]
+        jae .row_next
+        mov r14, r12
+        imul r14, [rsp + 32]
+        add r14, r13                    ; where in the old
+        mov rax, [rsp + 16]
+        movsxd rbp, dword [rax + 16 + r14 * 4]     ; z
+        test rbp, rbp
+        jle .dot_next
+        movsxd r8, dword [r15]          ; u = x - mid x
+        mov r9, r13
+        sub r9, r8
+        movsxd r8, dword [r15 + 4]      ; v = mid y - y
+        sub r8, r12
+        ; R.z first
+        movsxd rax, dword [r15 + 44]
+        imul rax, r9
+        movsxd rcx, dword [r15 + 48]
+        imul rcx, r8
+        add rax, rcx
+        movsxd rcx, dword [r15 + 52]
+        add rax, rcx
+        imul rax, rbp
+        movsxd rcx, dword [r15 + 56]
+        imul rcx, [rsp + 48]
+        add rax, rcx
+        cmp rax, [rsp + 64]
+        jle .dot_next
+        mov rbx, rax                    ; R.z
+        mov rax, rbx
+        imul rax, [rsp + 56]
+        sar rax, 40
+        cmp rax, 1
+        jge .zq
+        mov eax, 1
+.zq:
+        mov [rsp + 72], rax             ; depth'
+        movsxd rax, dword [r15 + 8]
+        shl rax, 32
+        cqo
+        idiv rbx
+        mov r10, rax                    ; focus * 2^32 / R.z
+        movsxd rax, dword [r15 + 12]    ; R.x
+        imul rax, r9
+        movsxd rcx, dword [r15 + 16]
+        imul rcx, r8
+        add rax, rcx
+        movsxd rcx, dword [r15 + 20]
+        add rax, rcx
+        imul rax, rbp
+        movsxd rcx, dword [r15 + 24]
+        imul rcx, [rsp + 48]
+        add rax, rcx
+        imul rax, r10
+        sar rax, 32
+        movsxd rcx, dword [r15]
+        add rax, rcx                    ; x'
+        cmp rax, 0
+        jl .dot_next
+        cmp rax, [rsp + 32]
+        jge .dot_next
+        mov r11, rax
+        movsxd rax, dword [r15 + 28]    ; R.y
+        imul rax, r9
+        movsxd rcx, dword [r15 + 32]
+        imul rcx, r8
+        add rax, rcx
+        movsxd rcx, dword [r15 + 36]
+        add rax, rcx
+        imul rax, rbp
+        movsxd rcx, dword [r15 + 40]
+        imul rcx, [rsp + 48]
+        add rax, rcx
+        imul rax, r10
+        sar rax, 32
+        movsxd rcx, dword [r15 + 4]
+        sub rcx, rax                    ; y'
+        cmp rcx, 0
+        jl .dot_next
+        cmp rcx, [rsp + 40]
+        jge .dot_next
+        imul rcx, [rsp + 32]
+        add rcx, r11                    ; where in the new
+        mov rdx, [rsp + 24]
+        movsxd rax, dword [rdx + 16 + rcx * 4]
+        mov r11, [rsp + 72]
+        cmp rax, -1
+        je .put
+        cmp rax, r11
+        jle .dot_next                   ; a nearer one is there
+.put:
+        mov [rdx + 16 + rcx * 4], r11d
+        mov rax, [rsp + 8]
+        mov eax, [rax + 16 + r14 * 4]
+        mov rdx, [rsp]
+        mov [rdx + 16 + rcx * 4], eax
+.dot_next:
+        inc r13
+        jmp .dot
+.row_next:
+        inc r12
+        jmp .row
+.out:
+        add rsp, 88
+        pop r15
+        pop r14
+        pop r13
+        pop r12
+        pop rbp
+        pop rbx
+        ret
+
+sys_picture_holes:                      ; (picture, depths): every dot whose depth is -1 takes its row's nearest known one
+        push rbx                        ; on the left (or, at the row's start, on the right) - colour and depth
+        push r12
+        push r13
+        mov r8, [rdi]                   ; wide
+        mov r9, [rdi + 8]               ; tall
+        cmp r8, [rsi]
+        jne .out
+        cmp r9, [rsi + 8]
+        jne .out
+        xor r12d, r12d
+.row:
+        cmp r12, r9
+        jae .out
+        mov r13, r12
+        imul r13, r8                    ; the row's first dot
+        xor ecx, ecx
+        xor ebx, ebx                    ; 0: none known yet
+.right:
+        cmp rcx, r8
+        jae .left_start
+        lea rdx, [r13 + rcx]
+        mov eax, [rsi + 16 + rdx * 4]
+        cmp eax, -1
+        jne .known
+        test ebx, ebx
+        jz .right_next
+        mov eax, [rdi + 16 + rdx * 4 - 4]
+        mov [rdi + 16 + rdx * 4], eax
+        mov eax, [rsi + 16 + rdx * 4 - 4]
+        mov [rsi + 16 + rdx * 4], eax
+        jmp .right_next
+.known:
+        mov ebx, 1
+.right_next:
+        inc rcx
+        jmp .right
+.left_start:
+        test ebx, ebx
+        jz .row_next                    ; a row of holes only: left as it is
+        xor ecx, ecx
+.first:                                 ; the row's first known dot
+        lea rdx, [r13 + rcx]
+        cmp dword [rsi + 16 + rdx * 4], -1
+        jne .back
+        inc rcx
+        jmp .first
+.back:                                  ; the holes before it take it, from the right
+        test rcx, rcx
+        jz .row_next
+        dec rcx
+        lea rdx, [r13 + rcx]
+        mov eax, [rdi + 16 + rdx * 4 + 4]
+        mov [rdi + 16 + rdx * 4], eax
+        mov eax, [rsi + 16 + rdx * 4 + 4]
+        mov [rsi + 16 + rdx * 4], eax
+        jmp .back
+.row_next:
+        inc r12
+        jmp .row
+.out:
+        pop r13
+        pop r12
+        pop rbx
+        ret
+
 sys_picture_show:                       ; (picture, x, y, times): into my window, every dot `times` dots wide and tall
         sub rsp, 56
         mov [rsp], rsi

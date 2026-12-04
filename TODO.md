@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.3.56 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.3.57 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -907,6 +907,13 @@ the formats and the rest we shall think of later." So these three stand before t
   the screen), the nearer kept where two meet; (c) the holes it leaves (what the last eye did not see) drawn in the
   turn's columns, the rest kept - a frame between two at a fraction of the work; (d) then the meter - a few dots drawn
   exactly each frame, compared with the carried ones: below 40 dB a True Frame (the whole picture drawn).
+  v3.3.57: (a) - (c) made. The runtime has picture_reproject (new, old, old depths, new depths, the step - every dot
+  carried by its depth, the nearer kept) and picture_holes (a hole takes its row's nearest known dot), both asm in
+  pyton/ninux_system.inc, ring 3. Engine, Temporal 2x: a depth picture beside the full one (each face's depth with
+  the same strip); when only the eye moved the last picture is carried, a quarter of the columns drawn exactly (a turn
+  of 4) and the holes filled; still, the turns go on until all 4 are exact, then nothing is drawn. Up to 300 000
+  dots (four full pictures in the program's 8 MB); bigger - the small picture while moving. Left: one depth a face
+  (a big floor tile at a low angle carries a little wrong - the depth along the column next); (d) the meter.
 
 - [ ] **T127. A memory "zipper" (the owner, 14 October 2026).** "Can a zipper go through the data of a bank and zip it,
   with a database of bit patterns written beforehand ... shortening the information would raise the MT/s." [Claude:
@@ -1593,6 +1600,11 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.3.57** **Engine: the frame made between two (T126, the DLSS road).** When only the camera moves, Temporal 2x no longer draws
+the whole view: the last full picture is carried dot by dot to where the new eye sees it - by each dot's depth, kept
+in a picture beside it - a quarter of the columns is drawn exactly, and the holes the move opens are filled from
+their row. Still, the turns go on until all is exact, then nothing is drawn. Two new functions of PyTon's runtime do
+the carrying: picture_reproject and picture_holes. Built in a copy, not tried in QEMU (docs/QC.md).
 - [ ] **v3.3.56** **Engine: the frame between two looked at before it is made (T126).** The studio's camera goes round a point, so when
 it turns the near and the far things move opposite ways on the screen - the last picture cannot be moved as a whole.
 The road is written in T126: a depth picture beside the colour one, a reprojection of every dot in the runtime, the
@@ -4885,7 +4897,7 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.56):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.57):
       126. *A program started from the store (v3.3.22)*: Explorer - archive - "storetry" - F4; The store - programs - Enter on
 storetry: it runs, sees an empty store top, "one step back: False"; the cabinet's Storetry then shows "@storetry/".
       125. *A program kept in the store (v3.3.21)*: Explorer - archive - type "storetry" - F4: "kept in the store as

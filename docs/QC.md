@@ -217,3 +217,14 @@ Off at every start; nothing changes until it is turned on. In the shell (or the 
   **Result:**
 - [ ] **the axes in the corner** are the same size in Native, 2x, 3x and Temporal.
   **Result:**
+
+### v3.3.57 - Engine: the frame between two (T126, reprojection) - to try
+In a window of up to 300 000 dots (e.g. 760 x 390 for the view; bigger: as v3.3.55, the small picture while moving):
+- [ ] **Temporal 2x, turn the camera** (arrows / mouse): the view stays sharp while turning (carried), the things
+  at the point stand, far and near move opposite ways; the edges new to the eye filled (no black, no old stripes);
+  let go - within 4 frames exact. Profiler: "carried frames" goes up while turning.
+  **Result:**
+- [ ] **a thing moved / chosen while turning**: the small picture for that frame, then sharp again.
+  **Result:**
+- [ ] **big floor tiles at a low angle** may wobble a little while turning (one depth a face) - say how much.
+  **Result:**
