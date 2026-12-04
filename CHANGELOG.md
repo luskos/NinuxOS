@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.3.76** (4 December 2026)
+  - IP length against the frame, frame against the buffer, DHCP options against the message (T77); ARP pinned, own network only, gateway kept (T78).
 - **v3.3.75** (4 December 2026)
   - ob_save held past 30 in 10 seconds for a program behind the shield (T86); T85 noted; T175 TrashStation.
 - **v3.3.74** (4 December 2026)

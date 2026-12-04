@@ -311,3 +311,11 @@ No program has a `keys` line yet, so nothing changes until one is given. To try:
 - [ ] **Npad, Painter, games saving as usual**: nothing held. A program that saves in a loop (a test of the store
   kind): after 30 in 10 seconds "[guard] a program rewrites many objects fast - held for 10 seconds" with its name.
   **Result:**
+
+### v3.3.76 - the network measures what came and believes no ARP liar (T77, T78) - to try
+- [ ] **the network as usual** (QEMU's and the Y520's card): DHCP gives an address, a page opens, the inbox works;
+  the log has no "[net] a machine says it is one already known (ARP)" at home.
+  **Result:**
+- [ ] **a router started again / another machine taking an address** (if it ever happens): one that changed its card
+  keeps the old word until the network is started again - said in the log.
+  **Result:**

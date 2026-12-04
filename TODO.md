@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.3.75 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.3.76 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1386,9 +1386,13 @@ other ways round." A task for each fence; each says what it stops. [Claude's lis
 - [ ] **T75. The kernel looks at itself while it runs** - now and then the Sentinel's sums are taken again of the kernel's code in memory and of the tables programs call through; a change is said and the machine stops. Stops what hides inside the kernel. [v3.3.31: the cellar (T95) watches api_table and the IDT once a second - a changed line must lead into the kernel, else the machine stops; only while the floors stand (`floors on`). Left: the kernel's code itself (it mixes data, so a sum of it changes rightly), the floors on by default.] [v3.3.72: the cellar
   also watches the processor's own guards - CR0.WP and EFER.NXE may not go off, EFER.SCE (a SYSCALL door the kernel
   never opens) may not come on; otherwise the machine stops. Left as before.]
-- [ ] **T76. Updates and packages only signed, never older** - what comes by NET to be run is taken by the build's signature alone, and never a version older than the one in place (an old fault brought back). [nx.update, nx.pack.] [v3.3.31: the build signs its version into the Sentinel's list; `update` from a stick refuses an older system (seen in QEMU). Left: the same for what comes by NET, when nx.update is written.]
-- [ ] **T77. The network closed unless opened** - nothing listens until the person says so (so it is: the inbox is closed); what comes in is measured before it is read - every length against what truly arrived; a ceiling on how much one stranger may send in a time; a parcel is taken once (its number and time), so an old one cannot be played again.
-- [ ] **T78. Nobody in the middle** - the machines of the local net are not believed by their word (ARP, DHCP can lie): what matters is signed and closed end to end (PROTOCOLS, part 5), and a machine is known by its key, not by its address. [The pin.]
+- [ ] **T76. Updates and packages only signed, never older** - what comes by NET to be run is taken by the build's signature alone, and never a version older than the one in place (an old fault brought back). [nx.update, nx.pack.] [v3.3.31: the build signs its version into the Sentinel's list; `update` from a stick refuses an older system (seen in QEMU). Left: the same for what comes by NET, when nx.update is written.] [v3.3.76: still waits for nx.update - nothing comes by NET to be run yet.]
+- [ ] **T77. The network closed unless opened** - nothing listens until the person says so (so it is: the inbox is closed); what comes in is measured before it is read - every length against what truly arrived; a ceiling on how much one stranger may send in a time; a parcel is taken once (its number and time), so an old one cannot be played again. [v3.3.76: a frame no longer than a buffer holds; an IP packet's own length against what truly came (it
+  was believed - a short packet read on past its end); DHCP's options read only as far as the message came. Left: a
+  ceiling for one stranger, a parcel taken once.]
+- [ ] **T78. Nobody in the middle** - the machines of the local net are not believed by their word (ARP, DHCP can lie): what matters is signed and closed end to end (PROTOCOLS, part 5), and a machine is known by its key, not by its address. [The pin.] [v3.3.76: ARP - a machine known keeps its hardware address (another that says it is that address is
+  not believed, logged); only machines of our own network are noted; the gateway's place is never taken for another.
+  Left: what matters signed end to end, a machine known by its key.]
 - [ ] **T79. Keys and the screen belong to the program in front** - only it gets the keys (so it is); sending keys to another, taking a picture of the screen or of another's window - only for a program the Sentinel knows, and said in the log. [v3.3.70: rect_save (what the screen shows, kept and handed to the program) only for a
   program the Sentinel knows (api_guard, door 0x1a) - a program of the store is refused and said in the log. Left:
   sending keys to another program, a picture of another's window (none exists today).] Stops listening to the keyboard and looking over the shoulder.
@@ -1681,6 +1685,12 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.3.76** **T77, T78: the network measures what came, and believes no ARP liar.** An IP packet said how long it was and the
+network believed it - a short packet was read on past its end; now its length is held against what truly came, a
+frame against the buffer, DHCP's options against the message. And the one in the middle: a machine already known
+keeps its hardware address - another that claims that address is not believed and the log says so; only machines
+of our own network are noted, and the gateway's place is never given to another. Built in a copy, not tried in QEMU
+(docs/QC.md).
 - [ ] **v3.3.75** **T86: one that rewrites many objects fast is held.** A program that saves more than 30 objects in 10 seconds -
 as one that locks them for ransom would - is refused the rest of those 10 seconds; the screen and the log say which.
 T85 is written as it stands (memory by a share, the processor counted, 8 programs). And the owner's TrashStation -
@@ -5056,7 +5066,7 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.75):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.76):
       126. *A program started from the store (v3.3.22)*: Explorer - archive - "storetry" - F4; The store - programs - Enter on
 storetry: it runs, sees an empty store top, "one step back: False"; the cabinet's Storetry then shows "@storetry/".
       125. *A program kept in the store (v3.3.21)*: Explorer - archive - type "storetry" - F4: "kept in the store as

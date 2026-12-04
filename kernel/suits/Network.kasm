@@ -888,6 +888,8 @@ L_86dd1:
 net_frame:
         cmp esi,0x2a
         jc short L_86df0
+        cmp esi,0x7f0                   ; v3.3.76 (T77): no longer than a buffer holds - whatever the card says
+        ja short L_86df0
         movzx eax,word [rdi+0xc]
         cmp ax,0x608
         jz near L_86e85
@@ -899,6 +901,15 @@ L_86df0:
 ; a part of net (named by where it lies; not read yet)
 ; edi = an address, rsi = its hardware address: kept (eight at most)
 arp_note:
+        mov ecx,[rel d_89390]           ; v3.3.76 (T78): only machines of our own network are noted - one far away
+        test ecx,ecx                    ; is reached through the gateway, and its word fills no place here
+        jz short arp_note_any
+        mov r8d,[rel d_89394]
+        mov edx,edi
+        xor edx,ecx
+        test edx,r8d
+        jnz near arp_liar_out
+arp_note_any:
         xor ecx,ecx
 L_86df3:
         cmp ecx,0x8
@@ -907,16 +918,42 @@ L_86df3:
         shl rax,byte 0x4
         lea rdx,[rel d_8a820]
         cmp [rdx+rax],edi
-        jz short L_86e2e
+        jz near arp_known
         inc ecx
         jmp short L_86df3
 L_86e0f:
+arp_note_place:
         mov rcx,[rel d_89378]
         inc qword [rel d_89378]
         and ecx,0x7
         mov rax,rcx
         shl rax,byte 0x4
         lea rdx,[rel d_8a820]
+        mov r8d,[rel d_89398]           ; v3.3.76 (T78): the gateway's place is never taken for another
+        test r8d,r8d
+        jz near L_86e2e
+        cmp [rdx+rax],r8d
+        jz near arp_note_place
+        jmp near L_86e2e
+arp_known:                              ; v3.3.76 (T78): a machine known keeps its hardware address - another
+        cmp byte [rdx+rax+0xa],0x0      ; that says it is that address is not believed (the one in the middle)
+        jz near L_86e2e
+        mov r8d,[rsi]
+        cmp [rdx+rax+0x4],r8d
+        jnz near arp_liar
+        mov r8w,[rsi+0x4]
+        cmp [rdx+rax+0x8],r8w
+        jz near L_86e2e
+arp_liar:
+        cmp byte [rel arp_lies],16
+        jae near arp_liar_out
+        inc byte [rel arp_lies]
+        lea rdi,[rel arp_says]
+        jmp near api_log
+arp_liar_out:
+        retq
+arp_lies:       db 0
+arp_says:       db '[net] a machine says it is one already known (ARP) - not believed (T78)', 10, 0
 L_86e2e:
         mov [rdx+rax],edi
         mov r8d,[rsi]
@@ -1192,6 +1229,9 @@ L_8716a:
 L_8717a:
         movzx esi,word [rbx+0x10]
         rol si,byte 0x8
+        lea eax,[r12-0xe]               ; v3.3.76 (T77): the packet's own length against what truly came
+        cmp esi,eax
+        ja short L_871b0
         sub esi,0x14
         js short L_871b0
         mov al,[rbx+0x17]
@@ -1326,9 +1366,13 @@ L_8730f:
         jnz near L_873f8
         cmp dword [rbx+0xec],0x63538263
         jnz near L_873f8
+        mov r8d,esi                     ; v3.3.76 (T77): the options read only as far as the message came
+        cmp r8d,0x224
+        jbe short dhcp_end_ok
+        mov r8d,0x224
+dhcp_end_ok:
+        add r8,rbx
         lea rsi,[rbx+0xf0]
-        lea r8,[rbx+rsi]
-        lea r8,[rbx+0x224]
         xor r9d,r9d
         xor r10d,r10d
         xor r11d,r11d
