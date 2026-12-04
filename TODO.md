@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.3.34 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.3.35 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1059,7 +1059,15 @@ the formats and the rest we shall think of later." So these three stand before t
   methods, one level of inheritance), (2) a pygame of PyTon - the drawing, the keys, the clock, sound, pictures loaded
   (PNG done, packed.ptn) - over the system's own calls, (3) assets as objects, (4) tools/vdna.py's strain and construct
   (made, v3.2.24) for a program and its objects, not only for a whole image. What cannot be turned (numpy, threads,
-  C extensions) is said plainly by the tool, file and line. Not begun.]
+  C extensions) is said plainly by the tool, file and line. Not begun.] **On hold (the owner, 4 December 2026)**: "the game is most certain not in python but in a class
+  hierarchy in something else ... if [I] ask for the source of it all it'd be done but I'd never have it, better to
+  present the dev with complete set for AI instructions how to build ASMO out of it instead and present me the object
+  to test". So the way, when it is taken up: not a tool of ours run on the game's source, but a kit given to the game's
+  maker - the rules (docs/PARADIGM.md, the ASMO form, the system's calls, PyTon's drawing, keys, sound), written as
+  instructions an AI of his follows on his own machine to build the ASMO object from his code; he sends only the
+  sealed object, the owner tests it, the source never leaves the maker. Also named, not chosen ("not sure that's the
+  path I want to take"): running Windows games' .exe natively in a nest of their own - not a virtual machine, a space
+  where they reside (a loader of PE files and the Windows calls they make, as Wine does).
 - [ ] **T166. RelayPlay: a game run on the strong machine, played on the weak one over Wi-Fi (the owner, 4 December
   2026)** - *his words*: "the capable A35 will run the GPU stuff and present the framebuffer over wifi with a
   considered protocol for the mobile ninux and ping-pong controls, ninux will play the game, A35 will do hard stuff
@@ -1093,7 +1101,7 @@ The owner: "everything you know of how software is broken into and of the danger
 protection; not for all of it perhaps, but for the bulk of what can make us trouble: CPU, GPU, RAM, the network and
 other ways round." A task for each fence; each says what it stops. [Claude's list.]
 
-- [ ] **T69. Data is never carried out, code is never written** - the processor's own switch for it (NX) on every page of data, and pages of code closed to writing - the kernel's own first. Stops the commonest way in: bytes smuggled in as data and then run. [Trainman's second rule, kept by the processor.] [v3.3.32, read: a program's code lies in its own 8 MB together with its heap and stack (the object is copied there; the store's programs and libload's libraries too), so NX needs the code apart first - a layout of a program's memory with code pages and data pages, then EFER.NXE.]
+- [ ] **T69. Data is never carried out, code is never written** - the processor's own switch for it (NX) on every page of data, and pages of code closed to writing - the kernel's own first. Stops the commonest way in: bytes smuggled in as data and then run. [Trainman's second rule, kept by the processor.] [v3.3.32, read: a program's code lies in its own 8 MB together with its heap and stack (the object is copied there; the store's programs and libload's libraries too), so NX needs the code apart first - a layout of a program's memory with code pages and data pages, then EFER.NXE.] [v3.3.35: done for a program's own 8 MB - 4 KB pages, all NX but the pages code is copied into (the object, a store program, a library by libload); `switches` counts them. Left: code pages closed to writing (py2asm keeps a program's values beside its code - they need pages of their own first), the kernel's own memory, the desk (task 0, the kernel's tables).]
 - [ ] **T70. The kernel's own switches of the processor turned on** - SMEP (the kernel never carries out a program's memory), SMAP (never reads it by mistake), UMIP (a program cannot ask where the kernel's tables lie), write-protect in ring 0. Each is one bit; each closes a family of attacks. [v3.3.32: SMEP is on for the turn of every program with memory of its own (work_turn) and off for the desk's (task 0 runs in ring 0 from a program's memory) and around the build's own objects the kernel runs in ring 0 (hw_call: the keeper, acpi ...); found in QEMU - the keeper stopped the machine before. WP and UMIP on since v3.1.50. Left: SMEP for the desk (the desk as a ring-3 task), SMAP (a guard around every reach into a program's memory).]
 - [ ] **T71. Every address a program hands the system is looked at** - the system does for a program what the program may not do itself only if every pointer and length it is given lies in that program's own memory (the confused deputy). A walk through every function of the system's table. [`memory_ok` is there for some.]
 - [ ] **T72. A fence at the end of every stack and bank** - a page nobody may touch after each stack and between banks, and a number at the foot of a frame that must still be there on the way back: an overrun stops at once instead of becoming somebody's way in.
@@ -1376,6 +1384,15 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.3.35** **Data is never carried out (T69, first part; the owner: "then you go Program memory").** The processor's NX is
+turned on at the start (EFER.NXE, where the firmware lets it) and a program's own 8 MB is mapped in its own tables in
+4 KB pages, every one marked not to be run - its heap, its stack, its texts, what it reads. Only the pages the system
+copies code into may run: the program's object, a program of the store (Storetry's kind) and a library linked by
+libload (it asks the memory with bit 62 of the size). A block given back and given again is marked data anew. Bytes
+smuggled in as data and jumped to make a fault of the page instead of running. `switches` says it: NX on, and for
+each program how many of its 2048 pages may run (12 - 16 in QEMU; the rest data). Cost: 16 KB of tables a program;
+nothing slower (the same pages, the same tables walked). Tried in QEMU (docs/QC.md, Kernel). T165 is on hold by the
+owner's word, with his way written in it (a kit of instructions for the game's maker, who sends only the object).
 - [ ] **v3.3.34** **Bags show the programs' own icons (T164; the owner: "bagz to show same icons but smaller, fit to programs
 inside").** A thing in a bag is drawn as the desk draws it: its picture fitted to the slot, or the program's own
 drawing (its draw socket), or the desk's letter tile in the desk's colour of its kind - before, a bare letter in one
@@ -4523,7 +4540,7 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.34):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.35):
       126. *A program started from the store (v3.3.22)*: Explorer - archive - "storetry" - F4; The store - programs - Enter on
 storetry: it runs, sees an empty store top, "one step back: False"; the cabinet's Storetry then shows "@storetry/".
       125. *A program kept in the store (v3.3.21)*: Explorer - archive - type "storetry" - F4: "kept in the store as

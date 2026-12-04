@@ -176,7 +176,8 @@ plat_lib_find:                          ; rdi = a name -> rax = the DATA of the 
         xor eax, eax
         ret
 %else
-plat_alloc_code:                        ; NinuxOS: the program's memory is all for running
+plat_alloc_code:                        ; NinuxOS (v3.3.35, T69): memory whose pages may be run - bit 62 of the size
+        bts rdi, 62                     ; asks it; the rest of the program's memory is never run (NX)
         jmp plat_alloc
 
 plat_lib_find:                          ; rdi = a name -> rax = the DATA of that object of the cabinet, or 0

@@ -87,6 +87,12 @@ each line, and the lines that pass are moved to test/qemu/RESULTS.md.
   the cellar looks 44 times and more, the machine goes on. `update GO` with the older stick: "update: the system on
   the stick is OLDER than this one - refused". Not tried: a table line made to lead out of the kernel (the stop
   itself), `floors on` before the desk starts.
+- [x] **v3.3.35 - NX on a program's own memory** (T69; test/qemu/qc_nx.txt): Libtry (a library linked by libload),
+  Storetry (a program of the store), Paint and Langs started beside Deskoff, Explorer inside it, then `sys switches`.
+  **Result:** PASSED: all ran as before, no fault in the log; `switches`: NX ON, programs 1 - 4 with 14, 15, 12 and 16
+  of their 2048 pages to run, the rest data. Not tried: a program that jumps into its own data (the processor stops it
+  by the bit, as the bits show; no program of ours can do it to try).
+
 - [x] **v3.3.32 - SMEP for the programs' turns** (T70; test/qemu/qc_smep.txt). **Result:** PASSED after one fix: the
   first run stopped with a page fault in the object keeper (ERR 0x11 - the kernel carried out an object's code in
   ring 0 during Storetry's turn, as hw_call does); hw_call now lowers SMEP around the build's own objects. Then

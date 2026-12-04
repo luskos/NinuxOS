@@ -1518,6 +1518,163 @@ free_repaint_all:                       ; stands for: add rdx,rdi / add rcx,rsi 
         mov rcx,[rel mux_screen_height]
         retq
 
+; v3.3.35 (T69; Trainman's second rule, "data is never carried out"): a program's own 8 MB (mux_memory) is mapped
+; in its own tables in 4 KB pages, every one marked not to be run (NX, bit 63) - its heap, its stack, what it reads.
+; Only the pages the system copies code into may run: the program's object (mux_object_fresh), a program of the store
+; (store_task) and a library (libload asks 0xB0 with bit 62 of the size). Bytes smuggled in as data and jumped to stop
+; the program (a fault of the page) instead of running. The kernel's own tables and the desk are as before.
+nx_on:  db 0x0
+
+nx_tables:                              ; stands for: call mux_pages_user (rdi = the own PD, rsi = the arena, edx = 1)
+        push rdi
+        push rsi
+        call mux_pages_user
+        pop rsi
+        pop rdi
+        cmp byte [rel nx_on],0x0
+        je near nx_tables_done
+        push rbx
+        lea r8,[rdi+0x4000]             ; the tables at +0x6000 of the own ones (PD at +0x2000)
+        mov rax,rsi
+        shr rax,21
+        lea r9,[rdi+rax*8]              ; the arena's 4 lines of the PD
+        mov r10,rsi                     ; the next page
+        bts r10,63
+        or r10,0x7                      ; there, written, the program's - not to be run
+        mov ecx,4
+nx_tables_pt:
+        lea rax,[r8+0x7]
+        mov [r9],rax
+        xor edx,edx
+nx_tables_page:
+        mov [r8+rdx*8],r10
+        add r10,0x1000
+        inc edx
+        cmp edx,512
+        jb near nx_tables_page
+        add r8,0x1000
+        add r9,8
+        dec ecx
+        jnz near nx_tables_pt
+        pop rbx
+nx_tables_done:
+        retq
+
+nx_mark:                                ; rdi = a block of an arena, rsi = its pages, edx = 1 not to run / 0 to run
+        cmp byte [rel nx_on],0x0
+        je near nx_mark_ret
+        push rax
+        push rbx
+        push rcx
+        push r8
+        push r9
+        xor ebx,ebx
+nx_mark_task:
+        cmp rbx,0x8
+        jae near nx_mark_out
+        mov rax,rbx
+        shl rax,9
+        lea rax,[rax+0x43f60]           ; (mux_task)
+        mov rcx,[rax+0x160]
+        test rcx,rcx
+        jz near nx_mark_next
+        cmp rdi,rcx
+        jb near nx_mark_next
+        lea r8,[rcx+0x800000]
+        cmp rdi,r8
+        jae near nx_mark_next
+        mov r8,[rax+0x170]
+        test r8,r8
+        jz near nx_mark_out
+        add r8,0x6000                   ; its 4 tables of 4 KB pages
+        mov r9,rdi
+        sub r9,rcx
+        shr r9,12                       ; the first page's number in the 8 MB
+        mov rcx,rsi
+nx_mark_page:
+        test rcx,rcx
+        jz near nx_mark_out
+        cmp r9,0x800
+        jae near nx_mark_out
+        test edx,edx
+        jz near nx_mark_run
+        bts qword [r8+r9*8],63
+        jmp near nx_mark_inv
+nx_mark_run:
+        btr qword [r8+r9*8],63
+nx_mark_inv:
+        inc r9
+        dec rcx
+        jmp near nx_mark_page
+nx_mark_next:
+        inc rbx
+        jmp near nx_mark_task
+nx_mark_out:
+        mov rax,cr3                     ; what was cached of the pages forgotten
+        mov cr3,rax
+        pop r9
+        pop r8
+        pop rcx
+        pop rbx
+        pop rax
+nx_mark_ret:
+        retq
+
+nx_fresh:                               ; stands for: mov [r13+0x8],rax / lea rax,[r13+0x10] in mux_program_memory
+        mov [r13+0x8],rax
+        push rdi
+        push rsi
+        push rdx
+        mov rdi,r13
+        mov rsi,r12
+        mov edx,0x1
+        call nx_mark
+        pop rdx
+        pop rsi
+        pop rdi
+        lea rax,[r13+0x10]
+        retq
+
+mux_program_code:                       ; as mux_program_memory (rdi = the arena, rsi = bytes), its pages to be run
+        call mux_program_memory
+        test rax,rax
+        jz near nx_code_ret
+nx_code_block:                          ; rax = a block of an arena: its pages to be run
+        push rax
+        push rdi
+        push rsi
+        push rdx
+        lea rdi,[rax-0x10]
+        mov rsi,[rdi]
+        xor edx,edx
+        call nx_mark
+        pop rdx
+        pop rsi
+        pop rdi
+        pop rax
+nx_code_ret:
+        retq
+
+nx_alloc:                               ; 0xB0: rdi = bytes -> rax; bit 62 of rdi: the memory is for code (libload)
+        btr rdi,62
+        jnc near p_56c67
+        call p_56c67
+        test rax,rax
+        jz near nx_code_ret
+        push rcx
+        mov ecx,eax
+        and ecx,0xfff
+        cmp ecx,0x10                    ; a block of an arena starts 0x10 after a page
+        jne near nx_alloc_no
+        mov rcx,0x414e455241            ; 'ARENA' at the block's head
+        cmp [rax-0x8],rcx
+        jne near nx_alloc_no
+        pop rcx
+        jmp near nx_code_block
+nx_alloc_no:
+        pop rcx
+        retq
+
 SHADOW equ 10
 SHADOW_DOWN equ 4
 
@@ -4948,6 +5105,20 @@ desk_go_copy:
 ; (`switches` says what is on, `switches on` turns them on by hand). The first core only, as the word.
 switches_boot:
         push rbx
+        mov eax,0x80000000              ; v3.3.35 (T69): NX - the processor runs nothing from a page marked data
+        cpuid                           ; (EFER.NXE; when the firmware hides it, the programs' pages stay as before)
+        cmp eax,0x80000001
+        jb short switches_boot_no_nx
+        mov eax,0x80000001
+        cpuid
+        bt edx,20
+        jnc short switches_boot_no_nx
+        mov ecx,0xc0000080
+        rdmsr
+        or eax,0x800
+        wrmsr
+        mov byte [rel nx_on],0x1
+switches_boot_no_nx:
         xor eax,eax
         cpuid
         xor r8d,r8d
@@ -6698,7 +6869,7 @@ store_task_slot_got:
         test rdi,rdi
         jz short store_task_plain
         mov rsi,r15
-        call mux_program_memory
+        call mux_program_code           ; v3.3.35 (T69): code - its pages may be run
         jmp short store_task_mem
 store_task_plain:
         mov rdi,r15

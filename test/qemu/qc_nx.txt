@@ -1,0 +1,43 @@
+qemu -smp 2 -m 2G -cpu max
+# QC (docs/QC.md, kernel): v3.3.35 - NX on a program's own memory (T69): its heap and stack never run, only the
+# pages its code was copied into. Programs started beside Deskoff (Libtry: a library linked by libload; Storetry:
+# a program of the store; Paint), the console clicked after each; `switches` says how many pages of each may run;
+# Explorer inside Deskoff; Langs last. Nothing may stop.
+waitlog [chain] the system started 120
+wait 6
+moveto 447 323
+click
+click
+wait 8
+type start libtry
+wait 25
+snap n_00_libtry
+moveto 300 600
+click
+wait 2
+type start storetry
+wait 25
+snap n_10_storetry
+moveto 300 600
+click
+wait 2
+type start paint
+wait 25
+snap n_20_paint
+moveto 300 600
+click
+wait 2
+type sys switches
+wait 6
+snap n_50_switches
+type run explorer
+wait 20
+snap n_60_explorer
+key esc
+wait 6
+moveto 300 600
+click
+wait 2
+type start langs
+wait 40
+snap n_70_langs

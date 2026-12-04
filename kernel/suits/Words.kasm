@@ -2234,9 +2234,63 @@ sw_say:
         mov edx,[rel sw_efer]
         shr edx,11
         call sw_line
+        call sw_nx_pages                ; v3.3.35 (T69)
         lea rdi,[rel sw_says_how]
         call api_print
         jmp near L_0b044
+
+sw_nx_pages:                            ; v3.3.35 (T69): for each program with memory of its own, how many of its
+        cmp byte [rel nx_on],0x0        ; 2048 pages may be run (its code) - the others are data, never run
+        je near sw_nx_done
+        push rbx
+        push r12
+        xor ebx,ebx
+sw_nx_task:
+        cmp rbx,0x8
+        jae near sw_nx_out
+        mov rax,rbx
+        shl rax,9
+        lea rax,[rax+0x43f60]
+        cmp qword [rax+0x160],0x0
+        je near sw_nx_next
+        mov rsi,[rax+0x170]
+        test rsi,rsi
+        jz near sw_nx_next
+        add rsi,0x6000
+        xor ecx,ecx
+        xor r12d,r12d
+sw_nx_count:
+        bt qword [rsi+rcx*8],63
+        jc short sw_nx_data
+        inc r12
+sw_nx_data:
+        inc ecx
+        cmp ecx,0x800
+        jb short sw_nx_count
+        lea rdi,[rel sw_says_task]
+        call api_print
+        mov rdi,rbx
+        call print_number
+        lea rdi,[rel sw_says_task_2]
+        call api_print
+        mov rdi,r12
+        call print_number
+        lea rdi,[rel sw_says_task_3]
+        call api_print
+sw_nx_next:
+        inc rbx
+        jmp near sw_nx_task
+sw_nx_out:
+        pop r12
+        pop rbx
+sw_nx_done:
+        retq
+sw_says_task:
+        db '        program ', 0
+sw_says_task_2:
+        db ': ', 0
+sw_says_task_3:
+        db ' of its 2048 pages may run, the rest are data', 10, 0
 
 sw_line:                                ; rdi = its name; eax bit 0: the processor has it; edx bit 0: it is on
         push rax
@@ -2280,7 +2334,7 @@ sw_says_umip:
 sw_says_wp:
         db '  WP    the kernel cannot write a page marked not to be written:', 0
 sw_says_nx:
-        db '  NX    data is not carried out (the switch; pages not marked yet):', 0
+        db '  NX    data is not carried out (a program', 39, 's heap and stack):     ', 0
 sw_says_none:
         db ' this processor has none', 10, 0
 sw_says_off:

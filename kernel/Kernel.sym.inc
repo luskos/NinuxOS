@@ -6086,3 +6086,4 @@ photon_lit_mem equ 0x79A68
 photon_lit_all equ 0x79A60
 
 floor_tables equ 0x0
+nx_on equ 0x0

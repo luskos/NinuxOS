@@ -22740,9 +22740,15 @@ mux_object_fresh:
         mov rsi,[rsi+0x160]
         test rsi,rsi
         jz short L_563ba
+%ifdef PLAIN_KERNEL
         xchg rdi,rsi
         call mux_program_memory
         jmp short L_563bf
+%else
+        xchg rdi,rsi
+        call mux_program_code           ; v3.3.35 (T69): the object's pages may be run
+        jmp short L_563bf
+%endif
 
 L_563ba:
         call api_memory
@@ -22976,7 +22982,11 @@ d_565d8:
         db 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xA8, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
         dq p_555b4
         db 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xB0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
+%ifdef PLAIN_KERNEL
         dq p_56c67
+%else
+        dq nx_alloc                     ; v3.3.35 (T69): p_56c67, and memory to run when bit 62 of the size is set
+%endif
         db 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xB8, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
         dq p_56cb2
         db 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xD0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
@@ -23131,11 +23141,19 @@ mux_memory:
         mov rcx,0x414e455241
         mov [rax],rcx
         mov byte [rax+0x40],0x1
+%ifdef PLAIN_KERNEL
         mov edi,0x7000
         call api_memory
         test rax,rax
         jz near L_56b14
         mov [rbx+0x168],rax
+%else
+        mov edi,0xc000                  ; v3.3.35 (T69): and 4 tables of 4 KB pages for the program's 8 MB (NX)
+        call api_memory
+        test rax,rax
+        jz near L_56b14
+        mov [rbx+0x168],rax
+%endif
         add rax,0xfff
         and rax,0xfffffffffffff000
         mov [rbx+0x170],rax
@@ -23165,11 +23183,19 @@ L_56aa0:
         inc ecx
         cmp ecx,0x4
         jc short L_56aa0
+%ifdef PLAIN_KERNEL
         lea rdi,[r12+0x2000]
         mov rsi,[rbx+0x160]
         mov edx,0x1
         call mux_pages_user
         lea rdi,[rel d_56f9a]
+%else
+        lea rdi,[r12+0x2000]
+        mov rsi,[rbx+0x160]
+        mov edx,0x1
+        call nx_tables                  ; v3.3.35 (T69): mux_pages_user, then the 8 MB in 4 KB pages, none to run
+        lea rdi,[rel d_56f9a]
+%endif
         call api_log
         mov rdi,[rbx+0x160]
         call log_hex
@@ -23267,9 +23293,17 @@ L_56bbb:
         rep stosq
         mov [r13+0x0],r12
         mov rax,0x414e455241
+%ifdef PLAIN_KERNEL
         mov [r13+0x8],rax
         lea rax,[r13+0x10]
         jmp short L_56bf9
+%else
+        call near nx_fresh              ; v3.3.35 (T69): the block's pages are data - not to be run
+        jmp short L_56bf9
+        nop
+        nop
+        nop
+%endif
 
 L_56bf7:
         xor eax,eax
