@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.3.61** (4 December 2026)
+  - T71: the system's functions walked - 0x10 - 0x2B check; the 43 doors check the first byte only - the length table is next.
 - **v3.3.60** (4 December 2026)
   - memory_ok's refusals are said in the log with who asked, the first 16 a start (T87).
 - **v3.3.59** (4 December 2026)

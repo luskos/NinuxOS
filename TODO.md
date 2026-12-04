@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.3.60 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.3.61 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1323,7 +1323,14 @@ other ways round." A task for each fence; each says what it stops. [Claude's lis
   behind the shield it asked only whether the FIRST and the LAST byte were the program's: a block from its own pages
   over the kernel's closed pool (tables of pages, stacks) into its own again passed, and the kernel wrote into its
   own tables for it. Now every page of the block is asked (memory_pages_ok). Next: the walk through the 43 doors -
-  which takes a pointer and does not ask memory_ok.]
+  which takes a pointer and does not ask memory_ok.] [v3.3.61, the walk made: the programs functions 0x10 - 0x2B
+  (split_service) all ask memory_ok where they take an address, or take none (the ink, the login, the battery, the
+  window's size, the join). The 43 doors of api_table are guarded at the door (d_0ebd1): a byte a function
+  (d_11220) says which of rdi, rsi, rdx, rcx is an address, and each such address is asked memory_user_ok - but only
+  its FIRST byte, as memory_ok did before v3.3.59: api_text / api_print read on to the string's 0, api_rect_save,
+  api_random, api_clip, api_poll write a length - over the program's last page into the kernel's pool. Next, the
+  door's second byte a function: which argument is the length (or a fixed size, or "a string: up to 4 KB"), and the
+  door asks memory_pages_ok over the whole of it. Each function's signature to be read from Kernel.kasm first.]
 - [ ] **T72. A fence at the end of every stack and bank** - a page nobody may touch after each stack and between banks, and a number at the foot of a frame that must still be there on the way back: an overrun stops at once instead of becoming somebody's way in. [v3.3.36: a page nobody may touch under every program's stack (256 KB; `switches` counts the fences). Left: the kernel's stack of each task (in the kernel's 2 MB pages), fences between the blocks of a program's memory (a page each - costly for many small ones; the PyTon heap is one block), the number at the foot of a frame (a cost on every call; PyTon checks its bounds itself).]
 - [ ] **T73. A program sees its own objects and no others** - today a program of the desk can read any object of the cabinet. Each should reach its own, and another's only through the relay. Stops the stealing of what a person keeps.
 - [ ] **T74. The start is proved from the first sector on** - the boot sector checks the kernel, the kernel its suits and the Sentinel's list (this last is done); nothing a program can reach may write the first sectors. On UEFI: our own key for Secure Boot. Stops a kit that settles under the system.
@@ -1611,6 +1618,10 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.3.61** **T71: the walk through the system's functions made.** The programs' functions 0x10 - 0x2B all ask whether an address
+is the program's own. The 43 doors are guarded at the door, but by the first byte only - a function that reads a
+string or writes a length could run past the program's last page. The next step is written in T71: the door told
+each function's length, and the whole of it asked. TODO only, no code.
 - [ ] **v3.3.60** **T87: a program that hands the system memory not its own is written down.** The refusal of memory_ok behind the
 shield is said in the log with who asked - the first 16 of a start, so a program that keeps trying cannot fill the
 log. Built in a copy, not tried in QEMU (docs/QC.md).
@@ -4920,7 +4931,7 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.60):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.61):
       126. *A program started from the store (v3.3.22)*: Explorer - archive - "storetry" - F4; The store - programs - Enter on
 storetry: it runs, sees an empty store top, "one step back: False"; the cabinet's Storetry then shows "@storetry/".
       125. *A program kept in the store (v3.3.21)*: Explorer - archive - type "storetry" - F4: "kept in the store as
