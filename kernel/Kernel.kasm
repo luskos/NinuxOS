@@ -12668,6 +12668,7 @@ L_107d0:
 L_107d3:
         cmp byte [rel d_16250],0x0
         jz short L_107f7
+%ifdef PLAIN_KERNEL
         mov rax,rdi
         call memory_user_ok
         jz short L_107d0
@@ -12676,6 +12677,12 @@ L_107d3:
         jz short L_107f7
         call memory_user_ok
         jz short L_107d0
+%else
+        call memory_pages_ok            ; v3.3.59 (T71): every page of it, not the first and the last byte only
+        jz short L_107d0
+        jmp short L_107f7
+        times 18 nop
+%endif
 
 L_107f7:
         mov eax,0x1

@@ -228,3 +228,8 @@ In a window of up to 300 000 dots (e.g. 760 x 390 for the view; bigger: as v3.3.
   **Result:**
 - [ ] **big floor tiles at a low angle** may wobble a little while turning (one depth a face) - say how much.
   **Result:**
+
+### v3.3.59 - memory_ok looks at every page (T71) - to try
+- [ ] **programs as before**: Npad (open, save a long text), Engine (Save), Doom, Langley - nothing refused that was
+  not before (a big picture, a long text handed to the system pass).
+  **Result:**

@@ -920,6 +920,34 @@ ct_equal_done:
         pop rax
         retq
 
+; v3.3.59 (T71, the confused deputy): memory_ok behind the shield asked only whether the first and the last byte of
+; what a program handed over were its own - a block that began and ended in its pages but ran over the kernel's
+; closed pool between (its tables of pages, the stacks) passed, and the kernel wrote there for it. Now every page.
+memory_pages_ok:                        ; rdi = where, rsi = bytes -> ZF = 0 (eax 1): all of it ring 3's; ZF = 1: not
+        mov rdx,rdi                     ; (uses rax, rcx, rdx - as memory_ok did)
+        mov rcx,rdi
+        test rsi,rsi
+        jz short memory_pages_one
+        lea rcx,[rdi+rsi-0x1]
+memory_pages_one:
+        and rcx,0xfffffffffffff000      ; the last page
+memory_pages_next:
+        mov rax,rdx
+        call memory_user_ok
+        jz short memory_pages_no
+        and rdx,0xfffffffffffff000
+        cmp rdx,rcx
+        jae short memory_pages_yes
+        add rdx,0x1000
+        jmp short memory_pages_next
+memory_pages_yes:
+        mov eax,0x1
+        test eax,eax
+        retq
+memory_pages_no:
+        xor eax,eax
+        retq
+
 ct_equal32:                             ; v3.3.58 (T90): 32 bytes (a MAC, a hash) compared in even time - rsi, rdi
         mov ecx,0x20
         jmp ct_equal

@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.3.58 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.3.59 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1319,7 +1319,11 @@ other ways round." A task for each fence; each says what it stops. [Claude's lis
   (5) the instructions as 3-byte NOPs at those places (0F 1F 00), written over with STAC 0F 01 CB / CLAC 0F 01 CA at
   the start only where CPUID 7 says SMAP (bit 20 of EBX) - write-protect off for that moment - then CR4 bit 21.
   Waits for the owner's run of `ownpages on`.]
-- [ ] **T71. Every address a program hands the system is looked at** - the system does for a program what the program may not do itself only if every pointer and length it is given lies in that program's own memory (the confused deputy). A walk through every function of the system's table. [`memory_ok` is there for some.]
+- [ ] **T71. Every address a program hands the system is looked at** - the system does for a program what the program may not do itself only if every pointer and length it is given lies in that program's own memory (the confused deputy). A walk through every function of the system's table. [`memory_ok` is there for some.] [v3.3.59: memory_ok itself was short -
+  behind the shield it asked only whether the FIRST and the LAST byte were the program's: a block from its own pages
+  over the kernel's closed pool (tables of pages, stacks) into its own again passed, and the kernel wrote into its
+  own tables for it. Now every page of the block is asked (memory_pages_ok). Next: the walk through the 43 doors -
+  which takes a pointer and does not ask memory_ok.]
 - [ ] **T72. A fence at the end of every stack and bank** - a page nobody may touch after each stack and between banks, and a number at the foot of a frame that must still be there on the way back: an overrun stops at once instead of becoming somebody's way in. [v3.3.36: a page nobody may touch under every program's stack (256 KB; `switches` counts the fences). Left: the kernel's stack of each task (in the kernel's 2 MB pages), fences between the blocks of a program's memory (a page each - costly for many small ones; the PyTon heap is one block), the number at the foot of a frame (a cost on every call; PyTon checks its bounds itself).]
 - [ ] **T73. A program sees its own objects and no others** - today a program of the desk can read any object of the cabinet. Each should reach its own, and another's only through the relay. Stops the stealing of what a person keeps.
 - [ ] **T74. The start is proved from the first sector on** - the boot sector checks the kernel, the kernel its suits and the Sentinel's list (this last is done); nothing a program can reach may write the first sectors. On UEFI: our own key for Secure Boot. Stops a kit that settles under the system.
@@ -1604,6 +1608,11 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.3.59** **T71: the kernel no longer writes into its own tables for a program.** memory_ok, which says whether what a program
+hands the system is its own, asked behind the shield only about the first and the last byte. A block that began and
+ended in the program's pages but ran over the kernel's closed pool between - its tables of pages, its stacks - was
+let through, and the kernel would write there on the program's word. Now every page of the block is asked. Built in
+a copy, not tried in QEMU (docs/QC.md).
 - [ ] **v3.3.58** **T90: the secure channel's MAC compared in even time, and the processor's own chance in every key.** The network
 compared a message's MAC byte by byte and stopped at the first wrong one - how long it took told how much of it was
 right; now every byte is looked at whatever differs. random_bytes mixed only the clock; now it mixes the processor's
@@ -4905,7 +4914,7 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.58):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.59):
       126. *A program started from the store (v3.3.22)*: Explorer - archive - "storetry" - F4; The store - programs - Enter on
 storetry: it runs, sees an empty store top, "one step back: False"; the cabinet's Storetry then shows "@storetry/".
       125. *A program kept in the store (v3.3.21)*: Explorer - archive - type "storetry" - F4: "kept in the store as
