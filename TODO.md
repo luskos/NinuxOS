@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.3.73 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.3.74 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1400,7 +1400,9 @@ other ways round." A task for each fence; each says what it stops. [Claude's lis
   when it ends, where CPUID 7 EDX bit 26 offers it. Left: STIBP and SSBD (they cost speed always - a switch for them),
   the microcode at the start, the second thread's word, IBPB in `switches`.]
 - [ ] **T83. Memory that is hammered** - rows of memory read so fast that bits beside them turn (Rowhammer): a program that does little else is seen by the counters of the processor and slowed; what must not turn (page tables, the Sentinel's list) kept apart from what programs own.
-- [ ] **T84. What a program leaves behind is wiped** - memory given back is cleared (Trainman does), so is the picture memory a program drew in, and at switching off the keys in memory. Stops reading what the one before left - in RAM and in the GPU.
+- [ ] **T84. What a program leaves behind is wiped** - memory given back is cleared (Trainman does), so is the picture memory a program drew in, and at switching off the keys in memory. Stops reading what the one before left - in RAM and in the GPU. [v3.3.24: the keys forgotten before the power goes (power_wipe_log). v3.3.74: a block given back is
+  cleared at once (mem_free_wipe), not only when next taken. Left: the picture memory of a GPU (no GPU driver of
+  ours holds a program's pictures yet - when one does).]
 - [ ] **T85. One that takes everything is held** - memory by a share (Trainman), the processor by turns that cannot be kept, the disk by a share, the number of programs by a ceiling (8 today). A program that only burns the processor (a miner) is seen in `tasks` with how much it took. Stops the machine being stopped or used for another's gain.
 - [ ] **T86. What is written over can be had back** - a program that rewrites many objects in a short time (as one that locks them for ransom would) is held and said; the backup pool keeps the old ones and no program can write there (so it is since v3.0.25) - to be made surely unreachable from a program.
 - [ ] **T87. Everything refused is written down** - the log that cannot be rewritten (chainlog) gets every refusal of the guard, of the Sentinel, of the conductor and of the network, with who asked. One place to look when something tried. [v3.3.60: memory_ok's refusals behind the shield said in the
@@ -1675,6 +1677,10 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.3.74** **T84: what a program leaves behind is cleared at once.** Memory was cleared when it was next taken; between being
+given back and being taken again, what a program left lay there to be read. Now it is cleared the moment it is given
+back. With the keys forgotten at switching off (v3.3.24), T84 is done for memory; the GPU's picture memory waits for
+a GPU driver of ours. Built in a copy, not tried in QEMU (docs/QC.md).
 - [ ] **v3.3.73** **T82, a first step: the processor forgets its guesses at each turn.** A processor guesses where a jump will go
 from what it saw before - so one program can teach it a wrong guess that the kernel or the next program then
 follows (Spectre's kin). Now, where the processor offers it, it is told to forget everything it learned (IBPB) when
@@ -5041,7 +5047,7 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.73):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.74):
       126. *A program started from the store (v3.3.22)*: Explorer - archive - "storetry" - F4; The store - programs - Enter on
 storetry: it runs, sees an empty store top, "one step back: False"; the cabinet's Storetry then shows "@storetry/".
       125. *A program kept in the store (v3.3.21)*: Explorer - archive - type "storetry" - F4: "kept in the store as

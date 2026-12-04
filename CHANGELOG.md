@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.3.74** (4 December 2026)
+  - a block given back to the memory is cleared at once (T84).
 - **v3.3.73** (4 December 2026)
   - IBPB when a program's turn begins and ends, where CPUID offers it (T82).
 - **v3.3.72** (4 December 2026)

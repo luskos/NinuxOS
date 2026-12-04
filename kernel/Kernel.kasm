@@ -6928,7 +6928,11 @@ mem_free:
         dec qword [rel d_1537b]
         mov rdi,rax
         shr rdi,byte 0xc
+%ifdef PLAIN_KERNEL
         jmp near mem_unlock
+%else
+        jmp near mem_free_wipe          ; v3.3.74 (T84): what was given back is cleared at once (the same 5 bytes)
+%endif
 
 L_0caaa:
         push rdi

@@ -300,3 +300,9 @@ No program has a `keys` line yet, so nothing changes until one is given. To try:
 - [ ] **the desk with several programs, a game, the Engine** on the Y520 and in QEMU: everything runs as before, no
   stop at the first program (IBPB is only done where CPUID says the processor has it); `tasks` - the speed as before.
   **Result:**
+
+### v3.3.74 - memory cleared when it is given back (T84) - to try
+- [ ] **a long run: the desk, programs opened and closed many times, the Engine, the Network, a guest**: nothing stops
+  or draws wrong. (If something does, a piece of the kernel read a block after giving it back - it read old data
+  before and zeros now: the log's last lines say where.)
+  **Result:**
