@@ -265,3 +265,6 @@ No program has a `keys` line yet, so nothing changes until one is given. To try:
 - [ ] **(v3.3.67) drawers**: with `"drawers": "texts"` (a drawer of yours) in Npad's META - Npad finds only what
   lies in that drawer (and its own object); `"drawers": "top"` - only the top of the cabinet. Without the line - all.
   **Result:**
+- [ ] **(v3.3.68) Switches, K**: a page of the programs with their kinds (keys) and drawers; "every kind (no keys)"
+  for those without; K again - the switches. A program given keys (as above) shows them.
+  **Result:**

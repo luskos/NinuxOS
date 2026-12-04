@@ -196,8 +196,50 @@ def _grey(i, c):
     return ""
 
 
+keysv = 0       # v3.3.68 (T73): K - the programs' keys instead of the switches
+
+
+def _keys_page():
+    # every program of the cabinet with its keys (the kinds of data it may find) and its drawers - T73's locks
+    fill(wx + 2, wy + 34, WW - 4, WH - 36, _c("ground"))
+    text_big(wx + 24, wy + 46, "Keys", _c("text"), 2)
+    text(wx + 24, wy + 84, "what each program may find: the kinds of data its work is, the drawers it looks in", _c("text_dim"))
+    text(wx + 48, wy + 112, "program", _c("text_dim"))
+    text(wx + 220, wy + 112, "kinds (keys)", _c("text_dim"))
+    text(wx + 460, wy + 112, "drawers", _c("text_dim"))
+    y = wy + 134
+    n = ob_count()
+    i = 0
+    shown = 0
+    while i < n and y < wy + WH - 60:
+        if ob_meta(i, "kind") == "app":
+            nm = ob_meta(i, "label")
+            if len(nm) == 0:
+                nm = ob_meta(i, "name")
+            ks = ob_meta(i, "keys")
+            dr = ob_meta(i, "drawers")
+            ink = _c("text")
+            if len(ks) == 0:
+                ks = "every kind (no keys)"
+                ink = _c("text_dim")
+            if len(dr) == 0:
+                dr = "everywhere"
+            text(wx + 48, y, nm, _c("text"))
+            text(wx + 220, y, ks, ink)
+            text(wx + 460, y, dr, _c("text_dim"))
+            y = y + 20
+            shown = shown + 1
+        i = i + 1
+    if shown == 0:
+        text(wx + 48, y, "no programs found", _c("text_dim"))
+    text(wx + 24, wy + WH - 26, "K: back to the switches   ESC closes   (keys and drawers are lines of a program's META)", _c("text_dim"))
+
+
 def _all():
     L = LK[0]
+    if keysv == 1:
+        _keys_page()
+        return 0
     fill(wx + 2, wy + 34, WW - 4, WH - 36, _c("ground"))
     text_big(wx + 24, wy + 46, "Switches", _c("text"), 2)
     text(wx + 24, wy + 84, "what starts with the system, and what runs now - the same words as the shell", _c("text_dim"))
@@ -251,7 +293,7 @@ def _all():
     elif said_c == 2:
         ink = _c("on")
     text(wx + 24, wy + WH - 46, said, ink)
-    text(wx + 24, wy + WH - 26, "arrows choose   space / Enter turns   click a tick   ESC closes", _c("text_dim"))
+    text(wx + 24, wy + WH - 26, "arrows choose   space / Enter turns   click a tick   K: the programs' keys   ESC closes", _c("text_dim"))
 
 
 def _see():
@@ -353,7 +395,7 @@ def _click(mx, my):
 
 
 def open(sw, sh):
-    global wx, wy, X0, Y0, sel, col, said, said_c
+    global wx, wy, X0, Y0, sel, col, said, said_c, keysv
     wx = (sw - WW) // 2
     wy = (sh - 34 - WH) // 2
     X0 = wx
@@ -380,7 +422,9 @@ def open(sw, sh):
             k = key()
             if k == 27:
                 break
-            if k == 0x80 and sel > 0:
+            if k == 107 or k == 75:
+                keysv = 1 - keysv
+            elif k == 0x80 and sel > 0:
                 sel = sel - 1
             elif k == 0x81 and sel < len(LBL) - 1:
                 sel = sel + 1
