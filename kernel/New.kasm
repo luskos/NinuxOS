@@ -1560,7 +1560,9 @@ nx_tables_page:
 nx_tables_done:
         retq
 
-nx_mark:                                ; rdi = a block of an arena, rsi = its pages, edx = 1 not to run / 0 to run
+nx_mark:                                ; rdi = a page of an arena, rsi = how many, edx = what they become:
+                                        ; 1 data (there, written, not run - a block given anew), 0 run,
+                                        ; 2 read only (v3.3.36: a program's code), 3 nobody's (a fence, T72)
         cmp byte [rel nx_on],0x0
         je near nx_mark_ret
         push rax
@@ -1596,8 +1598,18 @@ nx_mark_page:
         jz near nx_mark_out
         cmp r9,0x800
         jae near nx_mark_out
-        test edx,edx
-        jz near nx_mark_run
+        cmp edx,0x1
+        jb near nx_mark_run
+        je near nx_mark_data
+        cmp edx,0x2
+        je near nx_mark_ro
+        btr qword [r8+r9*8],0           ; a fence: no page there at all
+        jmp near nx_mark_inv
+nx_mark_ro:
+        btr qword [r8+r9*8],1
+        jmp near nx_mark_inv
+nx_mark_data:
+        or qword [r8+r9*8],0x7          ; (a page closed or fenced before is opened again)
         bts qword [r8+r9*8],63
         jmp near nx_mark_inv
 nx_mark_run:
@@ -1653,6 +1665,79 @@ nx_code_block:                          ; rax = a block of an arena: its pages t
         pop rdi
         pop rax
 nx_code_ret:
+        retq
+
+; v3.3.36 (T69): a PyTon program's object says where its code ends (py2asm: 'CODE' and the place just before the
+; end; the values start there, on a page of their own). Once it is copied in and its addresses set, its code pages
+; are closed to writing and its value pages are not run - the code is never written, the values never run. The
+; first page (the object's head, its META, the tables of its sockets - the kernel writes there) stays as it was.
+nx_object:                              ; stands for: mov qword [rbx+0x40],0x0 / mov rax,rbx in mux_object_fresh
+        mov qword [rbx+0x40],0x0
+        cmp byte [rel nx_on],0x0
+        je near nx_object_done
+        push rcx
+        push rdx
+        push rsi
+        push rdi
+        mov rcx,[rbx+0x8]               ; its size
+        cmp rcx,0x40
+        jb near nx_object_out
+        mov rax,0x45444f43              ; 'CODE', 0, 0, 0, 0
+        cmp [rbx+rcx-0x18],rax
+        jne near nx_object_out
+        mov rdx,[rbx+rcx-0x20]          ; where its values start
+        cmp rdx,rcx
+        jae near nx_object_out
+        mov eax,edx
+        and eax,0xfff
+        cmp eax,0xff0
+        jne near nx_object_out
+        lea rax,[rbx+rdx]
+        test eax,0xfff                  ; (copied 0x10 into a page: there a page starts)
+        jnz near nx_object_out
+        mov rdi,rbx
+        and rdi,0xfffffffffffff000
+        add rdi,0x1000                  ; the code's pages after the first
+        mov rsi,rax
+        sub rsi,rdi
+        shr rsi,12
+        mov edx,0x2
+        call nx_mark                    ; closed to writing
+        mov rdi,rax
+        mov rsi,[rbx-0x10]              ; to the end of its block (its pages, in the block's head)
+        shl rsi,12
+        lea rsi,[rbx+rsi-0x10]
+        sub rsi,rdi
+        jbe near nx_object_out
+        shr rsi,12
+        mov edx,0x1
+        call nx_mark                    ; the values: never run
+nx_object_out:
+        pop rdi
+        pop rsi
+        pop rdx
+        pop rcx
+nx_object_done:
+        mov rax,rbx
+        retq
+
+; v3.3.36 (T72): a fence under a program's stack - the page after the head of its block is nobody's; a stack that
+; runs over its 256 KB stops there (a fault of the page) instead of writing over what lies under it.
+mux_program_stack:                      ; as mux_program_memory, for a stack
+        call mux_program_memory
+        test rax,rax
+        jz near nx_stack_ret
+        push rdi
+        push rsi
+        push rdx
+        lea rdi,[rax-0x10+0x1000]
+        mov esi,0x1
+        mov edx,0x3
+        call nx_mark
+        pop rdx
+        pop rsi
+        pop rdi
+nx_stack_ret:
         retq
 
 nx_alloc:                               ; 0xB0: rdi = bytes -> rax; bit 62 of rdi: the memory is for code (libload)

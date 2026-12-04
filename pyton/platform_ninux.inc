@@ -27,12 +27,12 @@
 ; Also open: the identity in the header (0x4C) is left 0, and how a new object gets into the
 ; cabinet (TODO.md).
 
-%define RT_DATA
+%define RT_DATA section .data          ; v3.3.36 (T69): the values apart from the code - its pages closed to writing
 %macro RT_ROOTS 0                       ; the program's own data, for rt_collect: the whole object
         lea rsi, [rel obj_start]
         lea rdx, [rel obj_end]
 %endmacro
-%define RT_TEXT
+%define RT_TEXT section .text
 
 %include "ninux_system.inc"
 
@@ -224,6 +224,7 @@ sys_meta:                               ; (key) -> the value from this object's 
 
         NINUX_SYSTEM_CODE
 
+        RT_DATA
         align 8
 ninux_object:   dq 0
 ninux_api:      dq 0
@@ -233,4 +234,5 @@ ninux_event:    dq 0, 0, 0
 ninux_started:  db 0
 ninux_newline:  db 10, 0
         align 8
+        RT_TEXT
 %endmacro

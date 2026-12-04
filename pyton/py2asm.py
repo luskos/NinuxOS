@@ -1227,7 +1227,11 @@ class Compiler:
         meta['sockets'] = ','.join(sockets)
         meta.setdefault('lang', 'pyton')
         meta['made'] = 'py2asm (%s)' % compiler_print()
-        o = ['org 0', '%include "platform_ninux.inc"', 'obj_start:',
+        # v3.3.36 (T69): the code first, its values after it in pages of their own (RT_DATA), then the end; the code
+        # ends at 0xFF0 of a page - the system copies an object 0x10 into a page, so there its values start a page
+        # and the code's pages can be closed to writing. 'CODE' before the end says where.
+        o = ['org 0', 'section .text', 'section .data follows=.text align=16', 'section .tail follows=.data align=8',
+             'section .text', '%include "platform_ninux.inc"', 'obj_start:',
              "        db 'OMSA'", '        dd 4', '        dq obj_end - obj_start',
              '        dq obj_data - obj_start', '        dq obj_meta - obj_start',
              '        dq obj_system - obj_start', '        dq obj_named - obj_start',
@@ -1255,8 +1259,9 @@ class Compiler:
                 o += ['        add rsp, %d' % (8 * n)]
             o += ['        jmp ninux_socket_leave']
         o += ['', 'NINUX_PLATFORM_CODE', '%include "runtime.inc"'] + self.out + self.lib_code() + self.data()
-        o += ['        times (8 - ($ - $$) % 8) % 8 db 0x90', '        dq obj_end - obj_start',
-              "        db 'ASMO', 0, 0, 0, 0", 'obj_end:']
+        o += ['section .text', '        times (0x1FF0 - ($ - $$)) % 0x1000 db 0xCC', 'obj_code_end:',
+              'section .tail', '        dq obj_code_end - obj_start', "        db 'CODE', 0, 0, 0, 0",
+              '        dq obj_end - obj_start', "        db 'ASMO', 0, 0, 0, 0", 'obj_end:']
         return o
 
     # ------------------------------------------------------------ libraries as objects of code (v3.2.12, T122 way 2)

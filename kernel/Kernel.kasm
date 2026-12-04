@@ -19786,7 +19786,11 @@ mux_task_stacks:
         test rdi,rdi
         jz short L_5405a
         mov esi,0x40000
+%ifdef PLAIN_KERNEL
         call mux_program_memory
+%else
+        call mux_program_stack          ; v3.3.36 (T72): with a fence under it
+%endif
         jmp short L_54064
 
 L_5405a:
@@ -22788,8 +22792,18 @@ L_5640b:
         call ob_relocate_by
 
 L_56426:
+%ifdef PLAIN_KERNEL
         mov qword [rbx+0x40],0x0
         mov rax,rbx
+%else
+        call near nx_object             ; v3.3.36 (T69): the code's pages closed to writing, the values' not run
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+%endif
 
 L_56431:
         pop r14

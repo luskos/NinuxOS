@@ -2259,14 +2259,26 @@ sw_nx_task:
         add rsi,0x6000
         xor ecx,ecx
         xor r12d,r12d
+        xor r8d,r8d                     ; v3.3.36: of them closed to writing
+        xor r9d,r9d                     ; fences (T72)
 sw_nx_count:
+        bt qword [rsi+rcx*8],0
+        jc short sw_nx_there
+        inc r9
+        jmp short sw_nx_data
+sw_nx_there:
         bt qword [rsi+rcx*8],63
         jc short sw_nx_data
         inc r12
+        bt qword [rsi+rcx*8],1
+        jc short sw_nx_data
+        inc r8
 sw_nx_data:
         inc ecx
         cmp ecx,0x800
         jb short sw_nx_count
+        mov [rel sw_nx_ro],r8
+        mov [rel sw_nx_fences],r9
         lea rdi,[rel sw_says_task]
         call api_print
         mov rdi,rbx
@@ -2276,6 +2288,14 @@ sw_nx_data:
         mov rdi,r12
         call print_number
         lea rdi,[rel sw_says_task_3]
+        call api_print
+        mov rdi,[rel sw_nx_ro]
+        call print_number
+        lea rdi,[rel sw_says_task_4]
+        call api_print
+        mov rdi,[rel sw_nx_fences]
+        call print_number
+        lea rdi,[rel sw_says_task_5]
         call api_print
 sw_nx_next:
         inc rbx
@@ -2290,7 +2310,16 @@ sw_says_task:
 sw_says_task_2:
         db ': ', 0
 sw_says_task_3:
-        db ' of its 2048 pages may run, the rest are data', 10, 0
+        db ' of its 2048 pages may run (', 0
+sw_says_task_4:
+        db ' of them closed to writing), the rest are data; fences: ', 0
+sw_says_task_5:
+        db 10, 0
+        align 8, db 0
+sw_nx_ro:
+        dq 0
+sw_nx_fences:
+        dq 0
 
 sw_line:                                ; rdi = its name; eax bit 0: the processor has it; edx bit 0: it is on
         push rax

@@ -2653,6 +2653,7 @@ sys_window:                             ; (x, y, w, h, title): the kernel's fram
         pop rbx
         ret
 
+        RT_DATA                         ; v3.3.36 (T69): the values apart from the code
 ninux_key_name: db 'name', 0
 ninux_font_name: db 'font', 0
 ninux_own_name: times 16 db 0
@@ -2698,4 +2699,5 @@ ninux_flat_py:  dq 0
 ninux_side_v:   dd 0
 ninux_win_title: times 256 db 0
         align 8
+        RT_TEXT
 %endmacro

@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.3.36** (4 December 2026)
+  - A PyTon program's code pages are closed to writing and its values never run; a fence page under every program stack (T69, T72).
 - **v3.3.35** (4 December 2026)
   - NX: a program's heap and stack are never run - only the pages its code was copied into (T69); `switches` shows it.
 - **v3.3.34** (4 December 2026)
