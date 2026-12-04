@@ -32,14 +32,15 @@ RH = 40         # the height of a row
 
 LBL = ["The GPU through the guest (the GTX 1050)", "The network (e1000, DHCP)", "The floors of protection",
        "The processor's own guards", "Programs on every core", "Sound", "USB keyboard and mouse",
-       "Deskoff as the desktop", "The silent backup"]
-ON = ["guest start", "net on", "floors on", "switches", "cores all", "sound", "usb on", "", ""]
-OFF = ["guest stop", "", "floors off", "", "cores one", "", "", "", ""]
-NEED = ["gpu", "net", "", "", "", "sound", "usb", "", ""]
-NOW = [0, 0, 0, 0, 0, 0, 0, 0, 0]
-BOOT = [0, 0, 0, 0, 0, 0, 0, 0, 0]
-WHY = ["", "", "", "", "", "", "", "", "always on: every save is written twice (backup get N brings one back)"]
-NOWHY = ["", "", "", "", "", "", "", "takes its place at the next start", ""]
+       "Deskoff as the desktop", "The silent backup",
+       "Programs see only their own memory (T70)"]
+ON = ["guest start", "net on", "floors on", "switches", "cores all", "sound", "usb on", "", "", "ownpages on"]
+OFF = ["guest stop", "", "floors off", "", "cores one", "", "", "", "", "ownpages off"]
+NEED = ["gpu", "net", "", "", "", "sound", "usb", "", "", ""]
+NOW = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+BOOT = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+WHY = ["", "", "", "", "", "", "", "", "always on: every save is written twice (backup get N brings one back)", ""]
+NOWHY = ["", "", "", "", "", "", "", "takes its place at the next start", "", "for the programs started after it"]
 FIRST = ["off"]     # the first line of autorun
 OTHER = []          # its other lines that are not this page's (run NAME, start NAME ...) - kept as they are
 

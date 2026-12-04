@@ -23258,7 +23258,7 @@ L_56aa0:
         lea rdi,[r12+0x2000]
         mov rsi,[rbx+0x160]
         mov edx,0x1
-        call nx_tables                  ; v3.3.35 (T69): mux_pages_user, then the 8 MB in 4 KB pages, none to run
+        call own_tables                 ; v3.3.35 (T69) nx_tables: the 8 MB in 4 KB pages, none to run; v3.3.53: own pages
         lea rdi,[rel d_56f9a]
 %endif
         call api_log

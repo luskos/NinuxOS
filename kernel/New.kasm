@@ -226,6 +226,7 @@ more_words:                             ; v3.2.20: a word of the shell and its f
         dd vatman_word - $, vatman_command - $
         dd shapes_word - $, shapes_command - $
         dd floors_word - $, floors_command - $
+        dd own_word - $, own_command - $
         dd work_word - $, work_command - $
         dd lolz_word - $, lolz_command - $
         dd acpi_word - $, acpi_command - $
@@ -5965,6 +5966,92 @@ floor_on:
         db 0
 floors_word:
         db 'floors', 0
+
+; ---- v3.3.53 (T70, the SMAP road's step 2): a program sees only its own pages -----------------------------------
+; A program's tables are a copy of the kernel's, where every 2 MB page over the first is open to ring 3 - the open
+; heap, the cabinet's objects, every other window's memory. With `ownpages on` the copy made for a program started
+; after it is closed there, but for: its own 8 MB (its code, heap, stack - nx_tables made them), the 2 MB of the
+; shield's doors (the system's calls go through them), and the first 2 MB (as before). Off at the start until the
+; owner has run with it: what a program reaches outside its own then stops IT (a fault of the page), not the
+; machine - the log says which. `ownpages off` and the programs started after are as before.
+own_on:
+        db 0
+        align 8, db 0
+own_made:
+        dq 0                            ; how many programs' tables were closed so
+own_word:
+        db 'ownpages', 0
+own_says_on:
+        db '[ownpages] on: programs started from now on see only their own pages', 10, 0
+own_says_off:
+        db '[ownpages] off: programs started from now on see the open heap as before', 10, 0
+own_says_how:
+        db 'ownpages on / off - a program sees only its own memory and the doors (T70); off now', 10, 0
+own_says_how_on:
+        db 'ownpages on / off - a program sees only its own memory and the doors (T70); on now', 10, 0
+
+own_command:                            ; r12 = what was typed after `ownpages`
+        add rsp,0x8
+        cmp word [r12],0x6e6f           ; on
+        jne short own_command_off
+        cmp byte [r12+0x2],0x0
+        jne short own_command_off
+        mov byte [rel own_on],0x1
+        lea rdi,[rel own_says_on]
+        jmp short own_command_say
+own_command_off:
+        cmp dword [r12],0x0066666f      ; off
+        jne short own_command_how
+        mov byte [rel own_on],0x0
+        lea rdi,[rel own_says_off]
+        jmp short own_command_say
+own_command_how:
+        lea rdi,[rel own_says_how]
+        cmp byte [rel own_on],0x0
+        je short own_command_say
+        lea rdi,[rel own_says_how_on]
+own_command_say:
+        call api_print
+        jmp near L_0b044
+
+own_tables:                             ; stands for: call nx_tables (rdi = the own PD, rsi = the arena, edx = 1)
+        push rdi
+        push rsi
+        call nx_tables
+        pop rsi
+        pop rdi
+        cmp byte [rel own_on],0x0
+        je near own_tables_out
+        push rax
+        push rcx
+        push rdx
+        push r8
+        mov r8,rsi
+        shr r8,21                       ; the arena's first 2 MB
+        mov rdx,[rel d_16230]
+        shr rdx,21                      ; the doors' 2 MB
+        mov ecx,0x1                     ; from 2 MB on
+own_tables_line:
+        cmp ecx,0x800
+        jae near own_tables_done
+        mov rax,rcx
+        sub rax,r8
+        cmp rax,0x4                     ; one of the arena's 4: its own
+        jb near own_tables_next
+        cmp rcx,rdx
+        je near own_tables_next
+        and qword [rdi+rcx*8],0xfffffffffffffffb
+own_tables_next:
+        inc ecx
+        jmp near own_tables_line
+own_tables_done:
+        inc qword [rel own_made]
+        pop r8
+        pop rdx
+        pop rcx
+        pop rax
+own_tables_out:
+        retq
 
 ; ---- v3.1.19: a picture of a program's own, shown with one call (T101) -------------------------------
 ; A program could draw with fill, text and image (an object's picture); a picture it worked out

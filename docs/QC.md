@@ -195,3 +195,14 @@ each line, and the lines that pass are moved to test/qemu/RESULTS.md.
   **Result:**
 - [ ] **sound and the GPU**: a sound plays; Chips' ring starts (`chips` as before).
   **Result:**
+
+### v3.3.53 - `ownpages on`: a program sees only its own pages (T70, SMAP step 2) - to try
+Off at every start; nothing changes until it is turned on. In the shell (or the last row of Switches):
+- [ ] **`ownpages`** says off; **`ownpages on`** says on.
+  **Result:**
+- [ ] **programs started after it**: Npad, Engine, Printer, Langley, Switches, a game - each opens, draws, saves,
+  reads an object. One that stops with a fault of the page: its name and the address in `log` - that is something it
+  reaches outside its own (to be opened for it, one by one). The machine must not stop, only that program.
+  **Result:**
+- [ ] **`ownpages off`**: programs started after it are as before.
+  **Result:**

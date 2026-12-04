@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.3.52 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.3.53 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1276,7 +1276,13 @@ other ways round." A task for each fence; each says what it stops. [Claude's lis
   write anywhere. The rest of the disk's buffers are freed in the same function (a temporary - next, as they are
   small or after a size limit: copy, recover, room_load, the install's whole disk stays open: too big). To watch:
   the old USB controllers take only addresses under 4 GB - the pool is taken early, low; if a machine with much
-  memory gives it high, USB 1/2 stops (QC). Step (1) is done but for the temporaries; step (2) is next.]
+  memory gives it high, USB 1/2 stops (QC). Step (1) is done but for the temporaries; step (2) is next.] [v3.3.53, step (2) made
+  behind a switch: `ownpages on` (the shell, or the last row of Switches) - a program started after it gets tables
+  where every 2 MB over the first is closed to ring 3 but its own 8 MB and the doors' 2 MB (own_tables in New.kasm,
+  after nx_tables). Off at the start. What a program reaches outside its own shows as that program stopped by a
+  fault of the page; each such place is then given to it (copied into its memory, or opened for it alone). Not
+  covered yet: a program that ends gives its 8 MB back open in the others' tables (mux_memory_guard, as before - the
+  heap's again then); memory over 4 GB (the copy holds 4 tables, 4 GB). Next after the owner's run: on by default.]
 - [ ] **T71. Every address a program hands the system is looked at** - the system does for a program what the program may not do itself only if every pointer and length it is given lies in that program's own memory (the confused deputy). A walk through every function of the system's table. [`memory_ok` is there for some.]
 - [ ] **T72. A fence at the end of every stack and bank** - a page nobody may touch after each stack and between banks, and a number at the foot of a frame that must still be there on the way back: an overrun stops at once instead of becoming somebody's way in. [v3.3.36: a page nobody may touch under every program's stack (256 KB; `switches` counts the fences). Left: the kernel's stack of each task (in the kernel's 2 MB pages), fences between the blocks of a program's memory (a page each - costly for many small ones; the PyTon heap is one block), the number at the foot of a frame (a cost on every call; PyTon checks its bounds itself).]
 - [ ] **T73. A program sees its own objects and no others** - today a program of the desk can read any object of the cabinet. Each should reach its own, and another's only through the relay. Stops the stealing of what a person keeps.
@@ -1558,6 +1564,11 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.3.53** **SMAP's road, step 2: a program sees only its own pages - behind a switch (T70).** `ownpages on` in the shell (or the
+new last row of Switches): every program started after it gets page tables where the open heap, the cabinet's
+objects and every other program's memory are closed to it - only its own 8 MB and the shield's doors stay open. Off
+at every start until the owner has run with it; a program that reaches outside its own stops alone, and the log says
+where. Built in a copy, not tried in QEMU (docs/QC.md).
 - [ ] **v3.3.52** **SMAP step 1 nearly done: the Sentinel's read and the devices' DMA rings closed to ring 3 (T70).** The Sentinel
 reads the kernel into the closed pool now - no program can change the bytes between the read and the check. The rings
 the USB 1/2 controllers, the GPU and the sound card read by DMA left the open heap too: a program that wrote one could
@@ -4832,7 +4843,7 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.52):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.53):
       126. *A program started from the store (v3.3.22)*: Explorer - archive - "storetry" - F4; The store - programs - Enter on
 storetry: it runs, sees an empty store top, "one step back: False"; the cabinet's Storetry then shows "@storetry/".
       125. *A program kept in the store (v3.3.21)*: Explorer - archive - type "storetry" - F4: "kept in the store as
