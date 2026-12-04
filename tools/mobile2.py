@@ -31,6 +31,8 @@ PACK = os.path.join(CARRY, 'mobile.res')            # its look (tools/mobile/bui
 FULL = os.path.join(CARRY, 'ninux_full.img')
 SIN = os.path.join(os.path.dirname(HERE), 'phone', 'R800i', 'kernel.sin')
 STOCK = os.path.join(CARRY, 'android_boot.img')
+GOOD = os.path.join(CARRY, 'ninux_m0952.img')       # M0.9.52 with its look inside: the last seen on the phone (4 Dec 2026;
+                                                    # M0.9.53/54 stop at the white line). `install FILE` for another
 
 
 def pieces(img):
@@ -129,7 +131,9 @@ def main():
     if a[0] == 'make':
         make()
         return 0
-    if a[0] in ('try', 'install'):
+    if a[0] in ('try', 'install') and os.path.exists(GOOD):
+        path = GOOD                                                 # the last build seen working on the phone
+    elif a[0] in ('try', 'install'):
         if not os.path.exists(FULL) or os.path.getmtime(FULL) < max(os.path.getmtime(PHONE), os.path.getmtime(PACK)):
             make()
         path = FULL
