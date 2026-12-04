@@ -1002,6 +1002,14 @@ door_check:                             ; r11 = the door; rdi, rsi, rdx, rcx as 
         je near door_free
         cmp r11,4                       ; v3.3.64: a picture (width, height, dots) - asked whole
         je near door_image
+        cmp r11,14                      ; v3.3.65: an object (ob_meta, ob_call, api_ob_call, meta_lines) - asked whole
+        je near door_object
+        cmp r11,15
+        je near door_object
+        cmp r11,16
+        je near door_object
+        cmp r11,25
+        je near door_object
         cmp r11,5
         je near door_image_fit
         lea rax,[rel door_texts]
@@ -1054,6 +1062,33 @@ door_image_fit:                         ; api_image_fit: r8 = the picture
         call door_picture_ok
         jz near door_free_no
         jmp near door_check_fine
+
+door_object:                            ; rdi = the object: its head (16 bytes), then the length its head says (+8)
+        test rdi,rdi
+        jz near door_check_fine
+        push rcx
+        push rdx
+        push rsi
+        mov esi,16
+        call memory_pages_ok
+        jz near door_object_no
+        mov rsi,[rdi+0x8]
+        cmp rsi,16
+        jb near door_object_yes         ; (no length said: the head was enough - as the kernel reads it)
+        cmp rsi,0x10000000
+        ja near door_object_no          ; over 256 MB: no object of the cabinet is
+        call memory_pages_ok
+        jz near door_object_no
+door_object_yes:
+        pop rsi
+        pop rdx
+        pop rcx
+        jmp near door_check_fine
+door_object_no:
+        pop rsi
+        pop rdx
+        pop rcx
+        jmp near door_free_no
 
 door_picture_ok:                        ; rax = a picture (0: none) -> ZF = 0 when its head and all its dots are the
         test rax,rax                    ; program's own (8 bytes, then width x height x 4)

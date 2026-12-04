@@ -247,3 +247,6 @@ In a window of up to 300 000 dots (e.g. 760 x 390 for the view; bigger: as v3.3.
 - [ ] **(v3.3.64) pictures through the door**: the desk's icons and pictures, a picture object opened, Doom's
   pictures - all drawn as before, no "[shield]" refusal in `log`.
   **Result:**
+- [ ] **(v3.3.65) objects through the door**: the desk opens objects (double click), a program run from the desk,
+  the shell's `run` - as before, no "[shield]" refusal in `log`.
+  **Result:**

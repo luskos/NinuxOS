@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.3.65** (4 December 2026)
+  - Objects handed to ob_meta, ob_call, api_ob_call, meta_lines checked whole at the door - T71's doors done.
 - **v3.3.64** (4 December 2026)
   - Pictures handed to api_image / api_image_fit checked whole at the door (T71); T73: the owner's keys to kinds of data.
 - **v3.3.63** (4 December 2026)
