@@ -46,3 +46,11 @@ each line, and the lines that pass are moved to test/qemu/RESULTS.md.
   for the others a press there is taken as a pull of the title - the window moves. Left for the owner (written in T150).
 - [x] **v3.3.27 - a window closes into its middle** (T150): ESC on Storetry - four outlines shrink, nothing left on the
   desk after. **Result:** PASSED (qc_interface.txt, i_05_closed).
+
+## Formats (v3.3.28 - )
+
+- [x] **v3.3.28 - more formats in Reader** (T54): pyton/examples/formats_more_example.py the same under Python and
+  PyTon (gzip with its sum, HTML, RTF, .xlsx, .pptx, .epub, the refusals). **Result:** PASSED; and in QEMU
+  (test/qemu/qc_formats.txt) Reader shows the samples of assets/samples - book.epub, log.txt.gz, memo.rtf, page.html,
+  sheet.xlsx, slides.pptx, beside letter.docx, notes.odt, readme.md, welcome.pdf - each as written. Not tried: a real
+  .xlsx / .pptx / .epub of the world (the samples are small and plain); letters past one byte show as one byte each.

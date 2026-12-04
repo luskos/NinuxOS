@@ -1,6 +1,7 @@
 # Reader.asmo - Reader: the text of the documents of the cabinet (NinuxOS v3.2.46; T53 PDF, T54 the formats in use).
 #
 # At the left the objects there is something to read in: PDF, .docx (Word), .odt (OpenDocument), and plain texts -
+# (v3.3.28, T54: also .xlsx / .ods spreadsheets, .pptx / .odp slides, .epub books, .html pages, .rtf, .gz)
 # .txt, .md, .csv, .json (shown laid out), .xml; a text written in Npad too. At the right the chosen one's text,
 # wrapped to the window. A file comes in from another disk or a stick by `files get NAME` (the shell), or out of
 # an archive by Zipper.
@@ -9,7 +10,7 @@
 # The PDF's text: pyton/packed.py pdf_text - for PDFs whose fonts keep letters as letters (most made from text);
 # a scanned page has no text to read, only a picture.
 
-from packed import pdf_text, office_text, bytes_text
+from packed import pdf_text, office_text, bytes_text, gzip_unpack, html_text, rtf_text, xlsx_text, pptx_text, epub_text
 from formats import json_read, json_write
 from look import look_load, look_changed, look_colour, look_element, look_size, look_slider, look_frame, look_fit, look_c, look_renew
 META = {"type": "icon", "label": "Reader", "kind": "app", "task": "T53", "about": "Reader: the text of PDF, Word, OpenDocument and plain text documents."}
@@ -38,7 +39,7 @@ ltop = 0
 side = 0                # 0 the list, 1 the text
 shown = -1
 status = ""
-KINDS = ["pdf", "docx", "odt", "txt", "text", "md", "csv", "json", "xml"]
+KINDS = ["pdf", "docx", "odt", "ods", "odp", "xlsx", "pptx", "epub", "html", "htm", "rtf", "gz", "txt", "text", "md", "csv", "json", "xml"]
 
 
 def draw(x, y):
@@ -111,8 +112,24 @@ def _text_of(i):
         if len(s.strip()) == 0:
             return "(This PDF has no text that can be read - perhaps its pages are pictures, or its fonts keep the letters in a way of their own.)"
         return s
-    if t == "docx" or t == "odt":
+    if t == "docx" or t == "odt" or t == "ods" or t == "odp":
         return office_text(data)
+    if t == "xlsx":                     # v3.3.28 (T54): spreadsheets, slides, books, pages, RTF, gzip
+        return xlsx_text(data)
+    if t == "pptx":
+        return pptx_text(data)
+    if t == "epub":
+        return epub_text(data)
+    if t == "gz":
+        data = gzip_unpack(data)
+        s = bytes_text(data)
+        if s.lower().find("<html") >= 0:
+            return html_text(s)
+        return s
+    if t == "html" or t == "htm":
+        return html_text(bytes_text(data))
+    if t == "rtf":
+        return rtf_text(bytes_text(data))
     s = bytes_text(data)
     if t == "json":
         try:

@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.3.27 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.3.28 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1262,6 +1262,13 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.3.28** **T54, more of the formats in use, read by Reader** (pyton/packed.py, PyTon and Python both): **.xlsx** (the cells, a
+row a line, shared and inline texts), **.pptx** (slide after slide), **.epub** (the chapters in the book's order),
+**.html / .htm** (marks, scripts and styles out, entities read), **.rtf** (control words out, \par, \'hh, \uN),
+**.gz** (gzip, its CRC-32 and length checked); .ods / .odp through the OpenDocument path already there. Explorer opens
+them in Reader. A sample of each in assets/samples (the drawer example). Tried: formats_more_example.py the same under
+Python and PyTon; in QEMU, Reader shows every sample (docs/QC.md, Formats). Left of T54: letters past one byte (UTF-8)
+are shown as one byte each - for every format of Reader, not only these.
 - [ ] **v3.3.27** **T150, a window closes as it opened**: four outlines from whole into its middle, 20 ms each (mux_task_closing, a hook
 of the same length in mux_free_task; only a window that was on the desk, never the desk itself or a task that never
 showed). The Interface QC batch run (docs/QC.md): windows that follow their size, whole and back, the closing - passed.
@@ -4357,7 +4364,7 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.27):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.28):
       126. *A program started from the store (v3.3.22)*: Explorer - archive - "storetry" - F4; The store - programs - Enter on
 storetry: it runs, sees an empty store top, "one step back: False"; the cabinet's Storetry then shows "@storetry/".
       125. *A program kept in the store (v3.3.21)*: Explorer - archive - type "storetry" - F4: "kept in the store as

@@ -1,0 +1,47 @@
+qemu -smp 2 -m 2G -cpu max
+# QC (docs/QC.md, formats): Reader, each document of its list clicked in turn - the samples of assets/samples, among them the
+# kinds of v3.3.28 (T54): .epub, .gz, .rtf, .html, .xlsx, .pptx - a picture of each.
+waitlog [chain] the system started 120
+wait 6
+moveto 447 323
+click
+click
+wait 8
+type start reader
+wait 30
+moveto 100 159
+click
+wait 8
+snap f_01
+moveto 100 177
+click
+wait 8
+snap f_02
+moveto 100 195
+click
+wait 8
+snap f_03
+moveto 100 213
+click
+wait 8
+snap f_04
+moveto 100 231
+click
+wait 8
+snap f_05
+moveto 100 249
+click
+wait 8
+snap f_06
+moveto 100 267
+click
+wait 8
+snap f_07
+moveto 100 285
+click
+wait 8
+snap f_08
+moveto 100 303
+click
+wait 8
+snap f_09

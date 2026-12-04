@@ -18,6 +18,7 @@
 #   pdf_text(data)             -> the text of a PDF, page after page: its streams unpacked, the text operators read
 #                                 (Tj, TJ, ', "; a new line on Td/TD/T*/ET) - for PDFs whose fonts keep letters as letters
 #   office_text(data)          -> the text of a .docx (word/document.xml) or an .odt (content.xml)     (v3.2.45, T53/T54)
+#   gzip_unpack, html_text, rtf_text, xlsx_text, pptx_text, epub_text: v3.3.28 (T54), written at their place below
 #
 # What is wrong in the data is said: ValueError("...").
 # The file is plain PyTon and plain Python: pyton/test.py runs examples/packed_example.py by both.
@@ -718,3 +719,419 @@ def office_text(data):
         if part is not None:
             return _xml_text(bytes_text(part))
     raise ValueError("neither a .docx nor an .odt (no word/document.xml, no content.xml)")
+
+
+# ---- v3.3.28 (T54): more of the formats in use - all of them text the user reads in Reader -----------------------
+#   gzip_unpack(data)          -> the bytes of a .gz (its CRC-32 and length checked)
+#   html_text(text)            -> the letters of an HTML page: marks out, scripts and styles out, a line a paragraph
+#   rtf_text(text)             -> the letters of an .rtf: control words out, \par a line, \'hh and \uN letters
+#   xlsx_text(data)            -> the cells of an .xlsx, a row a line, the cells parted by tabs, sheet after sheet
+#   pptx_text(data)            -> the text of a .pptx, slide after slide
+#   epub_text(data)            -> the text of an .epub, its chapters in the order of the book
+
+def gzip_unpack(data):
+    if len(data) < 18 or data[0] != 31 or data[1] != 139 or data[2] != 8:
+        raise ValueError("not a gzip file")
+    flags = data[3]
+    p = 10
+    if flags & 4:
+        p = p + 2 + _pk_num(data, p, 2)
+    if flags & 8:
+        while p < len(data) and data[p] != 0:
+            p = p + 1
+        p = p + 1
+    if flags & 16:
+        while p < len(data) and data[p] != 0:
+            p = p + 1
+        p = p + 1
+    if flags & 2:
+        p = p + 2
+    out = inflate(data, p)
+    n = len(data)
+    if crc32(out) != _pk_num(data, n - 8, 4) or (len(out) & 0xFFFFFFFF) != _pk_num(data, n - 4, 4):
+        raise ValueError("the gzip file is broken (its sum or length is not what was packed)")
+    return out
+
+
+def _ml_entity(x, i, out):
+    # &name; or &#NN; / &#xHH; at x[i] -> where the text goes on (a letter past 255 is "?": a byte a letter here)
+    j = x.find(";", i)
+    if j < 0 or j - i > 10:
+        out.append("&")
+        return i + 1
+    ent = x[i + 1:j]
+    v = -1
+    if ent == "amp":
+        v = 38
+    elif ent == "lt":
+        v = 60
+    elif ent == "gt":
+        v = 62
+    elif ent == "quot":
+        v = 34
+    elif ent == "apos":
+        v = 39
+    elif ent == "nbsp":
+        v = 32
+    elif len(ent) > 1 and ent[0] == "#":
+        v = 0
+        hexa = ent[1] == "x" or ent[1] == "X"
+        k = 1
+        if hexa:
+            k = 2
+        while k < len(ent):
+            c = ent[k].lower()
+            d = "0123456789abcdef".find(c)
+            if d < 0 or (d > 9 and not hexa):
+                v = -1
+                break
+            if hexa:
+                v = v * 16 + d
+            else:
+                v = v * 10 + d
+            k = k + 1
+    if v < 0:
+        out.append("&")
+        return i + 1
+    if v > 255:
+        out.append("?")
+    else:
+        out.append(chr(v))
+    return j + 1
+
+
+def html_text(x):
+    lines = ["p", "/p", "br", "br/", "/div", "/h1", "/h2", "/h3", "/h4", "/h5", "/h6", "/li", "/tr", "/title", "hr", "/blockquote", "/pre"]
+    out = []
+    i = 0
+    n = len(x)
+    space = False
+    while i < n:
+        c = x[i]
+        if c == "<":
+            if x[i:i + 4] == "<!--":
+                j = x.find("-->", i)
+                if j < 0:
+                    break
+                i = j + 3
+                continue
+            j = x.find(">", i)
+            if j < 0:
+                break
+            tag = x[i + 1:j].strip().lower()
+            name = tag.split(" ")[0]
+            if name == "script" or name == "style":
+                k = x.lower().find("</" + name, j)
+                if k < 0:
+                    break
+                j = x.find(">", k)
+                if j < 0:
+                    break
+            elif name in lines:
+                out.append(chr(10))
+                space = False
+            elif name == "td" or name == "th":
+                out.append(chr(9))
+            i = j + 1
+            continue
+        if c == " " or c == chr(9) or c == chr(10) or c == chr(13):
+            if not space and len(out) > 0 and out[len(out) - 1] != chr(10):
+                out.append(" ")
+            space = True
+            i = i + 1
+            continue
+        space = False
+        if c == "&":
+            i = _ml_entity(x, i, out)
+            continue
+        out.append(c)
+        i = i + 1
+    t = "".join(out)
+    while t.find(chr(10) + chr(10) + chr(10)) >= 0:
+        t = t.replace(chr(10) + chr(10) + chr(10), chr(10) + chr(10))
+    return t.strip()
+
+
+def rtf_text(x):
+    skip = ["fonttbl", "colortbl", "stylesheet", "info", "pict", "header", "footer", "listtable", "listoverridetable", "themedata", "datastore", "xmlnstbl", "generator"]
+    out = []
+    depth = 0
+    hidden = -1                         # the depth of a group not shown (-1: none)
+    after_u = 0
+    i = 0
+    n = len(x)
+    while i < n:
+        c = x[i]
+        if c == "{":
+            depth = depth + 1
+            if x[i + 1:i + 3] == "\\*" and hidden < 0:
+                hidden = depth
+            i = i + 1
+            continue
+        if c == "}":
+            if hidden == depth:
+                hidden = -1
+            depth = depth - 1
+            i = i + 1
+            continue
+        if c == chr(13) or c == chr(10):
+            i = i + 1
+            continue
+        if c == "\\":
+            d = x[i + 1:i + 2]
+            if d == "\\" or d == "{" or d == "}":
+                if hidden < 0:
+                    out.append(d)
+                i = i + 2
+                continue
+            if d == "'":
+                v = "0123456789abcdef".find(x[i + 2:i + 3].lower()) * 16 + "0123456789abcdef".find(x[i + 3:i + 4].lower())
+                if hidden < 0 and v >= 0:
+                    if after_u > 0:
+                        after_u = after_u - 1
+                    else:
+                        out.append(chr(v))
+                i = i + 4
+                continue
+            j = i + 1
+            while j < n and ((x[j] >= "a" and x[j] <= "z") or (x[j] >= "A" and x[j] <= "Z")):
+                j = j + 1
+            word = x[i + 1:j]
+            k = j
+            if k < n and x[k] == "-":
+                k = k + 1
+            while k < n and x[k] >= "0" and x[k] <= "9":
+                k = k + 1
+            num = x[j:k]
+            if k < n and x[k] == " ":
+                k = k + 1
+            i = k
+            if len(word) == 0:
+                i = j + 1                   # a control sign: \~ \- \_ and the like
+                if d == "~" and hidden < 0:
+                    out.append(" ")
+                continue
+            if word in skip:
+                if hidden < 0:
+                    hidden = depth
+            elif hidden < 0:
+                if word == "par" or word == "line" or word == "row":
+                    out.append(chr(10))
+                elif word == "tab" or word == "cell":
+                    out.append(chr(9))
+                elif word == "u" and len(num) > 0:
+                    v = int(num)
+                    if v < 0:
+                        v = v + 65536
+                    if v > 255:
+                        out.append("?")
+                    else:
+                        out.append(chr(v))
+                    after_u = 1
+            continue
+        if hidden < 0:
+            if after_u > 0:
+                after_u = after_u - 1
+            else:
+                out.append(c)
+        i = i + 1
+    return "".join(out).strip()
+
+
+def _ml_tags(x, tag):
+    # the texts inside every <tag ...>...</tag> of x, in order (entities read)
+    found = []
+    at = 0
+    while True:
+        i = x.find("<" + tag, at)
+        if i < 0:
+            break
+        e = x.find(">", i)
+        if e < 0:
+            break
+        nx = x[i + len(tag) + 1:i + len(tag) + 2]
+        if nx != ">" and nx != " " and nx != "/":
+            at = e + 1
+            continue
+        if x[e - 1] == "/":
+            found.append("")
+            at = e + 1
+            continue
+        j = x.find("</" + tag + ">", e)
+        if j < 0:
+            break
+        out = []
+        k = e + 1
+        while k < j:
+            if x[k] == "&":
+                k = _ml_entity(x, k, out)
+            elif x[k] == "<":
+                m = x.find(">", k)
+                if m < 0 or m > j:
+                    break
+                k = m + 1
+            else:
+                out.append(x[k])
+                k = k + 1
+        found.append("".join(out))
+        at = j + len(tag) + 3
+    return found
+
+
+def _ml_attr(tag, name):
+    # the value of name="..." in the text of a tag, "" when none
+    i = tag.find(" " + name + "=")
+    if i < 0:
+        return ""
+    q = tag[i + len(name) + 2:i + len(name) + 3]
+    j = tag.find(q, i + len(name) + 3)
+    if j < 0:
+        return ""
+    return tag[i + len(name) + 3:j]
+
+
+def _ml_col(ref):
+    # "C7" -> 2 (the letters of a cell's name, counted from 0)
+    v = 0
+    for ch in ref:
+        if ch >= "A" and ch <= "Z":
+            v = v * 26 + ord(ch) - 64
+        else:
+            break
+    return v - 1
+
+
+def xlsx_text(data):
+    shared = []
+    part = zip_read(data, "xl/sharedStrings.xml")
+    if part is not None:
+        sx = bytes_text(part)
+        for si in _ml_tags(sx, "si"):
+            shared.append(si)
+    out = []
+    s = 1
+    while True:
+        part = zip_read(data, "xl/worksheets/sheet" + str(s) + ".xml")
+        if part is None:
+            break
+        x = bytes_text(part)
+        out.append("== sheet " + str(s))
+        at = 0
+        while True:
+            r = x.find("<row", at)
+            if r < 0:
+                break
+            re_ = x.find("</row>", r)
+            if re_ < 0:
+                re_ = len(x)
+            cells = []
+            c = x.find("<c ", r)
+            while c >= 0 and c < re_:
+                ce = x.find(">", c)
+                head = x[c:ce + 1]
+                val = ""
+                if head[len(head) - 2] != "/":
+                    end = x.find("</c>", ce)
+                    body = x[ce + 1:end]
+                    kind = _ml_attr(head, "t")
+                    if kind == "inlineStr":
+                        ts = _ml_tags(body, "t")
+                        val = "".join(ts)
+                    else:
+                        vs = _ml_tags(body, "v")
+                        if len(vs) > 0:
+                            val = vs[0]
+                        if kind == "s" and len(val) > 0:
+                            k = int(val)
+                            if k >= 0 and k < len(shared):
+                                val = shared[k]
+                    c = x.find("<c ", end)
+                else:
+                    c = x.find("<c ", ce)
+                col = _ml_col(_ml_attr(head, "r"))
+                while len(cells) < col:
+                    cells.append("")
+                cells.append(val)
+            out.append(chr(9).join(cells))
+            at = re_ + 1
+        s = s + 1
+    if s == 1:
+        raise ValueError("not an .xlsx (no xl/worksheets/sheet1.xml)")
+    return chr(10).join(out)
+
+
+def pptx_text(data):
+    out = []
+    s = 1
+    while True:
+        part = zip_read(data, "ppt/slides/slide" + str(s) + ".xml")
+        if part is None:
+            break
+        x = bytes_text(part)
+        out.append("== slide " + str(s))
+        at = 0
+        while True:
+            p = x.find("<a:p>", at)
+            p2 = x.find("<a:p ", at)
+            if p < 0 or (p2 >= 0 and p2 < p):
+                p = p2
+            if p < 0:
+                break
+            e = x.find("</a:p>", p)
+            if e < 0:
+                break
+            ln = "".join(_ml_tags(x[p:e], "a:t"))
+            if len(ln) > 0:
+                out.append(ln)
+            at = e + 6
+        out.append("")
+        s = s + 1
+    if s == 1:
+        raise ValueError("not a .pptx (no ppt/slides/slide1.xml)")
+    return chr(10).join(out).strip()
+
+
+def epub_text(data):
+    c = zip_read(data, "META-INF/container.xml")
+    if c is None:
+        raise ValueError("not an .epub (no META-INF/container.xml)")
+    cx = bytes_text(c)
+    i = cx.find("<rootfile ")
+    if i < 0:
+        raise ValueError("the .epub names no book in it")
+    opf = _ml_attr(cx[i:cx.find(">", i) + 1], "full-path")
+    o = zip_read(data, opf)
+    if o is None:
+        raise ValueError("the .epub's book is not in it: " + opf)
+    ox = bytes_text(o)
+    base = opf[0:opf.rfind("/") + 1]
+    ids = []
+    hrefs = []
+    at = 0
+    while True:
+        i = ox.find("<item ", at)
+        if i < 0:
+            break
+        e = ox.find(">", i)
+        tag = ox[i:e + 1]
+        ids.append(_ml_attr(tag, "id"))
+        hrefs.append(_ml_attr(tag, "href"))
+        at = e + 1
+    out = []
+    at = 0
+    while True:
+        i = ox.find("<itemref ", at)
+        if i < 0:
+            break
+        e = ox.find(">", i)
+        idref = _ml_attr(ox[i:e + 1], "idref")
+        at = e + 1
+        k = 0
+        while k < len(ids):
+            if ids[k] == idref:
+                part = zip_read(data, base + hrefs[k])
+                if part is not None:
+                    out.append(html_text(bytes_text(part)))
+                break
+            k = k + 1
+    return (chr(10) + chr(10)).join(out)
