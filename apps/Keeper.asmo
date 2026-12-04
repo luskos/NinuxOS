@@ -21,12 +21,18 @@
 #   handed (-> "PATH\tKIND")   hload   hsave + text (the kind kept)   hdone (let it go)
 # Only the programs that see all may hand; a thing is handed to one program at a time, a newer hand replaces it.
 #
+# v3.3.21 (T154 step 5b, second half): a program of the cabinet KEPT in the store - `keep NAME` (only the programs that
+# see all): the kernel reads the object as it lies on the disk (hw 37 - 39: never the copy in memory, which is set for
+# its place and changes as it runs) and reckons its SHA-256; the keeper keeps it as programs/NAME, of the kind
+# "program": a first line "NXPROG1 length sha256", then its bytes, two hex letters each (the store keeps texts).
+#
 # main comes first and the helpers begin with _ : the first function without one is the socket the kernel calls.
 
 from storedisk import st_here, st_save, st_load, st_list, st_drop, st_drawer, st_kind, st_length, st_used, st_size, st_bad, st_undo
 
 WHOLE = ["explorer", "files", "storetry"]
 HANDING = ["hand", "handed", "hload", "hsave", "hdone"]
+HEX = "0123456789abcdef"
 
 
 def main():
@@ -93,6 +99,33 @@ def _note(who, path):
     hw_text(35, s)
 
 
+def _keep(d, whole, name):
+    # v3.3.21: the object NAME of the cabinet, as it lies on the disk, kept as programs/NAME with its SHA-256
+    if not whole:
+        return "no\nonly the programs that show the whole store may keep a program in it"
+    name = name.strip().lower()
+    if len(name) == 0 or len(name) > 16 or name.find("/") >= 0:
+        return "no\nwhich object?"
+    n = hw_text(37, name)
+    if n <= 0:
+        return "no\nno such object in the cabinet, or it was not read from the disk"
+    out = []
+    i = 0
+    while i < n:
+        b = hw(38, i, 0, 0)
+        out.append(HEX[b // 16] + HEX[b % 16])
+        i = i + 1
+    sm = ""
+    i = 0
+    while i < 64:
+        sm = sm + chr(hw(39, i, 0, 0))
+        i = i + 1
+    to = "programs/" + name
+    if st_save(d, to, "NXPROG1 " + str(n) + " " + sm + "\n" + "".join(out), "program"):
+        return "ok\n" + to + "\t" + str(n) + "\t" + sm
+    return "no\nnot kept (no room)"
+
+
 def _handing(d, who, whole, what, path, text):
     # the questions of v3.3.20 (T154 5b): a thing the user hands a program
     if what == "hand":
@@ -157,6 +190,8 @@ def _answer(q):
         return "no\nno store on this disk (more than 4 GiB is needed; locked data must be opened: key open)"
     if what in HANDING:
         return _handing(d, who, whole, what, [path, kind], text)
+    if what == "keep":
+        return _keep(d, whole, path)
     if what == "save":
         if st_save(d, full, text, kind):
             return "ok\n"

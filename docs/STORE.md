@@ -65,7 +65,7 @@ head, or the TPM where there is one (step 6).
 | 3 | the kernel's part: the store's stretch behind the source, the calls (size, read, write) through the data key with a stream of its own, the seal call | v3.3.15 |
 | 4 | Base's tables copied into the store once, each read back and compared; then Base works in the store (its drawer `base`); the old place left untouched until the owner retires it | v3.3.16 |
 | 5 | the keeper: each program only its own drawer (T73); Base, Storetry through it | v3.3.17 |
-| 5b | what the user hands a program (v3.3.20); programs added to the store start from it with a user's rights (to come) | half |
+| 5b | what the user hands a program (v3.3.20); a program of the cabinet kept in the store with its SHA-256 (v3.3.21); started from it with a user's rights (to come) | in work |
 | 6 | the roll-back closed (a counter outside the store); the store on the machine's own disk (T140 step 2's way) | to come |
 
 The library, for a program:
@@ -152,3 +152,26 @@ are: "... sectors are taken (the store, T154)". Tried in QEMU (4.7 GB disk): Bas
   showed the store and notes/; Enter on first - Npad showed "Hello, store." from the store; typed, F2 - "Kept in the
   store: notes/first (28"; Npad closed; first handed again - the edited text; Npad run plainly afterwards - its own empty
   note, nothing handed. test/qemu/store_base.txt again: Base and Storetry as in v3.3.17.
+
+## 9. A program kept in the store (step 5b, second half, first part, v3.3.21)
+
+- **The way**: in Explorer, F4 on a program of the cabinet keeps a copy of it in the store, as `programs/NAME`, of the
+  kind `program` (only the programs that see all may: Explorer, Files, Storetry). Letters typed in Explorer within a
+  second now add up ("storetry" goes to storetry, not to the first name with s).
+- **What is kept**: the object as it lies on the disk - never its copy in memory, which is set for the place it lies at
+  and whose values change as it runs. The kernel reads it for the keeper (hw 37: the object named, from its sectors in
+  the cabinet's table, checked to be an ASMO object, at most 2 MB; its SHA-256 reckoned at once), and the keeper reads it
+  a byte at a time (hw 38) and the sum a letter at a time (hw 39) - all three only while the keeper runs.
+- **The form**: a first line `NXPROG1 LENGTH SHA256`, then the bytes, two hex letters each - the store keeps texts, and
+  an object has zero bytes in it (a first, safe form: twice the room; bytes as bytes come with calls that carry them).
+  The store's own seal covers it as it covers everything; the SHA-256 is the sum the system will check the copy against
+  before it ever runs it.
+- **Found**: the build writes the cabinet's identity of an object into its head (bytes 0x4C - 0x4F) when it puts it into
+  the cabinet - the object on the disk differs from build/add/NAME.asmo in those four bytes only. A copy started from the
+  store must not keep it: the shield (api_guard) would take the copy for the object of the cabinet with that identity
+  and hand it the system's rights.
+- **Tried** (QEMU, a disk of 4.7 GB; test/qemu/store_keep.txt): Explorer - archive - "storetry" - F4: "storetry kept in
+  the store as programs/storetry (44 KB, SHA-256 ff11cdfcce3b02bf...)" - the SHA-256 of the object in the disk image,
+  reckoned outside, is the same; the store shows programs/storetry, a program. F4 on a document: "choose a program".
+- **Next**: the program started from the store - its SHA-256 checked, its identity none of the cabinet's, so it runs with
+  a user's rights, rooted by the keeper in a drawer of its own.

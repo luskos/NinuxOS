@@ -1,0 +1,37 @@
+qemu -smp 2 -m 2G -cpu max
+# v3.3.21 (T154 step 5b, second half): a program of the cabinet kept in the store - Explorer, the drawer archive,
+# Storetry, F4: the object as it lies on the disk, with its SHA-256, as programs/storetry. Needs a disk past 4 GiB.
+waitlog [chain] the system started 120
+wait 6
+moveto 447 323
+click
+click
+wait 8
+type run explorer
+wait 20
+text a
+wait 3
+key down
+key down
+key down
+key down
+wait 3
+key ret
+wait 10
+text storetry
+wait 3
+snap k_00_archive
+key f4
+wait 90
+snap k_01_kept
+bksp
+wait 6
+key down
+wait 3
+key ret
+wait 20
+text p
+wait 3
+key ret
+wait 20
+snap k_02_programs

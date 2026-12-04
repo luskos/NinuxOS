@@ -133,3 +133,17 @@ def sh_hsave(text):
 
 def sh_hdone():
     return _sh_ask("hdone", "", "", "")[0]
+
+
+# v3.3.21 (T154 step 5b, second half): a program of the cabinet kept in the store, as it lies on the disk, with its
+# SHA-256 (only the programs that see all) - programs/NAME, of the kind "program".
+#   sh_keep("storetry")     -> [path, length, sha256]; not kept: [why]
+
+def sh_keep(name):
+    r = _sh_ask("keep", name, "", "")
+    if not r[0]:
+        return [r[1]]
+    f = r[1].split("\t")
+    if len(f) < 3:
+        return ["the keeper's answer was not understood"]
+    return [f[0], int(f[1]), f[2]]

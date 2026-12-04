@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.3.20 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.3.21 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1262,6 +1262,17 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.3.21** **The store, step 5b (second half, first part): a program of the cabinet kept in the store, with its SHA-256 (T154).**
+In Explorer, F4 on a program of the cabinet keeps a copy of it as programs/NAME, of the kind "program" (only the programs
+that see the whole store may). What is kept is the object as it lies on the disk, never its copy in memory (set for its
+place, changed as it runs): the kernel reads it for the keeper from its sectors in the cabinet's table and reckons its
+SHA-256 (hw 37; hw 38 a byte of it, hw 39 a letter of the sum - only while the keeper runs). The form: "NXPROG1 LENGTH
+SHA256", then the bytes in hex (the store keeps texts). Explorer: letters typed within a second add up when jumping to a
+name. **Found**: the build writes the object's cabinet identity into its head (0x4C - 0x4F) - a copy started from the
+store must not keep it, or the shield would hand it the system's rights. **Tested** in QEMU on a disk of 4.7 GB
+(test/qemu/store_keep.txt): Storetry kept - its SHA-256 the same as the object's in the disk image reckoned outside;
+programs/storetry in the store; F4 on a document refused; store_base and store_hand as before. docs/STORE.md, section 9.
+Next: the program started from the store with a user's rights.
 - [ ] **v3.3.20** **The store, step 5b (first half): what the user hands a program (T154, T73).** Explorer has a second row at the top of
 the cabinet, *The store*: everything of the user's, walked by its drawers as deep as they go. Enter on a text hands it to
 Npad: the keeper notes "npad - that path" in the kernel's memory (hw 35 / 36, only while the keeper runs; never in the
@@ -4299,7 +4310,9 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.20):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.21):
+      125. *A program kept in the store (v3.3.21)*: Explorer - archive - type "storetry" - F4: "kept in the store as
+programs/storetry (44 KB, SHA-256 ...)"; The store - programs: storetry, a program.
       124. *What the user hands a program (v3.3.20)*: on a stick of more than 4 GiB, `run storetry` in Deskoff, then Explorer -
 "The store" - notes - Enter on first: Npad shows "Hello, store."; type, F2: "Kept in the store"; close, Enter on it again: the
 edited text.

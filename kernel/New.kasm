@@ -6088,6 +6088,106 @@ hw_keeper_notes_end:
         xor eax,eax
         retq
 
+;; v3.3.21 (T154 5b, second half): a program of the cabinet kept in the store. The keeper asks for the object as it lies
+;; on the disk - never the copy in memory, which is set for its place and whose values change as it runs - and its
+;; SHA-256; it reads it a byte at a time and keeps it in the store (apps/Keeper.asmo, `keep`). Only while the keeper runs.
+KEEPER_OBJECT_MAX equ 0x200000          ; 2 MB: the largest object kept (4096 sectors)
+
+hw_keeper_object:                       ; hw 37: rsi = the name of an object of the cabinet -> its length (the object read
+        cmp byte [rel keeper_on],0x0    ; from the disk into the keeper's object room, its SHA-256 reckoned); -1: none
+        je near hw_keeper_none
+        push rbx
+        push r12
+        mov qword [rel keeper_obj_len],0
+        mov rdi,rsi
+        call ob_search                  ; its number in the cabinet's table
+        cmp rax,-1
+        je hw_keeper_object_no
+        mov rdi,rax
+        call cabinet_entry
+        test rax,rax
+        jz hw_keeper_object_no
+        mov rbx,rax
+        mov eax,[rbx+0x14]              ; its sectors
+        test eax,eax
+        jz hw_keeper_object_no
+        cmp eax,KEEPER_OBJECT_MAX / 512
+        ja hw_keeper_object_no
+        mov rax,[rel keeper_obj]
+        test rax,rax
+        jnz hw_keeper_object_room
+        mov edi,KEEPER_OBJECT_MAX + 512
+        call api_memory
+        test rax,rax
+        jz hw_keeper_object_no
+        mov [rel keeper_obj],rax
+hw_keeper_object_room:
+        mov r12,rax
+        mov edi,[rbx+0x10]
+        mov rsi,r12
+        mov edx,[rbx+0x14]
+        xor ecx,ecx
+        call disk_io
+        test eax,eax
+        jz hw_keeper_object_no
+        cmp dword [r12],0x41534d4f      ; 'ASMO'
+        jne hw_keeper_object_no
+        mov rax,[r12+0x8]               ; its length, inside what was read
+        test rax,rax
+        jz hw_keeper_object_no
+        mov edx,[rbx+0x14]
+        shl rdx,9
+        cmp rax,rdx
+        ja hw_keeper_object_no
+        mov [rel keeper_obj_len],rax
+        mov rdi,r12
+        mov rsi,rax
+        lea rdx,[rel keeper_obj_sum]
+        call sha256
+        mov rax,[rel keeper_obj_len]
+        pop r12
+        pop rbx
+        retq
+hw_keeper_object_no:
+        mov rax,-1
+        pop r12
+        pop rbx
+        retq
+
+hw_keeper_byte:                         ; hw 38: rsi = which byte of the object read -> it; -1 past its end
+        cmp byte [rel keeper_on],0x0
+        je near hw_keeper_none
+        cmp rsi,[rel keeper_obj_len]
+        jae near hw_keeper_none
+        mov rax,[rel keeper_obj]
+        movzx eax,byte [rax+rsi]
+        retq
+
+hw_keeper_sum:                          ; hw 39: rsi = which letter (0 - 63) of its SHA-256, written in hex -> it; 0 past
+        cmp byte [rel keeper_on],0x0
+        je near hw_keeper_none
+        cmp rsi,64
+        jae hw_keeper_sum_end
+        mov rax,rsi
+        shr rax,1
+        lea rdx,[rel keeper_obj_sum]
+        movzx eax,byte [rdx+rax]
+        test rsi,1
+        jnz hw_keeper_sum_low
+        shr eax,4
+hw_keeper_sum_low:
+        and eax,0xf
+        lea rdx,[rel seal_digits]
+        movzx eax,byte [rdx+rax]
+        retq
+hw_keeper_sum_end:
+        xor eax,eax
+        retq
+
+        align 8, db 0
+keeper_obj:     dq 0
+keeper_obj_len: dq 0
+keeper_obj_sum: times 32 db 0
 keeper_notes:   times 4096 db 0
 keeper_object:  db 'keeper', 0
 keeper_on:      db 0
@@ -7299,7 +7399,7 @@ lolz_files_same:
         retq
 
 hw_service:
-        cmp rdi,36
+        cmp rdi,39
         ja hw_nothing
         lea rax,[rel hw_jumps]
         jmp [rax+rdi*8]
@@ -7575,6 +7675,7 @@ hw_jumps:
         dq hw_list_keep                                                     ; 33 (v3.3.11, T145: the folder of a stick, kept)
         dq hw_keeper_says                                                   ; 34 (v3.3.17, T154/T73: the keeper's answer)
         dq hw_keeper_note, hw_keeper_notes                                  ; 35 - 36 (v3.3.20, T154 5b: what is handed to whom)
+        dq hw_keeper_object, hw_keeper_byte, hw_keeper_sum                  ; 37 - 39 (v3.3.21, T154 5b: a program kept in the store)
 hw_table:
         times 44 dq 0
 hw_tabs:
