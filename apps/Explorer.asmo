@@ -18,9 +18,10 @@
 # Npad: the keeper notes it, and Npad - rooted in its own drawer like every program - may reach that one thing, read it
 # and keep it back, until it closes. Backspace goes up a drawer, and from the store's top back to the cabinet.
 # v3.3.21: F4 on a program of the cabinet keeps a copy of it in the store (programs/NAME): the object as it lies on the
-# disk, with its SHA-256 (apps/Keeper.asmo, `keep`).
+# disk, with its SHA-256 (apps/Keeper.asmo, `keep`). v3.3.22: Enter on a program of the store starts it from there, with
+# a user's rights (its SHA-256 checked first; it sees only its own drawer @NAME/ of the store).
 
-from storehere import sh_list, sh_kind, sh_length, sh_hand, sh_info, sh_keep
+from storehere import sh_list, sh_kind, sh_length, sh_hand, sh_info, sh_keep, sh_start
 from look import look_load, look_changed, look_colour, look_element, look_size, look_slider, look_frame, look_fit, look_c, look_renew
 META = {"type": "icon", "label": "Explorer", "kind": "app", "task": "T50", "about": "Explorer: the cabinet walked as folders, forward and back."}
 
@@ -342,7 +343,7 @@ def _about():
         if t.endswith("/"):
             t = t + " - a drawer: Enter goes in"
         elif sh_kind(_store_full(t)) == "program":
-            t = t + " - a program kept in the store (F4 on a program of the cabinet keeps one)"
+            t = t + " - a program kept in the store: Enter starts it, with a user's rights"
         elif sh_kind(_store_full(t)) in HAND_TO:
             t = t + " - Enter opens it in Npad (handed to it: Npad may read it and keep it back)"
         else:
@@ -486,6 +487,13 @@ def _open():
             _status("In the drawer " + so_where + ".")
             return
         full = _store_full(nm)
+        if sh_kind(full) == "program":          # v3.3.22: started from the store, with a user's rights
+            why = sh_start(full)
+            if len(why) == 0:
+                _status(full + " started from the store - a user's rights, its own drawer @" + nm.lower() + "/ only.")
+            else:
+                _status(nm + " was not started: " + why)
+            return
         if sh_kind(full) not in HAND_TO:
             _status(nm + " is " + sh_kind(full) + ": nothing opens it from here yet.")
             return

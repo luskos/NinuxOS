@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.3.22** (4 December 2026)
+  - A program kept in the store starts from it (Enter in Explorer): its SHA-256 checked, a user's rights only, its own drawer only.
 - **v3.3.21** (4 December 2026)
   - F4 in Explorer keeps a program of the cabinet in the store, as it lies on the disk, with its SHA-256; letters typed quickly add up when jumping to a name.
 - **v3.3.20** (4 December 2026)

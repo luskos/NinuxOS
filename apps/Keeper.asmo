@@ -26,6 +26,11 @@
 # its place and changes as it runs) and reckons its SHA-256; the keeper keeps it as programs/NAME, of the kind
 # "program": a first line "NXPROG1 length sha256", then its bytes, two hex letters each (the store keeps texts).
 #
+# v3.3.22: `start PATH` (only the programs that see all) - the program kept so is started from the store: the kernel
+# (hw 40) puts its bytes into a task's own memory, checks there that it is an ASMO object whose SHA-256 is the one kept
+# with it, gives it no identity of the cabinet - so the shield hands it a user's rights only, whatever it is a copy of -
+# and starts it. Who it is, the keeper hears as "@NAME" (the last part of its path): rooted in @NAME/, never whole.
+#
 # main comes first and the helpers begin with _ : the first function without one is the socket the kernel calls.
 
 from storedisk import st_here, st_save, st_load, st_list, st_drop, st_drawer, st_kind, st_length, st_used, st_size, st_bad, st_undo
@@ -126,6 +131,34 @@ def _keep(d, whole, name):
     return "no\nnot kept (no room)"
 
 
+def _start(d, whole, path):
+    # v3.3.22: a program kept in the store started from it, with a user's rights (the kernel checks its SHA-256)
+    if not whole:
+        return "no\nonly the programs that show the whole store may start a program of it"
+    if st_kind(d, path) != "program":
+        return "no\nnot a program of the store"
+    t = st_load(d, path)
+    if t is None:
+        return "no\nnot what was written: refused"
+    k = t.find("\n")
+    if k < 0 or t[0:8] != "NXPROG1 ":
+        return "no\nnot a program kept by the keeper"
+    f = t[8:k].split(" ")
+    if len(f) != 2 or len(f[1]) != 64 or len(t) - k - 1 != int(f[0]) * 2:
+        return "no\nnot a program kept by the keeper"
+    name = ""
+    for ch in path[path.rfind("/") + 1:].lower():
+        if (ch >= "a" and ch <= "z") or (ch >= "0" and ch <= "9") or ch == "-" or ch == "_":
+            name = name + ch
+    if len(name) == 0:
+        name = "program"
+    name = name[0:16]
+    n = hw_text(40, name + "\n" + f[1] + "\n" + t[k + 1:])
+    if n < 0:
+        return "no\nnot started (its SHA-256 is not the one kept with it, or there was no room)"
+    return "ok\n@" + name
+
+
 def _handing(d, who, whole, what, path, text):
     # the questions of v3.3.20 (T154 5b): a thing the user hands a program
     if what == "hand":
@@ -192,6 +225,8 @@ def _answer(q):
         return _handing(d, who, whole, what, [path, kind], text)
     if what == "keep":
         return _keep(d, whole, path)
+    if what == "start":
+        return _start(d, whole, path)
     if what == "save":
         if st_save(d, full, text, kind):
             return "ok\n"

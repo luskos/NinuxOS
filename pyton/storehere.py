@@ -147,3 +147,13 @@ def sh_keep(name):
     if len(f) < 3:
         return ["the keeper's answer was not understood"]
     return [f[0], int(f[1]), f[2]]
+
+
+# v3.3.22: a program kept in the store started from it, with a user's rights (only the programs that see all):
+#   sh_start("programs/storetry")  -> "" started (as @storetry, rooted in @storetry/); else why not
+
+def sh_start(path):
+    r = _sh_ask("start", path, "", "")
+    if r[0]:
+        return ""
+    return r[1]

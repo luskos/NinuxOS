@@ -692,6 +692,11 @@ api_guard_ask:
         xor eax,eax
         test rdi,rdi
         jz api_guard_known              ; none: the kernel itself
+        call guard_store_task           ; v3.3.22: a program started from the store - a user's rights, always: judged
+        test eax,eax                    ; by the kernel's record of its task, not by its head (which it could write)
+        mov eax,0x0                     ; nor by the Sentinel's state
+        jnz api_guard_have
+        mov rdi,[rel this_object]
         ; v3.0.51: ob_known answers "known" to everything when it is asked under a program's own
         ; page tables (it reads the list only under the kernel's, at 0x18000) - and the gate is
         ; passed under the program's. So the guard refused nobody. Now the kernel's tables are
@@ -754,6 +759,28 @@ api_guard_known:
 api_guard_yes:
         lea r10,[rel api_table]
         retq
+guard_store_task:                       ; rdi = this_object -> eax = 1 if it is the copy a task of the store runs, and that
+        mov rsi,rdi                     ; task has the turn
+        mov rdi,[rel mux_turn_of]
+        cmp rdi,8
+        jae guard_store_no
+        call mux_task
+        cmp qword [rax],0x0
+        je guard_store_no
+        mov rcx,[rax+MUX_TASK_WHOSE]
+        bt rcx,63
+        jnc guard_store_no
+        cmp rsi,[rax+0x40]
+        je guard_store_yes
+        cmp rsi,[rax+0x48]
+        jne guard_store_no
+guard_store_yes:
+        mov eax,0x1
+        retq
+guard_store_no:
+        xor eax,eax
+        retq
+
 guard_copy_of:                          ; rdi = an object -> rax = the object of the cabinet in memory with its identity, or 0
         push rbx
         push r12
@@ -5932,6 +5959,8 @@ keeper_have:
         cmp rax,-1
         jne short keeper_known
         call keeper_task_whose          ; v3.3.20: a program started by spawn runs a copy of its object
+        cmp rax,-2
+        je near keeper_store_who        ; v3.3.22: a program started from the store - "@NAME"
         cmp rax,-1
         je near keeper_none
 keeper_known:
@@ -5956,6 +5985,22 @@ keeper_who_put:
         inc ecx
         cmp ecx,16
         jb short keeper_who
+        jmp short keeper_who_done
+keeper_store_who:
+        mov rsi,rdx
+        mov rdi,[rel keeper_room]
+        mov byte [rdi],'@'
+        inc rdi
+        xor ecx,ecx
+keeper_store_letter:
+        mov dl,[rsi+rcx]
+        test dl,dl
+        jz short keeper_who_done
+        mov [rdi],dl
+        inc rdi
+        inc ecx
+        cmp ecx,16
+        jb short keeper_store_letter
 keeper_who_done:
         mov byte [rdi],10               ; who, a line; then the question as it was given
         inc rdi
@@ -6026,7 +6071,16 @@ keeper_task_copy:
         mov rax,[rax+MUX_TASK_WHOSE]
         test rax,rax
         jz short keeper_task_none
+        bt rax,63                       ; v3.3.22: a program of the store - rax = -2, rdx = its name
+        jc short keeper_task_store
         dec rax
+        retq
+keeper_task_store:
+        mov rdx,[rel mux_turn_of]
+        shl rdx,5
+        lea rax,[rel store_task_names]
+        add rdx,rax
+        mov rax,-2
         retq
 keeper_task_none:
         mov rax,-1
@@ -6183,6 +6237,274 @@ hw_keeper_sum_low:
 hw_keeper_sum_end:
         xor eax,eax
         retq
+
+;; v3.3.22 (T154 step 5b, second half): a program kept in the store STARTED FROM IT, with a user's rights. The keeper
+;; (apps/Keeper.asmo, `start`) hands the kernel the program as the store keeps it - "NAME\nSHA256\nHEX" - and the
+;; kernel makes it a task as the programs function makes one for an object of the cabinet (L_561a4), but:
+;;   - the bytes are put straight into the task's own memory, and checked there: an ASMO object of the length said,
+;;     and its SHA-256 the one kept with it - anything else is not started;
+;;   - its head says no identity of the cabinet (0x4C = -1): the shield (api_guard) finds no object of the system it
+;;     could be, so it is a program the Sentinel does not know - its own work only, no power, no services of the
+;;     extension, no hand on another program; the Sentinel itself keeps judging the cabinet alone;
+;;   - the task's record says "a program of the store" (MUX_TASK_WHOSE, bit 63) and the kernel keeps its name: the
+;;     keeper knows it as "@NAME" and roots it in the drawer @NAME/ - never one of the programs that see all.
+STORE_TASK_MARK equ 0x8000000000000000
+
+hw_store_start:                         ; hw 40: rsi = "NAME\nSHA256\nHEX" -> the task's number; -1: not started
+store_task_start:
+        cmp byte [rel keeper_on],0x0
+        je near hw_keeper_none
+        push rbx
+        push rbp
+        push r12
+        push r13
+        push r14
+        push r15
+        mov r12,rsi                     ; the name
+        xor ecx,ecx
+store_task_name:
+        mov al,[r12+rcx]
+        test al,al
+        jz near store_task_no
+        cmp al,10
+        je short store_task_name_end
+        inc ecx
+        cmp ecx,16
+        ja near store_task_no
+        jmp short store_task_name
+store_task_name_end:
+        test ecx,ecx
+        jz near store_task_no
+        mov rbp,rcx
+        lea r13,[r12+rcx+1]             ; its SHA-256, 64 hex letters
+        xor ecx,ecx
+store_task_sum_len:
+        mov al,[r13+rcx]
+        test al,al
+        jz near store_task_no
+        cmp al,10
+        je short store_task_sum_end
+        inc ecx
+        cmp ecx,64
+        ja near store_task_no
+        jmp short store_task_sum_len
+store_task_sum_end:
+        cmp ecx,64
+        jne near store_task_no
+        lea r14,[r13+65]                ; its bytes, two hex letters each
+        xor ecx,ecx
+store_task_hex_len:
+        cmp byte [r14+rcx],0x0
+        je short store_task_hex_end
+        inc rcx
+        cmp rcx,KEEPER_OBJECT_MAX * 2
+        ja near store_task_no
+        jmp short store_task_hex_len
+store_task_hex_end:
+        test ecx,1
+        jnz near store_task_no
+        shr rcx,1
+        cmp rcx,0x80
+        jb near store_task_no
+        mov r15,rcx                     ; how many bytes
+        mov ebx,0x1                     ; a free task (as L_561a4)
+store_task_slot:
+        cmp rbx,0x8
+        jae near store_task_no
+        mov rdi,rbx
+        call mux_task
+        cmp qword [rax],0x0
+        je short store_task_slot_got
+        inc rbx
+        jmp short store_task_slot
+store_task_slot_got:
+        mov [rel d_56490],rax
+        mov rdi,rax
+        xor eax,eax
+        mov ecx,0x200
+        rep stosb
+        mov rdi,[rel d_56490]
+        call mux_memory
+        test eax,eax
+        jz near store_task_free
+        mov rax,[rel d_56490]           ; memory of the task's own for the object (as mux_object_fresh)
+        mov rdi,[rax+0x160]
+        test rdi,rdi
+        jz short store_task_plain
+        mov rsi,r15
+        call mux_program_memory
+        jmp short store_task_mem
+store_task_plain:
+        mov rdi,r15
+        call api_memory
+store_task_mem:
+        test rax,rax
+        jz near store_task_free
+        mov [rel store_task_copy],rax
+        mov rdi,rax
+        xor ecx,ecx
+store_task_byte:
+        cmp rcx,r15
+        jae short store_task_bytes_done
+        movzx eax,byte [r14+rcx*2]
+        call store_task_nibble
+        jc near store_task_free
+        shl al,4
+        mov dl,al
+        movzx eax,byte [r14+rcx*2+1]
+        call store_task_nibble
+        jc near store_task_free
+        or al,dl
+        mov [rdi+rcx],al
+        inc rcx
+        jmp short store_task_byte
+store_task_bytes_done:
+        mov rdi,[rel store_task_copy]
+        cmp dword [rdi],0x41534d4f      ; 'ASMO', of the length the bytes are
+        jne near store_task_free
+        cmp [rdi+0x8],r15
+        jne near store_task_free
+        mov rsi,r15                     ; its SHA-256 - the one kept with it, or it is not started
+        lea rdx,[rel store_task_sum]
+        call sha256
+        lea r8,[rel seal_digits]
+        lea r9,[rel store_task_sum]
+        xor ecx,ecx
+store_task_sum_check:
+        cmp ecx,32
+        jae short store_task_sum_ok
+        movzx eax,byte [r9+rcx]
+        mov edx,eax
+        shr eax,4
+        mov al,[r8+rax]
+        cmp al,[r13+rcx*2]
+        jne near store_task_bad_sum
+        and edx,0xf
+        mov dl,[r8+rdx]
+        cmp dl,[r13+rcx*2+1]
+        jne near store_task_bad_sum
+        inc ecx
+        jmp short store_task_sum_check
+store_task_sum_ok:
+        mov rdi,[rel store_task_copy]
+        mov dword [rdi+0x4c],0xffffffff ; no identity of the cabinet: the shield takes it for no object of the system
+        call ob_relocate                ; set for where it lies (it was kept as it lies on the disk)
+        mov rdi,[rel store_task_copy]
+        mov qword [rdi+0x40],0x0
+        mov rdx,[rel d_56490]
+        mov [rdx+0x40],rdi
+        mov [rdx+0x48],rdi
+        call api_screen_size
+        mov r8,[rel d_56490]
+        mov [r8+0x58],rax
+        mov [r8+0x60],rdx
+        lea rdi,[r8+0x100]              ; its socket: open
+        mov dword [rdi],0x6e65706f      ; 'open'
+        mov byte [rdi+4],0x0
+        mov [r8+0x50],rdi
+        mov rax,rbx                     ; its name, kept for the keeper (lower case)
+        shl rax,5
+        lea rdi,[rel store_task_names]
+        add rdi,rax
+        xor ecx,ecx
+store_task_name_put:
+        cmp rcx,rbp
+        jae short store_task_name_put_end
+        mov al,[r12+rcx]
+        cmp al,'A'
+        jb short store_task_name_put_one
+        cmp al,'Z'
+        ja short store_task_name_put_one
+        or al,0x20
+store_task_name_put_one:
+        mov [rdi+rcx],al
+        inc rcx
+        jmp short store_task_name_put
+store_task_name_put_end:
+        mov byte [rdi+rcx],0x0
+        mov rdi,[rel store_task_copy]   ; its title and buttons, as L_561a4
+        lea rsi,[rel d_56798]
+        call api_ob_meta
+        test rax,rax
+        jnz short store_task_title
+        mov rdi,[rel store_task_copy]
+        lea rsi,[rel d_56864]
+        call api_ob_meta
+store_task_title:
+        mov rsi,rax
+        mov rdi,[rel d_56490]
+        add rdi,0x120
+        call mux_task_end
+        mov rdi,[rel store_task_copy]
+        lea rsi,[rel d_5679e]
+        call api_ob_meta
+        mov rdi,rax
+        call mux_buttons_read
+        mov rdx,[rel d_56490]
+        mov [rdx+0x190],rax
+        mov qword [rdx+0x198],0xffffffffffffffff
+        mov rax,STORE_TASK_MARK
+        mov [rdx+MUX_TASK_WHOSE],rax
+        mov rdi,[rel d_56490]
+        call mux_task_stacks
+        test eax,eax
+        jz near store_task_free
+        mov rax,[rel d_56490]
+        mov qword [rax],0x1
+        mov rcx,[rel mux_order_count]
+        lea rdx,[rel mux_order_list]
+        mov [rdx+rcx*8],rbx
+        inc qword [rel mux_order_count]
+        mov [rel mux_focused],rbx
+        inc qword [rel mux_changes]
+        lea rdi,[rel store_task_says]
+        call api_log
+        mov rax,[rel d_56490]
+        lea rdi,[rax+0x120]
+        call api_log
+        lea rdi,[rel d_153bf]
+        call api_log
+        mov rax,rbx
+        jmp near store_task_out
+store_task_bad_sum:
+        lea rdi,[rel store_task_bad]    ; (its name is the user's: not in the log)
+        call api_log
+store_task_free:
+        mov rdi,rbx
+        call mux_free_task
+store_task_no:
+        mov rax,-1
+store_task_out:
+        pop r15
+        pop r14
+        pop r13
+        pop r12
+        pop rbp
+        pop rbx
+        retq
+
+store_task_nibble:                      ; al = a hex letter -> al = its value; CF: not one
+        sub al,'0'
+        cmp al,10
+        jb short store_task_nibble_ok
+        sub al,0x27                     ; 'a' .. 'f'
+        cmp al,10
+        jb short store_task_nibble_bad
+        cmp al,16
+        jae short store_task_nibble_bad
+store_task_nibble_ok:
+        clc
+        retq
+store_task_nibble_bad:
+        stc
+        retq
+
+store_task_says: db '[mux] new task from the store, with a user', 39, 's rights: ', 0
+store_task_bad:  db '[keeper] a program of the store whose SHA-256 is not the one kept with it: not started', 10, 0
+        align 8, db 0
+store_task_copy: dq 0
+store_task_sum:  times 32 db 0
+store_task_names: times 8 * 32 db 0     ; the name of each task of the store (32 letters a task)
 
         align 8, db 0
 keeper_obj:     dq 0
@@ -7399,7 +7721,7 @@ lolz_files_same:
         retq
 
 hw_service:
-        cmp rdi,39
+        cmp rdi,40
         ja hw_nothing
         lea rax,[rel hw_jumps]
         jmp [rax+rdi*8]
@@ -7676,6 +7998,7 @@ hw_jumps:
         dq hw_keeper_says                                                   ; 34 (v3.3.17, T154/T73: the keeper's answer)
         dq hw_keeper_note, hw_keeper_notes                                  ; 35 - 36 (v3.3.20, T154 5b: what is handed to whom)
         dq hw_keeper_object, hw_keeper_byte, hw_keeper_sum                  ; 37 - 39 (v3.3.21, T154 5b: a program kept in the store)
+        dq hw_store_start                                                   ; 40 (v3.3.22, T154 5b: a program started from the store)
 hw_table:
         times 44 dq 0
 hw_tabs:

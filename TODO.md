@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.3.21 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.3.22 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1262,6 +1262,16 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.3.22** **The store, step 5b done: a program kept in the store started from it, with a user's rights (T154, T73).** In Explorer,
+the store, Enter on a program: the keeper's `start` hands the kernel its name, SHA-256 and bytes (hw 40); the kernel
+makes a task as for an object of the cabinet, but the bytes go straight into the task's own memory and are checked there
+(an ASMO object of the length said, its SHA-256 the one kept) - else not started. Its head gets no cabinet identity; the
+task's record says "of the store" (0x1F8, bit 63), and the shield asks that record first: a program of the store never
+gets power, the extension's services or a hand on another program - whatever its head says or the Sentinel's state. The
+keeper knows it as @NAME, rooted in @NAME/. **Found**: sentinel_knows answers "known" for everything where no ATA disk is
+seen (for T69 - T90). **Tested** in QEMU (test/qemu/store_start.txt): Storetry from the store saw only its own drawer,
+its step back refused; the cabinet's Storetry then saw "programs/, @storetry/". Not run: a SHA-256 that does not match.
+docs/STORE.md, section 10.
 - [ ] **v3.3.21** **The store, step 5b (second half, first part): a program of the cabinet kept in the store, with its SHA-256 (T154).**
 In Explorer, F4 on a program of the cabinet keeps a copy of it as programs/NAME, of the kind "program" (only the programs
 that see the whole store may). What is kept is the object as it lies on the disk, never its copy in memory (set for its
@@ -4310,7 +4320,9 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.21):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.22):
+      126. *A program started from the store (v3.3.22)*: Explorer - archive - "storetry" - F4; The store - programs - Enter on
+storetry: it runs, sees an empty store top, "one step back: False"; the cabinet's Storetry then shows "@storetry/".
       125. *A program kept in the store (v3.3.21)*: Explorer - archive - type "storetry" - F4: "kept in the store as
 programs/storetry (44 KB, SHA-256 ...)"; The store - programs: storetry, a program.
       124. *What the user hands a program (v3.3.20)*: on a stick of more than 4 GiB, `run storetry` in Deskoff, then Explorer -

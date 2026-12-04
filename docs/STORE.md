@@ -65,7 +65,7 @@ head, or the TPM where there is one (step 6).
 | 3 | the kernel's part: the store's stretch behind the source, the calls (size, read, write) through the data key with a stream of its own, the seal call | v3.3.15 |
 | 4 | Base's tables copied into the store once, each read back and compared; then Base works in the store (its drawer `base`); the old place left untouched until the owner retires it | v3.3.16 |
 | 5 | the keeper: each program only its own drawer (T73); Base, Storetry through it | v3.3.17 |
-| 5b | what the user hands a program (v3.3.20); a program of the cabinet kept in the store with its SHA-256 (v3.3.21); started from it with a user's rights (to come) | in work |
+| 5b | what the user hands a program (v3.3.20); a program kept in the store with its SHA-256 (v3.3.21); started from it with a user's rights (v3.3.22) | v3.3.22 |
 | 6 | the roll-back closed (a counter outside the store); the store on the machine's own disk (T140 step 2's way) | to come |
 
 The library, for a program:
@@ -175,3 +175,23 @@ are: "... sectors are taken (the store, T154)". Tried in QEMU (4.7 GB disk): Bas
   reckoned outside, is the same; the store shows programs/storetry, a program. F4 on a document: "choose a program".
 - **Next**: the program started from the store - its SHA-256 checked, its identity none of the cabinet's, so it runs with
   a user's rights, rooted by the keeper in a drawer of its own.
+
+## 10. A program started from the store, with a user's rights (step 5b, end, v3.3.22)
+
+- **The way**: in Explorer, the store, Enter on a program (kind `program`) - the keeper's `start` (only the programs
+  that see all) hands the kernel "NAME, SHA-256, the bytes" (hw 40, only while the keeper runs).
+- **The kernel** (kernel/New.kasm, store_task_start) makes it a task as the programs function makes one for an object of
+  the cabinet, but puts the bytes straight into the task's own memory and checks them there: an ASMO object of the length
+  said, its SHA-256 the one kept with it - else it is not started ("[keeper] ... not the one kept with it"). Its head
+  gets no identity of the cabinet (0x4C = -1), then it is set for its place (ob_relocate).
+- **A user's rights, always**: the task's record says "of the store" (place 0x1F8, bit 63). The shield (api_guard) asks
+  that record first: a program of the store is refused power, the extension's services and any hand on another program -
+  not judged by its head (it could write it) nor by the Sentinel's state (which answers "known" for everything where no
+  ATA disk is seen - a weakness of its own, for T69 - T90).
+- **Its drawer**: the keeper hears it as `@NAME` (the kernel keeps the name with the task) and roots it in `@NAME/`; it is
+  never one of the programs that see all, whatever it is a copy of.
+- **Tried** (QEMU, 4.7 GB; test/qemu/store_start.txt): Storetry kept, then started from the store - "[mux] new task from
+  the store, with a user's rights: Storetry"; it saw an empty store top (only its own drawer), kept and read its notes,
+  its step back refused ("one step back: False"), Base's drawer not reachable. The cabinet's own Storetry afterwards:
+  the top of the store "programs/, @storetry/". Not tried: a program whose SHA-256 does not match (the check was read,
+  not run).

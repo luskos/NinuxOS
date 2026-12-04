@@ -1,0 +1,48 @@
+qemu -smp 2 -m 2G -cpu max
+# v3.3.22 (T154 step 5b, second half): Storetry kept in the store (as store_keep.txt), then STARTED FROM IT: a user's
+# rights - the keeper knows it as @storetry and roots it in @storetry/ (no step back for it). Then the cabinet's own
+# Storetry (it sees the whole store) shows @storetry/ beside programs/. Needs a disk past 4 GiB.
+waitlog [chain] the system started 120
+wait 6
+moveto 447 323
+click
+click
+wait 8
+type run explorer
+wait 20
+text a
+wait 3
+key down
+key down
+key down
+key down
+wait 3
+key ret
+wait 10
+text storetry
+wait 3
+snap k_00_archive
+key f4
+wait 90
+snap k_01_kept
+bksp
+wait 6
+key down
+wait 3
+key ret
+wait 20
+text p
+wait 3
+key ret
+wait 20
+snap s_00_programs
+key ret
+wait 60
+snap s_01_started
+key esc
+wait 6
+key esc
+wait 6
+type run storetry
+wait 60
+snap s_02_whole
