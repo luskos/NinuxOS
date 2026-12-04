@@ -1507,6 +1507,17 @@ paint_done_out:
 ;; what lies under it is darkened around it: a soft shadow, 4 dots lower than the window, fading over SHADOW dots
 ;; (a table, the square of the distance). The parts repainted when a window moves or opens take the shadow in
 ;; (mux_clip_of, mux_repaint_task), so none is left behind.
+; v3.3.33 (T163; the owner: "there is shadows left after programs were closed or minimized so hard refresh after"):
+; a window that closes had only its own place drawn again - not its shadow's band, and a large one (Langs) left a
+; pale ghost of itself. Now the whole screen is composed again from the windows when one goes (a few milliseconds,
+; once).
+free_repaint_all:                       ; stands for: add rdx,rdi / add rcx,rsi in mux_free_task
+        xor edi,edi
+        xor esi,esi
+        mov rdx,[rel mux_screen_width]
+        mov rcx,[rel mux_screen_height]
+        retq
+
 SHADOW equ 10
 SHADOW_DOWN equ 4
 

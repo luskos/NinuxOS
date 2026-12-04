@@ -20129,8 +20129,13 @@ L_54463:
         jz short L_54487
         test rdx,rdx
         jz short L_54487
+%ifdef PLAIN_KERNEL
         add rdx,rdi
         add rcx,rsi
+%else
+        call near free_repaint_all      ; v3.3.33 (T163): the whole screen composed again, not the window's place alone
+        nop
+%endif
         call mux_repaint
 
 L_54487:

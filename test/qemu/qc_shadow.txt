@@ -1,0 +1,29 @@
+qemu -smp 2 -m 2G -cpu max
+# QC (docs/QC.md, interface): v3.3.33 - no shadow or ghost left when a window closes (T163): Langs (a large window)
+# and Storetry started from Deskoff, each closed with ESC; the desk where they stood must be as it was.
+waitlog [chain] the system started 120
+wait 6
+snap h_00_desk
+moveto 447 323
+click
+click
+wait 8
+type start langs
+wait 40
+moveto 600 400
+click
+wait 2
+key esc
+wait 8
+snap h_01_langs_closed
+moveto 447 323
+click
+wait 3
+type start storetry
+wait 25
+moveto 500 450
+click
+wait 2
+key esc
+wait 8
+snap h_02_storetry_closed

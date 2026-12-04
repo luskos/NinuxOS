@@ -47,6 +47,10 @@ each line, and the lines that pass are moved to test/qemu/RESULTS.md.
 - [x] **v3.3.27 - a window closes into its middle** (T150): ESC on Storetry - four outlines shrink, nothing left on the
   desk after. **Result:** PASSED (qc_interface.txt, i_05_closed).
 
+- [x] **v3.3.33 - no ghost when a window closes** (T163; test/qemu/qc_shadow.txt): Langs (960 x 600) and Storetry
+  started from Deskoff and closed with ESC. **Result:** PASSED: before, Langs left a pale ghost of its whole window on
+  the desk (seen in the SMEP run of v3.3.32); now the desk is as it was. Not tried: minimising.
+
 ## Formats (v3.3.28 - )
 
 - [x] **v3.3.28 - more formats in Reader** (T54): pyton/examples/formats_more_example.py the same under Python and

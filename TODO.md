@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.3.32 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.3.33 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -110,6 +110,12 @@ hidden on the disk with a passphrase at every start; T125 (a telephone, over its
 could not be written over): the new one is build/work/Puffus_3198.exe, or `tools/puffus/make_puffus.cmd` makes it.
 The kernel has 472 bytes of room left: new kernel code goes into a suit (k_words: 25 KB of 32).
 
+**The owner's aim, 4 December 2026 (keep it in mind with every task)**: "performance gains, goal of the system is
+being superior in this aspect and coming prepacked with stuff much needed for everyday use that comes at a price,
+better design and usage flow, more reliable, this must be ensured". So every change is weighed by: is it faster (or no
+slower), does it give the everyday user what others sell, is the flow better, is it more reliable - and a QC batch
+checks the last.
+
 ## The open tasks by kind (the owner, 14 October 2026: "split the tasks: kernel / functions of the OS / interface / programs")
 
 Only the number and a few words - each task is written out in full further down (search "**T<number>.").
@@ -127,7 +133,7 @@ T117 paging - T120 many channels - T142 the GPU path, what is left (textures, fr
 T55 - T60 protocols (messages, comments, pictures, video, sound, links) - T61 the link-icon - T62 updating by itself
 - T63 NET with no search field - T64 the Dock socket - T65 a part kept for the infrastructure - T107 GPS and maps -
 T108 / T119 the database, its engine behind a relay - T109 biometrics - T118 NET / META with no IP - T129 drawers for
-the system, the user's things in Base - T130 Auth at the level of the system - T161 naked files: the formats of the world opened as they are (JPEG, GIF, MP3 ...).
+the system, the user's things in Base - T130 Auth at the level of the system - T161 naked files: the formats of the world opened as they are (JPEG, GIF, MP3 ...) - T166 RelayPlay (the picture, sound and controls of a program carried between machines).
 
 **Interface** (the desk, windows, what is seen): **v3.3.00: the look of the mobile (smooth letters, iOS looks, the Bulgarian buttons) - next T147 colours by role everywhere, T148 the buttons on the right (option), T149 the scale for 1920 x 1080, T150 windows that feel like iOS, T151 the page shared by the mobile and the desk** - T03 more desks when split - T05 every window resizable - T08 - T11
 sliding (to decide: freely or by a grid) - T17 a loading screen - T18 a login screen - T104 two programs in one
@@ -141,7 +147,7 @@ word of the shell (it shows only the words of v2.9.59 now) in columns; `help WOR
 **Programs**: T28 Nizon - T29 Nether - T30 / T31 video editor, player - T33 Airxonix - T36 Blender - T37 Codex - T38
 Bible (parked: branch wip-bible) - T39 cloud - T40 webcam - T41 FTP - T42 VPS - T43 / T123 Studio and NET anew - T44
 Interfacer - T45 PyNamp - T48 Bags (WoW) - T49 Notepad++ - T50 Explorer - T51 Mail - T52 AIR - T99 Doom - T100
-Npad's reader - T102 MarsCraft - T103 printer - T111 NVision - T112 Fast - T115 TV and radio from the air - T160 the open programs of the world ported (Blender, LibreOffice ...) - T162 the suit of the system (facets worn in slots).
+Npad's reader - T102 MarsCraft - T103 printer - T111 NVision - T112 Fast - T115 TV and radio from the air - T165 a game brought in as a sealed vDNA program - T160 the open programs of the world ported (Blender, LibreOffice ...) - T162 the suit of the system (facets worn in slots).
 
 **Across all of them**: T131 refactoring (the order now - see the top).
 
@@ -918,7 +924,7 @@ the formats and the rest we shall think of later." So these three stand before t
   taskbar, the place it stood - and its soft shadow (window_shadow, 4 dots lower, 10 wide), and the outlines of the
   closing (T150) - must be drawn anew from what lies under it: the desk's picture, the icons, the windows behind. First
   find which way leaves them (close by ESC, by the red button, by kill, minimised, a program that ends by itself), then
-  one repaint of the whole place with its shadow's margin; a full repaint of the desk as the last resort.
+  one repaint of the whole place with its shadow's margin; a full repaint of the desk as the last resort. [v3.3.33: a window that closes has the whole screen composed again (mux_free_task) - Langs left a pale ghost of itself, now nothing (seen in QEMU). Left: minimising (a program whose META names its buttons), a program `run` inside Deskoff.]
 
 ### B. Languages
 
@@ -1039,6 +1045,35 @@ the formats and the rest we shall think of later." So these three stand before t
   Each in PyTon as packed.ptn was done, or by the C path of T160. Not begun.]
 
 ### G. NET, META, between machines
+
+- [ ] **T165. A game brought in: Python and its assets made a PyTon program, packed as vDNA, played sealed (the owner,
+  4 December 2026)** - *his words*: "wrap up an exe that will get Python code and assets and PyTonize it all, pack it
+  into vDNA and we build vDNA construct that will actually unpack it safely for play without looking at the source
+  code because it's packed already by the rules of it". A tool (an .exe for Windows, made from Python as Puffus is):
+  the game's .py files and its assets in, out one vDNA strain - the program compiled by py2asm (no source in it), the
+  assets as objects, all signed; on NinuxOS the constructor checks the signature and grows the game into objects that
+  run, the source never on the machine. Only with the game maker's consent (a demo he sends).
+  [Claude: possible, with what must come first: a game in Python is nearly always written with classes and with
+  pygame - PyTon has no `class` (docs/PARADIGM.md: programs are ASMO objects) and no pygame. So the tool needs (1) the
+  classes of a game turned into PyTon's way (functions over dicts - py2asm can do it for the common forms: fields,
+  methods, one level of inheritance), (2) a pygame of PyTon - the drawing, the keys, the clock, sound, pictures loaded
+  (PNG done, packed.ptn) - over the system's own calls, (3) assets as objects, (4) tools/vdna.py's strain and construct
+  (made, v3.2.24) for a program and its objects, not only for a whole image. What cannot be turned (numpy, threads,
+  C extensions) is said plainly by the tool, file and line. Not begun.]
+- [ ] **T166. RelayPlay: a game run on the strong machine, played on the weak one over Wi-Fi (the owner, 4 December
+  2026)** - *his words*: "the capable A35 will run the GPU stuff and present the framebuffer over wifi with a
+  considered protocol for the mobile ninux and ping-pong controls, ninux will play the game, A35 will do hard stuff
+  ... we have plenty battery and can in essence run apps not entirely possible otherwise ... could be very much wified
+  from the laptop too". A service of the system: the host (the Samsung A35, the laptop with NinuxOS) runs the program
+  and sends its picture and sound; the player (the Xperia PLAY with mobile NinuxOS, T125) shows them and sends back
+  its keys and touches. A protocol of our own (PROTOCOLS): the picture as changed parts of the frame, packed; the sound
+  as short packed pieces with their time; the controls as small messages answered at once (the delay measured and
+  shown); both ends known to each other by their keys (T78), nothing open to the net besides. Joins T125 (the phone),
+  T119 (the relay), T142 (the GPU path). [Claude: the Xperia's Snapdragon has a video decoder, but NinuxOS does not
+  speak to it - so the picture must be cheap to unpack by its one core: a small frame (480 x 854 is its screen) of
+  changed tiles, deflate or a simple run coding, 30 a second as the aim. The A35 runs Android: the host side there is
+  an Android program (or the laptop first, where NinuxOS itself is the host). Not begun; the phone waits (on hold).]
+
 
 - [ ] **T55. A protocol for messages**
 - [ ] **T56. A protocol for comments**
@@ -1341,6 +1376,12 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.3.33** **No ghost left when a window closes (T163; the owner: "shadows left after programs were closed or minimized so hard
+refresh after").** mux_free_task drew again only the closed window's own place - not its shadow's band - and a large
+window (Langs) left a pale ghost of itself on the desk. Now the whole screen is composed again from the windows when
+one goes (once; a few milliseconds). Seen in QEMU: the desk as it was. The owner's aim written at the top of the open
+tasks (performance, prepacked everyday tools, flow, reliability); new, written only: T165 (a Python game made a sealed
+vDNA program), T166 (RelayPlay - picture, sound and controls carried between machines over Wi-Fi).
 - [ ] **v3.3.32** **Kernel, second batch: SMEP for the programs (T70).** The processor's SMEP (the kernel never carries out a program's
 memory) is on for the turn of every program that has memory of its own (work_turn sets it before the turn and clears
 it after); the desk keeps it off for its own turn - it is started from a program's memory and runs in ring 0 - and
@@ -4477,7 +4518,7 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.32):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.33):
       126. *A program started from the store (v3.3.22)*: Explorer - archive - "storetry" - F4; The store - programs - Enter on
 storetry: it runs, sees an empty store top, "one step back: False"; the cabinet's Storetry then shows "@storetry/".
       125. *A program kept in the store (v3.3.21)*: Explorer - archive - type "storetry" - F4: "kept in the store as

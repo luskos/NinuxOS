@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.3.33** (4 December 2026)
+  - A closed window leaves no shadow or ghost on the desk: the screen is composed again whole (T163).
 - **v3.3.32** (4 December 2026)
   - SMEP on while programs run: the kernel can carry out nothing of a program's memory during its turn (T70).
 - **v3.3.31** (4 December 2026)
