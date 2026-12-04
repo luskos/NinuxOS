@@ -53,4 +53,7 @@ each line, and the lines that pass are moved to test/qemu/RESULTS.md.
   PyTon (gzip with its sum, HTML, RTF, .xlsx, .pptx, .epub, the refusals). **Result:** PASSED; and in QEMU
   (test/qemu/qc_formats.txt) Reader shows the samples of assets/samples - book.epub, log.txt.gz, memo.rtf, page.html,
   sheet.xlsx, slides.pptx, beside letter.docx, notes.odt, readme.md, welcome.pdf - each as written. Not tried: a real
-  .xlsx / .pptx / .epub of the world (the samples are small and plain); letters past one byte show as one byte each.
+  .xlsx / .pptx / .epub of the world (the samples are small and plain).
+- [x] **v3.3.29 - UTF-8 in the system's letters** (T54): the example (Cyrillic, quotes, dash, euro, a BOM, a text not in
+  UTF-8 kept as it is, entities, RTF \uN and \ansicpg1251) the same under Python and PyTon. **Result:** PASSED; in
+  QEMU Reader shows zdravei.txt in Bulgarian, "Здравей, свят!", quotes, dash, euro and No. as written.
