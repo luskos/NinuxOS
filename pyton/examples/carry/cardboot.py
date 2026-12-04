@@ -4,6 +4,9 @@
 # PHONE.ELF and MOBILE.RES from the card's top folder into RAM (/phone, /res.pack) and starts NinuxOS Mobile.
 # No card with them: it looks in the phone's own memory (every mtdblock, mounted READ ONLY) for
 # local/tmp/PHONE.ELF - where Android's adb puts files without a card reader (mobile2.py internal).
+# Every step is written on the screen AND sent to the PC down the loader's cable pipe (fd 4, inherited; the PC
+# reads it: python tools/mobile2.py listen), the kernel's log with it. The screen's update is made in a child
+# process: on 4 Dec 2026 only the first picture came - if the update hangs, the work goes on and the PC is told.
 # Every step is written on the screen. If it finds nothing it says why and leaves - the loader then waits on the
 # cable (PIPE ... WAIT) as before.
 #   python pyton/py2many.py pyton/examples/carry/cardboot.py --target armlinux --out build/cardboot
@@ -29,6 +32,12 @@ W = 480
 H = 854
 SFD = -1
 MB = 0
+PIPE = 4
+STUCK = 0
+TB = bytes(160)
+TB2 = bytes(200)
+ST4 = bytes(8)
+KLOG = 0
 ROW = 0
 KEYS = "NIUXOSCARY0123456789BDEFGHJKLMPQTVWZ"
 HEXF = "111915131111110E04040404040E1111111111110E11110A040A11110E11111111110E0F10100E01011E0E11101010110E0E11111F1111111E11111E14121111110A040404040E11131519110E040C040404040E0E11010204081F0E11010601110E02060A121F02021F101E0101110E0E10101E11110E1F0102040808080E11110E11110E0E11110F01010E1E11111E11111E1E11111111111E1F10101E10101F1F10101E1010100E11101711110E1111111F1111110702020202120C111214181412111010101010101F111B15151111111E11111E1010100E11111115120D1F04040404040411111111110A0411111115151B111F01020408101F"
@@ -492,14 +501,75 @@ def xswap(a, b):
         k = k + 1
     return 0
 
+def tell(t):
+    # a line to the PC down the pipe
+    pcopy(TB2, t)
+    k = nlen(TB2)
+    poke8(TB2 + k, 10)
+    sys(4, PIPE, TB2, k + 1)
+    return 0
+
+
+def tellnum(t, n):
+    pcopy(TB, t)
+    k = nlen(TB)
+    poke8(TB + k, 32)
+    k = k + 1
+    if n < 0:
+        poke8(TB + k, 45)
+        k = k + 1
+        n = 0 - n
+    d = 1000000000
+    on = 0
+    while d > 0:
+        q = (n // d) % 10
+        if q != 0 or d == 1 or on == 1:
+            poke8(TB + k, 48 + q)
+            k = k + 1
+            on = 1
+        d = d // 10
+    poke8(TB + k, 0)
+    tell(TB)
+    return 0
+
+
+def klog():
+    # the kernel's log (syslog READ_ALL) down the pipe
+    global KLOG
+    if KLOG == 0:
+        KLOG = sys6(192, 0, 262144, 3, 34, -1, 0)
+    n = sys(103, 3, KLOG, 262144)
+    tellnum("KLOG BYTES", n)
+    if n > 0:
+        sys(4, PIPE, KLOG, n)
+    tell("KLOG END")
+    return 0
+
+
 def show(k):
-    # the screen told to show what was drawn: k 0 the pan (as the loader), 1 the settings put again with FORCE
-    if k == 0:
-        sys(54, SFD, 17926, VI)
-    else:
-        poke(VI + 84, 128)
-        sys(54, SFD, 17921, VI)
-        poke(VI + 84, 0)
+    # the screen told to show what was drawn - in a child; the parent waits at most 1.5 s for it
+    global STUCK
+    if STUCK == 1:
+        return 0
+    pid = sys(2, 0, 0, 0)
+    if pid == 0:
+        if k == 0:
+            sys(54, SFD, 17926, VI)
+        else:
+            poke(VI + 84, 128)
+            sys(54, SFD, 17921, VI)
+            poke(VI + 84, 0)
+        sys(1, 0, 0, 0)
+    w = 0
+    while w < 30:
+        if sys6(114, pid, ST4, 1, 0, 0, 0) == pid:
+            return 0
+        poke(TS, 0)
+        poke(TS + 4, 50000000)
+        sys(162, TS, 0, 0)
+        w = w + 1
+    STUCK = 1
+    tellnum("SCREEN UPDATE STUCK, KIND", k)
     return 0
 
 
@@ -539,6 +609,7 @@ def colours():
 
 def mark(n):
     # where the constructor is now: a number under the title, drawn over the one before (a hang shows its place)
+    tellnum("STEP", n)
     if SFD < 0:
         return 0
     box(18, 70, 200, 40, colour(8, 12, 20))
@@ -550,6 +621,7 @@ def mark(n):
 def say(t, n, shown):
     # one line of what is happening, under the ones before
     global ROW
+    tellnum(t, n)
     word(t, 18, 130 + ROW * 34, 3, colour(220, 230, 240))
     if shown == 1:
         shownum(n, 18 + (nlen(t) + 1) * 18, 130 + ROW * 34, 3, colour(120, 220, 120))
@@ -702,7 +774,14 @@ def main():
     FB = m
     box(0, 0, W, H, colour(8, 12, 20))
     word("NINUXOS CARD", 18, 30, 3, colour(255, 255, 255))
-    sys(54, SFD, 17926, VI)
+    tell("CARDBOOT START")
+    tellnum("SCREEN W", W)
+    tellnum("SCREEN H", H)
+    tellnum("VIRTUAL H", peek(VI + 12))
+    tellnum("FB BYTES", peek(FI + 20))
+    show(0)
+    tell("FIRST UPDATE DONE")
+    klog()
     colours()
     mark(1)
     XDIR = sys6(192, 0, 1048576 + 65536, 3, 34, -1, 0)
@@ -736,9 +815,11 @@ def main():
         if inner() > 0:
             ok = 1
     if ok == 0:
+        klog()
         say("NO PHONE.ELF", 0, 0)
         pause(5)
         return 0
+    klog()
     say("START", 0, 0)
     sys(6, SFD, 0, 0)
     poke(AV, "/phone")

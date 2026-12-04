@@ -12,6 +12,8 @@
 #   python tools/mobile2.py internal  no card reader: ninux_card.img written, Android started once from RAM, its adb
 #                                     puts PHONE.ELF and MOBILE.RES into the phone's memory (/data/local/tmp),
 #                                     a restart - the card constructor finds them there
+#   python tools/mobile2.py listen    what the card constructor says down the cable (and the kernel's log), shown and
+#                                     kept in build/carry/phone_log.txt (install-card listens by itself after writing)
 #   python tools/mobile2.py android   Android's own boot (from Ninux/phone/R800i/kernel.sin) written back
 #
 # Every command that talks to the phone waits for it with no end (Ctrl+C stops it), so there is no hurry:
@@ -154,7 +156,10 @@ def main():
         if a[0] == 'card':
             return 0
         print('mobile2: this WRITES the card constructor into the boot partition')
-        return go('install', path)
+        go('install', path)
+        return listen()
+    if a and a[0] == 'listen':
+        return listen()
     if not a or a[0] not in ('make', 'try', 'install', 'android'):
         sys.exit(__doc__ if __doc__ else 'mobile2: make | try | install | android')
     if a[0] == 'make':
@@ -221,6 +226,44 @@ def internal(path):
     a.shell('reboot', 3)
     a.close()
     print('mobile2: restarting - the card constructor takes NinuxOS Mobile from the phone memory')
+    return 0
+
+
+def listen(secs=600):
+    """the loader's pipe (FF/42/01 on E15D) read: the constructor's lines and the kernel's log"""
+    log = os.path.join(CARRY, 'phone_log.txt')
+    print('mobile2: listening to the phone (%d s) - the lines also go to %s' % (secs, log))
+    end = time.time() + secs
+    out = open(log, 'ab')
+    t = None
+    while time.time() < end:
+        if t is None:
+            for p in fb.paths():
+                try:
+                    c = fb.Phone(p)
+                except OSError:
+                    continue
+                if c.kind == (0xFF, 0x42, 0x01):
+                    t = c
+                    print('mobile2: the pipe is open')
+                    break
+                c.close()
+            if t is None:
+                time.sleep(0.5)
+                continue
+        try:
+            d = t.read(16384, quiet=True)
+        except OSError as e:
+            print('mobile2: the pipe went (%s)' % e)
+            t.close()
+            t = None
+            continue
+        if d:
+            out.write(d)
+            out.flush()
+            sys.stdout.write(d.decode('latin-1'))
+            sys.stdout.flush()
+    out.close()
     return 0
 
 
