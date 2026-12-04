@@ -262,8 +262,10 @@ def cardfind():
     # probe guessed the number and got ENXIO), opened READ ONLY; its partition table and file system read
     global CARDS, CARDSZ, CARDMAJ, CARDMIN, CBUF2, CPST, CPSZ, CPTY, CPN
     CARDS = 1
+    mark(11)
     if CBUF2 == 0:
         CBUF2 = sys6(192, 0, 65536, 3, 34, -1, 0)
+    mark(12)
     fd = sys(5, "/sys/block", 16384, 0)
     if fd < 0:
         return 0
@@ -286,12 +288,14 @@ def cardfind():
     if got == 0:
         return 0
     CARDS = 2
+    mark(13)
     cardline(CARDNM, "/device/name", 12)
     if readfile(cpath("/size")) > 0:
         CARDSZ = numat(FBUF)                                 # in sectors of 512 (a 128 GB card: 250 million)
     if readfile(cpath("/dev")) <= 0:
         return 0
     CARDMAJ = numat(FBUF)
+    mark(14)
     i = 0
     while peek8(FBUF + i) != 58 and peek8(FBUF + i) != 0:
         i = i + 1
@@ -300,16 +304,20 @@ def cardfind():
     pcopy(CARDP, "/dev/block/")
     pcopy(CARDP + 11, CARDN)
     sys(14, CARDP, 24960, CARDMAJ * 256 + CARDMIN)          # mknod, a block device (rw for root)
+    mark(15)
     fd = sys(5, CARDP, 0, 0)                                 # O_RDONLY: nothing is ever written to the card here
     if fd < 0:
         CARDS = 3
         return 0
+    mark(16)
     r = sys(3, fd, CBUF2, 4096)
+    mark(17)
     if r < 512:
         CARDS = 4
         sys(6, fd, 0, 0)
         return 0
     CARDS = 5
+    mark(18)
     st = 0
     if peek8(CBUF2 + 510) == 85 and peek8(CBUF2 + 511) == 170 and peek8(CBUF2 + 450) != 0:
         st = peek8(CBUF2 + 454) | (peek8(CBUF2 + 455) << 8) | (peek8(CBUF2 + 456) << 16) | (peek8(CBUF2 + 457) << 24)
@@ -483,6 +491,16 @@ def xswap(a, b):
         k = k + 1
     return 0
 
+def mark(n):
+    # where the constructor is now: a number at the top right, drawn over the one before (a hang shows its place)
+    if SFD < 0:
+        return 0
+    box(300, 40, 170, 50, colour(8, 12, 20))
+    shownum(n, 300, 40, 6, colour(255, 200, 60))
+    sys(54, SFD, 17926, VI)
+    return 0
+
+
 def say(t, n, shown):
     # one line of what is happening, under the ones before
     global ROW
@@ -637,17 +655,21 @@ def main():
     box(0, 0, W, H, colour(8, 12, 20))
     word("NINUXOS CARD", 18, 40, 6, colour(255, 255, 255))
     sys(54, SFD, 17926, VI)
+    mark(1)
     XDIR = sys6(192, 0, 1048576 + 65536, 3, 34, -1, 0)
     ENTS = sys6(192, 0, 400 * 128, 3, 34, -1, 0)
+    mark(2)
     ok = 0
     t = 0
     while t < 10 and CARDS != 6:
         cardfind()
+        mark(20 + t)
         if CARDS != 6:
             pause(1)
         t = t + 1
     say("CARD", CARDS, 1)
     if CARDS == 6:
+        mark(40)
         if xinit() == 1:
             say("EXFAT", 0, 0)
             xreaddir(XROOT, 0, 0)
@@ -661,6 +683,7 @@ def main():
             say("NOT EXFAT", XWHY, 1)
     if ok == 0:
         say("PHONE MEMORY", 0, 0)
+        mark(50)
         if inner() > 0:
             ok = 1
     if ok == 0:
