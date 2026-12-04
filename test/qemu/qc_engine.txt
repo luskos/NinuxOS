@@ -1,0 +1,43 @@
+qemu -smp 2 -m 2G -cpu max
+# QC (docs/QC.md, programs): v3.3.40 - Engine (T126), the studio of the 3D engine: started beside Deskoff, the scene
+# drawn (the floor, the boxes lit by the sun, the chosen one outlined, the axes); the camera turned by the arrows and
+# brought nearer; Tab chooses the next thing, D moves it; Space plays (the crate turns, the pickup floats); Space
+# stops and puts everything back; the Profiler tab; ESC leaves (the keys go to Engine after a click on Crate). Nothing may stop.
+waitlog [chain] the system started 120
+wait 6
+moveto 447 323
+click
+click
+wait 8
+type start engine
+wait 30
+snap e_00_engine
+moveto 100 251
+click
+wait 4
+key left
+key left
+key up
+key equal
+wait 6
+snap e_10_turned
+key tab
+key tab
+key d
+key d
+key d
+wait 6
+snap e_20_moved
+key spc
+wait 10
+snap e_30_play
+key spc
+wait 6
+snap e_40_stopped
+moveto 437 128
+click
+wait 6
+snap e_45_profiler
+key esc
+wait 6
+snap e_50_left

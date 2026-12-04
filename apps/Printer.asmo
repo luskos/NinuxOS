@@ -1,0 +1,413 @@
+# Printer.asmo - Printer: the printers of this machine, and a text sent to one (T103; v3.3.40).
+#
+# The owner (12 October 2026): "an application `printer` and functions for connecting a printer!"
+# This is the first piece, the road almost every printer of an office or a home takes: the printer on
+# the network, spoken to raw on its port 9100 (the port HP's JetDirect began and nearly every network
+# printer keeps). What goes to it:
+#   Text   the text as it is, every line ended by CR LF, a form feed at the end (the sheet comes out);
+#   PCL    the same wrapped in the printer's reset (ESC E) before and after - for printers that wait for
+#          a page language and print nothing of plain text.
+# The printers are kept in the text object `printers` (one a line: name, address, port, language), so
+# another program finds them too. What is printed: the test page, the text of any text object by its
+# name (`note`, a page ...), or the clipboard Npad copies into.
+# The network must be on (the shell: `net on`). Not yet: a printer on USB (the printer class: a device
+# that takes a stream of bytes - its driver is the next piece), IPP, PostScript, pictures; a program
+# handing its text to Printer through the relay.
+# Keys: Tab - the next field; Enter - add the printer typed; Up, Down - choose; ESC - leave.
+
+from look import look_load, look_changed, look_colour, look_element, look_size, look_slider, look_frame, look_fit, look_c, look_renew
+META = {"type": "icon", "label": "Printer", "kind": "app", "task": "T103", "about": "Printers on the network: kept, chosen, a text sent to one."}
+
+LK = []
+
+
+def _c(role):
+    return look_c(LK, role)
+
+
+def _look_new():
+    return look_renew(LK)
+
+
+PN = []         # the printers: name, address, port, language (0 Text, 1 PCL)
+PA = []
+PP = []
+PL = []
+LANGS = ["Text", "PCL"]
+F = ["", "", "9100", "note"]      # the fields: name, address, port, what to print (an object's name)
+FN = ["Name", "Address", "Port", "Print"]
+field = 0
+sel = 0
+lang = 0
+says = ""
+sending = 0
+sent_at = 0
+WX = 0
+WY = 0
+WW = 660
+WH = 440
+
+
+def _load():
+    while len(PN) > 0:
+        PN.pop()
+        PA.pop()
+        PP.pop()
+        PL.pop()
+    if meta_of("printers", "type") == "":
+        return 0
+    for one in load_text("printers").split("\n"):
+        p = one.strip().split(" ")
+        if len(p) == 4:
+            PN.append(p[0].replace("_", " "))
+            PA.append(p[1])
+            PP.append(int(p[2]))
+            PL.append(int(p[3]))
+    return len(PN)
+
+
+def _keep():
+    s = ""
+    i = 0
+    while i < len(PN):
+        s = s + PN[i].replace(" ", "_") + " " + PA[i] + " " + str(PP[i]) + " " + str(PL[i]) + "\n"
+        i = i + 1
+    return save_text("printers", s)
+
+
+def _address_ok(a):
+    p = a.split(".")
+    if len(p) != 4:
+        return 0
+    for one in p:
+        if len(one) == 0 or len(one) > 3:
+            return 0
+        for ch in one:
+            if ch < "0" or ch > "9":
+                return 0
+        if int(one) > 255:
+            return 0
+    return 1
+
+
+def _page(text, how):
+    # what goes to the printer: lines ended by CR LF, a form feed after; PCL wrapped in its reset
+    out = ""
+    for line in text.split("\n"):
+        out = out + line.replace("\r", "") + "\r\n"
+    out = out + chr(12)
+    if how == 1:
+        out = chr(27) + "E" + out + chr(27) + "E"
+    return out
+
+
+def _test_page():
+    s = "NinuxOS - the test page of Printer\n"
+    s = s + "==================================\n\n"
+    s = s + "If this sheet came out, the printer is joined:\n"
+    s = s + "the network, its port, and the language it was sent in.\n\n"
+    s = s + "The printer:  " + PN[sel] + "\n"
+    s = s + "Its address:  " + PA[sel] + " port " + str(PP[sel]) + "\n"
+    s = s + "Sent as:      " + LANGS[PL[sel]] + "\n\n"
+    s = s + " !\"#$%&'()*+,-./0123456789:;<=>?@\n"
+    s = s + "ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`\n"
+    s = s + "abcdefghijklmnopqrstuvwxyz{|}~\n"
+    return s
+
+
+def _send(text):
+    global says, sending, sent_at
+    if sel >= len(PN):
+        says = "Add a printer first."
+        return 0
+    if len(text) == 0:
+        says = "Nothing to print."
+        return 0
+    r = net_ask(PA[sel], PP[sel], _page(text, PL[sel]))
+    if r == 1:
+        sending = 1
+        sent_at = ticks()
+        says = "Sending " + str(len(text)) + " letters to " + PN[sel] + " ..."
+    else:
+        says = "Not sent: is the network on? (the shell: net on)"
+    return r
+
+
+def _watch():
+    # how the sending goes: 1 while it runs, 2 or 3 when the printer took it and closed
+    global sending, says
+    if sending == 0:
+        return 0
+    st = net_state()
+    if st == 2 or st == 3:
+        sending = 0
+        says = "Sent to " + PN[sel] + ". The sheet should be coming out."
+        return 1
+    if ticks() - sent_at > 500:
+        sending = 0
+        says = "Handed to " + PN[sel] + " (port 9100 gives no answer back)."
+        return 1
+    return 0
+
+
+def _btn(x, y, w, label, on):
+    bg = _c("panel_hi")
+    if on == 1:
+        bg = _c("accent")
+    fill_round(x, y, w, 24, bg, 5)
+    text(x + (w - len(label) * 8) // 2, y + 4, label, _c("text"))
+
+
+def _show():
+    window(WX, WY, WW, WH, "Printer")
+    fill(WX + 2, WY + 34, WW - 4, WH - 36, _c("ground"))
+    x = WX + 16
+    y = WY + 46
+    text(x, y, "PRINTERS", _c("text_dim"))
+    fill_round(x, y + 20, 300, 200, _c("panel"), 6)
+    if len(PN) == 0:
+        text(x + 12, y + 32, "None yet: add one on the right.", _c("text_dim"))
+    i = 0
+    while i < len(PN) and i < 8:
+        ry = y + 26 + i * 24
+        if i == sel:
+            fill_round(x + 4, ry, 292, 22, _c("panel_hi"), 4)
+            fill(x + 4, ry, 3, 22, _c("accent"))
+        text(x + 14, ry + 3, PN[i], _c("text"))
+        s = PA[i] + " " + LANGS[PL[i]]
+        text(x + 290 - len(s) * 8, ry + 3, s, _c("text_dim"))
+        i = i + 1
+    _btn(x, y + 228, 140, "Test page", 0)
+    _btn(x + 160, y + 228, 140, "Remove", 0)
+    rx = WX + 340
+    text(rx, y, "ADD A PRINTER", _c("text_dim"))
+    k = 0
+    while k < 3:
+        fy = y + 24 + k * 34
+        text(rx, fy + 4, FN[k], _c("text_dim"))
+        bg = _c("panel")
+        if field == k:
+            bg = _c("panel_hi")
+        fill_round(rx + 76, fy, 214, 26, bg, 5)
+        v = F[k]
+        if field == k:
+            v = v + "_"
+        text(rx + 84, fy + 5, v, _c("text"))
+        k = k + 1
+    fy = y + 24 + 3 * 34
+    text(rx, fy + 4, "Speaks", _c("text_dim"))
+    _btn(rx + 76, fy, 100, "Text", 1 - lang)
+    _btn(rx + 190, fy, 100, "PCL", lang)
+    _btn(rx, fy + 40, 290, "Add", 0)
+    y2 = y + 268
+    text(x, y2, "PRINT", _c("text_dim"))
+    text(x, y2 + 26, "An object", _c("text_dim"))
+    bg = _c("panel")
+    if field == 3:
+        bg = _c("panel_hi")
+    fill_round(x + 96, y2 + 22, 220, 26, bg, 5)
+    v = F[3]
+    if field == 3:
+        v = v + "_"
+    text(x + 104, y2 + 27, v, _c("text"))
+    _btn(x + 330, y2 + 22, 140, "Print it", 0)
+    _btn(x + 480, y2 + 22, 140, "The clipboard", 0)
+    text(x, y2 + 64, "On the network, port 9100. A printer on USB: not yet.", _c("text_dim"))
+    fill(WX + 2, WY + WH - 28, WW - 4, 26, _c("panel"))
+    col = _c("text")
+    if sending == 1:
+        col = _c("warn")
+    text(WX + 14, WY + WH - 23, says, col)
+
+
+def _add():
+    global says, sel, field
+    if len(F[0]) == 0:
+        says = "Give the printer a name."
+        field = 0
+        return 0
+    if _address_ok(F[1]) == 0:
+        says = "The address is four numbers with dots: 192.168.1.50"
+        field = 1
+        return 0
+    port = 9100
+    if len(F[2]) > 0:
+        port = int(F[2])
+    if port < 1 or port > 65535:
+        says = "A port is 1 - 65535 (most printers: 9100)."
+        field = 2
+        return 0
+    if len(PN) >= 8:
+        says = "Eight printers are kept for now."
+        return 0
+    PN.append(F[0])
+    PA.append(F[1])
+    PP.append(port)
+    PL.append(lang)
+    sel = len(PN) - 1
+    if _keep() == 0:
+        says = "Added and kept: " + F[0]
+    else:
+        says = "Added, but the cabinet did not keep it."
+    F[0] = ""
+    F[1] = ""
+    return 1
+
+
+def _remove():
+    global sel, says
+    if sel >= len(PN):
+        return 0
+    says = "Removed: " + PN[sel]
+    PN.pop(sel)
+    PA.pop(sel)
+    PP.pop(sel)
+    PL.pop(sel)
+    if sel > 0 and sel >= len(PN):
+        sel = sel - 1
+    _keep()
+    return 1
+
+
+def _print_object(name):
+    global says
+    if meta_of(name, "type") == "":
+        says = "No object named " + name + "."
+        return 0
+    return _send(load_text(name))
+
+
+def _click(mx, my):
+    global sel, field, lang
+    x = WX + 16
+    y = WY + 46
+    rx = WX + 340
+    if mx >= x and mx < x + 300 and my >= y + 26 and my < y + 26 + 8 * 24:
+        i = (my - y - 26) // 24
+        if i < len(PN):
+            sel = i
+        return 1
+    if my >= y + 228 and my < y + 252:
+        if mx >= x and mx < x + 140 and sel < len(PN):
+            _send(_test_page())
+            return 1
+        if mx >= x + 160 and mx < x + 300:
+            _remove()
+            return 1
+    k = 0
+    while k < 3:
+        fy = y + 24 + k * 34
+        if mx >= rx + 76 and mx < rx + 290 and my >= fy and my < fy + 26:
+            field = k
+            return 1
+        k = k + 1
+    fy = y + 24 + 3 * 34
+    if my >= fy and my < fy + 24:
+        if mx >= rx + 76 and mx < rx + 176:
+            lang = 0
+            return 1
+        if mx >= rx + 190 and mx < rx + 290:
+            lang = 1
+            return 1
+    if my >= fy + 40 and my < fy + 64 and mx >= rx and mx < rx + 290:
+        _add()
+        return 1
+    y2 = y + 268
+    if my >= y2 + 22 and my < y2 + 48:
+        if mx >= x + 96 and mx < x + 316:
+            field = 3
+            return 1
+        if mx >= x + 330 and mx < x + 470:
+            _print_object(F[3])
+            return 1
+        if mx >= x + 480 and mx < x + 620:
+            _print_object("clipboard")
+            return 1
+    return 0
+
+
+def _key(k):
+    global field, sel
+    if k == 27:
+        return -1
+    if k == 9:
+        field = (field + 1) % 4
+        return 1
+    if k == 13 or k == 10:
+        if field == 3:
+            _print_object(F[3])
+        else:
+            _add()
+        return 1
+    if k == 0x80 and sel > 0:
+        sel = sel - 1
+        return 1
+    if k == 0x81 and sel + 1 < len(PN):
+        sel = sel + 1
+        return 1
+    if k == 8:
+        if len(F[field]) > 0:
+            F[field] = F[field][0:len(F[field]) - 1]
+        return 1
+    if k >= 32 and k < 127 and len(F[field]) < 24:
+        ch = chr(k)
+        if field == 0 or field == 3:
+            if ch != " " or field == 0:
+                F[field] = F[field] + ch
+        elif (ch >= "0" and ch <= "9") or (ch == "." and field == 1):
+            F[field] = F[field] + ch
+        return 1
+    return 0
+
+
+def draw(x, y):
+    fill_round(x + 24, y + 8, 48, 48, 0x1C1A32, 10)
+    fill_round(x + 32, y + 26, 32, 18, 0x9AA0B6, 4)
+    fill(x + 38, y + 14, 20, 12, 0xECECF5)
+    fill(x + 38, y + 40, 20, 12, 0xECECF5)
+    fill(x + 41, y + 44, 14, 2, 0x7B5CFF)
+    fill(x + 58, y + 30, 3, 3, 0x00D6B4)
+    icon_name(x, y, "Printer")
+
+
+def open(sw, sh):
+    global WX, WY, WW, WH, says
+    WX = (sw - WW) // 2
+    WY = (sh - 34 - WH) // 2
+    _load()
+    if len(PN) == 0:
+        says = "Type a printer's name and address, then Add."
+    else:
+        says = str(len(PN)) + " printers kept."
+    _show()
+    asked = window_w()                  # (T05, T106) pulled by its corner or made whole by a double click on its title
+    prev = 0
+    while True:
+        e = poll()
+        redo = 0
+        if _look_new() == 1:
+            redo = 1
+        if e == 3:
+            WW = window_w()
+            WH = window_h()
+            redo = 1
+        if e == 1:
+            redo = _key(key())
+            if redo < 0:
+                break
+        elif e == 2:
+            mx = mouse_x()
+            my = mouse_y()
+            cursor_show(mx, my)
+            b = mouse_buttons()
+            if b == 1 and prev == 0:
+                if mx >= WX + WW - 26 and mx < WX + WW - 8 and my >= WY + 6 and my < WY + 24:
+                    break
+                redo = _click(mx, my)
+            prev = b
+        if _watch() == 1:
+            redo = 1
+        if redo == 1:
+            _show()
+    cursor_hide()
+    return 0

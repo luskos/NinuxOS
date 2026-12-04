@@ -55,6 +55,14 @@ each line, and the lines that pass are moved to test/qemu/RESULTS.md.
   started from Deskoff and closed with ESC. **Result:** PASSED: before, Langs left a pale ghost of its whole window on
   the desk (seen in the SMEP run of v3.3.32); now the desk is as it was. Not tried: minimising.
 
+- [x] **v3.3.40 - Engine, Printer, Npad's reader, Layers** (T126, T103, T100, T106; test/qemu/qc_engine.txt,
+  qc_printer.txt with test/qemu/printer_listen.py on the host). **Result:** PASSED: Engine drew the scene (the floor,
+  the boxes lit by the sun, the axes), the arrows turned the camera, Tab and D moved Pickup by 60, Space played
+  (Pickup floated and turned) and stopped, the Profiler tab, ESC left - 190 ms a frame at first, 70 ms with floor tiles
+  of 200. Printer: `net on`, a printer added by its fields (10.0.2.2), the test page - the host's listener took 363
+  bytes, lines ended by CR LF and a form feed after. Not tried: Npad's other languages (no Cyrillic keyboard in the
+  script), Layers pulled bigger (the same code as Storetry's), a real printer, PCL.
+
 ## Formats (v3.3.28 - )
 
 - [x] **v3.3.28 - more formats in Reader** (T54): pyton/examples/formats_more_example.py the same under Python and

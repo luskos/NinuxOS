@@ -1,0 +1,33 @@
+qemu -smp 2 -m 2G -cpu max
+# QC (docs/QC.md, programs): v3.3.40 - Printer (T103): the network on (`net on`, QEMU's DHCP), Printer started beside
+# Deskoff, a printer added by its fields (office, 10.0.2.2 - the host, where test/qemu/printer_listen.py takes what
+# comes on port 9100), the test page sent. The listener's file must hold the test page with CR LF and a form feed.
+waitlog [chain] the system started 120
+wait 6
+moveto 447 323
+click
+click
+wait 8
+type sys net on
+wait 12
+type start printer
+wait 25
+snap p_00_printer
+moveto 650 228
+click
+wait 2
+text office
+moveto 650 262
+click
+wait 2
+text 10.0.2.2
+wait 2
+snap p_10_typed
+moveto 660 370
+click
+wait 4
+snap p_20_added
+moveto 260 432
+click
+wait 12
+snap p_30_sent

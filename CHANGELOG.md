@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.3.40** (4 December 2026)
+  - Engine - the studio of the 3D engine (T126); Printer - printers on the network, port 9100 (T103); Npad's reader in Bulgarian, Russian, Spanish and its pace kept (T100); Layers follows its size (T106).
 - **v3.3.39** (4 December 2026)
   - The shield's doors read-only to programs, the network card's rings out of their reach; T167 console mode in TODO.
 - **v3.3.38** (4 December 2026)

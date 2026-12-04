@@ -1,0 +1,935 @@
+# Engine.asmo - Engine: the studio of the 3D engine of NinuxOS (T126; v3.3.40).
+#
+# The owner (4 December 2026) brought a picture of an engine's studio - a menu, a row of tools, the
+# things of the scene on the left, the view in the middle, what the chosen thing is on the right, a
+# line of state at the bottom - and asked for it as a program of the system. This is its first piece:
+#   the scene is a list of things (a box, a light, a camera, the floor), each with where it stands,
+#   how it is turned (about the upright axis), how big it is and its colour;
+#   the view is drawn by the program itself into a picture of its own and shown with one call: the
+#   floor as tiles, every box as six faces of which only those turned to the eye are kept, the faces
+#   ordered from the farthest to the nearest and filled column by column, each lit by the sun by how
+#   much it is turned to it; the chosen thing is outlined; the three axes stand in the corner;
+#   the camera goes round a point (arrows, or the mouse pulled over the view), nearer and farther (+ -);
+#   the chosen thing is moved, turned, made bigger by the keys of its mode (W A S D, R F, Q E) or by
+#   the - and + of the inspector; Play turns and lifts what has a part to play, Stop puts it back;
+#   the scene is kept as a text object of the cabinet, `engine_scene` (File: Save; it is read at start).
+# What is not here yet (T126, docs/ENGINE_IDEAS.md): Photon's light (photon maps, the T axis), the
+# colour rows ARGBTWXH, shaders in layers, collision as a UV map, other shapes than boxes. The view is
+# the CPU's alone; when Photon draws it, the studio around it stays as it is.
+# Keys: arrows - the camera round; + - nearer, farther; Tab - the next thing; 1 2 3 4 - select, move,
+# turn, size; W A S D R F Q E - the chosen thing; Space - Play / Stop; ESC - leave.
+
+from look import look_load, look_changed, look_colour, look_element, look_size, look_slider, look_frame, look_fit, look_c, look_renew
+META = {"type": "icon", "label": "Engine", "kind": "app", "task": "T126", "about": "The studio of the 3D engine: a scene, its view, its things."}
+
+LK = []         # the look of the system, as it was last read (pyton/look.ptn)
+
+
+def _c(role):
+    return look_c(LK, role)
+
+
+def _look_new():
+    return look_renew(LK)
+
+
+SIN = [0, 18, 36, 54, 71, 89, 107, 125, 143, 160, 178, 195, 213, 230, 248, 265, 282, 299, 316, 333, 350, 367, 384, 400, 416, 433, 449, 465, 481, 496, 512, 527, 543, 558, 573, 587, 602, 616, 630, 644, 658, 672, 685, 698, 711, 724, 737, 749, 761, 773, 784, 796, 807, 818, 828, 839, 849, 859, 868, 878, 887, 896, 904, 912, 920, 928, 935, 943, 949, 956, 962, 968, 974, 979, 984, 989, 994, 998, 1002, 1005, 1008, 1011, 1014, 1016, 1018, 1020, 1022, 1023, 1023, 1024, 1024, 1024, 1023, 1023, 1022, 1020, 1018, 1016, 1014, 1011, 1008, 1005, 1002, 998, 994, 989, 984, 979, 974, 968, 962, 956, 949, 943, 935, 928, 920, 912, 904, 896, 887, 878, 868, 859, 849, 839, 828, 818, 807, 796, 784, 773, 761, 749, 737, 724, 711, 698, 685, 672, 658, 644, 630, 616, 602, 587, 573, 558, 543, 527, 512, 496, 481, 465, 449, 433, 416, 400, 384, 367, 350, 333, 316, 299, 282, 265, 248, 230, 213, 195, 178, 160, 143, 125, 107, 89, 71, 54, 36, 18, 0, -18, -36, -54, -71, -89, -107, -125, -143, -160, -178, -195, -213, -230, -248, -265, -282, -299, -316, -333, -350, -367, -384, -400, -416, -433, -449, -465, -481, -496, -512, -527, -543, -558, -573, -587, -602, -616, -630, -644, -658, -672, -685, -698, -711, -724, -737, -749, -761, -773, -784, -796, -807, -818, -828, -839, -849, -859, -868, -878, -887, -896, -904, -912, -920, -928, -935, -943, -949, -956, -962, -968, -974, -979, -984, -989, -994, -998, -1002, -1005, -1008, -1011, -1014, -1016, -1018, -1020, -1022, -1023, -1023, -1024, -1024, -1024, -1023, -1023, -1022, -1020, -1018, -1016, -1014, -1011, -1008, -1005, -1002, -998, -994, -989, -984, -979, -974, -968, -962, -956, -949, -943, -935, -928, -920, -912, -904, -896, -887, -878, -868, -859, -849, -839, -828, -818, -807, -796, -784, -773, -761, -749, -737, -724, -711, -698, -685, -672, -658, -644, -630, -616, -602, -587, -573, -558, -543, -527, -512, -496, -481, -465, -449, -433, -416, -400, -384, -367, -350, -333, -316, -299, -282, -265, -248, -230, -213, -195, -178, -160, -143, -125, -107, -89, -71, -54, -36, -18]
+
+NAME = []       # the scene: a thing's name, its kind (0 box, 1 light, 2 camera, 3 floor), where its middle
+KIND = []       # stands, its half sizes, how it is turned about the upright axis (degrees), its colour
+OX = []
+OY = []
+OZ = []
+SX = []
+SY = []
+SZ = []
+ROT = []
+COL = []
+HOME = []       # where Play found the things, to put them back at Stop: y, turn
+HOMER = []
+EDGES = [0, 1, 2, 3, 4, 5, 6, 7, 0, 2, 1, 3, 4, 6, 5, 7, 0, 4, 1, 5, 2, 6, 3, 7]
+KINDS = ["Box", "Light", "Camera", "Floor"]
+COLOURS = [0xB0B4C8, 0x8A6A44, 0x5D8CFF, 0x3FB27F, 0xD0503A, 0xE0B040, 0x9A5CD8, 0x606878]
+MODES = ["Select", "Move", "Rotate", "Scale"]
+TABS = ["Scene", "Game", "Profiler"]
+FIELDS = ["Position X", "Position Y", "Position Z", "Turn", "Size X", "Size Y", "Size Z"]
+
+sel = 0
+mode = 0
+tab = 0
+playing = 0
+beat = 0
+yaw = 35
+pitch = 28
+dist = 1100
+TX = 0
+TY = 60
+TZ = 0
+QX = 0          # the last point turned into the camera's view
+QY = 0
+QZ = 0
+WX = 0
+WY = 0
+WW = 0
+WH = 0
+LW = 190        # the panels: left, right; the view between them
+RW = 250
+VX = 0
+VY = 0
+VW = 0
+VH = 0
+P = 0
+PW = 0
+PH = 0
+FOC = 300
+FD = []         # the faces of a frame: depth, colour, four corners on the picture
+FC = []
+FP = []
+ORD = []
+faces = 0
+culled = 0
+frame_ms = 0
+says = "Ready"
+
+
+def _sin(a):
+    a = a % 360
+    if a < 0:
+        a = a + 360
+    return SIN[a]
+
+
+def _cos(a):
+    return _sin(a + 90)
+
+
+def _shade(c, b):
+    r = ((c >> 16) & 255) * b >> 10
+    g = ((c >> 8) & 255) * b >> 10
+    u = (c & 255) * b >> 10
+    if r > 255:
+        r = 255
+    if g > 255:
+        g = 255
+    if u > 255:
+        u = 255
+    return (r << 16) | (g << 8) | u
+
+
+def _add(name, kind, x, y, z, sx, sy, sz, rot, col):
+    NAME.append(name)
+    KIND.append(kind)
+    OX.append(x)
+    OY.append(y)
+    OZ.append(z)
+    SX.append(sx)
+    SY.append(sy)
+    SZ.append(sz)
+    ROT.append(rot)
+    COL.append(col)
+    HOME.append(0)
+    HOMER.append(0)
+
+
+def _clear():
+    while len(NAME) > 0:
+        NAME.pop()
+        KIND.pop()
+        OX.pop()
+        OY.pop()
+        OZ.pop()
+        SX.pop()
+        SY.pop()
+        SZ.pop()
+        ROT.pop()
+        COL.pop()
+        HOME.pop()
+        HOMER.pop()
+
+
+def _scene_new():
+    _clear()
+    _add("Sun", 1, -300, 520, -260, 14, 14, 14, 45, 0xFFD040)
+    _add("Floor", 3, 0, 0, 0, 600, 0, 600, 0, 0x30304A)
+    _add("Player", 0, 0, 90, 0, 30, 90, 30, 0, 0x5D8CFF)
+    _add("Wall 1", 0, 0, 60, -500, 500, 60, 12, 0, 0x8088A0)
+    _add("Wall 2", 0, -500, 60, 0, 12, 60, 500, 0, 0x8088A0)
+    _add("Crate", 0, 220, 40, 140, 40, 40, 40, 20, 0x8A6A44)
+    _add("Barrel", 0, -200, 50, 200, 28, 50, 28, 0, 0xD0503A)
+    _add("Pickup", 0, 160, 50, -220, 18, 18, 18, 45, 0x3FB27F)
+    _add("Camera", 2, 0, 260, 700, 20, 14, 30, 0, 0x606878)
+
+
+def _scene_text():
+    s = ""
+    i = 0
+    while i < len(NAME):
+        s = s + NAME[i].replace(" ", "_") + " " + str(KIND[i]) + " " + str(OX[i]) + " " + str(OY[i]) + " " + str(OZ[i])
+        s = s + " " + str(SX[i]) + " " + str(SY[i]) + " " + str(SZ[i]) + " " + str(ROT[i]) + " " + str(COL[i]) + "\n"
+        i = i + 1
+    return s
+
+
+def _scene_read(s):
+    # the scene from its text: one thing a line, ten values; 1 if it was whole
+    lines = s.split("\n")
+    got = 0
+    for one in lines:
+        p = one.split(" ")
+        if len(p) == 10:
+            if got == 0:
+                _clear()
+            _add(p[0].replace("_", " "), int(p[1]), int(p[2]), int(p[3]), int(p[4]), int(p[5]), int(p[6]), int(p[7]), int(p[8]), int(p[9]))
+            got = got + 1
+    return got
+
+
+def _cam(x, y, z):
+    # a point of the world into the camera's view: QX right, QY up, QZ away from the eye
+    global QX, QY, QZ
+    dx = x - TX
+    dy = y - TY
+    dz = z - TZ
+    cy = _cos(yaw)
+    sy = _sin(yaw)
+    x1 = (dx * cy - dz * sy) >> 10
+    z1 = (dx * sy + dz * cy) >> 10
+    cp = _cos(pitch)
+    sp = _sin(pitch)
+    QX = x1
+    QY = (dy * cp + z1 * sp) >> 10
+    QZ = ((z1 * cp - dy * sp) >> 10) + dist
+
+
+def _dir(x, y, z):
+    # a direction into the camera's view (no move): QX, QY, QZ
+    global QX, QY, QZ
+    cy = _cos(yaw)
+    sy = _sin(yaw)
+    x1 = (x * cy - z * sy) >> 10
+    z1 = (x * sy + z * cy) >> 10
+    cp = _cos(pitch)
+    sp = _sin(pitch)
+    QX = x1
+    QY = (y * cp + z1 * sp) >> 10
+    QZ = (z1 * cp - y * sp) >> 10
+
+
+def _face(xs, ys, zs, a, b, c, d, nx, ny, nz, col, lit):
+    # one face of four corners (indexes into the turned corners): kept if it is turned to the eye
+    global faces, culled
+    if zs[a] < 24 or zs[b] < 24 or zs[c] < 24 or zs[d] < 24:
+        culled = culled + 1
+        return 0
+    _dir(nx, ny, nz)
+    mx = (xs[a] + xs[b] + xs[c] + xs[d]) >> 2
+    my = (ys[a] + ys[b] + ys[c] + ys[d]) >> 2
+    mz = (zs[a] + zs[b] + zs[c] + zs[d]) >> 2
+    if mx * QX + my * QY + mz * QZ >= 0:
+        culled = culled + 1
+        return 0
+    b2 = 1024
+    if lit == 1:
+        dot = (nx * -400 + ny * 860 + nz * -300) >> 10
+        if dot < 0:
+            dot = 0
+        b2 = 330 + (dot * 700 >> 10)
+    FD.append(mz)
+    FC.append(_shade(col, b2))
+    hw = PW >> 1
+    hh = PH >> 1
+    for k in [a, b, c, d]:
+        FP.append(hw + xs[k] * FOC // zs[k])
+        FP.append(hh - ys[k] * FOC // zs[k])
+    faces = faces + 1
+    return 1
+
+
+def _box(i, xs, ys, zs):
+    # the eight corners of thing i, turned into the camera's view
+    while len(xs) > 0:
+        xs.pop()
+        ys.pop()
+        zs.pop()
+    cr = _cos(ROT[i])
+    sr = _sin(ROT[i])
+    v = 0
+    while v < 8:
+        lx = -SX[i]
+        if (v & 1) != 0:
+            lx = SX[i]
+        ly = -SY[i]
+        if (v & 2) != 0:
+            ly = SY[i]
+        lz = -SZ[i]
+        if (v & 4) != 0:
+            lz = SZ[i]
+        _cam(OX[i] + ((lx * cr - lz * sr) >> 10), OY[i] + ly, OZ[i] + ((lx * sr + lz * cr) >> 10))
+        xs.append(QX)
+        ys.append(QY)
+        zs.append(QZ)
+        v = v + 1
+
+
+def _fill_quad(f):
+    # face f filled column by column: each column from its highest edge to its lowest
+    k = f * 8
+    x0 = FP[k]
+    x1 = FP[k]
+    j = 2
+    while j < 8:
+        if FP[k + j] < x0:
+            x0 = FP[k + j]
+        if FP[k + j] > x1:
+            x1 = FP[k + j]
+        j = j + 2
+    if x0 < 0:
+        x0 = 0
+    if x1 > PW - 1:
+        x1 = PW - 1
+    col = FC[f]
+    x = x0
+    while x <= x1:
+        lo = 100000
+        hi = -100000
+        e = 0
+        while e < 4:
+            ax = FP[k + e * 2]
+            ay = FP[k + e * 2 + 1]
+            n = (e + 1) & 3
+            bx = FP[k + n * 2]
+            by = FP[k + n * 2 + 1]
+            if ax != bx:
+                if (x >= ax and x <= bx) or (x >= bx and x <= ax):
+                    y = ay + (by - ay) * (x - ax) // (bx - ax)
+                    if y < lo:
+                        lo = y
+                    if y > hi:
+                        hi = y
+            elif x == ax:
+                if ay < lo:
+                    lo = ay
+                if by < lo:
+                    lo = by
+                if ay > hi:
+                    hi = ay
+                if by > hi:
+                    hi = by
+            e = e + 1
+        if lo <= hi:
+            picture_strip(P, x, lo, hi + 1, col)
+        x = x + 1
+
+
+def _line(x0, y0, x1, y1, col):
+    dx = x1 - x0
+    dy = y1 - y0
+    n = abs(dx)
+    if abs(dy) > n:
+        n = abs(dy)
+    if n > 1500:
+        return 0
+    if n == 0:
+        n = 1
+    i = 0
+    while i <= n:
+        x = x0 + dx * i // n
+        y = y0 + dy * i // n
+        if x >= 0 and x < PW and y >= 0 and y < PH:
+            picture_dot(P, x, y, col)
+        i = i + 1
+    return 1
+
+
+def _render():
+    # the view: sky and ground, the floor, the faces from far to near, the outline, the axes
+    global faces, culled, frame_ms
+    t0 = ticks()
+    while len(FD) > 0:
+        FD.pop()
+        FC.pop()
+    while len(FP) > 0:
+        FP.pop()
+    while len(ORD) > 0:
+        ORD.pop()
+    faces = 0
+    culled = 0
+    horizon = (PH >> 1) - FOC * _sin(pitch) // (_cos(pitch) + 1)
+    picture_fill(P, 0x0E0E16)
+    if horizon > 0:
+        x = 0
+        while x < PW:
+            picture_strip(P, x, 0, horizon, 0x161A2C)
+            x = x + 1
+    xs = []
+    ys = []
+    zs = []
+    i = 0
+    while i < len(NAME):            # the floor first, under everything
+        if KIND[i] == 3:
+            t = 200
+            gx = -SX[i]
+            while gx < SX[i]:
+                gz = -SZ[i]
+                while gz < SZ[i]:
+                    while len(xs) > 0:
+                        xs.pop()
+                        ys.pop()
+                        zs.pop()
+                    for c in [0, 1, 3, 2]:
+                        cx = gx
+                        if (c & 1) != 0:
+                            cx = gx + t
+                        cz = gz
+                        if (c & 2) != 0:
+                            cz = gz + t
+                        _cam(OX[i] + cx, OY[i], OZ[i] + cz)
+                        xs.append(QX)
+                        ys.append(QY)
+                        zs.append(QZ)
+                    col = COL[i]
+                    if (((gx + gz) // t) & 1) != 0:
+                        col = _shade(col, 1300)
+                    _face(xs, ys, zs, 0, 1, 2, 3, 0, 1024, 0, col, 0)
+                    gz = gz + t
+                gx = gx + t
+        i = i + 1
+    f = 0
+    while f < len(FD):
+        _fill_quad(f)
+        f = f + 1
+    while len(FD) > 0:
+        FD.pop()
+        FC.pop()
+    while len(FP) > 0:
+        FP.pop()
+    i = 0
+    while i < len(NAME):            # the boxes: their faces turned to the eye
+        if KIND[i] != 3 and (tab != 1 or KIND[i] == 0):
+            _box(i, xs, ys, zs)
+            cr = _cos(ROT[i])
+            sr = _sin(ROT[i])
+            lit = 1
+            if KIND[i] != 0:
+                lit = 0
+            _face(xs, ys, zs, 0, 2, 6, 4, -cr, 0, -sr, COL[i], lit)
+            _face(xs, ys, zs, 1, 3, 7, 5, cr, 0, sr, COL[i], lit)
+            _face(xs, ys, zs, 0, 1, 5, 4, 0, -1024, 0, COL[i], lit)
+            _face(xs, ys, zs, 2, 3, 7, 6, 0, 1024, 0, COL[i], lit)
+            _face(xs, ys, zs, 0, 1, 3, 2, sr, 0, -cr, COL[i], lit)
+            _face(xs, ys, zs, 4, 5, 7, 6, -sr, 0, cr, COL[i], lit)
+        i = i + 1
+    f = 0
+    while f < len(FD):              # far to near
+        j = len(ORD)
+        ORD.append(f)
+        while j > 0 and FD[ORD[j - 1]] < FD[f]:
+            ORD[j] = ORD[j - 1]
+            j = j - 1
+        ORD[j] = f
+        f = f + 1
+    for f in ORD:
+        _fill_quad(f)
+    if tab == 0 and sel < len(NAME) and KIND[sel] != 3:
+        _box(sel, xs, ys, zs)
+        ok = 1
+        for z in zs:
+            if z < 24:
+                ok = 0
+        if ok == 1:
+            hw = PW >> 1
+            hh = PH >> 1
+            j = 0
+            while j < 24:
+                a = EDGES[j]
+                b = EDGES[j + 1]
+                _line(hw + xs[a] * FOC // zs[a], hh - ys[a] * FOC // zs[a], hw + xs[b] * FOC // zs[b], hh - ys[b] * FOC // zs[b], 0xFFB020)
+                j = j + 2
+    if tab == 0:                    # the axes in the corner: X red, Y green, Z blue
+        ax = 34
+        ay = PH - 34
+        _dir(1024, 0, 0)
+        _line(ax, ay, ax + QX * 24 // 1024, ay - QY * 24 // 1024, 0xE04848)
+        _dir(0, 1024, 0)
+        _line(ax, ay, ax + QX * 24 // 1024, ay - QY * 24 // 1024, 0x48D060)
+        _dir(0, 0, 1024)
+        _line(ax, ay, ax + QX * 24 // 1024, ay - QY * 24 // 1024, 0x5D8CFF)
+    frame_ms = (ticks() - t0) * 10
+
+
+def _btn(x, y, w, label, on):
+    bg = _c("panel_hi")
+    fg = _c("text")
+    if on == 1:
+        bg = _c("accent")
+    fill_round(x, y, w, 20, bg, 4)
+    text(x + (w - len(label) * 8) // 2, y + 2, label, fg)
+
+
+def _layout():
+    global VX, VY, VW, VH, P, PW, PH, FOC
+    VX = WX + LW + 6
+    VY = WY + 36 + 22 + 30 + 22
+    VW = WW - LW - RW - 12
+    VH = WH - 36 - 22 - 30 - 22 - 28
+    if VW < 160:
+        VW = 160
+    if VH < 120:
+        VH = 120
+    if P == 0 or PW != VW or PH != VH:
+        P = picture(VW, VH)
+        PW = VW
+        PH = VH
+    FOC = VH
+
+
+def _show_menu():
+    y = WY + 36
+    fill(WX + 2, y, WW - 4, 22, _c("panel"))
+    x = WX + 10
+    for m in ["Save", "Load", "New box", "New light", "Delete", "|", "Play", "Stop", "|", "Help"]:
+        if m == "|":
+            fill(x, y + 4, 1, 14, _c("line"))
+            x = x + 10
+        else:
+            col = _c("text")
+            if m == "Play" and playing == 1:
+                col = _c("on")
+            text(x, y + 3, m, col)
+            x = x + len(m) * 8 + 18
+    y = y + 22
+    fill(WX + 2, y, WW - 4, 30, _c("ground"))
+    x = WX + 10
+    i = 0
+    while i < 4:
+        on = 0
+        if i == mode:
+            on = 1
+        _btn(x, y + 5, 70, MODES[i], on)
+        x = x + 76
+        i = i + 1
+    text(x + 12, y + 7, "1-4 modes  WASD RF move  QE turn  arrows camera  + - zoom", _c("text_dim"))
+
+
+def _show_tree():
+    x = WX + 4
+    y = WY + 36 + 52
+    h = WH - 36 - 52 - 24
+    fill(x, y, LW, h, _c("panel"))
+    text(x + 10, y + 4, "SCENE", _c("text_dim"))
+    text(x + LW - 8 - len(str(len(NAME))) * 8, y + 4, str(len(NAME)), _c("text_dim"))
+    i = 0
+    while i < len(NAME) and 28 + i * 20 < h - 30:
+        ry = y + 26 + i * 20
+        if i == sel:
+            fill(x + 2, ry - 2, LW - 4, 20, _c("panel_hi"))
+            fill(x + 2, ry - 2, 3, 20, _c("accent"))
+        fill(x + 12, ry + 4, 8, 8, COL[i])
+        text(x + 26, ry, NAME[i], _c("text"))
+        k = KINDS[KIND[i]]
+        text(x + LW - 10 - len(k) * 8, ry, k, _c("text_dim"))
+        i = i + 1
+
+
+def _show_inspector():
+    x = WX + WW - RW - 4
+    y = WY + 36 + 52
+    h = WH - 36 - 52 - 24
+    fill(x, y, RW, h, _c("panel"))
+    text(x + 10, y + 4, "INSPECTOR", _c("text_dim"))
+    if sel >= len(NAME):
+        return 0
+    text(x + 10, y + 26, NAME[sel], _c("text"))
+    text(x + RW - 10 - len(KINDS[KIND[sel]]) * 8, y + 26, KINDS[KIND[sel]], _c("accent"))
+    text(x + 10, y + 52, "TRANSFORM", _c("text_dim"))
+    vals = [OX[sel], OY[sel], OZ[sel], ROT[sel], SX[sel] * 2, SY[sel] * 2, SZ[sel] * 2]
+    r = 0
+    while r < 7:
+        ry = y + 72 + r * 24
+        text(x + 10, ry + 2, FIELDS[r], _c("text_dim"))
+        s = str(vals[r])
+        fill_round(x + 104, ry, 70, 20, _c("ground"), 4)
+        text(x + 168 - len(s) * 8, ry + 2, s, _c("text"))
+        _btn(x + 180, ry, 28, "-", 0)
+        _btn(x + 212, ry, 28, "+", 0)
+        r = r + 1
+    ry = y + 72 + 7 * 24 + 10
+    text(x + 10, ry, "MATERIAL", _c("text_dim"))
+    fill_round(x + 104, ry - 2, 70, 20, COL[sel], 4)
+    text(x + 180, ry, "click", _c("text_dim"))
+    ry = ry + 30
+    text(x + 10, ry, "COMPONENTS", _c("text_dim"))
+    parts = ["Mesh: box, 6 faces", "Collider: box", "Lit by the sun"]
+    if KIND[sel] == 1:
+        parts = ["Light: the sun", "Casts no shadow yet", "Photon: not yet"]
+    if KIND[sel] == 2:
+        parts = ["Camera: the eye of Game", "Field of view 53"]
+    if KIND[sel] == 3:
+        parts = ["Floor: tiles of 200", "Collider: plane"]
+    for one in parts:
+        ry = ry + 20
+        text(x + 18, ry, one, _c("text"))
+    return 1
+
+
+def _show_status():
+    y = WY + WH - 24
+    fill(WX + 2, y, WW - 4, 22, _c("ground"))
+    s = "things " + str(len(NAME)) + "   faces " + str(faces) + "   turned away " + str(culled) + "   frame " + str(frame_ms) + " ms"
+    text(WX + 10, y + 3, s, _c("text_dim"))
+    text(WX + WW - 12 - len(says) * 8, y + 3, says, _c("text"))
+
+
+def _show_view():
+    y = VY - 22
+    fill(VX, y, VW, 22, _c("panel"))
+    x = VX + 4
+    i = 0
+    while i < 3:
+        on = 0
+        if i == tab:
+            on = 1
+        _btn(x, y + 1, 80, TABS[i], on)
+        x = x + 84
+        i = i + 1
+    s = "Perspective  Lit  CPU"
+    text(VX + VW - 8 - len(s) * 8, y + 3, s, _c("text_dim"))
+    if tab == 2:
+        fill(VX, VY, VW, VH, 0x0E0E16)
+        text(VX + 16, VY + 16, "PROFILER", _c("text_dim"))
+        text(VX + 16, VY + 44, "frame:          " + str(frame_ms) + " ms (the clock counts tenths)", _c("text"))
+        text(VX + 16, VY + 64, "faces drawn:    " + str(faces), _c("text"))
+        text(VX + 16, VY + 84, "turned away:    " + str(culled), _c("text"))
+        text(VX + 16, VY + 104, "the picture:    " + str(PW) + " x " + str(PH) + " dots, drawn by the CPU", _c("text"))
+        text(VX + 16, VY + 124, "things:         " + str(len(NAME)), _c("text"))
+        text(VX + 16, VY + 156, "Next (T126): Photon's light, photon maps, the T axis, collision maps.", _c("text_dim"))
+        return 0
+    _render()
+    picture_show(P, VX, VY, 1)
+    if tab == 1:
+        text(VX + 10, VY + 8, "GAME - the boxes only", _c("text_dim"))
+    return 1
+
+
+def _show():
+    _layout()
+    window(WX, WY, WW, WH, "Engine")
+    _show_menu()
+    _show_tree()
+    _show_view()
+    _show_inspector()
+    _show_status()
+
+
+def _change(r, d):
+    # field r of the chosen thing by step d (- 1 or + 1)
+    if r == 0:
+        OX[sel] = OX[sel] + d * 20
+    if r == 1:
+        OY[sel] = OY[sel] + d * 20
+    if r == 2:
+        OZ[sel] = OZ[sel] + d * 20
+    if r == 3:
+        ROT[sel] = (ROT[sel] + d * 15 + 360) % 360
+    if r == 4 and SX[sel] + d * 10 >= 4:
+        SX[sel] = SX[sel] + d * 10
+    if r == 5 and SY[sel] + d * 10 >= 0:
+        SY[sel] = SY[sel] + d * 10
+    if r == 6 and SZ[sel] + d * 10 >= 4:
+        SZ[sel] = SZ[sel] + d * 10
+
+
+def _menu(m):
+    global sel, says, playing
+    if m == "Save":
+        if save_text("engine_scene", _scene_text()) == 0:
+            says = "Kept: the object engine_scene"
+        else:
+            says = "Not kept: the cabinet refused"
+    elif m == "Load":
+        s = load_text("engine_scene")
+        if s != "" and _scene_read(s) > 0:
+            sel = 0
+            says = "Read: engine_scene"
+        else:
+            says = "No scene kept yet"
+    elif m == "New box" or m == "New light":
+        if len(NAME) < 24:
+            if m == "New box":
+                _add("Box " + str(len(NAME)), 0, TX, 40, TZ, 40, 40, 40, 0, COLOURS[len(NAME) % 8])
+            else:
+                _add("Light " + str(len(NAME)), 1, TX, 400, TZ, 14, 14, 14, 45, 0xFFD040)
+            sel = len(NAME) - 1
+            says = "Added: " + NAME[sel]
+        else:
+            says = "A scene holds 24 things for now"
+    elif m == "Delete":
+        if sel < len(NAME) and KIND[sel] != 3:
+            says = "Taken out: " + NAME[sel]
+            NAME.pop(sel)
+            KIND.pop(sel)
+            OX.pop(sel)
+            OY.pop(sel)
+            OZ.pop(sel)
+            SX.pop(sel)
+            SY.pop(sel)
+            SZ.pop(sel)
+            ROT.pop(sel)
+            COL.pop(sel)
+            HOME.pop(sel)
+            HOMER.pop(sel)
+            if sel >= len(NAME):
+                sel = len(NAME) - 1
+    elif m == "Play":
+        _play(1)
+    elif m == "Stop":
+        _play(0)
+    elif m == "Help":
+        says = "ESC leaves - Space plays - drag the view to turn it"
+
+
+def _play(on):
+    global playing, says, beat
+    if on == 1 and playing == 0:
+        i = 0
+        while i < len(NAME):
+            HOME[i] = OY[i]
+            HOMER[i] = ROT[i]
+            i = i + 1
+        playing = 1
+        beat = 0
+        says = "Playing"
+    elif on == 0 and playing == 1:
+        i = 0
+        while i < len(NAME):
+            OY[i] = HOME[i]
+            ROT[i] = HOMER[i]
+            i = i + 1
+        playing = 0
+        says = "Stopped: everything back where it was"
+
+
+def _tick():
+    # one step of Play: the crates turn, the pickups float, the lights go round
+    global beat
+    beat = beat + 1
+    i = 0
+    while i < len(NAME):
+        if KIND[i] == 0 and NAME[i] != "Player" and NAME[i][0:4] != "Wall":
+            ROT[i] = (ROT[i] + 3) % 360
+        if NAME[i][0:6] == "Pickup":
+            OY[i] = HOME[i] + (_sin(beat * 6) * 20 >> 10)
+        i = i + 1
+
+
+def _click(mx, my):
+    # what a click means; 1 if the whole window wants drawing again, 2 the view only
+    global sel, mode, tab, says
+    if my >= WY + 36 and my < WY + 58:
+        x = WX + 10
+        for m in ["Save", "Load", "New box", "New light", "Delete", "|", "Play", "Stop", "|", "Help"]:
+            if m == "|":
+                x = x + 10
+            else:
+                w = len(m) * 8 + 18
+                if mx >= x and mx < x + w:
+                    _menu(m)
+                    return 1
+                x = x + w
+        return 0
+    if my >= WY + 58 and my < WY + 88:
+        i = (mx - WX - 10) // 76
+        if i >= 0 and i < 4:
+            mode = i
+            says = "Mode: " + MODES[i]
+            return 1
+        return 0
+    if my >= VY - 22 and my < VY and mx >= VX:
+        i = (mx - VX - 4) // 84
+        if i >= 0 and i < 3:
+            tab = i
+            return 1
+        return 0
+    if mx >= WX + 4 and mx < WX + 4 + LW and my >= WY + 88 + 24:
+        i = (my - (WY + 88 + 24)) // 20
+        if i >= 0 and i < len(NAME):
+            sel = i
+            return 1
+        return 0
+    rx = WX + WW - RW - 4
+    if mx >= rx and sel < len(NAME):
+        r = (my - (WY + 88 + 72)) // 24
+        if r >= 0 and r < 7 and my >= WY + 88 + 72:
+            if mx >= rx + 180 and mx < rx + 208:
+                _change(r, -1)
+                return 1
+            if mx >= rx + 212 and mx < rx + 240:
+                _change(r, 1)
+                return 1
+        my2 = WY + 88 + 72 + 7 * 24 + 8
+        if my >= my2 and my < my2 + 20 and mx >= rx + 104 and mx < rx + 174:
+            j = 0
+            while j < 8 and COLOURS[j] != COL[sel]:
+                j = j + 1
+            COL[sel] = COLOURS[(j + 1) % 8]
+            return 1
+    return 0
+
+
+def _key(k):
+    # a key; 1 if the whole window wants drawing again, 2 the view only, -1 to leave
+    global yaw, pitch, dist, sel, mode
+    if k == 27:
+        return -1
+    if k == 0x82:
+        yaw = (yaw + 10) % 360
+        return 2
+    if k == 0x83:
+        yaw = (yaw + 350) % 360
+        return 2
+    if k == 0x80:
+        if pitch < 80:
+            pitch = pitch + 5
+        return 2
+    if k == 0x81:
+        if pitch > 5:
+            pitch = pitch - 5
+        return 2
+    if k == 43 or k == 61:
+        if dist > 300:
+            dist = dist - 100
+        return 2
+    if k == 45:
+        if dist < 4000:
+            dist = dist + 100
+        return 2
+    if k == 9 and len(NAME) > 0:
+        sel = (sel + 1) % len(NAME)
+        return 1
+    if k >= 49 and k <= 52:
+        mode = k - 49
+        return 1
+    if k == 32:
+        if playing == 1:
+            _play(0)
+        else:
+            _play(1)
+        return 1
+    if sel >= len(NAME):
+        return 0
+    d = 0
+    r = -1
+    if k == 119 or k == 87:
+        r = 2
+        d = -1
+    if k == 115 or k == 83:
+        r = 2
+        d = 1
+    if k == 97 or k == 65:
+        r = 0
+        d = -1
+    if k == 100 or k == 68:
+        r = 0
+        d = 1
+    if k == 114 or k == 82:
+        r = 1
+        d = 1
+    if k == 102 or k == 70:
+        r = 1
+        d = -1
+    if k == 113 or k == 81:
+        r = 3
+        d = -1
+    if k == 101 or k == 69:
+        r = 3
+        d = 1
+    if r < 0:
+        return 0
+    if mode == 3 and r != 3:
+        r = r + 4
+    if mode == 2:
+        r = 3
+    _change(r, d)
+    return 1
+
+
+def draw(x, y):
+    fill_round(x + 24, y + 8, 48, 48, 0x1C1A32, 10)
+    fill(x + 34, y + 24, 20, 22, 0x3A5CC8)
+    fill(x + 54, y + 20, 8, 22, 0x2A3C88)
+    fill(x + 38, y + 18, 22, 6, 0x8AAAFF)
+    fill(x + 30, y + 46, 36, 2, 0xFFB020)
+    icon_name(x, y, "Engine")
+
+
+def open(sw, sh):
+    global WX, WY, WW, WH, yaw, pitch, says
+    WW = sw - 60
+    if WW > 1180:
+        WW = 1180
+    WH = sh - 34 - 60
+    if WH > 720:
+        WH = 720
+    WX = (sw - WW) // 2
+    WY = (sh - 34 - WH) // 2
+    s = load_text("engine_scene")
+    if s == "" or _scene_read(s) == 0:
+        _scene_new()
+    else:
+        says = "Read: engine_scene"
+    _show()
+    asked = window_w()                  # (T05) a program that asks how big its window is can be pulled by its corner
+    prev = 0
+    dragx = -1
+    dragy = 0
+    last = ticks()
+    while True:
+        e = poll()
+        redo = 0
+        if _look_new() == 1 or e == 3:
+            WW = window_w()
+            WH = window_h()
+            redo = 1
+        if e == 1:
+            redo = _key(key())
+            if redo < 0:
+                break
+        elif e == 2:
+            mx = mouse_x()
+            my = mouse_y()
+            cursor_show(mx, my)
+            b = mouse_buttons()
+            if b == 1 and prev == 0:
+                if mx >= WX + WW - 26 and mx < WX + WW - 8 and my >= WY + 6 and my < WY + 24:
+                    break
+                if mx >= VX and mx < VX + VW and my >= VY and my < VY + VH:
+                    dragx = mx
+                    dragy = my
+                else:
+                    redo = _click(mx, my)
+            elif b == 1 and dragx >= 0:
+                if mx != dragx or my != dragy:
+                    yaw = (yaw + (dragx - mx) // 2 + 360) % 360
+                    pitch = pitch + (my - dragy) // 2
+                    if pitch < 5:
+                        pitch = 5
+                    if pitch > 80:
+                        pitch = 80
+                    dragx = mx
+                    dragy = my
+                    redo = 2
+            if b == 0:
+                dragx = -1
+            prev = b
+        if playing == 1 and ticks() - last >= 3:
+            last = ticks()
+            _tick()
+            if redo == 0:
+                redo = 2
+        if redo == 1:
+            _show()
+        elif redo == 2:
+            _show_view()
+            _show_status()
+    cursor_hide()
+    return 0

@@ -16,7 +16,7 @@
 #             then known); for a word with a capital inside a sentence; for one with digits;
 #             and after , ; : and still more after . ! ? and at the end of a paragraph.
 # So the text teaches the reader its own words: no dictionary of a language is needed for that
-# part, and it works for a text in any language. COMMON is English; other languages: T100.
+# part, and it works for a text in any language. COMMON is English, Bulgarian, Russian and Spanish (v3.3.40).
 # Keys while it reads: Space stops and goes on; up and down: faster, slower (a letter 20
 # thousandths less or more, 40 to 600; by words 25 words a minute, 100 to 900); left and right:
 # ten words back, ten on; Tab: letters / words; ESC: back to the text, the cursor where it stopped.
@@ -949,6 +949,12 @@ def _click(mx, my):
 # ---------------------------------------------------------------- the reader (v3.1.15)
 
 COMMON = " the of and a to in is you that it he was for on are as with his they i at be this have from or one had by word but not what all were we when your can said there use an each which she do how their if will up other about out many then them these so some her would make like him into time has look two more write go see number no way could people my than first water been call who oil its now find long down day did get come made may part "
+# v3.3.40 (T100): the everyday words of the other languages of the system - Bulgarian, Russian, Spanish (kept as
+# the system keeps texts, cp1251: _plain makes a Cyrillic capital small, so a word at a sentence's start is known
+# too; the Spanish words with a letter cp1251 has not - más, está ... - are left out)
+COMMON = COMMON + " и в на е да се с за не от че по са а си ще го то как но като който която което които при бъде този тази това тези има ли той тя те ние вие аз ти ми му им до след преди много още само също така тук там когато където защо какво кой беше бяха съм сме сте или ако все един една едно два две време човек хора може трябва нещо нищо всичко днес сега "
+COMMON = COMMON + " я быть он что это она этот к они мы из у который за свой весь год так о для же все тот мочь вы такой его сказать только ещё бы себя уже если сам другой вот говорить наш мой знать стать чтобы дело жизнь кто первый очень день её новый даже во со нет был была было были есть тут где их ему ни него меня мне "
+COMMON = COMMON + " de la que el en y los del las un por con una su para es al lo o pero sus le ha me sin sobre este ya entre todo esta ser son fue era muy hasta desde mi porque han yo hay vez puede todos nos ni tiene uno donde bien tiempo mismo ese ahora cada vida otro te otros aunque esa eso hace otra tan durante siempre tanto ella tres dijo sido gran menos "
 WA = []         # where every word of what is read begins in TX ...
 WB = []         # ... and ends
 wpm = 300       # words a minute (when it reads by words)
@@ -995,6 +1001,8 @@ def _plain(n):
         c = TX[i]
         if c >= 65 and c <= 90:
             c = c + 32
+        if c >= 0xC0 and c <= 0xDF:             # a Cyrillic capital (cp1251)
+            c = c + 32
         w.append(c)
         i = i + 1
     return textof(w)
@@ -1026,7 +1034,7 @@ def _stay(n):
         elif times < 3:
             f = f + 15
         first = TX[a]
-        if first >= 65 and first <= 90 and times < 3:
+        if ((first >= 65 and first <= 90) or (first >= 0xC0 and first <= 0xDF)) and times < 3:
             before = 46
             if n > 0:
                 before = TX[WB[n - 1] - 1]
@@ -1230,6 +1238,7 @@ def _read():
     else:
         cur = WA[n]
     sel = -1
+    save_text("npad_reader", str(wpm) + " " + str(lms) + " " + str(by_letter))     # v3.3.40 (T100): the reader's settings kept
     _bar()
     _text()
     _status("Read to word " + str(n + 1) + " of " + str(total) + ". The cursor stands there.")
@@ -1238,6 +1247,25 @@ def _read():
 
 STARTS = []
 LENS = []
+
+
+def _settings():
+    # v3.3.40 (T100): the reader's pace as it was left - words a minute, a letter's time, by letters or by words
+    global wpm, lms, by_letter
+    if meta_of("npad_reader", "type") == "":
+        return 0
+    p = load_text("npad_reader").strip().split(" ")
+    if len(p) == 3:
+        a = int(p[0])
+        b = int(p[1])
+        c = int(p[2])
+        if a >= 100 and a <= 900:
+            wpm = a
+        if b >= 40 and b <= 600:
+            lms = b
+        if c == 0 or c == 1:
+            by_letter = c
+    return 1
 
 
 def _resized():
@@ -1279,6 +1307,7 @@ def open(sw, sh):
                 NM.pop()
             for ch in want:
                 NM.append(ord(ch))
+    _settings()
     _gutter()
     _frame()
     if _take_handed() == 0 and len(NM) > 0 and meta_of(_name(), "type") != "" and _name() != "note":

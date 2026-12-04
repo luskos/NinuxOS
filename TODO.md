@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.3.39 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.3.40 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -483,7 +483,10 @@ the formats and the rest we shall think of later." So these three stand before t
   on the disk (the cabinet's table stands right after it). [v3.1.04: begun - the reader of AML (`acpi devices`) lives in
   the suit k_tools; 1904 bytes back. v3.1.05: `parts` too - 6920 free. Next that are words of the shell and nothing the kernel stands on:
   `lolz P` (v3.0.49), `install N FREE` (v3.0.79), the keyboard on the screen (v3.0.23), `tasks`
-  (v3.0.19). k_tools has 4.7 KB of room left in its place, k_net 82 KB: the next ones want a suit of their own or k_net's place.]
+  (v3.0.19). k_tools has 4.7 KB of room left in its place, k_net 82 KB: the next ones want a suit of their own or k_net's place.
+  4 December 2026: the kernel is 176875 bytes of its 245760 (480 sectors) - 68 KB free, so room no longer presses;
+  what is left of T91 is the other half of its reason: every word that need not run in ring 0 is a door less below
+  the floors. Next by that measure: `keyboard` (v3.0.23, 329 lines) and the split screen (v3.0.32).]
 - [ ] **T92. Kernels for the GPU written in PyTon** - the owner read of NVIDIA's CUTLASS in Python ("high velocity GPU
   kernel authoring") and asks whether it can help us. [Claude: the tool itself cannot - it needs NVIDIA's driver and
   CUDA under it, and a "kernel" there is a function that runs on the graphics chip, not a system's kernel. Its idea is
@@ -620,7 +623,10 @@ the formats and the rest we shall think of later." So these three stand before t
 
 - [ ] **T100. Npad and its reader (the owner, 11 October 2026)** - Notepad renamed npad; marked text shown a word at a
   time at one place, the pace by how known the word is. [v3.1.15: made - apps/Npad.asmo; to be seen by the owner.
-  Left: everyday words of other languages; the settings; other programs' texts.]
+  Left: everyday words of other languages; the settings; other programs' texts. v3.3.40: the everyday words of
+  Bulgarian, Russian and Spanish (a Cyrillic capital made small, as cp1251 keeps it; a Cyrillic capital inside a
+  sentence counts as a name), and the reader's pace kept between starts (the text object `npad_reader`). Left: other
+  programs' texts read by the reader (a program hands its marked text to Npad through the relay).]
 
 - [x] **T101. A picture of a program's own, handed to the system in one call** - today a program draws with `fill`,
   `text`, `image` (an object's picture): to show a picture it has worked out itself it must draw it dot by dot. Doom,
@@ -636,7 +642,11 @@ the formats and the rest we shall think of later." So these three stand before t
   class: a device that takes a stream of bytes), a printer on the network (port 9100, raw; IPP later). The speaking:
   what bytes to send - plain text first, then pages in a language most printers take (PCL or PostScript; or a picture
   of the page for those that take only pictures). The program: choose a printer, see its state, print an object - a
-  text, a page, a picture.]
+  text, a page, a picture. v3.3.40: begun - apps/Printer.asmo (the object `printer`): printers on the network kept in
+  the text object `printers` (name, address, port, Text or PCL), the test page, any text object or the clipboard sent
+  raw to port 9100 (lines with CR LF, a form feed after; PCL wrapped in ESC E). QC: test/qemu/qc_printer.txt with a
+  listener on the host (test/qemu/printer_listen.py). Next: the printer on USB (the class driver in the kernel's USB),
+  a program handing its text to Printer through the relay, pages laid out (margins, page breaks), pictures.]
 
 - [ ] **T104. Two programs joined in one window (the owner, 12 October 2026)** - "I dreamt of this when I made trading
   bots: on Android the screen can be parted in two and two applications share it, and you slide how much each takes.
@@ -828,6 +838,16 @@ the formats and the rest we shall think of later." So these three stand before t
   calls a True Frame below 40 dB - worst frame 51.7 dB instead of 29.5 at 55% of the light work; a tile equaliser
   helps little here; a fish-eye buffer (5 x 3 views around the eye) gives turning in place with no geometry and no
   shading (32.5 dB), must be built lazily; the photon cloud with colour on it is itself the all-viewpoints buffer.
+  **The studio (the owner, 4 December 2026, with a picture of an engine's studio: "take the engine on as a Ninux
+  program; T126 is exactly for the engine").** v3.3.40: apps/Engine.asmo (the object `engine`) - the menu (Save, Load,
+  New box, New light, Delete, Play, Stop, Help), the modes (Select, Move, Rotate, Scale), the scene's things on the
+  left, the view in the middle (Scene, Game, Profiler), the inspector on the right (where, turn, size by - and +, the
+  colour, the components), a line of state. The view is drawn by the CPU into a picture of its own: a floor of tiles,
+  boxes of six faces turned away or kept, far to near, lit by the sun; the chosen thing outlined, the axes in the
+  corner; the camera round a point (arrows, the mouse), Play turns and floats things and Stop puts them back; the
+  scene kept as the text object `engine_scene`. Next for it, in this order: Photon draws the view (its keys already
+  work: photon maps, the T axis), shapes other than boxes (the spheres of T97), collision (idea 4), a scene as an
+  object with DATA in PARADIGM's common language instead of text, scripts of a thing in PyTon.
 
 - [ ] **T127. A memory "zipper" (the owner, 14 October 2026).** "Can a zipper go through the data of a bank and zip it,
   with a database of bit patterns written beforehand ... shortening the information would raise the MT/s." [Claude:
@@ -1400,6 +1420,19 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.3.40** **Engine, the studio of the 3D engine (T126); Printer (T103); Npad's reader in four languages (T100); Layers follows
+its size (T106).** The owner (4 December 2026), with a picture of an engine's studio: "take the engine on as a Ninux
+program ... T126 is exactly for the engine", and to work the P list in its order. (1) apps/Engine.asmo, the object
+`engine`: the menu (Save, Load, New box, New light, Delete, Play, Stop), the modes (Select, Move, Rotate, Scale), the
+scene's things on the left, the view in the middle (Scene, Game, Profiler), the inspector on the right (where, turn,
+size by - and +, the colour, the components), a line of state; the view drawn by the CPU into a picture of its own -
+a floor of tiles, boxes whose faces turned away are dropped, the rest far to near, lit by the sun, the chosen one
+outlined, the axes in the corner; the camera round a point (arrows, the mouse pulled over the view), Play and Stop;
+the scene kept as the text object `engine_scene`. (2) apps/Printer.asmo, the object `printer`: printers on the
+network kept in `printers`, the test page, a text object or the clipboard sent raw to port 9100 (Text, or PCL). (3)
+Npad knows the everyday words of Bulgarian, Russian and Spanish and keeps its reader's pace (`npad_reader`). (4)
+Layers is drawn anew to its size. T91 measured: the kernel has 68 KB free; T95 waits for the owner's try on the Y520.
+Tried in QEMU (docs/QC.md, Programs).
 - [ ] **v3.3.39** **The shield's doors closed to writing, the network's rings to ring 3 (the owner: "nothing is reaching kernel ... no
 program or anything can reach down the floors - that's the concept"; "do your best to shield the system").** (1) The
 doors a program calls the system through - the table, the 43 little doors (int 0x80), the way back (int 0x81) - lay
@@ -4595,7 +4628,7 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.39):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.40):
       126. *A program started from the store (v3.3.22)*: Explorer - archive - "storetry" - F4; The store - programs - Enter on
 storetry: it runs, sees an empty store top, "one step back: False"; the cabinet's Storetry then shows "@storetry/".
       125. *A program kept in the store (v3.3.21)*: Explorer - archive - type "storetry" - F4: "kept in the store as
