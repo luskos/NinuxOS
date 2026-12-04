@@ -1,0 +1,54 @@
+qemu -smp 2 -m 2G -cpu max
+# QC (docs/QC.md, security): a debug build only - Keeper starts first with a wrong sum (not started), Storetry
+# from the store writes 205 times (held after 200) and asks to close Explorer (refused, said who); then a restart.
+waitlog [chain] the system started 120
+wait 6
+moveto 447 323
+click
+click
+wait 8
+type run explorer
+wait 20
+text a
+wait 3
+key down
+key down
+key down
+key down
+wait 3
+key ret
+wait 10
+text storetry
+wait 3
+snap k_00_archive
+key f4
+wait 90
+snap k_01_kept
+bksp
+wait 6
+key down
+wait 3
+key ret
+wait 20
+text p
+wait 3
+key ret
+wait 20
+snap s_00_programs
+key ret
+wait 240
+snap q_01_started_held
+key esc
+wait 6
+key esc
+wait 6
+type run storetry
+wait 60
+snap q_02_whole_not_held
+key esc
+wait 6
+type sys restart
+waitlog [ninux] restart 30
+waitlog [chain] the system started 120
+wait 6
+snap q_03_restarted

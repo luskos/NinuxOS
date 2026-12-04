@@ -45,7 +45,7 @@ HOLD_AT = 200
 def main():
     q = _asked()
     a = _answer(q)
-    if a[0:22] == "no\nonly the programs ":   # v3.3.23 (T87): a refusal of rights said in the log - who and what
+    if a[0:21] == "no\nonly the programs ":   # v3.3.23 (T87): a refusal of rights said in the log - who and what
         w = _line(q, 0)                        # only, never a path or a name of the user's things
         f = _line(q, w[1])[0].split("\t")
         log("[keeper] refused " + w[0].strip().lower() + ": " + f[0])

@@ -1,0 +1,39 @@
+qemu -smp 2 -m 2G -cpu max
+# QC (docs/QC.md, security): the key with the even-time compare (v3.3.23, T90) and the keys forgotten at power-off
+# (v3.3.24, T84) - key make with a test PIN, key close, key open with a wrong PIN (refused) and the right one (open),
+# then sys shutdown (QEMU ends). A test image only: key make writes the disk.
+waitlog [chain] the system started 120
+wait 6
+moveto 447 323
+click
+click
+wait 8
+type sys key make
+wait 4
+snap y_00_pin
+text 2468
+enter
+wait 3
+text 2468
+enter
+wait 90
+snap y_01_made
+type sys key close
+wait 6
+type sys key open
+wait 4
+text 1357
+enter
+wait 30
+snap y_02_wrong
+type sys key open
+wait 4
+text 2468
+enter
+wait 30
+snap y_03_open
+type sys key
+wait 6
+snap y_04_status
+type sys shutdown
+waitlog [ninux] power off 30

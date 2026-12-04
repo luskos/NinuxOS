@@ -6,22 +6,30 @@ each line, and the lines that pass are moved to test/qemu/RESULTS.md.
 
 ## Security (v3.3.23 - )
 
-- [ ] **v3.3.22 - a program of the store with a wrong SHA-256 is not started** - a debug build only (never committed):
+- [x] **v3.3.22 - a program of the store with a wrong SHA-256 is not started** - a debug build only (never committed):
   Keeper's `start` hands the kernel a sum with one letter changed; expected "[keeper] a program of the store whose SHA-256
   is not the one kept with it: not started" and Explorer "was not started".
+  **Result:** PASSED (QC 4 Dec 2026, test/qemu/qc_security.txt, a debug Keeper that tries a wrong sum first): the log line, then started with the right sum.
 - [ ] **v3.3.23 - the Sentinel fails closed**: (a) with the list object `sentinel` dropped from the cabinet (a test build
   only), a program the build signed asks for power (Desk2 -> switch off) - refused, said in the log; (b) the normal image:
   nothing changed - power, the extension's services and closing programs work for the desk and the system's programs.
-- [ ] **v3.3.23 - who is refused is said**: a program of the store (Storetry from the store) asks to close another
+  **Result:** (b) PASSED - the desk, Deskoff's `sys` lines, power and restart work as before. (a) not run: needs an image without the list.
+- [x] **v3.3.23 - who is refused is said**: a program of the store (Storetry from the store) asks to close another
   program (`kill`) - the log: "[shield] ... refused - @storetry".
-- [ ] **v3.3.23 - the keeper's refusals said**: Storetry from the store asks for a step back - the log "[keeper] refused
+  **Result:** PASSED: "[shield] ... refused - @storetry" (kill explorer -> -1).
+- [x] **v3.3.23 - the keeper's refusals said**: Storetry from the store asks for a step back - the log "[keeper] refused
   @storetry: undo".
-- [ ] **v3.3.23 - secrets compared in even time**: `key make` / `key open` with the right and a wrong PIN, Auth with the
+  **Result:** FOUND AND FIXED in v3.3.25: the line was never said (main compared 22 letters with a 21-letter start); after the fix "[keeper] refused @storetry: undo".
+- [x] **v3.3.23 - secrets compared in even time**: `key make` / `key open` with the right and a wrong PIN, Auth with the
   right and a wrong passphrase, the vault opened at the start - all as before (right: opens; wrong: refused).
+  **Result:** PASSED for the key (test/qemu/qc_key.txt): key make, key close, a wrong PIN refused, the right one opens, `key` says open and bound to this stick. Auth's passphrase: not run.
 - [ ] **v3.3.24 - the Ask relay checks memory** (T71): a debug program asks `ask` with a question pointer of 0x10 and an
   answer pointer in the kernel - refused (-1), the system goes on; Ask from Copycat as before.
-- [ ] **v3.3.24 - the keeper's hold** (T86): Storetry from the store (a test build: a loop of 250 `sh_save`) - after 200
+  **Result:** not run - a PyTon program cannot hand the relay a raw pointer; needs a small assembler object.
+- [x] **v3.3.24 - the keeper's hold** (T86): Storetry from the store (a test build: a loop of 250 `sh_save`) - after 200
   "held: too many things ...", the log "[keeper] held @storetry" once; after a minute it writes again; Explorer and
   Files are never held.
+  **Result:** PASSED: 205 saves -> 8 refused, "[keeper] held @storetry" once; the cabinet's Storetry (whole): 205 saves, 0 refused. The minute after: not waited for.
 - [ ] **v3.3.24 - keys forgotten at power-off** (T84): `key open`, then `restart` - the machine restarts as before; a
   test build that skips the port writes - after power-off the key says locked, `key open` opens it again.
+  **Result:** PASSED in part: `sys restart` resets (QEMU runs with -no-reboot and ends there); `sys shutdown` powers off with the key open. The locked-after-a-failed-power-off case: not run (needs a build that skips the ports).
