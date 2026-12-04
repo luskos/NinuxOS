@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.3.80** (4 December 2026)
+  - T71a keys fix tried in QEMU and taken back (notes); T177 P2P sharing in the second list.
 - **v3.3.79** (4 December 2026)
   - QC run of v3.3.70-v3.3.78; maintenance mode opens the first sectors (update from the desk); T176 widgets.
 - **v3.3.78** (4 December 2026)

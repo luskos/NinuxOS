@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.3.79 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.3.80 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1361,6 +1361,12 @@ other ways round." A task for each fence; each says what it stops. [Claude's lis
     To try (docs/QC.md v3.3.78) whether a store program behind can take keys typed into another; if it can, the
     fix is ready in thought: door 8 under the desk led to the program's own queue (as p_554d2, without mux_yield -
     the door holds kernel_lock).]
+    [v3.3.80, tried in QEMU at the owner's word and taken back: door 8 led to the task's own queue for every task
+    but the desk (task 0 must keep reading the keyboard - led to its own queue, the desk heard nothing). Then Deskoff
+    (a task behind the shield) got its first letter and no more. So: programs behind the shield take their keys
+    from the keyboard itself today (whoever asks first) - the hole is real; the desk's queues are filled in another
+    form or at another time than such a program reads. Next: read how the desk fills a shielded task's queue
+    (mux_event, L_5568c, the key's form in rdx/rcx/r8 vs api_poll's) and what sys_key reads after poll; then again.]
 - [ ] **T72. A fence at the end of every stack and bank** - a page nobody may touch after each stack and between banks, and a number at the foot of a frame that must still be there on the way back: an overrun stops at once instead of becoming somebody's way in. [v3.3.36: a page nobody may touch under every program's stack (256 KB; `switches` counts the fences). Left: the kernel's stack of each task (in the kernel's 2 MB pages), fences between the blocks of a program's memory (a page each - costly for many small ones; the PyTon heap is one block), the number at the foot of a frame (a cost on every call; PyTon checks its bounds itself).] [v3.3.69: the fence under
   each task's kernel stack - its lowest page of the pool made not there (kstack_alloc; the 2 MB split into 4 KB
   pages once, kpage_present), lifted when the stack is given back (kstack_free). With `ownpages on` only, until the
@@ -1699,6 +1705,12 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.3.80** **T71a's keys fix tried in QEMU and taken back; T177 written.** Leading "poll" behind the shield to a program's own
+queue: first the desk heard nothing (it must read the keyboard itself), then the console took its first letter and
+no more - so it is taken back, the keys as in v3.3.79. What it showed is in T71a: programs behind the shield take
+their keys from the keyboard itself, and the desk's queues are not yet in the form they read. And the owner's P2P
+sharing - the store as its face, the nearest machines seeding, the build's signature instead of a blockchain - is in
+the second list as T177.
 - [ ] **v3.3.79** **QC of the security pass, and one fix it found.** Run in QEMU: with the floors and own pages on, programs run, the
 cellar watched the processor's guards and stopped nothing, the network gets its address and the gateway answers,
 typed letters reach the window in front. The run's script showed T74 had shut `sys update GO` from the desk's
@@ -5096,7 +5108,7 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.79):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.80):
       126. *A program started from the store (v3.3.22)*: Explorer - archive - "storetry" - F4; The store - programs - Enter on
 storetry: it runs, sees an empty store top, "one step back: False"; the cabinet's Storetry then shows "@storetry/".
       125. *A program kept in the store (v3.3.21)*: Explorer - archive - type "storetry" - F4: "kept in the store as
@@ -6569,3 +6581,11 @@ behind home connections, abuse, emergency calls, law). Joins T118. Not begun: th
   The first, to try the way: an analog clock. [Claude: the desk draws them under the windows, on the desk's own
   layer; each a small object (META `kind: widget`, its place and size kept), drawn by the desk at its own pace
   (a clock once a second) - no task of its own, no window frame.]
+- [ ] **T177. Sharing peer to peer - the NinuxOS network's own way to give apps, games and files (the owner,
+  v3.3.80)** - an app shared in the NinuxOS network is in the official list, and the machines nearest seed it, so it
+  comes fastest. Not seen as a torrent program of its own: the store is its face. The owner's central computer has
+  everything from the start and seeds for all at first; the default way of verified sharing is P2P. [Claude: a
+  blockchain is not needed for it - what proves a piece is the build's signature over the list (an app's name,
+  version, SHA-256 of each piece), as the Sentinel's list and `strain` already do; peers only carry signed bytes, so a
+  bad peer can waste time, never change an app. Joins T50 (the store), T76 (signed, never older), T78 (machines by
+  their key), T77 (a ceiling for one stranger), the Network suit.]

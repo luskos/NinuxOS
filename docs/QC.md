@@ -347,3 +347,8 @@ No program has a `keys` line yet, so nothing changes until one is given. To try:
 - [ ] still for the owner: T80 (a USB keyboard put in), T86 (a store program saving in a loop), T88 (15 minutes
   away), v3.3.78 (a store program behind asking for keys), `update` from the desk with a newer stick.
   **Result:**
+
+### v3.3.80 - the keys fix for programs behind (T71a) tried and taken back
+- [x] **door 8 to the task's own queue**: the desk heard nothing (fixed: the desk kept on the keyboard); then
+  Deskoff took its first letter and no more - taken back, the keys as in v3.3.79.
+  **Result:** NOT GOOD in QEMU - taken back; T71a says what to read before the next try.
