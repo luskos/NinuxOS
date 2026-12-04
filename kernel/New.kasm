@@ -1746,12 +1746,13 @@ nx_stack_ret:
 ; now come from 4 MB of the kernel's own (taken once, 2 MB pages closed to ring 3 in the kernel's tables before any
 ; program's tables are copied): each task's kernel stack and saved registers, each program's tables. When it is
 ; full, the heap as before.
-KPOOL_PAGES equ 1024
+KPOOL_MAX equ 4096                      ; v3.3.38: up to 16 MB (8 or 4 when memory is short)
         align 8, db 0
 kpool_base:     dq 0
 kpool_tried:    dq 0
-kpool_map:      times KPOOL_PAGES / 64 dq 0
-kpool_len:      times KPOOL_PAGES dw 0
+kpool_pages:    dq 0                    ; how many pages it has
+kpool_map:      dq 0                    ; (where its map of pages lies: its own first page)
+kpool_lens:     dq 0                    ; (how long each block is: its pages 1 - 4)
 
 kpool_alloc:                            ; rdi = bytes -> rax = whole pages, zeroed, of the kernel's own (0: none)
         push rbx
@@ -1762,19 +1763,37 @@ kpool_alloc:                            ; rdi = bytes -> rax = whole pages, zero
         push r8
         cmp qword [rel kpool_tried],0x0
         jne near kpool_alloc_have
+        cmp byte [rel d_15383],0x0      ; (the heap not standing yet: from it, as before, later again)
+        je near kpool_alloc_heap
         mov qword [rel kpool_tried],0x1
-        mov edi,0x600000
+        mov ebx,KPOOL_MAX
+kpool_alloc_size:
+        mov rdi,rbx
+        shl rdi,12
+        add rdi,0x200000
         call api_memory
         test rax,rax
-        jz near kpool_alloc_have
+        jnz near kpool_alloc_got
+        shr rbx,1
+        cmp rbx,1024
+        jae near kpool_alloc_size
+        jmp near kpool_alloc_have
+kpool_alloc_got:
         add rax,0x1fffff
         and rax,0xffffffffffe00000
+        mov [rel kpool_pages],rbx
+        mov [rel kpool_map],rax
+        lea rcx,[rax+0x1000]
+        mov [rel kpool_lens],rcx
+        mov rdi,rax                     ; its map (a page) and lengths (4): zero, and their 5 pages taken
+        mov ecx,0xa00
+        push rax
+        xor eax,eax
+        rep stosq
+        pop rax
+        or qword [rax],0x1f
         mov [rel kpool_base],rax
-        shr rax,21
-        and qword [rax*8+0x1a000],0xfffffffffffffffb   ; closed to ring 3: not the programs'
-        and qword [rax*8+0x1a008],0xfffffffffffffffb
-        mov rax,cr3
-        mov cr3,rax
+        call kpool_close
         lea rdi,[rel kpool_says]
         call api_log
 kpool_alloc_have:
@@ -1785,28 +1804,27 @@ kpool_alloc_have:
         lea rsi,[rdi+0xfff]
         shr rsi,12                      ; pages wanted
         jz near kpool_alloc_heap
+        mov r8,[rel kpool_map]
         xor ecx,ecx                     ; where a free run starts
         xor edx,edx                     ; how long it is
 kpool_alloc_look:
-        cmp ecx,KPOOL_PAGES
+        lea rax,[rcx+rdx]
+        cmp rax,[rel kpool_pages]
         jae near kpool_alloc_heap
-        lea r8,[rcx+rdx]
-        cmp r8,KPOOL_PAGES
-        jae near kpool_alloc_heap
-        bt [rel kpool_map],r8
+        bt [r8],rax
         jc near kpool_alloc_used
         inc rdx
         cmp rdx,rsi
         jb near kpool_alloc_look
         mov rdx,rcx                     ; found: taken
 kpool_alloc_take:
-        bts [rel kpool_map],rdx
+        bts [r8],rdx
         inc rdx
-        lea r8,[rcx+rsi]
-        cmp rdx,r8
+        lea rax,[rcx+rsi]
+        cmp rdx,rax
         jb near kpool_alloc_take
-        lea r8,[rel kpool_len]
-        mov [r8+rcx*2],si
+        mov rax,[rel kpool_lens]
+        mov [rax+rcx*4],esi
         shl rcx,12
         lea rdi,[rbx+rcx]
         mov rbx,rdi
@@ -1832,31 +1850,91 @@ kpool_alloc_out:
         pop rbx
         retq
 kpool_says:
-        db '[kpool] 4 MB of the kernel', 39, 's own: tables of pages and kernel stacks out of ring 3', 10, 0
+        db '[kpool] the kernel', 39, 's own pages, closed to ring 3: tables of pages, stacks, keys, the rings of devices', 10, 0
 
-kpool_free:                             ; rdi = what kpool_alloc gave (or the heap's: given to mem_free)
+kpool_close:                            ; the pool's 2 MB pages closed to ring 3 in the kernel's tables
+        push rax
+        push rcx
+        push rdx
         mov rax,[rel kpool_base]
         test rax,rax
-        jz near mem_free
+        jz near kpool_close_out
+        shr rax,21
+        mov rcx,[rel kpool_pages]
+        shr rcx,9                       ; (512 pages a 2 MB page)
+kpool_close_one:
+        and qword [rax*8+0x1a000],0xfffffffffffffffb
+        inc rax
+        dec rcx
+        jnz near kpool_close_one
+        mov rdx,cr3
+        mov cr3,rdx
+kpool_close_out:
+        pop rdx
+        pop rcx
+        pop rax
+        retq
+
+kpool_reclose:                          ; stands for: mov rax,cr3 / mov cr3,rax at the end of shield_map (which
+        call kpool_close                ; opens every page over 2 MB to ring 3)
+        mov rax,cr3
+        mov cr3,rax
+        retq
+
+kpool_in:                               ; rdi = an address: CF set if it is the pool's (rax, rcx = its page)
+        mov rax,[rel kpool_base]
+        test rax,rax
+        jz near kpool_in_no
         cmp rdi,rax
-        jb near mem_free
-        lea rdx,[rax+KPOOL_PAGES*0x1000]
-        cmp rdi,rdx
-        jae near mem_free
+        jb near kpool_in_no
+        mov rcx,[rel kpool_pages]
+        shl rcx,12
+        add rcx,rax
+        cmp rdi,rcx
+        jae near kpool_in_no
         mov rcx,rdi
         sub rcx,rax
         shr rcx,12
-        lea rdx,[rel kpool_len]
-        movzx esi,word [rdx+rcx*2]
-        mov word [rdx+rcx*2],0x0
+        stc
+        retq
+kpool_in_no:
+        clc
+        retq
+
+kpool_free:                             ; rdi = what kpool_alloc gave (or the heap's: given to mem_free)
+        jmp near mem_free
+
+kpool_mem_free:                         ; stands for: test rdi,rdi / jz near (the end) at the start of mem_free - a block
+        test rdi,rdi                    ; of the pool is given back here, and mem_free goes no further
+        jz near kpool_mem_null
+        push rax
+        push rcx
+        call kpool_in
+        jnc near kpool_mem_heap
+        push rdx
+        push rsi
+        mov rdx,[rel kpool_lens]
+        mov esi,[rdx+rcx*4]
+        mov dword [rdx+rcx*4],0x0
+        mov rdx,[rel kpool_map]
 kpool_free_page:
         test esi,esi
-        jz near kpool_free_out
-        btr [rel kpool_map],rcx
+        jz near kpool_free_done
+        btr [rdx],rcx
         inc rcx
         dec esi
         jmp near kpool_free_page
-kpool_free_out:
+kpool_free_done:
+        pop rsi
+        pop rdx
+        pop rcx
+        pop rax
+kpool_mem_null:
+        add rsp,0x8                     ; back to mem_free's caller
+        retq
+kpool_mem_heap:
+        pop rcx
+        pop rax
         retq
 
 nx_alloc:                               ; 0xB0: rdi = bytes -> rax; bit 62 of rdi: the memory is for code (libload)
@@ -6600,7 +6678,7 @@ store_seal_k:
         call sha256
         mov rdi,[rbx+8]                 ; K | text, then K | that
         add rdi,64
-        call api_memory
+        call kpool_alloc                ; v3.3.38: the store's key - the kernel's own pages
         test rax,rax
         jz near store_none
         mov r13,rax
@@ -6688,7 +6766,7 @@ keeper_service:
         test rax,rax
         jnz short keeper_have
         mov edi,KEEPER_ROOM * 2         ; the question, then the answer
-        call api_memory
+        call kpool_alloc                ; v3.3.38: the keeper's rooms - the kernel's own pages
         test rax,rax
         jz near keeper_none
         mov [rel keeper_room],rax
@@ -6912,7 +6990,7 @@ hw_keeper_object:                       ; hw 37: rsi = the name of an object of 
         test rax,rax
         jnz hw_keeper_object_room
         mov edi,KEEPER_OBJECT_MAX + 512
-        call api_memory
+        call kpool_alloc                ; v3.3.38: the keeper's object - the kernel's own pages
         test rax,rax
         jz hw_keeper_object_no
         mov [rel keeper_obj],rax
@@ -8402,7 +8480,7 @@ hw_call:                                ; rdi = the name of an object, rsi = wha
         cmp qword [rel hw_stack],0x0
         jnz hw_call_go
         mov edi,0x80000                 ; a stack of its own: half a megabyte
-        call api_memory
+        call kpool_alloc                ; v3.3.38: the stack of the build's objects (ring 0) - the kernel's own pages
         test rax,rax
         jz near hw_call_none
         mov [rel hw_stack],rax

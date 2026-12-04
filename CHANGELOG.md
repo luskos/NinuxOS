@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.3.38** (4 December 2026)
+  - A closed kernel heap: keys, the Sentinel's lists, ring-0 stacks and device rings moved out of ring 3's reach.
 - **v3.3.37** (4 December 2026)
   - Page tables and kernel stacks moved to 4 MB of kernel-only pages, out of the reach of programs and the desk.
 - **v3.3.36** (4 December 2026)

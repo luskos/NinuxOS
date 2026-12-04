@@ -87,6 +87,12 @@ each line, and the lines that pass are moved to test/qemu/RESULTS.md.
   the cellar looks 44 times and more, the machine goes on. `update GO` with the older stick: "update: the system on
   the stick is OLDER than this one - refused". Not tried: a table line made to lead out of the kernel (the stop
   itself), `floors on` before the desk starts.
+- [x] **v3.3.38 - the closed kernel heap** (test/qemu/qc_nx.txt, qc_bags.txt, qc_heap.txt - q35, the disk on AHCI).
+  **Result:** PASSED: all programs, the desk and the bags as before, no stop and no wrong free in the log; `switches`:
+  1562 of 4096 pages (1564 on q35) used, closed to ring 3 - on q35 the pool is made before the shield (the AHCI rings)
+  and stays closed after it. Not tried: USB and the GPU from the pool (a USB keyboard in QEMU takes the typed keys
+  before USB is started), a program that reaches for these pages.
+
 - [x] **v3.3.37 - the kernel's own pages out of ring 3** (test/qemu/qc_nx.txt, qc_bags.txt). **Result:** PASSED after
   one fix (the pool read its size from the wrong place of its stack: the desk's kernel stack was given again, RIP 3):
   Deskoff, Libtry, Storetry, Paint, Explorer, Langs and the bags as before; `switches`: 373 of 1024 pages used, closed

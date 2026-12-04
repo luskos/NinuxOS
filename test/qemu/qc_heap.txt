@@ -1,0 +1,41 @@
+qemu -machine q35 -smp 2 -m 2G -cpu max
+# QC (docs/QC.md, kernel): v3.3.38 - the kernel's own pages (closed to ring 3) hold the rings of the devices: the
+# disk by AHCI (q35; started before the shield - closed again after it); the programs of qc_nx.txt, `switches`.
+waitlog [chain] the system started 120
+wait 6
+moveto 447 323
+click
+click
+wait 8
+type start libtry
+wait 25
+snap n_00_libtry
+moveto 300 600
+click
+wait 2
+type start storetry
+wait 25
+snap n_10_storetry
+moveto 300 600
+click
+wait 2
+type start paint
+wait 25
+snap n_20_paint
+moveto 300 600
+click
+wait 2
+type sys switches
+wait 6
+snap n_50_switches
+type run explorer
+wait 20
+snap n_60_explorer
+key esc
+wait 6
+moveto 300 600
+click
+wait 2
+type start langs
+wait 40
+snap n_70_langs

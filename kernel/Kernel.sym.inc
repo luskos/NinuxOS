@@ -6089,3 +6089,4 @@ floor_tables equ 0x0
 nx_on equ 0x0
 kpool_base equ 0x0
 kpool_map equ 0x0
+kpool_pages equ 0x0

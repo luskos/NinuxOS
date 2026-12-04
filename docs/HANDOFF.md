@@ -1,11 +1,11 @@
-# NinuxOS - handoff (4 December 2026, v3.3.37)
+# NinuxOS - handoff (4 December 2026, v3.3.38)
 
 For whoever picks the work up next - another assistant, another session, or the owner himself. Read this first,
 then the top of `TODO.md`, then the documents it names for the task at hand.
 
 ## 1. Where we are
 
-- **Version 3.3.37**, branch `main` of `github.com/luskos/NinuxOS`; the owner's copy is
+- **Version 3.3.38**, branch `main` of `github.com/luskos/NinuxOS`; the owner's copy is
   `C:\Users\Vatlot\Desktop\Ninux\NinuxOS_v3`. Every release is a commit; `CHANGELOG.md` has one line a release,
   `TODO.md` the long note of each (newest at the top of the release list) and the open tasks (`- [ ] **Tnnn`).
 - **115 tasks open, 34 closed.** The full list with the owner's own words is in `TODO.md`.
@@ -44,6 +44,8 @@ then the top of `TODO.md`, then the documents it names for the task at hand.
     files of every format), T162 (the suit of the system - facets worn in slots, WoW's character window).
   - **v3.3.32, kernel batch 2** (T70): SMEP on for every program's turn; off for the ring-0 desk and around hw_call.
     QC run. New, written only: T163 (shadows left after a window closes - seen in QC too), T164 (Bags' icons).
+  - **v3.3.38**: kpool is a closed heap (16 MB, map in its first 5 pages, mem_free hooked, closed again after
+    shield_map); 15 allocation sites moved (keys, Sentinel, hw_stack, keeper, window list, AHCI/USB/GPU rings).
   - **v3.3.37**: kpool (New.kasm) - 4 MB closed to ring 3 for program page tables, kernel stacks, +0xB0; the
     kernel heap over 2 MB is still open to ring 3 (shield_map). SMEP on the desk's turn triple-faults (left off).
   - **v3.3.36** (T69, T72): py2asm puts values apart (sections .text/.data/.tail, code ends at 0xFF0, 'CODE' tag
@@ -57,7 +59,7 @@ then the top of `TODO.md`, then the documents it names for the task at hand.
     **Next**: what is left of the kernel needs a new layout of memory (T69 NX: code apart from data in a program's
     8 MB; T72 fences; SMAP; the desk as a ring-3 task) - then programs,
     then low priority; on hold stays on hold. QC goes in batches: add to `docs/QC.md`, run it at the end of a group.
-- **Nothing is half-done in the sources**: v3.3.37 is committed and pushed, its sources in the owner's folder; his signed build (Puffus) is still to be made.
+- **Nothing is half-done in the sources**: v3.3.38 is committed and pushed, its sources in the owner's folder; his signed build (Puffus) is still to be made.
 
 ## 2. The owner's standing rules (keep them)
 
@@ -135,7 +137,7 @@ owner then builds with Puffus on his PC.
 ## 6. A first message for the next session (paste it)
 
 > We continue NinuxOS (github.com/luskos/NinuxOS, my copy at C:\Users\Vatlot\Desktop\Ninux\NinuxOS_v3). Read
-> docs/HANDOFF.md first, then DIRECTIVE.md and docs/PARADIGM.md, then the top of TODO.md. We are at v3.3.37. Keep my
+> docs/HANDOFF.md first, then DIRECTIVE.md and docs/PARADIGM.md, then the top of TODO.md. We are at v3.3.38. Keep my
 > rules in HANDOFF section 2 - above all: the version goes up with every change, test in QEMU with a throwaway key
 > (never my key), don't touch MarsCraft. Go on with section 5 from item 1 (T154 step 6), release each step, and keep
 > going down the list without asking unless something cannot be undone.

@@ -6889,9 +6889,18 @@ L_0ca2d:
 
 ; says: 'mem: free() of an invalid address '
 ; rdi = a block got from api_memory (0: nothing happens): give it back
+%ifdef PLAIN_KERNEL
 mem_free:
         test rdi,rdi
         jz near L_0cac9
+%else
+mem_free:
+        call near kpool_mem_free        ; v3.3.38: a block of the kernel's own pages goes back there
+        nop
+        nop
+        nop
+        nop
+%endif
         lea rax,[rdi-0x10]
         test eax,0xfff
         jnz short L_0caaa
@@ -10698,9 +10707,15 @@ L_0f33b:
         or qword [abs 0x19000],0x4
         or qword [abs 0x19008],0x4
         or qword [abs 0x19010],0x4
+%ifdef PLAIN_KERNEL
         or qword [abs 0x19018],0x4
         mov rax,cr3
         mov cr3,rax
+%else
+        or qword [abs 0x19018],0x4
+        call near kpool_reclose         ; v3.3.38: the kernel's own pages closed to ring 3 again
+        nop
+%endif
         pop rbx
         retq
 
@@ -18905,7 +18920,11 @@ hmac_sha256:
         mov r13,rsi
         mov r14,rdx
         lea rdi,[r14+0x40]
+%ifdef PLAIN_KERNEL
         call api_memory
+%else
+        call kpool_alloc                ; v3.3.38: the key and its pads - the kernel's own pages
+%endif
         test rax,rax
         jz short L_5321c
         mov rbx,rax
@@ -19342,7 +19361,11 @@ sysop_lock_write:
         mov [rel d_539c8],rdi
         add rdi,0x1ff
         and rdi,0xfffffffffffffe00
+%ifdef PLAIN_KERNEL
         call api_memory
+%else
+        call kpool_alloc                ; v3.3.38: the lock - the kernel's own pages
+%endif
         test rax,rax
         jz near L_538c4
         mov rbx,rax
@@ -19728,7 +19751,11 @@ mux_init:
         mov ecx,0x1000
         rep stosb
         mov edi,0x20000
+%ifdef PLAIN_KERNEL
         call api_memory
+%else
+        call kpool_alloc                ; v3.3.38: the list of windows - the kernel's own pages
+%endif
         mov [rel mux_draw_list],rax
         test rax,rax
         jz near L_53fdc
@@ -29555,7 +29582,11 @@ L_5ddf3:
         test edi,edi
         jz near L_5df1c
         shl rdi,byte 0x9
+%ifdef PLAIN_KERNEL
         call api_memory
+%else
+        call kpool_alloc                ; v3.3.38: the Sentinel's list - the kernel's own pages
+%endif
         test rax,rax
         jz near L_5df1c
         mov [rel d_5e668],rax
@@ -29930,7 +29961,11 @@ sentinel_local_add:
         mov r12,rax
         mov edi,[r12+0x14]
         shl rdi,byte 0x9
+%ifdef PLAIN_KERNEL
         call api_memory
+%else
+        call kpool_alloc                ; v3.3.38: the Sentinel's list - the kernel's own pages
+%endif
         test rax,rax
         jz near L_5e41d
         mov [rel d_5e668],rax
@@ -34371,7 +34406,11 @@ ahci_port_start:
         jnc near L_64494
         call ahci_port_stop
         mov edi,0x2000
+%ifdef PLAIN_KERNEL
         call api_memory
+%else
+        call kpool_alloc                ; v3.3.38: the disk's rings (the device writes memory by itself) - the kernel's own pages
+%endif
         test rax,rax
         jz near L_64494
         add rax,0xfff
@@ -34458,7 +34497,11 @@ ahci_identify:
         push r12
         mov r12,rdi
         mov edi,0x1000
+%ifdef PLAIN_KERNEL
         call api_memory
+%else
+        call kpool_alloc                ; v3.3.38: what the disk says - the kernel's own pages
+%endif
         test rax,rax
         jz near L_6458a
         mov rbx,rax
@@ -34729,7 +34772,11 @@ L_647d6:
         mov r12,rdi
         mov r13,rsi
         mov edi,0x1000
+%ifdef PLAIN_KERNEL
         call api_memory
+%else
+        call kpool_alloc                ; v3.3.38: the disk's command - the kernel's own pages
+%endif
         test rax,rax
         jz near L_6489b
         mov r14,rax
@@ -36760,7 +36807,11 @@ d_66b63:
 ; by its use: memory for the USB driver
 usb_memory:
         mov edi,0x2000
+%ifdef PLAIN_KERNEL
         call api_memory
+%else
+        call kpool_alloc                ; v3.3.38: USB's rings (the device writes memory by itself) - the kernel's own pages
+%endif
         test rax,rax
         jz short L_66bb6
         add rax,0xfff
@@ -36785,7 +36836,11 @@ usb_on:
         cmp qword [rel d_697a1],0x0
         jnz short L_66bf1
         mov edi,0x2ae0
+%ifdef PLAIN_KERNEL
         call api_memory
+%else
+        call kpool_alloc                ; v3.3.38: USB's rings - the kernel's own pages
+%endif
         mov [rel d_697a1],rax
         test rax,rax
         jz near L_66ce9
@@ -45073,7 +45128,11 @@ L_6ed15:
         cmp qword [rel d_6f640],0x0
         jnz short L_6ed39
         mov edi,0x20000
+%ifdef PLAIN_KERNEL
         call api_memory
+%else
+        call kpool_alloc                ; v3.3.38: the GPU's ring - the kernel's own pages
+%endif
         mov [rel d_6f640],rax
         test rax,rax
         jz near L_6edc2
