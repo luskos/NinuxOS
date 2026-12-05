@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.3.88** (4 December 2026)
+  - Doom, Gpu3d and Unlock follow their window's size: a double click makes them whole (T106).
 - **v3.3.87** (4 December 2026)
   - Three (or more) programs in one window: a window in a pair takes one more on a free side; all move as one (T104).
 - **v3.3.86** (4 December 2026)

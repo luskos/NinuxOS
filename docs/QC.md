@@ -390,3 +390,8 @@ No program has a `keys` line yet, so nothing changes until one is given. To try:
 - [ ] **Alt + J two windows, then Shift-drag a third over one of them**: it joins on a free side (beside or below);
   taking any of the three by its bar moves all three; each divider pulls on its own. Built in a copy, not run.
   **Result:**
+
+### v3.3.88 - Doom, Gpu3d, Unlock follow their size (T106) - to try
+- [ ] **a double click on the title of Doom** (and Gpu3d, Unlock): the window takes the screen, the view is as big as
+  fits (a whole number of times), in the middle; pulled by its corner the same. Built in a copy, not run.
+  **Result:**

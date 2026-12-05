@@ -32,11 +32,7 @@ def verify(a, b):
     return auth_verify("unlock:" + auth_machine(), s.strip().lower(), MAKER)
 
 
-def open(sw, sh):
-    w = 680
-    h = 300
-    x = (sw - w) // 2
-    y = (sh - h) // 2
+def _show(x, y, w, h):
     window(x, y, w, h, "Unlock")
     fill(x + 12, y + 40, w - 24, h - 52, 0x141826)
     full = verify(0, 0)
@@ -62,7 +58,22 @@ def open(sw, sh):
         text(x + 30, y + 214, me[32:], 0xFFFFFF)
         fill_round(x + 40, y + 240, 30, 30, 0x3060C0, 8)
     text(x + 30, y + h - 24, "ESC closes", 0x9AA0B6)
+    return 0
+
+
+def open(sw, sh):
+    w = 680
+    h = 300
+    x = (sw - w) // 2
+    y = (sh - h) // 2
+    _show(x, y, w, h)
+    asked = window_w()                  # v3.3.88 (T106): pulled by its corner, made whole by a double click
     while 1:
-        if poll() == 1:
+        e = poll()
+        if e == 3:
+            w = window_w()
+            h = window_h()
+            _show(x, y, w, h)
+        if e == 1:
             if key() == 27:
                 return 1

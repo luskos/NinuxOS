@@ -65,11 +65,31 @@ def _say(t, c):
     text(WX + 4, WY + PH * DOT + 4, t, c)
 
 
+FX = 0          # v3.3.88 (T106): where the window's frame begins; the picture is DOT times as big as fits in it
+FY = 0
+
+
+def _fit():
+    global WX, WY, DOT
+    ww = window_w()
+    wh = window_h()
+    DOT = min((ww - 16) // PW, (wh - 66) // PH)
+    if DOT < 1:
+        DOT = 1
+    window(FX, FY, ww, wh, "Gpu3d - the GPU of the guest")
+    fill(FX + 2, FY + 34, ww - 4, wh - 36, 0x101018)
+    WX = FX + (ww - PW * DOT) // 2
+    WY = FY + 34
+    return 0
+
+
 def open(sw, sh):
-    global WX, WY
+    global WX, WY, FX, FY
     WX = (sw - PW * DOT) // 2
     WY = (sh - PH * DOT) // 2 - 10
-    window(WX - 8, WY - 34, PW * DOT + 16, PH * DOT + 66, "Gpu3d - the GPU of the guest")
+    FX = WX - 8
+    FY = WY - 34
+    window(FX, FY, PW * DOT + 16, PH * DOT + 66, "Gpu3d - the GPU of the guest")
     if g3_ready() == 0:
         fill(WX, WY, PW * DOT, PH * DOT, 0x101018)
         text(WX + 20, WY + 40, "No GPU yet: type  guest start  in the shell (the guest on a core of its own),", 0xFFFFFF)
@@ -88,9 +108,12 @@ def open(sw, sh):
     frames = 0
     t0 = ticks()
     fps = 0
+    asked = window_w()                  # (T106) its window can be pulled and made whole
     running = 1
     while running == 1:
         e = poll()
+        if e == 3:
+            _fit()
         if e == 1:
             k = key()
             if k == 27:

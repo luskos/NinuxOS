@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.3.87 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.3.88 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1715,6 +1715,12 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.3.88** **T106: Doom, Gpu3d and Unlock follow their size.** Left: the programs whose picture has a size of its own. Doom
+(320 x 200) and Gpu3d (320 x 240) showed theirs twice as big, always; now, pulled by the corner or made whole by a
+double click on the title, the picture is shown the biggest whole number of times that fits, in the middle of the
+window (on a 1920 x 1080 screen Doom is 5 times: 1600 x 1000). Unlock lays itself out in the size it is given. Left
+as it is: Bags (a grid of places, and without a frame when its look says so) and MarsCraft (not to be touched).
+Built in a copy, not tried in QEMU.
 - [ ] **v3.3.87** **T104: three (or more) programs in one window.** Left in v3.3.43: "a pair of pairs". A window may now stand in more
 than one pair: let go with Shift over a window that is in a pair already, the one dropped joins it on a side still
 free - beside it or below it (the side chosen; taken: the other; both taken: nothing). The pairs make a tree, so
@@ -5165,7 +5171,9 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.87):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.88):
+      134. (v3.3.88, T106) open Doom, double click its title - the view fills the screen, sharp (whole dots); again - back; pull
+its corner. The same with Gpu3d (the guest running) and Unlock.
       133. (v3.3.87, T104) Alt + J two windows (Npad and Deskoff), then drag a third (Printer) by its bar with Shift held and let
 go over one of them: it joins beside or below; take any of the three by its bar - all three move; pull each divider.
       132. (v3.3.86, T103) plug a USB printer into a USB 3 port, the shell: `mnt` - the log says "[usb] a printer on USB". In

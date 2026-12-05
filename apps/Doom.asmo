@@ -592,11 +592,33 @@ def draw(x, y):
     icon_name(x, y, "Doom")
 
 
+FX = 0          # v3.3.88 (T106): where the window's frame begins; the picture is DOT times as big as fits in it
+FY = 0
+
+
+def _fit():
+    # pulled by its corner or made whole by a double click: the biggest whole DOT that fits, the view in the middle
+    global WX, WY, DOT
+    ww = window_w()
+    wh = window_h()
+    DOT = min((ww - 16) // COLS, (wh - 42) // ROWS)
+    if DOT < 1:
+        DOT = 1
+    window(FX, FY, ww, wh, "Doom - E1M1")
+    fill(FX + 2, FY + 34, ww - 4, wh - 36, 0x000000)
+    WX = FX + (ww - COLS * DOT) // 2
+    WY = FY + 34 + (wh - 42 - ROWS * DOT) // 2
+    return 0
+
+
 def open(sw, sh):
-    global WX, WY, px, py, pa, mapview
+    global WX, WY, FX, FY, px, py, pa, mapview
     WX = (sw - COLS * DOT) // 2
     WY = (sh - ROWS * DOT) // 2
-    window(WX - 8, WY - 34, COLS * DOT + 16, ROWS * DOT + 42, "Doom - E1M1")
+    FX = WX - 8
+    FY = WY - 34
+    window(FX, FY, COLS * DOT + 16, ROWS * DOT + 42, "Doom - E1M1")
+    asked = window_w()                  # (T106) its window can be pulled and made whole
     if _load() == 0:
         text(WX + 20, WY + 40, "The object doom_e1m1 is not in the cabinet.", 0xFFFFFF)
     else:
@@ -604,6 +626,10 @@ def open(sw, sh):
     running = 1
     while running == 1:
         e = poll()
+        if e == 3:
+            _fit()
+            if D != 0:
+                _draw_now()
         if e == 1:
             k = key()
             moved = 1
