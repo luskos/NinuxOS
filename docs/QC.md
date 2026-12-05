@@ -701,3 +701,5 @@ No program has a `keys` line yet, so nothing changes until one is given. To try:
   all run, no '[shield]' refusal, no fault. NET (an old program) pinned in Aparathus and started from it - runs.
 - [x] **Desk mode**: Engine from its icon - runs.
   **Result:** OK in QEMU (-cpu max, 2 GB). To try on the Y520: desk mode, every program in turn; the log.
+### v3.4.58 - T188 written (the kernel anew, NinuxOS 4) - only TODO changed
+- [x] Nothing in the system changed: the code and the stick as v3.4.57.

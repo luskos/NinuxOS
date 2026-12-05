@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.4.58** (5 December 2026)
+  - T188 written: the kernel written anew from a description - NinuxOS 4 (imperative, not begun).
 - **v3.4.57** (5 December 2026)
   - T70: the runtime reads the cabinet through copies (0x36 - 0x38), the doors take cabinet objects as handles; ownpages on by default again; old programs as before.
 - **v3.4.56** (5 December 2026)

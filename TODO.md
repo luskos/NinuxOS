@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.4.57 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.4.58 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -127,6 +127,51 @@ better design and usage flow, more reliable, this must be ensured". So every cha
 slower), does it give the everyday user what others sell, is the flow better, is it more reliable - and a QC batch
 checks the last.
 
+## IMPERATIVE - the kernel written anew: NinuxOS 4 (the owner, 5 December 2026)
+
+- [ ] **T188. The kernel written anew from a description, not kept as a disassembly with addresses - it leads
+  NinuxOS 4 (the owner, 5 December 2026: "the kernel must not be disassembled code with addresses, so that we can
+  work with it normally ... describe everything it can do and begin rewriting the whole kernel in a new version, with
+  a task to test everything with the rewritten kernel ... this will lead a new main version of Ninux").** Why:
+  kernel/Kernel.kasm (52 000 lines) is the v2.9.59 kernel recovered by tools/kdis from its bytes - 4 900 labels named
+  by address (fn_/L_/d_ADDR), tables of fixed places, data reached by absolute numbers (0x43f60 the tasks, 0x1a000
+  the kernel's PD, d_11220 the doors' marks ...), 146 patches that must keep every byte's place (`%ifdef PLAIN_KERNEL
+  / call near X / times N nop`), new code put aside in New.kasm (14 000 lines). Every change is done on tiptoe: a
+  name that clashes with Kernel.sym.inc, a byte too many, a table read as code (v3.4.51 Network). A kernel of our own
+  words is the ground the rest stands on - T70 (own tables, SMAP), T90, T117 paging, T186 trust by key, the desk on
+  its own tables, the drivers.
+  **What is done, in order - each step its own release, the old kernel builds and runs until the last one:**
+  (a) **The map - everything the kernel does, written down** (docs/KERNEL4.md): the start (the loader in front, real
+  -> long mode, the extension unpacked at 1 MB, the objects at 2 MB), memory (the tables, the heap, own pages, the
+  arena of 8 MB), the multiplexer (8 tasks at 0x43f60, the slots, the guard, the faults and the red line), the doors
+  (each number: what it takes, what it checks, what it gives back; the programs function 0x118 and its services up to
+  0x38), the cabinet (cabinet_entry, objects, META, drawers, keys), the screen (the card, pictures, letters, the
+  desk / deskoff), input (keyboard, mouse, touchpad on I2C), disks (AHCI, NVMe, USB, the stick, the Vault, the Key),
+  the suits (Network, Sound, Chips, Light, Rays, Tuner, USB12, Words, Tools, Puffer, Bench - 24 000 lines), the
+  guests (Linux, Windows wrapped - 7 500 lines with Vault, Key, Deskoff), the switches (`sys ...`), the log, the
+  shield. For every door and service: its inputs, its outputs, its errors - this list becomes the tests of (d).
+  Every fixed address in it named: what lives there and who reads it.
+  (b) **The layout of NinuxOS 4's kernel**: sources by part (start, memory, tasks, doors, cabinet, screen, input,
+  disks, suits, guests), every place by name and laid out by the assembler, the tables built from lists (no hand-put
+  bytes), the doors described once in a table that makes both their dispatch and their checks (door_check, handle_ok
+  and d_0ebd1 become one), the protection T70 has added (own tables, NX, SMEP, the copies of the cabinet) in it from
+  the start; the ABI programs see (the doors' numbers, the registers, the objects' heads, the runtime's NINUX_API)
+  kept the same - no program written anew for it.
+  (c) **Written part by part**, each part beside the old one: the new part built in, the old one left out, the same
+  programs run; a part that does not run as before is not taken. First the parts with the most patches (doors,
+  memory, tasks), the suits and guests last.
+  (d) **The full test of the new kernel** (test/kernel4/ - scripts for tools/qemu/qrun.py, and a sheet in
+  docs/QC_RUN.md for the Y520): every door and service of the map (a) called with good and bad inputs - what comes
+  back as described, a bad address refused, nothing in the log that should not be; every program of the cabinet
+  started and closed, desk mode and deskoff, `ownpages on`; the old programs (NET, Studio); the start on UEFI and
+  BIOS, from the stick and from the disk; Puffer writing a stick; the net (mnet, Printer), sound, the guests; the
+  switches; a fault in a program (the red line, the system goes on). Run after each part of (c) and at the end in
+  full; the old kernel's results are the yardstick.
+  (e) **NinuxOS 4.0.00**: when (d) passes in full on QEMU and the owner's Y520, the old Kernel.kasm, the patches and
+  Kernel.sym.inc are retired, VERSION goes to 4, and from then a kernel change is an ordinary edit.
+  Not begun (v3.4.58: written). The 3.4 line goes on meanwhile - its fixes are written so they can be carried over
+  (in New.kasm, by name).
+
 ## Partial tasks - begun, not finished (the owner, 5 December 2026)
 
 Open tasks with a step already done and a part left (each written in full further down - search "**T<number>.";
@@ -151,7 +196,8 @@ the list is made from the entries: an open task with a [vX] step and a "Left"). 
 
 Only the number and a few words - each task is written out in full further down (search "**T<number>.").
 
-**Kernel** (kernel/*.kasm, its suits; the machine itself): T27 governor mode (NinuxOS on every disk) - T66 Gearbox
+**Kernel** (kernel/*.kasm, its suits; the machine itself): **T188 IMPERATIVE: the kernel written anew from a
+description - NinuxOS 4 (written v3.4.58, not begun)** - T27 governor mode (NinuxOS on every disk) - T66 Gearbox
 (Windows drivers wrapped; Wi-Fi first) - T69 - T90 protection (NX, SMEP/SMAP, checked addresses, fences, own objects
 only, proved start, self-check, signed updates, closed network, keys to the front program, sticks, DMA ports, CPU
 leaks, rowhammer, wiping, limits, undo, the refusal log, lock, honesty, random numbers) - T91 room in the kernel ->
@@ -2058,6 +2104,11 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.4.58** **T188 written - IMPERATIVE: the kernel written anew from a description, not kept as a disassembly with addresses;
+it leads NinuxOS 4.** The map of everything the kernel does (docs/KERNEL4.md), the layout of the new kernel by
+parts with every place by name and the programs' ABI kept, the parts written one by one beside the old, the full
+test of the new kernel (every door and service, every program, both starts, Puffer, the net, the guests), then
+4.0.00. Not begun; only the TODO changed.
 - [ ] **v3.4.57** **T70: the cabinet read through copies - `ownpages on` by default again, and the programs run with it (tried in
 QEMU).** A program behind ownpages sees only its own memory; the runtime read the cabinet's objects in place, so in
 v3.4.54 every program stopped. Now what a program reads of an object itself is a copy in its own memory, made by the
@@ -5975,7 +6026,7 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.57):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.58):
       203. (v3.4.57) A fresh stick, desk mode: every program in turn runs; no "[shield] ... refused", no page fault in log.
       202. (v3.4.56) Aparathus from the desk: slide the screens, pin a program and send it out, answer in Messages, a wallpaper.
       201. (v3.4.55) Desk mode: Npad, Engine, Printer, Base, a game run. Deskoff: sys ownpages on, start npad - red line 'Npad'.
