@@ -489,10 +489,10 @@ No program has a `keys` line yet, so nothing changes until one is given. To try:
   **Result:**
 
 ### v3.4.05 - no shadows after putting away, nor after `run` in Deskoff (T163) - to try
-- [ ] **a window put away** (its middle button, the bubble, the desk key): nothing of it or its shadow stays.
-- [ ] **Deskoff in a window, `run calc`, ESC in Calc**: Deskoff's own frame whole again, nothing of Calc left. Built in a
+- [x] **a window put away** (its middle button, the bubble, the desk key): nothing of it or its shadow stays.
+- [x] **Deskoff in a window, `run calc`, ESC in Calc**: Deskoff's own frame whole again, nothing of Calc left. Built in a
   copy, not run.
-  **Result:**
+  **Result:** the owner, 5 December 2026: "no traces are left any more" - T163 closed (v3.4.40).
 
 ### v3.4.06 - the first widget, an analog clock (T176) - to try
 - [ ] **the desk's menu, "Widget: the clock"**: an analog clock in the upper right, the second hand moving; windows go

@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.4.40** (5 December 2026)
+  - T163 closed by the owner: no traces left after a window closes, is put away, or a program ends in Deskoff.
 - **v3.4.39** (5 December 2026)
   - T183: docs/QC_RUN.md - the open QC points by program in one pass; Deskoff put / show / call.
 - **v3.4.38** (5 December 2026)

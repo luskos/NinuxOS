@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.4.39 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.4.40 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -142,7 +142,6 @@ the list is made from the entries: an open task with a [vX] step and a "Left"). 
 - **T03** More desks when the screen is split (left: a desk of its own in every part) - last step v3.4.28
 - **T08** The interface can slide (lists and the wheel done; left: pages and panels, a USB mouse's wheel) - last step v3.4.20
 - **T12** XML - last step v3.4.04
-- **T163** No shadows left behind - last step v3.4.05
 - **T69** Data is never carried out, code is never written - last step v3.3.36
 - **T70** The kernel's own switches of the processor turned on - last step v3.3.54
 - **T71** Every address a program hands the system is looked at - last step v3.3.80
@@ -1228,12 +1227,12 @@ the formats and the rest we shall think of later." So these three stand before t
 
 - [ ] **T66. Gearbox** (the owner, 11 October 2026) - so that drivers need not be written: on a Windows machine the driver that is loaded there (NVIDIA's, say) is cloned; in NinuxOS a program, the gearbox, loads the clone and gives it everything it needs - the driver is Windows' own and believes it runs on Windows; the gearbox makes only what it asks for and passes it a stream of what is to be worked on: a tunnel in and out of the closed clone. [Claude: the idea is real and has been done - for the drivers of network cards (ndiswrapper on Linux ran Windows' Wi-Fi drivers for years), because a network driver speaks to Windows through one small, written-down gate (NDIS: some hundreds of functions). There it is the best way to Wi-Fi without a driver for every chip, and worth doing. For a GPU it is another size of thing: a graphics driver is two halves (one in the kernel, one inside every program that draws) that lean on the whole of Windows - its memory manager, its scheduler, its graphics kernel with thousands of calls, Direct3D above - and are signed and check where they run; to carry one is to write a large part of Windows anew, which ReactOS has tried for twenty-five years. Surer roads to a GPU: the picture the firmware gives (as now); the makers' open drivers of Linux read and written anew (Intel, AMD; NVIDIA has opened its kernel part); virtio-gpu in a virtual machine. A cloned driver is the maker's: a person may carry his own from his own Windows, the system may not come with it. To decide: begin the gearbox with Wi-Fi.]
 
-- [ ] **T163. No shadows left behind (the owner, 4 December 2026)** - *his words*: "there is shadows left after
+- [x] **T163. No shadows left behind (the owner, 4 December 2026)** - *his words*: "there is shadows left after
   programs were closed or minimized so hard refresh after or bug clearance". When a window closes or goes down to the
   taskbar, the place it stood - and its soft shadow (window_shadow, 4 dots lower, 10 wide), and the outlines of the
   closing (T150) - must be drawn anew from what lies under it: the desk's picture, the icons, the windows behind. First
   find which way leaves them (close by ESC, by the red button, by kill, minimised, a program that ends by itself), then
-  one repaint of the whole place with its shadow's margin; a full repaint of the desk as the last resort. [v3.3.33: a window that closes has the whole screen composed again (mux_free_task) - Langs left a pale ghost of itself, now nothing (seen in QEMU). Left: minimising (a program whose META names its buttons), a program `run` inside Deskoff.] [v3.4.05: a window put away composes the whole screen again (park_whole); Deskoff takes its window back after `run`. To be seen by the owner.]
+  one repaint of the whole place with its shadow's margin; a full repaint of the desk as the last resort. [v3.3.33: a window that closes has the whole screen composed again (mux_free_task) - Langs left a pale ghost of itself, now nothing (seen in QEMU). Left: minimising (a program whose META names its buttons), a program `run` inside Deskoff.] [v3.4.05: a window put away composes the whole screen again (park_whole); Deskoff takes its window back after `run`. To be seen by the owner.] [Closed v3.4.40 - the owner, 5 December 2026: "no traces are left any more, close this point".]
 
 ### B. Languages
 
@@ -1935,6 +1934,9 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.4.40** **T163 closed: no shadows left behind (the owner, 5 December 2026: "no traces are left any more, close this point").**
+A window closed (v3.3.33), put away (v3.4.05) or a program run inside Deskoff (v3.4.05) leaves nothing of itself or of
+its shadow. Marked in TODO, docs/QC.md and docs/QC_RUN.md (3.3, 6.1); out of the list of partial tasks.
 - [ ] **v3.4.39** **T183 begun: the QC run - docs/QC_RUN.md; Deskoff's put, show, call.** The owner: "sometimes I am confused what to
 test." All 102 open points of docs/QC.md gathered by program, in the order of one pass through the system (the start,
 the shell's words, the desk, joined windows, sliding lists, Deskoff, the programs, the phone), in Bulgarian, each with
@@ -5730,7 +5732,8 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.39):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.40):
+      186. (v3.4.40) nothing new to try - a point closed.
       185. (v3.4.39) docs/QC_RUN.md from the top, the result after each arrow. In Deskoff: `put figlet_in Hi`, `call figlet
 render` (answered 6), `show figlet_out`. Built in a copy, not run.
       184. (v3.4.38) In Deskoff (the console): `pup` lists pup_strings; `pup show strings` its functions; `pup needs figlet`
