@@ -679,6 +679,9 @@ def show(k):
         return 0
     pid = sys(2, 0, 0, 0)
     if pid == 0:
+        if k == 9:
+            sys(54, SFD, 17926, VI)
+            sys(1, 0, 0, 0)
         if k == 0 or k == 2 or k == 3:
             sys(54, SFD, 17926, VI)
         elif k == 4:
@@ -689,6 +692,9 @@ def show(k):
             sys(54, SFD, 17921, VI)
             poke(VI + 84, 0)
         sys(1, 0, 0, 0)
+    if k == 9:
+        pause(1)                                             # left waiting: the kernel keeps the chip powered
+        return 0
     w = 0
     lim = 30
     if k == 3 or k == 4:
@@ -904,6 +910,17 @@ def kick(off):
     return 1
 
 
+def regs(y):
+    # the chip's interrupt registers on the screen: enable (0x50), status (0x54), low and high halves
+    word("EN", 18, y, 3, colour(200, 200, 200))
+    shownum(peek(MDPM + 80) & 65535, 70, y, 3, colour(120, 220, 120))
+    shownum((peek(MDPM + 80) >> 16) & 65535, 220, y, 3, colour(120, 220, 120))
+    word("ST", 18, y + 30, 3, colour(200, 200, 200))
+    shownum(peek(MDPM + 84) & 65535, 70, y + 30, 3, colour(120, 220, 120))
+    shownum((peek(MDPM + 84) >> 16) & 65535, 220, y + 30, 3, colour(120, 220, 120))
+    return 0
+
+
 def kicktest():
     # 100-104 overlay 0 started by hand, 200-204 DMA P, 300-304 DMA S - the owner says if the number moved
     m = 0
@@ -911,6 +928,8 @@ def kicktest():
         i = 0
         while i < 5:
             bignum((m + 1) * 100 + i)
+            box(0, 460, W, 70, colour(8, 12, 20))
+            regs(470)
             if m == 0:
                 kick(4)
             if m == 1:
@@ -1042,9 +1061,13 @@ def main():
         else:
             shownum(r, 100, 420, 3, colour(255, 120, 120))
         bignum(1)
+        if r > 0:
+            regs(470)
         STUCK = 0
-        show(0)
-        pause(2)
+        show(9)
+        if r > 0:
+            box(0, 460, W, 70, colour(8, 12, 20))
+            regs(470)
         kicktest()
         q = fromp()
         poke(RES, q)
