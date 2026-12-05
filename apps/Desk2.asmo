@@ -1731,7 +1731,7 @@ def run(a, b):
             elif cabinet_changes() != seen_cabinet:
                 _look_new()                         # (v3.1.89: Settings may have changed the look - everything is drawn by the new one)
                 _look_tell()
-                _layout_load()                      # v3.4.12 (T114): Deskset may have changed the desk's parts
+                _slide_load()                       # v3.4.12 (T114), v3.4.13 (T176): Deskset may have changed the parts or widgets
                 _collect()
                 _all()
                 t = _notes()                    # a program has given a notice: the text `notices` grew

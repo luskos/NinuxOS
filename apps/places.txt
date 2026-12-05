@@ -41,3 +41,6 @@ zipper     system      # v3.3.13 (T47): among the system programs of the menu (d
 storetry   archive     # v3.3.15 (T154 step 3): the store tried on this machine
 keeper     archive     # v3.3.17 (T154 step 5, T73): the keeper of the store, run by the kernel
 langley    system      # v3.3.30 (T157; Langley since v3.3.48): the languages opened and changed by the one who speaks them
+batteryw   archive     # v3.4.13 (T176): the widgets - drawn by the desk, found by their names, not started from it
+calendw    archive
+notew      archive

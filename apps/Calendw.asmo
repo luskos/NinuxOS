@@ -1,0 +1,51 @@
+# Calendw.asmo - the calendar widget: today, as a leaf of a calendar on the desk (NinuxOS v3.4.13; T176).
+#
+# A widget (T176, as the clock): one socket, draw(x, y), drawn by the desk under the windows once a second. The day of
+# the week on a red band, the day of the month large, the month and the year under it - from the system's time; the
+# day of the week is counted from the date (Sakamoto's way, whole numbers only). Turned on and off in Deskset or the
+# desk's menu.
+
+META = {"type": "widget", "label": "Calendar", "kind": "widget", "size": "132",
+        "about": "Today, as a leaf of a calendar on the desk (a widget, T176)"}
+
+DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
+MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October",
+          "November", "December"]
+SAK = [0, 3, 2, 5, 0, 3, 5, 1, 4, 6, 2, 4]
+
+
+def _num(t, a, n):
+    v = 0
+    i = 0
+    while i < n:
+        v = v * 10 + ord(t[a + i]) - 48
+        i = i + 1
+    return v
+
+
+def _weekday(y, m, d):
+    if m < 3:
+        y = y - 1
+    return (y + y // 4 - y // 100 + y // 400 + SAK[m - 1] + d) % 7
+
+
+def draw(x, y):
+    t = system("time")                          # "YYYY-MM-DD HH:MM:SS"
+    fill_round(x, y, 132, 132, 0xF2F4FA, 26)
+    if len(t) < 10:
+        text(x + 30, y + 58, "no date", 0x3A4060)
+        return 0
+    yr = _num(t, 0, 4)
+    mo = _num(t, 5, 2)
+    dy = _num(t, 8, 2)
+    if mo < 1 or mo > 12:
+        return 0
+    wd = DAYS[_weekday(yr, mo, dy)]
+    fill_round(x, y, 132, 30, 0xF35336, 26)
+    fill(x, y + 16, 132, 14, 0xF35336)
+    text(x + 66 - len(wd) * 4, y + 8, wd, 0xFFFFFF)
+    s = str(dy)
+    text_big(x + 66 - len(s) * 12, y + 44, s, 0x1A1F33, 3)
+    m = MONTHS[mo - 1] + " " + str(yr)
+    text(x + 66 - len(m) * 4, y + 104, m, 0x3A4060)
+    return 1

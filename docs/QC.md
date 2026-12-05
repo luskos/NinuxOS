@@ -528,3 +528,8 @@ No program has a `keys` line yet, so nothing changes until one is given. To try:
   N, >_ and the bubbles stand in the middle and still work; "3 One bar" - only the bar; "1 Desk2" - all back; the desk
   stays so after a restart. Desk2 is 117 KB now. Built in a copy, not run.
   **Result:**
+
+### v3.4.13 - more widgets (T176) - to try
+- [ ] **Deskset, Widgets**: Clock, Calendar, Battery, Note each put on and off the desk; the calendar shows today, the
+  battery its level, the note the text `note` (written in Npad). Built in a copy, not run.
+  **Result:**

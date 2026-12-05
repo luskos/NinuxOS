@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.4.12 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.4.13 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1748,6 +1748,12 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.4.13** **T176, more widgets.** Three more beside the clock, each an object of the kind widget drawn by the desk once a
+second: the calendar (calendw - the day of the week on a red band, the day large, the month and the year), the
+battery (batteryw - drawn as iOS draws it, green while it charges, red under a fifth, the number large) and a note
+(notew - the text object `note` on a yellow square; written with Npad). All four are chosen in Deskset, under the
+desk's parts, and kept in widgets_on as before; the desk takes a change at once. The new widgets lie in the drawer
+archive (apps/places.txt) - the top of the cabinet is full, and a widget is found by its name.
 - [ ] **v3.4.12** **T114, the desk put together from its parts - the first step.** The desk's parts are written in one text object,
 desk_layout: a part a line, its name and then on / off - the start button, the shell's button, the running programs'
 bubbles (left / middle), the tray, the bags, the desktops' switcher, the icons, the curtain's peek, the widgets. Desk2
@@ -5390,7 +5396,10 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.12):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.13):
+      159. (v3.4.13, T176) Deskset: the chips Clock, Calendar, Battery, Note - each puts its widget on the desk's right side or
+takes it off; the calendar shows today; the battery its level (or "no battery"); Npad: write the text `note` - the
+note shows it within a second.
       158. (v3.4.12, T114) the right button on the desk, "The desk's parts ...": Deskset opens; untick the icons - the desk is
 empty of icons; "2 The middle" - the N, >_ and the bubbles stand in the middle of the bar, clicks on them still work
 (a bubble puts away / shows, its right button closes); "3 One bar" - only the bar; "1 Desk2" - all back; after a
@@ -6935,7 +6944,10 @@ behind home connections, abuse, emergency calls, law). Joins T118. Not begun: th
   watch all the time. Which are seen is chosen in the system's settings (Switches or Looks), not by opening them.
   The first, to try the way: an analog clock. [Claude: the desk draws them under the windows, on the desk's own
   layer; each a small object (META `kind: widget`, its place and size kept), drawn by the desk at its own pace
-  (a clock once a second) - no task of its own, no window frame.] [v3.4.06: the first - the clock (clockw), drawn by Desk2 once a second, turned on in the desk's menu. Left: more widgets, a place of the user's choosing, the choice in Looks.]
+  (a clock once a second) - no task of its own, no window frame.] [v3.4.06: the first - the clock (clockw), drawn by Desk2 once a second, turned on in the desk's menu. Left: more widgets, a place of the user's choosing, the choice in Looks.] [v3.4.13: three more - the calendar
+  (calendw), the battery (batteryw), a note (notew, the text object `note`); all four chosen in Deskset (the desk's
+  parts), kept in widgets_on; the new ones lie in the drawer archive, found by name. Left: a place of the user's
+  choosing (dragged), a widget of the network (the weather).]
 - [ ] **T177. Sharing peer to peer - the NinuxOS network's own way to give apps, games and files (the owner,
   v3.3.80)** - an app shared in the NinuxOS network is in the official list, and the machines nearest seed it, so it
   comes fastest. Not seen as a torrent program of its own: the store is its face. The owner's central computer has

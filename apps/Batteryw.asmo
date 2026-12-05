@@ -1,0 +1,38 @@
+# Batteryw.asmo - the battery widget: how full the battery is, watched from the desk (NinuxOS v3.4.13; T176).
+#
+# A widget (T176, as the clock): an object of the kind widget with one socket, draw(x, y), drawn by the desk under the
+# windows once a second. A large battery as iOS draws it - the outline, the level inside (green while it charges, red
+# under a fifth), the number large under it, and the word: charging, on the battery, or no battery (a desktop machine).
+# Turned on and off in Deskset (the desk's parts) or the desk's menu; the desk keeps the choice in widgets_on.
+
+META = {"type": "widget", "label": "Battery", "kind": "widget", "size": "132",
+        "about": "How full the battery is, on the desk (a widget, T176)"}
+
+
+def draw(x, y):
+    fill_round(x, y, 132, 132, 0x1A1F33, 26)
+    b = battery()
+    fill_round(x + 22, y + 26, 80, 40, 0xC9CEDE, 10)
+    fill_round(x + 25, y + 29, 74, 34, 0x1A1F33, 8)
+    fill_round(x + 104, y + 38, 6, 16, 0xC9CEDE, 3)
+    if b < 0:
+        text(x + 42, y + 38, "none", 0x9AA0B6)
+        text(x + 18, y + 86, "no battery", 0x9AA0B6)
+        return 0
+    pct = b & 255
+    st = b >> 8
+    c = 0xF2F4FA
+    word = "on the battery"
+    if (st & 2) != 0:
+        c = 0x34C759
+        word = "charging"
+    elif pct < 20:
+        c = 0xFF3B30
+    w = 68 * pct // 100
+    if w < 4:
+        w = 4
+    fill_round(x + 28, y + 32, w, 28, c, 6)
+    s = str(pct) + "%"
+    text_big(x + 66 - len(s) * 8, y + 78, s, 0xF2F4FA, 2)
+    text(x + 66 - len(word) * 4, y + 110, word, 0x9AA0B6)
+    return 1

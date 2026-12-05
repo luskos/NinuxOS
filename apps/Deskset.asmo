@@ -21,10 +21,13 @@ LABELS = ["The start button (N)", "The shell's button (>_)", "The running progra
           "The icons on the desk", "The curtain's peek at the top", "The widgets"]
 ON = [1, 1, 0, 1, 1, 1, 1, 1, 1]       # tasks: 0 on the left, 1 in the middle
 LOOKS = ["Desk2", "The middle", "One bar"]
+WN = ["clockw", "calendw", "batteryw", "notew"]     # v3.4.13 (T176): the widgets, chosen here (the desk keeps widgets_on)
+WL = ["Clock", "Calendar", "Battery", "Note"]
+WON = [0, 0, 0, 0]
 WX = 0
 WY = 0
 WW = 560
-WH = 440
+WH = 500
 RH = 30
 sel = 0
 said = "Each change is written at once into desk_layout - the desk follows it."
@@ -61,6 +64,37 @@ def _load():
                     else:
                         ON[j] = 1
                 j = j + 1
+
+
+def _wload():
+    have = load_text("widgets_on").split("\n")
+    k = 0
+    while k < len(WN):
+        WON[k] = 0
+        if WN[k] in have:
+            WON[k] = 1
+        k = k + 1
+
+
+def _wturn(k):
+    global said
+    WON[k] = 1 - WON[k]
+    t = ""
+    j = 0
+    while j < len(WN):
+        if WON[j] == 1:
+            if len(t) > 0:
+                t = t + "\n"
+            t = t + WN[j]
+        j = j + 1
+    if save_text("widgets_on", t) != 0:
+        said = "widgets_on could not be written."
+        return 0
+    w = "on the desk"
+    if WON[k] == 0:
+        w = "taken off the desk"
+    said = "The widget '" + WL[k] + "': " + w + "."
+    return 1
 
 
 def _save():
@@ -157,6 +191,16 @@ def _show():
     while i < len(NAMES):
         _row(i)
         i = i + 1
+    y = WY + 92 + len(NAMES) * RH + 8
+    text(WX + 16, y + 5, "Widgets:", 0x9AA0B6)
+    k = 0
+    while k < len(WN):
+        c = 0x2A2A3C
+        if WON[k] == 1:
+            c = 0x3A7A4A
+        fill_round(WX + 100 + k * 110, y, 100, 26, c, 8)
+        text(WX + 150 + k * 110 - len(WL[k]) * 4, y + 5, WL[k], 0xF5F4FF)
+        k = k + 1
     fill(WX + 2, WY + WH - 54, WW - 4, 52, 0x20283A)
     text(WX + 12, WY + WH - 48, said[:(WW - 24) // 8], 0xFFFFFF)
     text(WX + 12, WY + WH - 26, "Up / Down  Space turns  1 2 3 a ready look  ESC", 0x707890)
@@ -164,6 +208,12 @@ def _show():
 
 def _click(mx, my):
     global sel
+    y = WY + 92 + len(NAMES) * RH + 8
+    if my >= y and my < y + 26 and mx >= WX + 100:
+        k = (mx - WX - 100) // 110
+        if k < len(WN) and (mx - WX - 100) % 110 < 100:
+            return _wturn(k)
+        return 0
     if my >= WY + 40 and my < WY + 66:
         k = (mx - WX - 120) // 140
         if mx >= WX + 120 and k >= 0 and k < 3 and (mx - WX - 120) % 140 < 128:
@@ -187,6 +237,7 @@ def _click(mx, my):
 def open(sw, sh):
     global WX, WY, sel
     _load()
+    _wload()
     WX = (sw - WW) // 2
     WY = (sh - 34 - WH) // 2
     if WY < 0:

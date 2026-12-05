@@ -1,0 +1,30 @@
+# Notew.asmo - the note widget: a short text kept in sight on the desk (NinuxOS v3.4.13; T176).
+#
+# A widget (T176, as the clock): one socket, draw(x, y), drawn by the desk under the windows once a second. It shows
+# the text object `note` - the first lines that fit, on a yellow square as a paper note. The note is written with any
+# editor (Npad: open `note`); a change is seen within a second. Turned on and off in Deskset or the desk's menu.
+
+META = {"type": "widget", "label": "Note", "kind": "widget", "size": "132",
+        "about": "A short text kept in sight on the desk - the text object note (a widget, T176)"}
+
+
+def draw(x, y):
+    fill_round(x, y, 132, 132, 0xF7D154, 18)
+    fill(x + 12, y + 22, 108, 1, 0xD9B23A)
+    text(x + 12, y + 6, "note", 0x6B5410)
+    t = load_text("note")
+    if len(t) == 0:
+        text(x + 12, y + 30, "Npad: write", 0x6B5410)
+        text(x + 12, y + 48, "the text", 0x6B5410)
+        text(x + 12, y + 66, "'note'", 0x6B5410)
+        return 0
+    row = 0
+    for ln in t.split("\n"):
+        ln = ln.replace(chr(13), "")
+        while len(ln) > 0 and row < 6:
+            text(x + 12, y + 30 + row * 16, ln[:13], 0x2A220A)
+            ln = ln[13:]
+            row = row + 1
+        if row >= 6:
+            break
+    return 1

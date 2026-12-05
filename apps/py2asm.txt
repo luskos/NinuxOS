@@ -69,3 +69,6 @@ Clockw.asmo    clockw         # v3.4.06 (T176): the clock widget
 Forms.asmo     forms          # v3.4.04 (T12 - T14): a window drawn from XML, JSON or CSV
 PyNamp.asmo   pynamp
 Deskset.asmo  deskset
+Batteryw.asmo batteryw
+Notew.asmo    notew
+Calendw.asmo  calendw
