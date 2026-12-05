@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.4.48 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.4.49 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -146,7 +146,6 @@ the list is made from the entries: an open task with a [vX] step and a "Left"). 
 - **T69** Data is never carried out, code is never written - last step v3.3.36
 - **T70** The kernel's own switches of the processor turned on - last step v3.3.54
 - **T74** The start is proved from the first sector on - last step v3.3.79
-- **T75** The kernel looks at itself while it runs - last step v3.3.72
 - **T76** Updates and packages only signed, never older - last step v3.3.76
 - **T176** Widgets (dragged, kept on the grid, as their own programs, in the start menu; left: more widgets) - last step v3.4.41
 
@@ -1638,9 +1637,14 @@ other ways round." A task for each fence; each says what it stops. [Claude's lis
   line was typed in the shell itself (no program running, no desk) or the kernel is the build's signed one (`strain`);
   desk_asks and the autorun can no longer reach them, a refusal is said and logged. Left: the boot sector checking
   the kernel's sum, the kernel its suits, our own Secure Boot key.]
-- [ ] **T75. The kernel looks at itself while it runs** - now and then the Sentinel's sums are taken again of the kernel's code in memory and of the tables programs call through; a change is said and the machine stops. Stops what hides inside the kernel. [v3.3.31: the cellar (T95) watches api_table and the IDT once a second - a changed line must lead into the kernel, else the machine stops; only while the floors stand (`floors on`). Left: the kernel's code itself (it mixes data, so a sum of it changes rightly), the floors on by default.] [v3.3.72: the cellar
+- [x] **T75. The kernel looks at itself while it runs** - now and then the Sentinel's sums are taken again of the kernel's code in memory and of the tables programs call through; a change is said and the machine stops. Stops what hides inside the kernel. [v3.3.31: the cellar (T95) watches api_table and the IDT once a second - a changed line must lead into the kernel, else the machine stops; only while the floors stand (`floors on`). Left: the kernel's code itself (it mixes data, so a sum of it changes rightly), the floors on by default.] [v3.3.72: the cellar
   also watches the processor's own guards - CR0.WP and EFER.NXE may not go off, EFER.SCE (a SYSCALL door the kernel
   never opens) may not come on; otherwise the machine stops. Left as before.]
+  [v3.4.49: closed (built, not run) - the floors on at every start: with no autorun written yet Switches carries
+  out `sys floors on` once Desk2 is up (AUTORUN_FIRST, apps/Switches.asmo) - after the desk, not before it, where
+  the Y520's desk did not start (v3.1.24); unticked in Switches, autorun is written without them and that stays.
+  `floors off` had made them (it begins with o) - now it says how. The kernel's code itself stays unsummed: it
+  mixes data, its sum changes rightly.]
 - [ ] **T76. Updates and packages only signed, never older** - what comes by NET to be run is taken by the build's signature alone, and never a version older than the one in place (an old fault brought back). [nx.update, nx.pack.] [v3.3.31: the build signs its version into the Sentinel's list; `update` from a stick refuses an older system (seen in QEMU). Left: the same for what comes by NET, when nx.update is written.] [v3.3.76: still waits for nx.update - nothing comes by NET to be run yet.]
 - [x] **T77. The network closed unless opened** - nothing listens until the person says so (so it is: the inbox is closed); what comes in is measured before it is read - every length against what truly arrived; a ceiling on how much one stranger may send in a time; a parcel is taken once (its number and time), so an old one cannot be played again. [v3.3.76: a frame no longer than a buffer holds; an IP packet's own length against what truly came (it
   was believed - a short packet read on past its end); DHCP's options read only as far as the message came. Left: a
@@ -1977,6 +1981,12 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.4.49** **T75 done: the floors on at every start, after the desk is up (built, not run).** A machine whose text autorun is
+not written yet starts as if it said `sys floors on`: Switches makes the floors once Desk2 has started (made before
+the desk, the Y520's desk did not start - v3.1.24; made after it, as `floors on` from the desk, they were tried).
+Untick the floors in Switches and autorun is written without them - that stays. `floors off` made the floors too
+(it begins with o); now it says they stand until the next start and how to keep them off then. The kernel's own code
+stays unsummed: it mixes data, a sum of it changes rightly.
 - [ ] **v3.4.48** **T73 done: another program's data the part asked, never the whole - the package pup_relay (built, not run).** The
 relay of the kernel hands texts, never an address, so what comes through it is only what the owner chose to give.
 pup/relay.ptn makes the asking one way for every program: ask_begin / ask (the question into the owner's box, the
@@ -5834,7 +5844,10 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.48):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.49):
+      195. (v3.4.49) On the Y520 with no autorun: the desk starts, `floors` in Deskoff says they stand; Switches shows the floors
+ticked at every start. If the desk does not come or the machine goes out: untick it in Switches (or `sys floors on`
+out of autorun) - and tell Claude.
       194. (v3.4.48) Deskoff: `pup` lists pup_relay beside pup_strings; `pup show relay` shows its functions.
       193. (v3.4.47) Two NinuxOS machines on one net: `mnet` between them as before; after a restart they still know each
 other; the log has no "[mnet] a machine came with another key".

@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.4.49** (5 December 2026)
+  - T75: the floors made at every start after the desk is up (Switches' default autorun); `floors off` no longer makes them.
 - **v3.4.48** (5 December 2026)
   - T73: pup_relay - another's data asked through the relay, the part handed back, answers only to the asker.
 - **v3.4.47** (5 December 2026)

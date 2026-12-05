@@ -2360,6 +2360,10 @@ entry_04:                               ; r12 = what follows the word
         or al,0x20
         cmp al,'o'                      ; `floors on`: made now (v3.1.24: not at the start any more)
         jne short floors_made
+        mov al,[r12+1]                  ; v3.4.49 (T75): `floors off` made them too (it begins with o) - now it says
+        or al,0x20                      ; how they are taken away
+        cmp al,'f'
+        je near floors_off
         call floor_start
 floors_made:
         cmp byte [rel floor_on],0x0
@@ -2373,15 +2377,15 @@ floors_have:
         cmp al,'q'
         jne short floors_not_quiet
         mov byte [rel floor_quiet],0x1
-        jmp short floors_say
+        jmp near floors_say
 floors_not_quiet:
         cmp al,'l'
         jne short floors_not_loud
         mov byte [rel floor_quiet],0x0
-        jmp short floors_say
+        jmp near floors_say
 floors_not_loud:
         cmp al,'t'
-        jne short floors_say
+        jne near floors_say
         lea rdi,[rel floors_says_test]
         call api_print
         mov edi,100
@@ -2391,6 +2395,13 @@ floors_not_loud:
         lea rdi,[rel floors_says_wrong]
         call api_print
         jmp near L_0b044
+floors_off:
+        lea rdi,[rel floors_says_off]
+        call api_print
+        jmp near L_0b044
+floors_says_off:
+        db 'The floors stand until the machine starts again - nothing can take the cellar away while it runs.', 10
+        db 'Not at the next start: untick the floors in Switches (or take `sys floors on` out of the text autorun).', 10, 0
 floors_say:
         lea rdi,[rel floors_says_1]
         call api_print

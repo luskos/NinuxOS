@@ -661,3 +661,8 @@ No program has a `keys` line yet, so nothing changes until one is given. To try:
 - [ ] **Deskoff**: `pup` lists pup_relay and pup_strings; `pup show relay` shows ask, question, answer,
   lines_part with what each does.
   **Result:**
+### v3.4.49 - T75 the floors at every start - to try
+- [ ] **The Y520, no autorun written**: the desk starts; a little later `floors` (Deskoff) says they stand;
+  Switches shows the floors ticked "at every start". `floors off` says they stand until the next start.
+  If the desk does not come or the machine goes out: untick the floors in Switches and tell Claude.
+  **Result:**

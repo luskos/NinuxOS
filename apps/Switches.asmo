@@ -45,6 +45,10 @@ BOOT = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
 WHY = ["", "", "", "", "", "", "", "", "always on: every save is written twice (backup get N brings one back)", ""]
 NOWHY = ["", "", "", "", "", "", "", "takes its place at the next start", "", "for the programs started after it"]
 FIRST = ["off"]     # the first line of autorun
+# v3.4.49 (T75): a machine with no autorun yet starts as if it said this - the floors made after the desk is up (on
+# the Y520 the desk did not start with them made before it, v3.1.24); untick the row and autorun is written without
+# them, which then stays
+AUTORUN_FIRST = "off" + chr(10) + "sys floors on"
 OTHER = []          # its other lines that are not this page's (run NAME, start NAME ...) - kept as they are
 
 
@@ -145,7 +149,7 @@ def _read():
     a = load_text("autorun")
     FIRST[0] = "off"
     if len(a) == 0:
-        return 0
+        a = AUTORUN_FIRST
     ls = a.split("\n")
     if len(ls) > 0 and ls[0].strip() == "on":
         FIRST[0] = "on"
@@ -496,7 +500,7 @@ def start(a, b):
     # says it was done already - Desk2 coming back from the shell does not run the lines again
     t = load_text("autorun")
     if len(t) == 0:
-        return 0
+        t = AUTORUN_FIRST                       # v3.4.49 (T75): none written yet - the floors on
     ls = t.split("\n")
     if len(ls) == 0 or ls[0].strip() == "on":
         return 0                                # Deskoff is the desktop: it carries the lines out itself
