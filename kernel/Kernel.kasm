@@ -6841,7 +6841,11 @@ api_memory:
         push rbx
         push r12
         push r13
+%ifdef PLAIN_KERNEL
         lea rax,[rdi+0x100f]
+%else
+        lea rax,[rdi+0x1017]            ; v3.4.45 (T72): 8 bytes more at the end of every block, for its fence
+%endif
         shr rax,byte 0xc
         mov r12,rax
         mov r13,[rel d_1534b]
@@ -6895,8 +6899,13 @@ L_0c9de:
         xor eax,eax
         rep stosq
         mov [rbx],r12
+%ifdef PLAIN_KERNEL
         mov rax,0x434f4c4c41
         mov [rbx+0x8],rax
+%else
+        call near fence_put             ; v3.4.45 (T72): the same, and the fence at the block's end (the same 14 bytes)
+        times 9 nop
+%endif
         lea rax,[rbx+0x10]
         pop r13
         pop r12
@@ -6945,7 +6954,12 @@ mem_free:
         jc short L_0caaa
         cmp rdx,[rel d_1535b]
         ja short L_0caaa
+%ifdef PLAIN_KERNEL
         mov qword [rax+0x8],0x0
+%else
+        call near fence_look            ; v3.4.45 (T72): the fence looked at, then the same (the same 8 bytes)
+        times 3 nop
+%endif
         mov rsi,[rax]
         add [rel d_1536b],rsi
         dec qword [rel d_1537b]

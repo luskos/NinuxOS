@@ -643,3 +643,8 @@ No program has a `keys` line yet, so nothing changes until one is given. To try:
 - [ ] **On the machine**: `key make` (once), restart - the PIN before the desk; `key away 1`, a minute without
   key or mouse - the PIN again; moving the mouse alone keeps it open.
   **Result:**
+### v3.4.45 - T77 a ceiling per stranger, T72 a fence at the end of every block - to try
+- [ ] **Daily use**: the network (pages, mail, a download), several programs opened and closed - `log` has
+  no "[guard] a block of memory was written past its end" and no "[net] one machine sent more than 3000
+  frames". If one is there: its words and the program named go to Claude.
+  **Result:**

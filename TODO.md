@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.4.44 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.4.45 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -145,12 +145,10 @@ the list is made from the entries: an open task with a [vX] step and a "Left"). 
 - **T12** XML - last step v3.4.04
 - **T69** Data is never carried out, code is never written - last step v3.3.36
 - **T70** The kernel's own switches of the processor turned on - last step v3.3.54
-- **T72** A fence at the end of every stack and bank - last step v3.3.69
 - **T73** A program sees its own objects and no others - last step v3.3.84
 - **T74** The start is proved from the first sector on - last step v3.3.79
 - **T75** The kernel looks at itself while it runs - last step v3.3.72
 - **T76** Updates and packages only signed, never older - last step v3.3.76
-- **T77** The network closed unless opened - last step v3.3.76
 - **T78** Nobody in the middle - last step v3.3.76
 - **T86** What is written over can be had back - last step v3.3.75
 - **T176** Widgets (dragged, kept on the grid, as their own programs, in the start menu; left: more widgets) - last step v3.4.41
@@ -1606,10 +1604,11 @@ other ways round." A task for each fence; each says what it stops. [Claude's lis
     form or at another time than such a program reads. Next: read how the desk fills a shielded task's queue
     (mux_event, L_5568c, the key's form in rdx/rcx/r8 vs api_poll's) and what sys_key reads after poll; then again.]
     [v3.4.43, closed - seen in QEMU by Claude (test/qemu/q_t71a_keys.txt): door 8 of a program behind the shield goes through api_table, and mux_hooks_on puts p_554d2 there while the multiplexer runs - the program's own queue, filled by mux_input only for the window in front. Two Npads, 38 letters typed into the one in front: all there, none in the one behind. v3.3.78 had read the doors as leading straight to api_poll; door_poll (v3.3.81) did the same a second time and is out of kernel/New.kasm. (2) and (3) as walked in v3.3.78.]
-- [ ] **T72. A fence at the end of every stack and bank** - a page nobody may touch after each stack and between banks, and a number at the foot of a frame that must still be there on the way back: an overrun stops at once instead of becoming somebody's way in. [v3.3.36: a page nobody may touch under every program's stack (256 KB; `switches` counts the fences). Left: the kernel's stack of each task (in the kernel's 2 MB pages), fences between the blocks of a program's memory (a page each - costly for many small ones; the PyTon heap is one block), the number at the foot of a frame (a cost on every call; PyTon checks its bounds itself).] [v3.3.69: the fence under
+- [x] **T72. A fence at the end of every stack and bank** - a page nobody may touch after each stack and between banks, and a number at the foot of a frame that must still be there on the way back: an overrun stops at once instead of becoming somebody's way in. [v3.3.36: a page nobody may touch under every program's stack (256 KB; `switches` counts the fences). Left: the kernel's stack of each task (in the kernel's 2 MB pages), fences between the blocks of a program's memory (a page each - costly for many small ones; the PyTon heap is one block), the number at the foot of a frame (a cost on every call; PyTon checks its bounds itself).] [v3.3.69: the fence under
   each task's kernel stack - its lowest page of the pool made not there (kstack_alloc; the 2 MB split into 4 KB
   pages once, kpage_present), lifted when the stack is given back (kstack_free). With `ownpages on` only, until the
   owner has run it. Left: between the blocks of a program's memory (costly), the number at the foot of a frame.]
+  [v3.4.45: closed (built, not run) - every block of api_memory is 8 bytes longer and ends in a number no program can know (fence_put / fence_look, kernel/New.kasm: the start's secret mixed with the block's place); given back without it, the log says who wrote past its end. Between blocks no page of nothing (4 KB each); the number at the foot of a frame is a compiler's work - the kernel is written by hand, PyTon checks its bounds.]
 - [ ] **T73. A program sees its own objects and no others** - today a program of the desk can read any object of the cabinet. Each should reach its own, and another's only through the relay. Stops the stealing of what a person keeps. [The owner,
   4 December 2026 - the keymaker of the Matrix, the corridors of doors: every program is an object with data, and a
   program is bound to the kinds of data its work is. A viewer of pictures opens pictures; an editor takes a picture's
@@ -1642,9 +1641,10 @@ other ways round." A task for each fence; each says what it stops. [Claude's lis
   also watches the processor's own guards - CR0.WP and EFER.NXE may not go off, EFER.SCE (a SYSCALL door the kernel
   never opens) may not come on; otherwise the machine stops. Left as before.]
 - [ ] **T76. Updates and packages only signed, never older** - what comes by NET to be run is taken by the build's signature alone, and never a version older than the one in place (an old fault brought back). [nx.update, nx.pack.] [v3.3.31: the build signs its version into the Sentinel's list; `update` from a stick refuses an older system (seen in QEMU). Left: the same for what comes by NET, when nx.update is written.] [v3.3.76: still waits for nx.update - nothing comes by NET to be run yet.]
-- [ ] **T77. The network closed unless opened** - nothing listens until the person says so (so it is: the inbox is closed); what comes in is measured before it is read - every length against what truly arrived; a ceiling on how much one stranger may send in a time; a parcel is taken once (its number and time), so an old one cannot be played again. [v3.3.76: a frame no longer than a buffer holds; an IP packet's own length against what truly came (it
+- [x] **T77. The network closed unless opened** - nothing listens until the person says so (so it is: the inbox is closed); what comes in is measured before it is read - every length against what truly arrived; a ceiling on how much one stranger may send in a time; a parcel is taken once (its number and time), so an old one cannot be played again. [v3.3.76: a frame no longer than a buffer holds; an IP packet's own length against what truly came (it
   was believed - a short packet read on past its end); DHCP's options read only as far as the message came. Left: a
   ceiling for one stranger, a parcel taken once.]
+  [v3.4.45: closed (built, not run) - one machine at most 3000 frames a second (net_ceiling, kernel/suits/Network.kasm: eight counted, the one least heard taken for a new one), the rest of the second not taken and said in the log with its address. A parcel taken once: mnet makes each session's key from fresh chance of both sides (mnet_bytes_join), so an old parcel fails its check; TCP's numbers do the rest - read, not tried.]
 - [ ] **T78. Nobody in the middle** - the machines of the local net are not believed by their word (ARP, DHCP can lie): what matters is signed and closed end to end (PROTOCOLS, part 5), and a machine is known by its key, not by its address. [The pin.] [v3.3.76: ARP - a machine known keeps its hardware address (another that says it is that address is
   not believed, logged); only machines of our own network are noted; the gateway's place is never taken for another.
   Left: what matters signed end to end, a machine known by its key.]
@@ -1964,6 +1964,14 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.4.45** **T77 and T72 done (built, not run - the owner: without QEMU).** T77: one machine may send at most 3000 frames a
+second (about 4 MB a second of full frames); the rest of that second is not taken and the log says its address (the
+first 16 of a start) - eight machines counted, the one least heard taken for a new one. A parcel taken once: the
+machines' own channel (mnet) makes each session's key from fresh chance of both sides, so an old parcel played again
+fails its check; TCP's own numbers do the rest. T72: every block of memory is 8 bytes longer and ends in a number
+no program can know (the start's secret mixed with its place); when it is given back the number must be there - a
+block written past its end is said in the log with who did it. The number at the foot of a frame is for compilers:
+the kernel is written by hand, PyTon checks its bounds itself.
 - [ ] **v3.4.44** **T88 the login, seen in QEMU by Claude.** Where the data is locked (`key make` was done), every start of the desk
 asks the PIN before anything else - the dialog of `key open`; so does the desk at once when the data was closed by a
 time away. A wrong PIN is asked again; ESC goes on with the data locked (said in the log). The mouse counts as
@@ -5795,7 +5803,9 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.44):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.45):
+      191. (v3.4.45) The network and every program as before - the log has no "[guard] a block of memory was written past
+its end" and no "[net] one machine sent more than 3000 frames" in daily use.
       190. (v3.4.44) `key make`, then restart: the PIN before the desk; `key away 1` and a minute untouched: the PIN again.
       189. (v3.4.43) `switches`, `switches leaks`, `switches leaks off`; the tray's icons. Tried in QEMU by Claude: T71a, the
 guards, switches.

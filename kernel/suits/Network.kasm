@@ -895,9 +895,94 @@ net_frame:
         cmp ax,0x608
         jz near L_86e85
         cmp ax,0x8
-        jz near L_87140
+        jz near net_ceiling
 L_86df0:
         retq
+
+; ---- v3.4.45 (T77): a ceiling for one stranger. What one machine sends is counted per second (its IP address,
+; eight kept, the one least heard taken for a new one): past STRANGER_MAX frames in a second the rest of that second
+; is not taken - a flood from one machine costs the system little and the others go on. Said in the log with its
+; address, the first 16 of a start. 3000 frames a second is about 4 MB a second of full frames - more than a download
+; from one server here needs.
+STRANGER_MAX equ 3000
+net_ceiling:                            ; rdi = the frame (IP), esi = its length -> on to IP, or dropped
+        push rdi
+        push rsi
+        mov edx,[rdi+0x1a]              ; the sender's address (14 + 12)
+        mov rax,[rel suit_start + (clock_ticks - 0x86000)]
+        xor r8d,r8d
+        mov r9d,-1                      ; the place least heard of
+        mov r10,-1
+        lea rcx,[rel stranger_table]
+net_ceiling_look:
+        cmp [rcx+r8*8+4],edx            ; (each: dd how many this second, dd the address; dq the second)
+        je short net_ceiling_known
+        lea r11,[rel stranger_second]
+        mov rsi,[r11+r8*8]
+        cmp rsi,r10
+        jae short net_ceiling_not_older
+        mov r10,rsi
+        mov r9d,r8d
+net_ceiling_not_older:
+        inc r8d
+        cmp r8d,8
+        jb short net_ceiling_look
+        mov r8d,r9d                     ; a new one in the place least heard of
+        mov [rcx+r8*8+4],edx
+        mov dword [rcx+r8*8],0x0
+        lea r11,[rel stranger_second]
+        mov [r11+r8*8],rax
+net_ceiling_known:
+        lea r11,[rel stranger_second]
+        mov rsi,rax
+        sub rsi,[r11+r8*8]
+        cmp rsi,100                     ; a new second for it
+        jb short net_ceiling_count
+        mov [r11+r8*8],rax
+        mov dword [rcx+r8*8],0x0
+net_ceiling_count:
+        inc dword [rcx+r8*8]
+        cmp dword [rcx+r8*8],STRANGER_MAX
+        jbe near net_ceiling_take
+        cmp dword [rcx+r8*8],STRANGER_MAX+1
+        jne short net_ceiling_drop
+        cmp byte [rel stranger_said],16 ; the first time over, this second: said
+        jae short net_ceiling_drop
+        inc byte [rel stranger_said]
+        push rdx
+        lea rdi,[rel stranger_says]
+        call api_log
+        mov edx,[rsp]
+        movzx edi,dl
+        call log_number
+        lea rdi,[rel knock_dot]
+        call api_log
+        movzx edi,byte [rsp+1]
+        call log_number
+        lea rdi,[rel knock_dot]
+        call api_log
+        movzx edi,byte [rsp+2]
+        call log_number
+        lea rdi,[rel knock_dot]
+        call api_log
+        movzx edi,byte [rsp+3]
+        call log_number
+        lea rdi,[rel suit_start + (d_153bf - 0x86000)]
+        call api_log
+        pop rdx
+net_ceiling_drop:
+        pop rsi
+        pop rdi
+        retq
+net_ceiling_take:
+        pop rsi
+        pop rdi
+        jmp near L_87140
+stranger_says:  db '[net] one machine sent more than 3000 frames in a second - the rest of it not taken (T77): ', 0
+stranger_said:  db 0
+        align 8, db 0
+stranger_table: times 8 dq 0
+stranger_second: times 8 dq 0
 
 ; a part of net (named by where it lies; not read yet)
 ; edi = an address, rsi = its hardware address: kept (eight at most)

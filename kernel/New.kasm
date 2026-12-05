@@ -900,6 +900,79 @@ mem_free_wipe:                          ; stands for: jmp near mem_unlock (rdi =
         pop rsi
         pop rdi
         jmp near mem_unlock
+; ---- v3.4.45 (T72): a fence at the end of every block. A fence page between blocks costs 4 KB each; instead every
+; block of api_memory is 8 bytes longer and its last 8 bytes hold a number no program can know (the start's secret,
+; mixed with the block's place). When the block is given back the number must still be there: a block written past
+; its end - into the next one's head - is said in the log with who did it (the first 16 of a start). The machine
+; goes on: the next block's head is checked by mem_free as before.
+fence_secret:   dq 0
+fence_said:     db 0
+fence_says:
+        db '[guard] a block of memory was written past its end (T72)', 0
+fence_where:                            ; rax = the block's head -> rdx = its last 8 bytes' place, rcx = the number
+        mov rdx,[rax]
+        shl rdx,12
+        add rdx,rax
+        sub rdx,8
+        mov rcx,[rel fence_secret]
+        test rcx,rcx
+        jnz short fence_where_have
+        push rax
+        push rdx
+        rdtsc
+        shl rdx,32
+        or rax,rdx
+        mov rcx,0x9e3779b97f4a7c15
+        imul rax,rcx
+        or rax,1
+        mov [rel fence_secret],rax
+        mov rcx,rax
+        pop rdx
+        pop rax
+fence_where_have:
+        xor rcx,rax
+        ret
+fence_put:                              ; stands for: mov rax,'ALLOC' / mov [rbx+8],rax in api_memory (rbx = the head)
+        push rcx
+        push rdx
+        mov rax,rbx
+        call fence_where
+        mov [rdx],rcx
+        mov rax,0x434f4c4c41
+        mov [rbx+0x8],rax
+        pop rdx
+        pop rcx
+        ret
+fence_look:                             ; stands for: mov qword [rax+8],0 in mem_free (rax = the head, checked)
+        push rcx
+        push rdx
+        call fence_where
+        cmp [rdx],rcx
+        je short fence_look_fine
+        cmp byte [rel fence_said],16
+        jae short fence_look_fine
+        inc byte [rel fence_said]
+        push rax
+        push rsi
+        push rdi
+        push r8
+        push r9
+        push r10
+        push r11
+        lea rdi,[rel fence_says]
+        call guard_say_who_this
+        pop r11
+        pop r10
+        pop r9
+        pop r8
+        pop rdi
+        pop rsi
+        pop rax
+fence_look_fine:
+        mov qword [rax+0x8],0x0
+        pop rdx
+        pop rcx
+        ret
 power_wipe_log:
         push rdi
         xor eax,eax

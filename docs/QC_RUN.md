@@ -72,6 +72,10 @@ docs/QC.md, събрани по **програма** (не по версия) и
 2.11 **Мрежата** [v3.3.76] - DHCP дава адрес, страница се отваря, пощата работи; в `log` няма "[net] a machine says it
    is one already known (ARP)" у дома.  →
 
+2.11а **`log` след ден работа** [v3.4.45, T72, T77] - мрежа, сваляне, програми отваряни и затваряни: в `log` няма
+   "[guard] a block of memory was written past its end" и няма "[net] one machine sent more than 3000 frames".
+   Ако има - думите и името на програмата към Claude.  →
+
 2.12 **`switches`** [v3.4.43, T82] - три нови реда: IBPB, STIBP, SSBD (има ли ги процесорът, ON / off). `switches
    leaks` - STIBP и SSBD стават ON (където ги има), `switches leaks off` - off. Нищо не спира.  →
 
