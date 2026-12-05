@@ -36,6 +36,8 @@ dq entry_07
 dq entry_08
 dq entry_09
 dq entry_10
+words_unproved: db 0                    ; v3.4.50 (T74): at 0x8E078 - 1: the map found what lies on the disk not as
+                                        ; built; the kernel reads it after entry 8 (source_boot, kernel/New.kasm)
 [bits 64]
 
 ; ---- v3.1.06: `work` - how much work was done and how much current it took (T94) -------------------
@@ -3619,6 +3621,7 @@ map_all:
         lea rdi,[rel map_log_whole]
         jmp near api_log
 map_all_bad:
+        mov byte [rel words_unproved],0x1   ; v3.4.50 (T74): the desk does not start by itself (kernel/New.kasm)
         mov dword [rel d_11850],0xff8fb8
         lea rdi,[rel map_says_bad]
         call api_print

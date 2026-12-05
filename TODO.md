@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.4.49 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.4.50 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -140,12 +140,12 @@ the list is made from the entries: an open task with a [vX] step and a "Left"). 
 - **T03** More desks when the screen is split (side by side v3.4.41 to try; left: a desk of its own in every part) - last step v3.4.41
 - **T181** From OOP to OP (the first port, Figlet, done; left: bigger ports - T160, T165) - last step v3.4.37
 - **T182** pup, the packages of PyTon (left: imports in the META card, packages from another machine) - last step v3.4.38
+- **T186** Trust by key, not by code (the owner's key signs what runs, a circle of machines, a measured start)
 - **T185** The guards that wait for hardware (from T81 - T89) - last step v3.4.43
 - **T183** The overhaul (the QC run sheet done; left: a page of every program, the programs gone through) - last step v3.4.39
 - **T12** XML - last step v3.4.04
 - **T69** Data is never carried out, code is never written - last step v3.3.36
 - **T70** The kernel's own switches of the processor turned on - last step v3.3.54
-- **T74** The start is proved from the first sector on - last step v3.3.79
 - **T76** Updates and packages only signed, never older - last step v3.3.76
 - **T176** Widgets (dragged, kept on the grid, as their own programs, in the start menu; left: more widgets) - last step v3.4.41
 
@@ -1180,6 +1180,17 @@ the formats and the rest we shall think of later." So these three stand before t
   package stops it with its name; on the machine `pup needs` tells; (d) seen with `pup needs`. pup_strings is
   the first (from Figlet). Left: the META card showing imports; packages fetched from another machine (reach);
   more packages as ports need them.
+- [ ] **T186. Trust by key, not by code - the owner's question (v3.4.50): the system open source, a hacked version
+  that goes round everything?** Nobody can stop a changed copy running on its own machine, and bits hidden in open
+  code are not hidden. What stays secret in the open is a key (Kerckhoffs) - the owner's own, one per person and
+  machine. So: (a) the person's data enciphered by the person's key - a hacked system reading the disk gets noise
+  (so it is: T140, T88); (b) on the owner's machines only code signed by the build AND by the owner's key runs or
+  installs (updates, packages, a new system on the disk) - a hacked build cannot be put on them; (c) a circle of
+  machines: mnet takes only machines whose keys the owner admitted once, by their fingerprint (as a Bluetooth
+  pairing; T78 keeps them already) - a hacked machine may join the net with a key of its own, never the circle;
+  (d) a measured start (TPM, T185 (f)): a machine proves to the others which build it started, so a peer can refuse
+  a changed one; without it a hacked version can say it is the true one. No blockchain is needed: signatures and
+  a circle of keys do it, lighter.
 - [ ] **T185. The guards that wait for hardware or a piece of their own (from T81 - T89, v3.4.43)** - what is
   left of the protection list once the software is done: (a) T81 the VT-d / AMD-Vi fence (the DMAR table) and
   the bus-master bit of devices we do not drive - tried on the machine first (a blank screen if it is the GPU);
@@ -1632,11 +1643,17 @@ other ways round." A task for each fence; each says what it stops. [Claude's lis
   makes asking one way for all: ask_begin / ask for the asker (the answer in its own box "<me>.<n>"), question
   / answer for the owner - an answer only into a box of the program that asked (relay_from) - and lines_part
   for handing some lines. Base asked so already (basehere); any program can now.]
-- [ ] **T74. The start is proved from the first sector on** - the boot sector checks the kernel, the kernel its suits and the Sentinel's list (this last is done); nothing a program can reach may write the first sectors. On UEFI: our own key for Secure Boot. Stops a kit that settles under the system. [v3.3.71: disk_write refuses the sectors below the cabinet's table (the loader, the kernel) unless the [v3.3.79: maintenance mode opens the first sectors too - `sys update GO` from the desk's console
+- [x] **T74. The start is proved from the first sector on** - the boot sector checks the kernel, the kernel its suits and the Sentinel's list (this last is done); nothing a program can reach may write the first sectors. On UEFI: our own key for Secure Boot. Stops a kit that settles under the system. [v3.3.71: disk_write refuses the sectors below the cabinet's table (the loader, the kernel) unless the [v3.3.79: maintenance mode opens the first sectors too - `sys update GO` from the desk's console
   (found by QC: T74 had refused it).]
   line was typed in the shell itself (no program running, no desk) or the kernel is the build's signed one (`strain`);
   desk_asks and the autorun can no longer reach them, a refusal is said and logged. Left: the boot sector checking
   the kernel's sum, the kernel its suits, our own Secure Boot key.]
+  [v3.4.50: closed (built, not run) - the map of the disk (diskmap, signed) holds the boot sector's, the kernel's
+  and the UEFI start's SHA-256; the start's check (k_words entry 8) now keeps the desk from starting by itself
+  when one differs (words_unproved at 0x8E078 -> start_unproved, desk_first): the red lines stay with what they
+  mean, `desk` goes on. The kernel checks its suits by the Sentinel's list already. The boot sector checking the
+  kernel: its 512 bytes are full, and a sum beside it is written anew by the same hand - a start proved from the
+  firmware up is Secure Boot with our key / a TPM (T185 (f), T186 (d)).]
 - [x] **T75. The kernel looks at itself while it runs** - now and then the Sentinel's sums are taken again of the kernel's code in memory and of the tables programs call through; a change is said and the machine stops. Stops what hides inside the kernel. [v3.3.31: the cellar (T95) watches api_table and the IDT once a second - a changed line must lead into the kernel, else the machine stops; only while the floors stand (`floors on`). Left: the kernel's code itself (it mixes data, so a sum of it changes rightly), the floors on by default.] [v3.3.72: the cellar
   also watches the processor's own guards - CR0.WP and EFER.NXE may not go off, EFER.SCE (a SYSCALL door the kernel
   never opens) may not come on; otherwise the machine stops. Left as before.]
@@ -1981,6 +1998,15 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.4.50** **T74 done: a start not as built is not passed by (built, not run); T186 written - trust by key, not by code.** The map
+of the disk (signed in the Sentinel's list) holds the SHA-256 of the boot sector, the kernel and the UEFI start; the
+check at every start said a change only in red on the shell's screen, which the desk covered at once. Now a change
+keeps the desk from starting by itself: the red lines stay, a word says what it means, `desk` goes on. The boot sector
+cannot check the kernel (its 512 bytes are full, and a sum beside it is written anew by the same hand); a start proved
+from the firmware up is Secure Boot / a TPM - T185, T186. T186, from the owner's question (open source: a hacked
+version that goes round everything?): in the open only a key can stay secret - the person's data under the person's
+key, only code the owner signed runs on his machines, the machines of a circle admitted by the owner (a fingerprint
+once), and a measured start through a TPM so a machine can prove which build it runs.
 - [ ] **v3.4.49** **T75 done: the floors on at every start, after the desk is up (built, not run).** A machine whose text autorun is
 not written yet starts as if it said `sys floors on`: Switches makes the floors once Desk2 has started (made before
 the desk, the Y520's desk did not start - v3.1.24; made after it, as `floors on` from the desk, they were tried).
@@ -5844,7 +5870,8 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.49):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.50):
+      196. (v3.4.50) A start as usual: the shell's lines say the map is whole, the desk comes by itself as before.
       195. (v3.4.49) On the Y520 with no autorun: the desk starts, `floors` in Deskoff says they stand; Switches shows the floors
 ticked at every start. If the desk does not come or the machine goes out: untick it in Switches (or `sys floors on`
 out of autorun) - and tell Claude.

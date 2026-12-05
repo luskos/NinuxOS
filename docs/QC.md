@@ -666,3 +666,7 @@ No program has a `keys` line yet, so nothing changes until one is given. To try:
   Switches shows the floors ticked "at every start". `floors off` says they stand until the next start.
   If the desk does not come or the machine goes out: untick the floors in Switches and tell Claude.
   **Result:**
+### v3.4.50 - T74 a start not as built - to try
+- [ ] **A start as usual**: the shell's first lines say the map is whole; the desk comes by itself as before.
+  (Not as built - CHANGED in red - the desk stays away and the shell says why; `desk` goes on.)
+  **Result:**

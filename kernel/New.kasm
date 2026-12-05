@@ -8784,6 +8784,8 @@ desk_first:                             ; stands for: call boot_desktop_ask
                                         ; desk did not start with them; `floors on` makes them, to be tried by hand)
         call lang_boot                  ; (v3.0.97: the language the cabinet says, before anything more is said)
         call source_boot                ; v3.1.96: the locked source container of the stick, checked at every start
+        cmp byte [rel start_unproved],0x0
+        jne near desk_first_unproved    ; v3.4.50 (T74)
         mov rcx,[rel cabinet_table]
         cmp dword [rcx],0x4e424143
         jnz short desk_first_out
@@ -8810,7 +8812,7 @@ desk_first_time:
         cmp rax,100
         jc short desk_first_wait
         pop rbx
-        jmp short desk_go
+        jmp near desk_go
 desk_first_stay:
         pop rbx
         lea rdi,[rel desk_says_stay]
@@ -8818,13 +8820,35 @@ desk_first_stay:
 desk_first_out:
         retq
 
+; ---- v3.4.50 (T74): a start not proved is not passed by. The map of the disk (diskmap, signed in the Sentinel's
+; list) holds the SHA-256 of the boot sector, the kernel and the UEFI start as built; k_words checks them at every
+; start (source_boot) and said a change only in red on the shell's screen - which the desk, starting by itself, covers
+; at once. Now a change keeps the desk from starting by itself: the person sees the red lines and decides (`desk`
+; goes on). The boot sector cannot check the kernel itself (its 512 bytes are full, and a sum written beside it
+; could be written anew by the same hand); a start proved from the firmware up is Secure Boot / a TPM (T185, T186).
+start_unproved: db 0                    ; set by k_words (map_all_bad): what lies on the disk is not as built
+desk_says_unproved:
+        db 10, 'NOT AS BUILT: the boot sector, the kernel or the UEFI start on this disk differ from the build', 39, 's', 10
+        db 'signed map (the lines above, CHANGED). The desk is not started by itself - `desk` goes on if you know why', 10
+        db '(an update half written, a disk written by another system). Otherwise: install from a stick you trust.', 10, 0
+desk_log_unproved:
+        db '[boot] not as built (diskmap): the desk not started by itself (T74)', 10, 0
+desk_first_unproved:
+        lea rdi,[rel desk_log_unproved]
+        call api_log
+        lea rdi,[rel desk_says_unproved]
+        jmp near api_print
+
 ; v3.1.96: the check itself is in the suit k_words (entry 8); here the suit is put on.
 source_boot:
         mov edi,0x6
         call suit_load
         test eax,eax
         jz short source_boot_no
+        mov byte [abs 0x8e078],0x0      ; v3.4.50 (T74): words_unproved, set by the check if the map finds a change
         call qword near [abs 0x8e060]
+        mov al,[abs 0x8e078]
+        mov [rel start_unproved],al
 source_boot_no:
         retq
 

@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.4.50** (5 December 2026)
+  - T74: a start whose boot sector, kernel or UEFI start differ from the signed map stays in the shell; T186 written (trust by key).
 - **v3.4.49** (5 December 2026)
   - T75: the floors made at every start after the desk is up (Switches' default autorun); `floors off` no longer makes them.
 - **v3.4.48** (5 December 2026)
