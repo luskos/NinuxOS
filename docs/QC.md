@@ -670,3 +670,7 @@ No program has a `keys` line yet, so nothing changes until one is given. To try:
 - [ ] **A start as usual**: the shell's first lines say the map is whole; the desk comes by itself as before.
   (Not as built - CHANGED in red - the desk stays away and the shell says why; `desk` goes on.)
   **Result:**
+### v3.4.51 - T76 what may travel by the net - to try
+- [ ] **get between two machines**: `serve on` on one, `get IP NAME` of a shared page on the other - kept;
+  a name not there says 'There is no object of that name there.' (not a wrong line); a program's name is refused.
+  **Result:**

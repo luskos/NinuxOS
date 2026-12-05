@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.4.51** (5 December 2026)
+  - T76: the network suit's tables of the kinds that may travel and of the answers' words by name (stale since v3.3.76); nothing comes by the net to be run.
 - **v3.4.50** (5 December 2026)
   - T74: a start whose boot sector, kernel or UEFI start differ from the signed map stays in the shell; T186 written (trust by key).
 - **v3.4.49** (5 December 2026)

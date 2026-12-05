@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.4.50 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.4.51 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -146,7 +146,6 @@ the list is made from the entries: an open task with a [vX] step and a "Left"). 
 - **T12** XML - last step v3.4.04
 - **T69** Data is never carried out, code is never written - last step v3.3.36
 - **T70** The kernel's own switches of the processor turned on - last step v3.3.54
-- **T76** Updates and packages only signed, never older - last step v3.3.76
 - **T176** Widgets (dragged, kept on the grid, as their own programs, in the start menu; left: more widgets) - last step v3.4.41
 
 ## The open tasks by kind (the owner, 14 October 2026: "split the tasks: kernel / functions of the OS / interface / programs")
@@ -1662,7 +1661,13 @@ other ways round." A task for each fence; each says what it stops. [Claude's lis
   the Y520's desk did not start (v3.1.24); unticked in Switches, autorun is written without them and that stays.
   `floors off` had made them (it begins with o) - now it says how. The kernel's code itself stays unsummed: it
   mixes data, its sum changes rightly.]
-- [ ] **T76. Updates and packages only signed, never older** - what comes by NET to be run is taken by the build's signature alone, and never a version older than the one in place (an old fault brought back). [nx.update, nx.pack.] [v3.3.31: the build signs its version into the Sentinel's list; `update` from a stick refuses an older system (seen in QEMU). Left: the same for what comes by NET, when nx.update is written.] [v3.3.76: still waits for nx.update - nothing comes by NET to be run yet.]
+- [x] **T76. Updates and packages only signed, never older** - what comes by NET to be run is taken by the build's signature alone, and never a version older than the one in place (an old fault brought back). [nx.update, nx.pack.] [v3.3.31: the build signs its version into the Sentinel's list; `update` from a stick refuses an older system (seen in QEMU). Left: the same for what comes by NET, when nx.update is written.] [v3.3.76: still waits for nx.update - nothing comes by NET to be run yet.]
+  [v3.4.51: closed (built, not run) - nothing comes by the net to be run: Meta Net carries only plain objects
+  (no code, checked by ob_is_plain) of the kinds page, style, image, text; a page's PyTon script is compiled by
+  the build, never on the machine. The list of those kinds and the table of the other side's answers were bare
+  bytes pointing to the old places since v3.3.76 - the kinds check compared with whatever lay there; now by
+  name. What comes from a stick: the build's signature and never an older version (v3.3.31). A program that
+  comes by the net, when nx.update is written, takes the same check - and the owner's key with it (T186 (b)).]
 - [x] **T77. The network closed unless opened** - nothing listens until the person says so (so it is: the inbox is closed); what comes in is measured before it is read - every length against what truly arrived; a ceiling on how much one stranger may send in a time; a parcel is taken once (its number and time), so an old one cannot be played again. [v3.3.76: a frame no longer than a buffer holds; an IP packet's own length against what truly came (it
   was believed - a short packet read on past its end); DHCP's options read only as far as the message came. Left: a
   ceiling for one stranger, a parcel taken once.]
@@ -1998,6 +2003,12 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.4.51** **T76 done: nothing comes by the net to be run (built, not run).** Meta Net carries only plain objects - no code - of
+the kinds page, style, image and text; a page's PyTon script is compiled by the build, never on the machine. Two
+tables of the network suit were bare bytes pointing to the places the data had before v3.3.76: the list of the kinds
+that may travel (the check compared with whatever lay there) and the words for the other side's answers ("no object of
+that name there" and the rest). Both are by name now. A stick's update already takes only the build's signature and
+never an older version (v3.3.31); code by the net, when nx.update comes, takes the same and the owner's key (T186).
 - [ ] **v3.4.50** **T74 done: a start not as built is not passed by (built, not run); T186 written - trust by key, not by code.** The map
 of the disk (signed in the Sentinel's list) holds the SHA-256 of the boot sector, the kernel and the UEFI start; the
 check at every start said a change only in red on the shell's screen, which the desk covered at once. Now a change
@@ -5870,7 +5881,8 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.50):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.51):
+      197. (v3.4.51) Two machines: serve on / get IP NAME of a shared page - kept; a name not there answers with the right words.
       196. (v3.4.50) A start as usual: the shell's lines say the map is whole, the desk comes by itself as before.
       195. (v3.4.49) On the Y520 with no autorun: the desk starts, `floors` in Deskoff says they stand; Switches shows the floors
 ticked at every start. If the desk does not come or the machine goes out: untick it in Switches (or `sys floors on`

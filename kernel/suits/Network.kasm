@@ -4245,11 +4245,20 @@ d_89490:
 d_894b0:
         db 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
 d_894bc:
-        db 0xE4, 0x94, 0x08, 0x00, 0x00, 0x00, 0x00, 0x00, 0xE9, 0x94, 0x08, 0x00, 0x00, 0x00, 0x00, 0x00
-        db 0xEF, 0x94, 0x08, 0x00, 0x00, 0x00, 0x00, 0x00, 0xF5, 0x94, 0x08, 0x00, 0x00, 0x00, 0x00, 0x00
-        db 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x70, 0x61, 0x67, 0x65, 0x00
+        ; v3.4.51 (T76): the places by name - as bare bytes they pointed to the old places since v3.3.76 moved the data
+        ; (the kinds that may travel: the check compared with whatever lay at the old places)
+        dq mnet_kind_page
+        dq mnet_kind_style
+        dq mnet_kind_image
+        dq mnet_kind_text
+        dq 0
+mnet_kind_page:
+        db 'page', 0
+mnet_kind_style:
         db 'style', 0
+mnet_kind_image:
         db 'image', 0
+mnet_kind_text:
         db 'text', 0
 d_894fa:
         db 'type', 0
@@ -4304,16 +4313,23 @@ d_8973c:
         db 'desktop:no', 0
         db 0x00
 d_89783:
-        db 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x6D, 0x9C, 0x08, 0x00, 0x00, 0x00, 0x00, 0x00
-        db 0x95, 0x9C, 0x08, 0x00, 0x00, 0x00, 0x00, 0x00, 0x13, 0x98, 0x08, 0x00, 0x00, 0x00, 0x00, 0x00
-        db 0x3F, 0x9D, 0x08, 0x00, 0x00, 0x00, 0x00, 0x00, 0x3A, 0x98, 0x08, 0x00, 0x00, 0x00, 0x00, 0x00
-        db 0x1B, 0x9D, 0x08, 0x00, 0x00, 0x00, 0x00, 0x00, 0x9E, 0x9D, 0x08, 0x00, 0x00, 0x00, 0x00, 0x00
+        ; v3.4.51 (T76): the places by name - as bare bytes they pointed to the old places since v3.3.76 moved the data
+        ; (the answers of the other side, by its number: 0 none)
+        dq 0
+        dq mnet_say_no_object
+        dq mnet_say_not_shared
+        dq d_89813
+        dq mnet_say_name_taken
+        dq mnet_say_refused_there
+        dq mnet_say_not_public
+        dq d_89d9e
 d_897c3:
         db 'No object of that name here.', 10, 0
 d_897e1:
         db 'Only pages, styles, images and texts can travel.', 10, 0
 d_89813:
         db 'Too big for Meta Net (60 KB at most).', 10, 0
+mnet_say_refused_there:
         db 'Refused there: they don', 39, 't take objects from us (send: ', 39, 'serve inbox', 39, '; broadcast: they subscribe).', 10, 0
 d_8989c:
         db 0x69, 0x70, 0x00
@@ -4386,11 +4402,15 @@ d_89c0d:
         db 'REFUSED: the signature does not match.', 10, 0
 d_89c35:
         db 'REFUSED: that address has a different key than before.', 10, 0
+mnet_say_no_object:
         db 'There is no object of that name there.', 10, 0
+mnet_say_not_shared:
         db 'That object is not shared there (only shared pages, styles, images, texts travel).', 10, 0
 d_89ce9:
         db 'REFUSED: the data was changed on the way (HMAC).', 10, 0
+mnet_say_not_public:
         db 'REFUSED: not a public data object.', 10, 0
+mnet_say_name_taken:
         db 'Not kept: an object of that name exists and is a program or the system', 39, 's. Use: get IP NAME AS', 10, 0
 d_89d9e:
         db 'Not kept: the disk could not be written.', 10, 0

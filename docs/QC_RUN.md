@@ -84,6 +84,10 @@ docs/QC.md, събрани по **програма** (не по версия) и
    "[guard] a block of memory was written past its end" и няма "[net] one machine sent more than 3000 frames".
    Ако има - думите и името на програмата към Claude.  →
 
+2.11б **Какво пътува по мрежата** [v3.4.51, T76] - две машини в една мрежа: на едната `net on`, `serve on`; на
+   другата `net on`, `get IP ИМЕ` на споделена страница - пристига и се пази. `get IP няма_такова` казва "There is no
+   object of that name there." (не друг ред); `get IP` на програма - отказано.  →
+
 2.11б **Резервните копия (T86)** [v3.4.46] - запиши в Npad няколко пъти: `backup` ги изрежда, `backup get N`
    връща едно; Base работи както преди; в `log` няма "[disk] a write into the backup pool refused".  →
 
