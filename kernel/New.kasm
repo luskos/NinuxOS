@@ -1142,6 +1142,12 @@ door_save_count:
         pop rdx
         pop rcx
         pop rbx
+        test rdi,rdi                    ; v3.3.84 (T73): an object written over - its own, or one its keys fit
+        jz near door_check_texts
+        mov rax,rdi
+        call key_filter
+        test rax,rax
+        jz near door_free_no
         jmp near door_check_texts       ; and its texts asked as before
 door_save_held:
         cmp qword [rbx+16],SAVE_MOST+1
@@ -1189,6 +1195,15 @@ door_object_yes:
         pop rsi
         pop rdx
         pop rcx
+        cmp r11,14                      ; v3.3.84 (T73): another's META, its lines - only if the program's keys fit it
+        je near door_object_keys
+        cmp r11,25
+        jne near door_check_fine
+door_object_keys:                       ; (ob_call, 15 and 16, stays open: another's part through its door - the relay)
+        mov rax,rdi
+        call key_filter                 ; own object, or its kinds and drawers; no keys said: as before
+        test rax,rax
+        jz near door_free_no
         jmp near door_check_fine
 door_object_no:
         pop rsi

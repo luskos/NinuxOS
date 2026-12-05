@@ -369,3 +369,8 @@ No program has a `keys` line yet, so nothing changes until one is given. To try:
 - [ ] **a knock on a closed port**: from another machine `nc NINUX-IP 80` - the log names the port and that machine.
   Built in a copy, not run.
   **Result:**
+
+### v3.3.84 - another's object only with keys that fit (T73) - to try
+- [ ] **a program with `"keys": "text"`**: its texts open; the META of a picture's object is refused and logged.
+  Programs without keys as before. Built in a copy, not run.
+  **Result:**

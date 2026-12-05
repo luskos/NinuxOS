@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.3.83 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.3.84 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1395,7 +1395,9 @@ other ways round." A task for each fence; each says what it stops. [Claude's lis
   asked; (4) the keys shown in Switches (T169).] [v3.3.67: (2) made - `"drawers": "pictures, texts"` in a program's
   META: the search gives it only objects that lie in those drawers ("top": the top of the cabinet), with the kinds
   of `keys` if it has both (key_filter: ob_number_of, cabinet_entry_find, the drawer's own line; key_in_list).] [v3.3.68: (4) made - Switches, K: every program of the cabinet with its kinds and drawers.
-  Left: (1) the data only through doors (with `ownpages on`), (3) another's data through the relay, the part asked.]
+  Left: (1) the data only through doors (with `ownpages on`), (3) another's data through the relay, the part asked.] [v3.3.84: (1) - the doors that take an object (META 14, its lines 25, ob_save 28) ask
+  key_filter too, so an address had by another way opens nothing the keys do not fit; ob_call (15, 16) stays the
+  relay's way. Left: (3) the relay handing a part, never the blob (T119).]
 - [ ] **T74. The start is proved from the first sector on** - the boot sector checks the kernel, the kernel its suits and the Sentinel's list (this last is done); nothing a program can reach may write the first sectors. On UEFI: our own key for Secure Boot. Stops a kit that settles under the system. [v3.3.71: disk_write refuses the sectors below the cabinet's table (the loader, the kernel) unless the [v3.3.79: maintenance mode opens the first sectors too - `sys update GO` from the desk's console
   (found by QC: T74 had refused it).]
   line was typed in the shell itself (no program running, no desk) or the kernel is the build's signed one (`strain`);
@@ -1712,6 +1714,13 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.3.84** **T73: another's META and another's object written over - only with keys that fit.** The search (doors 12, 13)
+gave a program with `keys` / `drawers` only the objects those fit, but an object's address had by another way still
+opened its META (door 14), its lines (door 25) and could be saved over (door 28). Now those three ask key_filter too:
+the program's own object, or one of its kinds in its drawers - else refused, and the log says who (the first 16).
+Calling another's socket (doors 15, 16) stays open: that is the relay's way, the part asked. A program with no `keys`
+is as before, and no program has them yet. With `ownpages on` (T70) the objects' memory is not in a program's pages,
+so these doors are its only way. Built in a copy, not tried in QEMU.
 - [ ] **v3.3.83** **T87: the Sentinel's, the memory's and the network's refusals say who.** The Sentinel's two refusals (a changed
 system object, code it has not verified) and the conductor's (a program giving back memory that is another's) now
 end with who asked - the object of the cabinet or @NAME of the store - as the guard's do (guard_say_who_this; the
@@ -5136,7 +5145,9 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.83):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.84):
+      130. (v3.3.84, T73) a program given `"keys": "text"` in its META, behind the shield: it opens texts, and asking the META
+of a picture's object is refused ("[keys] ..." in the log with its name). Programs without keys: as before.
       129. (v3.3.83, T87) `net on`, then from another machine try to connect to a port of NinuxOS that is not open (e.g.
 `nc NINUX-IP 80`): the log says "[net] a machine asked to connect where nothing is open - refused (T77): port 80,
 from ..." with that machine's address.
