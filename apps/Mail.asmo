@@ -18,6 +18,7 @@ WY = 30
 WW = 800
 WH = 560
 MAXM = 40
+G = 0           # v3.4.01 (T05): how much taller than its first size the window is
 MB = []
 MW = []
 MS = []
@@ -63,8 +64,8 @@ def _set(L, s):
 def _status(s):
     global status
     status = s
-    fill(WX + 12, WY + 532, WW - 24, 18, 0x1C1C2A)
-    text(WX + 14, WY + 533, status, 0xC9CEDE)
+    fill(WX + 12, WY + WH - 28, WW - 24, 18, 0x1C1C2A)
+    text(WX + 14, WY + WH - 27, status, 0xC9CEDE)
 
 
 def _save():
@@ -171,7 +172,7 @@ def _top():
 
 
 def _listing():
-    fill(WX + 12, WY + 72, WW - 24, 456, 0x16161F)
+    fill(WX + 12, WY + 72, WW - 24, WH - 104, 0x16161F)
     r = 0
     while r < 9 and r < len(IDX):
         i = IDX[r]
@@ -192,15 +193,15 @@ def _listing():
             text(WX + 20, WY + 292, "To: " + MW[i], 0x9AA0B6)
         text(WX + 20, WY + 312, MS[i], 0xF5F4FF)
         _set(VIEW, MT[i])
-        _wrap(WX + 20, WY + 340, VIEW, 92, 9, 0xC9CEDE)
+        _wrap(WX + 20, WY + 340, VIEW, (WW - 60) // 8, 9 + G // 18, 0xC9CEDE)
         fill_round(WX + WW - 110, WY + 290, 90, 26, 0x4A2430, 8)
         text(WX + WW - 92, WY + 295, "Delete", 0xF5F4FF)
         if box == 1:
-            text(WX + 20, WY + 508, "Waiting for the network: it leaves when this machine can reach the other one.", 0xFFB020)
+            text(WX + 20, WY + WH - 52, "Waiting for the network: it leaves when this machine can reach the other one.", 0xFFB020)
 
 
 def _compose():
-    fill(WX + 12, WY + 72, WW - 24, 456, 0x16161F)
+    fill(WX + 12, WY + 72, WW - 24, WH - 104, 0x16161F)
     text(WX + 20, WY + 84, "To:", 0x9AA0B6)
     c = 0x2A2A3C
     if focus == 0:
@@ -211,18 +212,30 @@ def _compose():
     c = 0x2A2A3C
     if focus == 1:
         c = 0x3A3A60
-    fill_round(WX + 100, WY + 112, 600, 24, c, 6)
+    fill_round(WX + 100, WY + 112, WW - 200, 24, c, 6)
     text(WX + 108, WY + 116, textof(SUBJ), 0xECECF5)
     c = 0x20202C
     if focus == 2:
         c = 0x2A2A40
-    fill_round(WX + 20, WY + 148, WW - 40, 330, c, 8)
-    _wrap(WX + 30, WY + 156, BODY, 90, 17, 0xECECF5)
-    fill_round(WX + 20, WY + 490, 90, 28, 0x24324A, 8)
-    text(WX + 44, WY + 496, "Send", 0xF5F4FF)
-    fill_round(WX + 120, WY + 490, 90, 28, 0x2A2A3C, 8)
-    text(WX + 138, WY + 496, "Cancel", 0xF5F4FF)
-    text(WX + 230, WY + 496, "Tab = the next field    (someone@ninux)", 0x6B7088)
+    fill_round(WX + 20, WY + 148, WW - 40, 330 + G, c, 8)
+    _wrap(WX + 30, WY + 156, BODY, (WW - 80) // 8, 17 + G // 18, 0xECECF5)
+    fill_round(WX + 20, WY + WH - 70, 90, 28, 0x24324A, 8)
+    text(WX + 44, WY + WH - 64, "Send", 0xF5F4FF)
+    fill_round(WX + 120, WY + WH - 70, 90, 28, 0x2A2A3C, 8)
+    text(WX + 138, WY + WH - 64, "Cancel", 0xF5F4FF)
+    text(WX + 230, WY + WH - 64, "Tab = the next field    (someone@ninux)", 0x6B7088)
+
+
+def _fit():
+    # v3.4.01 (T05): the window's size now; its first size is the least it lays itself out for
+    global WW, WH, G
+    WW = window_w()
+    WH = window_h()
+    if WW < 800:
+        WW = 800
+    if WH < 560:
+        WH = 560
+    G = WH - 560
 
 
 def _frame():
@@ -324,9 +337,9 @@ def _press(mx, my):
             focus = 0
         elif my >= WY + 112 and my < WY + 136:
             focus = 1
-        elif my >= WY + 148 and my < WY + 478:
+        elif my >= WY + 148 and my < WY + 478 + G:
             focus = 2
-        elif my >= WY + 490 and my < WY + 518:
+        elif my >= WY + WH - 70 and my < WY + WH - 42:
             if mx >= WX + 20 and mx < WX + 110:
                 _send()
                 return 1
@@ -440,10 +453,14 @@ def open(sw, sh):
         _load()
     _collect()
     _frame()
+    asked = window_w()
     old_b = 0
     running = 1
     while running == 1:
         e = poll()
+        if e == 3:
+            _fit()
+            _frame()
         if e == 1:
             k = key()
             if k == 27:

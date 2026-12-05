@@ -14,6 +14,7 @@ WW = 820
 WH = 580
 MAXP = 14
 VR = 22
+WIDE = 74       # v3.4.01 (T05): letters a line of the diary (grows with the window)
 PN = []
 LINE = []
 BODY = []
@@ -39,8 +40,8 @@ def draw(x, y):
 def _status(s):
     global status
     status = s
-    fill(WX + 12, WY + 552, WW - 24, 18, 0x1C1C2A)
-    text(WX + 14, WY + 553, status, 0xC9CEDE)
+    fill(WX + 12, WY + WH - 28, WW - 24, 18, 0x1C1C2A)
+    text(WX + 14, WY + WH - 27, status, 0xC9CEDE)
 
 
 def _set(L, s):
@@ -106,7 +107,7 @@ def _load_body():
             k = 0
         else:
             k = k + 1
-            if k == 74:
+            if k == WIDE:
                 lines = lines + 1
                 k = 0
         i = i + 1
@@ -119,7 +120,7 @@ def _load_body():
 
 
 def _left():
-    fill(WX + 12, WY + 36, 180, 510, 0x16161F)
+    fill(WX + 12, WY + 36, 180, WH - 70, 0x16161F)
     fill_round(WX + 20, WY + 42, 164, 26, 0x24324A, 8)
     text(WX + 60, WY + 47, "New (F2)", 0xF5F4FF)
     i = 0
@@ -135,7 +136,7 @@ def _left():
 
 def _view():
     # the wrapped lines scroll .. scroll + VR - 1 of BODY
-    fill(WX + 200, WY + 36, WW - 212, 470, 0x16161F)
+    fill(WX + 200, WY + 36, WW - 212, WH - 110, 0x16161F)
     if cur < 0:
         text(WX + 214, WY + 50, "Choose a project on the left, or make a new one.", 0x6B7088)
         return 0
@@ -154,7 +155,7 @@ def _view():
             k = 0
         else:
             k = k + 1
-            if k == 74:
+            if k == WIDE:
                 if r >= scroll:
                     textl(WX + 214, WY + 66 + (r - scroll) * 20, BODY, s, k, 0xC9CEDE)
                 r = r + 1
@@ -169,16 +170,30 @@ def _view():
 
 
 def _input():
-    fill_round(WX + 200, WY + 514, WW - 212, 30, 0x2A2A3C, 8)
+    fill_round(WX + 200, WY + WH - 66, WW - 212, 30, 0x2A2A3C, 8)
     if mode == 1:
-        text(WX + 210, WY + 521, "Name of the project: " + textof(NAME), 0xFFB020)
+        text(WX + 210, WY + WH - 59, "Name of the project: " + textof(NAME), 0xFFB020)
     else:
         n = len(LINE)
         a = 0
-        if n > 72:
-            a = n - 72
-        textl(WX + 210, WY + 521, LINE, a, n - a, 0xF5F4FF)
-        fill(WX + 210 + (n - a) * 8, WY + 520, 2, 18, 0x7B5CFF)
+        if n > WIDE - 2:
+            a = n - WIDE + 2
+        textl(WX + 210, WY + WH - 59, LINE, a, n - a, 0xF5F4FF)
+        fill(WX + 210 + (n - a) * 8, WY + WH - 60, 2, 18, 0x7B5CFF)
+
+
+def _fit():
+    # v3.4.01 (T05): the diary takes the window's height and width (the first size is the least)
+    global WW, WH, VR, WIDE
+    WW = window_w()
+    WH = window_h()
+    if WW < 820:
+        WW = 820
+    if WH < 580:
+        WH = 580
+    VR = 22 + (WH - 580) // 20
+    WIDE = (WW - 228) // 8
+    _load_body()
 
 
 def _frame():
@@ -302,10 +317,14 @@ def open(sw, sh):
         _load_index()
     _load_body()
     _frame()
+    asked = window_w()
     old_b = 0
     running = 1
     while running == 1:
         e = poll()
+        if e == 3:
+            _fit()
+            _frame()
         if e == 1:
             k = key()
             if k == 27:

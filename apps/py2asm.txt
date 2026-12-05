@@ -59,3 +59,9 @@ Engine.asmo    engine
 Printer.asmo   printer
 Radio.asmo     radio          # v3.3.92 (T115): FM radio out of an RTL-SDR recording
 Switches.asmo  switches
+Console.asmo   console        # v3.4.01 (T05): the programs v2.9.59 came with, now by the new py2asm - they follow their size
+Search.asmo    search
+Mail.asmo      mail
+Ask.asmo       ask
+Device.asmo    device
+Projector.asmo projector

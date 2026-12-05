@@ -461,3 +461,8 @@ No program has a `keys` line yet, so nothing changes until one is given. To try:
   empty part"; one opened starts and the screen is split in 4 again with it in a part. A part with a program: a click
   makes the screen whole with it in front, as before. Built in a copy, not run.
   **Result:**
+
+### v3.4.01 - six old programs by the new py2asm, following their size (T05) - to try
+- [ ] **Console, Search, Mail, Ask, Device, Projector**: each works as before (compiled anew - say anything different),
+  and pulled by its corner or made whole each lays itself out for the new size. Built in a copy, not run.
+  **Result:**

@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.4.00 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.4.01 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -984,7 +984,7 @@ the formats and the rest we shall think of later." So these three stand before t
 - [x] **T02. Studio and Interfacer lose parts of their window while they are moved** - horizontal bands of the window missing; they come back when the window is let go; only while moving. [Mended in v3.0.94; the owner: "the problem is mended, it no longer tears".]
 - [ ] **T03. More desks when the screen is split (multibox)** - split in 4 or 9 the owner sees one desk only and does not know how to start more. Wanted: a function of the system that starts a multibox - several desks, each in its part. [Today a part shows a running program's window; there is one desk, task 0.] [v3.4.00: a click on an empty part asks the desk for a program; it starts and the screen is split again. Left: a desk of its own in every part; keys and the mouse to a part while split.]
 - [x] **T04. Drag and drop** - not sure it works as wanted: an icon taken hold of sticks to the mouse and goes with it. [v3.1.02: written in Desk2; to be seen by the owner.]
-- [ ] **T05. Resizing of windows** [v3.1.02: the kernel can, for a program that asks for its size; Files does - seen by the owner on v3.1.03. Left: then the other programs, one by one. v3.3.06: the outline while the corner is held.]
+- [ ] **T05. Resizing of windows** [v3.1.02: the kernel can, for a program that asks for its size; Files does - seen by the owner on v3.1.03. Left: then the other programs, one by one. v3.3.06: the outline while the corner is held.] [v3.4.01: Console, Search, Mail, Ask, Device, Projector compiled by the new py2asm in the place of their old objects, following their size. Left on purpose: the fixed panels (Calc, Copycat, Phone, Keys, Widgets, PyNamp, Paint, Nest, Chronos); Notepad has Npad.]
 - [x] **T06. Snapping of windows** - to an edge, to one another. [v3.1.02: written; to be seen by the owner.]
 - [x] **T07. Alt + Tab** - from window to window. [v3.1.02: written; to be seen by the owner.]
 - [ ] **T08. The interface can slide** - the system cannot slide anything yet (lists, pages, panels).
@@ -1734,6 +1734,16 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.4.01** **T05 goes on: six programs v2.9.59 came with now follow their size.** Every program the new py2asm compiles already
+followed its window (except Bags, a folder panel of a fixed grid, on purpose). Left were the programs v2.9.59 came with,
+compiled by the transpiler that was lost, whose old objects cannot ask their size. All fifteen of them compile and
+assemble with the new py2asm today (tried one by one). Six whose content is a list or a text are now compiled by it -
+in the place of their old objects - and lay themselves out again when they are pulled by the corner or made whole:
+Console (as many rows as fit), Search (the list grows, the part below it stays), Mail (the message and the letter
+being written grow, the lines are as wide as the window), Ask (the talk and its lines), Device (the list) and Projector
+(the diary, taller and wider). Each keeps its first size as the least. Left of T05, said plainly: Calc, Copycat, Phone,
+Keys, Widgets, PyNamp, Paint, Nest and Chronos are panels of a fixed size (a calculator, a keyboard, a player, a canvas
+of one size) - they stay the old objects; Notepad is followed by Npad, which already does.
 - [ ] **v3.4.00** **T03, the first step: more programs started from the split screen.** The owner split the screen in 4 or 9, saw one
 desk, and had no way to start more. Now a click on an EMPTY part of the split screen makes it whole and tells the desk
 (the programs function 0x30, `split_empty` in PyTon); Desk2 opens the drawer of the system's programs and says "A program
@@ -5292,7 +5302,10 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.00):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.01):
+      147. (v3.4.01, T05) Console, Search, Mail, Ask, Device and Projector: each opens and works as before (they are compiled anew -
+anything that behaves otherwise than in v3.3.99 is to be said), and pulled by its lower right corner or made whole by a
+double click on its bar each lays itself out for the new size: more rows, wider lines, the buttons at the bottom.
       146. (v3.4.00, T03) the desk's menu, "All at once: 4"; a click on an empty part: the desk with the system's programs and the
 words "A program for the empty part"; open one: the screen is split in 4 again, with it in a part. A click on a part
 with a program still makes the screen whole with that one in front; ESC as before.

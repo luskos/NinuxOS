@@ -56,8 +56,8 @@ def _set(L, s):
 def _status(s):
     global status
     status = s
-    fill(WX + 12, WY + 634, WW - 24, 18, 0x1C1C2A)
-    text(WX + 14, WY + 635, status, 0xC9CEDE)
+    fill(WX + 12, WY + WH - 26, WW - 24, 18, 0x1C1C2A)
+    text(WX + 14, WY + WH - 25, status, 0xC9CEDE)
 
 
 def _say(s):
@@ -144,7 +144,7 @@ def _entry():
     c = 0x20202C
     if focus == 0:
         c = 0x2A2A40
-    fill_round(WX + 12, WY + 540, WW - 24, 62, c, 8)
+    fill_round(WX + 12, WY + WH - 120, WW - 24, 62, c, 8)
     n = len(QN)
     rows = 1
     k = 0
@@ -166,7 +166,7 @@ def _entry():
     while i < n:
         if QN[i] == 10 or k == WIDE:
             if r >= skip:
-                textl(WX + 20, WY + 546 + (r - skip) * 18, QN, s, k, 0xECECF5)
+                textl(WX + 20, WY + WH - 114 + (r - skip) * 18, QN, s, k, 0xECECF5)
             r = r + 1
             k = 0
             s = i
@@ -176,11 +176,11 @@ def _entry():
             k = k + 1
         i = i + 1
     if k > 0:
-        textl(WX + 20, WY + 546 + (r - skip) * 18, QN, s, k, 0xECECF5)
+        textl(WX + 20, WY + WH - 114 + (r - skip) * 18, QN, s, k, 0xECECF5)
     if focus == 0:
-        fill(WX + 20 + k * 8, WY + 547 + (r - skip) * 18, 7, 14, 0x7B5CFF)
-    fill(WX + 12, WY + 608, WW - 24, 20, 0x1C1C2A)
-    text(WX + 14, WY + 610, "Enter = ask   Shift+Enter = new line   Ctrl+V paste   Ctrl+C copy the answer   Ctrl+S keep it as 'answer'", 0x6B7088)
+        fill(WX + 20 + k * 8, WY + WH - 113 + (r - skip) * 18, 7, 14, 0x7B5CFF)
+    fill(WX + 12, WY + WH - 52, WW - 24, 20, 0x1C1C2A)
+    text(WX + 14, WY + WH - 50, "Enter = ask   Shift+Enter = new line   Ctrl+V paste   Ctrl+C copy the answer   Ctrl+S keep it as 'answer'", 0x6B7088)
 
 
 def _top():
@@ -201,6 +201,21 @@ def _top():
         c = 0x3A3A60
     fill_round(WX + WW - 250, WY + 38, 238, 26, c, 8)
     text(WX + WW - 242, WY + 43, "Relay " + textof(ADDR), 0x00D6B4)
+
+
+def _fit():
+    # v3.4.01 (T05): the talk takes the window's height, its lines its width (the first size is the least)
+    global WW, WH, WIDE, ROWS
+    WW = window_w()
+    WH = window_h()
+    if WW < 920:
+        WW = 920
+    if WH < 660:
+        WH = 660
+    WIDE = (WW - 40) // 8
+    ROWS = (WH - 204) // 18
+    _layout()
+    _bottom()
 
 
 def _frame():
@@ -362,7 +377,7 @@ def _press(mx, my):
             else:
                 _status(TABS[sv] + ": type a question. 'New' starts a fresh conversation.")
         return 1
-    if my >= WY + 540 and my < WY + 602:
+    if my >= WY + WH - 120 and my < WY + WH - 58:
         focus = 0
         _top()
         _entry()
@@ -447,11 +462,15 @@ def open(sw, sh):
     _layout()
     _bottom()
     _frame()
+    asked = window_w()
     old_b = 0
     last = 0
     running = 1
     while running == 1:
         e = poll()
+        if e == 3:
+            _fit()
+            _frame()
         if e == 1:
             k = key()
             if k == 27:

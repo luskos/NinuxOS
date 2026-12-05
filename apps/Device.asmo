@@ -118,8 +118,8 @@ def _find():
 def _status(s):
     global status
     status = s
-    fill(WX + 12, WY + 532, WW - 24, 18, 0x1C1C2A)
-    text(WX + 14, WY + 533, status, 0xC9CEDE)
+    fill(WX + 12, WY + WH - 28, WW - 24, 18, 0x1C1C2A)
+    text(WX + 14, WY + WH - 27, status, 0xC9CEDE)
 
 
 def _head():
@@ -146,7 +146,7 @@ def _list():
     text(LX, LY - 22, "name", 0x9AA0B6)
     text(LX + 150, LY - 22, "kind", 0x9AA0B6)
     text(LX + 250, LY - 22, "what it is", 0x9AA0B6)
-    text(LX + 560, LY - 22, str(len(IDX)) + " of " + str(total), 0x9AA0B6)
+    text(WX + WW - 200, LY - 22, str(len(IDX)) + " of " + str(total), 0x9AA0B6)
     r = 0
     while r < ROWS:
         k = top + r
@@ -166,16 +166,32 @@ def _list():
 
 
 def _detail():
-    fill(WX + 12, WY + 480, WW - 24, 48, 0x1C1C2A)
+    fill(WX + 12, WY + WH - 80, WW - 24, 48, 0x1C1C2A)
     if sel < 0 or sel >= len(IDX):
         return 0
     i = IDX[sel]
-    text(WX + 16, WY + 484, ob_meta(i, "name") + "  -  " + ob_meta(i, "label"), 0xECECF5)
-    text(WX + 16, WY + 504, "type " + ob_meta(i, "type") + "   kind " + ob_meta(i, "kind") + "   made by " + ob_meta(i, "made"), 0x9AA0B6)
+    text(WX + 16, WY + WH - 76, ob_meta(i, "name") + "  -  " + ob_meta(i, "label"), 0xECECF5)
+    text(WX + 16, WY + WH - 56, "type " + ob_meta(i, "type") + "   kind " + ob_meta(i, "kind") + "   made by " + ob_meta(i, "made"), 0x9AA0B6)
     if _kind(i) == 1:
-        fill_round(WX + WW - 110, WY + 486, 90, 28, 0x24324A, 8)
-        text(WX + WW - 88, WY + 492, "Open", 0xF5F4FF)
+        fill_round(WX + WW - 110, WY + WH - 74, 90, 28, 0x24324A, 8)
+        text(WX + WW - 88, WY + WH - 68, "Open", 0xF5F4FF)
     return 1
+
+
+def _fit():
+    # v3.4.01 (T05): the list takes the window's height (the first size is the least)
+    global WW, WH, ROWS, top
+    WW = window_w()
+    WH = window_h()
+    if WW < 760:
+        WW = 760
+    if WH < 560:
+        WH = 560
+    ROWS = 16 + (WH - 560) // 18
+    if top > len(IDX) - ROWS:
+        top = len(IDX) - ROWS
+    if top < 0:
+        top = 0
 
 
 def _frame():
@@ -224,7 +240,7 @@ def _press(mx, my):
             _list()
             _detail()
         return 1
-    if sel >= 0 and mx >= WX + WW - 110 and mx < WX + WW - 20 and my >= WY + 486 and my < WY + 514:
+    if sel >= 0 and mx >= WX + WW - 110 and mx < WX + WW - 20 and my >= WY + WH - 74 and my < WY + WH - 46:
         i = IDX[sel]
         if _kind(i) == 1:
             r = spawn(ob_meta(i, "name"))
@@ -239,10 +255,14 @@ def _press(mx, my):
 def open(sw, sh):
     _collect()
     _frame()
+    asked = window_w()
     old_b = 0
     running = 1
     while running == 1:
         e = poll()
+        if e == 3:
+            _fit()
+            _frame()
         if e == 1:
             k = key()
             if k == 27:
