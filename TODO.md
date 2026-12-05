@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.4.09 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.4.10 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1743,6 +1743,12 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.4.10** **T150, the bounce at the end of a pull.** A list pulled past its last row (or before its first) gives a little - a
+third of the pull, at most three rows - and comes back by itself when let go; a list that glides into an end bounces
+off it, as far as it was fast (at most two rows), and settles. pyton/slide.ptn: slide_spring(SL), the dots past the
+end now; Files draws its list shifted by it, the rows kept inside their place. test/slide/slide_test.py covers it.
+That closes T150 (the window opening and closing from its middle were done in v3.3.10 and v3.3.27). T169 (Switches)
+is already in, since v3.3.45 - it waits for its QC.
 - [ ] **v3.4.09** **T125, NinuxOS Mobile M0.9.55: play mode off the cable.** The owner found it: on the cable play mode works, off the
 cable it freezes. USB keeps the PLAY's processor out of its deep idle sleep (power collapse), where the screen's update
 can stick. NinuxOS Mobile now keeps it awake itself (a wake lock, the power collapse modes off, cpu_dma_latency 0 held
@@ -2274,7 +2280,7 @@ of the same length in mux_free_task; only a window that was on the desk, never t
 showed). The Interface QC batch run (docs/QC.md): windows that follow their size, whole and back, the closing - passed.
 **Seen, left for the owner**: the red button of a window closes only a program whose META names its buttons (Chronos,
 Copycat, Phone, Widgets); for every other a press there is taken as a pull of the title. Making the red one close every
-window is a choice of the desk's - not made here. Left of T150: the bounce at the end of a pull.
+window is a choice of the desk's - not made here. Left of T150: the bounce at the end of a pull - done in v3.4.10 (slide_spring, Files).
 - [ ] **v3.3.26** **T05 / T106, more windows that follow their size.** The ten planned programs (Nizon, Nether, Vedit, Vplay, Blender,
 Bible, Cloud, Webcam, Ftp, Vps) can be pulled by their corner and made whole by a double click; tools/planned.py's
 template is now what those files are (the look, icon_name, the window that follows its size), so running it again loses
@@ -5364,7 +5370,9 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.09):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.10):
+      156. (v3.4.10, T150) Files: hold the list and pull it past its end - it gives and comes back when let go; pull it fast
+and let go - it glides, hits the end, bounces and settles; the same at the top.
       155. (v3.4.09, M0.9.55, T125) on the phone, OFF the cable: open the slider - play mode, no freeze; Tetris; close it - the
 normal icons; open and close a few times; Settings, the phone's senses says M0.9.55.
       154. (v3.4.08, T125) on the phone: M0.9.52 starts with Power; open the slider (play mode) and close it again.

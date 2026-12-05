@@ -32,4 +32,37 @@ g["slide_press"](SL, 300, 0)
 T[0] += 1
 g["slide_drag"](SL, 302, 100)
 assert g["slide_let"](SL) == 0                               # a click
+g["slide_press"](SL, 300, 98)                                # v3.4.10 (T150): pulled 100 dots past the end
+T[0] += 1
+assert g["slide_drag"](SL, 160, 100) == 100
+assert g["slide_spring"](SL) > 0                             # it gives: past the last row
+g["slide_let"](SL)
+o = g["slide_spring"](SL)
+for _ in range(60):
+    T[0] += 1
+    n = g["slide_spring"](SL)
+    assert 0 <= n <= o
+    o = n
+assert o == 0                                                # and comes back by itself
+g["slide_press"](SL, 300, 1)
+T[0] += 1
+g["slide_drag"](SL, 400, 100)
+assert g["slide_spring"](SL) < 0                             # before the first row: the other way
+g["slide_stop"](SL)
+assert g["slide_spring"](SL) == 0
+g["slide_press"](SL, 300, 90)                                # a quick glide into the end bounces off it
+T[0] += 1
+g["slide_drag"](SL, 200, 100)
+T[0] += 1
+g["slide_drag"](SL, 100, 100)
+g["slide_let"](SL)
+top, hit = 95, 0
+for _ in range(200):
+    T[0] += 1
+    t = g["slide_glide"](SL, top, 100)
+    if t >= 0:
+        top = t
+    if g["slide_spring"](SL) > 0:
+        hit = 1
+assert top == 100 and hit == 1 and SL[9] == 0, (top, hit, SL[9])
 print("slide: all right (glided from 15 to %d)" % top)

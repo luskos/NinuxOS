@@ -1,4 +1,4 @@
-# slide.ptn - a list slid by the hand, as on a phone (NinuxOS v3.4.02; T08).
+# slide.ptn - a list slid by the hand, as on a phone (NinuxOS v3.4.02; T08; the bounce v3.4.10, T150).
 #
 # The owner: "the interface can slide - the system cannot slide anything yet (lists, pages, panels)." A list held with
 # the left button and pulled up or down goes with the hand a row at a time; let go while it moves, it glides on and
@@ -13,14 +13,18 @@
 #   t = slide_glide(SL, top, most)            asked again and again while nothing else happens -> the new first row
 #                                             while it glides, -1 when there is nothing to move
 #   slide_stop(SL)                            a key or a click elsewhere: the glide ends
+#   o = slide_spring(SL)                      v3.4.10 (T150): the bounce - how many dots the list is pulled past its
+#                                             end now (+ past the last row, - before the first, 0 none); pulled past
+#                                             an end it gives a little and comes back by itself when let go, a glide
+#                                             that hits an end bounces off it. Asked with the glide; drawn shifted.
 # Whole numbers only (a speed is kept in 1/16 of a dot a tick; the clock has 100 ticks a second).
 
 
 def slide_new(row_h):
-    # [held, y pressed, top then, slid, y last, tick last, speed, dots gone, row height]
+    # [held, y pressed, top then, slid, y last, tick last, speed, dots gone, row height, past the end, its tick]
     if row_h < 1:
         row_h = 1
-    return [0, 0, 0, 0, 0, 0, 0, 0, row_h]
+    return [0, 0, 0, 0, 0, 0, 0, 0, row_h, 0, 0]
 
 
 def slide_press(SL, y, top):
@@ -32,6 +36,21 @@ def slide_press(SL, y, top):
     SL[5] = ticks()
     SL[6] = 0
     SL[7] = 0
+    SL[9] = 0
+
+
+def _slide_past(SL, past):
+    # pulled past an end by `past` dots: the list gives a third of it, at most three rows
+    o = past // 3
+    if past < 0:
+        o = 0 - (0 - past) // 3
+    lim = 3 * SL[8]
+    if o > lim:
+        o = lim
+    if o < 0 - lim:
+        o = 0 - lim
+    SL[9] = o
+    SL[10] = ticks()
 
 
 def slide_drag(SL, y, most):
@@ -53,9 +72,13 @@ def slide_drag(SL, y, most):
     else:
         t = SL[2] - (0 - d) // SL[8]
     if t > most:
+        _slide_past(SL, (SL[2] - most) * SL[8] + d)
         t = most
-    if t < 0:
+    elif t < 0:
+        _slide_past(SL, SL[2] * SL[8] + d)
         t = 0
+    else:
+        SL[9] = 0
     return t
 
 
@@ -69,12 +92,50 @@ def slide_let(SL):
         SL[6] = -640
     SL[5] = ticks()
     SL[7] = 0
+    SL[10] = ticks()
     return SL[3]
 
 
 def slide_stop(SL):
     SL[6] = 0
     SL[7] = 0
+    SL[9] = 0
+
+
+def _slide_kick(SL):
+    # a glide that hits an end bounces off it: as far as it was fast, at most two rows
+    o = SL[6] // 8
+    if SL[6] < 0:
+        o = 0 - (0 - SL[6]) // 8
+    lim = 2 * SL[8]
+    if o > lim:
+        o = lim
+    if o < 0 - lim:
+        o = 0 - lim
+    SL[9] = o
+    SL[10] = ticks()
+    SL[6] = 0
+
+
+def slide_spring(SL):
+    if SL[0] == 1 or SL[9] == 0:
+        return SL[9]
+    now = ticks()
+    n = now - SL[10]
+    if n <= 0:
+        return SL[9]
+    SL[10] = now
+    if n > 20:
+        n = 20
+    while n > 0 and SL[9] != 0:
+        if SL[9] > 0:
+            SL[9] = SL[9] * 3 // 4
+        else:
+            SL[9] = 0 - (0 - SL[9]) * 3 // 4
+        if SL[9] < 2 and SL[9] > -2:
+            SL[9] = 0
+        n = n - 1
+    return SL[9]
 
 
 def slide_glide(SL, top, most):
@@ -107,10 +168,10 @@ def slide_glide(SL, top, most):
     t = top + rows
     if t >= most:
         t = most
-        SL[6] = 0
+        _slide_kick(SL)
     if t <= 0:
         t = 0
-        SL[6] = 0
+        _slide_kick(SL)
     if t == top:
         return -1
     return t

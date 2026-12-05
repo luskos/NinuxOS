@@ -510,3 +510,8 @@ No program has a `keys` line yet, so nothing changes until one is given. To try:
 - [ ] **off the cable**: open the slider - play mode, no freeze; Tetris plays; close it - the normal icons; again a
   few times; Settings, the phone's senses: M0.9.55. Built in a copy, put on the phone with mobile2 internal.
   **Result:**
+
+### v3.4.10 - the bounce at the end of a pull (T150) - to try
+- [ ] **Files**: pull the list past its end - it gives and comes back when let go; a fast pull let go glides, hits
+  the end, bounces and settles; the same at the top. Built in a copy, not run.
+  **Result:**

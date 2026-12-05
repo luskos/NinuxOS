@@ -12,7 +12,7 @@
 # A program, not a page: a page's script has no function yet that lists the objects of the
 # cabinet. When the desktop is rewritten (TODO) this becomes a page of HTML + CSS over the same code.
 
-from slide import slide_new, slide_press, slide_drag, slide_let, slide_glide, slide_stop
+from slide import slide_new, slide_press, slide_drag, slide_let, slide_glide, slide_stop, slide_spring
 from look import look_load, look_changed, look_colour, look_element, look_size, look_slider, look_frame, look_fit, look_c, look_renew
 META = {"type": "icon", "label": "Files", "kind": "app"}
 
@@ -38,6 +38,7 @@ TYPES = []
 only = 0        # 0: every type; else the number of the type in TYPES, plus 1
 top = 0
 SL = slide_new(20)      # v3.4.02 (T08): the list slid by the hand
+OV = 0                  # v3.4.10 (T150): dots the list is pulled past its end (the bounce)
 sel = 0
 status = "Enter: open.  D: data dump.  T: one type.  ESC: close."
 
@@ -84,7 +85,7 @@ def _status(s):
 
 
 def _row(r):
-    y = WY + 58 + (r - top) * 20
+    y = WY + 58 + (r - top) * 20 - OV
     bg = 0x16161F
     if r == sel:
         bg = _c("panel_hi")
@@ -135,10 +136,23 @@ def _about():
 
 
 def _list():
+    # v3.4.10 (T150): shifted by the bounce; the rows kept inside their place, the gap the bounce opens left plain
+    clip(WX + 12, WY + 58, WW - 24, ROWS * 20)
+    if OV < 0:
+        fill(WX + 12, WY + 58, WW - 24, 0 - OV, 0x101018)
     r = top
-    while r < top + ROWS:
-        _row(r)
-        r = r + 1
+    if OV > 0:
+        while r < top + ROWS + 1 and r < len(IDX):
+            _row(r)
+            r = r + 1
+        y = WY + 58 + (r - top) * 20 - OV
+        if y < WY + 58 + ROWS * 20:
+            fill(WX + 12, y, WW - 24, WY + 58 + ROWS * 20 - y, 0x101018)
+    else:
+        while r < top + ROWS:
+            _row(r)
+            r = r + 1
+    clip_off()
     _about()
 
 
@@ -223,7 +237,7 @@ def _resized():
 
 
 def open(sw, sh):
-    global WX, WY, sel, top, only
+    global WX, WY, sel, top, only, OV
     WX = (sw - WW) // 2
     WY = (sh - WH) // 2
     _collect()
@@ -275,8 +289,11 @@ def open(sw, sh):
                     slide_press(SL, my, top)    # v3.4.02 (T08): held and pulled, the list slides; let go, it is a click
             elif b == 1 and old_b == 1:
                 t = slide_drag(SL, my, most)
-                if t >= 0 and t != top:
-                    top = t
+                o = slide_spring(SL)
+                if (t >= 0 and t != top) or o != OV:
+                    if t >= 0:
+                        top = t
+                    OV = o
                     _list()
             elif b == 0 and old_b == 1:
                 if slide_let(SL) == 0 and inside == 1:
@@ -294,8 +311,11 @@ def open(sw, sh):
             if most < 0:
                 most = 0
             t = slide_glide(SL, top, most)  # v3.4.02 (T08): let go while it moved, it glides on and slows down
-            if t >= 0:
-                top = t
+            o = slide_spring(SL)            # v3.4.10 (T150): past an end it comes back by itself
+            if t >= 0 or o != OV:
+                if t >= 0:
+                    top = t
+                OV = o
                 _list()
     log("Files closed")
     return 1
