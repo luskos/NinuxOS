@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.4.23 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.4.24 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1067,6 +1067,11 @@ the formats and the rest we shall think of later." So these three stand before t
   (ii) NVIDIA's own driver in the guest (T142 "later still": 580) with DXVK / vkd3d over its Vulkan - the full
   Direct3D 9 - 12, Pine only carries the calls across. (i) first for the old games, (ii) for the new. What T142 has
   left counts for Pine too: frames without the kernel's copy (2) and the GPU ready by itself at boot (3).
+  **The whole plan, in detail: docs/PINE.md** (v3.4.24; the owner: "write in detail how it can be done, we will think
+  about it when we get there") - the loader (PE, 32 bits by a segment the kernel gives, the nest), the Windows calls in
+  order (kernel32, user32, gdi32, ddraw, dsound, dinput ...), the 3D's three depths (nxgpu's commands; wined3d or
+  Gallium Nine in the guest over Mesa - the first real step; NVIDIA's 580 with DXVK - nouveau cannot raise a Pascal
+  card's clocks), the ring, the eight steps, what will not run, and the big questions (C in NinuxOS, threads, memory).
 - [x] **T15. The desk starts first** - "I am tired of typing desktop": the system starts into the desk; who needs the shell goes in from the menu; with no desk - the shell. [Done in v3.0.95; the owner: "the desk is first at the start".]
 - [x] **T16. From the shell into the desk by the Windows key** - the other way: tapped twice, so that it is not done by chance. [Done in v3.0.95; the owner: "the double key works".]
 - [x] **T17. A loading screen** (the owner, 30 November 2026: keep the lines of the start as they are - no loading screen.)
@@ -1800,6 +1805,10 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.4.24** **T179 Pine, the plan in detail: docs/PINE.md (the owner, 5 December 2026).** Pine on NinuxOS (a PE loader, Wine's
+Windows calls onto NinuxOS's), the guest only for 3D through a ring (wined3d / Gallium Nine over Mesa first, NVIDIA's
+580 with DXVK for speed), eight steps from a hello-world .exe to the market, what will not run, the open questions.
+To be thought through again when taken up.
 - [ ] **v3.4.23** **T179 Pine: the GPU in the guest is there already (the owner, 5 December 2026).** guest vbios / guest start, nxgpu
 on the GTX 1050 Ti and the gpu library (T142, v3.2.66) are the hybrid way's renderer in its first form - Pine's 3D
 turns the game's Direct3D into that command path: (i) by Pine itself onto nxgpu (Direct3D 8 / 9, the old games;
@@ -5514,7 +5523,8 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.23):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.24):
+      170. (v3.4.24) nothing to try - a plan written.
       169. (v3.4.23) nothing to try - the task corrected.
       168. (v3.4.22) nothing to try - the task written out.
       167. (v3.4.21) nothing to try - a task written down.
