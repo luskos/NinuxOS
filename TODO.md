@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.4.32 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.4.33 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -134,7 +134,6 @@ the list is made from the entries: an open task with a [vX] step and a "Left"). 
 
 - **R3** build_disk.py in parts (left: the kernel and suits, the seal, the map, main) - last step v3.4.30
 - **T140** The key: NinuxOS on the stick, the machine keeps only data (left: (c) - (f), the whole disk) - last step v3.2.71
-- **T91** Room in the kernel: out into suits - last step v3.1.04
 - **T98** One sign for a path: the bar `|` - last step v3.1.09
 - **T100** Npad and its reader - last step v3.1.15
 - **T103** Printer: a program, and the functions to join a printer - last step v3.3.85
@@ -527,14 +526,18 @@ languages; NET; Blender. Claude's notes stand in square brackets.
 The owner: "pull everything back - what I write here now has priority, the other things are numbered further back;
 the formats and the rest we shall think of later." So these three stand before the whole list below.
 
-- [ ] **T91. Room in the kernel: out into suits** - the owner: "then move things into suits". The kernel has 480 sectors
+- [x] **T91. Room in the kernel: out into suits** - the owner: "then move things into suits". The kernel has 480 sectors
   on the disk (the cabinet's table stands right after it). [v3.1.04: begun - the reader of AML (`acpi devices`) lives in
   the suit k_tools; 1904 bytes back. v3.1.05: `parts` too - 6920 free. Next that are words of the shell and nothing the kernel stands on:
   `lolz P` (v3.0.49), `install N FREE` (v3.0.79), the keyboard on the screen (v3.0.23), `tasks`
   (v3.0.19). k_tools has 4.7 KB of room left in its place, k_net 82 KB: the next ones want a suit of their own or k_net's place.
   4 December 2026: the kernel is 176875 bytes of its 245760 (480 sectors) - 68 KB free, so room no longer presses;
   what is left of T91 is the other half of its reason: every word that need not run in ring 0 is a door less below
-  the floors. Next by that measure: `keyboard` (v3.0.23, 329 lines) and the split screen (v3.0.32).]
+  the floors. Next by that measure: `keyboard` (v3.0.23, 329 lines) and the split screen (v3.0.32).] [v3.4.33: closed (the owner, 5 December 2026:
+  "no, leave it"). A suit is ring 0 too (loaded at 0x30000 with the kernel's rights), so moving into one frees room,
+  not a door - and room no longer presses. `keyboard` out of ring 0 would need the kernel to let a program put keys
+  into another's input - a new, worse door (T79); the desk has Keys, a program, already. The split screen is the
+  multiplexer's own drawing of the screen. Both stay in the kernel.]
 - [ ] **T92. Kernels for the GPU written in PyTon** - the owner read of NVIDIA's CUTLASS in Python ("high velocity GPU
   kernel authoring") and asks whether it can help us. [Claude: the tool itself cannot - it needs NVIDIA's driver and
   CUDA under it, and a "kernel" there is a function that runs on the graphics chip, not a system's kernel. Its idea is
@@ -1885,6 +1888,10 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.4.33** **T91 closed (the owner, 5 December 2026: "no, leave it").** The screen keyboard of the shell and the split screen
+stay in the kernel: a suit runs in ring 0 too, so moving into one frees room, not a door (and the kernel has 68 KB
+free); `keyboard` as a program would need a way for a program to put keys into another's input (T79) - worse than
+what it removes; the desk has Keys already.
 - [ ] **v3.4.32** **The papers of v3.4.30 - v3.4.31 completed (5 December 2026):** T156 marked done in TODO with what v3.4.31 did, out
 of the partial tasks; docs/QC.md got the two entries to try (windows made whole under a top bar; Langley's packs).
 - [ ] **v3.4.31** **T156 done: a program's language pack out and in (5 December 2026).** Langley - E puts the chosen program's texts
@@ -5638,7 +5645,8 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.32):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.33):
+      179. (v3.4.33) nothing to try - a task closed.
       178. (v3.4.32) nothing new - the papers completed.
       177. (v3.4.31) Langley - a program chosen, E; the pack opened in Npad, a line changed, kept; I in Langley, F2 - the
 program speaks the new text.
