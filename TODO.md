@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.4.06 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.4.07 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -833,7 +833,11 @@ the formats and the rest we shall think of later." So these three stand before t
   Tetris was played with the slider open - "a bug with the refresh in slide mode". The screen's update can hang (the
   kernel waits for a "sent" signal of the display chip that may not come); the constructor makes the screen ready
   first (cardboot.py prime). To do: phone.py's own update that cannot stick - in a child, or the chip started by hand
-  (MDP registers via /dev/mem) when the kernel's does not return.] [NinuxOS Mobile is its own line since M0.1.01 (VERSION_MOBILE, docs/MOBILE_CHANGELOG.md); M0.1.02: `python tools/mobile.py` - run first, then Search + cable; M0.2.00: the mockup itself is the look (tools/mobile/build_res.py -> build/carry/mobile.res, Inter + open emoji), phone.py its player; M0.3.00: pinch zoom, upright/sideways, the cast ticker, Notes real with the sideways keyboard - the road to nothing mocked: docs/MOBILE_ROADMAP.md; one core with the PC (must / optional, security first): docs/MOBILE_CORE.md; v3.2.73: NinuxOS Mobile - the phone's own face after the owner's mockup (pyton/examples/carry/phone.py, docs/XPERIA_PLAY.md); next: the apps' ASMO objects] NinuxOS on a telephone, carried by the telephone's own Linux kernel (the owner, 14 October 2026; to be decided)** -
+  (MDP registers via /dev/mem) when the kernel's does not return.] [v3.4.07, the owner, 4 Dec 2026 - the phone
+  "behaves very badly" in play mode, to be fixed in the mobile line: (1) lines and artifacts on the screen while in
+  play mode; (2) sometimes the screen is not refreshed at all; (3) once play mode was swapped: with the slider CLOSED
+  it showed play mode, and opened it showed the normal icons - the slider's state is read the wrong way round (or
+  kept stale) somewhere. The phone was reinstalled that day with the last good image (ninux_m0952.img).] [NinuxOS Mobile is its own line since M0.1.01 (VERSION_MOBILE, docs/MOBILE_CHANGELOG.md); M0.1.02: `python tools/mobile.py` - run first, then Search + cable; M0.2.00: the mockup itself is the look (tools/mobile/build_res.py -> build/carry/mobile.res, Inter + open emoji), phone.py its player; M0.3.00: pinch zoom, upright/sideways, the cast ticker, Notes real with the sideways keyboard - the road to nothing mocked: docs/MOBILE_ROADMAP.md; one core with the PC (must / optional, security first): docs/MOBILE_CORE.md; v3.2.73: NinuxOS Mobile - the phone's own face after the owner's mockup (pyton/examples/carry/phone.py, docs/XPERIA_PLAY.md); next: the apps' ASMO objects] NinuxOS on a telephone, carried by the telephone's own Linux kernel (the owner, 14 October 2026; to be decided)** -
   "it will be hard, from the side of the corporations, to take Linux out of Android - it is a Linux kernel, if I am right ...
   can we find a minimal version, the kernel of Linux alone, that we use as the carry system: the telephone knows it and starts
   well, and from there on it loads our operating system?" [Claude: yes, and it is the realistic road - but the carrier has to be
@@ -1734,6 +1738,11 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.4.07** **T125, the phone in play mode (the owner, 4 Dec 2026).** NinuxOS Mobile on the Xperia PLAY "behaves very badly" in
+play mode: lines and artifacts on the screen; sometimes the screen is not refreshed at all; once play mode was swapped -
+with the slider closed it showed play mode, and opened it showed the normal icons (the slider's state read the wrong way
+round, or kept stale). Written down for the mobile line; the phone was reinstalled with the last image that worked (the
+card constructor, ninux_card.img).
 - [ ] **v3.4.06** **T176, the first widget: an analog clock that lives on the desk.** A widget is an object of the kind widget with one
 socket, draw(x, y) - no task, no window, no buttons, no close. Desk2 draws the widgets that are on down its right side
 under the curtain's peek, under the windows on its own layer, and draws them anew once a second. The first: the clock
@@ -5341,7 +5350,8 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.06):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.07):
+      153. (v3.4.07, T125) nothing to try on the PC: a note of the phone's bugs in play mode for the mobile line.
       152. (v3.4.06, T176) the right button on the desk, "Widget: the clock": an analog clock in the upper right, its second hand
 moving every second; windows go over it; "Widget: no clock" takes it away; it stays on or off after a restart.
       151. (v3.4.05, T163) a window put away by the middle button of its bar, by the bubble, by the desk key: nothing of it nor of

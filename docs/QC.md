@@ -495,3 +495,8 @@ No program has a `keys` line yet, so nothing changes until one is given. To try:
 - [ ] **the desk's menu, "Widget: the clock"**: an analog clock in the upper right, the second hand moving; windows go
   over it; "Widget: no clock" takes it away; the choice stays after a restart. Built in a copy, not run.
   **Result:**
+
+### v3.4.07 - the phone's play-mode bugs written down (T125) - nothing to try on the PC
+- [ ] **the mobile line**: lines and artifacts in play mode; sometimes no refresh; once play mode swapped with the
+  slider (closed: play mode, open: the normal icons). The phone was reinstalled with ninux_card.img (flash OKAY).
+  **Result:**
