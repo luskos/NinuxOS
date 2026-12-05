@@ -61,7 +61,7 @@ def _load():
                             ON[j] = 1
                     elif v == "off":
                         ON[j] = 0
-                    elif v == "part" and j == 3:
+                    elif v == "part" and (j == 3 or j == 8):
                         ON[j] = 2
                     else:
                         ON[j] = 1
@@ -152,9 +152,9 @@ def _part(i):
         ON[i] = 2
     if _save() == 1:
         if ON[i] == 2:
-            said = "The tray is drawn by its own program now (trayp); if it fails, the desk draws it."
+            said = LABELS[i] + ": its own program now - if it fails, the desk draws it."
         else:
-            said = "The tray is drawn by the desk itself again."
+            said = LABELS[i] + ": drawn by the desk itself again."
 
 
 def _turn(i):
@@ -195,7 +195,7 @@ def _row(i):
         fill_round(WX + WW - 52, y + 4, 20, 20, 0x2A2A3C, 4)
         if ON[i] >= 1:
             fill_round(WX + WW - 48, y + 8, 12, 12, 0x00D6B4, 3)
-        if i == 3 and ON[i] >= 1:
+        if (i == 3 or i == 8) and ON[i] >= 1:
             c = 0x2A2A3C
             if ON[i] == 2:
                 c = 0x3A7A4A
@@ -254,7 +254,7 @@ def _click(mx, my):
                 _turn(2)
             elif mx >= WX + WW - 108 and mx < WX + WW - 28 and ON[2] == 0:
                 _turn(2)
-        elif i == 3 and ON[i] >= 1 and mx >= WX + WW - 196 and mx < WX + WW - 60:
+        elif (i == 3 or i == 8) and ON[i] >= 1 and mx >= WX + WW - 196 and mx < WX + WW - 60:
             _part(i)
         else:
             _turn(i)

@@ -506,7 +506,7 @@ def put(img, tables, e, data):
     need = (len(data) + SECTOR - 1) // SECTOR
     if need > sectors:
         lba = free_sector(img, tables)
-        if lba < EFI_AT and lba + room(need) > EFI_AT:  # v3.3.05 (T154): the first stretch full - the second one
+        if lba < CAB2_AT and lba + room(need) > EFI_AT:  # v3.3.05 (T154): the first stretch full - the second one
             lba = max(lba, CAB2_AT)
         if lba >= CAB2_AT and lba + room(need) > CAB2_END:
             sys.exit('build: the cabinet is full - both its stretches (to sector %d and %d - %d)' % (EFI_AT, CAB2_AT, CAB2_END))

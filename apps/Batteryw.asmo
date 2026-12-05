@@ -1,24 +1,29 @@
 # Batteryw.asmo - the battery widget: how full the battery is, watched from the desk (NinuxOS v3.4.13; T176).
 #
-# A widget (T176, as the clock): an object of the kind widget with one socket, draw(x, y), drawn by the desk under the
-# windows once a second. A large battery as iOS draws it - the outline, the level inside (green while it charges, red
-# under a fifth), the number large under it, and the word: charging, on the battery, or no battery (a desktop machine).
+# A widget (T176, as the clock): drawn by the desk under the windows once a second. A large battery as iOS draws it -
+# the outline, the level inside (green while it charges, red under a fifth), the number large under it, and the word:
+# charging, on the battery, or no battery (a desktop machine). v3.4.15 (T114 step 1): its picture is a drawing
+# (pyton/deskpart.ptn) - draw(x, y) for the desk drawing it inside itself, paint when it runs as its own program.
 # Turned on and off in Deskset (the desk's parts) or the desk's menu; the desk keeps the choice in widgets_on.
+
+from serve import svc_next, svc_reply
+from deskpart import dp_new, dp_round, dp_text, dp_big, dp_out, dp_draw
 
 META = {"type": "widget", "label": "Battery", "kind": "widget", "size": "132",
         "about": "How full the battery is, on the desk (a widget, T176)"}
 
 
-def draw(x, y):
-    fill_round(x, y, 132, 132, 0x1A1F33, 26)
+def _make():
+    L = dp_new()
+    dp_round(L, 0, 0, 132, 132, 0x1A1F33, 26)
     b = battery()
-    fill_round(x + 22, y + 26, 80, 40, 0xC9CEDE, 10)
-    fill_round(x + 25, y + 29, 74, 34, 0x1A1F33, 8)
-    fill_round(x + 104, y + 38, 6, 16, 0xC9CEDE, 3)
+    dp_round(L, 22, 26, 80, 40, 0xC9CEDE, 10)
+    dp_round(L, 25, 29, 74, 34, 0x1A1F33, 8)
+    dp_round(L, 104, 38, 6, 16, 0xC9CEDE, 3)
     if b < 0:
-        text(x + 42, y + 38, "none", 0x9AA0B6)
-        text(x + 18, y + 86, "no battery", 0x9AA0B6)
-        return 0
+        dp_text(L, 42, 38, "none", 0x9AA0B6)
+        dp_text(L, 26, 86, "no battery", 0x9AA0B6)
+        return L
     pct = b & 255
     st = b >> 8
     c = 0xF2F4FA
@@ -31,8 +36,38 @@ def draw(x, y):
     w = 68 * pct // 100
     if w < 4:
         w = 4
-    fill_round(x + 28, y + 32, w, 28, c, 6)
+    dp_round(L, 28, 32, w, 28, c, 6)
     s = str(pct) + "%"
-    text_big(x + 66 - len(s) * 8, y + 78, s, 0xF2F4FA, 2)
-    text(x + 66 - len(word) * 4, y + 110, word, 0x9AA0B6)
+    dp_big(L, 66 - len(s) * 8, 78, s, 0xF2F4FA, 2)
+    dp_text(L, 66 - len(word) * 4, 110, word, 0x9AA0B6)
+    return L
+
+
+def draw(x, y):
+    return dp_draw(dp_out(_make()), x, y, 132, 132)
+
+
+def paint(a, b):
+    if relay_has("batteryw") == 0:
+        return 0
+    req = svc_next("batteryw")
+    svc_reply(req[0], dp_out(_make()))
     return 1
+
+
+def _act():
+    # v3.4.15 (T114): a click on the widget
+    return 0                                    # the battery only shows
+
+
+def press(x, y):
+    # the desk drawing it inside itself hands the click here (x, y inside the widget)
+    return _act()
+
+
+def tap(a, b):
+    # run as its own program: the desk put "tap x y" into its box NAME.tap
+    if relay_has("batteryw.tap") == 0:
+        return 0
+    relay_take("batteryw.tap")
+    return _act()

@@ -1,9 +1,13 @@
 # Calendw.asmo - the calendar widget: today, as a leaf of a calendar on the desk (NinuxOS v3.4.13; T176).
 #
-# A widget (T176, as the clock): one socket, draw(x, y), drawn by the desk under the windows once a second. The day of
-# the week on a red band, the day of the month large, the month and the year under it - from the system's time; the
-# day of the week is counted from the date (Sakamoto's way, whole numbers only). Turned on and off in Deskset or the
-# desk's menu.
+# A widget (T176, as the clock): drawn by the desk under the windows once a second. The day of the week on a red band,
+# the day of the month large, the month and the year under it - from the system's time; the day of the week is
+# counted from the date (Sakamoto's way, whole numbers only). v3.4.15 (T114 step 1): its picture is a drawing
+# (pyton/deskpart.ptn) - draw(x, y) for the desk drawing it inside itself, paint when it runs as its own program.
+# Turned on and off in Deskset or the desk's menu.
+
+from serve import svc_next, svc_reply
+from deskpart import dp_new, dp_fill, dp_round, dp_text, dp_big, dp_out, dp_draw
 
 META = {"type": "widget", "label": "Calendar", "kind": "widget", "size": "132",
         "about": "Today, as a leaf of a calendar on the desk (a widget, T176)"}
@@ -29,23 +33,55 @@ def _weekday(y, m, d):
     return (y + y // 4 - y // 100 + y // 400 + SAK[m - 1] + d) % 7
 
 
-def draw(x, y):
+def _make():
+    L = dp_new()
     t = system("time")                          # "YYYY-MM-DD HH:MM:SS"
-    fill_round(x, y, 132, 132, 0xF2F4FA, 26)
+    dp_round(L, 0, 0, 132, 132, 0xF2F4FA, 26)
     if len(t) < 10:
-        text(x + 30, y + 58, "no date", 0x3A4060)
-        return 0
+        dp_text(L, 30, 58, "no date", 0x3A4060)
+        return L
     yr = _num(t, 0, 4)
     mo = _num(t, 5, 2)
     dy = _num(t, 8, 2)
     if mo < 1 or mo > 12:
-        return 0
+        return L
     wd = DAYS[_weekday(yr, mo, dy)]
-    fill_round(x, y, 132, 30, 0xF35336, 26)
-    fill(x, y + 16, 132, 14, 0xF35336)
-    text(x + 66 - len(wd) * 4, y + 8, wd, 0xFFFFFF)
+    dp_round(L, 0, 0, 132, 30, 0xF35336, 26)
+    dp_fill(L, 0, 16, 132, 14, 0xF35336)
+    dp_text(L, 66 - len(wd) * 4, 8, wd, 0xFFFFFF)
     s = str(dy)
-    text_big(x + 66 - len(s) * 12, y + 44, s, 0x1A1F33, 3)
+    dp_big(L, 66 - len(s) * 12, 44, s, 0x1A1F33, 3)
     m = MONTHS[mo - 1] + " " + str(yr)
-    text(x + 66 - len(m) * 4, y + 104, m, 0x3A4060)
+    dp_text(L, 66 - len(m) * 4, 104, m, 0x3A4060)
+    return L
+
+
+def draw(x, y):
+    return dp_draw(dp_out(_make()), x, y, 132, 132)
+
+
+def paint(a, b):
+    if relay_has("calendw") == 0:
+        return 0
+    req = svc_next("calendw")
+    svc_reply(req[0], dp_out(_make()))
     return 1
+
+
+def _act():
+    # v3.4.15 (T114): a click on the widget
+    spawn("chronos")                            # the calendar opens Chronos
+    return 1
+
+
+def press(x, y):
+    # the desk drawing it inside itself hands the click here (x, y inside the widget)
+    return _act()
+
+
+def tap(a, b):
+    # run as its own program: the desk put "tap x y" into its box NAME.tap
+    if relay_has("calendw.tap") == 0:
+        return 0
+    relay_take("calendw.tap")
+    return _act()

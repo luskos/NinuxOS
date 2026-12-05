@@ -1,12 +1,16 @@
-# Clockw.asmo - the clock widget: an analog clock that lives on the desk (NinuxOS v3.4.06; T176).
+# Clockw.asmo - the clock widget: an analog clock that lives on the desk (NinuxOS v3.4.06; T176. v3.4.15: T114).
 #
 # The owner (v3.3.79): widgets - "small things that live on the screen, not programs": no buttons, no bar, no close,
 # rounded rectangles as on iOS, put on an empty place of the screen to be watched all the time; which are seen is
 # chosen in the system's settings, not by opening them. "The first, to try the way: an analog clock."
-# A widget is an object of the kind widget with one socket, draw(x, y): the desk (Desk2) calls it where the widget
-# stands, under the windows, on the desk's own layer, once a second - no task of its own, no window. The desk's menu
-# (the right button on the desk) turns it on and off ("Widget: the clock"); the desk keeps the choice in widgets_on.
+# A widget is an object of the kind widget. v3.4.15 (T114 step 1): it makes its picture as a drawing (pyton/deskpart.ptn)
+# and has two sockets for it - draw(x, y), the desk drawing it inside itself as before, and paint, the widget run as a
+# task of its own that answers the desk's question through the relay (Deskset: the widgets as their own programs),
+# so a faulty widget cannot take the desk down. The choice of widgets is kept in widgets_on (Deskset, the desk's menu).
 # The hands are drawn as rows of dots from a table of sines (a whole number in thousandths for each of the 60 minutes).
+
+from serve import svc_next, svc_reply
+from deskpart import dp_new, dp_fill, dp_round, dp_out, dp_draw
 
 META = {"type": "widget", "label": "Clock", "kind": "widget", "size": "132",
         "about": "An analog clock that lives on the desk (a widget, T176)"}
@@ -18,35 +22,67 @@ def _two(t, a):
     return (ord(t[a]) - 48) * 10 + ord(t[a + 1]) - 48
 
 
-def _hand(cx, cy, at, length, w, colour):
+def _hand(L, cx, cy, at, length, w, colour):
     # a hand from the middle towards the minute `at` (0 .. 59), `length` dots long, `w` dots thick
     s = SIN[at % 60]
     c = SIN[(at + 15) % 60]
     r = 0
     while r <= length:
-        fill(cx + s * r // 1000 - w // 2, cy - c * r // 1000 - w // 2, w, w, colour)
+        dp_fill(L, cx + s * r // 1000 - w // 2, cy - c * r // 1000 - w // 2, w, w, colour)
         r = r + 2
 
 
-def draw(x, y):
-    fill_round(x, y, 132, 132, 0x1A1F33, 26)
-    fill_round(x + 8, y + 8, 116, 116, 0xF2F4FA, 58)
-    cx = x + 66
-    cy = y + 66
+def _make():
+    L = dp_new()
+    dp_round(L, 0, 0, 132, 132, 0x1A1F33, 26)
+    dp_round(L, 8, 8, 116, 116, 0xF2F4FA, 58)
+    cx = 66
+    cy = 66
     m = 0
     while m < 60:                               # the twelve hours: a mark at every fifth minute
         s = SIN[m]
         c = SIN[(m + 15) % 60]
-        fill(cx + s * 50 // 1000 - 2, cy - c * 50 // 1000 - 2, 4, 4, 0x3A4060)
+        dp_fill(L, cx + s * 50 // 1000 - 2, cy - c * 50 // 1000 - 2, 4, 4, 0x3A4060)
         m = m + 5
     t = system("time")                          # "YYYY-MM-DD HH:MM:SS"
     if len(t) < 19:
-        return 0
+        return L
     h = _two(t, 11) % 12
     mi = _two(t, 14)
     se = _two(t, 17)
-    _hand(cx, cy, h * 5 + mi // 12, 28, 4, 0x1A1F33)
-    _hand(cx, cy, mi, 42, 3, 0x1A1F33)
-    _hand(cx, cy, se, 46, 1, 0xF35336)
-    fill_round(cx - 4, cy - 4, 8, 8, 0xF35336, 4)
+    _hand(L, cx, cy, h * 5 + mi // 12, 28, 4, 0x1A1F33)
+    _hand(L, cx, cy, mi, 42, 3, 0x1A1F33)
+    _hand(L, cx, cy, se, 46, 1, 0xF35336)
+    dp_round(L, cx - 4, cy - 4, 8, 8, 0xF35336, 4)
+    return L
+
+
+def draw(x, y):
+    return dp_draw(dp_out(_make()), x, y, 132, 132)
+
+
+def paint(a, b):
+    if relay_has("clockw") == 0:
+        return 0
+    req = svc_next("clockw")
+    svc_reply(req[0], dp_out(_make()))
     return 1
+
+
+def _act():
+    # v3.4.15 (T114): a click on the widget
+    spawn("chronos")                            # the clock opens Chronos (the time, the alarms)
+    return 1
+
+
+def press(x, y):
+    # the desk drawing it inside itself hands the click here (x, y inside the widget)
+    return _act()
+
+
+def tap(a, b):
+    # run as its own program: the desk put "tap x y" into its box NAME.tap
+    if relay_has("clockw.tap") == 0:
+        return 0
+    relay_take("clockw.tap")
+    return _act()

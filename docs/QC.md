@@ -539,3 +539,8 @@ No program has a `keys` line yet, so nothing changes until one is given. To try:
   bubble "trayp" on the bar, the desk does not stutter; off again - the desk draws it itself. Desk2 is 121 KB. Built
   in a copy, not run.
   **Result:**
+
+### v3.4.15 - widgets as programs of their own (T114) - to try
+- [ ] **Deskset, widgets: "its own program"**: they look as before, the clock moves; a click on the clock opens
+  Chronos, on the note Npad with `note`. The build placed interfacer behind the UEFI volume. Built in a copy, not run.
+  **Result:**

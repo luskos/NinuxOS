@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.4.15** (4 December 2026)
+  - T114: widgets as programs of their own, clicks to widgets; the build no longer puts an object on the UEFI volume.
 - **v3.4.14** (4 December 2026)
   - T114 step 1: desk parts as programs of their own (deskpart.ptn); the tray first (trayp), falling back safely.
 - **v3.4.13** (4 December 2026)

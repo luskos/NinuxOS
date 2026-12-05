@@ -97,10 +97,11 @@ LAYN = ["start", "shell", "tasks", "tray", "bags", "pages", "icons", "peek", "wi
 SX0 = 8         # where the bar's parts stand now (the start button, the shell's, the first bubble)
 HX0 = 42
 TX0 = 80
-PT = [""]       # v3.4.14 (T114 step 1): the tray as a program of its own (trayp) - its last drawing, when it came,
-PTT = 0         # questions it left without an answer in a row, and until when it is asked no more
-PMISS = 0
-PREST = 0
+PN = []         # v3.4.14 (T114 step 1): the parts run as programs of their own (trayp, the widgets) - their names,
+PT = []         # their last drawings, when each came, the questions left unanswered in a row, and until when a part
+PTT = []        # is asked no more
+PMISS = []
+PREST = []
 menu_x = 0      # where the right button was pressed
 menu_y = 0
 seen_notes = -1 # how long the text `notices` was when it was last looked at (v3.1.46, T19)
@@ -282,9 +283,17 @@ def _widgets():
         x = sw - 148
         y = 24 + k * 148
         if y + 132 < sh - TB and len(meta_of(nm, "type")) > 0:
-            clip(x, y, 132, 132)
-            ob_call(nm, "draw", x, y)
-            clip_off()
+            if LAY[8] == 2:                     # v3.4.15 (T114): the widget runs as its own program - its drawing
+                d = _part_got(nm)
+                if len(d) > 0:
+                    dp_draw(d, x, y, 132, 132)
+                else:
+                    fill_round(x, y, 132, 132, _c("panel"), 26)
+                    text(x + 12, y + 58, nm + " ...", _c("text_dim"))
+            else:
+                clip(x, y, 132, 132)
+                ob_call(nm, "draw", x, y)
+                clip_off()
         k = k + 1
 
 
@@ -313,7 +322,7 @@ def _layout_load():
                     LAY[k] = 1
             elif v == "off":
                 LAY[k] = 0
-            elif v == "part" and k == 3:            # v3.4.14 (T114 step 1): the tray drawn by its own program
+            elif v == "part" and (k == 3 or k == 8):    # v3.4.14 (T114 step 1): the tray / widgets as programs
                 LAY[k] = 2
             else:
                 LAY[k] = 1
@@ -453,8 +462,8 @@ def _clock_draw():
             text(sw - 28, sh - TB + 9, "B", _c("text"))
     if LAY[3] == 0:
         return 0
-    if LAY[3] == 2 and len(PT[0]) > 0 and ticks() - PTT < 500:
-        return dp_draw(PT[0], sw - 174, sh - TB + 5, 132, 24)     # v3.4.14 (T114 step 1): what trayp drew, clipped
+    if LAY[3] == 2 and len(_part_got("trayp")) > 0:
+        return dp_draw(_part_got("trayp"), sw - 174, sh - TB + 5, 132, 24)   # v3.4.14 (T114 step 1): trayp's drawing
     if text_ui_w("z", 5) > 0:                    # v3.3.06 (T132): the flat icons of the mobile's status bar, smooth
         return _tray_icons()
     if _glass() == 0:                           # the classic letters: the four as letters
@@ -511,29 +520,56 @@ def _tray_icons():
     return 1
 
 
-def _part_tick():
-    # v3.4.14 (T114 step 1): once a second - the tray's last answer taken, a new question put. A part that leaves
-    # three questions in a row unanswered is asked no more for a minute; the desk draws the tray itself meanwhile.
-    global PTT, PMISS, PREST
-    if LAY[3] != 2:
-        return 0
+def _part_i(nm):
+    k = 0
+    while k < len(PN):
+        if PN[k] == nm:
+            return k
+        k = k + 1
+    PN.append(nm)
+    PT.append("")
+    PTT.append(0)
+    PMISS.append(0)
+    PREST.append(0)
+    return len(PN) - 1
+
+
+def _part_got(nm):
+    # the part's last drawing, if it came in the last five seconds; "" - the desk draws the part its own way
+    k = _part_i(nm)
+    if ticks() - PTT[k] < 500:
+        return PT[k]
+    return ""
+
+
+def _part_ask(nm):
+    # the answer taken, a new question put. A part that leaves three questions in a row unanswered is asked no more
+    # for a minute; the desk draws it its own way meanwhile.
+    k = _part_i(nm)
+    box = "desk2.p" + str(k)
     now = ticks()
-    got = 0
-    while relay_has("desk2.tray") != 0:
-        PT[0] = relay_take("desk2.tray")
-        PTT = now
-        PMISS = 0
-        got = 1
-    if got == 0 and now - PTT > 150:
-        PMISS = PMISS + 1
-        if PMISS >= 3:
-            PMISS = 0
-            PREST = now + 6000
-            log("[desk2] the tray's program does not answer - drawn by the desk for a minute")
-    if now >= PREST:
-        relay_put("trayp", "desk2.tray" + chr(10) + str(_glass()))
-        open_with("trayp", "paint", "trayp")
-    return got
+    while relay_has(box) != 0:
+        PT[k] = relay_take(box)
+        PTT[k] = now
+        PMISS[k] = 0
+    if now - PTT[k] > 150:
+        PMISS[k] = PMISS[k] + 1
+        if PMISS[k] >= 3:
+            PMISS[k] = 0
+            PREST[k] = now + 6000
+            log("[desk2] the part " + nm + " does not answer - drawn by the desk for a minute")
+    if now >= PREST[k]:
+        relay_put(nm, box + chr(10) + str(_glass()))
+        open_with(nm, "paint", nm)
+
+
+def _part_tick():
+    # v3.4.14 - v3.4.15 (T114 step 1): once a second, every part that runs as a program of its own
+    if LAY[3] == 2:
+        _part_ask("trayp")
+    if LAY[8] == 2:
+        for nm in WID:
+            _part_ask(nm)
 
 
 def _is_part(name):
@@ -1534,6 +1570,16 @@ def _click(mx, my):
         return 0
     if _over_close() == 1:
         return 0
+    if LAY[8] >= 1 and my < sh - TB and mx >= sw - 148 and mx < sw - 16 and my >= 24:   # v3.4.15: a widget
+        k = (my - 24) // 148
+        if k < len(WID) and (my - 24) % 148 < 132:
+            nm = WID[k]
+            if LAY[8] == 2:
+                relay_put(nm + ".tap", "tap")
+                open_with(nm, "tap", nm)
+            else:
+                ob_call(nm, "press", mx - sw + 148, my - 24 - k * 148)
+            return 0
     if LAY[7] == 1 and my < 8 and mx >= sw // 2 - 80 and mx < sw // 2 + 80:     # v3.2.21: a click on the peek
         _curtain()
         return 0

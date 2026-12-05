@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.4.14 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.4.15 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1753,6 +1753,15 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.4.15** **T114 step 1, more parts: the widgets as programs of their own, and clicks to them.** Desk2 asks any number of parts
+now (one box each, desk2.p0, p1 ...), each with its own count of missed answers and its minute of rest. The widgets
+make their picture as a drawing (pyton/deskpart.ptn) and have both ways: draw (the desk draws them inside itself, as
+before) and paint (run as their own programs - Deskset, the widgets' row: "its own program"; desk_layout `widgets
+part`); a widget whose program does not answer is shown as an empty square with its name, never drawn inside the desk.
+A click on a widget: the clock and the calendar open Chronos, the note opens `note` in Npad (sockets press and tap).
+The build: an object that had to go behind the first stretch was put on the UEFI volume when the stretch ended exactly
+at its start (tools/build_disk.py put(): `lba < CAB2_AT`) - the build stopped; now it goes into the second stretch.
+Left of step 1: the bubbles of the running programs (they must follow the tasks at once - kept in the desk for now).
 - [ ] **v3.4.14** **T114 step 1: a part of the desk as a program of its own.** By the safe choice - a faulty part must not take the
 desk down - a part now can run as a task of its own: once a second Desk2 asks it through the relay (pyton/serve.ptn)
 what to draw in its place, and the part answers with a drawing written as text (pyton/deskpart.ptn: fill, rounded,
@@ -5410,7 +5419,9 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.14):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.15):
+      161. (v3.4.15, T114) Deskset: the widgets' row, "its own program" - the widgets look as before (the clock's second hand
+moves), clicking the clock opens Chronos, the note opens Npad with `note`; off again - drawn by the desk.
       160. (v3.4.14, T114 step 1) Deskset: the tray's row, "its own program" - the tray looks as before (drawn by trayp now; the
 desk's log says nothing bad), the battery and the network change as before, no bubble "trayp" on the bar; turned off
 again - the desk draws it itself. Desk2 is 121 KB.
