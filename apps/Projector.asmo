@@ -13,7 +13,11 @@ WY = 40
 WW = 820
 WH = 580
 MAXP = 14
+from slide import slide_new, slide_mouse, slide_idle, slide_over
+
 VR = 22
+SL = slide_new(20)      # v3.4.11 (T150): the diary slid by the hand, with the bounce at its ends
+OV = 0
 WIDE = 74       # v3.4.01 (T05): letters a line of the diary (grows with the window)
 PN = []
 LINE = []
@@ -146,10 +150,11 @@ def _view():
     k = 0
     r = 0
     i = 0
+    clip(WX + 200, WY + 62, WW - 212, VR * 20 + 4)      # v3.4.11 (T150): shifted by the bounce, kept inside
     while i < n and r < scroll + VR:
         if BODY[i] == 10:
             if r >= scroll:
-                textl(WX + 214, WY + 66 + (r - scroll) * 20, BODY, s, k, 0xC9CEDE)
+                textl(WX + 214, WY + 66 + (r - scroll) * 20 - OV, BODY, s, k, 0xC9CEDE)
             r = r + 1
             s = i + 1
             k = 0
@@ -157,16 +162,31 @@ def _view():
             k = k + 1
             if k == WIDE:
                 if r >= scroll:
-                    textl(WX + 214, WY + 66 + (r - scroll) * 20, BODY, s, k, 0xC9CEDE)
+                    textl(WX + 214, WY + 66 + (r - scroll) * 20 - OV, BODY, s, k, 0xC9CEDE)
                 r = r + 1
                 s = i + 1
                 k = 0
         i = i + 1
     if k > 0 and r >= scroll and r < scroll + VR:
-        textl(WX + 214, WY + 66 + (r - scroll) * 20, BODY, s, k, 0xC9CEDE)
+        textl(WX + 214, WY + 66 + (r - scroll) * 20 - OV, BODY, s, k, 0xC9CEDE)
+    clip_off()
     if n == 0:
         text(WX + 214, WY + 70, "(empty - the first line starts the diary)", 0x6B7088)
     return 1
+
+
+def _most():
+    m = lines - VR
+    if m < 0:
+        m = 0
+    return m
+
+
+def _slid(t):
+    global scroll, OV
+    scroll = t
+    OV = slide_over(SL)
+    _view()
 
 
 def _input():
@@ -337,9 +357,15 @@ def open(sw, sh):
                 _key(k)
         elif e == 2:
             b = mouse_buttons()
+            mx = mouse_x()
+            my = mouse_y()
+            inside = 0
+            if cur >= 0 and mx >= WX + 200 and mx < WX + WW - 12 and my >= WY + 62 and my < WY + 66 + VR * 20:
+                inside = 1
+            s = slide_mouse(SL, b, old_b, my, inside, scroll, _most())     # v3.4.11 (T150): pulled by the hand
+            if s >= 0:
+                _slid(s)
             if b == 1 and old_b == 0:
-                mx = mouse_x()
-                my = mouse_y()
                 if mx >= WX + 12 and mx < WX + 192:
                     if my >= WY + 42 and my < WY + 68:
                         mode = 1
@@ -351,6 +377,10 @@ def open(sw, sh):
                         if i < np:
                             _pick(i)
             old_b = b
+        elif e == 0 and cur >= 0:
+            s = slide_idle(SL, scroll, _most())                 # v3.4.11 (T150): the glide and the bounce
+            if s >= 0:
+                _slid(s)
     log("Projector closed")
     return 1
  

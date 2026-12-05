@@ -515,3 +515,10 @@ No program has a `keys` line yet, so nothing changes until one is given. To try:
 - [ ] **Files**: pull the list past its end - it gives and comes back when let go; a fast pull let go glides, hits
   the end, bounces and settles; the same at the top. Built in a copy, not run.
   **Result:**
+
+### v3.4.11 - T150 in every list: slid by the hand, with the bounce - to try
+- [ ] **each of Explorer, Zipper, Codex, Search, Device, PyNamp, Switches, Source, Reader, Reach, Projector**: the
+  list (or the page) held and pulled goes with the hand; past an end it gives and comes back; a fast pull glides,
+  bounces and settles; a click on a row still chooses / opens it. Built in a copy, not run.
+- [ ] **PyNamp** (compiled by the new py2asm for the first time): it lists the songs, plays, pauses, next / previous.
+  **Result:**

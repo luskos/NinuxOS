@@ -66,3 +66,20 @@ for _ in range(200):
         hit = 1
 assert top == 100 and hit == 1 and SL[9] == 0, (top, hit, SL[9])
 print("slide: all right (glided from 15 to %d)" % top)
+# v3.4.11: the two calls a program's list uses
+SL = g["slide_new"](20)
+assert g["slide_mouse"](SL, 1, 0, 300, 1, 5, 50) == -1        # pressed
+T[0] += 1
+assert g["slide_mouse"](SL, 0, 1, 301, 1, 5, 50) == -2        # let go where it was: a click
+g["slide_mouse"](SL, 1, 0, 300, 1, 48, 50)
+T[0] += 1
+t = g["slide_mouse"](SL, 1, 1, 200, 1, 48, 50)                # pulled past the end
+assert t == 50 and g["slide_over"](SL) > 0
+assert g["slide_mouse"](SL, 0, 1, 200, 1, 50, 50) in (-1, 50)
+n = 0
+while g["slide_over"](SL) != 0 and n < 100:
+    T[0] += 1
+    g["slide_idle"](SL, 50, 50)
+    n += 1
+assert g["slide_over"](SL) == 0 and g["slide_idle"](SL, 50, 50) == -1
+print("slide: slide_mouse and slide_idle all right")

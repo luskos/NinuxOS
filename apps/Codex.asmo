@@ -11,6 +11,7 @@
 #   ESC                               close
 # Part two (fetching packages from NET, as Python has its packages) waits for NET (T63, T118).
 
+from slide import slide_new, slide_mouse, slide_idle, slide_over
 from look import look_load, look_changed, look_colour, look_element, look_size, look_slider, look_frame, look_fit, look_c, look_renew
 META = {"type": "icon", "label": "Codex", "kind": "app", "task": "T37", "about": "Asmodian Codex: the code of the cabinet - programs, libraries, kernel suits."}
 
@@ -31,6 +32,8 @@ kind = 0
 find = ""
 sel = 0
 top = 0
+SL = slide_new(20)      # v3.4.11 (T150): the list slid by the hand, with the bounce at its ends
+OV = 0
 ROWS = 14
 WX = 0
 WY = 0
@@ -104,7 +107,7 @@ def _head():
 
 
 def _row(r):
-    y = WY + 66 + r * 20
+    y = WY + 66 + r * 20 - OV
     j = top + r
     bg = _c("panel")
     if j == sel:
@@ -128,10 +131,31 @@ def _row(r):
 
 
 def _list():
+    clip(WX + 12, WY + 66, WW - 24, ROWS * 20)
+    if OV < 0:
+        fill(WX + 12, WY + 66, WW - 24, 0 - OV, _c("ground"))
+    if OV > 0:
+        fill(WX + 12, WY + 66 + ROWS * 20 - OV, WW - 24, OV, _c("ground"))
     r = 0
     while r < ROWS:
         _row(r)
         r = r + 1
+    clip_off()
+
+
+def _slid(t):
+    # v3.4.11 (T150): the list moved by the hand (or the bounce changed): drawn again
+    global top, OV
+    top = t
+    OV = slide_over(SL)
+    _list()
+
+
+def _most():
+    m = len(IDX) - ROWS
+    if m < 0:
+        m = 0
+    return m
 
 
 def _line(y, key, value):
@@ -287,15 +311,25 @@ def open(sw, sh):
             my = mouse_y()
             cursor_show(mx, my)
             b = mouse_buttons()
+            inside = 0
+            if mx >= WX + 12 and mx < WX + WW - 12 and my >= WY + 66 and my < WY + 66 + ROWS * 20:
+                inside = 1
+            s = slide_mouse(SL, b, prev, my, inside, top, _most())   # v3.4.11 (T150): held and pulled, the list slides
+            if s >= 0:
+                _slid(s)
+            elif s == -2:                                       # a click on the list is taken when let go
+                j = top + (my - WY - 66) // 20
+                if j == sel:
+                    _enter()
+                else:
+                    _go(j)
             if b == 1 and prev == 0:
                 if mx >= WX + WW - 26 and mx < WX + WW - 8 and my >= WY + 6 and my < WY + 24:
                     break
-                if my >= WY + 66 and my < WY + 66 + ROWS * 20 and mx >= WX + 12 and mx < WX + WW - 12:
-                    j = top + (my - WY - 66) // 20
-                    if j == sel:
-                        _enter()
-                    else:
-                        _go(j)
             prev = b
+        elif e == 0:
+            s = slide_idle(SL, top, _most())                    # v3.4.11 (T150): the glide and the bounce
+            if s >= 0:
+                _slid(s)
     cursor_hide()
     return 0

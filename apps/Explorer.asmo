@@ -21,6 +21,7 @@
 # disk, with its SHA-256 (apps/Keeper.asmo, `keep`). v3.3.22: Enter on a program of the store starts it from there, with
 # a user's rights (its SHA-256 checked first; it sees only its own drawer @NAME/ of the store).
 
+from slide import slide_new, slide_mouse, slide_idle, slide_over
 from storehere import sh_list, sh_kind, sh_length, sh_hand, sh_info, sh_keep, sh_start
 from look import look_load, look_changed, look_colour, look_element, look_size, look_slider, look_frame, look_fit, look_c, look_renew
 META = {"type": "icon", "label": "Explorer", "kind": "app", "task": "T50", "about": "Explorer: the cabinet walked as folders, forward and back."}
@@ -41,6 +42,8 @@ WY = 0
 WW = 820
 WH = 580
 ROWS = 18
+SL = slide_new(20)      # v3.4.11 (T150): the list slid by the hand, with the bounce at its ends
+OV = 0
 here = -1               # the drawer shown: -1 the top of the cabinet, else the number of its object
 BACK = []
 FWD = []
@@ -253,7 +256,7 @@ def _head():
 
 
 def _row(r):
-    y = WY + 70 + r * 20
+    y = WY + 70 + r * 20 - OV
     j = top + r
     bg = _c("panel")
     if j == sel:
@@ -317,10 +320,16 @@ def _row(r):
 
 
 def _list():
+    clip(WX + 12, WY + 70, WW - 24, ROWS * 20)
+    if OV < 0:
+        fill(WX + 12, WY + 70, WW - 24, 0 - OV, _c("ground"))
+    if OV > 0:
+        fill(WX + 12, WY + 70 + ROWS * 20 - OV, WW - 24, OV, _c("ground"))
     r = 0
     while r < ROWS:
         _row(r)
         r = r + 1
+    clip_off()
 
 
 def _about():
@@ -602,6 +611,14 @@ def _resized():
     _all()
 
 
+def _slid(t):
+    # v3.4.11 (T150): the list moved by the hand (or the bounce changed): drawn again
+    global top, OV
+    top = t
+    OV = slide_over(SL)
+    _list()
+
+
 def open(sw, sh):
     global WX, WY, status
     WX = (sw - WW) // 2
@@ -660,6 +677,22 @@ def open(sw, sh):
             my = mouse_y()
             cursor_show(mx, my)
             b = mouse_buttons()
+            inside = 0
+            if mx >= WX + 12 and mx < WX + WW - 12 and my >= WY + 70 and my < WY + 70 + ROWS * 20:
+                inside = 1
+            most = len(IDX) - ROWS
+            if most < 0:
+                most = 0
+            s = slide_mouse(SL, b, prev, my, inside, top, most)   # v3.4.11 (T150): held and pulled, the list slides
+            if s >= 0:
+                _slid(s)
+            elif s == -2:                                       # a click on the list is taken when let go
+                j = top + (my - WY - 70) // 20
+                if j == sel and ticks() - last_click < 60:
+                    _open()
+                else:
+                    _go(j)
+                last_click = ticks()
             if b == 1 and prev == 0:
                 if mx >= WX + WW - 26 and mx < WX + WW - 8 and my >= WY + 6 and my < WY + 24:
                     break
@@ -667,13 +700,13 @@ def open(sw, sh):
                     _back()
                 elif my >= WY + 38 and my < WY + 64 and mx < WX + 56:
                     _forward()
-                elif my >= WY + 70 and my < WY + 70 + ROWS * 20:
-                    j = top + (my - WY - 70) // 20
-                    if j == sel and ticks() - last_click < 60:
-                        _open()
-                    else:
-                        _go(j)
-                    last_click = ticks()
             prev = b
+        elif e == 0:
+            most = len(IDX) - ROWS
+            if most < 0:
+                most = 0
+            s = slide_idle(SL, top, most)                       # v3.4.11 (T150): the glide and the bounce
+            if s >= 0:
+                _slid(s)
     cursor_hide()
     return 0

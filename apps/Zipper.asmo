@@ -8,6 +8,7 @@
 #              Space marks one, P packs the marked into a new archive (packN), stored as they are.
 # ESC closes. pyton/packed.ptn does the work (zip_names, zip_read, zip_write); the DATA keeps every byte (v3.2.45).
 
+from slide import slide_new, slide_mouse, slide_idle, slide_over
 from packed import zip_names, zip_read, zip_write, bytes_text, text_bytes
 from look import look_load, look_changed, look_colour, look_element, look_size, look_slider, look_frame, look_fit, look_c, look_renew
 META = {"type": "icon", "label": "Zipper", "kind": "app", "task": "T46", "about": "Zipper: ZIP archives unpacked into objects, objects packed into ZIP archives."}
@@ -27,6 +28,8 @@ WX = 0
 WY = 0
 WW = 760
 WH = 520
+SL = slide_new(20)      # v3.4.11 (T150): the list slid by the hand, with the bounce at its ends
+OV = 0
 ROWS = 16
 view = 0                # 0 the archives, 1 inside one, 2 pack
 ARCH = []               # the numbers of the ZIP objects
@@ -207,7 +210,7 @@ def _count():
 
 
 def _row(r):
-    y = WY + 66 + r * 20
+    y = WY + 66 + r * 20 - OV
     j = top + r
     bg = _c("panel")
     if j == sel:
@@ -234,10 +237,31 @@ def _row(r):
 
 
 def _list():
+    clip(WX + 12, WY + 66, WW - 24, ROWS * 20)
+    if OV < 0:
+        fill(WX + 12, WY + 66, WW - 24, 0 - OV, _c("ground"))
+    if OV > 0:
+        fill(WX + 12, WY + 66 + ROWS * 20 - OV, WW - 24, OV, _c("ground"))
     r = 0
     while r < ROWS:
         _row(r)
         r = r + 1
+    clip_off()
+
+
+def _slid(t):
+    # v3.4.11 (T150): the list moved by the hand (or the bounce changed): drawn again
+    global top, OV
+    top = t
+    OV = slide_over(SL)
+    _list()
+
+
+def _most():
+    m = _count() - ROWS
+    if m < 0:
+        m = 0
+    return m
 
 
 def _head():
@@ -365,11 +389,22 @@ def open(sw, sh):
             my = mouse_y()
             cursor_show(mx, my)
             b = mouse_buttons()
+            inside = 0
+            if mx >= WX + 12 and mx < WX + WW - 12 and my >= WY + 66 and my < WY + 66 + ROWS * 20:
+                inside = 1
+            s = slide_mouse(SL, b, prev, my, inside, top, _most())   # v3.4.11 (T150): held and pulled, the list slides
+            if s >= 0:
+                _slid(s)
+            elif s == -2:                                       # a click on the list is taken when let go
+                j = top + (my - WY - 66) // 20
+                _go(j)
             if b == 1 and prev == 0:
                 if mx >= WX + WW - 26 and mx < WX + WW - 8 and my >= WY + 6 and my < WY + 24:
                     break
-                if my >= WY + 66 and my < WY + 66 + ROWS * 20:
-                    _go(top + (my - WY - 66) // 20)
             prev = b
+        elif e == 0:
+            s = slide_idle(SL, top, _most())                    # v3.4.11 (T150): the glide and the bounce
+            if s >= 0:
+                _slid(s)
     cursor_hide()
     return 0

@@ -12,6 +12,7 @@
 
 from packed import pdf_text, office_text, bytes_text, utf8_text, gzip_unpack, html_text, rtf_text, xlsx_text, pptx_text, epub_text
 from formats import json_read, json_write
+from slide import slide_new, slide_mouse, slide_idle, slide_over
 from look import look_load, look_changed, look_colour, look_element, look_size, look_slider, look_frame, look_fit, look_c, look_renew
 META = {"type": "icon", "label": "Reader", "kind": "app", "task": "T53", "about": "Reader: the text of PDF, Word, OpenDocument and plain text documents."}
 
@@ -36,6 +37,10 @@ LINES = []              # the text of the one open, wrapped
 sel = 0
 dtop = 0
 ltop = 0
+SLD = slide_new(18)     # v3.4.11 (T150): the documents' list and the page slid by the hand, with the bounce
+SLP = slide_new(18)
+OVD = 0
+OVP = 0
 side = 0                # 0 the list, 1 the text
 shown = -1
 status = ""
@@ -159,8 +164,13 @@ def _open_doc():
 def _list():
     r = 0
     rows = _rows()
+    clip(WX + 12, WY + 66, LEFT - 8, rows * 18)        # v3.4.11 (T150): shifted by the bounce, kept inside
+    if OVD < 0:
+        fill(WX + 12, WY + 66, LEFT - 8, 0 - OVD, _c("ground"))
+    if OVD > 0:
+        fill(WX + 12, WY + 66 + rows * 18 - OVD, LEFT - 8, OVD, _c("ground"))
     while r < rows:
-        y = WY + 66 + r * 18
+        y = WY + 66 + r * 18 - OVD
         j = dtop + r
         bg = _c("panel")
         if j == sel:
@@ -172,6 +182,7 @@ def _list():
             text(WX + 18, y + 1, n[:18], _c("text"))
             text(WX + LEFT - 50, y + 1, ob_meta(i, "type"), _c("on"))
         r = r + 1
+    clip_off()
 
 
 def _page():
@@ -183,10 +194,12 @@ def _page():
         text(x + 12, WY + 72, "No documents in the cabinet yet: `files get NAME.pdf` brings one from a disk or a stick,", _c("text_dim"))
         text(x + 12, WY + 90, "Zipper unpacks them from an archive.", _c("text_dim"))
         return
+    clip(x, WY + 66, WW - LEFT - 24, _rows() * 18)
     r = 0
     while r < _rows() and ltop + r < len(LINES):
-        text(x + 12, WY + 68 + r * 18, LINES[ltop + r], _c("text"))
+        text(x + 12, WY + 68 + r * 18 - OVP, LINES[ltop + r], _c("text"))
         r = r + 1
+    clip_off()
 
 
 def _head():
@@ -222,6 +235,35 @@ def _scroll(to):
     if to < 0:
         to = 0
     ltop = to
+    _head()
+    _page()
+
+
+def _dmost():
+    m = len(DOCS) - _rows()
+    if m < 0:
+        m = 0
+    return m
+
+
+def _pmost():
+    m = len(LINES) - _rows()
+    if m < 0:
+        m = 0
+    return m
+
+
+def _dslid(t):
+    global dtop, OVD
+    dtop = t
+    OVD = slide_over(SLD)
+    _list()
+
+
+def _pslid(t):
+    global ltop, OVP
+    ltop = t
+    OVP = slide_over(SLP)
     _head()
     _page()
 
@@ -315,15 +357,35 @@ def open(sw, sh):
             my = mouse_y()
             cursor_show(mx, my)
             b = mouse_buttons()
+            ind = 0
+            inp = 0
+            if my >= WY + 66 and my < WY + 66 + _rows() * 18:
+                if mx >= WX + 12 and mx < WX + LEFT:
+                    ind = 1
+                elif mx >= WX + LEFT and mx < WX + WW - 12:
+                    inp = 1
+            s = slide_mouse(SLD, b, prev, my, ind, dtop, _dmost())     # v3.4.11 (T150): the list pulled by the hand
+            if s >= 0:
+                _dslid(s)
+            elif s == -2:                                       # a click on the list is taken when let go
+                side = 0
+                _choose(dtop + (my - WY - 66) // 18)
+            s = slide_mouse(SLP, b, prev, my, inp, ltop, _pmost())     # the page too
+            if s >= 0:
+                _pslid(s)
             if b == 1 and prev == 0:
                 if mx >= WX + WW - 26 and mx < WX + WW - 8 and my >= WY + 6 and my < WY + 24:
                     break
-                if mx < WX + LEFT and my >= WY + 66 and my < WY + 66 + _rows() * 18:
-                    side = 0
-                    _choose(dtop + (my - WY - 66) // 18)
-                elif mx >= WX + LEFT:
+                if mx >= WX + LEFT:
                     side = 1
                     _page()
             prev = b
+        elif e == 0:
+            s = slide_idle(SLD, dtop, _dmost())                 # v3.4.11 (T150): the glides and the bounces
+            if s >= 0:
+                _dslid(s)
+            s = slide_idle(SLP, ltop, _pmost())
+            if s >= 0:
+                _pslid(s)
     cursor_hide()
     return 0

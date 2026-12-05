@@ -17,6 +17,7 @@
 # it becomes a page when the shower of pages is written (T123).
 
 from locked import lk_new, lk_key, lk_check, lk_open, lk_sum_new, lk_sum_add, lk_sum_end, lk_hex
+from slide import slide_new, slide_mouse, slide_idle, slide_over
 from look import look_load, look_changed, look_colour, look_c, look_renew
 
 META = {"type": "icon", "label": "Source", "kind": "app"}
@@ -49,6 +50,8 @@ SHOWN = []          # the things the typed letters leave
 flt = ""
 sel = 0
 top = 0
+SL = slide_new(18)      # v3.4.11 (T150): the list and the text slid by the hand, with the bounce at their ends
+OV = 0
 cur = 0             # the thing that is open
 part_at = 0         # how far it has been read
 first = 0           # where the lines that are kept begin in it
@@ -522,10 +525,11 @@ def _all():
     elif state == 2:
         _field(flt)
         r = _rows()
+        clip(wx + 16, wy + 110, WW - 32, r * 18 + 2)     # v3.4.11 (T150): shifted by the bounce, kept inside
         i = 0
         while i < r and top + i < len(SHOWN):
             t = SHOWN[top + i]
-            y = wy + 114 + i * 18
+            y = wy + 114 + i * 18 - OV
             ink = _c("text")
             if top + i == sel:
                 fill_round(wx + 18, y - 2, WW - 36, 18, _c("accent"), 5)
@@ -534,18 +538,50 @@ def _all():
             z = _size(REAL[t])
             text(wx + WW - 28 - len(z) * 8, y, z, ink)
             i = i + 1
+        clip_off()
     else:
         text(wx + 24, wy + 55, NAMES[cur][0:_cols()], _c("text"))
         r = _rows()
+        clip(wx + 16, wy + 110, WW - 32, r * 18 + 2)
         i = 0
         while i < r and ftop + i < len(lines):
-            text(wx + 24, wy + 114 + i * 18, lines[ftop + i], _c("text"))
+            text(wx + 24, wy + 114 + i * 18 - OV, lines[ftop + i], _c("text"))
             i = i + 1
+        clip_off()
     _said()
     foot = about
     if state == 2:
         foot = str(len(SHOWN)) + " of " + str(len(NAMES)) + " things   -   " + about
     text(wx + 24, wy + WH - 24, foot[0:_cols()], _c("text_dim"))
+
+
+def _at():
+    # v3.4.11 (T150): the first row of what is slid now: the list's or the text's; -1 nothing to slide
+    if state == 2:
+        return top
+    if state == 3:
+        return ftop
+    return -1
+
+
+def _most():
+    n = len(lines)
+    if state == 2:
+        n = len(SHOWN)
+    m = n - _rows()
+    if m < 0:
+        m = 0
+    return m
+
+
+def _slid(t):
+    global top, ftop, OV
+    if state == 2:
+        top = t
+    else:
+        ftop = t
+    OV = slide_over(SL)
+    _all()
 
 
 def _resized():
@@ -636,7 +672,7 @@ def _key_thing(k):
 
 
 def open(sw, sh):
-    global wx, wy, state, said, flt
+    global wx, wy, state, said, flt, sel
     wx = (sw - WW) // 2
     wy = (sh - 34 - WH) // 2
     window(wx, wy, WW, WH, "Source")
@@ -676,8 +712,27 @@ def open(sw, sh):
             my = mouse_y()
             cursor_show(mx, my)
             b = mouse_buttons()
+            if _at() >= 0:
+                inside = 0
+                if mx >= wx + 16 and mx < wx + WW - 16 and my >= wy + 110 and my < wy + 112 + _rows() * 18:
+                    inside = 1
+                s = slide_mouse(SL, b, prev, my, inside, _at(), _most())   # v3.4.11 (T150): pulled by the hand
+                if s >= 0:
+                    _slid(s)
+                elif s == -2 and state == 2:                    # a click on the list: chosen; on the chosen: opened
+                    j = top + (my - wy - 112) // 18
+                    if j < len(SHOWN):
+                        if j == sel:
+                            _key_list(13)
+                        else:
+                            sel = j
+                        _all()
             if b == 1 and prev == 0:
                 if mx >= wx + WW - 26 and mx < wx + WW - 8 and my >= wy + 6 and my < wy + 24:
                     break
             prev = b
+        elif e == 0 and _at() >= 0:
+            s = slide_idle(SL, _at(), _most())                  # v3.4.11 (T150): the glide and the bounce
+            if s >= 0:
+                _slid(s)
     return 0

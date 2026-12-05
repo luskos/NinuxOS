@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.4.10 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.4.11 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1743,6 +1743,14 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.4.11** **T150 in every list: slid by the hand, with the bounce.** pyton/slide.ptn has the whole of it in two calls now -
+slide_mouse (on every mouse event: a pull, a click let go, or the list to draw again) and slide_idle (the glide and
+the bounce when nothing happens) - and slide_over, the dots the rows are drawn shifted by. Every program with a list
+or a page that scrolls has them: Explorer, Zipper, Codex, Search, Device, PyNamp (the songs), Switches, Source (the
+list and the text), Reader (the documents and the page), Reach (the page) and Projector (the diary), as Files had. A
+click on a list is taken when the button is let go, so that a pull is not a click. PyNamp is compiled by the new
+py2asm now (apps/py2asm.txt), in the place of its v2.9.59 object. Not in it: the editors (Npad, Notepad), where a pull
+is to choose text.
 - [ ] **v3.4.10** **T150, the bounce at the end of a pull.** A list pulled past its last row (or before its first) gives a little - a
 third of the pull, at most three rows - and comes back by itself when let go; a list that glides into an end bounces
 off it, as far as it was fast (at most two rows), and settles. pyton/slide.ptn: slide_spring(SL), the dots past the
@@ -5370,7 +5378,10 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.10):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.11):
+      157. (v3.4.11, T150) in each of Explorer, Zipper, Codex, Search, Device, PyNamp, Switches, Source, Reader, Reach, Projector:
+hold the list (or the page) and pull it - it goes with the hand; pull past an end - it gives and comes back; a fast
+pull let go glides, bounces at the end and settles; a click on a row still chooses (and opens) it; PyNamp still plays.
       156. (v3.4.10, T150) Files: hold the list and pull it past its end - it gives and comes back when let go; pull it fast
 and let go - it glides, hits the end, bounces and settles; the same at the top.
       155. (v3.4.09, M0.9.55, T125) on the phone, OFF the cable: open the slider - play mode, no freeze; Tetris; close it - the

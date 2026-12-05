@@ -11,6 +11,7 @@
 # A row whose device is not on the PCI bus here (the answer of `pci`) is greyed, with the reason.
 #   click a tick; arrows choose (left / right: now or at every start), space or Enter turns it; ESC closes.
 
+from slide import slide_new, slide_mouse, slide_idle, slide_over
 from look import look_load, look_changed, look_element, look_frame, look_fit, look_c
 
 META = {"type": "icon", "label": "Switches", "kind": "app", "task": "T169",
@@ -26,9 +27,11 @@ LK = []
 sel = 0         # the row chosen by the keys
 col = 1         # 0: now, 1: at every start
 top = 0         # the first row shown (a small window scrolls)
+OV = 0          # v3.4.11 (T150): the bounce at the ends of the rows 
 said = "the ticks of \"at every start\" are lines of the text autorun - Npad shows the same"
 said_c = 0
 RH = 40         # the height of a row
+SL = slide_new(40)  # v3.4.11 (T150): the rows slid by the hand (a row is RH tall)
 
 LBL = ["The GPU through the guest (the GTX 1050)", "The network (e1000, DHCP)", "The floors of protection",
        "The processor's own guards", "Programs on every core", "Sound", "USB keyboard and mouse",
@@ -251,10 +254,11 @@ def _all():
     text(cn - 4, wy + 120, "now", _c("text_dim"))
     text(cs - 22, wy + 120, "every start", _c("text_dim"))
     n = _rows()
+    clip(wx + 30, wy + 138, WW - 60, n * RH)            # v3.4.11 (T150): the rows shifted by the bounce, kept inside
     r = 0
     while r < n and top + r < len(LBL):
         i = top + r
-        y = wy + 142 + r * RH
+        y = wy + 142 + r * RH - OV
         if i == sel:
             fill_round(wx + 36, y - 4, WW - 72, RH - 4, _c("panel_hi"), 8)
         ink = _c("text")
@@ -287,6 +291,7 @@ def _all():
                 fill(x - 4, y + 32, 36, 2, _c("accent"))
             c = c + 1
         r = r + 1
+    clip_off()
     ink = _c("text_dim")
     if said_c == 1:
         ink = _c("bad")
@@ -368,6 +373,19 @@ def _resized():
     _all()
 
 
+def _most():
+    m = len(LBL) - _rows()
+    if m < 0:
+        m = 0
+    return m
+
+
+def _slid(t):
+    global top, OV
+    top = t
+    OV = slide_over(SL)
+
+
 def _inside(mx, my, x, y, w, h):
     return mx >= x and mx < x + w and my >= y and my < y + h
 
@@ -380,7 +398,7 @@ def _click(mx, my):
     r = 0
     while r < n and top + r < len(LBL):
         i = top + r
-        y = wy + 142 + r * RH
+        y = wy + 142 + r * RH - OV
         if _inside(mx, my, wx + 36, y - 4, WW - 72, RH - 4):
             sel = i
             if _inside(mx, my, cn - 6, y - 4, 40, 36):
@@ -441,14 +459,32 @@ def open(sw, sh):
             my = mouse_y()
             cursor_show(mx, my)
             b = mouse_buttons()
+            inside = 0
+            if keysv == 0 and _inside(mx, my, wx + 30, wy + 138, WW - 60, _rows() * RH):
+                inside = 1
+            s = slide_mouse(SL, b, prev, my, inside, top, _most())   # v3.4.11 (T150): the rows pulled by the hand
+            if s >= 0 or s == -2:
+                cursor_hide()
+                if s >= 0:
+                    _slid(s)
+                else:
+                    _click(mx, my)                      # a click on a row is taken when let go
+                _all()
+                cursor_show(mx, my)
             if b == 1 and prev == 0:
                 if _inside(mx, my, X0 + WW - 26, Y0 + 6, 18, 18):
                     break
-                cursor_hide()
-                _click(mx, my)
-                _all()
-                cursor_show(mx, my)
+                if inside == 0:
+                    cursor_hide()
+                    _click(mx, my)
+                    _all()
+                    cursor_show(mx, my)
             prev = b
+        elif e == 0 and keysv == 0:
+            s = slide_idle(SL, top, _most())            # v3.4.11 (T150): the glide and the bounce
+            if s >= 0:
+                _slid(s)
+                _all()
     cursor_hide()
     return 0
 

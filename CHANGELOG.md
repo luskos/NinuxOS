@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.4.11** (4 December 2026)
+  - T150 in every list: slide_mouse / slide_idle - eleven programs' lists and pages slide by the hand and bounce.
 - **v3.4.10** (4 December 2026)
   - The bounce at the end of a pull: lists give past their end and spring back (T150; slide_spring, Files).
 - **v3.4.09** (4 December 2026)

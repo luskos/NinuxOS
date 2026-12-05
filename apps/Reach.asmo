@@ -8,6 +8,7 @@
 
 from parcels import parcel_new, parcel_text, parcel_from, parcel_ok, parcel_get, parcel_data, sha256_hex
 from reach import reach_new, reach_wire, reach_hello, reach_ask, reach_step
+from slide import slide_new, slide_mouse, slide_idle, slide_over
 from look import look_load, look_changed, look_colour, look_c, look_renew
 
 META = {"type": "icon", "label": "Reach", "kind": "app"}
@@ -29,6 +30,8 @@ body = ""           # what has come so far
 size = 0            # how many letters the whole answer has
 lines = []
 top = 0
+SL = slide_new(18)      # v3.4.11 (T150): the page slid by the hand, with the bounce at its ends
+OV = 0
 
 
 def draw(x, y):
@@ -89,10 +92,32 @@ def _all():
         colour = _c("warn")
     text(wx + 24, wy + 88, said[0:_cols()], colour)
     text(wx + 24, wy + WH - 24, ("relay: " + relay)[0:_cols()], _c("text_dim"))
+    _lines()
+
+
+def _lines():
+    # v3.4.11 (T150): the page's lines, shifted by the bounce and kept inside their place
+    clip(wx + 20, wy + 112, WW - 40, _rows() * 18)
+    fill(wx + 20, wy + 112, WW - 40, _rows() * 18, _c("ground"))
     i = 0
     while i < _rows() and top + i < len(lines):
-        text(wx + 24, wy + 114 + i * 18, lines[top + i], _c("text"))
+        text(wx + 24, wy + 114 + i * 18 - OV, lines[top + i], _c("text"))
         i = i + 1
+    clip_off()
+
+
+def _most():
+    m = len(lines) - _rows()
+    if m < 0:
+        m = 0
+    return m
+
+
+def _slid(t):
+    global top, OV
+    top = t
+    OV = slide_over(SL)
+    _lines()
 
 
 def _resized():
@@ -225,8 +250,18 @@ def open(sw, sh):
             my = mouse_y()
             cursor_show(mx, my)
             b = mouse_buttons()
+            inside = 0
+            if mx >= wx + 20 and mx < wx + WW - 20 and my >= wy + 112 and my < wy + 112 + _rows() * 18:
+                inside = 1
+            s = slide_mouse(SL, b, prev, my, inside, top, _most())   # v3.4.11 (T150): the page pulled by the hand
+            if s >= 0:
+                _slid(s)
             if b == 1 and prev == 0:
                 if mx >= wx + WW - 26 and mx < wx + WW - 8 and my >= wy + 6 and my < wy + 24:
                     break
             prev = b
+        elif e == 0:
+            s = slide_idle(SL, top, _most())                    # v3.4.11 (T150): the glide and the bounce
+            if s >= 0:
+                _slid(s)
     return 0

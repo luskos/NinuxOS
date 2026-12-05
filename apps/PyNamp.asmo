@@ -15,7 +15,11 @@ WX = 150
 WY = 80
 WW = 460
 WH = 430
+from slide import slide_new, slide_mouse, slide_idle, slide_over
+
 ROWS = 10
+SL = slide_new(24)      # v3.4.11 (T150): the songs slid by the hand, with the bounce at the ends
+OV = 0
 SONGS = []
 BARS = []
 nsong = 0
@@ -145,9 +149,10 @@ def _list():
         text(WX + 22, WY + 234, "48 000 Hz, 16 bits, stereo, not compressed.", 0x6B7088)
         return 0
     r = 0
+    clip(WX + 12, WY + 136, WW - 24, ROWS * 24 + 12)    # v3.4.11 (T150): shifted by the bounce, kept inside
     while r < ROWS and top + r < nsong:
         i = top + r
-        y = WY + 142 + r * 24
+        y = WY + 142 + r * 24 - OV
         if i == sel:
             fill_round(WX + 16, y - 2, WW - 32, 22, 0x1E2A22, 5)
         c = 0xC9CEDE
@@ -156,7 +161,22 @@ def _list():
         text(WX + 24, y + 1, str(i + 1) + ".", 0x6B7088)
         text(WX + 60, y + 1, SONGS[i], c)
         r = r + 1
+    clip_off()
     return 1
+
+
+def _most():
+    m = nsong - ROWS
+    if m < 0:
+        m = 0
+    return m
+
+
+def _slid(t):
+    global top, OV
+    top = t
+    OV = slide_over(SL)
+    _list()
 
 
 def _frame():
@@ -346,9 +366,23 @@ def open(sw, sh):
                 _key(k)
         elif e == 2:
             b = mouse_buttons()
-            if b == 1 and old_b == 0:
-                _press(mouse_x(), mouse_y())
+            mx = mouse_x()
+            my = mouse_y()
+            inside = 0
+            if mx >= WX + 12 and mx < WX + WW - 12 and my >= WY + 140 and my < WY + 140 + ROWS * 24:
+                inside = 1
+            s = slide_mouse(SL, b, old_b, my, inside, top, _most())    # v3.4.11 (T150): pulled by the hand
+            if s >= 0:
+                _slid(s)
+            elif s == -2:
+                _press(mx, my)                                  # a click on a song is taken when let go
+            if b == 1 and old_b == 0 and inside == 0:
+                _press(mx, my)
             old_b = b
+        elif e == 0:
+            s = slide_idle(SL, top, _most())                    # v3.4.11 (T150): the glide and the bounce
+            if s >= 0:
+                _slid(s)
         if playing >= 0 and paused == 0:
             now = ticks()
             if now >= due:

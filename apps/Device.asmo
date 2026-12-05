@@ -21,7 +21,11 @@ WX = 50
 WY = 34
 WW = 760
 WH = 560
+from slide import slide_new, slide_mouse, slide_idle, slide_over
+
 ROWS = 16
+SL = slide_new(18)      # v3.4.11 (T150): the list slid by the hand, with the bounce at its ends
+OV = 0
 LX = 62
 LY = 180
 IDX = []
@@ -148,17 +152,19 @@ def _list():
     text(LX + 250, LY - 22, "what it is", 0x9AA0B6)
     text(WX + WW - 200, LY - 22, str(len(IDX)) + " of " + str(total), 0x9AA0B6)
     r = 0
+    clip(LX - 4, LY - 2, WW - 84, ROWS * 18 + 2)        # v3.4.11 (T150): shifted by the bounce, kept inside
     while r < ROWS:
         k = top + r
         if k < len(IDX):
             i = IDX[k]
-            y = LY + r * 18
+            y = LY + r * 18 - OV
             if k == sel:
                 fill(LX - 2, y - 1, WW - 80, 18, 0x34314A)
             text(LX, y, ob_meta(i, "name"), 0xECECF5)
             text(LX + 150, y, ob_meta(i, "type"), 0x00D6B4)
             text(LX + 250, y, ob_meta(i, "data"), 0xC9CEDE)
         r = r + 1
+    clip_off()
     fill_round(WX + WW - 46, LY, 30, 30, 0x24324A, 8)
     text(WX + WW - 36, LY + 7, "^", 0xF5F4FF)
     fill_round(WX + WW - 46, LY + ROWS * 18 - 30, 30, 30, 0x24324A, 8)
@@ -201,6 +207,20 @@ def _frame():
     _list()
     _detail()
     _status(status)
+
+
+def _most():
+    m = len(IDX) - ROWS
+    if m < 0:
+        m = 0
+    return m
+
+
+def _slid(t):
+    global top, OV
+    top = t
+    OV = slide_over(SL)
+    _list()
 
 
 def _scroll(d):
@@ -297,9 +317,23 @@ def open(sw, sh):
                     _detail()
         elif e == 2:
             b = mouse_buttons()
-            if b == 1 and old_b == 0:
-                _press(mouse_x(), mouse_y())
+            mx = mouse_x()
+            my = mouse_y()
+            inside = 0
+            if mx >= LX - 2 and mx < WX + WW - 60 and my >= LY and my < LY + ROWS * 18:
+                inside = 1
+            s = slide_mouse(SL, b, old_b, my, inside, top, _most())    # v3.4.11 (T150): pulled by the hand
+            if s >= 0:
+                _slid(s)
+            elif s == -2:
+                _press(mx, my)                                  # a click on the list is taken when let go
+            if b == 1 and old_b == 0 and inside == 0:
+                _press(mx, my)
             old_b = b
+        elif e == 0:
+            s = slide_idle(SL, top, _most())                    # v3.4.11 (T150): the glide and the bounce
+            if s >= 0:
+                _slid(s)
     log("Device closed")
     return 1
  
