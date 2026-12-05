@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.4.55 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.4.56 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -144,6 +144,7 @@ the list is made from the entries: an open task with a [vX] step and a "Left"). 
 - **T183** The overhaul (the QC run sheet done; left: a page of every program, the programs gone through) - last step v3.4.39
 - **T12** XML - last step v3.4.04
 - **T70** The kernel's own switches of the processor turned on (ownpages off by default again - the runtime reads the cabinet in place; next: those reads through doors) - last step v3.4.55
+- **T187** Aparathus, a phone on the desktop (the prototype with made-up contents; left: the taskbar button, apps inside its screen, the sync with NinuxOS Mobile) - last step v3.4.56
 - **T176** Widgets (dragged, kept on the grid, as their own programs, in the start menu; left: more widgets) - last step v3.4.41
 
 ## The open tasks by kind (the owner, 14 October 2026: "split the tasks: kernel / functions of the OS / interface / programs")
@@ -1288,6 +1289,25 @@ the formats and the rest we shall think of later." So these three stand before t
 
 ### D. Programs to make
 
+- [ ] **T187. Aparathus - a phone on the desktop, and later the synced clone of a real one (the owner, 5 December
+  2026).** Beside Bags, a second small thing that opens like a widget: a device in the style of an Android phone -
+  its own wallpaper, its own settings, screens that slide (the leftmost a news feed, as on the owner's A35), and
+  programs inside it as mobile apps. Two kinds of program: (a) those that run only inside its screen, while it is
+  open, as apps of a phone; (b) programs of the cabinet pinned to it that go out to the taskbar and run on the full
+  desktop. The far idea: NinuxOS Mobile on a real phone and Aparathus on the desk synced - a digital clone of the
+  phone over Wi-Fi (a relay), so that while the phone charges or lies in another room its messages, its
+  notifications, its apps can be seen and answered from the desk.
+  The road: (1) the prototype, made-up contents (v3.4.56: done - below); (2) a small button on the taskbar beside the
+  bags (Desk2, as T133) that opens it; (3) a program of kind (a): an object with a socket that draws into a part of
+  the screen it is given - Aparathus hands it its screen (the same idea as T03's parts and T176's widgets); (4) the
+  notifications of the system (Notifier) shown in its shade; (5) with NinuxOS Mobile (T125) - the sync: a pairing by
+  key (T186 (c): a circle of the owner's machines), the messages and notifications carried over mnet, sealed.
+  [v3.4.56: the prototype (apps/Aparathus.asmo, an icon on the desk as Bags; `start aparathus` too): the frame, the
+  wallpaper (four, chosen in Settings, kept), the status bar with the clock, the notification shade (a click on the
+  bar), three screens - the news, home (clock, weather), the pinned programs (+ pins one, a click sends it out to the
+  desktop, the right button unpins) - slid by Left / Right, a drag of the mouse or the dots; four mini apps inside:
+  Messages (three talks, an answer typed and sent), Phone (a dial pad, no call), Notes (kept), Settings. The news,
+  messages, weather and notifications are made up. Seen in QEMU: docs/aparathus_v3456.png.]
 - [ ] **T28. Nizon** (the owner renamed it from Ninazon, 11 October 2026) - a program for shopping.
 - [ ] **T29. Nether** - a program for second-hand things, like eBay.
 - [ ] **T30. A video editor**
@@ -2026,6 +2046,13 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.4.56** **T187 written, and its prototype made: Aparathus, a phone on the desktop (seen in QEMU).** The owner's idea: beside
+Bags, a widget in the style of an Android phone - its own wallpaper and settings, screens that slide (the leftmost a
+news feed), apps that run only inside its screen, programs pinned to it that go out to the full desktop; later the
+synced digital clone of a real phone with NinuxOS Mobile, over Wi-Fi. The prototype (apps/Aparathus.asmo, an icon
+on the desk): frame, wallpaper (four, kept), status bar and clock, the notification shade, three screens (news,
+home, pinned programs) slid by keys, a drag or the dots, and four mini apps inside - Messages, Phone, Notes,
+Settings. The news, messages and notifications are made up.
 - [ ] **v3.4.55** **The programs run again; the red line names the program (tried in QEMU).** The owner on v3.4.54: the system runs,
 but no program does - each stops with a red line. Seen in QEMU: `ownpages on` by default (v3.4.53) closed the
 cabinet to the programs, and the runtime's smooth letters read the object `letters` in place at every text - every
@@ -5929,7 +5956,8 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.55):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.56):
+      202. (v3.4.56) Aparathus from the desk: slide the screens, pin a program and send it out, answer in Messages, a wallpaper.
       201. (v3.4.55) Desk mode: Npad, Engine, Printer, Base, a game run. Deskoff: sys ownpages on, start npad - red line 'Npad'.
       200. (v3.4.54) With ownpages on: programs started and closed in turn, a while of work - nothing stops, no page fault.
       199. (v3.4.53) A fresh stick: `ownpages` says on, programs run as before; unticked in Switches and restarted - off.

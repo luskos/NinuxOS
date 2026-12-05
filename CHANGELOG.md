@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.4.56** (5 December 2026)
+  - T187 Aparathus: a phone on the desktop - the concept written, the prototype made (made-up contents).
 - **v3.4.55** (5 December 2026)
   - ownpages off by default again (every program stopped: the runtime reads the letters in place); the red line of a stopped program names it.
 - **v3.4.54** (5 December 2026)

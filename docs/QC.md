@@ -691,3 +691,8 @@ No program has a `keys` line yet, so nothing changes until one is given. To try:
 - [x] **A fresh start, deskoff, `start npad`**: Npad opens and works (ownpages off by default again).
 - [x] **`sys ownpages on`, `start npad`**: stopped, the red line says 'Npad', not 'test object'.
   **Result:** OK in QEMU (-cpu max, 2 GB). To try on the Y520: desk mode, several programs.
+### v3.4.56 - T187 Aparathus, the prototype - seen in QEMU
+- [x] **`start aparathus`**: the phone opens on the home screen; a click into it, Left - the news, Right Right -
+  the pinned ones; Messages - the talks, Maria's, `hello` + Enter sent; Settings - Sea chosen; the bar - the shade.
+  **Result:** OK in QEMU (docs/aparathus_v3456.png). To try on the Y520: the drag with the mouse, a pinned program
+  sent out to the desk, the icon on the desk.

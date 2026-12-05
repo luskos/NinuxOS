@@ -1,0 +1,544 @@
+# aparathus.py - Aparathus (NinuxOS v3.4.56, T187): a phone on the desktop - the prototype, with made-up contents.
+#
+# The owner (5 December 2026): beside Bags, a second small thing that opens like a widget - a device in the style of
+# an Android phone, with its own wallpaper, screens that slide (the leftmost a news feed, as on his A35), programs
+# that live only inside its screen as mobile apps, and programs pinned to it that go out to the taskbar and run on the
+# full desktop. Later: the same apps as NinuxOS Mobile on a real phone, and Aparathus its synced digital clone over
+# Wi-Fi - the messages, the notifications and the answers without taking the phone out of the pocket (TODO.md T187).
+#
+# What this prototype is: the frame, the wallpaper (four, chosen in Settings, kept), the status bar with the clock,
+# the notification shade (a click on the bar), three screens - the news (made up), home (the clock and the mini
+# apps), the pinned programs of the cabinet - slid by Left / Right, a drag of the mouse or the dots, and four mini
+# apps that run inside: Messages (made-up talks, an answer typed in), Phone (a dial pad), Notes (kept), Settings.
+# What is not: the news, the messages and the notifications are not real - nothing is synced with a phone yet; a
+# program of the cabinet cannot run inside the phone's screen yet (it goes out to the desktop).
+#   ESC         back (from a mini app), else close        a click beside the phone   close
+#   Left/Right  the screens                                right button on a pinned one  unpin it
+
+META = {"type": "icon", "label": "Aparathus", "kind": "app"}
+
+PW = 320
+PH = 620
+PX = 0
+PY = 0
+SX = 0          # the screen inside the frame
+SY = 0
+SW = 296
+SH = 596
+page = 1        # 0 the news, 1 home, 2 the pinned programs
+app = ""        # the mini app open, "" none
+shade = 0       # 1: the notification shade is down
+wall = 0
+note = ""
+typed = ""
+talk = 0        # the conversation open in Messages, -1 the list
+dial = ""
+said = ""
+PIN = []        # the pinned programs (names of the cabinet), 8 at most
+PICK = []
+picking = 0
+ptop = 0
+WALL_A = [0x1B2A6B, 0x0F3D3E, 0x3B1F4F, 0x22252B]
+WALL_B = [0x6A3FB5, 0x1F8A70, 0xD9567A, 0x4A5160]
+WALL_N = ["Night", "Sea", "Rose", "Graphite"]
+APPS = ["Messages", "Phone", "Notes", "Settings"]
+APPC = [0x34C759, 0x30A2FF, 0xFFCC00, 0x8E8E93]
+NEWS_T = ["NinuxOS 3.4 on the Y520", "A storm by the coast tonight", "The league: a draw in the derby",
+          "Sofia: the new metro line opens", "Five tricks for a faster laptop"]
+NEWS_S = ["Tech - 12 min ago", "Weather - 1 h ago", "Sport - 2 h ago", "City - 3 h ago", "Tech - 5 h ago"]
+NOTE_T = ["Messages: Maria - Are you coming tonight?", "Phone: a missed call from Ivan", "Battery: charged to 100%"]
+WHO = ["Maria", "Ivan", "Bank"]
+TALK = [["Are you coming tonight?", "I'll be there at eight."], ["Call me when you can."],
+        ["Your card was charged 24.90 BGN."]]
+MINE = [[0, 1], [0], [0]]       # 1: a line of mine
+
+
+def draw(x, y):
+    # the icon on the desk: a small phone
+    fill_round(x + 30, y + 2, 36, 52, 0x0B0B10, 8)
+    fill_round(x + 33, y + 6, 30, 44, 0x6A3FB5, 5)
+    fill_round(x + 33, y + 6, 30, 22, 0x1B2A6B, 5)
+    fill_round(x + 44, y + 46, 8, 3, 0xF5F5F7, 1)
+    text_meta(x + 48, y + 58, "label", 0xFFFFFF)
+
+
+def _load():
+    global wall, note
+    s = load_text(meta("name") + "_set")
+    wall = 0
+    if len(s) > 0:
+        w = int(field(s, 10, 0))
+        if w >= 0 and w < 4:
+            wall = w
+    note = load_text(meta("name") + "_note")
+    while len(PIN) > 0:
+        PIN.pop()
+    p = load_text(meta("name") + "_pins")
+    i = 0
+    while len(p) > 0 and i < 8:
+        n = field(p, 10, i)
+        if len(n) > 0:
+            PIN.append(n)
+        i = i + 1
+
+
+def _save():
+    save_text(meta("name") + "_set", str(wall))
+    s = ""
+    i = 0
+    while i < len(PIN):
+        if i > 0:
+            s = s + "\n"
+        s = s + PIN[i]
+        i = i + 1
+    save_text(meta("name") + "_pins", s)
+
+
+def _mix(a, b, i, n):
+    # the colour i of n between a and b
+    r = ((a >> 16) & 255) + (((b >> 16) & 255) - ((a >> 16) & 255)) * i // n
+    g = ((a >> 8) & 255) + (((b >> 8) & 255) - ((a >> 8) & 255)) * i // n
+    l = (a & 255) + ((b & 255) - (a & 255)) * i // n
+    return (r << 16) | (g << 8) | l
+
+
+def _wallpaper():
+    fill_round(SX, SY, SW, SH, WALL_A[wall], 28)
+    i = 1
+    while i < 36:
+        fill(SX, SY + 20 + i * 15, SW, 15, _mix(WALL_A[wall], WALL_B[wall], i, 36))
+        i = i + 1
+    fill_round(SX, SY + SH - 40, SW, 40, WALL_B[wall], 28)
+
+
+def _bar():
+    t = system("time")
+    hm = "--:--"
+    if len(t) >= 16:
+        hm = t[11:16]
+    text(SX + 24, SY + 10, hm, 0xFFFFFE)
+    text(SX + SW - 92, SY + 10, "5G", 0xFFFFFE)
+    fill_round(SX + SW - 60, SY + 12, 28, 12, 0xFFFFFE, 3)
+    fill(SX + SW - 31, SY + 15, 3, 6, 0xFFFFFE)
+    fill_round(SX + SW // 2 - 8, SY + 12, 16, 12, 0x000000, 6)
+
+
+def _tile(x, y, c, label):
+    fill_round(x, y, 56, 56, c, 16)
+    ch = label[0:1]
+    text(x + 24, y + 20, ch, 0xFFFFFE)
+    lab = label
+    if len(lab) > 10:
+        lab = lab[:10]
+    text(x + 28 - len(lab) * 4, y + 62, lab, 0xFFFFFE)
+
+
+def _dots():
+    i = 0
+    while i < 3:
+        c = 0x8A8A99
+        if i == page:
+            c = 0xFFFFFE
+        fill_round(SX + SW // 2 - 25 + i * 20, SY + SH - 124, 9, 9, c, 4)
+        i = i + 1
+
+
+def _dock():
+    fill_round(SX + 12, SY + SH - 106, SW - 24, 92, 0x000000, 24)
+    fill_round(SX + 13, SY + SH - 105, SW - 26, 90, 0x2A2A33, 23)
+    i = 0
+    while i < 4:
+        _tile(SX + 22 + i * 68, SY + SH - 100, APPC[i], APPS[i])
+        i = i + 1
+
+
+def _news():
+    fill_round(SX + 12, SY + 40, SW - 24, 34, 0xF5F5F7, 12)
+    text(SX + 26, SY + 49, "The news - for you", 0x111118)
+    i = 0
+    while i < 5:
+        y = SY + 84 + i * 72
+        fill_round(SX + 12, y, SW - 24, 64, 0xF5F5F7, 14)
+        fill_round(SX + 20, y + 8, 48, 48, APPC[i % 4], 10)
+        t = NEWS_T[i]
+        if len(t) > 25:
+            cut = 25
+            while cut > 10 and t[cut:cut + 1] != " ":
+                cut = cut - 1
+            text(SX + 76, y + 8, t[:cut], 0x111118)
+            text(SX + 76, y + 24, t[cut + 1:], 0x111118)
+        else:
+            text(SX + 76, y + 12, t, 0x111118)
+        text(SX + 76, y + 42, NEWS_S[i], 0x6E6E78)
+        i = i + 1
+
+
+def _home():
+    t = system("time")
+    hm = "--:--"
+    day = ""
+    if len(t) >= 16:
+        hm = t[11:16]
+        day = t[0:10]
+    text_big(SX + SW // 2 - 60, SY + 70, hm, 0xFFFFFE, 3)
+    text(SX + SW // 2 - len(day) * 4, SY + 130, day, 0xE0E0F0)
+    fill_round(SX + 20, SY + 170, SW - 40, 70, 0x000000, 18)
+    fill_round(SX + 21, SY + 171, SW - 42, 68, 0x2A2A33, 17)
+    text(SX + 36, SY + 184, "Sofia  7 C  cloudy", 0xFFFFFE)
+    text(SX + 36, SY + 208, "made up - the prototype", 0x8A8A99)
+
+
+def _pins():
+    text(SX + 24, SY + 44, "Pinned - a click: out to the desk", 0xFFFFFE)
+    i = 0
+    while i < 8:
+        x = SX + 22 + (i % 4) * 68
+        y = SY + 74 + (i // 4) * 96
+        if i < len(PIN):
+            lab = meta_of(PIN[i], "label")
+            if len(lab) == 0:
+                lab = PIN[i]
+            _tile(x, y, 0x2FB7FF, lab)
+        elif i == len(PIN):
+            fill_round(x, y, 56, 56, 0x2A2A33, 16)
+            text(x + 24, y + 20, "+", 0xFFFFFE)
+        i = i + 1
+
+
+def _back_bar(title):
+    fill_round(SX, SY, SW, SH, 0xF2F2F7, 28)
+    fill(SX, SY + 36, SW, 36, 0xF2F2F7)
+    text(SX + 18, SY + 46, "<", 0x007AFF)
+    text(SX + 40, SY + 46, title, 0x111118)
+    fill(SX, SY + 76, SW, 1, 0xD1D1D6)
+
+
+def _messages():
+    if talk < 0:
+        _back_bar("Messages")
+        i = 0
+        while i < 3:
+            y = SY + 86 + i * 64
+            fill_round(SX + 14, y + 6, 44, 44, APPC[i], 22)
+            text(SX + 30, y + 20, WHO[i][0:1], 0xFFFFFE)
+            text(SX + 68, y + 10, WHO[i], 0x111118)
+            last = TALK[i][len(TALK[i]) - 1]
+            if len(last) > 26:
+                last = last[:26]
+            text(SX + 68, y + 30, last, 0x6E6E78)
+            i = i + 1
+        return 0
+    _back_bar(WHO[talk])
+    y = SY + 90
+    i = 0
+    while i < len(TALK[talk]):
+        s = TALK[talk][i]
+        if len(s) > 28:
+            s = s[:28]
+        w = len(s) * 8 + 20
+        if MINE[talk][i] == 1:
+            fill_round(SX + SW - 14 - w, y, w, 26, 0x007AFF, 12)
+            text(SX + SW - 4 - w, y + 5, s, 0xFFFFFE)
+        else:
+            fill_round(SX + 14, y, w, 26, 0xE5E5EA, 12)
+            text(SX + 24, y + 5, s, 0x111118)
+        y = y + 34
+        i = i + 1
+    fill_round(SX + 12, SY + SH - 60, SW - 24, 34, 0xFFFFFF, 16)
+    s = typed
+    if len(s) == 0:
+        text(SX + 26, SY + SH - 51, "Type, Enter sends", 0x8A8A99)
+    else:
+        if len(s) > 30:
+            s = s[len(s) - 30:]
+        text(SX + 26, SY + SH - 51, s, 0x111118)
+
+
+def _phone():
+    _back_bar("Phone")
+    text(SX + SW // 2 - len(dial) * 8, SY + 96, dial, 0x111118)
+    k = 0
+    while k < 12:
+        x = SX + 46 + (k % 3) * 72
+        y = SY + 150 + (k // 3) * 72
+        fill_round(x, y, 60, 60, 0xE5E5EA, 30)
+        text(x + 26, y + 22, "123456789*0#"[k:k + 1], 0x111118)
+        k = k + 1
+    fill_round(SX + SW // 2 - 30, SY + 446, 60, 60, 0x34C759, 30)
+    text(SX + SW // 2 - 16, SY + 468, "Call", 0xFFFFFE)
+    text(SX + 20, SY + 530, said, 0x6E6E78)
+
+
+def _notes():
+    _back_bar("Notes")
+    fill_round(SX + 12, SY + 86, SW - 24, SH - 120, 0xFFF8D6, 14)
+    lines = note.split("\n")
+    i = 0
+    y = SY + 98
+    while i < len(lines) and i < 26:
+        s = lines[i]
+        if len(s) > 32:
+            s = s[:32]
+        text(SX + 24, y, s, 0x3A3320)
+        y = y + 18
+        i = i + 1
+    text(SX + 24, SY + SH - 28, "Type; kept as you write", 0x8A8A99)
+
+
+def _settings():
+    _back_bar("Settings")
+    text(SX + 20, SY + 92, "Wallpaper", 0x111118)
+    i = 0
+    while i < 4:
+        x = SX + 20 + i * 66
+        if i == wall:
+            fill_round(x - 3, SY + 117, 60, 106, 0x007AFF, 12)
+        fill_round(x, SY + 120, 54, 100, WALL_B[i], 10)
+        fill_round(x, SY + 120, 54, 50, WALL_A[i], 10)
+        text(x + 27 - len(WALL_N[i]) * 4, SY + 230, WALL_N[i], 0x111118)
+        i = i + 1
+    text(SX + 20, SY + 276, "Sync with NinuxOS Mobile", 0x111118)
+    text(SX + 20, SY + 296, "not yet - the concept (T187)", 0x8A8A99)
+
+
+def _chooser():
+    _back_bar("Pin a program")
+    r = 0
+    while r < 24 and ptop + r < len(PICK):
+        text(SX + 24, SY + 88 + r * 20, ob_meta(PICK[ptop + r], "name"), 0x111118)
+        r = r + 1
+
+
+def _shade():
+    fill_round(SX, SY, SW, 60 + len(NOTE_T) * 56, 0x1C1C22, 28)
+    _bar()
+    i = 0
+    while i < len(NOTE_T):
+        y = SY + 40 + i * 56
+        fill_round(SX + 10, y, SW - 20, 50, 0x2E2E36, 14)
+        s = NOTE_T[i]
+        text(SX + 22, y + 8, s[:32], 0xFFFFFE)
+        if len(s) > 32:
+            text(SX + 22, y + 26, s[32:], 0xC7C7CC)
+        i = i + 1
+
+
+def _show():
+    cursor_hide()
+    fill_round(PX, PY, PW, PH, 0x0B0B10, 40)
+    fill_round(PX + 1, PY + 1, PW - 2, PH - 2, 0x1E1E24, 39)
+    if picking == 1:
+        _chooser()
+    elif app == "Messages":
+        _messages()
+    elif app == "Phone":
+        _phone()
+    elif app == "Notes":
+        _notes()
+    elif app == "Settings":
+        _settings()
+    else:
+        _wallpaper()
+        if page == 0:
+            _news()
+        elif page == 1:
+            _home()
+        else:
+            _pins()
+        _dots()
+        _dock()
+        if shade == 1:
+            _shade()
+    if shade == 0 or len(app) > 0:
+        if len(app) == 0 and picking == 0:
+            _bar()
+    fill_round(SX + SW // 2 - 50, SY + SH - 8, 100, 4, 0x8A8A99, 2)
+
+
+def _open(a):
+    global app, talk, typed, dial, said
+    app = a
+    talk = -1
+    typed = ""
+    dial = ""
+    said = ""
+
+
+def _collect():
+    while len(PICK) > 0:
+        PICK.pop()
+    n = ob_count()
+    i = 0
+    while i < n:
+        t = ob_meta(i, "type")
+        k = ob_meta(i, "kind")
+        if (k == "app" or k == "game") and ob_meta(i, "name") != meta("name"):
+            PICK.append(i)
+        i = i + 1
+
+
+def _press(mx, my, right):
+    # a click; 1: Aparathus closes
+    global page, shade, talk, dial, said, wall, picking, ptop, app
+    if mx < PX or mx >= PX + PW or my < PY or my >= PY + PH:
+        return 1
+    if picking == 1:
+        if my < SY + 76:
+            picking = 0
+            return 0
+        r = ptop + (my - SY - 88) // 20
+        if my >= SY + 88 and r < len(PICK) and len(PIN) < 8:
+            PIN.append(ob_meta(PICK[r], "name"))
+            _save()
+            picking = 0
+        return 0
+    if len(app) > 0:
+        if my < SY + 76:
+            if app == "Messages" and talk >= 0:
+                talk = -1
+            else:
+                app = ""
+            return 0
+        if app == "Messages" and talk < 0:
+            i = (my - SY - 86) // 64
+            if i >= 0 and i < 3:
+                talk = i
+        elif app == "Phone":
+            if my >= SY + 150 and my < SY + 438 and mx >= SX + 46 and mx < SX + 262:
+                k = ((my - SY - 150) // 72) * 3 + (mx - SX - 46) // 72
+                if len(dial) < 16:
+                    dial = dial + "123456789*0#"[k:k + 1]
+            elif my >= SY + 446 and my < SY + 506:
+                if len(dial) > 0:
+                    said = "Calling " + dial + " - a prototype"
+                    log("Aparathus: a call to a number (prototype, no call made)")
+        elif app == "Settings":
+            if my >= SY + 120 and my < SY + 220:
+                i = (mx - SX - 20) // 66
+                if i >= 0 and i < 4:
+                    wall = i
+                    _save()
+        return 0
+    if shade == 1:
+        shade = 0
+        return 0
+    if my < SY + 36:
+        shade = 1
+        return 0
+    if my >= SY + SH - 106:
+        i = (mx - SX - 22) // 68
+        if i >= 0 and i < 4:
+            _open(APPS[i])
+        return 0
+    if my >= SY + SH - 130 and my < SY + SH - 112:
+        i = (mx - (SX + SW // 2 - 25)) // 20
+        if i >= 0 and i < 3:
+            page = i
+        return 0
+    if page == 2 and my >= SY + 74 and my < SY + 74 + 192:
+        i = ((my - SY - 74) // 96) * 4 + (mx - SX - 22) // 68
+        if i < 0 or i >= 8:
+            return 0
+        if i < len(PIN):
+            if right == 1:
+                j = i
+                while j + 1 < len(PIN):
+                    PIN[j] = PIN[j + 1]
+                    j = j + 1
+                PIN.pop()
+                _save()
+                return 0
+            if spawn(PIN[i]) < 0:
+                log("Aparathus: '" + PIN[i] + "' is not in the cabinet")
+                return 0
+            return 1            # out to the desktop and the taskbar
+        if i == len(PIN):
+            _collect()
+            ptop = 0
+            picking = 1
+    return 0
+
+
+def open(sw, sh):
+    global PX, PY, SX, SY, page, app, shade, picking, typed, note, talk
+    PX = (sw - PW) // 2
+    PY = (sh - PH) // 2
+    if PY < 0:
+        PY = 0
+    SX = PX + 12
+    SY = PY + 12
+    page = 1
+    app = ""
+    shade = 0
+    picking = 0
+    _load()
+    _show()
+    old_b = 0
+    down_x = 0
+    down_y = 0
+    tick = 0
+    running = 1
+    while running == 1:
+        e = poll()
+        if e == 1:
+            k = key()
+            if k == 27:
+                if picking == 1:
+                    picking = 0
+                elif app == "Messages" and talk >= 0:
+                    talk = -1
+                elif len(app) > 0:
+                    app = ""
+                elif shade == 1:
+                    shade = 0
+                else:
+                    running = 0
+            elif app == "Messages" and talk >= 0:
+                if k == 13 or k == 10:
+                    if len(typed) > 0:
+                        TALK[talk].append(typed)
+                        MINE[talk].append(1)
+                        typed = ""
+                elif k == 8 and len(typed) > 0:
+                    typed = typed[:len(typed) - 1]
+                elif k >= 32 and k < 127 and len(typed) < 60:
+                    typed = typed + char(k)
+            elif app == "Notes":
+                if k == 13 or k == 10:
+                    note = note + "\n"
+                elif k == 8 and len(note) > 0:
+                    note = note[:len(note) - 1]
+                elif k >= 32 and k < 127:
+                    note = note + char(k)
+                save_text(meta("name") + "_note", note)
+            elif len(app) == 0 and picking == 0:
+                if (k == 0x83 or k == 0x88) and page < 2:
+                    page = page + 1
+                elif (k == 0x82 or k == 0x87) and page > 0:
+                    page = page - 1
+            _show()
+        elif e == 2:
+            b = mouse_buttons()
+            if b != 0 and old_b == 0:
+                down_x = mouse_x()
+                down_y = mouse_y()
+            elif b == 0 and old_b != 0:
+                dx = mouse_x() - down_x
+                if len(app) == 0 and picking == 0 and shade == 0 and (dx > 50 or dx < -50):
+                    if dx < 0 and page < 2:
+                        page = page + 1
+                    elif dx > 0 and page > 0:
+                        page = page - 1
+                elif _press(down_x, down_y, old_b // 2) == 1:
+                    running = 0
+                if running == 1:
+                    _show()
+            old_b = b
+        else:
+            tick = tick + 1
+            if tick > 400000:
+                tick = 0
+                if len(app) == 0 and picking == 0:
+                    _show()     # the clock goes on
+    log("Aparathus closed")
+    return 1
