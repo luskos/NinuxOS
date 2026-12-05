@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.4.05 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.4.06 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1734,6 +1734,13 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.4.06** **T176, the first widget: an analog clock that lives on the desk.** A widget is an object of the kind widget with one
+socket, draw(x, y) - no task, no window, no buttons, no close. Desk2 draws the widgets that are on down its right side
+under the curtain's peek, under the windows on its own layer, and draws them anew once a second. The first: the clock
+(apps/Clockw.asmo, the object clockw) - a rounded square, a dial with the twelve marks, the hour, the minute and the
+red second hand, drawn from a table of sines in whole numbers. It is turned on and off in the desk's menu (the right
+button on the desk: "Widget: the clock" / "no clock"), kept in the object widgets_on. Next of T176: more widgets (the
+weather, the battery, a note), a widget put where the user drops it, and the choice moved into Looks with the rest.
 - [ ] **v3.4.05** **T163, what was left: no shadows after a window is put away, nor after a program run inside Deskoff.** A window that
 closes has had the whole screen composed again since v3.3.33. A window put away - its bar's middle button, the desk key,
 the taskbar's bubble (v3.3.98) - had only its own place and its shadow's band drawn again; now, as when one closes, the
@@ -5334,7 +5341,9 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.05):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.06):
+      152. (v3.4.06, T176) the right button on the desk, "Widget: the clock": an analog clock in the upper right, its second hand
+moving every second; windows go over it; "Widget: no clock" takes it away; it stays on or off after a restart.
       151. (v3.4.05, T163) a window put away by the middle button of its bar, by the bubble, by the desk key: nothing of it nor of
 its shadow stays; Deskoff in a window, `run calc` (or any program), ESC in it: Deskoff's own frame comes back whole, no
 part of the program's left.
@@ -6864,7 +6873,7 @@ behind home connections, abuse, emergency calls, law). Joins T118. Not begun: th
   watch all the time. Which are seen is chosen in the system's settings (Switches or Looks), not by opening them.
   The first, to try the way: an analog clock. [Claude: the desk draws them under the windows, on the desk's own
   layer; each a small object (META `kind: widget`, its place and size kept), drawn by the desk at its own pace
-  (a clock once a second) - no task of its own, no window frame.]
+  (a clock once a second) - no task of its own, no window frame.] [v3.4.06: the first - the clock (clockw), drawn by Desk2 once a second, turned on in the desk's menu. Left: more widgets, a place of the user's choosing, the choice in Looks.]
 - [ ] **T177. Sharing peer to peer - the NinuxOS network's own way to give apps, games and files (the owner,
   v3.3.80)** - an app shared in the NinuxOS network is in the official list, and the machines nearest seed it, so it
   comes fastest. Not seen as a torrent program of its own: the store is its face. The owner's central computer has

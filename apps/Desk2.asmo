@@ -89,6 +89,7 @@ VY = 0
 FX = 0          # where a free slide was let go
 FY = 0
 SLIDE = 0       # T10: 0 by pages (let go, it turns to the next desktop or back), 1 freely (it stays where let go)
+WID = []        # v3.4.06 (T176): the widgets on the desk (the object widgets_on keeps their names)
 PARA = 0        # T11: 1 - freely, the wallpaper goes a quarter as far as the hand (the object desk_slide keeps both)
 menu_x = 0      # where the right button was pressed
 menu_y = 0
@@ -260,6 +261,19 @@ def _wall():
     return 1
 
 
+def _widgets():
+    # v3.4.06 (T176): the widgets, down the right side under the curtain's peek - each draws itself (its socket draw)
+    k = 0
+    for nm in WID:
+        x = sw - 148
+        y = 24 + k * 148
+        if y + 132 < sh - TB and len(meta_of(nm, "type")) > 0:
+            clip(x, y, 132, 132)
+            ob_call(nm, "draw", x, y)
+            clip_off()
+        k = k + 1
+
+
 def _slide_load():
     global SLIDE, PARA
     t = load_text("desk_slide")
@@ -269,6 +283,11 @@ def _slide_load():
         SLIDE = 1
     if "parallax" in t:
         PARA = 1
+    while len(WID) > 0:
+        WID.pop()
+    for nm in load_text("widgets_on").split("\n"):
+        if len(nm) > 0:
+            WID.append(nm)
 
 
 # ---------------------------------------------------------------- drawing
@@ -520,6 +539,7 @@ def _all():
         if x > 0 - CW and x < sw and y > 0 - CH and y < sh - TB:
             _icon(n)
         n = n + 1
+    _widgets()
     _taskbar()
     seen_cabinet = cabinet_changes()
     seen_tasks = tasks_changes()
@@ -1200,7 +1220,14 @@ def _do(act):
     name = ""
     if n >= 0 and n < len(ITEMS):
         name = ob_meta(ITEMS[n], "name")
-    if act == "slide" or act == "parallax":     # v3.4.03 (T10, T11): kept in the object desk_slide
+    if act == "widget":                         # v3.4.06 (T176): the clock on the desk, or not
+        if "clockw" in WID:
+            WID.remove("clockw")
+        else:
+            WID.append("clockw")
+        save_text("widgets_on", "\n".join(WID))
+        _all()
+    elif act == "slide" or act == "parallax":   # v3.4.03 (T10, T11): kept in the object desk_slide
         if act == "slide":
             SLIDE = 1 - SLIDE
         else:
@@ -1449,8 +1476,11 @@ def _right(mx, my):
         pa = "Parallax: on"
         if PARA == 1:
             pa = "Parallax: off"
-        _menu(mx, my, ["Settings", "Files", "All at once: 4", "All at once: 9", "Tidy the icons", sl, pa, "The shell", "English", "The system's menu ..."],
-              ["settings", "files", "split4", "split9", "tidy", "slide", "parallax", "shell", "english", "system"], -1)
+        wd = "Widget: the clock"                # v3.4.06 (T176)
+        if "clockw" in WID:
+            wd = "Widget: no clock"
+        _menu(mx, my, ["Settings", "Files", "All at once: 4", "All at once: 9", "Tidy the icons", sl, pa, wd, "The shell", "English", "The system's menu ..."],
+              ["settings", "files", "split4", "split9", "tidy", "slide", "parallax", "widget", "shell", "english", "system"], -1)
     return 0
 
 
@@ -1639,6 +1669,8 @@ def run(a, b):
                 if over == 0:
                     cursor_hide()
                     _clock()
+                    if len(WID) > 0 and sliding == 0:
+                        _widgets()              # v3.4.06 (T176): a widget is drawn anew once a second
                     cursor_show(mx, my)
                 elif over == 4:                     # v3.2.21: the curtain's clock went on standing still
                     cursor_hide()

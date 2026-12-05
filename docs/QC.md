@@ -490,3 +490,8 @@ No program has a `keys` line yet, so nothing changes until one is given. To try:
 - [ ] **Deskoff in a window, `run calc`, ESC in Calc**: Deskoff's own frame whole again, nothing of Calc left. Built in a
   copy, not run.
   **Result:**
+
+### v3.4.06 - the first widget, an analog clock (T176) - to try
+- [ ] **the desk's menu, "Widget: the clock"**: an analog clock in the upper right, the second hand moving; windows go
+  over it; "Widget: no clock" takes it away; the choice stays after a restart. Built in a copy, not run.
+  **Result:**

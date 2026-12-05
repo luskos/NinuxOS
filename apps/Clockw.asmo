@@ -1,0 +1,52 @@
+# Clockw.asmo - the clock widget: an analog clock that lives on the desk (NinuxOS v3.4.06; T176).
+#
+# The owner (v3.3.79): widgets - "small things that live on the screen, not programs": no buttons, no bar, no close,
+# rounded rectangles as on iOS, put on an empty place of the screen to be watched all the time; which are seen is
+# chosen in the system's settings, not by opening them. "The first, to try the way: an analog clock."
+# A widget is an object of the kind widget with one socket, draw(x, y): the desk (Desk2) calls it where the widget
+# stands, under the windows, on the desk's own layer, once a second - no task of its own, no window. The desk's menu
+# (the right button on the desk) turns it on and off ("Widget: the clock"); the desk keeps the choice in widgets_on.
+# The hands are drawn as rows of dots from a table of sines (a whole number in thousandths for each of the 60 minutes).
+
+META = {"type": "widget", "label": "Clock", "kind": "widget", "size": "132",
+        "about": "An analog clock that lives on the desk (a widget, T176)"}
+
+SIN = [0, 105, 208, 309, 407, 500, 588, 669, 743, 809, 866, 914, 951, 978, 995, 1000, 995, 978, 951, 914, 866, 809, 743, 669, 588, 500, 407, 309, 208, 105, 0, -105, -208, -309, -407, -500, -588, -669, -743, -809, -866, -914, -951, -978, -995, -1000, -995, -978, -951, -914, -866, -809, -743, -669, -588, -500, -407, -309, -208, -105]
+
+
+def _two(t, a):
+    return (ord(t[a]) - 48) * 10 + ord(t[a + 1]) - 48
+
+
+def _hand(cx, cy, at, length, w, colour):
+    # a hand from the middle towards the minute `at` (0 .. 59), `length` dots long, `w` dots thick
+    s = SIN[at % 60]
+    c = SIN[(at + 15) % 60]
+    r = 0
+    while r <= length:
+        fill(cx + s * r // 1000 - w // 2, cy - c * r // 1000 - w // 2, w, w, colour)
+        r = r + 2
+
+
+def draw(x, y):
+    fill_round(x, y, 132, 132, 0x1A1F33, 26)
+    fill_round(x + 8, y + 8, 116, 116, 0xF2F4FA, 58)
+    cx = x + 66
+    cy = y + 66
+    m = 0
+    while m < 60:                               # the twelve hours: a mark at every fifth minute
+        s = SIN[m]
+        c = SIN[(m + 15) % 60]
+        fill(cx + s * 50 // 1000 - 2, cy - c * 50 // 1000 - 2, 4, 4, 0x3A4060)
+        m = m + 5
+    t = system("time")                          # "YYYY-MM-DD HH:MM:SS"
+    if len(t) < 19:
+        return 0
+    h = _two(t, 11) % 12
+    mi = _two(t, 14)
+    se = _two(t, 17)
+    _hand(cx, cy, h * 5 + mi // 12, 28, 4, 0x1A1F33)
+    _hand(cx, cy, mi, 42, 3, 0x1A1F33)
+    _hand(cx, cy, se, 46, 1, 0xF35336)
+    fill_round(cx - 4, cy - 4, 8, 8, 0xF35336, 4)
+    return 1
