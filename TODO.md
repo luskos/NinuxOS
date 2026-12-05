@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.3.93 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.3.94 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1719,6 +1719,16 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.3.94** **T127: the memory zipper - the lab trial on real contents (its "next").** test/zipper/zipper_lab.py codes what NinuxOS
+really holds a line of the cache (64 bytes) at a time, in the two forms named before - BDI (a base and small
+differences; one vector addition to undo) and FPC (patterns of a word; walked mark by mark) - and undoes every BDI line
+again (all came back byte for byte). Measured (test/zipper/RESULTS.md): the desk's screen 1.86 times smaller with BDI
+(flat panels - 16 dots of one colour in 8 bytes), a whole disk of the system 2.27 times (55 lines in 100 are all
+noughts), compiled programs 1.12, Photon's lit frames 1.13, Doom's data 1.03 - 1.12, texts and sources 1.00 - 1.05.
+So: a zipper pays for the screen and its buffers, for memory taken and not yet written, for tables of numbers - not for
+code or text; and if one is made, it is BDI (undone in about a cycle a line). Next of T127: the same on a dump of a
+running system's memory (QEMU's dump-guest-memory), BDI undone by wide instructions and timed against a plain copy -
+then the screen's buffers first. Nothing in the system changed.
 - [ ] **v3.3.93** **T120: the relay's channels get rights and a known sender (a step of "many channels").** The relay (v3.1.76 -
 v3.1.77) was a box behind every name, taken only by its owner - but anyone could put into any box, and a box filled
 by one program pushed out the texts others waited for, with no word of who sent what. Now (kernel/New.kasm,
@@ -5224,7 +5234,8 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.93):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.94):
+      140. (v3.3.94, T127) nothing to try in the system: the lab is `python test/zipper/zipper_lab.py [image] [build/add]`.
       139. (v3.3.93, T120) Printer open; another program (or Npad F6 through join) hands it a text - it prints and says who.
 A program with relay_allow("Npad"): a text from any other is refused, the log says so.
       138. (v3.3.92, T115) a recording made with an RTL-SDR stick on any PC (`rtl_sdr -f 99.6M -s 2400000 -n 24000000 radio.cu8`),

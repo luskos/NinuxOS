@@ -425,3 +425,7 @@ No program has a `keys` line yet, so nothing changes until one is given. To try:
   program that calls relay_allow("Npad") gets texts only from Npad; another's put is refused and the log says
   "[relay] a text refused (T120) ...". Base's box and the rest as before. Built in a copy, not run.
   **Result:**
+
+### v3.3.94 - the memory zipper, measured (T127) - nothing to try in the system
+- [x] **a lab under Python**: `python test/zipper/zipper_lab.py [image] [compiled programs]` - test/zipper/RESULTS.md.
+  Nothing in the system changed.
