@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.4.02** (4 December 2026)
+  - A list slides by the hand and glides on when let go - Files first (pyton/slide.ptn, T08).
 - **v3.4.01** (4 December 2026)
   - Console, Search, Mail, Ask, Device and Projector compiled by the new py2asm: they follow their window's size (T05).
 - **v3.4.00** (4 December 2026)

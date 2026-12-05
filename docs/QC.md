@@ -466,3 +466,8 @@ No program has a `keys` line yet, so nothing changes until one is given. To try:
 - [ ] **Console, Search, Mail, Ask, Device, Projector**: each works as before (compiled anew - say anything different),
   and pulled by its corner or made whole each lays itself out for the new size. Built in a copy, not run.
   **Result:**
+
+### v3.4.02 - a list slides by the hand (T08) - to try
+- [ ] **Files**: hold a row and pull - the list goes with the hand; a quick pull let go glides on and slows down; a
+  short click chooses a row, a second click opens it. Under Python: test/slide/slide_test.py. Built in a copy, not run.
+  **Result:**

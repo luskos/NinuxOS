@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.4.01 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.4.02 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -987,7 +987,7 @@ the formats and the rest we shall think of later." So these three stand before t
 - [ ] **T05. Resizing of windows** [v3.1.02: the kernel can, for a program that asks for its size; Files does - seen by the owner on v3.1.03. Left: then the other programs, one by one. v3.3.06: the outline while the corner is held.] [v3.4.01: Console, Search, Mail, Ask, Device, Projector compiled by the new py2asm in the place of their old objects, following their size. Left on purpose: the fixed panels (Calc, Copycat, Phone, Keys, Widgets, PyNamp, Paint, Nest, Chronos); Notepad has Npad.]
 - [x] **T06. Snapping of windows** - to an edge, to one another. [v3.1.02: written; to be seen by the owner.]
 - [x] **T07. Alt + Tab** - from window to window. [v3.1.02: written; to be seen by the owner.]
-- [ ] **T08. The interface can slide** - the system cannot slide anything yet (lists, pages, panels).
+- [ ] **T08. The interface can slide** - the system cannot slide anything yet (lists, pages, panels). [v3.4.02: pyton/slide.ptn - a list held and pulled goes with the hand and glides on when let go; Files first. Left: the other lists, pages and panels, the mouse's wheel.]
 - [ ] **T09. The desk slides** - Shift held, an empty place of the desk pressed, and the desk is slid as on a phone, in any direction.
 - [ ] **T10. The desk slides freely or by a grid** - a choice.
 - [ ] **T11. The desk without an end, with parallax** - as in games; an option that is on only if one wants it so.
@@ -1734,6 +1734,13 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.4.02** **T08, the first step: a list slides by the hand.** The owner: the system cannot slide anything yet. pyton/slide.ptn,
+a library for every program: a list held with the left button and pulled up or down goes with the hand, a row per
+row's height of the pull; let go while it moves, it glides on, slows down by itself and stops (or stops at an end);
+a press that moves less than 6 dots is still a click, taken when the button goes up. Whole numbers only. Files is the
+first that slides. Tried under Python (test/slide/slide_test.py). Next of T08: the same in Search, Explorer, Npad, Base
+and the lists of the old programs; pages and panels; the mouse's wheel (the kernel does not read it yet - the PS/2
+mouse must be switched to its four-byte reports, a USB mouse gives it in its report).
 - [ ] **v3.4.01** **T05 goes on: six programs v2.9.59 came with now follow their size.** Every program the new py2asm compiles already
 followed its window (except Bags, a folder panel of a fixed grid, on purpose). Left were the programs v2.9.59 came with,
 compiled by the transpiler that was lost, whose old objects cannot ask their size. All fifteen of them compile and
@@ -5302,7 +5309,9 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.01):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.02):
+      148. (v3.4.02, T08) Files: hold a row and pull up or down - the list goes with the hand; pull quickly and let go - it glides
+on and slows down; a short click still chooses a row, a second click on it opens it; the arrows and PgUp / PgDn as before.
       147. (v3.4.01, T05) Console, Search, Mail, Ask, Device and Projector: each opens and works as before (they are compiled anew -
 anything that behaves otherwise than in v3.3.99 is to be said), and pulled by its lower right corner or made whole by a
 double click on its bar each lays itself out for the new size: more rows, wider lines, the buttons at the bottom.

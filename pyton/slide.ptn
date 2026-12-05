@@ -1,0 +1,116 @@
+# slide.ptn - a list slid by the hand, as on a phone (NinuxOS v3.4.02; T08).
+#
+# The owner: "the interface can slide - the system cannot slide anything yet (lists, pages, panels)." A list held with
+# the left button and pulled up or down goes with the hand a row at a time; let go while it moves, it glides on and
+# slows down by itself until it stops (or reaches an end). A press that hardly moves (less than 6 dots) is a click, as
+# before - a program asks slide_let whether it was one.
+#
+#   SL = slide_new(row_h)                     row_h: how tall a row is, in dots
+#   slide_press(SL, y, top)                   the button went down on the list at y; top: the first row shown now
+#   t = slide_drag(SL, y, most)               the mouse moved while held -> the new first row (0 .. most), -1: not
+#                                             slid (yet: a click so far)
+#   was = slide_let(SL)                       the button went up -> 1 it was a slide, 0 a click
+#   t = slide_glide(SL, top, most)            asked again and again while nothing else happens -> the new first row
+#                                             while it glides, -1 when there is nothing to move
+#   slide_stop(SL)                            a key or a click elsewhere: the glide ends
+# Whole numbers only (a speed is kept in 1/16 of a dot a tick; the clock has 100 ticks a second).
+
+
+def slide_new(row_h):
+    # [held, y pressed, top then, slid, y last, tick last, speed, dots gone, row height]
+    if row_h < 1:
+        row_h = 1
+    return [0, 0, 0, 0, 0, 0, 0, 0, row_h]
+
+
+def slide_press(SL, y, top):
+    SL[0] = 1
+    SL[1] = y
+    SL[2] = top
+    SL[3] = 0
+    SL[4] = y
+    SL[5] = ticks()
+    SL[6] = 0
+    SL[7] = 0
+
+
+def slide_drag(SL, y, most):
+    if SL[0] == 0:
+        return -1
+    d = SL[1] - y                           # pulled up: the list goes up, later rows come
+    if SL[3] == 0:
+        if d < 6 and d > -6:
+            return -1
+        SL[3] = 1
+    now = ticks()
+    dt = now - SL[5]
+    if dt > 0:
+        SL[6] = (SL[4] - y) * 16 // dt
+        SL[4] = y
+        SL[5] = now
+    if d >= 0:
+        t = SL[2] + d // SL[8]
+    else:
+        t = SL[2] - (0 - d) // SL[8]
+    if t > most:
+        t = most
+    if t < 0:
+        t = 0
+    return t
+
+
+def slide_let(SL):
+    SL[0] = 0
+    if ticks() - SL[5] > 8:                 # held still before it was let go: no glide
+        SL[6] = 0
+    if SL[6] > 640:                         # (at most 40 dots a tick)
+        SL[6] = 640
+    if SL[6] < -640:
+        SL[6] = -640
+    SL[5] = ticks()
+    SL[7] = 0
+    return SL[3]
+
+
+def slide_stop(SL):
+    SL[6] = 0
+    SL[7] = 0
+
+
+def slide_glide(SL, top, most):
+    if SL[0] == 1 or SL[6] == 0:
+        return -1
+    now = ticks()
+    n = now - SL[5]
+    if n <= 0:
+        return -1
+    SL[5] = now
+    if n > 20:
+        n = 20
+    while n > 0:
+        SL[7] = SL[7] + SL[6]
+        if SL[6] > 0:                       # it slows down by itself
+            SL[6] = SL[6] * 15 // 16
+        else:
+            SL[6] = 0 - (0 - SL[6]) * 15 // 16
+        if SL[6] < 8 and SL[6] > -8:
+            SL[6] = 0
+        n = n - 1
+    u = 16 * SL[8]
+    if SL[7] >= 0:
+        rows = SL[7] // u
+    else:
+        rows = 0 - (0 - SL[7]) // u
+    if rows == 0:
+        return -1
+    SL[7] = SL[7] - rows * u
+    t = top + rows
+    if t >= most:
+        t = most
+        SL[6] = 0
+    if t <= 0:
+        t = 0
+        SL[6] = 0
+    if t == top:
+        return -1
+    return t
