@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.3.84 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.3.85 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -646,7 +646,8 @@ the formats and the rest we shall think of later." So these three stand before t
   the text object `printers` (name, address, port, Text or PCL), the test page, any text object or the clipboard sent
   raw to port 9100 (lines with CR LF, a form feed after; PCL wrapped in ESC E). QC: test/qemu/qc_printer.txt with a
   listener on the host (test/qemu/printer_listen.py). Next: the printer on USB (the class driver in the kernel's USB),
-  a program handing its text to Printer through the relay, pages laid out (margins, page breaks), pictures.]
+  a program handing its text to Printer through the relay, pages laid out (margins, page breaks), pictures.] [v3.3.85: pages laid out - a margin, long lines broken at a space, 58 lines a sheet,
+  its number at the foot. Left: USB, the relay, pictures.]
 
 - [ ] **T104. Two programs joined in one window (the owner, 12 October 2026)** - "I dreamt of this when I made trading
   bots: on Android the screen can be parted in two and two applications share it, and you slide how much each takes.
@@ -1714,6 +1715,11 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.3.85** **T103: Printer lays a text out in sheets.** What went to the printer was the text as it was - long lines ran off the
+sheet or were cut by the printer, and nothing said where a sheet ended. Now: a margin, a long line broken at its last
+space that fits (76 letters, hard where it has no space), 58 lines a sheet, and under them the sheet's number
+("- 2 / 5 -") and a form feed - every sheet comes out numbered. PCL as before, around all of it. Checked under Python
+(200 lines: 3 sheets of 60 lines, none wider than 80); built in a copy, not tried in QEMU.
 - [ ] **v3.3.84** **T73: another's META and another's object written over - only with keys that fit.** The search (doors 12, 13)
 gave a program with `keys` / `drawers` only the objects those fit, but an object's address had by another way still
 opened its META (door 14), its lines (door 25) and could be saved over (door 28). Now those three ask key_filter too:
@@ -5145,7 +5151,9 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.84):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.85):
+      131. (v3.3.85, T103) Printer: print a long text object (or the test page) to a printer on port 9100 - lines stay inside
+the sheet, every sheet is numbered at its foot.
       130. (v3.3.84, T73) a program given `"keys": "text"` in its META, behind the shield: it opens texts, and asking the META
 of a picture's object is refused ("[keys] ..." in the log with its name). Programs without keys: as before.
       129. (v3.3.83, T87) `net on`, then from another machine try to connect to a port of NinuxOS that is not open (e.g.

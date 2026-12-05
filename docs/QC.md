@@ -374,3 +374,8 @@ No program has a `keys` line yet, so nothing changes until one is given. To try:
 - [ ] **a program with `"keys": "text"`**: its texts open; the META of a picture's object is refused and logged.
   Programs without keys as before. Built in a copy, not run.
   **Result:**
+
+### v3.3.85 - Printer lays a text out in sheets (T103) - to try
+- [ ] **a long text to a printer on 9100** (or test/qemu/printer_listen.py): a margin, lines broken at a space, every
+  sheet numbered at its foot. Checked under Python; built in a copy, not run.
+  **Result:**

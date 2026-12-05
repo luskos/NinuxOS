@@ -4,7 +4,8 @@
 # This is the first piece, the road almost every printer of an office or a home takes: the printer on
 # the network, spoken to raw on its port 9100 (the port HP's JetDirect began and nearly every network
 # printer keeps). What goes to it:
-#   Text   the text as it is, every line ended by CR LF, a form feed at the end (the sheet comes out);
+#   Text   the text laid out in sheets (v3.3.85: a margin, long lines broken at a space, 58 lines a sheet and
+#          its number under them), every line ended by CR LF, a form feed after each sheet;
 #   PCL    the same wrapped in the printer's reset (ESC E) before and after - for printers that wait for
 #          a page language and print nothing of plain text.
 # The printers are kept in the text object `printers` (one a line: name, address, port, language), so
@@ -92,15 +93,57 @@ def _address_ok(a):
     return 1
 
 
-def _page(text, how):
-    # what goes to the printer: lines ended by CR LF, a form feed after; PCL wrapped in its reset
-    out = ""
+COLS = 76       # v3.3.85: a page laid out - letters a line (the width of an A4 sheet in the printer's own type)
+ROWS = 60       # lines a sheet, the last two for its number
+MARGIN = "    "
+
+
+def _lines(text):
+    # the text cut into the sheet's lines: a long line broken at its last space that fits (or hard, if it has none)
+    out = []
     for line in text.split("\n"):
-        out = out + line.replace("\r", "") + "\r\n"
-    out = out + chr(12)
-    if how == 1:
-        out = chr(27) + "E" + out + chr(27) + "E"
+        line = line.replace("\r", "").replace("\t", "    ")
+        while len(line) > COLS:
+            cut = COLS
+            while cut > 0 and line[cut] != " ":
+                cut = cut - 1
+            if cut == 0:
+                cut = COLS
+            out.append(line[0:cut])
+            while cut < len(line) and line[cut] == " ":
+                cut = cut + 1
+            line = line[cut:len(line)]
+        out.append(line)
     return out
+
+
+def _page(text, how):
+    # what goes to the printer: the text in sheets - a margin, long lines broken, every sheet with its number
+    # under it and a form feed after (the sheet comes out); lines ended by CR LF; PCL wrapped in its reset
+    lines = _lines(text)
+    body = ROWS - 2
+    sheets = (len(lines) + body - 1) // body
+    if sheets == 0:
+        sheets = 1
+    out = []
+    n = 0
+    while n < sheets:
+        k = 0
+        while k < body:
+            i = n * body + k
+            if i < len(lines):
+                out.append(MARGIN + lines[i] + "\r\n")
+            else:
+                out.append("\r\n")
+            k = k + 1
+        mark = "- " + str(n + 1) + " / " + str(sheets) + " -"
+        out.append("\r\n" + " " * ((COLS - len(mark)) // 2) + MARGIN + mark + "\r\n")
+        out.append(chr(12))
+        n = n + 1
+    page = "".join(out)
+    if how == 1:
+        page = chr(27) + "E" + page + chr(27) + "E"
+    return page
 
 
 def _test_page():
