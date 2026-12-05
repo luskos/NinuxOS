@@ -82,6 +82,7 @@ over_y = 0
 over_w = 0
 over_h = 0
 menu_for = -1   # the icon the menu is for, -1: the desk itself
+task_at = 0     # v3.3.99 (T178): the program whose bubble's menu is open
 menu_x = 0      # where the right button was pressed
 menu_y = 0
 seen_notes = -1 # how long the text `notices` was when it was last looked at (v3.1.46, T19)
@@ -1136,12 +1137,16 @@ def _open(n, itself):
 
 def _do(act):
     # what a line of a menu does; 1: leave the desktop
-    global drawer
+    global drawer, task_at
     n = menu_for
     name = ""
     if n >= 0 and n < len(ITEMS):
         name = ob_meta(ITEMS[n], "name")
-    if act == "open":
+    if act == "task_close":                     # v3.3.99 (T178): the bubble's menu
+        if task_at > 0:
+            task_close(task_at)
+        task_at = 0
+    elif act == "open":
         _open(n, 1)
     elif act == "view" or act == "edit":
         if open_with("studio", act, name) < 0:
@@ -1328,7 +1333,7 @@ def _click(mx, my):
 
 
 def _right(mx, my):
-    global menu_x, menu_y
+    global menu_x, menu_y, task_at
     if over == 5:                               # v3.2.20 (T133): the right button takes a thing out of the bags
         i = _bag_at(mx, my)
         if i >= 0 and BSLOT[i] != "":
@@ -1339,6 +1344,12 @@ def _right(mx, my):
             _bags_open()
         return 0
     if my >= sh - TB:
+        j = (mx - 80) // 112                    # v3.3.99 (T178): a program's bubble - its own menu
+        if mx >= 80 and j < len(TASKS):
+            menu_x = mx
+            menu_y = my
+            _menu(mx, sh - TB - 40, ["Close"], ["task_close"], -1)
+            task_at = TASKS[j]
         return 0
     menu_x = mx
     menu_y = my

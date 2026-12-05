@@ -1751,6 +1751,32 @@ guard_who_end:  db 10, 0
 ; or lies behind another, comes to the front with the keys (number 3). Who is in front is read from the order, not
 ; from who has the keys: the click on the taskbar itself may have given the keys to the desk.
 ; -> rax 1 put away, 0 shown, -1 no such program.
+; v3.3.99 (T178): the bubble's right button - a menu, and its first line Close: the program at that place ends, as
+; `kill NAME` ends it - but by its place, so that of two windows of one program only the one clicked is closed.
+; -> rax 1 closed, -1 no such program.
+task_close_service:
+        cmp rsi,0x1
+        jb near task_flip_no
+        cmp rsi,0x8
+        jae near task_flip_no
+        mov rdi,rsi
+        call mux_task
+        cmp qword [rax],0x1
+        jne near task_flip_no
+        mov qword [rax],0x2             ; (what kill does: the multiplexer ends it at its next turn)
+        lea rdi,[rel task_close_said]
+        call api_log
+        inc qword [rel mux_changes]
+        xor edi,edi
+        xor esi,esi
+        mov rdx,[rel mux_screen_width]
+        mov rcx,[rel mux_screen_height]
+        call mux_repaint
+        mov eax,0x1
+        retq
+task_close_said:
+        db '[mux] a program was closed from the taskbar', 10, 0
+
 task_flip_service:
         cmp rsi,0x1
         jb near task_flip_no
@@ -1846,6 +1872,8 @@ split_service:                          ; stands for the end of the programs fun
         je near chan_allow_service
         cmp rdi,0x2e                    ; v3.3.98 (T178): the taskbar's click - put away or shown
         je near task_flip_service
+        cmp rdi,0x2f                    ; v3.3.99 (T178): the bubble's menu - Close
+        je near task_close_service
 split_not_store:
         cmp rdi,0x15                    ; v3.1.02: how big the program's window is now
         je near window_service

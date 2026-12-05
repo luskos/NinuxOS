@@ -450,3 +450,8 @@ No program has a `keys` line yet, so nothing changes until one is given. To try:
   a click on the bubble of the one behind brings it to the front. Again and again, always the same. Built in a copy,
   not run.
   **Result:**
+
+### v3.3.99 - the bubble's menu: Close (T178) - to try
+- [ ] **the right button on a program's bubble**: a menu with Close over the taskbar; Close ends that program and its
+  bubble goes. Two windows of one program: only the one clicked closes. Built in a copy, not run.
+  **Result:**

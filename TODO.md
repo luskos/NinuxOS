@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.3.98 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.3.99 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -998,7 +998,9 @@ the formats and the rest we shall think of later." So these three stand before t
   mouse on the bubble should open it or close it, always: if it is open, minimise it; if it is closed, show it - one of the
   two it does not do." [v3.3.98: Desk2 only showed (task_focus), it never put a window away. Now the bubble asks the
   kernel to flip it (programs function 0x2e, `task_flip` in PyTon): the window in front is put away; one put away, or
-  lying behind another, comes to the front with the keys - as Windows' taskbar does. To be seen by the owner.]
+  lying behind another, comes to the front with the keys - as Windows' taskbar does. To be seen by the owner.] [v3.3.99: the right
+  button on a bubble - its own menu, Close for now (the owner: "others we may add"); by the program's place
+  (function 0x2f, `task_close`).]
 - [x] **T15. The desk starts first** - "I am tired of typing desktop": the system starts into the desk; who needs the shell goes in from the menu; with no desk - the shell. [Done in v3.0.95; the owner: "the desk is first at the start".]
 - [x] **T16. From the shell into the desk by the Windows key** - the other way: tapped twice, so that it is not done by chance. [Done in v3.0.95; the owner: "the double key works".]
 - [x] **T17. A loading screen** (the owner, 30 November 2026: keep the lines of the start as they are - no loading screen.)
@@ -1732,6 +1734,12 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.3.99** **T178 goes on: the bubble's own menu, Close.** The owner: on the bubble, a new function of the system called up by the
+right button, in place - Close for now, more later. The right button on a program's bubble in the taskbar opens a menu
+over it with one line, Close; it ends that program (the programs function 0x2f, `task_close` in PyTon;
+kernel/New.kasm task_close_service) - by its place, not by its name as `kill` does, so that of two windows of one program
+only the one clicked is closed. The log says "[mux] a program was closed from the taskbar". More lines (put away, the
+whole screen, to another desk) can be added to the same menu.
 - [ ] **v3.3.98** **T178 (new): the taskbar's bubble opens and closes, always.** The owner: a click on a program's bubble should minimise
 it when it is open and show it when it is put away - one of the two it did not do. Desk2 called task_focus only, which
 shows and never puts away. Now the bubble asks the kernel to flip it (the programs function 0x2e, `task_flip` in PyTon;
@@ -5278,7 +5286,9 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.98):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.99):
+      145. (v3.3.99, T178) the right button on a program's bubble: a menu with Close over the taskbar; Close ends that program and
+its bubble goes; with two windows of one program only the one clicked closes. The left button as in v3.3.98.
       144. (v3.3.98, T178) two programs open on the desk; a click on the bubble of the one in front puts it away, a second click
 brings it back; a click on the bubble of the one behind brings it to the front (it is not put away); again and again,
 always the same.
