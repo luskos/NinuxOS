@@ -157,7 +157,9 @@ def _run(name):
         r = ob_call(name, "run", 0, 0)
     if r == -1:
         _say(name + " has no socket open or run: it cannot be run", RED)
-    return 1
+    if FULL == 0:                               # v3.4.05 (T163): the program run here made the window its own (its
+        window(X0 - 6, Y0 - 32, W + 12, H + 38, "Deskoff - the console")   # frame, its size): the console's again,
+    return 1                                    # so nothing of it - its frame, its shadow - is left behind
 
 
 def _sys(line):

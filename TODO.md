@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.4.04 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.4.05 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1034,7 +1034,7 @@ the formats and the rest we shall think of later." So these three stand before t
   taskbar, the place it stood - and its soft shadow (window_shadow, 4 dots lower, 10 wide), and the outlines of the
   closing (T150) - must be drawn anew from what lies under it: the desk's picture, the icons, the windows behind. First
   find which way leaves them (close by ESC, by the red button, by kill, minimised, a program that ends by itself), then
-  one repaint of the whole place with its shadow's margin; a full repaint of the desk as the last resort. [v3.3.33: a window that closes has the whole screen composed again (mux_free_task) - Langs left a pale ghost of itself, now nothing (seen in QEMU). Left: minimising (a program whose META names its buttons), a program `run` inside Deskoff.]
+  one repaint of the whole place with its shadow's margin; a full repaint of the desk as the last resort. [v3.3.33: a window that closes has the whole screen composed again (mux_free_task) - Langs left a pale ghost of itself, now nothing (seen in QEMU). Left: minimising (a program whose META names its buttons), a program `run` inside Deskoff.] [v3.4.05: a window put away composes the whole screen again (park_whole); Deskoff takes its window back after `run`. To be seen by the owner.]
 
 ### B. Languages
 
@@ -1734,6 +1734,14 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.4.05** **T163, what was left: no shadows after a window is put away, nor after a program run inside Deskoff.** A window that
+closes has had the whole screen composed again since v3.3.33. A window put away - its bar's middle button, the desk key,
+the taskbar's bubble (v3.3.98) - had only its own place and its shadow's band drawn again; now, as when one closes, the
+whole screen is composed again from the windows (park_whole, kernel/New.kasm; the two calls of the old core changed for
+calls of the same five bytes). And one way that did leave a ghost was found: `run NAME` in Deskoff's window runs the
+program inside Deskoff's own window - the program's window() made the window its own (its frame, its size, its
+shadow), and when it ended Deskoff painted only its console's inside, so the rest of the program stayed on the
+screen. Deskoff now makes the window its console's again when the program ends.
 - [ ] **v3.4.04** **T12, T13, T14: an interface drawn from XML, JSON or CSV.** The formats were read and written since v3.1.03; what was
 left was a window drawn from such a description. pyton/uiform.ptn reads a form in any of the three - labels, boxes,
 fields, checks and buttons, where they stand and what they say, a size of its own kind where one is left out - draws
@@ -5326,7 +5334,10 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.04):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.05):
+      151. (v3.4.05, T163) a window put away by the middle button of its bar, by the bubble, by the desk key: nothing of it nor of
+its shadow stays; Deskoff in a window, `run calc` (or any program), ESC in it: Deskoff's own frame comes back whole, no
+part of the program's left.
       150. (v3.4.04, T12 - T14) Forms: F1, F2, F3 - the same form each time, its title naming the format; type a name into the
 field, tick the check, press OK - the bottom line says "who=... news=1"; Tab goes from field to field. A text object
 with a description (Npad: write the XML of Forms' own text, keep it as `myform`), F4, `myform`, Enter - it is drawn.

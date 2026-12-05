@@ -1825,7 +1825,7 @@ task_flip_top:
         cmp rdi,rbx                     ; the highest window that is seen: is it this one?
         jne near task_flip_show
         mov rdi,rbx
-        call mux_park
+        call park_whole
         pop rbx
         mov eax,0x1
         retq
@@ -2458,6 +2458,20 @@ paint_done_out:
 ; a window that closes had only its own place drawn again - not its shadow's band, and a large one (Langs) left a
 ; pale ghost of itself. Now the whole screen is composed again from the windows when one goes (a few milliseconds,
 ; once).
+; v3.4.05 (T163, what was left): a window put away (its bar's middle button, the desk key, the taskbar's bubble) had
+; only its own place and its shadow's band drawn again; the owner still saw shadows after programs were minimised.
+; Now, as when one closes, the whole screen is composed again from the windows (rdi = the task).
+park_whole:
+        push rdi
+        call mux_park
+        pop rdi
+        inc qword [rel mux_changes]
+        xor edi,edi
+        xor esi,esi
+        mov rdx,[rel mux_screen_width]
+        mov rcx,[rel mux_screen_height]
+        jmp near mux_repaint
+
 free_repaint_all:                       ; stands for: add rdx,rdi / add rcx,rsi in mux_free_task
         xor edi,edi
         xor esi,esi

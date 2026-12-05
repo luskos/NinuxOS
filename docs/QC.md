@@ -484,3 +484,9 @@ No program has a `keys` line yet, so nothing changes until one is given. To try:
   line says what the form holds; F4 and the name of a text object with a description - it is drawn. Under Python:
   test/uiform/uiform_test.py. Built in a copy, not run.
   **Result:**
+
+### v3.4.05 - no shadows after putting away, nor after `run` in Deskoff (T163) - to try
+- [ ] **a window put away** (its middle button, the bubble, the desk key): nothing of it or its shadow stays.
+- [ ] **Deskoff in a window, `run calc`, ESC in Calc**: Deskoff's own frame whole again, nothing of Calc left. Built in a
+  copy, not run.
+  **Result:**

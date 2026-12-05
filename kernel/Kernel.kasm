@@ -21893,7 +21893,11 @@ L_55846:
         test qword [rbx+0x190],0x2
         jz short L_558b6
         mov rdi,rax
+%ifdef PLAIN_KERNEL
         call mux_park
+%else
+        call park_whole                 ; v3.4.05 (T163): put away, and the whole screen composed again (5 bytes)
+%endif
         jmp near L_559a3
 
 L_55860:
@@ -22408,7 +22412,11 @@ mux_desk_key:
         jz short L_55ea5
         mov [rel d_55f18],rbx
         mov rdi,rbx
+%ifdef PLAIN_KERNEL
         call mux_park
+%else
+        call park_whole                 ; v3.4.05 (T163)
+%endif
         jmp short L_55f13
 
 L_55ea5:
