@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.4.34 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.4.35 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1158,6 +1158,15 @@ the formats and the rest we shall think of later." So these three stand before t
   controller, so one lost interrupt silenced both for good. The log says `[ps2] a byte waited ...` the first time and
   every 64th - if the owner sees it after a hang that did not come, this was it. Left: (2) USB keyboards and mice, if
   the hang is seen with one; (3) - (4) if it still comes with the built-in keys.]
+- [ ] **T181. From OOP to OP: ported code rewritten into objects, not translated (the owner, 5 December 2026)** -
+  *his words*: "parts of the OOP code will be rewritten to be OP compliant - everything is an object, it has the
+  functions it needs, you call it and it runs them locally; data is source or product, no more complex than that;
+  there must be a simple way to see a thing as it is in OOP and say AHA, this is how it is turned." The AHA sheet:
+  docs/OOP_TO_OP.md (v3.4.35) - a table of OOP patterns and what each becomes (a class -> an object with sockets,
+  an instance -> a source, a method's answer -> a product, inheritance flattened - the object carries the functions
+  it needs, small value classes melted into numbers and lists, state into the source), one example both ways, and
+  how a port goes (checked by the same sources giving the same products). With T160, T165, T179 Pine, Trainman.
+  Left: a first real port by it, to prove the sheet (a small open-source program the owner names).
 - [x] **T15. The desk starts first** - "I am tired of typing desktop": the system starts into the desk; who needs the shell goes in from the menu; with no desk - the shell. [Done in v3.0.95; the owner: "the desk is first at the start".]
 - [x] **T16. From the shell into the desk by the Windows key** - the other way: tapped twice, so that it is not done by chance. [Done in v3.0.95; the owner: "the double key works".]
 - [x] **T17. A loading screen** (the owner, 30 November 2026: keep the lines of the start as they are - no loading screen.)
@@ -1893,6 +1902,10 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.4.35** **T181: from OOP to OP - docs/OOP_TO_OP.md (the owner, 5 December 2026).** Ported OOP code is rewritten into objects,
+not translated: a class becomes an object with the functions it needs as sockets, an instance a source, an answer a
+product, inheritance flattened, small value classes melted into numbers and lists. The page is the AHA sheet - each
+OOP pattern beside what it becomes, one example both ways, and the steps of a port.
 - [ ] **v3.4.34** **T180: the keys kept awake (the owner, 5 December 2026).** The keyboard and the mouse share the PS/2 controller; it
 raises its interrupt once when a byte comes, and if that one is lost the byte stays, no new interrupt comes, and both
 go silent for good - the likeliest cause of the hang after an idle while. ps2_watch (kernel/New.kasm, every loop of
@@ -5655,7 +5668,8 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.34):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.35):
+      181. (v3.4.35) nothing to try - a page to read: docs/OOP_TO_OP.md.
       180. (v3.4.34) leave the machine idle as long as it used to hang, then type and move the mouse; look in the log for
 "[ps2] a byte waited in the port with no interrupt".
       179. (v3.4.33) nothing to try - a task closed.
