@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.3.94 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.3.95 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1719,6 +1719,14 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.3.95** **T128: Vatman's own instructions for the engine - the first five.** The shell's `vatman engine` (kernel/suits/Words.kasm)
+makes instructions the chip has not got out of those it has and runs each over a whole row of 1 MB of fractions: root,
+1 / root, the dot of points (x, y, z), mix (a + (b - a) t - also a step along a ray) and smooth least (the join of two
+shapes, k = 4). Each is timed one at a time and - where the processor has the 256-bit instructions - eight at once
+(1 / root there by the quick road: the processor's estimate and one Newton step; the dot by its own dot of three, two
+points at once), and the last value of every row is checked against the right answer (" - right"). The AVX lines are
+written as their bytes (NASM, as tools/vex_bytes.py does). Next of T128: cross and FMA where the processor has it,
+then Photon's light on a point (key 7) through these rows instead of one number at a time.
 - [ ] **v3.3.94** **T127: the memory zipper - the lab trial on real contents (its "next").** test/zipper/zipper_lab.py codes what NinuxOS
 really holds a line of the cache (64 bytes) at a time, in the two forms named before - BDI (a base and small
 differences; one vector addition to undo) and FPC (patterns of a word; walked mark by mark) - and undoes every BDI line
@@ -5234,7 +5242,9 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.94):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.95):
+      141. (v3.3.95, T128) the shell: `vatman engine` - five lines (root, 1 / root, dot of points, mix, smooth least), each with
+millions a second one at a time and eight at once, and " - right" after every number; none may say THE ROW IS WRONG.
       140. (v3.3.94, T127) nothing to try in the system: the lab is `python test/zipper/zipper_lab.py [image] [build/add]`.
       139. (v3.3.93, T120) Printer open; another program (or Npad F6 through join) hands it a text - it prints and says who.
 A program with relay_allow("Npad"): a text from any other is refused, the log says so.

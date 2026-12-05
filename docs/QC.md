@@ -429,3 +429,9 @@ No program has a `keys` line yet, so nothing changes until one is given. To try:
 ### v3.3.94 - the memory zipper, measured (T127) - nothing to try in the system
 - [x] **a lab under Python**: `python test/zipper/zipper_lab.py [image] [compiled programs]` - test/zipper/RESULTS.md.
   Nothing in the system changed.
+
+### v3.3.95 - `vatman engine`: the engine's own instructions (T128) - to try
+- [ ] **the shell: `vatman engine`** (QEMU and the Y520): five lines - root, 1 / root, dot of points, mix, smooth least -
+  each with millions a second one at a time and eight at once, and " - right" after every number (none may say
+  "THE ROW IS WRONG"); on the Y520 eight at once should be several times the one at a time. Built in a copy, not run.
+  **Result:**
