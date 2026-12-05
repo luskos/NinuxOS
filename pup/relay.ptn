@@ -1,0 +1,88 @@
+# pup/relay.ptn - the package pup_relay: another program's data the part asked, never the whole (v3.4.48, T73).
+#
+# A program reaches its own objects and the kinds its keys fit (T73); what belongs to another it asks that program
+# for, through the relay of the kernel (T119) - a text handed over in memory, never an address: what comes back is
+# the part the owner chose to give, and nothing of the object itself can be reached by it.
+#
+# The one who asks:
+#     from pup_relay import ask_begin, ask
+#     a = ask_begin()
+#     part = ask(a, "Npad", "lines note 10 5", 2000000)     # "" if no answer came
+#     (keys pressed meanwhile are in a["keys"])
+# The one who owns the data (its box is its own name; only it takes from it):
+#     from pup_relay import question, answer, lines_part
+#     q = question(my_box)                  # [] nothing asked, else [the box to answer into, what was asked]
+#     if len(q) == 2:
+#         answer(q[0], lines_part(load_text(name), 10, 5))
+# A question is "<the box to answer into>" newline "<what is asked>". The answer goes only to a box of the program
+# that asked - the relay says who put the question (relay_from); a question that names another's box is not answered.
+# Written as basehere.ptn asks Base (v3.1.77), made one package for every program.
+
+
+def ask_begin():
+    return {"me": task_name(task_mine()), "n": 0, "keys": []}
+
+
+def ask_box(a):
+    # the box the answer comes into: "<me>.<n>" - only this program takes from boxes of its name
+    a["n"] = a["n"] + 1
+    b = a["me"] + "." + str(a["n"])
+    if len(b) > 15:
+        b = b[len(b) - 15:]
+    return b
+
+
+def ask(a, box, text, waits):
+    # text asked of the program whose box it is; its answer, or "" when none came in that many rounds
+    mine = ask_box(a)
+    if relay_put(box, mine + chr(10) + text) == 0:
+        return ""
+    guard = 0
+    while guard < waits:
+        if poll() == 1:
+            a["keys"].append(key())
+        if relay_has(mine) != 0:
+            return relay_take(mine)
+        guard = guard + 1
+    return ""
+
+
+def question(box):
+    # the next question in my box: [the box to answer into, what was asked]; [] when nothing waits or it is not well made
+    if relay_has(box) == 0:
+        return []
+    q = relay_take(box)
+    who = relay_from()
+    i = 0
+    while i < len(q) and q[i] != chr(10):
+        i = i + 1
+    if i == 0 or i >= len(q):
+        return []
+    back = q[0:i]
+    k = len(who)
+    if k == 0 or len(back) <= k or back[0:k].lower() != who.lower() or back[k] != ".":
+        return []                                   # an answer only into a box of the one who asked
+    return [back, q[i + 1:]]
+
+
+def answer(back, text):
+    # the part handed back; 1 if the relay took it
+    if relay_put(back, text) == 0:
+        return 0
+    return 1
+
+
+def lines_part(text, first, count):
+    # lines first .. first + count - 1 of a text (counted from 1) - the part, not the whole
+    out = ""
+    n = 1
+    i = 0
+    start = 0
+    while i <= len(text) and n < first + count:
+        if i == len(text) or text[i] == chr(10):
+            if n >= first:
+                out = out + text[start:i] + chr(10)
+            n = n + 1
+            start = i + 1
+        i = i + 1
+    return out

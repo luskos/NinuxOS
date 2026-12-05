@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.4.47 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.4.48 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -145,7 +145,6 @@ the list is made from the entries: an open task with a [vX] step and a "Left"). 
 - **T12** XML - last step v3.4.04
 - **T69** Data is never carried out, code is never written - last step v3.3.36
 - **T70** The kernel's own switches of the processor turned on - last step v3.3.54
-- **T73** A program sees its own objects and no others - last step v3.3.84
 - **T74** The start is proved from the first sector on - last step v3.3.79
 - **T75** The kernel looks at itself while it runs - last step v3.3.72
 - **T76** Updates and packages only signed, never older - last step v3.3.76
@@ -1607,7 +1606,7 @@ other ways round." A task for each fence; each says what it stops. [Claude's lis
   pages once, kpage_present), lifted when the stack is given back (kstack_free). With `ownpages on` only, until the
   owner has run it. Left: between the blocks of a program's memory (costly), the number at the foot of a frame.]
   [v3.4.45: closed (built, not run) - every block of api_memory is 8 bytes longer and ends in a number no program can know (fence_put / fence_look, kernel/New.kasm: the start's secret mixed with the block's place); given back without it, the log says who wrote past its end. Between blocks no page of nothing (4 KB each); the number at the foot of a frame is a compiler's work - the kernel is written by hand, PyTon checks its bounds.]
-- [ ] **T73. A program sees its own objects and no others** - today a program of the desk can read any object of the cabinet. Each should reach its own, and another's only through the relay. Stops the stealing of what a person keeps. [The owner,
+- [x] **T73. A program sees its own objects and no others** - today a program of the desk can read any object of the cabinet. Each should reach its own, and another's only through the relay. Stops the stealing of what a person keeps. [The owner,
   4 December 2026 - the keymaker of the Matrix, the corridors of doors: every program is an object with data, and a
   program is bound to the kinds of data its work is. A viewer of pictures opens pictures; an editor takes a picture's
   data from another object relationally, through its door - not the object whole; a program whose aim is not zip
@@ -1630,6 +1629,10 @@ other ways round." A task for each fence; each says what it stops. [Claude's lis
   Left: (1) the data only through doors (with `ownpages on`), (3) another's data through the relay, the part asked.] [v3.3.84: (1) - the doors that take an object (META 14, its lines 25, ob_save 28) ask
   key_filter too, so an address had by another way opens nothing the keys do not fit; ob_call (15, 16) stays the
   relay's way. Left: (3) the relay handing a part, never the blob (T119).]
+  [v3.4.48: closed (built, not run) - (3): the relay hands texts, never an address; pup/relay.ptn (pup_relay)
+  makes asking one way for all: ask_begin / ask for the asker (the answer in its own box "<me>.<n>"), question
+  / answer for the owner - an answer only into a box of the program that asked (relay_from) - and lines_part
+  for handing some lines. Base asked so already (basehere); any program can now.]
 - [ ] **T74. The start is proved from the first sector on** - the boot sector checks the kernel, the kernel its suits and the Sentinel's list (this last is done); nothing a program can reach may write the first sectors. On UEFI: our own key for Secure Boot. Stops a kit that settles under the system. [v3.3.71: disk_write refuses the sectors below the cabinet's table (the loader, the kernel) unless the [v3.3.79: maintenance mode opens the first sectors too - `sys update GO` from the desk's console
   (found by QC: T74 had refused it).]
   line was typed in the shell itself (no program running, no desk) or the kernel is the build's signed one (`strain`);
@@ -1974,6 +1977,12 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.4.48** **T73 done: another program's data the part asked, never the whole - the package pup_relay (built, not run).** The
+relay of the kernel hands texts, never an address, so what comes through it is only what the owner chose to give.
+pup/relay.ptn makes the asking one way for every program: ask_begin / ask (the question into the owner's box, the
+answer awaited in the asker's own), question / answer for the owner (it answers only into a box of the one who
+asked - the relay says who), lines_part for handing some lines of a text. Base already asked this way (basehere);
+now any program can. Compiled with a small program and assembled; the build lays it in pupkits.
 - [ ] **v3.4.47** **T78 done: a machine known by its key, not by its address (built, not run).** The machines' channel (mnet) already
 signed its greeting (Ed25519) and sealed what it carries; now a key kept before is that machine wherever it is (a new
 address from DHCP moves with it), an address kept with another key is refused and said in the log, and what is kept
@@ -5825,7 +5834,8 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.47):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.48):
+      194. (v3.4.48) Deskoff: `pup` lists pup_relay beside pup_strings; `pup show relay` shows its functions.
       193. (v3.4.47) Two NinuxOS machines on one net: `mnet` between them as before; after a restart they still know each
 other; the log has no "[mnet] a machine came with another key".
       192. (v3.4.46) Save a few things (Npad), `backup` lists them, `backup get N` brings one back; Base works as before; the

@@ -172,6 +172,7 @@ docs/QC.md, събрани по **програма** (не по версия) и
 
 6.2 **pup** [v3.4.38] - `pup` изрежда `pup_strings`; `pup show strings` - функциите с по ред какво правят;
    `pup needs figlet` - pup_strings вграден, изходът му е тук; `pup needs calc` - "stands alone".  →
+   [v3.4.48] Сега има и `pup_relay`: `pup show relay` - ask, question, answer, lines_part.  →
 
 6.3 **Figlet** [v3.4.36, v3.4.37] - пиши:
    `put figlet_in Hi` → `call figlet render` (трябва: "answered 6") → `show figlet_out` (трябва: Hi с големи букви).

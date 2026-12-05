@@ -657,3 +657,7 @@ No program has a `keys` line yet, so nothing changes until one is given. To try:
   restart of either they still know each other; `log` has no "[mnet] a machine came with another key".
   The network's own key (netkey) made anew on a fresh disk: mnet still works.
   **Result:**
+### v3.4.48 - T73 pup_relay - to try
+- [ ] **Deskoff**: `pup` lists pup_relay and pup_strings; `pup show relay` shows ask, question, answer,
+  lines_part with what each does.
+  **Result:**
