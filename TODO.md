@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.4.07 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.4.08 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -837,7 +837,9 @@ the formats and the rest we shall think of later." So these three stand before t
   "behaves very badly" in play mode, to be fixed in the mobile line: (1) lines and artifacts on the screen while in
   play mode; (2) sometimes the screen is not refreshed at all; (3) once play mode was swapped: with the slider CLOSED
   it showed play mode, and opened it showed the normal icons - the slider's state is read the wrong way round (or
-  kept stale) somewhere. The phone was reinstalled that day with the last good image (ninux_m0952.img).] [NinuxOS Mobile is its own line since M0.1.01 (VERSION_MOBILE, docs/MOBILE_CHANGELOG.md); M0.1.02: `python tools/mobile.py` - run first, then Search + cable; M0.2.00: the mockup itself is the look (tools/mobile/build_res.py -> build/carry/mobile.res, Inter + open emoji), phone.py its player; M0.3.00: pinch zoom, upright/sideways, the cast ticker, Notes real with the sideways keyboard - the road to nothing mocked: docs/MOBILE_ROADMAP.md; one core with the PC (must / optional, security first): docs/MOBILE_CORE.md; v3.2.73: NinuxOS Mobile - the phone's own face after the owner's mockup (pyton/examples/carry/phone.py, docs/XPERIA_PLAY.md); next: the apps' ASMO objects] NinuxOS on a telephone, carried by the telephone's own Linux kernel (the owner, 14 October 2026; to be decided)** -
+  kept stale) somewhere. The phone was reinstalled that day with the card constructor (ninux_card.img); with it, going into play mode FROZE
+  the screen again and play mode did not turn back to the normal icons properly - so it was rewritten with M0.9.52
+  (ninux_m0952.img, `mobile2.py install`). The freeze on entering play mode is the first to fix.] [NinuxOS Mobile is its own line since M0.1.01 (VERSION_MOBILE, docs/MOBILE_CHANGELOG.md); M0.1.02: `python tools/mobile.py` - run first, then Search + cable; M0.2.00: the mockup itself is the look (tools/mobile/build_res.py -> build/carry/mobile.res, Inter + open emoji), phone.py its player; M0.3.00: pinch zoom, upright/sideways, the cast ticker, Notes real with the sideways keyboard - the road to nothing mocked: docs/MOBILE_ROADMAP.md; one core with the PC (must / optional, security first): docs/MOBILE_CORE.md; v3.2.73: NinuxOS Mobile - the phone's own face after the owner's mockup (pyton/examples/carry/phone.py, docs/XPERIA_PLAY.md); next: the apps' ASMO objects] NinuxOS on a telephone, carried by the telephone's own Linux kernel (the owner, 14 October 2026; to be decided)** -
   "it will be hard, from the side of the corporations, to take Linux out of Android - it is a Linux kernel, if I am right ...
   can we find a minimal version, the kernel of Linux alone, that we use as the carry system: the telephone knows it and starts
   well, and from there on it loads our operating system?" [Claude: yes, and it is the realistic road - but the carrier has to be
@@ -1738,6 +1740,10 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.4.08** **T125, the phone froze entering play mode (the owner, 4 Dec 2026).** With the card constructor (ninux_card.img) the
+screen froze when the slider opened into play mode, and closing it did not bring back the normal icons properly. The
+phone was rewritten with M0.9.52 (ninux_m0952.img, the last image seen working). The freeze on entering play mode is
+the first thing to fix in the mobile line.
 - [ ] **v3.4.07** **T125, the phone in play mode (the owner, 4 Dec 2026).** NinuxOS Mobile on the Xperia PLAY "behaves very badly" in
 play mode: lines and artifacts on the screen; sometimes the screen is not refreshed at all; once play mode was swapped -
 with the slider closed it showed play mode, and opened it showed the normal icons (the slider's state read the wrong way
@@ -5350,7 +5356,8 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.07):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.08):
+      154. (v3.4.08, T125) on the phone: M0.9.52 starts with Power; open the slider (play mode) and close it again.
       153. (v3.4.07, T125) nothing to try on the PC: a note of the phone's bugs in play mode for the mobile line.
       152. (v3.4.06, T176) the right button on the desk, "Widget: the clock": an analog clock in the upper right, its second hand
 moving every second; windows go over it; "Widget: no clock" takes it away; it stays on or off after a restart.

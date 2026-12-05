@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.4.08** (4 December 2026)
+  - T125: the play-mode freeze with the card constructor written down; the phone back on M0.9.52.
 - **v3.4.07** (4 December 2026)
   - T125: the phone's play-mode bugs written down (artifacts, no refresh, play mode swapped with the slider).
 - **v3.4.06** (4 December 2026)

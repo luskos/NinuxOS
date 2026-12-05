@@ -500,3 +500,8 @@ No program has a `keys` line yet, so nothing changes until one is given. To try:
 - [ ] **the mobile line**: lines and artifacts in play mode; sometimes no refresh; once play mode swapped with the
   slider (closed: play mode, open: the normal icons). The phone was reinstalled with ninux_card.img (flash OKAY).
   **Result:**
+
+### v3.4.08 - the phone back on M0.9.52 (T125) - to try on the phone
+- [ ] **the slider**: M0.9.52 starts with Power; open the slider (play mode) - no freeze; close it - the normal icons.
+  Written into the boot partition (flash OKAY).
+  **Result:**
