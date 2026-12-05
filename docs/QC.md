@@ -379,3 +379,9 @@ No program has a `keys` line yet, so nothing changes until one is given. To try:
 - [ ] **a long text to a printer on 9100** (or test/qemu/printer_listen.py): a margin, lines broken at a space, every
   sheet numbered at its foot. Checked under Python; built in a copy, not run.
   **Result:**
+
+### v3.3.86 - a printer on USB (T103) - to try
+- [ ] **a USB printer plugged in** (on a USB 3 / xHCI port), the shell `mnt`: the log says "[usb] a printer on USB".
+  In Printer add one with the address `usb`; the test page comes out. Unplugged: Printer says so, `mnt` finds it
+  again. Built in a copy, not run.
+  **Result:**

@@ -15,6 +15,7 @@
 ;       +0x128 a text into a 64-byte buffer: edi = the number of a system() name, or 1000 + a log line
 ;       +0x138 sound: edi = 2 play (rsi hertz, rdx ms), 3 stop; 1 a sound object (not connected)
 ;       +0x150 the network: edi = 0 state, 2 the answer into a buffer; 1 likely ask (not connected)
+;              3 (v3.3.86) rsi = a text to the printer on USB
 ;       +0x80  call a socket of an object: rdi = object, rsi = the socket's name, rdx, rcx = two values
 ;              (read from Desktop, which asks a program's "draw" for its icon this way; not connected
 ;              yet - it is what a relay between two programs will stand on)
@@ -509,6 +510,10 @@ sys_net_ask:                            ; (address, port, what is asked)
         NINUX_API 0x150
 sys_net_state:
         xor edi, edi
+        NINUX_API 0x150
+sys_usb_print:                          ; v3.3.86 (T103): (a text) -> 1 sent to the printer on USB, 0 none, 2 not taken
+        mov rsi, rdi
+        mov edi, 3
         NINUX_API 0x150
 sys_net_answer:                         ; -> the answer so far, a text (64 KB of room, taken once)
         mov rax, [rel ninux_net_room]

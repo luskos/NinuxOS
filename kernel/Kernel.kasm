@@ -13258,7 +13258,8 @@ photon_gate:
         retq
 
 api_network:
-        cmp byte [rel ext_ok],0x0
+        call near api_network_usb       ; v3.3.86 (T103): stands for cmp byte [rel ext_ok],0x0 - edi = 3 goes to the
+        db 0x66, 0x90                   ; printer on USB (seven bytes)
         jnz near api_network_ext
         mov rax,0xffffffffffffffff
         retq

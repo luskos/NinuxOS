@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.3.85 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.3.86 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1715,6 +1715,13 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.3.86** **T103: a printer on USB.** Printer spoke only to a printer on the network (port 9100). Now the kernel takes a USB
+printer too: when xHCI finds a device it has no driver for, its configuration is read, and an interface of class 7
+(printer) with a bulk OUT endpoint gets a ring of its own and is kept (kernel/New.kasm usb_printer_try; the newest
+one, as `mnt` finds them again). A program hands it a text through the network door (0x150, edi = 3; `usb_print`
+in PyTon) - behind the shield only a text of its own pages - and it goes down the cable 4 KB at a time, each piece
+waited for (30 s at most). In Printer a printer's address may be the word `usb`; the same sheets (Text or PCL) go to
+it. Only xHCI ports; an EHCI-only machine does not see the printer. Built in a copy, not tried in QEMU.
 - [ ] **v3.3.85** **T103: Printer lays a text out in sheets.** What went to the printer was the text as it was - long lines ran off the
 sheet or were cut by the printer, and nothing said where a sheet ended. Now: a margin, a long line broken at its last
 space that fits (76 letters, hard where it has no space), 58 lines a sheet, and under them the sheet's number
@@ -5151,7 +5158,10 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.85):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.86):
+      132. (v3.3.86, T103) plug a USB printer into a USB 3 port, the shell: `mnt` - the log says "[usb] a printer on USB". In
+Printer add one with the address `usb`, Text (or PCL for a printer that prints nothing of plain text); the test
+page comes out. If nothing happens: tell Claude what the log says after `mnt`.
       131. (v3.3.85, T103) Printer: print a long text object (or the test page) to a printer on port 9100 - lines stay inside
 the sheet, every sheet is numbered at its foot.
       130. (v3.3.84, T73) a program given `"keys": "text"` in its META, behind the shield: it opens texts, and asking the META

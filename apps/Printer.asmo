@@ -11,9 +11,10 @@
 # The printers are kept in the text object `printers` (one a line: name, address, port, language), so
 # another program finds them too. What is printed: the test page, the text of any text object by its
 # name (`note`, a page ...), or the clipboard Npad copies into.
-# The network must be on (the shell: `net on`). Not yet: a printer on USB (the printer class: a device
-# that takes a stream of bytes - its driver is the next piece), IPP, PostScript, pictures; a program
-# handing its text to Printer through the relay.
+# The network must be on (the shell: `net on`). v3.3.86: a printer on USB too - its address is the word
+# `usb`; the kernel keeps the printer xHCI found (class 7, kernel/New.kasm usb_printer_try) and the same
+# bytes go down the cable (usb_print). Not yet: IPP, PostScript, pictures; a program handing its text to
+# Printer through the relay.
 # Joined with another program (Alt + J, T104), Printer prints what that program hands it (Npad: F6).
 # Keys: Tab - the next field; Enter - add the printer typed; Up, Down - choose; ESC - leave.
 
@@ -152,7 +153,10 @@ def _test_page():
     s = s + "If this sheet came out, the printer is joined:\n"
     s = s + "the network, its port, and the language it was sent in.\n\n"
     s = s + "The printer:  " + PN[sel] + "\n"
-    s = s + "Its address:  " + PA[sel] + " port " + str(PP[sel]) + "\n"
+    if PA[sel] == "usb":
+        s = s + "Its address:  the USB cable\n"
+    else:
+        s = s + "Its address:  " + PA[sel] + " port " + str(PP[sel]) + "\n"
     s = s + "Sent as:      " + LANGS[PL[sel]] + "\n\n"
     s = s + " !\"#$%&'()*+,-./0123456789:;<=>?@\n"
     s = s + "ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`\n"
@@ -168,6 +172,15 @@ def _send(text):
     if len(text) == 0:
         says = "Nothing to print."
         return 0
+    if PA[sel] == "usb":
+        r = usb_print(_page(text, PL[sel]))
+        if r == 1:
+            says = "Sent to " + PN[sel] + " on USB. The sheet should be coming out."
+        elif r == 2:
+            says = "The printer on USB did not take it: is it on? (then the shell: mnt)"
+        else:
+            says = "No printer on USB: plug it in, switch it on, then the shell: mnt"
+        return r
     r = net_ask(PA[sel], PP[sel], _page(text, PL[sel]))
     if r == 1:
         sending = 1
@@ -220,6 +233,8 @@ def _show():
             fill(x + 4, ry, 3, 22, _c("accent"))
         text(x + 14, ry + 3, PN[i], _c("text"))
         s = PA[i] + " " + LANGS[PL[i]]
+        if PA[i] == "usb":
+            s = "USB " + LANGS[PL[i]]
         text(x + 290 - len(s) * 8, ry + 3, s, _c("text_dim"))
         i = i + 1
     _btn(x, y + 228, 140, "Test page", 0)
@@ -257,7 +272,7 @@ def _show():
     text(x + 104, y2 + 27, v, _c("text"))
     _btn(x + 330, y2 + 22, 140, "Print it", 0)
     _btn(x + 480, y2 + 22, 140, "The clipboard", 0)
-    text(x, y2 + 64, "On the network, port 9100. A printer on USB: not yet.", _c("text_dim"))
+    text(x, y2 + 64, "On the network: port 9100. On USB: the address usb.", _c("text_dim"))
     fill(WX + 2, WY + WH - 28, WW - 4, 26, _c("panel"))
     col = _c("text")
     if sending == 1:
@@ -271,8 +286,10 @@ def _add():
         says = "Give the printer a name."
         field = 0
         return 0
-    if _address_ok(F[1]) == 0:
-        says = "The address is four numbers with dots: 192.168.1.50"
+    if F[1] == "USB" or F[1] == "Usb":
+        F[1] = "usb"
+    if F[1] != "usb" and _address_ok(F[1]) == 0:
+        says = "The address: four numbers with dots (192.168.1.50), or usb"
         field = 1
         return 0
     port = 9100

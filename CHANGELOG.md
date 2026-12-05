@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.3.86** (4 December 2026)
+  - A printer on USB: the kernel keeps a class-7 printer xHCI finds, Printer prints to the address usb (T103).
 - **v3.3.85** (4 December 2026)
   - Printer lays a text out in numbered sheets: a margin, long lines broken at a space (T103).
 - **v3.3.84** (4 December 2026)
