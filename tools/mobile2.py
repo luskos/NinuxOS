@@ -309,9 +309,7 @@ def blue():
 
 
 def go(what, path):
-    while any('PID_0DDE' in d[0].upper() for d in fb.seen()):      # an old link Windows still shows: the cable out
-        time.sleep(0.3)
-    steps()
+    steps()                                                       # already on the blue light: taken at once
     t = blue()
     print('mobile2: found the phone - you may let go of Search; 5 seconds before anything (the owner, 4 Dec 2026)')
     time.sleep(5)
