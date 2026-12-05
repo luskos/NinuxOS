@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.3.97 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.3.98 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -994,6 +994,11 @@ the formats and the rest we shall think of later." So these three stand before t
 - [ ] **T12. XML** - a format that helps make the interface fluid. [v3.1.03: read and written in PyTon (pyton/formats.ptn), tried. Left: an interface drawn from such a description - with T45, Interfacer.]
 - [ ] **T13. JSON** - the same. [v3.1.03: as T12.]
 - [ ] **T14. CSV** - the same. [v3.1.03: as T12.]
+- [ ] **T178. The taskbar's bubble opens and closes, always (the owner, 5 December 2026)** - *his words*: "a click of the
+  mouse on the bubble should open it or close it, always: if it is open, minimise it; if it is closed, show it - one of the
+  two it does not do." [v3.3.98: Desk2 only showed (task_focus), it never put a window away. Now the bubble asks the
+  kernel to flip it (programs function 0x2e, `task_flip` in PyTon): the window in front is put away; one put away, or
+  lying behind another, comes to the front with the keys - as Windows' taskbar does. To be seen by the owner.]
 - [x] **T15. The desk starts first** - "I am tired of typing desktop": the system starts into the desk; who needs the shell goes in from the menu; with no desk - the shell. [Done in v3.0.95; the owner: "the desk is first at the start".]
 - [x] **T16. From the shell into the desk by the Windows key** - the other way: tapped twice, so that it is not done by chance. [Done in v3.0.95; the owner: "the double key works".]
 - [x] **T17. A loading screen** (the owner, 30 November 2026: keep the lines of the start as they are - no loading screen.)
@@ -1727,6 +1732,13 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.3.98** **T178 (new): the taskbar's bubble opens and closes, always.** The owner: a click on a program's bubble should minimise
+it when it is open and show it when it is put away - one of the two it did not do. Desk2 called task_focus only, which
+shows and never puts away. Now the bubble asks the kernel to flip it (the programs function 0x2e, `task_flip` in PyTon;
+kernel/New.kasm task_flip_service): the window in front - the highest in the order that is not put away, read from the
+order and not from who has the keys, since the click on the taskbar may have handed the keys to the desk - is put away
+as its bar's middle button does; one put away, or lying behind another, comes to the front with the keys. The new task
+stands in the list of the interface, after T14.
 - [ ] **v3.3.97** **The mouse and the keyboard as in v3.3.79 again: v3.3.81's poll route taken out (T71a).** The owner: the mouse and
 the keyboard begin to have problems again. v3.3.81 sent door 8 (poll) of a program behind the shield through the desk's
 own poll (p_554d2) - the same way v3.3.80 had tried and taken back after QEMU showed the desk deaf and Deskoff given one
@@ -5266,7 +5278,10 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.97):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.98):
+      144. (v3.3.98, T178) two programs open on the desk; a click on the bubble of the one in front puts it away, a second click
+brings it back; a click on the bubble of the one behind brings it to the front (it is not put away); again and again,
+always the same.
       143. (v3.3.97, T71a) the mouse and the keyboard on the desk, in the shell, in a program behind the shield (Deskoff, Npad) and
 in a window: every letter and every click as with v3.3.79. If not, say where and what it does.
       142. (v3.3.96, T129) nothing to try: the answer is written at T129 in TODO.md (it is T154, the store).

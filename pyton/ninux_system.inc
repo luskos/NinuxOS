@@ -2202,6 +2202,10 @@ sys_task_focus:                         ; (a place): the keys go to that program
         mov rsi, rdi
         mov edi, 3
         NINUX_API 0x118
+sys_task_flip:                          ; v3.3.98 (T178): (a place) the taskbar's click: in front -> put away (1), else shown (0)
+        mov rsi, rdi
+        mov edi, 0x2e
+        NINUX_API 0x118
 sys_tasks_changes:                      ; -> a number that grows whenever a program starts, ends or comes to the top
         mov edi, 4
         NINUX_API 0x118

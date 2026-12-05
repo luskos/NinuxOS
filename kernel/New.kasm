@@ -1743,6 +1743,62 @@ guard_who_end:  db 10, 0
 ; picture drawn over that, 25 times a second - the screen showed the dark between the two, as
 ; stripes and tears (the owner saw them). If there is no memory for it, it is drawn as before.
 ;   programs function, number 0x0F: rsi = 0 whole, 4 or 9 parts
+; ---- v3.3.98 (T178): a click on a program's bubble in the taskbar ---------------------------------------------
+; The owner: "a click on the bubble should always open it or close it: if it is open, minimise it; if it is put
+; away, show it - one of the two it does not do." Desk2 called task_focus (number 3) only: it shows, it never
+; puts away. Now the bubble asks this (number 0x2e, rsi = the program's place): the window that is in front - the
+; highest in the order that is not put away - is put away (as its bar's middle button does); one that is put away,
+; or lies behind another, comes to the front with the keys (number 3). Who is in front is read from the order, not
+; from who has the keys: the click on the taskbar itself may have given the keys to the desk.
+; -> rax 1 put away, 0 shown, -1 no such program.
+task_flip_service:
+        cmp rsi,0x1
+        jb near task_flip_no
+        cmp rsi,0x8
+        jae near task_flip_no
+        push rbx
+        mov rbx,rsi
+        mov rdi,rbx
+        call mux_task
+        cmp qword [rax],0x1
+        jne near task_flip_none
+        cmp qword [rax+0x188],0x0
+        jne near task_flip_show         ; put away: shown
+        mov rcx,[rel mux_order_count]
+task_flip_top:
+        test rcx,rcx
+        jz near task_flip_show
+        dec rcx
+        lea rax,[rel mux_order_list]
+        mov rdi,[rax+rcx*8]
+        push rcx
+        push rdi
+        call mux_task
+        pop rdi
+        pop rcx
+        cmp qword [rax],0x1
+        jne near task_flip_top
+        cmp qword [rax+0x68],0x0        ; (no window)
+        je near task_flip_top
+        cmp qword [rax+0x188],0x0
+        jne near task_flip_top
+        cmp rdi,rbx                     ; the highest window that is seen: is it this one?
+        jne near task_flip_show
+        mov rdi,rbx
+        call mux_park
+        pop rbx
+        mov eax,0x1
+        retq
+task_flip_show:
+        mov rsi,rbx
+        pop rbx
+        jmp near L_55d11
+task_flip_none:
+        pop rbx
+task_flip_no:
+        mov rax,0xffffffffffffffff
+        retq
+
 split_service:                          ; stands for the end of the programs function: "no such number: -1"
         cmp rdi,0x11                    ; v3.0.98: the language (rsi = 0: English again)
         je near lang_service
@@ -1788,6 +1844,8 @@ split_service:                          ; stands for the end of the programs fun
         je near chan_service
         cmp rdi,0x2d                    ; v3.3.93 (T120): who may put into my boxes
         je near chan_allow_service
+        cmp rdi,0x2e                    ; v3.3.98 (T178): the taskbar's click - put away or shown
+        je near task_flip_service
 split_not_store:
         cmp rdi,0x15                    ; v3.1.02: how big the program's window is now
         je near window_service

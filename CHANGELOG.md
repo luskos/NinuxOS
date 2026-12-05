@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.3.98** (4 December 2026)
+  - The taskbar's bubble: a click puts the window in front away, and brings one put away or behind to the front (T178).
 - **v3.3.97** (4 December 2026)
   - The mouse and the keyboard as in v3.3.79: v3.3.81's route of poll through the desk's queue taken out again (T71a).
 - **v3.3.96** (4 December 2026)

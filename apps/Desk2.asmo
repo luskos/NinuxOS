@@ -1322,7 +1322,7 @@ def _click(mx, my):
             return 1
         j = (mx - 80) // 112
         if mx >= 80 and j < len(TASKS):
-            task_focus(TASKS[j])
+            task_flip(TASKS[j])                 # v3.3.98 (T178): in front - put away; put away or behind - shown
         return 0
     return 0
 

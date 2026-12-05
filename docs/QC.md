@@ -444,3 +444,9 @@ No program has a `keys` line yet, so nothing changes until one is given. To try:
   click as with v3.3.79. If still wrong: where, and what it does (stuck, late, letters lost, the arrow jumps).
   Built in a copy, not run.
   **Result:**
+
+### v3.3.98 - the taskbar's bubble puts away and shows (T178) - to try
+- [ ] **two programs open**: a click on the bubble of the one in front puts it away, the next click brings it back;
+  a click on the bubble of the one behind brings it to the front. Again and again, always the same. Built in a copy,
+  not run.
+  **Result:**
