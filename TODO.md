@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.4.30 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.4.31 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1884,6 +1884,10 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.4.31** **T156 done: a program's language pack out and in (5 December 2026).** Langley - E puts the chosen program's texts
+in this language out as the object pack_XX_NAME ("[NAME]", then "English, a tab, the translation" a line, like a
+subtitle file), to share as it is; I takes such a pack in - every line whose English the program has gets its
+translation, F2 keeps the tree and speaks it, no build.
 - [ ] **v3.4.30** **T114: the kernel knows the bar's edge; R3 step 2 (5 December 2026).** With the bar at the top (desk_layout `bar
 top`) a window made whole by a double click on its bar now stands under the bar, not over it, and pulling by the
 corner and snapping to the edges keep off it too - Desk2 tells the kernel (bar_edge, 0x34; kernel/New.kasm: the
@@ -5631,7 +5635,9 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.30):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.31):
+      177. (v3.4.31) Langley - a program chosen, E; the pack opened in Npad, a line changed, kept; I in Langley, F2 - the
+program speaks the new text.
       176. (v3.4.30) Deskset - the bar at the top; a window that follows its size (Files) - a double click on its bar: whole,
 under the bar; again - back; pulled by its corner down to the bottom - it reaches the screen's edge.
       175. (v3.4.29) nothing to try - a task written down.

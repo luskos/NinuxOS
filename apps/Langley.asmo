@@ -10,6 +10,9 @@
 #   L the next language    Tab: the programs / the texts    Up / Down, PgUp / PgDn
 #   Enter: change the text (Enter keeps it, ESC not)    F2: keep, and speak it    ESC: close
 # The tree is a text: Npad opens it too, and a tree a person wrote is shared as it is.
+# v3.4.31 (T156): one program's texts as a pack of their own, to share like a subtitle file - E puts the chosen
+# program's section out as the object pack_XX_NAME (XX the language, NAME the program: "[NAME]", then its lines),
+# I takes pack_XX_NAME in again: every line whose English the program has gets that translation (F2 keeps them).
 
 from look import look_load, look_changed, look_colour, look_element, look_size, look_slider, look_frame, look_fit, look_c, look_renew
 META = {"type": "icon", "label": "Langley", "kind": "app", "task": "T157", "about": "Langley: the languages of the system - a program's texts changed by the one who speaks them."}
@@ -207,7 +210,7 @@ def _foot():
         text(WX + 20, WY + WH - 24, "Type the text in this language   Enter: keep it   ESC: not   Backspace: a letter back", _c("text_dim"))
         return
     text(WX + 20, WY + WH - 62, status[:(WW - 40) // 8], _c("text"))
-    text(WX + 20, WY + WH - 24, "L: language   Tab: programs / texts   Enter: change   F2: keep and speak it   ESC: close", _c("text_dim"))
+    text(WX + 20, WY + WH - 24, "L: language  Tab: programs / texts  Enter: change  E / I: its pack out / in  F2: keep, speak it  ESC: close", _c("text_dim"))
 
 
 def _all():
@@ -251,6 +254,52 @@ def _table():
         body.append(t + chr(0))
         at = at + len(t) + 1
     return ["NXLG" + _u32(len(keys)) + "".join(head) + "".join(body), len(keys)]
+
+
+def _pack_name():
+    return "pack_" + _code() + "_" + PROGS[sel][0]
+
+
+def _pack_out():
+    # v3.4.31 (T156): the chosen program's texts in this language, as a pack of their own
+    global status
+    if len(PROGS) == 0:
+        return
+    out = ["[" + PROGS[sel][0] + "]"]
+    for i in ROWS:
+        out.append(LINES[i])
+    if save_text(_pack_name(), chr(10).join(out)) != 0:
+        status = "The pack could not be kept (no room in the cabinet?)."
+        return
+    status = "Put out: " + _pack_name() + " - " + str(len(ROWS)) + " texts; share it as it is (I takes it in)."
+
+
+def _pack_in():
+    # v3.4.31 (T156): a pack taken in - its translations laid over the program's lines whose English is the same
+    global status, changed
+    if len(PROGS) == 0:
+        return
+    t = load_text(_pack_name())
+    if len(t) == 0:
+        status = "No " + _pack_name() + " in the cabinet (put one there, or E makes it from these texts)."
+        return
+    got = 0
+    for ln in t.split(chr(10)):
+        k = ln.find(chr(9))
+        if k > 0 and len(ln) > k + 1:
+            en = ln[0:k]
+            for i in ROWS:
+                if _parts(i)[0] == en and _parts(i)[1] != ln[k + 1:]:
+                    LINES[i] = en + chr(9) + ln[k + 1:]
+                    got = got + 1
+    if got > 0:
+        changed = 1
+    p = PROGS[sel]
+    p[3] = 0
+    for i in ROWS:
+        if len(_parts(i)[1]) > 0:
+            p[3] = p[3] + 1
+    status = "Taken in from " + _pack_name() + ": " + str(got) + " texts changed - F2 keeps them and speaks them."
 
 
 def _keep():
@@ -371,6 +420,12 @@ def open(sw, sh):
                 _all()
             elif k == 0x92:
                 _keep()
+                _all()
+            elif k == ord("e") or k == ord("E"):    # v3.4.31 (T156): the chosen program's pack out / in
+                _pack_out()
+                _all()
+            elif k == ord("i") or k == ord("I"):
+                _pack_in()
                 _all()
             elif side == 0 and k == 0x80:
                 _choose(sel - 1)
