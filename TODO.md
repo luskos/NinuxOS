@@ -696,12 +696,12 @@ the formats and the rest we shall think of later." So these three stand before t
   somewhere?" [Claude: there are - OpenStreetMap's, free to use and to carry along (the whole of Bulgaria is some
   hundreds of MB as raw data, far less cut and packed). Two parts: a receiver (USB or serial ones speak plain lines of
   text, NMEA - easy to read; a laptop has none built in) and the maps drawn from OSM's data in our own form.]
-- [ ] **T108. Databases (the owner, 12 October 2026)** - "we need support for databases." [4 December 2026: this
+- [x] **T108. Databases (the owner, 12 October 2026)** - "we need support for databases." [4 December 2026: this
   line was never brought up to date - the owner decided long ago (v3.1.53 - v3.1.54, docs/BAZA.md: the language of
   PostgreSQL, strict or free tables, transactions) and it was made in v3.1.52 - v3.1.75: pyton/sql.ptn, Base speaks
   SQL (joins, groups, indexes, views, REFERENCES, dates and sequences, DEFAULT / CHECK / RETURNING, COPY with CSV), a
-  place of its own on the disk (v3.1.65), db_open / db_ask for any program (v3.1.75). Left: the engine behind a relay
-  (T119), SQLite's file read (a port, only if the owner wants it).] [Claude, before: to be said which: a
+  place of its own on the disk (v3.1.65), db_open / db_ask for any program (v3.1.75); the engine behind the relay
+  (T119, v3.1.76 - v3.1.77); v3.3.89: a file of SQLite read - Base's `import sqlite OBJECT` (pyton/sqliteread.ptn).] [Claude, before: to be said which: a
   store of the system's own - tables of objects with keys, searched and kept safe over a power cut - or the speaking
   of the ones the world uses (SQLite's file, the SQL language). The first fits the cabinet; the second is a port.]
 - [ ] **T109. Biometrics (the owner; for later, a nicety at this stage)** - a finger, a face. [Wants the devices'
