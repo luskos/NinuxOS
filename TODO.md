@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.3.99 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.4.00 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -982,7 +982,7 @@ the formats and the rest we shall think of later." So these three stand before t
 
 - [x] **T01. Stripes and tears when the desk is split in 4 or in 9** - as if lines of a refresh. [Mended in v3.0.93; the owner: "works, no stripes any more".]
 - [x] **T02. Studio and Interfacer lose parts of their window while they are moved** - horizontal bands of the window missing; they come back when the window is let go; only while moving. [Mended in v3.0.94; the owner: "the problem is mended, it no longer tears".]
-- [ ] **T03. More desks when the screen is split (multibox)** - split in 4 or 9 the owner sees one desk only and does not know how to start more. Wanted: a function of the system that starts a multibox - several desks, each in its part. [Today a part shows a running program's window; there is one desk, task 0.]
+- [ ] **T03. More desks when the screen is split (multibox)** - split in 4 or 9 the owner sees one desk only and does not know how to start more. Wanted: a function of the system that starts a multibox - several desks, each in its part. [Today a part shows a running program's window; there is one desk, task 0.] [v3.4.00: a click on an empty part asks the desk for a program; it starts and the screen is split again. Left: a desk of its own in every part; keys and the mouse to a part while split.]
 - [x] **T04. Drag and drop** - not sure it works as wanted: an icon taken hold of sticks to the mouse and goes with it. [v3.1.02: written in Desk2; to be seen by the owner.]
 - [ ] **T05. Resizing of windows** [v3.1.02: the kernel can, for a program that asks for its size; Files does - seen by the owner on v3.1.03. Left: then the other programs, one by one. v3.3.06: the outline while the corner is held.]
 - [x] **T06. Snapping of windows** - to an edge, to one another. [v3.1.02: written; to be seen by the owner.]
@@ -1734,6 +1734,12 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.4.00** **T03, the first step: more programs started from the split screen.** The owner split the screen in 4 or 9, saw one
+desk, and had no way to start more. Now a click on an EMPTY part of the split screen makes it whole and tells the desk
+(the programs function 0x30, `split_empty` in PyTon); Desk2 opens the drawer of the system's programs and says "A program
+for the empty part: open one"; the one opened starts and the screen is split again in as many parts, with it in an empty
+part. Again and again, until the parts are full. Left of T03: a desk of its own in every part (icons, its own menu) and
+the keys and the mouse reaching a part while the screen stays split - today a click on a part makes it whole.
 - [ ] **v3.3.99** **T178 goes on: the bubble's own menu, Close.** The owner: on the bubble, a new function of the system called up by the
 right button, in place - Close for now, more later. The right button on a program's bubble in the taskbar opens a menu
 over it with one line, Close; it ends that program (the programs function 0x2f, `task_close` in PyTon;
@@ -5286,7 +5292,10 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.99):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.00):
+      146. (v3.4.00, T03) the desk's menu, "All at once: 4"; a click on an empty part: the desk with the system's programs and the
+words "A program for the empty part"; open one: the screen is split in 4 again, with it in a part. A click on a part
+with a program still makes the screen whole with that one in front; ESC as before.
       145. (v3.3.99, T178) the right button on a program's bubble: a menu with Close over the taskbar; Close ends that program and
 its bubble goes; with two windows of one program only the one clicked closes. The left button as in v3.3.98.
       144. (v3.3.98, T178) two programs open on the desk; a click on the bubble of the one in front puts it away, a second click

@@ -1730,19 +1730,6 @@ chance_stir:
 guard_who:      times 20 db 0
 guard_who_end:  db 10, 0
 
-; ---- v3.0.32: the screen split in 4 or 9 --------------------------------------------------
-; Every program that runs, and the desk, each in a part of the screen, all at once, made small
-; to fit (never bigger than it is). A click on one makes the screen whole again with that one in
-; front; ESC makes it whole as it was.
-; How: while the screen is split the multiplexer draws as always - but into memory of its own
-; instead of the screen (its "screen" is moved there). split_show then draws every task's
-; picture, made small, onto the real screen, about 25 times a second. Keys and the mouse do
-; not reach the programs meanwhile: split_step takes them.
-; v3.0.93: the parts are put together in memory (split_back) and the finished picture goes to the
-; screen in one copy. Before, every part was first painted dark on the screen itself and its
-; picture drawn over that, 25 times a second - the screen showed the dark between the two, as
-; stripes and tears (the owner saw them). If there is no memory for it, it is drawn as before.
-;   programs function, number 0x0F: rsi = 0 whole, 4 or 9 parts
 ; ---- v3.3.98 (T178): a click on a program's bubble in the taskbar ---------------------------------------------
 ; The owner: "a click on the bubble should always open it or close it: if it is open, minimise it; if it is put
 ; away, show it - one of the two it does not do." Desk2 called task_focus (number 3) only: it shows, it never
@@ -1754,6 +1741,16 @@ guard_who_end:  db 10, 0
 ; v3.3.99 (T178): the bubble's right button - a menu, and its first line Close: the program at that place ends, as
 ; `kill NAME` ends it - but by its place, so that of two windows of one program only the one clicked is closed.
 ; -> rax 1 closed, -1 no such program.
+; v3.4.00 (T03): the owner split the screen in 4 or 9 and saw one desk, with no way to start more. Now a click on an
+; EMPTY part makes the screen whole and tells the desk (this number, asked by Desk2 as it waits): the desk shows the
+; system's programs, and the one chosen starts and the screen is split again in as many parts - with it in the part
+; that was empty. -> rax: 0 nothing asked, 4 or 9 the parts to come back to (and it is forgotten).
+split_empty_asked: dq 0
+split_empty_service:
+        xor eax,eax
+        xchg rax,[rel split_empty_asked]
+        retq
+
 task_close_service:
         cmp rsi,0x1
         jb near task_flip_no
@@ -1825,6 +1822,19 @@ task_flip_no:
         mov rax,0xffffffffffffffff
         retq
 
+; ---- v3.0.32: the screen split in 4 or 9 --------------------------------------------------
+; Every program that runs, and the desk, each in a part of the screen, all at once, made small
+; to fit (never bigger than it is). A click on one makes the screen whole again with that one in
+; front; ESC makes it whole as it was.
+; How: while the screen is split the multiplexer draws as always - but into memory of its own
+; instead of the screen (its "screen" is moved there). split_show then draws every task's
+; picture, made small, onto the real screen, about 25 times a second. Keys and the mouse do
+; not reach the programs meanwhile: split_step takes them.
+; v3.0.93: the parts are put together in memory (split_back) and the finished picture goes to the
+; screen in one copy. Before, every part was first painted dark on the screen itself and its
+; picture drawn over that, 25 times a second - the screen showed the dark between the two, as
+; stripes and tears (the owner saw them). If there is no memory for it, it is drawn as before.
+;   programs function, number 0x0F: rsi = 0 whole, 4 or 9 parts
 split_service:                          ; stands for the end of the programs function: "no such number: -1"
         cmp rdi,0x11                    ; v3.0.98: the language (rsi = 0: English again)
         je near lang_service
@@ -1874,6 +1884,8 @@ split_service:                          ; stands for the end of the programs fun
         je near task_flip_service
         cmp rdi,0x2f                    ; v3.3.99 (T178): the bubble's menu - Close
         je near task_close_service
+        cmp rdi,0x30                    ; v3.4.00 (T03): an empty part of the split screen was clicked
+        je near split_empty_service
 split_not_store:
         cmp rdi,0x15                    ; v3.1.02: how big the program's window is now
         je near window_service
@@ -2038,7 +2050,7 @@ split_step_mouse:
         xor ebx,ebx
 split_step_whose:
         cmp rbx,0x8
-        jae split_step_show                     ; an empty part
+        jae split_step_empty                    ; an empty part (v3.4.00, T03: a program for it is asked)
         mov rdi,rbx
         call mux_task
         cmp qword [rax],0x1
@@ -2051,6 +2063,12 @@ split_step_whose:
 split_step_next:
         inc rbx
         jmp split_step_whose
+split_step_empty:
+        movzx eax,byte [rel split_parts]
+        imul eax,eax
+        mov [rel split_empty_asked],rax
+        call split_off
+        jmp split_step_out
 split_step_pick:
         call split_off
         mov rdi,rbx

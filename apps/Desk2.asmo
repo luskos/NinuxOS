@@ -83,6 +83,7 @@ over_w = 0
 over_h = 0
 menu_for = -1   # the icon the menu is for, -1: the desk itself
 task_at = 0     # v3.3.99 (T178): the program whose bubble's menu is open
+split_back = 0  # v3.4.00 (T03): an empty part was clicked - split again in so many parts once a program starts
 menu_x = 0      # where the right button was pressed
 menu_y = 0
 seen_notes = -1 # how long the text `notices` was when it was last looked at (v3.1.46, T19)
@@ -1091,7 +1092,7 @@ def _turn(to):
 
 def _open(n, itself):
     # itself = 1: a bag's own program is opened (to change what is inside), not its panel
-    global drawer
+    global drawer, split_back
     i = ITEMS[n]
     k = KIND[n]
     name = ob_meta(i, "name")
@@ -1122,6 +1123,11 @@ def _open(n, itself):
         if kind == "app" or kind == "game":
             if spawn(name) < 0:
                 _say("'" + name + "' could not be started.")
+            elif split_back > 0:                # v3.4.00 (T03): back to the split screen, with it in an empty part
+                p = split_back
+                split_back = 0
+                cursor_hide()
+                split(p)
             return 0
         if kind == "text":                      # v3.2.23: a text (Readme) is read in Npad - its own open of v2.9 did nothing
             save_text("npad_open", name)
@@ -1368,7 +1374,7 @@ def _right(mx, my):
 
 def run(a, b):
     _look_tell()
-    global sw, sh, rows, seen_tasks, seen_notes, bag_hover, peek_lit
+    global sw, sh, rows, seen_tasks, seen_notes, bag_hover, peek_lit, split_back
     sw = screen_w()
     sh = screen_h()
     rows = (sh - TB - 18) // CH
@@ -1487,7 +1493,14 @@ def run(a, b):
             old_b = b2
             cursor_show(mx, my)
         else:
-            if cabinet_changes() != seen_cabinet:
+            w = split_empty()
+            if w > 0:                           # v3.4.00 (T03): an empty part of the split screen was clicked
+                split_back = w
+                _over_close()
+                _do("programs")
+                _say("A program for the empty part: open one (it starts, and the screen is split again with it in a part).")
+                cursor_show(mx, my)
+            elif cabinet_changes() != seen_cabinet:
                 _look_new()                         # (v3.1.89: Settings may have changed the look - everything is drawn by the new one)
                 _look_tell()
                 _collect()

@@ -455,3 +455,9 @@ No program has a `keys` line yet, so nothing changes until one is given. To try:
 - [ ] **the right button on a program's bubble**: a menu with Close over the taskbar; Close ends that program and its
   bubble goes. Two windows of one program: only the one clicked closes. Built in a copy, not run.
   **Result:**
+
+### v3.4.00 - an empty part of the split screen asks for a program (T03) - to try
+- [ ] **"All at once: 4", then a click on an empty part**: the desk shows the system's programs with "A program for the
+  empty part"; one opened starts and the screen is split in 4 again with it in a part. A part with a program: a click
+  makes the screen whole with it in front, as before. Built in a copy, not run.
+  **Result:**

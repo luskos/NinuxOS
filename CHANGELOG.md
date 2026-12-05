@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.4.00** (4 December 2026)
+  - A click on an empty part of the split screen asks for a program; it starts and the screen is split again (T03).
 - **v3.3.99** (4 December 2026)
   - The taskbar's bubble has its own menu on the right button: Close ends that program (T178).
 - **v3.3.98** (4 December 2026)
