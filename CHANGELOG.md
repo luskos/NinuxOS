@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.4.21** (4 December 2026)
+  - T179 Pine: Windows games - the task and its three ways written down.
 - **v3.4.20** (4 December 2026)
   - T08: the PS/2 mouse's wheel - the kernel reads it (mouse_wheel), every sliding list scrolls by it.
 - **v3.4.19** (4 December 2026)

@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.4.20 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.4.21 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1020,6 +1020,22 @@ the formats and the rest we shall think of later." So these three stand before t
   lying behind another, comes to the front with the keys - as Windows' taskbar does. To be seen by the owner.] [v3.3.99: the right
   button on a bubble - its own menu, Close for now (the owner: "others we may add"); by the program's place
   (function 0x2f, `task_close`).]
+- [ ] **T179. Pine: Windows games on NinuxOS - Wine, or our own port of it (the owner, 5 December 2026)** - *his words*:
+  "can we get Linux's Wine running, or, since it is open source, make our own version so we can run Windows games?
+  the port will be called Pine." [Claude's view, not begun: Wine is open (LGPL - our own version may be made, what is
+  changed in Wine's own files is published), but it is not one program: it is the Windows calls written over a POSIX
+  system (Linux's calls, threads, files, X11 / Wayland), and the games' DirectX goes through DXVK / vkd3d to Vulkan and
+  a GPU driver (Mesa, NVIDIA's). NinuxOS has none of these, so Wine as it is cannot just be compiled for us. Three
+  ways, smallest first: (1) **Pine in the guest** - Wine run inside `guest linux` (kernel/GuestLinux.kasm, Linux 6.12),
+  its picture and sound carried to the desk and the keys and mouse back (as RelayPlay, T166); quickest, but a 3D game
+  wants the GPU in the guest (passing the GTX 1050 through - with T142, T66 Gearbox). (2) **Pine of our own for the old
+  and 2D games** - a loader of PE files (.exe, .dll) in a nest of their own (no virtual machine, as T165 named it) and
+  the Windows calls they use made ours, kernel32 / user32 / gdi32 / DirectDraw / DirectSound / winmm / dinput first,
+  taken from Wine where it fits (its tables, its logic); every call maps onto NinuxOS's own (the window, the drawing,
+  the keys, the sound) - a game of the 1995 - 2005 kind runs this way. (3) **Pine with 3D** - Direct3D 9 / 11 onto
+  NinuxOS's GPU path (T142) as DXVK does onto Vulkan; the biggest, it needs our own GPU driver first. The order
+  proposed: (1) to see a game at all, then (2), (3) last. The games' anti-cheat and the DRM that check the kernel will
+  not run in any of the three.]
 - [x] **T15. The desk starts first** - "I am tired of typing desktop": the system starts into the desk; who needs the shell goes in from the menu; with no desk - the shell. [Done in v3.0.95; the owner: "the desk is first at the start".]
 - [x] **T16. From the shell into the desk by the Windows key** - the other way: tapped twice, so that it is not done by chance. [Done in v3.0.95; the owner: "the double key works".]
 - [x] **T17. A loading screen** (the owner, 30 November 2026: keep the lines of the start as they are - no loading screen.)
@@ -1753,6 +1769,9 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.4.21** **T179 Pine written down (the owner, 5 December 2026):** Windows games on NinuxOS - Wine in the Linux guest first,
+then a Pine of our own (a PE loader and the Windows calls, Wine's code where it fits) for the old and 2D games, 3D
+last over the GPU path. The task in full under the desk's tasks (search "**T179.").
 - [ ] **v3.4.20** **T08: the mouse's wheel (the owner, 4 December 2026).** The kernel asks the PS/2 mouse for its wheel as it starts
 (the IntelliMouse knock: the sample rate 200, 100, 80, then "who are you" - 3: a wheel; the rate back to 100); with
 one, its packets are four bytes and the fourth, the wheel's turn, is added up until a program asks: mouse_wheel()
@@ -5456,7 +5475,8 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.20):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.21):
+      167. (v3.4.21) nothing to try - a task written down.
       166. (v3.4.20) Files / Explorer - the wheel scrolls the list three rows a notch, both ways, stops at the ends; the mouse
 moves and clicks as before (a mouse without a wheel too); on the Y520's touchpad - two fingers, if it sends a wheel.
       165. (v3.4.19) Deskset - The bar's edge: top - the bar at the top, the icons under it, the start menu opens downwards, an
