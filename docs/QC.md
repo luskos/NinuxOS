@@ -438,3 +438,9 @@ No program has a `keys` line yet, so nothing changes until one is given. To try:
 
 ### v3.3.96 - T129 talked through (it is the store, T154) - nothing to try in the system
 - [x] **a paper**: the answer is written at T129 in TODO.md. Nothing in the system changed.
+
+### v3.3.97 - the mouse and the keyboard as in v3.3.79 (v3.3.81's poll route out) - to try
+- [ ] **the mouse and the keyboard** on the desk, in the shell, in Deskoff and Npad, in a plain window: every letter and
+  click as with v3.3.79. If still wrong: where, and what it does (stuck, late, letters lost, the arrow jumps).
+  Built in a copy, not run.
+  **Result:**

@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.3.96 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.3.97 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1727,6 +1727,14 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.3.97** **The mouse and the keyboard as in v3.3.79 again: v3.3.81's poll route taken out (T71a).** The owner: the mouse and
+the keyboard begin to have problems again. v3.3.81 sent door 8 (poll) of a program behind the shield through the desk's
+own poll (p_554d2) - the same way v3.3.80 had tried and taken back after QEMU showed the desk deaf and Deskoff given one
+letter - and it was built, not run. The two lines that route it are out; door_poll stays in kernel/New.kasm, not
+called. So T71a's hole is open again (a program behind may read keys meant for the window in front) until the desk's
+queues are read the way those programs poll - to be tried in QEMU before it goes back in. If the trouble stays with
+v3.3.97, the next suspects are v3.3.87 (joined windows repainted while dragged) and v3.3.86 (a printer looked for on
+every USB device the kernel does not drive).
 - [ ] **v3.3.96** **T129 talked through: it is T154, the store.** The owner's "drawers for the system only, everything of the user in a
 database" is what the store (docs/STORE.md) made since: the cabinet holds the system and is written only by the build and
 maintenance mode; the user's things lie in the store behind the source, Base's tables first, in drawers as deep as one
@@ -5258,7 +5266,9 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.96):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.97):
+      143. (v3.3.97, T71a) the mouse and the keyboard on the desk, in the shell, in a program behind the shield (Deskoff, Npad) and
+in a window: every letter and every click as with v3.3.79. If not, say where and what it does.
       142. (v3.3.96, T129) nothing to try: the answer is written at T129 in TODO.md (it is T154, the store).
       141. (v3.3.95, T128) the shell: `vatman engine` - five lines (root, 1 / root, dot of points, mix, smooth least), each with
 millions a second one at a time and eight at once, and " - right" after every number; none may say THE ROW IS WRONG.

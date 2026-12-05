@@ -1016,8 +1016,9 @@ door_check:                             ; r11 = the door; rdi, rsi, rdx, rcx as 
         je near api_guard
         cmp r11,43
         jae near api_guard
-        cmp r11,8                       ; v3.3.81 (T71a): poll - from the program's own queue, not the keyboard itself
-        je near door_poll_route
+                                        ; (v3.3.97: v3.3.81's route of door 8 - poll - through the desk's queue taken
+                                        ; out again: the owner's mouse and keyboard went wrong as with v3.3.80. Kept
+                                        ; below, not called, for T71a's next try - after it is seen in QEMU.)
         cmp r11,12                      ; v3.3.66 (T73): the search by number and by name - through the program's keys
         je near door_keyed
         cmp r11,13
