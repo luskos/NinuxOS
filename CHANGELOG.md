@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.4.39** (5 December 2026)
+  - T183: docs/QC_RUN.md - the open QC points by program in one pass; Deskoff put / show / call.
 - **v3.4.38** (5 December 2026)
   - T182: pup - PyTon packages (pup/NAME.ptn) built into programs by py2asm, META imports, the pup command in Deskoff; pup_strings from Figlet.
 - **v3.4.37** (5 December 2026)

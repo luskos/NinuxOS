@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.4.38 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.4.39 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1197,6 +1197,9 @@ the formats and the rest we shall think of later." So these three stand before t
   rewritten so that each point says the program, where to find it, the exact steps and what must be seen - nothing
   that needs the conversation to understand; open points grouped by program, not by version; (c) then the programs
   gone through by that page, the unfinished ones finished or closed. Until then: the QC points are tried first.
+  **Begun (v3.4.39):** (b) as a run sheet - docs/QC_RUN.md (102 open points by program, one pass, in Bulgarian, a
+  result arrow each); Deskoff `put`, `show`, `call` so sockets without a window can be tried. Left: (a), (c), and QC.md
+  itself regrouped once the results come back.
 - [x] **T15. The desk starts first** - "I am tired of typing desktop": the system starts into the desk; who needs the shell goes in from the menu; with no desk - the shell. [Done in v3.0.95; the owner: "the desk is first at the start".]
 - [x] **T16. From the shell into the desk by the Windows key** - the other way: tapped twice, so that it is not done by chance. [Done in v3.0.95; the owner: "the double key works".]
 - [x] **T17. A loading screen** (the owner, 30 November 2026: keep the lines of the start as they are - no loading screen.)
@@ -1932,6 +1935,12 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.4.39** **T183 begun: the QC run - docs/QC_RUN.md; Deskoff's put, show, call.** The owner: "sometimes I am confused what to
+test." All 102 open points of docs/QC.md gathered by program, in the order of one pass through the system (the start,
+the shell's words, the desk, joined windows, sliding lists, Deskoff, the programs, the phone), in Bulgarian, each with
+where, what to do, what must be seen, and an arrow for the result; the points that need a special build or tool apart.
+Two QC points could not be tried by hand (Figlet's sockets have no window): Deskoff got `put NAME TEXT` (a text object
+written), `show NAME` (its lines), `call OBJECT SOCKET [N [M]]` (any object's socket, its answer shown).
 - [ ] **v3.4.38** **T182 started: pup - packages of PyTon functions (the owner: "the CMD shell of the desk - deskoff - with normal
 rights; no need to go into the kernel for packages; they live in the object and in the cabinet").** A package is
 pup/NAME.ptn: PyTon functions only. A program takes it with `from pup_NAME import ...`; py2asm builds the functions
@@ -5721,7 +5730,9 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.38):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.39):
+      185. (v3.4.39) docs/QC_RUN.md from the top, the result after each arrow. In Deskoff: `put figlet_in Hi`, `call figlet
+render` (answered 6), `show figlet_out`. Built in a copy, not run.
       184. (v3.4.38) In Deskoff (the console): `pup` lists pup_strings; `pup show strings` its functions; `pup needs figlet`
 says pup_strings is built in and its source is here; `pup needs calc` says it stands alone. Built in a copy, not run.
       183. (v3.4.37) Figlet as in v3.4.36; and with a number: text into figlet_in_7, `ob_call("figlet", "render", 7, 0)` -

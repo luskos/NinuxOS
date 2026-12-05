@@ -4,6 +4,9 @@ The owner (4 December 2026): no QEMU run for every step - finish a group of task
 release adds here what it changed and how to see it; the batch takes the list from the top, writes the result next to
 each line, and the lines that pass are moved to test/qemu/RESULTS.md.
 
+**v3.4.39 (T183): the open points of this page, by program, in the order of one pass, in Bulgarian - docs/QC_RUN.md.
+The batch is done from there; the results are carried back here.**
+
 ## Security (v3.3.23 - )
 
 - [x] **v3.3.22 - a program of the store with a wrong SHA-256 is not started** - a debug build only (never committed):
@@ -592,12 +595,12 @@ No program has a `keys` line yet, so nothing changes until one is given. To try:
   the hang. Kernel changed - built in a copy, not run.
   **Result:**
 ### v3.4.36 - Figlet, the first port - to try
-- [ ] **Figlet**: write `Hi` into the text object figlet_in (Npad), then `ob_call("figlet", "render", 0, 0)`;
+- [ ] **Figlet**: in Deskoff `put figlet_in Hi`, `call figlet render` (v3.4.39), `show figlet_out`;
   figlet_out holds `Hi` in big letters (6 lines). With figlet_set `justify center` they stand in the middle.
   Checked against the original pyfiglet on the PC (722 cases the same); built in a copy, not run.
   **Result:**
 ### v3.4.37 - Figlet, a slot per caller - to try
-- [ ] **Figlet slot**: write `Me` into the text object figlet_in_7, then `ob_call("figlet", "render", 7, 0)`;
+- [ ] **Figlet slot**: in Deskoff `put figlet_in_7 Me`, `call figlet render 7`, `show figlet_out_7`;
   figlet_out_7 holds `Me` in big letters, figlet_out stays as it was. Built in a copy, not run.
   **Result:**
 ### v3.4.38 - pup, the packages of PyTon - to try

@@ -219,6 +219,42 @@ def _tasks():
         _say("  no programs beside the console", GREY)
 
 
+def _call(rest):
+    # v3.4.39 (T183): call OBJECT SOCKET [N [M]] - an object's socket by hand, what it answered shown (QC can try
+    # sockets that have no window: Figlet's render, a widget's tap ...)
+    w = rest.split(" ")
+    if len(w) < 2:
+        _say("call OBJECT SOCKET [N [M]]", RED)
+        return 0
+    a = 0
+    b = 0
+    if len(w) > 2:
+        a = int(w[2])
+    if len(w) > 3:
+        b = int(w[3])
+    name = _name(w[0])
+    if len(meta_of(name, "name")) == 0:
+        _say("no object '" + name + "' in the cabinet", RED)
+        return 0
+    r = ob_call(name, w[1], a, b)
+    if r == -1:
+        _say("  " + name + " answered -1 (no socket " + w[1] + ", or it said no)", RED)
+        return 0
+    _say("  " + name + "." + w[1] + " answered " + str(r), GREEN)
+    return 1
+
+
+def _show(name):
+    # v3.4.39: show NAME - a text object's lines here
+    t = load_text(name)
+    if len(t) == 0:
+        _say("no text '" + name + "' (or it is empty)", RED)
+        return 0
+    for ln in t.split("\n"):
+        _say(ln, WHITE)
+    return 1
+
+
 def _pup(rest):
     # v3.4.38 (T182): pup - the packages of PyTon functions. They live as text objects pup_NAME (in the cabinet, made
     # by the build from pup/NAME.ptn, or added here); a program built with `from pup_NAME import ...` has them inside
@@ -298,6 +334,8 @@ def _help():
     _say("  *A *B *C     A, then B when A has ended, then C (a failed step or ESC stops the rest);", GREY)
     _say("               run TEXT carries out a text's lines the same way", GREY)
     _say("  pup          the packages of PyTon: list, show NAME, needs PROGRAM, add TEXT NAME", GREY)
+    _say("  put NAME TEXT  a text object written;  show NAME  its lines here", GREY)
+    _say("  call OBJECT SOCKET [N [M]]  an object's socket by hand, its answer shown", GREY)
     _say("  exit         to the kernel's shell (deskoff as the desktop)", GREY)
 
 
@@ -343,6 +381,17 @@ def _do(line):
         _keep(rest)
     elif w == "pup":
         _pup(rest)
+    elif w == "put":
+        sp2 = rest.find(" ")
+        if sp2 <= 0:
+            _say("put NAME TEXT", RED)
+        else:
+            save_text(rest[:sp2], rest[sp2 + 1:])
+            _say("  " + rest[:sp2] + " written", GREEN)
+    elif w == "show":
+        _show(rest)
+    elif w == "call":
+        _call(rest)
     elif w == "sys":
         _sys(rest)
     elif w == "wait":
