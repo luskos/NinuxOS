@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.4.18** (4 December 2026)
+  - The icon's META card: a line, and under it live values from the system - the size on the disk first.
 - **v3.4.17** (4 December 2026)
   - Widgets are dragged and kept (widgets_pos, on the grid); desk_layout `place NAME X Y W H` puts the owner's own parts.
 - **v3.4.16** (4 December 2026)

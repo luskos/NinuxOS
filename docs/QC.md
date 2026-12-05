@@ -554,3 +554,8 @@ No program has a `keys` line yet, so nothing changes until one is given. To try:
 - [ ] **a widget dragged** snaps to a cell (grid off - stays where let go), kept after a restart; a click without a drag
   still works; `place clockw -300 40 132 132` in desk_layout - drawn there, a click opens Chronos. Built in a copy, not run.
   **Result:**
+
+### v3.4.18 - the META card's live values - to try
+- [ ] **rest the mouse on an icon**: a line near the card's bottom; under it "on disk ... (N sectors)" and the size
+  with its DATA. Built in a copy, not run.
+  **Result:**

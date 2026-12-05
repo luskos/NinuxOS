@@ -1015,9 +1015,13 @@ def _card(n):
     s = ob_meta(i, "sockets")
     if len(s) > 0:
         lines.append("sockets   " + s)
-    lines.append("size      " + str(ob_size(i)) + " bytes, " + str(ob_data(i)) + " of them DATA")
     if ob_state(i) == 3:
         lines.append("locked")
+    top = len(lines)                            # v3.4.18: under the line - what the system says of it now (live)
+    sz = ob_size(i)
+    sec = (sz + 511) // 512
+    lines.append("on disk   " + _bytes(sec * 512) + " (" + str(sec) + " sectors)")
+    lines.append("size      " + _bytes(sz) + ", " + _bytes(ob_data(i)) + " of it DATA")
     w = 0
     j = 0
     while j < len(lines):
@@ -1026,15 +1030,29 @@ def _card(n):
         if len(lines[j]) > w:
             w = len(lines[j])
         j = j + 1
-    _over_open(_sx(n) + 84, _sy(n) + 8, w * 8 + 28, len(lines) * 20 + 16, 2)
+    _over_open(_sx(n) + 84, _sy(n) + 8, w * 8 + 28, len(lines) * 20 + 26, 2)
     j = 0
+    y = over_y + 10
     while j < len(lines):
+        if j == top:                            # v3.4.18: the line between META and the system's live values
+            fill(over_x + 14, y + 4, over_w - 28, 1, _c("line"))
+            y = y + 10
         c = _c("text_dim")
         if j == 0:
             c = 0xFFFFFF
-        text(over_x + 14, over_y + 10 + j * 20, lines[j], c)
+        text(over_x + 14, y, lines[j], c)
+        y = y + 20
         j = j + 1
     return 1
+
+
+def _bytes(n):
+    # v3.4.18: a size as people read it
+    if n < 1024:
+        return str(n) + " B"
+    if n < 1048576:
+        return str(n // 1024) + "." + str(n % 1024 * 10 // 1024) + " KB"
+    return str(n // 1048576) + "." + str(n % 1048576 * 10 // 1048576) + " MB"
 
 
 # v3.2.67 (T130, T138): the Auth of an object. The owner: "a right click on a functional object, a menu Auth: login /
