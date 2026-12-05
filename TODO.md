@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.4.28 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.4.29 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -160,6 +160,7 @@ the list is made from the entries: an open task with a [vX] step and a "Left"). 
 - **T87** Everything refused is written down - last step v3.3.83
 - **T90** Numbers that cannot be guessed, comparisons that tell nothing - last step v3.3.82
 - **T176** Widgets (dragged, kept on the grid, as their own programs; left: more widgets) - last step v3.4.17
+- **T180** The keyboard / mouse stops after an idle while (new, not looked into) - written v3.4.29
 
 ## The open tasks by kind (the owner, 14 October 2026: "split the tasks: kernel / functions of the OS / interface / programs")
 
@@ -1136,6 +1137,17 @@ the formats and the rest we shall think of later." So these three stand before t
   order (kernel32, user32, gdi32, ddraw, dsound, dinput ...), the 3D's three depths (nxgpu's commands; wined3d or
   Gallium Nine in the guest over Mesa - the first real step; NVIDIA's 580 with DXVK - nouveau cannot raise a Pascal
   card's clocks), the ring, the eight steps, what will not run, and the big questions (C in NinuxOS, threads, memory).
+- [ ] **T180. The keyboard (sometimes the mouse) stops after the machine stands idle a while - kept awake (the owner,
+  5 December 2026)** - *his words*: "after some time idle the keyboard hangs, to check what it is and keep it awake;
+  sometimes it is the mouse." Not looked into yet. Where to look first: (1) the PS/2 controller - a byte left unread
+  in the port (0x60) blocks the next IRQ 1 / 12, or a packet out of step after a pause (mouse_byte's resync; with the
+  wheel since v3.4.20 the packets are four bytes); a watchdog that reads the port when it says full while no IRQ came
+  for long; (2) USB keyboards and mice - the hub or the device suspended by itself (selective suspend), xHCI's event
+  ring or the interrupt transfer not renewed after an idle stretch; the port's power kept on, a transfer re-armed if
+  nothing came back; (3) the machine's own idle - the EC / ACPI turning the built-in keyboard off, the CPU's deep
+  C-states (hlt in mux_input) and an interrupt lost on waking; (4) on the Y520 the keyboard and the touchpad sit
+  behind the EC (PS/2 emulated) - test there and in QEMU with a long pause. Kept awake: a heartbeat every few seconds
+  while idle (the controller's status read, the USB transfers checked) and a line in the log when one had to be woken.
 - [x] **T15. The desk starts first** - "I am tired of typing desktop": the system starts into the desk; who needs the shell goes in from the menu; with no desk - the shell. [Done in v3.0.95; the owner: "the desk is first at the start".]
 - [x] **T16. From the shell into the desk by the Windows key** - the other way: tapped twice, so that it is not done by chance. [Done in v3.0.95; the owner: "the double key works".]
 - [x] **T17. A loading screen** (the owner, 30 November 2026: keep the lines of the start as they are - no loading screen.)
@@ -1869,6 +1881,9 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.4.29** **T180 written down (the owner, 5 December 2026):** the keyboard, sometimes the mouse, stops after the machine stands
+idle a while - to be looked into and kept awake: the PS/2 port, USB suspend and the transfers, the machine's idle
+(EC / ACPI, C-states), the Y520's EC. In full under T180.
 - [ ] **v3.4.28** **T03: a part of the split screen that works (the owner, 5 December 2026: "both can be options, a system option how
 they work").** While the screen is split in 4 or 9, a part can be made the active one: the keys go to its program, and
 the mouse over it is turned from the small picture to where it is in the program's own window. Deskset - "Split
@@ -5607,7 +5622,8 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.28):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.29):
+      175. (v3.4.29) nothing to try - a task written down.
       174. (v3.4.28) split in 4 (start menu, All at once: 4) - Deskset "double": a double click on a part - type, it goes there;
 the mouse works inside it; one click - the screen whole with it as before; ESC - whole with the active one in front.
 Deskset "click": one click makes a part active at once.
