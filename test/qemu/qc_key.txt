@@ -4,10 +4,12 @@ qemu -smp 2 -m 2G -cpu max
 # then sys shutdown (QEMU ends). A test image only: key make writes the disk.
 waitlog [chain] the system started 120
 wait 6
-moveto 447 323
+# v3.4.43: through Deskoff (the console) - the old double click opened another program
+moveto 56 750
 click
-click
-wait 8
+wait 6
+type deskoff
+wait 10
 type sys key make
 wait 4
 snap y_00_pin

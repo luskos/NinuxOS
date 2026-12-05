@@ -1016,9 +1016,7 @@ door_check:                             ; r11 = the door; rdi, rsi, rdx, rcx as 
         je near api_guard
         cmp r11,43
         jae near api_guard
-                                        ; (v3.3.97: v3.3.81's route of door 8 - poll - through the desk's queue taken
-                                        ; out again: the owner's mouse and keyboard went wrong as with v3.3.80. Kept
-                                        ; below, not called, for T71a's next try - after it is seen in QEMU.)
+                                        ; (door 8 - poll - needs no route of its own: see T71a below)
         cmp r11,12                      ; v3.3.66 (T73): the search by number and by name - through the program's keys
         je near door_keyed
         cmp r11,13
@@ -1075,22 +1073,11 @@ door_check_ok:
 door_check_fine:
         pop rax
         jmp near api_guard
-; ---- v3.3.81 (T71a): a program behind the shield polled the keyboard itself (door 8 -> api_poll), so whoever
-; asked first took the key - typing meant for another window could be read. Now its poll is the desk's own
-; (p_554d2): the program's queue, which the desk fills only for the window in front; an empty queue gives the
-; turn to the desk, which reads the keyboard (v3.3.80 tried it without that turn: the first letter and no more).
-; The desk itself (no task, or task 0) reads the keyboard as before.
-door_poll_route:
-        lea r10,[rel door_poll_tab - 64]        ; [r10 + 8*8] = door_poll
-        ret
-door_poll_tab:  dq door_poll
-door_poll:
-        mov rax,[rel mux_turn_of]
-        cmp rax,-1
-        je near api_poll
-        test rax,rax
-        jz near api_poll
-        jmp near p_554d2
+; ---- T71a, closed in v3.4.43: door 8 (poll) of a program behind the shield goes through api_table, and while the
+; multiplexer runs mux_hooks_on has put p_554d2 there - the program's own queue, which mux_input fills only for the
+; window in front. So a program behind never read the keyboard itself; v3.3.81's route (door_poll, here till
+; v3.4.42) only did the same a second time and went out in v3.3.97. Seen in QEMU (test/qemu/q_t71a_keys.txt): two
+; Npads, 38 letters typed into the one in front - all there, none in the one behind.
 
 door_check_no:
         pop rbx
@@ -6353,6 +6340,7 @@ work_turn_go:
         or rax,rdx
         add [rbx+0x1c8],rax
         call ibpb_now                   ; ... and the program's before the kernel goes on (v3.3.73)
+        call burn_watch                 ; v3.4.43 (T85)
         cmp byte [rel smep_turns],0x0
         jz short work_turn_out
         mov rax,cr4
@@ -6363,6 +6351,94 @@ work_turn_out:
 smep_turns:
         db 0                            ; 1: the processor has SMEP and the guards were turned on at the start
         align 8, db 0
+
+; ---- v3.4.43 (T85): one that burns the processor is said on its own, not only in `tasks` / `work`. Every 30 s
+; (3000 ticks of the clock) each program's cycles of the turns it had (+0x1C8, counted by work_turn) are set against
+; the cycles of those 30 s: one that took more than nine tenths is written in the log with its name, once while it
+; runs (a miner, a loop that never waits). The desk (task 0) is not weighed. Nothing is stopped: its turns are the
+; clock's anyway, the others go on.
+burn_watch:
+        push rax
+        push rcx
+        push rdx
+        push rdi
+        push rsi
+        push r8
+        push r9
+        push r10
+        push r11
+        mov rax,[rel clock_ticks]
+        cmp rax,[rel burn_next]
+        jb near burn_watch_out
+        add rax,3000
+        mov [rel burn_next],rax
+        rdtsc
+        shl rdx,32
+        or rax,rdx
+        mov r8,rax
+        sub r8,[rel burn_tsc]           ; the cycles of the window
+        mov [rel burn_tsc],rax
+        mov esi,0x1
+burn_watch_task:
+        mov rdi,rsi
+        call mux_task
+        lea rcx,[rel burn_mark]
+        mov rdx,[rax+0x1c8]
+        xchg rdx,[rcx+rsi*8]            ; the mark set anew, the old one in rdx
+        lea rcx,[rel burn_said]
+        cmp qword [rax],0x1
+        je short burn_watch_alive
+        mov byte [rcx+rsi],0x0          ; gone: said again if one burns in its place
+        jmp short burn_watch_next
+burn_watch_alive:
+        mov rdi,[rax+0x1c8]
+        sub rdi,rdx                     ; what this program took in the window
+        jle short burn_watch_next       ; (a record made anew: its count began again)
+        cmp byte [rcx+rsi],0x0
+        jne short burn_watch_next
+        imul rdi,rdi,10
+        mov rdx,r8
+        imul rdx,rdx,9
+        cmp rdi,rdx
+        jbe short burn_watch_next
+        mov byte [rcx+rsi],0x1
+        push rax
+        push rsi
+        push r8
+        lea rdi,[rel burn_says]
+        call api_log
+        mov rdi,[rsp+16]
+        add rdi,0x120
+        call api_log
+        lea rdi,[rel burn_says_2]
+        call api_log
+        pop r8
+        pop rsi
+        pop rax
+burn_watch_next:
+        inc esi
+        cmp esi,0x8
+        jb near burn_watch_task
+burn_watch_out:
+        pop r11
+        pop r10
+        pop r9
+        pop r8
+        pop rsi
+        pop rdi
+        pop rdx
+        pop rcx
+        pop rax
+        retq
+burn_says:
+        db '[mux] a program has taken more than nine tenths of the processor for 30 s: ', 0
+burn_says_2:
+        db ' (`tasks`, `work`)', 10, 0
+        align 8, db 0
+burn_next:      dq 0
+burn_tsc:       dq 0
+burn_mark:      times 8 dq 0
+burn_said:      times 8 db 0
 
 work_sample_now:
         mov qword [rel work_next],0x0

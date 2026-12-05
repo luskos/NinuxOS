@@ -1,0 +1,20 @@
+qemu -smp 2 -m 2G -cpu max
+# T82 (v3.4.43): `switches` says IBPB, STIBP, SSBD; `switches leaks` turns STIBP and SSBD on where the processor has
+# them, `switches leaks off` off again. Seen by the pictures: sw_01 (as it starts), sw_02 (on), sw_03 (off); the log
+# must not have a fault (a wrong MSR would stop the machine).
+waitlog [chain] the system started 120
+wait 4
+esc
+wait 2
+type cls
+type switches
+wait 2
+snap sw_01_start
+type cls
+type switches leaks
+wait 2
+snap sw_02_on
+type cls
+type switches leaks off
+wait 2
+snap sw_03_off

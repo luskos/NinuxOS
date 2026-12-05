@@ -1,0 +1,36 @@
+qemu -smp 2 -m 2G -cpu max
+# T71a (v3.4.43): the keys only for the window in front. Two programs behind the shield - Npad and Deskoff - are
+# open; what is typed into the one in front must not reach the one behind. Then the mouse: a click on the other
+# window brings it in front, and the keys go there. Seen by the pictures: t71_10 (Deskoff in front, its line typed,
+# Npad's page empty), t71_20 (Npad in front, its page typed, Deskoff's line as it was), t71_30 (the mouse moved a
+# window: it still follows).
+waitlog [chain] the system started 120
+wait 6
+moveto 56 750
+click
+wait 6
+type deskoff
+wait 10
+type start npad
+wait 12
+snap t71_00_both
+type start npad
+wait 12
+snap t71_05_two
+moveto 600 400
+click
+wait 3
+type abcdefgh
+wait 4
+snap t71_10_front_typed
+type ijklmnopqrstuvwxyz0123456789
+wait 4
+moveto 400 85
+click
+wait 4
+snap t71_20_back_in_front
+moveto 300 600
+wait 1
+moveto 340 640
+wait 3
+snap t71_30_mouse

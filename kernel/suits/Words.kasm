@@ -2733,9 +2733,15 @@ entry_06:                               ; r12 = what follows the word
         cpuid
         mov [rel sw_b],ebx
         mov [rel sw_c],ecx
+        mov [rel sw_e],edx              ; v3.4.43 (T82): IBPB 26, STIBP 27, SSBD 31
         mov eax,0x80000001
         cpuid
         mov [rel sw_d],edx
+        cmp byte [rel sw_asked],'l'     ; v3.4.43 (T82): `switches leaks` / `switches leaks off`
+        jne short sw_not_leaks
+        call sw_leaks
+        jmp near sw_say
+sw_not_leaks:
         cmp byte [rel sw_asked],'s'     ; `switches smep`: SMEP alone, to try (v3.1.50)
         jne short sw_not_smep
         test dword [rel sw_b],0x80
@@ -2795,6 +2801,7 @@ sw_say:
         mov edx,[rel sw_efer]
         shr edx,11
         call sw_line
+        call sw_spec                    ; v3.4.43 (T82)
         call sw_nx_pages                ; v3.3.35 (T69)
         call sw_kpool                   ; v3.3.37
         lea rdi,[rel sw_says_how]
@@ -2962,6 +2969,82 @@ sw_nx_ro:
         dq 0
 sw_nx_fences:
         dq 0
+
+; ---- v3.4.43 (T82): the processor's own guards against its guessing (Spectre's kin). IBPB the kernel does at every
+; turn (v3.3.73). STIBP (the second thread of a core cannot teach this one's jumps) and SSBD (a load never runs
+; ahead of a store it may depend on) cost speed all the time - so they are a switch: `switches leaks` turns them on,
+; `switches leaks off` off again, on the core the shell runs on (programs take turns on it; `cores all` aside).
+; IA32_SPEC_CTRL (0x48) is read and written only where CPUID 7 says the processor has it.
+sw_spec_bits:                           ; -> eax = the bits of IA32_SPEC_CTRL this processor has (STIBP 2, SSBD 4)
+        xor eax,eax
+        bt dword [rel sw_e],27
+        jnc short sw_spec_no_stibp
+        or eax,0x2
+sw_spec_no_stibp:
+        bt dword [rel sw_e],31
+        jnc short sw_spec_no_ssbd
+        or eax,0x4
+sw_spec_no_ssbd:
+        ret
+sw_leaks:                               ; r12 = `leaks ...`: on, or off when `off` follows
+        call sw_spec_bits
+        test eax,eax
+        jz short sw_leaks_out
+        mov r8d,eax
+        mov ecx,0x48
+        rdmsr
+        cmp dword [r12+6],0x0066666f    ; 'off', 0
+        je short sw_leaks_off
+        cmp dword [r12+5],0x66666f20    ; ' off'
+        je short sw_leaks_off
+        or eax,r8d
+        jmp short sw_leaks_write
+sw_leaks_off:
+        not r8d
+        and eax,r8d
+sw_leaks_write:
+        mov ecx,0x48
+        wrmsr
+sw_leaks_out:
+        ret
+sw_spec:                                ; the three lines of `switches`
+        xor eax,eax
+        mov [rel sw_spec_now],eax
+        call sw_spec_bits
+        test eax,eax
+        jz short sw_spec_lines
+        mov ecx,0x48
+        rdmsr
+        mov [rel sw_spec_now],eax
+sw_spec_lines:
+        lea rdi,[rel sw_says_ibpb]
+        mov eax,[rel sw_e]
+        shr eax,26
+        mov edx,eax                     ; where it is, the kernel does it at every turn
+        call sw_line
+        lea rdi,[rel sw_says_stibp]
+        mov eax,[rel sw_e]
+        shr eax,27
+        mov edx,[rel sw_spec_now]
+        shr edx,1
+        call sw_line
+        lea rdi,[rel sw_says_ssbd]
+        mov eax,[rel sw_e]
+        shr eax,31
+        mov edx,[rel sw_spec_now]
+        shr edx,2
+        jmp near sw_line
+sw_says_ibpb:
+        db '  IBPB  what the processor guessed is forgotten at every turn: ', 0
+sw_says_stibp:
+        db '  STIBP the other thread of a core cannot teach this one:     ', 0
+sw_says_ssbd:
+        db '  SSBD  a load never runs ahead of a store (`switches leaks`):', 0
+        align 4, db 0
+sw_e:
+        dd 0
+sw_spec_now:
+        dd 0
 
 sw_line:                                ; rdi = its name; eax bit 0: the processor has it; edx bit 0: it is on
         push rax

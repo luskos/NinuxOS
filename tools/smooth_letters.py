@@ -165,39 +165,52 @@ def _icon(w, h, paint):
     return (w, h, 0, 0, w + 4, small.tobytes())
 
 
+# v3.4.43 (the owner: "copy the icons of the mobile version - battery, Bluetooth, Wi-Fi - they are nicely drawn there"):
+# Wi-Fi is the mobile's own SVG (tools/mobile/mockup.html, .wifi-svg, viewBox 16 x 12): a dot and two bands, each a
+# closed path of cubic curves and lines, drawn here 18 / 16 times as big on an 18 x 14 icon.
+WIFI_DOT = (8, 9.5, 1.0)                    # its centre and radius
+WIFI_BANDS = [                              # inner, outer: (start, [('C', c1, c2, end) | ('L', end)])
+    ((8, 5), [('C', (6.5, 5), (5.1, 5.5), (4, 6.5)), ('L', (5.2, 7.7)), ('C', (6, 6.9), (7, 6.5), (8, 6.5)),
+              ('C', (9, 6.5), (10, 6.9), (10.8, 7.7)), ('L', (12, 6.5)), ('C', (10.9, 5.5), (9.5, 5), (8, 5))]),
+    ((8, 2), [('C', (5.5, 2), (3.2, 3), (1.5, 4.6)), ('L', (2.7, 5.8)), ('C', (4, 4.4), (5.9, 3.7), (8, 3.7)),
+              ('C', (10.1, 3.7), (12, 4.4), (13.3, 5.8)), ('L', (14.5, 4.6)), ('C', (12.8, 3), (10.5, 2), (8, 2))]),
+]
+
+
+def _svg_poly(start, segs, k, s, oy):
+    """a closed path of the SVG -> the points of a polygon (k: drawn larger, s: the scale, oy: moved down)"""
+    pts = [start]
+    cur = start
+    for seg in segs:
+        if seg[0] == 'L':
+            pts.append(seg[1])
+            cur = seg[1]
+            continue
+        c1, c2, end = seg[1], seg[2], seg[3]
+        for n in range(1, 17):
+            t = n / 16.0
+            a, b, c, d = (1 - t) ** 3, 3 * (1 - t) ** 2 * t, 3 * (1 - t) * t * t, t ** 3
+            pts.append((a * cur[0] + b * c1[0] + c * c2[0] + d * end[0], a * cur[1] + b * c1[1] + c * c2[1] + d * end[1]))
+        cur = end
+    return [(x * s * k, (y * s + oy) * k) for x, y in pts]
+
+
+def _wifi_paint(d, k, lit):
+    s, oy = 18 / 16.0, 0.25
+    x, y, r = WIFI_DOT
+    d.ellipse([(x - r) * s * k, ((y - r) * s + oy) * k, (x + r) * s * k, ((y + r) * s + oy) * k], fill=255 if lit > 0 else 70)
+    for i, (start, segs) in enumerate(WIFI_BANDS):
+        d.polygon(_svg_poly(start, segs, k, s, oy), fill=255 if i + 1 < lit else 70)
+
+
 def _wifi(lit):
-    """iOS's fan: a dot and two bands around it, a quarter of a circle each; lit: how many of the three are bright"""
-    def paint(d, k):
-        cx, cy = 9 * k, 13 * k                      # the point of the fan, at the bottom in the middle
-        bands = [(0, 3.2), (5.0, 8.2), (10.0, 13.2)]
-        for i, (r0, r1) in enumerate(bands):
-            fill = 255 if i < lit else 70
-            box = [cx - r1 * k, cy - r1 * k, cx + r1 * k, cy + r1 * k]
-            d.pieslice(box, 225, 315, fill=fill)
-            if r0 > 0:
-                d.pieslice([cx - r0 * k, cy - r0 * k, cx + r0 * k, cy + r0 * k], 0, 360, fill=0)
-        for i, (r0, r1) in enumerate(reversed(bands)):
-            pass
-    # the bands are cut by drawing from the outside in: done in order below
-    def paint2(d, k):
-        cx, cy = 9 * k, 13 * k
-        bands = [(10.0, 13.2), (5.0, 8.2), (0, 3.2)]
-        for j, (r0, r1) in enumerate(bands):
-            i = 2 - j
-            fill = 255 if i < lit else 70
-            d.pieslice([cx - r1 * k, cy - r1 * k, cx + r1 * k, cy + r1 * k], 225, 315, fill=fill)
-            if r0 > 0:
-                d.pieslice([cx - r0 * k, cy - r0 * k, cx + r0 * k, cy + r0 * k], 220, 320, fill=0)
-    return _icon(18, 14, paint2)
+    """the mobile's Wi-Fi; lit: how many of its three parts (the dot, the inner band, the outer) are bright"""
+    return _icon(18, 14, lambda d, k: _wifi_paint(d, k, lit))
 
 
 def _no_wifi():
     def paint(d, k):
-        cx, cy = 9 * k, 13 * k
-        for r0, r1 in [(10.0, 13.2), (5.0, 8.2), (0, 3.2)]:
-            d.pieslice([cx - r1 * k, cy - r1 * k, cx + r1 * k, cy + r1 * k], 225, 315, fill=70)
-            if r0 > 0:
-                d.pieslice([cx - r0 * k, cy - r0 * k, cx + r0 * k, cy + r0 * k], 220, 320, fill=0)
+        _wifi_paint(d, k, 0)
         d.line([2 * k, 1 * k, 16 * k, 13 * k], fill=255, width=int(1.6 * k))
     return _icon(18, 14, paint)
 
@@ -228,12 +241,16 @@ def _sound(on):
     return _icon(18, 15, paint)
 
 
+def _battery_paint(d, k):
+    # v3.4.43: the mobile's battery (.battery-icon): 26 x 13, a border of 1.5 at 85 %, corners of 4, the nub 2 x 5 at
+    # the right; the level is filled inside by Desk2 / Trayp: 3..23 x 3..10 (20 x 7, corners of 2)
+    p = lambda x, y: (x * k, y * k)
+    d.rounded_rectangle([p(0.75, 0.75), p(25.25, 12.25)], radius=4 * k, outline=217, width=int(1.5 * k))
+    d.rounded_rectangle([p(26.4, 4), p(28.4, 9)], radius=1 * k, fill=217)
+
+
 def _battery():
-    def paint(d, k):
-        p = lambda x, y: (x * k, y * k)
-        d.rounded_rectangle([p(0.5, 0.5), p(24.5, 11.5)], radius=3.4 * k, outline=150, width=int(1.1 * k))
-        d.rounded_rectangle([p(25.6, 4), p(27.4, 8)], radius=0.9 * k, fill=150)
-    return _icon(28, 12, paint)
+    return _icon(29, 13, _battery_paint)
 
 
 def _charging():
@@ -246,10 +263,9 @@ def _charging():
 def _none():
     def paint(d, k):
         p = lambda x, y: (x * k, y * k)
-        d.rounded_rectangle([p(0.5, 0.5), p(24.5, 11.5)], radius=3.4 * k, outline=150, width=int(1.1 * k))
-        d.rounded_rectangle([p(25.6, 4), p(27.4, 8)], radius=0.9 * k, fill=150)
-        d.line([p(4, 10), p(21, 2)], fill=255, width=int(1.5 * k))
-    return _icon(28, 12, paint)
+        _battery_paint(d, k)
+        d.line([p(4, 10.5), p(22, 2.5)], fill=255, width=int(1.5 * k))
+    return _icon(29, 13, paint)
 
 
 def _bag():
@@ -371,7 +387,37 @@ def draw_text(img, data, x, y, s, colour, face):
     return x - x0
 
 
-if __name__ == '__main__':
+def icons_only():
+    """v3.4.43: only face 5 (the icons) made anew inside the letters.bin there is - the other faces kept to the byte
+    (made again they would differ by the fonts and Pillow of the machine)"""
+    data = open(OUT, 'rb').read()
+    n = struct.unpack_from('<I', data, 4)[0]
+    faces = []
+    for f in range(n):
+        line, asc, tab, _ = struct.unpack_from('<IIII', data, 8 + 16 * f)
+        letters = []
+        for b in range(256):
+            off, w, h, gx, gy, adv = struct.unpack_from('<IBBbbB', data, tab + b * 12)
+            letters.append((w, h, gx, gy, adv, data[off:off + w * h] if w else b''))
+        faces.append((line, asc, letters))
+    faces[5] = icon_face()
+    head = struct.pack('<4sI', b'NXL1', n)
+    tables_at = len(head) + 16 * n
+    dots_at = tables_at + 256 * 12 * n
+    fhead, tables, dots = b'', b'', bytearray()
+    for k, (line, asc, letters) in enumerate(faces):
+        fhead += struct.pack('<IIII', line, asc, tables_at + k * 256 * 12, 0)
+        for (w, h, gx, gy, adv, d) in letters:
+            tables += struct.pack('<IBBbbB3x', dots_at + len(dots) if w else 0, w, h, gx, gy, adv)
+            dots += d
+    out = head + fhead + tables + bytes(dots)
+    open(OUT, 'wb').write(out)
+    return out
+
+
+if __name__ == '__main__' and '--icons' in sys.argv:
+    print('letters: face 5 (the icons) made anew, %d bytes -> %s' % (len(icons_only()), OUT))
+elif __name__ == '__main__':
     data, kernel = build()
     print('letters: %d bytes, %d faces%s -> %s' % (len(data), struct.unpack_from('<I', data, 4)[0],
           '' if kernel else ' (no disk.img: the bytes under the space are left empty)', OUT))

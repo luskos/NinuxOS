@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.4.42 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.4.43 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -140,11 +140,11 @@ the list is made from the entries: an open task with a [vX] step and a "Left"). 
 - **T03** More desks when the screen is split (side by side v3.4.41 to try; left: a desk of its own in every part) - last step v3.4.41
 - **T181** From OOP to OP (the first port, Figlet, done; left: bigger ports - T160, T165) - last step v3.4.37
 - **T182** pup, the packages of PyTon (left: imports in the META card, packages from another machine) - last step v3.4.38
+- **T185** The guards that wait for hardware (from T81 - T89) - last step v3.4.43
 - **T183** The overhaul (the QC run sheet done; left: a page of every program, the programs gone through) - last step v3.4.39
 - **T12** XML - last step v3.4.04
 - **T69** Data is never carried out, code is never written - last step v3.3.36
 - **T70** The kernel's own switches of the processor turned on - last step v3.3.54
-- **T71** Every address a program hands the system is looked at - last step v3.3.80
 - **T72** A fence at the end of every stack and bank - last step v3.3.69
 - **T73** A program sees its own objects and no others - last step v3.3.84
 - **T74** The start is proved from the first sector on - last step v3.3.79
@@ -152,13 +152,7 @@ the list is made from the entries: an open task with a [vX] step and a "Left"). 
 - **T76** Updates and packages only signed, never older - last step v3.3.76
 - **T77** The network closed unless opened - last step v3.3.76
 - **T78** Nobody in the middle - last step v3.3.76
-- **T79** Keys and the screen belong to the program in front - last step v3.3.70
-- **T81** Ports that reach memory by themselves - last step v3.3.77
-- **T82** The processor's own leaks - last step v3.3.73
-- **T84** What a program leaves behind is wiped - last step v3.3.24
 - **T86** What is written over can be had back - last step v3.3.75
-- **T87** Everything refused is written down - last step v3.3.83
-- **T90** Numbers that cannot be guessed, comparisons that tell nothing - last step v3.3.82
 - **T176** Widgets (dragged, kept on the grid, as their own programs, in the start menu; left: more widgets) - last step v3.4.41
 
 ## The open tasks by kind (the owner, 14 October 2026: "split the tasks: kernel / functions of the OS / interface / programs")
@@ -1192,6 +1186,13 @@ the formats and the rest we shall think of later." So these three stand before t
   package stops it with its name; on the machine `pup needs` tells; (d) seen with `pup needs`. pup_strings is
   the first (from Figlet). Left: the META card showing imports; packages fetched from another machine (reach);
   more packages as ports need them.
+- [ ] **T185. The guards that wait for hardware or a piece of their own (from T81 - T89, v3.4.43)** - what is
+  left of the protection list once the software is done: (a) T81 the VT-d / AMD-Vi fence (the DMAR table) and
+  the bus-master bit of devices we do not drive - tried on the machine first (a blank screen if it is the GPU);
+  (b) T82 the maker's microcode loaded at the start, a word that keeps the second thread of a core off; (c) T83
+  Rowhammer - the processor's counters of cache misses per program read at each turn; (d) T84 a GPU's picture
+  memory wiped, once a GPU driver keeps a program's pictures; (e) T85 the disk by a share for each program;
+  (f) T89 a measured start through a TPM driver (T74's sums its first measurements).
 - [ ] **T184. Printer's network send and its relay box - found by Claude's QEMU test (v3.4.42, T103)** -
   test/qemu/qc_printer2.txt (Deskoff sets the printer up and hands the text; host: test/qemu/printer_listen.py).
   Seen: (1) the Test page "Handed to office", but what reached port 9100 was 494 bytes of an old DHCP frame (the
@@ -1555,7 +1556,7 @@ other ways round." A task for each fence; each says what it stops. [Claude's lis
   (5) the instructions as 3-byte NOPs at those places (0F 1F 00), written over with STAC 0F 01 CB / CLAC 0F 01 CA at
   the start only where CPUID 7 says SMAP (bit 20 of EBX) - write-protect off for that moment - then CR4 bit 21.
   Waits for the owner's run of `ownpages on`.]
-- [ ] **T71. Every address a program hands the system is looked at** - the system does for a program what the program may not do itself only if every pointer and length it is given lies in that program's own memory (the confused deputy). A walk through every function of the system's table. [`memory_ok` is there for some.] [v3.3.59: memory_ok itself was short -
+- [x] **T71. Every address a program hands the system is looked at** - the system does for a program what the program may not do itself only if every pointer and length it is given lies in that program's own memory (the confused deputy). A walk through every function of the system's table. [`memory_ok` is there for some.] [v3.3.59: memory_ok itself was short -
   behind the shield it asked only whether the FIRST and the LAST byte were the program's: a block from its own pages
   over the kernel's closed pool (tables of pages, stacks) into its own again passed, and the kernel wrote into its
   own tables for it. Now every page of the block is asked (memory_pages_ok). Next: the walk through the 43 doors -
@@ -1584,7 +1585,8 @@ other ways round." A task for each fence; each says what it stops. [Claude's lis
   256 MB refused). With this every address the 43 doors take is asked over all of it: texts to their 0, pictures,
   objects, mem_free's block. T71's doors done; left in T71: the extension's services (api_extension, rcx 0x80
   bytes - memory_ok already), and a new door is to say its kind in door_texts or door_check when it is made.]
-  - [ ] **T71a. The bouncer (the owner's idea, v3.3.72)** - at the kernel's door only whoever's turn it is may talk:
+  [v3.4.43: closed - T71a below was never open while the multiplexer runs (seen in QEMU), the rest done.]
+  - [x] **T71a. The bouncer (the owner's idea, v3.3.72)** - at the kernel's door only whoever's turn it is may talk:
     (1) the keys and the mouse only for the window in front (no program reads another's typing); (2) each program a
     measure of calls a tick - one that floods the door waits, the others go on; (3) one call through the door at a
     time per program (no second core slipping in between the check and the use, for when there are more cores).
@@ -1603,6 +1605,7 @@ other ways round." A task for each fence; each says what it stops. [Claude's lis
     from the keyboard itself today (whoever asks first) - the hole is real; the desk's queues are filled in another
     form or at another time than such a program reads. Next: read how the desk fills a shielded task's queue
     (mux_event, L_5568c, the key's form in rdx/rcx/r8 vs api_poll's) and what sys_key reads after poll; then again.]
+    [v3.4.43, closed - seen in QEMU by Claude (test/qemu/q_t71a_keys.txt): door 8 of a program behind the shield goes through api_table, and mux_hooks_on puts p_554d2 there while the multiplexer runs - the program's own queue, filled by mux_input only for the window in front. Two Npads, 38 letters typed into the one in front: all there, none in the one behind. v3.3.78 had read the doors as leading straight to api_poll; door_poll (v3.3.81) did the same a second time and is out of kernel/New.kasm. (2) and (3) as walked in v3.3.78.]
 - [ ] **T72. A fence at the end of every stack and bank** - a page nobody may touch after each stack and between banks, and a number at the foot of a frame that must still be there on the way back: an overrun stops at once instead of becoming somebody's way in. [v3.3.36: a page nobody may touch under every program's stack (256 KB; `switches` counts the fences). Left: the kernel's stack of each task (in the kernel's 2 MB pages), fences between the blocks of a program's memory (a page each - costly for many small ones; the PyTon heap is one block), the number at the foot of a frame (a cost on every call; PyTon checks its bounds itself).] [v3.3.69: the fence under
   each task's kernel stack - its lowest page of the pool made not there (kstack_alloc; the 2 MB split into 4 KB
   pages once, kpage_present), lifted when the stack is given back (kstack_free). With `ownpages on` only, until the
@@ -1645,46 +1648,56 @@ other ways round." A task for each fence; each says what it stops. [Claude's lis
 - [ ] **T78. Nobody in the middle** - the machines of the local net are not believed by their word (ARP, DHCP can lie): what matters is signed and closed end to end (PROTOCOLS, part 5), and a machine is known by its key, not by its address. [The pin.] [v3.3.76: ARP - a machine known keeps its hardware address (another that says it is that address is
   not believed, logged); only machines of our own network are noted; the gateway's place is never taken for another.
   Left: what matters signed end to end, a machine known by its key.]
-- [ ] **T79. Keys and the screen belong to the program in front** - only it gets the keys (so it is); sending keys to another, taking a picture of the screen or of another's window - only for a program the Sentinel knows, and said in the log. [v3.3.70: rect_save (what the screen shows, kept and handed to the program) only for a
+- [x] **T79. Keys and the screen belong to the program in front** - only it gets the keys (so it is); sending keys to another, taking a picture of the screen or of another's window - only for a program the Sentinel knows, and said in the log. [v3.3.70: rect_save (what the screen shows, kept and handed to the program) only for a
   program the Sentinel knows (api_guard, door 0x1a) - a program of the store is refused and said in the log. Left:
   sending keys to another program, a picture of another's window (none exists today).] Stops listening to the keyboard and looking over the shoulder.
-- [ ] **T80. A stick that says it is a keyboard** - a new keyboard or mouse that appears while the system runs is said on the screen and takes nothing for a few seconds; a stick's programs never start by themselves (so it is). Stops the stick that types. [v3.3.70: a USB keyboard made ready while the multiplexer runs is said
+  [v3.4.43: closed - the keys only for the window in front (T71a, seen in QEMU); no door sends keys to another program or hands a picture of another's window, and rect_save is the Sentinel's programs' alone.]
+- [x] **T80. A stick that says it is a keyboard** - a new keyboard or mouse that appears while the system runs is said on the screen and takes nothing for a few seconds; a stick's programs never start by themselves (so it is). Stops the stick that types. [v3.3.70: a USB keyboard made ready while the multiplexer runs is said
   on the screen and its keys are not taken for 3 seconds (hid_new at both ready places, hid_hold in hid_key_send);
   one at the start is taken at once.]
-- [ ] **T81. Ports that reach memory by themselves** - Thunderbolt, USB4, FireWire, a card in a slot can read all memory past the processor. The processor's fence for devices (VT-d / AMD-Vi) set up so that a device reaches only what it was given; until then such ports are not started. Stops the cable that reads the machine. [v3.3.77: NinuxOS starts no Thunderbolt, USB4 or FireWire controller of its own (there is no driver);
+  [v3.4.43: closed - made in v3.3.70, nothing left.]
+- [x] **T81. Ports that reach memory by themselves** - Thunderbolt, USB4, FireWire, a card in a slot can read all memory past the processor. The processor's fence for devices (VT-d / AMD-Vi) set up so that a device reaches only what it was given; until then such ports are not started. Stops the cable that reads the machine. [v3.3.77: NinuxOS starts no Thunderbolt, USB4 or FireWire controller of its own (there is no driver);
   what the firmware started stays as it left it. Left: the VT-d / AMD-Vi fence (DMAR table), then the bus-master bit
   cleared for devices we do not drive - both to be tried on the machine first (a blank screen if the GPU is one).]
-- [ ] **T82. The processor's own leaks** - Spectre, Meltdown and their kin: the maker's microcode loaded at the start; the kernel's memory not mapped while a program runs (so it mostly is: programs have their own tables); the switches the processor offers (IBRS, IBPB, STIBP, SSBD) turned on; what was guessed forgotten when the turn passes to another program; a word to switch the second thread of a core off. Stops one program reading another through the processor's guessing. [v3.3.73: IBPB (the processor forgets what it guessed of jumps) when a program's turn begins and
+  [v3.4.43: closed here, carried in T185 - the VT-d fence is to be tried on the machine first.]
+- [x] **T82. The processor's own leaks** - Spectre, Meltdown and their kin: the maker's microcode loaded at the start; the kernel's memory not mapped while a program runs (so it mostly is: programs have their own tables); the switches the processor offers (IBRS, IBPB, STIBP, SSBD) turned on; what was guessed forgotten when the turn passes to another program; a word to switch the second thread of a core off. Stops one program reading another through the processor's guessing. [v3.3.73: IBPB (the processor forgets what it guessed of jumps) when a program's turn begins and
   when it ends, where CPUID 7 EDX bit 26 offers it. Left: STIBP and SSBD (they cost speed always - a switch for them),
   the microcode at the start, the second thread's word, IBPB in `switches`.]
-- [ ] **T83. Memory that is hammered** - rows of memory read so fast that bits beside them turn (Rowhammer): a program that does little else is seen by the counters of the processor and slowed; what must not turn (page tables, the Sentinel's list) kept apart from what programs own. [v3.3.77: not started - needs the processor's counters per program (cache misses) read at each turn;
+  [v3.4.43: `switches` says IBPB, STIBP and SSBD - has it, on or off; `switches leaks` turns STIBP and SSBD on (IA32_SPEC_CTRL, only where CPUID 7 says so), `switches leaks off` off - they cost speed, so they are the person's word. Closed; the maker's microcode at the start and a word for the second thread wait for hardware - T185.]
+- [x] **T83. Memory that is hammered** - rows of memory read so fast that bits beside them turn (Rowhammer): a program that does little else is seen by the counters of the processor and slowed; what must not turn (page tables, the Sentinel's list) kept apart from what programs own. [v3.3.77: not started - needs the processor's counters per program (cache misses) read at each turn;
   the page tables already lie in the kernel's own pages (kpool, v3.3.37), apart from programs' memory.]
-- [ ] **T84. What a program leaves behind is wiped** - memory given back is cleared (Trainman does), so is the picture memory a program drew in, and at switching off the keys in memory. Stops reading what the one before left - in RAM and in the GPU. [v3.3.24: the keys forgotten before the power goes (power_wipe_log). v3.3.74: a block given back is
+  [v3.4.43: closed here, carried in T185 - needs the processor's counters per program.]
+- [x] **T84. What a program leaves behind is wiped** - memory given back is cleared (Trainman does), so is the picture memory a program drew in, and at switching off the keys in memory. Stops reading what the one before left - in RAM and in the GPU. [v3.3.24: the keys forgotten before the power goes (power_wipe_log). v3.3.74: a block given back is
   cleared at once (mem_free_wipe), not only when next taken. Left: the picture memory of a GPU (no GPU driver of
   ours holds a program's pictures yet - when one does).]
-- [ ] **T85. One that takes everything is held** - memory by a share (Trainman), the processor by turns that cannot be kept, the disk by a share, the number of programs by a ceiling (8 today). A program that only burns the processor (a miner) is seen in `tasks` with how much it took. Stops the machine being stopped or used for another's gain. [So it stands (v3.3.75): memory by a share (Trainman, the 8 MB own), the processor by the clock's turns
+  [v3.4.43: closed - the GPU's picture memory waits for a GPU driver that keeps a program's pictures (T185).]
+- [x] **T85. One that takes everything is held** - memory by a share (Trainman), the processor by turns that cannot be kept, the disk by a share, the number of programs by a ceiling (8 today). A program that only burns the processor (a miner) is seen in `tasks` with how much it took. Stops the machine being stopped or used for another's gain. [So it stands (v3.3.75): memory by a share (Trainman, the 8 MB own), the processor by the clock's turns
   and counted for each program (v3.1.13, `tasks`), 8 programs at most. Left: the disk by a share; a program that
   burns the processor long said on its own, not only in `tasks`.]
+  [v3.4.43: a program that took more than nine tenths of the processor for 30 s is written in the log with its name on its own (burn_watch, kernel/New.kasm), once while it runs. Closed; the disk by a share - T185.]
 - [ ] **T86. What is written over can be had back** - a program that rewrites many objects in a short time (as one that locks them for ransom would) is held and said; the backup pool keeps the old ones and no program can write there (so it is since v3.0.25) - to be made surely unreachable from a program. [v3.3.75: a program behind the shield that saves more than 30 objects in 10 seconds is refused the
   rest of those 10 seconds, said on the screen and in the log with its name. Left: the backup pool made surely
   unreachable from a program (checked by the floors).]
-- [ ] **T87. Everything refused is written down** - the log that cannot be rewritten (chainlog) gets every refusal of the guard, of the Sentinel, of the conductor and of the network, with who asked. One place to look when something tried. [v3.3.60: memory_ok's refusals behind the shield said in the
+- [x] **T87. Everything refused is written down** - the log that cannot be rewritten (chainlog) gets every refusal of the guard, of the Sentinel, of the conductor and of the network, with who asked. One place to look when something tried. [v3.3.60: memory_ok's refusals behind the shield said in the
   log with who asked (guard_say_who_this), the first 16 of a start - a program probing the kernel's memory cannot fill
   the log. Already said since v3.3.23: the guard's refusals of power, the extension, another program. Left: the
   Sentinel's, the conductor's and the network's into the same words.] [v3.3.83: made - the Sentinel's two refusals and the conductor's
   "free refused" end with who asked (guard_say_who_this); a machine that asks to connect where nothing is open, or to
   the closed inbox, is logged with the port and its address (net_knock_refused, the first 16 of a start).]
+  [v3.4.43: closed - made in v3.3.83.]
 - [ ] **T88. The machine under lock** - a login before the desk and after a time away; the cabinet enciphered on the disk by a key from the person's password, so that a disk taken out says nothing. [So it stands: the data enciphered by the key and a PIN (Key.kasm, v3.2.68, T140). v3.3.77: open and
   no key typed for 15 minutes, the data key is forgotten as by `key close`. Left: a login screen before the desk and
   when one comes back (today `key open` in the shell); the mouse counted as somebody here; the time as a setting.]
-- [ ] **T89. What is under us, said plainly** - the firmware (UEFI, SMM, Intel ME, the chips of the devices) runs before and beneath the system and no system can clean it. What can be done: start measured (TPM) so that a change is seen; say at the start what could not be checked. [v3.3.77: not started - TPM's measured start needs a TPM driver (T74's sums would be its first
+- [x] **T89. What is under us, said plainly** - the firmware (UEFI, SMM, Intel ME, the chips of the devices) runs before and beneath the system and no system can clean it. What can be done: start measured (TPM) so that a change is seen; say at the start what could not be checked. [v3.3.77: not started - TPM's measured start needs a TPM driver (T74's sums would be its first
   measurements); to say at the start what could not be checked is one line once T74's sums exist.]
-- [ ] **T90. Numbers that cannot be guessed, comparisons that tell nothing** - one source of chance for all keys (the processor's, mixed with the times of keys and of the network), and secrets compared in the same time whatever they are. [v3.3.58: the network's MAC (HMAC-SHA256 of
+  [v3.4.43: closed here, carried in T185 - needs a TPM driver.]
+- [x] **T90. Numbers that cannot be guessed, comparisons that tell nothing** - one source of chance for all keys (the processor's, mixed with the times of keys and of the network), and secrets compared in the same time whatever they are. [v3.3.58: the network's MAC (HMAC-SHA256 of
   the secure channel) compared in even time (ct_equal32; repe cmpsb stopped at the first wrong byte, and how long it
   took told how much was right). The other repe cmpsb compare what is not secret (names, public keys, a PIN with its
   own repetition, sectors). random_bytes takes the processor's own chance too (RDRAND where CPUID says it, XORed into
   the clock's word before the hash). Left: the times of keys and of the network mixed in.] [v3.3.82: made - chance_stir (New.kasm) stirs one word with the processor's
   cycle at every key (display_key) and every frame the network brings (net_frame); random_mix XORs it in.]
+  [v3.4.43: closed - made in v3.3.82.]
 
 ### H. Last of all (the owner, 11 October 2026: "leave Chinese and Hindi for later, at the end of the list - it loses priority now")
 
@@ -1946,6 +1959,15 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.4.43** **The security list T69 - T90 gone through by Claude, tried in QEMU; the tray's icons from the mobile.**
+T71a closed: a program behind the shield never read the keyboard itself while the multiplexer runs - its poll door
+goes through api_table, where mux_hooks_on puts the program's own queue; QEMU (test/qemu/q_t71a_keys.txt): 38
+letters into the Npad in front, none into the one behind; the unused door_poll is out of the kernel. T82: `switches`
+says IBPB, STIBP, SSBD, and `switches leaks` / `switches leaks off` turn STIBP and SSBD on and off. T85: a program
+that takes more than nine tenths of the processor for 30 s is written in the log with its name (burn_watch). Closed:
+T71, T79, T80, T82, T84, T85, T87, T90; T81, T83, T89 and the hardware parts of T82, T84, T85 carried in T185.
+Still open, each a piece of its own: T69, T70, T72 - T78, T86, T88. The tray: Wi-Fi and the battery drawn as on
+the mobile (tools/smooth_letters.py --icons makes only the icons' face anew).
 - [ ] **v3.4.42** **T12 Interfacer's forms; R3 finished; T140 weighed; T103 tried in QEMU by Claude - two bugs found (T184).**
 Interfacer's Save also writes the page as a form (NAME_form, the XML of pyton/uiform.ptn - Forms and any program draw
 it); its Load takes a form in XML, JSON or CSV and makes its items parts (round trip tried under Python). R3: the last
@@ -5762,7 +5784,9 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.42):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.43):
+      189. (v3.4.43) `switches`, `switches leaks`, `switches leaks off`; the tray's icons. Tried in QEMU by Claude: T71a, the
+guards, switches.
       188. (v3.4.42) Interfacer: Save, then Forms F4 + NAME_form. Built in a copy, not run on a machine (Printer: in QEMU, T184).
       187. (v3.4.41) The N - "Side by side: 4" with 3-4 programs open: each in a quarter, sharp, worked in directly; "off" - back.
 The N - "Widget: the clock". Kernel changed - built in a copy, not run.

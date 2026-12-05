@@ -623,3 +623,16 @@ No program has a `keys` line yet, so nothing changes until one is given. To try:
   Printer lists it; the Test page goes out but the listener got an old DHCP frame, not the page; a text handed to
   the box Printer is not taken. **Result:** two bugs - T184.
   **Result:**
+### v3.4.43 - the security list T69 - T90 gone through; the tray's icons from the mobile - to try
+- [x] **T71a in QEMU (Claude, test/qemu/q_t71a_keys.txt)**: two Npads, letters typed into the one in front;
+  the one behind brought forward. **Result:** all 38 in front, none behind - closed.
+- [x] **Security scripts in QEMU (Claude)**: q_v3_guard, q_v3_guards, q_v3_guard_window, q_v3_floors,
+  q_v3_keyboard, qc_security, qc_shield, qc_smep, qc_nx, qc_key, qc_kernel. **Result:** clean - nothing refused, no fault; q_v3_floors stops at `floors test` as it
+  must; qc_key (now through Deskoff): a wrong PIN refused, the right one opens, the power goes cleanly; q_t82_switches:
+  no fault (QEMU's processor has no STIBP / SSBD). Not run here: qc_security (a debug build with a store), qc_kernel
+  (an older image as STICK).
+- [ ] **`switches`** in the shell: three new lines - IBPB, STIBP, SSBD. `switches leaks`: STIBP and SSBD ON
+  where the processor has them; `switches leaks off`: off. Nothing stops.
+- [ ] **The tray** (Desk2 and Trayp): Wi-Fi, Bluetooth and the battery drawn as on the mobile; the battery's
+  level fills it inside.
+  **Result:**

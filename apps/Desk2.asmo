@@ -698,10 +698,10 @@ def _tray_icons():
         c = 0x34C759                            # charging: green, as iOS
     elif pct < 20:
         c = 0xFF3B30
-    lvl = (19 * pct) // 100
+    lvl = (20 * pct) // 100                     # v3.4.43: the mobile's battery - its level 20 x 7 inside
     if lvl < 2:
         lvl = 2
-    fill_round(sw - 101, y + 4, lvl, 6, c, 2)
+    fill_round(sw - 101, y + 4, lvl, 7, c, 2)
     if (st & 2) != 0:
         text_ui(sw - 73, y + 1, "c", 0x34C759, 5)
     return 1
