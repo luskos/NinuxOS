@@ -600,3 +600,8 @@ No program has a `keys` line yet, so nothing changes until one is given. To try:
 - [ ] **Figlet slot**: write `Me` into the text object figlet_in_7, then `ob_call("figlet", "render", 7, 0)`;
   figlet_out_7 holds `Me` in big letters, figlet_out stays as it was. Built in a copy, not run.
   **Result:**
+### v3.4.38 - pup, the packages of PyTon - to try
+- [ ] **pup** in Deskoff (the console, its icon on the desk): `pup` lists `pup_strings`; `pup show strings`
+  lists its functions (words, rtrim ...) with a line each on what it does; `pup needs figlet` says
+  pup_strings is built in and its source is here; `pup needs calc` says it stands alone. Built in a copy, not run.
+  **Result:**

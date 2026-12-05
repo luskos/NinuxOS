@@ -1,4 +1,5 @@
-# Figlet.asmo - big letters made of letters (FIGlet), as an object of NinuxOS (v3.4.36; T181 - the first port; v3.4.37 a slot per caller).
+# Figlet.asmo - big letters made of letters (FIGlet), as an object of NinuxOS (v3.4.36; T181 - the first port; v3.4.37 a slot per caller;
+# v3.4.38 its text helpers from the pup package pup_strings, T182).
 #
 # The owner (5 December 2026): "we want to port something ... written in OOP, made in OP". A port of pyfiglet
 # (github.com/pwaller/pyfiglet, MIT - (c) 2007-2018 Christopher Jones, Stefano Rivera, Peter Waller and others),
@@ -28,6 +29,8 @@ META = {"type": "icon", "kind": "tool", "label": "Figlet", "sockets": "render, f
         "about": "Big letters made of letters - a port of pyfiglet (MIT) by T181: figlet_in -> figlet_out",
         "port": "pyfiglet (github.com/pwaller/pyfiglet, MIT)"}
 
+from pup_strings import rtrim, rstrip_ch, lead, words, num, hex_num, has, spaces, lines   # v3.4.38 (T182)
+
 NO = chr(0)             # pyfiglet's None where a letter is expected
 LAST = 3300             # the highest letter a font may have (0xCA0 in standard), and a little more
 
@@ -55,106 +58,6 @@ JUST = "left"
 ERR = [""]
 
 
-def _ws(c):
-    return c == " " or c == chr(9) or c == chr(13) or c == chr(11) or c == chr(12)
-
-
-def _rtrim_ws(s):
-    j = len(s)
-    while j > 0 and _ws(s[j - 1]):
-        j = j - 1
-    return s[0:j]
-
-
-def _rstrip_sp(s):
-    j = len(s)
-    while j > 0 and s[j - 1] == " ":
-        j = j - 1
-    return s[0:j]
-
-
-def _lead_sp(s):
-    j = 0
-    while j < len(s) and s[j] == " ":
-        j = j + 1
-    return j
-
-
-def _words(s):
-    out = []
-    w = ""
-    for c in s:
-        if _ws(c):
-            if len(w) > 0:
-                out.append(w)
-            w = ""
-        else:
-            w = w + c
-    if len(w) > 0:
-        out.append(w)
-    return out
-
-
-def _num(s):
-    n = 0
-    neg = 0
-    i = 0
-    if len(s) > 0 and s[0] == "-":
-        neg = 1
-        i = 1
-    while i < len(s):
-        n = n * 10 + ord(s[i]) - 48
-        i = i + 1
-    if neg == 1:
-        return 0 - n
-    return n
-
-
-def _hex(s):
-    n = 0
-    i = 2
-    while i < len(s):
-        c = ord(s[i])
-        if c >= 48 and c <= 57:
-            n = n * 16 + c - 48
-        elif c >= 97 and c <= 102:
-            n = n * 16 + c - 87
-        elif c >= 65 and c <= 70:
-            n = n * 16 + c - 55
-        else:
-            return n
-        i = i + 1
-    return n
-
-
-def _in(c, s):
-    # Python's `c in s`: the empty string is in every string
-    if c == "":
-        return 1
-    if s.find(c) >= 0:
-        return 1
-    return 0
-
-
-def _spaces(n):
-    s = ""
-    while n > 0:
-        s = s + " "
-        n = n - 1
-    return s
-
-
-def _lines(t):
-    out = []
-    for ln in t.split(chr(10)):
-        if len(ln) > 0 and ln[len(ln) - 1] == chr(13):
-            ln = ln[0:len(ln) - 1]
-        out.append(ln)
-    if len(out) > 0 and out[len(out) - 1] == "":
-        out.pop()
-    return out
-
-
 def _letter(data, at):
     # one letter: H rows from data[at]; the end mark (the row's last letter) taken off once or twice -> [width, rows]
     rows = []
@@ -164,12 +67,12 @@ def _letter(data, at):
     while r < H[0]:
         ln = data[at + r]
         if r == 0:
-            t = _rtrim_ws(ln)
+            t = rtrim(ln)
             if len(t) > 0:
                 end = t[len(t) - 1]
             elif len(ln) > 0:
                 end = ln[0]
-        t = _rtrim_ws(ln)
+        t = rtrim(ln)
         k = len(t)
         c = 0
         while k > 0 and c < 2 and t[k - 1] == end:
@@ -199,11 +102,11 @@ def _font(name):
     t = load_text("font_" + name)
     if len(t) < 6:
         return 0
-    data = _lines(t)
+    data = lines(t)
     head = data[0]
     if not ((head[0] == "f" or head[0] == "t") and head[1:4] == "lf2"):
         return 0
-    hw = _words(head[5:])
+    hw = words(head[5:])
     if len(hw) < 6:
         return 0
     while len(CH) > 0:
@@ -215,14 +118,14 @@ def _font(name):
         W.append(0)
         k = k + 1
     HB[0] = hw[0]
-    H[0] = _num(hw[1])
-    old = _num(hw[4])
-    comments = _num(hw[5])
+    H[0] = num(hw[1])
+    old = num(hw[4])
+    comments = num(hw[5])
     PDIR[0] = 0
     if len(hw) > 6:
-        PDIR[0] = _num(hw[6])
+        PDIR[0] = num(hw[6])
     if len(hw) > 7:
-        MODE[0] = _num(hw[7])
+        MODE[0] = num(hw[7])
     elif old == 0:
         MODE[0] = 64
     elif old < 0:
@@ -248,7 +151,7 @@ def _font(name):
             first = ln[0:sp]
         if len(first) > 1 and first[0] == "0" and (first[1] == "x" or first[1] == "X"):
             if at + H[0] <= len(data):
-                _keep(_hex(first), _letter(data, at), 0)
+                _keep(hex_num(first), _letter(data, at), 0)
                 at = at + H[0]
     FONT[0] = name
     return 1
@@ -324,9 +227,9 @@ def _smush(left, right):
         pairs.append(["{}", "()<>"])
         pairs.append(["()", "<>"])
     for p in pairs:
-        if _in(left, p[0]) == 1 and _in(right, p[1]) == 1:
+        if has(p[0], left) == 1 and has(p[1], right) == 1:
             return right
-        if _in(right, p[0]) == 1 and _in(left, p[1]) == 1:
+        if has(p[0], right) == 1 and has(p[1], left) == 1:
             return left
     if (m & 8) != 0:
         for pr in [left + right, right + left]:
@@ -354,7 +257,7 @@ def _amount(buf, cur):
         if RTL == 1:
             a = cur[r]
             b = buf[r]
-        bd = len(_rstrip_sp(a)) - 1
+        bd = len(rstrip_ch(a, " ")) - 1
         if bd < 0:
             bd = 0
         ch1 = ""
@@ -362,7 +265,7 @@ def _amount(buf, cur):
             ch1 = a[bd]
         else:
             bd = 0
-        cb = _lead_sp(b)
+        cb = lead(b, " ")
         ch2 = ""
         if cb < len(b):
             ch2 = b[cb]
@@ -471,12 +374,12 @@ def _slot(a):
 def _settings(sl):
     s = ["standard", 80, "auto", "auto"]
     for ln in load_text("figlet_set" + sl).split(chr(10)):
-        w = _words(ln)
+        w = words(ln)
         if len(w) == 2:
             if w[0] == "font":
                 s[0] = w[1]
             elif w[0] == "width":
-                s[1] = _num(w[1])
+                s[1] = num(w[1])
             elif w[0] == "justify":
                 s[2] = w[1]
             elif w[0] == "direction":
@@ -528,11 +431,11 @@ def draw_text(text, font, width, justify, direction):
         r = 0
         while r < H[0]:
             if JUST == "right":
-                rows[r] = _spaces(WIDTH - len(rows[r]) - 1) + rows[r]
+                rows[r] = spaces(WIDTH - len(rows[r]) - 1) + rows[r]
             elif JUST == "center":
                 n = WIDTH - len(rows[r])
                 if n > 0:
-                    rows[r] = _spaces(n // 2) + rows[r]
+                    rows[r] = spaces(n // 2) + rows[r]
             r = r + 1
         out = out + chr(10).join(rows).replace(HB[0], " ") + chr(10)
     return out

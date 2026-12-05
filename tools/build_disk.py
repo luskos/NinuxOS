@@ -888,6 +888,17 @@ def main():
             said, line = add_object(img, tables, thing, name, drawer)
             changed.append('a Figlet font: ' + said)
             added.append(line)
+    pups = os.path.join(ROOT, 'pup')                         # v3.4.38 (T182): the pup packages - text objects pup_NAME
+    if os.path.isdir(pups) and os.listdir(pups):             # (their source, to read; programs have them built in)
+        drawer = project_drawer(img, tables, b'pupkits')
+        for fn in sorted(f for f in os.listdir(pups) if f.endswith('.ptn')):
+            name = 'pup_' + ''.join(ch for ch in fn[:-4].lower() if ch.isalnum() or ch == '_')[:11]
+            text = open(os.path.join(pups, fn), encoding='utf-8').read().replace(chr(13), '')
+            thing = make_object(text.encode('cp1251', 'replace'), ['type:text', 'name:' + name, 'label:' + name, 'kind:pup',
+                                'data:a pup package of PyTon functions (pup/%s)' % fn, 'desktop:no', 'made:build_disk.py'])
+            said, line = add_object(img, tables, thing, name, drawer)
+            changed.append('a pup package: ' + said)
+            added.append(line)
     places(img, tables, changed)                # v3.1.00: room at the top of the cabinet
     later = []                                  # v3.0.99: the cabinet has 63 places; what is no program of the desk
     planned = os.path.join(ROOT, 'apps', 'planned.txt')         # v3.1.47: programs that are only planned - a drawer of their own

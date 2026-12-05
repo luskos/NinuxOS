@@ -21,7 +21,16 @@ JUST = ['auto', 'left', 'center', 'right']
 DIRS = ['auto', 'right-to-left']
 
 
+def pup(name):
+    # a pup package (pup/NAME.ptn) as a Python module, so that `from pup_NAME import ...` works here too (v3.4.38)
+    import types
+    m = types.ModuleType('pup_' + name)
+    exec(compile(open(os.path.join(ROOT, 'pup', name + '.ptn'), encoding='utf-8').read(), name + '.ptn', 'exec'), m.__dict__)
+    sys.modules['pup_' + name] = m
+
+
 def port():
+    pup('strings')
     objs = {'font_standard': open(FLF, encoding='utf-8').read()}
     g = {'load_text': lambda n: objs.get(n, ''), 'save_text': lambda n, t: objs.__setitem__(n, t),
          'ob_count': lambda: 0, 'ob_meta': lambda i, k: ''}

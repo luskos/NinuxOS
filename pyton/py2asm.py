@@ -145,6 +145,13 @@ KINDS = {'int': [0, 7], 'bool': [7], 'str': [1], 'list': [2], 'dict': [3], 'floa
 # Only the functions that are called get into the program.
 LIBRARIES = ('formats', 'tables', 'notices', 'packed', 'sql', 'basedisk', 'storedisk', 'storehere', 'based', 'basehere', 'parcels', 'parcelhere', 'look', 'reach', 'locked', 'serve', 'vdna', 'gpu', 'join', 'sqliteread', 'fmradio', 'slide', 'uiform', 'deskpart')
 
+PUP = os.path.join(os.path.dirname(HERE), 'pup')     # v3.4.38 (T182): the pup packages (pup/NAME.ptn -> pup_NAME)
+
+
+def is_pup(module):
+    return bool(module) and module.startswith('pup_') and os.path.isfile(os.path.join(PUP, module[4:] + '.ptn'))
+
+
 NOT_YET = {ast.Import: 'import', ast.With: 'with', ast.Yield: 'yield',
            ast.YieldFrom: 'yield', ast.AsyncFunctionDef: 'async', ast.Await: 'await',
            ast.Nonlocal: 'nonlocal', ast.NamedExpr: ':='}
@@ -1137,10 +1144,12 @@ class Compiler:
         if module in self.libraries_in:
             return
         self.libraries_in.add(module)
-        rest = self.add_source(open(os.path.join(HERE, module + '.ptn'), encoding='utf-8').read(), module + '.ptn',
-                               False, True)
+        path = os.path.join(HERE, module + '.ptn')
+        if is_pup(module):                      # v3.4.38 (T182): a pup package - pup/NAME.ptn, built in the same way
+            path = os.path.join(PUP, module[4:] + '.ptn')
+        rest = self.add_source(open(path, encoding='utf-8').read(), module + '.ptn', False, True)
         for st in rest:
-            if isinstance(st, ast.ImportFrom) and st.module in LIBRARIES and not st.level:
+            if isinstance(st, ast.ImportFrom) and (st.module in LIBRARIES or is_pup(st.module)) and not st.level:
                 self.add_library(st.module)
 
     def compile(self, source, filename):
@@ -1155,8 +1164,9 @@ class Compiler:
                     fail(st, 'libload has one function: from libload import lib_load')
                 self.libload = True
             elif isinstance(st, ast.ImportFrom):
-                if st.module not in LIBRARIES or st.level:
-                    fail(st, 'import is not compiled yet (only: from %s import ...)' % ', '.join(LIBRARIES))
+                if (st.module not in LIBRARIES and not is_pup(st.module)) or st.level:
+                    fail(st, 'import is not compiled yet (only: from %s import ..., or a pup package: from pup_NAME '
+                         'import ...)' % ', '.join(LIBRARIES))
                 self.add_library(st.module)
                 for a in st.names:
                     if a.asname or a.name not in self.funcs:
@@ -1169,6 +1179,9 @@ class Compiler:
                     self.meta = dict(ast.literal_eval(st.value))
                 except ValueError:
                     fail(st, 'META must be a plain dict of texts')
+        pups = sorted(m for m in self.libraries_in if is_pup(m))
+        if pups:                                # v3.4.38 (T182): what the program relies on, in its META
+            self.meta['imports'] = ', '.join(pups)
         self.globals = stores(main_body)
         for name in user:
             for g in sorted(self.funcs[name].globals):

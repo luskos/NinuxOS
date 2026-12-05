@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.4.37 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.4.38 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1182,6 +1182,12 @@ the formats and the rest we shall think of later." So these three stand before t
   a program whose import is missing is not refused - the shell is told what to take (`pup add ...`), does it and closes.
   (d) a mark in META: `imports: none` (stands alone) or the list - seen in the META card. Start with the pieces Figlet
   wrote by hand, as `pup_strings`.
+  **Done (v3.4.38):** (a) without the network: pup/NAME.ptn -> the text object pup_NAME (drawer pupkits); in Deskoff
+  (ring 3, not the kernel - the owner) `pup list`, `pup show NAME`, `pup needs PROGRAM`, `pup add TEXT NAME`;
+  (b) `from pup_NAME import ...` built in by py2asm, META `imports` written by it; (c) at the build: a missing
+  package stops it with its name; on the machine `pup needs` tells; (d) seen with `pup needs`. pup_strings is
+  the first (from Figlet). Left: the META card showing imports; packages fetched from another machine (reach);
+  more packages as ports need them.
 - [ ] **T183. The overhaul - every program known, every QC point clear (the owner, 5 December 2026)** - *his words*: "the
   system looks stable after each iteration, but there are many things now and one by one will take terribly long ...
   at one point an overhaul of everything, to smooth it, with quality, when it is explained from the context of the
@@ -1926,6 +1932,15 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.4.38** **T182 started: pup - packages of PyTon functions (the owner: "the CMD shell of the desk - deskoff - with normal
+rights; no need to go into the kernel for packages; they live in the object and in the cabinet").** A package is
+pup/NAME.ptn: PyTon functions only. A program takes it with `from pup_NAME import ...`; py2asm builds the functions
+straight into the program (the carrier way - nothing to install for it to run) and writes `imports: pup_NAME` into its
+META. The build puts each package into the cabinet as the text object pup_NAME (kind pup, the drawer pupkits) - its
+source, to read. Deskoff has the command `pup`: list, show NAME (its functions and what they do), needs PROGRAM (what
+it relies on), add TEXT NAME (a text of functions kept as a package). The first package, pup_strings (words, rtrim,
+ltrim, rstrip_ch, lead, num, hex_num, has, spaces, lines, is_space), was taken out of Figlet, which now imports it
+(723 cases, 0 differ). No kernel change.
 - [ ] **v3.4.37** **Figlet: a slot per caller; T182 pup and the socket `imports`; T183 the overhaul (the owner, 5 December 2026).**
 `ob_call("figlet", "render", N, 0)` reads figlet_in_N / figlet_set_N and writes figlet_out_N (0: the plain names), so two
 programs drawing at once never take each other's text (723 cases, 0 differ). TODO T182: pup - packages of PyTon
@@ -5706,7 +5721,9 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.37):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.38):
+      184. (v3.4.38) In Deskoff (the console): `pup` lists pup_strings; `pup show strings` its functions; `pup needs figlet`
+says pup_strings is built in and its source is here; `pup needs calc` says it stands alone. Built in a copy, not run.
       183. (v3.4.37) Figlet as in v3.4.36; and with a number: text into figlet_in_7, `ob_call("figlet", "render", 7, 0)` -
 figlet_out_7 has it, figlet_out is not touched. Built in a copy, not run.
       182. (v3.4.36) Figlet: write a text into the object figlet_in (Npad), then in the shell or a program
