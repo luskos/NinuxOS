@@ -683,3 +683,7 @@ No program has a `keys` line yet, so nothing changes until one is given. To try:
   as before. A program that stops with a fault of the page: its name and the `log` lines to Claude.
 - [ ] **Switches, the last row unticked, a restart**: `ownpages` says off.
   **Result:**
+### v3.4.54 - T70 an ended program's memory stays closed to the others - to try
+- [ ] **With `ownpages on`**: start Npad and Engine, close Npad, start Base and a game; work a while -
+  nothing stops, no page fault, no '[shield]' in `log`.
+  **Result:**

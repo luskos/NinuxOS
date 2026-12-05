@@ -23250,7 +23250,11 @@ L_569a1:
         add rdi,0x2000
         mov rsi,r12
         mov edx,r13d
+%ifdef PLAIN_KERNEL
         call mux_pages_user
+%else
+        call near own_guard             ; v3.4.53 (T70): a program's own tables keep an ended one's 8 MB closed
+%endif
 
 L_569d6:
         inc rbx

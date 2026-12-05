@@ -8475,12 +8475,26 @@ own_tables_next:
         inc ecx
         jmp near own_tables_line
 own_tables_done:
+        bts qword [rdi],9               ; v3.4.53: the mark of tables made so (a bit the processor leaves alone)
         inc qword [rel own_made]
         pop r8
         pop rdx
         pop rcx
         pop rax
 own_tables_out:
+        retq
+
+; v3.4.53 (T70): a program that ends gives its 8 MB back - the kernel's heap again (windows, lists, buffers). Till now
+; it was opened in every other program's tables as well, so a program running with `ownpages on` saw that part of the
+; heap from then on. Now tables made by own_tables (the mark: bit 9 of their first line) keep it closed; the kernel's
+; tables and those of programs started before `ownpages on` are opened as before.
+own_guard:                              ; stands for: call mux_pages_user (rdi = a PD, rsi = the 8 MB, edx = 1 open / 0 closed)
+        test edx,edx
+        jz near mux_pages_user
+        bt qword [rdi],9
+        jc near own_guard_keep
+        jmp near mux_pages_user
+own_guard_keep:
         retq
 
 ; ---- v3.1.19: a picture of a program's own, shown with one call (T101) -------------------------------

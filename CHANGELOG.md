@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.4.54** (5 December 2026)
+  - T70: an ended program's 8 MB no longer opened in the tables of programs running with ownpages (own_guard).
 - **v3.4.53** (5 December 2026)
   - T70: ownpages on by default for a machine with no autorun yet; T186 moved to the open tasks.
 - **v3.4.52** (5 December 2026)

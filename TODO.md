@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.4.53 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.4.54 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -143,7 +143,7 @@ the list is made from the entries: an open task with a [vX] step and a "Left"). 
 - **T185** The guards that wait for hardware (from T81 - T89) - last step v3.4.43
 - **T183** The overhaul (the QC run sheet done; left: a page of every program, the programs gone through) - last step v3.4.39
 - **T12** XML - last step v3.4.04
-- **T70** The kernel's own switches of the processor turned on (ownpages on by default; next: the desk on its own tables) - last step v3.4.53
+- **T70** The kernel's own switches of the processor turned on (ownpages on by default, an ended program's memory kept closed; next: the desk on its own tables) - last step v3.4.54
 - **T176** Widgets (dragged, kept on the grid, as their own programs, in the start menu; left: more widgets) - last step v3.4.41
 
 ## The open tasks by kind (the owner, 14 October 2026: "split the tasks: kernel / functions of the OS / interface / programs")
@@ -1570,6 +1570,12 @@ other ways round." A task for each fence; each says what it stops. [Claude's lis
   as the floors in v3.4.49); it ran in QEMU in v3.3.79 (Explorer, Npad, typing). Its row in Switches unticked, it
   stays off. A machine whose autorun is written already keeps it as written - the row ticked turns it on. Next:
   (2b) the desk on tables of its own - to be tried in QEMU before (2c), (3) - (5).]
+  [v3.4.54: read before (2b) - the kernel's tables already close every running program's 8 MB (mux_memory_guard),
+  so the desk cannot reach a program now; tables of its own give it nothing more until SMAP, they are for (2c).
+  Found and closed instead: a program that ended gave its 8 MB back open in EVERY other program's tables - the
+  kernel's heap again (windows, lists, buffers), seen by programs running with `ownpages on`. Tables made by
+  own_tables now carry a mark (bit 9 of their first line, which the processor leaves alone) and keep it closed
+  (own_guard); the kernel's and the older programs' are opened as before. Left: (2b) - (5), the SMAP road.]
 - [x] **T71. Every address a program hands the system is looked at** - the system does for a program what the program may not do itself only if every pointer and length it is given lies in that program's own memory (the confused deputy). A walk through every function of the system's table. [`memory_ok` is there for some.] [v3.3.59: memory_ok itself was short -
   behind the shield it asked only whether the FIRST and the LAST byte were the program's: a block from its own pages
   over the kernel's closed pool (tables of pages, stacks) into its own again passed, and the kernel wrote into its
@@ -2013,6 +2019,12 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.4.54** **T70: an ended program's memory stays closed to the others (built, not run).** A program that ended gave its 8 MB
+back - the kernel's heap again, where windows, lists and buffers go next - and it was opened in every other program's
+tables, so a program running with `ownpages on` saw that part of the kernel's heap from then on. Tables made for
+`ownpages` now carry a mark and keep it closed; the kernel's and the older programs' are as before. Read on the way:
+the kernel's tables already close every running program's memory, so the desk cannot reach a program now - tables
+of its own for the desk are for SMAP, the next step.
 - [ ] **v3.4.53** **T70: every program sees only its own pages, from the start (built, not run).** A machine with no autorun written yet
 starts with `ownpages on` beside the floors (Switches' AUTORUN_FIRST, as in v3.4.49): a program started then gets
 tables where the kernel's heap, the cabinet's objects and every other program's memory are closed to it - and with
@@ -5903,7 +5915,8 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.53):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.54):
+      200. (v3.4.54) With ownpages on: programs started and closed in turn, a while of work - nothing stops, no page fault.
       199. (v3.4.53) A fresh stick: `ownpages` says on, programs run as before; unticked in Switches and restarted - off.
       198. (v3.4.52) Libtry and Codex load their libraries and work; a store program starts; no "[shield]" or page fault in log.
       197. (v3.4.51) Two machines: serve on / get IP NAME of a shared page - kept; a name not there answers with the right words.
