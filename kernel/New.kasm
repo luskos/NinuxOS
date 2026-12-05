@@ -1015,6 +1015,8 @@ door_check:                             ; r11 = the door; rdi, rsi, rdx, rcx as 
         je near api_guard
         cmp r11,43
         jae near api_guard
+        cmp r11,8                       ; v3.3.81 (T71a): poll - from the program's own queue, not the keyboard itself
+        je near door_poll_route
         cmp r11,12                      ; v3.3.66 (T73): the search by number and by name - through the program's keys
         je near door_keyed
         cmp r11,13
@@ -1071,6 +1073,23 @@ door_check_ok:
 door_check_fine:
         pop rax
         jmp near api_guard
+; ---- v3.3.81 (T71a): a program behind the shield polled the keyboard itself (door 8 -> api_poll), so whoever
+; asked first took the key - typing meant for another window could be read. Now its poll is the desk's own
+; (p_554d2): the program's queue, which the desk fills only for the window in front; an empty queue gives the
+; turn to the desk, which reads the keyboard (v3.3.80 tried it without that turn: the first letter and no more).
+; The desk itself (no task, or task 0) reads the keyboard as before.
+door_poll_route:
+        lea r10,[rel door_poll_tab - 64]        ; [r10 + 8*8] = door_poll
+        ret
+door_poll_tab:  dq door_poll
+door_poll:
+        mov rax,[rel mux_turn_of]
+        cmp rax,-1
+        je near api_poll
+        test rax,rax
+        jz near api_poll
+        jmp near p_554d2
+
 door_check_no:
         pop rbx
         pop rax

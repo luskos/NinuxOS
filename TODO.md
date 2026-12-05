@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.3.80 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.3.81 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1705,6 +1705,16 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.3.81** **T71a: a program behind the shield takes its keys from its own queue; the Xperia PLAY starts NinuxOS Mobile by
+itself.** Door 8 (poll) of a program behind the shield led to the keyboard itself, so whoever asked first took the
+key - typing meant for another window could be read. Now it is the desk's own poll (p_554d2): the program's queue,
+which the desk fills only for the window in front, and an empty queue gives the turn to the desk, which reads the
+keyboard (v3.3.80 tried it without that turn: the first letter and no more). The desk itself reads the keyboard as
+before. Built in a copy, not tried in QEMU. And the phone (T125): the boot image is a constructor
+(pyton/examples/carry/cardboot.py) that looks for NinuxOS Mobile on the SD card, in the phone's memory, in the image
+itself, and else waits for `python tools/mobile2.py stream` from the PC; `NX_CARRY_PHONE=1 python tools/mobile2.py
+card` puts it inside - the owner saw it start on its own. The phone's screen took only one picture per start that
+day (the kernel's update waits for a "sent" signal that does not come); notes in the constructor.
 - [ ] **v3.3.80** **T71a's keys fix tried in QEMU and taken back; T177 written.** Leading "poll" behind the shield to a program's own
 queue: first the desk heard nothing (it must read the keyboard itself), then the console took its first letter and
 no more - so it is taken back, the keys as in v3.3.79. What it showed is in T71a: programs behind the shield take
@@ -5108,7 +5118,10 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.80):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.81):
+      127. (v3.3.81, T71a) open a program behind the shield (Deskoff, Npad) and another window; type into each in turn - the
+letters go only to the window in front, all of them, not only the first. If the keys stop: tell Claude, it is
+door_poll in kernel/New.kasm (three lines to take back).
       126. *A program started from the store (v3.3.22)*: Explorer - archive - "storetry" - F4; The store - programs - Enter on
 storetry: it runs, sees an empty store top, "one step back: False"; the cabinet's Storetry then shows "@storetry/".
       125. *A program kept in the store (v3.3.21)*: Explorer - archive - type "storetry" - F4: "kept in the store as
