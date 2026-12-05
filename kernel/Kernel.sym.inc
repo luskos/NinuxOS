@@ -6093,3 +6093,5 @@ kpool_pages equ 0x0
 kpool_alloc equ 0x0
 ct_equal32 equ 0x0
 hid_new equ 0x0
+
+chance_stir equ 0x134717

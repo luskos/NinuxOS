@@ -16,6 +16,7 @@
 ; adapter does not obey them keeps its picture; the lamp behind a laptop's screen stays on
 ; (that needs the graphics driver or ACPI: TODO.md, "sleep, the lid, brightness").
 display_key:                            ; al = the key that went down (its scan code)
+        call chance_stir                ; v3.3.82 (T90): the moment of the key, for chance
         push rdx                        ; v3.3.77 (T88): somebody is here
         mov rdx,[rel clock_ticks]
         mov [rel away_last],rdx
@@ -1691,6 +1692,23 @@ random_mix_none:
         pop rdx
         pop rcx
 random_mix_out:
+        xor rax,[rel chance_pool]       ; v3.3.82 (T90): the times of keys and of the network's frames
+        retq
+
+; ---- v3.3.82 (T90): chance from what nobody plans - the moment of every key (display_key: the built-in and the USB
+; keyboards both pass it) and of every frame the network brings (net_frame), to the processor's cycle, stirred into
+; one word that random_bytes mixes in before its hash.
+chance_pool:    dq 0x9e3779b97f4a7c15
+chance_stir:
+        push rax
+        push rdx
+        rdtsc
+        shl rdx,0x20
+        or rax,rdx
+        rol qword [rel chance_pool],13
+        xor [rel chance_pool],rax
+        pop rdx
+        pop rax
         retq
 
 guard_who:      times 20 db 0

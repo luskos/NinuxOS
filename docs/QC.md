@@ -359,3 +359,8 @@ No program has a `keys` line yet, so nothing changes until one is given. To try:
   **Result:**
 - [x] **the Xperia PLAY (T125)**: the constructor in the boot image finds NinuxOS Mobile (card, memory, the image,
   or the PC by `mobile2.py stream`). **Result:** the owner saw it start on its own.
+
+### v3.3.82 - chance from the moments of keys and of the network (T90) - to try
+- [ ] **keys, the network, Source and the data key** work as before (chance_stir is called at every key and frame).
+  Built in a copy, not run.
+  **Result:**

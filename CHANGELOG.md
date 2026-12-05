@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.3.82** (4 December 2026)
+  - Chance mixed with the moments of keys and of the network's frames (T90); the phone's slide-mode refresh bug noted (T125).
 - **v3.3.81** (4 December 2026)
   - A program behind the shield takes its keys from its own queue, not the keyboard (T71a); the Xperia PLAY's constructor finds NinuxOS Mobile on the card, in memory, in the image or from the PC (T125).
 - **v3.3.80** (4 December 2026)

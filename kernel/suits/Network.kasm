@@ -886,6 +886,7 @@ L_86dd1:
 ; a part of net (named by where it lies; not read yet)
 ; a frame that came: on to ARP (0x0806) or to IP (0x0800)
 net_frame:
+        call chance_stir                ; v3.3.82 (T90): the moment a frame came, for chance
         cmp esi,0x2a
         jc short L_86df0
         cmp esi,0x7f0                   ; v3.3.76 (T77): no longer than a buffer holds - whatever the card says

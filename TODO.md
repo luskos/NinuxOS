@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.3.81 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.3.82 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -824,7 +824,11 @@ the formats and the rest we shall think of later." So these three stand before t
   new parts in PyTon, a thin layer of assembly for each architecture. A first step when it is taken up: RISC-V in
   QEMU. Belongs with "Every architecture" above.]
 
-- [ ] **T125. [NinuxOS Mobile is its own line since M0.1.01 (VERSION_MOBILE, docs/MOBILE_CHANGELOG.md); M0.1.02: `python tools/mobile.py` - run first, then Search + cable; M0.2.00: the mockup itself is the look (tools/mobile/build_res.py -> build/carry/mobile.res, Inter + open emoji), phone.py its player; M0.3.00: pinch zoom, upright/sideways, the cast ticker, Notes real with the sideways keyboard - the road to nothing mocked: docs/MOBILE_ROADMAP.md; one core with the PC (must / optional, security first): docs/MOBILE_CORE.md; v3.2.73: NinuxOS Mobile - the phone's own face after the owner's mockup (pyton/examples/carry/phone.py, docs/XPERIA_PLAY.md); next: the apps' ASMO objects] NinuxOS on a telephone, carried by the telephone's own Linux kernel (the owner, 14 October 2026; to be decided)** -
+- [ ] **T125. [v3.3.82, the owner on the Xperia PLAY: NinuxOS Mobile from the boot image runs, but it stopped while
+  Tetris was played with the slider open - "a bug with the refresh in slide mode". The screen's update can hang (the
+  kernel waits for a "sent" signal of the display chip that may not come); the constructor makes the screen ready
+  first (cardboot.py prime). To do: phone.py's own update that cannot stick - in a child, or the chip started by hand
+  (MDP registers via /dev/mem) when the kernel's does not return.] [NinuxOS Mobile is its own line since M0.1.01 (VERSION_MOBILE, docs/MOBILE_CHANGELOG.md); M0.1.02: `python tools/mobile.py` - run first, then Search + cable; M0.2.00: the mockup itself is the look (tools/mobile/build_res.py -> build/carry/mobile.res, Inter + open emoji), phone.py its player; M0.3.00: pinch zoom, upright/sideways, the cast ticker, Notes real with the sideways keyboard - the road to nothing mocked: docs/MOBILE_ROADMAP.md; one core with the PC (must / optional, security first): docs/MOBILE_CORE.md; v3.2.73: NinuxOS Mobile - the phone's own face after the owner's mockup (pyton/examples/carry/phone.py, docs/XPERIA_PLAY.md); next: the apps' ASMO objects] NinuxOS on a telephone, carried by the telephone's own Linux kernel (the owner, 14 October 2026; to be decided)** -
   "it will be hard, from the side of the corporations, to take Linux out of Android - it is a Linux kernel, if I am right ...
   can we find a minimal version, the kernel of Linux alone, that we use as the carry system: the telephone knows it and starts
   well, and from there on it loads our operating system?" [Claude: yes, and it is the realistic road - but the carrier has to be
@@ -1443,7 +1447,8 @@ other ways round." A task for each fence; each says what it stops. [Claude's lis
   the secure channel) compared in even time (ct_equal32; repe cmpsb stopped at the first wrong byte, and how long it
   took told how much was right). The other repe cmpsb compare what is not secret (names, public keys, a PIN with its
   own repetition, sectors). random_bytes takes the processor's own chance too (RDRAND where CPUID says it, XORed into
-  the clock's word before the hash). Left: the times of keys and of the network mixed in.]
+  the clock's word before the hash). Left: the times of keys and of the network mixed in.] [v3.3.82: made - chance_stir (New.kasm) stirs one word with the processor's
+  cycle at every key (display_key) and every frame the network brings (net_frame); random_mix XORs it in.]
 
 ### H. Last of all (the owner, 11 October 2026: "leave Chinese and Hindi for later, at the end of the list - it loses priority now")
 
@@ -1705,6 +1710,11 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.3.82** **T90: chance from the moments of keys and of the network.** random_bytes took the clock and the processor's
+own chance (RDRAND); now also one word stirred by the processor's cycle at every key (display_key - the built-in and
+the USB keyboards both pass it) and at every frame the network brings (net_frame): chance_stir in kernel/New.kasm,
+mixed in by random_mix. Built in a copy, not tried in QEMU. And the owner's note from the phone: NinuxOS Mobile
+stopped while Tetris was played with the slider open - in T125.
 - [ ] **v3.3.81** **T71a: a program behind the shield takes its keys from its own queue; the Xperia PLAY starts NinuxOS Mobile by
 itself.** Door 8 (poll) of a program behind the shield led to the keyboard itself, so whoever asked first took the
 key - typing meant for another window could be read. Now it is the desk's own poll (p_554d2): the program's queue,
@@ -5118,7 +5128,9 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.81):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.82):
+      128. (v3.3.82, T90) nothing to see: keys, the network and anything that makes a key (Source, the data key, the secure
+channel) work as before.
       127. (v3.3.81, T71a) open a program behind the shield (Deskoff, Npad) and another window; type into each in turn - the
 letters go only to the window in front, all of them, not only the first. If the keys stop: tell Claude, it is
 door_poll in kernel/New.kasm (three lines to take back).
