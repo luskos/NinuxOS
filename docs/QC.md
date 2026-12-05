@@ -674,3 +674,7 @@ No program has a `keys` line yet, so nothing changes until one is given. To try:
 - [ ] **get between two machines**: `serve on` on one, `get IP NAME` of a shared page on the other - kept;
   a name not there says 'There is no object of that name there.' (not a wrong line); a program's name is refused.
   **Result:**
+### v3.4.52 - T69 the code of store programs and libraries closed to writing - to try
+- [ ] **Libtry and Codex**: they load their libraries and work as before (Wordkit's words come); a store
+  program starts and works; no '[shield]' or page fault in `log`.
+  **Result:**

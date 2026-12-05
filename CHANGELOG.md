@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.4.52** (5 December 2026)
+  - T69: the code of store programs and of libload's libraries closed to writing once in place; the kernel and the desk go on under T70.
 - **v3.4.51** (5 December 2026)
   - T76: the network suit's tables of the kinds that may travel and of the answers' words by name (stale since v3.3.76); nothing comes by the net to be run.
 - **v3.4.50** (5 December 2026)

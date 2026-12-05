@@ -3639,6 +3639,8 @@ kpool_mem_heap:
         retq
 
 nx_alloc:                               ; 0xB0: rdi = bytes -> rax; bit 62 of rdi: the memory is for code (libload)
+        bt rdi,61                       ; v3.4.52 (T69): bit 61 - the code is in place, close it to writing
+        jc near nx_close
         btr rdi,62
         jnc near p_56c67
         call p_56c67
@@ -3656,6 +3658,85 @@ nx_alloc:                               ; 0xB0: rdi = bytes -> rax; bit 62 of rd
         jmp near nx_code_block
 nx_alloc_no:
         pop rcx
+        retq
+
+; v3.4.52 (T69): a library's code closed to writing. libload copies the code into a block it asked for code (bit 62),
+; gives it its addresses, and then asks 0xB0 with bit 61 and the block: its pages become read only. Only pages that
+; may run are closed (a page of data is never touched - the call stops there), only in the asking program's own 8 MB,
+; and never the block of its own object (the kernel writes in its first page). rax = 1 closed, 0 not.
+nx_close:
+        push rcx
+        push rdx
+        push r8
+        push r9
+        push rdi
+        btr rdi,61
+        mov r9,rdi
+        cmp byte [rel nx_on],0x0
+        je near nx_close_no
+        mov ecx,r9d
+        and ecx,0xfff
+        cmp ecx,0x10                    ; a block of an arena starts 0x10 after a page
+        jne near nx_close_no
+        call mux_this_task
+        test rax,rax
+        jz near nx_close_no
+        mov rcx,[rax+0x160]             ; the program's own 8 MB
+        test rcx,rcx
+        jz near nx_close_no
+        cmp r9,[rax+0x40]               ; not its object
+        je near nx_close_no
+        cmp r9,[rax+0x48]
+        je near nx_close_no
+        cmp r9,rcx
+        jb near nx_close_no
+        lea r8,[rcx+0x800000]
+        cmp r9,r8
+        jae near nx_close_no
+        mov r8,[rax+0x170]
+        test r8,r8
+        jz near nx_close_no
+        add r8,0x6000                   ; its 4 tables of 4 KB pages
+        mov rdx,0x414e455241            ; 'ARENA' at the block's head
+        cmp [r9-0x8],rdx
+        jne near nx_close_no
+        mov rax,r9
+        sub rax,rcx
+        shr rax,12                      ; the block's first page in the 8 MB
+        mov rcx,[r9-0x10]               ; its pages
+        test rcx,rcx
+        jz near nx_close_no
+nx_close_page:
+        cmp rax,0x800
+        jae near nx_close_done
+        bt qword [r8+rax*8],63          ; a page of data: not closed, and nothing after it
+        jc near nx_close_done
+        btr qword [r8+rax*8],1
+        inc rax
+        dec rcx
+        jnz near nx_close_page
+nx_close_done:
+        mov rax,cr3                     ; what was cached of the pages forgotten
+        mov cr3,rax
+        mov eax,0x1
+        jmp near nx_close_out
+nx_close_no:
+        xor eax,eax
+nx_close_out:
+        pop rdi
+        pop r9
+        pop r8
+        pop rdx
+        pop rcx
+        retq
+
+; v3.4.52 (T69): a program of the store is closed as a program of the cabinet (nx_object): its code pages read only,
+; its values' pages never run - when py2asm made it (it says where its code ends: 'CODE'); else as before.
+nx_store:                               ; rdi = the store program's object, in place and its addresses set
+        push rbx
+        mov rbx,rdi
+        call nx_object                  ; (it also sets [rbx+0x40] to 0, as was done here)
+        pop rbx
         retq
 
 SHADOW equ 10
@@ -10997,7 +11078,7 @@ store_task_sum_ok:
         mov dword [rdi+0x4c],0xffffffff ; no identity of the cabinet: the shield takes it for no object of the system
         call ob_relocate                ; set for where it lies (it was kept as it lies on the disk)
         mov rdi,[rel store_task_copy]
-        mov qword [rdi+0x40],0x0
+        call nx_store                   ; v3.4.52 (T69): [rdi+0x40] = 0, and its code closed to writing
         mov rdx,[rel d_56490]
         mov [rdx+0x40],rdi
         mov [rdx+0x48],rdi

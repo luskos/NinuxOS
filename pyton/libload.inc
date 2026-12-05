@@ -72,6 +72,8 @@ rt_lib_link:                            ; rdi = the library's DATA -> rax = what
         dec r13
         jmp .fix
 .run:
+        mov rdi, r12                    ; v3.4.52 (T69): the code in place and named - from now never written
+        call plat_code_done
         mov eax, [rbx + 12]
         add rax, r12
         call rax
@@ -175,7 +177,13 @@ plat_lib_find:                          ; rdi = a name -> rax = the DATA of the 
 .no:
         xor eax, eax
         ret
+plat_code_done:                         ; (Windows: the code stays as VirtualAlloc gave it)
+        ret
 %else
+plat_code_done:                         ; NinuxOS (v3.4.52, T69): rdi = the code - its pages closed to writing (bit 61)
+        bts rdi, 61
+        jmp plat_alloc
+
 plat_alloc_code:                        ; NinuxOS (v3.3.35, T69): memory whose pages may be run - bit 62 of the size
         bts rdi, 62                     ; asks it; the rest of the program's memory is never run (NX)
         jmp plat_alloc

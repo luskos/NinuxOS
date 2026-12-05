@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.4.51 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.4.52 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -144,7 +144,6 @@ the list is made from the entries: an open task with a [vX] step and a "Left"). 
 - **T185** The guards that wait for hardware (from T81 - T89) - last step v3.4.43
 - **T183** The overhaul (the QC run sheet done; left: a page of every program, the programs gone through) - last step v3.4.39
 - **T12** XML - last step v3.4.04
-- **T69** Data is never carried out, code is never written - last step v3.3.36
 - **T70** The kernel's own switches of the processor turned on - last step v3.3.54
 - **T176** Widgets (dragged, kept on the grid, as their own programs, in the start menu; left: more widgets) - last step v3.4.41
 
@@ -1503,7 +1502,13 @@ The owner: "everything you know of how software is broken into and of the danger
 protection; not for all of it perhaps, but for the bulk of what can make us trouble: CPU, GPU, RAM, the network and
 other ways round." A task for each fence; each says what it stops. [Claude's list.]
 
-- [ ] **T69. Data is never carried out, code is never written** - the processor's own switch for it (NX) on every page of data, and pages of code closed to writing - the kernel's own first. Stops the commonest way in: bytes smuggled in as data and then run. [Trainman's second rule, kept by the processor.] [v3.3.32, read: a program's code lies in its own 8 MB together with its heap and stack (the object is copied there; the store's programs and libload's libraries too), so NX needs the code apart first - a layout of a program's memory with code pages and data pages, then EFER.NXE.] [v3.3.35: done for a program's own 8 MB - 4 KB pages, all NX but the pages code is copied into (the object, a store program, a library by libload); `switches` counts them. Left: code pages closed to writing (py2asm keeps a program's values beside its code - they need pages of their own first), the kernel's own memory, the desk (task 0, the kernel's tables).] [v3.3.36: a PyTon program's code pages are closed to writing and its values' pages never run (py2asm puts the values in pages of their own, 'CODE' says where). Left: the programs of the store and libraries of libload (no 'CODE': only NX), and the kernel and the desk - they run in the kernel's tables of 2 MB pages, where code and data share pages; the desk needs tables of its own first (as for SMEP, T70).]
+- [x] **T69. Data is never carried out, code is never written** - the processor's own switch for it (NX) on every page of data, and pages of code closed to writing - the kernel's own first. Stops the commonest way in: bytes smuggled in as data and then run. [Trainman's second rule, kept by the processor.] [v3.3.32, read: a program's code lies in its own 8 MB together with its heap and stack (the object is copied there; the store's programs and libload's libraries too), so NX needs the code apart first - a layout of a program's memory with code pages and data pages, then EFER.NXE.] [v3.3.35: done for a program's own 8 MB - 4 KB pages, all NX but the pages code is copied into (the object, a store program, a library by libload); `switches` counts them. Left: code pages closed to writing (py2asm keeps a program's values beside its code - they need pages of their own first), the kernel's own memory, the desk (task 0, the kernel's tables).] [v3.3.36: a PyTon program's code pages are closed to writing and its values' pages never run (py2asm puts the values in pages of their own, 'CODE' says where). Left: the programs of the store and libraries of libload (no 'CODE': only NX), and the kernel and the desk - they run in the kernel's tables of 2 MB pages, where code and data share pages; the desk needs tables of its own first (as for SMEP, T70).]
+  [v3.4.52: closed for the programs (built, not run) - a program of the store is closed as one of the cabinet
+  (its code pages read only, its values never run, when py2asm made it); a library of libload, once copied in
+  and given its addresses, asks 0xB0 with bit 61 and its pages become read only (only pages that may run, only
+  in the program's own 8 MB, never its object). Every program's code is now never written and its data never
+  run. What is left is the kernel's and the desk's own memory - 2 MB pages where code and data lie together;
+  it needs the desk's own tables first, the same step as SMEP/SMAP, so it goes on under T70.]
 - [ ] **T70. The kernel's own switches of the processor turned on** - SMEP (the kernel never carries out a program's memory), SMAP (never reads it by mistake), UMIP (a program cannot ask where the kernel's tables lie), write-protect in ring 0. Each is one bit; each closes a family of attacks. [v3.3.32: SMEP is on for the turn of every program with memory of its own (work_turn) and off for the desk's (task 0 runs in ring 0 from a program's memory) and around the build's own objects the kernel runs in ring 0 (hw_call: the keeper, acpi ...); found in QEMU - the keeper stopped the machine before. WP and UMIP on since v3.1.50. Left: SMEP for the desk (the desk as a ring-3 task), SMAP (a guard around every reach into a program's memory).] [v3.3.37: the desk does run in ring 3 (through the shield), but in the kernel's tables, where every page over 2 MB is open to ring 3 - the kernel's tables of pages for programs and the tasks' kernel stacks are now in 4 MB closed to it (kpool). SMEP for the desk's turn stops the machine (QEMU resets once the first program starts; seen twice) - something of the kernel still runs from the open pages in the desk's turn; to be found. Left also: the kernel's heap itself is open to ring 3 (windows' pictures, lists, the network's buffers) - it needs two heaps, the objects' (open) and the kernel's (closed).] [v3.3.38: the closed heap (kpool, 16 MB) holds besides the keys, the Sentinel's lists, the ring-0 stack of hw_call, the keeper's rooms, the list of windows and the rings of AHCI, USB, the GPU. Left open, as they must be: the cabinet's objects, the programs' memory, the windows' pictures (the runtime draws into its own), the shield's doors (writable by ring 3 - a page of their own, read-only, next). Not moved yet: the network's buffers, the photon, the split and scale buffers - each to be checked for a reader in ring 3 first.] [v3.3.39: the doors moved to a page ring 3 reads and runs but cannot write; the network card's rings in the closed heap. Left: the floors on from the start (off since v3.1.24: the desk did not start with them on the Y520 - to be tried there with `floors on`), SMEP for the desk's turn, the photon, the split and scale buffers.] [v3.3.42: SMEP for the desk's turn while it runs in ring 3 behind the shield (work_turn: d_16250); the trial passed four QEMU runs. Left: SMAP, the photon, the split and scale buffers, the floors on from the start.. The photon, split and scale buffers stay in the open heap, decided (4 December 2026): they hold only dots - written by ring 3 they could spoil the picture, never give it a way down; and they are big (a screen each, the photon's 22) - in the closed heap's 16 MB they would push out what must be there (tables of pages, stacks, keys, which then would fall back to the open heap). SMAP: every place the kernel reads or writes a program's memory (memory_ok and the copies after it, the doors, the relay, the pictures) must be opened by STAC and closed by CLAC first - a pass over all of them, then the bit, tried on the Y520] [v3.3.49, the SMAP pass looked at before it is made: it cannot be a pass over "the reaches into a program's
   memory" yet. SMAP stops the kernel on ANY page marked for ring 3, and in the kernel's tables every page over 2 MB is
   (shield_map, New.kasm "v3.3.37"): the kernel's open heap - windows, lists, the network's buffers, the photon - is
@@ -1560,6 +1565,8 @@ other ways round." A task for each fence; each says what it stops. [Claude's lis
   (5) the instructions as 3-byte NOPs at those places (0F 1F 00), written over with STAC 0F 01 CB / CLAC 0F 01 CA at
   the start only where CPUID 7 says SMAP (bit 20 of EBX) - write-protect off for that moment - then CR4 bit 21.
   Waits for the owner's run of `ownpages on`.]
+  [v3.4.52: T69's last part comes here - once the desk has its own tables, the kernel's and the desk's code pages
+  closed to writing and their data pages never run (4 KB pages where code and data meet).]
 - [x] **T71. Every address a program hands the system is looked at** - the system does for a program what the program may not do itself only if every pointer and length it is given lies in that program's own memory (the confused deputy). A walk through every function of the system's table. [`memory_ok` is there for some.] [v3.3.59: memory_ok itself was short -
   behind the shield it asked only whether the FIRST and the LAST byte were the program's: a block from its own pages
   over the kernel's closed pool (tables of pages, stacks) into its own again passed, and the kernel wrote into its
@@ -2003,6 +2010,12 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.4.52** **T69 done for the programs: their code is never written, their data never run (built, not run).** A program of the
+store is now closed as one of the cabinet: its code pages read only, its values' pages never run (when py2asm made
+it). A library of libload, once copied into the program and given its addresses, asks the kernel to close its pages
+(0xB0 with bit 61): only pages that may run, only in the program's own 8 MB, never the block of its object. Left is
+the kernel's and the desk's own memory, where code and data share 2 MB pages - the desk's own tables first, the same
+step as SMEP/SMAP: it goes on under T70.
 - [ ] **v3.4.51** **T76 done: nothing comes by the net to be run (built, not run).** Meta Net carries only plain objects - no code - of
 the kinds page, style, image and text; a page's PyTon script is compiled by the build, never on the machine. Two
 tables of the network suit were bare bytes pointing to the places the data had before v3.3.76: the list of the kinds
@@ -5881,7 +5894,8 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.51):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.52):
+      198. (v3.4.52) Libtry and Codex load their libraries and work; a store program starts; no "[shield]" or page fault in log.
       197. (v3.4.51) Two machines: serve on / get IP NAME of a shared page - kept; a name not there answers with the right words.
       196. (v3.4.50) A start as usual: the shell's lines say the map is whole, the desk comes by itself as before.
       195. (v3.4.49) On the Y520 with no autorun: the desk starts, `floors` in Deskoff says they stand; Switches shows the floors
