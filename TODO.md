@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.4.35 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.4.36 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1166,7 +1166,9 @@ the formats and the rest we shall think of later." So these three stand before t
   an instance -> a source, a method's answer -> a product, inheritance flattened - the object carries the functions
   it needs, small value classes melted into numbers and lists, state into the source), one example both ways, and
   how a port goes (checked by the same sources giving the same products). With T160, T165, T179 Pine, Trainman.
-  Left: a first real port by it, to prove the sheet (a small open-source program the owner names).
+  The first real port (v3.4.36): pyfiglet (MIT) -> the object `figlet` (apps/Figlet.asmo; the font font_standard),
+  same products as the original - test/figlet/figlet_test.py, 722 cases, 0 differ. Left: bigger ports by it
+  (T160, T165).
 - [x] **T15. The desk starts first** - "I am tired of typing desktop": the system starts into the desk; who needs the shell goes in from the menu; with no desk - the shell. [Done in v3.0.95; the owner: "the desk is first at the start".]
 - [x] **T16. From the shell into the desk by the Windows key** - the other way: tapped twice, so that it is not done by chance. [Done in v3.0.95; the owner: "the double key works".]
 - [x] **T17. A loading screen** (the owner, 30 November 2026: keep the lines of the start as they are - no loading screen.)
@@ -1902,6 +1904,14 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.4.36** **T181: the first port by docs/OOP_TO_OP.md - pyfiglet (MIT) became the object `figlet` (apps/Figlet.asmo).**
+Big letters made of letters. pyfiglet's classes became one object: FigletFont -> a source (the text object
+font_standard, assets/figlet/standard.flf, in the drawer figlets), FigletBuilder -> the state of one call,
+FigletProduct -> the product figlet_out, Figlet's arguments -> the source figlet_set (font, width, justify,
+direction), the text -> the source figlet_in. Sockets: render, fonts. The rules of putting letters together
+(smushing, the hard blank, breaking at the last blank, right to left, justify) are pyfiglet's, rule by rule.
+test/figlet/figlet_test.py puts the port and the original side by side: 722 cases, 0 differ. build_disk: the
+Sentinel's list skips a drawer that is new in the build (it is not in the base image).
 - [ ] **v3.4.35** **T181: from OOP to OP - docs/OOP_TO_OP.md (the owner, 5 December 2026).** Ported OOP code is rewritten into objects,
 not translated: a class becomes an object with the functions it needs as sockets, an instance a source, an answer a
 product, inheritance flattened, small value classes melted into numbers and lists. The page is the AHA sheet - each
@@ -5668,7 +5678,10 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.35):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.36):
+      182. (v3.4.36) Figlet: write a text into the object figlet_in (Npad), then in the shell or a program
+`ob_call("figlet", "render", 0, 0)` - figlet_out holds the big letters. figlet_set may say `width 40`,
+`justify center`. Built in a copy, not run.
       181. (v3.4.35) nothing to try - a page to read: docs/OOP_TO_OP.md.
       180. (v3.4.34) leave the machine idle as long as it used to hang, then type and move the mouse; look in the log for
 "[ps2] a byte waited in the port with no interrupt".

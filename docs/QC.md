@@ -591,3 +591,8 @@ No program has a `keys` line yet, so nothing changes until one is given. To try:
   The log (`log` in the shell) may say `[ps2] a byte waited in the port with no interrupt - taken` - then that was
   the hang. Kernel changed - built in a copy, not run.
   **Result:**
+### v3.4.36 - Figlet, the first port - to try
+- [ ] **Figlet**: write `Hi` into the text object figlet_in (Npad), then `ob_call("figlet", "render", 0, 0)`;
+  figlet_out holds `Hi` in big letters (6 lines). With figlet_set `justify center` they stand in the middle.
+  Checked against the original pyfiglet on the PC (722 cases the same); built in a copy, not run.
+  **Result:**

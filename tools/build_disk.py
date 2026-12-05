@@ -515,6 +515,8 @@ def seal(img, base, tables, seed, old_public, added):
     added: (the name of a line, the place in a table) of the objects the build put in"""
     place = None
     for t in tables:
+        if t.at + 16 + 32 * TABLE_PLACES > len(base):      # v3.4.36: a drawer new in this build is not in the base
+            continue
         for e, name, lba, sectors, ident in t.entries(base):
             if name == 'sentinel':
                 place = e
@@ -542,6 +544,8 @@ def seal(img, base, tables, seed, old_public, added):
     # which place of which table each line of the list speaks of: found by the hash it has now
     by_hash = {}
     for t in tables:
+        if t.at + 16 + 32 * TABLE_PLACES > len(base):      # v3.4.36: (as above) not in the base
+            continue
         for e, name, lba, sectors, ident in Table(base, t.at).entries(base):
             if object_size(base, lba * SECTOR):
                 by_hash[object_hash(base, lba * SECTOR)] = (name, type_at(base, lba))
@@ -872,6 +876,17 @@ def main():
                                        'data:%s, %d bytes (a sample of assets/samples)' % (kind, len(data)), 'desktop:no', 'made:build_disk.py'])
             said, line = add_object(img, tables, thing, name, drawer)
             changed.append('a sample: ' + said)
+            added.append(line)
+    figlet = os.path.join(ROOT, 'assets', 'figlet')          # v3.4.36 (T181): the fonts of Figlet - text objects font_NAME
+    if os.path.isdir(figlet) and os.listdir(figlet):         # (read by apps/Figlet.asmo; each font's licence is in its header)
+        drawer = project_drawer(img, tables, b'figlets')
+        for fn in sorted(f for f in os.listdir(figlet) if f.endswith('.flf')):
+            name = 'font_' + ''.join(ch for ch in fn[:-4].lower() if ch.isalnum() or ch == '_')[:10]
+            text = open(os.path.join(figlet, fn), encoding='utf-8').read().replace('\r\n', '\n')
+            thing = make_object(text.encode('cp1251', 'replace'), ['type:text', 'name:' + name, 'label:' + name, 'kind:figlet',
+                                'data:a FIGlet font (%s), its licence in its header' % fn, 'desktop:no', 'made:build_disk.py'])
+            said, line = add_object(img, tables, thing, name, drawer)
+            changed.append('a Figlet font: ' + said)
             added.append(line)
     places(img, tables, changed)                # v3.1.00: room at the top of the cabinet
     later = []                                  # v3.0.99: the cabinet has 63 places; what is no program of the desk

@@ -1,0 +1,554 @@
+# Figlet.asmo - big letters made of letters (FIGlet), as an object of NinuxOS (v3.4.36; T181 - the first port).
+#
+# The owner (5 December 2026): "we want to port something ... written in OOP, made in OP". A port of pyfiglet
+# (github.com/pwaller/pyfiglet, MIT - (c) 2007-2018 Christopher Jones, Stefano Rivera, Peter Waller and others),
+# rewritten by docs/OOP_TO_OP.md, not translated:
+#   OOP (pyfiglet)                              OP (here)
+#   class Figlet, FigletRenderingEngine          the object figlet: its socket render
+#   class FigletFont (a parsed font in memory)   a source: the font as it is (font_standard, an .flf text) - read
+#                                                into two lists (CH, W) when a render needs a font not read yet
+#   class FigletBuilder (its 12 fields)          the state of one render: lists and numbers of this object, made
+#                                                anew by each call - nothing outlives the call but the product
+#   class FigletProduct, FigletString            the product: the text object figlet_out
+#   Figlet(font=, width=, justify=) arguments    a source: figlet_set ("font standard", "width 80", "justify auto")
+#   renderText(text)                             a source: figlet_in, the text to draw
+#   exceptions (FontNotFound, CharNotPrinted)    the answer: below 0, and figlet_out says why
+# The way letters are put together - smushing, kerning, the hard blank, breaking at the last blank, right-to-left,
+# justification - is pyfiglet's (and figlet 2.2's), rule by rule: the same sources give the same product
+# (test/figlet/figlet_test.py puts both side by side).
+#
+#   ob_call("figlet", "render", 0, 0)   figlet_in (+ figlet_set) -> figlet_out; -> the number of lines, < 0 an error
+#   ob_call("figlet", "fonts", 0, 0)    -> how many fonts the cabinet has (their names into figlet_out)
+# The fonts are text objects named font_NAME (assets/figlet: standard.flf - by Glenn Chappell & Ian Chai,
+# John Cowan and others, under the BSD licence written in its own header).
+
+META = {"type": "icon", "kind": "tool", "label": "Figlet", "sockets": "render, fonts",
+        "about": "Big letters made of letters - a port of pyfiglet (MIT) by T181: figlet_in -> figlet_out",
+        "port": "pyfiglet (github.com/pwaller/pyfiglet, MIT)"}
+
+NO = chr(0)             # pyfiglet's None where a letter is expected
+LAST = 3300             # the highest letter a font may have (0xCA0 in standard), and a little more
+
+CH = []                 # the font read: the rows of every letter (by its number), [] for none
+W = []                  # and how wide each is
+FONT = [""]             # which font CH holds now
+HB = [""]               # the font's hard blank
+H = [0]                 # its height
+MODE = [0]              # its full layout (the smushing rules)
+PDIR = [0]              # its print direction: 0 left to right, 1 right to left
+
+# one render (pyfiglet's FigletBuilder)
+TX = []
+BUF = []
+BLANKS = []
+PROD = []
+IT = 0
+MAXS = 0
+CURW = 0
+PREVW = 0
+TOTW = 0
+WIDTH = 80
+RTL = 0
+JUST = "left"
+ERR = [""]
+
+
+def _ws(c):
+    return c == " " or c == chr(9) or c == chr(13) or c == chr(11) or c == chr(12)
+
+
+def _rtrim_ws(s):
+    j = len(s)
+    while j > 0 and _ws(s[j - 1]):
+        j = j - 1
+    return s[0:j]
+
+
+def _rstrip_sp(s):
+    j = len(s)
+    while j > 0 and s[j - 1] == " ":
+        j = j - 1
+    return s[0:j]
+
+
+def _lead_sp(s):
+    j = 0
+    while j < len(s) and s[j] == " ":
+        j = j + 1
+    return j
+
+
+def _words(s):
+    out = []
+    w = ""
+    for c in s:
+        if _ws(c):
+            if len(w) > 0:
+                out.append(w)
+            w = ""
+        else:
+            w = w + c
+    if len(w) > 0:
+        out.append(w)
+    return out
+
+
+def _num(s):
+    n = 0
+    neg = 0
+    i = 0
+    if len(s) > 0 and s[0] == "-":
+        neg = 1
+        i = 1
+    while i < len(s):
+        n = n * 10 + ord(s[i]) - 48
+        i = i + 1
+    if neg == 1:
+        return 0 - n
+    return n
+
+
+def _hex(s):
+    n = 0
+    i = 2
+    while i < len(s):
+        c = ord(s[i])
+        if c >= 48 and c <= 57:
+            n = n * 16 + c - 48
+        elif c >= 97 and c <= 102:
+            n = n * 16 + c - 87
+        elif c >= 65 and c <= 70:
+            n = n * 16 + c - 55
+        else:
+            return n
+        i = i + 1
+    return n
+
+
+def _in(c, s):
+    # Python's `c in s`: the empty string is in every string
+    if c == "":
+        return 1
+    if s.find(c) >= 0:
+        return 1
+    return 0
+
+
+def _spaces(n):
+    s = ""
+    while n > 0:
+        s = s + " "
+        n = n - 1
+    return s
+
+
+def _lines(t):
+    out = []
+    for ln in t.split(chr(10)):
+        if len(ln) > 0 and ln[len(ln) - 1] == chr(13):
+            ln = ln[0:len(ln) - 1]
+        out.append(ln)
+    if len(out) > 0 and out[len(out) - 1] == "":
+        out.pop()
+    return out
+
+
+def _letter(data, at):
+    # one letter: H rows from data[at]; the end mark (the row's last letter) taken off once or twice -> [width, rows]
+    rows = []
+    width = 0
+    end = ""
+    r = 0
+    while r < H[0]:
+        ln = data[at + r]
+        if r == 0:
+            t = _rtrim_ws(ln)
+            if len(t) > 0:
+                end = t[len(t) - 1]
+            elif len(ln) > 0:
+                end = ln[0]
+        t = _rtrim_ws(ln)
+        k = len(t)
+        c = 0
+        while k > 0 and c < 2 and t[k - 1] == end:
+            k = k - 1
+            c = c + 1
+        if c > 0:
+            ln = t[0:k]
+        if len(ln) > width:
+            width = len(ln)
+        rows.append(ln)
+        r = r + 1
+    return [width, rows]
+
+
+def _keep(code, got, always):
+    if code < 0 or code >= LAST:
+        return
+    if always == 1 or len("".join(got[1])) > 0:
+        CH[code] = got[1]
+        W[code] = got[0]
+
+
+def _font(name):
+    # the source font_NAME read into CH, W (pyfiglet's FigletFont.loadFont); 0 if it is no font
+    if FONT[0] == name:
+        return 1
+    t = load_text("font_" + name)
+    if len(t) < 6:
+        return 0
+    data = _lines(t)
+    head = data[0]
+    if not ((head[0] == "f" or head[0] == "t") and head[1:4] == "lf2"):
+        return 0
+    hw = _words(head[5:])
+    if len(hw) < 6:
+        return 0
+    while len(CH) > 0:
+        CH.pop()
+        W.pop()
+    k = 0
+    while k < LAST:
+        CH.append([])
+        W.append(0)
+        k = k + 1
+    HB[0] = hw[0]
+    H[0] = _num(hw[1])
+    old = _num(hw[4])
+    comments = _num(hw[5])
+    PDIR[0] = 0
+    if len(hw) > 6:
+        PDIR[0] = _num(hw[6])
+    if len(hw) > 7:
+        MODE[0] = _num(hw[7])
+    elif old == 0:
+        MODE[0] = 64
+    elif old < 0:
+        MODE[0] = 0
+    else:
+        MODE[0] = (old & 31) | 128
+    at = 1 + comments
+    code = 32
+    while code < 127 and at + H[0] <= len(data):
+        _keep(code, _letter(data, at), code == 32)
+        at = at + H[0]
+        code = code + 1
+    for code in [196, 214, 220, 228, 246, 252, 223]:      # the German letters follow 126 (ÄÖÜäöüß)
+        if at < len(data) and at + H[0] <= len(data):
+            _keep(code, _letter(data, at), 0)
+            at = at + H[0]
+    while at < len(data):                                 # then letters by their number: 0x... first on a line
+        ln = data[at].strip()
+        at = at + 1
+        sp = ln.find(" ")
+        first = ln
+        if sp >= 0:
+            first = ln[0:sp]
+        if len(first) > 1 and first[0] == "0" and (first[1] == "x" or first[1] == "X"):
+            if at + H[0] <= len(data):
+                _keep(_hex(first), _letter(data, at), 0)
+                at = at + H[0]
+    FONT[0] = name
+    return 1
+
+
+def _w_at(i):
+    if i < 0 or i >= len(TX):
+        return -1
+    c = TX[i]
+    if c < 0 or c >= LAST or len(CH[c]) == 0:
+        return -1
+    return W[c]
+
+
+def _ch_at(i):
+    if i < 0 or i >= len(TX):
+        return []
+    c = TX[i]
+    if c < 0 or c >= LAST:
+        return []
+    return CH[c]
+
+
+def _copy(rows):
+    out = []
+    for r in rows:
+        out.append(r)
+    return out
+
+
+def _empty():
+    out = []
+    r = 0
+    while r < H[0]:
+        out.append("")
+        r = r + 1
+    return out
+
+
+def _smush(left, right):
+    # two letters where they touch: the one they make, or NO (pyfiglet's smushChars)
+    hb = HB[0]
+    m = MODE[0]
+    if left == " ":
+        return right
+    if right == " ":
+        return left
+    if PREVW < 2 or CURW < 2:
+        return NO
+    if (m & 128) == 0:
+        return NO
+    if (m & 63) == 0:
+        if left == hb:
+            return right
+        if right == hb:
+            return left
+        if RTL == 1:
+            return left
+        return right
+    if (m & 32) != 0 and left == hb and right == hb:
+        return left
+    if left == hb or right == hb:
+        return NO
+    if (m & 1) != 0 and left == right:
+        return left
+    pairs = []
+    if (m & 2) != 0:
+        pairs.append(["_", "|/" + chr(92) + "[]{}()<>"])
+    if (m & 4) != 0:
+        pairs.append(["|", "/" + chr(92) + "[]{}()<>"])
+        pairs.append([chr(92) + "/", "[]{}()<>"])
+        pairs.append(["[]", "{}()<>"])
+        pairs.append(["{}", "()<>"])
+        pairs.append(["()", "<>"])
+    for p in pairs:
+        if _in(left, p[0]) == 1 and _in(right, p[1]) == 1:
+            return right
+        if _in(right, p[0]) == 1 and _in(left, p[1]) == 1:
+            return left
+    if (m & 8) != 0:
+        for pr in [left + right, right + left]:
+            if pr == "[]" or pr == "{}" or pr == "()":
+                return "|"
+    if (m & 16) != 0:
+        if left == "/" and right == chr(92):
+            return "|"
+        if right == "/" and left == chr(92):
+            return "Y"
+        if left == ">" and right == "<":
+            return "X"
+    return NO
+
+
+def _amount(buf, cur):
+    # how far the next letter may move into the last (pyfiglet's smushAmount)
+    if (MODE[0] & (128 | 64)) == 0:
+        return 0
+    most = CURW
+    r = 0
+    while r < H[0]:
+        a = buf[r]
+        b = cur[r]
+        if RTL == 1:
+            a = cur[r]
+            b = buf[r]
+        bd = len(_rstrip_sp(a)) - 1
+        if bd < 0:
+            bd = 0
+        ch1 = ""
+        if bd < len(a):
+            ch1 = a[bd]
+        else:
+            bd = 0
+        cb = _lead_sp(b)
+        ch2 = ""
+        if cb < len(b):
+            ch2 = b[cb]
+        else:
+            cb = len(b)
+        amt = cb + len(a) - 1 - bd
+        if ch1 == "" or ch1 == " ":
+            amt = amt + 1
+        elif ch2 != "" and _smush(ch1, ch2) != NO:
+            amt = amt + 1
+        if amt < most:
+            most = amt
+        r = r + 1
+    return most
+
+
+def _add_row(cur, r):
+    a = BUF[r]
+    b = cur[r]
+    if RTL == 1:
+        a = cur[r]
+        b = BUF[r]
+    i = 0
+    while i < MAXS:
+        idx = len(a) - MAXS + i
+        left = ""
+        if idx >= 0 and idx < len(a):
+            left = a[idx]
+        right = ""
+        if i < len(b):
+            right = b[i]
+        s = _smush(left, right)
+        if idx >= 0 and idx < len(a):
+            if s == NO:
+                s = left
+            a = a[0:idx] + s + a[idx + 1:]
+        i = i + 1
+    BUF[r] = a + b[MAXS:]
+
+
+def _cut_common():
+    global TOTW, PREVW, MAXS
+    TOTW = 0
+    while len(BUF) > 0:
+        BUF.pop()
+    for r in _empty():
+        BUF.append(r)
+    while len(BLANKS) > 0:
+        BLANKS.pop()
+    PREVW = 0
+    cur = _ch_at(IT)
+    if len(cur) == 0:
+        return
+    MAXS = _amount(BUF, cur)
+
+
+def _newline():
+    # the line is full (or a new line asked): back to the last blank, or cut before this letter
+    global IT
+    if len(BLANKS) > 0:
+        saved = BLANKS.pop()
+        PROD.append(saved[0])
+        IT = saved[1]
+    else:
+        PROD.append(_copy(BUF))
+        IT = IT - 1
+    _cut_common()
+
+
+def _add():
+    # one letter of the text into the rows (pyfiglet's addCharToProduct); 0 if it cannot be
+    global CURW, MAXS, TOTW, PREVW
+    cur = _ch_at(IT)
+    if TX[IT] == 10:
+        BLANKS.append([_copy(BUF), IT])
+        _newline()
+        return 1
+    if len(cur) == 0:
+        return 1
+    if WIDTH < _w_at(IT):
+        ERR[0] = "The width is not enough to print this letter."
+        return 0
+    CURW = _w_at(IT)
+    MAXS = _amount(BUF, cur)
+    TOTW = len(BUF[0]) + CURW - MAXS
+    if TX[IT] == 32:
+        BLANKS.append([_copy(BUF), IT])
+    if TOTW >= WIDTH:
+        _newline()
+    else:
+        r = 0
+        while r < H[0]:
+            _add_row(cur, r)
+            r = r + 1
+    PREVW = CURW
+    return 1
+
+
+def _settings():
+    s = ["standard", 80, "auto", "auto"]
+    for ln in load_text("figlet_set").split(chr(10)):
+        w = _words(ln)
+        if len(w) == 2:
+            if w[0] == "font":
+                s[0] = w[1]
+            elif w[0] == "width":
+                s[1] = _num(w[1])
+            elif w[0] == "justify":
+                s[2] = w[1]
+            elif w[0] == "direction":
+                s[3] = w[1]
+    return s
+
+
+def draw_text(text, font, width, justify, direction):
+    # the render itself, for a program that has the text in hand -> the big letters, or "" (ERR says why)
+    global IT, WIDTH, RTL, JUST, MAXS, CURW, PREVW, TOTW
+    ERR[0] = ""
+    if _font(font) == 0:
+        ERR[0] = "No font " + font + " (a text object font_" + font + ")."
+        return ""
+    RTL = 0
+    if direction == "right-to-left" or (direction == "auto" and PDIR[0] == 1):
+        RTL = 1
+    JUST = justify
+    if justify == "auto":
+        JUST = "left"
+        if RTL == 1:
+            JUST = "right"
+    WIDTH = width
+    while len(TX) > 0:
+        TX.pop()
+    for c in text:
+        TX.append(ord(c))
+    while len(PROD) > 0:
+        PROD.pop()
+    while len(BLANKS) > 0:
+        BLANKS.pop()
+    while len(BUF) > 0:
+        BUF.pop()
+    for r in _empty():
+        BUF.append(r)
+    IT = 0
+    MAXS = 0
+    CURW = 0
+    PREVW = 0
+    TOTW = 0
+    while IT < len(TX):
+        if _add() == 0:
+            return ""
+        IT = IT + 1
+    if BUF[0] != "":
+        PROD.append(BUF)
+    out = ""
+    for rows in PROD:
+        r = 0
+        while r < H[0]:
+            if JUST == "right":
+                rows[r] = _spaces(WIDTH - len(rows[r]) - 1) + rows[r]
+            elif JUST == "center":
+                n = WIDTH - len(rows[r])
+                if n > 0:
+                    rows[r] = _spaces(n // 2) + rows[r]
+            r = r + 1
+        out = out + chr(10).join(rows).replace(HB[0], " ") + chr(10)
+    return out
+
+
+def render(a, b):
+    # the socket: the source figlet_in (and figlet_set) -> the product figlet_out; -> its lines, below 0 an error
+    s = _settings()
+    out = draw_text(load_text("figlet_in"), s[0], s[1], s[2], s[3])
+    if len(ERR[0]) > 0:
+        save_text("figlet_out", ERR[0])
+        return -1
+    save_text("figlet_out", out)
+    return len(out.split(chr(10))) - 1
+
+
+def fonts(a, b):
+    # the socket: the fonts in the cabinet (the text objects font_NAME) -> figlet_out, a name a line
+    names = []
+    n = ob_count()
+    i = 0
+    while i < n:
+        nm = ob_meta(i, "name")
+        if nm[0:5] == "font_" and ob_meta(i, "kind") == "figlet":
+            names.append(nm[5:])
+        i = i + 1
+    save_text("figlet_out", chr(10).join(names))
+    return len(names)

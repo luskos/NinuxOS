@@ -73,3 +73,5 @@ Batteryw.asmo batteryw
 Notew.asmo    notew
 Calendw.asmo  calendw
 Trayp.asmo    trayp
+
+Figlet.asmo   figlet
