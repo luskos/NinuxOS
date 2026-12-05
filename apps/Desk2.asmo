@@ -103,8 +103,8 @@ PLY = []
 PLW = []
 PLH = []
 PARA = 0        # T11: 1 - freely, the wallpaper goes a quarter as far as the hand (the object desk_slide keeps both)
-LAY = [1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1]    # v3.4.12 (T114): the desk's parts from the object desk_layout - start, shell,
-LAYN = ["start", "shell", "tasks", "tray", "bags", "pages", "icons", "peek", "widgets", "grid", "bar"]    # tasks: 1 the middle
+LAY = [1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 2]    # v3.4.12 (T114): the desk's parts from the object desk_layout - start, shell,
+LAYN = ["start", "shell", "tasks", "tray", "bags", "pages", "icons", "peek", "widgets", "grid", "bar", "split"]    # tasks: 1 the middle
 SX0 = 8         # where the bar's parts stand now (the start button, the shell's, the first bubble)
 HX0 = 42
 TX0 = 80
@@ -437,6 +437,7 @@ def _layout_load():
         LAY[k] = 1
         k = k + 1
     LAY[2] = 0
+    LAY[11] = 2
     while len(PLN) > 0:
         PLN.pop()
         PLX.pop()
@@ -464,6 +465,10 @@ def _layout_load():
                 LAY[k] = 0
                 if v == "middle":
                     LAY[k] = 1
+            elif k == 11:                       # v3.4.28 (T03): a part of the split screen made active by a click
+                LAY[k] = 2                      # or a double click
+                if v == "click":
+                    LAY[k] = 1
             elif k == 10:                       # v3.4.19 (T114): the bar at the top or at the bottom
                 LAY[k] = 1
                 if v == "top":
@@ -479,6 +484,7 @@ def _layout_load():
 def _edge():
     # v3.4.19 (T114): the bar at the bottom (as born) or at the top - where it stands and where the desk lies
     global BY, DY, DB
+    split_mode(LAY[11])                         # v3.4.28 (T03): told to the kernel
     if LAY[10] == 0:
         BY = 0
         DY = TB

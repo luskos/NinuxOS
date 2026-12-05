@@ -569,3 +569,9 @@ No program has a `keys` line yet, so nothing changes until one is given. To try:
 - [ ] **the wheel in Files / Explorer** scrolls three rows a notch, stops at the ends; the mouse moves and clicks as
   before (also one without a wheel); the Y520's touchpad. Kernel changed - built in a copy, not run.
   **Result:**
+
+### v3.4.28 - a part of the split screen that works - to try
+- [ ] **split in 4**, Deskset "double": a double click on a part, then keys and the mouse work in it; one click -
+  whole with it as before; ESC - whole with the active one in front. "click": one click makes it active. Kernel
+  changed - built in a copy, not run.
+  **Result:**

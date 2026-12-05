@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.4.27 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.4.28 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -123,6 +123,43 @@ being superior in this aspect and coming prepacked with stuff much needed for ev
 better design and usage flow, more reliable, this must be ensured". So every change is weighed by: is it faster (or no
 slower), does it give the everyday user what others sell, is the flow better, is it more reliable - and a QC batch
 checks the last.
+
+## Partial tasks - begun, not finished (the owner, 5 December 2026)
+
+Open tasks with a step already done and a part left (each written in full further down - search "**T<number>.";
+the list is made from the entries: an open task with a [vX] step and a "Left"). Kept up to date with each release.
+
+- **R3** build_disk.py in parts (left: the kernel and suits, UEFI, the guest's area, the seal) - last step v3.4.26
+- **T140** The key: NinuxOS on the stick, the machine keeps only data (left: (c) - (f), the whole disk) - last step v3.2.71
+- **T91** Room in the kernel: out into suits - last step v3.1.04
+- **T98** One sign for a path: the bar `|` - last step v3.1.09
+- **T100** Npad and its reader - last step v3.1.15
+- **T103** Printer: a program, and the functions to join a printer - last step v3.3.85
+- **T114** The desk put together from objects (left: windows made whole leave the bottom with the bar at the top) - last step v3.4.19
+- **T125** The telephone: NinuxOS Mobile on the Xperia PLAY (M0.9.55 to be tried) - last step v3.4.07
+- **T03** More desks when the screen is split (left: a desk of its own in every part) - last step v3.4.28
+- **T08** The interface can slide (lists and the wheel done; left: pages and panels, a USB mouse's wheel) - last step v3.4.20
+- **T12** XML - last step v3.4.04
+- **T163** No shadows left behind - last step v3.4.05
+- **T156** A program's language is its own pack, the user's to change - last step v3.3.30
+- **T69** Data is never carried out, code is never written - last step v3.3.36
+- **T70** The kernel's own switches of the processor turned on - last step v3.3.54
+- **T71** Every address a program hands the system is looked at - last step v3.3.80
+- **T72** A fence at the end of every stack and bank - last step v3.3.69
+- **T73** A program sees its own objects and no others - last step v3.3.84
+- **T74** The start is proved from the first sector on - last step v3.3.79
+- **T75** The kernel looks at itself while it runs - last step v3.3.72
+- **T76** Updates and packages only signed, never older - last step v3.3.76
+- **T77** The network closed unless opened - last step v3.3.76
+- **T78** Nobody in the middle - last step v3.3.76
+- **T79** Keys and the screen belong to the program in front - last step v3.3.70
+- **T81** Ports that reach memory by themselves - last step v3.3.77
+- **T82** The processor's own leaks - last step v3.3.73
+- **T84** What a program leaves behind is wiped - last step v3.3.24
+- **T86** What is written over can be had back - last step v3.3.75
+- **T87** Everything refused is written down - last step v3.3.83
+- **T90** Numbers that cannot be guessed, comparisons that tell nothing - last step v3.3.82
+- **T176** Widgets (dragged, kept on the grid, as their own programs; left: more widgets) - last step v3.4.17
 
 ## The open tasks by kind (the owner, 14 October 2026: "split the tasks: kernel / functions of the OS / interface / programs")
 
@@ -1028,12 +1065,12 @@ the formats and the rest we shall think of later." So these three stand before t
 
 - [x] **T01. Stripes and tears when the desk is split in 4 or in 9** - as if lines of a refresh. [Mended in v3.0.93; the owner: "works, no stripes any more".]
 - [x] **T02. Studio and Interfacer lose parts of their window while they are moved** - horizontal bands of the window missing; they come back when the window is let go; only while moving. [Mended in v3.0.94; the owner: "the problem is mended, it no longer tears".]
-- [ ] **T03. More desks when the screen is split (multibox)** - split in 4 or 9 the owner sees one desk only and does not know how to start more. Wanted: a function of the system that starts a multibox - several desks, each in its part. [Today a part shows a running program's window; there is one desk, task 0.] [v3.4.00: a click on an empty part asks the desk for a program; it starts and the screen is split again. Left: a desk of its own in every part; keys and the mouse to a part while split.]
+- [ ] **T03. More desks when the screen is split (multibox)** - split in 4 or 9 the owner sees one desk only and does not know how to start more. Wanted: a function of the system that starts a multibox - several desks, each in its part. [Today a part shows a running program's window; there is one desk, task 0.] [v3.4.00: a click on an empty part asks the desk for a program; it starts and the screen is split again. Left: a desk of its own in every part; keys and the mouse to a part while split.] [v3.4.28: keys and the mouse to a part while split - an active part (Deskset, "Split screen: a part made active by": a click - ESC makes the screen whole with it in front; or a double click - one click makes it whole as before); the kernel turns the mouse from the small picture to the program's own window (kernel/New.kasm, split_forward; split_mode 0x33). Left: a desk of its own in every part.]
 - [x] **T04. Drag and drop** - not sure it works as wanted: an icon taken hold of sticks to the mouse and goes with it. [v3.1.02: written in Desk2; to be seen by the owner.]
 - [x] **T05. Resizing of windows** [v3.1.02: the kernel can, for a program that asks for its size; Files does - seen by the owner on v3.1.03. Left: then the other programs, one by one. v3.3.06: the outline while the corner is held.] [v3.4.01: Console, Search, Mail, Ask, Device, Projector compiled by the new py2asm in the place of their old objects, following their size. Left on purpose: the fixed panels (Calc, Copycat, Phone, Keys, Widgets, PyNamp, Paint, Nest, Chronos); Notepad has Npad.] [v3.4.26: closed - every program that should follow its size does; the fixed panels stay fixed on purpose.]
 - [x] **T06. Snapping of windows** - to an edge, to one another. [v3.1.02: written; to be seen by the owner.]
 - [x] **T07. Alt + Tab** - from window to window. [v3.1.02: written; to be seen by the owner.]
-- [ ] **T08. The interface can slide** - the system cannot slide anything yet (lists, pages, panels). [v3.4.02: pyton/slide.ptn - a list held and pulled goes with the hand and glides on when let go; Files first. Left: the other lists, pages and panels, the mouse's wheel.]
+- [ ] **T08. The interface can slide** - the system cannot slide anything yet (lists, pages, panels). [v3.4.02: pyton/slide.ptn - a list held and pulled goes with the hand and glides on when let go; Files first. Left: the other lists, pages and panels, the mouse's wheel.] [v3.4.11: every list. v3.4.20: the mouse's wheel - PS/2 in the kernel (mouse_wheel), three rows a notch in every sliding list. Left: pages and panels, a USB mouse's wheel.]
 - [ ] **T09. The desk slides** - Shift held, an empty place of the desk pressed, and the desk is slid as on a phone, in any direction. [v3.4.03: done - Shift held, the desk pulled; to be seen by the owner.]
 - [ ] **T10. The desk slides freely or by a grid** - a choice. [v3.4.03: done - the desk's menu, "Slide: by pages / freely".]
 - [ ] **T11. The desk without an end, with parallax** - as in games; an option that is on only if one wants it so. [v3.4.03: done - "Parallax: on" in the desk's menu, freely only.]
@@ -1832,6 +1869,14 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.4.28** **T03: a part of the split screen that works (the owner, 5 December 2026: "both can be options, a system option how
+they work").** While the screen is split in 4 or 9, a part can be made the active one: the keys go to its program, and
+the mouse over it is turned from the small picture to where it is in the program's own window. Deskset - "Split
+screen: a part made active by": a click (ESC makes the screen whole with it in front), or a double click (one click
+makes it whole as before - after a third of a second, waiting for a second). desk_layout `split click / double`;
+Desk2 tells the kernel (split_mode, 0x33; kernel/New.kasm: split_forward, split_whose, split_part_at, the parts'
+places kept by split_part). Left: a desk of its own in every part. And TODO has a list of the partial tasks now -
+begun, not finished, with their last step (the owner: "what is not finished ... partial tasks").
 - [ ] **v3.4.27** **R4 measured and closed (5 December 2026).** The "copies" between programs are not one thing: `_resized` 23 of 23
 kinds, `_frame` 19 of 18, `_status` 22 of 16 (place and colour differ); the only one alike, `_c(role)`, is one line.
 One helper each would only move code, not share it - closed with the numbers in TODO.
@@ -5562,7 +5607,10 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.27):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.28):
+      174. (v3.4.28) split in 4 (start menu, All at once: 4) - Deskset "double": a double click on a part - type, it goes there;
+the mouse works inside it; one click - the screen whole with it as before; ESC - whole with the active one in front.
+Deskset "click": one click makes a part active at once.
       173. (v3.4.27) nothing to try - a task measured and closed.
       172. (v3.4.26) nothing new to see - the disk is built as before (a build tool split in parts).
       171. (v3.4.25) nothing to try - the task written down.

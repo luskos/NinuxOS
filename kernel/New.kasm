@@ -2024,6 +2024,8 @@ split_service:                          ; stands for the end of the programs fun
         je near keys_held_service
         cmp rdi,0x32                    ; v3.4.20 (T08): the mouse's wheel turned since last asked
         je near mouse_wheel_service
+        cmp rdi,0x33                    ; v3.4.28 (T03): how a part of the split screen is made the active one
+        je near split_mode_service
 split_not_store:
         cmp rdi,0x15                    ; v3.1.02: how big the program's window is now
         je near window_service
@@ -2100,6 +2102,12 @@ split_off:                              ; the screen whole again; keeps every re
         push r10
         push r11
         mov byte [rel split_parts],0x0
+        mov qword [rel split_active],-1 ; v3.4.28 (T03)
+        mov qword [rel split_pend],-1
+        lea rdi,[rel split_rects]
+        mov ecx,54
+        xor eax,eax
+        rep stosq
         mov rax,[rel split_screen]
         mov rcx,[rel split_memory]
         mov [rel mux_screen],rax
@@ -2157,14 +2165,39 @@ split_step_whole:
         cmp rax,0x1
         jne split_step_mouse
         cmp edx,27                      ; ESC: whole again, as it was
-        jne split_step_show
+        jne split_step_key
+        cmp qword [rel split_active],-1 ; v3.4.28 (T03): with an active part - whole, its program in front
+        je split_step_esc
+        mov rbx,[rel split_active]
+        jmp split_step_pick
+split_step_esc:
         call split_off
         jmp split_step_out
+split_step_key:                         ; v3.4.28 (T03): a key goes to the active part's program
+        mov rdi,[rel split_active]
+        cmp rdi,-1
+        je split_step_show
+        push rdx
+        call mux_task
+        pop rdx
+        cmp qword [rax],0x1
+        jne split_step_gone
+        mov rdi,[rel split_active]
+        call key_modifiers
+        mov esi,0x1
+        xor ecx,ecx
+        call mux_event
+        jmp split_step_show
+split_step_gone:
+        mov qword [rel split_active],-1
+        jmp split_step_show
 split_step_mouse:
         cmp rax,0x2
         jne split_step_show
         mov [rel split_x],rdx
         mov [rel split_y],rcx
+        cmp byte [rel split_mode],0x0   ; v3.4.28 (T03): parts that work while split
+        jne split_step_live
         mov rbx,r8
         and ebx,0x1
         mov al,[rel split_button]
@@ -2212,7 +2245,58 @@ split_step_pick:
         mov rdi,rbx
         call mux_focus
         jmp split_step_out
+split_step_live:                        ; v3.4.28 (T03): the mouse to the active part; a click chooses a part
+        mov r12,r8
+        call split_forward
+        mov rbx,r12
+        and ebx,0x1
+        mov al,[rel split_button]
+        mov [rel split_button],bl
+        test ebx,ebx
+        jz split_step_show
+        test al,al
+        jnz split_step_show
+        call split_part_at
+        mov r13,rax
+        mov rdi,rax
+        call split_whose
+        cmp rax,-1
+        je split_step_empty
+        cmp rax,[rel split_active]
+        je split_step_show
+        cmp byte [rel split_mode],0x1
+        jne split_live_double
+        mov [rel split_active],rax      ; a click: this part is the active one
+        jmp split_step_show
+split_live_double:                      ; a double click: the active one; one click: whole, as before (in a moment)
+        mov rcx,[rel clock_ticks]
+        cmp r13,[rel split_pend]
+        jne split_live_first
+        mov rdx,rcx
+        sub rdx,[rel split_pend_t]
+        cmp rdx,35
+        jae split_live_first
+        mov [rel split_active],rax
+        mov qword [rel split_pend],-1
+        jmp split_step_show
+split_live_first:
+        mov [rel split_pend],r13
+        mov [rel split_pend_t],rcx
 split_step_show:
+        cmp qword [rel split_pend],-1   ; v3.4.28 (T03): one click and no second - whole, with that one in front
+        je split_show_go
+        mov rax,[rel clock_ticks]
+        sub rax,[rel split_pend_t]
+        cmp rax,35
+        jb split_show_go
+        mov rdi,[rel split_pend]
+        mov qword [rel split_pend],-1
+        call split_whose
+        cmp rax,-1
+        je split_show_go
+        mov rbx,rax
+        jmp split_step_pick
+split_show_go:
         mov rax,[rel clock_ticks]           ; the clock: 100 ticks a second
         sub rax,[rel split_shown]
         cmp rax,0x4
@@ -2224,6 +2308,131 @@ split_step_out:
         pop r13
         pop r12
         pop rbx
+        retq
+
+; v3.4.28 (T03): the part under the mouse (split_x, split_y) -> rax
+split_part_at:
+        movzx ecx,byte [rel split_parts]
+        mov rax,[rel split_y]
+        imul rax,rcx
+        xor edx,edx
+        div qword [rel mux_screen_height]
+        mov r8,rax
+        imul r8,rcx
+        mov rax,[rel split_x]
+        imul rax,rcx
+        xor edx,edx
+        div qword [rel mux_screen_width]
+        add rax,r8
+        retq
+; v3.4.28 (T03): rdi = a part -> rax its program (the place), -1 if nothing is in it
+split_whose:
+        push rbx
+        push r12
+        mov r12,rdi
+        xor ebx,ebx
+split_whose_next:
+        cmp rbx,0x8
+        jae split_whose_none
+        mov rdi,rbx
+        call mux_task
+        cmp qword [rax],0x1
+        jne split_whose_skip
+        cmp qword [rax+0x68],0x0
+        je split_whose_skip
+        test r12,r12
+        jz split_whose_this
+        dec r12
+split_whose_skip:
+        inc rbx
+        jmp split_whose_next
+split_whose_this:
+        mov rax,rbx
+        pop r12
+        pop rbx
+        retq
+split_whose_none:
+        mov rax,-1
+        pop r12
+        pop rbx
+        retq
+; v3.4.28 (T03): the mouse (split_x, split_y; r12 its buttons) over the active part -> to its program, turned
+; from the small picture to where it is in the program's own window (as mux_input does when the screen is whole)
+split_forward:
+        mov rdi,[rel split_active]
+        cmp rdi,-1
+        je split_fw_out
+        push rbx
+        push r12
+        push r13
+        mov r13,r12
+        mov rbx,rdi
+        call mux_task
+        cmp qword [rax],0x1
+        jne split_fw_gone
+        xor r12d,r12d
+split_fw_find:
+        cmp r12,0x9
+        jae split_fw_done
+        mov rdi,r12
+        call split_whose
+        cmp rax,rbx
+        je split_fw_part
+        inc r12
+        jmp split_fw_find
+split_fw_part:
+        lea rcx,[rel split_rects]
+        imul rax,r12,48
+        add rcx,rax
+        mov rax,[rel split_x]
+        sub rax,[rcx]
+        js split_fw_done
+        cmp rax,[rcx+16]
+        jae split_fw_done
+        imul rax,[rcx+32]
+        xor edx,edx
+        div qword [rcx+16]
+        mov r8,rax
+        mov rax,[rel split_y]
+        sub rax,[rcx+8]
+        js split_fw_done
+        cmp rax,[rcx+24]
+        jae split_fw_done
+        imul rax,[rcx+40]
+        xor edx,edx
+        div qword [rcx+24]
+        mov r9,rax
+        mov rdi,rbx
+        push r8
+        push r9
+        call mux_task
+        pop r9
+        pop r8
+        mov rdx,r8
+        add rdx,[rax+0x90]
+        mov rcx,r9
+        add rcx,[rax+0x98]
+        mov r8,r13
+        mov rdi,rbx
+        mov esi,0x2
+        call mux_event
+        jmp split_fw_done
+split_fw_gone:
+        mov qword [rel split_active],-1
+split_fw_done:
+        pop r13
+        pop r12
+        pop rbx
+split_fw_out:
+        retq
+; v3.4.28 (T03): rsi = how a part is made the active one: 0 none (a click makes the screen whole, as before v3.4.28),
+; 1 a click, 2 a double click (one click: whole, as before). -> rax what it was
+split_mode_service:
+        movzx eax,byte [rel split_mode]
+        cmp rsi,0x2
+        ja split_mode_keep
+        mov [rel split_mode],sil
+split_mode_keep:
         retq
 
 split_show:                             ; every task's picture, made small, in its part of the real screen
@@ -2417,6 +2626,20 @@ split_part_place:
         sub rax,r12
         shr rax,1
         add [rsp+8],rax
+        cmp r13,0x9                     ; v3.4.28 (T03): where the picture stands, and how big - for the mouse
+        jae split_keep_no
+        lea rdx,[rel split_rects]
+        imul rax,r13,48
+        add rdx,rax
+        mov rax,[rsp]
+        mov [rdx],rax
+        mov rax,[rsp+8]
+        mov [rdx+8],rax
+        mov [rdx+16],rbx
+        mov [rdx+24],r12
+        mov [rdx+32],r15
+        mov [rdx+40],rbp
+split_keep_no:
         mov rax,r15                     ; how far to step in the picture for a dot of the screen (16 bits behind the point)
         shl rax,16
         xor edx,edx
@@ -2472,6 +2695,17 @@ split_parts:
         db 0x00
 split_button:
         db 0x00
+split_mode:                             ; v3.4.28 (T03): 0 none, 1 a click, 2 a double click makes a part active
+        db 0x00
+        align 8, db 0
+split_active:                           ; the active part's program (its place), -1 none
+        dq -1
+split_pend:                             ; a part clicked once, waiting for a second click (-1 none), and when
+        dq -1
+split_pend_t:
+        dq 0
+split_rects:                            ; every part's picture: x, y, width, height on the screen, the picture's size
+        times 54 dq 0
         align 8, db 0
 split_screen:
         dq 0

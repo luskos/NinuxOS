@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.4.28** (4 December 2026)
+  - T03: an active part of the split screen - keys and mouse go to it; chosen by a click or a double click (Deskset); TODO: partial tasks.
 - **v3.4.27** (4 December 2026)
   - R4 closed: the programs' _resized / _frame / _status differ per program - nothing real to share.
 - **v3.4.26** (4 December 2026)

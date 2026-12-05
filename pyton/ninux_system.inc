@@ -2219,6 +2219,10 @@ sys_keys_held:                          ; v3.4.03 (T09): -> 1 Shift, 2 Ctrl, 4 A
 sys_mouse_wheel:                        ; v3.4.20 (T08): -> the wheel's turns since last asked (more than 0: down)
         mov edi, 0x32
         NINUX_API 0x118
+sys_split_mode:                         ; v3.4.28 (T03): (0 none, 1 a click, 2 a double click) makes a part active -> what it was
+        mov rsi, rdi
+        mov edi, 0x33
+        NINUX_API 0x118
 sys_tasks_changes:                      ; -> a number that grows whenever a program starts, ends or comes to the top
         mov edi, 4
         NINUX_API 0x118
