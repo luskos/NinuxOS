@@ -38,6 +38,7 @@ TB = bytes(160)
 TB2 = bytes(200)
 ST4 = bytes(8)
 KLOG = 0
+MDPM = 0
 LBUF = bytes(1700)
 LN = 0
 RES = bytes(16)
@@ -880,6 +881,48 @@ def inner():
     return -1
 
 
+def mdpopen():
+    # the display chip's registers (MDP, 0xA3F00000 in the kernel's log) through /dev/mem: the kernel's update
+    # hangs waiting for a "sent" signal that never comes (4 Dec 2026), so the picture is started here by hand
+    global MDPM
+    sys(14, "/dev/mem", 8576, 257)
+    fd = sys(5, "/dev/mem", 1052674, 0)                     # O_RDWR | O_SYNC
+    if fd < 0:
+        MDPM = fd
+        return fd
+    MDPM = sys6(192, 0, 65536, 3, 1, fd, 671488)           # mmap2: page 0xA3F00
+    if MDPM > -4096 and MDPM < 0:
+        return MDPM
+    return 1
+
+
+def kick(off):
+    # one picture started by hand: 4 overlay 0, 12 DMA P, 16 DMA S (the MDP4 start registers)
+    if MDPM <= 0 and MDPM > -4096:
+        return 0
+    poke(MDPM + off, 0)
+    return 1
+
+
+def kicktest():
+    # 100-104 overlay 0 started by hand, 200-204 DMA P, 300-304 DMA S - the owner says if the number moved
+    m = 0
+    while m < 3:
+        i = 0
+        while i < 5:
+            bignum((m + 1) * 100 + i)
+            if m == 0:
+                kick(4)
+            if m == 1:
+                kick(12)
+            if m == 2:
+                kick(16)
+            pause(1)
+            i = i + 1
+        m = m + 1
+    return 0
+
+
 def fromp():
     # NinuxOS Mobile poured in from the PC down the loader's pipe (fd 4, inherited): python tools/mobile2.py stream.
     # One stream: [phone length][look length][PHONE.ELF][MOBILE.RES], little-endian; read in whole 512-byte packets
@@ -992,8 +1035,17 @@ def main():
         word("NINUXOS", 18, 200, 6, colour(255, 255, 255))
         word("WAITING FOR THE PC", 18, 300, 3, colour(230, 220, 120))
         word("MOBILE2 STREAM", 18, 350, 3, colour(120, 220, 120))
+        r = mdpopen()
+        word("MEM", 18, 420, 3, colour(200, 200, 200))
+        if r > 0:
+            word("OK", 100, 420, 3, colour(120, 220, 120))
+        else:
+            shownum(r, 100, 420, 3, colour(255, 120, 120))
+        bignum(1)
         STUCK = 0
         show(0)
+        pause(2)
+        kicktest()
         q = fromp()
         poke(RES, q)
         if q > 0:
