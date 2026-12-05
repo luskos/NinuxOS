@@ -585,3 +585,9 @@ No program has a `keys` line yet, so nothing changes until one is given. To try:
 - [ ] **Langley**: a program chosen, E - the object pack_es_NAME made; a text changed in it with Npad, I - taken in,
   F2 - the program speaks it. Built in a copy, not run.
   **Result:**
+
+### v3.4.34 - the keys kept awake - to try
+- [ ] **leave the machine idle** a long while (the time it used to hang), then type and move the mouse: they answer.
+  The log (`log` in the shell) may say `[ps2] a byte waited in the port with no interrupt - taken` - then that was
+  the hang. Kernel changed - built in a copy, not run.
+  **Result:**

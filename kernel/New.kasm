@@ -2154,6 +2154,7 @@ split_step:                             ; stands for: call mux_input (keys and t
         call battery_refresh
 split_step_go:
         call work_sample                ; v3.1.06 (T94): the processor's count of its energy, kept
+        call ps2_watch                  ; v3.4.34 (T180): the keyboard and the mouse kept awake
         cmp byte [rel ask_now],0x1      ; v3.0.99: a program asked the shell for something
         jne short split_step_whole
         call ask_run
@@ -2311,6 +2312,64 @@ split_step_out:
         pop r12
         pop rbx
         retq
+
+; v3.4.34 (T180): the keyboard (sometimes the mouse) went quiet after the machine stood idle a while. The PS/2
+; controller raises its interrupt once, when a byte comes; if that one is lost (the machine waking from hlt, the
+; firmware's own work on the Y520's EC), the byte stays in the port, no new interrupt comes while it is there, and
+; both the keys and the mouse go silent for good. So twice a second: a byte waiting in the port that no interrupt
+; took is taken here as the interrupt would (ps2_take) - the line drops, the next byte raises it again. How many
+; times this was needed is counted (ps2_woken) and said in the log the first time and every 64th.
+ps2_watch:
+        cmp byte [rel d_14ef2],0x0      ; (only once the interrupts are set up; before, the keys are polled)
+        je ps2_watch_out
+        mov rax,[rel clock_ticks]
+        sub rax,[rel ps2_watch_t]
+        cmp rax,50
+        jb ps2_watch_out
+        mov rax,[rel clock_ticks]
+        mov [rel ps2_watch_t],rax
+        push rcx
+        push rdx
+        push rsi
+        push rdi
+        push r8
+        push r9
+        push r10
+        push r11
+        pushfq
+        cli
+        in al,0x64
+        test al,0x1
+        jz ps2_watch_none
+        call ps2_take
+        popfq
+        inc qword [rel ps2_woken]
+        test qword [rel ps2_woken],0x3f
+        jz ps2_watch_say
+        cmp qword [rel ps2_woken],0x1
+        jne ps2_watch_done
+ps2_watch_say:
+        lea rdi,[rel ps2_watch_says]
+        call api_log
+        jmp ps2_watch_done
+ps2_watch_none:
+        popfq
+ps2_watch_done:
+        pop r11
+        pop r10
+        pop r9
+        pop r8
+        pop rdi
+        pop rsi
+        pop rdx
+        pop rcx
+ps2_watch_out:
+        retq
+        align 8, db 0
+ps2_watch_t: dq 0
+ps2_woken: dq 0
+ps2_watch_says:
+        db '[ps2] a byte waited in the port with no interrupt - taken (T180: the keys kept awake)', 10, 0
 
 ; v3.4.28 (T03): the part under the mouse (split_x, split_y) -> rax
 split_part_at:

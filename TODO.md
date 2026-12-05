@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.4.33 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.4.34 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -161,7 +161,7 @@ the list is made from the entries: an open task with a [vX] step and a "Left"). 
 - **T87** Everything refused is written down - last step v3.3.83
 - **T90** Numbers that cannot be guessed, comparisons that tell nothing - last step v3.3.82
 - **T176** Widgets (dragged, kept on the grid, as their own programs; left: more widgets) - last step v3.4.17
-- **T180** The keyboard / mouse stops after an idle while (new, not looked into) - written v3.4.29
+- **T180** The keyboard / mouse stops after an idle while (PS/2 woken twice a second; left: USB, if seen there) - last step v3.4.34
 
 ## The open tasks by kind (the owner, 14 October 2026: "split the tasks: kernel / functions of the OS / interface / programs")
 
@@ -1153,6 +1153,11 @@ the formats and the rest we shall think of later." So these three stand before t
   C-states (hlt in mux_input) and an interrupt lost on waking; (4) on the Y520 the keyboard and the touchpad sit
   behind the EC (PS/2 emulated) - test there and in QEMU with a long pause. Kept awake: a heartbeat every few seconds
   while idle (the controller's status read, the USB transfers checked) and a line in the log when one had to be woken.
+  [v3.4.34: (1) done - ps2_watch (kernel/New.kasm, from split_step every loop): twice a second, a byte waiting in
+  the PS/2 port that no interrupt took is taken as the interrupt would (ps2_take); the keys and the mouse share the
+  controller, so one lost interrupt silenced both for good. The log says `[ps2] a byte waited ...` the first time and
+  every 64th - if the owner sees it after a hang that did not come, this was it. Left: (2) USB keyboards and mice, if
+  the hang is seen with one; (3) - (4) if it still comes with the built-in keys.]
 - [x] **T15. The desk starts first** - "I am tired of typing desktop": the system starts into the desk; who needs the shell goes in from the menu; with no desk - the shell. [Done in v3.0.95; the owner: "the desk is first at the start".]
 - [x] **T16. From the shell into the desk by the Windows key** - the other way: tapped twice, so that it is not done by chance. [Done in v3.0.95; the owner: "the double key works".]
 - [x] **T17. A loading screen** (the owner, 30 November 2026: keep the lines of the start as they are - no loading screen.)
@@ -1888,6 +1893,11 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.4.34** **T180: the keys kept awake (the owner, 5 December 2026).** The keyboard and the mouse share the PS/2 controller; it
+raises its interrupt once when a byte comes, and if that one is lost the byte stays, no new interrupt comes, and both
+go silent for good - the likeliest cause of the hang after an idle while. ps2_watch (kernel/New.kasm, every loop of
+the multiplexer): twice a second a byte left waiting in the port is taken as the interrupt would (ps2_take); the log
+says so the first time and every 64th. USB keys and mice not touched - looked at if the hang is seen with one.
 - [ ] **v3.4.33** **T91 closed (the owner, 5 December 2026: "no, leave it").** The screen keyboard of the shell and the split screen
 stay in the kernel: a suit runs in ring 0 too, so moving into one frees room, not a door (and the kernel has 68 KB
 free); `keyboard` as a program would need a way for a program to put keys into another's input (T79) - worse than
@@ -5645,7 +5655,9 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.33):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.34):
+      180. (v3.4.34) leave the machine idle as long as it used to hang, then type and move the mouse; look in the log for
+"[ps2] a byte waited in the port with no interrupt".
       179. (v3.4.33) nothing to try - a task closed.
       178. (v3.4.32) nothing new - the papers completed.
       177. (v3.4.31) Langley - a program chosen, E; the pack opened in Npad, a line changed, kept; I in Langley, F2 - the

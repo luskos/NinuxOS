@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.4.34** (5 December 2026)
+  - T180: a PS/2 watchdog - a byte left in the port with no interrupt is taken twice a second; keys and mouse kept awake.
 - **v3.4.33** (5 December 2026)
   - T91 closed: the screen keyboard and the split screen stay in the kernel (the owner).
 - **v3.4.32** (5 December 2026)
