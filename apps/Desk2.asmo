@@ -91,6 +91,14 @@ FX = 0          # where a free slide was let go
 FY = 0
 SLIDE = 0       # T10: 0 by pages (let go, it turns to the next desktop or back), 1 freely (it stays where let go)
 WID = []        # v3.4.06 (T176): the widgets on the desk (the object widgets_on keeps their names)
+WPN = []        # v3.4.17 (T176): where widgets were put by hand - name, x, y (the object widgets_pos keeps them)
+WPX = []
+WPY = []
+PLN = []        # v3.4.17 (T114): parts the owner placed (desk_layout: place NAME X Y W H; minus - from right / bottom)
+PLX = []
+PLY = []
+PLW = []
+PLH = []
 PARA = 0        # T11: 1 - freely, the wallpaper goes a quarter as far as the hand (the object desk_slide keeps both)
 LAY = [1, 1, 0, 1, 1, 1, 1, 1, 1, 1]    # v3.4.12 (T114): the desk's parts from the object desk_layout - start, shell,
 LAYN = ["start", "shell", "tasks", "tray", "bags", "pages", "icons", "peek", "widgets", "grid"]    # tasks: 1 the middle
@@ -274,14 +282,133 @@ def _wall():
     return 1
 
 
+def _num(s):
+    # a whole number from text, a minus in front allowed
+    s = s.strip()
+    if len(s) > 1 and s[0] == "-":
+        return 0 - int(s[1:])
+    if len(s) == 0:
+        return 0
+    return int(s)
+
+
+def _wpos(k):
+    # v3.4.17 (T176): where widget k stands - where it was put by hand, else down the right side
+    nm = WID[k]
+    j = 0
+    while j < len(WPN):
+        if WPN[j] == nm:
+            return [WPX[j], WPY[j]]
+        j = j + 1
+    return [sw - 148, 24 + k * 148]
+
+
+def _widget_at(mx, my):
+    # the widget under the mouse, or -1
+    if LAY[8] == 0 or my >= sh - TB:
+        return -1
+    k = len(WID) - 1
+    while k >= 0:
+        p = _wpos(k)
+        if mx >= p[0] and mx < p[0] + 132 and my >= p[1] and my < p[1] + 132:
+            return k
+        k = k - 1
+    return -1
+
+
+def _widget_put(k, x, y):
+    # v3.4.17 (T176): widget k let go at x, y (its corner): on the grid, the nearest cell; kept in widgets_pos
+    if LAY[9] == 1:
+        x = 16 + (x - 16 + CW // 2) // CW * CW
+        y = 18 + (y - 18 + CH // 2) // CH * CH
+    if x > sw - 132:
+        x = sw - 132
+    if y > sh - TB - 132:
+        y = sh - TB - 132
+    if x < 0:
+        x = 0
+    if y < 0:
+        y = 0
+    nm = WID[k]
+    j = 0
+    while j < len(WPN) and WPN[j] != nm:
+        j = j + 1
+    if j == len(WPN):
+        WPN.append(nm)
+        WPX.append(x)
+        WPY.append(y)
+    else:
+        WPX[j] = x
+        WPY[j] = y
+    s = ""
+    j = 0
+    while j < len(WPN):
+        s = s + WPN[j] + " " + str(WPX[j]) + " " + str(WPY[j]) + "\n"
+        j = j + 1
+    save_text("widgets_pos", s)
+
+
+def _widget_tap(k, mx, my):
+    # v3.4.15: a click on widget k - to its own program (its box NAME.tap) or to its socket press
+    nm = WID[k]
+    p = _wpos(k)
+    if LAY[8] == 2:
+        relay_put(nm + ".tap", "tap " + str(mx - p[0]) + " " + str(my - p[1]))
+        open_with(nm, "tap", nm)
+    else:
+        ob_call(nm, "press", mx - p[0], my - p[1])
+    return 0
+
+
+def _pl_box(k):
+    # v3.4.17 (T114): a placed part's place on the screen [x, y, w, h]; minus counts from the right / the bar
+    x = PLX[k]
+    y = PLY[k]
+    if x < 0:
+        x = sw + x
+    if y < 0:
+        y = sh - TB + y
+    return [x, y, PLW[k], PLH[k]]
+
+
+def _placed():
+    # v3.4.17 (T114): the parts the owner placed (desk_layout: place NAME X Y W H) - each its own program; what it
+    # drew last (deskpart), or a quiet placeholder while it does not answer
+    k = 0
+    while k < len(PLN):
+        b = _pl_box(k)
+        d = _part_got(PLN[k])
+        if len(d) > 0:
+            dp_draw(d, b[0], b[1], b[2], b[3])
+        else:
+            fill_round(b[0], b[1], b[2], b[3], _c("panel"), 12)
+            clip(b[0], b[1], b[2], b[3])
+            text(b[0] + 8, b[1] + b[3] // 2 - 6, PLN[k] + " ...", _c("text_dim"))
+            clip_off()
+        k = k + 1
+
+
+def _placed_at(mx, my):
+    k = len(PLN) - 1
+    while k >= 0:
+        b = _pl_box(k)
+        if mx >= b[0] and mx < b[0] + b[2] and my >= b[1] and my < b[1] + b[3]:
+            return k
+        k = k - 1
+    return -1
+
+
 def _widgets():
-    # v3.4.06 (T176): the widgets, down the right side under the curtain's peek - each draws itself (its socket draw)
+    # v3.4.06 (T176): the widgets, down the right side under the curtain's peek - each draws itself (its socket draw);
+    # v3.4.17: or where they were put by hand
+    _placed()
     if LAY[8] == 0:
         return 0
     k = 0
     for nm in WID:
-        x = sw - 148
-        y = 24 + k * 148
+        p = _wpos(k)
+        x = p[0]
+        y = p[1]
         if y + 132 < sh - TB and len(meta_of(nm, "type")) > 0:
             if LAY[8] == 2:                     # v3.4.15 (T114): the widget runs as its own program - its drawing
                 d = _part_got(nm)
@@ -305,8 +432,20 @@ def _layout_load():
         LAY[k] = 1
         k = k + 1
     LAY[2] = 0
+    while len(PLN) > 0:
+        PLN.pop()
+        PLX.pop()
+        PLY.pop()
+        PLW.pop()
+        PLH.pop()
     for ln in load_text("desk_layout").split("\n"):
         w = ln.strip().split(" ")
+        if len(w) >= 6 and w[0] == "place":     # v3.4.17 (T114): a part of the owner's own, where he put it
+            PLN.append(w[1])
+            PLX.append(_num(w[2]))
+            PLY.append(_num(w[3]))
+            PLW.append(_num(w[4]))
+            PLH.append(_num(w[5]))
         k = -1
         if len(w) >= 2:
             j = 0
@@ -343,6 +482,16 @@ def _slide_load():
     for nm in load_text("widgets_on").split("\n"):
         if len(nm) > 0:
             WID.append(nm)
+    while len(WPN) > 0:
+        WPN.pop()
+        WPX.pop()
+        WPY.pop()
+    for ln in load_text("widgets_pos").split("\n"):
+        f = ln.strip().split(" ")
+        if len(f) >= 3:
+            WPN.append(f[0])
+            WPX.append(_num(f[1]))
+            WPY.append(_num(f[2]))
 
 
 # ---------------------------------------------------------------- drawing
@@ -570,6 +719,8 @@ def _part_tick():
     if LAY[8] == 2:
         for nm in WID:
             _part_ask(nm)
+    for nm in PLN:                              # v3.4.17 (T114): the parts the owner placed
+        _part_ask(nm)
 
 
 def _is_part(name):
@@ -1610,16 +1761,15 @@ def _click(mx, my):
         return 0
     if _over_close() == 1:
         return 0
-    if LAY[8] >= 1 and my < sh - TB and mx >= sw - 148 and mx < sw - 16 and my >= 24:   # v3.4.15: a widget
-        k = (my - 24) // 148
-        if k < len(WID) and (my - 24) % 148 < 132:
-            nm = WID[k]
-            if LAY[8] == 2:
-                relay_put(nm + ".tap", "tap")
-                open_with(nm, "tap", nm)
-            else:
-                ob_call(nm, "press", mx - sw + 148, my - 24 - k * 148)
-            return 0
+    k = _placed_at(mx, my)                      # v3.4.17 (T114): a part the owner placed - its box NAME.tap
+    if k >= 0:
+        b = _pl_box(k)
+        relay_put(PLN[k] + ".tap", "tap " + str(mx - b[0]) + " " + str(my - b[1]))
+        open_with(PLN[k], "tap", PLN[k])
+        return 0
+    k = _widget_at(mx, my)                      # v3.4.15: a widget
+    if k >= 0:
+        return _widget_tap(k, mx, my)
     if LAY[7] == 1 and my < 8 and mx >= sw // 2 - 80 and mx < sw // 2 + 80:     # v3.2.21: a click on the peek
         _curtain()
         return 0
@@ -1719,6 +1869,8 @@ def run(a, b):
     sliding = 0         # v3.4.03 (T09): 1 while the desk is pulled
     slid_t = 0
     carry_keep = 0      # what the screen showed under it (rect_save)
+    wheld = -1          # v3.4.17 (T176): the widget the left button went down on; 1 while it goes with the mouse
+    wcar = 0
     rest_x = 0          # where the mouse rests, and since when
     rest_y = 0
     rest_t = ticks()
@@ -1764,7 +1916,14 @@ def run(a, b):
                     held = _at(mx, my)
                     held_x = mx
                     held_y = my
-                if held < 0 and over == 0 and drawer < 0 and my < sh - TB and my >= 6 and keys_held() % 2 == 1:
+                wheld = -1
+                if held < 0 and over == 0 and drawer < 0 and _placed_at(mx, my) < 0:
+                    wheld = _widget_at(mx, my)  # v3.4.17 (T176): a widget - moved if dragged, clicked if not
+                    held_x = mx
+                    held_y = my
+                if wheld >= 0:
+                    wcar = 0
+                elif held < 0 and over == 0 and drawer < 0 and my < sh - TB and my >= 6 and keys_held() % 2 == 1:
                     sliding = 1                 # v3.4.03 (T09): Shift held, an empty place pressed - the desk is slid
                     held_x = mx
                     held_y = my
@@ -1772,6 +1931,39 @@ def run(a, b):
                 elif held < 0:
                     if _click(mx, my) == 1:
                         break
+                rest_done = 1
+            elif b2 == 1 and old_b == 1 and wheld >= 0:
+                if wcar == 1 or abs(mx - held_x) > 8 or abs(my - held_y) > 8:
+                    cursor_hide()               # v3.4.17 (T176): its frame goes with the mouse
+                    if wcar == 1 and carry_keep != 0:
+                        rect_restore(carry_keep)
+                    wcar = 1
+                    p = _wpos(wheld)
+                    cx = p[0] + mx - held_x
+                    cy = p[1] + my - held_y
+                    if cx < 0:
+                        cx = 0
+                    if cy < 0:
+                        cy = 0
+                    if cx > sw - 132:
+                        cx = sw - 132
+                    if cy > sh - TB - 132:
+                        cy = sh - TB - 132
+                    carry_keep = rect_save(cx, cy, 132, 132)
+                    fill_round(cx, cy, 132, 132, _c("panel"), 26)
+                    text(cx + 12, cy + 58, WID[wheld], _c("text_dim"))
+            elif b2 == 0 and old_b == 1 and wheld >= 0:
+                cursor_hide()
+                if wcar == 1:
+                    if carry_keep != 0:
+                        rect_restore(carry_keep)
+                    p = _wpos(wheld)
+                    _widget_put(wheld, p[0] + mx - held_x, p[1] + my - held_y)
+                    _all()
+                else:
+                    _widget_tap(wheld, mx, my)
+                wheld = -1
+                wcar = 0
                 rest_done = 1
             elif b2 == 1 and old_b == 1 and sliding == 1:
                 if ticks() - slid_t >= 3:       # (drawn anew at most 33 times a second)
@@ -1879,7 +2071,7 @@ def run(a, b):
                 if over == 0:
                     cursor_hide()
                     _clock()
-                    if len(WID) > 0 and sliding == 0:
+                    if len(WID) + len(PLN) > 0 and sliding == 0:
                         _widgets()              # v3.4.06 (T176): a widget is drawn anew once a second
                     cursor_show(mx, my)
                 elif over == 4:                     # v3.2.21: the curtain's clock went on standing still

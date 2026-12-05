@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.4.17** (4 December 2026)
+  - Widgets are dragged and kept (widgets_pos, on the grid); desk_layout `place NAME X Y W H` puts the owner's own parts.
 - **v3.4.16** (4 December 2026)
   - The desk is a grid: icons go to the nearest free cell (Deskset: grid off for free); fixed the PN name clash.
 - **v3.4.15** (4 December 2026)

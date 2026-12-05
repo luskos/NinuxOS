@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.4.16 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.4.17 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1753,6 +1753,14 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.4.17** **Widgets moved by hand; the owner's own parts placed (T176, T114; 4 December 2026).** T176: a widget taken with the
+left button and dragged goes with the mouse (its frame) and, let go, stands there - on the grid, the nearest cell
+(desk_layout grid on), freely when the grid is off; the places are kept in the object widgets_pos (name x y a line);
+a widget never moved stays down the right side. A press without a drag is still a click (tap / press), now with the
+place inside the widget. T114: desk_layout takes `place NAME X Y W H` - a part of the owner's own, run as its own
+program (its socket paint answers the desk's question with a deskpart drawing, as trayp and the widgets), drawn at
+X, Y, W x H (a minus X / Y counts from the right edge / from the bar); a click goes to its box NAME.tap as
+"tap x y"; while it does not answer, a quiet placeholder with its name. Still open: the bar on another edge.
 - [ ] **v3.4.16** **The desk is a grid (the owner, 4 December 2026).** "Divide the desktop into a grid, a 2D matrix, and make the
 programs move to positions in that matrix when they are moved - the grid's way, not freely; in the system's settings
 one may choose the free way, where the objects are left." An icon let go goes to the nearest cell of the grid (the
@@ -5426,7 +5434,10 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.16):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.17):
+      163. (v3.4.17) drag the clock widget to the middle of the desk - it snaps to a cell, stays after a restart; Deskset grid
+off - it stays where let go; a click on it without a drag still opens Chronos; a line `place clockw -300 40 132 132`
+in desk_layout - the clock drawn there by its own program, a click on it opens Chronos.
       162. (v3.4.16) an icon dragged and let go between cells jumps to the nearest cell; let go on another icon - the next free
 cell; Deskset, grid off - it stays where let go; the icons' places are kept after a restart (the PN fix).
       161. (v3.4.15, T114) Deskset: the widgets' row, "its own program" - the widgets look as before (the clock's second hand

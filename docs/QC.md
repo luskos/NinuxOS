@@ -549,3 +549,8 @@ No program has a `keys` line yet, so nothing changes until one is given. To try:
 - [ ] **an icon let go between cells** goes to the nearest cell; on another icon - the next free one; Deskset "grid"
   off - it stays where let go; places kept after a restart. Built in a copy, not run.
   **Result:**
+
+### v3.4.17 - widgets dragged, own parts placed - to try
+- [ ] **a widget dragged** snaps to a cell (grid off - stays where let go), kept after a restart; a click without a drag
+  still works; `place clockw -300 40 132 132` in desk_layout - drawn there, a click opens Chronos. Built in a copy, not run.
+  **Result:**
