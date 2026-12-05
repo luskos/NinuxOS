@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.3.89 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.3.90 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1715,6 +1715,15 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.3.90** **T103: Printer speaks PostScript, prints pictures, and takes a text from any program.** (1) PS, a third language
+beside Text and PCL: the sheets as PostScript - A4, Courier 10 points, the same margin, lines and numbers. (2) A
+picture (an object of type image) in "Print it": its dots in grey, as large as A4 takes them with half an inch round
+(at most three points a dot), the printer's own screen makes the grey. Only to a PS printer: what reaches a printer
+ends at a zero byte (net_ask and usb_print take texts), and a picture in PCL is bytes with zeros - in PostScript it is
+hex letters. (3) The box "Printer" on the relay: any running program hands a text with relay_put("Printer", text)
+and Printer prints it on the printer chosen. Left of T103: IPP (printers that take only that), and pictures for
+printers that speak neither PCL nor PostScript (GDI printers need the maker's own language). Built in a copy, not
+tried in QEMU.
 - [ ] **v3.3.89** **T108: Base reads a file of SQLite (the owner: "yes, SQLite read").** pyton/sqliteread.ptn reads the file the world
 carries its databases in (phones, browsers, programs): the header, sqlite_master, each table's B-tree with its
 overflow pages, the records (NULL, whole numbers, reals, texts in UTF-8, blobs as \x...), INTEGER PRIMARY KEY put
@@ -5181,7 +5190,9 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.89):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.90):
+      136. (v3.3.90, T103) in Printer add a printer as PS (a network one on 9100, or `usb`): the test page; the name of a picture
+(a Paint picture) in "Print it" - it comes out in grey. From the shell's PyTon or a program: relay_put("Printer", "hi").
       135. (v3.3.89, T108) bring a SQLite file into the cabinet (`files get`), open Base, type `import sqlite NAME` on the first
 screen: a notice says how many tables and rows came in; open one of them, or Q `select * from ...`.
       134. (v3.3.88, T106) open Doom, double click its title - the view fills the screen, sharp (whole dots); again - back; pull

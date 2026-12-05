@@ -13,8 +13,13 @@
 # name (`note`, a page ...), or the clipboard Npad copies into.
 # The network must be on (the shell: `net on`). v3.3.86: a printer on USB too - its address is the word
 # `usb`; the kernel keeps the printer xHCI found (class 7, kernel/New.kasm usb_printer_try) and the same
-# bytes go down the cable (usb_print). Not yet: IPP, PostScript, pictures; a program handing its text to
-# Printer through the relay.
+# bytes go down the cable (usb_print).
+# v3.3.90: PS - a third language, PostScript: the sheets as a program of the page (Courier, 10 points, the same
+# margins and numbers), and pictures (an object of type image): its dots in grey, as large as the sheet takes them
+# (A4, a margin of half an inch), the printer's own screen makes the grey. A picture goes only to a PS printer - what
+# reaches the printer ends at a zero byte, and a picture in PCL is bytes with zeros; in PostScript it is hex letters.
+# The box "Printer" on the relay: any running program hands a text with relay_put("Printer", text) and it is
+# printed on the printer chosen (its name in the line below). Not yet: IPP.
 # Joined with another program (Alt + J, T104), Printer prints what that program hands it (Npad: F6).
 # Keys: Tab - the next field; Enter - add the printer typed; Up, Down - choose; ESC - leave.
 
@@ -37,7 +42,7 @@ PN = []         # the printers: name, address, port, language (0 Text, 1 PCL)
 PA = []
 PP = []
 PL = []
-LANGS = ["Text", "PCL"]
+LANGS = ["Text", "PCL", "PS"]
 F = ["", "", "9100", "note"]      # the fields: name, address, port, what to print (an object's name)
 FN = ["Name", "Address", "Port", "Print"]
 field = 0
@@ -144,7 +149,93 @@ def _page(text, how):
     page = "".join(out)
     if how == 1:
         page = chr(27) + "E" + page + chr(27) + "E"
+    if how == 2:
+        page = _ps_text(lines)
     return page
+
+
+def _ps_str(t):
+    # a line as a string of PostScript: ( ) and \ said with \, a letter beyond ASCII as ?
+    out = []
+    for ch in t:
+        o = ord(ch)
+        if ch == "(" or ch == ")" or o == 92:
+            out.append(chr(92) + ch)
+        elif o < 32 or o > 126:
+            out.append("?")
+        else:
+            out.append(ch)
+    return "(" + "".join(out) + ")"
+
+
+def _ps_text(lines):
+    # the sheets as PostScript: A4, Courier 10 points, ROWS - 2 lines a sheet from the top, the number at the foot
+    body = ROWS - 2
+    sheets = (len(lines) + body - 1) // body
+    if sheets == 0:
+        sheets = 1
+    out = ["%!PS-Adobe-3.0\n%%Creator: NinuxOS Printer\n%%Pages: " + str(sheets) + "\n%%EndComments\n"]
+    out.append("/Courier findfont 10 scalefont setfont\n")
+    n = 0
+    while n < sheets:
+        out.append("%%Page: " + str(n + 1) + " " + str(n + 1) + "\n")
+        k = 0
+        while k < body:
+            i = n * body + k
+            if i < len(lines) and len(lines[i]) > 0:
+                out.append("48 " + str(800 - k * 12) + " moveto " + _ps_str(lines[i]) + " show\n")
+            k = k + 1
+        mark = "- " + str(n + 1) + " / " + str(sheets) + " -"
+        out.append(str(297 - len(mark) * 3) + " 36 moveto " + _ps_str(mark) + " show showpage\n")
+        n = n + 1
+    out.append("%%EOF\n")
+    return "".join(out)
+
+
+def _ps_picture(name):
+    # a picture object as PostScript: its dots in grey, fitted to A4 with half an inch round it; "" if not a picture
+    d = data_take(name)
+    n = data_len(name)
+    if d == 0 or n < 8:
+        return ""
+    w = peek(d) + peek(d + 1) * 256 + peek(d + 2) * 65536
+    h = peek(d + 4) + peek(d + 5) * 256 + peek(d + 6) * 65536
+    if w <= 0 or h <= 0 or 8 + w * h * 4 > n:
+        return ""
+    sw = 523                                    # the room: 595 x 842 points less 36 each side
+    sh = 770
+    if w * sh > h * sw:
+        pw = sw
+        ph = h * sw // w
+    else:
+        ph = sh
+        pw = w * sh // h
+    if pw > w * 3:                              # a small picture: at most three points a dot
+        pw = w * 3
+        ph = h * 3
+    out = ["%!PS-Adobe-3.0\n%%Creator: NinuxOS Printer\n%%Pages: 1\n%%EndComments\n%%Page: 1 1\n"]
+    out.append("gsave /row " + str(w) + " string def\n")
+    out.append(str((595 - pw) // 2) + " " + str((842 - ph) // 2) + " translate " + str(pw) + " " + str(ph) + " scale\n")
+    out.append(str(w) + " " + str(h) + " 8 [" + str(w) + " 0 0 -" + str(h) + " 0 " + str(h) + "] {currentfile row readhexstring pop} image\n")
+    hexd = "0123456789abcdef"
+    i = 0
+    at = d + 8
+    line = []
+    while i < w * h:
+        b = peek(at)
+        g = peek(at + 1)
+        rr = peek(at + 2)
+        v = (rr * 30 + g * 59 + b * 11) // 100
+        line.append(hexd[v >> 4] + hexd[v & 15])
+        if len(line) == 36:
+            out.append("".join(line) + "\n")
+            line = []
+        at = at + 4
+        i = i + 1
+    if len(line) > 0:
+        out.append("".join(line) + "\n")
+    out.append("grestore showpage\n%%EOF\n")
+    return "".join(out)
 
 
 def _test_page():
@@ -165,15 +256,21 @@ def _test_page():
 
 
 def _send(text):
-    global says, sending, sent_at
+    global says
     if sel >= len(PN):
         says = "Add a printer first."
         return 0
     if len(text) == 0:
         says = "Nothing to print."
         return 0
+    return _send_raw(_page(text, PL[sel]), str(len(text)) + " letters")
+
+
+def _send_raw(data, what):
+    # data: the bytes for the printer as they are
+    global says, sending, sent_at
     if PA[sel] == "usb":
-        r = usb_print(_page(text, PL[sel]))
+        r = usb_print(data)
         if r == 1:
             says = "Sent to " + PN[sel] + " on USB. The sheet should be coming out."
         elif r == 2:
@@ -181,11 +278,11 @@ def _send(text):
         else:
             says = "No printer on USB: plug it in, switch it on, then the shell: mnt"
         return r
-    r = net_ask(PA[sel], PP[sel], _page(text, PL[sel]))
+    r = net_ask(PA[sel], PP[sel], data)
     if r == 1:
         sending = 1
         sent_at = ticks()
-        says = "Sending " + str(len(text)) + " letters to " + PN[sel] + " ..."
+        says = "Sending " + what + " to " + PN[sel] + " ..."
     else:
         says = "Not sent: is the network on? (the shell: net on)"
     return r
@@ -204,6 +301,12 @@ def _watch():
     if ticks() - sent_at > 500:
         sending = 0
         says = "Handed to " + PN[sel] + " (port 9100 gives no answer back)."
+        return 1
+    return 0
+
+
+def _on(a, b):
+    if a == b:
         return 1
     return 0
 
@@ -256,8 +359,9 @@ def _show():
         k = k + 1
     fy = y + 24 + 3 * 34
     text(rx, fy + 4, "Speaks", _c("text_dim"))
-    _btn(rx + 76, fy, 100, "Text", 1 - lang)
-    _btn(rx + 190, fy, 100, "PCL", lang)
+    _btn(rx + 76, fy, 66, "Text", _on(lang, 0))
+    _btn(rx + 150, fy, 66, "PCL", _on(lang, 1))
+    _btn(rx + 224, fy, 66, "PS", _on(lang, 2))
     _btn(rx, fy + 40, 290, "Add", 0)
     y2 = y + 268
     text(x, y2, "PRINT", _c("text_dim"))
@@ -336,6 +440,18 @@ def _print_object(name):
     if meta_of(name, "type") == "":
         says = "No object named " + name + "."
         return 0
+    if meta_of(name, "type") == "image":        # v3.3.90: a picture - in PostScript only
+        if sel >= len(PN):
+            says = "Add a printer first."
+            return 0
+        if PL[sel] != 2:
+            says = "A picture goes to a printer that speaks PS (PostScript): add it as PS."
+            return 0
+        ps = _ps_picture(name)
+        if ps == "":
+            says = "`" + name + "` is not a picture that can be read."
+            return 0
+        return _send_raw(ps, "the picture " + name)
     return _send(load_text(name))
 
 
@@ -365,11 +481,14 @@ def _click(mx, my):
         k = k + 1
     fy = y + 24 + 3 * 34
     if my >= fy and my < fy + 24:
-        if mx >= rx + 76 and mx < rx + 176:
+        if mx >= rx + 76 and mx < rx + 142:
             lang = 0
             return 1
-        if mx >= rx + 190 and mx < rx + 290:
+        if mx >= rx + 150 and mx < rx + 216:
             lang = 1
+            return 1
+        if mx >= rx + 224 and mx < rx + 290:
+            lang = 2
             return 1
     if my >= fy + 40 and my < fy + 64 and mx >= rx and mx < rx + 290:
         _add()
@@ -474,6 +593,12 @@ def open(sw, sh):
             if len(t) > 0:
                 _send(t)
                 says = says + " (from " + join_other() + ")"
+                redo = 1
+        if sending == 0 and relay_has("Printer") != 0:  # v3.3.90: a text another program handed to the box "Printer"
+            t = relay_take("Printer")
+            if len(t) > 0:
+                _send(t)
+                says = says + " (handed in by the relay)"
                 redo = 1
         if redo == 1:
             _show()

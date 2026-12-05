@@ -401,3 +401,9 @@ No program has a `keys` line yet, so nothing changes until one is given. To try:
   Q) - its tables are there, the rowid as id; `select * from ...` shows them. Tried under Python
   (test/sqlite/sqlite_read_test.py: 3000 rows, overflow pages, UTF-8, reals, blobs); built in a copy, not run.
   **Result:**
+
+### v3.3.90 - Printer: PostScript, pictures, the box "Printer" (T103) - to try
+- [ ] **a printer added as PS**: the test page comes out in Courier with its number; a picture object's name in "Print
+  it": the picture in grey on the sheet. From another program: relay_put("Printer", text) prints it. Built in a copy,
+  not run (the PostScript made under Python looked right; no Ghostscript here to draw it).
+  **Result:**
