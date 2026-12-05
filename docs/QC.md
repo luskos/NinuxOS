@@ -596,3 +596,7 @@ No program has a `keys` line yet, so nothing changes until one is given. To try:
   figlet_out holds `Hi` in big letters (6 lines). With figlet_set `justify center` they stand in the middle.
   Checked against the original pyfiglet on the PC (722 cases the same); built in a copy, not run.
   **Result:**
+### v3.4.37 - Figlet, a slot per caller - to try
+- [ ] **Figlet slot**: write `Me` into the text object figlet_in_7, then `ob_call("figlet", "render", 7, 0)`;
+  figlet_out_7 holds `Me` in big letters, figlet_out stays as it was. Built in a copy, not run.
+  **Result:**

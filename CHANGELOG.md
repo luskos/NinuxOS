@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.4.37** (5 December 2026)
+  - Figlet: a slot per caller (figlet_in_N -> figlet_out_N); TODO T182 pup / the socket imports, T183 the overhaul.
 - **v3.4.36** (5 December 2026)
   - T181: the first port - pyfiglet (MIT) as the object figlet (apps/Figlet.asmo), the font font_standard; same products as the original (722 cases).
 - **v3.4.35** (5 December 2026)

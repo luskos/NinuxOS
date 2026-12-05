@@ -101,6 +101,9 @@ log(ob_call("souper", "cook", "soup"))
 log(ob_call("souper", "stir", "soup"))
 ```
 
+(A sketch: `ob_call` hands over two numbers, not texts. A real port names its sources by a number - as Figlet's
+slots do: `render(7, 0)` reads `figlet_in_7`, writes `figlet_out_7` - or by a fixed name.)
+
 **AHA:** the class `Recipe` and its child `Soup` became one object, `souper`, which has the two functions it needs.
 The instance became a source, the text `soup`, readable and changeable by its owner without any program. The answer
 is a product. Nothing in memory has to outlive the call.

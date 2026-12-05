@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.4.36 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.4.37 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1169,6 +1169,28 @@ the formats and the rest we shall think of later." So these three stand before t
   The first real port (v3.4.36): pyfiglet (MIT) -> the object `figlet` (apps/Figlet.asmo; the font font_standard),
   same products as the original - test/figlet/figlet_test.py, 722 cases, 0 differ. Left: bigger ports by it
   (T160, T165).
+- [ ] **T182. pup - packages for PyTon, and a socket `imports` in the next ASMO standard (the owner, 5 December 2026)** -
+  *his words*: "an import for PyTon like pip - pyp or pup ... installed through CMD; it would make some programs easier,
+  instead of 80 lines it may be 800 or 8000 ... an import socket for the next iteration of the ASMO standard - a mark
+  whether it allows or uses ... a carrier socket with the imports straight in the package instead of installing them
+  apart, or autoimport with a list of what has to run ... what it relies on." The pain seen in the Figlet port (T181):
+  about 80 lines were PyTon's missing pieces written by hand (words, hex, rstrip of a letter, `in` with an empty text),
+  not the port itself. Plan: (a) **pup**: a package = a text object of PyTon functions (`pup_strings`, `pup_re` ...),
+  signed like any object; `pup add NAME` in the shell takes it in, `pup list`, `pup drop`. (b) **META `imports`**: the
+  program says what it relies on (`imports: pup_strings 1, pup_re 1`); py2asm puts the used functions in at the build
+  (nothing to install for the program to run - the carrier way), and the cabinet knows who needs what. (c) **autoimport**:
+  a program whose import is missing is not refused - the shell is told what to take (`pup add ...`), does it and closes.
+  (d) a mark in META: `imports: none` (stands alone) or the list - seen in the META card. Start with the pieces Figlet
+  wrote by hand, as `pup_strings`.
+- [ ] **T183. The overhaul - every program known, every QC point clear (the owner, 5 December 2026)** - *his words*: "the
+  system looks stable after each iteration, but there are many things now and one by one will take terribly long ...
+  at one point an overhaul of everything, to smooth it, with quality, when it is explained from the context of the
+  conversations what is what in full and how it was explained what it must do ... some things are written but do not
+  look familiar, I even forget which program we wrote for what." So: (a) a page of every program and object - what
+  it is for, who asked and when, its state (works / partial / waits a test), where it is reached; (b) docs/QC.md
+  rewritten so that each point says the program, where to find it, the exact steps and what must be seen - nothing
+  that needs the conversation to understand; open points grouped by program, not by version; (c) then the programs
+  gone through by that page, the unfinished ones finished or closed. Until then: the QC points are tried first.
 - [x] **T15. The desk starts first** - "I am tired of typing desktop": the system starts into the desk; who needs the shell goes in from the menu; with no desk - the shell. [Done in v3.0.95; the owner: "the desk is first at the start".]
 - [x] **T16. From the shell into the desk by the Windows key** - the other way: tapped twice, so that it is not done by chance. [Done in v3.0.95; the owner: "the double key works".]
 - [x] **T17. A loading screen** (the owner, 30 November 2026: keep the lines of the start as they are - no loading screen.)
@@ -1904,6 +1926,12 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.4.37** **Figlet: a slot per caller; T182 pup and the socket `imports`; T183 the overhaul (the owner, 5 December 2026).**
+`ob_call("figlet", "render", N, 0)` reads figlet_in_N / figlet_set_N and writes figlet_out_N (0: the plain names), so two
+programs drawing at once never take each other's text (723 cases, 0 differ). TODO T182: pup - packages of PyTon
+functions taken in from the shell, a META `imports` the build fills in (the carrier way), autoimport, a mark in META.
+TODO T183: the overhaul - a page of every program (what for, who asked, its state), QC rewritten point by point so
+that nothing needs the conversation; until then the QC points go first. docs/OOP_TO_OP.md: ob_call hands numbers.
 - [ ] **v3.4.36** **T181: the first port by docs/OOP_TO_OP.md - pyfiglet (MIT) became the object `figlet` (apps/Figlet.asmo).**
 Big letters made of letters. pyfiglet's classes became one object: FigletFont -> a source (the text object
 font_standard, assets/figlet/standard.flf, in the drawer figlets), FigletBuilder -> the state of one call,
@@ -5678,7 +5706,9 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.36):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.37):
+      183. (v3.4.37) Figlet as in v3.4.36; and with a number: text into figlet_in_7, `ob_call("figlet", "render", 7, 0)` -
+figlet_out_7 has it, figlet_out is not touched. Built in a copy, not run.
       182. (v3.4.36) Figlet: write a text into the object figlet_in (Npad), then in the shell or a program
 `ob_call("figlet", "render", 0, 0)` - figlet_out holds the big letters. figlet_set may say `width 40`,
 `justify center`. Built in a copy, not run.

@@ -1,4 +1,4 @@
-# Figlet.asmo - big letters made of letters (FIGlet), as an object of NinuxOS (v3.4.36; T181 - the first port).
+# Figlet.asmo - big letters made of letters (FIGlet), as an object of NinuxOS (v3.4.36; T181 - the first port; v3.4.37 a slot per caller).
 #
 # The owner (5 December 2026): "we want to port something ... written in OOP, made in OP". A port of pyfiglet
 # (github.com/pwaller/pyfiglet, MIT - (c) 2007-2018 Christopher Jones, Stefano Rivera, Peter Waller and others),
@@ -18,7 +18,9 @@
 # (test/figlet/figlet_test.py puts both side by side).
 #
 #   ob_call("figlet", "render", 0, 0)   figlet_in (+ figlet_set) -> figlet_out; -> the number of lines, < 0 an error
-#   ob_call("figlet", "fonts", 0, 0)    -> how many fonts the cabinet has (their names into figlet_out)
+#   ob_call("figlet", "render", N, 0)   the same with figlet_in_N, figlet_set_N, figlet_out_N - a caller's own
+#                                       slot (N its own number, e.g. task_mine()), so two callers never meet
+#   ob_call("figlet", "fonts", N, 0)    -> how many fonts the cabinet has (their names into figlet_out / _N)
 # The fonts are text objects named font_NAME (assets/figlet: standard.flf - by Glenn Chappell & Ian Chai,
 # John Cowan and others, under the BSD licence written in its own header).
 
@@ -459,9 +461,16 @@ def _add():
     return 1
 
 
-def _settings():
+def _slot(a):
+    # the names of a caller's slot: 0 the plain ones, N the ones ending _N (v3.4.37)
+    if a == 0:
+        return ""
+    return "_" + str(a)
+
+
+def _settings(sl):
     s = ["standard", 80, "auto", "auto"]
-    for ln in load_text("figlet_set").split(chr(10)):
+    for ln in load_text("figlet_set" + sl).split(chr(10)):
         w = _words(ln)
         if len(w) == 2:
             if w[0] == "font":
@@ -531,12 +540,13 @@ def draw_text(text, font, width, justify, direction):
 
 def render(a, b):
     # the socket: the source figlet_in (and figlet_set) -> the product figlet_out; -> its lines, below 0 an error
-    s = _settings()
-    out = draw_text(load_text("figlet_in"), s[0], s[1], s[2], s[3])
+    sl = _slot(a)
+    s = _settings(sl)
+    out = draw_text(load_text("figlet_in" + sl), s[0], s[1], s[2], s[3])
     if len(ERR[0]) > 0:
-        save_text("figlet_out", ERR[0])
+        save_text("figlet_out" + sl, ERR[0])
         return -1
-    save_text("figlet_out", out)
+    save_text("figlet_out" + sl, out)
     return len(out.split(chr(10))) - 1
 
 
@@ -550,5 +560,5 @@ def fonts(a, b):
         if nm[0:5] == "font_" and ob_meta(i, "kind") == "figlet":
             names.append(nm[5:])
         i = i + 1
-    save_text("figlet_out", chr(10).join(names))
+    save_text("figlet_out" + _slot(a), chr(10).join(names))
     return len(names)

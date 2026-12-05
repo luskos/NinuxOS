@@ -78,6 +78,11 @@ def main():
     if g['render'](0, 0) != -1:
         bad += 1
         print('a missing font is not an error')
+    objs['figlet_in_7'] = 'Mine'                            # v3.4.37: a caller's own slot
+    n += 1
+    if g['render'](7, 0) != 6 or objs.get('figlet_out_7', '') == objs['figlet_out'] or objs['figlet_in'] != 'OP':
+        bad += 1
+        print('the slot _7 is not its own')
     print('figlet:', n, 'cases,', bad, 'differ')
     return 1 if bad else 0
 
