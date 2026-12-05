@@ -592,6 +592,42 @@ def keep(p, n):
     return 0
 
 
+def bignum(n):
+    # the test's number, low on the screen, on both halves of the screen's memory
+    global FB
+    box(0, 640, W, 120, colour(60, 20, 90))
+    shownum(n, 40, 660, 12, colour(255, 255, 255))
+    if peek(VI + 12) >= 2 * H and peek(FI + 20) >= 2 * H * LINE:
+        FB = MB + H * LINE
+        box(0, 640, W, 120, colour(60, 20, 90))
+        shownum(n, 40, 660, 12, colour(255, 255, 255))
+        FB = MB
+    return 0
+
+
+def updtest():
+    # does a SECOND picture reach the panel? 100-104 by the pan, 200-204 by FORCE, 300-304 by the flipped half;
+    # the owner says the last number he sees (4 Dec 2026)
+    global STUCK
+    m = 0
+    while m < 3:
+        STUCK = 0
+        i = 0
+        while i < 5:
+            bignum((m + 1) * 100 + i)
+            if m == 2:
+                if peek(VI + 20) == 0 and peek(VI + 12) >= 2 * H:
+                    poke(VI + 20, H)
+                else:
+                    poke(VI + 20, 0)
+            show(m)
+            pause(1)
+            i = i + 1
+        m = m + 1
+    poke(VI + 20, 0)
+    return 0
+
+
 def screenlog():
     # only the first picture after the start reaches the panel (4 Dec 2026), so everything goes into one:
     # what was found, then the kernel's lines about the screen
@@ -641,7 +677,7 @@ def show(k):
         return 0
     pid = sys(2, 0, 0, 0)
     if pid == 0:
-        if k == 0:
+        if k == 0 or k == 2:
             sys(54, SFD, 17926, VI)
         else:
             poke(VI + 84, 128)
@@ -903,13 +939,21 @@ def main():
         poke(RES, q)
         if q > 0:
             ok = 1
+    if ok == 0:
+        r = sys(5, "/phone", 0, 0)                            # NinuxOS Mobile carried in the image itself
+        if r >= 0:
+            sys(6, r, 0, 0)
+            ok = 1
+            poke(RES, 2)
     screenlog()
     STUCK = 0
     show(0)
+    pause(2)
+    updtest()
     if ok == 0:
         pause(3600)
         return 0
-    pause(20)
+    pause(3)
     sys(6, SFD, 0, 0)
     poke(AV, "/phone")
     poke(AV + 4, 0)

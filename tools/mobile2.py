@@ -94,6 +94,9 @@ def card():
     kernel, rd = pieces(open(LOADER, 'rb').read())
     ent = [e for e in entries(gzip.decompress(rd)) if e[0] not in ('construct', 'res.pack')]
     ent.insert(len(ent) - 1, ('construct', 0o100755, open(CARDBOOT, 'rb').read(), (0, 0)))
+    if os.environ.get('NX_CARRY_PHONE'):                          # no card in the phone: NinuxOS Mobile in the image
+        ent.insert(len(ent) - 1, ('phone', 0o100755, open(os.path.join(CARRY, 'phone.elf'), 'rb').read(), (0, 0)))
+        ent.insert(len(ent) - 1, ('res.pack', 0o100644, open(PACK, 'rb').read(), (0, 0)))
     img = carry.bootimg(kernel, gzip.compress(carry.cpio(ent), mtime=0))
     open(CARD, 'wb').write(img)
     print('mobile2: %s - %d bytes; on the card top folder: PHONE.ELF and MOBILE.RES' % (CARD, len(img)))
