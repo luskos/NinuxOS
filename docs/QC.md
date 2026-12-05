@@ -435,3 +435,6 @@ No program has a `keys` line yet, so nothing changes until one is given. To try:
   each with millions a second one at a time and eight at once, and " - right" after every number (none may say
   "THE ROW IS WRONG"); on the Y520 eight at once should be several times the one at a time. Built in a copy, not run.
   **Result:**
+
+### v3.3.96 - T129 talked through (it is the store, T154) - nothing to try in the system
+- [x] **a paper**: the answer is written at T129 in TODO.md. Nothing in the system changed.

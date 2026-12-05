@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.3.95 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.3.96 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -945,6 +945,14 @@ the formats and the rest we shall think of later." So these three stand before t
   times in v3.2.04 - v3.2.06 (Source pushed off the desk, the drawer system full). To decide: how a program in the
   database is started and found by its name (the kernel finds objects in the cabinet), how the Sentinel judges what
   lies there, how its sums are kept (base_check does it for the tables already), what the desk shows of it.]
+  [Claude, v3.3.96: the talk-through is answered by T154, the store (docs/STORE.md) - the same idea, made since: the
+  cabinet keeps the system only and is written by the build and maintenance mode; everything of the user's lies in the
+  store behind the source - Base's tables first (base/..., v3.3.16), drawers as deep as one likes, hidden and sealed.
+  The four questions: (1) started and found by name - a program kept in the store with its SHA-256, started from it
+  with a user's rights (v3.3.21 - 22); (2) judged - its SHA-256 checked as the Sentinel checks the system's; (3) sums -
+  every piece, the list and the root sealed (HMAC in the kernel, no program sees the key); (4) the desk - Explorer's row
+  "The store". Left of T129: the store's step 6 (the roll-back closed; the store on the machine's own disk) and Base's
+  old place retired once the owner says so. To close when the owner agrees.]
 - [x] **T130. [v3.2.67: done - the vault, Desk2's "Auth ...", verify sockets; to come: a PIN / biometrics instead of the administrator's password, subscriptions' end dates] Auth at the level of the system (the owner, 14 October 2026; to talk through).** "A right click on a
   functional object, a menu Auth: login / password / API keys / a serial key - entered ONCE and locked, never again; the
   desk version authenticates with a password, a phone with biometrics, a PIN, a face ... at the level of the system:
@@ -1719,6 +1727,14 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.3.96** **T129 talked through: it is T154, the store.** The owner's "drawers for the system only, everything of the user in a
+database" is what the store (docs/STORE.md) made since: the cabinet holds the system and is written only by the build and
+maintenance mode; the user's things lie in the store behind the source, Base's tables first, in drawers as deep as one
+likes, hidden by the data key and sealed. The four open questions of T129 are answered there - a program in the store is
+found by its path and started from it with a user's rights (v3.3.21 - 22), judged by its SHA-256 as the Sentinel judges
+the system's, every piece and the list sealed in the kernel, shown on the desk in Explorer's row "The store". What is
+left: the store's step 6 (the roll-back closed by a counter outside it; the store on the machine's own disk) and Base's
+old place retired when the owner says so. T129 stays open until the owner agrees. Nothing in the system changed.
 - [ ] **v3.3.95** **T128: Vatman's own instructions for the engine - the first five.** The shell's `vatman engine` (kernel/suits/Words.kasm)
 makes instructions the chip has not got out of those it has and runs each over a whole row of 1 MB of fractions: root,
 1 / root, the dot of points (x, y, z), mix (a + (b - a) t - also a step along a ray) and smooth least (the join of two
@@ -5242,7 +5258,8 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.95):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.96):
+      142. (v3.3.96, T129) nothing to try: the answer is written at T129 in TODO.md (it is T154, the store).
       141. (v3.3.95, T128) the shell: `vatman engine` - five lines (root, 1 / root, dot of points, mix, smooth least), each with
 millions a second one at a time and eight at once, and " - right" after every number; none may say THE ROW IS WRONG.
       140. (v3.3.94, T127) nothing to try in the system: the lab is `python test/zipper/zipper_lab.py [image] [build/add]`.

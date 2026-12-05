@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.3.96** (4 December 2026)
+  - T129 talked through: the drawers for the system and the user's things in a database is the store (T154), already made.
 - **v3.3.95** (4 December 2026)
   - Vatman's own instructions for the engine: root, 1/root, dot, mix and smooth least over whole rows, eight at once (T128).
 - **v3.3.94** (4 December 2026)
