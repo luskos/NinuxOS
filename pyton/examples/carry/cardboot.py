@@ -700,7 +700,7 @@ def show(k):
         sys(162, TS, 0, 0)
         w = w + 1
     sys(37, pid, 9, 0)                                       # the update hangs (the picture-sent signal never
-    sys6(114, pid, ST4, 0, 0, 0, 0)                          # comes, 4 Dec 2026): killed, so the next one can go
+    sys6(114, pid, ST4, 1, 0, 0, 0)                          # comes, 4 Dec 2026): killed, so the next one can go
     if k != 3 and k != 4:
         STUCK = 1
     tellnum("SCREEN UPDATE STUCK, KIND", k)
