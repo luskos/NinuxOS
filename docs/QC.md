@@ -708,3 +708,5 @@ No program has a `keys` line yet, so nothing changes until one is given. To try:
 - [x] **Two arrow keys**: the meter 19 dB - one True Frame. Settings shows Meter 40 / 20 / off.
 - [x] **Npad, Aparathus, Base, Solitaire** started after it: run, no fault, no refusal.
   **Result:** OK in QEMU (-cpu max, 2 GB). To try on the Y520: Engine as above; programs with pictures.
+### v3.4.60 - T189 - T191 written - only TODO changed
+- [x] Nothing in the system changed: the code and the stick as v3.4.59.

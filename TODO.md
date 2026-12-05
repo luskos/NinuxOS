@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.4.59 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.4.60 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -198,7 +198,8 @@ Only the number and a few words - each task is written out in full further down 
 
 **Kernel** (kernel/*.kasm, its suits; the machine itself): **T188 IMPERATIVE: the kernel written anew from a
 description - NinuxOS 4 (written v3.4.58, not begun)** - T27 governor mode (NinuxOS on every disk) - T66 Gearbox
-(Windows drivers wrapped; Wi-Fi first) - T69 - T90 protection (NX, SMEP/SMAP, checked addresses, fences, own objects
+(Windows drivers wrapped; Wi-Fi first) - T189 an instance on every disk, each for its work, entered from the
+Drive Manager (written v3.4.60, not begun) - T69 - T90 protection (NX, SMEP/SMAP, checked addresses, fences, own objects
 only, proved start, self-check, signed updates, closed network, keys to the front program, sticks, DMA ports, CPU
 leaks, rowhammer, wiping, limits, undo, the refusal log, lock, honesty, random numbers) - T91 room in the kernel ->
 suits - T92 GPU kernels in PyTon - T93 / T96 / T105 / T128 Vatman (circuits in memory, fast, on the SSD, the engine's
@@ -210,7 +211,8 @@ T117 paging - T120 many channels - T142 the GPU path, what is left (textures, fr
 T55 - T60 protocols (messages, comments, pictures, video, sound, links) - T61 the link-icon - T62 updating by itself
 - T63 NET with no search field - T64 the Dock socket - T65 a part kept for the infrastructure - T107 GPS and maps -
 T108 / T119 the database, its engine behind a relay - T109 biometrics - T118 NET / META with no IP - T129 drawers for
-the system, the user's things in Base - T130 Auth at the level of the system - T161 naked files: the formats of the world opened as they are (JPEG, GIF, MP3 ...) - T166 RelayPlay (the picture, sound and controls of a program carried between machines) - T167 console mode (an old machine as a games console, a market of what it can run).
+the system, the user's things in Base - T130 Auth at the level of the system - T191 copyright, terms, licences in the ASMO's own slots, agreed to at the first
+start (written v3.4.60, not begun) - T161 naked files: the formats of the world opened as they are (JPEG, GIF, MP3 ...) - T166 RelayPlay (the picture, sound and controls of a program carried between machines) - T167 console mode (an old machine as a games console, a market of what it can run).
 
 **Interface** (the desk, windows, what is seen): **v3.3.00: the look of the mobile (smooth letters, iOS looks, the Bulgarian buttons) - next T147 colours by role everywhere, T148 the buttons on the right (option), T149 the scale for 1920 x 1080, T150 windows that feel like iOS, T151 the page shared by the mobile and the desk** - T03 more desks when split - T05 every window resizable - T08 - T11
 sliding (to decide: freely or by a grid) - T17 a loading screen - T18 a login screen - T104 two programs in one
@@ -221,7 +223,7 @@ rounded panel of the theme with slots; programs dragged onto it go in and take a
 small, as icons only; the mouse resting on one shows its name above its META - **T163** no shadows left when a window closes or goes down - **T164** Bags show the programs' own icons, smaller - **T134 [v3.2.20]** `help` lists every
 word of the shell (it shows only the words of v2.9.59 now) in columns; `help WORD` says what it does and what for.
 
-**Programs**: T28 Nizon - T29 Nether - T30 / T31 video editor, player - T33 Airxonix - T36 Blender - T37 Codex - T38
+**Programs**: T190 a browser and an office suite with the system (guest first, then ports; written v3.4.60) - T28 Nizon - T29 Nether - T30 / T31 video editor, player - T33 Airxonix - T36 Blender - T37 Codex - T38
 Bible (parked: branch wip-bible) - T39 cloud - T40 webcam - T41 FTP - T42 VPS - T43 / T123 Studio and NET anew - T44
 Interfacer - T45 PyNamp - T48 Bags (WoW) - T49 Notepad++ - T50 Explorer - T51 Mail - T52 AIR - T99 Doom - T100
 Npad's reader - T102 MarsCraft - T103 printer - T111 NVision - T112 Fast - T115 TV and radio from the air - T165 a game brought in as a sealed vDNA program - T160 the open programs of the world ported (Blender, LibreOffice ...) - T162 the suit of the system (facets worn in slots).
@@ -1344,9 +1346,55 @@ the formats and the rest we shall think of later." So these three stand before t
 
 ### C. The disks
 
+- [ ] **T189. An instance of NinuxOS on every physical disk, each for its own work, entered from the Drive Manager
+  (the owner, 5 December 2026).** *His words*: "on every physical disk its own instance ... one disk kept for games,
+  NinuxOS in console mode with menus like a PlayStation, because that is its desktop there, and the other the normal
+  one ... one disk only an office suite, another the media ... through the Drive Manager with a click you leave one
+  instance and enter the other - it restarts and boots there ... like a Linux and Windows dual boot, only it is
+  always NinuxOS and the boot is done from inside." Each instance holds only what its work needs: its desk (Desktop,
+  Deskoff, Desk2, the console's menu of T167), its programs, its settings; the system's things in drawers as now,
+  everything else a database of objects on that disk (T108 / T119 / T129).
+  [Claude: not foolish - it is what game consoles and ChromeOS do with profiles, and a clean answer to "one system
+  that does everything slowly": each instance starts with less, so it is faster and breaks less. It is T27 (governor
+  mode, NinuxOS on every disk) given a purpose per disk. The road: (a) **the instance's card** - an object on each
+  disk: its name, its purpose, its desk, its programs, its look, the version of NinuxOS on it; (b) **the Drive
+  Manager** - a program (none yet; Puffer writes sticks) that lists the disks and the
+  instance on each, and a button "go into it": it writes the next start's choice (a one-time mark the loader reads,
+  as UEFI's BootNext) and restarts - the loader then starts that disk's kernel and desk, and the mark is gone, so a
+  start that fails comes back to the instance it left; (c) **the console instance** - T167's menu for a pad as its
+  desk; (d) **what is shared** - to be decided with the owner: the user's own things (pictures, saves, the key of
+  T140) seen from every instance or each its own; (e) a new instance made from the Drive Manager on an empty disk
+  (Puffer's writing, with the purpose chosen: games / office / media / all). Not begun.]
+
 - [ ] **T27. Governor mode** - the system written on every disk; one is the governor, the leading one; each disk may have its own version of NinuxOS; all share their space; when one disk fails there is always a NinuxOS on another to mend it from. An idea still, to be worked out.
 
 ### D. Programs to make
+
+- [ ] **T190. The programs that come with the system: a browser and an office suite (the owner, 5 December 2026).**
+  *His words*: "I need programs: a browser, a port of some kind, in a package with the system, and an office suite
+  like Libre - to test loading it through the guest, or a port of an office suite from its source, Libre again."
+  Two roads, both to be tried: (1) **through the guest** (kernel/GuestLinux.kasm): LibreOffice and a browser run in the
+  Linux guest, their windows shown on the desk - quick to have, heavy; (2) **a port** (T160, T181): a browser with a
+  small engine of its own carried over - NetSurf (GPL, C, its own HTML / CSS engine, made for small machines) is
+  the right first one, NET (T123) to take its engine or stand beside it; the office suite's parts one at a time -
+  the writer first (LibreOffice is MPL 2.0, its source to be kept open as T160 says; AbiWord a smaller step). What
+  "in a package with the system" means: in a drawer of the stick, started from the start menu like any program, its
+  terms shown at the first start (T191). Not begun.
+
+- [ ] **T191. Copyright, terms of service, licences - read and agreed to at a program's first start (the owner,
+  5 December 2026).** *His words*: "we have to put copyright and terms of service messages; in the META of programs we
+  can add such slots that are called by themselves at the first start ... or you cannot run the application ... a
+  mock-up application made for the case, that does not start unless you have read and agreed to these ... extra
+  sockets for data in a new version of the ASMO objects where these are held and called at the first start."
+  The road: (a) **the ASMO object's new slots** (a new version of the head, the old objects still read): COPYRIGHT,
+  LICENCE (its name and text - GPL, MPL ... for ported code with where its source is), TERMS, PRIVACY - each a text
+  in DATA, named in META; (b) **the first start**: the kernel's start of a program (programs function 0) asks
+  whether this machine (later this user) has agreed to this program's terms at this version; if not, a window of
+  the system shows them - Agree / Do not agree - and only Agree starts it; the answer kept in a drawer (per object,
+  per version of its terms: new terms ask again); a program with no such slots starts as now; (c) **the mock-up
+  program** (apps/Terms.asmo) that carries all four slots and does nothing but show that it started - to try (b);
+  (d) NinuxOS's own notice and licence at the first start of the system (T17 / T18 - the loading and login screens);
+  (e) `terms NAME` in the shell shows what was agreed to and when. Not begun.
 
 - [ ] **T187. Aparathus - a phone on the desktop, and later the synced clone of a real one (the owner, 5 December
   2026).** Beside Bags, a second small thing that opens like a widget: a device in the style of an Android phone -
@@ -2117,6 +2165,11 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.4.60** **T189, T190, T191 written (the owner's ideas): an instance of NinuxOS on every disk, each for its work (games in
+console mode, office, media), entered from the Drive Manager by a restart from inside; a browser and an office suite
+that come with the system (through the guest first, then ports - NetSurf, LibreOffice's writer); copyright, terms
+and licences in new slots of the ASMO object, agreed to at a program's first start, with a mock-up program to try
+it. Not begun; only the TODO changed.
 - [ ] **v3.4.59** **T126 (the DLSS road, step 4): the meter and the True Frame - tried in QEMU.** While the eye moves in Temporal 2x,
 the carried picture is compared at 1 dot in 64 of the columns the turn draws exactly; below the threshold (Settings:
 Meter 40 dB / 20 dB / off, 20 by default) the whole picture is drawn at once. Faces write their depth along each
@@ -6045,7 +6098,7 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.59):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.60):
       204. (v3.4.59) Engine, Settings - Upscale: temporal 2x, then pull the view slowly: Profiler says carried frames, the
 meter about 20 - 25 dB and no True Frame; an arrow key (a jump) - a True Frame. Other programs run as before.
       203. (v3.4.57) A fresh stick, desk mode: every program in turn runs; no "[shield] ... refused", no page fault in log.

@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.4.60** (5 December 2026)
+  - T189 an instance on every disk, T190 a browser and an office suite with the system, T191 terms agreed to at the first start - written, not begun.
 - **v3.4.59** (5 December 2026)
   - T126: the meter calls a True Frame (Settings: 40 / 20 dB / off); depth along a column, the sky carried, holes from the far side; the runtime keeps every picture a program holds.
 - **v3.4.58** (5 December 2026)
