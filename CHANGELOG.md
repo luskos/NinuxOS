@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.4.27** (4 December 2026)
+  - R4 closed: the programs' _resized / _frame / _status differ per program - nothing real to share.
 - **v3.4.26** (4 December 2026)
   - R3 step 1: build_disk.py split - tools/nxsign.py, tools/nxcabinet.py; T05 closed.
 - **v3.4.25** (4 December 2026)

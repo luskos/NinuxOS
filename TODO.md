@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.4.26 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.4.27 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -71,8 +71,11 @@ but PyTon builds a long text by adding letter to letter, square time: a linear w
   Proof: byte for byte cannot be - the image carries the sources, build_disk's among them, and a new key each build;
   so: the build's report line for line the same (every object, its size and sector), only the two new files more in
   the sources. Left: the kernel and suits, UEFI, the guest's area, the seal - the same way.]
-- [ ] **R4**: the other code copied between programs - the resizable window (`_resized`, 11 near-copies), `_frame`,
-  `_bar`, `_status` - one helper each where they truly are one thing.
+- [x] **R4**: the other code copied between programs - the resizable window (`_resized`, 11 near-copies), `_frame`,
+  `_bar`, `_status` - one helper each where they truly are one thing. [v3.4.27: measured and closed - they are not
+  one thing: `_resized` 23 copies of 23 kinds, `_frame` 19 of 18 kinds (each the program's own parts in its own
+  order), `_status` 22 of 16 kinds (their place and colour differ). The only one alike, `_c(role)` (41 copies), is a
+  line: `return look_c(LK, role)` - a helper would save nothing. A library here would only move code, not share it.]
 - [ ] **R5**: long functions of the big programs (Desk2's run loop, Acpi, Pages, Base) split by what they do.
 - **Asked of the owner**: the programs of v2.9.59 still in apps/ that no build compiles (Ask, Calc, Chronos, Console,
   ... 21, and two `*.other@0x...` copies) - keep them as they are, or move them out of apps/? Not touched.
@@ -1829,6 +1832,9 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.4.27** **R4 measured and closed (5 December 2026).** The "copies" between programs are not one thing: `_resized` 23 of 23
+kinds, `_frame` 19 of 18, `_status` 22 of 16 (place and colour differ); the only one alike, `_c(role)`, is one line.
+One helper each would only move code, not share it - closed with the numbers in TODO.
 - [ ] **v3.4.26** **R3 step 1, T05 closed (the owner, 5 December 2026: "we continue with T05, T03, R3 - R5").** tools/build_disk.py
 in parts: the signature and the packing in tools/nxsign.py, the cabinet's objects, tables and places in
 tools/nxcabinet.py - moved as they were, build_disk imports them (1522 -> 1183 lines). The build's report is the same
@@ -5556,7 +5562,8 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.26):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.27):
+      173. (v3.4.27) nothing to try - a task measured and closed.
       172. (v3.4.26) nothing new to see - the disk is built as before (a build tool split in parts).
       171. (v3.4.25) nothing to try - the task written down.
       170. (v3.4.24) nothing to try - a plan written.
