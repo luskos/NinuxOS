@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.4.11 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.4.12 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -750,7 +750,12 @@ the formats and the rest we shall think of later." So these three stand before t
   pictures out (picture_show, the joined windows' way); (2) first taken out of Desk2: the bar at the bottom (the row
   of running programs, the clock, the tray) - it is already a strip of its own; (3) the flags in one text object,
   `desk_layout` (an element a line: its name, its edge or place, its flags), so a look is sent to another machine as
-  one object; Bags' way to take out and put in.]
+  one object; Bags' way to take out and put in.] [v3.4.12, the owner: "давай 114" - step (3) and part of (2) done:
+  the object `desk_layout` (a part a line: start, shell, tasks left / middle, tray, bags, pages, icons, peek,
+  widgets - on / off) is read by Desk2 at its start and whenever the cabinet changes; every part of the bar and the
+  desk can be left out and the bar's buttons stand on the left or in the middle. apps/Deskset.asmo writes it - ticks,
+  and three ready looks: Desk2, the middle, one bar. Still to do: the parts as objects of their own behind the relay
+  (step 1), the bar at another edge, a part a user writes himself.]
 - [ ] **T115. Television and radio from the air (the owner, 12 October 2026; a question, for the list)** - "can the
   laptop, with what it has as an adapter, catch BNT, which is broadcast over the air? It would be great to watch BNT
   on the laptop straight from the air - decode the signal and show it in an application ... maybe not with the
@@ -1743,6 +1748,13 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.4.12** **T114, the desk put together from its parts - the first step.** The desk's parts are written in one text object,
+desk_layout: a part a line, its name and then on / off - the start button, the shell's button, the running programs'
+bubbles (left / middle), the tray, the bags, the desktops' switcher, the icons, the curtain's peek, the widgets. Desk2
+reads it when it starts and whenever the cabinet changes, and leaves out what is off; the bar's buttons stand on the
+left or all in the middle. A new program, Deskset (also in the desk's menu: "The desk's parts ..."), writes it: a tick
+for each part, and three ready looks - Desk2, the middle, one bar. A look is one object, so it can be sent to another
+machine. Next: the parts as objects of their own behind the relay, the bar at another edge.
 - [ ] **v3.4.11** **T150 in every list: slid by the hand, with the bounce.** pyton/slide.ptn has the whole of it in two calls now -
 slide_mouse (on every mouse event: a pull, a click let go, or the list to draw again) and slide_idle (the glide and
 the bounce when nothing happens) - and slide_over, the dots the rows are drawn shifted by. Every program with a list
@@ -5378,7 +5390,11 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.11):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.12):
+      158. (v3.4.12, T114) the right button on the desk, "The desk's parts ...": Deskset opens; untick the icons - the desk is
+empty of icons; "2 The middle" - the N, >_ and the bubbles stand in the middle of the bar, clicks on them still work
+(a bubble puts away / shows, its right button closes); "3 One bar" - only the bar; "1 Desk2" - all back; after a
+restart the desk is as it was left.
       157. (v3.4.11, T150) in each of Explorer, Zipper, Codex, Search, Device, PyNamp, Switches, Source, Reader, Reach, Projector:
 hold the list (or the page) and pull it - it goes with the hand; pull past an end - it gives and comes back; a fast
 pull let go glides, bounces at the end and settles; a click on a row still chooses (and opens) it; PyNamp still plays.

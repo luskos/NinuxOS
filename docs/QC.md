@@ -522,3 +522,9 @@ No program has a `keys` line yet, so nothing changes until one is given. To try:
   bounces and settles; a click on a row still chooses / opens it. Built in a copy, not run.
 - [ ] **PyNamp** (compiled by the new py2asm for the first time): it lists the songs, plays, pauses, next / previous.
   **Result:**
+
+### v3.4.12 - the desk put together from its parts (T114, first step) - to try
+- [ ] **Deskset** (the desk's menu, "The desk's parts ..."): untick the icons - none on the desk; "2 The middle" - the
+  N, >_ and the bubbles stand in the middle and still work; "3 One bar" - only the bar; "1 Desk2" - all back; the desk
+  stays so after a restart. Desk2 is 117 KB now. Built in a copy, not run.
+  **Result:**

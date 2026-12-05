@@ -91,6 +91,11 @@ FY = 0
 SLIDE = 0       # T10: 0 by pages (let go, it turns to the next desktop or back), 1 freely (it stays where let go)
 WID = []        # v3.4.06 (T176): the widgets on the desk (the object widgets_on keeps their names)
 PARA = 0        # T11: 1 - freely, the wallpaper goes a quarter as far as the hand (the object desk_slide keeps both)
+LAY = [1, 1, 0, 1, 1, 1, 1, 1, 1]    # v3.4.12 (T114): the desk's parts from the object desk_layout - start, shell,
+LAYN = ["start", "shell", "tasks", "tray", "bags", "pages", "icons", "peek", "widgets"]    # tasks: 1 the middle
+SX0 = 8         # where the bar's parts stand now (the start button, the shell's, the first bubble)
+HX0 = 42
+TX0 = 80
 menu_x = 0      # where the right button was pressed
 menu_y = 0
 seen_notes = -1 # how long the text `notices` was when it was last looked at (v3.1.46, T19)
@@ -229,6 +234,8 @@ def _sy(n):
 
 def _at(mx, my):
     # which icon is there; -1: none
+    if LAY[6] == 0:
+        return -1
     n = len(ITEMS) - 1
     while n >= 0:
         x = _sx(n)
@@ -263,6 +270,8 @@ def _wall():
 
 def _widgets():
     # v3.4.06 (T176): the widgets, down the right side under the curtain's peek - each draws itself (its socket draw)
+    if LAY[8] == 0:
+        return 0
     k = 0
     for nm in WID:
         x = sw - 148
@@ -274,8 +283,38 @@ def _widgets():
         k = k + 1
 
 
+def _layout_load():
+    # v3.4.12 (T114): desk_layout - a part a line: its name, then on / off (tasks: left / middle); what is not named
+    # stays as it was born (everything on, the bubbles on the left). Deskset (apps/Deskset.asmo) writes it.
+    k = 0
+    while k < len(LAY):
+        LAY[k] = 1
+        k = k + 1
+    LAY[2] = 0
+    for ln in load_text("desk_layout").split("\n"):
+        w = ln.strip().split(" ")
+        k = -1
+        if len(w) >= 2:
+            j = 0
+            while j < len(LAYN):
+                if LAYN[j] == w[0]:
+                    k = j
+                j = j + 1
+        if k >= 0:
+            v = w[len(w) - 1].strip()
+            if k == 2:
+                LAY[k] = 0
+                if v == "middle":
+                    LAY[k] = 1
+            elif v == "off":
+                LAY[k] = 0
+            else:
+                LAY[k] = 1
+
+
 def _slide_load():
     global SLIDE, PARA
+    _layout_load()
     t = load_text("desk_slide")
     SLIDE = 0
     PARA = 0
@@ -399,11 +438,14 @@ def _clock_draw():
     bc = _c("panel_hi")
     if over == 5:
         bc = _c("accent")
-    fill_round(sw - 40, sh - TB + 5, 32, 24, bc, 8)
-    if text_ui_w("g", 5) > 0:
-        text_ui(sw - 32, sh - TB + 9, "g", _c("text"), 5)  # v3.3.06 (T133): the bag, drawn as the other icons
-    else:
-        text(sw - 28, sh - TB + 9, "B", _c("text"))
+    if LAY[4] == 1:                             # v3.4.12 (T114): the bags and the tray are parts that may be left out
+        fill_round(sw - 40, sh - TB + 5, 32, 24, bc, 8)
+        if text_ui_w("g", 5) > 0:
+            text_ui(sw - 32, sh - TB + 9, "g", _c("text"), 5)  # v3.3.06 (T133): the bag, drawn as the other icons
+        else:
+            text(sw - 28, sh - TB + 9, "B", _c("text"))
+    if LAY[3] == 0:
+        return 0
     if text_ui_w("z", 5) > 0:                    # v3.3.06 (T132): the flat icons of the mobile's status bar, smooth
         return _tray_icons()
     if _glass() == 0:                           # the classic letters: the four as letters
@@ -460,8 +502,41 @@ def _tray_icons():
     return 1
 
 
+def _bar_places():
+    # v3.4.12 (T114): where the start button, the shell's and the bubbles stand - on the left, or all in the middle
+    global SX0, HX0, TX0
+    n = 0
+    slot = 1
+    while slot < 8:
+        if len(task_name(slot)) > 0:
+            n = n + 1
+        slot = slot + 1
+    w = n * 112
+    if LAY[0] == 1:
+        w = w + 34
+    if LAY[1] == 1:
+        w = w + 34
+    x = 8
+    if LAY[2] == 1:
+        x = (sw - w) // 2
+        if x < 8:
+            x = 8
+    SX0 = -100
+    HX0 = -100
+    if LAY[0] == 1:
+        SX0 = x
+        x = x + 34
+    if LAY[1] == 1:
+        HX0 = x
+        x = x + 34
+    if LAY[0] == 1 or LAY[1] == 1:
+        x = x + 4
+    TX0 = x
+
+
 def _taskbar():
     global bar_keep
+    _bar_places()
     gl = _glass()
     if gl == 1:
         # the theme glass (v3.1.88): what the wallpaper shows there is put back, kept again, and the glass laid over it
@@ -473,20 +548,24 @@ def _taskbar():
         while x < sw:
             image(x, sh - TB, "gls_bar")
             x = x + 64
-        image(8, sh - TB + 5, "gls_start")
-        text(18, sh - TB + 9, "N", _c("text"))
-        image(42, sh - TB + 5, "gls_shell")
-        text(48, sh - TB + 9, ">_", _c("text"))
+        if LAY[0] == 1:
+            image(SX0, sh - TB + 5, "gls_start")
+            text(SX0 + 10, sh - TB + 9, "N", _c("text"))
+        if LAY[1] == 1:
+            image(HX0, sh - TB + 5, "gls_shell")
+            text(HX0 + 6, sh - TB + 9, ">_", _c("text"))
     else:
         fill(0, sh - TB, sw, TB, _c("panel"))
-        fill_round(8, sh - TB + 5, 28, 24, _c("accent"), 8)
-        text(18, sh - TB + 9, "N", _c("text"))
-        fill_round(42, sh - TB + 5, 28, 24, _c("panel_hi"), 8)
-        text(48, sh - TB + 9, ">_", _c("on"))
+        if LAY[0] == 1:
+            fill_round(SX0, sh - TB + 5, 28, 24, _c("accent"), 8)
+            text(SX0 + 10, sh - TB + 9, "N", _c("text"))
+        if LAY[1] == 1:
+            fill_round(HX0, sh - TB + 5, 28, 24, _c("panel_hi"), 8)
+            text(HX0 + 6, sh - TB + 9, ">_", _c("on"))
     while len(TASKS) > 0:
         TASKS.pop()
     now = task_focused()
-    x = 80
+    x = TX0
     slot = 1
     while slot < 8:
         name = task_name(slot)
@@ -509,7 +588,7 @@ def _taskbar():
         slot = slot + 1
     m = msg
     room = (sw - 248 - x) // 8
-    if drawer < 0:                              # which desktop, and the way to the next
+    if drawer < 0 and LAY[5] == 1:              # which desktop, and the way to the next
         t = "< " + str(page + 1) + "/" + str(pages) + " >"
         text_ui(sw - 230, sh - TB + 7, t, _c("text"), 1)
     if room < 0:
@@ -530,13 +609,14 @@ def _all():
     over_keep = 0
     toast_on = 0
     _wall()                                     # the wallpaper is the DATA of the old desktop object
-    _peek(0)                                    # v3.2.21: the curtain shows a little at the top
+    if LAY[7] == 1:
+        _peek(0)                                # v3.2.21: the curtain shows a little at the top
     bar_keep = 0                                # (the screen is new: the taskbar keeps what lies under it anew)
     n = 0
     while n < len(ITEMS):
         x = _sx(n)                              # v3.4.03: every icon that is on the screen, of whichever desktop
         y = _sy(n)
-        if x > 0 - CW and x < sw and y > 0 - CH and y < sh - TB:
+        if LAY[6] == 1 and x > 0 - CW and x < sw and y > 0 - CH and y < sh - TB:
             _icon(n)
         n = n + 1
     _widgets()
@@ -1245,6 +1325,8 @@ def _do(act):
         FY = 0
         _all()
         _say("Shift held and the desk pulled: it slides " + t + ".")
+    elif act == "deskset":                      # v3.4.12 (T114): the desk put together from its parts
+        _start("deskset")
     elif act == "task_close":                   # v3.3.99 (T178): the bubble's menu
         if task_at > 0:
             task_close(task_at)
@@ -1412,30 +1494,30 @@ def _click(mx, my):
         return 0
     if _over_close() == 1:
         return 0
-    if my < 8 and mx >= sw // 2 - 80 and mx < sw // 2 + 80:     # v3.2.21: a click on the peek of the curtain
+    if LAY[7] == 1 and my < 8 and mx >= sw // 2 - 80 and mx < sw // 2 + 80:     # v3.2.21: a click on the peek
         _curtain()
         return 0
     if my >= sh - TB:
-        if mx >= sw - 40:                       # v3.2.20 (T133): the bags
+        if LAY[4] == 1 and mx >= sw - 40:       # v3.2.20 (T133): the bags
             _bags_open()
             return 0
-        if mx >= sw - 150 and mx < sw - 44:     # the icons: the curtain says more (and has the time)
+        if LAY[3] == 1 and mx >= sw - 150 and mx < sw - 44:     # the icons: the curtain says more (and the time)
             _curtain()
             return 0
-        if drawer < 0 and mx >= sw - 218 and mx < sw - 154:
+        if LAY[5] == 1 and drawer < 0 and mx >= sw - 218 and mx < sw - 154:
             if mx < sw - 186:
                 _turn(page - 1)
             else:
                 _turn(page + 1)
             return 0
-        if mx < 40:
-            _menu(8, sh - TB - 238, ["System programs", "Settings", "Files", "All at once: 4", "All at once: 9", "The shell", "English", "Restart", "Shut down"],
+        if mx >= SX0 and mx < SX0 + 32:        # v3.4.12 (T114): the parts stand where desk_layout put them
+            _menu(SX0, sh - TB - 238, ["System programs", "Settings", "Files", "All at once: 4", "All at once: 9", "The shell", "English", "Restart", "Shut down"],
                   ["programs", "settings", "files", "split4", "split9", "shell", "english", "restart", "off"], -1)
             return 0
-        if mx < 72:
+        if mx >= HX0 and mx < HX0 + 32:
             return 1
-        j = (mx - 80) // 112
-        if mx >= 80 and j < len(TASKS):
+        j = (mx - TX0) // 112
+        if mx >= TX0 and j < len(TASKS):
             task_flip(TASKS[j])                 # v3.3.98 (T178): in front - put away; put away or behind - shown
         return 0
     return 0
@@ -1453,8 +1535,8 @@ def _right(mx, my):
             _bags_open()
         return 0
     if my >= sh - TB:
-        j = (mx - 80) // 112                    # v3.3.99 (T178): a program's bubble - its own menu
-        if mx >= 80 and j < len(TASKS):
+        j = (mx - TX0) // 112                   # v3.3.99 (T178): a program's bubble - its own menu
+        if mx >= TX0 and j < len(TASKS):
             menu_x = mx
             menu_y = my
             _menu(mx, sh - TB - 40, ["Close"], ["task_close"], -1)
@@ -1479,8 +1561,8 @@ def _right(mx, my):
         wd = "Widget: the clock"                # v3.4.06 (T176)
         if "clockw" in WID:
             wd = "Widget: no clock"
-        _menu(mx, my, ["Settings", "Files", "All at once: 4", "All at once: 9", "Tidy the icons", sl, pa, wd, "The shell", "English", "The system's menu ..."],
-              ["settings", "files", "split4", "split9", "tidy", "slide", "parallax", "widget", "shell", "english", "system"], -1)
+        _menu(mx, my, ["Settings", "Files", "All at once: 4", "All at once: 9", "Tidy the icons", sl, pa, wd, "The desk's parts ...", "The shell", "English", "The system's menu ..."],
+              ["settings", "files", "split4", "split9", "tidy", "slide", "parallax", "widget", "deskset", "shell", "english", "system"], -1)
     return 0
 
 
@@ -1542,7 +1624,7 @@ def run(a, b):
             on_peek = 0
             if my < 8 and mx >= sw // 2 - 80 and mx < sw // 2 + 80:
                 on_peek = 1
-            if over == 0 and on_peek != peek_lit:     # v3.2.21: the peek lights while the mouse is on it
+            if LAY[7] == 1 and over == 0 and on_peek != peek_lit:     # v3.2.21: the peek lights under the mouse
                 peek_lit = on_peek
                 cursor_hide()
                 _peek(peek_lit)
@@ -1649,6 +1731,7 @@ def run(a, b):
             elif cabinet_changes() != seen_cabinet:
                 _look_new()                         # (v3.1.89: Settings may have changed the look - everything is drawn by the new one)
                 _look_tell()
+                _layout_load()                      # v3.4.12 (T114): Deskset may have changed the desk's parts
                 _collect()
                 _all()
                 t = _notes()                    # a program has given a notice: the text `notices` grew

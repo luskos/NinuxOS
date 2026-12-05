@@ -1,0 +1,224 @@
+# Deskset.asmo - the desk put together from its parts (NinuxOS v3.4.12; T114, the first step).
+#
+# The owner (12 October 2026): "a desk that is configured ... like a puzzle the users take elements out and put them
+# in as they want their desk to be. Some want one bar, others another, others want the programs in the middle; with
+# ticks / flags it is easily said what is to be there." The desk's parts are written in one text object, desk_layout -
+# a part a line, its name and then on / off (the bubbles: left / middle) - so a look is one object that can be sent to
+# another machine. Desk2 reads it when it starts and whenever the cabinet changes; this program writes it.
+# The parts: the start button, the shell's button, the bubbles of the running programs (left or in the middle), the
+# tray (network, Bluetooth, sound, battery), the bags, the desktops' switcher, the icons, the curtain's peek, the
+# widgets. Three ready looks: Desk2 (everything, on the left), the middle (everything, the bar's buttons in the
+# middle), one bar (only the bar: the start button, the bubbles and the tray - an empty, quiet desk).
+# Next steps of T114 (TODO.md): the parts as objects of their own behind the relay, the bar at another edge.
+# Keys: Up / Down choose, Space / Enter turns, 1 / 2 / 3 a ready look, ESC leaves.
+
+META = {"type": "icon", "label": "Deskset", "kind": "app",
+        "about": "The desk put together from its parts: what is on it, where the bar's buttons stand (T114)"}
+
+NAMES = ["start", "shell", "tasks", "tray", "bags", "pages", "icons", "peek", "widgets"]
+LABELS = ["The start button (N)", "The shell's button (>_)", "The running programs' bubbles",
+          "The tray: network, Bluetooth, sound, battery", "The bags", "The desktops' switcher",
+          "The icons on the desk", "The curtain's peek at the top", "The widgets"]
+ON = [1, 1, 0, 1, 1, 1, 1, 1, 1]       # tasks: 0 on the left, 1 in the middle
+LOOKS = ["Desk2", "The middle", "One bar"]
+WX = 0
+WY = 0
+WW = 560
+WH = 440
+RH = 30
+sel = 0
+said = "Each change is written at once into desk_layout - the desk follows it."
+
+
+def draw(x, y):
+    fill_round(x + 24, y + 6, 48, 44, 0x1E2A3A, 8)
+    fill(x + 28, y + 40, 40, 6, 0x3A4A7A)
+    fill_round(x + 30, y + 12, 16, 12, 0x3A7A4A, 3)
+    fill_round(x + 50, y + 12, 16, 12, 0xC9CEDE, 3)
+    fill_round(x + 30, y + 26, 36, 8, 0x5A6080, 3)
+    icon_name(x, y, "Deskset")
+
+
+def _load():
+    k = 0
+    while k < len(ON):
+        ON[k] = 1
+        k = k + 1
+    ON[2] = 0
+    for ln in load_text("desk_layout").split("\n"):
+        w = ln.strip().split(" ")
+        if len(w) >= 2:
+            j = 0
+            while j < len(NAMES):
+                if NAMES[j] == w[0]:
+                    v = w[len(w) - 1].strip()
+                    if j == 2:
+                        ON[j] = 0
+                        if v == "middle":
+                            ON[j] = 1
+                    elif v == "off":
+                        ON[j] = 0
+                    else:
+                        ON[j] = 1
+                j = j + 1
+
+
+def _save():
+    global said
+    t = "# the desk's parts (T114, apps/Deskset.asmo): a part a line - its name, then on / off (tasks: left / middle)\n"
+    j = 0
+    while j < len(NAMES):
+        v = "on"
+        if j == 2:
+            v = "left"
+            if ON[j] == 1:
+                v = "middle"
+        elif ON[j] == 0:
+            v = "off"
+        t = t + NAMES[j] + " " + v + "\n"
+        j = j + 1
+    if save_text("desk_layout", t) != 0:          # (0: written)
+        said = "desk_layout could not be written."
+        return 0
+    log("Deskset: desk_layout written")
+    return 1
+
+
+def _look(n):
+    # the ready looks
+    global said
+    k = 0
+    while k < len(ON):
+        ON[k] = 1
+        k = k + 1
+    ON[2] = 0
+    if n == 1:
+        ON[2] = 1
+    if n == 2:
+        ON[1] = 0
+        ON[4] = 0
+        ON[5] = 0
+        ON[6] = 0
+        ON[7] = 0
+        ON[8] = 0
+    if _save() == 1:
+        said = "The look '" + LOOKS[n] + "' - written into desk_layout."
+
+
+def _turn(i):
+    global said
+    ON[i] = 1 - ON[i]
+    if _save() == 1:
+        if i == 2:
+            w = "on the left"
+            if ON[i] == 1:
+                w = "in the middle"
+            said = "The bar's buttons stand " + w + " now."
+        else:
+            w = "on"
+            if ON[i] == 0:
+                w = "off"
+            said = LABELS[i] + ": " + w + "."
+
+
+def _row(i):
+    y = WY + 92 + i * RH
+    bg = 0x141826
+    if i == sel:
+        bg = 0x24324A
+    fill(WX + 12, y, WW - 24, RH - 2, bg)
+    text(WX + 24, y + 7, LABELS[i], 0xC9CEDE)
+    if i == 2:
+        fill_round(WX + WW - 196, y + 4, 80, 20, 0x2A2A3C, 6)
+        fill_round(WX + WW - 108, y + 4, 80, 20, 0x2A2A3C, 6)
+        if ON[i] == 0:
+            fill_round(WX + WW - 196, y + 4, 80, 20, 0x3A7A4A, 6)
+        else:
+            fill_round(WX + WW - 108, y + 4, 80, 20, 0x3A7A4A, 6)
+        text(WX + WW - 180, y + 7, "left", 0xF5F4FF)
+        text(WX + WW - 96, y + 7, "middle", 0xF5F4FF)
+    else:
+        fill_round(WX + WW - 52, y + 4, 20, 20, 0x2A2A3C, 4)
+        if ON[i] == 1:
+            fill_round(WX + WW - 48, y + 8, 12, 12, 0x00D6B4, 3)
+
+
+def _show():
+    window(WX, WY, WW, WH, "Deskset - the desk's parts")
+    fill(WX + 2, WY + 34, WW - 4, WH - 36, 0x10131C)
+    text(WX + 16, WY + 44, "Ready looks:", 0x9AA0B6)
+    k = 0
+    while k < 3:
+        fill_round(WX + 120 + k * 140, WY + 40, 128, 26, 0x3A4A7A, 8)
+        text(WX + 132 + k * 140, WY + 45, str(k + 1) + " " + LOOKS[k], 0xF5F4FF)
+        k = k + 1
+    text(WX + 16, WY + 74, "The parts of the desk:", 0x9AA0B6)
+    i = 0
+    while i < len(NAMES):
+        _row(i)
+        i = i + 1
+    fill(WX + 2, WY + WH - 54, WW - 4, 52, 0x20283A)
+    text(WX + 12, WY + WH - 48, said[:(WW - 24) // 8], 0xFFFFFF)
+    text(WX + 12, WY + WH - 26, "Up / Down  Space turns  1 2 3 a ready look  ESC", 0x707890)
+
+
+def _click(mx, my):
+    global sel
+    if my >= WY + 40 and my < WY + 66:
+        k = (mx - WX - 120) // 140
+        if mx >= WX + 120 and k >= 0 and k < 3 and (mx - WX - 120) % 140 < 128:
+            _look(k)
+            return 1
+        return 0
+    if my >= WY + 92 and my < WY + 92 + len(NAMES) * RH and mx >= WX + 12 and mx < WX + WW - 12:
+        i = (my - WY - 92) // RH
+        sel = i
+        if i == 2:
+            if mx >= WX + WW - 196 and mx < WX + WW - 116 and ON[2] == 1:
+                _turn(2)
+            elif mx >= WX + WW - 108 and mx < WX + WW - 28 and ON[2] == 0:
+                _turn(2)
+        else:
+            _turn(i)
+        return 1
+    return 0
+
+
+def open(sw, sh):
+    global WX, WY, sel
+    _load()
+    WX = (sw - WW) // 2
+    WY = (sh - 34 - WH) // 2
+    if WY < 0:
+        WY = 0
+    _show()
+    old_b = 0
+    while True:
+        e = poll()
+        redo = 0
+        if e == 1:
+            k = key()
+            if k == 27:
+                break
+            if k == 0x80 and sel > 0:
+                sel = sel - 1
+                redo = 1
+            elif k == 0x81 and sel + 1 < len(NAMES):
+                sel = sel + 1
+                redo = 1
+            elif k == 32 or k == 13 or k == 10:
+                _turn(sel)
+                redo = 1
+            elif k >= 49 and k <= 51:
+                _look(k - 49)
+                redo = 1
+        elif e == 2:
+            b = mouse_buttons()
+            if b == 1 and old_b == 0:
+                if mouse_x() >= WX + WW - 26 and mouse_x() < WX + WW - 8 and mouse_y() >= WY + 6 and mouse_y() < WY + 24:
+                    break
+                redo = _click(mouse_x(), mouse_y())
+            old_b = b
+        if redo == 1:
+            _show()
+    return 0
