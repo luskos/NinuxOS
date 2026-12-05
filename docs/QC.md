@@ -648,3 +648,7 @@ No program has a `keys` line yet, so nothing changes until one is given. To try:
   no "[guard] a block of memory was written past its end" and no "[net] one machine sent more than 3000
   frames". If one is there: its words and the program named go to Claude.
   **Result:**
+### v3.4.46 - T86 the backup pool closed to programs - to try
+- [ ] **Saves and the pool**: save in Npad a few times; `backup` lists the saves, `backup get N` brings one
+  back; Base (a table, a few rows) as before; `log` has no "[disk] a write into the backup pool refused".
+  **Result:**

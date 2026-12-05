@@ -76,6 +76,9 @@ docs/QC.md, събрани по **програма** (не по версия) и
    "[guard] a block of memory was written past its end" и няма "[net] one machine sent more than 3000 frames".
    Ако има - думите и името на програмата към Claude.  →
 
+2.11б **Резервните копия (T86)** [v3.4.46] - запиши в Npad няколко пъти: `backup` ги изрежда, `backup get N`
+   връща едно; Base работи както преди; в `log` няма "[disk] a write into the backup pool refused".  →
+
 2.12 **`switches`** [v3.4.43, T82] - три нови реда: IBPB, STIBP, SSBD (има ли ги процесорът, ON / off). `switches
    leaks` - STIBP и SSBD стават ON (където ги има), `switches leaks off` - off. Нищо не спира.  →
 

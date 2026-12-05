@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.4.45 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.4.46 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -150,7 +150,6 @@ the list is made from the entries: an open task with a [vX] step and a "Left"). 
 - **T75** The kernel looks at itself while it runs - last step v3.3.72
 - **T76** Updates and packages only signed, never older - last step v3.3.76
 - **T78** Nobody in the middle - last step v3.3.76
-- **T86** What is written over can be had back - last step v3.3.75
 - **T176** Widgets (dragged, kept on the grid, as their own programs, in the start menu; left: more widgets) - last step v3.4.41
 
 ## The open tasks by kind (the owner, 14 October 2026: "split the tasks: kernel / functions of the OS / interface / programs")
@@ -1675,9 +1674,14 @@ other ways round." A task for each fence; each says what it stops. [Claude's lis
   and counted for each program (v3.1.13, `tasks`), 8 programs at most. Left: the disk by a share; a program that
   burns the processor long said on its own, not only in `tasks`.]
   [v3.4.43: a program that took more than nine tenths of the processor for 30 s is written in the log with its name on its own (burn_watch, kernel/New.kasm), once while it runs. Closed; the disk by a share - T185.]
-- [ ] **T86. What is written over can be had back** - a program that rewrites many objects in a short time (as one that locks them for ransom would) is held and said; the backup pool keeps the old ones and no program can write there (so it is since v3.0.25) - to be made surely unreachable from a program. [v3.3.75: a program behind the shield that saves more than 30 objects in 10 seconds is refused the
+- [x] **T86. What is written over can be had back** - a program that rewrites many objects in a short time (as one that locks them for ransom would) is held and said; the backup pool keeps the old ones and no program can write there (so it is since v3.0.25) - to be made surely unreachable from a program. [v3.3.75: a program behind the shield that saves more than 30 objects in 10 seconds is refused the
   rest of those 10 seconds, said on the screen and in the log with its name. Left: the backup pool made surely
   unreachable from a program (checked by the floors).]
+  [v3.4.46: closed (built, not run) - one gate for the whole disk (pool_gate in disk_write_gate, kernel/New.kasm):
+  a write that touches the pool's stretch is refused unless backup_io writes (it opens the pool for that write
+  alone), the shell itself (format, install) or maintenance mode - said with who asked. On the way: the base's
+  three words (sector, memory, count) taken into the kernel's own before the check, so another core cannot
+  change them between the check and the write.]
 - [x] **T87. Everything refused is written down** - the log that cannot be rewritten (chainlog) gets every refusal of the guard, of the Sentinel, of the conductor and of the network, with who asked. One place to look when something tried. [v3.3.60: memory_ok's refusals behind the shield said in the
   log with who asked (guard_say_who_this), the first 16 of a start - a program probing the kernel's memory cannot fill
   the log. Already said since v3.3.23: the guard's refusals of power, the extension, another program. Left: the
@@ -1964,6 +1968,12 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.4.46** **T86 done: the backup pool surely unreachable from a program (built, not run).** Every write of the disk passes one
+gate (disk_write); one that touches the pool's stretch is refused unless the backup itself writes there (backup_io
+opens it for its own write alone), the person works in the shell itself (format, install) or in maintenance mode -
+said in the log with who asked. Found on the way: the database's sectors were read twice from the program's memory
+(once to check, once to use) - a program on another core could change them between; now taken into the kernel's
+own first.
 - [ ] **v3.4.45** **T77 and T72 done (built, not run - the owner: without QEMU).** T77: one machine may send at most 3000 frames a
 second (about 4 MB a second of full frames); the rest of that second is not taken and the log says its address (the
 first 16 of a start) - eight machines counted, the one least heard taken for a new one. A parcel taken once: the
@@ -5803,7 +5813,9 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.45):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.46):
+      192. (v3.4.46) Save a few things (Npad), `backup` lists them, `backup get N` brings one back; Base works as before; the
+log has no "[disk] a write into the backup pool refused" in daily use.
       191. (v3.4.45) The network and every program as before - the log has no "[guard] a block of memory was written past
 its end" and no "[net] one machine sent more than 3000 frames" in daily use.
       190. (v3.4.44) `key make`, then restart: the PIN before the desk; `key away 1` and a minute untouched: the PIN again.

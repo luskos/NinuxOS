@@ -1637,6 +1637,7 @@ shell_typed:                            ; stands for: call shell_command (the li
         retq
 disk_write_gate:                        ; stands for: add rdi,[rel disk_base] at the head of disk_write
         add rdi,[rel disk_base]
+        call pool_gate                  ; v3.4.46 (T86): the backup pool only for the backup itself
         cmp byte [rel strain_ok],0x0
         jnz disk_write_on
         push rax
@@ -1654,6 +1655,53 @@ disk_write_gate:                        ; stands for: add rdi,[rel disk_base] at
         cmp qword [rel this_object],0x0
         jnz disk_write_no
 disk_write_on:
+        retq
+; ---- v3.4.46 (T86): the backup pool made surely unreachable. Every write of the disk passes here (disk_write -
+; disk_io, backup_io, the base's place, the cabinet); one that touches the pool's stretch (POOL_SIZE sectors from
+; POOL_AT) is refused unless the backup itself writes (backup_io opens it for its own write only), or the person
+; works in the shell itself (format, install: no program running) or in maintenance mode. So a program - by a door,
+; by a bug of the kernel's, or by the base's sectors - cannot wipe the saves kept against it. Said in the log.
+pool_open:      db 0
+pool_said:      db 0
+pool_says:      db '[disk] a write into the backup pool refused - only the backup itself writes there (T86)', 10, 0
+pool_gate:                              ; rdi = the sector (the disk's own), rdx = how many; returns, or refuses
+        push rax
+        cmp byte [rel pool_open],0x0
+        jnz pool_gate_on
+        cmp byte [rel maint_on],0x0
+        jnz pool_gate_on
+        cmp byte [rel boot_open],0x0    ; the shell itself, no program, no desk
+        jz pool_gate_look
+        cmp byte [rel mux_on],0x0
+        jnz pool_gate_look
+        cmp qword [rel this_object],0x0
+        jz pool_gate_on
+pool_gate_look:
+        mov rax,[rel table_sector]
+        add rax,[rel disk_base]
+        add rax,POOL_AT - 481           ; the pool's first sector
+        push rcx
+        lea rcx,[rdi+rdx]
+        cmp rcx,rax                     ; ends before it
+        pop rcx
+        jbe pool_gate_on
+        add rax,POOL_SIZE
+        cmp rdi,rax                     ; begins after it
+        jae pool_gate_on
+        pop rax
+        add rsp,16                      ; past disk_write_gate, out of disk_write: eax = 0, it failed
+        cmp byte [rel pool_said],16
+        jae pool_gate_quiet
+        inc byte [rel pool_said]
+        push rdi
+        lea rdi,[rel pool_says]
+        call guard_say_who_this
+        pop rdi
+pool_gate_quiet:
+        xor eax,eax
+        retq
+pool_gate_on:
+        pop rax
         retq
 disk_write_no:
         add rsp,8                       ; disk_write itself returns: eax = 0, it failed
@@ -10164,6 +10212,13 @@ base_service_there:
         call memory_ok
         test eax,eax
         jz near base_service_none
+        mov rax,[rbx]                   ; v3.4.46 (T86): the three words taken into the kernel's own first - read
+        mov [rel base_asked],rax        ; twice from the program's memory, a program on another core could change
+        mov rax,[rbx+8]                 ; the sector between the look and the write
+        mov [rel base_asked+8],rax
+        mov rax,[rbx+16]
+        mov [rel base_asked+16],rax
+        lea rbx,[rel base_asked]
         mov rdx,[rbx+16]                ; 1 .. BASE_SIZE sectors, all of them inside the place
         lea rax,[rdx-1]
         cmp rax,[rel base_size_now]
@@ -10196,6 +10251,8 @@ base_service_out:
         retq
 base_size_now:
         dq BASE_SIZE
+base_asked:
+        times 3 dq 0
 base_service_none:
         xor eax,eax
         jmp short base_service_out
@@ -11119,7 +11176,10 @@ backup_save:                            ; stands for the first lines of api_ob_s
 backup_io:                              ; rdi = a sector of the pool, rsi = memory, edx = sectors, ecx = 1: write
         add rdi,[rel table_sector]           ; (table_sector: where the table of the cabinet lies, sector 481 of the system)
         add rdi,POOL_AT - 481
-        jmp near disk_io
+        mov byte [rel pool_open],0x1    ; v3.4.46 (T86): the pool open for this write alone
+        call disk_io
+        mov byte [rel pool_open],0x0
+        retq
 
 backup_head:                            ; the pool's first sector into backup_sector (made, if it is not one);
         cmp byte [rel backup_none],0x0  ; eax = 0: this disk has no pool
@@ -11578,7 +11638,7 @@ parts_command:                          ; r12 = what follows the word
         mov edi,0x3
         call suit_load
         test eax,eax
-        jz short parts_command_no
+        jz near parts_command_no
         jmp qword near [abs 0x300d0]
 parts_command_no:
         add rsp,0x8
@@ -11857,7 +11917,7 @@ aml_devices:
         mov edi,0x3
         call suit_load
         test eax,eax
-        jz short aml_devices_no
+        jz near aml_devices_no
         jmp qword near [abs 0x300c8]
 aml_devices_no:
         jmp near L_0b044                ; (suit_load has said why) back to the shell, where the reader itself ends
@@ -13201,7 +13261,7 @@ install_free_lost:
         align 16, db 0
 free_mbr:
 [bits 16]
-        jmp short fm_go
+        jmp near fm_go
         nop
         db 'NXFREE'                     ; the mark: this first sector is ours
 fm_go:
@@ -13241,7 +13301,7 @@ fm_wait:
         jnz fm_key
         cmp [0x46c],bx
         jne fm_wait
-        jmp short fm_ninux
+        jmp near fm_ninux
 fm_key:
         xor ah,ah
         int 0x16
