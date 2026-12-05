@@ -1,0 +1,530 @@
+# sqliteread.py - a file of SQLite read: its tables, their columns and rows (NinuxOS v3.3.89; T108).
+#
+# The owner (4 December 2026): "yes, SQLite read". SQLite's file is the database the world carries around
+# (phones, browsers, programs keep theirs in one); Base can now take the tables out of one. Only read: the
+# file is never written. What is read (sqlite.org, "Database File Format"):
+#   the first 100 bytes - "SQLite format 3", the size of a page, the bytes kept free at a page's end, the
+#     letters' encoding (UTF-8 only; a file in UTF-16 is refused with a word why);
+#   page 1, the table sqlite_master: what the file holds - for a table its name, the page its tree starts at
+#     and the CREATE TABLE it was made by (the columns are taken from there);
+#   a table's tree (a B-tree of pages: inner pages point down, leaves hold the rows), each row a record - its
+#     header the kinds of its values (NULL, whole numbers of 1 to 8 bytes, a real of 8, 0 and 1, a text, a
+#     blob), then the values; a row longer than a page goes on in a chain of overflow pages.
+# A column said INTEGER PRIMARY KEY is the row's own number (rowid) and is not kept in the record: it is put
+# back. Not read: indexes and views (Base makes its own), tables WITHOUT ROWID (said, and left), the journal.
+#
+#   from sqliteread import sqlite_read
+#   r = sqlite_read(base, n)      base = where the file lies in memory (data_take), n = its length
+#   r["tables"]  -> [[name, [columns], [[rowid, value, ...], ...], the alias column's place or -1], ...]
+#   r["notes"]   -> what was left out, and why
+# A file that is not SQLite, or broken: ValueError with the reason.
+# Plain PyTon and plain Python: under Python the caller hands peek in (test/sqlite_read_test.py).
+
+
+def _sl_b(st, i):
+    if i < 0 or i >= st[1]:
+        raise ValueError("the file ends too soon (byte " + str(i) + ")")
+    return peek(st[0] + i)
+
+
+def _sl_u(st, i, n):
+    v = 0
+    k = 0
+    while k < n:
+        v = v * 256 + _sl_b(st, i + k)
+        k = k + 1
+    return v
+
+
+def _sl_var(st, i):
+    # a varint: -> [value, where the next thing begins]
+    v = 0
+    k = 0
+    while k < 8:
+        c = _sl_b(st, i + k)
+        v = v * 128 + (c & 127)
+        if c < 128:
+            return [v, i + k + 1]
+        k = k + 1
+    v = v * 256 + _sl_b(st, i + 8)     # (PyTon's whole numbers are 63 bits: a rowid beyond 2^62 is not kept right)
+    return [v, i + 9]
+
+
+def _sl_page(st, n):
+    # where page n (from 1) begins in the file
+    if n < 1 or (n - 1) * st[2] >= st[1]:
+        raise ValueError("a page that is not in the file: " + str(n))
+    return (n - 1) * st[2]
+
+
+def _sl_payload(st, at, size):
+    # the bytes of a row of a table's leaf: at = where they begin on the page, size = how many in all
+    u = st[3]
+    x = u - 35
+    out = []
+    if size <= x:
+        k = 0
+        while k < size:
+            out.append(_sl_b(st, at + k))
+            k = k + 1
+        return out
+    m = ((u - 12) * 32 // 255) - 23
+    local = m + ((size - m) % (u - 4))
+    if local > x:
+        local = m
+    k = 0
+    while k < local:
+        out.append(_sl_b(st, at + k))
+        k = k + 1
+    nxt = _sl_u(st, at + local, 4)
+    left = size - local
+    hops = 0
+    while left > 0 and nxt != 0:
+        hops = hops + 1
+        if hops > 1000000:
+            raise ValueError("a chain of overflow pages that does not end")
+        p = _sl_page(st, nxt)
+        nxt = _sl_u(st, p, 4)
+        take = u - 4
+        if take > left:
+            take = left
+        k = 0
+        while k < take:
+            out.append(_sl_b(st, p + 4 + k))
+            k = k + 1
+        left = left - take
+    return out
+
+
+def _sl_real(b, at):
+    # 8 bytes of an IEEE double, big end first -> a real
+    sign = b[at] >> 7                   # (taken apart byte by byte: PyTon's whole numbers are 63 bits)
+    e = ((b[at] & 127) << 4) | (b[at + 1] >> 4)
+    m = b[at + 1] & 15
+    k = 2
+    while k < 8:
+        m = m * 256 + b[at + k]
+        k = k + 1
+    if e == 0 and m == 0:
+        if sign == 1:
+            return -0.0
+        return 0.0
+    if e == 2047:
+        return 0.0                      # an infinity or "not a number": no such value in Base
+    if e == 0:
+        e = 1
+    else:
+        m = m + 4503599627370496
+    v = m * 1.0
+    e = e - 1075
+    while e > 0:
+        v = v * 2.0
+        e = e - 1
+    while e < 0:
+        v = v / 2.0
+        e = e + 1
+    if sign == 1:
+        v = 0.0 - v
+    return v
+
+
+def _sl_text(b, at, n):
+    # UTF-8 bytes -> a text
+    out = []
+    i = at
+    end = at + n
+    while i < end:
+        c = b[i]
+        if c < 128:
+            out.append(chr(c))
+            i = i + 1
+        elif c >= 240 and i + 3 < end:
+            out.append(chr(((c & 7) << 18) | ((b[i + 1] & 63) << 12) | ((b[i + 2] & 63) << 6) | (b[i + 3] & 63)))
+            i = i + 4
+        elif c >= 224 and i + 2 < end:
+            out.append(chr(((c & 15) << 12) | ((b[i + 1] & 63) << 6) | (b[i + 2] & 63)))
+            i = i + 3
+        elif c >= 192 and i + 1 < end:
+            out.append(chr(((c & 31) << 6) | (b[i + 1] & 63)))
+            i = i + 2
+        else:
+            out.append("?")
+            i = i + 1
+    return "".join(out)
+
+
+def _sl_record(b):
+    # the values of a record (a list of bytes) -> a list of values
+    st = [0, len(b), 1, 1]
+    hv = _sl_vlist(b, 0)
+    hsize = hv[0]
+    i = hv[1]
+    kinds = []
+    while i < hsize:
+        kv = _sl_vlist(b, i)
+        kinds.append(kv[0])
+        i = kv[1]
+    at = hsize
+    vals = []
+    sizes = [0, 1, 2, 3, 4, 6, 8, 8]
+    for t in kinds:
+        if t == 0:
+            vals.append(None)
+        elif t >= 1 and t <= 6:
+            n = sizes[t]
+            v = b[at]                       # the first byte carries the sign
+            if v >= 128:
+                v = v - 256
+            k = 1
+            while k < n:
+                v = v * 256 + b[at + k]
+                k = k + 1
+            vals.append(v)
+            at = at + n
+        elif t == 7:
+            vals.append(_sl_real(b, at))
+            at = at + 8
+        elif t == 8:
+            vals.append(0)
+        elif t == 9:
+            vals.append(1)
+        elif t >= 12 and t % 2 == 0:
+            n = (t - 12) // 2
+            s = "\\x"
+            k = 0
+            while k < n:
+                s = s + "0123456789abcdef"[b[at + k] >> 4] + "0123456789abcdef"[b[at + k] & 15]
+                k = k + 1
+            vals.append(s)                  # a blob: as PostgreSQL writes a bytea, \x and its bytes
+            at = at + n
+        elif t >= 13:
+            n = (t - 13) // 2
+            vals.append(_sl_text(b, at, n))
+            at = at + n
+        else:
+            raise ValueError("a value of a kind SQLite does not have: " + str(t))
+    return vals
+
+
+def _sl_vlist(b, i):
+    # a varint out of a list of bytes
+    v = 0
+    k = 0
+    while k < 8:
+        c = b[i + k]
+        v = v * 128 + (c & 127)
+        if c < 128:
+            return [v, i + k + 1]
+        k = k + 1
+    return [v * 256 + b[i + 8], i + 9]
+
+
+def _sl_rows(st, root, out):
+    # every row of the table whose tree begins at page root, in order: out gets [rowid, values]
+    todo = [root]
+    seen = 0
+    while len(todo) > 0:
+        n = todo.pop()
+        seen = seen + 1
+        if seen > 10000000:
+            raise ValueError("a tree that does not end")
+        p = _sl_page(st, n)
+        h = p
+        if n == 1:
+            h = p + 100
+        kind = _sl_b(st, h)
+        cells = _sl_u(st, h + 3, 2)
+        if kind == 5:
+            downs = []
+            c = 0
+            while c < cells:
+                at = p + _sl_u(st, h + 12 + c * 2, 2)
+                downs.append(_sl_u(st, at, 4))
+                c = c + 1
+            downs.append(_sl_u(st, h + 8, 4))
+            k = len(downs) - 1
+            while k >= 0:                   # the leftmost is taken next: the rows stay in order
+                todo.append(downs[k])
+                k = k - 1
+        elif kind == 13:
+            c = 0
+            while c < cells:
+                at = p + _sl_u(st, h + 8 + c * 2, 2)
+                pv = _sl_var(st, at)
+                rv = _sl_var(st, pv[1])
+                out.append([rv[0], _sl_record(_sl_payload(st, rv[1], pv[0]))])
+                c = c + 1
+        else:
+            raise ValueError("page " + str(n) + " is not a page of a table (" + str(kind) + ")")
+    return out
+
+
+def _sl_name(s):
+    # a name of SQLite ("x", [x], `x`, x) -> a name Base takes: small letters, digits and _
+    s = s.strip()
+    if len(s) >= 2 and (s[0] == '"' or s[0] == "[" or s[0] == "`" or s[0] == "'"):
+        s = s[1:len(s) - 1]
+    out = ""
+    for ch in s.lower():
+        if (ch >= "a" and ch <= "z") or (ch >= "0" and ch <= "9") or ch == "_":
+            out = out + ch
+        else:
+            out = out + "_"
+    if out == "" or (out[0] >= "0" and out[0] <= "9"):
+        out = "t_" + out
+    return out
+
+
+def _sl_parts(sql):
+    # what stands between the outer brackets of a CREATE TABLE, cut at its commas -> a list of texts
+    i = 0
+    n = len(sql)
+    while i < n and sql[i] != "(":
+        i = i + 1
+    i = i + 1
+    parts = []
+    cur = ""
+    depth = 0
+    quote = ""
+    while i < n:
+        ch = sql[i]
+        if quote != "":
+            cur = cur + ch
+            if ch == quote:
+                quote = ""
+        elif ch == '"' or ch == "'" or ch == "`":
+            quote = ch
+            cur = cur + ch
+        elif ch == "[":
+            quote = "]"
+            cur = cur + ch
+        elif ch == "(":
+            depth = depth + 1
+            cur = cur + ch
+        elif ch == ")":
+            if depth == 0:
+                parts.append(cur.strip())
+                return parts
+            depth = depth - 1
+            cur = cur + ch
+        elif ch == "," and depth == 0:
+            parts.append(cur.strip())
+            cur = ""
+        else:
+            cur = cur + ch
+        i = i + 1
+    parts.append(cur.strip())
+    return parts
+
+
+def _sl_first(part):
+    # the first word of a column's line (a quoted name whole)
+    part = part.strip()
+    if len(part) == 0:
+        return ""
+    end = ""
+    if part[0] == '"' or part[0] == "`":
+        end = part[0]
+    elif part[0] == "[":
+        end = "]"
+    if end != "":
+        k = 1
+        while k < len(part) and part[k] != end:
+            k = k + 1
+        return part[0:k + 1]
+    k = 0
+    while k < len(part) and part[k] != " " and part[k] != "\t" and part[k] != "\n" and part[k] != "(":
+        k = k + 1
+    return part[0:k]
+
+
+def _sl_columns(sql):
+    # CREATE TABLE ... -> [the columns' names, the place of the one that is the rowid or -1]
+    cols = []
+    alias = -1
+    for part in _sl_parts(sql):
+        w = _sl_first(part)
+        lw = w.lower()
+        if lw == "" or lw == "constraint" or lw == "primary" or lw == "unique" or lw == "check" or lw == "foreign":
+            continue
+        rest = " ".join(part[len(w):].lower().split())
+        if rest.startswith("integer primary key") and alias < 0:
+            alias = len(cols)
+        cols.append(_sl_name(w))
+    return [cols, alias]
+
+
+def sqlite_read(base, n):
+    st = [base, n, 0, 0]
+    if n < 100:
+        raise ValueError("not a file of SQLite: shorter than its first 100 bytes")
+    head = ""
+    k = 0
+    while k < 15:
+        head = head + chr(_sl_b(st, k))
+        k = k + 1
+    if head != "SQLite format 3":
+        raise ValueError("not a file of SQLite (it does not begin with 'SQLite format 3')")
+    ps = _sl_u(st, 16, 2)
+    if ps == 1:
+        ps = 65536
+    if ps < 512:
+        raise ValueError("a page size SQLite does not have: " + str(ps))
+    st[2] = ps
+    st[3] = ps - _sl_b(st, 20)
+    enc = _sl_u(st, 56, 4)
+    if enc == 2 or enc == 3:
+        raise ValueError("the file keeps its letters in UTF-16: only UTF-8 is read")
+    master = []
+    _sl_rows(st, 1, master)
+    tables = []
+    notes = []
+    for one in master:
+        v = one[1]
+        if len(v) < 5 or v[0] != "table":
+            continue
+        name = v[1]
+        sql = v[4]
+        if not isinstance(name, str) or not isinstance(sql, str):
+            continue
+        if name.lower().startswith("sqlite_"):
+            continue
+        if "without rowid" in " ".join(sql.lower().split()):
+            notes.append(name + ": WITHOUT ROWID - not read")
+            continue
+        cc = _sl_columns(sql)
+        cols = cc[0]
+        alias = cc[1]
+        rows = []
+        for r in _sl_rows(st, v[3], []):
+            vals = r[1]
+            while len(vals) < len(cols):    # a column added later (ALTER TABLE ADD): the rows before it have none
+                vals.append(None)
+            if alias >= 0:
+                vals[alias] = r[0]
+            line = [r[0]]
+            k = 0
+            while k < len(cols):
+                line.append(vals[k])
+                k = k + 1
+            rows.append(line)
+        tables.append([_sl_name(name), cols, rows, alias])
+    return {"tables": tables, "notes": notes}
+
+
+# ---- what Base carries out to take the tables in (the same file, so that it is tried under Python with sql.py) ----
+#   sqlite_statements(r, have) -> [[table, [statements]], ...]   have = the names of the tables there are already
+# A table of the file becomes a free table of Base (a column takes any value, as in SQLite); its rowid becomes the
+# row's id, so what points from one table to another still points right. A column that is the rowid and called id
+# is that id; another column called id is called id_. A name Base's SQL keeps for itself, or one there is already,
+# gets _ after it. Reals are written with all their digits (Base reads no 1e-05). 100 rows a statement.
+
+def _sl_reserved(w):
+    for r in ["not", "null", "true", "false", "case", "distinct", "current_date", "current_time", "current_timestamp", "now", "select", "from", "where", "table", "order", "group"]:
+        if w == r:
+            return 1
+    return 0
+
+
+def _sl_plain(s):
+    # a real as str() wrote it -> the same without an exponent (1e-05 -> 0.00001)
+    k = 0
+    while k < len(s) and s[k] != "e" and s[k] != "E":
+        k = k + 1
+    if k >= len(s):
+        return s
+    m = s[0:k]
+    e = int(s[k + 1:])
+    neg = ""
+    if len(m) > 0 and m[0] == "-":
+        neg = "-"
+        m = m[1:]
+    a = m
+    b = ""
+    j = 0
+    while j < len(m):
+        if m[j] == ".":
+            a = m[0:j]
+            b = m[j + 1:]
+        j = j + 1
+    digits = a + b
+    point = len(a) + e
+    if point <= 0:
+        z = ""
+        while point < 0:
+            z = z + "0"
+            point = point + 1
+        return neg + "0." + z + digits
+    if point >= len(digits):
+        while len(digits) < point:
+            digits = digits + "0"
+        return neg + digits + ".0"
+    return neg + digits[0:point] + "." + digits[point:]
+
+
+def _sl_lit(v):
+    if v is None:
+        return "null"
+    if isinstance(v, str):
+        q = ""
+        for ch in v:
+            if ch == "'":
+                q = q + "''"
+            else:
+                q = q + ch
+        return "'" + q + "'"
+    if isinstance(v, float):
+        return _sl_plain(str(v))
+    return str(v)
+
+
+def sqlite_statements(r, have):
+    out = []
+    taken = []
+    for h in have:
+        taken.append(h)
+    for t in r["tables"]:
+        tn = t[0]
+        while _sl_reserved(tn) == 1 or tn in taken:
+            tn = tn + "_"
+        taken.append(tn)
+        cols = []
+        keep = []
+        k = 0
+        while k < len(t[1]):
+            c = t[1][k]
+            if c == "id" and k == t[3]:
+                k = k + 1
+                continue
+            if c == "id":
+                c = "id_"
+            while _sl_reserved(c) == 1 or c in cols or c == "id":
+                c = c + "_"
+            cols.append(c)
+            keep.append(k)
+            k = k + 1
+        st = []
+        if len(cols) == 0:
+            st.append("create table " + tn + " (" + "note" + ")")
+        else:
+            st.append("create table " + tn + " (" + ", ".join(cols) + ")")
+        head = "insert into " + tn + " (id"
+        for c in cols:
+            head = head + ", " + c
+        head = head + ") values "
+        i = 0
+        rows = t[2]
+        while i < len(rows):
+            part = []
+            j = i
+            while j < len(rows) and j < i + 100:
+                one = rows[j]
+                s = "(" + str(one[0])
+                for kk in keep:
+                    s = s + ", " + _sl_lit(one[kk + 1])
+                part.append(s + ")")
+                j = j + 1
+            st.append(head + ", ".join(part))
+            i = j
+        out.append([tn, st, len(rows)])
+    return out

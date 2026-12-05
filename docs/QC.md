@@ -395,3 +395,9 @@ No program has a `keys` line yet, so nothing changes until one is given. To try:
 - [ ] **a double click on the title of Doom** (and Gpu3d, Unlock): the window takes the screen, the view is as big as
   fits (a whole number of times), in the middle; pulled by its corner the same. Built in a copy, not run.
   **Result:**
+
+### v3.3.89 - Base reads a file of SQLite (T108) - to try
+- [ ] **a .sqlite / .db file brought into the cabinet** (`files get`), in Base: `import sqlite NAME` (first screen or
+  Q) - its tables are there, the rowid as id; `select * from ...` shows them. Tried under Python
+  (test/sqlite/sqlite_read_test.py: 3000 rows, overflow pages, UTF-8, reals, blobs); built in a copy, not run.
+  **Result:**

@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.3.88 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.3.89 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1715,6 +1715,16 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.3.89** **T108: Base reads a file of SQLite (the owner: "yes, SQLite read").** pyton/sqliteread.ptn reads the file the world
+carries its databases in (phones, browsers, programs): the header, sqlite_master, each table's B-tree with its
+overflow pages, the records (NULL, whole numbers, reals, texts in UTF-8, blobs as \x...), INTEGER PRIMARY KEY put
+back as the rowid. In Base, `import sqlite OBJECT` (the first screen or Q) takes every table in - a free table of
+Base, the rowid its id (so what points between tables still points right), names Base keeps for itself or has
+already with _ after them, each table whole or not at all. The file is only read, never written; WITHOUT ROWID
+tables, UTF-16 files, indexes and views are left (said). Tried under Python against files made by Python's
+sqlite3 (test/sqlite/sqlite_read_test.py: 3000 rows in a tree of several levels, rows over many pages, reals,
+blobs, a column added later - all equal) and carried into Base's own SQL; built in a copy, not tried in QEMU. T108
+is whole now: T119 (the engine behind the relay) was made in v3.1.76 - v3.1.77.
 - [ ] **v3.3.88** **T106: Doom, Gpu3d and Unlock follow their size.** Left: the programs whose picture has a size of its own. Doom
 (320 x 200) and Gpu3d (320 x 240) showed theirs twice as big, always; now, pulled by the corner or made whole by a
 double click on the title, the picture is shown the biggest whole number of times that fits, in the middle of the
@@ -5171,7 +5181,9 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.88):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.89):
+      135. (v3.3.89, T108) bring a SQLite file into the cabinet (`files get`), open Base, type `import sqlite NAME` on the first
+screen: a notice says how many tables and rows came in; open one of them, or Q `select * from ...`.
       134. (v3.3.88, T106) open Doom, double click its title - the view fills the screen, sharp (whole dots); again - back; pull
 its corner. The same with Gpu3d (the guest running) and Unlock.
       133. (v3.3.87, T104) Alt + J two windows (Npad and Deskoff), then drag a third (Printer) by its bar with Shift held and let

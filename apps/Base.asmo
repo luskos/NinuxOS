@@ -25,6 +25,9 @@
 # gives is shown in the table's place; any other statement changes the tables, and they are written to the
 # cabinet at once - except between BEGIN and COMMIT, when nothing is written until COMMIT (and ROLLBACK
 # leaves the cabinet as it was). A table named in a statement is fetched from the cabinet by itself.
+# v3.3.89 - `import sqlite OBJECT` (typed on the first screen, or in Q): the tables of a file of SQLite (an object
+# whose DATA is the file - `files get` brings one) are taken in, each a table of Base, the rowid its id; the file
+# itself is only read (pyton/sqliteread.ptn). Each table whole or not at all (BEGIN ... COMMIT).
 
 from based import db_start, db_ask, db_where, db_text, db_put, db_request, db_parse_request, db_reply, db_reply_id, db_parse_reply, db_used, db_size, db_fresh
 from storehere import sh_save, sh_load, sh_list, sh_kind, sh_drop, sh_info
@@ -36,6 +39,7 @@ from parcelhere import parcel_send, parcel_next, parcel_me
 from formats import csv_read, csv_write
 from notices import notify
 from sql import sql
+from sqliteread import sqlite_read, sqlite_statements
 from tables import table_new, table_add, table_get, table_set, table_del, table_sort, table_count, table_columns, table_text, table_from
 
 from look import look_load, look_changed, look_colour, look_element, look_size, look_slider, look_frame, look_fit, look_c, look_renew
@@ -214,12 +218,67 @@ def _insert_of(table, rows):
     return out
 
 
+def _import_sqlite(obj):
+    # the tables of a file of SQLite into the database -> what is said
+    if len(obj) > 2 and ord(obj[0]) == 39 and ord(obj[len(obj) - 1]) == 39:
+        obj = obj[1:len(obj) - 1]
+    n = data_len(obj)
+    if n <= 0:
+        return "ERROR: `" + obj + "` has no data (a file brought into the cabinet: files get)"
+    at = data_take(obj)
+    if at == 0:
+        return "ERROR: `" + obj + "` could not be read"
+    try:
+        r = sqlite_read(at, n)
+    except ValueError as err:
+        return "ERROR: " + str(err)
+    ses = _sess()
+    ses["db"] = DB[0]
+    have = []                           # the names there are already: in hand, in the database's place, in the cabinet
+    for one in DB[0]:
+        have.append(one)
+    for t in r["tables"]:
+        tn = t[0]
+        while tn in have or _has(tn) == 1:
+            if tn not in have:
+                have.append(tn)
+            tn = tn + "_"
+    left = []
+    for one in r["notes"]:
+        left.append(one)
+    made = 0
+    rows = 0
+    for t in sqlite_statements(r, have):
+        try:
+            db_ask(ses, "begin", db_now())
+            for one in t[1]:
+                db_ask(ses, one, db_now())
+            db_ask(ses, "commit", db_now())
+            made = made + 1
+            rows = rows + t[2]
+        except ValueError as err:
+            left.append(t[0] + ": " + str(err))
+            try:
+                db_ask(ses, "rollback", db_now())
+            except ValueError as err2:
+                left.append("rollback: " + str(err2))
+    said = "IMPORT " + str(made) + " tables, " + str(rows) + " rows from `" + obj + "`"
+    if len(left) > 0:
+        said = said + "; not taken: " + "; ".join(left)
+    log("Base: " + said[0:120])
+    return said
+
+
 def _run_sql():
     global mode, note, line, row, sqlerr
     text = line
     line = ""
     db = DB[0]
     w = _words(text)
+    if len(w) == 3 and _low(w[0]) == "import" and _low(w[1]) == "sqlite":
+        note = _import_sqlite(w[2])
+        mode = 2
+        return 1
     copy_to = ""
     copying = 0
     if len(w) == 4 and _low(w[0]) == "copy" and (_low(w[2]) == "to" or _low(w[2]) == "from"):
@@ -619,7 +678,10 @@ def _press(k):
             if len(line) > 0:
                 line = line[0:len(line) - 1]
         elif k == 10 or k == 13:
-            if mode == 0 and len(line) > 0:
+            if mode == 0 and len(_words(line)) == 3 and _low(_words(line)[0]) == "import" and _low(_words(line)[1]) == "sqlite":
+                notify("Base", _import_sqlite(_words(line)[2]))
+                line = ""
+            elif mode == 0 and len(line) > 0:
                 name = line
                 line = ""
                 _open_table()
