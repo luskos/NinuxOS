@@ -703,3 +703,8 @@ No program has a `keys` line yet, so nothing changes until one is given. To try:
   **Result:** OK in QEMU (-cpu max, 2 GB). To try on the Y520: desk mode, every program in turn; the log.
 ### v3.4.58 - T188 written (the kernel anew, NinuxOS 4) - only TODO changed
 - [x] Nothing in the system changed: the code and the stick as v3.4.57.
+### v3.4.59 - T126 the meter and the True Frame; the runtime keeps every picture - tried in QEMU
+- [x] **Engine, Temporal 2x, a slow pull**: 12 carried frames, the meter 21 - 23 dB, no True Frame at 20 dB, 50 FPS.
+- [x] **Two arrow keys**: the meter 19 dB - one True Frame. Settings shows Meter 40 / 20 / off.
+- [x] **Npad, Aparathus, Base, Solitaire** started after it: run, no fault, no refusal.
+  **Result:** OK in QEMU (-cpu max, 2 GB). To try on the Y520: Engine as above; programs with pictures.

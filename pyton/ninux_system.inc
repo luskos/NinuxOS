@@ -985,6 +985,70 @@ sys_picture_fill:                       ; (picture, colour): every dot
         lea rdi, [rdi + 16]
         rep stosd
         ret
+; v3.4.59 (T126, the meter): a column of values going evenly from v0 at y0 towards v1 at y1 (the dots y0 .. y1 - 1 of
+; column x) - a face's depth along the column, not one depth for the whole face; and one dot read back.
+sys_picture_ramp:                       ; (picture, x, y0, y1, v0, v1)
+        cmp rsi, [rdi]
+        jae .out
+        mov r10, rcx
+        sub r10, rdx                    ; how many dots
+        jle .out
+        push rbx
+        mov r11, rdx                    ; y0
+        mov rax, r9
+        sub rax, r8
+        sal rax, 16
+        cqo
+        idiv r10
+        mov rbx, rax                    ; the step a dot, 16 bits after the point
+        sal r8, 16                      ; the value, 16 bits after the point
+        mov rdx, r11
+        test rdx, rdx
+        jns .top
+        mov rax, rdx                    ; above the picture: the value moved on to row 0
+        neg rax
+        imul rax, rbx
+        add r8, rax
+        xor edx, edx
+.top:
+        mov rax, [rdi + 8]
+        cmp rcx, rax
+        jle .bottom
+        mov rcx, rax
+.bottom:
+        cmp rdx, rcx
+        jge .done
+        mov rax, [rdi]
+        mov r9, rdx
+        imul r9, rax
+        add r9, rsi
+        lea r9, [rdi + r9 * 4 + 16]
+        shl rax, 2
+        sub rcx, rdx
+.next:
+        mov r10, r8
+        sar r10, 16
+        mov [r9], r10d
+        add r9, rax
+        add r8, rbx
+        dec rcx
+        jnz .next
+.done:
+        pop rbx
+.out:
+        ret
+sys_picture_at:                         ; (picture, x, y) -> the dot (signed 32 bits: a depth may be -1); outside: 0
+        cmp rsi, [rdi]
+        jae .out
+        cmp rdx, [rdi + 8]
+        jae .out
+        imul rdx, [rdi]
+        add rdx, rsi
+        movsxd rax, dword [rdi + rdx * 4 + 16]
+        ret
+.out:
+        xor eax, eax
+        ret
 ; v3.3.57 (T126, the DLSS road): the last picture carried to where a new eye sees it. (new, old, old depths, new
 ; depths, the step): every dot of `old` whose depth (a picture of the same size: the eye's distance, 0 = sky, not
 ; carried) is known goes to where the new eye sees it - the nearer kept where two meet; the rest of `new` keeps
@@ -1159,10 +1223,12 @@ sys_picture_reproject:
         pop rbx
         ret
 
-sys_picture_holes:                      ; (picture, depths): every dot whose depth is -1 takes its row's nearest known one
-        push rbx                        ; on the left (or, at the row's start, on the right) - colour and depth
-        push r12
-        push r13
+sys_picture_holes:                      ; (picture, depths): every run of dots whose depth is -1 takes the farther of the
+        push rbx                        ; two known dots beside it in its row (v3.4.59: the far one is what the moving eye
+        push r12                        ; has uncovered - the floor or the wall behind a thing, not the thing drawn wider;
+        push r13                        ; before, always the one on the left). A row of holes only is left as it is.
+        push r14
+        push r15
         mov r8, [rdi]                   ; wide
         mov r9, [rdi + 8]               ; tall
         cmp r8, [rsi]
@@ -1175,51 +1241,60 @@ sys_picture_holes:                      ; (picture, depths): every dot whose dep
         jae .out
         mov r13, r12
         imul r13, r8                    ; the row's first dot
-        xor ecx, ecx
-        xor ebx, ebx                    ; 0: none known yet
-.right:
+        xor ecx, ecx                    ; x
+.look:
         cmp rcx, r8
-        jae .left_start
-        lea rdx, [r13 + rcx]
-        mov eax, [rsi + 16 + rdx * 4]
-        cmp eax, -1
-        jne .known
-        test ebx, ebx
-        jz .right_next
-        mov eax, [rdi + 16 + rdx * 4 - 4]
-        mov [rdi + 16 + rdx * 4], eax
-        mov eax, [rsi + 16 + rdx * 4 - 4]
-        mov [rsi + 16 + rdx * 4], eax
-        jmp .right_next
-.known:
-        mov ebx, 1
-.right_next:
-        inc rcx
-        jmp .right
-.left_start:
-        test ebx, ebx
-        jz .row_next                    ; a row of holes only: left as it is
-        xor ecx, ecx
-.first:                                 ; the row's first known dot
+        jae .row_next
         lea rdx, [r13 + rcx]
         cmp dword [rsi + 16 + rdx * 4], -1
-        jne .back
+        je .run
         inc rcx
-        jmp .first
-.back:                                  ; the holes before it take it, from the right
-        test rcx, rcx
-        jz .row_next
-        dec rcx
+        jmp .look
+.run:
+        mov r14, rcx                    ; the run starts here
+.run_end:
+        inc rcx
+        cmp rcx, r8
+        jae .ends
         lea rdx, [r13 + rcx]
-        mov eax, [rdi + 16 + rdx * 4 + 4]
+        cmp dword [rsi + 16 + rdx * 4], -1
+        je .run_end
+.ends:                                  ; r14 .. rcx - 1 are holes; pick the dot they take: r15
+        test r14, r14
+        jnz .has_left
+        cmp rcx, r8
+        jae .row_next                   ; holes from end to end
+        mov r15, rcx                    ; only the right one
+        jmp .fill
+.has_left:
+        lea r15, [r14 - 1]              ; the left one
+        cmp rcx, r8
+        jae .fill
+        lea rdx, [r13 + r15]
+        mov eax, [rsi + 16 + rdx * 4]
+        lea rdx, [r13 + rcx]
+        cmp eax, [rsi + 16 + rdx * 4]
+        jge .fill                       ; the left one is as far or farther
+        mov r15, rcx
+.fill:
+        lea rdx, [r13 + r15]
+        mov eax, [rdi + 16 + rdx * 4]   ; its colour
+        mov ebx, [rsi + 16 + rdx * 4]   ; its depth
+        mov r10, r14
+.put:
+        cmp r10, rcx
+        jae .look
+        lea rdx, [r13 + r10]
         mov [rdi + 16 + rdx * 4], eax
-        mov eax, [rsi + 16 + rdx * 4 + 4]
-        mov [rsi + 16 + rdx * 4], eax
-        jmp .back
+        mov [rsi + 16 + rdx * 4], ebx
+        inc r10
+        jmp .put
 .row_next:
         inc r12
         jmp .row
 .out:
+        pop r15
+        pop r14
         pop r13
         pop r12
         pop rbx

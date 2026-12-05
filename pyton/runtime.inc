@@ -349,9 +349,17 @@ rt_mark_range:                          ; rsi .. rdx: every 8 bytes that hold th
         mov rax, [rsi]
         add rsi, 8
         test al, 15
-        jnz .next
+        jnz .number
         call rt_mark_one
         sub rax, 16                     ; or the address of the letters of a text
+        call rt_mark_one
+        jmp .next
+.number:                                ; v3.4.59 (T126): a block the program holds as a number (a picture, 2 p + 1) is
+        mov rcx, rax                    ; its too - before, only the last picture made stayed, the others were given
+        and ecx, 31                     ; back and made again under them (Engine's Temporal: depths over colours)
+        cmp ecx, 1
+        jne .next
+        sar rax, 1
         call rt_mark_one
         jmp .next
 .done:

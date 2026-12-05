@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.4.58 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.4.59 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1048,6 +1048,19 @@ the formats and the rest we shall think of later." So these three stand before t
   turns to fine noise, not stripes.
   The order proposed when the engine is taken up: (2) and (3) first - they need nothing from the kernel; (4) with the
   light; (1) with T117.
+  v3.4.59, step 4 of the road - the meter and the True Frame (tried in QEMU): while the eye moves in Temporal 2x the
+  carried picture is read at 1 dot in 64 of the columns this turn draws exactly (picture_at, new in the runtime) and
+  compared with what was drawn there, as dB; below the threshold the whole picture is drawn at once (a True Frame).
+  Settings: Meter 40 dB (ENGINE_LAB's) / 20 dB (by default) / off. Measured: a slow pull of the view 20 - 25 dB -
+  flat colours and sharp edges make a carried frame exact or wrong at full contrast at ~4% of the dots, so 40 dB
+  calls a True Frame at every step; a jump of the eye (an arrow key) 12 - 19 dB - a True Frame at 20. With it: each
+  face writes its depth along the column (picture_ramp, from its corners), not one depth a face; the sky has a far
+  depth and is carried (it was a hole in every row); a run of holes takes the farther of the two dots beside it (what
+  the eye uncovered), not always the left one. Two old faults found: the runtime's collector gave back every picture
+  but the last one made (a picture is held as a number, which it did not count) - Engine's four pictures came to lie
+  over each other and a carried frame was never right; now a number that is a block's address keeps it. And the
+  still picture was made sharp only while the mouse moved; now the turns go on by themselves. Next on the road: the
+  colour kept on photons (Photon draws the view), the Intel chip mixing.
 
 - [ ] **T127. A memory "zipper" (the owner, 14 October 2026).** "Can a zipper go through the data of a bank and zip it,
   with a database of bit patterns written beforehand ... shortening the information would raise the MT/s." [Claude:
@@ -2104,6 +2117,12 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.4.59** **T126 (the DLSS road, step 4): the meter and the True Frame - tried in QEMU.** While the eye moves in Temporal 2x,
+the carried picture is compared at 1 dot in 64 of the columns the turn draws exactly; below the threshold (Settings:
+Meter 40 dB / 20 dB / off, 20 by default) the whole picture is drawn at once. Faces write their depth along each
+column; the sky is carried as far away; holes take the farther dot beside them. Found and mended on the way: the
+runtime gave back every picture but the last one made (pictures are held as numbers) - Engine's four pictures
+overlapped, so the carried frame was never right; and the still picture was made sharp only when the mouse moved.
 - [ ] **v3.4.58** **T188 written - IMPERATIVE: the kernel written anew from a description, not kept as a disassembly with addresses;
 it leads NinuxOS 4.** The map of everything the kernel does (docs/KERNEL4.md), the layout of the new kernel by
 parts with every place by name and the programs' ABI kept, the parts written one by one beside the old, the full
@@ -6026,7 +6045,9 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.58):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.59):
+      204. (v3.4.59) Engine, Settings - Upscale: temporal 2x, then pull the view slowly: Profiler says carried frames, the
+meter about 20 - 25 dB and no True Frame; an arrow key (a jump) - a True Frame. Other programs run as before.
       203. (v3.4.57) A fresh stick, desk mode: every program in turn runs; no "[shield] ... refused", no page fault in log.
       202. (v3.4.56) Aparathus from the desk: slide the screens, pin a program and send it out, answer in Messages, a wallpaper.
       201. (v3.4.55) Desk mode: Npad, Engine, Printer, Base, a game run. Deskoff: sys ownpages on, start npad - red line 'Npad'.

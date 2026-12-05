@@ -114,6 +114,11 @@ docs/QC.md, събрани по **програма** (не по версия) и
 2.11ж **Нищо за пробване** [v3.4.58, T188] - записана е само задачата за новото ядро (NinuxOS 4); системата е
    като v3.4.57.  →
 
+2.11з **Метърът на Engine** [v3.4.59, T126] - Engine, Settings → Upscale: temporal 2x. Влачи изгледа бавно с мишката,
+   после отвори Profiler: "carried frames" расте, "the meter" е около 20 - 25 dB, True Frames 0. Натисни два пъти
+   стрелка (скок) - True Frames 1. Settings → Meter: 40 dB - при всяко движение True Frame. Пусни и други програми
+   с картинки (игри, Aparathus) - работят както преди.  →
+
 2.12 **`switches`** [v3.4.43, T82] - три нови реда: IBPB, STIBP, SSBD (има ли ги процесорът, ON / off). `switches
    leaks` - STIBP и SSBD стават ON (където ги има), `switches leaks off` - off. Нищо не спира.  →
 

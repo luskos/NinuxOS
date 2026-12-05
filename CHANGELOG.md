@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.4.59** (5 December 2026)
+  - T126: the meter calls a True Frame (Settings: 40 / 20 dB / off); depth along a column, the sky carried, holes from the far side; the runtime keeps every picture a program holds.
 - **v3.4.58** (5 December 2026)
   - T188 written: the kernel written anew from a description - NinuxOS 4 (imperative, not begun).
 - **v3.4.57** (5 December 2026)

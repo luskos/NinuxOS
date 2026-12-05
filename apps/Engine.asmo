@@ -79,8 +79,8 @@ ITEMS = [["New scene", "Open", "Save", "Revert", "-", "Export FBX*", "Import FBX
          ["Show hierarchy", "Show inspector", "Show console", "-", "Camera view", "Blueprint", "Profiler"],
          ["Keys", "About", "Documentation*"],
          [], [], [], [], [],
-         ["Upscale: native", "Upscale: 2x", "Upscale: 3x", "Upscale: temporal 2x", "-", "Floor tiles 100", "Floor tiles 200", "-",
-          "Photon light*", "Temporal frames*", "Ray traced shadows*", "Intel chip (eu)*"]]
+         ["Upscale: native", "Upscale: 2x", "Upscale: 3x", "Upscale: temporal 2x", "-", "Meter: 40 dB", "Meter: 20 dB",
+          "Meter: off", "-", "Floor tiles 100", "Floor tiles 200", "-", "Photon light*", "Temporal frames*", "Ray traced shadows*", "Intel chip (eu)*"]]
 TOOLS = ["Select", "Move", "Rotate", "Scale", "|", "Snap", "Grid", "|", "Camera", "Lighting", "|", "Script", "Material",
          "Blueprint", "|", "Debug", "Console"]
 MX = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
@@ -157,6 +157,19 @@ pfok = 0
 tckey = -1
 carried = 0
 ceye = [0, 0, 0, 0, 0, 0]
+# v3.4.59 (T126, step 4 of the road): the meter. While the eye moves, the carried picture is compared, at 1 dot in
+# 64 of the columns this turn draws exactly, with what was drawn there; below METER_DB a True Frame - the whole
+# picture drawn at once. Faces write their depth along each column (picture_ramp), not one depth a face.
+METER_DB = 20                           # Settings: 40 (as ENGINE_LAB), 20, off - flat colours and sharp
+                                        # edges: a carried frame is exact or wrong at full contrast at
+                                        # a few dots (20 - 25 dB in QEMU), a jump of the eye 12
+SKYZ = 60000                            # the sky's depth: far, so that it is carried as a far point is
+SMP = []
+FZ = []
+mtp = 0
+meter_db = 99
+meter_worst = 99
+trues = 0
 PH = 0
 FOC = 300
 FD = []
@@ -339,6 +352,7 @@ def _face(xs, ys, zs, a, b, c, d, nx, ny, nz, col, lit):
     for k in [a, b, c, d]:
         FP.append(hw + xs[k] * FOC // zs[k])
         FP.append(hh - ys[k] * FOC // zs[k])
+        FZ.append(zs[k])
     faces = faces + 1
     return 1
 
@@ -389,9 +403,12 @@ def _fill_quad(f):
     x = x0
     if CS > 1:
         x = x0 + (CP - x0 % CS + CS) % CS
+    kz = f * 4
     while x <= x1:
         lo = 100000
         hi = -100000
+        zlo = FD[f]
+        zhi = FD[f]
         e = 0
         while e < 4:
             ax = FP[k + e * 2]
@@ -399,27 +416,36 @@ def _fill_quad(f):
             n = (e + 1) & 3
             bx = FP[k + n * 2]
             by = FP[k + n * 2 + 1]
+            az = FZ[kz + e]
+            bz = FZ[kz + n]
             if ax != bx:
                 if (x >= ax and x <= bx) or (x >= bx and x <= ax):
                     y = ay + (by - ay) * (x - ax) // (bx - ax)
+                    z = az + (bz - az) * (x - ax) // (bx - ax)
                     if y < lo:
                         lo = y
+                        zlo = z
                     if y > hi:
                         hi = y
+                        zhi = z
             elif x == ax:
                 if ay < lo:
                     lo = ay
+                    zlo = az
                 if by < lo:
                     lo = by
+                    zlo = bz
                 if ay > hi:
                     hi = ay
+                    zhi = az
                 if by > hi:
                     hi = by
+                    zhi = bz
             e = e + 1
         if lo <= hi:
             picture_strip(P, x, lo, hi + 1, col)
             if ZON == 1:
-                picture_strip(ZB, x, lo, hi + 1, FD[f])
+                picture_ramp(ZB, x, lo, hi + 1, zlo, zhi)
         x = x + CS
 
 
@@ -481,6 +507,8 @@ def _render():
         FC.pop()
     while len(FP) > 0:
         FP.pop()
+    while len(FZ) > 0:
+        FZ.pop()
     while len(ORD) > 0:
         ORD.pop()
     faces = 0
@@ -495,13 +523,13 @@ def _render():
     if CS == 1:
         picture_fill(P, 0x0E0E16)
         if ZON == 1:
-            picture_fill(ZB, 0)
+            picture_fill(ZB, SKYZ)
     else:
         x = CP
         while x < PW:
             picture_strip(P, x, 0, PH, 0x0E0E16)
             if ZON == 1:
-                picture_strip(ZB, x, 0, PH, 0)
+                picture_strip(ZB, x, 0, PH, SKYZ)
             x = x + CS
     if horizon > 0:
         x = CP
@@ -550,6 +578,8 @@ def _render():
         FC.pop()
     while len(FP) > 0:
         FP.pop()
+    while len(FZ) > 0:
+        FZ.pop()
     i = 0
     while i < len(NAME):            # the meshes: their faces turned to the eye
         k = KIND[i]
@@ -984,6 +1014,7 @@ def _show_profiler():
              "drawn at       " + str(PW) + " x " + str(PH) + " dots, shown " + str(PW * _uf()) + " x " + str(PH * _uf()),
              "still frames   " + str(tsaved) + " shown with nothing drawn (Temporal 2x)",
              "carried frames " + str(carried) + " made from the last one (the eye moved)",
+             "the meter      " + str(meter_db) + " dB, worst " + str(meter_worst) + " - True Frames " + str(trues) + " (below " + str(METER_DB) + " dB)",
              "upscale        " + UPS[up - 1],
              "frames         " + str(frames),
              "objects        " + str(len(NAME))]
@@ -997,12 +1028,12 @@ def _show_profiler():
     road = ["1. draw fewer dots, show them bigger        - here: Settings, Upscale (Temporal 2x: still = free)",
             "2. colour kept on photons, shaded in turns - 52.6 dB at 30% of the work",
             "3. a frame between two, made backward      - 32.8 dB, no shading",
-            "4. a True Frame when the meter says < 40 dB",
+            "4. a True Frame when the meter says less     - here: Settings, Meter (40 / 20 dB)",
             "5. the Intel chip mixes, the CPU only plans"]
     j = 0
     while j < len(road) and y + 30 + j * 18 < VY + VH - 10:
         col = _c("text_dim")
-        if j == 0:
+        if j == 0 or j == 2 or j == 3:
             col = _c("on")
         text(VX + 16, y + 30 + j * 18, road[j], col)
         j = j + 1
@@ -1076,8 +1107,8 @@ def _step():
         r = r + 1
 
 
-def _full_turn():
-    # one turn of 4 columns of the full picture, its depths beside it, with this eye
+def _full_turn(cs):
+    # cs 4: one turn of 4 columns of the full picture, its depths beside it, with this eye; cs 1: all of it at once
     global P, PW, PH, FOC, CS, CP, ZON, TP
     sp = P
     sw = PW
@@ -1087,8 +1118,10 @@ def _full_turn():
     PW = PFW
     PH = PFH
     FOC = PFH
-    CS = 4
-    CP = TP
+    CS = cs
+    CP = 0
+    if cs == 4:
+        CP = TP
     if ZB != 0:
         ZON = 1
     _render()
@@ -1099,7 +1132,8 @@ def _full_turn():
     PW = sw
     PH = sh
     FOC = sf
-    TP = (TP + 1) & 3
+    if cs == 4:
+        TP = (TP + 1) & 3
     ceye[0] = yaw
     ceye[1] = pitch
     ceye[2] = dist
@@ -1108,10 +1142,62 @@ def _full_turn():
     ceye[5] = TZ
 
 
+def _meter_take():
+    # the carried picture at 1 dot in 64 of the columns this turn will draw exactly
+    global mtp
+    while len(SMP) > 0:
+        SMP.pop()
+    mtp = TP
+    y = 0
+    while y < PFH:
+        x = TP
+        while x < PFW:
+            SMP.append(picture_at(PF, x, y))
+            x = x + 8
+        y = y + 8
+
+
+def _meter_judge():
+    # the same dots now drawn exactly: their difference as dB (255 and three colours); 1 when a True Frame is due
+    global meter_db, meter_worst
+    se = 0
+    n = 0
+    y = 0
+    while y < PFH:
+        x = mtp
+        while x < PFW:
+            a = SMP[n]
+            b = picture_at(PF, x, y)
+            d = ((a >> 16) & 255) - ((b >> 16) & 255)
+            se = se + d * d
+            d = ((a >> 8) & 255) - ((b >> 8) & 255)
+            se = se + d * d
+            d = (a & 255) - (b & 255)
+            se = se + d * d
+            n = n + 1
+            x = x + 8
+        y = y + 8
+    if n == 0:
+        return 0
+    db = 99
+    if se > 0:
+        r = 195075 * n * 1000 // se
+        db = 0
+        while r >= 1259 and db < 99:
+            r = r * 1000 // 1259
+            db = db + 1
+    meter_db = db
+    if db < meter_worst:
+        meter_worst = db
+    if db < METER_DB:
+        return 1
+    return 0
+
+
 def _temporal():
     # Temporal 2x: a thing changed - the small picture; only the eye moved - the last picture carried, a quarter drawn
     # exactly, the holes filled; still - the turns go on until all 4 are exact, then the picture is only shown
-    global PF, PF2, ZB, ZB2, tkey, tckey, tdone, tsaved, frame_ms, pfok, carried
+    global PF, PF2, ZB, ZB2, tkey, tckey, tdone, tsaved, frame_ms, pfok, carried, trues
     k = _tkey()
     kc = _ckey()
     if k != tkey or (kc != tckey and (pfok == 0 or ZB == 0)):
@@ -1132,9 +1218,17 @@ def _temporal():
         t = ZB
         ZB = ZB2
         ZB2 = t
-        _full_turn()
         picture_holes(PF, ZB)
+        _meter_take()
+        _full_turn(4)
         tdone = 1
+        if _meter_judge() == 1:
+            _full_turn(1)
+            if trues == 0:
+                _log("[render] the meter: " + str(meter_db) + " dB - a True Frame, the whole picture drawn")
+            trues = trues + 1
+            tdone = 4
+            pfok = 1
         carried = carried + 1
         picture_show(PF, VX, VY, 1)
         return 0
@@ -1143,7 +1237,7 @@ def _temporal():
         frame_ms = 1
         picture_show(PF, VX, VY, 1)
         return 0
-    _full_turn()
+    _full_turn(4)
     tdone = tdone + 1
     if tdone >= 4:
         pfok = 1
@@ -1335,7 +1429,7 @@ def _remove(i):
 def _act(t):
     # an item of a menu, a tool, or a button: what it does
     global sel, says, scene_name, saved_at, mode, snap, grid, lighting, debug, show_console, show_left, show_right
-    global tab, up, tile, yaw, pitch, dist, paused
+    global tab, up, tile, yaw, pitch, dist, paused, METER_DB
     says = ""
     if t == "New scene":
         _undo_keep()
@@ -1447,6 +1541,13 @@ def _act(t):
     elif t == "Upscale: temporal 2x":
         up = 4
         _log("[render] temporal: moving at a quarter, still made sharp in two turns, then shown for nothing")
+    elif t == "Meter: 40 dB" or t == "Meter: 20 dB" or t == "Meter: off":
+        METER_DB = 0
+        if t == "Meter: 40 dB":
+            METER_DB = 40
+        elif t == "Meter: 20 dB":
+            METER_DB = 20
+        _log("[render] " + t + " - below it a True Frame (the whole picture) while the eye moves")
     elif t == "Floor tiles 100":
         tile = 100
     elif t == "Floor tiles 200":
@@ -1781,6 +1882,8 @@ def open(sw, sh):
         if redo == 0 and ticks() - clock >= 100 and open_menu < 0:
             clock = ticks()
             _show_status()
+        if redo == 0 and up == 4 and tab < 2 and tdone < 4 and open_menu < 0:
+            redo = 2                    # v3.4.59: Temporal - the turns go on by themselves until the picture is sharp
         if redo == 1:
             _show()
         elif redo == 2 and open_menu < 0:
