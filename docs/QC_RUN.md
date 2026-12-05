@@ -79,6 +79,9 @@ docs/QC.md, събрани по **програма** (не по версия) и
 2.11б **Резервните копия (T86)** [v3.4.46] - запиши в Npad няколко пъти: `backup` ги изрежда, `backup get N`
    връща едно; Base работи както преди; в `log` няма "[disk] a write into the backup pool refused".  →
 
+2.11в **Две машини с mnet (T78)** [v3.4.47] - ако има втора машина с NinuxOS: mnet между тях работи; след
+   рестарт пак се познават; в `log` няма "[mnet] a machine came with another key".  →
+
 2.12 **`switches`** [v3.4.43, T82] - три нови реда: IBPB, STIBP, SSBD (има ли ги процесорът, ON / off). `switches
    leaks` - STIBP и SSBD стават ON (където ги има), `switches leaks off` - off. Нищо не спира.  →
 

@@ -652,3 +652,8 @@ No program has a `keys` line yet, so nothing changes until one is given. To try:
 - [ ] **Saves and the pool**: save in Npad a few times; `backup` lists the saves, `backup get N` brings one
   back; Base (a table, a few rows) as before; `log` has no "[disk] a write into the backup pool refused".
   **Result:**
+### v3.4.47 - T78 a machine known by its key - to try
+- [ ] **Two NinuxOS machines on one net**: mnet between them works as before (pages, objects); after a
+  restart of either they still know each other; `log` has no "[mnet] a machine came with another key".
+  The network's own key (netkey) made anew on a fresh disk: mnet still works.
+  **Result:**

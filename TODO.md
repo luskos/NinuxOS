@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.4.46 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.4.47 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -149,7 +149,6 @@ the list is made from the entries: an open task with a [vX] step and a "Left"). 
 - **T74** The start is proved from the first sector on - last step v3.3.79
 - **T75** The kernel looks at itself while it runs - last step v3.3.72
 - **T76** Updates and packages only signed, never older - last step v3.3.76
-- **T78** Nobody in the middle - last step v3.3.76
 - **T176** Widgets (dragged, kept on the grid, as their own programs, in the start menu; left: more widgets) - last step v3.4.41
 
 ## The open tasks by kind (the owner, 14 October 2026: "split the tasks: kernel / functions of the OS / interface / programs")
@@ -1644,9 +1643,16 @@ other ways round." A task for each fence; each says what it stops. [Claude's lis
   was believed - a short packet read on past its end); DHCP's options read only as far as the message came. Left: a
   ceiling for one stranger, a parcel taken once.]
   [v3.4.45: closed (built, not run) - one machine at most 3000 frames a second (net_ceiling, kernel/suits/Network.kasm: eight counted, the one least heard taken for a new one), the rest of the second not taken and said in the log with its address. A parcel taken once: mnet makes each session's key from fresh chance of both sides (mnet_bytes_join), so an old parcel fails its check; TCP's numbers do the rest - read, not tried.]
-- [ ] **T78. Nobody in the middle** - the machines of the local net are not believed by their word (ARP, DHCP can lie): what matters is signed and closed end to end (PROTOCOLS, part 5), and a machine is known by its key, not by its address. [The pin.] [v3.3.76: ARP - a machine known keeps its hardware address (another that says it is that address is
+- [x] **T78. Nobody in the middle** - the machines of the local net are not believed by their word (ARP, DHCP can lie): what matters is signed and closed end to end (PROTOCOLS, part 5), and a machine is known by its key, not by its address. [The pin.] [v3.3.76: ARP - a machine known keeps its hardware address (another that says it is that address is
   not believed, logged); only machines of our own network are noted; the gateway's place is never taken for another.
   Left: what matters signed end to end, a machine known by its key.]
+  [v3.4.47: closed (built, not run) - mnet's greeting was signed (Ed25519) and its parcels sealed already; now
+  mnet_key_known (kernel/suits/Network.kasm) asks the key first: a key kept is that machine wherever it is (its
+  address moves with it), an address kept with another key is refused and logged with the address, both new
+  are remembered (the first meeting); eight kept, the oldest forgotten for a ninth (said); kept in the cabinet as
+  netpins. On the way: Network.kasm's bare buffer addresses (0x8aa60, 0x8ab8c, 0x8b78c, 0x89df2 ...) had gone
+  wrong since v3.3.76 moved the buffers - the network key's making and saving wrote beside them; now names.
+  Left as a piece of its own if wanted: the person confirming a new machine's key (its fingerprint) once.]
 - [x] **T79. Keys and the screen belong to the program in front** - only it gets the keys (so it is); sending keys to another, taking a picture of the screen or of another's window - only for a program the Sentinel knows, and said in the log. [v3.3.70: rect_save (what the screen shows, kept and handed to the program) only for a
   program the Sentinel knows (api_guard, door 0x1a) - a program of the store is refused and said in the log. Left:
   sending keys to another program, a picture of another's window (none exists today).] Stops listening to the keyboard and looking over the shoulder.
@@ -1968,6 +1974,12 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.4.47** **T78 done: a machine known by its key, not by its address (built, not run).** The machines' channel (mnet) already
+signed its greeting (Ed25519) and sealed what it carries; now a key kept before is that machine wherever it is (a new
+address from DHCP moves with it), an address kept with another key is refused and said in the log, and what is kept
+is in the cabinet (netpins) - a restart forgets nobody. Found on the way, older than this: kernel/suits/Network.kasm
+held the places of its own buffers as bare numbers (0x8aa60, 0x8ab8c, 0x8b78c ...); code added since v3.3.76 moved
+those buffers, so making and saving the network's key wrote beside them. The numbers are the buffers' names now.
 - [ ] **v3.4.46** **T86 done: the backup pool surely unreachable from a program (built, not run).** Every write of the disk passes one
 gate (disk_write); one that touches the pool's stretch is refused unless the backup itself writes there (backup_io
 opens it for its own write alone), the person works in the shell itself (format, install) or in maintenance mode -
@@ -5813,7 +5825,9 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.46):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.47):
+      193. (v3.4.47) Two NinuxOS machines on one net: `mnet` between them as before; after a restart they still know each
+other; the log has no "[mnet] a machine came with another key".
       192. (v3.4.46) Save a few things (Npad), `backup` lists them, `backup get N` brings one back; Base works as before; the
 log has no "[disk] a write into the backup pool refused" in daily use.
       191. (v3.4.45) The network and every program as before - the log has no "[guard] a block of memory was written past

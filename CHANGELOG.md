@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.4.47** (5 December 2026)
+  - T78: mnet knows a machine by its key (netpins kept in the cabinet, an address with another key refused and logged); Network.kasm's bare buffer addresses made names.
 - **v3.4.46** (5 December 2026)
   - T86: the backup pool refused to every write but the backup's own (one gate in disk_write); the base's sectors taken into the kernel before use.
 - **v3.4.45** (5 December 2026)

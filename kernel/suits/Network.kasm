@@ -1734,7 +1734,7 @@ L_875c3:
         mov rsi,r13
         mov ecx,r14d
         rep movsb
-        sub rdi,0x89df2
+        sub rdi,d_89df2
         mov r13d,edi
         lea rdi,[rel d_8a410]
         mov eax,[rel d_89390]
@@ -3100,7 +3100,7 @@ L_8879e:
         jnc short L_887e3
         xor edx,edx
 L_887a9:
-        mov al,[rcx+rdx+0x8b78c]
+        mov al,[rcx+rdx+d_8b78c]
         cmp al,0xa
         jz short L_887bd
         cmp al,[rdi+rdx]
@@ -3113,7 +3113,7 @@ L_887bd:
         mov rax,rcx
         retq
 L_887c7:
-        cmp byte [rcx+0x8b78c],0xa
+        cmp byte [rcx+d_8b78c],0xa
         jz short L_887de
         inc rcx
         cmp rcx,[rel d_8bfcc]
@@ -3170,14 +3170,14 @@ L_88885:
         jz short L_888ea
         mov rdx,rax
 L_8888e:
-        cmp byte [rdx+0x8b78c],0xa
+        cmp byte [rdx+d_8b78c],0xa
         jz short L_8889c
         inc rdx
         jmp short L_8888e
 L_8889c:
         inc rdx
-        lea rdi,[rax+0x8b78c]
-        lea rsi,[rdx+0x8b78c]
+        lea rdi,[rax+d_8b78c]
+        lea rsi,[rdx+d_8b78c]
         mov rcx,[rel d_8bfcc]
         sub rcx,rdx
         sub rdx,rax
@@ -3236,7 +3236,7 @@ netkey_save:
         lea rax,[r14+0x70]
         and rax,0xfffffffffffffff8
         mov [rel d_8aba4],rax
-        lea rdi,[rax+0x8ab8c]
+        lea rdi,[rax+d_8ab8c]
         mov rsi,r15
 L_88954:
         lodsb
@@ -3257,8 +3257,8 @@ L_88954:
         mov qword [rel d_8abc4],0x1
         mov [rel d_8abd4],ebx
         mov [rel d_8abe4],r14
-        mov [rax+0x8ab7c],rax
-        mov dword [rax+0x8ab84],0x4f4d5341
+        mov [rax+d_8ab8c-0x10],rax
+        mov dword [rax+d_8ab8c-0x8],0x4f4d5341
         mov r13,rax
         mov eax,0x6
         cmp byte [rel suit_start + (ata_there - 0x86000)],0x0
@@ -3279,49 +3279,161 @@ L_889eb:
 ; a part of net (named by where it lies; not read yet)
 ; edi = an address, rsi = a key: eax = 1 if that machine is kept with that key (a new one is remembered)
 mnet_key_known:
+; v3.4.47 (T78): a machine known by its key, not by its address. A key kept before is that machine wherever it is now
+; (a new address from DHCP: its place moves with it); an address kept with another key is refused and said in the log
+; (one in the middle, or another machine given that address - `netpins` names what is kept); a key and an address
+; both new are remembered (the first meeting, as SSH does). What is kept lies in the cabinet (the object netpins,
+; written when it changes, read when the network's key is made), so a restart does not forget who was who.
         push rbx
+        push r12
+        push r13
+        mov r12d,edi                    ; the address
+        mov r13,rsi                     ; its key (32)
         xor ebx,ebx
-L_889f8:
-        cmp ebx,0x8
-        jnc short L_88a2b
+pin_by_key:
         imul eax,ebx,0x28
         lea rdx,[rel d_8a8a0]
         add rdx,rax
         cmp dword [rdx+0x24],0x0
-        jz short L_88a27
-        cmp [rdx],edi
-        jnz short L_88a27
+        je short pin_by_key_next
         lea rdi,[rdx+0x4]
+        mov rsi,r13
         mov ecx,0x20
         repe cmpsb
-        setz al
-        movzx eax,al
-        pop rbx
-        retq
-L_88a27:
+        jne short pin_by_key_next
+        cmp [rdx],r12d                  ; the same machine
+        je near pin_yes
+        mov [rdx],r12d                  ; ... at another address now: its place moves with it,
+        xor ecx,ecx                     ; and whatever was kept at that address before is forgotten
+pin_moved:
+        imul eax,ecx,0x28
+        lea r8,[rel d_8a8a0]
+        add r8,rax
+        cmp r8,rdx
+        je short pin_moved_next
+        cmp [r8],r12d
+        jne short pin_moved_next
+        mov dword [r8+0x24],0x0
+pin_moved_next:
+        inc ecx
+        cmp ecx,0x8
+        jb short pin_moved
+        call pins_save
+        jmp near pin_yes
+pin_by_key_next:
         inc ebx
-        jmp short L_889f8
-L_88a2b:
+        cmp ebx,0x8
+        jb short pin_by_key
+        xor ebx,ebx                     ; a key not kept: is its address kept with another?
+pin_by_address:
+        imul eax,ebx,0x28
+        lea rdx,[rel d_8a8a0]
+        add rdx,rax
+        cmp dword [rdx+0x24],0x0
+        je short pin_by_address_next
+        cmp [rdx],r12d
+        je near pin_refused
+pin_by_address_next:
+        inc ebx
+        cmp ebx,0x8
+        jb short pin_by_address
+        xor ebx,ebx                     ; both new: an empty place, else the oldest (said)
+pin_empty:
+        imul eax,ebx,0x28
+        lea rdx,[rel d_8a8a0]
+        add rdx,rax
+        cmp dword [rdx+0x24],0x0
+        je short pin_place
+        inc ebx
+        cmp ebx,0x8
+        jb short pin_empty
         mov rax,[rel d_89388]
         inc qword [rel d_89388]
         and eax,0x7
         imul eax,eax,0x28
         lea rdx,[rel d_8a8a0]
         add rdx,rax
-        mov [rdx],edi
+        push rdx
+        lea rdi,[rel pin_says_full]
+        call api_log
+        pop rdx
+pin_place:
+        mov [rdx],r12d
         lea rdi,[rdx+0x4]
+        mov rsi,r13
         mov ecx,0x20
         rep movsb
         mov dword [rdx+0x24],0x1
+        call pins_save
+pin_yes:
         mov eax,0x1
+        jmp short pin_out
+pin_refused:
+        cmp byte [rel pin_said],16
+        jae short pin_no
+        inc byte [rel pin_said]
+        lea rdi,[rel pin_says]
+        call api_log
+        movzx edi,r12b
+        call log_number
+        mov ebx,8
+pin_refused_dots:
+        lea rdi,[rel knock_dot]
+        call api_log
+        mov edi,r12d
+        mov ecx,ebx
+        shr edi,cl
+        and edi,0xff
+        call log_number
+        add ebx,8
+        cmp ebx,32
+        jb short pin_refused_dots
+        lea rdi,[rel suit_start + (d_153bf - 0x86000)]
+        call api_log
+pin_no:
+        xor eax,eax
+pin_out:
+        pop r13
+        pop r12
         pop rbx
         retq
+pins_save:                              ; the kept machines into the cabinet (netpins)
+        push rdx
+        lea rdi,[rel pins_name]
+        lea rsi,[rel d_8a8a0]
+        mov edx,320
+        lea rcx,[rel d_898af]
+        mov r8d,0x1
+        call netkey_save
+        pop rdx
+        retq
+pins_load:                              ; netpins, if it is there, into the table (rbx kept)
+        lea rdi,[rel pins_name]
+        call ob_find
+        test rax,rax
+        jz short pins_load_out
+        mov rcx,[rax+0x18]              ; (its data: from +0x10 to where its card begins, +0x18 -
+        sub rcx,[rax+0x10]              ;  as netkey_save lays it)
+        cmp rcx,320
+        jb short pins_load_out
+        mov rsi,rax
+        add rsi,[rax+0x10]
+        lea rdi,[rel d_8a8a0]
+        mov ecx,320
+        rep movsb
+pins_load_out:
+        retq
+pins_name:      db 'netpins', 0
+pin_said:       db 0
+pin_says:       db '[mnet] a machine came with another key than the one kept for its address - refused (T78): ', 0
+pin_says_full:  db '[mnet] eight machines kept already: the oldest forgotten for a new one (T78)', 10, 0
 
 ; says: 'netkey'
 ; says: 'type:key'
 ; the key of the network made (object netkey)
 netkey_make:
         push rbx
+        call pins_load                  ; v3.4.47 (T78): the machines kept, as they were
         lea rdi,[rel d_89509]
         call ob_find
         test rax,rax
@@ -3343,8 +3455,8 @@ L_88a8d:
         call random_bytes
         xor ecx,ecx
 L_88abb:
-        mov al,[rcx+0x8aa60]
-        xor [rcx+0x8a9e0],al
+        mov al,[rcx+d_8aa60]
+        xor [rcx+d_8a9e0],al
         inc ecx
         cmp ecx,0x20
         jc short L_88abb
@@ -3540,7 +3652,7 @@ L_88ce7:
         call api_print
         xor ebx,ebx
 L_88d02:
-        movzx edi,byte [rbx+0x89478]
+        movzx edi,byte [rbx+d_89478]
         call print_hex_byte_2
         inc ebx
         cmp ebx,0x6
@@ -3565,7 +3677,7 @@ L_88d21:
         call api_print
         xor ebx,ebx
 L_88d74:
-        movzx edi,byte [rbx+0x8aa00]
+        movzx edi,byte [rbx+d_8aa00]
         call print_hex_byte_2
         inc ebx
         cmp ebx,0x8
