@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.4.24 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.4.25 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -942,6 +942,25 @@ the formats and the rest we shall think of later." So these three stand before t
   of 4) and the holes filled; still, the turns go on until all 4 are exact, then nothing is drawn. Up to 300 000
   dots (four full pictures in the program's 8 MB); bigger - the small picture while moving. Left: one depth a face
   (a big floor tile at a low angle carries a little wrong - the depth along the column next); (d) the meter.
+  **Four tricks for the engine (the owner, 5 December 2026, from the talk on emulating quantum computing - what of
+  "a free block with intentions, nothing until measured" really gains speed):**
+  (1) *Lazy memory* (demand paging, copy-on-write) - a block is not made until touched: the world's chunks, textures
+  and models reserved but not filled until the eye comes near; a world copied (a save, a second view) shares its
+  pages until one of them changes - no zeroing, no copying of what nobody looks at. Needs the kernel's pages (T117
+  paging) for the real thing; inside a program, a table of "not made yet" slots filled on first use.
+  (2) *Lazy evaluation* - a value worked out only when asked, and never if nobody asks: a block's light, a face's
+  normal, a chunk's mesh, the far LOD made when first seen and kept until the block changes (a "dirty" mark); what
+  stays behind the eye or under the ground is never computed.
+  (3) *Probabilistic structures* - almost right answers for a fraction of the memory and time: a Bloom filter
+  "might this chunk hold anything visible / any of these block kinds?" (a no is certain - the chunk is skipped
+  without being opened); HyperLogLog for how many different blocks / objects a world holds (for the meter, the
+  pools' sizes) without a set of them all; a count-min sketch for which textures are used most (kept on the card).
+  (4) *Randomised algorithms* - chance as a tool: Monte Carlo for light and shadow (a few random rays a dot, the
+  picture settles over frames - with Temporal 2x), random sampling for ambient occlusion, a random hash's seed for
+  the chunk tables (no bad case a world could hit on purpose), random rotation of the samples so their pattern
+  turns to fine noise, not stripes.
+  The order proposed when the engine is taken up: (2) and (3) first - they need nothing from the kernel; (4) with the
+  light; (1) with T117.
 
 - [ ] **T127. A memory "zipper" (the owner, 14 October 2026).** "Can a zipper go through the data of a bank and zip it,
   with a database of bit patterns written beforehand ... shortening the information would raise the MT/s." [Claude:
@@ -1805,6 +1824,10 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.4.25** **T126: four tricks for the 3D engine (the owner, 5 December 2026).** From the talk on emulating quantum computing -
+what really gains speed: lazy memory (demand paging, copy-on-write), lazy evaluation, probabilistic structures
+(Bloom filter, HyperLogLog, count-min), randomised algorithms (Monte Carlo light, random sampling). Written into T126
+with where each fits in the engine and the order.
 - [ ] **v3.4.24** **T179 Pine, the plan in detail: docs/PINE.md (the owner, 5 December 2026).** Pine on NinuxOS (a PE loader, Wine's
 Windows calls onto NinuxOS's), the guest only for 3D through a ring (wined3d / Gallium Nine over Mesa first, NVIDIA's
 580 with DXVK for speed), eight steps from a hello-world .exe to the market, what will not run, the open questions.
@@ -5523,7 +5546,8 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.24):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.25):
+      171. (v3.4.25) nothing to try - the task written down.
       170. (v3.4.24) nothing to try - a plan written.
       169. (v3.4.23) nothing to try - the task corrected.
       168. (v3.4.22) nothing to try - the task written out.

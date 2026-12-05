@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.4.25** (4 December 2026)
+  - T126: four speed tricks for the 3D engine - lazy memory, lazy evaluation, probabilistic structures, randomised algorithms.
 - **v3.4.24** (4 December 2026)
   - docs/PINE.md: how Pine (Windows games) can be made - the loader, the calls, the 3D through the guest, the steps.
 - **v3.4.23** (4 December 2026)
