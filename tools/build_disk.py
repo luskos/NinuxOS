@@ -58,10 +58,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, '..'))
 sys.path.insert(0, os.path.join(ROOT, 'pyton'))
 import asm as own                       # noqa: E402  the assembler of NinuxOS
+from nxcabinet import SECTOR, TABLE_AT, TABLE_PLACES, EFI_AT, EFI_SECTORS, CAB2_AT, CAB2_END   # noqa: E402  v3.4.26 (R3)
 WORK = os.path.join(ROOT, 'build', 'work')
 KEY = os.path.join(ROOT, 'build', 'key', 'build.key')
 
-SECTOR = 512
+# SECTOR: tools/nxcabinet.py (v3.4.26)
 KERNEL_SECTORS = 480                    # boot/Boot.kasm: kernel_sectors
 KERNEL_ROOM = KERNEL_SECTORS * SECTOR
 BASE_KERNEL = 220000                    # v2.9.59: the kernel, of which
@@ -69,8 +70,8 @@ CORE_SIZE = 61968                       # the core; the extension follows it
 KERNEL_SAYS = b'v2.9.59'                # the version written in the kernel's texts
 EXT_HASH_AT = 0xF058                    # in the v2.9.59 kernel: the SHA-256 the extension must have (ext_sha256)
 PUBLIC_KEY_AT = 0x2D280                 # in the v2.9.59 kernel: the key the lists are checked with (build_public_key)
-TABLE_AT = 481 * SECTOR                 # the table of the cabinet
-TABLE_PLACES = 63
+# TABLE_AT: tools/nxcabinet.py (v3.4.26)
+# TABLE_PLACES: tools/nxcabinet.py (v3.4.26)
 
 
 def find_nasm():
@@ -110,177 +111,7 @@ def assemble(nasm, src, name, define=()):
     return open(out, 'rb').read()
 
 
-# ---------------------------------------------------------------- Ed25519 (the Sentinel's signature)
-
-P = 2 ** 255 - 19
-ORDER = 2 ** 252 + 27742317777372353535851937790883648493
-D = -121665 * pow(121666, P - 2, P) % P
-ROOT_M1 = pow(2, (P - 1) // 4, P)
-
-
-def _x(y):
-    xx = (y * y - 1) * pow(D * y * y + 1, P - 2, P)
-    x = pow(xx, (P + 3) // 8, P)
-    if (x * x - xx) % P != 0:
-        x = x * ROOT_M1 % P
-    if (x * x - xx) % P != 0:
-        return None
-    return P - x if x % 2 else x
-
-
-_BY = 4 * pow(5, P - 2, P) % P
-BASE = (_x(_BY), _BY, 1, _x(_BY) * _BY % P)
-
-
-def _add(a, b):
-    x1, y1, z1, t1 = a
-    x2, y2, z2, t2 = b
-    e = (y1 - x1) * (y2 - x2) % P
-    f = (y1 + x1) * (y2 + x2) % P
-    g = t1 * 2 * D * t2 % P
-    h = z1 * 2 * z2 % P
-    return ((f - e) * (h - g) % P, (h + g) * (f + e) % P, (h - g) * (h + g) % P, (f - e) * (f + e) % P)
-
-
-def _mul(s, p):
-    q = (0, 1, 1, 0)
-    while s > 0:
-        if s & 1:
-            q = _add(q, p)
-        p = _add(p, p)
-        s >>= 1
-    return q
-
-
-def _encode(p):
-    x, y, z, t = p
-    zi = pow(z, P - 2, P)
-    x, y = x * zi % P, y * zi % P
-    return (y | ((x & 1) << 255)).to_bytes(32, 'little')
-
-
-def _decode(s):
-    y = int.from_bytes(s, 'little')
-    sign = y >> 255
-    y &= (1 << 255) - 1
-    x = _x(y) if y < P else None
-    if x is None:
-        return None
-    if (x & 1) != sign:
-        x = P - x
-    return (x, y, 1, x * y % P)
-
-
-def _secret(seed):
-    h = hashlib.sha512(seed).digest()
-    a = int.from_bytes(h[:32], 'little')
-    a &= (1 << 254) - 8
-    a |= 1 << 254
-    return a, h[32:]
-
-
-def public_key(seed):
-    return _encode(_mul(_secret(seed)[0], BASE))
-
-
-def sign(seed, message):
-    a, prefix = _secret(seed)
-    pub = _encode(_mul(a, BASE))
-    r = int.from_bytes(hashlib.sha512(prefix + message).digest(), 'little') % ORDER
-    big_r = _encode(_mul(r, BASE))
-    k = int.from_bytes(hashlib.sha512(big_r + pub + message).digest(), 'little') % ORDER
-    return big_r + ((r + k * a) % ORDER).to_bytes(32, 'little')
-
-
-def verify(pub, message, signature):
-    a = _decode(pub)
-    s = int.from_bytes(signature[32:], 'little')
-    if a is None or s >= ORDER:
-        return False
-    k = int.from_bytes(hashlib.sha512(signature[:32] + pub + message).digest(), 'little') % ORDER
-    minus_a = (P - a[0], a[1], 1, (P - a[0]) * a[1] % P)
-    return _encode(_add(_mul(s, BASE), _mul(k, minus_a))) == signature[:32]
-
-
-# ---- v3.2.42 (K1 step 2c): the extension packed on the disk ------------------------------------------------------
-# The kernel's extension goes onto the disk packed, the way LZ4 packs a block (a token: how many letters as they are,
-# how long a copy of what came before; the letters; where the copy is from, two bytes back; and so on). The loader
-# carries it to 0x50000 as it is; ext_up (the end of the core) unpacks it to EXT_BASE. Its head: 'NXPAK1' 0 0, the
-# length of all of it with the head, the length unpacked - then the packed bytes. Plain Python: nothing to install.
-PACK_MARK = b'NXPAK1\0\0'
-
-
-def nx_pack(data):
-    n = len(data)
-    out = bytearray()
-    table = {}
-    lit = 0                                     # where the letters not yet written begin
-    i = 0
-
-    def length(v):
-        while v >= 255:
-            out.append(255)
-            v -= 255
-        out.append(v)
-
-    while i + 4 <= n:
-        key = data[i:i + 4]
-        j = table.get(key)
-        table[key] = i
-        if j is None or i - j > 0xFFFF:
-            i += 1
-            continue
-        m = 4
-        while i + m < n and data[j + m] == data[i + m]:
-            m += 1
-        nl = i - lit
-        out.append((min(nl, 15) << 4) | min(m - 4, 15))
-        if nl >= 15:
-            length(nl - 15)
-        out += data[lit:i]
-        out += struct.pack('<H', i - j)
-        if m - 4 >= 15:
-            length(m - 4 - 15)
-        for k in range(i + 1, min(i + m, n - 3)):
-            table[data[k:k + 4]] = k
-        i += m
-        lit = i
-    nl = n - lit                                # the last letters, as they are; nothing after them
-    out.append(min(nl, 15) << 4)
-    if nl >= 15:
-        length(nl - 15)
-    out += data[lit:]
-    return PACK_MARK + struct.pack('<QQ', 24 + len(out), n) + bytes(out)
-
-
-def nx_unpack(blob):
-    """what ext_up does, in Python: the build proves with it that the packed extension comes back whole"""
-    assert blob[:8] == PACK_MARK
-    total, n = struct.unpack_from('<QQ', blob, 8)
-    src, out = 24, bytearray()
-    while True:
-        t = blob[src]; src += 1
-        nl = t >> 4
-        if nl == 15:
-            while True:
-                b = blob[src]; src += 1; nl += b
-                if b != 255:
-                    break
-        out += blob[src:src + nl]; src += nl
-        if len(out) >= n:
-            break
-        off = blob[src] | blob[src + 1] << 8; src += 2
-        m = t & 15
-        if m == 15:
-            while True:
-                b = blob[src]; src += 1; m += b
-                if b != 255:
-                    break
-        m += 4
-        for _ in range(m):
-            out.append(out[-off])
-    assert src == total, (src, total)
-    return bytes(out)
+from nxsign import BASE, D, ORDER, P, PACK_MARK, ROOT_M1, _BY, _add, _decode, _encode, _mul, _secret, _x, nx_pack, nx_unpack, public_key, sign, verify   # noqa: E402,F401  v3.4.26 (R3): the signature, the packing
 
 
 def kernel_and_symbols(nasm, define, changed):
@@ -344,178 +175,7 @@ def build_key():
 
 # ---------------------------------------------------------------- objects and the tables of the cabinet
 
-def object_size(img, off):
-    if img[off:off + 4] != b'OMSA':
-        return 0
-    return struct.unpack_from('<Q', img, off + 8)[0]
-
-
-def object_hash(img, off):
-    """what the Sentinel's list keeps of an object: the SHA-256 of all of it after the header"""
-    return hashlib.sha256(img[off + 0x68:off + object_size(img, off)]).digest()
-
-
-def type_at(img, lba):
-    """the type of the object that lies at this sector"""
-    off = lba * SECTOR
-    return meta(img[off:off + object_size(img, off)], 'type') if object_size(img, off) else ''
-
-
-def meta(data, key):
-    m = struct.unpack_from('<Q', data, 0x18)[0]
-    for part in bytes(data[m:m + 4096]).split(b'\0'):
-        if not part:
-            break
-        if part.startswith(key.encode() + b':'):
-            return part[len(key) + 1:].decode('latin-1')
-    return ''
-
-
-def q(data, at):
-    return struct.unpack_from('<Q', data, at)[0]
-
-
-def object_data(obj):
-    return bytes(obj[q(obj, 0x10):q(obj, 0x10) + q(obj, 0x58)])
-
-
-def rebuild_object(old, data, what='an object'):
-    """the same object with other DATA: the header and META stay, what lies behind the DATA moves"""
-    old = bytes(old[:q(old, 8)])
-    meta_at, length = q(old, 0x18), q(old, 0x58)
-    tables = [q(old, at) for at in (0x20, 0x28, 0x30)]
-    if q(old, 0x10) != 0x68 or meta_at < 0x68 + length:
-        sys.exit('build: %s keeps its DATA behind its code - it cannot be given other DATA' % what)
-    head = bytearray(old[:0x68])
-    tight = length % 8 == 0 and meta_at == 0x68 + length    # a picture: no zero kept behind the DATA
-    if not any(tables):                         # DATA and META only: a page, a text, a list
-        new_meta = (len(data) + 0x6F) & ~7 if tight else (len(data) + 0x70) & ~7
-        m = old[meta_at:len(old) - 16]
-        end = m.find(b'\0\0')
-        m = m[:end + 2] if end >= 0 else m
-        total = (new_meta + len(m) + 0x17) & ~7
-        body = bytes(data).ljust(new_meta - 0x68, b'\0') + m
-        body = body.ljust(total - 0x68 - 16, b'\0')
-    else:                                       # META, then the tables of the sockets and their stub
-        packed = meta_at == 0x68 + length
-        new_meta = 0x68 + len(data) if packed else (len(data) + 0x70) & ~7
-        delta = new_meta - meta_at
-        tail = bytearray(old[meta_at:len(old) - 16].rstrip(b'\x90'))
-        if min(t for t in tables if t) < meta_at:
-            sys.exit('build: %s has its tables before its META - it cannot be given other DATA' % what)
-        for t in tables[1:]:
-            if t and q(tail, t - meta_at):
-                sys.exit('build: %s has sockets of its own - it cannot be given other DATA' % what)
-        if tables[0]:
-            for i in range(9):
-                at = tables[0] - meta_at + 8 * i
-                if q(tail, at):
-                    struct.pack_into('<Q', tail, at, q(tail, at) + delta)
-        for at, t in zip((0x20, 0x28, 0x30), tables):
-            if t:
-                struct.pack_into('<Q', head, at, t + delta)
-        body = bytes(data).ljust(new_meta - 0x68, b'\0') + bytes(tail)
-        body += b'\x90' * (-(0x68 + len(body)) % 16)
-        total = 0x68 + len(body) + 16
-    struct.pack_into('<Q', head, 0x08, total)
-    struct.pack_into('<Q', head, 0x18, new_meta)
-    struct.pack_into('<Q', head, 0x58, len(data))
-    return bytes(head) + body + struct.pack('<Q', total) + b'ASMO\0\0\0\0'
-
-
-def make_object(data, meta_lines, level=5):
-    """a new object of DATA and META only (a page, a text)"""
-    m = b''.join(line.encode('latin-1') + b'\0' for line in meta_lines) + b'\0'
-    meta_at = (len(data) + 0x70) & ~7
-    total = (meta_at + len(m) + 0x17) & ~7
-    head = bytearray(0x68)
-    head[0:4] = b'OMSA'
-    struct.pack_into('<IQQQ', head, 4, 4, total, 0x68, meta_at)
-    struct.pack_into('<Q', head, 0x38, 1)
-    struct.pack_into('<III', head, 0x48, 1, 0, level)
-    struct.pack_into('<Q', head, 0x58, len(data))
-    body = (bytes(data).ljust(meta_at - 0x68, b'\0') + m).ljust(total - 0x68 - 16, b'\0')
-    return bytes(head) + body + struct.pack('<Q', total) + b'ASMO\0\0\0\0'
-
-
-class Table:
-    """a table of objects: the cabinet's ('CABN') or a drawer's ('DRWR'); at is where it lies in the image"""
-
-    def __init__(self, img, at):
-        self.at = at
-        self.magic = bytes(img[at:at + 4])
-        self.count = struct.unpack_from('<H', img, at + (6 if self.magic == b'CABN' else 4))[0]
-
-    def entries(self, img):
-        for i in range(TABLE_PLACES):
-            e = self.at + 16 + 32 * i
-            if img[e]:
-                name = bytes(img[e:e + 16]).split(b'\0')[0].decode('latin-1')
-                lba, sectors, ident = struct.unpack_from('<III', img, e + 16)
-                yield e, name, lba, sectors, ident
-
-
-def all_tables(img):
-    top = Table(img, TABLE_AT)
-    if top.magic != b'CABN':
-        sys.exit('build: the table of the cabinet is not at sector 481 of the base image')
-    tables = [top]
-    for e, name, lba, sectors, ident in top.entries(img):
-        off = lba * SECTOR
-        if type_at(img, lba) == 'cabinet':
-            data = off + struct.unpack_from('<Q', img, off + 0x10)[0]
-            if img[data:data + 4] == b'DRWR':
-                tables.append(Table(img, data))
-    return tables
-
-
-def room(sectors):
-    """the room the system keeps for an object of that many sectors: the next number of Fibonacci's row
-    (the kernel: fib_at_least - 1, 2, 3, 5, 8, 13 ...). An object that grows is written where it lies
-    as long as it fits its room."""
-    a, b = 1, 2
-    while a < sectors:
-        a, b = b, a + b
-    return a
-
-
-def free_sector(img, tables):
-    """the first sector behind every object the tables know - behind its room, not only behind the object
-    (v3.1.25: the build put its objects one right after the other; the system, updating one that had grown
-    by a sector, wrote it where it lay - into the first sector of the next. So `acpi`, `desk2` and `files`
-    were spoilt by an update on the owner's disk)"""
-    used = 490
-    for t in tables:
-        for e, n, lba, sectors, ident in t.entries(img):
-            used = max(used, lba + room(sectors))
-    return used
-
-
-def entry_at(img, tables, off):
-    """the place of a table that speaks of the object lying at off"""
-    for t in tables:
-        for e, n, lba, sectors, ident in t.entries(img):
-            if lba * SECTOR == off:
-                return e
-    return None
-
-
-def put(img, tables, e, data):
-    """the object of the place e becomes data: where it lies if it fits, else behind the last one"""
-    lba, sectors = struct.unpack_from('<II', img, e + 16)
-    need = (len(data) + SECTOR - 1) // SECTOR
-    if need > sectors:
-        lba = free_sector(img, tables)
-        if lba < CAB2_AT and lba + room(need) > EFI_AT:  # v3.3.05 (T154): the first stretch full - the second one
-            lba = max(lba, CAB2_AT)
-        if lba >= CAB2_AT and lba + room(need) > CAB2_END:
-            sys.exit('build: the cabinet is full - both its stretches (to sector %d and %d - %d)' % (EFI_AT, CAB2_AT, CAB2_END))
-        if (lba + need) * SECTOR > len(img):
-            img.extend(b'\0' * ((lba + need) * SECTOR - len(img)))
-        sectors = need
-    img[lba * SECTOR:(lba + sectors) * SECTOR] = bytes(data).ljust(sectors * SECTOR, b'\0')
-    struct.pack_into('<II', img, e + 16, lba, need)
-    return lba
+from nxcabinet import Table, all_tables, entry_at, free_sector, make_object, meta, object_data, object_hash, object_size, put, q, rebuild_object, room, type_at   # noqa: E402,F401  v3.4.26 (R3): the cabinet
 
 
 INSIDE = [('changelog', 'CHANGELOG.md'), ('todo', 'TODO.md'), ('directive', 'DIRECTIVE.md'),
@@ -833,10 +493,7 @@ def suits(img, tables):
                 yield name, off + q(img, off + 0x10), q(img, off + 0x58), e
 
 
-EFI_AT = 0x8000                         # where the small FAT volume of the UEFI start begins (the kernel looks there)
-EFI_SECTORS = 6144                      # v3.3.05 (T154): the volume only as big as it must be (FAT16: 6005 clusters)
-CAB2_AT = EFI_AT + EFI_SECTORS          # v3.3.05 (T154): the cabinet's second stretch, behind the UEFI volume ...
-CAB2_END = 0xC800                       # ... up to the guest's area (the kernel: CAB2_AT, CAB2_END, cab_find_room)
+# EFI_AT, EFI_SECTORS, CAB2_AT, CAB2_END: tools/nxcabinet.py (v3.4.26) - the cabinet's places on the disk
 
 
 def uefi_volume(nasm, img, tables, changed):

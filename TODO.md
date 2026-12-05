@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.4.25 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.4.26 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -65,7 +65,12 @@ but PyTon builds a long text by adding letter to letter, square time: a linear w
 - [x] **R2b (v3.2.20)**: the kernel's later shell words were a chain of 24 compares (23 bytes each) - now a table
   (8 bytes a word) and one loop: 256 bytes of the kernel freed (it had 8), the room the new `help` took 40 of.
 - [ ] **R3**: tools/build_disk.py (1306 lines) in parts by what they do (the cabinet's tables, objects, kernel and
-  suits, UEFI, signing); proof: the same disk.img byte for byte.
+  suits, UEFI, signing); proof: the same disk.img byte for byte. [v3.4.26: step 1 - the signature and the packing
+  (tools/nxsign.py) and the cabinet's objects, tables and places (tools/nxcabinet.py) out, moved as they were,
+  build_disk 1522 -> 1183 lines and imports them (build_disk.sign, make_object ... still there for the other tools).
+  Proof: byte for byte cannot be - the image carries the sources, build_disk's among them, and a new key each build;
+  so: the build's report line for line the same (every object, its size and sector), only the two new files more in
+  the sources. Left: the kernel and suits, UEFI, the guest's area, the seal - the same way.]
 - [ ] **R4**: the other code copied between programs - the resizable window (`_resized`, 11 near-copies), `_frame`,
   `_bar`, `_status` - one helper each where they truly are one thing.
 - [ ] **R5**: long functions of the big programs (Desk2's run loop, Acpi, Pages, Base) split by what they do.
@@ -1022,7 +1027,7 @@ the formats and the rest we shall think of later." So these three stand before t
 - [x] **T02. Studio and Interfacer lose parts of their window while they are moved** - horizontal bands of the window missing; they come back when the window is let go; only while moving. [Mended in v3.0.94; the owner: "the problem is mended, it no longer tears".]
 - [ ] **T03. More desks when the screen is split (multibox)** - split in 4 or 9 the owner sees one desk only and does not know how to start more. Wanted: a function of the system that starts a multibox - several desks, each in its part. [Today a part shows a running program's window; there is one desk, task 0.] [v3.4.00: a click on an empty part asks the desk for a program; it starts and the screen is split again. Left: a desk of its own in every part; keys and the mouse to a part while split.]
 - [x] **T04. Drag and drop** - not sure it works as wanted: an icon taken hold of sticks to the mouse and goes with it. [v3.1.02: written in Desk2; to be seen by the owner.]
-- [ ] **T05. Resizing of windows** [v3.1.02: the kernel can, for a program that asks for its size; Files does - seen by the owner on v3.1.03. Left: then the other programs, one by one. v3.3.06: the outline while the corner is held.] [v3.4.01: Console, Search, Mail, Ask, Device, Projector compiled by the new py2asm in the place of their old objects, following their size. Left on purpose: the fixed panels (Calc, Copycat, Phone, Keys, Widgets, PyNamp, Paint, Nest, Chronos); Notepad has Npad.]
+- [x] **T05. Resizing of windows** [v3.1.02: the kernel can, for a program that asks for its size; Files does - seen by the owner on v3.1.03. Left: then the other programs, one by one. v3.3.06: the outline while the corner is held.] [v3.4.01: Console, Search, Mail, Ask, Device, Projector compiled by the new py2asm in the place of their old objects, following their size. Left on purpose: the fixed panels (Calc, Copycat, Phone, Keys, Widgets, PyNamp, Paint, Nest, Chronos); Notepad has Npad.] [v3.4.26: closed - every program that should follow its size does; the fixed panels stay fixed on purpose.]
 - [x] **T06. Snapping of windows** - to an edge, to one another. [v3.1.02: written; to be seen by the owner.]
 - [x] **T07. Alt + Tab** - from window to window. [v3.1.02: written; to be seen by the owner.]
 - [ ] **T08. The interface can slide** - the system cannot slide anything yet (lists, pages, panels). [v3.4.02: pyton/slide.ptn - a list held and pulled goes with the hand and glides on when let go; Files first. Left: the other lists, pages and panels, the mouse's wheel.]
@@ -1824,6 +1829,11 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.4.26** **R3 step 1, T05 closed (the owner, 5 December 2026: "we continue with T05, T03, R3 - R5").** tools/build_disk.py
+in parts: the signature and the packing in tools/nxsign.py, the cabinet's objects, tables and places in
+tools/nxcabinet.py - moved as they were, build_disk imports them (1522 -> 1183 lines). The build's report is the same
+line for line (every object, its size, its sector); only the two new files more among the sources. T05 closed: the
+fixed panels stay fixed on purpose, the rest follow their size.
 - [ ] **v3.4.25** **T126: four tricks for the 3D engine (the owner, 5 December 2026).** From the talk on emulating quantum computing -
 what really gains speed: lazy memory (demand paging, copy-on-write), lazy evaluation, probabilistic structures
 (Bloom filter, HyperLogLog, count-min), randomised algorithms (Monte Carlo light, random sampling). Written into T126
@@ -5546,7 +5556,8 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.25):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.26):
+      172. (v3.4.26) nothing new to see - the disk is built as before (a build tool split in parts).
       171. (v3.4.25) nothing to try - the task written down.
       170. (v3.4.24) nothing to try - a plan written.
       169. (v3.4.23) nothing to try - the task corrected.
