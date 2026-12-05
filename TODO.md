@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.3.90 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.3.91 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -649,7 +649,7 @@ the formats and the rest we shall think of later." So these three stand before t
   a program handing its text to Printer through the relay, pages laid out (margins, page breaks), pictures.] [v3.3.85: pages laid out - a margin, long lines broken at a space, 58 lines a sheet,
   its number at the foot. Left: USB, the relay, pictures.]
 
-- [ ] **T104. Two programs joined in one window (the owner, 12 October 2026)** - "I dreamt of this when I made trading
+- [x] **T104. Two programs joined in one window (the owner, 12 October 2026)** - "I dreamt of this when I made trading
   bots: on Android the screen can be parted in two and two applications share it, and you slide how much each takes.
   The same way a joint window: two applications in one window with a divider in the middle. The user works in one,
   which talks to the other and hands it data, without Alt + Tab - say the second is a console program: the console
@@ -677,7 +677,9 @@ the formats and the rest we shall think of later." So these three stand before t
   v3.3.43: both made - up to four pairs at once (a window in one pair at most; Alt + J works on the pair of the window
   in front), and a window dragged by its bar with Shift held and let go over another is joined to it (over its lower
   quarter: below it, else beside it), as tall or as wide as it if it draws by its size. Left: a pair of pairs (three
-  programs in one window), the divider of a pair pulled while the other pair stands beside.]
+  programs in one window), the divider of a pair pulled while the other pair stands beside.
+  v3.3.87: both - a window in a pair takes one more on a free side, all follow as one (join_chain), each divider is
+  held on its own and the windows joined further follow it. Whole (v3.3.91).]
 - [ ] **T105. Vatman on the SSD (the owner, 12 October 2026)** - "the SSD is almost RAM ... is there a way to put Vatman
   there too?" [Claude: a row can lie on the disk as well as in memory - a circuit's row element then names sectors,
   and the controller brings a piece of the row into memory, works it and writes it back, piece after piece: rows far
@@ -686,12 +688,14 @@ the formats and the rest we shall think of later." So these three stand before t
   whole stores of data that never fit in memory; and the conductor's rules can hold there too (banks on the disk).
   Wants a driver for NVMe first - the Y520's SSD may be one; the system reads SATA.]
 
-- [ ] **T106. A double click makes a window whole (the owner, 12 October 2026)** - "I need a double click to make the
+- [x] **T106. A double click makes a window whole (the owner, 12 October 2026)** - "I need a double click to make the
   windows of the desk full size!" [v3.1.26: made for windows that follow their size (Files, Npad); seen in QEMU. Left:
   the other programs (each must follow its size first: T05). v3.3.40 - v3.3.42: Layers, Printer, Engine, Deskoff,
   Interfacer follow it too. Every program with a window now does, but those whose picture has a size of its own -
   Doom (320 x 200), Gpu3d (the GPU's picture), Bags (a grid of places), Unlock (a demo of Auth) - and MarsCraft
-  (not to be touched).]
+  (not to be touched). v3.3.88: Doom, Gpu3d (the biggest whole size that fits) and Unlock follow it too. Bags stays
+  as it is by its nature: a bare panel (no window) with a grid of nine places, as a bag of a game; MarsCraft not to
+  be touched. Whole (v3.3.91).]
 - [ ] **T107. GPS, and maps (the owner, 12 October 2026; a nicety, low)** - "we need GPS - so, are there free good maps
   somewhere?" [Claude: there are - OpenStreetMap's, free to use and to carry along (the whole of Bulgaria is some
   hundreds of MB as raw data, far less cut and packed). Two parts: a receiver (USB or serial ones speak plain lines of
@@ -1715,6 +1719,16 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.3.91** **T105: Vatman on the disk - the first step; T104 and T106 closed.** `vatman disk [MB]` (kernel/suits/Words.kasm,
+vat_disk): a row that lies on the disk, far larger than memory if need be, brought in pieces of 64 KB (128
+sectors) through the disk the system starts from, each piece worked as it comes - here brought down to one value,
+the sum and the XOR of its words (Vatman's "a row brought down to one value": what sums, searches and filters over
+data that never fits in memory are made of) - and the time said beside the same work on a piece in memory: how
+many times the disk is the limit. Only reads: nothing on the disk is written, so it can be tried on any machine;
+64 MB if not said, stops where the disk ends. Left of T105: rows written back (a place of the disk kept for them),
+the circuit's own kinds over a disk row, and NVMe (the Y520's SSD may be one: its driver first). T104 (v3.3.87: a
+pair of pairs, each divider its own) and T106 (v3.3.88; Bags is a bare panel with a grid of its own by nature,
+MarsCraft not to be touched) are marked whole. Built in a copy, not tried in QEMU.
 - [ ] **v3.3.90** **T103: Printer speaks PostScript, prints pictures, and takes a text from any program.** (1) PS, a third language
 beside Text and PCL: the sheets as PostScript - A4, Courier 10 points, the same margin, lines and numbers. (2) A
 picture (an object of type image) in "Print it": its dots in grey, as large as A4 takes them with half an inch round
@@ -5190,7 +5204,9 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.90):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.91):
+      137. (v3.3.91, T105) the shell: `vatman disk` - how many MB were read, in how many ticks, MB a second from the disk and in
+memory; on the Y520 `vatman disk 1024` (a gigabyte). Nothing is written.
       136. (v3.3.90, T103) in Printer add a printer as PS (a network one on 9100, or `usb`): the test page; the name of a picture
 (a Paint picture) in "Print it" - it comes out in grey. From the shell's PyTon or a program: relay_put("Printer", "hi").
       135. (v3.3.89, T108) bring a SQLite file into the cabinet (`files get`), open Base, type `import sqlite NAME` on the first

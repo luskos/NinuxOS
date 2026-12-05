@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.3.91** (4 December 2026)
+  - `vatman disk [MB]`: Vatman works a row that lies on the disk, a piece at a time, and says the disk's speed (T105).
 - **v3.3.90** (4 December 2026)
   - Printer speaks PostScript, prints pictures (PS) and prints what any program hands the box Printer (T103).
 - **v3.3.89** (4 December 2026)

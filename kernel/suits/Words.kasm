@@ -326,6 +326,10 @@ VAT_PIECE equ 0x10000                   ; a row is cut among the cores in pieces
 entry_02:
         add rsp,0x8
         mov [rel vat_keep],r15
+        mov al,[r12]                    ; v3.3.91 (T105): `vatman disk [MB]` - a row that lies on the disk
+        or al,0x20
+        cmp al,'d'
+        je near vat_disk
         lea rdi,[rel vat_says_head]
         call api_print
         lea rax,[rel vat_circuit]
@@ -795,6 +799,194 @@ vat_wide_no:
         xor eax,eax
         pop rbx
         retq
+
+; ---- v3.3.91 (T105): `vatman disk [MB]` - Vatman on the disk: a row far larger than memory, worked in pieces ----
+; The owner: "the SSD is almost RAM ... is there a way to put Vatman there too?" A row can lie on the disk as well as
+; in memory: it is brought in a piece at a time (64 KB, 128 sectors), the piece is worked, the next is brought - rows
+; as large as the disk. This first step only READS (nothing on the disk is written, so it can be tried on any
+; machine): MB megabytes of this system's own disk (64 if not said; it stops where the disk ends) are brought down to
+; one value - the sum and the XOR of all their words, Vatman's "a row brought down to one value" - and the time is
+; said, beside the same work on a piece in memory: how much the disk is the limit. Through the disk the system starts
+; from (SATA, a USB stick; an NVMe disk wants its driver first - not made).
+vat_disk:
+        push rbx
+        push r12
+        push r13
+        push r14
+        push r15
+        xor r13d,r13d                   ; MB asked
+vat_disk_word:
+        mov al,[r12]                    ; past "disk"
+        test al,al
+        jz short vat_disk_num_done
+        cmp al,' '
+        je short vat_disk_num
+        inc r12
+        jmp short vat_disk_word
+vat_disk_num:
+        inc r12
+        mov al,[r12]
+        cmp al,' '
+        je short vat_disk_num
+vat_disk_digit:
+        movzx eax,byte [r12]
+        sub eax,'0'
+        cmp eax,9
+        ja short vat_disk_num_done
+        imul r13,r13,10
+        add r13,rax
+        inc r12
+        cmp r13,0x100000
+        jb short vat_disk_digit
+vat_disk_num_done:
+        test r13,r13
+        jnz short vat_disk_mb
+        mov r13d,64
+vat_disk_mb:
+        cmp r13,0x10000                 ; 64 GB at most
+        jbe short vat_disk_mb_ok
+        mov r13d,0x10000
+vat_disk_mb_ok:
+        shl r13,11                      ; sectors to read
+        mov edi,0x10000
+        call api_memory
+        test rax,rax
+        jz near vat_disk_no_room
+        mov rbx,rax
+        lea rdi,[rel vat_disk_says_head]
+        call api_print
+        xor r15d,r15d                   ; the sector
+        xor r14d,r14d                   ; the sum
+        mov qword [rel vat_disk_x],0x0
+        mov rax,[rel clock_ticks]
+        mov [rel vat_disk_t0],rax
+vat_disk_piece:
+        cmp r15,r13
+        jae short vat_disk_read
+        mov rdi,r15
+        mov rsi,rbx
+        mov edx,0x80
+        xor ecx,ecx
+        call disk_io
+        test eax,eax
+        jz short vat_disk_read          ; the disk ends (or did not give it): what was read is said
+        call vat_disk_work
+        add r15,0x80
+        jmp short vat_disk_piece
+vat_disk_read:
+        mov rax,[rel clock_ticks]
+        sub rax,[rel vat_disk_t0]
+        mov [rel vat_disk_t],rax
+        mov [rel vat_disk_n],r15
+        lea rdi,[rel vat_disk_says_mb]
+        call api_print
+        mov rdi,r15
+        shr rdi,11
+        call print_number
+        lea rdi,[rel vat_disk_says_ticks]
+        call api_print
+        mov rdi,[rel vat_disk_t]
+        call print_number
+        lea rdi,[rel vat_disk_says_rate]
+        call api_print
+        mov rax,[rel vat_disk_n]
+        call vat_disk_rate
+        lea rdi,[rel vat_disk_says_sum]
+        call api_print
+        mov rdi,r14
+        shr rdi,1                       ; (print_number says it as a number: the sum's top bit left out)
+        call print_number
+        lea rdi,[rel vat_disk_says_mem]
+        call api_print
+        mov rax,[rel clock_ticks]       ; the same work, as many pieces, on the piece in memory
+        mov [rel vat_disk_t0],rax
+        xor r12d,r12d
+vat_disk_mem:
+        cmp r12,[rel vat_disk_n]
+        jae short vat_disk_mem_done
+        call vat_disk_work
+        add r12,0x80
+        jmp short vat_disk_mem
+vat_disk_mem_done:
+        mov rax,[rel clock_ticks]
+        sub rax,[rel vat_disk_t0]
+        mov [rel vat_disk_t],rax
+        mov rax,[rel vat_disk_n]
+        call vat_disk_rate
+        lea rdi,[rel vat_disk_says_end]
+        call api_print
+        mov rdi,rbx
+        call mem_free
+        jmp short vat_disk_out
+vat_disk_no_room:
+        lea rdi,[rel vat_disk_says_room]
+        call api_print
+vat_disk_out:
+        pop r15
+        pop r14
+        pop r13
+        pop r12
+        pop rbx
+        mov r15,[rel vat_keep]
+        jmp near L_0b044
+vat_disk_work:                          ; rbx = a piece of 64 KB: its words added into r14, XORed into vat_disk_x
+        mov rsi,rbx
+        mov ecx,0x2000
+        mov rdx,[rel vat_disk_x]
+vat_disk_word_one:
+        mov rax,[rsi]
+        add r14,rax
+        xor rdx,rax
+        add rsi,0x8
+        dec ecx
+        jnz short vat_disk_word_one
+        mov [rel vat_disk_x],rdx
+        retq
+vat_disk_rate:                          ; rax = sectors, vat_disk_t = ticks: "N MB a second" said
+        shr rax,11                      ; MB
+        imul rax,rax,100
+        mov rcx,[rel vat_disk_t]
+        test rcx,rcx
+        jnz short vat_disk_rate_t
+        lea rdi,[rel vat_disk_says_fast]
+        jmp near api_print
+vat_disk_rate_t:
+        xor edx,edx
+        div rcx
+        mov rdi,rax
+        call print_number
+        lea rdi,[rel vat_disk_says_mbs]
+        jmp near api_print
+vat_disk_x:
+        dq 0
+vat_disk_t0:
+        dq 0
+vat_disk_t:
+        dq 0
+vat_disk_n:
+        dq 0
+vat_disk_says_head:
+        db 'Vatman on the disk (T105): a row of this system', 39, 's disk brought in pieces of 64 KB and brought', 10
+        db 'down to one value - the sum and the XOR of its words. Nothing is written.', 10, 0
+vat_disk_says_mb:
+        db '  read: ', 0
+vat_disk_says_ticks:
+        db ' MB in ', 0
+vat_disk_says_rate:
+        db ' ticks (100 a second) = ', 0
+vat_disk_says_sum:
+        db 10, '  its sum / 2: ', 0
+vat_disk_says_mem:
+        db 10, '  the same work on a piece in memory: ', 0
+vat_disk_says_mbs:
+        db ' MB a second', 0
+vat_disk_says_fast:
+        db 'under a tick (too fast to time: ask for more MB)', 0
+vat_disk_says_end:
+        db 10, '  The disk is the limit by as many times as the two differ: a row on the disk is for sums, searches and', 10
+        db '  filters over data that never fits in memory, not for speed. `vatman disk 1024`: a gigabyte.', 10, 0
+vat_disk_says_room:
+        db 'vatman disk: no memory for a piece.', 10, 0
 
 vat_rows:                               ; rdi = what this row is called; vat_size = its bytes: three rows taken, worked, given back
         call api_print

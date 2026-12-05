@@ -407,3 +407,8 @@ No program has a `keys` line yet, so nothing changes until one is given. To try:
   it": the picture in grey on the sheet. From another program: relay_put("Printer", text) prints it. Built in a copy,
   not run (the PostScript made under Python looked right; no Ghostscript here to draw it).
   **Result:**
+
+### v3.3.91 - `vatman disk`: a row that lies on the disk (T105) - to try
+- [ ] **the shell: `vatman disk`** (and `vatman disk 1024` on the Y520): MB read, ticks, MB a second from the disk,
+  the sum, and the same work in memory. Nothing is written. Built in a copy, not run.
+  **Result:**
