@@ -110,7 +110,7 @@ SYSTEM = {
     'base_room': ('', 'i'), 'base_read': ('ii', 's'), 'base_write': ('is', 'i'), 'store_room': ('', 'i'), 'store_read': ('ii', 's'), 'store_write': ('is', 'i'), 'store_seal': ('s', 's'), 'store_ask': ('s', 's'),       # v3.1.65 (T108): the database's own place on the disk (pyton/basedisk.ptn)
     'task_mine': ('', 'i'), 'join_place': ('', 'i'),        # v3.3.41 (T104): my other half in a joined window
     'image_part': ('iisi', 'i'), 'look_tell': ('l', 'i'),      # v3.1.89: a picture inside an object's DATA (an element of the theme), mixed in
-    'relay_put': ('ss', 'i'), 'relay_has': ('s', 'i'), 'relay_take': ('s', 's'),       # v3.1.76 (T119): a text handed to another running program
+    'relay_put': ('ss', 'i'), 'relay_has': ('s', 'i'), 'relay_take': ('s', 's'), 'relay_from': ('', 's'), 'relay_allow': ('s', 'i'),       # v3.1.76 (T119): a text handed to another running program
     'wire_put': ('s', 'i'), 'wire_has': ('', 'i'), 'wire_take': ('', 's'),     # v3.1.94: the wire to the relay program of another machine (pyton/reach.ptn)
     'auth_get': ('s', 's'), 'auth_fields': ('s', 's'), 'auth_machine': ('', 's'), 'auth_set': ('ssss', 'i'),      # v3.2.67 (T130): Auth kept by the system
     'auth_clear': ('ss', 'i'), 'auth_verify': ('sss', 'i'),

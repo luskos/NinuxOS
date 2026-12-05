@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.3.93** (4 December 2026)
+  - The relay: a text knows who put it (relay_from), and a program may say who may put into its boxes (relay_allow) (T120).
 - **v3.3.92** (4 December 2026)
   - Radio: FM undone out of an RTL-SDR recording and played (pyton/fmradio.ptn, save_sound) - the stick's driver next (T115).
 - **v3.3.91** (4 December 2026)

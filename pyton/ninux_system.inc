@@ -1460,7 +1460,10 @@ sys_relay_take:                         ; (a name) -> the text that waited under
         mov [rsp], rbx
         mov [rsp + 8], r13
         mov [rsp + 16], r12
-        mov edi, 0x1C
+        lea rax, [rel ninux_relay_from]  ; v3.3.93 (T120): and who put it (relay_from)
+        mov byte [rax], 0
+        mov [rsp + 24], rax
+        mov edi, 0x2C
         mov rsi, rsp
         mov rax, [rel ninux_api]
         call [rax + 0x118]
@@ -1473,6 +1476,26 @@ ninux_relay_taken:
         pop r13
         pop r12
         pop rbx
+        ret
+sys_relay_from:                         ; v3.3.93 (T120): () -> the name of the program that put the text relay_take took last
+        mov edi, 16                     ; ("system": the kernel; "" none yet)
+        call rt_alloc
+        lea rsi, [rel ninux_relay_from]
+        mov rcx, [rsi]
+        mov [rax], rcx
+        mov rcx, [rsi + 8]
+        mov [rax + 8], rcx
+        mov byte [rax + 15], 0
+        ret
+sys_relay_allow:                        ; v3.3.93 (T120): (names, a space between; "" anyone) -> 1: only they may put into my boxes
+        mov rsi, rdi
+        mov edi, 0x2D
+        mov rax, [rel ninux_api]
+        call [rax + 0x118]
+        test rax, rax
+        jg ninux_relay_allowed
+        xor eax, eax
+ninux_relay_allowed:
         ret
 sys_source_read:                        ; (a sector of the texts in the build - + 0x40000000: of the whole container of the stick -, sectors 1 .. 64) -> where they lie in my memory
         push rbx                        ; (peek reads them; the same room every time); 0: not read (v3.1.96)
@@ -2957,6 +2980,7 @@ ninux_system_names:                     ; system(name): the number of the name i
         align 8
 ninux_rating:   dq 0
 ninux_net_room: dq 0
+ninux_relay_from: times 16 db 0      ; v3.3.93 (T120): who put the text taken last
 ninux_shell_room: dq 0
 ninux_data_kept: dq 0
 ninux_source_room: dq 0

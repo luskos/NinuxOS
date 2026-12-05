@@ -419,3 +419,9 @@ No program has a `keys` line yet, so nothing changes until one is given. To try:
   plays the station. Under Python a made station of 1 kHz came back at 1000 Hz (test/radio/fm_test.py); built in a
   copy, not run.
   **Result:**
+
+### v3.3.93 - the relay: rights and the sender known (T120) - to try
+- [ ] **Printer open, a program puts a text into the box "Printer"**: it prints and says "(handed in by NAME)". A
+  program that calls relay_allow("Npad") gets texts only from Npad; another's put is refused and the log says
+  "[relay] a text refused (T120) ...". Base's box and the rest as before. Built in a copy, not run.
+  **Result:**

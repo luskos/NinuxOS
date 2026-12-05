@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.3.92 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.3.93 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1719,6 +1719,16 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.3.93** **T120: the relay's channels get rights and a known sender (a step of "many channels").** The relay (v3.1.76 -
+v3.1.77) was a box behind every name, taken only by its owner - but anyone could put into any box, and a box filled
+by one program pushed out the texts others waited for, with no word of who sent what. Now (kernel/New.kasm,
+chan_service): every text keeps the name of the program that put it ("system" for the kernel); the programs function
+0x2C takes as 0x1C and gives that name too - PyTon's relay_take uses it, relay_from() says it (Printer: "handed in by
+Npad"); 0x2D - relay_allow("Npad Printer") - lets only the programs named put into the boxes of the one that asks
+(its name, and its name with a dot after; "" opens them again; 16 boxes with rules at once); another's text is
+refused and written down (the first 16 of a start, T87). Left of T120: the one who waits woken when a text comes
+(now it polls), channels for the graphics chip and Vatman (work left where it can be done), an end outside the
+machine for every channel (the wire, v3.1.94, is one line). Built in a copy, not tried in QEMU.
 - [ ] **v3.3.92** **T115: Radio - FM heard out of raw samples of the air (the first step, before the stick).** What a radio does with
 the numbers of the air is now in the system and can be tried on a recording: pyton/fmradio.ptn takes what an RTL-SDR
 stick gives (`rtl_sdr` writes it: bytes I, Q), cuts one station's band out (averaged down to 240 000 a second),
@@ -5214,7 +5224,9 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.92):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.93):
+      139. (v3.3.93, T120) Printer open; another program (or Npad F6 through join) hands it a text - it prints and says who.
+A program with relay_allow("Npad"): a text from any other is refused, the log says so.
       138. (v3.3.92, T115) a recording made with an RTL-SDR stick on any PC (`rtl_sdr -f 99.6M -s 2400000 -n 24000000 radio.cu8`),
 brought into the cabinet as `radio` (files get); Radio, Enter, then Space - the station plays.
       137. (v3.3.91, T105) the shell: `vatman disk` - how many MB were read, in how many ticks, MB a second from the disk and in

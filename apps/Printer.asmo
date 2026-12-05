@@ -598,7 +598,7 @@ def open(sw, sh):
             t = relay_take("Printer")
             if len(t) > 0:
                 _send(t)
-                says = says + " (handed in by the relay)"
+                says = says + " (handed in by " + relay_from() + ")"
                 redo = 1
         if redo == 1:
             _show()

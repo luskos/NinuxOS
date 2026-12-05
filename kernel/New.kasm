@@ -1783,6 +1783,10 @@ split_service:                          ; stands for the end of the programs fun
         je near keeper_service
         cmp rdi,0x2b                    ; v3.3.41 (T104): my other half in a joined window
         je near join_service
+        cmp rdi,0x2c                    ; v3.3.93 (T120): the relay - take, and who put it
+        je near chan_service
+        cmp rdi,0x2d                    ; v3.3.93 (T120): who may put into my boxes
+        je near chan_allow_service
 split_not_store:
         cmp rdi,0x15                    ; v3.1.02: how big the program's window is now
         je near window_service
@@ -8130,15 +8134,38 @@ BASE_SIZE equ 32768
 ; name of the box is the name of the running program that asks (large and small letters the same), alone
 ; or followed by a dot and anything - "Based", "Base.7". (The system itself may take anything.) When all
 ; CHAN_SLOTS places are taken the oldest text gives its place: a box nobody empties cannot fill the relay.
-; A slot: the name (16 bytes, the first 0: free), the length (8), its number (8), the text.
+; A slot: the name (16 bytes, the first 0: free), the length (8), its number (8), who put it (16, v3.3.93), the text.
+; v3.3.93 (T120, many channels: rights and the sender known):
+;       0x2C  rsi = the name, memory, its size, 16 bytes   take as 0x1C, and the name of the program that put the
+;             text into the 16 bytes ("system" for the kernel itself)
+;       0x2D  rsi = a text of names ("Npad Printer"; "" or 0: anyone again)   only those programs may put into
+;             the boxes of the one that asks (its name, and its name with a dot after); another's text is refused
+;             and written down (T87) - before, anyone could fill a box and push out the texts others waited for.
 CHAN_SLOTS equ 32
 CHAN_SIZE  equ 0x10000
+CHAN_RULES equ 16                       ; boxes with a rule at once: an owner (16) and its names (112)
 chan_service:
         push rbx
         push r12
         push r13
         mov r12,rdi
         mov rbx,rsi
+        mov byte [rel chan_want_from],0x0
+        cmp r12,0x2c
+        jne short chan_service_plain
+        mov byte [rel chan_want_from],0x1
+        mov r12d,0x1c
+        mov rdi,rbx
+        mov esi,32
+        call memory_ok
+        test eax,eax
+        jz near chan_none
+        mov rdi,[rbx+24]
+        mov esi,16
+        call memory_ok
+        test eax,eax
+        jz near chan_none
+chan_service_plain:
         mov rdi,rbx
         mov esi,24
         call memory_ok
@@ -8179,6 +8206,12 @@ chan_mine_end:
         cmp ch,'.'
         jne near chan_none
 chan_may:
+        cmp r12,0x1b                    ; v3.3.93: to put - may this program put into that box?
+        jne short chan_may_room
+        call chan_allowed
+        test eax,eax
+        jz near chan_none
+chan_may_room:
         mov rax,[rel chan_room]
         test rax,rax
         jnz short chan_have
@@ -8249,20 +8282,21 @@ chan_name:
         jb short chan_name
         mov byte [r9+15],0x0
 chan_text:
+        call chan_sender                ; v3.3.93: who put it, at +32
         mov rsi,[rbx+8]
         xor ecx,ecx
 chan_copy:
         mov al,[rsi+rcx]
         test al,al
         jz short chan_put_done
-        mov [r9+rcx+32],al
+        mov [r9+rcx+48],al
         inc rcx
-        cmp rcx,CHAN_SIZE - 40
+        cmp rcx,CHAN_SIZE - 56
         jb short chan_copy
         mov byte [r9],0x0               ; too long: nothing is left
         jmp short chan_none
 chan_put_done:
-        mov byte [r9+rcx+32],0x0
+        mov byte [r9+rcx+48],0x0
         mov [r9+16],rcx
         inc qword [rel chan_seq]
         mov rdx,[rel chan_seq]
@@ -8283,11 +8317,17 @@ chan_take:
         mov rcx,rdx
 chan_fits:
         mov rdi,[rbx+8]
-        lea rsi,[r9+32]
+        lea rsi,[r9+48]
         cld
         rep movsb
         mov byte [rdi],0x0
         mov byte [r9],0x0
+        cmp byte [rel chan_want_from],0x0
+        je short chan_out
+        mov rdi,[rbx+24]                ; v3.3.93: and who put it
+        lea rsi,[r9+32]
+        mov ecx,16
+        rep movsb
         jmp short chan_out
 chan_none:
         xor eax,eax
@@ -8301,6 +8341,254 @@ chan_room:
         dq 0
 chan_seq:
         dq 0
+chan_want_from:
+        db 0
+chan_refused_n:
+        db 0
+        align 8, db 0
+chan_rules:
+        times CHAN_RULES * 128 db 0
+chan_system_name:
+        db 'system', 0
+chan_says_refused:
+        db '[relay] a text refused (T120): the owner of the box lets only the programs it named put into it - box ', 0
+chan_says_by:
+        db ', put by ', 0
+chan_says_nl:
+        db 10, 0
+
+chan_sender:                            ; r9 = a slot being filled: the name of the program that puts it, at +32 (all kept)
+        push rax
+        push rcx
+        push rdi
+        push rsi
+        call mux_this_task
+        lea rsi,[rel chan_system_name]
+        test rax,rax
+        jz short chan_sender_copy
+        lea rsi,[rax+0x120]
+chan_sender_copy:
+        xor ecx,ecx
+chan_sender_byte:
+        mov al,[rsi+rcx]
+        mov [r9+rcx+32],al
+        test al,al
+        jz short chan_sender_done
+        inc ecx
+        cmp ecx,15
+        jb short chan_sender_byte
+        mov byte [r9+47],0x0
+chan_sender_done:
+        pop rsi
+        pop rdi
+        pop rcx
+        pop rax
+        retq
+
+chan_low:                               ; al -> al in small letters
+        cmp al,'A'
+        jb short chan_low_out
+        cmp al,'Z'
+        ja short chan_low_out
+        or al,0x20
+chan_low_out:
+        retq
+
+chan_allowed:                           ; [rbx] = the box a text is put into -> eax = 1: it may be (rcx, rdx, rsi, rdi, r8, r9, r10, r11 lost)
+        lea r8,[rel chan_rules]
+        mov r11d,CHAN_RULES
+chan_allowed_rule:
+        cmp byte [r8],0x0
+        je near chan_allowed_next
+        mov rsi,[rbx]                   ; is the box this owner's: its name, alone or with a dot after?
+        xor edx,edx
+chan_allowed_cmp:
+        mov al,[rsi+rdx]
+        call chan_low
+        mov cl,al
+        mov al,[r8+rdx]
+        test al,al
+        jz short chan_allowed_owner_end
+        cmp al,cl
+        jne near chan_allowed_next
+        inc edx
+        cmp edx,15
+        jb short chan_allowed_cmp
+        jmp short chan_allowed_owner
+chan_allowed_owner_end:
+        test cl,cl
+        jz short chan_allowed_owner
+        cmp cl,'.'
+        jne near chan_allowed_next
+chan_allowed_owner:                     ; the box has a rule: is the one who puts named in it?
+        call mux_this_task
+        test rax,rax
+        jz near chan_allowed_yes        ; the system itself may
+        lea r10,[rax+0x120]
+        lea rsi,[r8+16]                 ; the names, a space between
+chan_allowed_word:
+        cmp byte [rsi],0x0
+        je near chan_allowed_refused
+        cmp byte [rsi],' '
+        jne short chan_allowed_try
+        inc rsi
+        jmp short chan_allowed_word
+chan_allowed_try:
+        xor edx,edx
+chan_allowed_letter:
+        mov al,[r10+rdx]
+        call chan_low
+        mov cl,al
+        mov al,[rsi+rdx]
+        cmp al,' '
+        je short chan_allowed_word_end
+        test al,al
+        jz short chan_allowed_word_end
+        cmp al,cl
+        jne short chan_allowed_skip
+        inc edx
+        cmp edx,15
+        jb short chan_allowed_letter
+chan_allowed_word_end:
+        test cl,cl
+        jz near chan_allowed_yes
+chan_allowed_skip:                      ; on to the next name
+        mov al,[rsi]
+        test al,al
+        jz near chan_allowed_refused
+        cmp al,' '
+        je short chan_allowed_word
+        inc rsi
+        jmp short chan_allowed_skip
+chan_allowed_next:
+        add r8,128
+        dec r11d
+        jnz near chan_allowed_rule
+chan_allowed_yes:
+        mov eax,0x1
+        retq
+chan_allowed_refused:
+        cmp byte [rel chan_refused_n],16 ; written down, the first 16 of a start
+        jae short chan_allowed_no
+        inc byte [rel chan_refused_n]
+        push r10
+        lea rdi,[rel chan_says_refused]
+        call api_log
+        mov rdi,[rbx]
+        call chan_log_name
+        lea rdi,[rel chan_says_by]
+        call api_log
+        pop rdi
+        call chan_log_name
+        lea rdi,[rel chan_says_nl]
+        call api_log
+chan_allowed_no:
+        xor eax,eax
+        retq
+chan_log_name:                          ; rdi = a name: its first 15 letters into the log
+        sub rsp,24
+        xor ecx,ecx
+chan_log_byte:
+        mov al,[rdi+rcx]
+        mov [rsp+rcx],al
+        test al,al
+        jz short chan_log_go
+        inc ecx
+        cmp ecx,15
+        jb short chan_log_byte
+        mov byte [rsp+15],0x0
+chan_log_go:
+        mov rdi,rsp
+        call api_log
+        add rsp,24
+        retq
+
+chan_allow_service:                     ; 0x2D: rsi = the names that may put into my boxes ("" or 0: anyone)
+        push rbx
+        push r12
+        push r13
+        mov rbx,rsi
+        call mux_this_task
+        test rax,rax
+        jz near chan_allow_no           ; (the system has no boxes of its own to close)
+        lea r12,[rax+0x120]             ; my name
+        lea r13,[rel chan_rules]        ; my rule, or a free one
+        xor r8d,r8d
+        mov ecx,CHAN_RULES
+chan_allow_find:
+        cmp byte [r13],0x0
+        jne short chan_allow_named
+        test r8,r8
+        jnz short chan_allow_on
+        mov r8,r13
+        jmp short chan_allow_on
+chan_allow_named:
+        xor edx,edx
+chan_allow_same:
+        mov al,[r12+rdx]
+        call chan_low
+        cmp al,[r13+rdx]
+        jne short chan_allow_on
+        test al,al
+        jz short chan_allow_have
+        inc edx
+        cmp edx,15
+        jb short chan_allow_same
+        jmp short chan_allow_have
+chan_allow_on:
+        add r13,128
+        dec ecx
+        jnz short chan_allow_find
+        mov r13,r8
+        test r13,r13
+        jz near chan_allow_no           ; sixteen boxes have rules already
+chan_allow_have:
+        test rbx,rbx                    ; no names: the rule goes, anyone may put again
+        jz short chan_allow_clear
+        mov rdi,rbx
+        mov esi,1
+        call memory_ok
+        test eax,eax
+        jz near chan_allow_no
+        cmp byte [rbx],0x0
+        je short chan_allow_clear
+        xor edx,edx                     ; the owner, in small letters
+chan_allow_owner:
+        mov al,[r12+rdx]
+        call chan_low
+        mov [r13+rdx],al
+        test al,al
+        jz short chan_allow_names
+        inc edx
+        cmp edx,15
+        jb short chan_allow_owner
+        mov byte [r13+15],0x0
+chan_allow_names:
+        xor edx,edx
+chan_allow_name:
+        mov al,[rbx+rdx]
+        call chan_low
+        mov [r13+rdx+16],al
+        test al,al
+        jz short chan_allow_done
+        inc edx
+        cmp edx,111
+        jb short chan_allow_name
+        mov byte [r13+127],0x0
+chan_allow_done:
+        mov eax,0x1
+        jmp short chan_allow_out
+chan_allow_clear:
+        mov byte [r13],0x0
+        mov eax,0x1
+        jmp short chan_allow_out
+chan_allow_no:
+        xor eax,eax
+chan_allow_out:
+        pop r13
+        pop r12
+        pop rbx
+        retq
 
 ; ---- v3.1.84: Photon, a sixth switch on its own scene: 6 "half" ---------------------------------
 ; The owner: "all these things have to act on the scene" - on Photon's own points of light, as its five
