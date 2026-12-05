@@ -606,11 +606,12 @@ def bignum(n):
 
 
 def updtest():
-    # does a SECOND picture reach the panel? 100-104 by the pan, 200-204 by FORCE, 300-304 by the flipped half;
+    # does a SECOND picture reach the panel? 100-104 by the pan, 200-204 by FORCE, 300-304 by the flipped half,
+    # 400-404 the pan killed after 0.3 s, 500-504 the panel off and on;
     # the owner says the last number he sees (4 Dec 2026)
     global STUCK
     m = 0
-    while m < 3:
+    while m < 5:
         STUCK = 0
         i = 0
         while i < 5:
@@ -677,22 +678,31 @@ def show(k):
         return 0
     pid = sys(2, 0, 0, 0)
     if pid == 0:
-        if k == 0 or k == 2:
+        if k == 0 or k == 2 or k == 3:
             sys(54, SFD, 17926, VI)
+        elif k == 4:
+            sys(54, SFD, 17937, 4)                           # the panel off and on again: it sends the picture
+            sys(54, SFD, 17937, 0)
         else:
             poke(VI + 84, 128)
             sys(54, SFD, 17921, VI)
             poke(VI + 84, 0)
         sys(1, 0, 0, 0)
     w = 0
-    while w < 30:
+    lim = 30
+    if k == 3 or k == 4:
+        lim = 6
+    while w < lim:
         if sys6(114, pid, ST4, 1, 0, 0, 0) == pid:
             return 0
         poke(TS, 0)
         poke(TS + 4, 50000000)
         sys(162, TS, 0, 0)
         w = w + 1
-    STUCK = 1
+    sys(37, pid, 9, 0)                                       # the update hangs (the picture-sent signal never
+    sys6(114, pid, ST4, 0, 0, 0, 0)                          # comes, 4 Dec 2026): killed, so the next one can go
+    if k != 3 and k != 4:
+        STUCK = 1
     tellnum("SCREEN UPDATE STUCK, KIND", k)
     return 0
 
