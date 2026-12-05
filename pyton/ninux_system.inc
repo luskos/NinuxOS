@@ -1049,6 +1049,162 @@ sys_picture_at:                         ; (picture, x, y) -> the dot (signed 32 
 .out:
         xor eax, eax
         ret
+; v3.4.60 (T126, Photon in the Engine): (picture, depths, points, camera) - every point drawn as a square of its
+; colour where the camera sees it, the nearest kept (depths: the eye's distance, filled with a big number before).
+; points: a picture 8 wide, a row a point: x, y, z, colour (the rest is the program's). camera: a picture of 18:
+; mid x, mid y, focus, R (9 numbers, 1024 = 1, rows: right, up, away), the point looked at x, y, z, the distance,
+; how many points, their spacing - so that c = R (p - at) / 1024, c.z + distance; x = mid x + c.x focus / c.z ...
+sys_picture_points:
+        push rbx
+        push rbp
+        push r12
+        push r13
+        push r14
+        push r15
+        sub rsp, 72
+        mov [rsp], rdi                  ; the picture
+        mov [rsp + 8], rsi              ; the depths
+        lea rax, [rdx + 16]
+        mov [rsp + 16], rax             ; the points
+        lea r15, [rcx + 16]             ; the camera's numbers
+        mov rax, [rdi]
+        cmp rax, [rsi]
+        jne .out
+        mov [rsp + 24], rax             ; wide
+        mov rax, [rdi + 8]
+        cmp rax, [rsi + 8]
+        jne .out
+        mov [rsp + 32], rax             ; tall
+        movsxd rax, dword [r15 + 64]    ; how many
+        cmp rax, [rdx + 8]
+        jbe .count
+        mov rax, [rdx + 8]
+.count:
+        mov [rsp + 40], rax
+        xor r12d, r12d
+.next:
+        cmp r12, [rsp + 40]
+        jae .out
+        mov rbx, r12
+        shl rbx, 5
+        add rbx, [rsp + 16]
+        movsxd r8, dword [rbx]
+        movsxd rax, dword [r15 + 48]
+        sub r8, rax                     ; dx
+        movsxd r9, dword [rbx + 4]
+        movsxd rax, dword [r15 + 52]
+        sub r9, rax                     ; dy
+        movsxd r10, dword [rbx + 8]
+        movsxd rax, dword [r15 + 56]
+        sub r10, rax                    ; dz
+        movsxd rax, dword [r15 + 36]    ; away
+        imul rax, r8
+        movsxd rcx, dword [r15 + 40]
+        imul rcx, r9
+        add rax, rcx
+        movsxd rcx, dword [r15 + 44]
+        imul rcx, r10
+        add rax, rcx
+        sar rax, 10
+        movsxd rcx, dword [r15 + 60]
+        add rax, rcx
+        cmp rax, 24
+        jl .skip                        ; behind the eye or at it
+        mov r13, rax                    ; z
+        movsxd rax, dword [r15 + 12]    ; right
+        imul rax, r8
+        movsxd rcx, dword [r15 + 16]
+        imul rcx, r9
+        add rax, rcx
+        movsxd rcx, dword [r15 + 20]
+        imul rcx, r10
+        add rax, rcx
+        sar rax, 10
+        movsxd rcx, dword [r15 + 8]
+        imul rax, rcx
+        cqo
+        idiv r13
+        movsxd rcx, dword [r15]
+        add rax, rcx
+        mov r14, rax                    ; x on the picture
+        movsxd rax, dword [r15 + 24]    ; up
+        imul rax, r8
+        movsxd rcx, dword [r15 + 28]
+        imul rcx, r9
+        add rax, rcx
+        movsxd rcx, dword [r15 + 32]
+        imul rcx, r10
+        add rax, rcx
+        sar rax, 10
+        movsxd rcx, dword [r15 + 8]
+        imul rax, rcx
+        cqo
+        idiv r13
+        movsxd rbp, dword [r15 + 4]
+        sub rbp, rax                    ; y on the picture
+        movsxd rax, dword [r15 + 68]    ; the spacing, as big as the eye sees it
+        movsxd rcx, dword [r15 + 8]
+        imul rax, rcx
+        cqo
+        idiv r13
+        inc rax
+        cmp rax, 12
+        jle .size
+        mov eax, 12
+.size:
+        mov [rsp + 48], rax
+        mov rcx, rax
+        shr rcx, 1
+        sub r14, rcx
+        sub rbp, rcx
+        mov eax, [rbx + 12]
+        mov [rsp + 56], rax             ; its colour
+        xor r9d, r9d
+.row:
+        cmp r9, [rsp + 48]
+        jae .skip
+        lea r10, [rbp + r9]
+        test r10, r10
+        js .row_next
+        cmp r10, [rsp + 32]
+        jge .row_next
+        imul r10, [rsp + 24]
+        xor r8d, r8d
+.col:
+        cmp r8, [rsp + 48]
+        jae .row_next
+        lea rax, [r14 + r8]
+        test rax, rax
+        js .col_next
+        cmp rax, [rsp + 24]
+        jge .col_next
+        add rax, r10
+        mov rcx, [rsp + 8]
+        movsxd rdx, dword [rcx + 16 + rax * 4]
+        cmp r13, rdx
+        jge .col_next
+        mov [rcx + 16 + rax * 4], r13d
+        mov rcx, [rsp]
+        mov edx, [rsp + 56]
+        mov [rcx + 16 + rax * 4], edx
+.col_next:
+        inc r8
+        jmp .col
+.row_next:
+        inc r9
+        jmp .row
+.skip:
+        inc r12
+        jmp .next
+.out:
+        add rsp, 72
+        pop r15
+        pop r14
+        pop r13
+        pop r12
+        pop rbp
+        pop rbx
+        ret
 ; v3.3.57 (T126, the DLSS road): the last picture carried to where a new eye sees it. (new, old, old depths, new
 ; depths, the step): every dot of `old` whose depth (a picture of the same size: the eye's distance, 0 = sky, not
 ; carried) is known goes to where the new eye sees it - the nearer kept where two meet; the rest of `new` keeps

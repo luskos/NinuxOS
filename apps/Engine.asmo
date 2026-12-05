@@ -80,7 +80,7 @@ ITEMS = [["New scene", "Open", "Save", "Revert", "-", "Export FBX*", "Import FBX
          ["Keys", "About", "Documentation*"],
          [], [], [], [], [],
          ["Upscale: native", "Upscale: 2x", "Upscale: 3x", "Upscale: temporal 2x", "-", "Meter: 40 dB", "Meter: 20 dB",
-          "Meter: off", "-", "Floor tiles 100", "Floor tiles 200", "-", "Photon light*", "Temporal frames*", "Ray traced shadows*", "Intel chip (eu)*"]]
+          "Meter: off", "-", "Floor tiles 100", "Floor tiles 200", "-", "Photon light", "Temporal frames*", "Ray traced shadows*", "Intel chip (eu)*"]]
 TOOLS = ["Select", "Move", "Rotate", "Scale", "|", "Snap", "Grid", "|", "Camera", "Lighting", "|", "Script", "Material",
          "Blueprint", "|", "Debug", "Console"]
 MX = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
@@ -612,29 +612,7 @@ def _render():
         f = f + 1
     for f in ORD:
         _fill_quad(f)
-    if tab == 0:
-        i = 0
-        while i < len(NAME):
-            k = KIND[i]
-            if k == 4:                  # a volume: only its edges
-                _box(i, xs, ys, zs)
-                _wire(i, xs, ys, zs, COL[i])
-            elif debug == 1 and k != 3 and k != 5 and k != 6:
-                _box(i, xs, ys, zs)
-                _wire(i, xs, ys, zs, 0x48D060)
-            i = i + 1
-        if sel < len(NAME) and KIND[sel] != 3 and KIND[sel] != 5 and KIND[sel] != 6:
-            _box(sel, xs, ys, zs)
-            _wire(sel, xs, ys, zs, 0xFFB020)
-        ax = 30 * PW // VW + 6
-        ay = PH - 30 * PH // VH - 6
-        n = 24 * PW // VW + 4
-        _dir(1024, 0, 0)
-        _line(ax, ay, ax + QX * n // 1024, ay - QY * n // 1024, 0xE04848)
-        _dir(0, 1024, 0)
-        _line(ax, ay, ax + QX * n // 1024, ay - QY * n // 1024, 0x48D060)
-        _dir(0, 0, 1024)
-        _line(ax, ay, ax + QX * n // 1024, ay - QY * n // 1024, 0x5D8CFF)
+    _overlay()
     frame_ms = (ticks() - t0) * 10
     if frame_ms == 0:
         frame_ms = 5
@@ -1014,6 +992,7 @@ def _show_profiler():
              "drawn at       " + str(PW) + " x " + str(PH) + " dots, shown " + str(PW * _uf()) + " x " + str(PH * _uf()),
              "still frames   " + str(tsaved) + " shown with nothing drawn (Temporal 2x)",
              "carried frames " + str(carried) + " made from the last one (the eye moved)",
+             "photons        " + str(pn) + " (" + str(PS) + " apart), lit " + str(pdone) + " of 4 companies - Settings, Photon light",
              "the meter      " + str(meter_db) + " dB, worst " + str(meter_worst) + " - True Frames " + str(trues) + " (below " + str(METER_DB) + " dB)",
              "upscale        " + UPS[up - 1],
              "frames         " + str(frames),
@@ -1248,6 +1227,296 @@ def _temporal():
     return 0
 
 
+def _overlay():
+    # what is drawn over the view: volumes and edges, the chosen thing, the axes in the corner
+    xs = []
+    ys = []
+    zs = []
+    if tab == 0:
+        i = 0
+        while i < len(NAME):
+            k = KIND[i]
+            if k == 4:                  # a volume: only its edges
+                _box(i, xs, ys, zs)
+                _wire(i, xs, ys, zs, COL[i])
+            elif debug == 1 and k != 3 and k != 5 and k != 6:
+                _box(i, xs, ys, zs)
+                _wire(i, xs, ys, zs, 0x48D060)
+            i = i + 1
+        if sel < len(NAME) and KIND[sel] != 3 and KIND[sel] != 5 and KIND[sel] != 6:
+            _box(sel, xs, ys, zs)
+            _wire(sel, xs, ys, zs, 0xFFB020)
+        ax = 30 * PW // VW + 6
+        ay = PH - 30 * PH // VH - 6
+        n = 24 * PW // VW + 4
+        _dir(1024, 0, 0)
+        _line(ax, ay, ax + QX * n // 1024, ay - QY * n // 1024, 0xE04848)
+        _dir(0, 1024, 0)
+        _line(ax, ay, ax + QX * n // 1024, ay - QY * n // 1024, 0x48D060)
+        _dir(0, 0, 1024)
+        _line(ax, ay, ax + QX * n // 1024, ay - QY * n // 1024, 0x5D8CFF)
+
+
+# v3.4.60 (T126, Photon in the Engine): Settings - Photon light. The scene becomes a cloud of photons sown evenly on
+# every face (PS apart); each keeps its colour, lit by the sun (the DirectionalLight - where it stands), its shadow
+# found by a ray to the sun through the boxes; the light worked out in four companies, a quarter of the photons a
+# frame, and only when the scene changed - a moving eye only draws them (picture_points, asm), a still one nothing.
+photon = 0
+PP = 0
+PZ = 0
+PC = 0
+pn = 0
+pkey = -1
+pdone = 4
+pckey = -1
+PS = 16
+PMAX = 40000
+PZW = 0
+PZH = 0
+slo = 0
+shi = 0
+
+
+def _skey():
+    # the scene alone: every thing, the floor's tiles, the light switch
+    k = tile * 53 + len(NAME) * 59 + lighting * 41 + grid * 43 + tab * 31
+    i = 0
+    while i < len(NAME):
+        k = (k * 31 + OX[i] * 3 + OY[i] * 5 + OZ[i] * 7 + SX[i] + SY[i] * 13 + SZ[i] * 19 + ROT[i] * 23) & 0xFFFFFFF
+        k = (k * 31 + COL[i] + KIND[i]) & 0xFFFFFFF
+        i = i + 1
+    return k
+
+
+def _sow(x, y, z, col, nx, ny, nz):
+    global pn
+    if pn >= PMAX:
+        return 0
+    picture_dot(PP, 0, pn, x)
+    picture_dot(PP, 1, pn, y)
+    picture_dot(PP, 2, pn, z)
+    picture_dot(PP, 3, pn, col)
+    picture_dot(PP, 4, pn, col)
+    picture_dot(PP, 5, pn, nx)
+    picture_dot(PP, 6, pn, ny)
+    picture_dot(PP, 7, pn, nz)
+    pn = pn + 1
+    return 1
+
+
+def _sow_face(i, ax, sg, nx, ny, nz, col):
+    # one face of box i (ax 0 x, 1 y, 2 z; sg -1 or 1): photons PS apart over it, turned as the box is
+    cr = _cos(ROT[i])
+    sr = _sin(ROT[i])
+    A = SX[i]
+    B = SY[i]
+    if ax == 0:
+        A = SY[i]
+        B = SZ[i]
+    elif ax == 1:
+        A = SX[i]
+        B = SZ[i]
+    u = -A + (PS >> 1)
+    while u < A or u == -A + (PS >> 1):
+        v = -B + (PS >> 1)
+        while v < B or v == -B + (PS >> 1):
+            lx = u
+            ly = v
+            lz = sg * SZ[i]
+            if ax == 0:
+                lx = sg * SX[i]
+                ly = u
+                lz = v
+            elif ax == 1:
+                lx = u
+                ly = sg * SY[i]
+                lz = v
+            _sow(OX[i] + ((lx * cr - lz * sr) >> 10), OY[i] + ly, OZ[i] + ((lx * sr + lz * cr) >> 10), col, nx, ny, nz)
+            v = v + PS
+        u = u + PS
+
+
+def _photon_sow():
+    # the cloud made anew: the floor's tiles, then every box (the light and the camera unlit, as drawn)
+    global pn, PP
+    if PP == 0:
+        PP = picture(8, PMAX)
+    pn = 0
+    i = 0
+    while i < len(NAME):
+        k = KIND[i]
+        if k == 3 and grid == 1:
+            t = tile
+            u = -SX[i] + (PS >> 1)
+            while u < SX[i]:
+                v = -SZ[i] + (PS >> 1)
+                while v < SZ[i]:
+                    col = COL[i]
+                    gx = (u + SX[i]) // t
+                    gz = (v + SZ[i]) // t
+                    if ((gx + gz) & 1) != 0:
+                        col = _shade(col, 1300)
+                    _sow(OX[i] + u, OY[i], OZ[i] + v, col, 0, 1024, 0)
+                    v = v + PS
+                u = u + PS
+        elif k == 0 or ((k == 1 or k == 2) and tab == 0):
+            cr = _cos(ROT[i])
+            sr = _sin(ROT[i])
+            col = COL[i]
+            m = 1
+            if k != 0:
+                m = 0
+            _sow_face(i, 0, -1, -cr * m, 0, -sr * m, col)
+            _sow_face(i, 0, 1, cr * m, 0, sr * m, col)
+            _sow_face(i, 1, -1, 0, -1024 * m, 0, col)
+            _sow_face(i, 1, 1, 0, 1024 * m, 0, col)
+            _sow_face(i, 2, -1, sr * m, 0, -cr * m, col)
+            _sow_face(i, 2, 1, -sr * m, 0, cr * m, col)
+        i = i + 1
+
+
+def _sun():
+    # where the light comes from: towards the DirectionalLight from the middle (1024 = 1)
+    lx = -400
+    ly = 860
+    lz = -300
+    i = len(NAME) - 1
+    while i >= 0:
+        if KIND[i] == 1:
+            lx = OX[i]
+            ly = OY[i]
+            lz = OZ[i]
+        i = i - 1
+    n = _isqrt(lx * lx + ly * ly + lz * lz)
+    if n == 0:
+        n = 1
+    ux = lx * 1024 // n
+    uy = ly * 1024 // n
+    uz = lz * 1024 // n
+    if uy < 40:
+        uy = 40
+    return [ux, uy, uz]
+
+
+def _slab(p, d, s):
+    # one pair of a box's sides: where the ray is between them (slo .. shi, 1024 = a step of the ray)
+    global slo, shi
+    if d == 0:
+        if p < -s or p > s:
+            slo = 1
+            shi = 0
+        return 0
+    t1 = (-s - p) * 1024 // d
+    t2 = (s - p) * 1024 // d
+    if t1 > t2:
+        t = t1
+        t1 = t2
+        t2 = t
+    if t1 > slo:
+        slo = t1
+    if t2 < shi:
+        shi = t2
+    return 0
+
+
+def _shadowed(x, y, z, L):
+    # does a ray from the point to the sun go through a box?
+    global slo, shi
+    i = 0
+    while i < len(NAME):
+        if KIND[i] == 0:
+            cr = _cos(ROT[i])
+            sr = _sin(ROT[i])
+            dx = x - OX[i]
+            dz = z - OZ[i]
+            slo = -1000000000
+            shi = 1000000000
+            _slab((dx * cr + dz * sr) >> 10, (L[0] * cr + L[2] * sr) >> 10, SX[i])
+            _slab(y - OY[i], L[1], SY[i])
+            _slab((dz * cr - dx * sr) >> 10, (L[2] * cr - L[0] * sr) >> 10, SZ[i])
+            if slo <= shi and shi > 3:
+                return 1
+        i = i + 1
+    return 0
+
+
+def _photon_shade(c):
+    # company c of 4: every fourth photon lit anew - the sun on its face, its shadow
+    L = _sun()
+    j = c
+    while j < pn:
+        base = picture_at(PP, 4, j)
+        nx = picture_at(PP, 5, j)
+        ny = picture_at(PP, 6, j)
+        nz = picture_at(PP, 7, j)
+        b = 1024
+        if lighting == 1 and (nx != 0 or ny != 0 or nz != 0):
+            b = 330
+            dot = (nx * L[0] + ny * L[1] + nz * L[2]) >> 10
+            if dot > 0:
+                if _shadowed(picture_at(PP, 0, j), picture_at(PP, 1, j), picture_at(PP, 2, j), L) == 0:
+                    b = 330 + (dot * 700 >> 10)
+        picture_dot(PP, 3, j, _shade(base, b))
+        j = j + 4
+
+
+def _photon_view():
+    # the view drawn by Photon: the sky, the photons, what goes over it
+    global pkey, pdone, pckey, PZ, PC, frame_ms, frames, faces, culled
+    t0 = ticks()
+    k = _skey()
+    if k != pkey or PP == 0:
+        pkey = k
+        _photon_sow()
+        pdone = 0
+    if pdone < 4:
+        _photon_shade(pdone)
+        pdone = pdone + 1
+    if PZ == 0 or PZW != PW or PZH != PH:
+        _photon_room()
+    sky = 0x161A2C
+    i = 0
+    while i < len(NAME):
+        if KIND[i] == 5:
+            sky = _shade(COL[i], 420)
+        i = i + 1
+    picture_fill(P, 0x0E0E16)
+    horizon = (PH >> 1) - FOC * _sin(pitch) // (_cos(pitch) + 1)
+    if horizon > 0:
+        x = 0
+        while x < PW:
+            picture_strip(P, x, 0, horizon, sky)
+            x = x + 1
+    picture_fill(PZ, 0x7FFFFFFF)
+    cy = _cos(yaw)
+    sy = _sin(yaw)
+    cp = _cos(pitch)
+    sp = _sin(pitch)
+    cam = [PW >> 1, PH >> 1, FOC, cy, 0, -sy, (sy * sp) >> 10, cp, (cy * sp) >> 10, (sy * cp) >> 10, -sp,
+           (cy * cp) >> 10, TX, TY, TZ, dist, pn, PS]
+    j = 0
+    while j < 18:
+        picture_dot(PC, j, 0, cam[j])
+        j = j + 1
+    picture_points(P, PZ, PP, PC)
+    faces = pn
+    culled = 0
+    _overlay()
+    frame_ms = (ticks() - t0) * 10
+    if frame_ms == 0:
+        frame_ms = 5
+    frames = frames + 1
+
+
+def _photon_room():
+    global PZ, PZW, PZH, PC
+    PZ = picture(PW, PH)
+    PZW = PW
+    PZH = PH
+    if PC == 0:
+        PC = picture(18, 1)
+
+
 def _show_view():
     y = VY - 22
     fill(VX, y, VW, 22, _c("panel"))
@@ -1270,13 +1539,17 @@ def _show_view():
     else:
         if tab == 1:
             _game_eye(1)
-        if up == 4:
+        if photon == 1:
+            _photon_view()
+        elif up == 4:
             _temporal()
         else:
             _render()
         if tab == 1:
             _game_eye(0)
-        if up != 4:
+        if photon == 1:
+            picture_show(P, VX, VY, _uf())
+        elif up != 4:
             picture_show(P, VX, VY, up)
         if tab == 1:
             text(VX + 10, VY + 8, "GAME - through Camera", _c("text_dim"))
@@ -1429,7 +1702,7 @@ def _remove(i):
 def _act(t):
     # an item of a menu, a tool, or a button: what it does
     global sel, says, scene_name, saved_at, mode, snap, grid, lighting, debug, show_console, show_left, show_right
-    global tab, up, tile, yaw, pitch, dist, paused, METER_DB
+    global tab, up, tile, yaw, pitch, dist, paused, METER_DB, photon, pkey
     says = ""
     if t == "New scene":
         _undo_keep()
@@ -1541,6 +1814,13 @@ def _act(t):
     elif t == "Upscale: temporal 2x":
         up = 4
         _log("[render] temporal: moving at a quarter, still made sharp in two turns, then shown for nothing")
+    elif t == "Photon light":
+        photon = 1 - photon
+        pkey = -1
+        if photon == 1:
+            _log("[render] Photon: photons on every face, lit by the sun with shadows, a quarter a frame")
+        else:
+            _log("[render] Photon off: the faces again")
     elif t == "Meter: 40 dB" or t == "Meter: 20 dB" or t == "Meter: off":
         METER_DB = 0
         if t == "Meter: 40 dB":
@@ -1882,7 +2162,7 @@ def open(sw, sh):
         if redo == 0 and ticks() - clock >= 100 and open_menu < 0:
             clock = ticks()
             _show_status()
-        if redo == 0 and up == 4 and tab < 2 and tdone < 4 and open_menu < 0:
+        if redo == 0 and tab < 2 and open_menu < 0 and ((up == 4 and tdone < 4 and photon == 0) or (photon == 1 and pdone < 4)):
             redo = 2                    # v3.4.59: Temporal - the turns go on by themselves until the picture is sharp
         if redo == 1:
             _show()

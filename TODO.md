@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.4.60 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.4.61 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1063,6 +1063,19 @@ the formats and the rest we shall think of later." So these three stand before t
   over each other and a carried frame was never right; now a number that is a block's address keeps it. And the
   still picture was made sharp only while the mouse moved; now the turns go on by themselves. Next on the road: the
   colour kept on photons (Photon draws the view), the Intel chip mixing.
+  v3.4.61, step 2 of the road - Photon draws the view (Settings: Photon light; tried in QEMU): the scene is sown with
+  photons PS = 16 apart on every face (the floor's tiles in their colours, every box turned as it is; 10 587 in the
+  sample scene, at most 40 000), each a row of a picture: where, its lit colour, its own colour, its face's normal.
+  The light is the sun - towards the DirectionalLight from the middle, so moving it turns the shadows - and a ray
+  from the photon to the sun through every box (its three pairs of sides) says whether it lies in shadow: ambient
+  330, lit 330 + 700 x the sun on its face, as the faces were - but now with shadows. The light is worked out in four
+  companies (every fourth photon a frame) and only when the scene changed (a key of the things, the floor, the
+  switches); a moving eye only draws the points: picture_points (asm, the runtime) puts each as a square as big as
+  its spacing looks there (at most 12), the nearest kept. Measured in QEMU: 50 FPS while the eye moves, 160 ms a
+  frame while a company is lit (the ray tests in PyTon). Left: near the eye the squares leave gaps (a wall close by
+  shows teeth - bigger squares or sowing by distance), the companies' work in asm or on the Intel chip, more lights
+  than the sun, soft edges of shadows (several rays), the faces' metal not on the photons yet, the meter and the
+  carried frame with photons.
 
 - [ ] **T127. A memory "zipper" (the owner, 14 October 2026).** "Can a zipper go through the data of a bank and zip it,
   with a database of bit patterns written beforehand ... shortening the information would raise the MT/s." [Claude:
@@ -2165,6 +2178,11 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.4.61** **T126: Photon draws the Engine's view (Settings - Photon light) - tried in QEMU.** The scene becomes photons sown
+evenly on every face (16 apart, 10 587 in the sample scene); each keeps its colour, lit by the sun - the
+DirectionalLight where it stands - with its shadow found by a ray through the boxes (shadows the faces never had);
+the light is worked out in four companies, a quarter a frame, only when the scene changes, so a moving eye only draws
+the points (picture_points, asm in the runtime): 50 FPS in QEMU while moving, 160 ms a frame while lighting.
 - [ ] **v3.4.60** **T189, T190, T191 written (the owner's ideas): an instance of NinuxOS on every disk, each for its work (games in
 console mode, office, media), entered from the Drive Manager by a restart from inside; a browser and an office suite
 that come with the system (through the guest first, then ports - NetSurf, LibreOffice's writer); copyright, terms
@@ -6098,7 +6116,9 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.60):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.61):
+      205. (v3.4.61) Engine, Settings - Photon light: in a few seconds shadows under the boxes; pull the view - it moves
+smoothly; move the DirectionalLight (Position X / Y) - the shadows turn. Settings - Photon light again: the faces.
       204. (v3.4.59) Engine, Settings - Upscale: temporal 2x, then pull the view slowly: Profiler says carried frames, the
 meter about 20 - 25 dB and no True Frame; an arrow key (a jump) - a True Frame. Other programs run as before.
       203. (v3.4.57) A fresh stick, desk mode: every program in turn runs; no "[shield] ... refused", no page fault in log.

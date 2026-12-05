@@ -119,6 +119,10 @@ docs/QC.md, събрани по **програма** (не по версия) и
    стрелка (скок) - True Frames 1. Settings → Meter: 40 dB - при всяко движение True Frame. Пусни и други програми
    с картинки (игри, Aparathus) - работят както преди.  →
 
+2.11и **Photon в Engine** [v3.4.61, T126] - Engine, Settings → Photon light. До няколко секунди под кутиите се
+   появяват сенки. Влачи изгледа - движи се гладко. Избери DirectionalLight и смени Position X / Y - сенките се
+   завъртат. Settings → Photon light пак - връщат се стените. Кажи колко FPS пише долу.  →
+
 2.12 **`switches`** [v3.4.43, T82] - три нови реда: IBPB, STIBP, SSBD (има ли ги процесорът, ON / off). `switches
    leaks` - STIBP и SSBD стават ON (където ги има), `switches leaks off` - off. Нищо не спира.  →
 

@@ -710,3 +710,7 @@ No program has a `keys` line yet, so nothing changes until one is given. To try:
   **Result:** OK in QEMU (-cpu max, 2 GB). To try on the Y520: Engine as above; programs with pictures.
 ### v3.4.60 - T189 - T191 written - only TODO changed
 - [x] Nothing in the system changed: the code and the stick as v3.4.59.
+### v3.4.61 - T126 Photon draws the Engine's view - tried in QEMU
+- [x] **Settings - Photon light**: 10 587 photons, lit in 4 companies; shadows behind the barrel, the player, the crate, the pickup.
+- [x] **The view pulled**: 50 FPS, the light kept on the photons; Profiler shows photons and companies.
+  **Result:** OK in QEMU (-cpu max, 2 GB). To try on the Y520: the same, and the DirectionalLight moved.
