@@ -92,12 +92,12 @@ FY = 0
 SLIDE = 0       # T10: 0 by pages (let go, it turns to the next desktop or back), 1 freely (it stays where let go)
 WID = []        # v3.4.06 (T176): the widgets on the desk (the object widgets_on keeps their names)
 PARA = 0        # T11: 1 - freely, the wallpaper goes a quarter as far as the hand (the object desk_slide keeps both)
-LAY = [1, 1, 0, 1, 1, 1, 1, 1, 1]    # v3.4.12 (T114): the desk's parts from the object desk_layout - start, shell,
-LAYN = ["start", "shell", "tasks", "tray", "bags", "pages", "icons", "peek", "widgets"]    # tasks: 1 the middle
+LAY = [1, 1, 0, 1, 1, 1, 1, 1, 1, 1]    # v3.4.12 (T114): the desk's parts from the object desk_layout - start, shell,
+LAYN = ["start", "shell", "tasks", "tray", "bags", "pages", "icons", "peek", "widgets", "grid"]    # tasks: 1 the middle
 SX0 = 8         # where the bar's parts stand now (the start button, the shell's, the first bubble)
 HX0 = 42
 TX0 = 80
-PN = []         # v3.4.14 (T114 step 1): the parts run as programs of their own (trayp, the widgets) - their names,
+PRN = []        # v3.4.14 (T114 step 1): the parts run as programs of their own (trayp, the widgets) - their names,
 PT = []         # their last drawings, when each came, the questions left unanswered in a row, and until when a part
 PTT = []        # is asked no more
 PMISS = []
@@ -522,16 +522,16 @@ def _tray_icons():
 
 def _part_i(nm):
     k = 0
-    while k < len(PN):
-        if PN[k] == nm:
+    while k < len(PRN):
+        if PRN[k] == nm:
             return k
         k = k + 1
-    PN.append(nm)
+    PRN.append(nm)
     PT.append("")
     PTT.append(0)
     PMISS.append(0)
     PREST.append(0)
-    return len(PN) - 1
+    return len(PRN) - 1
 
 
 def _part_got(nm):
@@ -1518,6 +1518,10 @@ def _move(n, mx, my):
     elif mx > sw - 10 and page < 8 and VX == 0:
         g = page + 1
         x = 16
+    if LAY[9] == 1:                             # v3.4.16: the desk is a grid - the icon goes to the nearest free cell
+        c = _grid_cell(n, x, y, g)
+        x = c[0]
+        y = c[1]
     name = ob_meta(ITEMS[n], "name")
     p = _place_of(name)
     if p < 0:
@@ -1532,6 +1536,42 @@ def _move(n, mx, my):
     _places_save()
     _collect()
     _all()
+
+
+def _grid_cell(n, x, y, g):
+    # v3.4.16: the desk as a grid of cells CW x CH (as the icons stand when nobody moved them): the cell nearest to
+    # x, y; if another icon of that desktop stands there, the next free one (down the column, then the next columns)
+    cols = (sw - 16) // CW
+    if cols < 1:
+        cols = 1
+    col = (x - 16 + CW // 2) // CW
+    row = (y - 18 + CH // 2) // CH
+    if col < 0:
+        col = 0
+    if col >= cols:
+        col = cols - 1
+    if row < 0:
+        row = 0
+    if row >= rows:
+        row = rows - 1
+    k = 0
+    while k < cols * rows:
+        cx = 16 + col * CW
+        cy = 18 + row * CH
+        free = 1
+        j = 0
+        while j < len(ITEMS):
+            if j != n and PG[j] == g and PX[j] == cx and PY[j] == cy:
+                free = 0
+            j = j + 1
+        if free == 1:
+            return [cx, cy]
+        row = row + 1
+        if row >= rows:
+            row = 0
+            col = (col + 1) % cols
+        k = k + 1
+    return [x, y]
 
 
 def _click(mx, my):

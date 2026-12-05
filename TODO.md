@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.4.15 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.4.16 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1753,6 +1753,13 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.4.16** **The desk is a grid (the owner, 4 December 2026).** "Divide the desktop into a grid, a 2D matrix, and make the
+programs move to positions in that matrix when they are moved - the grid's way, not freely; in the system's settings
+one may choose the free way, where the objects are left." An icon let go goes to the nearest cell of the grid (the
+cells of the icons' own order, CW x CH); a cell taken by another icon of that desktop - the next free one, down the
+column, then the next columns. Deskset: "Icons on a grid (off: where let go)" - desk_layout `grid on / off`, on unless
+it says off. Fixed with it: v3.4.14 - v3.4.15 named the list of the desk's parts PN, the name the places of the icons
+already had - the parts' names went into the places and the places were lost on a save; now PRN.
 - [ ] **v3.4.15** **T114 step 1, more parts: the widgets as programs of their own, and clicks to them.** Desk2 asks any number of parts
 now (one box each, desk2.p0, p1 ...), each with its own count of missed answers and its minute of rest. The widgets
 make their picture as a drawing (pyton/deskpart.ptn) and have both ways: draw (the desk draws them inside itself, as
@@ -5419,7 +5426,9 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.15):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.16):
+      162. (v3.4.16) an icon dragged and let go between cells jumps to the nearest cell; let go on another icon - the next free
+cell; Deskset, grid off - it stays where let go; the icons' places are kept after a restart (the PN fix).
       161. (v3.4.15, T114) Deskset: the widgets' row, "its own program" - the widgets look as before (the clock's second hand
 moves), clicking the clock opens Chronos, the note opens Npad with `note`; off again - drawn by the desk.
       160. (v3.4.14, T114 step 1) Deskset: the tray's row, "its own program" - the tray looks as before (drawn by trayp now; the

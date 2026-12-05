@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.4.16** (4 December 2026)
+  - The desk is a grid: icons go to the nearest free cell (Deskset: grid off for free); fixed the PN name clash.
 - **v3.4.15** (4 December 2026)
   - T114: widgets as programs of their own, clicks to widgets; the build no longer puts an object on the UEFI volume.
 - **v3.4.14** (4 December 2026)
