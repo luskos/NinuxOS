@@ -4,7 +4,8 @@ import os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 T = [0]
-g = {"ticks": lambda: T[0]}
+W = [0]
+g = {"ticks": lambda: T[0], "mouse_wheel": lambda: W.pop() if len(W) > 1 else 0}
 exec(open(os.path.join(HERE, "..", "..", "pyton", "slide.ptn"), encoding="utf-8").read(), g)
 SL = g["slide_new"](20)
 g["slide_press"](SL, 300, 10)
@@ -83,3 +84,13 @@ while g["slide_over"](SL) != 0 and n < 100:
     n += 1
 assert g["slide_over"](SL) == 0 and g["slide_idle"](SL, 50, 50) == -1
 print("slide: slide_mouse and slide_idle all right")
+
+# v3.4.20 (T08): the wheel - three rows a notch, kept inside 0 .. most
+SL = g["slide_new"](20)
+W[:] = [0, 2]
+assert g["slide_idle"](SL, 5, 40) == 11, "two notches down: six rows"
+W[:] = [0, -9]
+assert g["slide_idle"](SL, 5, 40) == 0, "up past the first row: 0"
+W[:] = [0, 30]
+assert g["slide_idle"](SL, 5, 40) == 40, "down past the last: most"
+print("wheel ok")

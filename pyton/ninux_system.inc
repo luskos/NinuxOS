@@ -2216,6 +2216,9 @@ sys_split_empty:                        ; v3.4.00 (T03): -> 4 or 9 when an empty
 sys_keys_held:                          ; v3.4.03 (T09): -> 1 Shift, 2 Ctrl, 4 Alt (added) held now
         mov edi, 0x31
         NINUX_API 0x118
+sys_mouse_wheel:                        ; v3.4.20 (T08): -> the wheel's turns since last asked (more than 0: down)
+        mov edi, 0x32
+        NINUX_API 0x118
 sys_tasks_changes:                      ; -> a number that grows whenever a program starts, ends or comes to the top
         mov edi, 4
         NINUX_API 0x118

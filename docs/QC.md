@@ -564,3 +564,8 @@ No program has a `keys` line yet, so nothing changes until one is given. To try:
 - [ ] **Deskset, The bar's edge: top**: the bar at the top, icons and widgets under it, the start menu and the bags
   open downwards; back to bottom - as before. Built in a copy, not run.
   **Result:**
+
+### v3.4.20 - the mouse's wheel - to try
+- [ ] **the wheel in Files / Explorer** scrolls three rows a notch, stops at the ends; the mouse moves and clicks as
+  before (also one without a wheel); the Y520's touchpad. Kernel changed - built in a copy, not run.
+  **Result:**

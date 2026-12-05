@@ -3171,8 +3171,13 @@ L_09ffc:
         call ps2_read
 
 L_0a03a:
+%ifdef PLAIN_KERNEL
         mov edi,0xf6
         call ps2_mouse_send
+%else
+        call near ps2_f6_wheel          ; v3.4.20 (T08): the defaults, then the wheel asked for (the same 10 bytes)
+        times 5 nop
+%endif
         mov edi,0xf4
         call ps2_mouse_send
         cmp al,0xfa
@@ -3472,11 +3477,17 @@ L_0a467:
         jz short L_0a4cd
 
 L_0a476:
+%ifdef PLAIN_KERNEL
         lea rdx,[rel mouse_packet]
+%else
+        jmp near mouse_pkt_byte         ; v3.4.20 (T08): three bytes, or four with a wheel (the same 7 bytes)
+        times 2 nop
+%endif
         mov [rdx+rcx],al
         inc ecx
         cmp ecx,0x3
         jc short L_0a4c7
+mouse_pkt_whole:
         mov byte [rel d_119d4],0x0
         call mouse_move
         movzx eax,byte [rel mouse_packet]
@@ -3484,7 +3495,11 @@ L_0a476:
         mov ebx,eax
 
 L_0a49f:
+%ifdef PLAIN_KERNEL
         call mouse_byte
+%else
+        call near mouse_byte4           ; v3.4.20 (T08): whole packets of three or four bytes (the same 5 bytes)
+%endif
         jc short L_0a4ad
 %ifdef PLAIN_KERNEL
         call mouse_move

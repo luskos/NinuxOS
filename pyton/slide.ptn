@@ -21,7 +21,8 @@
 #   t = slide_mouse(SL, b, old_b, y, inside, top, most)   on every mouse event: -1 nothing to do; -2 a click let go
 #                                             on the list (the program takes it where it was let go); 0 .. most: the
 #                                             list's first row now - draw the list (the bounce may have changed alone)
-#   t = slide_idle(SL, top, most)             when nothing happens (poll() == 0): the glide and the bounce, as above
+#   t = slide_idle(SL, top, most)             when nothing happens (poll() == 0): the glide and the bounce, as above;
+#                                             v3.4.20 (T08): and the mouse's wheel - three rows a notch
 #   o = slide_over(SL)                        the dots to draw the rows shifted by (y of a row - o), clipped to the list
 # Whole numbers only (a speed is kept in 1/16 of a dot a tick; the clock has 100 ticks a second).
 
@@ -212,6 +213,16 @@ def slide_mouse(SL, b, old_b, y, inside, top, most):
 
 
 def slide_idle(SL, top, most):
+    w = mouse_wheel()                           # v3.4.20 (T08): the wheel turned - three rows a notch, the glide ends
+    if w != 0:
+        slide_stop(SL)
+        t = top + w * 3
+        if t > most:
+            t = most
+        if t < 0:
+            t = 0
+        if t != top:
+            return t
     t = slide_glide(SL, top, most)
     slide_spring(SL)
     if t >= 0:

@@ -1763,6 +1763,123 @@ keys_held_alt:
         or eax,0x4
 keys_held_done:
         retq
+; v3.4.20 (T08): the mouse's wheel - its turns since last asked (more than 0: down, towards the user), then zero
+mouse_wheel_service:
+        xor eax,eax
+        xchg rax,[rel mouse_wheel_sum]
+        retq
+; v3.4.20 (T08): the mouse's wheel. The IntelliMouse knock when the mouse starts (the sample rate 200, 100, 80, then
+; "who are you", 0xF2): 3 means a wheel, and from then on its packets are four bytes - the fourth the wheel's turn
+; (more than 0: towards the user). The turns are added up here until a program asks (mouse_wheel, 0x32).
+ps2_pkt_len: db 0x3
+mouse_wheel_sum: dq 0x0
+ps2_f6_wheel:
+        mov edi,0xf6
+        call ps2_mouse_send
+        mov edi,0xf3
+        call ps2_mouse_send
+        mov edi,0xc8
+        call ps2_mouse_send
+        mov edi,0xf3
+        call ps2_mouse_send
+        mov edi,0x64
+        call ps2_mouse_send
+        mov edi,0xf3
+        call ps2_mouse_send
+        mov edi,0x50
+        call ps2_mouse_send
+        mov edi,0xf2
+        call ps2_mouse_send
+        cmp al,0xfa
+        jne short ps2_wheel_none
+        call ps2_read
+        cmp al,0x3
+        jne short ps2_wheel_none
+        mov byte [rel ps2_pkt_len],0x4
+ps2_wheel_none:
+        mov edi,0xf3                    ; the rate back to the usual 100
+        call ps2_mouse_send
+        mov edi,0x64
+        call ps2_mouse_send
+        retq
+; a byte of the mouse into its packet (from L_0a476: al the byte, ecx how many are in): whole - on at mouse_pkt_whole
+mouse_pkt_byte:
+        lea rdx,[rel mouse_packet]
+        mov [rdx+rcx],al
+        inc ecx
+        cmp cl,[rel ps2_pkt_len]
+        jb near L_0a4c7
+        cmp byte [rel ps2_pkt_len],0x4
+        jb near mouse_pkt_whole
+        movsx rax,byte [rel mouse_packet+3]
+        add [rel mouse_wheel_sum],rax
+        jmp near mouse_pkt_whole
+; mouse_byte (Kernel.kasm) for packets of three or four bytes: the next whole packet taken from the ring; carry if none
+mouse_byte4:
+        cmp byte [rel d_14ef2],0x0
+        je near mouse_byte4_none
+        pushfq
+        cli
+        mov ecx,[rel d_14ef8]
+        mov eax,[rel d_14ef4]
+        sub eax,ecx
+        and eax,0xff
+        cmp al,[rel ps2_pkt_len]
+        jb near mouse_byte4_not
+        lea rdx,[rel core_start + (v_42390 - 0x7E00)]
+        movzx eax,word [rdx+rcx*2]
+        test ah,0x20
+        jz near mouse_byte4_not
+        test al,0x8
+        jz near mouse_byte4_not
+        test al,0xc0
+        jnz near mouse_byte4_not
+        mov r8d,eax
+        and eax,0x7
+        cmp eax,ebx
+        jne near mouse_byte4_not
+        lea esi,[rcx+0x1]
+        and esi,0xff
+        movzx eax,word [rdx+rsi*2]
+        test ah,0x20
+        jz near mouse_byte4_not
+        mov r9d,eax
+        lea esi,[rcx+0x2]
+        and esi,0xff
+        movzx eax,word [rdx+rsi*2]
+        test ah,0x20
+        jz near mouse_byte4_not
+        cmp byte [rel ps2_pkt_len],0x4
+        jb short mouse_byte4_take
+        push rax
+        lea esi,[rcx+0x3]
+        and esi,0xff
+        movzx eax,word [rdx+rsi*2]
+        test ah,0x20
+        jz short mouse_byte4_wait
+        movsx rax,al
+        add [rel mouse_wheel_sum],rax
+        pop rax
+        jmp short mouse_byte4_take
+mouse_byte4_wait:
+        pop rax
+        jmp short mouse_byte4_not
+mouse_byte4_take:
+        mov [rel d_119fe],al
+        mov [rel d_119fd],r9b
+        mov [rel mouse_packet],r8b
+        movzx esi,byte [rel ps2_pkt_len]
+        add ecx,esi
+        and ecx,0xff
+        mov [rel d_14ef8],ecx
+        popfq
+        clc
+        retq
+mouse_byte4_not:
+        popfq
+mouse_byte4_none:
+        stc
+        retq
 split_empty_service:
         xor eax,eax
         xchg rax,[rel split_empty_asked]
@@ -1905,6 +2022,8 @@ split_service:                          ; stands for the end of the programs fun
         je near split_empty_service
         cmp rdi,0x31                    ; v3.4.03 (T09): which of Shift, Ctrl, Alt are held now
         je near keys_held_service
+        cmp rdi,0x32                    ; v3.4.20 (T08): the mouse's wheel turned since last asked
+        je near mouse_wheel_service
 split_not_store:
         cmp rdi,0x15                    ; v3.1.02: how big the program's window is now
         je near window_service

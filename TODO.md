@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.4.19 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.4.20 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1753,6 +1753,14 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.4.20** **T08: the mouse's wheel (the owner, 4 December 2026).** The kernel asks the PS/2 mouse for its wheel as it starts
+(the IntelliMouse knock: the sample rate 200, 100, 80, then "who are you" - 3: a wheel; the rate back to 100); with
+one, its packets are four bytes and the fourth, the wheel's turn, is added up until a program asks: mouse_wheel()
+(0x32; more than 0 - down, towards the user; asked, it is zero again). The old code keeps its places (calls of the
+same size into kernel/New.kasm: ps2_f6_wheel, mouse_pkt_byte, mouse_byte4; the plain kernel as before). slide.ptn:
+slide_idle turns the wheel into three rows a notch - every list that slides (Explorer, Zipper, Codex, Search, Device,
+PyNamp, Switches, Source, Reader, Reach, Projector, Files) scrolls by the wheel. Left: a USB mouse's wheel (the boot
+protocol has none), the wheel goes to whichever program asks first (not only the one in front), pages and panels.
 - [ ] **v3.4.19** **T114: the bar at the top or at the bottom (the owner, 4 December 2026: "start with the small things of the
 interface").** The small tasks of the interface named in the list are done already (T17, T18, T104, T106, T164; T163
 and T09 - T11 wait to be seen by the owner); T08's mouse wheel needs the kernel (the PS/2 mouse is read in packets of
@@ -5448,7 +5456,9 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.19):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.20):
+      166. (v3.4.20) Files / Explorer - the wheel scrolls the list three rows a notch, both ways, stops at the ends; the mouse
+moves and clicks as before (a mouse without a wheel too); on the Y520's touchpad - two fingers, if it sends a wheel.
       165. (v3.4.19) Deskset - The bar's edge: top - the bar at the top, the icons under it, the start menu opens downwards, an
 icon dragged stays where let go; back to bottom - as before.
       164. (v3.4.18) rest the mouse on an icon - the card has a line near its bottom; under it "on disk ... (N sectors)" and
