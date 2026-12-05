@@ -616,3 +616,10 @@ No program has a `keys` line yet, so nothing changes until one is given. To try:
 - [ ] **Widgets from the start menu**: the N - "Widget: the clock" puts the analog clock on the desk ("Widget: no
   clock" takes it away); "Widgets ..." opens Deskset with the widget rows (Clock, Calendar, Battery, Note).
   **Result:**
+### v3.4.42 - Interfacer's forms; Printer tried by Claude in QEMU - to try
+- [ ] **Interfacer**: put a few parts, Save - besides the page, the text object NAME_form is there (Npad shows
+  its XML); Forms F4 + NAME_form draws it. A new name typed, Load with a form's name - its items become parts.
+- [x] **Printer in QEMU (Claude, test/qemu/qc_printer2.txt)**: the printer set up by Deskoff (`put printers ...`),
+  Printer lists it; the Test page goes out but the listener got an old DHCP frame, not the page; a text handed to
+  the box Printer is not taken. **Result:** two bugs - T184.
+  **Result:**

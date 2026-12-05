@@ -1,0 +1,35 @@
+qemu -smp 2 -m 2G -cpu max
+# QC of Printer (T103), v3.4.42 - without clicking its fields: Deskoff (the console) sets the printer up and hands
+# Printer a long text through its relay box. Host: python test/qemu/printer_listen.py OUT.bin 400 (port 9100,
+# QEMU's guest reaches it as 10.0.2.2). The listener's file must hold: a margin, long lines broken at a space, CR LF,
+# the sheet's number at its foot, a form feed.
+waitlog [chain] the system started 120
+wait 6
+moveto 56 750
+click
+wait 6
+snap p2_00_shell
+type deskoff
+wait 10
+type sys net on
+wait 14
+type put printers office 10.0.2.2 9100 0
+wait 2
+type start printer
+wait 25
+moveto 500 700
+click
+wait 3
+type relay Printer NinuxOS printer test, v3.4.42.|A long line that has to be broken at a space by the layout of Printer, so that it never runs past the right margin of the sheet - it goes on and on and on until the line is really much longer than one row of a sheet.|The end.
+wait 4
+moveto 400 300
+wait 2
+moveto 420 320
+wait 2
+moveto 440 340
+wait 20
+snap p2_20_printed
+moveto 268 432
+click
+wait 20
+snap p2_30_testpage

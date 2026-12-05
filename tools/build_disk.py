@@ -61,12 +61,14 @@ import asm as own                       # noqa: E402  the assembler of NinuxOS
 from nxcabinet import SECTOR, TABLE_AT, TABLE_PLACES, EFI_AT, EFI_SECTORS, CAB2_AT, CAB2_END   # noqa: E402  v3.4.26 (R3)
 from nxasm import find_nasm, by_own, assemble, compile_program   # noqa: E402,F401  v3.4.30 (R3): assembling
 from nxuefi import uefi_volume, guest_area, GUEST_AT, GUEST_END   # noqa: E402,F401  v3.4.30 (R3): the UEFI volume, the guest's area
+from nxkernel import KERNEL_SECTORS, KERNEL_ROOM, kernel_and_symbols, build_key, version_number   # noqa: E402,F401  v3.4.42 (R3)
+from nxsuits import SUITS, NEW_SUITS, DRAWER_SUITS, SUIT_ROOM, suits, suit_sources, sign_suits   # noqa: E402,F401  v3.4.42 (R3)
+from nxseal import REMOVED, seal   # noqa: E402,F401  v3.4.42 (R3)
+from nxmap import MAP_STRETCHES, disk_map   # noqa: E402,F401  v3.4.42 (R3)
 WORK = os.path.join(ROOT, 'build', 'work')
 KEY = os.path.join(ROOT, 'build', 'key', 'build.key')
 
 # SECTOR: tools/nxcabinet.py (v3.4.26)
-KERNEL_SECTORS = 480                    # boot/Boot.kasm: kernel_sectors
-KERNEL_ROOM = KERNEL_SECTORS * SECTOR
 BASE_KERNEL = 220000                    # v2.9.59: the kernel, of which
 CORE_SIZE = 61968                       # the core; the extension follows it
 KERNEL_SAYS = b'v2.9.59'                # the version written in the kernel's texts
@@ -78,64 +80,6 @@ PUBLIC_KEY_AT = 0x2D280                 # in the v2.9.59 kernel: the key the lis
 
 from nxsign import BASE, D, ORDER, P, PACK_MARK, ROOT_M1, _BY, _add, _decode, _encode, _mul, _secret, _x, nx_pack, nx_unpack, public_key, sign, verify   # noqa: E402,F401  v3.4.26 (R3): the signature, the packing
 
-
-def kernel_and_symbols(nasm, define, changed):
-    """assemble kernel/Kernel.kasm; then make kernel/Kernel.sym.inc say where everything is NOW.
-    The suits are linked against the kernel by that file (every name an address as a number),
-    so after code was added to the kernel it has to be made anew before the suits are assembled."""
-    import re
-    wrap = os.path.join(WORK, 'Kernel.map.asm')
-    where = os.path.join(WORK, 'Kernel.map')
-    out = os.path.join(WORK, 'Kernel.bin')
-    now = {}
-    if nasm is None:
-        now = by_own(os.path.join(ROOT, 'kernel', 'Kernel.kasm'), out, (), define)[1]
-    else:
-        with open(wrap, 'w') as f:
-            f.write('[map symbols %s]\n%%include "Kernel.kasm"\n' % where.replace('\\', '/'))
-        r = subprocess.run([nasm, '-f', 'bin', '-w-all'] + ['-D' + d for d in define]
-                           + ['-I', os.path.join(ROOT, 'kernel') + os.sep, '-o', out, wrap], capture_output=True, text=True)
-        if r.returncode != 0:
-            sys.exit('build: nasm stopped on kernel/Kernel.kasm\n%s' % r.stderr[:4000])
-        for line in open(where):
-            parts = line.split()
-            if len(parts) in (2, 3) and all(re.fullmatch('[0-9A-Fa-f]{1,16}', p) for p in parts[:-1]):
-                now[parts[-1]] = int(parts[-2], 16)         # the address in memory
-    # v3.1.17: the old code has data the processor wants at addresses that divide by 16 (Photon's, for one: it
-    # stopped the machine since v3.0.79). So whatever is put into the old code must be a multiple of 16 bytes long:
-    # every place of the old code is looked at here, at every build (a name of it says where it lay in v2.9.59).
-    if not define:
-        for k, v in sorted(now.items()):
-            m = re.fullmatch(r'[dLp]_([0-9a-f]{5})', k)
-            if m and (v - int(m.group(1), 16)) % 16:
-                sys.exit('build: %s lies %d bytes from where it lay in v2.9.59 - not a multiple of 16; data the processor '
-                         'wants on 16 would be off. Pad what was put into the old code before it.' % (k, v - int(m.group(1), 16)))
-    sym = os.path.join(ROOT, 'kernel', 'Kernel.sym.inc')
-    lines = open(sym).read().split('\n')
-    moved = 0
-    for i, line in enumerate(lines):
-        m = re.fullmatch(r'(\w+) equ 0x([0-9A-Fa-f]+)', line)
-        if m and m.group(1) in now and now[m.group(1)] != int(m.group(2), 16):
-            lines[i] = '%s equ 0x%X' % (m.group(1), now[m.group(1)])
-            moved += 1
-    if moved:
-        with open(sym, 'w', newline='\n') as f:
-            f.write('\n'.join(lines))
-        changed.append('kernel/Kernel.sym.inc: %d names have other addresses now (the suits follow)' % moved)
-    return open(out, 'rb').read()
-
-
-def build_key():
-    """this project's own signing key: made once, kept out of git"""
-    if os.path.exists(KEY):
-        return bytes.fromhex(open(KEY).read().split()[0])
-    seed = os.urandom(32)
-    os.makedirs(os.path.dirname(KEY), exist_ok=True)
-    with open(KEY, 'w') as f:
-        f.write(seed.hex() + '\n# The key the builds of this project are signed with. Keep it; do not give it away.\n'
-                '# If it is lost a new one is made at the next build - sticks built before stay as they are.\n')
-    print('build: a new signing key was made: build/key/build.key (keep a copy; it is not in git)')
-    return seed
 
 
 # ---------------------------------------------------------------- objects and the tables of the cabinet
@@ -266,14 +210,6 @@ def locales(img, tables, paths, changed):
         said, line = add_object(img, tables, open(path, 'rb').read(), os.path.splitext(os.path.basename(path))[0], drawer)
         changed.append('added, in the drawer locales: ' + said)
 
-
-def version_number():
-    """VERSION as one number, signed into the Sentinel's list: 3.3.31 -> 30331 (`update` refuses a smaller one, T76)"""
-    a, b, c = (int(x) for x in open(os.path.join(ROOT, 'VERSION')).read().strip().split('.'))
-    return a * 10000 + b * 100 + c
-
-
-REMOVED = set()                         # the lines of the Sentinel's list that speak of objects the build took out
 
 
 def close_sources(img, tables, changed):
@@ -425,22 +361,6 @@ def compare_programs(nasm, img, tables, drawer, changed):
     changed.append('the drawer compare: %d programs of v2.9.59 compiled by the new py2asm (%s)' % (len(names), ', '.join(names)))
 
 
-SUITS = {'k_tools': 'Tools', 'k_usb12': 'USB12', 'k_net': 'Network', 'k_sound': 'Sound', 'k_tuner': 'Tuner', 'k_puffer': 'Puffer', 'k_words': 'Words', 'k_chips': 'Chips', 'k_rays': 'Rays', 'k_light': 'Light', 'k_bench': 'Bench'}
-NEW_SUITS = (('k_tuner', 0x38000), ('k_puffer', 0x3C800), ('k_words', 0x8E000), ('k_chips', 0x96000), ('k_rays', 0x96000), ('k_light', 0x96000), ('k_bench', 0x96000))           # suits v2.9.59 did not have: made from k_tools' object (v3.0.63)
-
-
-DRAWER_SUITS = ('k_light', 'k_bench')     # v3.2.05: suits of the wardrobe that live in the drawer `system` (found by their name anywhere)
-SUIT_ROOM = {0x30000: 0x8000, 0x38000: 0x4800, 0x3C800: 0x2800, 0x80000: 0x2000, 0x82000: 0x4000, 0x86000: 0x8000, 0x8E000: 0x8000, 0x96000: 0x8000}   # the slot: what fits
-
-
-def suits(img, tables):
-    """the kernel suits of the cabinet: (name, where the DATA starts, its length, its place in the table)"""
-    for t in tables:
-        for e, name, lba, sectors, ident in t.entries(img):
-            off = lba * SECTOR
-            if object_size(img, off) and meta(img[off:off + object_size(img, off)], 'type') == 'kernel':
-                yield name, off + q(img, off + 0x10), q(img, off + 0x58), e
-
 
 # EFI_AT, EFI_SECTORS, CAB2_AT, CAB2_END: tools/nxcabinet.py (v3.4.26) - the cabinet's places on the disk
 
@@ -477,184 +397,6 @@ def new_suits(img, tables, changed):
         lines.append(line)
     return lines
 
-
-def suit_sources(nasm, img, tables, changed):
-    """kernel/suits/NAME.kasm is the code of a suit: assembled and put into its object"""
-    for name, data, length, e in list(suits(img, tables)):
-        src = os.path.join('kernel', 'suits', SUITS.get(name, name) + '.kasm')
-        if not os.path.exists(os.path.join(ROOT, src)):
-            continue
-        code = assemble(nasm, src, name + '.bin')
-        slot, size = q(img, data + 64), q(img, data + 72)
-        if code == img[data + 96:data + 96 + size]:
-            continue
-        if len(code) == size:
-            img[data + 96:data + 96 + size] = code
-        else:                                   # another size: the object is made anew around it
-            if len(code) > SUIT_ROOM.get(slot, size):
-                sys.exit('build: the suit %s is %d bytes now; at 0x%X there is room for %d'
-                         % (name, len(code), slot, SUIT_ROOM.get(slot, size)))
-            off = struct.unpack_from('<I', img, e + 16)[0] * SECTOR
-            old = bytes(img[off:off + object_size(img, off)])
-            new = bytes(img[data:data + 72]) + struct.pack('<Q', len(code)) + bytes(img[data + 80:data + 96]) + code
-            put(img, tables, e, rebuild_object(old, new, 'the suit ' + name))
-        changed.append('the suit %s (%s, %d bytes)' % (name, src.replace(os.sep, '/'), len(code)))
-
-
-def sign_suits(img, tables, seed):
-    """a suit carries a signature over its slot, its size and its code: ours, since the key is ours"""
-    done = 0
-    for name, data, length, e in suits(img, tables):
-        img[data:data + 64] = sign(seed, bytes(img[data + 64:data + length]))
-        done += 1
-    return done
-
-
-def seal(img, base, tables, seed, old_public, added):
-    """the Sentinel's list for this image, signed with our key; returns what it did.
-    added: (the name of a line, the place in a table) of the objects the build put in"""
-    place = None
-    for t in tables:
-        if t.at + 16 + 32 * TABLE_PLACES > len(base):      # v3.4.36: a drawer new in this build is not in the base
-            continue
-        for e, name, lba, sectors, ident in t.entries(base):
-            if name == 'sentinel':
-                place = e
-    if place is None:
-        return 'no Sentinel list in this system - not signed'
-    sentinel = struct.unpack_from('<I', base, place + 16)[0] * SECTOR
-    data = sentinel + q(base, sentinel + 0x10)
-    length = q(base, sentinel + 0x58)
-    body = bytes(base[data + 64:data + length])
-    if body[:4] != b'NXSN' or not verify(old_public, body, bytes(base[data:data + 64])):
-        return 'the Sentinel list of the base image is not as expected - left as it is'
-    count = struct.unpack_from('<I', body, 4)[0]
-    # the objects the build added get lines of their own. The list grows, so its object grows:
-    # it is given its new place first (a place in a drawer changes the drawer, which may be listed)
-    for t in tables:                        # (v3.2.00: where the list's line is NOW - lines of a table move when
-        for e, name, lba, sectors, ident in t.entries(img):     # objects are taken out of it)
-            if name == 'sentinel':
-                place = e
-    listed = set(body[12 + 48 * i:28 + 48 * i].split(b'\0')[0] for i in range(count))
-    more = [(n, e) for n, e in added if n.encode('latin-1') not in listed]
-    old_object = bytes(base[sentinel:sentinel + object_size(base, sentinel)])
-    if more:
-        blank = rebuild_object(old_object, bytes(64 + len(body) + 48 * len(more)), 'the Sentinel list')
-        put(img, tables, place, blank)
-    # which place of which table each line of the list speaks of: found by the hash it has now
-    by_hash = {}
-    for t in tables:
-        if t.at + 16 + 32 * TABLE_PLACES > len(base):      # v3.4.36: (as above) not in the base
-            continue
-        for e, name, lba, sectors, ident in Table(base, t.at).entries(base):
-            if object_size(base, lba * SECTOR):
-                by_hash[object_hash(base, lba * SECTOR)] = (name, type_at(base, lba))
-
-    def now(want, kind=None):
-        """the hash of the object a line speaks of, as it is in the image now. It is found the way the
-        kernel will find it (ob_search): by its name, the first in the cabinet's order; NAME/source is
-        the first of type source, a plain name the first that is not a source (v3.1.17) - and a source
-        only if nothing else has the name. Not by the place its line had: apps/places.txt moves lines."""
-        part = '/' in want or kind == 'source'
-        plain = spare = None
-        for t in tables:
-            for e, n, lba, sectors, ident in t.entries(img):
-                if not ((n + '/source')[:15] == want if '/' in want else n == want):
-                    continue
-                is_source = type_at(img, lba) == 'source'
-                if part and is_source:
-                    return object_hash(img, lba * SECTOR)
-                if not part and not is_source and plain is None:
-                    plain = object_hash(img, lba * SECTOR)
-                if not part and is_source and spare is None:
-                    spare = object_hash(img, lba * SECTOR)
-        return plain if plain is not None else spare
-
-    new = bytearray(body)
-    fresh = kept = 0
-    gone = []
-    for i in range(count):
-        at = 12 + 48 * i
-        name = body[at:at + 16].split(b'\0')[0]
-        old = body[at + 16:at + 48]
-        if name == b'@kernel':
-            h = hashlib.sha256(img[SECTOR:SECTOR + KERNEL_ROOM]).digest()
-        elif old in by_hash and now(by_hash[old][0], by_hash[old][1]) is not None:
-            h = now(by_hash[old][0], by_hash[old][1])
-        else:
-            # the list did not match this object before either (the page `donate` of v2.9.59):
-            # the line is made true by the object's name
-            h = now(name.decode('latin-1'))
-            if h is None and name.decode('latin-1') in REMOVED:
-                gone.append(i)                  # (v3.2.00: an object the build took out has no line any more)
-                continue
-            if h is None:
-                h = old
-                kept += 1
-        if h != old:
-            fresh += 1
-        new[at + 16:at + 48] = h
-    for i in reversed(gone):
-        del new[12 + 48 * i:60 + 48 * i]
-    count -= len(gone)
-    for n, e in more:
-        h = now(n)
-        if h is None:
-            sys.exit('build: the object %s that was added is not in the cabinet any more - no line for the Sentinel' % n)
-        new += n.encode('latin-1').ljust(16, bytes(1)) + h
-    struct.pack_into('<I', new, 4, count + len(more))
-    struct.pack_into('<I', new, 8, version_number())     # v3.3.31 (T76): `update` takes no older system than it is
-    signature = sign(seed, bytes(new))
-    if not verify(public_key(seed), bytes(new), signature):
-        sys.exit('build: the signature just made does not check - not built')
-    put(img, tables, place, rebuild_object(old_object, signature + bytes(new), 'the Sentinel list'))
-    return ('the Sentinel list: %d lines (%d new), %d written anew, %d left as they were; signed'
-            % (count + len(more), len(more), fresh, kept))
-
-
-MAP_STRETCHES = 4                       # how many stretches of the map carry a sum: boot, kernel, uefi, texts
-
-
-def disk_map(img, texts, version, uefi):
-    """the map of the disk, the DATA of the object `diskmap` (v3.1.98; the owner: "everything that takes room
-    has a sum, and at the start the Sentinel checks that every sum is right"): who has which stretch, a line a
-    stretch. A stretch the build leaves and nothing changes carries its SHA-256; the object is a system object,
-    so the Sentinel's signed list vouches for the map and the map for the stretches. The kernel reads it at
-    every start (kernel/suits/Words.kasm, map_check), by its columns: the name at 0, the first sector at 9,
-    the sectors at 20 (ten figures each), the sum at 31 (64 letters; dashes: a stretch that changes)."""
-    import source_container
-    texts_at = source_container.IMAGE_OFFSET // SECTOR
-    end = len(img) // SECTOR
-
-    def line(name, first, sectors, what, data=None):
-        s = hashlib.sha256(bytes(data)).hexdigest() if data is not None else '-' * 64
-        return '%-8s %010d %010d %s %s\n' % (name, first, sectors, s, what)
-
-    text = '# NXMAP1 - the map of the disk of NinuxOS v%s: who has which stretch. Sectors of 512 bytes, counted from the\n' % version
-    text += '# start of the system. A sum is the SHA-256 of the stretch as the build left it; dashes: the stretch changes.\n'
-    text += '# name   first      sectors    sum                                                              what it is\n'
-    # (the boot sector's 8 bytes at 0x1AC say where the system lies on its disk: install fills them in, so they
-    # are no part of the sum - the kernel takes them for noughts too)
-    text += line('boot', 0, 1, 'the boot sector and the table of partitions', img[:0x1AC] + bytes(8) + img[0x1B4:SECTOR])
-    text += line('kernel', 1, KERNEL_SECTORS, 'the kernel: its core and its extension', img[SECTOR:SECTOR + KERNEL_ROOM])
-    text += line('table', TABLE_AT // SECTOR, 8, 'the table of the cabinet, kept twice')
-    text += line('cabinet', TABLE_AT // SECTOR + 8, EFI_AT - TABLE_AT // SECTOR - 8, 'the objects of the cabinet: each by the lists of the Sentinel')
-    if uefi:
-        efi_end = EFI_AT + struct.unpack_from('<H', img, EFI_AT * SECTOR + 19)[0]      # (its own count of sectors)
-        text += line('uefi', EFI_AT, efi_end - EFI_AT, 'the start for UEFI machines (a FAT volume)', img[EFI_AT * SECTOR:efi_end * SECTOR])
-        text += line('cabinet2', CAB2_AT, CAB2_END - CAB2_AT, 'the cabinet, its second stretch (v3.3.05): each object by the lists of the Sentinel')
-        if img[GUEST_AT * SECTOR:GUEST_AT * SECTOR + 8] == b'NXGUEST1':
-            gs = struct.unpack_from('<Q', img, GUEST_AT * SECTOR + 16)[0]
-            text += line('guest', GUEST_AT, gs, 'the guest Linux: its files (Mesa, the 3D test); its own sum in its first sector')
-            end = GUEST_AT + gs
-        else:
-            end = efi_end
-    text += line('free', end, 65536 - end, 'nothing yet')
-    text += line('pool', 65536, 32768, 'the silent backup of what is saved')
-    text += line('base', 98304, 32768, 'the place of the database: its list kept twice, a sum for each table')
-    text += line('texts', texts_at, len(texts) // SECTOR, 'the texts of the project, locked (the program Source reads them)', texts)
-    text += line('source', 2097152, 0, 'on a stick: the whole container, locked; checked by the sum in its own header')
-    return text.encode('latin-1')
 
 
 def main():

@@ -336,6 +336,7 @@ def _help():
     _say("  pup          the packages of PyTon: list, show NAME, needs PROGRAM, add TEXT NAME", GREY)
     _say("  put NAME TEXT  a text object written;  show NAME  its lines here", GREY)
     _say("  call OBJECT SOCKET [N [M]]  an object's socket by hand, its answer shown", GREY)
+    _say("  relay BOX TEXT  a text to a program's box (| a new line) - e.g. relay Printer Hello", GREY)
     _say("  exit         to the kernel's shell (deskoff as the desktop)", GREY)
 
 
@@ -392,6 +393,14 @@ def _do(line):
         _show(rest)
     elif w == "call":
         _call(rest)
+    elif w == "relay":                          # v3.4.42: a text handed to a program's relay box (Printer ...)
+        sp2 = rest.find(" ")
+        if sp2 <= 0:
+            _say("relay BOX TEXT", RED)
+        elif relay_put(rest[:sp2], rest[sp2 + 1:].replace("|", "\n")) == 0:
+            _say("  the box " + rest[:sp2] + " did not take it", RED)
+        else:
+            _say("  handed to the box " + rest[:sp2], GREEN)
     elif w == "sys":
         _sys(rest)
     elif w == "wait":

@@ -19,7 +19,11 @@
 # the few lines that make it work; for every function a part names, an empty `def NAME():` to be filled in. What
 # was written in Studio under the line "# -- yours --" is kept when the page is saved again.
 # Everything the first Interfacer did it still does, and a design it saved is still loaded.
+# v3.4.42 (T12): Save also writes the page as a form - the text object NAME_form, in the XML of pyton/uiform.ptn, which
+# Forms (F4) and any program draw with ui_read / ui_draw. Load also takes a form (NAME_form, or a text NAME) written
+# in XML, JSON or CSV - by hand, or by another program - and makes its items parts to go on working with.
 
+from uiform import ui_read                 # v3.4.42 (T12)
 from look import look_load, look_changed, look_colour, look_element, look_size, look_slider, look_frame, look_fit, look_c
 
 META = {"type": "icon", "label": "Interfacer", "kind": "app", "icon": "icon_interfacer"}
@@ -510,6 +514,79 @@ def _design():
     return s
 
 
+def _attr(s):
+    # a text as an XML attribute: its quotes and its marks made harmless
+    out = ""
+    for ch in s:
+        if ch == '"':
+            out = out + "'"
+        elif ch == "<":
+            out = out + "("
+        elif ch == ">":
+            out = out + ")"
+        elif ch == "&":
+            out = out + "+"
+        elif ord(ch) >= 32:
+            out = out + ch
+    return out
+
+
+def _form():
+    # v3.4.42 (T12): the page as a form of pyton/uiform.ptn (XML): text, title -> label; box -> box; button; field;
+    # tick, switch -> check; slider -> a label with its name (uiform has no slider yet)
+    kinds = ["label", "label", "box", "button", "field", "check", "check", "label"]
+    s = '<form title="' + _attr(page) + '" w="' + str(CW) + '" h="' + str(CH) + '">'
+    i = 0
+    while i < len(ET):
+        k = kinds[ET[i]]
+        words = ETX[i]
+        if ET[i] == 7:
+            words = ENM[i] + ": 50"
+        s = s + "\n  <" + k + ' name="' + _attr(ENM[i]) + '" x="' + str(EX[i]) + '" y="' + str(EY[i]) + '" w="' + str(EW[i])
+        s = s + '" h="' + str(EH[i]) + '" text="' + _attr(words) + '"'
+        if ET[i] == 2:
+            s = s + ' colour="' + _hex(COLORS[EC[i]]) + '"'
+        s = s + "/>"
+        i = i + 1
+    return s + "\n</form>\n"
+
+
+def _from_form(text):
+    # v3.4.42 (T12): a form (XML, JSON or CSV) -> the parts; 0 if it is no form
+    f = ui_read(text)
+    if len(f) < 4 or len(f[3]) == 0:
+        return 0
+    for row in [ET, EX, EY, EW, EH, EC, ETX, ENM, EDO]:
+        while len(row) > 0:
+            row.pop()
+    back = {"label": 0, "box": 2, "button": 3, "field": 4, "check": 5}
+    for it in f[3]:
+        if len(ET) >= MAXE:
+            break
+        t = 0
+        if it[0] in back:
+            t = back[it[0]]
+        ET.append(t)
+        EX.append(it[2])
+        EY.append(it[3])
+        EW.append(it[4])
+        EH.append(it[5])
+        colour = 0
+        j = 0
+        while j < len(COLORS):
+            if COLORS[j] == it[7]:
+                colour = j
+            j = j + 1
+        EC.append(colour)
+        ETX.append(it[6])
+        if len(it[1]) > 0:
+            ENM.append(it[1])
+        else:
+            ENM.append(_free_name(KINDS[t]))
+        EDO.append("")
+    return 1
+
+
 def _save():
     if len(page) == 0:
         _status("Type a name for the page first (Tab until the line under the page is marked).")
@@ -521,7 +598,8 @@ def _save():
     if r != 0:
         _status("Could not save the page '" + page + "' (code " + str(r) + ").")
         return 0
-    _status("Saved: the page '" + page + "' (its design is inside it). Show tries it, Code opens it in Studio.")
+    save_text(page + "_form", _form())          # v3.4.42 (T12): and as a form, for Forms and any program
+    _status("Saved: the page '" + page + "' and the form '" + page + "_form'. Show tries it, Code opens it in Studio.")
     return 1
 
 
@@ -549,8 +627,15 @@ def _load():
                 lines.append("")
     if len(lines) == 0 and meta_of(page + "_i", "type") != "":     # a design the first Interfacer saved
         lines = _cut(load_text(page + "_i"), "\n")
-    if len(lines) == 0:
-        _status("No page '" + page + "' made here, and no design '" + page + "_i'.")
+    if len(lines) == 0:                         # v3.4.42 (T12): a form - NAME_form, or a text NAME in XML, JSON, CSV
+        for nm in [page + "_form", page]:
+            if meta_of(nm, "type") == "text" and _from_form(load_text(nm)) == 1:
+                sel = -1
+                _canvas()
+                _panel()
+                _status("Loaded the form '" + nm + "': " + str(len(ET)) + " parts.")
+                return 1
+        _status("No page '" + page + "' made here, no design '" + page + "_i', no form '" + page + "_form'.")
         return 0
     for row in [ET, EX, EY, EW, EH, EC, ETX, ENM, EDO]:
         while len(row) > 0:

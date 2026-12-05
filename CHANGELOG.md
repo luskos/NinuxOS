@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.4.42** (5 December 2026)
+  - T12: Interfacer saves and loads forms (uiform); R3 done (nxkernel, nxsuits, nxseal, nxmap); T140 weighed; T103 tried in QEMU - T184 found.
 - **v3.4.41** (5 December 2026)
   - T03 side by side: windows tiled at their own size (kernel 0x35); widgets in the start menu; T180, T08, T114 closed by the owner.
 - **v3.4.40** (5 December 2026)

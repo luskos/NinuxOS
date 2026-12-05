@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.4.41 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.4.42 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -132,11 +132,10 @@ checks the last.
 Open tasks with a step already done and a part left (each written in full further down - search "**T<number>.";
 the list is made from the entries: an open task with a [vX] step and a "Left"). Kept up to date with each release.
 
-- **R3** build_disk.py in parts (left: the kernel and suits, the seal, the map, main) - last step v3.4.30
-- **T140** The key: NinuxOS on the stick, the machine keeps only data (left: (c) - (f), the whole disk) - last step v3.2.71
+- **T140** The key: NinuxOS on the stick, the machine keeps only data (left: (c) guest keys - a kernel job of its own; (e), (f) wait for hardware) - last step v3.4.42
 - **T98** One sign for a path: the bar `|` - last step v3.1.09
 - **T100** Npad and its reader - last step v3.1.15
-- **T103** Printer: a program, and the functions to join a printer - last step v3.3.85
+- **T103** Printer (tried in QEMU v3.4.42: the network sends a stale buffer, the relay box not taken - T184) - last step v3.4.42
 - **T125** The telephone: NinuxOS Mobile on the Xperia PLAY (M0.9.55 to be tried) - last step v3.4.07
 - **T03** More desks when the screen is split (side by side v3.4.41 to try; left: a desk of its own in every part) - last step v3.4.41
 - **T181** From OOP to OP (the first port, Figlet, done; left: bigger ports - T160, T165) - last step v3.4.37
@@ -399,6 +398,12 @@ Npad's reader - T102 MarsCraft - T103 printer - T111 NVision - T112 Fast - T115 
       header, the cabinet, the database); (b) the data key, wrapped by the key + PIN and by a recovery code; sectors
       encrypted; (c) the master key signs guest keys, the disk's header lists who may open what; (d) programs installed onto
       the key; (e) a secure element / NFC; (f) the extra conditions (ID, place).
+      **v3.4.42 (weighed, the owner: "go on with T140"):** (d) is how it is already - since step 2 only the data
+      lives on the machine's disk; the cabinet with every program stays on the stick, and what is added (`files get`,
+      a build) goes there. (c) is a job of its own in kernel/Key.kasm (1400 lines): a guest area on the disk under
+      its own data key, the volume's head listing the keys signed by the master's (Ed25519, as the Sentinel's list)
+      - to be done in one piece, with a QEMU test of its own. (e) and (f) need hardware NinuxOS has no driver for
+      (an NFC reader or a smart card; a GPS) - they wait for it.
 
 - [ ] **T142. The GPU path, what is left for later (the owner, 1 December 2026: "we have acceleration, this was the
       main thing ... 1-4 left for later in todo").** Where it stands: v3.2.66 - the guest on a core of its own (`guest
@@ -1079,7 +1084,7 @@ the formats and the rest we shall think of later." So these three stand before t
 - [ ] **T09. The desk slides** - Shift held, an empty place of the desk pressed, and the desk is slid as on a phone, in any direction. [v3.4.03: done - Shift held, the desk pulled; to be seen by the owner.]
 - [ ] **T10. The desk slides freely or by a grid** - a choice. [v3.4.03: done - the desk's menu, "Slide: by pages / freely".]
 - [ ] **T11. The desk without an end, with parallax** - as in games; an option that is on only if one wants it so. [v3.4.03: done - "Parallax: on" in the desk's menu, freely only.]
-- [ ] **T12. XML** - a format that helps make the interface fluid. [v3.1.03: read and written in PyTon (pyton/formats.ptn), tried. Left: an interface drawn from such a description - with T45, Interfacer.] [v3.4.04: pyton/uiform.ptn draws a window from a form in XML, JSON or CSV; the program Forms. Left: Interfacer and Studio using it (T44, T123).]
+- [ ] **T12. XML** - a format that helps make the interface fluid. [v3.1.03: read and written in PyTon (pyton/formats.ptn), tried. Left: an interface drawn from such a description - with T45, Interfacer.] [v3.4.04: pyton/uiform.ptn draws a window from a form in XML, JSON or CSV; the program Forms. Left: Interfacer and Studio using it (T44, T123).] [v3.4.42: Interfacer's Save also writes the page as a form (NAME_form, uiform's XML - Forms F4 and any program draw it), its Load takes a form in XML, JSON or CSV (NAME_form or a text NAME) and makes its items parts; Studio edits a form as the text it is. Left: uiform's own slider, a title kind (Interfacer's title and slider become labels in a form).]
 - [ ] **T13. JSON** - the same. [v3.1.03: as T12.] [v3.4.04: as T12.]
 - [ ] **T14. CSV** - the same. [v3.1.03: as T12.] [v3.4.04: as T12.]
 - [ ] **T178. The taskbar's bubble opens and closes, always (the owner, 5 December 2026)** - *his words*: "a click of the
@@ -1187,6 +1192,13 @@ the formats and the rest we shall think of later." So these three stand before t
   package stops it with its name; on the machine `pup needs` tells; (d) seen with `pup needs`. pup_strings is
   the first (from Figlet). Left: the META card showing imports; packages fetched from another machine (reach);
   more packages as ports need them.
+- [ ] **T184. Printer's network send and its relay box - found by Claude's QEMU test (v3.4.42, T103)** -
+  test/qemu/qc_printer2.txt (Deskoff sets the printer up and hands the text; host: test/qemu/printer_listen.py).
+  Seen: (1) the Test page "Handed to office", but what reached port 9100 was 494 bytes of an old DHCP frame (the
+  `cSc5` mark), not the page - net_ask (the network door 0x150, the old core's TCP) sends a stale buffer; to look
+  whether other programs' net_ask (Mail, Reach, pages) send the same; (2) `relay Printer TEXT` was taken by the
+  relay (its length back) but Printer's relay_has never saw it - not the stack pointer relay_has hands (tried: no
+  change). Both to be found with the serial log and the kernel's chan_service / the TCP send, one at a time.
 - [ ] **T183. The overhaul - every program known, every QC point clear (the owner, 5 December 2026)** - *his words*: "the
   system looks stable after each iteration, but there are many things now and one by one will take terribly long ...
   at one point an overhaul of everything, to smooth it, with quality, when it is explained from the context of the
@@ -1934,6 +1946,15 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.4.42** **T12 Interfacer's forms; R3 finished; T140 weighed; T103 tried in QEMU by Claude - two bugs found (T184).**
+Interfacer's Save also writes the page as a form (NAME_form, the XML of pyton/uiform.ptn - Forms and any program draw
+it); its Load takes a form in XML, JSON or CSV and makes its items parts (round trip tried under Python). R3: the last
+parts of tools/build_disk.py in modules of their own - nxkernel (the kernel, the key, the version), nxsuits, nxseal, nxmap;
+the build's report the same line for line. T140: (d) is so already (only data on the machine's disk, every program on
+the stick); (c) guest keys - a job of its own in kernel/Key.kasm; (e), (f) wait for hardware. T103: Claude ran Printer
+in QEMU (test/qemu/qc_printer2.txt - Deskoff sets it up, no clicking of fields; Deskoff got `relay BOX TEXT`): the
+printer is kept and listed, but the Test page's bytes at port 9100 were an old DHCP frame and a text handed to the box
+Printer was not taken - T184.
 - [ ] **v3.4.41** **Side by side (T03); the widgets in the start menu (T176); T180, T08, T114 closed (the owner, 5 December 2026).**
 The owner split the screen in 4: "everything is barely visible, the text cramped and pixelated" - the parts are pictures
 made small. Now the start menu has **Side by side: 4 / 9**: the kernel (tile_service, programs function 0x35;
@@ -5741,7 +5762,8 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.41):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.42):
+      188. (v3.4.42) Interfacer: Save, then Forms F4 + NAME_form. Built in a copy, not run on a machine (Printer: in QEMU, T184).
       187. (v3.4.41) The N - "Side by side: 4" with 3-4 programs open: each in a quarter, sharp, worked in directly; "off" - back.
 The N - "Widget: the clock". Kernel changed - built in a copy, not run.
       186. (v3.4.40) nothing new to try - a point closed.
