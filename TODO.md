@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.4.31 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.4.32 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -144,7 +144,6 @@ the list is made from the entries: an open task with a [vX] step and a "Left"). 
 - **T08** The interface can slide (lists and the wheel done; left: pages and panels, a USB mouse's wheel) - last step v3.4.20
 - **T12** XML - last step v3.4.04
 - **T163** No shadows left behind - last step v3.4.05
-- **T156** A program's language is its own pack, the user's to change - last step v3.3.30
 - **T69** Data is never carried out, code is never written - last step v3.3.36
 - **T70** The kernel's own switches of the processor turned on - last step v3.3.54
 - **T71** Every address a program hands the system is looked at - last step v3.3.80
@@ -1190,7 +1189,7 @@ the formats and the rest we shall think of later." So these three stand before t
 
 - [ ] **T24. Support for more languages laid in** - a list is made and every language is kept, as far as can be.
 - [ ] **T25. The first languages** - those most people speak, to cover more of the world now: Spanish, Russian, Mandarin, Hindi (beside English and Bulgarian). [v3.0.97: Spanish and Russian begun - the way is made, 125 texts each, seen by the owner: "the languages are tried and work"; Mandarin and Hindi wait for letters of more than one byte - their letters are fetched (v3.0.98).]
-- [ ] **T156. A program's language is its own pack, the user's to change (the owner, 4 December 2026)** - *his words*:
+- [x] **T156. A program's language is its own pack, the user's to change (the owner, 4 December 2026)** - *his words*:
   "each program can have .lang or other file easy to get user modified or language tree and users can fit their own
   language easy, not like hardcoded so much ... it's a pain for a program to be always english and people can't
   properly use it just because they can't enforce their own language if they so want ... like movie sub change easy
@@ -1200,7 +1199,9 @@ the formats and the rest we shall think of later." So these three stand before t
   a section a program, a line "English, a tab, the translation", like a subtitle file), in the drawer `locales`; Langs
   changes it and makes the table lang_XX from it, no build; the programs' own texts now pass the translation (the
   kernel's door, programs function 0x11 with 1). Left: a program's section taken out as a pack of its own to share,
-  and taken in again.]
+  and taken in again.] [v3.4.31: done in Langley -
+  E puts the chosen program's texts out as the object pack_XX_NAME, I takes such a pack in (each line whose English
+  the program has gets the translation; F2 keeps and speaks it).]
 - [x] **T157. Langs - the system's program that opens a program's language pack** (the owner, 4 December 2026: "special
   program of the os that can open a language pack of a program ... and can edit and replace, what needed") - a program
   chosen, its pack shown English beside the translation, a line edited, the pack kept and the program speaks it at once.
@@ -1884,6 +1885,8 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.4.32** **The papers of v3.4.30 - v3.4.31 completed (5 December 2026):** T156 marked done in TODO with what v3.4.31 did, out
+of the partial tasks; docs/QC.md got the two entries to try (windows made whole under a top bar; Langley's packs).
 - [ ] **v3.4.31** **T156 done: a program's language pack out and in (5 December 2026).** Langley - E puts the chosen program's texts
 in this language out as the object pack_XX_NAME ("[NAME]", then "English, a tab, the translation" a line, like a
 subtitle file), to share as it is; I takes such a pack in - every line whose English the program has gets its
@@ -5635,7 +5638,8 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.31):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.32):
+      178. (v3.4.32) nothing new - the papers completed.
       177. (v3.4.31) Langley - a program chosen, E; the pack opened in Npad, a line changed, kept; I in Langley, F2 - the
 program speaks the new text.
       176. (v3.4.30) Deskset - the bar at the top; a window that follows its size (Files) - a double click on its bar: whole,

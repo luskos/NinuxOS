@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.4.32** (5 December 2026)
+  - Papers: T156 marked done, QC entries for v3.4.30 and v3.4.31.
 - **v3.4.31** (5 December 2026)
   - T156 done: Langley puts a program's texts out as a pack (E) and takes a pack in (I).
 - **v3.4.30** (5 December 2026)

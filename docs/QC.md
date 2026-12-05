@@ -575,3 +575,13 @@ No program has a `keys` line yet, so nothing changes until one is given. To try:
   whole with it as before; ESC - whole with the active one in front. "click": one click makes it active. Kernel
   changed - built in a copy, not run.
   **Result:**
+
+### v3.4.30 - windows made whole under a top bar - to try
+- [ ] **Deskset, the bar at the top**: a double click on Files' bar - whole, under the bar; again - back; pulled by
+  its corner - it reaches the bottom edge. Kernel changed - built in a copy, not run.
+  **Result:**
+
+### v3.4.31 - a program's language pack out and in - to try
+- [ ] **Langley**: a program chosen, E - the object pack_es_NAME made; a text changed in it with Npad, I - taken in,
+  F2 - the program speaks it. Built in a copy, not run.
+  **Result:**
