@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.3.91 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.3.92 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1719,6 +1719,16 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.3.92** **T115: Radio - FM heard out of raw samples of the air (the first step, before the stick).** What a radio does with
+the numbers of the air is now in the system and can be tried on a recording: pyton/fmradio.ptn takes what an RTL-SDR
+stick gives (`rtl_sdr` writes it: bytes I, Q), cuts one station's band out (averaged down to 240 000 a second),
+undoes the FM (the angle the wave turned between two samples, by a quick arctangent of whole numbers), puts the high
+notes back down (de-emphasis, 50 us) and makes 48 000 sound samples a second. apps/Radio.asmo (the object `radio`):
+a recording's name and rate, Enter - heard, kept as radio_sound (a new call, save_sound: the sound device's own form)
+- Space plays it a piece at a time. Tried under Python: a station made of a 1 kHz tone with noise came back at
+1000 Hz, strong, every sample in place (test/radio/fm_test.py). Left of T115: the stick itself (RTL2832U, not bought):
+its USB driver (bulk IN on xHCI, its few commands, the tuner chip) so that Radio listens live; stereo and RDS; the
+television (DVB-T) after a decoder of H.264 (T31). Built in a copy, not tried in QEMU.
 - [ ] **v3.3.91** **T105: Vatman on the disk - the first step; T104 and T106 closed.** `vatman disk [MB]` (kernel/suits/Words.kasm,
 vat_disk): a row that lies on the disk, far larger than memory if need be, brought in pieces of 64 KB (128
 sectors) through the disk the system starts from, each piece worked as it comes - here brought down to one value,
@@ -5204,7 +5214,9 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.91):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.92):
+      138. (v3.3.92, T115) a recording made with an RTL-SDR stick on any PC (`rtl_sdr -f 99.6M -s 2400000 -n 24000000 radio.cu8`),
+brought into the cabinet as `radio` (files get); Radio, Enter, then Space - the station plays.
       137. (v3.3.91, T105) the shell: `vatman disk` - how many MB were read, in how many ticks, MB a second from the disk and in
 memory; on the Y520 `vatman disk 1024` (a gigabyte). Nothing is written.
       136. (v3.3.90, T103) in Printer add a printer as PS (a network one on 9100, or `usb`): the test page; the name of a picture

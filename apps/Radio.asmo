@@ -1,0 +1,186 @@
+# Radio.asmo - Radio: FM radio heard out of raw samples of the air (NinuxOS v3.3.92; T115).
+#
+# The owner (12 October 2026): "... and radio is a way too." The laptop's own Wi-Fi cannot be tuned to the radio
+# band; a receiver that hands the raw wave as numbers can - an RTL-SDR stick (chip RTL2832U). Until one is bought
+# and its USB driver made, Radio hears a RECORDING of what such a stick gives: on any PC with one,
+#     rtl_sdr -f 99.6M -s 2400000 -n 24000000 radio.cu8        (99.6 MHz, ten seconds)
+# and the file brought into the cabinet (`files get`) as the object `radio`. Radio undoes the FM (pyton/fmradio.ptn),
+# keeps the sound as the object radio_sound (save_sound) and plays it a piece at a time, as PyNamp plays a song.
+# Keys: type the recording's name; Tab - its rate (samples a second: 240 000 times a whole number); Enter - listen;
+# Space - play / stop; ESC - leave.
+
+from fmradio import fm_start, fm_work
+
+META = {"type": "icon", "label": "Radio", "kind": "app",
+        "about": "FM radio out of raw samples of the air (an RTL-SDR recording; T115)"}
+
+WX = 0
+WY = 0
+WW = 560
+WH = 260
+F = ["radio", "2400000"]
+field = 0
+says = "Type the recording's name (Tab: its rate), Enter."
+playing = 0
+off = 0
+due = 0
+made = 0
+
+
+def draw(x, y):
+    fill_round(x + 24, y + 8, 48, 48, 0x1E2A3A, 10)
+    fill_round(x + 30, y + 24, 36, 24, 0xD0D4E0, 5)
+    fill_round(x + 36, y + 30, 12, 12, 0x1E2A3A, 6)
+    fill(x + 52, y + 32, 10, 2, 0x1E2A3A)
+    fill(x + 52, y + 38, 10, 2, 0x1E2A3A)
+    fill(x + 44, y + 12, 2, 12, 0xD0D4E0)
+    icon_name(x, y, "Radio")
+
+
+def _show():
+    window(WX, WY, WW, WH, "Radio - FM")
+    fill(WX + 2, WY + 34, WW - 4, WH - 36, 0x141826)
+    names = ["Recording", "Its rate"]
+    k = 0
+    while k < 2:
+        y = WY + 52 + k * 36
+        text(WX + 20, y + 5, names[k], 0x9AA0B6)
+        bg = 0x20283A
+        if field == k:
+            bg = 0x2C3754
+        fill_round(WX + 120, y, 240, 26, bg, 5)
+        v = F[k]
+        if field == k:
+            v = v + "_"
+        text(WX + 128, y + 5, v, 0xFFFFFF)
+        k = k + 1
+    text(WX + 370, WY + 57, "an object: rtl_sdr's .cu8", 0x707890)
+    text(WX + 370, WY + 93, "2400000, 1920000, 960000", 0x707890)
+    text(WX + 20, WY + 140, "Enter: listen   Space: play / stop   ESC: leave", 0x9AA0B6)
+    text(WX + 20, WY + 162, "No radio stick yet: a recording made with one (rtl_sdr, see Radio's text).", 0x707890)
+    col = 0xFFFFFF
+    if playing == 1:
+        col = 0x60E080
+    fill(WX + 2, WY + WH - 30, WW - 4, 28, 0x20283A)
+    text(WX + 14, WY + WH - 24, says, col)
+
+
+def _listen():
+    # the recording undone into sound, kept as radio_sound -> 1
+    global says, made
+    name = F[0]
+    n = data_len(name)
+    if n <= 0:
+        says = "No object `" + name + "` with data (files get brings a recording)."
+        return 0
+    rate = 0
+    for ch in F[1]:
+        rate = rate * 10 + ord(ch) - 48
+    try:
+        st = fm_start(rate)
+    except ValueError as err:
+        says = str(err)
+        return 0
+    base = data_take(name)
+    if base == 0:
+        says = "`" + name + "` could not be taken into memory (a few seconds at most)."
+        return 0
+    out = []
+    at = 0
+    piece = 480000
+    while at < n:
+        end = at + piece
+        if end > n:
+            end = n
+        at = fm_work(st, base, at, end, out)
+        if at < end:
+            at = end
+        says = "Listening ... " + str(at * 100 // n) + "%"
+        _show()
+    if len(out) == 0:
+        says = "Too short: no sound came out."
+        return 0
+    if save_sound("radio_sound", out) < 0:
+        says = "The sound could not be kept (no room?)."
+        return 0
+    made = 1
+    says = str(len(out) // 48000) + " seconds heard - Space plays them (kept as radio_sound)."
+    log("Radio: " + name + " heard, " + str(len(out)) + " samples")
+    return 1
+
+
+def _feed():
+    global off, due, playing, says
+    n = sound_play("radio_sound", off)
+    if n == 0:
+        if ticks() >= due:
+            playing = 0
+            off = 0
+            says = "The end of the recording."
+            return 1
+        return 0
+    off = off + n
+    due = ticks() + n // 1920
+    return 0
+
+
+def _key(k):
+    global field, playing, off, due, says
+    if k == 27:
+        return -1
+    if k == 9:
+        field = 1 - field
+        return 1
+    if k == 13 or k == 10:
+        if playing == 1:
+            sound_stop()
+            playing = 0
+        _listen()
+        return 1
+    if k == 32:
+        if playing == 1:
+            sound_stop()
+            playing = 0
+            says = "Stopped."
+        elif made == 1 or data_len("radio_sound") > 0:
+            playing = 1
+            off = 0
+            due = 0
+            says = "Playing radio_sound."
+        return 1
+    if k == 8:
+        if len(F[field]) > 0:
+            F[field] = F[field][0:len(F[field]) - 1]
+        return 1
+    if k > 32 and k < 127 and len(F[field]) < 24:
+        ch = chr(k)
+        if field == 0 or (ch >= "0" and ch <= "9"):
+            F[field] = F[field] + ch
+        return 1
+    return 0
+
+
+def open(sw, sh):
+    global WX, WY, WW, WH, playing
+    WX = (sw - WW) // 2
+    WY = (sh - WH) // 2
+    _show()
+    asked = window_w()
+    while True:
+        e = poll()
+        redo = 0
+        if e == 3:
+            WW = window_w()
+            WH = window_h()
+            redo = 1
+        if e == 1:
+            redo = _key(key())
+            if redo < 0:
+                break
+        if playing == 1 and ticks() >= due:
+            redo = redo + _feed()
+        if redo > 0:
+            _show()
+    if playing == 1:
+        sound_stop()
+    return 0

@@ -90,7 +90,7 @@ SYSTEM = {
     'ob_size': ('i', 'i'), 'ob_data': ('i', 'i'), 'data_dump': ('ss', 'i'),
     'own_len': ('s', 'i'), 'own_code': ('si', 'i'), 'text_meta': ('iisi', 'n'),
     # v3.0.13: the last ones the programs of v2.9.59 call (l: a list, given as it is)
-    'load_image': ('sl', 'i'), 'save_image': ('siil', 'i'), 'sound_play': ('si', 'i'),
+    'load_image': ('sl', 'i'), 'save_image': ('siil', 'i'), 'sound_play': ('si', 'i'), 'save_sound': ('sl', 'i'),
     'net_ask': ('sis', 'i'), 'net_state': ('', 'i'), 'net_answer': ('', 's'), 'usb_print': ('s', 'i'),
     # v3.0.27: what the desktop stands on
     'image': ('iis', 'n'), 'image_fit': ('iiiis', 'n'), 'clip': ('iiii', 'n'), 'clip_off': ('', 'n'),
@@ -143,7 +143,7 @@ RUNTIME_NEEDS = ['_add', '_sub', '_mul', '_truediv', '_floordiv', '_mod', '_pow'
 KINDS = {'int': [0, 7], 'bool': [7], 'str': [1], 'list': [2], 'dict': [3], 'float': [4], 'tuple': [5], 'set': [9]}
 # the libraries written in PyTon that a program may ask for: `from NAME import ...` (pyton/NAME.py).
 # Only the functions that are called get into the program.
-LIBRARIES = ('formats', 'tables', 'notices', 'packed', 'sql', 'basedisk', 'storedisk', 'storehere', 'based', 'basehere', 'parcels', 'parcelhere', 'look', 'reach', 'locked', 'serve', 'vdna', 'gpu', 'join', 'sqliteread')
+LIBRARIES = ('formats', 'tables', 'notices', 'packed', 'sql', 'basedisk', 'storedisk', 'storehere', 'based', 'basehere', 'parcels', 'parcelhere', 'look', 'reach', 'locked', 'serve', 'vdna', 'gpu', 'join', 'sqliteread', 'fmradio')
 
 NOT_YET = {ast.Import: 'import', ast.With: 'with', ast.Yield: 'yield',
            ast.YieldFrom: 'yield', ast.AsyncFunctionDef: 'async', ast.Await: 'await',

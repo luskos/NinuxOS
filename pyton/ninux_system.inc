@@ -384,6 +384,48 @@ ninux_image_none:
         pop rbx
         ret
 
+sys_save_sound:                         ; v3.3.92 (T115): (name, list of samples -32768 .. 32767, 48 000 a second) -> as
+        push rbx                        ; save_image says; the object's DATA is the sound device's own form (both
+        push r12                        ; channels the same, 16 bits each), so sound_play plays it
+        push r13
+        push r14
+        push r15
+        push rbp
+        mov r12, rdi
+        mov r15, rsi
+        test r15b, 1
+        jnz ninux_image_bad
+        mov rbx, [r15 + 8]
+        test rbx, rbx
+        jle ninux_image_bad
+        lea rbp, [rbx*4]
+        mov rdi, rbp
+        call rt_alloc
+        mov rsi, [r15 + 24]
+        xor ecx, ecx
+ninux_sound_pack:
+        mov rdx, [rsi + rcx*8]
+        sar rdx, 1
+        cmp rdx, 32767
+        jle ninux_sound_pack_hi
+        mov edx, 32767
+ninux_sound_pack_hi:
+        cmp rdx, -32768
+        jge ninux_sound_pack_lo
+        mov rdx, -32768
+ninux_sound_pack_lo:
+        mov [rax + rcx*4], dx
+        mov [rax + rcx*4 + 2], dx
+        inc rcx
+        cmp rcx, rbx
+        jb ninux_sound_pack
+        mov rdi, r12
+        mov rsi, rax
+        mov rcx, rbp
+        lea r10, [rel ninux_meta_sound]
+        mov r11d, ninux_meta_sound_end - ninux_meta_sound
+        call ninux_save_sized
+        jmp ninux_image_out
 sys_save_image:                         ; (name, width, height, list) -> what the system says; -1: not saved
         push rbx
         push r12
@@ -2253,6 +2295,9 @@ ninux_meta_data_end:
 ninux_meta_image:
         db 'type:image', 0, 'kind:image', 0, 'data:a picture saved by a PyTon program', 0, 0
 ninux_meta_image_end:
+ninux_meta_sound:
+        db 'type:sound', 0, 'kind:sound', 0, 'data:a sound made by a PyTon program (48000 a second, 16 bits, two channels)', 0, 0
+ninux_meta_sound_end:
 ; ---- v3.3.00: smooth letters and the new frame (the look of the mobile version) --------------------------------
 ; The object `letters` (tools/smooth_letters.py; its form is written there): faces of smooth letters, a byte of
 ; how solid each dot is. text() draws with face 0 - the kernel's own cell, 8 x 16, so nothing moves; text_ui()

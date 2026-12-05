@@ -57,4 +57,5 @@ Keeper.asmo   keeper
 Langley.asmo  langley
 Engine.asmo    engine
 Printer.asmo   printer
+Radio.asmo     radio          # v3.3.92 (T115): FM radio out of an RTL-SDR recording
 Switches.asmo  switches

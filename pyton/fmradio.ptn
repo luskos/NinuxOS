@@ -1,0 +1,88 @@
+# fmradio.py - FM radio out of raw samples of the air (NinuxOS v3.3.92; T115).
+#
+# The owner: "radio is a way too" - catching the air wants a receiver that turns the wave into numbers (an RTL-SDR
+# stick, chip RTL2832U, some 20 leva: not bought yet, so its USB driver waits). What a radio does with those numbers
+# is this file, and it can be tried now on a recording: the file `rtl_sdr` writes (`rtl_sdr -f 99.6M -s 2400000
+# radio.cu8` on any PC with such a stick) - pairs of bytes, I and Q, each 0..255 around 127.5.
+#   1  the band of one station cut out: D samples averaged into one (D = the rate / 240 000) -> 240 000 a second
+#   2  FM undone: how far the wave turned since the sample before - the angle between the two, by a quick arctangent
+#      of whole numbers (no floats, no tables), 32768 = half a turn
+#   3  de-emphasis: the station lifts the high notes (50 microseconds in Europe), here they are put back down
+#   4  five of them averaged into one -> 48 000 a second, the sound device's own rate; made 16 bits
+# Every sum is of whole numbers: a sample costs a few multiplications - work for Vatman's rows later (T96).
+#
+#   st = fm_start(rate)                 rate: 240 000 times a whole number (2 400 000, 1 920 000, 960 000 ...)
+#   fm_work(st, base, at, end, out)     the bytes at .. end of the recording (where it lies: data_take); the sound
+#                                       samples (-32768 .. 32767, 48 000 a second) appended to the list out
+# Plain PyTon and plain Python (test/radio/fm_test.py makes a station of a known tone and hears it back).
+
+
+def fm_start(rate):
+    d = rate // 240000
+    if d < 1 or d * 240000 != rate:
+        raise ValueError("the rate must be 240 000 times a whole number (2 400 000, 1 920 000, 960 000 ...)")
+    # [D, I so far, Q so far, how many in it, I before, Q before, the de-emphasised value * 1024, sound so far,
+    #  how many in it]
+    return [d, 0, 0, 0, 0, 0, 0, 0, 0]
+
+
+def _fm_angle(y, x):
+    # the angle of (x, y): 32768 = half a turn, 16384 = a quarter (a quick arctangent; off by at most ~0.07)
+    ay = y
+    if ay < 0:
+        ay = 0 - ay
+    ay = ay + 1
+    if x >= 0:
+        a = 8192 - 8192 * (x - ay) // (x + ay)
+    else:
+        a = 24576 - 8192 * (x + ay) // (ay - x)
+    if y < 0:
+        return 0 - a
+    return a
+
+
+def fm_work(st, base, at, end, out):
+    d = st[0]
+    si = st[1]
+    sq = st[2]
+    k = st[3]
+    pi = st[4]
+    pq = st[5]
+    y = st[6]
+    sa = st[7]
+    ka = st[8]
+    while at + 1 < end:
+        si = si + peek(base + at) * 2 - 255
+        sq = sq + peek(base + at + 1) * 2 - 255
+        at = at + 2
+        k = k + 1
+        if k == d:
+            cross = pi * sq - pq * si
+            dot = pi * si + pq * sq
+            v = _fm_angle(cross, dot)
+            pi = si
+            pq = sq
+            si = 0
+            sq = 0
+            k = 0
+            y = y + (v * 1024 - y) * 77 // 1024         # de-emphasis, 50 us at 240 000 a second
+            sa = sa + y
+            ka = ka + 1
+            if ka == 5:
+                s = sa * 3 // (5 * 2048)                # a full swing of 75 kHz comes to about 30 000
+                if s > 32767:
+                    s = 32767
+                if s < -32768:
+                    s = -32768
+                out.append(s)
+                sa = 0
+                ka = 0
+    st[1] = si
+    st[2] = sq
+    st[3] = k
+    st[4] = pi
+    st[5] = pq
+    st[6] = y
+    st[7] = sa
+    st[8] = ka
+    return at

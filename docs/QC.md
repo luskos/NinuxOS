@@ -412,3 +412,10 @@ No program has a `keys` line yet, so nothing changes until one is given. To try:
 - [ ] **the shell: `vatman disk`** (and `vatman disk 1024` on the Y520): MB read, ticks, MB a second from the disk,
   the sum, and the same work in memory. Nothing is written. Built in a copy, not run.
   **Result:**
+
+### v3.3.92 - Radio: FM out of a recording of the air (T115) - to try
+- [ ] **a recording of an RTL-SDR stick** (`rtl_sdr -f 99.6M -s 2400000 -n 24000000 radio.cu8` on a PC with one;
+  ten seconds, 48 MB - or a shorter one) brought as the object `radio`; Radio, Enter: "Listening ... %", then Space
+  plays the station. Under Python a made station of 1 kHz came back at 1000 Hz (test/radio/fm_test.py); built in a
+  copy, not run.
+  **Result:**
