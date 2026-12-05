@@ -1,0 +1,37 @@
+qemu -smp 2 -m 2G -cpu max
+# T88 (v3.4.44): the login. In Deskoff the data is locked (key make, test PIN 2468), `key away 1`; a minute with no
+# key and no mouse closes it and the login comes up at once: a wrong PIN (1357) is asked again, the right one opens.
+# The log must say "[key] the login: the data is open".
+waitlog [chain] the system started 120
+wait 6
+moveto 56 750
+click
+wait 6
+type deskoff
+wait 10
+type sys key make
+wait 4
+text 2468
+enter
+wait 3
+text 2468
+enter
+wait 90
+type sys key away 1
+wait 3
+snap l_00_away_set
+wait 140
+snap l_01_login_up
+text 1357
+enter
+wait 30
+snap l_02_wrong_asked_again
+text 2468
+enter
+waitlog [key] the login: the data is open 60
+wait 3
+snap l_03_open
+type sys key
+wait 4
+snap l_04_status
+# (a restart does not come back under qrun - the login before the desk: q_t88_login_start.txt)

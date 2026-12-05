@@ -2144,9 +2144,10 @@ split_step:                             ; stands for: call mux_input (keys and t
 split_step_go:
         call work_sample                ; v3.1.06 (T94): the processor's count of its energy, kept
         call ps2_watch                  ; v3.4.34 (T180): the keyboard and the mouse kept awake
+        call login_step                 ; v3.4.44 (T88): the login before the desk and after a time away
         cmp byte [rel ask_now],0x1      ; v3.0.99: a program asked the shell for something
         jne short split_step_whole
-        call ask_run
+        call ask_run_stamped            ; v3.4.44 (T88)
 split_step_whole:
         cmp byte [rel split_parts],0x0
         jz near mux_input
@@ -7767,15 +7768,18 @@ floor_start_out:
 AWAY_TICKS equ 15*60*100
 away_last:      dq 0
 away_closed:    dq 0                    ; how many times (`key` would tell)
+away_ticks:     dq AWAY_TICKS           ; v3.4.44 (T88): `key away N` sets it (N minutes; 0: never)
 away_check:
         cmp byte [rel key_state],2
         jne short away_check_out
         test byte [rel clock_ticks],0x7f
         jnz short away_check_out
+        cmp qword [rel away_ticks],0x0
+        je short away_check_out
         push rax
         mov rax,[rel clock_ticks]
         sub rax,[rel away_last]
-        cmp rax,AWAY_TICKS
+        cmp rax,[rel away_ticks]
         pop rax
         jb short away_check_out
         push rdi
@@ -7790,8 +7794,139 @@ away_check:
         pop rdi
         mov byte [rel key_state],1
         inc qword [rel away_closed]
+        mov byte [rel login_due],0x1    ; v3.4.44: the login comes up at the desk's next round
 away_check_out:
         retq
+
+; ---- v3.4.44 (T88): the login. Where the data is locked (`key make` was done), every start of the desk (its first
+; round after more than 2 s with no round - the multiplexer was off) asks for the PIN before anything else - the dialog of `key open` - and so does its next round after the data was closed by a
+; time away (`key away N`, 15 minutes at the start). A wrong PIN is asked again; ESC goes on with the data locked
+; (the cabinet of the data stays noise - the desk and the stick's programs are not the data), said in the log. The
+; mouse counts as somebody here too (mouse_here), not only the keys.
+login_due:      db 0
+login_looked:   db 0
+        align 8, db 0
+login_stamp:    dq 0                    ; the clock at the desk's last round
+key_was_wrong:  db 0
+login_open:     db 'open', 0
+login_says_open:
+        db '[key] the login: the data is open', 10, 0
+login_says_passed:
+        db '[key] the login was passed by (ESC): the data stays locked', 10, 0
+login_step:                             ; in the desk's round (split_step), before anything else
+        push rdx
+        mov rax,[rel clock_ticks]
+        mov rdx,rax
+        sub rax,[rel login_stamp]
+        mov [rel login_stamp],rdx
+        pop rdx
+        cmp rax,200
+        jb short login_step_same
+        mov byte [rel login_looked],0x0 ; a new start of the desk
+login_step_same:
+        cmp byte [rel login_looked],0x0
+        jne short login_step_due
+        mov byte [rel login_looked],0x1
+        push r12
+        call key_probe
+        pop r12
+        cmp byte [rel key_state],1
+        jne short login_step_due
+        mov byte [rel login_due],0x1
+login_step_due:
+        cmp byte [rel login_due],0x0
+        jne short login_step_go
+        retq
+login_step_go:
+        mov byte [rel login_due],0x0
+        push rbx
+        push r12
+        cmp byte [rel key_state],1
+        jne near login_step_out
+login_step_ask:
+        mov byte [rel key_was_wrong],0x0
+        lea r12,[rel login_open]
+        call key_run
+        lea rdi,[rel login_says_open]
+        cmp byte [rel key_state],2
+        je short login_step_said
+        cmp byte [rel key_was_wrong],0x0
+        jne short login_step_ask        ; a wrong PIN: asked again
+        lea rdi,[rel login_says_passed]
+login_step_said:
+        call api_log
+        xor edi,edi                     ; the whole screen drawn again over the dialog
+        xor esi,esi
+        mov rdx,[rel mux_screen_width]
+        mov rcx,[rel mux_screen_height]
+        call mux_repaint
+login_step_out:
+        mov rax,[rel clock_ticks]       ; (the dialog's time is no gap)
+        mov [rel login_stamp],rax
+        pop r12
+        pop rbx
+        retq
+ask_run_stamped:                        ; stands for: call ask_run in split_step - a long word is no gap either
+        call ask_run
+        push rax
+        mov rax,[rel clock_ticks]
+        mov [rel login_stamp],rax
+        pop rax
+        retq
+mouse_here:                             ; stands for: mov r12,rdx / mov r13,rcx / mov r14,r8 in mux_input (the mouse)
+        mov r12,rdx
+        mov r13,rcx
+        mov r14,r8
+        push rax
+        mov rax,[rel clock_ticks]
+        mov [rel away_last],rax
+        pop rax
+        retq
+key_away:                               ; `key away N`: N minutes (0: never) away before the data is closed
+        lea rsi,[r12+1]
+key_away_skip:
+        mov al,[rsi]
+        test al,al
+        jz short key_away_say
+        cmp al,'0'
+        jb short key_away_next
+        cmp al,'9'
+        jbe short key_away_num
+key_away_next:
+        inc rsi
+        jmp short key_away_skip
+key_away_num:
+        xor ecx,ecx
+key_away_digit:
+        movzx eax,byte [rsi]
+        sub eax,'0'
+        jb short key_away_set
+        cmp eax,9
+        ja short key_away_set
+        imul rcx,rcx,10
+        add rcx,rax
+        inc rsi
+        cmp rcx,100000
+        jb short key_away_digit
+key_away_set:
+        imul rcx,rcx,6000               ; minutes -> ticks (100 a second)
+        mov [rel away_ticks],rcx
+key_away_say:
+        lea rdi,[rel key_away_says]
+        call api_print
+        mov rax,[rel away_ticks]
+        xor edx,edx
+        mov ecx,6000
+        div rcx
+        mov rdi,rax
+        call print_number
+        lea rdi,[rel key_away_says_2]
+        call api_print
+        jmp near key_out
+key_away_says:
+        db '  The data is closed after this many minutes with no key and no mouse (0: never): ', 0
+key_away_says_2:
+        db 10, '  (`key away N` sets it until the power goes.)', 10, 0
 floor_beat:                             ; stands for: inc qword [rel clock_ticks] (in the clock's interrupt)
         inc qword [rel clock_ticks]
         call away_check

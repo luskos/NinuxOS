@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.4.43 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.4.44 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1685,9 +1685,14 @@ other ways round." A task for each fence; each says what it stops. [Claude's lis
   "free refused" end with who asked (guard_say_who_this); a machine that asks to connect where nothing is open, or to
   the closed inbox, is logged with the port and its address (net_knock_refused, the first 16 of a start).]
   [v3.4.43: closed - made in v3.3.83.]
-- [ ] **T88. The machine under lock** - a login before the desk and after a time away; the cabinet enciphered on the disk by a key from the person's password, so that a disk taken out says nothing. [So it stands: the data enciphered by the key and a PIN (Key.kasm, v3.2.68, T140). v3.3.77: open and
+- [x] **T88. The machine under lock** - a login before the desk and after a time away; the cabinet enciphered on the disk by a key from the person's password, so that a disk taken out says nothing. [So it stands: the data enciphered by the key and a PIN (Key.kasm, v3.2.68, T140). v3.3.77: open and
   no key typed for 15 minutes, the data key is forgotten as by `key close`. Left: a login screen before the desk and
   when one comes back (today `key open` in the shell); the mouse counted as somebody here; the time as a setting.]
+  [v3.4.44: closed, seen in QEMU by Claude - where the data is locked every start of the desk asks the PIN
+  before anything else (login_step in the desk's round, the dialog of `key open`), and so does the desk at once
+  when a time away closed the data; a wrong PIN asked again, ESC goes on with the data locked (logged). The mouse
+  counts as somebody here (mouse_here). `key away N` - the minutes, 0 never (until the power goes; kept on the
+  disk when the settings are). test/qemu/q_t88_login.txt, q_t88_login_start.txt.]
 - [x] **T89. What is under us, said plainly** - the firmware (UEFI, SMM, Intel ME, the chips of the devices) runs before and beneath the system and no system can clean it. What can be done: start measured (TPM) so that a change is seen; say at the start what could not be checked. [v3.3.77: not started - TPM's measured start needs a TPM driver (T74's sums would be its first
   measurements); to say at the start what could not be checked is one line once T74's sums exist.]
   [v3.4.43: closed here, carried in T185 - needs a TPM driver.]
@@ -1959,6 +1964,12 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.4.44** **T88 the login, seen in QEMU by Claude.** Where the data is locked (`key make` was done), every start of the desk
+asks the PIN before anything else - the dialog of `key open`; so does the desk at once when the data was closed by a
+time away. A wrong PIN is asked again; ESC goes on with the data locked (said in the log). The mouse counts as
+somebody here too. `key away N`: the minutes before the data is closed (0: never; 15 at the start, until the power
+goes). Tried: test/qemu/q_t88_login.txt (away one minute, a wrong PIN, the right one) and q_t88_login_start.txt
+(locked in the shell, the desk started: the login first, ESC - the desk, the data locked).
 - [ ] **v3.4.43** **The security list T69 - T90 gone through by Claude, tried in QEMU; the tray's icons from the mobile.**
 T71a closed: a program behind the shield never read the keyboard itself while the multiplexer runs - its poll door
 goes through api_table, where mux_hooks_on puts the program's own queue; QEMU (test/qemu/q_t71a_keys.txt): 38
@@ -5784,7 +5795,8 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.43):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.44):
+      190. (v3.4.44) `key make`, then restart: the PIN before the desk; `key away 1` and a minute untouched: the PIN again.
       189. (v3.4.43) `switches`, `switches leaks`, `switches leaks off`; the tray's icons. Tried in QEMU by Claude: T71a, the
 guards, switches.
       188. (v3.4.42) Interfacer: Save, then Forms F4 + NAME_form. Built in a copy, not run on a machine (Printer: in QEMU, T184).

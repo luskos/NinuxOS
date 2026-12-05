@@ -21791,9 +21791,14 @@ L_5569d:
         jmp near L_559a3
 
 L_556b3:
+%ifdef PLAIN_KERNEL
         mov r12,rdx
         mov r13,rcx
         mov r14,r8
+%else
+        call near mouse_here            ; v3.4.44 (T88): the same three, and the mouse counted as somebody here
+        times 4 nop
+%endif
         mov rbx,[rel mux_buttons]
         mov [rel mux_buttons_before],rbx
         mov [rel mux_buttons],r14

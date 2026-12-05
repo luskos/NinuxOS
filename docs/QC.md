@@ -636,3 +636,10 @@ No program has a `keys` line yet, so nothing changes until one is given. To try:
 - [ ] **The tray** (Desk2 and Trayp): Wi-Fi, Bluetooth and the battery drawn as on the mobile; the battery's
   level fills it inside.
   **Result:**
+### v3.4.44 - T88 the login - to try
+- [x] **In QEMU (Claude)**: q_t88_login (away a minute: the login, a wrong PIN asked again, the right one
+  opens) and q_t88_login_start (locked in the shell, `desk desk2`: the login first; ESC - the desk, the data
+  locked). **Result:** both as they must.
+- [ ] **On the machine**: `key make` (once), restart - the PIN before the desk; `key away 1`, a minute without
+  key or mouse - the PIN again; moving the mouse alone keeps it open.
+  **Result:**

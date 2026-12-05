@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.4.44** (5 December 2026)
+  - T88: the login before the desk and after a time away (the PIN of the data), `key away N`, the mouse counted.
 - **v3.4.43** (5 December 2026)
   - T71a closed (seen in QEMU); `switches leaks` (T82); a program burning the processor logged (T85); T69 - T90 gone through; the tray's icons from the mobile.
 - **v3.4.42** (5 December 2026)

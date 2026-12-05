@@ -51,6 +51,8 @@ key_run:                                ; r12 = what follows `key`
         jz near key_disks
         cmp al,'p'
         jz near key_place
+        cmp al,'a'                      ; v3.4.44 (T88): `key away N` - minutes away before the data is closed
+        jz near key_away
 key_status:
         cmp byte [rel key_state],0
         jnz ks_made
@@ -339,6 +341,7 @@ key_differ:
         lea rdi,[rel kt_differ]
         jmp key_say
 key_wrongpin:
+        mov byte [rel key_was_wrong],1  ; v3.4.44 (T88): for the login, which asks again
         lea rdi,[rel kt_wrongpin]
         jmp key_say
 key_wrongcode:

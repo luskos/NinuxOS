@@ -1,0 +1,26 @@
+qemu -smp 2 -m 2G -cpu max
+# T88 (v3.4.44): the login before the desk. In the shell (no desk yet) the data is locked: key make (test PIN 2468),
+# key close; then the desk is started - its first round asks the PIN before anything else. ESC goes on with the data
+# locked ("[key] the login was passed by"); `key open` later still opens it.
+waitlog [chain] the system started 120
+wait 4
+esc
+wait 2
+type key make
+wait 4
+text 2468
+enter
+wait 3
+text 2468
+enter
+wait 90
+type key close
+wait 3
+snap ls_00_closed
+type desk desk2
+wait 20
+snap ls_01_login_before_desk
+key esc
+waitlog [key] the login was passed by 30
+wait 8
+snap ls_02_desk_locked
